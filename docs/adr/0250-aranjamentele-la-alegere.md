@@ -566,3 +566,28 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     câmp, pe gol), manualul (capitolul scurtăturilor, și proba lui).
   - Mărimea, față de `main` `b796b8ab`: pornirea 116,5 → 116,8 kB (cu ușa și cu Atelierul 123,5 → 123,7 / 125), totalul
     1 148,1 → 1 149,2 / 1 200.
+- **28.1↑h, 14.12: zona „mesaj”, cu „Anulează” lângă mesaj** (din ideile turei a noua; ramura `wip/28.1e-zoom`, adusă la
+  `main` `c04f982a`; pornită la „mergem cu recomandarile tale” al owner-ului din 14.12, transmis de sesiunea principală, cu
+  condiția ca pornirea să nu crească):
+  - **Ce face.** După o acțiune care a schimbat documentul, numele ei (același text ca în lista versiunilor proiectului, ADR
+    0370 §5) stă 6 s jos, în mijlocul zonei libere, cu „Anulează” (Ctrl+Z) lângă el; butonul are ținta aranjamentului (48 px
+    la densitatea mare a Atelierului). Anularea și refacerea (`istoric.*`) nu scriu nimic și scot mesajul; fila care doar
+    citește primește documentul fără acțiune, deci nici ea; un mesaj nou îl înlocuiește pe cel vechi, cu ceasul de la capăt.
+  - **Abaterea, spusă:** locul zonei nu e un câmp al tipului `Aranjament`, ci zona liberă (aceeași în toate aranjamentele),
+    iar ținta vine din `--tinta`; un câmp nou în tip ar fi crescut pornirea. Desenul îl face modulul editării (la cerere);
+    aplicația îi dă doar acțiunea scrisă (`actiuneScrisa`, ținută deja pentru lista versiunilor) și `numeActiune`.
+  - **Ce n-a intrat, felii următoare:** mesajele de azi ale uneltelor (refuzurile de lângă butoane, sfaturile Nodurilor și
+    ale Pen-ului, motivele din panourile extensiei) rămân unde sunt; mutarea lor în zonă e o felie a ei, câte o familie,
+    fiecare cu probele ei mutate (textele nu se schimbă).
+  - **Locul în pornire:** stiva ferestrelor (`useEscapeFereastra`) a ieșit din pornire: dialogul de rezervă (o fereastră care
+    nu s-a putut încărca) își ascultă singur Escape. Pornirea 117,0 kB (cu ușa și cu Atelierul 124,0 → 123,9 / 125), totalul
+    1 149,4 → 1 150,4 / 1 200.
+  - Probele: 5 e2e (`mesaj.zona.spec.ts`: în Insule și în Atelier, locul și ținta, „Anulează”, refacerea; ceasul și
+    înlocuirea, cu ceasul paginii; engleza cu fontul lat; fila care doar citește), 4 căzute pe codul dinainte; manualul.
+  - **28.1↑h-2 (14.12): mesajul nu stă în calea gesturilor.** Completul de pe `b5510f68` a căzut la cinci probe (selecția,
+    anvelopa pe un text, panoul cotei în Atelier): apăsările de jos de pe foaie, chiar după o acțiune, cădeau pe mesaj. Acum
+    doar butonul „Anulează” primește mausul, iar o apăsare oriunde în afara lui strânge mesajul (la captură, înaintea
+    gestului), deci pânza primește apăsarea întreagă. Mesajul rămâne până la următoarea apăsare, cel mult 6 s; după o
+    acțiune din tastatură, un mesaj nou îl înlocuiește pe cel vechi. Proba a șasea: apăsarea pe textul mesajului ajunge la
+    pânză.
+

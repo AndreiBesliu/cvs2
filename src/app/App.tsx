@@ -23,7 +23,6 @@ import {
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { CipCursor, CipZoom, semnal, type PunctFoaie, type Semnal } from '../ui/CipuriVedere.tsx';
 import { ACTIUNI_VEDERE, type ContextVedere } from '../ui/actiuniVedere.ts';
 import { ACTIUNI_EXTENSII, type ContextExtensii } from '../ui/actiuniExtensii.ts';
@@ -106,8 +105,18 @@ function descarca(octeti: Uint8Array<ArrayBuffer>, nume: string): void {
  * filă deschisă de dinainte le cere degeaba. Proiectul e salvat; pagina reîncărcată ia versiunea nouă.
  */
 function DialogNeincarcat({ onInchide }: { readonly onInchide: () => void }) {
-  // Escape o închide, oriunde ar fi focusul, ca fereastra care n-a venit (3.Ay).
-  useEscapeFereastra(onInchide);
+  // Escape o închide, oriunde ar fi focusul, ca fereastra care n-a venit (3.Ay). Ascultătorul e al ei, nu `useEscapeFereastra`:
+  // stiva ferestrelor stă la cerere, cu ferestrele (felia 28.1↑h a scos-o din pornire); dialogul de rezervă e singur pe ecran.
+  useEffect(() => {
+    const asculta = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onInchide();
+    };
+    document.addEventListener('keydown', asculta);
+    return () => { document.removeEventListener('keydown', asculta); };
+  }, [onInchide]);
   return (
     <div className="dialog" role="dialog" aria-modal="true">
       <div className="dialog-cutie">
@@ -1873,7 +1882,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')

@@ -23,6 +23,8 @@ verificării, la orice consolă pusă de mână.
 2. **Fiecare bucată judecată singură, fără ce stă pe ea.** Greutatea pieselor puse deasupra (o cutie grea pe capătul unei
    console) nu se adună: asta ar cere o judecată statică pe mai multe corpuri, din aproape în aproape, cu forțele de contact.
    *Alternativa:* bucata împreună cu tot ce stă pe ea (o felie a ei, dacă o cere owner-ul).
+   **Schimbată pe 14.12 de ADR 0348 (felia 3.Cg-5):** bucata e judecată și cu greutatea pieselor care stau pe ea, de sus
+   în jos.
 3. **Semnul galben, ca „plutește”.** În listă, „ar cădea”, cu culorile atenției; în vedere, vălul și conturul galben; în
    rezumat, „o piesă ar cădea” / „N piese ar cădea”. *Alternativa:* un semn al lui (alt galben, alt contur).
 4. **Doar avertisment, nimic ținut în model** (ca 3.Cg, răspunsul 2a): piesa rămâne unde a fost pusă. *Alternativa:* un
@@ -78,8 +80,13 @@ verificării, la orice consolă pusă de mână.
 **Pornită** de sesiunea principală pe 13.12.2026, din propunerea liniei de după 3.Cx-3: „pornește 3.Cg-4 („se răstoarnă”
 pentru bucățile de pe masă, completarea lui ADR 0347; Easy 3Draw 18.76.0), cu proba întâi și cu martorii pe care i-ai
 propus. Pe asta o acoperă cuvântul owner-ului din 12.12: „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
-ele”. Construcțiile gata trebuie să rămână fără avertisment.” Easy 3Draw 18.76.0. Alegerile de mai jos sunt ale liniei, cu
-recomandarea aplicată; owner-ul le poate întoarce.
+ele”. Construcțiile gata trebuie să rămână fără avertisment.” Easy 3Draw 18.76.0. Alegerile de mai jos au fost ale liniei,
+cu recomandarea aplicată.
+
+**Hotărâte** pe 14.12.2026, la cuvântul owner-ului „mergem cu recomandarile tale”, dat mai departe de sesiunea principală:
+„3.Cg-4 rămâne așa, cu cele trei alegeri ale tale (pragul de 15°, locul din vârfurile plaselor, placa macaralei care
+crește).” Adică deciziile 6 (locul de pe masă, al vârfurilor), 8 (aplecată cu cel mult 15°, stă) și 9 (placa „Brațului de
+macara” crește), așa cum sunt implementate; alternativele lor rămân doar ca istoric.
 
 ### Decizia (cu recomandările aplicate)
 
@@ -164,6 +171,7 @@ recomandarea aplicată; owner-ul le poate întoarce.
 
 - Așezarea se uită doar la masă: o bucată care s-ar apleca pe o piesă vecină (nu pe masă) e socotită ca și cum ar trece
   de ea (un braț la 10 mm deasupra unui stâlp se răstoarnă, deși s-ar opri pe stâlp după 16°).
-- Tot fără greutatea de deasupra (decizia 2): o piesă grea pusă pe capătul brațului nu face bucata să se răstoarne.
+- Tot fără greutatea de deasupra (decizia 2): o piesă grea pusă pe capătul brațului nu face bucata să se răstoarne. Din
+  3.Cg-5 (ADR 0348), da.
 - O barcă e judecată pe masă, nu pe apă: stă pe elice, aplecată pe prora.
 

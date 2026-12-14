@@ -79,7 +79,9 @@ sesiunea principală, la același cuvânt al owner-ului.** **3.Yd-2 („Redenume
 completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală.**
 **3.Cx-3 („Deschide un fișier… ca șablon”; 18.75.0), o completare a lui ADR 0344, la același cuvânt.**
 **3.Cg-4 („se răstoarnă” de pe masă; placa „Brațului de macara” care crește; 18.76.0), completarea lui ADR 0347, pornită de
-sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.77.0._
+sesiunea principală la același cuvânt al owner-ului.** **3.Ye (pinioanele de 14 dinți la macaraua pe șenile; 18.77.0), ADR
+0346 (decizia 1, redeschisă), la „mergem cu recomandarile tale” al owner-ului din 14.12, dat mai departe de sesiunea
+principală.** Versiunea următoare a pachetului: 18.79.0._
 
 ## Numerele liniei
 
@@ -123,6 +125,8 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
 | 3.Yd-2 | „Redenumește” și ↑ / ↓ pentru construcțiile din „Ale mele” (ADR 0346 §4) | gata (12.12), 18.74.0 |
 | 3.Cx-3 | „Deschide un fișier… ca șablon” în „Construcții gata” (ADR 0344) | gata (12.12), 18.75.0 |
 | 3.Cg-4 | „Se răstoarnă” de pe masă; placa „Brațului de macara” care crește (ADR 0347) | gata (13.12), 18.76.0 |
+| 3.Ye | Pinioanele de 14 dinți la macaraua pe șenile (ADR 0346, „Pinioanele de 14 dinți”) | gata (14.12), 18.77.0 |
+| 3.Cg-5 | Greutatea pieselor de deasupra în verificarea din „Modelul” (ADR 0348) | gata (14.12), 18.78.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1745,8 +1749,9 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
   minte al unei piese rotite și după leagăn (o prismă care se înclină de două ori). 20 de ancore din `3.Cg.py`,
   `3.Cg-2.py`, `3.Cg-3.py`, `3.Cg-en.py` și `3.Yc.py`, mutate pe codul nou și rulate din nou: prinse.
 - **Easy 3Draw 18.76.0.** Versiunea următoare: 18.77.0.
-- **Ce mai e deschis:** greutatea de deasupra și pinionul de 14 la macara (propuneri, la owner); așezarea pe piesele vecine,
-  nu doar pe masă.
+- **Ce mai e deschis:** așezarea pe piesele vecine, nu doar pe masă. Pe 14.12, owner-ul („mergem cu recomandarile tale”,
+  dat mai departe de sesiunea principală) a hotărât cele trei alegeri (pragul de 15°, locul din vârfurile plaselor, placa
+  care crește) și a pornit pinionul de 14 la macara, apoi greutatea de deasupra, cu un ADR nou.
 
 ### Reguli și capcane (3.Cg-4)
 
@@ -1759,3 +1764,83 @@ sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a
 - **O regulă care se repetă se probează pe un caz care se repetă:** o înclinare singură nu deosebește rotirea bună de una
   întoarsă și nici centrul rotit de cel nerotit; leagănul din `trenulet.verificare.rastoarna.test.ts` se înclină de două
   ori. La fel, o ținere de minte se probează pe o piesă rotită, nu doar mutată.
+
+## 3.Ye, gata (14.12, în cloud): pinioanele de 14 dinți la macaraua pe șenile (ADR 0346)
+
+- **De ce felia aceasta:** owner-ul, pe 14.12, „mergem cu recomandarile tale”, dat mai departe de sesiunea principală:
+  „Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, cu proba întâi. Easy 3Draw 18.77.0.” Decizia
+  1 din ADR 0346 („nu acum”) e redeschisă; alegerile, cu recomandarea liniei, sunt în ADR, „Pinioanele de 14 dinți”.
+- **Ce face:** câmpul „Pinioanele: 10 / 14 dinți” la „Macara pe șenile”. Pe 14, șenilele se închid tot fără joc (14 + D / 6
+  zale), șasiul stă tot pe axe și urcă odată cu solul (cu 7,44 mm), lungimile sunt 11, 14 sau 17 (la 8, pinioanele s-ar
+  atinge), iar cu cabina rotitoare stâlpul are cel puțin 4 cărămizi. Pe 10, construcția de dinainte, la octet.
+- **Ce s-a dovedit:** decizia 1 presupunea un șasiu mai înalt; nu trebuie. Verificarea din 3.Cg (fără ciocniri, fără
+  „plutește”, „ar cădea” sau „se răstoarnă”) trece pe 14 la 11 × 6, 14 × 8, 17 × 10, cu brațul culcat și ridicat, și cu
+  cabina rotitoare la șase rotiri.
+- **Unde e:** motorul, ramura „senile” din `constructieGata` (`dinti`, lista lungimilor, `pinDef`, `pinionSenilaCote(dinti)`)
+  și `valoriMacara(dinti)`. Atelierul: câmpul `dinti` din `CAMPURI_GATA.senile`, `alegeriGata` (lista lungimilor),
+  `margineGata` (stâlpul), editorul refăcut la schimbarea pinioanelor, `dintiSenile` (textul).
+- **Probele:** unitare, scrise întâi: proba de până acum a macaralei pe șenile e acum `verificaSenile(…, z)` și rulează și
+  pe 14; marginile pinioanelor și ale lungimii; 10 la octet; în proba cabinei, 14 cu cabina rotitoare, brațul peste șenile
+  cu martorul și stâlpul care urcă la 4. În browser, +1 în `trenulet.sabloane.spec.ts`; în engleză, eticheta și textul.
+- **Otrăvurile:** `3.Ye.py`, 20 / 20 (11 în motor, 7 în atelier, 2 în engleză), plus martorul scăpat. M07 (pinionul de
+  10 cu `dinti` scris) a scăpat întâi: proba „la octet” compara construcția de 10 cu ea însăși; prinsă după proba că
+  pinionul de 10 n-are `dinti`. Ancorele mutate pe codul nou și rulate din nou: 3.Yb M02, M04, A02, N02; 3.Yc A03, A06,
+  prinse.
+- **Easy 3Draw 18.77.0.** Versiunea următoare: 18.78.0.
+- **Ce mai e deschis:** pinioanele amestecate (10 în față, 14 în spate) și placa de întindere pe macara: nicio felie.
+
+### Reguli și capcane (3.Ye)
+
+- **O probă „la octet” nu compară construcția cu ea însăși:** cere și ce nu trebuie să apară (aici, `dinti` pe pinionul de
+  10 și o cotă nouă); amprentele din altă probă nu prind o otravă rulată pe alt set.
+- **O alegere care schimbă alte câmpuri reface editorul**, ca „Cabina” (`editorModel()` și focusul înapoi pe ea): lista
+  lungimilor și marginea stâlpului se citesc la randare (`alegeriGata`, `margineGata`), iar valoarea care nu mai e de ales
+  trece la cea mai apropiată.
+- **O construcție gata nouă care ia un câmp nou păstrează octeții celei de dinainte:** valoarea implicită nu se scrie în
+  definițiile pieselor și nu adaugă cote (amprentele din `trenulet.sabloane.cabina.test.ts` o cer).
+- **O probă de construcție care se repetă pe mai multe valori se scrie o dată, ca funcție** (`verificaSenile`), nu copiată.
+
+## 3.Cg-5, gata (14.12, în cloud): greutatea pieselor de deasupra (ADR 0348)
+
+- **De ce felia aceasta:** owner-ul, pe 14.12, „mergem cu recomandarile tale”, dat mai departe de sesiunea principală:
+  „Greutatea de deasupra: după pinion. Întâi ADR-ul nou (următorul liber din intervalul tău), cu întrebările și
+  recomandarea ta. Apoi codul, cu recomandările aplicate, fără să aștepți răspunsurile.” ADR 0348 schimbă decizia 2 din
+  ADR 0347.
+- **Ce face:** o bucată care stă pe alte piese, fără prindere, își dă greutatea, cu ce poartă, bucăților de dedesubt, de
+  sus în jos. Pe un singur suport, toată, în centrul ei; pe mai multe locuri de contact, împărțită ca o pârghie (norma
+  minimă, fără părți negative), în mijlocul fiecăruia. O sarcină care cade ea însăși nu apasă. Bucata de dedesubt e
+  judecată (ar cădea sau se răstoarnă) cu sarcinile ei, ca niște greutăți prinse de ea, care se înclină odată cu ea;
+  rândul spune „sub greutatea pieselor de deasupra”, iar textul de ajutor o spune și el.
+- **Unde e:** motorul, `verificaModel` (bucla de sus în jos peste `stau ∖ peMasa`, `sarcini`, `masaGrup`, `centruGrup`
+  cu sarcini, `seAsaza` cu sarcini, apoi `peMasa` judecat singur și cu sarcinile) și `imparteSarcina` / `normaMinima`
+  (pure, exportate pentru probe). Atelierul: câmpul `greutate` al stării, `data-greutate` și rândurile cu cauza,
+  propoziția din textul de ajutor.
+- **Probele:** unitare, scrise întâi, toate pe hârtie (`trenulet.verificare.greutate.test.ts`, nouă): consola cu o cutie grea
+  pe capăt (cade) sau ușoară, sau spre stâlp (stă); sarcina care cade ea însăși; cutiile una peste alta, în orice ordine
+  a listei; piesa în L de pe masă cu o cutie pe capătul brațului (se răstoarnă); puntea pe două suporturi (stă, cu
+  martorul alternativei b); împărțirea pe nouă cazuri, inclusiv pe o dreaptă și același loc de două ori; ținerea de
+  minte. Proba lui 3.Cg-3 care cerea „fără ce stă pe ea” e acum cu greutatea, cu martorul fără cutie. În browser, +2 în
+  `trenulet.verificare.spec.ts` (o cărămidă care cade sub cea pusă pe ea; două prinse care se răstoarnă sub una pusă pe
+  capătul lor); în engleză, textul de ajutor.
+- **Otrăvurile:** `3.Cg-5.py`, 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat. Au scăpat întâi
+  M04 (părți egale: în proba punții, centrul punții cădea la mijloc între contacte), M09 (media colțurilor contactului:
+  contactele erau dreptunghiuri) și M14 (sarcina împărțită la înălțimea 0: nicio probă nu înclina o bucată cu o sarcină
+  împărțită), prinse după trei probe noi (cutia de pe punte, consola-trapez, banca cu piciorul scurt). M15 (la un cerc,
+  sarcina dată și unui grup deja judecat) era echivalentă: un grup odată judecat nu-și mai citește sarcinile; paza a
+  fost scoasă din motor, cu otrava.
+- **Easy 3Draw 18.78.0.** Versiunea următoare: 18.79.0.
+- **Ce mai e deschis:** o sarcină care stă și pe masă nu apasă pe bloc; sarcinile în cerc nu se adună; fără frecare (ADR
+  0348, „Ce nu face”).
+
+### Reguli și capcane (3.Cg-5)
+
+- **O cărămidă pusă pe vârful știfturilor altei cărămizi stă cu o jumătate de știft decalată:** pe grilă, tuburile ei
+  cad între știfturi (în realitate s-ar prinde), deci verificarea nu găsește niciun contact și o spune „plutește”. O
+  probă care vrea „stă pe” pune piesa pe jumătatea de știft.
+- **O pază care filtrează scrieri pe care nimeni nu le mai citește e cod mort:** la 3.Cg-5, sarcina dată unui grup deja
+  judecat; otrava ei (M15) era echivalentă, deci paza a plecat cu ea.
+- **Greutatea schimbă judecata de până acum:** o probă care cerea o bucată judecată „fără ce stă pe ea” se schimbă odată
+  cu regula (aici, în `trenulet.verificare.cade.test.ts`), cu martorul fără sarcină alături.
+- **O sarcină pe mai multe locuri se împarte în mijlocul fiecărui loc de contact, nu în punctul cel mai apropiat de
+  centrul ei:** altfel o punte pe o consolă și pe un stâlp ar apăsa toată pe consolă (alternativa b, martorul probei
+  punții).
