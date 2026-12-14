@@ -48,8 +48,9 @@ async function asezareBuna(page: Page, latime: number): Promise<void> {
   expect(zona.y + zona.height - (z.y + z.height)).toBeLessThan(z.y - zona.y);
   for (const b of await zoom(page).locator('button').all()) {
     expect(await seNimereste(b)).toBe(true);
-    // Mai mici decât în Atelier (56 px).
+    // Mai mici decât în Atelier (56 px), doar cu iconița (numele, în sfat): înguste și „Arată toată foaia”.
     expect((await cutie(b)).height).toBeLessThan(55);
+    expect((await cutie(b)).width).toBeLessThan(60);
   }
   // Un rând compact: cât un buton în înălțime.
   expect(z.height).toBeLessThan(55);

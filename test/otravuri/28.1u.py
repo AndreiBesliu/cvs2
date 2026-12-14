@@ -26,11 +26,11 @@ o('U04', ST, ".pe-panza > [data-grup='zoom'] {\n  flex-direction: row;\n  align-
   ".pe-panza > [data-grup='zoom'] {\n  flex-direction: column;\n  align-items: flex-end;\n}", 'e2e',
   'insula din Insule e coloană (înaltă), nu un rând')
 o('U05', ST, ".pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n  position: absolute;",
-  ".pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n  position: static;", 'e2e',
-  'numele „Arată toată foaia” se vede în Insule (rândul trece de planșă pe telefon)')
+  ".pe-panza > [data-grup='zoom'] button.nimic > .eticheta {\n  position: absolute;", 'e2e',
+  'numele „Arată toată foaia” se vede în Insule (butonul lat, rândul trece de planșă pe telefon)')
 o('U06', AT, ":root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] {\n  flex-direction: column;",
   ":root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] {\n  flex-direction: row;", 'e2e',
   'Atelierul își pierde coloana mare')
 o('U07', AT, ":root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n  position: static;",
-  ":root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {\n  position: absolute;", 'e2e',
+  ":root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.nimic > .eticheta {\n  position: static;", 'e2e',
   'Atelierul își pierde numele „Arată toată foaia”')
