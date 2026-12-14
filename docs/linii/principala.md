@@ -165,6 +165,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **14.12: unirile 229–231 în `main`** (3.Ye, 3.Cg-5, 28.1↑h; `0b2f74b0`), pe test. Pornirea cu ușa și cu Atelierul,
+  123,9 / 125 kB. Frezele (v43, #171 și #192) și relieful (#202, #193) așteaptă recenzia, cu porțile verzi; aduc `main`
+  o dată pe zi.
 - **13.12, ~05:10: unirea 228 în `main`** (28.1↑g, F6 și Shift+F10; `5036d63e`). Pornirea cu ușa și cu Atelierul e
   124,0 / 125 kB: o felie care adaugă în pornire își face întâi loc sau cere decizia owner-ului.
 - **13.12, ~04:40: unirea 227 în `main`** (3.Cg-4, Easy 3Draw 18.76.0; `d9f506cc`). Linia reliefului aduce `main` o dată pe

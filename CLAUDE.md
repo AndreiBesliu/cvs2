@@ -3214,6 +3214,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026 (unirile 229–231 din cloud, din recomandările acceptate de owner în aceeași zi): **3.Ye, 3.Cg-5 și 28.1↑h
+  unite în `main`.** **229, 3.Ye** (atelierul, `3124eb69`; ADR 0346, „Pinioanele de 14 dinți”; ADR 0347 cu alegerile lui
+  3.Cg-4 hotărâte), unită în `15ab0a4e`: la „Macara pe șenile”, „Pinioanele: 10 / 14 dinți”; pe 14, șenilele se închid
+  fără joc, iar totul urcă odată cu solul; pe 10, construcția iese octet cu octet ca înainte (Easy 3Draw 18.77.0;
+  otrăvurile 20 / 20). **230, 3.Cg-5** (atelierul, `13ad5ec0`; ADR 0348, care schimbă decizia 2 din ADR 0347), unită în
+  `a8cb1139`: o bucată care stă pe altele fără prindere își dă greutatea, cu tot ce poartă, celor de dedesubt (pe mai
+  multe contacte, ca o pârghie), iar bucata de dedesubt primește „Ar cădea…” sau „Se răstoarnă… sub greutatea pieselor
+  de deasupra” (Easy 3Draw 18.78.0; otrăvurile 21 / 21). **231, 28.1↑h și h-2** (aranjamentele, `568c4641`; ADR 0250),
+  unită în `0b2f74b0`: zona „mesaj”, numele acțiunii care a schimbat documentul timp de 6 s, cu „Anulează” (Ctrl+Z);
+  doar butonul primește mausul, o apăsare în afara lui strânge mesajul înaintea gestului (h-2, după cinci probe vechi
+  căzute la linie). Linia și-a făcut loc: `useEscapeFereastra` a ieșit din pornire. Otrăvurile 19 / 19. Completele:
+  49250006386, 49259028206, 49259905697, toate verzi; toate trei pe test, probele de fum bune. Mărimile: pornirea
+  117,0 kB, cu ușa și cu Atelierul **123,9 / 125**, totalul 1 150,4 / 1 200. **Liniile atelierului și aranjamentelor n-au
+  felie pornită;** Ghidajele, Insulele și Clasicul rămân la owner.
 - 14.12.2026: **„mergem cu recomandarile tale”** (owner-ul, la întrebările de după unirile 224–228):
   1. **3.Cg-4** rămâne cu alegerile liniei: pragul de 15°, locul de pe masă din vârfurile plaselor, placa „Brațului de
      macara” care crește;

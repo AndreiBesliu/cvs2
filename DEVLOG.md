@@ -21142,3 +21142,14 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
   Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
   după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.
+
+## 2026-12-14 — Sesiunea principală: unirile 229–231 (Model: Claude Opus 5.5)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12,
+09:50. **Completed:** 14.12, 13:10.
+
+- **Liniile pornite pe recomandări:** atelierul (pinionul de 14, apoi greutatea de deasupra, cu ADR 0348), aranjamentele
+  (zona „mesaj”, fără creșterea pornirii); decizia, în registru (`0f405980`).
+- **În `main`:** 229 (3.Ye), 230 (3.Cg-5), 231 (28.1↑h și h-2), pe porțile verzi; toate trei pe test, probele de fum bune.
+- **Recenziile** rămân oprite de limita contului API.
+
