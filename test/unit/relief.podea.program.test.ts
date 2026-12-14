@@ -175,3 +175,33 @@ test('degroșarea și finisarea aceluiași relief cer aceeași podea (ca planul 
   assert.ok(!r.ok && /podeaua/.test(r.motiv), r.ok ? 'a trecut' : r.motiv);
   assert.equal(nepotrivireDegrosare(cuPodea(doc, FOAIA.grosime, true)), null);
 });
+
+test('eticheta programului scrie podeaua socotită rotunjită ca pasul lateral (1e-4), cu tot textul în linia postului', async () => {
+  // Vârful la față (cazul rolului): podeaua la planul zero e cel mai jos punct al reliefului, sub vârf, socotit din dale (un
+  // număr cu multe zecimale, nu unul scris de om). Relieful: jumătate la 0, jumătate la π.
+  const g = new Float64Array(400);
+  for (let i = 0; i < 400; i++) g[i] = i % 20 < 10 ? 0 : Math.PI;
+  const s = await stratDinGrila(g, 20, 20);
+  const resurse = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } };
+  const doc = docRelief(s.amprenta, true);
+  const r = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, resurse);
+  if (!r.ok) assert.fail(r.motiv);
+  const etichete = r.program.miscari.flatMap((m) => (m.tip === 'eticheta' && /reliefului/u.test(m.text) ? [m.text] : []));
+  assert.equal(etichete.length, 1, etichete.join(' | '));
+  const e = etichete[0]!, m = /reliefului, (-?\d+(?:\.\d+)?) mm/u.exec(e);
+  assert.ok(m, e);
+  // Podeaua socotită, din programul însuși: cea mai joasă tăiere (cu „trece”, freza merge până la podea).
+  let jos = Infinity;
+  for (const x of r.program.miscari) if (x.tip === 'taiere' && x.la.Z !== undefined) jos = Math.min(jos, x.la.Z);
+  assert.ok(Math.abs(-jos - Math.PI) < 0.01, `podeaua ${-jos}`);
+  assert.notEqual(Math.round(-jos * 1e4) / 1e4, -jos, `podeaua are mai mult de 4 zecimale (${-jos}): altfel proba n-are ce proba`);
+  assert.equal(Number(m[1]), Math.round(-jos * 1e4) / 1e4, e);
+  assert.ok(/pasul lateral \d+(?:\.\d+)? mm$/u.test(e), `eticheta se termină cu pasul lateral întreg: ${e}`);
+  // În fișier, comentariul încape întreg în linia postului (70 de caractere), cu „mm)” la capăt.
+  const ex = await calculeazaExportul(doc, PARAMETRI, resurse);
+  assert.ok(ex.ok, ex.ok ? '' : ex.motiv);
+  if (!ex.ok) return;
+  const linii = ex.fisiere.flatMap((f) => new TextDecoder().decode(f.octeti).split('\n')).filter((l) => /finisarea reliefului/u.test(l));
+  assert.ok(linii.length > 0);
+  for (const l of linii) assert.ok(l.endsWith('mm)'), `comentariul întreg: ${l}`);
+});

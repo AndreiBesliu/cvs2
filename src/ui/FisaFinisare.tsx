@@ -228,7 +228,8 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
       case 'margine': return (dc) => <DesenMargineRelief c={dc} margine={r.margine} z={r.z} planZero={nr(r.planZero, 'plan-zero')} />;
       case 'podea': return (dc) => {
         const a = nr(r.adancime, 'adancime'), p = nr(r.pas, 'pas'), x = deg ? nr(r.adaos, 'adaos') ?? 0 : 0;
-        return <DesenPodeaRelief c={dc} adancime={a} pas={p} treceri={a === null || p === null ? { funduri: [], n: 0, podea: 0 } : treceriPodeaRelief(a, p, x)} />;
+        return <DesenPodeaRelief c={dc} adancime={a} pas={p} treceri={a === null || p === null ? { funduri: [], n: 0, podea: 0 } : treceriPodeaRelief(a, p, x)}
+          planZero={r.podea === 'plan'} />;
       };
       default: return undefined;
     }
@@ -306,9 +307,13 @@ export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc
   );
 }
 
-/** Freza și adâncimea din document, pe rândul listei. */
+/**
+ * Freza și adâncimea din document, pe rândul listei. Cu podeaua la planul zero (felia 19.1↑l-2), adâncimea e doar marginea de
+ * jos: rândul spune „până la planul zero”, nu un număr pe care programul nu-l taie.
+ */
 function metaDocument(fin: FinisareExport, f: (x: number) => string): string {
-  return `T${fin.scula.numar} Ø${f(fin.scula.diametru)} ${formaFinisareText(fin.scula, f)} · ${t('export.finisare.mm', { mm: f(fin.adancime) })}`;
+  const jos = fin.podeaPlanZero ? t('export.finisare.plan-zero') : t('export.finisare.mm', { mm: f(fin.adancime) });
+  return `T${fin.scula.numar} Ø${f(fin.scula.diametru)} ${formaFinisareText(fin.scula, f)} · ${jos}`;
 }
 
 /** Freza și adâncimea scrise în fereastră (un număr care nu se citește: „—”, ca la celelalte rânduri). */
@@ -316,5 +321,6 @@ function metaRand(r: RandRelief, f: (x: number) => string): string {
   const nr = (s: string): string => ((x) => (x === null ? '—' : f(x)))(citesteNumar(s));
   const forma = r.fel === 'degrosare' || r.formaScula === 'plata' ? t('export.finisare.forma.plata') : r.formaScula === 'bila' ? t('export.finisare.forma.bila')
     : r.formaScula === 'toroidala' ? t('export.finisare.forma.toroidala', { r: nr(r.razaColt) }) : t('export.finisare.forma.v', { u: nr(r.unghiV) });
-  return `T${nr(r.numarScula)} Ø${nr(r.diametruScula)} ${forma} · ${t('export.finisare.mm', { mm: nr(r.adancime) })}`;
+  const jos = r.podea === 'plan' ? t('export.finisare.plan-zero') : t('export.finisare.mm', { mm: nr(r.adancime) });
+  return `T${nr(r.numarScula)} Ø${nr(r.diametruScula)} ${forma} · ${jos}`;
 }

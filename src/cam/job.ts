@@ -895,12 +895,14 @@ export function programDinDocument(
       if (!r.ok) return r.motiv;
       monteaza(f.operatie.scula);
       const id = f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`;
-      const pasL = Math.round(r.pasLateral * 1e4) / 1e4;
+      // Rotunjite la 1e-4 ca să încapă în linia postului: podeaua la planul zero (felia 19.1↑l) e socotită din dale, cu multe
+      // zecimale. Doar comentariul; mișcările rămân aceleași.
+      const pasL = Math.round(r.pasLateral * 1e4) / 1e4, ad = Math.round(r.adancime * 1e4) / 1e4;
       miscari.push({
         tip: 'eticheta',
         text: f.operatie.tip === 'degrosare'
-          ? `${id}: degroșarea reliefului, ${r.adancime} mm, adaosul ${f.operatie.degrosare?.adaos ?? 0} mm, pasul lateral ${pasL} mm`
-          : `${id}: finisarea reliefului, ${r.adancime} mm, pasul lateral ${pasL} mm`,
+          ? `${id}: degroșarea reliefului, ${ad} mm, adaosul ${f.operatie.degrosare?.adaos ?? 0} mm, pasul lateral ${pasL} mm`
+          : `${id}: finisarea reliefului, ${ad} mm, pasul lateral ${pasL} mm`,
         element: id, operatie: `${f.piesa}/${f.operatie.id}`,
       });
       for (const m of r.miscari) miscari.push(m);
