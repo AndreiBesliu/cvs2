@@ -21290,3 +21290,18 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
   pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
 - **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
   (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).
+
+## 2026-12-14 — Felia 3.Cg-7: aplecarea bucăților care stau doar pe alte piese (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), după unirea
+lui 3.Cg-6: din cele două lăsate deschise atunci, linia a recomandat-o pe aceasta întâi. **Started:** 14.12, 18:10.
+**Completed:** 14.12, 21:40.
+
+- **ADR 0410** (propus, cu recomandările aplicate; primul din intervalul 0410–0419; continuă decizia 5 din ADR 0349): o
+  bucată de pe piese care ar cădea se apleacă întâi, la cota vârfului ei cel mai de jos, cu cel mult 15°, până pe o
+  piesă vecină; fără masă la cota ei; greutatea ei merge tot la piesele pe care stă.
+- **Motorul:** `seAsaza` cu `masa`; `vecineDe`, comună, fără sarcinile bucății (și din treptele următoare): reparat și un
+  „se răstoarnă” fals din 3.Cg-6, cu o cutie pe partea care urcă. **Atelierul:** doar textul de ajutor, în ambele limbi.
+- Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-7.py`: 11 / 11, plus martorul; M06 prinsă
+  după proba cotei axei, M04 echivalentă, ieșită din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.80.0;
+  aplicația, neschimbată.

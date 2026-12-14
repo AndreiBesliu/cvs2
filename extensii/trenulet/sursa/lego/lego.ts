@@ -4664,8 +4664,9 @@ var Lego = (function (glob: typeof globalThis) {
     // care intra; si cele pe care sta: o alta parte a lor, de sub partea care coboara, o poate opri), cu ciocnirea (lemn
     // comun de un sfert de milimetru), din grad in grad, apoi prin
     // injumatatire; oprit pe ea, sta doar daca centrul cade in invelitoarea locurilor de pe masa, a sprijinului si a
-    // locurilor in care o atinge, altfel se rastoarna.
-    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = []): boolean => {
+    // locurilor in care o atinge, altfel se rastoarna. Din 3.Cg-7 (ADR 0410), si un grup care sta doar pe piese (`masa`
+    // fals): nu e masa la cota lui, deci se opreste doar pe o vecina, iar locul lui e doar al contactelor si al vecinei.
+    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = [], masa = true): boolean => {
       const v: number[] = [];
       for (const i of membri) {
         const A = piese[i]!;
@@ -4705,7 +4706,7 @@ var Lego = (function (glob: typeof globalThis) {
       };
       for (let sus: P3 = [0, 0, 1]; ;) {
         const pe: number[] = [...pePiese];
-        for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);
+        if (masa) for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);
         const inv = invelitoare(pe);
         if (!inv.length) return false;
         // punctul locului cel mai apropiat de centru: muchia peste care se inclina trece prin el, de-a curmezisul spre centru
@@ -4718,9 +4719,9 @@ var Lego = (function (glob: typeof globalThis) {
         }
         if (d <= PE_MASA || inafaraInvelitoare(pe, C[0], C[1]) <= PE_MASA) return true;
         const ux = (C[0] - Q[0]) / d, uy = (C[1] - Q[1]) / d;
-        // unghiul cel mai mic la care un varf de partea centrului atinge masa
+        // unghiul cel mai mic la care un varf de partea centrului atinge masa (fara masa, niciunul)
         let alfa = Infinity;
-        for (let k = 0; k < v.length; k += 3) {
+        if (masa) for (let k = 0; k < v.length; k += 3) {
           const s = (v[k]! - Q[0]) * ux + (v[k + 1]! - Q[1]) * uy;
           if (s > 1e-9 && v[k + 2]! > PE_MASA) alfa = Math.min(alfa, Math.atan2(v[k + 2]!, s));
         }
@@ -4772,7 +4773,7 @@ var Lego = (function (glob: typeof globalThis) {
         if (!peVecina) continue;
         // oprit pe o vecina: noul loc e al varfurilor de pe masa, al sprijinului si al locurilor in care atinge vecinele
         const loc: number[] = [...pePiese];
-        for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) loc.push(v[k]!, v[k + 1]!);
+        if (masa) for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) loc.push(v[k]!, v[k + 1]!);
         for (const j of vecine) atinge(Racc, j, loc);
         return inafaraInvelitoare(loc, C[0], C[1]) <= PE_MASA;
       }
@@ -4791,6 +4792,16 @@ var Lego = (function (glob: typeof globalThis) {
       suporturi.set(g, sp);
       for (const x of sp) deasupra.set(x, (deasupra.get(x) ?? 0) + 1);
     }
+    // vecinele unui grup (ADR 0349): piesele altor grupuri, fara cele in care intra (si cele pe care sta, cu alte parti ale
+    // lor). Din 3.Cg-7 (ADR 0410), fara grupurile care stau pe el, direct sau prin altele: sarcinile lui se apleaca odata
+    // cu el, deci nu-l pot opri
+    const peste = new Map<number, number[]>();
+    for (const [x, sp] of suporturi) for (const y of sp) { const l = peste.get(y); if (l) l.push(x); else peste.set(y, [x]); }
+    const vecineDe = (g: number, membri: readonly number[]): number[] => {
+      const poarta = new Set<number>(), stiva = [g];
+      while (stiva.length) for (const x of peste.get(stiva.pop()!) ?? []) if (!poarta.has(x)) { poarta.add(x); stiva.push(x); }
+      return piese.map((_, j) => j).filter(j => cutii[j] && radacina(j) !== g && !poarta.has(radacina(j)) && !membri.some(i => out[i]!.intra.includes(j)));
+    };
     for (let rest = susPe.length; rest > 0; rest--) {
       const gata = susPe.filter(g => !judecat.has(g) && !deasupra.get(g));
       const g = gata[0] ?? susPe.filter(x => !judecat.has(x)).sort((a, b) => (jos.get(b) ?? 0) - (jos.get(a) ?? 0))[0]!;
@@ -4799,9 +4810,14 @@ var Lego = (function (glob: typeof globalThis) {
       const membri = membriGrup(g), puncte: number[] = [], c = centruGrup(membri), lui = sarcini.get(g) ?? [];
       for (const i of membri) for (const j of out[i]!.staPe) sprijinPeJ(i, j, puncte);
       if (!c || !puncte.length) continue;
-      if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) { for (const i of membri) out[i]!.cade = true; continue; }
-      const cu = lui.length ? centruGrup(membri, lui)! : c;
-      if (inafaraInvelitoare(puncte, cu[0], cu[1]) > PE_MASA) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
+      // intai singur, apoi cu sarcinile; din 3.Cg-7 (ADR 0410), cand centrul iese din contacte, se apleaca peste marginea lor,
+      // la cota varfului lui cel mai de jos, pana pe o vecina (fara masa la cota lui)
+      let vec: number[] | null = null;
+      const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2]));
+      const sta = (cc: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, cc[0]!, cc[1]!) <= PE_MASA
+        || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false);
+      if (!sta(c, [])) { for (const i of membri) out[i]!.cade = true; continue; }
+      if (lui.length && !sta(centruGrup(membri, lui)!, lui)) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
       for (const i of membri) for (const j of out[i]!.staPe) {
@@ -4846,11 +4862,9 @@ var Lego = (function (glob: typeof globalThis) {
         }
         return pePiese;
       };
-      // vecinele (ADR 0349): piesele altor grupuri, fara cele in care intra (si cele pe care sta, cu alte parti ale lor)
-      const vecine = () => piese.map((_, j) => j).filter(j => cutii[j] && radacina(j) !== g && !membri.some(i => out[i]!.intra.includes(j)));
       // intai singur (ADR 0347), apoi cu sarcinile primite (ADR 0348)
       const sta = (c: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, c[0]!, c[1]!) <= PE_MASA
-        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecine());
+        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri));
       if (!sta(c0, [])) { for (const i of membri) out[i]!.rastoarna = true; continue; }
       if (lui.length && !sta(centruGrup(membri, lui)!, lui)) for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; }
     }
