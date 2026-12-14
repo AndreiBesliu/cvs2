@@ -180,6 +180,33 @@ test('Anvelopa: dreptunghiul ales întâi ajunge între cele două linii alese u
   expect(await colturi(5)).toEqual(['10.000000,150.000000', '10.000000,200.000000', '110.000000,150.000000', '110.000000,200.000000']);
 });
 
+test('Anvelopa pe normală (felia 10.6↑d): cu ghidul de sus mai scurt, refuzul cu motiv; pe lungime, aceleași ghiduri merg', async ({ page }) => {
+  await importa(page, lwpolilinie([[10, 150], [110, 150], [110, 200], [10, 200]], true, { strat: 'FORMA' }));
+  for (const [nume, x0, x1, y] of [['JOS', 10, 210, 10], ['SUS', 60, 160, 30]] as const) {
+    await page.locator('[data-camp="fisier-svg"]').setInputFiles(fisierDxf(`${nume}.dxf`, dxf({ antet: [['$INSUNITS', 70, 4]], entitati: lwpolilinie([[x0, y], [x1, y]], false, { strat: nume }) })));
+    await page.click('[data-buton="importa"]');
+    await expect(page.locator('.dialog')).toHaveCount(0);
+  }
+  await expect(randuri(page)).toHaveCount(3);
+  await randuri(page).nth(0).click();
+  await expect(page.locator('[data-editare="lipire"]')).toBeAttached();
+  const la = await ecran(page, await vedere(page));
+  for (const [x, y] of [[110, 10], [110, 30]] as const) {
+    const p = la(x, y);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(p.x, p.y);
+    await page.keyboard.up('Shift');
+  }
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(3);
+  await page.locator('[data-editare="conversie"]').click();
+  await page.locator('[data-conversie="anvelopa-normala"]').check();
+  await page.locator('[data-conversie="anvelopa"]').click();
+  await expect(stare(page)).toHaveText('Pe normală, perpendiculara pe ghidul de jos trebuie să întâlnească peste tot ghidul de sus, fără să sară de pe o bucată a lui pe alta: lungește ghidul de sus sau alege „Pe lungimea ghidurilor”.');
+  await page.locator('[data-conversie="anvelopa-lungime"]').check();
+  await page.locator('[data-conversie="anvelopa"]').click();
+  await expect(stare(page)).toHaveText('Forme deformate: 1; curbe: 0, linii: 4; abaterea cea mai mare: 0 mm.');
+});
+
 test('Anvelopa pe un text (felia 10.6↑b): textul rămâne text, panoul Text spune anvelopa; „Scoate din anvelopă” îl pune drept', async ({ page }) => {
   type Nod = { tip: string; matrice: { e: number; f: number }; text?: { anvelopa?: { ghidare: string; jos: Array<{ p: { x: number; y: number } }> } }; copii?: Nod[]; forma?: { varfuri?: Array<{ p: { x: number; y: number } }> } };
   type Doc = { piese: Array<{ id: string; radacina: Nod }>; foi: Array<{ instante: Array<{ piesa: string; x: number; y: number }> }> };

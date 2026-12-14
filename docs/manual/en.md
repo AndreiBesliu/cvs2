@@ -1758,7 +1758,9 @@ button:
   edge of the shapes, the other the top edge, whichever you picked first; the guides stay. **Along the guides** (the default)
   stretches the width of the shapes over the whole length of each guide, starting from its left end; **Along X** keeps each
   point at its x and only moves it up or down between the guides (the guides must only run to the right and cover the width
-  of the shapes). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
+  of the shapes); **Along the normal** keeps each column of the shapes perpendicular to the lower guide, and the upper guide
+  only gives its height, however long it is (letters stand upright on an arc; the lower guide may have no corners, and its
+  perpendicular must meet the upper guide everywhere). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
   **tolerance** (0.01 mm by default); a circle or a rectangle becomes a path. Between two straight, parallel lines, a
   rectangle stays four lines. A text picked alone stays a text (see [Text](#text)).
 - **Into a circle**: **only if it is a circle** (tolerance 0.1 mm by default), the shape becomes the circle through its
