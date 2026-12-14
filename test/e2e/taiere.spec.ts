@@ -465,6 +465,20 @@ test('Taie în panouri, fără nimic ales: toate formele foii; din colț, două 
   }
 });
 
+test('Taie în panouri, refuzat de calcul: refuzul stă în zona „mesaj”, roșu, fără „Anulează”, iar blocul nu-l mai ține (felia 28.1↑o)', async ({ page }) => {
+  await importa(page, PATRAT);
+  await page.locator('[data-editare="taiere"]').click();
+  // Dinții de 10 cu raza implicită nu ies (ca la proba îmbinării refuzate, pe linie); aici, pe grila panourilor.
+  await page.locator('[data-taiere="imbinare"]').selectOption('dinti');
+  await page.locator('[data-taiere="imbinare-inaltime"]').fill('10');
+  await page.locator('[data-taiere="panouri-latime"]').fill('50');
+  await page.locator('[data-taiere="panouri-inaltime"]').fill('100');
+  await page.locator('[data-taiere="panouri-taie"]').click();
+  await rezultatTaiere(page, 'Modelul nu iese cu pasul, înălțimea și raza date (o rotunjire nu încape în dinte, sau o rază a valului ori a puzzle-ului e sub cea a frezei): mărește pasul sau înălțimea, ori micșorează raza.');
+  await expect(page.getByTestId('panouri-stare')).toHaveCount(0);
+  await expect(randuri(page)).toHaveCount(1);
+});
+
 // ——— Panourile pe foi (felia 10.3↑l, ADR 0181 §7) ———
 
 test('Panourile pe foi: mărimea implicită încape cu dinții; mărimea foii e spusă prea mare; „Așază pe foi…” din bloc, câte unul pe foaie', async ({ page }) => {
