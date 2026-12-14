@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Rigle, GROSIME_RIGLA, type Zona } from '../canvas/Rigle.tsx';
 import type { GestDesen, LinieGhid, Lipeste, Vedere } from '../canvas/protocol.ts';
@@ -496,20 +496,26 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // proiectului), cu „Anulează” lângă el, jos în mijlocul zonei libere, cât timp `MESAJ_MS`. Anularea și refacerea
   // (`istoric.*`) nu scriu nimic, nici fila care doar citește (documentul îi vine de la scriitor, fără acțiune); un mesaj
   // nou îl înlocuiește pe cel vechi și își pornește din nou ceasul (`n`).
-  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number } | null>(null);
+  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number; readonly fel: 'actiune' | 'refuz' } | null>(null);
+  // Refuzul unei unelte (felia 28.1↑i: oglindirea, booleanul, gruparea, degruparea) stă tot în zonă, fără „Anulează” și fără
+  // ceas: până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. `null` scoate doar un refuz.
+  const spuneRefuz = useCallback((text: string | null): void => {
+    setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
+  }, []);
+  useEffect(() => { spuneRefuz(null); }, [selectie]);
   const docMesaj = useRef(doc);
   useEffect(() => {
     if (docMesaj.current === doc) return;
     docMesaj.current = doc;
     const id = p.actiuneScrisa?.current ?? null;
     const nume = id === null || id.startsWith('istoric.') ? null : (p.numeActiune?.(id) ?? null);
-    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1 }));
+    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));
   }, [doc]);
   // Mesajul nu stă în calea unui gest nou: doar butonul lui primește mausul (CSS), iar o apăsare oriunde în afara
   // butonului îl strânge, înaintea gestului (la captură), deci pânza de dedesubt primește apăsarea întreagă.
   useEffect(() => {
     if (mesaj === null) return undefined;
-    const ceas = setTimeout(() => { setMesaj(null); }, MESAJ_MS);
+    const ceas = mesaj.fel === 'actiune' ? setTimeout(() => { setMesaj(null); }, MESAJ_MS) : undefined;
     const apasare = (e: PointerEvent): void => {
       if (e.target instanceof Element && e.target.closest('[data-testid="mesaj-anuleaza"]') !== null) return;
       setMesaj(null);
@@ -885,12 +891,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   selectieRef.current = selectie;
   // Oglindirea selecției (ADR 0054), față de centrul cutiei ei: exactă, prin `document.transforma`; refuzul (o piesă folosită
   // și de alte instanțe) se spune în secțiunea ei din extensie, până la altă selecție.
-  const [motivOglinda, setMotivOglinda] = useState<string | null>(null);
-  useEffect(() => { setMotivOglinda(null); }, [selectie]);
   // Booleanul (ADR 0067): pe exact două forme alese; rezultatul le înlocuiește, într-un pas (`document.deseneaza` cu `sterge`).
   // Refuzul se spune în secțiunea lui, până la altă selecție.
-  const [motivBoolean, setMotivBoolean] = useState<string | null>(null);
-  useEffect(() => { setMotivBoolean(null); }, [selectie]);
   const modBoolean = useRef<ModulBoolean | null>(null);
   /** Rulează booleanul; promisiunea dă motivul unui refuz (spus și în secțiunea lui), sau null când s-a făcut. */
   const booleanul = (op: 'reuniune' | 'diferenta' | 'intersectie'): Promise<string | null> => {
@@ -904,13 +906,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         motiv = v ? t(v) : null;
         if (!v) ruleaza('document.deseneaza', { formaNoua: () => r.forme, sterge: () => r.sterse });
       }
-      setMotivBoolean(motiv);
+      spuneRefuz(motiv);
       return motiv;
     };
     if (modBoolean.current) return Promise.resolve(fa(modBoolean.current));
     return import('../model/boolean.ts').then((m) => { modBoolean.current = m; return fa(m); }, () => {
       const motiv = t('editare.boolean.neincarcat');
-      setMotivBoolean(motiv);
+      spuneRefuz(motiv);
       return motiv;
     });
   };
@@ -1025,8 +1027,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   // Degruparea (ADR 0103): piesele-grup alese se desfac în părțile lor, prin acțiunea registrului (și din meniul de clic
   // dreapta, din paletă, cu Ctrl+Shift+G). Refuzul se spune lângă butoane, până la altă selecție.
-  const [motivDegrupare, setMotivDegrupare] = useState<string | null>(null);
-  useEffect(() => { setMotivDegrupare(null); }, [selectie]);
   const grupAles = useMemo(() => {
     const piese = new Map(doc.piese.map((x) => [x.id, x]));
     const instante = new Map((foaie?.instante ?? []).map((i) => [i.id, i]));
@@ -1040,19 +1040,17 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     if (!grupAles || p.doarCitire) return null;
     const r = ruleaza('document.degrupeaza', {});
     const motiv = r.ok ? null : t(r.motiv);
-    setMotivDegrupare(motiv);
+    spuneRefuz(motiv);
     return motiv;
   };
   // Gruparea (ADR 0130): cel puțin două forme alese devin o piesă, tot prin registru (și din meniul de clic dreapta, din
   // paletă, cu Ctrl+G). Refuzul se spune lângă butoane, până la altă selecție.
-  const [motivGrupare, setMotivGrupare] = useState<string | null>(null);
   // Întrebarea grupării cu o piesă pusă de mai multe ori (ADR 0210 §2) și bifa „Ține minte alegerea”.
   const [intrebareGrupare, setIntrebareGrupare] = useState(false);
   // Întrebarea tăierii sau a conversiei unei piese puse de mai multe ori (felia 10.3↑m); o altă alegere a formelor renunță.
   const intrebareSurori = useSyncExternalStore(ascultaSurori, intrebareaSurori, intrebareaSurori);
   useEffect(() => { raspundeSurori(null); }, [selectie]);
   const [tineGrupare, setTineGrupare] = useState(false);
-  useEffect(() => { setMotivGrupare(null); }, [selectie]);
   // Prima instanță aleasă a unei piese puse de mai multe ori (ADR 0210 §2): de câte ori e pusă și câte stau pe foaia activă.
   const surori = useMemo(() => {
     const n = folosiri(doc);
@@ -1067,13 +1065,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const r = ruleaza('document.grupeaza', alegere ? { grupareSurori: () => alegere } : {});
     // O piesă aleasă e pusă de mai multe ori, fără alegere ținută: întrebarea, nu motivul.
     if (!r.ok && r.motiv === 'motiv.grupare-intrebare') {
-      setMotivGrupare(null);
+      spuneRefuz(null);
       setIntrebareGrupare(true);
       return null;
     }
     setIntrebareGrupare(false);
     const motiv = r.ok ? null : t(r.motiv);
-    setMotivGrupare(motiv);
+    spuneRefuz(motiv);
     return motiv;
   };
   const alegeGruparea = (alegere: AlegereGrupare): void => {
@@ -1086,8 +1084,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   useEffect(() => {
     onRefuz((id, motiv) => {
       if (id === 'document.grupeaza' && motiv === 'motiv.grupare-intrebare') setIntrebareGrupare(true);
-      else if (id === 'document.grupeaza') setMotivGrupare(t(motiv));
-      else if (id === 'document.degrupeaza') setMotivDegrupare(t(motiv));
+      else if (id === 'document.grupeaza') spuneRefuz(t(motiv));
+      else if (id === 'document.degrupeaza') spuneRefuz(t(motiv));
     });
     return () => { onRefuz(null); };
   }, [onRefuz]);
@@ -1097,10 +1095,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const tr: Transformare = { fel: 'oglindire', directie, centru: ancora };
     const r = transforma(doc, indexFoaie, selectie, tr);
     if (!r.ok) {
-      setMotivOglinda(t(`editare.transformare.${r.motiv}`));
+      spuneRefuz(t(`editare.transformare.${r.motiv}`));
       return;
     }
-    setMotivOglinda(null);
+    spuneRefuz(null);
     if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
   };
   const oglindesteRef = useRef(oglindeste);
@@ -1587,7 +1585,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <div className="banda-legata" role="status" data-testid="banda-legata">
             <span>{t('editare.legata', { n: surori.n, aici: String(surori.aici) })}</span>
             {selectie.length === 1 && !p.doarCitire ? (
-              <button type="button" data-editare="desprinde" onClick={() => { const r = ruleaza('piesa.desprinde', {}); if (!r.ok) setMotivGrupare(t(r.motiv)); }}>
+              <button type="button" data-editare="desprinde" onClick={() => { const r = ruleaza('piesa.desprinde', {}); if (!r.ok) spuneRefuz(t(r.motiv)); }}>
                 {t('editare.legata.desprinde')}
               </button>
             ) : null}
@@ -1638,7 +1636,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             onClick={unesteDinTraseu}>{t('editare.traseu.uneste')}</button>
           <span className="bara-traseu-nota" data-testid="bara-traseu-sens">{t('editare.traseu.sens')}</span>
           {mesajTraseu ? <span className={mesajTraseu.ok ? 'bara-traseu-nota' : 'motiv-extensie'} role="status" data-testid="bara-traseu-mesaj">{mesajTraseu.text}</span> : null}
-          {motivOglinda ? <span className="motiv-extensie" role="status">{motivOglinda}</span> : null}
         </div>,
         locBaraTraseu,
       ) : null}
@@ -1673,10 +1670,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         </Suspense>
       ) : null}
       {mesaj !== null && activ && !vedere3d ? (
-        <div className="mesaj-unealta" role="status" data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}>
+        <div className="mesaj-unealta" role="status" data-testid="mesaj-unealta" data-fel={mesaj.fel} style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}>
           <span data-testid="mesaj-text">{mesaj.text}</span>
-          <button type="button" data-testid="mesaj-anuleaza" aria-keyshortcuts="Control+Z" title={`${t('actiune.anuleaza')} (Ctrl+Z)`}
-            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>
+          {mesaj.fel === 'refuz' ? null : <button type="button" data-testid="mesaj-anuleaza" aria-keyshortcuts="Control+Z" title={`${t('actiune.anuleaza')} (Ctrl+Z)`}
+            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>}
         </div>
       ) : null}
       {sugestie !== null && sugestie !== 'lucreaza' ? (
@@ -1934,7 +1931,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { setPanou(panouInclinare ? null : 'inclinare'); setArceInCurbe(false); }}>
               <IconaInclinare />
             </button>
-            {motivOglinda ? <span className="motiv-extensie" role="status" data-testid="motiv-oglindire">{motivOglinda}</span> : null}
             {panouInclinare ? (
               <PanouInclinare form={formInclinare} onForm={scrieInclinare} arce={cuArce ? arceInCurbe : null} onArce={setArceInCurbe}
                 motiv={selectie.length === 0 || !cutie ? t('editare.inclinare.nicio-selectie') : p.doarCitire ? t('motiv.doar-citire')
@@ -2016,10 +2012,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               data-editare="degrupeaza" onClick={() => { degrupeaza(); }}>
               <IconaDegrupare />
             </button>
-            {motivBoolean ? <span className="motiv-extensie" role="status" data-testid="motiv-boolean">{motivBoolean}</span> : null}
             {stareLegare ? <span className={stareLegare.rau ? 'motiv-extensie' : 'motiv-extensie gata'} role="status" data-testid="stare-legare">{stareLegare.text}</span> : null}
-            {motivGrupare ? <span className="motiv-extensie" role="status" data-testid="motiv-grupare">{motivGrupare}</span> : null}
-            {motivDegrupare ? <span className="motiv-extensie" role="status" data-testid="motiv-degrupare">{motivDegrupare}</span> : null}
           </span>
         );
         // Tăierea vectorilor (ADR 0180): formele alese, cu o linie dreaptă; panoul și calculul vin la cerere.

@@ -170,7 +170,8 @@ macara” crește), așa cum sunt implementate; alternativele lor rămân doar c
 ### Ce nu face (3.Cg-4)
 
 - Așezarea se uită doar la masă: o bucată care s-ar apleca pe o piesă vecină (nu pe masă) e socotită ca și cum ar trece
-  de ea (un braț la 10 mm deasupra unui stâlp se răstoarnă, deși s-ar opri pe stâlp după 16°).
+  de ea (un braț la 10 mm deasupra unui stâlp se răstoarnă, deși s-ar opri pe stâlp după 16°). Din 3.Cg-6 (ADR 0349),
+  se oprește și pe o piesă vecină, în aceleași 15°.
 - Tot fără greutatea de deasupra (decizia 2): o piesă grea pusă pe capătul brațului nu face bucata să se răstoarne. Din
   3.Cg-5 (ADR 0348), da.
 - O barcă e judecată pe masă, nu pe apă: stă pe elice, aplecată pe prora.

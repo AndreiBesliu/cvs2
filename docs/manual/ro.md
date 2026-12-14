@@ -626,7 +626,7 @@ cercuri. O curbă (desenată cu Pen sau importată) intră ca arce, la toleranț
 cu găuri rămâne o singură piesă: conturul cu profil exterior, găurile cu profil interior (ca la import). Dacă rezultatul are
 mai multe bucăți separate, fiecare e o formă nouă.
 
-Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus lângă butoane, dacă o formă e deschisă
+Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei,, dacă o formă e deschisă
 (o linie) sau are mai multe contururi (o piesă importată), dacă formele nu se ating (unirea și scăderea nu le-ar schimba), dacă
 nu au nimic în comun (intersecția) sau dacă din prima nu rămâne nimic (scăderea).
 
@@ -678,7 +678,7 @@ tăierii păstrează clasele (întâi interioarele, apoi liniile, la urmă exter
 contururi (degroșare și finisare) le taie, după degrupare, contur cu contur. După degrupare, alese sunt toate părțile, iar un
 singur `Ctrl+Z` le adună la loc.
 
-Degruparea se refuză, cu motivul spus lângă butoane (și la `Ctrl+Shift+G`), dacă un **V-carve** își sapă contururile împreună
+Degruparea se refuză, cu motivul spus jos, în mijlocul pânzei, (și la `Ctrl+Shift+G`), dacă un **V-carve** își sapă contururile împreună
 (literele cu golurile lor: despărțite, golurile s-ar săpa și ele), dacă piesa e pusă de mai multe ori (întâi o desprinzi,
 vezi [Piesele puse de mai multe ori](#piese-legate)) sau dacă nicio formă aleasă nu e un grup.
 
@@ -697,7 +697,7 @@ locul primei forme alese în ordinea tăierii; dacă între formele alese erau a
 desface gruparea, cu fiecare formă la locul ei.
 
 Două texte (sau forme) cu câte un **V-carve** cu aceleași valori se grupează: freza le sapă într-un singur drum, iar fiecare
-literă iese la fel. Gruparea se refuză, cu motivul spus lângă butoane (și la `Ctrl+G`), dacă e aleasă o singură formă, dacă două
+literă iese la fel. Gruparea se refuză, cu motivul spus jos, în mijlocul pânzei, (și la `Ctrl+G`), dacă e aleasă o singură formă, dacă două
 forme cu același V-carve se ating sau se suprapun (grupate, s-ar săpa ca o singură regiune, iar suprapunerea ar rămâne nesăpată).
 Cu o piesă pusă de mai multe ori printre cele alese, gruparea întreabă întâi: vezi [Piesele puse de mai multe
 ori](#piese-legate).

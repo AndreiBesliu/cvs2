@@ -4272,7 +4272,7 @@ var Lego = (function (glob: typeof globalThis) {
    * putin un sfert de milimetru. Deci jocurile si strangerile dintre doua piese prinse (zecimi) nu sunt ciocniri, iar un
    * lemn comun care cuprinde un cub de 0,5 mm (cu laturile pe axele primei plase) este mereu.
    */
-  function seCiocnesc(a: readonly Tri[], b: readonly Tri[], T: Transf): boolean {
+  function seCiocnesc(a: readonly Tri[], b: readonly Tri[], T: Transf, puncte?: number[]): boolean {
     if (!a.length || !b.length || !transfBuna(T)) return false;
     const ca = cutiePlasa(a), cb = cutieDusa(T, cutiePlasa(b)), s = CIOCNIRE;
     const r0 = ca[0].map((x, k) => Math.max(x, cb[0][k]!)), lat = ca[1].map((x, k) => Math.min(x, cb[1][k]!) - r0[k]!);
@@ -4328,13 +4328,21 @@ var Lego = (function (glob: typeof globalThis) {
       const x = bucatiComune(lemnPeRaza(ia[c]!, ea[c]!), lemnPeRaza(ib[c]!, eb[c]!), s);
       if (x.length) comun[c] = x;
     }
-    // patru raze vecine cu aceeasi bucata comuna
+    // patru raze vecine cu aceeasi bucata comuna. Cu `puncte` (ADR 0349), nu se opreste la prima: pune mijlocul fiecarui patrat
+    // cu lemn comun (in coordonatele primei plase, x, y, z la rand) si spune la capat daca a gasit vreunul
+    let gasit = false;
     for (let i = 0; i + 1 < nu; i++) for (let j = 0; j + 1 < nv; j++) {
       const c = i * nv + j;
       if (!comun[c] || !comun[c + 1] || !comun[c + nv] || !comun[c + nv + 1]) continue;
-      if (bucatiComune(bucatiComune(comun[c]!, comun[c + 1]!, s), bucatiComune(comun[c + nv]!, comun[c + nv + 1]!, s), s).length) return true;
+      const x = bucatiComune(bucatiComune(comun[c]!, comun[c + 1]!, s), bucatiComune(comun[c + nv]!, comun[c + nv + 1]!, s), s);
+      if (!x.length) continue;
+      if (!puncte) return true;
+      const p: P3 = [0, 0, 0];
+      p[u] = u0 + (i + 0.5) * s; p[v] = v0 + (j + 0.5) * s; p[w] = (x[0]! + x[1]!) / 2;
+      puncte.push(p[0], p[1], p[2]);
+      gasit = true;
     }
-    return false;
+    return gasit;
   }
   type DeVerificat = { T: Transf; tri: readonly Tri[]; prinderi: readonly Prindere[]; cheie?: string };
   /** Cat de aproape de masa trebuie sa ajunga o piesa ca sa stea pe ea (mm). */
@@ -4651,8 +4659,13 @@ var Lego = (function (glob: typeof globalThis) {
     // se aseaza (ADR 0347, felia 3.Cg-4): un grup al carui centru de greutate iese din locul pe care sta pe masa se inclina
     // peste marginea cea mai apropiata de centru pana atinge masa cu alt varf; sta (strimb) daca ajunge asa, inclinat cu cel
     // mult INCLINARE_MAX grade in total, la un loc care il tine; altfel se rastoarna. Fiecare pas e o rotatie a varfurilor
-    // si a centrului in jurul acelei margini; sprijinul pe alte piese ramane cel de la inceput.
-    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = []): boolean => {
+    // si a centrului in jurul acelei margini; sprijinul pe alte piese ramane cel de la inceput. Din 3.Cg-6 (ADR 0349), la
+    // fiecare pas se cauta si unghiul la care atinge prima data o piesa vecina (`vecine`: ale altor grupuri, fara cele in
+    // care intra; si cele pe care sta: o alta parte a lor, de sub partea care coboara, o poate opri), cu ciocnirea (lemn
+    // comun de un sfert de milimetru), din grad in grad, apoi prin
+    // injumatatire; oprit pe ea, sta doar daca centrul cade in invelitoarea locurilor de pe masa, a sprijinului si a
+    // locurilor in care o atinge, altfel se rastoarna.
+    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = []): boolean => {
       const v: number[] = [];
       for (const i of membri) {
         const A = piese[i]!;
@@ -4662,6 +4675,34 @@ var Lego = (function (glob: typeof globalThis) {
       const m = masaGrup(membri, sarcini), V = m.V;
       if (!(V > 0)) return true;
       let C: P3 = [m.C[0], m.C[1], m.C[2] - nivel];
+      // rotatia de pana acum a grupului, in lume, si ciocnirea lui, rotit inca cu R, cu vecina j (cu punctele, la cerere)
+      let Racc: Transf = { m: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
+      const inversa = (T: Transf): Transf => {
+        const [a, b, c, d, e, f, g, h, k] = T.m, mt = [a!, d!, g!, b!, e!, h!, c!, f!, k!];
+        const t = roteste(mt, [T.t[0]!, T.t[1]!, T.t[2]!]);
+        return { m: mt, t: [-t[0], -t[1], -t[2]] };
+      };
+      const atinge = (R: Transf, j: number, puncte?: number[]): boolean => {
+        const B = piese[j]!, cb = cutii[j]!, Bi = inversa(B.T);
+        let da = false;
+        for (const i of membri) {
+          const A = piese[i]!, Ti = compuneTransf(R, A.T), ca = cutieDusa(Ti, cutiePlasa(A.tri));
+          if ([0, 1, 2].some(k => ca[0][k]! > cb[1][k]! || cb[0][k]! > ca[1][k]!)) continue;
+          const pt: number[] = [];
+          if (!seCiocnesc(B.tri, A.tri, compuneTransf(Bi, Ti), puncte ? pt : undefined)) continue;
+          da = true;
+          if (!puncte) return true;
+          for (let k = 0; k < pt.length; k += 3) { const q = aplicaTransf(B.T, [pt[k]!, pt[k + 1]!, pt[k + 2]!]); puncte.push(q[0], q[1]); }
+        }
+        return da;
+      };
+      // rotatia cu `phi` in jurul marginii prin (Q, nivel), de-a curmezisul pe directia u, cu partea centrului in jos
+      const rotatie = (Q: readonly number[], ux: number, uy: number, phi: number): Transf => {
+        const co = Math.cos(phi), si = Math.sin(phi);
+        const m = [co * ux * ux + uy * uy, (co - 1) * ux * uy, si * ux, (co - 1) * ux * uy, co * uy * uy + ux * ux, si * uy, -si * ux, -si * uy, co];
+        const P0: P3 = [Q[0]!, Q[1]!, nivel], r = roteste(m, P0);
+        return { m, t: [P0[0] - r[0], P0[1] - r[1], P0[2] - r[2]] };
+      };
       for (let sus: P3 = [0, 0, 1]; ;) {
         const pe: number[] = [...pePiese];
         for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);
@@ -4683,6 +4724,39 @@ var Lego = (function (glob: typeof globalThis) {
           const s = (v[k]! - Q[0]) * ux + (v[k + 1]! - Q[1]) * uy;
           if (s > 1e-9 && v[k + 2]! > PE_MASA) alfa = Math.min(alfa, Math.atan2(v[k + 2]!, s));
         }
+        // vecinele (ADR 0349): primul unghi, pana la masa si cel mult cat mai e pana la INCLINARE_MAX, la care atinge una
+        // (dincolo de INCLINARE_MAX se rastoarna oricum, mai jos: limita doar scurteaza cautarea). Niciuna nu e atinsa la
+        // inceputul pasului: cele in care intra nu sunt vecine, iar un pas de dinainte s-ar fi oprit pe ea
+        const ramas = INCLINARE_MAX * Math.PI / 180 - Math.acos(Math.min(1, sus[2])), pana = Math.min(alfa, ramas + 1e-9);
+        let peVecina = false;
+        if (vecine.length && pana > 0) {
+          // doar vecinele din cutia maturata de aplecare: cutia varfurilor de acum, largita cu cat se poate muta un varf
+          // (raza fata de margine, ori unghiul)
+          let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity, raza = 0;
+          for (let k = 0; k < v.length; k += 3) {
+            const x = v[k]!, y = v[k + 1]!, z = v[k + 2]!;
+            x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z);
+            raza = Math.max(raza, Math.hypot((x - Q[0]) * ux + (y - Q[1]) * uy, z));
+          }
+          const larg = raza * pana + CIOCNIRE, cm: [P3, P3] = [[x0 - larg, y0 - larg, z0 + nivel - larg], [x1 + larg, y1 + larg, z1 + nivel + larg]];
+          const aproape = vecine.filter(j => { const cj = cutii[j]!; return ![0, 1, 2].some(k => cm[0][k]! > cj[1][k]! || cj[0][k]! > cm[1][k]!); });
+          const lovite = (phi: number) => {
+            const R = compuneTransf(rotatie(Q, ux, uy, phi), Racc);
+            return aproape.filter(j => atinge(R, j));
+          };
+          const PAS = Math.PI / 180;
+          for (let a0 = 0; a0 < pana && aproape.length;) {
+            const a1 = Math.min(a0 + PAS, pana);
+            if (lovite(a1).length) {
+              let liber = a0, lovit = a1;
+              for (let k = 0; k < 14; k++) { const mij = (liber + lovit) / 2; if (lovite(mij).length) lovit = mij; else liber = mij; }
+              alfa = lovit;
+              peVecina = true;
+              break;
+            }
+            a0 = a1;
+          }
+        }
         if (!(alfa < Infinity)) return false;
         const co = Math.cos(alfa), si = Math.sin(alfa), roteste3 = (x: number, y: number, z: number): P3 => {
           const s = (x - Q[0]) * ux + (y - Q[1]) * uy, r = s * co + z * si - s;
@@ -4694,6 +4768,13 @@ var Lego = (function (glob: typeof globalThis) {
         if (Math.acos(Math.min(1, sus[2])) > INCLINARE_MAX * Math.PI / 180) return false;
         for (let k = 0; k < v.length; k += 3) { const p = roteste3(v[k]!, v[k + 1]!, v[k + 2]!); v[k] = p[0]; v[k + 1] = p[1]; v[k + 2] = p[2]; }
         C = roteste3(C[0], C[1], C[2]);
+        Racc = compuneTransf(rotatie(Q, ux, uy, alfa), Racc);
+        if (!peVecina) continue;
+        // oprit pe o vecina: noul loc e al varfurilor de pe masa, al sprijinului si al locurilor in care atinge vecinele
+        const loc: number[] = [...pePiese];
+        for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) loc.push(v[k]!, v[k + 1]!);
+        for (const j of vecine) atinge(Racc, j, loc);
+        return inafaraInvelitoare(loc, C[0], C[1]) <= PE_MASA;
       }
     };
     // ar cadea (ADR 0347): un grup care sta jos doar prin piesele pe care sta: centrul lui de greutate fata de invelitoarea
@@ -4765,9 +4846,11 @@ var Lego = (function (glob: typeof globalThis) {
         }
         return pePiese;
       };
+      // vecinele (ADR 0349): piesele altor grupuri, fara cele in care intra (si cele pe care sta, cu alte parti ale lor)
+      const vecine = () => piese.map((_, j) => j).filter(j => cutii[j] && radacina(j) !== g && !membri.some(i => out[i]!.intra.includes(j)));
       // intai singur (ADR 0347), apoi cu sarcinile primite (ADR 0348)
       const sta = (c: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, c[0]!, c[1]!) <= PE_MASA
-        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s);
+        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecine());
       if (!sta(c0, [])) { for (const i of membri) out[i]!.rastoarna = true; continue; }
       if (lui.length && !sta(centruGrup(membri, lui)!, lui)) for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; }
     }

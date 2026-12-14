@@ -20822,6 +20822,16 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑i: refuzurile din extensia barei, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a spus „ok, continua” (14.12). […] mesajele de azi ale uneltelor trec în
+zona „mesaj”, pe familii […]. Fă-o felie cu felie, cu proba întâi.” **Started:** 14.12, 14:00. **Completed:** 14.12, 15:00.
+
+- **Refuzurile** oglindirii, booleanului, grupării și degrupării stau în zonă, roșii, fără „Anulează” și fără ceas, până la
+  altă selecție, o apăsare în afara lor sau un mesaj nou; cele patru stări au devenit una (`spuneRefuz`).
+- **Probele întâi:** 3 căzute pe codul dinainte, plus una nouă (altă selecție nu scoate mesajul unei acțiuni); manualul.
+- **Otrăvurile** 28.1i: 9 / 9. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑h-2: mesajul nu stă în calea gesturilor (Model: Claude Opus 5.5)
 
 **Prompt:** verificarea programată a porților lui 28.1↑h: „Roșii: cauza, reparația.” **Started:** 14.12, 09:00.
@@ -21152,6 +21162,36 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
   (zona „mesaj”, fără creșterea pornirii); decizia, în registru (`0f405980`).
 - **În `main`:** 229 (3.Ye), 230 (3.Cg-5), 231 (28.1↑h și h-2), pe porțile verzi; toate trei pe test, probele de fum bune.
 - **Recenziile** rămân oprite de limita contului API.
+
+## 2026-12-14 — Felia 3.Cg-6: așezarea pe piesele vecine în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), cu lista
+liniei goală: prima dintre cele lăsate deschise de ADR 0347 („Ce nu face (3.Cg-4)”). **Started:** 14.12, 13:20.
+**Completed:** 14.12, 16:50.
+
+- **ADR 0349** (propus, cu recomandările aplicate; continuă decizia 8 din ADR 0347; ultimul număr din intervalul
+  0340–0349): o bucată de pe masă care se apleacă se poate opri și pe o piesă vecină, în aceleași 15°; stă doar dacă
+  centrul cade în locul nou (masa, sprijinul, punctele de contact); vecina nu primește greutatea.
+- **Motorul:** `seAsaza` cu vecinele (cutia măturată, din grad în grad, apoi înjumătățire, rotația ținută);
+  `seCiocnesc` cu `puncte`, la cerere. **Atelierul:** doar textul de ajutor, în ambele limbi.
+- Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-6.py`: 14 / 14, plus martorul; la prima
+  rulare au scăpat șapte: decizia 2 îndreptată (piesa pe care stă e și ea vecină), un filtru echivalent scos, trei probe
+  noi, două otrăvuri echivalente ieșite din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.79.0; aplicația,
+  neschimbată.
+
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑h, fișa plăcii 20 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 14.12: owner-ul a spus „ok, continua”; felia următoare din nota liniei, dacă e
+fără schemă, nu mișcă mașina și nu crește pornirea.
+
+**Făcut:**
+- Zonele și decuparea cer schemă: rămân. Felia următoare care trece de condiții e fișa plăcii 20 (ADR 0350, 20.1↑h, 8a).
+- `docs/etape/placa-20.md`, `test/placi/placa-20/` (generatorul, `trepte.stl`, `semisfera.stl`, T1, T2), `placa20.test.ts`
+  (11 probe pe oracolul simulării), `placa20.aur.test.ts` (octeții, amprentele în fișă); `documentatie.test.ts`: 10 fișe.
+- Geometria, schimbată pe drum: terasele late de 10 (la 5, freza nu ajungea jos) și semisfera pe o bază de 50 × 50 (în
+  cutia strâmtă rămânea lemn lângă flanc). „Precizia” 0,05, cea aleasă singură la import.
+- Otrăvurile `20.1h.py` 8 / 8; H05 (liniile pe Y) scăpase, iar proba direcției crestelor a intrat.
 
 
 ## 2026-12-14 — Linia cotelor: 10.4↑z-6, notele în exportul vectorilor (Model: Claude Opus 5.5, cloud)
