@@ -21396,3 +21396,16 @@ următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-
 
 - `ascunseModel` cere o dată `imparte`, apoi fiecare bandă cu bucata ei și cu cutia rețelei; `calculModel` primește `cutie` și
   la `ascunse`. Ascunsul, identic; otrăvurile `20.1j-2.py` 6 / 6.
+
+## 2026-12-14 — Sesiunea principală: unirile 239–248 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 19:30.
+**Completed:** 14.12, 23:05.
+
+- **În `main` și pe test:** 239–241 (`43aaf277`) și 242–246 (`51a021e4`), probele de fum bune. **Pe stivă:** 247
+  (20.1↑j-2) și 248 (28.1↑o–r), completul 49412329808 în lucru.
+- Completele unirilor de dedesubt care stăteau încă la coadă (244, 245) s-au oprit: le acoperă completul unirii de
+  deasupra. Registrul merge pe vârful stivei, nu direct în `main`.
+- Liniile: aranjamentele repară `regiuniF6.test.ts` pentru s–u (`9679dafa`, completul 49413513754); exportul și
+  atelierul, fără felie până la cuvântul owner-ului; „3D din modele” ține zonele pe ramură până la v43 și v44.
+

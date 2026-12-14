@@ -3214,6 +3214,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, noaptea (unirile 239–248 din cloud): **Nodurile și Transformarea în Atelier (28.1↑m, n), plățile în
+  Venituri (29.A↑f-9), notele cotelor ca trăsături (10.4↑z-8), a doua înclinare și a doua aplecare din Easy 3Draw
+  (3.Cg-7, 3.Cg-8; ADR 0410, 0411; Easy 3Draw 18.81.0), anvelopa „Pe normală” (10.6↑d, ADR 0185), STL-ul mare pe benzi
+  (20.1↑j) și ascunsul pe benzi (20.1↑j-2), fișele de lucru ale exportului (28.8↑y, z; ADR 0293) și zona „mesaj” pentru
+  tăiere, conversie, reparațiile verificării și refuzurile Cotelor (28.1↑o–r), unite în `main`**, într-o stivă (sesiunea
+  principală, `unire-1214l` … `v`). **239–241** (`36d52946`, `629736b5`, `9d099b0f`), aduse cu `main` (registrul din
+  14.12 seara) în `43aaf277`; completul 49380295629, verde; pe test din 14.12, ~21:35, proba de fum bună (serverul lui
+  29.A↑f-9, întâi: `stripeWebhook`, regulile `stripePlati`, indexurile). **242** (3.Cg-7, `c5c9a3ef`) în `adc96637`,
+  **243** (10.6↑d, `cbba1972`) în `f7d89133`, **244** (20.1↑j, `5bf895e07`) în `6fafb527`, **245** (28.8↑y, z,
+  `12490983`) în `58264e95`, **246** (3.Cg-8, `644c8272`) în `51a021e4`: completele 49386388317 (242), 49390334792 (243)
+  și 49401377059 (246, peste 244 și 245), verzi; pe test din 14.12, ~22:55 (`51a021e4`), proba de fum bună. **247**
+  (20.1↑j-2, `79ff90bbe`) în `63b324fa` și **248** (28.1↑o–r, `ab35222e`) în `93d02995`: completul 49412329808, în
+  lucru. Ciocnirile, doar în DEVLOG și în traducerile roadmap-ului (ambele părți, în ordinea cheilor). PR-urile `#205`,
+  `#212`, `#213`, `#214` închise. 28.1↑s–u (cardurile verificării, Ghidaje, zoomul din Insule) au căzut întâi la
+  `regiuniF6.test.ts` (proba ținea Insulele fără regiunea `panza`): reparată de linie, completul din nou. **La owner,
+  din liniile de azi:** „Mașina mea” (linia exportului propune ca fereastra exportului să-și țină alegerile: originea,
+  Z0, postul, unitățile, supracursa, Z-ul sigur, parcarea, `$$`-ul lipit; ADR-ul întâi); foaia potrivită din Insule nu
+  ocolește insula zoomului (ca în Atelier; ocolită, foaia ar ieși cu ~15 % mai mică în prima vedere).
 - 14.12.2026, seara: **„Da la amândouă”** (owner-ul, la recomandările liniei aranjamentelor, ADR 0250): un comutator
   „Ghidaje”, lângă Lipire și Grilă, care ascunde ghidajele doar pe ecran (ținut în browser, pe proiect, ca foaia activă;
   documentul și programul neatinse); în Insule, aceleași trei butoane de zoom ca în Atelier (−, +, „Arată toată foaia”),

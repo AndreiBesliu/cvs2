@@ -967,6 +967,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Lecțiile
 
+- **Registrul merge pe vârful stivei, nu direct în `main`** (14.12): un commit al registrului împins în `main` cât o
+  stivă e deschisă o face să nu mai poată aduce `main` prin fast-forward, deci cere încă o unire și încă un complet.
+  Pentru publicare: `main` adus la commit-ul cu completul verde, publicat, apoi la registru (doar `.md`, fără rapid).
+- **Un complet al unirii de deasupra le acoperă pe cele de dedesubt** (14.12): cât runner-ele stau la coadă, completele
+  unirilor de dedesubt care n-au pornit încă se opresc, iar `main` se aduce direct la unirea de deasupra, după completul
+  ei verde. Unul care a trecut deja de jumătate se lasă să se termine.
 - **Două complete roșii pe același cod care trecuse verde înseamnă probe sensibile la timp, nu regresie** (29.11): se
   compară timpul probei în mai multe complete (jurnalul job-ului, `gh api …/jobs/<id>/logs`), se măsoară local singură
   și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI
