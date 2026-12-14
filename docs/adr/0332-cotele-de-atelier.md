@@ -201,7 +201,7 @@ Ce lăsase z-6 „nu acum”, recomandat de linie și pornit de sesiunea princip
 
 Probele: `test/unit/export.vectori.note.test.ts` (codarea doar cu literele, sedila ca virgulă, aceiași octeți fără ele),
 `test/unit/cote.export.test.ts` (codurile și lățimile) și oracolul Python, cu încă o notă, „Degroșare 2 mm”: PyMuPDF o citește
-din PDF, iar EPS-ul trece prin Ghostscript (`note-eps.pdf`, pas nou în `oracol-export2d`). Otrăvurile: `test/otravuri/10.4z7.py`.
+din PDF, iar EPS-ul trece prin Ghostscript (`note-eps.pdf`, pas nou în `oracol-export2d`). Otrăvurile: `test/otravuri/10.4z7.py`, 10 / 10 (R03 după proba unui text doar cu ă).
 
 ## Mărimea
 

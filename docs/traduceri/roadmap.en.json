@@ -1821,6 +1821,10 @@
       "ro": "șablonul aplicat în lot pe 3 nume",
       "en": "the template applied in a batch to 3 names"
     },
+    "39810f7861eb31f8": {
+      "ro": "**Literele românești exacte în PDF și EPS** (ADR 0332, completarea din 14.12; recomandarea liniei, provizorie). ă, ș, ț și majusculele lor, cu glifele Helveticii standard pe codurile 128–133: în PDF prin `/Differences`, în EPS printr-o copie a lui ISOLatin1; sedila ca virgulă. Fără aceste litere, fișierul de dinainte, octet cu octet. Manualul, în ambele limbi. **Probele:** `export.vectori.note.test.ts`, `cote.export.test.ts`, oracolul Python `export2d_note.py` (cu „Degroșare”, din PDF și din EPS prin Ghostscript). **Otrăvurile:** `test/otravuri/10.4z7.py`, 10 / 10. **Mărimea:** în bucata exportului; pornirea neatinsă.",
+      "en": "**Exact Romanian letters in PDF and EPS** (ADR 0332, the 14.12 addition; the line's recommendation, provisional). ă, ș, ț and their capitals, with the standard Helvetica glyphs on codes 128–133: in PDF through `/Differences`, in EPS through a copy of ISOLatin1; the cedilla as a comma. Without these letters, the file from before, byte for byte. The manual, in both languages. **Tests:** `export.vectori.note.test.ts`, `cote.export.test.ts`, the Python oracle `export2d_note.py` (with „Degroșare”, from the PDF and from the EPS through Ghostscript). **Poisons:** `test/otravuri/10.4z7.py`, 10 / 10. **Size:** in the export chunk; startup untouched."
+    },
     "39a3faeb92ce33e6": {
       "ro": "Incrustația cu pereți drepți: locașul, treapta și dopul așezat, desenate din valori",
       "en": "Straight-walled inlay: the pocket, the step and the seated plug, drawn from the values"
@@ -5788,10 +5792,6 @@
     "c083a50de5467f32": {
       "ro": "Transformările selecției, Alt care inversează lipirea",
       "en": "Transforming the selection, Alt inverting snapping"
-    },
-    "c0a36789913268bd": {
-      "ro": "**Literele românești exacte în PDF și EPS** (ADR 0332, completarea din 14.12; recomandarea liniei, provizorie). ă, ș, ț și majusculele lor, cu glifele Helveticii standard pe codurile 128–133: în PDF prin `/Differences`, în EPS printr-o copie a lui ISOLatin1; sedila ca virgulă. Fără aceste litere, fișierul de dinainte, octet cu octet. Manualul, în ambele limbi. **Probele:** `export.vectori.note.test.ts`, `cote.export.test.ts`, oracolul Python `export2d_note.py` (cu „Degroșare”, din PDF și din EPS prin Ghostscript). **Otrăvurile:** `test/otravuri/10.4z7.py`. **Mărimea:** în bucata exportului; pornirea neatinsă.",
-      "en": "**Exact Romanian letters in PDF and EPS** (ADR 0332, the 14.12 addition; the line's recommendation, provisional). ă, ș, ț and their capitals, with the standard Helvetica glyphs on codes 128–133: in PDF through `/Differences`, in EPS through a copy of ISOLatin1; the cedilla as a comma. Without these letters, the file from before, byte for byte. The manual, in both languages. **Tests:** `export.vectori.note.test.ts`, `cote.export.test.ts`, the Python oracle `export2d_note.py` (with „Degroșare”, from the PDF and from the EPS through Ghostscript). **Poisons:** `test/otravuri/10.4z7.py`. **Size:** in the export chunk; startup untouched."
     },
     "c0a5a47799c2730f": {
       "ro": "Rolul „textură” în Tăierea",
