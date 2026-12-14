@@ -20822,6 +20822,17 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑h-2: mesajul nu stă în calea gesturilor (Model: Claude Opus 5.5)
+
+**Prompt:** verificarea programată a porților lui 28.1↑h: „Roșii: cauza, reparația.” **Started:** 14.12, 09:00.
+**Completed:** 14.12, 10:00.
+
+- **Cauza:** completul 49240102956 a căzut la cinci probe (selecția, anvelopa pe un text, panoul cotei în Atelier):
+  apăsările de jos de pe foaie, chiar după o acțiune, cădeau pe mesaj, nu pe pânză.
+- **Reparația:** doar „Anulează” primește mausul; o apăsare în afara lui strânge mesajul la captură, înaintea gestului.
+  Proba nouă; proba înlocuirii face a doua acțiune din tastatură.
+- **Otrăvurile:** 28.1h, 19 / 19 (G01–G04 noi).
+
 ## 2026-12-14 — Felia 28.1↑h: zona „mesaj”, cu „Anulează” lângă mesaj (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „owner-ul a răspuns „mergem cu recomandarile tale” (14.12). Pentru linia ta […]

@@ -584,4 +584,10 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     1 149,4 → 1 150,4 / 1 200.
   - Probele: 5 e2e (`mesaj.zona.spec.ts`: în Insule și în Atelier, locul și ținta, „Anulează”, refacerea; ceasul și
     înlocuirea, cu ceasul paginii; engleza cu fontul lat; fila care doar citește), 4 căzute pe codul dinainte; manualul.
+  - **28.1↑h-2 (14.12): mesajul nu stă în calea gesturilor.** Completul de pe `b5510f68` a căzut la cinci probe (selecția,
+    anvelopa pe un text, panoul cotei în Atelier): apăsările de jos de pe foaie, chiar după o acțiune, cădeau pe mesaj. Acum
+    doar butonul „Anulează” primește mausul, iar o apăsare oriunde în afara lui strânge mesajul (la captură, înaintea
+    gestului), deci pânza primește apăsarea întreagă. Mesajul rămâne până la următoarea apăsare, cel mult 6 s; după o
+    acțiune din tastatură, un mesaj nou îl înlocuiește pe cel vechi. Proba a șasea: apăsarea pe textul mesajului ajunge la
+    pânză.
 

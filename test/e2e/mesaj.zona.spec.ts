@@ -85,8 +85,11 @@ test('mesajul pleacă singur după câteva secunde, iar unul nou ia locul celui 
   await adauga(page, 'dreptunghi');
   await expect(mesaj.getByTestId('mesaj-text')).toHaveText('Adaugă dreptunghi');
   await page.clock.runFor(3_000);
-  await adauga(page, 'cerc');
-  await expect(mesaj.getByTestId('mesaj-text'), 'al doilea îl înlocuiește pe primul').toHaveText('Adaugă cerc');
+  // A doua acțiune din tastatură (Ctrl+D): o apăsare a mausului ar strânge întâi mesajul vechi, deci nu s-ar mai vedea
+  // înlocuirea.
+  await page.locator('body').focus();
+  await page.keyboard.press('Control+d');
+  await expect(mesaj.getByTestId('mesaj-text'), 'al doilea îl înlocuiește pe primul').toHaveText('Duplică');
   await expect(mesaj).toHaveCount(1);
   // Ceasul pornește din nou cu mesajul nou: la 5 s după el e încă acolo, la 6 s nu.
   await page.clock.runFor(5_000);
