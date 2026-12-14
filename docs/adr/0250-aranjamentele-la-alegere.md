@@ -622,3 +622,26 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   rotunjit care nu mai încape) și refuzul ușii documentului (un loc peste plafoane) nu mai stau sub cutie: se spun în zonă,
   prin `spuneRefuz`, dat mânerelor ca prop. Eticheta de sub cutie rămâne doar măsura gestului, cât se trage. Mânerele
   imaginii de pe foaie (`ManereImagine`) își țin deocamdată motivul lor, lângă imagine. Pornirea, neschimbată.
+- **28.1↑o, 14.12: rezultatul tăierii și al tăierii în panouri, în zona „mesaj”** (a șaptea familie, prima din panourile
+  extensiei). Reușita („Forme tăiate: …”, „Panouri: …”) e mesajul acțiunii, cu textul ei (prin `onTaie`, în `textActiune`),
+  cu „Anulează”; refuzul calculului e refuz. Panoul ține doar starea calculului și așteptarea întrebării surorilor. **Ce
+  rămâne în panouri, judecat:** validarea câmpurilor (de ce butonul e oprit, cât scrii), care trebuie să stea lângă
+  câmpuri: zona se strânge la orice apăsare, deci un motiv de validare ar pleca la primul clic în câmp. Urmează rezultatul
+  conversiei (același tipar). Pornirea, neschimbată.
+- **28.1↑p, 14.12: rezultatul conversiei, în zona „mesaj”** (a opta familie, al doilea panou al extensiei). Reușita
+  („Forme convertite: …”, „Forme schimbate: …”, „Forme deformate: …”) e mesajul acțiunii, cu textul ei (prin
+  `onConverteste`, în `textActiune`), cu „Anulează”; „nimic de convertit” (cu de ce au rămas formele) și refuzul calculului
+  sunt refuz. Panoul ține doar calculul și așteptarea întrebării surorilor; motivele de lângă câmpuri (toleranța, mărimea,
+  ghidurile anvelopei) rămân în panou, ca la tăiere. Cu ea, panourile extensiei care spuneau un rezultat sunt toate în zonă;
+  mânerele imaginii de pe foaie își țin motivul lângă imagine (acordul sesiunii principale). Pornirea, neschimbată.
+- **28.1↑q, 14.12: rezultatul reparațiilor din Verificare, în zona „mesaj”** (a noua familie, al treilea panou al
+  extensiei). Reușita unei reparații („Reparat: …”) sau a legării din Verificare („Legate: …”) e mesajul acțiunii, cu textul
+  ei (prin `onRepara`, în `textActiune`), cu „Anulează”; refuzul calculului e refuz. Panoul ține starea verificării
+  (problemele găsite, validarea câmpurilor) și „se repară”. Refuzurile reparației nu se pot provoca azi din browser
+  (butoanele lipsesc pe o piesă pusă de mai multe ori, iar „problema a dispărut” cere o schimbare între clic și calcul):
+  proba lor lipsește, ca la M02. Pornirea, neschimbată.
+- **28.1↑r, 14.12: refuzurile uneltei Cote, în zona „mesaj”** (a zecea familie). Raza pe o linie, laturile paralele, cota
+  care ar măsura zero, „Cotează selecția” fără nimic nou, lungimea fără latură, măsura între foi păstrată cu Enter și
+  scrierea refuzată nu mai înroșesc sfatul de jos-stânga: se spun în zonă, prin `spuneRefuz`, dat stratului cotelor ca
+  prop (ca la Noduri). Sfatul rămâne doar sfat; motivul câmpului unei cote conducătoare rămâne lângă câmp. Pornirea,
+  neschimbată.

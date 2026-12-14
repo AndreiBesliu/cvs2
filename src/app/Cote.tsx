@@ -348,7 +348,7 @@ export type CerereCote = { readonly mod: 'd' | 'm' | 's' | 'l' | 'c'; readonly n
 /** Cererile „Cotează selecția” deja făcute: un strat montat din nou nu le repetă. */
 const CERERI_FACUTE = new WeakSet<CerereCote>();
 
-export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, unealta, activ, loc, locJos, cerere, lipire, grila, virgula, toateFoile, config = null, onScrie, onDesen, onConduce, onUnealta, onSetari, poateDublu }: {
+export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, unealta, activ, loc, locJos, cerere, lipire, grila, virgula, toateFoile, config = null, spuneRefuz, onScrie, onDesen, onConduce, onUnealta, onSetari, poateDublu }: {
   readonly doc: Document;
   readonly indexFoaie: number;
   /** Instanțele alese în editor: „Cotează selecția” le cotează pe cele de pe foaie (felia 10.4↑d-1). */
@@ -375,6 +375,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   /** Configurația aplicației, pentru setările ținute în cont (felia 10.4↑g); null: fără cont. */
   readonly config?: Config | null;
   /** Lista nouă a cotelor foii (acțiunea `foaie.cote`), cu verdictul ei. */
+  /** Un refuz al uneltei, în zona mesajelor (felia 28.1↑r); null îl strânge. */
+  readonly spuneRefuz: (text: string | null) => void;
   readonly onScrie: (cote: readonly Cota[]) => RezultatActiune;
   /** „Fă desen din cotă” (felia 10.4↑d-2): formele desenului și, cu „Șterge cota”, lista fără ea (acțiunea `foaie.desen-din-cota`). */
   readonly onDesen: (forme: readonly FormaDoc[], cote: readonly Cota[] | null) => RezultatActiune;
@@ -473,7 +475,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   idFoaieRef.current = idFoaie;
   const setAleasa = useCallback((id: string | null): void => { alegeCota(idFoaieRef.current, id); }, []);
   const [trage, setTrage] = useState<{ readonly fel: 'capat'; readonly k: number; readonly c: Capat } | { readonly fel: 'linie'; readonly linie: NonNullable<Cota['linie']> } | null>(null);
-  const [motiv, setMotiv] = useState<string | null>(null);
+  // Refuzurile uneltei merg în zona mesajelor (felia 28.1↑r, ADR 0250); sfatul rămâne sfat.
+  const setMotiv = spuneRefuz;
   // Câmpul cotei conducătoare (ADR 0331 §1), peste cifra cotei: textul scris și motivul unui refuz.
   const [camp, setCamp] = useState<{ readonly id: string; readonly text: string; readonly motiv: string | null } | null>(null);
   const radacina = useRef<HTMLDivElement | null>(null);
@@ -1185,8 +1188,8 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   const textColt = coltVazut ? t('editare.cote.masura.colt', { v: scrieUnghi(coltVazut.grade, format) }) : null;
   const marcaj = unealta && tinta ? <Marcaj fel={tinta.fel} x={sx(tinta.p.x)} y={sy(tinta.p.y)} /> : null;
   // Numele felului ales, în fața sfatului (ADR 0331 §6, felia 10.4↑w): bara n-are loc de el la 1280 px cu fontul lat. Un motiv
-  // (un refuz, o măsură între foi) rămâne cum e.
-  const sfat = !unealta ? null : motiv ?? t('editare.cote.sfat.cu-nume', {
+  // (un refuz, o măsură între foi) se spune în zona mesajelor (felia 28.1↑r).
+  const sfat = !unealta ? null : t('editare.cote.sfat.cu-nume', {
     nume: t(`editare.cote.nume.${fel}`), sfat: t(sfatCote(fel, puse, aleasa !== null, serie !== null, tinta?.fel === 'cadran')),
   });
   const alegeFel = (f: FelUnealta): void => {
@@ -1347,7 +1350,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         </span>
       ) : null}
       {sfat ? (
-        <span className={motiv ? 'cip cip-rosu noduri-sfat' : 'cip noduri-sfat'} role="status" data-testid="cote-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
+        <span className="cip noduri-sfat" role="status" data-testid="cote-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
       ) : null}
       {unealta && loc ? createPortal(
         <span className="cote-feluri" role="group" aria-label={t('editare.cote.bara')} data-testid="cote-bara">

@@ -6,7 +6,33 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑n GATA pe `wip/28.1e-zoom` (refuzul unui gest al Transformării în zona „mesaj”); 28.1↑m GATA, la
+**STAREA, 14.12: 28.1↑r GATA pe `wip/28.1e-zoom` (refuzurile uneltei Cote în zona „mesaj”); 28.1↑o, p și q GATA, la porți.
+Familiile cunoscute ale mesajelor uneltelor sunt toate în zonă; rămân lângă câmpuri validările și motivul cotei conducătoare,
+iar lângă imagine motivul mânerelor ei.**
+- **Capcane văzute în 28.1↑r:** stratul cotelor ține funcții în `acum.current` și ascultători pe fereastră: `spuneRefuz` e
+  stabil, deci se poate lua o dată (`const setMotiv = spuneRefuz`).
+
+**STAREA anterioară, 14.12: 28.1↑q GATA pe `wip/28.1e-zoom` (rezultatul reparațiilor din Verificare în zona „mesaj”); 28.1↑o și 28.1↑p
+GATA, la porți (un singur complet pe vârful lui q). Rămân: refuzurile uneltei Cote (sfatul roșu de jos-stânga).**
+- **Capcane văzute în 28.1↑q:** un refuz al reparației nu se poate provoca din browser (butonul lipsește pe o piesă pusă de
+  mai multe ori), deci otrava Q05 scapă. Lista `10.3o` are două ancore moarte: U02 (scoasă de 28.1↑j) și L10 (mai veche).
+  Completul lui 28.1↑o a căzut o dată la `relief.straturi.spec.ts:118` (ochiul stratului; prima cădere, 52 / 52 local).
+
+**STAREA anterioară, 14.12: 28.1↑p GATA pe `wip/28.1e-zoom` (rezultatul conversiei în zona „mesaj”); 28.1↑o GATA, la porți. Panourile
+extensiei care spuneau un rezultat sunt toate în zonă. Mânerele imaginii de pe foaie rămân cu motivul lângă imagine (acordul
+sesiunii principale). Rămâne de văzut ce alte mesaje ale uneltelor mai stau în afara zonei.**
+- **Capcane văzute în 28.1↑p:** `node scripts/build-determinist.ts` măsoară, dar nu scrie `dist/`: înaintea probelor e2e,
+  `npm run build` (altfel probele rulează pe aplicația de dinainte). Suita unitară întreagă trece de 25 de minute local:
+  o judecă CI-ul.
+
+**STAREA anterioară, 14.12: 28.1↑o GATA pe `wip/28.1e-zoom` (rezultatul tăierii și al tăierii în panouri în zona „mesaj”); 28.1↑m și
+28.1↑n GATA, la porți. Rămân: rezultatul conversiei; de judecat, mânerele imaginii de pe foaie. Validarea câmpurilor din
+panouri rămâne în panouri (decizia din ADR 0250, 28.1↑o).**
+- **Capcane văzute în 28.1↑o:** blocul panourilor stă în panoul tăierii și primește `onTaie` și `spuneRefuz` de la el; o probă
+  a unui refuz al calculului pe grilă se face cu dinții care nu ies (raza implicită). Starea „calculez” a panoului e prea
+  scurtă ca s-o prindă o probă (otrava O05, scăpată).
+
+**STAREA anterioară, 14.12: 28.1↑n GATA pe `wip/28.1e-zoom` (refuzul unui gest al Transformării în zona „mesaj”); 28.1↑m GATA, la
 porți; 28.1↑k și 28.1↑l în stiva sesiunii principale (unirea 238). Familiile rămase: panourile extensiei (și, de judecat,
 mânerele imaginii de pe foaie).**
 - **Capcane văzute în 28.1↑n:** o probă care cerea „niciun motiv sub cutie” (`manere-motiv`, count 0) ar trece goală acum,

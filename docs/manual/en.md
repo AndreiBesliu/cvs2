@@ -1388,7 +1388,7 @@ overlap over the whole width (53 × 100 each). For an open shape knife, the move
 corners come out rounded on the outer side); for a closed one, the inside shrinks and the outside grows. While the panel is
 open, the strip shows on the canvas, with two lines dotted more sparsely. Only the shapes the cut goes through are cut: one
 next to it stays, even if the strip would touch it. A gap that would eat a whole piece on the kept side (a strip narrower
-than it, an island inside the strip) is not made, and the panel says why; a hole inside the strip goes with it. Neither can
+than it, an island inside the strip) is not made, and the message at the bottom says why; a hole inside the strip goes with it. Neither can
 a knife that cannot be moved (it breaks in a curve tighter than half the width) be used.
 
 **Joint** (it needs **Close the pieces**; only on straight cuts: the lines of the panel, the guide and the Line kind of the
@@ -1432,7 +1432,7 @@ letter in its panel. More than 100 panels are not cut; a shape placed more than 
 With **Engrave each panel’s number** (off by default: the digits show on the front), each panel gets its number (“3”), in the
 single-line font (Relief SingleLine), engraved on the line, near the bottom-left corner, inside, at least a quarter of the
 digit height (at least 2 mm) away from edges, cuts, teeth and letters; **Digit height** is 10 mm by default. The number goes
-into the panel’s group (a text, editable later in the Text panel); a panel with no room gets no number, and the panel says
+into the panel’s group (a text, editable later in the Text panel); a panel with no room gets no number, and the message at the bottom says
 how many. **Cut into panels** is a single undo step, numbers included.
 
 **Clip to the last chosen shape**: the boundary is the shape chosen last (with Shift + click), closed, and it stays. **Keep**
@@ -1448,9 +1448,10 @@ becomes a shape, chosen, so you can delete the one you do not need. A shape that
 
 The pieces keep their cutting role: a square cut on the outside gives two rectangles that are also cut on the outside. An
 open piece of a closed shape is cut on the same side of the bit (outside or inside, following the drawing direction). A
-pocket, a V-carve and drilling need a closed shape, so they leave the open pieces, and the panel says how many. A shape
+pocket, a V-carve and drilling need a closed shape, so they leave the open pieces, and the message at the bottom says how many. A shape
 placed more than once asks first: see [Parts placed more than once](#piese-legate). Each cut (**Cut vectors**, from the
-panel) is a single undo step (Ctrl+Z).
+panel) is a single undo step (Ctrl+Z). What was cut (or why not) shows at the bottom middle of the canvas, with
+**Undo** next to it after a successful cut; the panel only shows that it is working.
 
 ## The Knife tool
 %% capitol: cutit
@@ -1520,7 +1521,7 @@ extension:
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,
-  with the reason;
+  with the reason in the message at the bottom (like any refusal of the tool);
 - **Angle**: a click on a side, then on the second; or three points: the vertex, then one on each side. Then take the arc into
   the angle you want (one of the four between the two lines) and click;
 - **Chain**: first a dimension from two points, as in Automatic (horizontal, vertical or aligned, depending on where you take
@@ -1559,7 +1560,7 @@ Dimensions tool starts by itself. Each selected piece gets the width (below) and
 corners, so they follow it when it moves, rotates or scales; the lines sit at the dimension line distance from Settings. All
 the new dimensions go into a single undo step. A straight line gets only its width or only its height. A dimension that already
 exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
-the hint says so.
+the message at the bottom says so.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
 **Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides
@@ -1773,8 +1774,8 @@ button:
   circle.
 
 The deviation is measured along the whole shape, at the nodes and along the sides, both ways. A shape stretched unevenly
-(more along one axis than the other) gets no arcs. The panel says what was done (the shapes, the curves replaced, the new
-arcs and lines, the largest deviation) and why the others stayed: how far the closest one is from a circle or a rectangle,
+(more along one axis than the other) gets no arcs. The message at the bottom, in the middle of the canvas, says what was done (the shapes, the curves replaced, the new
+arcs and lines, the largest deviation; with **Undo**) or why nothing changed: how far the closest one is from a circle or a rectangle,
 how many were open paths (only closed shapes become a circle or a rectangle). A shape placed more than once asks first: see
 [Parts placed more than once](#piese-legate). Each conversion (**Convert vectors**, from the panel) is a single undo step
 (Ctrl+Z).
@@ -1804,7 +1805,8 @@ an overlap is a thick line, and the gap of an open path a dotted line. A click o
 circle.
 
 The check helps you find the mistakes first; the drawing stays yours. A few can be repaired from the panel
-(**Repair vectors**), each with a single undo step (Ctrl+Z):
+(**Repair vectors**), each with a single undo step (Ctrl+Z). What was repaired (or why not) is said at the bottom, in
+the middle of the canvas, with **Undo** next to a repair that was made:
 - **Remove all copies**, under the list of duplicates: the first shape of each group stays, with its operation. A copy
   with an operation the first one does not have stays too, and the row says how many stayed;
 - **Close**, on an open path with its ends at most **Close below** apart (1 mm by default): below the tolerance the ends

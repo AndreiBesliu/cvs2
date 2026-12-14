@@ -1842,7 +1842,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <StratCote doc={docPreviz ?? doc} indexFoaie={indexFoaie} selectie={selectie} vedere={vedere} marime={marime} zona={zona}
             unealta={unealta === 'cote' && activ && !p.doarCitire} activ={activ && !p.doarCitire} loc={locCote} locJos={locTaste} cerere={cerereCote}
-            lipire={lipire} grila={pasGrila} virgula={virgula} toateFoile={p.toateFoile === true} config={p.config ?? null}
+            lipire={lipire} grila={pasGrila} virgula={virgula} toateFoile={p.toateFoile === true} config={p.config ?? null} spuneRefuz={spuneRefuz}
             onScrie={(c) => ruleaza('foaie.cote', { coteNoi: () => c })}
             onDesen={(forme, cote) => ruleaza('foaie.desen-din-cota', { desenCota: () => ({ forme, cote }) })}
             onConduce={(r) => (r.fel === 'muta'
@@ -2021,7 +2021,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.taiere.incarca')}</p>}>
                   <PanouTaiere doc={doc} indexFoaie={indexFoaie} selectie={selectie} ghidaje={ghidaje}
                     centru={p.cutie ? { x: (p.cutie.minX + p.cutie.maxX) / 2, y: (p.cutie.minY + p.cutie.maxY) / 2 } : null}
-                    onLinie={setLinieTaiere} onTaie={(r) => ruleaza('document.taie', { taiere: () => r })}
+                    onLinie={setLinieTaiere} onTaie={(r, text) => {
+                      textActiune.current = text;
+                      const v = ruleaza('document.taie', { taiere: () => r });
+                      if (!v.ok) textActiune.current = null;
+                      return v;
+                    }} spuneRefuz={spuneRefuz}
                     {...(p.onAseaza ? { onAseaza: p.onAseaza } : {})} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruTaiere>
@@ -2053,7 +2058,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <CadruConversie onInchide={() => { setPanou(null); }}>
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.conversie.incarca')}</p>}>
                   <PanouConversie doc={doc} indexFoaie={indexFoaie} selectie={selectie}
-                    onConverteste={(r) => ruleaza('document.converteste', { conversie: () => r })} onInchide={() => { setPanou(null); }} />
+                    onConverteste={(r, text) => {
+              textActiune.current = text;
+              const v = ruleaza('document.converteste', { conversie: () => r });
+              if (!v.ok) textActiune.current = null;
+              return v;
+            }} spuneRefuz={spuneRefuz} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruConversie>
             ) : null}
@@ -2071,7 +2081,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.verificare.incarca')}</p>}>
                   <PanouVerificare doc={doc} indexFoaie={indexFoaie} selectie={selectie} stare={verificare} onStare={setVerificare}
                     onAlege={(alese) => { ruleaza('selectie.din-lista', { alese: () => alese }); }}
-                    onRepara={(r) => ruleaza('document.repara', { reparatie: () => r })} onInchide={() => { setPanou(null); }} />
+                    onRepara={(r, text) => {
+                      textActiune.current = text;
+                      const v = ruleaza('document.repara', { reparatie: () => r });
+                      if (!v.ok) textActiune.current = null;
+                      return v;
+                    }} spuneRefuz={spuneRefuz} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruVerificare>
             ) : null}
