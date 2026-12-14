@@ -561,7 +561,8 @@ importate) scalate pe o axă devin **curbe**, la cel mult 0,001 mm de arcul înt
 - **Colțuri: se scalează**: raza crește mereu cu forma; trasă pe o axă, colțurile devin sferturi de elipsă, din curbe (forma
   devine o cale).
 
-Un colț care nu mai încape în latura scalată (de exemplu R 10 într-o latură de 15 mm) se refuză, cu motivul. O formă **rotită
+Un colț care nu mai încape în latura scalată (de exemplu R 10 într-o latură de 15 mm) se refuză, cu motivul spus jos, în mijlocul
+pânzei. O formă **rotită
 oblic** (altfel decât cu 90°), trasă pe o axă, se scalează în axele foii prin geometrie, ca înclinarea: devine o cale (un
 dreptunghi rotit iese un paralelogram), arcele devin curbe, iar locul și rotirea ei rămân; eticheta spune „formele rotite
 oblic devin căi”. Rămâne refuzată, cu motivul, schimbarea unei piese folosite și de alte forme. În bara de jos, **rândul

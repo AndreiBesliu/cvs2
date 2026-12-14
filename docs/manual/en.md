@@ -577,7 +577,8 @@ The **rounded corners** of a rectangle follow the list next to the anchor picker
 - **Corners: scale**: the radius always grows with the shape; dragged on one axis, the corners become quarter ellipses, made
   of curves (the shape becomes a path).
 
-A corner that no longer fits in the scaled side (for example R 10 in a 15 mm side) is refused, with the reason. A shape
+A corner that no longer fits in the scaled side (for example R 10 in a 15 mm side) is refused, with the reason shown at the bottom middle of
+the canvas. A shape
 **rotated at an angle** (other than 90°), dragged on one axis, is scaled in the sheet's axes through the geometry, like
 skewing: it becomes a path (a rotated rectangle comes out a parallelogram), arcs become curves, and its place and rotation
 stay; the label says “shapes rotated at an angle become paths”. Changing a part used by other shapes too stays refused, with
