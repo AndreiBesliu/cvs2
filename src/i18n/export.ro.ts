@@ -531,6 +531,7 @@ export const roExport = {
   'export.fisa-lucru.masina': 'Mașina: {post}, în {unitati}',
   'export.fisa-lucru.z-sigur': 'Z sigur: {mm} mm',
   'export.fisa-lucru.fisiere': 'De încărcat în mașină',
+  'export.fisa-lucru.arhiva': 'Din arhiva {arhiva}',
   'export.fisa-lucru.scule': 'Frezele, în ordinea montării',
   'export.fisa-lucru.operatii': 'Operațiile, în ordinea tăierii',
   'export.fisa-lucru.col.nr': 'Nr.',

@@ -2,7 +2,8 @@
  * Fișa de lucru (ADR 0293, felia 28.8↑u): pagina de lipit lângă mașină, după export. Rândurile vin din rezumatul jobului
  * exportat (`RezumatJob`, socotit pe octeții programului): frezele în ordinea montării, operațiile în ordinea în care începe
  * tăierea lor, fiecare cu timpul ei; numele, freza și adâncimea tăiată ale unei operații le dă fereastra, după cheie. Pur, fără
- * React: componenta tipăririi (`FisaLucruTipar.tsx`) doar le scrie.
+ * React: componenta tipăririi (`FisaLucruTipar.tsx`) doar le scrie. Cu „Toate foile”, câte o pagină pe foaia din arhivă
+ * (`paginiFisa`, ADR 0293 2b, felia 28.8↑y), fiecare cu rezumatul ei.
  */
 import type { RezumatJob } from './actiuniExportTipuri.ts';
 
@@ -47,4 +48,42 @@ export function fisaLucru(i: IntrareFisa): FisaLucru {
     opriri: r.opriri,
     fisiere: i.fisiere.map((f) => ({ nume: f.nume, amprenta: f.sha256.slice(0, AMPRENTA_FISA) })),
   };
+}
+
+/**
+ * O pagină a fișei: o foaie (cu cele identice ei, tăiate cu același program) sau, fără „Toate foile”, foaia activă. `fisa` e
+ * null când timpul foii n-a putut fi socotit (`motiv`): pagina rămâne, cu foaia și fișierele, fără tabele.
+ */
+export type PaginaFisa = {
+  /** Id-ul foii, pentru desenul ei; lipsă: foaia exportată singură. */
+  readonly idFoaie?: string;
+  readonly numeFoaie?: string;
+  readonly identice: readonly string[];
+  /** Arhiva din care vin fișierele paginii („Toate foile”). */
+  readonly arhiva?: string;
+  readonly fisiere: readonly { readonly nume: string; readonly amprenta: string }[];
+  readonly fisa: FisaLucru | null;
+  readonly motiv?: string;
+};
+
+/** O foaie din arhivă, cum o dă rezultatul exportului (`FoaieExportata`); id-ul și amprentele, când le are. */
+export type FoaiePentruFisa = {
+  readonly id?: string; readonly nume: string; readonly identice: readonly string[]; readonly fisiere: readonly string[];
+  readonly amprente?: readonly string[]; readonly rezumat?: RezumatJob;
+};
+
+/** Câte o pagină pe foaia din arhivă, în ordinea ei: frezele, operațiile și timpii rezumatului ei, fișierele ei cu amprentele lor. */
+export function paginiFisa(i: {
+  readonly operatii: ReadonlyMap<string, DateOperatieFisa>;
+  readonly foi: { readonly arhiva: string; readonly foi: readonly FoaiePentruFisa[] };
+}): PaginaFisa[] {
+  return i.foi.foi.map((f) => {
+    const fisiere = f.fisiere.map((nume, k) => ({ nume, amprenta: (f.amprente?.[k] ?? '').slice(0, AMPRENTA_FISA) }));
+    const r = f.rezumat;
+    return {
+      ...(f.id === undefined ? {} : { idFoaie: f.id }),
+      numeFoaie: f.nume, identice: f.identice, arhiva: i.foi.arhiva, fisiere,
+      ...(r?.ok ? { fisa: fisaLucru({ rezumat: r, operatii: i.operatii, fisiere: [] }) } : { fisa: null, ...(r ? { motiv: r.motiv } : {}) }),
+    };
+  });
 }

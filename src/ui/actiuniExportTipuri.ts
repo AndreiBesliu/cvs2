@@ -235,6 +235,10 @@ export type RezultatExport =
  */
 export type FoaieExportata = {
   readonly nume: string; readonly identice: readonly string[]; readonly fisiere: readonly string[]; readonly secunde: number | null;
+  /** Id-ul foii (a primei din grupul identic): fișa de lucru îi cere desenul (ADR 0293, 2b, felia 28.8↑y). */
+  readonly id: string;
+  /** Amprenta SHA-256 a fiecărui fișier al ei din arhivă, în ordinea lui `fisiere`: cea pe care o vede mașina (fișa de lucru). */
+  readonly amprente: readonly string[];
   /** Timpul pe operații și pe scule al programului foii (ADR 0291, 7a, felia 28.8↑q: Rezultatul pe foi). */
   readonly rezumat?: RezumatJob;
   /** E foaia activă (sau una identică cu ea): a ei sunt simularea și programul dus în Mașina. */

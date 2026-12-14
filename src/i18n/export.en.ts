@@ -528,6 +528,7 @@ export const enExport = {
   'export.fisa-lucru.masina': 'Machine: {post}, in {unitati}',
   'export.fisa-lucru.z-sigur': 'Safe Z: {mm} mm',
   'export.fisa-lucru.fisiere': 'To load into the machine',
+  'export.fisa-lucru.arhiva': 'From the archive {arhiva}',
   'export.fisa-lucru.scule': 'Bits, in mounting order',
   'export.fisa-lucru.operatii': 'Operations, in cutting order',
   'export.fisa-lucru.col.nr': 'No.',

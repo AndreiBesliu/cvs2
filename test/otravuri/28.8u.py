@@ -35,12 +35,13 @@ o('E03', DE, ": [{ nume: stare.nume ?? '', sha256: stare.sha256 }],", ": [{ nume
   'fișierul fără amprentă')
 o('E04', DE, "z0={t(z0 === 'sus' ? 'export.lista.z0.sus' : 'export.lista.z0.jos')}", "z0={t(z0 === 'sus' ? 'export.lista.z0.jos' : 'export.lista.z0.sus')}", 'e2e',
   'Z0 întors')
-o('E05', FT, "    void (img ? img.decode().catch(() => undefined) : Promise.resolve()).then(() => { if (viu) window.print(); });",
-  "    void (img ? img.decode().catch(() => undefined) : Promise.resolve());", 'e2e', 'tipărirea nu se cheamă')
+# E05 și E08, ancorele mutate pe codul lui 28.8↑y (paginile fișei, 14.12.2026).
+o('E05', FT, "    void Promise.all(imagini.map((i) => i.decode().catch(() => undefined))).then(() => { if (viu) window.print(); });",
+  "    void Promise.all(imagini.map((i) => i.decode().catch(() => undefined)));", 'e2e', 'tipărirea nu se cheamă')
 o('E06', FT, "    window.addEventListener('afterprint', gata);\n", '', 'e2e', 'fișa rămâne după tipărire')
 o('E07', CS, "  body > :not(.raport-foi-tipar, .fisa-lucru-tipar) {", "  body > :not(.raport-foi-tipar) {", 'e2e',
   'la tipar, fișa ascunsă cu restul paginii')
-o('E08', CS, "/* Fișa de lucru (ADR 0293, felia 28.8↑u) stă sub `body` doar cât ține tipărirea; pe ecran nu se vede. */\n.fisa-lucru-tipar {\n  display: none;\n}\n", '', 'e2e',
+o('E08', CS, "/* Fișa de lucru (ADR 0293, feliile 28.8↑u și 28.8↑y) stă sub `body` doar cât ține tipărirea; pe ecran nu se vede. */\n.fisa-lucru-tipar {\n  display: none;\n}\n", '', 'e2e',
   'fișa se vede pe ecran, peste aplicație')
 o('E09', EC, "desen: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`", "desen: null", 'e2e', 'fișa fără desenul foii')
 
