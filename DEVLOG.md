@@ -21430,3 +21430,21 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
   Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
   după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.
+
+## 2026-12-14 — 21.C↑f, 21.C↑g, 21.C↑h: reparațiile recenziei lotului, la urechile feliilor (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** recenzia lotului #171 (recenzentul separat al sesiunii principale, pe `27c69a59`, partea „modelul din felii”),
+dată mai departe de sesiunea principală: „Repară 1–3 cu probele întâi, câte o felie (21.C↑f…). La 4–6, alegerea e a ta: în
+aceeași felie sau scrise ca „rămase” în ADR. Fă-le odată cu aducerea lui `main` de mâine dimineață.”
+**Started:** 14.12, 21:57. **Completed:** 14.12, 22:30 (local; împins mâine, cu `main`).
+
+- **21.C↑f:** urechea conturului feliei e max(8, Ø + 2) (`latimeUrecheFelie`): cu plata degroșării Ø10, fiecare felie era
+  refuzată la export.
+- **21.C↑g:** pe o buclă mică, câte urechi încap pe drumul frezei (`urechiCareIncap`, regula lucrării), până la patru;
+  vârful conului de 40 feliat la 18 iese acum.
+- **21.C↑h:** culoarul urechii se oprește înaintea altei insule a feliei și nu intră înapoi în a lui (`lungimeCuloar`,
+  `src/cam/culoarFelie.ts`, pur; insulele, par-impar, cu golurile). Pe inelul din jurul unei cupole, lemnul ca fără urechi.
+- **Mărunțișurile:** (6) exportul spune o dată când urechile unei felii nu sunt „alese pe desen”; (5) §2 precizat, nota din
+  panou și manualul; (4) măsura pe felie rămâne 21.C↑c-5, după lot.
+- Probele întâi (`felii.urechi.test.ts`, `culoarFelie.test.ts`), fiecare văzută căzând pe codul de dinainte; placa 21,
+  octet cu octet. Otrăvurile `21.C-f.py`; ancorele lui `21.C-e.py` (E08, E09), mutate.

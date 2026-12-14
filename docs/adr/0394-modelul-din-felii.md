@@ -60,7 +60,9 @@ copiate.
 - **Câmpul nou** `felie: { jos, sus }` pe forma `relief` și pe forma `model` (o schemă nouă, cu numărul cerut sesiunii principale;
   migrarea schimbă doar numărul, iar o versiune dinainte care îl are e o ciocnire). Fără câmp, totul ca azi, octet cu octet.
 - **Nedistructiv:** fiecare felie e o piesă a ei, cu același relief (aceleași straturi) sau același model (aceeași rețea) și
-  fereastra ei; o schimbare a modelului se vede în toate feliile. Lucrarea (degroșarea, finisarea, vederea 3D, simularea,
+  fereastra ei. (Precizarea din 14.12, recenzia lotului: fiecare felie are copia ei a formei, cu aceleași dale sau aceeași rețea,
+  deci datele grele nu se dublează, dar o schimbare a modelului făcută într-o felie rămâne a ei; o schimbare pe tot modelul cere
+  feliile din nou, ca la contur, §3.) Lucrarea (degroșarea, finisarea, vederea 3D, simularea,
   coliziunea, zonele inaccesibile) citește câmpul ferestruit, z′, în locul câmpului întreg.
 - **Planul zero** al operațiilor unei felii e fundul ei (`planZero` = t): fața plăcii e sus_k, fundul plăcii e jos_k.
 
@@ -124,6 +126,10 @@ copiate.
 | 21.C↑d-1 | Offsetul trece de segmentele foarte scurte, aproape coliniare, ale conturului unei felii (găsit de fișa plăcii) |
 | 21.C↑d-2 | Fișa plăcii (o cupolă din trei felii), fără mașină |
 | 21.C↑e | Urechile feliei (întrebarea 7, a): degroșarea și finisarea unei felii nu coboară lemnul din locurile urechilor conturului, deci urechile rămân cât le cere conturul; oracolul simulării întâi; fișa plăcii 21 fără bandă |
+| 21.C↑f | Urechea conturului cel puțin Ø + 2 (recenzia lotului, 1): cu o plată peste Ø6, fiecare felie era refuzată la export |
+| 21.C↑g | Pe o buclă mică a conturului, câte urechi încap (recenzia lotului, 2): vârful unui con făcea foaia neexportabilă |
+| 21.C↑h | Culoarul urechii se oprește înaintea altei insule a feliei (recenzia lotului, 3): lăsa lemn peste ea, împotriva umărului promis |
+| 21.C↑c-5 | Rămas: suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul intră în `main` |
 
 ### Implementarea
 
@@ -277,6 +283,25 @@ copiate.
   e mai mult, niciodată peste vârful urechii plus creasta bilei între două linii, R − √(R² − s²). Lângă urechi, în piesă, poate
   rămâne lemn peste model cel mult până la vârful urechii (un umăr de cel mult W / 2 + 0,5 spre piesă), de scos la șlefuire.
   Otrăvurile `21.C-e.py`, 14 / 14, plus martorul.
+- **Recenzia lotului** (14.12, recenzentul separat al sesiunii principale, pe `27c69a59`): trei lucruri importante, reproduse cu
+  scenariile lui, reparate cu probele întâi (`test/unit/felii.urechi.test.ts`, `culoarFelie.test.ts`), plus trei mărunțișuri.
+  - **21.C↑f:** palierul urechilor e `latimeUrecheFelie` = max(8, Ø + 2) (`src/cam/feliiPiese.ts`): lucrarea refuză o ureche mai
+    îngustă decât freza (puntea ține grosimea doar pe W − D, ADR 0028), deci cu plata degroșării Ø10 o semisferă dădea trei felii
+    din trei refuzate. Până la Ø6, 8 mm, ca înainte.
+  - **21.C↑g:** `urechiCareIncap` decalează conturul cu Ø / 2, ca lucrarea, și ia cele mai multe urechi, până la patru, ale căror
+    locuri, la distanțe egale pe contur, trec de regula ei pe drum (între centre cel puțin W / 0,9, `urecheCareNuIncape`); pe o
+    buclă prea scurtă și pentru una, niciuna (conturul se taie fără urechi). Conul de 40 feliat la 18: vârful are acum mai puține
+    urechi și iese la export.
+  - **21.C↑h:** culoarul se oprește înainte ca discul lui să intre în altă insulă a feliei (contururile profilelor aceleiași
+    piese și instanțe, exterioarele și golurile, citite par-impar, deci un inel poate înconjura urechea) sau, după ce a ieșit,
+    înapoi în a lui (un contur concav): `lungimeCuloar` (`src/cam/culoarFelie.ts`, pur),
+    pe pași de 0,25 mm, cu o margine de jumătate de pas (distanța e 1-lipschitziană, deci niciun disc al culoarului nu intră în
+    insulă). Dincolo de cutia insulelor, culoarul merge cât diagonala foii, ca înainte (placa 21, octet cu octet). O insulă mai
+    aproape de ureche decât raza culoarului lasă doar discul urechii: acolo, umărul poate intra în ea cât raza minus distanța.
+    Cupola cu un inel plat în jur: pe inel, lemnul e acum cel fără urechi (înainte, −8,08 în loc de −8,48).
+  - **Mărunțișurile:** (4) măsura reliefului pe felie rămâne felia 21.C↑c-5, după lot (spusă de sesiunea principală); (5) §2
+    precizat mai sus, iar nota din panou spune acum că conturul nu se reface după o schimbare a modelului; (6) doar urechile
+    „alese pe desen” se ocolesc: cu alte locuri, exportul avertizează o dată pe tăietură (`urechiFeliei`, `src/cam/job.ts`).
 
 ## Întrebările (cu recomandarea în față)
 
