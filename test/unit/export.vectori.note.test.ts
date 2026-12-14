@@ -83,6 +83,10 @@ test('codarea cu literele românești: doar când un text le folosește (felia 1
   assert.ok(eps([cu]).includes('/Encoding ISOLatin1Encoding 256 array copy dup 128 /abreve put dup 129 /Abreve put dup 130 /scommaaccent put dup 131 /Scommaaccent put dup 132 /tcommaaccent put dup 133 /Tcommaaccent put def'));
   // Sedila se scrie ca virgulă: ş și ţ pe codurile lui ș și ț.
   assert.ok(pdf([cu]).includes('\\202\\204)'));
+  // Un text doar cu ă (codul 128, primul): tot cere codarea.
+  const doarA: NotaRaport = { ...NOTA, text: 'Textură 2 mm' };
+  assert.ok(pdf([doarA]).includes('/Differences [128 /abreve'));
+  assert.ok(eps([doarA]).includes('dup 128 /abreve put'));
   for (const f of [pdf, eps]) {
     const fara = f([NOTA, GAURI]);
     assert.ok(!fara.includes('Differences') && !fara.includes('256 array copy'));
