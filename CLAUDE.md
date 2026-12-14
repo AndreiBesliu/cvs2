@@ -3225,8 +3225,10 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   **243** (10.6↑d, `cbba1972`) în `f7d89133`, **244** (20.1↑j, `5bf895e07`) în `6fafb527`, **245** (28.8↑y, z,
   `12490983`) în `58264e95`, **246** (3.Cg-8, `644c8272`) în `51a021e4`: completele 49386388317 (242), 49390334792 (243)
   și 49401377059 (246, peste 244 și 245), verzi; pe test din 14.12, ~22:55 (`51a021e4`), proba de fum bună. **247**
-  (20.1↑j-2, `79ff90bbe`) în `63b324fa` și **248** (28.1↑o–r, `ab35222e`) în `93d02995`: completul 49412329808, în
-  lucru. Ciocnirile, doar în DEVLOG și în traducerile roadmap-ului (ambele părți, în ordinea cheilor). PR-urile `#205`,
+  (20.1↑j-2, `79ff90bbe`) în `63b324fa` și **248** (28.1↑o–r, `ab35222e`) în `93d02995`: completul 49412329808 a căzut
+  la o singură probă, a anvelopei pe normală (10.6↑d, unirea 243), care citea rezultatul în starea panoului, iar 28.1↑p
+  îl mută în zona mesajelor: fiecare felie trecuse singură. Reparată pe unire, doar proba (`rezultat`, ca celelalte
+  probe ale conversiei din 28.1↑p); `conversie.spec.ts`, 6 / 6 local, în Edge; completul din nou. Ciocnirile, doar în DEVLOG și în traducerile roadmap-ului (ambele părți, în ordinea cheilor). PR-urile `#205`,
   `#212`, `#213`, `#214` închise. 28.1↑s–u (cardurile verificării, Ghidaje, zoomul din Insule) au căzut întâi la
   `regiuniF6.test.ts` (proba ținea Insulele fără regiunea `panza`): reparată de linie, completul din nou. **La owner,
   din liniile de azi:** „Mașina mea” (linia exportului propune ca fereastra exportului să-și țină alegerile: originea,
