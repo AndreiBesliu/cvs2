@@ -33,4 +33,6 @@ export const ARANJAMENT_ATELIER: Aranjament = {
   // Tăierea din butoane mari (felia 28.1↑d, planșa „C · Întunecat”): rolul, − / + la adâncime și pas, cartela frezei,
   // „Trimite la mașină”.
   taierea: 'butoane',
+  // F6 (felia 28.1↑g): uneltele după bara de sus, Lipire, Grilă și zoomul după desen; panourile din dreapta, în ordinea lor.
+  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'panza', 'selectie', 'dreapta', 'stanga', 'jos'],
 };

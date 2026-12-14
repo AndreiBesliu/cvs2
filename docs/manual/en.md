@@ -516,6 +516,8 @@ The rectangle also works with the Transform tool, outside the handles.
 - **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
+  After each change, its name (for example "Add rectangle") shows for a few seconds at the bottom middle of the canvas,
+  with **Undo** next to it.
 
 Next to the selection, its own bar appears, with Duplicate, Delete and the properties panel.
 
@@ -3551,5 +3553,7 @@ it, and the app’s interface stays the same.
 | `Alt`, while you drag a handle (Nodes tool) | splits the node's handles; on split ones, joins them again |
 | `Esc` | cancels the shape or path you started, lets go of the chosen node, goes back to Select, closes the 3D view and the windows |
 | `F1` | the manual, at the current chapter |
+| `F6`, `Shift+F6` | moves through the areas of the screen, forward or back: the top menu, the top bar, its extension, the tools (in Workshop), the drawing, the buttons on the board (in Workshop), the selection bar, the panels, the bottom bar; in Machine, the menu and the window. Focus goes to the area's first button; in the drawing, the editing keys work again. An area that isn't shown is skipped |
+| `Shift+F10`, the Menu key | the right-click menu, on the selection (with nothing selected, in the middle of the sheet); the arrow keys move between rows, Enter picks, Esc closes it. In a field, the key stays the field's |
 
 On a Mac, `Ctrl` is `⌘`.

@@ -3214,6 +3214,38 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026: **„mergem cu recomandarile tale”** (owner-ul, la întrebările de după unirile 224–228):
+  1. **3.Cg-4** rămâne cu alegerile liniei: pragul de 15°, locul de pe masă din vârfurile plaselor, placa „Brațului de
+     macara” care crește;
+  2. **atelierul**: întâi pinionul de 14 dinți la macaraua pe șenile (Easy 3Draw 18.77.0), apoi „greutatea de deasupra”,
+     cu un ADR nou din intervalul liniei și codul cu recomandările aplicate;
+  3. **aranjamentele**: următoarea idee din 28.1↑, zona „mesaj” cu „Anulează”, doar dacă nu crește pornirea (cu ușa și cu
+     Atelierul, 124,0 / 125 kB); Ghidajele, Insulele și Clasicul rămân la owner;
+  4. **salvarea singură în cont (15.C↑e-6)** nu se face acum (ADR 0371, întrebarea 1, a);
+  5. **plafonul pornirii rămâne 125 kB**: o felie care adaugă în pornire își face întâi loc;
+  6. **recenziile** rămân oprite până când owner-ul ridică limita contului API (Console); frezele (v43) și relieful
+     19.1↑l (v47) așteaptă pe ramurile lor.
+- 13.12.2026, dimineața (a două sute douăzeci și opta unire din cloud): **28.1↑g și 28.1↑g-2 (F6 prin zonele
+  aranjamentului, Shift+F10 și tasta Meniu) unite în `main`** (linia aranjamentelor, `a175c862`; ADR 0250, ideile lui
+  28.1↑, din recomandarea ei, la „pornește sesiunile cu recomandările lor”), în `5036d63e` (completul 49057984730,
+  verde). F6 / Shift+F6 trec prin zonele scrise în aranjament (`regiuni`; ce nu se vede, e inert sau n-are butoane se
+  sare); Shift+F10 și tasta Meniu deschid meniul de clic dreapta în mijlocul selecției, cu focusul pe primul rând.
+  28.1↑g-2: oprirea meniului nativ după tastă pornea de la 0 față de `performance.now()`, deci înghițea un clic dreapta
+  din prima secundă după încărcare (trei probe căzute în completul liniei); acum pornește de la −∞. Otrăvurile 21 / 21.
+  **Mărimea, după 228:** pornirea 117,0 kB, cu ușa 123,5, **cu Atelierul 124,0 / 125 kB**: o felie care adaugă în
+  pornire își face întâi loc (o bucată adusă la cerere) sau cere decizia owner-ului pe plafon (ADR 0146). Totalul
+  1 149,4 / 1 200.
+- 13.12.2026, noaptea (a două sute douăzeci și șaptea unire din cloud): **3.Cg-4 („se răstoarnă” pentru bucățile de pe
+  masă; Easy 3Draw 18.76.0) unită în `main`** (linia atelierului, `c4280a05`, PR-ul `AndreiBesliu/cvs2#203`; ADR 0347,
+  completarea, deciziile 5–10), în `d9f506cc` (completul 49053974661, verde). O bucată de pe masă se răstoarnă când
+  centrul ei de greutate, văzut de sus, iese din locul pe care stă (vârfurile plaselor care ating masa, plus piesele pe
+  care se sprijină) și, aplecată peste marginea cea mai apropiată, nu se oprește strâmbă cu cel mult 15°. Construcțiile
+  gata rămân fără avertisment: placa „Brațului de macara” crește sub braț (pe 4 × 4 se răsturnau 46 din 144 de
+  combinații). Otrăvurile 26 / 26 (trei prinse abia cu o prismă care se înclină de două ori). Doar pachetul extensiei;
+  aplicația nu se schimbă. **La owner, cu recomandarea liniei aplicată:** pragul de 15° (alternativele: 5°, care ar cere
+  alt corp la bărci, sau nicio așezare), locul de pe masă din vârfurile plaselor (nu din fețe) și placa macaralei care
+  crește (alternativele: brațul scurtat sau ridicat, cu avertisment; o contragreutate). Greutatea de deasupra și pinionul
+  de 14 dinți la macaraua pe șenile rămân propuneri, nepornite. Versiunea următoare a pachetului: 18.77.0.
 - 13.12.2026, noaptea (unirile 224–226 din cloud): **28.1↑f-3 și proiectele în cont 15.C↑e-4 și e-5 unite în `main`.**
   **224, 28.1↑f-3** (linia aranjamentelor, `c0cee7a1`, doar probe: proba meniului de clic dreapta din Atelier, care căzuse
   la 390 px, cu panoul listei deschis). **225, 15.C↑e-4** (versiunile și coșul din cont în fereastră, spațiul proiectelor
