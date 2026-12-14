@@ -19,6 +19,7 @@ import { AXE_XYZ, type BancaIR, type Miscare, type Program, type Scula } from '.
 import { problemeBanca, type BancaBurghie } from '../model/bancaBurghie.ts';
 import { planBanca, type GauraBanca } from './bancaPlan.ts';
 import { traseuBanca } from './bancaTraseu.ts';
+import { lungimeCuloar } from './culoarFelie.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
@@ -892,13 +893,16 @@ export function programDinDocument(
    * sau un model cu `felie`), fiecare ureche aleasă (ADR 0211) a unui profil din aceeași piesă și instanță e un cilindru pe care
    * traseul nu-l taie. Locul ales se duce pe drumul frezei conturului (ca la `centrePeBucle`), iar de acolo urechea e un culoar
    * spre afară (de la contur spre drum), lung cât diagonala foii: lemnul ei ajunge la foaia întreagă, nu stă pe o insulă înconjurată
-   * de piele. Raza cuprinde lemnul pe care conturul îl lasă pentru ureche: jumătatea palierului, plus raza frezei, plus o margine;
+   * de piele. Culoarul se oprește înainte să intre în altă insulă a feliei sau înapoi în a lui (`lungimeCuloar`, felia 21.C↑h). Raza cuprinde lemnul pe care conturul îl lasă pentru ureche: jumătatea palierului, plus raza frezei, plus o margine;
    * vârful e vârful urechii. Așa urechea rămâne cât o cere conturul, nu doar pielea, iar în piesă rămâne cel mult raza minus raza
    * frezei. Fără felie sau fără urechi alese pe un profil exterior, nimic: traseul de azi.
    */
   const urechiFeliei = (f: FinisareFoaie): ObstacolRelief[] => {
     if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];
     const out: ObstacolRelief[] = [];
+    // Insulele feliei: contururile exterioare ale piesei din aceeași instanță (felia 21.C↑h). Culoarul nu intră în ele.
+    const insule = taieturi.flatMap((t, i) => (t.instanta === f.instanta && t.piesa === f.piesa && t.tip === 'profil' && t.latura === 'exterior' ? [i] : []));
+    const contururiInsule = insule.map((i) => conturDe(taieturi[i] as Taietura));
     for (const [i, t] of taieturi.entries()) {
       if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
       const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];
@@ -913,7 +917,8 @@ export function programDinDocument(
         }
         if (!c) continue;
         const dx = c.x - q.x, dy = c.y - q.y, d = Math.hypot(dx, dy);
-        out.push(d > 1e-9 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * L, y2: c.y + (dy / d) * L, raza, z } : { x: c.x, y: c.y, raza, z });
+        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, contururiInsule, insule.indexOf(i), L) : 0;
+        out.push(l > 0 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, raza, z } : { x: c.x, y: c.y, raza, z });
       }
     }
     return out;

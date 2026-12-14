@@ -13,6 +13,7 @@ import { doarFoaia } from '../../src/model/foi.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
 import type { Document, ElementNod, Operatie } from '../../src/model/document.ts';
+import { pePeScula, suprafata } from './ajutor-felii.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -134,4 +135,50 @@ test('21.C↑g, pe hârtie: pe un pătrat de 40, patru urechi la mijlocul laturi
   // Scalat cu 0,1, pătratul de 40 are drumul de 16 + 6π ≈ 34,8 mm: trei urechi (11,6 între centre), nu patru (8,7 < 8,89).
   assert.equal(urechiCareIncap(patrat(40), { ...I, a: 0.1, d: 0.1 }, 6, 8).length, 3);
   assert.deepEqual(urechiCareIncap(patrat(0.4), { ...I }, 1, 8), []);
+});
+
+test('21.C↑h: culoarul urechilor unei cupole nu trece peste inelul din jurul ei (alt platou al feliei): acolo, lemnul ca fără urechi', async () => {
+  // O singură felie de 10: o cupolă de rază 10 (vârful la față) și, în jurul ei, un inel plat între razele 22 și 40, înalt de
+  // 1,5. Urechile cupolei au 2 mm, deci vârful lor (la −8) e peste inel (la −8,5): un culoar care ar trece peste inel l-ar
+  // ține la −8 pe o fâșie cât raza lui (W / 2 + Ø / 2 + 0,5 = 7,5).
+  const n = 168, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const r = Math.hypot((i + 0.5) * CM - c, (j + 0.5) * CM - c);
+      if (r <= 10) v[j * n + i] = 10 * Math.sqrt(1 - (r / 10) ** 2);
+      else if (r >= 22 && r <= 40) v[j * n + i] = 1.5;
+    }
+  }
+  const { doc, rs } = await reliefPe(v, n, n, plata(6), 10);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.equal(r.felii.length, 1);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  const df = doarFoaia(d, r.foi[0]!);
+  const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
+  const sup = (dd: Document): ((x: number, y: number) => number) => {
+    const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
+    if (!pr.ok) assert.fail(pr.motiv);
+    const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
+    return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
+  };
+  const cu = sup(df), fr = sup(fara);
+  // Centrul cupolei, în lume: (40 + c, 40 + c). Pe inel, între razele 27 și 31: departe de marginile lui (fanta golului, la 22,
+  // și urechile conturului lui de afară, de la ~35,5 înăuntru), plus raza bilei.
+  const X = 40 + c, Y = 40 + c;
+  let peInel = 0, intre = 0;
+  for (let x = X - 32; x <= X + 32; x += 0.5) {
+    for (let y = Y - 32; y <= Y + 32; y += 0.5) {
+      const rc = Math.hypot(x - X, y - Y), a = cu(x, y), b = fr(x, y);
+      if (rc >= 27 && rc <= 31) {
+        peInel++;
+        // Cât creasta bilei între liniile finisării (urechile pot muta puțin pornirea unei linii): 0,01; culoarul ar da 0,5.
+        assert.ok(a <= b + 0.01, `(${x}, ${y}), raza ${rc.toFixed(2)}: pe inel, cu urechi ${a}, fără ${b}`);
+      }
+      // Între cupolă și inel, culoarele țin lemnul la vârful urechilor (altfel urechile n-ar lăsa nimic).
+      if (rc > 14 && rc < 20 && a > b + 1e-6) intre++;
+    }
+  }
+  assert.ok(peInel > 1000, `${peInel} puncte pe inel`);
+  assert.ok(intre > 20, `${intre} puncte cu lemnul culoarelor între cupolă și inel`);
 });

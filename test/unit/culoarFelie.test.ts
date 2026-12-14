@@ -1,0 +1,47 @@
+/**
+ * Culoarul unei urechi a feliei (ADR 0394, felia 21.C↑h), pe hârtie: de la ureche spre afară, cât de departe merge discul lui
+ * fără să intre în altă insulă a feliei, nici înapoi în insula urechii.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { lungimeCuloar } from '../../src/cam/culoarFelie.ts';
+import type { Contur } from '../../src/geom/conturBaza.ts';
+
+const patrat = (x0: number, y0: number, x1: number, y1: number): Contur => ({
+  inchis: true, varfuri: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' as const } })),
+});
+
+test('fără altă insulă: culoarul merge cât i se cere (L)', () => {
+  const A = patrat(0, 0, 20, 20);
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A], 0, 300), 300);
+});
+
+test('o insulă în cale: culoarul se oprește cu discul la cel puțin raza de ea', () => {
+  // A = [0, 20]², ureche la (23, 10), spre +x. B începe la x = 50: discul de 7,5 o atinge la 50 − 7,5 = 42,5 de la origine,
+  // adică la 19,5 de c; pașii de 0,25 cu marginea de 0,125 opresc culoarul cel mult un pas mai devreme.
+  const A = patrat(0, 0, 20, 20), B = patrat(50, -40, 80, 60);
+  const l = lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A, B], 0, 300);
+  assert.ok(l <= 19.5 - 0.125 + 1e-9 && l >= 19.5 - 0.125 - 0.25 - 1e-9, `${l}`);
+});
+
+test('insula alături, nu în cale: culoarul trece pe lângă ea', () => {
+  const A = patrat(0, 0, 20, 20), B = patrat(30, 30, 60, 60);
+  // Pe y = 10, discul de 7,5 ajunge cel mult la y = 17,5, sub B (de la y = 30).
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A, B], 0, 300), 300);
+});
+
+test('insula proprie, concavă: după ce a ieșit, culoarul nu intră înapoi în ea', () => {
+  // Un U deschis spre +y: brațele [0, 10] și [30, 40], fundul [0, 40] × [0, 10]. Urechea pe brațul stâng, spre +x, la y = 30:
+  // discul iese din braț, apoi ar intra în brațul drept (de la x = 30): culoarul se oprește la 30 − 7,5 − 13 = 9,5 de c.
+  const U: Contur = {
+    inchis: true,
+    varfuri: [[0, 0], [40, 0], [40, 50], [30, 50], [30, 10], [10, 10], [10, 50], [0, 50]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' as const } })),
+  };
+  const l = lungimeCuloar({ x: 13, y: 30 }, { x: 1, y: 0 }, 7.5, [U], 0, 300);
+  assert.ok(l <= 9.5 - 0.125 + 1e-9 && l >= 9.5 - 0.375 - 1e-9, `${l}`);
+});
+
+test('o insulă mai aproape de ureche decât raza: culoarul are lungimea 0 (rămâne doar discul urechii)', () => {
+  const A = patrat(0, 0, 20, 20), B = patrat(27, 0, 40, 20);
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A, B], 0, 300), 0);
+});
