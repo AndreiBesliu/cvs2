@@ -123,6 +123,13 @@ export function cheieFreza(d: number, u: number | null, varf: number | null, bil
 }
 
 /**
+ * Identitatea frezei pe T, cu turația (recenzia lui 16.A↑g-4): lucrarea refuză un T cu două turații (ADR 0300 §5), deci aceeași
+ * freză (`cheie`, din `cheieFreza`) cu altă turație e altă freză pe același număr, iar „Dă-i T{n}” apare înainte de Exportă. Fără
+ * turație, freza ia turația lucrării, cum o pune programul.
+ */
+export const cheieFrezaT = (cheie: string, turatie: number | undefined): string => `${cheie} n${String(turatie ?? TURATIE_IMPLICITA)}`;
+
+/**
  * O freză a ferestrei, pentru conflictele de T: numărul, identitatea (`cheieFreza`) și locul ei pe un rând (din felia 18.1↑d-7, și
  * freza unei operații a reliefului, pe locul `scula` al rândului ei); fără loc, o freză pe care „Dă-i T{n}” n-o schimbă.
  */

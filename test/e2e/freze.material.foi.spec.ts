@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { adauga, deschideMeniulContului } from './ajutor-panza.ts';
+import { importaRelief, rolRelief3d } from './ajutor-relief.ts';
 
 test.use({ locale: 'ro-RO' });
 
@@ -154,4 +155,83 @@ test('pe foaia activă, același set și același program, octet cu octet, cu �
   expect(doi).toBeDefined();
   expect(Buffer.from(doi!.octeti).equals(Buffer.from(singura))).toBe(true);
   expect(new TextDecoder().decode(singura)).toMatch(/^M3 S16000$/m);
+});
+
+test('o piesă pe ambele foi: „Ia valorile noi” cu setul foii ei de pe listă face două turații pe T2; fereastra o spune, „Dă-i T1” o repară', async ({ page }) => {
+  // Recenzia lui 16.A↑g-4: foaia 1 e de MDF, foaia 2 (activă) de fag; dreptunghiul P stă pe amândouă (foaia duplicată cu
+  // aceleași piese), cercul Q doar pe a doua. Pe „Foaia activă”, P și Q primesc „Plată Ø6” cu setul „Fag” (16 000), pe T2 (al
+  // bibliotecii, liber). Cu „Toate foile”, rândul lui P stă la foaia 1, iar „Ia valorile noi” îi dă setul „MDF” (20 000), tot pe
+  // T2: programul foii 2 ar avea T2 cu două turații, deci lucrarea l-ar refuza. Fereastra o spune înainte, cu „Dă-i T1”, ca la
+  // două diametre.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await seturi(page);
+  await material(page, 'f1', 'MDF alb 18');
+  await adauga(page, 'dreptunghi');
+  await lista(page).locator('[data-foaie-meniu="f1"]').click();
+  await lista(page).locator('[data-meniu-foaie="f1"] [data-meniu-foaie-articol="foaie.duplica-legat"]').click();
+  await expect(lista(page).locator('[data-foaie]')).toHaveCount(2);
+  const foi = await lista(page).locator('[data-foaie]').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset['foaie'] ?? ''));
+  const f2 = foi.find((x) => x !== 'f1')!;
+  await material(page, f2, 'Fag aburit 20');
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(page.getByTestId('export-foi-alegere')).toBeVisible();
+  const activa = await page.locator('[data-lista] [data-nav-op]').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset['navOp'] ?? ''));
+  expect(activa).toHaveLength(2);
+  for (const cheie of activa) {
+    const f = fisa(page, cheie);
+    await f.locator('[data-camp="freza-biblioteca"]').selectOption({ label: 'Plată Ø6' });
+    await expect(f.locator('[data-nota="freza-material"]')).toHaveText('Cu valorile pentru „Fag”, materialul foii.');
+    await expect(f.locator('[data-camp="scula"]')).toHaveValue('2');
+  }
+  await page.locator('[data-foi="toate"]').click();
+  // Doar rândul lui P (al foii 1) are nota: copia „Fag” față de setul „MDF” al foii lui.
+  const note = page.locator('[data-nota="biblioteca-schimbata"]');
+  await expect(note).toHaveCount(1);
+  // Fișa lui P, după cheia ei: după „Ia valorile noi”, nota pleacă, deci filtrul după ea n-ar mai găsi fișa.
+  const cheieP = await page.locator('[data-fisa="op"]').filter({ has: note }).getAttribute('data-operatie');
+  expect(cheieP).not.toBeNull();
+  const p = fisa(page, cheieP!);
+  await p.locator('[data-buton="ia-valorile-noi"]').click();
+  await expect(note).toHaveCount(0);
+  await expect(p.locator('[data-camp="scula"]')).toHaveValue('2');
+  // Același T, două turații: greșeala, „Dă-i T1” și Exportă oprit, înainte de clic.
+  const greseala = page.locator('[data-grup="freza"] [data-greseala]').first();
+  await expect(greseala).toContainText('T2 are două freze');
+  // Cele două freze se scriu la fel: motivul le spune turația.
+  await expect(greseala).toContainText('Ø6 mm la 20000 rot/min');
+  await expect(greseala).toContainText('Ø6 mm la 16000 rot/min');
+  await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
+  await expect(p.locator('[data-grup="freza"] [data-da-t]')).toHaveText('Dă-i T1');
+  await p.locator('[data-grup="freza"] [data-da-t]').click();
+  await expect(page.locator('[data-greseala]')).toHaveCount(0);
+  const z = await citesteZip(await descarca(page), LIMITE);
+  expect(z.ok).toBe(true);
+  if (!z.ok) return;
+  const doi = new TextDecoder().decode(z.intrari[1]!.octeti);
+  expect(doi).toMatch(/S20000/);
+  expect(doi).toMatch(/S16000/);
+});
+
+test('rândul reliefului ia setul materialului foii și pe „Foaia activă” (recenzia lui 16.A↑g-4: nicio probă nu-l ținea)', async ({ page }) => {
+  // O singură foaie, de MDF, cu un relief și rolul „Relief 3D”. „Plată Ø6” are 18 000 rot/min, iar setul „MDF” 20 000: aleasă pe
+  // degroșare, copia ia setul foii, iar programul pornește axul la 20 000 (fără material, la 18 000).
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await seturi(page);
+  await material(page, 'f1', 'MDF alb 18');
+  await importaRelief(page);
+  await rolRelief3d(page);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-nav-op][data-fel="degrosare"] [data-nav]').click();
+  const deg = page.locator('[data-fisa="op"][data-fel="degrosare"]');
+  await deg.locator('[data-camp="relief-biblioteca"]').selectOption({ label: 'Plată Ø6' });
+  await expect(deg.locator('[data-camp="relief-pas"]')).toHaveValue('4');
+  await page.locator('[data-buton="exporta"]').click();
+  const iesire = page.getByTestId('iesire-foaie');
+  await expect(iesire).toBeVisible();
+  await iesire.getByRole('checkbox').check();
+  const text = new TextDecoder().decode(await descarca(page));
+  expect(text).toMatch(/^M3 S20000$/m);
 });

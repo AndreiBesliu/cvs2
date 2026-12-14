@@ -4,7 +4,8 @@
 cuvântul owner-ului transmis de sesiunea principală pe 28.11: „Porneste sesiunile, pune-le sa continue cu ce aveau la rand”,
 cu „Apoi g (valorile pe material), tot cu recomandările acolo unde sunt întrebări”. Întrebările de la capăt merg la owner
 grupat; linia merge mai departe cu recomandările, ca la ADR 0303 și 0304. **Făcut:** g-1, g-2 și g-3 pe 28.11 (mai jos,
-„Implementarea”). **Completează:** ADR 0300 §1 („mai târziu și seturi
+„Implementarea”); g-4 pe 12.12 (materialul foii fiecărui rând, cu „Toate foile”) și g-5 pe 14.12 (reparațiile recenziei lui
+g-4). **Completează:** ADR 0300 §1 („mai târziu și seturi
 pe material (§11, felia g)”), §2 (numărul de tăișuri, „calculatorul avansului”, felia g) și §11 (felia 16.A↑g); ADR 0210 §1
 (materialul foii: „Biblioteca de materiale (esența, avansurile) vine mai târziu, cu câmpul ei”).
 
@@ -53,7 +54,8 @@ pe material (§11, felia g)”), §2 (numărul de tăișuri, „calculatorul ava
 ### 3. Alegerea în proiect
 
 - Unde se alege o freză din bibliotecă (Tăierea, rândurile exportului, frezele în plus ale rândului, „Ia valorile noi”),
-  copia primește valorile setului potrivit materialului foii active (altfel, implicitul); documentul nu se schimbă (copia ține
+  copia primește valorile setului potrivit materialului foii active (altfel, implicitul); din g-4, în fereastra exportului cu
+  „Toate foile”, materialul foii rândului (mai jos, „Implementarea (16.A↑g-4)”); documentul nu se schimbă (copia ține
   deja valorile, `regim`, v27), deci **fără schemă nouă**.
 - Rândul și Tăierea spun ce set s-a folosit („valorile pentru „MDF””), ca omul să vadă de ce turația nu e cea din fișă.
 - Nota „s-a schimbat în bibliotecă” compară copia cu setul foii active; un material schimbat pe foaie după alegere arată
@@ -181,3 +183,27 @@ turația și avansul pentru MDF”), după decizia owner-ului din aceeași zi ca
 - **Otrăvurile:** `test/otravuri/16.A-g4.py`, 14 / 14 (8 pe model, 6 în browser), plus martorul. Ancorele mutate pe codul
   nou și rulate din nou: 16.A-b4 W01, W03; 16.A-b5 W14; 16.A-g G32; 18.1e E35, toate prinse.
 - **Mărimea:** pornirea neschimbată (116,0 kB), totalul 1 137,0 → 1 137,2 / 1 200.
+
+## Implementarea (16.A↑g-5, recenzia lui g-4)
+
+Pe 14.12.2026, recenzentul separat al sesiunii principale, pe `bfa49241a`: nimic care taie greșit, mai adânc sau mai repede;
+un caz care duce la un export refuzat, plus trei mărunțișuri. Reparate cu probele întâi.
+
+- **O piesă pe două foi și două turații pe același T (important, mic).** Foaia 1 de MDF, foaia 2 (activă) de fag; piesa P pe
+  amândouă, Q doar pe a doua. Pe „Foaia activă”, P și Q primesc aceeași freză cu setul „Fag”, pe același T. Cu „Toate
+  foile”, rândul lui P stă la foaia 1, deci nota îi propune setul „MDF”; „Ia valorile noi” păstra T-ul, iar programul foii 2
+  ar fi avut un T cu două turații, refuzat de lucrare abia la Exportă. Acum identitatea frezei pe T, în conflictul ferestrei, ține și
+  turația (`cheieFrezaT`, `src/ui/exportRand.ts`; fără turație, a lucrării, 18 000), ca în lucrare (ADR 0300 §5): greșeala
+  „T{n} are două freze” apare înainte de clic, cu „Dă-i T{n}”, iar Exportă e oprit. În motiv, două freze care se scriu la fel
+  își spun și turația („Ø6 mm la 20000 rot/min”).
+- **Numărul T cu „Toate foile” (mărunțișul 2, ce se vrea):** în fereastră, un T e o singură freză montată, cu o singură
+  turație, pe toate foile ei (ca diametrul și forma). Regula rolurilor ține și turația, deci aceeași freză din bibliotecă
+  poate primi alt T pe foi cu alt material (altă turație, deci altă freză montată). Fiecare program e consecvent; cu un
+  schimbător automat, locașurile pot diferi de la o foaie la alta. Cine vrea același locaș pe toate foile alege pe ele același
+  set (sau scrie turația de mână).
+- **Materialul pe rândurile reliefului (mărunțișul 3):** nicio probă nu-l ținea; acum una din browser (o foaie de MDF cu un
+  relief: degroșarea cu „Plată Ø6” pornește axul la 20 000, setul „MDF”, nu la 18 000).
+- **Documentele (mărunțișul 4):** starea și §3 spun acum și g-4.
+- **Probele:** `test/unit/export.conflictT.test.ts` (cheia pe T cu turația, căzută înaintea codului) și două în
+  `test/e2e/freze.material.foi.spec.ts` (piesa pe ambele foi: amândouă pe T2, al bibliotecii, apoi „T2 are două freze” și „Dă-i T1”; materialul pe rândul reliefului).
+
