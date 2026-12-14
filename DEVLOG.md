@@ -20822,6 +20822,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑n: refuzul unui gest al Transformării, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).
+**Started:** 14.12, 18:25. **Completed:** 14.12, 19:00.
+
+- **Transformarea:** scalarea refuzată și refuzul ușii documentului se spun în zonă; eticheta de sub cutie, doar măsura.
+- **Proba întâi:** cele două refuzuri, căzute pe codul dinainte; manualul.
+- **Otrăvurile** 28.1n: 3 / 3. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑m: refuzurile unealtei Noduri, în zona „mesaj” (Model: Claude Opus 5.5)
 
 **Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).
