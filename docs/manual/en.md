@@ -781,7 +781,8 @@ at most 0.001 mm, the cutting tolerance: the shape does not change until you cha
 Nodes are edited on a single shape whose part is not used by other shapes. For a part with several outlines (an import, a
 boolean with holes), each outline shows its nodes and is edited on its own. A rectangle or a circle becomes a **path** with the
 same outline at the first change (the rounded corners stay arcs), and its fields no longer show in the panel. Each change can be undone with `Ctrl+Z`. At the
-bottom, a hint says what can be done or why the chosen shape cannot be edited.
+bottom, a hint says what can be done or why the chosen shape cannot be edited. When a request on a node cannot be done (too
+few nodes, the end of an open path), the reason shows at the bottom middle of the canvas.
 
 ## Alignment
 %% capitol: aliniere

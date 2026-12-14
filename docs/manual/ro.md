@@ -756,7 +756,8 @@ mult 0,001 mm, cât toleranța de tăiere: forma nu se schimbă până n-o schim
 Nodurile se editează pe o singură formă, a cărei piesă nu e folosită și de alte forme. La o piesă cu mai multe contururi (un
 import, un boolean cu găuri), fiecare contur își arată nodurile și se editează separat. Un dreptunghi sau un cerc devine la
 prima schimbare o **cale** cu același contur (colțurile rotunjite rămân arce), iar câmpurile lui din panou nu mai apar. Fiecare schimbare se poate anula cu `Ctrl+Z`.
-Jos, un sfat spune ce se poate face sau de ce forma aleasă nu se poate edita.
+Jos, un sfat spune ce se poate face sau de ce forma aleasă nu se poate edita. Când o cerere pe nod nu se poate face (un nod
+prea puțin, capătul unei căi deschise), motivul se spune jos, în mijlocul pânzei.
 
 ## Alinierea
 %% capitol: aliniere
