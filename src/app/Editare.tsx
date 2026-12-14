@@ -2058,7 +2058,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <CadruConversie onInchide={() => { setPanou(null); }}>
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.conversie.incarca')}</p>}>
                   <PanouConversie doc={doc} indexFoaie={indexFoaie} selectie={selectie}
-                    onConverteste={(r) => ruleaza('document.converteste', { conversie: () => r })} onInchide={() => { setPanou(null); }} />
+                    onConverteste={(r, text) => {
+              textActiune.current = text;
+              const v = ruleaza('document.converteste', { conversie: () => r });
+              if (!v.ok) textActiune.current = null;
+              return v;
+            }} spuneRefuz={spuneRefuz} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruConversie>
             ) : null}

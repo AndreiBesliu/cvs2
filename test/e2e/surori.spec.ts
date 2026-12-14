@@ -38,6 +38,13 @@ const GATA = 'Forme tăiate: 1; forme noi: 2.';
 const randuri = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
 const alese = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]');
 const stareConversie = (page: Page) => page.getByTestId('conversie-stare');
+/** Rezultatul conversiei, în zona mesajelor (felia 28.1↑p). */
+async function rezultatConversie(page: Page, text: string | RegExp, fel: 'actiune' | 'refuz'): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', fel);
+  await expect(stareConversie(page)).toHaveCount(0);
+}
 type La = (x: number, y: number) => { x: number; y: number };
 
 async function importa(page: Page, entitati: string): Promise<void> {
@@ -248,10 +255,10 @@ test('O piesă pusă de două ori: «Convertește piesa» o schimbă la toate; �
   await expect(stareConversie(page)).toHaveText('Alege sus: o formă aleasă e pusă de mai multe ori.');
   await expect(banda.locator('[data-surori="desprinde"]')).toHaveText('Desprinde și convertește');
   await banda.locator('[data-surori="piesa"]').click();
-  await expect(stareConversie(page)).toHaveText('Forme convertite: 1; abaterea cea mai mare: 0,06 mm.');
+  await rezultatConversie(page, 'Forme convertite: 1; abaterea cea mai mare: 0,06 mm.', 'actiune');
   // Piesa e acum un cerc: la amândouă, deci încă o conversie nu mai schimbă nimic și nu mai întreabă.
   await page.locator('[data-conversie="cerc"]').click();
-  await expect(stareConversie(page)).toContainText('Nimic de convertit');
+  await rezultatConversie(page, /^Nimic de convertit/, 'refuz');
   await expect(banda).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
@@ -260,7 +267,7 @@ test('O piesă pusă de două ori: «Convertește piesa» o schimbă la toate; �
   await page.locator('[data-editare="conversie"]').click();
   await page.locator('[data-conversie="cerc"]').click();
   await banda.locator('[data-surori="desprinde"]').click();
-  await expect(stareConversie(page)).toHaveText('Forme convertite: 1; abaterea cea mai mare: 0,06 mm.');
+  await rezultatConversie(page, 'Forme convertite: 1; abaterea cea mai mare: 0,06 mm.', 'actiune');
   await page.keyboard.press('Escape');
   await randuri(page).nth(0).click();
   await expect(page.getByTestId('prop-piesa').locator('[data-pusa]')).toHaveText('Pusă o singură dată.');
