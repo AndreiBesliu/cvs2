@@ -5553,6 +5553,10 @@
       "ro": "Cotele: modelul și proba G-code-ului",
       "en": "Dimensions: the model and the G-code test"
     },
+    "b83cf6b31bb2cb73": {
+      "ro": "Notele ca trăsăturile fontului cu o singură linie, la alegere",
+      "en": "Notes as the strokes of the single-line font, optional"
+    },
     "b842229b4b9f8e94": {
       "ro": "Booleanul",
       "en": "The boolean"
@@ -6804,6 +6808,10 @@
     "e465507df62736bb": {
       "ro": "Răsturnările și jumătățile de pas în vederea „Modelul” a atelierului Easy 3Draw",
       "en": "Tipping pieces over and half steps in the “Model” view of the Easy 3Draw workshop"
+    },
+    "e46bf4d3bb436ca9": {
+      "ro": "**Notele ca trăsăturile fontului cu o singură linie, la alegere** (ADR 0332, completarea din 14.12; ce lăsase z-6 „de cerut”; după „publică pe canal si continua” al owner-ului). În Setări › Cotele › Exportul, **Notele: Text / Trăsături** (implicit Text: fișierele de azi, octet cu octet); cu Trăsături, notele și găurile numărate ies din fontul cifrelor (Relief SingleLine, cu ă, ș, ț, Ø, ×), fără MTEXT și fără font în fișier. Manualul, în ambele limbi. **Probele:** `export.vectori.note.trasaturi.test.ts`, `cote.setari.test.ts`, `export.vectori.note.spec.ts`, oracolul Python `export2d_note.py` pe `note-trasaturi.dxf` (marginile din glifele fontului, cu fontTools). **Otrăvurile:** `test/otravuri/10.4z8.py`, 11 / 11. **Mărimea:** în bucata exportului; pornirea neatinsă.",
+      "en": "**Notes as the strokes of the single-line font, optional** (ADR 0332, the addition of 14.12; what z-6 left „to be asked”; after the owner's „publică pe canal si continua”). In Settings › Dimensions › Export, **Notes: Text / Strokes** (Text by default: today's files, byte for byte); with Strokes, the notes and counted holes come out in the numbers' font (Relief SingleLine, with ă, ș, ț, Ø, ×), with no MTEXT and no font in the file. The manual, in both languages. **Tests:** `export.vectori.note.trasaturi.test.ts`, `cote.setari.test.ts`, `export.vectori.note.spec.ts`, the Python oracle `export2d_note.py` on `note-trasaturi.dxf` (the edges from the font's glyphs, with fontTools). **Poisons:** `test/otravuri/10.4z8.py`, 11 / 11. **Size:** in the export chunk; startup untouched."
     },
     "e491a755d10a6603": {
       "ro": "**Contractele NcStudio, RichAuto, Syntec, Mach3 / Mach4** și **pachetul de atelier** generat de aplicație (T0–T7, fișele cu setările controlerului și valorile pe hârtie).",
