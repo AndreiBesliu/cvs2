@@ -632,15 +632,16 @@ test('gruparea (ADR 0130): părțile unui DXF degrupat devin o piesă, din clic 
   // tastă, refuzul era tăcut). O altă selecție le șterge.
   await expect(alese).toHaveCount(1);
   await page.locator('body').focus();
+  // Din felia 28.1↑i, refuzul stă în zona „mesaj” (jos, în mijlocul pânzei), iar al doilea îl înlocuiește pe primul.
+  const refuz = page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]');
   await page.keyboard.press('Control+g');
-  await expect(page.getByTestId('motiv-grupare')).toHaveText('Alege cel puțin două forme: gruparea le face o singură piesă.');
+  await expect(refuz.getByTestId('mesaj-text')).toHaveText('Alege cel puțin două forme: gruparea le face o singură piesă.');
   await page.keyboard.press('Control+Shift+G');
-  await expect(page.getByTestId('motiv-degrupare')).toHaveText('Nicio formă aleasă nu e un grup: fiecare piesă are o singură formă.');
+  await expect(refuz.getByTestId('mesaj-text')).toHaveText('Nicio formă aleasă nu e un grup: fiecare piesă are o singură formă.');
   await expect(randuri).toHaveCount(3);
   await page.mouse.click(gol.x, gol.y);
   await expect(alese).toHaveCount(0);
-  await expect(page.getByTestId('motiv-grupare')).toHaveCount(0);
-  await expect(page.getByTestId('motiv-degrupare')).toHaveCount(0);
+  await expect(page.getByTestId('mesaj-unealta')).toHaveCount(0);
   expect(erori).toEqual([]);
 });
 

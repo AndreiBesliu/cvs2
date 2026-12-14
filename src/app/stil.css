@@ -1401,6 +1401,19 @@ nav button[aria-pressed='true'] {
   white-space: nowrap;
   pointer-events: none;
 }
+/* Un refuz (felia 28.1↑i): culorile cipului roșu, fără buton; textul lung se rupe pe rânduri, nu se taie. */
+.mesaj-unealta[data-fel="refuz"] {
+  color: var(--rosu);
+  background: var(--s-rosu);
+  border-color: color-mix(in oklab, var(--rosu) 40%, var(--s-panou));
+  padding: 6px 14px;
+  border-radius: 12px;
+  white-space: normal;
+  width: max-content;
+}
+.mesaj-unealta[data-fel="refuz"] > span {
+  white-space: normal;
+}
 .mesaj-unealta > span {
   overflow: hidden;
   text-overflow: ellipsis;

@@ -650,7 +650,7 @@ curve (drawn with the Pen or imported) goes in as arcs, at the project tolerance
 holes stays a single part: the outline with an outside profile, the holes with an inside profile (as on import). If the result
 has several separate pieces, each is a new shape.
 
-The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown next to the buttons, if a
+The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown at the bottom middle of the canvas, if a
 shape is open (a line) or has several outlines (an imported part), if the shapes do not touch (uniting or subtracting would not
 change them), if they have nothing in common (intersecting) or if nothing remains of the first (subtracting).
 
@@ -702,7 +702,7 @@ The cutting order keeps its classes (insides first, then lines, outsides last); 
 outlines (roughing and finishing) cuts them, after ungrouping, outline by outline. After ungrouping, all the parts are chosen,
 and a single `Ctrl+Z` puts them back together.
 
-Ungrouping is refused, with the reason shown next to the buttons (also on `Ctrl+Shift+G`), if a **V-carve** cuts its outlines
+Ungrouping is refused, with the reason shown at the bottom middle of the canvas (also on `Ctrl+Shift+G`), if a **V-carve** cuts its outlines
 together (letters with their holes: apart, the holes would be cut too), if the part is placed more than once (detach it first,
 see [Parts placed more than once](#piese-legate)), or if none of the chosen shapes is a group.
 
@@ -722,7 +722,7 @@ edited again. After grouping, the group is chosen, and a single `Ctrl+Z` undoes 
 place.
 
 Two texts (or shapes) each with a **V-carve** with the same values can be grouped: the cutter carves them in one go, and each
-letter comes out the same. Grouping is refused, with the reason shown next to the buttons (also on `Ctrl+G`), if a single shape
+letter comes out the same. Grouping is refused, with the reason shown at the bottom middle of the canvas (also on `Ctrl+G`), if a single shape
 is chosen, if two shapes with the same V-carve touch or overlap (grouped, they would be carved as a single region, and the
 overlap would be left uncut). With a part placed more than once among the chosen ones, grouping asks first: see [Parts placed
 more than once](#piese-legate).
