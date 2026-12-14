@@ -20,8 +20,8 @@ o('J02', C, "    const b0 = Math.floor(ja / banda), b1 = Math.floor(jb / banda);
   "    const b0 = Math.floor(ja / banda), b1 = Math.floor((jb - 1) / banda);", 'unit', 'ultimul rând al triunghiului scăpat la granița benzii')
 o('J03', C, "    const ja = Math.max(0, prima(ymin, c)), jb = Math.min(ny - 1, ultima(ymax, c));",
   "    const ja = Math.max(0, prima(ymin, c) + 1), jb = Math.min(ny - 1, ultima(ymax, c));", 'unit', 'primul rând atins sărit')
-o('J04', C, "      A[3 * q] = A[3 * q]! - ox + 0; A[3 * q + 1] = A[3 * q + 1]! - oy + 0;",
-  "      A[3 * q] = A[3 * q]! - ox + 0; A[3 * q + 1] = A[3 * q + 1]! + 0;", 'unit', 'rândurile judecate fără originea cutiei')
+o('J04', C, "  const ox = origine[0], oy = origine[1], oz = origine[2];",
+  "  const ox = origine[0], oy = 0, oz = origine[2];", 'unit', 'rândurile judecate fără originea cutiei')
 o('J05', C, "    if (Math.max(0, prima(xmin, c)) > Math.min(nx - 1, ultima(xmax, c))) continue;",
   "    if (Math.max(0, prima(xmin, c)) >= Math.min(nx - 1, ultima(xmax, c))) continue;", 'unit', 'triunghiurile de o singură coloană scăpate')
 o('J06', C, "    for (let b = b0; b <= bb[t]!; b++) { benzi[b]!.set(T.subarray(o, o + 9), loc[b]!); loc[b] = loc[b]! + 9; }",
