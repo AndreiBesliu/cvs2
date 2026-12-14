@@ -10,14 +10,15 @@
  * (limba e a aplicației), pe stratul cotelor, la înălțimea cifrelor raportului. Nota stă deasupra piesei, centrată; textul
  * găurilor pleacă din cercul ales cu o săgeată la 45° și un umăr, ca pe pânză.
  */
-import { uneste, type Cutie } from '../geom/cutie.ts';
+import { cutieContur, CUTIE_GOALA, uneste, type Cutie } from '../geom/cutie.ts';
 import type { Punct } from '../geom/conturBaza.ts';
+import { transformaContur, translatie } from '../geom/matrice.ts';
 import type { StilCota } from '../model/desenCota.ts';
 import type { Document } from '../model/document.ts';
-import { entitatiCote, type OptiuniCote } from './coteExport.ts';
+import { entitatiCote, type CifreAsezate, type OptiuniCote } from './coteExport.ts';
 import { inHelvetica, marimeHelvetica } from './helvetica.ts';
 import { scrieSvg } from './svgExport.ts';
-import { vectoriFoaie, type Entitate, type VectoriFoaie } from './vectori.ts';
+import { bucatiContur, vectoriFoaie, type Entitate, type VectoriFoaie } from './vectori.ts';
 
 /** Cifrele cotelor pe desenul raportului: cel puțin a atâta parte din latura mare a foii. */
 export const PARTE_CIFRE_RAPORT = 60;
@@ -47,17 +48,48 @@ export type NotaRaport =
 /** Notele cerute de raport: lista foii, stilul cifrelor (din setări) și culoarea stratului. */
 export type NoteRaport = { readonly note: readonly NotaRaport[]; readonly stil: StilCota; readonly culoare: string };
 
-/** Pură: entitățile notelor, pe stratul cotelor, la înălțimea `h` (mm), și cutia lor (null: nicio notă). */
-export function entitatiNote(note: readonly NotaRaport[], h: number): { readonly entitati: Entitate[]; readonly cutie: Cutie | null } {
+/** Așezarea notelor ca trăsături (felia 10.4↑z-8): textul centrat pe x = 0, cu linia de bază pe y = 0 (ca `cifreDinFont`). */
+export type NoteTrasaturi = (text: string, inaltime: number) => CifreAsezate;
+
+/**
+ * Pură: entitățile notelor, pe stratul cotelor, la înălțimea `h` (mm), și cutia lor (null: nicio notă). Fără `trasaturi`,
+ * textul e o entitate `text` (MTEXT, `<text>`, Helvetica), cu lățimea din Helvetica; cu ele (felia 10.4↑z-8), trăsăturile
+ * fontului cu o singură linie, puse în același loc, cu lățimea lor, și semnele pe care fontul nu le are, în `lipsa`.
+ */
+export function entitatiNote(
+  note: readonly NotaRaport[], h: number, trasaturi?: NoteTrasaturi,
+): { readonly entitati: Entitate[]; readonly cutie: Cutie | null; readonly lipsa: readonly string[] } {
   const entitati: Entitate[] = [];
+  const lipsa = new Set<string>();
   let cutie: Cutie | null = null;
   const adauga = (c: Cutie): void => { cutie = cutie ? uneste(cutie, c) : c; };
-  const latime = (text: string): number => (inHelvetica(text).latime / 1000) * marimeHelvetica(h);
+  // Textul unei note: lățimea lui și cum se pune, cu mijlocul bazei în `p`.
+  const scris = (text: string, element: string): { readonly w: number; readonly pune: (p: Punct) => void } => {
+    if (!trasaturi) {
+      return {
+        w: (inHelvetica(text).latime / 1000) * marimeHelvetica(h),
+        pune: (p) => { entitati.push({ fel: 'text', strat: 'COTE', element, text, p, unghi: 0, inaltime: h }); },
+      };
+    }
+    const t = trasaturi(text, h);
+    for (const x of t.lipsa) lipsa.add(x);
+    let c = CUTIE_GOALA;
+    for (const k of t.contururi) c = uneste(c, cutieContur(k));
+    const w = t.contururi.length > 0 ? 2 * Math.max(Math.abs(c.minX), Math.abs(c.maxX)) : 0;
+    return {
+      w,
+      pune: (p) => {
+        for (const k of t.contururi) {
+          entitati.push(...bucatiContur(transformaContur(k, translatie(p.x, p.y)), 'COTE', element));
+        }
+      },
+    };
+  };
   note.forEach((n, k) => {
-    const element = `nota-${k}`, w = latime(n.text);
+    const element = `nota-${k}`, s = scris(n.text, element), w = s.w;
     if (n.fel === 'nota') {
       const p = { x: (n.cutie.minX + n.cutie.maxX) / 2, y: n.cutie.maxY + h * 0.6 };
-      entitati.push({ fel: 'text', strat: 'COTE', element, text: n.text, p, unghi: 0, inaltime: h });
+      s.pune(p);
       adauga({ minX: p.x - w / 2, minY: p.y, maxX: p.x + w / 2, maxY: p.y + h });
       return;
     }
@@ -66,10 +98,10 @@ export function entitatiNote(note: readonly NotaRaport[], h: number): { readonly
     const umar = { x: b.x + h * 0.5, y: b.y };
     entitati.push({ fel: 'polilinie', strat: 'COTE', element, inchis: false, varfuri: [a, b, umar].map((q) => ({ ...q, bulge: 0 })) });
     const p = { x: b.x + h * 0.7 + w / 2, y: b.y - h * 0.35 };
-    entitati.push({ fel: 'text', strat: 'COTE', element, text: n.text, p, unghi: 0, inaltime: h });
+    s.pune(p);
     adauga({ minX: a.x, minY: Math.min(a.y, p.y), maxX: p.x + w / 2, maxY: Math.max(b.y, p.y + h) });
   });
-  return { entitati, cutie };
+  return { entitati, cutie, lipsa: [...lipsa] };
 }
 
 /**

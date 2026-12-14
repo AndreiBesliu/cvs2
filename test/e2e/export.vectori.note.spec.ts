@@ -76,6 +76,35 @@ test.describe('în română', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cncvs2.cote') ?? '{}')?.export ?? {}))
       .toMatchObject({ cuNote: true, cuCote: false });
   });
+
+  test('Notele: Trăsături (felia 10.4↑z-8): alese în Setări, notele ies din fontul cu o singură linie, fără MTEXT', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('cncvs2.cote', JSON.stringify({ v: 1, export: { cuNote: true } })); });
+    await page.goto('/');
+    await adauga(page, 'dreptunghi');
+    await adauga(page, 'cerc');
+    await deschideVectori(page, 'dxf');
+    await expect(bifa(page)).toBeChecked();
+    const text = await descarca(page);
+    expect(text.match(/\nMTEXT\n/g)?.length).toBe(3);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-fisa-vectori]')).toHaveCount(0);
+
+    await (await deschideMeniulContului(page)).locator('[data-meniu-cont="setari"]').click();
+    const dialog = page.getByTestId('dialog-setari');
+    const alegere = dialog.locator('[data-setare="export.note"]');
+    await expect(alegere).toHaveValue('text');
+    await alegere.selectOption('trasaturi');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cncvs2.cote') ?? '{}')?.export?.note)).toBe('trasaturi');
+    await page.locator('[data-buton="setari-inchide"]').click();
+    await expect(dialog).toHaveCount(0);
+
+    await deschideVectori(page, 'dxf');
+    const linii = await descarca(page);
+    expect(linii).not.toContain('MTEXT');
+    expect(linii).not.toContain('Exterior 3 mm');
+    expect(linii.length).toBeGreaterThan(text.length);
+    await expect(page.locator('[data-fisa-vectori]')).not.toContainText('?');
+  });
 });
 
 test.describe('în engleză', () => {
