@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026: **„mergem cu recomandarile tale”** (owner-ul, la întrebările de după unirile 224–228):
+  1. **3.Cg-4** rămâne cu alegerile liniei: pragul de 15°, locul de pe masă din vârfurile plaselor, placa „Brațului de
+     macara” care crește;
+  2. **atelierul**: întâi pinionul de 14 dinți la macaraua pe șenile (Easy 3Draw 18.77.0), apoi „greutatea de deasupra”,
+     cu un ADR nou din intervalul liniei și codul cu recomandările aplicate;
+  3. **aranjamentele**: următoarea idee din 28.1↑, zona „mesaj” cu „Anulează”, doar dacă nu crește pornirea (cu ușa și cu
+     Atelierul, 124,0 / 125 kB); Ghidajele, Insulele și Clasicul rămân la owner;
+  4. **salvarea singură în cont (15.C↑e-6)** nu se face acum (ADR 0371, întrebarea 1, a);
+  5. **plafonul pornirii rămâne 125 kB**: o felie care adaugă în pornire își face întâi loc;
+  6. **recenziile** rămân oprite până când owner-ul ridică limita contului API (Console); frezele (v43) și relieful
+     19.1↑l (v47) așteaptă pe ramurile lor.
 - 13.12.2026, dimineața (a două sute douăzeci și opta unire din cloud): **28.1↑g și 28.1↑g-2 (F6 prin zonele
   aranjamentului, Shift+F10 și tasta Meniu) unite în `main`** (linia aranjamentelor, `a175c862`; ADR 0250, ideile lui
   28.1↑, din recomandarea ei, la „pornește sesiunile cu recomandările lor”), în `5036d63e` (completul 49057984730,
