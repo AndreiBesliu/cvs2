@@ -77,35 +77,46 @@ function uneste(iv: Array<readonly [number, number]>): Array<[number, number]> {
   return out;
 }
 
-/** Interiorul inelelor pe dreapta, ca intervale de t în [0, 1] (par-impar, din trecerile prin muchii). */
+/** Cât de aproape de dreaptă e un vârf pe ea (mm). */
+const TOL_MARGINE = 1e-9;
+
+/**
+ * Interiorul inelelor pe dreaptă, ca intervale de t în [0, 1], cu marginea înăuntru. Trecerile se numără pe toată dreapta,
+ * de la −∞ (afară), cu partea „> 0” față de „≤ 0” (ca dreapta împinsă infinitezimal: un vârf pe dreaptă se numără o dată),
+ * deci nu depind nici de sensul liniei, nici de latura pe care pornește (recenzia lui 20.1↑f). Muchiile de-a lungul dreptei
+ * sunt margine: se adaugă înăuntru.
+ */
 function interior(inele: readonly Float64Array[], ax: number, ay: number, bx: number, by: number): Array<[number, number]> {
-  const dx = bx - ax, dy = by - ay, t: number[] = [];
-  // Par-impar pe dreapta: punctul a e înăuntru dacă raza spre +x de la el taie de un număr impar de ori.
-  let inA = false;
+  const dx = bx - ax, dy = by - ay, d2 = dx * dx + dy * dy;
+  if (d2 < EPS) return [];
+  const tol = TOL_MARGINE * Math.sqrt(d2), t: number[] = [], pe: Array<readonly [number, number]> = [];
+  const peT = (x: number, y: number): number => ((x - ax) * dx + (y - ay) * dy) / d2;
   for (const I of inele) {
     const n = I.length / 2;
     for (let i = 0, j = n - 1; i < n; j = i++) {
       const x1 = I[2 * j]!, y1 = I[2 * j + 1]!, x2 = I[2 * i]!, y2 = I[2 * i + 1]!;
-      if ((y2 > ay) !== (y1 > ay) && ax < x2 + ((ay - y2) / (y1 - y2)) * (x1 - x2)) inA = !inA;
-      // Trecerea dreptei prin muchie: capetele de părți diferite ale dreptei, cu partea „> 0” față de „≤ 0” (un vârf pe dreaptă
-      // se numără o dată, ca dreapta împinsă infinitezimal), apoi parametrul t al punctului de trecere.
-      const s1 = dx * (y1 - ay) - dy * (x1 - ax), s2 = dx * (y2 - ay) - dy * (x2 - ax);
+      let s1 = dx * (y1 - ay) - dy * (x1 - ax), s2 = dx * (y2 - ay) - dy * (x2 - ax);
+      if (Math.abs(s1) <= tol) s1 = 0;
+      if (Math.abs(s2) <= tol) s2 = 0;
+      if (s1 === 0 && s2 === 0) {
+        const u = peT(x1, y1), v = peT(x2, y2);
+        pe.push(u < v ? [u, v] : [v, u]);
+        continue;
+      }
       if ((s1 > 0) === (s2 > 0)) continue;
-      const ex = x1 - x2, ey = y1 - y2, den = dx * ey - dy * ex;
-      if (Math.abs(den) < EPS) continue;
-      const wx = x2 - ax, wy = y2 - ay, tt = (wx * ey - wy * ex) / den;
-      if (tt > 0 && tt < 1) t.push(tt);
+      const f = s1 / (s1 - s2);
+      t.push(peT(x1 + f * (x2 - x1), y1 + f * (y2 - y1)));
     }
   }
-  t.sort((u, v) => u - v);
+  t.sort((p, q) => p - q);
+  const iv: Array<readonly [number, number]> = [];
+  for (let k = 0; k + 1 < t.length; k += 2) iv.push([t[k]!, t[k + 1]!]);
   const out: Array<[number, number]> = [];
-  let inauntru = inA, de = 0;
-  for (const tt of t) {
-    if (inauntru) out.push([de, tt]);
-    inauntru = !inauntru; de = tt;
+  for (const [u, v] of uneste([...iv, ...pe])) {
+    const p = Math.max(0, u), q = Math.min(1, v);
+    if (q > p) out.push([p, q]);
   }
-  if (inauntru) out.push([de, 1]);
-  return out.filter(([u, v]) => v > u);
+  return out;
 }
 
 /**

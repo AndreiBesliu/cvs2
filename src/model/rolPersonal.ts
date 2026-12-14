@@ -75,12 +75,13 @@ const laturaGolurilor = (baza: 'exterior' | 'interior'): Latura => (baza === 'ex
 const ID_MODEL = 'model';
 
 /**
- * Operația ca model (ADR 0114 §1): fără id-ul, formele, despărțirea și rangul ei (locul în ordinea de mână e al piesei, ADR
+ * Operația ca model (ADR 0114 §1): fără id-ul, formele, despărțirea, zona și rangul ei (locul în ordinea de mână e al piesei, ADR
  * 0133 §4), cu felul și latura grupei.
  */
 function model(o: Operatie, tip: TipOperatie, latura: Latura): Operatie {
-  const { despartire: _d, rang: _r, ...v } = o;
-  void _d; void _r;
+  // Zona (ADR 0350 §6) e a piesei, ca despărțirea: un rol n-o duce pe altă piesă.
+  const { despartire: _d, rang: _r, zona: _z, ...v } = o;
+  void _d; void _r; void _z;
   // Locurile alese ale urechilor (ADR 0211) sunt ale piesei, nu ale rolului.
   return { ...structuredClone(v), urechi: structuredClone(urechiDeSablon(v.urechi)), id: ID_MODEL, noduri: [ID_MODEL], tip, latura };
 }
@@ -189,8 +190,8 @@ export function operatiiPentruRolPersonal(p: Piesa, r: SablonRol): Operatie[] | 
   const g = grupeRol(p, r.baza);
   if (!g || g.length === 0) return null;
   const ops = g.map((x): Operatie => {
-    const { despartire: _d, ...v } = cuGoluri(r.baza) && x.latura !== r.baza ? r.goluri ?? r.operatie : r.operatie;
-    void _d;
+    const { despartire: _d, zona: _z, ...v } = cuGoluri(r.baza) && x.latura !== r.baza ? r.goluri ?? r.operatie : r.operatie;
+    void _d; void _z;
     return { ...structuredClone(v), urechi: structuredClone(urechiDeSablon(v.urechi)), id: x.id, tip: x.tip, noduri: [...x.noduri], latura: x.latura };
   });
   const singura = p.operatii.length === 1 ? p.operatii[0] : undefined;
