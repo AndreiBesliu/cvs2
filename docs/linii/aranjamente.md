@@ -6,6 +6,18 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
+**STAREA, 14.12: 28.1↑h GATA pe `wip/28.1e-zoom` (zona „mesaj”, cu „Anulează”; ADR 0250, „Implementarea”, 28.1↑h);
+28.1↑g și g-2 UNITE în `main` (unirea 228, `5036d63e`).**
+- **Capcane văzute în 28.1↑h:**
+  - pornirea e la 124 / 125 (cu ușa și Atelierul): orice cod nou în `App.tsx` își face întâi loc; codul unei unelte stă în
+    modulul editării, iar aplicația îi dă doar date (aici `actiuneScrisa` și `numeActiune`);
+  - mesajele de azi ale uneltelor au fiecare probele lor (după `data-testid`): mutarea lor în zonă se face pe familii, cu
+    probele mutate odată cu ele;
+  - ceasul unui mesaj se probează cu ceasul paginii (`page.clock.install()` înaintea lui `goto`, apoi `runFor`).
+  - un `playwright test` oprit cu `pkill` lasă în viață `vite preview` pe 4173, iar otrăvurile din clonă îl refolosesc
+    (`reuseExistingServer`): ele probează atunci construcția locală, fără otravă (S01 a „scăpat” așa); înaintea otrăvurilor,
+    `ps aux | grep "vite preview"`, apoi `kill`.
+
 **STAREA, 13.12: 28.1↑g GATA pe `wip/28.1e-zoom` (F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic
 dreapta; ADR 0250, „Implementarea”, 28.1↑g), raportată, neunită; 28.1↑f, f-2 și f-3 UNITE în `main`.**
 - **Capcane văzute în 28.1↑g:**
