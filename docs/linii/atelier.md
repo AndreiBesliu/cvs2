@@ -83,7 +83,8 @@ sesiunea principală la același cuvânt al owner-ului.** **3.Ye (pinioanele de 
 0346 (decizia 1, redeschisă), la „mergem cu recomandarile tale” al owner-ului din 14.12, dat mai departe de sesiunea
 principală.** **3.Cg-5 (greutatea pieselor de deasupra; 18.78.0), ADR 0348, la același cuvânt.** **3.Cg-6 (așezarea pe
 piesele vecine; 18.79.0), ADR 0349, la „continua cu felia urmatoare din nota liniei” al owner-ului din 14.12, spus în
-sesiunea liniei, cu lista goală.** Versiunea următoare a pachetului: 18.80.0._
+sesiunea liniei, cu lista goală.** **3.Cg-7 (aplecarea bucăților care stau doar pe alte piese; 18.80.0), ADR 0410, la
+același cuvânt, repetat după unirea lui 3.Cg-6.** Versiunea următoare a pachetului: 18.81.0._
 
 ## Numerele liniei
 
@@ -91,7 +92,7 @@ sesiunea liniei, cu lista goală.** Versiunea următoare a pachetului: 18.80.0._
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**, **0347 „ar cădea” și „se răstoarnă”**,
   **0348 greutatea de deasupra**, **0349 așezarea pe piesele vecine**: intervalul e plin). Pe 14.12, la cererea liniei,
-  sesiunea principală a dat intervalul **0410–0419** (următorul liber, 0410).
+  sesiunea principală a dat intervalul **0410–0419** (**0410 aplecarea bucăților de pe piese**; următorul liber, 0411).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -132,6 +133,7 @@ sesiunea liniei, cu lista goală.** Versiunea următoare a pachetului: 18.80.0._
 | 3.Ye | Pinioanele de 14 dinți la macaraua pe șenile (ADR 0346, „Pinioanele de 14 dinți”) | gata (14.12), 18.77.0 |
 | 3.Cg-5 | Greutatea pieselor de deasupra în verificarea din „Modelul” (ADR 0348) | gata (14.12), 18.78.0 |
 | 3.Cg-6 | Așezarea pe piesele vecine în verificarea din „Modelul” (ADR 0349) | gata (14.12), 18.79.0 |
+| 3.Cg-7 | Aplecarea bucăților care stau doar pe alte piese (ADR 0410) | gata (14.12), 18.80.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1804,6 +1806,40 @@ sesiunea liniei, cu lista goală.** Versiunea următoare a pachetului: 18.80.0._
 - **O construcție gata nouă care ia un câmp nou păstrează octeții celei de dinainte:** valoarea implicită nu se scrie în
   definițiile pieselor și nu adaugă cote (amprentele din `trenulet.sabloane.cabina.test.ts` o cer).
 - **O probă de construcție care se repetă pe mai multe valori se scrie o dată, ca funcție** (`verificaSenile`), nu copiată.
+
+## 3.Cg-7, gata (14.12, în cloud): aplecarea bucăților care stau doar pe alte piese (ADR 0410)
+
+- **De ce felia aceasta:** owner-ul, pe 14.12, după unirea lui 3.Cg-6, în sesiunea liniei: „continua cu felia urmatoare
+  din nota liniei”. Din cele două lăsate deschise de 3.Cg-6 (a doua aplecare după o vecină; aplecarea bucăților de pe
+  piese), linia a recomandat-o pe a doua întâi: se vede mai des la montaj și refolosește tot ce a adus 3.Cg-6. ADR 0410,
+  propus cu recomandările aplicate, primul din intervalul 0410–0419.
+- **Ce face:** o bucată care stă doar pe alte piese și ar cădea se apleacă întâi, ca una de pe masă: peste marginea
+  contactelor ei cea mai apropiată de centru, la cota vârfului ei cel mai de jos, cu cel mult 15°, până atinge o piesă
+  vecină. Nu e masă la cota ei. Stă dacă centrul cade în contacte și în punctele de contact cu vecina; întâi singură,
+  apoi cu sarcinile; greutatea ei merge tot la piesele pe care stă. Tot aici: piesele care stau pe o bucată, și cele din
+  treptele următoare, se apleacă odată cu ea, deci nu mai sunt vecinele ei (și la bucățile de pe masă).
+- **Unde e:** motorul, `seAsaza` cu `masa` și `vecineDe` (comună, fără sarcini; `peste`, din `suporturi`); `sta` în bucla
+  bucăților de pe piese. Atelierul: doar textul de ajutor, în ambele limbi.
+- **Probele:** unitare, scrise întâi (`trenulet.verificare.aplecare.test.ts`, nouă, pe hârtie, cu un bloc și o scândură;
+  patru văzute căzând, și una a găsit „se răstoarnă” fals din 3.Cg-6): sprijinul pe un stâlp, cu martorul peste 15°;
+  stâlpul îngust (martorul lat); nicio masă la cota ei; cu greutatea de deasupra; sarcinile directe și din a doua
+  treaptă; cota axei. În browser, +1 în `trenulet.verificare.spec.ts` (o cărămidă de pe știfturi sprijinită pe două
+  plăci; martorul cu o placă).
+- **Otrăvurile:** `3.Cg-7.py`, 11 / 11 (9 în motor, 2 texte de ajutor), plus martorul, scăpat. M06 (axa cu 5 mm mai
+  jos) prinsă abia după proba cotei axei; M04 (oprirea pe un plan imaginar) echivalentă, ieșită din listă.
+- **Construcțiile gata:** aceleași verdicte, același timp.
+- **Easy 3Draw 18.80.0.** Versiunea următoare: 18.81.0.
+- **Ce mai e deschis:** după ce atinge o vecină, bucata nu se mai apleacă în jurul noii margini (ADR 0349, decizia 4);
+  axa e tot orizontală, la o singură cotă (ADR 0410, decizia 3); vecina nu primește greutatea.
+
+### Reguli și capcane (3.Cg-7)
+
+- **Ce se apleacă odată cu bucata nu e vecina ei:** sarcinile (grupurile care stau pe ea, și cele din treptele
+  următoare) ies din vecine. O vecină nemișcată pe partea care urcă oprește aplecarea pe nedrept.
+- **O bucată de pe piese n-are masă la cota ei:** fără `masa`, vârfurile ei de jos nu intră în niciun loc, iar oprirea e
+  doar pe o vecină; altfel ar „sta” mereu pe propria față de jos.
+- **Cota axei se vede doar lângă capete:** cu axa prea jos, colțul de jos al capătului iese în afară la aplecare, în loc
+  să se tragă spre bloc; o probă a cotei pune un stâlp lipit de capăt.
 
 ## 3.Cg-6, gata (14.12, în cloud): așezarea pe piesele vecine (ADR 0349)
 

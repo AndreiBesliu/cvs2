@@ -44,7 +44,7 @@ mutând piese care sunt bune unde sunt.
 ## Ce nu face
 
 - După ce atinge o vecină, nu se mai apleacă (decizia 4).
-- Bucățile care stau doar pe alte piese nu se apleacă (decizia 5).
+- Bucățile care stau doar pe alte piese nu se apleacă (decizia 5). Din 3.Cg-7 (ADR 0410), da.
 - Vecina nu primește greutatea celei sprijinite de ea și nu e judecată din nou din cauza ei.
 - Aplecarea se face tot în jurul unei margini de la înălțimea mesei (ca în ADR 0347), și când marginea vine dintr-un
   contact „stă pe” mai sus: un stâlp e ocolit puțin mai strâns decât în realitate.
@@ -76,3 +76,6 @@ mutând piese care sunt bune unde sunt.
   (limita de 15° în căutare) erau echivalente: dincolo de 15°, bucata se răstoarnă oricum, după rotire; limita doar
   scurtează căutarea. Au ieșit din listă.
 - Easy 3Draw 18.79.0; aplicația, neschimbată (doar pachetul extensiei).
+- **Completat în 3.Cg-7 (ADR 0410):** piesele care stau pe bucată (sarcinile ei, ADR 0348, direct sau prin altele) nu sunt
+  vecinele ei: se apleacă odată cu ea. Înainte, o cutie pusă pe partea care urcă o oprea după câteva grade, cu centrul în
+  afara locului: un „se răstoarnă” fals, prins de proba din `trenulet.verificare.aplecare.test.ts`.

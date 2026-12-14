@@ -37,9 +37,37 @@ puțin strâmbă. Avertismentul e fals, ca cel pe care l-a reparat 3.Cg-6 pentru
 6. **Niciun text nou.** O bucată de pe piese sprijinită de o vecină „stă pe”, cu semnul neutru, ca până acum; textul de
    ajutor spune că și ea se poate sprijini de o piesă vecină.
 7. **Doar avertisment, nimic ținut în model** (ca în ADR 0347, decizia 4).
+8. **Piesele care stau pe o bucată nu sunt vecinele ei**, nici cele din treptele următoare (sarcinile ei, ADR 0348): se
+   apleacă odată cu ea, deci n-o pot opri. Și pentru bucățile de pe masă (completează ADR 0349, decizia 2): înainte, o
+   cutie pusă pe partea care urcă a unei bucăți de pe masă o oprea după câteva grade, cu un „se răstoarnă” fals.
+   *Alternativa:* nu există una cu sens (cutia s-ar apleca odată cu bucata și i-ar sta totodată în cale).
 
 ## Ce nu face
 
 - Vecina e luată așa cum e pusă: dacă ea însăși ar cădea sau plutește, sprijinul tot contează.
 - După ce atinge o vecină, nu se mai apleacă (ca în ADR 0349, decizia 4).
 - Contactele de la început rămân în locul nou, și cele care se ridică la aplecare (ca la masă, ADR 0347).
+
+## Implementarea (3.Cg-7)
+
+- **Motorul** (`lego.ts`): `seAsaza` primește `masa` (implicit adevărat). Fals, pentru o bucată de pe piese: locul de
+  pornire e doar al contactelor ei (fără vârfurile ei de jos), nu caută unghiul la care ar atinge un plan și, oprită pe o
+  vecină, locul nou e al contactelor și al punctelor de contact. În bucla bucăților de pe piese (de sus în jos), cu centrul
+  în afara contactelor, `sta` încearcă aplecarea, la cota vârfului celui mai de jos (`josRotit`), întâi fără sarcini,
+  apoi cu ele.
+- **Sarcinile nu sunt vecine** (`vecineDe`, comună bucăților de pe masă și celor de pe piese): grupurile care stau pe
+  bucată, direct sau prin altele (din `suporturi`), ies din vecine. Găsit la scrierea probelor: înainte, la o bucată de pe
+  masă, o cutie pusă pe partea care urcă o oprea după câteva grade, cu centrul în afara locului, deci „se răstoarnă”, deși
+  bucata ar fi ajuns pe o vecină mai încolo (ADR 0349, „Implementarea”, completat).
+- **Atelierul:** doar textul de ajutor, în ambele limbi („…care ar cădea de pe ea (…, iar aplecată cu cel mult 15° nu se
+  sprijină pe o piesă vecină)”).
+- **Probele:** `trenulet.verificare.aplecare.test.ts` (nouă, pe hârtie, cu un bloc și o scândură; scrise întâi, patru
+  văzute căzând): sprijinul pe un stâlp, cu martorul peste 15°; decizia 1 (stâlpul îngust; martorul lat); nicio masă la
+  cota ei; cu greutatea de deasupra; sarcinile directe și cele din a doua treaptă, care nu opresc aplecarea; cota axei. În
+  browser, +1 în `trenulet.verificare.spec.ts`: o cărămidă de pe știfturi, care ar cădea, se sprijină pe două plăci de
+  alături și stă; martorul cu o placă. Construcțiile gata ies cu aceleași verdicte, în același timp.
+- **Otrăvurile:** `test/otravuri/3.Cg-7.py`, 11 / 11 (9 în motor, 2 texte de ajutor), plus martorul, scăpat. La prima
+  rulare au scăpat două: M06 (axa cu 5 mm mai jos), prinsă după proba cotei axei (un stâlp lipit de capătul scândurii);
+  M04 (oprirea pe un plan imaginar) era echivalentă: doar împărțea aplecarea în pași, iar căutarea vecinelor continua.
+  A ieșit din listă.
+- Easy 3Draw 18.80.0; aplicația, neschimbată (doar pachetul extensiei).
