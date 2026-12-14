@@ -83,6 +83,17 @@ test('codarea cu literele românești: doar când un text le folosește (felia 1
   assert.ok(eps([cu]).includes('/Encoding ISOLatin1Encoding 256 array copy dup 128 /abreve put dup 129 /Abreve put dup 130 /scommaaccent put dup 131 /Scommaaccent put dup 132 /tcommaaccent put dup 133 /Tcommaaccent put def'));
   // Sedila se scrie ca virgulă: ş și ţ pe codurile lui ș și ț.
   assert.ok(pdf([cu]).includes('\\202\\204)'));
+  // â, î și majusculele lor stau pe codurile lor din WinAnsi / ISOLatin1 (226, 238, 194, 206), nu pe 128–133: singure, nu
+  // cer codarea; Ș majuscul își are codul lui (131 = /Scommaaccent), lângă ele.
+  const ai: NotaRaport = { ...NOTA, text: 'âîÂÎ' };
+  for (const f of [pdf, eps]) {
+    const x = f([ai]);
+    assert.ok(x.includes('(\\342\\356\\302\\316)') && !x.includes('Differences') && !x.includes('256 array copy'));
+  }
+  const aiS: NotaRaport = { ...NOTA, text: 'âîÂÎȘ' };
+  for (const f of [pdf, eps]) assert.ok(f([aiS]).includes('(\\342\\356\\302\\316\\203)'));
+  assert.ok(pdf([aiS]).includes('/Differences [128 /abreve /Abreve /scommaaccent /Scommaaccent'));
+  assert.ok(eps([aiS]).includes('dup 131 /Scommaaccent put'));
   // Un text doar cu ă (codul 128, primul): tot cere codarea.
   const doarA: NotaRaport = { ...NOTA, text: 'Textură 2 mm' };
   assert.ok(pdf([doarA]).includes('/Differences [128 /abreve'));
