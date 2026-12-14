@@ -50,8 +50,8 @@ o('K15', X, "  const colturi = [f({ x: -w / 2, y: -h / 4 }), f({ x: w / 2, y: -h
   'cutia textului cât jumătate din el')
 o('K16', X, "      for (const x of text) if (x.trim()) lipsa.add(x);\n", "", 'export', 'fără fontul cifrelor: nimic spus lipsă')
 # Helvetica.
-o('H01', HV, "const ALTELE: Readonly<Record<string, readonly [number, number]>> = { '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778] };",
-  "const ALTELE: Readonly<Record<string, readonly [number, number]>> = { '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 722] };",
+o('H01', HV, "'°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778],",
+  "'°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 722],",
   'export', 'Ø mai îngust (PDF-ul îl centrează greșit)')
 o('H02', HV, "  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,",
   "  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 722,", 'oracol', 'lățimea lui O (oarecare din tabel) greșită')

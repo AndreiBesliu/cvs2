@@ -43,6 +43,12 @@
  * lungimea n-are una și iese ca linii și cifre), cu cifrele ca trăsături: două lungimi dezlegate, la ultima lungime văzută:
  * - `L`: latura curbă de 63 mm, cu capătul în (150, 160) și eticheta în sus (u = 90°, d = 10), cu simbolul arcului;
  * - `K`: conturul de 320 mm, cu capătul în (60, 180) și eticheta spre stânga (u = 180°, d = 6), „L 320”.
+ *
+ * Notele operațiilor (ADR 0332, felia 10.4↑z-6), pe foaia goală a cotelor, fără conturul foii, ca `note.dxf`, `note.svg`
+ * și `note.pdf`, pe stratul DIM_1 (#ff8800, 0,25), la înălțimea de 3,5 mm (`NOTE_COTE`): nota „Exterior 3 mm” a unei piese
+ * cu cutia (50, 40)–(150, 100), centrată deasupra ei, cu mijlocul bazei la (100, 102,1); găurile „2× Ø30 adânc 8 mm” la
+ * cercul cu centrul (220, 100) și raza 15: săgeata din (220 + 15·√½, 100 + 15·√½) până la (220 + 18,5·√½, 100 + 18,5·√½),
+ * umărul de 1,75 spre dreapta, textul cu baza la 1,225 sub cot, începând la 2,45 după el (lățimea lui, în Helvetica).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -138,6 +144,16 @@ export const CORPUS = {
     ],
   }],
 };
+
+/** Notele corpusului (felia 10.4↑z-6), cu textele gata scrise, ca în aplicație. */
+export const NOTE_COTE = {
+  note: [
+    { fel: 'nota', cutie: { minX: 50, minY: 40, maxX: 150, maxY: 100 }, text: 'Exterior 3 mm' },
+    { fel: 'gauri', centru: { x: 220, y: 100 }, raza: 15, text: '2× Ø30 adânc 8 mm' },
+  ],
+  inaltime: 3.5,
+  strat: { nume: 'DIM_1', culoare: '#ff8800', grosime: 0.25 },
+} as const;
 
 const Q = (x: number, y: number): { x: number; y: number } => ({ x, y });
 export const CORPUS_COTE = {
@@ -403,6 +419,11 @@ if (dosar) {
     const x = exportaVectori(r5.doc, 0, fmt, true, { ...cerute, dxf: 'dimension' });
     if (x.cote !== 2 || x.lipsa.length > 0) throw new Error(`corpusul lungimilor: ${x.cote} cote, lipsă: ${x.lipsa.join(' ')}`);
     writeFileSync(join(dosar, `cote-lungime.${fmt}`), x.text);
+  }
+  for (const fmt of ['dxf', 'svg', 'pdf'] as const) {
+    const x = exportaVectori(rc.doc, 0, fmt, false, undefined, NOTE_COTE);
+    if (x.note !== 2 || x.lipsa.length > 0) throw new Error(`corpusul notelor: ${x.note} note, lipsă: ${x.lipsa.join(' ')}`);
+    writeFileSync(join(dosar, `note.${fmt}`), x.text);
   }
   console.log(`corpusul cotelor: 4 cote, apoi 7 (ca DIMENSION și cu cifrele ca text), apoi 2 lungimi, în ${dosar}`);
   const rl = incarca(structuredClone(CORPUS_LASER));

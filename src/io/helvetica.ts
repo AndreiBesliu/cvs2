@@ -4,6 +4,8 @@
  * semnele de aici, aceleași), lățimea lui din AFM-ul Adobe (1/1000 din mărimea fontului), pentru centrarea în PDF, și
  * majuscula (CapHeight 718): cifra de h mm se scrie la h / 0,718. Semnele cotelor fără loc în Helvetica (minutul ′ și secunda ″)
  * se scriu cu apostroful și ghilimelele drepte; orice alt semn din afara tabelului devine „?” și se spune după export.
+ * Felia 10.4↑z-6 (notele operațiilor, cu cuvinte românești): â, î, Â, Î au loc în Helvetica (WinAnsi și ISOLatin1, aceleași
+ * coduri); ă, ș, ț (și cu sedilă) nu, deci se scriu fără semn (a, s, t) și se spun și ele după export.
  */
 
 /** Majuscula lui Helvetica, din mărimea fontului. */
@@ -19,7 +21,14 @@ const ASCII = [
   556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
 ];
 /** Semnele cotelor din afara ASCII: codul (același în WinAnsi și ISOLatin1) și lățimea. */
-const ALTELE: Readonly<Record<string, readonly [number, number]>> = { '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778] };
+const ALTELE: Readonly<Record<string, readonly [number, number]>> = {
+  '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778],
+  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 556], 'î': [0xee, 278],
+};
+/** Literele românești fără loc în Helvetica: scrise fără semn, spuse lipsă. */
+const FARA_SEMN: Readonly<Record<string, string>> = {
+  'ă': 'a', 'Ă': 'A', 'ș': 's', 'Ș': 'S', 'ş': 's', 'Ş': 'S', 'ț': 't', 'Ț': 'T', 'ţ': 't', 'Ţ': 'T',
+};
 const INLOCUITE: Readonly<Record<string, string>> = { '′': "'", '″': '"' };
 
 /** Semnul `c` ca [codul, lățimea], sau null: n-are loc în Helvetica. */
@@ -38,7 +47,7 @@ export function inHelvetica(text: string): { readonly coduri: readonly number[];
     let s = semn(c);
     if (!s) {
       if (!lipsa.includes(c0)) lipsa.push(c0);
-      s = semn('?')!;
+      s = semn(FARA_SEMN[c] ?? '?')!;
     }
     coduri.push(s[0]);
     latime += s[1];

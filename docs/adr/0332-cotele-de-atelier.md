@@ -87,6 +87,7 @@ Două feluri, cu costuri diferite:
 | 10.4↑z-3 | Distanța dintre forme | §3, în Măsoară, cu avertismentul frezei | nu |
 | 10.4↑z-4 | Alege cota nouă după punere | §4, setarea | nu |
 | 10.4↑z-5 | Notele și găurile în raportul foilor | răspunsul 3a, bifa raportului | nu |
+| 10.4↑z-6 | Notele și găurile în exportul vectorilor | completarea din 14.12, bifa exportului | nu |
 | — | Adnotările | `gauri` și `nota` ca cote ale foii | v46, la cerere (răspunsul 1a) |
 
 ## Ce nu intră
@@ -158,6 +159,32 @@ implicitele, iar „Înapoi la implicit” compară textele lor, deci butonul r�
 Probele: `test/unit/cote.raport.note.test.ts` (4, pe hârtie), `test/unit/cote.setari.test.ts` și
 `test/e2e/cote.raport.note.spec.ts` (4). Otrăvurile: `test/otravuri/10.4z5.py`, 11 / 11 (L08 după proba cu cotele
 bifate și notele nu).
+
+## Completarea din 14.12.2026: notele în exportul vectorilor (felia 10.4↑z-6)
+
+Propusă de linie după z-5 și pornită de sesiunea principală pe 14.12, după „ok, continua” al owner-ului, cu recomandarea liniei
+ca hotărâre provizorie (owner-ul a cerut ca liniile să pornească cu recomandările lor; o poate schimba):
+
+- **Ce:** în fereastra exportului, pe un format de vectori (DXF, SVG, PDF, EPS), bifa „Cu notele operațiilor (N)” (doar când
+  foaia are piese cu operații sau găuri; N: notele și grupurile de găuri), cu implicitul în Setări › Cotele › Exportul
+  (`export.cuNote`, **oprit**). Bifată, fișierul are aceleași note ca raportul foilor (`entitatiNote`), pe stratul cotelor
+  (numele, culoarea și grosimea din Setări), la înălțimea cifrelor cotelor (3,5 mm implicit), cu textele scrise de aplicație
+  în limba ei (`noteScrise`, comun raportului și exportului). Fără bifă, sau fără note, fișierul de dinainte, octet cu octet.
+- **Ca text, oricare ar fi „Cifrele”:** notele sunt cuvinte („Găurire”, „adânc”), iar fontul cu o singură linie al cifrelor
+  nu e pentru ele; ies MTEXT în DXF (de editat acolo), text în SVG, Helvetica în PDF și EPS. Alternativa (trăsăturile fontului
+  cu o singură linie, ca cifrele) rămâne de cerut.
+- **Helvetica și literele românești:** â, î, Â, Î au loc în Helvetica (WinAnsi și ISOLatin1, aceleași coduri) și se scriu ca
+  atare; ă, ș, ț (și cu sedilă) nu, deci se scriu fără semn (a, s, t) și se spun după export; orice alt semn rămâne „?”. Până
+  acum, în PDF și EPS, toate acestea deveneau „?”; schimbarea atinge și cifrele cotelor scrise ca text, unde aceste litere apar
+  doar într-un text scris de om. Scrierea lor exactă cere o codare proprie (`/Differences`), nu acum.
+- **Nu intră:** nicio schemă (răspunsul 1a: notele rămân o vedere, socotite la export); nimic în G-code (`cam-fara-cote`);
+  nimic în exportul laserului.
+
+Probele: `test/unit/export.vectori.note.test.ts` (5, pe hârtie), `test/unit/cote.export.test.ts` (Helvetica, cu literele
+românești), `test/unit/cote.setari.test.ts`, `test/e2e/export.vectori.note.spec.ts` (4) și oracolul Python independent
+`test/oracles-py/export2d_note.py` (pas în jobul `oracol-export2d`): corpusul `NOTE_COTE` din `scripts/export2d-corpus.ts`,
+scris ca `note.dxf`, `note.svg`, `note.pdf`, recitit cu ezdxf, ElementTree și PyMuPDF, cu textele, locul lor și săgeata
+găurilor pe hârtie. Otrăvurile: `test/otravuri/10.4z6.py`.
 
 ## Mărimea
 

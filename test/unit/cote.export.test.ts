@@ -385,7 +385,10 @@ test('Helvetica: lățimile AFM ale semnelor cotelor, codurile WinAnsi / ISOLati
   const { inHelvetica, sirLiteral, marimeHelvetica } = await import('../../src/io/helvetica.ts');
   assert.deepEqual(inHelvetica('Ø40'), { coduri: [0xd8, 0x34, 0x30], latime: 778 + 556 + 556, lipsa: [] });
   assert.deepEqual(inHelvetica("R1,5°±×′″"), { coduri: [82, 49, 44, 53, 0xb0, 0xb1, 0xd7, 0x27, 0x22], latime: 722 + 556 + 278 + 556 + 400 + 584 + 584 + 191 + 355, lipsa: [] });
-  assert.deepEqual(inHelvetica('șș'), { coduri: [63, 63], latime: 1112, lipsa: ['ș'] });
+  // Felia 10.4↑z-6: ș fără semn (s), spus lipsă; â are loc; un semn fără nicio literă apropiată rămâne „?”.
+  assert.deepEqual(inHelvetica('șș'), { coduri: [115, 115], latime: 1000, lipsa: ['ș'] });
+  assert.deepEqual(inHelvetica('âÎ'), { coduri: [0xe2, 0xce], latime: 556 + 278, lipsa: [] });
+  assert.deepEqual(inHelvetica('ж'), { coduri: [63], latime: 556, lipsa: ['ж'] });
   assert.equal(sirLiteral(inHelvetica('(Ø)\\').coduri), '\\(\\330\\)\\\\');
   assert.ok(aproape(marimeHelvetica(3.5) * 0.718, 3.5));
 });
