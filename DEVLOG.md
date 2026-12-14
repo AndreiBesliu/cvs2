@@ -21192,3 +21192,13 @@ fără schemă, nu mișcă mașina și nu crește pornirea.
 - Geometria, schimbată pe drum: terasele late de 10 (la 5, freza nu ajungea jos) și semisfera pe o bază de 50 × 50 (în
   cutia strâmtă rămânea lemn lângă flanc). „Precizia” 0,05, cea aleasă singură la import.
 - Otrăvurile `20.1h.py` 8 / 8; H05 (liniile pe Y) scăpase, iar proba direcției crestelor a intrat.
+
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-6, notele în exportul vectorilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12, după „ok, continua” al owner-ului: „pornește 10.4↑z-6 cum ai propus” (bifa oprită,
+fără schemă, fără creșterea pornirii, un caz cu note în oracolul Python). **Started:** 14.12, 14:00, pe `wip/10.4-cote-z6`.
+
+- `exportaVectori` primește notele (`NoteCerute`): `entitatiNote` din raport, pe stratul cotelor; fără ele, aceiași octeți.
+- Bifa „Cu notele operațiilor (N)” în fereastra exportului, implicitul `export.cuNote` în Setări; `noteScrise`, comun raportului.
+- Helvetica: â, î cu codurile lor; ă, ș, ț fără semn, spuse lipsă. Oracolul `export2d_note.py`, cu `NOTE_COTE` în corpus.

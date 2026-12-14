@@ -1728,7 +1728,8 @@ account, the settings stay only in this browser, as before.
   the nearest basic AutoCAD colour), the thickness of the dimension lines in PDF and SVG (0.05–1 mm, 0.1 by default),
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
-  no fonts; or **Text**, editable in another program, but drawn with its font).
+  no fonts; or **Text**, editable in another program, but drawn with its font), then whether the “With operation notes” tick
+  box in the vector export starts ticked (unticked by default).
 - **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
   start ticked (unticked by default).
 
@@ -2774,10 +2775,17 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
   - **Numbers as text** (**Numbers: Text** in the Settings): in DXF as MTEXT, in SVG as text, in PDF and EPS in Helvetica (no
     font in the file); editable in another program, but drawn with its font. The number sits where the strokes would, and
     Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, a character
-    Helvetica doesn't have (ș, ț, ă) is written as “?” and reported after the export; the minute and second (′ ″) are written
-    ' and ".
+    Helvetica doesn't have is reported after the export: ă, ș, ț are written without the accent (a, s, t), â and î stay, and
+    any other character becomes “?”; the minute and second (′ ″) are written ' and ".
+- **With operation notes (N)**, on a sheet with parts that have operations, or with holes, adds on the dimension layer (same
+  name and colour) the same notes as the [sheets report](#raport): above each part what is done to it (“Outside 3 mm”), and
+  at the counted holes their text with its arrow (“2× Ø8 through”). The notes come out as text, in the app's language, at
+  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS (ă, ș, ț without the accent). The
+  tick box starts as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before.
+  Notes never go into the G-code.
 
-**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions). A
+**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions; the
+notes count as entities). A
 shape with both lines and curves comes out in pieces joined end to end (a polyline, then a curve).
 
 ### The laser

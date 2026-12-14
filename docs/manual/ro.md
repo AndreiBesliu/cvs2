@@ -1668,7 +1668,7 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   culorile AutoCAD de bază), grosimea liniilor cotelor în PDF și SVG (0,05–1 mm, implicit 0,1), **Cotele în DXF** (**Cote
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
   **Cifrele** (**Trăsături**, implicit: aceleași în orice program, fără fonturi; sau **Text**, de editat în alt program, dar
-  desenat cu fontul lui).
+  desenat cu fontul lui), apoi dacă bifa „Cu notele operațiilor” din exportul vectorilor pornește pusă (implicit, nu).
 - **Raportul foilor:** dacă bifele „Cu cotele” și „Cu notele operațiilor” din [raportul foilor](#raport) pornesc puse
   (implicit, nu).
 
@@ -2668,9 +2668,16 @@ programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru 
   - **Cifrele ca text** (**Cifrele: Text** în Setări): în DXF ca MTEXT, în SVG ca text, în PDF și EPS cu Helvetica (fără
     font în fișier); se pot edita în alt program, dar se desenează cu fontul lui. Locul cifrei e cel al trăsăturilor, iar
     Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, un semn pe care
-    Helvetica nu-l are (ș, ț, ă) se scrie „?” și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+    Helvetica nu-l are se spune după export: ă, ș, ț se scriu fără semn (a, s, t), â și î rămân, iar orice alt semn devine
+    „?”; minutul și secunda (′ ″) se scriu ' și ".
+- **Cu notele operațiilor (N)**, pe o foaie cu piese cu operații sau cu găuri, adaugă pe stratul cotelor (același nume și
+  aceeași culoare) aceleași note ca [raportul foilor](#raport): deasupra fiecărei piese ce i se face („Exterior 3 mm”), iar la
+  găurile numărate textul cu săgeata lor („2× Ø8 prin”). Notele ies ca text, în limba aplicației, la înălțimea cifrelor
+  cotelor: MTEXT în DXF, text în SVG, Helvetica în PDF și EPS (ă, ș, ț fără semn). Bifa pornește cum spun **Setările** ›
+  Cotele › Exportul (implicit oprită); oprită, fișierul e cel de dinainte. Notele nu intră niciodată în G-code.
 
-**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote). O formă cu și linii, și
+**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote; notele intră în
+entități). O formă cu și linii, și
 curbe iese în bucăți legate cap la cap (o polilinie, apoi o curbă).
 
 ### Laserul
