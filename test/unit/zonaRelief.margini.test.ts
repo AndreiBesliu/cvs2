@@ -115,3 +115,18 @@ test('zona cât relieful, la „centru”: programul de fără zonă, la orice u
     assert.equal(taieri(cu.miscari), taieri(fara.miscari), `${unghi}°, ${nealiniat}`);
   }
 });
+
+test('linia de-a lungul unei laturi rotite (vârfurile la un ulp de dreaptă): latura e margine, în ambele sensuri', () => {
+  for (const g of [17, 30, 45, 61, 133]) {
+    const u = (g * Math.PI) / 180, co = Math.cos(u), si = Math.sin(u);
+    const P = (x: number, y: number): readonly [number, number] => [3 + x * co - y * si, -2 + x * si + y * co];
+    const I = inel([P(0, 0), P(10, 0), P(10, 6), P(0, 6)]);
+    const [ax, ay] = P(-5, 0), [bx, by] = P(15, 0);
+    const c = intervalePermise({ inele: [I], d: 0, margine: 'centru' }, 1, ax, ay, bx, by);
+    assert.equal(c.length, 1, `${g}°: ${JSON.stringify(c)}`);
+    assert.ok(Math.abs(c[0]![0] - 0.25) < 1e-6 && Math.abs(c[0]![1] - 0.75) < 1e-6, `${g}°: ${JSON.stringify(c)}`);
+    const r = intervalePermise({ inele: [I], d: 0, margine: 'centru' }, 1, bx, by, ax, ay);
+    assert.ok(r.length === 1 && Math.abs(r[0]![0] - 0.25) < 1e-6 && Math.abs(r[0]![1] - 0.75) < 1e-6, `${g}° invers: ${JSON.stringify(r)}`);
+    assert.deepEqual(intervalePermise({ inele: [I], d: 0, margine: 'inauntru' }, 1, ax, ay, bx, by), [], `${g}°`);
+  }
+});

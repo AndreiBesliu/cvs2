@@ -17,7 +17,7 @@ RP = 'src/model/rolPersonal.ts'
 
 o('Z00', ZR, "  const tol = TOL_MARGINE * Math.sqrt(d2), t: number[] = [], pe: Array<readonly [number, number]> = [];",
   "  const tol = TOL_MARGINE * Math.sqrt(d2), t: number[] = [],  pe: Array<readonly [number, number]> = [];", 'unit', 'martorul: un spațiu (trebuie să scape)')
-o('Z01', ZR, "      if ((s1 > 0) === (s2 > 0)) continue;", "      if ((s1 >= 0) === (s2 >= 0)) continue;", 'unit', 'vârful de pe dreaptă de partea cealaltă')
+o('Z01', ZR, "      if ((s1 > 0) === (s2 > 0)) continue;", "      if ((s1 >= 0) === (s2 >= 0)) continue;", 'unit', 'vârful de pe dreaptă de partea cealaltă (practic echivalentă: dreapta împinsă în partea cealaltă)')
 o('Z02', ZR, "  for (let k = 0; k + 1 < t.length; k += 2) iv.push([t[k]!, t[k + 1]!]);",
   "  for (let k = 1; k + 1 < t.length; k += 2) iv.push([t[k]!, t[k + 1]!]);", 'unit', 'paritatea pornită greșit')
 o('Z03', ZR, "        pe.push(u < v ? [u, v] : [v, u]);", "        pe.push([u, v]);", 'unit', 'latura de-a lungul liniei, în sensul ei')

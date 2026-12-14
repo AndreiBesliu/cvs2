@@ -21326,3 +21326,15 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
   pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
 - **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
   (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑f-6, reparațiile recenziei zonelor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 14.12, 20:38 („Repară 1–4 cu probele întâi […] Aduci întâi `main`”), după recenzia
+zonelor făcută din abonamentul ei (decizia owner-ului din 14.12 seara). **Started:** 14.12, 20:40, pe `wip/20.1-modele3d`.
+**Completed:** 14.12, 22:30.
+
+- `main` (`fbf1ed59`) adus în ramură; ciocnirile doar în documente, cu ambele părți.
+- Linia pe latură (`interior`, numărat de la −∞), gruparea și degruparea (`zonaMutata.ts`, `cuNoduri`, două refuzuri noi),
+  „Relief 3D”, rolul personalizat. Probele întâi; otrăvurile `20.1f-6.py` 15 / 16 (Z01 practic echivalentă).
+- Rămân, la renumerotarea pe v45: corpusul de aur, ciocnirea migrării, „versiunea mai nouă” 44 în probe, numele v43. Abaterile
+  din f-4 și f-5 (hașura, zona „contur” pe planșă, feliile laserului) sunt în ADR.

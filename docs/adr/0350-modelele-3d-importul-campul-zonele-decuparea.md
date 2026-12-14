@@ -605,6 +605,40 @@ la unire se schimbă mecanic, cu migrarea, `CAMPURI_NOI_O` și rândul din corpu
   programul unei semisfere, judecat de oracolul zonelor din 20.1↑f-1 (`judecaZona`, `judecaNivelul`) pe mutările exportate,
   cu martorii (fără zonă și fără nivel, oracolul găsește). Fără zonă, programul de azi, octet cu octet.
 - **Fără interfață încă:** panoul, fișa exportului și zona pe planșă vin în 20.1↑f-4.
+## Implementarea (20.1↑f-4, 20.1↑f-5): ce s-a făcut altfel decât §6
+
+Consemnate la recenzia zonelor (14.12, făcută de un recenzent separat, cu regulile din `agent.yml`, cât limita contului API
+era pusă):
+
+- **Pe planșă** (f-5), zona se desenează doar ca un contur punctat, fără hașură și fără marginea frezei pe care o cere §6;
+  zona „contur” (în jurul modelului) nu se desenează deloc. Hașura și marginea frezei rămân de făcut.
+- **Feliile laserului** (`feliiLaser`, prin `reliefElement`, ADR 0390 §5) nu țin seama de zonă: laserul feliază modelul
+  întreg. Deocamdată voit (zona e a frezei: unde are voie centrul ei); dacă owner-ul vrea feliile doar în zonă, e o felie a lor.
+
+## Implementarea (20.1↑f-6): reparațiile recenziei
+
+Gata pe 14.12.2026, după recenzia zonelor (patru greșeli importante, reproduse cu scripturi), peste `main` adus. Probele
+întâi, roșii pe codul dinainte; fără zonă, programul rămâne cum era.
+
+- **Linia care pornește pe o latură** (`interior`, `src/cam/zonaRelief.ts`): punctul de pornire se judeca cu raza spre +x,
+  iar trecerile prin laturi săreau t = 0, deci pe latura dreaptă sau de sus, ori spre −x, înăuntru și afară se inversau pe
+  toată linia. Acum trecerile se numără pe toată dreapta, de la −∞ (afară), cu aceeași convenție a vârfurilor de pe dreaptă;
+  laturile de-a lungul liniei sunt margine (înăuntru), cu vârfurile la un ulp de dreaptă prinse. Zona pe marginea reliefului
+  nu mai taie afară, la niciun unghi, iar zona cât relieful, la „centru”, dă programul de fără zonă.
+- **Gruparea și degruparea** duc zona: dreptunghiul trece prin matricea care leagă sistemul vechi de cel nou (`zonaPrin`,
+  `src/model/zonaMutata.ts`: la grupare, matricea copilului; la degrupare, inversa ei), iar `cuNoduri` redenumește și nodurile
+  zonei „vectori”. Când dreptunghiul n-ar mai fi dreptunghi (o întindere inegală sub un unghi), gruparea se refuză
+  (`motiv.grupare-zona`); o zonă „vectori” pe alt copil decât operația oprește degruparea (`motiv.degrupare-zona`).
+- **„Relief 3D”** dă degroșării zona finisării, ca marginea și planul zero.
+- **Rolul personalizat** nu ia zona: se scoate în `model()` și la aplicare (zona e a piesei, ca despărțirea).
+- **Probele:** `zonaRelief.margini.test.ts` (6: pe hârtie, 400 de linii la întâmplare din vârfuri și de pe laturi față de
+  hârtie, programul cu zona pe marginea reliefului judecat de oracol, zona cât relieful), `zona.grupare.test.ts` (5),
+  `zona.roluri.test.ts` (2). Otrăvurile `test/otravuri/20.1f-6.py`: 15 / 16 prinse (Z06 după proba laturii rotite), Z01
+  practic echivalentă (schimbă doar partea în care se împinge dreapta, care contează numai pe laturile de-a lungul ei, adăugate
+  oricum ca margine), martorul scapă.
+- **La renumerotarea pe v45** (după v43 și v44 în `main`): corpusul de aur cu un commit de după unire, ciocnirea migrării pe un
+  v44, „versiunea mai nouă” scrisă ca 44 în probe și numele care se ciocnesc cu v43 al frezelor, cum le-a listat recenzia.
+
 ## Implementarea (20.1↑g): „Relief 3D” și pe modele
 
 Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea

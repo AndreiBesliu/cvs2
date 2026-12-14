@@ -203,3 +203,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** o geometrie de probă se alege cu loc pentru freză: o terasă mai îngustă decât freza sau o cutie
     strâmtă în jurul unei pante lasă lemn cu peretele păstrat. Pe pante, câmpul conservativ ține suprafața ~2 · c · panta peste
     rețea: o probă pe flanc are limita din celulă, nu doar creasta.
+- 14.12: **20.1↑f-6 gata pe `wip/20.1-modele3d`** (după recenzia zonelor, făcută din abonamentul sesiunii principale): linia pe
+  latură, gruparea și degruparea, rolurile; otrăvurile 15 / 16. **De ținut minte:** un câmp nou al operației care ține de
+  o formă sau de sistemul piesei trece prin `cuNoduri`, prin `zonaPrin` (grupare, degrupare) și se scoate din rolul
+  personalizat; o probă pe zonă pune o latură pe marginea grilei și linii spre −x.
