@@ -3,6 +3,17 @@ import { cerc, dxf, lwpolilinie } from '../unit/ajutor-dxf.ts';
 import { ecran, vedere } from './ajutor-panza.ts';
 import { documentSalvat } from './ajutor-document.ts';
 
+// Felia 28.1↑o: rezultatul tăierii din panou stă în zona „mesaj” (jos, în mijlocul pânzei): reușita ca mesajul unei acțiuni,
+// cu „Anulează”; refuzul, roșu, fără buton. Panoul își ține doar starea calculului și așteptarea întrebării.
+async function rezultatTaiere(page: Page, text: string): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  const reusit = /^Forme (tăiate|decupate):/.test(text);
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', reusit ? 'actiune' : 'refuz');
+  await expect(zona.getByTestId('mesaj-anuleaza')).toHaveCount(reusit ? 1 : 0);
+  await expect(page.getByTestId('taiere-stare')).toHaveCount(0);
+}
+
 /**
  * Tăierea cu o linie dreaptă (felia 10.3↑, ADR 0180), în Edge, pe un DXF importat (o piesă cu un pătrat 100 × 100 și un cerc
  * R30 la (200, 50)): butonul Taie din extensia barei deschide panoul, cu X pornit din mijlocul formelor alese; linia se vede pe
@@ -75,7 +86,7 @@ test('Taie la X = 50: piesa importată devine două forme, alese; linia pe pânz
   await page.locator('[data-taiere="x"]').fill('50');
   await expect(page.locator('[data-taiere="inchide"]')).toBeChecked();
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await expect(randuri(page)).toHaveCount(2);
   await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(2);
 
@@ -92,13 +103,13 @@ test('fără „Închide bucățile”: tot două forme, bifa ținută după re�
   await page.locator('[data-taiere="inchide"]').uncheck();
   await page.locator('[data-taiere="x"]').fill('50');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await expect(randuri(page)).toHaveCount(2);
 
   // Linia pe lângă forme: refuzul, cu motivul lui.
   await page.locator('[data-taiere="y"]').fill('500');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Tăietura nu trece prin nicio formă aleasă (o atingere nu taie).');
+  await rezultatTaiere(page, 'Tăietura nu trece prin nicio formă aleasă (o atingere nu taie).');
 
   // Salvarea pleacă după schimbare, nu odată cu ea: reîncărcată înainte, pagina ar arăta versiunea de dinainte de tăiere.
   await expect.poll(async () => (JSON.parse(await documentSalvat(page, 0)) as { foi: Array<{ instante: unknown[] }> }).foi[0]?.instante.length).toBe(2);
@@ -126,7 +137,7 @@ test('Taie cu ultima formă aleasă: linia frântă, aleasă ultima, taie pătra
   await expect(page.getByTestId('taiere-linia')).toHaveCount(0);
   await expect(panou(page).locator('.stare-taiere').first()).toHaveText('Cuțitul e ultima formă aleasă; forme de tăiat: 1.');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await expect(randuri(page)).toHaveCount(3, { timeout: 10_000 });
   const lista = page.getByTestId('lista-vectori');
   await expect(lista.locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(2);
@@ -142,7 +153,7 @@ test('Taie la intersecții, din panou și din clic dreapta: pătratul și linia 
   await importa(page, OBLICA);
   await page.locator('[data-editare="taiere"]').click();
   await page.locator('[data-taiere="intersectii"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 2; forme noi: 5, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 2; forme noi: 5, alese.');
   await expect(randuri(page)).toHaveCount(5);
   await page.keyboard.press('Escape');
   await expect(panou(page)).toHaveCount(0);
@@ -174,9 +185,9 @@ test('Decupează la ultima formă aleasă: din pătrat rămâne partea comună c
   await expect(page.locator('[data-taiere="trec-taie"]')).toBeChecked();
   await expect(page.locator('[data-taiere="inchide-decupare"]')).toBeChecked();
   await page.locator('[data-taiere="decupeaza"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme decupate: 1; șterse: 0; forme noi: 1, alese.');
-  // Rezultatul stă sub cele trei blocuri, într-un panou care se derulează: adus în vedere (95 %: sub-pixelii).
-  await expect(page.getByTestId('taiere-stare')).toBeInViewport({ ratio: 0.95 });
+  await rezultatTaiere(page, 'Forme decupate: 1; șterse: 0; forme noi: 1, alese.');
+  // Rezultatul stă în zona „mesaj”, la vedere (95 %: sub-pixelii); înainte, sub cele trei blocuri, adus în vedere.
+  await expect(page.getByTestId('mesaj-unealta')).toBeInViewport({ ratio: 0.95 });
   const lista = page.getByTestId('lista-vectori');
   await expect(randuri(page)).toHaveCount(2);
   await expect(lista.locator('button[data-instanta][aria-pressed="false"]')).toHaveAttribute('data-instanta', granita ?? '—');
@@ -197,7 +208,7 @@ test('Decupează la ultima formă aleasă: din pătrat rămâne partea comună c
   await page.locator('[data-editare="taiere"]').click();
   await page.locator('[data-taiere="trec-sterge"]').check();
   await page.locator('[data-taiere="decupeaza"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme decupate: 0; șterse: 1; forme noi: 0, alese.');
+  await rezultatTaiere(page, 'Forme decupate: 0; șterse: 1; forme noi: 0, alese.');
   await expect(randuri(page)).toHaveCount(1);
   await expect(randuri(page)).toHaveAttribute('data-instanta', granita ?? '—');
 });
@@ -215,7 +226,7 @@ test('Linia prin X, Y la unghi: pătratul tăiat prin (20, 50) la 30°, în dou�
   await page.locator('[data-taiere="unghi"]').fill('30');
   await expect(page.getByTestId('taiere-linia')).toHaveAttribute('data-axa', 'u');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await expect(randuri(page)).toHaveCount(2);
   await page.keyboard.press('Escape');
   // Cutia fiecărei forme: dedesubt, de la y = 0 la 50 + 80/√3; deasupra, de la 50 − 20/√3 la 100.
@@ -242,7 +253,7 @@ test('Păstrează stânga, la X = 30: rămâne doar partea de 30 × 100 mm; la Y
   await page.locator('[data-taiere="x"]').fill('30');
   await page.locator('[data-taiere="parte-stanga"]').check();
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 1, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 1, alese.');
   await expect(randuri(page)).toHaveCount(1);
   await expect(page.locator('#root, body').getByText('30.00 × 100.00 mm')).toBeVisible();
 });
@@ -256,12 +267,12 @@ test('Ultima formă aleasă, o linie scurtă înăuntrul pătratului: fără pre
   await page.locator('[data-editare="taiere"]').click();
   await page.locator('[data-taiere="cu-forma"]').check();
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Tăietura nu trece prin nicio formă aleasă (o atingere nu taie).');
+  await rezultatTaiere(page, 'Tăietura nu trece prin nicio formă aleasă (o atingere nu taie).');
   await expect(page.locator('[data-taiere="prelungeste-forma"]')).toBeEnabled();
   await page.locator('[data-taiere="prelungeste-forma"]').check();
   await page.locator('[data-taiere="sterge-cutitul"]').check();
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese. Cuțitul-formă a fost șters.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese. Cuțitul-formă a fost șters.');
   await expect(randuri(page)).toHaveCount(2);
   await expect(page.locator(`[data-instanta="${cutitul ?? '—'}"]`)).toHaveCount(0);
 });
@@ -289,7 +300,7 @@ test('Între bucăți: stinsă fără închidere; spațiul 6 la X = 50 lasă dou
   await page.locator('[data-taiere="latime"]').fill('6');
   await expect(page.getByTestId('taiere-linia')).toHaveAttribute('data-fasie', '6');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
   await cutii(page, '47.00 × 100.00 mm');
@@ -302,12 +313,12 @@ test('Între bucăți: spațiul 6 la X = 98 ar mânca fâșia de 2 mm și e refu
   await page.locator('[data-taiere="latime"]').fill('6');
   await page.locator('[data-taiere="x"]').fill('98');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Spațiul ar mânca o bucată întreagă (o fâșie mai îngustă decât el): alege un spațiu mai mic, mută cuțitul sau păstrează doar partea cealaltă.');
+  await rezultatTaiere(page, 'Spațiul ar mânca o bucată întreagă (o fâșie mai îngustă decât el): alege un spațiu mai mic, mută cuțitul sau păstrează doar partea cealaltă.');
   await expect(randuri(page)).toHaveCount(1);
   await page.locator('[data-taiere="intre-suprapunere"]').check();
   await page.locator('[data-taiere="x"]').fill('50');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
   await cutii(page, '53.00 × 100.00 mm');
@@ -343,7 +354,7 @@ test('Îmbinarea: stinsă fără închidere și la ultima formă aleasă; zigzag
   await expect(page.locator('[data-taiere="imbinare"]')).toBeEnabled();
   await expect(page.getByTestId('taiere-linia')).toHaveAttribute('data-dinti', '1');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
   await cutii(page, '55.00 × 100.00 mm');
@@ -364,10 +375,10 @@ test('Îmbinarea refuzată, cu motiv: dinții drepți de 10 cu raza 3 și pasul 
   await page.locator('[data-taiere="imbinare"]').selectOption('dinti');
   await page.locator('[data-taiere="imbinare-inaltime"]').fill('10');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Modelul nu iese cu pasul, înălțimea și raza date (o rotunjire nu încape în dinte, sau o rază a valului ori a puzzle-ului e sub cea a frezei): mărește pasul sau înălțimea, ori micșorează raza.');
+  await rezultatTaiere(page, 'Modelul nu iese cu pasul, înălțimea și raza date (o rotunjire nu încape în dinte, sau o rază a valului ori a puzzle-ului e sub cea a frezei): mărește pasul sau înălțimea, ori micșorează raza.');
   await page.locator('[data-taiere="imbinare-pas"]').fill('60');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Niciun dinte întreg nu încape în tăietură, cu cel puțin o jumătate de pas drept la fiecare capăt: micșorează pasul.');
+  await rezultatTaiere(page, 'Niciun dinte întreg nu încape în tăietură, cu cel puțin o jumătate de pas drept la fiecare capăt: micșorează pasul.');
   await expect(randuri(page)).toHaveCount(1);
   await page.locator('[data-taiere="imbinare"]').selectOption('puzzle');
   await page.locator('[data-taiere="imbinare-pas"]').fill('40');
@@ -375,7 +386,7 @@ test('Îmbinarea refuzată, cu motiv: dinții drepți de 10 cu raza 3 și pasul 
   await page.locator('[data-taiere="cu-y"]').check();
   await expect(page.locator('[data-taiere="y"]')).toHaveValue('50');
   await page.locator('[data-taiere="taie"]').click();
-  await expect(page.getByTestId('taiere-stare')).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
   await cutii(page, '100.00 × 60.00 mm');
@@ -416,7 +427,7 @@ test('Taie în panouri: grila pe pânză; firma de 2 400 × 1 000, cu o literă,
   await page.locator('[data-taiere="x"]').click();
   await expect(page.getByTestId('taiere-linia')).toHaveAttribute('data-axa', 'x');
   await page.locator('[data-taiere="panouri-taie"]').click();
-  await expect(page.getByTestId('panouri-stare')).toHaveText('Panouri: 4, alese („Panoul 1” … „Panoul 4”); forme tăiate: 3.');
+  await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toHaveText('Panouri: 4, alese („Panoul 1” … „Panoul 4”); forme tăiate: 3.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveText(['Panoul 1', 'Panoul 2', 'Panoul 3', 'Panoul 4']);
   await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(4);
@@ -445,7 +456,7 @@ test('Taie în panouri, fără nimic ales: toate formele foii; din colț, două 
   await page.locator('[data-taiere="panouri-colt"]').check();
   await expect(page.getByTestId('panouri-grila')).toHaveText('Nicio formă aleasă: toate formele foii (1); grila: 2 × 2 panouri, peste 2400 × 1000 mm.');
   await page.locator('[data-taiere="panouri-taie"]').click();
-  await expect(page.getByTestId('panouri-stare')).toHaveText('Panouri: 4, alese („Panoul 1” … „Panoul 4”); forme tăiate: 3.');
+  await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toHaveText('Panouri: 4, alese („Panoul 1” … „Panoul 4”); forme tăiate: 3.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(4);
   for (const [k, text] of ['1200.00 × 900.00 mm', '1200.00 × 900.00 mm', '1200.00 × 100.00 mm', '1200.00 × 100.00 mm'].entries()) {
@@ -500,7 +511,7 @@ test('Panourile pe foi: mărimea implicită încape cu dinții; mărimea foii e 
   await expect(page.getByTestId('panouri-iese')).toHaveCount(0);
   // Tăiate: șase panouri, alese.
   await page.locator('[data-taiere="panouri-taie"]').click();
-  await expect(page.getByTestId('panouri-stare')).toContainText('Panouri: 6, alese („Panoul 1” … „Panoul 6”)');
+  await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toContainText('Panouri: 6, alese („Panoul 1” … „Panoul 6”)');
   await expect(randuri(page)).toHaveText(['Panoul 1', 'Panoul 2', 'Panoul 3', 'Panoul 4', 'Panoul 5', 'Panoul 6']);
   // „Așază pe foi…” din bloc: dialogul, pe panourile alese; câte unul pe foaie.
   await page.locator('[data-taiere="panouri-aseaza"]').click();
@@ -569,7 +580,7 @@ test('Numărul panoului: cu bifa, fiecare panou primește cifrele lui, gravate p
   await page.locator('[data-taiere="panouri-coloane"]').fill('2');
   await page.locator('[data-taiere="panouri-randuri"]').fill('1');
   await page.locator('[data-taiere="panouri-taie"]').click();
-  await expect(page.getByTestId('panouri-stare')).toContainText('Numere gravate: 2.');
+  await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toContainText('Numere gravate: 2.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveText(['Panoul 1', 'Panoul 2']);
   // Panoul 1: un grup cu placa și cifrele (un text cu gravura pe linie).

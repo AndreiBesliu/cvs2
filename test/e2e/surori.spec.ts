@@ -2,6 +2,17 @@ import { test, expect, type Page } from '@playwright/test';
 import { dxf, linie, lwpolilinie } from '../unit/ajutor-dxf.ts';
 import { ecran, vedere } from './ajutor-panza.ts';
 
+// Felia 28.1↑o: rezultatul tăierii din panou stă în zona „mesaj” (jos, în mijlocul pânzei): reușita ca mesajul unei acțiuni,
+// cu „Anulează”; refuzul, roșu, fără buton. Panoul își ține doar starea calculului și așteptarea întrebării.
+async function rezultatTaiere(page: Page, text: string): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  const reusit = /^Forme (tăiate|decupate):/.test(text);
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', reusit ? 'actiune' : 'refuz');
+  await expect(zona.getByTestId('mesaj-anuleaza')).toHaveCount(reusit ? 1 : 0);
+  await expect(page.getByTestId('taiere-stare')).toHaveCount(0);
+}
+
 /**
  * Piesele puse de mai multe ori, la tăiere și la conversie (felia 10.3↑m, ADR 0180), în Edge:
  * - **panoul Taie:** pătratul pus de două ori (cu «+1», care îl pune pe foaia 2: pe foaia de 300 × 200 nu încape alături), tăiat
@@ -87,12 +98,12 @@ test('O piesă pusă de două ori: banda întrebării; Renunță, «Desprinde ș
   await expect(banda.locator('[data-surori="piesa"]')).toHaveText('Taie piesa (toate cele 2)');
   await banda.locator('[data-surori="renunta"]').click();
   await expect(banda).toHaveCount(0);
-  await expect(stare).toHaveText('Nimic tăiat: ai renunțat la întrebare.');
+  await rezultatTaiere(page, 'Nimic tăiat: ai renunțat la întrebare.');
   await expect(randuri(page)).toHaveCount(1);
   // «Desprinde și taie»: pătratul ales devine două forme; celălalt rămâne.
   await page.locator('[data-taiere="taie"]').click();
   await banda.locator('[data-surori="desprinde"]').click();
-  await expect(stare).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await expect(randuri(page)).toHaveCount(2);
   await expect(foaia2).toContainText('1 piesă');
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
@@ -218,7 +229,7 @@ test('Piesa pusă de trei ori pe o foaie (felia 10.3↑m): Cuțitul desprinde do
   await page.locator('[data-taiere="panouri-randuri"]').fill('1');
   await page.locator('[data-taiere="panouri-taie"]').click();
   await banda.locator('[data-surori="desprinde"]').click();
-  await expect(page.getByTestId('panouri-stare')).toContainText('Panouri: 2');
+  await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toContainText('Panouri: 2');
 });
 
 test('O piesă pusă de două ori: «Convertește piesa» o schimbă la toate; «Desprinde și convertește», doar pe cea aleasă', async ({ page }) => {

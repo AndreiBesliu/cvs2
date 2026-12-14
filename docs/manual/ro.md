@@ -1352,7 +1352,7 @@ lățimea (53 × 100 fiecare). La un cuțit-formă deschis, tăietura mutată e 
 pe partea dinafară); la unul închis, înăuntru se strânge, iar în afară crește. Cât panoul e deschis, fâșia se vede pe pânză,
 cu două linii punctate mai rar. Se taie doar formele prin care trece tăietura: una de lângă ea rămâne, chiar dacă fâșia ar
 atinge-o. Un spațiu care ar mânca o bucată întreagă de partea păstrată (o fâșie mai îngustă decât el, o insulă din fâșie)
-nu se face, iar panoul spune de ce; o gaură din fâșie pleacă odată cu ea. Nici un cuțit care nu se poate muta (se rupe într-o
+nu se face, iar mesajul de jos spune de ce; o gaură din fâșie pleacă odată cu ea. Nici un cuțit care nu se poate muta (se rupe într-o
 curbă mai strânsă decât jumătatea lățimii) nu se poate folosi.
 
 **Îmbinarea** (cere **Închide bucățile**; doar la tăieturile drepte: liniile din panou, ghidajul și felul Linie al
@@ -1368,7 +1368,7 @@ trebuie să aibă cel puțin raza dată. Coada de rândunică are laturile încl
 gâtul (cât timp înălțimea trece de patru raze): amândouă țin bucățile prinse și pe lungime. Modelele sunt simetrice față de
 mijlocul lor, deci cele două bucăți ale unei forme simetrice au aceeași arie. Cu **Între bucăți**, dinții se taie cu spațiul
 dat între ei (jocul, ca bucățile să intre una în alta) sau cu suprapunerea dată. Cât panoul e deschis, dinții se văd pe
-pânză, pe formele alese, în locul fâșiei. Nu se face, iar panoul spune de ce, o tăietură în care nu încape niciun dinte, un
+pânză, pe formele alese, în locul fâșiei. Nu se face, iar mesajul de jos spune de ce, o tăietură în care nu încape niciun dinte, un
 model care nu iese cu mărimile date (o rotunjire care nu încape în dinte, o rază a valului sau a puzzle-ului sub cea dată)
 și dinții care ar atinge marginea unei forme (o latură oblică sau o gaură prea aproape de tăietură).
 
@@ -1395,7 +1395,7 @@ pusă de mai multe ori întreabă întâi (doar **Desprinde și taie**). Cu **Gr
 cifrele se văd pe față), fiecare panou primește numărul lui („3”), cu fontul cu o singură linie (Relief SingleLine), gravat
 pe linie, lângă colțul din stânga-jos, înăuntru, la cel puțin un sfert din înălțimea cifrelor (cel puțin 2 mm) de margini,
 tăieturi, dinți și litere; **Înălțimea cifrelor** e implicit 10 mm. Numărul intră în grupul panoului (un text, editabil apoi
-în panoul Text); un panou fără loc rămâne fără număr, iar panoul spune câte. **Taie în panouri** e un singur pas de anulare,
+în panoul Text); un panou fără loc rămâne fără număr, iar mesajul de jos spune câte. **Taie în panouri** e un singur pas de anulare,
 cu numere cu tot.
 
 **Decupează la ultima formă aleasă**: granița e forma aleasă ultima (cu Shift + clic), închisă, și rămâne. **Păstrează**
@@ -1410,9 +1410,10 @@ verificării), iar un contur închis cu un singur loc comun rămâne întreg.
 
 Bucățile își păstrează rolul de tăiere: un pătrat tăiat pe exterior dă două dreptunghiuri tăiate tot pe exterior. O bucată
 deschisă dintr-o formă închisă e tăiată pe aceeași parte a frezei (pe afară sau pe dinăuntru, după sensul desenului).
-Buzunarul, V-carve-ul și găurirea cer o formă închisă, deci pleacă de pe bucățile deschise, iar panoul spune câte. O formă
+Buzunarul, V-carve-ul și găurirea cer o formă închisă, deci pleacă de pe bucățile deschise, iar mesajul de jos spune câte. O formă
 pusă de mai multe ori întreabă întâi: vezi [Piesele puse de mai multe ori](#piese-legate). Fiecare tăiere (**Taie vectorii**,
-din panou) e un singur pas de anulare (Ctrl+Z).
+din panou) e un singur pas de anulare (Ctrl+Z). Ce a tăiat (sau de ce nu) se spune jos, în mijlocul pânzei, cu
+**Anulează** alături după o tăiere reușită; panoul arată doar cât lucrează.
 
 ## Unealta Cuțit
 %% capitol: cutit

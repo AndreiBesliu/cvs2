@@ -1388,7 +1388,7 @@ overlap over the whole width (53 × 100 each). For an open shape knife, the move
 corners come out rounded on the outer side); for a closed one, the inside shrinks and the outside grows. While the panel is
 open, the strip shows on the canvas, with two lines dotted more sparsely. Only the shapes the cut goes through are cut: one
 next to it stays, even if the strip would touch it. A gap that would eat a whole piece on the kept side (a strip narrower
-than it, an island inside the strip) is not made, and the panel says why; a hole inside the strip goes with it. Neither can
+than it, an island inside the strip) is not made, and the message at the bottom says why; a hole inside the strip goes with it. Neither can
 a knife that cannot be moved (it breaks in a curve tighter than half the width) be used.
 
 **Joint** (it needs **Close the pieces**; only on straight cuts: the lines of the panel, the guide and the Line kind of the
@@ -1432,7 +1432,7 @@ letter in its panel. More than 100 panels are not cut; a shape placed more than 
 With **Engrave each panel’s number** (off by default: the digits show on the front), each panel gets its number (“3”), in the
 single-line font (Relief SingleLine), engraved on the line, near the bottom-left corner, inside, at least a quarter of the
 digit height (at least 2 mm) away from edges, cuts, teeth and letters; **Digit height** is 10 mm by default. The number goes
-into the panel’s group (a text, editable later in the Text panel); a panel with no room gets no number, and the panel says
+into the panel’s group (a text, editable later in the Text panel); a panel with no room gets no number, and the message at the bottom says
 how many. **Cut into panels** is a single undo step, numbers included.
 
 **Clip to the last chosen shape**: the boundary is the shape chosen last (with Shift + click), closed, and it stays. **Keep**
@@ -1448,9 +1448,10 @@ becomes a shape, chosen, so you can delete the one you do not need. A shape that
 
 The pieces keep their cutting role: a square cut on the outside gives two rectangles that are also cut on the outside. An
 open piece of a closed shape is cut on the same side of the bit (outside or inside, following the drawing direction). A
-pocket, a V-carve and drilling need a closed shape, so they leave the open pieces, and the panel says how many. A shape
+pocket, a V-carve and drilling need a closed shape, so they leave the open pieces, and the message at the bottom says how many. A shape
 placed more than once asks first: see [Parts placed more than once](#piese-legate). Each cut (**Cut vectors**, from the
-panel) is a single undo step (Ctrl+Z).
+panel) is a single undo step (Ctrl+Z). What was cut (or why not) shows at the bottom middle of the canvas, with
+**Undo** next to it after a successful cut; the panel only shows that it is working.
 
 ## The Knife tool
 %% capitol: cutit
