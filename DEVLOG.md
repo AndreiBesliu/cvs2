@@ -21352,3 +21352,11 @@ jurul noului sprijin. Scrii un ADR scurt din 0410–0419, cu recomandarea ta, ap
   trei probe noi, găsite pe scene la întâmplare. În `3.Cg-7.py`, M08 și M09 practic echivalente, ieșite. Pe 1 800 de
   scene la întâmplare, doar „se răstoarnă” / „ar cădea” au devenit „stă”. Construcțiile gata, aceleași verdicte. Easy
   3Draw 18.81.0; aplicația, neschimbată.
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑j-2, ascunsul pe benzi (Model: Claude Opus 5.5)
+
+**Prompt:** propunerea sesiunii principale din 14.12, 21:10 („Vederea „Unde nu ajunge freza” pe benzi poate fi felia ta
+următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-ascunse-benzi`. **Completed:** 14.12, 21:45.
+
+- `ascunseModel` cere o dată `imparte`, apoi fiecare bandă cu bucata ei și cu cutia rețelei; `calculModel` primește `cutie` și
+  la `ascunse`. Ascunsul, identic; otrăvurile `20.1j-2.py` 6 / 6.

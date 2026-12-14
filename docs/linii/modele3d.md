@@ -197,3 +197,4 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   worker al benzilor ține doar bucata lui (cel mult 11 MB, nu 172). Otrăvurile 13 / 13.
   - **De ținut minte:** o cerere a workerului modelului care primește doar o parte din rețea cere și cutia rețelei întregi
     (`cutie`), altfel grila și originea se mută. Ascunsul (ADR 0393) încă trimite toată rețeaua pe bandă.
+- 14.12: **20.1↑j-2 gata pe `wip/20.1-ascunse-benzi`** (din `wip/20.1-stl-mare`): ascunsul pe aceleași benzi; otrăvurile 6 / 6.

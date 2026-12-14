@@ -583,6 +583,16 @@ Gata pe 14.12.2026, fără schemă, fără mașină și fără cod în pornire (
 - **Rămâne:** vederea „Unde nu ajunge freza” (ADR 0393) cere ascunsul tot cu rețeaua întreagă pe bandă
   (`inaccesibileModel.ts`); se poate muta pe aceeași împărțire, într-o felie separată.
 
+## Implementarea (20.1↑j-2): ascunsul pe aceleași benzi
+
+Gata pe 14.12.2026, la propunerea sesiunii principale, după 20.1↑j. Vederea „Unde nu ajunge freza” (ADR 0393) trimitea fiecărei
+benzi de 64 de rânduri toată rețeaua. Acum `ascunseModel` (`src/app/inaccesibileModel.ts`) cere o dată împărțirea (`imparte`,
+la 64 de rânduri), iar fiecare bandă primește doar triunghiurile ei, cu cutia întregii rețele (`cutie`, primită acum și de
+cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un centru în triunghi e într-o celulă pe care o atinge
+triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
+worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
+cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
