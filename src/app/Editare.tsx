@@ -503,12 +503,17 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
   }, []);
   useEffect(() => { spuneRefuz(null); }, [selectie]);
+  // O unealtă care știe să spună mai mult decât numele acțiunii (legarea: câte căi, câte închise) pune textul aici, chiar
+  // înaintea acțiunii; mesajul acțiunii îl ia în locul numelui, cu „Anulează” și ceasul lui (felia 28.1↑j).
+  const textActiune = useRef<string | null>(null);
   const docMesaj = useRef(doc);
   useEffect(() => {
     if (docMesaj.current === doc) return;
     docMesaj.current = doc;
     const id = p.actiuneScrisa?.current ?? null;
-    const nume = id === null || id.startsWith('istoric.') ? null : (p.numeActiune?.(id) ?? null);
+    const propriu = textActiune.current;
+    textActiune.current = null;
+    const nume = id === null || id.startsWith('istoric.') ? null : (propriu ?? p.numeActiune?.(id) ?? null);
     setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));
   }, [doc]);
   // Mesajul nu stă în calea unui gest nou: doar butonul lui primește mausul (CSS), iar o apăsare oriunde în afara
@@ -957,29 +962,22 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   // Legarea căilor (ADR 0182, felia 10.3↑o): din bară, din meniul de clic dreapta, din paletă și cu Ctrl+J. Calculul e al
   // workerului CAM, pe documentul de la clic, cu opțiunile ținute în browser; se aplică prin `document.repara`, doar dacă
-  // desenul nu s-a schimbat între timp. Rezultatul (sau motivul) se spune în secțiunea booleanului, până la altă selecție
-  // (nu și cea făcută chiar de legare, când instanțele legate pleacă din alegere). Alegerea se compară după conținut: tabloul
-  // ei e altul după orice schimbare a documentului, chiar cu aceleași forme alese.
-  const [stareLegare, setStareLegare] = useState<{ readonly text: string; readonly rau: boolean } | null>(null);
-  const pastreazaStareLegare = useRef(false);
-  useEffect(() => {
-    if (pastreazaStareLegare.current) { pastreazaStareLegare.current = false; return; }
-    setStareLegare(null);
-  }, [cheieSelectie]);
+  // desenul nu s-a schimbat între timp. Din felia 28.1↑j, rezultatul stă în zona „mesaj”: reușita ca mesajul acțiunii, cu
+  // textul legării în locul numelui, refuzul ca refuz (până la altă selecție).
   const leagaCaile = (): Promise<string | null> => {
     if (selectie.length === 0 || p.doarCitire) return Promise.resolve(null);
     const laCerere = doc, alese = [...selectie];
-    const spune = (text: string, rau: boolean): string | null => { setStareLegare({ text, rau }); return rau ? text : null; };
+    const refuz = (text: string): string => { spuneRefuz(text); return text; };
     const eroare = (e: unknown): string | null => {
       reportError(new Error(`legarea căilor: ${e instanceof Error ? e.message : String(e)}`));
-      return spune(t('editare.legare.eroare'), true);
+      return refuz(t('editare.legare.eroare'));
     };
     return import('../ui/actiuniExportCalcul.ts').then((calc) => calc.leagaVectorii(laCerere, { fel: 'alese', alese }, optiuniLegare(), undefined, indexFoaie).then((r) => {
-      if (!r.ok) return spune(motivLegare(r, virgula), true);
-      pastreazaStareLegare.current = r.sterse.length > 0;
+      if (!r.ok) return refuz(motivLegare(r, virgula));
+      textActiune.current = textLegare(r);
       const v = ruleaza('document.repara', { reparatie: () => ({ doc: laCerere, piese: r.piese, sterse: r.sterse }) });
-      if (!v.ok) { pastreazaStareLegare.current = false; return spune(t(v.motiv), true); }
-      return spune(textLegare(r), false);
+      if (!v.ok) { textActiune.current = null; return refuz(t(v.motiv)); }
+      return null;
     }, (e: unknown) => (e instanceof calc.CalculAnulat ? null : eroare(e))), eroare);
   };
   // Ctrl+J și paleta trec prin ușa aplicației (`document.leaga-caile`), care pornește legarea de aici.
@@ -2012,7 +2010,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               data-editare="degrupeaza" onClick={() => { degrupeaza(); }}>
               <IconaDegrupare />
             </button>
-            {stareLegare ? <span className={stareLegare.rau ? 'motiv-extensie' : 'motiv-extensie gata'} role="status" data-testid="stare-legare">{stareLegare.text}</span> : null}
           </span>
         );
         // Tăierea vectorilor (ADR 0180): formele alese, cu o linie dreaptă; panoul și calculul vin la cerere.

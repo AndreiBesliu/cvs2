@@ -671,7 +671,8 @@ Closed shapes and shapes that are not paths, among the chosen ones, are left alo
   you change it).
 - The joined path takes the place of the first path (the same part, the same name, the same direction); the others go.
 
-Joining is refused, with the reason shown next to the buttons, if no open path is chosen, if the gap is larger than the options
+What was joined (how many paths, how many closed) shows for a few seconds at the bottom middle of the canvas, with **Undo**
+next to it. Joining is refused, with the reason shown in the same place, if no open path is chosen, if the gap is larger than the options
 allow, if **the paths have different operations**, if one path is in a part with several shapes and another is not (ungroup
 first) or if the part is placed more than once.
 
