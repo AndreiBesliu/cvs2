@@ -20822,6 +20822,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑j: rezultatul legării căilor, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale („mesajele de azi ale uneltelor trec în zona „mesaj”, pe familii […]. Fă-o
+felie cu felie, cu proba întâi.”). **Started:** 14.12, 15:10. **Completed:** 14.12, 15:50.
+
+- **Legarea:** reușita e mesajul acțiunii, cu textul legării în locul numelui, cu „Anulează” și ceas; refuzul e refuz.
+- **Probele întâi:** 3 căzute pe codul dinainte, plus proba că acțiunea următoare își spune numele ei; manualul.
+- **Otrăvurile** 28.1j: 5 / 5. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑i: refuzurile din extensia barei, în zona „mesaj” (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale: „owner-ul a spus „ok, continua” (14.12). […] mesajele de azi ale uneltelor trec în
