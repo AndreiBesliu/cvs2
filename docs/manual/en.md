@@ -2380,7 +2380,9 @@ has three parts:
   with the one in the machine), the bits in mounting order and the operations in cutting order, each with its bit, cut depth
   and time, from the job summary. With **All sheets**, there is one page for each sheet (identical sheets once, named in the
   title), each with its sheet and drawing, its bits, operations and time, and its files from the archive, each with its own
-  fingerprint; each sheet starts on a new page, and you pick only some in the print dialog. Nothing changes on screen; after
+  fingerprint; each sheet starts on a new page, and you pick only some in the print dialog. With an inlay, each plug gets a
+  page after the sheet’s: its stock, Z0 on its face (whatever the sheet’s Z0), its files with their fingerprints, and its
+  program’s bits and time. Nothing changes on screen; after
   printing, the button stays, for another sheet. A click brings the chosen card
   to the top; as you scroll, the list marks the card you have reached. From the keyboard, Enter on a row moves the focus to
   the card's title, and Tab then goes through its fields; a screen reader reads, at each field, its group's explanation, in

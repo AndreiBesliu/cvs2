@@ -45,7 +45,8 @@ nimic copiat.
 
 ## Ce nu face
 
-- Dopurile incrustațiilor au fișierele lor și semifabricatul lor: fișa nu le are (o felie a ei, dacă trebuie).
+- Dopurile incrustațiilor au fișierele lor și semifabricatul lor: fișa nu le avea (o felie a ei, dacă trebuie). **Din 14.12
+  le are** (felia 28.8↑z, mai jos).
 - Numele frezelor sunt cele din program (ca în tabelul „pe scule” al rezumatului), fără diacritice.
 
 ## Probele
@@ -82,3 +83,25 @@ ferestrei, adusă la cerere).
   cu amprentele socotite în probă din arhiva descărcată, timpul fiecărei pagini față de Rezultatul pe foi, desenele
   diferite, ruptura de pagină la tipar).
 - **Otrăvurile:** `test/otravuri/28.8y.py`; ancorele E05 și E08 din `28.8u.py`, mutate pe codul nou.
+
+## Implementarea 28.8↑z (14.12.2026): fișa dopurilor
+
+Tot la „mergem cu recomandarile tale” (14.12): după pagina foii, câte o pagină pe dopul unei incrustații. Fără schemă nouă,
+programul octet cu octet, pornirea +1 octet gzip (116 535 → 116 536 în bucata ei; 117,0 kB la poartă, neschimbat).
+
+- **Ce scrie pagina dopului:** „Dopul N” (de la 1, pe foaie, ca fișierul lui), incrustația pentru care e (numele rândului ei),
+  semifabricatul (lățimea, înălțimea, grosimea cea mai mică; la dopul decupat, grosimea exactă a plăcii, cu punți), XY0 în
+  colțul ales, **Z0 pe fața semifabricatului, oricare ar fi Z0 al foii** (dopul se taie mereu așa, ADR 0170 §3), Z-ul sigur,
+  postul, fișierele lui cu începutul amprentei, frezele programului lui în ordinea montării, cu timpul fiecăreia, timpul întreg
+  și opririle. Fără desen și fără tabelul operațiilor: dopul e tot operația incrustației, iar tabelul i-ar fi pus freza
+  locașului. Fișierele dopurilor nu mai stau pe pagina foii.
+- **Rezumatul dopului** îl socotește workerul CAM, pe octeții programului dopului, ca pe al foii (cu un fișier pe freză, unit
+  din fișierele lui): `DopExportat.rezumat`. Starea ferestrei ține pe fiecare fișier al dopului numărul dopului și rezumatul
+  lui (`StareExport.dopuri`), iar fereastra le strânge pe dop.
+- **Cu „Toate foile”,** fiecare foaie își poartă dopurile (`FoaieExportata.dopuri`: semifabricatul, rezumatul, fișierele lor
+  din arhivă și amprentele lor), iar paginile lor vin după pagina foii.
+- **Probele:** `export.fisaLucru.dopuri.test.ts` (rezumatul dopului față de sculele din programul lui și suma timpilor; cu un
+  fișier pe freză; dopurile unei foi la „Toate foile”, cu fișierele și amprentele din arhivă și rezumatul dopului exportat cu
+  foaia singură; paginile pe hârtie), `export.fisaLucru.spec.ts` (+1: incrustația în V pe un cerc, pagina dopului față de
+  fișierul dopului descărcat).
+- **Otrăvurile:** `test/otravuri/28.8z.py`; ancorele mutate în `28.8y.py` (Y05, C03, E02) și `28.8u.py` (U03).

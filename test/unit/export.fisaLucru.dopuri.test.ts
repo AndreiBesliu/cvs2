@@ -56,6 +56,8 @@ test('cu un fișier pe freză, rezumatul dopului unește fișierele lui, câte u
   assert.ok(dop.rezumat.ok);
   if (!dop.rezumat.ok) return;
   assert.deepEqual(dop.rezumat.peScula.map((s) => s.numar).sort((a, b) => a - b), dop.fisiere.map((f) => f.scula?.numar ?? -1).sort((a, b) => a - b));
+  // Fiecare freză își are timpul din fișierul ei (nu doar prima, cu celelalte la zero).
+  assert.ok(dop.rezumat.peScula.every((s) => s.secunde > 0), JSON.stringify(dop.rezumat.peScula.map((s) => [s.numar, s.secunde])));
 });
 
 test('„Toate foile”: dopurile fiecărei foi, cu fișierele lor din arhivă, amprentele lor și rezumatul lor', async () => {

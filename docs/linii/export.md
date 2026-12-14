@@ -184,6 +184,9 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   rezumatul, desenul și fișierele ei, fiecare cu amprenta lui; foile identice o dată, numite în titlu; fiecare foaie pe pagina
   ei la tipar. Calculul dă pe foaie `id` și `amprente`. Detaliile: ADR 0293, „Implementarea 28.8↑y”. Urmează 28.8↑z (fișa
   dopurilor).
+- **14.12: 28.8↑z gata** (fișa dopurilor): după pagina foii, câte o pagină pe dop, cu semifabricatul, Z0 pe fața lui, fișierele
+  și frezele programului lui; rezumatul dopului, din workerul CAM. Detaliile: ADR 0293, „Implementarea 28.8↑z”. Din ADR 0293
+  nu mai rămâne nimic; linia se oprește din nou, cu „Mașina mea” propusă owner-ului.
 
 ## Ce s-a găsit (23.11)
 
@@ -376,6 +379,9 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   `body > [data-fisa-lucru] [data-fisa-pagina]`; câmpurile (`[data-fisa-lucru="…"]`) sunt ale fiecărei pagini. Un câmp nou
   al foii exportate (`FoaieExportata`) se pune în `calculeazaToateFoile`, iar amprenta unui fișier din arhivă se socotește
   din octeții scriși în ea (`deAmprentat`), nu din text.
+- **Un dop are rezumatul lui (28.8↑z):** `DopExportat.rezumat` vine din worker; starea ferestrei ține pe fiecare fișier al
+  dopului `dop` (numărul) și `rezumat`, iar `dopuriFisa` (în `DialogExport.tsx`) le strânge pe dop. Construcția stării e în
+  `App.tsx` (pornirea): un câmp nou acolo se măsoară în octeți (bucata `index-*.js`), nu doar la rotunjirea porții.
 - **Rândurile reliefului sunt editabile din 18.1↑d-4 (linia reliefului, ADR 0315):** fișa finisării și a degroșării stă în
   `src/ui/FisaFinisare.tsx`, cu starea ei în fereastră (`paramRelief`; rândul ca text, verificarea și perechile în
   `src/ui/exportRelief.ts`), grupurile ei (`GRUPURI_RELIEF`: `freza-relief`, `linii`, `adaos`, `margine`, `podea`) și câmpurile
@@ -409,5 +415,5 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
 - **Proba „adâncimea”** (`export.desene.spec.ts:48`): cauza celor câteva căderi nu e dovedită (vezi Capcanele); pe 29.11, în
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
-- **Din ADR 0293:** o pagină pe foaie la „Toate foile” (2b) e 28.8↑y; fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
-  14.12).
+- **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
+  14.12). Propusă owner-ului pe 14.12, nepornită: „Mașina mea” (setările exportului ținute minte).
