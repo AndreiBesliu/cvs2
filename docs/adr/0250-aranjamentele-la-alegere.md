@@ -615,3 +615,10 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   starea lui au plecat; așa se stinge și dublura refuzului legării din 28.1↑j. Rândurile fără refuz propriu (Duplică,
   Șterge, mutarea pe altă foaie) n-au probă în browser: azi nu se pot refuza de acolo (doar plafonul de foi). Pornirea,
   neschimbată.
+- **28.1↑m, 14.12: refuzurile unealtei Noduri, în zona „mesaj”** (a cincea familie). Scoaterea unui nod, tipul lui,
+  Desparte și Leagă nu mai pun motivul în sfatul de jos-stânga (cu culoarea de atenție): îl spun în zonă, prin `spuneRefuz`,
+  dat unealtei ca prop. Sfatul rămâne doar sfat (și starea formei: „alege o formă…”). Pornirea, neschimbată.
+- **28.1↑n, 14.12: refuzul unui gest al Transformării, în zona „mesaj”** (a șasea familie). Scalarea refuzată (un colț
+  rotunjit care nu mai încape) și refuzul ușii documentului (un loc peste plafoane) nu mai stau sub cutie: se spun în zonă,
+  prin `spuneRefuz`, dat mânerelor ca prop. Eticheta de sub cutie rămâne doar măsura gestului, cât se trage. Mânerele
+  imaginii de pe foaie (`ManereImagine`) își țin deocamdată motivul lor, lângă imagine. Pornirea, neschimbată.

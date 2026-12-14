@@ -409,7 +409,7 @@ test('DXF cu un arc aproape drept (R ≈ 4 000 mm), mărit din colț: piesa cre�
   await page.mouse.down();
   await page.mouse.move(ne.x + ne.y - sub, sub, { steps: 6 });
   await page.mouse.up();
-  await expect(page.getByTestId('manere-motiv')).toHaveCount(0);
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
   await expect.poll(async () => Number(/^([\d.]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? 0)).toBeGreaterThan(100);
   // Latura trasă: arcul plat a devenit curbe la mărire, iar arcele cercului devin curbe acum, la întindere (ADR 0240 §F.27;
   // înainte, refuzul „doar proporțional”). Eticheta o spune cât se trage; deasupra mânerului de rotire ar intra sub bare: stă
@@ -431,7 +431,7 @@ test('DXF cu un arc aproape drept (R ≈ 4 000 mm), mărit din colț: piesa cre�
   if (!insula) throw new Error('insula selecției n-are cutie');
   expect(m.y + m.height <= insula.y || m.y >= insula.y + insula.height || m.x + m.width <= insula.x || m.x >= insula.x + insula.width).toBe(true);
   await page.mouse.up();
-  await expect(page.getByTestId('manere-motiv')).toHaveCount(0);
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
   await expect.poll(async () => Number(/^([\d.]+)/.exec(await cutia.textContent() ?? '')?.[1] ?? 0)).toBeGreaterThan(lata);
 });
 

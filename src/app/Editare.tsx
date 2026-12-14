@@ -1727,7 +1727,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           onTine={(q) => { ancoraDeTinut.current = q; }}
           colturi={colturi || undefined}
           altFix={altFix}
-          onPrevizualizare={previzualizareVie ? setDocPreviz : null} />
+          onPrevizualizare={previzualizareVie ? setDocPreviz : null} spuneRefuz={spuneRefuz} />
       ) : null}
       {formePreviz.length > 0 ? (
         <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="transformare-previzualizare">
@@ -1792,7 +1792,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             : null)}
           onLinii={setLiniiManere} locBara={locNoduri}
           aplica={(f, nod) => { ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => nod }); }}
-          desparte={desparteLaNod} leaga={leagaLaNod} />
+          desparte={desparteLaNod} leaga={leagaLaNod} spuneRefuz={spuneRefuz} />
       ) : null}
       {unealta === 'pen' && !vedere3d && !p.doarCitire ? (
         <Pen vedere={vedere} marime={marime} zona={zona} oprit={!activ}
@@ -2566,7 +2566,12 @@ function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' }): Reac
  * a conturului pleacă prin `document.forma`, cu elementul ei; dreptunghiul și cercul devin căi la prima schimbare. Apăsările pe
  * noduri și pe mânere nu mai ajung la pânză (nici alegerea, nici mutarea); restul, da.
  */
-function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, lipire, onLinii, locBara, aplica: aplicaForma, desparte, leaga }: {
+function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, lipire, onLinii, locBara, aplica: aplicaForma, desparte, leaga, spuneRefuz: setMotiv }: {
+  /**
+   * Refuzul unei cereri pe nod (scoaterea, tipul, Desparte, Leagă): din felia 28.1↑m stă în zona „mesaj” a editării, nu în
+   * sfat; `null` scoate doar un refuz.
+   */
+  readonly spuneRefuz: (text: string | null) => void;
   /**
    * Leagă (ADR 0182 §5, felia 10.3↑p): capătul ales al căii editate cu capătul altei căi deschise care îl atinge; promisiunea
    * dă motivul unui refuz, sau null.
@@ -2597,8 +2602,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   // Nodul ales: conturul (`e`) și nodul din el (`i`); conturul tras, cât se trage.
   const [ales, setAles] = useState<{ readonly e: number; readonly i: number } | null>(null);
   const [tras, setTras] = useState<{ readonly e: number; readonly cale: FormaCale } | null>(null);
-  const [motiv, setMotiv] = useState<string | null>(null);
-  // Altă formă aleasă: nodul ales și motivul se lasă (o schimbare a formei de acum le păstrează).
+  // Altă formă aleasă: nodul ales și refuzul se lasă (o schimbare a formei de acum le păstrează).
   useEffect(() => { setAles(null); setMotiv(null); }, [selectie.join(' '), typeof f === 'string' ? f : f.instanta]);
   const radacina = useRef<HTMLDivElement | null>(null);
   const acum = useRef({ elemente, cai, vedere, ales, doarCitire, lipire, onLinii, aplicaForma });
@@ -2781,12 +2785,12 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     };
   }, []);
 
-  const sfat = typeof f === 'string' ? t(`editare.noduri.${f}`) : motiv ?? t('editare.noduri.sfat');
+  const sfat = typeof f === 'string' ? t(`editare.noduri.${f}`) : t('editare.noduri.sfat');
   const vizibile = cai.map((c, k) => (tras && tras.e === k ? tras.cale : c));
   const caleAleasa = ales ? vizibile[ales.e] : undefined;
   const tipAles = caleAleasa && ales && ales.i < caleAleasa.varfuri.length ? tipNod(caleAleasa, ales.i) : null;
   // Tipul nodului ales (ADR 0063): colț, curbă pe ambele părți, curbă pe o parte; arcele vecine devin întâi curbe (ADR 0068);
-  // refuzul (capătul unei căi deschise) se spune în sfat. O cerere care nu schimbă nimic nu face un pas de anulare.
+  // refuzul (capătul unei căi deschise) se spune în zona „mesaj”. O cerere care nu schimbă nimic nu face un pas de anulare.
   const schimba = (tip: TipCerut): void => {
     const c = ales ? cai[ales.e] : undefined;
     if (!ales || !c || doarCitire) return;
@@ -2800,7 +2804,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     setAles({ e: ales.e, i: r.nod });
   };
   const fara = tipAles === null || doarCitire;
-  // Desparte: forma, tăiată în nodul ales (în lume), prin workerul tăierii; refuzul (capătul unei căi deschise) se spune în sfat.
+  // Desparte: forma, tăiată în nodul ales (în lume), prin workerul tăierii; refuzul (capătul unei căi deschise) se spune în zona „mesaj”.
   const desparteLaNod = (): void => {
     const c = ales ? cai[ales.e] : undefined;
     const nod = ales && c ? c.varfuri[ales.i] : undefined;
@@ -2857,7 +2861,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
           }))}
         </svg>
       ) : null}
-      <span className={motiv ? 'cip cip-atentie noduri-sfat' : 'cip noduri-sfat'} role="status" data-testid="noduri-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
+      <span className="cip noduri-sfat" role="status" data-testid="noduri-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
       {locBara ? createPortal(
         <span className="noduri-tipuri" role="group" aria-label={t('editare.noduri.tipuri')}>
           <button type="button" className="aliniaza" aria-pressed={tipAles === 'colt'} disabled={fara} title={t('editare.noduri.colt')}
@@ -3575,7 +3579,9 @@ const CURSOR_MANER: Record<Maner | 'rotire', string> = {
  * (o scalare care n-ar mai fi exactă) se spune deasupra cutiei, cu motivul. Cât e apăsată pânza în altă parte (mutarea,
  * panoramarea), mânerele se ascund: n-ar urma forma.
  */
-function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora: ancoraData, onAncora, onTine, colturi: felColturi, altFix, onPrevizualizare }: {
+function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora: ancoraData, onAncora, onTine, colturi: felColturi, altFix, onPrevizualizare, spuneRefuz: setMotiv }: {
+  /** Refuzul unui gest (felia 28.1↑n): stă în zona „mesaj” a editării, nu sub cutie; `null` scoate doar un refuz. */
+  readonly spuneRefuz: (text: string | null) => void;
   readonly cutie: Cutie; readonly vedere: Vedere; readonly doc: Document; readonly indexFoaie: number; readonly selectie: readonly string[];
   /** Acțiunea `document.transforma`, cu rezultatul ei: un refuz al ușii documentului (schema) se spune ca unul al scalării. */
   readonly aplica: (t: Transformare) => RezultatActiune;
@@ -3607,7 +3613,6 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   const [gest, setGest] = useState<{ readonly m: Maner | 'rotire'; readonly t: TransformareManer; readonly taste: Taste } | null>(null);
   // Ținta ancorei cât e trasă (ADR 0240 §A.3), lipită.
   const [tinta, setTinta] = useState<Punct | null>(null);
-  const [motiv, setMotiv] = useState<string | null>(null);
   const [ascunse, setAscunse] = useState(false);
   const radacina = useRef<HTMLDivElement | null>(null);
   const vazute = manereVazute((c.maxX - c.minX) * v.scara, (c.maxY - c.minY) * v.scara);
@@ -3615,8 +3620,7 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   const arataAncora = vazute.length > 0;
   const acum = useRef({ c, v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora, arataAncora, onAncora, onTine, felColturi, fixAlt });
   acum.current = { c, v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora, arataAncora, onAncora, onTine, felColturi, fixAlt };
-  // Motivul unui refuz rămâne până la următorul gest sau până se schimbă selecția.
-  useEffect(() => { setMotiv(null); }, [selectie]);
+  // Refuzul unui gest rămâne în zona „mesaj” până la următoarea apăsare sau până se schimbă selecția (le face zona).
   // Ce schimbă scalarea formelor alese (ADR 0240 §F): cercul devine elipsă, arcele curbe, colțurile după felul ales, textul
   // vectori; eticheta o spune cât se trage.
   const forme = useMemo(() => formeScalate(doc, indexFoaie, selectie), [doc, indexFoaie, selectie]);
@@ -3850,7 +3854,7 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   // Banda în care eticheta se vede: între barele de sus și bara de jos sau insula selecției de deasupra ei (care altfel o
   // acoperea, la verificarea lui 9.3↑b), măsurată când eticheta apare.
   const [vizibil, setVizibil] = useState({ sus: 0, jos: Number.POSITIVE_INFINITY });
-  const arataEticheta = eticheta !== null || motiv !== null;
+  const arataEticheta = eticheta !== null;
   useLayoutEffect(() => {
     if (!arataEticheta) return;
     const r = radacina.current?.getBoundingClientRect();
@@ -3882,11 +3886,8 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
       ) : null}
       {/* Punctul fix al gestului (mânerul opus, centrul, ancora), cât se trage. */}
       {fix ? <div className="manere-fix" style={{ left: ex(fix.x) - 4, top: ey(fix.y) - 4 }} data-testid="manere-fix" data-x={fix.x} data-y={fix.y} /> : null}
-      {eticheta || motiv ? (
-        <span className={motiv && !eticheta ? 'manere-eticheta manere-motiv' : 'manere-eticheta'} role={motiv && !eticheta ? 'status' : undefined}
-          style={{ left: ex(cx), top: topEticheta }} data-testid={motiv && !eticheta ? 'manere-motiv' : 'manere-eticheta'}>
-          {eticheta ?? motiv}
-        </span>
+      {eticheta ? (
+        <span className="manere-eticheta" style={{ left: ex(cx), top: topEticheta }} data-testid="manere-eticheta">{eticheta}</span>
       ) : null}
     </div>
   );

@@ -6,7 +6,20 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑l GATA pe `wip/28.1e-zoom` (refuzul unui rând din meniul de clic dreapta, în zona „mesaj”); 28.1↑k
+**STAREA, 14.12: 28.1↑n GATA pe `wip/28.1e-zoom` (refuzul unui gest al Transformării în zona „mesaj”); 28.1↑m GATA, la
+porți; 28.1↑k și 28.1↑l în stiva sesiunii principale (unirea 238). Familiile rămase: panourile extensiei (și, de judecat,
+mânerele imaginii de pe foaie).**
+- **Capcane văzute în 28.1↑n:** o probă care cerea „niciun motiv sub cutie” (`manere-motiv`, count 0) ar trece goală acum,
+  fiindcă elementul nu mai există: cere în locul ei „niciun refuz în zonă”. Pentru M02 (28.1↑l): felia care face posibil,
+  din browser, refuzul lui Duplică, Șterge sau al mutării pe altă foaie pune atunci proba lipsă (cererea sesiunii principale).
+
+**STAREA anterioară, 14.12: 28.1↑m GATA pe `wip/28.1e-zoom` (refuzurile Nodurilor în zona „mesaj”); 28.1↑k și 28.1↑l GATA, raportate
+(`4744ea2f`, completul verde). Familiile rămase: Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑m:** o unealtă care e componentă separată primește `spuneRefuz` ca prop (e un `useCallback`
+  stabil, deci merge și în ascultătorii puși o singură dată); sfatul ei nu mai ține refuzuri, deci o probă care cerea textul
+  refuzului în sfat îl cere acum în zonă, iar în sfat, nu.
+
+**STAREA anterioară, 14.12: 28.1↑l GATA pe `wip/28.1e-zoom` (refuzul unui rând din meniul de clic dreapta, în zona „mesaj”); 28.1↑k
 GATA, la porți; 28.1↑j în stiva sesiunii principale (unirea 236). Familiile rămase: Nodurile, Transformarea, panourile
 extensiei.**
 - **Capcane văzute în 28.1↑l:** clicul pe un rând al meniului e o apăsare, deci strânge întâi mesajul vechi, apoi rândul își

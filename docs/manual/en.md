@@ -577,7 +577,8 @@ The **rounded corners** of a rectangle follow the list next to the anchor picker
 - **Corners: scale**: the radius always grows with the shape; dragged on one axis, the corners become quarter ellipses, made
   of curves (the shape becomes a path).
 
-A corner that no longer fits in the scaled side (for example R 10 in a 15 mm side) is refused, with the reason. A shape
+A corner that no longer fits in the scaled side (for example R 10 in a 15 mm side) is refused, with the reason shown at the bottom middle of
+the canvas. A shape
 **rotated at an angle** (other than 90°), dragged on one axis, is scaled in the sheet's axes through the geometry, like
 skewing: it becomes a path (a rotated rectangle comes out a parallelogram), arcs become curves, and its place and rotation
 stay; the label says “shapes rotated at an angle become paths”. Changing a part used by other shapes too stays refused, with
@@ -781,7 +782,8 @@ at most 0.001 mm, the cutting tolerance: the shape does not change until you cha
 Nodes are edited on a single shape whose part is not used by other shapes. For a part with several outlines (an import, a
 boolean with holes), each outline shows its nodes and is edited on its own. A rectangle or a circle becomes a **path** with the
 same outline at the first change (the rounded corners stay arcs), and its fields no longer show in the panel. Each change can be undone with `Ctrl+Z`. At the
-bottom, a hint says what can be done or why the chosen shape cannot be edited.
+bottom, a hint says what can be done or why the chosen shape cannot be edited. When a request on a node cannot be done (too
+few nodes, the end of an open path), the reason shows at the bottom middle of the canvas.
 
 ## Alignment
 %% capitol: aliniere

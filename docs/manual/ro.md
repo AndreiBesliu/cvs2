@@ -561,7 +561,8 @@ importate) scalate pe o axă devin **curbe**, la cel mult 0,001 mm de arcul înt
 - **Colțuri: se scalează**: raza crește mereu cu forma; trasă pe o axă, colțurile devin sferturi de elipsă, din curbe (forma
   devine o cale).
 
-Un colț care nu mai încape în latura scalată (de exemplu R 10 într-o latură de 15 mm) se refuză, cu motivul. O formă **rotită
+Un colț care nu mai încape în latura scalată (de exemplu R 10 într-o latură de 15 mm) se refuză, cu motivul spus jos, în mijlocul
+pânzei. O formă **rotită
 oblic** (altfel decât cu 90°), trasă pe o axă, se scalează în axele foii prin geometrie, ca înclinarea: devine o cale (un
 dreptunghi rotit iese un paralelogram), arcele devin curbe, iar locul și rotirea ei rămân; eticheta spune „formele rotite
 oblic devin căi”. Rămâne refuzată, cu motivul, schimbarea unei piese folosite și de alte forme. În bara de jos, **rândul
@@ -756,7 +757,8 @@ mult 0,001 mm, cât toleranța de tăiere: forma nu se schimbă până n-o schim
 Nodurile se editează pe o singură formă, a cărei piesă nu e folosită și de alte forme. La o piesă cu mai multe contururi (un
 import, un boolean cu găuri), fiecare contur își arată nodurile și se editează separat. Un dreptunghi sau un cerc devine la
 prima schimbare o **cale** cu același contur (colțurile rotunjite rămân arce), iar câmpurile lui din panou nu mai apar. Fiecare schimbare se poate anula cu `Ctrl+Z`.
-Jos, un sfat spune ce se poate face sau de ce forma aleasă nu se poate edita.
+Jos, un sfat spune ce se poate face sau de ce forma aleasă nu se poate edita. Când o cerere pe nod nu se poate face (un nod
+prea puțin, capătul unei căi deschise), motivul se spune jos, în mijlocul pânzei.
 
 ## Alinierea
 %% capitol: aliniere

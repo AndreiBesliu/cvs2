@@ -69,7 +69,7 @@ test('tastele la mânere (ADR 0240): cercul Ø 40 din (100, 100), latura dreapt�
     const e = await maner(page, 'e');
     await trage(page, e, { x: l(130, 100).x, y: e.y }, taste);
     await expect(randuri(page), taste.join('+') || 'fără tastă').toHaveText([rand]);
-    await expect(page.getByTestId('manere-motiv')).toHaveCount(0);
+    await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
     // Elipsa e a uneltei Elipsă: panoul îi arată razele.
     if (typeof rand !== 'string') await expect(page.locator('[data-camp="forma-ry"]')).toHaveValue('20');
     await page.keyboard.press('Control+z');
@@ -283,7 +283,11 @@ test('colțurile rotunjite (ADR 0240 §F.28): raza rămâne la întindere, refuz
   await expect(raza).toHaveValue('10');
   // Strâns la 10 mm, R 10 nu mai încape: refuzul, cu motivul; forma rămâne.
   await trageLatura(page, 110);
-  await expect(page.getByTestId('manere-motiv')).toHaveText('Colțurile rotunjite nu mai încap în dreptunghiul scalat: alege „Colțuri: se scalează” sau micșorează raza.');
+  // Din felia 28.1↑n, refuzul stă în zona „mesaj” (roșu, fără „Anulează”), nu sub cutie.
+  const refuz = page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]');
+  await expect(refuz.getByTestId('mesaj-text')).toHaveText('Colțurile rotunjite nu mai încap în dreptunghiul scalat: alege „Colțuri: se scalează” sau micșorează raza.');
+  await expect(refuz.getByTestId('mesaj-anuleaza')).toHaveCount(0);
+  await expect(page.getByTestId('manere-eticheta')).toHaveCount(0);
   await expect(randuri(page)).toHaveText(['dreptunghi 150,00 × 60,00 la X 100,00, Y 60,00']);
   // „Se scalează mereu”, ținut în browser: întinsă la 180, forma devine o cale (colțurile, sferturi de elipsă din curbe).
   await fel.selectOption('scaleaza');
@@ -479,7 +483,7 @@ test('o formă rotită oblic, întinsă pe o axă (ADR 0240 §F.30, 6.V↑d): de
   await page.mouse.move(e.x + 40, e.y, { steps: 5 });
   await expect(page.getByTestId('manere-eticheta')).toContainText('formele rotite oblic devin căi');
   await page.mouse.up();
-  await expect(page.getByTestId('manere-motiv')).toHaveCount(0);
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
   await expect(randuri(page)).toHaveText([/^cale /]);
   await expect(rotire).toHaveValue('30');
   expect(erori).toEqual([]);
