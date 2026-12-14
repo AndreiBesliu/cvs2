@@ -160,7 +160,8 @@ export function despacheteaza(p: ProgramImpachetat): Program {
 
 /**
  * Tablourile de transferat ale unui program împachetat, fiecare o dată: blocurile pot împărți un tablou (un transfer cu același
- * tablou de două ori e o eroare).
+ * tablou de două ori e o eroare). Doar dinspre workerul CAM: acolo programul e al workerului și pleacă întreg. Pe firul
+ * principal, programul rămâne al aplicației: `transferabileImpachetare`.
  */
 export function transferabileProgram(p: ProgramImpachetat): ArrayBuffer[] {
   const rez = new Set<ArrayBuffer>([p.feluri.buffer, p.masti.buffer, p.numere.buffer]);
@@ -168,4 +169,14 @@ export function transferabileProgram(p: ProgramImpachetat): ArrayBuffer[] {
     for (const t of [b.puncte.buffer, b.avansuri.buffer]) if (t instanceof ArrayBuffer) rez.add(t);
   }
   return [...rez];
+}
+
+/**
+ * Tablourile făcute de împachetare (felurile, măștile, numerele), de transferat la o cerere de pe firul principal (felia
+ * 18.1↑h-18). Blocurile de tăieri sunt chiar tablourile programului dat, pe care aplicația le citește și după cerere
+ * (desenul traseului, clicul pe el, animația): pleacă prin copie, nu prin transfer. Transferate, s-ar detașa (lungimea 0, deci
+ * blocuri goale: tăierile ar dispărea fără nicio eroare), iar a doua cerere cu același program ar da `DataCloneError`.
+ */
+export function transferabileImpachetare(p: ProgramImpachetat): ArrayBuffer[] {
+  return [p.feluri.buffer, p.masti.buffer, p.numere.buffer];
 }
