@@ -184,7 +184,7 @@ Probele: `test/unit/export.vectori.note.test.ts` (5, pe hârtie), `test/unit/cot
 românești), `test/unit/cote.setari.test.ts`, `test/e2e/export.vectori.note.spec.ts` (4) și oracolul Python independent
 `test/oracles-py/export2d_note.py` (pas în jobul `oracol-export2d`): corpusul `NOTE_COTE` din `scripts/export2d-corpus.ts`,
 scris ca `note.dxf`, `note.svg`, `note.pdf`, recitit cu ezdxf, ElementTree și PyMuPDF, cu textele, locul lor și săgeata
-găurilor pe hârtie. Otrăvurile: `test/otravuri/10.4z6.py`.
+găurilor pe hârtie. Otrăvurile: `test/otravuri/10.4z6.py`, 17 / 17 (10 unitare, 2 ale oracolului, 5 în browser).
 
 ## Mărimea
 
