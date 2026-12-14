@@ -21297,3 +21297,24 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
   Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
   după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.
+
+## 2026-12-14 — Linia reliefului: 18.1↑h-18, timpul de lângă traseu nu mai golește programul (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu recenzia lui #193 (`061ac4ff6`, ADR 0324 și 0326): „Repară 1 cu proba întâi, ca o felie
+(18.1↑h-16a sau numele tău), odată cu aducerea lui `main` de mâine. #193 intră după reparație.”
+**Started:** 14.12, 20:20. **Completed:** 14.12, 20:40.
+
+- **Greșeala** (confirmată de recenzent prin rulare): pe firul principal, `timpInBazin` transfera și blocurile de tăieri ale
+  programului traseului, ținut mai departe de aplicație. După primul calcul al timpului, traseul reliefului dispărea la altă
+  treaptă de zoom, clicul nu mai alegea piesa, animația rula fără finisare și degroșare, iar al doilea timp dădea
+  `DataCloneError`. G-code-ul n-a fost atins.
+- **Reparația:** cererea `timp` transferă doar tablourile împachetării (`transferabileImpachetare`), iar blocurile pleacă prin
+  copie. Drumul worker → fir principal rămâne cu transferul întreg.
+- **Numele:** 18.1↑h-18. Id-urile feliilor primesc după cratimă doar cifre, iar h-17 e felia plafonului (ADR 0326).
+- **Probele întâi, roșii pe codul de dinainte:** `timp.firPrincipal.test.ts` (placa 19, prin granița workerului: blocurile,
+  desenul, clicul, animația, al doilea timp) și `relief.traseu.spec.ts` (în Edge: 91 de vârfuri pe codul de dinainte, nu
+  peste 1 000).
+- **Otrăvurile:** `18.1h18.py`, 5 / 5, martorul a scăpat.
+- **ADR 0326** (al doilea punct al recenziei): amprenta ieșirii din foaie face `JSON.stringify` pe tot programul, 83,1 caractere
+  pe mișcare, deci peste ~6,4 M de mișcări care ies din foaie cade cu `RangeError`. E pusă ca prim punct al feliei h-17,
+  înaintea plafonului.

@@ -352,3 +352,31 @@ descărcarea prin `Blob`, textul doar la cerere) și **18.1↑h-15** (estimarea 
 - **Programul scris nu se schimbă**, nici ce pleacă la controler. **Plafonul programului rămâne 2 000 000 de linii:** cu
   punctul 5 făcut, el poate urca doar într-un ADR nou, la cuvântul owner-ului, cu cifrele măsurate în browser. **Mărimea:**
   pornirea +0, totalul +0,2 kB (1 145,9 / 1 200).
+
+## Recenzia lanțului, reparată în felia 18.1↑h-18 (timpul de lângă traseu)
+
+Recenzia lui 18.1↑h-11 … h-16 (14.12.2026, un recenzent separat, doar citire) a găsit o greșeală adevărată, confirmată prin
+rulare. **G-code-ul nu era atins:** exportul pleacă în worker din document.
+
+- **Ce era:** blocul împachetat pleacă prin referință, cu tablourile lui transferate (h-11). Pe drumul worker → fir principal e
+  ce trebuie: programul e al workerului. Dar `timpTraseu` împachetează **pe firul principal** chiar programul traseului, ținut
+  mai departe de aplicație, iar `timpInBazin` transfera și blocurile lui. Detașate, ele aveau lungimea 0, deci erau blocuri
+  goale.
+- **Urmarea, fără nicio eroare:** după primul calcul al timpului, desenul traseului la altă treaptă de zoom pierdea tăierile
+  reliefului, clicul pe traseu nu mai alegea piesa, iar animația rula fără finisare și degroșare. Un al doilea calcul al
+  timpului pe același program (un `$$` nou, un calcul anulat) dădea `DataCloneError`.
+- **De ce scăpase:** `ir.blocuri.test.ts` cerea chiar detașarea, gândită doar pentru worker → fir principal. Nicio probă din
+  browser nu arăta traseul sau animația unui relief.
+- **Reparația:** cererea `timp` transferă doar tablourile făcute de împachetare (`transferabileImpachetare`: felurile, măștile,
+  numerele). Blocurile pleacă prin copie, cum plecau înaintea lanțului. Pe drumul worker → fir principal rămâne transferul
+  întreg (`transferabileProgram`). Nicio altă cerere de pe firul principal nu trimite tablourile unui program.
+- **Probele, întâi, roșii pe codul de dinainte:**
+  - `test/unit/timp.firPrincipal.test.ts`: relieful plăcii 19, trecut prin granița workerului ca traseul. După timp, blocurile,
+    șirurile desenului, elementele sub cursor, timpii și cronologia animației sunt aceleași. Al doilea și al treilea timp, pe
+    același program, sunt cei calculați direct.
+  - `test/e2e/relief.traseu.spec.ts`: în Edge, traseul unui relief după cipul timpului, mărit pe relief, apoi „Arată toată foaia”:
+    aceleași vârfuri. Animația are mii de pași. Pe codul de dinainte, traseul avea 91 de vârfuri, nu peste 1 000.
+- **Otrăvurile:** `test/otravuri/18.1h18.py`, 5 / 5 (blocurile întregi, doar primul bloc, avansurile, numerele lăsate pe loc,
+  plus ca T01 în Edge). Martorul a scăpat.
+- **Costul:** la cererea `timp`, blocurile se copiază o dată în worker. E memoria de dinaintea lanțului pentru această cerere,
+  nu un consumator nou: programul traseului rămâne o singură dată pe firul principal.

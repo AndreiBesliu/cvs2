@@ -44,6 +44,12 @@ Rândul postului cuprinde și G-code-ul scris (rândul de sub el e partea lui). 
 și +447 MiB, estimarea 9 173 ms și +294 MiB, simularea 1 600 ms și +1 508 MiB, traseul 859 ms și +586 MiB, încărcarea senderului
 6 115 ms și +181 MiB.
 
+**Ieșirea din foaie are o limită care nu e de memorie** (recenzia lanțului, 14.12.2026). Când programul iese din foaie,
+`iesireDinFoaie` (`src/cam/iesire.ts`) face amprenta cu `JSON.stringify` pe tot programul desfăcut: 83,1 caractere pe mișcare
+(măsurat pe placa 19: 29 661 de mișcări, 2 464 663 de caractere). Un șir V8 are cel mult ~537 M de caractere, deci peste ~6,4 M
+de mișcări care ies din foaie, exportul cade cu `RangeError`. La plafonul de azi (2 M) merge. La 10,6 M sau 12 M, nu. Partea de
+`desfaMiscari` mai ține, pe deasupra, câte un obiect pe mișcare. Felia 18.1↑h-17 o repară întâi (mai jos).
+
 **Vârful workerului CAM la export** (socotit, ca margine de sus: programul în IR, rezultatul postului și estimarea, ținute deodată):
 ~1,95 GiB la 10,6 M, ~2,2 GiB la 12 M, ~3,6 GiB la 20 M. Cotele se socotesc înainte, pe bazinul de workere (18.1↑h-8), și se
 eliberează; la 4000², pasul 0,3, refuzul de azi vine după ele, în 84 s, într-un fir (18.1↑h-10).
@@ -109,6 +115,9 @@ plafonului se socotește din ea, ca mai sus.
 
 ## Felia 18.1↑h-17 (după cele trei condiții)
 
+- **Întâi, amprenta ieșirii din foaie fără șirul întreg:** pe bucăți, peste mișcările citite pe loc (ca postul și estimarea), fără
+  `desfaMiscari` și fără `JSON.stringify` pe tot programul. Proba: amprentele de azi, aceleași, pe corpus și pe plăcile 18 și
+  19, plus un program care iese din foaie peste ~6,4 M de mișcări. Fără ea, plafonul nu urcă peste ~6 M, oricare ar fi măsura.
 - `PLAFON_LINII` (`src/ir/ir.ts`) ia valoarea aleasă; postul o reexportă, iar refuzul devreme al reliefului (18.1↑h-10) o citește
   de acolo. Probele plafonului (`reliefFinisare.plafonLinii.test.ts`) îl citesc simbolic, deci rămân.
 - Proba senderului din complet rămâne la cel puțin plafonul nou (azi, 20 M).
