@@ -1225,7 +1225,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Meniul de clic dreapta (ADR 0103), în pixeli din colțul editării, cu motivul ultimului refuz din el.
   /** Meniul de clic dreapta: locul clicului, în pixelii pânzei (`x`, `y`) și ai ferestrei (`ex`, `ey`, felia 28.1↑f). */
   const [meniu, setMeniu] = useState<(Punct & { readonly ex: number; readonly ey: number }) | null>(null);
-  const [motivMeniu, setMotivMeniu] = useState<string | null>(null);
   // Ținta ancorei se arată (și se apucă) doar cât se arată și mânerele: pe o formă prea mică pe ecran, nu.
   const ancoraArata = ancora && cutie && manereVazute((cutie.maxX - cutie.minX) * vedere.scara, (cutie.maxY - cutie.minY) * vedere.scara).length > 0 ? ancora : null;
   // Imaginile desfăcute ale foii (ADR 0272 §4): mânerele lor (`ManereImagine`); fixate, clicurile ajung la desen.
@@ -1329,7 +1328,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       const c = s.selectie.length > 0 ? s.cutie : null;
       const x = c ? Math.min(zx1, Math.max(zx0, v.tx + ((c.minX + c.maxX) / 2) * v.scara)) : (zx0 + zx1) / 2;
       const y = c ? Math.min(zy1, Math.max(zy0, v.ty - ((c.minY + c.maxY) / 2) * v.scara)) : (zy0 + zy1) / 2;
-      setMotivMeniu(null);
       setMeniu({ x, y, ex: r.left + x, ey: r.top + y });
     };
     const meniuContext = (e: MouseEvent): void => {
@@ -1344,7 +1342,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       const p = local(e), v = s.vedere;
       const lovita = instantaLa(s.doc, (p.x - v.tx) / v.scara, (v.ty - p.y) / v.scara, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie);
       if (lovita && !s.selectie.includes(lovita)) s.ruleaza('selectie.din-lista', { alese: () => [lovita] });
-      setMotivMeniu(null);
       setMeniu({ ...p, ex: e.clientX, ey: e.clientY });
     };
     window.addEventListener('pointerdown', apasa, true);
@@ -1478,9 +1475,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     return () => { window.removeEventListener('pointerdown', apasa, true); };
   }, [unealta]);
   const articoleMeniu = (): readonly ArticolMeniu[] => {
+    // Din felia 28.1↑l, meniul se închide și când rândul e refuzat: motivul stă în zona „mesaj”, o singură dată (gruparea,
+    // degruparea, booleanul și legarea și-l spun singure acolo).
     const facut = (motiv: string | null): void => {
-      if (motiv === null) setMeniu(null);
-      else setMotivMeniu(motiv);
+      if (motiv !== null) spuneRefuz(motiv);
+      setMeniu(null);
     };
     const din = (id: string): void => {
       const r = ruleaza(id, {});
@@ -2293,7 +2292,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           locTaste,
         ) : null;
       })()}
-      {meniu ? createPortal(<MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} motiv={motivMeniu} />, document.body) : null}
+      {meniu ? createPortal(<MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} />, document.body) : null}
     </div>
   );
 }
@@ -2330,7 +2329,7 @@ function tastaInMeniu(e: TastaReact<HTMLElement>): void {
  * panouri, la verificarea pe instanța de test meniul intra sub panoul din dreapta). Nu e mai înalt decât zona: cu mai multe
  * rânduri decât încap (o fereastră scundă, multe foi), derulează în el (la 1280 × 720, cu „Taie cu ghilotina”, ieșea sub
  * marginea zonei, felia 17.B↑b-2; `max-height` e al conținutului, deci fără padding și margine). Primul rând activ primește
- * focusul; săgețile, Home și End trec între rânduri, Enter rulează; motivul unui refuz stă sub rânduri.
+ * focusul; săgețile, Home și End trec între rânduri, Enter rulează; un rând refuzat închide meniul, iar motivul stă în zona „mesaj” (felia 28.1↑l).
  */
 /**
  * Meniul de clic dreapta (ADR 0103). Din felia 28.1↑f stă pe `body`, ca meniul contului, și plutește peste bare și panouri:
@@ -2338,9 +2337,8 @@ function tastaInMeniu(e: TastaReact<HTMLElement>): void {
  * cerea derulare. `la` e clicul, în pixelii ferestrei; meniul se deschide acolo și se mută cât să încapă în fereastră, iar
  * peste înălțimea ei derulează.
  */
-function MeniuContext({ refMeniu, la, articole, motiv }: {
+function MeniuContext({ refMeniu, la, articole }: {
   readonly refMeniu: RefObject<HTMLDivElement | null>; readonly la: Punct; readonly articole: readonly ArticolMeniu[];
-  readonly motiv: string | null;
 }): ReactElement {
   const [loc, setLoc] = useState(la);
   useLayoutEffect(() => {
@@ -2362,7 +2360,6 @@ function MeniuContext({ refMeniu, la, articole, motiv }: {
           {a.tasta ? <kbd>{a.tasta}</kbd> : null}
         </button>
       )))}
-      {motiv ? <p className="meniu-motiv" role="status" data-testid="meniu-motiv">{motiv}</p> : null}
     </div>
   );
 }

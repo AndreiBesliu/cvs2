@@ -79,4 +79,13 @@ test('fără două forme alese, butoanele sunt oprite; două forme care nu se at
   await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]').getByTestId('mesaj-text')).toHaveText('Formele nu se ating: unirea și scăderea nu le-ar schimba.');
   await expect(page.getByTestId('mesaj-anuleaza')).toHaveCount(0);
   await expect(randuri(page)).toHaveCount(2);
+  // Felia 28.1↑l: același refuz, din meniul de clic dreapta, închide meniul și se spune o singură dată, în zonă.
+  await page.mouse.click(pe.x, pe.y, { button: 'right' });
+  const meniu = page.getByTestId('meniu-context');
+  await expect(meniu).toBeVisible();
+  await expect(page.getByTestId('mesaj-unealta')).toHaveCount(0);
+  await meniu.locator('[data-meniu="uneste"]').click();
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]').getByTestId('mesaj-text')).toHaveText('Formele nu se ating: unirea și scăderea nu le-ar schimba.');
+  await expect(meniu).toHaveCount(0);
+  await expect(page.getByText('Formele nu se ating: unirea și scăderea nu le-ar schimba.')).toHaveCount(1);
 });
