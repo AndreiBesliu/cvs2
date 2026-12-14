@@ -664,8 +664,8 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   informație), „Evenimentele refuzate” (motivele din ultimele 24 h; secretul lipsă e eșec) și „Cheia Stripe” (modul ultimului
   eveniment față de instanță: live pe test sau test pe live e eșec; instanța locală e de test).
 - **Ce rămâne pentru o felie a ei** (§G 23): evenimentele `product.*`, `price.*`, `coupon.*` judecate față de catalog, cu
-  „diferit de catalog”, „Ia-l în catalog” și „Lasă”; și plățile eșuate și ultimele plăți ca liste (§E 13), care cer sumele
-  facturilor ținute din evenimentele `invoice.*`.
+  „diferit de catalog”, „Ia-l în catalog” și „Lasă” (feliile 29.A↑f-7, f-8); și plățile eșuate și ultimele plăți ca liste
+  (§E 13), care cer sumele facturilor ținute din evenimentele `invoice.*` (felia 29.A↑f-9).
 
 ## Implementarea (29.A↑f-5, 12.12)
 
@@ -763,3 +763,21 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   lunar al nivelului pro devine 24,90 EUR… Prețul de acum se arhivează în Stripe; abonații de acum rămân pe prețul lor”),
   apoi mesajul salvării și catalogul citit din nou. E oprit cât formularul are schimbări nesalvate (citirea de după l-ar
   înlocui).
+
+## Implementarea (29.A↑f-9, 14.12)
+
+- **Plățile eșuate și ultimele plăți** (§E 13), în fila Venituri, sub cifrele zilei (și când jobul de noapte n-a rulat încă).
+  Webhook-ul ține din `invoice.paid` și `invoice.payment_failed` o copie mică a facturii (`stripePlati/{factura}`,
+  `shared/plati.ts`): plătită (suma plătită) sau eșuată (suma datorată), moneda, clipa evenimentului, modul (din
+  `livemode`) și contul clientului, dacă e al nostru (după `stripe.client`). Fără să citească Stripe: copia se ține și fără
+  cheia Stripe (factura vine în evenimentul semnat), înaintea abonamentului, care se reia ca înainte. O factură eșuată, plătită
+  apoi la o reîncercare, devine plătită, deci lista eșuatelor arată doar facturile încă neplătite; o copie mai veche nu calcă
+  peste una mai nouă. O scriere căzută ajunge în jurnal și nu oprește abonamentul.
+- **Ce arată fila:** câte cel mult 20 de facturi pe listă, cele mai noi întâi: clipa (ora României), suma (în euro ca restul
+  filei; altă monedă, cu codul ei), contul (uid-ul, sau „—”) și factura în panoul Stripe, în modul ei. Citirea, cu Firestore
+  Lite, pe regula „Venituri: citește” (nimeni nu scrie din client; proba regulilor o cere), cu indexul compus `fel` + `la`.
+- **Contul și păstrarea:** spre deosebire de sumele zilei (fără conturi), copia poartă contul omului, ca owner-ul să știe cui
+  i-a eșuat plata; de aceea se șterge singură după 13 luni (TTL pe `expiraLa`), iar nota de confidențialitate spune acum, în
+  ambele limbi, că ținem abonamentul (nivelul, starea, perioada, din Stripe) și o copie a fiecărei facturi, 13 luni.
+  **Alegeri ale liniei, la owner:** uid-ul (nu adresa) în listă; 13 luni; lista în fila Venituri, cu aceeași permisiune.
+

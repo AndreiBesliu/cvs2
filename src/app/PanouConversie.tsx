@@ -82,7 +82,7 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, spune
   const [linii, setLinii] = useState(true);
   const [tolNetezire, setTolNetezire] = useState(() => textNumar(0.01, virgula));
   const [pastreaza, setPastreaza] = useState(() => textNumar(5, virgula));
-  const [ghidare, setGhidare] = useState<'lungime' | 'x'>('lungime');
+  const [ghidare, setGhidare] = useState<'lungime' | 'x' | 'normala'>('lungime');
   const [tolAnvelopa, setTolAnvelopa] = useState(() => textNumar(0.01, virgula));
   const [modCerc, setModCerc] = useState<'daca' | 'diametru'>('daca');
   const [tolCerc, setTolCerc] = useState(() => textNumar(0.1, virgula));
@@ -214,6 +214,10 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, spune
         <label className="bifa-taiere" title={t('editare.conversie.anvelopa.x.titlu')}>
           <input type="radio" name="conversie-anvelopa" checked={ghidare === 'x'} data-conversie="anvelopa-x" onChange={() => { setGhidare('x'); }} />
           <span>{t('editare.conversie.anvelopa.x')}</span>
+        </label>
+        <label className="bifa-taiere" title={t('editare.conversie.anvelopa.normala.titlu')}>
+          <input type="radio" name="conversie-anvelopa" checked={ghidare === 'normala'} data-conversie="anvelopa-normala" onChange={() => { setGhidare('normala'); }} />
+          <span>{t('editare.conversie.anvelopa.normala')}</span>
         </label>
         <label className="rand-taiere" title={t('editare.conversie.toleranta.titlu')}>
           <span aria-hidden="true" />

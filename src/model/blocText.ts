@@ -87,7 +87,7 @@ const SchemaGhidText = v.pipe(SchemaCurbaText.entries.varfuri, v.check((x) => x.
 export const SchemaAnvelopaText = v.object({
   jos: SchemaGhidText,
   sus: SchemaGhidText,
-  ghidare: v.picklist(['lungime', 'x']),
+  ghidare: v.picklist(['lungime', 'x', 'normala']),
   toleranta: numar(TOLERANTA_MINIMA, TOLERANTA_MAXIMA),
 });
 

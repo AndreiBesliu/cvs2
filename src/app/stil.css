@@ -3584,7 +3584,7 @@ nav button[aria-pressed='true'] {
  * Tipărirea raportului (PDF din browser): fereastra stă direct sub body, deci restul paginii pleacă, iar ea curge pe oricâte
  * pagini, negru pe alb, fără butoane; o foaie nu se rupe între pagini.
  */
-/* Fișa de lucru (ADR 0293, felia 28.8↑u) stă sub `body` doar cât ține tipărirea; pe ecran nu se vede. */
+/* Fișa de lucru (ADR 0293, feliile 28.8↑u și 28.8↑y) stă sub `body` doar cât ține tipărirea; pe ecran nu se vede. */
 .fisa-lucru-tipar {
   display: none;
 }
@@ -3606,6 +3606,11 @@ nav button[aria-pressed='true'] {
     background: #fff;
     font-size: 10pt;
     line-height: 1.35;
+  }
+
+  /* O pagină pe foaie (ADR 0293 2b, felia 28.8↑y): fiecare foaie începe pe o foaie de hârtie nouă. */
+  .fisa-lucru-pagina + .fisa-lucru-pagina {
+    break-before: page;
   }
 
   .fisa-lucru-tipar h1 {

@@ -130,6 +130,40 @@ test('fără sume: fila spune că jobul de noapte n-a rulat încă', async ({ pa
   await expect(page.locator('[data-ven="gol"]')).toContainText('02:45', LENT);
 });
 
+test('plățile (felia 29.A↑f-9): eșuatele încă neplătite și ultimele plăți, cele mai noi întâi, cu contul și linkul facturii', async ({ page }) => {
+  test.setTimeout(90_000);
+  const la = (zi: number, ora: number) => Date.UTC(2026, 11, zi, ora - 2, 0);
+  const plata = (id: string, d: Record<string, unknown>) => scrie(`stripePlati/${id}`, { moneda: 'eur', live: false, uid: null, ...d });
+  await plata('in_e1', { fel: 'esuata', suma: 4999, la: la(12, 10), uid: 'omUnu' });
+  await plata('in_e2', { fel: 'esuata', suma: 1999, la: la(13, 9) });
+  await plata('in_p1', { fel: 'platita', suma: 1999, la: la(11, 8), uid: 'omDoi' });
+  await plata('in_p2', { fel: 'platita', suma: 9999, la: la(13, 11), moneda: 'usd' });
+  await plata('in_rau', { fel: 'platita', suma: 'mult', la: la(13, 12) });
+  // Fără sume ale zilei: listele se văd oricum.
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="venituri"]').first().click();
+  const plati = page.locator('[data-ven="plati"]');
+  await expect(plati).toBeVisible(LENT);
+  const ids = (fel: string) => plati.locator(`[data-ven-plati="${fel}"] [data-factura]`).evaluateAll((x) => x.map((e) => e.getAttribute('data-factura')));
+  await expect.poll(() => ids('esuata')).toEqual(['in_e2', 'in_e1']);
+  await expect.poll(() => ids('platita')).toEqual(['in_p2', 'in_p1']);
+  const e1 = plati.locator('[data-factura="in_e1"]');
+  await expect(e1).toContainText('49,99 €');
+  await expect(e1).toContainText('12.12.2026');
+  await expect(e1.locator('[data-ven="cont"]')).toHaveText('omUnu');
+  await expect(plati.locator('[data-factura="in_e2"] [data-ven="cont"]')).toHaveText('—');
+  await expect(plati.locator('[data-factura="in_p2"]')).toContainText('99,99 USD');
+  await expect(e1.locator('a')).toHaveAttribute('href', 'https://dashboard.stripe.com/test/invoices/in_e1');
+  await expect(plati.locator('[data-factura="in_rau"]')).toHaveCount(0);
+});
+
+test('fără plăți: listele spun că nu e niciuna', async ({ page }) => {
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="venituri"]').first().click();
+  await expect(page.locator('[data-ven-plati="esuata"] [data-ven="fara-plati"]')).toHaveText('Nicio plată eșuată.', LENT);
+  await expect(page.locator('[data-ven-plati="platita"] [data-ven="fara-plati"]')).toHaveText('Nicio plată încă.');
+});
+
 test('un rol cu „Venituri: citește” vede fila și sumele; unul doar cu erori, nu', async ({ page, browser }) => {
   test.setTimeout(90_000);
   await sume(zi(0), { mrr: 1999, arpu: 1999, platitori: 1, peNivel: { pro: { ...nivelGol, activi: 1, lunar: 1, mrr: 1999 } } });

@@ -6,6 +6,7 @@ import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
 import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_RARIT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
 import { COLECTIE_OBIECTE_STRIPE, felDinEveniment, obiectStripeDinEveniment } from '../../../shared/abonamenteDiferente.ts';
+import { COLECTIE_PLATI, PASTRARE_PLATA_MS, plataDinEveniment } from '../../../shared/plati.ts';
 import { reducereDinCupon } from '../../../shared/reducereCont.ts';
 import { verificaSemnatura } from './semnatura.ts';
 
@@ -132,6 +133,27 @@ async function omulClientului(db: Firestore, client: string): Promise<string | n
   return q.size === 1 ? q.docs[0]!.id : null;
 }
 
+/**
+ * Copia facturii (ADR 0400 §E 13, felia 29.A↑f-9), cu contul clientului dacă e al nostru; o copie mai nouă rămâne. O scriere
+ * căzută ajunge în jurnal și nu oprește abonamentul (lista plăților e o vedere, nu dreptul cuiva).
+ */
+async function tinePlata(db: Firestore, plata: NonNullable<ReturnType<typeof plataDinEveniment>>, acum: Date): Promise<void> {
+  try {
+    const uid = plata.client === null ? null : await omulClientului(db, plata.client);
+    const ref = db.collection(COLECTIE_PLATI).doc(plata.id);
+    await db.runTransaction(async (tx) => {
+      const la: unknown = (await tx.get(ref)).get('la');
+      if (typeof la === 'number' && la > plata.la) return;
+      tx.set(ref, {
+        fel: plata.fel, suma: plata.suma, moneda: plata.moneda, la: plata.la, live: plata.live, uid,
+        expiraLa: Timestamp.fromMillis(plata.la + PASTRARE_PLATA_MS),
+      });
+    });
+  } catch (e) {
+    await logServerError('webhook:stripe/plata', e, { uid: null, factura: plata.id }, db, acum);
+  }
+}
+
 export async function trateazaWebhook(
   db: Firestore,
   cerere: { readonly corp: Buffer; readonly antet: string | undefined },
@@ -196,6 +218,10 @@ export async function trateazaWebhook(
     });
     return tine('obiect', null, null);
   }
+
+  // Factura plătită sau eșuată (felia 29.A↑f-9): copia ei, fără Stripe, înaintea abonamentului (care cere cheia).
+  const plata = plataDinEveniment(fel, o, ev?.['created'], live);
+  if (plata !== null) await tinePlata(db, plata, ctx.acum);
 
   const tinta = FELURI.has(fel) ? abonamentulEvenimentului(fel, o) : null;
   if (tinta === null) return tine('ignorat', null, null);

@@ -1676,7 +1676,8 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   culorile AutoCAD de bază), grosimea liniilor cotelor în PDF și SVG (0,05–1 mm, implicit 0,1), **Cotele în DXF** (**Cote
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
   **Cifrele** (**Trăsături**, implicit: aceleași în orice program, fără fonturi; sau **Text**, de editat în alt program, dar
-  desenat cu fontul lui).
+  desenat cu fontul lui), apoi dacă bifa „Cu notele operațiilor” din exportul vectorilor pornește pusă (implicit, nu) și
+  **Notele** (**Text**, implicit; sau **Trăsături**, cu fontul cu o singură linie al cifrelor).
 - **Raportul foilor:** dacă bifele „Cu cotele” și „Cu notele operațiilor” din [raportul foilor](#raport) pornesc puse
   (implicit, nu).
 
@@ -1700,7 +1701,9 @@ le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu b
   jos a formelor, cealaltă marginea de sus, oricare ai ales-o întâi; ghidurile rămân. **Pe lungimea ghidurilor** (implicit),
   lățimea formelor se întinde pe toată lungimea fiecărui ghid, pornind din capătul lui din stânga; **Pe X**, fiecare punct
   rămâne la x-ul lui și doar urcă sau coboară între ghiduri (ghidurile trebuie să meargă doar spre dreapta și să acopere
-  lățimea formelor). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
+  lățimea formelor); **Pe normală**, fiecare coloană a formelor rămâne perpendiculară pe ghidul de jos, iar ghidul de sus
+  dă doar înălțimea ei, oricât de lung ar fi (literele stau drepte pe un arc; ghidul de jos n-are voie colțuri, iar
+  perpendiculara lui trebuie să întâlnească peste tot ghidul de sus). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
   **toleranța** (implicit 0,01 mm); un cerc sau un dreptunghi devin căi. Cu două linii drepte și paralele, un dreptunghi
   rămâne patru linii. Un text ales singur rămâne text (vezi [Textul](#text)).
 - **În cerc**: **doar dacă e cerc** (toleranța implicită 0,1 mm), forma devine cercul care trece prin nodurile ei, dacă stă
@@ -2310,7 +2313,11 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   acolo, pe hârtie sau ca PDF) cu o pagină de ținut lângă mașină: foaia (mărimea, materialul) și desenul ei, XY0, Z0, Z-ul
   sigur, postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
   frezele în ordinea montării și operațiile în ordinea tăierii, fiecare cu freza, adâncimea tăiată și timpul ei, din
-  rezumatul jobului. Cu **Toate foile**, fișa e a foii active, iar fișierul e arhiva. Pe ecran nu se schimbă nimic; după
+  rezumatul jobului. Cu **Toate foile**, fișa are câte o pagină pe fiecare foaie (foile identice o dată, numite în titlu),
+  fiecare cu foaia și desenul ei, cu frezele, operațiile și timpul ei și cu fișierele ei din arhivă, fiecare cu amprenta lui;
+  fiecare foaie începe pe o pagină nouă, iar doar unele se aleg din fereastra de tipărire. Cu o incrustație, după pagina foii
+  vine câte o pagină pe dop: semifabricatul lui, Z0 pe fața lui (oricare ar fi Z0 al foii), fișierele lui cu amprentele lor
+  și frezele și timpul programului lui. Pe ecran nu se schimbă nimic; după
   tipărire, butonul rămâne, pentru încă o fișă. Un clic aduce sus fișa aleasă; cât derulezi,
   lista marchează fișa la care ai ajuns. Din tastatură, Enter pe un rând duce focusul pe titlul fișei, iar Tab merge apoi
   în câmpurile ei; un cititor de ecran spune la fiecare câmp explicația grupului lui, întreagă, și greșelile lui. Pe un ecran îngust, lista stă sus, pe un rând care se derulează, cu ordinea tăierii
@@ -2680,10 +2687,19 @@ programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru 
     program (scrie acolo `<>` în locul ei, ca să fie măsurată). Cu **Linii și cifre**, desenul iese direct, fără cote.
   - **Cifrele ca text** (**Cifrele: Text** în Setări): în DXF ca MTEXT, în SVG ca text, în PDF și EPS cu Helvetica (fără
     font în fișier); se pot edita în alt program, dar se desenează cu fontul lui. Locul cifrei e cel al trăsăturilor, iar
-    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, un semn pe care
-    Helvetica nu-l are (ș, ț, ă) se scrie „?” și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, literele românești
+    (ă, â, î, ș, ț și majusculele lor) se scriu cu glifele lui Helvetica, iar un semn pe care Helvetica nu-l are se scrie „?”
+    și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+- **Cu notele operațiilor (N)**, pe o foaie cu piese cu operații sau cu găuri, adaugă pe stratul cotelor (același nume și
+  aceeași culoare) aceleași note ca [raportul foilor](#raport): deasupra fiecărei piese ce i se face („Exterior 3 mm”), iar la
+  găurile numărate textul cu săgeata lor („2× Ø8 prin”). Notele ies ca text, în limba aplicației, la înălțimea cifrelor
+  cotelor: MTEXT în DXF, text în SVG, Helvetica în PDF și EPS, cu literele românești. Cu **Notele: Trăsături** (Setări ›
+  Cotele › Exportul), ies în schimb ca trăsăturile fontului cu o singură linie al cifrelor: aceleași în orice program, fără
+  fonturi, și se pot grava; nu se mai pot edita ca text. Bifa pornește cum spun **Setările** › Cotele › Exportul (implicit
+  oprită); oprită, fișierul e cel de dinainte. Notele nu intră niciodată în G-code.
 
-**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote). O formă cu și linii, și
+**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote; notele intră în
+entități). O formă cu și linii, și
 curbe iese în bucăți legate cap la cap (o polilinie, apoi o curbă).
 
 ### Laserul

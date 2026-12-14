@@ -401,6 +401,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
         <p className="setari-nota-grup">{t('setari.cote.export.nota')}</p>
         <Bifa id={`${id}-cu-cote`} setare="export.cuCote" eticheta={t('setari.cote.export.cu-cote')} nota={t('setari.cote.export.cu-cote.nota')}
           valoare={s.export.cuCote} la={(x) => { exp({ cuCote: x }); }} />
+        <Bifa id={`${id}-cu-note`} setare="export.cuNote" eticheta={t('setari.cote.export.cu-note')} nota={t('setari.cote.export.cu-note.nota')}
+          valoare={s.export.cuNote} la={(x) => { exp({ cuNote: x }); }} />
         <CampStrat id={`${id}-strat`} eticheta={t('setari.cote.export.strat')} nota={t('setari.cote.export.strat.nota')} valoare={s.export.strat}
           la={(x) => { exp({ strat: x }); }} />
         <Rand id={`${id}-culoare-strat`} eticheta={t('setari.cote.export.culoare')} nota={t('setari.cote.export.culoare.nota')}>
@@ -412,6 +414,8 @@ function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonl
           valori={v('setari.cote.export.dxf', ['dimension', 'linii'] as const)} la={(x) => { exp({ dxf: x }); }} />
         <Alegere id={`${id}-cifre-export`} setare="export.cifre" eticheta={t('setari.cote.export.cifre')} nota={t('setari.cote.export.cifre.nota')} valoare={s.export.cifre}
           valori={v('setari.cote.export.cifre', ['trasaturi', 'text'] as const)} la={(x) => { exp({ cifre: x }); }} />
+        <Alegere id={`${id}-note-export`} setare="export.note" eticheta={t('setari.cote.export.note')} nota={t('setari.cote.export.note.nota')} valoare={s.export.note}
+          valori={v('setari.cote.export.note', ['text', 'trasaturi'] as const)} la={(x) => { exp({ note: x }); }} />
       </Grup>
       <Grup grup="raport" s={s}>
         <Bifa id={`${id}-raport-cote`} setare="raport.cuCote" eticheta={t('setari.cote.raport.cu-cote')} nota={t('setari.cote.raport.cu-cote.nota')}

@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AMPRENTA_FISA, fisaLucru, type IntrareFisa } from '../../src/ui/fisaLucru.ts';
+import { AMPRENTA_FISA, fisaLucru, paginiFisa, type IntrareFisa } from '../../src/ui/fisaLucru.ts';
 
 const timp = (secunde: number) => ({ secunde, pauze: 0, taiere: 0, rapide: 0 });
 
@@ -59,4 +59,54 @@ test('fără operații în rezumat: fișa are doar frezele și timpul', () => {
   assert.deepEqual(f.operatii, []);
   assert.equal(f.scule.length, 2);
   assert.equal(f.total, 120);
+});
+
+/*
+ * O pagină pe foaie, la „Toate foile” (ADR 0293, 2b, felia 28.8↑y): câte o pagină pe fiecare foaie din arhivă, în ordinea
+ * arhivei, fiecare cu frezele, operațiile și timpii rezumatului ei, cu foile identice numite și cu fișierele ei din arhivă,
+ * fiecare cu începutul amprentei lui (cel pe care îl vede mașina, nu al arhivei).
+ */
+const doar = (operatie: string, secunde: number) => ({
+  ...intrare.rezumat, total: timp(secunde + 5), peOperatie: [{ operatie, ...timp(secunde) }],
+});
+
+test('o pagină pe foaie, în ordinea arhivei, cu rezumatul, foile identice și fișierele ei', () => {
+  const pagini = paginiFisa({
+    operatii: intrare.operatii,
+    foi: {
+      arhiva: 'cncvs2-stanga-jos-foile.zip',
+      foi: [
+        { id: 'f1', nume: 'Foaia 1', identice: ['Foaia 3'], fisiere: ['cncvs2-stanga-jos-foaia-1-x2.nc'], amprente: ['1'.repeat(64)], rezumat: doar('e1/e1', 75) },
+        { id: 'f2', nume: 'Foaia 2', identice: [], fisiere: ['F2-T1.nc', 'F2-T2.nc'], amprente: ['2'.repeat(64), '3'.repeat(64)], rezumat: doar('e2/e2', 40) },
+      ],
+    },
+  });
+  assert.equal(pagini.length, 2);
+  const [p1, p2] = pagini;
+  assert.deepEqual([p1!.idFoaie, p1!.numeFoaie, p1!.identice, p1!.arhiva], ['f1', 'Foaia 1', ['Foaia 3'], 'cncvs2-stanga-jos-foile.zip']);
+  assert.deepEqual(p1!.fisiere, [{ nume: 'cncvs2-stanga-jos-foaia-1-x2.nc', amprenta: '111111111111' }]);
+  assert.deepEqual(p1!.fisa?.operatii.map((o) => [o.cheie, o.freza, o.secunde]), [['e1/e1', 'T1 Ø6', 75]]);
+  assert.equal(p1!.fisa?.total, 80);
+  assert.deepEqual([p2!.idFoaie, p2!.identice], ['f2', []]);
+  assert.deepEqual(p2!.fisiere, [{ nume: 'F2-T1.nc', amprenta: '222222222222' }, { nume: 'F2-T2.nc', amprenta: '333333333333' }]);
+  assert.deepEqual(p2!.fisa?.operatii.map((o) => [o.cheie, o.nume, o.secunde]), [['e2/e2', 'cerc R15,00', 40]]);
+});
+
+test('o foaie fără timp socotit își are pagina, cu fișierele și motivul, fără tabele', () => {
+  const [p] = paginiFisa({
+    operatii: intrare.operatii,
+    foi: {
+      arhiva: 'a.zip',
+      foi: [{ id: 'f1', nume: 'Foaia 1', identice: [], fisiere: ['x.nc'], amprente: ['4'.repeat(64)], rezumat: { ok: false, motiv: 'setările nu se citesc', sursa: 'setari', linie: 3 } }],
+    },
+  });
+  assert.equal(p!.fisa, null);
+  assert.equal(p!.motiv, 'setările nu se citesc');
+  assert.deepEqual(p!.fisiere, [{ nume: 'x.nc', amprenta: '444444444444' }]);
+});
+
+test('o foaie fără amprente (un rezultat mai vechi): fișierele doar cu numele', () => {
+  const [p] = paginiFisa({ operatii: new Map(), foi: { arhiva: 'a.zip', foi: [{ nume: 'Foaia 1', identice: [], fisiere: ['x.nc'], rezumat: doar('e1/e1', 1) }] } });
+  assert.deepEqual(p!.fisiere, [{ nume: 'x.nc', amprenta: '' }]);
+  assert.equal(p!.idFoaie, undefined);
 });

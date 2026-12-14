@@ -21275,3 +21275,146 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - **În `main`:** 229 (3.Ye), 230 (3.Cg-5), 231 (28.1↑h și h-2), pe porțile verzi; toate trei pe test, probele de fum bune.
 - **Recenziile** rămân oprite de limita contului API.
 
+## 2026-12-14 — Felia 3.Cg-6: așezarea pe piesele vecine în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), cu lista
+liniei goală: prima dintre cele lăsate deschise de ADR 0347 („Ce nu face (3.Cg-4)”). **Started:** 14.12, 13:20.
+**Completed:** 14.12, 16:50.
+
+- **ADR 0349** (propus, cu recomandările aplicate; continuă decizia 8 din ADR 0347; ultimul număr din intervalul
+  0340–0349): o bucată de pe masă care se apleacă se poate opri și pe o piesă vecină, în aceleași 15°; stă doar dacă
+  centrul cade în locul nou (masa, sprijinul, punctele de contact); vecina nu primește greutatea.
+- **Motorul:** `seAsaza` cu vecinele (cutia măturată, din grad în grad, apoi înjumătățire, rotația ținută);
+  `seCiocnesc` cu `puncte`, la cerere. **Atelierul:** doar textul de ajutor, în ambele limbi.
+- Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-6.py`: 14 / 14, plus martorul; la prima
+  rulare au scăpat șapte: decizia 2 îndreptată (piesa pe care stă e și ea vecină), un filtru echivalent scos, trei probe
+  noi, două otrăvuri echivalente ieșite din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.79.0; aplicația,
+  neschimbată.
+
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑h, fișa plăcii 20 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 14.12: owner-ul a spus „ok, continua”; felia următoare din nota liniei, dacă e
+fără schemă, nu mișcă mașina și nu crește pornirea.
+
+**Făcut:**
+- Zonele și decuparea cer schemă: rămân. Felia următoare care trece de condiții e fișa plăcii 20 (ADR 0350, 20.1↑h, 8a).
+- `docs/etape/placa-20.md`, `test/placi/placa-20/` (generatorul, `trepte.stl`, `semisfera.stl`, T1, T2), `placa20.test.ts`
+  (11 probe pe oracolul simulării), `placa20.aur.test.ts` (octeții, amprentele în fișă); `documentatie.test.ts`: 10 fișe.
+- Geometria, schimbată pe drum: terasele late de 10 (la 5, freza nu ajungea jos) și semisfera pe o bază de 50 × 50 (în
+  cutia strâmtă rămânea lemn lângă flanc). „Precizia” 0,05, cea aleasă singură la import.
+- Otrăvurile `20.1h.py` 8 / 8; H05 (liniile pe Y) scăpase, iar proba direcției crestelor a intrat.
+
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-6, notele în exportul vectorilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12, după „ok, continua” al owner-ului: „pornește 10.4↑z-6 cum ai propus” (bifa oprită,
+fără schemă, fără creșterea pornirii, un caz cu note în oracolul Python). **Started:** 14.12, 14:00, pe `wip/10.4-cote-z6`.
+
+- `exportaVectori` primește notele (`NoteCerute`): `entitatiNote` din raport, pe stratul cotelor; fără ele, aceiași octeți.
+- Bifa „Cu notele operațiilor (N)” în fereastra exportului, implicitul `export.cuNote` în Setări; `noteScrise`, comun raportului.
+- Helvetica: â, î cu codurile lor; ă, ș, ț fără semn, spuse lipsă. Oracolul `export2d_note.py`, cu `NOTE_COTE` în corpus.
+
+## 2026-12-14 — Sesiunea principală: unirile 232–236 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 13:10.
+**Completed:** 14.12, 17:30.
+
+- **În `main`, în stivă:** 232 (3.Cg-6), 233 (28.1↑i), 234 (20.1↑h, fișa plăcii 20), 235 (10.4↑z-6), 236 (28.1↑j), fiecare
+  pe completul ei verde; toate pe test, probele de fum bune. Unirea 233 a intrat odată cu 234, al cărei complet o cuprinde.
+- **Cotele:** prima raportare a lui z-6 avea cifrele mărimii greșite (+32 B gzip în pornire, din două bucăți noi); linia a
+  reparat, iar completul vechi al unirii a fost oprit.
+- **Recenziile** rămân oprite de limita contului API (verificat din nou: „regain access on 2027-01-01”).
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-7, literele românești exacte în PDF și EPS (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12: „Felia următoare a liniei: cea recomandată de tine din ADR 0332, cu aceleași condiții”;
+recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16:10, pe `wip/10.4-cote-z7` (peste z-6).
+
+- Helvetica: ă, ș, ț și majusculele, pe codurile 128–133, cu glifele lor (AFM); sedila ca virgulă; „fără semn” a plecat.
+- PDF: `/Differences` în fontul F1, EPS: copia lui ISOLatin1 cu glifele; doar când un text le folosește, altfel aceiași octeți.
+- Oracolul notelor: „Degroșare 2 mm”, citită din PDF și din EPS prin Ghostscript (`note-eps.pdf`, pas în `oracol-export2d`).
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-8, notele ca trăsături, la alegere (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea liniei: „publică pe canal si continua”. **Started:** 14.12, 19:15, pe `wip/10.4-cote-z8`
+(din `main` `1e2240b8`, cu z-7 unit ca unirea 237).
+
+- Canalul `cote` publicat din `wip/10.4-cote-canal`, la vârful lui `main` (`canal.yml` nu primește `main`).
+- Felia: ce lăsase z-6 „de cerut”. În Setări › Cotele › Exportul, „Notele: Text / Trăsături” (implicit Text, aceiași octeți);
+  cu Trăsături, notele ies din fontul cifrelor, fără MTEXT și fără font în fișier.
+- Probele: unitare (locul notei, al textului găurilor, semnele lipsă), în browser și oracolul Python pe `note-trasaturi.dxf`.
+
+**Completed:** 14.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑j, STL-ul mare (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește STL-ul mare” (owner-ul, 14.12, după lista „ce se poate imbunatati aici?”). **Started:** 14.12, 18:00, pe
+`wip/20.1-stl-mare`. **Completed:** 14.12.
+
+- Măsurat întâi (`scripts/masura-model.ts`): fiecare bandă a câmpului primea și parcurgea toată rețeaua.
+- Cererea `imparte` (`imparteBenzi`): rețeaua împărțită o dată; fiecare bandă, doar cu triunghiurile ei și cutia întreagă.
+- La 5 M de triunghiuri, câmpul 39,7 → 10,9 s pe un fir; același câmp, bit cu bit. Plafonul rămâne. Otrăvurile 13 / 13.
+
+## 2026-12-14 — Sesiunea principală: unirile 237–238 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 17:35.
+**Completed:** 14.12, 19:30.
+
+- **În `main`:** 237 (10.4↑z-7, diacriticele în PDF și EPS), 238 (28.1↑k și 28.1↑l), fiecare pe completul ei verde; amândouă
+  pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
+- **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
+  (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).
+
+## 2026-12-14 — Felia 3.Cg-7: aplecarea bucăților care stau doar pe alte piese (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), după unirea
+lui 3.Cg-6: din cele două lăsate deschise atunci, linia a recomandat-o pe aceasta întâi. **Started:** 14.12, 18:10.
+**Completed:** 14.12, 21:40.
+
+- **ADR 0410** (propus, cu recomandările aplicate; primul din intervalul 0410–0419; continuă decizia 5 din ADR 0349): o
+  bucată de pe piese care ar cădea se apleacă întâi, la cota vârfului ei cel mai de jos, cu cel mult 15°, până pe o
+  piesă vecină; fără masă la cota ei; greutatea ei merge tot la piesele pe care stă.
+- **Motorul:** `seAsaza` cu `masa`; `vecineDe`, comună, fără sarcinile bucății (și din treptele următoare): reparat și un
+  „se răstoarnă” fals din 3.Cg-6, cu o cutie pe partea care urcă. **Atelierul:** doar textul de ajutor, în ambele limbi.
+- Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-7.py`: 11 / 11, plus martorul; M06 prinsă
+  după proba cotei axei, M04 echivalentă, ieșită din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.80.0;
+  aplicația, neschimbată.
+
+## 2026-12-14 — Linia exportului: 28.8↑y, o pagină a fișei de lucru pe fiecare foaie (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12, seara: „owner-ul a răspuns „mergem cu recomandarile tale” (14.12, seara) la cele două
+fișe din ADR 0293. Le faci pe amândouă, în ordinea asta: 1. O pagină a fișei de lucru pe fiecare foaie, la „Toate foile”.
+2. Fișa dopurilor, la incrustații.” **Started:** 14.12, 21:25, pe `wip/28.8-export` (cu `main` `0a274191` adus).
+**Completed:** 14.12, 21:39.
+
+- Cu „Toate foile”, o pagină pe foaia din arhivă (foile identice o dată, numite în titlu), cu rezumatul, desenul și fișierele
+  ei, fiecare cu amprenta lui; fiecare foaie pe pagina ei la tipar. Calculul dă pe foaie `id` și `amprente`.
+- Fără schemă nouă, programul și arhiva octet cu octet, pornirea neschimbată. Probele întâi; otrăvurile `28.8y.py`, 15 / 15.
+
+## 2026-12-14 — Linia exportului: 28.8↑z, fișa de lucru a dopurilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același mesaj al sesiunii principale (14.12, seara), punctul 2: „Fișa dopurilor, la incrustații.” **Started:**
+14.12, 21:46, pe `wip/28.8-export`, după 28.8↑y. **Completed:** 14.12, 22:12.
+
+- După pagina foii, câte o pagină pe dop: semifabricatul, Z0 pe fața lui, fișierele lui cu amprentele, frezele și timpul
+  programului lui. Rezumatul dopului, din workerul CAM; la „Toate foile”, fiecare foaie își poartă dopurile.
+- Fără schemă nouă, programul octet cu octet, pornirea +1 octet gzip. Probele întâi; otrăvurile `28.8z.py`, 16 / 16.
+
+## 2026-12-14 — Felia 3.Cg-8: a doua aplecare, după contactul cu o vecină (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12 seara, la cele două propuneri ale liniei atelierului), dat
+mai departe de sesiunea principală: „Întâi a doua aplecare. După ce atinge o vecină, bucata se mai apleacă o dată, în
+jurul noului sprijin. Scrii un ADR scurt din 0410–0419, cu recomandarea ta, apoi codul, cu recomandarea aplicată.”
+**Started:** 14.12, 21:40. **Completed:** 14.12, 22:35.
+
+- **ADR 0411** (propus, cu recomandările aplicate; schimbă decizia 4 din ADR 0349): oprită pe o vecină, cu centrul afară,
+  bucata se mai apleacă, în jurul axei prin cele două puncte ale marginii celei mai apropiate, la cota lor, până pe masă
+  sau pe altă vecină, cu cel mult 15° în total; vecina atinsă la început nu oprește; capetele axei rămân sprijin; cel
+  mult 32 de pași; la fel pentru bucățile de pe piese.
+- **Motorul:** `seAsaza` (axa oarecare cu Rodrigues, masa pe o axă oarecare, contactele cu cota lor, capetele purtate);
+  cu toate punctele la cota 0, drumul de până acum. **Atelierul:** nimic nou.
+- Probele întâi (unitare, nouă; +1 în browser). Otrăvurile `3.Cg-8.py`: 12 / 12, plus martorul; cinci prinse abia după
+  trei probe noi, găsite pe scene la întâmplare. În `3.Cg-7.py`, M08 și M09 practic echivalente, ieșite. Pe 1 800 de
+  scene la întâmplare, doar „se răstoarnă” / „ar cădea” au devenit „stă”. Construcțiile gata, aceleași verdicte. Easy
+  3Draw 18.81.0; aplicația, neschimbată.

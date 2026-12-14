@@ -1736,7 +1736,9 @@ account, the settings stay only in this browser, as before.
   the nearest basic AutoCAD colour), the thickness of the dimension lines in PDF and SVG (0.05–1 mm, 0.1 by default),
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
-  no fonts; or **Text**, editable in another program, but drawn with its font).
+  no fonts; or **Text**, editable in another program, but drawn with its font), then whether the “With operation notes” tick
+  box in the vector export starts ticked (unticked by default) and **Notes** (**Text**, the default; or **Strokes**, in the
+  numbers' single-line font).
 - **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
   start ticked (unticked by default).
 
@@ -1761,7 +1763,9 @@ button:
   edge of the shapes, the other the top edge, whichever you picked first; the guides stay. **Along the guides** (the default)
   stretches the width of the shapes over the whole length of each guide, starting from its left end; **Along X** keeps each
   point at its x and only moves it up or down between the guides (the guides must only run to the right and cover the width
-  of the shapes). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
+  of the shapes); **Along the normal** keeps each column of the shapes perpendicular to the lower guide, and the upper guide
+  only gives its height, however long it is (letters stand upright on an arc; the lower guide may have no corners, and its
+  perpendicular must meet the upper guide everywhere). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
   **tolerance** (0.01 mm by default); a circle or a rectangle becomes a path. Between two straight, parallel lines, a
   rectangle stays four lines. A text picked alone stays a text (see [Text](#text)).
 - **Into a circle**: **only if it is a circle** (tolerance 0.1 mm by default), the shape becomes the circle through its
@@ -2388,8 +2392,12 @@ has three parts:
   dialog (from there, on paper or as a PDF) with a page to keep by the machine: the sheet (size, material) and its drawing,
   XY0, Z0, the safe Z, the post and the units, the file to load with the start of its fingerprint (12 characters, to compare
   with the one in the machine), the bits in mounting order and the operations in cutting order, each with its bit, cut depth
-  and time, from the job summary. With **All sheets**, the sheet is the active sheet's, and the file is the archive. Nothing
-  changes on screen; after printing, the button stays, for another sheet. A click brings the chosen card
+  and time, from the job summary. With **All sheets**, there is one page for each sheet (identical sheets once, named in the
+  title), each with its sheet and drawing, its bits, operations and time, and its files from the archive, each with its own
+  fingerprint; each sheet starts on a new page, and you pick only some in the print dialog. With an inlay, each plug gets a
+  page after the sheet’s: its stock, Z0 on its face (whatever the sheet’s Z0), its files with their fingerprints, and its
+  program’s bits and time. Nothing changes on screen; after
+  printing, the button stays, for another sheet. A click brings the chosen card
   to the top; as you scroll, the list marks the card you have reached. From the keyboard, Enter on a row moves the focus to
   the card's title, and Tab then goes through its fields; a screen reader reads, at each field, its group's explanation, in
   full, and its errors. On a narrow screen, the list sits at the top, on a row
@@ -2786,11 +2794,20 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
     measured). With **Lines and numbers**, the drawing goes out directly, with no dimensions.
   - **Numbers as text** (**Numbers: Text** in the Settings): in DXF as MTEXT, in SVG as text, in PDF and EPS in Helvetica (no
     font in the file); editable in another program, but drawn with its font. The number sits where the strokes would, and
-    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, a character
-    Helvetica doesn't have (ș, ț, ă) is written as “?” and reported after the export; the minute and second (′ ″) are written
-    ' and ".
+    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, the Romanian
+    letters (ă, â, î, ș, ț and their capitals) are written with Helvetica's glyphs, and a character Helvetica doesn't have is
+    written as “?” and reported after the export; the minute and second (′ ″) are written ' and ".
+- **With operation notes (N)**, on a sheet with parts that have operations, or with holes, adds on the dimension layer (same
+  name and colour) the same notes as the [sheets report](#raport): above each part what is done to it (“Outside 3 mm”), and
+  at the counted holes their text with its arrow (“2× Ø8 through”). The notes come out as text, in the app's language, at
+  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS, Romanian letters included. With
+  **Notes: Strokes** (Settings › Dimensions › Export), they come out instead as the strokes of the numbers' single-line font:
+  the same in any program, with no fonts, and they can be engraved; they can no longer be edited as text. The tick box starts
+  as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before. Notes never go into
+  the G-code.
 
-**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions). A
+**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions; the
+notes count as entities). A
 shape with both lines and curves comes out in pieces joined end to end (a polyline, then a curve).
 
 ### The laser

@@ -4,6 +4,10 @@
  * semnele de aici, aceleași), lățimea lui din AFM-ul Adobe (1/1000 din mărimea fontului), pentru centrarea în PDF, și
  * majuscula (CapHeight 718): cifra de h mm se scrie la h / 0,718. Semnele cotelor fără loc în Helvetica (minutul ′ și secunda ″)
  * se scriu cu apostroful și ghilimelele drepte; orice alt semn din afara tabelului devine „?” și se spune după export.
+ * Felia 10.4↑z-6 (notele operațiilor, cu cuvinte românești): â, î, Â, Î au loc în Helvetica (WinAnsi și ISOLatin1, aceleași
+ * coduri). Felia 10.4↑z-7: ă, ș, ț și majusculele lor (cu sedilă, ca virgulă) n-au cod în WinAnsi și ISOLatin1, dar Helvetica
+ * standard are glifele (abreve, scommaaccent, tcommaaccent; AFM-ul Adobe): le dăm codurile 128–133, iar scriitorii PDF și
+ * EPS le pun în codare (`/Differences`, vectorul de codare) doar când un text le folosește (`ROMANESTI`).
  */
 
 /** Majuscula lui Helvetica, din mărimea fontului. */
@@ -19,13 +23,29 @@ const ASCII = [
   556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
 ];
 /** Semnele cotelor din afara ASCII: codul (același în WinAnsi și ISOLatin1) și lățimea. */
-const ALTELE: Readonly<Record<string, readonly [number, number]>> = { '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778] };
+const ALTELE: Readonly<Record<string, readonly [number, number]>> = {
+  '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778],
+  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 556], 'î': [0xee, 278],
+};
+/** Literele românești din afara WinAnsi și ISOLatin1: codul nostru (128–133), lățimea din AFM și numele glifei. */
+const ROMANE: Readonly<Record<string, readonly [number, number, string]>> = {
+  'ă': [0x80, 556, 'abreve'], 'Ă': [0x81, 667, 'Abreve'], 'ș': [0x82, 500, 'scommaaccent'],
+  'Ș': [0x83, 667, 'Scommaaccent'], 'ț': [0x84, 278, 'tcommaaccent'], 'Ț': [0x85, 611, 'Tcommaaccent'],
+};
+/** Sedila, scrisă ca virgulă (forma corectă în română). */
+const CU_SEDILA: Readonly<Record<string, string>> = { 'ş': 'ș', 'Ş': 'Ș', 'ţ': 'ț', 'Ţ': 'Ț' };
+/** Codurile literelor românești și glifele lor, în ordine (pentru `/Differences` și vectorul de codare al EPS-ului). */
+export const ROMANESTI: readonly (readonly [number, string])[] = Object.values(ROMANE).map(([k, , g]) => [k, g] as const);
+/** Un text scris cu aceste coduri cere codarea cu literele românești. */
+export const cuRomanesti = (coduri: readonly number[]): boolean => coduri.some((k) => k >= 0x80 && k <= 0x85);
 const INLOCUITE: Readonly<Record<string, string>> = { '′': "'", '″': '"' };
 
 /** Semnul `c` ca [codul, lățimea], sau null: n-are loc în Helvetica. */
 function semn(c: string): readonly [number, number] | null {
   const k = c.codePointAt(0)!;
   if (k >= 32 && k <= 126) return [k, ASCII[k - 32]!];
+  const r = ROMANE[CU_SEDILA[c] ?? c];
+  if (r) return [r[0], r[1]];
   return ALTELE[c] ?? null;
 }
 
