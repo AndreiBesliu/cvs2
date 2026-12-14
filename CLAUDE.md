@@ -3214,6 +3214,18 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, seara: **„mergem cu recomandarile tale”** (owner-ul, la cele patru întrebări rămase):
+  1. **atelierul:** întâi a doua aplecare (după contactul cu o vecină, bucata se mai apleacă o dată, în jurul noului
+     sprijin), apoi bucățile care stau doar pe alte piese; fiecare cu ADR-ul ei scurt din 0410–0419, codul cu recomandarea
+     liniei aplicată; doar pachetul extensiei;
+  2. **exportul (ADR 0293):** amândouă fișele, în ordine: o pagină a fișei de lucru pe fiecare foaie la „Toate foile”,
+     apoi fișa dopurilor la incrustații; programul, octet cu octet;
+  3. **tăierea:** ADR 0185 (anvelopa „Pe normală”) acceptat cu 1a–4a; codul cu recomandările aplicate, oracolul întâi;
+  4. **limita contului API:** recomandarea era ca owner-ul s-o ridice în Console › Settings › Limits; verificată din nou
+     după răspuns (recenzia 49372134679 a lotului frezelor): tot „regain access on 2027-01-01”. Recenziile rămân oprite
+     până o ridică el.
+
+  Condițiile tuturor rămân: fără schemă nouă (v43–v47 rezervate), nimic care să miște mașina, pornirea nu crește.
 - 14.12.2026, seara (unirile 237–238 din cloud): **10.4↑z-7, 28.1↑k și 28.1↑l unite în `main`.** **237, 10.4↑z-7**
   (cotele, `4185a83e`, PR-ul `#209`, închis după unire; ADR 0332), unită în `932428c9`: în PDF și EPS, ă, Ă, ș, Ș, ț, Ț
   ies exact, cu glifele Helveticii standard (`/Differences` peste WinAnsi în PDF, un vector de codare în EPS, pe codurile
