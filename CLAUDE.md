@@ -3214,6 +3214,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, seara: **recenziile merg mai departe și fără creditul API** („daca se atinge limita continuam sa folosim
+  altceva ca sa nu ne oprim”, owner-ul, după ce limita contului API a refuzat iar recenzia lotului frezelor). Cât timp
+  `agent.yml` primește „You have reached your specified API usage limits”, recenzia independentă a unei felii care
+  schimbă schema sau mișcă mașina o face un recenzent separat, pornit de sesiunea principală din abonamentul ei: același
+  rol și aceleași reguli ca `SISTEM_RECENZIE` (`scripts/agent/recenzie-calcul.ts`), doar citire, pe un arbore detașat al
+  commit-ului și pe diferența fără fișierele de aur; i se dă codul, nu concluzia. Un lot mare se împarte pe ADR-uri, câte
+  un recenzent pe parte. Costul spus owner-ului: ~20–40 de minute și câteva sute de mii de tokeni pe recenzent. Primul:
+  lotul frezelor (ADR 0394 și ADR 0395), doi recenzenți, pe `27c69a59`. Când limita se ridică, revine `agent.yml`.
 - 14.12.2026, seara: **„mergem cu recomandarile tale”** (owner-ul, la cele patru întrebări rămase):
   1. **atelierul:** întâi a doua aplecare (după contactul cu o vecină, bucata se mai apleacă o dată, în jurul noului
      sprijin), apoi bucățile care stau doar pe alte piese; fiecare cu ADR-ul ei scurt din 0410–0419, codul cu recomandarea
