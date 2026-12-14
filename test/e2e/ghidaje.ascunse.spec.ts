@@ -109,3 +109,26 @@ test('Atelier, 1024 px: Ghidaje stă pe planșă lângă Lipire și Grilă, cu n
   expect(g && l).toBeTruthy();
   expect(Math.abs(g!.y - l!.y)).toBeLessThan(80);
 });
+
+test('lipirea: un dreptunghi tras lângă un ghidaj arătat se lipește de el; lângă unul ascuns, nu', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-editare="lipire"]')).toHaveAttribute('aria-pressed', 'true');
+  await ghidajNou(page, 150);
+  await expect(rigle(page)).toHaveAttribute('data-ghidaje', '1');
+  const la = await ecran(page, await vedere(page));
+  const randuri = page.getByTestId('lista-vectori').locator('button[data-instanta]');
+  const deseneaza = async (): Promise<void> => {
+    await page.locator('[data-unealta="dreptunghi"]').click();
+    await trageEcran(page, la(20, 20), la(60, 151.5));
+  };
+  await deseneaza();
+  await expect(randuri.last()).toContainText('× 130,00');
+  // Primul dreptunghi pleacă (marginea lui de sus, la y = 150, ar fi și ea o țintă a lipirii).
+  await page.keyboard.press('Control+z');
+  await expect(randuri).toHaveCount(0);
+  await comutator(page).click();
+  await expect(rigle(page)).toHaveAttribute('data-ghidaje', '0');
+  await deseneaza();
+  await expect(randuri).toHaveCount(1);
+  await expect(randuri.last()).not.toContainText('× 130,00');
+});
