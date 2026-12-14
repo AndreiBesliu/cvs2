@@ -26,7 +26,7 @@ type Asezare = { gw: number; gd: number; pivot: number[]; ax: boolean };
 type Corp = Piesa & { ax: number[] | null; prinderi: Prindere[] };
 type PiesaSablon = { def: Def; x: number; y: number; z: number; rot: number; culoare: string; prins?: { de: number; a: number; b: number; unghi: number; alunec: number } };
 type Gata = { fel: string; nume: string; piese: PiesaSablon[]; avert: string[]; cote: Record<string, number> };
-type Verificat = { piese: { prinsa: number[]; intra: number[]; pluteste: boolean }[]; bucati: number };
+type Verificat = { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; cade: boolean; rastoarna: boolean }[]; bucati: number };
 const Lm = L as unknown as {
   SABLOANE: readonly string[];
   constructieGata(fel: string, d?: Record<string, unknown>): Gata;
@@ -67,6 +67,8 @@ function buna(g: Gata, ce: string): Transf[] {
     assert.ok(p.prinsa.length > 0, `${t} nu e prinsă de nimic`);
     assert.deepEqual([...p.intra], [], `${t} intră în alte piese`);
     assert.equal(p.pluteste, false, `${t} plutește`);
+    assert.equal(p.cade, false, `${t} ar cădea`);
+    assert.equal(p.rastoarna, false, `${t} se răstoarnă`);
   });
   assert.equal(v.bucati, 1, `${ce}: un singur grup`);
   const z = Math.min(...g.piese.map((p, i) => jos(T[i]!, fa(p.def).tri)));
@@ -184,11 +186,12 @@ test('macaraua de pe șenile e brațul de macara din 3.Ci: aceleași piese, în 
 });
 
 test('brațul de macara (3.Ci) rămâne la octet, deși piesele lui sunt acum ale unei funcții comune cu macaraua pe șenile', () => {
-  // amprentele construcției întregi (piesele, legăturile, cotele), luate înaintea feliei (Easy 3Draw 18.66.0)
+  // amprentele construcției întregi (piesele, legăturile, cotele), luate înaintea feliei (Easy 3Draw 18.66.0); macaraua
+  // 2 / 15 / 0° are, din 3.Cg-4 (18.76.0), placa de 4 × 8: pe cea de 4 × 4 se răstoarnă (trenulet.sabloane.placa.test.ts)
   const amp = (d: Record<string, unknown>) => createHash('sha256').update(JSON.stringify(Lm.constructieGata('macara', d))).digest('hex').slice(0, 16);
   assert.deepEqual([amp({}), amp({ inalt: 2, brat: 15, unghi: 0 }), amp({ inalt: 8, brat: 5, unghi: 80 })], AMPRENTE_MACARA);
 });
-const AMPRENTE_MACARA = ['a6f1e1954167ca51', '3bf7eca8382d096e', '26e19bd9c590608d'];
+const AMPRENTE_MACARA = ['a6f1e1954167ca51', '2901d61d891b52c7', '26e19bd9c590608d'];
 
 test('macaraua pe șenile: lungimea, lățimea și macaraua ies în margini, cu un avertisment fiecare', () => {
   for (const [d, cheie, x] of [[{ lung: 7 }, 'lung', 8], [{ lung: 9 }, 'lung', 8], [{ lung: 10 }, 'lung', 11], [{ lung: 13 }, 'lung', 14], [{ lung: 20 }, 'lung', 17],

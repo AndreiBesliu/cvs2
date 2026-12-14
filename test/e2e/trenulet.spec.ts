@@ -949,7 +949,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   // verificarea (3.Cg), în engleză: axul e ținut de roată; rezumatul de deasupra listei; ce spune pagina despre ea
   await expect(c.locator('#at-m-stare [data-stare]')).toHaveText(['Held by Gear 24.']);
   await expect(c.locator('#at-m-verificare')).toHaveText('Check: no piece floats and none goes into another. All the pieces hold together.');
-  await expect(c.locator('#at-editor')).toContainText('The model checks the pieces: it tells you which one floats (it is not on the table and nothing holds it) and which one goes into another. It is a warning: the piece stays where you put it.');
+  await expect(c.locator('#at-editor')).toContainText('The model checks the pieces: it tells you which one floats (it is not on the table or on another piece and nothing holds it), which one rests on another without a connection, which one would fall off it (its centre of gravity is outside what it rests on), which one tips over on the table (its centre of gravity is outside where it stands on the table, and leaning by at most 15° it finds no other support) and which one goes into another. It is a warning: the piece stays where you put it.');
   await expect(c.locator('#at-m-mutari [data-m]')).toHaveText(['Other connection', 'Other place on the base', 'Rotate ↻', 'Slide −', 'Slide +', 'Detach']);
   await c.locator('#at-m-mutari [data-m="pg+"]').click();
   await c.locator('#at-m-mutari [data-m="pr"]').click();
@@ -1017,6 +1017,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   // construcția ca fișier (ADR 0344, 3.Cx): butoanele și un fișier care nu e o construcție, în engleză
   await expect(c.locator('#at-c-salveaza')).toHaveText('Save as a file');
   await expect(c.locator('#at-c-deschide')).toHaveText('Open a file…');
+  await expect(c.locator('#at-c-sablon')).toHaveText('Save as a template');
   await c.locator('#at-c-fisier').setInputFiles({ name: 'ovalul.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"trenulet-circuit"}') });
   await expect(c.locator('#at-toast')).toHaveText('The file isn’t an Easy 3Draw build.');
   // și unul stricat, tăiat la mijloc (3.Cx-2)
@@ -1073,6 +1074,36 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
     await expect(c.locator('#at-cg-text')).toHaveText(textul);
     expect(await romanaRamasa(page, 'Păstrat la repornire'), `construcțiile gata: ${fel}`).toEqual([]);
   }
+  // cabina rotitoare (ADR 0346, 3.Yc): câmpurile și ce iese pe hârtie, în engleză
+  await expect(c.locator('#at-cg-cabina option')).toHaveText(['Fixed', 'On a turntable']);
+  await c.locator('#at-cg-cabina').selectOption('rotitoare');
+  await c.locator('#at-cg-rotire').fill('90');
+  await c.locator('#at-cg-rotire').press('Enter');
+  await expect(c.locator('#at-cg-text')).toHaveText('Each track has 22 links, on 10-tooth sprockets, with the axles 72 mm apart. The pivot, 73.6 mm above the ground; the tip of the arm, 118.9 mm high and 45.3 mm from the pivot. The cab sits on a turntable, turned by 90°. 68 pieces.');
+  expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile gata: cabina rotitoare').toEqual([]);
+  // construcțiile omului (ADR 0346 §4, 3.Yd): șasiul pus în „Mine”, aleasă din grupul ei, cu textul și butonul lui
+  await c.locator('#at-c-sablon').click();
+  await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is in “Ready-made builds”, under “Mine”.');
+  await expect(c.locator('#at-cg-fel optgroup[data-ale-mele]')).toHaveAttribute('label', 'Mine');
+  await c.locator('#at-cg-fel').selectOption((await c.locator('#at-cg-fel optgroup[data-ale-mele] option').getAttribute('value'))!);
+  await expect(c.locator('#at-cg-text')).toHaveText('One of your builds, with 13 pieces: it is made as you saved it, with no fields.');
+  await expect(c.locator('#at-cg-scoate')).toHaveText('Remove from mine');
+  // redenumirea și ordinea (3.Yd-2): butoanele, câmpul deschis și mesajele
+  await expect(c.locator('#at-cg-redenumeste')).toHaveText('Rename');
+  await expect(c.locator('#at-cg-sus')).toHaveAttribute('aria-label', 'Move up in “Mine”');
+  await expect(c.locator('#at-cg-jos')).toHaveAttribute('aria-label', 'Move down in “Mine”');
+  await c.locator('#at-cg-redenumeste').click();
+  await expect(c.locator('#at-cg-nume-rand label')).toHaveText('Name');
+  await expect(c.locator('#at-cg-nume-da')).toHaveText('Done');
+  expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile omului').toEqual([]);
+  await c.locator('#at-cg-nume').fill('');
+  await c.locator('#at-cg-nume').press('Enter');
+  await expect(c.locator('#at-toast')).toHaveText('A template needs a name.');
+  await c.locator('#at-cg-nume').fill('Wagon');
+  await c.locator('#at-cg-nume-da').click();
+  await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is now called “Wagon”.');
+  // un fișier pus direct ca șablon (3.Cx-3)
+  await expect(c.locator('#at-cg-deschide')).toHaveText('Open a file… as a template');
   await c.locator('#at-c-sterge').click();
   await c.locator('#at-c-sterge-da').click();
   await expect(c.locator('#at-c-alege option')).toHaveText(['Build 1']);

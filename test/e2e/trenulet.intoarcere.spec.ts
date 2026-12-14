@@ -251,7 +251,9 @@ test('o piesă prinsă de una răsturnată o urmează; o piesă prinsă n-are r�
   // baza, răsturnată spre față: totul se culcă odată cu ea (înălțimea de 21,1 trece pe y, adâncimea de 23,8, pe z)
   await alege(page, 0);
   await muta(page, 'tx');
-  await expect(lista(page)).toHaveText([`${CARAMIDA} liberă`, `${CARAMIDA} prinsă`]);
+  // culcate pe o parte, se răstoarnă (3.Cg-4): stă pe masă doar cea de jos, iar centrul lor comun iese cu ~0,1 mm din fața
+  // ei de pe masă; până s-ar sprijini pe cealaltă, s-ar apleca ~40°
+  await expect(lista(page)).toHaveText([`${CARAMIDA} se răstoarnă liberă`, `${CARAMIDA} se răstoarnă prinsă`]);
   await expect(marime(page)).toContainText('Mărime 55,8 × 21,1 × 23,8 mm');
   // spre dreapta: lungimea de 55,8 ajunge pe z
   await muta(page, 'ty');

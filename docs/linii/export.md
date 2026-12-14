@@ -166,6 +166,12 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   modulului editării bara e mai îngustă, deci „încape în 1 280 px” trecea în gol. Acum forțează editarea întârziată (600 ms),
   așteaptă `.insula.bara [data-editare="lipire"]` și cere că bara măsurată are uneltele. Controlul cade 3 / 3; otrăvurile
   `28.8w.py`, 2 / 2; proba de dinainte scapă W01 de 3 ori din 3.
+- **12.12: 28.8↑x gata** (la cuvântul owner-ului din 12.12, „Poti sa pornesti toate sesiunile eventual cu ce recomandari au
+  ele”, adus de sesiunea principală; rămășița lui 28.8↑l, găsită de linia frezelor). Butoanele listei au ținta întreagă
+  (lista e un `nav`, iar `nav button` le dădea cu 4 px mai puțin; rândurile aveau 32 px): pe telefonul culcat, 44 px în loc de
+  38 (rândurile) și 40 („Automată / A mea”). Pe bandă, mânerul, locul și săgețile ordinii mele stau pe un rând, lângă nume
+  (rândul cu mâner, 22 rem): una sub alta, banda creștea la 136 px, iar fișelor le rămâneau 52 px din 360. Detaliile: ADR 0291,
+  „Implementarea 28.8↑x”.
 
 ## Ce s-a găsit (23.11)
 
@@ -191,6 +197,9 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 
 ## Capcanele
 
+- **Lista e un `nav` (din 28.8↑x):** `nav button` scade 4 px din țintă, deci un buton nou în listă are ținta întreagă doar prin
+  `.dialog-export .dx-lista button`. O țintă nouă a benzii (sub 48 rem) intră în proba telefonului culcat din
+  `export.privire.spec.ts` (`tinteBanda`), care o aduce în ecran înainte s-o măsoare: banda se derulează pe orizontală.
 - **Bara de sus nu e gata când se vede un buton al carcasei (din 28.8↑w, ca 3.Bd):** „Importă” și „Exportă” (`import.svg`,
   `export.gcode`) se văd înaintea modulului editării. O probă care măsoară bara sau dă hover pe un buton al ei așteaptă întâi
   `.insula.bara [data-editare="lipire"]`, iar o probă nouă de felul ăsta întârzie anume modulul editării

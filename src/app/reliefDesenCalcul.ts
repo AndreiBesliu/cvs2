@@ -7,6 +7,7 @@ import { reliefInBazin } from '../jobs/bazinRelief.ts';
 import type { HartaDesen } from '../jobs/calculRelief.ts';
 import type { FormaRelief } from '../model/document.ts';
 import type { NumereAnaliza } from '../relief/analiza.ts';
+import type { MasuraRelief } from '../relief/masura.ts';
 import type { Umbrit } from '../relief/umbrire.ts';
 import { citesteSauReface } from './reliefReteta.ts';
 import { citesteStrat } from './reliefStocare.ts';
@@ -47,6 +48,17 @@ export async function analizeazaRelief(f: FormaRelief, prag: number | null): Pro
   if (!straturi) return null;
   const r = await reliefInBazin({ tip: 'analiza', nx: f.nx, ny: f.ny, celula: f.celula, straturi, prag }, { transfera: true });
   return r.ok && r.tip === 'analiza' ? r.numere : null;
+}
+
+/**
+ * Suprafața, volumul și lemnul scos ale reliefului (ADR 0325 §7): ale compusului și ale fiecărui strat vizibil, în ordinea
+ * straturilor din document, cu fața plăcii la vârf sau la planul zero ales; null dacă un strat vizibil lipsește din browser.
+ */
+export async function masoaraRelief(f: FormaRelief, planZero: number | undefined): Promise<{ readonly relief: MasuraRelief; readonly straturi: readonly MasuraRelief[] } | null> {
+  const straturi = await straturiVizibile(f);
+  if (!straturi) return null;
+  const r = await reliefInBazin({ tip: 'masura', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(planZero === undefined ? {} : { planZero }) }, { transfera: true });
+  return r.ok && r.tip === 'masura' ? { relief: r.relief, straturi: r.straturi } : null;
 }
 
 /**

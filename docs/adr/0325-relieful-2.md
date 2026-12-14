@@ -547,3 +547,77 @@ Probele:
   baza, planul, treapta roșie peste 40° și culoarea de la 45° sub 50°), aria peste prag (400 mm², 3,1 %), pragul scris rău,
   vederea după reîncărcare, pragul unei freze V60 (60°); în 3D, culorile vârfului și ale fundului în ambele hărți și pragul
   fiecărui relief.
+
+
+## Implementarea 19.1↑j (suprafața, volumul și greutatea)
+
+La cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele”, transmis de sesiunea
+principală), cu recomandarea 5a (densitatea din materialul foii, după nume, sau scrisă). Nimic nu intră în proiect sau în
+program: sunt numere pentru ofertă, în panou.
+
+- **Unde:** în panoul unui relief, sub analiză, blocul **Suprafața, volumul și greutatea**. Cu două sau mai multe straturi
+  vizibile, „Pentru”: **Relieful întreg** (compusul) sau un strat vizibil, **măsurat singur** (golul lui e planul zero, ca în
+  modelul tăiat, ADR 0311 §7). Straturile ascunse nu se măsoară: nu se taie.
+- **Pe grilă, exact** (pur, `src/relief/masura.ts`, doar + − × ÷ și √): **aria proiectată**, celulele pline × c² (la compus,
+  cele acoperite de un strat vizibil, ca aria plină a analizei); **aria suprafeței**, din triunghiurile dintre centre: fiecare
+  pătrat de patru centre vecine se împarte pe **ambele** diagonale, iar fiecare colț plin ia un sfert din aria împărțirii pe
+  diagonala lui, deci suprafața n-are direcție preferată (aceeași pe grila oglindită sau transpusă); în afara grilei, valoarea
+  celulei de la margine, deci o placă plată are suprafața egală cu proiecția; **volumul piesei**, Σ min(max(z, 0), T)·c² pe
+  celulele pline; **lemnul scos**, Σ max(0, T − z)·c² pe toată grila. T e fața plăcii deasupra planului zero: vârful compusului
+  (implicit, ADR 0310 §6) sau planul zero al finisării, altfel al degroșării elementului; ce trece de față se taie la ea (spus
+  în panou), deci volumul și greutatea sunt ale piesei tăiate. Celula e cea a reliefului (ca „Mărimea” din panou): relieful se
+  scalează schimbându-i celula, iar matricile pieselor sunt rotiri și mutări.
+- **Greutatea:** volumul piesei × densitatea. **Densitatea** (`src/model/densitati.ts`): lista din §7, cu valori obișnuite, în
+  kg/m³, pentru lemnul uscat la aer (MDF 750, PAL 650, pin 520, molid 450, tei 530, fag 720, stejar 700, nuc 650, plexi 1 190),
+  potrivită cu eticheta de material a foii după cuvinte, fără majuscule și diacritice (ca seturile frezelor, ADR 0305 §2),
+  numele recunoscute și în engleză (oak, beech, acrylic…); la două potriviri, prima din listă (MDF-ul e miezul unui „MDF
+  furniruit stejar”). Densitatea **scrisă** trece înaintea listei și se ține în browser după cuvintele materialului
+  (`cncvs2.relief-densitati`, cel mult 64): scrisă o dată pentru „Wenge 20”, revine la orice foaie cu același material; câmpul
+  golit o ia din nou din listă. Lemnul real diferă cu până la 15 %: panoul o spune ca estimare.
+- **În worker:** cererea nouă `masura` a workerului reliefului (compusul și fiecare strat vizibil, cu planul zero); un plan zero
+  negativ sau nefinit se refuză. La 4000², o trecere ține ~0,4 s, deci compusul cu trei straturi stă sub cele 2 s din „Se
+  redeschide dacă”.
+
+Probele:
+- `relief.masura.test.ts`, pe hârtie: placa plată (suprafața = proiecția; planul zero sub vârf și peste vârf), planul înclinat
+  (pătratele dinăuntru c²·√(1+α²+β²), cele de la margini plate spre afară, sumă exactă), o singură celulă ridicată (c·√(c² + h²)),
+  direcția (grila oglindită și transpusă), valorile sub planul zero, **calota** R 25, h 10 (πa², 2πRh, πh²(3R − h)/3; abaterea
+  suprafeței scade liniar cu celula: 0,57 %, 0,28 %, 0,15 %), calota tăiată de fața plăcii la 6 mm (capacul fără vârful lui de
+  4 mm), **conul** (πa·√(a² + h²), πa²h/3); densitățile pe material și greutatea; în worker, compusul și straturile vizibile sunt
+  funcția pură pe straturile decodate, iar planul zero rău se refuză.
+- `relief.desen.test.ts`: planul zero al finisării, altfel al degroșării, doar al elementului.
+- e2e (`relief.masura.spec.ts`), pe relieful în trepte al probelor (64 × 32 mm): 2 048,0 mm², 2 048 + 32·(√26 − 1) mm²,
+  5,12 cm³; densitatea scrisă și cea a materialului „MDF alb 18”, după reîncărcare; un al doilea strat (compusul 6,40 cm³ și
+  14,08 cm³, stratul singur 1,28 cm³ și 8,96 cm³); planul zero al finisării la 8 mm (tăiat la față) și la 3 mm.
+
+## Implementarea 19.1↑k (fișa plăcii 19)
+
+Fișa e `docs/etape/placa-19.md`, iar generatorul e `test/placi/placa-19/genereaza.ts`. Totul trece pe drumul aplicației:
+- relieful de 72 × 40 mm are trei straturi: cupola (Ø20, înaltă de 6) și rotunjitul (18 × 24, raza 3, înalt de 5), ca din
+  „Strat din formă”, plus un plan înclinat, făcut din formă și înlocuit cu „Planul înclinat”;
+- rolul e „Relief 3D”, cu marginea „trece” și planul zero la 6;
+- exportul pune câte un fișier pe freză.
+
+Lângă relief (piesa B) stau doi martori decupați la fel. A e golit până la planul zero, C doar 1 mm. Cântărite, m_B − m_A e
+relieful, iar m_C − m_A e stratul de 5 mm în care stă relieful, deci densitatea chiar a acelui strat (MDF-ul e mai dens spre
+fețe). Volumul reliefului, din cântar, se pune lângă cel al panoului (§7).
+
+**Prezis.** Pe hârtie, relieful are 3 931,5 mm³, iar panoul spune 3 933,9. Oracolul simulării prezice, pe fișierele plăcii,
+4 402,7 mm³ pentru relieful tăiat, cu 12 % mai mult. Diferența e lemnul rămas la piciorul pereților verticali, unde bila nu
+ajunge (marginea cupolei, a rotunjitului, peretele planului), plus creasta. **Panoul spune volumul modelului, nu al piesei
+tăiate.** Pe un relief cu pereți verticali și cu o bilă mare, diferența se vede pe cântar.
+
+**Două lucruri găsite pe drum, cu ce face placa:**
+- Cu marginea „trece”, dincolo de dreptunghiul reliefului nu e nimic (ADR 0310 §4), iar „podeaua (`adancime`) oprește tot”. Rolul
+  pune adâncimea cât foaia, deci la cele patru colțuri, unde freza nu mai stă deasupra reliefului, degroșarea și finisarea coboară
+  până la 18 mm, prin foaie. Placa pune podeaua cât planul zero (6), cu motivul în fișă, iar proba cere ca, în jurul reliefului,
+  nimic să nu fie sub planul zero. O schimbare a CAM-ului (de pildă, cu „trece”, podeaua implicită la planul zero) ar schimba
+  programele de azi: e o întrebare pentru owner, nu o parte a plăcii.
+- Pe grila aliniată a judecății materialului, coloanele aflate exact la raza bilei de prima linie a finisării stau pe ecuatorul
+  ei. Oracolul le ia sau nu după rotunjirea fiecărei mutări, deci o coloană de lățime zero apare „tăiată” cu 5,355 mm. Proba își
+  deplasează grila cu 0,01 mm, ca la litofania plăcii 18 (ramura frezei plate a oracolului are deja paza).
+
+Pe o pantă, finisarea stă cel mult cu o jumătate de celulă × panta deasupra modelului (câmpul conservativ, ADR 0310 §4): ~0,13
+mm la 1,5 mm de marginea rotunjitului, unde panta e de 44°. Fișa o spune lângă cotă.
+
+Probele: `placa19.test.ts` (13) și `placa19.aur.test.ts` (2). Otrăvurile: `19.1k.py`.

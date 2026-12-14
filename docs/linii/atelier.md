@@ -1,4 +1,4 @@
-# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce, macaraua pe șenile (3.Ca–3.Cz, 3.Tu, 3.Ya–3.Yb; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344, ADR 0345)
+# Atelierul Easy 3Draw: piese, prinderi, construcții, decorațiuni, elicele după audit, lanțul și întinzătorul șenilei, știfturile, locașurile și fundul gol pe forma din cvs2, semnul din bară, construcția ca fișier, manivela cutiei de angrenaje, podul cu arce, macaraua pe șenile, cabina rotitoare (3.Ca–3.Cz, 3.Tu, 3.Ya–3.Yc; ADR 0284, ADR 0283, ADR 0285, ADR 0340, ADR 0341, ADR 0286, ADR 0287, ADR 0288, ADR 0289, ADR 0343, ADR 0344, ADR 0345, ADR 0346)
 
 _Linia pieselor noi, a punctelor de prindere și a Modelului ca asamblare, în atelierul Easy 3Draw. Pornită pe 24.11.2026,
 la cererea owner-ului („vreau sa adaugi mai multe tipuri de piese pentru fiecare categoire […] compatibile intre ele nu
@@ -67,18 +67,29 @@ unită în `main` (unirea 178, `7cd392e2`).** **3.Ya (scobiturile pinionului de 
 (macaraua pe șenile, a șaptea construcție gata; 18.67.0), ADR 0345, din intervalul liniei, la „continua cu felia urmatoare
 din nota liniei” al owner-ului (08.12), cu recomandările aplicate; unite în `main` (unirea 181).** **3.Yb-2 (mărunțișurile
 recenziei 48051544058: proba pe plasă și „în spatele pivotului”; 18.69.0), la același cuvânt al owner-ului (09.12). 18.68.0 a
-luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la fel pe orice Node).**
-Versiunea următoare a pachetului: 18.70.0._
+luat-o felia 3.Bi a sesiunii principale (sursele extensiilor fără tipuri, la fel pe orice Node); unită în `main` (unirea 189,
+`9ecfcb83`).** **3.Yc (cabina rotitoare a macaralelor, pe placa turnantă; 18.70.0), ADR 0346, la cuvântul owner-ului din
+12.12, din sesiunea principală: „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (cele patru decizii
+rămase deschise, luate cu recomandările liniei: pinionul de 14, nu acum; cabina rotitoare, acum; contactul fără prindere,
+3.Cg-2; șablonul omului, 3.Yd).** **3.Cg-2 (contactul fără prindere: starea „stă pe” în verificarea din „Modelul”;
+18.71.0), ADR 0346 §3, la același cuvânt, cu „Le poți porni pe rând” al sesiunii principale.** **3.Yd („Salvează ca
+șablon”: construcțiile omului în „Construcții gata”, grupul „Ale mele”; 18.72.0), ADR 0346 §4, la același cuvânt.**
+**3.Cg-3 („ar cădea”: stabilitatea în verificarea din „Modelul”; 18.73.0), ADR 0347, propusă de linie și pornită de
+sesiunea principală, la același cuvânt al owner-ului.** **3.Yd-2 („Redenumește” și ↑ / ↓ în „Ale mele”; 18.74.0), o
+completare a lui ADR 0346 §4, la „mergem cu recomandarile tale” al owner-ului din 12.12, spus în sesiunea principală.**
+**3.Cx-3 („Deschide un fișier… ca șablon”; 18.75.0), o completare a lui ADR 0344, la același cuvânt.**
+**3.Cg-4 („se răstoarnă” de pe masă; placa „Brațului de macara” care crește; 18.76.0), completarea lui ADR 0347, pornită de
+sesiunea principală la același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.77.0._
 
 ## Numerele liniei
 
 - **ADR-urile:** 0280–0289 sunt ale pluginului (0280 roțile, 0281 filele, 0282 elicele, **0283 pentru 3.Tu**, **0284
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
-  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**; următorul liber, 0346).
+  pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**; următorul liber, 0347).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
-  După 3.Cz, literele lui 3.C s-au terminat: feliile lui ADR 0345 sunt **3.Ya** și **3.Yb** (următoarele, 3.Yc…); dacă
+  După 3.Cz, literele lui 3.C s-au terminat: feliile lui ADR 0345 sunt **3.Ya** și **3.Yb**, a lui ADR 0346, **3.Yc** (următoarele, 3.Yd…); dacă
   sesiunea principală cere alt nume, redenumirea e mecanică.
 
 ## Planul (ADR 0284)
@@ -105,6 +116,13 @@ Versiunea următoare a pachetului: 18.70.0._
 | 3.Ya | Scobiturile pinionului de șenilă, ca prinderi (ADR 0345 §1) | gata (08.12): felul nou „scobitură”, în care intră o bară; plasa pinionului, neschimbată |
 | 3.Yb | Macaraua pe șenile, a șaptea construcție gata (ADR 0345 §2–§5) | gata (08.12): pinioane de 10, axele la 24 · k, șenila închisă fără joc; brațul de macara comun cu 3.Ci, la octet |
 | 3.Yb-2 | Mărunțișurile recenziei 48051544058 | gata (09.12): pivotul, vârful și fulia măsurate pe plasă; „în spatele pivotului” |
+| 3.Yc | Cabina rotitoare a macaralelor (ADR 0346) | gata (12.12): placa turnantă de 2 × 2 sub stâlp, „Cabina” și „Rotirea cabinei (°)”; fără cabină, la octet |
+| 3.Cg-2 | Contactul fără prindere în verificare: starea „stă pe” (ADR 0346 §3) | gata (12.12), 18.71.0 |
+| 3.Yd | „Salvează ca șablon”: construcțiile omului printre cele gata (ADR 0346 §4) | gata (12.12), 18.72.0 |
+| 3.Cg-3 | „Ar cădea”: stabilitatea în verificarea din „Modelul” (ADR 0347) | gata (12.12), 18.73.0 |
+| 3.Yd-2 | „Redenumește” și ↑ / ↓ pentru construcțiile din „Ale mele” (ADR 0346 §4) | gata (12.12), 18.74.0 |
+| 3.Cx-3 | „Deschide un fișier… ca șablon” în „Construcții gata” (ADR 0344) | gata (12.12), 18.75.0 |
+| 3.Cg-4 | „Se răstoarnă” de pe masă; placa „Brațului de macara” care crește (ADR 0347) | gata (13.12), 18.76.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1503,3 +1521,241 @@ Versiunea următoare a pachetului: 18.70.0._
 - **Un cuvânt de direcție din fraze („în față”, „în spate”, „spre stânga”) urmează convenția motorului,** scrisă în
   comentariul ramurii (la șenile, pinionul din față e pe axul de la x mic, iar +x e spre spate), și se probează pe plasă (aici,
   vârful față de pivot și stâlpul față de pinioane).
+
+## 3.Yc, gata (12.12, în cloud): cabina rotitoare a macaralelor (ADR 0346)
+
+- **De ce felia aceasta:** la cuvântul owner-ului din 12.12, scris în sesiunea principală și dat mai departe de ea: „Poti sa
+  pornesti toate sesiunile eventual cu ce recomandari au ele”. Cele patru decizii rămase deschise după 3.Yb s-au luat cu
+  recomandările liniei (ADR 0346): **pinionul de 14, nu acum** (o construcție aproape nouă, cu foarte puțin în plus);
+  **cabina rotitoare, acum** (doar piese care există, nicio plasă schimbată); **contactul fără prindere, o stare „stă pe” în
+  verificare**, felia 3.Cg-2; **șablonul omului, „Salvează ca șablon”**, felia 3.Yd. Ordinea: 3.Yc, 3.Cg-2, 3.Yd.
+- **Ce face:** la „Braț de macara” și la „Macara pe șenile”, „Cabina” („Fixă” sau „Pe placă turnantă”) și „Rotirea cabinei
+  (°)” (0–359, oprită cât cabina e fixă). Sub stâlp, placa turnantă de 2 × 2 din 3.Ck-1: baza pe placă, partea de sus pe
+  pivot, rotită în sens invers acelor de ceasornic, privită de sus; pivotul brațului urcă cu 6,4 mm. La „Braț de macara”, în
+  mijlocul plăcii; pe șenile, cu pivotul la trei știfturi de marginea din spate și stâlpul de cel puțin 3 cărămizi (câmpul
+  urcă la 3). Fără cabina rotitoare, construcțiile ies octet cu octet ca înainte.
+- **Unde e:** motorul, `bratMacara` (al cincilea argument: unde stă baza plăcii turnante și pe ce rând al părții de sus stă
+  stâlpul), `cabinaMacara`, `valoriMacara(peSenile)`; atelierul, `CAMPURI_CABINA`, `margineGata`, ramura „cabina” din
+  `onchange`, `infoGata`.
+- **Probele:** unitare, `trenulet.sabloane.cabina.test.ts` (7, scrise întâi; pe codul de dinainte cădeau cele care cer placa
+  turnantă, iar amprentele fără cabină treceau, cum trebuie): amprentele fără cabină;
+  piesele și prinderile plăcii turnante; pe plasă, gaura pe pivot, brațul la rotirea 0 deasupra celui fix și rotit în jurul
+  pivotului; verificarea din 45 în 45 de grade și, la marginile câmpurilor, din 60 în 60; brațul peste șenile; marginile. În
+  browser, `trenulet.sabloane.spec.ts` (un test nou) și pasul cabinei din proba în engleză.
+- **Otrăvurile:** `3.Yc.py`; ancorele din `3.Ci.py` (M27, A12), `3.Yb.py` (M14, M15, A05) și `3.Yb-2.py` (M00, M01, M03,
+  N01), rămase VOID după brațul cu cabină, mutate pe codul nou și rulate din nou.
+- **Easy 3Draw 18.70.0.** Versiunea următoare: 18.71.0.
+- **Ce mai e deschis:** 3.Cg-2 și 3.Yd, în ordinea aceasta, la cuvântul owner-ului; pinionul de 14 doar dacă îl cere; tipăririle
+  din coada lui.
+
+### Reguli și capcane (3.Yc)
+
+- **Rotirile din 90 în 90 de grade nu ajung pentru o piesă care se rotește:** pe șenile, cu stâlpul de 2 și brațul culcat,
+  verificarea era curată la 0°, 90°, 180°, 270°, dar la 240°–255° fulia intra 8,4 mm într-o zală. Proba unui lucru rotit
+  verifică pe mai multe unghiuri (aici, din 45 în 45 și din 60 în 60) și, unde se poate, o condiție care nu depinde de unghi
+  (cel mai de jos punct al brațului, peste cel mai de sus al zalelor).
+- **La pinioane, șenila trece peste marginea plăcii:** zala (38,4 mm) iese de pe ax spre șasiu cu ~5 mm, la ~7,7 mm deasupra
+  plăcii. Ce stă pe placă lângă margine și se rotește (stâlpul, la 11,3 mm de pivot) are nevoie de trei știfturi până la ea.
+- **Definițiile pieselor din motor vin din alt tărâm** (vm): în probe, `assert.deepEqual` pe ele cade chiar cu aceleași
+  câmpuri; se compară ca text (`JSON.stringify`).
+- **Un câmp care schimbă alte câmpuri** (cabina pornește rotirea și ridică marginea stâlpului) face editorul din nou și ține
+  focusul pe el, ca „Felul”; un câmp oprit își ține valoarea.
+
+## 3.Cg-2, gata (12.12, în cloud): contactul fără prindere, „stă pe” (ADR 0346 §3)
+
+- **De ce felia aceasta:** decizia 3 din ADR 0346, la cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile
+  eventual cu ce recomandari au ele”), cu „Le poți porni pe rând, fiecare cu proba întâi” al sesiunii principale. Până acum,
+  o piesă pusă pe alta fără nicio prindere „plutea”.
+- **Ce face:** o piesă a cărei față de jos atinge fața de sus a alteia, pe cel puțin 1 mm², fără prindere și fără să intre
+  în ea, „stă pe” ea: nu mai plutește; rândul ei spune „Stă pe X, fără prindere.”, în listă are semnul neutru „stă pe alta”,
+  în vedere n-are văl, iar rezumatul spune câte piese stau pe altele. Plutește doar ce nu stă jos nici din aproape în
+  aproape; o piesă care stă pe una care plutește plutește și ea („Plutește: stă pe piese care nu ajung la masă.”). Grupul
+  rămâne al prinderilor: bucățile nu se schimbă.
+- **Unde e:** motorul, lângă `PE_MASA`: `ARIE_PE`, `feteOrizontale`, `arieComuna`, `stePe`, iar în `verificaModel`, după
+  ciocniri, grupurile care stau jos (`stau`), contactele (`staPe`, cu `memoPe`) și sprijinul din aproape în aproape.
+  Atelierul: `StareM.staPe`, `contacte` (ținerea de minte), `semnM` („stape”), rândul `data-stare="stape"`, rezumatul,
+  `.semn.neutru` în `head.html`; vălul din `arataModel` doar pentru „intra” și „pluteste”.
+- **Probele:** unitare, `trenulet.verificare.stape.test.ts` (8, scrise întâi: cădeau toate pe codul de dinainte; a șasea,
+  piesele care intră una în alta, a căzut pe prima variantă a codului); în browser, `trenulet.verificare.spec.ts` (+2) și
+  textul de ajutor în engleză (`trenulet.spec.ts`).
+- **Otrăvurile:** `3.Cg-2.py`; ancorele din `3.Cg.py` (V20, A01, A03, A04, A06, A07, A08, A14, A16, A38) și `3.Cg-en.py`
+  (N11), rămase VOID după liniile schimbate ale verificării, mutate pe codul nou, cu același sens.
+- **Easy 3Draw 18.71.0.** Versiunea următoare: 18.72.0.
+- **Ce mai e deschis:** 3.Yd (cuvântul owner-ului din 12.12); stabilitatea (o piesă care ar cădea de pe muchia alteia) nu e
+  judecată.
+
+### Reguli și capcane (3.Cg-2)
+
+- **Plasele motorului au fețe dinăuntru, în lemn** (corpurile se suprapun): tavanul golului unei plăci și vârful tuburilor
+  unei cărămizi sunt amândouă la 8,6 mm, una cu fața în jos, cealaltă în sus. Un contact judecat doar pe fețe le-ar lua drept
+  sprijin; de aceea două piese care intră una în alta nu stau una pe alta (o față dinăuntru peste alta înseamnă lemn comun).
+  O regulă nouă pe fețele plasei ține seama de ele.
+- **Contactul ține de verticală:** se judecă în lume, deci cheia ținerii de minte are și rotirea primei piese, nu doar
+  așezarea uneia față de cealaltă (două cuburi alăturate, apoi rotite cu 90°, au aceeași așezare relativă, dar unul stă pe
+  celălalt). Ciocnirea nu ține de verticală, deci cheile lor sunt în hărți separate.
+- **Sprijinul se caută din aproape în aproape, până nu se mai schimbă nimic:** o singură trecere depinde de ordinea listei
+  (un turn citit de sus nu ajunge la masă). Proba cere ambele ordini.
+- **O muchie sau un colț nu țin:** aria comună a fețelor (în planul mesei) trebuie să treacă de 1 mm²; cutiile fețelor se
+  compară strict, deci două fețe doar lipite pe o latură nici nu se judecă.
+- **`staPe` se socotește doar pentru piesele al căror grup nu stă jos** (celelalte n-au nevoie, iar așa costă puțin): o
+  probă care vrea „stă pe” pune piesa în aer, fără prindere.
+
+## 3.Yd, gata (12.12, în cloud): construcțiile tale printre cele gata, „Salvează ca șablon” (ADR 0346 §4)
+
+- **De ce felia aceasta:** decizia 4 din ADR 0346, la același cuvânt al owner-ului din 12.12, după 3.Cg-2. Până acum, o
+  construcție făcută de om se putea doar dubla sau salva ca fișier.
+- **Ce face:** sub construcțiile din „Modelul”, „Salvează ca șablon” pune construcția aleasă în „Construcții gata”, în
+  grupul „Ale mele” al listei „Felul”, ca o copie fără câmpuri (cel mult 24, cel mult 2 MB împreună). Ales, rândul spune câte
+  piese are; „Fă construcția” îl face ca pe cele gata (o construcție nouă, cu numele următor liber), iar „Scoate din ale
+  mele” îl șterge, după „Sigur?”. Un șablon pe care acest Easy 3Draw nu-l poate face are „Fă construcția” oprit și motivul.
+- **Unde e:** motorul, după fișierul construcției (ADR 0344): `SABLOANE_MAX`, `SABLOANE_OCTETI_MAX`, `sablonNou`,
+  `curataSabloane`. Atelierul: tipul `Sablon`, `CHEIE_SABLOANE` (`atelier.sabloane.v1`), `sabloane`, `sablonAles`,
+  `salveazaSabloane` (localStorage și `atelier/sabloane` în baza extensiei, amânat), `citesteSablon`, `faDinSablon`,
+  `salveazaSablonul`, `scoateSablonul`; butonul `#at-c-sablon`, grupul `optgroup[data-ale-mele]` din `#at-cg-fel`,
+  `#at-cg-scoate` cu întrebarea lui, ramura șablonului în `infoGata`; citirea la pornire, din cele două stocări.
+- **Probele:** unitare, `trenulet.sabloane.mele.test.ts` (5, scrise întâi); în browser, `trenulet.sabloaneMele.spec.ts` (2)
+  și pasul în engleză din `trenulet.spec.ts`.
+- **Otrăvurile:** `3.Yd.py`: 8 / 8 în motor, 8 / 8 în browser, plus martorul scăpat. Ancorele A05 și A20 din `3.Ci.py`
+  ajunseseră ambigue (`faDinSablon` are aceleași rânduri ca `faConstructiaGata`): lungite cu rândul de dinainte, rulate din nou,
+  prinse.
+- **Easy 3Draw 18.72.0.** Versiunea următoare: 18.73.0.
+- **Ce mai e deschis:** cu 3.Yd, ADR 0346 are toate feliile; pinionul de 14 doar dacă îl cere owner-ul. Un șablon nu se
+  redenumește și nu-și schimbă locul (se scoate și se pune din nou).
+
+### Reguli și capcane (3.Yd)
+
+- **Un șablon e citit abia la „Fă construcția”, nu la pornire:** un șablon dintr-o versiune mai nouă rămâne în listă, cu
+  motivul arătat, ca omul să nu-l piardă la o întoarcere a extensiei. `curataSabloane` judecă doar forma intrării (fișierul
+  text, mărimea), nu conținutul.
+- **Două funcții ale atelierului au rânduri la fel** (`faDinSablon` și `faConstructiaGata`: `constructii.push(c);
+  treciPe(c);` și mesajul „e în model”): o ancoră de otravă pe ele cere și rândul de dinainte. După o felie care copiază
+  rânduri, `otravuri.py … verifica` pe listele vechi.
+- **Obiectele motorului vin din alt context (vm):** o probă unitară care le compară cu `deepEqual` le copiază întâi (JSON).
+
+## 3.Cg-3, gata (12.12, în cloud): „ar cădea”, stabilitatea în verificarea din „Modelul” (ADR 0347)
+
+- **De ce felia aceasta:** candidata recomandată din propunerea liniei după 3.Yd (ce lăsa deschis 3.Cg-2, la „Ce nu face”),
+  pornită de sesiunea principală la cuvântul owner-ului din 12.12, cu alegerile liniei: fiecare bucată singură, semnul
+  galben, doar avertisment.
+- **Ce face:** o bucată (o piesă, cu piesele prinse de ea) care stă doar pe alte piese, fără prindere, ar cădea când centrul
+  ei de greutate, văzut de sus, iese cu mai mult de 0,05 mm din învelitoarea contactelor ei: semnul „ar cădea” galben,
+  vălul și conturul galben în vedere, rândul piesei („Ar cădea de pe X: …” sau, prinsă de altele, „Ar cădea, cu piesele de
+  care e prinsă: …”) în locul lui „Stă pe …”, numărul în rezumat. Centrul e al lemnului, din plase, cântărit cu volumul.
+- **Unde e:** motorul, lângă `stePe`: `poligonComun` și `ariePoligon` (din `arieComuna`), `laCota`, `sprijinPe`,
+  `centruPlasa`, `invelitoare`, `inafaraInvelitoare`; în `verificaModel`, `peMasa`, `cheiePe` (comună lui `memoPe` și
+  `memoSprijin`) și judecata de la capăt. Atelierul: `StareM.cade`, `sprijine` (ținerea de minte), `semnM` („cade”), vălul,
+  rândul `data-stare="cade"`, rezumatul, semnul, textul de ajutor.
+- **Probele:** unitare, `trenulet.verificare.cade.test.ts` (9, scrise întâi; a șaptea, scara, adăugată după otrava M12); în
+  browser, `trenulet.verificare.spec.ts` (+2) și textul de ajutor în engleză (`trenulet.spec.ts`).
+- **Otrăvurile:** `3.Cg-3.py`: 12 / 12 în motor, 8 / 8 în browser, plus martorul scăpat. 15 ancore din `3.Cg.py`,
+  `3.Cg-2.py` și `3.Cg-en.py`, rămase VOID pe liniile schimbate, mutate pe codul nou și rulate din nou, prinse.
+- **Easy 3Draw 18.73.0.** Versiunea următoare: 18.74.0.
+- **Ce mai e deschis:** greutatea de deasupra (o felie a ei, dacă o cere owner-ul) și bucățile de pe masă care s-ar răsturna
+  (aceeași judecată, cu fața de jos pe masă). Candidatele 2 și 3 din propunere (redenumirea și ordinea șabloanelor, fișierul
+  direct ca șablon), la cuvântul owner-ului.
+
+### Reguli și capcane (3.Cg-3)
+
+- **Socoteala pe toate perechile de fețe e scumpă:** `stePe` se oprește la primul milimetru pătrat, dar sprijinul cere toate
+  părțile comune (~5 000 de decupări pe o pereche de cărămizi; prima variantă: 5,2 s pe turnul de 30). Fețele vin acum
+  sortate după cotă, iar sprijinul se ține minte pe pereche (`memoSprijin`). O socoteală nouă pe perechi de fețe folosește
+  `laCota`, nu bucla dublă.
+- **Fețele unei cutii stau toate la aceeași cotă:** o otravă care strică ordinea fețelor scapă pe probe doar cu cutii. Proba
+  scării (trei trepte, scrise înaltă, joasă, mijlocie) o prinde.
+- **Ținerea de minte a sprijinului e față de locul piesei de deasupra:** cheia (`cheiePe`) are rotirea ei, deci doar mutarea
+  diferă; sprijinul se scade din mutarea ei la scriere și se adună la citire.
+- **„Fiecare bucată singură” e în probă:** o cutie grea pe capătul unei console care stă singură nu o face să cadă; o felie
+  care ar aduna greutatea de deasupra schimbă proba aceea.
+
+## 3.Yd-2, gata (12.12, în cloud): „Redenumește” și ↑ / ↓ în „Ale mele” (ADR 0346 §4)
+
+- **De ce felia aceasta:** candidata 2 din propunerea liniei după 3.Yd, acceptată de owner cu „mergem cu recomandarile
+  tale” (12.12, în sesiunea principală), înaintea tipăririlor: o felie mică de interfață nu depinde de ele. Până acum, ca
+  să schimbi numele sau locul unui șablon, îl scoteai și îl puneai din nou.
+- **Ce face:** cu un șablon din „Ale mele” ales, „Redenumește” deschide câmpul „Numele” (Enter sau „Gata” îl scrie, primul
+  nume liber printre ale celorlalte; unul gol se refuză; Escape îl închide), iar ↑ și ↓ îl mută cu un loc, oprite la capete.
+  Fișierul șablonului nu se rescrie; „Fă construcția” ia numele din listă.
+- **Unde e:** motorul, lângă `sablonNou`: `redenumesteSablon`, `mutaSablon`. Atelierul: butoanele `#at-cg-redenumeste`,
+  `#at-cg-sus`, `#at-cg-jos` și rândul `#at-cg-nume-rand` (`#at-cg-nume`, `#at-cg-nume-da`) din „Construcții gata”, cu
+  `locMea` în `editorModel`; `redenumesteSablonul`, `mutaSablonul`.
+- **Probele:** unitare, +4 în `trenulet.sabloane.mele.test.ts` (scrise întâi); în browser, +1 în
+  `trenulet.sabloaneMele.spec.ts` și pasul în engleză din `trenulet.spec.ts`.
+- **Otrăvurile:** `3.Yd-2.py`: 10 / 10 în motor, 13 / 13 în browser, plus martorul scăpat. Ancora A04 din `3.Yd.py` ajunsese
+  dublă (aceeași linie e acum și în redenumire): lungită cu rândul de după, rulată din nou, prinsă.
+- **Easy 3Draw 18.74.0.** Versiunea următoare: 18.75.0.
+- **ADR 0345, acceptat în aceeași seară:** owner-ul a răspuns „mergem cu recomandarile tale si la cele vechi” (transmis de
+  sesiunea principală), deci alegerile macaralei pe șenile (scobitura ca fel de prindere, lungimile 8, 11, 14, 17, pinionul
+  de 10 dinți, stâlpul pe rândul W − 2, lățimea 6–10) sunt hotărâte; scrise în ADR, în commit-ul acestei felii.
+- **Ce mai e deschis:** candidata 3 din propunere, „Deschide un fișier… ca șablon” (o completare a lui ADR 0344, 18.75.0),
+  pornită după aceasta, tot la cuvântul owner-ului din 12.12.
+
+### Reguli și capcane (3.Yd-2)
+
+- **În Chromium, `select()` mută singur focusul în câmp:** o otravă care scoate doar `focus()` după `select()` e
+  echivalentă. Proba cere și selecția (`selectionStart`, `selectionEnd`), iar otrăvurile scot `select()` și ambele.
+- **După o felie care copiază o linie a atelierului**, o ancoră veche poate ajunge dublă (A04 din `3.Yd.py`):
+  `otravuri.py … verifica` pe listele vechi, comparat cu commit-ul de dinainte, ca să nu se amestece cu ancorele pierdute
+  mai demult.
+
+## 3.Cx-3, gata (12.12, în cloud): „Deschide un fișier… ca șablon” (ADR 0344)
+
+- **De ce felia aceasta:** candidata 3 din propunerea liniei după 3.Yd, la același „mergem cu recomandarile tale” al
+  owner-ului (12.12), după 3.Yd-2. Până acum, un fișier ajungea în „Ale mele” doar deschis ca o construcție nouă și salvat
+  ca șablon.
+- **Ce face:** în „Construcții gata”, „Deschide un fișier… ca șablon” pune un fișier de construcție direct în „Ale mele”,
+  ales, fără o construcție nouă: piesele pe care atelierul nu le poate face rămân afară, spuse; numele, din fișier sau din
+  numele fișierului; un fișier rău sau lista plină nu schimbă nimic, cu motivul.
+- **Unde e:** motorul, lângă `mutaSablon`: `sablonDinFisier`. Atelierul: `#at-cg-deschide` și `#at-cg-fisier` la capătul lui
+  „Construcții gata”, `deschideCaSablon`; mesajele comune `sariteFisier` (și pentru „Deschide un fișier…”) și `motivSablon`
+  (și pentru „Salvează ca șablon”).
+- **Probele:** unitare, `trenulet.sabloane.fisier.test.ts` (5, scrise întâi); în browser, +1 în
+  `trenulet.sabloaneMele.spec.ts` (primul fișier prin fereastra de alegere a butonului) și pasul în engleză.
+- **Otrăvurile:** `3.Cx-3.py`: 9 / 9 în motor, 8 / 8 în browser, plus martorul scăpat. Ancorele A02, A04 și A09 din `3.Cx.py`
+  (mesajul pieselor rămase afară, scos în `sariteFisier`; golirea câmpului, acum în două locuri), mutate pe codul nou și
+  rulate din nou, prinse.
+- **Easy 3Draw 18.75.0.** Versiunea următoare: 18.76.0.
+- **Ce mai e deschis:** din propunerea de după 3.Yd, nimic; tipăririle din coada owner-ului (reglajele care ies din ele vin
+  în motor, separat).
+
+### Reguli și capcane (3.Cx-3)
+
+- **Un buton care deschide un câmp de fișier se probează prin fereastra de alegere** (`page.waitForEvent('filechooser')`,
+  apoi `element()`): `setInputFiles` direct pe câmp nu vede un buton legat de alt câmp.
+
+## 3.Cg-4, gata (13.12, în cloud): „se răstoarnă” de pe masă (completarea lui ADR 0347)
+
+- **De ce felia aceasta:** propusă de linie după 3.Cx-3 (cu greutatea de deasupra și pinionul de 14 la macara, pe care
+  sesiunea principală le duce owner-ului ca propuneri) și pornită de sesiunea principală la cuvântul owner-ului din 12.12.
+  Până acum, verificarea nu judeca bucățile de pe masă: un braț lung prins de o cărămidă de pe masă nu era spus.
+- **Ce face:** în „Modelul”, starea „se răstoarnă”: o bucată de pe masă al cărei centru de greutate iese din locul pe care
+  stă pe masă (vârfurile care ating masa, cu piesele pe care se mai sprijină) și care nu se oprește aplecată cu cel mult 15°
+  pe alt loc. Semnul galben, vălul, rândul, rezumatul, textul de ajutor. Placa „Brațului de macara” crește cât să stea
+  macaraua (4 × n sub brațul fix, n × n sub cabina rotitoare), cu propoziția plăcii în textul construcției.
+- **De ce 15°:** bărcile stau pe elice și se apleacă pe prora (cel mult 12,8°, la cea de 8 cu elicea de 48 și 5 palete);
+  macaraua pe șenile se clatină sub un milimetru; o macara cu brațul lung și jos cade cu 17°–68°. Alternativele, în ADR.
+- **Unde e:** motorul, în `verificaModel`: `centruGrup`, `sprijinPeJ`, `stePeJ`, `josRotit`, `varfuriPeMasa`, `seAsaza`,
+  `INCLINARE_MAX`; al cincilea argument, `memoMasa`. Placa: ramura „macara” din `constructieGata`. Atelierul:
+  `StareM.rastoarna`, `semnM`, vălul, rândul `data-stare="rastoarna"`, rezumatul, harta `peMasa`.
+- **Probele:** unitare, `trenulet.verificare.rastoarna.test.ts` (7) și `trenulet.sabloane.placa.test.ts` (4), scrise întâi;
+  `buna` din cele cinci probe ale construcțiilor gata cere acum și `cade` și `rastoarna` false. În browser, +2 în
+  `trenulet.verificare.spec.ts`; textul de ajutor în ambele limbi; textul macaralei 4 / 9 / 0° (placa de 4 × 5); baza din
+  `trenulet.alipire.spec.ts` (și din `trenulet.intoarcere.spec.ts`) cu o cărămidă prinsă pe colț se răstoarnă acum.
+- **Otrăvurile:** `3.Cg-4.py`, 26 / 26 (11 în motor, 7 la placă, 8 în browser), plus martorul scăpat. M03, M08 și M11 au
+  scăpat întâi: așezarea reface singură vârfurile, iar în probe fiecare bucată se înclina o dată; prinse după locul ținut
+  minte al unei piese rotite și după leagăn (o prismă care se înclină de două ori). 20 de ancore din `3.Cg.py`,
+  `3.Cg-2.py`, `3.Cg-3.py`, `3.Cg-en.py` și `3.Yc.py`, mutate pe codul nou și rulate din nou: prinse.
+- **Easy 3Draw 18.76.0.** Versiunea următoare: 18.77.0.
+- **Ce mai e deschis:** greutatea de deasupra și pinionul de 14 la macara (propuneri, la owner); așezarea pe piesele vecine,
+  nu doar pe masă.
+
+### Reguli și capcane (3.Cg-4)
+
+- **O construcție gata nouă se probează și pe masă:** `buna` cere `rastoarna` false; o placă prea mică se mărește în
+  șablon, nu se ascunde avertismentul.
+- **Piesele prinse de o placă țin minte numărul știftului, nu locul:** o probă care schimbă mărimea plăcii (de pildă
+  `cuPlaca` din `trenulet.sabloane.placa.test.ts`) caută știftul de la același loc pe placa nouă, altfel piesa sare pe alt
+  știft, fără nicio eroare.
+- **Așezarea se uită doar la masă:** o probă cu o piesă vecină la câțiva milimetri sub braț o socotește trecută.
+- **O regulă care se repetă se probează pe un caz care se repetă:** o înclinare singură nu deosebește rotirea bună de una
+  întoarsă și nici centrul rotit de cel nerotit; leagănul din `trenulet.verificare.rastoarna.test.ts` se înclină de două
+  ori. La fel, o ținere de minte se probează pe o piesă rotită, nu doar mutată.

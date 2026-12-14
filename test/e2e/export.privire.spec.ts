@@ -211,6 +211,20 @@ test.describe('pe telefonul culcat', () => {
     await expect(page.locator('[data-formate] [data-card]')).toHaveCount(6);
     expect(await tinteMici(page, 44, '[data-formate] [data-card]'), 'cartonașele, pe telefonul culcat').toEqual([]);
   });
+  // Banda listei (felia 28.8↑x, rămasă din 28.8↑l): rândurile aveau 38 px, iar „Automată / A mea” 40 px, parțial acoperite.
+  // Fiecare țintă a benzii, adusă în ecran, are cel puțin 44 px pe fiecare latură și se lovește în centrul ei, în ambele ordini.
+  test('la 640 × 360: fiecare țintă a benzii listei are cel puțin 44 px și se lovește în centrul ei, și cu ordinea mea', async ({ page }) => {
+    await deschide(page);
+    const banda = page.locator('[data-lista] button');
+    expect(await banda.count(), 'țintele benzii').toBeGreaterThanOrEqual(5);
+    expect(await tinteBanda(page), 'în ordinea automată').toEqual([]);
+    await page.locator('[data-ordine="a-mea"]').tap();
+    await expect(page.locator('[data-ordine="inapoi"]')).toBeVisible();
+    await expect(page.locator('[data-lista] [data-sus]')).toHaveCount(2);
+    expect(await tinteBanda(page), 'în ordinea mea').toEqual([]);
+    expect((await page.locator('[data-fise]').boundingBox())?.height ?? 0, 'înălțimea fișelor, în ordinea mea').toBeGreaterThanOrEqual(360 / 3);
+    expect(await ceIese(page), 'în ordinea mea').toEqual([]);
+  });
 });
 
 /**
@@ -240,6 +254,37 @@ function tinteMici(page: Page, minim: number, doar?: string): Promise<string[]> 
     }
     return rau;
   }, [minim, doar] as const);
+}
+
+/**
+ * Țintele benzii listei (telefonul culcat, 28.8↑x): banda se derulează pe orizontală, deci fiecare țintă e adusă întâi în
+ * ecran (`scrollIntoView` pe bandă), apoi i se măsoară lățimea și înălțimea (cel puțin 44 px) și ce lovește centrul ei. Un
+ * buton oprit (săgeata de sus a primului rând) e tot o țintă: are aceeași mărime ca perechea lui.
+ */
+async function tinteBanda(page: Page): Promise<string[]> {
+  const n = await page.locator('[data-lista] button').count();
+  const rau: string[] = [];
+  for (let k = 0; k < n; k++) {
+    rau.push(...await page.locator('[data-lista] button').nth(k).evaluate((e) => {
+      // Ce nu se vede (nota prescurtată, cu „Mai mult”, nu stă pe bandă) nu e o țintă.
+      if (e.getClientRects().length === 0 || getComputedStyle(e).visibility === 'hidden') return [];
+      e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const r = e.getBoundingClientRect(), d = e instanceof HTMLElement ? e.dataset : {};
+      const nume = `${e.tagName.toLowerCase()}${[...e.classList].map((x) => `.${x}`).join('')}${Object.entries(d).map(([c, x]) => `[${c}=${x ?? ''}]`).join('')}`;
+      const iese: string[] = [];
+      if (r.height < 43.5) iese.push(`${nume}: ${String(Math.round(r.height))} px`);
+      if (r.width < 43.5) iese.push(`${nume}: ${String(Math.round(r.width))} px lățime`);
+      // Întreagă în bandă și în ecran: o țintă tăiată de marginea benzii e acoperită pe o parte.
+      const b = e.closest('[data-lista]')?.getBoundingClientRect();
+      if (b && (r.top < b.top - 0.5 || r.bottom > b.bottom + 0.5 || r.left < Math.max(b.left, 0) - 0.5 || r.right > Math.min(b.right, innerWidth) + 0.5)) {
+        iese.push(`${nume}: tăiată de bandă (${[r.top, r.bottom, r.left, r.right].map((x) => String(Math.round(x))).join(', ')} față de ${[b.top, b.bottom, b.left, b.right].map((x) => String(Math.round(x))).join(', ')})`);
+      }
+      const lovit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!lovit || !e.contains(lovit)) iese.push(`${nume}: nelovit (${lovit ? lovit.tagName.toLowerCase() + [...lovit.classList].map((x) => `.${x}`).join('') : 'nimic'})`);
+      return iese;
+    }));
+  }
+  return rau;
 }
 
 test.describe('în Atelier, cu densitatea mare', () => {

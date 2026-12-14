@@ -14,7 +14,7 @@
  * articol) cu `p:path` (extensia de producție, ca la Bambu Studio și OrcaSlicer) ia obiectul din partea de model arătată, nu
  * din cea principală; numărul instanțelor are un plafon (`INSTANTE_MAXIME`).
  */
-import { OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
+import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
 
 /** Unitățile 3MF, în mm. */
@@ -48,13 +48,13 @@ function atribute(text: string): Map<string, string> {
 /** O matrice 3MF (12 numere finite), null fără atribut; `undefined`: scrisă greșit. */
 function matrice(s: string | undefined): Float64Array | null | undefined {
   if (s === undefined) return null;
-  const v = s.trim().split(/\s+/).map(Number);
+  const v = s.trim().split(/\s+/).map(numarZecimal);
   return v.length === 12 && v.every((x) => Number.isFinite(x)) ? Float64Array.from(v) : undefined;
 }
 
 /** Un număr al unui vârf: zecimal, finit; un text gol sau stricat nu e 0. */
 function numar(s: string | undefined): number {
-  return s === undefined || s.trim() === '' ? Number.NaN : Number(s);
+  return numarZecimal(s?.trim() ?? '');
 }
 
 /** Calea unei părți a arhivei, cum o caută cititorul: fără „/” în față, cu litere mici. */
@@ -131,12 +131,14 @@ function parteModel(octeti: Uint8Array, cale: string): Parte | 'format' {
 /**
  * Rețeaua canonică a părții de model a unui 3MF (octeții XML), sau motivul refuzului. `parti`: celelalte părți de model ale
  * arhivei, după cale (`caleParte`), pentru componentele cu `p:path` (extensia de producție: Bambu Studio, OrcaSlicer, felia
- * 20.1↑e-2); o parte se citește doar dacă e arătată, iar unitatea ei trebuie să fie a părții principale.
+ * 20.1↑e-2); o parte se citește doar dacă e arătată, iar unitatea ei trebuie să fie a părții principale. `calePrincipala`:
+ * calea părții principale în arhivă, ca un `p:path` spre ea s-o găsească (felia 20.1↑e-3).
  */
-export function citeste3mf(octeti: Uint8Array, plafoane: PlafoaneModel = {}, parti: Readonly<Record<string, Uint8Array>> = {}): ModelCitit {
+export function citeste3mf(octeti: Uint8Array, plafoane: PlafoaneModel = {}, parti: Readonly<Record<string, Uint8Array>> = {},
+  calePrincipala?: string): ModelCitit {
   const maxim = plafoane.triunghiuriMaxime ?? TRIUNGHIURI_MAXIME;
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
-  const PRINCIPALA = '\u0000';
+  const PRINCIPALA = calePrincipala === undefined ? '\u0000' : caleParte(calePrincipala);
   const principala = parteModel(octeti, PRINCIPALA);
   if (principala === 'format' || !Object.hasOwn(UNITATI_3MF, principala.unitate)) return { ok: false, motiv: 'format' };
   const citite = new Map<string, Parte | 'format'>([[PRINCIPALA, principala]]);

@@ -23,6 +23,9 @@ o('T05', T, "  if (forme.length !== 1 || !foaie || c.alese.length < 3) return [.
 o('T06', T, "  if (!b || b.curba || b.anvelopa) return [...piese];", "  if (!b || b.curba) return [...piese];", 'txt', 'un text deja în anvelopă primește a doua anvelopă')
 o('I01', I, "  for (const g of drept.glife) {\n    for (const c of g.cai) {\n      const b = cutieContur(c);", "  for (const g of drept.glife.slice(0, 1)) {\n    for (const c of g.cai) {\n      const b = cutieContur(c);", 'txt', 'cutia, doar din prima literă')
 o('I02', I, "  const H = hartaGhiduri(jos, sus, k, a.ghidare);", "  const H = hartaGhiduri(jos, sus, k, 'lungime');", 'txt', 'ghidarea blocului ignorată la reașezare')
+# 10.6↑b-2: un contur sărit de conversie face textul vectori.
+o('S01', T, " || conturSarit(vechi.radacina, nou.radacina)) return [...piese];", ") return [...piese];", 'txt', 'un contur sărit lasă textul text, cu o literă dreaptă')
+o('S02', T, "    if (!g || JSON.stringify(g) === JSON.stringify(f)) return true;", "    if (!g) return true;", 'txt', 'conturul sărit nu se vede (doar unul lipsă)')
 o('I03', I, "      const v = anvelopaContur(c as Contur, H, a.toleranta, st);", "      const v = anvelopaContur(c as Contur, H, 1, st);", 'txt', 'toleranța blocului ignorată la reașezare')
 o('B01', B, "      ...(anvelopa ? { anvelopa } : {}),", "", 'txt', 'scalarea uniformă nu crește ghidurile')
 o('B02', B, "export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !b.anvelopa && !((b.aldin ?? 0) > 0);", "export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !((b.aldin ?? 0) > 0);", 'txt', 'un text în anvelopă rămâne text la scalarea neuniformă')

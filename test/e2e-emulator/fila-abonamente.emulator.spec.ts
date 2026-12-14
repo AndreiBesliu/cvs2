@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CATALOG_PORNIRE } from '../../shared/abonamente.ts';
 
 /**
  * Fila Abonamente din `/admin` (ADR 0400 §G 25, felia 29.A↑d), pe emulatoare, prin callable-ul `administreazaAbonamentele`
@@ -170,6 +171,75 @@ test('o capabilitate scoasă dintr-un nivel cu abonați cere confirmarea, cu num
   await page.locator('[data-ab="confirma-da"]').click();
   await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);
   await expect(nivel(page, 'pro').locator('[data-cap="cloud"]')).not.toBeChecked();
+});
+
+test('diferit de catalog (ADR 0400 §G 23, felia 29.A↑f-7): ce e în Stripe și nu e în catalog se vede în filă; „Lasă” îl ascunde', async ({ page }) => {
+  test.setTimeout(120_000);
+  await scrie('abonamente/catalog', {
+    ...CATALOG_PORNIRE, versiune: 1,
+    niveluri: CATALOG_PORNIRE.niveluri.map((n) => ({
+      ...n, stripeProdus: `prod_${n.id}`,
+      preturi: { luna: { ...n.preturi.luna, stripe: `price_${n.id}luna` }, an: { ...n.preturi.an, stripe: `price_${n.id}an` } },
+    })),
+  });
+  const copie = (id: string, d: Record<string, unknown>) => scrie(`stripeObiecte/${id}`, {
+    id, activ: true, sters: false, alNostru: false, produs: null, suma: null, moneda: null, interval: null, la: Date.now(), lasat: false, ...d,
+  });
+  await copie('price_mana', { fel: 'pret', produs: 'prod_pro', suma: 2490, moneda: 'eur', interval: 'luna' });
+  await copie('VARA', { fel: 'cupon' });
+  await copie('VECHI', { fel: 'cupon', lasat: true });
+  await copie('price_nou', { fel: 'pret', produs: 'prod_pro', alNostru: true });
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="abonamente"]').first().click();
+  const dif = page.locator('[data-ab="diferente"]');
+  await expect(dif.locator('h3')).toHaveText('Diferit de catalog în Stripe (2)', LENT);
+  await expect(dif.locator('[data-id="price_mana"] span')).toHaveText('Un preț făcut în Stripe pe nivelul pro: 24,90 EUR, lunar; catalogul nu-l ține.');
+  await expect(dif.locator('[data-id="VARA"] span')).toHaveText('Un cupon făcut în Stripe, din afara catalogului.');
+  await expect(dif.locator('[data-id="VECHI"], [data-id="price_nou"]')).toHaveCount(0);
+  await dif.locator('[data-id="VARA"] [data-ab="lasa"]').click();
+  await expect(dif.locator('h3')).toHaveText('Diferit de catalog în Stripe (1)', LENT);
+  await expect(dif.locator('[data-id="VARA"]')).toHaveCount(0);
+});
+
+test('„Ia-l în catalog” (ADR 0400 §G 23, felia 29.A↑f-8): prețul făcut în Stripe devine prețul nivelului, după confirmare', async ({ page }) => {
+  test.setTimeout(120_000);
+  await scrie('abonamente/catalog', {
+    ...CATALOG_PORNIRE, versiune: 1,
+    niveluri: CATALOG_PORNIRE.niveluri.map((n) => ({
+      ...n, stripeProdus: `prod_${n.id}`,
+      preturi: { luna: { ...n.preturi.luna, stripe: `price_${n.id}luna` }, an: { ...n.preturi.an, stripe: `price_${n.id}an` } },
+    })),
+  });
+  const copie = (id: string, d: Record<string, unknown>) => scrie(`stripeObiecte/${id}`, {
+    id, activ: true, sters: false, alNostru: false, produs: null, suma: null, moneda: null, interval: null, la: Date.now(), lasat: false, ...d,
+  });
+  await copie('price_mana', { fel: 'pret', produs: 'prod_pro', suma: 2490, moneda: 'eur', interval: 'luna' });
+  await copie('price_usd', { fel: 'pret', produs: 'prod_pro', suma: 2490, moneda: 'usd', interval: 'luna' });
+  await copie('VARA', { fel: 'cupon' });
+  await intraCuRolul(page, 'owner');
+  await page.locator('[data-fila="abonamente"]').first().click();
+  const dif = page.locator('[data-ab="diferente"]');
+  await expect(dif.locator('h3')).toHaveText('Diferit de catalog în Stripe (3)', LENT);
+  // Doar prețul în euro se poate lua; cel în dolari își spune motivul; cuponul are doar „Lasă”.
+  await expect(dif.locator('[data-id="price_usd"] [data-ab="ia"]')).toHaveCount(0);
+  await expect(dif.locator('[data-id="price_usd"] [data-ab="nu-se-ia"]')).toHaveText('Nu se poate lua în catalog: prețul nu e în euro.');
+  await expect(dif.locator('[data-id="VARA"] [data-ab="ia"]')).toHaveCount(0);
+  // Cu o schimbare nesalvată în formular, „Ia-l în catalog” e oprit.
+  const luna = nivel(page, 'pro').locator('[data-camp="luna"]');
+  await expect(luna).toHaveValue('19,99');
+  await luna.fill('21');
+  await expect(dif.locator('[data-id="price_mana"] [data-ab="ia"]')).toBeDisabled();
+  await page.locator('[data-ab="renunta"]').click();
+  await dif.locator('[data-id="price_mana"] [data-ab="ia"]').click();
+  await expect(dif.locator('[data-ab="ia-confirmare"]')).toHaveText(
+    'Prețul lunar al nivelului pro devine 24,90 EUR, cu prețul acesta din Stripe. Prețul de acum se arhivează în Stripe; abonații de acum rămân pe prețul lor.',
+  );
+  await dif.locator('[data-ab="ia-da"]').click();
+  await expect(page.locator('[data-ab="gata"]')).toContainText('versiunea 2', LENT);
+  await expect(luna).toHaveValue('24,90');
+  await expect(dif.locator('h3')).toHaveText('Diferit de catalog în Stripe (2)');
+  await expect(dif.locator('[data-id="price_mana"]')).toHaveCount(0);
+  await expect(page.locator('[data-ab="istoric"] [data-versiune]').first()).toHaveAttribute('data-versiune', '2');
 });
 
 test('un rol cu „Abonamente: administrează” vede fila; unul doar cu erori, nu', async ({ page, browser }) => {

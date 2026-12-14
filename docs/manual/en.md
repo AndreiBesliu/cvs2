@@ -67,8 +67,8 @@ them in the same window before **Keep**.
 
 - The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…).
 - **On the sheet**: **Snap** and **Grid**, with their names, in the top left corner (with the grid step next to them while
-  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. Two
-  fingers move and zoom the sheet.
+  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. The fitted
+  sheet sits, with its rulers, beside Snap and Grid, not under them. Two fingers move and zoom the sheet.
 - The **top bar** has Undo and Redo with their names, then **Import** and **Export**. The bar extension
   (alignment, mirroring, copying, offset, boolean, 3D) sits below it, over several rows when it does not fit.
 - The **panels** sit together on the right: **Properties** on top, **On the sheet** below.
@@ -735,8 +735,9 @@ not chosen, the right click chooses it first; on empty space, the selection stay
 boolean with two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
 With several sheets, at the end: **Move to** each other sheet and **Move to a new sheet** (see [Sheets](#foile)).
 
-The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click outside it, on the
-wheel or after a command has run. In the 3D view, a right click does not open the menu.
+The menu opens next to the click and floats over the bars and panels, so it shows all its rows; it scrolls only when it is
+taller than the window. The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click
+outside it, on the wheel or after a command has run. In the 3D view, a right click does not open the menu.
 
 ## Nodes
 %% capitol: noduri
@@ -1093,8 +1094,8 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
-It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
-called **3D relief**) or finishing only.
+It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing), as for a
+relief, or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
@@ -1250,6 +1251,16 @@ of angle α follows slopes up to 90° − α / 2; a ball, bull nose or flat bit 
 that gets cut: an empty part of the relief is the zero plane, so the wall down to it shows. Below, **Steepest slope**, **Filled
 area** (of the cells covered by at least one visible layer) and, with a limit, how much is **Over the limit**. The choice stays in
 this browser, for all projects; it changes nothing in the project or in what is cut.
+
+**Surface, volume and weight:** also in the **Relief** section, figures for a quote, for **The whole relief** (the visible
+layers, composited) or, under **For**, for one visible layer measured on its own (its gaps are the zero plane). **Projected
+area** is that of the filled cells; **Surface area** is that of the surface that gets cut, from the triangles between the cell
+centres; **Piece volume** is the wood above the zero plane; **Wood removed** is how much the finishing takes off from the sheet
+face, over the whole relief rectangle. The sheet face is at the top of the relief or, if the finishing (or roughing) has a zero
+plane, that many mm above it; anything above the face is cut there, and the panel says so. **Weight** is the piece volume times
+the **Density**: from the sheet material, by name (MDF, particleboard, pine, spruce, lime, beech, oak, walnut, acrylic), or typed
+by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. Real wood
+differs from the listed values by up to 15 %, so the weight is an estimate. Nothing here changes the project or what is cut.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
@@ -1591,6 +1602,11 @@ which dimension you are placing without looking for the highlighted icon.
 places the first point of an ordinary measurement. The length of an open path comes from **Dimension the contour's length**,
 in the right-click menu.
 
+**The distance between two shapes:** in Measure, **Shift + click** on a shape (on its contour or inside it), then **Shift +
+click** on another: the smallest distance between their contours, with its line on the canvas. If one of them has an outside
+profile and the distance is smaller than its cutter (the larger one, if both have one), the measurement says “Below cutter T1
+Ø6”: the cutter does not fit between them. Esc or an ordinary click clears it; nothing stays in the project.
+
 **Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
 the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
 buttons, for horizontal, vertical and aligned dimensions: **Align dimensions** puts each line at the same distance from its
@@ -1694,7 +1710,14 @@ account, the settings stay only in this browser, as before.
 - **Behaviour:** whether new dimensions are linked to shapes, which type the tool starts with (Automatic or the last used),
   what comes after a dimension (the Dimensions tool stays or back to Select), whether dimensions show on the canvas (hidden,
   they show only with the Dimensions tool), the neighbouring sheets' dimensions (faded or hidden), below how many screen
-  pixels the numbers hide and the dimensions' colour (the theme's or chosen).
+  pixels the numbers hide and the dimensions' colour (the theme's or chosen). **Operation notes on the canvas** (off by
+  default) write above each part what the machine does to it and how deep, for example “V-carve 3 mm” or “Outside through”
+  (a cut at least as deep as the sheet). They are read from the operations at every redraw, so they change by themselves with
+  the role; they are not kept in the project and are not exported. **Numbered holes on the canvas** (off by default)
+  write once the circles with the same diameter and the same cut, next to the highest of them, with an arrow to it: “4× Ø8
+  through”, “Ø6 deep 5 mm”; a circle without an operation is just “Ø10”. **Select the new dimension after placing it** (off by default):
+  after you place a dimension, the panel switches to it, so you can edit it without another click; not in a chain or a
+  baseline series.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).
@@ -1704,8 +1727,8 @@ account, the settings stay only in this browser, as before.
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
   no fonts; or **Text**, editable in another program, but drawn with its font).
-- **Sheets report:** whether the “With dimensions” tick box in the [sheets report](#raport) starts ticked (unticked by
-  default).
+- **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
+  start ticked (unticked by default).
 
 ## Converting vectors
 %% capitol: conversie
@@ -2708,6 +2731,11 @@ dimension line stays where you put it. A dimension that goes outside the sheet w
 Identical sheets show the first one's dimensions. The tick box starts from Settings › Dimensions › Sheets report (unticked by
 default); the CSV has no dimensions (it is the cut list), and **Print** takes the drawings as you see them.
 
+**With operation notes (N)** shows when a sheet has parts with operations or holes; N counts the notes and the hole groups.
+Ticked, each sheet’s drawing writes above each part what the machine does to it (“Outside 3 mm”, “V-carve through”) and,
+next to the highest circle of each group, the numbered holes (“4× Ø8 through”), as on the canvas, in the export’s dimension
+colour and at the report’s number size. The tick box starts from Settings › Dimensions › Sheets report (unticked by default).
+
 **Download CSV** writes the list to `cncvs2-lista-de-taiere.csv`, in UTF-8, with three tables one under the other: the
 sheets (one row per part, with the sheet, how many times it is cut and how much of it is used), the totals per part and the
 sheets by material. **CSV with `;`** (the default) has the decimal comma, so Excel in Romanian opens it directly; with
@@ -3263,6 +3291,33 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
   “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
   written before the app kept these notes shows only its number.
+- **Projects in your account.** With your account open, the window has the **In my account** section: the projects saved
+  there, with the version and size of each, and the space used out of the account's. Nothing syncs by itself.
+  - **Save to account**, on a project, uploads its current state as a new version of the project in your account (the
+    first time, a new project there). It uploads the document with the card's drawing and only the images, reliefs and 3D
+    models the account doesn't have yet: a relief used by several projects is uploaded once. The account keeps the last
+    10 versions of each project.
+  - **Bring here** brings a project from your account into this browser, as a new project (nothing is overwritten), with
+    the resources not yet here. The brought project is **linked** to the one in your account: “Save to account” then
+    writes the next version there.
+  - The card of a linked project says whether it is **up to date**, **newer here** (you worked since the last save to the
+    account), whether **a newer version is there** (someone worked on another computer), or both.
+  - If the account has a newer version than the one seen here, “Save to account” asks: **Write as new version** (the one
+    there stays in the account's list of versions) or **Bring the one from the account as a new project**. Nothing is
+    merged.
+  - Without the right to write to the account (for instance with an expired plan), the projects there can only be
+    brought here.
+  - **Versions (N)**, on a project in your account, shows the versions kept there, newest first. **Bring as a new
+    project**, on an older one, brings it alongside, as “<name> (version N from the account)”, **not linked** to the
+    account: the project there doesn't change.
+  - **Delete from account** moves the project to the **Account trash**, where it can be **restored** for 30 days; after
+    that it leaves by itself. **Delete for good…**, after a question, removes it from the account at once. The project in
+    the browser stays: saved to the account again, it becomes version 1 there.
+  - How much space each account has for projects is set by the operator (500 MB by default).
+  - **On a phone**, with your account open, the app starts with the projects in your account (if the sheet is empty). A
+    project brought from the account is read-only there (you change it on a computer), and **Send to machine**, on its
+    card, computes the program and takes it to the Machine window, where you connect over WiFi and start. The program is
+    the same as on the computer.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
@@ -3497,5 +3552,7 @@ it, and the app’s interface stays the same.
 | `Alt`, while you drag a handle (Nodes tool) | splits the node's handles; on split ones, joins them again |
 | `Esc` | cancels the shape or path you started, lets go of the chosen node, goes back to Select, closes the 3D view and the windows |
 | `F1` | the manual, at the current chapter |
+| `F6`, `Shift+F6` | moves through the areas of the screen, forward or back: the top menu, the top bar, its extension, the tools (in Workshop), the drawing, the buttons on the board (in Workshop), the selection bar, the panels, the bottom bar; in Machine, the menu and the window. Focus goes to the area's first button; in the drawing, the editing keys work again. An area that isn't shown is skipped |
+| `Shift+F10`, the Menu key | the right-click menu, on the selection (with nothing selected, in the middle of the sheet); the arrow keys move between rows, Enter picks, Esc closes it. In a field, the key stays the field's |
 
 On a Mac, `Ctrl` is `⌘`.

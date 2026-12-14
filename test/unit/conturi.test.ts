@@ -10,19 +10,30 @@ import {
   capabilitatiPlan, curataNume, dreptBun, dreptDin, dreptLaZi, NUME_MAX, permite, ZI_MS, zileRamase, type Drept,
 } from '../../shared/conturi.ts';
 import { planEfectiv, SETARI_IMPLICITE, setariDin } from '../../shared/conturiPlan.ts';
+import { spatiuDin } from '../../shared/proiecteCont.ts';
 
 const T0 = Date.UTC(2026, 10, 1, 10, 0);
 // Fără drept se opresc exportul G-code, senderul și scrierea în cont (ADR 0116 §9, ADR 0300 §7).
 const FARA_OPRITE = CAPABILITATI.filter((c) => c !== 'export-gcode' && c !== 'masina' && c !== 'cloud');
 
-test('setările: implicitele owner-ului (7 zile offline, un an de păstrare); valorile întregi din margini, restul la implicit', () => {
-  assert.deepEqual(SETARI_IMPLICITE, { zileOffline: 7, zilePastrareTichete: 365 });
+test('setările: implicitele owner-ului (7 zile offline, un an de păstrare, 500 MB pentru proiectele din cont); valorile întregi din margini, restul la implicit', () => {
+  assert.deepEqual(SETARI_IMPLICITE, { zileOffline: 7, zilePastrareTichete: 365, spatiuProiecteMb: 500 });
   assert.deepEqual(setariDin(undefined), SETARI_IMPLICITE);
-  assert.deepEqual(setariDin({ zileOffline: 3, zilePastrareTichete: 730 }), { zileOffline: 3, zilePastrareTichete: 730 });
-  assert.deepEqual(setariDin({ zileOffline: 1, zilePastrareTichete: 3650 }), { zileOffline: 1, zilePastrareTichete: 3650 });
-  assert.deepEqual(setariDin({ zileOffline: 0, zilePastrareTichete: 29 }), SETARI_IMPLICITE);
-  assert.deepEqual(setariDin({ zileOffline: 61, zilePastrareTichete: 3651 }), SETARI_IMPLICITE);
-  assert.deepEqual(setariDin({ zileOffline: 2.5, zilePastrareTichete: '400' }), SETARI_IMPLICITE);
+  assert.deepEqual(setariDin({ zileOffline: 3, zilePastrareTichete: 730, spatiuProiecteMb: 2000 }), { zileOffline: 3, zilePastrareTichete: 730, spatiuProiecteMb: 2000 });
+  assert.deepEqual(setariDin({ zileOffline: 1, zilePastrareTichete: 3650, spatiuProiecteMb: 10 }), { zileOffline: 1, zilePastrareTichete: 3650, spatiuProiecteMb: 10 });
+  assert.deepEqual(setariDin({ zileOffline: 0, zilePastrareTichete: 29, spatiuProiecteMb: 9 }), SETARI_IMPLICITE);
+  assert.deepEqual(setariDin({ zileOffline: 61, zilePastrareTichete: 3651, spatiuProiecteMb: 100_001 }), SETARI_IMPLICITE);
+  assert.deepEqual(setariDin({ zileOffline: 2.5, zilePastrareTichete: '400', spatiuProiecteMb: 7.5 }), SETARI_IMPLICITE);
+  // Un document de dinainte de setarea spațiului: celelalte două se citesc, spațiul ia implicitul.
+  assert.deepEqual(setariDin({ zileOffline: 3, zilePastrareTichete: 730 }), { zileOffline: 3, zilePastrareTichete: 730, spatiuProiecteMb: 500 });
+});
+
+test('spațiul proiectelor din cont: serverul proiectelor (`spatiuDin`) citește aceeași setare, în octeți, cu aceleași margini și același implicit', () => {
+  const MB = 1024 * 1024;
+  for (const d of [undefined, {}, { spatiuProiecteMb: 10 }, { spatiuProiecteMb: 2000 }, { spatiuProiecteMb: 100_000 }, { spatiuProiecteMb: 9 },
+    { spatiuProiecteMb: 100_001 }, { spatiuProiecteMb: 7.5 }, { spatiuProiecteMb: '500' }, { zileOffline: 3, zilePastrareTichete: 730 }]) {
+    assert.equal(spatiuDin(d), setariDin(d).spatiuProiecteMb * MB, JSON.stringify(d));
+  }
 });
 
 test('capabilitățile: proba, planul gratuit și personalul au tot; expiratul și dezactivatul, fără exportul G-code, sender și scrierea în cont', () => {

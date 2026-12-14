@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { asezareRelief, cheieDesen, desenePeCheie, desenPentru, imaginiReliefuri, pragFinisare, reliefuriFoaie } from '../../src/app/reliefDesen.ts';
+import { asezareRelief, cheieDesen, desenePeCheie, desenPentru, imaginiReliefuri, planZeroRelief, pragFinisare, reliefuriFoaie } from '../../src/app/reliefDesen.ts';
 import { cuPlafon } from '../../src/app/reliefDesenCalcul.ts';
 import { VERSIUNE_SCHEMA, type Document, type FormaRelief, type Matrice } from '../../src/model/document.ts';
 
@@ -109,6 +109,23 @@ function cuFinisari(): Document {
     foi: [{ id: 'f1', stoc: { latime: 600, inaltime: 400, grosime: 18 }, instante: [{ id: 'i1', piesa: 'p1', x: 0, y: 0, rotire: 0 }] }],
   };
 }
+
+test('planul zero al reliefului (ADR 0310 §6, pentru suprafața și volumul, ADR 0325 §7): al finisării, altfel al degroșării, al elementului', () => {
+  const doc = cuFinisari(), p = doc.piese[0]!;
+  // Fără plan zero scris: vârful la față (lipsă).
+  assert.equal(planZeroRelief(doc, 'p1', 'r1'), undefined);
+  // Finisarea lui r1 cu planul zero la 4; o degroșare a lui r2 la 7; nimic pe r3; altă piesă, nimic.
+  p.operatii[0] = { ...p.operatii[0]!, finisare: { unghi: 0, planZero: 4 } } as never;
+  p.operatii.push({ ...p.operatii[2]!, id: 'o4', tip: 'degrosare', noduri: ['r2'], scula: { numar: 2, diametru: 6 }, finisare: undefined,
+    degrosare: { adaos: 0.5, unghi: 0, planZero: 7 } } as never);
+  assert.equal(planZeroRelief(doc, 'p1', 'r1'), 4);
+  // r2 are o finisare (bila, fără plan zero) și o degroșare la 7: finisarea întâi, deci lipsă.
+  assert.equal(planZeroRelief(doc, 'p1', 'r2'), undefined);
+  p.operatii.splice(2, 1);
+  assert.equal(planZeroRelief(doc, 'p1', 'r2'), 7);
+  assert.equal(planZeroRelief(doc, 'p1', 'r3'), undefined);
+  assert.equal(planZeroRelief(doc, 'p9', 'r1'), undefined);
+});
 
 test('analiza pe planșă (ADR 0325 §6): harta din vedere, pragul după freza finisării (cel mai strâmt V), cheia imaginii', () => {
   const doc = cuFinisari();
