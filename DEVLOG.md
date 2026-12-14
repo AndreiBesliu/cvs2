@@ -20822,6 +20822,16 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑u: insula zoomului din Insule (Model: Claude Opus 5.5)
+
+**Prompt:** răspunsul owner-ului „Da la amândouă” (14.12, seara), adus de sesiunea principală: după Ghidaje, insula
+zoomului din Insule, cu proba întâi; și „ok, continua” al owner-ului.
+**Started:** 14.12, 23:10. **Completed:** 15.12, 00:40.
+
+- **Insulele:** +, − și „Arată toată foaia” pe planșă, jos în dreapta, un rând compact; „Arată toată foaia” iese de jos.
+- **Proba întâi:** `insule.zoom.spec.ts` (8); F6, Măsoară, Atelierul; manualul.
+- **Otrăvurile** 28.1u: OTRAVURI_U. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑t: comutatorul Ghidaje (Model: Claude Opus 5.5)
 
 **Prompt:** răspunsul owner-ului „Da la amândouă” (14.12, seara), adus de sesiunea principală: Ghidajele, apoi insula

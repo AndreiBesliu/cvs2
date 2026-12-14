@@ -1837,6 +1837,10 @@
       "ro": "șablonul aplicat în lot pe 3 nume",
       "en": "the template applied in a batch to 3 names"
     },
+    "399a150aeffb8062": {
+      "ro": "**Insula zoomului din Insule** (ADR 0250, rândul 28.5↑; răspunsul owner-ului din 14.12, „Da la amândouă”). +, − și „Arată toată foaia” pe planșă, în colțul din dreapta-jos, un rând compact, doar iconițe; „Arată toată foaia” iese din bara de jos. Neocolit, ca în Atelier (ocolit, foaia ieșea cu ~15 % mai mică). **Proba întâi:** `insule.zoom.spec.ts` (1280 și 1024 px, fontul lat, ambele limbi, telefonul); F6, Măsoară lângă colț, Atelierul (coloana și numele). **Otrăvurile:** 28.1u, OTRAVURI_U. Pornirea, neschimbată; cu Atelierul 124,0 / 125.",
+      "en": ""
+    },
     "39a3faeb92ce33e6": {
       "ro": "Incrustația cu pereți drepți: locașul, treapta și dopul așezat, desenate din valori",
       "en": "Straight-walled inlay: the pocket, the step and the seated plug, drawn from the values"
@@ -6672,6 +6676,10 @@
     "dea6a053920f407a": {
       "ro": "Problemele verificării ca carduri, în Atelier",
       "en": "The check’s problems as cards, in Atelier"
+    },
+    "def5decfc280080e": {
+      "ro": "Insula zoomului din Insule",
+      "en": ""
     },
     "def68b9cbb49dd16": {
       "ro": "**Alipirea la prinderi în vederea „Modelul” a atelierului Easy 3Draw** (fără mașină; ADR 0284, partea D; răspunsurile owner-ului din 25.11 la cele trei întrebări ale lui 3.Cf, puse în sesiunea liniei: „Alipirea la prinderi”, „Puncte în vederea 3D”, „Da, piesa alipită urmează baza”; în sesiunea cloud a liniei atelierului, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.34.0). Piesa aleasă din model își arată prinderile, ca puncte în vederea 3D și ca numere în editor, pe feluri; una aleasă e ținta, iar piesa următoare („Alipește în model”) se așază cu prinderea ei pe ea, cu prinderea care o întoarce cel mai puțin. **Piesa alipită rămâne legată de bază:** o urmează când baza e mutată sau rotită, în lanț (grindă, ax, roată). Butoanele ei: „Altă prindere”, „Alt loc pe bază”, „Rotește ↻” (în jurul prinderii), „Glisează” (câte 4 mm, doar pe o tijă) și „Desprinde”. Desprinsă, e din nou pe grilă dacă stă drept pe ea; altfel rămâne liberă (mutată în mm, rotită în jurul mijlocului cutiei ei). Baza scoasă lasă piesele pe loc; o piesă schimbată în editor își ține legăturile cât prinderile rămân în același loc al ei. Locul de pe grilă rămâne în date ca loc de rezervă: un model cu o legătură stricată se deschide, iar unul ținut de dinainte, neschimbat. Motorul: `transfGrila`, `transfPrins`, `rezolvaModel`, `potriviriPrindere`, `seGliseaza`, `grilaDinTransf`, `cutieTransf`, `rotitLiber`, `prindereaRamasa`, pure. **Probele:** unitară, scrisă întâi (`trenulet.alipire.test.ts`, 15, pe hârtie), e2e (`trenulet.alipire.spec.ts`, 7 scenarii: scena, judecată prin mărimea modelului; punctul din vedere, atins în mijlocul pânzei) și proba în engleză din cvs2. Pluginul: unitare 283 / 283, e2e 111 / 111. **Otrăvurile:** `3.Cf-1.py`, 132 (motorul 53 / 53 (49 la prima rulare; patru scăpate, prinse după întărirea probei; a cincea, echivalentă, scoasă cu codul ei), atelierul 75 / 75, textele 4 / 4); `3.Cf-1-en.py`, 13 / 13. Listele lui 3.Tu, aduse la zi (30 de ancore mutate), rulate din nou: 30 / 30. Unealta de otrăvuri poate sări build-ul aplicației (`E2E_BUILD = False`) pentru spec-urile care își fac pagina din surse. Doar pachetul extensiei se schimbă (524,4 kB); aplicația, neatinsă. Rămân din 3.Cf: orientarea de mână pe trei axe și pozițiile la jumătate de pas (3.Cf-2)",

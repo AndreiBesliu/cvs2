@@ -18,8 +18,10 @@ celelalte doar iconița.
   **Exportă**;
 - **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul și vederea 3D;
 - în stânga, panoul **Pe foaie**: formele foii, cu piesa și operațiile fiecăreia; în dreapta, panoul **Proprietăți**;
-- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori, „Arată
-  traseul” și „Arată toată foaia”.
+- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori și „Arată
+  traseul”;
+- pe planșă, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**, doar cu
+  iconițele (numele, în sfatul fiecăruia).
 
 Fiecare panou se strânge și se deschide din butonul din colțul lui („Panoul listei”, „Panoul de proprietăți”). Butonul
 „Tema” trece prin temele luminoasă, întunecată și după sistem.
@@ -89,8 +91,8 @@ paletă și în Insule.
 %% capitol: panza
 %% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
-- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și, în
-  [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul
+- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și
+  butoanele **+** și **−** din colțul de jos, din dreapta al planșei; în [Atelier](#atelier), mai mari) schimbă zoomul cu un pas, în jurul
   mijlocului zonei libere dintre panouri.
 - **Deplasare**: tragi cu butonul din mijloc, sau ții Space și tragi.
 - **Două degete** (pe tabletă sau pe un ecran tactil): mută planșa și, depărtate sau apropiate, o măresc sau o micșorează.

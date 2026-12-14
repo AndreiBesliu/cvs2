@@ -6,7 +6,13 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑t GATA pe `wip/28.1e-zoom` (comutatorul Ghidaje; răspunsul owner-ului „Da la amândouă”). 28.1↑o–s
+**STAREA, 14.12: 28.1↑u GATA pe `wip/28.1e-zoom` (insula zoomului din Insule, rândul 28.5↑; răspunsul owner-ului „Da la
+amândouă”). 28.1↑o–t GATA, la porți. Linia n-are altă felie pornită; Clasicul rămâne la owner.**
+- **Capcane văzute în 28.1↑u:** un buton nou pe planșă poate sta peste locul în care o probă dă clic (Măsoară, lângă colțul
+  foii); ocolirea lui de către foaie schimbă scara primei vederi, iar probele care pornesc o tragere la câțiva mm de foaie
+  pot ajunge pe riglă (Cuțitul, la −10 mm). Suita întreagă, înainte de raport.
+
+**STAREA anterioară, 14.12: 28.1↑t GATA pe `wip/28.1e-zoom` (comutatorul Ghidaje; răspunsul owner-ului „Da la amândouă”). 28.1↑o–s
 GATA, la porți. Urmează insula zoomului din Insule (28.5↑, același răspuns); Clasicul rămâne la owner.**
 - **Capcane văzute în 28.1↑t:** desenul și mutarea au ținte ale lipirii diferite (`tinteToate`, `tinte`): o schimbare a
   lipirii se probează pe amândouă. Bara de sus a Insulelor nu mai are loc la 1280 px cu fontul lat când grila e pornită și

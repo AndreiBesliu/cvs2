@@ -667,3 +667,13 @@ dreapta-jos al planșei. A răspuns: **„Da la amândouă”**, cu recomandări
   unul. Ascunse, ghidajele nu se văd pe riglă și pe foaie și **nu se mai lipește nimic de ele** (nici desenul, nici
   mutarea); un ghidaj nou tras din riglă le arată din nou. Alegerea se ține în browser (`cncvs2.ghidaje-ascunse`, cu
   proiectul filei în cheie, ca foaia activă), deci documentul și programul rămân neatinse; pornirea, neschimbată.
+
+- **28.1↑u, 14.12: insula zoomului din Insule (rândul 28.5↑, „Insula zoomului în colțul planșei, cu − și +, în Insule”).**
+  Zona `panza` a Insulelor primește grupul `zoom` al Atelierului (+, −, „Arată toată foaia”), iar „Arată toată foaia” iese
+  din bara de jos (o singură dată pe pagină). **Mai mici:** un rând compact, de bază pentru orice aranjament (`stil.css`),
+  cu butoane de 46 × 36 px, doar iconițe, cu numele în sfat și pentru cititorul de ecran; Atelierul își păstrează coloana
+  mare, cu numele la vedere (`atelier.css`). **Neocolit**, ca zoomul Atelierului (alegerea owner-ului din 12.12, la
+  28.1↑f): ocolit, foaia ar ieși în prima vedere cu ~15 % mai mică (la 1280 × 720, scara 2,03 în loc de ~2,4), ca să nu
+  acopere ~2 % din colțul ei din dreapta-jos; o întrebare pentru owner, cu ocolirea gata de pus (`ocolit: true`). Regiunea
+  `panza` intră în drumul lui F6 și în Insule, după desen. Pornirea, la 0,1 kB, neschimbată (117,0; rândul din date, câteva
+  zeci de octeți); cu Atelierul, 123,9 → 124,0 / 125 (regulile coloanei lui).
