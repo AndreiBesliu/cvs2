@@ -347,7 +347,7 @@ export const roCarcasa = {
   'prop.felii.plan': { one: 'O felie: {grosimi} mm.', few: '{n} felii: {grosimi} mm.', other: '{n} de felii: {grosimi} mm.' },
   'prop.felii.renunta': 'Renunță',
   'prop.felii.taie': 'Taie în felii',
-  'prop.felii.felie': 'O felie a modelului: de la {jos} la {sus} mm (în unitățile lui). Se taie pe placa ei, cu fundul la fundul plăcii.',
+  'prop.felii.felie': 'O felie a modelului: de la {jos} la {sus} mm (în unitățile lui). Se taie pe placa ei, cu fundul la fundul plăcii. Conturul nu se reface după o schimbare a modelului: taie din nou modelul în felii.',
   'prop.felii.motiv.varf': 'Modelul n-are nicio înălțime de feliat.',
   'prop.felii.motiv.grosime': 'Grosimea feliei trebuie să fie un număr peste 0.',
   'prop.felii.motiv.numar': 'Numărul feliilor trebuie să fie un întreg de la 1 în sus.',

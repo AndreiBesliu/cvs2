@@ -897,18 +897,31 @@ export function programDinDocument(
    * vârful e vârful urechii. Așa urechea rămâne cât o cere conturul, nu doar pielea, iar în piesă rămâne cel mult raza minus raza
    * frezei. Fără felie sau fără urechi alese pe un profil exterior, nimic: traseul de azi.
    */
+  const urechiNeocrotite = new Set<number>();
   const urechiFeliei = (f: FinisareFoaie): ObstacolRelief[] => {
     if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];
     const out: ObstacolRelief[] = [];
-    // Insulele feliei: contururile exterioare ale piesei din aceeași instanță (felia 21.C↑h). Culoarul nu intră în ele.
-    const insule = taieturi.flatMap((t, i) => (t.instanta === f.instanta && t.piesa === f.piesa && t.tip === 'profil' && t.latura === 'exterior' ? [i] : []));
-    const contururiInsule = insule.map((i) => conturDe(taieturi[i] as Taietura));
+    // Doar urechile la locuri alese se ocrotesc (ADR 0394, întrebarea 7, a): cu „egale” sau „unde ține”, degroșarea și finisarea
+    // coboară lemnul din jurul conturului la piele, deci urechile rămân cât ea. Spus o dată pe tăietură (recenzia lotului, 6).
+    for (const [i, t] of taieturi.entries()) {
+      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi || puncteAlese(t)) continue;
+      if (urechiNeocrotite.has(i)) continue;
+      urechiNeocrotite.add(i);
+      avertismente.push(`${t.idLume}: pe o felie, degroșarea și finisarea ocolesc doar urechile „alese pe desen”; cu alte locuri, urechile rămân cât pielea de la fund`);
+    }
+    // Insulele feliei (felia 21.C↑h): contururile profilelor ale piesei din aceeași instanță, exterioarele și golurile, citite
+    // par-impar. Culoarul unei urechi nu intră în celelalte insule; ale ei sunt conturul ei exterior și golurile dinăuntrul lui.
+    const contururiPiesei = taieturi.flatMap((t, i) => (
+      t.instanta === f.instanta && t.piesa === f.piesa && t.tip === 'profil' && (t.latura === 'exterior' || t.latura === 'interior') && !esteCaleDeschisa(t.forma)
+        ? [{ i, c: conturDe(t) }] : []));
     for (const [i, t] of taieturi.entries()) {
       if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
       const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];
       if (!pts || bucle.length === 0) continue;
       const raza = t.urechi.latime / 2 + t.scula.diametru / 2 + MARJA_URECHE_FELIE, z = -(grosime - t.urechi.grosime);
       const L = Math.hypot(foaie.stoc.latime, foaie.stoc.inaltime);
+      const proprie = conturDe(t), golurile = (x: Contur): boolean => { const p0 = x.varfuri[0]?.p; return p0 !== undefined && inRegiune(p0, [proprie]); };
+      const altele = contururiPiesei.filter((x) => x.i !== i && !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))).map((x) => x.c);
       for (const q of pts) {
         let c: Punct | undefined, d0 = Infinity;
         for (const b of bucle) {
@@ -917,7 +930,7 @@ export function programDinDocument(
         }
         if (!c) continue;
         const dx = c.x - q.x, dy = c.y - q.y, d = Math.hypot(dx, dy);
-        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, contururiInsule, insule.indexOf(i), L) : 0;
+        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L) : 0;
         out.push(l > 0 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, raza, z } : { x: c.x, y: c.y, raza, z });
       }
     }

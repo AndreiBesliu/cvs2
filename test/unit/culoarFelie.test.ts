@@ -13,21 +13,21 @@ const patrat = (x0: number, y0: number, x1: number, y1: number): Contur => ({
 
 test('fără altă insulă: culoarul merge cât i se cere (L)', () => {
   const A = patrat(0, 0, 20, 20);
-  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A], 0, 300), 300);
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [], 300), 300);
 });
 
 test('o insulă în cale: culoarul se oprește cu discul la cel puțin raza de ea', () => {
   // A = [0, 20]², ureche la (23, 10), spre +x. B începe la x = 50: discul de 7,5 o atinge la 50 − 7,5 = 42,5 de la origine,
   // adică la 19,5 de c; pașii de 0,25 cu marginea de 0,125 opresc culoarul cel mult un pas mai devreme.
   const A = patrat(0, 0, 20, 20), B = patrat(50, -40, 80, 60);
-  const l = lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A, B], 0, 300);
+  const l = lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [B], 300);
   assert.ok(l <= 19.5 - 0.125 + 1e-9 && l >= 19.5 - 0.125 - 0.25 - 1e-9, `${l}`);
 });
 
 test('insula alături, nu în cale: culoarul trece pe lângă ea', () => {
   const A = patrat(0, 0, 20, 20), B = patrat(30, 30, 60, 60);
   // Pe y = 10, discul de 7,5 ajunge cel mult la y = 17,5, sub B (de la y = 30).
-  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A, B], 0, 300), 300);
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [B], 300), 300);
 });
 
 test('insula proprie, concavă: după ce a ieșit, culoarul nu intră înapoi în ea', () => {
@@ -37,11 +37,24 @@ test('insula proprie, concavă: după ce a ieșit, culoarul nu intră înapoi î
     inchis: true,
     varfuri: [[0, 0], [40, 0], [40, 50], [30, 50], [30, 10], [10, 10], [10, 50], [0, 50]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' as const } })),
   };
-  const l = lungimeCuloar({ x: 13, y: 30 }, { x: 1, y: 0 }, 7.5, [U], 0, 300);
+  const l = lungimeCuloar({ x: 13, y: 30 }, { x: 1, y: 0 }, 7.5, U, [], 300);
   assert.ok(l <= 9.5 - 0.125 + 1e-9 && l >= 9.5 - 0.375 - 1e-9, `${l}`);
 });
 
 test('o insulă mai aproape de ureche decât raza: culoarul are lungimea 0 (rămâne doar discul urechii)', () => {
   const A = patrat(0, 0, 20, 20), B = patrat(27, 0, 40, 20);
-  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, [A, B], 0, 300), 0);
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [B], 300), 0);
+});
+
+test('o insulă cu gol în jurul urechii (un inel): golul nu e insulă; culoarul merge până la marginea golului, minus raza', () => {
+  // A = [0, 20]², ureche la (23, 10), spre +x. Inelul B: afară [-60, 80]², golul [-30, 50]². Discul de 7,5 atinge marginea
+  // golului (x = 50) la 50 − 7,5 = 42,5, adică la 19,5 de c. Fără citirea par-impar, B ar fi plin, iar culoarul ar avea 0.
+  const A = patrat(0, 0, 20, 20), Bafara = patrat(-60, -60, 80, 80), Bgol = patrat(-30, -30, 50, 50);
+  const l = lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [Bafara, Bgol], 300);
+  assert.ok(l <= 19.5 - 0.125 + 1e-9 && l >= 19.5 - 0.375 - 1e-9, `${l}`);
+});
+
+test('urechea înăuntrul altei insule (departe de marginile ei): culoarul are 0', () => {
+  const A = patrat(0, 0, 20, 20), B = patrat(-100, -100, 200, 200);
+  assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [B], 300), 0);
 });

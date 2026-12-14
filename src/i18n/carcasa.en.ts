@@ -330,7 +330,7 @@ export const enCarcasa = {
   'prop.felii.plan': { one: 'One slice: {grosimi} mm.', other: '{n} slices: {grosimi} mm.' },
   'prop.felii.renunta': 'Cancel',
   'prop.felii.taie': 'Cut into slices',
-  'prop.felii.felie': 'A slice of the model: from {jos} to {sus} mm (in its units). It is cut on its own board, its bottom at the bottom of the board.',
+  'prop.felii.felie': 'A slice of the model: from {jos} to {sus} mm (in its units). It is cut on its own board, its bottom at the bottom of the board. The outline is not redone after a change of the model: cut the model into slices again.',
   'prop.felii.motiv.varf': 'The model has no height to slice.',
   'prop.felii.motiv.grosime': 'The slice thickness must be a number above 0.',
   'prop.felii.motiv.numar': 'The number of slices must be a whole number from 1 up.',

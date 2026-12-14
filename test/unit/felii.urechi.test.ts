@@ -182,3 +182,27 @@ test('21.C↑h: culoarul urechilor unei cupole nu trece peste inelul din jurul e
   assert.ok(peInel > 1000, `${peInel} puncte pe inel`);
   assert.ok(intre > 20, `${intre} puncte cu lemnul culoarelor între cupolă și inel`);
 });
+
+test('mărunțișul 6: urechile feliei trecute pe „egale” nu mai sunt ocrotite de degroșare și finisare; exportul o spune', async () => {
+  const { v, n } = semisfera(20);
+  const { doc, rs } = await reliefPe(v, n, n, plata(6), 8);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 8 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  const df = doarFoaia(d, r.foi[0]!);
+  const egale: Document = {
+    ...df,
+    piese: df.piese.map((p) => ({
+      ...p,
+      operatii: p.operatii.map((o) => (o.tip === 'profil' && o.urechi ? { ...o, urechi: { numar: 4, latime: 8, grosime: o.urechi.grosime } } : o)),
+    })),
+  };
+  const cu = programDinDocument(df, REGIM_IMPLICIT, 0, false, undefined, rs);
+  const fara = programDinDocument(egale, REGIM_IMPLICIT, 0, false, undefined, rs);
+  if (!cu.ok || !fara.ok) assert.fail(`${cu.ok ? '' : cu.motiv} ${fara.ok ? '' : fara.motiv}`);
+  const despre = (a: readonly string[]): string[] => a.filter((x) => x.includes('alese pe desen'));
+  assert.deepEqual(despre(cu.avertismente), [], 'cu urechile alese pe desen, nimic de spus');
+  const a = despre(fara.avertismente);
+  assert.equal(a.length, 1, `un singur avertisment, nu câte unul pe operație: ${JSON.stringify(fara.avertismente)}`);
+  assert.match(a[0]!, /urechile .*cât pielea/);
+});
