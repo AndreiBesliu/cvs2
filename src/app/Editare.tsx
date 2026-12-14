@@ -1101,34 +1101,33 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   const oglindesteRef = useRef(oglindeste);
   oglindesteRef.current = oglindeste;
-  // Bara traseului (ADR 0183 §1, felia 10.5↑b): comenzile de azi, din locul traseului; motivul (sau „Unit”) stă în ea.
-  const [mesajTraseu, setMesajTraseu] = useState<{ readonly text: string; readonly ok: boolean } | null>(null);
-  const selectieTraseu = selectie.join('\u0000');
-  useEffect(() => { setMesajTraseu(null); }, [selectieTraseu]);
+  // Bara traseului (ADR 0183 §1, felia 10.5↑b): comenzile de azi, din locul traseului. Din felia 28.1↑k, motivul stă în zona
+  // „mesaj” (un refuz), iar „Unit” e mesajul acțiunii, cu „Anulează”.
   const rotesteDinTraseu = (): void => {
     if (!cutie || !ancora || selectie.length === 0 || p.doarCitire) return;
     const tr: Transformare = { fel: 'rotire', unghi: 90, centru: ancora };
     const r = transforma(doc, indexFoaie, selectie, tr);
     if (!r.ok) {
-      setMesajTraseu({ text: t(`editare.transformare.${r.motiv}`), ok: false });
+      spuneRefuz(t(`editare.transformare.${r.motiv}`));
       return;
     }
-    setMesajTraseu(null);
+    spuneRefuz(null);
     if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
   };
   const unesteDinTraseu = (): void => {
     if (p.doarCitire) return;
     const ales = selectie[0];
     if (selectie.length !== 1 || ales === undefined) {
-      setMesajTraseu({ text: t('editare.traseu.motiv.o-piesa'), ok: false });
+      spuneRefuz(t('editare.traseu.motiv.o-piesa'));
       return;
     }
     const r = unesteCuFreza(doc, indexFoaie, ales);
     if (!r.ok) {
-      setMesajTraseu({ text: t(`editare.traseu.motiv.${r.motiv}`), ok: false });
+      spuneRefuz(t(`editare.traseu.motiv.${r.motiv}`));
       return;
     }
-    if (ruleaza('document.aplica-operatii', { operatiiNoi: () => r.operatii }).ok) setMesajTraseu({ text: t('editare.traseu.unit'), ok: true });
+    textActiune.current = t('editare.traseu.unit');
+    if (!ruleaza('document.aplica-operatii', { operatiiNoi: () => r.operatii }).ok) textActiune.current = null;
   };
   useEffect(() => {
     const apasa = (e: KeyboardEvent): void => {
@@ -1633,7 +1632,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <button type="button" data-traseu="uneste" title={t('editare.traseu.uneste.titlu')} disabled={p.doarCitire}
             onClick={unesteDinTraseu}>{t('editare.traseu.uneste')}</button>
           <span className="bara-traseu-nota" data-testid="bara-traseu-sens">{t('editare.traseu.sens')}</span>
-          {mesajTraseu ? <span className={mesajTraseu.ok ? 'bara-traseu-nota' : 'motiv-extensie'} role="status" data-testid="bara-traseu-mesaj">{mesajTraseu.text}</span> : null}
         </div>,
         locBaraTraseu,
       ) : null}

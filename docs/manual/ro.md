@@ -2263,7 +2263,8 @@ lui**. Fiecare schimbă piesa, iar traseul se calculează din nou, exact, cu toa
 (ordinea pe buclă și intrările se pun din nou). **Unește cu freza lui** trece traseele piesei, în [ordinea tăierii](#export),
 imediat după celelalte tăiate cu aceeași freză, fără o schimbare a sculei între ele; ordinea devine „A mea”. O operație se
 mută doar printre cele de felul ei (interioarele, pe linie, exterioarele), deci un exterior nu trece înaintea unei găuri din
-el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Copiile care se ating și cele care ies din foaie se spun
+el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
+mijlocul pânzei (o unire, cu **Anulează** alături). Copiile care se ating și cele care ies din foaie se spun
 ca până acum: semnul traseului, de jos, și avertismentul ieșirii din foaie.
 
 Calculul (traseul, timpul, exportul, vederea 3D) rulează separat de desen: pe un proiect mare, pânza nu se oprește cât se
