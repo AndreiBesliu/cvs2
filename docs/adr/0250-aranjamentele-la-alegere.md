@@ -518,3 +518,100 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     (cu ușa și cu Atelierul 121,0 → 121,5 / 125), totalul 1 071,3 → 1 072,6 / 1 200; cu gestul în pornire, +0,83 kB, de
     aceea la cerere. Cutia în stratul pânzei (după recenzia 47515899312) adaugă încă +0,3 kB în pornire (115,0; cu ușa și
     cu Atelierul 121,8 / 125) și +0,3 kB în total.
+- **28.1↑f, 12.12: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri** (cele două lucruri
+  rămase deschise la 28.1↑e; ramura `wip/28.1e-zoom`, adusă la `main` `5f27aaf`; pornită la „Poti sa pornesti toate
+  sesiunile eventual cu ce recomandari au ele” al owner-ului, transmis de sesiunea principală):
+  - **Riglele sub pastile.** În Atelier, la 1280 × 720, zona liberă are 650 × 355 px, iar foaia potrivită lipea începutul
+    riglei de sus (0–50 mm) sub Lipire și Grilă. Un grup al aranjamentului poate cere acum să fie ocolit (`ocolit: true`,
+    doar pe planșă; în pagină, `data-ocolit-potrivirea`); Atelierul îl cere pentru `ajutoare`. Potrivirea (prima vedere și
+    „Arată toată foaia”, `vedereaPotrivita`) ocolește fiecare astfel de grup fie pe verticală (zona începe sub el), fie pe
+    orizontală (la dreapta lui) și ia felul cu foaia mai mare; o zonă rămasă sub 100 px nu se ia, iar fără nicio alegere
+    bună rămâne potrivirea de până acum. Riglele (20 px) încap în marginea de 24 px, deci foaia nu ajunge sub grup cu ele
+    cu tot. La 1280 × 720, foaia lată trece la dreapta pastilelor (scara 1,37 față de 1,53 px pe mm); una înaltă, sub ele.
+    Lipire și Grilă vin după prima vedere (modulul editării, la cerere): cât vederea e încă cea pusă de potrivire, un grup
+    venit sau schimbat la mărime (limba, fontul) o repotrivește. Insulele n-au grupuri ocolite: vederea lor e aceeași, la
+    bit. **Hotărât de owner pe 12.12 (mai jos):** zoomul din colțul de jos nu se ocolește (acoperă doar un colț al foii, ca
+    într-o hartă; ocolit, foaia ar ieși vizibil mai mică la 1280 × 720); pe telefon, unde zona e îngustă, foaia trece sub
+    pastile, deci e mai mică.
+  - **Meniul de clic dreapta**, închis până acum în zona liberă (stratul pânzei stă sub panouri), avea 345 px pentru 515 px
+    de rânduri și cerea derulare. Acum stă pe `body`, ca meniul contului (`position: fixed`, `z-index` 15): se deschide
+    lângă clic, se mută cât să încapă în fereastră și derulează doar peste înălțimea ei. Tastele desenului apăsate cu
+    focusul în el (V, săgețile) își fac treaba ca înainte: lista locurilor care primesc tastele desenului are și
+    `.meniu-context`. Schimbă contractul de până acum al probei din `import.spec.ts` („meniul rămâne întreg în zonă”): rămâne
+    întreg în fereastră, iar nimic nu stă peste el.
+  - Probele: 6 unitare (`potrivire.ocolite.test.ts`, pe hârtie), 13 e2e (`atelier.potrivire.spec.ts`: ambele limbi, fontul
+    lat, 1280 × 720, 1024 × 768, 1920 × 1080 și 390 × 844; meniul în cinci locuri ale zonei, peste panouri, cu un rând
+    apăsat și închis de un clic pe panou); două probe vechi aduse la contractul nou (`import.spec.ts`, `atelier.zoom.spec.ts`).
+  - Mărimea, față de `main` `5f27aaf`: pornirea 116,0 → 116,4 kB (cu ușa și cu Atelierul 123,0 → 123,3 / 125: mai sunt
+    1,7 kB), totalul 1 137,1 → 1 137,3 / 1 200.
+  - **Hotărâte de owner pe 12.12** („mergem cu recomandarile tale”, transmis de sesiunea principală), așa cum sunt
+    implementate: zoomul din colțul de jos nu se ocolește; pe telefon, foaia trece sub pastile; meniul de clic dreapta stă
+    pe `body`, prin portal.
+- **28.1↑g, 13.12: F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic dreapta** (din ideile turei a opta și
+  a noua, doar tastatura; ramura `wip/28.1e-zoom`, adusă la `main` `b796b8ab`; pornită la „Poti sa pornesti toate sesiunile
+  eventual cu ce recomandari au ele” și „mergem cu recomandarile tale” ale owner-ului, transmise de sesiunea principală):
+  - **F6 și Shift + F6.** Drumul stă în aranjament (`regiuni`, din `REGIUNI`): meniul, fereastra deschisă peste Proiectare
+    (Mașina, Imprimanta, o extensie), bara de sus, extensia ei, uneltele (Atelier), desenul, ce stă pe planșă (Atelier),
+    bara selecției, docurile, bara de jos. O regiune e un element cu `data-f6`; `desen` e focusul pe pagină, unde ascultă
+    tastele editării. F6 duce focusul la primul buton sau câmp vizibil al regiunii următoare; una ascunsă, inertă sau fără
+    nimic de apăsat se sare (în Mașina rămân meniul și fereastra). Merge și dintr-un câmp; nu sub un dialog, paletă sau
+    meniu. `verificaAranjament` cere meniul, desenul, extensia, fiecare zonă cu grupuri, fiecare doc cu panouri și (cu mai
+    multe ferestre) fereastra, fiecare o dată. Alegerea e pură (`regiuneaUrmatoare`); ea și partea din pagină stau în
+    `src/app/regiuniF6.ts`, adus la prima apăsare.
+  - **Shift + F10 și tasta Meniu** deschid meniul de clic dreapta: cu selecție, în mijlocul cutiei ei (ținut în zona
+    liberă), fără, în mijlocul zonei libere; focusul pe primul rând activ. Dintr-un câmp, dintr-un dialog sau dintr-un meniu,
+    tasta rămâne a lor; meniul nativ pe care browserul îl cere după tastă se oprește.
+  - Probele: 3 unitare (`regiuniF6.test.ts`: drumurile, alegerea înainte și înapoi, verificarea), 4 e2e
+    (`taste.zone.spec.ts`: drumul întreg în Insule și în Atelier, înainte și înapoi; Mașina; Shift + F10 și tasta Meniu, din
+    câmp, pe gol), manualul (capitolul scurtăturilor, și proba lui).
+  - Mărimea, față de `main` `b796b8ab`: pornirea 116,5 → 116,8 kB (cu ușa și cu Atelierul 123,5 → 123,7 / 125), totalul
+    1 148,1 → 1 149,2 / 1 200.
+- **28.1↑h, 14.12: zona „mesaj”, cu „Anulează” lângă mesaj** (din ideile turei a noua; ramura `wip/28.1e-zoom`, adusă la
+  `main` `c04f982a`; pornită la „mergem cu recomandarile tale” al owner-ului din 14.12, transmis de sesiunea principală, cu
+  condiția ca pornirea să nu crească):
+  - **Ce face.** După o acțiune care a schimbat documentul, numele ei (același text ca în lista versiunilor proiectului, ADR
+    0370 §5) stă 6 s jos, în mijlocul zonei libere, cu „Anulează” (Ctrl+Z) lângă el; butonul are ținta aranjamentului (48 px
+    la densitatea mare a Atelierului). Anularea și refacerea (`istoric.*`) nu scriu nimic și scot mesajul; fila care doar
+    citește primește documentul fără acțiune, deci nici ea; un mesaj nou îl înlocuiește pe cel vechi, cu ceasul de la capăt.
+  - **Abaterea, spusă:** locul zonei nu e un câmp al tipului `Aranjament`, ci zona liberă (aceeași în toate aranjamentele),
+    iar ținta vine din `--tinta`; un câmp nou în tip ar fi crescut pornirea. Desenul îl face modulul editării (la cerere);
+    aplicația îi dă doar acțiunea scrisă (`actiuneScrisa`, ținută deja pentru lista versiunilor) și `numeActiune`.
+  - **Ce n-a intrat, felii următoare:** mesajele de azi ale uneltelor (refuzurile de lângă butoane, sfaturile Nodurilor și
+    ale Pen-ului, motivele din panourile extensiei) rămân unde sunt; mutarea lor în zonă e o felie a ei, câte o familie,
+    fiecare cu probele ei mutate (textele nu se schimbă).
+  - **Locul în pornire:** stiva ferestrelor (`useEscapeFereastra`) a ieșit din pornire: dialogul de rezervă (o fereastră care
+    nu s-a putut încărca) își ascultă singur Escape. Pornirea 117,0 kB (cu ușa și cu Atelierul 124,0 → 123,9 / 125), totalul
+    1 149,4 → 1 150,4 / 1 200.
+  - Probele: 5 e2e (`mesaj.zona.spec.ts`: în Insule și în Atelier, locul și ținta, „Anulează”, refacerea; ceasul și
+    înlocuirea, cu ceasul paginii; engleza cu fontul lat; fila care doar citește), 4 căzute pe codul dinainte; manualul.
+  - **28.1↑h-2 (14.12): mesajul nu stă în calea gesturilor.** Completul de pe `b5510f68` a căzut la cinci probe (selecția,
+    anvelopa pe un text, panoul cotei în Atelier): apăsările de jos de pe foaie, chiar după o acțiune, cădeau pe mesaj. Acum
+    doar butonul „Anulează” primește mausul, iar o apăsare oriunde în afara lui strânge mesajul (la captură, înaintea
+    gestului), deci pânza primește apăsarea întreagă. Mesajul rămâne până la următoarea apăsare, cel mult 6 s; după o
+    acțiune din tastatură, un mesaj nou îl înlocuiește pe cel vechi. Proba a șasea: apăsarea pe textul mesajului ajunge la
+    pânză.
+- **28.1↑i, 14.12: refuzurile din extensia barei, în zona „mesaj”** (prima familie a mesajelor uneltelor; pornită la „ok,
+  continua” al owner-ului din 14.12, transmis de sesiunea principală: felie cu felie, fără să crească pornirea, fără schemă
+  nouă). Refuzurile oglindirii, booleanului, grupării și degrupării (și al lui „Desprinde”, care folosea starea grupării)
+  nu mai stau lângă butoane: stau în zonă, cu culorile cipului roșu (`data-fel="refuz"`), fără „Anulează” și fără ceas,
+  până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. Cele patru stări au devenit una
+  (`spuneRefuz`, în modulul editării); altă selecție scoate doar un refuz, nu mesajul unei acțiuni. Rămân, pentru feliile
+  următoare: starea legării, mesajul barei traseului, motivele meniului de clic dreapta, ale Nodurilor și ale
+  Transformării, motivele din panourile extensiei. Pornirea, neschimbată (117,0; cu ușa și Atelierul 123,9 / 125).
+- **28.1↑j, 14.12: rezultatul legării căilor, în zona „mesaj”** (a doua familie). Reușita nu mai e un cip verde lângă
+  butoane: e mesajul acțiunii, cu „Anulează” și ceasul lui, dar cu textul legării în locul numelui („Legate: 4 căi, acum
+  1; închise: 1.”); unealta pune textul într-o referință chiar înaintea acțiunii (`textActiune`), iar mesajul acțiunii îl
+  ia o singură dată. Refuzul e un refuz (`spuneRefuz`). Starea proprie a legării și ținerea ei peste selecția schimbată
+  de legare au plecat: mesajul unei acțiuni nu pleacă la altă selecție. Din meniul de clic dreapta, refuzul se spune
+  deocamdată și în meniu (familia meniului îl va lăsa doar în zonă). Pornirea, neschimbată.
+- **28.1↑k, 14.12: motivul barei traseului și „Unit”, în zona „mesaj”** (a treia familie). Refuzurile lui „Rotește 90°”
+  și „Unește cu freza lui” sunt refuzuri; o unire reușită e mesajul acțiunii, cu textul ei („Unit: traseele piesei vin
+  acum după cele cu aceeași freză.”), prin `textActiune`, cu „Anulează”. Bara traseului nu mai are mesaj propriu (rămâne
+  nota sensului). Proba unirii reușite pornește dintr-un proiect adus din fișier (ca proba pe hârtie din
+  `test/unit/trasee.bara.test.ts`): până acum nu avea probă în browser. Pornirea, neschimbată.
+- **28.1↑l, 14.12: refuzul unui rând din meniul de clic dreapta, în zona „mesaj”** (a patra familie). Un rând refuzat
+  închide meniul (înainte rămânea deschis, cu motivul sub rânduri), iar motivul stă în zona „mesaj”, o singură dată: gruparea,
+  degruparea, booleanul și legarea și-l spun singure acolo, restul prin `spuneRefuz`. Motivul din meniu (`meniu-motiv`) și
+  starea lui au plecat; așa se stinge și dublura refuzului legării din 28.1↑j. Rândurile fără refuz propriu (Duplică,
+  Șterge, mutarea pe altă foaie) n-au probă în browser: azi nu se pot refuza de acolo (doar plafonul de foi). Pornirea,
+  neschimbată.

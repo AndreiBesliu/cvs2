@@ -99,12 +99,13 @@ function Formular({ initiale, ocupat, faraAppCheck, eroare, salveaza }: {
 }): ReactElement {
   const [offline, setOffline] = useState(String(initiale.zileOffline));
   const [tichete, setTichete] = useState(String(initiale.zilePastrareTichete));
-  const cerute = setariCerute({ zileOffline: Number(offline), zilePastrareTichete: Number(tichete) });
+  const [spatiu, setSpatiu] = useState(String(initiale.spatiuProiecteMb));
+  const cerute = setariCerute({ zileOffline: Number(offline), zilePastrareTichete: Number(tichete), spatiuProiecteMb: Number(spatiu) });
   const trimite = (e: FormEvent): void => {
     e.preventDefault();
     if (cerute) salveaza(cerute);
   };
-  const { zileOffline: o, zilePastrareTichete: p } = MARGINI_SETARI;
+  const { zileOffline: o, zilePastrareTichete: p, spatiuProiecteMb: sp } = MARGINI_SETARI;
   return (
     <form className="util-setari" onSubmit={trimite} data-set="formular">
       <label>
@@ -116,6 +117,11 @@ function Formular({ initiale, ocupat, faraAppCheck, eroare, salveaza }: {
         <span>{t('admin.set.tichete')}</span>
         <input type="number" required min={p.min} max={p.max} step={1} value={tichete} data-set="zile-tichete" onChange={(e) => { setTichete(e.target.value); }} />
         <span className="admin-slab">{t('admin.set.tichete-text', { min: p.min, max: p.max, implicit: SETARI_IMPLICITE.zilePastrareTichete })}</span>
+      </label>
+      <label>
+        <span>{t('admin.set.spatiu')}</span>
+        <input type="number" required min={sp.min} max={sp.max} step={1} value={spatiu} data-set="spatiu-proiecte" onChange={(e) => { setSpatiu(e.target.value); }} />
+        <span className="admin-slab">{t('admin.set.spatiu-text', { min: sp.min, max: sp.max, implicit: SETARI_IMPLICITE.spatiuProiecteMb })}</span>
       </label>
       <div className="admin-randuri">
         <button type="submit" className="principal" disabled={ocupat || faraAppCheck || cerute === null} data-set="salveaza">{t('admin.set.salveaza')}</button>

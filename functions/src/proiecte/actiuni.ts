@@ -1,0 +1,470 @@
+import { createHash } from 'node:crypto';
+import { FieldValue, Timestamp, type DocumentReference, type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
+import { HttpsError } from 'firebase-functions/v2/https';
+import { CALE_SETARI, COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
+import {
+  CALE_SINCRON_PROIECTE, cerereProiecteDin, CERERE_OCTETI, COLECTIE_CURATARE_PROIECTE, COLECTIE_FISIERE_PROIECTE, COLECTIE_PROIECTE_CONT,
+  COLECTIE_URCARI_PROIECTE, marimeParte, PREFIX_STORAGE_PROIECTE, PROIECTE_IN_CONT, partiFisier, spatiuDin, URCARE_VALABILA_MS,
+  URCARI_PE_ORA, VERSIUNI_IN_CONT, ZILE_COS_CONT,
+  type CerereProiecte, type ConflictProiect, type FisierProiect, type ParteCeruta, type ParteTrimisa, type ProiectInCont,
+  type RaspunsCos, type RaspunsDescarca, type RaspunsIncepe, type RaspunsIncheie, type RaspunsListaProiecte, type RaspunsTrimite,
+  type VersiuneInCont,
+} from '../../../shared/proiecteCont.ts';
+import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
+import { logServerError } from '../erori/jurnal.ts';
+import type { Fisiere } from '../fisiere.ts';
+import { drepturiIn } from '../personal/drepturi.ts';
+
+/**
+ * Proiectele în cont (ADR 0371, felia 15.C↑e-1): callable-ul `proiecte`.
+ *
+ * În Firestore, sub `conturi/{uid}` (închise clientului: nicio regulă nu le deschide):
+ * - `proiecte/{id}`: numele, ultima versiune și versiunile păstrate (cel mult `versiuni`, cea mai nouă întâi), fiecare cu
+ *   scheletul ei, câte resurse numește, octeții ei și `lista`, id-ul urcării care a pus-o;
+ * - `fisiereProiecte/{sha256}`: un fișier verificat al contului (scheletul unei versiuni sau o resursă), cu mărimea, câte
+ *   părți are și prefixul părților din Storage; se pune o singură dată pe cont, oricâte versiuni îl numesc;
+ * - `urcariProiecte/{id}`: o urcare începută (proiectul, versiunea văzută, ce lipsea, câți octeți s-au primit), ștearsă la
+ *   încheiere;
+ * - `sincron/proiecte`: spațiul folosit (octeții fișierelor verificate), numărul proiectelor, fereastra ratei, numărul
+ *   urcărilor începute (crește la fiecare: curățarea de noapte se oprește pe un cont la care a început între timp una) și
+ *   `deMaturat` (o versiune a ieșit din cele păstrate: curățarea de noapte are de lucru).
+ *
+ * În Storage, sub `proiecte/{uid}/`: părțile fiecărui fișier, `{urcare}/{sha256}/{n}`, și lista fiecărei urcări,
+ * `liste/{urcare}.json` (scheletul, resursele declarate și cele lipsă), care rămâne lista versiunii puse de ea: curățarea de
+ * noapte (15.C↑e-2) le citește pe ale versiunilor păstrate și ale urcărilor neexpirate, într-un instantaneu, ca să afle
+ * ce fișiere se mai folosesc.
+ *
+ * Un fișier dintr-o singură parte se verifică la `trimite` (are octeții întregi); unul din mai multe, la `incheie`, citind
+ * părțile la rând. Spațiul se judecă înaintea scrierii (la începere și la încheiere), iar fișierele noi îl cresc când se pun;
+ * două urcări deodată pot trece de plafon cu cel mult una dintre ele. Fără audit: sunt datele omului, nu acțiuni ale echipei.
+ */
+
+/** Plafoanele schimbate de probe (pe liste mici). */
+export type LimiteProiecte = { readonly proiecte: number; readonly versiuni: number; readonly urcariPeOra: number };
+const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_IN_CONT, urcariPeOra: URCARI_PE_ORA };
+
+const ORA_MS = 60 * 60 * 1000;
+/** Fișierele verificate deodată în paralel la încheiere și documentele lor puse într-o tranzacție. */
+const PARALEL = 8;
+const LOT_DOCUMENTE = 400;
+const ZIP = [0x50, 0x4b, 0x03, 0x04] as const;
+
+export const intreg = (x: unknown): number => (typeof x === 'number' && Number.isSafeInteger(x) && x >= 0 ? x : 0);
+export const ms = (x: unknown): number => (x instanceof Timestamp ? x.toMillis() : intreg(x));
+const ZI_MS = 24 * 60 * 60 * 1000;
+
+type Sincron = {
+  readonly folosit: number; readonly numar: number; readonly fereastraDe: number; readonly inFereastra: number; readonly nrUrcari: number;
+};
+const sincronDin = (x: Record<string, unknown> | undefined): Sincron => ({
+  folosit: intreg(x?.['folosit']), numar: intreg(x?.['numar']), fereastraDe: intreg(x?.['fereastraDe']),
+  inFereastra: intreg(x?.['inFereastra']), nrUrcari: intreg(x?.['nrUrcari']),
+});
+
+export const refCont = (db: Firestore, uid: string): DocumentReference => db.collection(COLECTIE_CONTURI).doc(uid);
+export const refSincron = (db: Firestore, uid: string): DocumentReference =>
+  refCont(db, uid).collection(CALE_SINCRON_PROIECTE.colectie).doc(CALE_SINCRON_PROIECTE.id);
+export const colProiecte = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_PROIECTE_CONT);
+export const colFisiere = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_FISIERE_PROIECTE);
+export const colUrcari = (db: Firestore, uid: string) => refCont(db, uid).collection(COLECTIE_URCARI_PROIECTE);
+const refSetari = (db: Firestore): DocumentReference => db.collection(CALE_SETARI.colectie).doc(CALE_SETARI.id);
+export const refCuratare = (db: Firestore, uid: string): DocumentReference => db.collection(COLECTIE_CURATARE_PROIECTE).doc(uid);
+
+export const prefixFisier = (uid: string, urcare: string, sha: string): string => `${PREFIX_STORAGE_PROIECTE}/${uid}/${urcare}/${sha}`;
+export const caleLista = (uid: string, urcare: string): string => `${PREFIX_STORAGE_PROIECTE}/${uid}/liste/${urcare}.json`;
+
+/** Lista unei urcări, ținută în Storage (poate numi zeci de mii de resurse: nu încape într-un document). */
+export type ListaUrcare = {
+  readonly schelet: FisierProiect; readonly resurse: readonly FisierProiect[]; readonly lipsa: readonly FisierProiect[];
+};
+
+/**
+ * Curățarea de noapte are de lucru pe cont de la `dupa` (ms): marcajul ține cel mai devreme moment cerut. Se citește înaintea
+ * scrierilor tranzacției (cum cere Firestore), deci întoarce scrierea, de pus la capăt.
+ */
+async function cereCuratare(tx: Transaction, db: Firestore, uid: string, dupa: number): Promise<() => void> {
+  const r = refCuratare(db, uid);
+  const m = await tx.get(r);
+  const acum = m.exists ? intreg(m.get('dupa')) : Number.POSITIVE_INFINITY;
+  return () => { if (dupa < acum) tx.set(r, { dupa }); };
+}
+
+/**
+ * Contul omului (deschis, altfel `failed-precondition`) și dacă poate scrie: capabilitatea `cloud`, din dreptul calculat ca
+ * la deschiderea contului (cu abonamentul și personalul).
+ */
+async function poateScrie(tx: Transaction, db: Firestore, uid: string, acum: number): Promise<boolean> {
+  const drepturi = await drepturiIn(tx, db, uid);
+  const c = await tx.get(refCont(db, uid));
+  if (!c.exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă; confirmă adresa');
+  const ctx = await contextDrept(tx, db);
+  return dreptulContului(contPlanDin(c), drepturi.owner || drepturi.permisiuni.size > 0, ctx, acum).capabilitati.includes('cloud');
+}
+
+function versiuniDin(x: unknown): VersiuneInCont[] {
+  if (!Array.isArray(x)) return [];
+  return x.flatMap((v): VersiuneInCont[] => {
+    if (typeof v !== 'object' || v === null) return [];
+    const d = v as Record<string, unknown>;
+    const s = d['schelet'] as Record<string, unknown> | undefined;
+    if (typeof s?.['sha256'] !== 'string') return [];
+    return [{
+      v: intreg(d['v']), la: ms(d['la']), schelet: { sha256: s['sha256'], marime: intreg(s['marime']) },
+      resurse: intreg(d['resurse']), marime: intreg(d['marime']),
+    }];
+  });
+}
+
+function proiectDin(d: DocumentSnapshot): ProiectInCont {
+  const nume = d.get('nume');
+  const sters = d.get('stersLa');
+  return {
+    id: d.id, nume: typeof nume === 'string' ? nume : '', versiune: intreg(d.get('versiune')), versiuni: versiuniDin(d.get('versiuni')),
+    stersLa: sters === undefined || sters === null ? null : ms(sters),
+  };
+}
+
+const inCos = (p: DocumentSnapshot | null): boolean => p !== null && p.exists && p.get('stersLa') instanceof Timestamp;
+const refuzCos = (): HttpsError => new HttpsError('failed-precondition', 'proiectul e în coș; readu-l întâi');
+
+/** Conflictul: versiunea din cont (0 = proiectul nu e în cont) și când a fost pusă. */
+function conflict(p: DocumentSnapshot | null): ConflictProiect {
+  const pr = p?.exists ? proiectDin(p) : null;
+  return { ok: true, stare: 'conflict', versiune: pr?.versiune ?? 0, la: pr?.versiuni[0]?.la ?? 0 };
+}
+
+async function lista(db: Firestore, uid: string, acum: number): Promise<RaspunsListaProiecte> {
+  return db.runTransaction(async (tx) => {
+    const scrie = await poateScrie(tx, db, uid, acum);
+    const s = sincronDin((await tx.get(refSincron(db, uid))).data());
+    const setari = await tx.get(refSetari(db));
+    const q = await tx.get(colProiecte(db, uid));
+    const proiecte = q.docs.map(proiectDin).sort((a, b) => (b.versiuni[0]?.la ?? 0) - (a.versiuni[0]?.la ?? 0) || a.id.localeCompare(b.id));
+    return { ok: true, proiecte, folosit: s.folosit, spatiu: spatiuDin(setari.data()), poateScrie: scrie };
+  }, { readOnly: true });
+}
+
+/** Documentele fișierelor din cont, pentru amprentele date (în loturi: `getAll` are o limită pe cerere). */
+async function fisiereInCont(db: Firestore, uid: string, sha: readonly string[]): Promise<Map<string, DocumentSnapshot>> {
+  const col = colFisiere(db, uid);
+  const harta = new Map<string, DocumentSnapshot>();
+  for (let i = 0; i < sha.length; i += 500) {
+    const docs = await db.getAll(...sha.slice(i, i + 500).map((h) => col.doc(h)));
+    for (const d of docs) if (d.exists) harta.set(d.id, d);
+  }
+  return harta;
+}
+
+const nevoie = (fisiere: readonly FisierProiect[]): number => fisiere.reduce((s, f) => s + f.marime, 0);
+
+function preaPlin(folosit: number, adaug: number, spatiu: number): HttpsError {
+  return new HttpsError('resource-exhausted', `spațiul proiectelor din cont: ${folosit + adaug} octeți din ${spatiu}; o versiune scoasă își eliberează locul la curățarea de noapte`);
+}
+
+async function incepe(
+  db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'incepe' }>, l: LimiteProiecte, acum: number,
+): Promise<RaspunsIncepe> {
+  // 1. Dreptul și versiunea văzută, înaintea oricărei scrieri.
+  const pre = await db.runTransaction(async (tx) => {
+    if (!(await poateScrie(tx, db, uid, acum))) {
+      throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce');
+    }
+    const p = c.proiect ? await tx.get(colProiecte(db, uid).doc(c.proiect)) : null;
+    if (inCos(p)) throw refuzCos();
+    return p !== null && intreg(p.get('versiune')) !== c.vazuta ? conflict(p) : null;
+  }, { readOnly: true });
+  if (pre) return pre;
+
+  // 2. Ce lipsește din cont (scheletul și resursele, fiecare o dată).
+  const toate = [c.schelet, ...c.resurse];
+  const inCont = await fisiereInCont(db, uid, toate.map((x) => x.sha256));
+  const lipsa = toate.filter((x) => !inCont.has(x.sha256));
+  const deUrcat = nevoie(lipsa);
+
+  // 3. Lista urcării, în Storage, apoi urcarea însăși, cu plafoanele judecate din nou în tranzacție.
+  const urcare = colUrcari(db, uid).doc();
+  const proiect = c.proiect ?? colProiecte(db, uid).doc().id;
+  const listaUrcare: ListaUrcare = { schelet: c.schelet, resurse: c.resurse, lipsa };
+  await f.scrie(caleLista(uid, urcare.id), Buffer.from(JSON.stringify(listaUrcare)), 'application/json');
+  try {
+    // Dreptul și versiunea văzută s-au judecat la pasul 1; încheierea le judecă din nou, în tranzacția ei (o schimbare de
+    // plan sau o versiune pusă între timp din alt browser se văd acolo).
+    const r = await db.runTransaction(async (tx): Promise<RaspunsIncepe> => {
+      const rs = refSincron(db, uid);
+      const s = sincronDin((await tx.get(rs)).data());
+      const spatiu = spatiuDin((await tx.get(refSetari(db))).data());
+      const p = await tx.get(colProiecte(db, uid).doc(proiect));
+      if (!p.exists && s.numar >= l.proiecte) {
+        throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte}); șterge din cont unul de care nu mai ai nevoie`);
+      }
+      const fereastraNoua = acum - s.fereastraDe >= ORA_MS;
+      const inFereastra = fereastraNoua ? 0 : s.inFereastra;
+      if (inFereastra >= l.urcariPeOra) throw new HttpsError('resource-exhausted', `cel mult ${l.urcariPeOra} salvări în cont pe oră; încearcă din nou mai târziu`);
+      if (s.folosit + deUrcat > spatiu) throw preaPlin(s.folosit, deUrcat, spatiu);
+      const curata = await cereCuratare(tx, db, uid, acum + URCARE_VALABILA_MS);
+      tx.create(urcare, {
+        proiect, nou: !p.exists, nume: c.nume, vazuta: c.vazuta, schelet: c.schelet, resurse: c.resurse.length,
+        marime: nevoie(toate), nevoie: deUrcat, trimis: 0, creatLa: Timestamp.fromMillis(acum), expira: acum + URCARE_VALABILA_MS,
+      });
+      tx.set(rs, {
+        fereastraDe: fereastraNoua ? acum : s.fereastraDe, inFereastra: inFereastra + 1, nrUrcari: s.nrUrcari + 1,
+        schimbatLa: Timestamp.fromMillis(acum),
+      }, { merge: true });
+      curata();
+      return { ok: true, stare: 'urca', urcare: urcare.id, proiect, lipsa };
+    });
+    return r;
+  } catch (e) {
+    await f.sterge(caleLista(uid, urcare.id)).catch(() => undefined);
+    throw e;
+  }
+}
+
+/** Urcarea omului, încă valabilă (altfel `not-found`, sau `deadline-exceeded` dacă a expirat). */
+async function urcareValabila(db: Firestore, uid: string, id: string, acum: number): Promise<DocumentSnapshot> {
+  const u = await colUrcari(db, uid).doc(id).get();
+  if (!u.exists) throw new HttpsError('not-found', 'salvarea în cont nu mai e în lucru; pornește-o din nou');
+  if (acum > intreg(u.get('expira'))) throw new HttpsError('deadline-exceeded', 'salvarea în cont a expirat; pornește-o din nou');
+  return u;
+}
+
+/** Octeții unei părți: base64 canonic, de mărimea părții (altfel `invalid-argument`). */
+function octetiParte(p: ParteTrimisa): Buffer {
+  const o = Buffer.from(p.date, 'base64');
+  // Decodarea ignoră caracterele străine: doar textul canonic iese la fel întors în base64.
+  if (o.length !== marimeParte(p.marime, p.n) || o.toString('base64') !== p.date) throw new HttpsError('invalid-argument', 'partea: base64');
+  return o;
+}
+
+const sha256 = (o: Buffer): string => createHash('sha256').update(o).digest('hex');
+
+async function trimite(db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, acum: number): Promise<RaspunsTrimite> {
+  await urcareValabila(db, uid, c.urcare, acum);
+  const parti = c.parti.map((p) => {
+    const o = octetiParte(p);
+    if (partiFisier(p.marime) === 1 && sha256(o) !== p.sha256) throw new HttpsError('invalid-argument', 'partea: octeții nu au amprenta fișierului');
+    return { p, o };
+  });
+  const octeti = parti.reduce((s, x) => s + x.o.length, 0);
+  // Cât primește o urcare: de două ori ce lipsea (o reîncercare întreagă), nu mai mult.
+  await db.runTransaction(async (tx) => {
+    const ref = colUrcari(db, uid).doc(c.urcare);
+    const u = await tx.get(ref);
+    if (!u.exists) throw new HttpsError('not-found', 'salvarea în cont nu mai e în lucru; pornește-o din nou');
+    const trimis = intreg(u.get('trimis'));
+    if (trimis + octeti > 2 * intreg(u.get('nevoie'))) throw new HttpsError('resource-exhausted', 'salvarea a primit mai mult decât îi lipsea');
+    tx.update(ref, { trimis: trimis + octeti });
+  });
+  for (const { p, o } of parti) await f.scrie(`${prefixFisier(uid, c.urcare, p.sha256)}/${p.n}`, o, 'application/octet-stream');
+  return { ok: true, primite: parti.length };
+}
+
+/** Numele părților primite de o urcare, din Storage (pe pagini). */
+async function partiPrimite(f: Fisiere, uid: string, urcare: string): Promise<Set<string>> {
+  const nume = new Set<string>();
+  let dupa: string | null = null;
+  do {
+    const pag = await f.pagina(`${PREFIX_STORAGE_PROIECTE}/${uid}/${urcare}/`, 1000, dupa);
+    for (const x of pag.fisiere) nume.add(x.nume);
+    dupa = pag.urmatoarea;
+  } while (dupa !== null);
+  return nume;
+}
+
+/**
+ * Un fișier lipsă al urcării: toate părțile primite, amprenta octeților (citiți la rând, pentru unul din mai multe părți;
+ * cel dintr-o parte s-a verificat la `trimite`), iar scheletul începe ca o arhivă.
+ */
+async function verifica(f: Fisiere, uid: string, urcare: string, x: FisierProiect, primite: Set<string>, eSchelet: boolean): Promise<void> {
+  const prefix = prefixFisier(uid, urcare, x.sha256);
+  const n = partiFisier(x.marime);
+  for (let i = 0; i < n; i++) {
+    if (!primite.has(`${prefix}/${i}`)) throw new HttpsError('failed-precondition', `lipsește partea ${i + 1} din ${n} a unui fișier al salvării (${x.sha256.slice(0, 12)})`);
+  }
+  if (n === 1 && !eSchelet) return;
+  const h = createHash('sha256');
+  for (let i = 0; i < n; i++) {
+    const o = await f.citeste(`${prefix}/${i}`);
+    if (o === null || o.length !== marimeParte(x.marime, i)) throw new HttpsError('failed-precondition', `partea ${i + 1} a unui fișier al salvării nu e întreagă`);
+    if (i === 0 && eSchelet && !ZIP.every((b, k) => o[k] === b)) throw new HttpsError('invalid-argument', 'scheletul versiunii nu e o arhivă .cvs2');
+    h.update(o);
+  }
+  if (h.digest('hex') !== x.sha256) throw new HttpsError('invalid-argument', 'octeții unui fișier al salvării nu au amprenta lui');
+}
+
+/** Lucrul pe o listă, câte `k` deodată. */
+async function cateK<T>(lista: readonly T[], k: number, fn: (x: T) => Promise<void>): Promise<void> {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(k, lista.length) }, async () => {
+    while (i < lista.length) await fn(lista[i++]!);
+  }));
+}
+
+async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: LimiteProiecte, acum: number): Promise<RaspunsIncheie> {
+  const u = await urcareValabila(db, uid, id, acum);
+  const brut = await f.citeste(caleLista(uid, id));
+  if (brut === null) throw new HttpsError('failed-precondition', 'lista salvării lipsește; pornește-o din nou');
+  const lu = JSON.parse(brut.toString('utf8')) as ListaUrcare;
+
+  // 1. Fișierele care încă lipsesc din cont (altă salvare le poate fi pus între timp): primite întregi, cu amprenta lor.
+  const inCont = await fisiereInCont(db, uid, lu.lipsa.map((x) => x.sha256));
+  const deVerificat = lu.lipsa.filter((x) => !inCont.has(x.sha256));
+  const primite = await partiPrimite(f, uid, id);
+  await cateK(deVerificat, PARALEL, (x) => verifica(f, uid, id, x, primite, x.sha256 === lu.schelet.sha256));
+
+  // 2. Spațiul, din nou, apoi fișierele noi în cont, în loturi; fiecare îl crește cu mărimea lui o singură dată.
+  await db.runTransaction(async (tx) => {
+    const s = sincronDin((await tx.get(refSincron(db, uid))).data());
+    const sp = spatiuDin((await tx.get(refSetari(db))).data());
+    if (s.folosit + nevoie(deVerificat) > sp) throw preaPlin(s.folosit, nevoie(deVerificat), sp);
+  }, { readOnly: true });
+  const col = colFisiere(db, uid);
+  for (let i = 0; i < deVerificat.length; i += LOT_DOCUMENTE) {
+    const lot = deVerificat.slice(i, i + LOT_DOCUMENTE);
+    await db.runTransaction(async (tx) => {
+      const docs = await tx.getAll(...lot.map((x) => col.doc(x.sha256)));
+      let adaug = 0;
+      lot.forEach((x, k) => {
+        if (docs[k]?.exists) return;
+        adaug += x.marime;
+        tx.create(col.doc(x.sha256), {
+          marime: x.marime, parti: partiFisier(x.marime), prefix: prefixFisier(uid, id, x.sha256), urcare: id, creatLa: Timestamp.fromMillis(acum),
+        });
+      });
+      if (adaug > 0) tx.set(refSincron(db, uid), { folosit: FieldValue.increment(adaug) }, { merge: true });
+    });
+  }
+
+  // 3. Versiunea, pe versiunea văzută; cele păstrate, cele mai noi.
+  return db.runTransaction(async (tx): Promise<RaspunsIncheie> => {
+    if (!(await poateScrie(tx, db, uid, acum))) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont');
+    const ru = colUrcari(db, uid).doc(id);
+    const ur = await tx.get(ru);
+    if (!ur.exists) throw new HttpsError('not-found', 'salvarea în cont nu mai e în lucru; pornește-o din nou');
+    const rs = refSincron(db, uid);
+    const s = sincronDin((await tx.get(rs)).data());
+    const proiect = String(u.get('proiect'));
+    const rp = colProiecte(db, uid).doc(proiect);
+    const p = await tx.get(rp);
+    const vazuta = intreg(u.get('vazuta'));
+    if (inCos(p)) throw refuzCos();
+    const curata = await cereCuratare(tx, db, uid, acum);
+    if (intreg(p.get('versiune')) !== vazuta || (!p.exists && u.get('nou') !== true)) {
+      // Părțile și lista urcării rămân fără nimic care să le numească: curățarea de noapte le scoate.
+      tx.delete(ru);
+      tx.set(rs, { deMaturat: true, schimbatLa: Timestamp.fromMillis(acum) }, { merge: true });
+      curata();
+      return conflict(p);
+    }
+    if (!p.exists && s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`);
+    const v = vazuta + 1;
+    const vechi = p.exists ? (p.get('versiuni') as unknown[] | undefined) ?? [] : [];
+    const noua = { v, la: Timestamp.fromMillis(acum), schelet: lu.schelet, resurse: lu.resurse.length, marime: intreg(u.get('marime')), lista: id };
+    const versiuni = [noua, ...vechi].slice(0, l.versiuni);
+    const scoase = vechi.length + 1 - versiuni.length;
+    tx.set(rp, {
+      nume: u.get('nume'), versiune: v, versiuni, schimbatLa: Timestamp.fromMillis(acum),
+      ...(p.exists ? {} : { creatLa: Timestamp.fromMillis(acum) }),
+    });
+    tx.set(rs, {
+      ...(p.exists ? {} : { numar: s.numar + 1 }), ...(scoase > 0 ? { deMaturat: true } : {}), schimbatLa: Timestamp.fromMillis(acum),
+    }, { merge: true });
+    tx.delete(ru);
+    if (scoase > 0) curata();
+    return { ok: true, stare: 'pusa', proiect, versiune: v, folosit: s.folosit };
+  });
+}
+
+async function descarca(db: Firestore, f: Fisiere, uid: string, cerute: readonly ParteCeruta[]): Promise<RaspunsDescarca> {
+  if (!(await refCont(db, uid).get()).exists) throw new HttpsError('failed-precondition', 'contul nu e deschis încă; confirmă adresa');
+  const docs = await fisiereInCont(db, uid, [...new Set(cerute.map((p) => p.sha256))]);
+  const parti: ParteTrimisa[] = [];
+  let octeti = 0;
+  for (const c of cerute) {
+    const d = docs.get(c.sha256);
+    if (!d) throw new HttpsError('not-found', 'un fișier cerut nu e în cont');
+    const marime = intreg(d.get('marime'));
+    if (c.n >= partiFisier(marime)) throw new HttpsError('invalid-argument', 'partea cerută nu e a fișierului');
+  }
+  for (const c of cerute) {
+    const d = docs.get(c.sha256)!;
+    const marime = intreg(d.get('marime'));
+    const m = marimeParte(marime, c.n);
+    if (parti.length > 0 && octeti + m > CERERE_OCTETI) break;
+    const o = await f.citeste(`${String(d.get('prefix'))}/${c.n}`);
+    if (o === null || o.length !== m) throw new Error(`partea ${c.n} a fișierului ${c.sha256} lipsește din Storage`);
+    parti.push({ sha256: c.sha256, marime, n: c.n, date: o.toString('base64') });
+    octeti += m;
+  }
+  return { ok: true, parti };
+}
+
+/**
+ * Coșul (15.C↑e-2). `sterge`: proiectul în coș (nu se mai scrie, nu se mai numără), cu curățarea cerută la 30 de zile;
+ * fără `cloud` (omul își golește contul oricând). `readu`: înapoi, sub plafonul proiectelor, cu `cloud`. `stergeDeTot`: doar
+ * din coș; fișierele lui pleacă la noapte, dacă nu le mai numește nimic.
+ */
+async function laCos(
+  db: Firestore, uid: string, actiune: 'sterge' | 'readu' | 'stergeDeTot', proiect: string, l: LimiteProiecte, acum: number,
+): Promise<RaspunsCos> {
+  return db.runTransaction(async (tx): Promise<RaspunsCos> => {
+    const scrie = await poateScrie(tx, db, uid, acum);
+    const rs = refSincron(db, uid);
+    const s = sincronDin((await tx.get(rs)).data());
+    const rp = colProiecte(db, uid).doc(proiect);
+    const p = await tx.get(rp);
+    if (!p.exists) throw new HttpsError('not-found', 'proiectul nu e în cont');
+    const cand = Timestamp.fromMillis(acum);
+    if (actiune === 'sterge') {
+      if (inCos(p)) return { ok: true, proiect, stersLa: ms(p.get('stersLa')), sters: false };
+      const curata = await cereCuratare(tx, db, uid, acum + ZILE_COS_CONT * ZI_MS);
+      tx.update(rp, { stersLa: cand });
+      tx.set(rs, { numar: Math.max(0, s.numar - 1), schimbatLa: cand }, { merge: true });
+      curata();
+      return { ok: true, proiect, stersLa: acum, sters: false };
+    }
+    if (!inCos(p)) {
+      if (actiune === 'readu') return { ok: true, proiect, stersLa: null, sters: false };
+      throw new HttpsError('failed-precondition', 'doar un proiect din coș se șterge de tot; șterge-l întâi');
+    }
+    if (actiune === 'readu') {
+      if (!scrie) throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont');
+      if (s.numar >= l.proiecte) throw new HttpsError('resource-exhausted', `contul are deja ${s.numar} proiecte (cel mult ${l.proiecte})`);
+      tx.update(rp, { stersLa: FieldValue.delete() });
+      tx.set(rs, { numar: s.numar + 1, schimbatLa: cand }, { merge: true });
+      return { ok: true, proiect, stersLa: null, sters: false };
+    }
+    const curata = await cereCuratare(tx, db, uid, acum);
+    tx.delete(rp);
+    tx.set(rs, { deMaturat: true, schimbatLa: cand }, { merge: true });
+    curata();
+    return { ok: true, proiect, stersLa: null, sters: true };
+  });
+}
+
+/**
+ * Callable-ul `proiecte`: `lista`, `incepe`, `trimite`, `incheie`, `descarca`, `sterge`, `readu`, `stergeDeTot` (contractul în `shared/proiecteCont.ts`);
+ * refuzurile sunt `HttpsError`-uri cu motivul.
+ */
+export async function trateazaProiectele(
+  db: Firestore, f: Fisiere, uid: string | null, data: unknown, acum: Date = new Date(), limite: LimiteProiecte = LIMITE,
+): Promise<RaspunsListaProiecte | RaspunsIncepe | RaspunsTrimite | RaspunsIncheie | RaspunsDescarca | RaspunsCos> {
+  if (!uid) throw new HttpsError('unauthenticated', 'intră în cont');
+  const c = cerereProiecteDin(data);
+  if (!c) throw new HttpsError('invalid-argument', 'cererea');
+  const t = acum.getTime();
+  try {
+    switch (c.actiune) {
+      case 'lista': return await lista(db, uid, t);
+      case 'incepe': return await incepe(db, f, uid, c, limite, t);
+      case 'trimite': return await trimite(db, f, uid, c, t);
+      case 'incheie': return await incheie(db, f, uid, c.urcare, limite, t);
+      case 'descarca': return await descarca(db, f, uid, c.parti);
+      default: return await laCos(db, uid, c.actiune, c.proiect, limite, t);
+    }
+  } catch (e) {
+    if (e instanceof HttpsError) throw e;
+    await logServerError('callable:proiecte', e, { uid, actiune: c.actiune }, db, acum);
+    throw new HttpsError('internal', 'acțiunea n-a reușit; eroarea e în jurnal');
+  }
+}

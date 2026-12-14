@@ -26,7 +26,8 @@ export interface FisierPregatit {
   readonly rev: number;
 }
 
-async function sha256(o: Uint8Array): Promise<string> {
+/** Amprenta SHA-256 a unor octeți, hexazecimal (`crypto.subtle`). */
+export async function sha256(o: Uint8Array): Promise<string> {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(o)));
   let s = '';
   for (const b of h) s += b.toString(16).padStart(2, '0');
@@ -34,7 +35,7 @@ async function sha256(o: Uint8Array): Promise<string> {
 }
 
 /** Resursele pe care le numește documentul și sunt în browser, și câte lipsesc. */
-async function resurseleProiectului(text: string): Promise<{ readonly resurse: ResursaCvs2[]; readonly lipsa: number }> {
+export async function resurseleProiectului(text: string): Promise<{ readonly resurse: ResursaCvs2[]; readonly lipsa: number }> {
   const resurse: ResursaCvs2[] = [];
   let lipsa = 0;
   for (const sursa of surseDinTexte([text])) {
@@ -82,6 +83,27 @@ export async function pregatesteFisier(id: string, prefix: string, acum: Date = 
   const cu = scrieCvs2({ ...baza, faraResurse: false }), fara = scrieCvs2({ ...baza, faraResurse: true });
   if (!cu.ok || !fara.ok) throw new Error('arhiva proiectului nu s-a putut scrie');
   return { nume: numeFisier(baza.nume), cu: cu.octeti, fara: fara.octeti, resurse: resurse.length, lipsa, rev: v.rev };
+}
+
+/**
+ * Pune resursele unui proiect adus (dintr-un fișier sau din cont) în bazele lor: imaginile, straturile reliefurilor cu
+ * dalele lor (cele din aceeași listă) și rețelele modelelor 3D. Cele deja păstrate rămân.
+ */
+export async function punResursele(resurse: readonly ResursaCvs2[]): Promise<void> {
+  const dale = new Map(resurse.filter((r) => r.fel === 'dala').map((r) => [r.amprenta, r.octeti]));
+  const dec = new TextDecoder();
+  for (const r of resurse) {
+    if (r.fel === 'imagine') await pastreazaImaginea(new Uint8Array(r.octeti), r.tip, r.latimePx, r.inaltimePx);
+    else if (r.fel === 'harta') {
+      const text = dec.decode(r.octeti);
+      const ale: Record<string, Uint8Array<ArrayBuffer>> = {};
+      for (const a of new Set(daleDinText(text))) {
+        const o = dale.get(a);
+        if (o) ale[a] = new Uint8Array(o);
+      }
+      await pastreazaStrat({ text, amprenta: r.amprenta }, ale);
+    } else if (r.fel === 'model') await pastreazaRetea(r.amprenta, new Uint8Array(r.octeti));
+  }
 }
 
 /** Descarcă octeții ca fișier, cu numele dat. */
@@ -160,20 +182,7 @@ export async function deschideFisier(octeti: Uint8Array, fisier: string, prefix:
   if (!f.ok) return f;
   const d = await documentDinText(f.document);
   if (!d.ok) return { ok: false, motiv: 'document', detaliu: d.motiv };
-  const dale = new Map(f.resurse.filter((r) => r.fel === 'dala').map((r) => [r.amprenta, r.octeti]));
-  const dec = new TextDecoder();
-  for (const r of f.resurse) {
-    if (r.fel === 'imagine') await pastreazaImaginea(new Uint8Array(r.octeti), r.tip, r.latimePx, r.inaltimePx);
-    else if (r.fel === 'harta') {
-      const text = dec.decode(r.octeti);
-      const ale: Record<string, Uint8Array<ArrayBuffer>> = {};
-      for (const a of new Set(daleDinText(text))) {
-        const o = dale.get(a);
-        if (o) ale[a] = new Uint8Array(o);
-      }
-      await pastreazaStrat({ text, amprenta: r.amprenta }, ale);
-    } else if (r.fel === 'model') await pastreazaRetea(r.amprenta, new Uint8Array(r.octeti));
-  }
+  await punResursele(f.resurse);
   const proiect = await proiectDinDocument(f.document, d.doc, f.manifest.nume, prefix, acum);
   return { ok: true, proiect, faraResurse: f.manifest.faraResurse, lipsa: f.lipsa.length, fel: 'cvs2', rev: d.doc.rev };
 }

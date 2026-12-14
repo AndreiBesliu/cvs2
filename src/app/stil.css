@@ -1377,6 +1377,53 @@ nav button[aria-pressed='true'] {
   min-width: 0;
 }
 
+/*
+ * Zona „mesaj” (felia 28.1↑h, ADR 0250): numele acțiunii care a schimbat documentul, cu „Anulează” lângă el, jos în mijlocul
+ * zonei libere (locul îl dă modulul editării). Doar butonul prinde mausul (mesajul lasă gesturile pânzei să treacă, iar o apăsare în afara butonului îl strânge); butonul are ținta
+ * aranjamentului din regula comună a butoanelor (`--tinta`: 48 px la densitatea mare a Atelierului). Cât e de lat se strânge în zonă, cu textul tăiat.
+ */
+.mesaj-unealta {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  max-width: calc(100% - 16px);
+  padding: 4px 4px 4px 14px;
+  border-radius: 999px;
+  background: var(--s-panou);
+  color: inherit;
+  border: 1px solid var(--l-margine);
+  box-shadow: var(--umbra-1);
+  font-size: var(--fs-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Un refuz (felia 28.1↑i): culorile cipului roșu, fără buton; textul lung se rupe pe rânduri, nu se taie. */
+.mesaj-unealta[data-fel="refuz"] {
+  color: var(--rosu);
+  background: var(--s-rosu);
+  border-color: color-mix(in oklab, var(--rosu) 40%, var(--s-panou));
+  padding: 6px 14px;
+  border-radius: 12px;
+  white-space: normal;
+  width: max-content;
+}
+.mesaj-unealta[data-fel="refuz"] > span {
+  white-space: normal;
+}
+.mesaj-unealta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mesaj-unealta > button {
+  flex: none;
+  pointer-events: auto;
+  border-radius: 999px;
+}
+
 .cip {
   position: relative;
   z-index: 1;
@@ -1561,13 +1608,31 @@ nav button[aria-pressed='true'] {
     padding: 0 var(--sp-2);
   }
 
-  /*
-   * La fel butoanele extensiei (felia 3.Az): 36 px, cât ținta, nu 42. Extensia are atunci ~1 140 px, nu ~1 286, și încape pe
-   * un rând la 1280 px (fereastra unui ecran de 1920 px mărit la 150 %), unde „3D” ieșea din fereastră; mai îngust de atât,
-   * trece pe două rânduri.
-   */
-  .extensie button {
-    padding: 0 var(--sp-2);
+}
+
+/*
+ * Butoanele extensiei au 36 px, cât ținta, la orice lățime (felia 3.Bf; până acum, 42 px peste 95rem): iconița de 16 px
+ * avea 13 px de gol de fiecare parte. Extensia are ~1 140 px, nu ~1 286, și încape pe un rând de la 1280 px în sus (felia
+ * 3.Az); mai îngust de atât, trece pe două rânduri.
+ */
+.extensie button {
+  padding: 0 var(--sp-2);
+}
+
+/*
+ * Când extensia nu mai încape pe un rând, grupurile ei se așază pe două rânduri aproape egale, iar insula e cât ele, nu cât
+ * toată fereastra (felia 3.Bf; înainte, al doilea rând avea câteva butoane și restul gol). Pragurile: cu țintele de 36 px,
+ * un rând cere ~1 165 px; cu densitatea mare (48 px), ~1 500 px.
+ */
+@media (min-width: 40.0625rem) and (max-width: 73rem) {
+  :root:not([data-densitate='mare']) .extensie {
+    max-width: min(100% - var(--r-3), 40rem);
+  }
+}
+
+@media (min-width: 40.0625rem) and (max-width: 94rem) {
+  :root[data-densitate='mare'] .extensie {
+    max-width: min(100% - var(--r-3), 54rem);
   }
 }
 

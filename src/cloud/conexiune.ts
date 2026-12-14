@@ -3,7 +3,7 @@ import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase
 import { httpsCallable } from 'firebase/functions';
 import type { Catalog } from '../../shared/abonamente.ts';
 import type { CerereAbonamente, RaspunsCatalog, RaspunsLasaDiferenta, RaspunsReducereCont, RaspunsScrieCatalog } from '../../shared/abonamenteCatalog.ts';
-import type { CerereConturi, RaspunsPlan, RaspunsSetari } from '../../shared/conturiPlan.ts';
+import type { CerereConturi, RaspunsPlan, RaspunsProiecteCont, RaspunsSetari } from '../../shared/conturiPlan.ts';
 import type { CererePersonal, RaspunsInvitatie, RaspunsPersonal } from '../../shared/personal.ts';
 import type { CerereSetariAplicatie } from '../../shared/preferinte.ts';
 import type { CerereRaspunsuriRapide, RaspunsRapid, RaspunsRaspunsuriRapide } from '../../shared/raspunsuriRapide.ts';
@@ -89,6 +89,11 @@ export async function planulContului(c: Conexiune, cerere: Extract<CerereConturi
   return (await httpsCallable<CerereConturi, RaspunsPlan>(c.functii, 'administreazaConturile')(cerere)).data;
 }
 
+/** Proiectele din cont ale unui cont, în fila Utilizatori (ADR 0371 §4, felia 15.C↑e-4): cu citirea conturilor. */
+export async function proiecteleContului(c: Conexiune, uid: string): Promise<RaspunsProiecteCont> {
+  return (await httpsCallable<CerereConturi, RaspunsProiecteCont>(c.functii, 'administreazaConturile')({ actiune: 'proiecte', uid })).data;
+}
+
 /** Setările conturilor din fila Setări (ADR 0116 §20): doar owner-ul; refuzurile vin cu motivul serverului. */
 export async function setarileConturilor(c: Conexiune, cerere: Extract<CerereConturi, { actiune: 'setari' }>): Promise<RaspunsSetari> {
   return (await httpsCallable<CerereConturi, RaspunsSetari>(c.functii, 'administreazaConturile')(cerere)).data;
@@ -126,6 +131,11 @@ export async function citesteAbonamentele(c: Conexiune): Promise<RaspunsCatalog>
 /** „Lasă” pe un obiect Stripe diferit de catalog (ADR 0400 §G 23, felia 29.A↑f-7). */
 export async function lasaDiferenta(c: Conexiune, id: string): Promise<RaspunsLasaDiferenta> {
   return (await httpsCallable<CerereAbonamente, RaspunsLasaDiferenta>(c.functii, 'administreazaAbonamentele')({ actiune: 'lasa-diferenta', id })).data;
+}
+
+/** „Ia-l în catalog”: prețul străin din Stripe devine prețul nivelului (ADR 0400 §G 23, felia 29.A↑f-8), pe versiunea văzută. */
+export async function iaDiferenta(c: Conexiune, id: string, vazuta: number): Promise<RaspunsScrieCatalog> {
+  return (await httpsCallable<CerereAbonamente, RaspunsScrieCatalog>(c.functii, 'administreazaAbonamentele')({ actiune: 'ia-diferenta', id, vazuta })).data;
 }
 
 /**

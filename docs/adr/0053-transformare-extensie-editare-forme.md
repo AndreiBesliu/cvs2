@@ -134,3 +134,20 @@ catre user.”
   tărie, contrastul iconițelor pe fundalul fiecărui grup, de cel puțin 4,5). Otrăvurile: `test/otravuri/3.Be.py`, 32 / 32
   (30 din 31 la prima rulare: proba „iconițele rămân lizibile” compara o culoare pe care grupul n-o poate schimba, deci a
   fost înlocuită cu măsurarea contrastului, cu două otrăvuri noi; o pază de prisos a citirii, scoasă înainte).
+
+## Completarea din 12.12.2026 (felia 3.Bf): cutiile barei, mai strânse
+
+Cererea owner-ului din 30.11.2026: „Pe unele aspecte meniul si uneltele lasa foarte mult spatiu mort. Adica se poate
+restrange fiecare box.” Propunerea a stat pe canalul `bara` de pe 30.11; owner-ul a ales-o pe 12.12 („mergem cu
+recomandarile tale si la cele vechi”).
+
+- **Butoanele extensiei au 36 px, cât ținta, la orice lățime.** Peste 95rem aveau 42 px: iconița de 16 px, cu 13 px de gol
+  de fiecare parte. Extensia are ~1 140 px, nu ~1 286, și încape pe un rând de la 1280 px în sus (felia 3.Az).
+- **Când extensia nu încape pe un rând, grupurile ei stau pe două rânduri aproape egale**, iar insula e cât ele, nu cât toată
+  fereastra: cel mult 40rem între 40 și 73rem, cu densitatea normală, și cel mult 54rem până la 94rem, cu densitatea mare.
+  Înainte, al doilea rând avea câteva butoane și restul gol, pe toată lățimea.
+- **În Atelier, la fel**, în coloana din mijloc (40rem, 54rem cu densitatea mare).
+- Propunerea din 30.11 dădea și nume lui Lipire și Grilă în bara Atelierului. Din 28.1↑e, ele stau acolo pe planșă, cu nume,
+  deci partea aceea a plecat.
+- **Proba:** `test/e2e/bara.strans.spec.ts` (lățimea butoanelor doar cu iconiță la 1920 px; cele două rânduri și insula la
+  1100 px, cu densitatea mare la 1280 px și în Atelier la 1280 px). Otrăvurile: `test/otravuri/3.Bf.py`.

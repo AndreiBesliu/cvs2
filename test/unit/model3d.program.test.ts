@@ -167,15 +167,14 @@ test('rolurile din Tăierea pe o piesă doar cu un model: finisarea și „Relie
   assert.ok(roluriOferite(amestec).includes('exterior'));
 });
 
-test('pe o piesă doar cu modele, rolul „Relief 3D” se numește „Model 3D” (ADR 0350 §4); pe un relief, nu', async () => {
-  const { doarModele } = await import('../../src/model/rol.ts');
-  const { readFileSync } = await import('node:fs');
-  const r = incarca(JSON.parse(readFileSync('test/fixtures/documente/asteptat/v40-proiect.json', 'utf8')));
-  if (!r.ok) assert.fail(r.motiv);
-  const piesa = (id: string) => r.doc.piese.find((p) => p.id === id)!;
-  assert.equal(doarModele(piesa('vaza')), true);
-  assert.equal(doarModele(piesa('medalion')), false);
-  assert.ok(r.doc.piese.filter((p) => p.id !== 'vaza').every((p) => !doarModele(p)));
+test('pe un model, rolul se numește „Relief 3D”, ca pe un relief (ADR 0350 §4, decizia owner-ului din 12.12): fără nume aparte', async () => {
+  const rol = await import('../../src/model/rol.ts');
+  assert.equal('doarModele' in rol, false);
+  const ro: Record<string, unknown> = (await import('../../src/i18n/export.ro.ts')).roExport;
+  const en: Record<string, unknown> = (await import('../../src/i18n/export.en.ts')).enExport;
+  assert.equal('export.latura.model3d' in ro, false);
+  assert.equal('export.latura.model3d' in en, false);
+  assert.equal(ro['export.latura.relief3d'], 'Relief 3D (degroșare și finisare)');
 });
 
 test('vaza din corpusul de aur (v40) e o mostră care se taie: fără rețea, lucrarea refuză doar pentru rețeaua lipsă, nu pentru adâncime', async () => {

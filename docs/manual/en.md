@@ -67,8 +67,8 @@ them in the same window before **Keep**.
 
 - The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…).
 - **On the sheet**: **Snap** and **Grid**, with their names, in the top left corner (with the grid step next to them while
-  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. Two
-  fingers move and zoom the sheet.
+  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. The fitted
+  sheet sits, with its rulers, beside Snap and Grid, not under them. Two fingers move and zoom the sheet.
 - The **top bar** has Undo and Redo with their names, then **Import** and **Export**. The bar extension
   (alignment, mirroring, copying, offset, boolean, 3D) sits below it, over several rows when it does not fit.
 - The **panels** sit together on the right: **Properties** on top, **On the sheet** below.
@@ -516,6 +516,8 @@ The rectangle also works with the Transform tool, outside the handles.
 - **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
+  After each change, its name (for example "Add rectangle") shows for a few seconds at the bottom middle of the canvas,
+  with **Undo** next to it.
 
 Next to the selection, its own bar appears, with Duplicate, Delete and the properties panel.
 
@@ -648,7 +650,7 @@ curve (drawn with the Pen or imported) goes in as arcs, at the project tolerance
 holes stays a single part: the outline with an outside profile, the holes with an inside profile (as on import). If the result
 has several separate pieces, each is a new shape.
 
-The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown next to the buttons, if a
+The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown at the bottom middle of the canvas, if a
 shape is open (a line) or has several outlines (an imported part), if the shapes do not touch (uniting or subtracting would not
 change them), if they have nothing in common (intersecting) or if nothing remains of the first (subtracting).
 
@@ -669,7 +671,8 @@ Closed shapes and shapes that are not paths, among the chosen ones, are left alo
   you change it).
 - The joined path takes the place of the first path (the same part, the same name, the same direction); the others go.
 
-Joining is refused, with the reason shown next to the buttons, if no open path is chosen, if the gap is larger than the options
+What was joined (how many paths, how many closed) shows for a few seconds at the bottom middle of the canvas, with **Undo**
+next to it. Joining is refused, with the reason shown in the same place, if no open path is chosen, if the gap is larger than the options
 allow, if **the paths have different operations**, if one path is in a part with several shapes and another is not (ungroup
 first) or if the part is placed more than once.
 
@@ -700,7 +703,7 @@ The cutting order keeps its classes (insides first, then lines, outsides last); 
 outlines (roughing and finishing) cuts them, after ungrouping, outline by outline. After ungrouping, all the parts are chosen,
 and a single `Ctrl+Z` puts them back together.
 
-Ungrouping is refused, with the reason shown next to the buttons (also on `Ctrl+Shift+G`), if a **V-carve** cuts its outlines
+Ungrouping is refused, with the reason shown at the bottom middle of the canvas (also on `Ctrl+Shift+G`), if a **V-carve** cuts its outlines
 together (letters with their holes: apart, the holes would be cut too), if the part is placed more than once (detach it first,
 see [Parts placed more than once](#piese-legate)), or if none of the chosen shapes is a group.
 
@@ -720,7 +723,7 @@ edited again. After grouping, the group is chosen, and a single `Ctrl+Z` undoes 
 place.
 
 Two texts (or shapes) each with a **V-carve** with the same values can be grouped: the cutter carves them in one go, and each
-letter comes out the same. Grouping is refused, with the reason shown next to the buttons (also on `Ctrl+G`), if a single shape
+letter comes out the same. Grouping is refused, with the reason shown at the bottom middle of the canvas (also on `Ctrl+G`), if a single shape
 is chosen, if two shapes with the same V-carve touch or overlap (grouped, they would be carved as a single region, and the
 overlap would be left uncut). With a part placed more than once among the chosen ones, grouping asks first: see [Parts placed
 more than once](#piese-legate).
@@ -735,8 +738,9 @@ not chosen, the right click chooses it first; on empty space, the selection stay
 boolean with two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
 With several sheets, at the end: **Move to** each other sheet and **Move to a new sheet** (see [Sheets](#foile)).
 
-The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click outside it, on the
-wheel or after a command has run. In the 3D view, a right click does not open the menu.
+The menu opens next to the click and floats over the bars and panels, so it shows all its rows; it scrolls only when it is
+taller than the window. The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click
+outside it, on the wheel or after a command has run. In the 3D view, a right click does not open the menu.
 
 ## Nodes
 %% capitol: noduri
@@ -1093,8 +1097,8 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
-It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
-called **3D relief**) or finishing only.
+It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing), as for a
+relief, or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
@@ -1742,7 +1746,8 @@ account, the settings stay only in this browser, as before.
   the nearest basic AutoCAD colour), the thickness of the dimension lines in PDF and SVG (0.05–1 mm, 0.1 by default),
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
-  no fonts; or **Text**, editable in another program, but drawn with its font).
+  no fonts; or **Text**, editable in another program, but drawn with its font), then whether the “With operation notes” tick
+  box in the vector export starts ticked (unticked by default).
 - **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
   start ticked (unticked by default).
 
@@ -2351,7 +2356,8 @@ relief cuts). **Mirroring keeps the cutting direction**: climb stays climb, so t
 image of the old one (the order around the loop and the lead-ins are placed again). **Join with its tool** moves the part's
 toolpaths, in the [cut order](#export), right after the others cut with the same tool, with no tool change between them; the
 order becomes “Mine”. An operation only moves among those of its kind (inside cuts, on-line, outside cuts), so an outside cut
-never goes before a hole inside it; in the automatic order, toolpaths with the same tool are already together. Copies that
+never goes before a hole inside it; in the automatic order, toolpaths with the same tool are already together. What was joined, or why not, shows at
+the bottom middle of the canvas (a join, with **Undo** next to it). Copies that
 touch and copies that leave the sheet are reported as before: the toolpath note at the bottom and the off-sheet warning.
 
 The computing (the toolpath, the time, the export, the 3D view) runs apart from the drawing: on a large project, the canvas
@@ -2787,11 +2793,18 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
     measured). With **Lines and numbers**, the drawing goes out directly, with no dimensions.
   - **Numbers as text** (**Numbers: Text** in the Settings): in DXF as MTEXT, in SVG as text, in PDF and EPS in Helvetica (no
     font in the file); editable in another program, but drawn with its font. The number sits where the strokes would, and
-    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, a character
-    Helvetica doesn't have (ș, ț, ă) is written as “?” and reported after the export; the minute and second (′ ″) are written
-    ' and ".
+    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, the Romanian
+    letters (ă, â, î, ș, ț and their capitals) are written with Helvetica's glyphs, and a character Helvetica doesn't have is
+    written as “?” and reported after the export; the minute and second (′ ″) are written ' and ".
+- **With operation notes (N)**, on a sheet with parts that have operations, or with holes, adds on the dimension layer (same
+  name and colour) the same notes as the [sheets report](#raport): above each part what is done to it (“Outside 3 mm”), and
+  at the counted holes their text with its arrow (“2× Ø8 through”). The notes come out as text, in the app's language, at
+  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS, Romanian letters included. The
+  tick box starts as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before.
+  Notes never go into the G-code.
 
-**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions). A
+**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions; the
+notes count as entities). A
 shape with both lines and curves comes out in pieces joined end to end (a polyline, then a curve).
 
 ### The laser
@@ -3306,6 +3319,33 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
   “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
   written before the app kept these notes shows only its number.
+- **Projects in your account.** With your account open, the window has the **In my account** section: the projects saved
+  there, with the version and size of each, and the space used out of the account's. Nothing syncs by itself.
+  - **Save to account**, on a project, uploads its current state as a new version of the project in your account (the
+    first time, a new project there). It uploads the document with the card's drawing and only the images, reliefs and 3D
+    models the account doesn't have yet: a relief used by several projects is uploaded once. The account keeps the last
+    10 versions of each project.
+  - **Bring here** brings a project from your account into this browser, as a new project (nothing is overwritten), with
+    the resources not yet here. The brought project is **linked** to the one in your account: “Save to account” then
+    writes the next version there.
+  - The card of a linked project says whether it is **up to date**, **newer here** (you worked since the last save to the
+    account), whether **a newer version is there** (someone worked on another computer), or both.
+  - If the account has a newer version than the one seen here, “Save to account” asks: **Write as new version** (the one
+    there stays in the account's list of versions) or **Bring the one from the account as a new project**. Nothing is
+    merged.
+  - Without the right to write to the account (for instance with an expired plan), the projects there can only be
+    brought here.
+  - **Versions (N)**, on a project in your account, shows the versions kept there, newest first. **Bring as a new
+    project**, on an older one, brings it alongside, as “<name> (version N from the account)”, **not linked** to the
+    account: the project there doesn't change.
+  - **Delete from account** moves the project to the **Account trash**, where it can be **restored** for 30 days; after
+    that it leaves by itself. **Delete for good…**, after a question, removes it from the account at once. The project in
+    the browser stays: saved to the account again, it becomes version 1 there.
+  - How much space each account has for projects is set by the operator (500 MB by default).
+  - **On a phone**, with your account open, the app starts with the projects in your account (if the sheet is empty). A
+    project brought from the account is read-only there (you change it on a computer), and **Send to machine**, on its
+    card, computes the program and takes it to the Machine window, where you connect over WiFi and start. The program is
+    the same as on the computer.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
@@ -3540,5 +3580,7 @@ it, and the app’s interface stays the same.
 | `Alt`, while you drag a handle (Nodes tool) | splits the node's handles; on split ones, joins them again |
 | `Esc` | cancels the shape or path you started, lets go of the chosen node, goes back to Select, closes the 3D view and the windows |
 | `F1` | the manual, at the current chapter |
+| `F6`, `Shift+F6` | moves through the areas of the screen, forward or back: the top menu, the top bar, its extension, the tools (in Workshop), the drawing, the buttons on the board (in Workshop), the selection bar, the panels, the bottom bar; in Machine, the menu and the window. Focus goes to the area's first button; in the drawing, the editing keys work again. An area that isn't shown is skipped |
+| `Shift+F10`, the Menu key | the right-click menu, on the selection (with nothing selected, in the middle of the sheet); the arrow keys move between rows, Enter picks, Esc closes it. In a field, the key stays the field's |
 
 On a Mac, `Ctrl` is `⌘`.

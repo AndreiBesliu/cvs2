@@ -370,6 +370,10 @@ test('setările: implicitele până la prima salvare; valorile din margini se sa
   await expect(istoric.locator('[data-ist="gol"]')).toHaveText('Nicio schimbare în audit.');
   await expect(page.locator('[data-set="zile-offline"]')).toHaveValue('7');
   await expect(page.locator('[data-set="zile-tichete"]')).toHaveValue('365');
+  await expect(page.locator('[data-set="spatiu-proiecte"]')).toHaveValue('500');
+  await page.locator('[data-set="spatiu-proiecte"]').fill('9');
+  await expect(page.locator('[data-set="salveaza"]')).toBeDisabled();
+  await page.locator('[data-set="spatiu-proiecte"]').fill('2000');
   await page.locator('[data-set="zile-offline"]').fill('61');
   await expect(page.locator('[data-set="salveaza"]')).toBeDisabled();
   await page.locator('[data-set="zile-offline"]').fill('3');
@@ -380,11 +384,12 @@ test('setările: implicitele până la prima salvare; valorile din margini se sa
   // Fără reîncărcare, formularul arată valorile salvate (21.11, A.3: se remonta din cele de dinainte și le ținea).
   await expect(page.locator('[data-set="zile-offline"]')).toHaveValue('3');
   await expect(page.locator('[data-set="zile-tichete"]')).toHaveValue('90');
+  await expect(page.locator('[data-set="spatiu-proiecte"]')).toHaveValue('2000');
   const s = await citeste('setari/conturi');
-  expect([s['zileOffline']?.integerValue, s['zilePastrareTichete']?.integerValue]).toEqual(['3', '90']);
+  expect([s['zileOffline']?.integerValue, s['zilePastrareTichete']?.integerValue, s['spatiuProiecteMb']?.integerValue]).toEqual(['3', '90', '2000']);
   expect(await actiuniAudit()).toEqual(['setari.conturi']);
   // Sub buton, istoricul citit din nou: prima salvare, de la implicite (ADR 0260 §9).
-  await expect(istoric.locator('[data-pas]')).toHaveText([/ · tu · zilele offline: 7 → 3; păstrarea raportărilor rezolvate: 365 → 90$/]);
+  await expect(istoric.locator('[data-pas]')).toHaveText([/ · tu · zilele offline: 7 → 3; păstrarea raportărilor rezolvate: 365 → 90; spațiul proiectelor din cont: 500 → 2000 MB$/]);
   // Reîncărcată, fila citește valorile salvate.
   await page.reload();
   await page.locator('[data-fila="setari"]').click();
@@ -634,6 +639,7 @@ test('un rol care doar citește conturile vede fila Utilizatori, fără schimbar
     dupa: { email: 'ana@exemplu.ro', plan: 'proba', probaPana: Date.now() + 9 * ZI },
   });
   await scrie(`roluri/${CONT_CIT}`, { nume: 'Conturi', permisiuni: ['conturi.citeste'] });
+  await scrie('conturi/ana/sincron/proiecte', { folosit: 3_250_000, numar: 2 });
   // Fără „Audit: citește”, nimic nu se cere din audit (regulile ar refuza oricum): nici în adresă, nici în corpul cererii.
   const dinAudit: string[] = [];
   page.on('request', (q) => { if (new URL(q.url()).port === '8085' && `${q.url()} ${q.postData() ?? ''}`.includes('audit')) dinAudit.push(q.url()); });
@@ -646,6 +652,8 @@ test('un rol care doar citește conturile vede fila Utilizatori, fără schimbar
   await expect(rand(page, 'ana@exemplu.ro')).toHaveAttribute('data-plan', 'proba', LENT);
   await expect(detaliu(page).locator('h3')).toHaveText('ana@exemplu.ro');
   await expect(detaliu(page)).toContainText('Probă: încă 9 zile');
+  // Proiectele din cont ale contului ales (ADR 0371 §4, felia 15.C↑e-4), citite prin server (`sincron/proiecte` e închis clientului).
+  await expect(detaliu(page).locator('[data-util="proiecte"]')).toHaveText('2 proiecte în cont · 3,1 MB din 500 MB', LENT);
   await expect(page.locator('[data-util="formular-plan"], [data-util="salveaza-plan"]')).toHaveCount(0);
   await expect(page.locator('[data-util="text"]')).toHaveText('Cele mai noi conturi întâi. Rolul tău le citește, fără să schimbe planuri.');
   await expect(detaliu(page).locator('h4')).toHaveCount(0);

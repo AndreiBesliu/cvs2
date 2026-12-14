@@ -125,5 +125,126 @@ ce recomandari au ele”, spus în sesiunea principală și transmis liniei).
 
 ### Ce nu face (3.Cg-2)
 
-- Nu judecă stabilitatea (centrul de greutate, o piesă care ar cădea de pe muchia alteia): „stă pe” e doar contactul.
+- Nu judecă stabilitatea (centrul de greutate, o piesă care ar cădea de pe muchia alteia): „stă pe” e doar contactul. Din
+  3.Cg-3, ADR 0347 o judecă: „ar cădea”.
 - Nu spune „stă pe” pentru piesele unui grup care stă jos (n-au nevoie): o piesă prinsă de bază nu primește rândul.
+
+## Construcțiile tale printre cele gata (felia 3.Yd)
+
+Decizia 4, implementată (Easy 3Draw 18.72.0), cu același cuvânt al owner-ului din 12.12.
+
+- **În motor**, regulile șabloanelor, fără stocare: `sablonNou(lista, nume, piese, idNou)` face din construcția aleasă un
+  șablon nou, la capătul listei (o listă nouă), cu fișierul din ADR 0344 (`constructieInFisier`) și primul nume liber printre
+  ale șabloanelor; refuzul spune de ce: fără nume, fără piese, peste 24 de șabloane (`SABLOANE_MAX`) sau peste 2 MB cu toatele
+  (`SABLOANE_OCTETI_MAX`). `curataSabloane(x, idNou)` citește ce era în stocare: doar intrările cu fișierul text, nevid, cel
+  mult cât un fișier de construcție, în ordine; un id lipsă, dublat sau prea lung primește unul nou, iar numele, primul liber;
+  de la primul care nu mai încape (24, 2 MB), restul rămân afară. Fișierul nu se citește la pornire: un șablon dintr-o
+  versiune mai nouă rămâne în listă, iar „Fă construcția” spune de ce nu se face.
+- **În atelier**, „Salvează ca șablon” (sub construcțiile din „Modelul”, oprit cât construcția n-are piese) pune construcția
+  aleasă în „Construcții gata”, în grupul „Ale mele” al listei „Felul”. Ales, un șablon n-are câmpuri: rândul de dedesubt
+  spune „O construcție a ta, cu N piese: se face cum ai salvat-o, fără câmpuri.”. „Fă construcția” îl pune ca pe cele gata (o
+  construcție nouă, după cele de acum, cu numele șablonului sau, luat, cu următorul), iar „Scoate din ale mele” îl șterge,
+  după „Sigur?” („Da, scoate”); construcțiile făcute din el rămân. Un șablon care nu se poate face (o versiune mai nouă, o
+  piesă necunoscută) are „Fă construcția” oprit și motivul fișierului, ca la „Deschide un fișier…”.
+- **Stocarea:** în `localStorage` (`atelier.sabloane.v1`, `{ v: 1, sabloane }`) și în baza extensiei (`atelier/sabloane`),
+  scrisă amânat (ca restul atelierului); la pornire, întâi cea locală, apoi cea din bază, fiecare trecută prin
+  `curataSabloane`. Nimic din aplicație: doar pachetul extensiei.
+
+### Probele (3.Yd)
+
+- Unitare, `test/unit/trenulet.sabloane.mele.test.ts` (5), scrise întâi: șablonul are fișierul din ADR 0344 și se citește
+  înapoi în aceleași piese; numele liber, cel gol refuzat, id-ul nou care nu ciocnește; fără piese, al 25-lea, trecerea de
+  2 MB; stocarea stricată (intrări fără fișier, ids dublate sau prea lungi, nume lipsă, un fișier prea lung sărit fără să
+  oprească restul); cele 24 și cei 2 MB.
+- În browser, `trenulet.sabloaneMele.spec.ts` (2): salvarea, grupul „Ale mele”, „Fă construcția” (aceleași piese, numele
+  următor), reîncărcarea, „Scoate din ale mele” cu „Sigur?”; un șablon dintr-o versiune mai nouă, cu „Fă construcția” oprit
+  și motivul. Pasul în engleză, în `trenulet.spec.ts`.
+
+### Ce nu face (3.Yd)
+
+- Nu redenumește un șablon și nu-i schimbă ordinea (se scoate și se pune din nou). Le face felia 3.Yd-2, mai jos.
+- Nu face un șablon cu câmpuri: e o copie a construcției, nu una din parametri.
+- Nu-l trimite altcuiva: pentru asta e fișierul (ADR 0344).
+
+## Redenumirea și ordinea șabloanelor (felia 3.Yd-2)
+
+O completare a deciziei 4, fără decizie nouă (Easy 3Draw 18.74.0), la cuvântul owner-ului din 12.12, „mergem cu
+recomandarile tale”, spus în sesiunea principală la propunerea liniei de după 3.Cg-3.
+
+- **În motor**, două funcții pure, lângă `sablonNou`: `redenumesteSablon(lista, id, nume)` dă același șablon, pe același
+  loc, cu numele curățat, primul liber printre ale celorlalte (al lui însuși nu contează: „POD” pentru „Pod” rămâne „POD”);
+  id-ul și fișierul rămân; refuzul spune de ce: un nume gol (`nume`) sau un id care nu e în listă (`lipsa`).
+  `mutaSablon(lista, id, pas)` dă lista cu șablonul mutat cu un loc mai sus (−1) sau mai jos (+1); la capăt sau lipsă,
+  `null`. Lista primită nu se schimbă.
+- **În atelier**, cu un șablon din „Ale mele” ales, lângă „Fă construcția”: **„Redenumește”** deschide sub rând câmpul
+  „Numele”, cu numele de acum selectat; Enter sau „Gata” îl scrie (unul gol se refuză, cu mesajul „Un șablon are nevoie de
+  un nume.”, iar câmpul rămâne deschis), iar Escape îl închide fără să schimbe nimic. **↑** și **↓** mută șablonul cu un loc
+  în grup (oprite la capete); șablonul rămâne ales, iar focusul rămâne pe buton sau, la capăt, trece pe celălalt. Ordinea și
+  numele se scriu în stocare, ca la „Salvează ca șablon”.
+- **Fișierul șablonului nu se rescrie:** își păstrează numele cu care a fost salvat; „Fă construcția” ia numele din listă.
+
+### Probele (3.Yd-2)
+
+- Unitare, în `test/unit/trenulet.sabloane.mele.test.ts` (+4, scrise întâi și văzute căzând): redenumirea (același loc,
+  lista primită neschimbată), numele liber printre celelalte și al lui însuși, refuzurile; mutarea în ambele sensuri, la
+  capete și pe un id lipsă.
+- În browser, `trenulet.sabloaneMele.spec.ts` (+1): trei șabloane, ↑ și ↓ cu butoanele oprite la capete și focusul,
+  „Redenumește” cu numele selectat, Escape, numele gol, numele altuia („a 2”), reîncărcarea, „Fă construcția” cu numele
+  nou; pasul în engleză, în `trenulet.spec.ts`.
+
+## Pinioanele de 14 dinți (felia 3.Ye)
+
+**Redeschisă** pe 14.12.2026, la cuvântul owner-ului „mergem cu recomandarile tale”, dat mai departe de sesiunea principală:
+„Pinionul de 14 dinți la macaraua pe șenile: pornește-l acum, ca felie a ta, cu proba întâi. Easy 3Draw 18.77.0.” Decizia 1
+de mai sus („nu acum”) devine alternativa ei: un câmp „Pinioanele: 10 / 14 dinți” pe macaraua pe șenile. Alegerile de mai
+jos sunt ale liniei, cu recomandarea aplicată.
+
+1. **Șasiul nu urcă.** Decizia 1 presupunea un șasiu mai înalt; nu trebuie. Șasiul stă tot pe axe, în găurile șinelor,
+   iar totul urcă odată cu solul: R = 6 / sin(π / 14) = 26,96 față de 19,42, deci solul la 33,05 mm sub axe, față de 25,61
+   (pivotul și vârful brațului, cu 7,44 mm mai sus). Pe lățime, nimic nu se schimbă: pinionul e tot la capătul axului, iar
+   șenila de sus trece tot pe lângă placă. Verificarea din 3.Cg o spune pe toate lungimile, lățimile și macaralele încercate:
+   nimic nu intră în altceva, nu plutește, nu cade și nu se răstoarnă. *Alternativa:* un șasiu ridicat (o cărămidă sub
+   placă): mai multe piese, fără folos.
+2. **Lungimile, 11, 14 sau 17 știfturi.** Șenila se închide tot fără joc la D multiplu de 24, cu n = 14 + D / 6 zale (26,
+   30, 34). La 8 știfturi (D = 48), vârfurile a două pinioane de 14 s-ar atinge: cer axele la peste 2 · (R + 1) = 55,9 mm.
+   O lungime de 8 cerută cu 14 dinți ia 11, cu un avertisment, iar în atelier lista nu mai arată 8. *Alternativa:* 20 de
+   știfturi în plus (D = 144): o macara mai lungă decât placa de imprimare, fără cerere.
+3. **Cu cabina rotitoare, stâlpul are cel puțin 4 cărămizi.** Șenila de sus urcă cu 7,55 mm, deci cu stâlpul de 3, brațul
+   culcat și rotit ar intra în ea (fulia, cu 6,8 mm sub zale); cu 4, rămâne cu 2,8 mm deasupra. Un stâlp mai mic urcă la 4,
+   cu un avertisment, iar în atelier stâlpul nu coboară sub 4. *Alternativa:* stâlpul de 3, cu un avertisment de ciocnire.
+4. **Cu pinioanele de 10, construcția de dinainte, la octet.** Pinionul de 10 n-are `dinti` în definiție, iar cotele nu
+   primesc nimic nou: amprentele din `trenulet.sabloane.cabina.test.ts` rămân. Atelierul citește dinții din piesele
+   construcției.
+
+### Implementarea (3.Ye)
+
+- **Motorul**, ramura „senile” din `constructieGata`: `dinti` din valori (10 sau 14; altceva, cel mai apropiat, cu un
+  avertisment; un text care nu e număr, 10, fără avertisment, ca la lungime), lista lungimilor după el, pinionul cu
+  `dinti: 14` doar pe 14, `pinionSenilaCote(dinti)` pentru raza, faza scobiturilor și îndoirile zalelor. `valoriMacara`
+  primește dinții (0 la „Braț de macara”), cu marginea stâlpului: 2, 3 pe șenile cu cabina rotitoare, 4 pe 14 cu ea.
+- **Atelierul:** câmpul „Pinioanele” (`dinti`, primul, înaintea lungimii), lista lungimilor fără 8 pe 14 (`alegeriGata`),
+  marginea stâlpului (`margineGata`), editorul refăcut la schimbarea pinioanelor, ca la cabină (lungimea 8 trece la 11,
+  stâlpul urcă la marginea nouă), textul cu dinții din piese („pe pinioane de 14 dinți”). Easy 3Draw 18.77.0.
+
+### Probele (3.Ye)
+
+- Unitare, scrise întâi și văzute căzând: în `trenulet.sabloane.senile.test.ts`, proba de până acum a devenit
+  `verificaSenile(…, z)` (totul prins, fără ciocniri, șenilele închise pe pinioane, bolțurile pe raza R sau pe ramurile
+  drepte, cotele pe hârtie și pe plasă) și rulează și pe 14 (11 × 6, 11 × 6 culcată, 14 × 8, 17 × 10); 52 de zale la
+  11 × 6, restul pieselor ca pe 10; pivotul urcă exact cu solul; 10 cerut sau lipsă, la octet; 6, 11, 13, 40 duși la 10 sau 14,
+  cu avertisment; lungimile 8, 9, 12, 13, 20 la 14 dinți, cu avertismentul lor. În `trenulet.sabloane.cabina.test.ts`, 14 cu
+  cabina rotitoare la șase rotiri; brațul peste șenile la stâlpul de 4 și martorul (cu o cărămidă mai puțin, brațul culcat
+  ar intra în șenile, și la 10 cu stâlpul de 3); stâlpul de 2 și 3 urcă la 4.
+- În browser, `trenulet.sabloane.spec.ts` (+1): câmpul, lungimea 8 care trece la 11, lista fără 8, stâlpul care urcă la 4 și
+  nu coboară sub el, textul pe hârtie (26 de zale, pivotul la 74,6, vârful la 119,9; 74 de piese), „Fă construcția”
+  verificată, cu tabelul pieselor; înapoi la 10, lista întreagă. În engleză, eticheta și textul, în `trenulet.spec.ts`.
+- Otrăvurile `3.Ye.py`: 20 / 20 (11 în motor, 7 în atelier, 2 în engleză), plus martorul, scăpat. M07 (pinionul de 10 cu
+  `dinti` scris) a scăpat întâi: proba „la octet” compara construcția de 10 cu ea însăși, iar amprentele care l-ar fi
+  prins stau în proba cabinei; prinsă după proba că pinionul de 10 n-are `dinti` și că cotele n-au nimic nou. 6 ancore
+  din `3.Yb.py` (M02, M04, A02, N02) și `3.Yc.py` (A03, A06), rămase VOID pe liniile schimbate, mutate pe codul nou și
+  rulate din nou: prinse.
+
+### Ce nu face (3.Ye)
+
+- Pinioane amestecate (10 în față, 14 în spate): șenila n-ar mai sta pe ramuri paralele cu placa.
+- Placa de întindere (3.Cp) pe macara: lungimile rămân cele la care șenila se închide fără joc.

@@ -9,6 +9,7 @@
  * acoperă: un proiect nou cu numele altuia primește „(2)”. Vine la cerere, cu mesajele ei (`proiecte`).
  */
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { ZILE_COS_CONT, type CerereProiecte, type ProiectInCont, type RaspunsListaProiecte } from '../../shared/proiecteCont.ts';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import '../i18n/proiecte.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
@@ -23,6 +24,10 @@ import { VERSIUNI_PASTRATE } from './proiectLocal.ts';
 import { seLeaga, stareLegatura, type StareLegatura } from './legaturaFisier.ts';
 import { citesteLegaturile, dezleaga } from './legaturiBaza.ts';
 import { alegeDeDeschis, alegeDeSalvat, areFerestre, leagaDeschis, salveazaLegat, scrieSiLeaga, type RezultatScriere } from './proiectLegat.ts';
+import type { Config } from './config.ts';
+import { useContTinut } from './dreptCont.ts';
+import { stareInCont, zileRamaseCont } from './proiectContCalcul.ts';
+import { peTelefon } from './pornireTelefon.ts';
 import './proiecte.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -30,6 +35,18 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 const motiv = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+const cod = (e: unknown): string => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : '');
+
+/** Ce spune fereastra la un refuz al contului (ADR 0371 §4): dreptul, plafonul, coșul, legătura; altfel motivul serverului. */
+function refuzCont(e: unknown, nume: string): string {
+  const c = cod(e);
+  if (c === 'functions/permission-denied') return t('proiecte.cont.refuz.drept');
+  if (c === 'functions/resource-exhausted') return t('proiecte.cont.refuz.plin', { motiv: motiv(e) });
+  if (c === 'functions/failed-precondition') return t('proiecte.cont.refuz.cos', { nume });
+  if (c === 'functions/unavailable' || c === 'functions/deadline-exceeded' || c === 'cont/indisponibil') return t('proiecte.cont.refuz.retea');
+  if (c === 'cont/altul') return t('proiecte.cont.refuz.altul');
+  return motiv(e);
+}
 
 /** Ce spune cartonașul despre fișierul de care e legat proiectul. */
 interface Legat { readonly fisier: string; readonly stare: StareLegatura; readonly faraResurse: boolean }
@@ -50,9 +67,16 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat, numeActiune, cerere }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
+  /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
+  readonly config?: Config | null;
   /** Ce se cere la deschidere (Ctrl+S): panoul „Salvează ca fișier…” al proiectului filei, ori întrebarea fișierului schimbat pe disc. */
-  readonly cerere?: 'salveaza' | 'schimbat' | null;
+  readonly cerere?: 'salveaza' | 'schimbat' | 'cont' | null;
+  /**
+   * „Trimite la mașină” pentru proiectul filei (ADR 0371 §5, felia 15.C↑e-5), pe telefon: fereastra se închide, iar exportul se
+   * deschide cu butonul lui; null când acțiunea e oprită (fără nimic de tăiat, fără drept).
+   */
+  readonly trimite?: (() => void) | null;
   /** Numele unei acțiuni din registru, în limba de acum (ce a scris o versiune, ADR 0370 §5); null pentru una pe care registrul n-o mai are. */
   readonly numeActiune: (id: string) => string | null;
   /** Un `.cvs2` lăsat pe planșă: fereastra întreabă dacă îl aduce în listă. */
@@ -96,6 +120,17 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   const [lasat, setLasat] = useState<File | null>(fisierLasat ?? null);
   const [ocupat, setOcupat] = useState(false);
   const cutie = useRef<HTMLDivElement>(null);
+  /** Contul deschis, cu dreptul lui: doar atunci fereastra arată proiectele din cont (ADR 0371 §1). */
+  const contul = useContTinut();
+  const uid = config !== null && contul?.drept ? contul.uid : null;
+  /** Lista din cont (proiectele, spațiul, dreptul de scriere); null cât se citește. */
+  const [dinCont, setDinCont] = useState<RaspunsListaProiecte | null>(null);
+  const [eroareCont, setEroareCont] = useState('');
+  /** Ultima revizie din browser a proiectelor legate de cont (cartonașul spune, din ea, dacă aici e mai nou). */
+  const [revizii, setRevizii] = useState<ReadonlyMap<string, number | null>>(new Map());
+  /** Proiectul a cărui salvare în cont a găsit acolo o versiune mai nouă, cât se întreabă ce se face. */
+  const [versiuniCont, setVersiuniCont] = useState<string | null>(null);
+  const [conflict, setConflict] = useState<{ readonly p: ProiectListat; readonly versiune: number; readonly la: number } | null>(null);
   /** După o redenumire, focusul se întoarce pe butonul ei. */
   const focusDupa = useRef<string | null>(null);
 
@@ -127,7 +162,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
         // Ctrl+S a deschis fereastra: pentru proiectul filei, panoul salvării ori întrebarea fișierului schimbat pe disc.
         const p = l.find((x) => x.id === idProiect), ce = cerut.current;
         cerut.current = null;
-        if (!p || ce === null) return;
+        if (!p || ce === null || ce === 'cont') return;
         const legat = leg.get(idProiect);
         if (ce === 'schimbat' && legat) setSchimbat({ p, fisier: legat.fisier });
         else alegeFisierul(p, leg);
@@ -135,6 +170,33 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
     return () => { viu = false; };
     // O singură citire la deschidere: ce se cere (`cerut`) și desenul de atunci sunt ținute în ref-uri.
   }, [prefix, idProiect]);
+  // Pornirea pe telefon a deschis fereastra la proiectele din cont (ADR 0371 §5): odată citite, secțiunea lor vine în vedere.
+  const laCont = useRef(cerere === 'cont');
+  useEffect(() => {
+    if (!laCont.current || dinCont === null) return;
+    laCont.current = false;
+    const titlu = document.getElementById('proiecte-cont-titlu');
+    titlu?.scrollIntoView({ block: 'start' });
+    titlu?.focus();
+  }, [dinCont]);
+  // Proiectele din cont: la deschidere și când se schimbă contul.
+  useEffect(() => {
+    setDinCont(null);
+    setEroareCont('');
+    void citesteCont();
+    // `citesteCont` citește contul de acum; doar schimbarea lui cere o citire nouă.
+  }, [uid]);
+  // Revizia fiecărui proiect legat de cont: pentru proiectul filei, a documentului din filă; altfel, ultima păstrată.
+  useEffect(() => {
+    if (!toate) return undefined;
+    let viu = true;
+    void Promise.all(toate.filter((p) => p.cont).map(async (p) => [
+      p.id, p.id === idProiect && laDeschidere.current ? laDeschidere.current.doc.rev : await ultimaRevizie(p.id).catch(() => null),
+    ] as const)).then((x) => { if (viu) setRevizii(new Map(x)); });
+    return () => { viu = false; };
+  }, [toate, idProiect]);
+  // Întrebarea versiunii mai noi din cont: focusul pe „Renunță”.
+  useEffect(() => { if (conflict) cutie.current?.querySelector<HTMLElement>('[data-buton="conflict-renunta"]')?.focus(); }, [conflict]);
   // Întrebarea fișierului schimbat pe disc: focusul pe „Renunță”, răspunsul care nu pierde nimic.
   useEffect(() => { if (schimbat) cutie.current?.querySelector<HTMLElement>('[data-buton="schimbat-renunta"]')?.focus(); }, [schimbat]);
   // La închidere (curățarea rulează după ce aplicația nu mai e inertă), focusul se întoarce unde era.
@@ -191,7 +253,92 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   };
   const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
   const reciteste = (): Promise<void> => Promise.all([citesteLista(prefix, idProiect), citesteLegate()]).then(([l, leg]) => { setLegaturi(leg); setToate(l); });
-  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); };
+  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); };
+  /** O cerere a proiectelor din cont, prin bucata contului (cu contul deschis aici). */
+  const cheama = (c: CerereProiecte): Promise<unknown> => (config !== null && uid !== null
+    ? import('./PanouCont.tsx').then((m) => m.cheamaProiectele(config, uid, c))
+    : Promise.reject(Object.assign(new Error('fără cont'), { code: 'cont/indisponibil' })));
+  const modulCont = (): Promise<typeof import('./proiectCont.ts')> => import('./proiectCont.ts');
+  function citesteCont(): Promise<void> {
+    if (uid === null) return Promise.resolve();
+    return modulCont().then((m) => m.listaCont(cheama)).then((r) => { setDinCont(r); setEroareCont(''); }, (e: unknown) => {
+      setEroareCont(t('proiecte.cont.necitit', { motiv: refuzCont(e, '') }));
+    });
+  }
+  /**
+   * „Salvează în cont”: o versiune nouă a proiectului din cont (pentru proiectul filei, după salvarea lui). `peste`: după
+   * întrebare, omul a ales să scrie peste versiunea mai nouă de acolo (care rămâne în lista versiunilor din cont).
+   */
+  const salveazaInContul = (p: ProiectListat, peste?: number): void => {
+    if (uid === null || ocupat) return;
+    curata();
+    setOcupat(true);
+    void (p.id === idProiect ? asteaptaSalvarea().catch(() => undefined) : Promise.resolve())
+      .then(() => modulCont())
+      .then((m) => m.salveazaInCont({
+        id: p.id, prefix, uid, cheama, ...(peste === undefined ? {} : { peste }),
+        progres: (gata, total) => { setStare(t('proiecte.cont.trimite', { gata: marime(gata), total: marime(total) })); },
+      }))
+      .then((r) => {
+        if (r.stare === 'gol') {
+          setStare('');
+          setEroare(t('proiecte.cont.nimic', { nume: p.nume }));
+          return undefined;
+        }
+        if (r.stare === 'conflict') {
+          return citesteCont().then(() => { setStare(''); setConflict({ p, versiune: r.versiune, la: r.la }); });
+        }
+        return Promise.all([reciteste(), citesteCont()]).then(() => { setStare(t('proiecte.cont.salvat', { nume: p.nume, v: r.versiune })); });
+      })
+      .catch((e: unknown) => { setStare(''); setEroare(refuzCont(e, p.nume)); })
+      .finally(() => { setOcupat(false); });
+  };
+  /** „Adu aici”: proiectul din cont intră în listă ca proiect nou, legat de cel de acolo; nimic de aici nu se acoperă. */
+  const aduDinCont = (pc: ProiectInCont, versiune?: number): void => {
+    if (uid === null || ocupat) return;
+    curata();
+    setOcupat(true);
+    // O versiune mai veche vine ca proiect nou, nelegat de cont (legat, „Salvează în cont” ar acoperi versiunile de după ea).
+    const veche = versiune !== undefined && versiune !== pc.versiune;
+    modulCont()
+      .then((m) => m.aduAici({
+        inCont: pc, uid, prefix, cheama,
+        ...(veche ? { versiune, nume: `${pc.nume} ${t('proiecte.cont.versiuni.nume', { v: versiune })}` } : {}),
+        progres: (gata, total) => { setStare(t('proiecte.cont.aduce', { gata: marime(gata), total: marime(total) })); },
+      }))
+      .then((r) => {
+        if (!r.ok) {
+          setStare('');
+          setEroare(t('proiecte.cont.refuz.fisier', { detaliu: r.detaliu ?? r.motiv }));
+          return undefined;
+        }
+        return reciteste().then(() => {
+          setStare(veche
+            ? t('proiecte.cont.versiuni.adusa', { v: versiune, din: pc.nume, nume: r.proiect.nume })
+            : t('proiecte.cont.adus', { nume: r.proiect.nume }));
+        });
+      })
+      .catch((e: unknown) => { setStare(''); setEroare(refuzCont(e, pc.nume)); })
+      .finally(() => { setOcupat(false); });
+  };
+  /**
+   * Coșul contului: „Șterge din cont” îl duce acolo (se readuce `ZILE_COS_CONT` zile), „Readu” îl scoate, „Șterge de tot…”
+   * (după întrebare) îl scoate din cont. Proiectul din browser, chiar legat, nu se atinge.
+   */
+  const cosulContului = (pc: ProiectInCont, actiune: 'sterge' | 'readu' | 'stergeDeTot'): void => {
+    if (uid === null || ocupat) return;
+    curata();
+    setOcupat(true);
+    modulCont()
+      .then((m) => m.cosCont(cheama, actiune, pc.id))
+      .then(() => citesteCont())
+      .then(() => {
+        setStare(actiune === 'sterge' ? t('proiecte.cont.sters', { nume: pc.nume, zile: ZILE_COS_CONT })
+          : actiune === 'readu' ? t('proiecte.cont.readus', { nume: pc.nume }) : t('proiecte.cont.sters-de-tot', { nume: pc.nume }));
+      })
+      .catch((e: unknown) => { setEroare(refuzCont(e, pc.nume)); })
+      .finally(() => { setOcupat(false); });
+  };
   /** „Versiunile”: cele păstrate ale proiectului filei, după salvarea lui și nota ei; a doua apăsare le închide. */
   const arataVersiunile = (): void => {
     const deschise = versiuni !== null;
@@ -377,6 +524,20 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
             </div>
           </div>
         ) : null}
+        {conflict ? (
+          <div className="proiecte-fisier" data-testid="proiecte-conflict" role="group" aria-labelledby="proiecte-conflict-titlu">
+            <p id="proiecte-conflict-titlu">{t('proiecte.cont.conflict', { nume: conflict.p.nume, v: conflict.versiune, cand: cand.format(conflict.la) })}</p>
+            <p className="proiecte-nota">{t('proiecte.cont.conflict.nota')}</p>
+            <div className="proiect-butoane">
+              <button type="button" data-buton="conflict-scrie" disabled={ocupat} onClick={() => { salveazaInContul(conflict.p, conflict.versiune); }}>{t('proiecte.cont.conflict.scrie')}</button>
+              {(() => {
+                const pc = dinCont?.proiecte.find((x) => x.id === conflict.p.cont?.id && x.stersLa === null);
+                return pc ? <button type="button" data-buton="conflict-adu" disabled={ocupat} onClick={() => { aduDinCont(pc); }}>{t('proiecte.cont.conflict.adu')}</button> : null;
+              })()}
+              <button type="button" data-buton="conflict-renunta" onClick={() => { setConflict(null); }}>{t('proiecte.renunta')}</button>
+            </div>
+          </div>
+        ) : null}
         <div className="proiecte-corp">
           <section className="proiecte-lista" aria-labelledby="proiecte-lista-titlu">
             <h3 id="proiecte-lista-titlu">{t('proiecte.lista')}</h3>
@@ -416,7 +577,14 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                             <button type="button" data-buton="dezleaga" onClick={() => { dezleagaProiectul(p, legat.fisier); }}>{t('proiecte.legat.dezleaga')}</button>
                           </p>
                         ) : null}
+                        {uid !== null && dinCont && p.cont ? (() => {
+                          const s = stareInCont(p.cont, uid, revizii.get(p.id) ?? null, dinCont.proiecte.find((x) => x.id === p.cont?.id));
+                          return s === 'nelegat' ? null : <p className="proiect-legat proiect-in-cont" data-cont-stare={s}>{t(`proiecte.cont.stare.${s}`)}</p>;
+                        })() : null}
                         <div className="proiect-butoane">
+                          {aici && trimite && peTelefon() ? (
+                            <button type="button" className="principal" data-buton="trimite-masina" disabled={ocupat} onClick={() => { onInchide(); trimite(); }}>{t('proiecte.trimite')}</button>
+                          ) : null}
                           <button type="button" data-buton="deschide" disabled={ocupat || (lucrare && !aici)} title={aici ? undefined : oprit}
                             onClick={() => { if (aici) onInchide(); else pleacaPe(p.id); }}>
                             {t(aici ? 'proiecte.inapoi' : 'proiecte.deschide')}
@@ -427,6 +595,11 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                           <button type="button" data-buton="redenumeste" onClick={() => { setRedenumit({ id: p.id, text: p.nume, gresit: false }); }}>{t('proiecte.redenumeste')}</button>
                           <button type="button" data-buton="duplica" onClick={() => { duplicaProiectul(p); }}>{t('proiecte.duplica')}</button>
                           <button type="button" data-buton="fisier" onClick={() => { alegeFisierul(p); }}>{t('proiecte.fisier')}</button>
+                          {uid !== null ? (
+                            <button type="button" data-buton="salveaza-cont" disabled={ocupat || dinCont?.poateScrie === false}
+                              title={dinCont?.poateScrie === false ? t('proiecte.cont.refuz.drept') : undefined}
+                              onClick={() => { salveazaInContul(p); }}>{t('proiecte.cont.salveaza')}</button>
+                          ) : null}
                           {aici ? <button type="button" data-buton="versiuni" aria-expanded={versiuni !== null} onClick={arataVersiunile}>{t('proiecte.versiuni')}</button> : null}
                           <button type="button" data-buton="sterge" disabled={aici} title={aici ? t('proiecte.sterge.aici') : undefined}
                             onClick={() => { stergeProiectul(p); }}>{t('proiecte.sterge')}</button>
@@ -530,6 +703,89 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
                   })}
                 </ul>
               </details>
+            ) : null}
+            {uid !== null ? (
+              <section className="proiecte-cont" data-testid="proiecte-cont" aria-labelledby="proiecte-cont-titlu">
+                <h3 id="proiecte-cont-titlu" tabIndex={-1}>{t('proiecte.cont.titlu')}</h3>
+                <p className="proiecte-nota">{t('proiecte.cont.intro')}</p>
+                {dinCont === null && eroareCont === '' ? <p role="status">{t('proiecte.cont.se-citeste')}</p> : null}
+                {eroareCont !== '' ? <p className="proiecte-eroare" data-cont-eroare="">{eroareCont}</p> : null}
+                {dinCont ? (
+                  <>
+                    <p data-cont-spatiu="">{t('proiecte.cont.spatiu', { folosit: marime(dinCont.folosit), spatiu: marime(dinCont.spatiu) })}</p>
+                    {dinCont.poateScrie ? null : <p className="proiecte-nota" data-cont-doar-citire="">{t('proiecte.cont.doar-citire')}</p>}
+                    {dinCont.proiecte.filter((x) => x.stersLa === null).length === 0 ? <p data-cont-gol="">{t('proiecte.cont.gol')}</p> : (
+                      <ul data-testid="proiecte-cont-lista">
+                        {dinCont.proiecte.filter((x) => x.stersLa === null).map((pc) => {
+                          const v = pc.versiuni.find((x) => x.v === pc.versiune) ?? pc.versiuni[0];
+                          return (
+                            <li key={pc.id} className="proiect" data-proiect-cont={pc.id}>
+                              <div className="proiect-corp">
+                                <div className="proiect-cap">
+                                  <strong className="proiect-nume" translate="no">{pc.nume}</strong>
+                                  {v ? <small className="proiect-cand" data-cont-versiune={pc.versiune}>{t('proiecte.cont.versiunea', { v: pc.versiune, cand: cand.format(v.la), marime: marime(v.marime) })}</small> : null}
+                                </div>
+                                <div className="proiect-butoane">
+                                  <button type="button" data-buton="adu-aici" disabled={ocupat} onClick={() => { aduDinCont(pc); }}>{t('proiecte.cont.adu')}</button>
+                                  {pc.versiuni.length > 1 ? (
+                                    <button type="button" data-buton="versiuni-cont" aria-expanded={versiuniCont === pc.id}
+                                      onClick={() => { setVersiuniCont(versiuniCont === pc.id ? null : pc.id); }}>{t('proiecte.cont.versiuni', { n: pc.versiuni.length })}</button>
+                                  ) : null}
+                                  <button type="button" data-buton="sterge-cont" disabled={ocupat} onClick={() => { cosulContului(pc, 'sterge'); }}>{t('proiecte.cont.sterge')}</button>
+                                </div>
+                                {versiuniCont === pc.id ? (
+                                  <ol className="versiuni-lista" data-testid="proiecte-cont-versiuni">
+                                    {pc.versiuni.map((x) => (
+                                      <li key={x.v} data-versiune-cont={x.v}>
+                                        <span>{t('proiecte.cont.versiunea', { v: x.v, cand: cand.format(x.la), marime: marime(x.marime) })}</span>
+                                        {x.v === pc.versiune ? <small> · {t('proiecte.cont.versiuni.acum')}</small> : (
+                                          <button type="button" data-buton="adu-versiunea" disabled={ocupat} onClick={() => { aduDinCont(pc, x.v); }}>{t('proiecte.cont.versiuni.adu')}</button>
+                                        )}
+                                      </li>
+                                    ))}
+                                  </ol>
+                                ) : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                    {dinCont.proiecte.some((x) => x.stersLa !== null) ? (
+                      <details className="proiecte-sterse" data-testid="proiecte-cont-cos">
+                        <summary>{t('proiecte.cont.cos', { cate: dinCont.proiecte.filter((x) => x.stersLa !== null).length })}</summary>
+                        <ul>
+                          {dinCont.proiecte.filter((x) => x.stersLa !== null).map((pc) => {
+                            const zile = zileRamaseCont(pc.stersLa ?? 0, Date.now());
+                            return (
+                              <li key={pc.id} className="proiect" data-proiect-cont-sters={pc.id}>
+                                <div className="proiect-corp">
+                                  <div className="proiect-cap">
+                                    <strong className="proiect-nume" translate="no">{pc.nume}</strong>
+                                    <small className="proiect-cand">{zile > 0 ? t('proiecte.cont.cos.zile', { n: zile }) : t('proiecte.cont.cos.azi')}</small>
+                                  </div>
+                                  {intrebare === `cont:${pc.id}` ? (
+                                    <div className="proiect-butoane proiect-intrebare" data-intrebare="" role="group">
+                                      <p>{t('proiecte.cont.sterge-de-tot.intrebare', { nume: pc.nume })}</p>
+                                      <button type="button" data-buton="da-sterge-cont" disabled={ocupat} onClick={() => { cosulContului(pc, 'stergeDeTot'); }}>{t('proiecte.cont.sterge-de-tot.da')}</button>
+                                      <button type="button" data-buton="nu-sterge-cont" onClick={() => { setIntrebare(null); }}>{t('proiecte.renunta')}</button>
+                                    </div>
+                                  ) : (
+                                    <div className="proiect-butoane">
+                                      <button type="button" data-buton="readu-cont" disabled={ocupat || !dinCont.poateScrie} onClick={() => { cosulContului(pc, 'readu'); }}>{t('proiecte.cont.readu')}</button>
+                                      <button type="button" data-buton="sterge-de-tot-cont" disabled={ocupat} onClick={() => { setIntrebare(`cont:${pc.id}`); }}>{t('proiecte.cont.sterge-de-tot')}</button>
+                                    </div>
+                                  )}
+                                </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </details>
+                    ) : null}
+                  </>
+                ) : null}
+              </section>
             ) : null}
           </section>
           <form className="proiecte-nou" aria-labelledby="proiecte-nou-titlu" onSubmit={creeaza}>

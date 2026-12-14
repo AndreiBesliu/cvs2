@@ -1302,6 +1302,8 @@ export const enEditare = {
   'setari.cote.export.nota': 'Dimensions go into DXF, SVG, PDF and EPS on a layer of their own, with their lines and ends as vectors. In DXF, as dimensions or as lines and numbers; the numbers, as strokes or as text.',
   'setari.cote.export.cu-cote': 'With dimensions, in “Export vectors”',
   'setari.cote.export.cu-cote.nota': 'The tick box in the export window starts like this; change it there for a single export.',
+  'setari.cote.export.cu-note': 'With operation notes, in “Export vectors”',
+  'setari.cote.export.cu-note.nota': 'Part notes and counted holes come out as text, on the dimensions layer. The tick box in the export window starts like this.',
   'setari.cote.export.strat': 'Layer name',
   'setari.cote.export.strat.nota': 'Unaccented letters, digits, “_” and “-”, at most 31; not the name of another layer (EXTERIOR, FOAIE…).',
   'setari.cote.export.strat.gresit': 'This name can’t be used; it stays “{nume}”.',

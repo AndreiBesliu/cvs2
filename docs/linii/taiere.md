@@ -232,4 +232,4 @@ orice regulă trece); (2) proba „Desprinde” se citește pe ce vede omul (num
 (3) după o mutare de cod, otrăvurile vechi ies VOID: se mută, nu se scot; (4) un lot de otrăvuri oprit la jumătate lasă otrava
 în clonă: `git checkout` pe fișier înainte de rularea următoare.
 **Ce rămâne liniei:** nicio felie fără o întrebare a owner-ului sau fără schemă nouă (rândurile pragului ale etapei 10 ținute
-de linie sunt făcute; anvelopa „vie”, 2c, și ghidarea 3c din ADR 0184, la owner).
+de linie sunt făcute; întrebările ADR 0184 hotărâte pe 12.12, „mergem cu recomandarile tale si la cele vechi”: rămâne ce e implementat; anvelopa „vie”, 2c, sau altă ghidare, 3c, ar fi o felie nouă, cu un ADR nou, la cererea owner-ului).

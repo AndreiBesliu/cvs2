@@ -172,7 +172,9 @@ test('cu valori diferite, − / + n-au de la ce porni (motivul în sfat); o valo
   await adauga(page, 'dreptunghi');
   await buton(page, 'adancime-plus').click();
   await adauga(page, 'cerc');
-  await fereastra(page, { x: 10, y: 10 }, { x: 130, y: 90 });
+  // Tot o fereastră (spre dreapta), dar pornită de deasupra formelor: sub cercul ales stă bara selecției, cu trei butoane
+  // mari în Atelier, iar la scara mai mică din CI ajunge peste punctul (10, 10) (mousedown-ul pe ea, nu pe pânză).
+  await fereastra(page, { x: 10, y: 90 }, { x: 130, y: 10 });
   await expect(page.locator('.prop-multi')).toHaveText('2 piese selectate');
   await expect(camp(page, 'adancime')).toHaveValue('');
   await expect(buton(page, 'adancime-plus')).toBeDisabled();

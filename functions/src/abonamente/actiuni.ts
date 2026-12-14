@@ -6,7 +6,9 @@ import {
   cerereAbonamenteDin, combinaPasi, pasiDePastrat, pasiDin, pregatesteCatalog, stabil, stareSincronizare, VERSIUNI_ARATATE,
   type PasStripe, type RaspunsCatalog, type RaspunsLasaDiferenta, type RaspunsReducereCont, type RaspunsScrieCatalog, type StareSincronizare, type VersiuneCatalog,
 } from '../../../shared/abonamenteCatalog.ts';
-import { COLECTIE_OBIECTE_STRIPE, diferente, obiectStripeTinut, type ObiectStripe } from '../../../shared/abonamenteDiferente.ts';
+import {
+  COLECTIE_OBIECTE_STRIPE, cerutCuPreluare, diferente, obiectStripeTinut, preluare, type MotivPreluare, type ObiectStripe, type PretPreluat,
+} from '../../../shared/abonamenteDiferente.ts';
 import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { scrieAudit } from '../audit.ts';
 import { abonamentDinDocument } from '../conturi/drept.ts';
@@ -57,6 +59,8 @@ type Rezervare = {
   readonly token: string; readonly pana: number; readonly cine: string; readonly rol: string | null;
   readonly catalog: Catalog; readonly inainte: Catalog | null; readonly pasi: readonly PasStripe[];
   readonly confirmari: unknown; readonly generatii: Generatii;
+  /** Prețul din Stripe luat în catalog („Ia-l în catalog”, felia 29.A↑f-8), spus în audit; altfel null. */
+  readonly preluat: string | null;
 };
 
 function generatiiDin(x: unknown): Record<string, number> {
@@ -75,7 +79,7 @@ function rezervareDin(x: unknown): Rezervare | null {
   return {
     token: o['token'], pana: pana.toMillis(), cine: String(o['cine'] ?? ''), rol: typeof o['rol'] === 'string' ? o['rol'] : null, catalog,
     inainte: o['inainte'] === null ? null : catalogDin(o['inainte']), pasi: pasiDin(o['pasi']), confirmari: o['confirmari'] ?? [],
-    generatii: generatiiDin(o['generatii']),
+    generatii: generatiiDin(o['generatii']), preluat: typeof o['preluat'] === 'string' ? o['preluat'] : null,
   };
 }
 
@@ -235,7 +239,8 @@ async function duceLaCapat(db: Firestore, r: Rezervare, stripe: PortStripe | nul
     scrieAudit(tx, db, {
       cand, cine: r.cine, rol: r.rol, actiune: 'abonamente.catalog', tinta: `${CALE_CATALOG.colectie}/${CALE_CATALOG.id}`,
       inainte: r.inainte,
-      dupa: { catalog, confirmari: r.confirmari, pasi: r.pasi.length, facuti: f.facuti, stripe: stare, ...(preluata ? { dusaDe: preluata } : {}) },
+      dupa: { catalog, confirmari: r.confirmari, pasi: r.pasi.length, facuti: f.facuti, stripe: stare, ...(preluata ? { dusaDe: preluata } : {}),
+        ...(r.preluat !== null ? { preluat: r.preluat } : {}) },
     });
     const rasp = { ok: true, schimbat: true, catalog, stripe: stare } as const;
     return eroare === null ? rasp : { ...rasp, eroare };
@@ -268,7 +273,7 @@ export type CarligeProba = { readonly inainteDeRezervare?: () => Promise<void> }
 
 async function scrie(
   db: Firestore, uid: string, cerut: Catalog, vazuta: number, confirmat: boolean, stripe: PortStripe | null, acum: Date,
-  proba: CarligeProba,
+  proba: CarligeProba, preluate: readonly PretPreluat[] = [],
 ): Promise<RaspunsScrieCatalog> {
   let inceput = await cerePermisiunea(db, uid);
   if (inceput.rezervata) {
@@ -279,7 +284,7 @@ async function scrie(
   if (inceput.existent && inceput.catalog === null) throw new HttpsError('failed-precondition', 'catalogul din bază e stricat; vezi jurnalul');
   if (vazuta !== versiune) throw new HttpsError('aborted', 'catalogul s-a schimbat de când l-ai deschis; reîncarcă-l');
   const abonati = await numaraAbonati(db, inceput.catalog);
-  const p = pregatesteCatalog(inceput.catalog, cerut, abonati, confirmat);
+  const p = pregatesteCatalog(inceput.catalog, cerut, abonati, confirmat, preluate);
   if (p.fel === 'confirma') return { ok: false, confirmari: p.confirmari };
   if (p.fel === 'refuz') {
     throw new HttpsError('invalid-argument', p.motiv === 'catalog' ? `catalogul: ${p.probleme.join(', ')}` : `nivelul „${p.nivel}” are abonați: ascunde-l, nu-l șterge`);
@@ -292,6 +297,7 @@ async function scrie(
   const rez: Rezervare = {
     token: randomUUID(), pana: acum.getTime() + TERMEN_REZERVARE_MS, cine: uid, rol: inceput.rol,
     catalog: p.catalog, inainte: inceput.catalog, pasi, confirmari: p.confirmari, generatii: inceput.generatii,
+    preluat: preluate[0]?.pret ?? null,
   };
   await proba.inainteDeRezervare?.();
   // Rezervarea, cu versiunea neschimbată de la citire și fără alta în lucru: altfel, altă salvare a trecut între timp.
@@ -352,9 +358,38 @@ async function lasaDiferenta(db: Firestore, uid: string, id: string, acum: Date)
   });
 }
 
+const MOTIVE_PRELUARE: Readonly<Record<MotivPreluare, string>> = {
+  fel: 'doar un preț făcut în Stripe pe un nivel se poate lua în catalog',
+  interval: 'prețul nu e lunar sau anual',
+  moneda: 'prețul nu e în euro',
+  suma: 'suma prețului e în afara marginilor catalogului',
+  nivel: 'nivelul prețului nu mai e în catalog',
+};
+
+/**
+ * „Ia-l în catalog” (§G 23, felia 29.A↑f-8): un preț făcut de mână în Stripe, pe produsul unui nivel, devine prețul nivelului
+ * pe perioada lui. Trece prin scrierea catalogului (versiunea văzută, rezervarea, istoricul, auditul), cu prețul luat dat
+ * pregătirii: prețul de până acum se arhivează în Stripe, fără un preț nou. Diferența se judecă din nou pe server, pe copia
+ * ținută și pe catalogul din bază; una lăsată sau care nu mai e diferență se refuză.
+ */
+async function iaDiferenta(
+  db: Firestore, uid: string, id: string, vazuta: number, stripe: PortStripe | null, acum: Date, proba: CarligeProba,
+): Promise<RaspunsScrieCatalog> {
+  const r = await cerePermisiunea(db, uid);
+  if ((r.catalog?.versiune ?? 0) !== vazuta) throw new HttpsError('aborted', 'catalogul s-a schimbat de când l-ai deschis; reîncarcă-l');
+  const d = await db.collection(COLECTIE_OBIECTE_STRIPE).doc(id).get();
+  const copie = d.exists ? obiectStripeTinut(id, d.data()) : null;
+  const dif = copie === null ? undefined : diferente(r.catalog, [copie])[0];
+  if (dif === undefined || r.catalog === null) throw new HttpsError('failed-precondition', 'obiectul nu mai e o diferență față de catalog; reîncarcă');
+  const p = preluare(r.catalog, dif);
+  if (p.fel === 'refuz') throw new HttpsError('failed-precondition', MOTIVE_PRELUARE[p.motiv]);
+  return scrie(db, uid, cerutCuPreluare(r.catalog, p), vazuta, false, stripe, acum, proba, [p]);
+}
+
 /**
  * Callable-ul `administreazaAbonamentele`: `{ actiune: 'citeste' }`, `{ actiune: 'scrie', catalog, vazuta, confirmat }`,
- * `{ actiune: 'reducere-cont', cont, reducere }` (felia 29.A↑f-6) sau `{ actiune: 'lasa-diferenta', id }` (felia 29.A↑f-7).
+ * `{ actiune: 'reducere-cont', cont, reducere }` (felia 29.A↑f-6), `{ actiune: 'lasa-diferenta', id }` (felia 29.A↑f-7) sau
+ * `{ actiune: 'ia-diferenta', id, vazuta }` (felia 29.A↑f-8).
  */
 export async function trateazaAbonamentele(
   db: Firestore, uid: string | null, data: unknown, acum: Date = new Date(), stripe: PortStripe | null = null, proba: CarligeProba = {},
@@ -375,6 +410,7 @@ export async function trateazaAbonamentele(
     }
     if (c.actiune === 'reducere-cont') return await reducereCont(db, uid, c.cont, c.reducere, stripe, acum);
     if (c.actiune === 'lasa-diferenta') return await lasaDiferenta(db, uid, c.id, acum);
+    if (c.actiune === 'ia-diferenta') return await iaDiferenta(db, uid, c.id, c.vazuta, stripe, acum, proba);
     return await scrie(db, uid, c.catalog, c.vazuta, c.confirmat, stripe, acum, proba);
   } catch (e) {
     if (e instanceof HttpsError) throw e;

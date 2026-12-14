@@ -18,6 +18,54 @@
       ],
       "noutati": [
         {
+          "versiune": "18.79.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, o piesă care se apleacă se poate sprijini și pe o piesă vecină, nu doar pe masă: atunci nu se mai răstoarnă.",
+          "en": "In “The model”, a piece that leans over can also come to rest on a neighbouring piece, not only on the table: then it no longer tips over."
+        },
+        {
+          "versiune": "18.78.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, piesele de deasupra apasă: o piesă care ar sta singură poate cădea sau se poate răsturna sub greutatea lor.",
+          "en": "In “The model”, the pieces on top press down: a piece that would stand on its own can fall or tip over under their weight."
+        },
+        {
+          "versiune": "18.77.0",
+          "data": "2026-12-14",
+          "ro": "„Macara pe șenile” merge și pe pinioane de 14 dinți: șenilele mai lungi, macaraua mai sus.",
+          "en": "The “Crawler crane” also runs on 14-tooth sprockets: longer tracks, the crane higher up."
+        },
+        {
+          "versiune": "18.76.0",
+          "data": "2026-12-13",
+          "ro": "În „Modelul”, verificarea spune și ce se răstoarnă de pe masă; „Brațul de macara” își lungește placa sub braț, ca să stea.",
+          "en": "In “Model”, the check also says what tips over on the table; the “Crane arm” lengthens its plate under the arm so it stands."
+        },
+        {
+          "versiune": "18.75.0",
+          "data": "2026-12-12",
+          "ro": "În „Construcții gata”, „Deschide un fișier… ca șablon” pune un fișier de construcție direct în „Ale mele”.",
+          "en": "In “Ready-made builds”, “Open a file… as a template” puts a build file straight under “Mine”."
+        },
+        {
+          "versiune": "18.74.0",
+          "data": "2026-12-12",
+          "ro": "În „Construcții gata”, construcțiile tale din „Ale mele” se pot redenumi și muta mai sus sau mai jos în listă.",
+          "en": "In “Ready-made builds”, your own builds under “Mine” can be renamed and moved up or down the list."
+        },
+        {
+          "versiune": "18.73.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, verificarea spune și când o piesă care stă pe alta ar cădea: centrul ei de greutate iese din locul pe care stă.",
+          "en": "In “Model”, the check also tells you when a piece resting on another would fall off: its centre of gravity is outside what it rests on."
+        },
+        {
+          "versiune": "18.72.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, „Salvează ca șablon” pune construcția ta printre „Construcții gata”, în „Ale mele”, ca s-o faci din nou oricând.",
+          "en": "In “Model”, “Save as a template” puts your build among the “Ready-made builds”, under “Mine”, to make it again any time."
+        },
+        {
           "versiune": "18.71.0",
           "data": "2026-12-12",
           "ro": "În „Modelul”, o piesă pusă pe alta fără prindere nu mai plutește: verificarea spune că stă pe ea, cu un semn liniștit.",
@@ -376,8 +424,8 @@
           }
         }
       ],
-      "versiune": "18.71.0",
-      "continut": "aef54799988890313b649f5039c3fbb32f29d9adf42a8e93c411f8274d0e2ba4"
+      "versiune": "18.79.0",
+      "continut": "e1073760d604c47053119bd9b2af0bf87cb0264cf22f7f20ae28ad880fce7523"
     }
   ]
 }
