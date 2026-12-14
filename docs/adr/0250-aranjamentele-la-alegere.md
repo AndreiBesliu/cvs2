@@ -604,3 +604,14 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   ia o singură dată. Refuzul e un refuz (`spuneRefuz`). Starea proprie a legării și ținerea ei peste selecția schimbată
   de legare au plecat: mesajul unei acțiuni nu pleacă la altă selecție. Din meniul de clic dreapta, refuzul se spune
   deocamdată și în meniu (familia meniului îl va lăsa doar în zonă). Pornirea, neschimbată.
+- **28.1↑k, 14.12: motivul barei traseului și „Unit”, în zona „mesaj”** (a treia familie). Refuzurile lui „Rotește 90°”
+  și „Unește cu freza lui” sunt refuzuri; o unire reușită e mesajul acțiunii, cu textul ei („Unit: traseele piesei vin
+  acum după cele cu aceeași freză.”), prin `textActiune`, cu „Anulează”. Bara traseului nu mai are mesaj propriu (rămâne
+  nota sensului). Proba unirii reușite pornește dintr-un proiect adus din fișier (ca proba pe hârtie din
+  `test/unit/trasee.bara.test.ts`): până acum nu avea probă în browser. Pornirea, neschimbată.
+- **28.1↑l, 14.12: refuzul unui rând din meniul de clic dreapta, în zona „mesaj”** (a patra familie). Un rând refuzat
+  închide meniul (înainte rămânea deschis, cu motivul sub rânduri), iar motivul stă în zona „mesaj”, o singură dată: gruparea,
+  degruparea, booleanul și legarea și-l spun singure acolo, restul prin `spuneRefuz`. Motivul din meniu (`meniu-motiv`) și
+  starea lui au plecat; așa se stinge și dublura refuzului legării din 28.1↑j. Rândurile fără refuz propriu (Duplică,
+  Șterge, mutarea pe altă foaie) n-au probă în browser: azi nu se pot refuza de acolo (doar plafonul de foi). Pornirea,
+  neschimbată.
