@@ -21222,3 +21222,12 @@ fără schemă, fără creșterea pornirii, un caz cu note în oracolul Python).
 - **Cotele:** prima raportare a lui z-6 avea cifrele mărimii greșite (+32 B gzip în pornire, din două bucăți noi); linia a
   reparat, iar completul vechi al unirii a fost oprit.
 - **Recenziile** rămân oprite de limita contului API (verificat din nou: „regain access on 2027-01-01”).
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-7, literele românești exacte în PDF și EPS (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12: „Felia următoare a liniei: cea recomandată de tine din ADR 0332, cu aceleași condiții”;
+recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16:10, pe `wip/10.4-cote-z7` (peste z-6).
+
+- Helvetica: ă, ș, ț și majusculele, pe codurile 128–133, cu glifele lor (AFM); sedila ca virgulă; „fără semn” a plecat.
+- PDF: `/Differences` în fontul F1, EPS: copia lui ISOLatin1 cu glifele; doar când un text le folosește, altfel aceiași octeți.
+- Oracolul notelor: „Degroșare 2 mm”, citită din PDF și din EPS prin Ghostscript (`note-eps.pdf`, pas în `oracol-export2d`).

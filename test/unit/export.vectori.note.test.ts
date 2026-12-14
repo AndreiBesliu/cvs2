@@ -51,12 +51,12 @@ test('SVG: textele scrise, stratul cu culoarea din Setări', () => {
   assert.deepEqual(x.lipsa, []);
 });
 
-test('PDF și EPS: â și î au loc în Helvetica; ă, ș, ț se scriu fără semn și se spun lipsă; în DXF și SVG, nimic lipsă', () => {
+test('PDF și EPS: â, î, ă, ș, ț au loc (felia 10.4↑z-7: ă, ș, ț pe codurile 128–133, în codarea fontului); în DXF și SVG, nimic lipsă', () => {
   const ș: NotaRaport = { ...NOTA, text: 'Ștanțare 3 mm' };
   for (const f of ['pdf', 'eps'] as const) {
     const x = exportaVectori(doc, 0, f, true, undefined, note([ș]));
-    assert.deepEqual(x.lipsa, ['Ș', 'ț'], f);
-    assert.ok(x.text.includes('(Stantare 3 mm)'), f);
+    assert.deepEqual(x.lipsa, [], f);
+    assert.ok(x.text.includes('(\\203tan\\204are 3 mm)'), f);
     const g = exportaVectori(doc, 0, f, true, undefined, note([GAURI]));
     assert.deepEqual(g.lipsa, [], f);
     assert.ok(g.text.includes('(2\\327 \\33030 ad\\342nc 8 mm)'), f);
@@ -73,4 +73,35 @@ test('PDF: pagina se lărgește cât ies notele din foaie (ca la cote; SVG-ul r�
   const K = 72 / 25.4;
   assert.ok((cu[3]! - cu[1]!) / K >= 400 + 0.6 * 3.5 + 3.5 - 1e-6, String(cu));
   assert.ok(cu[3]! - cu[1]! > azi[3]! - azi[1]!);
+});
+
+test('codarea cu literele românești: doar când un text le folosește (felia 10.4↑z-7)', () => {
+  const pdf = (n: readonly NotaRaport[]): string => exportaVectori(doc, 0, 'pdf', true, undefined, note(n)).text;
+  const eps = (n: readonly NotaRaport[]): string => exportaVectori(doc, 0, 'eps', true, undefined, note(n)).text;
+  const cu: NotaRaport = { ...NOTA, text: 'Găurire · Teșire · ȘȚĂ · şţ' };
+  assert.ok(pdf([cu]).includes('/Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /abreve /Abreve /scommaaccent /Scommaaccent /tcommaaccent /Tcommaaccent] >>'));
+  assert.ok(eps([cu]).includes('/Encoding ISOLatin1Encoding 256 array copy dup 128 /abreve put dup 129 /Abreve put dup 130 /scommaaccent put dup 131 /Scommaaccent put dup 132 /tcommaaccent put dup 133 /Tcommaaccent put def'));
+  // Sedila se scrie ca virgulă: ş și ţ pe codurile lui ș și ț.
+  assert.ok(pdf([cu]).includes('\\202\\204)'));
+  // â, î și majusculele lor stau pe codurile lor din WinAnsi / ISOLatin1 (226, 238, 194, 206), nu pe 128–133: singure, nu
+  // cer codarea; Ș majuscul își are codul lui (131 = /Scommaaccent), lângă ele.
+  const ai: NotaRaport = { ...NOTA, text: 'âîÂÎ' };
+  for (const f of [pdf, eps]) {
+    const x = f([ai]);
+    assert.ok(x.includes('(\\342\\356\\302\\316)') && !x.includes('Differences') && !x.includes('256 array copy'));
+  }
+  const aiS: NotaRaport = { ...NOTA, text: 'âîÂÎȘ' };
+  for (const f of [pdf, eps]) assert.ok(f([aiS]).includes('(\\342\\356\\302\\316\\203)'));
+  assert.ok(pdf([aiS]).includes('/Differences [128 /abreve /Abreve /scommaaccent /Scommaaccent'));
+  assert.ok(eps([aiS]).includes('dup 131 /Scommaaccent put'));
+  // Un text doar cu ă (codul 128, primul): tot cere codarea.
+  const doarA: NotaRaport = { ...NOTA, text: 'Textură 2 mm' };
+  assert.ok(pdf([doarA]).includes('/Differences [128 /abreve'));
+  assert.ok(eps([doarA]).includes('dup 128 /abreve put'));
+  for (const f of [pdf, eps]) {
+    const fara = f([NOTA, GAURI]);
+    assert.ok(!fara.includes('Differences') && !fara.includes('256 array copy'));
+  }
+  assert.ok(pdf([NOTA]).includes('/Encoding /WinAnsiEncoding'));
+  assert.ok(eps([NOTA]).includes('/Encoding ISOLatin1Encoding def'));
 });

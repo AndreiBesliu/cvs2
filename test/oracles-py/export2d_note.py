@@ -1,5 +1,6 @@
-"""Oracolul independent al notelor operațiilor în exportul 2D (ADR 0332, felia 10.4↑z-6): recitește `note.dxf` (ezdxf),
-`note.svg` (ElementTree) și `note.pdf` (PyMuPDF) și le compară cu notele pe hârtie.
+"""Oracolul independent al notelor operațiilor în exportul 2D (ADR 0332, feliile 10.4↑z-6 și z-7): recitește `note.dxf` (ezdxf),
+`note.svg` (ElementTree), `note.pdf` (PyMuPDF) și `note.eps` (prin Ghostscript, `note-eps.pdf`) și le compară cu notele pe
+hârtie.
 
 Corpusul e descris în antetul lui `scripts/export2d-corpus.ts` (notele, pe foaia goală a cotelor, fără conturul foii); valorile
 de aici sunt scrise din descriere și din regulile notelor din ADR 0332 (nota centrată la 0,6 · h deasupra piesei; la găuri,
@@ -37,9 +38,14 @@ def aproape(a, b, tol):
     return abs(a - b) <= tol
 
 
+# Literele românești din afara WinAnsi: lățimile din AFM-ul Adobe al lui Helvetica (abreve, Abreve, scommaaccent, Scommaaccent,
+# tcommaaccent, Tcommaaccent); PyMuPDF nu le știe (dă lățimea spațiului).
+AFM_ROMANE = {'ă': 556, 'Ă': 667, 'ș': 500, 'Ș': 667, 'ț': 278, 'Ț': 611}
+
+
 def latime(text):
     # Semn cu semn: pe un șir întreg cu semne din afara ASCII, `get_text_length` dă altă sumă decât lățimile AFM ale semnelor.
-    return sum(fitz.get_text_length(c, fontname='helv', fontsize=MARIME) for c in text)
+    return sum(AFM_ROMANE[c] / 1000 * MARIME if c in AFM_ROMANE else fitz.get_text_length(c, fontname='helv', fontsize=MARIME) for c in text)
 
 
 U = math.sqrt(0.5)
@@ -49,9 +55,11 @@ B = (C[0] + (R + H) * U, C[1] + (R + H) * U)
 UMAR = (B[0] + H / 2, B[1])
 NOTA = 'Exterior 3 mm'
 GAURI = '2× Ø30 adânc 8 mm'
+NOTA_RO = 'Degroșare 2 mm'
 # Fiecare text: mijlocul bazei, pe hârtie.
 TEXTE = {
     NOTA: (100, 100 + 0.6 * H),
+    NOTA_RO: (100, 170 + 0.6 * H),
     GAURI: (B[0] + 0.7 * H + latime(GAURI) / 2, B[1] - 0.35 * H),
 }
 
@@ -65,7 +73,7 @@ def verifica_dxf(cale):
     msp = doc.modelspace()
     verifica(STRAT in doc.layers, f'{cale}: stratul {STRAT} lipsește')
     texte = [e for e in msp if e.dxftype() == 'MTEXT']
-    verifica(len(texte) == 2, f'{cale}: {len(texte)} MTEXT, nu 2')
+    verifica(len(texte) == 3, f'{cale}: {len(texte)} MTEXT, nu 3')
     vazute = set()
     for e in texte:
         t = din_mtext(e.text)
@@ -96,7 +104,7 @@ def verifica_svg(cale):
     ns = {'s': 'http://www.w3.org/2000/svg'}
     rad = ET.parse(cale).getroot()
     texte = rad.findall('.//s:text', ns)
-    verifica(len(texte) == 2, f'{cale}: {len(texte)} texte, nu 2')
+    verifica(len(texte) == 3, f'{cale}: {len(texte)} texte, nu 3')
     for e in texte:
         t = e.text or ''
         verifica(t in TEXTE, f'{cale}: text neașteptat {t!r}')
@@ -133,7 +141,7 @@ def verifica_pdf(cale):
         e = pe_pagina(p)
         verifica(aproape(q.x / K, e[0] / K, TOL_PDF) and aproape(q.y / K, e[1] / K, TOL_PDF), f'{cale}: săgeata trece prin {q}, nu prin {e}')
     spans = [s for b in pag.get_text('dict')['blocks'] for l in b.get('lines', []) for s in l['spans']]
-    verifica(len(spans) == 2, f'{cale}: {len(spans)} texte, nu 2')
+    verifica(len(spans) == 3, f'{cale}: {len(spans)} texte, nu 3')
     for s in spans:
         t = s['text']
         verifica(t in TEXTE, f'{cale}: text neașteptat {t!r}')
@@ -147,15 +155,30 @@ def verifica_pdf(cale):
         verifica(aproape(s['size'] / K, MARIME, TOL_PDF), f'{cale}: {t!r} cu mărimea {s["size"] / K} mm')
 
 
+def verifica_eps(cale):
+    """EPS-ul trecut prin Ghostscript (`note-eps.pdf`): cele trei texte, cu literele lor (ș din vectorul de codare), la mărimea
+    lor; locul îl dau probele unitare și PDF-ul (Ghostscript mută pagina după BoundingBox)."""
+    if not os.path.exists(cale):
+        verifica(False, f'{cale} lipsește: EPS-ul n-a trecut prin Ghostscript')
+        return
+    pag = fitz.open(cale)[0]
+    spans = [s for b in pag.get_text('dict')['blocks'] for l in b.get('lines', []) for s in l['spans']]
+    texte = sorted(s['text'] for s in spans)
+    verifica(texte == sorted(TEXTE), f'{cale}: textele {texte}, nu {sorted(TEXTE)}')
+    for s in spans:
+        verifica(aproape(s['size'] / K, MARIME, TOL_PDF), f'{cale}: {s["text"]!r} cu mărimea {s["size"] / K} mm')
+
+
 def main(dosar):
     verifica_dxf(os.path.join(dosar, 'note.dxf'))
     verifica_svg(os.path.join(dosar, 'note.svg'))
     verifica_pdf(os.path.join(dosar, 'note.pdf'))
+    verifica_eps(os.path.join(dosar, 'note-eps.pdf'))
     if probleme:
         for p in probleme:
             print('PROBLEMĂ:', p)
         sys.exit(1)
-    print('notele în exportul 2D: DXF, SVG și PDF, ca pe hârtie (2 texte, săgeata găurilor)')
+    print('notele în exportul 2D: DXF, SVG, PDF și EPS (prin Ghostscript), ca pe hârtie (3 texte, cu ș; săgeata găurilor)')
 
 
 if __name__ == '__main__':

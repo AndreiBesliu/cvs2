@@ -95,8 +95,8 @@ o('V07', EV, "    if (format === 'dxf' && cote.dxf === 'dimension' && ec.definit
 o('V08', EV, "    if (format === 'pdf' || format === 'eps') for (const e of ec.entitati) if (e.fel === 'text') for (const x of inHelvetica(e.text).lipsa) lipsa.add(x);\n",
   "", 'export', 'semnele fără Helvetica nespuse')
 # Setările.
-o('S01', S, "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },",
-  "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'linii', cifre: 'trasaturi' },", 'setari',
+o('S01', S, "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false },",
+  "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'linii', cifre: 'trasaturi', cuNote: false },", 'setari',
   'implicit „Linii și cifre”, nu cotele (răspunsul 5a)')
 o('S02', S, "      cifre: unul(ex['cifre'], ['trasaturi', 'text'], I.export.cifre),", "      cifre: I.export.cifre,", 'setari', 'cifrele ca text necitite')
 # Oracolul Python, pe corpusul scris din nou.

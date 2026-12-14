@@ -27,10 +27,10 @@ o('M04', EV, "note: en?.cutie ? note!.note.length : 0 };", "note: 0 };", 'unit',
 o('M05', EV, "    v = { ...v, entitati: [...v.entitati, ...en.entitati], cutie: uneste(v.cutie, en.cutie),",
   "    v = { ...v, entitati: [...v.entitati, ...en.entitati], cutie: v.cutie,", 'unit', 'pagina nu se lărgește cât notele')
 # Helvetica și literele românești.
-o('M06', HV, "      s = semn(FARA_SEMN[c] ?? '?')!;", "      s = semn('?')!;", 'unit', 'ă, ș, ț scrise „?”, nu fără semn')
+o('M06', HV, "  if (r) return [r[0], r[1]];\n", "", 'unit', 'ă, ș, ț scrise „?”, nu cu glifele lor (ancora mutată în 10.4↑z-7)')
 o('M07', HV, "  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 556], 'î': [0xee, 278],", "  'Â': [0xc2, 667], 'Î': [0xce, 278], 'î': [0xee, 278],",
   'unit', 'â fără loc în Helvetica')
-o('M08', HV, "  'ă': 'a', 'Ă': 'A', 'ș': 's', 'Ș': 'S',", "  'ă': 'a', 'Ă': 'A', 'ș': 's', 'Ș': 'Ş',", 'unit', 'Ș scris cu sedilă, nu fără semn')
+o('M08', HV, "  'Ș': [0x83, 667, 'Scommaaccent'],", "  'Ș': [0x83, 667, 'Scedilla'],", 'unit', 'Ș scris cu sedilă (ancora mutată în 10.4↑z-7)')
 # Setarea.
 o('M09', S, "dxf: 'dimension', cifre: 'trasaturi', cuNote: false },", "dxf: 'dimension', cifre: 'trasaturi', cuNote: true },", 'unit', 'pornită implicit')
 o('M10', S, "      cuNote: bif(ex['cuNote'], I.export.cuNote),", "      cuNote: I.export.cuNote,", 'unit', 'setarea ținută nu se citește')
