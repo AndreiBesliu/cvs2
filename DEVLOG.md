@@ -20830,7 +20830,7 @@ zoomului din Insule, cu proba întâi; și „ok, continua” al owner-ului.
 
 - **Insulele:** +, − și „Arată toată foaia” pe planșă, jos în dreapta, un rând compact; „Arată toată foaia” iese de jos.
 - **Proba întâi:** `insule.zoom.spec.ts` (8); F6, Măsoară, Atelierul; manualul.
-- **Otrăvurile** 28.1u: OTRAVURI_U. Pornirea, neschimbată.
+- **Otrăvurile** 28.1u: 7 / 7. Pornirea, neschimbată.
 
 ## 2026-12-14 — Felia 28.1↑t: comutatorul Ghidaje (Model: Claude Opus 5.5)
 
