@@ -38,8 +38,6 @@ o('L01', ED, 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, to
 o('L02', ED, 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}', 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + 8 }}',
   'e2e', 'mesajul stă sus, nu jos')
 o('L03', CSS, '  z-index: 3;\n  translate: -50% -100%;\n  display: flex;', '  z-index: 3;\n  display: flex;', 'e2e', 'mesajul iese din zonă (jos și în dreapta)')
-o('L04', CSS, '  min-height: var(--tinta);\n  border-radius: 999px;\n}', '  border-radius: 999px;\n}',
-  'e2e', '„Anulează” sub ținta aranjamentului')
 o('L05', ED, "            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>",
   "            onClick={() => { ruleaza('istoric.reface', {}); }}>{t('actiune.anuleaza')}</button>",
   'e2e', '„Anulează” nu anulează')

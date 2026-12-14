@@ -20822,6 +20822,20 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑h: zona „mesaj”, cu „Anulează” lângă mesaj (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a răspuns „mergem cu recomandarile tale” (14.12). Pentru linia ta […]
+zona „mesaj” cu „Anulează” lângă mesaj. O condiție: […] felia nu are voie să crească pornirea.” **Started:** 14.12, 07:30.
+**Completed:** 14.12, 09:30.
+
+- **Zona:** după o acțiune care a schimbat documentul, numele ei (textul din lista versiunilor) stă 6 s jos, în mijlocul
+  zonei libere, cu „Anulează” (Ctrl+Z); anularea, refacerea și fila care doar citește nu scriu nimic. Desenul e în modulul
+  editării; aplicația îi dă doar acțiunea scrisă și numele ei.
+- **Locul în pornire:** `useEscapeFereastra` a ieșit din pornire (dialogul de rezervă își ascultă singur Escape). Pornirea
+  117,0 kB (cu ușa și Atelierul 124,0 → 123,9 / 125), totalul +1,0 kB.
+- **Probele întâi:** 5 e2e (4 căzute pe codul dinainte); manualul în ambele limbi.
+- **Otrăvurile** (`test/otravuri/28.1h.py`, într-o clonă): 14 / 14; L04 echivalentă, scoasă cu linia de prisos.
+
 ## 2026-12-13 — Felia 28.1↑g-2: clicul dreapta din prima secundă a paginii (Model: Claude Opus 5.5)
 
 **Prompt:** verificarea programată a porților lui 28.1↑g: „Roșii: cauza, reparația.” **Started:** 13.12, 02:00.

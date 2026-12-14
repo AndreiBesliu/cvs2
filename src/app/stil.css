@@ -1380,7 +1380,7 @@ nav button[aria-pressed='true'] {
 /*
  * Zona „mesaj” (felia 28.1↑h, ADR 0250): numele acțiunii care a schimbat documentul, cu „Anulează” lângă el, jos în mijlocul
  * zonei libere (locul îl dă modulul editării). Doar mesajul și butonul prind clicul, ca un cip; butonul are ținta
- * aranjamentului (`--tinta`: 48 px la densitatea mare a Atelierului). Cât e de lat se strânge în zonă, cu textul tăiat.
+ * aranjamentului din regula comună a butoanelor (`--tinta`: 48 px la densitatea mare a Atelierului). Cât e de lat se strânge în zonă, cu textul tăiat.
  */
 .mesaj-unealta {
   position: absolute;
@@ -1407,7 +1407,6 @@ nav button[aria-pressed='true'] {
 }
 .mesaj-unealta > button {
   flex: none;
-  min-height: var(--tinta);
   border-radius: 999px;
 }
 
