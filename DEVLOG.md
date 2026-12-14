@@ -21281,6 +21281,15 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
 
 **Completed:** 14.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-14 — Linia „3D din modele”: 20.1↑j, STL-ul mare (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește STL-ul mare” (owner-ul, 14.12, după lista „ce se poate imbunatati aici?”). **Started:** 14.12, 18:00, pe
+`wip/20.1-stl-mare`. **Completed:** 14.12.
+
+- Măsurat întâi (`scripts/masura-model.ts`): fiecare bandă a câmpului primea și parcurgea toată rețeaua.
+- Cererea `imparte` (`imparteBenzi`): rețeaua împărțită o dată; fiecare bandă, doar cu triunghiurile ei și cutia întreagă.
+- La 5 M de triunghiuri, câmpul 39,7 → 10,9 s pe un fir; același câmp, bit cu bit. Plafonul rămâne. Otrăvurile 13 / 13.
+
 ## 2026-12-14 — Sesiunea principală: unirile 237–238 (Model: Claude Opus 5.5)
 
 **Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 17:35.

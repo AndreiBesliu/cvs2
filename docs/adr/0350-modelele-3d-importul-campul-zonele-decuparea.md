@@ -553,6 +553,36 @@ Gata pe 14.12.2026, fără schemă și fără cod de aplicație: `docs/etape/pla
   prezise.
 - Decuparea 3D nu există încă: modelele rămân în buzunarele lor.
 
+## Implementarea (20.1↑j): STL-ul mare
+
+Gata pe 14.12.2026, fără schemă, fără mașină și fără cod în pornire (la „Pornește STL-ul mare” al owner-ului). Plafonul din
+§2 (3a: 5 M de triunghiuri, 300 MB) rămâne: măsurat, încape.
+
+- **Ce era scump:** câmpul se face pe benzi de 256 de rânduri, câte o bandă într-un worker, cel mult 4 deodată. Fiecare
+  bandă primea o copie a rețelei întregi și trecea prin toate triunghiurile ei: pe 5 M de triunghiuri, 172 MB în fiecare
+  worker (~690 MB doar copiile, cu patru benzi deodată) și ~40 s de calcul pe un fir, la grila de 4000².
+- **Acum:** întâi un worker împarte rețeaua o singură dată (cererea `imparte`, `imparteBenzi` în `src/model3d/camp.ts`):
+  fiecare bandă primește doar triunghiurile care îi pot atinge rândurile, cu exact judecata lui `campBanda`, plus cutia
+  rețelei întregi (`cutie` pe cererea `camp`), deci grila și originea rămân ale modelului. Un triunghi peste mai multe benzi
+  intră în fiecare. Bucățile trec între workere fără copie. Câmpul rămâne același, bit cu bit (maximul e rotunjit în sus,
+  deci nu ține de ordinea triunghiurilor).
+- **Măsurat** (`node --expose-gc scripts/masura-model.ts N`, rețea de probă pe 200 × 200 mm, celula 0,05, un singur fir,
+  în containerul de 4 procesoare):
+
+  | | 1 M triunghiuri (48 MB) | 5 M triunghiuri (238 MB) |
+  |---|---|---|
+  | Citirea | 0,25 s | 1,1 s |
+  | Câmpul, înainte (toată rețeaua pe bandă) | 10,9 s | 39,7 s |
+  | Împărțirea | 0,45 s | 3,1 s |
+  | Câmpul pe bucăți | 4,4 s | 7,8 s (banda cea mai lungă 0,63 s) |
+  | Bucățile, împreună / cea mai mare | 35 MB / 2,3 MB | 173 MB / 11 MB |
+  | Finisarea (bila Ø6, pasul 1,5) | 13,5 s | 13,6 s |
+  | Vârful procesului | 736 MB | 1 342 MB |
+
+  În browser, benzile merg câte patru: câmpul de 5 M iese în ~3 s de împărțire plus ~2 s de benzi.
+- **Rămâne:** vederea „Unde nu ajunge freza” (ADR 0393) cere ascunsul tot cu rețeaua întreagă pe bandă
+  (`inaccesibileModel.ts`); se poate muta pe aceeași împărțire, într-o felie separată.
+
 ## Respinse
 
 - **Rețeaua în document** (base64): documentul se scrie întreg la fiecare schimbare, cu 20 de versiuni.
