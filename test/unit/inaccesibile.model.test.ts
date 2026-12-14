@@ -89,3 +89,33 @@ test('restul prin worker, pe benzi, e exact restul pur pe grila de lucru (q din 
   // Fără freze, nimic de judecat.
   assert.equal(await neajunsModel({ nx, ny, v }, 0.1, [], 'model:proba', banda), null);
 });
+
+test('ascunsul pe benzi primește doar triunghiurile benzii, cu cutia întregii rețele; împărțirea greșită se refuză', async () => {
+  const { modelInBazin } = await import('../../src/jobs/bazinModel.ts');
+  golesteMemoriaInaccesibile();
+  const marimi: number[] = [];
+  let cutii = 0, imparte = 0;
+  const cere: typeof modelInBazin = (c, o) => {
+    if (c.tip === 'imparte') imparte++;
+    if (c.tip === 'ascunse') { marimi.push(c.retea.length); if (c.cutie) cutii++; }
+    return modelInBazin(c, o);
+  };
+  const f = forma({}, 0.25), r = await ascunseModel(f, undefined, async () => OCTETI.slice(), cere);
+  const p = ascunse(T, {}, 0.25);
+  assert.ok(r);
+  assert.deepEqual([...r.v], [...p.v]);
+  assert.equal(imparte, 1);
+  assert.equal(marimi.length, Math.ceil(p.ny / RANDURI_ASCUNSE));
+  assert.equal(cutii, marimi.length);
+  assert.ok(Math.max(...marimi) < T.length, `${Math.max(...marimi)} față de ${T.length}`);
+  // Un worker care întoarce mai puține benzi, sau refuză împărțirea: eroarea spune ce.
+  golesteMemoriaInaccesibile();
+  const lipsa: typeof modelInBazin = async (c, o) => {
+    const x = await modelInBazin(c, o);
+    return x.tip === 'imparte' && x.ok ? { ...x, benzi: x.benzi.slice(1) } : x;
+  };
+  await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), lipsa), /rețeaua împărțită are/);
+  golesteMemoriaInaccesibile();
+  const refuz: typeof modelInBazin = async (c, o) => (c.tip === 'imparte' ? { tip: 'imparte', ok: false, motiv: 'banda' } : modelInBazin(c, o));
+  await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), refuz), /refuzat împărțirea/);
+});

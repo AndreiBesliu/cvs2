@@ -153,8 +153,8 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     if (!r.ok) return { raspuns: { tip: 'vectori', ok: false, motiv: r.motiv, ...(r.z === undefined ? {} : { z: r.z }) }, transfer: [] };
     return { raspuns: { tip: 'vectori', ok: true, grupuri: r.grupuri, marime: a.marime }, transfer: [] };
   }
-  if (c.tip === 'camp' && c.cutie !== undefined && !cutieBuna(c.cutie)) return { raspuns: { tip: 'camp', ok: false, motiv: 'banda' }, transfer: [] };
-  const p = pregateste(c.asezare), cutie = c.tip === 'camp' && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);
+  if ((c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined && !cutieBuna(c.cutie)) return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
+  const p = pregateste(c.asezare), cutie = (c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);
   const rauG = motivGrilaModel(cutie.marime, c.celula);
   if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };
   const g = grilaModel(cutie.marime, c.celula);
