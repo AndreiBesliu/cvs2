@@ -590,4 +590,28 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     gestului), deci pânza primește apăsarea întreagă. Mesajul rămâne până la următoarea apăsare, cel mult 6 s; după o
     acțiune din tastatură, un mesaj nou îl înlocuiește pe cel vechi. Proba a șasea: apăsarea pe textul mesajului ajunge la
     pânză.
-
+- **28.1↑i, 14.12: refuzurile din extensia barei, în zona „mesaj”** (prima familie a mesajelor uneltelor; pornită la „ok,
+  continua” al owner-ului din 14.12, transmis de sesiunea principală: felie cu felie, fără să crească pornirea, fără schemă
+  nouă). Refuzurile oglindirii, booleanului, grupării și degrupării (și al lui „Desprinde”, care folosea starea grupării)
+  nu mai stau lângă butoane: stau în zonă, cu culorile cipului roșu (`data-fel="refuz"`), fără „Anulează” și fără ceas,
+  până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. Cele patru stări au devenit una
+  (`spuneRefuz`, în modulul editării); altă selecție scoate doar un refuz, nu mesajul unei acțiuni. Rămân, pentru feliile
+  următoare: starea legării, mesajul barei traseului, motivele meniului de clic dreapta, ale Nodurilor și ale
+  Transformării, motivele din panourile extensiei. Pornirea, neschimbată (117,0; cu ușa și Atelierul 123,9 / 125).
+- **28.1↑j, 14.12: rezultatul legării căilor, în zona „mesaj”** (a doua familie). Reușita nu mai e un cip verde lângă
+  butoane: e mesajul acțiunii, cu „Anulează” și ceasul lui, dar cu textul legării în locul numelui („Legate: 4 căi, acum
+  1; închise: 1.”); unealta pune textul într-o referință chiar înaintea acțiunii (`textActiune`), iar mesajul acțiunii îl
+  ia o singură dată. Refuzul e un refuz (`spuneRefuz`). Starea proprie a legării și ținerea ei peste selecția schimbată
+  de legare au plecat: mesajul unei acțiuni nu pleacă la altă selecție. Din meniul de clic dreapta, refuzul se spune
+  deocamdată și în meniu (familia meniului îl va lăsa doar în zonă). Pornirea, neschimbată.
+- **28.1↑k, 14.12: motivul barei traseului și „Unit”, în zona „mesaj”** (a treia familie). Refuzurile lui „Rotește 90°”
+  și „Unește cu freza lui” sunt refuzuri; o unire reușită e mesajul acțiunii, cu textul ei („Unit: traseele piesei vin
+  acum după cele cu aceeași freză.”), prin `textActiune`, cu „Anulează”. Bara traseului nu mai are mesaj propriu (rămâne
+  nota sensului). Proba unirii reușite pornește dintr-un proiect adus din fișier (ca proba pe hârtie din
+  `test/unit/trasee.bara.test.ts`): până acum nu avea probă în browser. Pornirea, neschimbată.
+- **28.1↑l, 14.12: refuzul unui rând din meniul de clic dreapta, în zona „mesaj”** (a patra familie). Un rând refuzat
+  închide meniul (înainte rămânea deschis, cu motivul sub rânduri), iar motivul stă în zona „mesaj”, o singură dată: gruparea,
+  degruparea, booleanul și legarea și-l spun singure acolo, restul prin `spuneRefuz`. Motivul din meniu (`meniu-motiv`) și
+  starea lui au plecat; așa se stinge și dublura refuzului legării din 28.1↑j. Rândurile fără refuz propriu (Duplică,
+  Șterge, mutarea pe altă foaie) n-au probă în browser: azi nu se pot refuza de acolo (doar plafonul de foi). Pornirea,
+  neschimbată.

@@ -3214,6 +3214,58 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, seara: **recenziile merg mai departe și fără creditul API** („daca se atinge limita continuam sa folosim
+  altceva ca sa nu ne oprim”, owner-ul, după ce limita contului API a refuzat iar recenzia lotului frezelor). Cât timp
+  `agent.yml` primește „You have reached your specified API usage limits”, recenzia independentă a unei felii care
+  schimbă schema sau mișcă mașina o face un recenzent separat, pornit de sesiunea principală din abonamentul ei: același
+  rol și aceleași reguli ca `SISTEM_RECENZIE` (`scripts/agent/recenzie-calcul.ts`), doar citire, pe un arbore detașat al
+  commit-ului și pe diferența fără fișierele de aur; i se dă codul, nu concluzia. Un lot mare se împarte pe ADR-uri, câte
+  un recenzent pe parte. Costul spus owner-ului: ~20–40 de minute și câteva sute de mii de tokeni pe recenzent. Primul:
+  lotul frezelor (ADR 0394 și ADR 0395), doi recenzenți, pe `27c69a59`. Când limita se ridică, revine `agent.yml`.
+- 14.12.2026, seara: **„mergem cu recomandarile tale”** (owner-ul, la cele patru întrebări rămase):
+  1. **atelierul:** întâi a doua aplecare (după contactul cu o vecină, bucata se mai apleacă o dată, în jurul noului
+     sprijin), apoi bucățile care stau doar pe alte piese; fiecare cu ADR-ul ei scurt din 0410–0419, codul cu recomandarea
+     liniei aplicată; doar pachetul extensiei;
+  2. **exportul (ADR 0293):** amândouă fișele, în ordine: o pagină a fișei de lucru pe fiecare foaie la „Toate foile”,
+     apoi fișa dopurilor la incrustații; programul, octet cu octet;
+  3. **tăierea:** ADR 0185 (anvelopa „Pe normală”) acceptat cu 1a–4a; codul cu recomandările aplicate, oracolul întâi;
+  4. **limita contului API:** recomandarea era ca owner-ul s-o ridice în Console › Settings › Limits; verificată din nou
+     după răspuns (recenzia 49372134679 a lotului frezelor): tot „regain access on 2027-01-01”. Recenziile rămân oprite
+     până o ridică el.
+
+  Condițiile tuturor rămân: fără schemă nouă (v43–v47 rezervate), nimic care să miște mașina, pornirea nu crește.
+- 14.12.2026, seara (unirile 237–238 din cloud): **10.4↑z-7, 28.1↑k și 28.1↑l unite în `main`.** **237, 10.4↑z-7**
+  (cotele, `4185a83e`, PR-ul `#209`, închis după unire; ADR 0332), unită în `932428c9`: în PDF și EPS, ă, Ă, ș, Ș, ț, Ț
+  ies exact, cu glifele Helveticii standard (`/Differences` peste WinAnsi în PDF, un vector de codare în EPS, pe codurile
+  128–133, doar când textul le folosește); ş și ţ cu sedilă se scriu ca ș și ț; â și î își păstrează codurile; nimic
+  intrat ca font; fără ele, fișierele ies octet cu octet ca înainte (otrăvurile 10 / 10). **238, 28.1↑k și 28.1↑l**
+  (aranjamentele, `4744ea2f`; ADR 0250), unită în `1e2240b8`: refuzurile barei traseului („Rotește 90°”, „Unește cu
+  freza lui”) stau în zona „mesaj”, iar unirea reușită e mesajul acțiunii, cu „Anulează”; un rând refuzat din meniul de
+  clic dreapta închide meniul, cu motivul în zonă, o singură dată (otrăvurile 3 / 3 și 1 / 2: M02, refuzul unui rând
+  fără zonă proprie, nu se poate provoca azi din browser, scris în ADR). Completele: 49348985430, 49357050903, verzi;
+  amândouă pe test, probele de fum bune. Mărimile: pornirea 116,9 kB, cu ușa și cu Atelierul **123,9 / 125**, totalul
+  1 151,2 / 1 200. **Linia cotelor s-a oprit:** din ADR 0331 și 0332 nu mai rămâne nicio felie fără schemă; §4 (v44)
+  vine după v43 al frezelor. Aranjamentele continuă cu Nodurile.
+- 14.12.2026, după-amiaza (unirile 232–236 din cloud, la „ok, continua” al owner-ului): **3.Cg-6, 28.1↑i, 20.1↑h,
+  10.4↑z-6 și 28.1↑j unite în `main`.** **232, 3.Cg-6** (atelierul, `906ecfe6`; ADR 0349), unită în `38614dbe`: în
+  verificarea din „Modelul”, o bucată de pe masă care se apleacă spre răsturnare se poate opri și pe o piesă vecină, în
+  aceleași 15°, dacă centrul ei de greutate cade în locul nou; vecina nu primește greutatea; doar avertisment (Easy 3Draw
+  18.79.0; otrăvurile 14 / 14). **233, 28.1↑i** (aranjamentele, `7c035117`; ADR 0250), unită în `a1fb2dfe`: refuzurile
+  oglindirii, booleanului, grupării, degrupării și ale lui „Desprinde” stau în zona „mesaj”, roșii, fără „Anulează”, până
+  la altă selecție (otrăvurile 9 / 9). **234, 20.1↑h** (linia „3D din modele”, `9d0f4050d`, PR-ul `#207`; ADR 0350,
+  răspunsul 8a), unită în `ddaebf10`: fișa plăcii 20 (`docs/etape/placa-20.md`), pe MDF 18 de 160 × 100, cu două modele
+  STL (trei terase, o semisferă pe o bază), degroșarea T1 și finisarea T2, fișierele de aur și cotele prezise de oracolul
+  3D; doar probe și documente (otrăvurile 8 / 8). Constatarea liniei, scrisă în ADR 0350: pe pante, câmpul conservativ
+  lasă finisarea cu ~2 · c · tan(pantă) peste rețea, mai mult decât „1,5 celule”; la c = 0,05, sub 0,1 mm. **235,
+  10.4↑z-6** (cotele, `177e9d44`, PR-ul `#206`; ADR 0332), unită în `9ded45b5`: notele operațiilor și găurile numărate
+  ies și în exportul vectorilor; modelul notelor rămâne în bucata textelor, deci pornirea nu crește (prima raportare a
+  liniei avea cifrele mărimii greșite, cu două bucăți noi; reparată de linie, completul vechi oprit; otrăvurile 17 / 17).
+  **236, 28.1↑j** (aranjamentele, `03671111`), unită în `ff1a9592`: rezultatul legării căilor e mesajul acțiunii, cu
+  „Anulează”; refuzul, refuz (otrăvurile 5 / 5). Completele stivei: 49318692114, 49319605904, 49321556713, 49329073615,
+  49336479752, toate verzi; toate pe test, probele de fum bune. Mărimile: pornirea 117,0 kB, cu ușa și cu Atelierul
+  **123,9 / 125**, totalul 1 151,0 / 1 200. **Pornite pe recomandările liniilor:** cotele, 10.4↑z-7 (diacriticele exacte
+  în PDF și EPS, cu glifele Helveticii); aranjamentele, familia barei traseului. Frezele aduc `main` mâine dimineață
+  (`fise: 11`, cu plăcile 20 și 21); lotul lor și relieful așteaptă recenzia, oprită de limita contului API.
 - 14.12.2026 (unirile 229–231 din cloud, din recomandările acceptate de owner în aceeași zi): **3.Ye, 3.Cg-5 și 28.1↑h
   unite în `main`.** **229, 3.Ye** (atelierul, `3124eb69`; ADR 0346, „Pinioanele de 14 dinți”; ADR 0347 cu alegerile lui
   3.Cg-4 hotărâte), unită în `15ab0a4e`: la „Macara pe șenile”, „Pinioanele: 10 / 14 dinți”; pe 14, șenilele se închid

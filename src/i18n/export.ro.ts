@@ -102,6 +102,7 @@ export const roExport = {
   'export.vectori.nota-eps': 'EPS-ul n-are arce: cercurile și arcele ies din curbe, la cel mult 0,001 mm de ele. N-are nici straturi: rolul rămâne în culoare.',
   'export.vectori.foaia': 'Cu conturul foii',
   'export.vectori.cote': 'Cu cotele ({n})',
+  'export.vectori.note': 'Cu notele operațiilor ({n})',
   'export.vectori.cote.nota': 'Pe stratul {strat}, cu cifrele {cifre}.',
   'export.vectori.cote.nota.trasaturi': 'ca trăsături',
   'export.vectori.cote.nota.text': 'ca text',

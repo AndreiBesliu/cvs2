@@ -20822,6 +20822,44 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑l: refuzul unui rând din meniul de clic dreapta, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).
+**Started:** 14.12, 16:45. **Completed:** 14.12, 17:30.
+
+- **Meniul:** un rând refuzat închide meniul; motivul stă în zonă, o singură dată (și dublura legării din 28.1↑j a plecat).
+- **Proba întâi:** booleanul refuzat din meniu.
+- **Otrăvurile** 28.1l: 1 / 2 (M02 scăpată, fără cale din browser). Pornirea, neschimbată.
+
+## 2026-12-14 — Felia 28.1↑k: motivul barei traseului și „Unit”, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).
+**Started:** 14.12, 16:35. **Completed:** 14.12, 17:15.
+
+- **Bara traseului:** refuzurile lui „Rotește 90°” și „Unește cu freza lui” sunt refuzuri; unirea reușită e mesajul
+  acțiunii, cu textul ei și „Anulează”.
+- **Probele întâi:** refuzul în zonă și o unire reușită, pe un proiect adus din fișier; manualul.
+- **Otrăvurile** 28.1k: 3 / 3. Pornirea, neschimbată.
+
+## 2026-12-14 — Felia 28.1↑j: rezultatul legării căilor, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale („mesajele de azi ale uneltelor trec în zona „mesaj”, pe familii […]. Fă-o
+felie cu felie, cu proba întâi.”). **Started:** 14.12, 15:10. **Completed:** 14.12, 15:50.
+
+- **Legarea:** reușita e mesajul acțiunii, cu textul legării în locul numelui, cu „Anulează” și ceas; refuzul e refuz.
+- **Probele întâi:** 3 căzute pe codul dinainte, plus proba că acțiunea următoare își spune numele ei; manualul.
+- **Otrăvurile** 28.1j: 5 / 5. Pornirea, neschimbată.
+
+## 2026-12-14 — Felia 28.1↑i: refuzurile din extensia barei, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a spus „ok, continua” (14.12). […] mesajele de azi ale uneltelor trec în
+zona „mesaj”, pe familii […]. Fă-o felie cu felie, cu proba întâi.” **Started:** 14.12, 14:00. **Completed:** 14.12, 15:00.
+
+- **Refuzurile** oglindirii, booleanului, grupării și degrupării stau în zonă, roșii, fără „Anulează” și fără ceas, până la
+  altă selecție, o apăsare în afara lor sau un mesaj nou; cele patru stări au devenit una (`spuneRefuz`).
+- **Probele întâi:** 3 căzute pe codul dinainte, plus una nouă (altă selecție nu scoate mesajul unei acțiuni); manualul.
+- **Otrăvurile** 28.1i: 9 / 9. Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑h-2: mesajul nu stă în calea gesturilor (Model: Claude Opus 5.5)
 
 **Prompt:** verificarea programată a porților lui 28.1↑h: „Roșii: cauza, reparația.” **Started:** 14.12, 09:00.
@@ -21153,3 +21191,72 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - **În `main`:** 229 (3.Ye), 230 (3.Cg-5), 231 (28.1↑h și h-2), pe porțile verzi; toate trei pe test, probele de fum bune.
 - **Recenziile** rămân oprite de limita contului API.
 
+## 2026-12-14 — Felia 3.Cg-6: așezarea pe piesele vecine în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), cu lista
+liniei goală: prima dintre cele lăsate deschise de ADR 0347 („Ce nu face (3.Cg-4)”). **Started:** 14.12, 13:20.
+**Completed:** 14.12, 16:50.
+
+- **ADR 0349** (propus, cu recomandările aplicate; continuă decizia 8 din ADR 0347; ultimul număr din intervalul
+  0340–0349): o bucată de pe masă care se apleacă se poate opri și pe o piesă vecină, în aceleași 15°; stă doar dacă
+  centrul cade în locul nou (masa, sprijinul, punctele de contact); vecina nu primește greutatea.
+- **Motorul:** `seAsaza` cu vecinele (cutia măturată, din grad în grad, apoi înjumătățire, rotația ținută);
+  `seCiocnesc` cu `puncte`, la cerere. **Atelierul:** doar textul de ajutor, în ambele limbi.
+- Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-6.py`: 14 / 14, plus martorul; la prima
+  rulare au scăpat șapte: decizia 2 îndreptată (piesa pe care stă e și ea vecină), un filtru echivalent scos, trei probe
+  noi, două otrăvuri echivalente ieșite din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.79.0; aplicația,
+  neschimbată.
+
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑h, fișa plăcii 20 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 14.12: owner-ul a spus „ok, continua”; felia următoare din nota liniei, dacă e
+fără schemă, nu mișcă mașina și nu crește pornirea.
+
+**Făcut:**
+- Zonele și decuparea cer schemă: rămân. Felia următoare care trece de condiții e fișa plăcii 20 (ADR 0350, 20.1↑h, 8a).
+- `docs/etape/placa-20.md`, `test/placi/placa-20/` (generatorul, `trepte.stl`, `semisfera.stl`, T1, T2), `placa20.test.ts`
+  (11 probe pe oracolul simulării), `placa20.aur.test.ts` (octeții, amprentele în fișă); `documentatie.test.ts`: 10 fișe.
+- Geometria, schimbată pe drum: terasele late de 10 (la 5, freza nu ajungea jos) și semisfera pe o bază de 50 × 50 (în
+  cutia strâmtă rămânea lemn lângă flanc). „Precizia” 0,05, cea aleasă singură la import.
+- Otrăvurile `20.1h.py` 8 / 8; H05 (liniile pe Y) scăpase, iar proba direcției crestelor a intrat.
+
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-6, notele în exportul vectorilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12, după „ok, continua” al owner-ului: „pornește 10.4↑z-6 cum ai propus” (bifa oprită,
+fără schemă, fără creșterea pornirii, un caz cu note în oracolul Python). **Started:** 14.12, 14:00, pe `wip/10.4-cote-z6`.
+
+- `exportaVectori` primește notele (`NoteCerute`): `entitatiNote` din raport, pe stratul cotelor; fără ele, aceiași octeți.
+- Bifa „Cu notele operațiilor (N)” în fereastra exportului, implicitul `export.cuNote` în Setări; `noteScrise`, comun raportului.
+- Helvetica: â, î cu codurile lor; ă, ș, ț fără semn, spuse lipsă. Oracolul `export2d_note.py`, cu `NOTE_COTE` în corpus.
+
+## 2026-12-14 — Sesiunea principală: unirile 232–236 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 13:10.
+**Completed:** 14.12, 17:30.
+
+- **În `main`, în stivă:** 232 (3.Cg-6), 233 (28.1↑i), 234 (20.1↑h, fișa plăcii 20), 235 (10.4↑z-6), 236 (28.1↑j), fiecare
+  pe completul ei verde; toate pe test, probele de fum bune. Unirea 233 a intrat odată cu 234, al cărei complet o cuprinde.
+- **Cotele:** prima raportare a lui z-6 avea cifrele mărimii greșite (+32 B gzip în pornire, din două bucăți noi); linia a
+  reparat, iar completul vechi al unirii a fost oprit.
+- **Recenziile** rămân oprite de limita contului API (verificat din nou: „regain access on 2027-01-01”).
+
+## 2026-12-14 — Linia cotelor: 10.4↑z-7, literele românești exacte în PDF și EPS (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12: „Felia următoare a liniei: cea recomandată de tine din ADR 0332, cu aceleași condiții”;
+recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16:10, pe `wip/10.4-cote-z7` (peste z-6).
+
+- Helvetica: ă, ș, ț și majusculele, pe codurile 128–133, cu glifele lor (AFM); sedila ca virgulă; „fără semn” a plecat.
+- PDF: `/Differences` în fontul F1, EPS: copia lui ISOLatin1 cu glifele; doar când un text le folosește, altfel aceiași octeți.
+- Oracolul notelor: „Degroșare 2 mm”, citită din PDF și din EPS prin Ghostscript (`note-eps.pdf`, pas în `oracol-export2d`).
+
+## 2026-12-14 — Sesiunea principală: unirile 237–238 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 17:35.
+**Completed:** 14.12, 19:30.
+
+- **În `main`:** 237 (10.4↑z-7, diacriticele în PDF și EPS), 238 (28.1↑k și 28.1↑l), fiecare pe completul ei verde; amândouă
+  pe test, probele de fum bune. PR-ul `#209` închis (felia era deja în `main`); linia cotelor și-a oprit completul dublu.
+- **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
+  (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).

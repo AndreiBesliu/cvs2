@@ -1,7 +1,7 @@
 # ADR 0185 — Anvelopa pe normală
 
 **Starea:** acceptat pe 14.12.2026, cu recomandările 1a–4a: owner-ul, în sesiunea liniei, „mergi cu recomandarea 1a–4a,
-scrie codul pe normală” (propus în aceeași zi de linia tăierii și conversiei, ramura `wip/10.3p-legare`, la cuvântul
+scrie codul pe normală”, și, prin sesiunea principală, „mergem cu recomandarile tale” (propus în aceeași zi de linia tăierii și conversiei, ramura `wip/10.3p-legare`, la cuvântul
 sesiunii principale). Implementat în felia 10.6↑d (mai jos, „Implementarea”).
 **Pornește de la:** ADR 0184, întrebarea 3, varianta c („și „pe proiecție” (fiecare punct pe normala ghidului), ca o felie
 nouă”), lăsată deoparte pe 12.12 („mergem cu recomandarile tale si la cele vechi”: rămâne ce e implementat).

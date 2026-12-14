@@ -626,7 +626,7 @@ cercuri. O curbă (desenată cu Pen sau importată) intră ca arce, la toleranț
 cu găuri rămâne o singură piesă: conturul cu profil exterior, găurile cu profil interior (ca la import). Dacă rezultatul are
 mai multe bucăți separate, fiecare e o formă nouă.
 
-Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus lângă butoane, dacă o formă e deschisă
+Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
 (o linie) sau are mai multe contururi (o piesă importată), dacă formele nu se ating (unirea și scăderea nu le-ar schimba), dacă
 nu au nimic în comun (intersecția) sau dacă din prima nu rămâne nimic (scăderea).
 
@@ -647,7 +647,8 @@ Formele închise și cele care nu sunt căi, printre cele alese, nu se ating.
   până o schimbi).
 - Calea legată ia locul primei căi (aceeași piesă, același nume, același sens); celelalte pleacă.
 
-Legarea se refuză, cu motivul spus lângă butoane, dacă nu e aleasă nicio cale deschisă, dacă golul e mai mare decât lasă
+Ce s-a legat (câte căi, câte închise) se spune câteva secunde jos, în mijlocul pânzei, cu **Anulează** alături. Legarea se
+refuză, cu motivul spus în același loc, dacă nu e aleasă nicio cale deschisă, dacă golul e mai mare decât lasă
 opțiunile, dacă **căile au operații diferite**, dacă o cale e într-o piesă cu mai multe forme și alta nu (degrupează întâi) sau
 dacă piesa e pusă de mai multe ori.
 
@@ -678,7 +679,7 @@ tăierii păstrează clasele (întâi interioarele, apoi liniile, la urmă exter
 contururi (degroșare și finisare) le taie, după degrupare, contur cu contur. După degrupare, alese sunt toate părțile, iar un
 singur `Ctrl+Z` le adună la loc.
 
-Degruparea se refuză, cu motivul spus lângă butoane (și la `Ctrl+Shift+G`), dacă un **V-carve** își sapă contururile împreună
+Degruparea se refuză, cu motivul spus jos, în mijlocul pânzei (și la `Ctrl+Shift+G`), dacă un **V-carve** își sapă contururile împreună
 (literele cu golurile lor: despărțite, golurile s-ar săpa și ele), dacă piesa e pusă de mai multe ori (întâi o desprinzi,
 vezi [Piesele puse de mai multe ori](#piese-legate)) sau dacă nicio formă aleasă nu e un grup.
 
@@ -697,7 +698,7 @@ locul primei forme alese în ordinea tăierii; dacă între formele alese erau a
 desface gruparea, cu fiecare formă la locul ei.
 
 Două texte (sau forme) cu câte un **V-carve** cu aceleași valori se grupează: freza le sapă într-un singur drum, iar fiecare
-literă iese la fel. Gruparea se refuză, cu motivul spus lângă butoane (și la `Ctrl+G`), dacă e aleasă o singură formă, dacă două
+literă iese la fel. Gruparea se refuză, cu motivul spus jos, în mijlocul pânzei (și la `Ctrl+G`), dacă e aleasă o singură formă, dacă două
 forme cu același V-carve se ating sau se suprapun (grupate, s-ar săpa ca o singură regiune, iar suprapunerea ar rămâne nesăpată).
 Cu o piesă pusă de mai multe ori printre cele alese, gruparea întreabă întâi: vezi [Piesele puse de mai multe
 ori](#piese-legate).
@@ -1668,7 +1669,7 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   culorile AutoCAD de bază), grosimea liniilor cotelor în PDF și SVG (0,05–1 mm, implicit 0,1), **Cotele în DXF** (**Cote
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
   **Cifrele** (**Trăsături**, implicit: aceleași în orice program, fără fonturi; sau **Text**, de editat în alt program, dar
-  desenat cu fontul lui).
+  desenat cu fontul lui), apoi dacă bifa „Cu notele operațiilor” din exportul vectorilor pornește pusă (implicit, nu).
 - **Raportul foilor:** dacă bifele „Cu cotele” și „Cu notele operațiilor” din [raportul foilor](#raport) pornesc puse
   (implicit, nu).
 
@@ -2264,7 +2265,8 @@ lui**. Fiecare schimbă piesa, iar traseul se calculează din nou, exact, cu toa
 (ordinea pe buclă și intrările se pun din nou). **Unește cu freza lui** trece traseele piesei, în [ordinea tăierii](#export),
 imediat după celelalte tăiate cu aceeași freză, fără o schimbare a sculei între ele; ordinea devine „A mea”. O operație se
 mută doar printre cele de felul ei (interioarele, pe linie, exterioarele), deci un exterior nu trece înaintea unei găuri din
-el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Copiile care se ating și cele care ies din foaie se spun
+el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
+mijlocul pânzei (o unire, cu **Anulează** alături). Copiile care se ating și cele care ies din foaie se spun
 ca până acum: semnul traseului, de jos, și avertismentul ieșirii din foaie.
 
 Calculul (traseul, timpul, exportul, vederea 3D) rulează separat de desen: pe un proiect mare, pânza nu se oprește cât se
@@ -2669,10 +2671,17 @@ programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru 
     program (scrie acolo `<>` în locul ei, ca să fie măsurată). Cu **Linii și cifre**, desenul iese direct, fără cote.
   - **Cifrele ca text** (**Cifrele: Text** în Setări): în DXF ca MTEXT, în SVG ca text, în PDF și EPS cu Helvetica (fără
     font în fișier); se pot edita în alt program, dar se desenează cu fontul lui. Locul cifrei e cel al trăsăturilor, iar
-    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, un semn pe care
-    Helvetica nu-l are (ș, ț, ă) se scrie „?” și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, literele românești
+    (ă, â, î, ș, ț și majusculele lor) se scriu cu glifele lui Helvetica, iar un semn pe care Helvetica nu-l are se scrie „?”
+    și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+- **Cu notele operațiilor (N)**, pe o foaie cu piese cu operații sau cu găuri, adaugă pe stratul cotelor (același nume și
+  aceeași culoare) aceleași note ca [raportul foilor](#raport): deasupra fiecărei piese ce i se face („Exterior 3 mm”), iar la
+  găurile numărate textul cu săgeata lor („2× Ø8 prin”). Notele ies ca text, în limba aplicației, la înălțimea cifrelor
+  cotelor: MTEXT în DXF, text în SVG, Helvetica în PDF și EPS, cu literele românești. Bifa pornește cum spun **Setările** ›
+  Cotele › Exportul (implicit oprită); oprită, fișierul e cel de dinainte. Notele nu intră niciodată în G-code.
 
-**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote). O formă cu și linii, și
+**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote; notele intră în
+entități). O formă cu și linii, și
 curbe iese în bucăți legate cap la cap (o polilinie, apoi o curbă).
 
 ### Laserul

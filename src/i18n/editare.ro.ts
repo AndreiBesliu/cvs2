@@ -1372,6 +1372,8 @@ export const roEditare = {
   'setari.cote.export.nota': 'Cotele ies în DXF, SVG, PDF și EPS pe un strat al lor, cu liniile și capetele ca vectori. În DXF, ca cote sau ca linii și cifre; cifrele, ca trăsături sau ca text.',
   'setari.cote.export.cu-cote': 'Cu cotele, în „Exportă vectori”',
   'setari.cote.export.cu-cote.nota': 'Bifa din fereastra exportului pornește așa; acolo o schimbi pentru un singur export.',
+  'setari.cote.export.cu-note': 'Cu notele operațiilor, în „Exportă vectori”',
+  'setari.cote.export.cu-note.nota': 'Notele pieselor și găurile numărate ies ca text, pe stratul cotelor. Bifa din fereastra exportului pornește așa.',
   'setari.cote.export.strat': 'Numele stratului',
   'setari.cote.export.strat.nota': 'Litere fără diacritice, cifre, „_” și „-”, cel mult 31; nu numele altui strat (EXTERIOR, FOAIE…).',
   'setari.cote.export.strat.gresit': 'Numele nu se poate folosi; rămâne „{nume}”.',

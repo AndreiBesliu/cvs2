@@ -19,12 +19,12 @@ async function deschide(page: Page, aranjament: 'modern' | 'atelier', limba: 'ro
   await expect(page.locator('.insula.bara [data-editare="lipire"], .pe-panza [data-editare="lipire"]').first()).toBeVisible();
 }
 
-/** Cutia mesajului întreagă în zona liberă (nu sub bare sau panouri) și butonul „Anulează” cel puțin cât ținta. */
+/** Cutia mesajului întreagă în zona liberă (nu sub bare sau panouri) și butonul „Anulează” cel puțin cât ținta (0: fără buton). */
 async function inZona(page: Page, tinta: number): Promise<void> {
   const z = await page.locator('.zona-libera').boundingBox();
   const m = await page.getByTestId('mesaj-unealta').boundingBox();
-  const b = await page.getByTestId('mesaj-anuleaza').boundingBox();
-  if (!z || !m || !b) throw new Error('fără cutie');
+  const b = tinta > 0 ? await page.getByTestId('mesaj-anuleaza').boundingBox() : null;
+  if (!z || !m || (tinta > 0 && !b)) throw new Error('fără cutie');
   expect(m.x, 'mesajul începe în zona liberă').toBeGreaterThanOrEqual(z.x - 0.5);
   expect(m.x + m.width, 'mesajul se termină în zona liberă').toBeLessThanOrEqual(z.x + z.width + 0.5);
   expect(m.y, 'mesajul e în zona liberă (sus)').toBeGreaterThanOrEqual(z.y - 0.5);
@@ -32,7 +32,7 @@ async function inZona(page: Page, tinta: number): Promise<void> {
   // Jos, la mijloc: centrul mesajului pe mijlocul zonei, cel mult 2 px.
   expect(Math.abs(m.x + m.width / 2 - (z.x + z.width / 2)), 'mesajul stă la mijlocul zonei').toBeLessThan(2);
   expect(z.y + z.height - (m.y + m.height), 'mesajul stă jos în zonă').toBeLessThan(40);
-  expect(b.height, 'ținta lui „Anulează”').toBeGreaterThanOrEqual(tinta - 0.5);
+  if (b) expect(b.height, 'ținta lui „Anulează”').toBeGreaterThanOrEqual(tinta - 0.5);
 }
 
 const randuri = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
@@ -76,6 +76,51 @@ test('apăsarea sub mesaj ajunge la pânză și strânge mesajul (gesturile nu s
   await page.mouse.up();
   await expect(alese, 'clicul a ajuns la pânză').toHaveCount(0);
   await expect(randuri(page)).toHaveCount(1);
+});
+
+test('un refuz (gruparea cu o singură formă) stă în zonă, fără „Anulează” și fără ceas, până la altă selecție', async ({ page }) => {
+  await page.clock.install();
+  await deschide(page, 'modern');
+  await adauga(page, 'dreptunghi');
+  await adauga(page, 'cerc');
+  const alese = page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]');
+  await expect(alese).toHaveCount(1);
+  await page.locator('body').focus();
+  await page.keyboard.press('Control+g');
+  const mesaj = page.getByTestId('mesaj-unealta');
+  await expect(mesaj).toHaveAttribute('data-fel', 'refuz');
+  await expect(mesaj.getByTestId('mesaj-text')).toHaveText('Alege cel puțin două forme: gruparea le face o singură piesă.');
+  await expect(page.getByTestId('mesaj-anuleaza'), 'un refuz n-are ce anula').toHaveCount(0);
+  await inZona(page, 0);
+  // Culorile cipului roșu, deci altă culoare a textului decât a paginii.
+  const [culoare, pagina] = await mesaj.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(document.body).color]);
+  expect(culoare, 'refuzul are culoarea lui').not.toBe(pagina);
+  await page.clock.runFor(10_000);
+  await expect(mesaj, 'refuzul nu pleacă singur').toBeVisible();
+  // Altă selecție, din tastatură (rândul celeilalte forme din listă, cu Enter: fără apăsare de maus), îl scoate.
+  const id = await page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="false"]').first().getAttribute('data-instanta');
+  const neales = page.getByTestId('lista-vectori').locator(`button[data-instanta="${id}"]`);
+  await neales.focus();
+  await page.keyboard.press('Enter');
+  await expect(neales).toHaveAttribute('aria-pressed', 'true');
+  await expect(alese).toHaveCount(1);
+  await expect(mesaj).toHaveCount(0);
+});
+
+test('altă selecție scoate doar un refuz: mesajul unei acțiuni rămâne', async ({ page }) => {
+  await deschide(page, 'modern');
+  await adauga(page, 'dreptunghi');
+  await adauga(page, 'cerc');
+  const mesaj = page.getByTestId('mesaj-unealta');
+  await expect(mesaj.getByTestId('mesaj-text')).toHaveText('Adaugă cerc');
+  const lista = page.getByTestId('lista-vectori');
+  const id = await lista.locator('button[data-instanta][aria-pressed="false"]').first().getAttribute('data-instanta');
+  const neales = lista.locator(`button[data-instanta="${id}"]`);
+  await neales.focus();
+  await page.keyboard.press('Enter');
+  await expect(neales).toHaveAttribute('aria-pressed', 'true');
+  await expect(mesaj, 'mesajul acțiunii nu e un refuz').toHaveAttribute('data-fel', 'actiune');
+  await expect(mesaj.getByTestId('mesaj-text')).toHaveText('Adaugă cerc');
 });
 
 test('mesajul pleacă singur după câteva secunde, iar unul nou ia locul celui vechi', async ({ page }) => {

@@ -6,7 +6,35 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑h și h-2 GATA pe `wip/28.1e-zoom` (zona „mesaj”, cu „Anulează”; ADR 0250, „Implementarea”, 28.1↑h);
+**STAREA, 14.12: 28.1↑l GATA pe `wip/28.1e-zoom` (refuzul unui rând din meniul de clic dreapta, în zona „mesaj”); 28.1↑k
+GATA, la porți; 28.1↑j în stiva sesiunii principale (unirea 236). Familiile rămase: Nodurile, Transformarea, panourile
+extensiei.**
+- **Capcane văzute în 28.1↑l:** clicul pe un rând al meniului e o apăsare, deci strânge întâi mesajul vechi, apoi rândul își
+  pune refuzul; o probă care cere „o singură dată” caută textul în toată pagina (`getByText(…).toHaveCount(1)`).
+
+**STAREA anterioară, 14.12: 28.1↑k GATA pe `wip/28.1e-zoom` (motivul barei traseului și „Unit” în zona „mesaj”); 28.1↑i UNITĂ în
+`main` (unirea 233); 28.1↑j GATA, raportată (`03671111`, completul verde). Familiile rămase: meniul de clic dreapta,
+Nodurile, Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑k:** o probă care cere o unire reușită (sau alt document anume) îl face cu ajutoarele probelor
+  unitare (`docDin`, `cuOperatie` din `test/unit/ajutor-document.ts`) și îl aduce ca `.json` din fereastra „Proiectele”
+  (Ctrl+O, `[data-camp="fisier-proiect"]`, apoi „Deschide” pe cartonaș). Refuzul lui „Rotește 90°” din bară nu se poate
+  provoca ușor în browser: rămâne fără probă proprie (folosește aceeași cale ca oglindirea).
+
+**STAREA anterioară, 14.12: 28.1↑j GATA pe `wip/28.1e-zoom` (rezultatul legării căilor în zona „mesaj”); 28.1↑i GATA, raportată
+(`7c035117`, completul verde). Familiile rămase: bara traseului, meniul de clic dreapta, Nodurile, Transformarea, panourile
+extensiei.**
+- **Capcane văzute în 28.1↑j:** o unealtă care spune mai mult decât numele acțiunii pune textul în `textActiune` chiar
+  înaintea lui `ruleaza` și îl golește dacă acțiunea nu trece; altfel textul rămâne pentru acțiunea următoare (proba:
+  după legare, Ctrl+D spune „Duplică”). Refuzul din meniul de clic dreapta apare deocamdată de două ori (meniu și zonă).
+
+**STAREA anterioară, 14.12: 28.1↑i GATA pe `wip/28.1e-zoom` (refuzurile din extensia barei în zona „mesaj”); 28.1↑h și h-2 UNITE în
+`main` (unirea 231, `0b2f74b0`). Familiile rămase, câte o felie: legarea, bara traseului, meniul de clic dreapta, Nodurile,
+Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑i:** o selecție schimbată din tastatură se probează cu rândul din listă (focus + Enter): Escape
+  nu golește selecția, iar un clic pe pânză strânge oricum mesajul; un refuz nou îl înlocuiește pe cel vechi (azi
+  stăteau unul lângă altul), deci o probă care cere două refuzuri deodată le cere pe rând.
+
+**STAREA anterioară, 14.12: 28.1↑h și h-2 GATA pe `wip/28.1e-zoom` (zona „mesaj”, cu „Anulează”; ADR 0250, „Implementarea”, 28.1↑h);
 28.1↑g și g-2 UNITE în `main` (unirea 228, `5036d63e`).**
 - **Capcane văzute în 28.1↑h:**
   - pornirea e la 124 / 125 (cu ușa și Atelierul): orice cod nou în `App.tsx` își face întâi loc; codul unei unelte stă în

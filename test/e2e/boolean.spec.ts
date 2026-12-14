@@ -33,7 +33,7 @@ test('Scade: dreptunghiul minus cercul = o formă cu gaură, aleasă; un pas de 
   await expect(randuri(page).first()).toContainText('cale 100,00 × 60,00, 4 segmente');
   await expect(randuri(page).first()).toContainText('(+1)');
   await expect(randuri(page).first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('motiv-boolean')).toHaveCount(0);
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   await expect(randuri(page)).toHaveCount(2);
   await expect(randuri(page).first()).toContainText('dreptunghi 100,00 × 60,00');
@@ -75,6 +75,17 @@ test('fără două forme alese, butoanele sunt oprite; două forme care nu se at
   await page.keyboard.up('Shift');
   await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(2);
   await page.locator('[data-editare="boolean-uneste"]').click();
-  await expect(page.getByTestId('motiv-boolean')).toHaveText('Formele nu se ating: unirea și scăderea nu le-ar schimba.');
+  // Din felia 28.1↑i, refuzul stă în zona „mesaj”, fără „Anulează”.
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]').getByTestId('mesaj-text')).toHaveText('Formele nu se ating: unirea și scăderea nu le-ar schimba.');
+  await expect(page.getByTestId('mesaj-anuleaza')).toHaveCount(0);
   await expect(randuri(page)).toHaveCount(2);
+  // Felia 28.1↑l: același refuz, din meniul de clic dreapta, închide meniul și se spune o singură dată, în zonă.
+  await page.mouse.click(pe.x, pe.y, { button: 'right' });
+  const meniu = page.getByTestId('meniu-context');
+  await expect(meniu).toBeVisible();
+  await expect(page.getByTestId('mesaj-unealta')).toHaveCount(0);
+  await meniu.locator('[data-meniu="uneste"]').click();
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]').getByTestId('mesaj-text')).toHaveText('Formele nu se ating: unirea și scăderea nu le-ar schimba.');
+  await expect(meniu).toHaveCount(0);
+  await expect(page.getByText('Formele nu se ating: unirea și scăderea nu le-ar schimba.')).toHaveCount(1);
 });
