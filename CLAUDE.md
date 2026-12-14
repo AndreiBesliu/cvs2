@@ -3214,6 +3214,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 14.12.2026, seara: **„Da la amândouă”** (owner-ul, la recomandările liniei aranjamentelor, ADR 0250): un comutator
+  „Ghidaje”, lângă Lipire și Grilă, care ascunde ghidajele doar pe ecran (ținut în browser, pe proiect, ca foaia activă;
+  documentul și programul neatinse); în Insule, aceleași trei butoane de zoom ca în Atelier (−, +, „Arată toată foaia”),
+  mai mici, în colțul din dreapta-jos al planșei (28.5↑). Câte o felie fiecare, după 28.1↑s (problemele verificării ca
+  carduri, în Atelier, ideea 64, pornită de sesiunea principală pe recomandarea liniei). **Clasicul** (28.2↑, 28.3↑:
+  bara de meniuri, panourile andocate, grila proprietăților, linia de comandă, cu clipboardul înainte) rămâne la owner:
+  e o linie întreagă, iar propunerea cu ordinea și mărimea i se aduce la cerere.
 - 14.12.2026, seara: **recenziile merg mai departe și fără creditul API** („daca se atinge limita continuam sa folosim
   altceva ca sa nu ne oprim”, owner-ul, după ce limita contului API a refuzat iar recenzia lotului frezelor). Cât timp
   `agent.yml` primește „You have reached your specified API usage limits”, recenzia independentă a unei felii care
