@@ -21,7 +21,7 @@ test('implicitele, din tabelul ADR 0330 §6', () => {
     comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false },
     lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
     masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
-    export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
+    export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false },
     raport: { cuCote: false, cuNote: false },
   });
   assert.deepEqual(citesteSetariCote(null), SETARI_IMPLICITE);
@@ -37,7 +37,7 @@ test('citite înapoi exact, cu versiunea în text', () => {
     comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800', note: true, gauri: true, alege: true },
     lipire: { felurile: { varf: true, mijloc: false, centru: true, cadran: false, cutie: true, foaie: false, grila: true }, toleranta: 12.5, contur: 'mereu' },
     masurare: { distanta: true, delta: false, unghi: true, cursor: false, bara: true, vii: false, pragVii: 120 },
-    export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text' },
+    export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text', cuNote: true },
     raport: { cuCote: true, cuNote: true },
   };
   const text = textSetariCote(s);
@@ -253,7 +253,7 @@ test('exportul (c-1): numele stratului, culoarea, grosimea; fiecare greșeală l
   // Felul cotelor în DXF și al cifrelor (c-2): implicit cotele ca DIMENSION, cifrele ca trăsături; o setare din c-1, fără ele, le ia.
   assert.equal(SETARI_IMPLICITE.export.dxf, 'dimension');
   assert.equal(SETARI_IMPLICITE.export.cifre, 'trasaturi');
-  assert.deepEqual(r({ cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2 }), { cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2, dxf: 'dimension', cifre: 'trasaturi' });
+  assert.deepEqual(r({ cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2 }), { cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2, dxf: 'dimension', cifre: 'trasaturi', cuNote: false });
   assert.equal(r({ grosime: 1 }).grosime, 1);
   assert.equal(r({ grosime: 1.01 }).grosime, 0.1, 'peste 1 mm');
   assert.equal(r({ grosime: 0.05 }).grosime, 0.05);
