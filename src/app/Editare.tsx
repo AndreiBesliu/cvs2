@@ -2081,7 +2081,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.verificare.incarca')}</p>}>
                   <PanouVerificare doc={doc} indexFoaie={indexFoaie} selectie={selectie} stare={verificare} onStare={setVerificare}
                     onAlege={(alese) => { ruleaza('selectie.din-lista', { alese: () => alese }); }}
-                    onRepara={(r) => ruleaza('document.repara', { reparatie: () => r })} onInchide={() => { setPanou(null); }} />
+                    onRepara={(r, text) => {
+                      textActiune.current = text;
+                      const v = ruleaza('document.repara', { reparatie: () => r });
+                      if (!v.ok) textActiune.current = null;
+                      return v;
+                    }} spuneRefuz={spuneRefuz} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruVerificare>
             ) : null}

@@ -123,9 +123,10 @@ function legareaRandului(p: Problema): CerereLegare | null {
   return { fel: 'capete', elemente: [p.elemente[0] as string, p.elemente[1] as string] };
 }
 
-type StareReparare = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly text: string; readonly rau: boolean };
+/** Cât lucrează o reparație; rezultatul (reușita sau refuzul) merge în zona mesajelor (felia 28.1↑q, ADR 0250). */
+type StareReparare = { readonly fel: 'calcul' };
 
-export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare, onAlege, onRepara, onInchide }: {
+export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare, onAlege, onRepara, spuneRefuz, onInchide }: {
   readonly doc: Document;
   /** Foaia activă (ADR 0210 §1): pe ea se verifică și se repară. */
   readonly indexFoaie?: number;
@@ -136,7 +137,9 @@ export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare,
   /** Alege instanțele formelor unei probleme (selecția e pe instanțe). */
   readonly onAlege: (alese: readonly string[]) => void;
   /** Aplică o reparație calculată (acțiunea `document.repara`), cu verdictul ei. */
-  readonly onRepara: (r: ReparatieCalculata) => RezultatActiune;
+  readonly onRepara: (r: ReparatieCalculata, text: string) => RezultatActiune;
+  /** Un refuz, în zona mesajelor (felia 28.1↑q). */
+  readonly spuneRefuz: (text: string) => void;
   readonly onInchide: () => void;
 }): ReactElement {
   const virgula = useLimba() === 'ro';
@@ -155,6 +158,7 @@ export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare,
   const [reparare, setReparare] = useState<StareReparare | null>(null);
   const semnalReparare = useRef<AbortController | null>(null);
   useEffect(() => () => { semnalReparare.current?.abort(); }, []);
+  const refuz = (text: string): void => { setReparare(null); spuneRefuz(text); };
 
   useEffect(() => {
     if (tolerantaBuna === null) return undefined;
@@ -196,18 +200,19 @@ export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare,
     const cade = (e: unknown): void => {
       if (semnal.signal.aborted) return;
       reportError(new Error(`repararea vectorilor: ${e instanceof Error ? e.message : String(e)}`));
-      setReparare({ fel: 'gata', text: t('editare.verificare.reparare.eroare'), rau: true });
+      refuz(t('editare.verificare.reparare.eroare'));
     };
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (semnal.signal.aborted) return;
       calc.reparaVectorii(laCerere, cerere, { toleranta: tolerantaBuna, alese, pragBucla: pragBun, pragInchidere: inchidereBuna }, semnal.signal, indexFoaie).then((x) => {
         if (semnal.signal.aborted) return;
-        if (!x.ok) { setReparare({ fel: 'gata', text: t(`editare.verificare.reparare.motiv.${x.motiv}`), rau: true }); return; }
-        const v = onRepara({ doc: laCerere, piese: x.piese, sterse: x.sterse });
+        if (!x.ok) { refuz(t(`editare.verificare.reparare.motiv.${x.motiv}`)); return; }
         const facut = x.ramase > 0
           ? t('editare.verificare.reparare.gata-ramase', { n: String(x.reparate), r: String(x.ramase) })
           : t('editare.verificare.reparare.gata', { n: String(x.reparate) });
-        setReparare(v.ok ? { fel: 'gata', text: facut, rau: false } : { fel: 'gata', text: t(v.motiv), rau: true });
+        const v = onRepara({ doc: laCerere, piese: x.piese, sterse: x.sterse }, facut);
+        if (v.ok) setReparare(null);
+        else refuz(t(v.motiv));
       }, (e: unknown) => { if (!(e instanceof calc.CalculAnulat)) cade(e); });
     }, cade);
   };
@@ -226,15 +231,16 @@ export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare,
     const cade = (e: unknown): void => {
       if (semnal.signal.aborted) return;
       reportError(new Error(`legarea căilor: ${e instanceof Error ? e.message : String(e)}`));
-      setReparare({ fel: 'gata', text: t('editare.legare.eroare'), rau: true });
+      refuz(t('editare.legare.eroare'));
     };
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (semnal.signal.aborted) return;
       calc.leagaVectorii(laCerere, cerere, { ...optiuniLegare(), toleranta: tolerantaBuna }, semnal.signal, indexFoaie).then((x) => {
         if (semnal.signal.aborted) return;
-        if (!x.ok) { setReparare({ fel: 'gata', text: motivLegare(x, virgula), rau: true }); return; }
-        const v = onRepara({ doc: laCerere, piese: x.piese, sterse: x.sterse });
-        setReparare(v.ok ? { fel: 'gata', text: textLegare(x), rau: false } : { fel: 'gata', text: t(v.motiv), rau: true });
+        if (!x.ok) { refuz(motivLegare(x, virgula)); return; }
+        const v = onRepara({ doc: laCerere, piese: x.piese, sterse: x.sterse }, textLegare(x));
+        if (v.ok) setReparare(null);
+        else refuz(t(v.motiv));
       }, (e: unknown) => { if (!(e instanceof calc.CalculAnulat)) cade(e); });
     }, cade);
   };
@@ -281,8 +287,8 @@ export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare,
       </label>
       <p className={stareRea ? 'motiv-retea' : 'stare-verificare'} role="status" data-testid="verificare-stare">{stareText}</p>
       {reparare ? (
-        <p className={reparare.fel === 'gata' && reparare.rau ? 'motiv-retea' : 'stare-verificare'} role="status" data-testid="verificare-reparare">
-          {reparare.fel === 'calcul' ? t('editare.verificare.reparare.calcul') : reparare.text}
+        <p className="stare-verificare" role="status" data-testid="verificare-reparare">
+          {t('editare.verificare.reparare.calcul')}
         </p>
       ) : null}
       {gata && gata.neverificate > 0 ? <p className="motiv-retea" data-testid="verificare-neverificate">{t('editare.verificare.neverificate', { n: String(gata.neverificate) })}</p> : null}
