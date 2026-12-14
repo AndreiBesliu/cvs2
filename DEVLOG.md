@@ -21250,3 +21250,12 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
 - Helvetica: ă, ș, ț și majusculele, pe codurile 128–133, cu glifele lor (AFM); sedila ca virgulă; „fără semn” a plecat.
 - PDF: `/Differences` în fontul F1, EPS: copia lui ISOLatin1 cu glifele; doar când un text le folosește, altfel aceiași octeți.
 - Oracolul notelor: „Degroșare 2 mm”, citită din PDF și din EPS prin Ghostscript (`note-eps.pdf`, pas în `oracol-export2d`).
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑j, STL-ul mare (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește STL-ul mare” (owner-ul, 14.12, după lista „ce se poate imbunatati aici?”). **Started:** 14.12, 18:00, pe
+`wip/20.1-stl-mare`. **Completed:** 14.12.
+
+- Măsurat întâi (`scripts/masura-model.ts`): fiecare bandă a câmpului primea și parcurgea toată rețeaua.
+- Cererea `imparte` (`imparteBenzi`): rețeaua împărțită o dată; fiecare bandă, doar cu triunghiurile ei și cutia întreagă.
+- La 5 M de triunghiuri, câmpul 39,7 → 10,9 s pe un fir; același câmp, bit cu bit. Plafonul rămâne. Otrăvurile 13 / 13.

@@ -192,3 +192,8 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** o geometrie de probă se alege cu loc pentru freză: o terasă mai îngustă decât freza sau o cutie
     strâmtă în jurul unei pante lasă lemn cu peretele păstrat. Pe pante, câmpul conservativ ține suprafața ~2 · c · panta peste
     rețea: o probă pe flanc are limita din celulă, nu doar creasta.
+- 14.12: **20.1↑j gata pe ramura `wip/20.1-stl-mare`** (din `main` `1e2240b8`, la „Pornește STL-ul mare” al owner-ului):
+  rețeaua împărțită o dată pe benzile câmpului; la 5 M de triunghiuri, câmpul ~4 ori mai repede pe un fir, iar fiecare
+  worker al benzilor ține doar bucata lui (cel mult 11 MB, nu 172). Otrăvurile 13 / 13.
+  - **De ținut minte:** o cerere a workerului modelului care primește doar o parte din rețea cere și cutia rețelei întregi
+    (`cutie`), altfel grila și originea se mută. Ascunsul (ADR 0393) încă trimite toată rețeaua pe bandă.
