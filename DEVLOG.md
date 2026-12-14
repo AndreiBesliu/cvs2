@@ -21314,3 +21314,23 @@ lui 3.Cg-6: din cele două lăsate deschise atunci, linia a recomandat-o pe acea
 - Probele întâi (unitare pe hârtie, nouă; +1 în browser). Otrăvurile `3.Cg-7.py`: 11 / 11, plus martorul; M06 prinsă
   după proba cotei axei, M04 echivalentă, ieșită din listă. Construcțiile gata, aceleași verdicte. Easy 3Draw 18.80.0;
   aplicația, neschimbată.
+
+## 2026-12-14 — Linia exportului: 28.8↑y, o pagină a fișei de lucru pe fiecare foaie (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** sesiunea principală, 14.12, seara: „owner-ul a răspuns „mergem cu recomandarile tale” (14.12, seara) la cele două
+fișe din ADR 0293. Le faci pe amândouă, în ordinea asta: 1. O pagină a fișei de lucru pe fiecare foaie, la „Toate foile”.
+2. Fișa dopurilor, la incrustații.” **Started:** 14.12, 21:25, pe `wip/28.8-export` (cu `main` `0a274191` adus).
+**Completed:** 14.12, 21:39.
+
+- Cu „Toate foile”, o pagină pe foaia din arhivă (foile identice o dată, numite în titlu), cu rezumatul, desenul și fișierele
+  ei, fiecare cu amprenta lui; fiecare foaie pe pagina ei la tipar. Calculul dă pe foaie `id` și `amprente`.
+- Fără schemă nouă, programul și arhiva octet cu octet, pornirea neschimbată. Probele întâi; otrăvurile `28.8y.py`, 15 / 15.
+
+## 2026-12-14 — Linia exportului: 28.8↑z, fișa de lucru a dopurilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același mesaj al sesiunii principale (14.12, seara), punctul 2: „Fișa dopurilor, la incrustații.” **Started:**
+14.12, 21:46, pe `wip/28.8-export`, după 28.8↑y. **Completed:** 14.12, 22:12.
+
+- După pagina foii, câte o pagină pe dop: semifabricatul, Z0 pe fața lui, fișierele lui cu amprentele, frezele și timpul
+  programului lui. Rezumatul dopului, din workerul CAM; la „Toate foile”, fiecare foaie își poartă dopurile.
+- Fără schemă nouă, programul octet cu octet, pornirea +1 octet gzip. Probele întâi; otrăvurile `28.8z.py`, 16 / 16.

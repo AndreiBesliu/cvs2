@@ -2304,7 +2304,11 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   acolo, pe hârtie sau ca PDF) cu o pagină de ținut lângă mașină: foaia (mărimea, materialul) și desenul ei, XY0, Z0, Z-ul
   sigur, postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
   frezele în ordinea montării și operațiile în ordinea tăierii, fiecare cu freza, adâncimea tăiată și timpul ei, din
-  rezumatul jobului. Cu **Toate foile**, fișa e a foii active, iar fișierul e arhiva. Pe ecran nu se schimbă nimic; după
+  rezumatul jobului. Cu **Toate foile**, fișa are câte o pagină pe fiecare foaie (foile identice o dată, numite în titlu),
+  fiecare cu foaia și desenul ei, cu frezele, operațiile și timpul ei și cu fișierele ei din arhivă, fiecare cu amprenta lui;
+  fiecare foaie începe pe o pagină nouă, iar doar unele se aleg din fereastra de tipărire. Cu o incrustație, după pagina foii
+  vine câte o pagină pe dop: semifabricatul lui, Z0 pe fața lui (oricare ar fi Z0 al foii), fișierele lui cu amprentele lor
+  și frezele și timpul programului lui. Pe ecran nu se schimbă nimic; după
   tipărire, butonul rămâne, pentru încă o fișă. Un clic aduce sus fișa aleasă; cât derulezi,
   lista marchează fișa la care ai ajuns. Din tastatură, Enter pe un rând duce focusul pe titlul fișei, iar Tab merge apoi
   în câmpurile ei; un cititor de ecran spune la fiecare câmp explicația grupului lui, întreagă, și greșelile lui. Pe un ecran îngust, lista stă sus, pe un rând care se derulează, cu ordinea tăierii
