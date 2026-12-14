@@ -20822,6 +20822,15 @@ recenzie, cum le-ai recomandat, cu proba întâi.”
 - Probele întâi (5 unitare, 2 în browser, pasul în engleză); otrăvurile `3.Yd.py`, 16 / 16; ancorele A05 și A20 din
   `3.Ci.py`, lungite. Easy 3Draw 18.72.0; aplicația, neschimbată.
 
+## 2026-12-14 — Felia 28.1↑l: refuzul unui rând din meniul de clic dreapta, în zona „mesaj” (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).
+**Started:** 14.12, 16:45. **Completed:** 14.12, 17:30.
+
+- **Meniul:** un rând refuzat închide meniul; motivul stă în zonă, o singură dată (și dublura legării din 28.1↑j a plecat).
+- **Proba întâi:** booleanul refuzat din meniu.
+- **Otrăvurile** 28.1l: 1 / 2 (M02 scăpată, fără cale din browser). Pornirea, neschimbată.
+
 ## 2026-12-14 — Felia 28.1↑k: motivul barei traseului și „Unit”, în zona „mesaj” (Model: Claude Opus 5.5)
 
 **Prompt:** același mesaj al sesiunii principale (mesajele uneltelor în zona „mesaj”, pe familii, cu proba întâi).

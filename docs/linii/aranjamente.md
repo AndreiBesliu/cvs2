@@ -6,7 +6,13 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑k GATA pe `wip/28.1e-zoom` (motivul barei traseului și „Unit” în zona „mesaj”); 28.1↑i UNITĂ în
+**STAREA, 14.12: 28.1↑l GATA pe `wip/28.1e-zoom` (refuzul unui rând din meniul de clic dreapta, în zona „mesaj”); 28.1↑k
+GATA, la porți; 28.1↑j în stiva sesiunii principale (unirea 236). Familiile rămase: Nodurile, Transformarea, panourile
+extensiei.**
+- **Capcane văzute în 28.1↑l:** clicul pe un rând al meniului e o apăsare, deci strânge întâi mesajul vechi, apoi rândul își
+  pune refuzul; o probă care cere „o singură dată” caută textul în toată pagina (`getByText(…).toHaveCount(1)`).
+
+**STAREA anterioară, 14.12: 28.1↑k GATA pe `wip/28.1e-zoom` (motivul barei traseului și „Unit” în zona „mesaj”); 28.1↑i UNITĂ în
 `main` (unirea 233); 28.1↑j GATA, raportată (`03671111`, completul verde). Familiile rămase: meniul de clic dreapta,
 Nodurile, Transformarea, panourile extensiei.**
 - **Capcane văzute în 28.1↑k:** o probă care cere o unire reușită (sau alt document anume) îl face cu ajutoarele probelor
