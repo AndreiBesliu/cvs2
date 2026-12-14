@@ -1489,6 +1489,10 @@
       "ro": "Elicea de barcă în atelier",
       "en": "The boat propeller in the workshop"
     },
+    "3067df77df682a38": {
+      "ro": "Anvelopa pe normală",
+      "en": "The envelope along the normal"
+    },
     "308132da95207c7c": {
       "ro": "Easy 3Draw 18.24.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Legături → **Conector perpendicular**. Printează crucea 1 × 2 și colțul pe trei axe (din „Repede”), culcate, fără suport; treci un știft și un ax prin fiecare gaură (în sus, de-a latul, în lung) și leagă două grinzi care nu stau în același plan. Spune dacă găurile țin ca la grindă și dacă gaura de-a latul iese curată",
       "en": "Easy 3Draw 18.24.0 (from the Library, on the `biblioteca` channel or on the main test address, once published): the Joints tab → **Perpendicular connector**. Print the 1 × 2 cross and the three-axis corner (from “Quick”), lying flat, without supports; pass a pin and an axle through each hole (upwards, across, lengthwise) and join two beams that are not in the same plane. Say whether the holes hold like the beam's and whether the hole across comes out clean"
