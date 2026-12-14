@@ -1,5 +1,5 @@
 # Lista de otrăvuri a feliei 3.Cg-7 (aplecarea bucăților care stau doar pe alte piese, ADR 0410), 14.12.2026, alese de
-# autor: aplecarea oprită, masa la cota bucății (în loc, în unghiul de oprire, în locul nou), cota axei, greutatea fără
+# autor: aplecarea oprită, masa la cota bucății (în locul de pornire și în locul nou), cota axei, greutatea fără
 # aplecare, sarcinile ca vecine (directe, din a doua treaptă), vecinele bucăților de pe masă pierdute; în atelier, textul de
 # ajutor în ambele limbi.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
@@ -21,7 +21,9 @@ o('M00', LG, '    const peste = new Map<number, number[]>();', '    const peste 
 o('M01', LG, '        || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false);', '        || false;', 'aplecare', 'bucățile de pe piese nu se apleacă (cum era până la 3.Cg-7)')
 o('M02', LG, 'vec ??= vecineDe(g, membri), false);', 'vec ??= vecineDe(g, membri), true);', 'aplecare', 'bucata de pe piese se apleacă ca una de pe masă (masa la cota ei)')
 o('M03', LG, '        if (masa) for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);', '        for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);', 'aplecare', 'fără masă, vârfurile de jos tot intră în locul de pornire')
-o('M04', LG, '        if (masa) for (let k = 0; k < v.length; k += 3) {', '        for (let k = 0; k < v.length; k += 3) {', 'aplecare', 'fără masă, se oprește tot pe un plan imaginar, la cota ei')
+# M04 (fără masă, aplecarea se oprește și pe un plan imaginar, la cota bucății) era echivalentă: oprirea doar împarte aplecarea
+# în pași, iar căutarea vecinelor continuă la pasul următor; centrul, mereu deasupra axei (care e la vârful cel mai de jos),
+# nu intră în contacte între pași. A ieșit din listă; paza rămâne, ca aplecarea să nu facă pași fără rost.
 o('M05', LG, '        if (masa) for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) loc.push(v[k]!, v[k + 1]!);', '        for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) loc.push(v[k]!, v[k + 1]!);', 'aplecare', 'fără masă, vârfurile coborâte intră în locul nou')
 o('M06', LG, '      const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2]));', '      const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2])) - 5;', 'aplecare', 'axa aplecării cu 5 mm sub vârful cel mai de jos')
 o('M07', LG, '      if (lui.length && !sta(centruGrup(membri, lui)!, lui)) {', '      if (lui.length && inafaraInvelitoare(puncte, centruGrup(membri, lui)![0], centruGrup(membri, lui)![1]) > PE_MASA) {', 'aplecare', 'cu greutatea de deasupra, fără aplecare')

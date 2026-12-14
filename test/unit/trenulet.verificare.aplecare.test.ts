@@ -105,3 +105,13 @@ test('și sarcinile sarcinilor se apleacă odată cu bucata: o scândură pusă 
   // martorul: fără stâlp, L60 se răstoarnă
   assert.deepEqual(verifica([L60, CUTIE, SCANDURA]), ['rastoarna', 'pe', 'pe']);
 });
+
+test('axa e la cota vârfului celui mai de jos (ADR 0410, decizia 3): capătul scândurii se apleacă spre bloc, nu peste stâlpul de după el', () => {
+  // scândura 0 … 50, aplecată în jurul muchiei de jos de la x = 20 (cota 10): colțul de jos al capătului (s = 30, la cota
+  // axei) ajunge la x = 20 + 30·cos φ ≤ 50, deci se trage spre bloc. Un stâlp lipit de capăt, de la x = 50 (înalt de 8),
+  // nu e atins: ar cădea. Cu axa mai jos (la cota 5), colțul ar ieși peste 50 (până la 20 + √(30² + 5²) = 50,41) și ar
+  // atinge stâlpul după ~5°: ar sta, fals
+  const SC = pusa([0, 0, 10], [50, 10, 14]);
+  assert.ok(20 + Math.hypot(30, 5) > 50.25);
+  assert.deepEqual(verifica([BLOC, SC, pusa([50, 0, 0], [60, 10, 8])]), ['', 'cade', '']);
+});
