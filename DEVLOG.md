@@ -21162,3 +21162,23 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
   Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
   după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.
+
+## 2026-12-14 — Linia reliefului: 19.1↑l-2, podeaua la planul zero în fereastră și eticheta (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu recenzia lui #202 (`cc73668e4`, felia 19.1↑l, ADR 0327): „Repară 1 și 2 cu proba întâi,
+iar 3 în ADR, odată cu aducerea de mâine. #202 intră după ele și după v43–v46.”
+**Started:** 14.12, 20:32. **Completed:** 14.12, 20:50.
+
+- **Desenul și rândul „Podeaua”** (important, doar interfața). Cu podeaua la planul zero, desenul arăta podeaua la adâncime și
+  un număr de treceri pe care programul nu-l taie, iar rândul scria adâncimea. Acum desenul arată podeaua la fundul modelului,
+  cu „planul zero”, adâncimea ca margine de jos și „treceri la câte P mm, până la planul zero”. Rândul spune „până la planul
+  zero”. La adâncime, totul rămâne ca înainte.
+- **Eticheta programului:** podeaua socotită, rotunjită la 1e-4, ca pasul lateral. Doar comentariul se schimbă; aurul plăcilor
+  18 și 19 și al litofaniei rămâne neschimbat.
+- **ADR 0327:** lista completă a renumerotării v43 → v47, cu cele două locuri care ar fi trecut pe tăcute (`versiune >= 43` din
+  oracol, cazurile rămase pe listele V42). Cazul rămas al perechii (`nepotrivireDegrosare`) e scris în ADR.
+- **Probele întâi, roșii pe codul de dinainte:**
+  - `relief.desene.spec.ts`: un test nou; proba trecerilor de dinainte alege acum întâi „la adâncime”.
+  - `relief.podea.program.test.ts`: eticheta, pe un relief cu podeaua socotită π, cu comentariul întreg în fișier.
+- **Otrăvurile:** `19.1l-2.py`, 5 / 6. Una e practic echivalentă: `metaDocument`, o rezervă pe care fereastra n-o folosește.
+  Martorul a scăpat.

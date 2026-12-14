@@ -53,6 +53,32 @@ de după `main`), cu migrarea v42 → v43 care schimbă doar numărul și refuz�
 celelalte (migrarea, numărul, rândul din corpusul de aur, `schema: N` în probe), fără migrări goale. Oracolul documentului
 judecă valoarea oriunde apare `finisare` sau `degrosare`; potrivirea perechii și adâncimea care rezultă sunt ale lucrării.
 
+### Renumerotarea la unire (v43 → v47), lista completă
+
+Cerută de recenzia lui 19.1↑l (14.12.2026): pe lângă migrare, număr, corpus și `schema: N`, numărul 43 stă în locurile de mai
+jos. Două pot trece pe tăcute dacă rămân la 43 (sunt marcate **tăcut**); restul se ciocnesc textual cu v43–v46 de pe `main`, deci
+ies la unire. Lista întreagă a fișierelor se scoate cu `git diff origin/main -- . | grep '^+' | grep -nE '\b43\b|V43|43O|v43'`
+(peste 50 de fișiere de probă, cele mai multe cu un singur `schema: 43`).
+
+- **Aplicația:** `VERSIUNE_SCHEMA` și tipurile (`src/model/document.ts`), schema (`src/model/schemaDocument.ts`), migrarea
+  v42 → v43 (`src/model/migrari.ts`), cu textul refuzului ei („… pe care v43 îl folosește: nu e un document v42 valid”, cerut cu
+  regex în probe: devine „v46 valid” și „v47”).
+- **Oracolul documentului** (`test/oracles/document.ts`): **tăcut**, condiția `if (versiune >= 43)` din `problemeOperatieO`
+  (rămasă la 43, ar judeca `podea` și în v43–v46); familia `SCHEMA_V43_O`, `DocV43O`, `verificaV43`, `verificaPanaLaV43O`,
+  `ridicaV43O`, `usaCurentaV43O`, `migreazaV1V43O`, `migreazaV42V43O` (devin V47 și `migreazaV46V47O`); `CAMPURI_NOI_O[43]`;
+  `SCHEMA_CURENTA_O` și `ridicaO` (`DocV43O`).
+- **Cazurile pe hârtie** (`test/oracles/document.cazuri.ts`): **tăcut**, cazurile v43 rămase pe listele `VALIDE_V42` și
+  `REFUZATE_V42` în loc de `VALIDE_V46` și `REFUZATE_V46`; `VALIDE_V43`, `REFUZATE_V43` (devin V47).
+- **Probele:** `test/unit/document.v43.oracol.test.ts` (devine `v47`, pe `VALIDE_V46` și `REFUZATE_V46`, cu `primitDeApp` pe
+  `s > 47`); `test/unit/ajutor-document-oracol.ts` (`PE_V43`, `verificaSchemaApp`, `vNPentruApp` și `d.schema === 43` din
+  `taieturileOracolului`, linia 331); `test/oracles/regiune.ts` (`DocV43O`, ramura `doc.schema === 43`);
+  `test/oracles/document.v9.cazuri.ts`, `document.oracol.test.ts`, `document.v1…v23.oracol.test.ts`, `document.v10.test.ts`,
+  `model.test.ts` (versiunea curentă și „mai nouă” = 44 → 48).
+- **Corpusul de aur:** rândul v43 din `scripts/corpus-documente-reteta.ts` (`ADAUGIRI`) și din `ISTORIE`
+  (`scripts/corpus-documente.ts`), apoi `--istorie` și ieșirile așteptate, cu diferența citită.
+- **Restul probelor** cu `schema: 43` (rolurile, relieful, buzunarul, urechile, V-carve-ul și celelalte): `schema: 47`.
+- **Otrăvurile** `test/otravuri/19.1l.py`: ancorele cu 43.
+
 ## Probele
 
 - Pe hârtie (`test/unit/relief.podea.test.ts`): adâncimea la planul zero pe grile mici, cu două reliefuri în ambele ordini, cu
@@ -64,6 +90,26 @@ judecă valoarea oriunde apare `finisare` sau `degrosare`; potrivirea perechii �
   refuzată.
 - Documentul: `test/unit/document.v43.oracol.test.ts` (7 valide, 8 refuzate), corpusul de aur la v43.
 - Otrăvurile: `test/otravuri/19.1l.py`.
+
+## Recenzia lui 19.1↑l, reparată în felia 19.1↑l-2 (14.12.2026)
+
+Recenzia (un recenzent separat, doar citire, pe `cc73668e4`) n-a găsit nicio greșeală care să schimbe G-code-ul.
+- **Desenul și rândul „Podeaua”** din fereastra exportului (important, doar interfața): cu podeaua la planul zero, desenul
+  arăta podeaua la adâncime și un număr de treceri pe care programul nu-l taie (ADR 0291: desenele spun ce taie programul), iar
+  rândul din listă scria adâncimea în mm. Acum desenul arată podeaua la fundul modelului, cu „planul zero”, adâncimea ca margine
+  de jos și „treceri la câte P mm, până la planul zero”, fără număr de treceri; rândul spune „până la planul zero”. La
+  adâncime, ca înainte. Numărul planului zero rămâne neștiut de fereastră (vezi „Ce nu se face acum”).
+- **Eticheta programului** (comentariul finisării și al degroșării) scria podeaua socotită nerotunjită (5.493000030517578),
+  peste linia postului de 70 de caractere, deci „mm)” se pierdea. Acum e rotunjită la 1e-4, ca pasul lateral. Doar comentariul:
+  mișcările, aceleași; fișierele de aur, neschimbate (toate au adâncimi rotunde).
+- **Lista renumerotării**, completată mai sus.
+- **Rămas, ca înainte:** `nepotrivireDegrosare` (`src/model/finisare.ts`) compară câmpul `podea`, nu podeaua socotită. Nou e
+  doar cazul cu două reliefuri diferite pe aceeași pereche, fiecare cu vârful la față, la care se ajunge doar cu un document
+  scris de mână.
+- **Probele, întâi, roșii pe codul de dinainte:** `relief.desene.spec.ts` (desenul fără funduri și fără „treceri, la câte”,
+  cu podeaua la planul zero, pe finisare și pe degroșare; rândurile din listă; la adâncime, trecerile și milimetrii) și
+  `relief.podea.program.test.ts` (eticheta, pe un relief cu podeaua socotită π, cu comentariul întreg în fișier). Otrăvurile:
+  `test/otravuri/19.1l-2.py`.
 
 ## Ce nu se face acum
 

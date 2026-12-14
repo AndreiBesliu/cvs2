@@ -25,7 +25,8 @@ o('P03', FF, "          planZero={r.podea === 'plan'} />;", "          planZero=
   'desenul nu mai știe de podeaua la planul zero (ca înainte de felie)')
 o('P04', ED, "  if (planZero) {", "  if (planZero && adancime < 0) {", 'e2e', 'desenul planului zero nu se mai arată')
 o('P05', FF, "  const jos = fin.podeaPlanZero ? t('export.finisare.plan-zero')", "  const jos = false ? t('export.finisare.plan-zero')", 'e2e',
-  'rândul documentului scrie adâncimea și cu podeaua la planul zero')
+  'rândul documentului scrie adâncimea și cu podeaua la planul zero (practic echivalentă: fereastra dă fiecărui rând valorile lui, '
+  '`paramRelief`, de la deschidere, deci `metaDocument` rămâne doar rezerva unui rând fără ele; scapă)')
 o('P06', FF, "  const jos = r.podea === 'plan' ? t('export.finisare.plan-zero')", "  const jos = r.podea !== undefined ? t('export.finisare.plan-zero')", 'e2e',
   'rândul scris în fereastră spune „până la planul zero” și la adâncime')
 
