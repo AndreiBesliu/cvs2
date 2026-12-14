@@ -4700,7 +4700,7 @@ var Lego = (function (glob: typeof globalThis) {
     // contactelor lui. Din 3.Cg-5 (ADR 0348), de sus in jos: fiecare grup care sta isi da greutatea, cu ce poarta, grupurilor
     // pe care sta (pe unul singur, toata, in centrul ei; pe mai multe locuri de contact, impartita ca o parghie, in mijlocul
     // fiecaruia), iar ele sunt judecate si cu ea; un grup care ar cadea nu apasa. Ordinea: un grup dupa toate cele care
-    // stau pe el; la un cerc (piese care se intrepatrund), intai cel mai de sus, fara sa apese pe cele deja judecate.
+    // stau pe el; la un cerc (piese care se intrepatrund), intai cel mai de sus: ce apasa pe unul deja judecat nu mai conteaza.
     const sarcini = new Map<number, Sarcina[]>(), sarcinaPe = (g: number, s: Sarcina) => { const l = sarcini.get(g); if (l) l.push(s); else sarcini.set(g, [s]); };
     const susPe = [...stau].filter(g => !peMasa.has(g)), judecat = new Set<number>();
     const suporturi = new Map<number, Set<number>>(), deasupra = new Map<number, number>();
@@ -4721,7 +4721,7 @@ var Lego = (function (glob: typeof globalThis) {
       if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) { for (const i of membri) out[i]!.cade = true; continue; }
       const cu = lui.length ? centruGrup(membri, lui)! : c;
       if (inafaraInvelitoare(puncte, cu[0], cu[1]) > PE_MASA) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
-      // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (nu si celor deja judecate)
+      // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
       for (const i of membri) for (const j of out[i]!.staPe) {
         if (!stau.has(radacina(j))) continue;
@@ -4737,11 +4737,11 @@ var Lego = (function (glob: typeof globalThis) {
         locuri.push({ g: radacina(j), p: Math.abs(A) > 1e-9 ? [X / (3 * A), Y / (3 * A)] : [inv.reduce((s, q) => s + q[0], 0) / inv.length, inv.reduce((s, q) => s + q[1], 0) / inv.length] });
       }
       const grupuri = new Set(locuri.map(l => l.g));
-      if (grupuri.size === 1) { const x = locuri[0]!.g; if (!judecat.has(x)) sarcinaPe(x, { v: V, p: C }); continue; }
+      if (grupuri.size === 1) { sarcinaPe(locuri[0]!.g, { v: V, p: C }); continue; }
       const w = imparteSarcina([C[0], C[1]], locuri.map(l => l.p));
-      locuri.forEach((l, k) => { if (w[k]! > 0 && !judecat.has(l.g)) sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] }); });
+      locuri.forEach((l, k) => { if (w[k]! > 0) sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] }); });
     }
-    // se rastoarna (ADR 0347, felia 3.Cg-4): un grup care sta pe masa, judecat singur, fara ce sta pe el: centrul lui de
+    // se rastoarna (ADR 0347, felia 3.Cg-4): un grup care sta pe masa, judecat intai singur, apoi cu sarcinile (ADR 0348): centrul lui de
     // greutate fata de invelitoarea varfurilor plaselor lui care ating masa (o roata o atinge pe o muchie, fara nicio fata
     // orizontala acolo); cand iese din ea, si a contactelor cu piesele pe care se mai sprijina
     for (const g of peMasa) {

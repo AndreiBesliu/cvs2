@@ -99,6 +99,48 @@ test('greutatea de deasupra: o punte pe două suporturi se împarte ca o pârghi
   // puntea mutată spre piesa în L (de la x 11 la 51; centrul la 31, contactele la 11 … 20 și 50 … 51, mijloacele la 15,5 și
   // 50,5): piesa în L primește 1 600 · 19,5 / 35 = 891,4 la 15,5: (14 000 + 13 817) / 3 291 = 8,45: tot stă
   assert.deepEqual(verifica([inL, stalp, pusa([11, 0, 22], [51, 10, 26])]), [bine(), bine(), bine()]);
+  // pârghia, nu părți egale (alternativa c): pe punte, spre piesa în L, o cutie de 6 × 10 × 14 (840 mm³, centrul la 18):
+  // puntea cu cutia are 2 440 mm³, centrul la (56 000 + 15 120) / 2 440 = 29,15; piesa în L primește 2 440 · (52,5 −
+  // 29,15) / 35 = 1 628 la 17,5: (14 000 + 28 483) / 4 028 = 10,55, se răstoarnă. Cu părți egale ar primi 1 220:
+  // (14 000 + 21 350) / 3 620 = 9,77, ar sta
+  assert.ok((14000 + 1220 * 17.5) / 3620 < 9.9 && (14000 + 1627.6 * 17.5) / 4027.6 > 10.1);
+  assert.deepEqual(verifica([inL, stalp, puntea, pusa([15, 0, 26], [21, 10, 40])]), [rastoarna(true), bine(), bine(), bine()]);
+});
+
+/** O prismă dreaptă, de la z0 la z1, peste un poligon convex dat în sens trigonometric, cu fețele spre afară. */
+function prisma(poli: readonly (readonly [number, number])[], z0: number, z1: number, cheie: string): DeVerificat {
+  const P = (i: number, z: number): P3 => [poli[i]![0], poli[i]![1], z], n = poli.length, tri: Tri[] = [];
+  for (let i = 1; i < n - 1; i++) tri.push([P(0, z1), P(i, z1), P(i + 1, z1)], [P(0, z0), P(i + 1, z0), P(i, z0)]);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri.push([P(i, z0), P(j, z0), P(j, z1)], [P(i, z0), P(j, z1), P(i, z1)]); }
+  return { T: mutare(0, 0, 0), tri, prinderi: [], cheie };
+}
+
+test('greutatea de deasupra: fiecare loc primește partea lui în centrul ariei de contact, nu în media colțurilor ei', () => {
+  // consola e un trapez care se îngustează spre capăt (lată de 10 la x = −10, de 1 la x = 20; 330 mm³, centrul la 0,91, 3,36),
+  // pe stâlp (0 … 10); puntea, de 40 × 10 × 10 (4 000 mm³, centrul la 25, 5), de la x = 5, pe capătul consolei și pe un
+  // stâlp la 40 … 50. Contactul cu consola e trapezul (5, 0), (20, 0), (20, 1), (5, 5,5): centrul ariei la (10,77; 1,88),
+  // media colțurilor la (12,5; 1,63). Consola primește 0,546 · 4 000 = 2 185 în centrul ariei: centrul comun la 9,48, deasupra
+  // stâlpului (până la 10): stă. În media colțurilor ar primi 2 304 la 12,5: 11,05, ar cădea
+  const consola = prisma([[-10, 0], [20, 0], [20, 1], [-10, 10]], 20, 22, 'consola-trapez');
+  const doi = pusa([40, 0, 0], [50, 10, 22]), puntea = pusa([5, 0, 22], [45, 10, 32]);
+  assert.deepEqual(verifica([STALP, consola, doi, puntea]), [bine(), bine(), bine(), bine()]);
+  // martorul: toată puntea pe consolă (fără al doilea stâlp, și ea ar cădea)
+  assert.deepEqual(verifica([STALP, consola, puntea]).map(s => s.cade), [false, false, true]);
+});
+
+test('greutatea de deasupra: o sarcină împărțită se înclină de la înălțimea centrului ei, nu de pe masă', () => {
+  // banca are piciorul stâng pe masă (0 … 4) și pe cel drept (26 … 30) scurt cu 4 mm: singură, se apleacă spre dreapta până
+  // atinge masa cu el (~9°) și stă. Puntea, de la x = 24 la 75, înaltă de 60 (30 600 mm³, centrul la 49,5 și 52 deasupra
+  // mesei), stă pe capătul băncii (mijlocul la 27) și pe un stâlp (mijlocul la 72,5): banca primește 0,51 · 30 600 =
+  // 15 470 la 27, dar la înălțimea 52. Aplecată pe piciorul scurt, centrul comun (~47 deasupra mesei) trece de el (la
+  // ~32, piciorul se termină la 30): se răstoarnă. Pusă pe masă (înălțimea 0), sarcina ar rămâne deasupra piciorului
+  // (~25): ar sta
+  const banca: DeVerificat = { T: mutare(0, 0, 0), tri: [...cutie([0, 0, 0], [4, 10, 20]), ...cutie([0, 0, 20], [30, 10, 22]), ...cutie([26, 0, 4], [30, 10, 20])], prinderi: [], cheie: 'banca' };
+  const stalp = pusa([70, 0, 0], [80, 10, 22]);
+  assert.deepEqual(verifica([banca, stalp, pusa([24, 0, 22], [75, 10, 82])]), [rastoarna(true), bine(), bine()]);
+  // martorii: banca singură stă (se apleacă și se sprijină pe piciorul scurt), iar cu o punte joasă (20) stă și ea
+  assert.deepEqual(verifica([banca]), [bine()]);
+  assert.deepEqual(verifica([banca, stalp, pusa([24, 0, 22], [75, 10, 42])]), [bine(), bine(), bine()]);
 });
 
 test('împărțirea sarcinii: normă minimă, echilibrul în centru, fără părți negative; pe hârtie', () => {

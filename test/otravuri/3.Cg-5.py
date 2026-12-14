@@ -19,7 +19,7 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
 o('M00', LG, '      const grupuri = new Set(locuri.map(l => l.g));', '      const grupuri = new Set(locuri.map((l) => l.g));', 'greutate', 'martorul (paranteze în plus)')
 # --- motorul: sarcinile
-o('M01', LG, "      if (grupuri.size === 1) { const x = locuri[0]!.g; if (!judecat.has(x)) sarcinaPe(x, { v: V, p: C }); continue; }",
+o('M01', LG, "      if (grupuri.size === 1) { sarcinaPe(locuri[0]!.g, { v: V, p: C }); continue; }",
   "      if (grupuri.size === 1) continue;", 'greutate', 'pe un singur suport, sarcina nu se dă mai jos')
 o('M02', LG, """      if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) { for (const i of membri) out[i]!.cade = true; continue; }
       const cu = lui.length ? centruGrup(membri, lui)! : c;
@@ -38,7 +38,8 @@ o('M11', LG, "      if (lui.length && !sta(centruGrup(membri, lui)!, lui)) for (
 o('M12', LG, '      const m = masaGrup(membri, sarcini), V = m.V;', '      const m = masaGrup(membri), V = m.V;', 'greutate', 'la înclinare, fără sarcini')
 o('M13', LG, '      for (const s of sarcini) { V += s.v; C = [C[0] + s.v * s.p[0], C[1] + s.v * s.p[1], C[2] + s.v * s.p[2]]; }', '      for (const s of sarcini) { C = [C[0] + s.v * s.p[0], C[1] + s.v * s.p[1], C[2] + s.v * s.p[2]]; }', 'greutate', 'volumul sarcinii lăsat afară din împărțire')
 o('M14', LG, "sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] });", "sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], 0] });", 'greutate', 'sarcina împărțită, la înălțimea 0')
-o('M15', LG, "      locuri.forEach((l, k) => { if (w[k]! > 0 && !judecat.has(l.g))", "      locuri.forEach((l, k) => { if (w[k]! > 0)", 'greutate', 'la un cerc, apasă și pe ce s-a judecat deja')
+# M15 (la un cerc, sarcina dată și unui grup deja judecat) era echivalentă: un grup de sus, odată judecat, nu-și mai citește
+# sarcinile; paza (`!judecat.has(…)`) a fost scoasă din motor, cu otrava
 # --- atelierul
 o('A01', AT, 'data-stare="cade"${st.greutate ? " data-greutate" : ""}', 'data-stare="cade"', 'e2e', 'fără atributul greutății pe „ar cădea”')
 o('A02', AT, '${st.greutate\n        ? (st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă, sub', '${false\n        ? (st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă, sub', 'e2e', '„ar cădea” cu textul de până acum, fără cauză')
