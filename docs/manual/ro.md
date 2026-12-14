@@ -2667,13 +2667,13 @@ programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru 
     program (scrie acolo `<>` în locul ei, ca să fie măsurată). Cu **Linii și cifre**, desenul iese direct, fără cote.
   - **Cifrele ca text** (**Cifrele: Text** în Setări): în DXF ca MTEXT, în SVG ca text, în PDF și EPS cu Helvetica (fără
     font în fișier); se pot edita în alt program, dar se desenează cu fontul lui. Locul cifrei e cel al trăsăturilor, iar
-    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, un semn pe care
-    Helvetica nu-l are se spune după export: ă, ș, ț se scriu fără semn (a, s, t), â și î rămân, iar orice alt semn devine
-    „?”; minutul și secunda (′ ″) se scriu ' și ".
+    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, literele românești
+    (ă, â, î, ș, ț și majusculele lor) se scriu cu glifele lui Helvetica, iar un semn pe care Helvetica nu-l are se scrie „?”
+    și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
 - **Cu notele operațiilor (N)**, pe o foaie cu piese cu operații sau cu găuri, adaugă pe stratul cotelor (același nume și
   aceeași culoare) aceleași note ca [raportul foilor](#raport): deasupra fiecărei piese ce i se face („Exterior 3 mm”), iar la
   găurile numărate textul cu săgeata lor („2× Ø8 prin”). Notele ies ca text, în limba aplicației, la înălțimea cifrelor
-  cotelor: MTEXT în DXF, text în SVG, Helvetica în PDF și EPS (ă, ș, ț fără semn). Bifa pornește cum spun **Setările** ›
+  cotelor: MTEXT în DXF, text în SVG, Helvetica în PDF și EPS, cu literele românești. Bifa pornește cum spun **Setările** ›
   Cotele › Exportul (implicit oprită); oprită, fișierul e cel de dinainte. Notele nu intră niciodată în G-code.
 
 **Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote; notele intră în

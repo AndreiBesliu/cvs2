@@ -114,7 +114,7 @@ export const enExport = {
   'export.vectori.cote.setari': 'Dimension settings',
   'export.vectori.cote.gata': 'Downloaded {nume} (entities: {n}, layers: {s}, dimensions: {c})',
   'export.vectori.cote.lipsa': 'Characters the number font doesn’t have, not drawn: {semne}',
-  'export.vectori.cote.lipsa.text': 'Characters Helvetica doesn’t have, written without the accent or as “?”: {semne}',
+  'export.vectori.cote.lipsa.text': 'Characters Helvetica doesn’t have, written as “?”: {semne}',
   'export.vectori.cote.font': 'The dimension number font didn’t load; nothing downloaded (check the connection, then try again).',
   'export.vectori.exporta': 'Export',
   'export.vectori.gata': 'Downloaded {nume} (entities: {n}, layers: {s})',

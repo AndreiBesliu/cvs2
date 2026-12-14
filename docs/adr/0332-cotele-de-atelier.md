@@ -88,6 +88,7 @@ Două feluri, cu costuri diferite:
 | 10.4↑z-4 | Alege cota nouă după punere | §4, setarea | nu |
 | 10.4↑z-5 | Notele și găurile în raportul foilor | răspunsul 3a, bifa raportului | nu |
 | 10.4↑z-6 | Notele și găurile în exportul vectorilor | completarea din 14.12, bifa exportului | nu |
+| 10.4↑z-7 | Literele românești exacte în PDF și EPS | completarea din 14.12, codarea Helveticii | nu |
 | — | Adnotările | `gauri` și `nota` ca cote ale foii | v46, la cerere (răspunsul 1a) |
 
 ## Ce nu intră
@@ -185,6 +186,22 @@ românești), `test/unit/cote.setari.test.ts`, `test/e2e/export.vectori.note.spe
 `test/oracles-py/export2d_note.py` (pas în jobul `oracol-export2d`): corpusul `NOTE_COTE` din `scripts/export2d-corpus.ts`,
 scris ca `note.dxf`, `note.svg`, `note.pdf`, recitit cu ezdxf, ElementTree și PyMuPDF, cu textele, locul lor și săgeata
 găurilor pe hârtie. Otrăvurile: `test/otravuri/10.4z6.py`, 17 / 17 (10 unitare, 2 ale oracolului, 5 în browser).
+
+## Completarea din 14.12.2026: literele românești exacte în PDF și EPS (felia 10.4↑z-7)
+
+Ce lăsase z-6 „nu acum”, recomandat de linie și pornit de sesiunea principală pe 14.12 (aceleași condiții: fără schemă, nimic
+în program, pornirea +0). Hotărârea, provizorie, a liniei:
+
+- **ă, ș, ț și majusculele lor** se scriu în PDF și EPS cu glifele Helveticii standard (abreve, Abreve, scommaaccent,
+  Scommaaccent, tcommaaccent, Tcommaaccent; lățimile din AFM-ul Adobe), pe codurile 128–133, pe care nu le folosim altfel.
+  PDF-ul pune în fontul F1 codarea WinAnsi cu `/Differences [128 …]`; EPS-ul, o copie a lui ISOLatin1 cu glifele puse pe
+  aceleași coduri. Nimic nu intră în fișier ca font. Sedila (ş, ţ) se scrie ca virgulă, forma corectă în română.
+- **Doar când trebuie:** un fișier fără aceste litere (cote cu cifre, note fără ă, ș, ț) rămâne octet cu octet cel de dinainte.
+- **Regula din z-6 („fără semn”) a plecat;** un semn pe care Helvetica nu-l are rămâne „?”, spus după export.
+
+Probele: `test/unit/export.vectori.note.test.ts` (codarea doar cu literele, sedila ca virgulă, aceiași octeți fără ele),
+`test/unit/cote.export.test.ts` (codurile și lățimile) și oracolul Python, cu încă o notă, „Degroșare 2 mm”: PyMuPDF o citește
+din PDF, iar EPS-ul trece prin Ghostscript (`note-eps.pdf`, pas nou în `oracol-export2d`). Otrăvurile: `test/otravuri/10.4z7.py`.
 
 ## Mărimea
 

@@ -12,6 +12,7 @@ test('notele corpusului, recitite de oracolul Python', () => {
   const dosar = '.tmp/export2d-otrava-note';
   rmSync(dosar, { recursive: true, force: true });
   execFileSync('node', ['scripts/export2d-corpus.ts', dosar], { stdio: 'pipe' });
+  execFileSync('gs', ['-q', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dEPSCrop', '-sDEVICE=pdfwrite', '-dCompressPages=false', `-sOutputFile=${dosar}/note-eps.pdf`, `${dosar}/note.eps`], { stdio: 'pipe' });
   const python = ['.tmp/venv-export2d/bin/python', '.tmp/venv-export2d/Scripts/python.exe'].find((p) => existsSync(p));
   assert.ok(python, 'venv-ul oracolelor lipsește');
   try {

@@ -49,6 +49,8 @@
  * cu cutia (50, 40)–(150, 100), centrată deasupra ei, cu mijlocul bazei la (100, 102,1); găurile „2× Ø30 adânc 8 mm” la
  * cercul cu centrul (220, 100) și raza 15: săgeata din (220 + 15·√½, 100 + 15·√½) până la (220 + 18,5·√½, 100 + 18,5·√½),
  * umărul de 1,75 spre dreapta, textul cu baza la 1,225 sub cot, începând la 2,45 după el (lățimea lui, în Helvetica).
+ * Felia 10.4↑z-7: încă o notă, „Degroșare 2 mm”, a piesei cu cutia (50, 130)–(150, 170), cu mijlocul bazei la (100, 172,1): ș
+ * scris cu glifa lui (scommaaccent), pe codul 130 al codării PDF-ului și al EPS-ului (`note.eps`, trecut prin Ghostscript).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -150,6 +152,7 @@ export const NOTE_COTE = {
   note: [
     { fel: 'nota', cutie: { minX: 50, minY: 40, maxX: 150, maxY: 100 }, text: 'Exterior 3 mm' },
     { fel: 'gauri', centru: { x: 220, y: 100 }, raza: 15, text: '2× Ø30 adânc 8 mm' },
+    { fel: 'nota', cutie: { minX: 50, minY: 130, maxX: 150, maxY: 170 }, text: 'Degroșare 2 mm' },
   ],
   inaltime: 3.5,
   strat: { nume: 'DIM_1', culoare: '#ff8800', grosime: 0.25 },
@@ -420,9 +423,9 @@ if (dosar) {
     if (x.cote !== 2 || x.lipsa.length > 0) throw new Error(`corpusul lungimilor: ${x.cote} cote, lipsă: ${x.lipsa.join(' ')}`);
     writeFileSync(join(dosar, `cote-lungime.${fmt}`), x.text);
   }
-  for (const fmt of ['dxf', 'svg', 'pdf'] as const) {
+  for (const fmt of ['dxf', 'svg', 'pdf', 'eps'] as const) {
     const x = exportaVectori(rc.doc, 0, fmt, false, undefined, NOTE_COTE);
-    if (x.note !== 2 || x.lipsa.length > 0) throw new Error(`corpusul notelor: ${x.note} note, lipsă: ${x.lipsa.join(' ')}`);
+    if (x.note !== 3 || x.lipsa.length > 0) throw new Error(`corpusul notelor: ${x.note} note, lipsă: ${x.lipsa.join(' ')}`);
     writeFileSync(join(dosar, `note.${fmt}`), x.text);
   }
   console.log(`corpusul cotelor: 4 cote, apoi 7 (ca DIMENSION și cu cifrele ca text), apoi 2 lungimi, în ${dosar}`);

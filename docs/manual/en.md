@@ -2774,13 +2774,13 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
     measured). With **Lines and numbers**, the drawing goes out directly, with no dimensions.
   - **Numbers as text** (**Numbers: Text** in the Settings): in DXF as MTEXT, in SVG as text, in PDF and EPS in Helvetica (no
     font in the file); editable in another program, but drawn with its font. The number sits where the strokes would, and
-    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, a character
-    Helvetica doesn't have is reported after the export: ă, ș, ț are written without the accent (a, s, t), â and î stay, and
-    any other character becomes “?”; the minute and second (′ ″) are written ' and ".
+    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, the Romanian
+    letters (ă, â, î, ș, ț and their capitals) are written with Helvetica's glyphs, and a character Helvetica doesn't have is
+    written as “?” and reported after the export; the minute and second (′ ″) are written ' and ".
 - **With operation notes (N)**, on a sheet with parts that have operations, or with holes, adds on the dimension layer (same
   name and colour) the same notes as the [sheets report](#raport): above each part what is done to it (“Outside 3 mm”), and
   at the counted holes their text with its arrow (“2× Ø8 through”). The notes come out as text, in the app's language, at
-  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS (ă, ș, ț without the accent). The
+  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS, Romanian letters included. The
   tick box starts as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before.
   Notes never go into the G-code.
 
