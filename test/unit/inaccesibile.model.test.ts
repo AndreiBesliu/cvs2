@@ -119,3 +119,15 @@ test('ascunsul pe benzi primește doar triunghiurile benzii, cu cutia întregii 
   const refuz: typeof modelInBazin = async (c, o) => (c.tip === 'imparte' ? { tip: 'imparte', ok: false, motiv: 'banda' } : modelInBazin(c, o));
   await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), refuz), /refuzat împărțirea/);
 });
+
+test('ascunsul pe benzi, fără bază comună: bucățile au alte cutii, iar benzile din mijloc sunt goale', async () => {
+  const T2 = canonic([...cutie(0, 0, 0, 10, 10, 4), ...cutie(3, 3, 4, 7, 7, 9), ...cutie(20, 60, 2, 30, 70, 6)]).T;
+  const o2 = octetiRetea(T2);
+  const f = { ...forma({ unghiuri: [0, 0, 20] }, 0.25, 'c'.repeat(64)), triunghiuri: T2.length / 9 } as FormaModel;
+  golesteMemoriaInaccesibile();
+  const r = await ascunseModel(f, undefined, async () => o2.slice());
+  const p = ascunse(T2, { unghiuri: [0, 0, 20] }, 0.25);
+  assert.ok(r && r.ny > 3 * RANDURI_ASCUNSE, `${r?.ny}`);
+  assert.equal(r.nx, p.nx);
+  assert.deepEqual([...r.v].map(String), [...p.v].map(String));
+});
