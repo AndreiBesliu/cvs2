@@ -86,6 +86,24 @@ for (const [nume, x, y, adancime] of [
   });
 }
 
+test('crestele finisării sunt în lungul X (liniile la 0°), la 1,5 pe Y: pe terasa de jos, lemnul nu variază pe X', () => {
+  // Bila merge pe X: pe un rând (y fix) suprafața e plană; pe o coloană (x fix), crestele vin la fiecare 1,5.
+  const f = fereastra(TREPTE.x + 4, TREPTE.y + TREPTE.L / 2 - 3, 2, 6, 0.05);
+  let peX = 0;
+  for (let j = 0; j < f.t1.ny; j++) {
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 0; i < f.t1.nx; i++) { const v = f.fin[j * f.t1.nx + i]!; mn = Math.min(mn, v); mx = Math.max(mx, v); }
+    peX = Math.max(peX, mx - mn);
+  }
+  assert.ok(peX < 0.005, `pe un rând (în lungul X), lemnul variază cu ${peX}`);
+  // Pe coloana din mijloc: vârfurile crestelor (maximele locale) la 1,5 unul de altul.
+  const i = Math.floor(f.t1.nx / 2), col = Array.from({ length: f.t1.ny }, (_, j) => f.fin[j * f.t1.nx + i]!);
+  const varfuri: number[] = [];
+  for (let j = 1; j + 1 < col.length; j++) if (col[j]! > col[j - 1]! && col[j]! >= col[j + 1]! && col[j]! - Math.min(...col) > CREASTA / 2) varfuri.push(j * f.g.celula);
+  assert.ok(varfuri.length >= 3, `crestele pe Y: ${varfuri.join(', ')}`);
+  for (let k = 1; k < varfuri.length; k++) assert.ok(Math.abs(varfuri[k]! - varfuri[k - 1]! - S2) < 0.06, `distanța dintre creste: ${varfuri.join(', ')}`);
+});
+
 test('terasa de sus a treptelor și vârful semisferei rămân la fața plăcii, după amândouă', () => {
   for (const [x, y] of [[TREPTE.x + TREPTE.L / 2, TREPTE.y + TREPTE.L / 2], [SEMISFERA.x + C_S, SEMISFERA.y + C_S]] as const) {
     const f = fereastra(x - 1, y - 1, 2, 2, 0.05);
