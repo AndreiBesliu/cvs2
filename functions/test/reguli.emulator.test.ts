@@ -2,7 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from 'firebase/firestore';
 
 /**
  * Regulile Firestore (`firestore.rules`, ADR 0039 §7, ADR 0049, ADR 0107, ADR 0116) pe emulator: cine citește ce, după permisiunile
@@ -84,6 +84,8 @@ before(async () => {
     await setDoc(doc(db, 'stripeEvenimente/evt_1'), { fel: 'invoice.paid', rezultat: 'scris', uid: 'om' });
     // Copia unui obiect Stripe (ADR 0400 §G 23, felia 29.A↑f-7): o citește doar callable-ul.
     await setDoc(doc(db, 'stripeObiecte/price_1'), { fel: 'pret', activ: true, la: 1 });
+    // Copia unei facturi (ADR 0400 §E 13, felia 29.A↑f-9): o citește „Venituri: citește”.
+    await setDoc(doc(db, 'stripePlati/in_1'), { fel: 'esuata', suma: 4999, moneda: 'eur', la: 1, live: false, uid: 'om' });
     // Setările aplicației în cont (ADR 0330, felia 10.4↑g): setările cotelor.
     await setDoc(doc(db, 'conturi/om/preferinte/cote'), { versiune: 1, json: '{"v":1}' });
     // Proiectele în cont (ADR 0371, felia 15.C↑e-1): un proiect, un fișier verificat, o urcare, spațiul folosit.
@@ -533,6 +535,22 @@ test('sumele veniturilor (felia 29.A↑f-1): le citește „Venituri: citește�
     await assertFails(setDoc(doc(ca(uid), 'venituriZi/2026-12-09'), { schema: 1, zi: '2026-12-09', mrr: 1 }));
     await assertFails(updateDoc(doc(ca(uid), 'venituriZi/2026-12-08'), { mrr: 0 }));
     await assertFails(deleteDoc(doc(ca(uid), 'venituriZi/2026-12-08')));
+  }
+});
+
+test('plățile (felia 29.A↑f-9): le citește „Venituri: citește” (și owner-ul), nici omul facturii; nu le scrie nimeni din client', async () => {
+  for (const uid of ['own', 'vcit']) {
+    await assertSucceeds(getDoc(doc(ca(uid), 'stripePlati/in_1')));
+    await assertSucceeds(getDocs(query(collection(ca(uid), 'stripePlati'), where('fel', '==', 'esuata'), orderBy('la', 'desc'), limit(20))));
+  }
+  for (const uid of [null, 'om', 'aud', 'tot', 'ucit', 'cadm']) {
+    await assertFails(getDoc(doc(ca(uid), 'stripePlati/in_1')));
+    await assertFails(getDocs(collection(ca(uid), 'stripePlati')));
+  }
+  for (const uid of ['own', 'vcit', 'om']) {
+    await assertFails(setDoc(doc(ca(uid), 'stripePlati/in_2'), { fel: 'platita', suma: 1, moneda: 'eur', la: 2, live: false, uid: 'om' }));
+    await assertFails(updateDoc(doc(ca(uid), 'stripePlati/in_1'), { fel: 'platita' }));
+    await assertFails(deleteDoc(doc(ca(uid), 'stripePlati/in_1')));
   }
 });
 
