@@ -133,7 +133,7 @@ test('migrarea v9 → v10 schimbă doar numărul: același document, cu câmpuri
   // 0090) la v14, din 8.2↑ (ADR 0091) la v15, din 8.3↑ (ADR 0092) la v16, din 5.5↑ (ADR 0093) la v17, din 5.6↑ (ADR 0094) la v18,
   // din 5.9↑ (ADR 0133) la v19, din 12.1↑ (ADR 0170) la v20, din 12.1↑b (ADR 0171) la v21 și din 12.1↑c (ADR 0172) la v22, tot
   // doar cu numărul.
-  assert.equal(r.doc.schema, 46);
+  assert.equal(r.doc.schema, 47);
   assert.deepEqual(r.doc, { ...v9, schema: 47 });
   // Fără piese: nimic de verificat, doar numărul.
   const gol = incarca({ schema: 9, rev: 2, piese: [], foi: [{ id: 'f1', stoc: F, instante: [] }] });
