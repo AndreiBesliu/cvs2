@@ -3214,6 +3214,22 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, dimineața (unirile 250–252 din cloud): **relieful #193 (blocurile de tăieri în IR și programul compact,
+  18.1↑h-11…h-16; timpul traseului, h-18), frezele #192 (valorile pe material pe fiecare foaie, 16.A↑g-4; „Dă-i T1” pe
+  turații, g-5) și proba măsurii reliefului (19.1↑j-4), unite în `main`** (sesiunea principală). **250** (`dbeebd60`, în
+  `79adb184`, același arbore ca cel probat, completul 49481572565): recenzia reparației h-18, făcută de un recenzent
+  separat (API-ul la limită), corectă; un mărunțiș (otrava B08 din `4.A.py`, VOID), al liniei. **251** (`92333eb8e`, în
+  `42f26043`, completul 49491990776), unită înaintea lotului frezelor, care are de reparat ce a găsit recenzia. **252**
+  (`b35bc1cf`, în `4b7c4247`, completul 49499280013): proba `relief.masura.spec.ts:68`, căzută în completul lotului și o
+  dată din 8 pe `main`, reparată în panou (valorile de dinainte, estompate, cât se calculează). Toate pe test, ultima din
+  15.12 (`4b7c4247`), proba de fum bună. **Numerele schemei, după regula „felia gata prima ia numărul mai mic”:** v43
+  frezele (lotul #171), v44 zonele (#187), v45 podeaua reliefului (#202), v46 și v47 cotele (§4 și adnotările). **Recenziile
+  de azi (recenzenți separați, ~600–700 de mii de tokeni fiecare):** lotul frezelor, un lucru important (culoarul urechii
+  peste insula proprie, într-o concavitate îngustă), reparat, iar reparația recenzată din nou, fără nimic important; zonele,
+  un lucru important (rolul personalizat ștergea zona piesei), reparat, citit de sesiunea principală; podeaua reliefului,
+  rotunjirea etichetei și fără câmpul nou (G-code-ul documentelor vechi), reparată în 19.1↑l-3. **La owner:** o etichetă mai
+  scurtă a degroșării reliefului (se taie în comentariul G-code-ului pe orice document, deci schimbarea ar atinge toate
+  programele cu degroșare); „Mașina mea”; ocolirea din Insule; Clasicul.
 - 15.12.2026, după miezul nopții (a două sute patruzeci și noua unire din cloud): **cardurile verificării în Atelier
   (28.1↑s), comutatorul „Ghidaje” (28.1↑t) și zoomul din Insule (28.1↑u), unite în `main`** (sesiunea principală,
   `unire-1215a`, din `2d3d3f52`). Linia aranjamentelor, ramura `wip/28.1e-zoom`, `dd6e1d44` (ADR 0250; Ghidaje și
