@@ -138,22 +138,24 @@ test('21.C↑g, pe hârtie: pe un pătrat de 40, patru urechi la mijlocul laturi
 });
 
 /**
- * O singură felie de 10: o cupolă de rază 10 (vârful la față) și, în jurul ei, un inel plat între razele `rInel` și 40, înalt de
- * 1,5. Urechile cupolei au 2 mm, deci vârful lor (la −8) e peste inel (la −8,5). Suprafețele tăiate cu urechi și fără, centrul
- * cupolei în lume și avertismentele programului cu urechi.
+ * O singură felie de 10: o cupolă de rază 10 (vârful la față) și, în jurul ei, un inel plat între razele `rInel` și `rExt`, înalt
+ * de 1,5. Urechile cupolei au 2 mm, deci vârful lor (la −8) e peste inel (la −8,5). Degroșarea e cu `deg` (plata Ø6, implicit),
+ * finisarea cu bila Ø6, dacă nu e scoasă. Suprafețele tăiate cu urechi și fără, centrul cupolei în lume și avertismentele
+ * programului cu urechi.
  */
-async function cupolaCuInel(rInel: number): Promise<{
+async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, faraFinisare = false): Promise<{
   cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number; avertismente: readonly string[];
 }> {
-  const n = 168, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  const n = 2 * Math.round(rExt + 2) / CM, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const r = Math.hypot((i + 0.5) * CM - c, (j + 0.5) * CM - c);
       if (r <= 10) v[j * n + i] = 10 * Math.sqrt(1 - (r / 10) ** 2);
-      else if (r >= rInel && r <= 40) v[j * n + i] = 1.5;
+      else if (r >= rInel && r <= rExt) v[j * n + i] = 1.5;
     }
   }
-  const { doc, rs } = await reliefPe(v, n, n, plata(6), 10);
+  const rp = await reliefPe(v, n, n, deg, 10), rs = rp.rs;
+  const doc: Document = faraFinisare ? { ...rp.doc, piese: rp.doc.piese.map((p) => ({ ...p, operatii: p.operatii.filter((o) => o.tip !== 'finisare') })) } : rp.doc;
   const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
   if (!r.ok) assert.fail(r.motiv);
   assert.equal(r.felii.length, 1);
@@ -170,6 +172,39 @@ async function cupolaCuInel(rInel: number): Promise<{
   };
   return { cu: sup(df, true), fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente };
 }
+
+/**
+ * Cupola de rază 10 și o insulă mică (un disc de rază 3, înalt de 1,5) cu centrul la (ix, iy) față de centrul cupolei, pe o
+ * grilă de 92 mm. Cu degroșarea dată și finisarea cu bila Ø6; întoarce suprafețele cu urechi și fără, centrul și avertismentele.
+ */
+async function cupolaCuInsula(ix: number, iy: number, deg: Liber): Promise<{
+  cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number; avertismente: readonly string[];
+}> {
+  const n = 184, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * CM - c, y = (j + 0.5) * CM - c, r = Math.hypot(x, y);
+      if (r <= 10) v[j * n + i] = 10 * Math.sqrt(1 - (r / 10) ** 2);
+      else if (Math.hypot(x - ix, y - iy) <= 3) v[j * n + i] = 1.5;
+    }
+  }
+  const { doc, rs } = await reliefPe(v, n, n, deg, 10);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const d = executa(istoricNou(doc), r.comanda).doc;
+  const df = doarFoaia(d, r.foi[0]!);
+  const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
+  let avertismente: readonly string[] = [];
+  const sup = (dd: Document, tine: boolean): ((x: number, y: number) => number) => {
+    const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
+    if (!pr.ok) assert.fail(pr.motiv);
+    if (tine) avertismente = pr.avertismente;
+    const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
+    return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
+  };
+  return { cu: sup(df, true), fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente };
+}
+
 
 test('21.C↑h: culoarul urechilor unei cupole nu trece peste inelul din jurul ei (alt platou al feliei): acolo, lemnul ca fără urechi', async () => {
   // Un culoar care ar trece peste inel (de la raza 22) l-ar ține la −8 pe o fâșie cât raza lui (W / 2 + Ø / 2 + 0,5 = 7,5).
@@ -216,6 +251,48 @@ test('21.C↑h-3: culoarul se oprește cu banda frezei departe de cealaltă insu
     }
   }
   assert.ok(peMargine > 5000, `${peMargine} puncte pe marginea inelului`);
+});
+
+/** Pe marginea dinăuntru a inelului (de la `rInel` + 0,25 la `pana`), lemnul ca fără urechi; întoarce câte puncte a judecat. */
+function margineCurata(o: { cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number }, rInel: number, pana: number): number {
+  let n = 0;
+  for (let x = o.X - pana; x <= o.X + pana; x += 0.25) {
+    for (let y = o.Y - pana; y <= o.Y + pana; y += 0.25) {
+      const rc = Math.hypot(x - o.X, y - o.Y);
+      if (rc < rInel + 0.25 || rc > pana) continue;
+      n++;
+      const a = o.cu(x, y), b = o.fr(x, y);
+      assert.ok(a <= b + 0.01, `(${x}, ${y}), raza ${rc.toFixed(2)}: pe marginea inelului, cu urechi ${a}, fără ${b}`);
+    }
+  }
+  return n;
+}
+
+test('21.C↑h-4: cu degroșarea Ø10 și finisarea cu bila Ø6, banda e a finisării: marginea inelului se taie ca fără urechi', async () => {
+  // Observația recenziei reparațiilor (15.12): finisarea vine după degroșare și pornește tot de la fața plăcii (ADR 0313 §8),
+  // deci ce lasă degroșarea ridicată lângă culoar, în afara benzii finisării, finisarea taie. Urechile au 12 mm (21.C↑f), raza
+  // culoarului 6 + 5 + 0,5 = 11,5; cu banda finisării (3), culoarul merge 2 mm spre inelul de la raza 32 (cu a degroșării, 5,
+  // n-ar porni deloc). Inelul ține până la 50: urechile conturului lui de afară (drumul la 55) nu ajung sub raza 40,5.
+  const o = await cupolaCuInel(32, plata(10), 50);
+  assert.ok(margineCurata(o, 32, 38) > 15000);
+  assert.equal(o.avertismente.filter((a) => a.includes('foaia întreagă')).length, 1, JSON.stringify(o.avertismente));
+});
+
+test('21.C↑h-4: doar cu degroșarea, banda e a degroșării: marginea inelului se taie ca fără urechi', async () => {
+  // Fără finisare, nimic nu taie după degroșare: cu banda zero, culoarul ar merge până la jumătate de pas de inel, iar degroșarea
+  // ridicată ar lăsa 0,5 mm de lemn peste suprafața ei pe marginea inelului (măsurat).
+  const o = await cupolaCuInel(32, plata(10), 50, true);
+  assert.ok(margineCurata(o, 32, 38) > 15000);
+});
+
+test('21.C↑h-4: banda e a finisării, nu a degroșării: culoarul trece pe lângă o insulă la 15,5 mm de el', async () => {
+  // Urechea cupolei de la 33,2° are culoarul spre 28,5°; insula (un disc de rază 3) stă alături, cu marginea la 15,5 mm de axa
+  // lui, pe la jumătatea drumului. Discul culoarului cu banda finisării (11,5 + 3 + 0,125 = 14,625) trece pe lângă ea și ajunge la
+  // foaia întreagă; cu banda degroșării (11,5 + 5 + 0,125 = 16,625) s-ar opri după 13 mm, cu avertismentul.
+  const u = 28.5 * Math.PI / 180, c0 = 33.2 * Math.PI / 180, t = 20, dd = 18.5;
+  const ix = 15.04 * Math.cos(c0) + t * Math.cos(u) - dd * Math.sin(u), iy = 15.04 * Math.sin(c0) + t * Math.sin(u) + dd * Math.cos(u);
+  const o = await cupolaCuInsula(ix, iy, plata(10));
+  assert.deepEqual(o.avertismente.filter((a) => a.includes('foaia întreagă')), []);
 });
 
 /**
