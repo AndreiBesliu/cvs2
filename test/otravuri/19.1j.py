@@ -65,8 +65,8 @@ o('J23', T, "  return eticheta === null ? '' : [...new Set(cuvinteMaterial(etich
   'o densitate pentru toate materialele')
 o('J24', P, "  const densitate = scrisa ?? dinLista?.kgM3 ?? null;", "  const densitate = dinLista?.kgM3 ?? scrisa ?? null;", 'e2e',
   'lista trece înaintea densității scrise')
-o('J25', P, "  const m = r && r !== 'eroare' ? (kAles >= 0 ? r.straturi[kAles] : r.relief) : undefined;",
-  "  const m = r && r !== 'eroare' ? r.relief : undefined;", 'e2e', 'stratul ales nu se măsoară')
+o('J25', P, "  const proaspata = r && r !== 'eroare' ? (kAles >= 0 ? r.straturi[kAles] : r.relief) : undefined;",
+  "  const proaspata = r && r !== 'eroare' ? r.relief : undefined;", 'e2e', 'stratul ales nu se măsoară (ancora mutată în 19.1↑j-4)')
 o('J26', P, "    cm3: (x) => t('prop.relief.masura.cm3', { cm3: f2.format(x / 1000) }),", "    cm3: (x) => t('prop.relief.masura.cm3', { cm3: f2.format(x / 100) }),", 'e2e',
   'mm³ în cm³, greșit')
 o('J27', P, "{rand(t('prop.relief.masura.scos'), fmt.cm3(m.lemnScos), 'relief-masura-scos')}", "{rand(t('prop.relief.masura.scos'), fmt.cm3(m.volumPiesa), 'relief-masura-scos')}",

@@ -5,7 +5,7 @@
  * vârful reliefului, ori la planul zero al finisării (sau al degroșării) lui. Densitatea vine din materialul foii, după nume
  * (`densitateDinMaterial`), ori se scrie, ținută în browser pentru acel material (`densitateTinuta.ts`).
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
@@ -77,7 +77,14 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
   const rand = (eticheta: string, valoare: ReactNode, test: string): ReactNode => (
     <><dt>{eticheta}</dt><dd data-testid={test}>{valoare}</dd></>
   );
-  const m = r && r !== 'eroare' ? (kAles >= 0 ? r.straturi[kAles] : r.relief) : undefined;
+  const proaspata = r && r !== 'eroare' ? (kAles >= 0 ? r.straturi[kAles] : r.relief) : undefined;
+  // Cât se socotește o măsură nouă (felia 19.1↑j-4), rămân valorile de dinainte, estompate și „ocupate”: blocul își păstrează
+  // înălțimea, deci ce stă sub el (lista straturilor, cu ochii lor) nu se mută sub cursor. Panoul are câte o secțiune pe element
+  // (cheia ei e instanța și nodul), deci ultima măsură ținută aici e mereu a aceluiași element.
+  const ultima = useRef<MasuraRelief | null>(null);
+  if (proaspata) ultima.current = proaspata;
+  const vechi = !proaspata && r === undefined ? ultima.current ?? undefined : undefined;
+  const m = proaspata ?? vechi;
   const notaDensitate = scrisa !== null
     ? dinLista ? t('prop.relief.masura.densitate.scrisaLista', { material: t(`prop.relief.material.${dinLista.id}`), kg: dinLista.kgM3 }) : t('prop.relief.masura.densitate.scrisa')
     : dinLista ? t('prop.relief.masura.densitate.lista', { material: t(`prop.relief.material.${dinLista.id}`), kg: dinLista.kgM3 })
@@ -102,11 +109,11 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
       {textRau
         ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{t('prop.relief.masura.densitate.motiv')}</p>
         : <p className="prop-nota-piesa" data-testid="relief-densitate-nota">{notaDensitate}</p>}
-      {r === undefined && <p className="prop-nota-piesa" data-testid="relief-masura-calcul">{t('prop.relief.masura.calcul')}</p>}
+      {r === undefined && !vechi && <p className="prop-nota-piesa" data-testid="relief-masura-calcul">{t('prop.relief.masura.calcul')}</p>}
       {r === null && <p className="camp-motiv" data-testid="relief-masura-lipsa">{t('prop.relief.z.lipsa')}</p>}
       {r === 'eroare' && <p className="camp-motiv" data-testid="relief-masura-eroare">{t('prop.relief.masura.eroare')}</p>}
       {m && (
-        <dl>
+        <dl aria-busy={vechi ? true : undefined} data-vechi={vechi ? '' : undefined} title={vechi ? t('prop.relief.masura.calcul') : undefined}>
           {rand(t('prop.relief.masura.proiectata'), fmt.arie(m.ariaProiectata), 'relief-masura-proiectata')}
           {rand(t('prop.relief.masura.suprafata'), fmt.arie(m.ariaSuprafetei), 'relief-masura-suprafata')}
           {rand(t('prop.relief.masura.volum'), fmt.cm3(m.volumPiesa), 'relief-masura-volum')}

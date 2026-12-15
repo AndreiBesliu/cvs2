@@ -5093,6 +5093,11 @@ main h1 {
   text-align: right;
 }
 
+/* Măsura de dinainte, cât se socotește cea nouă (felia 19.1↑j-4): aceeași înălțime, estompată. */
+.prop-relief-masura dl[data-vechi] {
+  opacity: 0.55;
+}
+
 .relief-scara {
   display: grid;
   gap: 2px;
