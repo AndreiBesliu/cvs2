@@ -287,6 +287,12 @@ test('o urmă cu gol (un inel): conturul de afară pe exterior, cu urechi; golul
     const p = d.piese.find((q) => q.id === f.instante[0]!.piesa)!;
     const cai = elemente(p.radacina).filter((e) => e.forma.tip === 'cale');
     assert.equal(cai.length, 2, `felia ${k + 1}: două contururi`);
+    // Contururile feliilor sunt doar linii (urechea tăiată la gol, 21.C↑j-2, își ține garanția „niciodată peste” pe ele: la
+    // arce și cubice, un gol mai subțire decât săgeata unei coarde se poate pierde, ADR 0394).
+    for (const e of cai) {
+      const vf = (e.forma as { varfuri: { s: { tip: string } }[] }).varfuri;
+      assert.ok(vf.length > 0 && vf.every((q) => q.s.tip === 'L'), `felia ${k + 1}: un contur cu altceva decât linii`);
+    }
     const prof = p.operatii.filter((o) => o.tip === 'profil');
     const ext = prof.find((o) => o.latura === 'exterior')!, int = prof.find((o) => o.latura === 'interior')!;
     assert.ok(ext && int, prof.map((o) => o.latura).join(','));

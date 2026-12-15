@@ -1,16 +1,18 @@
 /**
  * Urechea feliei tăiată la golul dintre insule (felia 21.C↑j, ADR 0394): distanța de la segmentul frezei la partea din gol a
  * cilindrului urechii, pe hârtie și față de o căutare densă pe puncte, cu golul socotit aici, din forme (nu din codul verificat;
- * recenzia lui 21.C↑j, felia 21.C↑j-2). Niciodată mai mare decât cea adevărată (freza nu intră în lemnul urechii din gol) și cel
- * mult cu trei bucăți ale marginii (0,15 mm) mai mică: două scăzute anume, plus o jumătate de bucată a cilindrului ținută pe
- * insulă, lângă trecerea dintre ele.
+ * recenzia lui 21.C↑j, felia 21.C↑j-2). Niciodată mai mare decât cea adevărată (freza nu intră în lemnul urechii din gol), pe
+ * insule din linii, cum sunt contururile feliilor (la arce și cubice, afară de golurile mai subțiri decât săgeata unei coarde,
+ * 21.C↑j-3), și cel mult cu trei bucăți ale marginii (0,15 mm) mai mică: două scăzute anume, plus o jumătate de bucată a
+ * cilindrului ținută pe insulă, lângă trecerea dintre ele.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { conturCerc, conturDreptunghi, type Contur } from '../../src/geom/conturBaza.ts';
+import { inRegiune } from '../../src/geom/distanta.ts';
 import { distantaUreche, type ObstacolRelief } from '../../src/cam/reliefFinisare.ts';
-import { PAS_URECHE_TAIATA, urecheTaiata } from '../../src/cam/urecheTaiata.ts';
+import { insuleInBenzi, PAS_URECHE_TAIATA, urecheTaiata } from '../../src/cam/urecheTaiata.ts';
 
 const h = PAS_URECHE_TAIATA;
 /** Discul urechii: raza 5 în jurul originii, vârful la −8. */
@@ -114,7 +116,7 @@ function laSegment(px: number, py: number, ax: number, ay: number, bx: number, b
   return Math.hypot(px - (ax + s * dx), py - (ay + s * dy));
 }
 
-test('21.C↑j: un culoar cu partea din capăt pe o insulă cu un gol rotund; față de o căutare densă pe hârtie, distanța nu trece niciodată de cea adevărată', () => {
+test('21.C↑j: un culoar cu partea din capăt pe o insulă cu un gol rotund; față de o căutare densă pe hârtie, distanța nu trece de cea găsită pe grila golului', () => {
   // Culoarul de la (0, 0) la (12, 3), raza 4; insula: dreptunghiul de la (9, −6), 12 × 14, cu golul rotund (14, 2, 1,5), citite
   // par-impar. Golul insulei e cu totul în cutia culoarului (și în culoar): un cod care l-ar uita îl ia drept insulă.
   const u0 = { x: 0, y: 0, x2: 12, y2: 3, raza: 4, z: -8 }, insule = [conturDreptunghi(9, -6, 12, 14), conturCerc(14, 2, 1.5)];
@@ -200,6 +202,66 @@ test('21.C↑j, pe hârtie: o insulă cu marginea în zigzag mai des decât o bu
   }
 });
 
+/** Zigzagul de lângă latura de sus a culoarului (−20, 0)–(20, 0), raza 5, cu dinții la `dinte` și insula adâncă de la x = 12. */
+function zigzag(dinte: number): Contur {
+  const v: Array<{ x: number; y: number }> = [{ x: -10, y: 12 }];
+  for (let j = 0; j <= 400; j++) {
+    const x = -10 + 0.05 * j;
+    v.push({ x, y: 5.02 });
+    if (j < 400) v.push({ x: x + 0.025, y: dinte });
+  }
+  v.push({ x: 12, y: 5.02 }, { x: 12, y: 3 }, { x: 15, y: 3 }, { x: 15, y: 12 });
+  return { inchis: true, varfuri: v.map((p) => ({ p, s: { tip: 'L' as const } })) };
+}
+
+test('21.C↑j-2 (a doua recenzie), pe hârtie: zigzagul cu dinții chiar pe latura culoarului (sau la 1e-10 deasupra) nu ascunde golul', () => {
+  for (const dinte of [5, 5 + 1e-10]) {
+    const u = taiata({ x: -20, y: 0, x2: 20, y2: 0, raza: 5, z: -8 }, [zigzag(dinte)]);
+    // Între dinți, latura y = 5 e în gol: (0,025, 6) e la 1 mm de ea (atinge dintele de deasupra).
+    const w = distantaUreche(u, 0.025, 6, 0.025, 6);
+    assert.ok(w <= 1 + 1e-9 && w >= 1 - 3 * h - 1e-9, `dintele la ${dinte}: ${w}, pe hârtie 1`);
+  }
+});
+
+test('21.C↑j-2 (a doua recenzie), pe hârtie: o insulă lipită de latura unui culoar oblic (la 0 sau 1e-12 în afara ei) nu ascunde golul din spatele ei', () => {
+  // Culoarul de la (0, 0), la 30°, lung de 10, raza 2. Insula, în sistemul culoarului (u de-a lungul, v spre stânga): lipită de
+  // latura v = 2 de la u = 2 la 7 (la δ în afară), cu un dinte care intră în culoar de la u = 7 la 8 (până la v = 1).
+  const cs = Math.cos(Math.PI / 6), sn = Math.sin(Math.PI / 6), lume = (uu: number, vv: number) => ({ x: uu * cs - vv * sn, y: uu * sn + vv * cs });
+  for (const delta of [0, 1e-12]) {
+    const insula: Contur = { inchis: true, varfuri: [[2, 2 + delta], [7, 2 + delta], [7, 1], [8, 1], [8, 7], [2, 7]].map(([uu, vv]) => ({ p: lume(uu!, vv!), s: { tip: 'L' as const } })) };
+    const u = taiata({ x: 0, y: 0, x2: 10 * cs, y2: 10 * sn, raza: 2, z: -8 }, [insula]);
+    // Deasupra laturii, pe insulă, la 0,3 de ea: golul e chiar sub ea (latura e a golului, insula doar o atinge).
+    const p = lume(4, 2.3), w = distantaUreche(u, p.x, p.y, p.x, p.y);
+    assert.ok(w <= 0.3 + 1e-6 && w >= 0.3 - 3 * h - 1e-6, `δ = ${delta}: ${w}, pe hârtie 0,3`);
+  }
+});
+
+test('21.C↑j-2: „e pe o insulă?” pe benzi de y dă exact ce dă inRegiune, pe insule din linii, arce și cubice', () => {
+  const rnd = generator(11), k = 4 * 0.5522847498;
+  const C = (x1: number, y1: number, x2: number, y2: number) => ({ tip: 'C' as const, c1: { x: x1, y: y1 }, c2: { x: x2, y: y2 } });
+  const insule: Contur[] = [conturDreptunghi(-3, -2, 9, 6), conturCerc(1, 1, 1.2), conturCerc(-6, 3, 2.5)];
+  insule.push({ inchis: true, varfuri: [
+    { p: { x: 9, y: 0 }, s: C(9, k, 5 + k, 4) }, { p: { x: 5, y: 4 }, s: C(5 - k, 4, 1, k) },
+    { p: { x: 1, y: 0 }, s: C(1, -k, 5 - k, -4) }, { p: { x: 5, y: -4 }, s: C(5 + k, -4, 9, -k) },
+  ] });
+  // Un poligon des, ca un contur de felie (un vârf la 0,05 mm).
+  const v: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < 1600; i++) { const a = (2 * Math.PI * i) / 1600, r = 7 + 0.4 * Math.sin(11 * a); v.push({ x: r * Math.cos(a), y: r * Math.sin(a) }); }
+  insule.push({ inchis: true, varfuri: v.map((p) => ({ p, s: { tip: 'L' as const } })) });
+  const peInsula = insuleInBenzi(insule, -8, 8);
+  let n = 0, inauntru = 0;
+  for (let q = 0; q < 6000; q++) {
+    // Puncte oarecare, și puncte chiar pe vârfurile poligonului (raza ridicată trece pe lângă ele).
+    const p = q % 5 === 0 ? v[Math.floor(rnd() * v.length)]! : { x: -9 + rnd() * 18, y: -8 + rnd() * 16 };
+    const a = peInsula(p.x, p.y), b = inRegiune(p, insule);
+    assert.equal(a, b, `(${p.x}, ${p.y}): pe benzi ${a}, inRegiune ${b}`);
+    n++; if (b) inauntru++;
+  }
+  assert.ok(n === 6000 && inauntru > 1000 && inauntru < 5000, `${inauntru} din ${n} pe insule`);
+  // În afara benzilor (y peste 8), aceeași întrebare, fără index.
+  assert.equal(insuleInBenzi(insule, -1, 1)(0, 5), inRegiune({ x: 0, y: 5 }, insule));
+});
+
 test('21.C↑j, pe hârtie: insula e un cerc dintr-un singur arc cu bulge-ul uriaș (|β| peste 1e154), pe o coardă minusculă', () => {
   // Cercul (8, 0), raza 4, ca un arc de la (12, c/2) la (12, −c/2), trigonometric, cu β = 16 / c, închis cu linia coardei.
   const c = 1.6e-154, insula: Contur = { inchis: true, varfuri: [
@@ -212,7 +274,7 @@ test('21.C↑j, pe hârtie: insula e un cerc dintr-un singur arc cu bulge-ul uri
   assert.equal(distantaUreche(u, 3.9, 0, 3.9, 0), 0);
 });
 
-test('21.C↑j: urechea tăiată socotește doar cu + − × ÷ √ (fără Math.hypot și celelalte funcții care pot diferi între motoare)', () => {
+test('21.C↑j: urechea tăiată (`urecheTaiata.ts`) și textul lui `distantaUreche` nu cheamă Math.hypot și celelalte funcții care pot diferi între motoare (`distSegmente`, comun cu cotele, rămâne pe Math.hypot)', () => {
   const interzise = /Math\.(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|expm1|log|log1p|log2|log10|pow|cbrt|hypot)\b|[\w)\]]\s*\*\*\s*[\w(.-]/;
   const fara = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
   const urechea = fara(readFileSync(new URL('../../src/cam/urecheTaiata.ts', import.meta.url), 'utf8'));

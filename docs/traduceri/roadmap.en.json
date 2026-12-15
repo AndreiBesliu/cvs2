@@ -2821,6 +2821,10 @@
       "ro": "Linia mediană",
       "en": "Centre line"
     },
+    "552550a2a974be63": {
+      "ro": "**A doua rundă a recenziei lui 21.C↑j** (ADR 0394; nimic important pentru o placă tăiată prin `job.ts`, două contraexemple construite și mărunțișuri). Marginea insulei lipită de latura cilindrului din afară, tăiată la r + 1e-6 (zigzagul cu dinții pe latură dădea 9,9 în loc de 1, dreptunghiul lipit de un culoar oblic 1,9 în loc de 0,3); garanția „niciodată peste” calificată la insulele curbe (golurile sub săgeata unei coarde), cu proba că feliile au doar linii; „e pe o insulă?” pe benzi de y, același răspuns ca `inRegiune`, de sute de ori mai repede; textele despre `Math.hypot` și „nici mai mult, nici mai puțin”. Amprentele, neschimbate. Probele întâi; otrăvurile J21–J23.",
+      "en": "**Second round of the review of 21.C↑j** (ADR 0394; nothing important for a plate cut through `job.ts`, two constructed counterexamples and nits). The island edge glued to the outside of the cylinder side is clipped at r + 1e-6 (the zigzag with its teeth on the side gave 9.9 instead of 1, the rectangle glued to an oblique lane 1.9 instead of 0.3); the “never over” guarantee is qualified for curved islands (gaps thinner than a chord's sagitta), with a test that slices have only lines; “is it on an island?” on y bands, the same answer as `inRegiune`, hundreds of times faster; the texts about `Math.hypot` and “neither more nor less”. Fingerprints unchanged. Tests first; poisons J21–J23."
+    },
     "558083c80cccda45": {
       "ro": "Escape închide fereastra oriunde ar fi focusul, în celelalte șase ferestre",
       "en": "Escape closes the window wherever the focus is, in the other six windows"
@@ -2868,6 +2872,10 @@
     "5719f26b67d851c3": {
       "ro": "dopul intră; jocul pe linia de lipire",
       "en": "the plug fits; the play on the glue line"
+    },
+    "571c46218fad9f65": {
+      "ro": "A doua rundă a recenziei lui 21.C↑j",
+      "en": "Second round of the review of 21.C↑j"
     },
     "571ff20e0f540690": {
       "ro": "când ai timp",

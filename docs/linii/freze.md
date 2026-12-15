@@ -33,6 +33,8 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
   insulei tăiată exact la cilindru, bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, inelul de la 22 pe tot discul).
   După ea: a doua rundă de recenzie, doar pe diferență, unirea, apoi felia separată a pieselor desprinse pe felie (11.3↑c):
   local, avertismentul o prinde (cupola din golul inelului, la orice rază a inelului).
+- **Gata pe ramură, la porți (15.12):** 21.C↑j-3, a doua rundă a recenziei (marginea insulei lipită de latură, tăiată la
+  r + 1e-6; garanția calificată la insulele curbe, feliile au doar linii; „e pe o insulă?” pe benzi de y).
 - **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
   aer; mandrina, motorul și lungimea liberă, măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17
   și 18.

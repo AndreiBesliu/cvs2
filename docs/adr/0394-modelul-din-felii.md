@@ -136,6 +136,7 @@ copiate.
 | 21.C↑c-5 | Suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul a intrat în `main`; gata pe 15.12 |
 | 21.C↑j | Varianta b a lui 21.C↑i („Fă și varianta b”, owner-ul, 15.12): cilindrul urechii nu mai ocrotește partea lui de pe altă insulă; insula se taie ca fără urechi, afară de fâșia de lângă partea din gol, pe care exportul o spune; gata pe 15.12 |
 | 21.C↑j-2 | Reparațiile recenziei lui 21.C↑j: golul de referință al probei pe hârtie, marginea insulei tăiată exact la cilindru (fără sub-estimarea de până la 8 mm), arcul cu bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, proba inelului de la 22 pe tot discul; gata pe 15.12 |
+| 21.C↑j-3 | A doua rundă a recenziei: marginea insulei lipită de latura cilindrului (tăiată la r + 1e-6), garanția „niciodată peste” calificată la insulele curbe (feliile au doar linii), „e pe o insulă?” pe benzi de y (de sute de ori mai repede, același răspuns); gata pe 15.12 |
 
 ### Implementarea
 
@@ -416,7 +417,8 @@ copiate.
     afara insulelor (bucățile cu mijlocul în afara lor), plus marginea insulelor dinăuntrul lui, tăiată exact la cilindru
     (21.C↑j-2, mai jos). Marginea e eșantionată în bucăți de cel mult 0,05 mm, doar cu + − × ÷ √: arcele prin împărțirea
     bulge-ului, cubicele prin de Casteljau. Din distanță se scad două bucăți. Rezultatul nu e niciodată mai mare decât distanța
-    adevărată (freza nu intră în lemnul din gol) și e cel mult cu trei bucăți (0,15 mm) mai mic (două scăzute anume, plus o
+    adevărată (freza nu intră în lemnul din gol), pe insule din linii, cum sunt contururile feliilor; la arce și cubice, afară de
+    golurile mai subțiri decât săgeata unei coarde (21.C↑j-3, mai jos) și e cel mult cu trei bucăți (0,15 mm) mai mic (două scăzute anume, plus o
     jumătate de bucată a cilindrului ținută pe insulă, lângă trecerea dintre ele); cu atât ține freza fâșia mai lată.
   - **Măsurat.** Inelul de la 22 (degroșarea Ø10, finisarea cu bila Ø6), cu discul intrat 4,5 mm pe inel:
     - de la raza 25,5 încolo, inelul se taie ca fără urechi (cu 21.C↑i, rămâneau 0,5 mm până la 26,5, plus urma);
@@ -444,15 +446,18 @@ copiate.
     Recenzia propusese doar mijlocul în cilindru (`d <= r`); proba a găsit că nu ajunge: pe o margine în zigzag mai deasă decât
     o bucată, cu dinții chiar pe mijloacele bucăților cilindrului, toate bucățile cad, iar distanța iese cu 9 mm **peste** cea
     adevărată. Acum fiecare bucată a insulei se taie exact la cilindru (distanța la segmentul urechii e convexă pe bucată:
-    minimul prin împărțirea în trei, capetele prin înjumătățire, doar + − × ÷ √), deci rămâne partea ei din cilindru, nici mai
-    mult, nici mai puțin. Programul inelului de la 26 se schimbă (amprenta nouă); martorii (inelele de la 27 și 32, insula de
+    minimul prin împărțirea în trei, capetele prin înjumătățire, doar + − × ÷ √), deci rămâne partea ei din cilindru (la
+    precizia înjumătățirii; lărgit cu 1e-6 din 21.C↑j-3). O greșeală a tăierii mai mică decât o bucată ar fi acoperită de marja
+    celor două bucăți, deci probele n-o văd: garanția e pe distanță, nu pe fiecare bucată. Programul inelului de la 26 se schimbă (amprenta nouă); martorii (inelele de la 27 și 32, insula de
     lângă culoar), placa 21 și fâșiile măsurate (0,43 / 0,47 și 0,45 / 0,49), neschimbate.
   - **Arcul cu bulge-ul uriaș.** La |β| peste ~1,3e154, β² iese infinit, iar arcul se punea ca o singură coardă (un cerc al
     insulei pe o coardă minusculă nu mai intra în cilindru). Acum jumătățile se fac cu forma fără pătrat, ca în
-    `cerculArcului`. Feliile dau doar linii, deci nu apărea în practică; garanția e întreagă.
-  - **Fără `Math.hypot`.** Urechea tăiată și `distantaUreche` socoteau lungimile cu `Math.hypot`, pe care regula de determinism
-    a reliefului o interzice (poate diferi între motoare), iar `ceil(hypot / h)` alegea numărul bucăților. Acum `Math.sqrt`;
-    o plasă pe sursă, în probă.
+    `cerculArcului`. Feliile dau doar linii, deci nu apărea în practică.
+  - **Fără `Math.hypot` în urechea tăiată.** `urecheTaiata.ts` și textul lui `distantaUreche` socoteau lungimile cu
+    `Math.hypot`, pe care regula de determinism a reliefului o interzice (poate diferi între motoare), iar `ceil(hypot / h)`
+    alegea numărul bucăților. Acum `Math.sqrt`, cu o plasă pe sursă în probă. `distSegmente` (prin `distPunctSegment`), comun cu
+    cotele reliefului și chemat și de `distantaUreche`, rămâne pe `Math.hypot`: mutat, ar schimba amprentele tuturor reliefurilor;
+    Node și Edge (V8) dau aceleași valori, deci amprenta nu e în pericol.
   - **Fâșia la degroșare** (mai sus, „Ce rămâne pe insulă”): fără finisare, raza cotei e a frezei plate plus adaosul.
   - **Proba inelului de la 22**, pe tot discul fiecărei urechi din gol, nu doar pe axe: o parte ocrotită mai îngustă lateral
     trecea pe axe (otrava J20).
@@ -463,6 +468,29 @@ copiate.
     (12,2 / 12,5 cu marginea unduită); urechea tăiată nu se vede în timp, deci nu s-a decupat eșantionarea la cutia cilindrului.
   - Generatorul probelor e mulberry32 (cel de dinainte trecea de 2^53 și degenera). Otrăvurile `21.C-j.py`: J14–J20 noi, plus
     J09, J10, J13 mutate pe codul nou; toată lista, 20 / 20, plus martorul.
+- **21.C↑j-3** (15.12, a doua rundă a recenziei independente, pe `abd98c78..38a483c7`, cu un harness al ei: ~5 900 de
+  configurații, ~880 000 de distanțe, adevărul din 0,002 mm). Pentru o placă tăiată prin `job.ts`, nimic important (sub-estimarea
+  cea mai mare, 0,1255); două contraexemple construite, degenerate, și mărunțișuri. Probele, scrise întâi.
+  - **Marginea insulei lipită de latura cilindrului, din afară.** O insulă lipită de latură la δ sub ~1e-9 (sau care o atinge
+    exact) își pierdea bucățile (`parteInCilindru` le găsea afară), iar mijloacele bucăților cilindrului erau luate drept insulă
+    de raza ridicată din `inRegiune` (1e-9): golul din spatele ei rămânea fără margine. Pe un culoar la 30° (r = 2), punctul de la
+    0,3 deasupra laturii primea 3,41 în loc de 0,30; zigzagul cu dinții chiar pe latură, 9,9 în loc de 1. Acum bucățile insulei
+    se taie la r + 1e-6 (`LIPIRE`), mult peste ridicarea razei; distanța scade cu cel mult atât. Probele: zigzagul cu dinții la
+    y = 5 și 5 + 1e-10, dreptunghiul lipit la δ = 0 și 1e-12. Amprentele (inelul de la 26, martorii, placa 21), neschimbate.
+  - **Garanția, calificată.** Pe insule curbe (arce, cubice), un gol mai subțire decât săgeata unei coarde se poate pierde: când o
+    insulă curbă abia intră în cilindru, iar partea aceea e gol (altă insulă o acoperă, par-impar), coardele ei rămân afară și
+    lentila de gol n-are margine (recenzia: 1,2 mm peste, pe un exemplu construit; cu găuri de rază 0,003, al căror arc e o
+    singură coardă, 5,8 mm). Ce se pierde e cel mult săgeata în adâncime și ~o bucată în lățime. Varianta a (aleasă, recomandată
+    de sesiunea principală): „niciodată peste” ține pe insule din linii, iar **contururile feliilor sunt doar linii** (proba în
+    `felii.piese.test.ts`, otrava J23). Varianta b (fiecare coardă tăiată la r plus abaterea ei) ar fi stricat sub-estimarea
+    (4,6 mm pe cercurile minuscule).
+  - **„E pe o insulă?” pe benzi de y** (`insuleInBenzi`): `inRegiune` trecea, la fiecare întrebare, prin toate segmentele
+    insulelor din jur. Acum segmentele stau pe benzi de y (0,05 mm, cel mult 4 096), făcute o dată pe ureche, iar o întrebare
+    numără traversările doar pe banda ei, cu aceeași funcție, deci același răspuns, bit cu bit (proba: 6 000 de puncte, pe linii,
+    arce, cubice și un poligon des, față de `inRegiune`). Măsurat, 20 000 de întrebări: 4 000 de segmente, 14 ms față de 565;
+    40 000, 22 ms față de 5,6 s; 200 000, 72 ms față de 37 s.
+  - Mărunțișuri: antetul listei de otrăvuri; „nici mai mult, nici mai puțin” (mai sus) și textul despre `Math.hypot`, îndreptate.
+    Otrăvurile `21.C-j.py`: J21–J23 noi.
 
 
 ## Întrebările (cu recomandarea în față)

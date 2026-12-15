@@ -22211,6 +22211,24 @@ principală, 15.12, 18:09). **Started:** 15.12, 18:11, pe `wip/16.B-etapa16`, pe
   (18.1c C03, C11, C14; 18.1h3 H00; 18.1h5 L04; 18.1h6 M05; 20.1f-2 Y16, Y18) nu se mai găsesc în `reliefFinisare.ts`, și pe
   `abd98c78`: nu țin de felie, spuse sesiunii principale.
 
+## 2026-12-15 — Linia frezelor: a doua rundă a recenziei lui 21.C↑j (21.C↑j-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „a doua rundă de recenzie a lui 21.C↑j-2 (`38a483c7`) e gata […] Pentru o placă tăiată prin `job.ts` n-a găsit nimic
+important […] A găsit însă două clase de contraexemple **construite**, ambele degenerate, care rup garanția scrisă „niciodată
+peste”. Le vreau reparate sau garanția calificată înainte de unire […]” (sesiunea principală, 15.12, 19:40). **Started:** 15.12,
+19:41, pe `wip/16.B-etapa16`, peste `38a483c7`. **Completed:** 15.12, 19:55.
+
+- Marginea insulei lipită de latura cilindrului din afară (δ sub ~1e-9 sau 0): bucățile insulei se taie acum la r + 1e-6
+  (`LIPIRE`), mult peste ridicarea razei din `inRegiune`. Probele întâi, căzute: zigzagul cu dinții pe latură (9,925 în loc
+  de 1), dreptunghiul lipit de un culoar la 30° (1,92 în loc de 0,3). Amprentele, neschimbate.
+- Garanția „niciodată peste”, calificată (varianta a, recomandată de sesiunea principală): pe insule din linii; la arce și
+  cubice, afară de golurile mai subțiri decât săgeata unei coarde. Contururile feliilor sunt doar linii, cu proba în
+  `felii.piese.test.ts`.
+- „E pe o insulă?” pe benzi de y (`insuleInBenzi`), cu aceeași funcție a traversărilor ca `inRegiune`: același răspuns pe 6 000
+  de puncte; 20 000 de întrebări, la 200 000 de segmente, 72 ms față de 37 s.
+- Textele: `distSegmente` rămâne pe `Math.hypot` (spus în ADR și în numele plasei), „nici mai mult, nici mai puțin” îndreptat,
+  antetul listei de otrăvuri. Otrăvurile `21.C-j.py`: J21–J23 noi, J13, J15, J16 mutate pe codul nou.
+
 ## 2026-12-15 — Linia „3D din modele”: unirea 256 (21.C↑i) peste zone (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale din 15.12, 12:33 („Adu `main` (`96e6b866`) în `wip/20.1-modele3d` și rezolvă ciocnirea

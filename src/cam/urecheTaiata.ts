@@ -7,11 +7,14 @@
  * Bucățile marginii insulelor se taie exact la cilindru (felia 21.C↑j-2, recenzia lui 21.C↑j): rămâne doar partea lor din el, deci
  * nici marginea unei insule care îmbracă cilindrul pe dinafară nu intră, nici dinții unei margini mai dese decât o bucată nu se
  * pierd. Totul doar cu + − × ÷ √ (arcele prin împărțirea bulge-ului, cubicele prin de Casteljau, distanțele cu `Math.sqrt`), ca
- * marginea să fie aceeași în Node și în browser; apartenența la insule e `inRegiune`, ca la culoar.
+ * marginea să fie aceeași în Node și în browser; apartenența la insule e regula lui `inRegiune`, ca la culoar, pe benzi de y
+ * (`insuleInBenzi`). Pe insule curbe (arce, cubice), coardele bucăților se abat de la curbă cu săgeata lor: un gol mai subțire
+ * decât ea (o insulă curbă care abia intră în cilindru, acoperită acolo de alta) poate rămâne fără margine. Contururile feliilor
+ * sunt doar linii, deci pe ele nu (21.C↑j-3, ADR 0394).
  */
-import { numarSegmente, segment, type Contur, type Punct, type Segment } from '../geom/conturBaza.ts';
+import { cerculArcului, numarSegmente, segment, type Contur, type Punct, type Segment } from '../geom/conturBaza.ts';
 import { cutieContur } from '../geom/cutie.ts';
-import { inRegiune } from '../geom/distanta.ts';
+import { inRegiune, RIDICARE_RAZA, traversariArc, traversariSegment } from '../geom/distanta.ts';
 import type { UrecheTaiata } from './reliefFinisare.ts';
 
 /**
@@ -102,6 +105,63 @@ function parteInCilindru(px: number, py: number, qx: number, qy: number, ax: num
 }
 
 /**
+ * Cât se lărgește cilindrul când se taie marginea insulelor (mm): mult peste ridicarea razei din `inRegiune` (1e-9). O insulă
+ * lipită de latura cilindrului din afară (sau care o atinge exact) își ține astfel marginea: altfel, cu bucățile ei aruncate și
+ * cu mijloacele bucăților cilindrului luate drept insulă de raza ridicată, golul din spatele ei rămânea fără margine (a doua
+ * recenzie a lui 21.C↑j: 3,1 mm peste, pe un culoar oblic). Distanța scade cu cel mult atât.
+ */
+const LIPIRE = 1e-6;
+
+/** Câte benzi de y are indexul insulelor, cel mult. */
+const BENZI_MAX = 4096;
+
+/**
+ * „E pe o insulă?” (regula par-impar a lui `inRegiune`, cu aceeași rază ridicată) pe benzi de y, pentru punctele cu y în
+ * [y0, y1] (felia 21.C↑j-2, a doua recenzie: cu `inRegiune`, fiecare întrebare trecea prin toate segmentele insulelor din jur,
+ * deci timpul creștea cu ele). Fiecare segment intră în benzile pe care le acoperă intervalul lui de y (linia: capetele; arcul:
+ * cercul lui; cubica: punctele de control), iar o întrebare numără traversările doar pe segmentele benzii ei, cu aceeași
+ * funcție ca `inRegiune` (`traversariSegment`; la arc, cercul socotit o dată). Un segment din afara benzii nu taie raza, deci
+ * răspunsul e același, bit cu bit. În afara lui [y0, y1], întrebarea merge la `inRegiune`.
+ */
+export function insuleInBenzi(contururi: readonly Contur[], y0: number, y1: number): (x: number, y: number) => boolean {
+  type Seg = { a: Punct; b: Punct; s: Segment; cerc: ReturnType<typeof cerculArcului> | null };
+  const inchise = contururi.filter((c) => c.inchis);
+  const segs: Seg[] = [], jos: number[] = [], sus: number[] = [];
+  for (const c of inchise) {
+    for (let i = 0; i < numarSegmente(c); i++) {
+      const { a, b, s } = segment(c, i);
+      let lo = Math.min(a.y, b.y), hi = Math.max(a.y, b.y), cerc: Seg['cerc'] = null;
+      if (s.tip === 'A') {
+        cerc = cerculArcului(a, b, s.bulge);
+        lo = Math.min(lo, cerc.centru.y - cerc.raza); hi = Math.max(hi, cerc.centru.y + cerc.raza);
+      } else if (s.tip === 'C') {
+        lo = Math.min(lo, s.c1.y, s.c2.y); hi = Math.max(hi, s.c1.y, s.c2.y);
+      }
+      segs.push({ a, b, s, cerc }); jos.push(lo); sus.push(hi);
+    }
+  }
+  const Y0 = y0 + RIDICARE_RAZA, Y1 = y1 + RIDICARE_RAZA;
+  const n = Math.max(1, Math.min(BENZI_MAX, Math.ceil((Y1 - Y0) / 0.05))), pas = (Y1 - Y0) / n || 1;
+  const benzi: number[][] = Array.from({ length: n }, () => []);
+  const banda = (y: number): number => Math.min(n - 1, Math.max(0, Math.floor((y - Y0) / pas)));
+  for (let k = 0; k < segs.length; k++) {
+    if (sus[k]! < Y0 || jos[k]! > Y1) continue;
+    for (let j = banda(jos[k]!), j1 = banda(sus[k]!); j <= j1; j++) benzi[j]!.push(k);
+  }
+  return (x, y) => {
+    const yr = y + RIDICARE_RAZA;
+    if (!(yr >= Y0 && yr <= Y1)) return inRegiune({ x, y }, inchise);
+    const p = { x, y };
+    let t = 0;
+    for (const k of benzi[banda(yr)]!) {
+      const g = segs[k]!;
+      t += g.cerc ? traversariArc(p, yr, g.cerc) : traversariSegment(p, yr, g.a, g.b, g.s);
+    }
+    return t % 2 === 1;
+  };
+}
+
+/**
  * Partea din gol a cilindrului urechii `u` (S \ I, cu I regiunea par-impar a lui `insule`), sau null când cilindrul nu intră pe
  * nicio insulă (urechea rămâne întreagă, ca în 21.C↑e). Marginea lui S \ I: marginea cilindrului din afara insulelor (bucățile cu
  * mijlocul în afara lor) și marginea insulelor dinăuntrul cilindrului (tăiată exact la el). Cutia cuprinde S ∩ I, așa cum o arată
@@ -136,7 +196,8 @@ export function urecheTaiata(
       for (let k = 0; k < pts.length; k += 2) {
         const qx = pts[k]!, qy = pts[k + 1]!, jum = lungime(qx - px, qy - py) / 2;
         const d = distLaSegment((px + qx) / 2, (py + qy) / 2, ax, ay, bx, by);
-        const t: [number, number] | null = d > r + jum ? null : d <= r - jum ? [0, 1] : parteInCilindru(px, py, qx, qy, ax, ay, bx, by, r);
+        const re = r + LIPIRE;
+        const t: [number, number] | null = d > re + jum ? null : d <= re - jum ? [0, 1] : parteInCilindru(px, py, qx, qy, ax, ay, bx, by, re);
         if (t) {
           const x0p = px + (qx - px) * t[0], y0p = py + (qy - py) * t[0], x1p = px + (qx - px) * t[1], y1p = py + (qy - py) * t[1];
           bucati.push(x0p, y0p, x1p, y1p);
@@ -148,7 +209,7 @@ export function urecheTaiata(
     }
   }
   if (!taie) return null;
-  const peInsula = (x: number, y: number): boolean => inRegiune({ x, y }, aproape);
+  const peInsula = insuleInBenzi(aproape, sy0 - 2 * h, sy1 + 2 * h);
   // Marginea cilindrului: două laturi și două semicercuri (bulge −1: spre înainte, apoi spre înapoi), sau un cerc.
   const L = lungime(bx - ax, by - ay), m: Array<{ a: Punct; b: Punct; s: Segment }> = [];
   if (L > 1e-12) {

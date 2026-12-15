@@ -875,7 +875,8 @@ function grilaUreche(t: UrecheTaiata): GrilaUreche {
  * Distanța de la segmentul A → B la ce ocrotește urechea `u` (0 dacă îl atinge): cilindrul întreg, sau, tăiat la golul dintre
  * insule (felia 21.C↑j), doar partea lui din gol. Acolo, dacă punctul cilindrului cel mai apropiat de segment e în gol, distanța
  * e a cilindrului, exact; altfel, cea până la marginea părții din gol, minus două bucăți ale ei: niciodată mai mare decât cea
- * adevărată și cel mult cu trei bucăți (0,15 mm) mai mică, deci freza ține lemnul cel mult cu atât mai lat. Peste `R` (raza
+ * adevărată (pe insule din linii, cum sunt contururile feliilor; la arce și cubice, afară de golurile mai subțiri decât săgeata
+ * unei coarde) și cel mult cu trei bucăți (0,15 mm) mai mică, deci freza ține lemnul cel mult cu atât mai lat. Peste `R` (raza
  * frezei cotei), orice valoare peste `R` e la fel.
  */
 export function distantaUreche(u: ObstacolRelief, ax: number, ay: number, bx: number, by: number, R = Infinity): number {
