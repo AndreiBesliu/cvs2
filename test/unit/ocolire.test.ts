@@ -219,11 +219,12 @@ test('blocurile de tăieri (ADR 0324): ocolirea dă același program și acelea�
   // Fără nimic de ocolit, programul rămâne cel dat, cu blocurile lui (nu desfăcut).
   const larg = inBlocuri(programDin(PLATA6, miscariOperatie('v/f', bucatiVale({ ...VALE, panta: 1 }))));
   assert.ok(larg.miscari.some((m) => m.tip === 'taieri'));
-  assert.equal(ocolit(cerere(100, larg, { 'v/f': OP(6) })).program, larg);
+  // Identitatea, fără diferența afișată: un program întreg în mesajul aserțiunii umple memoria.
+  assert.ok(ocolit(cerere(100, larg, { 'v/f': OP(6) })).program === larg, 'valea largă: programul dat, cu blocurile lui');
   // Fără nicio operație ocolită, la fel: programul dat, cu blocurile lui.
   const fara = ocoleste(cerere(60, b, {}));
   assert.ok(fara.ok);
-  assert.equal(fara.program, b);
+  assert.ok(fara.program === b, 'fără operație ocolită: programul dat, cu blocurile lui');
 });
 
 test('degroșarea ridicată, apoi finisarea cu bila pe același drum: amândouă urcă cu 6; finisarea nu mușcă din lemnul lăsat peste pas', () => {
