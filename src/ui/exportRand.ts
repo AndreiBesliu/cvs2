@@ -1132,6 +1132,8 @@ export type ValoriRelief = {
   readonly margine: 'perete' | 'trece';
   /** Planul zero (mm sub fața plăcii), sau `null`: vârful reliefului la fața plăcii. */
   readonly planZero: number | null;
+  /** Podeaua la planul zero (felia 19.1↑l), sau `null`: la adâncime. */
+  readonly podea: 'plan-zero' | null;
   readonly adancime: number; readonly pas: number;
 };
 

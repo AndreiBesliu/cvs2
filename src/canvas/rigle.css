@@ -215,6 +215,14 @@
   stroke-dasharray: 6 3;
 }
 
+/* Zona finisării și degroșării (ADR 0350, felia 20.1↑f-5): conturul ei, punctat mai rar decât offsetul. */
+.zona-plansa {
+  fill: none;
+  stroke: var(--panza-selectie, var(--a));
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+
 /* Copierea în rețea (ADR 0061): panoul sub butonul lui, previzualizarea copiilor pe pânză. */
 .sectiune-retea {
   position: relative;

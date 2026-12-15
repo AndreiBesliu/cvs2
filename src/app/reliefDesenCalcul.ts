@@ -75,7 +75,10 @@ export async function analizeazaRelief(f: FormaRelief, prag: number | null): Pro
 export async function masoaraRelief(f: FormaRelief, planZero: number | undefined): Promise<{ readonly relief: MasuraRelief; readonly straturi: readonly MasuraRelief[] } | null> {
   const straturi = await straturiVizibile(f);
   if (!straturi) return null;
-  const r = await reliefInBazin({ tip: 'masura', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(planZero === undefined ? {} : { planZero }) }, { transfera: true });
+  // Pe o felie, măsura ferestrei ei z′ (felia 21.C↑c-5), ca lucrarea.
+  const r = await reliefInBazin({
+    tip: 'masura', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(planZero === undefined ? {} : { planZero }), ...felieCerere(f),
+  }, { transfera: true });
   return r.ok && r.tip === 'masura' ? { relief: r.relief, straturi: r.straturi } : null;
 }
 

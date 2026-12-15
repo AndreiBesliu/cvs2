@@ -14,7 +14,13 @@
  * - **lemnul scos:** Σ max(0, T − z)·c² pe toată grila (golul la planul zero), cât scoate finisarea de la fața plăcii.
  *
  * Doar + − × ÷ și √, însumate în aceeași ordine, deci aceleași numere în browser și în Node.
+ *
+ * **Pe o felie** (ADR 0394, felia 21.C↑c-5), `masuraReliefFelie`: valorile sunt z′ ale ferestrei ei (`fereastraFelie`, aceeași
+ * funcție ca lucrarea), iar celulele pline sunt urma feliei, z ≥ jos + `EPS_FELIE` (ca în conturul ei): fața plăcii e la vârful
+ * ferestrei (ori la planul zero al finisării feliei, fundul ei), deci volumul, suprafața și lemnul scos sunt ale feliei.
  */
+
+import { EPS_FELIE, fereastraFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
 
 export type MasuraRelief = {
   /** mm². */
@@ -58,6 +64,19 @@ export function masuraRelief(
     lemnScos: scos * c2,
     taiatLaFata: planZero !== undefined && max > planZero,
   };
+}
+
+/**
+ * Măsura unei felii a reliefului: aceeași măsură, pe z′ = `fereastraFelie(valori, felie)`, cu celulele pline (date sau negoale)
+ * doar unde modelul ajunge la jos + `EPS_FELIE` (urma feliei).
+ */
+export function masuraReliefFelie(
+  valori: ArrayLike<number>, nx: number, ny: number, celula: number, plin: ArrayLike<number> | null, felie: FereastraFelie,
+  planZero?: number,
+): MasuraRelief {
+  const n = nx * ny, prag = felie.jos + EPS_FELIE, p = new Uint8Array(n);
+  for (let k = 0; k < n; k++) p[k] = (plin ? plin[k] === 1 : true) && (valori[k] ?? NaN) >= prag ? 1 : 0;
+  return masuraRelief(fereastraFelie(valori, felie), nx, ny, celula, p, planZero);
 }
 
 /** Aria suprafeței pe celulele pline (`p`), cu valorile tăiate `z` (fără goluri), ca în comentariul modulului. */

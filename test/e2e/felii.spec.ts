@@ -102,6 +102,21 @@ test('un relief (jumătatea albă la 5 mm) în felii de 2 mm: fereastra citește
   const xs = varfuri.map((v) => v.p.x), ys = varfuri.map((v) => v.p.y);
   expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)].map((v) => Math.round(v))).toEqual([0, 32, 0, 32]);
   await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 0.00 la 2.00 mm');
+  // Măsura feliei (felia 21.C↑c-5): urma ei e doar jumătatea albă (32 × 32 mm, jumătatea neagră are 0, deci n-are lemn în
+  // felie), cu 2 mm de lemn: 2 048 mm³, nu 5 120 cât relieful întreg (19.1↑j: 2 048 mm² și 5,12 cm³ pe toată grila). Fața plăcii
+  // e la vârful ferestrei (2 mm), deci lemnul scos e cel de pe jumătatea neagră, tot 2 048 mm³.
+  await expect(page.getByTestId('relief-masura-proiectata')).toHaveText('1.024,0 mm²', { timeout: 30_000 });
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('2,05 cm³');
+  await expect(page.getByTestId('relief-masura-scos')).toHaveText('2,05 cm³');
+  await expect(page.getByTestId('relief-masura-felie')).toHaveText('Felia de la 0,00 la 2,00 mm a modelului: se măsoară doar lemnul ei, cum îl taie lucrarea.');
+  // Felia de sus (4–5 mm): un singur mm de lemn pe aceeași urmă.
+  await page.locator('body').press('PageDown');
+  await page.locator('body').press('PageDown');
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  await expect(page.getByTestId('prop-relief').getByTestId('felie-nota')).toContainText('de la 4.00 la 5.00 mm');
+  await expect(page.getByTestId('relief-masura-felie')).toContainText('de la 4,00 la 5,00 mm', { timeout: 30_000 });
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('1,02 cm³');
+  await expect(page.getByTestId('relief-masura-proiectata')).toHaveText('1.024,0 mm²');
 });
 
 test('un model scalat pe foaie (mânerul tras cu Shift): planul urmează modelul mărit, pe mm adevărați', async ({ page }) => {

@@ -46,6 +46,7 @@ import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
@@ -463,6 +464,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [textPas, setTextPas] = useState(() => textNumar(grila.pas));
 
   const alese = useMemo(() => new Set(selectie), [selectie]);
+  // Zonele operațiilor reliefului ale pieselor alese (ADR 0350, felia 20.1↑f-5), desenate pe planșă.
+  const zonePlansa = useMemo(() => conturZonePeFoaie(doc, indexFoaie, alese), [doc, indexFoaie, alese]);
   const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie), [doc, alese, indexFoaie, ghidajeAscunsePe]);
   // Un ghidaj tras se lipește de foaie, de forme și de grilă (nu de celelalte ghidaje: ar trage spre el însuși).
   const tinteFaraGhidaje = useMemo(() => tinteFoaie(doc, new Set(), false, indexFoaie), [doc, indexFoaie]);
@@ -1781,6 +1784,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="offset-previzualizare"
           data-contururi={rezOffset.contururi.length}>
           {rezOffset.contururi.map((k, i) => <path key={i} className="offset-previzualizare" d={drumSvg(k, vedere)} />)}
+        </svg>
+      ) : null}
+      {zonePlansa.length > 0 && !vedere3d ? (
+        // Zonele finisării și degroșării pieselor alese (ADR 0350, felia 20.1↑f-5), punctate.
+        <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="zona-plansa" data-zone={zonePlansa.length}>
+          {zonePlansa.map((k, i) => <path key={i} className="zona-plansa" d={drumSvg(k, vedere)} />)}
         </svg>
       ) : null}
       {panouVerificare && verificare && !vedere3d ? (

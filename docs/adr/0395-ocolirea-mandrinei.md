@@ -93,6 +93,10 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
 - Ocolirea pe 2D și pe prinderi (cleme, menghine).
 - Ridicarea lină, cu rampe între bucăți: bucățile au cel mult 1 mm, iar coborârea merge cu avansul de plonjare.
 - Săritul peste loc la Z sigur (§1 ridică doar cât lipsește).
+- Programul ocolit, ținut în blocurile de tăieri (ADR 0324). Când ocolirea schimbă ceva, programul reliefului iese desfăcut,
+  mișcare cu mișcare: același G-code, dar fără blocuri, deci mai mare în memorie. Când nu e nimic de ocolit, iese chiar
+  programul dat, cu blocurile lui (21.D↑b-4). Notat la citirea lui 21.D↑b-4 de sesiunea principală (15.12), fără reparație
+  acum.
 
 ## Întrebările (recomandarea în față; răspunsul: 1a–5a)
 

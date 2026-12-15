@@ -7323,3 +7323,105 @@ export const REFUZATE_V43: readonly RefuzV18[] = [
   rF('FM2 sus 0 pe un model', docMF43({ jos: 0, sus: 0 }), 'model', `${fR43}.felie.sus`, 'ADR 0394 §2: peste 0'),
   rF('FM3 felia null pe un model', docMF43(null), 'model', `${fR43}.felie`, 'ADR 0394 §2: un obiect'),
 ];
+
+// v44 (ADR 0350, „Forma în document (20.1↑f-3)”): zona finisării și a degroșării (`zona`: `fel` dreptunghi / vectori / contur;
+// dreptunghiul cu `x`, `y` în [−10 000, 10 000], `w`, `h` în (0, 10 000] și `unghi` opțional în [0, 360); vectorii cu 1–1 000 de
+// id-uri; conturul cu `distanta` în [0, 1 000]; `margine` opțional centru / trece; `inJur` opțional nivel / fata, iar `nivel`, în
+// (0, 1 000], vine doar cu `inJur: 'nivel'` și invers). Ușa judecă doar forma (pe orice operație); felul operației, nodurile și
+// numărul elementelor le judecă lucrarea. Migrarea v43 → v44 schimbă doar numărul; un v43 cu `zona` e ciocnirea. Cazurile pe
+// hârtie, scrise din ADR.
+
+const laV44 = (d: Liber): Liber => cuSchema(d, 44);
+/** Dreptunghiul de 10 × 8 mm la (2, 3), în sistemul piesei, cu ce se schimbă. */
+const zd44 = (v: Liber = {}): Liber => ({ fel: 'dreptunghi', x: 2, y: 3, w: 10, h: 8, ...v });
+/** Finisarea modelului `r` (v40), cu zona dată. */
+const finZ44 = (zona: unknown, v: Liber = {}): Liber => finisare29({ zona, ...v });
+/** Documentul modelului din v40, cu operațiile date, implicit v44. */
+const docZ44 = (alte: readonly Liber[], schema = 44): Liber => docMF40(alte, schema);
+const zonaFara = (cheie: string, v: Liber = zd44()): Liber => { const z = { ...v }; delete z[cheie]; return z; };
+
+export const VALIDE_V44: readonly CazV18[] = [
+  ...VALIDE_V43.map((c) => ({ nume: `${c.nume} (v44)`, doc: laV44(c.doc) })),
+  { nume: 'ZN01 finisarea modelului într-un dreptunghi (ADR 0350, zona)', doc: docZ44([finZ44(zd44())]) },
+  { nume: 'ZN02 dreptunghiul rotit cu 359,9°, cu marginea „trece”', doc: docZ44([finZ44(zd44({ unghi: 359.9, margine: 'trece' }))]) },
+  { nume: 'ZN03 degroșarea în vectorii aleși (dreptunghiul `e`), cu marginea „centru”', doc: docZ44([degrosare30({ zona: { fel: 'vectori', noduri: ['e'], margine: 'centru' } })]) },
+  { nume: 'ZN04 conturul la 0 mm, cu nivelul din jur la 1 000 mm', doc: docZ44([finZ44({ fel: 'contur', distanta: 0, inJur: 'nivel', nivel: 1_000 })]) },
+  { nume: 'ZN05 conturul la 1 000 mm, cu fața plăcii în jur', doc: docZ44([finZ44({ fel: 'contur', distanta: 1_000, inJur: 'fata' })]) },
+  { nume: 'ZN06 marginile dreptunghiului: x −10 000, y 10 000, w 10 000, h 0,001, unghiul 0; nivelul 0,001', doc: docZ44([finZ44(zd44({ x: -10_000, y: 10_000, w: 10_000, h: 0.001, unghi: 0, inJur: 'nivel', nivel: 0.001 }))]) },
+  { nume: 'ZN07 chei necunoscute în zonă rămân', doc: docZ44([finZ44(zd44({ viitor: { x: 1 } }))]) },
+  { nume: 'ZN08 `zona` pe un profil (ușa o primește; lucrarea refuză)', doc: docZ44([opV18({ id: 'o2', zona: zd44() })]) },
+  { nume: 'ZN09 câmpuri ale altui fel rămân (dreptunghiul cu `distanta`; ușa judecă doar forma lor)', doc: docZ44([finZ44(zd44({ distanta: 3, noduri: ['e'] }))]) },
+];
+
+const opZ44 = 'piese.0.operatii.1';
+
+export const REFUZATE_V44: readonly RefuzV18[] = [
+  ...REFUZATE_V43.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v45)', doc: docZ44([finZ44(zd44())], 45), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('ZC0 un v43 cu `zona` pe o finisare (ciocnirea migrării)', docZ44([finZ44(zd44())], 43), 'ciocnire', `${opZ44}.zona`, 'ADR 0350: nu e un v43 valid'),
+  rF('ZC1 un v43 cu `zona` pe un profil (tot ciocnirea)', docZ44([opV18({ id: 'o2', zona: 'oricare' })], 43), 'ciocnire', `${opZ44}.zona`, 'ADR 0350: nu e un v43 valid'),
+  rF('ZN1 zona ca text', docZ44([finZ44('dreptunghi')]), 'zona', `${opZ44}.zona`, 'ADR 0350: un obiect'),
+  rF('ZN2 zona null', docZ44([finZ44(null)]), 'zona', `${opZ44}.zona`, 'ADR 0350: un obiect (lipsa = tot elementul)'),
+  rF('ZN3 felul lipsă', docZ44([finZ44(zonaFara('fel'))]), 'zona', `${opZ44}.zona.fel`, 'ADR 0350: felul cerut'),
+  rF('ZN4 felul „cerc”', docZ44([finZ44(zd44({ fel: 'cerc' }))]), 'zona', `${opZ44}.zona.fel`, 'ADR 0350: dreptunghi / vectori / contur'),
+  rF('ZN5 dreptunghiul fără lățime', docZ44([finZ44(zonaFara('w'))]), 'zona', `${opZ44}.zona.w`, 'ADR 0350: x, y, w, h cerute'),
+  rF('ZN6 lățimea 0', docZ44([finZ44(zd44({ w: 0 }))]), 'zona', `${opZ44}.zona.w`, 'ADR 0350: peste 0'),
+  rF('ZN7 x 10 000,001', docZ44([finZ44(zd44({ x: 10_000.001 }))]), 'zona', `${opZ44}.zona.x`, 'ADR 0350: în [−10 000, 10 000]'),
+  rF('ZN8 unghiul 360', docZ44([finZ44(zd44({ unghi: 360 }))]), 'zona', `${opZ44}.zona.unghi`, 'ADR 0350: în [0, 360)'),
+  rF('ZN9 vectorii fără noduri', docZ44([finZ44({ fel: 'vectori' })]), 'zona', `${opZ44}.zona.noduri`, 'ADR 0350: nodurile cerute'),
+  rF('ZN10 vectorii cu lista goală', docZ44([finZ44({ fel: 'vectori', noduri: [] })]), 'zona', `${opZ44}.zona.noduri`, 'ADR 0350: 1–1 000 de id-uri'),
+  rF('ZN11 un nod care nu e id', docZ44([finZ44({ fel: 'vectori', noduri: ['e', 'nu e id'] })]), 'zona', `${opZ44}.zona.noduri.1`, 'ADR 0350: id-uri'),
+  rF('ZN12 1 001 de noduri', docZ44([finZ44({ fel: 'vectori', noduri: Array.from({ length: 1_001 }, (_, k) => `n${k}`) })]), 'zona', `${opZ44}.zona.noduri`, 'ADR 0350: cel mult 1 000'),
+  rF('ZN13 conturul fără distanță', docZ44([finZ44({ fel: 'contur' })]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: distanța cerută'),
+  rF('ZN14 distanța negativă', docZ44([finZ44({ fel: 'contur', distanta: -1 })]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: cel puțin 0'),
+  rF('ZN15 distanța NaN', docZ44([finZ44({ fel: 'contur', distanta: Number.NaN })]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: finită'),
+  rF('ZN16 marginea „inauntru” scrisă (lipsa e „inauntru”)', docZ44([finZ44(zd44({ margine: 'inauntru' }))]), 'zona', `${opZ44}.zona.margine`, 'ADR 0350: centru / trece'),
+  rF('ZN17 în jur „aer”', docZ44([finZ44(zd44({ inJur: 'aer' }))]), 'zona', `${opZ44}.zona.inJur`, 'ADR 0350: nivel / fata'),
+  rF('ZN18 nivelul fără inJur: nivel', docZ44([finZ44(zd44({ nivel: 2 }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: nivelul doar cu inJur: nivel'),
+  rF('ZN19 inJur: nivel fără nivel', docZ44([finZ44(zd44({ inJur: 'nivel' }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: și invers'),
+  rF('ZN20 nivelul 0', docZ44([finZ44(zd44({ inJur: 'nivel', nivel: 0 }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: peste 0'),
+  rF('ZN21 nivelul 1 000,001 cu fața în jur', docZ44([finZ44(zd44({ inJur: 'fata', nivel: 1_000.001 }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: cel mult 1 000, și doar cu nivel'),
+  rF('ZN22 distanța pe dreptunghi, ca text (ușa judecă forma oricărui câmp)', docZ44([finZ44(zd44({ distanta: '3' }))]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: un număr'),
+];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v45 (ADR 0327, felia 19.1↑l): podeaua reliefului la planul zero. În `finisare` și în `degrosare`, câmpul opțional `podea`,
+// doar `'plan-zero'` (lipsa lui = podeaua la adâncimea scrisă, ca înainte); potrivirea perechii și adâncimea care rezultă sunt
+// ale lucrării. Migrarea v44 → v45 schimbă doar numărul; un v44 care are deja `podea` într-unul din câmpuri e ciocnirea;
+// `podea` pe operație (nu în ele) e un câmp necunoscut. Cazurile pe hârtie, scrise din ADR.
+
+const laV45 = (d: Liber): Liber => cuSchema(d, 45);
+/** Finisarea `o2` a reliefului `r` (bila Ø6), cu podeaua la planul zero și ce se schimbă în `finisare`. */
+const finPodea45 = (f: Liber = {}, v: Liber = {}): Liber => finisare29({ finisare: { unghi: 0, podea: 'plan-zero', ...f }, ...v });
+/** Degroșarea `o4` a reliefului `r` (plata Ø6), cu podeaua la planul zero și ce se schimbă în `degrosare`. */
+const degPodea45 = (d: Liber = {}, v: Liber = {}): Liber => degrosare30({ degrosare: { adaos: 0.5, unghi: 0, podea: 'plan-zero', ...d }, ...v });
+/** Documentul cu profilul `o1`, finisarea și degroșarea date (indicii 0, 1, 2), în versiunea dată. */
+const docPodea45 = (fin: Liber, deg: Liber | null, schema = 45, alte: readonly Liber[] = []): Liber => (
+  docRelief28(relief28(), { operatii: [opV18(), fin, ...(deg ? [deg] : []), ...alte] }, schema)
+);
+const opFin45 = 'piese.0.operatii.1';
+const opDeg45 = 'piese.0.operatii.2';
+
+export const VALIDE_V45: readonly CazV18[] = [
+  ...VALIDE_V44.map((c) => ({ nume: `${c.nume} (v45)`, doc: laV45(c.doc) })),
+  { nume: 'MP01 degroșarea și finisarea aceluiași relief, cu podeaua la planul zero (ADR 0327)', doc: docPodea45(finPodea45(), degPodea45()) },
+  { nume: 'MP02 doar finisarea, cu podeaua la planul zero', doc: docPodea45(finPodea45(), null) },
+  { nume: 'MP03 podeaua la planul zero lângă un plan zero scris (6 mm) și adâncimea foii', doc: docPodea45(finPodea45({ planZero: 6 }, { adancime: 18 }), degPodea45({ planZero: 6 }, { adancime: 18 })) },
+  { nume: 'MP04 podeaua doar pe degroșare (ușa o primește; perechea o refuză lucrarea)', doc: docPodea45(finisare29(), degPodea45()) },
+  { nume: 'MP05 `podea` în câmpul `finisare` al unui profil (forma se judecă oriunde; lucrarea îl refuză)', doc: docPodea45(finPodea45(), null, 45, [opV18({ id: 'o3', finisare: { unghi: 0, podea: 'plan-zero' } })]) },
+  { nume: 'MP06 `podea` pe operație, nu în `finisare`: câmp necunoscut, rămâne', doc: docPodea45(finisare29({ podea: 'oriunde' }), null) },
+  { nume: 'MP07 câmpuri necunoscute lângă `podea` (rămân)', doc: docPodea45(finPodea45({ podeaVeche: 12 }), degPodea45({ strategie3d: 'nivele' })) },
+];
+
+export const REFUZATE_V45: readonly RefuzV18[] = [
+  ...REFUZATE_V44.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v46)', doc: docPodea45(finPodea45(), degPodea45(), 46), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('MP0 un v44 cu `podea` în finisare (ciocnirea migrării)', docPodea45(finPodea45(), null, 44), 'ciocnire', `${opFin45}.finisare.podea`, 'ADR 0327: nu e un v44 valid'),
+  rF('MP1 un v44 cu `podea` în degroșare', docPodea45(finisare29(), degPodea45(), 44), 'ciocnire', `${opDeg45}.degrosare.podea`, 'ADR 0327: nu e un v44 valid'),
+  rF('MP2 un v44 cu `podea` null în finisare (chiar null)', docPodea45(finPodea45({ podea: null }), null, 44), 'ciocnire', `${opFin45}.finisare.podea`, 'ADR 0327: oricare i-ar fi valoarea'),
+  rF('MP3 podeaua „adancime” (o valoare necunoscută)', docPodea45(finPodea45({ podea: 'adancime' }), null), 'finisare', `${opFin45}.finisare.podea`, 'ADR 0327: doar plan-zero'),
+  rF('MP4 podeaua null în degroșare', docPodea45(finisare29(), degPodea45({ podea: null })), 'degrosare', `${opDeg45}.degrosare.podea`, 'ADR 0327: doar plan-zero'),
+  rF('MP5 podeaua true', docPodea45(finPodea45({ podea: true }), null), 'finisare', `${opFin45}.finisare.podea`, 'ADR 0327: doar plan-zero'),
+  rF('MP6 podeaua cu majuscule', docPodea45(finisare29(), degPodea45({ podea: 'PLAN-ZERO' })), 'degrosare', `${opDeg45}.degrosare.podea`, 'ADR 0327: doar plan-zero, exact'),
+  rF('MP7 podeaua stricată în `finisare` pe un profil (forma se judecă oriunde)', docPodea45(finisare29(), null, 45, [opV18({ id: 'o3', finisare: { unghi: 0, podea: 0 } })]), 'finisare', 'piese.0.operatii.2.finisare.podea', 'ADR 0327: doar plan-zero'),
+];

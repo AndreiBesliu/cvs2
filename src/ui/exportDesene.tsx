@@ -1012,12 +1012,36 @@ export function DesenMargineRelief({ c, margine, z, planZero }: {
 /**
  * Podeaua și trecerile pe Z ale reliefului (ADR 0312 §4, ADR 0313 §3), în secțiune: fundurile la k · pas sub față și ultima pe
  * model, cel mult la podea (la degroșare, ridicată cu adaosul), ca lucrarea (`treceriPodeaRelief`).
+ *
+ * Cu podeaua la planul zero (`planZero`, felia 19.1↑l-2, ADR 0327): podeaua e cel mai jos punct al reliefului, socotit la export
+ * din dale, deci fereastra nu-l știe ca număr. Desenul o arată la fundul modelului, cu adâncimea ca margine de jos, fără număr de
+ * treceri (altfel ar spune ce nu taie programul, ADR 0291). Un relief mai adânc decât adâncimea se oprește la ea: textul spune
+ * „cel mult la adâncime”; pasul stă pe cota lui (felia 19.1↑l-3).
  */
-export function DesenPodeaRelief({ c, adancime, pas, treceri }: {
+export function DesenPodeaRelief({ c, adancime, pas, treceri, planZero = false }: {
   c: DesenComun; adancime: number | null; pas: number | null; treceri: { readonly funduri: readonly number[]; readonly n: number; readonly podea: number };
+  readonly planZero?: boolean;
 }): ReactNode {
   if (treceri.n === 0 || adancime === null || pas === null) {
     return (<Desen eticheta={t('export.desen.relief.podea')}><rect className="l" data-lemn x={6} y={24} width={248} height={96} /><Jos tare>{t('export.desen.adancime.lipsa')}</Jos></Desen>);
+  }
+  if (planZero) {
+    // Modelul, la scară liberă; podeaua, la fundul lui; adâncimea, marginea de jos, la fundul lemnului.
+    const yf = 24, yj = yf + 84, k = 84 / Math.max(adancime, 1e-9);
+    const model = profilRelief(30, 236, yf + 6, 50);
+    const yp = Math.max(...model.map(([, y]) => y));
+    return (
+      <Desen eticheta={t('export.desen.relief.podea')}>
+        <rect className="l" data-lemn x={6} y={yf} width={248} height={96} />
+        <path className="g" d={`M30 ${yf}${linie(model).replace(/^M/u, 'L')}L236 ${yf}Z`} />
+        <path className="ua" data-podea="plan-zero" d={`M30 ${r(yp)}H236`} />
+        <text x={233} y={r(yp - 3)} textAnchor="end">{t('export.desen.relief.plan-zero')}</text>
+        <path className="cs" d={`M30 ${yj}H244`} />
+        <Cota pentru="relief-pas" c={c} x1={24} y1={yf} x2={24} y2={r(yf + Math.min(pas * k, yp - yf))} text={c.f(pas)} tx={19} ty={yf + 12} anc="end" />
+        <Cota pentru="relief-adancime" c={c} x1={250} y1={yf} x2={250} y2={yj} text={`${c.f(adancime)} mm`} tx={246} ty={yj + 12} anc="end" />
+        <Jos>{t('export.desen.relief.treceri.plan-zero')}</Jos>
+      </Desen>
+    );
   }
   const yf = 24, k = 84 / Math.max(adancime, 1e-9), yp = yf + treceri.podea * k;
   // Modelul coboară sub podea pe mijloc: acolo, ultima trecere rămâne pe podea.

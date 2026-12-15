@@ -23,7 +23,7 @@ const dreptunghi = (id: string): unknown => ({ tip: 'element', id, forma: { tip:
 
 function doc(copii: readonly unknown[], operatii: readonly unknown[] = []): Document {
   const r = incarca({
-    schema: 43, rev: 0,
+    schema: 45, rev: 0,
     piese: [{ id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [...copii] }, operatii: [...operatii] }],
     foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   });
@@ -52,7 +52,9 @@ test('operațiile rolului: întâi degroșarea (plata, adaosul 0,5, 40 %), apoi 
   assert.deepEqual(fin.scula.forma, { tip: 'bila' });
   assert.notEqual(deg.scula.numar, fin.scula.numar);
   assert.equal(deg.pasLateral, 2.4);
-  assert.deepEqual(deg.degrosare, { adaos: 0.5, unghi: 0 });
+  // Podeaua ca a finisării: la planul zero (felia 19.1↑l).
+  assert.deepEqual(deg.degrosare, { adaos: 0.5, unghi: 0, podea: 'plan-zero' });
+  assert.deepEqual(fin.finisare, { unghi: 0, podea: 'plan-zero' });
   assert.equal(deg.adancime, 18);
   assert.equal(deg.latura, 'pe-linie');
   assert.ok(operatieInMargini(deg) && operatieInMargini(fin));
@@ -80,6 +82,16 @@ test('din nou rolul: valorile rămân, marginea și planul zero ale degroșării
   assert.deepEqual(b.finisare, { unghi: 45, planZero: 2 });
   assert.equal(a.id, deg2.id);
   assert.equal(b.id, fin2.id);
+  // Podeaua urmează finisarea (felia 19.1↑l): o finisare cu podeaua scrisă (fără câmp) o lasă scrisă și pe degroșare, chiar dacă
+  // degroșarea o avea la planul zero; una la planul zero o pune și pe degroșare.
+  const deg3 = { ...deg, degrosare: { adaos: 0.5, unghi: 0, podea: 'plan-zero' } };
+  const fin3 = { ...fin, finisare: { unghi: 0 } };
+  const din3 = doc([relief('r')], [deg3, fin3]);
+  const [a3, b3] = operatiiPentruRol(din3, piesa(din3), 'relief3d') as [Operatie, Operatie];
+  assert.deepEqual([a3.degrosare, b3.finisare], [{ adaos: 0.5, unghi: 0 }, { unghi: 0 }]);
+  const din4 = doc([relief('r')], [{ ...deg3, degrosare: { adaos: 0.5, unghi: 0 } }, { ...fin, finisare: { unghi: 0, podea: 'plan-zero' } }]);
+  const [a4] = operatiiPentruRol(din4, piesa(din4), 'relief3d') as [Operatie, Operatie];
+  assert.deepEqual(a4.degrosare, { adaos: 0.5, unghi: 0, podea: 'plan-zero' });
   // Înapoi la „finisarea reliefului”: o singură operație, finisarea de dinainte, cu id-ul ei.
   const doar = operatiiPentruRol(din, piesa(din), 'finisare')!;
   assert.equal(doar.length, 1);

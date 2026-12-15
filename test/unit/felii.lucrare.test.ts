@@ -28,7 +28,7 @@ const zFelie = (z: number, jos: number, sus: number): number => (z === z ? Math.
 
 function docCu(forma: Liber, operatii: readonly Liber[], matrice: Liber = { ...I }): Document {
   const d = {
-    schema: 43, rev: 0,
+    schema: 45, rev: 0,
     piese: [{
       id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'm', forma, matrice }] }, operatii: [...operatii],
     }],

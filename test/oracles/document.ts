@@ -292,7 +292,9 @@ export type CategorieO =
   // v36 (ADR 0306 §3, precizarea din 29.11): câmpul `tesire` al operației.
   | 'tesire'
   // v41 (ADR 0307): câmpul `textura` al operației.
-  | 'textura';
+  | 'textura'
+  // v44 (ADR 0350, „Forma în document (20.1↑f-3)”): câmpul `zona` al operației.
+  | 'zona';
 
 /** ADR 0037 §2: laturile documentului v10, exact (ASCII, ca `opozitie`). */
 export const LATURI_V10_O = ['interior', 'pe-linie', 'exterior', 'stanga', 'dreapta'] as const;
@@ -331,7 +333,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 43;
+export const SCHEMA_CURENTA_O = 45;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2231,6 +2233,11 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   42: FREZE_OPERATIE_O.flatMap((f) => ['lungimeLibera', 'coada'].map((c) => `${f}.${c}`)),
   // ADR 0394 §2 (v43): „o versiune dinainte care îl are e o ciocnire”: câmpul `felie` pe forma unui relief sau a unui model 3D.
   43: ['forma-3d:felie'],
+  // ADR 0350, „Forma în document (20.1↑f-3)” (v44): câmpul `zona`, necunoscut la v43, e ciocnirea.
+  44: ['zona'],
+  // ADR 0327 (v45): „un document marcat v44 care are deja `podea` în `finisare` sau în `degrosare` (un câmp necunoscut atunci)
+  // e refuzat, ca ciocnire”.
+  45: ['finisare.podea', 'degrosare.podea'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2690,6 +2697,9 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
   // ADR 0306 §4 (v39): `perna` opțional, pe orice fel, un obiect cu `sens` și `inaltime` cerute, `margine` opțională; potrivirea
   // cu operația (doar pe o teșire) și marginea față de freză sunt ale lucrării, nu ale ușii.
   if (versiune >= 39 && are(op, 'perna')) cu('perna', 'perna', problemePernaO(op['perna']));
+  // ADR 0350, „Forma în document (20.1↑f-3)” (v44): `zona` opțional, pe orice fel (pe alt fel decât finisarea și degroșarea o
+  // refuză lucrarea, nu ușa), cu valorile cerute de felul ei.
+  if (versiune >= SCHEMA_V44_O && are(op, 'zona')) cu('zona', 'zona', problemeZonaV44O(op['zona']));
   if (versiune >= 26 && esteObiect(op['urechi'])) cu('urechi', 'urechi', problemeLocuriUrechiO(op['urechi'], op['noduri']));
   if (versiune >= 29) {
     // ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; forma lui `finisare` se judecă oriunde apare.
@@ -2714,6 +2724,14 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
     if (are(op, 'textura')) cu('textura', 'textura', problemeTexturaO(op['textura']));
     else if (tip === 'textura') cu('textura', 'textura', [' lipsește: e cerut pe o textură']);
     if (tip === 'textura' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o textură']);
+  }
+  // ADR 0327 (v45): `podea` opțional în `finisare` și în `degrosare`, pe orice fel, doar `'plan-zero'`; potrivirea perechii
+  // (degroșarea și finisarea aceluiași relief) și adâncimea care rezultă sunt ale lucrării, nu ale ușii.
+  if (versiune >= SCHEMA_V45_O) {
+    for (const k of ['finisare', 'degrosare'] as const) {
+      const v = op[k];
+      if (esteObiect(v) && are(v, 'podea') && v['podea'] !== 'plan-zero') cu(k, k, [`.podea = ${arata(v['podea'])} nu e 'plan-zero'`]);
+    }
   }
   return rez;
 }
@@ -2953,9 +2971,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v43 (o copie; un v43 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV43O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV43O;
+/** Un document primit de ușa curentă, cum iese din ea: v45 (o copie; un v45 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV45O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV45O;
 }
 
 /**
@@ -4535,3 +4553,80 @@ export function ridicaV43O(doc: unknown): DocV43O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV43O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V43_O); }
 export function migreazaV1V43O(v1: DocV1O): DocV43O { return ridicaPanaLaO(v1, SCHEMA_V43_O) as DocV43O; }
 export function migreazaV42V43O(v42: DocV42O): DocV43O { return ridicaPanaLaO(v42, SCHEMA_V43_O) as DocV43O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v44 (ADR 0350, „Forma în document (20.1↑f-3)”): zona finisării și degroșării. Scris din ADR:
+// - `zona` opțional, pe orice operație (alt fel decât finisarea și degroșarea îl refuză lucrarea): `fel` cerut, `dreptunghi`
+//   (cu `x`, `y` în [−10 000, 10 000], `w`, `h` în (0, 10 000] cerute și `unghi` opțional în [0, 360)), `vectori` (cu `noduri`
+//   cerute, 1–1 000 de id-uri), `contur` (cu `distanta` cerută, în [0, 1 000]); `margine` opțional `centru` / `trece`; `inJur`
+//   opțional `nivel` / `fata`, iar `nivel` (în (0, 1 000]) vine doar cu `inJur: 'nivel'` și invers;
+// - migrarea v43 → v44 schimbă doar numărul; un v43 care are deja `zona` pe o operație e ciocnirea (`CAMPURI_NOI_O[44]`).
+
+export const SCHEMA_V44_O = 44;
+/** ADR 0350 (v44): marginile zonei. */
+export const ZONA_V44_O = { latura: 10_000, noduri: 1_000, distanta: 1_000, nivel: 1_000 } as const;
+/** v44 (ADR 0350): ca v43; operațiile pot avea `zona`. */
+export type DocV44O = Liber & { schema: 44; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+/** ADR 0350 (v44): zona unei operații, ca listă de motive (goală = bună). */
+export function problemeZonaV44O(z: unknown): string[] {
+  if (!esteObiect(z)) return [` = ${arata(z)} nu e un obiect { fel, … }`];
+  const rez: string[] = [], L = ZONA_V44_O;
+  const fel = z['fel'];
+  if (fel !== 'dreptunghi' && fel !== 'vectori' && fel !== 'contur') rez.push(`.fel = ${are(z, 'fel') ? arata(fel) : '(lipsă)'} nu e dreptunghi / vectori / contur`);
+  const numarIn = (k: string, lo: number, hi: number, deschisJos: boolean, cerut: boolean): void => {
+    if (!are(z, k)) { if (cerut) rez.push(`.${k} lipsește: e cerut pe zona ${String(fel)}`); return; }
+    const x = z[k];
+    const bun = typeof x === 'number' && Number.isFinite(x) && (deschisJos ? x > lo : x >= lo) && x <= hi;
+    if (!bun) rez.push(`.${k} = ${arata(x)} nu e în ${deschisJos ? '(' : '['}${lo}, ${hi}]`);
+  };
+  numarIn('x', -L.latura, L.latura, false, fel === 'dreptunghi');
+  numarIn('y', -L.latura, L.latura, false, fel === 'dreptunghi');
+  numarIn('w', 0, L.latura, true, fel === 'dreptunghi');
+  numarIn('h', 0, L.latura, true, fel === 'dreptunghi');
+  if (are(z, 'unghi')) {
+    const u = z['unghi'];
+    if (!(typeof u === 'number' && Number.isFinite(u) && u >= 0 && u < 360)) rez.push(`.unghi = ${arata(u)} nu e în [0, 360)`);
+  }
+  if (are(z, 'noduri') || fel === 'vectori') {
+    const n = z['noduri'];
+    if (!are(z, 'noduri')) rez.push('.noduri lipsește: e cerut pe zona vectori');
+    else if (!Array.isArray(n) || n.length < 1 || n.length > L.noduri) rez.push(`.noduri = ${arata(n)} nu e o listă de 1–${L.noduri} id-uri`);
+    else n.forEach((id, k) => {
+      if (typeof id !== 'string' || id.length < 1 || id.length > PLAFOANE_O.idLungime || !ID_O.test(id)) rez.push(`.noduri[${k}] = ${arata(id)} nu e un id`);
+    });
+  }
+  numarIn('distanta', 0, L.distanta, false, fel === 'contur');
+  if (are(z, 'margine') && z['margine'] !== 'centru' && z['margine'] !== 'trece') rez.push(`.margine = ${arata(z['margine'])} nu e centru / trece`);
+  if (are(z, 'inJur') && z['inJur'] !== 'nivel' && z['inJur'] !== 'fata') rez.push(`.inJur = ${arata(z['inJur'])} nu e nivel / fata`);
+  numarIn('nivel', 0, L.nivel, true, false);
+  if ((z['inJur'] === 'nivel') !== are(z, 'nivel')) rez.push('.nivel vine doar cu inJur: nivel, și invers');
+  return rez;
+}
+
+export function verificaV44(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V44_O); }
+export function verificaPanaLaV44O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V44_O); }
+export function ridicaV44O(doc: unknown): DocV44O { return ridicaPanaLaO(doc, SCHEMA_V44_O) as DocV44O; }
+export function usaCurentaV44O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V44_O); }
+export function migreazaV1V44O(v1: DocV1O): DocV44O { return ridicaPanaLaO(v1, SCHEMA_V44_O) as DocV44O; }
+export function migreazaV43V44O(v43: DocV43O): DocV44O { return ridicaPanaLaO(v43, SCHEMA_V44_O) as DocV44O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v45 (ADR 0327, felia 19.1↑l): podeaua reliefului la planul zero. Scris din ADR:
+// - în `finisare` și în `degrosare`, câmpul opțional `podea`, doar `'plan-zero'`: podeaua operației e planul zero (cel mai
+//   adânc punct al reliefurilor ei, cel mult adâncimea scrisă), nu adâncimea scrisă; lipsa lui = adâncimea scrisă, ca înainte;
+// - ușa judecă doar valoarea; degroșarea și finisarea aceluiași relief cu podele diferite le refuză lucrarea;
+// - migrarea v44 → v45 schimbă doar numărul; un v44 care are deja `podea` într-unul din câmpuri e ciocnirea (`CAMPURI_NOI_O[45]`).
+
+export const SCHEMA_V45_O = 45;
+/** ADR 0327 (v45): singura valoare a lui `podea`. */
+export const PODEA_PLAN_ZERO_O = 'plan-zero';
+/** v45 (ADR 0327): ca v44; finisarea și degroșarea pot avea `podea: 'plan-zero'`. */
+export type DocV45O = Liber & { schema: 45; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV45(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V45_O); }
+export function verificaPanaLaV45O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V45_O); }
+export function ridicaV45O(doc: unknown): DocV45O { return ridicaPanaLaO(doc, SCHEMA_V45_O) as DocV45O; }
+export function usaCurentaV45O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V45_O); }
+export function migreazaV1V45O(v1: DocV1O): DocV45O { return ridicaPanaLaO(v1, SCHEMA_V45_O) as DocV45O; }
+export function migreazaV44V45O(v44: DocV44O): DocV45O { return ridicaPanaLaO(v44, SCHEMA_V45_O) as DocV45O; }

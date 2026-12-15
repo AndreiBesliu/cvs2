@@ -42,7 +42,7 @@ async function relief(buzunar = false): Promise<{ doc: Document; resurse: Resurs
   const s = await stratDinGrila(calota(), 40, 40);
   const resurse: ResurseRelief = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } };
   const r0 = incarca({
-    schema: 43, rev: 0,
+    schema: 45, rev: 0,
     piese: [
       {
         id: 'p',

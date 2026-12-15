@@ -82,7 +82,7 @@ async function semisfera(): Promise<{ readonly T: Float32Array; readonly forma: 
 
 function docCu(forma: Liber, matrice: Liber = { ...I }, grosime = 8): Document {
   const d = {
-    schema: 43, rev: 0,
+    schema: 45, rev: 0,
     piese: [
       { id: 'alta', radacina: { tip: 'element', id: 'c', forma: { tip: 'cerc', raza: 5 }, matrice: { ...I } }, operatii: [] },
       {

@@ -90,6 +90,8 @@ export const POZE: Readonly<Record<string, ReactNode>> = {
   'relief-margine.perete': <><path className="l" d="M3 12H16V41H3ZM48 12H61V41H48Z" /><path className="l2" d="M16 41V30Q32 14 48 30V41Z" /><circle className="f" cx={43} cy={23} r={4} /></>,
   'relief-margine.trece': <><path className="l" d="M3 34H61V41H3Z" /><path className="l2" d="M12 41V30Q30 12 48 30V41Z" /><circle className="f" cx={53} cy={30} r={4} /></>,
   'relief-z.varf': <><path className="l" d="M3 12H14V41H3ZM50 12H61V41H50Z" /><path className="l2" d="M14 41V28Q32 -4 50 28V41Z" /><path className="ua" d="M3 12H61" /></>,
+  'relief-podea.plan': <><path className="l" d="M3 30H61V41H3Z" /><path className="l2" d="M18 30V24Q32 6 46 24V30Z" /><path className="ua" d="M3 30H61" /></>,
+  'relief-podea.adancime': <><path className="l" d="M12 30H52V41H12ZM3 38H12V41H3ZM52 38H61V41H52Z" /><path className="l2" d="M18 30V24Q32 6 46 24V30Z" /><path className="ua" d="M3 38H12M52 38H61" /></>,
   'relief-z.plan': <><path className="l" d="M3 12H14V41H3ZM50 12H61V41H50Z" /><path className="l2" d="M14 41V32Q32 12 50 32V41Z" /><path className="ua" d="M3 12H61M8 12V20" /></>,
   // Capetele canelurii (ADR 0306 §1, felia 16.B↑b), văzute din lateral, freza pornind din stânga; forma rampei.
   'capete.drept': <><rect className="l" x={3} y={12} width={58} height={29} /><path className="g" d="M8 12V28H56V12Z" /><path className="d" d="M8 6V28H56V6" /></>,

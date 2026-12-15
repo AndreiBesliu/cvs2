@@ -459,6 +459,21 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     d['piese'].find((p: Obj) => p['id'] === 'medalion')['radacina']['forma']['felie'] = { jos: 0, sus: 2.5 };
     d['rev'] += 2;
   },
+  // v44 (ADR 0350, „Forma în document (20.1↑f-3)”): finisarea vazei din v40 se face doar până la 2 mm în jurul siluetei
+  // modelului, iar celulele fără rețea primesc nivelul 3 mm (zona `contur`, cu marginea implicită: freza rămâne înăuntru).
+  44: (d) => {
+    const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
+    const finisare = vaza['operatii'].find((o: Obj) => o['id'] === 'finisare');
+    finisare['zona'] = { fel: 'contur', distanta: 2, inJur: 'nivel', nivel: 3 };
+    d['rev'] += 1;
+  },
+  // v45 (ADR 0327, felia 19.1↑l): degroșarea și finisarea vazei cu podeaua la planul zero (`podea: 'plan-zero'`), cum le pune
+  // rolul „Relief 3D”; adâncimea scrisă rămâne marginea de jos.
+  45: (d) => {
+    const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
+    for (const o of vaza['operatii']) if (o['tip'] === 'degrosare' || o['tip'] === 'finisare') o[o['tip']]['podea'] = 'plan-zero';
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

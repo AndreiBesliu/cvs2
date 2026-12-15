@@ -30,12 +30,13 @@ const inst = (id: string, p: string, x: number, y: number, rotire: number): Inst
  * 16.A↑e-1 (ADR 0303): 32, ușa curentă e v31. Felia 16.A↑f-1 (ADR 0304): 33, ușa curentă e v32. Felia 16.B↑a (ADR 0306): 34, ușa curentă e v33. Felia 16.B↑b (ADR 0306 §1): 35, ușa curentă e v34. Felia 16.B↑c (ADR 0306 §2): 36, ușa curentă e v35. Felia 16.B↑d (ADR 0306 §3): 37, ușa curentă e v36. Felia 19.1↑c (ADR 0325 §1): 38, ușa curentă e v37.
  * Felia 20.1↑c-5 (ADR 0350): 39, ușa curentă e v38. Felia 16.B↑e-4 (ADR 0306 §4): 40, ușa curentă e v39. Felia 20.1↑d (ADR
  * 0350 §4): 41, ușa curentă e v40. Felia 17.A↑b (ADR 0307): 42, ușa curentă e v41. Felia 21.A↑b (ADR 0392): 43, ușa curentă e v42. Felia 21.C↑b
- * (ADR 0394): 44, ușa curentă e v43.
+ * (ADR 0394): 44, ușa curentă e v43. Felia 20.1↑f-3 (ADR 0350): 45, ușa curentă e v44. Felia
+ * 19.1↑l (ADR 0327): 46, ușa curentă e v45.
  */
 const laV9 = (d: unknown): unknown => {
   if (!esteObiectL(d)) return d;
   if (d['schema'] === 8) d['schema'] = 9;
-  else if (d['schema'] === 9) d['schema'] = 44;
+  else if (d['schema'] === 9) d['schema'] = 46;
   else if (d['schema'] === '8') d['schema'] = '9';
   return d;
 };

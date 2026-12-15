@@ -13,7 +13,7 @@ F = 'src/cam/felii.ts'
 P = 'src/cam/feliiPiese.ts'
 OR = 'test/oracles/felii.ts'
 
-o('G00', F, 'export const EPS_FELIE = 1e-6;', 'export const EPS_FELIE = 1e-6;\nconst NEFOLOSIT_G = 1;', 'u', 'martorul (trebuie să scape)')
+o('G00', F, 'export const MAX_FELII = 100;', 'export const MAX_FELII = 100;\nconst NEFOLOSIT_G = 1;', 'u', 'martorul (trebuie să scape)')
 o('G01', F, '  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: k === n - 1 ? varf : (k + 1) * t });',
   '  for (let k = 0; k < n; k++) felii.push({ jos: k * t, sus: Math.min((k + 1) * t, varf) });', 'u',
   'ultima felie la min((k + 1)·t, vârf): sub vârf când vârful trece de K·t cu zgomotul (planul de dinainte)')

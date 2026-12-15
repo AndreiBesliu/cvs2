@@ -13,9 +13,13 @@
  */
 import type { Contur } from '../geom/conturBaza.ts';
 import { contururiPrag, type GrilaZ } from '../io/feliiZ.ts';
+import { EPS_FELIE } from '../model/fereastraFelie.ts';
 
-/** Fereastra unei felii stă în `src/model/fereastraFelie.ts` (o cer și vederile, fără conturul de aici). */
-export { fereastraFelie } from '../model/fereastraFelie.ts';
+/**
+ * Fereastra unei felii și pragul urmei ei stau în `src/model/fereastraFelie.ts` (le cer și vederile și măsura reliefului, fără
+ * conturul de aici).
+ */
+export { EPS_FELIE, fereastraFelie } from '../model/fereastraFelie.ts';
 
 export type Felie = { readonly jos: number; readonly sus: number };
 export type CerereFelii = { readonly fel: 'grosime'; readonly grosime: number } | { readonly fel: 'numar'; readonly numar: number };
@@ -24,8 +28,6 @@ export type PlanFelii = { readonly ok: true; readonly felii: readonly Felie[] } 
 
 /** Cele mai multe felii ale unui model. */
 export const MAX_FELII = 100;
-/** Cât trebuie să treacă modelul de fundul feliei ca celula să fie în urma ei (mm). */
-export const EPS_FELIE = 1e-6;
 
 /** Planul feliilor unui model cu vârful `varf` (mm, de la baza lui). */
 export function planFelii(varf: number, c: CerereFelii): PlanFelii {

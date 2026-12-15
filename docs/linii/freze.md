@@ -18,24 +18,25 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
 
 ## Starea
 
-### Stare la 10.12 (pentru o sesiune nouă)
+### Stare la 15.12 (pentru o sesiune nouă)
 
-- **Lotul de pe `wip/16.B-etapa16` (PR-ul #171), neunit:** 21.B↑d, e, e-2 (zonele inaccesibile pe reliefuri și pe planșă),
-  21.C↑a…e (modelul din felii, documentul v43, ADR 0394), 21.D↑a–d (ocolirea mandrinei, ADR 0395). Porțile verzi pe
-  `ddf19ba2b` (completul 48611244181); peste el, doar documente. Unirea așteaptă recenziile, oprite de limita contului API.
-- **Nicio felie nouă peste lot până la unire** (sesiunea principală, 10.12): lotul e deja mare, iar fiecare felie mărește
-  recenzia. Se pot face doar documente, sau o felie mică, separată, din `main`, care nu atinge schema, spusă întâi sesiunii
-  principale.
+- **Totul e în `main`:** lotul de pe `wip/16.B-etapa16` (21.B↑d…21.D↑d, documentul v43, ADR 0393–0395; PR-ul #171) e unirea
+  253 (`2adebe01`); reparațiile recenziilor (21.C↑f…h-4, 21.D↑b-3…b-4) au intrat cu el; 16.A↑g-4 și g-5 (#192) sunt unirea 251;
+  21.C↑i (varianta a: lemnul urechilor feliei pe alte insule, spus la export) e unirea 256 (`96e6b866`, PR-ul #219).
+- **În lucru (15.12):** 21.C↑c-5, măsura reliefului pe felie (ADR 0394, mărunțișul 4 al recenziei lotului), la cuvântul
+  sesiunii principale: nu schimbă ce taie mașina, nu cere schemă, nu crește pornirea.
+- **La owner:** varianta b a discului urechii (urechea feliei tăiată la golul dintre insule; mișcă mașina), dusă de sesiunea
+  principală cu recomandarea liniei; nu se începe până răspunde. Tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
+  aer; mandrina, motorul și lungimea liberă, măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17
+  și 18.
 - **Hotărâte pe 12.12** („mergem cu recomandarile tale si la cele vechi”, owner-ul, transmis de sesiunea principală): ADR 0393
-  acceptat cu 1a–6a (rămâne ce e implementat; și harta pe planșă, întrebarea 6); pe placa 21, partea a doua, frezele se scot **11 mm** (programele rămân făcute
-  pentru 10, deci piulița stă la 2 mm deasupra feței, nu la 1).
-- **16.A↑g-4** (12.12, `wip/16.A-g4-material-foi`, PR-ul #192): porțile verzi pe `fc020ffd9`; mișcă mașina, deci așteaptă
-  recenzia, ca lotul.
-- **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în aer; mandrina, motorul și lungimea liberă,
-  măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17 și 18.
-- **Pragul:** rândurile 100 (coliziunea, cu ocolirea pe ramură) și 105 (modelul din felii) sunt „făcut în cod, netăiat”.
-- **Rămase pe linie, nepornite:** 16.A↑d (calibrarea, după placa 4), 17.D↑e (o formă anume pe alt strat al laserului, propusă),
-  țintele de 44 px pe telefonul culcat în fereastra exportului (doar dacă se cere).
+  acceptat cu 1a–6a (și harta pe planșă, întrebarea 6); pe placa 21, partea a doua, frezele se scot **11 mm** (programele rămân
+  făcute pentru 10, deci piulița stă la 2 mm deasupra feței, nu la 1).
+- **Pragul:** rândurile 100 (coliziunea și ocolirea) și 105 (modelul din felii) sunt „făcut în cod, netăiat”.
+- **Rămase pe linie, nepornite:** 16.A↑d (calibrarea, după placa 4). 17.D↑e (o formă anume pe alt strat al laserului) nu se
+  face (răspunsul a la întrebarea 6 din ADR 0390); țintele de 44 px din fereastra exportului sunt făcute (28.8↑x).
+- **Regula de acum (sesiunea principală, 15.12):** o felie următoare care nu schimbă ce taie mașina, nu cere schemă și nu
+  crește pornirea se propune întâi sesiunii principale, cu recomandarea, apoi se începe la cuvântul ei.
 
 ### Restul etapei 16 (29.11, ADR 0306 acceptat; 16.B↑a–c gata)
 

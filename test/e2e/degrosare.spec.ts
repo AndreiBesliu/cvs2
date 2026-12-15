@@ -27,6 +27,8 @@ test('rolul „Relief 3D”: câmpurile degroșării, rândurile în fereastra e
   await expect(page.locator('[data-camp="deg-unghi"]')).toHaveValue('0');
   await expect(page.locator('[data-camp="fin-forma"]')).toHaveValue('bila');
   await expect(page.locator('[data-camp="fin-margine"]')).toHaveValue('perete');
+  // Podeaua la planul zero (felia 19.1↑l), pusă de rol pe amândouă.
+  await expect(page.locator('[data-camp="fin-podea"]')).toHaveValue('plan');
   // Arborele spune amândouă.
   await expect(page.locator('[data-nod="operatie"]')).toHaveCount(2);
   await expect(page.locator('[data-nod="operatie"]').first()).toContainText('Degroșare pe 1 relief');
@@ -59,6 +61,9 @@ test('rolul „Relief 3D”: câmpurile degroșării, rândurile în fereastra e
   await expect(fisa.locator('input[data-camp="relief-z"][value="plan"]')).toBeChecked();
   await expect(fisa.locator('[data-camp="relief-plan-zero"]')).toHaveValue('5');
   await expect(fisa.locator('[data-nota="relief-perechi"]')).toBeVisible();
+  // Podeaua la planul zero (felia 19.1↑l), cu nota adâncimii ca margine de jos.
+  await expect(fisa.locator('input[data-camp="relief-podea"][value="plan"]')).toBeChecked();
+  await expect(fisa.locator('[data-nota="relief-podea-plan"]')).toBeVisible();
 
   // „A mea”: finisarea înaintea degroșării (avertismentul), apoi Exportă.
   await page.locator('[data-ordine="a-mea"]').click();

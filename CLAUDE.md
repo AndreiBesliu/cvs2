@@ -3214,6 +3214,43 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, după-amiaza (unirile 257–258 din cloud): **măsura reliefului pe felie (21.C↑c-5) și zonele modelelor 3D pe
+  documentul v44 (20.1↑f, #187), unite în `main` și publicate pe test** (sesiunea principală). **Unirea 257** (linia
+  frezelor, PR-ul `AndreiBesliu/cvs2#220`, `1ea91483`, arborele lui `f0906134` plus registrul): pe o felie, panoul
+  „Suprafața, volumul și greutatea” măsoară fereastra feliei (aceeași `fereastraFelie` ca lucrarea); fără felie, aceleași
+  numere, octet cu octet. **Unirea 258** (linia modelelor, `a4894d12`, completul ramurii de unire 49552153496 verde):
+  **documentul e acum v44** (migrarea v43 → v44 doar pe număr, un v43 cu `zona` refuzat; oracolul documentului, corpusul de
+  aur, cu rândul v44 pe `fc25ec1`). Peste recenzia zonelor (#187) și reparația ei (20.1↑f-7), unirile lui `main` de la linie:
+  golul zonei citit din câmpul întreg, nu din fereastra feliei; lemnul urechilor (21.C↑i) măsurat pe liniile tăiate la zonă,
+  cu `fara` tăiat la aceleași bucăți. Pe test: `a4894d12`, proba de fum bună. **Un câmp nou al documentului ia de acum v45
+  (podeaua reliefului, #202), apoi v46 (cotele de poziție).** Linia modelelor pornește cititoarele formatelor vechi (3DS,
+  VRML, DXF 3D), cu recomandarea ei și cu bugetul de mărime: totalul e 1 179,2 / 1 200 kB.
+- 15.12.2026, după-amiaza (unirile 255–256 din cloud; decizia owner-ului): **urechea tăiată la golul dintre insule
+  (21.C↑i, varianta b), pornită** („Fă și varianta b”, în sesiunea principală, la întrebarea „Faci și urechea tăiată la
+  golul dintre insule?”). O face linia frezelor, după 21.C↑c-5 (măsura reliefului pe felie, în lucru). **Mișcă mașina:**
+  ADR 0394 la zi și oracolul întâi, martorul fără urechi la gol octet cu octet, recenzie independentă înaintea unirii,
+  proba pe mașină (întâi în aer) a owner-ului. Fără schemă nouă (v44 zonele, v45 relieful, v46 cotele). Înainte: **unirea
+  255** (lista de otrăvuri `test/otravuri/4.A.py` a reliefului, PR-ul `AndreiBesliu/cvs2#218`, `1d4bf9f6`, doar probe) și
+  **unirea 256** (21.C↑i, varianta a: lemnul urechilor feliei pe alte insule, spus la export, cu programul octet cu octet;
+  PR-ul `#219`, `96e6b866`, arborele lui `4068bab57`, completul 49531188618 verde; totalul 1 178,9 / 1 200 kB, pornirea
+  neschimbată). Recenzia independentă a cotelor de poziție (10.4↑y, cu un agent din sesiunea principală, limita contului
+  API fiind atinsă): două constatări importante (compatibilitatea cu v46, cota care dispărea la zoom mic) și șase
+  mărunțișuri, reparate de linie în `9ada3b79` (porțile verzi); felia intră pe v46, după zone (v44) și podeaua reliefului
+  (v45). Zonele (#187) pe v44 își aduc `main`: ciocnire cu 21.C↑i în `src/cam/reliefFinisare.ts` (lemnul se măsoară pe
+  liniile tăiate la zonă).
+- 15.12.2026, la prânz (unirile 253–254 din cloud): **lotul frezelor #171 (documentul v43: modelul din felii, cu urechile,
+  culoarul și laserul pe felii; ocolirea mandrinei; ADR 0393, 0394, 0395), unit în `main`** (sesiunea principală,
+  `unire-1215e`, `2adebe01`, din `31ba5bb4`). Linia frezelor, `d3f0d16fe`, PR-ul #171 închis. Trei runde de recenzie cu
+  recenzenți separați (API-ul la limită): lotul (trei lucruri importante: urechea fixă la 8 mm, prea multe urechi pe o buclă
+  mică, culoarul peste alte insule), reparațiile (unul important: culoarul peste insula proprie, într-o concavitate
+  îngustă), reparațiile acelora (nimic important); ultimele trei diferențe (toleranța culoarului, banda din frezele
+  finisării, ocolirea pe blocurile reliefului, 21.D↑b-4), citite de sesiunea principală. Ciocnirile, doar în DEVLOG și într-o
+  traducere. Porțile: completul liniei 49509009541 și al unirii 49516792188, verzi; pornirea 117,2 kB (cu ușa și cu Atelierul
+  124,2 / 125), totalul 1 177,4 / 1 200. Pe test din 15.12, ~11:10, proba de fum bună. **254** (`f2b758ad`): otrava B08 din
+  `4.A.py`, mutată pe codul lui h-18 (PR-ul #217), și nota din ADR 0395 §7 (programul ocolit iese desfăcut). **Cu v43 în
+  `main`:** zonele trec pe v44, podeaua reliefului urmează pe v45, cotele pornesc §4 pe v46. **La owner:** urechea feliei
+  tăiată la golul dintre insule (felia 21.C↑i, varianta b, recomandată de linie; mișcă mașina, ~1–1½ zile); între timp linia
+  face varianta a (avertismentul cu lemnul rămas, programul octet cu octet).
 - 15.12.2026, dimineața (unirile 250–252 din cloud): **relieful #193 (blocurile de tăieri în IR și programul compact,
   18.1↑h-11…h-16; timpul traseului, h-18), frezele #192 (valorile pe material pe fiecare foaie, 16.A↑g-4; „Dă-i T1” pe
   turații, g-5) și proba măsurii reliefului (19.1↑j-4), unite în `main`** (sesiunea principală). **250** (`dbeebd60`, în
