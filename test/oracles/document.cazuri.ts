@@ -7462,3 +7462,29 @@ export const REFUZATE_V46: readonly RefuzV18[] = [
   rF('CP1 un v45 cu o cotă de poziție pe Y, după o cotă orizontală', docCote46([oriz46(), pozY46()], 45), 'ciocnire', 'foi.0.cote.1', 'ADR 0331 §4: nu e un v45 valid'),
   rF('CP2 un v45 cu o cotă de poziție stricată (fără axă): oricum ar arăta', docCote46([pozX46({ axa: 'z' })], 45), 'ciocnire', 'foi.0.cote.0', 'ADR 0331 §4: oricare i-ar fi forma'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v47 (ADR 0350, „Implementarea (20.1↑k)”): stratul conservativ al reliefului. Un strat poate avea `conservativ: true` (valorile
+// sunt maximul suprafeței pe celulă, ca la un model 3D); altă valoare e o greșeală. Migrarea v46 → v47 schimbă doar numărul; un
+// v46 care are deja `conservativ` pe un strat e ciocnirea. Cazurile pe hârtie, scrise din ADR.
+
+const laV47 = (d: Liber): Liber => cuSchema(d, 47);
+/** Relieful cu stratul `s1` purtând `conservativ` dat, în documentul reliefului (implicit v47). */
+const docCs47 = (conservativ: unknown, schema = 47, strat: Liber = {}): Liber => docRelief28(relief28({ straturi: [strat28({ conservativ, ...strat })] }), {}, schema);
+
+export const VALIDE_V47: readonly CazV18[] = [
+  ...VALIDE_V46.map((c) => ({ nume: `${c.nume} (v47)`, doc: laV47(c.doc) })),
+  { nume: 'CS01 un strat conservativ (ADR 0350, 20.1↑k)', doc: docCs47(true) },
+  { nume: 'CS02 un strat conservativ sub unul obișnuit (câmpul e opțional)', doc: docRelief28(relief28({ straturi: [strat28({ conservativ: true }), strat28({ id: 's2', mod: 'inalt' })] }), {}, 47) },
+  { nume: 'CS03 un strat conservativ cu câmpuri necunoscute (rămân)', doc: docCs47(true, 47, { nume: 'Din model', viitor: 1 }) },
+];
+
+export const REFUZATE_V47: readonly RefuzV18[] = [
+  ...REFUZATE_V46.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v48)', doc: docCs47(true, 48), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('CS0 un v46 cu `conservativ` pe un strat de relief (ciocnirea migrării)', docCs47(true, 46), 'ciocnire', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: nu e un v46 valid'),
+  rF('CS1 un v46 cu `conservativ: false` (tot ciocnirea: v46 nu are câmpul)', docCs47(false, 46), 'ciocnire', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: nu e un v46 valid'),
+  rF('CS2 `conservativ: false`', docCs47(false), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true (lipsa = eșantioane)'),
+  rF('CS3 `conservativ` ca text', docCs47('da'), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true'),
+  rF('CS4 `conservativ: null`', docCs47(null), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true'),
+];

@@ -132,12 +132,15 @@ test('cuStratCopt: harta nouă, fără rețetă, cu restul neatins; aceeași har
   assert.deepEqual(cuStratCopt(f, 's1', D)?.straturi[0], { id: 's1', mod: 'aduna', vizibil: true, dale: D });
   assert.equal(cuStratCopt(f, 's2', C), null);
   assert.equal(cuStratCopt(f, 'sX', D), null);
+  // v47 (ADR 0350, 20.1↑k): o operație coace și stratul conservativ (valorile nu mai sunt maximul pe celulă).
+  const g: FormaRelief = { ...f, straturi: [{ id: 's1', nume: 'Din model', mod: 'aduna', vizibil: true, dale: A, conservativ: true }] };
+  assert.deepEqual(cuStratCopt(g, 's1', D)?.straturi[0], { id: 's1', nume: 'Din model', mod: 'aduna', vizibil: true, dale: D });
 });
 
 /** Documentul cu relieful rotit, cu stratul dat, finisat cu bila Ø4. */
 function doc(dale: string): Document {
   const d = {
-    schema: 46, rev: 0,
+    schema: 47, rev: 0,
     piese: [{
       id: 'p',
       radacina: { tip: 'grup', id: 'g', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, copii: [
