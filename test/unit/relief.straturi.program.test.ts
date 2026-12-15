@@ -13,6 +13,7 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
 import type { Document, ModRelief } from '../../src/model/document.ts';
 import type { Program } from '../../src/ir/ir.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const NX = 40, NY = 40, CEL = 0.5;
@@ -87,7 +88,7 @@ test('modurile: „păstrează înalt” cu o calotă mai mică nu schimbă nimi
   const singur = program(doc([jos]), mare.resurse);
   assert.equal(miscari(program(doc([jos, { id: 's2', mod: 'inalt', vizibil: true, dale: mica.amprenta }]), toate)), miscari(singur));
   const scade = program(doc([jos, { id: 's2', mod: 'scade', vizibil: true, dale: mica.amprenta }]), toate);
-  const zMin = (p: Program): number => Math.min(...p.miscari.flatMap((m) => ('la' in m && m.tip === 'taiere' && m.la.Z !== undefined ? [m.la.Z] : [])));
+  const zMin = (p: Program): number => Math.min(...desfaMiscari(p.miscari).flatMap((m) => ('la' in m && m.tip === 'taiere' && m.la.Z !== undefined ? [m.la.Z] : [])));
   assert.ok(Math.abs(zMin(singur) + 6) < 0.05, `fără scădere: ${zMin(singur)}`);
   assert.ok(Math.abs(zMin(scade) + Math.sqrt(27)) < 0.05, `scade: ${zMin(scade)} față de −√27`);
 });

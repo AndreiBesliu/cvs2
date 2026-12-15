@@ -32,6 +32,7 @@ import { campConservativ, type CampModel } from '../../../src/model3d/camp.ts';
 import { amprentaRetea, cutieRetea } from '../../../src/model3d/retea.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
 import type { ResurseRelief } from '../../../src/relief/resurse.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA = { latime: 90, inaltime: 90, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
@@ -122,7 +123,7 @@ export async function fisierePlaca21(): Promise<{ readonly felia: number; readon
   for (const [k, id] of foi.entries()) {
     const r = await calculeazaExportul(doarFoaia(doc, id), PARAMETRI, resurse);
     if (!r.ok) throw new Error(`placa 21, felia ${k + 1}: ${r.motiv}`);
-    for (const f of r.fisiere) rez.push({ felia: k + 1, nume: cuBaza(f.nume, PARAMETRI.origine, `${BAZA}-felia-${k + 1}`), text: f.text });
+    for (const f of r.fisiere) rez.push({ felia: k + 1, nume: cuBaza(f.nume, PARAMETRI.origine, `${BAZA}-felia-${k + 1}`), text: textProgram(f) });
   }
   return rez;
 }

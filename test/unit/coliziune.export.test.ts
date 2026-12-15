@@ -17,6 +17,7 @@ import { MANDRINA_IMPLICITA, masinaColiziune } from '../../src/model/mandrina.ts
 import { incarca } from '../../src/model/incarcare.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import { docDin, ID } from './ajutor-document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const MASINA = masinaColiziune(MANDRINA_IMPLICITA);
 const P: ParametriExport = { origine: 'stanga-jos', z0: 'sus' };
@@ -59,7 +60,7 @@ test('„Exportă oricum”: aceeași listă trimisă înapoi trece, cu programu
   const fara = await calculeazaExportul(doc, P);
   assert.ok(da.ok && fara.ok);
   if (!da.ok || !fara.ok) return;
-  assert.equal(da.program.text, fara.program.text);
+  assert.equal(textProgram(da.program), textProgram(fara.program));
   // O listă alta (altă lipsă) nu trece: confirmarea e a atingerilor văzute.
   const alta = r.coliziuni.map((c) => ({ ...c, maxima: { ...c.maxima, lipsa: c.maxima.lipsa + 1 } }));
   const nu = await calculeazaExportul(doc, { ...P, masina: MASINA, confirmareColiziuni: alta });

@@ -20,6 +20,7 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
 import { judecaOcolirea } from '../oracles/ocolire.ts';
 import type { GrilaOracol } from '../oracles/simulare.ts';
 import { ID } from './ajutor-document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const MASINA = masinaColiziune(MANDRINA_IMPLICITA);
 const P: ParametriExport = { origine: 'stanga-jos', z0: 'sus' };
@@ -87,17 +88,17 @@ test('„Ocolește (lasă lemn)” pe relief: lista văzută trimisă înapoi ri
   assert.ok(locuri.length > 0, 'locurile ocolite');
   assert.ok(locuri.every((l) => l.operatie === 'p/f' && l.numar === 2 && l.ridicare > 0 && l.parti.includes('mandrina')), JSON.stringify(locuri.slice(0, 2)));
   const max = Math.max(...locuri.map((l) => l.ridicare));
-  const linie = o.program.text.split('\n').find((l) => l.startsWith('(ocolire: '));
+  const linie = textProgram(o.program).split('\n').find((l) => l.startsWith('(ocolire: '));
   const cate = locuri.length === 1 ? '1 loc' : locuri.length % 100 >= 1 && locuri.length % 100 <= 19 ? `${locuri.length} locuri` : `${locuri.length} de locuri`;
   assert.equal(linie, `(ocolire: ${cate}, cel mult ${max.toFixed(3)} mm)`);
   // Programul de azi (fără judecată) față de cel ocolit, pe oracolul independent: totul curat, ridicarea cea mai mare aceeași.
   const azi = await calculeazaExportul(doc, P, resurse);
   assert.ok(azi.ok, azi.ok ? '' : azi.motiv);
   if (!azi.ok) return;
-  assert.ok(!azi.program.text.includes('(ocolire'), 'fără ocolire, antetul de azi');
+  assert.ok(!textProgram(azi.program).includes('(ocolire'), 'fără ocolire, antetul de azi');
   const grila: GrilaOracol = { x0: 0, y0: 0, latime: 100, inaltime: 100, celula: 0.25 };
   const j = judecaOcolirea(grila, [{
-    azi: azi.program.text, ocolit: o.program.text, ansamblu: { scula: { tip: 'bila', diametru: 4 }, lungime: 3 }, pas: 2.5,
+    azi: textProgram(azi.program), ocolit: textProgram(o.program), ansamblu: { scula: { tip: 'bila', diametru: 4 }, lungime: 3 }, pas: 2.5,
   }], MASINA, { tolAtingere: 0.1 });
   assert.deepEqual(j.drum, [], 'drumul');
   assert.deepEqual(j.atingeri.map((a) => [a.parte, a.lipsa]), [], 'atingerile');

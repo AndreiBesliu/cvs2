@@ -11,6 +11,7 @@ import { citesteCadru, stareLucrare } from '../../src/machine/imprimanta/crealit
 import { aplica, IMPRIMANTA_NECUNOSCUTA } from '../../src/machine/imprimanta/driver.ts';
 import { fluxNou, type StareFlux } from '../../src/machine/flux.ts';
 import type { ProgramIncarcat } from '../../src/machine/program.ts';
+import { programDeLinii } from './ajutor-sender.ts';
 import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
 import type { CodControler, StareSesiune } from '../../src/machine/sesiune.ts';
 import { documentNou, type Document } from '../../src/model/document.ts';
@@ -20,7 +21,7 @@ import { documentNou, type Document } from '../../src/model/document.ts';
  * observatorului (durata, rezultatul, formele), treptele și lista albă din înregistrator.
  */
 
-const program = (n: number): ProgramIncarcat => ({ octeti: new Uint8Array(), sha256: '0'.repeat(64), linii: Array.from({ length: n }, () => ({}) as ProgramIncarcat['linii'][number]), wcs: 'G54' });
+const program = (n: number): ProgramIncarcat => programDeLinii(n);
 const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: null, wco: null, buffer: null, avans: null, turatie: null, override: null });
 function sesiune(flux: Partial<StareFlux> = {}, alte: Partial<StareSesiune> = {}): StareSesiune {
   return {

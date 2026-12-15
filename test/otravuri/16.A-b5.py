@@ -64,7 +64,8 @@ o('W10', D, 'origineFund: fund?.origine ?? null,', 'origineFund: null,', 'e2e', 
 o('W11', D, 'origineDop: dop0?.origine ?? null,', 'origineDop: null,', 'e2e', 'rândul nu citește originea dopului din document')
 o('W12', D, 'origineBanda: banda?.freza?.origine ?? null,', 'origineBanda: null,', 'e2e', 'rândul nu citește originea benzii din document')
 o('W13', D, 'org(p.origineFund),', '', 'e2e', 'legarea V-carve-urilor nu ține originea fundului (lucrarea le desparte)')
-o('W14', F, '  const drepte = frezeOferite ? frezeOferite(RAND_DREPT) : [];', '  const drepte = oferite;', 'e2e',
+# W14: ancora mutată pe 12.12 (felia 16.A↑g-4: frezele drepte cer și materialul foii rândului).
+o('W14', F, '  const drepte = frezeOferite ? frezeOferite(RAND_DREPT, material) : [];', '  const drepte = oferite;', 'e2e',
   'frezele în plus primesc frezele tăieturii rândului (în V la V-carve)')
 
 # Tabelul frezelor de rest (auditul exportului, constatarea 9).

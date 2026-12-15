@@ -23,6 +23,7 @@ import type { ParametriExport } from '../../../src/jobs/protocolCam.ts';
 import { VERSIUNE_SCHEMA, type Document } from '../../../src/model/document.ts';
 import { incarca } from '../../../src/model/incarcare.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA = { latime: 300, inaltime: 200, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
@@ -91,7 +92,7 @@ export function documentPlaca10(): Document {
 export async function fisierePlaca10(): Promise<{ readonly nume: string; readonly text: string }[]> {
   const r = await calculeazaExportul(documentPlaca10(), PARAMETRI);
   if (!r.ok) throw new Error(`placa 10: ${r.motiv}`);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: f.text }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: textProgram(f) }));
 }
 
 if (import.meta.main) {

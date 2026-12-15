@@ -203,6 +203,7 @@ export const enExport = {
   'export.freza.varf': 'Tip (mm)',
   'export.freza.varf.titlu': 'The diameter of the flat tip of the V bit (an engraving bit), in mm; 0 = a sharp tip. It must be below the bit diameter.',
   'export.freza.varf-scurt': 'tip {mm} mm',
+  'export.freza.turatie-scurt': 'at {n} rpm',
   'export.directie': 'Line direction',
   'export.rest': 'Rest bits',
   'export.paralel': 'Path',

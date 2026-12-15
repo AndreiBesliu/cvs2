@@ -13,11 +13,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { degrosareRelief, finisareRelief, plafonLiniiDe, type ParametriFinisare, type RezultatFinisare } from '../../src/cam/reliefFinisare.ts';
+import { numarMiscari } from '../../src/ir/blocuri.ts';
 import { PLAFON_LINII as PLAFON_IR, type Miscare } from '../../src/ir/ir.ts';
 import { CONTRACTE } from '../../src/post/contracte/index.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { PLAFON_LINII, posteaza } from '../../src/post/post.ts';
 import { grila, relief, rot, T } from './ajutor-relief-finisare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const C = 0.5;
 const ondulat = (n: number): Float64Array => grila(n, n, C, (x, y) => -2 + 1.5 * Math.sin(x / 4) * Math.cos(y / 5));
@@ -33,7 +35,7 @@ function liniiG1(miscari: Miscare[]): number {
   const r = posteaza({ axe: ['X', 'Y', 'Z'], scula: { numar: 1, nume: 'bila', diametru: 3, forma: { tip: 'bila' } }, turatie: 18000, zSigur: 5, miscari },
     { foaie: { latime: 400, inaltime: 400, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
   if (!r.ok) assert.fail(r.motiv);
-  return r.text.split('\n').filter((l) => l.startsWith('G1')).length;
+  return textProgram(r).split('\n').filter((l) => l.startsWith('G1')).length;
 }
 /** Marginea de jos spusă în motiv („cel puțin N”). */
 const ceaMaiMica = (m: string): number => Number(/cel puțin (\d+)/.exec(m)?.[1] ?? NaN);
@@ -116,7 +118,7 @@ test('punctele mai dese de 0,0015 mm nu intră în margine: verdictul rămâne a
   const n = 120, mic = grila(n, n, 0.001, (x, y) => -0.2 - 0.01 * Math.sin(x * 90) * Math.cos(y * 70));
   const r = finisareRelief(parametri({ reliefuri: [relief(mic, n, n, 0.001, T(0, 0), 0)], pasLateral: 0.05, freza: { fel: 'bila', raza: 0.05 }, plafonLinii: 10 }));
   assert.ok(r.ok, motiv(r));
-  if (r.ok) assert.ok(r.miscari.length > 100);
+  if (r.ok) assert.ok(numarMiscari(r.miscari) > 100);
 });
 
 test('degroșarea are același refuz, cu numele ei', () => {

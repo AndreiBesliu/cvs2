@@ -8,7 +8,7 @@ import type { Limba } from '../i18n/tipuri.ts';
 import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
   PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, propunereNume, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
-  PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
+  PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, TURATIE_IMPLICITA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
   type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
@@ -26,11 +26,11 @@ import { FisaLucruTipar, type FoaieTipar, type PaginaTipar } from './FisaLucruTi
 import { Cartonase, Poza } from './exportPoze.tsx';
 import { FORMATE_EXPORT, type FormatExport, type FormatVectori } from './formatExport.ts';
 import {
-  cuAceeasiFreza, FisaOperatie, ListaBiblioteca, NotaBiblioteca, RAND_DREPT, type ContextFisa, type Greseala, type InapoiNota, type ReparatieT,
+  FisaOperatie, ListaBiblioteca, NotaBiblioteca, RAND_DREPT, type ContextFisa, type Greseala, type InapoiNota, type ReparatieT,
 } from './FisaOperatie.tsx';
 import { FisaFinisare, RandListaFinisare, type ContextFisaRelief, type FinisareExport } from './FisaFinisare.tsx';
 import {
-  campuriReliefGresite, copieRelief, cuFrezaAleasaRelief, cuFrezaPusaInapoiRelief, cuPerechile, cuValorileNoiRelief, frezeRanduriRelief,
+  campuriReliefGresite, copieRelief, cuFrezaAleasaRelief, cuFrezaPusaInapoiRelief, cuPerechile, cuValorileNoiPeToateRelief, cuValorileNoiRelief, frezeRanduriRelief,
   randRelief, reliefCuAceeasiFreza, valoriRelief, type CampRelief, type RandRelief, type ValoriRelief,
 } from './exportRelief.ts';
 import {
@@ -38,9 +38,9 @@ import {
   INTRARI_IMPLICITE, intregInMargini, jocFolosit, laturi, LUNGIME_ZIGZAG_IMPLICITA, margineBuna, MAXIM_REST, PLACUTE_NUMITE, puntiBune,
   RAMPA_IMPLICITA, razaEliceImplicita, restBun, rezervaExplicatii, legaDescrierile, idDescriere, spatiuFolosit, textStrans, UNGHI_COBORARE_IMPLICIT, URECHI_IMPLICITE, type BunRand,
   type CerereExport, type FrezaRestOperatie, type IncrustatieDreaptaOperatie, type Latura, type OperatieExport, type Rand, type RandRest,
-  copieDeReadus, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, frezeRanduri, locuriFreze, numarPentruRand, oferitePentruRest, stareOrigine, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
+  copieDeReadus, cuAceeasiFreza, cuFrezaAleasa, cuFrezaPusaInapoi, cuValorileNoi, cuValorileNoiPeToate, frezeRanduri, numarPentruRand, oferitePentruRest, stareOrigine, type BibliotecaPeFoaie, type BibliotecaRand, type FrezaOferita, type OrigineFreza, type SculaOperatie, type StareExport,
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
-  type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
+  type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, cheieFrezaT, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
   campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand,
   type ValoriOperatie, type HartieRand, type IntrareHartie, type RandBanca, type PlanBancaRand, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
@@ -142,20 +142,21 @@ type Props = {
    */
   readonly onAlegeIncrucisari?: (cheie: string, p: ParametriIncrucisariRand) => void;
   /**
-   * Frezele din „Frezele mele” care merg pe tăietura unui rând (ADR 0300 §4, felia 16.A↑b-3), în ordinea bibliotecii; lipsă =
-   * fără listă (de exemplu, o bibliotecă goală).
+   * Frezele din „Frezele mele” care merg pe tăietura unui rând (ADR 0300 §4, felia 16.A↑b-3), în ordinea bibliotecii, cu setul
+   * materialului foii rândului (`material`, felia 16.A↑g-4); lipsă = fără listă (de exemplu, o bibliotecă goală).
    */
-  readonly frezeOferite?: (r: Pick<Rand, 'tip' | 'latura'>) => readonly FrezaOferita[];
+  readonly frezeOferite?: (r: Pick<Rand, 'tip' | 'latura'>, material: string | null) => readonly FrezaOferita[];
   /**
    * Frezele din „Frezele mele” care merg pe o operație a reliefului (felia 18.1↑d-5, ADR 0316): pe finisare plata, V-ul și bila,
    * pe degroșare doar plata; lipsă = fără listă.
    */
-  readonly frezeRelief?: (fel: 'finisare' | 'degrosare') => readonly FrezaOferita[];
+  readonly frezeRelief?: (fel: 'finisare' | 'degrosare', material: string | null) => readonly FrezaOferita[];
   /**
    * Toate frezele din „Frezele mele” care pot sta pe un rând (ADR 0300 §5, felia 16.A↑b-4; fără bile, ADR 0312 §7), pentru nota
-   * „s-a schimbat în bibliotecă” și recunoaștere; null (sau lipsă) cât biblioteca nu e citită.
+   * „s-a schimbat în bibliotecă” și recunoaștere, pe materialul foii rândului (felia 16.A↑g-4); null (sau lipsă) cât biblioteca
+   * nu e citită.
    */
-  readonly bibliotecaToata?: readonly FrezaOferita[] | null;
+  readonly bibliotecaToata?: BibliotecaPeFoaie | null;
   /**
    * Finisările reliefului de pe foaie (ADR 0312 §7): rânduri doar de citit, la locul lor în ordinea tăierii (se mută în „A mea”,
    * iar Exportă le scrie rangul ca celorlalte); valorile lor se schimbă din secțiunea Tăierea a panoului.
@@ -901,26 +902,27 @@ export function DialogExport(
   const fmtTrecere = new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2 });
   // Frezele rândurilor (ADR 0084): același număr cu două diametre (sau două forme, ADR 0090) ar fi două freze sub același T.
   // Freza se compară după valorile exacte; în motiv apare scrisă după limbă.
-  const scule = new Map<number, Map<string, string>>();
+  // Și turația (recenzia lui 16.A↑g-4): același T cu două turații e refuzat de lucrare, deci tot două freze (`cheieFrezaT`).
+  const sculeBrut = new Map<number, Map<string, { readonly eticheta: string; readonly turatie: number | undefined }>>();
   // Fiecare freză, cu locul ei pe rând (fără loc, a unei finisări): „Dă-i T{n}” caută numărul nou printre ele (28.8↑j).
   const frezeT: FrezaT[] = [];
   const adaugaFreza = (
     n: number, d: number, u: number | null, v: number | null = null, bila = false, loc?: LocFreza, razaColt: number | null = null,
-    profil: readonly (readonly [number, number])[] | null = null,
+    profil: readonly (readonly [number, number])[] | null = null, turatie?: number,
   ): void => {
-    const m = scule.get(n) ?? new Map<string, string>();
+    const m = sculeBrut.get(n) ?? new Map<string, { readonly eticheta: string; readonly turatie: number | undefined }>();
     // Bila (ADR 0312) și toroidala (ADR 0303, cu raza colțului): același diametru cu altă formă e altă freză. ADR 0092: același
     // unghi cu alt vârf e altă freză. Profilul desenat (ADR 0304): altă siluetă e altă freză; aceeași siluetă e cea ținută la
     // 0,0001 mm (`siluetaTinuta`, felia 16.A↑f-6), ca în lucrare.
     const rotunda = bila || razaColt !== null || profil !== null;
-    const cheie = profil !== null ? `${cheieFreza(d, null, null)} profil ${(siluetaTinuta(profil) ?? profil).map(([x, y]) => `${x} ${y}`).join(';')}`
-      : cheieFreza(d, rotunda ? null : u, rotunda ? null : v, bila, bila ? null : razaColt);
+    const cheie = cheieFrezaT(profil !== null ? `${cheieFreza(d, null, null)} profil ${(siluetaTinuta(profil) ?? profil).map(([x, y]) => `${x} ${y}`).join(';')}`
+      : cheieFreza(d, rotunda ? null : u, rotunda ? null : v, bila, bila ? null : razaColt), turatie);
     const varf = u !== null && v !== null && v > 0 ? v : null;
-    m.set(cheie, profil !== null ? `Ø${fmtFreza.format(d)} mm ${t('export.raport.profilata')}` : bila ? `Ø${fmtFreza.format(d)} mm ${t('export.finisare.forma.bila')}`
+    m.set(cheie, { turatie, eticheta: profil !== null ? `Ø${fmtFreza.format(d)} mm ${t('export.raport.profilata')}` : bila ? `Ø${fmtFreza.format(d)} mm ${t('export.finisare.forma.bila')}`
       : razaColt !== null ? `Ø${fmtFreza.format(d)} mm ${t('export.raport.toroidala', { raza: fmtFreza.format(razaColt) })}` : u !== null
       ? `Ø${fmtFreza.format(d)} mm V${fmtFreza.format(u)}°${varf !== null ? ` ${t('export.freza.varf-scurt', { mm: fmtFreza.format(varf) })}` : ''}`
-      : `Ø${fmtFreza.format(d)} mm`);
-    scule.set(n, m);
+      : `Ø${fmtFreza.format(d)} mm` });
+    sculeBrut.set(n, m);
     frezeT.push({ numar: n, cheie, ...(loc ? { loc } : {}) });
   };
   for (const o of operatii) {
@@ -931,20 +933,22 @@ export function DialogExport(
     // Bila și toroidala (felia 16.A↑e-4): forma face parte din freză, ca la V.
     const fr = p ? formaDinRand(p) : null;
     if (n !== null && d !== null) {
+      // Turația: a originii din bibliotecă, altfel cea scrisă de mână (ca `frezeRanduri`, felia 28.8↑p).
+      const turatie = p?.origineScula ? p.origineScula.regim?.turatie : (p ? regimDinRand(p.regimMana)?.turatie : undefined);
       adaugaFreza(n, d, u, p ? citesteNumar(p.varfV) : null, fr?.tip === 'bila', loc('scula'), fr?.tip === 'toroidala' ? fr.raza : null,
-        fr?.tip === 'profil' ? fr.puncte : null);
+        fr?.tip === 'profil' ? fr.puncte : null, turatie);
     }
     // Și freza dreaptă a fundului plat (ADR 0091), cu bifa pusă.
     const nf = (p?.tip === 'vcarve' || p?.tip === 'tesire') && p.fundPlat ? citesteNumar(p.numarSculaFund) : null, df = p ? citesteNumar(p.diametruSculaFund) : null;
-    if (nf !== null && df !== null) adaugaFreza(nf, df, null, null, false, loc('fund'));
+    if (nf !== null && df !== null) adaugaFreza(nf, df, null, null, false, loc('fund'), null, null, p?.origineFund?.regim?.turatie);
     // Și freza dopului cu pereți drepți (ADR 0171, răspunsul 4), cu bifa pusă: același T e aceeași freză și în fișierul dopului.
     const dopPropriu = p?.tip === 'buzunar' && p.incrustatieDreapta && p.frezaDop;
     const nd = dopPropriu ? citesteNumar(p.numarSculaDop) : null, dd = p ? citesteNumar(p.diametruSculaDop) : null;
-    if (nd !== null && dd !== null) adaugaFreza(nd, dd, null, null, false, loc('dop'));
+    if (nd !== null && dd !== null) adaugaFreza(nd, dd, null, null, false, loc('dop'), null, null, p?.origineDop?.regim?.turatie);
     // Și freza decupării dopului cu bandă (ADR 0172), cu bifa ei și cu decuparea: același T e aceeași freză și în fișierul dopului.
     const bandaProprie = p?.tip === 'vcarve' && p.incrustatie && p.jurDop === 'banda' && p.decupareBanda && p.frezaBanda;
     const nb = bandaProprie ? citesteNumar(p.numarSculaBanda) : null, db = p ? citesteNumar(p.diametruSculaBanda) : null;
-    if (nb !== null && db !== null) adaugaFreza(nb, db, null, null, false, loc('banda'));
+    if (nb !== null && db !== null) adaugaFreza(nb, db, null, null, false, loc('banda'), null, null, p?.origineBanda?.regim?.turatie);
     // Și frezele de rest (ADR 0093): ale buzunarului și, cu bifa pusă, ale fundului plat și ale dopului.
     const resturi: ReadonlyArray<readonly ['buzunar' | 'fund' | 'dop', readonly RandRest[]]> = [
       ['buzunar', p?.tip === 'buzunar' ? p.rest : []], ['fund', p?.tip === 'vcarve' && p.fundPlat ? p.restFund : []], ['dop', dopPropriu ? p.restDop : []],
@@ -952,7 +956,7 @@ export function DialogExport(
     for (const [rest, lista] of resturi) {
       lista.forEach((r, k) => {
         const nr = citesteNumar(r.numar), dr = citesteNumar(r.diametru);
-        if (nr !== null && dr !== null) adaugaFreza(nr, dr, null, null, false, loc({ rest, k }));
+        if (nr !== null && dr !== null) adaugaFreza(nr, dr, null, null, false, loc({ rest, k }), null, null, r.origine?.regim?.turatie);
       });
     }
   }
@@ -967,8 +971,14 @@ export function DialogExport(
     // Toroidala (felia 18.1↑e): raza colțului face parte din freză, ca la celelalte rânduri.
     const tor = r.fel === 'finisare' && r.formaScula === 'toroidala' ? citesteNumar(r.razaColt) : null;
     adaugaFreza(n, d, v ? citesteNumar(r.unghiV) : null, v ? citesteNumar(r.varfV) : null, r.fel === 'finisare' && r.formaScula === 'bila',
-      { cheie: f.cheie, unde: 'scula' }, tor);
+      { cheie: f.cheie, unde: 'scula' }, tor, null, r.origineScula?.regim?.turatie);
   }
+  // Eticheta din motiv: cu turația doar unde două freze ale aceluiași T se scriu la fel (aceeași freză, alte turații).
+  const scule = new Map<number, Map<string, string>>([...sculeBrut].map(([n, m]) => {
+    const etichete = [...m.values()].map((x) => x.eticheta);
+    return [n, new Map([...m].map(([k, x]) => [k, etichete.filter((e) => e === x.eticheta).length > 1
+      ? `${x.eticheta} ${t('export.freza.turatie-scurt', { n: fmtMargine.format(x.turatie ?? TURATIE_IMPLICITA) })}` : x.eticheta]))] as const;
+  }));
   const conflict = [...scule].find(([, ds]) => ds.size > 1);
   /** O freză pe numărul ciocnit (felia 28.8↑j): doar câmpurile ei se înroșesc. */
   const ciocnitT = (x: string): boolean => conflict !== undefined && citesteNumar(x) === conflict[0];
@@ -1042,8 +1052,11 @@ export function DialogExport(
   // Și rândurile reliefului văzute (felia 18.1↑d-5): ale foii, sau ale tuturor foilor cu „Toate foile”.
   const cheiReliefVazute = new Set(finisari.map((f) => f.cheie));
   const reliefVazut: Readonly<Record<string, RandRelief>> = Object.fromEntries(finisari.flatMap((f) => ((r) => (r ? [[f.cheie, r] as const] : []))(paramRelief[f.cheie])));
+  // Materialul foii fiecărui rând văzut (felia 16.A↑g-4): biblioteca fiecărui rând e cea pe materialul foii lui.
+  const materialRand = new Map<string, string | null>([...operatii.map((o) => [o.cheie, o.material ?? null] as const), ...finisari.map((f) => [f.cheie, f.material ?? null] as const)]);
+  const bibliotecaRand: BibliotecaRand = (k) => (bibliotecaToata ? bibliotecaToata(materialRand.get(k) ?? null) : null);
   /** „Pe toate (N)” (felia 16.A↑b-4): frezele ferestrei din freza `id` a bibliotecii, diferite de ea, cu cele ale reliefului. */
-  const peToateLa = (id: string): number => cuAceeasiFreza(paramVazut, bibliotecaToata, id) + reliefCuAceeasiFreza(reliefVazut, bibliotecaToata, id);
+  const peToateLa = (id: string): number => cuAceeasiFreza(paramVazut, bibliotecaRand, id) + reliefCuAceeasiFreza(reliefVazut, bibliotecaRand, id);
   const gauraIncrustatie = operatii.some((o) => ((p) => p?.tip === 'buzunar' && p.incrustatieDreapta && p.locasInc === 'gaura')(param[o.cheie]));
   /**
    * Rândul „pe hârtie” (ADR 0291, felia 28.8↑h), cu valorile pe care le primește lucrarea la Exportă: supracursa doar cât e
@@ -1203,24 +1216,10 @@ export function DialogExport(
   };
   const iaValorileNoiPeToate = (f: FrezaOferita): void => {
     schimbat();
+    // Fiecare rând cu freza din biblioteca lui, pe materialul foii lui (felia 16.A↑g-4), nu cu `f`, arătată pe rândul apăsat.
     // Și rândurile reliefului cu aceeași freză din bibliotecă (felia 18.1↑d-5).
-    setParamRelief((v) => {
-      const nou: Record<string, RandRelief> = { ...v };
-      for (const [k, r] of Object.entries(v)) {
-        if (cheiReliefVazute.has(k) && r.origineScula?.biblioteca.id === f.id) nou[k] = { ...r, ...cuValorileNoiRelief(r, f, text) };
-      }
-      return nou;
-    });
-    setParam((v) => {
-      const nou: Record<string, Rand> = { ...v };
-      for (const [k, p] of Object.entries(v)) {
-        if (!cheiVazute.has(k)) continue;
-        let r = p;
-        for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === f.id) r = { ...r, ...cuValorileNoi(r, l.unde, f, text) };
-        nou[k] = r;
-      }
-      return nou;
-    });
+    setParamRelief((v) => cuValorileNoiPeToateRelief(v, cheiReliefVazute, f, bibliotecaRand, text));
+    setParam((v) => cuValorileNoiPeToate(v, cheiVazute, f, bibliotecaRand, text));
   };
   /**
    * „Pune-o înapoi în bibliotecă” (ADR 0300 §5, felia 16.A↑b-6), pe o freză ștearsă: aplicația o pune la loc din copia de pe
@@ -1390,7 +1389,7 @@ export function DialogExport(
     const pre = fel === 'buzunar' ? '' : `${fel}-`;
     const pune = (nou: readonly RandRest[]): void => { schimba(cheie, fel === 'fund' ? { restFund: nou } : fel === 'dop' ? { restDop: nou } : { rest: nou }); };
     const bune = restBun(lista, prima);
-    const drepte = frezeOferite ? frezeOferite(RAND_DREPT) : [];
+    const drepte = frezeOferite ? frezeOferite(RAND_DREPT, materialRand.get(cheie) ?? null) : [];
     const adauga = (): void => {
       // Numerele folosite: freza fiecărui rând, frezele de rest ale buzunarelor și, cu bifa pusă, freza fundului, a dopului și
       // ale lor.
@@ -1409,7 +1408,7 @@ export function DialogExport(
     // doar dacă vreun rând are ce alege (sau o freză din bibliotecă).
     const oferiteRand = lista.map((_, k) => oferitePentruRest(drepte, k === 0 ? prima : lista[k - 1]?.diametru ?? ''));
     const cuBiblioteca = lista.some((r, k) => (oferiteRand[k]?.length ?? 0) > 0 || r.origine);
-    const stari = lista.map((r) => stareOrigine({ unde: 'scula', origine: r.origine ?? null, diametru: r.diametru }, bibliotecaToata));
+    const stari = lista.map((r) => stareOrigine({ unde: 'scula', origine: r.origine ?? null, diametru: r.diametru }, bibliotecaRand(cheie)));
     return (
       <div className="campuri-rest" data-rest={fel === 'buzunar' ? cheie : `${fel}:${cheie}`}>
         {/* La buzunar, „Frezele de rest” e titlul grupului; la fundul plat și la dop, lista își spune numele (auditul exportului, 9). */}

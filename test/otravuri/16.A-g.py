@@ -75,7 +75,8 @@ o('G29', FM, "t('freze.motiv.set', { n: set + 1, text: mic(text) })", "t('freze.
 o('G30', FM, "    materiale: seturiText(f.materiale, ro),", "    materiale: [],", 'e2e', 'editorul nu încarcă seturile frezei salvate')
 # ── În proiect (e2e) ─────────────────────────────────────────────────────────────────────────────────────────────────
 o('G31', PP, "valoriPeMaterial(f, foaie ? materialFoaie(foaie) : null)", "valoriPeMaterial(f, null)", 'e2e', 'Tăierea fără setul foii')
-o('G32', EC, "      const r = valoriPeMaterial(f, eticheta);", "      const r = valoriPeMaterial(f, null);", 'e2e', 'fereastra exportului fără setul foii')
+# G32: ancora mutată pe 12.12 (felia 16.A↑g-4), în `bibliotecaPeMaterial`, de unde fereastra își ia acum biblioteca.
+o('G32', FZ, "      const r = valoriPeMaterial(f, eticheta);", "      const r = valoriPeMaterial(f, null);", 'e2e', 'fereastra exportului fără setul foii')
 o('G33', PP, "      {frezaAleasa && setAles !== null && <p", "      {false && setAles !== null && <p", 'e2e', 'Tăierea fără nota setului')
 o('G34', FO, "    const set = st?.fel === 'la-zi' && origine ?", "    const set = origine ?", 'e2e', 'nota setului și pe o copie rămasă în urmă')
 o('G35', MF, "vc: vc.trim() === '' ? null : numar(vc)", "vc: null", 'e2e', 'calculatorul ignoră Vc')

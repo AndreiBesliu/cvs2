@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ProfilMasina } from '../../src/ir/masina.ts';
 import { PROFIL_GRBL_11H } from '../../src/ir/masini/grbl11h.ts';
-import { estimeazaTimp, type EstimareTimp } from '../../src/sim/timp.ts';
+import { estimeazaTimp, portiune, type EstimareTimp } from '../../src/sim/timp.ts';
 
 /**
  * Estimarea timpului (ADR 0046): valori calculate PE HÂRTIE, din formulele închise ale planificatorului GRBL 1.1h, scrise
@@ -258,14 +258,15 @@ test('porțiunile: fiecare linie în porțiunea ei, suma lor e totalul; pauza la
   const text = linii('(antet)', 'G0 Z5', 'M3 S1000', 'G4 P1', '(op 1)', 'G1 X100 F1200', '(op 2)', 'G1 Y100', '(final)', 'G0 Z10', 'M5');
   const r = ok(estimeazaTimp(text, profil(), [4, 6, 8]));
   assert.equal(r.portiuni.length, 4);
-  const [p0, p1, p2, p3] = r.portiuni;
+  const [p0, p1, p2, p3] = [0, 1, 2, 3].map((k) => portiune(r.portiuni, k));
   assert.ok(p0 && p1 && p2 && p3);
+  assert.equal(portiune(r.portiuni, 4), undefined);
   aproape(p0.pauze, 1, 1e-12, 'pauza e a pornirii');
   aproape(p0.rapide, 5, 1e-9, 'G0 Z5 e al pornirii');
   aproape(p1.taiere, 100, 1e-9, 'op 1');
   aproape(p2.taiere, 100, 1e-9, 'op 2');
   aproape(p3.rapide, 5, 1e-9, 'retragerea e a finalului');
-  const suma = r.portiuni.reduce((s, p) => s + p.secunde, 0);
+  const suma = r.portiuni.secunde.reduce((s, x) => s + x, 0);
   aproape(suma, r.total.secunde, 1e-9, 'suma porțiunilor');
   // Colțul dintre op 1 și op 2 e în timpul blocurilor, nu se pierde: același total ca fără porțiuni.
   aproape(ok(estimeazaTimp(text, profil())).total.secunde, r.total.secunde, 1e-12, 'porțiunile nu schimbă totalul');

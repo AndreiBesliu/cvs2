@@ -11,6 +11,7 @@ import { citesteZip } from '../../src/extensii/zip.ts';
 import type { Document } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
 import { incarca } from '../../src/model/incarcare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { paginiDopuri, paginiFisa, type DateOperatieFisa } from '../../src/ui/fisaLucru.ts';
 import { CAZURI_INCRUSTATIE } from '../oracles/incrustatie.cazuri.ts';
@@ -37,7 +38,7 @@ test('rezumatul fiecărui dop: frezele programului lui, timpul pe operație și 
   const z = dop.rezumat;
   assert.ok(z.ok, z.ok ? '' : z.motiv);
   if (!z.ok) return;
-  assert.deepEqual(z.peScula.map((s) => s.numar).sort((a, b) => a - b), sculeText(dop.program.text));
+  assert.deepEqual(z.peScula.map((s) => s.numar).sort((a, b) => a - b), sculeText(textProgram(dop.program)));
   assert.ok(z.total.secunde > 0);
   const suma = z.peOperatie.reduce((s, o) => s + o.secunde, 0) + z.restul.secunde;
   assert.ok(Math.abs(suma - z.total.secunde) < 1e-6, `${suma} față de ${z.total.secunde}`);

@@ -13,6 +13,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { VERSIUNE_SCHEMA, type Document } from '../../src/model/document.ts';
 import { CAZURI } from '../oracles/incrucisari.cazuri.ts';
 import { judecaProgramul, peHartie, type Cale, type Freza, type OperatieIncrucisari, type Pct } from '../oracles/incrucisari.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -74,7 +75,7 @@ for (const caz of CAZURI) {
     if (!r.ok) assert.fail(`hârtia primește, lucrarea refuză: ${r.motiv}`);
     const e = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus' });
     if (!e.ok) assert.fail(e.motiv);
-    const j = judecaProgramul({ op, text: e.program.text, grila: grila(op), foaie: FOAIE });
+    const j = judecaProgramul({ op, text: textProgram(e.program), grila: grila(op), foaie: FOAIE });
     assert.deepEqual(j.incalcari.map((i) => `[${i.fel}] ${i.mesaj}`), []);
     assert.ok(j.masuri.celuleLinie > 0, 'nicio celulă de pe linii judecată');
   });

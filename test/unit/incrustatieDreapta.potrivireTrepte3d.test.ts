@@ -32,6 +32,7 @@ import { cutieDesen, type PunctO } from '../oracles/incrustatie.ts';
 import type { MasuraTrepte } from '../oracles/incrustatieDreapta.ts';
 import { CAZURI_TREPTE, type CazTrepte } from '../oracles/incrustatieDreapta.trepte.cazuri.ts';
 import { documentTrepte, masoaraTrepte } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const deschis = (d: unknown): Document => {
   const r = incarca(JSON.parse(JSON.stringify(d)));
@@ -43,7 +44,7 @@ const caz = (id: string): CazTrepte => CAZURI_TREPTE.find((x) => x.id === id)!;
 async function oracol(c: CazTrepte, doc: Document): Promise<MasuraTrepte> {
   const r = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
-  return masoaraTrepte(c, r.program.text, r.dopuri[0]!.program.text);
+  return masoaraTrepte(c, textProgram(r.program), textProgram(r.dopuri[0]!.program));
 }
 
 function aplicatie(id: string, doc: Document): PotrivireTrepte {

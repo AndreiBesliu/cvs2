@@ -36,6 +36,7 @@ import { poarta } from '../oracles/poarta.ts';
 import { regiuneDinDocument } from '../oracles/regiune.ts';
 import { citeste, pagina } from './ajutor-svg.ts';
 import { servesteMesajele } from './ajutor-mesaje.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const puncte = (v: readonly Varf[]) => v.map((x) => [+x.p.x.toFixed(9), +x.p.y.toFixed(9), x.s.tip]);
 
@@ -245,11 +246,11 @@ function programSiPoarta(doc: Document, pas: number): { text: string; incalcari:
     asteptareAx: 3, ...(iesire ? { iesireConfirmata: iesire.depasire } : {}),
   });
   assert.ok(p.ok, p.ok ? '' : p.motiv);
-  const incalcari = poarta(p.text, {
+  const incalcari = poarta(textProgram(p), {
     foaie: { latime: stoc.latime, inaltime: stoc.inaltime, grosime: stoc.grosime }, origine: 'stanga-jos', z0: 'sus', diametruScula: 6, pas,
     supracursa: 0, asteptareAx: 3, avansPlonjare: 300, regiune: regiuneDinDocument(doc as unknown as Parameters<typeof regiuneDinDocument>[0]),
   });
-  return { text: p.text, incalcari, miscari: j };
+  return { text: textProgram(p), incalcari, miscari: j };
 }
 
 test('CNC-referinta.svg: valul de 150 mm (stratul GRAVARE, fill none) e O cale deschisă: (160,60) C (210,120) (260,0) → (310,60), în `deschise`', () => {

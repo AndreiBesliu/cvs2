@@ -200,6 +200,7 @@ export const roExport = {
   'export.freza.varf': 'Vârful (mm)',
   'export.freza.varf.titlu': 'Diametrul vârfului plat al frezei în V (freza de gravare), în mm; 0 = vârful ascuțit. Trebuie să fie sub diametrul frezei.',
   'export.freza.varf-scurt': 'vârful de {mm} mm',
+  'export.freza.turatie-scurt': 'la {n} rot/min',
   'export.directie': 'Direcția',
   'export.rest': 'Frezele de rest',
   'export.paralel': 'Traseul',

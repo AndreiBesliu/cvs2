@@ -21,6 +21,7 @@ import { coborariRepeziO, materialSecventaO, pasiDinGcodeO } from '../oracles/re
 import { judeca, type GrilaOracol } from '../oracles/simulare.ts';
 import './limbi.ts';
 import { BLOC, documentOcolire, exportOcolire, FOAIA_O, JGHEAB, LUNGIME, MANDRINA, MASINA, PARAMETRI_O } from '../placi/placa-21/ocolire.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const E = await exportOcolire();
 const [T1, T2] = E.fisiere.map((f) => f.text) as [string, string];
@@ -89,7 +90,7 @@ test('oracolul ocolirii: față de programul fără judecată, nimic nu atinge, 
   const azi = await calculeazaExportul(doc, fara, resurse);
   assert.ok(azi.ok, azi.ok ? '' : azi.motiv);
   if (!azi.ok) return;
-  const [a1, a2] = azi.fisiere.map((f) => f.text) as [string, string];
+  const [a1, a2] = azi.fisiere.map((f) => textProgram(f)) as [string, string];
   assert.ok(!a1.includes('(ocolire') && !a2.includes('(ocolire'), 'fără mașină, antetul de azi');
   const grila: GrilaOracol = { x0: 0, y0: 0, latime: FOAIA_O.latime, inaltime: FOAIA_O.inaltime, celula: 0.25 };
   const j = judecaOcolirea(grila, [

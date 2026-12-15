@@ -123,6 +123,13 @@ export function cheieFreza(d: number, u: number | null, varf: number | null, bil
 }
 
 /**
+ * Identitatea frezei pe T, cu turația (recenzia lui 16.A↑g-4): lucrarea refuză un T cu două turații (ADR 0300 §5), deci aceeași
+ * freză (`cheie`, din `cheieFreza`) cu altă turație e altă freză pe același număr, iar „Dă-i T{n}” apare înainte de Exportă. Fără
+ * turație, freza ia turația lucrării, cum o pune programul.
+ */
+export const cheieFrezaT = (cheie: string, turatie: number | undefined): string => `${cheie} n${String(turatie ?? TURATIE_IMPLICITA)}`;
+
+/**
  * O freză a ferestrei, pentru conflictele de T: numărul, identitatea (`cheieFreza`) și locul ei pe un rând (din felia 18.1↑d-7, și
  * freza unei operații a reliefului, pe locul `scula` al rândului ei); fără loc, o freză pe care „Dă-i T{n}” n-o schimbă.
  */
@@ -764,6 +771,47 @@ export function cuValorileNoi(p: Rand, unde: UndeFreza, f: FrezaOferita, text: (
 }
 
 /**
+ * Biblioteca văzută de rândul cu cheia dată: pe materialul foii lui (ADR 0305 §3, felia 16.A↑g-4; cu „Toate foile”, foile au
+ * materiale diferite); null cât nu e citită.
+ */
+export type BibliotecaRand = (cheie: string) => readonly FrezaOferita[] | null;
+
+/** Biblioteca văzută pe eticheta de material a unei foi (null: foaia fără etichetă), cum o dă aplicația (felia 16.A↑g-4). */
+export type BibliotecaPeFoaie = (material: string | null) => readonly FrezaOferita[];
+
+/**
+ * Câte freze ale ferestrei (pe toate rândurile) vin din freza `id` a bibliotecii și diferă de ea, fiecare față de biblioteca
+ * rândului ei: „Pe toate (N)” le schimbă deodată.
+ */
+export function cuAceeasiFreza(param: Readonly<Record<string, Rand>>, biblioteca: BibliotecaRand, id: string): number {
+  let n = 0;
+  for (const [k, p] of Object.entries(param)) {
+    const b = biblioteca(k);
+    for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === id && stareOrigine(l, b)?.fel === 'schimbata') n++;
+  }
+  return n;
+}
+
+/**
+ * „Ia valorile noi” pe toate locurile rândurilor `chei` cu freza `f` din bibliotecă (ADR 0300 §5): fiecare rând ia freza din
+ * biblioteca lui (pe materialul foii lui, felia 16.A↑g-4), nu copia arătată pe rândul pe care s-a apăsat; fără ea acolo,
+ * `f`. T-ul și pașii rămân; celelalte rânduri, neatinse.
+ */
+export function cuValorileNoiPeToate(
+  param: Readonly<Record<string, Rand>>, chei: ReadonlySet<string>, f: FrezaOferita, biblioteca: BibliotecaRand, text: (x: number) => string = String,
+): Record<string, Rand> {
+  const nou: Record<string, Rand> = { ...param };
+  for (const [k, p] of Object.entries(param)) {
+    if (!chei.has(k)) continue;
+    const fk = biblioteca(k)?.find((x) => x.id === f.id) ?? f;
+    let r = p;
+    for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === f.id) r = { ...r, ...cuValorileNoi(r, l.unde, fk, text) };
+    nou[k] = r;
+  }
+  return nou;
+}
+
+/**
  * Copia unei freze de pe rând, de pus înapoi în bibliotecă (ADR 0300 §5, felia 16.A↑b-6): id-ul și versiunea originii,
  * numele, T-ul, diametrul, forma, valorile de lucru și tăișul, plus pasul pe trecere al rândului și pasul lateral al locului
  * ei (mm; null: de necitit sau fără pas lateral). Aplicația face din ea freza bibliotecii.
@@ -971,6 +1019,11 @@ export type OperatieExport = {
    * cu grosimea ei.
    */
   readonly grosime?: number;
+  /**
+   * Eticheta de material a foii rândului (ADR 0305 §3, felia 16.A↑g-4; lipsă: foaia fără etichetă): frezele din bibliotecă se
+   * oferă rândului cu setul ei. Cu „Toate foile”, a foii lui, nu a foii active.
+   */
+  readonly material?: string;
 };
 
 /**

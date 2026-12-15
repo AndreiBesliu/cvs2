@@ -30,6 +30,7 @@ import { masoaraPotrivireaDreapta, type MasuraDreapta } from '../oracles/incrust
 import { CAZURI_DREAPTA, type CazDreapta, type FrezaPlataCaz } from '../oracles/incrustatieDreapta.cazuri.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentDrept } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const CELULA = 0.05;
@@ -59,7 +60,7 @@ const frezeDopului = (c: CazDreapta): readonly FrezaPlataCaz[] => {
 async function oracol(c: CazDreapta, doc: Document): Promise<MasuraDreapta> {
   const r = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   return masoaraPotrivireaDreapta(
     { text: locas, scule: scule(locas, c.locas) }, { text: dop, scule: scule(dop, frezeDopului(c)) }, c.desen,
     { D: c.D, h: inaltimeDop(c), dop: c.dop, margine: c.margine, celula: CELULA },

@@ -40,6 +40,7 @@ import { amprentaRetea, cutieRetea } from '../../../src/model3d/retea.ts';
 import { citesteStl, scrieStlBinar } from '../../../src/model3d/stl.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
 import type { ResurseRelief } from '../../../src/relief/resurse.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA = { latime: 160, inaltime: 100, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
@@ -177,7 +178,7 @@ export async function fisierePlaca20(): Promise<{ readonly nume: string; readonl
   const { doc, resurse } = await documentPlaca20();
   const r = await calculeazaExportul(doc, PARAMETRI, resurse);
   if (!r.ok) throw new Error(`placa 20: ${r.motiv}`);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: f.text }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: textProgram(f) }));
 }
 
 if (import.meta.main) {

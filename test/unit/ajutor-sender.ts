@@ -6,6 +6,7 @@
 import { EmulatorGrbl } from '../../src/machine/emulator.ts';
 import { pas, type Actiune, type Eveniment, type Faza, type StareFlux } from '../../src/machine/flux.ts';
 import type { Ceas } from '../../src/machine/sesiune.ts';
+import { barieraLinie, costLinie, textLinie, type Bariera, type ProgramIncarcat } from '../../src/machine/program.ts';
 
 export type Programat =
   | { readonly la: number; readonly e: Eveniment }
@@ -71,6 +72,19 @@ export function primitiFaraTimpReal(emu: EmulatorGrbl): string {
 }
 
 export const octeti = (text: string): Uint8Array => Uint8Array.from(text, (c) => c.charCodeAt(0));
+
+/** Liniile unui program încărcat, desfăcute (doar în probe și pe programe mici: în aplicație se citesc pe loc, felia 18.1↑h-16). */
+export function liniiIncarcate(p: ProgramIncarcat): { readonly index: number; readonly text: string; readonly cost: number; readonly bariera: readonly Bariera[] | null }[] {
+  return Array.from({ length: p.numar }, (_, i) => ({ index: i, text: textLinie(p, i), cost: costLinie(p, i), bariera: barieraLinie(p, i) }));
+}
+
+/** Un program de `n` linii „G1 X1”, fără bariere, pentru probele care au nevoie doar de numărul liniilor. */
+export function programDeLinii(n: number, sha256 = '0'.repeat(64)): ProgramIncarcat {
+  const octeti = new Uint8Array(6 * n);
+  const inceputuri = new Uint32Array(n + 1);
+  for (let i = 0; i < n; i++) { octeti.set([71, 49, 32, 88, 49, 10], 6 * i); inceputuri[i + 1] = 6 * (i + 1); }
+  return { octeti, sha256, numar: n, inceputuri, bariere: new Map(), wcs: 'G54' };
+}
 
 /** Un ceas fals: timerele pornesc doar la `avanseaza`, iar între ele se golesc promisiunile (scrierile sesiunii). */
 export class CeasFals implements Ceas {

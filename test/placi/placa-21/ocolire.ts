@@ -30,6 +30,7 @@ import { amprentaRetea, cutieRetea } from '../../../src/model3d/retea.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
 import type { ResurseRelief } from '../../../src/relief/resurse.ts';
 import type { LocOcolit } from '../../../src/sim/ocolire.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA_O = { latime: 80, inaltime: 60, grosime: 18 } as const;
 export const MATERIAL_O = 'MDF 18';
@@ -103,8 +104,8 @@ export async function exportOcolire(): Promise<{
   const o = await calculeazaExportul(doc, { ...PARAMETRI_O, ocolire: r.coliziuni }, resurse);
   if (!o.ok) throw new Error(`placa 21, partea a doua, ocolirea: ${o.motiv}`);
   return {
-    coliziuni: r.coliziuni, ocolite: o.ocolite ?? [], program: o.program.text,
-    fisiere: o.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI_O.origine, BAZA_O), text: f.text })),
+    coliziuni: r.coliziuni, ocolite: o.ocolite ?? [], program: textProgram(o.program),
+    fisiere: o.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI_O.origine, BAZA_O), text: textProgram(f) })),
   };
 }
 

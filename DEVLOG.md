@@ -20949,6 +20949,18 @@ din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe maș
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Linia frezelor: 16.A↑g-4, setul pe material, pe foaia fiecărui rând (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „pornește 16.A↑g-4 pe `wip/16.A-g4-material-foi`, din `main` `39f1e9235`. E o greșeală
+adevărată: un rând de pe fag primește turația și avansul pentru MDF.” (owner-ul, în aceeași zi: „Poti sa pornesti toate
+sesiunile eventual cu ce recomandari au ele”).
+**Started:** 12.12, 10:50. **Completed:** 12.12, 11:40.
+
+- Rândurile ferestrei exportului poartă eticheta foii lor (`material`); `bibliotecaPeMaterial` (o dată pe etichetă), iar
+  listele, nota, „Pe toate (N)” și „Ia valorile noi” pe toate se socotesc pe materialul rândului.
+- Probele întâi: `freza.materialFoi.test.ts` (5), `freze.material.foi.spec.ts` (3; prima, căzută pe codul de dinainte).
+- Otrăvurile `16.A-g4.py`, 14 / 14 și martorul; cinci ancore vechi mutate și prinse din nou. Totalul +0,2 kB.
+
 ## 2026-12-12 — Felia 28.1↑f: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri (ADR 0250) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu ce
@@ -21073,6 +21085,133 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
   prin care otrava ar fi trecut) și jurul reliefului (podeaua).
 - **Mărimea:** neschimbată (nimic în aplicație).
 
+## 2026-12-12 — Linia reliefului: 18.1↑h-11, blocul de tăieri în IR (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). Lanțul din ADR are feliile h-11 … h-14: aceasta e prima.
+**Started:** 12.12, 12:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑j și k). **Completed:** 12.12, 12:45; fără agenți.
+
+- **Blocul** (`src/ir/ir.ts`): felul nou `taieri` (puncte X, Y, Z și avansuri, în `Float64Array`), exact șirul de tăieri cu X, Y,
+  Z. Niciun CAM nu-l scrie încă.
+- **Citirea** (`src/ir/blocuri.ts`): `desfa`, `desfaMiscari`, `numarMiscari`; un bloc stricat dă eroare.
+- **Consumatorii** desfac la intrare (postul și pe scule, ieșirea din foaie, tăișul, simularea, coliziunea, timpii pe mișcare,
+  animația, traseul pe pânză și alegerea pe el). Fără blocuri, același obiect: programele de azi trec neatinse. **Împachetarea**
+  poartă blocul prin tablourile lui, transferate o dată.
+- **Proba întâi** (`ir.blocuri.test.ts`, 9): blocurile le face proba, din sămânță, pe corpusul CAM, pe relieful plăcilor 18 și 19
+  și pe două programe scrise (cu −0; cu o sculă a doua doar din tăieri întregi); fiecare consumator, același rezultat; clona cu
+  transferul, același program.
+- **Otrăvurile:** `18.1h11.py`, 18 / 18, martorul a scăpat. B09 (pe scule, fără desfacere) scăpase întâi: în corpus, nicio parte
+  de sculă nu era doar din blocuri. Proba are acum programul scris cu a doua sculă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +1,0 kB (1 140,1 / 1 200): citirea blocului
+  stă și în workerul CAM, și în al simulării.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-12, relieful scrie blocuri de tăieri (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 … h-14.
+**Started:** 12.12, 13:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑k și h-11). **Completed:** 12.12, 14:40; fără agenți.
+
+- **CAM-ul** (`miscariTreceri`, `src/cam/reliefFinisare.ts`): punctele fiecărei bucăți, într-un bloc `taieri` (numărate întâi,
+  apoi scrise, cu avansul socotit ca înainte). Legăturile, coborârile și rapidele rămân mișcări obișnuite. Pe plăcile 18 și 19,
+  593 de obiecte pentru 28 570 de mișcări și 1 089 pentru 29 661.
+- **Lucrarea:** `ultimaPozitie` (`src/cam/job.ts`) citește ultimul punct al blocului.
+- **Proba întâi** (`relief.blocuri.test.ts`, 6): amprentele programelor desfăcute, luate pe codul de dinainte (17 cazuri, cu
+  plăcile 18 și 19 și două linii „scurt” după relief), aceleași; fiecare bucată e un bloc; pe o rampă, primul punct al blocului
+  sau alte axe ar alege celălalt capăt. Probele vechi care citesc mișcările reliefului (finisarea, degroșarea, modelul 3D,
+  litofania, straturile, desenele exportului, plafonul liniilor) le desfac; pașii dați oracolului 3D refuză un bloc nedesfăcut.
+  Proba lui h-11 ia relieful desfăcut, plus perechea blocurilor scrise de CAM.
+- **Porțile locale:** probele reliefului (83 de fișiere, 600 / 600), probele din browser ale reliefului (36 / 36), tipurile,
+  regulile de import.
+- **Otrăvurile:** `18.1h12.py`, 11 / 13, martorul a scăpat. Două echivalente pe ce poate intra (−0 pe Z: cota liniei iese +0; blocul
+  gol: o bucată are cel puțin două puncte). C10 și C11 (ultima poziție din primul punct, din alte axe) scăpaseră pe placa 19, unde
+  ultima linie e plată (blocul ei are un punct): prinse pe rampă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,1 kB (1 140,2 / 1 200).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-13, consumatorii citesc blocurile pe loc (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (lanțul h-11 … h-14); h-11 și
+h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A treia felie din lanț.
+**Started:** 12.12, 14:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 15:52; fără agenți.
+
+- **Împărțirea:** punctul 4 din lanț, în h-13 (consumatorii fără desfacere), h-14 (postul pe octeți, amprenta cu WebCrypto,
+  descărcarea prin `Blob`) și h-15 (estimarea pe octeți); senderul pe octeți devine h-16 (id-ul unei felii nu poartă literă după
+  cratimă).
+- **Parcurgerea** (`miscariPeRand`, `src/ir/blocuri.ts`): mișcările obișnuite, așa cum sunt; tăierile unui bloc, într-un singur
+  obiect refolosit, cu blocul verificat întâi. O folosesc simularea, coliziunea, animația, traseul pe pânză și alegerea pe el,
+  ieșirea din foaie (desface doar pentru amprentă) și tăișul. Doar postul mai desface (h-14).
+- **Simularea** (`pregatesteProgram`): două treceri, prima numără mutările fiecărui grup, a doua le scrie în tablourile alocate
+  o dată, în aceleași grupuri.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 3 009 001 mișcări în 12 001 obiecte): simularea 1 600 ms și +1 508 MiB → 567 ms și
+  +244 MiB (cât mutările care ies); traseul 859 ms și +586 MiB → 318 ms și +61 MiB.
+- **Proba întâi** (`ir.blocuri.test.ts`): parcurgerea dă exact programul desfăcut, într-un singur obiect străin; un bloc stricat
+  se refuză. Probele din h-11 (fiecare consumator, pe blocuri ca pe programul desfăcut) și ale simulării rămân oracolul.
+- **Porțile locale:** probele consumatorilor (46 de fișiere, 486 / 486), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h13.py`, 22 / 22 (parcurgerea, cele două treceri ale simulării, fiecare consumator), martorul a scăpat.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,3 kB (1 140,7 / 1 200).
+- **Curățenie:** intrarea lui 10.6↑b-2 apăruse de două ori la capătul jurnalului, la o unire a lui `main`; a rămas cea de la locul ei.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-14, postul scrie pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
+raportat.” A doua parte a punctului 4 din lanțul ADR 0324.
+**Started:** 12.12, 15:55, pe `wip/19.1-relief2`. **Completed:** 12.12, 16:49; fără agenți.
+
+- **Scriitorul** (`ScriitorProgram`, `src/post/octeti.ts`): liniile, cu capetele lor, direct în bucăți de octeți (4 KiB … 1 MiB),
+  lipite o dată la capăt; UTF-8 ca înainte, cu `ascii` notat; plafonul liniei în octeți. `textProgram` (textul la cerere, o dată
+  pe tablou) și `primeleLinii`.
+- **Postul:** fără tablou de linii, fără `join`, fără desfacere; tăierile unui bloc se scriu pe loc; pe scule și după bancă, un
+  bloc cu tăieri contează ca tăiere. **Exportul:** octeții din post, amprenta pe ei, fără `text`. Pe firul principal:
+  `inceputDinOcteti` (primele 40 de linii) și `faraComentariiOcteti` (foile identice). Estimarea, încă pe text, în worker (h-15).
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 501 mișcări, GRBL 1.1): 3 722 ms și +447 MiB → 2 098 ms și +123 MiB.
+- **Proba întâi:** `post.amprente.test.ts` (amprentele de pe codul de dinainte: 15 programe, 8 contracte, 5 opțiuni, pe scule),
+  `post.octeti.test.ts` (7), începutul din octeți și comentariile pe octeți (`export.inceput`, `export.foi`). 60 de fișiere de
+  probe iau `textProgram(...)` în locul lui `.text`.
+- **Porțile locale:** probele atinse și ale postului (118 fișiere, 1 045 / 1 045), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h14.py`, 16 / 16 (scriitorul, postul, exportul, începutul, comentariile), martorul a scăpat.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +1,2 kB (1 145,3 / 1 200, cu `main` adus).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-15, estimarea pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
+raportat.” Ultima parte a punctului 4 din lanțul ADR 0324, înaintea senderului (18.1↑h-16).
+**Started:** 12.12, 16:50, pe `wip/19.1-relief2`. **Completed:** 12.12, 17:25; fără agenți.
+
+- **Estimarea** (`estimeazaTimp`, `src/sim/timp.ts`) primește textul sau octeții și citește liniile una câte una (`Linii`, exact
+  ca `split('\n')`), fără tablou de linii; pe octeți, linia ASCII fără decodor, cea cu diacritice prin `TextDecoder`.
+- **Porțiunile pe câmpuri:** patru `Float64Array` și `length`; `portiune(p, k)` dă una ca obiect. **Rezumatul jobului** citește
+  octeții exportului, fără `textProgram`.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 501 mișcări, limitele pe fiecare): 9 173 ms și +294 MiB → 4 941 ms și +108 MiB.
+- **Proba întâi:** `timp.octeti.test.ts` (amprentele estimării de pe codul de dinainte, pe 15 programe, limite și opriri; octeții
+  față de text; textele scrise de mână, cu refuzurile). `timp.test.ts`, adus la `portiune(...)`.
+- **Porțile locale:** estimarea, rezumatul, animația, plăcile, banca, exportul, bazinul CAM (298 / 298), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h15.py`, 10 / 10, martorul a scăpat. T03 (decodarea liniei cu diacritice) scăpase întâi; proba are acum
+  litera cu diacritice în refuz și linia de 79 de caractere utile.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,4 kB (1 145,7 / 1 200).
+- **Orele lui h-13 și h-14**, în fișă și aici, îndreptate după commit-uri (15:52, respectiv 15:55 → 16:49).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-16, senderul pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Pentru h-14 (senderul pe octeți și proba pe emulator la 10 M și 20 M de linii):
+pornește-o când h-13 e gata, nu întreba din nou. Spune-mi întâi doar cât ține proba în CI. Dacă trece de 15 minute pe o felie a
+rapidului, o mutăm în complet.” Punctul 5 din lanțul ADR 0324 (numit h-14 până la renumerotare).
+**Started:** 12.12, 17:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 18:35; fără agenți.
+
+- **Încărcarea** (`incarcaProgram`, `src/machine/program.ts`): octeții, începutul fiecărei linii (`Uint32Array`) și barierele,
+  doar unde sunt; textul unei linii doar până la WCS și pe liniile cu `M` sau `m`. `textLinie`, `costLinie`, `barieraLinie`,
+  citite de flux, de grupul barierelor, de scula la oprire și de montaj.
+- **Emulatorul:** `jurnal: false`, pentru probele de milioane de linii.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 512 linii, 40 MiB): încărcarea 6 115 ms și +181 MiB → 237 ms și +6 MiB.
+- **Proba întâi:** `sender.octeti.test.ts` (încărcarea de dinainte ca martor, în `ajutor-sender-vechi.ts`: 26 de plăci, texte
+  scrise de mână, 3 000 de programe din sămânță). Probele care citeau `program.linii` iau `liniiIncarcate` sau `programDeLinii`.
+- **Proba pe emulator:** `sender.milioane.test.ts`, 1 M în rapid (7,3 s); 10 M (77 s) și 20 M (158 s) doar în complet
+  (`CNCVS2_COMPLET=1`, în `complet.yml`, pe pasul „Nivelul rapid”), după măsura spusă întâi sesiunii principale (~4 minute, la
+  două minute de pragul feliei). Garda, cerută de ea: în CI, fără `FELIA` și fără variabilă, proba cade, nu trece în gol.
+- **Porțile locale:** probele care ating mașina (35 de fișiere, 379 / 379, 2 sărite fără `CNCVS2_COMPLET`), tipurile, regulile
+  de import; 10 M și 20 M, local, verzi.
+- **Otrăvurile:** `18.1h16.py`, 18 / 18, martorul a scăpat; S02 (octetul 0x80) scăpase întâi, proba are acum chiar 0x80.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,2 kB (1 145,9 / 1 200).
+- **Plafonul programului rămâne 2 000 000;** cu punctul 5, lanțul compact din ADR 0324 e întreg.
+
 ## 2026-12-12 — Felia 3.Cg-2: contactul fără prindere, „stă pe” (Model: Claude Opus 5.5, sesiune cloud)
 
 **Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
@@ -21084,6 +21223,34 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
 - **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
 - Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
   mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia reliefului: ADR 0326 propus, plafonul programului după lanțul compact (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Scrie ADR-ul nou al plafonului ca propunere, pe ramura ta, într-un commit doar de
+documente: cifrele din CI; un loc gol pentru măsura owner-ului, cu cele două comenzi de rulat […]; întrebarea plafonului, cu
+recomandarea ta. Plafonul rămâne 2 000 000 până la cuvântul owner-ului. […] Pe lângă asta, nu porni alte felii.”
+**Started:** 12.12, 19:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 19:30; fără agenți, fără cod.
+
+- **ADR 0326:** senderul pe emulator în CI (10 M în 101 s, 20 M în 210 s); costul pe mișcare al fiecărui consumator, după lanț,
+  măsurat în container și socotit la 10,6 M, 12 M și 20 M; vârful workerului CAM (~2,2 GiB la 12 M); locul gol pentru măsura
+  owner-ului; întrebarea: a) 2 M, b) 12 M (recomandat, cu condiția măsurii din browser), c) 20 M. Firul senderului (~400 de linii
+  pe secundă la 115 200 baud), spus ca risc, nedecis aici.
+- Indexul ADR și nota liniei, la zi. Plafonul rămâne 2 000 000.
+
+## 2026-12-12 — Linia reliefului: ADR 0326 acceptat (b, 12 M, cu condiția) și răspunsurile plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „owner-ul a răspuns „mergem cu recomandarile tale” […]. ADR 0326: b), 12 000 000, cu
+condiția din recomandare. […] Treci ADR-ul ca acceptat, cu citatul, într-un commit doar de documente. […] Placa 19: „a, a”.
+Podeaua „Relief 3D” stă la planul zero, iar materialul e MDF, cu martorul C. […] Nu porni alte felii.”
+**Started:** 12.12, 20:52, pe `wip/19.1-relief2`. **Completed:** 12.12, 21:05; fără agenți, fără cod.
+
+- **ADR 0326 acceptat:** b) 12 000 000, cu condiția măsurii din browser (× 6 sub ~3 GiB pe worker). În cod rămâne 2 000 000 până
+  când lanțul h-11 … h-16 e în `main` și pe test, owner-ul a completat tabelele de măsură și condiția e îndeplinită; abia atunci
+  felia 18.1↑h-17. Indexul ADR, la zi; rândul măsurii, în fișa etapei 3, la owner.
+- **Placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Scrise în fișa plăcii, în ADR 0325 și în
+  rândul owner-ului. Schimbarea implicitului rolului e o felie separată, nepornită.
+- Completul pe `8fcc53c3` (49004259584), verde: unit 12 637 (12 625 trec, 12 sărite pe Linux), e2e 1 367 / 1 367 și edge-timp
+  5 / 5, funcțiile pe emulatoare 223 / 223, paginile 82 / 82; 10 M în 58 s, 20 M în 122 s.
 
 ## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
 
@@ -21520,6 +21687,19 @@ ele”).
   unirii 227 dedesubt; pe test după publicare.
 - **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
 
+## 2026-12-14 — 16.A↑g-5: recenzia lui 16.A↑g-4 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** recenzia lui #192 (`bfa49241a`), dată mai departe de sesiunea principală: „Repară 1, 3 și 4 (și 2, în ADR) cu
+proba întâi, odată cu aducerea de mâine. #192 intră după.”
+**Started:** 14.12, 22:55. **Completed:** 14.12, 23:25 (local; împins mâine dimineață, cu `main`).
+
+- **(1)** conflictul de T din fereastra exportului ține și turația (`cheieFrezaT`, ca lucrarea, ADR 0300 §5): o piesă pusă pe
+  două foi cu materiale diferite, cu setul altei foi luat prin „Ia valorile noi”, nu mai lasă un T cu două turații până la
+  Exportă: „T{n} are două freze”, „Dă-i T{n}”, Exportă oprit. În motiv, două freze scrise la fel își spun turația.
+- **(3)** proba materialului pe rândurile reliefului (o foaie de MDF: degroșarea pornește axul la 20 000).
+- **(4)** ADR 0305: starea și §3; **(2)** ce înseamnă un T cu „Toate foile”, scris în ADR.
+- Probele întâi: `export.conflictT.test.ts` (cheia), `freze.material.foi.spec.ts` (+2). Otrăvurile `16.A-g5.py` 5 / 5.
+
 ## 2026-12-14 — ADR 0347 la zi și felia 3.Ye: pinioanele de 14 dinți la macaraua pe șenile (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12), dat mai departe de sesiunea principală: „3.Cg-4 rămâne așa,
@@ -21575,6 +21755,27 @@ aceeași felie sau scrise ca „rămase” în ADR. Fă-le odată cu aducerea lu
   nejudecate după un capăt ridicat (azi neatinsă: orice operație de relief se încheie ridicând freza), cu proba întâi;
   comentariile despre L_p spun „margine de sus”. Otrăvurile `21.D-b2.py`: 3 / 3, plus martorul (G03 prinsă după proba
   nouă; G02, practic echivalentă, scoasă).
+
+## 2026-12-14 — Linia reliefului: 18.1↑h-18, timpul de lângă traseu nu mai golește programul (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu recenzia lui #193 (`061ac4ff6`, ADR 0324 și 0326): „Repară 1 cu proba întâi, ca o felie
+(18.1↑h-16a sau numele tău), odată cu aducerea lui `main` de mâine. #193 intră după reparație.”
+**Started:** 14.12, 20:18. **Completed:** 14.12, 20:33.
+
+- **Greșeala** (confirmată de recenzent prin rulare): pe firul principal, `timpInBazin` transfera și blocurile de tăieri ale
+  programului traseului, ținut mai departe de aplicație. După primul calcul al timpului, traseul reliefului dispărea la altă
+  treaptă de zoom, clicul nu mai alegea piesa, animația rula fără finisare și degroșare, iar al doilea timp dădea
+  `DataCloneError`. G-code-ul n-a fost atins.
+- **Reparația:** cererea `timp` transferă doar tablourile împachetării (`transferabileImpachetare`), iar blocurile pleacă prin
+  copie. Drumul worker → fir principal rămâne cu transferul întreg.
+- **Numele:** 18.1↑h-18. Id-urile feliilor primesc după cratimă doar cifre, iar h-17 e felia plafonului (ADR 0326).
+- **Probele întâi, roșii pe codul de dinainte:** `timp.firPrincipal.test.ts` (placa 19, prin granița workerului: blocurile,
+  desenul, clicul, animația, al doilea timp) și `relief.traseu.spec.ts` (în Edge: 91 de vârfuri pe codul de dinainte, nu
+  peste 1 000).
+- **Otrăvurile:** `18.1h18.py`, 5 / 5, martorul a scăpat.
+- **ADR 0326** (al doilea punct al recenziei): amprenta ieșirii din foaie face `JSON.stringify` pe tot programul, 83,1 caractere
+  pe mișcare, deci peste ~6,4 M de mișcări care ies din foaie cade cu `RangeError`. E pusă ca prim punct al feliei h-17,
+  înaintea plafonului.
 
 ## 2026-12-14 — Sesiunea principală: unirile 229–231 (Model: Claude Opus 5.5)
 

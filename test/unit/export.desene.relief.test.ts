@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { degrosareRelief, finisareRelief, type ReliefCam } from '../../src/cam/reliefFinisare.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { liniiReliefDesen, treceriPodeaRelief } from '../../src/ui/exportDeseneCalcul.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 
 const T = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 /** Un relief plan, la `z` (mm, sub fața plăcii negativ), de `n × n` celule de `c` mm. */
@@ -19,7 +20,7 @@ const baza = { unghi: 0, nealiniat: false, margine: 'perete' as const, zSigur: 5
 function niveluri(m: readonly Miscare[]): number[] {
   let z = 5;
   const v = new Set<number>();
-  for (const x of m) {
+  for (const x of desfaMiscari(m)) {
     if (!('la' in x)) continue;
     if (x.tip !== 'taiere') { if (x.la.Z !== undefined) z = x.la.Z; continue; }
     const zn = x.la.Z ?? z;

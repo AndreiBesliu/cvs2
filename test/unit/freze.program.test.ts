@@ -20,6 +20,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { CAZURI_INCRUSTATIE } from '../oracles/incrustatie.cazuri.ts';
 import { CAZURI_DREAPTA } from '../oracles/incrustatieDreapta.cazuri.ts';
 import { documentCaz, documentDrept } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -206,10 +207,10 @@ test('estimarea timpului urmează avansul frezei; G-code-ul scrie turația și a
   assert.ok(azi.ok && lent.ok);
   assert.ok(azi.rezumat.ok && lent.rezumat.ok);
   assert.ok(lent.rezumat.total.secunde > azi.rezumat.total.secunde * 1.5, `${lent.rezumat.total.secunde} s față de ${azi.rezumat.total.secunde} s`);
-  assert.match(lent.program.text, /^M3 S24000$/m);
-  assert.match(lent.program.text, / F250\.0$/m);
-  assert.match(lent.program.text, /^G1 Z-3\.000 F100\.0$/m);
-  assert.doesNotMatch(lent.program.text, /F1000\.0|F300\.0|S18000/);
+  assert.match(textProgram(lent.program), /^M3 S24000$/m);
+  assert.match(textProgram(lent.program), / F250\.0$/m);
+  assert.match(textProgram(lent.program), /^G1 Z-3\.000 F100\.0$/m);
+  assert.doesNotMatch(textProgram(lent.program), /F1000\.0|F300\.0|S18000/);
 });
 
 // ── Tăișul ──────────────────────────────────────────────────────────────────────────────────────

@@ -7,6 +7,7 @@ import { posteaza } from '../../src/post/post.ts';
 import { rezumatJob, timpProgram } from '../../src/jobs/rezumat.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { documentPlaca02, programPlaca02, SCULA } from '../placi/placa-02/genereaza.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 /** Rezumatul jobului (ADR 0046): secțiunile postului, împărțirea pe operații, profilul mașinii din `$$`. */
 
@@ -38,7 +39,7 @@ test('secțiunile postului: linia comentariului fiecărei etichete cu element sa
   const r = posteaza(program(miscari), MONTAJ, GRBL_11, { asteptareAx: 3 });
   assert.ok(r.ok);
   if (!r.ok) return;
-  const linii = r.text.split('\n');
+  const linii = textProgram(r).split('\n');
   assert.equal(r.sectiuni.length, 3);
   const [a, b, fin] = r.sectiuni;
   assert.ok(a && b && fin);
@@ -52,7 +53,7 @@ test('secțiunile postului: linia comentariului fiecărei etichete cu element sa
   const fara = posteaza(program(miscari.map((m) => (m.tip === 'eticheta' ? { tip: 'eticheta', text: m.text } : m))), MONTAJ, GRBL_11, { asteptareAx: 3 });
   assert.ok(fara.ok);
   if (fara.ok) {
-    assert.equal(fara.text, r.text);
+    assert.equal(textProgram(fara), textProgram(r));
     assert.deepEqual(fara.sectiuni, [{ linie: fin.linie }]);
   }
 });
@@ -180,7 +181,7 @@ test('rezumatul pe scule (ADR 0084): fiecare secțiune la scula montată atunci;
   if (!r.ok) return;
   // Secțiunea de după schimbare poartă scula nouă și începe după linia `T2 M6`.
   const k = r.sectiuni.findIndex((s) => s.scula === 2);
-  assert.equal(r.text.split('\n')[(r.sectiuni[k]?.linie ?? 0) - 1], 'T2 M6');
+  assert.equal(textProgram(r).split('\n')[(r.sectiuni[k]?.linie ?? 0) - 1], 'T2 M6');
   const z = rezumatJob(r, [program(miscari).scula, T2], undefined);
   assert.ok(z.ok);
   if (!z.ok) return;
@@ -203,12 +204,12 @@ test('fișierele separate în calculul exportului: câte unul pe freză, `progra
   if (!unu.ok || !doua.ok) return;
   assert.equal(unu.fisiere.length, 1);
   assert.equal(unu.fisiere[0]?.scula, null);
-  assert.ok(unu.program.text.includes(' M6\n'));
+  assert.ok(textProgram(unu.program).includes(' M6\n'));
   // Pe placa 2, piesa întâi cu T2: interioarele T2, T1, apoi exterioarele T1 (montată), T2: două schimbări, trei fișiere, în ordine.
   assert.equal(unu.rezumat.ok && unu.rezumat.opriri, 2);
   assert.deepEqual(doua.fisiere.map((f) => f.scula?.numar), [2, 1, 2]);
   assert.equal(doua.program, doua.fisiere[0]);
-  assert.ok(doua.fisiere.every((f) => !f.text.includes('M6')));
+  assert.ok(doua.fisiere.every((f) => !textProgram(f).includes('M6')));
   assert.ok(unu.rezumat.ok && doua.rezumat.ok);
   if (!unu.rezumat.ok || !doua.rezumat.ok) return;
   assert.equal(doua.rezumat.opriri, 0);

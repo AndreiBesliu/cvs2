@@ -244,6 +244,33 @@ export function valoriPeMaterial<F extends FrezaFaraNume>(f: F, eticheta: string
   return { freza: { ...f, turatie: s.turatie, avans: s.avans, plonjare: s.plonjare, pas: s.pas, pasLateral: s.pasLateral }, set: s.material };
 }
 
+/** Biblioteca văzută pe un material: frezele cu valorile setului potrivit și numele setului folosit, după id-ul frezei. */
+export type BibliotecaPeMaterial<F> = { readonly freze: readonly F[]; readonly seturi: ReadonlyMap<string, string> };
+
+/**
+ * Biblioteca văzută pe materialul unei foi (ADR 0305 §3, felia 16.A↑g-4): pentru o etichetă, `valoriPeMaterial` pe fiecare
+ * freză, socotit o singură dată pe etichetă (aceeași etichetă, același obiect). Cu „Toate foile”, rândul unei foi o vede cu
+ * eticheta foii lui, nu a foii active; pe o singură etichetă, e chiar socoteala de dinainte.
+ */
+export function bibliotecaPeMaterial<F extends FrezaFaraNume & { readonly id: string }>(
+  freze: readonly F[],
+): (eticheta: string | null) => BibliotecaPeMaterial<F> {
+  const gata = new Map<string | null, BibliotecaPeMaterial<F>>();
+  return (eticheta) => {
+    const g = gata.get(eticheta);
+    if (g) return g;
+    const lista: F[] = [], seturi = new Map<string, string>();
+    for (const f of freze) {
+      const r = valoriPeMaterial(f, eticheta);
+      lista.push(r.freza);
+      if (r.set !== null) seturi.set(f.id, r.set);
+    }
+    const b = { freze: lista, seturi };
+    gata.set(eticheta, b);
+    return b;
+  };
+}
+
 /** Numele, pentru unicitate: fără spațiile de la capete și dublate, cu literele compuse unite, fără deosebire de majuscule. */
 export function cheieNume(nume: string): string {
   return nume.normalize('NFC').trim().replace(/\s+/gu, ' ').toLocaleLowerCase('ro');

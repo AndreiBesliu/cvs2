@@ -29,6 +29,7 @@ import { CAZURI_POARTA_CALE } from '../oracles/poarta-cale.cazuri.ts';
 import { citesteBuzunarele, judecaBuzunarele, type DocumentOracol } from '../oracles/buzunar.ts';
 import type { DocV8O } from '../oracles/document.ts';
 import type { Document } from '../../src/model/document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 test('pe hârtie: centrul mută XY0 la jumătatea foii; colțurile rămân cum erau; lista are colțurile, apoi centrul', () => {
   const foaie = { latime: 600, inaltime: 400, grosime: 18 };
@@ -100,7 +101,7 @@ test('corpusul CAM: cu centrul, fiecare fișier e cel al colțului mutat cu jum�
       rp.fisiere.forEach((f, i) => {
         const g = rc.fisiere[i]!;
         assert.equal(g.nume, f.nume.replace(`cncvs2-${p.origine}`, 'cncvs2-centru'), `${cine}: numele fișierului ${i + 1}`);
-        cuvinte += comparaCuCentrul(f.text, g.text, p, L, H, `${cine}/${f.nume}`);
+        cuvinte += comparaCuCentrul(textProgram(f), textProgram(g), p, L, H, `${cine}/${f.nume}`);
         fisiere++;
       });
     }
@@ -137,7 +138,7 @@ test('buzunarele: oracolul, cu montajul centrului, nu găsește nimic; citit din
     const p = caz.parametri[0]!;
     const r = await calculeazaExport(caz.doc, { ...p, origine: 'centru' });
     if (!r.ok) continue;
-    const program = r.fisiere.map((f) => f.text);
+    const program = r.fisiere.map((f) => textProgram(f));
     const v = judecaBuzunarele({ document: oracol(caz.doc), program, montaj: { origine: 'centru', z0: p.z0 } });
     assert.deepEqual(v.refuz, [], `${caz.id}: oracolul refuză`);
     assert.deepEqual(v.probleme.map((x) => `${x.fel} ${x.buzunar}: ${x.mesaj}`), [], `${caz.id}: problemele oracolului`);
@@ -155,8 +156,8 @@ test('antetul spune „origine centru”, senderul îl citește, numele fișiere
   if (!r.ok) return;
   const f = r.fisiere[0]!;
   assert.equal(f.nume, 'cncvs2-centru.nc');
-  assert.match(f.text, /^\(origine centru, Z0 sus, foaia 300\.000 x 200\.000 x 18\.000 mm\)$/m);
-  const inc = await incarcaProgram(new TextEncoder().encode(f.text), { sursa: 'export' });
+  assert.match(textProgram(f), /^\(origine centru, Z0 sus, foaia 300\.000 x 200\.000 x 18\.000 mm\)$/m);
+  const inc = await incarcaProgram(new TextEncoder().encode(textProgram(f)), { sursa: 'export' });
   assert.ok(inc.ok);
   if (!inc.ok) return;
   assert.deepEqual(montajDeclarat(inc.program), { origine: 'centru', z0: 'sus' });
@@ -165,9 +166,9 @@ test('antetul spune „origine centru”, senderul îl citește, numele fișiere
   assert.equal(numeFisierDop('cncvs2-centru-2-T3.nc', 1, false), 'cncvs2-centru-dop-2-2-T3.nc');
   assert.equal(numeFisierDop('cncvs2-stanga-jos-2-T3.nc', 0, false), 'cncvs2-stanga-jos-dop-1-2-T3.nc');
   // Coordonatele negative (jumătatea din stânga și cea de jos) trec prin sender și prin GRBL ca oricare altele.
-  assert.match(f.text, /X-\d/);
-  assert.match(f.text, /Y-\d/);
-  const l = f.text.slice(0, -1).split('\n');
+  assert.match(textProgram(f), /X-\d/);
+  assert.match(textProgram(f), /Y-\d/);
+  const l = textProgram(f).slice(0, -1).split('\n');
   const e = new EmulatorGrbl();
   const flux = ruleazaFlux(l, e, { pasMs: 5 });
   assert.equal(flux.blocat, false);
