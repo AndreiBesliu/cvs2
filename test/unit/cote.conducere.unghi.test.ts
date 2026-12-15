@@ -145,6 +145,8 @@ test('refuzurile unghiului: valoarea în afara (0, 180), aceeași formă pe ambe
   // Toate pe aceeași formă: rotirea ar lua și latura întâi.
   assert.deepEqual(judeca(doc, unghi([varf('i1', 0), varf('i1', 1), varf('i1', 1), varf('i1', 2)]), 45), { fel: 'refuz', motiv: 'aceeasi' });
   assert.deepEqual(judeca(doc, unghi([varf('i1', 0), varf('i1', 1), varf('i1', 3)]), 45), { fel: 'refuz', motiv: 'aceeasi' });
+  // Patru puncte: latura întâi pleacă de pe forma laturii a doua (i3), deci rotirea ar lua-o și pe ea.
+  assert.deepEqual(judeca(doc, unghi([varf('i3', 2), varf('i1', 1), varf('i3', 0), varf('i3', 1)]), 45), { fel: 'refuz', motiv: 'aceeasi' });
   // Latura a doua cu capetele pe două forme: nu se știe ce să se rotească.
   assert.deepEqual(judeca(doc, unghi([varf('i1', 0), varf('i1', 1), varf('i3', 0), centru]), 45), { fel: 'refuz', motiv: 'aceeasi' });
   // Un punct liber sau dezlegat.
