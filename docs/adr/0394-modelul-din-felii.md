@@ -129,6 +129,8 @@ copiate.
 | 21.C↑f | Urechea conturului cel puțin Ø + 2 (recenzia lotului, 1): cu o plată peste Ø6, fiecare felie era refuzată la export |
 | 21.C↑g | Pe o buclă mică a conturului, câte urechi încap (recenzia lotului, 2): vârful unui con făcea foaia neexportabilă |
 | 21.C↑h | Culoarul urechii se oprește înaintea altei insule a feliei (recenzia lotului, 3): lăsa lemn peste ea, împotriva umărului promis |
+| 21.C↑h-2 | Culoarul se oprește în fanta îngustă a insulei urechii (recenzia reparațiilor, 1): trecea prin brațul opus până la L |
+| 21.C↑h-3 | Culoarul ține banda frezei, nu ia alt profil al aceluiași contur drept insulă și se spune când se oprește (recenzia reparațiilor, 3–5) |
 | 21.C↑c-5 | Rămas: suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul intră în `main` |
 
 ### Implementarea
@@ -304,6 +306,29 @@ copiate.
   - **Mărunțișurile:** (4) măsura reliefului pe felie rămâne felia 21.C↑c-5, după lot (spusă de sesiunea principală); (5) §2
     precizat mai sus, iar nota din panou spune acum că conturul nu se reface după o schimbare a modelului; (6) doar urechile
     „alese pe desen” se ocolesc: cu alte locuri, exportul avertizează o dată pe tăietură (`urechiFeliei`, `src/cam/job.ts`).
+- **Recenzia reparațiilor** (15.12, recenzentul separat al sesiunii principale, pe `49777408`): un lucru important și patru
+  mărunțișuri la culoar (al doilea, la gardă, e în ADR 0395).
+  - **21.C↑h-2:** într-o fantă a insulei urechii mai îngustă decât 2 · raza + pas, discul nu ieșea niciodată din insulă, deci
+    verificarea de după ieșire nu pornea, iar culoarul trecea prin brațul opus până la L (de la 6 la 15,25 mm la Ø6, până la
+    23,25 mm la Ø10, de pildă între degetele unei mâini). Acum, înainte de ieșire, culoarul se oprește când distanța discului la
+    insula urechii începe să scadă: pe tot culoarul dinaintea ieșirii, discul nu intră în insula urechii mai adânc decât discul
+    urechii. Între brațe paralele distanța rămâne aceeași, deci un culoar de-a lungul fantei iese pe gura ei, ca înainte.
+    Probele întâi (`culoarFelie.test.ts`: fanta de 10 la Ø6 și de 20 la Ø10, roșii pe codul de dinainte cu 300 și 400 în loc de
+    2 și 5). Otrăvurile `21.C-h2.py`: 3 / 3 (K04, practic echivalentă, scoasă).
+  - **21.C↑h-3:** (3) insulele de ocolit scot acum toate contururile aceluiași element (`idLume`), nu doar tăietura urechii: cu
+    încă un profil exterior pe același contur, conturul propriu intra printre celelalte, iar culoarele ieșeau 0. (4) Un culoar
+    oprit înainte de foaia întreagă (lângă altă insulă sau într-o fantă a piesei) se spune o dată pe tăietură: urechea ține piesa
+    de o fâșie înconjurată de piele. (5) Măsurat întâi, cu simularea, pe cupola cu inel: degroșarea și finisarea țin freza sus
+    cât vârful ei e la cel mult raza ei de culoar, deci cu discul oprit la jumătate de pas de cealaltă insulă rămâneau până la
+    0,52 mm de lemn peste model, pe o fâșie de ~1,75 mm (bila Ø6). Oprirea ține acum și o **bandă**: raza celei mai mari freze a
+    reliefului de pe piesă, aceeași pentru toate operațiile, ca degroșarea și finisarea să aibă același culoar; pragul ei ține și
+    de insula urechii. Pe inel, de la o jumătate de celulă de margine, nu mai rămâne nimic (sub 0,001 mm); în trecerea grilei
+    (celula 0,5), piciorul peretelui se schimbă cu cel mult 0,1 mm, sub fața inelului (degroșarea ridicată lângă inel, peste
+    piele). Pe o margine înclinată, freza atinge suprafața și la o rază de centrul ei; măsurat pe un inel cu marginea înclinată
+    pe 1, 1,5, 3 și 6 mm, tot nimic, fiindcă lângă margine modelul e jos, iar ridicarea frezei ajunge acolo sub el. Adaosul
+    degroșării nu intră în bandă: o poziție ridicată a frezei plate e acoperită de vecinele ei neridicate (otrava care îl scotea
+    a scăpat, deci a ieșit din cod). Placa 21, octet cu octet (o singură insulă pe felie, convexă). Probele întâi
+    (`felii.urechi.test.ts`). Otrăvurile `21.C-h3.py`: 6 / 6.
 
 ## Întrebările (cu recomandarea în față)
 

@@ -21759,3 +21759,15 @@ următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-
   `main` și pe test. Liniile tăierii și aranjamentelor, anunțate.
 - **249:** 28.1↑s–u în `main` (`b1dc8904`), cu completul verde; publicarea, pornită.
 
+
+## 2026-12-15 — Linia frezelor: reparațiile recenziei reparațiilor lotului (21.C↑h-2, 21.D↑b-3, 21.C↑h-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** constatările recenziei reparațiilor lotului, trimise de sesiunea principală (15.12, 09:39): „Fă 1, apoi 2 și 3,
+câte un commit, cu proba întâi și otrăvurile. 4 și 5 le pui în același lot, dacă sunt mici”. **Started:** 15.12, 09:40, pe
+`wip/16.B-etapa16`. **Completed:** 15.12, 10:07.
+
+- **21.C↑h-2 (1, important):** culoarul se oprește în fanta îngustă a insulei urechii (distanța care scade, înainte de ieșire).
+  Otrăvurile `21.C-h2.py` 3 / 3 (K04, echivalentă, scoasă).
+- **21.D↑b-3 (2):** garda ocolirii, doar sub față; deasupra, legătura coboară prin aer. Otrăvurile `21.D-b3.py` 3 / 3.
+- **21.C↑h-3 (3–5):** același element nu e altă insulă; culoarul oprit, spus o dată pe tăietură; banda frezei în oprire, după
+  măsura cu simularea (0,52 mm de lemn peste marginea celeilalte insule). Placa 21, octet cu octet.

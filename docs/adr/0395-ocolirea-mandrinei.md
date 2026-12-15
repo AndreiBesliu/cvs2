@@ -113,6 +113,7 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
 | 21.D↑c | În export: „Ocolește (lasă lemn)” în verdict, workerul, antetul, lista din Rezultat, simularea programului ocolit, manualul, e2e | da: proba pe mașină, întâi în aer |
 | 21.D↑d | Partea ocolirii pe o placă: o vale îngustă tăiată cu o freză scoasă scurt, cu lemnul lăsat prezis de oracolul simulării și măsurat | da |
 | 21.D↑b-2 | Recenzia lotului (a doua jumătate): garda coborârii nejudecate după un capăt ridicat; L_p, margine de sus (comentariile și nota) | nu (doar programe în probe) |
+| 21.D↑b-3 | Recenzia reparațiilor (2): garda doar sub față; deasupra, legătura coboară prin aer la față | nu (doar programe în probe) |
 
 ### Implementarea
 
@@ -147,7 +148,11 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
       judecata coliziunii și a pasului, iar o atingere ar ieși pe eticheta ei (poate una 2D, confirmabilă). Azi nu se întâmplă:
       orice operație de relief se încheie ridicând freza. Garda (recenzia lotului, 14.12) o refuză cu motiv, ca un CAM viitor
       care n-ar ridica să nu treacă nejudecat; o operație care începe ridicând freza din același loc trece. Proba în
-      `ocolire.test.ts`; otrăvurile `21.D-b2.py`.
+      `ocolire.test.ts`; otrăvurile `21.D-b2.py`. Garda e doar sub față (z < 0, felia 21.D↑b-3, recenzia reparațiilor din
+      15.12): ultima bucată a unei urcări din lemn până la față se ridică întreagă (ridicarea se socotește pe capătul ei de
+      jos), deci tăierea se poate încheia cu freza deasupra feței (cz > z ≥ 0); în finisarea reliefului, linia care continua pe
+      față era refuzată. Acolo nu e lemn sub freză, iar legătura coboară freza prin aer la față, cu plonjarea operației.
+      Otrăvurile `21.D-b3.py` (garda și deasupra feței, scoasă întâi din `21.D-b2.py` ca echivalentă, nu era).
   - **Rezultatul:** programul, locurile (freza, operația, elementul, părțile, ridicarea cea mai mare, X, Y, lungimea XY
     ridicată) și fereastra.
   - **Rejudecarea** pe aceeași fereastră (`fereastra`, câmp nou, opțional, al cererii judecății) găsește atingeri de cel mult
