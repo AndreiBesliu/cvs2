@@ -85,6 +85,13 @@
   stroke-width: 1.5;
 }
 
+.cota-zero circle,
+.cota-zero path {
+  fill: none;
+  stroke: var(--cota);
+  stroke-width: 1.5;
+}
+
 .masura line {
   stroke: var(--cota);
   stroke-width: 1;

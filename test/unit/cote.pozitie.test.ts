@@ -72,9 +72,9 @@ test('valoarea: coordonata față de originea foii, sau față de zero-ul ales',
 test('desenul X drept: linia în sus, de la gol până la capăt; cifra după capăt, la 90°, centrată pe linie', () => {
   const d = desenPozitie('x', { x: 40, y: 50 }, 85, 0, STIL_IMPLICIT, '40');
   assert.ok(d);
-  assert.equal(d.extensii.length, 1);
-  punct(d.extensii[0]![0], 40, 51, 'început');
-  punct(d.extensii[0]![1], 40, 135, 'capăt');
+  assert.equal(d.bucati.length, 1);
+  punct(d.bucati[0]![0], 40, 51, 'început');
+  punct(d.bucati[0]![1], 40, 135, 'capăt');
   assert.equal(d.capete.length, 0);
   assert.equal(d.text.unghi, 90);
   // Lățimea „40”: 2 · 0,6 · 3,5 = 4,2; mijlocul la 135 + 1 + 2,1; baza cu 1,75 spre dreapta (sus e −x la 90°).
@@ -84,24 +84,24 @@ test('desenul X drept: linia în sus, de la gol până la capăt; cifra după ca
 test('desenul X cu cot: drept până la l − 2j, oblic pe j, drept ultimul j (j = 2,5)', () => {
   const d = desenPozitie('x', { x: 40, y: 50 }, 85, -0.95, STIL_IMPLICIT, '40');
   assert.ok(d);
-  assert.equal(d.extensii.length, 3);
-  punct(d.extensii[0]![0], 40, 51); punct(d.extensii[0]![1], 40, 130);
-  punct(d.extensii[1]![0], 40, 130); punct(d.extensii[1]![1], 39.05, 132.5);
-  punct(d.extensii[2]![0], 39.05, 132.5); punct(d.extensii[2]![1], 39.05, 135);
+  assert.equal(d.bucati.length, 3);
+  punct(d.bucati[0]![0], 40, 51); punct(d.bucati[0]![1], 40, 130);
+  punct(d.bucati[1]![0], 40, 130); punct(d.bucati[1]![1], 39.05, 132.5);
+  punct(d.bucati[2]![0], 39.05, 132.5); punct(d.bucati[2]![1], 39.05, 135);
 });
 
 test('cotul pe o linie scurtă se strânge: j = (l − gol) / 3', () => {
   // l = 4, golul 1: j = min(2,5; 1) = 1; bucățile 1→2, 2→(3, cot), (3, cot)→(4, cot).
   const d = desenPozitie('x', { x: 0, y: 0 }, 4, 1, STIL_IMPLICIT, '0');
   assert.ok(d);
-  punct(d.extensii[0]![0], 0, 1); punct(d.extensii[0]![1], 0, 2);
-  punct(d.extensii[1]![1], 1, 3); punct(d.extensii[2]![1], 1, 4);
+  punct(d.bucati[0]![0], 0, 1); punct(d.bucati[0]![1], 0, 2);
+  punct(d.bucati[1]![1], 1, 3); punct(d.bucati[2]![1], 1, 4);
 });
 
 test('desenul Y spre stânga: d negativ, linia la stânga, cifra orizontală, după capăt', () => {
   const d = desenPozitie('y', { x: 40, y: 50 }, -15, 0, STIL_IMPLICIT, '50');
   assert.ok(d);
-  punct(d.extensii[0]![0], 39, 50); punct(d.extensii[0]![1], 25, 50);
+  punct(d.bucati[0]![0], 39, 50); punct(d.bucati[0]![1], 25, 50);
   assert.equal(d.text.unghi, 0);
   punct(d.text.p, 25 - 1 - 2.1, 50 - 1.75, 'baza cifrei');
 });

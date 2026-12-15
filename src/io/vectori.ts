@@ -64,7 +64,7 @@ export type CodPunctCota = 10 | 13 | 14 | 15 | 16;
  */
 export type DefinitieCota = {
   readonly element: string;
-  readonly tip: 0 | 1 | 2 | 3 | 4 | 5;
+  readonly tip: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   readonly steaguri: number;
   readonly puncte: Readonly<Partial<Record<CodPunctCota, Punct>>>;
   readonly unghi?: number;

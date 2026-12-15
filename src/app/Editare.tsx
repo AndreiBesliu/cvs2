@@ -1531,6 +1531,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       { id: 'sterge', eticheta: t('actiune.sterge-selectia'), tasta: tastaActiunii('document.sterge-selectia'), activ: selectie.length > 0 && poate, ruleaza: () => { din('document.sterge-selectia'); } },
       // „Cotează selecția” (ADR 0330 §4, felia 10.4↑d-1): unealta Cote pornește și pune lățimea și înălțimea pieselor alese.
       { id: 'coteaza-selectia', eticheta: numeScurt(t('editare.cote.coteaza-selectia')), activ: selectiePeFoaie && poate, ruleaza: () => { facut(null); pornesteCote('s'); } },
+      // „Cotează găurile” (ADR 0331 §4): X și Y ale centrului fiecărui cerc ales, față de originea foii.
+      { id: 'coteaza-gauri', eticheta: numeScurt(t('editare.cote.coteaza-gauri')), activ: selectiePeFoaie && poate, ruleaza: () => { facut(null); pornesteCote('g'); } },
       // Lungimea laturii sau a conturului de sub clicul dreapta (felia 10.4↑e-2): punctul meniului, în mm ai foii.
       { id: 'coteaza-latura', eticheta: t('editare.cote.coteaza-latura'), activ: laMeniu !== null && poate, ruleaza: () => { facut(null); if (laMeniu) pornesteCote('l', laMeniu); } },
       { id: 'coteaza-conturul', eticheta: t('editare.cote.coteaza-conturul'), activ: laMeniu !== null && poate, ruleaza: () => { facut(null); if (laMeniu) pornesteCote('c', laMeniu); } },

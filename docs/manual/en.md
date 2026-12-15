@@ -1559,6 +1559,12 @@ extension:
 - **Baseline**: like Chain, but all dimensions start at the first point, and each new line sits further from the shape by two
   text heights, as they show on screen when you put it down, on the same side as the first. Chain and baseline also start from a horizontal,
   vertical or aligned dimension already put down: select it, then pick the type. Each dimension is one undo step;
+- **Position**: the X or Y of a point from zero (ordinate dimensions, as for the holes of a board). Click the point, then take
+  the line: up or down gives the X, left or right gives the Y; the number sits at the end of the line, with no arrows. Zero is
+  the sheet origin (the bottom-left corner, as in the program); **Shift** + click on another point makes it the zero for the
+  position dimensions you put down after it (a cross in a circle shows on the canvas), and **Shift** + click on it again takes
+  you back to the sheet origin. The number can be negative (a point left of or below zero). In DXF, with “Dimensions
+  (DIMENSION)”, it comes out as an ordinate dimension;
 - **Measure** (`M`): two points, no trace. The distance, Δx, Δy and the angle from the horizontal show next to the cursor and
   in the bottom bar; **Enter** (or **Keep**) makes it an aligned dimension, **Esc** clears it. With **All sheets on the canvas**,
   Measure also snaps to the points of the other sheets, as they sit on the canvas; a measurement with an end on another sheet is
@@ -1590,6 +1596,12 @@ corners, so they follow it when it moves, rotates or scales; the lines sit at th
 the new dimensions go into a single undo step. A straight line gets only its width or only its height. A dimension that already
 exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
 the message at the bottom says so.
+
+**Dimension the holes** (in the right-click menu): select the circles with Select (or pieces that have circles), right-click,
+**Dimension the holes**; the Dimensions tool starts by itself. The centre of each circle gets a position dimension on X (the
+lines going up, above the topmost circle) and one on Y (the lines to the left of the leftmost), from the sheet origin, attached
+to the circle, all in a single undo step. When two numbers would touch, the line takes a small jog. Two circles with the same
+centre get a single pair; a hole already dimensioned is not dimensioned again. A “D” or a shape that isn't a circle is skipped.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
 **Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides

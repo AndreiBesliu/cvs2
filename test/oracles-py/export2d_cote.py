@@ -773,6 +773,68 @@ def verifica_lungime(dosar):
     return len(citite), max(verifica_pdf(f'{dosar}/cote-lungime.pdf', hartie, pline), verifica_svg(f'{dosar}/cote-lungime.svg', hartie))
 
 
+# --- Cotele de poziție (ADR 0331 §4, documentul v46) -------------------------------------------------------------------------
+
+def hartie_pozitie():
+    """Cotele de poziție ale corpusului, pe hârtie, din descrierea lui: linia (cu cotul), cifra (mijlocul ei după capăt, la gol
+    plus jumătate din lățimea estimată, 0,6 · H pe semn; baza cu H / 2 sub mijloc, față de sensul „sus” al cifrei) și definiția
+    DIMENSION ordinate: felul 6, cu 32 (blocul) și 64 la X; zero-ul (10), punctul (13) și capătul liniei (14); măsura, cu semn."""
+    w = 2 * 0.6 * H
+    c = {}
+    # P: X al lui (60, 50), linia în sus până la 40: cifra „60” citită de jos în sus (90°), cu mijlocul în (60, 90 + 1 + w / 2);
+    # „sus”-ul cifrei e (−1, 0), deci baza e cu H / 2 la dreapta mijlocului.
+    m = (60, 90 + GOL + w / 2)
+    c['P'] = {'seg': [('L', (60, 51), (60, 90))], 'text': ('60', (m[0] + H / 2, m[1]), 90),
+              'dim': {'tip': 6, 'steaguri': 32 + 64, 'p': {10: (0, 0), 13: (60, 50), 14: (60, 90)}, 'masura': 60, 'x': True}}
+    # R: Y al lui (200, 120) față de (150, 100) = 20; linia la stânga, 30, cu cotul de 4: j = min(2,5; 29 / 3) = 2,5.
+    m = (170 - GOL - w / 2, 124)
+    c['R'] = {'seg': [('L', (199, 120), (175, 120)), ('L', (175, 120), (172.5, 124)), ('L', (172.5, 124), (170, 124))],
+              'text': ('20', (m[0], m[1] - H / 2), 0),
+              'dim': {'tip': 6, 'steaguri': 32, 'p': {10: (150, 100), 13: (200, 120), 14: (170, 124)}, 'masura': 20, 'x': False}}
+    return c
+
+
+def verifica_pozitie(dosar):
+    """`cote-pozitie.dxf`: fiecare cotă de poziție e o DIMENSION ordinate pe stratul cotelor (felul, punctele, măsura cu semn,
+    textul și mijlocul lui), cu blocul ei anonim exact cel de pe hârtie (linia și trăsăturile cifrei); `cote-pozitie.svg`, la
+    toleranța lui."""
+    cale = f'{dosar}/cote-pozitie.dxf'
+    doc, auditor = recover.readfile(cale)
+    verifica(not auditor.has_errors and len(auditor.fixes) == 0, f'{cale}: recover, {len(auditor.errors)} erori, {len(auditor.fixes)} reparații')
+    audit = doc.audit()
+    verifica(not audit.has_errors and len(audit.fixes) == 0, f'{cale}: audit, {len(audit.errors)} erori, {len(audit.fixes)} reparații')
+    msp = list(doc.modelspace())
+    dims = [e for e in msp if e.dxftype() == 'DIMENSION']
+    verifica(len(dims) == 2, f'{cale}: {len(dims)} DIMENSION, nu 2')
+    c = hartie_pozitie()
+    for i, e in zip(['P', 'R'], dims):
+        x = c[i]
+        d, (text, p, unghi) = x['dim'], x['text']
+        r = math.radians(unghi)
+        verifica(e.dxf.layer == STRAT and e.dxf.dimstyle == 'CNCVS2', f'poziție {i}: stratul {e.dxf.layer}, stilul {e.dxf.dimstyle}')
+        verifica(e.dxf.dimtype == d['tip'] + d['steaguri'], f'poziție {i}: felul {e.dxf.dimtype}, nu {d["tip"] + d["steaguri"]}')
+        for cod, q in d['p'].items():
+            v = e.dxf.get(PUNCTE_DIM[cod])
+            verifica(v is not None and math.hypot(v.x - q[0], v.y - q[1]) <= TOL and v.z == 0, f'poziție {i}: punctul {cod} {v}, nu {q}')
+        # Măsura ordinate, din punctele de definiție: X-ul (sau Y-ul) punctului față de zero.
+        o, f = e.dxf.defpoint, e.dxf.defpoint2
+        m = (f.x - o.x) if d['x'] else (f.y - o.y)
+        verifica(abs(m - d['masura']) <= 1e-9 and abs(e.dxf.get('actual_measurement', float('nan')) - d['masura']) <= 1e-9,
+                 f'poziție {i}: măsura {m} / {e.dxf.get("actual_measurement")}, nu {d["masura"]}')
+        verifica(e.dxf.text == text, f'poziție {i}: textul {e.dxf.text!r}, nu {text!r}')
+        mijloc = plus(p, (-math.sin(r), math.cos(r)), H / 2)
+        tm = e.dxf.text_midpoint
+        verifica(math.hypot(tm.x - mijloc[0], tm.y - mijloc[1]) <= TOL, f'poziție {i}: mijlocul textului {tm}, nu {mijloc}')
+        bloc = e.get_geometry_block()
+        verifica(bloc is not None, f'poziție {i}: blocul lipsește')
+        if bloc is not None:
+            ent = list(bloc)
+            verifica(all(z.dxf.layer == STRAT for z in ent), f'poziție {i}: desenul în afara stratului cotelor')
+            una_la_una(f'DXF poziție {i}', segmente_dxf(ent), x['seg'] + cifre(text, p, unghi))
+    hartie = [s for i in ['P', 'R'] for s in segmente_cota(c[i])]
+    return len(dims), verifica_svg(f'{dosar}/cote-pozitie.svg', hartie)
+
+
 def main(dosar):
     n_dxf, n_h = verifica_dxf(f'{dosar}/cote.dxf')
     ab_pdf = verifica_pdf(f'{dosar}/cote.pdf')
@@ -793,6 +855,7 @@ def main(dosar):
            desene_eps_cote(f'{dosar}/cote-text.eps', h2, True)]
     verifica_ascii(f'{dosar}/cote-ascii.pdf')
     n_l, ab_l = verifica_lungime(dosar)
+    n_p, ab_p = verifica_pozitie(dosar)
     if os.path.exists(f'{dosar}/cote-text-eps.pdf'):
         ab2.append(verifica_gs(f'{dosar}/cote-text-eps.pdf', h2, True))
     else:
@@ -808,7 +871,8 @@ def main(dosar):
           f'abaterea max: PDF {ab_pdf:.6f} mm, SVG {ab_svg:.6f} mm, EPS {ab_eps:.6f} mm, prin Ghostscript {ab_gs:.6f} mm; '
           f'{n_dim} cote ca DIMENSION (felul, punctele, măsura, textul, stilul CNCVS2, blocul exact), cu cifrele ca trăsături și ca '
           f'MTEXT; cifrele ca text în PDF, SVG, EPS și prin Ghostscript, liniile la cel mult {max(ab2):.6f} mm; lungimile: DXF {n_l} '
-          f'segmente, exact pe hârtie, fără DIMENSION, PDF și SVG la cel mult {ab_l:.6f} mm')
+          f'segmente, exact pe hârtie, fără DIMENSION, PDF și SVG la cel mult {ab_l:.6f} mm; pozițiile: {n_p} DIMENSION ordinate, '
+          f'blocul exact, SVG la cel mult {ab_p:.6f} mm')
 
 
 if __name__ == '__main__':

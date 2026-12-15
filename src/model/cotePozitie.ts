@@ -4,11 +4,12 @@
  * zero, care e originea foii (răspunsul 4a) sau un punct ales. Se desenează ca o linie de extensie, cu cifra la capăt, fără
  * linie de cotă; când cifrele vecine s-ar atinge, linia face un cot (`u`, mm pe axă) până la locul cifrei.
  *
- * Felul `pozitie` intră în schemă abia cu v44 (felia ei de schemă): până atunci, modulul nu e folosit de document.
+ * Felul `pozitie` e al documentului v46 (numărul dat de sesiunea principală pe 15.12; v44 și v45 sunt ale altor linii).
  */
 import { cerculArcului, numarSegmente, segment, type Punct } from '../geom/conturBaza.ts';
 import { acelasiCapat } from './coteSelectie.ts';
-import { latimeText, type Bucata, type DesenCota, type StilCota } from './desenCota.ts';
+import { type StilCota } from './desenCota.ts';
+export { desenPozitie } from './desenCota.ts';
 import type { AncoraCota, Cota, Document } from './document.ts';
 import { chenarElement } from './forme.ts';
 import { elementeFoaie, type ElementLume } from './lume.ts';
@@ -17,7 +18,7 @@ import { idCotaNou } from './serieCote.ts';
 export type AxaPozitie = 'x' | 'y';
 
 /**
- * O cotă de poziție, cum va sta în document (v44): punctul și, la cerere, zero-ul, ca al doilea punct (legat sau liber, ca
+ * O cotă de poziție, cum stă în document (v46): punctul și, la cerere, zero-ul, ca al doilea punct (legat sau liber, ca
  * orice ancoră); axa; linia (`d` lungimea, `u` cotul). Fără al doilea punct, zero e originea foii.
  */
 export type CotaPozitie = Cota & {
@@ -32,42 +33,7 @@ export function axaPozitie(c: Cota): AxaPozitie | null {
   return c.fel === 'pozitie' && (c['axa'] === 'x' || c['axa'] === 'y') ? c['axa'] : null;
 }
 
-const ORIGINE: Punct = { x: 0, y: 0 };
-
-/** Coordonata punctului `p` pe axă, față de zero (implicit originea foii). */
-export function valoarePozitie(axa: AxaPozitie, p: Punct, zero: Punct = ORIGINE): number {
-  return axa === 'x' ? p.x - zero.x : p.y - zero.y;
-}
-
-/**
- * Desenul cotei de poziție a punctului `p`: linia pleacă la `gol` de punct, perpendicular pe axă (în sus pentru X, la dreapta
- * pentru Y, cu `d` negativ în partea cealaltă), și se termină la |d|; cu `u` ≠ 0, face un cot pe axă înaintea capătului. Cifra
- * stă după capăt, citită de-a lungul liniei la X (90°) și orizontal la Y, centrată pe linie. Null pentru o linie mai scurtă
- * decât golul.
- */
-export function desenPozitie(axa: AxaPozitie, p: Punct, d: number, u: number, s: StilCota, text: string): DesenCota | null {
-  const semn = d < 0 ? -1 : 1, l = Math.abs(d);
-  if (!(l > s.gol)) return null;
-  const n: Punct = axa === 'x' ? { x: 0, y: semn } : { x: semn, y: 0 };
-  const a: Punct = axa === 'x' ? { x: 1, y: 0 } : { x: 0, y: 1 };
-  const la = (t: number, v = 0): Punct => ({ x: p.x + n.x * t + a.x * v, y: p.y + n.y * t + a.y * v });
-  const capat = la(l, u);
-  let bucati: Bucata[];
-  if (Math.abs(u) < 1e-9) bucati = [[la(s.gol), capat]];
-  else {
-    // Cotul: drept până la (l − 2j), oblic pe j, drept ultimul j; j cel mult o treime din linia de după gol.
-    const j = Math.min(s.capat, (l - s.gol) / 3);
-    bucati = [[la(s.gol), la(l - 2 * j)], [la(l - 2 * j), la(l - j, u)], [la(l - j, u), capat]];
-  }
-  const h = s.inaltime, w = latimeText(text, h);
-  const unghi = axa === 'x' ? 90 : 0;
-  // Mijlocul cifrei, după capăt; baza ei, cu h/2 în jos față de sensul „sus” al textului (−sin θ, cos θ).
-  const centru = { x: capat.x + n.x * (s.gol + w / 2), y: capat.y + n.y * (s.gol + w / 2) };
-  const sus = axa === 'x' ? { x: -1, y: 0 } : { x: 0, y: 1 };
-  const baza = { x: centru.x - (sus.x * h) / 2, y: centru.y - (sus.y * h) / 2 };
-  const ultima = bucati[bucati.length - 1]!;
-  return { picioare: bucati[0]!, linie: ultima, bucati: [], arc: null, arce: [], extensii: bucati, capete: [], text: { p: baza, unghi, inaltime: h } };
-}
+export { valoarePozitie } from './desenCota.ts';
 
 /** Centrul elementului, dacă e un cerc: contur închis, numai arce, toate cu același centru (la 1e-6 mm). */
 export function centruCerc(e: ElementLume): Punct | null {

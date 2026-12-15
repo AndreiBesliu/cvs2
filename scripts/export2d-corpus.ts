@@ -44,6 +44,13 @@
  * - `L`: latura curbă de 63 mm, cu capătul în (150, 160) și eticheta în sus (u = 90°, d = 10), cu simbolul arcului;
  * - `K`: conturul de 320 mm, cu capătul în (60, 180) și eticheta spre stânga (u = 180°, d = 6), „L 320”.
  *
+ * Al șaselea document (ADR 0331 §4, documentul v46), exportat ca `cote-pozitie.dxf` (cotele ca DIMENSION ordinate, cifrele ca
+ * trăsături) și `cote-pozitie.svg`: două cote de poziție libere, cu golul de 1 mm și cifrele de 3,5 mm (late de 0,6 · 3,5 pe
+ * semn), fiecare cu cifra după capătul liniei, la golul ei, centrată pe linie:
+ * - `P`: X-ul punctului (60, 50) față de originea foii, linia în sus, lungă de 40: din (60, 51) până la (60, 90), „60”;
+ * - `R`: Y-ul punctului (200, 120) față de zero-ul ales (150, 100), linia la stânga, lungă de 30, cu cotul de 4 pe Y: drept
+ *   până la x = 175, oblic până la (172,5; 124), drept până la (170, 124), „20”.
+ *
  * Notele operațiilor (ADR 0332, felia 10.4↑z-6), pe foaia goală a cotelor, fără conturul foii, ca `note.dxf`, `note.svg`
  * și `note.pdf`, pe stratul DIM_1 (#ff8800, 0,25), la înălțimea de 3,5 mm (`NOTE_COTE`): nota „Exterior 3 mm” a unei piese
  * cu cutia (50, 40)–(150, 100), centrată deasupra ei, cu mijlocul bazei la (100, 102,1); găurile „2× Ø30 adânc 8 mm” la
@@ -57,6 +64,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { VERSIUNE_SCHEMA } from '../src/model/document.ts';
 import { incarca } from '../src/model/incarcare.ts';
 import { vectoriFoaie } from '../src/io/vectori.ts';
 import { scrieDxf } from '../src/io/dxfExport.ts';
@@ -184,6 +192,16 @@ export const CORPUS_COTE_LUNGIME = {
     ...CORPUS_COTE.foi[0]!, cote: [
       { id: 'L', fel: 'lungime', puncte: [Q(150, 160)], linie: { d: 10, u: 90 }, urma: { l: 63, curba: true } },
       { id: 'K', fel: 'lungime', puncte: [Q(60, 180)], linie: { d: 6, u: 180 }, pe: 'contur', urma: { l: 320, curba: false } },
+    ],
+  }],
+};
+// Cotele de poziție (ADR 0331 §4, documentul v46): schema curentă, fiindcă felul `pozitie` e al lui v46.
+export const CORPUS_COTE_POZITIE = {
+  ...CORPUS_COTE, schema: VERSIUNE_SCHEMA,
+  foi: [{
+    ...CORPUS_COTE.foi[0]!, cote: [
+      { id: 'P', fel: 'pozitie', axa: 'x', puncte: [Q(60, 50)], linie: { d: 40 } },
+      { id: 'R', fel: 'pozitie', axa: 'y', puncte: [Q(200, 120), Q(150, 100)], linie: { d: -30, u: 4 } },
     ],
   }],
 };
@@ -424,6 +442,13 @@ if (dosar) {
     const x = exportaVectori(r5.doc, 0, fmt, true, { ...cerute, dxf: 'dimension' });
     if (x.cote !== 2 || x.lipsa.length > 0) throw new Error(`corpusul lungimilor: ${x.cote} cote, lipsă: ${x.lipsa.join(' ')}`);
     writeFileSync(join(dosar, `cote-lungime.${fmt}`), x.text);
+  }
+  const rp = incarca(structuredClone(CORPUS_COTE_POZITIE));
+  if (!rp.ok) throw new Error(`corpusul pozițiilor nu trece de ușă: ${rp.motiv}`);
+  for (const fmt of ['dxf', 'svg'] as const) {
+    const x = exportaVectori(rp.doc, 0, fmt, true, { ...cerute, dxf: 'dimension' });
+    if (x.cote !== 2 || x.lipsa.length > 0) throw new Error(`corpusul pozițiilor: ${x.cote} cote, lipsă: ${x.lipsa.join(' ')}`);
+    writeFileSync(join(dosar, `cote-pozitie.${fmt}`), x.text);
   }
   for (const fmt of ['dxf', 'svg', 'pdf', 'eps'] as const) {
     const x = exportaVectori(rc.doc, 0, fmt, false, undefined, NOTE_COTE);
