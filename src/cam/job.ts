@@ -915,13 +915,10 @@ export function programDinDocument(
       t.instanta === f.instanta && t.piesa === f.piesa && t.tip === 'profil' && (t.latura === 'exterior' || t.latura === 'interior') && !esteCaleDeschisa(t.forma)
         ? [{ i, c: conturDe(t) }] : []));
     // Cât ține freza sus în jurul unui culoar (recenzia reparațiilor lotului, 15.12, constatarea 5): raza celei mai mari freze a
-    // operațiilor reliefului de pe aceeași piesă, cu adaosul degroșării (cât urcă cota ei); aceeași bandă pentru toate, ca
-    // degroșarea și finisarea să aibă același culoar.
+    // operațiilor reliefului de pe aceeași piesă; aceeași bandă pentru toate, ca degroșarea și finisarea să aibă același culoar.
+    // Fără adaosul degroșării: o poziție ridicată a frezei plate e acoperită de vecinele ei neridicate (măsurat, nimic în plus).
     let banda = 0;
-    for (const g of finisari) {
-      if (g.instanta !== f.instanta || g.piesa !== f.piesa) continue;
-      banda = Math.max(banda, g.operatie.scula.diametru / 2 + (g.operatie.tip === 'degrosare' ? g.operatie.degrosare?.adaos ?? 0 : 0));
-    }
+    for (const g of finisari) if (g.instanta === f.instanta && g.piesa === f.piesa) banda = Math.max(banda, g.operatie.scula.diametru / 2);
     for (const [i, t] of taieturi.entries()) {
       if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
       const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];

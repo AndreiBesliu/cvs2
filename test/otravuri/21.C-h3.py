@@ -19,8 +19,8 @@ o('M02', J, 'raza, proprie, altele, L, { banda })', 'raza, proprie, altele, L)',
   'fără bandă: discul se oprește la jumătate de pas de cealaltă insulă, iar freza rămâne sus pe marginea ei')
 o('M03', C, 'prag = raza + (o.banda ?? 0) + pas / 2,', 'prag = raza + pas / 2,', 'u',
   'banda primită, dar necitită de culoar')
-o('M04', J, "g.operatie.scula.diametru / 2 + (g.operatie.tip === 'degrosare' ? g.operatie.degrosare?.adaos ?? 0 : 0)",
-  'g.operatie.scula.diametru / 2', 'u', 'banda fără adaosul degroșării (cât urcă cota ei)')
+# „Banda fără adaosul degroșării” (M04) a scăpat: o poziție ridicată a frezei plate e acoperită de vecinele ei neridicate, deci
+# adaosul nu schimbă nimic (măsurat și pe marginile înclinate, de la 1 la 6 mm); a ieșit din cod, iar banda e raza frezei.
 o('M05', J, '        if (d > 1e-9 && l < L && !culoareOprite.has(i)) {', '        if (false) {', 'u',
   'culoarul oprit, fără avertisment')
 o('M06', J, '        if (d > 1e-9 && l < L && !culoareOprite.has(i)) {', '        if (d > 1e-9 && l < L) {', 'u',

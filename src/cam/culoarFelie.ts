@@ -23,8 +23,8 @@ const distantaLaCutie = (p: Punct, k: Cutie): number =>
  * mai mult de pas / 2: niciun disc al culoarului nu intră într-o insulă. O insulă mai aproape de ureche decât raza oprește
  * culoarul la 0 (rămâne discul urechii). Dincolo de cutia tuturor contururilor, lărgită cu raza, nu mai e nimic de ocolit:
  * lungimea e L. `banda` e cât ține degroșarea sau finisarea freza sus în jurul discului (raza celei mai mari freze de relief a
- * feliei, cu adaosul degroșării): fără ea, freza ar rămâne sus pe marginea celeilalte insule, peste model (recenzia reparațiilor
- * lotului, 15.12: 0,52 mm de lemn pe o fâșie de ~1,7 mm, la bila Ø6). Pragul ei ține și de insula urechii. Înainte să iasă din
+ * feliei): fără ea, freza ar rămâne sus pe marginea celeilalte insule, peste model (recenzia reparațiilor lotului, 15.12: 0,52 mm
+ * de lemn pe o fâșie de ~1,7 mm, la bila Ø6). Pragul ei ține și de insula urechii. Înainte să iasă din
  * insula urechii, culoarul se oprește când distanța discului la ea începe să scadă (o fantă
  * mai îngustă decât 2 · raza + pas, din care discul nu iese): pe tot culoarul dinaintea ieșirii, discul nu intră în insula
  * urechii mai adânc decât discul urechii. Între brațe paralele distanța rămâne aceeași, deci culoarul iese pe gura fantei.
