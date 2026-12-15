@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import type { Document, Operatie, Piesa, ZonaOperatie } from '../../src/model/document.ts';
 import { operatiiPentruRol } from '../../src/model/rol.ts';
-import { operatiiPentruRolPersonal, rolPersonalPiesei, sablonDinPiese } from '../../src/model/rolPersonal.ts';
+import { cuRolNou, operatiiPentruRolPersonal, rolPersonalPiesei, sablonDinPiese } from '../../src/model/rolPersonal.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const relief = (id: string): unknown => ({
@@ -70,4 +70,14 @@ test('rolul personalizat aplicat pe o piesă cu zonă îi păstrează zona și s
   assert.equal(rolPersonalPiesei(piesa(cu), [rol])?.id, 'r1');
   // Pe o piesă fără zonă, nimic nu se adaugă.
   assert.equal(operatiiPentruRolPersonal(piesa(d0), s.sablon)![0]!.zona, undefined);
+});
+
+test('un rol salvat înainte, cu zona în operația-model, are aceleași valori ca unul fără ea', () => {
+  const d0 = doc([relief('r')]);
+  const [fin] = operatiiPentruRol(d0, piesa(d0), 'finisare') as [Operatie];
+  const s = sablonDinPiese([doc([relief('r')], [fin]).piese[0]!]);
+  assert.ok(s.ok);
+  const vechi = { id: 'v', nume: 'Vechi', ...s.sablon, operatie: { ...s.sablon.operatie, zona: ZONA } };
+  const r = cuRolNou([vechi], 'Nou', s.sablon, 'n');
+  assert.ok(!r.ok && r.motiv === 'aceleasi-valori', JSON.stringify(r));
 });
