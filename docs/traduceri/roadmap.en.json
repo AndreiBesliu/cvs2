@@ -4485,6 +4485,10 @@
       "ro": "Zonele inaccesibile ale unui model 3D",
       "en": "The inaccessible zones of a 3D model"
     },
+    "891b43dcd9a72160": {
+      "ro": "Cota conducătoare pe lungime",
+      "en": "Driving length dimension"
+    },
     "892eeb025cab46cd": {
       "ro": "**Frezele standard, puse singure în bibliotecă** (fără mașină; ADR 0300 §3, „Implementarea (16.A↑a-2)”; ramura `wip/16.A-freze`, în sesiunea cloud a liniei frezelor, la precizarea owner-ului: „să ai în vedere că biblioteca de freze trebuie să fie populată cu freze default standard”). Setul de pornire cu id-uri fixe (`ID_PORNIRE`, `cuStandard`); biblioteca fără cont îl primește o dată, la prima citire (fereastra sau panoul), ștearsă nu se mai umple singură (steagul `standard`); un cont îl primește la prima sincronizare doar dacă n-a avut niciodată freze, fără dubluri pe două calculatoare; întrebarea „Adaugi … din acest browser” nu mai numără frezele standard; butonul unei biblioteci goale, „Adaugă frezele standard”; manualul. Probele: unitare noi 3, în Edge 16 / 16, pe emulatoare 2 / 2. Nimic pe server.",
       "en": "**The standard bits, put into the library by themselves** (no machine; ADR 0300 §3, “Implementation (16.A↑a-2)”; branch `wip/16.A-freze`, in the bits line's cloud session, at the owner's note: “keep in mind that the bit library must be populated with standard default bits”). The starter set with fixed ids (`ID_PORNIRE`, `cuStandard`); the library without an account gets it once, at its first read (the window or the panel), and once emptied it does not fill itself again (the `standard` flag); an account gets it at the first sync only if it never had any bits, with no duplicates across two computers; the question “Add … from this browser” no longer counts the standard bits; the button of an empty library, “Add the standard bits”; the manual. Tests: 3 new unit tests, 16 / 16 in Edge, 2 / 2 on the emulators. Nothing on the server."
@@ -5736,6 +5740,10 @@
     "af2f5cd6c3409f38": {
       "ro": "Desenele și pozele buzunarului și ale găuririi",
       "en": "Drawings and pictures for the pocket and for drilling"
+    },
+    "af364b2c3990786c": {
+      "ro": "**Cota conducătoare pe lungime** (ADR 0331 §1, ultima parte lăsată „mai târziu”; pornită de sesiunea principală cu recomandarea liniei). „Schimbă valoarea…” sau dublul clic pe o cotă de lungime: forma se scalează uniform, cât latura (dreaptă, arc, cubică) sau conturul ajunge la valoare, din capătul întâi al laturii, respectiv din centrul formei, într-un pas de anulare. Fără schemă nouă (v46), fără program (`cote.neatinse`).",
+      "en": "**Driving length dimension** (ADR 0331 §1, the last part left for “later”; started by the main session with the line's recommendation). “Change value…” or a double click on a length dimension: the shape scales uniformly until the side (straight, arc, cubic) or the outline reaches the value, from the side's first end or from the shape's centre, in one undo step. No new schema (v46), no program change (`cote.neatinse`)."
     },
     "af397e058751223c": {
       "ro": "**Măsoară între foi** (fără mașină; ADR 0330, întrebarea 13a, „Implementarea (10.4↑f)”; ramura `wip/10.4-cote`, după e-2, cu `main` adus: 3.Av, 3.Aw). Nicio cotă ținută între foi, nimic nou în document (v30). Cu „Toate foile pe pânză”, **Măsoară** se lipește și de punctele celorlalte foi (elementele și cele nouă puncte ale foii), mutate cu locul lor pe rândul pânzei (`surseFoiVecine`, `src/model/puncteCote.ts`), fără legătură: fiecare punct poartă doar foaia lui. Celelalte feluri lipesc doar pe foaia activă. O măsură cu un capăt pe altă foaie nu se păstrează: în locul lui „Păstrează”, nota „Între foi: doar măsura, nu se păstrează”; Enter o spune, fără cotă. Manualul (ro, en). Nimic pe server. Unitare noi 5, e2e nou 1 (`cote.foi.spec.ts`); otrăvuri 16 / 16 (9 unitare, 7 e2e), din prima. Pornirea 111,7 kB (neschimbată), totalul 925,7 → 926,0 / 1 000 (+0,3, măsurat local; fără f, CI-ul pe `0a885cd2`).",

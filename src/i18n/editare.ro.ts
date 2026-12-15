@@ -817,7 +817,7 @@ export const roEditare = {
   'editare.cote.motiv.font': 'Fontul cifrelor nu s-a încărcat: verifică legătura, apoi încearcă din nou.',
   'editare.cote.motiv.zero': 'Cota ar măsura zero: alege un punct mai departe pe direcția ei.',
   'editare.cote.conduce.eticheta': 'Valoarea nouă a cotei',
-  'editare.cote.conduce.fel': 'Felul acesta de cotă nu schimbă încă desenul: doar orizontala, verticala, aliniata, raza, diametrul și unghiul.',
+  'editare.cote.conduce.fel': 'Felul acesta de cotă nu schimbă desenul: cota de poziție doar arată unde e un punct.',
   'editare.cote.conduce.libera': 'Un capăt al cotei nu e legat de o formă: nu se știe ce să se miște.',
   'editare.cote.conduce.dezlegata': 'Cota e dezlegată (forma s-a dus sau s-a schimbat): leag-o din nou.',
   'editare.cote.conduce.valoare': 'Scrie un număr mai mare decât zero.',

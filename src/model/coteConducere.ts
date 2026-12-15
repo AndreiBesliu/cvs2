@@ -13,7 +13,9 @@
  *   scrisă, cu același sens (orar sau trigonometric) și pe aceleași semidrepte (`s1`, `s2`). Valoarea: în (0°, 180°).
  *   Latura întâi nu se mișcă, deci forma laturii a doua trebuie să fie alta decât a ei (`aceeasi`). Rotirea e a instanței
  *   (`document.transforma`, `rotire`), deci o piesă pusă de mai multe ori nu se schimbă pentru celelalte instanțe.
- * - **Lungimea:** mai târziu (`fel`).
+ * - **Lungimea (felia 10.4↑z-10):** forma se scalează uniform, deci latura (linie, arc, cubică) sau conturul întreg ajunge
+ *   exact la valoare și își păstrează felul: la o latură, din capătul ei întâi; la contur, din centrul cutiei formei. E
+ *   scalarea mânerelor (`document.transforma`), deci o piesă pusă de mai multe ori se schimbă pentru toate instanțele ei.
  *
  * Valoarea se dă în mm (la unghi, în grade); textul din câmp se citește în unitatea cifrelor cu `valoareScrisa`, iar
  * unghiul cu `valoareGrade`.
@@ -21,13 +23,15 @@
 import type { Punct } from '../geom/conturBaza.ts';
 import type { Cota } from './document.ts';
 import type { PunctCota } from './cote.ts';
-import { valoareCota } from './cote.ts';
+import { lungimeCota, punctLoc, valoareCota } from './cote.ts';
+import { cutieElement } from './forme.ts';
+import { idLume } from './lume.ts';
 import { laturiUnghi } from './desenCota.ts';
 import type { ElementLume } from './lume.ts';
 import type { Transformare } from './transformare.ts';
 
 export type MotivConducere =
-  /** Unghiul și lungimea: nu încă. */
+  /** Un fel care nu schimbă desenul (poziția), ori o cotă cu alt număr de puncte. */
   | 'fel'
   /** Un capăt nu e legat de o formă. */
   | 'libera'
@@ -60,6 +64,7 @@ const refuz = (motiv: MotivConducere): Conducere => ({ fel: 'refuz', motiv });
 /** Ce se schimbă ca `c`, cu punctele `puncte` (ale lui `punctAncora`), să ajungă la `v` (mm). */
 export function conducere(c: Cota, puncte: readonly PunctCota[], v: number, lume: ReadonlyMap<string, ElementLume>): Conducere {
   if (c.fel === 'unghi') return conducereUnghi(c, puncte, v);
+  if (c.fel === 'lungime') return conducereLungime(c, puncte, v, lume);
   const liniara = c.fel === 'orizontala' || c.fel === 'verticala' || c.fel === 'aliniata';
   if (!liniara && c.fel !== 'raza' && c.fel !== 'diametru') return refuz('fel');
   if (!Number.isFinite(v) || v <= 0) return refuz('valoare');
@@ -97,6 +102,30 @@ export function conducere(c: Cota, puncte: readonly PunctCota[], v: number, lume
   const peY = c.fel === 'verticala' || (c.fel === 'aliniata' && Math.abs(b.x - a.x) <= 1e-9 * v0);
   if (!peX && !peY) return refuz('oblica');
   return { fel: 'transforma', id: la.instanta, t: { fel: 'scalare', sx: peX ? s : 1, sy: peX ? 1 : s, ancora } };
+}
+
+/** Lungimea (felia 10.4↑z-10): scalarea uniformă a formei, din capătul întâi al laturii sau din centrul cutiei. */
+function conducereLungime(c: Cota, puncte: readonly PunctCota[], v: number, lume: ReadonlyMap<string, ElementLume>): Conducere {
+  if (!Number.isFinite(v) || v <= 0) return refuz('valoare');
+  const [p] = puncte, l = c.puncte?.[0]?.legatura;
+  if (puncte.length !== 1 || !p) return refuz('fel');
+  if (p.stare === 'libera' || !l || l.loc.fel !== 'mijloc') return refuz('libera');
+  if (p.stare === 'dezlegata') return refuz('dezlegata');
+  const e = lume.get(idLume(l.instanta, l.nod)), v0 = lungimeCota(c, lume)?.l;
+  if (!e || v0 === undefined) return refuz('dezlegata');
+  if (Math.abs(v - v0) <= ACEEASI) return { fel: 'nimic' };
+  if (v0 <= ACEEASI) return refuz('zero');
+  let ancora: Punct;
+  if (c['pe'] === 'contur') {
+    const b = cutieElement(e);
+    ancora = { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 };
+  } else {
+    const a = punctLoc(e, { fel: 'varf', k: l.loc.k }, l.n);
+    if (a === 'noduri') return refuz('dezlegata');
+    ancora = a;
+  }
+  const s = v / v0;
+  return { fel: 'transforma', id: l.instanta, t: { fel: 'scalare', sx: s, sy: s, ancora } };
 }
 
 /** Unghiul (felia 10.4↑z-9): rotirea formei laturii a doua în jurul vârfului. `v` e în grade. */
