@@ -64,7 +64,8 @@ function CampNumar({ id, setare, eticheta, nota, valoare, margini, la, virgula }
   const [gresit, setGresit] = useState(false);
   const ia = (): void => {
     if (text === null) return;
-    const v = citesteNumar(text);
+    // Cu margini negative (decalajul băncii de burghie), și cu semn (felia 28.9↑c).
+    const v = citesteNumar(text, margini[0] < 0);
     if (v === null || v < margini[0] || v > margini[1]) {
       setGresit(true);
       return;

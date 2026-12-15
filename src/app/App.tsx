@@ -35,7 +35,7 @@ import { ACTIUNI_EXPORT, type ContextExport, type ParametriExport, type Rezultat
 import {
   ACTIUNI_IMPORT, preincarcaImport, type ContextImport, type FisierImport, type ImportPregatit, type PrevizualizareImport, type AlegeriImport,
 } from '../ui/actiuniImport.ts';
-import type { CerereExport, ParametriIncrucisariRand, SetariAer, StareExport } from '../ui/exportRand.ts';
+import type { CerereExport, ParametriIncrucisariRand, StareExport } from '../ui/exportRand.ts';
 import type { ProgramOcolit, RezumatJob } from '../ui/actiuniExportTipuri.ts';
 import type { FormatExport } from '../ui/formatExport.ts';
 import { incarcaMeniuFoaie, incarcaNivelPiesa, ListaVectori, type ActiuniFoi, type FoaieLista, type RandLista } from '../ui/ListaVectori.tsx';
@@ -515,15 +515,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [cursor] = useState(() => semnal<PunctFoaie | null>(null));
   const [scara] = useState(() => semnal<number | null>(null));
   const [traseu, setTraseu] = useState<StareTraseu | null>(null);
-  // Răspunsul la `$$` lipit în dialogul exportului (ADR 0046 §8): cât e deschisă pagina, comun cu timpul traseului.
-  const [setariMasina, setSetariMasina] = useState('');
-  // Supracursa scrisă în fereastra exportului (ADR 0176), ca text: tot cât e deschisă pagina, de la o fereastră la alta.
-  const [supracursa, setSupracursa] = useState('0');
-  // Bifa de lângă ea (ADR 0177): și tăieturile cât foaia trec cu supracursa; implicit pusă, ținută la fel.
-  const [prinFoaie, setPrinFoaie] = useState(true);
-  // Z-ul sigur și parcarea de la final (ADR 0291 §3, felia 28.8↑p), ca supracursa: implicit 5 mm și freza rămâne sus.
-  const [aer, setAer] = useState<SetariAer>({ zSigur: '5', parcare: 'nu', x: '0', y: '0' });
-  const [timpTraseu, setTimpTraseu] = useState<{ readonly program: Program; readonly setari: string; readonly r: RezumatJob } | null>(null);
+  // `$$`-ul lipit, supracursa cu bifa ei, Z-ul sigur și parcarea sunt ale mașinii (ADR 0295): le ține „Mașina mea”
+  // (`src/app/masinaMea.ts`, adus la cerere), nu starea aplicației.
+  const [timpTraseu, setTimpTraseu] = useState<{ readonly program: Program; readonly r: RezumatJob } | null>(null);
   const [bugetTraseu, setBugetTraseu] = useState(BUGET_TRASEU);
   const [stareStrat, setStareStrat] = useState<StareStrat>('ok');
   const [lipeste, setLipeste] = useState<Lipeste | null>(null);
@@ -1220,21 +1214,33 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     };
   }, [alegereTraseu, miscariTraseu, instanteFoii]);
   // Timpul jobului de lângă traseu (ADR 0046 §8): același calcul ca rezumatul exportului (postul pe montajul stânga-jos, Z0
-  // sus, apoi estimarea), în workerul CAM (ADR 0109), după ce traseul s-a desenat; se reface și când se schimbă `$$`, fără
-  // CAM. O schimbare îl anulează pe cel vechi.
+  // sus, apoi estimarea), în workerul CAM (ADR 0109), după ce traseul s-a desenat; se reface și când se schimbă `$$`-ul din
+  // „Mașina mea” (ADR 0295), fără CAM. O schimbare îl anulează pe cel vechi.
   const programTraseu = traseu?.arata && traseu.stare === 'gata' ? traseu.program : undefined;
   useEffect(() => {
     if (!programTraseu || !foaieStoc) return;
     const ac = new AbortController();
-    import('../ui/actiuniExportCalcul.ts').then((calc) => calc.timpTraseu(programTraseu, foaieStoc, setariMasina, ac.signal).then((r) => {
-      if (!ac.signal.aborted) setTimpTraseu({ program: programTraseu, setari: setariMasina, r });
-    }, (e: unknown) => {
-      if (ac.signal.aborted || e instanceof calc.CalculAnulat) return;
-      jurnal.adauga('promisiune', e);
-      setTimpTraseu(null);
-    }), () => { if (!ac.signal.aborted) setTimpTraseu(null); });
+    let calcul: AbortController | null = null;
+    import('../ui/actiuniExportCalcul.ts').then((calc) => {
+      if (ac.signal.aborted) return;
+      // Cu alt `$$`, timpul vechi nu mai e al lui: pleacă până vine cel nou.
+      const stop = calc.cuSetariMasina((setari, prima) => {
+        calcul?.abort();
+        const c = new AbortController();
+        calcul = c;
+        if (!prima) setTimpTraseu(null);
+        calc.timpTraseu(programTraseu, foaieStoc, setari, c.signal).then((r) => {
+          if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r });
+        }, (e: unknown) => {
+          if (c.signal.aborted || e instanceof calc.CalculAnulat) return;
+          jurnal.adauga('promisiune', e);
+          setTimpTraseu(null);
+        });
+      });
+      ac.signal.addEventListener('abort', () => { stop(); calcul?.abort(); });
+    }, () => { if (!ac.signal.aborted) setTimpTraseu(null); });
     return () => { ac.abort(); };
-  }, [programTraseu, foaieStoc, setariMasina]);
+  }, [programTraseu, foaieStoc]);
   // Stins: programul unui document de dinainte (și un refuz pentru el nu mai e motivul de acum, recenzia 2.8e, F3), sau
   // programul vechi ținut sub cipul „se calculează” (F5).
   const traseuVechi = traseu !== null && traseu !== undefined
@@ -1453,9 +1459,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     opresteExportul();
     const ac = new AbortController();
     exportCalcul.current = ac;
-    const r = ruleaza(registruExport, 'export.program', contextExport({
-      ...parametri, ...(setariMasina.trim() !== '' ? { setariMasina } : {}),
-    }, ++cerereExport.current, ac.signal));
+    const r = ruleaza(registruExport, 'export.program', contextExport(parametri, ++cerereExport.current, ac.signal));
     // Un export refuzat înainte de calcul (nimic de exportat, nicio operație) spune de ce, nu lasă rezultatul vechi.
     if (!r.ok) {
       exportInCurs.current = false;
@@ -1724,9 +1728,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         const text = cheie === null ? '' : t(cheie, { motiv });
         const stareCip = cheie === null ? null
           : <span data-testid="traseu-stare" data-stare={cheie} className={clasa} role="status" title={text}>{text}</span>;
-        // Timpul jobului, doar pentru traseul la zi și pentru `$$`-ul de acum (ADR 0046 §8).
+        // Timpul jobului, doar pentru traseul la zi (ADR 0046 §8); cu alt `$$`, efectul îl scoate până vine cel nou.
         const tt = timpTraseu;
-        const timp = traseu.stare !== 'gata' || traseuVechi || !tt || tt.program !== traseu.program || tt.setari !== setariMasina ? null
+        const timp = traseu.stare !== 'gata' || traseuVechi || !tt || tt.program !== traseu.program ? null
           : <Suspense fallback={null}><CipTimpTraseu r={tt.r} /></Suspense>;
         return stareCip === null && timp === null ? null : <>{stareCip}{timp}</>;
       }
@@ -2015,14 +2019,6 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           onExporta={(noi, c) => { exporta(noi, c); }}
           onInchide={() => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); }}
           onReseteaza={() => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setStareExport(null); }}
-          setariMasina={setariMasina}
-          onSetariMasina={setSetariMasina}
-          supracursa={supracursa}
-          onSupracursa={setSupracursa}
-          aer={aer}
-          onAer={setAer}
-          prinFoaie={prinFoaie}
-          onPrinFoaie={setPrinFoaie}
           onRaport={(p) => { cerereExport.current++; exportInCurs.current = false; opresteSimularea(); opresteExportul(); setDialogExport(false); setRaport(p); }}
           // „Deschide în Mașina” (ADR 0132 §7): doar după un export pe care senderul îl vorbește; închide dialogul, deschide
           // Mașina și îi cere să încarce exportul, fără să-l pornească.

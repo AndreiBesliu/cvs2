@@ -602,9 +602,13 @@ test('posturile atelierelor (ADR 0125): NcStudio cu apostrof și setările lui; 
   expect(r).not.toMatch(/[(';]|G4|G54|G2[01]/);
   expect(r.trimEnd().split('\n').at(-1)).toBe('M30');
   await page.getByRole('button', { name: 'Închide' }).click();
-  // NcStudio, din nou, în mm: comentariul cu apostrof, setările în antet, G4 P în ms, fără G94.
+  // NcStudio, din nou, în mm: comentariul cu apostrof, setările în antet, G4 P în ms, fără G94. Fereastra ține postul și
+  // unitățile alese ultima dată („Mașina mea”, ADR 0295): RichAuto, cu inch-ul cerut înainte; deci le alegem din nou.
   await page.locator('[data-actiune="export.gcode"]').click();
+  await expect(page.locator('[data-camp="post"]')).toHaveValue('richauto');
   await page.locator('[data-camp="post"]').selectOption('ncstudio');
+  await expect(aleasa(page.locator('[data-fisa="masina"]'), 'unitati')).toHaveValue('inch');
+  await alege(page.locator('[data-fisa="masina"]'), 'unitati', 'mm');
   const d2 = page.waitForEvent('download');
   await page.locator('[data-buton="exporta"]').click();
   const ncstudio = await d2;
@@ -623,6 +627,7 @@ test('posturile atelierelor (ADR 0125): NcStudio cu apostrof și setările lui; 
   // …iar unul GRBL 1.1, da, exportat din Proiectare (ADR 0132), cu „Deschide în Mașina” în fereastra exportului.
   await page.locator('[data-actiune="vedere.proiectare"]').click();
   await page.locator('[data-actiune="export.gcode"]').click();
+  await page.locator('[data-camp="post"]').selectOption('grbl-11');
   const d3 = page.waitForEvent('download');
   await page.locator('[data-buton="exporta"]').click();
   await d3;
