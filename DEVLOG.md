@@ -22313,3 +22313,16 @@ cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”,
 - Corpusul Python: `cub.dxf`, `tetraedru.dxf`, `plasa.dxf`, trei refuzate; martorul, `ezdxf`.
 - Proba e2e a ferestrei model, adusă la textul nou al unității (schimbat în 20.1↑i-1 și 20.1↑i-2).
 - Mărimea: totalul 1 187,4 → 1 188,5 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia cotelor: 10.4↑y, cotele de poziție pe documentul v46 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea liniei: „publică pe canal si continua”; apoi mesajele sesiunii principale din 15.12 (recenzia
+independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (podeaua reliefului) e în `main` (`09c53daa`). Treci acum
+10.4↑y pe v46”). **Started:** 15.12, 07:30, pe `wip/10.4-cote-y`.
+
+- Felul `pozitie` și „Cotează găurile” (ADR 0331 §4), apoi reparațiile recenziei (`9ada3b79`).
+- Trecerea pe v46, după `main` `09c53daa`: migrarea v45 → v46 (un v45 cu o cotă de poziție e ciocnirea), oracolul documentului
+  (prefixul `cota-fel:`), cazurile pe hârtie, proba `document.v46.oracol`, probele care țin versiunea curentă pe 46 („mai nouă”
+  e 47), corpusul de aur cu v46.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).

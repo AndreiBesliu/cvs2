@@ -87,6 +87,11 @@ function problemaCota(c: Brut): string | null {
     const p = problemaLungime(c, linie);
     if (p) return p;
   }
+  // Poziția (documentul v46, ADR 0331 §4): axa X sau Y; cotul liniei (`linie.u`, mm pe axă), dacă e, un număr finit în plafon.
+  if (fel === 'pozitie') {
+    if (c['axa'] !== 'x' && c['axa'] !== 'y') return 'axa unei cote de poziție e x sau y';
+    if (Object.hasOwn(linie, 'u') && !inPlafon(linie['u'])) return `linie.u e cotul liniei, un număr finit în ±${PLAFON.translatie}`;
+  }
   if (Object.hasOwn(c, 'text') && (typeof c['text'] !== 'string' || c['text'].length > PLAFON.numeLungime)) {
     return `text nu e un text de cel mult ${PLAFON.numeLungime} de caractere`;
   }

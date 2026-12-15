@@ -256,6 +256,7 @@ function scrieStil(g: Scrie, s: StilCota, f: FormatCifre, stilText: string): voi
 const FELURI_DIM = {
   0: ['AcDbAlignedDimension', [13, 14]], 1: ['AcDbAlignedDimension', [13, 14]], 2: ['AcDb2LineAngularDimension', [13, 14, 15, 16]],
   3: ['AcDbDiametricDimension', [15]], 4: ['AcDbRadialDimension', [15]], 5: ['AcDb3PointAngularDimension', [13, 14, 15]],
+  6: ['AcDbOrdinateDimension', [13, 14]],
 } as const;
 
 function scrieDimensiune(g: Scrie, d: DefinitieCota, h: string, proprietar: string, strat: string, bloc: string): void {

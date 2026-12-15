@@ -1115,6 +1115,29 @@ function v44v45(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v45 → v46 (felia 10.4↑y, ADR 0331 §4; numărul v46, dat de sesiunea principală după v45 al podelei): cotele de poziție
+ * schimbă doar numărul. Un v45 poate avea, pe o foaie, o cotă cu felul necunoscut atunci `pozitie`, pe care v46 îl folosește:
+ * un astfel de document nu e un v45 valid, iar migrarea îl refuză, ca să nu-l facă v46 pe tăcute.
+ */
+const DE_LA_POZITIE = 45;
+function v45v46(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const foi = doc['foi'];
+  for (const f of Array.isArray(foi) ? foi : []) {
+    if (!ob(f) || !Array.isArray(f['cote'])) continue;
+    for (const c of f['cote'] as unknown[]) {
+      if (ob(c) && c['fel'] === 'pozitie') {
+        return {
+          ok: false,
+          motiv: `cota v${DE_LA_POZITIE} ${String(c['id'])} de pe foaia ${String(f['id'])} are felul „pozitie”, pe care v${DE_LA_POZITIE + 1} îl folosește: nu e un document v${DE_LA_POZITIE} valid`,
+        };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_POZITIE + 1 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1175,5 +1198,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   42: v42v43,
   43: v43v44,
   44: v44v45,
+  45: v45v46,
 };
 

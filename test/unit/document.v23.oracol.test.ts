@@ -314,6 +314,8 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
     44: ['zona'],
     // ADR 0327 (v45): `podea` în `finisare` și în `degrosare`; ciocnirea o judecă proba v45.
     45: ['finisare.podea', 'degrosare.podea'],
+    // ADR 0331 §4 (v46): o cotă de poziție pe o foaie; ciocnirea o judecă proba v46.
+    46: ['cota-fel:pozitie'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

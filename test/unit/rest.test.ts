@@ -377,7 +377,7 @@ test('ușa v17: `rest` = 1–8 freze, fiecare cu scula și pasul în (0, 50] (c�
   const curat = doc([DR80], [buz(['a'], { rest: undefined })], 16);
   const c = incarca(JSON.parse(JSON.stringify(curat)));
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...(JSON.parse(JSON.stringify(curat)) as Record<string, unknown>), schema: 45 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...(JSON.parse(JSON.stringify(curat)) as Record<string, unknown>), schema: 46 }, 'doar numărul');
 });
 
 // ── Ce scrie Exportă ─────────────────────────────────────────────────────────────────────────────────────────────────
