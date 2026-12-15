@@ -111,6 +111,41 @@ export function campBanda(
   return v;
 }
 
+/**
+ * Rețeaua împărțită pe benzile de câte `banda` rânduri ale câmpului (felia 20.1↑j): banda b primește doar triunghiurile
+ * care pot atinge rândurile ei, cu exact judecata lui `campBanda` (rândurile închise atinse de cutia triunghiului așezat,
+ * peste grilă), deci câmpul ei, făcut din ele, e același, bit cu bit. Triunghiurile rămân cum erau (neașezate); un
+ * triunghi care trece peste mai multe benzi intră în fiecare. Așa, fiecare bandă nu mai trece prin toată rețeaua și nu
+ * mai primește o copie a ei întreagă.
+ */
+export function imparteBenzi(
+  T: Float32Array, p: AsezarePregatita, origine: readonly [number, number, number], c: number, nx: number, ny: number, banda: number,
+): Float32Array<ArrayBuffer>[] {
+  const nb = Math.ceil(ny / banda), n = T.length / 9, ba = new Int32Array(n).fill(-1), bb = new Int32Array(n), cate = new Uint32Array(nb);
+  const ox = origine[0], oy = origine[1], oz = origine[2];
+  for (let t = 0, o = 0; t < n; t++, o += 9) {
+    for (let q = 0; q < 3; q++) {
+      punctAsezat(p, T[o + 3 * q]!, T[o + 3 * q + 1]!, T[o + 3 * q + 2]!, A, 3 * q);
+      A[3 * q] = A[3 * q]! - ox + 0; A[3 * q + 1] = A[3 * q + 1]! - oy + 0; A[3 * q + 2] = A[3 * q + 2]! - oz + 0;
+    }
+    const ymin = Math.min(A[1]!, A[4]!, A[7]!), ymax = Math.max(A[1]!, A[4]!, A[7]!);
+    const ja = Math.max(0, prima(ymin, c)), jb = Math.min(ny - 1, ultima(ymax, c));
+    if (ja > jb) continue;
+    const xmin = Math.min(A[0]!, A[3]!, A[6]!), xmax = Math.max(A[0]!, A[3]!, A[6]!);
+    if (Math.max(0, prima(xmin, c)) > Math.min(nx - 1, ultima(xmax, c))) continue;
+    const b0 = Math.floor(ja / banda), b1 = Math.floor(jb / banda);
+    ba[t] = b0; bb[t] = b1;
+    for (let b = b0; b <= b1; b++) cate[b]!++;
+  }
+  const benzi = Array.from(cate, (k) => new Float32Array(9 * k)), loc = new Uint32Array(nb);
+  for (let t = 0, o = 0; t < n; t++, o += 9) {
+    const b0 = ba[t]!;
+    if (b0 < 0) continue;
+    for (let b = b0; b <= bb[t]!; b++) { benzi[b]!.set(T.subarray(o, o + 9), loc[b]!); loc[b] = loc[b]! + 9; }
+  }
+  return benzi;
+}
+
 export type CampModel = {
   readonly nx: number; readonly ny: number;
   readonly marime: readonly [number, number, number];

@@ -58,7 +58,9 @@ test('Lanț: prima cotă din două puncte, apoi fiecare clic pune una din capăt
   // Un punct cu același X ca ultimul capăt ar măsura zero: refuzat, cu motivul.
   await clic(page, { x: 120, y: 20 });
   await expect(cote(page)).toHaveCount(2);
-  await expect(page.getByTestId('cote-sfat')).toContainText('zero');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toContainText('Cota ar măsura zero');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Cota ar măsura zero');
   // Al treilea: mijlocul laturii de jos, înapoi pe X, din capătul (120, 80) al celei de-a doua: 50.
   await clic(page, { x: 70, y: 20 });
   await expect(cote(page)).toHaveCount(3);
@@ -164,7 +166,9 @@ test('10.4↑t (ADR 0331 §3): Cotează selecția a doua oară nu pune aceleași
   await coteaza();
   await expect(cote(page)).toHaveCount(2);
   await coteaza();
-  await expect(page.getByTestId('cote-sfat')).toHaveText('Piesele alese au deja cotele lor.');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toHaveText('Piesele alese au deja cotele lor.');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Piesele alese au deja cotele lor.');
   await expect(cote(page)).toHaveCount(2);
   // Un singur pas de anulare le scoate pe amândouă: a doua cerere n-a scris nimic.
   await page.keyboard.press('Control+z');

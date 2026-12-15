@@ -616,7 +616,7 @@ export function ExportConectat({
       {...(foaie === undefined ? {} : { foaie })}
       {...(numeFoaie === undefined ? {} : { numeFoaie })}
       {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}
-      {...(doc.foi[0] ? { foaieTipar: () => foaieTipar(doc) } : {})}
+      {...(doc.foi[0] ? { foaieTipar: (id?: string) => foaieTipar(id === undefined ? doc : doarFoaia(toate, id)) } : {})}
       hartie={hartieRand}
       operatii={exportFoaie.randuri}
       finisari={exportFoaie.finisari}
@@ -670,9 +670,9 @@ export function ExportConectat({
 }
 
 /**
- * Foaia fișei de lucru (ADR 0293, felia 28.8↑u): mărimea și materialul foii exportate (`doc` e documentul doar cu ea) și
- * desenul ei, SVG-ul exportului de vectori (ca în raportul foilor), cu liniile cât a 150-a parte din latura mare. Scriitorii
- * vin la cerere, la clic: bucata ferestrei nu-i poartă.
+ * Foaia fișei de lucru (ADR 0293, feliile 28.8↑u și 28.8↑y): mărimea și materialul foii (`doc` e documentul doar cu ea: a celei
+ * exportate, sau, cu „Toate foile”, a paginii) și desenul ei, SVG-ul exportului de vectori (ca în raportul foilor), cu liniile
+ * cât a 150-a parte din latura mare. Scriitorii vin la cerere, la clic: bucata ferestrei nu-i poartă.
  */
 async function foaieTipar(doc: Document): Promise<FoaieTipar> {
   const f = doc.foi[0];

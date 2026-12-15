@@ -23,7 +23,7 @@ export function aseazaInAnvelopa(drept: TextAsezat, a: AnvelopaText): TextAsezat
   }
   if (!(k.maxX - k.minX > 1e-9 && k.maxY - k.minY > 1e-9)) return 'anvelopa';
   const H = hartaGhiduri(jos, sus, k, a.ghidare);
-  if (!H) return 'anvelopa';
+  if (typeof H === 'string') return 'anvelopa';
   const st: StareAnvelopa = { abatere: 0, curbe: 0, linii: 0 };
   const glife: TextAsezat['glife'][number][] = [];
   for (const g of drept.glife) {

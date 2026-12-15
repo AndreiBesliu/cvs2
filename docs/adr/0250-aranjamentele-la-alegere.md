@@ -566,3 +566,114 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
     câmp, pe gol), manualul (capitolul scurtăturilor, și proba lui).
   - Mărimea, față de `main` `b796b8ab`: pornirea 116,5 → 116,8 kB (cu ușa și cu Atelierul 123,5 → 123,7 / 125), totalul
     1 148,1 → 1 149,2 / 1 200.
+- **28.1↑h, 14.12: zona „mesaj”, cu „Anulează” lângă mesaj** (din ideile turei a noua; ramura `wip/28.1e-zoom`, adusă la
+  `main` `c04f982a`; pornită la „mergem cu recomandarile tale” al owner-ului din 14.12, transmis de sesiunea principală, cu
+  condiția ca pornirea să nu crească):
+  - **Ce face.** După o acțiune care a schimbat documentul, numele ei (același text ca în lista versiunilor proiectului, ADR
+    0370 §5) stă 6 s jos, în mijlocul zonei libere, cu „Anulează” (Ctrl+Z) lângă el; butonul are ținta aranjamentului (48 px
+    la densitatea mare a Atelierului). Anularea și refacerea (`istoric.*`) nu scriu nimic și scot mesajul; fila care doar
+    citește primește documentul fără acțiune, deci nici ea; un mesaj nou îl înlocuiește pe cel vechi, cu ceasul de la capăt.
+  - **Abaterea, spusă:** locul zonei nu e un câmp al tipului `Aranjament`, ci zona liberă (aceeași în toate aranjamentele),
+    iar ținta vine din `--tinta`; un câmp nou în tip ar fi crescut pornirea. Desenul îl face modulul editării (la cerere);
+    aplicația îi dă doar acțiunea scrisă (`actiuneScrisa`, ținută deja pentru lista versiunilor) și `numeActiune`.
+  - **Ce n-a intrat, felii următoare:** mesajele de azi ale uneltelor (refuzurile de lângă butoane, sfaturile Nodurilor și
+    ale Pen-ului, motivele din panourile extensiei) rămân unde sunt; mutarea lor în zonă e o felie a ei, câte o familie,
+    fiecare cu probele ei mutate (textele nu se schimbă).
+  - **Locul în pornire:** stiva ferestrelor (`useEscapeFereastra`) a ieșit din pornire: dialogul de rezervă (o fereastră care
+    nu s-a putut încărca) își ascultă singur Escape. Pornirea 117,0 kB (cu ușa și cu Atelierul 124,0 → 123,9 / 125), totalul
+    1 149,4 → 1 150,4 / 1 200.
+  - Probele: 5 e2e (`mesaj.zona.spec.ts`: în Insule și în Atelier, locul și ținta, „Anulează”, refacerea; ceasul și
+    înlocuirea, cu ceasul paginii; engleza cu fontul lat; fila care doar citește), 4 căzute pe codul dinainte; manualul.
+  - **28.1↑h-2 (14.12): mesajul nu stă în calea gesturilor.** Completul de pe `b5510f68` a căzut la cinci probe (selecția,
+    anvelopa pe un text, panoul cotei în Atelier): apăsările de jos de pe foaie, chiar după o acțiune, cădeau pe mesaj. Acum
+    doar butonul „Anulează” primește mausul, iar o apăsare oriunde în afara lui strânge mesajul (la captură, înaintea
+    gestului), deci pânza primește apăsarea întreagă. Mesajul rămâne până la următoarea apăsare, cel mult 6 s; după o
+    acțiune din tastatură, un mesaj nou îl înlocuiește pe cel vechi. Proba a șasea: apăsarea pe textul mesajului ajunge la
+    pânză.
+- **28.1↑i, 14.12: refuzurile din extensia barei, în zona „mesaj”** (prima familie a mesajelor uneltelor; pornită la „ok,
+  continua” al owner-ului din 14.12, transmis de sesiunea principală: felie cu felie, fără să crească pornirea, fără schemă
+  nouă). Refuzurile oglindirii, booleanului, grupării și degrupării (și al lui „Desprinde”, care folosea starea grupării)
+  nu mai stau lângă butoane: stau în zonă, cu culorile cipului roșu (`data-fel="refuz"`), fără „Anulează” și fără ceas,
+  până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. Cele patru stări au devenit una
+  (`spuneRefuz`, în modulul editării); altă selecție scoate doar un refuz, nu mesajul unei acțiuni. Rămân, pentru feliile
+  următoare: starea legării, mesajul barei traseului, motivele meniului de clic dreapta, ale Nodurilor și ale
+  Transformării, motivele din panourile extensiei. Pornirea, neschimbată (117,0; cu ușa și Atelierul 123,9 / 125).
+- **28.1↑j, 14.12: rezultatul legării căilor, în zona „mesaj”** (a doua familie). Reușita nu mai e un cip verde lângă
+  butoane: e mesajul acțiunii, cu „Anulează” și ceasul lui, dar cu textul legării în locul numelui („Legate: 4 căi, acum
+  1; închise: 1.”); unealta pune textul într-o referință chiar înaintea acțiunii (`textActiune`), iar mesajul acțiunii îl
+  ia o singură dată. Refuzul e un refuz (`spuneRefuz`). Starea proprie a legării și ținerea ei peste selecția schimbată
+  de legare au plecat: mesajul unei acțiuni nu pleacă la altă selecție. Din meniul de clic dreapta, refuzul se spune
+  deocamdată și în meniu (familia meniului îl va lăsa doar în zonă). Pornirea, neschimbată.
+- **28.1↑k, 14.12: motivul barei traseului și „Unit”, în zona „mesaj”** (a treia familie). Refuzurile lui „Rotește 90°”
+  și „Unește cu freza lui” sunt refuzuri; o unire reușită e mesajul acțiunii, cu textul ei („Unit: traseele piesei vin
+  acum după cele cu aceeași freză.”), prin `textActiune`, cu „Anulează”. Bara traseului nu mai are mesaj propriu (rămâne
+  nota sensului). Proba unirii reușite pornește dintr-un proiect adus din fișier (ca proba pe hârtie din
+  `test/unit/trasee.bara.test.ts`): până acum nu avea probă în browser. Pornirea, neschimbată.
+- **28.1↑l, 14.12: refuzul unui rând din meniul de clic dreapta, în zona „mesaj”** (a patra familie). Un rând refuzat
+  închide meniul (înainte rămânea deschis, cu motivul sub rânduri), iar motivul stă în zona „mesaj”, o singură dată: gruparea,
+  degruparea, booleanul și legarea și-l spun singure acolo, restul prin `spuneRefuz`. Motivul din meniu (`meniu-motiv`) și
+  starea lui au plecat; așa se stinge și dublura refuzului legării din 28.1↑j. Rândurile fără refuz propriu (Duplică,
+  Șterge, mutarea pe altă foaie) n-au probă în browser: azi nu se pot refuza de acolo (doar plafonul de foi). Pornirea,
+  neschimbată.
+- **28.1↑m, 14.12: refuzurile unealtei Noduri, în zona „mesaj”** (a cincea familie). Scoaterea unui nod, tipul lui,
+  Desparte și Leagă nu mai pun motivul în sfatul de jos-stânga (cu culoarea de atenție): îl spun în zonă, prin `spuneRefuz`,
+  dat unealtei ca prop. Sfatul rămâne doar sfat (și starea formei: „alege o formă…”). Pornirea, neschimbată.
+- **28.1↑n, 14.12: refuzul unui gest al Transformării, în zona „mesaj”** (a șasea familie). Scalarea refuzată (un colț
+  rotunjit care nu mai încape) și refuzul ușii documentului (un loc peste plafoane) nu mai stau sub cutie: se spun în zonă,
+  prin `spuneRefuz`, dat mânerelor ca prop. Eticheta de sub cutie rămâne doar măsura gestului, cât se trage. Mânerele
+  imaginii de pe foaie (`ManereImagine`) își țin deocamdată motivul lor, lângă imagine. Pornirea, neschimbată.
+- **28.1↑o, 14.12: rezultatul tăierii și al tăierii în panouri, în zona „mesaj”** (a șaptea familie, prima din panourile
+  extensiei). Reușita („Forme tăiate: …”, „Panouri: …”) e mesajul acțiunii, cu textul ei (prin `onTaie`, în `textActiune`),
+  cu „Anulează”; refuzul calculului e refuz. Panoul ține doar starea calculului și așteptarea întrebării surorilor. **Ce
+  rămâne în panouri, judecat:** validarea câmpurilor (de ce butonul e oprit, cât scrii), care trebuie să stea lângă
+  câmpuri: zona se strânge la orice apăsare, deci un motiv de validare ar pleca la primul clic în câmp. Urmează rezultatul
+  conversiei (același tipar). Pornirea, neschimbată.
+- **28.1↑p, 14.12: rezultatul conversiei, în zona „mesaj”** (a opta familie, al doilea panou al extensiei). Reușita
+  („Forme convertite: …”, „Forme schimbate: …”, „Forme deformate: …”) e mesajul acțiunii, cu textul ei (prin
+  `onConverteste`, în `textActiune`), cu „Anulează”; „nimic de convertit” (cu de ce au rămas formele) și refuzul calculului
+  sunt refuz. Panoul ține doar calculul și așteptarea întrebării surorilor; motivele de lângă câmpuri (toleranța, mărimea,
+  ghidurile anvelopei) rămân în panou, ca la tăiere. Cu ea, panourile extensiei care spuneau un rezultat sunt toate în zonă;
+  mânerele imaginii de pe foaie își țin motivul lângă imagine (acordul sesiunii principale). Pornirea, neschimbată.
+- **28.1↑q, 14.12: rezultatul reparațiilor din Verificare, în zona „mesaj”** (a noua familie, al treilea panou al
+  extensiei). Reușita unei reparații („Reparat: …”) sau a legării din Verificare („Legate: …”) e mesajul acțiunii, cu textul
+  ei (prin `onRepara`, în `textActiune`), cu „Anulează”; refuzul calculului e refuz. Panoul ține starea verificării
+  (problemele găsite, validarea câmpurilor) și „se repară”. Refuzurile reparației nu se pot provoca azi din browser
+  (butoanele lipsesc pe o piesă pusă de mai multe ori, iar „problema a dispărut” cere o schimbare între clic și calcul):
+  proba lor lipsește, ca la M02. Pornirea, neschimbată.
+- **28.1↑r, 14.12: refuzurile uneltei Cote, în zona „mesaj”** (a zecea familie). Raza pe o linie, laturile paralele, cota
+  care ar măsura zero, „Cotează selecția” fără nimic nou, lungimea fără latură, măsura între foi păstrată cu Enter și
+  scrierea refuzată nu mai înroșesc sfatul de jos-stânga: se spun în zonă, prin `spuneRefuz`, dat stratului cotelor ca
+  prop (ca la Noduri). Sfatul rămâne doar sfat; motivul câmpului unei cote conducătoare rămâne lângă câmp. Pornirea,
+  neschimbată.
+- **28.1↑s, 14.12: problemele verificării ca carduri, în Atelier** (ideea 64, tura a unsprezecea). Fiecare problemă e un
+  card: textul sus, apoi „Arată” și reparațiile, ca butoane de cel puțin 64 px, împărțite pe lățimea cardului. „Arată” alege
+  formele și mărește cercul (ca clicul pe rând); **nu mută vederea**: modulul editării n-o poate muta, iar o cale nouă ar
+  trece prin `App.tsx`, deci prin pornire. Codul și stilul stau în bucata panoului (regulile legate de
+  `[data-aranjament='atelier']`, nu în bucata Atelierului), deci pornirea, și cu Atelierul, rămâne 123,9 / 125. În celelalte
+  aranjamente, „Arată” e ascuns și lista rămâne cum era.
+
+## Răspunsul owner-ului din 14.12: Ghidajele și insula zoomului din Insule
+
+Pe 14.12, seara, prin sesiunea principală, owner-ul a fost întrebat de cele două lucruri lăsate la el din 28.1↑ și
+28.5↑: un comutator „Ghidaje” lângă Lipire și Grilă, care le ascunde doar pe ecran (ținut în browser, pe proiect, ca
+foaia activă), și, în Insule, aceleași trei butoane ca în Atelier (−, + și „Arată toată foaia”), mai mici, în colțul din
+dreapta-jos al planșei. A răspuns: **„Da la amândouă”**, cu recomandările liniei. Clasicul rămâne la el (o linie
+întreagă, nu o alegere).
+
+- **28.1↑t, 14.12: comutatorul Ghidaje.** Butonul stă lângă Lipire și Grilă (în Atelier, pe planșă, cu numele) și apare
+  **doar cât foaia activă are ghidaje**: altfel n-ar avea ce ascunde, iar cu grila pornită (câmpul pasului) și
+  Transformarea aleasă, bara de sus n-ar mai încăpea pe un rând la 1280 px cu fontul lat (lipseau ~40 px). Cu ghidaje,
+  grilă și Transformare deodată, la 1280 px cu fontul lat, bara trece pe două rânduri, cum face din 3.Az; în rest rămâne pe
+  unul. Ascunse, ghidajele nu se văd pe riglă și pe foaie și **nu se mai lipește nimic de ele** (nici desenul, nici
+  mutarea); un ghidaj nou tras din riglă le arată din nou. Alegerea se ține în browser (`cncvs2.ghidaje-ascunse`, cu
+  proiectul filei în cheie, ca foaia activă), deci documentul și programul rămân neatinse; pornirea, neschimbată.
+
+- **28.1↑u, 14.12: insula zoomului din Insule (rândul 28.5↑, „Insula zoomului în colțul planșei, cu − și +, în Insule”).**
+  Zona `panza` a Insulelor primește grupul `zoom` al Atelierului (+, −, „Arată toată foaia”), iar „Arată toată foaia” iese
+  din bara de jos (o singură dată pe pagină). **Mai mici:** un rând compact, de bază pentru orice aranjament (`stil.css`),
+  cu butoane de 46 × 36 px, doar iconițe, cu numele în sfat și pentru cititorul de ecran; Atelierul își păstrează coloana
+  mare, cu numele la vedere (`atelier.css`). **Neocolit**, ca zoomul Atelierului (alegerea owner-ului din 12.12, la
+  28.1↑f): ocolit, foaia ar ieși în prima vedere cu ~15 % mai mică (la 1280 × 720, scara 2,03 în loc de ~2,4), ca să nu
+  acopere ~2 % din colțul ei din dreapta-jos; o întrebare pentru owner, cu ocolirea gata de pus (`ocolit: true`). Regiunea
+  `panza` intră în drumul lui F6 și în Insule, după desen. Pornirea, la 0,1 kB, neschimbată (117,0; rândul din date, câteva
+  zeci de octeți); cu Atelierul, 123,9 → 124,0 / 125 (regulile coloanei lui).

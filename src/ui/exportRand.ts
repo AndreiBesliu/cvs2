@@ -1160,6 +1160,8 @@ export type StareExport =
       readonly nume: string; readonly linii: number; readonly sha256: string; readonly latime: number; readonly inaltime: number; readonly grosimeMinima: number;
       /** Dopul decupat (ADR 0171): placa lui are exact grosimea dată. */
       readonly exacta?: boolean;
+      /** Al câtelea dop (de la 0) și rezumatul programului lui (fișa de lucru, felia 28.8↑z): fișierele unui dop au același număr. */
+      readonly dop: number; readonly rezumat: RezumatJob;
     }[];
     /** `calcul`: simularea rulează (după descărcare); apoi rezultatul ei. */
     readonly rezumat: RezumatJob; readonly simulare: SimulareExport | 'calcul';

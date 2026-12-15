@@ -949,7 +949,7 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   // verificarea (3.Cg), în engleză: axul e ținut de roată; rezumatul de deasupra listei; ce spune pagina despre ea
   await expect(c.locator('#at-m-stare [data-stare]')).toHaveText(['Held by Gear 24.']);
   await expect(c.locator('#at-m-verificare')).toHaveText('Check: no piece floats and none goes into another. All the pieces hold together.');
-  await expect(c.locator('#at-editor')).toContainText('The model checks the pieces: it tells you which one floats (it is not on the table or on another piece and nothing holds it), which one rests on another without a connection, which one would fall off it (its centre of gravity is outside what it rests on), which one tips over on the table (its centre of gravity is outside where it stands on the table, and leaning by at most 15° it finds no other support) and which one goes into another. It is a warning: the piece stays where you put it.');
+  await expect(c.locator('#at-editor')).toContainText('The model checks the pieces: it tells you which one floats (it is not on the table or on another piece and nothing holds it), which one rests on another without a connection, which one would fall off it (its centre of gravity is outside what it rests on, and leaning by at most 15° it finds no neighbouring piece to rest on), which one tips over on the table (its centre of gravity is outside where it stands on the table, and leaning by at most 15° it finds no other support, on the table or on a neighbouring piece) and which one goes into another. The pieces on top press down: one that would stand on its own can fall or tip over under their weight. It is a warning: the piece stays where you put it.');
   await expect(c.locator('#at-m-mutari [data-m]')).toHaveText(['Other connection', 'Other place on the base', 'Rotate ↻', 'Slide −', 'Slide +', 'Detach']);
   await c.locator('#at-m-mutari [data-m="pg+"]').click();
   await c.locator('#at-m-mutari [data-m="pr"]').click();
@@ -1081,6 +1081,12 @@ test('în engleză (ADR 0165): căutarea, „Se prinde cu”, vederea „Modelul
   await c.locator('#at-cg-rotire').press('Enter');
   await expect(c.locator('#at-cg-text')).toHaveText('Each track has 22 links, on 10-tooth sprockets, with the axles 72 mm apart. The pivot, 73.6 mm above the ground; the tip of the arm, 118.9 mm high and 45.3 mm from the pivot. The cab sits on a turntable, turned by 90°. 68 pieces.');
   expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile gata: cabina rotitoare').toEqual([]);
+  // pinioanele de 14 dinți (3.Ye): câmpul și ce iese pe hârtie, în engleză (stâlpul de 4 rămâne; 2 × 4 zale în plus)
+  await expect(c.locator('label[for="at-cg-dinti"]')).toHaveText(/^Sprockets/);
+  await expect(c.locator('#at-cg-dinti option')).toHaveText(['10 teeth', '14 teeth']);
+  await c.locator('#at-cg-dinti').selectOption('14');
+  await expect(c.locator('#at-cg-text')).toHaveText('Each track has 26 links, on 14-tooth sprockets, with the axles 72 mm apart. The pivot, 81 mm above the ground; the tip of the arm, 126.3 mm high and 45.3 mm from the pivot. The cab sits on a turntable, turned by 90°. 76 pieces.');
+  expect(await romanaRamasa(page, 'Păstrat la repornire'), 'construcțiile gata: pinioanele de 14').toEqual([]);
   // construcțiile omului (ADR 0346 §4, 3.Yd): șasiul pus în „Mine”, aleasă din grupul ei, cu textul și butonul lui
   await c.locator('#at-c-sablon').click();
   await expect(c.locator('#at-toast')).toHaveText('“Four-wheel chassis” is in “Ready-made builds”, under “Mine”.');

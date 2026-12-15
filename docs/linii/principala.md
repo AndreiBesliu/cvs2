@@ -165,6 +165,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **14.12: unirile 229–231 în `main`** (3.Ye, 3.Cg-5, 28.1↑h; `0b2f74b0`), pe test. Pornirea cu ușa și cu Atelierul,
+  123,9 / 125 kB. Frezele (v43, #171 și #192) și relieful (#202, #193) așteaptă recenzia, cu porțile verzi; aduc `main`
+  o dată pe zi.
+- **14.12, după-amiaza: unirile 232–236 în `main`** (3.Cg-6, 28.1↑i, 20.1↑h, 10.4↑z-6, 28.1↑j; `ff1a9592`), pe test.
+  Pornirea cu ușa și cu Atelierul, tot 123,9 / 125 kB. O unire care intră peste alta din stivă poate aduce `main` direct
+  la ea, dacă completul ei e verde: îl cuprinde și pe cel de dedesubt.
+- **14.12, seara: unirile 237–238 în `main`** (10.4↑z-7, 28.1↑k–l; `1e2240b8`), pe test. Pornirea, tot 123,9 / 125 kB.
+  O linie care își aduce `main` după ce felia ei e deja unită pornește un complet dublu: i se spune, înainte, că unirea e
+  făcută.
 - **13.12, ~05:10: unirea 228 în `main`** (28.1↑g, F6 și Shift+F10; `5036d63e`). Pornirea cu ușa și cu Atelierul e
   124,0 / 125 kB: o felie care adaugă în pornire își face întâi loc sau cere decizia owner-ului.
 - **13.12, ~04:40: unirea 227 în `main`** (3.Cg-4, Easy 3Draw 18.76.0; `d9f506cc`). Linia reliefului aduce `main` o dată pe
@@ -958,6 +967,17 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Lecțiile
 
+- **Două felii verzi fiecare pot cădea împreună** (14.12): o felie care mută unde apare un rezultat (28.1↑p, conversia în
+  zona mesajelor) strică proba nouă a altei linii care îl citește din locul vechi (10.6↑d). Se repară pe unire, doar
+  proba, cu ajutorul probelor feliei care a mutat (`rezultat()`), și se rulează local în Edge, pe build-ul unirii
+  (`npm run build`, apoi `npx playwright test <spec> --project=edge --trace off`); liniile care au ramuri peste ambele
+  sunt anunțate, cu commit-ul reparației.
+- **Registrul merge pe vârful stivei, nu direct în `main`** (14.12): un commit al registrului împins în `main` cât o
+  stivă e deschisă o face să nu mai poată aduce `main` prin fast-forward, deci cere încă o unire și încă un complet.
+  Pentru publicare: `main` adus la commit-ul cu completul verde, publicat, apoi la registru (doar `.md`, fără rapid).
+- **Un complet al unirii de deasupra le acoperă pe cele de dedesubt** (14.12): cât runner-ele stau la coadă, completele
+  unirilor de dedesubt care n-au pornit încă se opresc, iar `main` se aduce direct la unirea de deasupra, după completul
+  ei verde. Unul care a trecut deja de jumătate se lasă să se termine.
 - **Două complete roșii pe același cod care trecuse verde înseamnă probe sensibile la timp, nu regresie** (29.11): se
   compară timpul probei în mai multe complete (jurnalul job-ului, `gh api …/jobs/<id>/logs`), se măsoară local singură
   și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI

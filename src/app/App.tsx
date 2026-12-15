@@ -23,7 +23,6 @@ import {
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
-import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { CipCursor, CipZoom, semnal, type PunctFoaie, type Semnal } from '../ui/CipuriVedere.tsx';
 import { ACTIUNI_VEDERE, type ContextVedere } from '../ui/actiuniVedere.ts';
 import { ACTIUNI_EXTENSII, type ContextExtensii } from '../ui/actiuniExtensii.ts';
@@ -106,8 +105,18 @@ function descarca(octeti: Uint8Array<ArrayBuffer>, nume: string): void {
  * filă deschisă de dinainte le cere degeaba. Proiectul e salvat; pagina reîncărcată ia versiunea nouă.
  */
 function DialogNeincarcat({ onInchide }: { readonly onInchide: () => void }) {
-  // Escape o închide, oriunde ar fi focusul, ca fereastra care n-a venit (3.Ay).
-  useEscapeFereastra(onInchide);
+  // Escape o închide, oriunde ar fi focusul, ca fereastra care n-a venit (3.Ay). Ascultătorul e al ei, nu `useEscapeFereastra`:
+  // stiva ferestrelor stă la cerere, cu ferestrele (felia 28.1↑h a scos-o din pornire); dialogul de rezervă e singur pe ecran.
+  useEffect(() => {
+    const asculta = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onInchide();
+    };
+    document.addEventListener('keydown', asculta);
+    return () => { document.removeEventListener('keydown', asculta); };
+  }, [onInchide]);
   return (
     <div className="dialog" role="dialog" aria-modal="true">
       <div className="dialog-cutie">
@@ -800,9 +809,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         // Un fișier, sau câte unul pe freză (ADR 0084), cu numele dat de export (`numeFisier`, cu baza aleasă în fereastră).
         const fisiere = r.fisiere.map((f) => ({ octeti: f.octeti, sha256: f.sha256, linii: f.linii, nume: f.nume }));
         for (const f of fisiere) descarca(f.octeti, f.nume);
-        // Dopurile incrustațiilor (ADR 0170 §3): fișierele lor, după ale foii; nu intră în panoul mașinii (alt semifabricat).
-        const dopuri = r.dopuri.flatMap((d) => d.fisiere.map((f) => ({ ...d.semifabricat, nume: f.nume, linii: f.linii, sha256: f.sha256, octeti: f.octeti })));
-        for (const d of dopuri) descarca(d.octeti, d.nume);
+        // Dopurile incrustațiilor (ADR 0170 §3): fișierele lor, descărcate după ale foii; nu intră în panoul mașinii (alt
+        // semifabricat). Fiecare rând ține numărul dopului și rezumatul lui, pentru fișa de lucru (felia 28.8↑z).
+        const dopuri = r.dopuri.flatMap((d, dop) => d.fisiere.map((f) => {
+          descarca(f.octeti, f.nume);
+          return { ...d.semifabricat, nume: f.nume, linii: f.linii, sha256: f.sha256, dop, rezumat: d.rezumat };
+        }));
         // În panoul mașinii ajunge doar un program pe care senderul îl vorbește (familia GRBL); restul se rulează de pe
         // controlerul lui (ADR 0125): un G4 P în ms ar deveni acolo o pauză de ore.
         setUltimulExport(r.sender ? (r.masina ?? fisiere).map(({ octeti, sha256, nume }) => ({ octeti, sha256, nume })) : null);
@@ -812,7 +824,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           ok: true, linii: r.program.linii, sha256: r.program.sha256, avertismente: r.avertismente, rezumat: r.rezumat, simulare: 'calcul',
           ...(r.undeTine ? { undeTine: r.undeTine } : {}), ...(r.inceput.length > 0 ? { inceput: r.inceput } : {}),
           ...(fisiere.length > 1 ? { fisiere: fisiere.map(({ nume, linii, sha256 }) => ({ nume, linii, sha256 })) } : fisiere[0] ? { nume: fisiere[0].nume } : {}),
-          ...(dopuri.length > 0 ? { dopuri: dopuri.map(({ octeti: _o, ...d }) => d) } : {}), ...(r.foi ? { foi: r.foi } : {}),
+          ...(dopuri.length > 0 ? { dopuri } : {}), ...(r.foi ? { foi: r.foi } : {}),
         });
         // „Trimite la mașină” (felia 28.1↑d): un program pe care senderul îl vorbește intră în Mașina, fără să pornească, și
         // dialogul se închide (fără simulare); altfel dialogul rămâne, cu motivul lângă rezultat.
@@ -1862,7 +1874,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />

@@ -6,6 +6,108 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
+**STAREA, 14.12: 28.1↑u GATA pe `wip/28.1e-zoom` (insula zoomului din Insule, rândul 28.5↑; răspunsul owner-ului „Da la
+amândouă”). 28.1↑o–t GATA, la porți. Linia n-are altă felie pornită; Clasicul rămâne la owner.**
+- **Capcane văzute în 28.1↑u:** un buton nou pe planșă poate sta peste locul în care o probă dă clic (Măsoară, lângă colțul
+  foii); ocolirea lui de către foaie schimbă scara primei vederi, iar probele care pornesc o tragere la câțiva mm de foaie
+  pot ajunge pe riglă (Cuțitul, la −10 mm). Suita întreagă, înainte de raport.
+
+**STAREA anterioară, 14.12: 28.1↑t GATA pe `wip/28.1e-zoom` (comutatorul Ghidaje; răspunsul owner-ului „Da la amândouă”). 28.1↑o–s
+GATA, la porți. Urmează insula zoomului din Insule (28.5↑, același răspuns); Clasicul rămâne la owner.**
+- **Capcane văzute în 28.1↑t:** desenul și mutarea au ținte ale lipirii diferite (`tinteToate`, `tinte`): o schimbare a
+  lipirii se probează pe amândouă. Bara de sus a Insulelor nu mai are loc la 1280 px cu fontul lat când grila e pornită și
+  Transformarea aleasă: un buton nou acolo apare doar când are rost.
+
+**STAREA anterioară, 14.12: 28.1↑s GATA pe `wip/28.1e-zoom` (problemele verificării ca carduri, în Atelier; pornită la cuvântul
+sesiunii principale). 28.1↑o–r GATA, la porți. La owner, prin sesiunea principală: Ghidajele, insula zoomului din Insule,
+Clasicul.**
+- **Capcane văzute în 28.1↑s:** un element care trebuie să existe doar într-un aranjament, dintr-o bucată la cerere, se
+  pune în pagină mereu și se ascunde din CSS (`display: none` în afara aranjamentului): aranjamentul ales stă doar pe
+  `.aplicatie`, iar o proprietate nouă ar trece prin `App.tsx`, deci prin pornire.
+
+**STAREA anterioară, 14.12: 28.1↑r GATA pe `wip/28.1e-zoom` (refuzurile uneltei Cote în zona „mesaj”); 28.1↑o, p și q GATA, la porți.
+Familiile cunoscute ale mesajelor uneltelor sunt toate în zonă; rămân lângă câmpuri validările și motivul cotei conducătoare,
+iar lângă imagine motivul mânerelor ei.**
+- **Capcane văzute în 28.1↑r:** stratul cotelor ține funcții în `acum.current` și ascultători pe fereastră: `spuneRefuz` e
+  stabil, deci se poate lua o dată (`const setMotiv = spuneRefuz`).
+
+**STAREA anterioară, 14.12: 28.1↑q GATA pe `wip/28.1e-zoom` (rezultatul reparațiilor din Verificare în zona „mesaj”); 28.1↑o și 28.1↑p
+GATA, la porți (un singur complet pe vârful lui q). Rămân: refuzurile uneltei Cote (sfatul roșu de jos-stânga).**
+- **Capcane văzute în 28.1↑q:** un refuz al reparației nu se poate provoca din browser (butonul lipsește pe o piesă pusă de
+  mai multe ori), deci otrava Q05 scapă. Lista `10.3o` are două ancore moarte: U02 (scoasă de 28.1↑j) și L10 (mai veche).
+  Completul lui 28.1↑o a căzut o dată la `relief.straturi.spec.ts:118` (ochiul stratului; prima cădere, 52 / 52 local).
+
+**STAREA anterioară, 14.12: 28.1↑p GATA pe `wip/28.1e-zoom` (rezultatul conversiei în zona „mesaj”); 28.1↑o GATA, la porți. Panourile
+extensiei care spuneau un rezultat sunt toate în zonă. Mânerele imaginii de pe foaie rămân cu motivul lângă imagine (acordul
+sesiunii principale). Rămâne de văzut ce alte mesaje ale uneltelor mai stau în afara zonei.**
+- **Capcane văzute în 28.1↑p:** `node scripts/build-determinist.ts` măsoară, dar nu scrie `dist/`: înaintea probelor e2e,
+  `npm run build` (altfel probele rulează pe aplicația de dinainte). Suita unitară întreagă trece de 25 de minute local:
+  o judecă CI-ul.
+
+**STAREA anterioară, 14.12: 28.1↑o GATA pe `wip/28.1e-zoom` (rezultatul tăierii și al tăierii în panouri în zona „mesaj”); 28.1↑m și
+28.1↑n GATA, la porți. Rămân: rezultatul conversiei; de judecat, mânerele imaginii de pe foaie. Validarea câmpurilor din
+panouri rămâne în panouri (decizia din ADR 0250, 28.1↑o).**
+- **Capcane văzute în 28.1↑o:** blocul panourilor stă în panoul tăierii și primește `onTaie` și `spuneRefuz` de la el; o probă
+  a unui refuz al calculului pe grilă se face cu dinții care nu ies (raza implicită). Starea „calculez” a panoului e prea
+  scurtă ca s-o prindă o probă (otrava O05, scăpată).
+
+**STAREA anterioară, 14.12: 28.1↑n GATA pe `wip/28.1e-zoom` (refuzul unui gest al Transformării în zona „mesaj”); 28.1↑m GATA, la
+porți; 28.1↑k și 28.1↑l în stiva sesiunii principale (unirea 238). Familiile rămase: panourile extensiei (și, de judecat,
+mânerele imaginii de pe foaie).**
+- **Capcane văzute în 28.1↑n:** o probă care cerea „niciun motiv sub cutie” (`manere-motiv`, count 0) ar trece goală acum,
+  fiindcă elementul nu mai există: cere în locul ei „niciun refuz în zonă”. Pentru M02 (28.1↑l): felia care face posibil,
+  din browser, refuzul lui Duplică, Șterge sau al mutării pe altă foaie pune atunci proba lipsă (cererea sesiunii principale).
+
+**STAREA anterioară, 14.12: 28.1↑m GATA pe `wip/28.1e-zoom` (refuzurile Nodurilor în zona „mesaj”); 28.1↑k și 28.1↑l GATA, raportate
+(`4744ea2f`, completul verde). Familiile rămase: Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑m:** o unealtă care e componentă separată primește `spuneRefuz` ca prop (e un `useCallback`
+  stabil, deci merge și în ascultătorii puși o singură dată); sfatul ei nu mai ține refuzuri, deci o probă care cerea textul
+  refuzului în sfat îl cere acum în zonă, iar în sfat, nu.
+
+**STAREA anterioară, 14.12: 28.1↑l GATA pe `wip/28.1e-zoom` (refuzul unui rând din meniul de clic dreapta, în zona „mesaj”); 28.1↑k
+GATA, la porți; 28.1↑j în stiva sesiunii principale (unirea 236). Familiile rămase: Nodurile, Transformarea, panourile
+extensiei.**
+- **Capcane văzute în 28.1↑l:** clicul pe un rând al meniului e o apăsare, deci strânge întâi mesajul vechi, apoi rândul își
+  pune refuzul; o probă care cere „o singură dată” caută textul în toată pagina (`getByText(…).toHaveCount(1)`).
+
+**STAREA anterioară, 14.12: 28.1↑k GATA pe `wip/28.1e-zoom` (motivul barei traseului și „Unit” în zona „mesaj”); 28.1↑i UNITĂ în
+`main` (unirea 233); 28.1↑j GATA, raportată (`03671111`, completul verde). Familiile rămase: meniul de clic dreapta,
+Nodurile, Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑k:** o probă care cere o unire reușită (sau alt document anume) îl face cu ajutoarele probelor
+  unitare (`docDin`, `cuOperatie` din `test/unit/ajutor-document.ts`) și îl aduce ca `.json` din fereastra „Proiectele”
+  (Ctrl+O, `[data-camp="fisier-proiect"]`, apoi „Deschide” pe cartonaș). Refuzul lui „Rotește 90°” din bară nu se poate
+  provoca ușor în browser: rămâne fără probă proprie (folosește aceeași cale ca oglindirea).
+
+**STAREA anterioară, 14.12: 28.1↑j GATA pe `wip/28.1e-zoom` (rezultatul legării căilor în zona „mesaj”); 28.1↑i GATA, raportată
+(`7c035117`, completul verde). Familiile rămase: bara traseului, meniul de clic dreapta, Nodurile, Transformarea, panourile
+extensiei.**
+- **Capcane văzute în 28.1↑j:** o unealtă care spune mai mult decât numele acțiunii pune textul în `textActiune` chiar
+  înaintea lui `ruleaza` și îl golește dacă acțiunea nu trece; altfel textul rămâne pentru acțiunea următoare (proba:
+  după legare, Ctrl+D spune „Duplică”). Refuzul din meniul de clic dreapta apare deocamdată de două ori (meniu și zonă).
+
+**STAREA anterioară, 14.12: 28.1↑i GATA pe `wip/28.1e-zoom` (refuzurile din extensia barei în zona „mesaj”); 28.1↑h și h-2 UNITE în
+`main` (unirea 231, `0b2f74b0`). Familiile rămase, câte o felie: legarea, bara traseului, meniul de clic dreapta, Nodurile,
+Transformarea, panourile extensiei.**
+- **Capcane văzute în 28.1↑i:** o selecție schimbată din tastatură se probează cu rândul din listă (focus + Enter): Escape
+  nu golește selecția, iar un clic pe pânză strânge oricum mesajul; un refuz nou îl înlocuiește pe cel vechi (azi
+  stăteau unul lângă altul), deci o probă care cere două refuzuri deodată le cere pe rând.
+
+**STAREA anterioară, 14.12: 28.1↑h și h-2 GATA pe `wip/28.1e-zoom` (zona „mesaj”, cu „Anulează”; ADR 0250, „Implementarea”, 28.1↑h);
+28.1↑g și g-2 UNITE în `main` (unirea 228, `5036d63e`).**
+- **Capcane văzute în 28.1↑h:**
+  - pornirea e la 124 / 125 (cu ușa și Atelierul): orice cod nou în `App.tsx` își face întâi loc; codul unei unelte stă în
+    modulul editării, iar aplicația îi dă doar date (aici `actiuneScrisa` și `numeActiune`);
+  - mesajele de azi ale uneltelor au fiecare probele lor (după `data-testid`): mutarea lor în zonă se face pe familii, cu
+    probele mutate odată cu ele;
+  - ceasul unui mesaj se probează cu ceasul paginii (`page.clock.install()` înaintea lui `goto`, apoi `runFor`);
+  - ceva pus peste pânză (aici mesajul) taie gesturile probelor vechi care apasă acolo: completul de pe `b5510f68` a căzut
+    la cinci, pe care probele țintite nu le atingeau; peste pânză, doar butoanele prind mausul (`pointer-events`), iar
+    înaintea raportului, completul întreg; o probă a înlocuirii unui mesaj face a doua acțiune din tastatură (o apăsare
+    a mausului îl strânge întâi pe cel vechi).
+  - un `playwright test` oprit cu `pkill` lasă în viață `vite preview` pe 4173, iar otrăvurile din clonă îl refolosesc
+    (`reuseExistingServer`): ele probează atunci construcția locală, fără otravă (S01 a „scăpat” așa); înaintea otrăvurilor,
+    `ps aux | grep "vite preview"`, apoi `kill`.
+
 **STAREA, 13.12: 28.1↑g GATA pe `wip/28.1e-zoom` (F6 prin zonele aranjamentului, Shift + F10 pentru meniul de clic
 dreapta; ADR 0250, „Implementarea”, 28.1↑g), raportată, neunită; 28.1↑f, f-2 și f-3 UNITE în `main`.**
 - **Capcane văzute în 28.1↑g:**

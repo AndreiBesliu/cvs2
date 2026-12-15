@@ -8,9 +8,12 @@
  *   bolțurile în scobituri (prinderile din 3.Ya). Cu pinioane egale, șenila întinsă e lungă de 2 · D + 12 · z, deci la D
  *   multiplu de 24 se închide exact, cu n = 10 + D / 6 zale (L = 8, 11, 14, 17: 18, 22, 26, 30);
  * - macaraua, piesele brațului de macara din 3.Ci, pe placă, pe al doilea știft din față al rândului W − 2.
- * Valorile pe hârtie (R = 6 / sin(π / 10) = 19,4164, raza bolțurilor): distanța dintre axe D, distanța dintre mijloacele
+ * Din felia 3.Ye, pinioanele pot avea și 14 dinți (LEGO 42529), cu n = 14 + D / 6 zale; atunci șasiul are 11, 14 sau 17
+ * știfturi (la 8, cu D = 48 < 2 · (R + 1), vârfurile pinioanelor s-ar atinge), iar restul construcției urcă odată cu solul.
+ * Valorile pe hârtie (R = 6 / sin(π / z), raza bolțurilor: 19,4164 la 10 dinți, 26,9638 la 14): distanța dintre axe D,
+ * distanța dintre mijloacele
  * șenilelor 8 · (W + 4) − 0,2 − 4 (pinionul stă la capătul axului, cu mijlocul discului la 2 mm de vârf), solul (talpa
- * șenilelor, unde ies cel mai jos limbile zalelor care intră pe pinion) la R + 2,8 · sin(π / 10) + 5,6 · cos(π / 10) sub axe,
+ * șenilelor, unde ies cel mai jos limbile zalelor care intră pe pinion) la R + 2,8 · sin(π / z) + 5,6 · cos(π / z) sub axe,
  * pivotul la 3,8 + 3,2 + 9,6 · (c − 1) + 5,8 deasupra axelor (șina, placa, stâlpul, gaura), vârful brațului ca la macara.
  */
 import { test } from 'node:test';
@@ -77,13 +80,14 @@ function buna(g: Gata, ce: string): Transf[] {
 }
 
 // ---------------------------------------------------------------------------------------------------- pe hârtie
-const Z = 10, R = 6 / Math.sin(Math.PI / Z);
+/** Raza bolțurilor pe un pinion de z dinți: coarda dintre două bolțuri e pasul zalei, 12. */
+const razaDe = (z: number) => 6 / Math.sin(Math.PI / z);
 /** Solul sub axe: raza bolțurilor, apoi limba zalei care intră pe pinion (2,8 mm dincolo de clemă, cu fața la 5,6 mm sub
  *  bolț), înclinată cu π / z. */
-const SOL = R + 2.8 * Math.sin(Math.PI / Z) + 5.6 * Math.cos(Math.PI / Z);
-function hartie(lung: number, lat: number, inalt: number, brat: number, unghi: number) {
-  const D = 8 * (lung - 2), u = (unghi * Math.PI) / 180, pivot = SOL + 3.8 + 3.2 + 9.6 * (inalt - 1) + 5.8;
-  return { D, zale: Z + D / 6, ecartament: 8 * (lat + 4) - 0.2 - 4, pivot, raza: 8 * (brat - 1) * Math.cos(u), varf: pivot + 8 * (brat - 1) * Math.sin(u) };
+const solDe = (z: number) => razaDe(z) + 2.8 * Math.sin(Math.PI / z) + 5.6 * Math.cos(Math.PI / z);
+function hartie(lung: number, lat: number, inalt: number, brat: number, unghi: number, z = 10) {
+  const D = 8 * (lung - 2), u = (unghi * Math.PI) / 180, pivot = solDe(z) + 3.8 + 3.2 + 9.6 * (inalt - 1) + 5.8;
+  return { D, zale: z + D / 6, ecartament: 8 * (lat + 4) - 0.2 - 4, pivot, raza: 8 * (brat - 1) * Math.cos(u), varf: pivot + 8 * (brat - 1) * Math.sin(u) };
 }
 // zala: bolțul (mijlocul barei) și clema (mijlocul celor două fălci), din prinderile ei
 const ZALA: Def = { tip: 'senila' };
@@ -115,64 +119,114 @@ test('macaraua pe șenile e a șaptea construcție gata, după pod; implicit 11 
   assert.equal(g.piese.length, 66);
 });
 
-test('macaraua pe șenile: totul prins, fără ciocniri; șenilele închise pe pinioane, cu bolțurile în scobituri; cotele pe hârtie', () => {
-  for (const [lung, lat, inalt, brat, unghi] of [[11, 6, 4, 9, 45], [8, 6, 2, 5, 0], [14, 8, 8, 15, 80], [17, 10, 2, 15, 0]] as const) {
-    const ce = `${lung} × ${lat}, stâlpul de ${inalt}, brațul de ${brat} la ${unghi}°`, g = Lm.constructieGata('senile', { lung, lat, inalt, brat, unghi });
-    assert.deepEqual([...g.avert], [], ce);
-    const T = buna(g, ce), h = hartie(lung, lat, inalt, brat, unghi);
-    aproape(g.cote.ampatament!, h.D, 1e-9, `${ce}: distanța dintre axe`);
-    aproape(g.cote.zale!, h.zale, 0, `${ce}: zalele pe șenilă`);
-    aproape(g.cote.ecartament!, h.ecartament, 1e-9, `${ce}: distanța dintre șenile`);
-    for (const k of ['pivot', 'raza', 'varf'] as const) aproape(g.cote[k]!, h[k], 1e-6, `${ce}: ${k}`);
-    // pinioanele: patru, în două perechi pe axe, la D una de alta; mijloacele șenilelor la ecartament
-    const pin = g.piese.flatMap((p, i) => (p.def.tip === 'senila' && p.def.piesa === 'pinion' ? [i] : []));
-    assert.equal(pin.length, 4, ce);
-    for (const i of pin) assert.equal(g.piese[i]!.def.dinti ?? 10, 10, `${ce}: pinionul de 10`);
-    const C = pin.map(i => centruPinion(T[i]!, g.piese[i]!.def)), xs = [...new Set(C.map(c => Math.round(c[0] * 1e6) / 1e6))].sort((a, b) => a - b);
-    assert.equal(xs.length, 2, `${ce}: pinioanele, pe două axe`);
-    aproape(xs[1]! - xs[0]!, h.D, 1e-6, `${ce}: axele pinioanelor la D`);
-    const ys = [...new Set(C.map(c => Math.round(c[1] * 1e6) / 1e6))].sort((a, b) => a - b);
-    assert.equal(ys.length, 2, `${ce}: două șenile`);
-    aproape(ys[1]! - ys[0]!, h.ecartament, 1e-6, `${ce}: mijloacele șenilelor`);
-    const zc = C[0]![2];
-    for (const c of C) aproape(c[2], zc, 1e-6, `${ce}: pinioanele, la aceeași înălțime`);
-    // solul (cea mai de jos piesă) e la SOL sub axe
-    const sol = Math.min(...g.piese.map((p, i) => jos(T[i]!, fa(p.def).tri)));
-    aproape(zc - sol, SOL, 1e-6, `${ce}: solul sub axe`);
-    // pivotul și vârful brațului, măsurate pe plasă, ca la „macara”: prima și ultima gaură a grinzii (gura stă pe axa găurii),
-    // față de sol, deci o piesă a macaralei sau a șasiului mutată fără cote noi se vede aici (3.Yb-2, recenzia 48051544058)
-    const ig = g.piese.findIndex(p => p.def.tip === 'grinda'), guri = fa(g.piese[ig]!.def).prinderi.filter(p => p.fel === 'gauraStift');
-    const prima = aplica(T[ig]!, guri[0]!.p), ultima = aplica(T[ig]!, guri[2 * (brat - 1)]!.p);
-    aproape(prima[2] - sol, h.pivot, 1e-6, `${ce}: pivotul pe plasă, de la sol`);
-    aproape(ultima[2] - sol, h.varf, 1e-6, `${ce}: vârful brațului pe plasă, de la sol`);
-    // brațul se întinde spre +x: în convenția motorului, spre spate (pinionul din față e pe axul de la x mic, unde stă și
-    // stâlpul, pe al doilea știft), deci vârful e cu raza în spatele pivotului
-    aproape(ultima[0] - prima[0], h.raza, 1e-6, `${ce}: vârful brațului, cu raza spre spate`);
-    assert.ok(prima[0] - xs[0]! < xs[1]! - prima[0], `${ce}: stâlpul, spre pinionul din față`);
-    // fulia: pe axa ultimei găuri a brațului (mijlocul ei, din axa plasei)
-    const iF = g.piese.findIndex(p => p.def.tip === 'fulie'), cF = fa(g.piese[iF]!.def);
-    const f = aplica(T[iF]!, [cF.ax![0]!, cF.ax![1]!, cF.dim[2]! / 2]);
-    aproape(Math.hypot(f[0] - ultima[0], f[2] - ultima[2]), 0, 1e-6, `${ce}: fulia, pe axa ultimei găuri`);
-    // fiecare șenilă: n zale, fiecare cu bolțul pe raza R a unui pinion de pe partea ei sau pe o ramură dreaptă (deasupra sau
-    // dedesubt, între axe), iar clema fiecăreia pe bolțul următoarei; a ultimei, pe bolțul primei (bucla se închide)
-    const zale = g.piese.flatMap((p, i) => (p.def.tip === 'senila' && (p.def.piesa ?? 'zala') === 'zala' ? [i] : []));
-    assert.equal(zale.length, 2 * h.zale, `${ce}: zalele celor două șenile`);
-    for (const y of ys) {
-      const ale = zale.filter(i => Math.abs(aplica(T[i]!, boltZ())[1] - y) < 1e-6);
-      assert.equal(ale.length, h.zale, `${ce}: șenila de la y ${y}`);
-      for (const i of ale) {
-        const b = aplica(T[i]!, boltZ()), pe = xs.some(x => Math.abs(Math.hypot(b[0] - x, b[2] - zc) - R) < 1e-6);
-        const drept = b[0] >= xs[0]! - 1e-6 && b[0] <= xs[1]! + 1e-6 && [zc + R, zc - R].some(q => Math.abs(b[2] - q) < 1e-6);
-        assert.ok(pe || drept, `${ce}: bolțul zalei ${i} la ${b.map(v => v.toFixed(3))} nu e nici pe pinion, nici pe ramura dreaptă`);
-      }
-      const urm = new Map(ale.map(i => [i, ale.find(j => dist(aplica(T[i]!, clemaZ()), aplica(T[j]!, boltZ())) < 1e-6)]));
-      for (const i of ale) assert.notEqual(urm.get(i), undefined, `${ce}: clema zalei ${i} ține bolțul alteia`);
-      // un singur ciclu, prin toate zalele
-      let k = ale[0]!, pasi = 0;
-      do { k = urm.get(k)!; pasi++; } while (k !== ale[0] && pasi <= ale.length);
-      assert.equal(pasi, ale.length, `${ce}: șenila e o singură buclă`);
+/** Ce se cere macaralei pe șenile: totul prins, fără ciocniri; șenilele închise pe pinioanele de z dinți, cu bolțurile în
+ *  scobituri; cotele pe hârtie, măsurate și pe plasă. */
+function verificaSenile(lung: number, lat: number, inalt: number, brat: number, unghi: number, z: number) {
+  const ce = `${lung} × ${lat}, pinioanele de ${z}, stâlpul de ${inalt}, brațul de ${brat} la ${unghi}°`;
+  const g = Lm.constructieGata('senile', { lung, lat, inalt, brat, unghi, ...(z === 10 ? {} : { dinti: z }) }), R = razaDe(z), SOL = solDe(z);
+  assert.deepEqual([...g.avert], [], ce);
+  const T = buna(g, ce), h = hartie(lung, lat, inalt, brat, unghi, z);
+  aproape(g.cote.ampatament!, h.D, 1e-9, `${ce}: distanța dintre axe`);
+  aproape(g.cote.zale!, h.zale, 0, `${ce}: zalele pe șenilă`);
+  aproape(g.cote.ecartament!, h.ecartament, 1e-9, `${ce}: distanța dintre șenile`);
+  for (const k of ['pivot', 'raza', 'varf'] as const) aproape(g.cote[k]!, h[k], 1e-6, `${ce}: ${k}`);
+  // pinioanele: patru, în două perechi pe axe, la D una de alta; mijloacele șenilelor la ecartament
+  const pin = g.piese.flatMap((p, i) => (p.def.tip === 'senila' && p.def.piesa === 'pinion' ? [i] : []));
+  assert.equal(pin.length, 4, ce);
+  for (const i of pin) assert.equal(g.piese[i]!.def.dinti ?? 10, z, `${ce}: pinionul de ${z}`);
+  const C = pin.map(i => centruPinion(T[i]!, g.piese[i]!.def)), xs = [...new Set(C.map(c => Math.round(c[0] * 1e6) / 1e6))].sort((a, b) => a - b);
+  assert.equal(xs.length, 2, `${ce}: pinioanele, pe două axe`);
+  aproape(xs[1]! - xs[0]!, h.D, 1e-6, `${ce}: axele pinioanelor la D`);
+  const ys = [...new Set(C.map(c => Math.round(c[1] * 1e6) / 1e6))].sort((a, b) => a - b);
+  assert.equal(ys.length, 2, `${ce}: două șenile`);
+  aproape(ys[1]! - ys[0]!, h.ecartament, 1e-6, `${ce}: mijloacele șenilelor`);
+  const zc = C[0]![2];
+  for (const c of C) aproape(c[2], zc, 1e-6, `${ce}: pinioanele, la aceeași înălțime`);
+  // solul (cea mai de jos piesă) e la SOL sub axe
+  const sol = Math.min(...g.piese.map((p, i) => jos(T[i]!, fa(p.def).tri)));
+  aproape(zc - sol, SOL, 1e-6, `${ce}: solul sub axe`);
+  // pivotul și vârful brațului, măsurate pe plasă, ca la „macara”: prima și ultima gaură a grinzii (gura stă pe axa găurii),
+  // față de sol, deci o piesă a macaralei sau a șasiului mutată fără cote noi se vede aici (3.Yb-2, recenzia 48051544058)
+  const ig = g.piese.findIndex(p => p.def.tip === 'grinda'), guri = fa(g.piese[ig]!.def).prinderi.filter(p => p.fel === 'gauraStift');
+  const prima = aplica(T[ig]!, guri[0]!.p), ultima = aplica(T[ig]!, guri[2 * (brat - 1)]!.p);
+  aproape(prima[2] - sol, h.pivot, 1e-6, `${ce}: pivotul pe plasă, de la sol`);
+  aproape(ultima[2] - sol, h.varf, 1e-6, `${ce}: vârful brațului pe plasă, de la sol`);
+  // brațul se întinde spre +x: în convenția motorului, spre spate (pinionul din față e pe axul de la x mic, unde stă și
+  // stâlpul, pe al doilea știft), deci vârful e cu raza în spatele pivotului
+  aproape(ultima[0] - prima[0], h.raza, 1e-6, `${ce}: vârful brațului, cu raza spre spate`);
+  assert.ok(prima[0] - xs[0]! < xs[1]! - prima[0], `${ce}: stâlpul, spre pinionul din față`);
+  // fulia: pe axa ultimei găuri a brațului (mijlocul ei, din axa plasei)
+  const iF = g.piese.findIndex(p => p.def.tip === 'fulie'), cF = fa(g.piese[iF]!.def);
+  const f = aplica(T[iF]!, [cF.ax![0]!, cF.ax![1]!, cF.dim[2]! / 2]);
+  aproape(Math.hypot(f[0] - ultima[0], f[2] - ultima[2]), 0, 1e-6, `${ce}: fulia, pe axa ultimei găuri`);
+  // fiecare șenilă: n zale, fiecare cu bolțul pe raza R a unui pinion de pe partea ei sau pe o ramură dreaptă (deasupra sau
+  // dedesubt, între axe), iar clema fiecăreia pe bolțul următoarei; a ultimei, pe bolțul primei (bucla se închide)
+  const zale = g.piese.flatMap((p, i) => (p.def.tip === 'senila' && (p.def.piesa ?? 'zala') === 'zala' ? [i] : []));
+  assert.equal(zale.length, 2 * h.zale, `${ce}: zalele celor două șenile`);
+  for (const y of ys) {
+    const ale = zale.filter(i => Math.abs(aplica(T[i]!, boltZ())[1] - y) < 1e-6);
+    assert.equal(ale.length, h.zale, `${ce}: șenila de la y ${y}`);
+    for (const i of ale) {
+      const b = aplica(T[i]!, boltZ()), pe = xs.some(x => Math.abs(Math.hypot(b[0] - x, b[2] - zc) - R) < 1e-6);
+      const drept = b[0] >= xs[0]! - 1e-6 && b[0] <= xs[1]! + 1e-6 && [zc + R, zc - R].some(q => Math.abs(b[2] - q) < 1e-6);
+      assert.ok(pe || drept, `${ce}: bolțul zalei ${i} la ${b.map(v => v.toFixed(3))} nu e nici pe pinion, nici pe ramura dreaptă`);
     }
+    const urm = new Map(ale.map(i => [i, ale.find(j => dist(aplica(T[i]!, clemaZ()), aplica(T[j]!, boltZ())) < 1e-6)]));
+    for (const i of ale) assert.notEqual(urm.get(i), undefined, `${ce}: clema zalei ${i} ține bolțul alteia`);
+    // un singur ciclu, prin toate zalele
+    let k = ale[0]!, pasi = 0;
+    do { k = urm.get(k)!; pasi++; } while (k !== ale[0] && pasi <= ale.length);
+    assert.equal(pasi, ale.length, `${ce}: șenila e o singură buclă`);
   }
+}
+
+test('macaraua pe șenile: totul prins, fără ciocniri; șenilele închise pe pinioane, cu bolțurile în scobituri; cotele pe hârtie', () => {
+  for (const [lung, lat, inalt, brat, unghi] of [[11, 6, 4, 9, 45], [8, 6, 2, 5, 0], [14, 8, 8, 15, 80], [17, 10, 2, 15, 0]] as const) verificaSenile(lung, lat, inalt, brat, unghi, 10);
+});
+
+test('macaraua pe șenile cu pinioanele de 14 dinți (3.Ye): totul prins, fără ciocniri; șenilele închise, cu 14 + D / 6 zale; cotele pe hârtie', () => {
+  for (const [lung, lat, inalt, brat, unghi] of [[11, 6, 4, 9, 45], [11, 6, 2, 5, 0], [14, 8, 8, 15, 80], [17, 10, 2, 15, 0]] as const) verificaSenile(lung, lat, inalt, brat, unghi, 14);
+  // implicit, 11 × 6: 2 × 26 de zale, pe patru pinioane de 14; restul pieselor, ca la pinioanele de 10
+  const g = Lm.constructieGata('senile', { dinti: 14 }), z10 = Lm.constructieGata('senile');
+  assert.equal(g.piese.filter(p => p.def.tip === 'senila' && !p.def.piesa).length, 52);
+  assert.equal(g.piese.length, z10.piese.length + 8);
+  assert.deepEqual(g.piese.filter(p => !(p.def.tip === 'senila')).map(p => JSON.stringify(p.def)), z10.piese.filter(p => !(p.def.tip === 'senila')).map(p => JSON.stringify(p.def)));
+  // macaraua urcă odată cu solul: pivotul, cu R(14) − R(10) mai sus, plus ce adaugă limba zalei înclinate altfel
+  aproape(g.cote.pivot! - z10.cote.pivot!, solDe(14) - solDe(10), 1e-9, 'pivotul urcă cu solul');
+  aproape(g.cote.varf! - g.cote.pivot!, z10.cote.varf! - z10.cote.pivot!, 1e-9, 'brațul, același față de pivot');
+});
+
+test('pinioanele de 10 (cerute sau lipsă) dau aceeași construcție, la octet; doar 10 și 14 dinți, altfel cel mai apropiat, cu un avertisment', () => {
+  const z10 = JSON.stringify(Lm.constructieGata('senile'));
+  for (const dinti of [10, '10']) assert.equal(JSON.stringify(Lm.constructieGata('senile', { dinti })), z10, `dinti ${String(dinti)}`);
+  // pinionul de 10 rămâne fără `dinti` în definiție (ca înainte de 3.Ye), iar cotele nu primesc nimic nou
+  const g10 = Lm.constructieGata('senile');
+  for (const p of g10.piese.filter(q => q.def.tip === 'senila' && q.def.piesa === 'pinion')) assert.deepEqual(Object.keys(p.def).sort(), ['piesa', 'tip']);
+  assert.deepEqual(Object.keys(g10.cote).sort(), ['ampatament', 'ecartament', 'pivot', 'raza', 'varf', 'zale']);
+  const dintiDe = (g: Gata) => new Set(g.piese.filter(p => p.def.tip === 'senila' && p.def.piesa === 'pinion').map(p => p.def.dinti ?? 10));
+  for (const [dinti, z] of [[6, 10], [11, 10], [13, 14], [40, 14]] as const) {
+    const g = Lm.constructieGata('senile', { dinti });
+    assert.equal(g.avert.length, 1, `dinti ${dinti}`);
+    assert.match(g.avert[0]!, /10 sau 14 dinți/, `dinti ${dinti}`);
+    assert.deepEqual([...dintiDe(g)], [z], `dinti ${dinti}`);
+  }
+  // ca text (din lista atelierului), fără avertisment
+  assert.deepEqual([...Lm.constructieGata('senile', { dinti: '14' }).avert], []);
+  assert.deepEqual([...dintiDe(Lm.constructieGata('senile', { dinti: '14' }))], [14]);
+});
+
+test('cu pinioanele de 14, șasiul are 11, 14 sau 17 știfturi: la 8, vârfurile pinioanelor s-ar atinge', () => {
+  // pe hârtie: vârful dinților e la R + 1 de ax, deci două pinioane de 14 cer axele la peste 2 · (26,96 + 1) = 55,93 mm;
+  // la 8 știfturi, D = 48 (la 10 dinți ajungea: 2 · 20,42 = 40,83)
+  assert.ok(2 * (razaDe(14) + 1) > 48 && 2 * (razaDe(14) + 1) < 72 && 2 * (razaDe(10) + 1) < 48);
+  for (const [lung, x] of [[8, 11], [9, 11], ['8', 11], [12, 11], [13, 14], [20, 17]] as const) {
+    const g = Lm.constructieGata('senile', { dinti: 14, lung });
+    assert.equal(g.avert.length, 1, `lung ${lung}`);
+    assert.match(g.avert[0]!, /^Cu pinioanele de 14 dinți, șasiul .* are 11, 14 sau 17 știfturi/, `lung ${lung}`);
+    aproape(g.cote.ampatament!, 8 * (x - 2), 0, `lung ${lung}`);
+    aproape(g.cote.zale!, 14 + (8 * (x - 2)) / 6, 0, `lung ${lung}`);
+  }
+  for (const lung of ['11', '14', '17']) assert.deepEqual([...Lm.constructieGata('senile', { dinti: 14, lung }).avert], [], lung);
 });
 
 test('macaraua de pe șenile e brațul de macara din 3.Ci: aceleași piese, în aceeași ordine, după placa lui', () => {
