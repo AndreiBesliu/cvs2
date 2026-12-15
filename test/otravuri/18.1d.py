@@ -39,7 +39,8 @@ o('D04', SD, '    adaos: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValu
 o('D05', SD, "    adaos: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(ADAOS_MAXIM)),\n    unghi: v.pipe(v.number(), v.finite(), v.minValue(0), v.ltValue(180)),",
   "    adaos: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(ADAOS_MAXIM)),\n    unghi: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(180)),", 'doc',
   'unghiul de 180° primit pe degroșare')
-o('D06', SD, "      if (contur !== undefined) return `${felul} ${o.id} din piesa ${p.id} referă ${contur}, care nu e un relief: ${felul} lucrează doar pe reliefuri`;\n",
+# D06 mutată pe 15.12 (felia 18.1↑k): din v40 (ADR 0350 §4), motivul pomenește și modelele 3D.
+o('D06', SD, "      if (contur !== undefined) return `${felul} ${o.id} din piesa ${p.id} referă ${contur}, care nu e un relief sau un model 3D: ${felul} lucrează doar pe reliefuri și pe modele`;\n",
   '', 'doc', 'o degroșare (și o finisare) pe un contur trece de ușă')
 o('D07', SD, "    if (o.tip === 'finisare' || o.tip === 'degrosare') {", "    if (o.tip === 'finisare') {", 'doc',
   'o degroșare pe un relief e judecată ca o operație 2D')
@@ -87,7 +88,8 @@ o('J09', LU, "      if (o.tip === 'finisare' || o.tip === 'degrosare') continue;
   'degroșarea tratată ca o tăietură pe contur')
 o('J10', PF, " && o.tip !== 'degrosare' && o.incrustatie === 'fara' &&", " && o.incrustatie === 'fara' &&", 'hartie',
   'degroșarea cât foaia primește supracursa, în lucrare și pe hârtie')
-o('J11', JB, '    const r = degrosareRelief({ ...comune, raza: D / 2, adaos: o.degrosare?.adaos ?? 0 });', '    const r = degrosareRelief({ ...comune, raza: D / 2, adaos: 0 });', 'program',
+# J11 mutată pe 15.12: parametrii degroșării se fac acum în `parametriRelief` (18.1↑h-8), înaintea apelului.
+o('J11', JB, "    return { ok: true, fel: 'degrosare', p: { ...comune, raza: D / 2, adaos: o.degrosare?.adaos ?? 0 } };", "    return { ok: true, fel: 'degrosare', p: { ...comune, raza: D / 2, adaos: 0 } };", 'program',
   'adaosul documentului nu ajunge în CAM')
 o('J12', FN, '  for (const f of [...degrosariFoaie(doc, indexFoaie), ...finisariFoaie(doc, indexFoaie)]) for (const r of f.reliefuri)',
   '  for (const f of finisariFoaie(doc, indexFoaie)) for (const r of f.reliefuri)', 'program', 'dalele unui relief doar degroșat nu ajung în worker')
@@ -105,12 +107,14 @@ o('R05', RP, "    if (baza === 'relief3d') return { ok: false, motiv: 'invalid' 
 o('R06', FN, "    if (x === null) delete d[k];\n    else d[k] = x;", '    d[k] = x;', 'rol', '`null` nu scoate câmpul degroșării')
 o('R07', RO, "  const finPiesei = rol === 'finisare' ? p.operatii.find((o) => o.tip === 'finisare') : undefined;", '  const finPiesei = undefined;', 'rol',
   'înapoi la finisare, finisarea își pierde valorile și id-ul')
-o('R08', RO, "incrustatie: incVechi, finisare: finVechi, degrosare: _deg, ...necunoscute", "incrustatie: incVechi, finisare: finVechi, ...necunoscute", 'rol',
+# R08 mutată pe 15.12: rolul scoate acum și câmpurile teșirii, pernei și texturii (16.B↑d, 16.B↑e, 17.A↑).
+o('R08', RO, "incrustatie: incVechi, finisare: finVechi, degrosare: _deg, tesire: tesVechi,", "incrustatie: incVechi, finisare: finVechi, tesire: tesVechi,", 'rol',
   'câmpul degroșării trece în finisarea făcută din ea')
 
 # ── Interfața și fereastra exportului (e2e) ──────────────────────────────────────────────────────────────────────
-o('E01', CF, "  const scrieAmbele = (v: Pick<SchimbareFinisare, 'margine' | 'planZero'>): RezultatActiune => scrie((o) => cuDegrosare(cuFinisare(o, v), v));",
-  "  const scrieAmbele = (v: Pick<SchimbareFinisare, 'margine' | 'planZero'>): RezultatActiune => scrie((o) => cuFinisare(o, v));", 'e2e',
+# E01 mutată pe 15.12: `scrieAmbele` duce acum și podeaua (19.1↑l).
+o('E01', CF, "  const scrieAmbele = (v: Pick<SchimbareFinisare, 'margine' | 'planZero' | 'podea'>): RezultatActiune => scrie((o) => cuDegrosare(cuFinisare(o, v), v));",
+  "  const scrieAmbele = (v: Pick<SchimbareFinisare, 'margine' | 'planZero' | 'podea'>): RezultatActiune => scrie((o) => cuFinisare(o, v));", 'e2e',
   'planul zero scris doar pe finisare (degroșarea refuzată)')
 # Mutată în 18.1↑d-4: fișa e pe grupuri, iar adaosul are grupul lui, doar la degroșare.
 o('E02', 'src/ui/exportGrupuri.ts', "  degrosare: ['freza-relief', 'linii', 'adaos', 'margine', 'podea'],", "  degrosare: ['freza-relief', 'linii', 'margine', 'podea'],", 'e2e',

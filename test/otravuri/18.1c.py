@@ -30,10 +30,12 @@ o('D03', SD, '    unghi: v.pipe(v.number(), v.finite(), v.minValue(0), v.ltValue
   '    unghi: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(180)),\n    nealiniat', 'doc', 'unghiul de 180° primit')
 o('D04', SD, '    nealiniat: v.optional(v.literal(true)),', '    nealiniat: v.optional(v.boolean()),', 'doc', '`nealiniat: false` primit')
 # D05 mutată la 18.1↑d (26.11): și degroșarea are planul zero; ancora ține și marginea finisării de dinainte.
-o('D05', SD, "    margine: v.optional(v.literal('trece')),\n    planZero: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAN_ZERO_MAXIM))),\n  })),\n  // ADR 0313",
-  "    margine: v.optional(v.literal('trece')),\n    planZero: v.optional(v.pipe(v.number(), v.finite(), v.maxValue(PLAN_ZERO_MAXIM))),\n  })),\n  // ADR 0313", 'doc', 'planul zero negativ primit')
+# D05 mutată pe 15.12 (felia 18.1↑k): podeaua (v45, 19.1↑l) stă acum între `planZero` și capătul câmpului `finisare`.
+o('D05', SD, "    planZero: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAN_ZERO_MAXIM))),\n    // Felia 19.1↑l (v45, ADR 0327): podeaua la planul zero.\n    podea: v.optional(v.literal('plan-zero')),\n  })),\n  // ADR 0313",
+  "    planZero: v.optional(v.pipe(v.number(), v.finite(), v.maxValue(PLAN_ZERO_MAXIM))),\n    // Felia 19.1↑l (v45, ADR 0327): podeaua la planul zero.\n    podea: v.optional(v.literal('plan-zero')),\n  })),\n  // ADR 0313", 'doc', 'planul zero negativ primit')
 o('D06', SD, "    v.looseObject({ tip: v.literal('bila') }),\n", '', 'doc', 'bila refuzată de ușă')
-o('D07', SD, "      const contur = o.noduri.find((n) => !reliefuri.has(n));", "      const contur = o.noduri.find((n) => !reliefuri.has(n) && !elemente.has(n));", 'doc',
+# D07 mutată pe 15.12: din v40 (ADR 0350 §4), finisarea lucrează și pe modele, deci căutarea conturului le sare și pe ele.
+o('D07', SD, "      const contur = o.noduri.find((n) => !reliefuri.has(n) && !modele.has(n));", "      const contur = o.noduri.find((n) => !reliefuri.has(n) && !modele.has(n) && !elemente.has(n));", 'doc',
   'o finisare pe un contur trece de ușă')
 o('D08', MG, "      if (Object.hasOwn(o, 'finisare')) return { ok: false, motiv: `${unde} are câmpul „finisare”, pe care v29 îl folosește: nu e un document v28 valid` };\n",
   '', 'doc', 'un v28 cu câmpul `finisare` migrat pe tăcute')
@@ -49,7 +51,9 @@ o('B03', FF, "  (o.rest ?? []).forEach((r, k) => rez.push({ cale: `rest[${k}]`, 
 # B04 mutată la 18.1↑d (26.11): refuzul stă acum înaintea felurilor, pentru orice operație care nu e finisare.
 o('B04', JB, "      if (o.finisare !== undefined && o.tip !== 'finisare') return `${unde}: valorile finisării sunt doar ale unei finisări a reliefului`;\n", '', 'bila',
   'câmpul `finisare` pe un profil, nespus')
-o('B05', FF, "  return forma === undefined ? 'plată' : forma.tip === 'bila' ? 'bilă' : 'în V';", "  return forma === undefined ? 'plată' : 'în V';", 'bila',
+# B05 mutată pe 15.12: `felFrezei` numește acum și toroidala și profilul (16.A↑e, 16.A↑f); otrava scoate doar ramura bilei.
+o('B05', FF, "  return forma === undefined ? 'plată' : forma.tip === 'bila' ? 'bilă' : forma.tip === 'toroidala' ? 'toroidală' : forma.tip === 'profil' ? 'profilată' : 'în V';",
+  "  return forma === undefined ? 'plată' : forma.tip === 'toroidala' ? 'toroidală' : forma.tip === 'profil' ? 'profilată' : 'în V';", 'bila',
   'bila numită „în V” în motive')
 
 # ── Nucleul finisării ────────────────────────────────────────────────────────────────────────────────────────────
@@ -57,7 +61,9 @@ o('C01', RF, '      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as
   'câmpul pe 9 puncte fără mijloacele laturilor')
 o('C02', RF, '      for (const [k, l] of [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]] as const) m = Math.max(m, (v(k + 1, l) + v(k, l + 1)) / 2);\n', '', 'cam',
   'câmpul pe 9 puncte fără colțuri')
-o('C03', RF, '      F[j * mx + i] = float32Sus(Math.max(P[a]!, P[a + 1]!, P[a + mx + 1]!, P[a + mx + 2]!));', '      F[j * mx + i] = float32Sus(P[a]!);', 'cam',
+# C03 mutată pe 15.12: din 18.1↑h-5, câmpul pe celula de calcul se face pe benzi, cu nodurile pe două rânduri (`jos`, `sus`).
+o('C03', RF, '    for (let i = 0; i < mx; i++) F[(j - j0) * mx + i] = float32Sus(Math.max(jos[i]!, jos[i + 1]!, sus[i]!, sus[i + 1]!));',
+  '    for (let i = 0; i < mx; i++) F[(j - j0) * mx + i] = float32Sus(jos[i]!);', 'cam',
   'câmpul pe celula de calcul dintr-un singur colț (eșantionul în nod)')
 o('C04', RF, '  return u + w <= 1 ? A + u * (B - A) + w * (C - A) : D + (1 - u) * (C - D) + (1 - w) * (B - D);',
   '  return u <= w ? A + u * (D - C) + w * (C - A) : D + (1 - u) * (C - D) + (1 - w) * (B - D);', 'cam', 'cealaltă diagonală a pătratelor')
@@ -71,28 +77,33 @@ o('C08', RF, "      m = Math.max(m, cotaSegment(p, so.cota, x0, y0, x1, y1, k ==
 o('C09', RF, '    const d = Math.min(dOut(ax, ay), dOut(bx, by));', '    const d = Math.max(dOut(ax, ay), dOut(bx, by));', 'cam',
   'distanța la perete din capătul mai depărtat')
 o('C10', RF, 'fund = k === n ? -Infinity : -k * o.pas', 'fund = k === n ? -Infinity : -(k + 0.5) * o.pas', 'cam', 'o trecere coboară mai mult decât pasul')
-o('C11', RF, '        const a = Math.max(0, i - 1), b = Math.min(N - 1, j + 1);', '        const a = i, b = j;', 'cam',
+# C11 mutată pe 15.12: bucățile unei linii se fac acum în `pentruBucati` (18.1↑h-10).
+o('C11', RF, '    f(Math.max(0, i - 1), Math.min(N - 1, j + 1));', '    f(i, j);', 'cam',
   'bucata fără punctul de capăt de fiecare parte')
 o('C12', RF, '          if (zc > Math.min(unde.z, z0) + EPS) {', '          if (false) {', 'cam', 'legătura dintre linii în linie dreaptă, fără să urce')
 o('C13', RF, '  const n = Math.max(1, Math.ceil((bmax - bmin) / o.pasLateral - 1e-9)), s = (bmax - bmin) / n;',
   '  const n = Math.max(1, Math.floor((bmax - bmin) / o.pasLateral)), s = (bmax - bmin) / n;', 'cam', 'liniile la un unghi, mai rare decât pasul cerut')
-o('C14', RF, '    if (i >= 0 && j >= 0 && i < p.mx && j < p.my && F0.v[j * F0.w + i]! - urcare(f, 0) > m) { m = F0.v[j * F0.w + i]! - urcare(f, 0); arg = j * F0.w + i; }',
-  '    if (i >= 0 && j >= 0 && i < p.mx && j < p.my && F0.v[j * F0.w + i]! + 0.2 > m) { m = F0.v[j * F0.w + i]! + 0.2; arg = j * F0.w + i; }', 'cam',
+# C14 mutată pe 15.12: pe bandă (18.1↑h-5), marginea de jos a rândurilor e `p.j1 - p.j0`, nu `p.my`.
+o('C14', RF, '    if (i >= 0 && j >= 0 && i < p.mx && j < p.j1 - p.j0 && F0.v[j * F0.w + i]! - urcare(f, 0) > m) { m = F0.v[j * F0.w + i]! - urcare(f, 0); arg = j * F0.w + i; }',
+  '    if (i >= 0 && j >= 0 && i < p.mx && j < p.j1 - p.j0 && F0.v[j * F0.w + i]! + 0.2 > m) { m = F0.v[j * F0.w + i]! + 0.2; arg = j * F0.w + i; }', 'cam',
   'pornirea căutării peste maxim (prea prudentă: surplus)')
 o('C15', RF, '    if (d <= R) { const v = F0.v[p.ultima]! - urcare(f, d); if (v > m) { m = v; arg = p.ultima; } }',
   '    { const v = F0.v[p.ultima]!; if (v > m) { m = v; arg = p.ultima; } }', 'cam', 'candidatul segmentului dinainte fără distanță (surplus)')
 
 # ── Legarea în lucrare ───────────────────────────────────────────────────────────────────────────────────────────
-o('J01', JB, "    const dz = fin.planZero !== undefined ? -fin.planZero : -(Number.isFinite(max) ? max : 0);",
-  "    const dz = fin.planZero !== undefined ? -fin.planZero : (Number.isFinite(max) ? max : 0);", 'program', 'vârful compusului deasupra feței')
-o('J02', JB, '      nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z,', '      nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula, z,', 'program',
+# J01 și J02 mutate pe 15.12: grila elementului s-a mutat din `job.ts` în `reliefElement.ts` (17.D↑d, comună cu feliile laserului).
+RE = 'src/cam/reliefElement.ts'
+o('J01', RE, "  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);",
+  "  const dz = planZero !== undefined ? -planZero : (Number.isFinite(max) ? max : 0);", 'program', 'vârful compusului deasupra feței')
+o('J02', RE, '    r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z,', '    r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula, z,', 'program',
   'celula nescalată de matrice')
 o('J03', JB, "  ...(s.forma?.tip === 'bila' ? { forma: { tip: 'bila' as const } } : {}),\n", '', 'program', 'bila pierdută în IR (simulată plată)')
 o('J04', JB, "    ...finisari.map((f) => ({ idLume: f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`, scule: [f.operatie.scula] })),\n", '', 'program',
   'frezele finisărilor lipsă din „același T”')
 # Mutată pe `catFoaia` (28.8↑h, 25.11: regula „cât foaia” comună lucrării și ferestrei); aceeași greșeală.
 # J05 mutată pe codul din 18.1↑d (26.11): `catFoaia` lasă și degroșarea reliefului cum e scrisă (`o.tip !== 'degrosare'`); aceeași greșeală.
-o('J05', PF, "o.tip !== 'vcarve' && o.tip !== 'finisare' && o.tip !== 'degrosare' && o.incrustatie === 'fara'", "o.tip !== 'vcarve' && o.tip !== 'degrosare' && o.incrustatie === 'fara'", 'program',
+# J05 mutată pe 15.12: `catFoaia` sare acum și teșirea și textura (16.B↑d, 17.A↑).
+o('J05', PF, "o.tip !== 'textura' && o.tip !== 'finisare' && o.tip !== 'degrosare'", "o.tip !== 'textura' && o.tip !== 'degrosare'", 'program',
   '„prin foaie” mută podeaua finisării sub placă')
 o('J06', RS, '    if (!s.vizibil) continue;\n', '', 'program', 'un strat ascuns intră în compusul tăiat')
 
@@ -114,18 +125,22 @@ o('O04', JB, """  const refuzFinisare = faFinisari(taieturi.length);
 """, '', 'program', 'finisarea pusă la capăt lipsește din program')
 o('O05', OE, '(inFata.has(c) ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY)', 'Number.POSITIVE_INFINITY', 'ordine',
   'fereastra pune finisarea fără rang la capăt (lucrarea, în față)')
-o('O06', FN, 'return pasLateral <= v ? 0 : (pasLateral - v) / 2 / Math.tan((s.forma.unghi * Math.PI) / 360);',
-  'return pasLateral <= v ? 0 : (pasLateral - v) / 2 / Math.tan((s.forma.unghi * Math.PI) / 180);', 'program', 'creasta V-ului cu unghiul întreg, nu cu jumătatea')
+# O06 mutată pe 15.12: `creastaPePlan` citește acum silueta comună a frezei (`inaltimeFreza`, din 16.A↑e-5), în `creasta.ts`.
+o('O06', 'src/model/creasta.ts', '    return r <= v ? 0 : (r - v) / Math.tan((f.unghi * Math.PI) / 360);',
+  '    return r <= v ? 0 : (r - v) / Math.tan((f.unghi * Math.PI) / 180);', 'program', 'creasta V-ului cu unghiul întreg, nu cu jumătatea')
 o('O07', EC, """          const r = loc?.get(cheie);
           return r !== undefined ? { ...fara, rang: r } : fara;
         }""", """          return o;
         }""", 'e2e', 'Exportă nu scrie rangul finisării în „A mea”')
-o('O08', DE, "    if (fin) return randFinisare(fin, loc);\n", '', 'e2e', 'rândul finisării lipsește din listă')
+# O08 mutată pe 15.12: `randFinisare` primește și poziția în listă (28.8↑q).
+o('O08', DE, "    if (fin) return randFinisare(fin, loc, poz);\n", '', 'e2e', 'rândul finisării lipsește din listă')
 
 # ── Bila în lista bibliotecii a ferestrei (cu 16.A↑b-4, la cererea sesiunii principale din 25.11) ───────────────────
 AF = 'src/model/alegereFreza.ts'
-o('O09', AF, "  return lista.filter((f) => areCam(f.fel) && randuri.some((o) => motivFormaPeOperatie(o.tip, o.latura, sculaDinFreza(f).forma) === null));",
-  "  return lista.filter((f) => areCam(f.fel));", 'biblioteca', 'bila în lista bibliotecii: o plată scrisă de mână „recunoscută” ca bila')
+# O09 scoasă pe 15.12 (felia 18.1↑k): ce strica (bila în lista bibliotecii a ferestrei) nu mai e o greșeală. Din 16.A↑e-4,
+# rândurile ferestrei poartă bila și toroidala, deci `frezePeRanduri` le ține înăuntru cu bună știință, iar copia ferestrei le
+# ține forma: o plată Ø6 scrisă de mână nu mai e „recunoscută” ca bila Ø6 (proba de azi, `exportFreze.bila.test.ts`, o cere
+# fără filtru, pe copia care ține forma). Filtrul de rânduri care a rămas (`formaPeRand`, felurile fără CAM) apără alt lucru.
 
 SETURI = {
     'doc': ['test/unit/document.v29.oracol.test.ts'],

@@ -36,25 +36,27 @@ o('B06', IM, "      case 'taieri': blocuri.push({ puncte: m.puncte, avansuri: m.
 o('B07', IM, "        miscari.push({ tip: 'taieri', puncte: bloc.puncte, avansuri: bloc.avansuri });",
   "        miscari.push({ tip: 'taieri', puncte: bloc.puncte, avansuri: bloc.avansuri.subarray(1) });", 'blocuri',
   'despachetarea pierde un avans')
-o('B08', 'src/post/post.ts', "    return { ok: true, ...scrie(desfa(program), montaj, contract, optiuni) };",
-  "    return { ok: true, ...scrie(program, montaj, contract, optiuni) };", 'blocuri', 'postul nu mai desface programul')
-o('B09', 'src/post/post.ts', "  const program = desfa(program0);\n  if (!contract.scula.acceptate.includes('fisiere-separate'))",
-  "  const program = program0;\n  if (!contract.scula.acceptate.includes('fisiere-separate'))", 'blocuri',
-  'pe scule, programul nedesfăcut (o parte doar cu blocuri ar fi sărită)')
-o('B10', 'src/cam/iesire.ts', "  const program = desfa(program0);", "  const program = program0;", 'blocuri',
-  'ieșirea din foaie sare blocurile')
-o('B11', 'src/cam/regimFreza.ts', "  const p = desfa(p0);", "  const p = p0;", 'blocuri', 'tăișul sare blocurile')
-o('B12', 'src/sim/program.ts', "  const p = desfa(p0);", "  const p = p0;", 'blocuri', 'simularea sare blocurile')
-o('B13', 'src/sim/coliziune.ts', "  const p = desfa(c.program), masina = c.masina, m = masina.marja;",
-  "  const p = c.program, masina = c.masina, m = masina.marja;", 'blocuri', 'coliziunea: indicii mișcărilor nedesfăcuți')
+# Felia 18.1↑k (15.12.2026): din 18.1↑h-13 și h-14, consumatorii nu mai desfac programul la intrare, ci citesc blocul pe loc
+# (`miscariPeRand`, iar postul îl scrie direct). O otravă de aici a fost mutată pe locul nou doar unde stricăciunea ei („sare
+# blocurile”) nu e deja o otravă a acelor felii; altfel a fost scoasă, cu otrava care o ține.
+# B08 mutată: postul scrie blocul pe loc (18.1↑h-14); otrava îl face să sară peste bloc, ca `scrie` de dinainte, care nu-l știa.
+o('B08', 'src/post/post.ts', "    if (mv.tip === 'taieri') {\n      const { puncte, avansuri } = mv;",
+  "    if (mv.tip === 'taieri') {\n      continue;\n      const { puncte, avansuri } = mv;", 'blocuri', 'postul nu mai scrie blocurile')
+# B09 scoasă: pe scule, programul nu se mai desface; o parte doar cu blocuri sărită e Q11 din 18.1h14.py (`taie` fără blocuri).
+# B10 scoasă: „ieșirea din foaie sare blocurile” e P20 din 18.1h13.py, pe bucla de acum.
+# B11 scoasă: „tăișul sare blocurile” e P22 din 18.1h13.py.
+# B12 mutată: simularea citește blocul pe loc (18.1↑h-13); bucla fără `miscariPeRand` trece de bloc (nu e rapidă, tăiere, arc).
+o('B12', 'src/sim/program.ts', "  for (const m of miscariPeRand(p.miscari)) {\n    q++;", "  for (const m of p.miscari) {\n    q++;", 'blocuri',
+  'simularea sare blocurile')
+# B13 scoasă: coliziunea nu mai are indici de mișcare (spune locul după etichete), iar cele două bucle care ar sări blocurile
+# sunt P14 (cutia) și P15 (judecata) din 18.1h13.py.
 o('B14', 'src/jobs/rezumat.ts', "  const n = numarMiscari(program.miscari);", "  const n = program.miscari.length;", 'blocuri',
   'timpii pe mișcare: câte unul pe bloc')
-o('B15', 'src/sim/animatie.ts', "  const program = desfa(program0);", "  const program = program0;", 'blocuri',
+# B15 mutată: animația citește blocul pe loc (18.1↑h-13); fără `miscariPeRand`, blocul ajunge la `taieri` și oprește animația.
+o('B15', 'src/sim/animatie.ts', "  for (const m of miscariPeRand(program.miscari)) {", "  for (const m of program.miscari) {", 'blocuri',
   'animația nu mai desface programul')
-o('B16', 'src/app/traseuDesen.ts', "  const miscari = desfaMiscari(miscari0);", "  const miscari = miscari0;", 'blocuri',
-  'traseul pe pânză sare blocurile')
-o('B17', 'src/app/traseuAlegere.ts', "  const miscari = desfaMiscari(miscari0);", "  const miscari = miscari0;", 'blocuri',
-  'alegerea pe traseu sare blocurile')
+# B16 scoasă: „traseul pe pânză sare blocurile” e P18 din 18.1h13.py.
+# B17 scoasă: „alegerea pe traseu sare blocurile” e P19 din 18.1h13.py.
 o('B18', IM, "    for (const t of [b.puncte.buffer, b.avansuri.buffer]) if (t instanceof ArrayBuffer) rez.add(t);",
   "    for (const t of [b.puncte.buffer]) if (t instanceof ArrayBuffer) rez.add(t);", 'blocuri',
   'avansurile blocului nu se transferă')

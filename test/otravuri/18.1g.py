@@ -40,8 +40,9 @@ o('G11', CR, "      v[(c.ny - 1 - j) * c.nx + i] = d > 0 ? Math.round((x - z.min
   "      v[(c.ny - 1 - j) * c.nx + i] = d > 0 ? Math.floor((x - z.min) / d * 65535) : 0;", 'calcul', 'scalarea trunchiată, nu rotunjită (o treaptă pierdută)')
 o('G12', CR, "    for (let k = 0; k < v.length; k++) { const x = l[k] ?? NaN; v[k] = x !== x ? NaN : m.zMin + x * (m.zMax - m.zMin); }",
   "    for (let k = 0; k < v.length; k++) { const x = l[k] ?? NaN; v[k] = x !== x ? NaN : x * m.zMax; }", 'calcul', 'Z-ul din fișier fără z_min')
-o('G13', CR, "  if (adancimePng(new Uint8Array(await b.slice(0, 33).arrayBuffer())) === 16) {",
-  "  if (adancimePng(new Uint8Array(await b.slice(0, 33).arrayBuffer())) === 17) {", 'calcul', 'PNG-ul pe 16 biți lăsat browserului (tăiat la 8 biți)')
+# G13 mutată pe 15.12 (felia 18.1↑k): capul fișierului se citește o dată (`cap`), pentru TIFF (18.1↑g-2) și pentru PNG.
+o('G13', CR, "  if (adancimePng(cap) === 16) {",
+  "  if (adancimePng(cap) === 17) {", 'calcul', 'PNG-ul pe 16 biți lăsat browserului (tăiat la 8 biți)')
 o('G14', CR, "  const octeti = await scriePngGri16(v, c.nx, c.ny, { text, pixeliPeMetru: 1000 / c.celula });",
   "  const octeti = await scriePngGri16(v, c.nx, c.ny, { text, pixeliPeMetru: 1 / c.celula });", 'calcul', 'scara în pixeli pe mm, nu pe metru')
 o('G15', CR, "    return m.v === 1 && n(m.zMin) && n(m.zMax) && n(m.celula) && m.zMax >= m.zMin && m.celula > 0 ? { zMin: m.zMin, zMax: m.zMax, celula: m.celula } : {};",

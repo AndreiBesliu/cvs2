@@ -575,3 +575,15 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     suita întreagă (`(a5)`, `(a6)` din `document.oracol.test.ts` au căzut așa, cu fișierele țintite verzi).
   - **Podeaua se socotește după nivelul din jur al zonei**, deci o zonă cu nivel mai jos decât planul zero coboară podeaua
     (cel mult `adancime`).
+
+- **15.12: 18.1↑k, otrăvurile rămase în urmă** (la „da, pornește curățenia otrăvurilor rămase în urmă (cele 45 VOID), cum ai
+  propus” al sesiunii principale; ramura `wip/18.1-otravuri`, din `main` `09c53daa`). 45 de ancore VOID în 15 liste: 38
+  mutate pe codul de acum, toate prinse (martorul H00 a scăpat), 7 scoase cu motivul în listă. Nicio scăpare în cod.
+  - **O otravă mutată strică același lucru:** se alege locul nou al aceluiași calcul (C03 pe nodurile pe două rânduri ale
+    benzii, J01 în `reliefElement.ts`), iar motivul se citește în proba căzută, nu doar în „PRINSĂ”.
+  - **Când felia care a mutat codul are deja otrava aceleiași stricăciuni, cea veche se scoate cu trimiterea la ea** (B10 din
+    `18.1h11.py` e P20 din `18.1h13.py`): două otrăvuri pe același loc nu prind nimic în plus.
+  - **Un cod copiat face ancora ambiguă** (bucla `model`, copiată de `maxim`: „apare de 2 ori”); ancora ține atunci ce
+    deosebește originalul de copie.
+  - **`verifica` pe toate listele liniei, după fiecare unire mare,** prinde ancorele rămase în urmă cât încă se știe de ce s-a
+    mutat codul.

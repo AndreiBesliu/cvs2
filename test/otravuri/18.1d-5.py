@@ -32,8 +32,9 @@ o('B04', ER, "    const turatie = r.origineScula?.regim?.turatie;", "    const t
 o('B05', ER, "  return { unde: 'scula', origine: r.origineScula, diametru: r.diametruScula, ...(forma ? { forma } : {}) };",
   "  return { unde: 'scula', origine: r.origineScula, diametru: r.diametruScula };", 'unit',
   'nota bibliotecii nu vede forma (o bilă și o plată de același Ø ar fi aceeași)')
-o('B06', ER, "    if (l.origine?.biblioteca.id === id && stareOrigine(l, biblioteca)?.fel === 'schimbata') n++;",
-  "    if (l.origine?.biblioteca.id === id) n++;", 'unit', '„Pe toate (N)” numără și rândurile la zi')
+# B06 mutată pe 15.12 (felia 18.1↑k): numărătoarea citește acum rândul reliefului direct, cu biblioteca materialului lui (16.A↑g-4).
+o('B06', ER, "    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca(k))?.fel === 'schimbata') n++;",
+  "    if (r.origineScula?.biblioteca.id === id) n++;", 'unit', '„Pe toate (N)” numără și rândurile la zi')
 o('B07', ER, "    if (k === cheie || diferenteFreza(l, f).every((d) => d.camp === 'nume')) nou[k] = { ...r, ...cuValorileNoiRelief(r, f, text) };",
   "    nou[k] = { ...r, ...cuValorileNoiRelief(r, f, text) };", 'unit', '„Pune-o înapoi” schimbă și rândurile cu altă copie')
 # B08, mutată pe 27.11 (18.1↑e, ADR 0319): garda care ținea toroidala afară de pe rând a plecat; otrava trece pe ramura ei.
@@ -55,8 +56,9 @@ o('B15', FF, "          onText={(x) => { onSchimba({ diametruScula: x, origineSc
   "          onText={(x) => { onSchimba({ diametruScula: x }); }} />", 'e2e', 'un diametru scris de mână lasă originea pe rând')
 o('B16', EC, "        ...((x) => (x ? { origine: x } : {}))(origineDin(s)),", "", 'e2e',
   'fereastra nu citește originea din document (redeschisă, freza pare scrisă de mână)')
-o('B17', EC, "      const lista = frezePotrivite(biblioteca.freze, [{ tip: fel, latura: 'pe-linie' }]).map(oferita);",
-  "      const lista = frezePotrivite(biblioteca.freze, [{ tip: 'finisare', latura: 'pe-linie' }]).map(oferita);", 'e2e',
+# B17 mutată pe 15.12: lista vine acum din frezele materialului foii (`oferitePe`, 16.A↑g-4).
+o('B17', EC, "      const lista = oferitePe(material, (f) => frezePotrivite(f, [{ tip: fel, latura: 'pe-linie' }]));",
+  "      const lista = oferitePe(material, (f) => frezePotrivite(f, [{ tip: 'finisare', latura: 'pe-linie' }]));", 'e2e',
   'degroșarea primește și bila în listă')
 o('B18', DE, "    ia: (cheie, f) => { const r = paramRelief[cheie]; if (r) schimbaRelief(cheie, cuValorileNoiRelief(r, f, text)); },",
   "    ia: () => undefined,", 'e2e', '„Ia valorile noi” nu face nimic pe rândul reliefului')

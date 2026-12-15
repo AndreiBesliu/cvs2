@@ -22250,3 +22250,26 @@ v44 din `ISTORIE` trimite la `fc25ec1` […]; probele care țin versiunea curent
 - **Suita unitară întreagă** (local, 13 046 de probe): la prima rulare, 8 căderi, toate ale versiunii: probele podelei, cu
   documentele încă pe 43, și `zona.roluri.test.ts` (rolul pune acum podeaua pe documentul de probă al zonelor, rămas pe 44).
   Trecute pe 45 (și celelalte două probe noi ale zonelor care țin versiunea curentă), apoi verzi.
+
+## 2026-12-15 — Linia reliefului: 18.1↑k, otrăvurile rămase în urmă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12: „da, pornește curățenia otrăvurilor rămase în urmă (cele 45 VOID), cum ai propus, pe
+`wip/18.1-otravuri`, din `main` (`09c53daa`). Începe cu listele care mișcă mașina: `18.1c`, `18.1h11`, `18.1d`, `18.1e`.
+Regulile, ca la `4.A.py`: o otravă mutată trebuie să strice același lucru ca la început […]; una care scapă primește întâi
+proba care o prinde; una scoasă are motivul scris lângă ea. Dacă o otravă care scapă arată o scăpare adevărată în codul de
+azi […], oprește-te și scrie-mi înainte să schimbi codul. Un commit raportat; completul, dacă intră o probă nouă.”
+**Started:** 15.12, 18:00. **Completed:** 15.12, 18:25.
+
+- **Inventarul:** `verifica` pe listele liniei, pe `main` `09c53daa`: 45 de ancore VOID în 15 liste (`18.1b`, `c`, `d`, `d-4`,
+  `d-5`, `d-7`, `e`, `f`, `g`, `h3`, `h5`, `h6`, `h11`, `j`, `19.1i`); 41 cu ancora dispărută, 4 cu ancora de două ori
+  (bucla modelului, copiată de `maxim` în 21.B↑d).
+- **Mutate 38**, pe locul nou al aceluiași calcul, cu felia care a mutat codul scrisă lângă: 28 rulate pe probele unitare
+  (`lot i i+1`), 9 în browser (`e2e`), toate prinse, iar motivul citit în proba căzută (de pildă C03: „un perete subțire de o
+  celulă: eșantionul în nod sapă aici”; J05: „bifa «prin foaie» nu atinge finisarea”); martorul H00 a scăpat.
+- **Scoase 7**, cu motivul în listă: O09 din `18.1c.py` (din 16.A↑e-4 bila e pe rândurile ferestrei, iar copia îi ține forma:
+  ce strica nu mai e o greșeală) și B09, B10, B11, B13, B16, B17 din `18.1h11.py` (din 18.1↑h-13 și h-14, consumatorii citesc
+  blocul pe loc, iar „sare blocurile” e deja Q11, P20, P22, P14 cu P15, P18, P19). B08, B12, B15 din aceeași listă, mutate
+  unde felia aceea n-avea otrava (postul, simularea, animația, care sar blocul).
+- **Nicio otravă scăpată:** nicio probă nouă, nicio scăpare în cod. Registrul (`docs/otravuri.md`) are pe fiecare rând ce s-a
+  mutat; `18.1h11.py` … `18.1h18.py` nu sunt în registru (de pus, separat).
+- Aplicația, neatinsă (doar `test/otravuri/` și documentele); mărimea, neschimbată.
