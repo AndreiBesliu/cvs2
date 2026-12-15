@@ -1102,15 +1102,16 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 %% capitol: model3d
 %% acopera: document.taie-felii
 
-A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
+A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ**, **3MF**, **3DS**, **VRML** 2.0 or **3D DXF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
 It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing), as for a
 relief, or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
-**How to open one:** from “Import…”, choose an `.stl`, `.obj` or `.3mf` file. The **3D model** window has, on the left:
-- **File unit**: mm (default), inch, cm or m. STL and OBJ files do not state their unit: choose it from the program that
+**How to open one:** from “Import…”, choose an `.stl`, `.obj`, `.3mf`, `.3ds` or `.wrl` (also `.wrz`, compressed) file. A `.dxf` opens as vectors first; if it has 3D faces (`3DFACE`, polyface
+or mesh polylines), the vectors window has **Open as a 3D model**, and the unit comes from the file, if it writes one. The **3D model** window has, on the left:
+- **File unit**: mm (default), inch, cm or m. STL, OBJ and 3DS files do not state their unit, and VRML says metres but is often written in millimetres: choose it from the program that
   wrote the file. The choice is kept until you reload the page. A 3MF writes its unit: the model is read in mm, and the
   choice is turned off;
 - **Top face**: which side of the model ends up on top (Top, Bottom, Front, Back, Left, Right), with **Rotate 90°** about
@@ -1121,7 +1122,7 @@ with its top at the stock face, unless you write the zero plane. Their rows in t
   leaves on a 30° slope (never less than the model).
 
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
-numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF), the placed size and the field (the
+numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF, the lights and cameras of a 3DS, the boxes, spheres and lines of a VRML), the placed size and the field (the
 cells). Only the geometry of an OBJ is read (faces with more than three vertices are split into triangles); from a 3MF,
 the objects of the build, with their components and moves, also those in other files of the archive (as Bambu Studio
 and OrcaSlicer write them). The format is recognised from the content, not only from the name: a 3MF saved as `.stl` is

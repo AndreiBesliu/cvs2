@@ -217,3 +217,13 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 - 15.12: **zonele trec pe v44** (cuvântul sesiunii principale, după v43 al frezelor în `main`): migrarea v43 → v44, oracolul și
   cazurile pe v44, corpusul de aur, probele curente pe `schema: 44`. Capcană: finisarea scrie acum blocuri de tăieri (`taieri`):
   o probă care citește mutările le desface întâi (`desfaMiscari`).
+- 15.12: **20.1↑i-1 gata pe `wip/20.1-formate`** (din `main` `a4894d12`, la cuvântul sesiunii principale): importul 3DS, cu
+  corpusul și martorul Python propriu; totalul +0,6 kB. Urmează VRML, apoi DXF 3D, apoi „Fă relief din model”.
+  - **De ținut minte:** un format nou atinge `formatModel` (antetul, extensia), `esteModel` și `accept`, `cheieRefuzCitire`,
+    textele `fel` și `refuz.format-*` în ambele limbi, `sfat` și unitatea, manualul și corpusul (`ALTE`, `REFUZATE`).
+- 15.12: **20.1↑i-2 gata pe `wip/20.1-formate`**: importul VRML 2.0 (și `.wrz`, gzip), cu corpusul și martorul Python propriu;
+  totalul +1,9 kB. **De ținut minte:** VRML spune metri, dar CAD-ul scrie mm: unitatea rămâne aleasă în fereastră.
+- 15.12: **20.1↑i-3 gata pe `wip/20.1-formate`**: importul DXF 3D, cu „Deschide ca model 3D” în fereastra vectorilor; martorul
+  corpusului e `ezdxf` (în venv-ul oracolelor: `pip install -r test/oracles-py/requirements.txt`). Totalul +1,1 kB. Urmează
+  „Fă relief din model”.
+  - **De ținut minte:** un text schimbat al ferestrei „Model 3D” (sfatul unității) e cerut întreg de `model3d.formate.spec.ts`.

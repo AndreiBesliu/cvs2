@@ -24,7 +24,7 @@ test('un OBJ: tetraedrul cu indici negativi, cele două elemente fără suprafa�
   await expect(page.getByTestId('model-triunghiuri')).toHaveText('4 triunghiuri (OBJ)');
   await expect(page.getByTestId('model-sarite')).toHaveText('2 elemente fără suprafață (linii, puncte sau suporturi) au fost sărite.');
   await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 4 × 3 × 2 mm');
-  await expect(page.getByTestId('model-unitate-sfat')).toHaveText('STL-ul și OBJ-ul nu își spun unitatea: alege-o după programul care l-a scris.');
+  await expect(page.getByTestId('model-unitate-sfat')).toHaveText('STL-ul, OBJ-ul și 3DS-ul nu își spun unitatea, iar VRML-ul spune metri, dar e scris des în milimetri: alege-o după programul care l-a scris.');
   await expect(page.locator('[data-camp="model-unitate-inch"]')).toBeEnabled();
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
@@ -81,4 +81,32 @@ test('formatul se alege după antet: un 3MF salvat ca .stl se citește ca 3MF', 
   await expect(page.getByTestId('model-fereastra')).toBeVisible();
   await expect(page.getByTestId('model-triunghiuri')).toHaveText('12 triunghiuri (3MF)');
   await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 10 × 10 × 10 mm');
+});
+
+test('un DXF cu fețe 3D (felia 20.1↑i-3): fereastra vectorilor oferă „Deschide ca model 3D”; modelul, în unitatea fișierului', async ({ page }) => {
+  await page.goto('/');
+  // Doar fețe 3DFACE: vectorii n-au nimic, iar fețele sărite aduc butonul.
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/tetraedru.dxf');
+  await page.locator('[data-buton="model3d"]').click();
+  await expect(page.getByTestId('model-fereastra')).toBeVisible();
+  await expect(page.getByTestId('model-triunghiuri')).toHaveText('4 triunghiuri (DXF)');
+  // Pe hârtie: tetraedrul 4 × 3 × 2, în cm.
+  await expect(page.getByTestId('model-marime')).toHaveText('Mărimea așezată: 40 × 30 × 20 mm');
+  await expect(page.getByTestId('model-unitate-sfat')).toHaveText('Unitatea e scrisă în fișier (centimeter): modelul e citit în mm.');
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await expect(page.getByTestId('prop-model')).toContainText('tetraedru.dxf');
+  // O plasă cu o linie alături: vectorii au linia, iar butonul rămâne, pentru plasă; blocul inserat, sărit.
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles('test/fixtures/model3d/plasa.dxf');
+  await page.locator('[data-buton="model3d"]').click();
+  await expect(page.getByTestId('model-triunghiuri')).toHaveText('6 triunghiuri (DXF)');
+  await expect(page.getByTestId('model-sarite')).toHaveText('1 element fără suprafață (o linie, un punct sau un suport) a fost sărit.');
+  await page.locator('[data-buton="renunta"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  // Un DXF doar cu linii: fereastra vectorilor, fără buton.
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'linii.dxf', mimeType: 'image/vnd.dxf',
+    buffer: Buffer.from('  0\nSECTION\n  2\nENTITIES\n  0\nLINE\n  8\n0\n 10\n0\n 20\n0\n 11\n50\n 21\n20\n  0\nENDSEC\n  0\nEOF\n') });
+  await expect(page.locator('[data-buton="importa"]')).toBeVisible();
+  await expect(page.locator('[data-buton="model3d"]')).toHaveCount(0);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
