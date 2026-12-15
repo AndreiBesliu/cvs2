@@ -172,6 +172,13 @@ test('un worker căzut sau un răspuns cu alte rânduri decât cele cerute: lucr
       const r = await modelInBazin(c, o);
       return r.tip === 'camp' && r.ok ? { ...r, v: r.v.slice(r.nx) } : r;
     }, /câmpul modelului „semisfera\.stl”/],
+    // Împărțirea rețelei (20.1↑j): o bandă lipsă, un refuz, alt răspuns.
+    [async (c, o) => {
+      const r = await modelInBazin(c, o);
+      return r.tip === 'imparte' && r.ok ? { ...r, benzi: r.benzi.slice(1) } : r;
+    }, /rețeaua împărțită are/],
+    [async (c, o) => (c.tip === 'imparte' ? { tip: 'imparte', ok: false, motiv: 'banda' } : modelInBazin(c, o)), /refuzat împărțirea/],
+    [async (c, o) => (c.tip === 'imparte' ? modelInBazin({ ...c, tip: 'camp', j0: 0, j1: 1 } as never, o) : modelInBazin(c, o)), /altceva decât rețeaua împărțită/],
   ];
   for (const [cere, re] of cazuri) {
     golesteMemoriaCampurilor();
@@ -191,6 +198,8 @@ test('după o bandă căzută, celelalte nu se mai cer, iar cele pornite deodat�
     let cereri = 0;
     const semnale: AbortSignal[] = [];
     const cere: typeof modelInBazin = async (c, o) => {
+      // Împărțirea rețelei (20.1↑j) merge înaintea benzilor: nu e o bandă.
+      if (c.tip === 'imparte') return modelInBazin(c, o);
       const k = cereri++;
       if (o?.semnal) semnale.push(o.semnal);
       if (cade === 'lent' && k > 0) {

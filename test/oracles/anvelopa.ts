@@ -4,7 +4,9 @@
  * parcurge după lungime sau după X cu tabelul lui, și judecă rezultatul după definiția din ADR, nu după cum e calculat:
  * - **cutia:** dreptunghiul tuturor eșantioanelor formelor vechi; **jos** e ghidul cu media y pe lungime mai mică, iar pe lungime ghidul
  *   pornește din capătul cu x mai mic;
- * - **harta:** P(u, v) = (1 − v) · J(u) + v · S(u), cu u și v în cutie;
+ * - **harta:** P(u, v) = (1 − v) · J(u) + v · S(u), cu u și v în cutie; **pe normală** (ADR 0185 §2), P = J(u) + v · h(u) · n(u),
+ *   cu n normala din stânga a poliliniei dese a ghidului de jos și h distanța pe ea până la prima trecere prin polilinia
+ *   ghidului de sus;
  * - **acoperirea:** fiecare punct al formelor vechi, trecut prin hartă, stă la cel mult toleranța (cu o marjă a tabelului) de
  *   formele noi;
  * - **nimic inventat:** fiecare punct al formelor noi stă la cel mult toleranța de imaginea densă a formelor vechi (cu un vârf
@@ -14,7 +16,7 @@
 import { distantaLaForme, esantioane, type FormaOracol } from './taiere.ts';
 
 type P = { readonly x: number; readonly y: number };
-export type GhidareOracol = 'lungime' | 'x';
+export type GhidareOracol = 'lungime' | 'x' | 'normala';
 
 /** Un ghid ca polilinie deasă, cu lungimea parcursă și indicii îmbinărilor dintre segmentele lui. */
 type Tabel = { readonly p: readonly P[]; readonly s: readonly number[]; readonly imbinari: readonly number[] };
@@ -40,6 +42,47 @@ function laLungime(T: Tabel, u: number): P {
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((T.s[m] as number) <= s) lo = m; else hi = m; }
   const s0 = T.s[lo] as number, s1 = T.s[hi] as number, a = T.p[lo] as P, b = T.p[hi] as P, k = s1 > s0 ? (s - s0) / (s1 - s0) : 0;
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+}
+
+/**
+ * Punctul și normala din stânga (unitară) a poliliniei dese, la fracțiunea u din lungime. Tangenta unui vârf e coarda dintre
+ * vecinii lui, interpolată liniar de-a lungul laturii (coarda laturii singură ar greși unghiul cu jumătate din cotitura ei,
+ * iar pe o înălțime de sute de mm asta face zecimi de micron până la sutimi).
+ */
+function laLungimeNormala(T: Tabel, u: number): { readonly p: P; readonly n: P } {
+  const L = T.s[T.s.length - 1] as number, s = Math.max(0, Math.min(L, u * L));
+  let lo = 0, hi = T.s.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((T.s[m] as number) <= s) lo = m; else hi = m; }
+  const dir = (i: number, j: number): P => {
+    const a = T.p[i] as P, b = T.p[j] as P, l = Math.hypot(b.x - a.x, b.y - a.y);
+    return l > 0 ? { x: (b.x - a.x) / l, y: (b.y - a.y) / l } : { x: 1, y: 0 };
+  };
+  const z = T.p.length - 1;
+  // La capete, coarda e bisectoarea tangentelor de la capetele ei (exact pe un cerc): t₀ = 2 · coarda − t₁.
+  const tan = (i: number): P => {
+    if (i > 0 && i < z) return dir(i - 1, i + 1);
+    const c = i === 0 ? dir(0, 1) : dir(z - 1, z), v = i === 0 ? dir(0, 2) : dir(z - 2, z);
+    const t = { x: 2 * c.x - v.x, y: 2 * c.y - v.y }, l = Math.hypot(t.x, t.y);
+    return l > 0 ? { x: t.x / l, y: t.y / l } : c;
+  };
+  const s0 = T.s[lo] as number, s1 = T.s[hi] as number, k = s1 > s0 ? (s - s0) / (s1 - s0) : 0;
+  const ta = tan(lo), tb = tan(hi), t = { x: ta.x + (tb.x - ta.x) * k, y: ta.y + (tb.y - ta.y) * k }, l = Math.hypot(t.x, t.y);
+  return { p: laLungime(T, u), n: l > 0 ? { x: -t.y / l, y: t.x / l } : { x: 0, y: 1 } };
+}
+
+/** Prima trecere a razei j + s · n (s > 0) prin polilinia p: distanța s, sau null. */
+export function razaOracol(p: readonly P[], j: P, n: P): number | null {
+  let best: number | null = null;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1] as P, b = p[i] as P;
+    const fa = n.x * (a.y - j.y) - n.y * (a.x - j.x), fb = n.x * (b.y - j.y) - n.y * (b.x - j.x);
+    if (fa !== 0 && fb !== 0 && (fa < 0) === (fb < 0)) continue;
+    const t = fa === fb ? 0 : fa / (fa - fb);
+    const q = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    const h = (q.x - j.x) * n.x + (q.y - j.y) * n.y;
+    if (h > 1e-9 && (best === null || h < best)) best = h;
+  }
+  return best;
 }
 
 function laX(p: readonly P[], x: number): P {
@@ -71,11 +114,16 @@ export function hartaOracol(o: { readonly ghiduri: readonly [FormaOracol, FormaO
   const jx = [...J.p].sort((a, b) => a.x - b.x), sx = [...S.p].sort((a, b) => a.x - b.x);
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const f of o.forme) for (const q of esantioane(f, 1024)) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }
-  const colturiX = [J, S].flatMap((T) => T.imbinari.map((i) => (o.ghidare === 'x'
+  const colturiX = (o.ghidare === 'normala' ? [J] : [J, S]).flatMap((T) => T.imbinari.map((i) => (o.ghidare === 'x'
     ? (T.p[i] as P).x
     : x0 + ((T.s[i] as number) / (T.s[T.s.length - 1] as number)) * (x1 - x0))));
   const h = (q: P): P => {
     const u = (q.x - x0) / (x1 - x0), v = (q.y - y0) / (y1 - y0);
+    if (o.ghidare === 'normala') {
+      const c = laLungimeNormala(J, u), d = razaOracol(S.p, c.p, c.n);
+      if (d === null) throw new Error(`oracolul: normala de la u = ${String(u)} nu întâlnește ghidul de sus`);
+      return { x: c.p.x + v * d * c.n.x, y: c.p.y + v * d * c.n.y };
+    }
     const j = o.ghidare === 'x' ? laX(jx, q.x) : laLungime(J, u);
     const s = o.ghidare === 'x' ? laX(sx, q.x) : laLungime(S, u);
     return { x: (1 - v) * j.x + v * s.x, y: (1 - v) * j.y + v * s.y };

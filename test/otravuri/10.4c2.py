@@ -50,8 +50,8 @@ o('K15', X, "  const colturi = [f({ x: -w / 2, y: -h / 4 }), f({ x: w / 2, y: -h
   'cutia textului cât jumătate din el')
 o('K16', X, "      for (const x of text) if (x.trim()) lipsa.add(x);\n", "", 'export', 'fără fontul cifrelor: nimic spus lipsă')
 # Helvetica.
-o('H01', HV, "const ALTELE: Readonly<Record<string, readonly [number, number]>> = { '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778] };",
-  "const ALTELE: Readonly<Record<string, readonly [number, number]>> = { '°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 722] };",
+o('H01', HV, "'°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 778],",
+  "'°': [0xb0, 400], '±': [0xb1, 584], '×': [0xd7, 584], 'Ø': [0xd8, 722],",
   'export', 'Ø mai îngust (PDF-ul îl centrează greșit)')
 o('H02', HV, "  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,",
   "  1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 722,", 'oracol', 'lățimea lui O (oarecare din tabel) greșită')
@@ -95,8 +95,8 @@ o('V07', EV, "    if (format === 'dxf' && cote.dxf === 'dimension' && ec.definit
 o('V08', EV, "    if (format === 'pdf' || format === 'eps') for (const e of ec.entitati) if (e.fel === 'text') for (const x of inHelvetica(e.text).lipsa) lipsa.add(x);\n",
   "", 'export', 'semnele fără Helvetica nespuse')
 # Setările.
-o('S01', S, "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },",
-  "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'linii', cifre: 'trasaturi' },", 'setari',
+o('S01', S, "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false },",
+  "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'linii', cifre: 'trasaturi', cuNote: false },", 'setari',
   'implicit „Linii și cifre”, nu cotele (răspunsul 5a)')
 o('S02', S, "      cifre: unul(ex['cifre'], ['trasaturi', 'text'], I.export.cifre),", "      cifre: I.export.cifre,", 'setari', 'cifrele ca text necitite')
 # Oracolul Python, pe corpusul scris din nou.

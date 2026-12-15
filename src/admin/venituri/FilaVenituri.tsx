@@ -5,6 +5,7 @@ import { COLECTIE_VENITURI_ZI } from '../../../shared/venituri.ts';
 import type { Conexiune } from '../../cloud/conexiune.ts';
 import { limba, t } from '../../i18n/t.ts';
 import { motivDin, type Masura } from '../erori/date.ts';
+import { ListePlati } from './Plati.tsx';
 import { comparatie, euro, linkStripe, randuriNiveluri, sumeZiDin, ultimaZi, type SumeZi } from './date.ts';
 import './venituri.css';
 
@@ -12,7 +13,8 @@ import './venituri.css';
  * Fila Venituri (ADR 0400 §E 13, felia 29.A↑f-2): sumele zilelor scrise de jobul de noapte `agregaVenituri` (felia f-1), din
  * ultimele două luni (pentru comparația cu acum 30 de zile); nimic din conturi și nicio cerere spre Stripe. Ultima zi: MRR,
  * ARPU, plătitorii, proba, plata eșuată, cele anulate la capăt și încheiate; abonamentele pe niveluri; eticheta „MOD DE TEST”;
- * linkul spre panoul Stripe. Cere „Venituri: citește”. Plățile eșuate și ultimele plăți, ca liste, vin cu Diagnoza (f-3).
+ * linkul spre panoul Stripe. Cere „Venituri: citește”. Sub ele, plățile eșuate și ultimele plăți (felia 29.A↑f-9, `ListePlati`),
+ * și când jobul n-a rulat încă.
  */
 
 const ZILE_CITITE = 62;
@@ -58,6 +60,7 @@ export function FilaVenituri({ con }: { readonly con: Conexiune }): ReactElement
     return (
       <div className="ven">
         <p className="admin-slab" data-ven="gol">{t(zile.valoare.stricate > 0 ? 'admin.ven.stricate' : 'admin.ven.gol', { n: zile.valoare.stricate })}</p>
+        <ListePlati con={con} limba={l} />
       </div>
     );
   }
@@ -128,6 +131,7 @@ export function FilaVenituri({ con }: { readonly con: Conexiune }): ReactElement
           </div>
         )}
       </section>
+      <ListePlati con={con} limba={l} />
       <p className="admin-slab" data-ven="nota">{t('admin.ven.nota')}</p>
     </div>
   );

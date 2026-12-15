@@ -235,10 +235,25 @@ export type RezultatExport =
  */
 export type FoaieExportata = {
   readonly nume: string; readonly identice: readonly string[]; readonly fisiere: readonly string[]; readonly secunde: number | null;
+  /** Id-ul foii (a primei din grupul identic): fișa de lucru îi cere desenul (ADR 0293, 2b, felia 28.8↑y). */
+  readonly id: string;
+  /** Amprenta SHA-256 a fiecărui fișier al ei din arhivă, în ordinea lui `fisiere`: cea pe care o vede mașina (fișa de lucru). */
+  readonly amprente: readonly string[];
+  /**
+   * Dopurile incrustațiilor ei (fișa de lucru, felia 28.8↑z), în ordinea lor: semifabricatul, rezumatul programului, fișierele
+   * lor din arhivă (și printre `fisiere`) cu amprentele lor.
+   */
+  readonly dopuri: readonly DopFoaie[];
   /** Timpul pe operații și pe scule al programului foii (ADR 0291, 7a, felia 28.8↑q: Rezultatul pe foi). */
   readonly rezumat?: RezumatJob;
   /** E foaia activă (sau una identică cu ea): a ei sunt simularea și programul dus în Mașina. */
   readonly activa?: true;
+};
+
+/** Un dop al unei foi din arhiva „Toate foile” (felia 28.8↑z): ce îi trebuie paginii lui din fișa de lucru. */
+export type DopFoaie = {
+  readonly semifabricat: DopExportat['semifabricat']; readonly rezumat: RezumatJob;
+  readonly fisiere: readonly string[]; readonly amprente: readonly string[];
 };
 
 /** Arhiva „Toate foile”: numele ei, foile cu program, foile fără nimic de tăiat și timpul tuturor (fiecare foaie de N ori). */

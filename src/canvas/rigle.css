@@ -988,11 +988,6 @@
   background: var(--l-margine);
 }
 
-.meniu-motiv {
-  margin: var(--sp-1) var(--sp-2) 0;
-  color: var(--rosu, var(--t));
-}
-
 /* Mânerele selecției (ADR 0052): scalarea (8) și rotirea (deasupra cutiei); doar desen, lovitura o decide `manerLovit`. */
 .manere {
   position: absolute;

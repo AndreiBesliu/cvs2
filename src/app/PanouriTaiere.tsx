@@ -18,7 +18,8 @@ import { imbinareDin, intreDin, schimbaOptiuniTaiere, useOptiuniTaiere } from '.
 
 /** Grila de arătat pe pânză (ADR 0181 §7): liniile ei, în cutia formelor. */
 export type GrilaTaiere = { readonly axa: 'grila'; readonly cutie: Cutie; readonly xs: readonly number[]; readonly ys: readonly number[] };
-type Stare = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly text: string; readonly rau: boolean };
+// Din felia 28.1↑o, rezultatul (reușita sau refuzul) stă în zona „mesaj”; panoul ține doar calculul și așteptarea întrebării.
+type Stare = { readonly fel: 'calcul' } | { readonly fel: 'astept' };
 /** Un număr rotunjit la 0,001 mm, cu virgulă în română. */
 const mm = (x: number, virgula: boolean): string => textNumar(Math.round(x * 1000) / 1000, virgula);
 
@@ -38,7 +39,9 @@ const mm = (x: number, virgula: boolean): string => textNumar(Math.round(x * 100
  * **Numerele (10.3↑n):** cu „Gravează numărul fiecărui panou”, după tăiere fiecare panou primește cifrele lui, gravate pe el
  * (`numerePanouri.ts`, la cerere), în același pas de anulare; panoul spune câte au intrat și câte n-au avut loc.
  */
-export function PanouriTaiere({ doc, indexFoaie = 0, selectie, activ, onActiv, onGrila, onTaie, onAseaza }: {
+export function PanouriTaiere({ doc, indexFoaie = 0, selectie, activ, onActiv, onGrila, onTaie, onAseaza, spuneRefuz }: {
+  /** Refuzul tăierii în panouri (felia 28.1↑o): în zona „mesaj” a editării, nu în bloc. */
+  readonly spuneRefuz: (text: string) => void;
   readonly doc: Document;
   /** Foaia de lucru (planșele, etapa 11): formele, cutia și materialul ei. */
   readonly indexFoaie?: number;
@@ -47,7 +50,7 @@ export function PanouriTaiere({ doc, indexFoaie = 0, selectie, activ, onActiv, o
   readonly activ: boolean;
   readonly onActiv: () => void;
   readonly onGrila: (l: GrilaTaiere | null) => void;
-  readonly onTaie: (t: TaiereCalculata) => RezultatActiune;
+  readonly onTaie: (t: TaiereCalculata, text: string) => RezultatActiune;
   /** Deschide „Așază pe foi” pe alegerea de acum (lipsă: fără buton). */
   readonly onAseaza?: () => void;
 }): ReactElement {
@@ -124,31 +127,33 @@ export function PanouriTaiere({ doc, indexFoaie = 0, selectie, activ, onActiv, o
     const cerere: CererePanouri = {
       alese: [...alese], grila: g, inchide: optiuni.inchide, nume: t('editare.taiere.panouri.nume'), ...(intre ? { intre } : {}), ...(imbinare ? { imbinare } : {}),
     };
+    const refuz = (text: string): void => { setStare(null); spuneRefuz(text); };
     const cade = (e: unknown): void => {
       if (s.signal.aborted) return;
       reportError(new Error(`tăierea în panouri: ${e instanceof Error ? e.message : String(e)}`));
-      setStare({ fel: 'gata', text: t('editare.taiere.eroare'), rau: true });
+      refuz(t('editare.taiere.eroare'));
     };
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (s.signal.aborted) return;
-      calc.taiePanourile(laCerere, cerere, s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'gata', text: t('editare.surori.astept'), rau: false }); }).then((rez) => {
+      calc.taiePanourile(laCerere, cerere, s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'astept' }); }).then((rez) => {
         if (s.signal.aborted) return;
         if (!rez.ok) {
           const m = rez.motiv === 'valoare' ? 'editare.taiere.panouri.valoare' : rez.motiv === 'nimic-taiat' ? 'editare.taiere.panouri.unul' : (`editare.taiere.motiv.${rez.motiv}` as const);
-          setStare({ fel: 'gata', text: t(m), rau: true });
+          refuz(t(m));
           return;
         }
         const aplica = (numere: Awaited<ReturnType<typeof import('./numerePanouri.ts').numerePanouri>> | null): void => {
           if (s.signal.aborted) return;
-          const v = onTaie({
-            doc: laCerere, degrupate: rez.degrupate, ids: rez.ids, sterse: rez.sterse, ...(rez.grupuri ? { grupuri: rez.grupuri } : {}), ...(rez.surori ? { surori: rez.surori } : {}),
-            ...(numere && numere !== 'font' && numere.numere.length > 0 ? { numere: numere.numere } : {}),
-          });
           const text = t('editare.taiere.panouri.gata', { p: String(rez.panouri ?? rez.ids.length), nume: cerere.nume, n: String(rez.forme) })
             + (rez.scoase > 0 ? ` ${t('editare.taiere.panouri.scoase', { s: String(rez.scoase) })}` : '')
             + (numere === 'font' ? ` ${t('editare.taiere.panouri.numere.font')}` : numere ? ` ${t('editare.taiere.panouri.numere.gata', { n: String(numere.numere.length) })}`
               + (numere.fara > 0 ? ` ${t('editare.taiere.panouri.numere.fara', { n: String(numere.fara) })}` : '') : '');
-          setStare(v.ok ? { fel: 'gata', text, rau: false } : { fel: 'gata', text: t(v.motiv), rau: true });
+          const v = onTaie({
+            doc: laCerere, degrupate: rez.degrupate, ids: rez.ids, sterse: rez.sterse, ...(rez.grupuri ? { grupuri: rez.grupuri } : {}), ...(rez.surori ? { surori: rez.surori } : {}),
+            ...(numere && numere !== 'font' && numere.numere.length > 0 ? { numere: numere.numere } : {}),
+          }, text);
+          if (v.ok) setStare(null);
+          else refuz(t(v.motiv));
         };
         if (inaltimeNumar === null) {
           aplica(null);
@@ -249,8 +254,8 @@ export function PanouriTaiere({ doc, indexFoaie = 0, selectie, activ, onActiv, o
         ) : null}
       </div>
       {stare ? (
-        <p className={stare.fel === 'gata' && stare.rau ? 'motiv-retea' : 'stare-taiere'} role="status" data-testid="panouri-stare">
-          {stare.fel === 'calcul' ? t('editare.taiere.calcul') : stare.text}
+        <p className="stare-taiere" role="status" data-testid="panouri-stare">
+          {stare.fel === 'calcul' ? t('editare.taiere.calcul') : t('editare.surori.astept')}
         </p>
       ) : null}
     </fieldset>
