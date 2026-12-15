@@ -14,7 +14,8 @@ import { reliefElement } from './reliefElement.ts';
 import { cuNivelulDinJur, zonaOperatiei, type GrilaZona } from './zonaOperatie.ts';
 import {
   degrosareRelief, finisareRelief, frezaFinisareDin, planDegrosare, planFinisare,
-  type FrezaFinisare, type ObstacolRelief, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type ReliefCam,
+  type FrezaFinisare, type ObstacolRelief, type ParametriDegrosare, type ParametriFinisare, type PlanTreceri, type PuncteMasura,
+  type ReliefCam,
 } from './reliefFinisare.ts';
 import { AXE_XYZ, type BancaIR, type Miscare, type Program, type Scula } from '../ir/ir.ts';
 import { problemeBanca, type BancaBurghie } from '../model/bancaBurghie.ts';
@@ -230,7 +231,9 @@ type ParametriRelief =
   | { readonly ok: true; readonly fel: 'degrosare'; readonly p: ParametriDegrosare }
   | { readonly ok: true; readonly fel: 'finisare'; readonly p: ParametriFinisare };
 
-function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, obstacole: readonly ObstacolRelief[] = []): ParametriRelief {
+function parametriRelief(
+  f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, obstacole: readonly ObstacolRelief[] = [], masura: readonly PuncteMasura[] = [],
+): ParametriRelief {
   const o = f.operatie, fin = o.tip === 'degrosare' ? o.degrosare : o.finisare;
   const felul = o.tip === 'degrosare' ? 'degroșarea' : 'finisarea';
   if (!fin) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are valorile ei` };
@@ -254,6 +257,7 @@ function parametriRelief(f: FinisareFoaie, resurse: ResurseRelief | undefined, r
     pasLateral: o.pasLateral, pas: o.pas, adancime: o.adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
     ...(zo.zona ? { zona: zo.zona } : {}),
     ...(obstacole.length > 0 ? { obstacole } : {}),
+    ...(masura.length > 0 ? { masuraUrechi: masura } : {}),
   };
   if (o.tip === 'degrosare') {
     // Freza plată (judecată de `refuzFinisareSiBila`, prin `motivFormaPeOperatie`); adaosul, din document.
@@ -277,8 +281,9 @@ export type CoteRelief = ReadonlyMap<string, readonly Float64Array[]>;
  */
 function programRelief(
   f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, cote?: readonly Float64Array[], obstacole: readonly ObstacolRelief[] = [],
+  masura: readonly PuncteMasura[] = [],
 ): ReturnType<typeof finisareRelief> {
-  const pr = parametriRelief(f, resurse, regim, obstacole);
+  const pr = parametriRelief(f, resurse, regim, obstacole, masura);
   if (!pr.ok) return pr;
   const cu = cote ? { cote } : {};
   const r = pr.fel === 'degrosare' ? degrosareRelief({ ...pr.p, ...cu }) : finisareRelief({ ...pr.p, ...cu });
@@ -304,6 +309,18 @@ export function planuriRelief(doc: Document, resurse: ResurseRelief | undefined)
 
 /** Marginea cilindrului unei urechi a feliei peste puntea ei (mm; felia 21.C↑e). */
 const MARJA_URECHE_FELIE = 0.5;
+
+/** Lemnul lăsat de urechi pe altă insulă a feliei de la care se spune (mm; felia 21.C↑i): cât creasta măsurată a bilei. */
+const PRAG_LEMN_URECHI = 0.01;
+/** Pasul grilei punctelor de măsură a lemnului urechilor pe altă insulă (mm; felia 21.C↑i). */
+const PAS_MASURA_URECHI = 0.25;
+
+/** Distanța de la punctul (px, py) la segmentul (ax, ay)–(bx, by). */
+function distLaSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  const u = l2 > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / l2)) : 0;
+  return Math.hypot(px - (ax + u * dx), py - (ay + u * dy));
+}
 
 /** Ultima poziție în plan a frezei, din mișcările de până acum; null înainte de prima. */
 function ultimaPozitie(miscari: readonly Miscare[]): { readonly x: number; readonly y: number } | null {
@@ -913,8 +930,16 @@ export function programDinDocument(
    * frezei. Fără felie sau fără urechi alese pe un profil exterior, nimic: traseul de azi.
    */
   const urechiNeocrotite = new Set<number>(), culoareOprite = new Set<number>();
-  const urechiFeliei = (f: FinisareFoaie): ObstacolRelief[] => {
-    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];
+  /**
+   * Lemnul urechilor pe alte insule (felia 21.C↑i): pe tăietură și insulă, cel mai mare lemn lăsat de fiecare ureche, pe
+   * operațiile care dau suprafața (finisările piesei; fără ele, degroșările), adunat la urmă într-un avertisment.
+   */
+  const lemnUrechi = new Map<string, { readonly t: string; readonly insula: string; readonly peUreche: Map<number, number> }>();
+  /** Întrebările unei operații: pe fiecare ureche și insulă atinsă, cheia, urechea și punctele insulei de măsurat. */
+  type IntrebareUrechi = { readonly cheie: string; readonly t: string; readonly insula: string; readonly ureche: number; readonly puncte: PuncteMasura };
+  const urechiFeliei = (f: FinisareFoaie): { obstacole: ObstacolRelief[]; intrebari: IntrebareUrechi[] } => {
+    const intrebari: IntrebareUrechi[] = [];
+    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return { obstacole: [], intrebari };
     const out: ObstacolRelief[] = [];
     // Doar urechile la locuri alese se ocrotesc (ADR 0394, întrebarea 7, a): cu „egale” sau „unde ține”, degroșarea și finisarea
     // coboară lemnul din jurul conturului la piele, deci urechile rămân cât ea. Spus o dată pe tăietură (recenzia lotului, 6).
@@ -937,6 +962,12 @@ export function programDinDocument(
     let banda = 0;
     const aleP = finisari.filter((g) => g.instanta === f.instanta && g.piesa === f.piesa), fin = aleP.filter((g) => g.operatie.tip === 'finisare');
     for (const g of fin.length > 0 ? fin : aleP) banda = Math.max(banda, g.operatie.scula.diametru / 2);
+    // Lemnul pe alte insule se măsoară pe operațiile care dau suprafața: finisările (care pornesc de la fața plăcii și taie tot
+    // ce lasă degroșarea deasupra lor) sau, fără ele, degroșările (felia 21.C↑i).
+    const masoara = fin.length === 0 || f.operatie.tip === 'finisare';
+    // Celula reliefurilor operației, în lume (cea mai mare): marginea punctelor de măsură față de conturul insulei.
+    const celula = Math.max(0, ...f.reliefuri.map((r) => r.forma.celula * Math.sqrt(Math.abs(r.matrice.a * r.matrice.d - r.matrice.b * r.matrice.c))));
+    let ureche = 0;
     for (const [i, t] of taieturi.entries()) {
       if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
       const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];
@@ -946,6 +977,8 @@ export function programDinDocument(
       const proprie = conturDe(t), golurile = (x: Contur): boolean => { const p0 = x.varfuri[0]?.p; return p0 !== undefined && inRegiune(p0, [proprie]); };
       // Contururile aceluiași element nu sunt altă insulă, oricâte profile ar avea (recenzia reparațiilor, constatarea 3).
       const altele = contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))).map((x) => x.c);
+      // Urechile tăieturii acesteia, în lista obstacolelor: lemnul lor se măsoară față de suprafața fără ele (felia 21.C↑i).
+      const primul = out.length, aleT: IntrebareUrechi[] = [];
       for (const q of pts) {
         let c: Punct | undefined, d0 = Infinity;
         for (const b of bucle) {
@@ -961,15 +994,53 @@ export function programDinDocument(
           avertismente.push(`${t.idLume}: pe o felie, culoarul unei urechi se oprește înainte de foaia întreagă (lângă altă insulă sau într-o fantă a piesei), deci urechea ține piesa de o fâșie înconjurată de pielea de la fund`);
         }
         out.push(l > 0 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, raza, z } : { x: c.x, y: c.y, raza, z });
+        // Discul urechii (cu culoarul) poate ajunge pe altă insulă (felia 21.C↑i): freza lucrează sub vârful lui până la raza ei,
+        // iar urma ei încă o rază, deci punctele insulei la cel mult raza + 2 · banda de segment se măsoară.
+        // Celelalte insule sunt regiunea par-impar a lui `altele` (ca la culoar): un inel e conturul lui de afară și golul lui,
+        // chiar dacă sunt două tăieturi. Insula numită e cea a conturului celui mai apropiat de ureche (marginea atinsă). Se
+        // judecă doar punctele la cel puțin o celulă a reliefului înăuntrul insulei: pe margine, conturul (din celule) și
+        // relieful nu cad exact unul peste altul, iar acolo lemnul e la piciorul peretelui, nu peste model.
+        if (masoara && altele.length > 0) {
+          const ax = c.x, ay = c.y, bx = l > 0 ? c.x + (dx / d) * l : c.x, by = l > 0 ? c.y + (dy / d) * l : c.y, ajunge = raza + 2 * banda;
+          const x0 = Math.min(ax, bx) - ajunge, x1 = Math.max(ax, bx) + ajunge, y0 = Math.min(ay, by) - ajunge, y1 = Math.max(ay, by) + ajunge;
+          // Contururile departe de toată zona (cutiile nu se ating) nu schimbă nimic: fără ele, nimic de măsurat.
+          if (altele.some((k) => { const b = cutieContur(k); return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1; })) {
+            const xs: number[] = [], ys: number[] = [];
+            for (let y = Math.ceil(y0 / PAS_MASURA_URECHI) * PAS_MASURA_URECHI; y <= y1; y += PAS_MASURA_URECHI) {
+              for (let x = Math.ceil(x0 / PAS_MASURA_URECHI) * PAS_MASURA_URECHI; x <= x1; x += PAS_MASURA_URECHI) {
+                if (distLaSegment(x, y, ax, ay, bx, by) > ajunge || !inRegiune({ x, y }, altele)) continue;
+                if (altele.some((k) => distantaLaContur({ x, y }, k) < celula)) continue;
+                xs.push(x); ys.push(y);
+              }
+            }
+            if (xs.length > 0) {
+              let insula = '', dMin = Infinity;
+              for (const x of contururiPiesei) {
+                if (!altele.includes(x.c)) continue;
+                const dx2 = distantaLaContur(c, x.c);
+                if (dx2 < dMin) { dMin = dx2; insula = taieturi[x.i]!.idLume; }
+              }
+              aleT.push({ cheie: `${i}|${insula}`, t: t.idLume, insula, ureche, puncte: { x: Float64Array.from(xs), y: Float64Array.from(ys), urechi: [] } });
+            }
+          }
+        }
+        ureche++;
       }
+      const urechiT = Array.from({ length: out.length - primul }, (_, k) => primul + k);
+      for (const q of aleT) intrebari.push({ ...q, puncte: { ...q.puncte, urechi: urechiT } });
     }
-    return out;
+    return { obstacole: out, intrebari };
   };
   /** Operațiile reliefului de dinaintea tăieturii k (ADR 0312 §7, ADR 0313); refuzul primei care nu iese. */
   const faFinisari = (k: number): string | null => {
     for (const f of finisariLa.get(k) ?? []) {
-      const r = programRelief(f, reliefuri, regim, cote?.get(cheieRelief(f)), urechiFeliei(f));
+      const u = urechiFeliei(f);
+      const r = programRelief(f, reliefuri, regim, cote?.get(cheieRelief(f)), u.obstacole, u.intrebari.map((q) => q.puncte));
       if (!r.ok) return r.motiv;
+      for (const [k, q] of u.intrebari.entries()) {
+        const v = r.lemnUrechi?.[k] ?? 0, e = lemnUrechi.get(q.cheie) ?? lemnUrechi.set(q.cheie, { t: q.t, insula: q.insula, peUreche: new Map() }).get(q.cheie)!;
+        e.peUreche.set(q.ureche, Math.max(e.peUreche.get(q.ureche) ?? 0, v));
+      }
       monteaza(f.operatie.scula);
       const id = f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`;
       const pasL = Math.round(r.pasLateral * 1e4) / 1e4;
@@ -1548,6 +1619,16 @@ export function programDinDocument(
   if (putine.length > 0) avertismente.push(avertismentLemn(putine));
   for (const regula of ['lungi', 'scurte'] as const) {
     if (putineLaturi[regula].length > 0) avertismente.push(avertismentLaturi(regula, putineLaturi[regula]));
+  }
+  // Lemnul urechilor feliei pe alte insule (felia 21.C↑i): o dată pe tăietură și insulă, cu urechile care lasă lemn și cel mai
+  // mult lemn, rotunjit în sus. Programul nu se schimbă: omul mută urechile.
+  for (const e of lemnUrechi.values()) {
+    const cu = [...e.peUreche.values()].filter((v) => v > PRAG_LEMN_URECHI);
+    if (cu.length === 0) continue;
+    const n = (Math.ceil(Math.max(...cu) * 100) / 100).toFixed(2);
+    avertismente.push(cu.length === 1
+      ? `${e.t}: pe o felie, o ureche aleasă ajunge peste insula ${e.insula}: acolo rămân cel mult ${n} mm de lemn peste model; mut-o pe desen mai departe de ea`
+      : `${e.t}: pe o felie, ${cu.length} urechi alese ajung peste insula ${e.insula}: acolo rămân cel mult ${n} mm de lemn peste model; mută-le pe desen mai departe de ea`);
   }
   const program: Program = {
     axe: AXE_XYZ, scula: initiala ?? scula, turatie: regimFrezei(initialaDoc ?? primaScula, regim).turatie, zSigur: regim.zSigur, miscari,

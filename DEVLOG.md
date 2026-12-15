@@ -22119,3 +22119,37 @@ raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12)
 - Documentul v44: migrarea v43 → v44, oracolul (`problemeZonaV44O`, `CAMPURI_NOI_O[44]`), cazurile ZN / ZC, proba ușii
   `document.v44.oracol.test.ts`; „versiunea mai nouă” e 45; probele curente scriu `schema: 44`; corpusul de aur, rândul v44.
 - Probele zonelor desfac blocurile de tăieri (18.1↑h-12) înainte să judece mutările.
+
+## 2026-12-15 — Sesiunea principală: unirile 253–254 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 15.12, 10:15. **Completed:** 15.12, 11:20.
+
+- **În `main` și pe test:** 253, lotul frezelor (documentul v43), după a treia rundă de recenzie, fără nimic important.
+- **254:** otrava B08 și nota din ADR 0395 (doar documente și lista de otrăvuri).
+- Liniile care așteptau v43, pornite: zonele (v44), podeaua reliefului (v45, după zone), cotele (§4, v46).
+
+## 2026-12-15 — Linia frezelor: discul urechii peste altă insulă a feliei, spus cu lemnul rămas (21.C↑i) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește acum a (felia 21.C↑i): avertismentul cu măsura, programul octet cu octet. Avertismentul numește urechea și
+insula și spune lemnul rămas peste model (cel mult N mm), cu N luat din program. Proba întâi: cazul măsurat (Ø10, inelul de la
+26: ~0,53) și un martor departe, care nu dă avertisment.” (sesiunea principală, 15.12; b, urechea tăiată la golul dintre insule,
+la owner). **Started:** 15.12, 13:01, pe `wip/16.B-etapa16`, după unirea lui `main` (`2adebe01`). **Completed:** 15.12, 13:37.
+
+- Exportul spune acum, o dată pe tăietură și insulă, câte urechi alese ajung pe altă insulă a feliei și cât lemn rămâne peste
+  model, cel mult N mm. N vine din program: suprafața traseului cu toate urechile față de cea fără urechile tăieturii, pe
+  punctele insulei la cel puțin o celulă înăuntru, pe operațiile care dau suprafața. Programul, octet cu octet (amprenta luată pe
+  codul de dinainte).
+- Găsit la probă: pe insula mică de lângă culoar rămân 0,53 mm, dar de la urechile ei însăși (regula urechii, nu se spune);
+  de aceea comparația scoate doar urechile tăieturii. Otrăvurile `21.C-i.py`: 9 / 10 (I01 practic echivalentă).
+- Mărimea: totalul 1 177,4 → 1 178,9 / 1 200 kB (măsura, în workerul CAM), pornirea neschimbată (117,2; cu ușa și cu Atelierul
+  124,2 / 125).
+
+## 2026-12-15 — Linia „3D din modele”: unirea 256 (21.C↑i) peste zone (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12, 12:33 („Adu `main` (`96e6b866`) în `wip/20.1-modele3d` și rezolvă ciocnirea
+după regula de mai sus […] măsura trebuie să judece exact liniile pe care le taie programul”). **Started:** 15.12, 12:35.
+**Completed:** 15.12.
+
+- `treceriRelief` (`src/cam/reliefFinisare.ts`): lemnul urechilor se măsoară pe liniile tăiate la zonă, iar liniile fără urechi
+  se taie la aceleași bucăți (`peZona` dă acum bucățile, `bucata` le scoate); pe „zona nu cuprinde nimic”, fără `lemnUrechi`.
+- Proba întâi (`felii.urechi.test.ts`, „21.C↑i cu zone”): căzută pe măsura de pe toate liniile, trecută după.

@@ -3214,6 +3214,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, la prânz (unirile 253–254 din cloud): **lotul frezelor #171 (documentul v43: modelul din felii, cu urechile,
+  culoarul și laserul pe felii; ocolirea mandrinei; ADR 0393, 0394, 0395), unit în `main`** (sesiunea principală,
+  `unire-1215e`, `2adebe01`, din `31ba5bb4`). Linia frezelor, `d3f0d16fe`, PR-ul #171 închis. Trei runde de recenzie cu
+  recenzenți separați (API-ul la limită): lotul (trei lucruri importante: urechea fixă la 8 mm, prea multe urechi pe o buclă
+  mică, culoarul peste alte insule), reparațiile (unul important: culoarul peste insula proprie, într-o concavitate
+  îngustă), reparațiile acelora (nimic important); ultimele trei diferențe (toleranța culoarului, banda din frezele
+  finisării, ocolirea pe blocurile reliefului, 21.D↑b-4), citite de sesiunea principală. Ciocnirile, doar în DEVLOG și într-o
+  traducere. Porțile: completul liniei 49509009541 și al unirii 49516792188, verzi; pornirea 117,2 kB (cu ușa și cu Atelierul
+  124,2 / 125), totalul 1 177,4 / 1 200. Pe test din 15.12, ~11:10, proba de fum bună. **254** (`f2b758ad`): otrava B08 din
+  `4.A.py`, mutată pe codul lui h-18 (PR-ul #217), și nota din ADR 0395 §7 (programul ocolit iese desfăcut). **Cu v43 în
+  `main`:** zonele trec pe v44, podeaua reliefului urmează pe v45, cotele pornesc §4 pe v46. **La owner:** urechea feliei
+  tăiată la golul dintre insule (felia 21.C↑i, varianta b, recomandată de linie; mișcă mașina, ~1–1½ zile); între timp linia
+  face varianta a (avertismentul cu lemnul rămas, programul octet cu octet).
 - 15.12.2026, dimineața (unirile 250–252 din cloud): **relieful #193 (blocurile de tăieri în IR și programul compact,
   18.1↑h-11…h-16; timpul traseului, h-18), frezele #192 (valorile pe material pe fiecare foaie, 16.A↑g-4; „Dă-i T1” pe
   turații, g-5) și proba măsurii reliefului (19.1↑j-4), unite în `main`** (sesiunea principală). **250** (`dbeebd60`, în
