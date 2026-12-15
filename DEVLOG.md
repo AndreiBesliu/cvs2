@@ -22396,3 +22396,16 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
   e 47), corpusul de aur cu v46.
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-9, cota conducătoare pe unghi (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „da, pornește 10.4↑α (cota conducătoare pe unghi), cu recomandarea ta”,
+cu cele două lucruri de lămurit (ce formă se rotește, unghiul scris). Id-ul a devenit 10.4↑z-9: „α” nu trece de `RE_ID`.
+**Started:** 15.12, 18:30, pe `wip/10.4-cote-alfa`, din `main` `0257660f`.
+
+- `conducereUnghi` (`src/model/coteConducere.ts`): forma laturii a doua se rotește în jurul vârfului, pe aceeași parte;
+  refuzurile `unghi` și `aceeasi`; `valoareGrade` (zecimal sau grade-minute-secunde).
+- Unealta Cote: „Schimbă valoarea…” și dublul clic pe un unghi legat; câmpul în grade. Textele, manualul, ADR 0331.
+- Probele întâi: `cote.conducere.unghi.test.ts` (roșie pe codul de dinainte), două probe e2e; otrăvurile `10.4z9`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).

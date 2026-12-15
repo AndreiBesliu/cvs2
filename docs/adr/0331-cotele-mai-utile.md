@@ -37,7 +37,7 @@ exactă. Scrii valoarea și apeși Enter; Escape renunță.
   (`piesa-impartita`).
 - **Raza și diametrul:** cercul (forma parametrică, ADR 0053) primește raza nouă, cu centrul pe loc. Pe un arc dintr-o cale,
   refuzul spune de ce.
-- **Unghiul:** mai târziu (rotirea în jurul vârfului), după primele două.
+- **Unghiul:** mai târziu (rotirea în jurul vârfului), după primele două. Făcut în felia 10.4↑z-9 (mai jos).
 - **Refuzurile au motiv, în câmp:** cota liberă, o valoare ≤ 0, o formă blocată sau doar de citit. Valoarea se scrie în
   unitatea cotelor (mm sau inch); inch în fracții se citește și ca zecimal.
 - **Cotele nu devin constrângeri ținute:** după Enter, cota rămâne o cotă obișnuită, legată. Nu ține desenul la valoare
@@ -299,3 +299,28 @@ Un recenzent separat a citit `09ceaf0b` (doar codul și diferența). Două lucru
 - **Măsura recalculată de alt program.** AutoCAD pare să arate cotele ordinate fără semn (neconfirmat aici). Textul cotei e
   scris în ea (cu semnul), deci desenul iese bun; un program care ignoră textul și refolosește măsura (codul 42) ar putea
   arăta valoarea pozitivă.
+
+## Cota conducătoare pe unghi (felia 10.4↑z-9, 15.12)
+
+Lăsată „mai târziu” în §1, pornită de sesiunea principală pe 15.12 („da, pornește 10.4↑z-9”), fără schemă nouă (documentul
+rămâne v46) și fără să atingă programul (`cote.neatinse`).
+
+- **Ce se rotește:** forma laturii a doua, adică instanța punctului al treilea al cotei (și al patrulea, la un unghi între
+  două laturi, care trebuie să fie pe aceeași instanță), în jurul vârfului unghiului (punctul întâi, ori încrucișarea
+  dreptelor la patru puncte). E regula cotei liniare: capătul pus al doilea se mișcă, întâiul rămâne. Prin
+  `document.transforma` (`rotire`), un singur pas de anulare.
+- **Refuzurile, cu motiv:** latura a doua pe forma laturii întâi (punctul al doilea, și vârful la patru puncte), ori cu
+  capetele pe două forme (`aceeasi`: rotirea ar lua și latura întâi, sau nu se știe ce să se rotească); un punct liber
+  (`libera`) sau dezlegat (`dezlegata`); laturi pe aceeași dreaptă (`zero`).
+- **O piesă pusă de mai multe ori** nu cere „Desprinde-o întâi”: rotirea e a instanței (locul și rotirea ei), nu a piesei,
+  deci celelalte instanțe rămân cum erau (proba o cere).
+- **Unghiul scris:** în grade, strict între 0° și 180° (`unghi` altfel: la 0° și la 180° laturile ar fi pe aceeași
+  dreaptă, deci unghiul n-ar mai avea vârf). Fără semn: unghiul cotei e cel arătat, între semidreptele alese (`s1`, `s2`);
+  sensul de la latura întâi spre a doua (orar sau trigonometric) rămâne cel de dinainte, deci forma se rotește cât
+  diferența, spre partea pe care stă. Se scrie zecimal („22,5”, cu „°” sau fără) sau în grade-minute-secunde („30°15'”,
+  „30° 15' 20"”), oricare ar fi scrierea unghiurilor din Setări.
+- **După rotire** cota rămâne legată, iar valoarea arătată e cea scrisă (proba citește unghiul din documentul rotit: la
+  1e−9°, cu vârful pe loc la 1e−7 mm). Ca la celelalte, nu ține desenul la valoare după aceea.
+- **Interfața:** „Schimbă valoarea…” din panou e activ și pe un unghi cu toate punctele legate; câmpul arată valoarea
+  exactă în grade (șase zecimale).
+
