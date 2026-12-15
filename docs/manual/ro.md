@@ -1142,7 +1142,9 @@ tăiat prin foaie cu urechi, la urmă (golurile urmei, pe dinăuntru, fără ure
 conturul o desprinde. Urechile sunt cel mult patru pe fiecare contur (pe un contur mic, câte încap), late de 8 mm și cel puțin
 cât freza plus 2. Degroșarea și finisarea nu ating locurile lor: de la fiecare, un culoar spre marginea foii rămâne la vârful
 urechii (se oprește înaintea altei insule a feliei), deci urechile (de 2 mm) țin felia și după contur, fără bandă; lângă ele,
-în piesă, poate rămâne puțin lemn peste model, de scos la șlefuire. Doar urechile „alese pe desen” se ocolesc: cu alte locuri
+în piesă, poate rămâne puțin lemn peste model, de scos la șlefuire. Unde locul unei urechi intră pe altă insulă a feliei,
+partea de acolo nu se ocolește: insula se taie ca fără urechi, afară de o fâșie lângă gol, cel mult cât raza frezei (la o
+degroșare fără finisare, raza plus adaosul), pe care exportul o spune, cu lemnul rămas. Doar urechile „alese pe desen” se ocolesc: cu alte locuri
 („la distanțe egale”, „unde ține”…), rămân cât pielea, iar exportul o spune. Găurile de centrare stau în afara conturului, pe diagonala lui, în aceleași locuri pe fiecare foaie, și
 se găuresc înaintea conturului, cu freza lui (diametrul, între al frezei și dublul lui): cu foile puse una peste alta pe
 dibluri, feliile se lipesc la locul lor. Modelul întreg pleacă de pe foaia lui (anularea îl aduce înapoi). Feliile se taie

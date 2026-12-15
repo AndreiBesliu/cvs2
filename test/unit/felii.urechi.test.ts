@@ -14,7 +14,9 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
 import type { Document, ElementNod, Operatie } from '../../src/model/document.ts';
 import { createHash } from 'node:crypto';
-import { desfa } from '../../src/ir/blocuri.ts';
+import { desfa, desfaMiscari } from '../../src/ir/blocuri.ts';
+import type { Program } from '../../src/ir/ir.ts';
+import { materialSecventaO, type PasO } from '../oracles/relief3d.ts';
 import { pePeScula, suprafata } from './ajutor-felii.ts';
 
 type Liber = Record<string, unknown>;
@@ -22,6 +24,16 @@ const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const CM = 0.5;
 /** Amprenta programului cupolei cu inelul de la 26 (degroșarea Ø10), înaintea lui 21.C↑i (felia doar spune). */
 const AMPRENTA_INEL_26 = '22178cadbb922e47';
+/**
+ * Amprenta aceluiași program cu 21.C↑j (urechea tăiată la golul dintre insule), cu marginea insulei tăiată exact la cilindru
+ * (21.C↑j-2): programul de azi, fără zonă, pe care îl țin octet cu octet și probele zonelor (ADR 0350).
+ */
+const AMPRENTA_INEL_26_J = '58f4842f95a2ca0d';
+/**
+ * Amprentele martorilor (degroșarea Ø10), luate pe codul de dinaintea lui 21.C↑j: inelul de la 27 (discul urechilor se oprește
+ * la 26,5), inelul de la 32 și insula de lângă culoar. Pe ele, discul nu intră în altă insulă: programul rămâne octet cu octet.
+ */
+const AMPRENTA_INEL_27 = '9ea288ffb0e0898d', AMPRENTA_INEL_32 = '8efa4df3d6a291aa', AMPRENTA_INSULA = '4110a0e60ed79680';
 
 const plata = (diametru: number): Liber => ({ numar: 1, nume: `plata ${diametru}`, diametru });
 const bila = { numar: 2, nume: 'freza bila', diametru: 6, forma: { tip: 'bila' } };
@@ -151,6 +163,8 @@ async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, far
   cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number; avertismente: readonly string[];
   /** Amprenta programului cu urechi (IR-ul desfăcut, sha256, primele 16 cifre): aceeași, același G-code. */
   amprenta: string;
+  /** Programul cu urechi. */
+  program: Program;
 }> {
   const n = 2 * Math.round(rExt + 2) / CM, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
   for (let j = 0; j < n; j++) {
@@ -169,18 +183,20 @@ async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, far
   const d = executa(istoricNou(doc), r.comanda).doc;
   const df = doarFoaia(d, r.foi[0]!);
   const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
-  let avertismente: readonly string[] = [], amprenta = '';
+  let avertismente: readonly string[] = [], amprenta = '', program: Program | undefined;
   const sup = (dd: Document, tine: boolean): ((x: number, y: number) => number) => {
     const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
     if (!pr.ok) assert.fail(pr.motiv);
     if (tine) {
       avertismente = pr.avertismente;
       amprenta = createHash('sha256').update(JSON.stringify(desfa(pr.program))).digest('hex').slice(0, 16);
+      program = pr.program;
     }
     const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
     return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
   };
-  return { cu: sup(df, true), fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente, amprenta };
+  const cu = sup(df, true);
+  return { cu, fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente, amprenta, program: program! };
 }
 
 /**
@@ -189,6 +205,8 @@ async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, far
  */
 async function cupolaCuInsula(ix: number, iy: number, deg: Liber): Promise<{
   cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number; avertismente: readonly string[];
+  /** Amprenta programului cu urechi, ca la `cupolaCuInel`. */
+  amprenta: string;
 }> {
   const n = 184, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
   for (let j = 0; j < n; j++) {
@@ -204,15 +222,18 @@ async function cupolaCuInsula(ix: number, iy: number, deg: Liber): Promise<{
   const d = executa(istoricNou(doc), r.comanda).doc;
   const df = doarFoaia(d, r.foi[0]!);
   const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
-  let avertismente: readonly string[] = [];
+  let avertismente: readonly string[] = [], amprenta = '';
   const sup = (dd: Document, tine: boolean): ((x: number, y: number) => number) => {
     const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
     if (!pr.ok) assert.fail(pr.motiv);
-    if (tine) avertismente = pr.avertismente;
+    if (tine) {
+      avertismente = pr.avertismente;
+      amprenta = createHash('sha256').update(JSON.stringify(desfa(pr.program))).digest('hex').slice(0, 16);
+    }
     const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
     return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
   };
-  return { cu: sup(df, true), fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente };
+  return { cu: sup(df, true), fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente, amprenta };
 }
 
 
@@ -309,10 +330,11 @@ test('21.C↑h-4: banda e a finisării, nu a degroșării: culoarul trece pe lâ
 const peste = (a: readonly string[]): string[] => a.filter((x) => x.includes('peste model'));
 const lemnSpus = (a: string): number => Number(/cel mult ([\d.]+) mm/.exec(a)?.[1] ?? NaN);
 
-test('21.C↑i: discul urechilor ajunge pe inelul de la 26 (degroșarea Ø10): exportul numește inelul și lemnul rămas peste model, iar programul rămâne același', async () => {
+test('21.C↑i, cu 21.C↑j: discul urechilor intră pe inelul de la 26 (degroșarea Ø10): pe inel rămâne doar fâșia de lângă gol, iar exportul o spune', async () => {
   // Cazul măsurat la recenzia lui 21.C↑h-2 (ADR 0394): urechile au 12 mm, raza discului 11,5 în jurul drumului (raza 15), deci
-  // discul ajunge la raza 26,5, peste marginea inelului de la 26. Acolo, degroșarea și finisarea nu coboară sub vârful urechii:
-  // pe inel rămâne lemn peste model. Programul nu se schimbă (felia doar spune); avertismentul numește inelul și lemnul.
+  // discul ajunge la raza 26,5, peste marginea inelului de la 26. Cu 21.C↑i (varianta a), pe inel rămâneau 0,50 mm (vârful
+  // urechii peste el); cu 21.C↑j (varianta b), partea discului de pe inel nu mai e ocrotită: rămâne doar fâșia de lângă gol,
+  // unde freza ar atinge urechea, deci mai puțin. Avertismentul numește inelul și lemnul, iar programul nu mai e cel de dinainte.
   const o = await cupolaCuInel(26, plata(10), 50);
   // Lemnul lăsat de urechi pe inel, măsurat cu simularea: cât e suprafața cu urechi peste cea fără, pe inel, de la o celulă a
   // reliefului înăuntrul lui (pe margine, la piciorul peretelui, lemnul nu e peste model).
@@ -324,15 +346,18 @@ test('21.C↑i: discul urechilor ajunge pe inelul de la 26 (degroșarea Ø10): e
       M = Math.max(M, o.cu(x, y) - o.fr(x, y));
     }
   }
-  assert.ok(M > 0.3, `lemnul urechilor pe inel, măsurat: ${M}`);
+  assert.ok(M > 0.05, `lemnul urechilor pe inel, măsurat: ${M}`);
   const a = peste(o.avertismente);
   assert.equal(a.length, 1, JSON.stringify(o.avertismente));
   assert.match(a[0]!, /urechi alese ajung peste insula/);
   // „Cel mult”: cât lemnul măsurat (cu creasta simulării între pași, 0,02), rotunjit în sus.
   const N = lemnSpus(a[0]!);
   assert.ok(N >= M - 0.02 && N <= M + 0.05, `spus ${N}, măsurat ${M}`);
-  // Programul, octet cu octet ca înaintea feliei (amprenta luată pe codul de dinainte).
-  assert.equal(o.amprenta, AMPRENTA_INEL_26);
+  // Lângă gol, fâșia ajunge aproape la vârful urechii (cel mult 0,50 peste inel; marginea inelului vine din celulele reliefului,
+  // deci partea din gol ajunge până aproape de 26,25, iar măsura începe la 26,5); programul s-a schimbat chiar acolo.
+  assert.ok(N <= 0.5 + 0.01, `spus ${N}`);
+  assert.notEqual(o.amprenta, AMPRENTA_INEL_26);
+  assert.equal(o.amprenta, AMPRENTA_INEL_26_J);
 });
 
 test('21.C↑i: inelul de la 27 e dincolo de disc (26,5), dar în urma bilei ridicate lângă el: lemnul de acolo se spune și el', async () => {
@@ -353,6 +378,8 @@ test('21.C↑i: inelul de la 27 e dincolo de disc (26,5), dar în urma bilei rid
   assert.equal(a.length, 1, JSON.stringify(o.avertismente));
   const N = lemnSpus(a[0]!);
   assert.ok(N >= M - 0.02 && N <= M + 0.05, `spus ${N}, măsurat ${M}`);
+  // Martorul lui 21.C↑j: discul nu intră în inel (doar urma bilei), deci programul rămâne octet cu octet.
+  assert.equal(o.amprenta, AMPRENTA_INEL_27);
 });
 
 test('21.C↑i, martorii: inelul de la 32 și insula de alături (la 15,5 mm de culoar) nu primesc lemn, deci nimic de spus', async () => {
@@ -362,6 +389,125 @@ test('21.C↑i, martorii: inelul de la 32 și insula de alături (la 15,5 mm de 
   const ix = 15.04 * Math.cos(c0) + t * Math.cos(u) - dd * Math.sin(u), iy = 15.04 * Math.sin(c0) + t * Math.sin(u) + dd * Math.cos(u);
   const i = await cupolaCuInsula(ix, iy, plata(10));
   assert.deepEqual(peste(i.avertismente), []);
+  // Martorii lui 21.C↑j: discul nu intră în altă insulă, deci programul rămâne octet cu octet.
+  assert.equal(o.amprenta, AMPRENTA_INEL_32);
+  assert.equal(i.amprenta, AMPRENTA_INSULA);
+});
+
+/** Mișcările unui bloc al programului (de la eticheta lui până la următoarea): tăierile și rapidele, ca în probele degroșării. */
+function blocProgram(p: Program, re: RegExp): PasO[] {
+  let x = 0, y = 0, z = p.zSigur, aici = false;
+  const out: PasO[] = [];
+  for (const m of desfaMiscari(p.miscari)) {
+    if (m.tip === 'eticheta') {
+      if (aici) break;
+      aici = re.test(m.text);
+      if (aici) out.push({ x, y, z: p.zSigur, rapida: true });
+      continue;
+    }
+    if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
+    x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
+    if (aici) out.push({ x, y, z, rapida: m.tip === 'rapida' });
+  }
+  return out;
+}
+
+/**
+ * Suprafața lăsată doar de degroșarea (plata Ø10) și de finisarea (bila Ø6) reliefului, fără profile: în gol, profilul golului
+ * unui inel apropiat taie prin foaie (cu Ø10, inelul de la 22 are drumul la 17), deci acolo se judecă doar ce lasă relieful.
+ */
+function suprafataRelief(p: Program): (x: number, y: number) => number {
+  const d = suprafata(blocProgram(p, /degro[sș]area reliefului/), { fel: 'plata', R: 5 });
+  const f = suprafata(blocProgram(p, /finisarea reliefului/), { fel: 'bila', R: 3 });
+  return (x, y) => Math.min(0, d(x, y), f(x, y));
+}
+
+/**
+ * Unghiurile urechilor cupolei (grade): unde, la raza 20 de centrul ei (în disc, în gol), relieful a lăsat vârful urechii (−8).
+ * Mai aproape de cupolă, freza ține singură lângă peretele ei (la raza 16, și între urechi rămâne ~−8).
+ */
+function axeleUrechilor(rel: (x: number, y: number) => number, X: number, Y: number): number[] {
+  const peUreche = (g: number): boolean => rel(X + 20 * Math.cos(g * Math.PI / 180), Y + 20 * Math.sin(g * Math.PI / 180)) >= -8.01;
+  // Pornește dintr-un unghi fără ureche, ca un grup să nu fie tăiat la 0°.
+  let g0 = 0;
+  while (g0 < 360 && peUreche(g0)) g0 += 0.5;
+  const axe: number[] = [];
+  let start = -1;
+  for (let k = 0; k <= 720; k++) {
+    const g = g0 + k * 0.5, da = k < 720 && peUreche(g);
+    if (da && start < 0) start = g;
+    if (!da && start >= 0) { axe.push(((start + g - 0.5) / 2) % 360); start = -1; }
+  }
+  return axe;
+}
+
+test('21.C↑j: discul urechilor intră adânc în inelul de la 22 (degroșarea Ø10): în gol, lemnul urechii rămâne la vârful ei; pe inel, dincolo de fâșia cât raza bilei, ca fără urechi', async () => {
+  // Discul (raza 11,5 în jurul drumului de la raza 15) ajunge la 26,5: 4,5 mm pe inel. Varianta b: partea de pe inel nu mai e
+  // ocrotită. Ce rămâne pe inel e fâșia de lângă partea urechii din gol: bila finisării (Ø6) nu-i poate tăia marginea fără să
+  // atingă urechea, deci dincolo de raza 22 + 3 (plus marginea celulei și a eșantionării, 0,5) inelul se taie ca fără urechi.
+  const o = await cupolaCuInel(22, plata(10), 50);
+  const rel = suprafataRelief(o.program), axe = axeleUrechilor(rel, o.X, o.Y);
+  // Patru urechi, la 90° una de alta (drumul cupolei, la raza 15).
+  assert.equal(axe.length, 4, `urechile găsite: ${JSON.stringify(axe)}`);
+  // În gol, pe tot discul fiecărei urechi (raza 11,5 în jurul drumului cupolei, cu un sfert de milimetru pentru axa găsită pe
+  // grilă), până la 0,75 mm de inel (marginea lui vine din celulele reliefului): relieful lasă vârful urechii, −8 (profilul
+  // golului inelului taie apoi prin foaie, dar el nu ține de urechile reliefului). Nu doar pe axe: o parte ocrotită mai îngustă
+  // lateral ar trece pe ele (recenzia lui 21.C↑j).
+  let inGol = 0, lateral = 0;
+  for (const g of axe) {
+    const t = g * Math.PI / 180, cx = o.X + 15 * Math.cos(t), cy = o.Y + 15 * Math.sin(t);
+    for (let x = cx - 11.5; x <= cx + 11.5; x += 0.25) {
+      for (let y = cy - 11.5; y <= cy + 11.5; y += 0.25) {
+        const rc = Math.hypot(x - o.X, y - o.Y), dc = Math.hypot(x - cx, y - cy);
+        if (dc > 11.5 - 0.25 || rc < 11 || rc > 21.25) continue;
+        inGol++;
+        // Departe de axă (peste 5 mm lateral): partea pe care proba de pe axe n-o vedea.
+        if (Math.abs(-(x - cx) * Math.sin(t) + (y - cy) * Math.cos(t)) > 5) lateral++;
+        const z = rel(x, y);
+        assert.ok(z >= -8 - 0.01, `urechea de la ${g}°, (${x.toFixed(2)}, ${y.toFixed(2)}), raza ${rc.toFixed(2)}: în gol ${z}, sub vârful urechii`);
+      }
+    }
+  }
+  assert.ok(inGol > 4000 && lateral > 1000, `${inGol} puncte în gol, ${lateral} departe de axă`);
+  // Pe inel, dincolo de fâșie: ca fără urechi (cu urechile ocrotite pe inel, aici ar fi 0,5 mm peste model).
+  let peInel = 0;
+  for (let x = o.X - 30; x <= o.X + 30; x += 0.25) {
+    for (let y = o.Y - 30; y <= o.Y + 30; y += 0.25) {
+      const rc = Math.hypot(x - o.X, y - o.Y);
+      if (rc < 22 + 3 + 0.5 || rc > 30) continue;
+      peInel++;
+      const a = o.cu(x, y), b = o.fr(x, y);
+      assert.ok(a <= b + 0.01, `(${x}, ${y}), raza ${rc.toFixed(2)}: pe inel, dincolo de fâșie, cu urechi ${a}, fără ${b}`);
+    }
+  }
+  // Inelul dintre 25,5 și 30, din 0,25 în 0,25 mm: π · (30² − 25,5²) / 0,0625 ≈ 12 550 de puncte.
+  assert.ok(peInel > 12000, `${peInel} puncte pe inel`);
+  // Fâșia: lemnul ei, măsurat de la o celulă înăuntrul inelului, e cel spus de export (cel mult vârful urechii peste inel, 0,5).
+  let M = 0;
+  for (let x = o.X - 30; x <= o.X + 30; x += 0.25) {
+    for (let y = o.Y - 30; y <= o.Y + 30; y += 0.25) {
+      const rc = Math.hypot(x - o.X, y - o.Y);
+      if (rc < 22 + CM || rc > 30) continue;
+      M = Math.max(M, o.cu(x, y) - o.fr(x, y));
+    }
+  }
+  const a = peste(o.avertismente);
+  assert.equal(a.length, 1, JSON.stringify(o.avertismente));
+  const N = lemnSpus(a[0]!);
+  assert.ok(M > 0.05 && M <= 0.5 + 0.01, `lemnul fâșiei, măsurat: ${M}`);
+  assert.ok(N >= M - 0.02 && N <= M + 0.05, `spus ${N}, măsurat ${M}`);
+  // Niciodată mai adânc decât pasul pe trecere (4 mm), pe materialul simulat: degroșarea, apoi finisarea, în jurul unei urechi.
+  const t = axe[0]! * Math.PI / 180, cx = o.X + 15 * Math.cos(t), cy = o.Y + 15 * Math.sin(t);
+  const zona = { x0: cx - 16, y0: cy - 16, x1: cx + 16, y1: cy + 16 };
+  const sec = materialSecventaO([
+    { pasi: blocProgram(o.program, /degro[sș]area reliefului/), f: { fel: 'plata', R: 5 } },
+    { pasi: blocProgram(o.program, /finisarea reliefului/), f: { fel: 'bila', R: 3 } },
+  ], zona, 0.25, 0, 0.05);
+  assert.ok(sec.blocuri[0]!.taiere > 1, `degroșarea taie: ${sec.blocuri[0]!.taiere}`);
+  for (const [k, b] of sec.blocuri.entries()) {
+    assert.ok(b.taiere <= 4 + 0.05, `blocul ${k}: ${b.taiere} mm într-o mutare, peste pasul de 4`);
+    assert.equal(b.rapida, 0, `blocul ${k}: o rapidă atinge lemnul`);
+  }
 });
 
 /**
@@ -468,6 +614,6 @@ test('21.C↑i cu zone (ADR 0350): lemnul urechilor se judecă pe liniile tăiat
   const a = peste(jum.avertismente), b = peste(fara.avertismente);
   assert.equal(b.length, 1);
   for (const x of a) assert.ok(lemnSpus(x) <= lemnSpus(b[0]!) + 1e-9, `${x} față de ${b[0]}`);
-  // Martorul fără zonă, neschimbat: programul de dinainte, octet cu octet.
-  assert.equal(fara.amprenta, AMPRENTA_INEL_26);
+  // Martorul fără zonă, neschimbat: programul de azi (cu 21.C↑j, urechea tăiată la gol), octet cu octet.
+  assert.equal(fara.amprenta, AMPRENTA_INEL_26_J);
 });
