@@ -192,3 +192,26 @@ test('unghi pe o singură formă: refuzul stă în câmp, desenul nu se schimbă
   await camp(page).press('Escape');
   await expect(cote(page).first()).toHaveAttribute('data-text', '30,96°');
 });
+
+test("unghi: „Schimbă valoarea…” din panou, scris în grade-minute-secunde („45°30'”)", async ({ page }) => {
+  await douaForme(page);
+  await alegeCote(page, 'unghi');
+  await clic(page, { x: 20, y: 20 });
+  await clic(page, { x: 120, y: 20 });
+  await clic(page, { x: 70, y: 50 });
+  await clic(page, { x: 60, y: 30 });
+  const c = cote(page).first();
+  await expect(c).toHaveAttribute('data-text', '30,96°');
+  const b = await c.locator('text').first().boundingBox();
+  expect(b, 'cifra se vede').not.toBeNull();
+  if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(strat(page)).toHaveAttribute('data-aleasa', /.+/);
+  const buton = page.locator('[data-buton="cota-schimba"]');
+  await expect(buton).toBeEnabled();
+  await buton.click();
+  await expect(camp(page)).toBeFocused();
+  await camp(page).fill("45°30'");
+  await camp(page).press('Enter');
+  await expect(camp(page)).toHaveCount(0);
+  await expect(c).toHaveAttribute('data-text', '45,5°');
+});
