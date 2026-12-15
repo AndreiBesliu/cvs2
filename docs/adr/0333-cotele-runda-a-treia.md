@@ -55,12 +55,12 @@ Mărimea estimată: ~0,2–0,3 kB, **în pornire**: Ctrl+D stă în acțiunile d
 ușa și cu Atelierul e la 124,5 / 125, deci felia vine doar dacă se mută întâi acțiunea în partea adusă la cerere (ca
 `selectie.muta-pe-foaie`), o felie separată, sau cu decizia owner-ului pe plafonul pornirii.
 
-### §4. „Mută pe altă foaie” duce cotele piesei (felia 10.4↑z-13, propusă)
+### §4. „Mută pe altă foaie” duce cotele piesei (felia 10.4↑z-13, implementată cu 3a)
 
 Cotele cu toate capetele pe piesele mutate pleacă cu ele pe foaia nouă, legate; cele între o piesă mutată și una rămasă se
 dezleagă, ca azi. Acțiunea stă în partea adusă la cerere (`src/ui/actiuniDocumentCalcul.ts`), deci pornirea nu crește.
 
-Mărimea estimată: ~0,2–0,3 kB la total.
+Mărimea măsurată: totalul +0,2 kB (1 194,0 → 1 194,2); pornirea neschimbată.
 
 ### §5. Sfatul mai scurt (mărunt, la nevoie)
 
@@ -98,3 +98,15 @@ mesajelor e a aranjamentelor). Mărimea: ~0.
   textele în `src/i18n/carcasa.*.ts`; manualul, în ambele limbi.
 - Probele întâi: `test/unit/cote.legare.test.ts` (căzută pe lipsa modulului), `test/e2e/cote.leaga.spec.ts` (după „Unește”,
   legată din nou, cu Ctrl+Z; după mutarea pe altă foaie, refuzul).
+
+## Implementarea (10.4↑z-13)
+
+- **Starea:** pornită de sesiunea principală cu 3a pe 15.12, după §2.
+- `src/model/coteMutate.ts` (`comenziCoteMutate`): cotele cu toate capetele legate de instanțele mutate trec, la sfârșitul
+  listei, pe foaia țintă (două comenzi `inlocuieste-cote`), în lotul mutării, deci în același pas de anulare; instanțele își
+  păstrează id-urile, deci cotele rămân legate. Celelalte se dezleagă ca înainte, prin jurnalul cotelor.
+- `src/ui/actiuniDocumentCalcul.ts` (`selectie.muta-pe-foaie`, la cerere): singurul drum al mutării pe altă foaie (meniul de
+  clic dreapta și tragerea rândului din listă).
+- Probele întâi: `test/unit/cote.mutate.test.ts` (căzută pe lipsa modulului; anularea exactă), `test/e2e/cote.leaga.spec.ts`
+  (cota pleacă, legată, pe foaia nouă). Două probe vechi foloseau mutarea ca rețetă pentru o cotă dezlegată:
+  `cote.lungime.spec.ts` cere acum conturul plecat cu forma, iar refuzul lui „Leagă din nou” se face mutând doar cercul.

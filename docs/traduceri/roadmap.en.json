@@ -4105,6 +4105,10 @@
       "ro": "Netezește",
       "en": "Smoothing"
     },
+    "7d7a7ac6bc689f86": {
+      "ro": "„Mută pe altă foaie” duce cotele piesei",
+      "en": "“Move to another sheet” takes the part's dimensions"
+    },
     "7dae65094e5069b5": {
       "ro": "Gruparea vectorilor",
       "en": "Grouping vectors"
@@ -7028,6 +7032,10 @@
     "d8a85daca8dd5464": {
       "ro": "**Planșele: comenzile foii pe pânză** (fără mașină; ADR 0210 §1, „Felia 11.1↑c”; cererea owner-ului din 24.11, în sesiunea principală: „vreau ca plansele sa aiba controalele din meniu si sub ele, si sa apara doar la hover sau cand sunt selectate”; ramura `wip/11.1c-controale-foi`, lucrată în sesiunea principală din cloud). Sub fiecare foaie de pe pânză, la stânga, un rând cu cele șapte comenzi ale meniului „⋯” al foii, ca iconițe, în ordinea lui: numele, mărimea și materialul; „Așază pe foi…”; cele două duplicări; cele două mutări; ștergerea. Rândul foii active se vede mereu; al unei foi vecine, doar cu mausul pe ea, pe fâșia de sub ea sau pe rând (și cu focusul în el); la atingere, doar al foii active. Comenzile trec prin același registru ca meniul: un refuz e stins, cu motivul în sfat, iar ștergerea unei foi cu piese întreabă întâi, în rând. Meniul din listă rămâne. Rândurile nu se arată într-un proiect doar de citit, sub fereastra Mașina sau Imprimanta și cât ține un mod al pânzei. Documentul nu se schimbă. **Probele:** 4 unitare (foaia de sub cursor, fâșia pe hârtie, locul rândului, ordinea), 6 e2e (`controale-foi.spec.ts`), manualul în ambele limbi. **Otrăvurile** (`test/otravuri/11.1c.py`, C01–C10 și E01–E20): 30 / 30 la prima rulare. **Mărimea** (cu 14.C↑d): pornirea 109,9 → 110,0 kB (plafonul 120), totalul 806,1 → 806,9 / 900.",
       "en": "**Sheets: the sheet commands on the canvas** (no machine; ADR 0210 §1, “Slice 11.1↑c”; the owner's request of 24.11, in the main session: „vreau ca plansele sa aiba controalele din meniu si sub ele, si sa apara doar la hover sau cand sunt selectate”; branch `wip/11.1c-controale-foi`, done in the main cloud session). Under every sheet on the canvas, on the left, a row with the seven commands of the sheet's “⋯” menu, as icons, in its order: name, size and material; “Arrange on sheets…”; the two duplicates; the two moves; delete. The active sheet's row always shows; a neighbouring sheet's row shows only with the mouse on the sheet, on the strip under it or on the row (and with the focus inside it); on touch, only the active sheet's. The commands go through the same registry as the menu: a refusal is greyed out, with the reason in the tooltip, and deleting a sheet that has pieces asks first, in the row. The list's menu stays. The rows do not show in a read-only project, under the Machine or Printer window, or while a canvas mode is on. The document does not change. **Tests:** 4 unit (the sheet under the cursor, the strip on paper, the row's place, the order), 6 e2e (`controale-foi.spec.ts`), the manual in both languages. **Mutations** (`test/otravuri/11.1c.py`, C01–C10 and E01–E20): 30 / 30 on the first run. **Size** (with 14.C↑d): startup 109.9 → 110.0 kB (cap 120), total 806.1 → 806.9 / 900."
+    },
+    "d8b3defe7d3a90ac": {
+      "ro": "**„Mută pe altă foaie” duce cotele piesei** (ADR 0333 §4, răspunsul 3a, pornit de sesiunea principală cu recomandarea liniei). Cotele cu toate capetele pe piesele mutate pleacă odată cu ele, legate, în același pas de anulare; o cotă spre o piesă rămasă stă pe foaia veche, dezlegată, ca înainte. Fără schemă nouă, fără program (`cote.neatinse`); pornirea neschimbată, totalul +0,2 kB.",
+      "en": "**“Move to another sheet” takes the part's dimensions** (ADR 0333 §4, answer 3a, started by the main session with the line's recommendation). Dimensions with all their ends on the moved parts go with them, still linked, in the same undo step; a dimension to a part left behind stays on the old sheet, unlinked, as before. No new schema, no program (`cote.neatinse`); startup unchanged, total +0.2 kB."
     },
     "d8f67e692c3f803d": {
       "ro": "Alipirea la prinderi în vederea „Modelul” a atelierului Easy 3Draw",

@@ -22447,3 +22447,14 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-15 — Linia cotelor: 10.4↑z-13, mutarea pe altă foaie duce cotele (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același mesaj al sesiunii principale (§4, cu 3a). **Started:** 15.12, 22:40, pe `wip/10.4-cote-muta` (din
+`wip/10.4-cote-leaga`).
+
+- `comenziCoteMutate` (`src/model/coteMutate.ts`), în lotul lui `selectie.muta-pe-foaie`; manualul, ADR 0333.
+- Probele întâi: `cote.mutate.test.ts` (roșie pe lipsa modulului), o probă e2e nouă; două probe vechi aduse la zi (foloseau
+  mutarea ca rețetă de dezlegare); otrăvurile `10.4z13`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+

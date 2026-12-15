@@ -175,8 +175,9 @@ pânza, ca peste tot pe ea.
 
 **Mută pe altă foaie.** Piesele alese trec pe altă foaie din [meniul de clic dreapta](#meniu) al pânzei: **Mută pe** și numele
 foii, sau **Mută pe o foaie nouă**. Sau tragi rândul unei piese din listă peste altă foaie (dacă e în selecție, pleacă toată
-selecția). Fiecare piesă își păstrează locul și rotirea; dacă iese din foaia nouă, apare avertismentul obișnuit. Foaia activă
-rămâne aceeași.
+selecția). Fiecare piesă își păstrează locul și rotirea; dacă iese din foaia nouă, apare avertismentul obișnuit. Cotele cu toate
+capetele pe piesele mutate pleacă odată cu ele, legate; o cotă spre o piesă rămasă stă pe foaia veche, dezlegată. Foaia
+activă rămâne aceeași.
 
 **Așază pe foi.** **Așază pe foi…** (din meniul de clic dreapta al pânzei sau din meniul foii) deschide fereastra
 așezării. Alegi ce se așază (piesele alese sau toate de pe foaie), colțul de pornire (implicit stânga-sus), marginea foii și

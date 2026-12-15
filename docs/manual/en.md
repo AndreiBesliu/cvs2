@@ -179,8 +179,9 @@ zooms the canvas, as anywhere on it.
 
 **Move to another sheet.** The chosen parts go to another sheet from the canvas [right-click menu](#meniu): **Move to** and the
 sheet's name, or **Move to a new sheet**. Or drag a part's row from the list onto another sheet (if it is in the selection, the
-whole selection goes). Each part keeps its place and rotation; if it goes past the new sheet, the usual warning shows. The
-active sheet stays the same.
+whole selection goes). Each part keeps its place and rotation; if it goes past the new sheet, the usual warning shows. Dimensions with
+all their ends on the moved parts go with them, still linked; a dimension to a part left behind stays on the old sheet,
+unlinked. The active sheet stays the same.
 
 **Arrange on sheets.** **Arrange on sheets…** (from the canvas right-click menu or from the sheet menu) opens the
 arranging window. You choose what is arranged (the chosen parts or all on the sheet), the starting corner (top left by
