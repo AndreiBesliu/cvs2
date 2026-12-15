@@ -20,7 +20,8 @@ o('Y03', ZR, "    lo = Math.min(lo, (-B - s) / d2); hi = Math.max(hi, (-B + s) /
 o('Y04', ZR, "    if (t1 >= t0) { lo = Math.min(lo, t0); hi = Math.max(hi, t1); }", "", 'unit', 'capsula fără dreptunghiul dintre capete')
 o('Y05', ZR, "    if (ult && a <= ult[1]) ult[1] = Math.max(ult[1], b);", "    if (ult && a <= ult[1]) ult[1] = b;", 'unit',
   'reuniunea pierde capătul unui interval cuprins')
-o('Y06', ZR, "      if ((y2 > ay) !== (y1 > ay) && ax < x2 + ((ay - y2) / (y1 - y2)) * (x1 - x2)) inA = !inA;", "", 'unit',
+# Y06, Y16, Y18: mutate pe 15.12 pe codul de azi (numărarea pe toată dreapta din 20.1↑f-6; ramurile zonei din unirea 256), aceeași stricăciune.
+o('Y06', ZR, "      t.push(peT(x1 + f * (x2 - x1), y1 + f * (y2 - y1)));", "      { const u = peT(x1 + f * (x2 - x1), y1 + f * (y2 - y1)); if (u > 0 && u < 1) t.push(u); }", 'unit',
   'începutul liniei luat mereu afară')
 o('Y07', ZR, "      if ((s1 > 0) === (s2 > 0)) continue;", "      if ((s1 >= 0) === (s2 >= 0)) continue;", 'unit',
   'vârful de pe linie numărat de două ori (sau deloc)')
@@ -36,11 +37,11 @@ o('Y14', ZR, "      if (!P(i, j - 1)) pune(i, j, i + 1, j);", "      if (j > 0 &
   'silueta fără latura de jos a grilei')
 o('Y15', ZR, "        if ((bi - ai) * (cj - bj) - (bj - aj) * (ci - bi) === 0) continue;", "        if ((bi - ai) * (cj - bj) - (bj - aj) * (ci - bi) !== 0) continue;",
   'unit', 'silueta păstrează doar vârfurile coliniare')
-o('Y16', RF, "  if (!o.zona) return miscariTreceri(plan, toate, cota);", "  if (o.zona || !o.zona) return miscariTreceri(plan, toate, cota);", 'unit',
+o('Y16', RF, "  if (!o.zona) return cuLemn(toate, fara);", "  if (o.zona || !o.zona) return cuLemn(toate, fara);", 'unit',
   'zona ignorată')
 o('Y17', RF, "    return !o.zona || segmentPermis(o.zona, o.freza.raza, a.x, a.y, b.x, b.y);", "    return true;", 'unit',
   'legătura la adâncime trece peste gaura zonei')
-o('Y18', RF, "  if (inZona.length === 0) {", "  if (inZona.length < 0) {", 'unit', 'zona goală fără avertisment')
+o('Y18', RF, "  if (bucati.length === 0) {", "  if (bucati.length < 0) {", 'unit', 'zona goală fără avertisment')
 
 
 # ---- Seturile ----
