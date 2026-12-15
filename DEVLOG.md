@@ -22227,7 +22227,8 @@ peste”. Le vreau reparate sau garanția calificată înainte de unire […]”
 - „E pe o insulă?” pe benzi de y (`insuleInBenzi`), cu aceeași funcție a traversărilor ca `inRegiune`: același răspuns pe 6 000
   de puncte; 20 000 de întrebări, la 200 000 de segmente, 72 ms față de 37 s.
 - Textele: `distSegmente` rămâne pe `Math.hypot` (spus în ADR și în numele plasei), „nici mai mult, nici mai puțin” îndreptat,
-  antetul listei de otrăvuri. Otrăvurile `21.C-j.py`: J21–J23 noi, J13, J15, J16 mutate pe codul nou.
+  antetul listei de otrăvuri. Otrăvurile `21.C-j.py`: 23 / 23, plus martorul (J21–J23 noi; J13, J15, J16 mutate pe codul
+  nou; toate rulate din nou).
 
 ## 2026-12-15 — Linia „3D din modele”: unirea 256 (21.C↑i) peste zone (Model: Claude Opus 5.5)
 

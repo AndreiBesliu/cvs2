@@ -490,7 +490,7 @@ copiate.
     arce, cubice și un poligon des, față de `inRegiune`). Măsurat, 20 000 de întrebări: 4 000 de segmente, 14 ms față de 565;
     40 000, 22 ms față de 5,6 s; 200 000, 72 ms față de 37 s.
   - Mărunțișuri: antetul listei de otrăvuri; „nici mai mult, nici mai puțin” (mai sus) și textul despre `Math.hypot`, îndreptate.
-    Otrăvurile `21.C-j.py`: J21–J23 noi.
+    Otrăvurile `21.C-j.py`: 23 / 23, plus martorul (J21–J23 noi).
 
 
 ## Întrebările (cu recomandarea în față)
