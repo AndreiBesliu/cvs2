@@ -64,7 +64,7 @@ o('B06', BAZ, '  if (o.semnal?.aborted) throw new CalculAnulat();\n  if (typeof'
 o('B07', BAZ, "    const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);",
   "    const termen = setTimeout(() => { cade(new Error(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);", 'cam',
   'termenul trece drept refuz, nu drept defecțiune')
-o('B08', BAZ, "  return calculeaza({ fel: 'timp', program, foaie, setari }, transferabileProgram(program), o) as Promise<RezumatJob>;",
+o('B08', BAZ, "  return calculeaza({ fel: 'timp', program, foaie, setari }, transferabileImpachetare(program), o) as Promise<RezumatJob>;",
   "  return calculeaza({ fel: 'timp', program, foaie, setari }, [], o) as Promise<RezumatJob>;", 'cam', 'programul timpului copiat, nu transferat')
 
 # ---- calculul mutat și workerul ----
