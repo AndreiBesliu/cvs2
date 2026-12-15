@@ -3,8 +3,8 @@
  * urechii pe un disc în jurul ei și pe un culoar spre afară, ca lemnul urechii să ajungă la foaia întreagă, nu să stea pe o
  * insulă de piele. Culoarul se oprește înainte ca discul lui să intre în altă insulă a feliei sau, după ce a ieșit din insula
  * urechii, înapoi în ea (un contur concav): acolo felia se taie ca fără urechi, iar în insula urechii rămâne doar umărul
- * discului de la ureche. Dintr-o fantă a insulei urechii mai îngustă decât discul, culoarul nu iese: se oprește la mijlocul ei
- * (felia 21.C↑h-2).
+ * discului de la ureche. Dintr-o fantă a insulei urechii mai îngustă decât 2 · (raza + banda) + pas, culoarul nu iese: se
+ * oprește lângă mijlocul ei (feliile 21.C↑h-2, 21.C↑h-4).
  */
 import type { Contur } from '../geom/conturBaza.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
@@ -25,9 +25,10 @@ const distantaLaCutie = (p: Punct, k: Cutie): number =>
  * lungimea e L. `banda` e cât ține degroșarea sau finisarea freza sus în jurul discului (raza celei mai mari freze de relief a
  * feliei): fără ea, freza ar rămâne sus pe marginea celeilalte insule, peste model (recenzia reparațiilor lotului, 15.12: 0,52 mm
  * de lemn pe o fâșie de ~1,7 mm, la bila Ø6). Pragul ei ține și de insula urechii. Înainte să iasă din
- * insula urechii, culoarul se oprește când distanța discului la ea începe să scadă (o fantă
- * mai îngustă decât 2 · raza + pas, din care discul nu iese): pe tot culoarul dinaintea ieșirii, discul nu intră în insula
- * urechii mai adânc decât discul urechii. Între brațe paralele distanța rămâne aceeași, deci culoarul iese pe gura fantei.
+ * insula urechii, culoarul se oprește când distanța discului la ea scade cu mai mult de un pas sub cea mai mare de până atunci
+ * sau sub cea de la ureche (o fantă mai îngustă decât 2 · (raza + banda) + pas, din care discul nu iese): pe tot culoarul
+ * dinaintea ieșirii, discul nu intră în insula urechii mai adânc decât discul urechii. Între brațe paralele distanța rămâne
+ * aceeași, deci culoarul iese pe gura fantei.
  */
 export function lungimeCuloar(
   c: Punct, u: Punct, raza: number, proprie: Contur, altele: readonly Contur[], L: number, o: { readonly banda?: number; readonly pas?: number } = {},
@@ -48,16 +49,18 @@ export function lungimeCuloar(
     for (const [j, k] of ca.entries()) if (distantaLaCutie(p, k) < prag) d = Math.min(d, distantaLaContur(p, altele[j]!));
     return d;
   };
-  let iesit = false, dMax = -Infinity;
+  let iesit = false, d0 = Infinity, dMax = -Infinity;
   for (let t = 0; ; t += pas) {
     const l = Math.min(t, L), p = { x: c.x + u.x * l, y: c.y + u.y * l };
     if (laAltele(p) < prag || (iesit && laProprie(p) < prag)) return Math.max(0, l - pas);
     if (!iesit) {
-      // Înainte de ieșire, discul nu se apropie de insula urechii mai mult decât a ajuns deja: într-o fantă mai îngustă decât
-      // 2 · raza + pas, discul nu iese niciodată, iar fără oprire culoarul ar trece prin brațul opus (recenzia lotului, 15.12).
+      // Înainte de ieșire, discul nu se apropie de insula urechii: într-o fantă mai îngustă decât 2 · (raza + banda) + pas,
+      // discul nu iese niciodată, iar fără oprire culoarul ar trece prin brațul opus (recenzia lotului, 15.12). O apropiere sub
+      // un pas e zgomotul contururilor (marching squares: brațe aproape paralele), nu o fantă; sub distanța de la ureche, oprire.
       const d = laProprie(p);
+      if (t === 0) d0 = d;
       if (d >= prag) iesit = true;
-      else if (d < dMax - 1e-9) return Math.max(0, l - pas);
+      else if (d < Math.max(d0, dMax - pas)) return Math.max(0, l - pas);
       else dMax = Math.max(dMax, d);
     }
     if (l >= L) return L;

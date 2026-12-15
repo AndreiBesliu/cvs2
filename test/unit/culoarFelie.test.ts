@@ -50,13 +50,20 @@ const U = (x0: number, x1: number): Contur => ({
 
 test('insula proprie, fanta mai îngustă decât discul: culoarul se oprește la mijlocul fantei, nu trece prin brațul opus', () => {
   // Fanta x = 10…20 (sub 2 · raza + pas = 15,25): discul nu iese niciodată din insula urechii. Urechea la x = 13, spre +x:
-  // distanța la insulă crește până la mijlocul fantei (x = 15, la 2 de c), apoi scade. Culoarul se oprește acolo, deci
-  // discul lui nu intră în brațul drept mai adânc decât intră discul urechii în brațul stâng (raza − 3).
+  // distanța la insulă crește până la mijlocul fantei (x = 15, la 2 de c), apoi scade. Culoarul se oprește lângă mijloc (cel
+  // mult un pas dincolo, toleranța zgomotului din 21.C↑h-4), deci discul lui nu intră în brațul drept mai adânc decât intră
+  // discul urechii în brațul stâng (raza − 3).
   const l = lungimeCuloar({ x: 13, y: 30 }, { x: 1, y: 0 }, 7.5, U(10, 20), [], 300);
-  assert.ok(l <= 2 + 1e-9 && l >= 2 - 0.25 - 1e-9, `${l}`);
-  // Aceeași fantă cu o freză Ø10 (raza 11,5; pragul 23,25): tot la mijloc.
+  assert.ok(l >= 2 - 0.25 - 1e-9 && l <= 2 + 0.25 + 1e-9, `${l}`);
+  assert.ok(20 - (13 + l) >= 3 - 1e-9, `${l}`);
+  // Aceeași fantă cu o freză Ø10 (raza 11,5; pragul 23,25): tot lângă mijloc.
   const l10 = lungimeCuloar({ x: 15, y: 30 }, { x: 1, y: 0 }, 11.5, U(10, 30), [], 400);
-  assert.ok(l10 <= 5 + 1e-9 && l10 >= 5 - 0.25 - 1e-9, `${l10}`);
+  assert.ok(l10 >= 5 - 0.25 - 1e-9 && l10 <= 5 + 0.25 + 1e-9, `${l10}`);
+  assert.ok(30 - (15 + l10) >= 5 - 1e-9, `${l10}`);
+  // Urechea chiar lângă mijloc (x = 14,9): distanța scade de la primul pas, sub cea de la ureche, deci culoarul are 0; o
+  // toleranță socotită doar față de cea mai mare distanță l-ar duce cu un pas mai aproape de brațul drept decât urechea.
+  const m = lungimeCuloar({ x: 14.9, y: 30 }, { x: 1, y: 0 }, 7.5, U(10, 20), [], 300);
+  assert.ok(20 - (14.9 + m) >= 4.9 - 1e-9, `${m}`);
 });
 
 test('insula proprie, fanta de 16 (peste 2 · raza + pas): discul iese, apoi se oprește înaintea brațului opus', () => {
@@ -68,6 +75,38 @@ test('insula proprie, culoarul de-a lungul fantei: distanța rămâne aceeași �
   // Urechea pe fundul U-ului, între brațe (q = (15, 10), c = (15, 13)), spre +y. Distanța crește până la 5 (jumătatea
   // fantei), rămâne 5 până la gura ei (y = 50), apoi crește iar: nicio apropiere de insulă, deci culoarul merge cât L.
   assert.equal(lungimeCuloar({ x: 15, y: 13 }, { x: 0, y: 1 }, 7.5, U(10, 20), [], 300), 300);
+});
+
+const cale = (pts: readonly (readonly [number, number])[]): Contur => ({
+  inchis: true, varfuri: pts.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' as const } })),
+});
+
+test('21.C↑h-4: brațe aproape paralele (marching squares) nu opresc culoarul: o apropiere sub un pas e zgomot, nu o fantă', () => {
+  // Recenzia reparațiilor (15.12): cu toleranța absolută de 1e-9, orice scădere oprea culoarul. U-ul de-a lungul fantei, cu
+  // brațul drept apropiat cu 1e-6 la gură (y = 50), și cu un zigzag de 0,01 mm pe brațul drept: culoarul iese tot pe gura lui.
+  const apropiat = cale([[0, 0], [30, 0], [30, 50], [20 - 1e-6, 50], [20, 10], [10, 10], [10, 50], [0, 50]]);
+  assert.equal(lungimeCuloar({ x: 15, y: 13 }, { x: 0, y: 1 }, 7.5, apropiat, [], 300), 300);
+  const zig: [number, number][] = [[0, 0], [30, 0], [30, 50]];
+  for (let y = 50; y >= 10; y -= 1) zig.push([y % 2 === 0 ? 20 : 19.99, y]);
+  zig.push([10, 10], [10, 50], [0, 50]);
+  assert.equal(lungimeCuloar({ x: 15, y: 13 }, { x: 0, y: 1 }, 7.5, cale(zig), [], 300), 300);
+  // Un L cu brațul înclinat cu 1e-6, pe lângă care culoarul trece fără ca discul să-l atingă (la 9 mm, peste raza de 7,5):
+  // cu banda de 3, distanța stă sub prag, iar culoarul nu trebuie să se oprească.
+  for (const e of [0, 1e-6]) {
+    const L = cale([[0, 0], [60, 0], [60, 10], [10, 10], [10 + e, 50], [0, 50]]);
+    assert.equal(lungimeCuloar({ x: 19, y: 13 }, { x: 0, y: 1 }, 7.5, L, [], 300, { banda: 3 }), 300, `e = ${e}`);
+  }
+});
+
+test('21.C↑h-4: banda mută oprirea înaintea altei insule cu raza frezei', () => {
+  // Ca „o insulă în cale”, cu banda 3: discul se oprește la cel puțin raza + 3 + 0,125 de B, deci cu 3 mai devreme.
+  const A = patrat(0, 0, 20, 20), B = patrat(50, -40, 80, 60);
+  const l = lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [B], 300, { banda: 3 });
+  assert.ok(l <= 16.5 - 0.125 + 1e-9 && l >= 16.5 - 0.125 - 0.25 - 1e-9, `${l}`);
+  // Și ieșirea din insula urechii o ține: în fanta de 16 (sub 2 · (7,5 + 3) + 0,25 = 21,25), discul nu mai iese, deci culoarul
+  // se oprește lângă mijlocul ei (x = 18, la 5 de c), nu lângă brațul opus.
+  const f = lungimeCuloar({ x: 13, y: 30 }, { x: 1, y: 0 }, 7.5, U(10, 26), [], 300, { banda: 3 });
+  assert.ok(f >= 5 - 0.25 - 1e-9 && f <= 5 + 0.25 + 1e-9, `${f}`);
 });
 
 test('o insulă mai aproape de ureche decât raza: culoarul are lungimea 0 (rămâne doar discul urechii)', () => {
