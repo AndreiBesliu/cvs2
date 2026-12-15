@@ -1741,7 +1741,7 @@ The colours are kept in this browser.
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
 codes `M64 P<n>` and `M65 P<n>` (the immediate digital outputs of grblHAL and FluidNC; the program first stops the machine,
-with `G4 P0`); change them to match your machine. For each: its number in the bank, the X and Y offset from the spindle, the
+with `G4 P0`); change them to match your machine. For each: its number in the bank, the X and Y offset from the spindle (negative too, with a leading “-”), the
 lowered tip relative to the spindle tool tip (Z), the diameter, the point angle (from 100°) and the codes that lower and
 raise it. The bank also has its motor codes (empty if it has no motor of its own) and the pause after lowering, while the
 pistons come down. A code is an `M` with 1–3 digits, with at most whole `P`, `Q` or `E` (for example `M64 P1`), but not one

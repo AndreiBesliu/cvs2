@@ -22356,9 +22356,21 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
 
 **Prompt:** mesajul sesiunii principale (o felie peste ~0,5 kB la total se oprește: plafonul e al owner-ului; „Mergem cu
 varianta b: 28.9↑b rămâne pe ramură până hotărăște owner-ul plafonul”), după „Pornește Mașina mea” al owner-ului.
-**Started:** 15.12, 21:43. **Completed:** 15.12, 21:55.
+**Started:** 15.12, 21:43. **Completed:** 15.12, 21:47.
 
 - Un `git revert` al codului lui 28.9↑b (`b16fb663`), fără rescrierea istoriei: secțiunea din Setări pleacă (+1,2 kB la total,
   peste prag). Nota din fereastra exportului rămâne, fără trimiterea la Setări, cu proba ei și otrava E09 în `28.9a.py`.
 - Reparația semnului din `CampNumar` iese ca felie a ei, 28.9↑c. Variantele pentru owner (a întreagă, b doar nota, c scurtă),
   în ADR 0295.
+
+## 2026-12-15 — Linia exportului: 28.9↑c, semnul minus în Setări (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale: „Reparația lui `CampNumar` (decalajul negativ la banca de burghie) scoate-o singură,
+ca felie mică, cu proba ei întâi, peste 28.9↑a”. **Started:** 15.12, 21:47. **Completed:** 15.12, 21:58.
+
+- Proba întâi (`banca.setari.spec.ts`, +1): decalajele unui burghiu (dx, dy, dz) se scriu cu „-” și cu „−”, se țin și după
+  reîncărcare; peste -2000, refuzat; pauza (fără margini negative) refuză semnul. Căzută pe codul de dinainte (cele trei
+  decalaje refuzate), verde după.
+- `CampNumar` din `src/app/Setari.tsx` citește semnul când marginea de jos e negativă. Manualul spune că decalajul poate fi
+  negativ. Otrăvurile `28.9c.py`.
+

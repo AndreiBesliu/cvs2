@@ -7433,6 +7433,10 @@
       "ro": "Easy 3Draw 18.43.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Cărămizi**, deschide **„Placă turnantă”** și apasă **„Fă placa turnantă”** (baza și partea de sus); tipărește-le pe amândouă, culcate, fără suport, și pune partea de sus pe pivotul bazei. Spune: se rotește ușor, dar fără să se clatine? stă pe pivot sau iese prea ușor? Dacă nu, schimbă „Jocul pivotului” cu 0,05 mm (mai mare dacă se rotește greu, mai mic dacă iese ușor) și spune-mi valoarea bună. Și: e bine pivotul ca un capăt de știft Technic (nu un disc pe disc, ca la LEGO)? ajung mărimile 2 × 2 și 4 × 4?",
       "en": "Easy 3Draw 18.43.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Bricks** tab, open **“Turntable”** and press **“Make the turntable”** (the base and the top); print both, lying flat, without support, and put the top on the pivot of the base. Tell: does it turn easily, but without wobbling? does it stay on the pivot or come off too easily? If not, change “Pivot clearance” by 0.05 mm (larger if it turns stiffly, smaller if it comes off easily) and tell me the good value. And: is the pivot as a Technic pin end good (not a disc on a disc, as in LEGO)? are the 2 × 2 and 4 × 4 sizes enough?"
     },
+    "e64d919de120c10d": {
+      "ro": "Semnul minus în Setări",
+      "en": "The minus sign in Settings"
+    },
     "e65ef4a7bc3194b3": {
       "ro": "Laserul ca export vectorial pentru LightBurn și RDWorks",
       "en": "Laser as a vector export for LightBurn and RDWorks"
@@ -8140,6 +8144,10 @@
     "fded0c97b7ea4ee0": {
       "ro": "25.4↑ pe test",
       "en": "25.4↑ on test"
+    },
+    "fe02a423f3ad994d": {
+      "ro": "**Semnul minus în Setări** (fără mașină; reparația scoasă din 28.9↑b, la cererea sesiunii principale; ADR 0295, ADR 0309 §2). `CampNumar` din Setări citea numerele fără semn, deși decalajele unui burghiu din banca de burghie (dx, dy, dz) au margini negative: „-32” era refuzat, deși era în margini. Acum citește semnul („-” sau „−”) când marginea de jos e negativă; pauza pistonului refuză semnul, ca înainte. **Proba** (scrisă întâi, văzută căzând): `banca.setari.spec.ts` (+1: trei decalaje negative ținute și după reîncărcare, -2000,5 refuzat, pauza „-1” refuzată). Manualul o spune. Documentul, programul și serverul, neatinse.",
+      "en": "**The minus sign in Settings** (no machine; the fix taken out of 28.9↑b, at the main session's request; ADR 0295, ADR 0309 §2). The Settings `CampNumar` read numbers without a sign, although a drill's offsets in the drill bank (dx, dy, dz) have negative bounds: “-32” was refused, though within bounds. It now reads the sign (“-” or “−”) when the lower bound is negative; the piston pause refuses the sign, as before. **The probe** (written first, seen failing): `banca.setari.spec.ts` (+1: three negative offsets kept after a reload too, -2000.5 refused, a pause of “-1” refused). The manual says so. The document, the program and the server, untouched."
     },
     "fe897b0b13bf8d3f": {
       "ro": "Culoarul: banda frezei, același element, culoarul oprit spus",

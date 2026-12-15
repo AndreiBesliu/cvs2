@@ -200,6 +200,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **15.12: 28.9↑b parcată.** Sesiunea principală a cerut ca o felie peste ~0,5 kB la total să se oprească (plafonul, la
   owner): 28.9↑b adaugă +1,2. Un `git revert` al codului ei, cu nota din fereastră păstrată fără trimiterea la Setări;
   reparația semnului din `CampNumar` iese ca 28.9↑c. Variantele (a întreagă, b doar nota, c scurtă), în ADR 0295.
+- **15.12: 28.9↑c gata** (semnul minus în Setări): decalajele băncii de burghie se pot scrie negative; proba întâi.
 
 ## Ce s-a găsit (23.11)
 

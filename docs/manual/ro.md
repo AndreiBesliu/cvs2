@@ -1681,7 +1681,7 @@ de la început. Culorile se țin în acest browser.
 În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
 piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile
 `M64 P<n>` și `M65 P<n>` (ieșirile digitale imediate ale grblHAL și FluidNC; programul oprește întâi mașina, cu `G4 P0`); le
-schimbi după mașina ta. Pentru fiecare: numărul în bancă, decalajul pe X și pe Y față de ax, vârful coborât față de vârful
+schimbi după mașina ta. Pentru fiecare: numărul în bancă, decalajul pe X și pe Y față de ax (și negativ, cu „-” în față), vârful coborât față de vârful
 sculei din ax (Z), diametrul, unghiul vârfului (de la 100°) și codurile care îl coboară și îl ridică. Banca are și codurile
 motorului ei (goale, dacă n-are un motor al ei) și pauza după coborâre, cât coboară pistoanele. Un cod e un `M` cu 1–3 cifre,
 cel mult cu `P`, `Q` sau `E` întregi (de pildă `M64 P1`), dar nu unul care oprește programul, axul sau scula (`M0`–`M6`,
