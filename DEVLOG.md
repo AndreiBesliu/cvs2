@@ -21771,3 +21771,16 @@ câte un commit, cu proba întâi și otrăvurile. 4 și 5 le pui în același l
 - **21.D↑b-3 (2):** garda ocolirii, doar sub față; deasupra, legătura coboară prin aer. Otrăvurile `21.D-b3.py` 3 / 3.
 - **21.C↑h-3 (3–5):** același element nu e altă insulă; culoarul oprit, spus o dată pe tăietură; banda frezei în oprire, după
   măsura cu simularea (0,52 mm de lemn peste marginea celeilalte insule). Placa 21, octet cu octet.
+
+## 2026-12-15 — Linia frezelor: mărunțișurile recenziei lui 21.C↑h-2 și 21.C↑h-3 (21.C↑h-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia diferenței `49777408..06c00adf`, trimisă de sesiunea principală (15.12, 10:23): „Au rămas două mărunțișuri
+pe care le pui în lot înainte de complet, cu proba întâi, și o observație […] După asta: aduci `main` (cu 251, când intră),
+rulezi porțile, împingi, pornești completul o dată și îmi raportezi commit-ul.” **Started:** 15.12, 10:24, pe
+`wip/16.B-etapa16`. **Completed:** 15.12, 10:52.
+
+- **Toleranța (1):** înainte de ieșire, culoarul se oprește sub distanța de la ureche sau cu mai mult de un pas sub cea mai mare
+  de până atunci; brațele aproape paralele nu-l mai opresc. **Pragul cu banda (2):** comentariile și ADR-ul.
+- **Banda (3):** raza frezelor finisării piesei, a degroșării doar fără finisare; măsurat cu simularea, cu degroșarea Ø10.
+- Otrăvurile `21.C-h4.py` 8 / 8, ancorele lui `21.C-h2.py` mutate și prinse din nou. Găsit, rămas: discul urechii însuși poate
+  atinge altă insulă (propus ca felie separată).

@@ -49,7 +49,7 @@ const U = (x0: number, x1: number): Contur => ({
 });
 
 test('insula proprie, fanta mai îngustă decât discul: culoarul se oprește la mijlocul fantei, nu trece prin brațul opus', () => {
-  // Fanta x = 10…20 (sub 2 · raza + pas = 15,25): discul nu iese niciodată din insula urechii. Urechea la x = 13, spre +x:
+  // Fanta x = 10…20 (fără bandă, sub 2 · raza + pas = 15,25): discul nu iese niciodată din insula urechii. Urechea la x = 13, spre +x:
   // distanța la insulă crește până la mijlocul fantei (x = 15, la 2 de c), apoi scade. Culoarul se oprește lângă mijloc (cel
   // mult un pas dincolo, toleranța zgomotului din 21.C↑h-4), deci discul lui nu intră în brațul drept mai adânc decât intră
   // discul urechii în brațul stâng (raza − 3).
@@ -66,7 +66,7 @@ test('insula proprie, fanta mai îngustă decât discul: culoarul se oprește la
   assert.ok(20 - (14.9 + m) >= 4.9 - 1e-9, `${m}`);
 });
 
-test('insula proprie, fanta de 16 (peste 2 · raza + pas): discul iese, apoi se oprește înaintea brațului opus', () => {
+test('insula proprie, fanta de 16 (fără bandă, peste 2 · raza + pas): discul iese, apoi se oprește înaintea brațului opus', () => {
   const l = lungimeCuloar({ x: 13, y: 30 }, { x: 1, y: 0 }, 7.5, U(10, 26), [], 300);
   assert.ok(l <= 26 - 7.625 - 13 + 1e-9 && l >= 26 - 7.625 - 13 - 0.25 - 1e-9, `${l}`);
 });
