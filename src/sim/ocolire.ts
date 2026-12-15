@@ -387,9 +387,10 @@ export function ocoleste(c: CerereOcolire): RezultatOcolire {
     const doarSus = mi.tip === 'rapida' && nx === x && ny === y && nz >= cz;
     // Garda (recenzia lotului): după un capăt ridicat, o mutare neocolită de sub față ar coborî la Z-ul de azi fără judecata
     // coliziunii și a pasului, iar o atingere ar ieși pe eticheta operației următoare (poate una 2D, care se confirmă). Azi nu se
-    // întâmplă: orice operație de relief se încheie ridicând freza (`sus()`); un program care n-o face se refuză. (Deasupra feței
-    // ocolirea nu ridică nimic, deci cz > z doar sub față.)
-    if (!doarSus && cz - z > 1e-12) {
+    // întâmplă: orice operație de relief se încheie ridicând freza (`sus()`); un program care n-o face se refuză. Cu z ≥ 0 nu e
+    // lemn sub freză: ultima bucată a unei urcări din lemn până la față se ridică întreagă (ridicarea se socotește pe capătul ei
+    // de jos), deci cz > z ≥ 0 se poate, iar legătura de mai jos coboară freza prin aer până la față (recenzia lotului, 15.12).
+    if (!doarSus && cz - z > 1e-12 && z < 0) {
       return { ok: false, motiv: `ocolirea a lăsat freza mai sus la capătul unei operații ocolite, iar mutarea următoare (${operatie ?? 'fără operație'}) ar coborî din ea în lemn, nejudecată; operația ocolită trebuie să se încheie ridicând freza` };
     }
     if (!doarSus && Math.abs(cz - z) > 1e-12) leagaZ(z, mi.tip === 'rapida' ? plonjare : mi.avans, plonjare > 0 ? plonjare : (mi.tip === 'rapida' ? 0 : mi.avans));

@@ -122,6 +122,29 @@ test('după un capăt ridicat, o mutare neocolită sub față nu coboară nejude
   ocolit(cerere(60, programDin(PLATA6, [...ocolita, alta[0]!, { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 34, Y: 30 } }]), { 'p/o': OP(30) }));
 });
 
+test('o tăiere ocolită care urcă până la fața plăcii, apoi linia continuă pe față: freza coboară prin aer la față, fără refuz', () => {
+  // Recenzia reparațiilor lotului (15.12): cu lungimea liberă 1,5 (mandrina la vârf + 0,5, cu marja 1), ultima bucată a urcării,
+  // de la −1 la 0, se ridică întreagă cu 0,5 (ridicarea se socotește pe capătul ei de jos), deci tăierea se încheie cu freza la
+  // 0,5, deasupra feței (cz > z = 0). Linia continuă pe față (z = 0), deci nu e ocolită: garda n-o refuză (sub față n-ar fi
+  // nimic de judecat), iar freza coboară prin aer la 0, cu plonjarea operației.
+  const m: Miscare[] = [
+    { tip: 'eticheta', text: 'p/o', operatie: 'p/o' }, { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 30, Y: 30 } },
+    { tip: 'taiere', la: { Z: 0 }, avans: 300 },
+    { tip: 'taiere', la: { X: 32, Z: -3 }, avans: 1000 }, { tip: 'taiere', la: { X: 34, Z: 0 }, avans: 1000 },
+    { tip: 'taiere', la: { X: 40, Z: 0 }, avans: 1000 }, { tip: 'rapida', la: { Z: 5 } },
+  ];
+  const p = programDin(PLATA6, m);
+  const r = ocolit(cerere(60, p, { 'p/o': OP(30) }, { 1: { lungime: 1.5 } }));
+  const t = r.program.miscari.filter((x) => x.tip !== 'eticheta');
+  const i = t.findIndex((x) => x.tip === 'taiere' && x.la.X === 40);
+  assert.deepEqual(t.slice(i - 2, i + 1), [
+    { tip: 'taiere', la: { X: 34, Y: 30, Z: 0.5 }, avans: 1000 },
+    { tip: 'taiere', la: { Z: 0 }, avans: 250 },
+    { tip: 'taiere', la: { X: 40, Z: 0 }, avans: 1000 },
+  ]);
+  curat(oracol(60, p, r.program, [{ scula: PLATA_O, lungime: 1.5 }], [30]));
+});
+
 const VALE = { cx: 50, adancime: 30, jumFund: 10, panta: 3, R: 3, pas: 6, y0: -20, y1: 120, peste: 2 };
 
 test('valea îngustă (panta 3, adâncă de 30), mandrina Ø32: ridicarea cea mai mare 6, doar pe ultima treaptă; oracolul curat', () => {
