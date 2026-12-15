@@ -41,7 +41,7 @@ import type { ElementLume } from '../model/lume.ts';
 // Judecata cotelor și dezlegarea lor în jurnal (ADR 0330 §2, §3): cu unealta, o cotă nouă trece de ușă și se dezleagă cinstit.
 import '../model/judecataCote.ts';
 import { cotaLungimeLa } from '../model/coteLungime.ts';
-import { conducere, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
+import { conducere, valoareGrade, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
 import { axaPozitie, coteGauri, type AxaPozitie } from '../model/cotePozitie.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
 import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
@@ -172,8 +172,9 @@ const FARA_COTE: readonly Desenata[] = [];
 const esteLiniar = (f: string): f is FelLiniar => f === 'orizontala' || f === 'verticala' || f === 'aliniata';
 const esteRadial = (f: string): f is 'raza' | 'diametru' => f === 'raza' || f === 'diametru';
 
-/** Cota poate schimba desenul (ADR 0331 §1): liniară, rază sau diametru, cu ambele capete legate. */
-const conducatoare = (d: Desenata): boolean => (esteLiniar(d.cota.fel) || esteRadial(d.cota.fel)) && d.puncte.length === 2
+/** Cota poate schimba desenul (ADR 0331 §1): liniară, rază sau diametru, ori unghi (felia 10.4↑z-9), cu toate punctele legate. */
+const conducatoare = (d: Desenata): boolean => ((esteLiniar(d.cota.fel) || esteRadial(d.cota.fel)) && d.puncte.length === 2
+  || (d.cota.fel === 'unghi' && (d.puncte.length === 3 || d.puncte.length === 4)))
   && d.puncte.every((p) => p.stare === 'legata');
 
 /** mm pe unitatea cifrelor (fracțiile se scriu tot în inch, zecimal). */
@@ -677,7 +678,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     const d = acum.current.desenate.find((x) => x.cota.id === id);
     if (!d) return;
     setAleasa(id);
-    setCamp({ id, text: textCamp(d.valoare, acum.current.setari.cifre.unitate, virgula), motiv: null });
+    setCamp({ id, text: d.cota.fel === 'unghi' ? textCamp(d.valoare, 'mm', virgula) : textCamp(d.valoare, acum.current.setari.cifre.unitate, virgula), motiv: null });
   };
   /** Valoarea scrisă în câmp: schimbarea desenului (un pas de anulare), sau motivul, în câmp. */
   const aplicaCamp = (): void => {
@@ -685,7 +686,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     const s = acum.current;
     const d = s.desenate.find((x) => x.cota.id === camp.id);
     if (!d) { setCamp(null); return; }
-    const v = valoareScrisa(camp.text, s.setari.cifre.unitate);
+    const v = d.cota.fel === 'unghi' ? valoareGrade(camp.text) : valoareScrisa(camp.text, s.setari.cifre.unitate);
     const r = v === null ? ({ fel: 'refuz', motiv: 'valoare' } as const) : conducere(d.cota, d.puncte, v, s.lume);
     if (r.fel === 'refuz') { setCamp({ ...camp, motiv: t(`editare.cote.conduce.${r.motiv}`) }); return; }
     if (r.fel === 'nimic') { setCamp(null); return; }

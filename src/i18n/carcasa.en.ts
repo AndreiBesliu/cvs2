@@ -1002,7 +1002,7 @@ export const enCarcasa = {
   'prop.cota.departeaza': 'Space dimensions',
   'prop.cota.ordine.putine': 'Select at least two linear dimensions (horizontal, vertical or aligned), with Shift + click.',
   'prop.cota.ordine.paralele': 'Space works only on parallel dimensions.',
-  'prop.cota.schimba.nu': 'Only a horizontal, vertical, aligned, radius or diameter dimension with both ends linked to shapes changes the drawing.',
+  'prop.cota.schimba.nu': 'Only a horizontal, vertical, aligned, radius, diameter or angle dimension with all its points linked to shapes changes the drawing.',
   'prop.cota.copiata': 'The value is in the clipboard.',
   'prop.cota.necopiata': 'The browser did not allow the copy.',
   'prop.cota.cifra': 'Shown as',

@@ -1609,9 +1609,12 @@ fix, fiindcă piciorul ei pe a doua latură nu e un punct al formei.
 deschide un câmp peste cifră, cu valoarea exactă; scrii valoarea nouă și apeși **Enter** (**Esc** renunță). Între două forme
 (o orizontală, o verticală sau o aliniată), forma de la capătul pus al doilea se mută pe direcția cotei, iar cea de la
 capătul întâi rămâne pe loc. Cu ambele capete pe aceeași formă (o lățime, o înălțime), forma se întinde, cu capătul întâi
-fix. La rază și diametru, cercul crește sau scade, cu centrul pe loc. Totul e un singur pas de anulare. Valoarea se scrie în
-unitatea cifrelor (în inch, și ca fracție: „1 1/2”). Cota trebuie să aibă ambele capete legate de forme; unghiul și
-lungimea nu schimbă încă desenul, iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
+fix. La rază și diametru, cercul crește sau scade, cu centrul pe loc. La unghi, forma laturii a doua (cea pusă a doua) se
+rotește în jurul vârfului, cât să ajungă la unghiul scris, pe aceeași parte; latura întâi rămâne pe loc, deci latura a
+doua trebuie să fie pe o singură formă, alta decât a laturii întâi. Unghiul se scrie în grade, între 0° și 180°, zecimal
+(„22,5”) sau în grade-minute-secunde („30°15'”). Totul e un singur pas de anulare. Valoarea se scrie în unitatea cifrelor
+(în inch, și ca fracție: „1 1/2”). Cota trebuie să aibă toate punctele legate de forme; lungimea nu schimbă încă desenul,
+iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
 Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
 
 **Sfatul de jos** începe cu numele felului ales („Orizontală: Alege primul punct…”), ca să știi ce cotă pui fără să cauți

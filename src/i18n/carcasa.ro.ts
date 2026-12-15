@@ -1033,7 +1033,7 @@ export const roCarcasa = {
   'prop.cota.departeaza': 'Depărtează cotele',
   'prop.cota.ordine.putine': 'Alege cel puțin două cote liniare (orizontale, verticale sau aliniate), cu Shift + clic.',
   'prop.cota.ordine.paralele': 'Depărtează merge doar pe cote paralele.',
-  'prop.cota.schimba.nu': 'Doar o cotă orizontală, verticală, aliniată, o rază sau un diametru, cu ambele capete legate de forme, schimbă desenul.',
+  'prop.cota.schimba.nu': 'Doar o cotă orizontală, verticală, aliniată, o rază, un diametru sau un unghi, cu toate punctele legate de forme, schimbă desenul.',
   'prop.cota.copiata': 'Valoarea e în clipboard.',
   'prop.cota.necopiata': 'Browserul n-a lăsat copierea.',
   'prop.cota.cifra': 'Scrisă ca',
