@@ -112,6 +112,8 @@ function cutieText(t: DesenCota['text'], text: string): Cutie {
  * - unghiul, în sensul arcului (de unde pleacă, unde ajunge): din trei puncte (5), vârful (15) și câte un punct pe fiecare
  *   semidreaptă, la depărtarea punctului laturii (13, 14), plus mijlocul arcului (10); din patru (2), cele două laturi, fiecare
  *   în sensul semidreptei ei (13 → 14, 15 → 10), plus mijlocul arcului (16). Măsura, în radiani.
+ * - poziția (6, ADR 0331 §4): zero-ul (10, al doilea punct ori originea foii), punctul (13) și capătul liniei (14); 64 la o
+ *   poziție pe X. Măsura, coordonata cu semn.
  * Mijlocul textului (11) e la jumătate de majusculă deasupra mijlocului bazei.
  */
 export function definitieCota(c: Cota, p: readonly Punct[], dc: DesenCota, text: string, valoare: number | null): DefinitieCota | null {
@@ -120,6 +122,11 @@ export function definitieCota(c: Cota, p: readonly Punct[], dc: DesenCota, text:
   const mijloc = plus(dc.text.p, sus(dc.text.unghi), dc.text.inaltime / 2);
   const baza = { element: c.id, steaguri: 32, text, mijloc };
   const [a, b] = p as [Punct, Punct];
+  if (c.fel === 'pozitie') {
+    if (!a) return null;
+    const zero = b ?? { x: 0, y: 0 };
+    return { ...baza, steaguri: c['axa'] === 'x' ? 32 + 64 : 32, tip: 6, puncte: { 10: zero, 13: a, 14: dc.linie[1] }, masura: valoare };
+  }
   if (c.fel === 'orizontala' || c.fel === 'verticala' || c.fel === 'aliniata') {
     const puncte = { 13: a, 14: b, 10: dc.picioare[1] };
     return c.fel === 'aliniata' ? { ...baza, tip: 1, puncte, masura: valoare } : { ...baza, tip: 0, puncte, unghi: c.fel === 'orizontala' ? 0 : 90, masura: valoare };

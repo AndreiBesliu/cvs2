@@ -7425,3 +7425,40 @@ export const REFUZATE_V45: readonly RefuzV18[] = [
   rF('MP6 podeaua cu majuscule', docPodea45(finisare29(), degPodea45({ podea: 'PLAN-ZERO' })), 'degrosare', `${opDeg45}.degrosare.podea`, 'ADR 0327: doar plan-zero, exact'),
   rF('MP7 podeaua stricată în `finisare` pe un profil (forma se judecă oriunde)', docPodea45(finisare29(), null, 45, [opV18({ id: 'o3', finisare: { unghi: 0, podea: 0 } })]), 'finisare', 'piese.0.operatii.2.finisare.podea', 'ADR 0327: doar plan-zero'),
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// v46 (ADR 0331 §4, felia 10.4↑y): cotele de poziție. O cotă de pe foaie poate avea felul `pozitie` (1 sau 2 puncte: punctul și,
+// la cerere, zero-ul; `axa` x sau y). Cotele nu se taie, deci oracolul nu le judecă forma (o judecă ușa aplicației). Migrarea
+// v45 → v46 schimbă doar numărul; un v45 care are deja o cotă cu felul `pozitie` (necunoscut atunci, deci păstrat neatins) e
+// ciocnirea, pe orice foaie. Cazurile pe hârtie, scrise din ADR.
+
+const laV46 = (d: Liber): Liber => cuSchema(d, 46);
+/** O cotă de poziție: X-ul lui (60, 50) față de originea foii, cu linia de 40 în sus. */
+const pozX46 = (v: Liber = {}): Liber => ({ id: 'p1', fel: 'pozitie', axa: 'x', puncte: [{ x: 60, y: 50 }], linie: { d: 40 }, ...v });
+/** Y-ul lui (200, 120) față de zero-ul (150, 100), cu linia la stânga și cotul de 4. */
+const pozY46 = (v: Liber = {}): Liber => ({ id: 'p2', fel: 'pozitie', axa: 'y', puncte: [{ x: 200, y: 120 }, { x: 150, y: 100 }], linie: { d: -30, u: 4 }, ...v });
+/** O cotă orizontală, felul de dinainte de v46. */
+const oriz46 = (): Liber => ({ id: 'h1', fel: 'orizontala', puncte: [{ x: 20, y: 20 }, { x: 120, y: 20 }], linie: { d: -10 } });
+/** Documentul podelei (v45) cu cotele date pe foaia 0, în versiunea dată. */
+const docCote46 = (cote: readonly Liber[], schema = 46): Liber => {
+  const d = structuredClone(docPodea45(finPodea45(), degPodea45(), schema)) as Liber;
+  const foi = d['foi'] as Liber[];
+  foi[0] = { ...foi[0]!, cote: [...cote] };
+  return d;
+};
+
+export const VALIDE_V46: readonly CazV18[] = [
+  ...VALIDE_V45.map((c) => ({ nume: `${c.nume} (v46)`, doc: laV46(c.doc) })),
+  { nume: 'CP01 o cotă de poziție pe X, față de originea foii (ADR 0331 §4)', doc: docCote46([pozX46()]) },
+  { nume: 'CP02 o cotă de poziție pe Y, față de un zero ales, cu cot', doc: docCote46([pozY46()]) },
+  { nume: 'CP03 cotele de poziție lângă o cotă orizontală', doc: docCote46([oriz46(), pozX46(), pozY46()]) },
+  { nume: 'CP04 o cotă de poziție cu câmpuri necunoscute (rămân)', doc: docCote46([pozX46({ culoareVeche: 'rosu' })]) },
+];
+
+export const REFUZATE_V46: readonly RefuzV18[] = [
+  ...REFUZATE_V45.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v47)', doc: docCote46([pozX46()], 47), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('CP0 un v45 cu o cotă de poziție pe X (ciocnirea migrării)', docCote46([pozX46()], 45), 'ciocnire', 'foi.0.cote.0', 'ADR 0331 §4: nu e un v45 valid'),
+  rF('CP1 un v45 cu o cotă de poziție pe Y, după o cotă orizontală', docCote46([oriz46(), pozY46()], 45), 'ciocnire', 'foi.0.cote.1', 'ADR 0331 §4: nu e un v45 valid'),
+  rF('CP2 un v45 cu o cotă de poziție stricată (fără axă): oricum ar arăta', docCote46([pozX46({ axa: 'z' })], 45), 'ciocnire', 'foi.0.cote.0', 'ADR 0331 §4: oricare i-ar fi forma'),
+];

@@ -333,7 +333,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 45;
+export const SCHEMA_CURENTA_O = 46;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2238,6 +2238,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0327 (v45): „un document marcat v44 care are deja `podea` în `finisare` sau în `degrosare` (un câmp necunoscut atunci)
   // e refuzat, ca ciocnire”.
   45: ['finisare.podea', 'degrosare.podea'],
+  // ADR 0331 §4 (v46): o cotă de poziție pe o foaie a unui document marcat v45 (felul era necunoscut atunci, deci păstrat
+  // neatins) e ciocnirea.
+  46: ['cota-fel:pozitie'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2246,6 +2249,8 @@ export const PE_INSTANTA_O = 'instanta:';
 export const PE_STRAT_RELIEF_O = 'strat-relief:';
 /** Prefixul unui câmp nou de pe forma unui relief sau a unui model 3D în `CAMPURI_NOI_O` (v43). */
 export const PE_FORMA_3D_O = 'forma-3d:';
+/** Prefixul unui fel nou de cotă în `CAMPURI_NOI_O` (v46): o cotă de pe orice foaie, cu `fel` egal cu restul numelui. */
+export const PE_COTA_FEL_O = 'cota-fel:';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Tipurile.
@@ -2833,7 +2838,7 @@ function laV10(doc: Liber, versiune: number): Liber {
         if (camp === 'scula.forma') {
           const s = op['scula'];
           if (esteObiect(s)) delete s['forma'];
-        } else if (!camp.includes('.') && !camp.startsWith(PE_INSTANTA_O)) delete op[camp];
+        } else if (!camp.includes('.') && !camp.startsWith(PE_INSTANTA_O) && !camp.startsWith(PE_COTA_FEL_O)) delete op[camp];
       }
     }
   }
@@ -2871,7 +2876,7 @@ export function verificaVnO(doc: unknown, versiune: number): string[] {
 export function ciocniriO(doc: Liber, de: number): string[] {
   const rez: string[] = [];
   const toate = CAMPURI_NOI_O[de + 1] ?? [];
-  const campuri = toate.filter((c) => !c.startsWith(PE_INSTANTA_O) && !c.startsWith(PE_STRAT_RELIEF_O) && !c.startsWith(PE_FORMA_3D_O));
+  const campuri = toate.filter((c) => !c.startsWith(PE_INSTANTA_O) && !c.startsWith(PE_STRAT_RELIEF_O) && !c.startsWith(PE_FORMA_3D_O) && !c.startsWith(PE_COTA_FEL_O));
   for (const { op, unde } of operatiile(doc)) {
     for (const camp of campuri) {
       // Calea câmpului pe operație: fiecare pas trebuie să fie un obiect cu cheia PROPRIE; `nume[]` (v27) e fiecare element
@@ -2919,6 +2924,18 @@ export function ciocniriO(doc: Liber, de: number): string[] {
           rez.push(`[ciocnire] ${cale}.forma.${nume}: un document v${de} nu are câmpul pe forma unui relief sau a unui model (nu e un document v${de} valid)`);
         }
       }
+    });
+  }
+  // v46 (ADR 0331 §4): o cotă cu felul nou, pe orice foaie (cotele stau pe foaie, nu în piese).
+  for (const camp of toate.filter((c) => c.startsWith(PE_COTA_FEL_O))) {
+    const fel = camp.slice(PE_COTA_FEL_O.length), foi = doc['foi'];
+    if (!Array.isArray(foi)) continue;
+    foi.forEach((f: unknown, i) => {
+      const cote = esteObiect(f) ? f['cote'] : undefined;
+      if (!Array.isArray(cote)) return;
+      cote.forEach((c: unknown, k) => {
+        if (esteObiect(c) && c['fel'] === fel) rez.push(`[ciocnire] foi[${i}].cote[${k}]: un document v${de} nu are cote cu felul „${fel}” (nu e un document v${de} valid)`);
+      });
     });
   }
   // v23 (ADR 0210 §7): un câmp propriu al instanței, oricare i-ar fi valoarea (și `null`, și `{}`), pe orice foaie.
@@ -2971,9 +2988,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v45 (o copie; un v45 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV45O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV45O;
+/** Un document primit de ușa curentă, cum iese din ea: v46 (o copie; un v46 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV46O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV46O;
 }
 
 /**
@@ -4630,3 +4647,23 @@ export function ridicaV45O(doc: unknown): DocV45O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV45O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V45_O); }
 export function migreazaV1V45O(v1: DocV1O): DocV45O { return ridicaPanaLaO(v1, SCHEMA_V45_O) as DocV45O; }
 export function migreazaV44V45O(v44: DocV44O): DocV45O { return ridicaPanaLaO(v44, SCHEMA_V45_O) as DocV45O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v46 (ADR 0331 §4, felia 10.4↑y): cotele de poziție. Scris din ADR:
+// - o cotă de pe foaie poate avea felul `pozitie` (X-ul sau Y-ul unui punct față de zero); cotele nu se taie, deci oracolul
+//   nu le judecă forma (ADR 0330: stau pe foaie, ca ghidajele);
+// - migrarea v45 → v46 schimbă doar numărul; un v45 care are deja o cotă cu felul `pozitie` (necunoscut atunci, deci păstrat
+//   neatins) e ciocnirea (`CAMPURI_NOI_O[46]`).
+
+export const SCHEMA_V46_O = 46;
+/** ADR 0331 §4 (v46): felul nou al unei cote. */
+export const FEL_COTA_POZITIE_O = 'pozitie';
+/** v46 (ADR 0331 §4): ca v45; o cotă de pe foaie poate fi de poziție. */
+export type DocV46O = Liber & { schema: 46; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV46(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V46_O); }
+export function verificaPanaLaV46O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V46_O); }
+export function ridicaV46O(doc: unknown): DocV46O { return ridicaPanaLaO(doc, SCHEMA_V46_O) as DocV46O; }
+export function usaCurentaV46O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V46_O); }
+export function migreazaV1V46O(v1: DocV1O): DocV46O { return ridicaPanaLaO(v1, SCHEMA_V46_O) as DocV46O; }
+export function migreazaV45V46O(v45: DocV45O): DocV46O { return ridicaPanaLaO(v45, SCHEMA_V46_O) as DocV46O; }

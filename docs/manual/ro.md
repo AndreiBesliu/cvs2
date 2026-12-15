@@ -1543,6 +1543,14 @@ deschide chiar lângă butonul Cote, în extensie:
 - **Linie de bază**: ca Lanțul, dar toate cotele pleacă din primul punct, iar fiecare linie nouă stă mai departe de formă cu
   două înălțimi de cifră, cât se văd pe ecran când o pui, de aceeași parte cu prima. Lanțul și linia de bază pornesc și dintr-o
   cotă orizontală, verticală sau aliniată deja pusă: o alegi, apoi alegi felul. Fiecare cotă e un pas de anulare;
+- **Poziție**: X-ul sau Y-ul unui punct față de zero (cote ordinate, ca la găurile unei plăci). Clic pe punct, apoi duci
+  linia: în sus sau în jos dă X-ul, la stânga sau la dreapta dă Y-ul; cifra stă la capătul liniei, fără săgeți. Zero-ul e
+  originea foii, colțul din stânga-jos: cu XY0 al exportului tot acolo (implicit), cifrele sunt chiar coordonatele din
+  program; cu alt colț sau cu centrul foii ca XY0, programul le are mutate cu cât e XY0 de colțul din stânga-jos, iar ca să
+  le citești ca în program, pune zero-ul acolo. **Shift** + clic pe alt punct îl face zero pentru cotele de poziție pe care
+  le pui după aceea (pe pânză se vede o cruce în cerc), iar **Shift** + clic din nou pe el te întoarce la originea foii; o
+  cotă de poziție pusă ține zero-ul ei, iar o foaie nouă pornește iar de la originea ei. Cifra poate fi negativă (un punct
+  la stânga sau sub zero). O linie prea scurtă se desenează totuși, la lungimea ei cea mai mică, deci cota nu dispare. În DXF, cu „Cote (DIMENSION)”, iese ca o cotă ordinate;
 - **Măsoară** (`M`): două puncte, fără urmă. Distanța, Δx, Δy și unghiul față de orizontală se văd lângă cursor și în bara de
   jos; **Enter** (sau **Păstrează**) o face cotă aliniată, **Esc** o șterge. Cu **Toate foile pe pânză**, Măsoară se lipește și
   de punctele celorlalte foi, în așezarea lor de pe pânză; o măsură cu un capăt pe altă foaie nu se păstrează („Între foi: doar
@@ -1572,6 +1580,12 @@ piesă aleasă primește lățimea (dedesubt) și înălțimea (la dreapta) cuti
 mutare, rotire și scalare; liniile stau la distanța liniei de cotă din Setări. Toate cotele noi intră într-un singur pas de
 anulare. O linie dreaptă primește doar lățimea sau doar înălțimea. O cotă care există deja (același fel, între aceleași puncte)
 nu se pune din nou: dacă piesele alese le au pe toate, nu se schimbă nimic, iar mesajul de jos spune asta.
+
+**Cotează găurile** (în meniul de clic dreapta): alegi cercurile cu Selecția (și piese care au cercuri), clic dreapta,
+**Cotează găurile**; unealta Cote pornește singură. Centrul fiecărui cerc primește o cotă de poziție pe X (liniile în sus,
+deasupra celui mai de sus cerc) și una pe Y (liniile la stânga celui mai din stânga), față de originea foii, legate de cerc,
+toate într-un singur pas de anulare. Când două cifre s-ar atinge, linia face un mic cot. Două cercuri cu același centru
+primesc o singură pereche; o gaură deja cotată nu se cotează din nou. Un „D” sau o formă care nu e cerc se sare.
 
 Pusul: clic pe primul punct, clic pe al doilea, apoi duci linia de cotă unde vrei și dai al treilea clic; **Esc** renunță la
 cota începută. Punctele se lipesc de vârfuri (un pătrat lângă cursor), de mijlocul laturilor (un triunghi), de centrele

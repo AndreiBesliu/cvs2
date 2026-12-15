@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 45;
+export const VERSIUNE_SCHEMA = 46;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -619,18 +619,19 @@ export type AncoraCota = { x: number; y: number; legatura?: LegaturaCota; [cheie
  * Felurile cunoscute ale unei cote (ADR 0330 §4): lanțul și linia de bază sunt cote liniare puse una după alta. Lista lor, ca
  * valoare, stă în `cote.ts` (în afara pachetului de pornire).
  */
-export type FelCota = 'orizontala' | 'verticala' | 'aliniata' | 'raza' | 'diametru' | 'unghi' | 'lungime';
+export type FelCota = 'orizontala' | 'verticala' | 'aliniata' | 'raza' | 'diametru' | 'unghi' | 'lungime' | 'pozitie';
 /**
  * Unde stă linia cotei (ADR 0330 §2): la cotele liniare, `d` e distanța liniei de cotă de primul punct, pe normala din stânga
  * direcției măsurate; la rază și diametru, cât iese linia dincolo de punctul de pe cerc; la unghi, raza arcului, iar `s1` și
  * `s2` (±1) aleg semidreptele (unghiul din cele patru); la lungime (felia 10.4↑e-2), `d` e lungimea liniei etichetei, iar `u`
- * direcția ei, în grade.
+ * direcția ei, în grade; la poziție (documentul v46, ADR 0331 §4), `d` e lungimea liniei, cu semn (în sus sau la dreapta, ori
+ * invers), iar `u` cotul ei pe axă, în mm.
  */
 export type LinieCota = { d: number; s1?: number; s2?: number; u?: number; [cheie: string]: unknown };
 /**
  * O cotă a foii (ADR 0330): nu se taie, deci a intrat fără schemă nouă, ca ghidajele. `puncte`: 2 la cotele liniare, la rază
  * și la diametru (centrul, apoi punctul de pe cerc), 3 sau 4 la unghi (vârful și câte un punct pe fiecare latură, sau două
- * laturi). `text`: textul cotei, cu `<>` pentru valoare. Stilul nu e al cotei, ci al setărilor (ADR 0330 §6). O cotă cu un fel
+ * laturi); 1 sau 2 la poziție (punctul și, la cerere, zero-ul; documentul v46), cu `axa` x sau y. `text`: textul cotei, cu `<>` pentru valoare. Stilul nu e al cotei, ci al setărilor (ADR 0330 §6). O cotă cu un fel
  * necunoscut (a unei versiuni mai noi) se păstrează neatinsă.
  */
 export type Cota = { id: string; fel: string; puncte?: AncoraCota[]; linie?: LinieCota; text?: string; [cheie: string]: unknown };
@@ -645,7 +646,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 45; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 46; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

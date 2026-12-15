@@ -22274,6 +22274,15 @@ azi […], oprește-te și scrie-mi înainte să schimbi codul. Un commit raport
   mutat; `18.1h11.py` … `18.1h18.py` nu sunt în registru (de pus, separat).
 - Aplicația, neatinsă (doar `test/otravuri/` și documentele); mărimea, neschimbată.
 
+## 2026-12-15 — Linia reliefului: registrul otrăvurilor, listele 18.1h11 … 18.1h18 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12, după unirea 260: „Pentru listele `18.1h11.py` … `18.1h18.py`, care lipsesc din registrul
+`docs/otravuri.md`: adaugă-le tu, într-un commit doar de documente, din `main`, și raportează-l.” **Started:** 15.12, 18:40.
+**Completed:** 15.12, 18:50.
+
+- Șapte rânduri noi în registru, după `18.1h10.py` (nu există `18.1h17.py`): zona din capul fiecărei liste, rezultatul din
+  jurnalul feliei; la `18.1h11.py`, și ce s-a mutat sau scos în 18.1↑k. `verifica`: nicio ancoră VOID pe cele șapte liste.
+
 ## 2026-12-15 — Linia „3D din modele”: importul 3DS, felia 20.1↑i-1 (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale din 15.12 („pornește cititoarele, în ordinea ta (3DS, apoi VRML, apoi DXF 3D), fiecare
@@ -22316,3 +22325,15 @@ mărime: totalul e ~1 189 / 1 200 kB. Dacă felia trece de ~3 kB, scrie-mi înai
 - Probele: `relief.dinGrila.test.ts`, `model3d.relief.spec.ts`; otrăvurile `test/otravuri/20.1k.py`.
 - Mărimea: totalul 1 189,3 → 1 190,0 / 1 200 kB; pornirea neschimbată (117,2).
 
+## 2026-12-15 — Linia cotelor: 10.4↑y, cotele de poziție pe documentul v46 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea liniei: „publică pe canal si continua”; apoi mesajele sesiunii principale din 15.12 (recenzia
+independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (podeaua reliefului) e în `main` (`09c53daa`). Treci acum
+10.4↑y pe v46”). **Started:** 15.12, 07:30, pe `wip/10.4-cote-y`.
+
+- Felul `pozitie` și „Cotează găurile” (ADR 0331 §4), apoi reparațiile recenziei (`9ada3b79`).
+- Trecerea pe v46, după `main` `09c53daa`: migrarea v45 → v46 (un v45 cu o cotă de poziție e ciocnirea), oracolul documentului
+  (prefixul `cota-fel:`), cazurile pe hârtie, proba `document.v46.oracol`, probele care țin versiunea curentă pe 46 („mai nouă”
+  e 47), corpusul de aur cu v46.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).

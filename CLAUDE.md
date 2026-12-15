@@ -3214,6 +3214,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, seara (unirea 263 din cloud): **cotele de poziție (10.4↑y, ADR 0331 §4) pe documentul v46, unite în `main` și
+  publicate pe test** (sesiunea principală, `0257660f`, completul ramurii de unire 49605595719 verde). X sau Y ale unui punct
+  față de originea foii sau de un zero ales, „Cotează găurile”, DIMENSION ordinate în DXF; migrarea v45 → v46 refuză un v45
+  cu o cotă `pozitie` (constatarea 1 a recenziei independente); recenzia (cota care dispărea la zoom mic, zero-ul pe altă
+  foaie, Shift + clic, cotele duplicate, semnul în DXF, regula `cam-fara-cote`) reparată în `9ada3b79`, iar trecerea pe v46
+  citită de sesiunea principală. Pe test: `0257660f`, proba de fum bună. **Un câmp nou al documentului ia v47.** Pornirea
+  cu ușa și cu Atelierul e la 124,5 / 125 kB, totalul ~1 189 / 1 200: amândouă plafoanele sunt aproape pline. Linia cotelor
+  pornește 10.4↑α (cota conducătoare pe unghi, fără schemă), cu recomandarea ei.
+- 15.12.2026, seara (unirile 259–262 din cloud): **podeaua reliefului la planul zero (19.1↑l…l-4, documentul v45),
+  otrăvurile rămase în urmă ale reliefului (18.1↑k), modelele 3D din formatele vechi (20.1↑i-1…3) și otrăvurile VOID din
+  `20.1f-2`, unite în `main`** (sesiunea principală). **Unirea 259** (linia reliefului, PR-ul `AndreiBesliu/cvs2#202`,
+  `09c53daa`, arborele lui `ab28c22c` plus registrul): `podea: 'plan-zero'` pe finisare și degroșare, niciodată sub adâncimea
+  operației; **documentul e acum v45**; recenzia lui #202 reparată în l-3, iar unirea cu zonele și cu felia, citită de
+  sesiunea principală. **Unirea 260** (PR-ul `#222`, `458cec45`): 45 de ancore VOID, 38 mutate și prinse, 7 scoase cu motiv,
+  nicio scăpare. **Unirea 261** (linia modelelor, `e3bfc451`, completul ramurii de unire 49592016307 verde): cititoarele 3DS,
+  VRML 2.0 (și `.wrz`) și DXF 3D, în workerul modelului, cu corpusurile Python; totalul +3,6 kB (~1 189 / 1 200). **Unirea
+  262** (`80145711`): Y06, Y16 și Y18 din `20.1f-2.py`, mutate. Apoi registrul otrăvurilor reliefului (`6e528edc`, PR-ul
+  `#223`). Pe test: `e3bfc451`, proba de fum bună. **Un câmp nou al documentului ia v46 (cotele de poziție).** Varianta b a
+  frezelor (21.C↑j, PR-ul `#221`): prima recenzie independentă (o probă care se compara cu codul verificat) și a doua (două
+  contraexemple construite la garanția „niciodată peste”, fără urmări pe o placă tăiată prin `job.ts`), trimise liniei;
+  unirea după reparații.
 - 15.12.2026, după-amiaza (unirile 257–258 din cloud): **măsura reliefului pe felie (21.C↑c-5) și zonele modelelor 3D pe
   documentul v44 (20.1↑f, #187), unite în `main` și publicate pe test** (sesiunea principală). **Unirea 257** (linia
   frezelor, PR-ul `AndreiBesliu/cvs2#220`, `1ea91483`, arborele lui `f0906134` plus registrul): pe o felie, panoul
