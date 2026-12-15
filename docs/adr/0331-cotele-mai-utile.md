@@ -324,3 +324,22 @@ rămâne v46) și fără să atingă programul (`cote.neatinse`).
 - **Interfața:** „Schimbă valoarea…” din panou e activ și pe un unghi cu toate punctele legate; câmpul arată valoarea
   exactă în grade (șase zecimale).
 
+## Cota conducătoare pe lungime (felia 10.4↑z-10, 15.12)
+
+Ultima parte lăsată „mai târziu” în §1, pornită de sesiunea principală pe 15.12 („Pornește felia următoare din ADR 0331 cu
+recomandarea ta”), fără schemă nouă (documentul rămâne v46) și fără program (`cote.neatinse`).
+
+- **Ce se schimbă:** forma se scalează uniform (`document.transforma`, `scalare` cu sx = sy), cât latura cotată (dreaptă,
+  arc sau cubică) sau conturul întreg să ajungă exact la valoare. Uniform, fiindcă o scalare uniformă înmulțește orice
+  lungime cu același factor și păstrează felul fiecărei laturi (arcul rămâne arc); schimbarea unei singure laturi n-are o
+  regulă unică (ce se întâmplă cu vecinele ei), deci nu se face.
+- **Punctul fix:** la o latură, capătul ei întâi (vârful k al conturului), ca la cota liniară; la contur, centrul cutiei
+  formei.
+- **O piesă pusă de mai multe ori** se schimbă pentru toate instanțele ei, ca la întinderea mânerelor și a cotei liniare
+  pe aceeași formă (scalarea e a piesei).
+- **Refuzurile:** valoarea nu e un număr mai mare decât zero (`valoare`); cota liberă (`libera`) sau dezlegată
+  (`dezlegata`: forma s-a dus sau are alt număr de laturi); o lungime zero (`zero`). Scalarea însăși își păstrează
+  refuzurile (de pildă arcele care ar trece de 10 m).
+- **Interfața:** „Schimbă valoarea…” și dublul clic merg și pe o cotă de lungime legată; câmpul e în unitatea cifrelor, ca
+  la cotele liniare. Cu ea, toate felurile care măsoară ceva din formă pot conduce desenul; cota de poziție doar arată.
+

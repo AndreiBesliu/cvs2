@@ -1613,8 +1613,10 @@ fix. La rază și diametru, cercul crește sau scade, cu centrul pe loc. La ungh
 rotește în jurul vârfului, cât să ajungă la unghiul scris, pe aceeași parte; latura întâi rămâne pe loc, deci latura a
 doua trebuie să fie pe o singură formă, alta decât a laturii întâi. Unghiul se scrie în grade, între 0° și 180°, zecimal
 („22,5”) sau în grade-minute-secunde („30°15'”). Totul e un singur pas de anulare. Valoarea se scrie în unitatea cifrelor
-(în inch, și ca fracție: „1 1/2”). Cota trebuie să aibă toate punctele legate de forme; lungimea nu schimbă încă desenul,
-iar o aliniată oblică pe aceeași formă nu o poate întinde: motivul apare sub câmp. După
+(în inch, și ca fracție: „1 1/2”). La lungime, forma crește sau scade la fel pe toate direcțiile, deci latura (dreaptă
+sau curbă) ori conturul ajunge exact la valoare: la o latură, capătul ei întâi rămâne pe loc; la contur, mijlocul formei.
+Cota trebuie să aibă toate punctele legate de forme; cota de poziție nu schimbă desenul, iar o aliniată oblică pe aceeași
+formă nu o poate întinde: motivul apare sub câmp. După
 Enter, cota rămâne o cotă obișnuită: nu ține desenul la valoare când altceva îl mută.
 
 **Sfatul de jos** începe cu numele felului ales („Orizontală: Alege primul punct…”), ca să știi ce cotă pui fără să cauți

@@ -172,9 +172,10 @@ const FARA_COTE: readonly Desenata[] = [];
 const esteLiniar = (f: string): f is FelLiniar => f === 'orizontala' || f === 'verticala' || f === 'aliniata';
 const esteRadial = (f: string): f is 'raza' | 'diametru' => f === 'raza' || f === 'diametru';
 
-/** Cota poate schimba desenul (ADR 0331 §1): liniară, rază sau diametru, ori unghi (felia 10.4↑z-9), cu toate punctele legate. */
+/** Cota poate schimba desenul (ADR 0331 §1): liniară, rază, diametru, unghi (10.4↑z-9) sau lungime (10.4↑z-10), cu punctele legate. */
 const conducatoare = (d: Desenata): boolean => ((esteLiniar(d.cota.fel) || esteRadial(d.cota.fel)) && d.puncte.length === 2
-  || (d.cota.fel === 'unghi' && (d.puncte.length === 3 || d.puncte.length === 4)))
+  || (d.cota.fel === 'unghi' && (d.puncte.length === 3 || d.puncte.length === 4))
+  || (d.cota.fel === 'lungime' && d.puncte.length === 1))
   && d.puncte.every((p) => p.stare === 'legata');
 
 /** mm pe unitatea cifrelor (fracțiile se scriu tot în inch, zecimal). */
