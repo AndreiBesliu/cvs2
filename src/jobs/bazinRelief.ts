@@ -24,6 +24,8 @@ type Raspuns = { readonly ok: true; readonly raspuns: RaspunsRelief } | { readon
 
 function transferabile(c: CerereRelief): ArrayBuffer[] {
   if (c.tip === 'din-imagine' || c.tip === 'din-forma' || c.tip === 'estompare' || c.tip === 'estompare-contururi') return [];
+  // Câmpul modelului („Fă relief din model”): o copie făcută anume, deci trece fără să mai fie copiată o dată.
+  if (c.tip === 'din-grila') return [c.valori.buffer];
   const t = new Set<ArrayBuffer>();
   // Fereastra simulării (ADR 0322 §5.4): doar un tablou al ei (nu un `ArrayLike` oarecare) trece fără copie.
   if (c.tip === 'din-simulare' && ArrayBuffer.isView(c.simulare.z) && c.simulare.z.buffer instanceof ArrayBuffer) t.add(c.simulare.z.buffer);

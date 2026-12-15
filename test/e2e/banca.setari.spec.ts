@@ -72,3 +72,49 @@ test('Setări › Banca de burghie: burghiele adăugate, codurile judecate, locu
   await expect(sectiune(page).locator('[data-burghiu]')).toHaveCount(1);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
+
+/**
+ * Felia 28.9↑c: un câmp cu margini negative citește semnul minus. Decalajele unui burghiu față de ax (dx, dy) și coborârea
+ * vârfului (dz) pot fi negative (ADR 0309 §2: un burghiu la stânga sau în spatele axului); până acum, „-32” era refuzat cu
+ * „între −2000 și 2000”, deși era în margini. Un câmp fără margini negative (pauza pistonului) refuză în continuare semnul.
+ */
+test('Setări › Banca de burghie: decalajele negative se pot scrie (cu „-” sau „−”); pauza refuză semnul', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  await deschide(page);
+  const s = sectiune(page);
+  await s.locator('[data-banca="adauga"]').click();
+  await s.locator('[data-banca="adauga"]').click();
+  const b = s.locator('[data-burghiu]').nth(1);
+  const scrie = async (camp: string, text: string): Promise<void> => {
+    const c = b.locator(`[data-setare="banca.${camp}"]`);
+    await c.fill(text);
+    await c.press('Enter');
+  };
+  await scrie('dx', '-32,5');
+  await scrie('dy', '−12');
+  await scrie('dz', '-1,5');
+  await expect(b.locator('[role="alert"]')).toHaveCount(0);
+  await expect(b.locator('[data-setare="banca.dx"]')).toHaveValue('-32,5');
+  await expect(b.locator('[data-setare="banca.dy"]')).toHaveValue('-12');
+  await expect(b.locator('[data-setare="banca.dz"]')).toHaveValue('-1,5');
+  // Peste marginea de jos, tot refuzat, cu marginile spuse.
+  await scrie('dx', '-2000,5');
+  await expect(b.locator('[role="alert"]')).toHaveText('Scrie un număr între -2000 și 2000.');
+  await scrie('dx', '-32,5');
+  await expect(b.locator('[role="alert"]')).toHaveCount(0);
+  // Pauza pistonului n-are margini negative: semnul rămâne refuzat.
+  const pauza = s.locator('[data-setare="banca.pauza"]');
+  const inainte = await pauza.inputValue();
+  await pauza.fill('-1');
+  await pauza.press('Enter');
+  await expect(s.locator('[data-setare="banca.pauza"] ~ [role="alert"]')).toHaveCount(1);
+  // Ținute în browser, cu semn, iar după reîncărcare tot acolo.
+  const tinuta = await page.evaluate(() => JSON.parse(localStorage.getItem('cncvs2.banca') ?? 'null') as { burghie: { dx: number; dy: number; dz: number }[]; pauza: number });
+  expect(tinuta.burghie[1]).toMatchObject({ dx: -32.5, dy: -12, dz: -1.5 });
+  expect(String(tinuta.pauza).replace('.', ',')).toBe(inainte);
+  await page.reload();
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  await deschide(page);
+  await expect(sectiune(page).locator('[data-burghiu]').nth(1).locator('[data-setare="banca.dx"]')).toHaveValue('-32,5');
+});

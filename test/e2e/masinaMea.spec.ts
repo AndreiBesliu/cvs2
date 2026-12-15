@@ -1,0 +1,140 @@
+/**
+ * „Mașina mea” (ADR 0295, felia 28.9↑a): alegerile ferestrei exportului care sunt ale mașinii (postul, unitățile, originea,
+ * Z0, Z-ul sigur și parcarea, supracursa cu bifa ei, `$$`-ul lipit) rămân la închiderea ferestrei și la reîncărcarea paginii,
+ * ținute în browser (`cncvs2.masina`). Programul scris după reîncărcare are aceiași octeți ca cel de dinainte. Un text greșit
+ * nu se ține; un text stricat în browser dă implicitele.
+ */
+import { readFileSync } from 'node:fs';
+import { test, expect, type Download, type Page } from '@playwright/test';
+import { adauga } from './ajutor-panza.ts';
+import { alege, aleasa } from './ajutor-export.ts';
+import { documentSalvat } from './ajutor-document.ts';
+
+test.use({ locale: 'ro-RO' });
+
+const text = async (d: Download): Promise<string> => readFileSync((await d.path())!, 'utf8');
+const exporta = async (page: Page): Promise<string> => {
+  const d = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  return text(await d);
+};
+const deschide = (page: Page): Promise<void> => page.locator('[data-actiune="export.gcode"]').click();
+const inchide = (page: Page): Promise<void> => page.locator('.dialog-export .butoane button', { hasText: /^Închide$/ }).click();
+const tinuta = (page: Page): Promise<unknown> => page.evaluate(() => JSON.parse(localStorage.getItem('cncvs2.masina') ?? 'null'));
+
+/** Valorile atelierului, așa cum le arată fereastra. */
+async function arataAtelierul(page: Page): Promise<void> {
+  await expect(page.locator('[data-camp="post"]')).toHaveValue('grblhal');
+  await expect(aleasa(page.locator('[data-grup="unitati"]'), 'unitati')).toHaveValue('inch');
+  await expect(page.locator('[data-camp="origine"]')).toHaveValue('centru');
+  await expect(page.locator('[data-camp="z0"]')).toHaveValue('jos');
+  await expect(page.locator('[data-camp="supracursa"]')).toHaveValue('0,3');
+  await expect(page.locator('[data-camp="supracursa-prin-foaie"]')).not.toBeChecked();
+  await expect(page.locator('[data-camp="z-sigur"]')).toHaveValue('12,5');
+  await expect(aleasa(page.locator('[data-grup="aer"]'), 'parcare')).toHaveValue('punct');
+  await expect(page.locator('[data-camp="parcare-x"]')).toHaveValue('-10');
+  await expect(page.locator('[data-camp="parcare-y"]')).toHaveValue('250,5');
+  await expect(page.locator('[data-camp="setari-masina"]')).toHaveValue('$110=3000.000\n$112=600.000');
+}
+
+test('alegerile mașinii rămân la închiderea ferestrei și la reîncărcare; programul, aceiași octeți', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await deschide(page);
+  // Nota din „Mașina și fișierul” spune că alegerile se țin, pentru toate proiectele (ADR 0295, alegerea 5).
+  await expect(page.locator('[data-fisa="masina"] [data-nota="masina-mea"]')).toHaveText(
+    'Postul, unitățile, schimbarea frezei, originea, Z0, Z-ul sigur, parcarea, supracursa și setările $$ se țin pentru toate proiectele, în acest browser: fereastra pornește data viitoare cu ele.',
+  );
+  // La prima deschidere, nimic ținut: fereastra de azi.
+  await expect(page.locator('[data-camp="post"]')).toHaveValue('grbl-11');
+  await expect(page.locator('[data-camp="origine"]')).toHaveValue('stanga-jos');
+  await expect(page.locator('[data-camp="z-sigur"]')).toHaveValue('5');
+  const azi = await exporta(page);
+  expect(await tinuta(page), 'un export fără nicio schimbare nu ține nimic').toBeNull();
+
+  // Mașina atelierului.
+  await page.locator('[data-camp="post"]').selectOption('grblhal');
+  await alege(page.locator('[data-grup="unitati"]'), 'unitati', 'inch');
+  await page.locator('[data-camp="origine"]').selectOption('centru');
+  await page.locator('[data-camp="z0"]').selectOption('jos');
+  await page.locator('[data-camp="supracursa"]').fill('0,3');
+  await page.locator('[data-camp="supracursa-prin-foaie"]').uncheck();
+  await page.locator('[data-camp="z-sigur"]').fill('12,5');
+  await alege(page.locator('[data-grup="aer"]'), 'parcare', 'punct');
+  await page.locator('[data-camp="parcare-x"]').fill('-10');
+  await page.locator('[data-camp="parcare-y"]').fill('250,5');
+  await page.locator('[data-grup="setari"] summary').click();
+  await page.locator('[data-camp="setari-masina"]').fill('$110=3000.000\n$112=600.000');
+  const atelier = await exporta(page);
+  expect(atelier).not.toBe(azi);
+  expect(atelier).toMatch(/\bG20\b/);
+
+  // Ținute în browser, cu versiunea.
+  expect(await tinuta(page)).toEqual({
+    v: 1, post: 'grblhal', unitati: 'inch', strategie: null, origine: 'centru', z0: 'jos',
+    aer: { zSigur: '12,5', parcare: 'punct', x: '-10', y: '250,5' }, supracursa: '0,3', prinFoaie: false,
+    setari: '$110=3000.000\n$112=600.000',
+  });
+
+  // Închisă și deschisă din nou.
+  await inchide(page);
+  await deschide(page);
+  await page.locator('[data-grup="setari"] summary').click();
+  await arataAtelierul(page);
+
+  // Reîncărcată: proiectul și mașina rămân; programul are aceiași octeți.
+  await inchide(page);
+  await documentSalvat(page, 1);
+  await page.reload();
+  await deschide(page);
+  await page.locator('[data-grup="setari"] summary').click();
+  await arataAtelierul(page);
+  expect(await exporta(page)).toBe(atelier);
+  // Și `$$`-ul ținut ajunge la estimarea timpului: rezumatul spune că vitezele vin din setările lipite.
+  await expect(page.getByTestId('export-rezumat').locator('[data-rezumat="masina"]')).toHaveAttribute('data-sursa', 'setari');
+  await expect(page.getByTestId('export-rezumat').locator('[data-rezumat="masina"]')).toContainText('viteza maximă X 3.000');
+});
+
+test('un text greșit nu se ține: rămâne ultima valoare bună', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await deschide(page);
+  await page.locator('[data-camp="z-sigur"]').fill('20');
+  await page.locator('[data-camp="supracursa"]').fill('0,4');
+  // Apoi greșite: fereastra le arată ca greșeli și oprește Exportă, ca azi.
+  await page.locator('[data-camp="z-sigur"]').fill('0,5');
+  await page.locator('[data-camp="supracursa"]').fill('3');
+  await expect(page.locator('[data-camp="z-sigur"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('[data-camp="supracursa"]')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
+  const t = await tinuta(page) as { aer: { zSigur: string }; supracursa: string };
+  expect(t.aer.zSigur).toBe('20');
+  expect(t.supracursa).toBe('0,4');
+  // Deschisă din nou: ultimele valori bune.
+  await inchide(page);
+  await deschide(page);
+  await expect(page.locator('[data-camp="z-sigur"]')).toHaveValue('20');
+  await expect(page.locator('[data-camp="supracursa"]')).toHaveValue('0,4');
+  await expect(page.locator('[data-buton="exporta"]')).toBeEnabled();
+});
+
+test('un text stricat în browser dă implicitele; un post necunoscut, GRBL 1.1', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { localStorage.setItem('cncvs2.masina', '{"v":1,"post":'); });
+  await page.reload();
+  await adauga(page, 'dreptunghi');
+  await deschide(page);
+  await expect(page.locator('[data-camp="post"]')).toHaveValue('grbl-11');
+  await expect(page.locator('[data-camp="z-sigur"]')).toHaveValue('5');
+  await inchide(page);
+  await documentSalvat(page, 1);
+  // Un post scos din aplicație (sau al unei versiuni mai noi): GRBL 1.1; celelalte câmpuri bune rămân.
+  await page.evaluate(() => {
+    localStorage.setItem('cncvs2.masina', JSON.stringify({ v: 1, post: 'controler-viitor', origine: 'dreapta-sus', unitati: 'inch' }));
+  });
+  await page.reload();
+  await deschide(page);
+  await expect(page.locator('[data-camp="post"]')).toHaveValue('grbl-11');
+  await expect(page.locator('[data-camp="origine"]')).toHaveValue('dreapta-sus');
+  await expect(aleasa(page.locator('[data-grup="unitati"]'), 'unitati')).toHaveValue('inch');
+});

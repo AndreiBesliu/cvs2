@@ -291,6 +291,8 @@ test('(o) ciocnirile: fiecare câmp nou, pe un document al versiunii dinainte, s
     45: ['finisare.podea', 'degrosare.podea'],
     // ADR 0331 §4 (v46): o cotă de poziție pe o foaie, necunoscută la v45.
     46: ['cota-fel:pozitie'],
+    // ADR 0350, felia 20.1↑k-2 (v47): `conservativ` pe un strat al reliefului, necunoscut la v46.
+    47: ['strat-relief:conservativ'],
   });
   const op = docV18({ tip: 'dreptunghi', latime: 10, inaltime: 10, razaColt: 0 }, [{ id: 'o', scula: { forma: { varf: 1 } }, fundPlat: { scula: { forma: { varf: 1 } }, rest: [] }, pasLateral: 1, coborare: 1, retragereCompleta: 1, directie: 1, rest: 1, strategie: 1, rang: 1, incrustatie: { jocLateral: 1, dop: 1, sprijin: 1, frezeDop: 1, banda: 1 } }]);
   // Rândul 23 e al instanței (`texte`, ADR 0210 §7): îl judecă proba v23; aici, pașii pe operație, până la v22.

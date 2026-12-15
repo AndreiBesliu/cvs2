@@ -25,6 +25,7 @@ import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
 import { aleseCuSurori, catePuse, CUTITE_PIESA, type AlegereSurori, type SuroriConversie, type SuroriTaiere } from '../model/surori.ts';
 import { cereAlegerea } from './intrebareSurori.ts';
+import { ascultaMasinaMea, masinaMea } from '../app/masinaMea.ts';
 import type { OptiuniVerificare } from '../model/verificare.ts';
 import { reliefPentru } from '../sim/banda.ts';
 import { campPentruFoaie, dimensiuni, type ParametriCamp } from '../sim/camp.ts';
@@ -482,4 +483,19 @@ export async function programTraseu(doc: Document, semnal?: AbortSignal): Promis
 export async function timpTraseu(program: Program, foaie: Montaj['foaie'], setari: string | undefined, semnal?: AbortSignal): Promise<RezumatJob> {
   const r = await timpInBazin(impacheteaza(program), foaie, setari, semnal ? { semnal } : {});
   return r.ok ? { ...r, traseu: { program, foaie, setari } } : r;
+}
+
+/**
+ * `$$`-ul din „Mașina mea” (ADR 0295), pentru timpul de lângă traseu: `f` primește textul de acum, apoi fiecare text nou
+ * (`prima` doar la primul). Întoarce oprirea. Stă aici, nu în aplicație: pornirea nu aduce depozitul mașinii.
+ */
+export function cuSetariMasina(f: (setari: string, prima: boolean) => void): () => void {
+  let vazute = masinaMea().setari;
+  f(vazute, true);
+  return ascultaMasinaMea(() => {
+    const s = masinaMea().setari;
+    if (s === vazute) return;
+    vazute = s;
+    f(s, false);
+  });
 }

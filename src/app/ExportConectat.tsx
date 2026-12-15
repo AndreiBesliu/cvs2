@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 // Calculul acțiunilor pe care le dă fereastra asta (`actiuniDocument.ts`, `laCerere`) vine cu ea, nu în pachetul de pornire.
 import '../ui/actiuniDocumentCalcul.ts';
 import type { OrigineXY } from '../ir/montaj.ts';
@@ -40,6 +40,7 @@ import { iesireTextTinuta } from './iesireTextTinuta.ts';
 import { operatieDinDialog, operatieReliefDinDialog } from './valoriOperatii.ts';
 import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
+import { schimbaMasinaMea, useMasinaMea } from './masinaMea.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
 import { useBanca } from './setariBanca.ts';
@@ -91,18 +92,6 @@ type Props = {
   readonly onExporta: (noi: ReadonlyMap<string, Operatie[]>, c: CerereExport) => void;
   readonly onInchide: () => void;
   readonly onReseteaza: () => void;
-  /** Răspunsul la `$$` lipit (ADR 0046 §8): îl ține aplicația, comun cu timpul de lângă traseu. */
-  readonly setariMasina: string;
-  readonly onSetariMasina: (text: string) => void;
-  /** Supracursa scrisă de om (ADR 0176): o ține aplicația, ca setările mașinii, de la o fereastră la alta. */
-  readonly supracursa: string;
-  readonly onSupracursa: (text: string) => void;
-  /** Z-ul sigur și parcarea de la final (ADR 0291 §3, felia 28.8↑p): le ține aplicația, ca supracursa. */
-  readonly aer?: SetariAer;
-  readonly onAer?: (a: SetariAer) => void;
-  /** Bifa tăieturilor cât foaia (ADR 0177): o ține aplicația, ca supracursa. */
-  readonly prinFoaie: boolean;
-  readonly onPrinFoaie: (bifata: boolean) => void;
   /** „Deschide în Mașina” (ADR 0132 §7), dat de aplicație doar după un export pe care senderul îl vorbește. */
   readonly onDeschideInMasina?: () => void;
   /** Deschis din „Trimite la mașină” (ADR 0250, felia 28.1↑d): butonul principal o spune, iar aplicația duce programul în Mașina. */
@@ -398,12 +387,21 @@ function randuriFoii(
 }
 
 export function ExportConectat({
-  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
-  supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
+  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit, onAbonament,
 }: Props) {
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
   const banca = useBanca();
+  /**
+   * „Mașina mea” (ADR 0295, felia 28.9↑a): postul, unitățile, originea, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și
+   * `$$`-ul, ținute în browser pentru toate proiectele. Textele se țin în fereastră cum le scrie omul; în „Mașina mea” ajung doar
+   * cele bune (un Z sigur încă gol nu șterge valoarea ținută).
+   */
+  const masina = useMasinaMea();
+  const [alegeri] = useState(() => ({ post: masina.post, unitati: masina.unitati, strategie: masina.strategie, origine: masina.origine, z0: masina.z0 }));
+  const [supracursa, setSupracursa] = useState(masina.supracursa);
+  const [aer, setAer] = useState<SetariAer>(masina.aer);
+  const [setariMasina, setSetariMasina] = useState(masina.setari);
   /**
    * Cercurile găuririlor pe foi (ADR 0309 §3, felia 17.C↑e-2), doar cu banca pornită: ale foii active, iar ale tuturor foilor
    * abia când fereastra le cere („Toate foile”), o singură dată pe document.
@@ -601,8 +599,10 @@ export function ExportConectat({
     }
     // Banca de burghie (ADR 0309 §5): din Setări, doar pornită; exportul o folosește pe programul foii. Mandrina și motorul
     // (ADR 0392 §1): din Setări, mereu; workerul judecă doar frezele cu lungimea liberă.
-    const masina = masinaColiziune(setariMandrina());
-    onExporta(noi, banca.pornita ? { ...c, banca, masina } : { ...c, masina });
+    const masinaJudecata = masinaColiziune(setariMandrina());
+    // `$$`-ul lipit (ADR 0046 §8): estimarea timpului îl citește, doar dacă e ceva lipit.
+    const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;
+    onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });
   };
 
   return (
@@ -636,13 +636,15 @@ export function ExportConectat({
       onInchide={onInchide}
       onReseteaza={onReseteaza}
       setariMasina={setariMasina}
-      onSetariMasina={onSetariMasina}
+      onSetariMasina={(text: string) => { setSetariMasina(text); schimbaMasinaMea({ setari: text }); }}
       supracursa={supracursa}
-      onSupracursa={onSupracursa}
-      {...(aer ? { aer } : {})}
-      {...(onAer ? { onAer } : {})}
-      prinFoaie={prinFoaie}
-      onPrinFoaie={onPrinFoaie}
+      onSupracursa={(text: string) => { setSupracursa(text); schimbaMasinaMea({ supracursa: text }); }}
+      aer={aer}
+      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: a }); }}
+      prinFoaie={masina.prinFoaie}
+      onPrinFoaie={(bifata: boolean) => { schimbaMasinaMea({ prinFoaie: bifata }); }}
+      alegeri={alegeri}
+      onAlegeri={schimbaMasinaMea}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
       {...(banca.pornita ? { banca: banca.burghie.length, planBanca } : {})}

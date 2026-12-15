@@ -333,7 +333,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 46;
+export const SCHEMA_CURENTA_O = 47;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2241,6 +2241,8 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   // ADR 0331 §4 (v46): o cotă de poziție pe o foaie a unui document marcat v45 (felul era necunoscut atunci, deci păstrat
   // neatins) e ciocnirea.
   46: ['cota-fel:pozitie'],
+  // ADR 0350, „Implementarea (20.1↑k)” (v47): câmpul `conservativ` al unui strat de relief, necunoscut la v46, e ciocnirea.
+  47: ['strat-relief:conservativ'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2988,9 +2990,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v46 (o copie; un v46 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV46O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV46O;
+/** Un document primit de ușa curentă, cum iese din ea: v47 (o copie; un v47 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV47O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV47O;
 }
 
 /**
@@ -3891,6 +3893,7 @@ export function problemeFormaReliefO(f: Liber, versiune: number = SCHEMA_V28_O):
     if (typeof s['vizibil'] !== 'boolean') rez.push(`${cs}.vizibil = ${are(s, 'vizibil') ? arata(s['vizibil']) : '(lipsă)'} nu e boolean`);
     if (typeof s['dale'] !== 'string' || !AMPRENTA_O.test(s['dale'])) rez.push(`${cs}.dale = ${are(s, 'dale') ? arata(s['dale']) : '(lipsă)'} nu e o amprentă SHA-256 (64 de cifre hexazecimale mici)`);
     if (versiune >= 37 && are(s, 'reteta')) for (const x of problemeRetetaO(s['reteta'])) rez.push(`${cs}.reteta${x}`);
+    if (versiune >= SCHEMA_V47_O && are(s, 'conservativ') && s['conservativ'] !== true) rez.push(`${cs}.conservativ = ${arata(s['conservativ'])} nu e true (lipsă: eșantioane)`);
   });
   if (versiune >= SCHEMA_V43_O && are(f, 'felie')) rez.push(...problemeFelieO(f['felie']));
   return rez;
@@ -4667,3 +4670,21 @@ export function ridicaV46O(doc: unknown): DocV46O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV46O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V46_O); }
 export function migreazaV1V46O(v1: DocV1O): DocV46O { return ridicaPanaLaO(v1, SCHEMA_V46_O) as DocV46O; }
 export function migreazaV45V46O(v45: DocV45O): DocV46O { return ridicaPanaLaO(v45, SCHEMA_V46_O) as DocV46O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v47 (ADR 0350, „Implementarea (20.1↑k)”): stratul conservativ al reliefului. Scris din ADR:
+// - un strat de relief poate avea `conservativ: true` (valorile sunt maximul suprafeței pe celulă, ca la un model 3D); alt
+//   fel de valoare e o greșeală;
+// - migrarea v46 → v47 schimbă doar numărul; un v46 cu un strat care are deja `conservativ` (un câmp necunoscut atunci) e
+//   ciocnirea (`CAMPURI_NOI_O[47]`).
+
+export const SCHEMA_V47_O = 47;
+/** v47 (ADR 0350, 20.1↑k): ca v46; un strat de relief poate avea `conservativ: true`. */
+export type DocV47O = Liber & { schema: 47; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV47(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V47_O); }
+export function verificaPanaLaV47O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V47_O); }
+export function ridicaV47O(doc: unknown): DocV47O { return ridicaPanaLaO(doc, SCHEMA_V47_O) as DocV47O; }
+export function usaCurentaV47O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V47_O); }
+export function migreazaV1V47O(v1: DocV1O): DocV47O { return ridicaPanaLaO(v1, SCHEMA_V47_O) as DocV47O; }
+export function migreazaV46V47O(v46: DocV46O): DocV47O { return ridicaPanaLaO(v46, SCHEMA_V47_O) as DocV47O; }

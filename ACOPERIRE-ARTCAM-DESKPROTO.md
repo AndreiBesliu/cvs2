@@ -74,7 +74,7 @@ Sursa: **S** = ArtCAM · **D** = DeskProto · **S+D** = amândouă · **peste pr
 | Sculptare: netezire locală, adăugare / scoatere material, ștergere, întindere (smudge) | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Straturi de relief: combinare, vizibilitate, ordine | S | v1 (decis 06.10; era v2) | făcut (28.11, ADR 0320, felia 18.1↑j: ochiul, numele, modul, ordinea și ștergerea fiecărui strat, din panou; o imagine ca strat nou pe un relief) | 385f792d |
 | Relief pe două fețe (back relief) și prelucrare cu întoarcere (flip machining) | S | v1 (decis 06.10; era v2) | de făcut | — |
-| Relief din model 3D (bas-relief din STL), siluetă | S | v1 (decis 06.10; era v2) | de făcut | — |
+| Relief din model 3D (bas-relief din STL), siluetă | S | v1 (decis 06.10; era v2) | în lucru (relieful din model făcut în cod, 20.1↑k; silueta, de făcut) | — |
 | Texturi pe relief, flux de textură, țesătură (weave) | S | v1 (decis 06.10; era v2) | de făcut | — |
 | Analiza reliefului: hartă de înălțimi și hartă de pante (gradient) | S | v1 (decis 06.10; era v2) | în lucru (ADR 0325 §6, 19.1↑i, gata pe ramura `wip/19.1-relief2`, se unește cu 19.1↑c: pe planșă și în 3D, culorile înălțimii și pantele, cu pragul frezei V al finisării, scris sau fără, roșu peste el; în panou, scara, panta cea mai mare, aria plină și aria peste prag) | 19.1↑i: 040e7ce5, 78853ab5 |
 | Relief ↔ imagine gri pe 16 biți; simularea salvată ca strat de relief | S+D | v1 (decis 06.10; era v2) | făcut (28.11, ADR 0322, feliile 18.1↑g, g-2, g-3: exportul PNG gri pe 16 biți și importul lui, dus-întors pe aceiași octeți; TIFF-ul pe 8 și 16 biți la import; „Strat din simulare”) | b414cfe6 |
