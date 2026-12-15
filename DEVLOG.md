@@ -22021,3 +22021,12 @@ raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12)
   neschimbat, iar exportul se oprea cu „ocolirea n-a ajuns”. Acum ocolirea parcurge programul desfăcut; fără nimic de ocolit,
   întoarce programul dat, cu blocurile lui. Proba întâi, roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`.
 - Peste exportul pe octeți (18.1↑h-14), probele lotului iau `textProgram(...)` în locul lui `.text` (în commit-ul unirii).
+
+## 2026-12-15 — Sesiunea principală: unirile 253–254 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 15.12, 10:15. **Completed:** 15.12, 11:20.
+
+- **În `main` și pe test:** 253, lotul frezelor (documentul v43), după a treia rundă de recenzie, fără nimic important.
+- **254:** otrava B08 și nota din ADR 0395 (doar documente și lista de otrăvuri).
+- Liniile care așteptau v43, pornite: zonele (v44), podeaua reliefului (v45, după zone), cotele (§4, v46).
+
