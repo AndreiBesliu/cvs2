@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MARGINI_OPERATIE } from '../../src/ui/actiuniExportTipuri.ts';
-import { cheieFreza, cuNumarT, numarDupaConflict, type FrezaT } from '../../src/ui/exportRand.ts';
+import { cheieFreza, cheieFrezaT, cuNumarT, numarDupaConflict, type FrezaT } from '../../src/ui/exportRand.ts';
 
 const f = (numar: number, cheie: string): FrezaT => ({ numar, cheie });
 
@@ -22,6 +22,19 @@ test('identitatea frezei: diametrul, unghiul V și vârful plat, bila; valorile 
   assert.equal(cheieFreza(6, 60, 0), '6 V60');
   assert.equal(cheieFreza(6, null, null, true), '6 bila');
   assert.notEqual(cheieFreza(3.175, null, null), cheieFreza(3.17, null, null));
+});
+
+test('identitatea pe T ține și turația (recenzia lui 16.A↑g-4): aceeași freză cu altă turație e altă freză; fără, a lucrării', () => {
+  // Lucrarea refuză un T cu două turații (ADR 0300 §5), deci fereastra le vede ca două freze pe același număr.
+  assert.notEqual(cheieFrezaT('6', 20000), cheieFrezaT('6', 16000));
+  assert.equal(cheieFrezaT('6', 16000), cheieFrezaT('6', 16000));
+  // Fără turație, freza ia turația lucrării (18 000 rot/min), ca în program.
+  assert.equal(cheieFrezaT('6', undefined), cheieFrezaT('6', 18000));
+  assert.notEqual(cheieFrezaT('6', undefined), cheieFrezaT('6', 20000));
+  // Diametrul și forma rămân în cheie.
+  assert.notEqual(cheieFrezaT('6', 18000), cheieFrezaT('6 V60', 18000));
+  // „Dă-i T{n}”: plata Ø6 de 20 000 lângă aceeași plată de 16 000, pe T1, ia T3 (T2 e al altei freze).
+  assert.equal(numarDupaConflict([f(1, cheieFrezaT('6', 16000)), f(2, cheieFrezaT('3.175', undefined))], f(1, cheieFrezaT('6', 20000))), 3);
 });
 
 test('numărul nou: cel mai mic liber, printre toate frezele ferestrei', () => {

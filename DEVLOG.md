@@ -20661,6 +20661,18 @@ vigoare).
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Linia frezelor: 16.A↑g-4, setul pe material, pe foaia fiecărui rând (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „pornește 16.A↑g-4 pe `wip/16.A-g4-material-foi`, din `main` `39f1e9235`. E o greșeală
+adevărată: un rând de pe fag primește turația și avansul pentru MDF.” (owner-ul, în aceeași zi: „Poti sa pornesti toate
+sesiunile eventual cu ce recomandari au ele”).
+**Started:** 12.12, 10:50. **Completed:** 12.12, 11:40.
+
+- Rândurile ferestrei exportului poartă eticheta foii lor (`material`); `bibliotecaPeMaterial` (o dată pe etichetă), iar
+  listele, nota, „Pe toate (N)” și „Ia valorile noi” pe toate se socotesc pe materialul rândului.
+- Probele întâi: `freza.materialFoi.test.ts` (5), `freze.material.foi.spec.ts` (3; prima, căzută pe codul de dinainte).
+- Otrăvurile `16.A-g4.py`, 14 / 14 și martorul; cinci ancore vechi mutate și prinse din nou. Totalul +0,2 kB.
+
 ## 2026-12-12 — Felia 28.1↑f: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri (ADR 0250) (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale, cu cuvântul owner-ului din 12.12 („Poti sa pornesti toate sesiunile eventual cu ce
@@ -21386,6 +21398,19 @@ ele”).
 - **În `main`:** 228 (28.1↑g și 28.1↑g-2, linia aranjamentelor; `5036d63e`, completul 49057984730 verde), cu registrul
   unirii 227 dedesubt; pe test după publicare.
 - **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
+
+## 2026-12-14 — 16.A↑g-5: recenzia lui 16.A↑g-4 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** recenzia lui #192 (`bfa49241a`), dată mai departe de sesiunea principală: „Repară 1, 3 și 4 (și 2, în ADR) cu
+proba întâi, odată cu aducerea de mâine. #192 intră după.”
+**Started:** 14.12, 22:55. **Completed:** 14.12, 23:25 (local; împins mâine dimineață, cu `main`).
+
+- **(1)** conflictul de T din fereastra exportului ține și turația (`cheieFrezaT`, ca lucrarea, ADR 0300 §5): o piesă pusă pe
+  două foi cu materiale diferite, cu setul altei foi luat prin „Ia valorile noi”, nu mai lasă un T cu două turații până la
+  Exportă: „T{n} are două freze”, „Dă-i T{n}”, Exportă oprit. În motiv, două freze scrise la fel își spun turația.
+- **(3)** proba materialului pe rândurile reliefului (o foaie de MDF: degroșarea pornește axul la 20 000).
+- **(4)** ADR 0305: starea și §3; **(2)** ce înseamnă un T cu „Toate foile”, scris în ADR.
+- Probele întâi: `export.conflictT.test.ts` (cheia), `freze.material.foi.spec.ts` (+2). Otrăvurile `16.A-g5.py` 5 / 5.
 
 ## 2026-12-14 — ADR 0347 la zi și felia 3.Ye: pinioanele de 14 dinți la macaraua pe șenile (Model: Claude Opus 5.5, cloud)
 

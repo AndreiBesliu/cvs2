@@ -236,8 +236,13 @@ același, octet cu octet. ADR 0304, „Implementarea (16.A↑f-6)”; otrăvuril
 
 - **De ținut minte:** interfața nu importă modelul, deci `siluetaTinuta` (în `exportRand.ts`) e o copie a lui `siluetaDinLinii`;
   paza lor e în `export.profilInapoi.test.ts`, pe tot catalogul. O schimbare a rotunjirii se face în amândouă.
-- **Ce urmează după f-6:** d (calibrarea), după placa 4; restul, la cuvântul owner-ului. Idei rămase: un material per foaie cu
-  „Toate foile” (azi, nota se socotește cu foaia activă); fz și Vc ținute în set (3b din ADR 0305).
+- **Ce urmează după f-6:** d (calibrarea), după placa 4; restul, la cuvântul owner-ului. Idei rămase: fz și Vc ținute în set
+  (3b din ADR 0305). Materialul pe foaia fiecărui rând cu „Toate foile” e făcut în 16.A↑g-4 (12.12, mai jos).
+- **16.A↑g-4** (12.12, pe `wip/16.A-g4-material-foi`, din `main` `39f1e9235`): fiecare rând al ferestrei exportului își
+  poartă eticheta foii (`material`), iar listele „Din frezele mele”, nota bibliotecii, „Pe toate (N)” și „Ia valorile noi”
+  pe toate se socotesc pe ea (`bibliotecaPeMaterial`; `cuAceeasiFreza`, mutat în `exportRand.ts`, și
+  `cuValorileNoiPeToate`, cu biblioteca fiecărui rând, `BibliotecaRand`). **Regula de ținut:** ce citește biblioteca în
+  fereastră o cere pe materialul rândului, nu pe al foii active. Otrăvurile `16.A-g4.py`, 14 / 14.
 
 **Înainte de f-6.** Pe 28.11, la cuvântul owner-ului („Porneste sesiunile, pune-le sa continue cu ce aveau la
 rand”), au intrat în `main` f-5 și g:

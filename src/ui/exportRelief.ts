@@ -6,7 +6,7 @@
  */
 import { ADAOS_IMPLICIT, MARGINI_OPERATIE, UNGHI_V_IMPLICIT } from './actiuniExportTipuri.ts';
 import {
-  RAZA_COLT_IMPLICITA, diferenteFreza, intregInMargini, inMargini, stareOrigine, type CopieRand, type FormaRand, type FormaRelief, type FrezaOferita,
+  RAZA_COLT_IMPLICITA, diferenteFreza, intregInMargini, inMargini, stareOrigine, type BibliotecaRand, type CopieRand, type FormaRand, type FormaRelief, type FrezaOferita,
   type FrezaRand, type LocFrezaRand, type OrigineFreza, type StareOrigine, type ValoriRelief,
 } from './exportRand.ts';
 export type { FormaRelief, ValoriRelief } from './exportRand.ts';
@@ -55,6 +55,8 @@ export type FinisareExport = {
    * program; fișa o spune. Lipsă = niciunul.
    */
   readonly ascunse?: number;
+  /** Eticheta de material a foii rândului (felia 16.A↑g-4; lipsă: fără etichetă), ca la celelalte rânduri. */
+  readonly material?: string;
 };
 
 /** Rândul unei operații a reliefului, ca text (valorile se citesc abia la verificare și la Exportă). */
@@ -249,13 +251,31 @@ export function cuValorileNoiRelief(r: RandRelief, f: FrezaOferita, text: (x: nu
   return forma === null ? {} : { diametruScula: text(s.diametru), ...forma, origineScula: s.origine };
 }
 
-/** Câte rânduri ale reliefului vin din freza `id` a bibliotecii și diferă de ea („Pe toate (N)”, cu celelalte rânduri). */
-export function reliefCuAceeasiFreza(randuri: Readonly<Record<string, RandRelief>>, biblioteca: readonly FrezaOferita[] | null, id: string): number {
+/**
+ * Câte rânduri ale reliefului vin din freza `id` a bibliotecii și diferă de ea, fiecare față de biblioteca rândului lui (pe
+ * materialul foii lui, felia 16.A↑g-4): „Pe toate (N)”, cu celelalte rânduri.
+ */
+export function reliefCuAceeasiFreza(randuri: Readonly<Record<string, RandRelief>>, biblioteca: BibliotecaRand, id: string): number {
   let n = 0;
-  for (const r of Object.values(randuri)) {
-    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca)?.fel === 'schimbata') n++;
+  for (const [k, r] of Object.entries(randuri)) {
+    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca(k))?.fel === 'schimbata') n++;
   }
   return n;
+}
+
+/**
+ * „Ia valorile noi” pe toate rândurile reliefului `chei` cu freza `f` din bibliotecă: fiecare cu freza din biblioteca lui (pe
+ * materialul foii lui, felia 16.A↑g-4); fără ea acolo, `f`. Celelalte rânduri, neatinse.
+ */
+export function cuValorileNoiPeToateRelief(
+  randuri: Readonly<Record<string, RandRelief>>, chei: ReadonlySet<string>, f: FrezaOferita, biblioteca: BibliotecaRand, text: (x: number) => string = String,
+): Record<string, RandRelief> {
+  const nou: Record<string, RandRelief> = { ...randuri };
+  for (const [k, r] of Object.entries(randuri)) {
+    if (!chei.has(k) || r.origineScula?.biblioteca.id !== f.id) continue;
+    nou[k] = { ...r, ...cuValorileNoiRelief(r, biblioteca(k)?.find((x) => x.id === f.id) ?? f, text) };
+  }
+  return nou;
 }
 
 /** Copia frezei rândului reliefului, de pus înapoi în bibliotecă (felia 16.A↑b-6); null fără origine sau cu T-ul ori Ø de necitit. */

@@ -115,8 +115,9 @@ o('E32', ER, "  return biblioteca === null ? null : biblioteca.filter((f) => f.s
 o('E33', ER, "  if (f?.tip === 'profil') return null;\n", "", 'unit', '„Ia valorile noi” scrie un profil pe rândul reliefului (ca V)')
 o('E34', ER, "  return stareOrigine(locFrezaRelief(r), bibliotecaRelief(biblioteca));",
   "  return stareOrigine(locFrezaRelief(r), biblioteca);", 'unit', 'nota rândului reliefului vede o freză devenită profil ca schimbată')
-o('E35', ER, "    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca)?.fel === 'schimbata') n++;",
-  "    if (r.origineScula?.biblioteca.id === id && stareOrigine(locFrezaRelief(r), biblioteca)?.fel === 'schimbata') n++;",
+# E35: ancora mutată pe 12.12 (felia 16.A↑g-4: biblioteca rândului, pe materialul foii lui).
+o('E35', ER, "    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca(k))?.fel === 'schimbata') n++;",
+  "    if (r.origineScula?.biblioteca.id === id && stareOrigine(locFrezaRelief(r), biblioteca(k))?.fel === 'schimbata') n++;",
   'unit', '„Pe toate (N)” numără rândul reliefului pentru un profil')
 
 
