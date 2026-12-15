@@ -9,10 +9,11 @@ import type { CerereModel } from '../jobs/calculModel.ts';
 import { caleParte, citeste3mf } from '../model3d/trimf.ts';
 import { citesteObj } from '../model3d/obj.ts';
 import { citeste3ds } from '../model3d/model3ds.ts';
+import { citesteVrml } from '../model3d/vrml.ts';
 import { OCTETI_MAXIMI } from '../model3d/retea.ts';
 import { citesteStl, type ModelCitit, type MotivStl } from '../model3d/stl.ts';
 
-export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds';
+export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml';
 
 /**
  * Formatul unui model: după antet (o arhivă ZIP e un 3MF; un STL binar, după mărime; „solid” la început, un STL text), apoi
@@ -20,7 +21,8 @@ export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds';
  * extensie, după tipul MIME, rămâne al apelantului (`esteModel`).
  */
 export function formatModel(nume: string, octeti?: Uint8Array): FormatModel | null {
-  const m = /\.(stl|cvd|obj|3mf|3ds)$/i.exec(nume), dupaNume = m ? (m[1]!.toLowerCase() as FormatModel) : null;
+  const m = /\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml)$/i.exec(nume), e = m?.[1]!.toLowerCase();
+  const dupaNume = e === undefined ? null : e === 'wrl' || e === 'wrz' || e === 'vrml' ? 'vrml' : e as FormatModel;
   if (dupaNume === 'cvd' || !octeti) return dupaNume;
   const o = octeti;
   if (o.length >= 84 && 84 + 50 * new DataView(o.buffer, o.byteOffset, o.byteLength).getUint32(80, true) === o.length) return 'stl';
@@ -28,6 +30,8 @@ export function formatModel(nume: string, octeti?: Uint8Array): FormatModel | nu
   // Un 3DS (felia 20.1↑i-1): bucata principală, 0x4D4D, cu lungimea ei, cel mult cât fișierul.
   if (o.length >= 6 && o[0] === 0x4d && o[1] === 0x4d && new DataView(o.buffer, o.byteOffset, o.byteLength).getUint32(2, true) <= o.length) return '3ds';
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
+  // Un VRML (felia 20.1↑i-2): antetul „#VRML”; unul comprimat (gzip) rămâne după nume.
+  if (new TextDecoder().decode(o.subarray(i, i + 5)) === '#VRML') return 'vrml';
   while (i < o.length && (o[i] === 0x20 || (o[i]! >= 0x09 && o[i]! <= 0x0d))) i++;
   if (new TextDecoder().decode(o.subarray(i, i + 6)).match(/^solid(?![\w])/)) return 'stl';
   return dupaNume;
@@ -61,9 +65,39 @@ export async function parteModel3mf(octeti: Uint8Array): Promise<
   return { ok: true, model: new Uint8Array(model), cale, parti };
 }
 
+/**
+ * Un VRML comprimat cu gzip (`.wrz`, sau un `.wrl` scris așa de multe programe) se desface întâi, cu plafonul octeților; unul
+ * necomprimat trece neschimbat. O arhivă stricată e `format`.
+ */
+export async function desfaGzip(octeti: Uint8Array): Promise<{ readonly octeti: Uint8Array<ArrayBuffer> } | { readonly refuz: MotivStl }> {
+  if (octeti[0] !== 0x1f || octeti[1] !== 0x8b) return { octeti: new Uint8Array(octeti) };
+  const bucati: Uint8Array[] = [];
+  let total = 0;
+  try {
+    const r = new Blob([new Uint8Array(octeti)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+    for (;;) {
+      const { done, value } = await r.read();
+      if (done) break;
+      total += value.length;
+      if (total > OCTETI_MAXIMI) { await r.cancel(); return { refuz: 'prea-mare' }; }
+      bucati.push(value);
+    }
+  } catch {
+    return { refuz: 'format' };
+  }
+  const tot = new Uint8Array(total);
+  let p = 0;
+  for (const b of bucati) { tot.set(b, p); p += b.length; }
+  return { octeti: tot };
+}
+
 /** Cererea de citire a workerului pentru fișierul `nume`, sau refuzul (la un 3MF: arhiva desfăcută întâi). */
 export async function cerereCitire(nume: string, octeti: Uint8Array): Promise<CerereModel | { readonly refuz: MotivStl }> {
   const format = formatModel(nume, octeti) ?? 'stl';
+  if (format === 'vrml') {
+    const d = await desfaGzip(octeti);
+    return 'refuz' in d ? d : { tip: 'citeste', format, fisier: d.octeti };
+  }
   if (format !== '3mf') return { tip: 'citeste', format, fisier: new Uint8Array(octeti) };
   const p = await parteModel3mf(octeti);
   return p.ok ? { tip: 'citeste', format: '3mf', fisier: p.model, cale: p.cale, ...(Object.keys(p.parti).length > 0 ? { parti: p.parti } : {}) } : { refuz: p.motiv };
@@ -74,11 +108,11 @@ export async function cerereCitire(nume: string, octeti: Uint8Array): Promise<Ce
  * numărul triunghiurilor, când cititorul îl știe (un STL binar), și fără, când nu-l știe (felia 20.1↑e-2).
  */
 export function cheieRefuzCitire(format: FormatModel, motiv: MotivStl, triunghiuri?: number):
-  | 'import.model.refuz.format' | 'import.model.refuz.format-obj' | 'import.model.refuz.format-3mf' | 'import.model.refuz.format-3ds' | 'import.model.refuz.prea-mare'
+  | 'import.model.refuz.format' | 'import.model.refuz.format-obj' | 'import.model.refuz.format-3mf' | 'import.model.refuz.format-3ds' | 'import.model.refuz.format-vrml' | 'import.model.refuz.prea-mare'
   | 'import.model.refuz.prea-mare-fisier' | 'import.model.refuz.fara-triunghiuri' {
   if (motiv === 'prea-mare') return triunghiuri === undefined ? 'import.model.refuz.prea-mare-fisier' : 'import.model.refuz.prea-mare';
   if (motiv === 'fara-triunghiuri') return 'import.model.refuz.fara-triunghiuri';
-  return format === '3ds' ? 'import.model.refuz.format-3ds' : format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';
+  return format === 'vrml' ? 'import.model.refuz.format-vrml' : format === '3ds' ? 'import.model.refuz.format-3ds' : format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';
 }
 
 /** Un fișier citit pe drumul aplicației, fără worker (probele corpusului). */
@@ -86,6 +120,7 @@ export async function citesteFisierModel(format: Exclude<FormatModel, 'cvd'>, oc
   if (format === 'stl') return citesteStl(octeti);
   if (format === 'obj') return citesteObj(octeti);
   if (format === '3ds') return citeste3ds(octeti);
+  if (format === 'vrml') { const d = await desfaGzip(octeti); return 'refuz' in d ? { ok: false, motiv: d.refuz } : citesteVrml(d.octeti); }
   const p = await parteModel3mf(octeti);
   return p.ok ? citeste3mf(p.model, {}, p.parti, p.cale) : { ok: false, motiv: p.motiv };
 }

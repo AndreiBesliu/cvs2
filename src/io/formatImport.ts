@@ -34,7 +34,7 @@ export function formatImport(nume: string, tip: string): FormatImport | null {
 
 /** Tipurile MIME sub care browserele și sistemele dau un STL (nu există unul singur, oficial), un OBJ sau un 3MF. */
 const MIME_STL = ['model/stl', 'application/sla', 'model/x.stl-binary', 'model/x.stl-ascii', 'application/vnd.ms-pki.stl'];
-const MIME_ALTE = ['model/obj', 'model/3mf', 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml', 'image/x-3ds', 'application/x-3ds'];
+const MIME_ALTE = ['model/obj', 'model/3mf', 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml', 'image/x-3ds', 'application/x-3ds', 'model/vrml', 'x-world/x-vrml'];
 
 /**
  * Un model 3D (ADR 0350 §8, felia 20.1↑c): un `.stl` (din felia 20.1↑e și un `.obj` sau un `.3mf`), ori un fișier cu tipul
@@ -42,7 +42,7 @@ const MIME_ALTE = ['model/obj', 'model/3mf', 'application/vnd.ms-package.3dmanuf
  * La fel plasa dublă trimisă din Easy 3Draw (`.cvd`, ADR 0342, felia 3.Ct), deschisă pe „Vectori”.
  */
 export function esteModel(nume: string, tip: string): boolean {
-  return /\.(stl|cvd|obj|3mf|3ds)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);
+  return /\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);
 }
 
 /**

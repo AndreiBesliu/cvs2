@@ -17,6 +17,7 @@ import { citesteObj } from '../model3d/obj.ts';
 import { citesteStl, type MotivStl } from '../model3d/stl.ts';
 import { citeste3mf } from '../model3d/trimf.ts';
 import { citeste3ds } from '../model3d/model3ds.ts';
+import { citesteVrml } from '../model3d/vrml.ts';
 import { vectoriPlasei, type FelVectori, type GrupVectori } from '../model3d/vectori.ts';
 
 export type CerereModel =
@@ -25,7 +26,7 @@ export type CerereModel =
    * doar partea de model (XML), scoasă din arhivă în fereastră (`src/app/citireModel.ts`).
    */
   | {
-    readonly tip: 'citeste'; readonly format: 'stl' | 'cvd' | 'obj' | '3mf' | '3ds'; readonly fisier: Uint8Array<ArrayBuffer>;
+    readonly tip: 'citeste'; readonly format: 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml'; readonly fisier: Uint8Array<ArrayBuffer>;
     /** La 3MF: celelalte părți de model ale arhivei, după cale, pentru componentele cu `p:path` (felia 20.1↑e-2). */
     readonly parti?: Readonly<Record<string, Uint8Array<ArrayBuffer>>>;
     /** La un 3MF: calea părții principale în arhivă, pentru un `p:path` spre ea (felia 20.1↑e-3). */
@@ -79,7 +80,7 @@ export const LATURA_PREVIZ = 1024;
 export type RaspunsModel =
   | {
     readonly tip: 'citeste'; readonly ok: true; readonly retea: Retea; readonly amprenta: string;
-    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd' | 'obj' | '3mf' | '3ds';
+    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml';
     /** Ce s-a sărit, numărat (liniile și punctele unui OBJ, suporturile unui 3MF). */
     readonly sarite?: number;
     /** Unitatea scrisă în fișier (3MF), deja aplicată: rețeaua e în mm. */
@@ -148,7 +149,7 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns, transfer: [T.buffer, r.T.buffer] };
   }
   if (c.tip === 'citeste') {
-    const r = c.format === '3ds' ? citeste3ds(c.fisier) : c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);
+    const r = c.format === '3ds' ? citeste3ds(c.fisier) : c.format === 'vrml' ? citesteVrml(c.fisier) : c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);
     if (!r.ok) return { raspuns: { tip: 'citeste', ...r }, transfer: [] };
     const raspuns: RaspunsModel = {
       tip: 'citeste', ok: true, retea: r.T, amprenta: await amprentaRetea(r.T), triunghiuri: r.T.length / 9, scoase: r.scoase, fel: r.fel,

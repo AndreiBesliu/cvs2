@@ -22179,3 +22179,13 @@ cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”,
 - `src/model3d/model3ds.ts` (`citeste3ds`), legat în workerul modelului și în ușa importului (antetul 0x4D4D, `.3ds`).
 - Corpusul Python: `cub.3ds`, `doua.3ds`, trei refuzate, cu un al doilea cititor scris din specificație.
 - Mărimea: totalul 1 184,9 → 1 185,5 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: importul VRML 2.0, felia 20.1↑i-2 (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale din 15.12 (cititoarele în ordine: 3DS, VRML, DXF 3D). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/vrml.ts` (`citesteVrml`), legat în workerul modelului și în ușa importului (antetul „#VRML”, `.wrl` / `.wrz` /
+  `.vrml`); `desfaGzip` în `src/app/citireModel.ts`.
+- Corpusul Python: `cub.wrl`, `tetra.wrz`, patru refuzate, cu un al doilea cititor scris din specificație.
+- Mărimea: totalul 1 185,5 → 1 187,4 / 1 200 kB; pornirea neschimbată (117,2).

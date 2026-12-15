@@ -16,11 +16,13 @@ Folosire: `python -I -X utf8 test/oracles-py/model3d_corpus.py [--verifica]` (tr
 (`test/unit/model3d.corpus.test.ts`). `--verifica` (în CI) nu scrie nimic: reface totul în memorie și cere aceiași octeți
 în fișierele STL și aceleași valori (la 1e-7) în `asteptat.json`.
 """
+import gzip
 import hashlib
 import io
 import json
 import math
 import os
+import re
 import struct
 import sys
 import xml.etree.ElementTree as ET
@@ -163,6 +165,116 @@ def triunghiuri_3ds(o):
                             i, j, l, _ = struct.unpack_from('<4H', o, a4 + 2 + 8 * k)
                             t.append(tuple(v[i]) + tuple(v[j]) + tuple(v[l]))
     return t, sarite
+
+
+# ── VRML 2.0: scrisul și al doilea cititor (felia 20.1↑i-2, ADR 0350 §5) ─────────────────────────────────────────────────
+# Al doilea cititor e scris aici din specificație, doar pentru ce scrie corpusul: Transform (translația, rotirea, scara),
+# Group, Shape cu IndexedFaceSet (poligoanele în evantai), DEF / USE; celelalte geometrii, sărite, numărate.
+
+def ifs_vrml(varfuri, fete):
+    pts = ', '.join(f'{x:g} {y:g} {z:g}' for x, y, z in varfuri)
+    idx = ' '.join(' '.join(str(i) for i in f) + ' -1' for f in fete)
+    return f'IndexedFaceSet {{ coord Coordinate {{ point [ {pts} ] }} coordIndex [ {idx} ] }}'
+
+
+def jetoane_vrml(text):
+    text = re.sub(r'"(?:[^"\\]|\\.)*"', ' "" ', text)
+    text = re.sub(r'#[^\n\r]*', ' ', text)
+    return re.findall(r'[{}\[\]]|[^\s,{}\[\]]+', text)
+
+
+def triunghiuri_vrml(octeti):
+    if octeti[:2] == b'\x1f\x8b':
+        octeti = gzip.decompress(octeti)
+    text = octeti.decode('utf-8')
+    assert text.startswith('#VRML V2.0 ')
+    j, k, numit = jetoane_vrml(text), [0], {}
+
+    def ia():
+        k[0] += 1
+        return j[k[0] - 1]
+
+    def nod():
+        w = ia()
+        if w == 'USE':
+            return numit[ia()]
+        nume = None
+        if w == 'DEF':
+            nume, w = ia(), ia()
+        assert ia() == '{'
+        n = {'t': w}
+        while (c := ia()) != '}':
+            n[c] = val()
+        if nume:
+            numit[nume] = n
+        return n
+
+    def num(w):
+        try:
+            return float(w)
+        except ValueError:
+            return None
+
+    def val():
+        if j[k[0]] == '[':
+            ia()
+            out = []
+            while j[k[0]] != ']':
+                x = num(j[k[0]])
+                if x is not None:
+                    ia()
+                    out.append(x)
+                elif j[k[0]] == '""':
+                    ia()
+                else:
+                    out.append(nod())
+            ia()
+            return out
+        if j[k[0]] == '""':
+            ia()
+            return []
+        if num(j[k[0]]) is None and j[k[0]] not in ('TRUE', 'FALSE'):
+            return [nod()]
+        out = []
+        while k[0] < len(j) and (num(j[k[0]]) is not None or j[k[0]] in ('TRUE', 'FALSE')):
+            out.append(num(ia()) or 0.0)
+        return out
+
+    radacini = []
+    while k[0] < len(j):
+        radacini.append(nod())
+    t, sarite = [], [0]
+
+    def rot(a):
+        x, y, z, u = a
+        n = np.array([x, y, z]) / math.sqrt(x * x + y * y + z * z)
+        K = np.array([[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]])
+        return np.eye(3) + math.sin(u) * K + (1 - math.cos(u)) * K @ K
+
+    def umbla(lista, A, b):
+        for x in lista:
+            if x['t'] == 'Transform':
+                R = rot(x.get('rotation', [0, 0, 1, 0])) * np.array(x.get('scale', [1, 1, 1]))
+                umbla(x.get('children', []), A @ R, A @ np.array(x.get('translation', [0, 0, 0])) + b)
+            elif x['t'] == 'Group':
+                umbla(x.get('children', []), A, b)
+            elif x['t'] == 'Shape':
+                g = x['geometry'][0]
+                if g['t'] != 'IndexedFaceSet':
+                    sarite[0] += 1
+                    continue
+                p = g['coord'][0]['point']
+                P = [A @ np.array(p[3 * i:3 * i + 3]) + b for i in range(len(p) // 3)]
+                f = []
+                for i in [int(v) for v in g['coordIndex']] + [-1]:
+                    if i >= 0:
+                        f.append(i)
+                        continue
+                    for q in range(1, len(f) - 1):
+                        t.append(tuple(P[f[0]]) + tuple(P[f[q]]) + tuple(P[f[q + 1]]))
+                    f = []
+    umbla(radacini, np.eye(3), np.zeros(3))
+    return t, sarite[0]
 
 
 # ── OBJ și 3MF: scriitorii (felia 20.1↑e, ADR 0350 §5, ADR 0351 §1) ─────────────────────────────────────────────────────
@@ -482,6 +594,21 @@ DOUA_3DS = fisier_3ds([('tetra', plasa_3ds(P_TETRA, FETE_TETRA, False, False)),
                        ('cutie', plasa_3ds(P_INCH_MUTAT, [(a, b, c) for f in FETE_CUB for a, b, c in [(f[0], f[1], f[2]), (f[0], f[2], f[3])]], False, False))],
                       cadru=False)
 
+# VRML (felia 20.1↑i-2): cubul centrat, mutat de un Transform înapoi în (0, 0, 0)–(10, 10, 10), cu o cutie sărită; tetraedrul
+# scalat, rotit și mutat, apoi aceeași formă folosită din nou (USE) într-un alt Transform, comprimat cu gzip.
+P_CUB_CENTRAT = [(x - 5.0, y - 5.0, z - 5.0) for x, y, z in P_CUB]
+CUB_WRL = ('#VRML V2.0 utf8\n# cubul corpusului, centrat, mutat înapoi\nViewpoint { position 0 0 40 description "fata" }\n'
+           'Transform { translation 5 5 5 children [\n  Shape { appearance Appearance { material Material { diffuseColor 0.8 0.6 0.4 } }\n'
+           f'    geometry {ifs_vrml(P_CUB_CENTRAT, FETE_CUB)} }}\n  Shape {{ geometry Box {{ size 1 1 1 }} }}\n] }}\n').encode()
+TETRA_WRZ = gzip.compress(('#VRML V2.0 utf8\n'
+                           'Transform { translation 10 20 30 rotation 0 0 1 1.5707963267948966 scale 2 2 2\n'
+                           f'  children DEF T Shape {{ geometry {ifs_vrml(P_TETRA, FETE_TETRA)} }} }}\n'
+                           'Transform { translation 100 0 0 children [ USE T ] }\n').encode(), mtime=0)
+# Pe hârtie: (x, y, z) → (10 − 2y, 20 + 2x, 30 + 2z), apoi tetraedrul mutat cu (100, 0, 0).
+T_TETRA_WRZ = [tuple(c for p in tr for c in p) for tr in
+               [[(10.0 - 2 * v[1], 20.0 + 2 * v[0], 30.0 + 2 * v[2]) for v in (P_TETRA[a], P_TETRA[b], P_TETRA[c])] for a, b, c in FETE_TETRA]] \
+    + [tuple(c for p in tr for c in p) for tr in [[(v[0] + 100.0, v[1], v[2]) for v in (P_TETRA[a], P_TETRA[b], P_TETRA[c])] for a, b, c in FETE_TETRA]]
+
 # OBJ și 3MF (felia 20.1↑e): numele, octeții, triunghiurile pe hârtie (în mm la 3MF), felul, hârtia, așezările, apoi
 # câte s-au sărit (linii, puncte; obiectele de suport) și unitatea fișierului (3MF).
 ALTE = [
@@ -500,6 +627,10 @@ ALTE = [
     # obiecte într-un fișier, fără matrice, material și cadru.
     ('cub.3ds', CUB_3DS, CUB, '3ds', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}, {'fata': 'fata'}], 2, None),
     ('doua.3ds', DOUA_3DS, TETRA + INCH_MUTAT, '3ds', {'cutie': [[0, 0, 0], [21, 22, 2]]}, [{}], 0, None),
+    # VRML (felia 20.1↑i-2): cubul (cu o cutie sărită) și tetraedrul transformat, folosit de două ori, comprimat.
+    ('cub.wrl', CUB_WRL, CUB, 'vrml', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}], 1, None),
+    ('tetra.wrz', TETRA_WRZ, T_TETRA_WRZ, 'vrml', {'cutie': [[4, 0, 0], [104, 28, 34]], 'aria': 5 * (13.0 + math.sqrt(61.0)), 'volum': 8 * 4.0 + 4.0},
+     [{}, {'tura': 1}], 0, None),
 ]
 
 REFUZATE = [
@@ -520,6 +651,11 @@ REFUZATE = [
     # 3DS (felia 20.1↑i-1): trunchiat; o față spre un vârf care nu există; o plasă fără fețe.
     ('refuzat-trunchiat.3ds', CUB_3DS[:-9], 'format'),
     ('refuzat-index.3ds', fisier_3ds([('t', plasa_3ds(P_TETRA, [(0, 1, 4)]))]), 'format'),
+    # VRML (felia 20.1↑i-2): VRML 1.0; o față spre un punct care nu există; o acoladă neînchisă; doar o cutie.
+    ('refuzat-v1.wrl', b'#VRML V1.0 ascii\nSeparator { Cube { } }\n', 'format'),
+    ('refuzat-index.wrl', ('#VRML V2.0 utf8\nShape { geometry ' + ifs_vrml(P_TETRA, [(0, 1, 4)]) + ' }\n').encode(), 'format'),
+    ('refuzat-neinchis.wrl', ('#VRML V2.0 utf8\nShape { geometry ' + ifs_vrml(P_TETRA, FETE_TETRA) + '\n').encode(), 'format'),
+    ('refuzat-cutie.wrl', b'#VRML V2.0 utf8\nShape { geometry Box { size 2 2 2 } }\n', 'fara-triunghiuri'),
     ('refuzat-fara-fete.3ds', fisier_3ds([('t', bucata_3ds(0x4100, bucata_3ds(0x4110, struct.pack('<H', 1), struct.pack('<3f', 0, 0, 0))))]), 'fara-triunghiuri'),
 ]
 
@@ -562,6 +698,11 @@ def construieste():
             assert int((arii > 0).sum()) == len(bune), (nume, len(m.faces), int((arii > 0).sum()), len(bune))
             cu_arie = m.triangles[arii > 0].reshape(-1, 3)
             assert np.allclose([cu_arie.min(axis=0), cu_arie.max(axis=0)], [v.min(axis=0), v.max(axis=0)], atol=1e-6), nume
+        elif fel == 'vrml':
+            # Al doilea cititor e cel de aici (`triunghiuri_vrml`); aria și volumul, din trimesh, pe rețeaua citită.
+            t2, s2 = triunghiuri_vrml(octeti)
+            assert canonic(t2) == bune and s2 == sarite, nume
+            m = trimesh.Trimesh(vertices=v, faces=np.arange(len(v)).reshape(-1, 3), process=False)
         elif fel == '3ds':
             # Al doilea cititor e cel de aici (`triunghiuri_3ds`); aria și volumul, din trimesh, pe rețeaua citită.
             t2, s2 = triunghiuri_3ds(octeti)
@@ -586,7 +727,7 @@ def construieste():
     # Aceeași rețea, scrisă binar și ASCII, are aceeași amprentă; cubul și tetraedrul, la fel în OBJ și 3MF.
     dupa = {f['nume']: f['amprenta'] for f in asteptat['fisiere']}
     assert dupa['cub.stl'] == dupa['cub-ascii.stl'] and dupa['tetraedru-solid-binar.stl'] == dupa['tetraedru-crlf.stl']
-    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] == dupa['cub.3ds'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
+    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] == dupa['cub.3ds'] == dupa['cub.wrl'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
     for nume, octeti, motiv in REFUZATE:
         fisiere[nume] = octeti
         asteptat['refuzate'].append({'nume': nume, 'motiv': motiv})

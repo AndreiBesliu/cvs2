@@ -740,6 +740,29 @@ recomandările lor): primul dintre formatele vechi, în ordinea 3DS, VRML, DXF 3
 - **Probele:** `model3d.3ds.test.ts` (cititorul, refuzurile, plafoanele, ușa aplicației), corpusul (două 3DS, trei
   refuzate). Otrăvurile `test/otravuri/20.1i-1.py`: 12 / 12 (T03 și T05 după probele noi), martorul scapă.
 
+## Implementarea (20.1↑i-2): VRML 2.0
+
+Gata pe 15.12.2026, după 3DS, pe același cuvânt. Cititorul e `src/model3d/vrml.ts` (`citesteVrml`, pur, în workerul
+modelului): fișierul e citit pe octeți într-un arbore de noduri (`DEF` / `USE`, câmpurile cu numere, noduri sau liste), apoi
+parcurs cu matricea curentă.
+- **Ce se citește:** `Transform` (ordinea din specificație: T · C · R · SR · S · SR⁻¹ · C⁻¹), grupurile (`Group`, `Anchor`,
+  `Billboard`, `Collision`; din `LOD` primul nivel; din `Switch` alegerea lui), `Shape` cu `IndexedFaceSet` (`coord` /
+  `point`, `coordIndex`, poligoanele despărțite de −1, ultimul și fără −1, împărțite în evantai).
+- **Ce se sare, numărat:** celelalte geometrii (`Box`, `Sphere`, `Cylinder`, `Cone`, `ElevationGrid`, `Extrusion`, liniile,
+  punctele, textul) și `Inline`. Se ignoră materialele, luminile, vederile, senzorii, `Script` (cu interfața lui), `ROUTE`.
+- **Comprimat:** un fișier gzip (`.wrz`, sau un `.wrl` scris așa) se desface în fereastră (`desfaGzip`, `DecompressionStream`,
+  cu plafonul octeților), înaintea workerului.
+- **Unitatea:** VRML spune metri, dar programele de CAD scriu des milimetri: se alege în fereastră, implicit mm.
+- **Refuzurile, cu motiv (`format-vrml`):** un VRML 1.0 sau un fișier fără antetul „#VRML V2.0”, o acoladă sau o paranteză
+  neînchisă, un text neînchis, un `USE` nedefinit, o față spre un punct care nu există, punctele nu câte trei, `PROTO` /
+  `EXTERNPROTO`, peste 200 de niveluri; fără triunghiuri cu arie → `fara-triunghiuri`; peste plafoane → `prea-mare`.
+- **Ușa:** după antet („#VRML”), apoi după nume (`.wrl`, `.wrz`, `.vrml`).
+- **Martorul** (corpusul Python): `trimesh` nu citește VRML, deci un al doilea cititor din biblioteca standard și numpy
+  (`triunghiuri_vrml`), scris din specificație; cubul are aceeași amprentă ca în STL, OBJ, 3MF și 3DS.
+- **Probele:** `model3d.vrml.test.ts` (transformările pe hârtie, `DEF` / `USE`, `Switch`, `LOD`, evantaiul, ce se sare,
+  refuzurile, plafoanele, gzip-ul, ușa aplicației), corpusul (`cub.wrl`, `tetra.wrz`, patru refuzate). Otrăvurile
+  `test/otravuri/20.1i-2.py`.
+
 ## Renumerotarea pe v44 (15.12.2026)
 
 La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.

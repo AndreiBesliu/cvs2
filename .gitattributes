@@ -24,3 +24,5 @@ test/fixtures/documente/** -text
 *.zip binary
 *.wasm binary
 test/ateliere/** -text
+*.wrl binary
+*.wrz binary

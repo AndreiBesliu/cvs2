@@ -14,7 +14,7 @@ export type MotivStl = 'format' | 'prea-mare' | 'fara-triunghiuri';
  */
 export type ModelCitit =
   | {
-    readonly ok: true; readonly T: Retea; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'obj' | '3mf' | '3ds';
+    readonly ok: true; readonly T: Retea; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'obj' | '3mf' | '3ds' | 'vrml';
     readonly sarite?: number; readonly unitate?: string;
   }
   | { readonly ok: false; readonly motiv: MotivStl; readonly triunghiuri?: number };

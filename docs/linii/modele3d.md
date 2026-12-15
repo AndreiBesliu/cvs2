@@ -221,3 +221,5 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   corpusul și martorul Python propriu; totalul +0,6 kB. Urmează VRML, apoi DXF 3D, apoi „Fă relief din model”.
   - **De ținut minte:** un format nou atinge `formatModel` (antetul, extensia), `esteModel` și `accept`, `cheieRefuzCitire`,
     textele `fel` și `refuz.format-*` în ambele limbi, `sfat` și unitatea, manualul și corpusul (`ALTE`, `REFUZATE`).
+- 15.12: **20.1↑i-2 gata pe `wip/20.1-formate`**: importul VRML 2.0 (și `.wrz`, gzip), cu corpusul și martorul Python propriu;
+  totalul +1,9 kB. **De ținut minte:** VRML spune metri, dar CAD-ul scrie mm: unitatea rămâne aleasă în fereastră.
