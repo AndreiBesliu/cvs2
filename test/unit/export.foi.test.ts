@@ -14,7 +14,7 @@ import { scrieZip } from '../../src/io/scrieZip.ts';
 import { documentNou, type Document } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
 import { MANDRINA_IMPLICITA, masinaColiziune } from '../../src/model/mandrina.ts';
-import { faraComentarii, foiIdentice, numeInArhiva } from '../../src/post/foi.ts';
+import { faraComentarii, faraComentariiOcteti, foiIdentice, numeInArhiva } from '../../src/post/foi.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { docDin, ID } from './ajutor-document.ts';
 
@@ -95,6 +95,20 @@ test('numele în arhivă: foaia după baza `cncvs2-<origine>`, cu -x<N> pentru f
 test('programul fără comentarii: parantezele și `;` până la capătul rândului pleacă, mișcările rămân', () => {
   assert.equal(faraComentarii('G21 (mm)' + String.fromCharCode(10) + '(r/r: dreptunghi)' + String.fromCharCode(10) + 'G1 X10 ; tăierea'),
     'G21 ' + String.fromCharCode(10) + String.fromCharCode(10) + 'G1 X10 ');
+});
+
+test('programul fără comentarii, pe octeți (felia 18.1↑h-14): exact ce dă textul, pe 2 000 de șiruri din `(`, `)`, `;`, capete de linie și litere (și cu diacritice)', () => {
+  const cod = new TextEncoder();
+  const ALFABET = ['(', ')', ';', '\n', 'G', '1', ' ', 'X', 'ă', '€', ')', '('];
+  let s = 7;
+  const r = (): number => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2 ** 32; };
+  for (let k = 0; k < 2000; k++) {
+    let t = '';
+    const n = Math.floor(r() * 40);
+    for (let i = 0; i < n; i++) t += ALFABET[Math.floor(r() * ALFABET.length)];
+    assert.deepEqual(faraComentariiOcteti(cod.encode(t)), cod.encode(faraComentarii(t)), JSON.stringify(t));
+  }
+  assert.deepEqual(faraComentariiOcteti(cod.encode('(a)G1 (b\nX1;c\n(d')), cod.encode('G1 (b\nX1\n(d'));
 });
 
 test('foile identice: grupurile în ordinea primei foi; o foaie fără semnătură nu intră', () => {

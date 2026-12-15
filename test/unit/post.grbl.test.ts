@@ -7,6 +7,7 @@ import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { exporta } from '../../src/post/export.ts';
 import { numar } from '../../src/post/numere.ts';
 import { posteaza } from '../../src/post/post.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const FOAIA = { latime: 140, inaltime: 100, grosime: 18 };
 const montaj = (origine: ColtOrigine, z0: 'sus' | 'jos' = 'sus'): Montaj => ({ foaie: FOAIA, origine, z0 });
@@ -22,7 +23,7 @@ const OPT = { asteptareAx: 3 };
 function text(p: Program, m: Montaj = montaj('stanga-jos')): string {
   const r = posteaza(p, m, GRBL_11, OPT);
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  return r.ok ? r.text : '';
+  return r.ok ? textProgram(r) : '';
 }
 
 test('numerele: 3 zecimale, punctul scris mereu, fără „-0.000”, fără NaN în program', () => {
@@ -106,7 +107,7 @@ test('garda de rază: un arc de 1 m cu raza de 15 m iese în segmente G1 sub 0,0
   assert.ok(r.ok, r.ok ? '' : r.motiv);
   if (!r.ok) return;
   assert.equal(r.aproximari, 1);
-  const puncte = [{ x: 0, y: 0 }, ...r.text.split('\n').filter((l) => l.startsWith('G1 X')).map((l) => {
+  const puncte = [{ x: 0, y: 0 }, ...textProgram(r).split('\n').filter((l) => l.startsWith('G1 X')).map((l) => {
     const m = /X(-?[\d.]+) Y(-?[\d.]+)/.exec(l);
     return { x: Number(m?.[1]), y: Number(m?.[2]) };
   })];
@@ -163,7 +164,7 @@ test('exportul: aceiași octeți la fiecare rulare, iar SHA-256 e cel calculat i
   const b = await exporta(p, montaj('stanga-jos'), GRBL_11, OPT);
   assert.ok(a.ok && b.ok);
   if (!a.ok || !b.ok) return;
-  assert.equal(a.exportat.text, b.exportat.text);
+  assert.equal(textProgram(a.exportat), textProgram(b.exportat));
   assert.equal(a.exportat.sha256, createHash('sha256').update(a.exportat.octeti).digest('hex'));
   assert.equal(a.exportat.extensie, 'nc');
 });
@@ -174,7 +175,7 @@ test('ieșirea confirmată: exact cele două linii ale contractului, după comen
   const r = posteaza(p, montaj('dreapta-sus'), GRBL_11, { ...OPT, iesireConfirmata: { stanga: 5, dreapta: 0, jos: 0.0004, sus: 1234.5675 } });
   assert.ok(r.ok, r.ok ? '' : r.motiv);
   if (!r.ok) return;
-  const cu = r.text.split('\n');
+  const cu = textProgram(r).split('\n');
   const i = cu.findIndex((l) => l.startsWith('(scula '));
   assert.equal(cu[i + 1], '(CONFIRMAT: freza iese din foaie)');
   assert.equal(cu[i + 2], '(iesire mm: st 5.000 dr 0.000 jos 0.000 sus 1234.568)');

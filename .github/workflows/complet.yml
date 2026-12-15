@@ -31,6 +31,9 @@ jobs:
         run: npm --prefix functions ci
       - name: Nivelul rapid
         run: npm run rapid
+        # Probele care rulează doar aici (ADR 0324, felia 18.1↑h-16): senderul pe 10 M și 20 M de linii, ~4 minute.
+        env:
+          CNCVS2_COMPLET: '1'
 
   # E2e-ul pe dist/, în Edge, în două felii (`--shard`, pe fișiere): proiectele `edge` și `edge-pwa`. Probele cu praguri de
   # timp (`edge-timp`) au jobul lor, mai jos. Local, `npm run e2e` le rulează pe toate, ca înainte.

@@ -18,6 +18,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { dezleagaDupa } from '../../src/model/jurnalCote.ts';
 import { cotaLungimeLa } from '../../src/model/coteLungime.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 /**
@@ -253,6 +254,6 @@ test('programul: o cotă de lungime nu se taie (aceiași octeți ca fără cote)
   assert.ok(u.ok && e0.ok);
   const e1 = await calculeazaExportul(u.doc, p);
   assert.ok(e1.ok);
-  assert.equal(e1.program.text, e0.program.text);
+  assert.equal(textProgram(e1.program), textProgram(e0.program));
   assert.deepEqual(e1.fisiere.map((x) => x.sha256), e0.fisiere.map((x) => x.sha256));
 });

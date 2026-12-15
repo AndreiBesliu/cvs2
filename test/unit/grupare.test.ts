@@ -19,6 +19,7 @@ import { comandaDegrupare, comandaGrupare } from '../../src/ui/actiuniDocumentCa
 import { dimensiuni, judeca, type GrilaOracol } from '../oracles/simulare.ts';
 import { distantaLaContur, inRegiune } from '../../src/geom/distanta.ts';
 import { chenarElement } from '../../src/model/forme.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 /**
  * Gruparea (ADR 0130), inversul degrupării: formele alese devin o piesă, cu un grup nou pe rădăcină, într-un singur pas al
@@ -65,7 +66,7 @@ function postat(d: Document): string {
   if (!j.ok) throw new Error(j.motiv);
   const r = posteaza(j.program, { foaie: STOC, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
   if (!r.ok) throw new Error('postul a refuzat programul');
-  return r.text;
+  return textProgram(r);
 }
 /** G-code-ul fără comentarii (ele poartă id-urile, care se schimbă): ce se taie. */
 const taiat = (d: Document): string => postat(d).split('\n').filter((l) => !l.startsWith('(')).join('\n');

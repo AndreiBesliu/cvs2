@@ -16,6 +16,7 @@ import { istoricNou, type Istoric } from '../../src/model/jurnal.ts';
 import { creeazaRegistru, ruleaza, stare } from '../../src/ui/actiuni.ts';
 import { ACTIUNI_DOCUMENT, type ContextDocument } from '../../src/ui/actiuniDocument.ts';
 import '../../src/ui/actiuniDocumentCalcul.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const R = creeazaRegistru(ACTIUNI_DOCUMENT, () => true);
 
@@ -248,7 +249,7 @@ test('exportul foii active: octet cu octet exportul unui document doar cu ea; o 
   const octeti = async (doc: Document): Promise<string> => {
     const r = await calculeazaExportul(doc, p);
     assert.ok(r.ok, r.ok ? '' : r.motiv);
-    return r.ok ? jsonCanonic([r.program.sha256, r.program.text, r.fisiere.map((f) => [f.nume, f.sha256])]) : '';
+    return r.ok ? jsonCanonic([r.program.sha256, textProgram(r.program), r.fisiere.map((f) => [f.nume, f.sha256])]) : '';
   };
   for (const f of d.foi) {
     const folosite = new Set(f.instante.map((i) => i.piesa));

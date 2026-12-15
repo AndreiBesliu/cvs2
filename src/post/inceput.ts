@@ -4,6 +4,7 @@
  * fișierului, nimic calculat din nou.
  */
 import type { Contract } from './contract.ts';
+import { primeleLinii } from './octeti.ts';
 
 /** Cel mult atâtea linii arată fereastra din începutul unui fișier (ADR 0292, 2a). */
 export const INCEPUT_MAXIM = 40;
@@ -51,4 +52,13 @@ export function inceputProgram(text: string, comentariu: Contract['comentariu'],
     if (TAIERE.test(cod(l, comentariu))) return { linii, taiere: true, restul: toate.length - linii.length };
   }
   return { linii, taiere: false, restul: toate.length - linii.length };
+}
+
+/**
+ * Începutul unui program scris, din octeții lui (ADR 0324, felia 18.1↑h-14): se decodează doar primele `maxim` linii, iar
+ * `restul` vine din numărul liniilor programului. Același rezultat ca `inceputProgram` pe textul întreg.
+ */
+export function inceputDinOcteti(p: { readonly octeti: Uint8Array; readonly linii: number }, comentariu: Contract['comentariu'], maxim = INCEPUT_MAXIM): Inceput {
+  const i = inceputProgram(primeleLinii(p.octeti, maxim), comentariu, maxim);
+  return { ...i, restul: p.linii - i.linii.length };
 }

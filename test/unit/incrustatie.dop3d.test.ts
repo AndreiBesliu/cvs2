@@ -13,6 +13,7 @@ import { suprafataPeScule } from '../oracles/incrustatie.ts';
 import { CAZURI_INCRUSTATIE } from '../oracles/incrustatie.cazuri.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentCaz } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Rec = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -91,7 +92,7 @@ test('relieful fiecărui dop: pe semifabricatul lui, celulă cu celulă ca oraco
     const r = await simuleazaRelief(p, fereastra);
     if (!r.ok) assert.fail(r.motiv);
     assert.equal(r.bloc, 1);
-    const o = suprafataPeScule(dop.program.text, fereastra, scule(dop.program.text));
+    const o = suprafataPeScule(textProgram(dop.program), fereastra, scule(textProgram(dop.program)));
     assert.deepEqual([o.nx, o.ny], [r.latime, r.inaltime], `dopul ${k + 1}: grila`);
     // Celulele plane ale oracolului (vecinii la 0,01 unii de alții): aceeași înălțime, ± 0,02; fundul, la grosimea dopului.
     const zo = (i: number, j: number): number => Math.max(o.z[j * o.nx + i]!, -s.grosimeMinima);

@@ -12,12 +12,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fluxNou, pas, refuzStart, type Eveniment, type Faza, type StareFlux } from '../../src/machine/flux.ts';
 import type { ProgramIncarcat } from '../../src/machine/program.ts';
+import { programDeLinii } from './ajutor-sender.ts';
 import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
 import type { CodControler, StareSesiune } from '../../src/machine/sesiune.ts';
 import type { CerereConfirmare } from '../../src/app/ConfirmareMasina.tsx';
 import { invelisMasina, pauzaPosibila, refuzPornire, reluarea, stareMasina, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
 
-const program = (n: number): ProgramIncarcat => ({ octeti: new Uint8Array(), sha256: 'ab'.repeat(32), linii: Array.from({ length: n }, (_, index) => ({ index, text: 'G1 X1', cost: 6, bariera: null })), wcs: 'G54' });
+const program = (n: number): ProgramIncarcat => programDeLinii(n, 'ab'.repeat(32));
 const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: { cadru: 'masina', valori: [1, 2, 3] }, wco: null, buffer: null, avans: null, turatie: null, override: null });
 
 function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {

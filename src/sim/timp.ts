@@ -20,12 +20,28 @@ export type Portiune = {
   readonly rapide: number;
 };
 
+/**
+ * Porțiunile estimării, pe câmpuri (ADR 0324, felia 18.1↑h-15): câte un `Float64Array` pentru secunde, pauze, tăiere și rapide,
+ * cu `length` porțiuni. Un program de milioane de mișcări, cu o limită pe mișcare, nu face milioane de obiecte. O porțiune ca
+ * obiect: `portiune(p, k)`.
+ */
+export type Portiuni = {
+  readonly length: number;
+  readonly secunde: Float64Array; readonly pauze: Float64Array; readonly taiere: Float64Array; readonly rapide: Float64Array;
+};
+
+/** Porțiunea `k` ca obiect; `undefined` în afara lor. */
+export function portiune(p: Portiuni, k: number): Portiune | undefined {
+  if (!(k >= 0 && k < p.length) || !Number.isInteger(k)) return undefined;
+  return { secunde: p.secunde[k]!, pauze: p.pauze[k]!, taiere: p.taiere[k]!, rapide: p.rapide[k]! };
+}
+
 export type EstimareTimp =
   | {
     readonly ok: true;
     readonly total: Portiune;
     /** O porțiune pe interval de linii: înaintea primei limite, apoi de la fiecare limită până la următoarea. */
-    readonly portiuni: readonly Portiune[];
+    readonly portiuni: Portiuni;
     /** Câte blocuri au intrat în planificator (cu segmentele arcelor; blocurile fără niciun pas, nu). */
     readonly blocuri: number;
     /** Câte linii ale programului cer un avans peste viteza maximă a mașinii pe direcția lor (tăiat de controler). */
@@ -70,9 +86,6 @@ type Bloc = {
 /** Modul de mișcare (grupul 1 din gcode.c): G0–G3, sau G80 (nicio mișcare). */
 type Miscare = 0 | 1 | 2 | 3 | 80;
 
-type Acumulator = { secunde: number; pauze: number; taiere: number; rapide: number };
-
-const gol = (): Acumulator => ({ secunde: 0, pauze: 0, taiere: 0, rapide: 0 });
 
 /**
  * Timpul unui bloc cu intrarea v0, ieșirea v1 și viteza nominală v (mm/s), accelerația a, lungimea L: trapez dacă
@@ -100,10 +113,10 @@ class Planificator {
   private readonly coada: Bloc[] = [];
   private intrare2 = 0;
   private readonly B: number;
-  private readonly portiuni: Acumulator[];
-  constructor(B: number, portiuni: Acumulator[]) {
+  private readonly secunde: Float64Array;
+  constructor(B: number, secunde: Float64Array) {
     this.B = B;
-    this.portiuni = portiuni;
+    this.secunde = secunde;
   }
 
   /** Bufferul e gol: următorul bloc pornește din repaus (`block_buffer_head == block_buffer_tail`). */
@@ -134,10 +147,44 @@ class Planificator {
     }
     const iesire2 = q.length === 1 ? 0 : Math.min(e2, this.intrare2 + 2 * b.acc * b.mm);
     const t = timpBloc(Math.sqrt(this.intrare2), Math.sqrt(iesire2), b.nominala, b.acc, b.mm);
-    const p = this.portiuni[b.portiune] as Acumulator;
-    p.secunde += t;
+    this.secunde[b.portiune] = this.secunde[b.portiune]! + t;
     this.intrare2 = iesire2;
     q.shift();
+  }
+}
+
+const DECODOR = new TextDecoder();
+
+/**
+ * Liniile programului, una câte una, exact ca `text.split('\n')` (și bucata de după ultimul capăt de linie, goală la un program
+ * care se termină cu el), fără tabloul lor (ADR 0324, felia 18.1↑h-15). Din octeți, fiecare linie se decodează singură.
+ */
+class Linii {
+  private pos = 0;
+  private gata = false;
+  private readonly program: string | Uint8Array;
+  constructor(program: string | Uint8Array) {
+    this.program = program;
+  }
+
+  urmatoarea(): string | null {
+    if (this.gata) return null;
+    const p = this.program;
+    if (typeof p === 'string') {
+      const i = p.indexOf('\n', this.pos);
+      if (i < 0) { this.gata = true; return p.slice(this.pos); }
+      const l = p.slice(this.pos, i);
+      this.pos = i + 1;
+      return l;
+    }
+    let i = p.indexOf(10, this.pos);
+    if (i < 0) { i = p.length; this.gata = true; }
+    const bucata = p.subarray(this.pos, i);
+    this.pos = i + 1;
+    for (let k = 0; k < bucata.length; k++) {
+      if (bucata[k]! > 0x7f) return DECODOR.decode(bucata);
+    }
+    return bucata.length === 0 ? '' : String.fromCharCode.apply(null, bucata as unknown as number[]);
   }
 }
 
@@ -145,7 +192,7 @@ class Planificator {
 const NUMAR = /^[+-]?(\d+\.?\d*|\.\d+)$/;
 
 /**
- * Estimarea programului `text` pe mașina `profil`. `limite`: liniile (numărate de la 0, crescător) unde începe câte o
+ * Estimarea programului (textul lui sau, din felia 18.1↑h-15, octeții scriși de post) pe mașina `profil`. `limite`: liniile (numărate de la 0, crescător) unde începe câte o
  * porțiune, de exemplu secțiunile postului; porțiunea 0 e tot ce vine înaintea primei limite.
  *
  * `opriri` (ADR 0084): programul trece prin senderul aplicației, care nu trimite liniile cu `M0`, `M1` sau `M6` (ADR 0080,
@@ -156,11 +203,11 @@ const NUMAR = /^[+-]?(\d+\.?\d*|\.\d+)$/;
  * un `G4 P0`, care a golit deja planificatorul, deci n-au timp; pauza pistonului e un `G4` obișnuit, numărat.
  */
 export function estimeazaTimp(
-  text: string, profil: ProfilMasina, limite: readonly number[] = [], plafonBlocuri = PLAFON_BLOCURI,
+  program: string | Uint8Array, profil: ProfilMasina, limite: readonly number[] = [], plafonBlocuri = PLAFON_BLOCURI,
   optiuni: { readonly opriri?: boolean; readonly banca?: readonly string[] } = {},
 ): EstimareTimp {
   try {
-    return estimeaza(text, profil, limite, plafonBlocuri, optiuni.opriri === true, new Set(optiuni.banca ?? []));
+    return estimeaza(program, profil, limite, plafonBlocuri, optiuni.opriri === true, new Set(optiuni.banca ?? []));
   } catch (e) {
     if (e instanceof EroareEstimare) return { ok: false, motiv: e.message, linie: e.linie };
     throw e;
@@ -168,7 +215,7 @@ export function estimeazaTimp(
 }
 
 function estimeaza(
-  text: string, profil: ProfilMasina, limite: readonly number[], plafonBlocuri: number, cuOpriri: boolean, banca: ReadonlySet<string>,
+  program: string | Uint8Array, profil: ProfilMasina, limite: readonly number[], plafonBlocuri: number, cuOpriri: boolean, banca: ReadonlySet<string>,
 ): EstimareTimp {
   const axe: AxaMasina[] = AXE.map((a) => {
     const x = profil.axe[a];
@@ -187,8 +234,10 @@ function estimeaza(
   const vMinJ2 = (fw.vitezaMinimaJonctiune / 60) ** 2;
   const avansMinim = fw.avansMinim / 60;
 
-  const acum: Acumulator[] = Array.from({ length: limite.length + 1 }, gol);
-  const plan = new Planificator(fw.blocuriPlanificator, acum);
+  // Porțiunile, pe câmpuri (felia 18.1↑h-15): aceleași adunări, în aceeași ordine, ca în obiectele de dinainte.
+  const nP = limite.length + 1;
+  const secP = new Float64Array(nP), pauP = new Float64Array(nP), taiP = new Float64Array(nP), rapP = new Float64Array(nP);
+  const plan = new Planificator(fw.blocuriPlanificator, secP);
   let blocuri = 0;
   let opriri = 0;
   const limitate = new Set<number>();
@@ -262,9 +311,8 @@ function estimeaza(
     if (blocuri > plafonBlocuri) {
       throw new EroareEstimare(linieCurenta, `programul trece de ${plafonBlocuri} de blocuri ale planificatorului (cu segmentele arcelor): estimarea ar bloca dialogul`);
     }
-    const p = acum[portiune] as Acumulator;
-    if (rapid) p.rapide += mm;
-    else p.taiere += mm;
+    if (rapid) rapP[portiune] = rapP[portiune]! + mm;
+    else taiP[portiune] = taiP[portiune]! + mm;
     plan.adauga({ mm, acc, nominala, intrareMaxima2, portiune });
   };
 
@@ -328,9 +376,11 @@ function estimeaza(
     plan.goleste();
   };
 
-  const linii = text.split('\n');
+  const linii = new Linii(program);
   let urmatoareaLimita = 0;
-  for (let n = 0; n < linii.length; n++) {
+  for (let n = 0; ; n++) {
+    const text = linii.urmatoarea();
+    if (text === null) break;
     while (urmatoareaLimita < limite.length && (limite[urmatoareaLimita] as number) <= n) {
       urmatoareaLimita++;
       portiune = urmatoareaLimita;
@@ -338,11 +388,11 @@ function estimeaza(
     const nr = n + 1;
     linieCurenta = nr;
     // Un cod al băncii: ieșirea se schimbă cu planificatorul gol, fără timp.
-    if (banca.size > 0 && banca.has((linii[n] as string).trim())) {
+    if (banca.size > 0 && banca.has(text.trim())) {
       sincronizeaza();
       continue;
     }
-    const cuvinte = cuvinteLinie(linii[n] as string, nr);
+    const cuvinte = cuvinteLinie(text, nr);
     if (cuvinte.length === 0) continue;
     // O barieră a senderului (M0, M1, M6): linia nu pleacă, programul așteaptă omul.
     if (cuOpriri && cuvinte.some(([l, v]) => l === 'M' && (v === 0 || v === 1 || v === 6))) {
@@ -442,9 +492,8 @@ function estimeaza(
       if (v.P === undefined || v.P < 0) throw new EroareEstimare(nr, 'G4 cere P, în secunde');
       sincronizeaza();
       const pauza = Math.ceil(v.P / fw.pasPauza - 1e-9) * fw.pasPauza;
-      const p = acum[portiune] as Acumulator;
-      p.pauze += pauza;
-      p.secunde += pauza;
+      pauP[portiune] = pauP[portiune]! + pauza;
+      secP[portiune] = secP[portiune]! + pauza;
     } else if (v.P !== undefined) {
       throw new EroareEstimare(nr, 'P fără G4');
     }
@@ -489,10 +538,14 @@ function estimeaza(
   }
   sincronizeaza();
 
-  const total = acum.reduce<Acumulator>((s, p) => ({
-    secunde: s.secunde + p.secunde, pauze: s.pauze + p.pauze, taiere: s.taiere + p.taiere, rapide: s.rapide + p.rapide,
-  }), gol());
-  return { ok: true, total, portiuni: acum, blocuri, liniiLimitate: limitate.size, opriri };
+  let secunde = 0, pauze = 0, taiere = 0, rapide = 0;
+  for (let k = 0; k < nP; k++) {
+    secunde += secP[k]!; pauze += pauP[k]!; taiere += taiP[k]!; rapide += rapP[k]!;
+  }
+  return {
+    ok: true, total: { secunde, pauze, taiere, rapide }, portiuni: { length: nP, secunde: secP, pauze: pauP, taiere: taiP, rapide: rapP },
+    blocuri, liniiLimitate: limitate.size, opriri,
+  };
 }
 
 /**

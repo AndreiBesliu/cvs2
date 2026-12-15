@@ -15,6 +15,7 @@ import { programDinDocument } from '../../src/cam/job.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { suprafataPeScule } from '../oracles/incrustatie.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const INC = { fel: 'v', joc: 0.5, fierastrau: 2, margine: 5, jurDop: 'fata' } as const;
@@ -131,7 +132,7 @@ test('locașul se grupează după aceeași cheie ca dopul: două incrustații cu
   const r = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
   assert.equal(r.dopuri.length, 2);
-  const text = r.program.text;
+  const text = textProgram(r.program);
   // Sculele bucăților, în ordine: cea de la pornire, apoi fiecare `T… M6` (T1 freza dreaptă Ø3, T2 V60 Ø6; regiunile își
   // schimbă freza fiecare, deci T1, T2, T1, T2).
   const m6 = [...text.matchAll(/^T(\d+) M6$/gm)].map((m) => Number(m[1]));

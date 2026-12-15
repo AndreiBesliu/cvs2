@@ -20,6 +20,7 @@ import { masoaraPotrivirea, type MasuraPotrivire } from '../oracles/incrustatie.
 import { CAZURI_INCRUSTATIE, type CazIncrustatie } from '../oracles/incrustatie.cazuri.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentCaz } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const TOL = 0.05;
 /** Cât poate coborî jocul măsurat sub creasta de pe hârtie din eșantionarea grilei și a simulării (mm). */
@@ -58,7 +59,7 @@ async function potrivire(c: CazIncrustatie): Promise<{ readonly m: MasuraPotrivi
   const r = await calculeazaExport(deschis(faraFund(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
   assert.equal(r.dopuri.length, 1, `${c.id}: un singur dop`);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   const m = masoaraPotrivirea(
     { text: locas, scule: scule(locas, c) }, { text: dop, scule: scule(dop, c) }, c.desen,
     { D: c.D, g: c.g, H: c.H, margine: c.margine, unghi: c.v.unghi, celula: CELULA, lat: Math.min(c.margine, c.H * tan(c) + 1) },
@@ -120,7 +121,7 @@ test('banda fără freza fundului plat: fundul benzii cu inelele V, decuparea cu
     decupare: true, grosimePlaca: placa, punti: { numar: 4, latime: 4, grosime: 1 }, freza: { numar: 3, nume: 'freza decupare', diametru: 3 },
   })), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   assert.deepEqual([...dop.matchAll(/^T(\d+) M6$/gm)].map((x) => x[1]), ['3'], 'dopul: freza V, apoi doar freza decupării');
   const t = tan(c);
   // Banda cea mai îngustă fără freza fundului: 2·H·t + Ø decupării + 2c = 2,309 + 3 + 1 = 6,309; semifabricatul, cu M + S·t + marginea.
@@ -146,7 +147,7 @@ test('banda fără freza fundului plat și fără freza decupării: refuzul spun
   // Fără decupare, banda se taie (doar cu freza V), cu placa „cel puțin”.
   const fara = await calculeazaExport(deschis(faraFund(c, { decupare: false, grosimePlaca: 6, punti: { numar: 4, latime: 4, grosime: 1 } })), { origine: 'stanga-jos', z0: 'sus' });
   if (!fara.ok) assert.fail(fara.motiv);
-  assert.doesNotMatch(fara.dopuri[0]!.program.text, /^T\d+ M6$/m);
+  assert.doesNotMatch(textProgram(fara.dopuri[0]!.program), /^T\d+ M6$/m);
 });
 
 test('peste 400 de inele într-o regiune: refuzul, cu sfatul (o freză dreaptă sau un joc mai mare)', async () => {

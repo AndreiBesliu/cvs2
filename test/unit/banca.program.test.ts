@@ -20,6 +20,7 @@ import { campNou, compacteaza, valoare } from '../../src/sim/camp.ts';
 import { ruleaza } from '../../src/sim/nucleu.ts';
 import { pregatesteProgram } from '../../src/sim/program.ts';
 import { judecaProgramBanca } from '../oracles/banca.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const XS = [50, 82, 114, 146, 178];
@@ -68,9 +69,9 @@ test('cinci găuri la 32 cu o bancă de cinci: o coborâre, întâi; gaura Ø8 r
   const t = posteaza(r.program, MONTAJ, GRBLHAL, { asteptareAx: 3 });
   assert.ok(t.ok, t.ok ? '' : t.motiv);
   if (!t.ok) return;
-  assert.equal(judecaProgramBanca(t.text, BANCA.burghie, GAURI, BANCA.pauza), null);
+  assert.equal(judecaProgramBanca(textProgram(t), BANCA.burghie, GAURI, BANCA.pauza), null);
   // Axul pornește abia după bancă, înaintea frezei.
-  const linii = t.text.split('\n');
+  const linii = textProgram(t).split('\n');
   assert.ok(linii.indexOf('M11') < linii.indexOf('M3 S18000') && linii.indexOf('M3 S18000') > linii.lastIndexOf('M65 P5'));
 });
 
@@ -118,7 +119,7 @@ test('oracolul băncii prinde ce trebuie (martorii): fără G4 P0, mutare cu bur
   if (!r.ok) assert.fail(r.motiv);
   const t = posteaza(r.program, MONTAJ, GRBLHAL, { asteptareAx: 3 });
   if (!t.ok) assert.fail(t.motiv);
-  const bun = t.text;
+  const bun = textProgram(t);
   const judeca = (text: string): string | null => judecaProgramBanca(text, BANCA.burghie, GAURI, BANCA.pauza);
   assert.match(judeca(bun.replace('G4 P0.000\nM64 P1', 'M64 P1')) ?? '', /fără G4 P0/);
   assert.match(judeca(bun.replace('M64 P1\n', 'M64 P1\nG0 X51.000\n')) ?? '', /XY cu burghiele jos/);

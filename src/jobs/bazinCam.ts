@@ -24,7 +24,7 @@ import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
 import type { OptiuniVerificare } from '../model/verificare.ts';
 import type { RaspunsCalcul } from './calculCam.ts';
 import type { ProgramImpachetat } from './impachetare.ts';
-import { transferabileProgram } from './impachetare.ts';
+import { transferabileImpachetare } from './impachetare.ts';
 import type { CerereCam, CerereNeajuns, MesajCam, ParametriExport, RaspunsCotePlan, RaspunsExport, RaspunsMesajCam, RaspunsPotrivire, RaspunsSimulare, RaspunsTraseu } from './protocolCam.ts';
 import { spuneCalculul } from './observatorCalcul.ts';
 import type { RezumatJob } from './rezumat.ts';
@@ -243,9 +243,13 @@ export function potrivireInBazin(document: Document, dop: number, o: OptiuniCam 
   return cuCote({ fel: 'potrivire', document, dop, ...(reliefuri ? { reliefuri } : {}) }, o) as Promise<RaspunsPotrivire>;
 }
 
-/** Timpul unui program deja calculat; programul împachetat se transferă (cel dat nu mai e folosibil după apel). */
+/**
+ * Timpul unui program deja calculat. Se transferă doar tablourile făcute de împachetare (după apel, cel împachetat nu mai e
+ * folosibil); blocurile de tăieri pleacă prin copie, fiindcă sunt ale programului din care s-a împachetat, folosit mai departe
+ * de aplicație (felia 18.1↑h-18).
+ */
 export function timpInBazin(program: ProgramImpachetat, foaie: Montaj['foaie'], setari: string | undefined, o: OptiuniCam = {}): Promise<RezumatJob> {
-  return calculeaza({ fel: 'timp', program, foaie, setari }, transferabileProgram(program), o) as Promise<RezumatJob>;
+  return calculeaza({ fel: 'timp', program, foaie, setari }, transferabileImpachetare(program), o) as Promise<RezumatJob>;
 }
 
 /** Verificarea vectorilor (ADR 0124): problemele contururilor foii (sau ale formelor alese), cu ce se poate repara din ele. */
