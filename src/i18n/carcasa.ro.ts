@@ -548,6 +548,7 @@ export const roCarcasa = {
   'prop.relief.masura.cm3': '{cm3} cm³',
   'prop.relief.masura.g': '{g} g',
   'prop.relief.masura.kg': '{kg} kg',
+  'prop.relief.masura.felie': 'Felia de la {jos} la {sus} mm a modelului: se măsoară doar lemnul ei, cum îl taie lucrarea.',
   'prop.relief.masura.fata.varf': 'Piesa e partea de deasupra planului zero; fața plăcii e la vârful reliefului.',
   'prop.relief.masura.fata.plan': 'Piesa e partea de deasupra planului zero; fața plăcii e la {mm} mm deasupra lui (planul zero al finisării).',
   'prop.relief.masura.strat': 'Stratul e măsurat singur: golul lui e planul zero.',

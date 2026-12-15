@@ -3,7 +3,8 @@
  * aria suprafeței, volumul piesei (deasupra planului zero, tăiat la fața plăcii), lemnul scos și greutatea, pentru relieful
  * întreg (compusul straturilor vizibile) sau pentru un strat vizibil, singur. Socotite în workerul reliefului; fața plăcii la
  * vârful reliefului, ori la planul zero al finisării (sau al degroșării) lui. Densitatea vine din materialul foii, după nume
- * (`densitateDinMaterial`), ori se scrie, ținută în browser pentru acel material (`densitateTinuta.ts`).
+ * (`densitateDinMaterial`), ori se scrie, ținută în browser pentru acel material (`densitateTinuta.ts`). Pe o felie (felia
+ * 21.C↑c-5), măsura e a ferestrei ei, ca lucrarea, iar panoul spune felia.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
@@ -29,7 +30,9 @@ type Props = {
 type Rezultat = { readonly relief: MasuraRelief; readonly straturi: readonly MasuraRelief[] };
 type Stare = { readonly cheie: string; readonly r: Rezultat | null | 'eroare' };
 
-function formate(limba: Limba): { readonly arie: (x: number) => string; readonly cm3: (x: number) => string; readonly gr: (x: number) => string } {
+function formate(limba: Limba): {
+  readonly arie: (x: number) => string; readonly cm3: (x: number) => string; readonly gr: (x: number) => string; readonly mm: (x: number) => string;
+} {
   const loc = limba === 'ro' ? 'ro-RO' : 'en-GB';
   const f1 = new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const f2 = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -37,6 +40,7 @@ function formate(limba: Limba): { readonly arie: (x: number) => string; readonly
     arie: (x) => t('prop.relief.masura.mm2', { mm2: f1.format(x) }),
     cm3: (x) => t('prop.relief.masura.cm3', { cm3: f2.format(x / 1000) }),
     gr: (x) => (x < 1000 ? t('prop.relief.masura.g', { g: f1.format(x) }) : t('prop.relief.masura.kg', { kg: f2.format(x / 1000) })),
+    mm: (x) => f2.format(x),
   };
 }
 
@@ -120,6 +124,11 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
           {rand(t('prop.relief.masura.scos'), fmt.cm3(m.lemnScos), 'relief-masura-scos')}
           {rand(t('prop.relief.masura.greutate'), densitate === null ? '—' : fmt.gr(greutateGrame(m.volumPiesa, densitate)), 'relief-masura-greutate')}
         </dl>
+      )}
+      {m && f.felie && (
+        <p className="prop-nota-piesa" data-testid="relief-masura-felie">
+          {t('prop.relief.masura.felie', { jos: fmt.mm(f.felie.jos), sus: fmt.mm(f.felie.sus) })}
+        </p>
       )}
       {m && (
         <p className="prop-nota-piesa" data-testid="relief-masura-fata">

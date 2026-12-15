@@ -1294,7 +1294,9 @@ face, over the whole relief rectangle. The sheet face is at the top of the relie
 plane, that many mm above it; anything above the face is cut there, and the panel says so. **Weight** is the piece volume times
 the **Density**: from the sheet material, by name (MDF, particleboard, pine, spruce, lime, beech, oak, walnut, acrylic), or typed
 by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. Real wood
-differs from the listed values by up to 15 %, so the weight is an estimate. Nothing here changes the project or what is cut.
+differs from the listed values by up to 15 %, so the weight is an estimate. On a slice (from **Cut into slices…**), only the
+slice is measured, as the job cuts it: the area is that of its footprint, and the volume and wood removed are those between its
+bottom and its face; the panel says which slice it is. Nothing here changes the project or what is cut.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

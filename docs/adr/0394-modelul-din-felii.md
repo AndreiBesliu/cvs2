@@ -133,7 +133,7 @@ copiate.
 | 21.C↑h-3 | Culoarul ține banda frezei, nu ia alt profil al aceluiași contur drept insulă și se spune când se oprește (recenzia reparațiilor, 3–5) |
 | 21.C↑h-4 | Toleranța opririi în fantă, de un pas, și banda din frezele finisării (recenzia lui 21.C↑h-2 și 21.C↑h-3) |
 | 21.C↑i | Discul urechii care ajunge pe altă insulă a feliei: exportul spune insula și lemnul rămas peste model (cel mult N mm, din program); programul, octet cu octet |
-| 21.C↑c-5 | Rămas: suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul intră în `main` |
+| 21.C↑c-5 | Suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul a intrat în `main`; gata pe 15.12 |
 
 ### Implementarea
 
@@ -375,6 +375,22 @@ copiate.
     programului luată pe codul de dinainte, doi martori). Otrăvurile `21.C-i.py`: 9 / 10, plus martorul; I01 (măsurat și pe
     degroșare) e practic echivalentă: lemnul degroșării ridicate e cel mult cel al finisării, plus o fâșie cât adaosul pe care
     finisarea o taie.
+- **21.C↑c-5** (15.12, la cuvântul sesiunii principale, după unirea 256): măsura reliefului pe felie. Blocul „Suprafața, volumul
+  și greutatea” din panou (ADR 0325 §7) măsura pe o felie modelul întreg, cu fața la vârful lui: pe cupola de 54 din trei foi
+  de 18, fiecare felie avea volumul cupolei întregi.
+  - **Ce se măsoară acum:** pe o felie, valorile sunt z′ = `fereastraFelie` (aceeași funcție ca lucrarea), iar celulele pline
+    sunt urma feliei, z ≥ jos + `EPS_FELIE`, cum o desenează conturul ei (`masuraReliefFelie`, `src/relief/masura.ts`, în
+    workerul reliefului, cererea `masura` cu `felie`). Fața plăcii e la vârful ferestrei, ori la planul zero al finisării
+    feliei (fundul ei, §2): volumul, suprafața și lemnul scos sunt ale feliei; lemnul scos, pe toată grila, ca înainte. Un strat
+    măsurat singur trece prin aceeași fereastră. Panoul spune felia. **`EPS_FELIE` stă acum lângă fereastră**
+    (`src/model/fereastraFelie.ts`, reexportat din `src/cam/felii.ts`): workerul reliefului îl ia fără conturul feliei.
+  - **Fără felie, aceleași numere, octet cu octet** (`relief.masura.test.ts`, neschimbat, și martorul din proba nouă).
+  - **Proba întâi** (`relief.masura.felie.test.ts`): pe hârtie, celulele din jurul ferestrei (golul, fundul, jos + ε / 2, jos + 2ε,
+    peste fereastră) și placa plată; pe cupola Ø40 × 54 din planul feliilor de 18, suma volumelor și a lemnului scos ale celor
+    trei felii e a modelului întreg tăiat la vârf, iar aria fiecărei felii e urma ei; în worker, felia și straturile ei.
+    În browser (`felii.spec.ts`, relieful cu jumătatea albă la 5 mm, în felii de 2 mm): felia de jos are 1 024 mm² și 2,05 cm³
+    (relieful întreg: 2 048 mm² și 5,12 cm³), felia de sus 1,02 cm³.
+  - Programul, documentul și serverul, neatinse. Otrăvurile `21.C-c5.py` (rezultatul, în fișa etapei 3).
 
 ## Întrebările (cu recomandarea în față)
 
