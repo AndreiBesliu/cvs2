@@ -65,7 +65,7 @@ o('I29', D, "  for (const r of reliefuri) { const d = desene.get(r.imagine); if 
 o('I30', D, "sursa: `relief:${d?.cheie ?? r.imagine}`,", "sursa: `relief:${r.imagine}`,", 'unit', 'sursa imaginii nu e a desenului arătat')
 o('I31', D, "    for (const r of reliefuri) if (!harta.has(r.imagine)) m.set(r.imagine, r);", "    for (const r of reliefuri) if (!harta.has(r.cheie)) m.set(r.imagine, r);", 'e2e',
   'o hartă nouă nu se mai calculează')
-o('I32', K, "straturi, ...(harta ? { harta } : {}) }, { transfera: true });", "straturi }, { transfera: true });", 'e2e', 'harta nu ajunge în worker')
+o('I32', K, "straturi, ...(harta ? { harta } : {}), ...felieCerere(f) };", "straturi, ...felieCerere(f) };", 'e2e', 'harta nu ajunge în worker')
 o('I33', T, "    localStorage.setItem(CHEIE, JSON.stringify({ v: 1, harta: nou.harta, prag: nou.prag }));", "    void CHEIE;", 'e2e',
   'vederea nu se ține după reîncărcare')
 o('I34', P, "  const prag = vedere.prag === 'freza' ? dinFreza : vedere.prag === 'fara' ? null : vedere.prag;",

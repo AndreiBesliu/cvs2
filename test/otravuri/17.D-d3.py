@@ -19,7 +19,7 @@ G = 'test/placi/placa-17/felii.ts'
 
 o('P00', G, 'export const PAS_FELII = 0.25;', 'const NEFOLOSIT_P = 1;\nexport const PAS_FELII = 0.25;', 'u', 'martorul (trebuie să scape)')
 o('P01', FZ, '    const prag = (k - 0.5) * pas;', '    const prag = k * pas;', 'u', 'pragul la capătul pasului')
-o('P02', FZ, '    const t = (prag - a) / (b - a);', '    const t = 0.5;', 'u', 'vârful la mijlocul laturii')
+o('P02', FZ, '    const t = a === -Infinity || b === -Infinity ? 0.5 : (prag - a) / (b - a);', '    const t = 0.5;', 'u', 'vârful la mijlocul laturii')
 o('P03', RE, '  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);',
   '  const dz = planZero !== undefined ? -planZero : 0;', 'u', 'fără planul zero, vârful reliefului nu mai e la față')
 o('P04', V, "    if (s === 'GRAVARE') rez.push(...felii);", "    if (s === 'TAIERE') rez.push(...felii);", 'u', 'feliile după tăiere')

@@ -14,6 +14,8 @@
  * - **Verificarea pe coloană:** suma nu e niciodată negativă și revine la 0 sub ultima trecere; altfel se încearcă cu semnele
  *   întoarse (o rețea cu normalele înăuntru); altfel coloana e nejudecată (`NEJUDECAT`).
  * - **Aerul:** lungimea în care suma e 0, de la cea mai înaltă trecere până la baza modelului (Z = 0 după așezare).
+ * - **Pe o felie** (ADR 0394 §4, felia 21.C↑c-4): placa feliei ține doar Z din fereastra [jos, sus], deci aerul e doar cel din
+ *   ea; o coloană fără trecere sau nejudecată rămâne la fel. Fără fereastră, aerul de până acum, bit cu bit.
  *
  * Fără stare, pe benzi de rânduri, ca `campBanda`: aceeași celulă, aceeași așezare, aceeași origine, deci aceeași grilă. Doar
  * `orient2d` (aritmetică exactă) și + − × ÷, deci aceeași valoare în Node și în browser.
@@ -21,6 +23,7 @@
 import { orient2d } from 'robust-predicates';
 import { cutieAsezata, pregateste, punctAsezat, type Asezare3D, type AsezarePregatita } from './asezare.ts';
 import { grilaModel } from './camp.ts';
+import type { FereastraFelie } from '../model/fereastraFelie.ts';
 
 /** Valoarea unei coloane care nu se închide (rețea deschisă, normale amestecate). */
 export const NEJUDECAT = -1;
@@ -66,28 +69,34 @@ class Treceri {
 
 const A = new Float64Array(9);
 
+/** Cât din [a, b] (a ≤ b) cade în fereastra `f`; fără fereastră, b − a, cu aceeași scădere ca înainte. */
+function lungime(a: number, b: number, f: FereastraFelie | undefined): number {
+  return f ? Math.max(0, Math.min(b, f.sus) - Math.max(a, f.jos)) : b - a;
+}
+
 /**
  * Aerul coloanei, din trecerile ei (cotele `z`, semnele `s`, ordonate de sus în jos, cu intrările întâi la aceeași cotă) și semnul
- * `semn` (1 sau −1); `null` dacă înfășurarea iese negativă sau nu revine la 0.
+ * `semn` (1 sau −1); `null` dacă înfășurarea iese negativă sau nu revine la 0. Cu fereastra `f` a unei felii, doar aerul din ea.
  */
-function aerColoana(z: ArrayLike<number>, s: ArrayLike<number>, n: number, semn: number): number | null {
+function aerColoana(z: ArrayLike<number>, s: ArrayLike<number>, n: number, semn: number, f?: FereastraFelie): number | null {
   let w = 0, aer = 0;
   for (let k = 0; k < n; k++) {
-    if (k > 0 && w === 0) aer += z[k - 1]! - z[k]!;
+    if (k > 0 && w === 0) aer += lungime(z[k]!, z[k - 1]!, f);
     w += semn * s[k]!;
     if (w < 0) return null;
   }
   if (w !== 0) return null;
-  return aer + Math.max(0, z[n - 1]!);
+  return aer + (z[n - 1]! > 0 ? lungime(0, z[n - 1]!, f) : 0);
 }
 
 /**
  * Rândurile [j0, j1) ale ascunsului (`v[(j − j0) · nx + i]`, j în sus), la celula `c`, cu originea `origine` (colțul de jos al
  * cutiei așezate, ca la `campBanda`): NaN unde linia prin centru nu atinge rețeaua, `NEJUDECAT` unde coloana nu se închide,
- * altfel aerul (mm).
+ * altfel aerul (mm); cu fereastra `felie` (Z ca în câmp), doar aerul din ea.
  */
 export function ascunseBanda(
   T: Float32Array, p: AsezarePregatita, origine: readonly [number, number, number], c: number, nx: number, j0: number, j1: number,
+  felie?: FereastraFelie,
 ): Float32Array<ArrayBuffer> {
   const tr = new Treceri(), ox = origine[0], oy = origine[1], oz = origine[2];
   for (let o = 0; o < T.length; o += 9) {
@@ -138,16 +147,16 @@ export function ascunseBanda(
       while (u > 0 && (zs[u - 1]! < z || (zs[u - 1]! === z && ss[u - 1]! < s))) { zs[u] = zs[u - 1]!; ss[u] = ss[u - 1]!; u--; }
       zs[u] = z; ss[u] = s;
     }
-    const aer = aerColoana(zs, ss, m, 1) ?? aerColoana(zs, ss, m, -1);
+    const aer = aerColoana(zs, ss, m, 1, felie) ?? aerColoana(zs, ss, m, -1, felie);
     v[k] = aer === null ? NEJUDECAT : aer;
   }
   return v;
 }
 
-/** Ascunsul întreg al unei rețele (rețele mici și probe; cele mari se cer pe benzi, în workerul modelului). */
-export function ascunse(T: Float32Array, a: Asezare3D, c: number): { readonly nx: number; readonly ny: number; readonly v: Float32Array<ArrayBuffer> } {
+/** Ascunsul întreg al unei rețele (rețele mici și probe; cele mari se cer pe benzi, în workerul modelului); pe o felie, din fereastra ei. */
+export function ascunse(T: Float32Array, a: Asezare3D, c: number, felie?: FereastraFelie): { readonly nx: number; readonly ny: number; readonly v: Float32Array<ArrayBuffer> } {
   const p = pregateste(a), cutie = cutieAsezata(T, p), g = grilaModel(cutie.marime, c);
-  return { ...g, v: ascunseBanda(T, p, cutie.min, c, g.nx, 0, g.ny) };
+  return { ...g, v: ascunseBanda(T, p, cutie.min, c, g.nx, 0, g.ny, felie) };
 }
 
 /** Numerele ascunsului: aria (mm²) și volumul (mm³) celulelor cu aer peste prag, celulele nejudecate (scara s a elementului). */

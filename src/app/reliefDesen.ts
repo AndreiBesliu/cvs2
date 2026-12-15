@@ -29,7 +29,9 @@ export type ReliefPeFoaie = {
 
 /** Cheia desenului unui relief: grila și straturile (modul, vizibilitatea, harta), în ordine. */
 export function cheieDesen(f: FormaRelief): string {
-  return JSON.stringify([f.nx, f.ny, f.celula, f.straturi.map((s) => [s.mod, s.vizibil, s.dale])]);
+  const grila = [f.nx, f.ny, f.celula, f.straturi.map((s) => [s.mod, s.vizibil, s.dale])];
+  // O felie (ADR 0394 §4, felia 21.C↑c-3) se desenează pe fereastra ei: altă felie, alt desen.
+  return JSON.stringify(f.felie ? [...grila, [f.felie.jos, f.felie.sus]] : grila);
 }
 
 /**
