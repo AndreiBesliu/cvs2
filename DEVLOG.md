@@ -21338,3 +21338,11 @@ zonelor făcută din abonamentul ei (decizia owner-ului din 14.12 seara). **Star
   „Relief 3D”, rolul personalizat. Probele întâi; otrăvurile `20.1f-6.py` 15 / 16 (Z01 practic echivalentă).
 - Rămân, la renumerotarea pe v45: corpusul de aur, ciocnirea migrării, „versiunea mai nouă” 44 în probe, numele v43. Abaterile
   din f-4 și f-5 (hașura, zona „contur” pe planșă, feliile laserului) sunt în ADR.
+
+## 2026-12-15 — Linia „3D din modele”: 20.1↑f-7, a doua recenzie a zonelor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12, 07:52 („Le faci acum, pe `wip/20.1-modele3d`, câte un commit, cu proba întâi
+și otrăvurile”). **Started:** 15.12, 07:55. **Completed:** 15.12, 08:40.
+
+- Rolul personalizat păstrează zona piesei și se recunoaște pe ea; degruparea, motivul `motiv.degrupare-zona-forma`.
+- Otrăvurile Z17–Z19 prinse; probele atinse, 274 / 274.

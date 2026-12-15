@@ -639,6 +639,15 @@ Gata pe 14.12.2026, după recenzia zonelor (patru greșeli importante, reproduse
 - **La renumerotarea pe v45** (după v43 și v44 în `main`): corpusul de aur cu un commit de după unire, ciocnirea migrării pe un
   v44, „versiunea mai nouă” scrisă ca 44 în probe și numele care se ciocnesc cu v43 al frezelor, cum le-a listat recenzia.
 
+## Implementarea (20.1↑f-7): a doua recenzie a zonelor
+
+Gata pe 15.12.2026, după recenzia lui 20.1↑f-6 (un lucru important și un mărunțiș). **Rolul personalizat aplicat pe o piesă
+cu zonă îi ștergea zona**: operațiile se construiau doar din șablon, deci finisarea mergea pe tot relieful, fără avertisment;
+iar cheia rolului ținea zona, așa că rolul nu se mai recunoștea pe piesă. Acum operația nouă ia zona operației de același fel
+a piesei (întâi cu același id), ca rolul de bază, iar cheia scoate zona. Degruparea are motivul ei pentru un dreptunghi care
+n-ar mai fi dreptunghi după copil (`motiv.degrupare-zona-forma`). Probele întâi, roșii pe codul dinainte; otrăvurile Z17–Z19
+în `20.1f-6.py`, toate prinse (Z18 după proba cheii).
+
 ## Implementarea (20.1↑g): „Relief 3D” și pe modele
 
 Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea

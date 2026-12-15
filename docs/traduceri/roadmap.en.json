@@ -2877,6 +2877,10 @@
       "ro": "Înclinarea cu arcele făcute curbe",
       "en": "Skewing with the arcs made into curves"
     },
+    "5ca6e0964c1c098b": {
+      "ro": "**A doua recenzie a zonelor** (ADR 0350, „Implementarea (20.1↑f-7)”; la cererea sesiunii principale, după recenzia lui f-6): rolul personalizat aplicat pe o piesă cu zonă îi păstrează zona și se recunoaște pe ea; degruparea are motivul ei pentru un dreptunghi care n-ar mai fi dreptunghi. Probele întâi; otrăvurile Z17–Z19 (`20.1f-6.py`) prinse.",
+      "en": "**The second zones review** (ADR 0350, “Implementation (20.1↑f-7)”; at the main session’s request, after the f-6 review): a custom role applied to a piece with a zone keeps the zone and is recognised on it; ungrouping has its own reason for a rectangle that would no longer be a rectangle. Tests first; poisons Z17–Z19 (`20.1f-6.py`) caught."
+    },
     "5ccd610488c053f3": {
       "ro": "**Perna pe rândul teșirii din fereastra exportului** (ADR 0306 §4, „Implementarea (16.B↑e-6)”; după 16.B↑e-5). Grupul „Perna”, înaintea peretelui: fără / ridicată / adâncită, înălțimea și, la ridicată, lățimea benzii; o bandă sub freză oprește Exportă, cu motivul în grup. Exportă îmbină perna rândului în cea din document (fără schimbare, octet cu octet; „fără” o scoate). Probele, întâi (`export.perna.test.ts`, roșie; `export.perna.spec.ts`; privirea). Otrăvurile: `16.B-e6.py`, 12 / 12 (W03 echivalentă, scoasă cu ramura moartă). Documentul neatins.",
       "en": "**The pillow on the chamfer row of the export window** (ADR 0306 §4, “Implementation (16.B↑e-6)”; after 16.B↑e-5). The “Pillow” group, before the wall: none / raised / sunk, the height and, when raised, the band width; a band narrower than the bit stops Export, with the reason in the group. Export merges the row's pillow into the document's (unchanged, byte for byte; “none” removes it). The probes, first (`export.perna.test.ts`, red; `export.perna.spec.ts`; the look). The poisons: `16.B-e6.py`, 12 / 12 (W03 equivalent, removed with the dead branch). The document untouched."
@@ -7028,6 +7032,10 @@
     "ea0986b31ece9b65": {
       "ro": "**Senderul, postul cu contracte, observabilitatea**, primul live",
       "en": "**The sender, the post with contracts, observability**, the first live"
+    },
+    "ea36d111ca9cf5a9": {
+      "ro": "A doua recenzie a zonelor",
+      "en": "The second zones review"
     },
     "ea708309a105a12f": {
       "ro": "**Profilul desenat în simulare și în documentul v32** (ADR 0304, propus, „Implementarea (16.A↑f-1)”; pe `wip/16.A-freze-e`, peste e-6; fără mașină: lucrarea îl refuză). Forma `{ tip: 'profil', puncte }` (linie frântă de la (0, 0) la (Ø / 2, h), r strict crescător, h nedescrescător, 2–200 de puncte) în IR și în nucleu: pe linia înclinată, fiecare bucată e convexă, cu minimul în formă închisă; elicea cu profilul, refuzată. Documentul v32: ușa, migrarea v31 → v32 (doar numărul; un v31 cu profil, refuzat), oracolul documentului și cazurile pe hârtie, corpusul de aur (o canelură cu „Rotunjire 8”). Lucrarea refuză profilul pe orice operație și freză, cu motiv; fereastra exportului nu-i face rând. Probele: nucleul față de oracolul simulării (trei profiluri × opt feluri de mutări, 12 la întâmplare; V-ul, plata și V-ul cu vârf plat pe hârtie), ușa și oracolul v32, refuzul lucrării. Nimic pe server; programul fără profil, octet cu octet.",
