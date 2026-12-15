@@ -232,3 +232,38 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** relieful și modelul taie la fel pe aceeași grilă și matrice, deci o formă se poate schimba în cealaltă
     pe nod fără să atingă operațiile; dalele rotunjesc cu cel mult (M − m) / 131 068 pe dală.
 
+- 15.12: **20.1↑k, proba pe programul tăiat**: scara nodului s ≠ 1 dădea alte înălțimi (reparată: valorile și felia înmulțite cu
+  s la conversie, `src/model3d/inRelief.ts`; `cb9eccce`, otrăvurile 13 / 13). Apoi proba de program a găsit că relieful e citit
+  interpolat biliniar (`campPeCelula`, cu diviziunea q), iar modelul pe celulă, ca maximul rețelei peste celulă (`campDat`).
+  Pe semisferă, la celula 0,25: 53 884 din 230 400 de subcelule sub câmpul conservativ al modelului, cel mult 1,05 mm, pe
+  pereți și la marginea modelului. Dilatarea 3 × 3 ar fi dat 0 sub, dar până la 3,9 mm în plus pe pereți. Owner-ul a ales
+  „Exact, cu câmp nou (v47)”. **Felia nu e unită:** fără câmp, relieful convertit poate tăia sub model.
+
+## Predarea (15.12, seara)
+
+Owner-ul a unit liniile „3D din modele”, reliefului și frezelor într-o singură linie, „3D”, lucrată de sesiunea principală.
+
+- **Ramuri:** `wip/20.1-relief-din-model` (20.1↑k, `cb9eccce`, porțile nerulate pe codul ăsta: CI-ul anulat, fiindcă taie sub
+  model) și `wip/20.1-v47` (`b1f83cc4`, WIP, peste `cb9eccce`): schema v47 (`conservativ?: true` pe `StratRelief`), migrarea
+  care refuză un v46 cu câmpul, oracolul și cazurile, probele curente pe 47, citirea pe celulă în `reliefElement.ts` când toate
+  straturile vizibile au câmpul (golul = celulele NaN pe toate), `cuStratCopt` care scoate câmpul, proba pe programul tăiat
+  (`test/unit/model3d.inRelief.program.test.ts`, 8 / 8 local: aceleași mutări, la s = 0,5 / 1 / 2, cu oglindă, felie, zonă
+  `contur` și nivel). Corpusul de aur v47: patch-ul în `docs/linii/v47-wip/corpus-v47.patch` (rândul `ISTORIE` cere hash-ul
+  commit-ului schemei).
+- **Rămase pentru v47, cu acordul liniei reliefului (15.12):**
+  - amestecul de straturi cu și fără câmp: **refuz cu motiv** (straturile fără câmp numite), în lucrare și în panou, spus și
+    când se adaugă un strat; dilatarea doar pe `aduna` / `inalt`, mai târziu, dacă owner-ul cere amestecuri;
+  - **cuantizarea în sus** pentru straturile cu câmp (`ceil`, plafonat la `CODURI`), doar la conversie, cu proba „dalele citite ≥
+    valorile date”; altfel „exact” e exact până la (M − m) / 131 068;
+  - **o singură funcție care decide citirea**, chemată și de „prea îngustul” pe reliefuri (cererea `maxim` din `calculRelief.ts`)
+    și de zone; feliile laserului trec deja prin `reliefElement`;
+  - ADR-ul: ce citește CAM-ul; orice operație coace stratul și scoate câmpul (ochiul, numele, modul, ordinea îl păstrează);
+    mutarea, rotirea, oglindirea îl păstrează; după scalarea nodului relieful nu mai e „modelul scalat” (Z nu se scalează), dar
+    citirea rămâne exactă; măsura, analiza și desenul citesc suprafața interpolată; exportul PNG pe 16 biți pierde câmpul (ori
+    îl pune în blocul `cncvs2-relief`); un relief fără câmp taie octet cu octet ca azi (corpusul, aurul plăcii 18).
+  - otrăvurile, mărimea (felia era +0,8 kB peste `main`), suita unitară întreagă (oprită înainte de capăt).
+- **Întrebări deschise la owner:** precizia pe pante (câmpul ține finisarea ~2 · c · tan(pantă) peste rețea), după placa 20;
+  dacă vrea amestecuri de straturi cu un relief convertit.
+- **Capcane:** o probă care compară relieful cu modelul cere programul tăiat, nu doar Z pe grilă (interpolarea apare doar acolo);
+  cheile `Pozitie` sunt majuscule (`X`, `Y`, `Z`); mutările se citesc după `desfaMiscari`; scara nodului se ia de pe tot drumul
+  (`scaraNod`).
