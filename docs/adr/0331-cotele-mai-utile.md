@@ -73,7 +73,8 @@ ca orice ancoră și urmează forma la fel; fără al doilea punct, zero e origi
 „Cotează găurile”, în meniul de clic dreapta, pe cercurile alese: X și Y ale fiecărui centru, cu liniile la pas, fără
 suprapuneri (§3).
 
-Cere schemă nouă (felul în `Cota`): **v44** (v43 l-a luat linia frezelor, ADR 0394; numărul dat de sesiunea principală pe 09.12). Oracolul documentului, corpusul de aur și
+Cere schemă nouă (felul în `Cota`): **v46** (v43 l-a luat linia frezelor, ADR 0394; v44 zonele modelelor, v45 podeaua reliefului; numărul
+dat de sesiunea principală pe 15.12, după regula „felia gata prima ia numărul mai mic”; pe 09.12 fusese v44). Oracolul documentului, corpusul de aur și
 oracolul Python al exportului primesc felul nou.
 
 ### §5. Aria și perimetrul în Măsoară
@@ -244,3 +245,28 @@ unei măsuri. **Lungimea unei căi deschise nu intră aici:** un clic pe o cale 
 Probele: `test/unit/cote.arie.test.ts` (7, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
 `test/otravuri/10.4x.py`, 9 / 9 (trei scăpate la prima rulare: piesele suprapuse, o cale deschisă în piesă,
 contururile în altă ordine; prinse după probele întărite).
+
+## Felia 10.4↑y (15.12): cotele de poziție și „Cotează găurile” (§4)
+
+Pornită la cuvântul sesiunii principale din 15.12, după ce v43 a intrat în `main`, cu răspunsul 4a (zero-ul: originea foii,
+un punct ales la cerere).
+
+- **Felul `pozitie`** (`src/model/cote.ts`): 1 sau 2 puncte (punctul și, la cerere, zero-ul); valoarea e coordonata
+  punctului pe axă față de zero, **cu semn** (un punct la stânga sau sub zero dă o cifră negativă). Ușa (`judecataCote.ts`)
+  cere axa `x` sau `y` și, la cerere, cotul liniei (`linie.u`, mm pe axă) un număr finit în plafon.
+- **Desenul** (`desenPozitie`, în `src/model/desenCota.ts`, lângă celelalte desene): liniile stau în `bucati`, nu în
+  extensii, deci se desenează și cu extensiile oprite din setări (ele sunt toată cota) și se aleg cu clicul.
+- **DXF:** DIMENSION ordinate (felul 6, subclasa `AcDbOrdinateDimension`), cu zero-ul (10), punctul (13) și capătul liniei
+  (14); 64 la o poziție pe X; măsura, coordonata cu semn. În celelalte formate, linii și cifre.
+- **Unealta Cote:** felul **Poziție**, după Unghi: un clic pe punct, apoi linia; cursorul mai sus sau mai jos decât punctul
+  dă X (linia verticală), la stânga sau la dreapta, Y. **Shift + clic** pe un punct îl face zero-ul cotelor de poziție puse
+  după aceea (o cruce în cerc pe pânză); Shift + clic din nou pe el te întoarce la originea foii. Zero-ul ales ține de
+  unealtă, nu de proiect: la ieșirea din unealtă, înapoi la origine.
+- **„Cotează găurile”**, în meniul de clic dreapta, după „Cotează selecția”: `coteGauri` pe instanțele alese, într-un pas de
+  anulare; fără cercuri, refuzul „Nicio gaură rotundă…”; cu toate deja cotate, „Găurile alese au deja cotele lor de poziție”.
+- Oracolul Python al exportului are al șaselea document (`cote-pozitie.dxf`, `.svg`), scris din descrierea corpusului.
+- Otrăvurile: `test/otravuri/10.4y.py`, 29 / 29 (13 ale părții pure, 9 ale felului, 3 ale oracolului, 4 în browser).
+- Mărimea: pornirea neschimbată (117,2 kB; cu ușa 123,7; cu Atelierul 124,2 / 125), totalul +1,5 kB (1 179,1 / 1 200).
+- **Schema (v46)** se scrie abia după ce v44 și v45 sunt în `main`: migrarea v45 → v46 (doar numărul; un v45 cu o cotă de
+  poziție e o ciocnire), oracolul documentului, corpusul de aur.
+
