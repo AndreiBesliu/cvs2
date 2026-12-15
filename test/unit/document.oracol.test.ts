@@ -84,7 +84,7 @@ import {
   COLTURI_IMPLICITE_O, migreazaV1V8O, migreazaV4V8O, migreazaV5V8O, migreazaV6V8O, migreazaV7V8O, ridicaV7O, taieturiV8O, TIPURI_COLTURI_O,
   verificaPanaLaV7O, verificaV7V8, verificaV8, type ColturiO, type DocV8O,
   migreazaV1V9O, migreazaV4V9O, migreazaV8V9O, ridicaV8O, verificaPanaLaV8O, verificaV8V9, verificaV9, type DocV9O,
-  migreazaV1V10O, migreazaV4V10O, ridicaV9O, verificaPanaLaV9O, migreazaV4V11O, verificaPanaLaV10O, migreazaV4V12O, verificaPanaLaV11O, migreazaV4V13O, verificaPanaLaV12O, migreazaV4V14O, verificaPanaLaV13O, migreazaV4V15O, verificaPanaLaV14O, migreazaV4V16O, verificaPanaLaV15O, migreazaV4V17O, verificaPanaLaV16O, migreazaV4V18O, verificaPanaLaV17O, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, migreazaV40V41O, migreazaV41V42O, migreazaV42V43O, migreazaV43V44O, migreazaV44V45O, migreazaV45V46O, verificaPanaLaV18O, verificaPanaLaV19O, verificaPanaLaV20O, verificaPanaLaV21O, verificaPanaLaV22O, verificaPanaLaV23O, verificaPanaLaV24O, verificaPanaLaV25O, verificaPanaLaV26O, verificaPanaLaV27O, verificaPanaLaV28O, verificaPanaLaV29O, verificaPanaLaV30O, verificaPanaLaV31O, verificaPanaLaV32O, verificaPanaLaV33O,
+  migreazaV1V10O, migreazaV4V10O, ridicaV9O, verificaPanaLaV9O, migreazaV4V11O, verificaPanaLaV10O, migreazaV4V12O, verificaPanaLaV11O, migreazaV4V13O, verificaPanaLaV12O, migreazaV4V14O, verificaPanaLaV13O, migreazaV4V15O, verificaPanaLaV14O, migreazaV4V16O, verificaPanaLaV15O, migreazaV4V17O, verificaPanaLaV16O, migreazaV4V18O, verificaPanaLaV17O, migreazaV18V19O, migreazaV19V20O, migreazaV20V21O, migreazaV21V22O, migreazaV22V23O, migreazaV23V24O, migreazaV24V25O, migreazaV25V26O, migreazaV26V27O, migreazaV27V28O, migreazaV28V29O, migreazaV29V30O, migreazaV30V31O, migreazaV31V32O, migreazaV32V33O, migreazaV33V34O, migreazaV34V35O, migreazaV35V36O, migreazaV36V37O, migreazaV37V38O, migreazaV38V39O, migreazaV39V40O, migreazaV40V41O, migreazaV41V42O, migreazaV42V43O, migreazaV43V44O, migreazaV44V45O, migreazaV45V46O, migreazaV46V47O, verificaPanaLaV18O, verificaPanaLaV19O, verificaPanaLaV20O, verificaPanaLaV21O, verificaPanaLaV22O, verificaPanaLaV23O, verificaPanaLaV24O, verificaPanaLaV25O, verificaPanaLaV26O, verificaPanaLaV27O, verificaPanaLaV28O, verificaPanaLaV29O, verificaPanaLaV30O, verificaPanaLaV31O, verificaPanaLaV32O, verificaPanaLaV33O,
   verificaPanaLaV34O, verificaPanaLaV35O, verificaPanaLaV36O, verificaPanaLaV37O, verificaPanaLaV38O, verificaPanaLaV39O, verificaPanaLaV40O, verificaPanaLaV41O, verificaPanaLaV42O, verificaPanaLaV43O, verificaPanaLaV44O, verificaPanaLaV45O,
 } from '../oracles/document.ts';
 import {
@@ -114,7 +114,7 @@ import {
 
 test('(o) versiunea curentă a oracolului e 11 (căile: 2–50 000 de vârfuri, 200 000 în piese, 1 000 000 în lume); sensurile sunt urcare și opozitie; urechile: implicit null, dialogul 4 × 8 × 2, cel mult 100; rampa: implicit null, dialogul 10 mm; intrările: implicit null, dialogul 3 mm, exportul cere ≥ 0,5; colțurile: implicit null, dog-bone sau t-bone', () => {
   // Felia 5.1↑ (ADR 0069): v11, buzunarul.
-  assert.equal(SCHEMA_CURENTA_O, 46);
+  assert.equal(SCHEMA_CURENTA_O, 47);
   assert.deepEqual([PLAFOANE_O.varfuriCaleMin, PLAFOANE_O.varfuriCale, PLAFOANE_O.varfuri, PLAFOANE_O.varfuriLume], [2, 50_000, 200_000, 1_000_000]);
   assert.equal(COLTURI_IMPLICITE_O, null);
   assert.deepEqual([...TIPURI_COLTURI_O], ['dog-bone', 't-bone']);
@@ -144,7 +144,7 @@ for (const { nume, v1, v4 } of MIGRARI_HARTIE) {
     assert.equal(diferenta(migreazaV1V7O(v1), migreazaV4V7O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(ridicaV8O(v1), migreazaV4V8O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(ridicaV9O(v1), migreazaV4V9O(v4 as DocV4O)), undefined);
-    assert.equal(diferenta(ridicaO(v1), migreazaV45V46O(migreazaV44V45O(migreazaV43V44O(migreazaV42V43O(migreazaV41V42O(migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O)))))))))))))))))))))))))))))), undefined);
+    assert.equal(diferenta(ridicaO(v1), migreazaV46V47O(migreazaV45V46O(migreazaV44V45O(migreazaV43V44O(migreazaV42V43O(migreazaV41V42O(migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O))))))))))))))))))))))))))))))), undefined);
     assert.equal(diferenta(migreazaV1V9O(v1), migreazaV4V9O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(migreazaV1V10O(v1), migreazaV4V10O(v4 as DocV4O)), undefined);
     assert.equal(diferenta(migreazaV1V8O(v1), migreazaV4V8O(v4 as DocV4O)), undefined);
@@ -180,7 +180,7 @@ for (const { nume, v3, v4 } of MIGRARI_V3_HARTIE) {
       assert.equal(diferenta(ridicaV7O(v3), migreazaV4V7O(v4 as DocV4O)), undefined);
       assert.equal(diferenta(ridicaV8O(v3), migreazaV4V8O(v4 as DocV4O)), undefined);
       assert.equal(diferenta(ridicaV9O(v3), migreazaV4V9O(v4 as DocV4O)), undefined);
-      assert.equal(diferenta(ridicaO(v3), migreazaV45V46O(migreazaV44V45O(migreazaV43V44O(migreazaV42V43O(migreazaV41V42O(migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O)))))))))))))))))))))))))))))), undefined);
+      assert.equal(diferenta(ridicaO(v3), migreazaV46V47O(migreazaV45V46O(migreazaV44V45O(migreazaV43V44O(migreazaV42V43O(migreazaV41V42O(migreazaV40V41O(migreazaV39V40O(migreazaV38V39O(migreazaV37V38O(migreazaV36V37O(migreazaV35V36O(migreazaV34V35O(migreazaV33V34O(migreazaV32V33O(migreazaV31V32O(migreazaV30V31O(migreazaV29V30O(migreazaV28V29O(migreazaV27V28O(migreazaV26V27O(migreazaV25V26O(migreazaV24V25O(migreazaV23V24O(migreazaV22V23O(migreazaV21V22O(migreazaV20V21O(migreazaV19V20O(migreazaV18V19O(migreazaV4V18O(v4 as DocV4O))))))))))))))))))))))))))))))), undefined);
     }
   });
 }

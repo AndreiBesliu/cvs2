@@ -1,0 +1,29 @@
+--- scripts/corpus-documente-reteta.ts	2026-12-15 19:23:14.764752654 +0000
++++ /tmp/claude-0/-home-user-cvs2/2b9135de-bb41-56c5-98d3-31ca9bad3438/scratchpad/corpus-documente-reteta.ts	2026-12-15 19:23:14.760318620 +0000
+@@ -485,6 +485,16 @@
+     ];
+     d['rev'] += 1;
+   },
++  // v47 (ADR 0350, „Implementarea (20.1↑k)”): medalionul primește un strat conservativ, „Din model”, făcut de „Fă relief din
++  // model” (valorile sunt maximul suprafeței pe celulă); dalele lui stau în afara documentului, aici doar amprenta lor.
++  47: (d) => {
++    const medalion = d['piese'].find((p: Obj) => p['id'] === 'medalion');
++    medalion['radacina']['forma']['straturi'].push({
++      id: 'din-model', nume: 'Din model', mod: 'inalt', vizibil: true,
++      dale: '3c5e7a9b1d2f4a6c8e0b2d4f6a8c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c', conservativ: true,
++    });
++    d['rev'] += 1;
++  },
+ };
+ 
+ let doc: Obj;
+--- scripts/corpus-documente.ts	2026-12-15 19:23:14.764752654 +0000
++++ /tmp/claude-0/-home-user-cvs2/2b9135de-bb41-56c5-98d3-31ca9bad3438/scratchpad/corpus-documente.ts	2026-12-15 19:23:14.760358560 +0000
+@@ -81,6 +81,7 @@
+   { versiune: 44, commit: 'fc25ec1' },
+   { versiune: 45, commit: '3c59ce3' },
+   { versiune: 46, commit: '665a4c4' },
++  { versiune: 47, commit: 'HEAD' },
+ ];
+ 
+ export interface IntrareCorpus {

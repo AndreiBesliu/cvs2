@@ -32,7 +32,7 @@ export async function reliefDinModel(f: FormaModel, nume: string, scara = 1): Pr
   if (s.tip !== 'din-imagine') return { ok: false, fel: 'refuz', motiv: s.tip };
   await pastreazaStrat({ text: s.harta, amprenta: s.amprenta }, s.octeti);
   const forma: FormaRelief = {
-    tip: 'relief', nx, ny, celula: f.celula, straturi: [{ id: 's1', dale: s.amprenta, nume, mod: 'aduna', vizibil: true }],
+    tip: 'relief', nx, ny, celula: f.celula, straturi: [{ id: 's1', dale: s.amprenta, nume, mod: 'aduna', vizibil: true, conservativ: true }],
     ...(felie ? { felie } : {}),
   };
   return { ok: true, forma };

@@ -93,13 +93,14 @@ export function cuRetetaNoua(f: FormaRelief, id: string, dale: string, reteta: R
 
 /**
  * Stratul `id` cu harta nouă dată de o operație (ADR 0325 §2, §4, răspunsul 2a; Zero și Zero Rest, felia 19.1↑d): o operație
- * coace stratul, deci își pierde rețeta; restul (numele, modul, ochiul, câmpurile necunoscute) rămâne. Aceeași hartă: nimic de
+ * coace stratul, deci își pierde rețeta și `conservativ` (v47: valorile nu mai sunt maximul suprafeței pe celulă); restul
+ * (numele, modul, ochiul, câmpurile necunoscute) rămâne. Aceeași hartă: nimic de
  * schimbat, null (și rețeta rămâne); stratul lipsă, null.
  */
 export function cuStratCopt(f: FormaRelief, id: string, dale: string): FormaRelief | null {
   const k = f.straturi.findIndex((s) => s.id === id), s = f.straturi[k];
   if (!s || s.dale === dale) return null;
-  const { reteta: _r, ...rest } = s;
+  const { reteta: _r, conservativ: _c, ...rest } = s;
   const straturi = [...f.straturi];
   straturi[k] = { ...rest, dale };
   return { ...f, straturi };
