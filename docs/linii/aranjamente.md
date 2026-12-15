@@ -6,7 +6,26 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 14.12: 28.1↑r GATA pe `wip/28.1e-zoom` (refuzurile uneltei Cote în zona „mesaj”); 28.1↑o, p și q GATA, la porți.
+**STAREA, 14.12: 28.1↑u GATA pe `wip/28.1e-zoom` (insula zoomului din Insule, rândul 28.5↑; răspunsul owner-ului „Da la
+amândouă”). 28.1↑o–t GATA, la porți. Linia n-are altă felie pornită; Clasicul rămâne la owner.**
+- **Capcane văzute în 28.1↑u:** un buton nou pe planșă poate sta peste locul în care o probă dă clic (Măsoară, lângă colțul
+  foii); ocolirea lui de către foaie schimbă scara primei vederi, iar probele care pornesc o tragere la câțiva mm de foaie
+  pot ajunge pe riglă (Cuțitul, la −10 mm). Suita întreagă, înainte de raport.
+
+**STAREA anterioară, 14.12: 28.1↑t GATA pe `wip/28.1e-zoom` (comutatorul Ghidaje; răspunsul owner-ului „Da la amândouă”). 28.1↑o–s
+GATA, la porți. Urmează insula zoomului din Insule (28.5↑, același răspuns); Clasicul rămâne la owner.**
+- **Capcane văzute în 28.1↑t:** desenul și mutarea au ținte ale lipirii diferite (`tinteToate`, `tinte`): o schimbare a
+  lipirii se probează pe amândouă. Bara de sus a Insulelor nu mai are loc la 1280 px cu fontul lat când grila e pornită și
+  Transformarea aleasă: un buton nou acolo apare doar când are rost.
+
+**STAREA anterioară, 14.12: 28.1↑s GATA pe `wip/28.1e-zoom` (problemele verificării ca carduri, în Atelier; pornită la cuvântul
+sesiunii principale). 28.1↑o–r GATA, la porți. La owner, prin sesiunea principală: Ghidajele, insula zoomului din Insule,
+Clasicul.**
+- **Capcane văzute în 28.1↑s:** un element care trebuie să existe doar într-un aranjament, dintr-o bucată la cerere, se
+  pune în pagină mereu și se ascunde din CSS (`display: none` în afara aranjamentului): aranjamentul ales stă doar pe
+  `.aplicatie`, iar o proprietate nouă ar trece prin `App.tsx`, deci prin pornire.
+
+**STAREA anterioară, 14.12: 28.1↑r GATA pe `wip/28.1e-zoom` (refuzurile uneltei Cote în zona „mesaj”); 28.1↑o, p și q GATA, la porți.
 Familiile cunoscute ale mesajelor uneltelor sunt toate în zonă; rămân lângă câmpuri validările și motivul cotei conducătoare,
 iar lângă imagine motivul mânerelor ei.**
 - **Capcane văzute în 28.1↑r:** stratul cotelor ține funcții în `acum.current` și ascultători pe fereastră: `spuneRefuz` e

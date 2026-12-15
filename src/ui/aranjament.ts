@@ -164,15 +164,18 @@ export const ARANJAMENT_MODERN: Aranjament = {
       { id: 'stare', intrari: [{ cip: 'foaia' }, { cip: 'selectie' }, { cip: 'avertisment' }, { cip: 'proiect' }, { cip: 'config' }, { cip: 'actualizare' }] },
       // „Arată traseul” (ADR 0038 §2) stă cu vederea, lângă „Arată toată foaia”: în bara de sus ar lăți insula uneltelor
       // peste bara principală pe ecranele de laptop. „Toate foile pe pânză” (ADR 0210 §1), lângă ele, doar cu mai multe foi.
-      { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { cip: 'jurnal' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }, { actiune: 'vedere.potriveste' }] },
+      { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { cip: 'jurnal' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }] },
     ],
-    // Insula zoomului din colțul planșei e a feliei 28.5↑ (ADR 0250, ideile turei a zecea); azi, zoomul e jos și pe rotiță.
-    panza: [],
+    // Insula zoomului (ADR 0250, felia 28.5↑; răspunsul owner-ului din 14.12): aceleași trei butoane ca în Atelier, mai mici
+    // (un rând, doar iconițe), în colțul din dreapta-jos al planșei. „Arată toată foaia” a trecut aici din bara de jos. Ca în
+    // Atelier, foaia potrivită nu-l ocolește (alegerea owner-ului din 12.12 pentru zoomul Atelierului): ocolit, foaia ar ieși
+    // cu ~15 % mai mică în prima vedere, ca să nu acopere ~2 % din colțul ei.
+    panza: [{ id: 'zoom', intrari: [{ actiune: 'vedere.mareste' }, { actiune: 'vedere.micsoreaza' }, { actiune: 'vedere.potriveste', aspect: 'principal' }] }],
   },
   docuri: { stanga: ['lista'], dreapta: ['proprietati'] },
   ferestre: ['proiectare', 'masina', 'imprimanta'],
   taierea: 'lista',
-  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'selectie', 'stanga', 'dreapta', 'jos'],
+  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'],
 };
 
 /** Cheia unei intrări într-o zonă: o acțiune, un control sau un cip apar cel mult o dată pe zonă (și ca cheie React). */

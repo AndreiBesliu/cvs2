@@ -327,12 +327,17 @@ export function PanouVerificare({ doc, indexFoaie = 0, selectie, stare, onStare,
                     {g.randuri.slice(0, RANDURI_PE_FEL).map(({ p, k, r: rep }) => {
                       const reparatie = pragBun !== null && inchidereBuna !== null ? reparatiaRandului(p, rep, pragBun, inchidereBuna) : null;
                       const legare = legareaRandului(p);
+                      const arata = (): void => { onStare({ rezultat: gata as VerificarePanou, aleasa: k }); onAlege([...new Set(p.elemente.map(instantaDin))]); };
                       return (
                         <li key={k}>
-                          <button type="button" aria-pressed={stare?.aleasa === k} data-problema={k} data-fel={p.fel}
-                            onClick={() => { onStare({ rezultat: gata as VerificarePanou, aleasa: k }); onAlege([...new Set(p.elemente.map(instantaDin))]); }}>
+                          <button type="button" aria-pressed={stare?.aleasa === k} data-problema={k} data-fel={p.fel} onClick={arata}>
                             <span className={`punct-verificare ${p.elemente.length > 1 ? 'intre-forme' : 'in-forma'}`} aria-hidden="true" />
                             {textProblema(p, pragBun ?? PRAG_BUCLA, virgula)}{notaRandului(p, rep, inchidereBuna ?? PRAG_INCHIDERE)}
+                          </button>
+                          {/* „Arată” (felia 28.1↑s): în Atelier, problema e un card, iar rândul de text nu mai e o țintă evidentă; în
+                              celelalte aranjamente butonul stă ascuns (CSS), fiindcă rândul însuși alege. */}
+                          <button type="button" className="arata-verificare" data-arata={k} title={t('editare.verificare.arata.titlu')} onClick={arata}>
+                            {t('editare.verificare.arata')}
                           </button>
                           {reparatie ? (
                             <button type="button" className="repara-verificare" data-repara={reparatie.cheie} data-problema={k} disabled={ocupat}

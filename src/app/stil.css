@@ -332,8 +332,6 @@ button[data-icona]:disabled > .eticheta {
 .pe-panza > [data-grup='zoom'] {
   right: var(--sp-3);
   bottom: var(--sp-3);
-  flex-direction: column;
-  align-items: flex-end;
 }
 
 .pe-panza .loc-ajutoare,
@@ -359,6 +357,24 @@ button[data-icona]:disabled > .eticheta {
 
 .pe-panza button.principal:enabled {
   background: var(--a-plin);
+}
+
+/*
+ * Zoomul de pe planșă e, de bază, un rând compact (Insulele, felia 28.5↑: „mai mici” decât în Atelier): +, − și „Arată toată
+ * foaia”, toate doar cu iconița, cu numele în sfat și pentru cititorul de ecran. Atelierul îl face coloană, cu butoane mari și
+ * cu numele la vedere (`src/ui/atelier.css`).
+ */
+.pe-panza > [data-grup='zoom'] {
+  flex-direction: row;
+  align-items: center;
+}
+
+.pe-panza > [data-grup='zoom'] button.principal > .eticheta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* Sfatul butoanelor din colțul de jos stă la stânga lor: dedesubt ar ieși din ecran. */

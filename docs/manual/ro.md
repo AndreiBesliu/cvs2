@@ -18,8 +18,10 @@ celelalte doar iconița.
   **Exportă**;
 - **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul și vederea 3D;
 - în stânga, panoul **Pe foaie**: formele foii, cu piesa și operațiile fiecăreia; în dreapta, panoul **Proprietăți**;
-- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori, „Arată
-  traseul” și „Arată toată foaia”.
+- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori și „Arată
+  traseul”;
+- pe planșă, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**, doar cu
+  iconițele (numele, în sfatul fiecăruia).
 
 Fiecare panou se strânge și se deschide din butonul din colțul lui („Panoul listei”, „Panoul de proprietăți”). Butonul
 „Tema” trece prin temele luminoasă, întunecată și după sistem.
@@ -87,10 +89,10 @@ paletă și în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
-- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și, în
-  [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul
+- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și
+  butoanele **+** și **−** din colțul de jos, din dreapta al planșei; în [Atelier](#atelier), mai mari) schimbă zoomul cu un pas, în jurul
   mijlocului zonei libere dintre panouri.
 - **Deplasare**: tragi cu butonul din mijloc, sau ții Space și tragi.
 - **Două degete** (pe tabletă sau pe un ecran tactil): mută planșa și, depărtate sau apropiate, o măresc sau o micșorează.
@@ -102,7 +104,9 @@ deplasare și la zoom se mută odată cu foaia, și pe sub bare și panouri. Dac
 
 **Ghidajele foii** se fac trăgând dintr-o riglă: din cea de sus iese un
 ghidaj orizontal, din cea din stânga unul vertical. Un ghidaj se mută trăgându-l și se șterge lăsându-l înapoi pe riglă;
-cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul.
+cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
+cât foaia are ghidaje) le ascunde doar pe ecran: rămân în proiect, dar nu se mai văd și nu se mai lipește nimic de ele.
+Alegerea se ține în browser, pe proiect; un ghidaj nou tras din riglă le arată din nou.
 
 **Grilă**: butonul cu grila din bara de sus o arată pe foaie; pasul ei (între 0,1 și 1000 mm) se scrie în câmpul de lângă.
 
@@ -1754,6 +1758,9 @@ mijlocul pânzei, cu **Anulează** lângă o reparație făcută:
 - **Unește**, pe nodurile prea apropiate din aceeași formă: șirul de segmente scurte devine un singur nod. **Unește toate
   nodurile** le face pe toate. Capetele a două căi se leagă, pe rândul lor, cu **Leagă** (prin lipire: devin o singură cale),
   iar **Leagă toate căile** le leagă pe toate (vezi Legarea căilor); celelalte noduri a două forme doar se arată.
+
+În aranjamentul Atelier, fiecare problemă e un card: textul sus, dedesubt **Arată** (alege formele și mărește cercul
+problemei, ca un clic pe rând) și reparațiile ei, ca butoane mari.
 
 Intersecțiile dintre forme doar se arată: pot fi voite, fiindcă freza urmează fiecare formă cu rolul ei, iar exportul
 spune ce nu se poate tăia. O formă dintr-o piesă pusă de mai multe ori nu se repară de aici, fiindcă reparația le-ar

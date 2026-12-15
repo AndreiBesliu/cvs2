@@ -20,7 +20,9 @@ In the **Design** window, the canvas fills the screen; floating above it are:
 - on the left, the **On the sheet** panel: the sheet's shapes, with the part and operations of each; on the right, the
   **Properties** panel;
 - at the bottom: what is selected, the cursor on the sheet (in mm, from the sheet's bottom-left corner), the zoom, the error
-  journal, “Show toolpath” and “Show the whole sheet”.
+  journal and “Show toolpath”;
+- on the canvas, in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**, as icons
+  only (each one's name is in its tooltip).
 
 Each panel folds and opens from the button in its corner (“Sheet list panel”, “Properties panel”). The “Theme” button cycles
 through light, dark and as the system.
@@ -88,10 +90,10 @@ in the palette in Islands too.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
-- **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and, in
-  [Workshop](#atelier), the **+** and **−** buttons in the corner of the canvas) change the zoom by one step, around the
+- **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and
+  the **+** and **−** buttons in the bottom right corner of the canvas; bigger in [Workshop](#atelier)) change the zoom by one step, around the
   middle of the free area between the panels.
 - **Pan**: drag with the middle button, or hold Space and drag.
 - **Two fingers** (on a tablet or a touch screen): move the sheet and, spread or pinched, zoom it in or out.
@@ -103,7 +105,9 @@ you pan and zoom they move with the sheet, under the bars and panels too. If sha
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a
 horizontal guide, the left one a vertical guide. Drag a guide to move it and drop it back on the ruler to delete it;
-double-click it to type its exact position. Guides are saved with the project.
+double-click it to type its exact position. Guides are saved with the project. **Guides** (the button next to Snap and Grid,
+while the sheet has guides) hides them on screen only: they stay in the project, but are no longer shown and nothing snaps to
+them. The choice is kept in the browser, per project; a new guide dragged out of a ruler shows them again.
 
 **Grid**: the grid button in the top bar shows it on the sheet; its step (0.1 to 1000 mm) goes in the field next to it.
 
@@ -1818,6 +1822,9 @@ the middle of the canvas, with **Undo** next to a repair that was made:
 - **Merge**, on the nodes too close in the same shape: the run of short segments becomes a single node. **Merge all
   nodes** does them all. The ends of two paths are joined, on their row, with **Join** (by snapping: they become one path),
   and **Join all paths** joins them all (see Joining paths); other nodes of two different shapes are only shown.
+
+In the Atelier layout, each problem is a card: the text on top, below it **Show** (selects the shapes and enlarges the
+problem's circle, like a click on the row) and its repairs, as large buttons.
 
 Intersections between shapes are only shown: they may be intended, since the bit follows each shape with its role, and the
 export says what cannot be cut. A shape from a part placed more than once is not repaired from here, since the repair

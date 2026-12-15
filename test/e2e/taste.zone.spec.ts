@@ -69,7 +69,8 @@ async function drum(page: Page, tasta: 'F6' | 'Shift+F6'): Promise<string[]> {
 }
 
 const ORDINE = {
-  modern: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'selectie', 'stanga', 'dreapta', 'jos'],
+  // Insulele au din felia 28.5↑ zoomul pe planșă, deci și regiunea `panza`, după desen.
+  modern: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'],
   atelier: ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'panza', 'selectie', 'dreapta', 'stanga', 'jos'],
 } as const;
 
@@ -84,7 +85,7 @@ for (const aranjament of ['modern', 'atelier'] as const) {
     const k = ordine.indexOf('desen');
     const asteptat = [...ordine.slice(k + 1), ...ordine.slice(0, k)].filter((r) => vazute.includes(r));
     // Plasa nu e vidă: zonele pe care le are orice ecran de lucru sunt în drum.
-    const sigure = aranjament === 'modern' ? ['meniu', 'sus', 'selectie', 'stanga', 'dreapta', 'jos'] : ['meniu', 'sus', 'unelte', 'panza', 'selectie', 'dreapta', 'jos'];
+    const sigure = aranjament === 'modern' ? ['meniu', 'sus', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'] : ['meniu', 'sus', 'unelte', 'panza', 'selectie', 'dreapta', 'jos'];
     for (const r of sigure) expect(asteptat, `zona ${r} se vede`).toContain(r);
     expect(await drum(page, 'F6')).toEqual(asteptat);
     expect(await drum(page, 'Shift+F6')).toEqual([...asteptat].reverse());

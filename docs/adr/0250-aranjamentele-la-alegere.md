@@ -645,3 +645,35 @@ schimbat) sau doar scad prioritatea telefonului?”, cu prima variantă recomand
   scrierea refuzată nu mai înroșesc sfatul de jos-stânga: se spun în zonă, prin `spuneRefuz`, dat stratului cotelor ca
   prop (ca la Noduri). Sfatul rămâne doar sfat; motivul câmpului unei cote conducătoare rămâne lângă câmp. Pornirea,
   neschimbată.
+- **28.1↑s, 14.12: problemele verificării ca carduri, în Atelier** (ideea 64, tura a unsprezecea). Fiecare problemă e un
+  card: textul sus, apoi „Arată” și reparațiile, ca butoane de cel puțin 64 px, împărțite pe lățimea cardului. „Arată” alege
+  formele și mărește cercul (ca clicul pe rând); **nu mută vederea**: modulul editării n-o poate muta, iar o cale nouă ar
+  trece prin `App.tsx`, deci prin pornire. Codul și stilul stau în bucata panoului (regulile legate de
+  `[data-aranjament='atelier']`, nu în bucata Atelierului), deci pornirea, și cu Atelierul, rămâne 123,9 / 125. În celelalte
+  aranjamente, „Arată” e ascuns și lista rămâne cum era.
+
+## Răspunsul owner-ului din 14.12: Ghidajele și insula zoomului din Insule
+
+Pe 14.12, seara, prin sesiunea principală, owner-ul a fost întrebat de cele două lucruri lăsate la el din 28.1↑ și
+28.5↑: un comutator „Ghidaje” lângă Lipire și Grilă, care le ascunde doar pe ecran (ținut în browser, pe proiect, ca
+foaia activă), și, în Insule, aceleași trei butoane ca în Atelier (−, + și „Arată toată foaia”), mai mici, în colțul din
+dreapta-jos al planșei. A răspuns: **„Da la amândouă”**, cu recomandările liniei. Clasicul rămâne la el (o linie
+întreagă, nu o alegere).
+
+- **28.1↑t, 14.12: comutatorul Ghidaje.** Butonul stă lângă Lipire și Grilă (în Atelier, pe planșă, cu numele) și apare
+  **doar cât foaia activă are ghidaje**: altfel n-ar avea ce ascunde, iar cu grila pornită (câmpul pasului) și
+  Transformarea aleasă, bara de sus n-ar mai încăpea pe un rând la 1280 px cu fontul lat (lipseau ~40 px). Cu ghidaje,
+  grilă și Transformare deodată, la 1280 px cu fontul lat, bara trece pe două rânduri, cum face din 3.Az; în rest rămâne pe
+  unul. Ascunse, ghidajele nu se văd pe riglă și pe foaie și **nu se mai lipește nimic de ele** (nici desenul, nici
+  mutarea); un ghidaj nou tras din riglă le arată din nou. Alegerea se ține în browser (`cncvs2.ghidaje-ascunse`, cu
+  proiectul filei în cheie, ca foaia activă), deci documentul și programul rămân neatinse; pornirea, neschimbată.
+
+- **28.1↑u, 14.12: insula zoomului din Insule (rândul 28.5↑, „Insula zoomului în colțul planșei, cu − și +, în Insule”).**
+  Zona `panza` a Insulelor primește grupul `zoom` al Atelierului (+, −, „Arată toată foaia”), iar „Arată toată foaia” iese
+  din bara de jos (o singură dată pe pagină). **Mai mici:** un rând compact, de bază pentru orice aranjament (`stil.css`),
+  cu butoane de 46 × 36 px, doar iconițe, cu numele în sfat și pentru cititorul de ecran; Atelierul își păstrează coloana
+  mare, cu numele la vedere (`atelier.css`). **Neocolit**, ca zoomul Atelierului (alegerea owner-ului din 12.12, la
+  28.1↑f): ocolit, foaia ar ieși în prima vedere cu ~15 % mai mică (la 1280 × 720, scara 2,03 în loc de ~2,4), ca să nu
+  acopere ~2 % din colțul ei din dreapta-jos; o întrebare pentru owner, cu ocolirea gata de pus (`ocolit: true`). Regiunea
+  `panza` intră în drumul lui F6 și în Insule, după desen. Pornirea, la 0,1 kB, neschimbată (117,0; rândul din date, câteva
+  zeci de octeți); cu Atelierul, 123,9 → 124,0 / 125 (regulile coloanei lui).

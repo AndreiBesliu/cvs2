@@ -106,6 +106,56 @@
   margin: 0 0 var(--sp-1);
 }
 
+/* „Arată” are rost doar pe cardurile Atelierului (mai jos): în celelalte aranjamente, rândul însuși alege problema. */
+.lista-verificare .arata-verificare {
+  display: none;
+}
+
+/*
+ * Atelierul (ADR 0250, ideea 64, felia 28.1↑s): fiecare problemă e un card, cu textul sus și butoanele dedesubt, „Arată” și
+ * reparațiile, de cel puțin 64 px, împărțite pe lățimea cardului; reparațiile „pentru toate” au aceeași înălțime.
+ */
+:root .aplicatie[data-aranjament='atelier'] .lista-verificare ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+:root .aplicatie[data-aranjament='atelier'] .lista-verificare li {
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-2);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-2);
+}
+
+:root .aplicatie[data-aranjament='atelier'] .lista-verificare li > button:first-child {
+  flex: 1 0 100%;
+  font-size: var(--fs-3);
+  padding: var(--sp-1);
+}
+
+:root .aplicatie[data-aranjament='atelier'] .lista-verificare .arata-verificare,
+:root .aplicatie[data-aranjament='atelier'] .lista-verificare li button.repara-verificare,
+:root .aplicatie[data-aranjament='atelier'] .butoane-verificare button.repara-verificare {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: max(var(--tinta), 64px);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--l-margine);
+  font-size: var(--fs-3);
+}
+
+:root .aplicatie[data-aranjament='atelier'] .butoane-verificare {
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
 .marcaje-verificare {
   pointer-events: none;
 }
