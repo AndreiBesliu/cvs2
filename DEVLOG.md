@@ -22538,3 +22538,15 @@ aplicație […] Pornește cu prima felie, cu recomandarea aplicată, dacă resp
 - Proba întâi: `test/e2e/cote.elastic.spec.ts` (roșie pe codul de dinainte); otrăvurile `10.4z11` (6 / 6; V04 era cod mort, scos).
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-12, „Leagă din nou” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „pornește §2 („Leagă din nou”, cu 1a) și apoi §4 (mutarea pe altă foaie
+duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wip/10.4-cote-leaga` (din `wip/10.4-cote-vie`).
+
+- `cotaLegataDinNou` (`src/model/coteLegare.ts`), acțiunea `leaga` și butonul „Leagă din nou” din panoul cotei; textele,
+  manualul, ADR 0333.
+- Probele întâi: `cote.legare.test.ts` (roșie pe lipsa modulului), `cote.leaga.spec.ts`; otrăvurile `10.4z12`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+

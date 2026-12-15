@@ -1341,6 +1341,10 @@
       "ro": "Degajările colțurilor",
       "en": "Corner reliefs"
     },
+    "283b1789a28b4ddf": {
+      "ro": "**„Leagă din nou”** (ADR 0333 §2, răspunsul 1a, pornit de sesiunea principală cu recomandarea liniei). Pe o cotă dezlegată (după un boolean, o tăiere sau o reparație), butonul din panou leagă fiecare capăt de punctul formei aflat exact unde a rămas (la 0,001 mm), într-un pas de anulare; fără niciun punct acolo, refuzul spune de ce. Fără schemă nouă, fără program (`cote.neatinse`); pornirea neschimbată, totalul +0,2 kB.",
+      "en": "**“Link again”** (ADR 0333 §2, answer 1a, started by the main session with the line's recommendation). On an unlinked dimension (after a Boolean, a cut or a repair), the panel button links each end to the point of a shape lying exactly where it stayed (within 0.001 mm), in one undo step; with no point there, the refusal says why. No new schema, no program (`cote.neatinse`); startup unchanged, total +0.2 kB."
+    },
     "28580639bb4b5368": {
       "ro": "Loc în pachetul de pornire",
       "en": "Room in the startup bundle"
@@ -3824,6 +3828,10 @@
     "73ecc8e0d388dcb6": {
       "ro": "**Modelul reliefului în vederea 3D („Modelul / Tăiat”)** (fără mașină; ADR 0310 §4, §7, „Implementarea (18.1↑b)”; ramura `wip/18.1-relief`, în sesiunea cloud a liniei reliefului, la cuvântul owner-ului transmis de sesiunea principală; adusă din etapa 18). Pe o foaie cu reliefuri, vederea 3D pornește pe **Modelul**, fără simulare: fiecare relief în golul lui din placă, cu vârful la fața plăcii, pe modelul exact (vârfurile în centrele celulelor, rândul de margine). Compusul se calculează dală cu dală în workerul reliefului (cererea `model`), iar o schimbare a documentului urcă pe placa video doar dalele cu altă cheie; o mutare nu urcă nimic. „Tăiat” simulează placa ca până acum. Plus cazul reliefului în lipirea cotelor. Pornirea +0, totalul 884,8 / 900 (+3,9); otrăvurile 22 / 22.",
       "en": "**The relief model in the 3D view (“Model / Cut”)** (no machine; ADR 0310 §4, §7, “Implementation (18.1↑b)”; branch `wip/18.1-relief`, in the cloud session of the relief line, at the owner's word passed on by the main session; brought forward from stage 18). On a sheet with reliefs, the 3D view starts on the **Model**, without simulation: each relief in its pocket in the stock, with its top at the stock face, on the exact model (the vertices at the cell centres, the edge row). The composite is computed tile by tile in the relief worker (the `model` request), and a document change uploads to the graphics card only the tiles with a different key; a move uploads nothing. “Cut” simulates the stock as before. Plus the relief case in dimension snapping. Startup +0, total 884.8 / 900 (+3.9); poisons 22 / 22."
+    },
+    "74100a2ab2a3678e": {
+      "ro": "„Leagă din nou”",
+      "en": "“Link again”"
     },
     "74409609849e83bf": {
       "ro": "**„Duplică” și „Proiecte șterse”, coșul de 30 de zile** (fără mașină; ADR 0370 §6, §8, „Implementarea (15.C↑a-4)”; după 15.C↑a-3). În fereastra „Proiectele”: „Duplică” face o copie cu ultima versiune a proiectului și cu numele lui urmat de „(2)”; „Șterge” mută proiectul în „Proiecte șterse”, de unde „Readu-l” îl pune înapoi 30 de zile, iar „Șterge de tot…” îl șterge pe loc, după o întrebare; după 30 de zile pleacă singur, la curățarea de la pornire. Un proiect deschis nu se șterge: cel al filei are butonul oprit, iar pentru unul deschis în altă filă fereastra spune să fie închis acolo. Numele unui proiect șters e liber. Găsite la alegerea otrăvurilor și reparate în felie, cu probele întâi: proiectul șters rămânea „ultimul deschis”, deci o filă nouă s-ar fi deschis pe el; un proiect șters, deschis din adresa lui, rămânea șters (acum se întoarce în listă). Probele întâi: unitare 5, în browser 9; proba de pe telefon măsoară și „Proiecte șterse”. Otrăvuri 50 / 50 (13 pe hârtie și 36 în browser din prima; „orice ștergere mută «ultimul deschis»” scăpase, fiindcă în probă ultimul deschis era chiar proiectul filei: prinsă după ce proba a primit un al treilea proiect). Miniatura rămâne în 15.C↑a-5. Documentul rămâne v32; nimic pe server. Pornirea neschimbată (112,7 kB; cu ușa și cu Atelierul 118,5 / 125), totalul 972,7 → 973,8 / 1 200.",

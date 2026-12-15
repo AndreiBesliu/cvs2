@@ -1057,6 +1057,8 @@ export const roCarcasa = {
   'prop.cota.dezlegata.forma': 'Dezlegată: forma nu mai e pe foaie',
   'prop.cota.dezlegata.noduri': 'Dezlegată: forma are alte noduri',
   'prop.cota.dezleaga': 'Dezleagă',
+  'prop.cota.leaga': 'Leagă din nou',
+  'prop.cota.leaga.nimic': 'Niciun capăt dezlegat nu stă pe un punct al unei forme. Trage-l pe punctul lui.',
   'prop.cota.textul': 'Textul',
   'prop.cota.textul.exemplu': '4× <>',
   'prop.cota.textul.nota': 'În text, <> e valoarea (cu prefixul ei: R, Ø); gol, se vede doar valoarea. Stilul e în Setări.',

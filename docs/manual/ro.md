@@ -1610,7 +1610,8 @@ cotele nu se aleg: clicul trece la forma de sub ele. Un dublu clic pe o cotă, c
 
 Cu o cotă aleasă, **panoul de proprietăți** arată doar ce e al ei: felul; **valoarea exactă**, cu toate cifrele, și
 **Copiază** (o pune în clipboard); legătura (legată de formă, liberă sau dezlegată, cu motivul) și **Dezleagă** (capetele
-rămân unde sunt, iar cota nu mai urmează forma); **textul**, în care `<>` e valoarea, cu prefixul ei (de exemplu „4× <>” dă
+rămân unde sunt, iar cota nu mai urmează forma); la o cotă dezlegată (după un boolean, o tăiere sau o reparație), **Leagă din
+nou** leagă fiecare capăt de punctul formei aflat exact unde a rămas, iar un capăt fără punct acolo rămâne dezlegat; **textul**, în care `<>` e valoarea, cu prefixul ei (de exemplu „4× <>” dă
 „4× Ø10”; gol, se vede doar valoarea); **distanța liniei** de cotă, în mm (la rază și diametru, **locul cifrei** față de cerc,
 pozitiv afară; la unghi, **raza arcului**); **Șterge**. Distanța dintre două laturi paralele oblice e o cotă liberă: un desen
 fix, fiindcă piciorul ei pe a doua latură nu e un punct al formei.

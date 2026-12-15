@@ -36,13 +36,15 @@ schimbă (au deja desenul lor viu). Doar desen: documentul, exportul și program
 
 Mărimea: totalul +0,1 kB (1 193,7 → 1 193,8; bucata cotelor, la cerere); pornirea neschimbată.
 
-### §2. „Leagă din nou” (felia 10.4↑z-12, propusă)
+### §2. „Leagă din nou” (felia 10.4↑z-12, implementată cu 1a)
 
 În panoul unei cote dezlegate, butonul **Leagă din nou**: fiecare capăt dezlegat se leagă de punctul numit (vârf, mijloc,
 centru, cadran) aflat exact acolo unde e capătul acum, la cel mult toleranța lipirii; capetele fără un astfel de punct rămân
 dezlegate, iar panoul spune câte. Cu mai multe cote alese, pe toate. Un pas de anulare. Fără schemă (legătura e cea de azi).
 
-Mărimea estimată: ~0,3–0,4 kB, în bucata cotelor; pornirea neschimbată.
+Mărimea măsurată: totalul +0,2 kB (1 193,8 → 1 194,0); pornirea neschimbată. Cu mai multe cote alese, butonul lucrează
+pe cota din panou (pe toate, la cerere, o felie a ei). Fără niciun punct acolo, refuzul spune de ce; cu unele capete rămase,
+ele rămân roșii pe pânză.
 
 ### §3. Ctrl+D copiază și cotele piesei (propusă, cere decizia owner-ului)
 
@@ -84,3 +86,15 @@ mesajelor e a aranjamentelor). Mărimea: ~0.
   verticală, aliniată sau automată; `src/app/cote.css`: stilul ei.
 - Proba întâi, văzută căzând pe codul dinainte: `test/e2e/cote.elastic.spec.ts` (cele patru feluri, cifra care urmează
   cursorul și pleacă la al doilea punct, cota pusă cu aceeași valoare, Escape).
+
+## Implementarea (10.4↑z-12)
+
+- **Starea:** owner-ul a cerut liniilor să meargă cu recomandările lor (12.12, „mergem cu recomandarile tale”), deci
+  sesiunea principală a pornit §2 cu 1a pe 15.12.
+- `src/model/coteLegare.ts` (`cotaLegataDinNou`, `TOLERANTA_LEGARE` = 0,001 mm): fiecare capăt dezlegat, prin lipirea pe
+  puncte (`lipestePunct`) doar pe punctele numite ale formelor foii, la cel mult toleranța; capetele legate sau libere nu se
+  ating. Stă în bucata cotelor.
+- `src/app/Cote.tsx` (acțiunea `leaga`), `src/app/PanouCota.tsx` (butonul, doar pe o cotă dezlegată), `src/ui/coteVedere.ts`;
+  textele în `src/i18n/carcasa.*.ts`; manualul, în ambele limbi.
+- Probele întâi: `test/unit/cote.legare.test.ts` (căzută pe lipsa modulului), `test/e2e/cote.leaga.spec.ts` (după „Unește”,
+  legată din nou, cu Ctrl+Z; după mutarea pe altă foaie, refuzul).
