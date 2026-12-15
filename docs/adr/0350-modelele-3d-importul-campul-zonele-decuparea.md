@@ -566,8 +566,8 @@ interfața, în felia următoare).
 ## Forma în document (20.1↑f-3): câmpul `zona`
 
 Pe o finisare sau pe o degroșare (pe alt fel de operație, lucrarea refuză), câmpul opțional `zona`; lipsă înseamnă „tot”
-(programul de azi). Numărul schemei e **v45** (dat de sesiunea principală; pe ramură se scrie ca următorul după `main`, iar
-la unire se schimbă mecanic, cu migrarea, `CAMPURI_NOI_O` și rândul din corpusul de aur):
+(programul de azi). Numărul schemei e **v44** (dat de sesiunea principală pe 15.12, după v43 al frezelor; rezervat întâi ca
+v45):
 
 | Câmp | Valori | Ce face |
 |---|---|---|
@@ -719,6 +719,16 @@ cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un ce
 triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
 worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
 cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
+
+## Renumerotarea pe v44 (15.12.2026)
+
+La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.
+Migrarea v43 → v44 (`DE_LA_ZONA = 43`, `src/model/migrari.ts`) schimbă doar numărul și refuză un v43 care are deja `zona`;
+oracolul documentului are partea v44 (`problemeZonaV44O`, `CAMPURI_NOI_O[44]`), cazurile ZN / ZC trec pe v44 (ZC0, ZC1 sunt
+v43 cu `zona`), proba ușii e `document.v44.oracol.test.ts`, iar `document.v43.oracol.test.ts` rămâne a feliilor (ADR 0394).
+„Versiunea mai nouă” e acum 45 în probe; probele care țin versiunea curentă scriu `schema: 44`. Corpusul de aur are rândul
+v44 (finisarea vazei, cu zona `contur` la 2 mm și nivelul 3), iar v43 primește ultimul lui commit (`2adebe0`). Cu felia unui
+relief sau a unui model (ADR 0394), golul zonei se citește din câmpul întreg, nu din fereastra feliei (`reliefElement`).
 
 ## Respinse
 

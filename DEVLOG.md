@@ -22107,3 +22107,15 @@ raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12)
   neschimbat, iar exportul se oprea cu „ocolirea n-a ajuns”. Acum ocolirea parcurge programul desfăcut; fără nimic de ocolit,
   întoarce programul dat, cu blocurile lui. Proba întâi, roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`.
 - Peste exportul pe octeți (18.1↑h-14), probele lotului iau `textProgram(...)` în locul lui `.text` (în commit-ul unirii).
+
+## 2026-12-15 — Linia „3D din modele”: zonele trec pe v44 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12, 10:58 („v43 e în `main` (`2adebe01`, unirea 253, lotul frezelor). Pentru zone
+(#187): 1. Aduci `main` în `wip/20.1-modele3d`. 2. Treci pe v44 […] 5. Raportezi un singur commit.”). **Started:** 15.12,
+11:00. **Completed:** 15.12.
+
+- `main` adus în ramură; ciocnirile de cod (`job.ts`, `reliefFinisare.ts`, `reliefElement.ts`, `exportRelief.ts`,
+  `Editare.tsx`, `ExportConectat.tsx`) cu ambele părți; cu felia unui relief, golul zonei se citește din câmpul întreg.
+- Documentul v44: migrarea v43 → v44, oracolul (`problemeZonaV44O`, `CAMPURI_NOI_O[44]`), cazurile ZN / ZC, proba ușii
+  `document.v44.oracol.test.ts`; „versiunea mai nouă” e 45; probele curente scriu `schema: 44`; corpusul de aur, rândul v44.
+- Probele zonelor desfac blocurile de tăieri (18.1↑h-12) înainte să judece mutările.

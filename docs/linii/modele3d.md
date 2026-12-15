@@ -214,3 +214,6 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** o cerere a workerului modelului care primește doar o parte din rețea cere și cutia rețelei întregi
     (`cutie`), altfel grila și originea se mută. Ascunsul (ADR 0393) încă trimite toată rețeaua pe bandă.
 - 14.12: **20.1↑j-2 gata pe `wip/20.1-ascunse-benzi`** (din `wip/20.1-stl-mare`): ascunsul pe aceleași benzi; otrăvurile 6 / 6.
+- 15.12: **zonele trec pe v44** (cuvântul sesiunii principale, după v43 al frezelor în `main`): migrarea v43 → v44, oracolul și
+  cazurile pe v44, corpusul de aur, probele curente pe `schema: 44`. Capcană: finisarea scrie acum blocuri de tăieri (`taieri`):
+  o probă care citește mutările le desface întâi (`desfaMiscari`).

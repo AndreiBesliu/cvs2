@@ -27,7 +27,7 @@ function stricat(d: Document, f: (forma: Record<string, any>) => void): unknown 
 }
 
 test('o cale trece prin ușă neschimbată, cu câmpurile necunoscute pe formă, pe vârf, pe segment și pe punct', () => {
-  assert.equal(VERSIUNE_SCHEMA, 43);
+  assert.equal(VERSIUNE_SCHEMA, 44);
   for (const forma of [INIMA, D]) {
     const d = cu(forma);
     const r = prinUsa(d);

@@ -15,6 +15,7 @@ import { cuNivelulDinJur, zonaOperatiei, type GrilaZona } from '../../src/cam/zo
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
 import type { Document, FormaModel, Operatie } from '../../src/model/document.ts';
 import type { Program } from '../../src/ir/ir.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 import { semisferaO } from '../oracles/model3d.ts';
 import { judecaNivelul, judecaZona, type PasZ, type ZonaHartie } from '../oracles/zone3d.ts';
 import { CALOTA, documentPlaca18, RAMPA, RELIEF } from '../placi/placa-18/genereaza.ts';
@@ -169,7 +170,8 @@ function resurse(d: Document): ResurseRelief {
 function pasiOperatiei(p: Program, re: RegExp): PasZ[] {
   let x = 0, y = 0, z = p.zSigur, aici = false;
   const out: PasZ[] = [];
-  for (const m of p.miscari) {
+  // Blocurile de tăieri (ADR 0324, felia 18.1↑h-12) se desfac în tăierile lor.
+  for (const m of desfaMiscari(p.miscari)) {
     if (m.tip === 'eticheta') { aici = re.test(m.text); continue; }
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
