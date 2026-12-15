@@ -1124,6 +1124,13 @@ dedesubt, câte piese ies și mărimea lor. O plasă care nu se închide la o î
 O piesă trimisă din **Easy 3Draw** („În desenul cvs2”, lângă „Descarcă STL”) vine ca o plasă `.cvd` (în dublă precizie,
 ca să i se unească bine corpurile) și se deschide pe **Vectori**, fără unitate de ales; poate trece și pe **Model 3D**.
 
+**Fă relief din model.** Cu modelul ales, în secțiunea **Modelul 3D**, **Fă relief din model** îl face, în același loc, un
+relief cu aceeași grilă (celula modelului) și un singur strat, **Din model**, făcut din câmpul modelului (ce vede freza de
+sus). Operațiile piesei rămân. De aici se lucrează ca pe orice relief: straturi noi, operațiile pe strat, analiza. Ce se
+pierde: modelul 3D (fața de sus, rotirea), pe care un pas de anulare (Ctrl+Z) îl aduce înapoi. Rețeaua trebuie să fie în
+browser; fără ea, butonul spune că lipsește. Înălțimile reliefului se țin pe dale, rotunjite cu cel mult a 131 068-a
+parte din diferența de înălțime a dalei (sub 0,0001 mm la 12 mm).
+
 **Taie în felii.** Un model 3D sau un relief mai înalt decât placa (sau decât freza) se taie din felii lipite. Cu piesa
 aleasă, în secțiunea **Modelul 3D** sau **Relieful**, **Taie în felii…** deschide fereastra: **După grosime** (implicit
 grosimea foii; ultima felie e cât rămâne) sau **După număr** (felii egale, până la vârful modelului), **Pielea de la fund**

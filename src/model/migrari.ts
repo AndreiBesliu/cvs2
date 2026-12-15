@@ -1138,6 +1138,38 @@ function v45v46(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v46 → v47 (ADR 0350, felia 20.1↑k; numărul v47, dat de sesiunea principală la alegerea owner-ului din 15.12): stratul
+ * reliefului primește `conservativ`; migrarea schimbă doar numărul. Un v46 care are deja `conservativ` pe un strat nu e un v46
+ * valid (câmpul ar fi fost ignorat, deci tăiat altfel): migrarea îl refuză, ca să nu-l facă v47 pe tăcute.
+ */
+const DE_LA_CONSERVATIV = 46;
+function v46v47(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p)) continue;
+    const stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi'])) {
+        for (const st of f['straturi'] as unknown[]) {
+          if (ob(st) && Object.hasOwn(st, 'conservativ')) {
+            return {
+              ok: false,
+              motiv: `stratul v${DE_LA_CONSERVATIV} ${String(st['id'])} al reliefului ${String(n['id'])} din piesa ${String(p['id'])} are deja \`conservativ\`, pe care v${DE_LA_CONSERVATIV + 1} îl aduce: nu e un document v${DE_LA_CONSERVATIV} valid`,
+            };
+          }
+        }
+      }
+      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_CONSERVATIV + 1 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1199,5 +1231,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   43: v43v44,
   44: v44v45,
   45: v45v46,
+  46: v46v47,
 };
 

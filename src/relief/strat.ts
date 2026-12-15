@@ -19,13 +19,13 @@ export type StratConstruit = {
   readonly dale: readonly Dala[];
 };
 
-/** Construiește stratul unei grile nx × ny (j în sus). */
-export async function stratDinGrila(valori: ArrayLike<number>, nx: number, ny: number): Promise<StratConstruit> {
+/** Construiește stratul unei grile nx × ny (j în sus); cu `sus`, dalele se cuantizează în sus (stratul conservativ, v47). */
+export async function stratDinGrila(valori: ArrayLike<number>, nx: number, ny: number, sus = false): Promise<StratConstruit> {
   const { tx, ty } = numarDale(nx, ny);
   const intrari: IntrareDala[] = [], dale: Dala[] = [], octeti = new Map<string, Uint8Array<ArrayBuffer>>();
   for (let tj = 0; tj < ty; tj++) {
     for (let ti = 0; ti < tx; ti++) {
-      const d = cuantizeaza(valoriDala(valori, nx, ny, ti, tj));
+      const d = cuantizeaza(valoriDala(valori, nx, ny, ti, tj), sus);
       dale.push(d);
       if (d.fel === 'gol') intrari.push(null);
       else if (d.fel === 'constanta') intrari.push(d.m);

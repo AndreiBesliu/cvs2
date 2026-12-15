@@ -1151,6 +1151,13 @@ height; then **3D model** remains.
 A part sent from **Easy 3Draw** (“Into the cvs2 drawing”, next to “Download STL”) comes as a `.cvd` mesh (in double
 precision, so that its bodies join well) and opens on **Vectors**, with no unit to choose; it can switch to **3D model** too.
 
+**Make a relief from the model.** With the model selected, in the **3D model** section, **Make a relief from the model**
+turns it, in the same place, into a relief on the same grid (the model's cell) with a single layer, **From the model**,
+made from the model's field (what the bit sees from above). The part's operations stay. From there you work as on any
+relief: new layers, operations on a layer, the analysis. What is lost: the 3D model (the top face, the rotation), which one
+undo step (Ctrl+Z) brings back. The mesh must be in the browser; without it, the button says it is missing. The relief's
+heights are stored in tiles, rounded by at most 1 / 131 068 of the tile's height range (under 0.0001 mm at 12 mm).
+
 **Cut into slices.** A 3D model or a relief taller than the board (or than the bit) is cut from glued slices. With the part
 selected, in the **3D model** or **Relief** section, **Cut into slices…** opens the window: **By thickness** (the sheet
 thickness by default; the last slice is what is left) or **By count** (equal slices, up to the top of the model), **Skin at
