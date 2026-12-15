@@ -20,7 +20,8 @@ export async function reliefDinModel(f: FormaModel, nume: string): Promise<Relie
   if (c === null) return { ok: false, fel: 'lipsa' };
   if ('motivCamp' in c) return { ok: false, fel: 'refuz', motiv: c.motivCamp };
   const { nx, ny, v } = c.camp;
-  const s = await reliefInBazin({ tip: 'din-grila', nx, ny, celula: f.celula, valori: new Float32Array(v) });
+  // O copie făcută anume: trece în worker fără încă o copie (câmpul din memorie rămâne al lucrării).
+  const s = await reliefInBazin({ tip: 'din-grila', nx, ny, celula: f.celula, valori: new Float32Array(v) }, { transfera: true });
   if (!s.ok) return { ok: false, fel: 'refuz', motiv: s.cod };
   if (s.tip !== 'din-imagine') return { ok: false, fel: 'refuz', motiv: s.tip };
   await pastreazaStrat({ text: s.harta, amprenta: s.amprenta }, s.octeti);
