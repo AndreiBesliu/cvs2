@@ -3214,6 +3214,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, după miezul nopții (a două sute patruzeci și noua unire din cloud): **cardurile verificării în Atelier
+  (28.1↑s), comutatorul „Ghidaje” (28.1↑t) și zoomul din Insule (28.1↑u), unite în `main`** (sesiunea principală,
+  `unire-1215a`, din `2d3d3f52`). Linia aranjamentelor, ramura `wip/28.1e-zoom`, `dd6e1d44` (ADR 0250; Ghidaje și
+  Insule la „Da la amândouă” al owner-ului, 14.12 seara), unită în `b1dc8904`, fără nicio ciocnire. Primul complet al
+  lotului (49398076189) căzuse la `regiuniF6.test.ts`, care ținea Insulele fără regiunea `panza` (doar proba); linia a
+  adus apoi `main` și reparația anvelopei pe normală din 248. Porțile: completul liniei 49419564600 și al unirii
+  49425981519, verzi; otrăvurile s 4 / 5 (S05 practic echivalentă), t 6 / 6, u 7 / 7. Pornirea 117,0 kB (cu ușa și cu
+  Atelierul 124,0 / 125), totalul 1 155,3 / 1 200. Unirile 247–248 sunt pe test din 15.12, ~00:15 (`2d3d3f52`), proba de
+  fum bună. **La owner:** foaia potrivită din Insule nu ocolește insula zoomului (ca în Atelier; ocolirea e o linie,
+  `ocolit: true`); „Mașina mea” (linia exportului); Clasicul.
 - 14.12.2026, noaptea (unirile 239–248 din cloud): **Nodurile și Transformarea în Atelier (28.1↑m, n), plățile în
   Venituri (29.A↑f-9), notele cotelor ca trăsături (10.4↑z-8), a doua înclinare și a doua aplecare din Easy 3Draw
   (3.Cg-7, 3.Cg-8; ADR 0410, 0411; Easy 3Draw 18.81.0), anvelopa „Pe normală” (10.6↑d, ADR 0185), STL-ul mare pe benzi

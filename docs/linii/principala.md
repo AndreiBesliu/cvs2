@@ -967,6 +967,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Lecțiile
 
+- **Două felii verzi fiecare pot cădea împreună** (14.12): o felie care mută unde apare un rezultat (28.1↑p, conversia în
+  zona mesajelor) strică proba nouă a altei linii care îl citește din locul vechi (10.6↑d). Se repară pe unire, doar
+  proba, cu ajutorul probelor feliei care a mutat (`rezultat()`), și se rulează local în Edge, pe build-ul unirii
+  (`npm run build`, apoi `npx playwright test <spec> --project=edge --trace off`); liniile care au ramuri peste ambele
+  sunt anunțate, cu commit-ul reparației.
 - **Registrul merge pe vârful stivei, nu direct în `main`** (14.12): un commit al registrului împins în `main` cât o
   stivă e deschisă o face să nu mai poată aduce `main` prin fast-forward, deci cere încă o unire și încă un complet.
   Pentru publicare: `main` adus la commit-ul cu completul verde, publicat, apoi la registru (doar `.md`, fără rapid).

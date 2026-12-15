@@ -21439,3 +21439,12 @@ următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-
 - Liniile: aranjamentele repară `regiuniF6.test.ts` pentru s–u (`9679dafa`, completul 49413513754); exportul și
   atelierul, fără felie până la cuvântul owner-ului; „3D din modele” ține zonele pe ramură până la v43 și v44.
 
+## 2026-12-15 — Sesiunea principală: unirea 249 și reparația probei din 248 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 23:05. **Completed:** 15.12, 00:50.
+
+- **248:** completul a căzut la proba anvelopei pe normală (10.6↑d, unirea 243), care citea rezultatul în starea
+  panoului; 28.1↑p (unirea 248) îl mută în zona mesajelor. Reparată pe unire, doar proba (`2d3d3f52`), apoi 247–248 în
+  `main` și pe test. Liniile tăierii și aranjamentelor, anunțate.
+- **249:** 28.1↑s–u în `main` (`b1dc8904`), cu completul verde; publicarea, pornită.
+
