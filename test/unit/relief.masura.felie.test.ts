@@ -21,7 +21,8 @@ const aproape = (a: number, b: number, tol: number, ce: string): void => {
 };
 
 test('pe hârtie: celulele gol, 0, 5, 5 + ε/2, 5 + 2ε, 10, 30 pe felia 5–20 mm', () => {
-  const f = { jos: 5, sus: 20 }, e = EPS_FELIE;
+  // ε pe hârtie: 1 µm, pragul conturului feliei (ADR 0394 §1), nu constanta din cod.
+  const f = { jos: 5, sus: 20 }, e = 1e-6;
   const v = [NaN, 0, 5, 5 + e / 2, 5 + 2 * e, 10, 30];
   const m = masuraReliefFelie(v, v.length, 1, 1, null, f);
   // Urma feliei: doar 5 + 2ε, 10 și 30 trec de jos + ε.
