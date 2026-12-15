@@ -617,6 +617,10 @@
       "ro": "Easy 3Draw 18.48.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Elice**, fă o elice mare (de exemplu Ø200, 2 palete, pasul 1,5, lățimea 60) și un ventilator Ø120; textul spune grosimea paletei peste Ø80 (3 mm la rădăcină, 2 la vârf, la Ø200). Dacă tipărești una, spune: stă paleta fără să tremure, iar grosimea arată potrivită (nici prea subțire, nici prea grea)?",
       "en": "Easy 3Draw 18.48.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Propellers** tab, make a large propeller (for example Ø200, 2 blades, pitch 1.5, width 60) and a Ø120 fan; the text gives the blade thickness above Ø80 (3 mm at the root, 2 at the tip, at Ø200). If you print one, tell me: does the blade stand without wobbling, and does the thickness look right (neither too thin nor too heavy)?"
     },
+    "1258a1d963baec98": {
+      "ro": "Proba pieselor desprinse pe felie",
+      "en": "Probe of detached pieces on a slice"
+    },
     "1265a56e89dd6376": {
       "ro": "Estimarea timpului jobului",
       "en": "Job time estimate"
@@ -3081,6 +3085,10 @@
       "ro": "**Globul de Crăciun din atelierul Easy 3Draw** (fără mașină; ADR 0285, acceptat de owner pe 25.11 cu „Mergem cu recomandarile”; în sesiunea cloud a liniei atelierului, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.36.0). A patra piesă a filei „Crăciun”: un disc cu căpăcel și inel, cu un model în cercul dinăuntru: dungi (1–5), zigzag (1–3) sau stele (una în mijloc și 3–8 în jur). **Decupat sau în relief:** în relief, modelul stă peste discul întreg, mai înalt cu 0,4–3 mm, iar editorul spune la ce înălțime se schimbă filamentul (și stratul, la straturi de 0,2 mm), pentru două culori fără schimbător. **Din două discuri:** alăturate pe pat, îmbinate în cruce prin fante, ca plăcile bradului. Numărul dungilor, zigzagurilor sau stelelor e arătat în marginile modelului ales, iar cel scris rămâne ținut minte. Probele, scrise întâi: unitară (6 teste, cu modelul de pe hârtie întrebat pe plasă; dungile numărate; relieful peste disc; fantele) și e2e (4 scenarii). Găsit de probă: discul ieșea din 48 de laturi (0,06 mm abatere la Ø60, laturi de aproape 8 mm la Ø120); arcele mari ale decorațiunilor se fac acum din laturi fine, iar piesele de dinainte ies la fel. Uneltele „de pe hârtie” ale probelor, mutate în `test/unit/ajutor-craciun.ts`. Otrăvurile: `3.Cl-2.py`, 66 / 66, în clonă (62 la prima rulare: M25 era pe un cod mort al motorului, scos; A09, pe o aducere în margini de prisos din editor, scoasă: numărul scris rămâne ținut minte; A01 și A22, prinse după întărirea probei e2e); `3.Cl-2-en.py`, 10 / 10; două ancore mutate din `3.Cl-1.py`, aduse la zi și rulate din nou. Doar pachetul extensiei se schimbă (540,9 kB).",
       "en": "**The Christmas bauble in the Easy 3Draw workshop** (no machine; ADR 0285, accepted by the owner on 25.11 with “Mergem cu recomandarile”; in the workshop line's cloud session, on `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.36.0). The fourth piece of the “Christmas” tab: a disc with a cap and a ring, with a pattern inside the inner circle: stripes (1–5), zigzag (1–3) or stars (one in the middle and 3–8 around it). **Cut out or raised:** raised, the pattern sits on top of the whole disc, 0.4–3 mm higher, and the editor says at which height the filament is changed (and the layer, with 0.2 mm layers), for two colours without a filament changer. **From two discs:** side by side on the bed, slotted together in a cross, like the plates of the tree. The number of stripes, zigzags or stars is shown within the limits of the chosen pattern, and the number typed is remembered. The tests, written first: unit (6 tests, with the paper model checked against the mesh; the stripes counted; the relief on top of the disc; the slots) and e2e (4 scenarios). Found by the test: the disc came out with 48 sides (0.06 mm off at Ø60, sides of almost 8 mm at Ø120); the large arcs of the decorations are now made of fine sides, and the earlier pieces come out the same. The “on paper” tools of the tests moved to `test/unit/ajutor-craciun.ts`. Mutations: `3.Cl-2.py`, 66 / 66, in the clone (62 at the first run: M25 was on dead code in the engine, removed; A09, on a redundant clamp in the editor, removed: the number typed is remembered; A01 and A22, caught after strengthening the e2e test); `3.Cl-2-en.py`, 10 / 10; two moved anchors of `3.Cl-1.py`, brought up to date and run again. Only the extension's package changes (540.9 kB)."
     },
+    "5b66fb3cf7247752": {
+      "ro": "„Fă relief din model”, exact, cu câmpul `conservativ`",
+      "en": "“Make relief from model”, exact, with the `conservativ` field"
+    },
     "5b6a963d1b77e40e": {
       "ro": "Contactul fără prindere: starea „stă pe” în verificarea din „Modelul”",
       "en": "Contact without a connection: the “rests on” state in the “Model” check"
@@ -3124,6 +3132,10 @@
     "5ccd610488c053f3": {
       "ro": "**Perna pe rândul teșirii din fereastra exportului** (ADR 0306 §4, „Implementarea (16.B↑e-6)”; după 16.B↑e-5). Grupul „Perna”, înaintea peretelui: fără / ridicată / adâncită, înălțimea și, la ridicată, lățimea benzii; o bandă sub freză oprește Exportă, cu motivul în grup. Exportă îmbină perna rândului în cea din document (fără schimbare, octet cu octet; „fără” o scoate). Probele, întâi (`export.perna.test.ts`, roșie; `export.perna.spec.ts`; privirea). Otrăvurile: `16.B-e6.py`, 12 / 12 (W03 echivalentă, scoasă cu ramura moartă). Documentul neatins.",
       "en": "**The pillow on the chamfer row of the export window** (ADR 0306 §4, “Implementation (16.B↑e-6)”; after 16.B↑e-5). The “Pillow” group, before the wall: none / raised / sunk, the height and, when raised, the band width; a band narrower than the bit stops Export, with the reason in the group. Export merges the row's pillow into the document's (unchanged, byte for byte; “none” removes it). The probes, first (`export.perna.test.ts`, red; `export.perna.spec.ts`; the look). The poisons: `16.B-e6.py`, 12 / 12 (W03 equivalent, removed with the dead branch). The document untouched."
+    },
+    "5d088969621255b2": {
+      "ro": "**Reparațiile recenziei independente a lui 20.1↑k-2** (recenzia, un agent separat al sesiunii principale, cu limita API atinsă): probele cu toleranța de o jumătate de pas (`relief.dinGrila`, `model3d.inRelief`) cer acum dalele cel puțin cât grila dată; scara modelului verificată la clic, odată cu modelul; motivele „Fă relief din model” prin `t`; `valoriInRelief` cu scara rotunjită în sus. Rămase, scrise în ADR: un ulp pe `dz` fără plan zero și platoul `EPS_FELIE` la „Taie în felii”. Otrăvurile 17 / 17.",
+      "en": "**Repairs from the independent review of 20.1↑k-2** (the review, by a separate agent of the main session, with the API limit reached): the tests with a half-step tolerance (`relief.dinGrila`, `model3d.inRelief`) now require the tiles to be at least the given grid; the model’s scale is checked at the click, together with the model; the “Make relief from model” reasons go through `t`; `valoriInRelief` with the scale rounded up. Left, written in the ADR: one ulp on `dz` without a zero plane and the `EPS_FELIE` plateau in “Cut into slices”. Poisons 17 / 17."
     },
     "5d14bbae3b7a7a1f": {
       "ro": "Fișa plăcii Reliefului 2 (placa 19)",
@@ -3660,6 +3672,10 @@
     "6fd31b2b41912e6a": {
       "ro": "Instanța de test și fișa plăcii 1",
       "en": "The test instance and the plate 1 file"
+    },
+    "6fdaf5c58875dd01": {
+      "ro": "Reparațiile recenziei independente a lui 20.1↑k-2",
+      "en": "Repairs from the independent review of 20.1↑k-2"
     },
     "6fe3f797688d9fda": {
       "ro": "**Urechea feliei tăiată la golul dintre insule** (ADR 0394; varianta b a lui 21.C↑i, la „Fă și varianta b” al owner-ului, prin sesiunea principală; mișcă mașina). Cilindrul unei urechi alese care intră pe altă insulă a feliei ocrotește doar partea lui din gol: pe insulă, degroșarea și finisarea lucrează ca fără urechi, afară de fâșia de lângă gol, cel mult cât raza frezei, spusă de avertismentul lui 21.C↑i. Marginea părții din gol în `src/cam/urecheTaiata.ts` (doar + − × ÷ √), distanța în `distantaUreche`: exactă când punctul cel mai apropiat al cilindrului e în gol, altfel niciodată peste cea adevărată și cel mult cu 0,15 mm sub ea. Celelalte urechi, octet cu octet (martorii: inelele de la 27 și 32, insula de lângă culoar, placa 21). Măsurat: inelul de la 22 (discul intrat 4,5 mm) se taie ca fără urechi de la raza 25,5, golul rămâne la vârful urechii, fâșia 0,45 mm (spus 0,49), nicio mutare peste pasul de 4 mm; inelul de la 26, 0,47 spus (era 0,50). Probele întâi; otrăvurile `21.C-j.py` 13 / 13, plus martorul. Documentul, neschimbat; pornirea, neatinsă. Proba pe mașină, a owner-ului, după unire, întâi în aer.",
@@ -7681,6 +7697,10 @@
       "ro": "Curățenia vizuală a ferestrei exportului",
       "en": "Visual clean-up of the export window"
     },
+    "ec543304db307e9c": {
+      "ro": "**„Fă relief din model”, exact, cu câmpul `conservativ`** (fără mașină pe programele de azi; documentul v47; ADR 0350, „Implementarea (20.1↑k-2)”; la „Exact, cu câmp nou (v47)” al owner-ului, prima felie a liniei 3D, lucrată de sesiunea principală): stratul făcut din model ține `conservativ: true`, dalele lui se rotunjesc în sus, iar CAM-ul îl citește pe celulă, ca modelul (`citireRelief`, o singură decizie, în lucrare și în panou); cu straturi fără câmp, cu alt mod decât „Adună” sau cu două straturi conservative, finisarea, degroșarea și feliile laserului se refuză, cu motivul în panou. Migrarea v46 → v47, oracolul documentului, corpusul de aur. Un relief fără câmp, octet cu octet ca azi. Probele întâi; otrăvurile 15 / 15, apoi M07, prinsă după proba amestecului cu două straturi conservative.",
+      "en": "**“Make relief from model”, exact, with the `conservativ` field** (no machine on today’s programs; document v47; ADR 0350, “Implementation (20.1↑k-2)”; at the owner’s “Exact, with a new field (v47)”, the first slice of the 3D line, done by the main session): the layer made from a model carries `conservativ: true`, its tiles are rounded up, and the CAM reads it per cell, like the model (`citireRelief`, a single decision, in the job and in the panel); with layers without the field, with a mode other than “Add” or with two conservative layers, finishing, roughing and the laser slices are refused, with the reason in the panel. The v46 → v47 migration, the document oracle, the gold corpus. A relief without the field, byte for byte as today. Tests first; poisons 15 / 15, then M07, caught after the test of a mix with two conservative layers."
+    },
     "ec5bf0ee1775068f": {
       "ro": "Placa turnantă a atelierului Easy 3Draw",
       "en": "The turntable of the Easy 3Draw workshop"
@@ -8144,6 +8164,10 @@
     "fd6c4253627d2c9c": {
       "ro": "3.Tm (roata coroană)",
       "en": "3.Tm (the crown gear)"
+    },
+    "fd9c98ff642ec5d2": {
+      "ro": "**Proba pieselor desprinse pe felie** (ADR 0394, „Implementarea”, 21.C↑k; doar proba, programul neschimbat; felia cerută la unirea lui 21.C↑j, lucrată de linia 3D): golul unei insule se taie prin foaie pe dinăuntru, fără urechi, deci tot ce e în el cade, cu tot cu cupola; exportul o spune la inelele de 22, 26, 27, 32 și 40, iar martorul fără inel nu spune nimic (`felii.desprinse.test.ts`). Găsit la probă, rămas: „Pune urechile unde țin” e oferit, dar nu repară (întrebarea 8 a ADR-ului, la owner). Otrăvurile 6 / 6, plus martorul.",
+      "en": "**Probe of detached pieces on a slice** (ADR 0394, “Implementation”, 21.C↑k; probe only, the program unchanged; the slice asked for at the merge of 21.C↑j, done by the 3D line): an island’s hole is cut through the sheet on the inside, without tabs, so everything in it falls out, the dome included; the export says so for the rings at 22, 26, 27, 32 and 40, and the control without a ring says nothing (`felii.desprinse.test.ts`). Found by the probe, left: “Put the tabs where they hold” is offered but does not fix it (question 8 of the ADR, with the owner). Poisons 6 / 6, plus the control."
     },
     "fdaebf66b612a821": {
       "ro": "Auditul cotelor și frecările lui",

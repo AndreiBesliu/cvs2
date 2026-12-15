@@ -22450,4 +22450,18 @@ WIP-ul liniei modelelor, `b1f83cc4`, peste `main` `c55ba093`).
   mai apropiat cod), proba din browser a refuzului în panou. Otrăvurile `test/otravuri/20.1k-2.py`: 15 / 15 (M07 prinsă după
   proba nouă a amestecului cu două straturi conservative); ancorele K02 și K05 din `20.1k.py`, aduse la zi.
 
-**Completed:** —, la porți (rapidul și completul pe `wip/3d`, recenzia independentă).
+**Completed:** 15.12, ~22:00, cu 20.1↑k-3 (reparațiile recenziei independente, un agent separat: 17 / 17 otrăvuri); la
+unire (unirea 266, `unire-1215s`).
+
+## 2026-12-15 — Linia 3D: proba pieselor desprinse pe felie (21.C↑k) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** felia următoare din nota liniei 3D (predată de linia frezelor): verificarea avertismentului pieselor desprinse
+(11.3↑c) pe o felie, doar proba. **Started:** 15.12, ~22:05, pe `wip/3d`.
+
+- Golul unei insule a feliei se taie prin foaie pe dinăuntru, fără urechi (`comenziFelii`): tot ce e în el cade, cu tot cu
+  cupola, ale cărei urechi o țin doar de lemnul din gol. Exportul o spune (`desprinse`) la inelele de 22, 26, 27, 32 și 40;
+  martorul fără inel, nimic. Proba: `felii.desprinse.test.ts`; otrăvurile `test/otravuri/21.C-k.py`: 6 / 6, plus martorul.
+- Găsit la probă, rămas: „Pune urechile unde țin” e oferit pentru cupolă, dar n-o ține (lemnul de care s-ar ține e tot în
+  gol). ADR 0394, întrebarea 8, la owner (recomandat: urechi pe golul unei insule doar când în gol e altă insulă).
+
+**Completed:** 15.12, ~22:35; programul nu se schimbă.
