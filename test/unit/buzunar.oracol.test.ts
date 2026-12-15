@@ -25,6 +25,7 @@ import {
 } from '../oracles/buzunar.ts';
 import { CAZURI, type AsteptatBuzunar, type BuclaAsteptata } from '../oracles/buzunar.cazuri.ts';
 import { CORPUS_CAM, documentGreu, documentMare } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const IMPLICIT: ParametriExport = { origine: 'stanga-jos', z0: 'sus' };
 const oracol = (doc: Document): DocumentOracol => doc as unknown as DocumentOracol;
@@ -33,7 +34,7 @@ const oracol = (doc: Document): DocumentOracol => doc as unknown as DocumentOrac
 async function exporta(doc: Document, p: ParametriExport): Promise<{ readonly ok: true; readonly program: string | string[] } | { readonly ok: false; readonly motiv: string }> {
   const r = await calculeazaExportul(doc, p);
   if (!r.ok) return { ok: false, motiv: r.motiv };
-  return { ok: true, program: r.fisiere.length > 1 ? r.fisiere.map((f) => f.text) : r.program.text };
+  return { ok: true, program: r.fisiere.length > 1 ? r.fisiere.map((f) => textProgram(f)) : textProgram(r.program) };
 }
 
 const judeca = (doc: Document, program: string | readonly string[], p: ParametriExport): VerdictBuzunare =>

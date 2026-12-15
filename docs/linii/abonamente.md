@@ -107,4 +107,7 @@ felia aceasta.
   „Lasă” (în catalog intră ca reducere, cu codul ei, scrisă de mână); un preț sau un produs al nostru oprit se reface din
   catalog.
 
+- **14.12: 29.A↑f-9 gata** (pe `wip/29.A-f9`, din `main`, la „ok, continua” al owner-ului): plățile eșuate și ultimele plăți
+  în fila Venituri (copiile facturilor din webhook, `stripePlati`, cu contul, TTL 13 luni); otrăvurile `29.A-f9`, 18 / 18.
+
 Urmează 29.A↑g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.

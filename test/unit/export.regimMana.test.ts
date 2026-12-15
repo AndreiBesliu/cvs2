@@ -23,6 +23,7 @@ import {
   type FrezaOferita, type Rand, type RegimRand, type SculaOperatie,
 } from '../../src/ui/exportRand.ts';
 import { docDin, ID } from './ajutor-document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const OP: Operatie = {
   id: 'e1', tip: 'profil', noduri: ['e1'], latura: 'exterior', sens: 'urcare', adancime: 6, pas: 3, urechi: null, rampa: null, intrari: null, colturi: null,
@@ -94,7 +95,7 @@ test('programul: valorile scrise de mână taie, iar o freză fără ele, ca azi
   const cu = await calculeazaExport(document(scris), { origine: 'stanga-jos', z0: 'sus' });
   assert.ok(azi.ok && cu.ok);
   if (!azi.ok || !cu.ok) return;
-  const a = azi.fisiere[0]!.text, b = cu.fisiere[0]!.text;
+  const a = textProgram(azi.fisiere[0]!), b = textProgram(cu.fisiere[0]!);
   assert.match(a, /^M3 S18000$/m);
   assert.match(a, / F1000\.0$/m);
   assert.match(a, / F300\.0$/m);
@@ -105,7 +106,7 @@ test('programul: valorile scrise de mână taie, iar o freză fără ele, ca azi
   // Fără valori, aceeași operație dă programul de azi, la octet.
   const fara = operatieDinDialog(OP, undefined, { numar: 1, diametru: 6, origine: null, regim: null });
   const r = await calculeazaExport(document(fara), { origine: 'stanga-jos', z0: 'sus' });
-  assert.ok(r.ok && r.fisiere[0]!.text === a);
+  assert.ok(r.ok && textProgram(r.fisiere[0]!) === a);
 });
 
 test('Z-ul sigur și parcarea în fereastră: implicit, nimic trimis; marginile; la XY0, (0, 0); un punct cu semn și virgulă', () => {

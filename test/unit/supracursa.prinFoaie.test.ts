@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { zuriProgram } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Rec = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -69,29 +70,29 @@ async function exporta(brut: unknown, p: Rec) {
 test('cu bifa, tăieturile cât foaia trec cu supracursa, octet cu octet ca scrise 6 + 0,5; profilele de 3 și 6,3, V-carve-ul și incrustația, cum sunt scrise', async () => {
   const cuBifa = await exporta(document(T), { supracursa: S, prinFoaie: true });
   const deMana = await exporta(document(T + S), { supracursa: S });
-  assert.equal(cuBifa.program.text, deMana.program.text);
-  assert.deepEqual(cuBifa.dopuri.map((d) => d.program.text), deMana.dopuri.map((d) => d.program.text));
-  assert.equal(Math.min(...zuriProgram(cuBifa.program.text)), -(T + S));
+  assert.equal(textProgram(cuBifa.program), textProgram(deMana.program));
+  assert.deepEqual(cuBifa.dopuri.map((d) => textProgram(d.program)), deMana.dopuri.map((d) => textProgram(d.program)));
+  assert.equal(Math.min(...zuriProgram(textProgram(cuBifa.program))), -(T + S));
   // Controlul: fără bifă, aceeași foaie are alt program: tăieturile prin foaie se opresc la 6, iar cel mai adânc e profilul de
   // 6,3 (voia).
   const faraBifa = await exporta(document(T), { supracursa: S });
-  assert.notEqual(faraBifa.program.text, cuBifa.program.text);
-  const z = zuriProgram(faraBifa.program.text);
+  assert.notEqual(textProgram(faraBifa.program), textProgram(cuBifa.program));
+  const z = zuriProgram(textProgram(faraBifa.program));
   assert.ok(Math.min(...z) === -6.3 && !z.has(-(T + S)), `fără bifă: ${[...z].filter((x) => x < -5.9).sort((a, b) => a - b).join(', ')}`);
 });
 
 test('fără bifă sau fără supracursă, exportul e cel de dinainte', async () => {
   const inainte = await exporta(document(T), { supracursa: S });
-  assert.equal((await exporta(document(T), { supracursa: S, prinFoaie: false })).program.text, inainte.program.text);
+  assert.equal(textProgram((await exporta(document(T), { supracursa: S, prinFoaie: false })).program), textProgram(inainte.program));
   // Fără supracursă, profilul de 6,3 ar fi refuzat (voia lipsește): foaia fără el.
   const zero = await exporta(document(T, 'fara-voie'), {});
-  assert.equal((await exporta(document(T, 'fara-voie'), { prinFoaie: true })).program.text, zero.program.text);
-  assert.equal((await exporta(document(T, 'fara-voie'), { supracursa: 0, prinFoaie: true })).program.text, zero.program.text);
+  assert.equal(textProgram((await exporta(document(T, 'fara-voie'), { prinFoaie: true })).program), textProgram(zero.program));
+  assert.equal(textProgram((await exporta(document(T, 'fara-voie'), { supracursa: 0, prinFoaie: true })).program), textProgram(zero.program));
 });
 
 test('pe hârtie, profilul cu urechi singur: fundul la −6,5, vârful urechilor tot la 6 − 1,5 = 4,5 de față, nu la 5', async () => {
   const r = await exporta(document(T, 'profil'), { supracursa: S, prinFoaie: true });
-  const z = zuriProgram(r.program.text);
+  const z = zuriProgram(textProgram(r.program));
   assert.equal(Math.min(...z), -6.5);
   assert.ok(z.has(-4.5) && !z.has(-5), `Z-urile: ${[...z].filter((x) => x < 0).sort((a, b) => a - b).join(', ')}`);
 });

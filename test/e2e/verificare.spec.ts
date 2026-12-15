@@ -25,6 +25,14 @@ const ENTITATI = [
 const panou = (page: Page) => page.getByTestId('panou-verificare');
 const stare = (page: Page) => page.getByTestId('verificare-stare');
 const lista = (page: Page) => page.getByTestId('verificare-lista');
+const zona = (page: Page) => page.getByTestId('mesaj-unealta');
+/** Rezultatul unei reparații, în zona mesajelor (felia 28.1↑q): reușita cu „Anulează”, refuzul fără; panoul nu-l mai spune. */
+async function rezultat(page: Page, text: string, fel: 'actiune' | 'refuz'): Promise<void> {
+  await expect(zona(page).getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona(page)).toHaveAttribute('data-fel', fel);
+  await expect(zona(page).getByTestId('mesaj-anuleaza')).toHaveCount(fel === 'actiune' ? 1 : 0);
+  await expect(page.getByTestId('verificare-reparare')).toHaveCount(0);
+}
 
 async function importa(page: Page): Promise<void> {
   await page.goto('/');
@@ -124,14 +132,13 @@ test('reparațiile: copiile, închiderea și fundița despărțită, fiecare un 
   await importa(page);
   await page.locator('[data-editare="verificare"]').click();
   await expect(stare(page)).toHaveText('Probleme: 5 (forme verificate: 6).');
-  const reparare = page.getByTestId('verificare-reparare');
   await expect(page.getByTestId('verificare-nota-intersectii')).toBeVisible();
   await expect(lista(page).locator('section[data-fel="intersectie"] [data-repara]')).toHaveCount(0);
   // Copiile: un singur buton pentru toată lista (decizia 1c), fără butoane pe rânduri.
   await expect(lista(page).locator('section[data-fel="duplicat"] [data-repara]')).toHaveCount(1);
   await expect(lista(page).locator('[data-repara="copii"]')).toHaveText('Scoate toate copiile (1)');
   await lista(page).locator('[data-repara="copii"]').click();
-  await expect(reparare).toHaveText('Reparat: 1. Anulezi cu Ctrl+Z.');
+  await rezultat(page, 'Reparat: 1. Anulezi cu Ctrl+Z.', 'actiune');
   await expect(stare(page)).toHaveText('Probleme: 4 (forme verificate: 5).');
   // Calea deschisă, cu golul de 0,05 mm, sub „Închide sub” (1 mm): „Închide” pe rândul ei.
   await lista(page).locator('[data-repara="inchide"]').click();

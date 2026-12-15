@@ -192,8 +192,9 @@ test('cipul măsurii, cu butoanele lui, rămâne în zona liberă a pânzei, nu 
 
 test('o măsură lângă colțul din dreapta-jos al foii: cipul vine înăuntrul zonei libere, cu „Păstrează” la îndemână', async ({ page }) => {
   await cuDreptunghi(page);
+  // Lângă colțul din dreapta-jos, dar deasupra zoomului din colțul planșei (felia 28.5↑), care acoperă ultimii ~10 mm de jos.
   await clic(page, { x: 250, y: 30 });
-  await clic(page, { x: 295, y: 4 });
+  await clic(page, { x: 295, y: 16 });
   await expect(page.getByTestId('masura')).toBeVisible();
   const c = await cutii(page, 'masura');
   expect(inZona(c), JSON.stringify(c)).toBe(true);

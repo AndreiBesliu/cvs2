@@ -25,6 +25,7 @@ import { CAZURI_INCRUSTATIE, type CazIncrustatie } from '../oracles/incrustatie.
 import type { PunctO } from '../oracles/incrustatie.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentCaz, zuriProgram } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const TOL = 0.05;
 const CELULA = 0.1;
@@ -103,7 +104,7 @@ for (const c of [...CAZURI_INCRUSTATIE, RAMA, LITERA_I]) {
     assert.ok(Math.abs(dop.semifabricat.inaltime - (y1 - y0 + 2 * margine)) < 1e-6, `înălțimea semifabricatului ${dop.semifabricat.inaltime}`);
     assert.equal(dop.semifabricat.grosimeMinima, T);
     assert.equal(dop.semifabricat.exacta, true);
-    const locas = r.program.text, textDop = dop.program.text;
+    const locas = textProgram(r.program), textDop = textProgram(dop.program);
     const m = masoaraPotrivirea(
       { text: locas, scule: scule(locas, c) }, { text: textDop, scule: scule(textDop, c) }, c.desen,
       { D: c.D, g: c.g, H: c.H, margine, unghi: c.v.unghi, celula: CELULA, lat: Math.min(margine, e + c.dreapta.diametru + 1), decupare: { grosimePlaca: T, grosimePunte: PUNTI.grosime } },
@@ -184,7 +185,7 @@ test('un document de dinainte de v22, cu banda aleasă și fără valorile ei: d
   const { x0, x1 } = cutieDesen(c.desen);
   assert.ok(Math.abs(dop.semifabricat.latime - (x1 - x0 + 2 * margine)) < 1e-6, `lățimea semifabricatului ${dop.semifabricat.latime}`);
   // Fundul, pereții, decuparea: două schimbări de freză; punțile implicite: 4 pe buclă.
-  assert.equal((dop.program.text.match(/^T\d+ M6$/gm) ?? []).length, 2);
+  assert.equal((textProgram(dop.program).match(/^T\d+ M6$/gm) ?? []).length, 2);
 });
 
 test('supracursa 0,5 (ADR 0176), dreptunghi: decuparea trece cu ea sub placă, vârful punților rămâne la T − 1 de față, locașul la fel', async () => {
@@ -193,8 +194,8 @@ test('supracursa 0,5 (ADR 0176), dreptunghi: decuparea trece cu ea sub placă, v
   const fara = await calculeazaExport(deschis(documentBanda(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!cu.ok || !fara.ok) assert.fail(cu.ok ? (fara.ok ? '' : fara.motiv) : cu.motiv);
   const mic = (x: number): number => Math.round(x * 1000) / 1000;
-  const T = placa(c), dop = cu.dopuri[0]!.program.text;
-  const z = zuriProgram(dop), z0 = zuriProgram(fara.dopuri[0]!.program.text);
+  const T = placa(c), dop = textProgram(cu.dopuri[0]!.program);
+  const z = zuriProgram(dop), z0 = zuriProgram(textProgram(fara.dopuri[0]!.program));
   assert.deepEqual([Math.min(...z), Math.min(...z0)], [-mic(T + 0.5), -mic(T)], `fundul decupării: placa de ${T} plus 0,5`);
   // Vârful punților, de la fața de jos a plăcii (ADR 0028 §2): T − 1 de față, nu T + 0,5 − 1.
   assert.ok(z.has(-mic(T - PUNTI.grosime)) && !z.has(-mic(T + 0.5 - PUNTI.grosime)),
@@ -202,7 +203,7 @@ test('supracursa 0,5 (ADR 0176), dreptunghi: decuparea trece cu ea sub placă, v
   assert.ok(z0.has(-mic(T - PUNTI.grosime)), 'fără supracursă, același vârf');
   // Placa rămâne exact T; locașul în V nu trece prin foaie, deci nu se schimbă.
   assert.deepEqual(cu.dopuri[0]!.semifabricat, fara.dopuri[0]!.semifabricat);
-  assert.equal(cu.program.text, fara.program.text);
+  assert.equal(textProgram(cu.program), textProgram(fara.program));
 });
 
 test('controlul negativ: banda fără decupare lasă placa întreagă, care se oprește pe fața plăcii, nu la S', async () => {
@@ -214,7 +215,7 @@ test('controlul negativ: banda fără decupare lasă placa întreagă, care se o
   assert.equal(dop.semifabricat.exacta, undefined);
   const t = tan(c), S = c.D - c.g, margine = latimeMinima(c) + S * t + c.margine;
   const m = masoaraPotrivirea(
-    { text: r.program.text, scule: scule(r.program.text, c) }, { text: dop.program.text, scule: scule(dop.program.text, c) }, c.desen,
+    { text: textProgram(r.program), scule: scule(textProgram(r.program), c) }, { text: textProgram(dop.program), scule: scule(textProgram(dop.program), c) }, c.desen,
     { D: c.D, g: c.g, H: c.H, margine, unghi: c.v.unghi, celula: CELULA, lat: margine },
   );
   assert.ok(m.asezare < S - 1, `oprirea ${m.asezare.toFixed(4)}: placa întreagă trebuie să se oprească pe fața plăcii`);

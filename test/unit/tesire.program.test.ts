@@ -10,6 +10,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -38,7 +39,7 @@ const motivJob = (d: unknown): string => { const r = programDinDocument(deschis(
 test('teșirea exportată, pe oracol: întâi freza dreaptă (T2), apoi bila (T3); nimic sub ținta exactă, fundul la −D', async () => {
   const r = await calculeazaExport(deschis(doc([tesire()])), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const text = r.program.text;
+  const text = textProgram(r.program);
   assert.match(text, /T3 M6/, 'schimbarea pe bilă');
   const bucati = text.split(/^T\d+ M6$/m);
   assert.equal(bucati.length, 2, 'două freze: dreapta, apoi bila');
@@ -82,7 +83,7 @@ test('lucrarea refuză ce nu e al teșirii, cu motiv', () => {
 test('fără fundul plat, aceeași teșire se taie doar cu bila (un singur T), cu avertismentul fundului', async () => {
   const r = await calculeazaExport(deschis(doc([tesire({ fundPlat: undefined })])), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  assert.doesNotMatch(r.program.text, /M6/);
+  assert.doesNotMatch(textProgram(r.program), /M6/);
   assert.ok(r.avertismente.some((a) => /fundul/.test(a)), r.avertismente.join(' | '));
 });
 

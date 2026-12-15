@@ -107,7 +107,7 @@ test('migrarea v8 → v9 schimbă doar numărul; un document mai nou decât apli
   const r = incarca(v8);
   assert.ok(r.ok, motiv(r));
   if (r.ok) assert.deepEqual(r.doc, d);
-  assert.match(motiv(incarca({ ...v8, schema: 44 })), /versiune mai nouă \(schema 44, aici 43\)/);
+  assert.match(motiv(incarca({ ...v8, schema: 45 })), /versiune mai nouă \(schema 45, aici 44\)/);
   // Un document marcat v8 care conține o cale nu e un v8 valid (v8 n-o cunoaște): refuzat, și când calea stă într-un grup.
   const cuCale = incarca({ ...JSON.parse(JSON.stringify(cu(INIMA))), schema: 8 });
   assert.match(motiv(cuCale), /elementul v8 c are o formă „cale”, pe care v8 n-o cunoaște/);

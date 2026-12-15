@@ -127,10 +127,12 @@ test('Verificarea: „Leagă” pe rândul capetelor a două căi, apoi „Leag�
   await expect(capete.first()).toContainText('Capetele a două căi, la 0 mm');
   await expect(lista.locator('[data-repara="leaga-toate"]')).toHaveText('Leagă toate căile (2)');
   await capete.first().locator('[data-repara="leaga"]').click();
-  await expect(page.getByTestId('verificare-reparare')).toHaveText('Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await expect(page.getByTestId('verificare-reparare')).toHaveCount(0);
   await expect(capete).toHaveCount(1);
   await lista.locator('[data-repara="leaga-toate"]').click();
-  await expect(page.getByTestId('verificare-reparare')).toHaveText('Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await expect(page.getByTestId('verificare-reparare')).toHaveCount(0);
   await expect(lista.locator('section[data-fel="noduri"]')).toHaveCount(0);
   await expect(lista.locator('section[data-fel="deschis"] li')).toHaveCount(2);
   await expect.poll(() => cai(page)).toEqual([[[false, 3], [false, 3]]]);

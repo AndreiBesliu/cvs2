@@ -3,6 +3,7 @@
  * calculează workerul CAM (ADR 0109), lângă program; animația traseului își ia timpii tot de aici. Mutate din
  * `src/ui/actiuniExportCalcul.ts`, neschimbate.
  */
+import { numarMiscari } from '../ir/blocuri.ts';
 import type { Program, Scula } from '../ir/ir.ts';
 import type { Montaj } from '../ir/montaj.ts';
 import { profilDinSetari, type ProfilMasina } from '../ir/masina.ts';
@@ -13,7 +14,7 @@ import { GRBLHAL } from '../post/contracte/grblhal.ts';
 import type { ProgramExportat } from '../post/export.ts';
 import { posteaza } from '../post/post.ts';
 import type { Timpi } from '../sim/animatie.ts';
-import { estimeazaTimp, type Portiune } from '../sim/timp.ts';
+import { estimeazaTimp, portiune, type Portiune } from '../sim/timp.ts';
 
 /** Așteptarea axului după pornire: un parametru al mașinii; profilul mașinii vine în etapa 3. */
 export const ASTEPTARE_AX = 3;
@@ -88,12 +89,13 @@ export function unesteRezumate(r: readonly RezumatJob[]): RezumatJob {
  * opririle pentru schimbare se numără, fără timp (estimarea cu opririle senderului).
  */
 export function rezumatJob(
-  program: Pick<ProgramExportat, 'text' | 'sectiuni'>, scule: readonly Scula[], setari: string | undefined, banca: readonly string[] = [],
+  program: Pick<ProgramExportat, 'octeti' | 'sectiuni'>, scule: readonly Scula[], setari: string | undefined, banca: readonly string[] = [],
 ): RezumatJob {
   const pm = profilMasina(setari);
   if (!pm.ok) return { ok: false, sursa: 'setari', linie: pm.linie, motiv: pm.motiv };
   const profil = pm.profil;
-  const e = estimeazaTimp(program.text, profil, program.sectiuni.map((s) => s.linie), undefined, { opriri: true, banca });
+  // Estimarea citește octeții (felia 18.1↑h-15): niciun text în worker.
+  const e = estimeazaTimp(program.octeti, profil, program.sectiuni.map((s) => s.linie), undefined, { opriri: true, banca });
   if (!e.ok) return { ok: false, sursa: 'program', linie: e.linie, motiv: e.motiv };
   const adauga = (la: ReturnType<typeof zero> | undefined, p: Portiune | undefined): void => {
     if (!la || !p) return;
@@ -103,13 +105,13 @@ export function rezumatJob(
     la.rapide += p.rapide;
   };
   const restul = zero();
-  adauga(restul, e.portiuni[0]);
+  adauga(restul, portiune(e.portiuni, 0));
   const peOperatie = new Map<string, ReturnType<typeof zero>>();
   const peScula = new Map<number, ReturnType<typeof zero>>(scule.map((s) => [s.numar, zero()]));
   let montata = scule[0]?.numar;
-  adauga(peScula.get(montata ?? -1), e.portiuni[0]);
+  adauga(peScula.get(montata ?? -1), portiune(e.portiuni, 0));
   for (const [k, s] of program.sectiuni.entries()) {
-    const p = e.portiuni[k + 1];
+    const p = portiune(e.portiuni, k + 1);
     if (s.scula !== undefined) montata = s.scula;
     adauga(peScula.get(montata ?? -1), p);
     if (s.operatie === undefined) {
@@ -189,10 +191,12 @@ export function secundePeMiscare(program: Program, foaie: Montaj['foaie'], setar
   const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, contractTimp(program), { asteptareAx: ASTEPTARE_AX });
   const pm = profilMasina(setari);
   if (!r.ok || !pm.ok) return null;
-  const e = estimeazaTimp(r.text, pm.profil, r.liniiMiscari, undefined, { opriri: true, banca: coduriBanca(program) });
+  const e = estimeazaTimp(r.octeti, pm.profil, r.liniiMiscari, undefined, { opriri: true, banca: coduriBanca(program) });
   if (!e.ok) return null;
-  const n = program.miscari.length;
+  // Indicele unei mișcări e cel din programul desfăcut (ADR 0324): un bloc de tăieri are câte o mișcare pe tăiere.
+  const n = numarMiscari(program.miscari);
   const miscari = new Float64Array(n);
-  for (let k = 0; k < n; k++) miscari[k] = e.portiuni[k + 1]?.secunde ?? 0;
-  return { pregatire: e.portiuni[0]?.secunde ?? 0, miscari, final: e.portiuni[n + 1]?.secunde ?? 0 };
+  const sec = e.portiuni.secunde;
+  for (let k = 0; k < n; k++) miscari[k] = sec[k + 1] ?? 0;
+  return { pregatire: sec[0] ?? 0, miscari, final: sec[n + 1] ?? 0 };
 }

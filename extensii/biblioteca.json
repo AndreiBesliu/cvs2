@@ -18,6 +18,18 @@
       ],
       "noutati": [
         {
+          "versiune": "18.81.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, o piesă care se apleacă și atinge o piesă vecină, dar tot nu stă, se mai apleacă o dată, în jurul noului sprijin, până pe masă sau pe altă piesă.",
+          "en": "In “The model”, a piece that leans onto a neighbouring piece but still does not stand leans again, around its new support, onto the table or another piece."
+        },
+        {
+          "versiune": "18.80.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, și o piesă care stă doar pe alte piese se poate apleca pe o piesă vecină: atunci nu mai „ar cădea”.",
+          "en": "In “The model”, a piece that rests only on other pieces can also lean onto a neighbouring piece: then it no longer “would fall”."
+        },
+        {
           "versiune": "18.79.0",
           "data": "2026-12-14",
           "ro": "În „Modelul”, o piesă care se apleacă se poate sprijini și pe o piesă vecină, nu doar pe masă: atunci nu se mai răstoarnă.",
@@ -424,8 +436,8 @@
           }
         }
       ],
-      "versiune": "18.79.0",
-      "continut": "e1073760d604c47053119bd9b2af0bf87cb0264cf22f7f20ae28ad880fce7523"
+      "versiune": "18.81.0",
+      "continut": "a08a07a800be4615e11a675a83cdff7c6abda7b7326d2e105d2f83cce5022ae6"
     }
   ]
 }

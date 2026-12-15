@@ -1042,12 +1042,36 @@ function v41v42(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
- * v42 → v43 (ADR 0350, „Forma în document (20.1↑f-3)”; numărul v45, dat de sesiunea principală, e scris pe ramură ca următorul
- * după `main` și se schimbă la unire: doar `DE_LA_ZONA` și cheia din tabel): zona finisării și degroșării schimbă doar numărul.
- * Un v42 cu câmpul `zona` (necunoscut la v42) pe o operație nu e un v42 valid: migrarea îl refuză, ca să nu-l facă v43 pe tăcute.
+ * v42 → v43 (ADR 0394 §2, felia 21.C↑b): felia unui relief sau a unui model 3D, câmpul `felie` al formei lui; schimbă doar
+ * numărul. Un v42 care are deja `felie` pe forma unui relief sau a unui model (un câmp necunoscut atunci) nu e un v42 valid:
+ * migrarea îl refuză, ca să nu-l facă v43 pe tăcute. Pe altă formă, `felie` rămâne un câmp necunoscut.
  */
-const DE_LA_ZONA = 42;
 function v42v43(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p)) continue;
+    const stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && (f['tip'] === 'relief' || f['tip'] === 'model') && Object.hasOwn(f, 'felie')) {
+        return { ok: false, motiv: `elementul v42 ${String(n['id'])} din piesa ${String(p['id'])} are pe forma lui câmpul „felie”, pe care v43 îl folosește: nu e un document v42 valid` };
+      }
+      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 43 } };
+}
+
+/**
+ * v43 → v44 (ADR 0350, „Forma în document (20.1↑f-3)”; numărul v44, dat de sesiunea principală după v43 al frezelor): zona
+ * finisării și degroșării schimbă doar numărul. Un v43 cu câmpul `zona` (necunoscut la v43) pe o operație nu e un v43 valid:
+ * migrarea îl refuză, ca să nu-l facă v44 pe tăcute.
+ */
+const DE_LA_ZONA = 43;
+function v43v44(doc: Brut): ReturnType<Migrare> {
   const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
   const piese = doc['piese'];
   for (const p of Array.isArray(piese) ? piese : []) {
@@ -1122,5 +1146,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   40: v40v41,
   41: v41v42,
   42: v42v43,
+  43: v43v44,
 };
 

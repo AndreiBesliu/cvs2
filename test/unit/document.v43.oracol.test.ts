@@ -1,12 +1,11 @@
 /**
- * Documentul v43 (felia 20.1↑f-3, ADR 0350, „Forma în document (20.1↑f-3)”: zona finisării și a degroșării; ușa: ADR 0024,
+ * Documentul v43 (felia 21.C↑b, ADR 0394 §2: felia `{ jos, sus }` pe forma unui relief sau a unui model 3D; ușa: ADR 0024,
  * 0070) judecat de oracolul documentului (partea v43 de la capătul lui `test/oracles/document.ts`, cu cazurile la capătul lui
  * `test/oracles/document.cazuri.ts`, scrise din ADR). Ca `document.v42.oracol.test.ts`, pe care îl continuă:
  * - „(o) …”: oracolul singur, pe hârtie: documentele v43 valide trec neschimbate, cele v42 și mai vechi urcă doar cu numărul,
- *   un v42 cu `zona` e o ciocnire, refuzurile au categoria și câmpul lor;
+ *   un v42 cu `felie` pe forma unui relief sau a unui model e o ciocnire, refuzurile au categoria și câmpul lor;
  * - „(a) …”: ușa aplicației (`incarca`) pe aceleași cazuri: primește exact ce e pe hârtie, refuză ce e pe hârtie, cu motiv;
  * - „(u) …”: ușa documentului curent (ADR 0070 §2, `incarcaCurent`): migrările pe o versiune întreagă 1 … 42.
- * Numărul e al ramurii (v45 rezervat la unire): la schimb, se schimbă și aici.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,14 +36,15 @@ function usa(brut: unknown): { readonly ok: true; readonly doc: unknown } | { re
 
 const laApp = (d: unknown): unknown => ridicaPanaLaO(d, VERSIUNE_SCHEMA as number);
 const usaV43 = (d: unknown): string[] => verificaPanaLaV43O(d);
-const esteNou = (nume: string): boolean => /^(R01|Z[CN]\d+) /.test(nume);
+const esteNou = (nume: string): boolean => /^(R01|F[CRM]\d+) /.test(nume);
+/** Un refuz „scris de o versiune mai nouă” al ușii v43 (R01, un v44) pe care o aplicație mai nouă l-ar primi. */
 const primitDeApp = (s: unknown): boolean => typeof s === 'number' && Number.isInteger(s) && s > 43 && s <= (VERSIUNE_SCHEMA as number);
 
-test('(o) versiunea: oracolul, aplicația și câmpul nou al operației (`zona`, ciocnirea migrării)', () => {
+test('(o) versiunea: oracolul, aplicația și câmpul nou al formei (`felie`, ciocnirea migrării)', () => {
   assert.ok(SCHEMA_CURENTA_O >= 43);
   assert.ok((VERSIUNE_SCHEMA as number) >= 43);
   assert.equal(SCHEMA_V43_O, 43);
-  assert.deepEqual(CAMPURI_NOI_O[43], ['zona']);
+  assert.deepEqual(CAMPURI_NOI_O[43], ['forma-3d:felie']);
 });
 
 test('(o) documentele v43 valide: contractul și ușa v43 le primesc neschimbate; ușa v42 le refuză', () => {
@@ -62,7 +62,7 @@ test('(o) documentele v43 valide: contractul și ușa v43 le primesc neschimbate
     if (JSON.stringify(v42) !== JSON.stringify(['schema'])) rele.push(`${nume}: ușa v42 dă ${v42.join(', ') || 'primit'}, nu [schema]`);
   }
   assert.deepEqual(rele, []);
-  assert.equal(VALIDE_V43.length, VALIDE_V42.length + 9);
+  assert.equal(VALIDE_V43.length, VALIDE_V42.length + 6);
 });
 
 test('(o) documentele v42 valide și cele mai vechi urcă la v43 doar cu numărul', () => {
@@ -80,6 +80,7 @@ test('(o) refuzurile v43: fiecare document stricat are exact categoria lui, iar 
   const rele: string[] = [];
   for (const r of REFUZATE_V43) {
     const p = usaV43(r.doc);
+    // Un v39 cu finisarea unui model (MF0, MF1, din v40) încalcă două reguli v39: a modelelor și a reliefului.
     const asteptat = /^MF[01] /.test(r.nume) ? ['model', 'relief'] : [r.categorie];
     if (JSON.stringify([...categoriiO(p)].sort()) !== JSON.stringify(asteptat)) {
       rele.push(`${r.nume}: ${p.length === 0 ? 'primit' : `categoriile ${categoriiO(p).join(', ')} (${p.slice(0, 3).join('; ')})`}, nu ${r.categorie}`);
@@ -90,19 +91,19 @@ test('(o) refuzurile v43: fiecare document stricat are exact categoria lui, iar 
     if (!p.some((m) => m.includes(loc))) rele.push(`${r.nume}: niciun motiv nu numește ${loc} (${p.join('; ')})`);
   }
   assert.deepEqual(rele, []);
-  assert.equal(REFUZATE_V43.filter((r) => /^Z[CN]\d+ /.test(r.nume)).length, 24);
+  assert.equal(REFUZATE_V43.filter((r) => /^F[CRM]\d+ /.test(r.nume)).length, 12);
 });
 
-test('(o) ciocnirea v42 → v43 (ADR 0350): `zona` e necunoscută (deci permisă) la v42, iar migrarea o refuză', () => {
+test('(o) ciocnirea v42 → v43 (ADR 0394 §2): câmpul e necunoscut (deci permis) la v42, iar migrarea îl refuză', () => {
   const dupa = (prefix: string): Liber => REFUZATE_V43.find((r) => r.nume.startsWith(prefix))!.doc as Liber;
-  for (const p of ['ZC0 ', 'ZC1 ']) {
+  for (const p of ['FC0 ', 'FC1 ']) {
     assert.deepEqual(verificaVnO(dupa(p), 42), [], p);
     assert.deepEqual(verificaPanaLaO(dupa(p), 42), [], p);
     assert.deepEqual(categoriiO(verificaPanaLaO(dupa(p), 43)), ['ciocnire'], p);
   }
-  // Aceeași zonă într-un v43 e primită (ZC1 are o zonă text, refuzată și la v43).
-  assert.deepEqual(verificaPanaLaO({ ...dupa('ZC0 '), schema: 43 }, 43), []);
-  assert.deepEqual(categoriiO(verificaPanaLaO({ ...dupa('ZC1 '), schema: 43 }, 43)), ['zona']);
+  // Aceeași felie într-un v43 e primită: doar versiunea o face nevalidă (FC1 are `felie: null`, refuzat și la v43).
+  assert.deepEqual(verificaPanaLaO({ ...dupa('FC0 '), schema: 43 }, 43), [], 'FC0 ');
+  assert.deepEqual(categoriiO(verificaPanaLaO({ ...dupa('FC1 '), schema: 43 }, 43)), ['model'], 'FC1 ');
 });
 
 test('(a) ușa aplicației primește documentele v43 valide exact ca pe hârtie', () => {
@@ -116,7 +117,7 @@ test('(a) ușa aplicației primește documentele v43 valide exact ca pe hârtie'
   assert.deepEqual(rele, []);
 });
 
-test('(a) ușa aplicației refuză fiecare zonă stricată, cu motiv: zona, sau versiunea v42', () => {
+test('(a) ușa aplicației refuză fiecare felie stricată, cu motiv: calea câmpului, sau versiunea v42', () => {
   const rele: string[] = [];
   for (const c of REFUZATE_V43.filter((x) => esteNou(x.nume) && !primitDeApp((x.doc as Liber)['schema']))) {
     const r = usa(c.doc);
@@ -126,8 +127,8 @@ test('(a) ușa aplicației refuză fiecare zonă stricată, cu motiv: zona, sau 
       continue;
     }
     const s = (c.doc as Liber)['schema'];
-    const bun = s === 42 ? /v42/.test(r.motiv) : /zona/.test(r.motiv);
-    if (!bun) rele.push(`${c.nume}: motivul „${r.motiv.slice(0, 240)}” nu ${s === 42 ? 'spune v42' : 'numește zona'}`);
+    const bun = s === 42 ? /v42/.test(r.motiv) : r.motiv.includes(c.camp.split('.').at(-1)!);
+    if (!bun) rele.push(`${c.nume}: motivul „${r.motiv.slice(0, 240)}” nu ${s === 42 ? 'spune v42' : `numește ${c.camp}`}`);
   }
   assert.deepEqual(rele, []);
 });
@@ -153,11 +154,11 @@ test('(u) ușa documentului curent: null pe o versiune întreagă de la 1 până
     }
   }
   assert.deepEqual(rele, []);
-  // Un v42 cu `zona` e refuzat și de ușa întreagă, nu migrat pe tăcute, cu motivul migrării.
-  for (const p of ['ZC0 ', 'ZC1 ']) {
+  // Un v42 cu `felie` pe forma unui relief sau a unui model e refuzat și de ușa întreagă, nu migrat pe tăcute, cu motivul migrării.
+  for (const p of ['FC0 ', 'FC1 ']) {
     const c = REFUZATE_V43.find((r) => r.nume.startsWith(p));
     assert.ok(c, p);
     const r = usa(c.doc);
-    assert.ok(!r.ok && /are deja `zona`, pe care v43 o aduce: nu e un document v42 valid/.test(String(r.motiv)), `${p}: ${r.ok ? 'primit' : String(r.motiv)}`);
+    assert.ok(!r.ok && /v43 îl folosește: nu e un document v42 valid/.test(String(r.motiv)), `${p}: ${r.ok ? 'primit' : String(r.motiv)}`);
   }
 });

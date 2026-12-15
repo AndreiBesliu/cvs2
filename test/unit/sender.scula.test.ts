@@ -15,6 +15,7 @@ import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza, posteazaPeScule, type OptiuniPost } from '../../src/post/post.ts';
 import type { StrategieScula } from '../../src/post/contract.ts';
 import { CeasFals, octeti, primitiFaraTimpReal } from './ajutor-sender.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const MONTAJ = { foaie: { latime: 300, inaltime: 200, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' } as const;
 const MISCARI: readonly Miscare[] = [
@@ -78,7 +79,7 @@ for (const strategieScula of ['bariera-sender', 'm0-comentariu'] as const satisf
     const r = posteaza(PROGRAM, MONTAJ, GRBL_11, { ...OPT, strategieScula });
     assert.ok(r.ok);
     if (!r.ok) return;
-    await incarca(s, r.text);
+    await incarca(s, textProgram(r));
     const inainte = primitiFaraTimpReal(emu).length;
     s.eveniment({ tip: 'start' });
     await pana(ceas, () => s.stare().flux.faza === 'bariera');
@@ -113,7 +114,7 @@ test('fișiere separate: primul fișier (T1) până la gata, palparea noii scule
   if (!r.ok) return;
   for (const [k, f] of r.fisiere.entries()) {
     if (k > 0) { emu.placa = { z: -22 }; await ridica(ceas, s, emu); await palpeaza(ceas, s); }
-    await incarca(s, f.text);
+    await incarca(s, textProgram(f));
     s.eveniment({ tip: 'start' });
     await pana(ceas, () => s.stare().flux.faza === 'terminat');
     assert.deepEqual(s.stare().flux.erori, [], `fișierul ${k + 1}`);

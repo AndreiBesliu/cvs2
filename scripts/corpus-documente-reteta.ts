@@ -452,9 +452,16 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
-  // v43 (ADR 0350, „Forma în document (20.1↑f-3)”): finisarea vazei din v40 se face doar până la 2 mm în jurul siluetei
-  // modelului, iar celulele fără rețea primesc nivelul 3 mm (zona `contur`, cu marginea implicită: freza rămâne înăuntru).
+  // v43 (ADR 0394 §2, „Documentul (v43)”): vaza din v38 (25,4 mm, mai înaltă decât placa de 18) se taie doar în felia ei de
+  // sus, de la 7,4 la 25,4 mm (cât placa); medalionul din v28 doar în felia lui de jos, de la 0 la 2,5 mm.
   43: (d) => {
+    d['piese'].find((p: Obj) => p['id'] === 'vaza')['radacina']['forma']['felie'] = { jos: 7.4, sus: 25.4 };
+    d['piese'].find((p: Obj) => p['id'] === 'medalion')['radacina']['forma']['felie'] = { jos: 0, sus: 2.5 };
+    d['rev'] += 2;
+  },
+  // v44 (ADR 0350, „Forma în document (20.1↑f-3)”): finisarea vazei din v40 se face doar până la 2 mm în jurul siluetei
+  // modelului, iar celulele fără rețea primesc nivelul 3 mm (zona `contur`, cu marginea implicită: freza rămâne înăuntru).
+  44: (d) => {
     const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
     const finisare = vaza['operatii'].find((o: Obj) => o['id'] === 'finisare');
     finisare['zona'] = { fel: 'contur', distanta: 2, inJur: 'nivel', nivel: 3 };

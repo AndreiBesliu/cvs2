@@ -16,17 +16,20 @@
 export const LUNGIME_MAXIMA_LINIE = 70;
 
 export type Bariera = 'M0' | 'M1' | 'M6';
-export type LinieProgram = {
-  readonly index: number;
-  readonly text: string;
-  /** Cât ocupă în bufferul controlerului: octeții + `\n`. */
-  readonly cost: number;
-  readonly bariera: readonly Bariera[] | null;
-};
+/**
+ * Programul încărcat, pe octeți (felia 18.1↑h-16, ADR 0324): fără textul întreg și fără un obiect pe linie, ca un program de
+ * milioane de linii să încapă. Linia `i` e `octeti[inceputuri[i], inceputuri[i + 1] - 1)` (fără `\n`); o citesc `textLinie`,
+ * `costLinie` și `barieraLinie`.
+ */
 export type ProgramIncarcat = {
   readonly octeti: Uint8Array;
   readonly sha256: string;
-  readonly linii: readonly LinieProgram[];
+  /** Câte linii are (fără bucata goală de după ultimul `\n`). */
+  readonly numar: number;
+  /** `numar + 1` valori: unde începe fiecare linie, iar ultima e capătul (`octeti.length`). */
+  readonly inceputuri: Uint32Array | Float64Array;
+  /** Barierele, doar pe liniile care le au. */
+  readonly bariere: ReadonlyMap<number, readonly Bariera[]>;
   /** WCS-ul declarat de program înaintea primei mișcări. */
   readonly wcs: string;
 };
@@ -53,38 +56,76 @@ async function sha256(octeti: Uint8Array): Promise<string> {
   return [...new Uint8Array(r)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Textul liniei `i` (fără `\n`): octeții ei, toți ASCII (încărcarea refuză restul). */
+export function textLinie(p: ProgramIncarcat, i: number): string {
+  const a = p.inceputuri[i] ?? 0, b = (p.inceputuri[i + 1] ?? a + 1) - 1;
+  let t = '';
+  for (let k = a; k < b; k += 4096) t += String.fromCharCode.apply(null, p.octeti.subarray(k, Math.min(b, k + 4096)) as unknown as number[]);
+  return t;
+}
+
+/** Cât ocupă linia `i` în bufferul controlerului: octeții ei + `\n`. */
+export function costLinie(p: ProgramIncarcat, i: number): number {
+  return (p.inceputuri[i + 1] ?? 0) - (p.inceputuri[i] ?? 0);
+}
+
+/** Barierele liniei `i` (`M0`, `M1`, `M6`, în ordine), sau null. */
+export function barieraLinie(p: ProgramIncarcat, i: number): readonly Bariera[] | null {
+  return p.bariere.get(i) ?? null;
+}
+
 /**
  * Pură (în afara amprentei): programul de trimis, sau refuzul cu linia lui (de la 0). `sursa`: `export` (din aplicație, cu
  * amprenta scrisă la export) sau `fisier` (un program străin).
+ *
+ * Pe octeți (felia 18.1↑h-16): o trecere numără liniile, a doua își notează începutul fiecăreia și judecă, în aceeași ordine
+ * ca înainte, un octet peste 0x7F, `\r` și lungimea. Textul unei linii se face doar cât trebuie citită: până la primul WCS (pentru
+ * WCS și pentru o mișcare înaintea lui) și pe liniile cu `M` sau `m` (doar ele pot avea o barieră, iar `M6` e refuzat într-un
+ * program străin). Restul liniilor nu devin text.
  */
 export async function incarcaProgram(
   octeti: Uint8Array, opt: { readonly sursa: 'export' | 'fisier'; readonly sha256?: string },
 ): Promise<RezultatIncarcare> {
   if (octeti.length === 0) return { ok: false, cod: 'gol', linie: null };
-  let text = '';
-  for (const b of octeti) text += String.fromCharCode(b);
-  const linii = text.split('\n');
-  const finala = linii.pop();
-  if (finala !== '') return { ok: false, cod: 'fara-final', linie: linii.length };
+  let numar = 0;
+  for (let k = octeti.indexOf(10); k >= 0; k = octeti.indexOf(10, k + 1)) numar++;
+  if (octeti[octeti.length - 1] !== 10) return { ok: false, cod: 'fara-final', linie: numar };
+  const inceputuri = octeti.length <= 0xffffffff ? new Uint32Array(numar + 1) : new Float64Array(numar + 1);
+  const bariere = new Map<number, readonly Bariera[]>();
   let wcs: string | null = null;
-  const rezultat: LinieProgram[] = [];
-  for (const [i, l] of linii.entries()) {
-    for (let k = 0; k < l.length; k++) if (l.charCodeAt(k) > 0x7f) return { ok: false, cod: 'non-ascii', linie: i };
-    if (l.includes('\r')) return { ok: false, cod: 'cr', linie: i };
-    if (l.length > LUNGIME_MAXIMA_LINIE) return { ok: false, cod: 'linie-lunga', linie: i };
-    const c = linieCurata(l);
-    const b = bariereLinie(c);
-    if (b.includes('M6') && opt.sursa === 'fisier') return { ok: false, cod: 'm6-strain', linie: i };
-    const w = /G5([4-9])(?![\d.])/.exec(c);
-    if (w && wcs === null) wcs = `G5${w[1] ?? ''}`;
-    // O mișcare (G0–G3 sau un cuvânt de axă) înaintea oricărui WCS: regula 11.
-    if (wcs === null && (/G0*[0-3](?![\d.])/.test(c) || /[XYZABC][-+.\d]/.test(c))) return { ok: false, cod: 'fara-wcs', linie: i };
-    rezultat.push({ index: i, text: l, cost: l.length + 1, bariera: b.length > 0 ? b : null });
+  let a = 0;
+  for (let i = 0; i < numar; i++) {
+    inceputuri[i] = a;
+    let b = a, inalt = false, cr = false, m = false;
+    for (;; b++) {
+      const o = octeti[b]!;
+      if (o === 10) break;
+      if (o > 0x7f) inalt = true;
+      else if (o === 13) cr = true;
+      else if (o === 77 || o === 109) m = true;
+    }
+    if (inalt) return { ok: false, cod: 'non-ascii', linie: i };
+    if (cr) return { ok: false, cod: 'cr', linie: i };
+    if (b - a > LUNGIME_MAXIMA_LINIE) return { ok: false, cod: 'linie-lunga', linie: i };
+    if (m || wcs === null) {
+      let l = '';
+      for (let k = a; k < b; k++) l += String.fromCharCode(octeti[k]!);
+      const c = linieCurata(l);
+      const br = bariereLinie(c);
+      if (br.includes('M6') && opt.sursa === 'fisier') return { ok: false, cod: 'm6-strain', linie: i };
+      if (br.length > 0) bariere.set(i, br);
+      const w = /G5([4-9])(?![\d.])/.exec(c);
+      if (w && wcs === null) wcs = `G5${w[1] ?? ''}`;
+      // O mișcare (G0–G3 sau un cuvânt de axă) înaintea oricărui WCS: regula 11.
+      if (wcs === null && (/G0*[0-3](?![\d.])/.test(c) || /[XYZABC][-+.\d]/.test(c))) return { ok: false, cod: 'fara-wcs', linie: i };
+    }
+    a = b + 1;
   }
+  inceputuri[numar] = a;
   if (wcs === null) return { ok: false, cod: 'fara-wcs', linie: null };
   const amprenta = await sha256(octeti);
   if (opt.sha256 !== undefined && opt.sha256 !== amprenta) return { ok: false, cod: 'hash', linie: null };
-  return { ok: true, program: { octeti, sha256: amprenta, linii: rezultat, wcs } };
+  return { ok: true, program: { octeti, sha256: amprenta, numar, inceputuri, bariere, wcs } };
 }
 
 /**
@@ -93,8 +134,8 @@ export async function incarcaProgram(
  */
 export type MontajDeclarat = { readonly origine: 'stanga-jos' | 'dreapta-jos' | 'dreapta-sus' | 'stanga-sus' | 'centru'; readonly z0: 'sus' | 'jos' };
 export function montajDeclarat(p: ProgramIncarcat): MontajDeclarat | null {
-  for (const l of p.linii.slice(0, 20)) {
-    const m = /\(origine (stanga-jos|dreapta-jos|dreapta-sus|stanga-sus|centru), Z0 (sus|jos),/.exec(l.text);
+  for (let i = 0; i < Math.min(20, p.numar); i++) {
+    const m = /\(origine (stanga-jos|dreapta-jos|dreapta-sus|stanga-sus|centru), Z0 (sus|jos),/.exec(textLinie(p, i));
     if (m) return { origine: m[1] as MontajDeclarat['origine'], z0: m[2] as MontajDeclarat['z0'] };
   }
   return null;
@@ -107,7 +148,7 @@ export function montajDeclarat(p: ProgramIncarcat): MontajDeclarat | null {
  */
 export function sculaLaOprire(p: ProgramIncarcat, linie: number, ultima: number): string | null {
   for (let k = Math.max(0, linie - 2); k <= ultima; k++) {
-    const m = /^\((?:scula|SCHIMBA SCULA:) (T\d+ [^,)]*)/.exec(p.linii[k]?.text ?? '');
+    const m = k < p.numar ? /^\((?:scula|SCHIMBA SCULA:) (T\d+ [^,)]*)/.exec(textLinie(p, k)) : null;
     if (m) return m[1] ?? null;
   }
   return null;
@@ -117,13 +158,12 @@ export function sculaLaOprire(p: ProgramIncarcat, linie: number, ultima: number)
  * Grupul de bariere care începe la linia `i`: ultima linie a grupului (cu linii goale sau doar comentarii între bariere) și
  * dacă grupul are o schimbare de sculă (`M6`). „M0, apoi T5 M6, apoi M3 S…” e o singură oprire, cu sculă.
  */
-export function grupBariere(linii: readonly LinieProgram[], i: number): { readonly ultima: number; readonly m6: boolean } {
+export function grupBariere(p: ProgramIncarcat, i: number): { readonly ultima: number; readonly m6: boolean } {
   let ultima = i, m6 = false;
-  for (let k = i; k < linii.length; k++) {
-    const l = linii[k];
-    if (!l) break;
-    if (l.bariera) { ultima = k; if (l.bariera.includes('M6')) m6 = true; continue; }
-    if (linieCurata(l.text) === '') continue;
+  for (let k = i; k < p.numar; k++) {
+    const b = p.bariere.get(k);
+    if (b) { ultima = k; if (b.includes('M6')) m6 = true; continue; }
+    if (linieCurata(textLinie(p, k)) === '') continue;
     break;
   }
   return { ultima, m6 };

@@ -6,23 +6,23 @@ import type { Matrice } from '../geom/matrice.ts';
 import { ReliefAnulat } from '../jobs/bazinRelief.ts';
 import type { Document, FormaModel, FormaRelief } from '../model/document.ts';
 import { elementeFoaie } from '../model/lume.ts';
-import type { DopSimulat, Potrivire, ProgramSimulare, ReliefSimulat } from '../ui/actiuniExportTipuri.ts';
+import type { DopSimulat, Potrivire, ProgramOcolit, ProgramSimulare, ReliefSimulat } from '../ui/actiuniExportTipuri.ts';
 import { textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { descriere } from './descriereElement.ts';
 import { incarcaModel, type DalaModel, type ModelIncarcat, type StocareModel } from './modelRelief.ts';
 import { campModelVedere } from './campuriModel.ts';
 import { ModelAnulat } from '../jobs/bazinModel.ts';
-import { aceleasiModele, deIncarcat, texturaCampModel } from './modelVedere3d.ts';
+import { aceleasiModele, campFelie, deIncarcat, texturaCampModel } from './modelVedere3d.ts';
 import { citesteDale, citesteHarta } from './reliefStocare.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE } from '../relief/analiza.ts';
 import { useAnalizaRelief, type AnalizaTinuta } from './analizaReliefTinuta.ts';
 import { scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 import {
-  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, mascaInaccesibil, modeleDeJudecat, numereInaccesibil, type FrezaVazuta,
+  cheieDeJudecat, CULOARE_ASCUNS, CULOARE_NEJUDECAT, insumeazaInaccesibil, modeleDeJudecat, partiBanda, type FrezaVazuta,
   type NumereInaccesibil, type ParteInaccesibil,
 } from './inaccesibileCalcul.ts';
-import { ascunseModel, neajunsModel } from './inaccesibileModel.ts';
+import { judecaModel, judecaRelief } from './inaccesibileModel.ts';
 import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
@@ -58,6 +58,11 @@ type Props = {
   readonly marime: { readonly latime: number; readonly inaltime: number };
   /** Zona liberă a pânzei (pixeli din colțul ei): placa se încadrează în ea, starea stă în colțul ei. */
   readonly zona: Zona;
+  /**
+   * Programul ultimului export ocolit (ADR 0395 §5, felia 21.D↑c-2), dat doar cât documentul e cel al exportului: „Tăiat”
+   * simulează pe foaie programul scris, cu lemnul lăsat, nu pe cel al documentului.
+   */
+  readonly programOcolit?: ProgramOcolit;
   readonly onInchide: () => void;
 };
 
@@ -101,13 +106,17 @@ type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel
  * frezele de pe bandă (cu numărul T) vin din lista de judecat, nu de aici, ca o măsca ținută să nu spună un T vechi.
  */
 type MascaModel = {
-  readonly cheie: string; readonly forma: FormaModel; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
+  readonly cheie: string; readonly forma: FormaModel | FormaRelief; readonly k: number; readonly w: number; readonly h: number; readonly m: Float32Array;
   tex: WebGLTexture | null; readonly numere: NumereInaccesibil; readonly pas: number | null;
+  /** Masca n-are ascunsul: un relief (n-are ascuns) sau un model cu rețeaua lipsă (felia 21.B↑e-2). */
+  readonly faraAscuns: boolean;
 };
 type StareInaccesibil =
   | { readonly fel: 'nimic' | 'calcul' }
   | {
-    readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null; readonly lipsa: boolean;
+    readonly fel: 'gata'; readonly numere: NumereInaccesibil; readonly vazute: readonly FrezaVazuta[]; readonly pas: number | null;
+    /** Ascunsul s-a citit la cel puțin un model; lipsește rețeaua unui model, straturile unui relief (felia 21.B↑e-2). */
+    readonly ascuns: boolean; readonly lipsaRetea: boolean; readonly lipsaRelief: boolean;
     /** Câte măști s-au socotit de la montarea vederii (pe bandă, ca `data-masti-socotite`: probele cer că un T nou nu reface nimic). */
     readonly socotite: number;
   }
@@ -311,7 +320,7 @@ function culori(): Record<'fundal' | 'lemn' | 'taiat' | 'prin' | 'perete', reado
   };
 }
 
-export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement {
+export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props): ReactElement {
   const limba = useLimba();
   const canvas = useRef<HTMLCanvasElement>(null);
   const gpu = useRef<Gpu | null>(null);
@@ -332,15 +341,18 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   const jobPotrivire = useRef<AbortController | null>(null);
   // Ce s-a simulat (documentul, programul, relieful plăcii și al ferestrei fine) și camera: ținute aici, nu în stare
   // (un cadru nou nu re-randează componenta).
-  const sim = useRef<{ doc: Document | null; calc: Calcul | null; program: Extract<ProgramSimulare, { ok: true }> | null; placa: Relief | null; fin: Relief | null }>(
-    { doc: null, calc: null, program: null, placa: null, fin: null });
+  // `ocolit`: programul exportului ocolit simulat pe foaie (ADR 0395 §5); null: al documentului.
+  const sim = useRef<{
+    doc: Document | null; calc: Calcul | null; program: Extract<ProgramSimulare, { ok: true }> | null; placa: Relief | null; fin: Relief | null;
+    ocolit: ProgramOcolit | null;
+  }>({ doc: null, calc: null, program: null, placa: null, fin: null, ocolit: null });
   const cam = useRef<Camera | null>(null);
   const job = useRef<AbortController | null>(null);
   const jobFin = useRef<{ readonly ctl: AbortController; readonly f: Relief['fereastra'] } | null>(null);
   const cadru = useRef(0);
   const odihna = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const ultim = useRef({ marime, zona, onInchide });
-  ultim.current = { marime, zona, onInchide };
+  const ultim = useRef({ marime, zona, onInchide, programOcolit });
+  ultim.current = { marime, zona, onInchide, programOcolit };
   // Modelul reliefurilor (ADR 0310 §7): pe o foaie cu reliefuri, vederea pornește pe el; texturile, după piesă și nod.
   const reliefuri = useMemo(() => reliefuriModel(doc), [doc]);
   // Ce se încarcă (felia 20.1↑d-4): aceeași listă cât locurile, formele și scările rămân, ca o editare care nu atinge modelele
@@ -487,8 +499,9 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
         gl.uniform1f(u.zjos, jos + dz);
         gl.uniform1f(u.zsus, sus);
         gl.uniform1f(u.cosprag, prag === null ? -1 : Math.cos((prag * Math.PI) / 180));
-        // Masca zonelor inaccesibile (ADR 0393 §4): doar pe un model 3D, cu aceeași formă și aceeași textură ca a lui.
-        const x = acum.current.inaccesibil && r.fel === 'model' ? masti.current.get(r.slot) : undefined;
+        // Masca zonelor inaccesibile (ADR 0393 §4): pe un model 3D sau pe un relief (felia 21.B↑d), cu aceeași formă și aceeași
+        // textură ca a lui.
+        const x = acum.current.inaccesibil ? masti.current.get(r.slot) : undefined;
         const mx = x && x.tex && x.forma === r.forma && x.k === sm.k && x.w === sm.w && x.h === sm.h ? x.tex : null;
         gl.activeTexture(gl.TEXTURE1);
         gl.bindTexture(gl.TEXTURE_2D, mx ?? plan);
@@ -580,13 +593,17 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     const ctl = new AbortController();
     job.current = ctl;
     const d = doc, s = sim.current;
+    // Pe foaie, după un export ocolit al documentului de acum, se simulează programul scris (ADR 0395 §5); un dop, ca înainte.
+    const ocolit = ce === 'foaie' ? programOcolit ?? null : null;
     s.doc = d;
+    s.ocolit = ocolit;
     setStare({ fel: 'calcul' });
     setFin({ fel: 'nimic' });
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (ctl.signal.aborted) return;
-      const cuProgram = (p: ProgramSimulare): void => {
+      const cuProgram = (p0: ProgramSimulare): void => {
         if (ctl.signal.aborted) return;
+        const p: ProgramSimulare = ocolit && p0.ok ? { ...p0, foaie: ocolit.foaie, date: ocolit.date } : p0;
         if (!p.ok) {
           setStare({ fel: 'refuz', motiv: p.motiv });
           return;
@@ -829,7 +846,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
       });
       return;
     }
-    const x = texturaCampModel(c.camp, s, g?.maxim || 4096);
+    // O felie (ADR 0394 §4, felia 21.C↑c-3): textura ferestrei ei z′, ca grila pe care o taie CAM-ul.
+    const x = texturaCampModel(campFelie(c.camp, f.felie), s, g?.maxim || 4096);
     ms.set(slot, {
       forma: f, nx: c.camp.nx, ny: c.camp.ny, celula: f.celula, s, lipsa: false, k: x.k, chei: ['camp'], w: x.w, h: x.h, tx: 1, z: x.z,
       min: Float32Array.of(x.jos), max: Float32Array.of(x.varf), varf: x.varf, adanc: x.varf - x.jos,
@@ -880,49 +898,64 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     const ctl = new AbortController();
     void (async () => {
       const parti: ParteInaccesibil[] = [];
-      let lipsa = false;
-      for (const { r, ori, freze, vazute } of lista) {
+      // Ce lipsește din browser se spune pe nume: rețeaua unui model sau straturile unui relief (felia 21.B↑e-2).
+      let ascuns = false, lipsaRetea = false, lipsaRelief = false;
+      const lipsa = (relief: boolean): void => {
+        if (relief) lipsaRelief = true;
+        else lipsaRetea = true;
+      };
+      for (const { r, ori, s, cheie: cheieCamp, freze, vazute } of lista) {
         const sm = modele.current.get(r.slot);
         if (!sm) continue;
         if (sm.lipsa || sm.motiv !== undefined || sm.w === 0) {
-          lipsa ||= sm.lipsa;
+          if (sm.lipsa) lipsa(r.fel === 'relief');
           continue;
         }
-        const cheie = JSON.stringify([cheieCampModel(r.forma), sm.k, sm.w, sm.h, r.s, freze]), vechi = masti.current.get(r.slot);
+        const cheie = JSON.stringify([cheieCamp, sm.k, sm.w, sm.h, s, freze]), vechi = masti.current.get(r.slot);
         if (vechi && vechi.cheie === cheie) {
           parti.push({ numere: vechi.numere, ori, vazute, pas: vechi.pas });
+          ascuns ||= !vechi.faraAscuns;
+          if (vechi.faraAscuns && r.fel !== 'relief') lipsaRetea = true;
           continue;
         }
         setStareInacc({ fel: 'calcul' });
-        const c = await campModelVedere(r.forma, ctl.signal);
-        if (ctl.signal.aborted) return;
-        if (c === null || 'motivCamp' in c) {
-          lipsa ||= c === null;
-          continue;
+        let m: Float32Array, numere: NumereInaccesibil, pas: number | null, faraAscuns: boolean;
+        if (r.fel === 'relief') {
+          // Relieful (felia 21.B↑d): doar „prea îngust”, pe compusul lui, cu freza în mm adevărați și celula de pe foaie.
+          const calc = await import('../ui/actiuniExportCalcul.ts');
+          if (ctl.signal.aborted) return;
+          const j = await judecaRelief({ forma: r.forma, s, freze }, sm.k, STOCARE, calc.restulFrezelor, ctl.signal);
+          if (ctl.signal.aborted) return;
+          if (j === 'lipsa' || j === null) {
+            if (j === 'lipsa') lipsa(true);
+            continue;
+          }
+          ({ m, numere, pas } = j);
+          faraAscuns = true;
+        } else {
+          // Modelul: ascunsul și restul, ca pe planșă (`judecaModel`, felia 21.B↑e), la factorul texturii lui.
+          const j = await judecaModel({ forma: r.forma, s, freze, cheie: cheieCamp }, () => sm.k,
+            async () => (await import('../ui/actiuniExportCalcul.ts')).restulFrezelor, ctl.signal);
+          if (ctl.signal.aborted) return;
+          if (j === 'lipsa' || j === null) {
+            if (j === 'lipsa') lipsa(false);
+            continue;
+          }
+          if (j.lipsa) lipsa(false);
+          ({ m, numere, pas } = j);
+          faraAscuns = j.lipsa;
         }
-        const calc = freze.length > 0 ? await import('../ui/actiuniExportCalcul.ts') : null;
-        if (ctl.signal.aborted) return;
-        const [aer, rest] = await Promise.all([
-          ascunseModel(r.forma, ctl.signal),
-          calc ? neajunsModel(c.camp, r.forma.celula, freze, cheieCampModel(r.forma), calc.restulFrezelor, ctl.signal) : null,
-        ]);
-        if (ctl.signal.aborted) return;
-        lipsa ||= aer === null;
-        const m = mascaInaccesibil(c.camp.nx, c.camp.ny, sm.k, aer?.v ?? null, rest, r.s);
         if (m.length !== sm.w * sm.h) throw new Error('masca zonelor inaccesibile are altă mărime decât textura modelului');
         const g = gpu.current;
         if (vechi?.tex) g?.gl.deleteTexture(vechi.tex);
-        const x: MascaModel = {
-          cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null,
-          numere: numereInaccesibil(c.camp.nx, c.camp.ny, r.forma.celula, aer?.v ?? null, rest, r.s),
-          pas: rest ? rest.q * r.forma.celula * r.s : null,
-        };
+        const x: MascaModel = { cheie, forma: r.forma, k: sm.k, w: sm.w, h: sm.h, m, tex: g ? textura(g, sm.w, sm.h, m) : null, numere, pas, faraAscuns };
         masti.current.set(r.slot, x);
         mastiSocotite.current++;
         parti.push({ numere: x.numere, ori, vazute, pas: x.pas });
+        ascuns ||= !faraAscuns;
         cere();
       }
-      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), lipsa, socotite: mastiSocotite.current });
+      setStareInacc({ fel: 'gata', ...insumeazaInaccesibil(parti), ascuns, lipsaRetea, lipsaRelief, socotite: mastiSocotite.current });
       cere();
     })().catch((e: unknown) => {
       if (ctl.signal.aborted || e instanceof ModelAnulat) return;
@@ -989,7 +1022,8 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
   };
 
   const s = sim.current;
-  const vechi = stare.fel === 'gata' && s.doc !== doc;
+  // Vechi și când exportul ocolit s-a schimbat de la simulare (altul, sau niciunul: documentul nu mai e al lui).
+  const vechi = stare.fel === 'gata' && (s.doc !== doc || (alegere === 'foaie' && s.ocolit !== (programOcolit ?? null)));
   const nr = (v: number): string => textNumar(Math.round(v * 1000) / 1000, limba === 'ro');
   // Dopul arătat (ADR 0178), numărat de la 1, ca fișierul lui; null pe foaie.
   const dop = alegere === 'foaie' ? null : alegere + 1;
@@ -1058,24 +1092,26 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
     plata: 'editare.3d.inacc.forma.plata', bila: 'editare.3d.inacc.forma.bila', v: 'editare.3d.inacc.forma.v', toroidala: 'editare.3d.inacc.forma.toroidala',
   } as const;
   const arie = (v: number): string => textNumar(Math.round(v * 10) / 10, limba === 'ro');
+  const doarReliefuri = deJudecat.every((x) => x.r.fel === 'relief');
   const textInacc = taiat || !inaccesibil || deJudecat.length === 0 ? null
     : stareInacc.fel === 'calcul' ? t('editare.3d.inacc.calcul')
       : stareInacc.fel === 'eroare' ? t('editare.3d.inacc.eroare', { motiv: stareInacc.motiv })
         : stareInacc.fel === 'gata' ? (() => {
-          const n = stareInacc.numere, freze = stareInacc.vazute.map((f) => t('editare.3d.inacc.freza', {
+          const freze = stareInacc.vazute.map((f) => t('editare.3d.inacc.freza', {
             numar: f.numar, forma: t(FORMA_INACC[f.forma]), diametru: nr(f.diametru),
           })).join(', ');
-          const parti = [
-            n.ariaAscunsa > 0
-              ? t('editare.3d.inacc.ascuns', { aria: arie(n.ariaAscunsa), volum: textNumar(Math.round(n.volumAscuns / 10) / 100, limba === 'ro') })
-              : t('editare.3d.inacc.ascuns-nimic'),
-            stareInacc.vazute.length === 0 ? t('editare.3d.inacc.fara-finisare')
-              : n.ariaIngusta > 0 ? t('editare.3d.inacc.ingust', { freze, aria: arie(n.ariaIngusta) }) : t('editare.3d.inacc.ingust-nimic', { freze }),
-          ];
-          if (stareInacc.pas !== null) parti.push(t('editare.3d.inacc.pas', { pas: nr(stareInacc.pas) }));
-          if (n.ariaNejudecata > 0) parti.push(t('editare.3d.inacc.nejudecat', { aria: arie(n.ariaNejudecata) }));
-          if (stareInacc.lipsa) parti.push(t('editare.3d.inacc.lipsa'));
-          return parti.join(' · ');
+          // Doar ce s-a judecat (felia 21.B↑e-2): pe un relief, fără ascuns; ce lipsește din browser, pe nume.
+          const text = partiBanda(stareInacc).map((p) => {
+            switch (p.fel) {
+              case 'ascuns': return t('editare.3d.inacc.ascuns', { aria: arie(p.aria), volum: textNumar(Math.round(p.volum / 10) / 100, limba === 'ro') });
+              case 'ingust': return t('editare.3d.inacc.ingust', { freze, aria: arie(p.aria) });
+              case 'ingust-nimic': return t('editare.3d.inacc.ingust-nimic', { freze });
+              case 'nejudecat': return t('editare.3d.inacc.nejudecat', { aria: arie(p.aria) });
+              case 'pas': return t('editare.3d.inacc.pas', { pas: nr(p.pas) });
+              default: return t(`editare.3d.inacc.${p.fel}`);
+            }
+          }).join(' · ');
+          return text === '' ? null : text.charAt(0).toLocaleUpperCase(limba) + text.slice(1);
         })() : null;
 
   return (
@@ -1162,11 +1198,12 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
             </button>
           </span>
         ) : null}
-        {/* „Unde nu ajunge freza” (ADR 0393 §4): doar pe „Modelul”, cu un model 3D pe foaie. */}
+        {/* „Unde nu ajunge freza” (ADR 0393 §4, §6): doar pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie. Pe
+            reliefuri singure, titlul spune doar roșul (un relief n-are ascuns, deci nici violet, nici gri: felia 21.B↑e-2). */}
         {!taiat && deJudecat.length > 0 ? (
-          <span className="alegere-3d" role="group" aria-label={t('editare.3d.inacc.grup')}>
+          <span className="alegere-3d" role="group" aria-label={t(doarReliefuri ? 'editare.3d.inacc.grup-relief' : 'editare.3d.inacc.grup')}>
             <button
-              type="button" data-3d="inaccesibil" aria-pressed={inaccesibil} title={t('editare.3d.inacc.titlu')}
+              type="button" data-3d="inaccesibil" aria-pressed={inaccesibil} title={t(doarReliefuri ? 'editare.3d.inacc.titlu-relief' : 'editare.3d.inacc.titlu')}
               onClick={() => { scrieInaccesibil(!inaccesibil); }}
             >
               {t('editare.3d.inacc')}
@@ -1213,6 +1250,12 @@ export function Vedere3D({ doc, marime, zona, onInchide }: Props): ReactElement 
             } : {})}
           >
             {textInacc}
+          </span>
+        ) : null}
+        {/* Programul ocolit al exportului (ADR 0395 §5): „Tăiat” arată lemnul lăsat, iar vederea o spune. */}
+        {taiat && stare.fel === 'gata' && s.ocolit ? (
+          <span className="cip cip-atentie" data-testid="stare-3d-ocolit" data-locuri={s.ocolit.locuri} data-maxim={s.ocolit.maxim}>
+            {t('editare.3d.ocolit', { n: s.ocolit.locuri, maxim: nr(s.ocolit.maxim) })}
           </span>
         ) : null}
         {taiat && vechi ? (

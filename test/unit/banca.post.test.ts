@@ -22,6 +22,7 @@ import { PROFIL_GRBL_11H } from '../../src/ir/masini/grbl11h.ts';
 import { coduriBanca } from '../../src/jobs/rezumat.ts';
 import { estimeazaTimp } from '../../src/sim/timp.ts';
 import { incarcaProgram, montajDeclarat } from '../../src/machine/program.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const MONTAJ: Montaj = { foaie: { latime: 300, inaltime: 200, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' };
 const OPT = { asteptareAx: 3 };
@@ -69,7 +70,7 @@ const BANCA_TEXT = [
 
 function linii(r: ReturnType<typeof posteaza>): string[] {
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  return r.ok ? r.text.slice(0, -1).split('\n') : [];
+  return r.ok ? textProgram(r).slice(0, -1).split('\n') : [];
 }
 const motiv = (r: ReturnType<typeof posteaza>): string => (r.ok ? '' : r.motiv);
 
@@ -134,9 +135,9 @@ test('cu fișiere separate pe sculă, banca are fișierul ei, primul; numele îl
   assert.ok(r.ok, r.ok ? '' : r.motiv);
   if (!r.ok) return;
   assert.deepEqual(r.fisiere.map((f) => f.banca === true), [true, false]);
-  const banca = r.fisiere[0]!.text.slice(0, -1).split('\n');
+  const banca = textProgram(r.fisiere[0]!).slice(0, -1).split('\n');
   assert.deepEqual(banca, [...ANTET, ...BANCA_TEXT, 'G0 Z5.000', 'M5', 'M30']);
-  const freza = r.fisiere[1]!.text.slice(0, -1).split('\n');
+  const freza = textProgram(r.fisiere[1]!).slice(0, -1).split('\n');
   assert.equal(freza.some((l) => l.startsWith('M64') || l.startsWith('(banca')), false);
   assert.ok(freza.includes('M3 S18000'));
   const e = await exporta(p, MONTAJ, GRBLHAL, { ...OPT, strategieScula: 'fisiere-separate' });
@@ -159,11 +160,11 @@ test('estimarea: codurile băncii fără timp, pauzele numărate (motorul, pisto
   assert.ok(r.ok);
   if (!r.ok) return;
   assert.deepEqual(coduriBanca(p), ['M64 P1', 'M65 P1', 'M64 P2', 'M65 P2', 'M10', 'M11']);
-  const cu = estimeazaTimp(r.text, PROFIL_GRBL_11H, [], undefined, { opriri: true, banca: coduriBanca(p) });
+  const cu = estimeazaTimp(textProgram(r), PROFIL_GRBL_11H, [], undefined, { opriri: true, banca: coduriBanca(p) });
   assert.ok(cu.ok, cu.ok ? '' : cu.motiv);
   // Pe hârtie: motorul 3 s, pistonul 0,5 s la coborâre și la ridicare, axul 3 s; G4 P0 nu așteaptă nimic.
   if (cu.ok) assert.ok(Math.abs(cu.total.pauze - 7) < 0.02, String(cu.total.pauze));
-  assert.equal(estimeazaTimp(r.text, PROFIL_GRBL_11H, [], undefined, { opriri: true }).ok, false);
+  assert.equal(estimeazaTimp(textProgram(r), PROFIL_GRBL_11H, [], undefined, { opriri: true }).ok, false);
   assert.deepEqual(coduriBanca(program(FREZA_MISCARI, null)), []);
 });
 
@@ -171,12 +172,12 @@ test('senderul primește programul băncii întreg: codurile ei nu sunt bariere,
   const r = posteaza(program([...BANCA_MISCARI, ...FREZA_MISCARI]), MONTAJ, GRBLHAL, OPT);
   assert.ok(r.ok);
   if (!r.ok) return;
-  const p = await incarcaProgram(new TextEncoder().encode(r.text), { sursa: 'export' });
+  const p = await incarcaProgram(new TextEncoder().encode(textProgram(r)), { sursa: 'export' });
   assert.ok(p.ok, p.ok ? '' : p.cod);
   if (!p.ok) return;
-  assert.equal(p.program.linii.length, r.linii);
-  assert.deepEqual(p.program.linii.filter((l) => l.bariera !== null).map((l) => l.text), []);
+  assert.equal(p.program.numar, r.linii);
+  assert.deepEqual([...p.program.bariere.keys()], []);
   assert.deepEqual(montajDeclarat(p.program), { origine: 'stanga-jos', z0: 'sus' });
   // Și ca fișier străin (adus cu „Fișier…”): la fel.
-  assert.ok((await incarcaProgram(new TextEncoder().encode(r.text), { sursa: 'fisier' })).ok);
+  assert.ok((await incarcaProgram(new TextEncoder().encode(textProgram(r)), { sursa: 'fisier' })).ok);
 });

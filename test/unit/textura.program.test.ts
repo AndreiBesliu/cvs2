@@ -13,6 +13,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { operatieCuRand, operatieCuRandRelief } from '../../src/model/formaFrezei.ts';
 import type { Operatie } from '../../src/model/document.ts';
 import { judeca, type GrilaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -51,7 +52,7 @@ const motivJob = (d: unknown): string => { const r = programDinDocument(deschis(
 test('textura regulată exportată, pe oracol: 4 rânduri de câte 10 scobituri adânci de 1, la mijloc −1 (±0,01), nimic sub −1', async () => {
   const r = await calculeazaExport(deschis(doc([textura()])), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const text = r.program.text;
+  const text = textProgram(r.program);
   assert.match(text, /\(i\/a: textura, 40 scobituri, pana la 1 mm\)/);
   const G: GrilaOracol = { x0: 6, y0: 6, latime: 108, inaltime: 28, celula: 0.05 };
   const o = judeca(text, G, { tip: 'bila', diametru: 6 });
@@ -68,7 +69,7 @@ test('„Înăuntru”, cu valorile la întâmplare și rândurile la 30°: pe o
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
   const G: GrilaOracol = { x0: 6, y0: 6, latime: 108, inaltime: 28, celula: 0.1 };
-  const o = judeca(r.program.text, G, { tip: 'bila', diametru: 6 });
+  const o = judeca(textProgram(r.program), G, { tip: 'bila', diametru: 6 });
   assert.ok(o.varf >= -1.5 - 1e-6, `vârful la ${o.varf}`);
   let taiate = 0;
   for (let j = 0; j < o.ny; j++) for (let i = 0; i < o.nx; i++) {
@@ -84,7 +85,7 @@ test('aceeași sămânță, același program; alta, alt program', async () => {
   const program = async (samanta: number) => {
     const r = await calculeazaExport(deschis(doc([textura({}, { lungimeMin: 6, lungimeMax: 14, suprapunere: 2, adancimeMin: 0.5, samanta })])), { origine: 'stanga-jos', z0: 'sus' });
     if (!r.ok) assert.fail(r.motiv);
-    return r.program.text;
+    return textProgram(r.program);
   };
   assert.equal(await program(5), await program(5));
   assert.notEqual(await program(5), await program(6));
@@ -95,7 +96,7 @@ test('fiecare valoare a texturii (și pasul lateral, adâncimea) ajunge în prog
   const program = async (extra: Op, tx: Op) => {
     const r = await calculeazaExport(deschis(doc([textura(extra, { ...baza, ...tx })])), { origine: 'stanga-jos', z0: 'sus' });
     if (!r.ok) assert.fail(r.motiv);
-    return r.program.text;
+    return textProgram(r.program);
   };
   const referinta = await program({}, {});
   const variante: Array<[string, Op, Op]> = [

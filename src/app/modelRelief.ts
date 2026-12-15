@@ -9,6 +9,7 @@ import type { DalaModel } from '../jobs/calculRelief.ts';
 import type { FormaRelief, ModRelief } from '../model/document.ts';
 import { dale as numarDale } from '../relief/grila.ts';
 import { hartaDinText, type Harta } from '../relief/harta.ts';
+import type { FereastraFelie } from '../model/fereastraFelie.ts';
 
 export type { DalaModel } from '../jobs/calculRelief.ts';
 
@@ -29,8 +30,10 @@ export function factorModel(nx: number, ny: number, maxim = LATURA_MODEL): numbe
   return k;
 }
 
-/** Cheile celor `n` dale, din straturile vizibile (în ordine, de jos în sus). */
-export function cheiModel(straturi: ReadonlyArray<{ readonly mod: ModRelief; readonly harta: Harta }>, n: number): string[] {
+/** Cheile celor `n` dale, din straturile vizibile (în ordine, de jos în sus) și felia reliefului (alta: alt compus, deci altă cheie). */
+export function cheiModel(
+  straturi: ReadonlyArray<{ readonly mod: ModRelief; readonly harta: Harta }>, n: number, felie?: FereastraFelie,
+): string[] {
   const chei: string[] = [];
   for (let t = 0; t < n; t++) {
     const parti: Array<readonly [ModRelief, string | number]> = [];
@@ -38,7 +41,7 @@ export function cheiModel(straturi: ReadonlyArray<{ readonly mod: ModRelief; rea
       const e = s.harta.dale[t] ?? null;
       if (e !== null) parti.push([s.mod, e]);
     }
-    chei.push(JSON.stringify(parti));
+    chei.push(JSON.stringify(felie ? [parti, [felie.jos, felie.sus]] : parti));
   }
   return chei;
 }
@@ -73,7 +76,7 @@ export async function incarcaModel(
     if (text === null || !harta || harta.nx !== f.nx || harta.ny !== f.ny) return 'lipsa';
     straturi.push({ mod: s.mod, text, harta });
   }
-  const { tx, ty } = numarDale(f.nx, f.ny), k = factorModel(f.nx, f.ny, maxim), chei = cheiModel(straturi, tx * ty);
+  const { tx, ty } = numarDale(f.nx, f.ny), k = factorModel(f.nx, f.ny, maxim), chei = cheiModel(straturi, tx * ty, f.felie);
   const tot = !vechi || vechi.k !== k || vechi.chei.length !== chei.length;
   const dale = deUrcat(tot ? null : vechi.chei, chei);
   if (dale.length === 0) return { k, chei, tot, dale: [] };
@@ -82,7 +85,7 @@ export async function incarcaModel(
   const octeti = await st.dale([...amprente]);
   if ([...amprente].some((a) => !octeti[a])) return 'lipsa';
   const r = await reliefInBazin({
-    tip: 'model', nx: f.nx, ny: f.ny, k, dale,
+    tip: 'model', nx: f.nx, ny: f.ny, k, dale, ...(f.felie ? { felie: { jos: f.felie.jos, sus: f.felie.sus } } : {}),
     straturi: straturi.map((s) => ({
       mod: s.mod, vizibil: true, harta: s.text,
       octeti: Object.fromEntries(s.harta.dale.flatMap((e) => (typeof e === 'string' && octeti[e] ? [[e, octeti[e]]] : []))),
@@ -94,4 +97,37 @@ export async function incarcaModel(
   }
   if (r.tip !== 'model') throw new Error('modelul reliefului: alt răspuns');
   return { k, chei, tot, dale: r.dale };
+}
+
+/**
+ * Grila de lucru a „prea îngustului” pe relieful `f` (ADR 0393 §6, felia 21.B↑d): compusul straturilor vizibile redus cu maximul
+ * fiecărui bloc q × q, în workerul reliefului (toate dalele lui); „lipsa”: o hartă sau o dală nu e în browser.
+ */
+export async function maximRelief(
+  f: FormaRelief, q: number, st: StocareModel, semnal?: AbortSignal,
+): Promise<{ readonly nx: number; readonly ny: number; readonly z: Float64Array } | 'lipsa'> {
+  const straturi: Array<{ readonly mod: ModRelief; readonly text: string; readonly harta: Harta }> = [];
+  for (const s of f.straturi) {
+    if (!s.vizibil) continue;
+    const text = await st.harta(s.dale), harta = text === null ? null : hartaDinText(text);
+    if (text === null || !harta || harta.nx !== f.nx || harta.ny !== f.ny) return 'lipsa';
+    straturi.push({ mod: s.mod, text, harta });
+  }
+  const amprente = new Set<string>();
+  for (const s of straturi) for (const e of s.harta.dale) if (typeof e === 'string') amprente.add(e);
+  const octeti = await st.dale([...amprente]);
+  if ([...amprente].some((a) => !octeti[a])) return 'lipsa';
+  const r = await reliefInBazin({
+    tip: 'maxim', nx: f.nx, ny: f.ny, q,
+    straturi: straturi.map((s) => ({
+      mod: s.mod, vizibil: true, harta: s.text,
+      octeti: Object.fromEntries(s.harta.dale.flatMap((e) => (typeof e === 'string' && octeti[e] ? [[e, octeti[e]]] : []))),
+    })),
+  }, { transfera: true, ...(semnal ? { semnal } : {}) });
+  if (!r.ok) {
+    if (r.cod === 'dale-lipsa') return 'lipsa';
+    throw new Error(`grila de lucru a reliefului: ${r.cod}${r.detaliu ? ` (${r.detaliu})` : ''}`);
+  }
+  if (r.tip !== 'maxim') throw new Error('grila de lucru a reliefului: alt răspuns');
+  return { nx: r.nx, ny: r.ny, z: r.z };
 }

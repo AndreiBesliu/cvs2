@@ -207,3 +207,10 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   latură, gruparea și degruparea, rolurile; otrăvurile 15 / 16. **De ținut minte:** un câmp nou al operației care ține de
   o formă sau de sistemul piesei trece prin `cuNoduri`, prin `zonaPrin` (grupare, degrupare) și se scoate din rolul
   personalizat; o probă pe zonă pune o latură pe marginea grilei și linii spre −x.
+
+- 14.12: **20.1↑j gata pe ramura `wip/20.1-stl-mare`** (din `main` `1e2240b8`, la „Pornește STL-ul mare” al owner-ului):
+  rețeaua împărțită o dată pe benzile câmpului; la 5 M de triunghiuri, câmpul ~4 ori mai repede pe un fir, iar fiecare
+  worker al benzilor ține doar bucata lui (cel mult 11 MB, nu 172). Otrăvurile 13 / 13.
+  - **De ținut minte:** o cerere a workerului modelului care primește doar o parte din rețea cere și cutia rețelei întregi
+    (`cutie`), altfel grila și originea se mută. Ascunsul (ADR 0393) încă trimite toată rețeaua pe bandă.
+- 14.12: **20.1↑j-2 gata pe `wip/20.1-ascunse-benzi`** (din `wip/20.1-stl-mare`): ascunsul pe aceleași benzi; otrăvurile 6 / 6.

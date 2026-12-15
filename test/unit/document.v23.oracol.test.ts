@@ -308,8 +308,10 @@ test('(o) ciocnirile v23: rândul lui CAMPURI_NOI_O, pe orice instanță a oric�
       'incrustatie.frezeDop[].scula.lungimeLibera', 'incrustatie.frezeDop[].scula.coada', 'incrustatie.banda.freza.lungimeLibera',
       'incrustatie.banda.freza.coada',
     ],
-    // ADR 0350 (v43): `zona` pe finisarea și degroșarea unui relief sau model (necunoscută la v42).
-    43: ['zona'],
+    // ADR 0394 §2 (v43): `felie` pe forma unui relief sau a unui model 3D (prefixul `forma-3d:`), nu un câmp pe operație.
+    43: ['forma-3d:felie'],
+    // ADR 0350 (v44): `zona` pe finisarea și degroșarea unui relief sau model (necunoscută la v43).
+    44: ['zona'],
   });
   assert.equal(PE_INSTANTA_O, 'instanta:');
   // Fiecare câmp nou, pe un document al versiunii dinainte, se ciocnește exact la pasul lui (cu `texte` pe instanță).

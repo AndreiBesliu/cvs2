@@ -65,6 +65,7 @@ export const en = {
   'actiune.text': 'Write the text',
   'actiune.repara': 'Repair vectors',
   'actiune.taie': 'Cut vectors',
+  'actiune.taie-felii': 'Cut into slices',
   'actiune.converteste': 'Convert vectors',
   'actiune.leaga-caile': 'Join paths',
   'motiv.editare-se-incarca': 'Editing is still loading: try again in a moment.',

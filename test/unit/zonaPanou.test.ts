@@ -75,7 +75,7 @@ test('zonaPentruFel păstrează marginea și nivelul zonei de acum, când se sch
 const docZone = (zona: unknown, rotire = 0): Document => {
   const p = piesa();
   return {
-    schema: 43, rev: 0,
+    schema: 44, rev: 0,
     piese: [{ ...p, operatii: [fin({ zona } as Partial<Operatie>), { ...fin({ zona } as Partial<Operatie>), id: 'd', tip: 'degrosare', degrosare: { adaos: 0, unghi: 0 } } as Operatie] }],
     foi: [{ id: 'f1', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 100, y: 50, rotire }] }],
   } as unknown as Document;

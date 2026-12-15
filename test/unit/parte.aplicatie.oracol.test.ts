@@ -17,6 +17,7 @@ import { posteaza } from '../../src/post/post.ts';
 import type { DocV10O } from '../oracles/document.v10.ts';
 import { corecteParte, ctxP, cazuriRegiune } from '../oracles/parte.cazuri.ts';
 import { poarta, type Incalcare } from '../oracles/poarta.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Iesire = { readonly ok: true; readonly text: string } | { readonly ok: false; readonly motiv: string };
 
@@ -31,7 +32,7 @@ function programulAplicatiei(doc: DocV10O): Iesire {
   const p = posteaza(j.program, { foaie: { latime: stoc.latime, inaltime: stoc.inaltime, grosime: stoc.grosime }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, {
     asteptareAx: 3, ...(iesire ? { iesireConfirmata: iesire.depasire } : {}),
   });
-  return p.ok ? { ok: true, text: p.text } : { ok: false, motiv: `postul: ${p.motiv}` };
+  return p.ok ? { ok: true, text: textProgram(p) } : { ok: false, motiv: `postul: ${p.motiv}` };
 }
 
 const arata = (v: readonly Incalcare[]): string => v.map((i) => `[${i.invarianta}] ${i.linia}: ${i.mesaj}`).join('\n') || '(nimic)';

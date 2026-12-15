@@ -134,6 +134,8 @@ export class EmulatorGrbl {
   private plan: Bloc[] = [];
   private iesire: string[] = [];
   private jurnal: Eveniment[] = [];
+  /** Fără jurnal (felia 18.1↑h-16): o probă de milioane de linii n-are loc pentru câte un obiect pe scriere și pe răspuns. */
+  private readonly cuJurnal: boolean;
   private ceas = 0;
   private pozMasina: Vec = { x: 0, y: 0, z: 0 };
   /** Poziția parserului (ținta ultimei linii planificate), în coordonatele mașinii. */
@@ -161,10 +163,13 @@ export class EmulatorGrbl {
   private turatie = 0;
   private scula = 0;
 
-  constructor(contract: ContractEmulator = GRBL_11H, opt: { readonly laNemodelat?: 'arunca' | 'eroare'; readonly placa?: { readonly z: number } | null } = {}) {
+  constructor(contract: ContractEmulator = GRBL_11H, opt: {
+    readonly laNemodelat?: 'arunca' | 'eroare'; readonly placa?: { readonly z: number } | null; readonly jurnal?: boolean;
+  } = {}) {
     this.contract = contract;
     this.laNemodelat = opt.laNemodelat ?? 'arunca';
     this.placa = opt.placa ?? null;
+    this.cuJurnal = opt.jurnal ?? true;
   }
 
   get rxOcupat(): number { return this.rx.length; }
@@ -192,7 +197,7 @@ export class EmulatorGrbl {
   scrie(date: Uint8Array | string): void {
     const octeti = typeof date === 'string' ? Uint8Array.from(date, (c) => c.charCodeAt(0) & 0xff) : date;
     if (typeof date === 'string' && [...date].some((c) => c.charCodeAt(0) > 0x7f)) throw new Nemodelat('textul cu caractere peste 0x7F se trimite ca octeți (UTF-8)');
-    this.jurnal.push({ t: this.ceas, dir: 'in', text: String.fromCharCode(...octeti) });
+    if (this.cuJurnal) this.jurnal.push({ t: this.ceas, dir: 'in', text: String.fromCharCode(...octeti) });
     for (const b of octeti) {
       this.contoare.primiti++;
       if (this.timpReal(b)) { this.contoare.timpReal++; continue; }
@@ -266,7 +271,7 @@ export class EmulatorGrbl {
 
   private trimite(linie: string): void {
     this.iesire.push(linie);
-    this.jurnal.push({ t: this.ceas, dir: 'out', text: linie });
+    if (this.cuJurnal) this.jurnal.push({ t: this.ceas, dir: 'out', text: linie });
   }
 
   /** Viteza blocului (mm/min): avansul sau rapidul, cu override-ul, plafonate de axe. */

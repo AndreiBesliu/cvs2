@@ -17,6 +17,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { operatieDinDialog } from '../../src/app/valoriOperatii.ts';
 import { judeca } from '../oracles/simulare.ts';
 import { poarta } from '../oracles/poarta.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const SCULA = { numar: 1, nume: 'freza plata', diametru: 6 };
@@ -169,7 +170,7 @@ test('ușa v12: coborârea are felul și parametrii în margini (unghiul în (0,
   const fara = { ...(doc(buzunar()) as Record<string, unknown>), schema: 11 };
   const a = incarca(fara);
   assert.ok(a.ok);
-  if (a.ok) assert.deepEqual(a.doc, { ...fara, schema: 43 });
+  if (a.ok) assert.deepEqual(a.doc, { ...fara, schema: 44 });
 });
 
 /** Programul exportat, judecat de oracolul simulării: scos la −6 în deschiderea dreptunghiului, neatins în afară. */
@@ -177,7 +178,7 @@ async function simulat(d: unknown, x0: number, y0: number, x1: number, y1: numbe
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
   const g = { x0: x0 - 10, y0: y0 - 10, latime: x1 - x0 + 20, inaltime: y1 - y0 + 20, celula: 0.25 };
-  const o = judeca(r.program.text, g, { tip: 'plata', diametru: 6 });
+  const o = judeca(textProgram(r.program), g, { tip: 'plata', diametru: 6 });
   const R = 3, m = 0.05;
   const inD = (x: number, y: number, mm: number): boolean => {
     if (x < x0 + mm || x > x1 - mm || y < y0 + mm || y > y1 - mm) return false;
@@ -195,7 +196,7 @@ async function simulat(d: unknown, x0: number, y0: number, x1: number, y1: numbe
       if (Math.abs((o.z[j * o.nx + i] ?? Number.NaN) - z) > 1e-6) { gresite++; if (!prima) prima = `(${x}, ${y}): ${o.z[j * o.nx + i]} în loc de ${z}`; }
     }
   }
-  return { gresite, prima, text: r.program.text };
+  return { gresite, prima, text: textProgram(r.program) };
 }
 
 for (const [nume, c] of [

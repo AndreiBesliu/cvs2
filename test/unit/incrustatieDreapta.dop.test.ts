@@ -13,6 +13,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { functieTaiere, mutariPeScule } from '../oracles/incrustatieDreapta.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
@@ -40,8 +41,8 @@ test('dopul decupat cu freza Ø6 a locașului iese, cu 4 punți pe buclă, late 
   const dop = r.dopuri[0];
   assert.ok(dop);
   assert.equal(dop.semifabricat.grosimeMinima, 5);
-  const scule: SculaOracol[] = Array.from({ length: 1 + [...dop.program.text.matchAll(/^T\d+ M6$/gm)].length }, () => ({ tip: 'plata', diametru: 6 }));
-  const taiat = functieTaiere(mutariPeScule(dop.program.text, scule), -4.5);
+  const scule: SculaOracol[] = Array.from({ length: 1 + [...textProgram(dop.program).matchAll(/^T\d+ M6$/gm)].length }, () => ({ tip: 'plata', diametru: 6 }));
+  const taiat = functieTaiere(mutariPeScule(textProgram(dop.program), scule), -4.5);
   // Dopul, pe placa lui (neoglindit, cu marginea 8): conturul tăiat al locașului (30 × 20, colțurile R3) micșorat cu 0,1, deci
   // [8,1; 37,9] × [8,1; 27,9]; linia de mijloc a șanțului e la 3 mm în afara lui. Pe laturile drepte, din 0,1 în 0,1 mm.
   const x0 = 8.1 - 3, x1 = 37.9 + 3, y0 = 8.1 - 3, y1 = 27.9 + 3;
@@ -84,8 +85,8 @@ test('dopul decupat al unei părți mici (cercul R2, freza Ø1): câte punți î
   const dop = r.dopuri[0]!;
   // Pe placa dopului (neoglindit, marginea 5): centrul la (7, 7); linia de mijloc a șanțului, cercul R2,4. La 0,5 mm deasupra
   // fundului plăcii (6 = 4 + 2), lemnul rămâne doar în dreptul punților: 2 bucăți, fiecare de cel puțin ~4 mm pe cerc.
-  const scule: SculaOracol[] = Array.from({ length: 1 + [...dop.program.text.matchAll(/^T\d+ M6$/gm)].length }, () => ({ tip: 'plata', diametru: 1 }));
-  const taiat = functieTaiere(mutariPeScule(dop.program.text, scule), -5.5);
+  const scule: SculaOracol[] = Array.from({ length: 1 + [...textProgram(dop.program).matchAll(/^T\d+ M6$/gm)].length }, () => ({ tip: 'plata', diametru: 1 }));
+  const taiat = functieTaiere(mutariPeScule(textProgram(dop.program), scule), -5.5);
   const pasi = 720, bucati: number[] = [];
   let lungime = 0;
   const pePunte = (k: number): boolean => taiat(7 + 2.4 * Math.cos((2 * Math.PI * k) / pasi), 7 + 2.4 * Math.sin((2 * Math.PI * k) / pasi)) > 0;

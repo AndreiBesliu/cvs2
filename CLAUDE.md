@@ -3214,6 +3214,59 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, dimineața (unirile 250–252 din cloud): **relieful #193 (blocurile de tăieri în IR și programul compact,
+  18.1↑h-11…h-16; timpul traseului, h-18), frezele #192 (valorile pe material pe fiecare foaie, 16.A↑g-4; „Dă-i T1” pe
+  turații, g-5) și proba măsurii reliefului (19.1↑j-4), unite în `main`** (sesiunea principală). **250** (`dbeebd60`, în
+  `79adb184`, același arbore ca cel probat, completul 49481572565): recenzia reparației h-18, făcută de un recenzent
+  separat (API-ul la limită), corectă; un mărunțiș (otrava B08 din `4.A.py`, VOID), al liniei. **251** (`92333eb8e`, în
+  `42f26043`, completul 49491990776), unită înaintea lotului frezelor, care are de reparat ce a găsit recenzia. **252**
+  (`b35bc1cf`, în `4b7c4247`, completul 49499280013): proba `relief.masura.spec.ts:68`, căzută în completul lotului și o
+  dată din 8 pe `main`, reparată în panou (valorile de dinainte, estompate, cât se calculează). Toate pe test, ultima din
+  15.12 (`4b7c4247`), proba de fum bună. **Numerele schemei, după regula „felia gata prima ia numărul mai mic”:** v43
+  frezele (lotul #171), v44 zonele (#187), v45 podeaua reliefului (#202), v46 și v47 cotele (§4 și adnotările). **Recenziile
+  de azi (recenzenți separați, ~600–700 de mii de tokeni fiecare):** lotul frezelor, un lucru important (culoarul urechii
+  peste insula proprie, într-o concavitate îngustă), reparat, iar reparația recenzată din nou, fără nimic important; zonele,
+  un lucru important (rolul personalizat ștergea zona piesei), reparat, citit de sesiunea principală; podeaua reliefului,
+  rotunjirea etichetei și fără câmpul nou (G-code-ul documentelor vechi), reparată în 19.1↑l-3. **La owner:** o etichetă mai
+  scurtă a degroșării reliefului (se taie în comentariul G-code-ului pe orice document, deci schimbarea ar atinge toate
+  programele cu degroșare); „Mașina mea”; ocolirea din Insule; Clasicul.
+- 15.12.2026, după miezul nopții (a două sute patruzeci și noua unire din cloud): **cardurile verificării în Atelier
+  (28.1↑s), comutatorul „Ghidaje” (28.1↑t) și zoomul din Insule (28.1↑u), unite în `main`** (sesiunea principală,
+  `unire-1215a`, din `2d3d3f52`). Linia aranjamentelor, ramura `wip/28.1e-zoom`, `dd6e1d44` (ADR 0250; Ghidaje și
+  Insule la „Da la amândouă” al owner-ului, 14.12 seara), unită în `b1dc8904`, fără nicio ciocnire. Primul complet al
+  lotului (49398076189) căzuse la `regiuniF6.test.ts`, care ținea Insulele fără regiunea `panza` (doar proba); linia a
+  adus apoi `main` și reparația anvelopei pe normală din 248. Porțile: completul liniei 49419564600 și al unirii
+  49425981519, verzi; otrăvurile s 4 / 5 (S05 practic echivalentă), t 6 / 6, u 7 / 7. Pornirea 117,0 kB (cu ușa și cu
+  Atelierul 124,0 / 125), totalul 1 155,3 / 1 200. Unirile 247–248 sunt pe test din 15.12, ~00:15 (`2d3d3f52`), proba de
+  fum bună. **La owner:** foaia potrivită din Insule nu ocolește insula zoomului (ca în Atelier; ocolirea e o linie,
+  `ocolit: true`); „Mașina mea” (linia exportului); Clasicul.
+- 14.12.2026, noaptea (unirile 239–248 din cloud): **Nodurile și Transformarea în Atelier (28.1↑m, n), plățile în
+  Venituri (29.A↑f-9), notele cotelor ca trăsături (10.4↑z-8), a doua înclinare și a doua aplecare din Easy 3Draw
+  (3.Cg-7, 3.Cg-8; ADR 0410, 0411; Easy 3Draw 18.81.0), anvelopa „Pe normală” (10.6↑d, ADR 0185), STL-ul mare pe benzi
+  (20.1↑j) și ascunsul pe benzi (20.1↑j-2), fișele de lucru ale exportului (28.8↑y, z; ADR 0293) și zona „mesaj” pentru
+  tăiere, conversie, reparațiile verificării și refuzurile Cotelor (28.1↑o–r), unite în `main`**, într-o stivă (sesiunea
+  principală, `unire-1214l` … `v`). **239–241** (`36d52946`, `629736b5`, `9d099b0f`), aduse cu `main` (registrul din
+  14.12 seara) în `43aaf277`; completul 49380295629, verde; pe test din 14.12, ~21:35, proba de fum bună (serverul lui
+  29.A↑f-9, întâi: `stripeWebhook`, regulile `stripePlati`, indexurile). **242** (3.Cg-7, `c5c9a3ef`) în `adc96637`,
+  **243** (10.6↑d, `cbba1972`) în `f7d89133`, **244** (20.1↑j, `5bf895e07`) în `6fafb527`, **245** (28.8↑y, z,
+  `12490983`) în `58264e95`, **246** (3.Cg-8, `644c8272`) în `51a021e4`: completele 49386388317 (242), 49390334792 (243)
+  și 49401377059 (246, peste 244 și 245), verzi; pe test din 14.12, ~22:55 (`51a021e4`), proba de fum bună. **247**
+  (20.1↑j-2, `79ff90bbe`) în `63b324fa` și **248** (28.1↑o–r, `ab35222e`) în `93d02995`: completul 49412329808 a căzut
+  la o singură probă, a anvelopei pe normală (10.6↑d, unirea 243), care citea rezultatul în starea panoului, iar 28.1↑p
+  îl mută în zona mesajelor: fiecare felie trecuse singură. Reparată pe unire, doar proba (`rezultat`, ca celelalte
+  probe ale conversiei din 28.1↑p); `conversie.spec.ts`, 6 / 6 local, în Edge; completul din nou. Ciocnirile, doar în DEVLOG și în traducerile roadmap-ului (ambele părți, în ordinea cheilor). PR-urile `#205`,
+  `#212`, `#213`, `#214` închise. 28.1↑s–u (cardurile verificării, Ghidaje, zoomul din Insule) au căzut întâi la
+  `regiuniF6.test.ts` (proba ținea Insulele fără regiunea `panza`): reparată de linie, completul din nou. **La owner,
+  din liniile de azi:** „Mașina mea” (linia exportului propune ca fereastra exportului să-și țină alegerile: originea,
+  Z0, postul, unitățile, supracursa, Z-ul sigur, parcarea, `$$`-ul lipit; ADR-ul întâi); foaia potrivită din Insule nu
+  ocolește insula zoomului (ca în Atelier; ocolită, foaia ar ieși cu ~15 % mai mică în prima vedere).
+- 14.12.2026, seara: **„Da la amândouă”** (owner-ul, la recomandările liniei aranjamentelor, ADR 0250): un comutator
+  „Ghidaje”, lângă Lipire și Grilă, care ascunde ghidajele doar pe ecran (ținut în browser, pe proiect, ca foaia activă;
+  documentul și programul neatinse); în Insule, aceleași trei butoane de zoom ca în Atelier (−, +, „Arată toată foaia”),
+  mai mici, în colțul din dreapta-jos al planșei (28.5↑). Câte o felie fiecare, după 28.1↑s (problemele verificării ca
+  carduri, în Atelier, ideea 64, pornită de sesiunea principală pe recomandarea liniei). **Clasicul** (28.2↑, 28.3↑:
+  bara de meniuri, panourile andocate, grila proprietăților, linia de comandă, cu clipboardul înainte) rămâne la owner:
+  e o linie întreagă, iar propunerea cu ordinea și mărimea i se aduce la cerere.
 - 14.12.2026, seara: **recenziile merg mai departe și fără creditul API** („daca se atinge limita continuam sa folosim
   altceva ca sa nu ne oprim”, owner-ul, după ce limita contului API a refuzat iar recenzia lotului frezelor). Cât timp
   `agent.yml` primește „You have reached your specified API usage limits”, recenzia independentă a unei felii care

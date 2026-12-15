@@ -172,6 +172,21 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   38 (rândurile) și 40 („Automată / A mea”). Pe bandă, mânerul, locul și săgețile ordinii mele stau pe un rând, lângă nume
   (rândul cu mâner, 22 rem): una sub alta, banda creștea la 136 px, iar fișelor le rămâneau 52 px din 360. Detaliile: ADR 0291,
   „Implementarea 28.8↑x”.
+- **14.12: nicio felie pornită.** La „ok, continua” al owner-ului (adus de sesiunea principală, cu condițiile: fără schemă
+  nouă, fără schimbarea programului, fără creșterea pornirii), nota nu are o felie următoare recomandată: 28.8↑m așteaptă
+  Clasicul, iar 9a placa 2. Cele două felii care ar îndeplini condițiile (o pagină pe foaie la „Toate foile”, ADR 0293 2b;
+  fișa dopurilor incrustațiilor) sunt ale owner-ului, „dacă le cere”: trimise ca propunere, nepornite.
+- **14.12, seara: owner-ul, prin sesiunea principală: „mergem cu recomandarile tale”**, deci amândouă fișele, în ordinea:
+  pagina pe foaie, apoi fișa dopurilor, cu aceleași condiții. Tot pe 14.12, owner-ul a întrebat aici „ce se poate
+  imbunatati la sistemul de export?”; propunerea mea: „Mașina mea” (postul, unitățile, originea și Z0, Z-ul sigur, parcarea,
+  supracursa și `$$` ținute minte; azi fereastra le uită la fiecare închidere), plus restul listei din răspuns. Nepornită.
+- **14.12: 28.8↑y gata** (ADR 0293, 2b): cu „Toate foile”, o pagină a fișei de lucru pe fiecare foaie din arhivă, cu
+  rezumatul, desenul și fișierele ei, fiecare cu amprenta lui; foile identice o dată, numite în titlu; fiecare foaie pe pagina
+  ei la tipar. Calculul dă pe foaie `id` și `amprente`. Detaliile: ADR 0293, „Implementarea 28.8↑y”. Urmează 28.8↑z (fișa
+  dopurilor).
+- **14.12: 28.8↑z gata** (fișa dopurilor): după pagina foii, câte o pagină pe dop, cu semifabricatul, Z0 pe fața lui, fișierele
+  și frezele programului lui; rezumatul dopului, din workerul CAM. Detaliile: ADR 0293, „Implementarea 28.8↑z”. Din ADR 0293
+  nu mai rămâne nimic; linia se oprește din nou, cu „Mașina mea” propusă owner-ului.
 
 ## Ce s-a găsit (23.11)
 
@@ -359,6 +374,14 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   merge la 1280 × 3200 și spune condiția; o fișă care trece de ~3 000 px o face să cadă, cu motivul.
 - **Un câmp nou al rândului (`Rand`) intră și în bazele probelor care fac rânduri de mână** (`exportFreze.nota`, `.inapoi`,
   `.rest`): compilatorul le cere; valoarea lui o pune inițializarea rândului din `DialogExport.tsx`.
+- **Fișa de lucru are pagini (28.8↑y):** `FisaLucruTipar` primește `pagini` (`PaginaTipar`: `PaginaFisa` cu foaia ei); cu
+  „Toate foile”, câte una pe foaia din arhivă (`paginiFisa`), altfel una. O probă caută paginile cu
+  `body > [data-fisa-lucru] [data-fisa-pagina]`; câmpurile (`[data-fisa-lucru="…"]`) sunt ale fiecărei pagini. Un câmp nou
+  al foii exportate (`FoaieExportata`) se pune în `calculeazaToateFoile`, iar amprenta unui fișier din arhivă se socotește
+  din octeții scriși în ea (`deAmprentat`), nu din text.
+- **Un dop are rezumatul lui (28.8↑z):** `DopExportat.rezumat` vine din worker; starea ferestrei ține pe fiecare fișier al
+  dopului `dop` (numărul) și `rezumat`, iar `dopuriFisa` (în `DialogExport.tsx`) le strânge pe dop. Construcția stării e în
+  `App.tsx` (pornirea): un câmp nou acolo se măsoară în octeți (bucata `index-*.js`), nu doar la rotunjirea porții.
 - **Rândurile reliefului sunt editabile din 18.1↑d-4 (linia reliefului, ADR 0315):** fișa finisării și a degroșării stă în
   `src/ui/FisaFinisare.tsx`, cu starea ei în fereastră (`paramRelief`; rândul ca text, verificarea și perechile în
   `src/ui/exportRelief.ts`), grupurile ei (`GRUPURI_RELIEF`: `freza-relief`, `linii`, `adaos`, `margine`, `podea`) și câmpurile
@@ -371,10 +394,10 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 
 Din ADR 0290, nimic: toate feliile (a–f) și 28.8↑g sunt gata. Din ADR 0291 (după audit): toate feliile liniei sunt în `main`
 (28.8↑h–l, n–q). Din ADR 0292: 28.8↑r (începutul programului în Rezultat) e în `main`; începutul **înaintea** exportului (1b)
-nu se face (owner-ul, 27.11: ADR 0292 rămâne la 1a). Din audit, partea din listă a constatării 14 e 28.8↑s, în `main`; probele după cheie și atribute sunt 28.8↑t, iar fișa de lucru tipărită (lipsa 6, ADR 0293) e 28.8↑u, amândouă gata pe ramură. Din ADR 0291 nu mai rămâne nicio felie a liniei: 28.8↑m (starea ca hook) vine la
+nu se face (owner-ul, 27.11: ADR 0292 rămâne la 1a). Din audit, partea din listă a constatării 14 e 28.8↑s, în `main`; probele după cheie și atribute sunt 28.8↑t, iar fișa de lucru tipărită (lipsa 6, ADR 0293) e 28.8↑u, amândouă în `main` (30.11). Din ADR 0291 nu mai rămâne nicio felie a liniei: 28.8↑m (starea ca hook) vine la
 pornirea Clasicului, a lui Pas cu pas sau a pasului scurt din Atelier, iar adaosul și trecerea de finisare (9a), după placa 2,
 pe linia aleasă de sesiunea principală. Titlurile în
-română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, „Coborârea”. Telefonul culcat (640 × 360) e rezolvat în 28.8↑l. Pentru alte linii, mai târziu:
+română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, „Coborârea”. Telefonul culcat (640 × 360) e rezolvat în 28.8↑l, iar țintele de atingere ale benzii listei în 28.8↑x (în `main` din 12.12). Pentru alte linii, mai târziu:
 
 - **Clasicul (28.2↑) și Pas cu pas (28.4↑)** iau fișa operației (`FisaOperatie`, cu `ContextFisa`) în panoul lor, cu starea
   lor, fără s-o copieze (ADR 0290, „Cu canvas-ul aranjamentelor”): la Clasic, în locul panoului din dreapta, cu Simularea filă;
@@ -392,5 +415,5 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
 - **Proba „adâncimea”** (`export.desene.spec.ts:48`): cauza celor câteva căderi nu e dovedită (vezi Capcanele); pe 29.11, în
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
-- **Din ADR 0293, pentru mai târziu:** o pagină pe foaie la „Toate foile” (2b) și fișa dopurilor incrustațiilor, fiecare o
-  felie a ei, dacă le cere owner-ul.
+- **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
+  14.12). Propusă owner-ului pe 14.12, nepornită: „Mașina mea” (setările exportului ținute minte).

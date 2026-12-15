@@ -77,3 +77,36 @@ export async function deschideMeniulContului(page: Page): Promise<ReturnType<Pag
   await expect(meniu).toBeVisible();
   return meniu;
 }
+
+/**
+ * Culoarea medie (RGB) a pânzei într-un pătrat de `latura` × `latura` pixeli fizici în jurul punctului (x, y) al foii (mm), cu
+ * vederea pânzei (ca în `relief.analiza.spec.ts`).
+ */
+export async function culoarePlansa(page: Page, x: number, y: number, latura = 1): Promise<readonly [number, number, number]> {
+  return page.evaluate(([x, y, n]) => {
+    const p = document.querySelector<HTMLCanvasElement>('[data-testid="panza"]');
+    if (!p) throw new Error('fără pânză');
+    const scara = Number(p.dataset.scara), tx = Number(p.dataset.tx), ty = Number(p.dataset.ty), dpr = Number(p.dataset.dpr);
+    const c = document.createElement('canvas');
+    c.width = p.width;
+    c.height = p.height;
+    const g = c.getContext('2d');
+    if (!g) throw new Error('fără context 2d');
+    g.drawImage(p, 0, 0);
+    const h = Math.floor(n / 2), d = g.getImageData(Math.floor((x * scara + tx) * dpr) - h, Math.floor((ty - y * scara) * dpr) - h, n, n).data;
+    const s = [0, 0, 0];
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] = (s[k] ?? 0) + (d[i + k] ?? 0);
+    const m = s.map((v) => Math.round(v / (d.length / 4)));
+    return [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0] as const;
+  }, [x, y, latura] as const);
+}
+
+/** Culoarea `peste` (0–1) pusă cu opacitatea `alfa` peste culoarea `sub` (0–255), ca la desenul pânzei. */
+export function amestec(peste: readonly number[], sub: readonly number[], alfa: number): number[] {
+  return peste.map((c, k) => alfa * 255 * c + (1 - alfa) * (sub[k] ?? 0));
+}
+
+/** Cea mai mare abatere, pe un canal, între două culori. */
+export function abatere(a: readonly number[], b: readonly number[]): number {
+  return Math.max(...a.map((x, k) => Math.abs(x - (b[k] ?? 0))));
+}

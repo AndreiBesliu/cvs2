@@ -2,6 +2,17 @@ import { test, expect, type Page } from '@playwright/test';
 import { dxf, linie, lwpolilinie } from '../unit/ajutor-dxf.ts';
 import { ecran, vedere } from './ajutor-panza.ts';
 
+// Felia 28.1↑o: rezultatul tăierii din panou stă în zona „mesaj” (jos, în mijlocul pânzei): reușita ca mesajul unei acțiuni,
+// cu „Anulează”; refuzul, roșu, fără buton. Panoul își ține doar starea calculului și așteptarea întrebării.
+async function rezultatTaiere(page: Page, text: string): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  const reusit = /^Forme (tăiate|decupate):/.test(text);
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', reusit ? 'actiune' : 'refuz');
+  await expect(zona.getByTestId('mesaj-anuleaza')).toHaveCount(reusit ? 1 : 0);
+  await expect(page.getByTestId('taiere-stare')).toHaveCount(0);
+}
+
 /**
  * Piesele puse de mai multe ori, la tăiere și la conversie (felia 10.3↑m, ADR 0180), în Edge:
  * - **panoul Taie:** pătratul pus de două ori (cu «+1», care îl pune pe foaia 2: pe foaia de 300 × 200 nu încape alături), tăiat
@@ -27,6 +38,13 @@ const GATA = 'Forme tăiate: 1; forme noi: 2.';
 const randuri = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
 const alese = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]');
 const stareConversie = (page: Page) => page.getByTestId('conversie-stare');
+/** Rezultatul conversiei, în zona mesajelor (felia 28.1↑p). */
+async function rezultatConversie(page: Page, text: string | RegExp, fel: 'actiune' | 'refuz'): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', fel);
+  await expect(stareConversie(page)).toHaveCount(0);
+}
 type La = (x: number, y: number) => { x: number; y: number };
 
 async function importa(page: Page, entitati: string): Promise<void> {
@@ -87,12 +105,12 @@ test('O piesă pusă de două ori: banda întrebării; Renunță, «Desprinde ș
   await expect(banda.locator('[data-surori="piesa"]')).toHaveText('Taie piesa (toate cele 2)');
   await banda.locator('[data-surori="renunta"]').click();
   await expect(banda).toHaveCount(0);
-  await expect(stare).toHaveText('Nimic tăiat: ai renunțat la întrebare.');
+  await rezultatTaiere(page, 'Nimic tăiat: ai renunțat la întrebare.');
   await expect(randuri(page)).toHaveCount(1);
   // «Desprinde și taie»: pătratul ales devine două forme; celălalt rămâne.
   await page.locator('[data-taiere="taie"]').click();
   await banda.locator('[data-surori="desprinde"]').click();
-  await expect(stare).toHaveText('Forme tăiate: 1; forme noi: 2, alese.');
+  await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await expect(randuri(page)).toHaveCount(2);
   await expect(foaia2).toContainText('1 piesă');
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
@@ -218,7 +236,7 @@ test('Piesa pusă de trei ori pe o foaie (felia 10.3↑m): Cuțitul desprinde do
   await page.locator('[data-taiere="panouri-randuri"]').fill('1');
   await page.locator('[data-taiere="panouri-taie"]').click();
   await banda.locator('[data-surori="desprinde"]').click();
-  await expect(page.getByTestId('panouri-stare')).toContainText('Panouri: 2');
+  await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toContainText('Panouri: 2');
 });
 
 test('O piesă pusă de două ori: «Convertește piesa» o schimbă la toate; «Desprinde și convertește», doar pe cea aleasă', async ({ page }) => {
@@ -237,10 +255,10 @@ test('O piesă pusă de două ori: «Convertește piesa» o schimbă la toate; �
   await expect(stareConversie(page)).toHaveText('Alege sus: o formă aleasă e pusă de mai multe ori.');
   await expect(banda.locator('[data-surori="desprinde"]')).toHaveText('Desprinde și convertește');
   await banda.locator('[data-surori="piesa"]').click();
-  await expect(stareConversie(page)).toHaveText('Forme convertite: 1; abaterea cea mai mare: 0,06 mm.');
+  await rezultatConversie(page, 'Forme convertite: 1; abaterea cea mai mare: 0,06 mm.', 'actiune');
   // Piesa e acum un cerc: la amândouă, deci încă o conversie nu mai schimbă nimic și nu mai întreabă.
   await page.locator('[data-conversie="cerc"]').click();
-  await expect(stareConversie(page)).toContainText('Nimic de convertit');
+  await rezultatConversie(page, /^Nimic de convertit/, 'refuz');
   await expect(banda).toHaveCount(0);
   await page.keyboard.press('Escape');
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
@@ -249,7 +267,7 @@ test('O piesă pusă de două ori: «Convertește piesa» o schimbă la toate; �
   await page.locator('[data-editare="conversie"]').click();
   await page.locator('[data-conversie="cerc"]').click();
   await banda.locator('[data-surori="desprinde"]').click();
-  await expect(stareConversie(page)).toHaveText('Forme convertite: 1; abaterea cea mai mare: 0,06 mm.');
+  await rezultatConversie(page, 'Forme convertite: 1; abaterea cea mai mare: 0,06 mm.', 'actiune');
   await page.keyboard.press('Escape');
   await randuri(page).nth(0).click();
   await expect(page.getByTestId('prop-piesa').locator('[data-pusa]')).toHaveText('Pusă o singură dată.');

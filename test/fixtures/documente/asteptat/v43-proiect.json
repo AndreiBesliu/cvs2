@@ -1169,6 +1169,10 @@
       "radacina": {
         "forma": {
           "celula": 0.5,
+          "felie": {
+            "jos": 0,
+            "sus": 2.5
+          },
           "nx": 240,
           "ny": 160,
           "straturi": [
@@ -1804,13 +1808,7 @@
           },
           "sens": "urcare",
           "tip": "finisare",
-          "urechi": null,
-          "zona": {
-            "distanta": 2,
-            "fel": "contur",
-            "inJur": "nivel",
-            "nivel": 3
-          }
+          "urechi": null
         }
       ],
       "radacina": {
@@ -1838,6 +1836,10 @@
               -1,
               0
             ]
+          },
+          "felie": {
+            "jos": 7.4,
+            "sus": 25.4
           },
           "fisier": "vaza.stl",
           "marime": [
@@ -2032,6 +2034,6 @@
       }
     }
   ],
-  "rev": 57,
+  "rev": 58,
   "schema": 43
 }

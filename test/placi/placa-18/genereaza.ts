@@ -28,6 +28,7 @@ import { operatiiPentruRol } from '../../../src/model/rol.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
 import type { ResurseRelief } from '../../../src/relief/resurse.ts';
 import { stratDinGrila } from '../../../src/relief/strat.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA = { latime: 140, inaltime: 100, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
@@ -103,7 +104,7 @@ export async function fisierePlaca18(): Promise<{ readonly nume: string; readonl
   const { doc, resurse } = await documentPlaca18();
   const r = await calculeazaExportul(doc, PARAMETRI, resurse);
   if (!r.ok) throw new Error(`placa 18: ${r.motiv}`);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: f.text, secunde: null }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: textProgram(f), secunde: null }));
 }
 
 if (import.meta.main) {

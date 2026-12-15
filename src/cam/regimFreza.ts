@@ -2,6 +2,7 @@
  * Valorile de lucru ale unei freze și tăișul ei, în program (ADR 0300 §5, documentul v27). Pur, fără importuri din lucrare:
  * îl folosesc lucrarea (`job.ts`) și dopurile (`dopV.ts`).
  */
+import { miscariPeRand } from '../ir/blocuri.ts';
 import type { Program } from '../ir/ir.ts';
 import type { Scula } from '../model/document.ts';
 
@@ -30,11 +31,13 @@ const mm = (x: number): string => String(Math.round(x * 1000) / 1000);
  * schimbă operația curentă (una fără cheie o scoate), deci o mutare de după o etichetă necunoscută se judecă pesimist.
  */
 export function refuzTais(
-  p: Program, freze: ReadonlyMap<number, Pick<Scula, 'numar' | 'nume' | 'tais'>>, exacte?: ReadonlySet<string>,
+  p0: Program, freze: ReadonlyMap<number, Pick<Scula, 'numar' | 'nume' | 'tais'>>, exacte?: ReadonlySet<string>,
 ): string | null {
+  // Blocurile de tăieri (ADR 0324), citite pe rând, fără să desfacă programul (felia 18.1↑h-13).
+  const p = p0;
   const maxime = new Map<number, { adancime: number; element: string }>();
   let n = p.scula.numar, element = '', operatie: string | undefined;
-  for (const m of p.miscari) {
+  for (const m of miscariPeRand(p.miscari)) {
     if (m.tip === 'eticheta') { if (m.element !== undefined) element = m.element; operatie = m.operatie; continue; }
     if (m.tip === 'schimba-scula') { n = m.scula.numar; continue; }
     if ((m.tip !== 'taiere' && m.tip !== 'arc') || m.la.Z === undefined) continue;

@@ -7,11 +7,12 @@ import assert from 'node:assert/strict';
 import { fluxNou, type Faza, type StareFlux } from '../../src/machine/flux.ts';
 import { indicatorLucrare, lucrareInceputa } from '../../src/machine/indicator.ts';
 import type { ProgramIncarcat } from '../../src/machine/program.ts';
+import { programDeLinii } from './ajutor-sender.ts';
 import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
 import type { CodControler, StareSesiune } from '../../src/machine/sesiune.ts';
 
 /** Un program cu `n` linii (indicatorul citește doar câte sunt). */
-const program = (n: number): ProgramIncarcat => ({ octeti: new Uint8Array(), sha256: '0'.repeat(64), linii: Array.from({ length: n }, () => ({}) as ProgramIncarcat['linii'][number]), wcs: 'G54' });
+const program = (n: number): ProgramIncarcat => programDeLinii(n);
 const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: null, wco: null, buffer: null, avans: null, turatie: null, override: null });
 
 function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {

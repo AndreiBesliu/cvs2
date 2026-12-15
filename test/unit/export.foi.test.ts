@@ -6,6 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import './limbi.ts';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { crc32 } from '../../src/io/crc32.ts';
@@ -13,7 +14,7 @@ import { scrieZip } from '../../src/io/scrieZip.ts';
 import { documentNou, type Document } from '../../src/model/document.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
 import { MANDRINA_IMPLICITA, masinaColiziune } from '../../src/model/mandrina.ts';
-import { faraComentarii, foiIdentice, numeInArhiva } from '../../src/post/foi.ts';
+import { faraComentarii, faraComentariiOcteti, foiIdentice, numeInArhiva } from '../../src/post/foi.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { docDin, ID } from './ajutor-document.ts';
 
@@ -96,6 +97,20 @@ test('programul fără comentarii: parantezele și `;` până la capătul rându
     'G21 ' + String.fromCharCode(10) + String.fromCharCode(10) + 'G1 X10 ');
 });
 
+test('programul fără comentarii, pe octeți (felia 18.1↑h-14): exact ce dă textul, pe 2 000 de șiruri din `(`, `)`, `;`, capete de linie și litere (și cu diacritice)', () => {
+  const cod = new TextEncoder();
+  const ALFABET = ['(', ')', ';', '\n', 'G', '1', ' ', 'X', 'ă', '€', ')', '('];
+  let s = 7;
+  const r = (): number => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2 ** 32; };
+  for (let k = 0; k < 2000; k++) {
+    let t = '';
+    const n = Math.floor(r() * 40);
+    for (let i = 0; i < n; i++) t += ALFABET[Math.floor(r() * ALFABET.length)];
+    assert.deepEqual(faraComentariiOcteti(cod.encode(t)), cod.encode(faraComentarii(t)), JSON.stringify(t));
+  }
+  assert.deepEqual(faraComentariiOcteti(cod.encode('(a)G1 (b\nX1;c\n(d')), cod.encode('G1 (b\nX1\n(d'));
+});
+
 test('foile identice: grupurile în ordinea primei foi; o foaie fără semnătură nu intră', () => {
   assert.deepEqual(foiIdentice(['a', 'b', 'a', null, 'b', 'c']), [[0, 2], [1, 4], [5]]);
   assert.deepEqual(foiIdentice([null, null]), []);
@@ -167,6 +182,27 @@ test('„Toate foile”: fiecare program din arhivă e, octet cu octet, cel expo
   assert.ok(r.masina && Buffer.from(r.masina[0]!.octeti).equals(Buffer.from(await singura('f2'))));
   const iar = await calculeazaExport(doarFoaia(d, 'f2'), { ...p, toateFoile: true }, undefined, d);
   assert.ok(iar.ok && Buffer.from(iar.fisiere[0]!.octeti).equals(Buffer.from(zip.octeti)), 'aceiași octeți');
+});
+
+test('„Toate foile”: fiecare foaie își spune id-ul și amprenta fiecărui fișier al ei din arhivă (fișa de lucru, ADR 0293 2b)', async () => {
+  // Patru foi, cercul cu altă freză (T2 Ø3) și câte un fișier pe freză: foaia 2 are un fișier, foaia 1 (cu 3) unul, iar o
+  // foaie nouă, cu dreptunghiul și cercul, două: ordinea amprentelor se judecă pe ea.
+  const p4 = patruFoi();
+  const d0: Document = { ...p4, piese: p4.piese.map((p) => (p.id !== 'c' ? p : { ...p, operatii: p.operatii.map((o) => ({ ...o, scula: { ...o.scula, numar: 2, diametru: 3 } })) })) };
+  const [r1, c1] = [d0.foi[0]!.instante[0]!, d0.foi[1]!.instante[0]!];
+  const d: Document = { ...d0, foi: [...d0.foi, { ...d0.foi[3]!, id: 'f5', instante: [{ ...r1, id: 'r5' }, { ...c1, id: 'c5' }] }] };
+  const r = await calculeazaExport(doarFoaia(d, 'f2'), { origine: 'stanga-jos', z0: 'sus', toateFoile: true, strategieScula: 'fisiere-separate' }, undefined, d);
+  assert.ok(r.ok && r.foi, r.ok ? '' : r.motiv);
+  if (!r.ok || !r.foi) return;
+  const citit = await citesteZip(r.fisiere[0]!.octeti, LIMITE);
+  assert.ok(citit.ok);
+  const din = new Map(citit.intrari.map((x) => [x.nume, createHash('sha256').update(x.octeti).digest('hex')]));
+  // Prima foaie a grupului identic dă id-ul (f1, nu f3); amprentele sunt ale fișierelor din arhivă, în ordinea lor.
+  assert.deepEqual(r.foi.foi.map((f) => f.id), ['f1', 'f2', 'f5']);
+  assert.deepEqual(r.foi.foi.map((f) => f.fisiere.length), [1, 1, 2]);
+  assert.deepEqual(r.foi.foi.map((f) => f.amprente), r.foi.foi.map((f) => f.fisiere.map((n) => din.get(n))));
+  assert.notEqual(r.foi.foi[2]!.amprente[0], r.foi.foi[2]!.amprente[1]);
+  assert.ok(r.foi.foi.every((f) => (f.amprente ?? []).every((a) => /^[0-9a-f]{64}$/.test(a))));
 });
 
 test('fără „Toate foile”, exportul rămâne al foii active (un program), chiar cu documentul întreg dat', async () => {

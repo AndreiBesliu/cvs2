@@ -6,10 +6,10 @@ import { bazaFisier } from './numeFisier.ts';
 
 /**
  * Exportul: octeții exacți ai programului și amprenta lor SHA-256. Senderul trimite exact octeții ăștia și arată același
- * hash (T20), iar placa de probă îi leagă de cotele măsurate.
+ * hash (T20), iar placa de probă îi leagă de cotele măsurate. Din felia 18.1↑h-14 (ADR 0324), fără text: octeții vin
+ * direct din post, trec granița workerului transferați, iar textul îl face, la cerere, `textProgram` (`./octeti.ts`).
  */
 export type ProgramExportat = {
-  readonly text: string;
   readonly octeti: Uint8Array<ArrayBuffer>;
   readonly sha256: string;
   readonly linii: number;
@@ -48,13 +48,13 @@ export async function sha256Hex(octeti: Uint8Array<ArrayBuffer>): Promise<string
   return [...new Uint8Array(rezumat)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Octeții și amprenta unui text de program (ASCII strict). */
+/** Amprenta octeților scriși de post (ASCII strict: altfel, nimic). Octeții nu se copiază. */
 async function codifica(
-  r: { readonly text: string; readonly linii: number; readonly aproximari: number; readonly sectiuni: readonly Sectiune[] }, extensie: string,
+  r: { readonly octeti: Uint8Array<ArrayBuffer>; readonly ascii: boolean; readonly linii: number; readonly aproximari: number; readonly sectiuni: readonly Sectiune[] },
+  extensie: string,
 ): Promise<ProgramExportat | null> {
-  const octeti = new TextEncoder().encode(r.text);
-  if (octeti.length !== r.text.length) return null;
-  return { text: r.text, octeti, sha256: await sha256Hex(octeti), linii: r.linii, extensie, aproximari: r.aproximari, sectiuni: r.sectiuni };
+  if (!r.ascii) return null;
+  return { octeti: r.octeti, sha256: await sha256Hex(r.octeti), linii: r.linii, extensie, aproximari: r.aproximari, sectiuni: r.sectiuni };
 }
 
 /**
