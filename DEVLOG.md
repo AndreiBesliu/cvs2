@@ -22086,3 +22086,7 @@ pe mașină a owner-ului după unire, întâi în aer.” (sesiunea principală,
   din `21.C-e.py` mutate (E07 rămăsese în urmă de la 21.C↑i), amândouă prinse.
 - Mărimea: totalul 1 179,2 → 1 180,7 / 1 200 kB (modulul nou, doar în workerul CAM); pornirea neschimbată (117,2; cu
   ușa și cu Atelierul 124,2 / 125). Documentul, neschimbat (fără câmp nou). Nota liniei la zi.
+- Găsit la porți (completul 49553595485 pe `4582670b`, roșu la o probă din 724, fără legătură cu felia): F1 din Mașina
+  (`fereastra.spec.ts:163`) se pierdea când modulul editării, care ascultă tasta, venea după apăsare, pe un runner încărcat.
+  Reprodus local cu modulul întârziat (editarea absentă la F1, manualul nedeschis); proba forțează acum ordinea rea (2 s) și
+  așteaptă modulul înaintea lui F1, ca la 3.Bd. Martorul: fără așteptare, 3 / 3 căzute; cu ea, fișierul întreg 40 / 40.
