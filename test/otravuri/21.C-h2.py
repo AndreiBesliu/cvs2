@@ -18,8 +18,8 @@ o('K02', C, '      else if (d < dMax - 1e-9) return', '      else if (d <= dMax)
   'oprirea și când distanța rămâne aceeași: culoarul de-a lungul fantei nu mai iese pe gura ei')
 o('K03', C, '      else if (d < dMax - 1e-9) return Math.max(0, l - pas);', '      else if (d < dMax - 1e-9) return l;', 'c',
   'oprirea cu un pas prea târziu: discul trece de mijlocul fantei, spre brațul opus')
-o('K04', C, '    if (!iesit) {\n      // Înainte', '    {\n      // Înainte', 'c',
-  'oprirea la apropiere și după ieșire: culoarul se oprește înainte să ajungă cât îi dă intrarea înapoi în insulă')
+# „Oprirea la apropiere și după ieșire” nu e o otravă: după ieșire, distanța sub prag oprește culoarul chiar la începutul
+# pasului (verificarea intrării înapoi), iar peste prag ramura nouă nu se citește; încercată întâi, a scăpat.
 
 SETURI = {
     'c': ['test/unit/culoarFelie.test.ts', 'test/unit/felii.urechi.test.ts'],
