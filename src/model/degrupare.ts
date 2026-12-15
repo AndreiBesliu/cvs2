@@ -10,7 +10,7 @@ import { cuNoduri } from './urechiLocuri.ts';
 import { inversa, operatiePrin } from './zonaMutata.ts';
 
 /** De ce o piesă nu se desface. */
-export type MotivDegrupare = 'o-singura-forma' | 'vcarve' | 'zona';
+export type MotivDegrupare = 'o-singura-forma' | 'vcarve' | 'zona' | 'zona-forma';
 
 /** O parte a piesei: rădăcina (un copil al grupului, cu matricea grupului compusă) și operațiile ei, în ordinea piesei. */
 export type ParteDegrupata = { readonly radacina: Nod; readonly operatii: readonly Operatie[] };
@@ -67,7 +67,7 @@ export function partiDegrupare(piesa: Piesa): readonly ParteDegrupata[] | MotivD
       if (noduri.length === 0) continue;
       let x: Operatie | null = o;
       if (!eIdentitate(c.matrice)) x = inv === null ? null : operatiePrin(o, inv);
-      if (x === null) return 'zona';
+      if (x === null) return 'zona-forma';
       operatii.push(cuNoduri(x, noduri));
     }
     parti.push({ radacina: fara ? c : { ...c, matrice: compune(g.matrice, c.matrice) }, operatii });

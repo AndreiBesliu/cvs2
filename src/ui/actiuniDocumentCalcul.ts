@@ -1257,6 +1257,7 @@ function judecaDegruparea(doc: Document, selectie: readonly string[], idFoaie: s
     }
     if (parti === 'vcarve') return { ok: false, motiv: 'motiv.degrupare-vcarve' };
     if (parti === 'zona') return { ok: false, motiv: 'motiv.degrupare-zona' };
+    if (parti === 'zona-forma') return { ok: false, motiv: 'motiv.degrupare-zona-forma' };
     if ((folosiri.get(p.id) ?? 0) > 1) return { ok: false, motiv: 'motiv.degrupare-impartita' };
     const { radacina: _radacina, operatii: _operatii, ...rest } = p;
     degrupate.push({

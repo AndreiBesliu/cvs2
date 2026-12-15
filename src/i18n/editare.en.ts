@@ -1037,6 +1037,7 @@ export const enEditare = {
   'motiv.nimic-de-degrupat': 'None of the chosen shapes is a group: each piece has a single shape.',
   'motiv.degrupare-vcarve': 'A V-carve cuts its contours together (letters with their holes): ungrouped, the holes would be cut too. Change the operation first, in the export window.',
   'motiv.degrupare-zona': 'A finishing or roughing zone is drawn by a vector in another part of the piece: ungrouped, the zone would no longer be in the operation’s piece. Choose another zone first (properties panel, Cutting).',
+  'motiv.degrupare-zona-forma': 'A finishing or roughing rectangle zone would no longer be a rectangle after ungrouping (its shape is stretched unevenly at an angle). Choose another zone first (properties panel, Cutting).',
   'motiv.degrupare-impartita': 'The part is placed more than once: ungrouping would take all of them apart. Detach it first.',
   'motiv.grupare-vcarve': 'Two chosen shapes each have a V-carve with the same values (tool, depth, step) and they touch or overlap: grouped, they would be carved as a single region, and the overlap would be left uncut. Move them apart, or give one of them another depth or step (properties panel, Cutting).',
   'motiv.grupare-zona': 'A finishing or roughing rectangle zone would no longer be a rectangle after grouping (the piece is stretched unevenly at an angle). Choose another zone first (properties panel, Cutting).',

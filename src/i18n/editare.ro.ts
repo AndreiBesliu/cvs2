@@ -1103,6 +1103,7 @@ export const roEditare = {
   'motiv.nimic-de-degrupat': 'Nicio formă aleasă nu e un grup: fiecare piesă are o singură formă.',
   'motiv.degrupare-vcarve': 'Un V-carve își sapă contururile împreună (literele cu golurile lor): degrupate, golurile s-ar săpa și ele. Schimbă întâi operația, în fereastra exportului.',
   'motiv.degrupare-zona': 'Zona unei finisări sau degroșări e desenată de un vector din altă parte a piesei: degrupate, zona n-ar mai fi în piesa operației. Alege întâi altă zonă (panoul de proprietăți, Tăierea).',
+  'motiv.degrupare-zona-forma': 'Zona dreptunghi a unei finisări sau degroșări n-ar mai fi dreptunghi după degrupare (forma ei e întinsă inegal sub un unghi). Alege întâi altă zonă (panoul de proprietăți, Tăierea).',
   'motiv.degrupare-impartita': 'Piesa e pusă de mai multe ori: degruparea le-ar desface pe toate. Desprinde-o întâi.',
   'motiv.grupare-vcarve': 'Două forme alese au câte un V-carve cu aceleași valori (freza, adâncimea, pasul) și se ating sau se suprapun: grupate, s-ar săpa ca o singură regiune, iar suprapunerea ar rămâne nesăpată. Depărtează-le, sau dă-i uneia altă adâncime sau alt pas (panoul de proprietăți, Tăierea).',
   'motiv.grupare-zona': 'Zona dreptunghi a unei finisări sau degroșări n-ar mai fi dreptunghi după grupare (piesa e întinsă inegal sub un unghi). Alege întâi altă zonă (panoul de proprietăți, Tăierea).',

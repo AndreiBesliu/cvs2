@@ -36,6 +36,12 @@ o('Z14', RO, "    ...(fin.zona === undefined ? {} : { zona: structuredClone(fin.
 o('Z15', RP, "  const { despartire: _d, rang: _r, zona: _z, ...v } = o;", "  const { despartire: _d, rang: _r, ...v } = o; const _z = 0;", 'unit', 'zona intră în operația-model')
 o('Z16', RP, "    const { despartire: _d, zona: _z, ...v } = cuGoluri", "    const _z = 0; const { despartire: _d, ...v } = cuGoluri", 'unit', 'zona rolului vechi ajunge pe piesă')
 
+o('Z17', RP, "    const zona = (x.tip === 'finisare' || x.tip === 'degrosare') && vechi?.zona ? { zona: structuredClone(vechi.zona) } : {};",
+  "    const zona = {};", 'unit', 'rolul personalizat șterge zona piesei (f-7)')
+o('Z18', RP, "  const { id: _i, tip: _t, noduri: _n, latura: _l, despartire: _d, rang: _r, zona: _z, ...v } = faraNumere",
+  "  const _z = 0; const { id: _i, tip: _t, noduri: _n, latura: _l, despartire: _d, rang: _r, ...v } = faraNumere", 'unit', 'cheia rolului ține zona (f-7)')
+o('Z19', DG, "      if (x === null) return 'zona-forma';", "      if (x === null) return 'zona';", 'unit', 'degruparea: motivul vectorilor la un dreptunghi strâmb (f-7)')
+
 SETURI = {
     'unit': ['test/unit/zonaRelief.margini.test.ts', 'test/unit/zonaRelief.test.ts', 'test/unit/zona.grupare.test.ts', 'test/unit/zona.roluri.test.ts'],
 }

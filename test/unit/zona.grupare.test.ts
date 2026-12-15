@@ -110,3 +110,18 @@ test('dreptunghiul prin matrice: rotit și oglindit rămâne dreptunghi pe loc; 
   assert.equal(zonaPrin(z, { a: 2, b: 0, c: 0, d: 1, e: 0, f: 0 }), null);
   assert.deepEqual(zonaPrin({ fel: 'vectori', noduri: ['v'] }, { a: 2, b: 0, c: 0, d: 1, e: 0, f: 0 }), { fel: 'vectori', noduri: ['v'] });
 });
+
+test('degruparea: dreptunghiul care n-ar mai fi dreptunghi după copil are motivul lui', async () => {
+  const { partiDegrupare } = await import('../../src/model/degrupare.ts');
+  // Un subgrup întins inegal sub un unghi, cu relieful înăuntru (pe funcție: ușa documentului l-ar refuza mai devreme).
+  // Rotit, apoi întins pe x: inversa întinde dreptunghiul zonei pe o axă oblică față de laturile lui.
+  const strâmb: Matrice = compune(rotatie(30), { a: 2, b: 0, c: 0, d: 1, e: 0, f: 0 });
+  const p = piesaA(ID);
+  const radacina = p.radacina as { copii: Piesa['radacina'][] };
+  const sub = { tip: 'grup', id: 's', matrice: strâmb, copii: [radacina.copii[0]!] } as Piesa['radacina'];
+  const strambA: Piesa = { ...p, radacina: { ...p.radacina, copii: [sub, radacina.copii[1]!] } as Piesa['radacina'], operatii: p.operatii.filter((o) => o.id === 'fin') };
+  assert.equal(partiDegrupare(strambA), 'zona-forma');
+  // Aceeași piesă cu subgrupul doar rotit: se degrupează.
+  const rotitA: Piesa = { ...strambA, radacina: { ...strambA.radacina, copii: [{ ...sub, matrice: rotatie(30) }, radacina.copii[1]!] } as Piesa['radacina'] };
+  assert.ok(Array.isArray(partiDegrupare(rotitA)));
+});
