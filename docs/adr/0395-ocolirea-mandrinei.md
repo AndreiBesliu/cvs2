@@ -236,5 +236,6 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
   ocolit, se oprea cu „ocolirea n-a ajuns” (nimic greșit scris, dar ocolirea nu mai mergea pe relief).
   Acum ocolirea parcurge programul desfăcut (`desfa`, „pentru orice consumator, programul cu blocuri e programul desfăcut”),
   iar fără nimic de ocolit întoarce programul dat, cu blocurile lui. Proba întâi (`ocolire.test.ts`: buzunarul adânc, cu
-  tăierile în blocuri, ocolit ca pe programul desfăcut; valea largă, același obiect), roșie pe codul de dinainte. Otrăvurile
-  `21.D-b4.py`.
+  tăierile în blocuri, ocolit ca pe programul desfăcut; valea largă și programul fără operație ocolită, același obiect),
+  roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`: 3 / 3 (B03 scăpată întâi; proba fără operație ocolită, adăugată). Tot
+  la unire, ajutoarele probelor feliilor citesc blocurile (`miscariPeRand`): șapte probe vedeau programul fără finisare.
