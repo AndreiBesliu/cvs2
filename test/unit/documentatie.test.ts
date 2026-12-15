@@ -232,8 +232,8 @@ test('cifrele: din aceleași date, nu scrise de mână', () => {
   assert.equal(c.adr.total, adr.length);
   assert.equal(c.adr.acceptate + c.adr.propuse + c.adr.inlocuite + c.adr.altele, adr.length);
   // Fișele plăcilor 1, 2, 4, 10 (partea traseelor, 10.5↑c), 11, 16 (a etapei 16), 17 (a etapei 17), 18, a reliefului, 19, a
-  // Reliefului 2, și 21, a feliilor (21.C↑d-2; placa 3 vine cu felia 3.9, la mașină); niciuna tăiată încă.
-  assert.deepEqual(c.placi, { fise: 10, taiate: 0 });
+  // Reliefului 2, 20, a modelelor 3D, și 21, a feliilor (21.C↑d-2; placa 3 vine cu felia 3.9, la mașină); niciuna tăiată încă.
+  assert.deepEqual(c.placi, { fise: 11, taiate: 0 });
   assert.equal(Object.keys(roadmap.adr).length, adr.length);
   assert.equal(roadmap.adr['0047']?.cale, 'docs/adr/0047-nucleul-de-simulare.md');
 });

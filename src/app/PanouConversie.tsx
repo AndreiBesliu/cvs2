@@ -22,10 +22,12 @@ mesaje.catch(() => undefined);
  * **În dreptunghi** („doar dacă e”, la toleranța rândului, sau cu mărimea dată) și **Anvelopă** (ADR 0184, felia 10.6↑a: între
  * ultimele două forme alese, pe lungimea lor sau pe X), fiecare cu butonul lui. Calculul e al workerului CAM, pe documentul din clipa clicului; conversia se aplică
  * prin acțiunea `document.converteste`, într-un pas de anulare, doar dacă desenul nu s-a schimbat între timp. Panoul spune ce
- * s-a făcut (formele, curbele, arcele, abaterea cea mai mare) și de ce au rămas celelalte.
+ * s-a făcut (formele, curbele, arcele, abaterea cea mai mare) și de ce au rămas celelalte, în zona mesajelor de jos (felia
+ * 28.1↑p): reușita cu „Anulează”, „nimic de convertit” și refuzurile ca refuz; panoul păstrează doar calculul și așteptarea.
  */
 
-type Stare = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly text: string; readonly rau: boolean };
+/** Ce spune panoul cât lucrează; rezultatul (reușita sau refuzul) merge în zona mesajelor (felia 28.1↑p, ADR 0250). */
+type Stare = { readonly fel: 'calcul' } | { readonly fel: 'astept' };
 
 /** O toleranță scrisă de om, în 0,001 … 1 mm, sau null. */
 function toleranta(s: string): number | null {
@@ -63,14 +65,16 @@ function textRezultat(c: CerereConversie, r: Extract<RezultatConversie, { ok: tr
   return parti.join(' ');
 }
 
-export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInchide }: {
+export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, spuneRefuz, onInchide }: {
   readonly doc: Document;
   /** Foaia activă a ferestrei (ADR 0210 §1): selecția e a ei. */
   readonly indexFoaie: number;
   /** Selecția aplicației: id-urile instanțelor. */
   readonly selectie: readonly string[];
   /** Aplică o conversie calculată (acțiunea `document.converteste`), cu verdictul ei. */
-  readonly onConverteste: (c: ConversieCalculata) => RezultatActiune;
+  readonly onConverteste: (c: ConversieCalculata, text: string) => RezultatActiune;
+  /** Un refuz, în zona mesajelor (felia 28.1↑p). */
+  readonly spuneRefuz: (text: string) => void;
   readonly onInchide: () => void;
 }): ReactElement {
   const virgula = useLimba() === 'ro';
@@ -78,7 +82,7 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
   const [linii, setLinii] = useState(true);
   const [tolNetezire, setTolNetezire] = useState(() => textNumar(0.01, virgula));
   const [pastreaza, setPastreaza] = useState(() => textNumar(5, virgula));
-  const [ghidare, setGhidare] = useState<'lungime' | 'x'>('lungime');
+  const [ghidare, setGhidare] = useState<'lungime' | 'x' | 'normala'>('lungime');
   const [tolAnvelopa, setTolAnvelopa] = useState(() => textNumar(0.01, virgula));
   const [modCerc, setModCerc] = useState<'daca' | 'diametru'>('daca');
   const [tolCerc, setTolCerc] = useState(() => textNumar(0.1, virgula));
@@ -90,9 +94,10 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
   const [stare, setStare] = useState<Stare | null>(null);
   const semnal = useRef<AbortController | null>(null);
   useEffect(() => () => { semnal.current?.abort(); }, []);
-  // Rezultatul stă sub blocuri, iar panoul (cel mult 70 % din fereastră) se derulează: adus în vedere la fiecare schimbare.
+  // Starea stă sub blocuri, iar panoul (cel mult 70 % din fereastră) se derulează: adusă în vedere la fiecare schimbare.
   const randStare = useRef<HTMLParagraphElement | null>(null);
   useEffect(() => { if (stare) randStare.current?.scrollIntoView({ block: 'nearest' }); }, [stare]);
+  const refuz = (text: string): void => { setStare(null); spuneRefuz(text); };
 
   const alese = [...selectie];
   const ta = toleranta(tolArce), tc = toleranta(tolCerc), td = toleranta(tolDreptunghi);
@@ -127,24 +132,25 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
     const cade = (e: unknown): void => {
       if (s.signal.aborted) return;
       reportError(new Error(`conversia vectorilor: ${e instanceof Error ? e.message : String(e)}`));
-      setStare({ fel: 'gata', text: t('editare.conversie.eroare'), rau: true });
+      refuz(t('editare.conversie.eroare'));
     };
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (s.signal.aborted) return;
-      calc.convertesteVectorii(laCerere, c, s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'gata', text: t('editare.surori.astept'), rau: false }); }).then((r) => {
+      calc.convertesteVectorii(laCerere, c, s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'astept' }); }).then((r) => {
         if (s.signal.aborted) return;
         if (!r.ok) {
-          setStare({ fel: 'gata', text: t(`editare.conversie.motiv.${r.motiv}`), rau: true });
+          refuz(t(`editare.conversie.motiv.${r.motiv}`));
           return;
         }
         const text = textRezultat(c, r, virgula);
         if (r.piese.length === 0) {
-          setStare({ fel: 'gata', text, rau: true });
+          refuz(text);
           return;
         }
         const anvelopa = c.fel === 'anvelopa' ? { alese: c.alese, ghidare: c.ghidare, toleranta: c.toleranta, foaie: laCerere.foi[indexFoaie]?.id ?? '' } : null;
-        const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}), ...(anvelopa ? { anvelopa } : {}) });
-        setStare(v.ok ? { fel: 'gata', text, rau: false } : { fel: 'gata', text: t(v.motiv), rau: true });
+        const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}), ...(anvelopa ? { anvelopa } : {}) }, text);
+        if (v.ok) setStare(null);
+        else refuz(t(v.motiv));
       }, (e: unknown) => { if (!(e instanceof calc.CalculAnulat)) cade(e); });
     }, cade);
   };
@@ -209,6 +215,10 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
           <input type="radio" name="conversie-anvelopa" checked={ghidare === 'x'} data-conversie="anvelopa-x" onChange={() => { setGhidare('x'); }} />
           <span>{t('editare.conversie.anvelopa.x')}</span>
         </label>
+        <label className="bifa-taiere" title={t('editare.conversie.anvelopa.normala.titlu')}>
+          <input type="radio" name="conversie-anvelopa" checked={ghidare === 'normala'} data-conversie="anvelopa-normala" onChange={() => { setGhidare('normala'); }} />
+          <span>{t('editare.conversie.anvelopa.normala')}</span>
+        </label>
         <label className="rand-taiere" title={t('editare.conversie.toleranta.titlu')}>
           <span aria-hidden="true" />
           <span>{t('editare.conversie.toleranta')}</span>
@@ -265,8 +275,8 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, onInc
         </div>
       </fieldset>
       {stare ? (
-        <p ref={randStare} className={stare.fel === 'gata' && stare.rau ? 'motiv-retea' : 'stare-taiere'} role="status" data-testid="conversie-stare">
-          {stare.fel === 'calcul' ? t('editare.conversie.calcul') : stare.text}
+        <p ref={randStare} className="stare-taiere" role="status" data-testid="conversie-stare">
+          {stare.fel === 'calcul' ? t('editare.conversie.calcul') : t('editare.surori.astept')}
         </p>
       ) : null}
       <div className="butoane-retea">

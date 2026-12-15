@@ -18,7 +18,8 @@ const REGISTRU = new Set([...ACTIUNI_DOCUMENT, ...ACTIUNI_EXPORT, ...ACTIUNI_IMP
 const cu = (a: Aranjament, regiuni: readonly IdRegiune[]): Aranjament => ({ ...a, regiuni });
 
 test('drumul lui F6 în cele două aranjamente: meniul întâi, desenul după bare, starea la urmă', () => {
-  assert.deepEqual(ARANJAMENT_MODERN.regiuni, ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'selectie', 'stanga', 'dreapta', 'jos']);
+  // Insulele au din felia 28.1↑u (rândul 28.5↑) zoomul pe planșă, deci și regiunea `panza`, după desen, ca în Atelier.
+  assert.deepEqual(ARANJAMENT_MODERN.regiuni, ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos']);
   assert.deepEqual(ARANJAMENT_ATELIER.regiuni,
     ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'panza', 'selectie', 'dreapta', 'stanga', 'jos']);
   for (const a of [ARANJAMENT_MODERN, ARANJAMENT_ATELIER]) {

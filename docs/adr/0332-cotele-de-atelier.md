@@ -87,6 +87,9 @@ Două feluri, cu costuri diferite:
 | 10.4↑z-3 | Distanța dintre forme | §3, în Măsoară, cu avertismentul frezei | nu |
 | 10.4↑z-4 | Alege cota nouă după punere | §4, setarea | nu |
 | 10.4↑z-5 | Notele și găurile în raportul foilor | răspunsul 3a, bifa raportului | nu |
+| 10.4↑z-6 | Notele și găurile în exportul vectorilor | completarea din 14.12, bifa exportului | nu |
+| 10.4↑z-7 | Literele românești exacte în PDF și EPS | completarea din 14.12, codarea Helveticii | nu |
+| 10.4↑z-8 | Notele ca trăsături, la alegere | completarea din 14.12, „Notele: Text / Trăsături” | nu |
 | — | Adnotările | `gauri` și `nota` ca cote ale foii | v46, la cerere (răspunsul 1a) |
 
 ## Ce nu intră
@@ -158,6 +161,67 @@ implicitele, iar „Înapoi la implicit” compară textele lor, deci butonul r�
 Probele: `test/unit/cote.raport.note.test.ts` (4, pe hârtie), `test/unit/cote.setari.test.ts` și
 `test/e2e/cote.raport.note.spec.ts` (4). Otrăvurile: `test/otravuri/10.4z5.py`, 11 / 11 (L08 după proba cu cotele
 bifate și notele nu).
+
+## Completarea din 14.12.2026: notele în exportul vectorilor (felia 10.4↑z-6)
+
+Propusă de linie după z-5 și pornită de sesiunea principală pe 14.12, după „ok, continua” al owner-ului, cu recomandarea liniei
+ca hotărâre provizorie (owner-ul a cerut ca liniile să pornească cu recomandările lor; o poate schimba):
+
+- **Ce:** în fereastra exportului, pe un format de vectori (DXF, SVG, PDF, EPS), bifa „Cu notele operațiilor (N)” (doar când
+  foaia are piese cu operații sau găuri; N: notele și grupurile de găuri), cu implicitul în Setări › Cotele › Exportul
+  (`export.cuNote`, **oprit**). Bifată, fișierul are aceleași note ca raportul foilor (`entitatiNote`), pe stratul cotelor
+  (numele, culoarea și grosimea din Setări), la înălțimea cifrelor cotelor (3,5 mm implicit), cu textele scrise de aplicație
+  în limba ei (`noteScrise`, comun raportului și exportului). Fără bifă, sau fără note, fișierul de dinainte, octet cu octet.
+- **Ca text, oricare ar fi „Cifrele”:** notele sunt cuvinte („Găurire”, „adânc”), iar fontul cu o singură linie al cifrelor
+  nu e pentru ele; ies MTEXT în DXF (de editat acolo), text în SVG, Helvetica în PDF și EPS. Alternativa (trăsăturile fontului
+  cu o singură linie, ca cifrele) rămâne de cerut.
+- **Helvetica și literele românești:** â, î, Â, Î au loc în Helvetica (WinAnsi și ISOLatin1, aceleași coduri) și se scriu ca
+  atare; ă, ș, ț (și cu sedilă) nu, deci se scriu fără semn (a, s, t) și se spun după export; orice alt semn rămâne „?”. Până
+  acum, în PDF și EPS, toate acestea deveneau „?”; schimbarea atinge și cifrele cotelor scrise ca text, unde aceste litere apar
+  doar într-un text scris de om. Scrierea lor exactă cere o codare proprie (`/Differences`), nu acum.
+- **Nu intră:** nicio schemă (răspunsul 1a: notele rămân o vedere, socotite la export); nimic în G-code (`cam-fara-cote`);
+  nimic în exportul laserului.
+
+Probele: `test/unit/export.vectori.note.test.ts` (5, pe hârtie), `test/unit/cote.export.test.ts` (Helvetica, cu literele
+românești), `test/unit/cote.setari.test.ts`, `test/e2e/export.vectori.note.spec.ts` (4) și oracolul Python independent
+`test/oracles-py/export2d_note.py` (pas în jobul `oracol-export2d`): corpusul `NOTE_COTE` din `scripts/export2d-corpus.ts`,
+scris ca `note.dxf`, `note.svg`, `note.pdf`, recitit cu ezdxf, ElementTree și PyMuPDF, cu textele, locul lor și săgeata
+găurilor pe hârtie. Otrăvurile: `test/otravuri/10.4z6.py`, 17 / 17 (10 unitare, 2 ale oracolului, 5 în browser).
+
+## Completarea din 14.12.2026: literele românești exacte în PDF și EPS (felia 10.4↑z-7)
+
+Ce lăsase z-6 „nu acum”, recomandat de linie și pornit de sesiunea principală pe 14.12 (aceleași condiții: fără schemă, nimic
+în program, pornirea +0). Hotărârea, provizorie, a liniei:
+
+- **ă, ș, ț și majusculele lor** se scriu în PDF și EPS cu glifele Helveticii standard (abreve, Abreve, scommaaccent,
+  Scommaaccent, tcommaaccent, Tcommaaccent; lățimile din AFM-ul Adobe), pe codurile 128–133, pe care nu le folosim altfel.
+  PDF-ul pune în fontul F1 codarea WinAnsi cu `/Differences [128 …]`; EPS-ul, o copie a lui ISOLatin1 cu glifele puse pe
+  aceleași coduri. Nimic nu intră în fișier ca font. Sedila (ş, ţ) se scrie ca virgulă, forma corectă în română.
+- **Doar când trebuie:** un fișier fără aceste litere (cote cu cifre, note fără ă, ș, ț) rămâne octet cu octet cel de dinainte.
+- **Regula din z-6 („fără semn”) a plecat;** un semn pe care Helvetica nu-l are rămâne „?”, spus după export.
+
+Probele: `test/unit/export.vectori.note.test.ts` (codarea doar cu literele, sedila ca virgulă, aceiași octeți fără ele),
+`test/unit/cote.export.test.ts` (codurile și lățimile) și oracolul Python, cu încă o notă, „Degroșare 2 mm”: PyMuPDF o citește
+din PDF, iar EPS-ul trece prin Ghostscript (`note-eps.pdf`, pas nou în `oracol-export2d`). Otrăvurile: `test/otravuri/10.4z7.py`, 10 / 10 (R03 după proba unui text doar cu ă).
+
+## Completarea din 14.12.2026: notele ca trăsăturile fontului cu o singură linie (felia 10.4↑z-8)
+
+Ce lăsase z-6 „de cerut” (alternativa notelor ca text), pornit după „publică pe canal si continua” al owner-ului, cu aceleași
+condiții (fără schemă, nimic în program, pornirea +0). Hotărârea, provizorie, a liniei:
+
+- **O alegere, nu o schimbare:** în Setări › Cotele › Exportul, **Notele** (`export.note`): **Text** (implicit, ca în z-6 și
+  z-7: MTEXT, `<text>`, Helvetica) sau **Trăsături**. Implicitul rămâne text, deci fișierele de azi ies octet cu octet ca
+  înainte; cine vrea notele gravate sau un fișier fără fonturi le alege.
+- **Trăsăturile** sunt ale fontului cifrelor cotelor (Relief SingleLine, ADR 0140), care are ă, â, î, ș, ț, Ø și ×: aceleași în
+  fiecare format, fără font în fișier și fără Helvetica, puse în locul textului (mijlocul bazei; la găuri, după umăr, cu
+  lățimea lor). Nu mai sunt de editat ca text în alt program. Un semn pe care fontul nu-l are rămâne nedesenat și se spune
+  după export, ca la cifrele cotelor.
+- **Doar exportul vectorilor:** raportul foilor, pânza și exportul laserului rămân neatinse; nimic în G-code (`cam-fara-cote`).
+
+Probele: `test/unit/export.vectori.note.trasaturi.test.ts` (fără text în fișier, locul notei și al textului găurilor, semnele
+lipsă), `test/unit/cote.setari.test.ts`, `test/e2e/export.vectori.note.spec.ts` (alegerea din Setări, apoi DXF-ul fără MTEXT)
+și oracolul Python `test/oracles-py/export2d_note.py`, pe `note-trasaturi.dxf` scris de `scripts/export2d-corpus.ts`:
+marginile fiecărei note, din glifele fontului citite cu fontTools, pe hârtie. Otrăvurile: `test/otravuri/10.4z8.py`, 11 / 11.
 
 ## Mărimea
 

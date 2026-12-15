@@ -54,6 +54,7 @@ const USI: readonly Usa[] = [
   // Butonul Extensii (ADR 0127): F1 în fereastra unei extensii deschide capitolul lor (ADR 0160 §A).
   { id: 'extensii.buton', eticheta: eticheta('extensii.buton') },
   { id: 'editare.grila', eticheta: eticheta('editare.grila') },
+  { id: 'editare.ghidaje', eticheta: eticheta('editare.ghidaje') },
   { id: 'editare.aliniere', eticheta: eticheta('editare.aliniere') },
   { id: 'editare.aliniere-bloc', eticheta: eticheta('editare.aliniere-bloc') },
   ...FELURI_ALINIERE.map((f) => ({ id: `aliniaza.${f}`, eticheta: eticheta(`editare.aliniaza.${f}`) })),
@@ -99,7 +100,7 @@ const USI: readonly Usa[] = [
  * lor). Unul nou, lipsă de aici, face proba să cadă.
  */
 const CONTROALE_EDITARE: Readonly<Record<string, string>> = {
-  lipire: 'editare.lipire', grila: 'editare.grila', 'pas-grila': 'editare.grila', laturi: 'unealta.poligon', raza: 'unealta.cerc',
+  lipire: 'editare.lipire', grila: 'editare.grila', ghidaje: 'editare.ghidaje', 'pas-grila': 'editare.grila', laturi: 'unealta.poligon', raza: 'unealta.cerc',
   ancora: 'unealta.transformare', colturi: 'unealta.transformare', 'alt-fix': 'unealta.transformare', 'cerc-mod': 'unealta.cerc', 'arc-fel': 'unealta.arc',
   aliniere: 'editare.aliniere', 'aliniere-bloc': 'editare.aliniere-bloc', 'vedere-3d': 'editare.3d', manual: 'editare.manual', sugestie: 'editare.sugestie', cont: 'editare.cont', admin: 'editare.admin',
   retea: 'document.copiaza-in-retea',
@@ -136,7 +137,7 @@ function lipsuri(m: Manual, usi: readonly Usa[]): string[] {
   return out;
 }
 
-test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sunt 130)', () => {
+test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sunt 131)', () => {
   assert.equal(new Set(USI.map((u) => u.id)).size, USI.length);
   for (const u of USI) for (const l of LIMBI_MANUAL) assert.ok(numeScurt(u.eticheta[l]).length >= 2, `${u.id} (${l})`);
   assert.equal(numeScurt('Transformare (S): mânerele'), 'Transformare');
@@ -166,8 +167,9 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // felia 19.1↑e), încă una: `editare.text.relief`. Unealta Arc (felia 6.X↑), încă una: `unealta.arc`. Zoomul cu un pas
   // (ADR 0250, felia 28.1↑e), încă două: `vedere.mareste` și `vedere.micsoreaza`. Ghilotina (ADR 0308 §2, felia 17.B↑b), încă
   // una: `document.ghilotina`. Textul în anvelopă (ADR 0184, felia 10.6↑b), încă una: `editare.text.anvelopa.scoate`.
-  // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2), încă una: `document.taie-felii`.
-  assert.equal(USI.length, 130);
+  // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2), încă una: `document.taie-felii`. Comutatorul Ghidaje (ADR 0250, felia
+  // 28.1↑t), încă una: `editare.ghidaje`.
+  assert.equal(USI.length, 131);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {

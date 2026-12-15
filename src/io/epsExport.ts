@@ -5,9 +5,10 @@
  * §7) au culoarea și grosimea din setări; capetele pline se umplu, iar punctele sunt discuri (calea trasă cu lățimea lor).
  * Cifrele scrise ca text (felia 10.4↑c-2): Helvetica recodată în ISOLatin1 (°, ±, ×, Ø), definită o dată după antet (cu
  * `%%DocumentNeededResources`), apoi fiecare cifră pe un rând: mutată la mijlocul bazei, rotită, cât majuscula / 0,718, și
- * centrată de interpretor (`stringwidth`). Fără text, fișierul e cel de dinainte.
+ * centrată de interpretor (`stringwidth`). Fără text, fișierul e cel de dinainte. Felia 10.4↑z-7: cu ă, ș, ț într-un text,
+ * codarea e o copie a lui ISOLatin1 cu glifele lor pe codurile 128–133; fără ele, ca înainte.
  */
-import { inHelvetica, marimeHelvetica, sirLiteral } from './helvetica.ts';
+import { cuRomanesti, inHelvetica, marimeHelvetica, ROMANESTI, sirLiteral } from './helvetica.ts';
 import { CULORI_SVG, nr } from './svgExport.ts';
 import { drumEntitate, rgb, type Comanda } from './drumuri.ts';
 import { PT_PE_MM } from './pdfExport.ts';
@@ -21,6 +22,13 @@ const PROLOG_TEXT = [
   'currentdict end',
   '/Helvetica-L1 exch definefont pop',
 ];
+
+/** Prologul, cu literele românești puse în codare doar când un text le folosește. */
+function prolog(romane: boolean): string[] {
+  if (!romane) return PROLOG_TEXT;
+  const puse = ROMANESTI.map(([k, g]) => `dup ${k} /${g} put`).join(' ');
+  return PROLOG_TEXT.map((l) => (l === '/Encoding ISOLatin1Encoding def' ? `/Encoding ISOLatin1Encoding 256 array copy ${puse} def` : l));
+}
 
 function textEps(e: Extract<Entitate, { fel: 'text' }>): string {
   const t = inHelvetica(e.text);
@@ -37,6 +45,7 @@ export function scrieEps(v: VectoriFoaie, titlu: string): string {
   const c = v.cutie;
   const pt = [c.minX, c.minY, c.maxX, c.maxY].map((x) => x * PT_PE_MM);
   const cuText = v.entitati.some((e) => e.fel === 'text');
+  const romane = v.entitati.some((e) => e.fel === 'text' && cuRomanesti(inHelvetica(e.text).coduri));
   const linii = [
     '%!PS-Adobe-3.0 EPSF-3.0',
     '%%Creator: CNC Vector Studio',
@@ -47,7 +56,7 @@ export function scrieEps(v: VectoriFoaie, titlu: string): string {
     '%%DocumentData: Clean7Bit',
     ...(cuText ? ['%%DocumentNeededResources: font Helvetica'] : []),
     '%%EndComments',
-    ...(cuText ? PROLOG_TEXT : []),
+    ...(cuText ? prolog(romane) : []),
     'gsave',
     `${PT_PE_MM} ${PT_PE_MM} scale`,
     '0.1 setlinewidth 1 setlinecap 1 setlinejoin',

@@ -94,6 +94,48 @@ test('restul prin worker, pe benzi, e exact restul pur pe grila de lucru (q din 
   assert.equal(await neajunsModel({ nx, ny, v }, 0.1, [], 'model:proba', banda), null);
 });
 
+test('ascunsul pe benzi primește doar triunghiurile benzii, cu cutia întregii rețele; împărțirea greșită se refuză', async () => {
+  const { modelInBazin } = await import('../../src/jobs/bazinModel.ts');
+  golesteMemoriaInaccesibile();
+  const marimi: number[] = [];
+  let cutii = 0, imparte = 0;
+  const cere: typeof modelInBazin = (c, o) => {
+    if (c.tip === 'imparte') imparte++;
+    if (c.tip === 'ascunse') { marimi.push(c.retea.length); if (c.cutie) cutii++; }
+    return modelInBazin(c, o);
+  };
+  const f = forma({}, 0.25), r = await ascunseModel(f, undefined, async () => OCTETI.slice(), cere);
+  const p = ascunse(T, {}, 0.25);
+  assert.ok(r);
+  assert.deepEqual([...r.v], [...p.v]);
+  assert.equal(imparte, 1);
+  assert.equal(marimi.length, Math.ceil(p.ny / RANDURI_ASCUNSE));
+  assert.equal(cutii, marimi.length);
+  assert.ok(Math.max(...marimi) < T.length, `${Math.max(...marimi)} față de ${T.length}`);
+  // Un worker care întoarce mai puține benzi, sau refuză împărțirea: eroarea spune ce.
+  golesteMemoriaInaccesibile();
+  const lipsa: typeof modelInBazin = async (c, o) => {
+    const x = await modelInBazin(c, o);
+    return x.tip === 'imparte' && x.ok ? { ...x, benzi: x.benzi.slice(1) } : x;
+  };
+  await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), lipsa), /rețeaua împărțită are/);
+  golesteMemoriaInaccesibile();
+  const refuz: typeof modelInBazin = async (c, o) => (c.tip === 'imparte' ? { tip: 'imparte', ok: false, motiv: 'banda' } : modelInBazin(c, o));
+  await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), refuz), /refuzat împărțirea/);
+});
+
+test('ascunsul pe benzi, fără bază comună: bucățile au alte cutii, iar benzile din mijloc sunt goale', async () => {
+  const T2 = canonic([...cutie(0, 0, 0, 10, 10, 4), ...cutie(3, 3, 4, 7, 7, 9), ...cutie(20, 60, 2, 30, 70, 6)]).T;
+  const o2 = octetiRetea(T2);
+  const f = { ...forma({ unghiuri: [0, 0, 20] }, 0.25, 'c'.repeat(64)), triunghiuri: T2.length / 9 } as FormaModel;
+  golesteMemoriaInaccesibile();
+  const r = await ascunseModel(f, undefined, async () => o2.slice());
+  const p = ascunse(T2, { unghiuri: [0, 0, 20] }, 0.25);
+  assert.ok(r && r.ny > 3 * RANDURI_ASCUNSE, `${r?.ny}`);
+  assert.equal(r.nx, p.nx);
+  assert.deepEqual([...r.v].map(String), [...p.v].map(String));
+});
+
 // ── Pe o felie (ADR 0394 §4, felia 21.C↑c-4) ──────────────────────────────────────────────────────────────────────────────
 
 test('pe o felie: ascunsul din fereastră, din aceeași rețea; întregul și feliile nu se încurcă în memorie', async () => {

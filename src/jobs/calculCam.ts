@@ -258,7 +258,11 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     });
     if (!ed.ok) return { ok: false, motiv: `dopul ${k + 1} (${d.element}): ${ed.motiv}` };
     const fisiere = ed.fisiere.map((f) => ({ ...f, nume: numeFisierDop(f.nume, k, contract.numeScurt === true) }));
-    dopuri.push({ element: d.element, program: ed.exportat, fisiere, semifabricat: d.semifabricat });
+    // Rezumatul dopului (fișa de lucru, ADR 0293, felia 28.8↑z): ca al foii, pe octeții programului lui; dopurile n-au bancă.
+    const rezumat = ed.fisiere.length > 1
+      ? unesteRezumate(ed.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(d.program), p.setariMasina)))
+      : rezumatJob(ed.exportat, sculeProgram(d.program), p.setariMasina);
+    dopuri.push({ element: d.element, program: ed.exportat, fisiere, semifabricat: d.semifabricat, rezumat });
   }
   const { latime, inaltime, grosime } = foaie.stoc;
   // Simularea, rezumatul și proba urechilor sunt ale programului scris (cel ocolit, cu lemnul lăsat, ADR 0395 §5).

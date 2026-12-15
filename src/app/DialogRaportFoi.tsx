@@ -26,7 +26,7 @@ import { gauriFoaie } from '../model/gauriNumarate.ts';
 import { noteFoaie } from '../model/noteOperatii.ts';
 import { raportFoi, type MarimeRaport, type OperatieRaport } from '../model/raportFoi.ts';
 import { csvRaport, numeMarime, numePiesaRaport, type SeparatorCsv } from './raportCsv.ts';
-import { textGauri, textNote } from './textNote.ts';
+import { noteScrise } from './textNote.ts';
 import { useLimba } from '../ui/useLimba.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -112,10 +112,7 @@ export function DialogRaportFoi({ doc, origine, z0, ocolit, onInchide }: {
       const noteFoii = (k: number): NotaRaport[] => {
         const x = noteFoi.get(k);
         if (!note || !x) return [];
-        return [
-          ...x.note.map((p) => ({ fel: 'nota' as const, cutie: p.cutie, text: textNote(p.note, format) })),
-          ...x.gauri.map((g) => ({ fel: 'gauri' as const, centru: g.ales.centru, raza: g.ales.raza, text: textGauri(g, format, s.raza.prefixD) })),
-        ];
+        return noteScrise(x.note, x.gauri, format, s.raza.prefixD);
       };
       const m = new Map(r.foi.flatMap((f) => {
         const cuC = cote && (doc.foi[f.k]?.cote?.length ?? 0) > 0, nf = noteFoii(f.k);

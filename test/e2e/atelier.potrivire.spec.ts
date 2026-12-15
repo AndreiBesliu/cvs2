@@ -81,10 +81,11 @@ test('Atelier: o fereastră mai mică și o formă nouă nu mută foaia; doar o 
   await expect.poll(async () => JSON.stringify(await vedere(page)), { timeout: 5_000 }).not.toBe(JSON.stringify(inainte));
 });
 
-test('Insulele (fără butoane pe planșă) își potrivesc foaia ca înainte, în mijlocul zonei libere', async ({ page }) => {
+test('Insulele (doar zoomul pe planșă, neocolit, ca în Atelier; felia 28.5↑) își potrivesc foaia ca înainte, în mijlocul zonei libere', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   await expect(page.getByTestId('rigla-sus')).toBeVisible();
+  await expect(page.locator('.pe-panza [data-grup="zoom"]')).toBeVisible();
   await expect(page.locator('[data-ocolit-potrivirea]')).toHaveCount(0);
   const zona = await cutie(page.locator('.zona-libera'));
   const sus = await cutie(page.getByTestId('rigla-sus'));

@@ -98,7 +98,9 @@ test('Diametru pe cerc și Automată pe cerc (diametrul) și pe un colț rotunji
 
   await page.getByTestId('cote-fel-diametru').click();
   await clic(page, { x: 120, y: 50 });
-  await expect(sfat(page)).toContainText('Raza și diametrul se pun pe un cerc sau pe un arc');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toContainText('Raza și diametrul se pun pe un cerc sau pe un arc');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Raza și diametrul se pun pe un cerc sau pe un arc');
   await expect(strat(page)).not.toHaveAttribute('data-cerc', '');
   await expect(cote(page)).toHaveCount(3);
 });
@@ -173,7 +175,9 @@ test('Unghi din două laturi, cu sectorul din cursor; la Automată, o latură ap
   // Latura de sus, apoi cea de jos: paralele, deci fără unghi (refuzat, cu motivul); Esc renunță.
   await clic(page, { x: 50, y: 80 });
   await clic(page, { x: 50, y: 20 });
-  await expect(sfat(page)).toContainText('Laturile sunt paralele');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toContainText('Laturile sunt paralele');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Laturile sunt paralele');
   await page.keyboard.press('Escape');
   await expect(sfat(page)).toContainText('Alege o latură, sau vârful unghiului');
   // Latura de jos, apoi cea din dreapta (departe de vârfuri și de mijloace, care încep un punct): unghiul dintre ele, 90, în

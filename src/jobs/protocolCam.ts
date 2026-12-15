@@ -126,6 +126,8 @@ export type FoaieCam = { readonly latime: number; readonly inaltime: number; rea
  */
 export type DopExportat = {
   readonly element: string; readonly program: ProgramExportat; readonly fisiere: readonly FisierExportat[]; readonly semifabricat: SemifabricatDop;
+  /** Timpul programului dopului, pe freze (fișa de lucru, ADR 0293, felia 28.8↑z), socotit ca al foii. */
+  readonly rezumat: RezumatJob;
 };
 
 /**

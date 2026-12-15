@@ -8,7 +8,7 @@
  */
 import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
 import { zFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
-import { campBanda, campConservativ, grilaModel, motivGrilaModel } from '../model3d/camp.ts';
+import { campBanda, campConservativ, grilaModel, imparteBenzi, motivGrilaModel } from '../model3d/camp.ts';
 import { ascunseBanda } from '../model3d/ascunse.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
 import { intervalZ, umbreste, type Umbrit } from '../relief/umbrire.ts';
@@ -49,6 +49,18 @@ export type CerereModel =
      * modelului). Câmpul se cere mereu întreg (fereastra lui o pune cine îl citește).
      */
     readonly felie?: FereastraFelie;
+    /**
+     * Cutia rețelei întregi, așezate (`cutieAsezata`, felia 20.1↑j): cu ea, `retea` poate fi doar bucata benzii (din
+     * cererea `imparte`), iar grila și originea rămân ale rețelei întregi. Lipsă: cutia lui `retea`.
+     */
+    readonly cutie?: { readonly min: readonly [number, number, number]; readonly marime: readonly [number, number, number] };
+  }
+  | {
+    /**
+     * Rețeaua împărțită pe benzile de câte `banda` rânduri ale câmpului (felia 20.1↑j): fiecare bandă cu triunghiurile care
+     * o pot atinge, plus cutia rețelei întregi, de trimis înapoi cu fiecare bandă.
+     */
+    readonly tip: 'imparte'; readonly retea: Retea; readonly asezare: Asezare3D; readonly celula: number; readonly banda: number;
   }
   | {
     /** Previzualizarea ferestrei „Model 3D” și a planșei: câmpul la cel mult `LATURA_PREVIZ` pe latură, umbrit. */
@@ -85,6 +97,14 @@ export type RaspunsModel =
   }
   | { readonly tip: 'camp'; readonly ok: false; readonly motiv: MotivCamp }
   | {
+    readonly tip: 'imparte'; readonly ok: true; readonly nx: number; readonly ny: number;
+    /** Cutia rețelei întregi, așezate: colțul de jos (originea) și mărimea. */
+    readonly min: readonly [number, number, number]; readonly marime: readonly [number, number, number];
+    /** Banda k: rândurile [k · banda, min(ny, (k + 1) · banda)), cu triunghiurile ei (neașezate). */
+    readonly benzi: readonly Float32Array<ArrayBuffer>[];
+  }
+  | { readonly tip: 'imparte'; readonly ok: false; readonly motiv: MotivCamp }
+  | {
     readonly tip: 'ascunse'; readonly ok: true; readonly nx: number; readonly ny: number; readonly j0: number; readonly j1: number;
     /** Rândurile cerute: NaN unde linia prin centru nu atinge rețeaua, `NEJUDECAT` (−1), altfel aerul (mm). */
     readonly v: Float32Array<ArrayBuffer>;
@@ -108,6 +128,11 @@ export type RaspunsModel =
 type MotivAsezare = 'unitate' | 'fata' | 'tura' | 'unghiuri' | 'scara';
 
 export type MotivCamp = 'unitate' | 'fata' | 'tura' | 'unghiuri' | 'scara' | 'celula' | 'latura' | 'banda';
+
+/** O cutie trimisă cu o bandă: trei numere finite pe fiecare latură, cu mărimea nenegativă. */
+function cutieBuna(c: { readonly min: readonly number[]; readonly marime: readonly number[] }): boolean {
+  return c.min.length === 3 && c.marime.length === 3 && c.min.every(Number.isFinite) && c.marime.every((x) => Number.isFinite(x) && x >= 0);
+}
 
 export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns: RaspunsModel; readonly transfer: ArrayBuffer[] }> {
   if (c.tip === 'citeste' && c.format === 'cvd') {
@@ -139,7 +164,9 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     if (!r.ok) return { raspuns: { tip: 'vectori', ok: false, motiv: r.motiv, ...(r.z === undefined ? {} : { z: r.z }) }, transfer: [] };
     return { raspuns: { tip: 'vectori', ok: true, grupuri: r.grupuri, marime: a.marime }, transfer: [] };
   }
-  const p = pregateste(c.asezare), cutie = cutieAsezata(c.retea, p), rauG = motivGrilaModel(cutie.marime, c.celula);
+  if ((c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined && !cutieBuna(c.cutie)) return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
+  const p = pregateste(c.asezare), cutie = (c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);
+  const rauG = motivGrilaModel(cutie.marime, c.celula);
   if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };
   const g = grilaModel(cutie.marime, c.celula);
   if (c.tip === 'previzualizare') {
@@ -152,6 +179,11 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
       raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(v) },
       transfer: [umbrit.rgba.buffer],
     };
+  }
+  if (c.tip === 'imparte') {
+    if (!(Number.isInteger(c.banda) && c.banda >= 1)) return { raspuns: { tip: 'imparte', ok: false, motiv: 'banda' }, transfer: [] };
+    const benzi = imparteBenzi(c.retea, p, cutie.min, c.celula, g.nx, g.ny, c.banda);
+    return { raspuns: { tip: 'imparte', ok: true, ...g, min: cutie.min, marime: cutie.marime, benzi }, transfer: benzi.map((b) => b.buffer) };
   }
   if (!(Number.isInteger(c.j0) && Number.isInteger(c.j1) && c.j0 >= 0 && c.j0 < c.j1 && c.j1 <= g.ny)) {
     return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };

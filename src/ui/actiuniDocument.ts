@@ -117,7 +117,7 @@ export type ConversieCalculata = {
    * Anvelopa (ADR 0184, felia 10.6↑b): cererea și foaia lucrului, ca un text ales singur să rămână text (blocul lui primește
    * anvelopa pe firul principal, `model/anvelopaText.ts`).
    */
-  readonly anvelopa?: { readonly alese: readonly string[]; readonly ghidare: 'lungime' | 'x'; readonly toleranta: number; readonly foaie: string };
+  readonly anvelopa?: { readonly alese: readonly string[]; readonly ghidare: 'lungime' | 'x' | 'normala'; readonly toleranta: number; readonly foaie: string };
 };
 
 export type ContextDocument = {

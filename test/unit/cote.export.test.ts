@@ -385,17 +385,21 @@ test('Helvetica: lățimile AFM ale semnelor cotelor, codurile WinAnsi / ISOLati
   const { inHelvetica, sirLiteral, marimeHelvetica } = await import('../../src/io/helvetica.ts');
   assert.deepEqual(inHelvetica('Ø40'), { coduri: [0xd8, 0x34, 0x30], latime: 778 + 556 + 556, lipsa: [] });
   assert.deepEqual(inHelvetica("R1,5°±×′″"), { coduri: [82, 49, 44, 53, 0xb0, 0xb1, 0xd7, 0x27, 0x22], latime: 722 + 556 + 278 + 556 + 400 + 584 + 584 + 191 + 355, lipsa: [] });
-  assert.deepEqual(inHelvetica('șș'), { coduri: [63, 63], latime: 1112, lipsa: ['ș'] });
+  // Felia 10.4↑z-6: â are loc; felia 10.4↑z-7: ș pe codul nostru (130), ş scris ca ș; un semn fără glifă rămâne „?”.
+  assert.deepEqual(inHelvetica('șş'), { coduri: [0x82, 0x82], latime: 1000, lipsa: [] });
+  assert.deepEqual(inHelvetica('ăĂșȘțȚ'), { coduri: [0x80, 0x81, 0x82, 0x83, 0x84, 0x85], latime: 556 + 667 + 500 + 667 + 278 + 611, lipsa: [] });
+  assert.deepEqual(inHelvetica('âÎ'), { coduri: [0xe2, 0xce], latime: 556 + 278, lipsa: [] });
+  assert.deepEqual(inHelvetica('ж'), { coduri: [63], latime: 556, lipsa: ['ж'] });
   assert.equal(sirLiteral(inHelvetica('(Ø)\\').coduri), '\\(\\330\\)\\\\');
   assert.ok(aproape(marimeHelvetica(3.5) * 0.718, 3.5));
 });
 
 test('cifrele ca text: o entitate pe cotă (fără trăsături, fără font), cutia din lățimea Helvetica; în PDF și EPS, semnele lipsă', () => {
-  const doc = document([{ ...ORIZONTALA, text: 'ș=<>' }]);
+  const doc = document([{ ...ORIZONTALA, text: 'ж=<>' }]);
   const x = entitatiCote(doc, 0, { stil: STIL_IMPLICIT, format: formatImplicit(true), ca: 'text' });
   const t = x.entitati.filter((e) => e.fel === 'text');
   assert.equal(t.length, 1);
-  assert.deepEqual(t[0], { fel: 'text', strat: 'COTE', element: 'c1', text: 'ș=100', p: { x: 50, y: 26.05 }, unghi: 0, inaltime: 3.5 });
+  assert.deepEqual(t[0], { fel: 'text', strat: 'COTE', element: 'c1', text: 'ж=100', p: { x: 50, y: 26.05 }, unghi: 0, inaltime: 3.5 });
   assert.deepEqual(x.lipsa, []);
   // Lățimea: „?=100” în Helvetica = 556 + 584 + 3 · 556 = 2808 / 1000 din mărimea 3,5 / 0,718.
   const w = (2808 / 1000) * (3.5 / 0.718);
@@ -403,10 +407,10 @@ test('cifrele ca text: o entitate pe cotă (fără trăsături, fără font), cu
   const lata = entitatiCote(document([{ ...ORIZONTALA, text: '<> '.repeat(12) }]), 0, { stil: STIL_IMPLICIT, format: formatImplicit(true), ca: 'text' });
   const wl = (inHelveticaLatime('100 '.repeat(12)) / 1000) * (3.5 / 0.718);
   assert.ok(aproape(lata.cutie!.minX, 50 - wl / 2) && aproape(lata.cutie!.minY, 1) && aproape(lata.cutie!.maxX, 50 + wl / 2), 'un text mai lat decât linia lărgește cutia cât lățimea lui');
-  for (const f of ['pdf', 'eps'] as const) assert.deepEqual(exportaVectori(doc, 0, f, false, { ...cerute(), ca: 'text' }).lipsa, ['ș'], f);
+  for (const f of ['pdf', 'eps'] as const) assert.deepEqual(exportaVectori(doc, 0, f, false, { ...cerute(), ca: 'text' }).lipsa, ['ж'], f);
   for (const f of ['dxf', 'svg'] as const) assert.deepEqual(exportaVectori(doc, 0, f, false, { ...cerute(), ca: 'text' }).lipsa, [], f);
   // Fără funcția cifrelor, cu trăsăturile: cifrele se spun lipsă, nedesenate.
-  assert.deepEqual(entitatiCote(doc, 0, { stil: STIL_IMPLICIT, format: formatImplicit(true), ca: 'trasaturi' }).lipsa, ['ș', '=', '1', '0']);
+  assert.deepEqual(entitatiCote(doc, 0, { stil: STIL_IMPLICIT, format: formatImplicit(true), ca: 'trasaturi' }).lipsa, ['ж', '=', '1', '0']);
 });
 
 test('SVG, PDF, EPS cu cifrele ca text: <text> centrat și rotit, Helvetica WinAnsi doar cu text, prologul ISOLatin1 doar cu text', () => {
