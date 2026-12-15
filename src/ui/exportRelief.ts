@@ -55,6 +55,11 @@ export type FinisareExport = {
    * program; fișa o spune. Lipsă = niciunul.
    */
   readonly ascunse?: number;
+  /**
+   * Felul zonei operației (ADR 0350, „Forma în document (20.1↑f-3)”; felia 20.1↑f-5): finisarea sau degroșarea se taie doar
+   * acolo, iar fișa o spune. Zona se schimbă din panoul Proprietăți. Lipsă = tot elementul.
+   */
+  readonly zona?: 'dreptunghi' | 'vectori' | 'contur';
   /** Eticheta de material a foii rândului (felia 16.A↑g-4; lipsă: fără etichetă), ca la celelalte rânduri. */
   readonly material?: string;
 };

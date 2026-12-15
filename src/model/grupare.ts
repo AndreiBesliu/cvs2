@@ -15,9 +15,10 @@ import { PLAFON, type GrupNod, type Instanta, type Nod, type Operatie, type Pies
 import { conturElement, esteContur } from './forme.ts';
 import { elementeInstanta, matriceInstanta, valoriVcarve } from './lume.ts';
 import { cuNoduri } from './urechiLocuri.ts';
+import { operatiePrin } from './zonaMutata.ts';
 
 /** De ce instanțele alese nu se grupează: mai puțin de două, sau V-carve-uri care s-ar amesteca. */
-export type MotivGrupare = 'doua' | 'vcarve';
+export type MotivGrupare = 'doua' | 'vcarve' | 'zona';
 
 /**
  * Sub atât (mm), două regiuni V-carve se ating: pasul punctelor pe contur și pragul distanței până la celălalt. Un contur
@@ -159,7 +160,12 @@ export function grupDin(parti: readonly ParteGrupata[], id: string): { readonly 
     const radacina = acelasiLoc || inOrigine(instanta) ? r : { ...r, matrice: compune(matriceInstanta(instanta), r.matrice) };
     const redenumite = new Map<string, string>();
     copii.push(cuIdLiber(radacina, noduri, redenumite));
-    for (const o of structuredClone(piesa.operatii)) operatii.push(cuNoduri({ ...o, id: idLiber(o.id, idOperatii) }, o.noduri.map((n) => redenumite.get(n) ?? n), redenumite));
+    for (const o of structuredClone(piesa.operatii)) {
+      // Dreptunghiul zonei stă după matricea rădăcinii, care acum e a copilului (ADR 0350, recenzia lui 20.1↑f).
+      const m = operatiePrin(o, radacina.matrice);
+      if (m === null) return 'zona';
+      operatii.push(cuNoduri({ ...m, id: idLiber(o.id, idOperatii) }, o.noduri.map((n) => redenumite.get(n) ?? n), redenumite));
+    }
   }
   const loc = acelasiLoc ? { x: p0.x, y: p0.y, rotire: p0.rotire } : { x: 0, y: 0, rotire: 0 };
   const { id: _id, nume, radacina: _radacina, operatii: _operatii, ...rest } = prima.piesa;

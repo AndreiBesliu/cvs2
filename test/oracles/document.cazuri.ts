@@ -7323,3 +7323,63 @@ export const REFUZATE_V43: readonly RefuzV18[] = [
   rF('FM2 sus 0 pe un model', docMF43({ jos: 0, sus: 0 }), 'model', `${fR43}.felie.sus`, 'ADR 0394 §2: peste 0'),
   rF('FM3 felia null pe un model', docMF43(null), 'model', `${fR43}.felie`, 'ADR 0394 §2: un obiect'),
 ];
+
+// v44 (ADR 0350, „Forma în document (20.1↑f-3)”): zona finisării și a degroșării (`zona`: `fel` dreptunghi / vectori / contur;
+// dreptunghiul cu `x`, `y` în [−10 000, 10 000], `w`, `h` în (0, 10 000] și `unghi` opțional în [0, 360); vectorii cu 1–1 000 de
+// id-uri; conturul cu `distanta` în [0, 1 000]; `margine` opțional centru / trece; `inJur` opțional nivel / fata, iar `nivel`, în
+// (0, 1 000], vine doar cu `inJur: 'nivel'` și invers). Ușa judecă doar forma (pe orice operație); felul operației, nodurile și
+// numărul elementelor le judecă lucrarea. Migrarea v43 → v44 schimbă doar numărul; un v43 cu `zona` e ciocnirea. Cazurile pe
+// hârtie, scrise din ADR.
+
+const laV44 = (d: Liber): Liber => cuSchema(d, 44);
+/** Dreptunghiul de 10 × 8 mm la (2, 3), în sistemul piesei, cu ce se schimbă. */
+const zd44 = (v: Liber = {}): Liber => ({ fel: 'dreptunghi', x: 2, y: 3, w: 10, h: 8, ...v });
+/** Finisarea modelului `r` (v40), cu zona dată. */
+const finZ44 = (zona: unknown, v: Liber = {}): Liber => finisare29({ zona, ...v });
+/** Documentul modelului din v40, cu operațiile date, implicit v44. */
+const docZ44 = (alte: readonly Liber[], schema = 44): Liber => docMF40(alte, schema);
+const zonaFara = (cheie: string, v: Liber = zd44()): Liber => { const z = { ...v }; delete z[cheie]; return z; };
+
+export const VALIDE_V44: readonly CazV18[] = [
+  ...VALIDE_V43.map((c) => ({ nume: `${c.nume} (v44)`, doc: laV44(c.doc) })),
+  { nume: 'ZN01 finisarea modelului într-un dreptunghi (ADR 0350, zona)', doc: docZ44([finZ44(zd44())]) },
+  { nume: 'ZN02 dreptunghiul rotit cu 359,9°, cu marginea „trece”', doc: docZ44([finZ44(zd44({ unghi: 359.9, margine: 'trece' }))]) },
+  { nume: 'ZN03 degroșarea în vectorii aleși (dreptunghiul `e`), cu marginea „centru”', doc: docZ44([degrosare30({ zona: { fel: 'vectori', noduri: ['e'], margine: 'centru' } })]) },
+  { nume: 'ZN04 conturul la 0 mm, cu nivelul din jur la 1 000 mm', doc: docZ44([finZ44({ fel: 'contur', distanta: 0, inJur: 'nivel', nivel: 1_000 })]) },
+  { nume: 'ZN05 conturul la 1 000 mm, cu fața plăcii în jur', doc: docZ44([finZ44({ fel: 'contur', distanta: 1_000, inJur: 'fata' })]) },
+  { nume: 'ZN06 marginile dreptunghiului: x −10 000, y 10 000, w 10 000, h 0,001, unghiul 0; nivelul 0,001', doc: docZ44([finZ44(zd44({ x: -10_000, y: 10_000, w: 10_000, h: 0.001, unghi: 0, inJur: 'nivel', nivel: 0.001 }))]) },
+  { nume: 'ZN07 chei necunoscute în zonă rămân', doc: docZ44([finZ44(zd44({ viitor: { x: 1 } }))]) },
+  { nume: 'ZN08 `zona` pe un profil (ușa o primește; lucrarea refuză)', doc: docZ44([opV18({ id: 'o2', zona: zd44() })]) },
+  { nume: 'ZN09 câmpuri ale altui fel rămân (dreptunghiul cu `distanta`; ușa judecă doar forma lor)', doc: docZ44([finZ44(zd44({ distanta: 3, noduri: ['e'] }))]) },
+];
+
+const opZ44 = 'piese.0.operatii.1';
+
+export const REFUZATE_V44: readonly RefuzV18[] = [
+  ...REFUZATE_V43.filter((r) => !r.nume.startsWith('R01 ')),
+  { nume: 'R01 scris de o versiune mai nouă (v45)', doc: docZ44([finZ44(zd44())], 45), categorie: 'schema', camp: 'schema', motiv: 'ADR 0070 §2: o versiune mai veche refuză una mai nouă', text: 'versiune mai nouă' },
+  rF('ZC0 un v43 cu `zona` pe o finisare (ciocnirea migrării)', docZ44([finZ44(zd44())], 43), 'ciocnire', `${opZ44}.zona`, 'ADR 0350: nu e un v43 valid'),
+  rF('ZC1 un v43 cu `zona` pe un profil (tot ciocnirea)', docZ44([opV18({ id: 'o2', zona: 'oricare' })], 43), 'ciocnire', `${opZ44}.zona`, 'ADR 0350: nu e un v43 valid'),
+  rF('ZN1 zona ca text', docZ44([finZ44('dreptunghi')]), 'zona', `${opZ44}.zona`, 'ADR 0350: un obiect'),
+  rF('ZN2 zona null', docZ44([finZ44(null)]), 'zona', `${opZ44}.zona`, 'ADR 0350: un obiect (lipsa = tot elementul)'),
+  rF('ZN3 felul lipsă', docZ44([finZ44(zonaFara('fel'))]), 'zona', `${opZ44}.zona.fel`, 'ADR 0350: felul cerut'),
+  rF('ZN4 felul „cerc”', docZ44([finZ44(zd44({ fel: 'cerc' }))]), 'zona', `${opZ44}.zona.fel`, 'ADR 0350: dreptunghi / vectori / contur'),
+  rF('ZN5 dreptunghiul fără lățime', docZ44([finZ44(zonaFara('w'))]), 'zona', `${opZ44}.zona.w`, 'ADR 0350: x, y, w, h cerute'),
+  rF('ZN6 lățimea 0', docZ44([finZ44(zd44({ w: 0 }))]), 'zona', `${opZ44}.zona.w`, 'ADR 0350: peste 0'),
+  rF('ZN7 x 10 000,001', docZ44([finZ44(zd44({ x: 10_000.001 }))]), 'zona', `${opZ44}.zona.x`, 'ADR 0350: în [−10 000, 10 000]'),
+  rF('ZN8 unghiul 360', docZ44([finZ44(zd44({ unghi: 360 }))]), 'zona', `${opZ44}.zona.unghi`, 'ADR 0350: în [0, 360)'),
+  rF('ZN9 vectorii fără noduri', docZ44([finZ44({ fel: 'vectori' })]), 'zona', `${opZ44}.zona.noduri`, 'ADR 0350: nodurile cerute'),
+  rF('ZN10 vectorii cu lista goală', docZ44([finZ44({ fel: 'vectori', noduri: [] })]), 'zona', `${opZ44}.zona.noduri`, 'ADR 0350: 1–1 000 de id-uri'),
+  rF('ZN11 un nod care nu e id', docZ44([finZ44({ fel: 'vectori', noduri: ['e', 'nu e id'] })]), 'zona', `${opZ44}.zona.noduri.1`, 'ADR 0350: id-uri'),
+  rF('ZN12 1 001 de noduri', docZ44([finZ44({ fel: 'vectori', noduri: Array.from({ length: 1_001 }, (_, k) => `n${k}`) })]), 'zona', `${opZ44}.zona.noduri`, 'ADR 0350: cel mult 1 000'),
+  rF('ZN13 conturul fără distanță', docZ44([finZ44({ fel: 'contur' })]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: distanța cerută'),
+  rF('ZN14 distanța negativă', docZ44([finZ44({ fel: 'contur', distanta: -1 })]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: cel puțin 0'),
+  rF('ZN15 distanța NaN', docZ44([finZ44({ fel: 'contur', distanta: Number.NaN })]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: finită'),
+  rF('ZN16 marginea „inauntru” scrisă (lipsa e „inauntru”)', docZ44([finZ44(zd44({ margine: 'inauntru' }))]), 'zona', `${opZ44}.zona.margine`, 'ADR 0350: centru / trece'),
+  rF('ZN17 în jur „aer”', docZ44([finZ44(zd44({ inJur: 'aer' }))]), 'zona', `${opZ44}.zona.inJur`, 'ADR 0350: nivel / fata'),
+  rF('ZN18 nivelul fără inJur: nivel', docZ44([finZ44(zd44({ nivel: 2 }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: nivelul doar cu inJur: nivel'),
+  rF('ZN19 inJur: nivel fără nivel', docZ44([finZ44(zd44({ inJur: 'nivel' }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: și invers'),
+  rF('ZN20 nivelul 0', docZ44([finZ44(zd44({ inJur: 'nivel', nivel: 0 }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: peste 0'),
+  rF('ZN21 nivelul 1 000,001 cu fața în jur', docZ44([finZ44(zd44({ inJur: 'fata', nivel: 1_000.001 }))]), 'zona', `${opZ44}.zona.nivel`, 'ADR 0350: cel mult 1 000, și doar cu nivel'),
+  rF('ZN22 distanța pe dreptunghi, ca text (ușa judecă forma oricărui câmp)', docZ44([finZ44(zd44({ distanta: '3' }))]), 'zona', `${opZ44}.zona.distanta`, 'ADR 0350: un număr'),
+];

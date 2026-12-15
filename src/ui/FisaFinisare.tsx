@@ -238,6 +238,12 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
       {fin.ascunse !== undefined && fin.ascunse > 0 && (
         <p className="nota" data-nota="relief-ascunse">{fin.ascunse === 1 ? t('export.relief.ascunse.unu') : t('export.relief.ascunse', { n: fin.ascunse })}</p>
       )}
+      {/* Zona operației (ADR 0350, felia 20.1↑f-5): se taie doar acolo; se schimbă din panou, nu din fereastră. */}
+      {fin.zona !== undefined && (
+        <p className="nota" data-nota="relief-zona">
+          {fin.zona === 'dreptunghi' ? t('export.relief.zona.dreptunghi') : fin.zona === 'vectori' ? t('export.relief.zona.vectori') : t('export.relief.zona.contur')}
+        </p>
+      )}
       {GRUPURI_RELIEF[fin.fel].map((g) => grup(g, fin.cheie, corp(g), aici(g), desen(g)))}
     </section>
   );
