@@ -71,9 +71,11 @@ test('stratul din grilă cu cuantizarea în sus: grila citită e cel puțin cea 
     if (x !== x) { assert.ok(g[k] !== g[k]); continue; }
     assert.ok(g[k]! >= x, `[${k}] ${g[k]} < ${x}`);
   }
-  // Aceeași grilă, fără `sus`: aceeași amprentă ca înainte de felie (stratDinGrila implicit).
+  // Aceeași grilă, fără `sus`: amprenta de dinainte de felie, scrisă de codul din `main` (f0cda33c, `stratDinGrila`
+  // neschimbat din 18.1↑a-3a), nu socotită de codul de azi.
   const st0 = await stratDinGrila(v, nx, ny), st1 = await stratDinGrila(v, nx, ny, false);
-  assert.equal(st0.amprenta, st1.amprenta);
+  assert.equal(st0.amprenta, '7adbbd8dc1ab854d31464d2ef278cfde9418179b679a890b8b2f63afa9fdddf6');
+  assert.equal(st1.amprenta, st0.amprenta);
   assert.notEqual(st0.amprenta, st.amprenta);
   // O dală valoriDala citită direct trece prin aceeași cuantizare.
   const d0 = citeste(cuantizeaza(valoriDala(v, nx, ny, 0, 0), true));

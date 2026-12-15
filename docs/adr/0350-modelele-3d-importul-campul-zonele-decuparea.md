@@ -871,6 +871,29 @@ liniilor reliefului și modelelor, de acord între ele.
   `model3d.inRelief.program.test.ts` (8 cazuri, cu „niciodată sub model”), `document.v47.oracol.test.ts`,
   `documente.aur.test.ts`.
 
+### Recenzia independentă (15.12.2026, din sesiunea principală, cu limita API atinsă)
+
+Un recenzent separat, pe arborele lui `42dec0bb` și pe diferența fără fișierele de aur, a găsit:
+
+- **Important:** cinci probe ale lui 20.1↑k (`relief.dinGrila`, `model3d.inRelief`) aveau toleranța rotunjirii la cel mai
+  apropiat cod, jumătate de pas; cu dalele în sus, abaterea e un pas întreg, deci cădeau. Probele cer acum „niciodată sub”
+  și cel mult un pas peste; `model3d.inRelief` pune stratul cu `conservativ` (nu citea deloc ramura v47) și cere golul
+  modelului, celulă cu celulă.
+- **Rotunjirea Float32 a conversiei:** `valoriInRelief` rotunjea v · s la cel mai apropiat Float32, deci la o scară care nu e
+  putere a lui 2 jumătate din celule ieșeau sub v · s (cel mult un ulp, ~2 · 10⁻⁶ mm la 40 mm). Acum `susFloat32`, cu proba
+  la s = 1,37, 0,73, 3,1 și ⅓.
+- **Scara veche în panou:** o scalare a nodului cât se lucra schimbă matricea, nu forma, deci verificarea „modelul s-a
+  schimbat” o lăsa să treacă, iar valorile înmulțite cu scara veche se puneau la scara nouă. Acum și scara se citește din nou
+  înainte de aplicare („Modelul sau scara lui s-au schimbat cât se lucra”). Fără probă: e o cursă între calcul și editare.
+- **Mărunțișuri, făcute:** proba amprentelor compara codul nou cu el însuși (acum amprenta e cea scrisă de codul din `main`);
+  motivele conversiei erau coduri brute (`felie`, `celula`), acum texte; textele refuzului spun și feliile laserului;
+  stratul conservativ se decodează o singură dată (înainte, a doua oară pentru gol: încă o grilă, ~268 MB la 8192²).
+- **Rămân, sub rezoluția postului, spuse aici:** (1) fără plan zero, vârful se pune la fața plăcii după maximul reliefului;
+  maximul convertit poate urca cu un ulp Float32 față de al modelului, deci tot relieful coboară cu atât (~4 · 10⁻⁶ mm la
+  40 mm); cu un plan zero dat, nimic. (2) În „Taie în felii”, un platou al modelului exact pe granița unei felii (la `EPS_FELIE`
+  = 10⁻⁶) poate trece, convertit, cu până la un pas de cod peste ea, deci conturul acelei felii crește cu acel platou;
+  finisarea, degroșarea și feliile laserului (tăiate la jumătatea pasului) nu sunt atinse.
+
 ## Renumerotarea pe v44 (15.12.2026)
 
 La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.

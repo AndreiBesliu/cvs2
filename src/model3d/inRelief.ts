@@ -5,6 +5,7 @@
  * rămâne gol. Pur.
  */
 import type { FelieForma, Matrice, Nod } from '../model/document.ts';
+import { susFloat32 } from './camp.ts';
 
 /** Scara compusă a nodului `id` din arborele `n` (produsul √|det| al matricelor de pe drum, el inclus); null: nu e acolo. */
 export function scaraNod(n: Nod, id: string, s = 1): number | null {
@@ -15,10 +16,13 @@ export function scaraNod(n: Nod, id: string, s = 1): number | null {
   return null;
 }
 
-/** Valorile stratului: câmpul modelului înmulțit cu s, golul păstrat. */
+/**
+ * Valorile stratului: câmpul modelului înmulțit cu s, rotunjit în sus la Float32 (`susFloat32`: o scară care nu e o putere a
+ * lui 2 ar coborî jumătate din celule sub v · s, cu cel mult un ulp; linia 3D, după recenzie), golul păstrat.
+ */
 export function valoriInRelief(v: ArrayLike<number>, s: number): Float32Array<ArrayBuffer> {
   const r = new Float32Array(v.length);
-  for (let k = 0; k < v.length; k++) { const x = v[k]!; r[k] = x === x ? x * s : NaN; }
+  for (let k = 0; k < v.length; k++) { const x = v[k]!; r[k] = x === x ? susFloat32(x * s) : NaN; }
   return r;
 }
 

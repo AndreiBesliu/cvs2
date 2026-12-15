@@ -39,20 +39,17 @@ export function reliefElement(
     const { dz, ...rm } = reliefDinModel(f ? { nx: camp.nx, ny: camp.ny, v: fereastraFelie(camp.v, f) } : camp, r.forma.celula, r.matrice, planZero);
     return { ok: true, r: rm, dz, gol };
   }
-  const c = compusDinResurse(r.forma, resurse ?? {});
-  if (!c.ok) {
-    return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser (${c.lipsa.length} ${c.lipsa.length === 1 ? 'hartă sau dală lipsă' : 'hărți sau dale lipsă'}): deschide proiectul unde a fost făcut relieful` };
-  }
-  const valori = r.forma.felie ? fereastraFelie(c.valori, r.forma.felie) : c.valori;
   // Cum se citește grila (documentul v47, ADR 0350, felia 20.1↑k): ca la model, doar cu stratul conservativ singur; un
   // amestec, refuzat; fără strat conservativ vizibil, citirea de azi, octet cu octet.
   const citire = citireRelief(r.forma);
   if (citire.fel === 'refuz') return { ok: false, motiv: `${r.idLume}: ${motivCitire(citire)}` };
   if (citire.fel === 'conservativ') {
-    // Golul e ca la model: celulele fără valoare ale stratului (compusul are acolo planul zero, 0).
+    // Stratul singur, decodat o dată: compusul lui (de la 0, pe „Adună”) e chiar stratul, cu planul zero (0) în celulele fără
+    // valoare, iar golul e ca la model: acele celule.
     const st = r.forma.straturi.find((x) => x.vizibil)!;
-    const gol = golStrat(r.forma, st.dale, resurse ?? {});
-    if (!gol) return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser: deschide proiectul unde a fost făcut relieful` };
+    const sc = stratConservativ(r.forma, st.dale, resurse ?? {});
+    if (!sc) return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser: deschide proiectul unde a fost făcut relieful` };
+    const valori = r.forma.felie ? fereastraFelie(sc.compus, r.forma.felie) : sc.compus;
     let max = -Infinity;
     for (const v of valori) if (v > max) max = v;
     const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);
@@ -60,10 +57,15 @@ export function reliefElement(
     const z = new Float64Array(valori.length);
     for (let k = 0; k < z.length; k++) z[k] = valori[k]! + dz;
     return {
-      ok: true, dz, gol,
+      ok: true, dz, gol: sc.gol,
       r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z, conservativ: true, m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f: m.f } },
     };
   }
+  const c = compusDinResurse(r.forma, resurse ?? {});
+  if (!c.ok) {
+    return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser (${c.lipsa.length} ${c.lipsa.length === 1 ? 'hartă sau dală lipsă' : 'hărți sau dale lipsă'}): deschide proiectul unde a fost făcut relieful` };
+  }
+  const valori = r.forma.felie ? fereastraFelie(c.valori, r.forma.felie) : c.valori;
   let max = -Infinity, min = Infinity;
   for (const v of valori) if (v > max) max = v;
   for (const v of c.valori) if (v < min) min = v;
@@ -109,13 +111,16 @@ export function podeaOperatiei(o: Operatie, grile: readonly { readonly z: ArrayL
 /** Motivul refuzului când podeaua la planul zero ar sta la fața plăcii (`podeaOperatiei` dă null). */
 export const MOTIV_PODEA_LA_FATA = 'podeaua la planul zero ar sta la fața plăcii: relieful n-are nimic de tăiat';
 
-/** Golul stratului `dale` (ca la model): 1 unde stratul n-are valoare; null dacă lipsesc dale. */
-function golStrat(forma: FormaRelief, dale: string, resurse: ResurseRelief): Uint8Array | null {
+/**
+ * Stratul conservativ `dale`, decodat o singură dată: compusul lui (ca `compune` pe un singur strat „Adună”: 0 + x, deci x, și
+ * 0 unde stratul n-are valoare) și golul (1 unde n-are valoare); null dacă lipsesc dale.
+ */
+function stratConservativ(forma: FormaRelief, dale: string, resurse: ResurseRelief): { readonly compus: Float32Array; readonly gol: Uint8Array } | null {
   const x = resurse[dale], h = x && 'text' in x ? hartaDinText(x.text) : null;
   if (!x || !('text' in x) || !h || h.nx !== forma.nx || h.ny !== forma.ny) return null;
   const d = daleDinHarta(h, (a) => x.octeti[a]);
   if (!d.ok) return null;
-  const v = grilaDinDale(h.nx, h.ny, d.dale), gol = new Uint8Array(forma.nx * forma.ny);
-  for (let k = 0; k < gol.length; k++) if (v[k] !== v[k]) gol[k] = 1;
-  return gol;
+  const compus = grilaDinDale(h.nx, h.ny, d.dale), gol = new Uint8Array(compus.length);
+  for (let k = 0; k < compus.length; k++) if (compus[k] !== compus[k]) { compus[k] = 0; gol[k] = 1; }
+  return { compus, gol };
 }

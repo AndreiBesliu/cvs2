@@ -27,7 +27,9 @@ test('valorile câmpului trec prin dale cu cel mult (M − m) / 131 068, goluril
     if (a !== a) { assert.ok(b !== b, `[${k}] gol: ${b}`); continue; }
     // Dala 0: x 0…255, plaja 255 · 0,04 + 0,5; dala 1: x 256…299.
     const plaja = (k % nx) < 256 ? 255 * 0.04 + 0.5 : 43 * 0.04 + 0.5;
-    assert.ok(Math.abs(a - b) <= plaja / 131_068 + 1e-6, `[${k}] ${b} față de ${a}`);
+    // Dalele conversiei se cuantizează în sus (documentul v47, linia 3D): cel mult un pas de cod peste, niciodată sub.
+    assert.ok(b >= a, `[${k}] ${b} sub ${a}`);
+    assert.ok(b - a <= plaja / 65_534 + 1e-6, `[${k}] ${b} față de ${a}`);
   }
   assert.ok(r.z !== null && Math.abs(r.z.min - 0) < 1e-6 && Math.abs(r.z.max - (299 * 0.04 + 0.5)) < 1e-3, JSON.stringify(r.z));
 });

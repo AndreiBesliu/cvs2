@@ -48,7 +48,7 @@ test('relieful făcut din model pe alt mod decât „Adună”: panoul spune ref
   await expect(nota).toHaveCount(0);
   await mod.selectOption('inalt');
   await expect(nota).toHaveAttribute('data-cod', 'mod');
-  await expect(nota).toHaveText('Stratul „Din model”, făcut din model, se taie ca modelul doar pe „Adună”. Până atunci, finisarea și degroșarea lui se refuză.');
+  await expect(nota).toHaveText('Stratul „Din model”, făcut din model, se taie ca modelul doar pe „Adună”. Până atunci nu se taie: finisarea, degroșarea și feliile laserului se refuză.');
   await mod.selectOption('aduna');
   await expect(nota).toHaveCount(0);
 });

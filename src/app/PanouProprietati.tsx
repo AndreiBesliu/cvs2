@@ -162,6 +162,11 @@ function reliefuriNod(n: Nod, r: Array<{ readonly id: string; readonly forma: Fo
 }
 
 /** Elementele `model` ale unui arbore (ADR 0350 §1), în ordinea lui. */
+/** Motivul unui refuz al conversiei, pe înțeles: codurile știute au textul lor, restul (motivul câmpului) rămâne cum e. */
+function motivDinModel(motiv: string): string {
+  return motiv === 'felie' || motiv === 'celula' || motiv === 'gol' ? t(`prop.model.relief.motiv.${motiv}`) : motiv;
+}
+
 function modeleNod(n: Nod, r: Array<{ readonly id: string; readonly forma: FormaModel }> = []): Array<{ readonly id: string; readonly forma: FormaModel }> {
   if (n.tip === 'grup') for (const c of n.copii) modeleNod(c, r);
   else if (n.forma.tip === 'model') r.push({ id: n.id, forma: n.forma });
@@ -280,6 +285,8 @@ export function PanouProprietati({
   /** „Fă relief din model” (felia 20.1↑k): starea, pe cheia modelului; și forma de acum a fiecărui model ales. */
   const [dinModel, setDinModel] = useState<{ readonly cheie: string; readonly stare: 'lucru' | 'lipsa' | 'refuz' | 'eroare' | 'schimbat'; readonly motiv?: string } | null>(null);
   const formeModel = useRef(new Map<string, FormaModel>());
+  /** Scara compusă de acum a fiecărui model (`scaraNod`): o scalare cât se lucra schimbă nodul, nu forma (linia 3D, după recenzie). */
+  const scariModel = useRef(new Map<string, number | null>());
   // Biblioteca de freze (ADR 0300 §4, felia 16.A↑b-2), pentru rândul „Freza” din Tăierea: a contului deschis, citită din
   // browser (fără sincronizare: aceea e a ferestrei „Frezele mele”), dacă are freze sau a primit setul standard; altfel cea
   // fără cont, care primește frezele standard o dată (ADR 0300 §3, precizarea din 24.11). Și refuzul ultimei freze alese,
@@ -300,6 +307,7 @@ export function PanouProprietati({
   const cheie = alese.join(',');
   formeRelief.current = new Map(piesa ? reliefuriNod(piesa.radacina).map((r) => [`${cheie}/${r.id}`, r.forma]) : []);
   formeModel.current = new Map(piesa ? modeleNod(piesa.radacina).map((r) => [`${cheie}/${r.id}`, r.forma]) : []);
+  scariModel.current = new Map(piesa ? modeleNod(piesa.radacina).map((r) => [`${cheie}/${r.id}`, scaraNod(piesa.radacina, r.id)]) : []);
   // Stratul din formă (ADR 0325): relieful ales printre vectori; forma lui de acum, ca un calcul terminat după o schimbare să nu scrie peste ea.
   const tinta = tintaStratForma(doc, foaie, alese);
   const formaTinta = useRef<FormaRelief | undefined>(undefined);
@@ -857,9 +865,11 @@ export function PanouProprietati({
               onClick={() => {
                 const k = `${cheie}/${id}`;
                 setDinModel({ cheie: k, stare: 'lucru' });
-                import('./reliefDinModel.ts').then((m) => m.reliefDinModel(f, t('prop.model.relief.nume'), scaraNod(piesa.radacina, id) ?? 1)).then((r) => {
-                  if (!r.ok) { setDinModel({ cheie: k, stare: r.fel, ...(r.motiv !== undefined ? { motiv: r.motiv } : {}) }); return; }
-                  if (formeModel.current.get(k) !== f) { setDinModel({ cheie: k, stare: 'schimbat' }); return; }
+                const scara = scaraNod(piesa.radacina, id) ?? 1;
+                import('./reliefDinModel.ts').then((m) => m.reliefDinModel(f, t('prop.model.relief.nume'), scara)).then((r) => {
+                  if (!r.ok) { setDinModel({ cheie: k, stare: r.fel, ...(r.motiv !== undefined ? { motiv: motivDinModel(r.motiv) } : {}) }); return; }
+                  // Forma sau scara schimbate cât se lucra: valorile sunt înmulțite cu scara veche, deci nu se pun.
+                  if (formeModel.current.get(k) !== f || (scariModel.current.get(k) ?? 1) !== scara) { setDinModel({ cheie: k, stare: 'schimbat' }); return; }
                   const a = onStraturi(r.forma, id);
                   setDinModel(a.ok ? null : { cheie: k, stare: 'refuz', motiv: t(a.motiv) });
                 }, () => { setDinModel({ cheie: k, stare: 'eroare' }); });

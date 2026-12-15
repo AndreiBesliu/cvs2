@@ -14,6 +14,22 @@ import { felieInRelief, scaraNod, valoriInRelief } from '../../src/model3d/inRel
 
 const M = (s: number, r = 0): Matrice => ({ a: s * Math.cos(r), b: s * Math.sin(r), c: -s * Math.sin(r), d: s * Math.cos(r), e: 3, f: 4 });
 
+test('valoriInRelief rotunjește în sus la Float32: niciodată sub v · s, și la scări care nu sunt puteri ale lui 2', () => {
+  const v = new Float32Array(20_000);
+  for (let k = 0; k < v.length; k++) v[k] = (k % 7 === 0) ? NaN : Math.fround(0.37 + (k * 0.0123) % 41);
+  for (const s of [1.37, 0.73, 3.1, 1 / 3]) {
+    const r = valoriInRelief(v, s);
+    let peste = 0;
+    for (let k = 0; k < v.length; k++) {
+      const x = v[k]!;
+      if (x !== x) { assert.ok(r[k] !== r[k]); continue; }
+      assert.ok(r[k]! >= x * s, `s = ${s}, [${k}]: ${r[k]} < ${x * s}`);
+      if (r[k]! > x * s) peste++;
+    }
+    assert.ok(peste > 0, `s = ${s}: măcar o valoare urcă la Float32`);
+  }
+});
+
 test('scaraNod: produsul scărilor de pe drum; valoriInRelief și felieInRelief, pe hârtie', () => {
   const el: Nod = { tip: 'element', id: 'e', matrice: M(1.5, 0.3), forma: { tip: 'cerc', r: 1 } as never };
   const g: Nod = { tip: 'grup', id: 'g', matrice: M(2), copii: [el] };
@@ -43,7 +59,7 @@ for (const [s, felie] of [[1, undefined], [2, undefined], [0.5, undefined], [2, 
     if (!r.ok || r.tip !== 'din-imagine') assert.fail(JSON.stringify(r));
     const f2 = felie ? felieInRelief(felie, s)! : undefined;
     const relief: FormaRelief = {
-      tip: 'relief', nx, ny, celula, straturi: [{ id: 's1', dale: r.amprenta, nume: 'Din model', mod: 'aduna', vizibil: true }],
+      tip: 'relief', nx, ny, celula, straturi: [{ id: 's1', dale: r.amprenta, nume: 'Din model', mod: 'aduna', vizibil: true, conservativ: true }],
       ...(f2 ? { felie: f2 } : {}),
     };
     const z2 = reliefElement({ nod: 'e', idLume: 'i/e', forma: relief, matrice: m }, undefined, { [r.amprenta]: { text: r.harta, octeti: r.octeti } });
@@ -51,11 +67,17 @@ for (const [s, felie] of [[1, undefined], [2, undefined], [0.5, undefined], [2, 
     assert.equal(z2.r.celula, z1.r.celula);
     assert.deepEqual(z2.r.m, z1.r.m);
     assert.ok(Math.abs(z2.dz - z1.dz) < 1e-4, `dz ${z2.dz} față de ${z1.dz}`);
-    // Golul: unde modelul n-are rețea, și relieful e gol (relieful mai are gol și la baza lui, cea mai joasă valoare).
-    for (let k = 0; k < z1.gol.length; k++) if (z1.gol[k] === 1) assert.equal(z2.gol[k], 1, `golul [${k}]`);
-    // Pragul: rotunjirea dalei, (M − m) / 131 068 pe dală, la scara s.
-    let rau = 0;
-    for (let k = 0; k < z1.r.z.length; k++) if (!(Math.abs(z2.r.z[k]! - z1.r.z[k]!) <= 6 * s / 131_068 + 1e-5)) rau++;
+    // Stratul conservativ (v47): citit pe celulă, ca modelul, cu golul modelului, celulă cu celulă.
+    assert.equal(z2.r.conservativ, true);
+    assert.deepEqual(z2.gol, z1.gol);
+    // Pragul: dalele în sus, cel mult un pas de cod, (M − m) / 65 534 pe dală, la scara s; niciodată sub model.
+    let rau = 0, sub = 0;
+    for (let k = 0; k < z1.r.z.length; k++) {
+      const d = z2.r.z[k]! - z1.r.z[k]!;
+      if (d < -1e-9) sub++;
+      if (!(d <= 6 * s / 65_534 + 1e-5)) rau++;
+    }
+    assert.equal(sub, 0, `${sub} celule sub model`);
     assert.equal(rau, 0, `${rau} celule diferă`);
   });
 }

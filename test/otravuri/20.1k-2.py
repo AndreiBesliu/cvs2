@@ -28,7 +28,9 @@ o('M06', M, "cons = vizibile.filter((st) => st.conservativ === true);", "cons = 
 o('M07', M, "const cod = fara.length > 0 ? 'amestec' : cons.length > 1 ? 'multe' : 'mod';", "const cod = cons.length > 1 ? 'multe' : fara.length > 0 ? 'amestec' : 'mod';", 'unit', 'motivul amestecului luat drept două straturi')
 o('M08', E, "  if (citire.fel === 'refuz') return { ok: false, motiv: `${r.idLume}: ${motivCitire(citire)}` };\n", "", 'unit', 'lucrarea nu refuză amestecul (cade pe citirea interpolată)')
 o('M09', E, "r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z, conservativ: true, m:", "r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z, m:", 'unit', 'stratul conservativ citit interpolat')
-o('M10', E, "  for (let k = 0; k < gol.length; k++) if (v[k] !== v[k]) gol[k] = 1;\n  return gol;", "  return gol;", 'unit', 'golul stratului conservativ pierdut')
+o('M10', E, "if (compus[k] !== compus[k]) { compus[k] = 0; gol[k] = 1; }", "if (compus[k] !== compus[k]) { compus[k] = 0; }", 'unit', 'golul stratului conservativ pierdut')
+o('M16', E, "if (compus[k] !== compus[k]) { compus[k] = 0; gol[k] = 1; }", "if (compus[k] !== compus[k]) { gol[k] = 1; }", 'unit', 'celulele fără valoare rămân NaN în compus (nu planul zero)')
+o('M17', 'src/model3d/inRelief.ts', "r[k] = x === x ? susFloat32(x * s) : NaN;", "r[k] = x === x ? x * s : NaN;", 'unit', 'conversia rotunjește la cel mai apropiat Float32')
 o('M11', M, "const { reteta: _r, conservativ: _c, ...rest } = s;", "const { reteta: _r, ...rest } = s;", 'unit', 'o operație nu scoate câmpul')
 o('M12', G, "          if (ob(st) && Object.hasOwn(st, 'conservativ')) {", "          if (false) {", 'unit', 'un v46 cu `conservativ` migrat pe tăcute')
 o('M13', C, "  conservativ: v.optional(v.literal(true)),", "  conservativ: v.optional(v.boolean()),", 'unit', '`conservativ: false` primit de ușă')
@@ -38,7 +40,8 @@ o('M15', P, "      {citire.fel === 'refuz' && (", "      {false && (", 'e2e', 'p
 SETURI = {
     'unit': [
         'test/unit/relief.conservativ.test.ts', 'test/unit/model3d.inRelief.program.test.ts', 'test/unit/relief.zero.test.ts',
-        'test/unit/document.v47.oracol.test.ts', 'test/unit/documente.aur.test.ts',
+        'test/unit/document.v47.oracol.test.ts', 'test/unit/documente.aur.test.ts', 'test/unit/model3d.inRelief.test.ts',
+        'test/unit/relief.dinGrila.test.ts',
     ],
 }
 E2E = ['test/e2e/model3d.relief.spec.ts']
