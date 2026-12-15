@@ -14,6 +14,7 @@ import { masoaraPotrivirea, suprafataPeScule, type MasuraPotrivire } from '../or
 import { CAZURI_INCRUSTATIE, type CazIncrustatie } from '../oracles/incrustatie.cazuri.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentCaz } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 export { documentCaz } from './ajutor-incrustatie.ts';
 
@@ -36,7 +37,7 @@ async function potrivire(c: CazIncrustatie): Promise<{ readonly m: MasuraPotrivi
   const r = await calculeazaExport(deschis(documentCaz(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
   assert.equal(r.dopuri.length, 1, `${c.id}: un singur dop (o regiune de incrustație)`);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   const m = masoaraPotrivirea(
     { text: locas, scule: scule(locas, c) }, { text: dop, scule: scule(dop, c) }, c.desen,
     { D: c.D, g: c.g, H: c.H, margine: c.margine, unghi: c.v.unghi, celula: CELULA, lat: Math.min(c.margine, c.H * Math.tan((c.v.unghi * Math.PI) / 360) + 1) },
@@ -66,7 +67,7 @@ test('fața dopului e coborâtă la S + H până la marginile semifabricatului, 
   const c = CAZURI_INCRUSTATIE[0]!;
   const r = await calculeazaExport(deschis(documentCaz(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const d = r.dopuri[0]!, text = d.program.text;
+  const d = r.dopuri[0]!, text = textProgram(d.program);
   const { latime, inaltime } = d.semifabricat;
   // Pe hârtie: dreptunghiul 12 × 6 cu marginea 5 → semifabricatul 22 × 16; fața la −(S + H) = −4,5, pe o fâșie de 1 mm
   // de-a lungul fiecărei margini (departe de pereții dopului, care stau la cel mult H·t = 1,155 de desen).
@@ -97,7 +98,7 @@ test('controlul negativ: dopul tăiat ca a doua cavitate (desenul oglindit, săp
   const bun = await calculeazaExport(deschis(documentCaz(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!bun.ok) assert.fail(bun.motiv);
   const m = masoaraPotrivirea(
-    { text: bun.program.text, scule: scule(bun.program.text, c) }, { text: r.program.text, scule: scule(r.program.text, c) }, c.desen,
+    { text: textProgram(bun.program), scule: scule(textProgram(bun.program), c) }, { text: textProgram(r.program), scule: scule(textProgram(r.program), c) }, c.desen,
     { D: c.D, g: c.g, H: c.H, margine: c.margine, unghi: c.v.unghi, celula: CELULA, lat: 2 },
   );
   assert.ok(!(Math.abs(m.asezare - (c.D - c.g)) <= TOL && m.contact >= 0.95), `a doua cavitate trece drept dop: oprirea ${m.asezare}, contactul ${m.contact}`);

@@ -21,6 +21,7 @@ import { verificaVectorii } from '../../src/model/verificare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { documentPlaca11, PARAMETRI } from '../placi/placa-11/genereaza.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Rec = Record<string, unknown>;
 
@@ -65,7 +66,7 @@ async function exportul(doc: Document, p0: ParametriExport): Promise<unknown> {
   }
   if (!r.ok) return { ok: false, motiv: r.motiv };
   return {
-    text: r.program.text, sha: r.program.sha256, avertismente: r.avertismente,
+    text: textProgram(r.program), sha: r.program.sha256, avertismente: r.avertismente,
     fisiere: r.fisiere.map((f) => ({ nume: f.nume, sha: f.sha256, octeti: octeti(f.octeti) })),
   };
 }

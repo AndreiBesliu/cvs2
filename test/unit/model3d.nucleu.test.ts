@@ -16,6 +16,7 @@ import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '.
 import { campBanda, campConservativ, grilaModel, motivGrilaModel, susFloat32 } from '../../src/model3d/camp.ts';
 import { modelInBazin } from '../../src/jobs/bazinModel.ts';
 import { LATURA_PREVIZ } from '../../src/jobs/calculModel.ts';
+import { umbreste } from '../../src/relief/umbrire.ts';
 
 const TETRA = [0, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 4, 0, 0, 4, 0, 0, 0, 0, 2, 0, 3, 0];
 const FETE: readonly FataO[] = ['sus', 'jos', 'fata', 'spate', 'stanga', 'dreapta'];
@@ -298,4 +299,18 @@ test('previzualizarea: grila la celula cerută, umbrirea la cel mult LATURA_PREV
   assert.equal(s.umbrit.rgba[mij + 3], 255);
   // Refuzurile, ca la câmp.
   assert.deepEqual(await modelInBazin({ tip: 'previzualizare', retea: new Float32Array(T), asezare: {}, celula: 0 }), { tip: 'previzualizare', ok: false, motiv: 'celula' });
+});
+
+test('previzualizarea unei felii (ADR 0394 §4, felia 21.C↑c-3): umbrirea și Z-ul pe fereastra z′; golul rămâne transparent', async () => {
+  const T = new Float32Array(canonicO(semisferaO(10, 15, 15, 12, 24)).T), felie = { jos: 4, sus: 7 };
+  const p = await modelInBazin({ tip: 'previzualizare', retea: T.slice(), asezare: {}, celula: 1, felie });
+  assert.ok(p.tip === 'previzualizare' && p.ok);
+  // Pe hârtie: câmpul întreg, cu fereastra pusă pe celulele cu rețea (golul rămâne NaN, deci transparent).
+  const f = campConservativ(T, {}, 1), w = Float32Array.from(f.v, (v) => (v === v ? Math.min(Math.max(v, felie.jos), felie.sus) - felie.jos : NaN));
+  assert.deepEqual(p.z, { min: 0, max: 3 });
+  assert.deepEqual([...p.umbrit.rgba], [...umbreste(w, f.nx, f.ny, 1).rgba]);
+  assert.equal(p.umbrit.rgba[3], 0);
+  // Fără felie, alt desen: vârful semisferei, la 10.
+  const fara = await modelInBazin({ tip: 'previzualizare', retea: T.slice(), asezare: {}, celula: 1 });
+  assert.ok(fara.tip === 'previzualizare' && fara.ok && fara.z?.max === 10);
 });

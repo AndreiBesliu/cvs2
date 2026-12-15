@@ -4,6 +4,8 @@
  * (pe o foaie cu cote, ADR 0330 §7), Exportă și ce s-a descărcat (câte entități, pe câte straturi). Scriitorii, setările
  * cotelor și fontul cifrelor vin la primul Exportă: nu stau nici în pornire, nici în bucata ferestrei. Fișierul e al foii
  * active, aceiași octeți ca panoul de până acum.
+ * Notele operațiilor și găurile numărate (ADR 0332, felia 10.4↑z-6): bifa „Cu notele operațiilor (N)”, doar când foaia are
+ * operații sau găuri, cu implicitul din Setări › Cotele › Exportul (oprită); numărarea vine la cerere, cu modelul notelor.
  */
 import { useEffect, useState, type ReactElement } from 'react';
 import { limba, t } from '../i18n/t.ts';
@@ -49,8 +51,38 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
     }, () => { /* Fără setări: bifa rămâne oprită. */ });
     return () => { viu = false; };
   }, [nCote]);
+  // Notele foii (piesele cu operații și grupurile de găuri): numărate la cerere; bifa, null până vin setările.
+  const [nNote, setNNote] = useState(0);
+  const [cuNote, setCuNote] = useState<boolean | null>(null);
+  useEffect(() => {
+    let viu = true;
+    import('./textNote.ts').then((tn) => { if (viu) setNNote(tn.numarNote(doc, indexFoaie)); }, () => { /* Fără modelul notelor: nicio bifă. */ });
+    return () => { viu = false; };
+  }, [doc, indexFoaie]);
+  useEffect(() => {
+    if (nNote === 0) return;
+    let viu = true;
+    import('./setariCote.ts').then((m) => { if (viu) setCuNote((x) => x ?? m.setariCote().export.cuNote); }, () => { /* Oprită. */ });
+    return () => { viu = false; };
+  }, [nNote]);
   const exporta = (): void => {
     const cote = nCote > 0 && cuCote === true;
+    const cuN = nNote > 0 && cuNote === true;
+    // Notele, cu textele scrise în limba de acum, la înălțimea cifrelor cotelor, pe stratul lor; ca trăsături (felia
+    // 10.4↑z-8), cu fontul cu o singură linie al cifrelor.
+    const noteCerute = cuN
+      ? Promise.all([import('./setariCote.ts'), import('./textNote.ts')])
+        .then(async ([sc, tn]) => {
+          const s = sc.setariCote(), st = sc.stilCote(s);
+          const note = tn.noteFoii(doc, indexFoaie, sc.formatCote(s, limba() === 'ro'), s.raza.prefixD);
+          const baza = { note, inaltime: st.inaltime, strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime } };
+          if (s.export.note === 'text') return baza;
+          const tx = await import('../text/calcul.ts');
+          const f = await tx.incarcaFont(tx.FONT_COTE);
+          if (!f.ok) return 'font' as const;
+          return { ...baza, trasaturi: tx.cifreDinFont(f.font) };
+        })
+      : Promise.resolve(undefined);
     const vectori = import('../io/exportVectori.ts');
     // Cifrele ca trăsături cer fontul cu o singură linie; ca text, nu.
     const cerute = cote
@@ -67,15 +99,15 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
         return { ...baza, cifre: tx.cifreDinFont(f.font) };
       })
       : Promise.resolve(undefined);
-    Promise.all([vectori, cerute]).then(([m, c]: [ModulVectori, Awaited<typeof cerute>]) => {
-      if (c === 'font') { setStare(t('export.vectori.cote.font')); return; }
-      const f = m.exportaVectori(doc, indexFoaie, format, cuFoaia, c);
+    Promise.all([vectori, cerute, noteCerute]).then(([m, c, nc]: [ModulVectori, Awaited<typeof cerute>, Awaited<typeof noteCerute>]) => {
+      if (c === 'font' || nc === 'font') { setStare(t('export.vectori.cote.font')); return; }
+      const f = m.exportaVectori(doc, indexFoaie, format, cuFoaia, c, nc);
       if (f.entitati === 0) { setStare(t('export.vectori.gol')); return; }
       descarcaText(f.text, f.nume, f.tip);
       const gata = c
         ? t('export.vectori.cote.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi), c: String(f.cote) })
         : t('export.vectori.gata', { nume: f.nume, n: String(f.entitati), s: String(f.straturi) });
-      const lipsa = c?.ca === 'text' ? 'export.vectori.cote.lipsa.text' : 'export.vectori.cote.lipsa';
+      const lipsa = c?.ca === 'text' || (!c && nc && !('trasaturi' in nc)) ? 'export.vectori.cote.lipsa.text' : 'export.vectori.cote.lipsa';
       setStare(f.lipsa.length > 0 ? `${gata} ${t(lipsa, { semne: f.lipsa.join(' ') })}` : gata);
     }, () => { setStare(t('export.vectori.neincarcat')); });
   };
@@ -104,6 +136,12 @@ export function FisaVectori({ doc, indexFoaie, format, onInchide, onSetari }: {
               </p>
             ) : null}
           </>
+        ) : null}
+        {nNote > 0 ? (
+          <label className="dx-bifa">
+            <input type="checkbox" checked={cuNote === true} data-vectori="note" onChange={(e) => { setCuNote(e.target.checked); setStare(null); }} />
+            <span>{t('export.vectori.note', { n: String(nNote) })}</span>
+          </label>
         ) : null}
       </div>
       <div className="dx-jos">

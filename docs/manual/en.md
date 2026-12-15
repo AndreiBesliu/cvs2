@@ -20,7 +20,9 @@ In the **Design** window, the canvas fills the screen; floating above it are:
 - on the left, the **On the sheet** panel: the sheet's shapes, with the part and operations of each; on the right, the
   **Properties** panel;
 - at the bottom: what is selected, the cursor on the sheet (in mm, from the sheet's bottom-left corner), the zoom, the error
-  journal, “Show toolpath” and “Show the whole sheet”.
+  journal and “Show toolpath”;
+- on the canvas, in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**, as icons
+  only (each one's name is in its tooltip).
 
 Each panel folds and opens from the button in its corner (“Sheet list panel”, “Properties panel”). The “Theme” button cycles
 through light, dark and as the system.
@@ -67,8 +69,8 @@ them in the same window before **Keep**.
 
 - The **drawing tools** sit in a column on the left, with their names and keys in view (Select `V`, Rectangle `R`…).
 - **On the sheet**: **Snap** and **Grid**, with their names, in the top left corner (with the grid step next to them while
-  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. Two
-  fingers move and zoom the sheet.
+  it is on); the zoom in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**. The fitted
+  sheet sits, with its rulers, beside Snap and Grid, not under them. Two fingers move and zoom the sheet.
 - The **top bar** has Undo and Redo with their names, then **Import** and **Export**. The bar extension
   (alignment, mirroring, copying, offset, boolean, 3D) sits below it, over several rows when it does not fit.
 - The **panels** sit together on the right: **Properties** on top, **On the sheet** below.
@@ -88,10 +90,10 @@ in the palette in Islands too.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
-- **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and, in
-  [Workshop](#atelier), the **+** and **−** buttons in the corner of the canvas) change the zoom by one step, around the
+- **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and
+  the **+** and **−** buttons in the bottom right corner of the canvas; bigger in [Workshop](#atelier)) change the zoom by one step, around the
   middle of the free area between the panels.
 - **Pan**: drag with the middle button, or hold Space and drag.
 - **Two fingers** (on a tablet or a touch screen): move the sheet and, spread or pinched, zoom it in or out.
@@ -103,7 +105,9 @@ you pan and zoom they move with the sheet, under the bars and panels too. If sha
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a
 horizontal guide, the left one a vertical guide. Drag a guide to move it and drop it back on the ruler to delete it;
-double-click it to type its exact position. Guides are saved with the project.
+double-click it to type its exact position. Guides are saved with the project. **Guides** (the button next to Snap and Grid,
+while the sheet has guides) hides them on screen only: they stay in the project, but are no longer shown and nothing snaps to
+them. The choice is kept in the browser, per project; a new guide dragged out of a ruler shows them again.
 
 **Grid**: the grid button in the top bar shows it on the sheet; its step (0.1 to 1000 mm) goes in the field next to it.
 
@@ -516,6 +520,8 @@ The rectangle also works with the Transform tool, outside the handles.
 - **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
+  After each change, its name (for example "Add rectangle") shows for a few seconds at the bottom middle of the canvas,
+  with **Undo** next to it.
 
 Next to the selection, its own bar appears, with Duplicate, Delete and the properties panel.
 
@@ -575,7 +581,8 @@ The **rounded corners** of a rectangle follow the list next to the anchor picker
 - **Corners: scale**: the radius always grows with the shape; dragged on one axis, the corners become quarter ellipses, made
   of curves (the shape becomes a path).
 
-A corner that no longer fits in the scaled side (for example R 10 in a 15 mm side) is refused, with the reason. A shape
+A corner that no longer fits in the scaled side (for example R 10 in a 15 mm side) is refused, with the reason shown at the bottom middle of
+the canvas. A shape
 **rotated at an angle** (other than 90°), dragged on one axis, is scaled in the sheet's axes through the geometry, like
 skewing: it becomes a path (a rotated rectangle comes out a parallelogram), arcs become curves, and its place and rotation
 stay; the label says “shapes rotated at an angle become paths”. Changing a part used by other shapes too stays refused, with
@@ -648,7 +655,7 @@ curve (drawn with the Pen or imported) goes in as arcs, at the project tolerance
 holes stays a single part: the outline with an outside profile, the holes with an inside profile (as on import). If the result
 has several separate pieces, each is a new shape.
 
-The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown next to the buttons, if a
+The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown at the bottom middle of the canvas, if a
 shape is open (a line) or has several outlines (an imported part), if the shapes do not touch (uniting or subtracting would not
 change them), if they have nothing in common (intersecting) or if nothing remains of the first (subtracting).
 
@@ -669,7 +676,8 @@ Closed shapes and shapes that are not paths, among the chosen ones, are left alo
   you change it).
 - The joined path takes the place of the first path (the same part, the same name, the same direction); the others go.
 
-Joining is refused, with the reason shown next to the buttons, if no open path is chosen, if the gap is larger than the options
+What was joined (how many paths, how many closed) shows for a few seconds at the bottom middle of the canvas, with **Undo**
+next to it. Joining is refused, with the reason shown in the same place, if no open path is chosen, if the gap is larger than the options
 allow, if **the paths have different operations**, if one path is in a part with several shapes and another is not (ungroup
 first) or if the part is placed more than once.
 
@@ -700,7 +708,7 @@ The cutting order keeps its classes (insides first, then lines, outsides last); 
 outlines (roughing and finishing) cuts them, after ungrouping, outline by outline. After ungrouping, all the parts are chosen,
 and a single `Ctrl+Z` puts them back together.
 
-Ungrouping is refused, with the reason shown next to the buttons (also on `Ctrl+Shift+G`), if a **V-carve** cuts its outlines
+Ungrouping is refused, with the reason shown at the bottom middle of the canvas (also on `Ctrl+Shift+G`), if a **V-carve** cuts its outlines
 together (letters with their holes: apart, the holes would be cut too), if the part is placed more than once (detach it first,
 see [Parts placed more than once](#piese-legate)), or if none of the chosen shapes is a group.
 
@@ -720,7 +728,7 @@ edited again. After grouping, the group is chosen, and a single `Ctrl+Z` undoes 
 place.
 
 Two texts (or shapes) each with a **V-carve** with the same values can be grouped: the cutter carves them in one go, and each
-letter comes out the same. Grouping is refused, with the reason shown next to the buttons (also on `Ctrl+G`), if a single shape
+letter comes out the same. Grouping is refused, with the reason shown at the bottom middle of the canvas (also on `Ctrl+G`), if a single shape
 is chosen, if two shapes with the same V-carve touch or overlap (grouped, they would be carved as a single region, and the
 overlap would be left uncut). With a part placed more than once among the chosen ones, grouping asks first: see [Parts placed
 more than once](#piese-legate).
@@ -735,8 +743,9 @@ not chosen, the right click chooses it first; on empty space, the selection stay
 boolean with two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
 With several sheets, at the end: **Move to** each other sheet and **Move to a new sheet** (see [Sheets](#foile)).
 
-The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click outside it, on the
-wheel or after a command has run. In the 3D view, a right click does not open the menu.
+The menu opens next to the click and floats over the bars and panels, so it shows all its rows; it scrolls only when it is
+taller than the window. The arrow keys move between rows, `Enter` runs the row, `Esc` closes the menu; it also closes on a click
+outside it, on the wheel or after a command has run. In the 3D view, a right click does not open the menu.
 
 ## Nodes
 %% capitol: noduri
@@ -777,7 +786,8 @@ at most 0.001 mm, the cutting tolerance: the shape does not change until you cha
 Nodes are edited on a single shape whose part is not used by other shapes. For a part with several outlines (an import, a
 boolean with holes), each outline shows its nodes and is edited on its own. A rectangle or a circle becomes a **path** with the
 same outline at the first change (the rounded corners stay arcs), and its fields no longer show in the panel. Each change can be undone with `Ctrl+Z`. At the
-bottom, a hint says what can be done or why the chosen shape cannot be edited.
+bottom, a hint says what can be done or why the chosen shape cannot be edited. When a request on a node cannot be done (too
+few nodes, the end of an open path), the reason shows at the bottom middle of the canvas.
 
 ## Alignment
 %% capitol: aliniere
@@ -1090,11 +1100,12 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 ## 3D model
 %% capitol: model3d
+%% acopera: document.taie-felii
 
 A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
-It is cut like a relief: in the **Cutting** section, the **3D model** role (roughing, then finishing; on a relief it is
-called **3D relief**) or finishing only.
+It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing), as for a
+relief, or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
@@ -1138,6 +1149,30 @@ height; then **3D model** remains.
 
 A part sent from **Easy 3Draw** (“Into the cvs2 drawing”, next to “Download STL”) comes as a `.cvd` mesh (in double
 precision, so that its bodies join well) and opens on **Vectors**, with no unit to choose; it can switch to **3D model** too.
+
+**Cut into slices.** A 3D model or a relief taller than the board (or than the bit) is cut from glued slices. With the part
+selected, in the **3D model** or **Relief** section, **Cut into slices…** opens the window: **By thickness** (the sheet
+thickness by default; the last slice is what is left) or **By count** (equal slices, up to the top of the model), **Skin at
+the bottom** (0.5 mm by default) and, if you want, **Alignment holes** (two, with the dowel diameter, Ø6 by default). The
+window says how many slices come out and the thickness of each. **Cut into slices** makes, in one undo step, a new sheet
+per slice, after the current sheet, as thick as the slice and of the sheet's material, and on each a part at the same place
+(“Dome 1/3”, “Dome 2/3”…): the slice of the model, with its roughing and finishing (the zero plane at the bottom of the
+slice, the depth down to the skin), and **the slice outline**, cut through the sheet with tabs, last (the holes of the
+footprint inside, without tabs). The skin holds the slice while it is finished; the outline frees it. There are at most
+four tabs on each outline (on a small outline, as many as fit), 8 mm wide and at least the bit plus 2. The roughing and
+finishing leave their places alone: from each tab, a lane out to the edge of the sheet stays at the tab's top (it stops
+before another island of the slice), so the tabs (2 mm) hold the slice after the outline too, without tape; next to them,
+inside the part, a little wood may stay above the model, to sand off. Only tabs “picked on the drawing” are spared: with
+another placement (“evenly spaced”, “where it holds”…), they stay as thick as the skin, and the export says so. The alignment holes sit
+outside the outline, on its diagonal, in the same places on every sheet, and are drilled before the outline, with its bit
+(the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole
+model leaves its sheet (undo brings it back). The slices are cut and glued from the bottom up: the bottom slice is the first.
+A slice is not sliced again, and a change of the model does not redo the slices: cut the whole model into slices again.
+A slice looks like its own part: on the drawing board, shaded only within its window (what is below its bottom is flat, what is
+above it sits at the face of the board), and in the 3D view, **Model** shows it with the top at the face of its board and at most
+as deep as its thickness; the relief analysis (heights, slopes, numbers) is also of its window. **Where the cutter can't reach**
+judges the slice too: hidden from above is only the air within its thickness, and too narrow is about its own walls (a thin
+slice has lower walls, so less wood next to them).
 
 ## Relief from an image
 %% capitol: relief
@@ -1250,6 +1285,16 @@ of angle α follows slopes up to 90° − α / 2; a ball, bull nose or flat bit 
 that gets cut: an empty part of the relief is the zero plane, so the wall down to it shows. Below, **Steepest slope**, **Filled
 area** (of the cells covered by at least one visible layer) and, with a limit, how much is **Over the limit**. The choice stays in
 this browser, for all projects; it changes nothing in the project or in what is cut.
+
+**Surface, volume and weight:** also in the **Relief** section, figures for a quote, for **The whole relief** (the visible
+layers, composited) or, under **For**, for one visible layer measured on its own (its gaps are the zero plane). **Projected
+area** is that of the filled cells; **Surface area** is that of the surface that gets cut, from the triangles between the cell
+centres; **Piece volume** is the wood above the zero plane; **Wood removed** is how much the finishing takes off from the sheet
+face, over the whole relief rectangle. The sheet face is at the top of the relief or, if the finishing (or roughing) has a zero
+plane, that many mm above it; anything above the face is cut there, and the panel says so. **Weight** is the piece volume times
+the **Density**: from the sheet material, by name (MDF, particleboard, pine, spruce, lime, beech, oak, walnut, acrylic), or typed
+by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. Real wood
+differs from the listed values by up to 15 %, so the weight is an estimate. Nothing here changes the project or what is cut.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
@@ -1372,7 +1417,7 @@ overlap over the whole width (53 × 100 each). For an open shape knife, the move
 corners come out rounded on the outer side); for a closed one, the inside shrinks and the outside grows. While the panel is
 open, the strip shows on the canvas, with two lines dotted more sparsely. Only the shapes the cut goes through are cut: one
 next to it stays, even if the strip would touch it. A gap that would eat a whole piece on the kept side (a strip narrower
-than it, an island inside the strip) is not made, and the panel says why; a hole inside the strip goes with it. Neither can
+than it, an island inside the strip) is not made, and the message at the bottom says why; a hole inside the strip goes with it. Neither can
 a knife that cannot be moved (it breaks in a curve tighter than half the width) be used.
 
 **Joint** (it needs **Close the pieces**; only on straight cuts: the lines of the panel, the guide and the Line kind of the
@@ -1416,7 +1461,7 @@ letter in its panel. More than 100 panels are not cut; a shape placed more than 
 With **Engrave each panel’s number** (off by default: the digits show on the front), each panel gets its number (“3”), in the
 single-line font (Relief SingleLine), engraved on the line, near the bottom-left corner, inside, at least a quarter of the
 digit height (at least 2 mm) away from edges, cuts, teeth and letters; **Digit height** is 10 mm by default. The number goes
-into the panel’s group (a text, editable later in the Text panel); a panel with no room gets no number, and the panel says
+into the panel’s group (a text, editable later in the Text panel); a panel with no room gets no number, and the message at the bottom says
 how many. **Cut into panels** is a single undo step, numbers included.
 
 **Clip to the last chosen shape**: the boundary is the shape chosen last (with Shift + click), closed, and it stays. **Keep**
@@ -1432,9 +1477,10 @@ becomes a shape, chosen, so you can delete the one you do not need. A shape that
 
 The pieces keep their cutting role: a square cut on the outside gives two rectangles that are also cut on the outside. An
 open piece of a closed shape is cut on the same side of the bit (outside or inside, following the drawing direction). A
-pocket, a V-carve and drilling need a closed shape, so they leave the open pieces, and the panel says how many. A shape
+pocket, a V-carve and drilling need a closed shape, so they leave the open pieces, and the message at the bottom says how many. A shape
 placed more than once asks first: see [Parts placed more than once](#piese-legate). Each cut (**Cut vectors**, from the
-panel) is a single undo step (Ctrl+Z).
+panel) is a single undo step (Ctrl+Z). What was cut (or why not) shows at the bottom middle of the canvas, with
+**Undo** next to it after a successful cut; the panel only shows that it is working.
 
 ## The Knife tool
 %% capitol: cutit
@@ -1504,7 +1550,7 @@ extension:
 - **Horizontal**, **Vertical**, **Aligned**: two points, then the place of the dimension line;
 - **Radius**, **Diameter**: a click on a circle or an arc, then where the figure goes, inside or outside; the line goes through
   the circle's named point (vertex, midpoint, quadrant) nearest the cursor, linked. On a line, an ellipse or a curve, refused,
-  with the reason;
+  with the reason in the message at the bottom (like any refusal of the tool);
 - **Angle**: a click on a side, then on the second; or three points: the vertex, then one on each side. Then take the arc into
   the angle you want (one of the four between the two lines) and click;
 - **Chain**: first a dimension from two points, as in Automatic (horizontal, vertical or aligned, depending on where you take
@@ -1543,7 +1589,7 @@ Dimensions tool starts by itself. Each selected piece gets the width (below) and
 corners, so they follow it when it moves, rotates or scales; the lines sit at the dimension line distance from Settings. All
 the new dimensions go into a single undo step. A straight line gets only its width or only its height. A dimension that already
 exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
-the hint says so.
+the message at the bottom says so.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
 **Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides
@@ -1590,6 +1636,11 @@ which dimension you are placing without looking for the highlighted icon.
 (without holes), its perimeter (with the holes) and its box, with **Copy**; Esc clears it. With **Alt**, the same click
 places the first point of an ordinary measurement. The length of an open path comes from **Dimension the contour's length**,
 in the right-click menu.
+
+**The distance between two shapes:** in Measure, **Shift + click** on a shape (on its contour or inside it), then **Shift +
+click** on another: the smallest distance between their contours, with its line on the canvas. If one of them has an outside
+profile and the distance is smaller than its cutter (the larger one, if both have one), the measurement says “Below cutter T1
+Ø6”: the cutter does not fit between them. Esc or an ordinary click clears it; nothing stays in the project.
 
 **Several dimensions at once:** with the Dimensions tool, a click selects a dimension, and **Shift + click** adds another to
 the selection (or removes it). The first one selected is the reference; its panel says how many are selected and has two
@@ -1694,7 +1745,14 @@ account, the settings stay only in this browser, as before.
 - **Behaviour:** whether new dimensions are linked to shapes, which type the tool starts with (Automatic or the last used),
   what comes after a dimension (the Dimensions tool stays or back to Select), whether dimensions show on the canvas (hidden,
   they show only with the Dimensions tool), the neighbouring sheets' dimensions (faded or hidden), below how many screen
-  pixels the numbers hide and the dimensions' colour (the theme's or chosen).
+  pixels the numbers hide and the dimensions' colour (the theme's or chosen). **Operation notes on the canvas** (off by
+  default) write above each part what the machine does to it and how deep, for example “V-carve 3 mm” or “Outside through”
+  (a cut at least as deep as the sheet). They are read from the operations at every redraw, so they change by themselves with
+  the role; they are not kept in the project and are not exported. **Numbered holes on the canvas** (off by default)
+  write once the circles with the same diameter and the same cut, next to the highest of them, with an arrow to it: “4× Ø8
+  through”, “Ø6 deep 5 mm”; a circle without an operation is just “Ø10”. **Select the new dimension after placing it** (off by default):
+  after you place a dimension, the panel switches to it, so you can edit it without another click; not in a chain or a
+  baseline series.
 - **Snapping:** the points the ends snap to (vertices, midpoints, centres, quadrants, the box, the sheet, the grid), the
   tolerance in pixels and the nearest point on the outline (with Ctrl, always or never).
 - **Measuring:** what Measure shows (the distance, Δx and Δy, the angle) and where (next to the pointer, in the bottom bar).
@@ -1703,9 +1761,11 @@ account, the settings stay only in this browser, as before.
   the nearest basic AutoCAD colour), the thickness of the dimension lines in PDF and SVG (0.05–1 mm, 0.1 by default),
   **Dimensions in DXF** (**Dimensions (DIMENSION)**, the default: in AutoCAD and LibreCAD they stay dimensions; or **Lines and
   numbers**, for programs that don't know dimensions) and **Numbers** (**Strokes**, the default: the same in any program, with
-  no fonts; or **Text**, editable in another program, but drawn with its font).
-- **Sheets report:** whether the “With dimensions” tick box in the [sheets report](#raport) starts ticked (unticked by
-  default).
+  no fonts; or **Text**, editable in another program, but drawn with its font), then whether the “With operation notes” tick
+  box in the vector export starts ticked (unticked by default) and **Notes** (**Text**, the default; or **Strokes**, in the
+  numbers' single-line font).
+- **Sheets report:** whether the “With dimensions” and “With operation notes” tick boxes in the [sheets report](#raport)
+  start ticked (unticked by default).
 
 ## Converting vectors
 %% capitol: conversie
@@ -1728,7 +1788,9 @@ button:
   edge of the shapes, the other the top edge, whichever you picked first; the guides stay. **Along the guides** (the default)
   stretches the width of the shapes over the whole length of each guide, starting from its left end; **Along X** keeps each
   point at its x and only moves it up or down between the guides (the guides must only run to the right and cover the width
-  of the shapes). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
+  of the shapes); **Along the normal** keeps each column of the shapes perpendicular to the lower guide, and the upper guide
+  only gives its height, however long it is (letters stand upright on an arc; the lower guide may have no corners, and its
+  perpendicular must meet the upper guide everywhere). **Distort** turns each shape into lines and curves, straying from the stretched shape no more than the
   **tolerance** (0.01 mm by default); a circle or a rectangle becomes a path. Between two straight, parallel lines, a
   rectangle stays four lines. A text picked alone stays a text (see [Text](#text)).
 - **Into a circle**: **only if it is a circle** (tolerance 0.1 mm by default), the shape becomes the circle through its
@@ -1741,8 +1803,8 @@ button:
   circle.
 
 The deviation is measured along the whole shape, at the nodes and along the sides, both ways. A shape stretched unevenly
-(more along one axis than the other) gets no arcs. The panel says what was done (the shapes, the curves replaced, the new
-arcs and lines, the largest deviation) and why the others stayed: how far the closest one is from a circle or a rectangle,
+(more along one axis than the other) gets no arcs. The message at the bottom, in the middle of the canvas, says what was done (the shapes, the curves replaced, the new
+arcs and lines, the largest deviation; with **Undo**) or why nothing changed: how far the closest one is from a circle or a rectangle,
 how many were open paths (only closed shapes become a circle or a rectangle). A shape placed more than once asks first: see
 [Parts placed more than once](#piese-legate). Each conversion (**Convert vectors**, from the panel) is a single undo step
 (Ctrl+Z).
@@ -1772,7 +1834,8 @@ an overlap is a thick line, and the gap of an open path a dotted line. A click o
 circle.
 
 The check helps you find the mistakes first; the drawing stays yours. A few can be repaired from the panel
-(**Repair vectors**), each with a single undo step (Ctrl+Z):
+(**Repair vectors**), each with a single undo step (Ctrl+Z). What was repaired (or why not) is said at the bottom, in
+the middle of the canvas, with **Undo** next to a repair that was made:
 - **Remove all copies**, under the list of duplicates: the first shape of each group stays, with its operation. A copy
   with an operation the first one does not have stays too, and the row says how many stayed;
 - **Close**, on an open path with its ends at most **Close below** apart (1 mm by default): below the tolerance the ends
@@ -1784,6 +1847,9 @@ The check helps you find the mistakes first; the drawing stays yours. A few can 
 - **Merge**, on the nodes too close in the same shape: the run of short segments becomes a single node. **Merge all
   nodes** does them all. The ends of two paths are joined, on their row, with **Join** (by snapping: they become one path),
   and **Join all paths** joins them all (see Joining paths); other nodes of two different shapes are only shown.
+
+In the Atelier layout, each problem is a card: the text on top, below it **Show** (selects the shapes and enlarges the
+problem's circle, like a click on the row) and its repairs, as large buttons.
 
 Intersections between shapes are only shown: they may be intended, since the bit follows each shape with its role, and the
 export says what cannot be cut. A shape from a part placed more than once is not repaired from here, since the repair
@@ -2312,7 +2378,8 @@ relief cuts). **Mirroring keeps the cutting direction**: climb stays climb, so t
 image of the old one (the order around the loop and the lead-ins are placed again). **Join with its tool** moves the part's
 toolpaths, in the [cut order](#export), right after the others cut with the same tool, with no tool change between them; the
 order becomes “Mine”. An operation only moves among those of its kind (inside cuts, on-line, outside cuts), so an outside cut
-never goes before a hole inside it; in the automatic order, toolpaths with the same tool are already together. Copies that
+never goes before a hole inside it; in the automatic order, toolpaths with the same tool are already together. What was joined, or why not, shows at
+the bottom middle of the canvas (a join, with **Undo** next to it). Copies that
 touch and copies that leave the sheet are reported as before: the toolpath note at the bottom and the off-sheet warning.
 
 The computing (the toolpath, the time, the export, the 3D view) runs apart from the drawing: on a large project, the canvas
@@ -2350,8 +2417,12 @@ has three parts:
   dialog (from there, on paper or as a PDF) with a page to keep by the machine: the sheet (size, material) and its drawing,
   XY0, Z0, the safe Z, the post and the units, the file to load with the start of its fingerprint (12 characters, to compare
   with the one in the machine), the bits in mounting order and the operations in cutting order, each with its bit, cut depth
-  and time, from the job summary. With **All sheets**, the sheet is the active sheet's, and the file is the archive. Nothing
-  changes on screen; after printing, the button stays, for another sheet. A click brings the chosen card
+  and time, from the job summary. With **All sheets**, there is one page for each sheet (identical sheets once, named in the
+  title), each with its sheet and drawing, its bits, operations and time, and its files from the archive, each with its own
+  fingerprint; each sheet starts on a new page, and you pick only some in the print dialog. With an inlay, each plug gets a
+  page after the sheet’s: its stock, Z0 on its face (whatever the sheet’s Z0), its files with their fingerprints, and its
+  program’s bits and time. Nothing changes on screen; after
+  printing, the button stays, for another sheet. A click brings the chosen card
   to the top; as you scroll, the list marks the card you have reached. From the keyboard, Enter on a row moves the focus to
   the card's title, and Tab then goes through its fields; a screen reader reads, at each field, its group's explanation, in
   full, and its errors. On a narrow screen, the list sits at the top, on a row
@@ -2544,7 +2615,8 @@ cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once pic
 the diameter, the shape, the step-down and, for a pocket, the stepover; **Export** writes it to the project with its working
 values (spindle speed, feed, plunge) and its cutting length. A diameter or shape changed by hand makes it **Entered by hand**:
 the project no longer records that it came from the library. You can change the T number without losing it. On a sheet with
-a material, the list gives the values of the bit’s matching set (“With the values for “MDF”, the sheet’s material.”); a
+a material, the list gives the values of the bit’s matching set (“With the values for “MDF”, the sheet’s material.”). With
+**All sheets**, each row takes the set of its own sheet: on a beech sheet, the values for beech, whichever sheet is active. A
 material changed after the choice does not change the bit by itself: the “changed in the library” note shows the difference,
 with **Take the new values**.
 
@@ -2606,9 +2678,20 @@ in [the Machine](#masina), without starting it.
 out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
 spindle](#setari): where the shank, collet or spindle would go into the wood left, the export stops. The window lists every
 touch: the operation, what would touch (the shank, the collet or the spindle), the bit T, how many millimetres too low and
-where it would first touch, with “Take me to …” at its operation. A bit that sticks out further, a shallower depth or a collet
+where it would first touch, with “Take me to …” at its operation. Below the list, **What would be enough**: for each bit that
+touches, how many millimetres further to stick it out of the collet (for the collet and the spindle) or how much longer its
+cutting length should be (for the shank), rounded up to a tenth, on the wood in the project. A bit that sticks out further, a
+shallower depth or a collet
 measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
-for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Also on a relief or a model,
+for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Instead, on a relief or a
+model, **Go around (leave wood)** raises the finishing and roughing exactly as much as is missing, only where it would touch,
+then judges the raised program again and writes it: wood is left above the model there, at most as much as the rise, and a pass
+after a rise never goes down more than the step on the wood left. The program header says so (“(ocolire: 3 locuri, cel mult
+6.000 mm)”), and in the Result, **Places gone around** lists each place (the operation, the bit, what touched, how much it
+rises, where and over how much path), with “Take me to …”. If 2D touches remain on the same sheet, the window shows them after
+going around and they go through with **Export anyway**. While the document stays the one exported, **Cut** in the 3D view
+simulates the program that went around and says the wood left is shown, and the sheet report puts an **Attention** on that sheet,
+with the places and the largest rise. Also on a relief or a model,
 with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
 appears: the shank is judged exactly, on the wood left, so a deep relief with sloping walls can be cut with a bit shorter than
 the depth, as long as nothing touches. A bit without a stick-out is not judged.
@@ -2707,6 +2790,11 @@ dimension line stays where you put it. A dimension that goes outside the sheet w
 Identical sheets show the first one's dimensions. The tick box starts from Settings › Dimensions › Sheets report (unticked by
 default); the CSV has no dimensions (it is the cut list), and **Print** takes the drawings as you see them.
 
+**With operation notes (N)** shows when a sheet has parts with operations or holes; N counts the notes and the hole groups.
+Ticked, each sheet’s drawing writes above each part what the machine does to it (“Outside 3 mm”, “V-carve through”) and,
+next to the highest circle of each group, the numbered holes (“4× Ø8 through”), as on the canvas, in the export’s dimension
+colour and at the report’s number size. The tick box starts from Settings › Dimensions › Sheets report (unticked by default).
+
 **Download CSV** writes the list to `cncvs2-lista-de-taiere.csv`, in UTF-8, with three tables one under the other: the
 sheets (one row per part, with the sheet, how many times it is cut and how much of it is used), the totals per part and the
 sheets by material. **CSV with `;`** (the default) has the decimal comma, so Excel in Romanian opens it directly; with
@@ -2743,11 +2831,20 @@ file, for other programs (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / Libre
     measured). With **Lines and numbers**, the drawing goes out directly, with no dimensions.
   - **Numbers as text** (**Numbers: Text** in the Settings): in DXF as MTEXT, in SVG as text, in PDF and EPS in Helvetica (no
     font in the file); editable in another program, but drawn with its font. The number sits where the strokes would, and
-    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, a character
-    Helvetica doesn't have (ș, ț, ă) is written as “?” and reported after the export; the minute and second (′ ″) are written
-    ' and ".
+    Helvetica is about 30% wider, so a number in the line gets closer to the line's ends. In PDF and EPS, the Romanian
+    letters (ă, â, î, ș, ț and their capitals) are written with Helvetica's glyphs, and a character Helvetica doesn't have is
+    written as “?” and reported after the export; the minute and second (′ ″) are written ' and ".
+- **With operation notes (N)**, on a sheet with parts that have operations, or with holes, adds on the dimension layer (same
+  name and colour) the same notes as the [sheets report](#raport): above each part what is done to it (“Outside 3 mm”), and
+  at the counted holes their text with its arrow (“2× Ø8 through”). The notes come out as text, in the app's language, at
+  the height of the dimension numbers: MTEXT in DXF, text in SVG, Helvetica in PDF and EPS, Romanian letters included. With
+  **Notes: Strokes** (Settings › Dimensions › Export), they come out instead as the strokes of the numbers' single-line font:
+  the same in any program, with no fonts, and they can be engraved; they can no longer be edited as text. The tick box starts
+  as **Settings** › Dimensions › Export say (off by default); unticked, the file is the one from before. Notes never go into
+  the G-code.
 
-**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions). A
+**Export** downloads the file and says how many entities and layers it has (with dimensions, also how many dimensions; the
+notes count as entities). A
 shape with both lines and curves comes out in pieces joined end to end (a polyline, then a curve).
 
 ### The laser
@@ -3179,14 +3276,19 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
-- **Where the cutter can't reach**: on “Model”, with a 3D model on the sheet, the button colours on the model what stays
+- **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter
   can't fit into down to the bottom). **Grey**: what could not be judged (an open mesh). Under the buttons, the sheet's numbers (a model placed twice counts
   twice): the hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
-  show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
-  browser; the export, the toolpath and the simulation don't change.
+  show. On a **relief** with a finishing, the button shows only red (a relief has nothing hidden): the valleys and corners its
+  finishing cutter can't fit into; a relief with no finishing (or only with a profile cutter) has nothing to show. If a relief's
+  layers or a model's mesh are missing from the browser, the band names which. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
+  browser; the export, the toolpath and the simulation don't change. **On the sheet:** the same switch is also in the
+  **Properties** panel (the **3D model** section; on a relief, only with a finishing that isn't with a profile cutter), as the “Where the cutter cannot reach
+  (on the sheet and in the 3D view)” box; when on, the same colours show on the sheet too, slightly transparent, over the
+  picture of the model or the relief. The numbers stay here, under the buttons.
 
 The colours: the sheet's face, the cuts (darker with depth) and, in blue-grey, the spoilboard where the cutter went through
 the sheet; in the model, the relief has the colours of the cuts. If you change the document while the view is open, the status says so; “Simulate again” simulates it, with the
@@ -3262,6 +3364,33 @@ from the account menu, “Projects…”, and from **Search commands**) shows th
   rectangle, Undo…). **Open as a new project** brings an old version into the list, alongside, as
   “<name> (version N)”; the current project stays as it was. An old version is never put over the project. A version
   written before the app kept these notes shows only its number.
+- **Projects in your account.** With your account open, the window has the **In my account** section: the projects saved
+  there, with the version and size of each, and the space used out of the account's. Nothing syncs by itself.
+  - **Save to account**, on a project, uploads its current state as a new version of the project in your account (the
+    first time, a new project there). It uploads the document with the card's drawing and only the images, reliefs and 3D
+    models the account doesn't have yet: a relief used by several projects is uploaded once. The account keeps the last
+    10 versions of each project.
+  - **Bring here** brings a project from your account into this browser, as a new project (nothing is overwritten), with
+    the resources not yet here. The brought project is **linked** to the one in your account: “Save to account” then
+    writes the next version there.
+  - The card of a linked project says whether it is **up to date**, **newer here** (you worked since the last save to the
+    account), whether **a newer version is there** (someone worked on another computer), or both.
+  - If the account has a newer version than the one seen here, “Save to account” asks: **Write as new version** (the one
+    there stays in the account's list of versions) or **Bring the one from the account as a new project**. Nothing is
+    merged.
+  - Without the right to write to the account (for instance with an expired plan), the projects there can only be
+    brought here.
+  - **Versions (N)**, on a project in your account, shows the versions kept there, newest first. **Bring as a new
+    project**, on an older one, brings it alongside, as “<name> (version N from the account)”, **not linked** to the
+    account: the project there doesn't change.
+  - **Delete from account** moves the project to the **Account trash**, where it can be **restored** for 30 days; after
+    that it leaves by itself. **Delete for good…**, after a question, removes it from the account at once. The project in
+    the browser stays: saved to the account again, it becomes version 1 there.
+  - How much space each account has for projects is set by the operator (500 MB by default).
+  - **On a phone**, with your account open, the app starts with the projects in your account (if the sheet is empty). A
+    project brought from the account is read-only there (you change it on a computer), and **Send to machine**, on its
+    card, computes the program and takes it to the Machine window, where you connect over WiFi and start. The program is
+    the same as on the computer.
 - An open project is not deleted: the one of this tab has “Delete” disabled (open another project first), and for one
   open in another tab the window says to close it there.
 - A project from Deleted projects, opened again (from its address or from a tab restored by the browser), goes back to
@@ -3496,5 +3625,7 @@ it, and the app’s interface stays the same.
 | `Alt`, while you drag a handle (Nodes tool) | splits the node's handles; on split ones, joins them again |
 | `Esc` | cancels the shape or path you started, lets go of the chosen node, goes back to Select, closes the 3D view and the windows |
 | `F1` | the manual, at the current chapter |
+| `F6`, `Shift+F6` | moves through the areas of the screen, forward or back: the top menu, the top bar, its extension, the tools (in Workshop), the drawing, the buttons on the board (in Workshop), the selection bar, the panels, the bottom bar; in Machine, the menu and the window. Focus goes to the area's first button; in the drawing, the editing keys work again. An area that isn't shown is skipped |
+| `Shift+F10`, the Menu key | the right-click menu, on the selection (with nothing selected, in the middle of the sheet); the arrow keys move between rows, Enter picks, Esc closes it. In a field, the key stays the field's |
 
 On a Mac, `Ctrl` is `⌘`.

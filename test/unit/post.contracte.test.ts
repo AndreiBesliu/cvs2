@@ -22,6 +22,7 @@ import { GRBLHAL } from '../../src/post/contracte/grblhal.ts';
 import { posteaza, posteazaPeScule, TOLERANTA_APROXIMARE } from '../../src/post/post.ts';
 import { pregatesteProgram } from '../../src/sim/program.ts';
 import { octeti, ruleaza } from './ajutor-sender.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const FOAIA = { latime: 300, inaltime: 200, grosime: 18 };
 const MONTAJ: Montaj = { foaie: FOAIA, origine: 'stanga-jos', z0: 'sus' };
@@ -41,7 +42,7 @@ function traseu(c: Contur, latura: 'exterior' | 'interior', adancime: number, pa
 function text(p: Program, k: Contract = GRBL_11, opt: Parameters<typeof posteaza>[3] = OPT): string {
   const r = posteaza(p, MONTAJ, k, opt);
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  return r.ok ? r.text : '';
+  return r.ok ? textProgram(r) : '';
 }
 
 // ——— Contractele ca date ———
@@ -173,7 +174,7 @@ test('elicea: G2 / G3 cu Z unde contractul o declară; altfel segmente G1 cu Z, 
   const fara = posteaza(program(elice), MONTAJ, { ...GRBL_11, elice: false }, OPT);
   assert.ok(fara.ok);
   if (!fara.ok) return;
-  const linii = fara.text.split('\n');
+  const linii = textProgram(fara).split('\n');
   assert.ok(!linii.some((l) => /^G[23] /.test(l)));
   assert.equal(fara.aproximari, 2, 'cele două bucăți de 180°');
   let z0 = 0;
@@ -250,7 +251,7 @@ test('fișiere separate: câte un program întreg pe sculă, fiecare cu turația
   assert.ok(r.ok);
   if (!r.ok) return;
   assert.deepEqual(r.fisiere.map((f) => f.scula.numar), [1, 2]);
-  const [a, b] = r.fisiere.map((f) => f.text.split('\n'));
+  const [a, b] = r.fisiere.map((f) => textProgram(f).split('\n'));
   assert.ok(a && b);
   assert.equal(a[3], '(scula T1 freza plata D6.000)');
   assert.equal(b[3], '(scula T2 freza plata D3.000)');

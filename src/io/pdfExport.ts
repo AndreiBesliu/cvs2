@@ -7,12 +7,16 @@
  * sunt lungimile textului.
  * Cifrele scrise ca text (felia 10.4↑c-2): Helvetica, una din cele 14 fonturi standard (fără font în fișier, codarea WinAnsi),
  * cât majuscula / 0,718, cu baza centrată pe mijlocul bazei cifrei (lățimea din AFM, `helvetica.ts`), rotită cu unghiul ei.
- * Fontul se scrie doar când există text: fără el, fișierul e cel de dinainte.
+ * Fontul se scrie doar când există text: fără el, fișierul e cel de dinainte. Felia 10.4↑z-7: cu ă, ș, ț într-un text, codarea
+ * fontului e WinAnsi cu `/Differences` pe codurile 128–133 (glifele Helveticii standard); fără ele, ca înainte.
  */
-import { inHelvetica, marimeHelvetica, sirLiteral } from './helvetica.ts';
+import { cuRomanesti, inHelvetica, marimeHelvetica, ROMANESTI, sirLiteral } from './helvetica.ts';
 import { CULORI_SVG, nr, subcai } from './svgExport.ts';
 import { drumEntitate, rgb, type Comanda } from './drumuri.ts';
 import { peGrupeUmplere, straturiScrise, type Entitate, type StratLaser, type StratScris, type VectoriFoaie } from './vectori.ts';
+
+/** WinAnsi cu literele românești pe codurile lor (felia 10.4↑z-7). */
+const CODARE_ROMANA = `<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [${ROMANESTI[0]![0]} ${ROMANESTI.map(([, g]) => `/${g}`).join(' ')}] >>`;
 
 /** Punctele tipografice într-un mm. */
 export const PT_PE_MM = 72 / 25.4;
@@ -85,6 +89,7 @@ export function scriePdf(v: VectoriFoaie): string {
   const flux = `${continut.join('\n')}\n`;
   const ocg = folosite.map((_, i) => `${5 + i} 0 R`).join(' ');
   const cuText = v.entitati.some((e) => e.fel === 'text');
+  const romane = v.entitati.some((e) => e.fel === 'text' && cuRomanesti(inHelvetica(e.text).coduri));
   const font = cuText ? ` /Font << /F1 ${5 + folosite.length} 0 R >>` : '';
   const c = v.cutie, box = [c.minX, c.minY, c.maxX, c.maxY].map((x) => nr(x * PT_PE_MM)).join(' ');
   const obiecte = [
@@ -93,7 +98,7 @@ export function scriePdf(v: VectoriFoaie): string {
     `<< /Type /Page /Parent 2 0 R /MediaBox [${box}] /Resources << /Properties << ${folosite.map((_, i) => `/OC${i} ${5 + i} 0 R`).join(' ')} >>${font} >> /Contents 4 0 R >>`,
     `<< /Length ${flux.length} >>\nstream\n${flux}endstream`,
     ...folosite.map((x) => `<< /Type /OCG /Name (${numeStrat(x)}) >>`),
-    ...(cuText ? ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'] : []),
+    ...(cuText ? [`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${romane ? CODARE_ROMANA : '/WinAnsiEncoding'} >>`] : []),
   ];
   let text = '%PDF-1.5\n';
   const offseturi: number[] = [];

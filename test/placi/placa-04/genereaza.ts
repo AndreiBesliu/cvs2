@@ -5,6 +5,7 @@ import { AXE_XYZ, type Miscare, type Program, type Scula } from '../../../src/ir
 import type { Montaj } from '../../../src/ir/montaj.ts';
 import { GRBL_11 } from '../../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../../src/post/post.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 /**
  * Placa 4 (`PLAN.md` §5.3, etapa 4; `docs/etape/placa-04.md`): șanțurile de calibrare din sonda s4 (§5.13), pe MDF, câte
@@ -81,7 +82,7 @@ export function fisiere(): { readonly nume: string; readonly scula: Scula; reado
   return programe().map(({ nume, scula, program: p }) => {
     const r = posteaza(p, MONTAJ, GRBL_11, { asteptareAx: REGIM.asteptareAx });
     if (!r.ok) throw new Error(`${nume}: ${r.motiv}`);
-    return { nume, scula, text: r.text };
+    return { nume, scula, text: textProgram(r) };
   });
 }
 

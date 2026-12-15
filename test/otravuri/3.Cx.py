@@ -57,13 +57,13 @@ o('C03', LG, 'culoare: /^#[0-9a-f]{6}$/i.test(x!.culoare) ? x!.culoare : "#c8322
 # --- atelierul
 o('A01', AT, '"${model.length ? "" : " disabled"}>Salvează ca fișier</button>', '">Salvează ca fișier</button>', 'e2e',
   '„Salvează ca fișier” pornit și pe o construcție goală')
-o('A02', AT, '    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.` + (!r.sarite',
-  '    constructii.splice(constructii.indexOf(tineConstructia()), 1, c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.` + (!r.sarite', 'e2e',
+o('A02', AT, '    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.` + sariteFisier(r.sarite));',
+  '    constructii.splice(constructii.indexOf(tineConstructia()), 1, c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.` + sariteFisier(r.sarite));', 'e2e',
   'construcția din fișier ia locul celei alese')
 o('A03', AT, 'const c: Constructie = { id: idNou(), nume: r.nume ? Lego.numeLiber(constructii.map(numeC), r.nume) : "",',
   'const c: Constructie = { id: idNou(), nume: r.nume,', 'e2e', 'numele din fișier rămâne, chiar luat (două „Șasiu cu patru roți”)')
-o('A04', AT, '    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.` + (!r.sarite',
-  '    constructii.push(c); dupaModel();\n    toast(tr`„${numeC(c)}” e în model.` + (!r.sarite', 'e2e', 'construcția nouă nu e aleasă')
+o('A04', AT, '    constructii.push(c); treciPe(c);\n    toast(tr`„${numeC(c)}” e în model.` + sariteFisier(r.sarite));',
+  '    constructii.push(c); dupaModel();\n    toast(tr`„${numeC(c)}” e în model.` + sariteFisier(r.sarite));', 'e2e', 'construcția nouă nu e aleasă')
 o('A05', AT, '    void salveazaFisier(nume + ".json", Lego.constructieInFisier(c.nume, c.model), "application/json");',
   '    void salveazaFisier(nume + ".stl", Lego.constructieInFisier(c.nume, c.model), "application/json");', 'e2e', 'numele fișierului greșit')
 o('A06', AT, 'const r = Lego.constructieDinFisier(text, idNou, def => corpSigur(def as Def) !== null);',
@@ -73,7 +73,7 @@ o('A07', AT, '      : m === "versiune" ? tr("Construcția e dintr-o versiune mai
 o('A08', AT, '    void salveazaFisier(nume + ".json", Lego.constructieInFisier(c.nume, c.model), "application/json");',
   '    void salveazaFisier(nume + ".json", Lego.constructieInFisier(c.nume, c.model.slice(1)), "application/json");', 'e2e',
   'prima piesă lipsește din fișier')
-o('A09', AT, '      i.value = "";\n', '', 'e2e', 'câmpul fișierului nu se golește (același fișier nu se mai deschide din nou din fereastra sistemului)')
+o('A09', AT, '      i.value = "";\n      if (f) void deschideConstructia(f);', '      if (f) void deschideConstructia(f);', 'e2e', 'câmpul fișierului nu se golește (același fișier nu se mai deschide din nou din fereastra sistemului)')
 o('A10', AT, '    const curataModel = (lista: InModel[]): InModel[] => Lego.curataModel(lista, idNou) as InModel[];',
   '    const curataModel = (lista: InModel[]): InModel[] => lista;', 'e2e', 'modelul din stocare nu se mai curăță')
 

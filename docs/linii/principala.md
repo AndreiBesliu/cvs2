@@ -165,6 +165,39 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **14.12: unirile 229–231 în `main`** (3.Ye, 3.Cg-5, 28.1↑h; `0b2f74b0`), pe test. Pornirea cu ușa și cu Atelierul,
+  123,9 / 125 kB. Frezele (v43, #171 și #192) și relieful (#202, #193) așteaptă recenzia, cu porțile verzi; aduc `main`
+  o dată pe zi.
+- **14.12, după-amiaza: unirile 232–236 în `main`** (3.Cg-6, 28.1↑i, 20.1↑h, 10.4↑z-6, 28.1↑j; `ff1a9592`), pe test.
+  Pornirea cu ușa și cu Atelierul, tot 123,9 / 125 kB. O unire care intră peste alta din stivă poate aduce `main` direct
+  la ea, dacă completul ei e verde: îl cuprinde și pe cel de dedesubt.
+- **14.12, seara: unirile 237–238 în `main`** (10.4↑z-7, 28.1↑k–l; `1e2240b8`), pe test. Pornirea, tot 123,9 / 125 kB.
+  O linie care își aduce `main` după ce felia ei e deja unită pornește un complet dublu: i se spune, înainte, că unirea e
+  făcută.
+- **13.12, ~05:10: unirea 228 în `main`** (28.1↑g, F6 și Shift+F10; `5036d63e`). Pornirea cu ușa și cu Atelierul e
+  124,0 / 125 kB: o felie care adaugă în pornire își face întâi loc sau cere decizia owner-ului.
+- **13.12, ~04:40: unirea 227 în `main`** (3.Cg-4, Easy 3Draw 18.76.0; `d9f506cc`). Linia reliefului aduce `main` o dată pe
+  zi, nu după fiecare unire (propunerea ei, acceptată): ramurile ei intră doar după recenzie (19.1↑l, v47).
+- **13.12, ~03:15: unirile 224–226 în `main`** (28.1↑f-3; proiectele în cont 15.C↑e-4 și e-5, ale mele). 224–225 pe
+  test (`b796b8ab`), 226 la publicare. Pornirea cu ușa și cu Atelierul e 123,7 / 125 kB: o felie care adaugă în pornire
+  își face întâi loc. Linia Proiectelor are doar e-6 (salvarea singură), la cuvântul owner-ului. Recenziile, tot oprite
+  de limita API (ultima încercare, 12.12, 23:33).
+- **13.12, ~02:30: unirile 213–223 în `main`** (29.A↑f-8, 3.Cg-3, 28.1↑f-2, 3.Bc, 20.1↑g, 3.Yd-2, 3.Bf, 3.Cx-3 și
+  proiectele în cont 15.C↑e-1…e-3, ale mele). 217–220 pe test (`1d26b63f`); 221–222 (`9173fe76`) la publicare, serverul
+  întâi (funcția `proiecte`, jobul `curataProiectele`). Completul lui e-2 căzuse doar la proba filei Azi (numără joburile):
+  un job nou o schimbă și pe ea. Linia Proiectelor continuă cu e-4 (versiunile și coșul din cont în fereastră, `/admin`,
+  nota de confidențialitate). Recenziile, tot oprite de limita API (ultima încercare, 10.12).
+- **12.12, seara: unirile 200–212 în `main`** (10.6↑b-2, 29.A↑f-5…f-7, 28.8↑x, 19.1↑j și k, 3.Yc, 3.Cg-2, 3.Yd,
+  10.4↑z…z-5, 20.1↑e-3, 28.1↑f; `8dcdb2a0`), pe test. Fără mașină și fără schemă, pe porțile verzi; recenziile, după
+  limita API. Stive de câte patru uniri, cu completele în paralel; CI-ul aglomerat (zece complete deodată) le-a dus la
+  ~100 de minute. Lanțul reliefului h-11…h-16 schimbă API-uri comune: la unire, `.text` pe rezultatul postului devine
+  `textProgram(...)`, iar o porțiune a estimării se citește cu `portiune(...)`; liniile se anunță atunci.
+- **10.12, 07:15: unirile 195–199 în `main`** (cotele t, u, v, w, x; `3150dc96`), pe test. Din ADR 0331 rămâne §4 (v44,
+  după v43). Lotul frezelor (vârful `41bd0d17`, ADR 0395 propus) așteaptă recenziile; la unire, conflictele din
+  fișierele generate le rezolvă sesiunea principală.
+- **10.12, 01:30: unirile 191–194 în `main`** (cotele p, q, r, s, s-2; `3b98a141`); 191–193 pe test, 194 în drum. Lotul
+  frezelor (vârful `0818d3ac`) tot așteaptă recenziile. Feliile cotelor intră pe porți, cu recenzia datorată după
+  ridicarea limitei: o-3, p+q, r, s, s-2.
 - **09.12, 16:37: unirile 187–190 în `main`** (`93a24d1a`); 187–189 pe test. Lotul frezelor (vârful `5388d61e`) așteaptă
   recenziile: contul API e la limită, owner-ul o ridică. O recenzie care găsește ceva important ține felia afară
   (10.4↑o, 21.B↑d azi); una care nu poate rula ține afară doar ce schimbă schema sau mișcă mașina.
@@ -934,6 +967,17 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Lecțiile
 
+- **Două felii verzi fiecare pot cădea împreună** (14.12): o felie care mută unde apare un rezultat (28.1↑p, conversia în
+  zona mesajelor) strică proba nouă a altei linii care îl citește din locul vechi (10.6↑d). Se repară pe unire, doar
+  proba, cu ajutorul probelor feliei care a mutat (`rezultat()`), și se rulează local în Edge, pe build-ul unirii
+  (`npm run build`, apoi `npx playwright test <spec> --project=edge --trace off`); liniile care au ramuri peste ambele
+  sunt anunțate, cu commit-ul reparației.
+- **Registrul merge pe vârful stivei, nu direct în `main`** (14.12): un commit al registrului împins în `main` cât o
+  stivă e deschisă o face să nu mai poată aduce `main` prin fast-forward, deci cere încă o unire și încă un complet.
+  Pentru publicare: `main` adus la commit-ul cu completul verde, publicat, apoi la registru (doar `.md`, fără rapid).
+- **Un complet al unirii de deasupra le acoperă pe cele de dedesubt** (14.12): cât runner-ele stau la coadă, completele
+  unirilor de dedesubt care n-au pornit încă se opresc, iar `main` se aduce direct la unirea de deasupra, după completul
+  ei verde. Unul care a trecut deja de jumătate se lasă să se termine.
 - **Două complete roșii pe același cod care trecuse verde înseamnă probe sensibile la timp, nu regresie** (29.11): se
   compară timpul probei în mai multe complete (jurnalul job-ului, `gh api …/jobs/<id>/logs`), se măsoară local singură
   și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI

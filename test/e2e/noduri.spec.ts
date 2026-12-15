@@ -1,6 +1,16 @@
 import { test, expect, type Page } from '@playwright/test';
 import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
+// Felia 28.1↑m: refuzul unealtei Noduri stă în zona „mesaj” (roșu, fără „Anulează”); sfatul rămâne sfat.
+async function refuzNoduri(page: Page, text: string): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', 'refuz');
+  await expect(zona.getByTestId('mesaj-anuleaza')).toHaveCount(0);
+  await expect(page.getByTestId('noduri-sfat')).not.toHaveText(text);
+  await expect(page.getByTestId('noduri-sfat')).not.toHaveClass(/cip-atentie/);
+}
+
 /**
  * Unealta Noduri (felia 6.H↑, ADR 0062), în Edge: nodurile formei alese, tragerea unui nod (dreptunghiul devine cale), dublu
  * clic pe o latură (un nod nou), Delete pe nodul ales (nu pe formă), refuzul lângă arce, sfatul pentru o alegere care nu se
@@ -73,7 +83,7 @@ test('cercul: două noduri pe arce, prea puține de scos; cu un nod nou pe arc, 
   await page.mouse.click(nod.x, nod.y);
   await expect(noduri(page)).toHaveAttribute('data-ales', '0');
   await page.keyboard.press('Delete');
-  await expect(page.getByTestId('noduri-sfat')).toHaveText('Forma are prea puține noduri ca să mai scoți unul.');
+  await refuzNoduri(page, 'Forma are prea puține noduri ca să mai scoți unul.');
   await expect(randuri(page)).toHaveCount(1);
   // Dublu clic pe arc (sus): un nod nou, exact pe cerc; cercul devine cale.
   const sus = await peEcran(page, { x: 70, y: 65 });
@@ -87,7 +97,7 @@ test('cercul: două noduri pe arce, prea puține de scos; cu un nod nou pe arc, 
   await page.mouse.click(nod.x, nod.y);
   await expect(noduri(page)).toHaveAttribute('data-ales', '0');
   await page.keyboard.press('Delete');
-  await expect(page.getByTestId('noduri-sfat')).toHaveText('Deocamdată se scot doar nodurile dintre două linii.');
+  await refuzNoduri(page, 'Deocamdată se scot doar nodurile dintre două linii.');
   await expect(noduri(page)).toHaveAttribute('data-noduri', '4');
   // Nimic ales: sfatul.
   const gol = await peEcran(page, { x: 250, y: 150 });

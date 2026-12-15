@@ -96,6 +96,11 @@ for (const limba of ['ro', 'en'] as const) {
       expect(c.height).toBeGreaterThanOrEqual(55.5);
     }
     expect((await cutie(tot)).height).toBeGreaterThanOrEqual(55.5);
+    // Pe calculator, numele se vede (Insulele îl țin doar în sfat, felia 28.5↑), iar butoanele stau unul sub altul.
+    await expect(tot.locator('.eticheta')).toBeVisible();
+    expect((await cutie(tot.locator('.eticheta'))).width).toBeGreaterThan(40);
+    expect((await cutie(minus)).y).toBeGreaterThan((await cutie(plus)).y + 50);
+    expect((await cutie(tot)).y).toBeGreaterThan((await cutie(minus)).y + 50);
     // „Arată toată foaia” a trecut de jos pe planșă: o singură dată pe pagină.
     await expect(page.locator('[data-actiune="vedere.potriveste"]')).toHaveCount(1);
     // Grila pornită își arată pasul lângă ea, tot pe planșă, tot în zona liberă.
@@ -141,10 +146,11 @@ test('Mărește și Micșorează: câte un pas de 25 %, în jurul mijlocului zon
   await expect.poll(async () => (await vedere(page)).scara).toBeCloseTo(v0.scara, 6);
 });
 
-test('Insulele: nimic pe planșă (insula lor de zoom e a feliei 28.5↑); Lipire și Grilă rămân în bara de sus, fără nume; Mărește din paletă', async ({ page }) => {
+test('Insulele: pe planșă doar zoomul (felia 28.5↑, `insule.zoom.spec.ts`); Lipire și Grilă rămân în bara de sus, fără nume; Mărește din paletă', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
-  await expect(page.locator('.pe-panza')).toHaveCount(0);
+  await expect(page.locator('.pe-panza [data-grup="ajutoare"]')).toHaveCount(0);
+  await expect(page.locator('.pe-panza [data-grup="zoom"]')).toBeVisible();
   await expect(page.locator('.nume-ajutor')).toHaveCount(0);
   await expect(page.locator('[data-actiune="vedere.potriveste"]')).toHaveCount(1);
   const v0 = await vedere(page);
@@ -308,8 +314,11 @@ test('meniul de clic dreapta, deschis lângă butoanele de pe planșă, stă dea
   await deschide(page);
   const zona = await cutie(page.locator('.zona-libera'));
   const meniu = page.getByTestId('meniu-context');
-  // Jos, în dreapta (sub zoom), apoi sus, în stânga (sub Lipire și Grilă): meniul se lipește de colțul zonei libere.
-  for (const [x, y, grup] of [[zona.x + zona.width - 6, zona.y + zona.height - 6, zoom(page)], [zona.x + 6, zona.y + 6, ajutoare(page)]] as const) {
+  // La stânga zoomului, jos (meniul, deschis spre dreapta și urcat cât să încapă în fereastră, trece peste zoom), apoi sus, în
+  // stânga (sub Lipire și Grilă). Din felia 28.1↑f, meniul nu se mai lipește de colțul zonei libere: plutește peste panouri.
+  const z = await cutie(zoom(page));
+  const stangaZoom = Math.min(z.x, ...await Promise.all((await zoom(page).locator('button').all()).map(async (b) => (await cutie(b)).x)));
+  for (const [x, y, grup] of [[stangaZoom - 30, z.y + 10, zoom(page)], [zona.x + 6, zona.y + 6, ajutoare(page)]] as const) {
     await page.mouse.click(x, y, { button: 'right' });
     await expect(meniu).toBeVisible();
     const { rele, judecate } = await libereLaGrup(meniu, grup);

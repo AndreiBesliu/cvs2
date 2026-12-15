@@ -146,7 +146,8 @@ test('cutia de angrenaje, brațul de macara și barca: ce iese pe hârtie, iar c
   await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 83,1 mm înălțime și 45,3 mm în față. 10 piese.');
   await page.locator('#at-cg-unghi').fill('0');
   await page.locator('#at-cg-unghi').press('Enter');
-  await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 37,8 mm înălțime și 64 mm în față. 10 piese.');
+  // cu brațul culcat, pe placa de 4 × 4 s-ar răsturna: placa crește sub braț, la 4 × 5 (ADR 0347, 3.Cg-4)
+  await expect(text(page)).toHaveText('Pivotul, la 37,8 mm de masă; vârful brațului, la 37,8 mm înălțime și 64 mm în față. Placa e de 4 × 5 știfturi, ca macaraua să nu se răstoarne. 10 piese.');
   await page.locator('#at-cg-fa').click();
   await expect(optiuni(page)).toHaveText(['Construcția 1', 'Cutie de angrenaje', 'Cutie de angrenaje 2', 'Braț de macara']);
   await expect(verificare(page)).toHaveText(BINE);
@@ -189,12 +190,15 @@ test('macaraua pe șenile (ADR 0345, 3.Yb): câmpurile, ce iese pe hârtie, marg
   await deschide(page);
   await page.locator('#at-cg > summary').click();
   await page.locator('#at-cg-fel').selectOption('senile');
-  await expect(page.locator('#at-cg-campuri label')).toHaveText([/^Lungimea/, /^Lățimea \(știfturi\)/, /^Stâlpul \(cărămizi\)/, /^Brațul \(găuri\)/, /^Unghiul brațului \(°\)/]);
+  await expect(page.locator('#at-cg-campuri label')).toHaveText([/^Pinioanele/, /^Lungimea/, /^Lățimea \(știfturi\)/, /^Stâlpul \(cărămizi\)/, /^Brațul \(găuri\)/,
+    /^Unghiul brațului \(°\)/, /^Cabina/, /^Rotirea cabinei \(°\)/]);
+  await expect(page.locator('#at-cg-dinti')).toHaveValue('10');
   await expect(page.locator('#at-cg-lung option')).toHaveText(['8 știfturi', '11 știfturi', '14 știfturi', '17 știfturi']);
   await expect(page.locator('#at-cg-lung')).toHaveValue('11');
   // implicit 11 × 6: axele la 8 · 9 = 72 mm, 10 + 72 / 6 = 22 de zale pe șenilă; solul, la R + 2,8 · sin 18° + 5,6 · cos 18° =
-  // 25,61 sub axe; pivotul, la 25,61 + 3,8 + 3,2 + 9,6 · 3 + 5,8 = 67,2; brațul de 9 la 45°: 64 · cos 45° = 45,3 în față,
-  // vârful la 67,2 + 45,3 = 112,5, în spatele pivotului (brațul se întinde spre +x, spre pinionul din spate); placa, 2 șine, 2 axe, 4 pinioane, 4 bucșe, 44 de zale și 9 piese ale macaralei
+  // 25,61 sub axe; pivotul, la 25,61 + 3,8 + 3,2 + 9,6 · 3 + 5,8 = 67,2; brațul de 9 la 45°: vârful, cu 64 · cos 45° = 45,3 în
+  // spatele pivotului (brațul se întinde spre +x, spre pinionul din spate) și cu 64 · sin 45° = 45,3 mai sus, la 112,5; placa,
+  // 2 șine, 2 axe, 4 pinioane, 4 bucșe, 44 de zale și 9 piese ale macaralei
   await expect(text(page)).toHaveText('Șenilele au câte 22 de zale, pe pinioane de 10 dinți, cu axele la 72 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 112,5 mm înălțime și 45,3 mm în spatele pivotului. 66 de piese.');
   // cel mai scurt șasiu, brațul culcat: 18 zale, axele la 48 mm; vârful, la înălțimea pivotului
   await page.locator('#at-cg-lung').selectOption('8');
@@ -209,6 +213,96 @@ test('macaraua pe șenile (ADR 0345, 3.Yb): câmpurile, ce iese pe hârtie, marg
   await expect(optiuni(page)).toHaveText(['Construcția 1', 'Macara pe șenile']);
   await expect(verificare(page)).toHaveText(BINE, { timeout: 30_000 });
   expect(await randuri(page)).toEqual(RANDURI_SENILE);
+});
+
+test('pinioanele de 14 dinți pe macaraua pe șenile (3.Ye): fără lungimea 8, stâlpul cu cabina rotitoare de cel puțin 4, ce iese pe hârtie; „Fă construcția” o pune, prinsă și verificată', async ({ page }) => {
+  test.setTimeout(60_000); // verificarea a 74 de piese, cu zalele, pe plase: câteva secunde în CI
+  await deschide(page);
+  await page.locator('#at-cg > summary').click();
+  await page.locator('#at-cg-fel').selectOption('senile');
+  await expect(page.locator('#at-cg-dinti option')).toHaveText(['10 dinți', '14 dinți']);
+  // pe 8 știfturi, cu stâlpul de 3 și cabina rotitoare: cu pinioanele de 14, lungimea trece la 11 (la 8, vârfurile
+  // pinioanelor s-ar atinge), iar stâlpul la 4 (șenila e cu 7,55 mm mai sus)
+  await page.locator('#at-cg-lung').selectOption('8');
+  await page.locator('#at-cg-cabina').selectOption('rotitoare');
+  await page.locator('#at-cg-inalt').fill('3');
+  await page.locator('#at-cg-inalt').press('Enter');
+  await expect(page.locator('#at-cg-inalt')).toHaveValue('3');
+  await page.locator('#at-cg-dinti').selectOption('14');
+  await expect(page.locator('#at-cg-dinti')).toBeFocused();
+  await expect(page.locator('#at-cg-lung option')).toHaveText(['11 știfturi', '14 știfturi', '17 știfturi']);
+  await expect(page.locator('#at-cg-lung')).toHaveValue('11');
+  await expect(page.locator('#at-cg-inalt')).toHaveValue('4');
+  await page.locator('#at-cg-inalt').fill('3');
+  await page.locator('#at-cg-inalt').press('Enter');
+  await expect(page.locator('#at-cg-inalt')).toHaveValue('4');
+  // înapoi la cabina fixă: 11 × 6, stâlpul de 4, brațul de 9 la 45°. Pe hârtie, R = 6 / sin(π / 14) = 26,96: solul, la
+  // R + 2,8 · sin(π / 14) + 5,6 · cos(π / 14) = 33,05 sub axe; pivotul, la 33,05 + 41,6 = 74,6; vârful, la 74,6 + 45,25 =
+  // 119,9; 14 + 72 / 6 = 26 de zale pe șenilă; 66 de piese, ca pe pinioanele de 10, plus 2 × 4 zale
+  await page.locator('#at-cg-cabina').selectOption('fixa');
+  await expect(text(page)).toHaveText('Șenilele au câte 26 de zale, pe pinioane de 14 dinți, cu axele la 72 mm. Pivotul, la 74,6 mm de sol; vârful brațului, la 119,9 mm înălțime și 45,3 mm în spatele pivotului. 74 de piese.');
+  await expect(page.locator('[data-avert-gata]')).toHaveCount(0);
+  await page.locator('#at-cg-fa').click();
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Macara pe șenile']);
+  await expect(verificare(page)).toHaveText(BINE, { timeout: 30_000 });
+  expect(await randuri(page)).toEqual([['Placă 6×11', 1], ['Cărămidă Technic 1×11', 2], ['Ax 10', 2], ['Pinion de șenilă 14', 4], ['Bucșă ½', 5], ['Zală de șenilă', 52],
+    ['Cărămidă 1×2', 3], ['Cărămidă Technic 1×2', 1], ['Știft Technic', 1], ['Grindă 9', 1], ['Ax 3', 1], ['Fulie Ø 24 × 3,5', 1]]);
+  // înapoi la 10 dinți: lungimea 8 se poate alege din nou, iar lungimea aleasă rămâne
+  await page.locator('#at-cg-dinti').selectOption('10');
+  await expect(page.locator('#at-cg-lung option')).toHaveText(['8 știfturi', '11 știfturi', '14 știfturi', '17 știfturi']);
+  await expect(page.locator('#at-cg-lung')).toHaveValue('11');
+  await expect(text(page)).toHaveText(/^Șenilele au câte 22 de zale, pe pinioane de 10 dinți, cu axele la 72 mm\./);
+});
+
+test('cabina rotitoare (ADR 0346, 3.Yc): „Cabina” pornește „Rotirea cabinei”, stâlpul pe șenile urcă la 3, ce iese pe hârtie; „Fă construcția” o pune, prinsă și verificată', async ({ page }) => {
+  test.setTimeout(60_000); // verificarea a 60 de piese, cu zalele, pe plase: câteva secunde în CI
+  await deschide(page);
+  await page.locator('#at-cg > summary').click();
+  // brațul de macara, cu cabina rotitoare la 45°: placa turnantă (două plăci, 6,4 mm) sub stâlp, deci pivotul la
+  // 37,8 + 6,4 = 44,2, vârful la 83,05 + 6,4 = 89,5, tot la 45,3 mm de pivot; două piese în plus
+  await page.locator('#at-cg-fel').selectOption('macara');
+  await expect(page.locator('#at-cg-cabina')).toHaveValue('fixa');
+  await expect(page.locator('#at-cg-cabina option')).toHaveText(['Fixă', 'Pe placă turnantă']);
+  await expect(page.locator('#at-cg-rotire')).toBeDisabled();
+  await page.locator('#at-cg-cabina').selectOption('rotitoare');
+  await expect(page.locator('#at-cg-cabina')).toBeFocused();
+  await expect(page.locator('#at-cg-rotire')).toBeEnabled();
+  await page.locator('#at-cg-rotire').fill('45');
+  await page.locator('#at-cg-rotire').press('Enter');
+  await expect(text(page)).toHaveText('Pivotul, la 44,2 mm de masă; vârful brațului, la 89,5 mm înălțime și 45,3 mm de pivot. Cabina stă pe o placă turnantă, rotită cu 45°. 12 piese.');
+  // o rotire în afara marginilor se întoarce în ele (0–359)
+  await page.locator('#at-cg-rotire').fill('400');
+  await page.locator('#at-cg-rotire').press('Enter');
+  await expect(page.locator('#at-cg-rotire')).toHaveValue('359');
+  // pe șenile (8 × 6), un stâlp de 2 urcă la 3 când cabina devine rotitoare și nu mai coboară sub 3
+  await page.locator('#at-cg-fel').selectOption('senile');
+  await page.locator('#at-cg-lung').selectOption('8');
+  await page.locator('#at-cg-inalt').fill('2');
+  await page.locator('#at-cg-inalt').press('Enter');
+  await expect(page.locator('#at-cg-inalt')).toHaveValue('2');
+  await page.locator('#at-cg-cabina').selectOption('rotitoare');
+  await expect(page.locator('#at-cg-inalt')).toHaveValue('3');
+  await page.locator('#at-cg-inalt').fill('2');
+  await page.locator('#at-cg-inalt').press('Enter');
+  await expect(page.locator('#at-cg-inalt')).toHaveValue('3');
+  // stâlpul de 4, rotirea 90°: pivotul, la 67,2 + 6,4 = 73,6 de sol; vârful, la 112,46 + 6,4 = 118,9; 58 + 2 piese
+  await page.locator('#at-cg-inalt').fill('4');
+  await page.locator('#at-cg-inalt').press('Enter');
+  await page.locator('#at-cg-rotire').fill('90');
+  await page.locator('#at-cg-rotire').press('Enter');
+  await expect(text(page)).toHaveText('Șenilele au câte 18 zale, pe pinioane de 10 dinți, cu axele la 48 mm. Pivotul, la 73,6 mm de sol; vârful brațului, la 118,9 mm înălțime și 45,3 mm de pivot. Cabina stă pe o placă turnantă, rotită cu 90°. 60 de piese.');
+  await expect(page.locator('[data-avert-gata]')).toHaveCount(0);
+  await page.locator('#at-cg-fa').click();
+  await expect(optiuni(page)).toHaveText(['Construcția 1', 'Macara pe șenile']);
+  await expect(verificare(page)).toHaveText(BINE, { timeout: 30_000 });
+  const cuCabina = [...RANDURI_SENILE];
+  cuCabina.splice(6, 0, ['Placă turnantă 2×2, baza', 1], ['Placă turnantă 2×2, partea de sus', 1]);
+  expect(await randuri(page)).toEqual(cuCabina);
+  // înapoi la cabina fixă: rotirea se oprește (își ține valoarea), iar textul e cel fix
+  await page.locator('#at-cg-cabina').selectOption('fixa');
+  await expect(page.locator('#at-cg-rotire')).toBeDisabled();
+  await expect(page.locator('#at-cg-rotire')).toHaveValue('90');
+  await expect(text(page)).toHaveText('Șenilele au câte 18 zale, pe pinioane de 10 dinți, cu axele la 48 mm. Pivotul, la 67,2 mm de sol; vârful brațului, la 112,5 mm înălțime și 45,3 mm în spatele pivotului. 58 de piese.');
 });
 
 test('ventilatorul (ADR 0341): din panou, Ø40 și grinda de 7; din editor, „Fă-l în model” îl pune cu valorile lui, prins și verificat', async ({ page }) => {

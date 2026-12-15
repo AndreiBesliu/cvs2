@@ -29,7 +29,9 @@ export type ReliefPeFoaie = {
 
 /** Cheia desenului unui relief: grila și straturile (modul, vizibilitatea, harta), în ordine. */
 export function cheieDesen(f: FormaRelief): string {
-  return JSON.stringify([f.nx, f.ny, f.celula, f.straturi.map((s) => [s.mod, s.vizibil, s.dale])]);
+  const grila = [f.nx, f.ny, f.celula, f.straturi.map((s) => [s.mod, s.vizibil, s.dale])];
+  // O felie (ADR 0394 §4, felia 21.C↑c-3) se desenează pe fereastra ei: altă felie, alt desen.
+  return JSON.stringify(f.felie ? [...grila, [f.felie.jos, f.felie.sus]] : grila);
 }
 
 /**
@@ -65,6 +67,16 @@ export function pragFinisare(doc: Document, piesa: string, nod: string): number 
     if (p !== null && (prag === null || p < prag)) prag = p;
   }
   return prag;
+}
+
+/**
+ * Planul zero al reliefului (ADR 0310 §6): al finisărilor elementului `nod`, altfel al degroșărilor lui (lucrarea le cere egale);
+ * lipsă: vârful compusului la fața plăcii.
+ */
+export function planZeroRelief(doc: Document, piesa: string, nod: string): number | undefined {
+  const operatii = (doc.piese.find((p) => p.id === piesa)?.operatii ?? []).filter((o) => o.noduri.includes(nod));
+  const o = operatii.find((x) => x.tip === 'finisare') ?? operatii.find((x) => x.tip === 'degrosare');
+  return o?.tip === 'finisare' ? o.finisare?.planZero : o?.degrosare?.planZero;
 }
 
 /** Separă cheia desenului de harta din cheia imaginii (JSON nu scrie niciodată caracterul 0). */

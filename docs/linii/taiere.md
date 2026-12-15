@@ -221,3 +221,15 @@ fac). **Capcane noi:** (1) modelul pe hârtie al unui profil pe exterior nu e �
 freza lasă racordul ei; (2) proba unei plăci ia cotele din fișă, nu din generator, altfel o otravă în document schimbă și
 modelul; (3) pe contururi închise, latura nu ține de orientarea conturului (`offsetInchis` normalizează), deci `oglindit` din
 `job.ts` contează doar pe căile deschise.
+
+**07–12.12: anvelopa (ADR 0184), pe `wip/10.3p-legare`.** 10.6↑a (vectorii între două ghiduri, în workerul CAM; oracolul
+independent `test/oracles/anvelopa.ts`), 10.6↑a-2 (ghidul de jos după media lui y pe lungime; `ghid-x`; ghidurile nu se
+desprind), 10.6↑b (textul ales singur rămâne text: câmpul `anvelopa` al blocului, scris pe firul principal, în
+`model/anvelopaText.ts`, fiindcă valibot în worker ar fi +4,1 kB), 10.6↑a-3 (oracolul pe lungime, numărul surorilor), toate în
+`main` (unirile 165, 169). 10.6↑b-2 (un contur sărit face textul vectori). 10.6↑c (anvelopa pe relief) **nu**, după decizia
+owner-ului. **Capcane:** (1) o probă a ghidului de jos cere ghiduri apropiate, de feluri diferite (cu ghidurile depărtate,
+orice regulă trece); (2) proba „Desprinde” se citește pe ce vede omul (numărul din întrebare), nu pe documentul de calcul;
+(3) după o mutare de cod, otrăvurile vechi ies VOID: se mută, nu se scot; (4) un lot de otrăvuri oprit la jumătate lasă otrava
+în clonă: `git checkout` pe fișier înainte de rularea următoare.
+**Ce rămâne liniei:** nicio felie fără o întrebare a owner-ului sau fără schemă nouă (rândurile pragului ale etapei 10 ținute
+de linie sunt făcute; întrebările ADR 0184 hotărâte pe 12.12, „mergem cu recomandarile tale si la cele vechi”: rămâne ce e implementat; anvelopa „vie”, 2c, sau altă ghidare, 3c, ar fi o felie nouă, cu un ADR nou, la cererea owner-ului). Pe 14.12, la cuvântul sesiunii principale, ADR 0185 propus (anvelopa „Pe normală”, felia 10.6↑d), fără cod: patru întrebări la owner, recomandat 1a–4a. Tot pe 14.12, owner-ul, în sesiunea liniei: „mergi cu recomandarea 1a–4a, scrie codul pe normală”; felia 10.6↑d gata (ADR 0185, „Implementarea”).

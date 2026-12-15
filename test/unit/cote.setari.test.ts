@@ -18,11 +18,11 @@ test('implicitele, din tabelul ADR 0330 §6', () => {
     cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
     linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
     raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
-    comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
+    comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false },
     lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
     masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
-    export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
-    raport: { cuCote: false },
+    export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false, note: 'text' },
+    raport: { cuCote: false, cuNote: false },
   });
   assert.deepEqual(citesteSetariCote(null), SETARI_IMPLICITE);
   assert.deepEqual(citesteSetariCote('nu e JSON'), SETARI_IMPLICITE);
@@ -34,15 +34,21 @@ test('citite înapoi exact, cu versiunea în text', () => {
     cifre: { unitate: 'inch', zecimale: 4, zerouri: 'pastrate', pas: 0.25, separator: 'punct', cuUnitate: true, inaltime: 5, ecran: 20, loc: 'in-linie', fractie: 64 },
     linii: { capete: 'oblica', marime: 3, extensii: false, gol: 0, depasire: 5, distanta: 25 },
     raza: { prefixR: 'r=', prefixD: '', unghiuri: 'gms', zecimaleUnghi: 0, linia: 'afara' },
-    comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800' },
+    comportament: { legate: false, pornire: 'ultimul', dupa: 'selectie', pePanza: false, vecine: 'ascunse', pragCifre: 0, culoare: '#ff8800', note: true, gauri: true, alege: true },
     lipire: { felurile: { varf: true, mijloc: false, centru: true, cadran: false, cutie: true, foaie: false, grila: true }, toleranta: 12.5, contur: 'mereu' },
     masurare: { distanta: true, delta: false, unghi: true, cursor: false, bara: true, vii: false, pragVii: 120 },
-    export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text' },
-    raport: { cuCote: true },
+    export: { cuCote: true, strat: 'Cote-2_A', culoare: '#123abc', grosime: 0.05, dxf: 'linii', cifre: 'text', cuNote: true, note: 'trasaturi' },
+    raport: { cuCote: true, cuNote: true },
   };
   const text = textSetariCote(s);
   assert.equal((JSON.parse(text) as { v: number }).v, 1);
   assert.deepEqual(citesteSetariCote(text), s);
+});
+
+test('notele în export: text implicit, trăsături la alegere, orice altceva ia implicitul (felia 10.4↑z-8)', () => {
+  assert.equal(citesteSetariCote(null).export.note, 'text');
+  assert.equal(citesteSetariCote(JSON.stringify({ export: { note: 'trasaturi' } })).export.note, 'trasaturi');
+  assert.equal(citesteSetariCote(JSON.stringify({ export: { note: 'linii' } })).export.note, 'text');
 });
 
 test('un câmp greșit ia implicitul lui; celelalte rămân', () => {
@@ -52,7 +58,7 @@ test('un câmp greșit ia implicitul lui; celelalte rămân', () => {
     lipire: { felurile: { varf: false, mijloc: 1 }, toleranta: 3, contur: 'uneori' },
     masurare: { distanta: false, cursor: null, pragVii: 5 },
   }));
-  assert.deepEqual(r.comportament, { legate: true, pornire: 'automata', dupa: 'selectie', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null });
+  assert.deepEqual(r.comportament, { legate: true, pornire: 'automata', dupa: 'selectie', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false });
   assert.equal(r.lipire.felurile.varf, false);
   assert.equal(r.lipire.felurile.mijloc, true);
   assert.equal(r.lipire.toleranta, 8, 'sub 4 px: implicitul');
@@ -253,7 +259,7 @@ test('exportul (c-1): numele stratului, culoarea, grosimea; fiecare greșeală l
   // Felul cotelor în DXF și al cifrelor (c-2): implicit cotele ca DIMENSION, cifrele ca trăsături; o setare din c-1, fără ele, le ia.
   assert.equal(SETARI_IMPLICITE.export.dxf, 'dimension');
   assert.equal(SETARI_IMPLICITE.export.cifre, 'trasaturi');
-  assert.deepEqual(r({ cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2 }), { cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2, dxf: 'dimension', cifre: 'trasaturi' });
+  assert.deepEqual(r({ cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2 }), { cuCote: true, strat: 'X', culoare: '#000000', grosime: 0.2, dxf: 'dimension', cifre: 'trasaturi', cuNote: false, note: 'text' });
   assert.equal(r({ grosime: 1 }).grosime, 1);
   assert.equal(r({ grosime: 1.01 }).grosime, 0.1, 'peste 1 mm');
   assert.equal(r({ grosime: 0.05 }).grosime, 0.05);
@@ -266,13 +272,14 @@ test('exportul (c-1): numele stratului, culoarea, grosimea; fiecare greșeală l
 
 test('raportul foilor (d-3): implicitul bifei „Cu cotele”, oprit; o valoare greșită, la implicit; o setare de dinainte îl ia', () => {
   const r = (x: unknown): SetariCote['raport'] => citesteSetariCote(JSON.stringify({ raport: x })).raport;
-  assert.deepEqual(SETARI_IMPLICITE.raport, { cuCote: false });
-  assert.deepEqual(r({ cuCote: true }), { cuCote: true });
-  assert.deepEqual(r({ cuCote: 'da' }), { cuCote: false });
-  assert.deepEqual(r(null), { cuCote: false });
+  assert.deepEqual(SETARI_IMPLICITE.raport, { cuCote: false, cuNote: false });
+  assert.deepEqual(r({ cuCote: true }), { cuCote: true, cuNote: false });
+  assert.deepEqual(r({ cuNote: true }), { cuCote: false, cuNote: true }, 'notele operațiilor (z-5)');
+  assert.deepEqual(r({ cuCote: 'da', cuNote: 1 }), { cuCote: false, cuNote: false });
+  assert.deepEqual(r(null), { cuCote: false, cuNote: false });
   // Setările ținute înainte de d-3 n-au grupul: raportul pornește fără cote, iar restul rămâne cum era.
   const vechi = citesteSetariCote(JSON.stringify({ v: 1, export: { cuCote: true } }));
-  assert.deepEqual(vechi.raport, { cuCote: false });
+  assert.deepEqual(vechi.raport, { cuCote: false, cuNote: false });
   assert.equal(vechi.export.cuCote, true);
 });
 
@@ -280,4 +287,11 @@ test('straturile rezervate sunt chiar ale exportului (fără COTE), plus stratul
   // Fără COTE și fără straturile laserului (ADR 0390): exportul laserului nu scrie cote.
   assert.deepEqual([...STRATURI_REZERVATE].sort(), ['0', ...STRATURI.filter((s) => s !== 'COTE' && s !== 'GRAVARE' && s !== 'MARCARE' && s !== 'TAIERE')].sort());
   assert.ok(STRATURI.includes('COTE'));
+});
+
+test('citite din browser, cu valorile implicite: fiecare grup e „la implicit” (cheile în ordinea implicitelor)', () => {
+  for (const text of [null, '{}', JSON.stringify({ v: 1 }), JSON.stringify(SETARI_IMPLICITE)]) {
+    const s = citesteSetariCote(text);
+    for (const g of GRUPURI_COTE) assert.ok(eImplicit(s, g), `${g}, din ${text}`);
+  }
 });

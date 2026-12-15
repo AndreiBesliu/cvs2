@@ -1,6 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { rolRelief3d } from './ajutor-relief.ts';
+import { documentSalvat } from './ajutor-document.ts';
+import { abatere, amestec, culoarePlansa } from './ajutor-panza.ts';
+import { incarca } from '../../src/model/incarcare.ts';
+import { elementeFoaie } from '../../src/model/lume.ts';
+import { CULOARE_PESTE } from '../../src/relief/analiza.ts';
+import { CULOARE_ASCUNS } from '../../src/app/inaccesibileCulori.ts';
+import { OPACITATE_INACCESIBIL } from '../../src/app/inaccesibilPlansa.ts';
 
 /**
  * „Unde nu ajunge freza” în vederea 3D (ADR 0393 §4, felia 21.B↑c), în Edge, cu WebGL2. Modelul, scris aici ca STL binar
@@ -210,5 +217,90 @@ test('pornit, modelul arată inelul de sub pălărie violet și lemnul de lâng�
 
   // Analiza nu intră în program (ADR 0393 §4): același G-code, octet cu octet, cu ea pornită sau oprită.
   expect(await exporta(page)).toBe(doua);
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+/** Punctul (u, v) al modelului (mm, din colțul lui stânga-jos), pe foaie. */
+async function peFoaieModel(page: Page): Promise<(u: number, v: number) => readonly [number, number]> {
+  const d = incarca(JSON.parse(await documentSalvat(page, 1)));
+  if (!d.ok) throw new Error(d.motiv);
+  const el = elementeFoaie(d.doc, 0).find((e) => e.forma.tip === 'model');
+  if (!el) throw new Error('modelul');
+  const M = el.matrice;
+  return (u, v) => [M.a * u + M.c * v + M.e, M.b * u + M.d * v + M.f];
+}
+
+test('pe planșă (felia 21.B↑e): același comutator, din panou; inelul violet și lemnul de lângă pereți roșu, peste imaginea modelului', async ({ page }) => {
+  // Importul, rolul, desenul umbrit, câmpul și cele două calcule în workere: ~25 s singură, mai mult pe un runner încărcat.
+  test.setTimeout(120_000);
+  await pregateste(page);
+  const pe = await peFoaieModel(page);
+  const [xi, yi] = pe(53, 20), [xl, yl] = pe(15, 2), [xb, yb] = pe(15, 20), [xa, ya] = pe(90, 20);
+  // Întâi imaginea umbrită a modelului (pe pălărie, alta decât foaia de lângă model): ea e culoarea de dedesubt.
+  await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), await culoarePlansa(page, xa, ya)), { timeout: 30_000 }).toBeGreaterThan(20);
+  const subI = await culoarePlansa(page, xi, yi), subL = await culoarePlansa(page, xl, yl), subB = await culoarePlansa(page, xb, yb);
+  const bifa = page.getByTestId('prop-model').locator('[data-camp="inaccesibil"]');
+  await expect(bifa).not.toBeChecked();
+
+  await bifa.check();
+  await expect(bifa).toBeChecked();
+  // Inelul de sub pălărie (ascuns de sus): violet, la 70 % peste umbrire; lemnul din fața blocului: roșu; vârful blocului, la fel.
+  await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), amestec(CULOARE_ASCUNS, subI, OPACITATE_INACCESIBIL)), { timeout: 60_000 })
+    .toBeLessThan(6);
+  expect(abatere(await culoarePlansa(page, xl, yl), amestec(CULOARE_PESTE, subL, OPACITATE_INACCESIBIL)), 'lemnul din fața blocului').toBeLessThan(6);
+  expect(abatere(await culoarePlansa(page, xb, yb), subB), 'vârful blocului, neschimbat').toBeLessThan(4);
+
+  // Același comutator ca pe banda vederii 3D.
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+  await expect(page.locator('[data-3d="inaccesibil"]')).toHaveAttribute('aria-pressed', 'true');
+  await panza3d(page).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('vedere-3d')).toHaveCount(0);
+
+  // Oprit: planșa e cum era.
+  await bifa.uncheck();
+  await expect.poll(async () => abatere(await culoarePlansa(page, xi, yi), subI), { timeout: 10_000 }).toBeLessThan(4);
+  expect(abatere(await culoarePlansa(page, xl, yl), subL)).toBeLessThan(4);
+});
+
+test('pe felii (felia 21.C↑c-4): ascunsul din fereastra fiecărei felii (inelul pălăriei: 3 mm pe [0, 7], 5 mm pe [7, 14])', async ({ page }) => {
+  // Importul, rolul, tăierea în două felii, apoi vederea 3D a fiecărei felii, cu câmpul și cele două calcule în workere.
+  test.setTimeout(150_000);
+  await pregateste(page);
+  await page.getByTestId('prop-model').locator('[data-buton="felii"]').click();
+  const d = page.getByTestId('dialog-felii');
+  await d.locator('[data-camp="felii-fel-numar"]').check();
+  await d.locator('[data-camp="felii-numar"]').fill('2');
+  await expect(d.getByTestId('felii-plan')).toHaveText('2 felii: 7 / 7 mm.');
+  await d.locator('[data-buton="felii-taie"]').click();
+  await expect(d).toHaveCount(0);
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 0.00 la 7.00 mm');
+  // Pe hârtie: aerul de sub pălărie e de la 4 la 12, deci 3 mm în [0, 7] și 5 mm în [7, 14]; aria, inelul întreg (384 mm²).
+  // Prea îngustul e pe z′ al fiecărei felii (pereți de 3 mm pe prima, de 7 mm pe a doua): alt rest pe fiecare, nu cel ținut al primei.
+  const ingust: number[] = [];
+  const vede = async (volum: string): Promise<void> => {
+    await page.locator('[data-editare="vedere-3d"]').click();
+    await expect(panza3d(page)).toHaveAttribute('data-stare', 'gata', { timeout: 30_000 });
+    const buton = page.locator('[data-3d="inaccesibil"]');
+    if (await buton.getAttribute('aria-pressed') !== 'true') await buton.click();
+    const cip = page.getByTestId('stare-3d-inacc');
+    await expect(cip).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+    await expect(cip).toHaveAttribute('data-aria-ascunsa', '384');
+    await expect(cip).toHaveAttribute('data-volum-ascuns', volum);
+    await expect(cip).toHaveAttribute('data-freze', '1');
+    ingust.push(Number(await cip.getAttribute('data-aria-ingusta')));
+    await panza3d(page).focus();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('vedere-3d')).toHaveCount(0);
+  };
+  await vede(String(384 * 3));
+  await page.locator('body').press('PageDown');
+  await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 7.00 la 14.00 mm');
+  await vede(String(384 * 5));
+  expect(ingust[0], `prea îngust: ${ingust.join(' / ')}`).toBeGreaterThan(0);
+  expect(ingust[1], `prea îngust: ${ingust.join(' / ')}`).toBeGreaterThan(0);
+  expect(ingust[1]).not.toBe(ingust[0]);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

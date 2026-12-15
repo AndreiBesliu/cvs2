@@ -112,6 +112,11 @@ const SchemaReteta = v.pipe(
   }),
   v.check((r) => r.contururi.reduce((n, c) => n + c.varfuri.length, 0) <= PLAFON.varfuriReteta, `o rețetă are cel mult ${PLAFON.varfuriReteta} de vârfuri`),
 );
+/** ADR 0394 §2 (v43): felia unui relief sau a unui model, 0 ≤ jos < sus ≤ latura. */
+const SchemaFelie = v.pipe(
+  v.looseObject({ jos: intre0(PLAFON.latura), sus: pozitiv(PLAFON.latura) }),
+  v.check((f) => f.jos < f.sus, 'felia are jos peste sus (sau egal)'),
+);
 const SchemaStratRelief = v.looseObject({
   id: Id, nume: Nume, mod: v.picklist(MODURI_RELIEF), vizibil: v.boolean(), dale: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
   reteta: v.optional(SchemaReteta),
@@ -127,6 +132,7 @@ const SchemaRelief = v.pipe(
       v.minLength(1, 'un relief are cel puțin un strat'),
       v.maxLength(STRATURI_RELIEF_MAXIM, `un relief are cel mult ${STRATURI_RELIEF_MAXIM} de straturi`),
     ),
+    felie: v.optional(SchemaFelie),
   }),
   v.check((f) => f.nx * f.celula <= PLAFON.latura && f.ny * f.celula <= PLAFON.latura, `relieful trece de ${PLAFON.latura} mm pe o latură`),
   v.check((f) => new Set(f.straturi.map((s) => s.id)).size === f.straturi.length, 'două straturi ale reliefului au același id'),
@@ -156,6 +162,7 @@ const SchemaModel = v.pipe(
     }),
     celula: v.pipe(v.number(), v.finite(), v.minValue(CELULA_RELIEF_MINIMA), v.maxValue(CELULA_RELIEF_MAXIMA)),
     marime: v.tuple([intre0(PLAFON.latura), intre0(PLAFON.latura), intre0(PLAFON.latura)]),
+    felie: v.optional(SchemaFelie),
   }),
   v.check((f) => [0, 1, 2].every((k) => f.cutie.min[k]! <= f.cutie.max[k]!), 'cutia modelului are un colț de jos peste cel de sus'),
   v.check((f) => Math.ceil(f.marime[0] / f.celula) <= LATURA_RELIEF_MAXIMA && Math.ceil(f.marime[1] / f.celula) <= LATURA_RELIEF_MAXIMA, `grila modelului trece de ${LATURA_RELIEF_MAXIMA} de celule pe o latură`),

@@ -17,6 +17,8 @@ import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { Document } from '../../src/model/document.ts';
 import type { Miscare, Program } from '../../src/ir/ir.ts';
 import { clExact, creastaPlan, IndexO, judecaTraseul, materialO, triunghiuriModel, type FrezaO, type PasO } from '../oracles/relief3d.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -49,7 +51,7 @@ const finisare = (v: Liber = {}): Liber => op({
 
 function doc(amprenta: string, operatii: readonly Liber[], o: { readonly matriceRelief?: Liber; readonly rotire?: number; readonly x?: number } = {}): Document {
   const d = {
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p',
       radacina: {
@@ -72,7 +74,7 @@ function doc(amprenta: string, operatii: readonly Liber[], o: { readonly matrice
 function pasiFinisare(p: Program): PasO[] {
   let x = 0, y = 0, z = p.zSigur, aici = false;
   const out: PasO[] = [{ x, y, z, rapida: true }];
-  for (const m of p.miscari) {
+  for (const m of desfaMiscari(p.miscari)) {
     if (m.tip === 'eticheta') { if (aici && !/finisarea reliefului/.test(m.text)) break; aici = /finisarea reliefului/.test(m.text); continue; }
     if (!aici || (m.tip !== 'rapida' && m.tip !== 'taiere')) continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
@@ -179,7 +181,7 @@ test('bifa „prin foaie” nu atinge finisarea (podeaua cât placa rămâne); u
   const jos = (r: ReturnType<typeof programDinDocument>): number => {
     if (!r.ok) assert.fail(r.motiv);
     let z = Infinity;
-    for (const m of r.program.miscari) if (m.tip === 'taiere' && m.la.Z !== undefined) z = Math.min(z, m.la.Z);
+    for (const m of desfaMiscari(r.program.miscari)) if (m.tip === 'taiere' && m.la.Z !== undefined) z = Math.min(z, m.la.Z);
     return z;
   };
   const dAdanc = doc(adanc.amprenta, [finisare({ adancime: 18 })]);
@@ -277,7 +279,7 @@ test('originea în centrul foii (28.8↑o): G-code-ul finisării, citit din cent
   const p = { origine: 'stanga-jos', z0: 'sus' } as const;
   const [ec, ej] = [await calculeazaExportul(d, { ...p, origine: 'centru' }, resurse), await calculeazaExportul(d, p, resurse)];
   if (!ec.ok || !ej.ok) assert.fail(`${ec.ok ? '' : ec.motiv} ${ej.ok ? '' : ej.motiv}`);
-  const tc = ec.fisiere[0]!.text, tj = ej.fisiere[0]!.text;
+  const tc = textProgram(ec.fisiere[0]!), tj = textProgram(ej.fisiere[0]!);
   assert.match(tc, /origine centru/);
   // Foaia de 200 × 150: centrul e (100, 75); mutat înapoi, fiecare poziție e cea din colț (rotunjirea la 0,001 mm).
   const c = dinGcode(tc, 100, 75), j = dinGcode(tj, 0, 0);

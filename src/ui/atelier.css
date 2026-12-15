@@ -33,10 +33,19 @@
   margin-left: 0;
 }
 
-/* Extensia barei, mai lată decât coloana din mijloc, trece pe mai multe rânduri în loc să intre sub panouri. */
+/*
+ * Extensia barei, mai lată decât coloana din mijloc, trece pe mai multe rânduri în loc să intre sub panouri. Cel mult 40rem
+ * (felia 3.Bf): grupurile ei se așază pe două rânduri aproape egale, iar insula e cât ele, nu cât toată coloana (înainte,
+ * al doilea rând avea câteva butoane și restul gol).
+ */
 :root .aplicatie[data-aranjament='atelier'] .extensie {
   flex-wrap: wrap;
-  max-width: 100%;
+  max-width: min(100%, 40rem);
+}
+
+/* Cu densitatea mare (ținte de 48 px), cele două rânduri cer 54rem; mai îngust de atât, extensia trece pe trei. */
+:root[data-densitate='mare'] .aplicatie[data-aranjament='atelier'] .extensie {
+  max-width: min(100%, 54rem);
 }
 
 :root .aplicatie[data-aranjament='atelier'] > .doc-dreapta {
@@ -399,6 +408,19 @@
  * Pe planșă (felia 28.1↑e, tabla „Navigarea” a schițelor): zoomul mare (+, − de 64 × 56 px și „Arată toată foaia”), jos, în
  * dreapta; Lipire și Grilă de 56 px, cu numele, sus, în stânga.
  */
+:root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+:root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button.principal > .eticheta {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
 :root .aplicatie[data-aranjament='atelier'] .pe-panza > [data-grup='zoom'] button {
   min-width: 64px;
   min-height: 56px;

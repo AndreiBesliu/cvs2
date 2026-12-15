@@ -15,6 +15,7 @@ import type { Operatie } from '../../src/model/document.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 /** Creasta lăsată în colțurile pe care freza dreaptă nu le atinge, c din ADR 0091 §2 (pe hârtie, nu din cod). */
@@ -85,8 +86,8 @@ async function suprafata(
   if (!r.ok) assert.fail(r.motiv);
   const fp = operatie['fundPlat'] as typeof FUND | undefined;
   const vD = (operatie['scula'] as { diametru: number }).diametru;
-  const scule: SculaOracol[] = r.program.text.includes(' M6') && fp ? [{ tip: 'plata', diametru: fp.scula.diametru }, { tip: 'v', diametru: vD, unghi }] : [{ tip: 'v', diametru: vD, unghi }];
-  const o = judecaPeScule(r.program.text, grila, scule);
+  const scule: SculaOracol[] = textProgram(r.program).includes(' M6') && fp ? [{ tip: 'plata', diametru: fp.scula.diametru }, { tip: 'v', diametru: vD, unghi }] : [{ tip: 'v', diametru: vD, unghi }];
+  const o = judecaPeScule(textProgram(r.program), grila, scule);
   const cot = 1 / Math.tan((unghi * Math.PI) / 360);
   let sub = 0, subDeparte = 0, peste = 0, afara = 0;
   for (let j = 0; j < o.ny; j++) {
@@ -104,7 +105,7 @@ async function suprafata(
     const i = Math.floor((x - grila.x0) / grila.celula), j = Math.floor((y - grila.y0) / grila.celula);
     return o.z[j * o.nx + i] ?? Number.NaN;
   };
-  return { sub, subDeparte, peste, afara, z: zLa, text: r.program.text, avertismente: r.avertismente };
+  return { sub, subDeparte, peste, afara, z: zLa, text: textProgram(r.program), avertismente: r.avertismente };
 }
 
 const dDr = (x0: number, y0: number, w: number, h: number) => (x: number, y: number): number | null =>
@@ -315,7 +316,7 @@ test('ușa v15: `fundPlat` = { scula ca a operației, pasLateral în (0, 50] } (
   const curat = doc(DR40, [faraFund], 14);
   const c = incarca(curat);
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 42 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 43 }, 'doar numărul');
 });
 
 // ── Ce scrie Exportă ─────────────────────────────────────────────────────────────────────────────────────────────────

@@ -15,6 +15,7 @@ import { CAZURI_DREAPTA, type CazDreapta, type FrezaPlataCaz } from '../oracles/
 import { cutieDesen, type PunctO } from '../oracles/incrustatie.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { documentDrept } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const TOL_JOC = 0.02, TOL_Z = 0.05, TOL_RAZA = 0.02;
@@ -57,7 +58,7 @@ async function potrivire(c: CazDreapta): Promise<{ readonly m: MasuraDreapta; re
   const r = await calculeazaExport(deschis(documentDrept(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
   assert.equal(r.dopuri.length, 1, `${c.id}: un singur dop`);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   const m = masoaraPotrivireaDreapta(
     { text: locas, scule: scule(locas, c.locas) }, { text: dop, scule: scule(dop, frezeDopului(c)) }, c.desen,
     { D: c.D, h: inaltimeDop(c), dop: c.dop, margine: c.margine, celula: CELULA },
@@ -133,7 +134,7 @@ test('controlul negativ: un dop cu vârfuri ascuțite (desenul micșorat cu c, c
   const bun = await calculeazaExport(deschis(documentDrept(c)), { origine: 'stanga-jos', z0: 'sus' });
   if (!bun.ok) assert.fail(bun.motiv);
   const masura = masoaraPotrivireaDreapta(
-    { text: bun.program.text, scule: scule(bun.program.text, c.locas) }, { text: r.program.text, scule: scule(r.program.text, c.locas) }, c.desen,
+    { text: textProgram(bun.program), scule: scule(textProgram(bun.program), c.locas) }, { text: textProgram(r.program), scule: scule(textProgram(r.program), c.locas) }, c.desen,
     { D: c.D, h, dop: 'ridicat', margine: m, celula: CELULA },
   );
   assert.ok(masura.interferenta > 0, `dopul cu vârfuri ascuțite trece drept potrivit: ${JSON.stringify(masura.joc)}, interferența ${masura.interferenta} din ${masura.nDop}`);

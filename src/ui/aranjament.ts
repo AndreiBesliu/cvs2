@@ -65,8 +65,11 @@ export type Aspect = (typeof ASPECTE)[number];
 
 export type Unealta = { readonly actiune: string; readonly aspect?: Aspect };
 export type Intrare = Unealta | { readonly control: IdControl } | { readonly cip: IdCip };
-/** Un grup de intrări. În bara de sus, grupurile sunt despărțite de o linie subțire. */
-export type Grup = { readonly id: string; readonly intrari: readonly Intrare[] };
+/**
+ * Un grup de intrări. În bara de sus, grupurile sunt despărțite de o linie subțire. `ocolit` (doar pe planșă, felia 28.1↑f):
+ * potrivirea foii („Arată toată foaia”, prima vedere) o așază, cu riglele ei, pe lângă grup, nu sub el.
+ */
+export type Grup = { readonly id: string; readonly intrari: readonly Intrare[]; readonly ocolit?: true };
 
 /**
  * Zonele cu bare: meniul global (sus de tot, în toate ferestrele, ADR 0132), sus (bara de acțiuni a Proiectării), unelte (sus
@@ -88,6 +91,14 @@ export type IdDoc = (typeof DOCURI)[number];
 export const TAIERI = ['lista', 'butoane'] as const;
 export type Taierea = (typeof TAIERI)[number];
 
+/**
+ * Regiunile prin care trece F6 (Shift + F6 înapoi; ADR 0250, ideile turei a noua, felia 28.1↑g): fiecare e un element cu
+ * `data-f6` în carcasă, iar `desen` e focusul pe pagină (unde ascultă tastele editării). `fereastra` e fereastra deschisă
+ * peste Proiectare (Mașina, Imprimanta, o extensie). O regiune care nu se vede, e inertă sau n-are nimic de apăsat se sare.
+ */
+export const REGIUNI = ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'] as const;
+export type IdRegiune = (typeof REGIUNI)[number];
+
 export type Aranjament = {
   readonly id: string;
   readonly zone: { readonly [Z in IdZona]: readonly Grup[] };
@@ -95,6 +106,8 @@ export type Aranjament = {
   /** Ferestrele, în ordinea filelor lor; prima se deschide când browserul nu ține alta (ADR 0132 §2). */
   readonly ferestre: readonly IdFereastra[];
   readonly taierea: Taierea;
+  /** Drumul lui F6 prin regiuni (felia 28.1↑g): fiecare zonă cu ceva în ea, o singură dată. */
+  readonly regiuni: readonly IdRegiune[];
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -151,14 +164,18 @@ export const ARANJAMENT_MODERN: Aranjament = {
       { id: 'stare', intrari: [{ cip: 'foaia' }, { cip: 'selectie' }, { cip: 'avertisment' }, { cip: 'proiect' }, { cip: 'config' }, { cip: 'actualizare' }] },
       // „Arată traseul” (ADR 0038 §2) stă cu vederea, lângă „Arată toată foaia”: în bara de sus ar lăți insula uneltelor
       // peste bara principală pe ecranele de laptop. „Toate foile pe pânză” (ADR 0210 §1), lângă ele, doar cu mai multe foi.
-      { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { cip: 'jurnal' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }, { actiune: 'vedere.potriveste' }] },
+      { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { cip: 'jurnal' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }] },
     ],
-    // Insula zoomului din colțul planșei e a feliei 28.5↑ (ADR 0250, ideile turei a zecea); azi, zoomul e jos și pe rotiță.
-    panza: [],
+    // Insula zoomului (ADR 0250, felia 28.5↑; răspunsul owner-ului din 14.12): aceleași trei butoane ca în Atelier, mai mici
+    // (un rând, doar iconițe), în colțul din dreapta-jos al planșei. „Arată toată foaia” a trecut aici din bara de jos. Ca în
+    // Atelier, foaia potrivită nu-l ocolește (alegerea owner-ului din 12.12 pentru zoomul Atelierului): ocolit, foaia ar ieși
+    // cu ~15 % mai mică în prima vedere, ca să nu acopere ~2 % din colțul ei.
+    panza: [{ id: 'zoom', intrari: [{ actiune: 'vedere.mareste' }, { actiune: 'vedere.micsoreaza' }, { actiune: 'vedere.potriveste', aspect: 'principal' }] }],
   },
   docuri: { stanga: ['lista'], dreapta: ['proprietati'] },
   ferestre: ['proiectare', 'masina', 'imprimanta'],
   taierea: 'lista',
+  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'],
 };
 
 /** Cheia unei intrări într-o zonă: o acțiune, un control sau un cip apar cel mult o dată pe zonă (și ca cheie React). */
@@ -223,5 +240,18 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
   const cuFile = ZONE.some((z) => a.zone[z].some((g) => g.intrari.some((x) => 'control' in x && x.control === 'ferestre')));
   if (ferestre.size > 1 && !cuFile) probleme.push('ferestrele n-au file: controlul „ferestre” nu e în nicio zonă');
   if (!cunoscut(TAIERI, a.taierea)) probleme.push(`tăierea „${String(a.taierea)}” nu există`);
+  // Drumul lui F6 (felia 28.1↑g): regiuni cunoscute, fiecare o dată; meniul și desenul mereu; orice zonă cu grupuri, orice
+  // doc cu panouri, fereastra (cu mai multe ferestre) și extensia barei (o umple modulul editării).
+  const pe = new Set<string>();
+  for (const r of a.regiuni) {
+    if (!cunoscut(REGIUNI, r)) probleme.push(`drumul lui F6: regiunea „${r}” nu există`);
+    else if (pe.has(r)) probleme.push(`drumul lui F6: regiunea „${r}” apare de două ori`);
+    pe.add(r);
+  }
+  const cerute: string[] = ['meniu', 'desen', 'extensie'];
+  for (const z of ['sus', 'unelte', 'panza', 'selectie', 'jos'] as const) if (a.zone[z].length > 0) cerute.push(z);
+  for (const d of DOCURI) if (a.docuri[d].length > 0) cerute.push(d);
+  if (a.ferestre.length > 1) cerute.push('fereastra');
+  for (const r of cerute) if (!pe.has(r)) probleme.push(`drumul lui F6: lipsește regiunea „${r}”`);
   return probleme;
 }

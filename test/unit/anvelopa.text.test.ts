@@ -112,6 +112,25 @@ test('un text întors, unul oglindit sau unul ales cu altă formă devine vector
   assert.equal(blocText(piesa(cuAlta, 't').radacina), null);
 });
 
+test('un contur pe care conversia l-a sărit (rămas drept) face textul vectori (ADR 0184 §3, felia 10.6↑b-2)', () => {
+  // Conversia sare pe tăcute un contur pe care nu-l poate deforma; aici, forțat: litera a doua rămâne cum era.
+  const puse = [textPus('AB', 300, 300), jos(), sus()];
+  const d = documentDin(puse);
+  const cerere = { alese: puse.map((p) => p.instanta.id), toleranta: TOL, ghidare: 'lungime' as const };
+  const r = converteste(d, { fel: 'anvelopa', ...cerere });
+  assert.ok(r.ok, r.ok ? '' : r.motiv);
+  const vechi = piesa(d, 't').radacina, nou = r.piese.find((p) => p.id === 't');
+  assert.ok(vechi.tip === 'grup' && nou && nou.radacina.tip === 'grup' && nou.radacina.copii.length >= 2);
+  const copii = nou.radacina.copii.map((c, i) => (i === 1 ? vechi.copii[1]! : c));
+  const sarit: Piesa = { ...nou, radacina: { ...nou.radacina, copii } };
+  const piese = cuTextInAnvelopa(d, cerere, r.piese.map((p) => (p.id === 't' ? sarit : p)), d.foi[0]?.id ?? '');
+  const dupa = aplica(d, piese, 'un contur sărit');
+  assert.equal(blocText(piesa(dupa, 't').radacina), null, 'textul devine vectori, nu text cu o literă dreaptă');
+  // Fără conturul sărit, același text rămâne text.
+  const tot = aplica(d, cuTextInAnvelopa(d, cerere, r.piese, d.foi[0]?.id ?? ''), 'fără contur sărit');
+  assert.ok(blocText(piesa(tot, 't').radacina)?.anvelopa);
+});
+
 test('un text deja în anvelopă, deformat din nou, devine vectori (anvelopele nu se compun)', () => {
   const { dupa } = deformeaza([textPus('AB', 300, 300), jos(), sus()]);
   const din: Pusa = { piesa: piesa(dupa, 't'), instanta: dupa.foi[0]!.instante.find((i) => i.id === 't')! };

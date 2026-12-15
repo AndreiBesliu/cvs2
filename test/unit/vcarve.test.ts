@@ -20,6 +20,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { taieturiFoaie } from '../../src/model/lume.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const REGIM = { avans: 1000, avansPlonjare: 300, zSigur: 5 };
 const P = (c: readonly Contur[], x: Partial<ParametriVcarve> = {}): ParametriVcarve => ({
@@ -333,7 +334,7 @@ async function suprafata(c: Caz, extra: Op = {}): Promise<{ sub: number; peste: 
   const r = await calculeazaExport(d, { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
   const scula: SculaOracol = { tip: 'v', diametru: 20, unghi: c.unghi };
-  const o = judeca(r.program.text, c.grila, scula);
+  const o = judeca(textProgram(r.program), c.grila, scula);
   const cot = 1 / Math.tan((c.unghi * Math.PI) / 360);
   let sub = 0, peste = 0, afara = 0, pereti = 0;
   const wD = c.adancime / cot;
@@ -421,7 +422,7 @@ test('ușa v14: forma frezei e `{ tip: "v", unghi ∈ [1, 179] }` (câmpurile ne
   const curat = doc(dr, [{ ...vcarve(['a']), tip: 'profil', scula: { numar: 1, nume: 'freza plata', diametru: 6 } }], 0, 0, 13);
   const c = incarca(curat);
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 42 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 43 }, 'doar numărul');
 });
 
 test('ce scrie Exportă (ADR 0090): V-carve-ul cu latura interior și nimic din profil; forma frezei, cu numele după ea doar când se schimbă', () => {

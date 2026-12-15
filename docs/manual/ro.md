@@ -18,8 +18,10 @@ celelalte doar iconița.
   **Exportă**;
 - **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul și vederea 3D;
 - în stânga, panoul **Pe foaie**: formele foii, cu piesa și operațiile fiecăreia; în dreapta, panoul **Proprietăți**;
-- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori, „Arată
-  traseul” și „Arată toată foaia”.
+- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori și „Arată
+  traseul”;
+- pe planșă, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**, doar cu
+  iconițele (numele, în sfatul fiecăruia).
 
 Fiecare panou se strânge și se deschide din butonul din colțul lui („Panoul listei”, „Panoul de proprietăți”). Butonul
 „Tema” trece prin temele luminoasă, întunecată și după sistem.
@@ -67,8 +69,8 @@ aceeași fereastră, înainte de **Păstrează**.
 - **Uneltele de desen** stau într-o coloană, în stânga, cu numele la vedere și cu tasta fiecăreia (Selecție `V`,
   Dreptunghi `R`…).
 - **Pe planșă**: **Lipire** și **Grilă**, cu numele, în colțul de sus, din stânga (cu pasul grilei lângă ele, cât e
-  pornită); zoomul, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**. Cu două
-  degete muți și apropii planșa.
+  pornită); zoomul, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**. Foaia
+  încadrată stă, cu riglele ei, pe lângă Lipire și Grilă, nu sub ele. Cu două degete muți și apropii planșa.
 - **Bara de sus** are Anulează și Reface cu numele lor, apoi **Importă** și **Exportă**. Extensia
   barei (alinierea, oglindirea, copierea, offsetul, booleanul, 3D) stă dedesubt, pe mai multe rânduri când nu încape.
 - **Panourile** stau împreună, în dreapta: **Proprietăți** sus, **Pe foaie** dedesubt.
@@ -87,10 +89,10 @@ paletă și în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
 
-- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și, în
-  [Atelier](#atelier), butoanele **+** și **−** din colțul planșei) schimbă zoomul cu un pas, în jurul
+- **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și
+  butoanele **+** și **−** din colțul de jos, din dreapta al planșei; în [Atelier](#atelier), mai mari) schimbă zoomul cu un pas, în jurul
   mijlocului zonei libere dintre panouri.
 - **Deplasare**: tragi cu butonul din mijloc, sau ții Space și tragi.
 - **Două degete** (pe tabletă sau pe un ecran tactil): mută planșa și, depărtate sau apropiate, o măresc sau o micșorează.
@@ -102,7 +104,9 @@ deplasare și la zoom se mută odată cu foaia, și pe sub bare și panouri. Dac
 
 **Ghidajele foii** se fac trăgând dintr-o riglă: din cea de sus iese un
 ghidaj orizontal, din cea din stânga unul vertical. Un ghidaj se mută trăgându-l și se șterge lăsându-l înapoi pe riglă;
-cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul.
+cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
+cât foaia are ghidaje) le ascunde doar pe ecran: rămân în proiect, dar nu se mai văd și nu se mai lipește nimic de ele.
+Alegerea se ține în browser, pe proiect; un ghidaj nou tras din riglă le arată din nou.
 
 **Grilă**: butonul cu grila din bara de sus o arată pe foaie; pasul ei (între 0,1 și 1000 mm) se scrie în câmpul de lângă.
 
@@ -502,6 +506,8 @@ Dreptunghiul merge și cu unealta Transformare, în afara mânerelor.
 - **Duplică** (`Ctrl+D`): o copie alături (20 mm la dreapta și 20 mm mai jos), selectată.
 - **Șterge selecția** (`Delete`).
 - **Anulează** (`Ctrl+Z`) și **Reface** (`Ctrl+Y`, sau `Ctrl+Shift+Z`): fiecare schimbare a proiectului se poate anula.
+  După fiecare schimbare, jos, în mijlocul planșei, apare câteva secunde numele ei (de exemplu „Adaugă dreptunghi”), cu
+  **Anulează** lângă el.
 
 Lângă selecție apare bara ei, cu Duplică, Șterge și panoul de proprietăți.
 
@@ -559,7 +565,8 @@ importate) scalate pe o axă devin **curbe**, la cel mult 0,001 mm de arcul înt
 - **Colțuri: se scalează**: raza crește mereu cu forma; trasă pe o axă, colțurile devin sferturi de elipsă, din curbe (forma
   devine o cale).
 
-Un colț care nu mai încape în latura scalată (de exemplu R 10 într-o latură de 15 mm) se refuză, cu motivul. O formă **rotită
+Un colț care nu mai încape în latura scalată (de exemplu R 10 într-o latură de 15 mm) se refuză, cu motivul spus jos, în mijlocul
+pânzei. O formă **rotită
 oblic** (altfel decât cu 90°), trasă pe o axă, se scalează în axele foii prin geometrie, ca înclinarea: devine o cale (un
 dreptunghi rotit iese un paralelogram), arcele devin curbe, iar locul și rotirea ei rămân; eticheta spune „formele rotite
 oblic devin căi”. Rămâne refuzată, cu motivul, schimbarea unei piese folosite și de alte forme. În bara de jos, **rândul
@@ -624,7 +631,7 @@ cercuri. O curbă (desenată cu Pen sau importată) intră ca arce, la toleranț
 cu găuri rămâne o singură piesă: conturul cu profil exterior, găurile cu profil interior (ca la import). Dacă rezultatul are
 mai multe bucăți separate, fiecare e o formă nouă.
 
-Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus lângă butoane, dacă o formă e deschisă
+Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
 (o linie) sau are mai multe contururi (o piesă importată), dacă formele nu se ating (unirea și scăderea nu le-ar schimba), dacă
 nu au nimic în comun (intersecția) sau dacă din prima nu rămâne nimic (scăderea).
 
@@ -645,7 +652,8 @@ Formele închise și cele care nu sunt căi, printre cele alese, nu se ating.
   până o schimbi).
 - Calea legată ia locul primei căi (aceeași piesă, același nume, același sens); celelalte pleacă.
 
-Legarea se refuză, cu motivul spus lângă butoane, dacă nu e aleasă nicio cale deschisă, dacă golul e mai mare decât lasă
+Ce s-a legat (câte căi, câte închise) se spune câteva secunde jos, în mijlocul pânzei, cu **Anulează** alături. Legarea se
+refuză, cu motivul spus în același loc, dacă nu e aleasă nicio cale deschisă, dacă golul e mai mare decât lasă
 opțiunile, dacă **căile au operații diferite**, dacă o cale e într-o piesă cu mai multe forme și alta nu (degrupează întâi) sau
 dacă piesa e pusă de mai multe ori.
 
@@ -676,7 +684,7 @@ tăierii păstrează clasele (întâi interioarele, apoi liniile, la urmă exter
 contururi (degroșare și finisare) le taie, după degrupare, contur cu contur. După degrupare, alese sunt toate părțile, iar un
 singur `Ctrl+Z` le adună la loc.
 
-Degruparea se refuză, cu motivul spus lângă butoane (și la `Ctrl+Shift+G`), dacă un **V-carve** își sapă contururile împreună
+Degruparea se refuză, cu motivul spus jos, în mijlocul pânzei (și la `Ctrl+Shift+G`), dacă un **V-carve** își sapă contururile împreună
 (literele cu golurile lor: despărțite, golurile s-ar săpa și ele), dacă piesa e pusă de mai multe ori (întâi o desprinzi,
 vezi [Piesele puse de mai multe ori](#piese-legate)) sau dacă nicio formă aleasă nu e un grup.
 
@@ -695,7 +703,7 @@ locul primei forme alese în ordinea tăierii; dacă între formele alese erau a
 desface gruparea, cu fiecare formă la locul ei.
 
 Două texte (sau forme) cu câte un **V-carve** cu aceleași valori se grupează: freza le sapă într-un singur drum, iar fiecare
-literă iese la fel. Gruparea se refuză, cu motivul spus lângă butoane (și la `Ctrl+G`), dacă e aleasă o singură formă, dacă două
+literă iese la fel. Gruparea se refuză, cu motivul spus jos, în mijlocul pânzei (și la `Ctrl+G`), dacă e aleasă o singură formă, dacă două
 forme cu același V-carve se ating sau se suprapun (grupate, s-ar săpa ca o singură regiune, iar suprapunerea ar rămâne nesăpată).
 Cu o piesă pusă de mai multe ori printre cele alese, gruparea întreabă întâi: vezi [Piesele puse de mai multe
 ori](#piese-legate).
@@ -710,8 +718,9 @@ aleasă, clicul dreapta o alege întâi; pe gol, selecția rămâne. Un rând e 
 gruparea, cu cel puțin două; degruparea, cu un grup ales); un refuz își spune motivul în meniu. Cu mai multe foi, la capăt:
 **Mută pe** fiecare altă foaie și **Mută pe o foaie nouă** (vezi [Foile](#foile)).
 
-Săgețile trec între rânduri, `Enter` rulează rândul, `Esc` închide meniul; se închide și la un clic în afara lui, la rotiță sau
-după o comandă făcută. În vederea 3D, clicul dreapta nu deschide meniul.
+Meniul se deschide lângă clic și plutește peste bare și panouri, deci își arată toate rândurile; doar dacă e mai înalt decât
+fereastra, derulează. Săgețile trec între rânduri, `Enter` rulează rândul, `Esc` închide meniul; se închide și la un clic în
+afara lui, la rotiță sau după o comandă făcută. În vederea 3D, clicul dreapta nu deschide meniul.
 
 ## Nodurile
 %% capitol: noduri
@@ -752,7 +761,8 @@ mult 0,001 mm, cât toleranța de tăiere: forma nu se schimbă până n-o schim
 Nodurile se editează pe o singură formă, a cărei piesă nu e folosită și de alte forme. La o piesă cu mai multe contururi (un
 import, un boolean cu găuri), fiecare contur își arată nodurile și se editează separat. Un dreptunghi sau un cerc devine la
 prima schimbare o **cale** cu același contur (colțurile rotunjite rămân arce), iar câmpurile lui din panou nu mai apar. Fiecare schimbare se poate anula cu `Ctrl+Z`.
-Jos, un sfat spune ce se poate face sau de ce forma aleasă nu se poate edita.
+Jos, un sfat spune ce se poate face sau de ce forma aleasă nu se poate edita. Când o cerere pe nod nu se poate face (un nod
+prea puțin, capătul unei căi deschise), motivul se spune jos, în mijlocul pânzei.
 
 ## Alinierea
 %% capitol: aliniere
@@ -1060,12 +1070,13 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 
 ## Modelul 3D
 %% capitol: model3d
+%% acopera: document.taie-felii
 
 Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ** sau **3MF**) devine o formă 3D a
 piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
-Se taie ca un relief: în secțiunea **Tăierea**, rolul **Model 3D** (degroșarea, apoi finisarea; pe un relief se numește
-**Relief 3D**) sau doar finisarea.
+Se taie ca un relief: în secțiunea **Tăierea**, rolul **Relief 3D** (degroșarea, apoi finisarea), ca la un
+relief, sau doar finisarea.
 Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare celulă a preciziei), deci nu intră niciodată în
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.
@@ -1111,6 +1122,28 @@ dedesubt, câte piese ies și mărimea lor. O plasă care nu se închide la o î
 
 O piesă trimisă din **Easy 3Draw** („În desenul cvs2”, lângă „Descarcă STL”) vine ca o plasă `.cvd` (în dublă precizie,
 ca să i se unească bine corpurile) și se deschide pe **Vectori**, fără unitate de ales; poate trece și pe **Model 3D**.
+
+**Taie în felii.** Un model 3D sau un relief mai înalt decât placa (sau decât freza) se taie din felii lipite. Cu piesa
+aleasă, în secțiunea **Modelul 3D** sau **Relieful**, **Taie în felii…** deschide fereastra: **După grosime** (implicit
+grosimea foii; ultima felie e cât rămâne) sau **După număr** (felii egale, până la vârful modelului), **Pielea de la fund**
+(implicit 0,5 mm) și, la alegere, **Găurile de centrare** (două, cu diametrul diblului, implicit Ø6). Fereastra spune câte
+felii ies și grosimea fiecăreia. **Taie în felii** face, într-un pas de anulare, câte o foaie nouă pe felie, după foaia de
+acum, cu grosimea feliei și materialul foii, iar pe fiecare o piesă la același loc („Cupola 1/3”, „Cupola 2/3”…): felia
+modelului, cu degroșarea și finisarea lui (planul zero la fundul feliei, adâncimea până la piele), și **conturul feliei**,
+tăiat prin foaie cu urechi, la urmă (golurile urmei, pe dinăuntru, fără urechi). Pielea ține felia prinsă cât se finisează;
+conturul o desprinde. Urechile sunt cel mult patru pe fiecare contur (pe un contur mic, câte încap), late de 8 mm și cel puțin
+cât freza plus 2. Degroșarea și finisarea nu ating locurile lor: de la fiecare, un culoar spre marginea foii rămâne la vârful
+urechii (se oprește înaintea altei insule a feliei), deci urechile (de 2 mm) țin felia și după contur, fără bandă; lângă ele,
+în piesă, poate rămâne puțin lemn peste model, de scos la șlefuire. Doar urechile „alese pe desen” se ocolesc: cu alte locuri
+(„la distanțe egale”, „unde ține”…), rămân cât pielea, iar exportul o spune. Găurile de centrare stau în afara conturului, pe diagonala lui, în aceleași locuri pe fiecare foaie, și
+se găuresc înaintea conturului, cu freza lui (diametrul, între al frezei și dublul lui): cu foile puse una peste alta pe
+dibluri, feliile se lipesc la locul lor. Modelul întreg pleacă de pe foaia lui (anularea îl aduce înapoi). Feliile se taie
+și se lipesc de jos în sus: felia de jos e prima. O felie nu se mai feliază, iar o schimbare a modelului nu reface feliile:
+se taie din nou în felii din modelul întreg. O felie se vede ca piesa ei: pe planșă, umbrită doar pe fereastra ei (ce e sub
+fundul ei e plat, ce e peste ea, la fața plăcii), iar în vederea 3D, **Modelul** o arată cu vârful la fața plăcii ei și cu
+adâncimea cel mult cât grosimea ei; analiza reliefului (înălțimile, pantele, numerele) e tot a ferestrei ei. **Unde nu ajunge
+freza** judecă și el felia: ascuns de sus e doar aerul din grosimea ei, iar prea îngustul e al pereților ei (o felie subțire are
+pereți mai joși, deci mai puțin lemn de lângă ei).
 
 ## Relieful din imagine
 %% capitol: relief
@@ -1221,6 +1254,16 @@ nu e marcat), **Scris** (un unghi strict între 0° și 90°) sau **Fără**; ce
 se taie: un gol al reliefului e planul zero, deci peretele spre el se vede. Dedesubt, **Panta cea mai mare**, **Aria plină** (a
 celulelor acoperite de cel puțin un strat vizibil) și, cu prag, cât e **Peste prag**. Alegerea rămâne în acest browser, pentru
 toate proiectele; nu schimbă nimic din proiect sau din ce se taie.
+
+**Suprafața, volumul și greutatea:** tot în secțiunea **Relieful**, date pentru ofertă, pentru **Relieful întreg** (straturile
+vizibile, compuse) sau, la **Pentru**, pentru un strat vizibil măsurat singur (golul lui e planul zero). **Aria proiectată** e
+a celulelor pline; **Aria suprafeței** e a suprafeței care se taie, din triunghiurile dintre centrele celulelor; **Volumul
+piesei** e lemnul de deasupra planului zero; **Lemnul scos** e cât scoate finisarea de la fața plăcii, pe tot dreptunghiul
+reliefului. Fața plăcii e la vârful reliefului, ori, dacă finisarea (sau degroșarea) are un plan zero, la atâția mm deasupra lui;
+ce trece de față se taie la ea, iar panoul o spune. **Greutatea** e volumul piesei înmulțit cu **Densitatea**: din materialul
+foii, după nume (MDF, PAL, pin, molid, tei, fag, stejar, nuc, plexi), sau scrisă de tine; o densitate scrisă rămâne în acest
+browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemnul real diferă de valorile din listă cu până la
+15 %, deci greutatea e o estimare. Nimic de aici nu schimbă proiectul sau ce se taie.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
@@ -1336,7 +1379,7 @@ lățimea (53 × 100 fiecare). La un cuțit-formă deschis, tăietura mutată e 
 pe partea dinafară); la unul închis, înăuntru se strânge, iar în afară crește. Cât panoul e deschis, fâșia se vede pe pânză,
 cu două linii punctate mai rar. Se taie doar formele prin care trece tăietura: una de lângă ea rămâne, chiar dacă fâșia ar
 atinge-o. Un spațiu care ar mânca o bucată întreagă de partea păstrată (o fâșie mai îngustă decât el, o insulă din fâșie)
-nu se face, iar panoul spune de ce; o gaură din fâșie pleacă odată cu ea. Nici un cuțit care nu se poate muta (se rupe într-o
+nu se face, iar mesajul de jos spune de ce; o gaură din fâșie pleacă odată cu ea. Nici un cuțit care nu se poate muta (se rupe într-o
 curbă mai strânsă decât jumătatea lățimii) nu se poate folosi.
 
 **Îmbinarea** (cere **Închide bucățile**; doar la tăieturile drepte: liniile din panou, ghidajul și felul Linie al
@@ -1352,7 +1395,7 @@ trebuie să aibă cel puțin raza dată. Coada de rândunică are laturile încl
 gâtul (cât timp înălțimea trece de patru raze): amândouă țin bucățile prinse și pe lungime. Modelele sunt simetrice față de
 mijlocul lor, deci cele două bucăți ale unei forme simetrice au aceeași arie. Cu **Între bucăți**, dinții se taie cu spațiul
 dat între ei (jocul, ca bucățile să intre una în alta) sau cu suprapunerea dată. Cât panoul e deschis, dinții se văd pe
-pânză, pe formele alese, în locul fâșiei. Nu se face, iar panoul spune de ce, o tăietură în care nu încape niciun dinte, un
+pânză, pe formele alese, în locul fâșiei. Nu se face, iar mesajul de jos spune de ce, o tăietură în care nu încape niciun dinte, un
 model care nu iese cu mărimile date (o rotunjire care nu încape în dinte, o rază a valului sau a puzzle-ului sub cea dată)
 și dinții care ar atinge marginea unei forme (o latură oblică sau o gaură prea aproape de tăietură).
 
@@ -1379,7 +1422,7 @@ pusă de mai multe ori întreabă întâi (doar **Desprinde și taie**). Cu **Gr
 cifrele se văd pe față), fiecare panou primește numărul lui („3”), cu fontul cu o singură linie (Relief SingleLine), gravat
 pe linie, lângă colțul din stânga-jos, înăuntru, la cel puțin un sfert din înălțimea cifrelor (cel puțin 2 mm) de margini,
 tăieturi, dinți și litere; **Înălțimea cifrelor** e implicit 10 mm. Numărul intră în grupul panoului (un text, editabil apoi
-în panoul Text); un panou fără loc rămâne fără număr, iar panoul spune câte. **Taie în panouri** e un singur pas de anulare,
+în panoul Text); un panou fără loc rămâne fără număr, iar mesajul de jos spune câte. **Taie în panouri** e un singur pas de anulare,
 cu numere cu tot.
 
 **Decupează la ultima formă aleasă**: granița e forma aleasă ultima (cu Shift + clic), închisă, și rămâne. **Păstrează**
@@ -1394,9 +1437,10 @@ verificării), iar un contur închis cu un singur loc comun rămâne întreg.
 
 Bucățile își păstrează rolul de tăiere: un pătrat tăiat pe exterior dă două dreptunghiuri tăiate tot pe exterior. O bucată
 deschisă dintr-o formă închisă e tăiată pe aceeași parte a frezei (pe afară sau pe dinăuntru, după sensul desenului).
-Buzunarul, V-carve-ul și găurirea cer o formă închisă, deci pleacă de pe bucățile deschise, iar panoul spune câte. O formă
+Buzunarul, V-carve-ul și găurirea cer o formă închisă, deci pleacă de pe bucățile deschise, iar mesajul de jos spune câte. O formă
 pusă de mai multe ori întreabă întâi: vezi [Piesele puse de mai multe ori](#piese-legate). Fiecare tăiere (**Taie vectorii**,
-din panou) e un singur pas de anulare (Ctrl+Z).
+din panou) e un singur pas de anulare (Ctrl+Z). Ce a tăiat (sau de ce nu) se spune jos, în mijlocul pânzei, cu
+**Anulează** alături după o tăiere reușită; panoul arată doar cât lucrează.
 
 ## Unealta Cuțit
 %% capitol: cutit
@@ -1459,7 +1503,7 @@ deschide chiar lângă butonul Cote, în extensie:
 - **Orizontală**, **Verticală**, **Aliniată**: două puncte, apoi locul liniei de cotă;
 - **Rază**, **Diametru**: un clic pe un cerc sau pe un arc, apoi locul cifrei, înăuntru sau afară; linia trece prin punctul
   numit al cercului (vârf, mijloc, cadran) cel mai apropiat de cursor, legat. Pe o linie, o elipsă sau o curbă, refuzat, cu
-  motivul;
+  motivul în mesajul de jos (ca orice refuz al uneltei);
 - **Unghi**: un clic pe o latură, apoi pe a doua; sau trei puncte: vârful, apoi câte unul pe fiecare latură. Apoi duci arcul în
   unghiul pe care îl vrei (dintre cele patru ale celor două drepte) și dai clic;
 - **Lanț**: întâi o cotă din două puncte, ca la Automată (orizontală, verticală sau aliniată, după unde duci linia); apoi
@@ -1496,7 +1540,7 @@ pornește singură. Fiecare
 piesă aleasă primește lățimea (dedesubt) și înălțimea (la dreapta) cutiei ei, legate de colțurile cutiei, deci o urmează la
 mutare, rotire și scalare; liniile stau la distanța liniei de cotă din Setări. Toate cotele noi intră într-un singur pas de
 anulare. O linie dreaptă primește doar lățimea sau doar înălțimea. O cotă care există deja (același fel, între aceleași puncte)
-nu se pune din nou: dacă piesele alese le au pe toate, nu se schimbă nimic, iar sfatul spune asta.
+nu se pune din nou: dacă piesele alese le au pe toate, nu se schimbă nimic, iar mesajul de jos spune asta.
 
 Pusul: clic pe primul punct, clic pe al doilea, apoi duci linia de cotă unde vrei și dai al treilea clic; **Esc** renunță la
 cota începută. Punctele se lipesc de vârfuri (un pătrat lângă cursor), de mijlocul laturilor (un triunghi), de centrele
@@ -1538,6 +1582,11 @@ iconița aprinsă.
 **Aria unei forme:** în Măsoară, un clic liber (nu pe un punct, o latură sau o curbă) în interiorul unei forme închise
 arată aria ei (fără găuri), perimetrul (cu găurile) și cutia, cu **Copiază**; Esc o șterge. Cu **Alt**, același clic pune
 primul punct al unei măsuri obișnuite. Lungimea unei căi deschise o dă **Cotează lungimea conturului**, din clic dreapta.
+
+**Distanța dintre două forme:** în Măsoară, **Shift + clic** pe o formă (pe conturul ei sau în ea), apoi **Shift + clic**
+pe alta: distanța cea mai mică dintre contururile lor, cu linia ei pe pânză. Dacă una dintre ele are un profil exterior, iar
+distanța e mai mică decât freza lui (cea mai mare, dacă au amândouă), măsura spune „Sub freza T1 Ø6”: freza nu încape între
+ele. Esc sau un clic obișnuit o șterg; nu rămâne nimic în proiect.
 
 **Mai multe cote deodată:** cu unealta Cote, un clic alege o cotă, iar **Shift + clic** adaugă alta la cele alese (sau o
 scoate). Prima aleasă e referința; panoul ei spune câte sunt alese și are două butoane, pentru cotele orizontale, verticale
@@ -1636,7 +1685,12 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
 - **Comportamentul:** dacă cotele noi sunt legate de forme, cu ce fel pornește unealta (Automată sau ultimul folosit), ce
   urmează după o cotă (rămâne unealta Cote sau înapoi la Selecție), dacă se văd cotele pe pânză (ascunse, se văd doar cu
   unealta Cote), cotele foilor vecine (estompate sau ascunse), sub câți pixeli pe ecran se ascund cifrele și culoarea cotelor
-  (a temei sau aleasă).
+  (a temei sau aleasă). **Notele operațiilor pe pânză** (oprite implicit) scriu deasupra fiecărei piese ce îi face mașina și
+  cât de adânc, de pildă „V-carve 3 mm” sau „Exterior prin” (o tăietură cel puțin cât foaia). Se citesc din operații la
+  fiecare desen, deci se schimbă singure odată cu rolul; nu stau în proiect și nu ies în export. **Găurile numărate pe pânză**
+  (oprite implicit) scriu o dată cercurile cu același diametru și aceeași tăiere, lângă cel mai de sus dintre ele, cu o
+  săgeată spre el: „4× Ø8 prin”, „Ø6 adânc 5 mm”; un cerc fără operație e doar „Ø10”. **Alege cota nouă după punere** (oprită implicit): după ce pui o cotă,
+  panoul trece pe ea, ca s-o editezi fără încă un clic; nu în lanț și nici în linia de bază.
 - **Lipirea:** punctele de care se lipesc capetele (vârfurile, mijloacele, centrele, cadranele, cutia, foaia, grila),
   toleranța în pixeli și punctul cel mai apropiat de pe contur (cu Ctrl, mereu sau niciodată).
 - **Măsurarea:** ce arată Măsoară (distanța, Δx și Δy, unghiul) și unde (lângă cursor, în bara de jos).
@@ -1645,8 +1699,10 @@ până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, setările 
   culorile AutoCAD de bază), grosimea liniilor cotelor în PDF și SVG (0,05–1 mm, implicit 0,1), **Cotele în DXF** (**Cote
   (DIMENSION)**, implicit: în AutoCAD și LibreCAD rămân cote; sau **Linii și cifre**, pentru programele care nu știu cotele) și
   **Cifrele** (**Trăsături**, implicit: aceleași în orice program, fără fonturi; sau **Text**, de editat în alt program, dar
-  desenat cu fontul lui).
-- **Raportul foilor:** dacă bifa „Cu cotele” din [raportul foilor](#raport) pornește pusă (implicit, nu).
+  desenat cu fontul lui), apoi dacă bifa „Cu notele operațiilor” din exportul vectorilor pornește pusă (implicit, nu) și
+  **Notele** (**Text**, implicit; sau **Trăsături**, cu fontul cu o singură linie al cifrelor).
+- **Raportul foilor:** dacă bifele „Cu cotele” și „Cu notele operațiilor” din [raportul foilor](#raport) pornesc puse
+  (implicit, nu).
 
 ## Conversia vectorilor
 %% capitol: conversie
@@ -1668,7 +1724,9 @@ le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu b
   jos a formelor, cealaltă marginea de sus, oricare ai ales-o întâi; ghidurile rămân. **Pe lungimea ghidurilor** (implicit),
   lățimea formelor se întinde pe toată lungimea fiecărui ghid, pornind din capătul lui din stânga; **Pe X**, fiecare punct
   rămâne la x-ul lui și doar urcă sau coboară între ghiduri (ghidurile trebuie să meargă doar spre dreapta și să acopere
-  lățimea formelor). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
+  lățimea formelor); **Pe normală**, fiecare coloană a formelor rămâne perpendiculară pe ghidul de jos, iar ghidul de sus
+  dă doar înălțimea ei, oricât de lung ar fi (literele stau drepte pe un arc; ghidul de jos n-are voie colțuri, iar
+  perpendiculara lui trebuie să întâlnească peste tot ghidul de sus). **Deformează** face din fiecare formă linii și curbe, fără să se abată de forma întinsă mai mult decât
   **toleranța** (implicit 0,01 mm); un cerc sau un dreptunghi devin căi. Cu două linii drepte și paralele, un dreptunghi
   rămâne patru linii. Un text ales singur rămâne text (vezi [Textul](#text)).
 - **În cerc**: **doar dacă e cerc** (toleranța implicită 0,1 mm), forma devine cercul care trece prin nodurile ei, dacă stă
@@ -1680,8 +1738,8 @@ le schimbe locul, numele sau operațiile. Panoul are cinci blocuri, fiecare cu b
   acela, drept pe foaie, în centrul cutiei ei. O formă găurită nu devine dreptunghi: găurirea cere un cerc.
 
 Abaterea se măsoară pe toată forma, la noduri și pe laturi, în ambele sensuri. O formă întinsă inegal (mai mult pe o axă
-decât pe cealaltă) nu primește arce. Panoul spune ce s-a făcut (formele, curbele înlocuite, arcele și liniile noi, abaterea
-cea mai mare) și de ce au rămas celelalte: cât de departe e cea mai apropiată de un cerc sau de un dreptunghi, câte erau căi
+decât pe cealaltă) nu primește arce. Mesajul de jos, în mijlocul pânzei, spune ce s-a făcut (formele, curbele înlocuite, arcele și liniile noi, abaterea
+cea mai mare; cu **Anulează**) sau de ce nu s-a schimbat nimic: cât de departe e cea mai apropiată de un cerc sau de un dreptunghi, câte erau căi
 deschise (doar formele închise devin cerc sau dreptunghi). O formă pusă de mai multe ori întreabă întâi: vezi [Piesele puse
 de mai multe ori](#piese-legate). Fiecare conversie (**Convertește vectorii**, din panou) e un singur pas de anulare
 (Ctrl+Z).
@@ -1710,7 +1768,8 @@ forme; o suprapunere e o linie groasă, iar golul unei căi deschise o linie pun
 și îi mărește cercul.
 
 Verificarea te ajută întâi să găsești greșelile; desenul rămâne al tău. Câteva se pot repara din panou
-(**Repară vectorii**), fiecare cu un singur pas de anulare (Ctrl+Z):
+(**Repară vectorii**), fiecare cu un singur pas de anulare (Ctrl+Z). Ce s-a reparat (sau de ce nu) se spune jos, în
+mijlocul pânzei, cu **Anulează** lângă o reparație făcută:
 - **Scoate toate copiile**, sub lista duplicatelor: rămâne prima formă din fiecare grup, cu operația ei. O copie cu o
   operație pe care prima n-o are rămâne și ea, iar rândul spune câte au rămas;
 - **Închide**, pe o cale deschisă cu capetele la cel mult **Închide sub** (implicit 1 mm): sub toleranță capetele se
@@ -1722,6 +1781,9 @@ Verificarea te ajută întâi să găsești greșelile; desenul rămâne al tău
 - **Unește**, pe nodurile prea apropiate din aceeași formă: șirul de segmente scurte devine un singur nod. **Unește toate
   nodurile** le face pe toate. Capetele a două căi se leagă, pe rândul lor, cu **Leagă** (prin lipire: devin o singură cale),
   iar **Leagă toate căile** le leagă pe toate (vezi Legarea căilor); celelalte noduri a două forme doar se arată.
+
+În aranjamentul Atelier, fiecare problemă e un card: textul sus, dedesubt **Arată** (alege formele și mărește cercul
+problemei, ca un clic pe rând) și reparațiile ei, ca butoane mari.
 
 Intersecțiile dintre forme doar se arată: pot fi voite, fiindcă freza urmează fiecare formă cu rolul ei, iar exportul
 spune ce nu se poate tăia. O formă dintr-o piesă pusă de mai multe ori nu se repară de aici, fiindcă reparația le-ar
@@ -2238,7 +2300,8 @@ lui**. Fiecare schimbă piesa, iar traseul se calculează din nou, exact, cu toa
 (ordinea pe buclă și intrările se pun din nou). **Unește cu freza lui** trece traseele piesei, în [ordinea tăierii](#export),
 imediat după celelalte tăiate cu aceeași freză, fără o schimbare a sculei între ele; ordinea devine „A mea”. O operație se
 mută doar printre cele de felul ei (interioarele, pe linie, exterioarele), deci un exterior nu trece înaintea unei găuri din
-el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Copiile care se ating și cele care ies din foaie se spun
+el; în ordinea automată, traseele cu aceeași freză stau deja împreună. Ce s-a unit, sau de ce nu, se spune jos, în
+mijlocul pânzei (o unire, cu **Anulează** alături). Copiile care se ating și cele care ies din foaie se spun
 ca până acum: semnul traseului, de jos, și avertismentul ieșirii din foaie.
 
 Calculul (traseul, timpul, exportul, vederea 3D) rulează separat de desen: pe un proiect mare, pânza nu se oprește cât se
@@ -2273,7 +2336,11 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   acolo, pe hârtie sau ca PDF) cu o pagină de ținut lângă mașină: foaia (mărimea, materialul) și desenul ei, XY0, Z0, Z-ul
   sigur, postul și unitățile, fișierul de încărcat cu începutul amprentei lui (12 caractere, de comparat cu cel din mașină),
   frezele în ordinea montării și operațiile în ordinea tăierii, fiecare cu freza, adâncimea tăiată și timpul ei, din
-  rezumatul jobului. Cu **Toate foile**, fișa e a foii active, iar fișierul e arhiva. Pe ecran nu se schimbă nimic; după
+  rezumatul jobului. Cu **Toate foile**, fișa are câte o pagină pe fiecare foaie (foile identice o dată, numite în titlu),
+  fiecare cu foaia și desenul ei, cu frezele, operațiile și timpul ei și cu fișierele ei din arhivă, fiecare cu amprenta lui;
+  fiecare foaie începe pe o pagină nouă, iar doar unele se aleg din fereastra de tipărire. Cu o incrustație, după pagina foii
+  vine câte o pagină pe dop: semifabricatul lui, Z0 pe fața lui (oricare ar fi Z0 al foii), fișierele lui cu amprentele lor
+  și frezele și timpul programului lui. Pe ecran nu se schimbă nimic; după
   tipărire, butonul rămâne, pentru încă o fișă. Un clic aduce sus fișa aleasă; cât derulezi,
   lista marchează fișa la care ai ajuns. Din tastatură, Enter pe un rând duce focusul pe titlul fișei, iar Tab merge apoi
   în câmpurile ei; un cititor de ecran spune la fiecare câmp explicația grupului lui, întreagă, și greșelile lui. Pe un ecran îngust, lista stă sus, pe un rând care se derulează, cu ordinea tăierii
@@ -2452,8 +2519,9 @@ dacă nicio altă freză a ferestrei nu-l are; altfel al aceleiași freze, dacă
 pasul pe trecere și, la buzunar, pasul lateral; **Exportă** o scrie în proiect cu valorile ei de lucru (turația, avansul,
 plonjarea) și cu tăișul. Un diametru sau o formă schimbate de mână o fac **Scrisă de mână**: proiectul nu mai ține că e din
 bibliotecă. Numărul T îl poți schimba fără să o pierzi. Pe o foaie cu material, lista dă valorile setului potrivit al frezei
-(„Cu valorile pentru „MDF”, materialul foii.”); un material schimbat după alegere nu schimbă freza singur: nota „s-a schimbat
-în bibliotecă” arată diferența, cu **Ia valorile noi**.
+(„Cu valorile pentru „MDF”, materialul foii.”). Cu **Toate foile**, fiecare rând ia setul foii lui: pe o foaie de fag, valorile
+pentru fag, oricare ar fi foaia activă. Un material schimbat după alegere nu schimbă freza singur: nota „s-a schimbat în
+bibliotecă” arată diferența, cu **Ia valorile noi**.
 
 O freză **Scrisă de mână** are în grupul Freza, chiar sub lista **Din frezele mele**, un rând strâns care spune cu ce turație,
 avans și plonjare taie (de pildă „Turația, avansul și plonjarea: ale lucrării (18.000 rot/min, 1.000 și 300 mm/min)”). Desfăcut cu
@@ -2509,9 +2577,18 @@ să-l pornească.
 mandrină, din [Frezele mele](#freze)) e judecată la export cu mandrina și motorul din [Setări › Mandrina și motorul](#setari):
 unde coada, mandrina sau motorul ar intra în lemnul rămas, exportul se oprește. Fereastra arată fiecare atingere: operația,
 ce ar atinge (coada, mandrina sau motorul), freza T, cu câți milimetri e prea jos și unde ar atinge prima dată, cu „Du-mă la
-…” la operația ei. Freza care iese mai mult din mandrină, o adâncime mai mică sau o mandrină măsurată din nou o rezolvă. Pe o
+…” la operația ei. Sub listă, **Ce ar ajunge**: pe fiecare freză atinsă, cu câți milimetri s-o scoți în plus din mandrină
+(pentru mandrină și motor) sau cât de lung ar trebui tăișul (pentru coadă), rotunjit în sus la o zecime, pe lemnul din
+proiect. Freza care iese mai mult din mandrină, o adâncime mai mică sau o mandrină măsurată din nou o rezolvă. Pe o
 tăietură 2D, bifa **Exportă oricum** lasă exportul să treacă (programul nu se schimbă, octet cu octet); pe un relief sau un
-model 3D, nu: acolo lemnul atins e chiar cel din desen. Tot pe un relief sau un model, cu lungimea liberă și tăișul știute, refuzul
+model 3D, nu: acolo lemnul atins e chiar cel din desen. În locul ei, pe relief și pe model, **Ocolește (lasă lemn)** ridică
+finisarea și degroșarea exact cât lipsește, doar unde ar atinge, apoi judecă din nou programul ridicat și îl scrie: acolo
+rămâne lemn deasupra modelului, cel mult cât ridicarea, iar o trecere de după o ridicare nu coboară cu mai mult decât pasul
+pe lemnul lăsat. Antetul programului spune ocolirea („(ocolire: 3 locuri, cel mult 6.000 mm)”), iar în Rezultat, **Locurile
+ocolite** arată fiecare loc (operația, freza, ce atingea, cât urcă, unde și pe cât drum), cu „Du-mă la …”. Dacă pe aceeași
+foaie rămân și atingeri pe 2D, fereastra le arată după ocolire și trec cu **Exportă oricum**. Cât documentul rămâne cel
+exportat, **Tăiat** din vederea 3D simulează chiar programul ocolit și spune că lemnul lăsat se vede, iar raportul foilor pune
+pe foaia aceea o **Atenție** cu locurile și ridicarea cea mai mare. Tot pe un relief sau un model, cu lungimea liberă și tăișul știute, refuzul
 tăișului (tăietura mai adâncă decât tăișul) nu mai apare: coada e judecată exact, pe lemnul rămas, deci un relief adânc cu pereții
 în pantă se taie și cu o freză mai scurtă decât adâncimea, dacă nimic n-atinge. O freză fără lungimea liberă nu e judecată.
 
@@ -2605,6 +2682,11 @@ pus-o. O cotă care iese din foaie lărgește desenul, ca să nu se taie. Foile 
 Setări › Cotele › Raportul foilor (implicit oprită); CSV-ul n-are cote (e lista de tăiere), iar **Tipărește** ia desenele
 așa cum le vezi.
 
+**Cu notele operațiilor (N)** apare când o foaie are piese cu operații sau găuri; N numără notele și grupurile de găuri.
+Bifată, desenul fiecărei foi scrie deasupra fiecărei piese ce îi face mașina („Exterior 3 mm”, „V-carve prin”) și, lângă
+cel mai de sus cerc al fiecărui grup, găurile numărate („4× Ø8 prin”), ca pe pânză, cu culoarea cotelor din export și la
+mărimea cifrelor raportului. Bifa pornește după Setări › Cotele › Raportul foilor (implicit oprită).
+
 **Descarcă CSV** scrie lista în `cncvs2-lista-de-taiere.csv`, în UTF-8, cu trei tabele unul sub altul: foile (un rând pe
 piesă, cu foaia, de câte ori se taie și cât e folosită), totalurile pe piesă și foile pe material. **CSV cu `;`**
 (implicit) are virgula zecimală, ca Excel în română să-l deschidă direct; cu **`,`**, punctul, pentru Excel în engleză.
@@ -2638,10 +2720,19 @@ programe (ArtCAM, Inkscape, Illustrator / Corel, AutoCAD / LibreCAD) sau pentru 
     program (scrie acolo `<>` în locul ei, ca să fie măsurată). Cu **Linii și cifre**, desenul iese direct, fără cote.
   - **Cifrele ca text** (**Cifrele: Text** în Setări): în DXF ca MTEXT, în SVG ca text, în PDF și EPS cu Helvetica (fără
     font în fișier); se pot edita în alt program, dar se desenează cu fontul lui. Locul cifrei e cel al trăsăturilor, iar
-    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, un semn pe care
-    Helvetica nu-l are (ș, ț, ă) se scrie „?” și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+    Helvetica e cu vreo 30 % mai lată, deci o cifră în linie atinge mai ușor capetele liniei. În PDF și EPS, literele românești
+    (ă, â, î, ș, ț și majusculele lor) se scriu cu glifele lui Helvetica, iar un semn pe care Helvetica nu-l are se scrie „?”
+    și se spune după export; minutul și secunda (′ ″) se scriu ' și ".
+- **Cu notele operațiilor (N)**, pe o foaie cu piese cu operații sau cu găuri, adaugă pe stratul cotelor (același nume și
+  aceeași culoare) aceleași note ca [raportul foilor](#raport): deasupra fiecărei piese ce i se face („Exterior 3 mm”), iar la
+  găurile numărate textul cu săgeata lor („2× Ø8 prin”). Notele ies ca text, în limba aplicației, la înălțimea cifrelor
+  cotelor: MTEXT în DXF, text în SVG, Helvetica în PDF și EPS, cu literele românești. Cu **Notele: Trăsături** (Setări ›
+  Cotele › Exportul), ies în schimb ca trăsăturile fontului cu o singură linie al cifrelor: aceleași în orice program, fără
+  fonturi, și se pot grava; nu se mai pot edita ca text. Bifa pornește cum spun **Setările** › Cotele › Exportul (implicit
+  oprită); oprită, fișierul e cel de dinainte. Notele nu intră niciodată în G-code.
 
-**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote). O formă cu și linii, și
+**Exportă** descarcă fișierul și spune câte entități și câte straturi are (cu cotele, și câte cote; notele intră în
+entități). O formă cu și linii, și
 curbe iese în bucăți legate cap la cap (o polilinie, apoi o curbă).
 
 ### Laserul
@@ -3065,13 +3156,19 @@ fiecăruia), iar starea din colț o spune.
   desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
   micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
   bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
-- **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D pe foaie, butonul colorează pe model ce rămâne netăiat. **Violet**:
+- **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie, butonul colorează ce rămâne netăiat. **Violet**:
   ascuns de sus (sub o streașină, sub tăblia unei mese, într-o gaură orizontală): freza vine de sus și nu ajunge acolo.
   **Roșu**: prea îngust pentru freza [finisării](#relief) modelului (o vale sau un colț în care freza nu încape până la fund).
   **Gri**: ce nu s-a putut judeca (o rețea deschisă). Sub butoane, numerele foii (un model pus de două ori se numără de două ori): aria ascunsă și volumul de sub ea, aria prea
   îngustă și frezele judecate („T2 · bilă Ø6”), pasul la care s-a judecat (o vale mai îngustă decât el nu se vede) și aria
-  nejudecată. Fără finisare pe model, se arată doar ascunsul. Pragul e 0,05 mm pe foaie. Calculul se face în fundal, câteva
-  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă.
+  nejudecată. Fără finisare pe model, se arată doar ascunsul. Pe un **relief** cu finisare, butonul arată doar roșul (un relief
+  n-are ascuns): văile și colțurile în care freza finisării lui nu încape; un relief fără finisare (sau doar cu o freză
+  profilată) n-are ce arăta. Dacă straturile unui relief sau rețeaua unui model lipsesc din browser, banda o spune pe nume. Pragul e
+  0,05 mm pe foaie. Calculul se face în fundal, câteva
+  secunde, iar butonul rămâne ținut în browser; exportul, traseul și simularea nu se schimbă. **Pe planșă:** același
+  comutator stă și în panoul **Proprietăți** (secțiunea **Modelul**; la un relief, doar cu o finisare care nu e cu o freză profilată), ca bifa „Unde nu
+  ajunge freza (pe planșă și în vederea 3D)”; pornit, aceleași culori se văd și pe planșă, puțin transparente, peste imaginea
+  modelului sau a reliefului. Numerele rămân aici, sub butoane.
 
 Culorile: fața plăcii, tăieturile (mai închise cu adâncimea) și, albastru-gri, masa de sacrificiu acolo unde freza a trecut
 prin foaie; în model, relieful are culorile tăieturilor. Dacă schimbi documentul cât vederea e deschisă, starea o spune; „Simulează din nou” îl simulează, cu placa
@@ -3145,6 +3242,30 @@ meniul contului, „Proiectele…”, și din **Caută o comandă**) le arată p
   (Adaugă dreptunghi, Anulează…). **Deschide ca proiect nou** aduce o versiune veche în listă, alături, ca
   „<nume> (versiunea N)”; proiectul de acum rămâne cum era. O versiune veche nu se pune niciodată peste proiect. O
   versiune scrisă înainte ca aplicația să țină aceste note se vede doar cu numărul ei.
+- **Proiectele în cont.** Cu contul deschis, fereastra are secțiunea **În cont**: proiectele salvate acolo, cu versiunea
+  și mărimea fiecăruia, și spațiul folosit din cel al contului. Nimic nu se sincronizează singur.
+  - **Salvează în cont**, pe un proiect, urcă starea lui de acum ca versiune nouă a proiectului din cont (prima dată, un
+    proiect nou acolo). Se urcă documentul cu desenul de pe cartonaș și doar imaginile, reliefurile și modelele 3D pe care
+    contul nu le are încă: un relief folosit de mai multe proiecte se urcă o singură dată. Contul ține ultimele 10 versiuni
+    ale fiecărui proiect.
+  - **Adu aici** aduce un proiect din cont în acest browser, ca proiect nou (nu acoperă nimic), cu resursele care nu sunt
+    încă aici. Proiectul adus e **legat** de cel din cont: „Salvează în cont” scrie de acum versiunea următoare acolo.
+  - Cartonașul unui proiect legat spune dacă e **la zi**, dacă **aici e mai nou** (ai lucrat de la ultima salvare în
+    cont), dacă **acolo e o versiune mai nouă** (s-a lucrat pe alt calculator) sau amândouă.
+  - Dacă în cont e o versiune mai nouă decât cea văzută aici, „Salvează în cont” întreabă: **Scrie ca versiune nouă**
+    (cea de acolo rămâne în lista versiunilor din cont) sau **Adu-o pe cea din cont ca proiect nou**. Nimic nu se îmbină.
+  - Fără dreptul de a scrie în cont (de pildă cu planul expirat), proiectele din cont se pot doar aduce.
+  - **Versiunile (N)**, pe un proiect din cont, arată versiunile păstrate acolo, cea mai nouă întâi. **Adu ca proiect nou**,
+    pe una mai veche, o aduce alături, ca „<nume> (versiunea N din cont)”, **nelegată** de cont: proiectul din cont nu se
+    schimbă.
+  - **Șterge din cont** duce proiectul în **Coșul contului**, de unde se poate **readuce** 30 de zile; după aceea pleacă
+    singur. **Șterge de tot…**, după o întrebare, îl scoate din cont pe loc. Proiectul din browser rămâne: salvat din nou
+    în cont, devine acolo versiunea 1.
+  - Cât spațiu are fiecare cont pentru proiecte stabilește operatorul (implicit 500 MB).
+  - **Pe telefon**, cu contul deschis, aplicația pornește cu proiectele din cont (dacă planșa e goală). Un proiect adus
+    din cont e acolo doar de citit (îl schimbi pe calculator), iar **Trimite la mașină**, pe cartonașul lui, calculează
+    programul și îl duce în fereastra Mașina, de unde te legi prin WiFi și pornești. Programul e același cu cel de pe
+    calculator.
 - Un proiect deschis nu se șterge: cel al filei de acum are „Șterge” oprit (deschide întâi alt proiect), iar pentru unul
   deschis în altă filă fereastra spune să-l închizi acolo.
 - Un proiect din Proiecte șterse, deschis din nou (din adresa lui sau dintr-o filă readusă de browser), se întoarce
@@ -3379,5 +3500,7 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Alt`, cât tragi un mâner (unealta Noduri) | desparte mânerele nodului; pe cele despărțite, le unește din nou |
 | `Esc` | anulează forma sau calea începută, lasă nodul ales, întoarce la Selecție, închide vederea 3D și ferestrele |
 | `F1` | manualul, la capitolul de acum |
+| `F6`, `Shift+F6` | trece prin zonele ecranului, înainte sau înapoi: meniul de sus, bara de sus, extensia ei, uneltele (în Atelier), desenul, butoanele de pe planșă (în Atelier), bara selecției, panourile, bara de jos; în Mașina, meniul și fereastra. Focusul stă pe primul buton al zonei; în desen, tastele editării merg din nou. O zonă care nu se vede se sare |
+| `Shift+F10`, tasta Meniu | meniul de clic dreapta, pe selecție (fără selecție, în mijlocul foii); săgețile trec între rânduri, Enter alege, Esc îl închide. Dintr-un câmp, tasta rămâne a câmpului |
 
 Pe Mac, `Ctrl` e `⌘`.

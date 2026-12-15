@@ -413,7 +413,8 @@ Gata pe 05.12.2026.
   valorilor); altfel, motivul. `marime` din document doar se arată.
 - **Numele rolului: „Model 3D”** pe o piesă doar cu modele (`doarModele`, `src/model/rol.ts`; cheia
   `export.latura.model3d`), în ambele limbi, cu nota din panou și manualul, cum cere §4. Pe un relief rămâne „Relief 3D”.
-  Recomandarea liniei (un singur nume, „Relief 3D”, pe amândouă) rămâne la owner.
+  Recomandarea liniei (un singur nume, „Relief 3D”, pe amândouă) rămâne la owner. **Schimbat în 20.1↑g (12.12):** owner-ul
+  a ales „Relief 3D” pentru amândouă.
 - **Câmpul pe benzi, ținut în memorie, cu anularea.** Câmpul se cere pe benzi de 256 de rânduri, câte cel mult 4 deodată
   (`hardwareConcurrency − 1`), fiecare cu termenul ei; se ține pe firul principal, după `cheieCampModel`, cât încape în
   320 MiB (un câmp de 8192² încape singur), iar cererile deodată pentru același câmp îl așteaptă pe cel început. Semnalul
@@ -509,6 +510,88 @@ Gata pe 07.12.2026, la cererea sesiunii principale, după recenzia lui 20.1↑e 
   martorul ElementTree citește și `p:path`), e2e: fereastra „Model 3D” (3MF-ul de producție, 3MF-ul salvat ca `.stl`) și
   fereastra „Vectori” cu OBJ și 3MF (unitatea, refuzurile, arhiva). Otrăvurile `test/otravuri/20.1e-2.py`: 15 / 15 prinse
   (G08 după proba aceluiași id în două părți), martorul scapă.
+
+## Implementarea (20.1↑e-3): mărunțișurile recenziei lui 20.1↑e-2
+
+Gata pe 12.12.2026, la „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului, transmis de
+sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunțișuri):
+
+- **Un `p:path` spre chiar partea principală** (`/3D/3dmodel.model`) ia obiectul din ea, nu se mai refuză ca „parte care
+  lipsește”: arhiva spune calea părții principale, iar drumul aplicației și workerul o dau cititorului (`citeste3mf`, al
+  patrulea parametru); un ciclu prin calea ei e tot un ciclu.
+- **Textul refuzului 3MF** pomenește și o parte în altă unitate decât modelul (cititorul o refuză așa din 20.1↑e-2).
+- **Numerele sunt doar zecimale și finite** (`numarZecimal`, `src/model3d/retea.ts`): în vârfurile OBJ și 3MF și în
+  transformările 3MF, `0x10`, `0b11`, `0o7`, `1e999` refuză fișierul, pe care `Number` le primea.
+- **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
+  prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
+
+## Implementarea (20.1↑g): „Relief 3D” și pe modele
+
+Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea
+principală: numele rolului e **„Relief 3D”** și pe o piesă doar cu modele 3D, ca pe un relief (recomandarea liniei din
+20.1↑d-2). Schimbă §4 („Model 3D” pe modele):
+
+- În Tăierea, rolul are același nume pe relief și pe model; `doarModele` și cheia `export.latura.model3d` au plecat.
+- Nota din panou (secțiunea Modelul), sfatul ferestrei de import și manualul, în ambele limbi, spun „Relief 3D”. Fereastra
+  „Model 3D” a importului și alegerea „Vectori / Model 3D” își păstrează numele: sunt felul importului, nu rolul.
+- Fără schemă nouă și fără mașină: operațiile și programul, octet cu octet.
+- **Probele:** `model3d.program.test.ts` (fără nume aparte, în ambele limbi), `model3d.spec.ts` (rolul și nota, pe un STL
+  pus pe planșă). Otrăvurile `test/otravuri/20.1g.py`; E15 și E16 din `20.1d-2.py` au plecat cu codul lor.
+
+## Implementarea (20.1↑h): fișa plăcii 20
+
+Gata pe 14.12.2026, fără schemă și fără cod de aplicație: `docs/etape/placa-20.md`, generatorul și fișierele de aur în
+`test/placi/placa-20/` (cele două STL-uri și programele T1, T2), cotele prezise de oracolul simulării în
+`test/unit/placa20.test.ts`, octeții în `placa20.aur.test.ts`. Materialul și frezele, ca la placa 18 (8a).
+
+- **Modelele:** treptele, trei terase de 3 mm, late de 10, pe 60 × 60 (cu terase de 5, cât cerea corpusul, freza Ø6 nu
+  ajungea pe cea de jos cu peretele păstrat); semisfera R15 pe o bază plată de 50 × 50 (în cutia ei de 30 × 30, bila nu
+  încăpea lângă flancul abrupt: rămâneau 1–5 mm de lemn lângă margine).
+- **„Precizia” e cea aleasă singură la import (0,05 mm):** pe pante, suprafața finisată stă peste rețea cam două celule în lat
+  (2 · c · panta, măsurat la c = 0,05, 0,1, 0,25 și 0,5), puțin peste cifra de lângă pereți de mai jos (o celulă și
+  jumătate). La 0,05, pe flancul semisferei, sub ~0,2 mm până la panta 0,9; nicăieri sub rețea. Fișa o spune cu cifrele
+  prezise.
+- Decuparea 3D nu există încă: modelele rămân în buzunarele lor.
+
+## Implementarea (20.1↑j): STL-ul mare
+
+Gata pe 14.12.2026, fără schemă, fără mașină și fără cod în pornire (la „Pornește STL-ul mare” al owner-ului). Plafonul din
+§2 (3a: 5 M de triunghiuri, 300 MB) rămâne: măsurat, încape.
+
+- **Ce era scump:** câmpul se face pe benzi de 256 de rânduri, câte o bandă într-un worker, cel mult 4 deodată. Fiecare
+  bandă primea o copie a rețelei întregi și trecea prin toate triunghiurile ei: pe 5 M de triunghiuri, 172 MB în fiecare
+  worker (~690 MB doar copiile, cu patru benzi deodată) și ~40 s de calcul pe un fir, la grila de 4000².
+- **Acum:** întâi un worker împarte rețeaua o singură dată (cererea `imparte`, `imparteBenzi` în `src/model3d/camp.ts`):
+  fiecare bandă primește doar triunghiurile care îi pot atinge rândurile, cu exact judecata lui `campBanda`, plus cutia
+  rețelei întregi (`cutie` pe cererea `camp`), deci grila și originea rămân ale modelului. Un triunghi peste mai multe benzi
+  intră în fiecare. Bucățile trec între workere fără copie. Câmpul rămâne același, bit cu bit (maximul e rotunjit în sus,
+  deci nu ține de ordinea triunghiurilor).
+- **Măsurat** (`node --expose-gc scripts/masura-model.ts N`, rețea de probă pe 200 × 200 mm, celula 0,05, un singur fir,
+  în containerul de 4 procesoare):
+
+  | | 1 M triunghiuri (48 MB) | 5 M triunghiuri (238 MB) |
+  |---|---|---|
+  | Citirea | 0,25 s | 1,1 s |
+  | Câmpul, înainte (toată rețeaua pe bandă) | 10,9 s | 39,7 s |
+  | Împărțirea | 0,45 s | 3,1 s |
+  | Câmpul pe bucăți | 4,4 s | 7,8 s (banda cea mai lungă 0,63 s) |
+  | Bucățile, împreună / cea mai mare | 35 MB / 2,3 MB | 173 MB / 11 MB |
+  | Finisarea (bila Ø6, pasul 1,5) | 13,5 s | 13,6 s |
+  | Vârful procesului | 736 MB | 1 342 MB |
+
+  În browser, benzile merg câte patru: câmpul de 5 M iese în ~3 s de împărțire plus ~2 s de benzi.
+- **Rămâne:** vederea „Unde nu ajunge freza” (ADR 0393) cere ascunsul tot cu rețeaua întreagă pe bandă
+  (`inaccesibileModel.ts`); se poate muta pe aceeași împărțire, într-o felie separată.
+
+## Implementarea (20.1↑j-2): ascunsul pe aceleași benzi
+
+Gata pe 14.12.2026, la propunerea sesiunii principale, după 20.1↑j. Vederea „Unde nu ajunge freza” (ADR 0393) trimitea fiecărei
+benzi de 64 de rânduri toată rețeaua. Acum `ascunseModel` (`src/app/inaccesibileModel.ts`) cere o dată împărțirea (`imparte`,
+la 64 de rânduri), iar fiecare bandă primește doar triunghiurile ei, cu cutia întregii rețele (`cutie`, primită acum și de
+cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un centru în triunghi e într-o celulă pe care o atinge
+triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
+worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
+cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
 
 ## Respinse
 

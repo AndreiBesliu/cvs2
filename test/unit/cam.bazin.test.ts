@@ -24,6 +24,7 @@ import type { FisierExportat } from '../../src/post/export.ts';
 import { pregatesteProgram } from '../../src/sim/program.ts';
 import { calculeazaExport, programSimulare, programTraseu, simuleazaExport, timpTraseu } from '../../src/ui/actiuniExportCalcul.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const octeti = (v: ArrayBufferView): Buffer => Buffer.from(v.buffer, v.byteOffset, v.byteLength);
 const faraComentarii = (t: string): string[] => t.split('\n').filter((l) => l !== '' && !l.startsWith('('));
@@ -31,7 +32,7 @@ const SETARI = '$11=0.02\n$12=0.004\n$110=3000\n$111=3000\n$112=800\n$120=200\n$
 
 function acelasiFisier(a: FisierExportat, b: FisierExportat, unde: string): void {
   assert.ok(octeti(a.octeti).equals(octeti(b.octeti)), `${unde}: octeții diferă`);
-  assert.equal(a.text, b.text, `${unde}: textul`);
+  assert.equal(textProgram(a), textProgram(b), `${unde}: textul`);
   assert.equal(a.sha256, b.sha256, `${unde}: SHA-256`);
   assert.deepEqual([a.linii, a.extensie, a.aproximari, a.sectiuni, a.scula], [b.linii, b.extensie, b.aproximari, b.sectiuni, b.scula], `${unde}: restul`);
 }
@@ -49,7 +50,7 @@ test('exportul prin bazin = calculul direct, octet cu octet, pe tot corpusul (cu
         p = { ...p, confirmareIesire: direct.cereConfirmare };
         direct = await calculeazaExportul(c.doc, p);
         bazin = await calculeazaExport(c.doc, p);
-        assert.ok(direct.ok && direct.program.text.includes('CONFIRMAT'), `${c.id}: confirmarea`);
+        assert.ok(direct.ok && textProgram(direct.program).includes('CONFIRMAT'), `${c.id}: confirmarea`);
       }
       const unde = `${c.id} ${JSON.stringify(p0)}`;
       if (!direct.ok) {
@@ -78,7 +79,7 @@ test('plăcile prin bazin sunt fișierele lor de aur: placa 1 A (liniile) și pl
   const caz = (id: string): Document => (CORPUS_CAM.find((c) => c.id === id) as (typeof CORPUS_CAM)[number]).doc;
   const p1 = await calculeazaExport(caz('placa-01'), { origine: 'stanga-jos', z0: 'sus' });
   assert.ok(p1.ok);
-  if (p1.ok) assert.deepEqual(faraComentarii(p1.program.text), faraComentarii(readFileSync(new URL('../placi/placa-01/placa-01-A.nc', import.meta.url), 'ascii')));
+  if (p1.ok) assert.deepEqual(faraComentarii(textProgram(p1.program)), faraComentarii(readFileSync(new URL('../placi/placa-01/placa-01-A.nc', import.meta.url), 'ascii')));
   const p2 = await calculeazaExport(caz('placa-02'), { origine: 'stanga-jos', z0: 'sus' });
   assert.ok(p2.ok);
   if (p2.ok) assert.ok(octeti(p2.program.octeti).equals(readFileSync(new URL('../placi/placa-02/placa-02.nc', import.meta.url))));

@@ -10,6 +10,7 @@ import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import type { Liber } from '../oracles/document.ts';
 import { BUGET_GCODE, BUGET_IR, judecaArcele, judecaTraseul, traseuDinGcode, traseuDinIR } from '../oracles/cale.ts';
 import { contureleExacte, type CazCale, type Stoc } from '../oracles/cale.cazuri.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 export type Export =
   | { readonly ok: true; readonly miscari: readonly unknown[]; readonly text: string; readonly aproximari: number }
@@ -27,7 +28,7 @@ export async function exportul(doc: Liber, stoc: Stoc): Promise<Export> {
     if (!j.ok) return { ok: false, motiv: j.motiv, unde: 'cam' };
     const e = await exporta(j.program, { foaie: { ...stoc }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
     if (!e.ok) return { ok: false, motiv: e.motiv, unde: 'post' };
-    return { ok: true, miscari: j.program.miscari, text: e.exportat.text, aproximari: e.exportat.aproximari };
+    return { ok: true, miscari: j.program.miscari, text: textProgram(e.exportat), aproximari: e.exportat.aproximari };
   } catch (x) {
     return { ok: false, motiv: String(x), unde: 'exceptie' };
   }
@@ -43,7 +44,7 @@ export async function textDinMiscari(original: Export & { ok: true }, doc: Liber
   const e = await exporta(program, { foaie: { ...stoc }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
   if (!e.ok) throw new Error(e.motiv);
   void original;
-  return e.exportat.text;
+  return textProgram(e.exportat);
 }
 
 /** Maximele abaterii pe familii: IR și G-code (mm), mișcările măsurate și cazurile. */

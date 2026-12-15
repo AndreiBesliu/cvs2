@@ -23,6 +23,7 @@ import type { Miscare } from '../../src/ir/ir.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -62,12 +63,12 @@ function sculaOracol(unghi: number, diametru: number, varf = 0): SculaOracol {
 async function judecat(d: unknown, grila: GrilaOracol, scule: readonly SculaOracol[], div = 8): Promise<{ z: Float64Array; nx: number; ny: number; text: string; bucati: Float64Array[]; marja: number }> {
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const piese = r.program.text.split(/^T\d+ M6$/m);
+  const piese = textProgram(r.program).split(/^T\d+ M6$/m);
   assert.equal(piese.length, scule.length, `${piese.length} bucăți de program, ${scule.length} scule`);
   const judecate = piese.map((b, k) => judeca(b, grila, scule[k]!, { div }));
   const bucati = judecate.map((o) => Float64Array.from(o.z));
   const z = bucati.reduce((acc, b) => acc.map((v, i) => Math.min(v, b[i]!)));
-  return { z, nx: judecate[0]!.nx, ny: judecate[0]!.ny, text: r.program.text, bucati, marja: Math.max(...judecate.map((o) => o.marja)) };
+  return { z, nx: judecate[0]!.nx, ny: judecate[0]!.ny, text: textProgram(r.program), bucati, marja: Math.max(...judecate.map((o) => o.marja)) };
 }
 const celula = (g: GrilaOracol, nx: number, x: number, y: number): number => Math.floor((y - g.y0) / g.celula) * nx + Math.floor((x - g.x0) / g.celula);
 
@@ -377,7 +378,7 @@ test('ușa v16: vârful în (0, 100] și direcția invers / scurt (câmpurile ne
   const curat = doc([DR20], [op(['a'])], 15);
   const c = incarca(curat);
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 42 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...(curat as Record<string, unknown>), schema: 43 }, 'doar numărul');
 });
 
 // ── Ce scrie Exportă ─────────────────────────────────────────────────────────────────────────────────────────────────

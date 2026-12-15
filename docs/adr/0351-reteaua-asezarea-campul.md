@@ -34,7 +34,8 @@ operațiilor, rotunjirile). O schimbare față de ADR 0350 §3, scrisă la §2.6
   `support` și `solidsupport` se sar, numărate. Din felia 20.1↑e-2: o componentă sau un articol cu `p:path` (extensia de
   producție) ia obiectul din partea de model arătată a arhivei (lipsă, cu altă unitate sau fără obiect: refuz); cel mult
   1 000 000 de obiecte puse, cu instanțele lor (peste: „prea-mare”); comentariile XML se sar. Un număr stricat al unui vârf
-  (OBJ sau 3MF) refuză fișierul.
+  (OBJ sau 3MF) refuză fișierul. Din felia 20.1↑e-3: un `p:path` spre partea principală ia obiectul din ea; numerele (vârfuri,
+  transformări) sunt doar zecimale și finite (`0x10`, `0b11`, `0o7`, `1e999`: refuz).
 
 ## 2. Așezarea
 

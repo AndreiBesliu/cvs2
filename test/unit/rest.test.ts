@@ -22,6 +22,7 @@ import type { Miscare } from '../../src/ir/ir.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -58,12 +59,12 @@ const plata = (diametru: number): SculaOracol => ({ tip: 'plata', diametru });
 async function judecat(d: unknown, grila: GrilaOracol, scule: readonly SculaOracol[]): Promise<{ z: Float64Array; nx: number; ny: number; bucati: Float64Array[]; text: string }> {
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const piese = r.program.text.split(/^T\d+ M6$/m);
+  const piese = textProgram(r.program).split(/^T\d+ M6$/m);
   assert.equal(piese.length, scule.length, `${piese.length} bucăți de program, ${scule.length} scule`);
   const judecate = piese.map((b, k) => judeca(b, grila, scule[k]!));
   const bucati = judecate.map((o) => Float64Array.from(o.z));
   const z = bucati.reduce((acc, b) => acc.map((v, i) => Math.min(v, b[i]!)));
-  return { z, nx: judecate[0]!.nx, ny: judecate[0]!.ny, bucati, text: r.program.text };
+  return { z, nx: judecate[0]!.nx, ny: judecate[0]!.ny, bucati, text: textProgram(r.program) };
 }
 const centru = (g: GrilaOracol, i: number, j: number): [number, number] => [g.x0 + (i + 0.5) * g.celula, g.y0 + (j + 0.5) * g.celula];
 /** În colțul (pe hârtie) pe care o freză de raza r nu-l atinge: în pătratul r × r al colțului, în afara cercului tangent. */
@@ -376,7 +377,7 @@ test('ușa v17: `rest` = 1–8 freze, fiecare cu scula și pasul în (0, 50] (c�
   const curat = doc([DR80], [buz(['a'], { rest: undefined })], 16);
   const c = incarca(JSON.parse(JSON.stringify(curat)));
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...(JSON.parse(JSON.stringify(curat)) as Record<string, unknown>), schema: 42 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...(JSON.parse(JSON.stringify(curat)) as Record<string, unknown>), schema: 43 }, 'doar numărul');
 });
 
 // ── Ce scrie Exportă ─────────────────────────────────────────────────────────────────────────────────────────────────

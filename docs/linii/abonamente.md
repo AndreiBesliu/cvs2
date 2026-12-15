@@ -90,5 +90,24 @@ felia aceasta.
 - **08.12: 29.A↑f-3 gata** (pe `wip/29.A-f`): Diagnoza Stripe (webhook-ul ține ultimul eveniment și refuzurile în
   `stripeDiagnoza/webhook`; fila Diagnoză: webhook-ul în 24 h, refuzurile, cheia față de instanță); otrăvurile `29.A-f3`, 14 / 14.
 
-Urmează 29.A↑f-5 (fila Utilizatori) și „diferit de catalog” (§G 23), apoi g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile
-de test ale owner-ului.
+- **12.12: 29.A↑f-5 gata** (pe `wip/29.A-f5`, din `main`): fila Utilizatori cu abonamentele (planul „Abonament” din dreptul
+  serverului, nivelul și starea pe rând, filtrul, abonamentul contului ales) și reparațiile recenziei 48081483086 a lui f-3 +
+  f-4 (proba Veniturilor pe zile din calendar, cu ceasul fixat în noaptea orei de iarnă; refuzul `eveniment`, după semnătură);
+  otrăvurile `29.A-f5`, 14 / 14.
+
+- **12.12: 29.A↑f-6 gata** (pe `wip/29.A-f6`, peste f-5): reducerea pe un cont, din fila Utilizatori (acțiunea
+  `reducere-cont`, cu `abonamente.administreaza`; contul o află din webhook, `abonament.reducere`); otrăvurile `29.A-f6`,
+  22 / 22.
+
+- **12.12: 29.A↑f-7 gata** (pe `wip/29.A-f7`, peste f-6): „diferit de catalog”, partea întâi (copiile obiectelor Stripe din
+  webhook, diferențele la citire, în fila Abonamente, cu „Lasă”); otrăvurile `29.A-f7`, 22 / 22.
+
+- **12.12: 29.A↑f-8 gata** (pe `wip/29.A-f8`, peste f-7): „Ia-l în catalog” pentru un preț străin (acțiunea `ia-diferenta`,
+  prin scrierea catalogului; prețul vechi arhivat, fără preț nou); otrăvurile `29.A-f8`, 20 / 20. Cuponul străin rămâne cu
+  „Lasă” (în catalog intră ca reducere, cu codul ei, scrisă de mână); un preț sau un produs al nostru oprit se reface din
+  catalog.
+
+- **14.12: 29.A↑f-9 gata** (pe `wip/29.A-f9`, din `main`, la „ok, continua” al owner-ului): plățile eșuate și ultimele plăți
+  în fila Venituri (copiile facturilor din webhook, `stripePlati`, cu contul, TTL 13 luni); otrăvurile `29.A-f9`, 18 / 18.
+
+Urmează 29.A↑g; 29.A↑b-3 (portul Stripe adevărat și secretele) după cheile de test ale owner-ului.

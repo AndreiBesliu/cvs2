@@ -17,6 +17,7 @@ import type { Document, FormaModel } from '../../src/model/document.ts';
 import type { Miscare, Program } from '../../src/ir/ir.ts';
 import { asazaO, semisferaO } from '../oracles/model3d.ts';
 import { IndexO, judecaTraseul, materialO, type FrezaO, type PasO } from '../oracles/relief3d.ts';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -46,7 +47,7 @@ async function forma(): Promise<FormaModel> {
 
 function doc(f: FormaModel, operatii: readonly Liber[], o: { readonly rotire?: number; readonly x?: number } = {}): Document {
   const d = {
-    schema: 42, rev: 0,
+    schema: 43, rev: 0,
     piese: [{
       id: 'p',
       radacina: {
@@ -77,7 +78,7 @@ function resurse(d: Document): ResurseRelief {
 function pasiOperatiei(p: Program, re: RegExp): PasO[] {
   let x = 0, y = 0, z = p.zSigur, aici = false;
   const out: PasO[] = [];
-  for (const m of p.miscari) {
+  for (const m of desfaMiscari(p.miscari)) {
     if (m.tip === 'eticheta') { aici = re.test(m.text); continue; }
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
@@ -167,15 +168,14 @@ test('rolurile din Tăierea pe o piesă doar cu un model: finisarea și „Relie
   assert.ok(roluriOferite(amestec).includes('exterior'));
 });
 
-test('pe o piesă doar cu modele, rolul „Relief 3D” se numește „Model 3D” (ADR 0350 §4); pe un relief, nu', async () => {
-  const { doarModele } = await import('../../src/model/rol.ts');
-  const { readFileSync } = await import('node:fs');
-  const r = incarca(JSON.parse(readFileSync('test/fixtures/documente/asteptat/v40-proiect.json', 'utf8')));
-  if (!r.ok) assert.fail(r.motiv);
-  const piesa = (id: string) => r.doc.piese.find((p) => p.id === id)!;
-  assert.equal(doarModele(piesa('vaza')), true);
-  assert.equal(doarModele(piesa('medalion')), false);
-  assert.ok(r.doc.piese.filter((p) => p.id !== 'vaza').every((p) => !doarModele(p)));
+test('pe un model, rolul se numește „Relief 3D”, ca pe un relief (ADR 0350 §4, decizia owner-ului din 12.12): fără nume aparte', async () => {
+  const rol = await import('../../src/model/rol.ts');
+  assert.equal('doarModele' in rol, false);
+  const ro: Record<string, unknown> = (await import('../../src/i18n/export.ro.ts')).roExport;
+  const en: Record<string, unknown> = (await import('../../src/i18n/export.en.ts')).enExport;
+  assert.equal('export.latura.model3d' in ro, false);
+  assert.equal('export.latura.model3d' in en, false);
+  assert.equal(ro['export.latura.relief3d'], 'Relief 3D (degroșare și finisare)');
 });
 
 test('vaza din corpusul de aur (v40) e o mostră care se taie: fără rețea, lucrarea refuză doar pentru rețeaua lipsă, nu pentru adâncime', async () => {

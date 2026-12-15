@@ -4,7 +4,10 @@ import { COLECTIE_CONTURI } from '../../../shared/conturiPlan.ts';
 import { contextDrept, contPlanDin, dreptulContului } from '../conturi/drept.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import { drepturiIn } from '../personal/drepturi.ts';
-import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_NESEMNAT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
+import { CALE_DIAGNOZA_STRIPE, RARIRE_REFUZ_MS, REFUZ_RARIT, type MotivRefuz } from '../../../shared/stripeDiagnoza.ts';
+import { COLECTIE_OBIECTE_STRIPE, felDinEveniment, obiectStripeDinEveniment } from '../../../shared/abonamenteDiferente.ts';
+import { COLECTIE_PLATI, PASTRARE_PLATA_MS, plataDinEveniment } from '../../../shared/plati.ts';
+import { reducereDinCupon } from '../../../shared/reducereCont.ts';
 import { verificaSemnatura } from './semnatura.ts';
 
 /**
@@ -36,6 +39,11 @@ export type AbonamentStripe = {
   readonly perioadaDeS: number;
   readonly perioadaPanaS: number;
   readonly anulatLaCapat: boolean;
+  /**
+   * Cuponul reducerii de pe abonament (`discounts`, felia 29.A↑f-6); lipsă sau `null`: fără reducere. Webhook-ul ține în cont
+   * reducerea din catalog a cuponului (`abonament.reducere`), sau `REDUCERE_ALTA` pentru un cupon din afara lui.
+   */
+  readonly cupon?: string | null;
 };
 
 export interface PortStripeWebhook {
@@ -56,7 +64,7 @@ const FELURI = new Set([
   'invoice.paid', 'invoice.payment_failed',
 ]);
 
-export type Rezultat = 'scris' | 'ignorat' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu' | 'inlocuit';
+export type Rezultat = 'scris' | 'ignorat' | 'obiect' | 'fara-abonament' | 'produs-necunoscut' | 'fara-cont' | 'client-diferit' | 'alt-abonament' | 'abonament-dublu' | 'inlocuit';
 
 /** Ultima scriere a fiecărui refuz nesemnat, pe instanță (rărirea, ADR 0400 §E 14). */
 const refuzuriScrise = new Map<MotivRefuz, number>();
@@ -81,9 +89,9 @@ async function noteaza(db: Firestore, acum: number, o: { readonly ultimul?: { re
   if (o.ultimul) date['ultimul'] = { ...o.ultimul, la: Timestamp.fromMillis(acum) };
   if (o.refuz !== undefined) {
     const inainte = refuzuriScrise.get(o.refuz);
-    const rarit = REFUZ_NESEMNAT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;
+    const rarit = REFUZ_RARIT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;
     if (!rarit) {
-      if (REFUZ_NESEMNAT.has(o.refuz)) refuzuriScrise.set(o.refuz, acum);
+      if (REFUZ_RARIT.has(o.refuz)) refuzuriScrise.set(o.refuz, acum);
       date['refuzuri'] = { [o.refuz]: { la: Timestamp.fromMillis(acum) } };
     }
   }
@@ -123,6 +131,27 @@ function abonamentulEvenimentului(fel: string, o: Record<string, unknown>): { re
 async function omulClientului(db: Firestore, client: string): Promise<string | null> {
   const q = await db.collection(COLECTIE_CONTURI).where('stripe.client', '==', client).limit(2).get();
   return q.size === 1 ? q.docs[0]!.id : null;
+}
+
+/**
+ * Copia facturii (ADR 0400 §E 13, felia 29.A↑f-9), cu contul clientului dacă e al nostru; o copie mai nouă rămâne. O scriere
+ * căzută ajunge în jurnal și nu oprește abonamentul (lista plăților e o vedere, nu dreptul cuiva).
+ */
+async function tinePlata(db: Firestore, plata: NonNullable<ReturnType<typeof plataDinEveniment>>, acum: Date): Promise<void> {
+  try {
+    const uid = plata.client === null ? null : await omulClientului(db, plata.client);
+    const ref = db.collection(COLECTIE_PLATI).doc(plata.id);
+    await db.runTransaction(async (tx) => {
+      const la: unknown = (await tx.get(ref)).get('la');
+      if (typeof la === 'number' && la > plata.la) return;
+      tx.set(ref, {
+        fel: plata.fel, suma: plata.suma, moneda: plata.moneda, la: plata.la, live: plata.live, uid,
+        expiraLa: Timestamp.fromMillis(plata.la + PASTRARE_PLATA_MS),
+      });
+    });
+  } catch (e) {
+    await logServerError('webhook:stripe/plata', e, { uid: null, factura: plata.id }, db, acum);
+  }
 }
 
 export async function trateazaWebhook(
@@ -174,6 +203,25 @@ export async function trateazaWebhook(
     await ultim(rezultat);
     return raspuns(200, { ok: true, rezultat });
   };
+
+  // Produsele, prețurile, cupoanele (ADR 0400 §G 23, felia 29.A↑f-7): doar copia lor, fără conturi; comparația cu catalogul
+  // se face la citire, deci un obiect făcut de noi înaintea scrierii catalogului nu pare străin.
+  if (felDinEveniment(fel) !== null) {
+    const copie = obiectStripeDinEveniment(fel, o, ev?.['created']);
+    if (copie === null) return tine('ignorat', null, null);
+    const refO = db.collection(COLECTIE_OBIECTE_STRIPE).doc(copie.id);
+    await db.runTransaction(async (tx) => {
+      const la: unknown = (await tx.get(refO)).get('la');
+      // O copie mai nouă rămâne (Stripe nu trimite evenimentele în ordine); la aceeași clipă, cea venită acum.
+      if (typeof la === 'number' && la > copie.la) return;
+      tx.set(refO, { ...copie, lasat: false });
+    });
+    return tine('obiect', null, null);
+  }
+
+  // Factura plătită sau eșuată (felia 29.A↑f-9): copia ei, fără Stripe, înaintea abonamentului (care cere cheia).
+  const plata = plataDinEveniment(fel, o, ev?.['created'], live);
+  if (plata !== null) await tinePlata(db, plata, ctx.acum);
 
   const tinta = FELURI.has(fel) ? abonamentulEvenimentului(fel, o) : null;
   if (tinta === null) return tine('ignorat', null, null);
@@ -242,12 +290,13 @@ export async function trateazaWebhook(
           perioadaDe: Timestamp.fromMillis(s.perioadaDeS * 1000), perioadaPana: Timestamp.fromMillis(s.perioadaPanaS * 1000),
           anulatLaCapat: s.anulatLaCapat,
         };
+        const reducere = reducereDinCupon(catalog, s.cupon);
         const drept = dreptulContului({ ...contPlanDin(c), abonament }, drepturi.owner || drepturi.permisiuni.size > 0, context, acum);
         // Câmp cu câmp: `abonament.revizieVazuta` (ADR 0400 §G 21a) rămâne.
         tx.update(ref, {
           'abonament.nivel': abonament.nivel, 'abonament.perioada': abonament.perioada, 'abonament.stare': abonament.stare,
           'abonament.perioadaDe': abonament.perioadaDe, 'abonament.perioadaPana': abonament.perioadaPana,
-          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'stripe.client': s.client, 'stripe.abonament': s.id, drept,
+          'abonament.anulatLaCapat': abonament.anulatLaCapat, 'abonament.reducere': reducere, 'stripe.client': s.client, 'stripe.abonament': s.id, drept,
         });
         r = inloc === null ? 'scris' : 'inlocuit';
         scrisAbonament = s.id;

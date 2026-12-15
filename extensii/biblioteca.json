@@ -18,6 +18,78 @@
       ],
       "noutati": [
         {
+          "versiune": "18.81.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, o piesă care se apleacă și atinge o piesă vecină, dar tot nu stă, se mai apleacă o dată, în jurul noului sprijin, până pe masă sau pe altă piesă.",
+          "en": "In “The model”, a piece that leans onto a neighbouring piece but still does not stand leans again, around its new support, onto the table or another piece."
+        },
+        {
+          "versiune": "18.80.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, și o piesă care stă doar pe alte piese se poate apleca pe o piesă vecină: atunci nu mai „ar cădea”.",
+          "en": "In “The model”, a piece that rests only on other pieces can also lean onto a neighbouring piece: then it no longer “would fall”."
+        },
+        {
+          "versiune": "18.79.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, o piesă care se apleacă se poate sprijini și pe o piesă vecină, nu doar pe masă: atunci nu se mai răstoarnă.",
+          "en": "In “The model”, a piece that leans over can also come to rest on a neighbouring piece, not only on the table: then it no longer tips over."
+        },
+        {
+          "versiune": "18.78.0",
+          "data": "2026-12-14",
+          "ro": "În „Modelul”, piesele de deasupra apasă: o piesă care ar sta singură poate cădea sau se poate răsturna sub greutatea lor.",
+          "en": "In “The model”, the pieces on top press down: a piece that would stand on its own can fall or tip over under their weight."
+        },
+        {
+          "versiune": "18.77.0",
+          "data": "2026-12-14",
+          "ro": "„Macara pe șenile” merge și pe pinioane de 14 dinți: șenilele mai lungi, macaraua mai sus.",
+          "en": "The “Crawler crane” also runs on 14-tooth sprockets: longer tracks, the crane higher up."
+        },
+        {
+          "versiune": "18.76.0",
+          "data": "2026-12-13",
+          "ro": "În „Modelul”, verificarea spune și ce se răstoarnă de pe masă; „Brațul de macara” își lungește placa sub braț, ca să stea.",
+          "en": "In “Model”, the check also says what tips over on the table; the “Crane arm” lengthens its plate under the arm so it stands."
+        },
+        {
+          "versiune": "18.75.0",
+          "data": "2026-12-12",
+          "ro": "În „Construcții gata”, „Deschide un fișier… ca șablon” pune un fișier de construcție direct în „Ale mele”.",
+          "en": "In “Ready-made builds”, “Open a file… as a template” puts a build file straight under “Mine”."
+        },
+        {
+          "versiune": "18.74.0",
+          "data": "2026-12-12",
+          "ro": "În „Construcții gata”, construcțiile tale din „Ale mele” se pot redenumi și muta mai sus sau mai jos în listă.",
+          "en": "In “Ready-made builds”, your own builds under “Mine” can be renamed and moved up or down the list."
+        },
+        {
+          "versiune": "18.73.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, verificarea spune și când o piesă care stă pe alta ar cădea: centrul ei de greutate iese din locul pe care stă.",
+          "en": "In “Model”, the check also tells you when a piece resting on another would fall off: its centre of gravity is outside what it rests on."
+        },
+        {
+          "versiune": "18.72.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, „Salvează ca șablon” pune construcția ta printre „Construcții gata”, în „Ale mele”, ca s-o faci din nou oricând.",
+          "en": "In “Model”, “Save as a template” puts your build among the “Ready-made builds”, under “Mine”, to make it again any time."
+        },
+        {
+          "versiune": "18.71.0",
+          "data": "2026-12-12",
+          "ro": "În „Modelul”, o piesă pusă pe alta fără prindere nu mai plutește: verificarea spune că stă pe ea, cu un semn liniștit.",
+          "en": "In “Model”, a piece set on another without a connection no longer floats: the check says it rests on it, with a quiet sign."
+        },
+        {
+          "versiune": "18.70.0",
+          "data": "2026-12-12",
+          "ro": "Macaralele din „Construcții gata” pot sta pe o placă turnantă: alegi „Cabina: Pe placă turnantă” și cât e rotită.",
+          "en": "The cranes in “Ready-made builds” can sit on a turntable: choose “Cab: On a turntable” and how far it is turned."
+        },
+        {
           "versiune": "18.69.0",
           "data": "2026-12-09",
           "ro": "La macaraua pe șenile, „Construcții gata” spune acum că vârful brațului e în spatele pivotului, spre pinionul din spate.",
@@ -364,8 +436,8 @@
           }
         }
       ],
-      "versiune": "18.69.0",
-      "continut": "6de1dc062085a668a9795622056151d074e84e2a665fcd122a9bc0f66a4954e3"
+      "versiune": "18.81.0",
+      "continut": "a08a07a800be4615e11a675a83cdff7c6abda7b7326d2e105d2f83cce5022ae6"
     }
   ]
 }

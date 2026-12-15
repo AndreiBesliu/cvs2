@@ -2,7 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, setDoc, updateDoc, where } from 'firebase/firestore';
 
 /**
  * Regulile Firestore (`firestore.rules`, ADR 0039 §7, ADR 0049, ADR 0107, ADR 0116) pe emulator: cine citește ce, după permisiunile
@@ -82,8 +82,18 @@ before(async () => {
     await setDoc(doc(db, 'abonamente/catalog'), { versiune: 1, niveluri: [], reduceri: [] });
     await setDoc(doc(db, 'abonamente/sincronizare'), { ramasi: [] });
     await setDoc(doc(db, 'stripeEvenimente/evt_1'), { fel: 'invoice.paid', rezultat: 'scris', uid: 'om' });
+    // Copia unui obiect Stripe (ADR 0400 §G 23, felia 29.A↑f-7): o citește doar callable-ul.
+    await setDoc(doc(db, 'stripeObiecte/price_1'), { fel: 'pret', activ: true, la: 1 });
+    // Copia unei facturi (ADR 0400 §E 13, felia 29.A↑f-9): o citește „Venituri: citește”.
+    await setDoc(doc(db, 'stripePlati/in_1'), { fel: 'esuata', suma: 4999, moneda: 'eur', la: 1, live: false, uid: 'om' });
     // Setările aplicației în cont (ADR 0330, felia 10.4↑g): setările cotelor.
     await setDoc(doc(db, 'conturi/om/preferinte/cote'), { versiune: 1, json: '{"v":1}' });
+    // Proiectele în cont (ADR 0371, felia 15.C↑e-1): un proiect, un fișier verificat, o urcare, spațiul folosit.
+    await setDoc(doc(db, 'conturi/om/proiecte/p1'), { nume: 'Raft', versiune: 1, versiuni: [] });
+    await setDoc(doc(db, `conturi/om/fisiereProiecte/${'a'.repeat(64)}`), { marime: 10, parti: 1, prefix: 'proiecte/om/u1/x' });
+    await setDoc(doc(db, 'conturi/om/urcariProiecte/u1'), { proiect: 'p1', vazuta: 1, nevoie: 10, trimis: 0 });
+    await setDoc(doc(db, 'conturi/om/sincron/proiecte'), { folosit: 10, numar: 1 });
+    await setDoc(doc(db, 'curatareProiecte/om'), { dupa: 1 });
     await setDoc(doc(db, 'setari/conturi'), { zileOffline: 7 });
     await setDoc(doc(db, 'setari/raspunsuriRapide'), { schema: 1, lista: [{ eticheta: 'Am primit', ro: 'Ne uităm.', en: '' }], versiune: 1 });
     await setDoc(doc(db, `roluri/${CONT_CIT}`), { nume: 'Conturi: citește', permisiuni: ['conturi.citeste'] });
@@ -424,6 +434,27 @@ test('setările aplicației din cont (ADR 0330, felia 10.4↑g): nimeni din clie
   }
 });
 
+test('proiectele din cont (ADR 0371, felia 15.C↑e-1): nimeni din client nu le citește și nu le scrie, nici omul contului, nici owner-ul: doar callable-ul', async () => {
+  const sha = 'a'.repeat(64);
+  for (const uid of [null, 'om', 'sup', 'ccit', 'cadm', 'tot', 'own']) {
+    for (const c of ['conturi/om/proiecte', 'conturi/om/fisiereProiecte', 'conturi/om/urcariProiecte']) await assertFails(getDocs(collection(ca(uid), c)));
+    for (const d of ['conturi/om/proiecte/p1', `conturi/om/fisiereProiecte/${sha}`, 'conturi/om/urcariProiecte/u1', 'conturi/om/sincron/proiecte']) {
+      await assertFails(getDoc(doc(ca(uid), d)));
+      await assertFails(updateDoc(doc(ca(uid), d), { versiune: 9 }));
+      await assertFails(deleteDoc(doc(ca(uid), d)));
+    }
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/proiecte/p2'), { nume: 'Al doilea', versiune: 1 }));
+    await assertFails(setDoc(doc(ca(uid), `conturi/om/fisiereProiecte/${'b'.repeat(64)}`), { marime: 1, parti: 1 }));
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/urcariProiecte/u2'), { proiect: 'p1', nevoie: 0 }));
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/sincron/proiecte'), { folosit: 0 }));
+    // Marcajele curățării de noapte (15.C↑e-2): le scriu doar callable-ul și jobul.
+    await assertFails(getDoc(doc(ca(uid), 'curatareProiecte/om')));
+    await assertFails(getDocs(collection(ca(uid), 'curatareProiecte')));
+    await assertFails(setDoc(doc(ca(uid), 'curatareProiecte/om'), { dupa: 0 }));
+    await assertFails(deleteDoc(doc(ca(uid), 'curatareProiecte/om')));
+  }
+});
+
 test('răspunsurile rapide (ADR 0261) le citesc owner-ul și cei cu tichete.raspunde; un rol doar cu tichete.citeste, nu; nu le scrie nimeni din client', async () => {
   for (const uid of ['own', 'trasp', 'tot']) await assertSucceeds(getDoc(doc(ca(uid), 'setari/raspunsuriRapide')));
   for (const uid of [null, 'om', 'sup', 'tcit', 'ccit', 'cadm', 'aud']) await assertFails(getDoc(doc(ca(uid), 'setari/raspunsuriRapide')));
@@ -454,13 +485,14 @@ test('setările aplicației (felia 10.4↑l) le citește doar owner-ul; nu le sc
   await assertFails(deleteDoc(doc(ca('own'), 'setari/aplicatie')));
 });
 
-test('abonamentele (ADR 0400) și evenimentele webhook-ului Stripe: nimeni din client nu le citește sau scrie, nici owner-ul, nici omul evenimentului', async () => {
+test('abonamentele (ADR 0400), evenimentele webhook-ului Stripe și copiile obiectelor: nimeni din client nu le citește sau scrie, nici owner-ul, nici omul evenimentului', async () => {
   for (const uid of [null, 'om', 'own', 'tot', 'cadm']) {
-    for (const cale of ['abonamente/catalog', 'abonamente/sincronizare', 'stripeEvenimente/evt_1']) {
+    for (const cale of ['abonamente/catalog', 'abonamente/sincronizare', 'stripeEvenimente/evt_1', 'stripeObiecte/price_1']) {
       await assertFails(getDoc(doc(ca(uid), cale)));
       await assertFails(setDoc(doc(ca(uid), cale), { x: 1 }));
     }
     await assertFails(getDocs(collection(ca(uid), 'stripeEvenimente')));
+    await assertFails(getDocs(collection(ca(uid), 'stripeObiecte')));
     await assertFails(getDocs(collection(ca(uid), 'abonamente')));
   }
 });
@@ -503,6 +535,22 @@ test('sumele veniturilor (felia 29.A↑f-1): le citește „Venituri: citește�
     await assertFails(setDoc(doc(ca(uid), 'venituriZi/2026-12-09'), { schema: 1, zi: '2026-12-09', mrr: 1 }));
     await assertFails(updateDoc(doc(ca(uid), 'venituriZi/2026-12-08'), { mrr: 0 }));
     await assertFails(deleteDoc(doc(ca(uid), 'venituriZi/2026-12-08')));
+  }
+});
+
+test('plățile (felia 29.A↑f-9): le citește „Venituri: citește” (și owner-ul), nici omul facturii; nu le scrie nimeni din client', async () => {
+  for (const uid of ['own', 'vcit']) {
+    await assertSucceeds(getDoc(doc(ca(uid), 'stripePlati/in_1')));
+    await assertSucceeds(getDocs(query(collection(ca(uid), 'stripePlati'), where('fel', '==', 'esuata'), orderBy('la', 'desc'), limit(20))));
+  }
+  for (const uid of [null, 'om', 'aud', 'tot', 'ucit', 'cadm']) {
+    await assertFails(getDoc(doc(ca(uid), 'stripePlati/in_1')));
+    await assertFails(getDocs(collection(ca(uid), 'stripePlati')));
+  }
+  for (const uid of ['own', 'vcit', 'om']) {
+    await assertFails(setDoc(doc(ca(uid), 'stripePlati/in_2'), { fel: 'platita', suma: 1, moneda: 'eur', la: 2, live: false, uid: 'om' }));
+    await assertFails(updateDoc(doc(ca(uid), 'stripePlati/in_1'), { fel: 'platita' }));
+    await assertFails(deleteDoc(doc(ca(uid), 'stripePlati/in_1')));
   }
 });
 

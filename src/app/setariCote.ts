@@ -77,6 +77,12 @@ export type SetariCote = {
     readonly pragCifre: number;
     /** Culoarea pe pânză („#rrggbb”), sau null: a temei. */
     readonly culoare: string | null;
+    /** Notele operațiilor pe pânză (ADR 0332 §2): ce i se face fiecărei piese, mereu la zi, fără să stea în document. */
+    readonly note: boolean;
+    /** Găurile numărate pe pânză (ADR 0332 §1): „4× Ø8 prin”, o dată pe grupul de cercuri la fel, mereu la zi. */
+    readonly gauri: boolean;
+    /** După o cotă pusă, panoul trece pe ea (ADR 0332 §4); oprită implicit. Cu „După o cotă: Selecție”, unealta pleacă oricum. */
+    readonly alege: boolean;
   };
   readonly lipire: {
     readonly felurile: Readonly<Record<FelLipire, boolean>>;
@@ -109,11 +115,17 @@ export type SetariCote = {
     readonly dxf: 'dimension' | 'linii';
     /** Cifrele: trăsăturile fontului cu o singură linie, sau text (MTEXT, `<text>`, Helvetica), în toate formatele. */
     readonly cifre: 'trasaturi' | 'text';
+    /** Implicitul bifei „Cu notele operațiilor” din exportul vectorilor (ADR 0332, felia 10.4↑z-6). */
+    readonly cuNote: boolean;
+    /** Notele în export: text (MTEXT, `<text>`, Helvetica), sau trăsăturile fontului cu o singură linie (felia 10.4↑z-8). */
+    readonly note: 'text' | 'trasaturi';
   };
   /** Raportul foilor (felia 10.4↑d-3). */
   readonly raport: {
     /** Implicitul bifei „Cu cotele” din raport. */
     readonly cuCote: boolean;
+    /** Implicitul bifei „Cu notele operațiilor” din raport (ADR 0332, răspunsul 3a; felia 10.4↑z-5). */
+    readonly cuNote: boolean;
   };
 };
 
@@ -121,11 +133,11 @@ export const SETARI_IMPLICITE: SetariCote = {
   cifre: { unitate: 'mm', zecimale: null, zerouri: 'taiate', pas: null, separator: 'limba', cuUnitate: false, inaltime: 3.5, ecran: 12, loc: 'deasupra', fractie: 16 },
   linii: { capete: 'plina', marime: 2.5, extensii: true, gol: 1, depasire: 2, distanta: 10 },
   raza: { prefixR: 'R', prefixD: 'Ø', unghiuri: 'zecimale', zecimaleUnghi: 2, linia: 'loc' },
-  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null },
+  comportament: { legate: true, pornire: 'automata', dupa: 'ramane', pePanza: true, vecine: 'estompate', pragCifre: 6, culoare: null, note: false, gauri: false, alege: false },
   lipire: { felurile: { varf: true, mijloc: true, centru: true, cadran: true, cutie: true, foaie: true, grila: true }, toleranta: 8, contur: 'ctrl' },
   masurare: { distanta: true, delta: true, unghi: true, cursor: true, bara: true, vii: true, pragVii: 50 },
-  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi' },
-  raport: { cuCote: false },
+  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false, note: 'text' },
+  raport: { cuCote: false, cuNote: false },
 };
 
 /**
@@ -224,6 +236,10 @@ export function citesteSetariCote(text: string | null): SetariCote {
       vecine: unul(c['vecine'], ['estompate', 'ascunse'], I.comportament.vecine),
       pragCifre: numar(c['pragCifre'], MARGINI.pragCifre, I.comportament.pragCifre),
       culoare: culoare === null || (typeof culoare === 'string' && CULOARE.test(culoare)) ? culoare : I.comportament.culoare,
+      // Cheile în ordinea implicitelor: „Înapoi la implicit” compară textele lor (`eImplicit`).
+      note: bif(c['note'], I.comportament.note),
+      gauri: bif(c['gauri'], I.comportament.gauri),
+      alege: bif(c['alege'], I.comportament.alege),
     },
     lipire: {
       felurile: Object.fromEntries(FELURI_LIPIRE.map((k) => [k, bif(f[k], I.lipire.felurile[k])])) as Record<FelLipire, boolean>,
@@ -246,8 +262,10 @@ export function citesteSetariCote(text: string | null): SetariCote {
       grosime: numar(ex['grosime'], MARGINI.grosime, I.export.grosime),
       dxf: unul(ex['dxf'], ['dimension', 'linii'], I.export.dxf),
       cifre: unul(ex['cifre'], ['trasaturi', 'text'], I.export.cifre),
+      cuNote: bif(ex['cuNote'], I.export.cuNote),
+      note: unul(ex['note'], ['text', 'trasaturi'], I.export.note),
     },
-    raport: { cuCote: bif(rp['cuCote'], I.raport.cuCote) },
+    raport: { cuCote: bif(rp['cuCote'], I.raport.cuCote), cuNote: bif(rp['cuNote'], I.raport.cuNote) },
   };
 }
 

@@ -17,6 +17,7 @@ import type { MasuraTrepte } from '../oracles/incrustatieDreapta.ts';
 import { CAZURI_TREPTE, type CazTrepte } from '../oracles/incrustatieDreapta.trepte.cazuri.ts';
 import { cutieDesen } from '../oracles/incrustatie.ts';
 import { documentTrepte, masoaraTrepte, zuriProgram } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const TOL_JOC = 0.02, TOL_Z = 0.05, TOL_RAZA = 0.02;
 
@@ -35,7 +36,7 @@ async function potrivire(c: CazTrepte, supracursa?: number): Promise<{
   const r = await exporta(documentTrepte(c), supracursa);
   if (!r.ok) assert.fail(`${c.id}: ${r.motiv}`);
   assert.equal(r.dopuri.length, 1, `${c.id}: un singur dop`);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   return {
     m: masoara(c, locas, dop), locas, dop, grosime: r.dopuri[0]!.semifabricat.grosimeMinima, exacta: r.dopuri[0]!.semifabricat.exacta === true,
     // Avertismentele dopului vin în lista exportului, cu „dopul …” în față.

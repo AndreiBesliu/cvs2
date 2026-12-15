@@ -11,7 +11,11 @@ import { ascunse } from '../../src/model3d/ascunse.ts';
 import { canonic, octetiRetea } from '../../src/model3d/retea.ts';
 import { factorLucru, reduceMaxim, restMinim } from '../../src/cam/neajuns.ts';
 import type { FrezaFinisare } from '../../src/cam/reliefFinisare.ts';
-import { ascunseModel, golesteMemoriaInaccesibile, neajunsModel, RANDURI_ASCUNSE, RANDURI_NEAJUNS, type RestBanda } from '../../src/app/inaccesibileModel.ts';
+import { ascunseModel, golesteMemoriaInaccesibile, judecaModel, neajunsModel, RANDURI_ASCUNSE, RANDURI_NEAJUNS, type RestBanda } from '../../src/app/inaccesibileModel.ts';
+import { mascaInaccesibil, numereInaccesibil } from '../../src/app/inaccesibileCalcul.ts';
+import { campConservativ } from '../../src/model3d/camp.ts';
+import { cheieCuFelie, fereastraFelie } from '../../src/model/fereastraFelie.ts';
+import { cheieCampModel } from '../../src/model/finisare.ts';
 import { restulFrezelor } from '../../src/ui/actiuniExportCalcul.ts';
 
 type P = readonly [number, number, number];
@@ -88,4 +92,90 @@ test('restul prin worker, pe benzi, e exact restul pur pe grila de lucru (q din 
   assert.ok(Array.from(r.v).some((x) => x > 1), 'valea îngustă rămâne');
   // Fără freze, nimic de judecat.
   assert.equal(await neajunsModel({ nx, ny, v }, 0.1, [], 'model:proba', banda), null);
+});
+
+test('ascunsul pe benzi primește doar triunghiurile benzii, cu cutia întregii rețele; împărțirea greșită se refuză', async () => {
+  const { modelInBazin } = await import('../../src/jobs/bazinModel.ts');
+  golesteMemoriaInaccesibile();
+  const marimi: number[] = [];
+  let cutii = 0, imparte = 0;
+  const cere: typeof modelInBazin = (c, o) => {
+    if (c.tip === 'imparte') imparte++;
+    if (c.tip === 'ascunse') { marimi.push(c.retea.length); if (c.cutie) cutii++; }
+    return modelInBazin(c, o);
+  };
+  const f = forma({}, 0.25), r = await ascunseModel(f, undefined, async () => OCTETI.slice(), cere);
+  const p = ascunse(T, {}, 0.25);
+  assert.ok(r);
+  assert.deepEqual([...r.v], [...p.v]);
+  assert.equal(imparte, 1);
+  assert.equal(marimi.length, Math.ceil(p.ny / RANDURI_ASCUNSE));
+  assert.equal(cutii, marimi.length);
+  assert.ok(Math.max(...marimi) < T.length, `${Math.max(...marimi)} față de ${T.length}`);
+  // Un worker care întoarce mai puține benzi, sau refuză împărțirea: eroarea spune ce.
+  golesteMemoriaInaccesibile();
+  const lipsa: typeof modelInBazin = async (c, o) => {
+    const x = await modelInBazin(c, o);
+    return x.tip === 'imparte' && x.ok ? { ...x, benzi: x.benzi.slice(1) } : x;
+  };
+  await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), lipsa), /rețeaua împărțită are/);
+  golesteMemoriaInaccesibile();
+  const refuz: typeof modelInBazin = async (c, o) => (c.tip === 'imparte' ? { tip: 'imparte', ok: false, motiv: 'banda' } : modelInBazin(c, o));
+  await assert.rejects(ascunseModel(f, undefined, async () => OCTETI.slice(), refuz), /refuzat împărțirea/);
+});
+
+test('ascunsul pe benzi, fără bază comună: bucățile au alte cutii, iar benzile din mijloc sunt goale', async () => {
+  const T2 = canonic([...cutie(0, 0, 0, 10, 10, 4), ...cutie(3, 3, 4, 7, 7, 9), ...cutie(20, 60, 2, 30, 70, 6)]).T;
+  const o2 = octetiRetea(T2);
+  const f = { ...forma({ unghiuri: [0, 0, 20] }, 0.25, 'c'.repeat(64)), triunghiuri: T2.length / 9 } as FormaModel;
+  golesteMemoriaInaccesibile();
+  const r = await ascunseModel(f, undefined, async () => o2.slice());
+  const p = ascunse(T2, { unghiuri: [0, 0, 20] }, 0.25);
+  assert.ok(r && r.ny > 3 * RANDURI_ASCUNSE, `${r?.ny}`);
+  assert.equal(r.nx, p.nx);
+  assert.deepEqual([...r.v].map(String), [...p.v].map(String));
+});
+
+// ── Pe o felie (ADR 0394 §4, felia 21.C↑c-4) ──────────────────────────────────────────────────────────────────────────────
+
+test('pe o felie: ascunsul din fereastră, din aceeași rețea; întregul și feliile nu se încurcă în memorie', async () => {
+  golesteMemoriaInaccesibile();
+  const citeste = async (): Promise<Uint8Array<ArrayBuffer>> => OCTETI.slice(), intreg = forma({}, 0.25);
+  const tot = await ascunseModel(intreg, undefined, citeste);
+  assert.ok(tot);
+  assert.deepEqual([...tot.v], [...ascunse(T, {}, 0.25).v]);
+  for (const felie of [{ jos: 0, sus: 7 }, { jos: 7, sus: 12 }]) {
+    const r = await ascunseModel({ ...intreg, felie }, undefined, citeste);
+    assert.ok(r);
+    assert.deepEqual([...r.v], [...ascunse(T, {}, 0.25, felie).v], `[${felie.jos}, ${felie.sus}]`);
+  }
+  // Întregul, cerut din nou după felii, e tot el (nu felia ținută ultima).
+  assert.deepEqual([...(await ascunseModel(intreg, undefined, citeste))!.v], [...tot.v]);
+});
+
+test('pe o felie: judecata locului are ascunsul din fereastră și restul pe z′ (pe hârtie: volumele inelelor de sub pălării)', async () => {
+  golesteMemoriaInaccesibile();
+  const citeste = async (): Promise<Uint8Array<ArrayBuffer>> => OCTETI.slice(), banda = async (): Promise<RestBanda> => restulFrezelor;
+  const freze: FrezaFinisare[] = [{ fel: 'bila', raza: 2.5 }], c = 0.25, camp = campConservativ(T, {}, c);
+  // Pe hârtie: inelul primei pălării (18 × 16 − 4 × 4 = 272 mm²) are aerul de la 2 la 10, al celei de-a doua (14 × 18 − 16 =
+  // 236 mm²) de la 2 la 7. Felia [0, 7]: 5 și 5; felia [7, 12]: 3 și nimic; întregul: 8 și 5.
+  const hartie = [[undefined, 272 + 236, 272 * 8 + 236 * 5], [{ jos: 0, sus: 7 }, 272 + 236, 272 * 5 + 236 * 5], [{ jos: 7, sus: 12 }, 272, 272 * 3]] as const;
+  let ingust: number[] = [];
+  for (const [felie, aria, volum] of hartie) {
+    const f = felie ? { ...forma({}, c), felie } : forma({}, c);
+    const j = await judecaModel({ forma: f, s: 1, freze, cheie: cheieCuFelie(cheieCampModel(f), f) }, () => 1, banda, undefined, citeste);
+    if (j === null || j === 'lipsa') assert.fail(String(j));
+    assert.ok(Math.abs(j.numere.ariaAscunsa - aria) < 1e-6, `${JSON.stringify(felie)}: aria ${j.numere.ariaAscunsa}`);
+    assert.ok(Math.abs(j.numere.volumAscuns - volum) < 0.01, `${JSON.stringify(felie)}: volumul ${j.numere.volumAscuns}`);
+    // Restul, ca restul pur pe câmpul ferestrei (z′, cu NaN la 0, ca în lucrare), redus cu maximul.
+    const z = felie ? fereastraFelie(camp.v, felie) : camp.v, q = factorLucru(camp.nx, camp.ny, c, 2.5), lucru = reduceMaxim(z, camp.nx, camp.ny, q);
+    const rest = { v: restMinim({ z: lucru.z, nx: lucru.nx, ny: lucru.ny, celula: q * c, freze, j0: 0, j1: lucru.ny }), nx: lucru.nx, ny: lucru.ny, q };
+    const aer = ascunse(T, {}, c, felie).v;
+    assert.deepEqual(Array.from(j.m), Array.from(mascaInaccesibil(camp.nx, camp.ny, 1, aer, rest, 1)), `${JSON.stringify(felie)}: masca`);
+    assert.deepEqual(j.numere, numereInaccesibil(camp.nx, camp.ny, c, aer, rest, 1));
+    ingust.push(j.numere.ariaIngusta);
+  }
+  // Pe felia de sus, picioarele și baza sunt sub fundul ei: rămân doar pălăria întâi (un platou) și golul, deci alt rest.
+  assert.ok(ingust[0]! > 0 && ingust[2] !== ingust[0], `prea îngust: ${ingust.join(' / ')}`);
+  ingust = [];
 });

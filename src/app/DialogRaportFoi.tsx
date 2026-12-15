@@ -16,14 +16,17 @@ import { createPortal } from 'react-dom';
 import '../i18n/export.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
-import type { CoteRaport } from '../io/raportCote.ts';
+import type { CoteRaport, NotaRaport } from '../io/raportCote.ts';
 import { scrieSvg } from '../io/svgExport.ts';
 import { vectoriFoaie } from '../io/vectori.ts';
 import type { OrigineXY } from '../ir/montaj.ts';
 import type { Document } from '../model/document.ts';
 import { numeFoaie } from '../model/foi.ts';
+import { gauriFoaie } from '../model/gauriNumarate.ts';
+import { noteFoaie } from '../model/noteOperatii.ts';
 import { raportFoi, type MarimeRaport, type OperatieRaport } from '../model/raportFoi.ts';
 import { csvRaport, numeMarime, numePiesaRaport, type SeparatorCsv } from './raportCsv.ts';
+import { noteScrise } from './textNote.ts';
 import { useLimba } from '../ui/useLimba.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -48,11 +51,16 @@ function textOperatie(o: OperatieRaport, n: Intl.NumberFormat): string {
   return parti.join(', ');
 }
 
-export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
+export function DialogRaportFoi({ doc, origine, z0, ocolit, onInchide }: {
   readonly doc: Document;
   /** Colțul de origine și Z0 ale exportului (ale ferestrei lui, sau cele implicite): raportul le spune, nu le schimbă. */
   readonly origine: OrigineXY;
   readonly z0: 'sus' | 'jos';
+  /**
+   * Ultimul export ocolit al documentului de acum (ADR 0395 §5): foaia lui, câte locuri, cât s-a urcat cel mult. Raportul o
+   * spune ca „atenție” pe foaia aceea, nu ca greșeală.
+   */
+  readonly ocolit?: { readonly foaie: string; readonly locuri: number; readonly maxim: number };
   readonly onInchide: () => void;
 }): ReactNode {
   const limba = useLimba();
@@ -69,34 +77,55 @@ export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
   // Cotele: câte au foile raportului (fiecare foaie spusă, cu cotele ei); bifa, null până vin setările (implicitul ei).
   const nCote = useMemo(() => r.foi.reduce((n, f) => n + (doc.foi[f.k]?.cote?.length ?? 0), 0), [doc, r]);
   const [cuCote, setCuCote] = useState<boolean | null>(null);
+  // Notele operațiilor și găurile numărate (ADR 0332, răspunsul 3a; felia 10.4↑z-5): pe fiecare foaie, din document.
+  const noteFoi = useMemo(() => new Map(r.foi.map((f) => [f.k, { note: noteFoaie(doc, f.k), gauri: gauriFoaie(doc, f.k) }] as const)), [doc, r]);
+  const nNote = useMemo(() => [...noteFoi.values()].reduce((n, x) => n + x.note.length + x.gauri.length, 0), [noteFoi]);
+  const [cuNote, setCuNote] = useState<boolean | null>(null);
   const [imaginiCote, setImaginiCote] = useState<ReadonlyMap<number, string> | null>(null);
   useEffect(() => {
-    if (nCote === 0) return;
+    if (nCote === 0 && nNote === 0) return;
     let viu = true;
-    import('./setariCote.ts').then((m) => { if (viu) setCuCote((x) => x ?? m.setariCote().raport.cuCote); }, () => { /* Fără setări: bifa rămâne oprită. */ });
+    import('./setariCote.ts').then((m) => {
+      if (!viu) return;
+      setCuCote((x) => x ?? m.setariCote().raport.cuCote);
+      setCuNote((x) => x ?? m.setariCote().raport.cuNote);
+    }, () => { /* Fără setări: bifele rămân oprite. */ });
     return () => { viu = false; };
-  }, [nCote]);
+  }, [nCote, nNote]);
   useEffect(() => {
     setImaginiCote(null);
-    if (nCote === 0 || cuCote !== true) return;
+    const cote = nCote > 0 && cuCote === true, note = nNote > 0 && cuNote === true;
+    if (!cote && !note) return;
     let viu = true;
     void (async () => {
       const [sc, rc] = await Promise.all([import('./setariCote.ts'), import('../io/raportCote.ts')]);
       const s = sc.setariCote();
       // Cifrele ca în export: trăsăturile fontului cu o singură linie, sau text; fără font, ca text, ca să nu lipsească.
       let cifre: CoteRaport['cifre'];
-      if (s.export.cifre === 'trasaturi') {
+      if (cote && s.export.cifre === 'trasaturi') {
         const tx = await import('../text/calcul.ts');
         const f = await tx.incarcaFont(tx.FONT_COTE);
         if (f.ok) cifre = tx.cifreDinFont(f.font);
       }
       const o = { stil: sc.stilCote(s), format: sc.formatCote(s, limba === 'ro'), ca: cifre ? 'trasaturi' as const : 'text' as const, culoare: s.export.culoare, ...(cifre ? { cifre } : {}) };
-      const m = new Map(r.foi.filter((f) => (doc.foi[f.k]?.cote?.length ?? 0) > 0).map((f) => [f.k, adresaSvg(rc.svgFoaieRaport(doc, f.k, o))] as const));
+      const format = o.format;
+      const noteFoii = (k: number): NotaRaport[] => {
+        const x = noteFoi.get(k);
+        if (!note || !x) return [];
+        return noteScrise(x.note, x.gauri, format, s.raza.prefixD);
+      };
+      const m = new Map(r.foi.flatMap((f) => {
+        const cuC = cote && (doc.foi[f.k]?.cote?.length ?? 0) > 0, nf = noteFoii(f.k);
+        if (!cuC && nf.length === 0) return [];
+        return [[f.k, adresaSvg(rc.svgFoaieRaport(doc, f.k, cuC ? o : undefined, nf.length > 0 ? { note: nf, stil: o.stil, culoare: o.culoare } : undefined))] as const];
+      }));
       if (viu) setImaginiCote(m);
     })().catch(() => { /* Fără desenul cotelor: desenele rămân cele de dinainte. */ });
     return () => { viu = false; };
-  }, [nCote, cuCote, doc, r, limba]);
+  }, [nCote, cuCote, nNote, cuNote, noteFoi, doc, r, limba]);
   const n = useMemo(() => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 2, useGrouping: false }), [limba]);
+  // Ridicarea ocolirii, cu trei zecimale, ca în antet: rotunjită la două, „cel mult” ar putea spune mai puțin decât e.
+  const n3 = useMemo(() => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: 3, useGrouping: false }), [limba]);
   const marime = (x: { readonly latime: number; readonly inaltime: number; readonly din: MarimeRaport }): string => {
     const m = `${n.format(x.latime)} × ${n.format(x.inaltime)}`;
     return fel === 'taiata' && x.din === 'desen' ? t('export.raport.desen-marcaj', { marime: m }) : m;
@@ -140,6 +169,12 @@ export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
               {t('export.raport.cote', { n: nCote })}
             </label>
           ) : null}
+          {nNote > 0 ? (
+            <label className="raport-bifa">
+              <input type="checkbox" data-raport="note" checked={cuNote === true} onChange={(e) => { setCuNote(e.currentTarget.checked); }} />
+              {t('export.raport.note', { n: nNote })}
+            </label>
+          ) : null}
           <button type="button" data-raport="csv" onClick={descarcaCsv} autoFocus>{t('export.raport.csv')}</button>
           <button type="button" data-raport="tipareste" onClick={() => { window.print(); }}>{t('export.raport.tipareste')}</button>
           <button type="button" data-raport="inchide" onClick={onInchide}>{t('export.inchide')}</button>
@@ -157,6 +192,11 @@ export function DialogRaportFoi({ doc, origine, z0, onInchide }: {
                 grosime: n.format(f.grosime), procent: n.format(f.folosita),
               })}</p>
               {f.operatii.length > 0 && <p className="nota" data-raport="operatii">{t('export.raport.operatii', { lista: f.operatii.map((o) => textOperatie(o, n)).join(' · ') })}</p>}
+              {ocolit && (f.id === ocolit.foaie || f.identice.some((k) => doc.foi[k]?.id === ocolit.foaie)) && (
+                <p className="nota nota-atentie" data-raport="ocolit">{t('export.raport.ocolit', {
+                  n: ocolit.locuri, maxim: n3.format(ocolit.maxim), foaie: numeFoii(doc.foi.findIndex((x) => x.id === ocolit.foaie)),
+                })}</p>
+              )}
               {f.imagini.length > 0 && <p className="nota" data-raport="imagini">{t('export.raport.imagini', { lista: f.imagini.join(', ') })}</p>}
               {f.piese.length === 0 ? <p className="nota">{t('export.raport.goala')}</p> : (
                 <table>

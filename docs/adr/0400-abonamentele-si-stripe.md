@@ -656,12 +656,128 @@ Recenzia 48051556799 a găsit două lucruri importante și un mărunțiș:
   pusă, fără să se citească vreun secret) și, pe motiv, clipa ultimului refuz: `neconfigurat` (secretul webhook-ului lipsește),
   `semnatura` (oricare motiv al verificării semnăturii), `eveniment` (corpul nu e un eveniment Stripe), `fara-stripe` (cheia
   lipsește), `produs-necunoscut`, `fara-cont`, `client-diferit`, `abonament-dublu`. Fără conturi și fără id-uri Stripe în
-  document. Adresa e publică, deci cele trei refuzuri dinaintea semnăturii se scriu cel mult o dată pe minut pe motiv și pe
-  instanță; cele de după semnătură (evenimente ale Stripe), de fiecare dată. O scriere căzută nu schimbă răspunsul către Stripe.
+  document. Adresa e publică, deci trei refuzuri se scriu cel mult o dată pe minut pe motiv și pe instanță: `neconfigurat` și
+  `semnatura`, înaintea semnăturii, și `eveniment`, după ea (semnătura bună, corpul nu e un eveniment Stripe: tot nu e o
+  livrare obișnuită; precizat după recenzia 48081483086, în 29.A↑f-5). Celelalte (evenimente ale Stripe), de fiecare dată. O scriere căzută nu schimbă răspunsul către Stripe.
 - **Regula:** doar documentul `webhook`, citit cu „Diagnoză: citește”; nimeni nu-l scrie din client.
 - **Fila Diagnoză:** „Webhook-ul Stripe” (un eveniment în ultimele 24 h e bine, mai vechi e atenție, niciunul încă e
   informație), „Evenimentele refuzate” (motivele din ultimele 24 h; secretul lipsă e eșec) și „Cheia Stripe” (modul ultimului
   eveniment față de instanță: live pe test sau test pe live e eșec; instanța locală e de test).
 - **Ce rămâne pentru o felie a ei** (§G 23): evenimentele `product.*`, `price.*`, `coupon.*` judecate față de catalog, cu
-  „diferit de catalog”, „Ia-l în catalog” și „Lasă”; și plățile eșuate și ultimele plăți ca liste (§E 13), care cer sumele
-  facturilor ținute din evenimentele `invoice.*`.
+  „diferit de catalog”, „Ia-l în catalog” și „Lasă” (feliile 29.A↑f-7, f-8); și plățile eșuate și ultimele plăți ca liste
+  (§E 13), care cer sumele facturilor ținute din evenimentele `invoice.*` (felia 29.A↑f-9).
+
+## Implementarea (29.A↑f-5, 12.12)
+
+- **Fila Utilizatori** citește din `conturi/{uid}` și abonamentul ținut de webhook (`abonamentDin`) și, din ultimul drept
+  calculat de server, nivelul și capătul unui drept de abonament. **Planul „Abonament”** se arată cât dreptul de abonament nu
+  s-a terminat, în ordinea serverului (§C 7: personal, dezactivat, abonament, apoi planul ținut). Pagina nu judecă singură
+  abonamentul: n-are catalogul (închis clientului) și grația, iar webhook-ul reface dreptul la fiecare schimbare a
+  abonamentului, deci dreptul serverului e judecata bună.
+- **Pe rând:** nivelul (al dreptului, nu al abonamentului ținut) și starea, cu felurile din sumele veniturilor: activ, anulat
+  la capăt, în probă, plata eșuată (`past_due`, `unpaid`), încheiat; capătul dreptului (cu grația). **Filtrul „Abonament”**,
+  primul după „Toate”, cu numărul lui. **În panoul contului ales:** abonamentul (nivelul, perioada, starea, perioada curentă) și
+  dreptul pe care l-a dat serverul; un abonament încheiat se arată și el, „fără drept acum”; un drept pe alt nivel decât cel
+  ținut se spune.
+- **Reducerea pe un cont** (cealaltă jumătate din §G 22) aplică un Coupon pe abonamentul din Stripe: o felie a ei, 29.A↑f-6,
+  întâi pe Stripe-ul fals, ca restul.
+- **Reparațiile recenziei 48081483086 a lui f-3 + f-4:** proba filei Venituri socotea ziua de comparat scăzând ore
+  (`Date.now() − n · 24 h`, formatat în ora României): după trecerea la ora de iarnă, între sfârșitul lui octombrie și ~25
+  noiembrie, între 23:00 și 24:00, ziua de acum 31 de zile ieșea cu una mai târziu, deci nicio zi de comparat. Acum zilele vin
+  din calendar, iar proba fixează ceasul paginii într-o asemenea noapte (10.11.2026, 23:30); cu socoteala veche, aceeași probă
+  cade. Refuzul `eveniment` vine după semnătură (semnătura bună, corpul nu e un eveniment Stripe), nu înaintea ei; descrierea
+  din secțiunea lui f-3 și din `shared/stripeDiagnoza.ts`, îndreptată, iar constanta se numește acum `REFUZ_RARIT`. Rărirea la
+  o scriere pe minut rămâne: nici el nu e o livrare obișnuită a Stripe.
+
+## Implementarea (29.A↑f-6, 12.12)
+
+- **Reducerea pe un cont** (cealaltă jumătate din §G 22, Q10 a): cine scrie catalogul (`abonamente.administreaza`; owner-ul
+  are toate permisiunile) pune pe abonamentul unui cont, din fila Utilizatori, cuponul unei reduceri din catalog, sau îl
+  scoate. Callable-ul `administreazaAbonamentele` are acțiunea `reducere-cont` (`{ cont, reducere }`, `reducere: null` =
+  scoasă; o reducere lipsă din cerere e refuzată, nu luată drept „scoasă”). Serverul cere un abonament care încă există în
+  Stripe (`abonamentExistent`, deci și cu plata întârziată) și o reducere din catalog pornită, dusă deja în Stripe, pe nivelul
+  abonamentului (sau pe toate) și neexpirată (capătul exact e expirat). Regula stă o dată, în `shared/reducereCont.ts`
+  (`motivReducereCont`), folosită și de fila care alege.
+- **Contul nu se scrie la cerere:** Stripe trimite evenimentul abonamentului, iar webhook-ul ține reducerea în
+  `abonament.reducere`, din cuponul citit de port (`AbonamentStripe.cupon`; lipsă = fără reducere): id-ul reducerii din
+  catalog, `?` pentru un cupon din afara catalogului (pus de mână în Stripe, sau al unei reduceri scoase), `null` fără cupon.
+  Stripe rămâne sursa, ca pentru restul abonamentului; fila spune „contul o arată după confirmarea Stripe” și se citește din
+  nou. Portul catalogului (`PortStripe`) primește `cuponAbonament(abonament, cupon | null, cheie)` (adaptorul adevărat, în
+  29.A↑b-3: `discounts` pe abonament).
+- **Cheia de idempotență** poartă seria cererilor contului (`stripe.serieReducere`, crescută în tranzacția care judecă
+  cererea), deci o reducere pusă, scoasă și pusă din nou nu primește răspunsul vechi al Stripe; o cerere repetată după un
+  răspuns pierdut pune același cupon încă o dată, fără rău. **Auditul** (`abonamente.reducere-cont`, cu reducerea ținută
+  înainte și cea cerută) se scrie după ce Stripe a primit cererea; o cădere în Stripe lasă doar rândul din jurnalul erorilor.
+- **Fără Stripe** (cheia nepusă, pe live până la CAEN): „indisponibil”, după judecata cererii, deci o reducere greșită își
+  spune motivul și fără Stripe. Pe emulatoare, funcția n-are port: proba din browser vede refuzul serverului, iar cele pe
+  emulatorul Firestore folosesc un Stripe fals.
+- **În fila Utilizatori**, în panoul abonamentului: reducerea ținută (codul, valoarea, durata, cu catalogul citit; altfel
+  id-ul; „din afara catalogului”; „fără reducere”). Cu permisiunea: lista reducerilor care se pot pune pe nivelul
+  abonamentului, „Pune reducerea” (oprit pe cea ținută deja) și „Scoate reducerea”; pe un abonament care nu mai e în Stripe,
+  nota, fără butoane. Catalogul se citește doar cu permisiunea (callable-ul îl dă doar ei).
+- **Alegeri făcute cu recomandarea liniei, la owner:** cine pune reducerea (`abonamente.administreaza`, nu
+  `conturi.administreaza`: e o acțiune pe bani, a celor care scriu reducerile); contul aflat prin webhook, nu scris la cerere;
+  doar reduceri din catalog (o reducere pentru un singur om se face întâi în catalog).
+
+## Implementarea (29.A↑f-7, 12.12)
+
+- **„Diferit de catalog”** (§G 23), partea întâi: webhook-ul primește și `product.*`, `price.*`, `coupon.*` (create, update,
+  delete) și ține din fiecare doar o copie mică a obiectului, în `stripeObiecte/{id}`: felul, dacă e activ sau șters,
+  produsul, suma, moneda și intervalul prețului, marcajul nostru, clipa evenimentului. Fără conturi, fără să citească Stripe
+  (obiectul vine în evenimentul semnat); o copie mai veche nu calcă peste una mai nouă (Stripe nu trimite în ordine).
+  Colecția e închisă clientului (proba regulilor o cere); o citește doar callable-ul.
+- **Comparația se face la citire, nu la eveniment** (`shared/abonamenteDiferente.ts`, `diferente`): serverul face întâi
+  obiectele în Stripe, apoi scrie catalogul, deci un obiect al nostru poate sosi înaintea catalogului; la citire, catalogul e
+  scris. Citirea catalogului (`citeste`) dă acum și `diferente`: un preț activ pe un produs al nostru pe care catalogul nu-l
+  ține; prețul sau produsul unui nivel, arhivat sau șters; un cupon valid din afara catalogului; cuponul unei reduceri, șters
+  sau invalid. Un preț vechi arhivat de noi (Q8 a) nu e o diferență.
+- **Marcajul nostru:** un obiect făcut de server poartă `metadata.cncvs2` (îl pune portul adevărat, 29.A↑b-3, pe produse,
+  prețuri și cupoane) și nu e niciodată „străin”; o salvare căzută la jumătate rămâne „de reluat”, nu o diferență.
+- **„Lasă”** (acțiunea `lasa-diferenta`, cu `abonamente.administreaza` și audit): copia rămâne, marcată; o schimbare nouă a
+  obiectului în Stripe o arată din nou. **„Ia-l în catalog”** vine în felia următoare (29.A↑f-8, mai jos).
+- **Unde se vede:** în fila Abonamente, sub starea legăturii cu Stripe, nu în Diagnoza: diferențele se socotesc față de
+  catalog, pe care îl citesc doar cei cu `abonamente.administreaza`, iar acolo vor sta și butoanele care schimbă catalogul.
+  E o abatere de la textul §G 23 („apare în Diagnoza”), luată cu recomandarea liniei; la owner.
+- **Pentru 29.A↑b-3:** endpoint-ul webhook-ului din Stripe primește, pe lângă cele șase evenimente ale abonamentului, și
+  `product.created`, `product.updated`, `product.deleted`, `price.created`, `price.updated`, `price.deleted`,
+  `coupon.created`, `coupon.updated`, `coupon.deleted`.
+
+## Implementarea (29.A↑f-8, 12.12)
+
+- **„Ia-l în catalog”** (§G 23), doar pentru un **preț străin**: un preț activ, făcut de mână în Stripe pe produsul unui nivel,
+  lunar sau anual, în euro, cu suma în marginile catalogului (`preluare`, `shared/abonamenteDiferente.ts`). Devine prețul
+  nivelului pe perioada lui. Acțiunea nouă `ia-diferenta` (`{ id, vazuta }`, cu `abonamente.administreaza`) judecă din nou
+  diferența pe server, pe copia ținută și pe catalogul din bază (una lăsată sau care nu mai e diferență se refuză, cu
+  motivul), apoi trece prin scrierea catalogului: versiunea văzută, rezervarea, istoricul și auditul (`abonamente.catalog`, cu
+  `preluat`). Pregătirea primește prețul luat: îl ține pe locul și suma lui și arhivează prețul de până acum în Stripe, fără
+  să facă un preț nou (abonații prețului vechi rămân pe el, ca la orice schimbare de preț, Q8 a). Fără Stripe, catalogul ține
+  prețul luat, iar arhivarea rămâne „de reluat”, ca orice pas.
+- **Ce nu se ia:** un preț în altă monedă, cu alt interval (sau o plată unică), cu suma din afara marginilor, pe un nivel
+  scos din catalog, își spune motivul lângă rând. **Cuponul străin** nu se ia: în catalog o reducere are un cod promoțional
+  al nostru și condiții pe care cuponul nu le spune toate; se scrie ca reducere, de mână, apoi „Lasă”. **Un preț, un produs
+  sau un cupon al nostru oprit în Stripe** nu se „ia” (catalogul ar pierde un nivel sau o reducere): se reface schimbând
+  catalogul (o sumă nouă face un preț nou). **Hotărât de owner pe 12.12** („mergem cu recomandarile tale”, transmis de
+  sesiunea principală): cuponul străin nu intră în catalog, rămâne doar cu „Lasă”, ca un obiect al nostru oprit în Stripe,
+  care se reface din catalog.
+- **În fila Abonamente:** butonul „Ia-l în catalog” pe rândul prețului, apoi o confirmare care spune ce se schimbă („Prețul
+  lunar al nivelului pro devine 24,90 EUR… Prețul de acum se arhivează în Stripe; abonații de acum rămân pe prețul lor”),
+  apoi mesajul salvării și catalogul citit din nou. E oprit cât formularul are schimbări nesalvate (citirea de după l-ar
+  înlocui).
+
+## Implementarea (29.A↑f-9, 14.12)
+
+- **Plățile eșuate și ultimele plăți** (§E 13), în fila Venituri, sub cifrele zilei (și când jobul de noapte n-a rulat încă).
+  Webhook-ul ține din `invoice.paid` și `invoice.payment_failed` o copie mică a facturii (`stripePlati/{factura}`,
+  `shared/plati.ts`): plătită (suma plătită) sau eșuată (suma datorată), moneda, clipa evenimentului, modul (din
+  `livemode`) și contul clientului, dacă e al nostru (după `stripe.client`). Fără să citească Stripe: copia se ține și fără
+  cheia Stripe (factura vine în evenimentul semnat), înaintea abonamentului, care se reia ca înainte. O factură eșuată, plătită
+  apoi la o reîncercare, devine plătită, deci lista eșuatelor arată doar facturile încă neplătite; o copie mai veche nu calcă
+  peste una mai nouă. O scriere căzută ajunge în jurnal și nu oprește abonamentul.
+- **Ce arată fila:** câte cel mult 20 de facturi pe listă, cele mai noi întâi: clipa (ora României), suma (în euro ca restul
+  filei; altă monedă, cu codul ei), contul (uid-ul, sau „—”) și factura în panoul Stripe, în modul ei. Citirea, cu Firestore
+  Lite, pe regula „Venituri: citește” (nimeni nu scrie din client; proba regulilor o cere), cu indexul compus `fel` + `la`.
+- **Contul și păstrarea:** spre deosebire de sumele zilei (fără conturi), copia poartă contul omului, ca owner-ul să știe cui
+  i-a eșuat plata; de aceea se șterge singură după 13 luni (TTL pe `expiraLa`), iar nota de confidențialitate spune acum, în
+  ambele limbi, că ținem abonamentul (nivelul, starea, perioada, din Stripe) și o copie a fiecărei facturi, 13 luni.
+  **Alegeri ale liniei, la owner:** uid-ul (nu adresa) în listă; 13 luni; lista în fila Venituri, cu aceeași permisiune.
+

@@ -29,8 +29,8 @@ test('Atelierul trece de verificare: fiecare acțiune e în registru, nimic de d
 });
 
 test('Atelierul nu pierde nimic față de Insule: aceleași acțiuni, controale, cipuri, panouri și ferestre, doar așezate altfel', () => {
-  // În plus, doar ce stă pe planșă (felia 28.1↑e): zoomul cu un pas și locul lui Lipire și Grilă cu numele.
-  const PE_PLANSA = ['actiune:vedere.mareste', 'actiune:vedere.micsoreaza', 'control:ajutoare'];
+  // În plus, doar locul lui Lipire și Grilă cu numele, pe planșă (felia 28.1↑e); zoomul cu un pas îl au și Insulele (28.5↑).
+  const PE_PLANSA = ['control:ajutoare'];
   assert.deepEqual(intrari(ARANJAMENT_ATELIER), [...intrari(ARANJAMENT_MODERN), ...PE_PLANSA].sort());
   assert.deepEqual(panouri(ARANJAMENT_ATELIER), panouri(ARANJAMENT_MODERN));
   assert.deepEqual(ARANJAMENT_ATELIER.ferestre, ARANJAMENT_MODERN.ferestre);
@@ -82,8 +82,12 @@ test('pe planșă (felia 28.1↑e): Lipire și Grilă cu numele sus, zoomul mare
   const jos = ARANJAMENT_ATELIER.zone.jos.flatMap((g) => g.intrari.map(cheieIntrare));
   assert.ok(!jos.includes('actiune:vedere.potriveste'));
   // Restul barei de jos, la fel ca în Insule.
-  const josInsule = ARANJAMENT_MODERN.zone.jos.flatMap((g) => g.intrari.map(cheieIntrare)).filter((k) => k !== 'actiune:vedere.potriveste');
+  const josInsule = ARANJAMENT_MODERN.zone.jos.flatMap((g) => g.intrari.map(cheieIntrare));
   assert.deepEqual(jos, josInsule);
-  // Insulele n-au nimic pe planșă: insula zoomului lor e a feliei 28.5↑.
-  assert.deepEqual(ARANJAMENT_MODERN.zone.panza, []);
+  // Insulele (felia 28.5↑, răspunsul owner-ului din 14.12): pe planșă doar zoomul, aceleași trei butoane, în aceeași ordine;
+  // „Arată toată foaia” a trecut și la ele de jos pe planșă.
+  assert.deepEqual(ARANJAMENT_MODERN.zone.panza.map((g) => [g.id, g.intrari.map(cheieIntrare)]), [
+    ['zoom', ['actiune:vedere.mareste', 'actiune:vedere.micsoreaza', 'actiune:vedere.potriveste']],
+  ]);
+  assert.ok(!josInsule.includes('actiune:vedere.potriveste'));
 });

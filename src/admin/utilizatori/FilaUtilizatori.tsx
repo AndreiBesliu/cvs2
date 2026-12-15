@@ -2,8 +2,9 @@ import { useEffect, useState, type FormEvent, type ReactElement } from 'react';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite';
 import { ZILE_PROBA, zileRamase, type Plan } from '../../../shared/conturi.ts';
 import { COLECTIE_CONTURI, MARGINI_PROBA, type SchimbarePlan } from '../../../shared/conturiPlan.ts';
-import { planulContului, type Conexiune } from '../../cloud/conexiune.ts';
+import { planulContului, proiecteleContului, type Conexiune } from '../../cloud/conexiune.ts';
 import { t } from '../../i18n/t.ts';
+import type { Limba } from '../../i18n/tipuri.ts';
 import { useLimba } from '../../ui/useLimba.ts';
 import { intamplareDin } from '../carcasa/date.ts';
 import { EroareCitire, ListaGoala, SeIncarca, usePublica, type Tinta } from '../carcasa/stari.tsx';
@@ -12,8 +13,9 @@ import { dataScurta, motivDin, ziScurta, type Masura } from '../erori/date.ts';
 import { useNumeActiuni } from '../pasi/Pasi.tsx';
 import { Activitatea } from './Activitatea.tsx';
 import { Disocierea } from './Disocierea.tsx';
+import { ReducereCont } from './ReducereCont.tsx';
 import { contDin, planAfisat, PLAFON_LISTA_CONTURI, type ContClient } from './date.ts';
-import { cautaConturi, dreptScurt, FILTRE_PLAN, istoricPlan, numarPePlan, pePlan, type FiltruPlan, type PasPlan } from './vedere.ts';
+import { cautaConturi, dreptScurt, FILTRE_PLAN, istoricPlan, numarPePlan, pePlan, stareAbonament, type DreptScurt, type FiltruPlan, type PasPlan } from './vedere.ts';
 import '../personal/personal.css';
 import './utilizatori.css';
 
@@ -37,8 +39,10 @@ type Fel = SchimbarePlan['fel'];
 /** Câte rânduri de audit ale unui cont se citesc pentru istoricul planului (fără ordine pe server: fără index compus). */
 const PLAFON_ISTORIC = 100;
 
-export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateActivitate = false, aducator, tinta }: {
+export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateActivitate = false, poateReduceri = false, aducator, tinta }: {
   readonly con: Conexiune; readonly eu: string; readonly poateAdministra: boolean;
+  /** „Abonamente: administrează” (ADR 0400 §G 22, felia 29.A↑f-6): reducerea pusă pe abonamentul contului ales. */
+  readonly poateReduceri?: boolean;
   /** „Audit: citește”: fără ea, istoricul planului nu se arată și nu se citește. */
   readonly poateIstoric: boolean;
   /** „Utilizare: sesiuni” (ADR 0262, A.11c): activitatea contului ales; fără ea, nici butonul. */
@@ -147,18 +151,18 @@ export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateA
                           return (
                             <tr key={c.uid} data-cont={c.email ?? c.uid} data-uid={c.uid} data-plan={plan} data-ales={c.uid === alesAcum} onClick={() => { alege(c.uid); }}>
                               <td><button type="button" aria-current={c.uid === alesAcum ? 'true' : undefined} data-util="alege">{c.email ?? c.uid}</button></td>
-                              <td><span className="util-plan" data-plan={plan} data-util="plan">{t(`admin.util.plan.${plan}`)}</span></td>
-                              <td className="admin-slab" data-util="drept">
-                                {d === null ? '—' : d.fel === 'nelimitat' ? t('admin.util.drept.nelimitat')
-                                  : d.fel === 'zile' ? t('admin.util.drept.zile', { n: d.n }) : t('admin.util.drept.din', { data: ziScurta(d.data, limba) })}
+                              <td>
+                                <span className="util-plan" data-plan={plan} data-util="plan">{t(`admin.util.plan.${plan}`)}</span>
+                                {d?.fel === 'abonament' ? <span className="admin-slab" data-util="nivel"> · {d.nivel}</span> : null}
                               </td>
+                              <td className="admin-slab" data-util="drept" data-stare={d?.fel === 'abonament' ? d.stare ?? 'necunoscut' : undefined}>{textDrept(d, limba)}</td>
                               <td className="admin-slab">{ziScurta(c.creatLa, limba)}</td>
                             </tr>
                           );
                         })}
                       </tbody>
                     </table>
-                    <Detaliu key={cont.uid} con={con} eu={eu} c={cont} acum={acum} limba={limba} poateAdministra={poateAdministra} poateIstoric={poateIstoric} rev={rev}
+                    <Detaliu key={cont.uid} con={con} eu={eu} c={cont} acum={acum} limba={limba} poateAdministra={poateAdministra} poateIstoric={poateIstoric} poateReduceri={poateReduceri} rev={rev}
                       activitate={poateActivitate ? nume : null} reciteste={reincarca}
                       ocupat={ocupat} faraAppCheck={faraAppCheck} eroare={lucru.faza === 'eroare' && lucru.uid === cont.uid ? lucru.motiv : null}
                       schimba={(s) => { schimba(cont, s); }} />
@@ -171,6 +175,17 @@ export function FilaUtilizatori({ con, eu, poateAdministra, poateIstoric, poateA
   );
 }
 
+/** Dreptul pe scurt, din coloana lui (la abonament: starea și capătul dreptului). */
+function textDrept(d: DreptScurt, limba: string): string {
+  if (d === null) return '—';
+  switch (d.fel) {
+    case 'nelimitat': return t('admin.util.drept.nelimitat');
+    case 'zile': return t('admin.util.drept.zile', { n: d.n });
+    case 'din': return t('admin.util.drept.din', { data: ziScurta(d.data, limba) });
+    case 'abonament': return t('admin.util.drept.abonament', { stare: t(`admin.util.ab.stare.${d.stare ?? 'necunoscut'}`), data: ziScurta(d.pana, limba) });
+  }
+}
+
 function textPlan(c: ContClient, plan: Plan, acum: number, limba: string): string {
   const pana = c.probaPana;
   if (plan === 'proba' && pana) return t('admin.util.plan-proba', { n: zileRamase(pana.getTime(), acum), data: dataScurta(pana, limba) });
@@ -179,10 +194,10 @@ function textPlan(c: ContClient, plan: Plan, acum: number, limba: string): strin
 }
 
 /** Contul ales, alături de tabel: planul de acum, numele și logările, schimbarea planului, istoricul lui. */
-function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activitate, reciteste, rev, ocupat, faraAppCheck, eroare, schimba }: {
+function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, poateReduceri, activitate, reciteste, rev, ocupat, faraAppCheck, eroare, schimba }: {
   readonly activitate: ReadonlyMap<string, string> | null; readonly reciteste: () => void;
-  readonly con: Conexiune; readonly eu: string; readonly c: ContClient; readonly acum: number; readonly limba: string; readonly poateAdministra: boolean;
-  readonly poateIstoric: boolean; readonly rev: number; readonly ocupat: boolean; readonly faraAppCheck: boolean; readonly eroare: string | null;
+  readonly con: Conexiune; readonly eu: string; readonly c: ContClient; readonly acum: number; readonly limba: Limba; readonly poateAdministra: boolean;
+  readonly poateIstoric: boolean; readonly poateReduceri: boolean; readonly rev: number; readonly ocupat: boolean; readonly faraAppCheck: boolean; readonly eroare: string | null;
   readonly schimba: (s: SchimbarePlan) => void;
 }): ReactElement {
   const plan = planAfisat(c, acum);
@@ -196,6 +211,8 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activ
         {' · '}{t('admin.util.ultima', { data: dataScurta(c.ultimaLogare, limba) })}
         {c.personal ? ` · ${t('admin.util.personal-tinut', { plan: c.plan ? t(`admin.util.plan.${c.plan}`) : '?' })}` : ''}
       </p>
+      <AbonamentCont con={con} c={c} acum={acum} limba={limba} poateReduceri={poateReduceri} faraAppCheck={faraAppCheck} dupa={reciteste} />
+      <ProiecteCont key={c.uid} con={con} uid={c.uid} limba={limba} />
       {poateAdministra ? (
         <>
           <h4>{t('admin.util.schimba')}</h4>
@@ -207,6 +224,61 @@ function Detaliu({ con, eu, c, acum, limba, poateAdministra, poateIstoric, activ
       {activitate ? <Activitatea con={con} uid={c.uid} nume={activitate} limba={limba} /> : null}
       {poateAdministra ? <Disocierea con={con} uid={c.uid} disociatLa={c.disociatLa} limba={limba} faraAppCheck={faraAppCheck} dupa={reciteste} /> : null}
     </section>
+  );
+}
+
+/**
+ * Proiectele din cont ale contului ales (ADR 0371 §4, felia 15.C↑e-4): câte, spațiul folosit din cel al contului; citite prin
+ * server (`sincron/proiecte` e închis clientului), la alegerea contului.
+ */
+function ProiecteCont({ con, uid, limba }: { readonly con: Conexiune; readonly uid: string; readonly limba: Limba }): ReactElement {
+  const [r, setR] = useState<{ readonly proiecte: number; readonly folosit: number; readonly spatiu: number } | { readonly motiv: string } | null>(null);
+  useEffect(() => {
+    let viu = true;
+    proiecteleContului(con, uid).then((x) => { if (viu) setR(x); }, (e: unknown) => { if (viu) setR({ motiv: motivDin(e) }); });
+    return () => { viu = false; };
+  }, [con, uid]);
+  const mb = (o: number): string => new Intl.NumberFormat(limba, { maximumFractionDigits: 1 }).format(o / (1024 * 1024));
+  if (r === null) return <p className="admin-slab" data-util="proiecte-se-citeste">{t('admin.util.proiecte.se-citeste')}</p>;
+  if ('motiv' in r) return <p className="admin-eroare" data-util="proiecte-eroare">{t('admin.util.proiecte.citire', { motiv: r.motiv })}</p>;
+  return (
+    <p className="admin-slab" data-util="proiecte" data-proiecte={r.proiecte} data-folosit={r.folosit}>
+      {t('admin.util.proiecte', { n: r.proiecte, folosit: mb(r.folosit), spatiu: mb(r.spatiu) })}
+    </p>
+  );
+}
+
+/**
+ * Abonamentul contului ales (ADR 0400 §G 22, felia 29.A↑f-5): cel ținut de webhook (nivelul, perioada, starea, perioada
+ * curentă) și dreptul pe care l-a calculat serverul din el; un abonament încheiat se arată și el, fără drept.
+ */
+function AbonamentCont({ con, c, acum, limba, poateReduceri, faraAppCheck, dupa }: {
+  readonly con: Conexiune; readonly c: ContClient; readonly acum: number; readonly limba: Limba;
+  readonly poateReduceri: boolean; readonly faraAppCheck: boolean; readonly dupa: () => void;
+}): ReactElement | null {
+  const a = c.abonament;
+  const d = c.dreptAbonament !== null && acum < c.dreptAbonament.pana ? c.dreptAbonament : null;
+  if (a === null && d === null) return null;
+  return (
+    <div data-util="abonament">
+      <h4>{t('admin.util.ab.titlu')}</h4>
+      {a === null ? null : (
+        <>
+          <p data-util="ab-nivel">
+            {t('admin.util.ab.nivel', { nivel: a.nivel, perioada: t(`admin.util.ab.perioada.${a.perioada}`) })}
+            {' · '}<span data-util="ab-stare" data-stare={stareAbonament(a)}>{t(`admin.util.ab.stare.${stareAbonament(a)}`)}</span>
+          </p>
+          <p className="admin-slab" data-util="ab-perioada">{t('admin.util.ab.curenta', { de: ziScurta(new Date(a.perioadaDe), limba), pana: ziScurta(new Date(a.perioadaPana), limba) })}</p>
+          <ReducereCont con={con} uid={c.uid} abonament={a} reducere={c.reducere} acum={acum} limba={limba} poate={poateReduceri} faraAppCheck={faraAppCheck} dupa={dupa} />
+        </>
+      )}
+      {d === null ? <p className="admin-slab" data-util="ab-fara-drept">{t('admin.util.ab.fara-drept')}</p> : (
+        <>
+          <p className="admin-slab" data-util="ab-drept">{t('admin.util.ab.drept', { nivel: d.nivel, data: dataScurta(new Date(d.pana), limba) })}</p>
+          {a !== null && a.nivel !== d.nivel ? <p className="admin-slab" data-util="ab-nivel-diferit">{t('admin.util.ab.nivel-diferit', { nivel: d.nivel })}</p> : null}
+        </>
+      )}
+    </div>
   );
 }
 

@@ -17,6 +17,7 @@ import { masoaraPotrivireaDreapta } from '../oracles/incrustatieDreapta.ts';
 import type { DesenO } from '../oracles/incrustatie.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { zMinim } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const TOL_JOC = 0.02, TOL_Z = 0.05;
@@ -53,7 +54,7 @@ async function potrivire(incrustatie: Record<string, unknown>, D: number, h: num
   const r = await exporta(document(incrustatie, T), supracursa);
   if (!r.ok) assert.fail(r.motiv);
   assert.equal(r.dopuri.length, 1);
-  const locas = r.program.text, dop = r.dopuri[0]!.program.text;
+  const locas = textProgram(r.program), dop = textProgram(r.dopuri[0]!.program);
   const m = masoaraPotrivireaDreapta({ text: locas, scule: scule(locas) }, { text: dop, scule: scule(dop) }, DESEN,
     { D, h, dop: incrustatie['dop'] === 'ridicat' ? 'ridicat' : 'decupat', margine: MARGINE, celula: 0.1 });
   return { r, m };
@@ -99,7 +100,7 @@ test('supracursa: gaura trece cu ea în masa de sacrificiu (10 + 0,3), dopul ră
   // ADR 0176: și decuparea dopului trece de placa lui cu supracursa. Oracolul dă șanțul cel mai adânc (12 + 0,3); dopul e
   // placa, exactă, de 12 (T + H, fără supracursă).
   assert.ok(Math.abs(m.inaltime - 12.3) <= TOL_Z, `șanțul decupării ${m.inaltime}, pe hârtie placa de 12 plus 0,3`);
-  assert.equal(zMinim(r.dopuri[0]!.program.text), -12.3, 'fundul decupării dopului: placa de 12 plus 0,3');
+  assert.equal(zMinim(textProgram(r.dopuri[0]!.program)), -12.3, 'fundul decupării dopului: placa de 12 plus 0,3');
   assert.deepEqual({ grosime: r.dopuri[0]!.semifabricat.grosimeMinima, exacta: r.dopuri[0]!.semifabricat.exacta }, { grosime: 12, exacta: true });
 });
 
@@ -107,9 +108,9 @@ test('supracursa pe dopul ridicat pe față (ADR 0176): dopul n-are tăietură p
   const ridicat = { locas: 'gaura', dop: 'ridicat', sprijin: 'fata' };
   const cu = await exporta(document(ridicat), 0.3), fara = await exporta(document(ridicat));
   assert.ok(cu.ok && fara.ok, cu.ok ? (fara.ok ? '' : fara.motiv) : cu.motiv);
-  assert.equal(cu.dopuri[0]!.program.text, fara.dopuri[0]!.program.text);
+  assert.equal(textProgram(cu.dopuri[0]!.program), textProgram(fara.dopuri[0]!.program));
   // Locașul, gaura, trece cu supracursa: −10,3 față de −10.
-  assert.deepEqual([zMinim(cu.program.text), zMinim(fara.program.text)], [-10.3, -10]);
+  assert.deepEqual([zMinim(textProgram(cu.program)), zMinim(textProgram(fara.program))], [-10.3, -10]);
 });
 
 test('refuzurile lucrării, cu motivul: dopul ridicat pe fund la o gaură; sprijinul pe umăr fără treaptă', async () => {

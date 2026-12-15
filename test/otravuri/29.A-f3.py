@@ -18,9 +18,9 @@ V = 'src/admin/diagnoza/verificari.ts'
 o('H00', W, "const refuzuriScrise = new Map<MotivRefuz, number>();", "const refuzuriScrise = new Map<MotivRefuz, number>();\nconst NEFOLOSIT_H = 1; void NEFOLOSIT_H;", 'e',
   'martorul (trebuie să scape)')
 o('H01', W, "  const live = ev?.['livemode'] === true;", "  const live = false;", 'e', 'modul live nespus (cheia live nu se vede)')
-o('H02', W, "    const rarit = REFUZ_NESEMNAT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;",
+o('H02', W, "    const rarit = REFUZ_RARIT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;",
   "    const rarit = false;", 'e', 'refuzurile nesemnate nerărite (un val de cereri, un val de scrieri)')
-o('H03', W, "    const rarit = REFUZ_NESEMNAT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;",
+o('H03', W, "    const rarit = REFUZ_RARIT.has(o.refuz) && inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;",
   "    const rarit = inainte !== undefined && acum - inainte < RARIRE_REFUZ_MS;\n    refuzuriScrise.set(o.refuz, acum);", 'e',
   'și refuzurile semnate rărite (al doilea produs necunoscut din minut pierdut)')
 o('H04', W, "    await noteaza(db, acum, { refuz: 'semnatura' });\n", "", 'e', 'semnătura greșită nețiunută')

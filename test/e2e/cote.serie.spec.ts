@@ -58,7 +58,9 @@ test('Lanț: prima cotă din două puncte, apoi fiecare clic pune una din capăt
   // Un punct cu același X ca ultimul capăt ar măsura zero: refuzat, cu motivul.
   await clic(page, { x: 120, y: 20 });
   await expect(cote(page)).toHaveCount(2);
-  await expect(page.getByTestId('cote-sfat')).toContainText('zero');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toContainText('Cota ar măsura zero');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Cota ar măsura zero');
   // Al treilea: mijlocul laturii de jos, înapoi pe X, din capătul (120, 80) al celei de-a doua: 50.
   await clic(page, { x: 70, y: 20 });
   await expect(cote(page)).toHaveCount(3);
@@ -164,7 +166,9 @@ test('10.4↑t (ADR 0331 §3): Cotează selecția a doua oară nu pune aceleași
   await coteaza();
   await expect(cote(page)).toHaveCount(2);
   await coteaza();
-  await expect(page.getByTestId('cote-sfat')).toHaveText('Piesele alese au deja cotele lor.');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toHaveText('Piesele alese au deja cotele lor.');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Piesele alese au deja cotele lor.');
   await expect(cote(page)).toHaveCount(2);
   // Un singur pas de anulare le scoate pe amândouă: a doua cerere n-a scris nimic.
   await page.keyboard.press('Control+z');
@@ -269,4 +273,37 @@ test('10.4↑x (ADR 0331 §5): Măsoară, clic liber într-o formă: aria, perim
   await page.keyboard.press('Escape');
   await clic(page, { x: 200, y: 150 });
   await expect(cip).toHaveCount(0);
+});
+
+test('10.4↑z-3 (ADR 0332 §3): Măsoară, Shift + clic pe două forme: distanța dintre ele, cu freza care nu încape; Esc o șterge', async ({ page }) => {
+  // Dreptunghiul (20, 20)–(120, 80), cu exteriorul cu Ø6; cercul R15 adăugat în (70, 50), dus cu 10 mm în jos: (70, 40), deci
+  // jos la 25, cu 5 mm până la latura de jos a dreptunghiului, sub freza de 6.
+  await cuDreptunghi(page);
+  await adauga(page, 'cerc');
+  // Cercul ales cu un clic pe el, apoi Shift + ↓ (10 mm); lista o spune (centrul, din (70, 50) în (70, 40)).
+  await clic(page, { x: 70, y: 50 });
+  await page.locator('body').focus();
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(page.locator('.lista-vectori').getByText(/^cerc R15,00 cu centrul la X 70,00, Y 40,00$/)).toHaveCount(1);
+  await alegeCote(page);
+  await page.getByTestId('cote-fel-masoara').click();
+  await expect(page.getByTestId('cote-sfat')).toContainText('Shift + clic pe două forme: distanța dintre ele');
+  await page.keyboard.down('Shift');
+  await clic(page, { x: 70, y: 40 });
+  await clic(page, { x: 100, y: 70 });
+  await page.keyboard.up('Shift');
+  const cip = page.getByTestId('masura-forme');
+  await expect(cip).toContainText('Între forme: 5 mm');
+  await expect(page.getByTestId('masura-forme-freza')).toHaveText('Sub freza T1 Ø6');
+  expect(Math.abs(Number(await cip.getAttribute('data-valoare')) - 5)).toBeLessThan(1e-6);
+  await expect(page.getByTestId('masura-forme-linie')).toHaveCount(1);
+  // Nicio măsură obișnuită și nicio arie, iar documentul are tot zero cote.
+  await expect(page.getByTestId('masura-linie')).toHaveCount(0);
+  await expect(page.getByTestId('masura-forma')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(cip).toHaveCount(0);
+  await expect(page.getByTestId('masura-forme-linie')).toHaveCount(0);
+  // Primul Escape șterge doar distanța: unealta rămâne deschisă, pe Măsoară.
+  await expect(page.getByTestId('cote-bara')).toBeVisible();
+  await expect(strat(page).locator('[data-cota]')).toHaveCount(0);
 });
