@@ -22465,3 +22465,16 @@ unire (unirea 266, `unire-1215s`).
   gol). ADR 0394, întrebarea 8, la owner (recomandat: urechi pe golul unei insule doar când în gol e altă insulă).
 
 **Completed:** 15.12, ~22:35; programul nu se schimbă.
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-10, cota conducătoare pe lungime (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „Pornește felia următoare din ADR 0331 cu recomandarea ta, în aceleași
+condiții”. **Started:** 15.12, 19:30, pe `wip/10.4-cote-lungime` (din `wip/10.4-cote-alfa`, cu `main` `c55ba093` adus).
+
+- `conducereLungime` (`src/model/coteConducere.ts`): scalarea uniformă a formei, din capătul întâi al laturii sau din
+  centrul cutiei la contur.
+- „Schimbă valoarea…” și dublul clic pe lungime; textele, manualul, ADR 0331.
+- Probele întâi: `cote.conducere.lungime.test.ts` (roșie pe codul de dinainte), o probă e2e; otrăvurile `10.4z10`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+

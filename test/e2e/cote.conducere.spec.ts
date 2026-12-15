@@ -128,7 +128,7 @@ test('o cotă cu un capăt liber: „Schimbă valoarea…” e oprit și spune d
   await expect(cote(page)).toHaveCount(1);
   await dubluPeCifra(page);
   await expect(page.locator('[data-buton="cota-schimba"]')).toBeDisabled();
-  await expect(page.locator('[data-buton="cota-schimba"]')).toHaveAttribute('title', /toate punctele legate/);
+  await expect(page.locator('[data-buton="cota-schimba"]')).toHaveAttribute('title', /cu punctele legate de forme/);
   // Câmpul se deschide oricum la dublu clic, iar Enter spune motivul.
   await camp(page).fill('50');
   await camp(page).press('Enter');
@@ -214,4 +214,37 @@ test("unghi: „Schimbă valoarea…” din panou, scris în grade-minute-secund
   await camp(page).press('Enter');
   await expect(camp(page)).toHaveCount(0);
   await expect(c).toHaveAttribute('data-text', '45,5°');
+});
+
+/**
+ * Lungimea (felia 10.4↑z-10): latura de sus a dreptunghiului (de la (120, 80) la (20, 80)), din clic dreapta „Cotează
+ * lungimea laturii”: 100. Scrisă 150, forma crește uniform din capătul întâi al laturii (120, 80): latura din dreapta, de la
+ * (120, 80) în jos, are acum 90, tot pe X = 120.
+ */
+test('lungime: „Schimbă valoarea…”, 150: forma crește uniform din capătul întâi al laturii; Ctrl+Z o întoarce', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  const s = (await ecran(page, await vedere(page)))(70, 80);
+  await page.mouse.click(s.x, s.y, { button: 'right' });
+  await page.getByTestId('meniu-context').locator('[data-meniu="coteaza-latura"]').click();
+  const c = cote(page).first();
+  await expect(c).toHaveAttribute('data-text', '100');
+  const buton = page.locator('[data-buton="cota-schimba"]');
+  await expect(buton).toBeEnabled();
+  await buton.click();
+  await expect(camp(page)).toHaveValue('100');
+  await camp(page).fill('150');
+  await camp(page).press('Enter');
+  await expect(camp(page)).toHaveCount(0);
+  await expect(c).toHaveAttribute('data-text', '150');
+  await page.keyboard.press('Escape');
+  const d = (await ecran(page, await vedere(page)))(120, 35);
+  await page.mouse.click(d.x, d.y, { button: 'right' });
+  await page.getByTestId('meniu-context').locator('[data-meniu="coteaza-latura"]').click();
+  await expect(cote(page)).toHaveCount(2);
+  await expect(cote(page).nth(1)).toHaveAttribute('data-text', '90');
+  await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(1);
+  await page.keyboard.press('Control+z');
+  await expect(cote(page).first()).toHaveAttribute('data-text', '100');
 });

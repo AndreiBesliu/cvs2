@@ -759,7 +759,7 @@ export const enEditare = {
   'editare.cote.motiv.font': 'The dimension number font did not load: check the connection, then try again.',
   'editare.cote.motiv.zero': 'The dimension would measure zero: pick a point further along its direction.',
   'editare.cote.conduce.eticheta': 'New dimension value',
-  'editare.cote.conduce.fel': 'This kind of dimension does not change the drawing yet: only horizontal, vertical, aligned, radius, diameter and angle.',
+  'editare.cote.conduce.fel': 'This kind of dimension does not change the drawing: a position dimension only shows where a point is.',
   'editare.cote.conduce.libera': 'An end of the dimension is not linked to a shape: there is nothing to move.',
   'editare.cote.conduce.dezlegata': 'The dimension is unlinked (its shape is gone or changed): link it again.',
   'editare.cote.conduce.valoare': 'Type a number greater than zero.',
