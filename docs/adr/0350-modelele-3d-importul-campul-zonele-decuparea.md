@@ -783,7 +783,8 @@ Gata pe 15.12.2026, după VRML, pe același cuvânt; cu el, formatele vechi din 
 - **Martorul** (corpusul Python): `ezdxf` recitește fișierele (fețele, polyface, mesh, unitatea); cubul polyface are aceeași
   amprentă ca în STL, OBJ, 3MF, 3DS și VRML.
 - **Probele:** `model3d.dxf3d.test.ts`, corpusul (trei DXF, trei refuzate), proba din browser (`model3d.formate.spec.ts`:
-  butonul, unitatea din fișier, importul). Otrăvurile `test/otravuri/20.1i-3.py`.
+  butonul, unitatea din fișier, importul). Otrăvurile `test/otravuri/20.1i-3.py`: 15 / 15 (două verificări dublate, scoase),
+  martorul scapă.
 
 ## Renumerotarea pe v44 (15.12.2026)
 

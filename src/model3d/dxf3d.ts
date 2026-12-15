@@ -5,7 +5,7 @@
  * (steagul 16: M × N vârfuri, închise pe M cu steagul 1, pe N cu 32; punctele de control ale unei suprafețe netezite se
  * sar). Toate sunt în coordonatele lumii. `MESH`, solidele, suprafețele și blocurile inserate (`INSERT`) se sar, numărate;
  * restul (liniile, arcele, textul) se ignoră. Unitatea, din `$INSUNITS` (țol, picior, mm, cm, m), se aplică; fără ea, se alege
- * în fereastră. Un DXF binar se refuză.
+ * în fereastră. Un DXF binar se refuză: primul lui rând nu e un cod.
  */
 import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
 import type { ModelCitit, PlafoaneModel } from './stl.ts';
@@ -22,7 +22,6 @@ export function citesteDxf3d(octeti: Uint8Array, plafoane: PlafoaneModel = {}): 
   if (octeti.length > (plafoane.octetiMaximi ?? OCTETI_MAXIMI)) return { ok: false, motiv: 'prea-mare' };
   const o = octeti;
   let i = o[0] === 0xef && o[1] === 0xbb && o[2] === 0xbf ? 3 : 0;
-  if (new TextDecoder().decode(o.subarray(i, i + 18)) === 'AutoCAD Binary DXF') return { ok: false, motiv: 'format' };
 
   /** Un rând, fără spațiile de la capete (doar ASCII contează: codurile, numele, numerele). */
   const rand = (): string | null => {

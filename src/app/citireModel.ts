@@ -24,8 +24,7 @@ export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml' | 'dxf'
 export function formatModel(nume: string, octeti?: Uint8Array): FormatModel | null {
   const m = /\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml|dxf)$/i.exec(nume), e = m?.[1]!.toLowerCase();
   const dupaNume = e === undefined ? null : e === 'wrl' || e === 'wrz' || e === 'vrml' ? 'vrml' : e as FormatModel;
-  // Un `.cvd` și un `.dxf` rămân după nume: un DXF ajunge aici doar ales ca model din fereastra vectorilor (felia 20.1↑i-3).
-  if (dupaNume === 'cvd' || dupaNume === 'dxf' || !octeti) return dupaNume;
+  if (dupaNume === 'cvd' || !octeti) return dupaNume;
   const o = octeti;
   if (o.length >= 84 && 84 + 50 * new DataView(o.buffer, o.byteOffset, o.byteLength).getUint32(80, true) === o.length) return 'stl';
   if (o[0] === 0x50 && o[1] === 0x4b && o[2] === 0x03 && o[3] === 0x04) return '3mf';

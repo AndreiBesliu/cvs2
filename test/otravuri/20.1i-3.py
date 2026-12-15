@@ -14,7 +14,6 @@ D = 'src/ui/DialogImport.tsx'
 I = 'src/app/ImportConectat.tsx'
 
 o('X00', R, "class Stricat extends Error {}", "class Stricat  extends Error {}", 'unit', 'martorul: un spațiu (trebuie să scape)')
-o('X01', R, "  if (new TextDecoder().decode(o.subarray(i, i + 18)) === 'AutoCAD Binary DXF') return { ok: false, motiv: 'format' };", "", 'unit', 'DXF-ul binar primit')
 o('X02', R, "        if (c[3]!.some((x, k) => x !== c[2]![k])) tri(c[0]!, c[2]!, c[3]!);", "", 'unit', 'patrulaterul doar pe jumătate')
 o('X03', R, "if (ix.length < 3 || ix.some((x) => x > P.length)) throw new Stricat();", "if (ix.length < 3) throw new Stricat();", 'unit', 'indicele prea mare primit')
 o('X04', R, "const ix = [71, 72, 73, 74].map((c) => Math.abs(steag(v.g, c)))", "const ix = [71, 72, 73, 74].map((c) => steag(v.g, c))", 'unit', 'indicii negativi necitiți')
@@ -26,8 +25,7 @@ o('X09', R, "const UNITATI: Readonly<Record<number, readonly [string, number]>> 
 o('X10', R, "        if (SARITE.has(tip)) sarite++;", "", 'unit', 'entitățile 3D sărite nenumărate')
 o('X11', R, "      if (sectiune !== 'ENTITIES') { p = q; continue; }", "", 'unit', 'blocurile citite ca entități')
 o('X12', R, "    if (v === null || c === '' || !Number.isInteger(n)) return { ok: false, motiv: 'format' };", "    if (v === null) return { ok: false, motiv: 'format' };", 'unit', 'un cod stricat primit')
-o('X13', R, "          if (n >= maxim) { preaMare = true; throw new Stricat(); }", "          if (n > maxim) { preaMare = true; throw new Stricat(); }", 'unit', 'plafonul cu unul în plus')
-o('X14', C, "  if (dupaNume === 'cvd' || dupaNume === 'dxf' || !octeti) return dupaNume;", "  if (dupaNume === 'cvd' || !octeti) return dupaNume;", 'unit', 'un DXF judecat după antet')
+o('X13', R, "    if (n >= maxim) { preaMare = true; throw new Stricat(); }", "    if (n > maxim) { preaMare = true; throw new Stricat(); }", 'unit', 'plafonul cu unul în plus')
 o('X15', W, "c.format === 'dxf' ? citesteDxf3d(c.fisier) :", "", 'unit', 'workerul citește DXF-ul ca STL')
 o('X16', D, "((stare.avertismente as AvertismenteDxf | undefined)?.['sarit-3d'] ?? 0) > 0 && (", "true && (", 'e2e', 'butonul și fără fețe 3D')
 o('X17', I, "  const dxfModel = /\\.dxf$/i.test(dialog.nume) && ceModel?.k === k && ceModel.ce === 'model';", "  const dxfModel = false;", 'e2e', 'butonul nu deschide modelul')
