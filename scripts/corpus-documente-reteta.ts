@@ -474,6 +474,17 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     for (const o of vaza['operatii']) if (o['tip'] === 'degrosare' || o['tip'] === 'finisare') o[o['tip']]['podea'] = 'plan-zero';
     d['rev'] += 1;
   },
+  // v46 (ADR 0331 §4, felia 10.4↑y): două cote de poziție pe foaia 0, libere: X-ul colțului (300, 200) față de originea foii
+  // și Y-ul lui față de zero-ul (100, 50), cu linia la stânga și cotul de 4. Cotele nu se taie: programul rămâne același.
+  46: (d) => {
+    const f = d['foi'][0];
+    f['cote'] = [
+      ...(Array.isArray(f['cote']) ? f['cote'] : []),
+      { id: 'poz-x', fel: 'pozitie', axa: 'x', puncte: [{ x: 300, y: 200 }], linie: { d: 40 } },
+      { id: 'poz-y', fel: 'pozitie', axa: 'y', puncte: [{ x: 300, y: 200 }, { x: 100, y: 50 }], linie: { d: -60, u: 4 } },
+    ];
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

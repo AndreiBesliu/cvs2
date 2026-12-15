@@ -15,9 +15,9 @@ import { incarca } from '../../src/model/incarcare.ts';
  * Foaia 300 × 200, un dreptunghi 100 × 20 în origine. Stilul implicit: golul 1, cifra de 3,5.
  */
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
-function document(cote: unknown[]): Document {
+function document(cote: unknown[], schema: number = VERSIUNE_SCHEMA): Document {
   const brut = {
-    schema: VERSIUNE_SCHEMA, rev: 0,
+    schema, rev: 0,
     piese: [{ id: 'p', radacina: { tip: 'element', id: 'e', matrice: ID, forma: { tip: 'dreptunghi', latime: 100, inaltime: 20, razaColt: 0 } }, operatii: [] }],
     foi: [{ id: 'f', stoc: { latime: 300, inaltime: 200, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }], cote }],
   };
@@ -27,6 +27,9 @@ function document(cote: unknown[]): Document {
 }
 const motivUsa = (cote: unknown[]): string => {
   try { document(cote); return 'trece'; } catch (e) { return (e as Error).message; }
+};
+const motivUsaV45 = (cote: unknown[]): string => {
+  try { document(cote, 45); return 'trece'; } catch (e) { return (e as Error).message; }
 };
 const X: Cota = { id: 'px', fel: 'pozitie', axa: 'x', puncte: [{ x: 100, y: 20 }], linie: { d: 30 } };
 const Y: Cota = { id: 'py', fel: 'pozitie', axa: 'y', puncte: [{ x: 100, y: 20 }, { x: 40, y: 5 }], linie: { d: -25, u: 3 } };
@@ -39,6 +42,15 @@ const lang = (p: { x: number; y: number } | undefined, x: number, y: number): bo
 test('felul: cunoscut, cu un punct (zero = originea foii) sau doi (zero ales)', () => {
   assert.ok(felCunoscut('pozitie'));
   assert.deepEqual(PUNCTE_COTA.pozitie, [1, 2]);
+});
+
+test('documentul v46: ușa primește cotele de poziție doar de la v46; un v45 care le are e o ciocnire, refuzată de migrare', () => {
+  assert.equal(VERSIUNE_SCHEMA, 46);
+  assert.equal(document([X, Y]).foi[0]!.cote!.length, 2);
+  // Un v45 fără cote de poziție urcă la v46 doar cu numărul; cu una, oricare ar fi forma ei, e refuzat cu motivul migrării.
+  assert.equal(document([], 45).schema, 46);
+  assert.match(motivUsaV45([X]), /cota v45 px de pe foaia f are felul „pozitie”, pe care v46 îl folosește: nu e un document v45 valid/);
+  assert.match(motivUsaV45([{ id: 'h', fel: 'orizontala', puncte: [{ x: 0, y: 0 }, { x: 10, y: 0 }], linie: { d: 5 } }, { ...Y, axa: 'z' }]), /cota v45 py .*nu e un document v45 valid/);
 });
 
 test('valoarea: coordonata pe axă față de zero, cu semn; fără axă bună, nimic', () => {

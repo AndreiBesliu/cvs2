@@ -31,12 +31,12 @@ const inst = (id: string, p: string, x: number, y: number, rotire: number): Inst
  * Felia 20.1↑c-5 (ADR 0350): 39, ușa curentă e v38. Felia 16.B↑e-4 (ADR 0306 §4): 40, ușa curentă e v39. Felia 20.1↑d (ADR
  * 0350 §4): 41, ușa curentă e v40. Felia 17.A↑b (ADR 0307): 42, ușa curentă e v41. Felia 21.A↑b (ADR 0392): 43, ușa curentă e v42. Felia 21.C↑b
  * (ADR 0394): 44, ușa curentă e v43. Felia 20.1↑f-3 (ADR 0350): 45, ușa curentă e v44. Felia
- * 19.1↑l (ADR 0327): 46, ușa curentă e v45.
+ * 19.1↑l (ADR 0327): 46, ușa curentă e v45. Felia 10.4↑y (ADR 0331 §4): 47, ușa curentă e v46.
  */
 const laV9 = (d: unknown): unknown => {
   if (!esteObiectL(d)) return d;
   if (d['schema'] === 8) d['schema'] = 9;
-  else if (d['schema'] === 9) d['schema'] = 46;
+  else if (d['schema'] === 9) d['schema'] = 47;
   else if (d['schema'] === '8') d['schema'] = '9';
   return d;
 };
