@@ -22478,3 +22478,50 @@ condiții”. **Started:** 15.12, 19:30, pe `wip/10.4-cote-lungime` (din `wip/10
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-15 — Linia exportului: ADR 0295 și 28.9↑a, „Mașina mea” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea” (owner-ul, în sesiunea liniei, la întrebarea „Pornesc felia „Mașina mea”, cu ADR-ul
+întâi?”, după „ce se poate imbunatati la sistemul de export?”). **Started:** 15.12, 20:53, pe `wip/28.8-export`, cu `main`
+`a9ef85ff` adus. **Completed:** 15.12, 21:22.
+
+- **ADR 0295** (propus, cu alegerile cu recomandarea aplicată): postul, unitățile, schimbarea sculei, originea XY0, Z0,
+  Z-ul sigur și parcarea, supracursa cu bifa ei și `$$`-ul lipit se țin în browser (`cncvs2.masina`), pentru toate
+  proiectele; o singură mașină; ținute la fiecare schimbare, doar valorile bune; Setări › Mașina mea în 28.9↑b.
+- **28.9↑a:** depozitul `src/app/masinaMea.ts` (pur, câmp cu câmp, cu versiunea), citit doar de bucățile aduse la cerere:
+  fereastra exportului și timpul de lângă traseu (`cuSetariMasina`, în `actiuniExportCalcul.ts`). Aplicația nu mai ține
+  cele patru stări: pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru aceleași valori, aceiași octeți.
+- Probele întâi (unitare 5, din browser 3, căzute pe codul de dinainte); proba posturilor atelierelor alege din nou postul și
+  unitățile. Otrăvurile `28.9a.py`: 18 / 18 (E04 scăpase; proba cere acum ca `$$`-ul ținut să ajungă la estimare).
+
+## 2026-12-15 — Linia exportului: 28.9↑b, Setări › Mașina mea (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același „Pornește Mașina mea” (ADR 0295, alegerea 5a). **Started:** 15.12, 21:24, după 28.9↑a. **Completed:**
+15.12, 21:40.
+
+- Secțiunea nouă din Setări, înaintea băncii de burghie, cu aceleași valori ca fereastra exportului și „Înapoi la implicit”;
+  nota din „Mașina și fișierul”. Posturile din Setări, dintr-o listă fără contracte, egală cu a exportului (probă).
+- Găsit pe drum: `CampNumar` din Setări nu citea semnul minus (decalajele băncii de burghie au margini negative); reparat.
+- Probele întâi; otrăvurile `28.9b.py`, 10 / 10. Pornirea, cu 50 de octeți sub `main`; totalul 1 193,6 / 1 200 kB.
+
+## 2026-12-15 — Linia exportului: 28.9↑b parcată (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (o felie peste ~0,5 kB la total se oprește: plafonul e al owner-ului; „Mergem cu
+varianta b: 28.9↑b rămâne pe ramură până hotărăște owner-ul plafonul”), după „Pornește Mașina mea” al owner-ului.
+**Started:** 15.12, 21:43. **Completed:** 15.12, 21:47.
+
+- Un `git revert` al codului lui 28.9↑b (`b16fb663`), fără rescrierea istoriei: secțiunea din Setări pleacă (+1,2 kB la total,
+  peste prag). Nota din fereastra exportului rămâne, fără trimiterea la Setări, cu proba ei și otrava E09 în `28.9a.py`.
+- Reparația semnului din `CampNumar` iese ca felie a ei, 28.9↑c. Variantele pentru owner (a întreagă, b doar nota, c scurtă),
+  în ADR 0295.
+
+## 2026-12-15 — Linia exportului: 28.9↑c, semnul minus în Setări (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale: „Reparația lui `CampNumar` (decalajul negativ la banca de burghie) scoate-o singură,
+ca felie mică, cu proba ei întâi, peste 28.9↑a”. **Started:** 15.12, 21:47. **Completed:** 15.12, 21:58.
+
+- Proba întâi (`banca.setari.spec.ts`, +1): decalajele unui burghiu (dx, dy, dz) se scriu cu „-” și cu „−”, se țin și după
+  reîncărcare; peste -2000, refuzat; pauza (fără margini negative) refuză semnul. Căzută pe codul de dinainte (cele trei
+  decalaje refuzate), verde după.
+- `CampNumar` din `src/app/Setari.tsx` citește semnul când marginea de jos e negativă. Manualul spune că decalajul poate fi
+  negativ. Otrăvurile `28.9c.py`: 2 / 2, din prima; E09 din `28.9a.py` (nota păstrată), prinsă.
+
