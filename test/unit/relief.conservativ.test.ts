@@ -145,3 +145,14 @@ test('citirea: două straturi conservative vizibile se refuză', async () => {
   assert.equal(r.fel, 'refuz');
   if (r.fel === 'refuz') { assert.equal(r.cod, 'multe'); assert.deepEqual(r.cons, ['Model A', 'Model B']); assert.match(motivCitire(r), /singur/); }
 });
+
+test('citirea: amestecul trece înaintea celor două straturi conservative (întâi straturile fără câmp, numite)', async () => {
+  const a = await strat('s1', 'aduna', true, 'Model A'), b = await strat('s2', 'aduna', true, 'Model B'), c = await strat('s3', 'aduna', false, 'Textura');
+  const r = citireRelief(forma([a.s, c.s, b.s]));
+  assert.equal(r.fel, 'refuz');
+  if (r.fel !== 'refuz') return;
+  assert.equal(r.cod, 'amestec');
+  assert.deepEqual(r.cons, ['Model A', 'Model B']);
+  assert.deepEqual(r.fara, ['Textura']);
+  assert.match(motivCitire(r), /fără câmpul modelului \(„Textura”\)/);
+});
