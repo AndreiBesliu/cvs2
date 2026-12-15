@@ -42,6 +42,7 @@ import type { ElementLume } from '../model/lume.ts';
 import '../model/judecataCote.ts';
 import { cotaLungimeLa } from '../model/coteLungime.ts';
 import { conducere, valoareGrade, valoareScrisa, type Conducere } from '../model/coteConducere.ts';
+import { cotaLegataDinNou } from '../model/coteLegare.ts';
 import { axaPozitie, coteGauri, type AxaPozitie } from '../model/cotePozitie.ts';
 import { coteSelectie } from '../model/coteSelectie.ts';
 import { aliniazaCote, departeazaCote, type RezultatOrdine } from '../model/coteOrdine.ts';
@@ -580,6 +581,11 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
         departeaza: () => ordine((cote, lume) => departeazaCote(cote, [id, ...alteAlese], lume, pasBaza(acum.current.stil))),
         // La lungime, întâi ultima lungime văzută (felia 10.4↑e-2): dezlegată, rămâne la ea.
         dezleaga: () => scrie((c) => cotaDezlegata(cotaVazuta(c, indexLume(acum.current.doc, acum.current.indexFoaie)), d.puncte)),
+        // „Leagă din nou” (ADR 0333 §2): de punctul formei aflat exact unde a rămas capătul; fără niciunul, refuzul spune de ce.
+        leaga: () => {
+          const r = cotaLegataDinNou(d.cota, d.puncte, surseCote(acum.current.doc, acum.current.indexFoaie));
+          return r && r.legate > 0 ? scrie(() => r.cota) : { ok: false, motiv: 'prop.cota.leaga.nimic' };
+        },
         text: (t) => scrie((c) => cotaCuText(c, t)),
         // La unghi, raza arcului rămâne pozitivă (un arc de rază zero nu se desenează).
         distanta: (x) => scrie((c) => cotaCuDistanta(c, c.fel === 'unghi' ? Math.max(0.1, Math.abs(x)) : x)),

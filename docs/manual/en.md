@@ -1657,7 +1657,9 @@ tool, switches to Dimensions with it selected.
 
 With a dimension selected, the **properties panel** shows only what is its own: the type; the **exact value**, with all its
 digits, and **Copy** (puts it in the clipboard); the link (linked to the shape, free or unlinked, with the reason) and
-**Unlink** (the ends stay where they are and the dimension no longer follows the shape); the **text**, in which `<>` is the
+**Unlink** (the ends stay where they are and the dimension no longer follows the shape); on an unlinked dimension (after a
+Boolean, a cut or a repair), **Link again** links each end to the point of a shape lying exactly where it stayed, and an end
+with no point there stays unlinked; the **text**, in which `<>` is the
 value with its prefix (for instance “4× <>” gives “4× Ø10”; empty, only the value shows); the dimension **line distance**, in
 mm (for radius and diameter, the **figure position** from the circle, positive outside; for an angle, the **arc radius**);
 **Delete**. The distance between two oblique parallel sides is a free dimension: a fixed drawing, since its foot on the second

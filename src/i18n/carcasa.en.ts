@@ -1012,6 +1012,8 @@ export const enCarcasa = {
   'prop.cota.dezlegata.forma': 'Unlinked: the shape is no longer on the sheet',
   'prop.cota.dezlegata.noduri': 'Unlinked: the shape has other nodes',
   'prop.cota.dezleaga': 'Unlink',
+  'prop.cota.leaga': 'Link again',
+  'prop.cota.leaga.nimic': 'No unlinked end sits on a point of a shape. Drag it onto its point.',
   'prop.cota.textul': 'Text',
   'prop.cota.textul.exemplu': '4× <>',
   'prop.cota.textul.nota': 'In the text, <> is the value (with its prefix: R, Ø); empty, only the value shows. The style is in Settings.',
