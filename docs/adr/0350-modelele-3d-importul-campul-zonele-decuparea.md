@@ -738,7 +738,7 @@ recomandările lor): primul dintre formatele vechi, în ordinea 3DS, VRML, DXF 3
 - **Mărimea:** totalul +0,6 kB (1 184,9 → 1 185,5 / 1 200), pornirea neschimbată. Cititorul stă în workerul modelului:
   workerele se construiesc IIFE, deci o bucată a lui nu poate veni la cerere; mic, nu trebuie.
 - **Probele:** `model3d.3ds.test.ts` (cititorul, refuzurile, plafoanele, ușa aplicației), corpusul (două 3DS, trei
-  refuzate). Otrăvurile `test/otravuri/20.1i-1.py`.
+  refuzate). Otrăvurile `test/otravuri/20.1i-1.py`: 12 / 12 (T03 și T05 după probele noi), martorul scapă.
 
 ## Renumerotarea pe v44 (15.12.2026)
 

@@ -23,6 +23,16 @@ const fete = (f: number[][], ...sub: number[][]): number[] => bucata(0x4120, u16
 const obiect = (nume: string, ...sub: number[][]): number[] => bucata(0x4000, text(nume), ...sub);
 const fisier = (...editor: number[][]): Uint8Array => new Uint8Array(bucata(0x4d4d, bucata(0x0002, u32(3)), bucata(0x3d3d, bucata(0x3d3e, u32(3)), ...editor)));
 
+/** Două obiecte, iar plasa primului spune o lungime care trece în al doilea: o bucată mai lungă decât locul ei. */
+function interioaraPreaLunga(): Uint8Array {
+  const o = fisier(obiect('t', bucata(0x4100, varfuri(P_TETRA), fete(F_TETRA))), obiect('u', bucata(0x4100, varfuri(P_TETRA), fete(F_TETRA))));
+  const d = new DataView(o.buffer);
+  for (let p = 0; p + 6 <= o.length; p++) {
+    if (d.getUint16(p, true) === 0x4100) { d.setUint32(p + 2, d.getUint32(p + 2, true) + 10, true); return o; }
+  }
+  throw new Error('plasa lipsește');
+}
+
 const P_TETRA = [[0, 0, 0], [4, 0, 0], [0, 3, 0], [0, 0, 2]];
 const F_TETRA = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
 
@@ -67,6 +77,9 @@ test('3DS: refuzuri — alt început, o bucată mai lungă decât fișierul, un 
     [fisier(obiect('t', bucata(0x4100, varfuri(P_TETRA), fete([[0, 1, 4]])))), 'format'],
     [fisier(obiect('t', bucata(0x4100, bucata(0x4110, u16(4), f32(0), f32(0))))), 'format'],
     [fisier(obiect('t', bucata(0x4100, varfuri(P_TETRA)))), 'fara-triunghiuri'],
+    // Lista spune patru vârfuri, dar are doar două, iar fețele vin imediat după ea: nu se citesc vârfuri din fețe.
+    [fisier(obiect('t', bucata(0x4100, bucata(0x4110, u16(4), P_TETRA.slice(0, 2).flat().flatMap(f32)), fete([[0, 1, 0]])))), 'format'],
+    [interioaraPreaLunga(), 'format'],
     [fisier(), 'fara-triunghiuri'],
     [new Uint8Array([0x4d, 0x4d]), 'format'],
   ];
