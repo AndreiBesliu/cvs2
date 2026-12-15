@@ -217,3 +217,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
 - 15.12: **zonele trec pe v44** (cuvântul sesiunii principale, după v43 al frezelor în `main`): migrarea v43 → v44, oracolul și
   cazurile pe v44, corpusul de aur, probele curente pe `schema: 44`. Capcană: finisarea scrie acum blocuri de tăieri (`taieri`):
   o probă care citește mutările le desface întâi (`desfaMiscari`).
+- 15.12: **20.1↑i-1 gata pe `wip/20.1-formate`** (din `main` `a4894d12`, la cuvântul sesiunii principale): importul 3DS, cu
+  corpusul și martorul Python propriu; totalul +0,6 kB. Urmează VRML, apoi DXF 3D, apoi „Fă relief din model”.
+  - **De ținut minte:** un format nou atinge `formatModel` (antetul, extensia), `esteModel` și `accept`, `cheieRefuzCitire`,
+    textele `fel` și `refuz.format-*` în ambele limbi, `sfat` și unitatea, manualul și corpusul (`ALTE`, `REFUZATE`).

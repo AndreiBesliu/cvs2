@@ -1072,7 +1072,7 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 %% capitol: model3d
 %% acopera: document.taie-felii
 
-Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ** sau **3MF**) devine o formă 3D a
+Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ**, **3MF** sau **3DS**) devine o formă 3D a
 piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
 Se taie ca un relief: în secțiunea **Tăierea**, rolul **Relief 3D** (degroșarea, apoi finisarea), ca la un
@@ -1081,8 +1081,8 @@ Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare c
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.
 
-**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`, `.obj` sau `.3mf`. Fereastra **Model 3D** are, în stânga:
-- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul și OBJ-ul nu își spun unitatea: alege-o după programul
+**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`, `.obj`, `.3mf` sau `.3ds`. Fereastra **Model 3D** are, în stânga:
+- **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul, OBJ-ul și 3DS-ul nu își spun unitatea: alege-o după programul
   care l-a scris. Alegerea se ține minte până reîncarci pagina. Un 3MF își scrie unitatea: modelul se citește în mm, iar
   alegerea e oprită;
 - **Fața de sus**: care parte a modelului ajunge sus (Sus, Jos, Față, Spate, Stânga, Dreapta), cu **Rotește 90°** în jurul
@@ -1093,7 +1093,7 @@ reliefului.
   în plus pe o pantă de 30° (niciodată mai puțin decât modelul).
 
 În dreapta, modelul văzut de sus, umbrit; dedesubt triunghiurile (și câte s-au scos, fără arie sau cu numere stricate),
-ce s-a sărit (liniile și punctele unui OBJ, suporturile unui 3MF), mărimea așezată și câmpul (celulele). Dintr-un OBJ se
+ce s-a sărit (liniile și punctele unui OBJ, suporturile unui 3MF, luminile și camerele unui 3DS), mărimea așezată și câmpul (celulele). Dintr-un OBJ se
 citește doar geometria (fețele cu mai mult de trei vârfuri se împart în triunghiuri); dintr-un 3MF, obiectele construcției,
 cu componentele și mutările lor, și cele din alte fișiere ale arhivei (ca la Bambu Studio și OrcaSlicer). Formatul se
 recunoaște după conținut, nu doar după nume: un 3MF salvat ca `.stl` se citește tot ca 3MF. Culorile, materialele și

@@ -99,6 +99,72 @@ def stl_ascii(t, nume='corpus', sfarsit='\n'):
     return sfarsit.join(r).encode('ascii')
 
 
+
+# ── 3DS: scriitorul și al doilea cititor (felia 20.1↑i-1, ADR 0350 §5) ──────────────────────────────────────────────────
+# Bucățile: id-ul pe 2 octeți și lungimea pe 4, cu antetul de 6, little-endian. Doar ce trebuie unei plase: 0x4D4D (principala),
+# 0x3D3D (editorul), 0x4000 (obiectul, cu numele terminat în 0), 0x4100 (plasa), 0x4110 (vârfurile), 0x4120 (fețele, cu
+# steagul); plus 0x0002 (versiunea), 0x0100 (scara), 0x4130 (materialul fețelor), 0x4160 (matricea locală), 0x4600 (lumina),
+# 0x4700 (camera), 0xB000 (cadrul de animație).
+
+def bucata_3ds(id, *parti):
+    c = b''.join(parti)
+    return struct.pack('<HI', id, 6 + len(c)) + c
+
+
+def plasa_3ds(varfuri, fete, matrice=True, material=True):
+    v = bucata_3ds(0x4110, struct.pack('<H', len(varfuri)), b''.join(struct.pack('<3f', *p) for p in varfuri))
+    m = bucata_3ds(0x4160, struct.pack('<12f', 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)) if matrice else b''
+    mat = bucata_3ds(0x4130, b'lemn\0', struct.pack('<HH', 1, 0)) if material else b''
+    fe = bucata_3ds(0x4120, struct.pack('<H', len(fete)), b''.join(struct.pack('<4H', a, b, c, 7) for a, b, c in fete), mat)
+    return bucata_3ds(0x4100, v, m, fe)
+
+
+def fisier_3ds(obiecte, cadru=True):
+    """`obiecte`: (numele, bucata de după nume)."""
+    ed = bucata_3ds(0x3d3d, bucata_3ds(0x3d3e, struct.pack('<I', 3)), bucata_3ds(0x0100, struct.pack('<f', 1.0)),
+                    *[bucata_3ds(0x4000, n.encode('ascii') + b'\0', b) for n, b in obiecte])
+    kf = bucata_3ds(0xb000, bucata_3ds(0xb00a, struct.pack('<H', 5))) if cadru else b''
+    return bucata_3ds(0x4d4d, bucata_3ds(0x0002, struct.pack('<I', 3)), ed, kf)
+
+
+def triunghiuri_3ds(o):
+    """Al doilea cititor (scris aici, independent de aplicație): triunghiurile, ca liste de 9 numere, și câte lumini și
+    camere s-au sărit. Ridică o excepție la orice bucată stricată."""
+    def bucati(de, la):
+        p = de
+        while p < la:
+            id, n = struct.unpack_from('<HI', o, p)
+            assert n >= 6 and p + n <= la, ('bucată stricată', hex(id))
+            yield id, p + 6, p + n
+            p += n
+    id, n = struct.unpack_from('<HI', o, 0)
+    assert id == 0x4d4d and n <= len(o)
+    t, sarite = [], 0
+    for id, a, b in bucati(6, n):
+        if id != 0x3d3d:
+            continue
+        for id2, a2, b2 in bucati(a, b):
+            if id2 != 0x4000:
+                continue
+            z = o.index(b'\0', a2, b2)
+            for id3, a3, b3 in bucati(z + 1, b2):
+                if id3 in (0x4600, 0x4700):
+                    sarite += 1
+                if id3 != 0x4100:
+                    continue
+                v = []
+                for id4, a4, b4 in bucati(a3, b3):
+                    if id4 == 0x4110:
+                        (nv,) = struct.unpack_from('<H', o, a4)
+                        v = [struct.unpack_from('<3f', o, a4 + 2 + 12 * k) for k in range(nv)]
+                    elif id4 == 0x4120:
+                        (nf,) = struct.unpack_from('<H', o, a4)
+                        for k in range(nf):
+                            i, j, l, _ = struct.unpack_from('<4H', o, a4 + 2 + 8 * k)
+                            t.append(tuple(v[i]) + tuple(v[j]) + tuple(v[l]))
+    return t, sarite
+
+
 # ── OBJ și 3MF: scriitorii (felia 20.1↑e, ADR 0350 §5, ADR 0351 §1) ─────────────────────────────────────────────────────
 
 P_CUB = [(0.0, 0.0, 0.0), (10.0, 0.0, 0.0), (10.0, 10.0, 0.0), (0.0, 10.0, 0.0), (0.0, 0.0, 10.0), (10.0, 0.0, 10.0), (10.0, 10.0, 10.0), (0.0, 10.0, 10.0)]
@@ -407,6 +473,15 @@ T_COMPONENTE, SARITE_COMPONENTE, _ = triunghiuri_3mf(MODEL_COMPONENTE)
 T_INCH_3MF = triunghiuri_3mf(MODEL_INCH)[0]
 T_PRODUCTIE = triunghiuri_3mf(MODEL_PRODUCTIE, PARTI_PRODUCTIE)[0]
 
+T_FETE_CUB = [(a, b, c) for f in FETE_CUB for a, b, c in [(f[0], f[1], f[2]), (f[0], f[2], f[3])]]
+CUB_3DS = fisier_3ds([('cub', plasa_3ds(P_CUB, T_FETE_CUB)), ('lampa', bucata_3ds(0x4600, struct.pack('<3f', 1, 2, 3))),
+                      ('ochi', bucata_3ds(0x4700, struct.pack('<8f', *[0.0] * 8)))])
+P_INCH_MUTAT = [(x + 20.0, y + 20.0, z) for x, y, z in cutie_varfuri(0.0, 0.0, 0.0, 1.0, 2.0, 0.5)]
+INCH_MUTAT = evantai(P_INCH_MUTAT, FETE_CUB)
+DOUA_3DS = fisier_3ds([('tetra', plasa_3ds(P_TETRA, FETE_TETRA, False, False)),
+                       ('cutie', plasa_3ds(P_INCH_MUTAT, [(a, b, c) for f in FETE_CUB for a, b, c in [(f[0], f[1], f[2]), (f[0], f[2], f[3])]], False, False))],
+                      cadru=False)
+
 # OBJ și 3MF (felia 20.1↑e): numele, octeții, triunghiurile pe hârtie (în mm la 3MF), felul, hârtia, așezările, apoi
 # câte s-au sărit (linii, puncte; obiectele de suport) și unitatea fișierului (3MF).
 ALTE = [
@@ -421,6 +496,10 @@ ALTE = [
      [{}], 0, 'inch'),
     ('productie.3mf', pachet_productie(PARTI_PRODUCTIE), T_PRODUCTIE, '3mf', {'cutie': [[10, 20, 0], [12, 21, 0.5]], 'aria': 7.0, 'volum': 1.0},
      [{}], 0, 'millimeter'),
+    # 3DS (felia 20.1↑i-1): cubul (fețele lui, în evantai), cu o lumină și o cameră; tetraedrul și o cutie mutată, ca două
+    # obiecte într-un fișier, fără matrice, material și cadru.
+    ('cub.3ds', CUB_3DS, CUB, '3ds', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}, {'fata': 'fata'}], 2, None),
+    ('doua.3ds', DOUA_3DS, TETRA + INCH_MUTAT, '3ds', {'cutie': [[0, 0, 0], [21, 22, 2]]}, [{}], 0, None),
 ]
 
 REFUZATE = [
@@ -438,6 +517,10 @@ REFUZATE = [
     # Felia 20.1↑e-2: un număr stricat refuză fișierul; o parte arătată de `p:path` care lipsește din arhivă, la fel.
     ('refuzat-numar.obj', b'v 0 0 0\nv 1 0 0\nv 0 1 abc\nf 1 2 3\n', 'format'),
     ('refuzat-parte-lipsa.3mf', pachet_productie({}), 'format'),
+    # 3DS (felia 20.1↑i-1): trunchiat; o față spre un vârf care nu există; o plasă fără fețe.
+    ('refuzat-trunchiat.3ds', CUB_3DS[:-9], 'format'),
+    ('refuzat-index.3ds', fisier_3ds([('t', plasa_3ds(P_TETRA, [(0, 1, 4)]))]), 'format'),
+    ('refuzat-fara-fete.3ds', fisier_3ds([('t', bucata_3ds(0x4100, bucata_3ds(0x4110, struct.pack('<H', 1), struct.pack('<3f', 0, 0, 0))))]), 'fara-triunghiuri'),
 ]
 
 
@@ -479,6 +562,11 @@ def construieste():
             assert int((arii > 0).sum()) == len(bune), (nume, len(m.faces), int((arii > 0).sum()), len(bune))
             cu_arie = m.triangles[arii > 0].reshape(-1, 3)
             assert np.allclose([cu_arie.min(axis=0), cu_arie.max(axis=0)], [v.min(axis=0), v.max(axis=0)], atol=1e-6), nume
+        elif fel == '3ds':
+            # Al doilea cititor e cel de aici (`triunghiuri_3ds`); aria și volumul, din trimesh, pe rețeaua citită.
+            t2, s2 = triunghiuri_3ds(octeti)
+            assert canonic(t2) == bune and s2 == sarite, nume
+            m = trimesh.Trimesh(vertices=v, faces=np.arange(len(v)).reshape(-1, 3), process=False)
         else:
             # Al doilea cititor e ElementTree (biblioteca standard): aceleași triunghiuri ca hârtia, apoi aria și volumul,
             # din trimesh, pe rețeaua citită.
@@ -498,7 +586,7 @@ def construieste():
     # Aceeași rețea, scrisă binar și ASCII, are aceeași amprentă; cubul și tetraedrul, la fel în OBJ și 3MF.
     dupa = {f['nume']: f['amprenta'] for f in asteptat['fisiere']}
     assert dupa['cub.stl'] == dupa['cub-ascii.stl'] and dupa['tetraedru-solid-binar.stl'] == dupa['tetraedru-crlf.stl']
-    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
+    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] == dupa['cub.3ds'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
     for nume, octeti, motiv in REFUZATE:
         fisiere[nume] = octeti
         asteptat['refuzate'].append({'nume': nume, 'motiv': motiv})

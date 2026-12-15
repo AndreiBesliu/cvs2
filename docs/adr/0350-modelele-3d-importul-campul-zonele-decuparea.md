@@ -118,7 +118,7 @@ Toate sunt ale formei (se schimbă din panou, câte un pas de anulare) și se ap
   - **OBJ:** `v` și `f` (poligoanele împărțite în evantai, indicii negativi), restul sărit, numărat.
   - **3MF:** arhiva zip (cititorul din `src/extensii/zip.ts`, `DecompressionStream`), `3D/3dmodel.model` (XML, cu garda
     entităților), obiectele cu `components` și `transform`, unitatea.
-  - **3DS** (bucățile `0x4110` / `0x4120`, matricea obiectului), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
+  - **3DS** (bucățile `0x4110` / `0x4120`; vârfurile sunt deja în coordonatele scenei, deci matricea obiectului nu se aplică), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
     **DXF 3D** (`3DFACE`, `POLYLINE` polyface și mesh), mai târziu, în aceeași linie.
 - **Ușa** se alege după antet, apoi după nume, ca la celelalte formate. Culorile, materialele și texturile se sar.
 - **Ce se spune la import:** triunghiurile, mărimea, câte au fost scoase, dacă rețeaua e închisă (muchii fără pereche:
@@ -719,6 +719,26 @@ cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un ce
 triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
 worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
 cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
+
+## Implementarea (20.1↑i-1): 3DS
+
+Gata pe 15.12.2026, la cuvântul sesiunii principale (cererile owner-ului din 12.12 și 14.12, să meargă liniile cu
+recomandările lor): primul dintre formatele vechi, în ordinea 3DS, VRML, DXF 3D. Cititorul e `src/model3d/model3ds.ts`
+(`citeste3ds`, pur, în workerul modelului): arborele de bucăți (id pe 2 octeți, lungimea pe 4, cu antetul), pe drumul
+0x4D4D → 0x3D3D → 0x4000 (numele, terminat în 0) → 0x4100 → 0x4110 (vârfurile) și 0x4120 (fețele, cu steagul).
+- **Matricea obiectului (0x4160) nu se aplică:** vârfurile unui 3DS sunt deja în coordonatele scenei; matricea e sistemul
+  local al obiectului, folosit de animație. Cadrul de animație (0xB000) și materialele se ignoră.
+- **Luminile (0x4600) și camerele (0x4700) se sar, numărate** („ce s-a sărit”).
+- **Unitatea:** 3DS n-o scrie; se alege în fereastră, ca la STL și OBJ.
+- **Refuzurile, cu motiv:** o bucată mai lungă decât locul ei, un fișier trunchiat, o față care trimite la un vârf care nu
+  există → `format` (textul lui, `format-3ds`); niciun triunghi cu arie → `fara-triunghiuri`; peste plafoane → `prea-mare`.
+- **Ușa:** după antet (0x4D4D, cu lungimea bucății principale cel mult cât fișierul), apoi după nume (`.3ds`).
+- **Martorul** (corpusul Python): `trimesh` nu citește 3DS, deci un al doilea cititor din biblioteca standard
+  (`triunghiuri_3ds`), scris din specificația bucăților; cubul are aceeași amprentă ca în STL, OBJ și 3MF.
+- **Mărimea:** totalul +0,6 kB (1 184,9 → 1 185,5 / 1 200), pornirea neschimbată. Cititorul stă în workerul modelului:
+  workerele se construiesc IIFE, deci o bucată a lui nu poate veni la cerere; mic, nu trebuie.
+- **Probele:** `model3d.3ds.test.ts` (cititorul, refuzurile, plafoanele, ușa aplicației), corpusul (două 3DS, trei
+  refuzate). Otrăvurile `test/otravuri/20.1i-1.py`.
 
 ## Renumerotarea pe v44 (15.12.2026)
 
