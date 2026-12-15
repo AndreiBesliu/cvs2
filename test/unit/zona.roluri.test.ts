@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import type { Document, Operatie, Piesa, ZonaOperatie } from '../../src/model/document.ts';
 import { operatiiPentruRol } from '../../src/model/rol.ts';
-import { operatiiPentruRolPersonal, sablonDinPiese } from '../../src/model/rolPersonal.ts';
+import { operatiiPentruRolPersonal, rolPersonalPiesei, sablonDinPiese } from '../../src/model/rolPersonal.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const relief = (id: string): unknown => ({
@@ -55,4 +55,19 @@ test('rolul personalizat nu ia zona, nici la salvare, nici la aplicare', () => {
   const ops = operatiiPentruRolPersonal(piesa(b), vechi);
   assert.ok(ops && ops.length > 0);
   assert.ok(ops.every((o) => o.zona === undefined), JSON.stringify(ops.map((o) => o.zona)));
+});
+
+test('rolul personalizat aplicat pe o piesă cu zonă îi păstrează zona și se recunoaște pe ea (recenzia lui 20.1↑f-6)', () => {
+  const d0 = doc([relief('r')]);
+  const [fin] = operatiiPentruRol(d0, piesa(d0), 'finisare') as [Operatie];
+  const s = sablonDinPiese([doc([relief('r')], [fin]).piese[0]!]);
+  assert.ok(s.ok);
+  const cu = doc([relief('r')], [{ ...fin, zona: ZONA }]);
+  const ops = operatiiPentruRolPersonal(piesa(cu), s.sablon)!;
+  assert.equal(ops.length, 1);
+  assert.deepEqual(ops[0]!.zona, ZONA);
+  const rol = { id: 'r1', nume: 'Finisarea mea', ...s.sablon };
+  assert.equal(rolPersonalPiesei(piesa(cu), [rol])?.id, 'r1');
+  // Pe o piesă fără zonă, nimic nu se adaugă.
+  assert.equal(operatiiPentruRolPersonal(piesa(d0), s.sablon)![0]!.zona, undefined);
 });

@@ -119,13 +119,13 @@ function faraNumar(s: Scula): Scula {
 }
 
 /**
- * Valorile operației ca text (ADR 0114 §1): fără id, fel, forme, latură, despărțire și rang (ADR 0133 §4); la cerere, fără
+ * Valorile operației ca text (ADR 0114 §1): fără id, fel, forme, latură, despărțire, zonă și rang (ADR 0133 §4); la cerere, fără
  * numerele frezelor (§6).
  */
 function cheie(o: Operatie, faraNumere: boolean): string {
   const x = { ...o, urechi: urechiDeSablon(o.urechi) };
-  const { id: _i, tip: _t, noduri: _n, latura: _l, despartire: _d, rang: _r, ...v } = faraNumere ? cuScule(x, faraNumar) : x;
-  void _i; void _t; void _n; void _l; void _d; void _r;
+  const { id: _i, tip: _t, noduri: _n, latura: _l, despartire: _d, rang: _r, zona: _z, ...v } = faraNumere ? cuScule(x, faraNumar) : x;
+  void _i; void _t; void _n; void _l; void _d; void _r; void _z;
   return jsonCanonic(v);
 }
 
@@ -192,7 +192,10 @@ export function operatiiPentruRolPersonal(p: Piesa, r: SablonRol): Operatie[] | 
   const ops = g.map((x): Operatie => {
     const { despartire: _d, zona: _z, ...v } = cuGoluri(r.baza) && x.latura !== r.baza ? r.goluri ?? r.operatie : r.operatie;
     void _d; void _z;
-    return { ...structuredClone(v), urechi: structuredClone(urechiDeSablon(v.urechi)), id: x.id, tip: x.tip, noduri: [...x.noduri], latura: x.latura };
+    // Zona (ADR 0350 §6) e a piesei: rămâne cea a operației de același fel (întâi cu același id), ca la rolul de bază.
+    const vechi = p.operatii.find((o) => o.id === x.id && o.tip === x.tip && o.zona) ?? p.operatii.find((o) => o.tip === x.tip && o.zona);
+    const zona = (x.tip === 'finisare' || x.tip === 'degrosare') && vechi?.zona ? { zona: structuredClone(vechi.zona) } : {};
+    return { ...structuredClone(v), urechi: structuredClone(urechiDeSablon(v.urechi)), id: x.id, tip: x.tip, noduri: [...x.noduri], latura: x.latura, ...zona };
   });
   const singura = p.operatii.length === 1 ? p.operatii[0] : undefined;
   if (ops.length === 1 && singura) ops[0] = { ...ops[0]!, id: singura.id };
