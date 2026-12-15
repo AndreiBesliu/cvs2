@@ -21448,3 +21448,17 @@ următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-
   `main` și pe test. Liniile tăierii și aranjamentelor, anunțate.
 - **249:** 28.1↑s–u în `main` (`b1dc8904`), cu completul verde; publicarea, pornită.
 
+## 2026-12-15 — Linia reliefului: 19.1↑j-4, măsura ținută cât se socotește cea nouă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12: „Fă o felie mică a ei, cu regula probelor: întâi proba care forțează ordinea rea
+(încetinirea, sau măsura întârziată anume), apoi reparația. Alegerea e a ta: proba așteaptă măsura planului 3 înainte de clic,
+sau panoul își păstrează înălțimea cât se calculează măsura. Pornești din `main` (`befb6562`), separat de #193 și #202, ca s-o
+pot uni repede. Raportezi un singur commit, cu completul verde.” **Started:** 15.12, 07:30. **Completed:** 15.12, 10:00.
+
+- **Alegerea:** panoul își păstrează înălțimea. Clicul pe un ochi, dat cât se schimbă planul zero, putea cădea alături și
+  pentru om, nu doar în probă.
+- **Reparația** (`MasuraReliefPanou.tsx`): cât se socotește măsura nouă, rămân valorile de dinainte, estompate și „ocupate”,
+  fără rândul „se calculează”. Secțiunea panoului e câte una pe element, deci valorile ținute sunt ale aceluiași relief.
+- **Proba întâi**, roșie pe codul de dinainte: mesajele workerelor, întârziate anume cu 1,5 s; ochiul stratului sărea de la 391
+  la 670 px. Proba veche, de 12 ori în paralel, 12 / 12.
+- **Otrăvurile:** `19.1j-4.py`, 6 / 6, martorul a scăpat; ancora J25 din `19.1j.py`, mutată pe codul nou, prinsă.

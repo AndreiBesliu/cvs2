@@ -147,3 +147,73 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   await expect(page.getByTestId('relief-masura-taiat')).toBeVisible();
   await expect(greutate).toHaveText(`${nr(3072 * 750 / 1e6, 1)} g`);
 });
+
+test('cât se socotește măsura nouă, panoul nu se reașază: ochiul stratului rămâne sub cursor (felia 19.1↑j-4)', async ({ page }) => {
+  // Măsura întârziată anume: mesajele workerelor ajung la pagină cu `__intarzieMesaje` ms mai târziu, cât e pus. Fără ea, o probă
+  // care dă clic imediat după o schimbare (ca cea de mai sus) cădea uneori: cât blocul măsurii se strângea într-un rând („se
+  // calculează”) și se lărgea la loc, ochiul stratului de sub el se muta sub cursor (pointerdown pe ochi, click pe secțiune).
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    const W = window.Worker, w = window as unknown as { __intarzieMesaje?: number };
+    const intarziat = (f: (e: MessageEvent) => void) => function (this: Worker, e: MessageEvent): void {
+      const ms = w.__intarzieMesaje ?? 0;
+      if (ms > 0) setTimeout(() => { f.call(this, e); }, ms); else f.call(this, e);
+    };
+    window.Worker = class extends W {
+      override addEventListener(tip: string, f: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions): void {
+        if (tip === 'message' && typeof f === 'function') { super.addEventListener(tip, intarziat(f as (e: MessageEvent) => void) as EventListener, o); return; }
+        super.addEventListener(tip, f, o);
+      }
+      override set onmessage(f: ((this: Worker, e: MessageEvent) => unknown) | null) { super.onmessage = f ? intarziat(f as (e: MessageEvent) => void) : null; }
+      override get onmessage(): ((this: Worker, e: MessageEvent) => unknown) | null { return super.onmessage; }
+    } as typeof Worker;
+  });
+  await page.goto('/');
+  await importaRelief(page);
+  await alegeRelieful(page);
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('5,12 cm³', { timeout: 30_000 });
+  await rolFinisare(page);
+  await page.locator('[data-camp="fin-z"]').selectOption('plan');
+  // Planul zero la 4: jumătatea stângă (5 mm) trece de față, deci „tăiat la față”, ca la 3 (blocul are aceleași rânduri).
+  await page.locator('[data-camp="fin-plan-zero"]').fill('4');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('4,10 cm³');
+  await expect(page.getByTestId('relief-masura-taiat')).toBeVisible();
+  const ochi = page.getByTestId('prop-relief-straturi').locator('[data-buton="strat-ochi"]').first();
+  const bloc = page.getByTestId('prop-relief-masura').locator('dl');
+  // Planul zero la 3, cu măsura întârziată. Ochiul, adus în vedere ca de un clic, își citește locul cât măsura nouă lipsește
+  // și după ce sosește: același (înainte de felie, blocul se strângea în „se calculează”, apoi se lărgea, iar ochiul sărea).
+  const intarzie = (ms: number): Promise<void> => page.evaluate((x) => { (window as unknown as { __intarzieMesaje?: number }).__intarzieMesaje = x; }, ms);
+  /** Ce arată blocul măsurii acum, fără să aștepte: valorile ținute („ocupat”), rândul „se calculează” sau valorile noi. */
+  const starea = (): Promise<string> => page.getByTestId('prop-relief-masura').evaluate((e) =>
+    e.querySelector('dl[aria-busy="true"]') ? 'ocupat' : e.querySelector('[data-testid="relief-masura-calcul"]') ? 'calcul' : 'gata');
+  await intarzie(1500);
+  await page.locator('[data-camp="fin-plan-zero"]').fill('3');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
+  await expect(page.locator('[data-camp="fin-plan-zero"]')).toHaveValue('3');
+  await ochi.scrollIntoViewIfNeeded();
+  const cat = await ochi.boundingBox();
+  const inTimpulCalculului = await starea();
+  if (!cat) throw new Error('fără ochiul stratului');
+  await intarzie(0);
+  // Măsura nouă: jumătatea stângă tăiată la 3, 3,07 cm³; ochiul, unde era cât se socotea.
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('3,07 cm³', { timeout: 30_000 });
+  expect((await ochi.boundingBox())?.y).toBe(cat.y);
+  expect(inTimpulCalculului).toBe('ocupat');
+  await expect(bloc).not.toHaveAttribute('aria-busy', 'true');
+  // Înapoi la 4, cu măsura întârziată: cât se socotește, valorile de la 3, estompate și „ocupate”, fără rândul „se calculează”.
+  await intarzie(1500);
+  await page.locator('[data-camp="fin-plan-zero"]').fill('4');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
+  await expect(bloc).toHaveAttribute('aria-busy', 'true');
+  await expect(bloc).toHaveCSS('opacity', '0.55');
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('3,07 cm³');
+  await expect(page.getByTestId('relief-masura-calcul')).toHaveCount(0);
+  await intarzie(0);
+  await expect(page.getByTestId('relief-masura-volum')).toHaveText('4,10 cm³', { timeout: 30_000 });
+  await expect(bloc).not.toHaveAttribute('aria-busy', 'true');
+  await expect(bloc).toHaveCSS('opacity', '1');
+  // Clicul ajunge la ochi: stratul se ascunde.
+  await ochi.click();
+  await expect(ochi).toHaveAttribute('aria-pressed', 'false');
+});
