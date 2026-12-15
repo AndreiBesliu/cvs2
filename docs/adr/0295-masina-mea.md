@@ -151,6 +151,6 @@ sesiunea principală cât totalul e la ~1 193 / 1 200 kB. Rămâne doar nota din
   deși banca de burghie (ADR 0309 §2) are decalajele dx, dy și coborârea dz cu margini negative: „-32” era refuzat cu „între
   -2000 și 2000”. Acum citește semnul („-” sau „−”) când marginea de jos e negativă; un câmp fără margini negative (pauza
   pistonului) refuză semnul, ca înainte.
-- Proba: `test/e2e/banca.setari.spec.ts` (+1), scrisă întâi, căzută pe codul de dinainte. Otrăvurile `test/otravuri/28.9c.py`.
+- Proba: `test/e2e/banca.setari.spec.ts` (+1), scrisă întâi, căzută pe codul de dinainte. Otrăvurile `test/otravuri/28.9c.py`: 2 / 2, din prima; E09 (nota păstrată), prinsă.
 - Manualul (ro, en) spune că decalajul unui burghiu poate fi negativ. Documentul, programul și serverul, neatinse.
 

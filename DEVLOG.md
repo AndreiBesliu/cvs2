@@ -22372,5 +22372,5 @@ ca felie mică, cu proba ei întâi, peste 28.9↑a”. **Started:** 15.12, 21:4
   reîncărcare; peste -2000, refuzat; pauza (fără margini negative) refuză semnul. Căzută pe codul de dinainte (cele trei
   decalaje refuzate), verde după.
 - `CampNumar` din `src/app/Setari.tsx` citește semnul când marginea de jos e negativă. Manualul spune că decalajul poate fi
-  negativ. Otrăvurile `28.9c.py`.
+  negativ. Otrăvurile `28.9c.py`: 2 / 2, din prima; E09 din `28.9a.py` (nota păstrată), prinsă.
 
