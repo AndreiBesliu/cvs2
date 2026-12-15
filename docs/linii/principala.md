@@ -165,6 +165,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **15.12, noaptea: unirile 264–269 în `main`** (21.C↑j…j-3, 10.4↑z-9, z-10, z-11, 20.1↑k-2…k-4 cu v47, 21.C↑k, 28.9↑a+c;
+  `e6416a41`), pe test. Linia „3D” (relieful, modelele și frezele întregi) e a sesiunii principale, pe `wip/3d`. **După o
+  schemă nouă, suita unitară întreagă înaintea unirii, nu probele țintite:** prima unire 266 a căzut la 31 de probe care
+  țineau schema pe 46; un complet de ~70 de minute s-a pierdut. Totalul, 1 197,0 / 1 200 kB: plafonul e al owner-ului.
 - **14.12: unirile 229–231 în `main`** (3.Ye, 3.Cg-5, 28.1↑h; `0b2f74b0`), pe test. Pornirea cu ușa și cu Atelierul,
   123,9 / 125 kB. Frezele (v43, #171 și #192) și relieful (#202, #193) așteaptă recenzia, cu porțile verzi; aduc `main`
   o dată pe zi.

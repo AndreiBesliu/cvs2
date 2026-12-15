@@ -3214,6 +3214,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, noaptea (unirile 264–269 din cloud): **urechea feliei tăiată la golul dintre insule (21.C↑j…j-3), cotele
+  conducătoare pe unghi și pe lungime (10.4↑z-9, z-10), „Fă relief din model” exact (20.1↑k-2…k-4, documentul v47), proba
+  pieselor desprinse pe felie (21.C↑k), „Mașina mea” (28.9↑a, c) și cifra vie a cotei (10.4↑z-11), unite în `main`; linia
+  „3D”, pornită** (sesiunea principală). La „vreau sa unim toate 3 liniile de lucru intr-una singura pe un worktree al tau,
+  care sa se ocupe de tot ce este 3d.” al owner-ului, cu „Relief, modele, frezele întregi” și „Eu, într-un worktree
+  (Recomandat)”: relieful, „3D din modele” și frezele întregi sunt o singură linie, lucrată de sesiunea principală pe
+  `wip/3d` (nota `docs/linii/3d.md`); sesiunile celor trei, arhivate după predări. Înainte, la „Fă relief din model”: „Exact,
+  cu câmp nou (v47)”. **264** (frezele, PR-ul #221) și **265** (cota pe unghi), în `7bb76370`, pe test, proba de fum bună.
+  **266** (linia 3D): documentul v47 (`conservativ` pe stratul făcut din model: dalele în sus, citirea pe celulă, amestecul
+  refuzat cu motiv); recenzia independentă, ca agent separat (limita API): un lucru important, reparat în k-3. **Prima unire
+  266 căzuse la 31 de probe care țineau schema pe 46** (otrava „mai nouă” urca prin lanț la 47, iar intervalele se opreau la
+  46): reparate în k-4, după suita unitară întreagă (13 148 / 0), cum cere regula schemei noi. 21.C↑k: exportul spune cupola
+  din golul unui inel, la orice rază; „Pune urechile unde țin” e oferit, dar nu repară (ADR 0394, întrebarea 8, la owner).
+  **267** (cotele z-10), **268** (exportul, PR-ul #224; 28.9↑b, Setări › Mașina mea, +1,2 kB, parcată până la decizia pe
+  plafon), **269** (cotele z-11; ADR 0333 propus). Porțile: completul stivei 266–268 (49653360135) și al lui 269
+  (49657233279), verzi: unit 13 163 (13 151 trecute, 12 sărite pe Linux, 0 căzute), e2e, emulatoarele și paginile. Pe test: `e6416a41`, proba de fum bună. Pornirea cu ușa
+  și cu Atelierul 124,4 / 125, **totalul 1 197,0 / 1 200 kB: mai sunt ~3 kB**. **Un câmp nou al documentului ia v48.** La
+  owner: plafonul total (cu 28.9↑b a, b sau c), ADR 0394 întrebarea 8, ADR 0333 întrebările 1–3.
 - 15.12.2026, seara (unirea 263 din cloud): **cotele de poziție (10.4↑y, ADR 0331 §4) pe documentul v46, unite în `main` și
   publicate pe test** (sesiunea principală, `0257660f`, completul ramurii de unire 49605595719 verde). X sau Y ale unui punct
   față de originea foii sau de un zero ales, „Cotează găurile”, DIMENSION ordinate în DXF; migrarea v45 → v46 refuză un v45
