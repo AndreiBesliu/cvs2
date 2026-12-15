@@ -967,6 +967,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Lecțiile
 
+- **După o unire de publicat, niciun alt commit cu cod pe `main` până la capătul rapidului ei** (15.12): rapidul de pe `main`
+  ține o singură rulare, deci un push nou o anulează pe cea a unirii, iar `ci-si-publica.sh` refuză un commit cu rapidul
+  anulat („rapidul nu e verde”), chiar dacă rapidul ramurii de unire a ieșit verde. Ieșirea: `gh run rerun <id>` pe rularea
+  anulată, apoi publicarea din nou. Un push doar cu `.md` nu pornește rapidul, deci nu anulează nimic.
+- **Recenzia independentă, din sesiunea principală, cât `agent.yml` stă la limita contului API** (15.12): un agent nou,
+  doar în citire, pe un arbore detașat (`git worktree add --detach`) și pe diferența fără fișierele de aur, cu întrebările
+  ADR-ului, fără concluziile liniei; ~700 de mii de tokeni și ~30 de minute pe rundă. A doua rundă, pe diferența
+  reparațiilor, cu un agent nou. Arborele se scoate după raport.
 - **Două felii verzi fiecare pot cădea împreună** (14.12): o felie care mută unde apare un rezultat (28.1↑p, conversia în
   zona mesajelor) strică proba nouă a altei linii care îl citește din locul vechi (10.6↑d). Se repară pe unire, doar
   proba, cu ajutorul probelor feliei care a mutat (`rezultat()`), și se rulează local în Edge, pe build-ul unirii
