@@ -132,6 +132,7 @@ copiate.
 | 21.C↑h-2 | Culoarul se oprește în fanta îngustă a insulei urechii (recenzia reparațiilor, 1): trecea prin brațul opus până la L |
 | 21.C↑h-3 | Culoarul ține banda frezei, nu ia alt profil al aceluiași contur drept insulă și se spune când se oprește (recenzia reparațiilor, 3–5) |
 | 21.C↑h-4 | Toleranța opririi în fantă, de un pas, și banda din frezele finisării (recenzia lui 21.C↑h-2 și 21.C↑h-3) |
+| 21.C↑i | Discul urechii care ajunge pe altă insulă a feliei: exportul spune insula și lemnul rămas peste model (cel mult N mm, din program); programul, octet cu octet |
 | 21.C↑c-5 | Rămas: suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul intră în `main` |
 
 ### Implementarea
@@ -346,6 +347,34 @@ copiate.
     raza 11,5; o cupolă de rază 10 cu drumul la 15 ajunge până la raza 26,5, iar un inel de la raza 26 primește 0,53 mm de lemn
     peste model pe marginea lui). Culoarul are atunci lungimea 0, iar avertismentul culoarului oprit se dă, dar nu spune lemnul
     lăsat pe insula vecină. Nu ține de bandă (la fel cu oricare); propus ca felie separată.
+- **21.C↑i** (15.12, varianta a a propunerii; b, urechea tăiată la golul dintre insule, mișcă mașina și e la owner): **discul
+  urechii peste altă insulă, spus cu lemnul rămas.** Programul nu se schimbă; exportul spune, o dată pe tăietură și pe insulă,
+  câte urechi alese ajung acolo și cât lemn rămâne peste model, cel mult N mm, rotunjit în sus: „pe o felie, 4 urechi alese ajung
+  peste insula …: acolo rămân cel mult 0,50 mm de lemn peste model; mută-le pe desen mai departe de ea”.
+  - **De unde vine N:** din programul ieșit, nu din geometrie. Pe punctele celorlalte insule (regiunea par-impar a contururilor
+    lor, ca la culoar: un inel e conturul lui de afară și golul lui, chiar dacă sunt două tăieturi) la cel mult raza + 2 · banda
+    de discul sau culoarul urechii (freza lucrează sub vârf până la raza ei, iar urma ei încă o rază), suprafața traseului cu toate
+    urechile se compară cu a aceluiași traseu fără urechile tăieturii (cu celelalte). Suprafața într-un punct e cel mai jos punct
+    al frezei deasupra lui, pe pozițiile ei din ultima trecere, eșantionate din 0,1 în 0,1 mm (`lemnLasat`, în
+    `reliefFinisare.ts`). Așa lemnul ținut de urechile insulei însăși (care ocrotesc și o bucată din ea, ADR-ul de mai sus) nu
+    intră în socoteală.
+  - **Pe ce operații:** pe finisările piesei, care pornesc de la fața plăcii și taie tot ce lasă degroșarea deasupra lor; fără
+    finisare, pe degroșări (aceeași regulă ca a benzii). Cu mai multe, cel mai mare lemn.
+  - **Marginea:** doar punctele la cel puțin o celulă a reliefului înăuntrul insulei. Pe margine, conturul (din celule) și
+    relieful nu cad exact unul peste altul, iar acolo lemnul e la piciorul peretelui, nu peste model (inelul de la 32: 0,11 mm
+    acolo, pe pielea din gol; simularea dă același lucru).
+  - **Pragul:** 0,01 mm, cât creasta măsurată a bilei între pași.
+  - **Măsurat:** inelul de la raza 26 (degroșarea Ø10, finisarea cu bila Ø6): simularea dă 0,50 mm peste suprafața fără urechi,
+    de la o celulă înăuntrul inelului (0,53 de la un sfert de milimetru, pe piciorul peretelui); avertismentul spune cel mult
+    0,50. Inelul de la 27, dincolo de disc, doar în urma bilei ridicate lângă el: simularea 0,26, avertismentul 0,27. Inelul
+    de la 32 și insula de lângă culoar: nimic.
+  - **Găsit la probă:** pe insula mică de lângă culoar (proba lui 21.C↑h-4) rămân 0,53 mm peste model, dar de la urechile
+    insulei însăși, nu de la culoar: discul unei urechi ocrotește lemnul până la raza ei minus raza frezei înăuntrul piesei, iar o
+    insulă de rază 3 e acolo toată. E regula de mai sus (urechea ține piesa); nu se spune.
+  - Probele întâi (`felii.urechi.test.ts`: lemnul spus față de simulare, pe inelul de la 26 și pe cel de la 27, amprenta
+    programului luată pe codul de dinainte, doi martori). Otrăvurile `21.C-i.py`: 9 / 10, plus martorul; I01 (măsurat și pe
+    degroșare) e practic echivalentă: lemnul degroșării ridicate e cel mult cel al finisării, plus o fâșie cât adaosul pe care
+    finisarea o taie.
 
 ## Întrebările (cu recomandarea în față)
 

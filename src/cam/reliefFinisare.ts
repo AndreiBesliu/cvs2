@@ -65,6 +65,19 @@ export type ObstacolRelief = {
   readonly x: number; readonly y: number; readonly x2?: number; readonly y2?: number; readonly raza: number; readonly z: number;
 };
 
+/**
+ * Punctele (în lume) unde se măsoară lemnul lăsat de urechi pe altă insulă a feliei (felia 21.C↑i): un grup pe întrebare, de
+ * exemplu o tăietură și o insulă. Doar se măsoară: traseul nu se schimbă.
+ */
+export type PuncteMasura = {
+  readonly x: Float64Array; readonly y: Float64Array;
+  /**
+   * Urechile al căror lemn se măsoară (indicii lor în `obstacole`): suprafața cu toate urechile se compară cu cea cu celelalte
+   * (fără acestea), deci lemnul unei insule ținut de urechile ei nu intră.
+   */
+  readonly urechi: readonly number[];
+};
+
 export type ParametriFinisare = {
   /** Reliefurile operației; liniile se fac pe fiecare, cotele țin de toate. */
   readonly reliefuri: readonly ReliefCam[];
@@ -89,6 +102,8 @@ export type ParametriFinisare = {
   readonly plafonLinii?: number;
   /** Locurile urechilor feliei (felia 21.C↑e), puse peste cote (și peste cele date); lipsă sau goale, traseul de azi. */
   readonly obstacole?: readonly ObstacolRelief[];
+  /** Unde se măsoară lemnul lăsat de urechi (felia 21.C↑i); rezultatul, în `lemnUrechi`. Traseul nu se schimbă. */
+  readonly masuraUrechi?: readonly PuncteMasura[];
 };
 
 export type RezultatFinisare =
@@ -96,6 +111,11 @@ export type RezultatFinisare =
     readonly ok: true; readonly miscari: Miscare[]; readonly treceri: number; readonly linii: number;
     /** Pasul lateral folosit (rotunjit la celule întregi, aliniat), pe relieful întâi. */
     readonly pasLateral: number; readonly avertismente: string[];
+    /**
+     * Pe fiecare grup din `masuraUrechi`, în ordine: cât e cel mult suprafața lăsată de traseu peste cea a aceluiași traseu
+     * fără urechile grupului (mm, ≥ 0), pe punctele grupului. Lipsă fără grupuri sau fără urechi.
+     */
+    readonly lemnUrechi?: readonly number[];
   }
   | { readonly ok: false; readonly motiv: string };
 
@@ -122,6 +142,8 @@ export type ParametriDegrosare = {
   readonly plafonLinii?: number;
   /** Ca la finisare (`ParametriFinisare.obstacole`). */
   readonly obstacole?: readonly ObstacolRelief[];
+  /** Ca la finisare (`ParametriFinisare.masuraUrechi`), cu freza plată de rază `raza`. */
+  readonly masuraUrechi?: readonly PuncteMasura[];
 };
 
 /** Cel mai mare adaos al unei degroșări (mm), ca în ușa documentului (ADR 0313). */
@@ -829,6 +851,83 @@ function cuObstacole(z0: Float64Array, x: Float64Array, y: Float64Array, obst: r
   return z;
 }
 
+/**
+ * Lemnul lăsat de urechi pe fiecare grup de puncte (felia 21.C↑i): cât e suprafața traseului cu toate urechile peste a aceluiași
+ * traseu fără urechile grupului (cu celelalte), cel mai mult, pe punctele grupului. Suprafața într-un punct e cel mai jos punct al
+ * frezei `f` deasupra lui, pe toate pozițiile ei la cel mult raza ei: segmentele liniilor, eșantionate din 0,1 în 0,1 mm, cu
+ * vârful liniar între puncte (ca pe mașină, ultima trecere). Vârfurile fără urechile grupului se fac ca în `cuObstacole`, doar pe
+ * liniile de lângă puncte. Un punct la care freza nu ajunge nu se judecă.
+ */
+function lemnLasat(
+  grupuri: readonly PuncteMasura[], fara: readonly LinieZ[], cu: readonly LinieZ[], f: FrezaFinisare,
+  obst: readonly ObstacolRelief[], so: Pick<Socotire, 'cota' | 'ridicare'>,
+): number[] {
+  const R = f.raza, pas = 0.1;
+  return grupuri.map((g) => {
+    if (g.x.length === 0) return 0;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < g.x.length; i++) {
+      x0 = Math.min(x0, g.x[i]!); x1 = Math.max(x1, g.x[i]!); y0 = Math.min(y0, g.y[i]!); y1 = Math.max(y1, g.y[i]!);
+    }
+    x0 -= R; y0 -= R; x1 += R; y1 += R;
+    const scoase = new Set(g.urechi), celelalte = obst.filter((_, k) => !scoase.has(k));
+    const departe = (ax: number, ay: number, bx: number, by: number): boolean =>
+      Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(ay, by) < y0 || Math.min(ay, by) > y1;
+    // Pozițiile frezei de lângă puncte, pe celule de latura R: (x, y, vârful fără urechile grupului, cu toate).
+    const celule = new Map<number, number[]>(), latura = Math.max(R, pas), nx = Math.ceil((x1 - x0) / latura) + 1;
+    const pune = (x: number, y: number, zf: number, zc: number): void => {
+      if (x < x0 || x > x1 || y < y0 || y > y1) return;
+      const k = Math.floor((y - y0) / latura) * nx + Math.floor((x - x0) / latura);
+      (celule.get(k) ?? celule.set(k, []).get(k)!).push(x, y, zf, zc);
+    };
+    for (const [q, l] of cu.entries()) {
+      const z0 = fara[q]!.z, n = l.x.length;
+      // Vârful fără urechile grupului, în punctul i: ca în `cuObstacole`, cu celelalte urechi (doar unde trebuie).
+      const zb = (i: number): number => {
+        if (celelalte.length === 0) return z0[i]!;
+        const s0 = i > 0 ? cotaObstacole(celelalte, so, l.x[i - 1]!, l.y[i - 1]!, l.x[i]!, l.y[i]!) : -Infinity;
+        const s1 = i + 1 < n ? cotaObstacole(celelalte, so, l.x[i]!, l.y[i]!, l.x[i + 1]!, l.y[i + 1]!) : -Infinity;
+        return Math.max(z0[i]!, n === 1 ? cotaObstacole(celelalte, so, l.x[i]!, l.y[i]!, l.x[i]!, l.y[i]!) : Math.max(s0, s1));
+      };
+      for (let i = 0; i < n; i++) {
+        const ax = l.x[i]!, ay = l.y[i]!;
+        if (i + 1 === n) {
+          if (!departe(ax, ay, ax, ay)) pune(ax, ay, zb(i), l.z[i]!);
+          break;
+        }
+        const bx = l.x[i + 1]!, by = l.y[i + 1]!;
+        // Segmentul departe de toate punctele: sărit.
+        if (departe(ax, ay, bx, by)) continue;
+        const za = zb(i), zz = zb(i + 1), m = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / pas));
+        for (let k = 0; k < m; k++) {
+          const u = k / m;
+          pune(ax + u * (bx - ax), ay + u * (by - ay), za + u * (zz - za), l.z[i]! + u * (l.z[i + 1]! - l.z[i]!));
+        }
+      }
+    }
+    let m = 0;
+    for (let i = 0; i < g.x.length; i++) {
+      const px = g.x[i]!, py = g.y[i]!, cx = Math.floor((px - x0) / latura), cy = Math.floor((py - y0) / latura);
+      let sf = Infinity, sc = Infinity;
+      for (let jy = cy - 1; jy <= cy + 1; jy++) {
+        for (let jx = cx - 1; jx <= cx + 1; jx++) {
+          const v = celule.get(jy * nx + jx);
+          if (!v) continue;
+          for (let k = 0; k < v.length; k += 4) {
+            const d = Math.hypot(v[k]! - px, v[k + 1]! - py);
+            if (d > R) continue;
+            const h = urcare(f, d);
+            sf = Math.min(sf, v[k + 2]! + h);
+            sc = Math.min(sc, v[k + 3]! + h);
+          }
+        }
+      }
+      if (Number.isFinite(sf) && Number.isFinite(sc)) m = Math.max(m, sc - sf);
+    }
+    return m;
+  });
+}
+
 /** Drumul comun al finisării și al degroșării: planul, cotele tuturor liniilor (pe câmpul întreg), apoi mișcările. */
 function treceriRelief(o: ParametriFinisare, so: Socotire): RezultatFinisare {
   const pl = planTreceri(o, so);
@@ -838,16 +937,29 @@ function treceriRelief(o: ParametriFinisare, so: Socotire): RezultatFinisare {
   const cota: Cota = obst.length === 0 ? cota0 : (ip, ax, ay, bx, by) => Math.max(cota0(ip, ax, ay, bx, by), cotaObstacole(obst, so, ax, ay, bx, by));
   // Cotele date (din bazinul cotelor), doar dacă sunt chiar ale planului: același număr de linii, cu aceleași puncte.
   const date = o.cote, linii = plan.liniiPe.flatMap(({ ip, linii: ls }) => ls.map((pts, k) => ({ ip, k, n: pts.length / 2 })));
+  // Cotele fără urechi, cât se măsoară lemnul lor (felia 21.C↑i); altfel nu se țin.
+  const masura = obst.length > 0 ? o.masuraUrechi ?? [] : [], fara: LinieZ[] = [];
   if (date && date.length === linii.length && linii.every((l, q) => date[q]!.length === l.n)) {
     for (const [q, l] of linii.entries()) {
       const { x, y } = liniiInLume(plan, l.ip, l.k, l.k + 1)[0]!;
       // Cotele date (bazinul cotelor) nu știu de urechi: urechile se pun peste ele, segment cu segment, ca în `coteLinii`.
       toate.push({ ip: l.ip, x, y, z: obst.length === 0 ? date[q]! : cuObstacole(date[q]!, x, y, obst, so) });
+      if (masura.length > 0) fara.push({ ip: l.ip, x, y, z: date[q]! });
+    }
+  } else if (masura.length > 0) {
+    // Aceleași cote ca pe ramura de mai jos (maximul e asociativ: max(c0, urechi) pe segmente = max(c0 pe segmente, urechi pe
+    // segmente)), dar cu cele fără urechi ținute.
+    for (const { ip, linii: ls } of plan.liniiPe) {
+      for (const l of coteLot(plan, ip, 0, ls.length, cota0)) {
+        fara.push(l);
+        toate.push({ ...l, z: cuObstacole(l.z, l.x, l.y, obst, so) });
+      }
     }
   } else {
     for (const { ip, linii: ls } of plan.liniiPe) toate.push(...coteLot(plan, ip, 0, ls.length, cota));
   }
-  return miscariTreceri(plan, toate, cota);
+  const r = miscariTreceri(plan, toate, cota);
+  return r.ok && masura.length > 0 ? { ...r, lemnUrechi: lemnLasat(masura, fara, toate, o.freza, obst, so) } : r;
 }
 
 /** Bucățile unei linii la o trecere: punctele de sub nivelul trecerii dinainte, cu câte un vecin de fiecare parte ([a, b]). */

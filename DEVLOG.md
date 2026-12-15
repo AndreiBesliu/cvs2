@@ -22030,3 +22030,18 @@ raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12)
 - **254:** otrava B08 și nota din ADR 0395 (doar documente și lista de otrăvuri).
 - Liniile care așteptau v43, pornite: zonele (v44), podeaua reliefului (v45, după zone), cotele (§4, v46).
 
+## 2026-12-15 — Linia frezelor: discul urechii peste altă insulă a feliei, spus cu lemnul rămas (21.C↑i) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește acum a (felia 21.C↑i): avertismentul cu măsura, programul octet cu octet. Avertismentul numește urechea și
+insula și spune lemnul rămas peste model (cel mult N mm), cu N luat din program. Proba întâi: cazul măsurat (Ø10, inelul de la
+26: ~0,53) și un martor departe, care nu dă avertisment.” (sesiunea principală, 15.12; b, urechea tăiată la golul dintre insule,
+la owner). **Started:** 15.12, 13:01, pe `wip/16.B-etapa16`, după unirea lui `main` (`2adebe01`). **Completed:** 15.12, 13:37.
+
+- Exportul spune acum, o dată pe tăietură și insulă, câte urechi alese ajung pe altă insulă a feliei și cât lemn rămâne peste
+  model, cel mult N mm. N vine din program: suprafața traseului cu toate urechile față de cea fără urechile tăieturii, pe
+  punctele insulei la cel puțin o celulă înăuntru, pe operațiile care dau suprafața. Programul, octet cu octet (amprenta luată pe
+  codul de dinainte).
+- Găsit la probă: pe insula mică de lângă culoar rămân 0,53 mm, dar de la urechile ei însăși (regula urechii, nu se spune);
+  de aceea comparația scoate doar urechile tăieturii. Otrăvurile `21.C-i.py`: 9 / 10 (I01 practic echivalentă).
+- Mărimea: totalul 1 177,4 → 1 178,9 / 1 200 kB (măsura, în workerul CAM), pornirea neschimbată (117,2; cu ușa și cu Atelierul
+  124,2 / 125).
