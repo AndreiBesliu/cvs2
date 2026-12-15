@@ -22351,3 +22351,14 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
   nota din „Mașina și fișierul”. Posturile din Setări, dintr-o listă fără contracte, egală cu a exportului (probă).
 - Găsit pe drum: `CampNumar` din Setări nu citea semnul minus (decalajele băncii de burghie au margini negative); reparat.
 - Probele întâi; otrăvurile `28.9b.py`, 10 / 10. Pornirea, cu 50 de octeți sub `main`; totalul 1 193,6 / 1 200 kB.
+
+## 2026-12-15 — Linia exportului: 28.9↑b parcată (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (o felie peste ~0,5 kB la total se oprește: plafonul e al owner-ului; „Mergem cu
+varianta b: 28.9↑b rămâne pe ramură până hotărăște owner-ul plafonul”), după „Pornește Mașina mea” al owner-ului.
+**Started:** 15.12, 21:43. **Completed:** 15.12, 21:55.
+
+- Un `git revert` al codului lui 28.9↑b (`b16fb663`), fără rescrierea istoriei: secțiunea din Setări pleacă (+1,2 kB la total,
+  peste prag). Nota din fereastra exportului rămâne, fără trimiterea la Setări, cu proba ei și otrava E09 în `28.9a.py`.
+- Reparația semnului din `CampNumar` iese ca felie a ei, 28.9↑c. Variantele pentru owner (a întreagă, b doar nota, c scurtă),
+  în ADR 0295.

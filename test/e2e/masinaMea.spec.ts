@@ -41,6 +41,10 @@ test('alegerile mașinii rămân la închiderea ferestrei și la reîncărcare; 
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await deschide(page);
+  // Nota din „Mașina și fișierul” spune că alegerile se țin, pentru toate proiectele (ADR 0295, alegerea 5).
+  await expect(page.locator('[data-fisa="masina"] [data-nota="masina-mea"]')).toHaveText(
+    'Postul, unitățile, schimbarea frezei, originea, Z0, Z-ul sigur, parcarea, supracursa și setările $$ se țin pentru toate proiectele, în acest browser: fereastra pornește data viitoare cu ele.',
+  );
   // La prima deschidere, nimic ținut: fereastra de azi.
   await expect(page.locator('[data-camp="post"]')).toHaveValue('grbl-11');
   await expect(page.locator('[data-camp="origine"]')).toHaveValue('stanga-jos');

@@ -44,15 +44,6 @@ export const MASINA_IMPLICITA: MasinaMea = {
   aer: { zSigur: '5', parcare: 'nu', x: '0', y: '0' }, supracursa: '0', prinFoaie: true, setari: '',
 };
 
-/**
- * Posturile, cu numele lor, pentru Setări › Mașina mea (felia 28.9↑b): fără contracte (ar aduce aici toate posturile); aceleași
- * id-uri, nume și ordine ca `POSTURI_EXPORT`, ținute de o probă.
- */
-export const POSTURI_MASINA: readonly (readonly [string, string])[] = [
-  ['grbl-11', 'GRBL 1.1'], ['grblhal', 'grblHAL'], ['fluidnc', 'FluidNC'], ['ncstudio', 'NcStudio'], ['richauto', 'RichAuto'],
-  ['syntec', 'Syntec'], ['mach3', 'Mach3'], ['mach4', 'Mach4'],
-];
-
 const STRATEGII: readonly StrategieScula[] = ['bariera-sender', 'fisiere-separate', 'm6-controler', 'm0-comentariu'];
 const PARCARI: readonly AerMasina['parcare'][] = ['nu', 'origine', 'punct'];
 
@@ -100,9 +91,6 @@ export function masinaDin(t: string | null): MasinaMea {
   const b = brut as Record<string, unknown>;
   return cuSchimbare(MASINA_IMPLICITA, Object.fromEntries(CAMPURI.filter((k) => k in b).map((k) => [k, b[k]])) as Partial<MasinaMea>);
 }
-
-/** Pură: toate câmpurile sunt cele implicite („Înapoi la implicite” e oprit). */
-export const eMasinaImplicita = (m: MasinaMea): boolean => textMasina(m) === textMasina(MASINA_IMPLICITA);
 
 /** Pură: textul de ținut, cu versiunea. */
 export const textMasina = (m: MasinaMea): string => JSON.stringify({ v: 1, ...m });

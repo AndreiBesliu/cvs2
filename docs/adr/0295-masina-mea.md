@@ -42,6 +42,9 @@ funcția.
 
 ## Ce face (felia 28.9↑b)
 
+**Parcată pe 15.12** (vezi „Parcarea lui 28.9↑b”, mai jos): adaugă +1,2 kB la total, peste pragul de 0,5 kB lăsat liniei de
+sesiunea principală cât totalul e la ~1 193 / 1 200 kB. Rămâne doar nota din fereastră, fără trimiterea la Setări.
+
 - **Setări › Mașina mea**, secțiune nouă, înaintea băncii de burghie și a mandrinei: aceleași valori, cu marginile lor, și
   „Înapoi la implicite”. O schimbare de acolo o vede fereastra exportului la deschiderea următoare (și pe loc, dacă e
   deschisă).
@@ -64,7 +67,8 @@ funcția.
    - b: mai multe, cu nume („Mașinile mele”), alese în fereastra exportului, fiecare cu postul, `$$`-ul, mandrina și banca ei.
      Depozitul are versiunea lui, deci o listă poate veni mai târziu fără să piardă ce e ținut.
 5. **Unde se vede.**
-   - **a (aplicat):** în fereastra exportului, ca azi, și în Setări › Mașina mea (felia 28.9↑b).
+   - **a (aplicat):** în fereastra exportului, ca azi, și în Setări › Mașina mea (felia 28.9↑b). Până la decizia owner-ului pe
+     plafonul total, doar nota din fereastră: Setările sunt parcate (varianta b a sesiunii principale).
    - b: doar în fereastră.
 6. **`$$` citit de la controler.** Senderul citește deja `$$` când e legat la mașină (ADR 0080).
    - **a (recomandat, nepornit):** „Ia setările de la mașină” în Setări › Mașina mea, ca felie a ei, la cuvântul owner-ului.
@@ -75,7 +79,8 @@ funcția.
 | # | Felia | Ce aduce |
 | --- | --- | --- |
 | 28.9↑a | Depozitul și fereastra | Alegerile exportului ținute în browser, citite doar la cerere. |
-| 28.9↑b | Setări › Mașina mea | Secțiunea cu aceleași valori și „Înapoi la implicite”; nota din fereastră. |
+| 28.9↑b | Setări › Mașina mea | Secțiunea cu aceleași valori și „Înapoi la implicite”; nota din fereastră. Parcată, fără notă. |
+| 28.9↑c | Semnul în Setări | Reparația scoasă din 28.9↑b: un câmp cu margini negative (decalajul băncii) citește semnul minus. |
 
 ## Ce nu se schimbă
 
@@ -126,3 +131,16 @@ funcția.
   `test/e2e/masinaMea.setari.spec.ts` (Setări → fereastră → Setări, marginile, numărul negativ, „Înapoi la implicit”); probele
   care numără secțiunile Setărilor știu de cea nouă. Otrăvurile `test/otravuri/28.9b.py`: 10 / 10.
 
+## Parcarea lui 28.9↑b (15.12)
+
+- **De ce:** cu 28.9↑a și cu cota pe unghi, totalul ajunge la ~1 193 / 1 200 kB, iar linia 3D mai are de pus câmpul v47.
+  Sesiunea principală a cerut ca o felie care adaugă peste ~0,5 kB să se oprească și să-i scrie: plafonul e decizia
+  owner-ului, pusă grupat. 28.9↑b adaugă +1,2 kB (secțiunea din Setări și cele 31 de texte ale ei, în precache).
+- **Cum:** un `git revert` al codului lui 28.9↑b (`b16fb663`), fără rescrierea istoriei; codul și documentele lui rămân în
+  istoria ramurii (`b16fb663`, `3f2082fc`). Se pun la loc cu un revert al revertului, la cuvântul owner-ului.
+- **Ce rămâne:** nota din „Mașina și fișierul”, fără trimiterea la Setări („…se țin pentru toate proiectele, în acest browser:
+  fereastra pornește data viitoare cu ele.”), cu proba ei în `test/e2e/masinaMea.spec.ts` și otrava E09 în
+  `test/otravuri/28.9a.py`. Reparația lui `CampNumar` iese ca felie a ei, 28.9↑c.
+- **Variantele pentru owner** (puse de sesiunea principală în întrebarea plafonului): a) 28.9↑b întreagă (+1,2 kB); b) doar nota,
+  iar Setările așteaptă plafonul (aplicată acum); c) o secțiune mai scurtă (Z-ul sigur, postul, „Înapoi la implicit”), ~+0,6
+  kB, de măsurat dacă e aleasă.

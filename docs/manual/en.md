@@ -1722,7 +1722,7 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions**, **Canvas**, **Toolbar**, **My machine**, **Drill bank** and **Collet and spindle**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas**, **Toolbar**, **Drill bank** and **Collet and spindle**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
@@ -1737,13 +1737,6 @@ green, yellow, orange, red, pink, purple, grey) or **No colour**; the swatch nex
 (subtle, normal, strong) changes how strong the background is, for all of them at once. With the box unticked, the row has
 no backgrounds, and the choices are kept for when you turn it back on. **Back to defaults** puts back the starting colours.
 The colours are kept in this browser.
-
-In **My machine** are the export choices that belong to your machine, the same as in the export window (see [My
-machine](#export)): the **Post**, **Units**, **XY0 origin**, **Z0**, **Safe Z**, what the machine does **At the end** (with X and Y
-for a point), the **Overtravel** with its box and the pasted **controller's $$ settings**. A change here is seen by the export
-window the next time it opens, and one made in the window shows up here. **Back to defaults** sets the starting values (GRBL 1.1,
-mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking and no overtravel). The tool change is chosen only in the export
-window (it depends on the post and on the program's bits), and it is kept too.
 
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
@@ -2558,8 +2551,7 @@ On the sheet and machine cards you choose:
 
 **My machine.** What belongs to the machine and to the way you work at it is kept in the browser, for all projects: the post,
 the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box and the pasted `$$`
-settings. The window opens with your last choices, even after you close the app; you also find them in [Settings › My
-machine](#setari). Only a good value is kept: while a field is
+settings. The window opens with your last choices, even after you close the app; a note in “Machine and file” says so. Only a good value is kept: while a field is
 wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes to a server and nothing goes into the
 project: on another computer or in another browser, the window opens with the defaults. For the same values, the program has
 the same bytes; still check the origin, Z0 and the post before every export, since they no longer start at the bottom-left

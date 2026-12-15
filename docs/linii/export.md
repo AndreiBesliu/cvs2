@@ -197,6 +197,9 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   fereastra exportului; `CampNumar` citește acum semnul minus (și decalajul băncii). Otrăvurile 10 / 10. Totalul 1 193,6 / 1 200
   kB. Din ADR 0295 rămân doar cele la cuvântul owner-ului: alegerile 1–5 (aplicate cu recomandarea), contul (3b), mașinile cu
   nume (4b), `$$` citit de la controler (6a).
+- **15.12: 28.9↑b parcată.** Sesiunea principală a cerut ca o felie peste ~0,5 kB la total să se oprească (plafonul, la
+  owner): 28.9↑b adaugă +1,2. Un `git revert` al codului ei, cu nota din fereastră păstrată fără trimiterea la Setări;
+  reparația semnului din `CampNumar` iese ca 28.9↑c. Variantele (a întreagă, b doar nota, c scurtă), în ADR 0295.
 
 ## Ce s-a găsit (23.11)
 
@@ -426,5 +429,6 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
 - **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
-  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a și 28.9↑b sunt gata (15.12); restul, la cuvântul
-  owner-ului (contul, mașinile cu nume, `$$` citit de la controler).
+  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a e gata (15.12), 28.9↑b e parcată până la decizia
+  plafonului, 28.9↑c (semnul în Setări) e reparația scoasă din ea; restul, la cuvântul owner-ului (contul, mașinile cu nume,
+  `$$` citit de la controler).
