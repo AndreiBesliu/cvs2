@@ -90,7 +90,9 @@ async function peBenzi(ny: number, banda: number, semnal: AbortSignal | undefine
  * Ascunsul unui model (ADR 0393 §2), pe grila câmpului lui: NaN fără rețea pe linie, `NEJUDECAT`, altfel aerul (mm ai modelului);
  * `null` dacă rețeaua lipsește din browser. O anulare e respinsă cu `ModelAnulat`.
  */
-export async function ascunseModel(f: FormaModel, semnal?: AbortSignal, citeste: Citeste = citesteRetea): Promise<{ readonly nx: number; readonly ny: number; readonly v: Float32Array } | null> {
+export async function ascunseModel(
+  f: FormaModel, semnal?: AbortSignal, citeste: Citeste = citesteRetea, cere: typeof modelInBazin = modelInBazin,
+): Promise<{ readonly nx: number; readonly ny: number; readonly v: Float32Array } | null> {
   const cheie = `ascunse:${cheieCampModel(f)}`, tinut = MEMORIE.get(cheie);
   const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;
   if (semnal?.aborted) throw new ModelAnulat();
@@ -99,9 +101,28 @@ export async function ascunseModel(f: FormaModel, semnal?: AbortSignal, citeste:
   if (motivGrilaModel(cutie.marime, f.celula) !== null) throw new Error('grila modelului e în afara marginilor');
   const { nx, ny } = grilaModel(cutie.marime, f.celula);
   if (tinut && tinut.v.length === nx * ny) return { nx, ny, v: tinut.v };
+  // Rețeaua se împarte o dată pe benzi (felia 20.1↑j): fiecare bandă primește doar triunghiurile ei, cu cutia întregii rețele.
+  // Împărțirea câmpului cuprinde tot ce cere ascunsul (rândurile și coloanele cu centrul în triunghi).
+  const nb = Math.ceil(ny / RANDURI_ASCUNSE);
+  let imp: Awaited<ReturnType<typeof cere>>;
+  try {
+    imp = await cere({ tip: 'imparte', retea, asezare: f.asezare, celula: f.celula, banda: RANDURI_ASCUNSE }, semnal ? { semnal, transfera: true } : { transfera: true });
+  } catch (e) {
+    if (semnal?.aborted) throw new ModelAnulat();
+    throw e;
+  }
+  if (imp.tip !== 'imparte') throw new Error('workerul a răspuns altceva decât rețeaua împărțită');
+  if (!imp.ok) throw new Error(`workerul a refuzat împărțirea (${imp.motiv})`);
+  if (imp.nx !== nx || imp.ny !== ny || imp.benzi.length !== nb) {
+    throw new Error(`rețeaua împărțită are ${imp.nx} × ${imp.ny} celule în ${imp.benzi.length} benzi, nu ${nx} × ${ny} în ${nb}`);
+  }
+  const bucati = imp.benzi, cutieIntreaga = { min: imp.min, marime: imp.marime };
   const v = new Float32Array(nx * ny);
   await peBenzi(ny, RANDURI_ASCUNSE, semnal, async (j0, j1, s) => {
-    const r = await modelInBazin({ tip: 'ascunse', retea: retea.slice(), asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal: s, transfera: true });
+    const r = await cere(
+      { tip: 'ascunse', retea: bucati[j0 / RANDURI_ASCUNSE]!, asezare: f.asezare, celula: f.celula, j0, j1, cutie: cutieIntreaga },
+      { semnal: s, transfera: true },
+    );
     if (r.tip !== 'ascunse' || !r.ok) throw new Error(`workerul modelului a refuzat ascunsul (${r.tip === 'ascunse' && !r.ok ? r.motiv : r.tip})`);
     if (r.nx !== nx || r.v.length !== nx * (j1 - j0)) throw new Error('răspunsul workerului are alte rânduri decât cele cerute');
     v.set(r.v, nx * j0);

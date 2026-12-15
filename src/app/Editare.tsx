@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactElement, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { Rigle, GROSIME_RIGLA, type Zona } from '../canvas/Rigle.tsx';
 import type { GestDesen, LinieGhid, Lipeste, Vedere } from '../canvas/protocol.ts';
@@ -23,6 +23,7 @@ import { doarFoaia, numeFoaie } from '../model/foi.ts';
 import { blocText } from '../model/blocText.ts';
 import { reliefPentruText } from '../model/stratForma.ts';
 import { blocuriPiesei } from '../model/placute.ts';
+import { ghidajeAscunse, tineGhidajeAscunse } from './ghidajeVazute.ts';
 import { useInFereastra } from './inFereastra.ts';
 import { PanouText } from './PanouText.tsx';
 import { ManereImagine } from './ManereImagine.tsx';
@@ -93,6 +94,7 @@ mesaje.catch(() => undefined);
 export const TOLERANTA_LIPIRE_PX = 6;
 
 const CHEIE_LIPIRE = 'cncvs2.lipire';
+const FARA_GHIDAJE: readonly Ghidaj[] = [];
 /** Punctul din care pornește ancora transformării (ADR 0240 §A.2), unul din cele 9 ale cutiei; implicit centrul. */
 const CHEIE_ANCORA = 'cncvs2.ancora';
 /** Colțurile rotunjite la scalarea din mânere (ADR 0240 §F.28): '' = raza rămâne la întindere (implicit). */
@@ -412,6 +414,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Documentul văzut din foaia activă (ADR 0210 §5), pentru vederea 3D: ținut, ca simularea să nu se refacă la fiecare randare.
   const docFoaie = useMemo(() => doarFoaia(doc, idFoaie), [doc, idFoaie]);
   const ghidaje = useMemo(() => foaie?.ghidaje ?? [], [foaie]);
+  // Comutatorul Ghidaje (felia 28.1↑t): ascunse doar pe ecran, fără lipire de ele; documentul le păstrează.
+  const [ghidajeAscunsePe, setGhidajeAscunse] = useState(ghidajeAscunse);
+  const ghidajeVazute = ghidajeAscunsePe ? FARA_GHIDAJE : ghidaje;
+  const arataGhidajele = (da: boolean): void => { setGhidajeAscunse(!da); tineGhidajeAscunse(!da); };
   // Ancora transformării (ADR 0240 §A): pornește din punctul ales în selector (ținut în browser), se trage cu mâna (fracțiile ei
   // pe cutia selecției), iar o selecție nouă o întoarce în punctul ales; nu se ține în proiect (răspunsul 1a).
   const [startAncora, setStartAncora] = useState<PunctCutie>(() => {
@@ -451,7 +457,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [textPas, setTextPas] = useState(() => textNumar(grila.pas));
 
   const alese = useMemo(() => new Set(selectie), [selectie]);
-  const tinte = useMemo(() => tinteFoaie(doc, alese, true, indexFoaie), [doc, alese, indexFoaie]);
+  const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie), [doc, alese, indexFoaie, ghidajeAscunsePe]);
   // Un ghidaj tras se lipește de foaie, de forme și de grilă (nu de celelalte ghidaje: ar trage spre el însuși).
   const tinteFaraGhidaje = useMemo(() => tinteFoaie(doc, new Set(), false, indexFoaie), [doc, indexFoaie]);
   const pasGrila = grila.pornita ? grila.pas : null;
@@ -496,20 +502,31 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // proiectului), cu „Anulează” lângă el, jos în mijlocul zonei libere, cât timp `MESAJ_MS`. Anularea și refacerea
   // (`istoric.*`) nu scriu nimic, nici fila care doar citește (documentul îi vine de la scriitor, fără acțiune); un mesaj
   // nou îl înlocuiește pe cel vechi și își pornește din nou ceasul (`n`).
-  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number } | null>(null);
+  const [mesaj, setMesaj] = useState<{ readonly text: string; readonly n: number; readonly fel: 'actiune' | 'refuz' } | null>(null);
+  // Refuzul unei unelte (felia 28.1↑i: oglindirea, booleanul, gruparea, degruparea) stă tot în zonă, fără „Anulează” și fără
+  // ceas: până la altă selecție, la o apăsare în afara mesajului sau la un mesaj nou. `null` scoate doar un refuz.
+  const spuneRefuz = useCallback((text: string | null): void => {
+    setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
+  }, []);
+  useEffect(() => { spuneRefuz(null); }, [selectie]);
+  // O unealtă care știe să spună mai mult decât numele acțiunii (legarea: câte căi, câte închise) pune textul aici, chiar
+  // înaintea acțiunii; mesajul acțiunii îl ia în locul numelui, cu „Anulează” și ceasul lui (felia 28.1↑j).
+  const textActiune = useRef<string | null>(null);
   const docMesaj = useRef(doc);
   useEffect(() => {
     if (docMesaj.current === doc) return;
     docMesaj.current = doc;
     const id = p.actiuneScrisa?.current ?? null;
-    const nume = id === null || id.startsWith('istoric.') ? null : (p.numeActiune?.(id) ?? null);
-    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1 }));
+    const propriu = textActiune.current;
+    textActiune.current = null;
+    const nume = id === null || id.startsWith('istoric.') ? null : (propriu ?? p.numeActiune?.(id) ?? null);
+    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));
   }, [doc]);
   // Mesajul nu stă în calea unui gest nou: doar butonul lui primește mausul (CSS), iar o apăsare oriunde în afara
   // butonului îl strânge, înaintea gestului (la captură), deci pânza de dedesubt primește apăsarea întreagă.
   useEffect(() => {
     if (mesaj === null) return undefined;
-    const ceas = setTimeout(() => { setMesaj(null); }, MESAJ_MS);
+    const ceas = mesaj.fel === 'actiune' ? setTimeout(() => { setMesaj(null); }, MESAJ_MS) : undefined;
     const apasare = (e: PointerEvent): void => {
       if (e.target instanceof Element && e.target.closest('[data-testid="mesaj-anuleaza"]') !== null) return;
       setMesaj(null);
@@ -769,7 +786,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       return piesa ? elementeInstanta(piesa.radacina, i, matriceInstanta(i)).map((e) => chenarElement(e)) : [];
     });
   }, [docPreviz, indexFoaie, selectie]);
-  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), true, indexFoaie), [doc, indexFoaie]);
+  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), !ghidajeAscunsePe, indexFoaie), [doc, indexFoaie, ghidajeAscunsePe]);
   // Gestul îl dă pânza printr-o funcție stabilă; starea de acum o citește de aici (fără închideri vechi).
   const scrieRaza = (r: number): void => { setRaza(r); setTextRaza(textNumar(r)); scrieLocal(CHEIE_RAZA, String(r)); };
   unealtaRef.current = unealta;
@@ -885,12 +902,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   selectieRef.current = selectie;
   // Oglindirea selecției (ADR 0054), față de centrul cutiei ei: exactă, prin `document.transforma`; refuzul (o piesă folosită
   // și de alte instanțe) se spune în secțiunea ei din extensie, până la altă selecție.
-  const [motivOglinda, setMotivOglinda] = useState<string | null>(null);
-  useEffect(() => { setMotivOglinda(null); }, [selectie]);
   // Booleanul (ADR 0067): pe exact două forme alese; rezultatul le înlocuiește, într-un pas (`document.deseneaza` cu `sterge`).
   // Refuzul se spune în secțiunea lui, până la altă selecție.
-  const [motivBoolean, setMotivBoolean] = useState<string | null>(null);
-  useEffect(() => { setMotivBoolean(null); }, [selectie]);
   const modBoolean = useRef<ModulBoolean | null>(null);
   /** Rulează booleanul; promisiunea dă motivul unui refuz (spus și în secțiunea lui), sau null când s-a făcut. */
   const booleanul = (op: 'reuniune' | 'diferenta' | 'intersectie'): Promise<string | null> => {
@@ -904,13 +917,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         motiv = v ? t(v) : null;
         if (!v) ruleaza('document.deseneaza', { formaNoua: () => r.forme, sterge: () => r.sterse });
       }
-      setMotivBoolean(motiv);
+      spuneRefuz(motiv);
       return motiv;
     };
     if (modBoolean.current) return Promise.resolve(fa(modBoolean.current));
     return import('../model/boolean.ts').then((m) => { modBoolean.current = m; return fa(m); }, () => {
       const motiv = t('editare.boolean.neincarcat');
-      setMotivBoolean(motiv);
+      spuneRefuz(motiv);
       return motiv;
     });
   };
@@ -955,29 +968,22 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   // Legarea căilor (ADR 0182, felia 10.3↑o): din bară, din meniul de clic dreapta, din paletă și cu Ctrl+J. Calculul e al
   // workerului CAM, pe documentul de la clic, cu opțiunile ținute în browser; se aplică prin `document.repara`, doar dacă
-  // desenul nu s-a schimbat între timp. Rezultatul (sau motivul) se spune în secțiunea booleanului, până la altă selecție
-  // (nu și cea făcută chiar de legare, când instanțele legate pleacă din alegere). Alegerea se compară după conținut: tabloul
-  // ei e altul după orice schimbare a documentului, chiar cu aceleași forme alese.
-  const [stareLegare, setStareLegare] = useState<{ readonly text: string; readonly rau: boolean } | null>(null);
-  const pastreazaStareLegare = useRef(false);
-  useEffect(() => {
-    if (pastreazaStareLegare.current) { pastreazaStareLegare.current = false; return; }
-    setStareLegare(null);
-  }, [cheieSelectie]);
+  // desenul nu s-a schimbat între timp. Din felia 28.1↑j, rezultatul stă în zona „mesaj”: reușita ca mesajul acțiunii, cu
+  // textul legării în locul numelui, refuzul ca refuz (până la altă selecție).
   const leagaCaile = (): Promise<string | null> => {
     if (selectie.length === 0 || p.doarCitire) return Promise.resolve(null);
     const laCerere = doc, alese = [...selectie];
-    const spune = (text: string, rau: boolean): string | null => { setStareLegare({ text, rau }); return rau ? text : null; };
+    const refuz = (text: string): string => { spuneRefuz(text); return text; };
     const eroare = (e: unknown): string | null => {
       reportError(new Error(`legarea căilor: ${e instanceof Error ? e.message : String(e)}`));
-      return spune(t('editare.legare.eroare'), true);
+      return refuz(t('editare.legare.eroare'));
     };
     return import('../ui/actiuniExportCalcul.ts').then((calc) => calc.leagaVectorii(laCerere, { fel: 'alese', alese }, optiuniLegare(), undefined, indexFoaie).then((r) => {
-      if (!r.ok) return spune(motivLegare(r, virgula), true);
-      pastreazaStareLegare.current = r.sterse.length > 0;
+      if (!r.ok) return refuz(motivLegare(r, virgula));
+      textActiune.current = textLegare(r);
       const v = ruleaza('document.repara', { reparatie: () => ({ doc: laCerere, piese: r.piese, sterse: r.sterse }) });
-      if (!v.ok) { pastreazaStareLegare.current = false; return spune(t(v.motiv), true); }
-      return spune(textLegare(r), false);
+      if (!v.ok) { textActiune.current = null; return refuz(t(v.motiv)); }
+      return null;
     }, (e: unknown) => (e instanceof calc.CalculAnulat ? null : eroare(e))), eroare);
   };
   // Ctrl+J și paleta trec prin ușa aplicației (`document.leaga-caile`), care pornește legarea de aici.
@@ -1025,8 +1031,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   // Degruparea (ADR 0103): piesele-grup alese se desfac în părțile lor, prin acțiunea registrului (și din meniul de clic
   // dreapta, din paletă, cu Ctrl+Shift+G). Refuzul se spune lângă butoane, până la altă selecție.
-  const [motivDegrupare, setMotivDegrupare] = useState<string | null>(null);
-  useEffect(() => { setMotivDegrupare(null); }, [selectie]);
   const grupAles = useMemo(() => {
     const piese = new Map(doc.piese.map((x) => [x.id, x]));
     const instante = new Map((foaie?.instante ?? []).map((i) => [i.id, i]));
@@ -1040,19 +1044,17 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     if (!grupAles || p.doarCitire) return null;
     const r = ruleaza('document.degrupeaza', {});
     const motiv = r.ok ? null : t(r.motiv);
-    setMotivDegrupare(motiv);
+    spuneRefuz(motiv);
     return motiv;
   };
   // Gruparea (ADR 0130): cel puțin două forme alese devin o piesă, tot prin registru (și din meniul de clic dreapta, din
   // paletă, cu Ctrl+G). Refuzul se spune lângă butoane, până la altă selecție.
-  const [motivGrupare, setMotivGrupare] = useState<string | null>(null);
   // Întrebarea grupării cu o piesă pusă de mai multe ori (ADR 0210 §2) și bifa „Ține minte alegerea”.
   const [intrebareGrupare, setIntrebareGrupare] = useState(false);
   // Întrebarea tăierii sau a conversiei unei piese puse de mai multe ori (felia 10.3↑m); o altă alegere a formelor renunță.
   const intrebareSurori = useSyncExternalStore(ascultaSurori, intrebareaSurori, intrebareaSurori);
   useEffect(() => { raspundeSurori(null); }, [selectie]);
   const [tineGrupare, setTineGrupare] = useState(false);
-  useEffect(() => { setMotivGrupare(null); }, [selectie]);
   // Prima instanță aleasă a unei piese puse de mai multe ori (ADR 0210 §2): de câte ori e pusă și câte stau pe foaia activă.
   const surori = useMemo(() => {
     const n = folosiri(doc);
@@ -1067,13 +1069,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const r = ruleaza('document.grupeaza', alegere ? { grupareSurori: () => alegere } : {});
     // O piesă aleasă e pusă de mai multe ori, fără alegere ținută: întrebarea, nu motivul.
     if (!r.ok && r.motiv === 'motiv.grupare-intrebare') {
-      setMotivGrupare(null);
+      spuneRefuz(null);
       setIntrebareGrupare(true);
       return null;
     }
     setIntrebareGrupare(false);
     const motiv = r.ok ? null : t(r.motiv);
-    setMotivGrupare(motiv);
+    spuneRefuz(motiv);
     return motiv;
   };
   const alegeGruparea = (alegere: AlegereGrupare): void => {
@@ -1086,8 +1088,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   useEffect(() => {
     onRefuz((id, motiv) => {
       if (id === 'document.grupeaza' && motiv === 'motiv.grupare-intrebare') setIntrebareGrupare(true);
-      else if (id === 'document.grupeaza') setMotivGrupare(t(motiv));
-      else if (id === 'document.degrupeaza') setMotivDegrupare(t(motiv));
+      else if (id === 'document.grupeaza') spuneRefuz(t(motiv));
+      else if (id === 'document.degrupeaza') spuneRefuz(t(motiv));
     });
     return () => { onRefuz(null); };
   }, [onRefuz]);
@@ -1097,42 +1099,41 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     const tr: Transformare = { fel: 'oglindire', directie, centru: ancora };
     const r = transforma(doc, indexFoaie, selectie, tr);
     if (!r.ok) {
-      setMotivOglinda(t(`editare.transformare.${r.motiv}`));
+      spuneRefuz(t(`editare.transformare.${r.motiv}`));
       return;
     }
-    setMotivOglinda(null);
+    spuneRefuz(null);
     if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
   };
   const oglindesteRef = useRef(oglindeste);
   oglindesteRef.current = oglindeste;
-  // Bara traseului (ADR 0183 §1, felia 10.5↑b): comenzile de azi, din locul traseului; motivul (sau „Unit”) stă în ea.
-  const [mesajTraseu, setMesajTraseu] = useState<{ readonly text: string; readonly ok: boolean } | null>(null);
-  const selectieTraseu = selectie.join('\u0000');
-  useEffect(() => { setMesajTraseu(null); }, [selectieTraseu]);
+  // Bara traseului (ADR 0183 §1, felia 10.5↑b): comenzile de azi, din locul traseului. Din felia 28.1↑k, motivul stă în zona
+  // „mesaj” (un refuz), iar „Unit” e mesajul acțiunii, cu „Anulează”.
   const rotesteDinTraseu = (): void => {
     if (!cutie || !ancora || selectie.length === 0 || p.doarCitire) return;
     const tr: Transformare = { fel: 'rotire', unghi: 90, centru: ancora };
     const r = transforma(doc, indexFoaie, selectie, tr);
     if (!r.ok) {
-      setMesajTraseu({ text: t(`editare.transformare.${r.motiv}`), ok: false });
+      spuneRefuz(t(`editare.transformare.${r.motiv}`));
       return;
     }
-    setMesajTraseu(null);
+    spuneRefuz(null);
     if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
   };
   const unesteDinTraseu = (): void => {
     if (p.doarCitire) return;
     const ales = selectie[0];
     if (selectie.length !== 1 || ales === undefined) {
-      setMesajTraseu({ text: t('editare.traseu.motiv.o-piesa'), ok: false });
+      spuneRefuz(t('editare.traseu.motiv.o-piesa'));
       return;
     }
     const r = unesteCuFreza(doc, indexFoaie, ales);
     if (!r.ok) {
-      setMesajTraseu({ text: t(`editare.traseu.motiv.${r.motiv}`), ok: false });
+      spuneRefuz(t(`editare.traseu.motiv.${r.motiv}`));
       return;
     }
-    if (ruleaza('document.aplica-operatii', { operatiiNoi: () => r.operatii }).ok) setMesajTraseu({ text: t('editare.traseu.unit'), ok: true });
+    textActiune.current = t('editare.traseu.unit');
+    if (!ruleaza('document.aplica-operatii', { operatiiNoi: () => r.operatii }).ok) textActiune.current = null;
   };
   useEffect(() => {
     const apasa = (e: KeyboardEvent): void => {
@@ -1230,7 +1231,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Meniul de clic dreapta (ADR 0103), în pixeli din colțul editării, cu motivul ultimului refuz din el.
   /** Meniul de clic dreapta: locul clicului, în pixelii pânzei (`x`, `y`) și ai ferestrei (`ex`, `ey`, felia 28.1↑f). */
   const [meniu, setMeniu] = useState<(Punct & { readonly ex: number; readonly ey: number }) | null>(null);
-  const [motivMeniu, setMotivMeniu] = useState<string | null>(null);
   // Ținta ancorei se arată (și se apucă) doar cât se arată și mânerele: pe o formă prea mică pe ecran, nu.
   const ancoraArata = ancora && cutie && manereVazute((cutie.maxX - cutie.minX) * vedere.scara, (cutie.maxY - cutie.minY) * vedere.scara).length > 0 ? ancora : null;
   // Imaginile desfăcute ale foii (ADR 0272 §4): mânerele lor (`ManereImagine`); fixate, clicurile ajung la desen.
@@ -1334,7 +1334,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       const c = s.selectie.length > 0 ? s.cutie : null;
       const x = c ? Math.min(zx1, Math.max(zx0, v.tx + ((c.minX + c.maxX) / 2) * v.scara)) : (zx0 + zx1) / 2;
       const y = c ? Math.min(zy1, Math.max(zy0, v.ty - ((c.minY + c.maxY) / 2) * v.scara)) : (zy0 + zy1) / 2;
-      setMotivMeniu(null);
       setMeniu({ x, y, ex: r.left + x, ey: r.top + y });
     };
     const meniuContext = (e: MouseEvent): void => {
@@ -1349,7 +1348,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       const p = local(e), v = s.vedere;
       const lovita = instantaLa(s.doc, (p.x - v.tx) / v.scara, (v.ty - p.y) / v.scara, TOLERANTA_CLIC_PX / v.scara, s.indexFoaie);
       if (lovita && !s.selectie.includes(lovita)) s.ruleaza('selectie.din-lista', { alese: () => [lovita] });
-      setMotivMeniu(null);
       setMeniu({ ...p, ex: e.clientX, ey: e.clientY });
     };
     window.addEventListener('pointerdown', apasa, true);
@@ -1483,9 +1481,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     return () => { window.removeEventListener('pointerdown', apasa, true); };
   }, [unealta]);
   const articoleMeniu = (): readonly ArticolMeniu[] => {
+    // Din felia 28.1↑l, meniul se închide și când rândul e refuzat: motivul stă în zona „mesaj”, o singură dată (gruparea,
+    // degruparea, booleanul și legarea și-l spun singure acolo).
     const facut = (motiv: string | null): void => {
-      if (motiv === null) setMeniu(null);
-      else setMotivMeniu(motiv);
+      if (motiv !== null) spuneRefuz(motiv);
+      setMeniu(null);
     };
     const din = (id: string): void => {
       const r = ruleaza(id, {});
@@ -1587,7 +1587,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <div className="banda-legata" role="status" data-testid="banda-legata">
             <span>{t('editare.legata', { n: surori.n, aici: String(surori.aici) })}</span>
             {selectie.length === 1 && !p.doarCitire ? (
-              <button type="button" data-editare="desprinde" onClick={() => { const r = ruleaza('piesa.desprinde', {}); if (!r.ok) setMotivGrupare(t(r.motiv)); }}>
+              <button type="button" data-editare="desprinde" onClick={() => { const r = ruleaza('piesa.desprinde', {}); if (!r.ok) spuneRefuz(t(r.motiv)); }}>
                 {t('editare.legata.desprinde')}
               </button>
             ) : null}
@@ -1637,8 +1637,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <button type="button" data-traseu="uneste" title={t('editare.traseu.uneste.titlu')} disabled={p.doarCitire}
             onClick={unesteDinTraseu}>{t('editare.traseu.uneste')}</button>
           <span className="bara-traseu-nota" data-testid="bara-traseu-sens">{t('editare.traseu.sens')}</span>
-          {mesajTraseu ? <span className={mesajTraseu.ok ? 'bara-traseu-nota' : 'motiv-extensie'} role="status" data-testid="bara-traseu-mesaj">{mesajTraseu.text}</span> : null}
-          {motivOglinda ? <span className="motiv-extensie" role="status">{motivOglinda}</span> : null}
         </div>,
         locBaraTraseu,
       ) : null}
@@ -1673,10 +1671,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         </Suspense>
       ) : null}
       {mesaj !== null && activ && !vedere3d ? (
-        <div className="mesaj-unealta" role="status" data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}>
+        <div className="mesaj-unealta" role="status" data-testid="mesaj-unealta" data-fel={mesaj.fel} style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}>
           <span data-testid="mesaj-text">{mesaj.text}</span>
-          <button type="button" data-testid="mesaj-anuleaza" aria-keyshortcuts="Control+Z" title={`${t('actiune.anuleaza')} (Ctrl+Z)`}
-            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>
+          {mesaj.fel === 'refuz' ? null : <button type="button" data-testid="mesaj-anuleaza" aria-keyshortcuts="Control+Z" title={`${t('actiune.anuleaza')} (Ctrl+Z)`}
+            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>}
         </div>
       ) : null}
       {sugestie !== null && sugestie !== 'lucreaza' ? (
@@ -1706,8 +1704,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       {foaie && !vedere3d ? (
         <Rigle
           vedere={vedere} latime={marime.latime} inaltime={marime.inaltime} zona={zona} foaie={foaie.stoc} forme={cutieForme}
-          ghidaje={ghidaje} linii={liniiDesen.length > 0 || liniiManere.length > 0 ? [...p.linii, ...liniiDesen, ...liniiManere] : p.linii} grila={pasGrila} lipestePoz={lipestePoz} doarCitire={p.doarCitire}
-          onNou={(axa, poz) => { scrieGhidaje([...ghidaje, { id: idGhidaj(ghidaje), axa, poz }]); }}
+          ghidaje={ghidajeVazute} linii={liniiDesen.length > 0 || liniiManere.length > 0 ? [...p.linii, ...liniiDesen, ...liniiManere] : p.linii} grila={pasGrila} lipestePoz={lipestePoz} doarCitire={p.doarCitire}
+          onNou={(axa, poz) => { arataGhidajele(true); scrieGhidaje([...ghidaje, { id: idGhidaj(ghidaje), axa, poz }]); }}
           onMuta={(id, poz) => { scrieGhidaje(ghidaje.map((g) => (g.id === id ? { ...g, poz } : g))); }}
           onSterge={(id) => { scrieGhidaje(ghidaje.filter((g) => g.id !== id)); }}
           eticheta={(cheie, poz) => (cheie === 'sus' ? t('editare.rigla-sus') : cheie === 'stanga' ? t('editare.rigla-stanga')
@@ -1735,7 +1733,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           onTine={(q) => { ancoraDeTinut.current = q; }}
           colturi={colturi || undefined}
           altFix={altFix}
-          onPrevizualizare={previzualizareVie ? setDocPreviz : null} />
+          onPrevizualizare={previzualizareVie ? setDocPreviz : null} spuneRefuz={spuneRefuz} />
       ) : null}
       {formePreviz.length > 0 ? (
         <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="transformare-previzualizare">
@@ -1800,7 +1798,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             : null)}
           onLinii={setLiniiManere} locBara={locNoduri}
           aplica={(f, nod) => { ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => nod }); }}
-          desparte={desparteLaNod} leaga={leagaLaNod} />
+          desparte={desparteLaNod} leaga={leagaLaNod} spuneRefuz={spuneRefuz} />
       ) : null}
       {unealta === 'pen' && !vedere3d && !p.doarCitire ? (
         <Pen vedere={vedere} marime={marime} zona={zona} oprit={!activ}
@@ -1850,7 +1848,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <StratCote doc={docPreviz ?? doc} indexFoaie={indexFoaie} selectie={selectie} vedere={vedere} marime={marime} zona={zona}
             unealta={unealta === 'cote' && activ && !p.doarCitire} activ={activ && !p.doarCitire} loc={locCote} locJos={locTaste} cerere={cerereCote}
-            lipire={lipire} grila={pasGrila} virgula={virgula} toateFoile={p.toateFoile === true} config={p.config ?? null}
+            lipire={lipire} grila={pasGrila} virgula={virgula} toateFoile={p.toateFoile === true} config={p.config ?? null} spuneRefuz={spuneRefuz}
             onScrie={(c) => ruleaza('foaie.cote', { coteNoi: () => c })}
             onDesen={(forme, cote) => ruleaza('foaie.desen-din-cota', { desenCota: () => ({ forme, cote }) })}
             onConduce={(r) => (r.fel === 'muta'
@@ -1934,7 +1932,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { setPanou(panouInclinare ? null : 'inclinare'); setArceInCurbe(false); }}>
               <IconaInclinare />
             </button>
-            {motivOglinda ? <span className="motiv-extensie" role="status" data-testid="motiv-oglindire">{motivOglinda}</span> : null}
             {panouInclinare ? (
               <PanouInclinare form={formInclinare} onForm={scrieInclinare} arce={cuArce ? arceInCurbe : null} onArce={setArceInCurbe}
                 motiv={selectie.length === 0 || !cutie ? t('editare.inclinare.nicio-selectie') : p.doarCitire ? t('motiv.doar-citire')
@@ -2016,10 +2013,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               data-editare="degrupeaza" onClick={() => { degrupeaza(); }}>
               <IconaDegrupare />
             </button>
-            {motivBoolean ? <span className="motiv-extensie" role="status" data-testid="motiv-boolean">{motivBoolean}</span> : null}
-            {stareLegare ? <span className={stareLegare.rau ? 'motiv-extensie' : 'motiv-extensie gata'} role="status" data-testid="stare-legare">{stareLegare.text}</span> : null}
-            {motivGrupare ? <span className="motiv-extensie" role="status" data-testid="motiv-grupare">{motivGrupare}</span> : null}
-            {motivDegrupare ? <span className="motiv-extensie" role="status" data-testid="motiv-degrupare">{motivDegrupare}</span> : null}
           </span>
         );
         // Tăierea vectorilor (ADR 0180): formele alese, cu o linie dreaptă; panoul și calculul vin la cerere.
@@ -2034,7 +2027,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.taiere.incarca')}</p>}>
                   <PanouTaiere doc={doc} indexFoaie={indexFoaie} selectie={selectie} ghidaje={ghidaje}
                     centru={p.cutie ? { x: (p.cutie.minX + p.cutie.maxX) / 2, y: (p.cutie.minY + p.cutie.maxY) / 2 } : null}
-                    onLinie={setLinieTaiere} onTaie={(r) => ruleaza('document.taie', { taiere: () => r })}
+                    onLinie={setLinieTaiere} onTaie={(r, text) => {
+                      textActiune.current = text;
+                      const v = ruleaza('document.taie', { taiere: () => r });
+                      if (!v.ok) textActiune.current = null;
+                      return v;
+                    }} spuneRefuz={spuneRefuz}
                     {...(p.onAseaza ? { onAseaza: p.onAseaza } : {})} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruTaiere>
@@ -2066,7 +2064,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <CadruConversie onInchide={() => { setPanou(null); }}>
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.conversie.incarca')}</p>}>
                   <PanouConversie doc={doc} indexFoaie={indexFoaie} selectie={selectie}
-                    onConverteste={(r) => ruleaza('document.converteste', { conversie: () => r })} onInchide={() => { setPanou(null); }} />
+                    onConverteste={(r, text) => {
+              textActiune.current = text;
+              const v = ruleaza('document.converteste', { conversie: () => r });
+              if (!v.ok) textActiune.current = null;
+              return v;
+            }} spuneRefuz={spuneRefuz} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruConversie>
             ) : null}
@@ -2084,7 +2087,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 <Suspense fallback={<p className="motiv-retea" role="status">{t('editare.verificare.incarca')}</p>}>
                   <PanouVerificare doc={doc} indexFoaie={indexFoaie} selectie={selectie} stare={verificare} onStare={setVerificare}
                     onAlege={(alese) => { ruleaza('selectie.din-lista', { alese: () => alese }); }}
-                    onRepara={(r) => ruleaza('document.repara', { reparatie: () => r })} onInchide={() => { setPanou(null); }} />
+                    onRepara={(r, text) => {
+                      textActiune.current = text;
+                      const v = ruleaza('document.repara', { reparatie: () => r });
+                      if (!v.ok) textActiune.current = null;
+                      return v;
+                    }} spuneRefuz={spuneRefuz} onInchide={() => { setPanou(null); }} />
                 </Suspense>
               </CadruVerificare>
             ) : null}
@@ -2174,6 +2182,15 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <IconaUnealta u="grila" />
               {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.grila')}</span> : null}
             </button>
+            {/* Ghidaje (felia 28.1↑t): doar cât foaia are ghidaje (altfel n-ar avea ce ascunde); cu grila și Transformarea,
+                bara n-ar mai încăpea pe un rând la 1280 px cu fontul lat. */}
+            {ghidaje.length > 0 ? (
+              <button type="button" className="aliniaza" aria-pressed={!ghidajeAscunsePe} title={t('editare.ghidaje-sfat')} aria-label={t('editare.ghidaje')} data-editare="ghidaje"
+                onClick={() => { arataGhidajele(ghidajeAscunsePe); }}>
+                <IconaUnealta u="ghidaje" />
+                {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.ghidaje')}</span> : null}
+              </button>
+            ) : null}
             {grila.pornita ? (
               <input className="pas-grila" value={textPas} inputMode="decimal" aria-label={t('editare.grila-pas')} data-editare="pas-grila"
                 onChange={(e) => {
@@ -2305,7 +2322,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           locTaste,
         ) : null;
       })()}
-      {meniu ? createPortal(<MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} motiv={motivMeniu} />, document.body) : null}
+      {meniu ? createPortal(<MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} />, document.body) : null}
     </div>
   );
 }
@@ -2342,7 +2359,7 @@ function tastaInMeniu(e: TastaReact<HTMLElement>): void {
  * panouri, la verificarea pe instanța de test meniul intra sub panoul din dreapta). Nu e mai înalt decât zona: cu mai multe
  * rânduri decât încap (o fereastră scundă, multe foi), derulează în el (la 1280 × 720, cu „Taie cu ghilotina”, ieșea sub
  * marginea zonei, felia 17.B↑b-2; `max-height` e al conținutului, deci fără padding și margine). Primul rând activ primește
- * focusul; săgețile, Home și End trec între rânduri, Enter rulează; motivul unui refuz stă sub rânduri.
+ * focusul; săgețile, Home și End trec între rânduri, Enter rulează; un rând refuzat închide meniul, iar motivul stă în zona „mesaj” (felia 28.1↑l).
  */
 /**
  * Meniul de clic dreapta (ADR 0103). Din felia 28.1↑f stă pe `body`, ca meniul contului, și plutește peste bare și panouri:
@@ -2350,9 +2367,8 @@ function tastaInMeniu(e: TastaReact<HTMLElement>): void {
  * cerea derulare. `la` e clicul, în pixelii ferestrei; meniul se deschide acolo și se mută cât să încapă în fereastră, iar
  * peste înălțimea ei derulează.
  */
-function MeniuContext({ refMeniu, la, articole, motiv }: {
+function MeniuContext({ refMeniu, la, articole }: {
   readonly refMeniu: RefObject<HTMLDivElement | null>; readonly la: Punct; readonly articole: readonly ArticolMeniu[];
-  readonly motiv: string | null;
 }): ReactElement {
   const [loc, setLoc] = useState(la);
   useLayoutEffect(() => {
@@ -2374,7 +2390,6 @@ function MeniuContext({ refMeniu, la, articole, motiv }: {
           {a.tasta ? <kbd>{a.tasta}</kbd> : null}
         </button>
       )))}
-      {motiv ? <p className="meniu-motiv" role="status" data-testid="meniu-motiv">{motiv}</p> : null}
     </div>
   );
 }
@@ -2531,10 +2546,11 @@ function EtichetaDesen({ unealta, a, b, laturi, taste, cerc, vedere: v }: {
 }
 
 /** Pictogramele uneltelor: săgeata selecției și conturul fiecărei forme; magnetul lipirii și grila. */
-function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' }): ReactElement {
-  const desen: Record<Unealta | 'lipire' | 'grila', ReactElement> = {
+function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' | 'ghidaje' }): ReactElement {
+  const desen: Record<Unealta | 'lipire' | 'grila' | 'ghidaje', ReactElement> = {
     lipire: <path className="contur" d="M4 2.5 V8.5 A4 4 0 0 0 12 8.5 V2.5 M4 5 H6.5 M9.5 5 H12 M6.5 2.5 V8.5 A1.5 1.5 0 0 0 9.5 8.5 V2.5" />,
     grila: <path className="contur" d="M2 5.5 H14 M2 10.5 H14 M5.5 2 V14 M10.5 2 V14" />,
+    ghidaje: <path className="contur" d="M1.5 6 H14.5 M10 1.5 V14.5" strokeDasharray="2 1.5" />,
     selectie: <path d="M3 2 L3 13 L6 10 L8.5 14.5 L10.5 13.5 L8 9 L12.5 9 Z" />,
     dreptunghi: <rect x="2.5" y="4" width="11" height="8" className="contur" />,
     cerc: <circle cx="8" cy="8" r="5.5" className="contur" />,
@@ -2581,7 +2597,12 @@ function IconaUnealta({ u }: { readonly u: Unealta | 'lipire' | 'grila' }): Reac
  * a conturului pleacă prin `document.forma`, cu elementul ei; dreptunghiul și cercul devin căi la prima schimbare. Apăsările pe
  * noduri și pe mânere nu mai ajung la pânză (nici alegerea, nici mutarea); restul, da.
  */
-function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, lipire, onLinii, locBara, aplica: aplicaForma, desparte, leaga }: {
+function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, lipire, onLinii, locBara, aplica: aplicaForma, desparte, leaga, spuneRefuz: setMotiv }: {
+  /**
+   * Refuzul unei cereri pe nod (scoaterea, tipul, Desparte, Leagă): din felia 28.1↑m stă în zona „mesaj” a editării, nu în
+   * sfat; `null` scoate doar un refuz.
+   */
+  readonly spuneRefuz: (text: string | null) => void;
   /**
    * Leagă (ADR 0182 §5, felia 10.3↑p): capătul ales al căii editate cu capătul altei căi deschise care îl atinge; promisiunea
    * dă motivul unui refuz, sau null.
@@ -2612,8 +2633,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   // Nodul ales: conturul (`e`) și nodul din el (`i`); conturul tras, cât se trage.
   const [ales, setAles] = useState<{ readonly e: number; readonly i: number } | null>(null);
   const [tras, setTras] = useState<{ readonly e: number; readonly cale: FormaCale } | null>(null);
-  const [motiv, setMotiv] = useState<string | null>(null);
-  // Altă formă aleasă: nodul ales și motivul se lasă (o schimbare a formei de acum le păstrează).
+  // Altă formă aleasă: nodul ales și refuzul se lasă (o schimbare a formei de acum le păstrează).
   useEffect(() => { setAles(null); setMotiv(null); }, [selectie.join(' '), typeof f === 'string' ? f : f.instanta]);
   const radacina = useRef<HTMLDivElement | null>(null);
   const acum = useRef({ elemente, cai, vedere, ales, doarCitire, lipire, onLinii, aplicaForma });
@@ -2796,12 +2816,12 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     };
   }, []);
 
-  const sfat = typeof f === 'string' ? t(`editare.noduri.${f}`) : motiv ?? t('editare.noduri.sfat');
+  const sfat = typeof f === 'string' ? t(`editare.noduri.${f}`) : t('editare.noduri.sfat');
   const vizibile = cai.map((c, k) => (tras && tras.e === k ? tras.cale : c));
   const caleAleasa = ales ? vizibile[ales.e] : undefined;
   const tipAles = caleAleasa && ales && ales.i < caleAleasa.varfuri.length ? tipNod(caleAleasa, ales.i) : null;
   // Tipul nodului ales (ADR 0063): colț, curbă pe ambele părți, curbă pe o parte; arcele vecine devin întâi curbe (ADR 0068);
-  // refuzul (capătul unei căi deschise) se spune în sfat. O cerere care nu schimbă nimic nu face un pas de anulare.
+  // refuzul (capătul unei căi deschise) se spune în zona „mesaj”. O cerere care nu schimbă nimic nu face un pas de anulare.
   const schimba = (tip: TipCerut): void => {
     const c = ales ? cai[ales.e] : undefined;
     if (!ales || !c || doarCitire) return;
@@ -2815,7 +2835,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     setAles({ e: ales.e, i: r.nod });
   };
   const fara = tipAles === null || doarCitire;
-  // Desparte: forma, tăiată în nodul ales (în lume), prin workerul tăierii; refuzul (capătul unei căi deschise) se spune în sfat.
+  // Desparte: forma, tăiată în nodul ales (în lume), prin workerul tăierii; refuzul (capătul unei căi deschise) se spune în zona „mesaj”.
   const desparteLaNod = (): void => {
     const c = ales ? cai[ales.e] : undefined;
     const nod = ales && c ? c.varfuri[ales.i] : undefined;
@@ -2872,7 +2892,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
           }))}
         </svg>
       ) : null}
-      <span className={motiv ? 'cip cip-atentie noduri-sfat' : 'cip noduri-sfat'} role="status" data-testid="noduri-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
+      <span className="cip noduri-sfat" role="status" data-testid="noduri-sfat" style={{ left: zona.x + 8, top: zona.y + zona.h - 44 }}>{sfat}</span>
       {locBara ? createPortal(
         <span className="noduri-tipuri" role="group" aria-label={t('editare.noduri.tipuri')}>
           <button type="button" className="aliniaza" aria-pressed={tipAles === 'colt'} disabled={fara} title={t('editare.noduri.colt')}
@@ -3590,7 +3610,9 @@ const CURSOR_MANER: Record<Maner | 'rotire', string> = {
  * (o scalare care n-ar mai fi exactă) se spune deasupra cutiei, cu motivul. Cât e apăsată pânza în altă parte (mutarea,
  * panoramarea), mânerele se ascund: n-ar urma forma.
  */
-function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora: ancoraData, onAncora, onTine, colturi: felColturi, altFix, onPrevizualizare }: {
+function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora: ancoraData, onAncora, onTine, colturi: felColturi, altFix, onPrevizualizare, spuneRefuz: setMotiv }: {
+  /** Refuzul unui gest (felia 28.1↑n): stă în zona „mesaj” a editării, nu sub cutie; `null` scoate doar un refuz. */
+  readonly spuneRefuz: (text: string | null) => void;
   readonly cutie: Cutie; readonly vedere: Vedere; readonly doc: Document; readonly indexFoaie: number; readonly selectie: readonly string[];
   /** Acțiunea `document.transforma`, cu rezultatul ei: un refuz al ușii documentului (schema) se spune ca unul al scalării. */
   readonly aplica: (t: Transformare) => RezultatActiune;
@@ -3622,7 +3644,6 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   const [gest, setGest] = useState<{ readonly m: Maner | 'rotire'; readonly t: TransformareManer; readonly taste: Taste } | null>(null);
   // Ținta ancorei cât e trasă (ADR 0240 §A.3), lipită.
   const [tinta, setTinta] = useState<Punct | null>(null);
-  const [motiv, setMotiv] = useState<string | null>(null);
   const [ascunse, setAscunse] = useState(false);
   const radacina = useRef<HTMLDivElement | null>(null);
   const vazute = manereVazute((c.maxX - c.minX) * v.scara, (c.maxY - c.minY) * v.scara);
@@ -3630,8 +3651,7 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   const arataAncora = vazute.length > 0;
   const acum = useRef({ c, v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora, arataAncora, onAncora, onTine, felColturi, fixAlt });
   acum.current = { c, v, doc, indexFoaie, selectie, aplica, lipire, onLinii, ancora, arataAncora, onAncora, onTine, felColturi, fixAlt };
-  // Motivul unui refuz rămâne până la următorul gest sau până se schimbă selecția.
-  useEffect(() => { setMotiv(null); }, [selectie]);
+  // Refuzul unui gest rămâne în zona „mesaj” până la următoarea apăsare sau până se schimbă selecția (le face zona).
   // Ce schimbă scalarea formelor alese (ADR 0240 §F): cercul devine elipsă, arcele curbe, colțurile după felul ales, textul
   // vectori; eticheta o spune cât se trage.
   const forme = useMemo(() => formeScalate(doc, indexFoaie, selectie), [doc, indexFoaie, selectie]);
@@ -3865,7 +3885,7 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
   // Banda în care eticheta se vede: între barele de sus și bara de jos sau insula selecției de deasupra ei (care altfel o
   // acoperea, la verificarea lui 9.3↑b), măsurată când eticheta apare.
   const [vizibil, setVizibil] = useState({ sus: 0, jos: Number.POSITIVE_INFINITY });
-  const arataEticheta = eticheta !== null || motiv !== null;
+  const arataEticheta = eticheta !== null;
   useLayoutEffect(() => {
     if (!arataEticheta) return;
     const r = radacina.current?.getBoundingClientRect();
@@ -3897,11 +3917,8 @@ function Manere({ cutie: c, vedere: v, doc, indexFoaie, selectie, aplica, lipire
       ) : null}
       {/* Punctul fix al gestului (mânerul opus, centrul, ancora), cât se trage. */}
       {fix ? <div className="manere-fix" style={{ left: ex(fix.x) - 4, top: ey(fix.y) - 4 }} data-testid="manere-fix" data-x={fix.x} data-y={fix.y} /> : null}
-      {eticheta || motiv ? (
-        <span className={motiv && !eticheta ? 'manere-eticheta manere-motiv' : 'manere-eticheta'} role={motiv && !eticheta ? 'status' : undefined}
-          style={{ left: ex(cx), top: topEticheta }} data-testid={motiv && !eticheta ? 'manere-motiv' : 'manere-eticheta'}>
-          {eticheta ?? motiv}
-        </span>
+      {eticheta ? (
+        <span className="manere-eticheta" style={{ left: ex(cx), top: topEticheta }} data-testid="manere-eticheta">{eticheta}</span>
       ) : null}
     </div>
   );

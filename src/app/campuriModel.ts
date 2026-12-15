@@ -27,7 +27,7 @@ type Camp = CampModelResursa['camp'];
 /** Câmpul, motivul pentru care n-a putut fi făcut, sau `null` (rețeaua lipsește). */
 type Rezultat = CampModelResursa | CampModelLipsa | null;
 
-/** Câte rânduri cere o bandă și câte benzi merg deodată (fiecare în workerul ei, cu copia ei a rețelei). */
+/** Câte rânduri cere o bandă și câte benzi merg deodată (fiecare în workerul ei, cu triunghiurile ei). */
 export type OptiuniCampuri = {
   readonly banda?: number;
   readonly paralel?: number;
@@ -86,6 +86,22 @@ async function campPeBenzi(retea: Retea, f: FormaModel, semnal: AbortSignal, o: 
   const cere = o.cere ?? modelInBazin;
   const v = new Float32Array(nx * ny), benzi: [number, number][] = [];
   for (let j0 = 0; j0 < ny; j0 += banda) benzi.push([j0, Math.min(ny, j0 + banda)]);
+  // Întâi rețeaua împărțită pe benzi (felia 20.1↑j), într-un worker: fiecare bandă primește apoi doar triunghiurile ei, cu
+  // cutia rețelei întregi, nu o copie a toată rețeaua (pe un model de 5 M de triunghiuri, 180 MB în fiecare worker, și
+  // toată rețeaua parcursă de fiecare bandă).
+  let impartita: Awaited<ReturnType<typeof cere>>;
+  try {
+    impartita = await cere({ tip: 'imparte', retea, asezare: f.asezare, celula: f.celula, banda }, { semnal, transfera: true });
+  } catch (e) {
+    if (semnal.aborted) throw new ModelAnulat();
+    return { motivCamp: eroareInMotiv(e) };
+  }
+  if (impartita.tip !== 'imparte') return { motivCamp: 'workerul a răspuns altceva decât rețeaua împărțită' };
+  if (!impartita.ok) return { motivCamp: `workerul a refuzat împărțirea (${impartita.motiv})` };
+  if (impartita.nx !== nx || impartita.ny !== ny || impartita.benzi.length !== benzi.length) {
+    return { motivCamp: `rețeaua împărțită are ${impartita.nx} × ${impartita.ny} celule în ${impartita.benzi.length} benzi, nu ${nx} × ${ny} în ${benzi.length}` };
+  }
+  const bucati = impartita.benzi, cutieIntreaga = { min: impartita.min, marime: impartita.marime };
   // Prima bandă căzută oprește lucrul (recenzia lui d-2): nicio bandă nouă nu se mai cere, iar cele pornite deodată primesc
   // anularea, printr-un semnal al calculului, legat de cel al apelantului.
   const oprire = new AbortController(), leaga = (): void => { oprire.abort(); };
@@ -94,11 +110,14 @@ async function campPeBenzi(retea: Retea, f: FormaModel, semnal: AbortSignal, o: 
   const opreste = (m: string): void => { if (motiv === null) motiv = m; oprire.abort(); };
   async function lucreaza(): Promise<void> {
     while (!oprire.signal.aborted && urmatoarea < benzi.length) {
-      const [j0, j1] = benzi[urmatoarea++] as [number, number];
-      // Rețeaua se copiază în fiecare worker: e citită de toate benzile.
+      const k = urmatoarea++, [j0, j1] = benzi[k] as [number, number];
+      // Bucata benzii trece în worker fără copie: n-o mai folosește nimeni.
       let r: Awaited<ReturnType<typeof cere>>;
       try {
-        r = await cere({ tip: 'camp', retea, asezare: f.asezare, celula: f.celula, j0, j1 }, { semnal: oprire.signal });
+        r = await cere(
+          { tip: 'camp', retea: bucati[k]!, asezare: f.asezare, celula: f.celula, j0, j1, cutie: cutieIntreaga },
+          { semnal: oprire.signal, transfera: true },
+        );
       } catch (e) {
         // O bandă oprită de alta căzută nu e un motiv nou; anularea apelantului urcă mai jos.
         if (!semnal.aborted && !(e instanceof ModelAnulat && motiv !== null)) opreste(eroareInMotiv(e));

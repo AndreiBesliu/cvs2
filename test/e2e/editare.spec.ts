@@ -375,7 +375,7 @@ test('transformările (ADR 0052): mânerele de scalare și rotire, refuzul inexa
   await expect(randuri(page).nth(1)).toHaveText('cerc R15,00 cu centrul la X 70,00, Y 50,00');
   const e = await maner(page, 'e');
   await trageEcran(page, e, { x: e.x + 40, y: e.y });
-  await expect(page.getByTestId('manere-motiv')).toHaveCount(0);
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
   await expect(randuri(page).nth(1)).toHaveText(/^cale /);
   await expect(page.locator('[data-camp="forma-ry"]')).toHaveValue('15');
   await page.keyboard.press('Control+z');
@@ -383,7 +383,7 @@ test('transformările (ADR 0052): mânerele de scalare și rotire, refuzul inexa
   // Din colț, proporțional, trece: raza crește.
   const se = await maner(page, 'se');
   await trageEcran(page, se, { x: se.x + 30, y: se.y + 30 });
-  await expect(page.getByTestId('manere-motiv')).toHaveCount(0);
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
   await expect(randuri(page).nth(1)).not.toHaveText('cerc R15,00 cu centrul la X 70,00, Y 50,00');
   await page.keyboard.press('Control+z');
 
@@ -453,7 +453,8 @@ test('o scalare peste plafoanele documentului se refuză cu motivul ei, nu în t
   const s = (await vedere(page)).scara;
   const ne = await maner(page, 'ne');
   await trageEcran(page, ne, { x: ne.x + 2500 * s, y: ne.y - 2500 * s });
-  const motiv = page.getByTestId('manere-motiv');
+  // Din felia 28.1↑n, refuzul stă în zona „mesaj”, jos în mijlocul pânzei.
+  const motiv = page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]');
   await expect(motiv).toContainText('plafoanele documentului');
   await expect(motiv).toBeInViewport({ ratio: 1 });
   expect(await dreptunghi(page)).toEqual(inainte);

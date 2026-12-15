@@ -18,9 +18,17 @@
 import { numarSegmente, segment, type Contur, type Punct } from '../geom/contur.ts';
 import type { Cutie } from '../geom/cutie.ts';
 import type { VarfDoc } from './document.ts';
+import { cerculArcului } from '../geom/conturBaza.ts';
 import { derivataPe, punctPe, type Seg } from '../geom/segPunct.ts';
 
-export type GhidareAnvelopa = 'lungime' | 'x';
+export type GhidareAnvelopa = 'lungime' | 'x' | 'normala';
+
+/**
+ * De ce nu se poate face harta: pe X, un ghid se întoarce, stă vertical sau nu acoperă lățimea (`ghid-x`); pe normală (ADR
+ * 0185 §3), normala ghidului de jos nu întâlnește peste tot ghidul de sus, sau sare de pe o bucată a lui pe alta
+ * (`normala-iese`), coloanele s-ar încrucișa pe partea concavă (`normala-pliu`), ori ghidul de jos are un colț (`normala-colt`).
+ */
+export type MotivHarta = 'ghid-x' | 'normala-iese' | 'normala-pliu' | 'normala-colt';
 
 /** Câte puncte are tabelul lungimii pe fiecare segment al unui ghid. */
 const PE_SEGMENT = 256;
@@ -176,19 +184,161 @@ export function harta(jos: Parcurgere, sus: Parcurgere, k: Cutie): Harta {
   } };
 }
 
+/** Derivata a doua a segmentului după parametrul lui (curbura ghidului de jos, ADR 0185). */
+function derivata2Pe(g: Seg, t: number): P {
+  const { a, b, s } = g;
+  if (s.tip === 'C') {
+    const u = 1 - t;
+    return {
+      x: 6 * (u * (s.c2.x - 2 * s.c1.x + a.x) + t * (b.x - 2 * s.c2.x + s.c1.x)),
+      y: 6 * (u * (s.c2.y - 2 * s.c1.y + a.y) + t * (b.y - 2 * s.c2.y + s.c1.y)),
+    };
+  }
+  if (s.tip === 'A' && Math.abs(s.bulge) > 1e-12) {
+    const { raza, start, baleiaj } = cerculArcului(a, b, s.bulge);
+    const u = start + baleiaj * t, k = raza * baleiaj * baleiaj;
+    return { x: -k * Math.cos(u), y: -k * Math.sin(u) };
+  }
+  return { x: 0, y: 0 };
+}
+
+const cruce = (a: P, b: P): number => a.x * b.y - a.y * b.x;
+
+/** Câte coloane verifică harta pe normală înainte (refuzurile din ADR 0185 §3). */
+const COLOANE_VERIFICATE = 1024;
+
 /**
- * Harta dintre două ghiduri citite (`jos`, `sus`), pentru cutia `k` a formelor, pe lungime sau pe X; null dacă pe X un ghid nu
- * merge doar într-un sens, nu acoperă lățimea cutiei sau stă vertical undeva în ea (un semicerc cât cutia, la capete: acolo n-are
- * derivată, deci formele s-ar sări). Verticala se caută pe 65 de u-uri egale și pe rupturile ghidurilor (recenzia lui 10.6↑a).
- * Comună conversiei (`conversie.ts`) și textului în anvelopă (`text/inAnvelopa.ts`, felia 10.6↑b).
+ * Prima trecere a razei J + s · n (s > 0) prin ghidul `G`: distanța s și tangenta unitară a ghidului acolo, sau null. Bucățile
+ * tabelului ghidului în care latura semnată față de rază își schimbă semnul se strâng prin înjumătățire, pe segmentul exact.
  */
-export function hartaGhiduri(jos: Ghid, sus: Ghid, k: Cutie, ghidare: GhidareAnvelopa): Harta | null {
+function treceRaza(G: Ghid, cutii: readonly Cutie[], J: P, n: P, eps: number): { readonly h: number; readonly t: P } | null {
+  let best: { h: number; t: P } | null = null;
+  const lat = (q: P): number => cruce(n, { x: q.x - J.x, y: q.y - J.y });
+  for (let k = 0; k < G.seg.length; k++) {
+    const b = cutii[k] as Cutie;
+    // Raza trece pe lângă cutia segmentului? (colțurile cutiei toate de aceeași parte, sau toate în spatele lui J)
+    const col = [{ x: b.minX, y: b.minY }, { x: b.maxX, y: b.minY }, { x: b.minX, y: b.maxY }, { x: b.maxX, y: b.maxY }];
+    const l = col.map(lat);
+    if (l.every((x) => x > 0) || l.every((x) => x < 0)) continue;
+    if (col.every((q) => (q.x - J.x) * n.x + (q.y - J.y) * n.y <= eps)) continue;
+    if (best && col.every((q) => (q.x - J.x) * n.x + (q.y - J.y) * n.y >= best!.h)) continue;
+    const g = G.seg[k] as Seg, N = g.s.tip === 'L' ? 1 : PE_SEGMENT;
+    let ta = 0, fa = lat(g.a);
+    for (let j = 1; j <= N; j++) {
+      const tb = j / N, fb = lat(punctPe(g, tb));
+      if (fa === 0 || fb === 0 || (fa < 0) !== (fb < 0)) {
+        let lo = ta, hi = tb, flo = fa;
+        if (fa === 0) hi = ta;
+        else if (fb === 0) lo = tb;
+        else for (let it = 0; it < 60 && hi - lo > 1e-16; it++) {
+          const m = (lo + hi) / 2, fm = lat(punctPe(g, m));
+          if ((fm < 0) === (flo < 0)) { lo = m; flo = fm; } else hi = m;
+        }
+        const tm = (lo + hi) / 2, q = punctPe(g, tm);
+        const h = (q.x - J.x) * n.x + (q.y - J.y) * n.y;
+        if (h > eps && (!best || h < best.h)) {
+          const d = derivataPe(g, tm), ld = Math.hypot(d.x, d.y);
+          if (ld > 1e-15) best = { h, t: { x: d.x / ld, y: d.y / ld } };
+        }
+      }
+      ta = tb;
+      fa = fb;
+    }
+  }
+  return best;
+}
+
+/** O coloană a hărții pe normală la u: punctul ghidului de jos, derivata lui, normala, derivata ei și înălțimea cu derivata ei. */
+type Coloana = { readonly J: P; readonly dJ: P; readonly n: P; readonly dn: P; readonly h: number; readonly dh: number; readonly kh: number };
+
+/**
+ * Harta pe normală (ADR 0185 §2): P = J(u) + v · h(u) · n(u), cu J pe lungimea ghidului de jos, n normala lui din stânga (spre
+ * ghidul de sus: ghidul de jos merge spre x crescător) și h distanța pe normală până la prima trecere prin ghidul de sus.
+ * Derivatele sunt exacte: n′ = −κ · L · T, iar h′ din trecere: Q = J + h · n stă pe ghidul de sus, deci
+ * h′ = −(T_s × (J′ + h · n′)) / (T_s × n). Refuzurile se caută pe 1 025 de coloane egale (cu o înjumătățire unde înălțimea
+ * pare să sară); fiecare îmbinare a ghidului de jos e o ruptură (acolo curbura se poate schimba).
+ */
+export function hartaNormala(jos: Ghid, sus: Ghid, k: Cutie): Harta | MotivHarta {
+  if (imbinariColt(jos).length > 0) return 'normala-colt';
+  const L = jos.lungime;
+  const scara = Math.max(L, sus.lungime, k.maxX - k.minX, k.maxY - k.minY, 1);
+  const eps = 1e-9 * scara;
+  const cutii = sus.seg.map((g): Cutie => {
+    const N = g.s.tip === 'L' ? 1 : PE_SEGMENT;
+    let c = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+    for (let j = 0; j <= N; j++) { const q = punctPe(g, j / N); c = { minX: Math.min(c.minX, q.x), minY: Math.min(c.minY, q.y), maxX: Math.max(c.maxX, q.x), maxY: Math.max(c.maxY, q.y) }; }
+    // marginea pentru eșantionare (o cubică sau un arc iese puțin dintre eșantioane)
+    const m = 1e-3 * Math.max(c.maxX - c.minX, c.maxY - c.minY) + eps;
+    return { minX: c.minX - m, minY: c.minY - m, maxX: c.maxX + m, maxY: c.maxY + m };
+  });
+  const coloana = (u: number): Coloana | null => {
+    const { s, t } = pePar(jos, parLaLungime(jos, Math.max(0, Math.min(1, u)) * L));
+    const J = punctPe(s, t), d = derivataPe(s, t), dd = derivata2Pe(s, t), ld = Math.hypot(d.x, d.y);
+    if (!(ld > 1e-15)) return null;
+    const T = { x: d.x / ld, y: d.y / ld }, n = { x: -T.y, y: T.x };
+    const kappa = cruce(d, dd) / (ld * ld * ld);
+    const dJ = { x: T.x * L, y: T.y * L }, dn = { x: -kappa * L * T.x, y: -kappa * L * T.y };
+    const r = treceRaza(sus, cutii, J, n, eps);
+    if (!r) return null;
+    const num = cruce(r.t, { x: dJ.x + r.h * dn.x, y: dJ.y + r.h * dn.y }), den = cruce(r.t, n);
+    const dh = Math.abs(den) > 1e-12 ? -num / den : 0;
+    return { J, dJ, n, dn, h: r.h, dh, kh: kappa * r.h };
+  };
+  // Refuzurile (ADR 0185 §3), pe coloane egale.
+  const cols: Coloana[] = [];
+  for (let i = 0; i <= COLOANE_VERIFICATE; i++) {
+    const c = coloana(i / COLOANE_VERIFICATE);
+    if (!c) return 'normala-iese';
+    if (c.kh >= 1 - 1e-9) return 'normala-pliu';
+    cols.push(c);
+  }
+  // O înălțime care sare (raza trece de pe o bucată a ghidului de sus pe alta): înjumătățire pe perechea bănuită.
+  const du = 1 / COLOANE_VERIFICATE;
+  for (let i = 0; i < COLOANE_VERIFICATE; i++) {
+    const a = cols[i] as Coloana, b = cols[i + 1] as Coloana;
+    if (Math.abs(b.h - a.h) <= 2 * Math.max(Math.abs(a.dh), Math.abs(b.dh)) * du + 1e-7 * scara) continue;
+    let ua = i * du, ub = (i + 1) * du, ha = a.h, hb = b.h;
+    for (let it = 0; it < 40; it++) {
+      const um = (ua + ub) / 2, m = coloana(um);
+      if (!m) return 'normala-iese';
+      if (m.kh >= 1 - 1e-9) return 'normala-pliu';
+      if (Math.abs(m.h - ha) >= Math.abs(hb - m.h)) { ub = um; hb = m.h; } else { ua = um; ha = m.h; }
+    }
+    if (Math.abs(hb - ha) > 1e-6 * scara) return 'normala-iese';
+  }
+  const w = k.maxX - k.minX, hg = k.maxY - k.minY;
+  const imbinari: number[] = [];
+  for (let s = 1; s < jos.seg.length; s++) {
+    const u = (jos.lung[jos.par.indexOf(s)] as number) / L;
+    if (u > 0 && u < 1) imbinari.push(k.minX + u * w);
+  }
+  return { rupturiX: imbinari, la: (q) => {
+    const u = Math.max(0, Math.min(1, (q.x - k.minX) / w)), v = (q.y - k.minY) / hg;
+    const c = coloana(u);
+    if (!c) return null;
+    return {
+      p: { x: c.J.x + v * c.h * c.n.x, y: c.J.y + v * c.h * c.n.y },
+      dx: { x: (c.dJ.x + v * (c.dh * c.n.x + c.h * c.dn.x)) / w, y: (c.dJ.y + v * (c.dh * c.n.y + c.h * c.dn.y)) / w },
+      dy: { x: (c.h * c.n.x) / hg, y: (c.h * c.n.y) / hg },
+    };
+  } };
+}
+
+/**
+ * Harta dintre două ghiduri citite (`jos`, `sus`), pentru cutia `k` a formelor, pe lungime, pe X sau pe normală (ADR 0185),
+ * ori motivul pentru care nu se poate: pe X (`ghid-x`), un ghid nu merge doar într-un sens, nu acoperă lățimea cutiei sau stă
+ * vertical undeva în ea (un semicerc cât cutia, la capete: acolo n-are derivată, deci formele s-ar sări). Verticala se caută
+ * pe 65 de u-uri egale și pe rupturile ghidurilor (recenzia lui 10.6↑a). Comună conversiei (`conversie.ts`) și textului în
+ * anvelopă (`text/inAnvelopa.ts`, felia 10.6↑b).
+ */
+export function hartaGhiduri(jos: Ghid, sus: Ghid, k: Cutie, ghidare: GhidareAnvelopa): Harta | MotivHarta {
+  if (ghidare === 'normala') return hartaNormala(jos, sus, k);
   const pj = ghidare === 'x' ? peX(jos, k.minX, k.maxX) : peLungime(jos);
   const ps = ghidare === 'x' ? peX(sus, k.minX, k.maxX) : peLungime(sus);
-  if (!pj || !ps) return null;
+  if (!pj || !ps) return 'ghid-x';
   if (ghidare === 'x') {
     const us = [...Array.from({ length: 65 }, (_, i) => i / 64), ...pj.rupturi, ...ps.rupturi];
-    if (us.some((u) => !pj.la(u) || !ps.la(u))) return null;
+    if (us.some((u) => !pj.la(u) || !ps.la(u))) return 'ghid-x';
   }
   return harta(pj, ps, k);
 }

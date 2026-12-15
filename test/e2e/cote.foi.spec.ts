@@ -45,7 +45,9 @@ test('cu „Toate foile pe pânză”, Măsoară se lipește de vârful foii vec
   await expect(page.getByTestId('masura-alta-foaie')).toHaveText('Între foi: doar măsura, nu se păstrează');
   await expect(page.getByTestId('masura-pastreaza')).toHaveCount(0);
   await page.keyboard.press('Enter');
-  await expect(page.getByTestId('cote-sfat')).toHaveText('Între foi: doar măsura, nu se păstrează');
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toHaveText('Între foi: doar măsura, nu se păstrează');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('Între foi: doar măsura, nu se păstrează');
   await expect(cote(page)).toHaveCount(0);
   await expect(m).toContainText('400 mm');
 

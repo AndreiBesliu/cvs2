@@ -55,7 +55,8 @@ type Linie =
 export type LinieTaiere = Linie | GrilaTaiere | null;
 
 type Fel = 'x' | 'y' | 'unghi' | 'ghidaj' | 'forma';
-type Stare = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly text: string; readonly rau: boolean };
+// Din felia 28.1↑o, rezultatul (reușita sau refuzul) stă în zona „mesaj”; panoul ține doar calculul și așteptarea întrebării.
+type Stare = { readonly fel: 'calcul' } | { readonly fel: 'astept' };
 
 /** Peste atâtea puncte ale formelor alese, dinții nu se mai arată pe pânză (doar linia). */
 const PLAFON_PUNCTE = 200_000;
@@ -85,7 +86,12 @@ function regiuniAlese(doc: Document, selectie: readonly string[], indexFoaie: nu
 /** Un număr rotunjit la 0,001 mm, cu virgulă în română. */
 const numar = (x: number, virgula: boolean): string => textNumar(Math.round(x * 1000) / 1000, virgula);
 
-export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, onLinie, onTaie, onAseaza, onInchide }: {
+export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, onLinie, onTaie, onAseaza, onInchide, spuneRefuz }: {
+  /**
+   * Refuzul tăierii (felia 28.1↑o): stă în zona „mesaj” a editării, nu în panou. Reușita trece prin `onTaie`, cu textul ei,
+   * care ia locul numelui acțiunii în zonă.
+   */
+  readonly spuneRefuz: (text: string) => void;
   readonly doc: Document;
   /** Foaia activă (ADR 0210 §1): pe ea se taie. */
   readonly indexFoaie?: number;
@@ -96,8 +102,8 @@ export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, on
   readonly centru: { readonly x: number; readonly y: number } | null;
   /** Linia de arătat pe pânză (sau nimic, cât valoarea nu e bună). */
   readonly onLinie: (l: LinieTaiere) => void;
-  /** Aplică o tăiere calculată (acțiunea `document.taie`), cu verdictul ei. */
-  readonly onTaie: (t: TaiereCalculata) => RezultatActiune;
+  /** Aplică o tăiere calculată (acțiunea `document.taie`), cu verdictul ei; `text` spune în zona „mesaj” ce s-a tăiat. */
+  readonly onTaie: (t: TaiereCalculata, text: string) => RezultatActiune;
   /** „Așază pe foi” pe alegerea de acum (după „Taie în panouri”, panourile); lipsă: fără butonul din blocul panourilor. */
   readonly onAseaza?: () => void;
   readonly onInchide: () => void;
@@ -184,21 +190,21 @@ export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, on
     semnal.current?.abort();
     semnal.current = s;
     setStare({ fel: 'calcul' });
+    const refuz = (text: string): void => { setStare(null); spuneRefuz(text); };
     const cade = (e: unknown): void => {
       if (s.signal.aborted) return;
       reportError(new Error(`tăierea vectorilor: ${e instanceof Error ? e.message : String(e)}`));
-      setStare({ fel: 'gata', text: t('editare.taiere.eroare'), rau: true });
+      refuz(t('editare.taiere.eroare'));
     };
     import('../ui/actiuniExportCalcul.ts').then((calc) => {
       if (s.signal.aborted) return;
-      calc.taieVectorii(laCerere, { cutit: cu, alese: [...selectie], ...o }, s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'gata', text: t('editare.surori.astept'), rau: false }); }).then((r) => {
+      calc.taieVectorii(laCerere, { cutit: cu, alese: [...selectie], ...o }, s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'astept' }); }).then((r) => {
         if (s.signal.aborted) return;
         if (!r.ok) {
           const nimic = cu.fel === 'intersectii' ? 'editare.taiere.motiv.nimic-intersectii' : cu.fel === 'decupare' ? 'editare.taiere.motiv.nimic-decupat' : null;
-          setStare({ fel: 'gata', text: t(r.motiv === 'nimic-taiat' && nimic ? nimic : `editare.taiere.motiv.${r.motiv}`), rau: true });
+          refuz(t(r.motiv === 'nimic-taiat' && nimic ? nimic : `editare.taiere.motiv.${r.motiv}`));
           return;
         }
-        const v = onTaie({ doc: laCerere, degrupate: r.degrupate, ids: r.ids, sterse: r.sterse, ...(r.surori ? { surori: r.surori } : {}) });
         const parti = String(r.ids.length);
         const text = cu.fel === 'decupare'
           ? t('editare.taiere.decupat', { n: String(r.degrupate.length), s: String(r.sterse.length), parti })
@@ -206,7 +212,9 @@ export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, on
             ? t('editare.taiere.gata-scoase', { n: String(r.forme), parti, s: String(r.scoase) })
             : t('editare.taiere.gata', { n: String(r.forme), parti });
         const sters = cu.fel === 'forma' && r.sterse.includes(cu.id) ? ` ${t('editare.taiere.cutit-sters')}` : '';
-        setStare(v.ok ? { fel: 'gata', text: text + sters, rau: false } : { fel: 'gata', text: t(v.motiv), rau: true });
+        const v = onTaie({ doc: laCerere, degrupate: r.degrupate, ids: r.ids, sterse: r.sterse, ...(r.surori ? { surori: r.surori } : {}) }, text + sters);
+        if (v.ok) setStare(null);
+        else refuz(t(v.motiv));
       }, (e: unknown) => { if (!(e instanceof calc.CalculAnulat)) cade(e); });
     }, cade);
   };
@@ -288,7 +296,7 @@ export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, on
       <div className="butoane-retea">
         <button type="button" className="principal" data-taiere="taie" disabled={motiv !== null || stare?.fel === 'calcul'} onClick={taie}>{t('editare.taiere.taie')}</button>
       </div>
-      <PanouriTaiere doc={doc} indexFoaie={indexFoaie} selectie={selectie} activ={grila} onActiv={() => { setGrila(true); }} onGrila={onLinie} onTaie={onTaie}
+      <PanouriTaiere doc={doc} indexFoaie={indexFoaie} selectie={selectie} activ={grila} onActiv={() => { setGrila(true); }} onGrila={onLinie} onTaie={onTaie} spuneRefuz={spuneRefuz}
         {...(onAseaza ? { onAseaza } : {})} />
       <fieldset className="campuri-taiere">
         <legend>{t('editare.taiere.decupare')}</legend>
@@ -328,8 +336,8 @@ export function PanouTaiere({ doc, indexFoaie = 0, selectie, ghidaje, centru, on
         </div>
       </fieldset>
       {stare ? (
-        <p ref={randStare} className={stare.fel === 'gata' && stare.rau ? 'motiv-retea' : 'stare-taiere'} role="status" data-testid="taiere-stare">
-          {stare.fel === 'calcul' ? t('editare.taiere.calcul') : stare.text}
+        <p ref={randStare} className="stare-taiere" role="status" data-testid="taiere-stare">
+          {stare.fel === 'calcul' ? t('editare.taiere.calcul') : t('editare.surori.astept')}
         </p>
       ) : null}
       <div className="butoane-retea">

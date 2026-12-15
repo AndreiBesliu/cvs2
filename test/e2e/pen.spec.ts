@@ -1,6 +1,16 @@
 import { test, expect, type Page } from '@playwright/test';
 import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
+// Felia 28.1↑m: refuzul unealtei Noduri stă în zona „mesaj” (roșu, fără „Anulează”); sfatul rămâne sfat.
+async function refuzNoduri(page: Page, text: string): Promise<void> {
+  const zona = page.getByTestId('mesaj-unealta');
+  await expect(zona.getByTestId('mesaj-text')).toHaveText(text);
+  await expect(zona).toHaveAttribute('data-fel', 'refuz');
+  await expect(zona.getByTestId('mesaj-anuleaza')).toHaveCount(0);
+  await expect(page.getByTestId('noduri-sfat')).not.toHaveText(text);
+  await expect(page.getByTestId('noduri-sfat')).not.toHaveClass(/cip-atentie/);
+}
+
 /**
  * Unealta Pen și tipurile nodurilor (felia 6.I↑, ADR 0063), în Edge: calea pusă nod cu nod (clic = colț, tragere = curbă pe
  * ambele părți, Shift + tragere = doar înainte, clic pe ultimul nod = doar înapoi), închisă pe primul nod sau terminată cu
@@ -68,7 +78,7 @@ test('Pen: clic = colț, tragere = curbă pe ambele părți; Enter termină o ca
   // Capătul unei căi deschise n-are două părți.
   await clic(page, { x: 20, y: 20 });
   await page.locator('[data-editare="nod-ambele"]').click();
-  await expect(page.getByTestId('noduri-sfat')).toHaveText('Capătul unei căi deschise are o singură parte.');
+  await refuzNoduri(page, 'Capătul unei căi deschise are o singură parte.');
 });
 
 test('Pen: Shift + tragere = curbă doar înainte; clic pe ultimul nod = doar înapoi; clic pe primul nod închide calea', async ({ page }) => {

@@ -23,7 +23,20 @@ import { ecran, vedere } from './ajutor-panza.ts';
 test.use({ locale: 'ro-RO' });
 
 const randuri = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
-const stare = (page: Page) => page.getByTestId('stare-legare');
+// Felia 28.1↑j: rezultatul legării stă în zona „mesaj” (jos, în mijlocul pânzei): reușita ca mesajul unei acțiuni, cu
+// „Anulează”; refuzul, roșu, fără buton.
+const zona = (page: Page) => page.getByTestId('mesaj-unealta');
+const stare = (page: Page) => zona(page).getByTestId('mesaj-text');
+async function mesajActiune(page: Page, text: string): Promise<void> {
+  await expect(stare(page)).toHaveText(text);
+  await expect(zona(page)).toHaveAttribute('data-fel', 'actiune');
+  await expect(zona(page).getByTestId('mesaj-anuleaza')).toBeVisible();
+}
+async function refuzat(page: Page, text: string): Promise<void> {
+  await expect(stare(page)).toHaveText(text);
+  await expect(zona(page)).toHaveAttribute('data-fel', 'refuz');
+  await expect(zona(page).getByTestId('mesaj-anuleaza')).toHaveCount(0);
+}
 type Nod = { tip: 'element'; forma: { tip: string; inchis?: boolean; varfuri?: unknown[] } } | { tip: 'grup'; copii: Nod[] };
 type Doc = { piese: Array<{ radacina: Nod }> };
 const elemente = (n: Nod): Array<Extract<Nod, { tip: 'element' }>> => (n.tip === 'element' ? [n] : n.copii.flatMap(elemente));
@@ -62,11 +75,15 @@ test('Ctrl+J: cele patru linii ale unui SVG devin un pătrat închis, în aceea�
   await randuri(page).first().click();
   await expect.poll(() => cai(page)).toEqual([[[false, 2], [false, 2], [false, 2], [false, 2]]]);
   await page.keyboard.press('Control+KeyJ');
-  await expect(stare(page)).toHaveText('Legate: 4 căi, acum 1; închise: 1. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 4 căi, acum 1; închise: 1. Anulezi cu Ctrl+Z.');
   await expect(randuri(page)).toHaveCount(1);
   await expect.poll(() => cai(page)).toEqual([[[true, 4]]]);
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   await expect.poll(() => cai(page)).toEqual([[[false, 2], [false, 2], [false, 2], [false, 2]]]);
+  // Acțiunea următoare își spune numele ei, nu textul rămas de la legare.
+  await randuri(page).first().click();
+  await page.keyboard.press('Control+KeyD');
+  await mesajActiune(page, 'Duplică');
   expect(erori).toEqual([]);
 });
 
@@ -80,15 +97,15 @@ test('Leagă căile din bară, pe două căi singure, cu opțiunile golului: ref
   await expect(panou.locator('[data-legare="gol-linie"]')).toHaveAttribute('aria-checked', 'true');
   await panou.locator('[data-legare="gol-lipire"]').click();
   await panou.locator('[data-legare="leaga"]').click();
-  await expect(stare(page)).toHaveText('Capetele sunt la 2 mm: mai departe decât lasă opțiunile legării.');
+  await refuzat(page, 'Capetele sunt la 2 mm: mai departe decât lasă opțiunile legării.');
   await panou.locator('[data-legare="gol-prag"]').click();
   await expect(panou.locator('[data-legare="prag"]')).toHaveValue('1');
   await panou.locator('[data-legare="leaga"]').click();
-  await expect(stare(page)).toHaveText('Capetele sunt la 2 mm: mai departe decât lasă opțiunile legării.');
+  await refuzat(page, 'Capetele sunt la 2 mm: mai departe decât lasă opțiunile legării.');
   await expect(randuri(page)).toHaveCount(2);
   await panou.locator('[data-legare="prag"]').fill('3');
   await panou.locator('[data-legare="leaga"]').click();
-  await expect(stare(page)).toHaveText('Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
   await expect(randuri(page)).toHaveCount(1);
   await expect.poll(() => cai(page)).toEqual([[[false, 4]]]);
   await page.keyboard.press('Escape');
@@ -110,10 +127,12 @@ test('Verificarea: „Leagă” pe rândul capetelor a două căi, apoi „Leag�
   await expect(capete.first()).toContainText('Capetele a două căi, la 0 mm');
   await expect(lista.locator('[data-repara="leaga-toate"]')).toHaveText('Leagă toate căile (2)');
   await capete.first().locator('[data-repara="leaga"]').click();
-  await expect(page.getByTestId('verificare-reparare')).toHaveText('Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await expect(page.getByTestId('verificare-reparare')).toHaveCount(0);
   await expect(capete).toHaveCount(1);
   await lista.locator('[data-repara="leaga-toate"]').click();
-  await expect(page.getByTestId('verificare-reparare')).toHaveText('Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await expect(page.getByTestId('verificare-reparare')).toHaveCount(0);
   await expect(lista.locator('section[data-fel="noduri"]')).toHaveCount(0);
   await expect(lista.locator('section[data-fel="deschis"] li')).toHaveCount(2);
   await expect.poll(() => cai(page)).toEqual([[[false, 3], [false, 3]]]);
@@ -180,10 +199,10 @@ test('Racordarea din opțiunile legării: raza 20 nu încape, raza 4 leagă cu u
   await expect(panou.locator('[data-legare="raza"]')).toHaveValue('2');
   await panou.locator('[data-legare="raza"]').fill('20');
   await panou.locator('[data-legare="leaga"]').click();
-  await expect(stare(page)).toHaveText('Racordarea sau teșitura e mai mare decât capetele prelungite: micșoreaz-o.');
+  await refuzat(page, 'Racordarea sau teșitura e mai mare decât capetele prelungite: micșoreaz-o.');
   await panou.locator('[data-legare="raza"]').fill('4');
   await panou.locator('[data-legare="leaga"]').click();
-  await expect(stare(page)).toHaveText('Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
+  await mesajActiune(page, 'Legate: 2 căi, acum 1; închise: 0. Anulezi cu Ctrl+Z.');
   await expect(randuri(page)).toHaveCount(1);
   // Calea: (10, 10), (66, 10) cu arcul de 90° până în (70, 14), apoi (70, 60).
   await expect.poll(async () => {

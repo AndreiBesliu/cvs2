@@ -100,6 +100,12 @@ service cloud.firestore {
       allow read: if are('venituri.citeste');
     }
 
+    // Plățile (copiile facturilor, scrise doar de webhook, cu contul clientului; ADR 0400 §E 13, felia 29.A↑f-9): tot
+    // „Venituri: citește”.
+    match /stripePlati/{factura} {
+      allow read: if are('venituri.citeste');
+    }
+
     match /errorLogs/{amprenta} {
       allow read: if are('erori.citeste');
 

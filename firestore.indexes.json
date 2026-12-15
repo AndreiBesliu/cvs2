@@ -24,6 +24,14 @@
         { "fieldPath": "sesiune", "order": "ASCENDING" },
         { "fieldPath": "primit", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "stripePlati",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "fel", "order": "ASCENDING" },
+        { "fieldPath": "la", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [
@@ -37,6 +45,7 @@
     { "collectionGroup": "utilizareZi", "fieldPath": "expiraLa", "ttl": true, "indexes": [] },
     { "collectionGroup": "venituriZi", "fieldPath": "expiraLa", "ttl": true, "indexes": [] },
     { "collectionGroup": "stripeEvenimente", "fieldPath": "expiraLa", "ttl": true, "indexes": [] },
+    { "collectionGroup": "stripePlati", "fieldPath": "expiraLa", "ttl": true, "indexes": [] },
     { "collectionGroup": "utilizareZi", "fieldPath": "segmente", "indexes": [] },
     { "collectionGroup": "freze", "fieldPath": "json", "indexes": [] }
   ]
