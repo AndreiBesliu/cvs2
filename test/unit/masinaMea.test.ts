@@ -95,3 +95,18 @@ test('o schimbare ține doar valorile bune; una greșită lasă valoarea de dina
   // Toate deodată: mașina atelierului.
   assert.deepEqual(cuSchimbare(MASINA_IMPLICITA, ATELIER), ATELIER);
 });
+
+test('lista posturilor din Setări are aceleași id-uri și nume, în aceeași ordine, ca fereastra exportului', async () => {
+  const { POSTURI_MASINA } = await import('../../src/app/masinaMea.ts');
+  const { POSTURI_EXPORT } = await import('../../src/ui/actiuniExportTipuri.ts');
+  assert.deepEqual(POSTURI_MASINA.map(([id, nume]) => [id, nume]), POSTURI_EXPORT.map((p) => [p.id, p.nume]));
+});
+
+test('implicitele: `eMasinaImplicita` le recunoaște câmp cu câmp (Setări oprește „Înapoi la implicite” pe ele)', async () => {
+  const { eMasinaImplicita } = await import('../../src/app/masinaMea.ts');
+  assert.ok(eMasinaImplicita(MASINA_IMPLICITA));
+  assert.ok(eMasinaImplicita(masinaDin(textMasina(MASINA_IMPLICITA))));
+  for (const k of Object.keys(ATELIER) as (keyof MasinaMea)[]) {
+    assert.ok(!eMasinaImplicita({ ...MASINA_IMPLICITA, [k]: ATELIER[k] }), k);
+  }
+});

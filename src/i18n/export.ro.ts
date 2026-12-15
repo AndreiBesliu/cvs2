@@ -490,6 +490,7 @@ export const roExport = {
   'export.rampa.lungime.titlu': 'Distanța în plan pe care coboară o trecere. Pe o buclă mai scurtă de două ori decât ea, rampa se scurtează la jumătate din buclă.',
   'export.adancime': 'Adâncimea (mm)',
   'export.pas': 'Pasul (mm)',
+  'export.masina-mea.nota': 'Postul, unitățile, schimbarea frezei, originea, Z0, Z-ul sigur, parcarea, supracursa și setările $$ se țin pentru toate proiectele, în acest browser; le găsești și în Setări › Mașina mea.',
   'export.regim': 'Pe frezele fără valorile lor: axul la 18 000 rot/min, cu 3 s de așteptare; avansul 1 000 mm/min, plonjarea 300 mm/min. Interioarele se taie primele.',
   'export.regim.turatie': 'Turația (rot/min)',
   'export.regim.turatie.titlu': 'Cât de repede se învârte freza, în rotații pe minut: un număr întreg. Gol: {n} rot/min, ca pe orice freză fără valorile ei. O freză montată (un T) are o singură turație.',

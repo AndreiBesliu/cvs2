@@ -2227,6 +2227,8 @@ export function DialogExport(
             </section>
             <section className="dx-fisa" data-fisa="masina">
               <h3 tabIndex={-1}>{t('export.fisa.masina')}</h3>
+              {/* „Mașina mea” (ADR 0295): valorile fișei, ținute pentru toate proiectele (Setări › Mașina mea). */}
+              <p className="nota" data-nota="masina-mea">{t('export.masina-mea.nota')}</p>
               {grup('post', 'masina', <div className="dx-rand">
           <label title={t('export.post.titlu')}>
             {t('export.post')}

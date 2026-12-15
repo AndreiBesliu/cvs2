@@ -29,7 +29,7 @@ test('Setări › Mandrina și motorul: valorile de pornire, conul, marginile, �
   await page.goto('/');
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   let s = await deschide(page);
-  await expect(dialog(page).locator('[data-setari-sectiune]')).toHaveText(['Cotele', 'Pânza', 'Bara', 'Banca de burghie', 'Mandrina și motorul']);
+  await expect(dialog(page).locator('[data-setari-sectiune]')).toHaveText(['Cotele', 'Pânza', 'Bara', 'Mașina mea', 'Banca de burghie', 'Mandrina și motorul']);
   await expect(s.locator('h3')).toHaveText('Mandrina și motorul');
   await expect(s).toContainText('se măsoară pe mașina ta');
   // Valorile de pornire: cilindru Ø32 × 20, motorul Ø80, marja 1; fără diametrele conului.
