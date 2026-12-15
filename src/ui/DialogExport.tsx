@@ -46,6 +46,12 @@ import {
   type ValoriOperatie, type HartieRand, type IntrareHartie, type RandBanca, type PlanBancaRand, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
+/** Alegerile mașinii pe care le ține „Mașina mea” (ADR 0295): postul (un id, judecat de fereastră), unitățile, strategia, XY0, Z0. */
+export type AlegeriMasina = {
+  readonly post: string; readonly unitati: Unitati; readonly strategie: StrategieScula | null;
+  readonly origine: (typeof ORIGINI)[number]; readonly z0: 'sus' | 'jos';
+};
+
 type Props = {
   readonly operatii: readonly OperatieExport[];
   /** Cheile rândurilor în ordinea automată a lucrării (ADR 0133 §3: ordinea de la deschidere), ca prima lor tăietură. */
@@ -70,14 +76,14 @@ type Props = {
   readonly onReseteaza: () => void;
   readonly stare: StareExport | null;
   /**
-   * Răspunsul la `$$` lipit de om (ADR 0046 §5, §8): îl ține aplicația, cât e deschisă pagina, ca traseul și exportul să
-   * estimeze pe același profil. Nu se salvează: din etapa 3, senderul îl citește direct de la mașină.
+   * Răspunsul la `$$` lipit de om (ADR 0046 §5, §8): îl ține „Mașina mea” (ADR 0295), ca traseul și exportul să estimeze pe
+   * același profil; nu intră în document.
    */
   readonly setariMasina: string;
   readonly onSetariMasina: (text: string) => void;
   /**
    * Supracursa (ADR 0176), ca text, cum o scrie omul: cât trec tăieturile prin placă sub fața ei de jos, 0 … `SUPRACURSA_MAXIMA`
-   * mm. O ține aplicația, ca setările mașinii, de la o fereastră la alta; nu intră în document.
+   * mm. O ține „Mașina mea” (ADR 0295), ca setările mașinii; nu intră în document.
    */
   readonly supracursa: string;
   readonly onSupracursa: (text: string) => void;
@@ -93,6 +99,13 @@ type Props = {
    */
   readonly prinFoaie: boolean;
   readonly onPrinFoaie: (bifata: boolean) => void;
+  /**
+   * Alegerile mașinii ținute în „Mașina mea” (ADR 0295, felia 28.9↑a): fereastra pornește cu ele, iar fiecare schimbare o spune
+   * prin `onAlegeri`. Un post pe care aplicația nu-l mai are dă GRBL 1.1; unitățile și strategia se judecă față de post, ca azi.
+   * Fără ele, fereastra de dinainte (stânga-jos, sus, GRBL 1.1, mm).
+   */
+  readonly alegeri?: AlegeriMasina;
+  readonly onAlegeri?: (a: Partial<AlegeriMasina>) => void;
   /**
    * „Deschide în Mașina” (ADR 0132 §7), după un export reușit pe care senderul îl vorbește (familia GRBL): închide dialogul și
    * încarcă programul în fereastra Mașina, fără să-l pornească. Fără ea (alt controler, niciun export), butonul nu apare.
@@ -437,7 +450,7 @@ function textPlanBanca(p: { readonly gauri: number; readonly coborari: number | 
 export function DialogExport(
   {
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
-    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie,
+    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri,
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
@@ -459,10 +472,15 @@ export function DialogExport(
   const cheiVazute = new Set(operatii.map((o) => o.cheie));
   // În română, numerele se arată cu virgulă; se citesc cu oricare separator.
   const text = (x: number): string => textNumar(x, limba === 'ro');
-  const [origine, setOrigine] = useState<(typeof ORIGINI)[number]>('stanga-jos');
-  const [z0, setZ0] = useState<'sus' | 'jos'>('sus');
-  const [post, setPost] = useState<IdContract>('grbl-11');
-  const [unitatiCerute, setUnitati] = useState<Unitati>('mm');
+  // Alegerile mașinii (ADR 0295): pornesc din „Mașina mea”; fiecare schimbare ajunge și acolo.
+  const [origine, setOrigineAici] = useState<(typeof ORIGINI)[number]>(alegeri?.origine ?? 'stanga-jos');
+  const [z0, setZ0Aici] = useState<'sus' | 'jos'>(alegeri?.z0 ?? 'sus');
+  const [post, setPostAici] = useState<IdContract>(() => POSTURI_EXPORT.find((x) => x.id === alegeri?.post)?.id ?? 'grbl-11');
+  const [unitatiCerute, setUnitatiAici] = useState<Unitati>(alegeri?.unitati ?? 'mm');
+  const setOrigine = (x: (typeof ORIGINI)[number]): void => { setOrigineAici(x); onAlegeri?.({ origine: x }); };
+  const setZ0 = (x: 'sus' | 'jos'): void => { setZ0Aici(x); onAlegeri?.({ z0: x }); };
+  const setPost = (x: IdContract): void => { setPostAici(x); onAlegeri?.({ post: x }); };
+  const setUnitati = (x: Unitati): void => { setUnitatiAici(x); onAlegeri?.({ unitati: x }); };
   /** Numele fișierului scris de om (ADR 0291 §5); `null`: propunerea din numele foii, care urmează colțul ales. */
   const [numeAles, setNumeAles] = useState<string | null>(null);
   const postAles = POSTURI_EXPORT.find((x) => x.id === post);
@@ -472,7 +490,8 @@ export function DialogExport(
   // Un controler care citește doar mm (RichAuto) nu primește inch; alegerea omului rămâne pentru celelalte posturi.
   const unitati: Unitati = postAles?.inch === false ? 'mm' : unitatiCerute;
   // Strategia schimbării sculei (ADR 0084): aleasă de om, dacă postul ales o acceptă; altfel, implicita postului.
-  const [strategieCeruta, setStrategie] = useState<StrategieScula | null>(null);
+  const [strategieCeruta, setStrategieAici] = useState<StrategieScula | null>(alegeri?.strategie ?? null);
+  const setStrategie = (x: StrategieScula): void => { setStrategieAici(x); onAlegeri?.({ strategie: x }); };
   const strategie: StrategieScula | undefined = strategieCeruta !== null && postAles?.strategii.includes(strategieCeruta) ? strategieCeruta : postAles?.strategii[0];
   // Valorile se țin ca text, cum le scrie omul; se citesc abia la verificare și la Exportă.
   // Pe un rând cu căi deschise, urechile, rampa, intrările și degajările vin mai târziu (ADR 0037 §9, §12): bifele pornesc

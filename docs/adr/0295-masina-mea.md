@@ -1,0 +1,93 @@
+# ADR 0295: „Mașina mea”: alegerile exportului ținute în browser
+
+**Starea:** propus pe 15.12.2026, pornit de owner în sesiunea liniei exportului („Pornește Mașina mea”, la întrebarea
+„Pornesc felia „Mașina mea”, cu ADR-ul întâi?”, după „ce se poate imbunatati la sistemul de export?”). Alegerile de mai jos
+sunt cu recomandarea aplicată; owner-ul le poate întoarce. Al cincilea număr al intervalului 0290–0299, al liniei exportului
+(ramura `wip/28.8-export`, canalul `export`). Feliile sunt 28.9↑a… (literele lui 28.8↑ s-au terminat). Completează ADR
+0290–0294; nu le schimbă.
+
+## De ce
+
+Fereastra „Exportă G-code” uită ce i-a spus omul:
+
+- **la fiecare închidere:** originea XY0, Z0, postul, unitățile și schimbarea sculei sunt starea ferestrei
+  (`src/ui/DialogExport.tsx`), iar fereastra se scoate din pagină când se închide; la deschiderea următoare pornesc iar
+  stânga-jos, sus, GRBL 1.1, mm;
+- **la fiecare reîncărcare:** supracursa cu bifa ei (ADR 0176, 0177), Z-ul sigur și parcarea (ADR 0291 §3) și `$$`-ul lipit
+  (ADR 0046 §8) stau în starea aplicației (`src/app/App.tsx`), „cât e deschisă pagina”.
+
+Toate sunt ale mașinii și ale omului de la ea, nu ale proiectului: același atelier taie toate proiectele pe aceeași mașină,
+cu același colț de zero, același controler și același Z sigur. Le scrie din nou la fiecare export, iar o valoare uitată (un
+post schimbat, un Z sigur mai mare) se vede abia pe mașină. ArtCAM și DeskProto țin minte ultimul post folosit; aici, doar
+funcția.
+
+## Ce face (felia 28.9↑a)
+
+- **Un depozit al mașinii**, în browser, pentru toate proiectele: `cncvs2.masina`, ca text JSON cu versiunea (`v: 1`), în
+  `src/app/masinaMea.ts`, ca mandrina și banca de burghie (`src/app/setariMandrina.ts`, `setariBanca.ts`). Nu pleacă pe
+  server și nu intră în document.
+- **Ce ține:** postul, unitățile, schimbarea sculei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și
+  `$$`-ul lipit. Nu ține numele fișierului (vine din foaie), „Foaia activă / Toate foile” (ale proiectului), formatul (ține de
+  filă, ADR 0294) și nimic de pe rândurile operațiilor.
+- **Când:** la fiecare schimbare din fereastră, pe loc. Un text încă greșit (un Z sigur gol, o supracursă necitită) nu se
+  ține: rămâne ultima valoare bună, iar fereastra arată greșeala ca azi. Un text stricat în browser sau o valoare din afara
+  marginilor dă implicitele, câmp cu câmp, nu tot depozitul.
+- **Cine îl citește:** doar bucățile aduse la cerere: fereastra exportului (`ExportConectat`) și timpul de lângă traseu (cu
+  `$$`-ul, în același `import()` cu calculul lui). Aplicația nu mai ține supracursa, aerul și `$$`-ul în starea ei, deci
+  pornirea nu crește.
+- **Programul nu se schimbă:** pentru aceleași valori, aceiași octeți. Se schimbă doar cu ce pornește fereastra: cu ultima
+  mașină a omului, nu cu implicitele. Ce scrie programul se vede în fereastră, ca azi, iar fișa de lucru (ADR 0293) spune
+  XY0, Z0, Z-ul sigur și postul.
+- **Fără stocare** (fereastră privată, stocarea oprită): ca azi, alegerile țin cât e deschisă pagina.
+
+## Ce face (felia 28.9↑b)
+
+- **Setări › Mașina mea**, secțiune nouă, înaintea băncii de burghie și a mandrinei: aceleași valori, cu marginile lor, și
+  „Înapoi la implicite”. O schimbare de acolo o vede fereastra exportului la deschiderea următoare (și pe loc, dacă e
+  deschisă).
+- În fereastra exportului, în „Mașina și fișierul”, o notă: valorile sunt ținute pentru toate proiectele, cu legătura spre
+  Setări.
+
+## Alegerile (recomandarea aplicată)
+
+1. **Ce ține.**
+   - **a (aplicat):** postul, unitățile, schimbarea sculei, originea și Z0, Z-ul sigur și parcarea, supracursa cu bifa, `$$`.
+   - b: fără originea și Z0: pornesc mereu stânga-jos și sus (ar fi „ale piesei”, nu ale mașinii).
+2. **Când se ține.**
+   - **a (aplicat):** la fiecare schimbare, doar o valoare bună.
+   - b: doar la Exportă (ținute sunt valorile cu care s-a scris un program; o încercare fără export se uită).
+3. **Unde se ține.**
+   - **a (aplicat):** în browser, pentru toate proiectele (ca mandrina, banca și programul laserului).
+   - b: și în cont, ca setările cotelor (callable-ul `preferinte`, o cheie nouă, `masina`): o felie a ei, cu serverul.
+4. **Câte mașini.**
+   - **a (aplicat):** una, „Mașina mea”.
+   - b: mai multe, cu nume („Mașinile mele”), alese în fereastra exportului, fiecare cu postul, `$$`-ul, mandrina și banca ei.
+     Depozitul are versiunea lui, deci o listă poate veni mai târziu fără să piardă ce e ținut.
+5. **Unde se vede.**
+   - **a (aplicat):** în fereastra exportului, ca azi, și în Setări › Mașina mea (felia 28.9↑b).
+   - b: doar în fereastră.
+6. **`$$` citit de la controler.** Senderul citește deja `$$` când e legat la mașină (ADR 0080).
+   - **a (recomandat, nepornit):** „Ia setările de la mașină” în Setări › Mașina mea, ca felie a ei, la cuvântul owner-ului.
+   - b: nu; `$$` rămâne doar lipit de mână.
+
+## Feliile
+
+| # | Felia | Ce aduce |
+| --- | --- | --- |
+| 28.9↑a | Depozitul și fereastra | Alegerile exportului ținute în browser, citite doar la cerere. |
+| 28.9↑b | Setări › Mașina mea | Secțiunea cu aceleași valori și „Înapoi la implicite”; nota din fereastră. |
+
+## Ce nu se schimbă
+
+- Documentul (rămâne la versiunea lui), serverul, regulile.
+- Programul, pentru aceleași valori (corpusul CAM, aurul plăcilor și al atelierelor, neatinse).
+- Pornirea: depozitul nu intră în pachetul ei.
+
+## Probele
+
+- `test/unit/masinaMea.test.ts`: citirea textului ținut (lipsă, stricat, altă versiune, câmpuri lipsă sau în afara marginilor,
+  câmp cu câmp), scrierea doar a valorilor bune, unitățile și strategia judecate față de post la folosire, nu la ținere.
+- `test/e2e/masinaMea.spec.ts`: alegerile din fereastră (postul, unitățile, originea, Z0, Z-ul sigur, parcarea, supracursa,
+  bifa, `$$`) rămân la închiderea ferestrei și la reîncărcarea paginii; programul descărcat după reîncărcare are aceiași octeți
+  ca cel de dinainte; un text greșit nu se ține; un text stricat în browser dă implicitele.
+- Otrăvurile: `test/otravuri/28.9a.py`.

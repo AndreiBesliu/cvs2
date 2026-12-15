@@ -6961,6 +6961,10 @@
       "ro": "**Gata pe 09.11.** Placa și stratul viu (ADR 0193): în fereastra Imprimanta, cât imprimă, patul văzut de sus cu piesele, duza și stratul de acum (căile lui, pe fișierele trimise din cvs2, ținute în browser; stratul din filamentul folosit); imprimanta falsă „imprimă” fișierul primit",
       "en": "**Done on 09.11.** The plate and the live layer (ADR 0193): in the Printer window, while printing, the bed seen from above with the parts, the nozzle and the current layer (its paths, for files sent from cvs2, kept in the browser; the layer from the filament used); the fake printer \"prints\" the file it receives"
     },
+    "d7fad7a38e7d870e": {
+      "ro": "„Mașina mea”",
+      "en": "“My machine”"
+    },
     "d806e0586b324952": {
       "ro": "Supracursa și pe tăieturile cât foaia, la alegere",
       "en": "Overtravel on cuts as deep as the sheet too, by choice"
@@ -7320,7 +7324,7 @@
     "e3217c5a04825294": {
       "ro": "Importul DXF 3D",
       "en": "3D DXF import"
-      },
+    },
     "e366a373db577493": {
       "ro": "Otrăvurile rămase în urmă ale liniei reliefului, pe codul de acum",
       "en": "The relief line's left-behind poisons, on today's code"

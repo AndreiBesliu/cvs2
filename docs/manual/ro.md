@@ -2430,7 +2430,7 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   lângă pas arată atunci adâncimea și trecerile tăiate (de exemplu, 18 mm cu pasul 6 și supracursa 0,3: 4 treceri de 4,58 mm,
   până la 18,3 mm). Debifată, tăieturile rămân cât sunt scrise. Oricum, o adâncime scrisă de tine poate trece de grosimea foii cu cel mult supracursa (de exemplu 18,3 pe foaia
   de 18, cu supracursa 0,5). Punțile și urechile își păstrează grosimea, măsurată de la fața de jos a plăcii. Supracursa și bifa
-  rămân cât e deschisă aplicația și nu intră în proiect; traseul și vederea 3D le lasă deoparte;
+  le ține **Mașina mea** (mai jos) și nu intră în proiect; traseul și vederea 3D le lasă deoparte;
 - **Postul**: controlerul mașinii. Familia GRBL (GRBL 1.1, grblHAL, FluidNC) vorbește cu senderul aplicației; **NcStudio,
   RichAuto, Syntec, Mach3** și **Mach4** primesc un fișier pe care îl rulezi de pe controlerul lor (în panoul mașinii nu
   ajunge). Un post scris doar după documentația controlerului, încă neprobat pe o mașină, poartă o notă: urmărește primul
@@ -2452,8 +2452,16 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   mașina după ultima tăietură: **Rămâne sus** (implicit: deasupra ultimei tăieturi, ca până acum), **La XY0** sau **Într-un
   punct**, cu X și Y față de XY0, cum le arată mașina (pot fi și în afara foii, cu minus spre stânga sau în jos; cel mult
   10 000 mm pe fiecare axă). Freza urcă întâi la Z-ul sigur, axul se oprește (`M5`), apoi mașina pleacă, tot la Z-ul sigur, în
-  punctul ales; în fiecare fișier (pe freză, ale dopurilor, ale foilor). Ca supracursa, rămân cât e deschisă aplicația și nu
-  intră în proiect. Cu valorile implicite, programul e cel de dinainte. Un Z sigur nou sau o parcare nouă se încearcă întâi în aer.
+  punctul ales; în fiecare fișier (pe freză, ale dopurilor, ale foilor). Ca supracursa, le ține **Mașina mea** și nu intră în
+  proiect. Cu valorile implicite, programul e cel de dinainte. Un Z sigur nou sau o parcare nouă se încearcă întâi în aer.
+
+**Mașina mea.** Ce ține de mașină și de felul în care lucrezi la ea se ține în browser, pentru toate proiectele: postul,
+unitățile, schimbarea frezei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și setările `$$` lipite.
+Fereastra pornește cu ultimele tale alegeri, și după ce închizi aplicația. Se ține doar o valoare bună: cât un câmp e greșit
+(un Z sigur gol, o supracursă de 3 mm), rămâne ultima lui valoare bună. Nimic nu pleacă pe server și nimic nu intră în
+proiect: pe alt calculator sau în alt browser, fereastra pornește cu valorile implicite. Programul, pentru aceleași valori,
+are aceiași octeți; verifică totuși originea, Z0 și postul înainte de fiecare export, fiindcă acum nu mai pornesc din colțul
+stânga-jos și GRBL 1.1.
 
 Posturile atelierelor scriu ce cere documentația controlerului. Setările de care depinde fișierul apar în fereastră și în
 antetul programului: verifică-le pe controler înainte de pornire.

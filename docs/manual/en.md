@@ -2521,7 +2521,7 @@ On the sheet and machine cards you choose:
   note next to the step then show the depth and the passes that are cut (for example, 18 mm with a 6 step and 0.3 overtravel:
   4 passes of 4.58 mm, down to 18.3 mm). Unticked, the cuts stay as written. Either way, a depth you write may exceed the sheet thickness by at most the overtravel (for example 18.3 in an
   18 mm sheet, with 0.5 overtravel). Tabs keep their thickness, measured from the bottom of the board. The overtravel and the
-  box stay while the app is open and do not go into the project; the toolpath and the 3D view leave them out;
+  box are kept by **My machine** (below) and do not go into the project; the toolpath and the 3D view leave them out;
 - the **Post**: the machine's controller. The GRBL family (GRBL 1.1, grblHAL, FluidNC) talks to this app's sender;
   **NcStudio, RichAuto, Syntec, Mach3** and **Mach4** get a file that you run from their own controller (it doesn't reach the
   machine panel). A post written only from the controller's documentation, not yet tested on a machine, carries a note: watch
@@ -2545,9 +2545,17 @@ On the sheet and machine cards you choose:
   you choose where the machine goes after the last cut: **Stays up** (the default: above the last cut, as before), **At XY0** or
   **At a point**, with X and Y from XY0, as the machine shows them (they can be outside the sheet, negative to the left or down;
   at most 10,000 mm on each axis). The bit first rises to the safe Z, the spindle stops (`M5`), then the machine moves, still at
-  the safe Z, to the chosen point; in every file (per bit, for the plugs, for the sheets). Like overtravel, they stay while the
-  app is open and are not saved in the project. With the defaults, the program is the same as before. Try a new safe Z or a new
-  parking point in the air first.
+  the safe Z, to the chosen point; in every file (per bit, for the plugs, for the sheets). Like overtravel, they are kept by
+  **My machine** and are not saved in the project. With the defaults, the program is the same as before. Try a new safe Z or a
+  new parking point in the air first.
+
+**My machine.** What belongs to the machine and to the way you work at it is kept in the browser, for all projects: the post,
+the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box and the pasted `$$`
+settings. The window opens with your last choices, even after you close the app. Only a good value is kept: while a field is
+wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes to a server and nothing goes into the
+project: on another computer or in another browser, the window opens with the defaults. For the same values, the program has
+the same bytes; still check the origin, Z0 and the post before every export, since they no longer start at the bottom-left
+corner and GRBL 1.1.
 
 The workshop posts write what the controller's documentation asks for. The settings the file depends on appear in the window
 and in the program's header: check them on the controller before you start.

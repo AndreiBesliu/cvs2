@@ -22326,3 +22326,18 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
   e 47), corpusul de aur cu v46.
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia exportului: ADR 0295 și 28.9↑a, „Mașina mea” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea” (owner-ul, în sesiunea liniei, la întrebarea „Pornesc felia „Mașina mea”, cu ADR-ul
+întâi?”, după „ce se poate imbunatati la sistemul de export?”). **Started:** 15.12, 20:53, pe `wip/28.8-export`, cu `main`
+`a9ef85ff` adus. **Completed:** 15.12, 21:22.
+
+- **ADR 0295** (propus, cu alegerile cu recomandarea aplicată): postul, unitățile, schimbarea sculei, originea XY0, Z0,
+  Z-ul sigur și parcarea, supracursa cu bifa ei și `$$`-ul lipit se țin în browser (`cncvs2.masina`), pentru toate
+  proiectele; o singură mașină; ținute la fiecare schimbare, doar valorile bune; Setări › Mașina mea în 28.9↑b.
+- **28.9↑a:** depozitul `src/app/masinaMea.ts` (pur, câmp cu câmp, cu versiunea), citit doar de bucățile aduse la cerere:
+  fereastra exportului și timpul de lângă traseu (`cuSetariMasina`, în `actiuniExportCalcul.ts`). Aplicația nu mai ține
+  cele patru stări: pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru aceleași valori, aceiași octeți.
+- Probele întâi (unitare 5, din browser 3, căzute pe codul de dinainte); proba posturilor atelierelor alege din nou postul și
+  unitățile. Otrăvurile `28.9a.py`.
