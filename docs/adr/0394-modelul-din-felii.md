@@ -137,6 +137,7 @@ copiate.
 | 21.C↑j | Varianta b a lui 21.C↑i („Fă și varianta b”, owner-ul, 15.12): cilindrul urechii nu mai ocrotește partea lui de pe altă insulă; insula se taie ca fără urechi, afară de fâșia de lângă partea din gol, pe care exportul o spune; gata pe 15.12 |
 | 21.C↑j-2 | Reparațiile recenziei lui 21.C↑j: golul de referință al probei pe hârtie, marginea insulei tăiată exact la cilindru (fără sub-estimarea de până la 8 mm), arcul cu bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, proba inelului de la 22 pe tot discul; gata pe 15.12 |
 | 21.C↑j-3 | A doua rundă a recenziei: marginea insulei lipită de latura cilindrului (tăiată la r + 1e-6), garanția „niciodată peste” calificată la insulele curbe (feliile au doar linii), „e pe o insulă?” pe benzi de y (de sute de ori mai repede, același răspuns); gata pe 15.12 |
+| 21.C↑k | Proba pieselor desprinse pe felie (11.3↑c; linia 3D): golul unei insule se taie prin foaie pe dinăuntru, fără urechi, deci tot ce e în el cade, cu tot cu cupola; exportul o spune, la orice rază a inelului; doar proba, programul neschimbat; gata pe 15.12 |
 
 ### Implementarea
 
@@ -492,6 +493,18 @@ copiate.
   - Mărunțișuri: antetul listei de otrăvuri; „nici mai mult, nici mai puțin” (mai sus) și textul despre `Math.hypot`, îndreptate.
     Otrăvurile `21.C-j.py`: 23 / 23, plus martorul (J21–J23 noi).
 
+- **21.C↑k** (15.12, linia 3D, doar proba; programul nu se schimbă). Felia cerută la unirea lui 21.C↑j: dacă proba urechilor la
+  export (ADR 0210, 11.3↑c) spune că, pe inelele apropiate, cupola nu mai e ținută de foaie.
+  - **Cauza, mai largă decât urechile.** `comenziFelii` taie golurile unei insule (golul inelului) pe dinăuntru, prin foaie,
+    **fără urechi**. Tot ce e în gol cade: lemnul dintre cupolă și inel și cupola, ale cărei urechi o țin doar de lemnul acela.
+    Nu ține de raza inelului și nici de urechile feliei (varianta a sau b): cupola cade și cu inelul de la 40, departe de
+    discul urechilor.
+  - **Proba urechilor o spune.** `calculeazaExportul(…).desprinse` numește cupola (conturul din gol, la centrul ei) la inelele de
+    22, 26, 27, 32 și 40; inelul ține de foaie prin urechile conturului lui de afară. Martorul, fără inel: nimic desprins.
+    Proba: `felii.desprinse.test.ts`. Otrăvurile `21.C-k.py`: 6 / 6, plus martorul (K05: golul cu urechi, cupola nu mai cade).
+  - **Găsit la probă, rămas: „Pune urechile unde țin” nu ajută aici.** Butonul (ADR 0211, b) e oferit pentru conturul cupolei
+    (`operatiiDesprinse`), dar cu urechile „unde ține” cupola cade la fel: lemnul de care s-ar putea ține e tot în gol, deci nu
+    e legat de foaie. Omul primește un buton care nu repară. Reparația mișcă mașina, deci e întrebarea 8.
 
 ## Întrebările (cu recomandarea în față)
 
@@ -510,6 +523,13 @@ copiate.
    degroșarea coboară lemnul din jurul conturului la piele) a) degroșarea și finisarea unei felii nu ating locurile urechilor,
    deci urechile rămân de 2 mm (recomandat: țin felia și fără bandă; o felie a liniei, cu oracolul întâi); b) fără urechi pe
    felii, felia ținută de bandă sau de vacuum; c) pielea implicită mai groasă când sunt urechi. **Răspunsul (10.12): a** (felia 21.C↑e).
+8. **O insulă în golul altei insule a feliei** (precizarea din 15.12, felia 21.C↑k: golul se taie prin foaie fără urechi, deci
+   tot ce e în el cade; „Pune urechile unde țin” e oferit, dar nu repară) a) urechi pe golul unei insule, doar când în gol e altă
+   insulă a feliei (recomandat: lemnul din gol ține de inel, cupola ține de lemn prin urechile ei; o felie fără insulă în gol
+   iese octet cu octet ca azi; o felie a liniei, cu oracolul întâi și recenzia, apoi proba pe mașină, întâi în aer); b) urechi
+   pe orice gol al unei felii (și deșeul din golurile goale rămâne prins; schimbă programul oricărei felii cu goluri; feliile
+   plăcii 21 n-au); c) ca azi, doar avertismentul, cu „Pune urechile unde țin” ascuns pentru o parte care cade
+   cu golul altei insule.
 
 ## Consecințe
 

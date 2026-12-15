@@ -93,13 +93,14 @@ export function cuRetetaNoua(f: FormaRelief, id: string, dale: string, reteta: R
 
 /**
  * Stratul `id` cu harta nouă dată de o operație (ADR 0325 §2, §4, răspunsul 2a; Zero și Zero Rest, felia 19.1↑d): o operație
- * coace stratul, deci își pierde rețeta; restul (numele, modul, ochiul, câmpurile necunoscute) rămâne. Aceeași hartă: nimic de
+ * coace stratul, deci își pierde rețeta și `conservativ` (v47: valorile nu mai sunt maximul suprafeței pe celulă); restul
+ * (numele, modul, ochiul, câmpurile necunoscute) rămâne. Aceeași hartă: nimic de
  * schimbat, null (și rețeta rămâne); stratul lipsă, null.
  */
 export function cuStratCopt(f: FormaRelief, id: string, dale: string): FormaRelief | null {
   const k = f.straturi.findIndex((s) => s.id === id), s = f.straturi[k];
   if (!s || s.dale === dale) return null;
-  const { reteta: _r, ...rest } = s;
+  const { reteta: _r, conservativ: _c, ...rest } = s;
   const straturi = [...f.straturi];
   straturi[k] = { ...rest, dale };
   return { ...f, straturi };
@@ -127,4 +128,37 @@ export function reliefAles(doc: Document, alese: readonly string[], foaie: Foaie
   cauta(p.radacina);
   const g = gasite.length === 1 ? gasite[0] : undefined;
   return g ? { nod: g.id, forma: g.forma, nume: g.nume ?? p.nume ?? g.id } : null;
+}
+
+/**
+ * Cum se citește grila CAM a unui relief (documentul v47, ADR 0350, felia 20.1↑k; linia 3D). Un strat `conservativ` ține
+ * maximul suprafeței pe celulă (un relief făcut dintr-un model), deci se citește ca modelul, pe celulă, fără interpolare:
+ * - `conservativ`: un singur strat vizibil, conservativ, pe „Adună”: compusul e chiar stratul, ca programul modelului;
+ * - `interpolat`: niciun strat conservativ vizibil: citirea de azi (ADR 0312), octet cu octet;
+ * - `refuz`: orice altă așezare cu un strat conservativ vizibil. Interpolarea l-ar coborî sub model (proba pe programul tăiat:
+ *   până la ~1 mm, pe pereții abrupți), iar un amestec citit pe celulă nu mai e marginea de sus a suprafeței: un strat fără
+ *   câmp nu e un maxim (`amestec`); două straturi conservative (`multe`) sau alt mod decât „Adună” (`mod`) nu păstrează
+ *   maximul pe celulele acoperite doar în parte. Amestecurile, mai târziu, doar la cererea owner-ului, cu oracolul lor.
+ * Aceeași decizie o iau lucrarea (`reliefElement`, deci și feliile laserului și zonele) și panoul straturilor.
+ */
+export type CitireRelief =
+  | { readonly fel: 'interpolat' | 'conservativ' }
+  | { readonly fel: 'refuz'; readonly cod: 'amestec' | 'multe' | 'mod'; readonly cons: readonly string[]; readonly fara: readonly string[] };
+
+export function citireRelief(forma: FormaRelief): CitireRelief {
+  const vizibile = forma.straturi.filter((st) => st.vizibil), cons = vizibile.filter((st) => st.conservativ === true);
+  if (cons.length === 0) return { fel: 'interpolat' };
+  if (vizibile.length === 1 && cons[0]!.mod === 'aduna') return { fel: 'conservativ' };
+  const nume = (st: StratRelief): string => st.nume ?? st.id;
+  const fara = vizibile.filter((st) => st.conservativ !== true);
+  const cod = fara.length > 0 ? 'amestec' : cons.length > 1 ? 'multe' : 'mod';
+  return { fel: 'refuz', cod, cons: cons.map(nume), fara: fara.map(nume) };
+}
+
+/** Motivul refuzului citirii, pentru lucrare (în română, ca motivele lucrării). */
+export function motivCitire(r: Extract<CitireRelief, { fel: 'refuz' }>): string {
+  const lista = (xs: readonly string[]): string => xs.map((x) => `„${x}”`).join(', ');
+  if (r.cod === 'amestec') return `relieful făcut din model (${lista(r.cons)}) se taie ca modelul doar singur: ascunde sau șterge straturile fără câmpul modelului (${lista(r.fara)})`;
+  if (r.cod === 'multe') return `un relief făcut din model se taie ca modelul doar cu un singur strat vizibil, nu cu ${r.cons.length} (${lista(r.cons)})`;
+  return `stratul ${lista(r.cons)}, făcut din model, se taie ca modelul doar pe „Adună”: pune-l înapoi pe „Adună”`;
 }

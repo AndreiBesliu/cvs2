@@ -7,7 +7,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import { MODURI_RELIEF, PLAFON, type FormaRelief, type ModRelief } from '../model/document.ts';
-import { cuStrat, mutaStrat, stergeStrat } from '../model/straturiRelief.ts';
+import { citireRelief, cuStrat, mutaStrat, stergeStrat } from '../model/straturiRelief.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { CampText } from '../ui/CampText.tsx';
 import { EditareReteta } from './EditareReteta.tsx';
@@ -38,6 +38,8 @@ export function StraturiRelief({ cheie, forma: f, dezactivat, titlu, onSchimba }
   const formaAcum = useRef(f);
   formaAcum.current = f;
   const deschis = reteta?.cheie === cheie ? f.straturi.find((x) => x.id === reteta.id) : undefined;
+  const citire = citireRelief(f);
+  const lista = (xs: readonly string[]): string => xs.map((x) => t('prop.relief.citire.nume', { nume: x })).join(', ');
   return (
     <>
       <ul className="prop-straturi" data-testid="prop-relief-straturi">
@@ -76,6 +78,12 @@ export function StraturiRelief({ cheie, forma: f, dezactivat, titlu, onSchimba }
         })}
       </ul>
       {motiv?.cheie === cheie && <p className="camp-motiv" role="alert" data-motiv="strat">{motiv.text}</p>}
+      {/* Relieful făcut din model (v47, felia 20.1↑k): același refuz ca al lucrării, spus înainte de export. */}
+      {citire.fel === 'refuz' && (
+        <p className="camp-motiv" data-motiv="citire-relief" data-cod={citire.cod}>
+          {t(`prop.relief.citire.${citire.cod}`, { cons: lista(citire.cons), fara: lista(citire.fara) })}
+        </p>
+      )}
       {deschis?.reteta && onSchimba && (
         <EditareReteta key={`${cheie}/${deschis.id}`} forma={f} strat={deschis} dezactivat={oprit} titlu={titlu} formaAcum={() => formaAcum.current}
           onSchimba={(nou) => aplica(nou)} onInchide={() => { setReteta(null); }} />

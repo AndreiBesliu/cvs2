@@ -22384,6 +22384,17 @@ cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”,
 - Proba e2e a ferestrei model, adusă la textul nou al unității (schimbat în 20.1↑i-1 și 20.1↑i-2).
 - Mărimea: totalul 1 187,4 → 1 188,5 / 1 200 kB; pornirea neschimbată (117,2).
 
+## 2026-12-15 — Linia „3D din modele”: „Fă relief din model”, felia 20.1↑k (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12 („Poți porni „Fă relief din model” din `main` (`80145711`), cu bugetul de
+mărime: totalul e ~1 189 / 1 200 kB. Dacă felia trece de ~3 kB, scrie-mi înainte de commit.”). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/app/reliefDinModel.ts` (adus la primul clic), butonul „Fă relief din model” în secțiunea Modelul
+  (`src/app/PanouProprietati.tsx`), cererea `din-grila` în workerul reliefului (`src/jobs/calculRelief.ts`, `bazinRelief.ts`).
+- Probele: `relief.dinGrila.test.ts`, `model3d.relief.spec.ts`; otrăvurile `test/otravuri/20.1k.py`.
+- Mărimea: totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
+
 ## 2026-12-15 — Linia cotelor: 10.4↑y, cotele de poziție pe documentul v46 (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** owner-ul, în sesiunea liniei: „publică pe canal si continua”; apoi mesajele sesiunii principale din 15.12 (recenzia
@@ -22410,6 +22421,51 @@ cu cele două lucruri de lămurit (ce formă se rotește, unghiul scris). Id-ul 
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-15 — Linia reliefului: predarea către linia „3D” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12, ~19:25 (decizia owner-ului: liniile reliefului, „3D din modele” și frezelor
+se unesc într-o singură linie, „3D”, lucrată de sesiunea principală): „Nu porni nimic nou. […] Comite și împinge tot ce ai
+local […]. Adu la zi `docs/linii/relief.md`, într-un commit doar de documente […]. Răspunde-mi cu predarea”.
+**Started:** 15.12, 21:25, pe `wip/18.1-relief` (din `main` `c55ba093`).
+
+- `docs/linii/relief.md`: secțiunea „Predarea”, cu întrebările deschise la owner (plafonul de 12 M, lumina litofaniei,
+  eticheta degroșării, podeaua pe planșă, plăcile 18 și 19), ce ar ține minte linia despre câmpul `conservativ` pe strat
+  (v47), convențiile straturilor și capcanele care s-au repetat; rândul liniei din `docs/linii/README.md`.
+- Nimic necomis: toate ramurile liniei erau deja în `main`. Doar documente.
+
+**Completed:** 15.12, 21:30.
+
+## 2026-12-15 — Linia 3D: pornirea și „Fă relief din model”, exact (20.1↑k-2, documentul v47) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea principală: „vreau sa unim toate 3 liniile de lucru intr-una singura pe un worktree al tau,
+care sa se ocupe de tot ce este 3d.”; la întrebări: „Relief, modele, frezele întregi” și „Eu, într-un worktree
+(Recomandat)”. Înainte, la „Fă relief din model”: „Exact, cu câmp nou (v47)”. **Started:** 15.12, ~21:25, pe `wip/3d` (din
+WIP-ul liniei modelelor, `b1f83cc4`, peste `main` `c55ba093`).
+
+- Predările celor trei linii primite, sesiunile lor arhivate; nota liniei unite, `docs/linii/3d.md`, și indexul liniilor.
+- Felia: dalele stratului conservativ cuantizate în sus (doar la conversie), `citireRelief` (o singură decizie a citirii,
+  în lucrare și în panoul straturilor; amestecul, două straturi conservative și alt mod decât „Adună”, refuzate cu motiv),
+  corpusul de aur v47, ADR 0350 „Implementarea (20.1↑k-2)”.
+- Probele întâi: `relief.conservativ.test.ts`, proba pe programul tăiat cu „niciodată sub model” (căzută cu 3–10 µm la cel
+  mai apropiat cod), proba din browser a refuzului în panou. Otrăvurile `test/otravuri/20.1k-2.py`: 15 / 15 (M07 prinsă după
+  proba nouă a amestecului cu două straturi conservative); ancorele K02 și K05 din `20.1k.py`, aduse la zi.
+
+**Completed:** 15.12, ~22:00, cu 20.1↑k-3 (reparațiile recenziei independente, un agent separat: 17 / 17 otrăvuri); la
+unire (unirea 266, `unire-1215s`).
+
+## 2026-12-15 — Linia 3D: proba pieselor desprinse pe felie (21.C↑k) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** felia următoare din nota liniei 3D (predată de linia frezelor): verificarea avertismentului pieselor desprinse
+(11.3↑c) pe o felie, doar proba. **Started:** 15.12, ~22:05, pe `wip/3d`.
+
+- Golul unei insule a feliei se taie prin foaie pe dinăuntru, fără urechi (`comenziFelii`): tot ce e în el cade, cu tot cu
+  cupola, ale cărei urechi o țin doar de lemnul din gol. Exportul o spune (`desprinse`) la inelele de 22, 26, 27, 32 și 40;
+  martorul fără inel, nimic. Proba: `felii.desprinse.test.ts`; otrăvurile `test/otravuri/21.C-k.py`: 6 / 6, plus martorul.
+- Găsit la probă, rămas: „Pune urechile unde țin” e oferit pentru cupolă, dar n-o ține (lemnul de care s-ar ține e tot în
+  gol). ADR 0394, întrebarea 8, la owner (recomandat: urechi pe golul unei insule doar când în gol e altă insulă).
+
+**Completed:** 15.12, ~22:35; programul nu se schimbă.
+
 ## 2026-12-15 — Linia cotelor: 10.4↑z-10, cota conducătoare pe lungime (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale din 15.12: „Pornește felia următoare din ADR 0331 cu recomandarea ta, în aceleași
@@ -22421,6 +22477,53 @@ condiții”. **Started:** 15.12, 19:30, pe `wip/10.4-cote-lungime` (din `wip/10
 - Probele întâi: `cote.conducere.lungime.test.ts` (roșie pe codul de dinainte), o probă e2e; otrăvurile `10.4z10`.
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia exportului: ADR 0295 și 28.9↑a, „Mașina mea” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea” (owner-ul, în sesiunea liniei, la întrebarea „Pornesc felia „Mașina mea”, cu ADR-ul
+întâi?”, după „ce se poate imbunatati la sistemul de export?”). **Started:** 15.12, 20:53, pe `wip/28.8-export`, cu `main`
+`a9ef85ff` adus. **Completed:** 15.12, 21:22.
+
+- **ADR 0295** (propus, cu alegerile cu recomandarea aplicată): postul, unitățile, schimbarea sculei, originea XY0, Z0,
+  Z-ul sigur și parcarea, supracursa cu bifa ei și `$$`-ul lipit se țin în browser (`cncvs2.masina`), pentru toate
+  proiectele; o singură mașină; ținute la fiecare schimbare, doar valorile bune; Setări › Mașina mea în 28.9↑b.
+- **28.9↑a:** depozitul `src/app/masinaMea.ts` (pur, câmp cu câmp, cu versiunea), citit doar de bucățile aduse la cerere:
+  fereastra exportului și timpul de lângă traseu (`cuSetariMasina`, în `actiuniExportCalcul.ts`). Aplicația nu mai ține
+  cele patru stări: pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru aceleași valori, aceiași octeți.
+- Probele întâi (unitare 5, din browser 3, căzute pe codul de dinainte); proba posturilor atelierelor alege din nou postul și
+  unitățile. Otrăvurile `28.9a.py`: 18 / 18 (E04 scăpase; proba cere acum ca `$$`-ul ținut să ajungă la estimare).
+
+## 2026-12-15 — Linia exportului: 28.9↑b, Setări › Mașina mea (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același „Pornește Mașina mea” (ADR 0295, alegerea 5a). **Started:** 15.12, 21:24, după 28.9↑a. **Completed:**
+15.12, 21:40.
+
+- Secțiunea nouă din Setări, înaintea băncii de burghie, cu aceleași valori ca fereastra exportului și „Înapoi la implicit”;
+  nota din „Mașina și fișierul”. Posturile din Setări, dintr-o listă fără contracte, egală cu a exportului (probă).
+- Găsit pe drum: `CampNumar` din Setări nu citea semnul minus (decalajele băncii de burghie au margini negative); reparat.
+- Probele întâi; otrăvurile `28.9b.py`, 10 / 10. Pornirea, cu 50 de octeți sub `main`; totalul 1 193,6 / 1 200 kB.
+
+## 2026-12-15 — Linia exportului: 28.9↑b parcată (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (o felie peste ~0,5 kB la total se oprește: plafonul e al owner-ului; „Mergem cu
+varianta b: 28.9↑b rămâne pe ramură până hotărăște owner-ul plafonul”), după „Pornește Mașina mea” al owner-ului.
+**Started:** 15.12, 21:43. **Completed:** 15.12, 21:47.
+
+- Un `git revert` al codului lui 28.9↑b (`b16fb663`), fără rescrierea istoriei: secțiunea din Setări pleacă (+1,2 kB la total,
+  peste prag). Nota din fereastra exportului rămâne, fără trimiterea la Setări, cu proba ei și otrava E09 în `28.9a.py`.
+- Reparația semnului din `CampNumar` iese ca felie a ei, 28.9↑c. Variantele pentru owner (a întreagă, b doar nota, c scurtă),
+  în ADR 0295.
+
+## 2026-12-15 — Linia exportului: 28.9↑c, semnul minus în Setări (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale: „Reparația lui `CampNumar` (decalajul negativ la banca de burghie) scoate-o singură,
+ca felie mică, cu proba ei întâi, peste 28.9↑a”. **Started:** 15.12, 21:47. **Completed:** 15.12, 21:58.
+
+- Proba întâi (`banca.setari.spec.ts`, +1): decalajele unui burghiu (dx, dy, dz) se scriu cu „-” și cu „−”, se țin și după
+  reîncărcare; peste -2000, refuzat; pauza (fără margini negative) refuză semnul. Căzută pe codul de dinainte (cele trei
+  decalaje refuzate), verde după.
+- `CampNumar` din `src/app/Setari.tsx` citește semnul când marginea de jos e negativă. Manualul spune că decalajul poate fi
+  negativ. Otrăvurile `28.9c.py`: 2 / 2, din prima; E09 din `28.9a.py` (nota păstrată), prinsă.
 
 ## 2026-12-15 — Linia cotelor: ADR 0333 propus și 10.4↑z-11, cifra vie (Model: Claude Opus 5.5, cloud)
 

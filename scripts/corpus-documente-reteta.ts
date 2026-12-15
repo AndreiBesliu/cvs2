@@ -485,6 +485,16 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     ];
     d['rev'] += 1;
   },
+  // v47 (ADR 0350, „Implementarea (20.1↑k)”): medalionul primește un strat conservativ, „Din model”, făcut de „Fă relief din
+  // model” (valorile sunt maximul suprafeței pe celulă); dalele lui stau în afara documentului, aici doar amprenta lor.
+  47: (d) => {
+    const medalion = d['piese'].find((p: Obj) => p['id'] === 'medalion');
+    medalion['radacina']['forma']['straturi'].push({
+      id: 'din-model', nume: 'Din model', mod: 'inalt', vizibil: true,
+      dale: '3c5e7a9b1d2f4a6c8e0b2d4f6a8c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c', conservativ: true,
+    });
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;

@@ -47,7 +47,7 @@ async function forma(): Promise<FormaModel> {
 
 function doc(f: FormaModel, operatii: readonly Liber[], o: { readonly rotire?: number; readonly x?: number } = {}): Document {
   const d = {
-    schema: 46, rev: 0,
+    schema: 47, rev: 0,
     piese: [{
       id: 'p',
       radacina: {

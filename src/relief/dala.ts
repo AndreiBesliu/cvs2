@@ -27,8 +27,11 @@ export function valoriDala(valori: ArrayLike<number>, nx: number, ny: number, ti
   return out;
 }
 
-/** Cuantizarea (ADR 0311 §5). */
-export function cuantizeaza(valori: Float32Array): Dala {
+/**
+ * Cuantizarea (ADR 0311 §5): la cel mai apropiat cod; cu `sus` (stratul conservativ, documentul v47, felia 20.1↑k: un relief
+ * făcut dintr-un model), la codul de deasupra, deci valoarea citită nu e niciodată sub cea dată (cel mult un pas peste).
+ */
+export function cuantizeaza(valori: Float32Array, sus = false): Dala {
   let m = Infinity, M = -Infinity, goale = 0;
   for (let k = 0; k < valori.length; k++) {
     const v = valori[k] ?? NaN;
@@ -42,7 +45,7 @@ export function cuantizeaza(valori: Float32Array): Dala {
   const coduri = new Uint16Array(valori.length);
   for (let k = 0; k < valori.length; k++) {
     const v = valori[k] ?? NaN;
-    coduri[k] = v !== v ? COD_GOL : p === 0 ? 0 : Math.min(CODURI, Math.max(0, Math.round((v - m) / p)));
+    coduri[k] = v !== v ? COD_GOL : p === 0 ? 0 : Math.min(CODURI, Math.max(0, (sus ? Math.ceil : Math.round)((v - m) / p)));
   }
   return { fel: 'coduri', m, p, coduri };
 }

@@ -120,6 +120,7 @@ const SchemaFelie = v.pipe(
 const SchemaStratRelief = v.looseObject({
   id: Id, nume: Nume, mod: v.picklist(MODURI_RELIEF), vizibil: v.boolean(), dale: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
   reteta: v.optional(SchemaReteta),
+  conservativ: v.optional(v.literal(true)),
 });
 const SchemaRelief = v.pipe(
   v.looseObject({

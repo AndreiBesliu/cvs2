@@ -91,7 +91,7 @@ test('adâncimea tăiată a fiecărei operații e cea din documentul tăiat de l
  */
 const CU_FINISARE = ((): Document => {
   const d = incarca({
-    schema: 46, rev: 0,
+    schema: 47, rev: 0,
     piese: [{
       id: 'p',
       radacina: {

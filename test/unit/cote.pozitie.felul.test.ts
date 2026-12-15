@@ -45,10 +45,11 @@ test('felul: cunoscut, cu un punct (zero = originea foii) sau doi (zero ales)', 
 });
 
 test('documentul v46: ușa primește cotele de poziție doar de la v46; un v45 care le are e o ciocnire, refuzată de migrare', () => {
-  assert.equal(VERSIUNE_SCHEMA, 46);
+  assert.ok(VERSIUNE_SCHEMA >= 46, `schema ${VERSIUNE_SCHEMA}`);
   assert.equal(document([X, Y]).foi[0]!.cote!.length, 2);
-  // Un v45 fără cote de poziție urcă la v46 doar cu numărul; cu una, oricare ar fi forma ei, e refuzat cu motivul migrării.
-  assert.equal(document([], 45).schema, 46);
+  // Un v45 fără cote de poziție urcă (prin v46) până la versiunea curentă doar cu numărul; cu una, oricare ar fi forma ei, e
+  // refuzat cu motivul migrării v45 → v46.
+  assert.equal(document([], 45).schema, VERSIUNE_SCHEMA);
   assert.match(motivUsaV45([X]), /cota v45 px de pe foaia f are felul „pozitie”, pe care v46 îl folosește: nu e un document v45 valid/);
   assert.match(motivUsaV45([{ id: 'h', fel: 'orizontala', puncte: [{ x: 0, y: 0 }, { x: 10, y: 0 }], linie: { d: 5 } }, { ...Y, axa: 'z' }]), /cota v45 py .*nu e un document v45 valid/);
 });

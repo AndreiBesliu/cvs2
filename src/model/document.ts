@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 46;
+export const VERSIUNE_SCHEMA = 47;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -131,7 +131,11 @@ export type RetetaStrat = {
  * Un strat al unui relief (ADR 0310 §1): `dale` e amprenta hărții dalelor lui (ADR 0311 §6), cu octeții în afara documentului;
  * `reteta`, ce l-a făcut (un strat din formă, ADR 0325), dacă se poate reface.
  */
-export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: boolean; dale: string; reteta?: RetetaStrat; [cheie: string]: unknown };
+/**
+ * Un strat al reliefului. `conservativ` (documentul v47, ADR 0350, felia 20.1↑k): valorile sunt maximul suprafeței pe celulă
+ * (stratul făcut dintr-un model 3D), nu eșantioane în centrul celulei; CAM-ul le citește ca pe câmpul modelului.
+ */
+export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: boolean; dale: string; reteta?: RetetaStrat; conservativ?: true; [cheie: string]: unknown };
 /**
  * Relieful (ADR 0310 §1, ADR 0311 §1, documentul v28): o grilă de nx × ny celule pătrate de latura `celula` (mm), cu originea
  * în colțul stânga-jos, și straturile ei, de jos în sus. Matricea compusă a elementului e o similitudine.
@@ -646,7 +650,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 46; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 47; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

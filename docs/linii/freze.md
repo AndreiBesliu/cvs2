@@ -10,13 +10,50 @@ gata de unit pe 27.11 (`e5bdde83`, PR-ul #71), UNITĂ (`0d2a8c2c`); 16.A↑e-3 (
 16.A↑e-5 (buzunarul cu bila și cu toroidala, cu creasta pe fund) raportată gata de unit pe 27.11 (`106b4a51`, PR-ul #74);
 16.A↑e-6 (profilul pe o parte cu bila și cu toroidala, cu adâncimea cel puțin raza colțului) pe `wip/16.A-freze-e`, peste ea;
 ADR 0304 PROPUS pe 27.11 (profilul desenat), mers cu recomandările; 16.A↑f-1 (documentul v32, nucleul) și 16.A↑f-2 (canelura) UNITE
-în `main` pe 27.11 (`8906dedf`, din `36866d16`, PR-ul #74); 16.A↑f-3 (profilurile parametrice în proiect) raportată pe 27.11 (`0a1fd1a4`, PR-ul #78), unită de sesiunea principală din acel commit; 16.A↑f-4 (marginea profilată pe o parte) pe aceeași ramură, peste ea, UNITĂ; 16.A↑f-5 (silueta desenată în „Frezele mele”) pe `wip/16.A-freze-f5`, din `main` `09689d36` (PR-ul #83); 16.A↑g-1…g-3 (valorile pe material, calculatorul avansului; ADR 0305) pe `wip/16.A-freze-g`, unită în `47559857` (cu relieful, din `cb446b9d`); 16.A↑f-6 („Pune-o înapoi în bibliotecă” pentru o freză profilată, ca „Desenată”) pe `wip/16.A-freze-f6`, din `main` `2b8a572f`, la „continua cu recomandările” al owner-ului_
+în `main` pe 27.11 (`8906dedf`, din `36866d16`, PR-ul #74); 16.A↑f-3 (profilurile parametrice în proiect) raportată pe 27.11 (`0a1fd1a4`, PR-ul #78), unită de sesiunea principală din acel commit; 16.A↑f-4 (marginea profilată pe o parte) pe aceeași ramură, peste ea, UNITĂ; 16.A↑f-5 (silueta desenată în „Frezele mele”) pe `wip/16.A-freze-f5`, din `main` `09689d36` (PR-ul #83); 16.A↑g-1…g-3 (valorile pe material, calculatorul avansului; ADR 0305) pe `wip/16.A-freze-g`, unită în `47559857` (cu relieful, din `cb446b9d`); 16.A↑f-6 („Pune-o înapoi în bibliotecă” pentru o freză profilată, ca „Desenată”) pe `wip/16.A-freze-f6`, din `main` `2b8a572f`, la „continua cu recomandările” al owner-ului. **Predată pe 15.12, seara, liniei „3D” (frezele, relieful și „3D din modele”
+într-o singură linie, lucrată de sesiunea principală), la decizia owner-ului; vezi „Predarea”, mai jos.**_
 
 Pornită pe 23.11.2026, în sesiunea cloud a liniei, la cererea owner-ului: „Vreau sa pot crea freze l sau profiluri de freze in
 aplicatie si sa le salvez in cont”. Rândurile din prag: „Bibliotecă de freze cu geometrie reală (dreaptă, bilă, toroidală, V,
 gravare, profil, formă desenată)” și „Freze de profil desenate de utilizator; roundover cu offset față de interior”.
 
 ## Starea
+
+### Predarea (15.12, seara; linia trece în linia „3D”)
+
+Decizia owner-ului din 15.12, ~19:25, transmisă de sesiunea principală: liniile frezelor, reliefului și „3D din modele” devin
+o singură linie, „3D”, lucrată de sesiunea principală într-un worktree al ei. Linia frezelor trece acolo cu totul: biblioteca,
+laserul, calibrarea, feliile, urechile.
+
+- **Ramurile.** `wip/16.B-etapa16`, vârful `bbd5d882` (21.C↑j, j-2, j-3; PR-ul #221, ciornă), e în unirea 264 (`unire-1215q`,
+  `f0cda33c`; completul 49621142272 rula la predare). Pe ea nu mai împinge nimeni. `wip/16.B-predare` (din `bbd5d882`) are
+  doar nota aceasta. Celelalte ramuri ale liniei (`wip/16.A-*`, `wip/16.A-g4-material-foi`, `wip/3.Ax-escape`) sunt întregi
+  în `main` și se pot șterge (lista owner-ului).
+- **Necomis:** nimic. În scratchpad-ul sesiunii stau doar worktree-uri vechi, deja unite (`g4`, `m0`, `wt-baza`, `wt-c`), și
+  clona otrăvurilor: nu se predau.
+- **În lucru:** nimic.
+- **Felia următoare recomandată (fostul „punctul 5”, cerută de sesiunea principală după unire):** verificarea avertismentului
+  pieselor desprinse (11.3↑c) pe o felie, doar proba, fără program schimbat. Local, pe placa 21, avertismentul o prinde:
+  `calculeazaExportul(…).desprinse` are cupola (`e3/contur-3`) la inelele de 22, 26, 27 și 32. Proba: inelele acestea, cu
+  cupola cerută printre piesele desprinse, și martorul fără inel, fără nimic desprins. În ADR 0394, la felia aceea, cauza mai
+  largă, spusă de sesiunea principală: tot golul inelului se desprinde, la orice rază.
+- **După ea, la cuvântul owner-ului:** 16.A↑d (calibrarea frezelor, după placa 4). 17.D↑e (o formă anume pe alt strat al
+  laserului) nu se face (ADR 0390, întrebarea 6, a).
+- **Recomandările mele:**
+  1. O garanție geometrică („distanța nu trece niciodată de cea adevărată”) se scrie de la început cu intrările pe care ține
+     (aici: insule din linii) și cu o probă pe forma intrărilor (`felii.piese.test.ts`: contururile feliilor doar din linii).
+     Două runde de recenzie au găsit contraexemple exact la margine (insula lipită de latură, arcele cu goluri sub săgeată).
+  2. Orice comparație cu o rază sau cu o latură lângă ridicarea razei din `inRegiune` (`RIDICARE_RAZA`, 1e-9) primește o
+     marjă a ei, mult peste (aici `LIPIRE`, 1e-6), cu proba cazului lipit (δ = 0 și δ = 1e-12).
+  3. Felia 11.3↑c înaintea oricărei alte schimbări a urechilor feliei.
+  4. La un lot mare, recenzia independentă pe ADR-uri, câte un recenzent pe parte (a mers pe 14–15.12, cu limita API atinsă).
+- **Întrebări deschise la owner (cu recomandarea aplicată, unde e):**
+  - tăierea plăcii 21 (feliile, ocolirea, urechile tăiate la gol), întâi în aer; frezele scoase 11 mm (hotărât pe 12.12);
+  - mandrina, motorul și lungimea liberă a frezelor, măsurate pe mașina lui (până atunci, implicitele din Setări);
+  - tăierea plăcilor 10, 16, 17 (cu partea laserului și bucata cu felii) și 18;
+  - laserul: culorile citite în programul lui (negrul ACI 7 din DXF), umplerea în LightBurn (ADR 0391 §5), întrebările 1–5
+    și 7 din ADR 0391;
+  - 16.A↑d, calibrarea, după placa 4.
 
 ### Stare la 15.12 (pentru o sesiune nouă)
 
@@ -35,6 +72,7 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
   local, avertismentul o prinde (cupola din golul inelului, la orice rază a inelului).
 - **Gata pe ramură, la porți (15.12):** 21.C↑j-3, a doua rundă a recenziei (marginea insulei lipită de latură, tăiată la
   r + 1e-6; garanția calificată la insulele curbe, feliile au doar linii; „e pe o insulă?” pe benzi de y).
+- **Seara (15.12):** 21.C↑j, j-2 și j-3, citite de sesiunea principală fără o a treia rundă, sunt în unirea 264 (`bbd5d882`).
 - **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
   aer; mandrina, motorul și lungimea liberă, măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17
   și 18.
@@ -672,6 +710,19 @@ rand”), au intrat în `main` f-5 și g:
   mai puțin): mai lungă, iese din fișă pe telefon, în engleză, cu fontul de pe Linux. Doar `export.privire.spec.ts` din
   complet o prinde (16.B↑c a scăpat așa: „No crossings: the paths are cut over each other”). Un desen nou se probează și pe
   telefon, în engleză, înaintea raportului.
+
+- **Otrăvurile rulează într-o clonă separată** (`git clone` în scratchpad, adusă la zi cu `git fetch -q /home/user/cvs2 HEAD &&
+  git reset -q --hard FETCH_HEAD`), nu în paralel cu suita unitară întreagă (își fură procesorul și cad pe timp).
+- **Un push doar cu documente pornește doar rapidul PR-ului**, nu și pe cel de push: o buclă care așteaptă rapidul de push nu se
+  mai termină. Completul se pornește de mână: `gh api -X POST repos/AndreiBesliu/cvs2/actions/workflows/377395853/dispatches
+  -f ref=<ramura>`; jurnalul unui job: `gh api repos/AndreiBesliu/cvs2/actions/jobs/<id>/logs`.
+- **Jobul `oracol-export2d` poate cădea la `apt-get update`** (403 de la `packages.microsoft.com`): e al infrastructurii, nu al
+  codului; trece la rularea următoare.
+- **O probă a unui caz de margine trebuie să treacă prin ramura pe care o judecă:** zigzagul lui 21.C↑j-2 trecea întâi și pe
+  codul greșit, fiindcă urechea nu se tăia deloc (`taie` fals, rezultatul `null`); s-a adăugat insula adâncă și cererea că
+  urechea chiar e tăiată.
+- **`distSegmente` și `distPunctSegment` (`reliefFinisare.ts`) rămân pe `Math.hypot`:** o trecere pe `Math.sqrt` schimbă
+  ultimul bit, deci poate muta amprentele inelelor și ale plăcii 21; se face doar cu amprentele verificate înainte și după.
 
 Legat: [sesiunea principală](principala.md), [lecțiile comune](lectii.md), [„Toate opțiunile”](lectii.md#feedback-toate-optiunile),
 [„UI convențional”](lectii.md#feedback-ui-conventional).
