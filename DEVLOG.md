@@ -22341,3 +22341,13 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
   cele patru stări: pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru aceleași valori, aceiași octeți.
 - Probele întâi (unitare 5, din browser 3, căzute pe codul de dinainte); proba posturilor atelierelor alege din nou postul și
   unitățile. Otrăvurile `28.9a.py`: 18 / 18 (E04 scăpase; proba cere acum ca `$$`-ul ținut să ajungă la estimare).
+
+## 2026-12-15 — Linia exportului: 28.9↑b, Setări › Mașina mea (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același „Pornește Mașina mea” (ADR 0295, alegerea 5a). **Started:** 15.12, 21:24, după 28.9↑a. **Completed:**
+15.12, 21:40.
+
+- Secțiunea nouă din Setări, înaintea băncii de burghie, cu aceleași valori ca fereastra exportului și „Înapoi la implicit”;
+  nota din „Mașina și fișierul”. Posturile din Setări, dintr-o listă fără contracte, egală cu a exportului (probă).
+- Găsit pe drum: `CampNumar` din Setări nu citea semnul minus (decalajele băncii de burghie au margini negative); reparat.
+- Probele întâi; otrăvurile `28.9b.py`, 10 / 10. Pornirea, cu 50 de octeți sub `main`; totalul 1 193,6 / 1 200 kB.

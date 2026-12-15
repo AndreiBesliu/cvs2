@@ -45,8 +45,8 @@ funcția.
 - **Setări › Mașina mea**, secțiune nouă, înaintea băncii de burghie și a mandrinei: aceleași valori, cu marginile lor, și
   „Înapoi la implicite”. O schimbare de acolo o vede fereastra exportului la deschiderea următoare (și pe loc, dacă e
   deschisă).
-- În fereastra exportului, în „Mașina și fișierul”, o notă: valorile sunt ținute pentru toate proiectele, cu legătura spre
-  Setări.
+- În fereastra exportului, în „Mașina și fișierul”, o notă: valorile sunt ținute pentru toate proiectele, în acest browser, și
+  se găsesc și în Setări › Mașina mea (doar textul, fără un buton: fereastra exportului n-are drum spre Setări).
 
 ## Alegerile (recomandarea aplicată)
 
@@ -108,4 +108,21 @@ funcția.
 - Proba veche a posturilor atelierelor (`export.spec.ts`) presupunea fereastra uitând postul și unitățile: acum le alege din nou.
 - Otrăvurile `test/otravuri/28.9a.py`: 18 / 18. E04 (`$$`-ul care nu mai ajunge în cerere) scăpase: proba din browser cere
   acum, după reîncărcare, ca rezumatul să spună vitezele din setările lipite.
+
+## Implementarea 28.9↑b (15.12)
+
+- `SectiuneMasina` în `src/app/Setari.tsx`, a patra secțiune (`SECTIUNI_SETARI`: înaintea băncii și a mandrinei): postul (din
+  `POSTURI_MASINA`, o listă fără contracte, cu aceleași id-uri, nume și ordine ca `POSTURI_EXPORT`, ținute de o probă),
+  unitățile, originea, Z0, Z-ul sigur, parcarea (cu X și Y doar pentru un punct), supracursa și bifa ei, `$$`-ul, cu „Înapoi la
+  implicit” (oprit pe implicite, `eMasinaImplicita`). Schimbarea sculei rămâne doar în fereastra exportului (depinde de post și de
+  frezele programului): o notă o spune.
+- Numerele se scriu în „Mașina mea” cu `textNumar`, în forma limbii (în română, cu virgulă), ca fereastra să le arate cum le-a
+  scris omul.
+- `CampNumar` din Setări citea numerele fără semn, deși banca de burghie are decalajele cu margini negative: acum citește cu
+  semn când marginea de jos e negativă (parcarea, decalajul băncii). O greșeală mai veche, găsită de această felie.
+- Pornirea: numele bucății `masinaMea` intră în lista de preîncărcare a Setărilor (+35 de octeți față de 28.9↑a); față de
+  `main`, tot cu 50 de octeți mai puțin (116 621 / 116 671). Totalul 1 193,6 / 1 200 kB (+1,2).
+- Probele: `test/unit/masinaMea.test.ts` (lista posturilor față de export, implicitele câmp cu câmp; căzute întâi),
+  `test/e2e/masinaMea.setari.spec.ts` (Setări → fereastră → Setări, marginile, numărul negativ, „Înapoi la implicit”); probele
+  care numără secțiunile Setărilor știu de cea nouă. Otrăvurile `test/otravuri/28.9b.py`: 10 / 10.
 

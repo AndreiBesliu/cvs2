@@ -193,6 +193,10 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   (fereastra, timpul traseului prin `cuSetariMasina`). Pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru
   aceleași valori, aceiași octeți. Otrăvurile 18 / 18 (E04 scăpase: proba cere acum ca `$$`-ul ținut să ajungă la estimare).
   Felia a primit id-ul 28.9↑a: literele lui 28.8↑ s-au terminat. Urmează 28.9↑b (Setări › Mașina mea).
+- **15.12: 28.9↑b gata** (Setări › Mașina mea, ADR 0295 5a): aceleași valori în Setări, cu „Înapoi la implicit”; nota din
+  fereastra exportului; `CampNumar` citește acum semnul minus (și decalajul băncii). Otrăvurile 10 / 10. Totalul 1 193,6 / 1 200
+  kB. Din ADR 0295 rămân doar cele la cuvântul owner-ului: alegerile 1–5 (aplicate cu recomandarea), contul (3b), mașinile cu
+  nume (4b), `$$` citit de la controler (6a).
 
 ## Ce s-a găsit (23.11)
 
@@ -422,4 +426,5 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
 - **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
-  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a e gata (15.12), urmează 28.9↑b.
+  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a și 28.9↑b sunt gata (15.12); restul, la cuvântul
+  owner-ului (contul, mașinile cu nume, `$$` citit de la controler).
