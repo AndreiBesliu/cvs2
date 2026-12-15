@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, după-amiaza (unirile 257–258 din cloud): **măsura reliefului pe felie (21.C↑c-5) și zonele modelelor 3D pe
+  documentul v44 (20.1↑f, #187), unite în `main` și publicate pe test** (sesiunea principală). **Unirea 257** (linia
+  frezelor, PR-ul `AndreiBesliu/cvs2#220`, `1ea91483`, arborele lui `f0906134` plus registrul): pe o felie, panoul
+  „Suprafața, volumul și greutatea” măsoară fereastra feliei (aceeași `fereastraFelie` ca lucrarea); fără felie, aceleași
+  numere, octet cu octet. **Unirea 258** (linia modelelor, `a4894d12`, completul ramurii de unire 49552153496 verde):
+  **documentul e acum v44** (migrarea v43 → v44 doar pe număr, un v43 cu `zona` refuzat; oracolul documentului, corpusul de
+  aur, cu rândul v44 pe `fc25ec1`). Peste recenzia zonelor (#187) și reparația ei (20.1↑f-7), unirile lui `main` de la linie:
+  golul zonei citit din câmpul întreg, nu din fereastra feliei; lemnul urechilor (21.C↑i) măsurat pe liniile tăiate la zonă,
+  cu `fara` tăiat la aceleași bucăți. Pe test: `a4894d12`, proba de fum bună. **Un câmp nou al documentului ia de acum v45
+  (podeaua reliefului, #202), apoi v46 (cotele de poziție).** Linia modelelor pornește cititoarele formatelor vechi (3DS,
+  VRML, DXF 3D), cu recomandarea ei și cu bugetul de mărime: totalul e 1 179,2 / 1 200 kB.
 - 15.12.2026, după-amiaza (unirile 255–256 din cloud; decizia owner-ului): **urechea tăiată la golul dintre insule
   (21.C↑i, varianta b), pornită** („Fă și varianta b”, în sesiunea principală, la întrebarea „Faci și urechea tăiată la
   golul dintre insule?”). O face linia frezelor, după 21.C↑c-5 (măsura reliefului pe felie, în lucru). **Mișcă mașina:**
