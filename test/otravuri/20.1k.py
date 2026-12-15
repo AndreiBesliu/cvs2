@@ -21,7 +21,7 @@ o('K05', R, "straturi: [{ id: 's1', dale: s.amprenta, nume, mod: 'aduna', vizibi
 o('K06', R, "tip: 'relief', nx, ny, celula: f.celula,", "tip: 'relief', nx, ny, celula: f.celula * 2,", 'e2e', 'altă celulă decât a modelului')
 o('K07', R, "  if (c === null) return { ok: false, fel: 'lipsa' };", "  if (c === null) return { ok: false, fel: 'refuz' };", 'e2e', 'rețeaua lipsă spusă ca refuz')
 o('K08', R, "  await pastreazaStrat({ text: s.harta, amprenta: s.amprenta }, s.octeti);", "", 'e2e', 'stratul nepăstrat în baza reliefurilor')
-o('K09', P, "                  const a = onStraturi(r.forma, id);", "                  const a = { ok: true } as const;", 'e2e', 'forma nu ajunge în document')
+o('K09', P, "                  const a = onStraturi(r.forma, id);\n                  setDinModel(", "                  const a = { ok: true } as const;\n                  setDinModel(", 'e2e', 'forma nu ajunge în document')
 o('K10', P, "t('prop.model.relief.nume')", "t('prop.model.relief')", 'e2e', 'stratul cu alt nume')
 
 SETURI = {
