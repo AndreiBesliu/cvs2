@@ -22,6 +22,7 @@ import { problemeBanca, type BancaBurghie } from '../model/bancaBurghie.ts';
 import { planBanca, type GauraBanca } from './bancaPlan.ts';
 import { traseuBanca } from './bancaTraseu.ts';
 import { lungimeCuloar } from './culoarFelie.ts';
+import { urecheTaiata } from './urecheTaiata.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
@@ -998,7 +999,11 @@ export function programDinDocument(
           culoareOprite.add(i);
           avertismente.push(`${t.idLume}: pe o felie, culoarul unei urechi se oprește înainte de foaia întreagă (lângă altă insulă sau într-o fantă a piesei), deci urechea ține piesa de o fâșie înconjurată de pielea de la fund`);
         }
-        out.push(l > 0 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, raza, z } : { x: c.x, y: c.y, raza, z });
+        const ob: ObstacolRelief = l > 0 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, raza, z } : { x: c.x, y: c.y, raza, z };
+        // Cilindrul care intră pe altă insulă e tăiat la golul dintre ele (felia 21.C↑j, varianta b a lui 21.C↑i): pe insulă,
+        // degroșarea și finisarea lucrează ca fără urechi, afară de fâșia de lângă partea din gol.
+        const taiat = altele.length > 0 ? urecheTaiata(ob, altele) : null;
+        out.push(taiat ? { ...ob, taiat } : ob);
         // Discul urechii (cu culoarul) poate ajunge pe altă insulă (felia 21.C↑i): freza lucrează sub vârful lui până la raza ei,
         // iar urma ei încă o rază, deci punctele insulei la cel mult raza + 2 · banda de segment se măsoară.
         // Celelalte insule sunt regiunea par-impar a lui `altele` (ca la culoar): un inel e conturul lui de afară și golul lui,

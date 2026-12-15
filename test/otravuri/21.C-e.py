@@ -13,7 +13,8 @@ J = 'src/cam/job.ts'
 F = 'src/cam/feliiPiese.ts'
 
 o('E00', R, 'export function distSegmente(', 'const NEFOLOSIT_E = 1;\nexport function distSegmente(', 'u', 'martorul (trebuie să scape)')
-o('E01', R, 'distSegmente(u.x, u.y, u.x2 ?? u.x, u.y2 ?? u.y, ax, ay, bx, by)', 'distPunctSegment(u.x, u.y, ax, ay, bx, by)', 'u',
+# Ancorele lui E01 și E07, mutate în 21.C↑j (distanța e în `distantaUreche`; urechile întorc și întrebările lui 21.C↑i).
+o('E01', R, 'distSegmente(ux, uy, vx, vy, ax, ay, bx, by)', 'distPunctSegment(ux, uy, ax, ay, bx, by)', 'u',
   'doar cilindrul de la capăt, nu culoarul')
 o('E02', R, 'u.z - urcare(so.cota, w) + so.ridicare', 'u.z - urcare(so.cota, w)', 'u', 'degroșarea nu lasă adaosul peste ureche')
 o('E03', R, '    if (w <= R) m = Math.max(m, u.z', '    if (w <= R / 2) m = Math.max(m, u.z', 'u', 'urechea ocolită doar pe jumătate din raza frezei')
@@ -22,7 +23,7 @@ o('E04', R, 'const cota: Cota = obst.length === 0 ? cota0 :', 'const cota: Cota 
 o('E05', R, '    if (v > z[i]!) z[i] = v;', '    if (v > z[i]! + 1e9) z[i] = v;', 'u', 'cotele date (bazinul cotelor) nu știu de urechi')
 o('E06', R, '  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;\n', '', 'u',
   'un segment care trece peste culoar, judecat doar după capete')
-o('E07', J, '    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return [];', '    return [];', 'fp',
+o('E07', J, '    if (!f.reliefuri.some((r) => r.forma.felie !== undefined)) return { obstacole: [], intrebari };', '    return { obstacole: [], intrebari };', 'fp',
   'nicio ureche dată reliefului')
 # Ancorele lui E08 și E09, mutate în 21.C↑h (culoarul are acum lungimea `l`, din `lungimeCuloar`).
 o('E08', J, 'x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, ', '', 'p', 'cilindrul, fără culoarul spre foaie')

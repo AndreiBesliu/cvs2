@@ -161,6 +161,13 @@ test('„Deschide în Mașina”: după exportul G-code, Mașina se deschide cu 
 });
 
 test('Escape în Mașina închide formularul WiFi și nu schimbă fereastra; F1 deschide capitolul mașinii', async ({ page }) => {
+  // Ordinea rea, forțată (după completul roșu de pe 4582670b, 15.12): modulul editării vine cu întârziere, ca pe un runner
+  // lent. Fereastra Mașina și formularul WiFi nu au nevoie de el, dar F1 îl ascultă (`Editare.tsx`): o tastă apăsată înainte
+  // să vină se pierde, iar manualul nu se mai deschide. Proba așteaptă deci modulul înaintea lui F1, ca la 3.Bd.
+  await page.route(/\/assets\/Editare-[^/]+\.js$/, async (r) => {
+    await new Promise((ok) => setTimeout(ok, 2000));
+    await r.continue();
+  });
   await page.goto('/');
   await fila(page, 'masina').click();
   await page.locator('[data-masina="conecteaza-wifi"]').click();
@@ -176,6 +183,8 @@ test('Escape în Mașina închide formularul WiFi și nu schimbă fereastra; F1 
   await page.keyboard.press('Escape');
   await expect(fila(page, 'masina')).toHaveAttribute('aria-current', 'page');
   await expect(page.getByTestId('masina-conexiune')).toBeVisible();
+  // Modulul editării, venit (bara lui e montată și sub Mașina, acoperită): abia acum ascultă cineva F1.
+  await expect(page.locator('[data-editare="lipire"]')).toBeAttached({ timeout: 15_000 });
   await page.keyboard.press('F1');
   await expect(page.getByTestId('manual')).toBeVisible();
   await expect(page.getByTestId('manual-capitol').locator('h3')).toHaveText('Mașina');
