@@ -1088,6 +1088,33 @@ function v43v44(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v44 → v45 (felia 19.1↑l, ADR 0327; numărul v45, dat de sesiunea principală după v44 al zonelor): podeaua la planul zero
+ * schimbă doar numărul. Un v44 poate avea, ca necunoscut, câmpul `podea` în `finisare` sau în `degrosare`, pe care v45 îl
+ * folosește: un astfel de document nu e un v44 valid, iar migrarea îl refuză, ca să nu-l facă v45 pe tăcute.
+ */
+const DE_LA_PODEA = 44;
+function v44v45(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (!ob(o)) continue;
+      for (const camp of ['finisare', 'degrosare']) {
+        const v = o[camp];
+        if (ob(v) && Object.hasOwn(v, 'podea')) {
+          return {
+            ok: false,
+            motiv: `operația v${DE_LA_PODEA} ${String(o['id'])} din piesa ${String(p['id'])} are în ${camp} câmpul „podea”, pe care v${DE_LA_PODEA + 1} îl folosește: nu e un document v${DE_LA_PODEA} valid`,
+          };
+        }
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_PODEA + 1 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1147,5 +1174,6 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   41: v41v42,
   42: v42v43,
   43: v43v44,
+  44: v44v45,
 };
 

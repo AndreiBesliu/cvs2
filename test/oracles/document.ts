@@ -333,7 +333,7 @@ export const COLTURI_IMPLICITE_O = null;
 /** ADR 0032 §1: tipurile degajărilor, exact. */
 export const TIPURI_COLTURI_O: readonly TipColturiO[] = ['dog-bone', 't-bone'];
 /** Versiunea curentă a contractului documentului, după oracol. */
-export const SCHEMA_CURENTA_O = 44;
+export const SCHEMA_CURENTA_O = 45;
 
 export const PLAFOANE_O = {
   latura: 10_000,
@@ -2235,6 +2235,9 @@ export const CAMPURI_NOI_O: Readonly<Record<number, readonly string[]>> = {
   43: ['forma-3d:felie'],
   // ADR 0350, „Forma în document (20.1↑f-3)” (v44): câmpul `zona`, necunoscut la v43, e ciocnirea.
   44: ['zona'],
+  // ADR 0327 (v45): „un document marcat v44 care are deja `podea` în `finisare` sau în `degrosare` (un câmp necunoscut atunci)
+  // e refuzat, ca ciocnire”.
+  45: ['finisare.podea', 'degrosare.podea'],
 };
 
 /** Prefixul unui câmp nou de pe instanță în `CAMPURI_NOI_O` (v23); restul sunt căi pe operație. */
@@ -2722,6 +2725,14 @@ export function problemeOperatieO(op: Liber, versiune: number, unde: string): st
     else if (tip === 'textura') cu('textura', 'textura', [' lipsește: e cerut pe o textură']);
     if (tip === 'textura' && !are(op, 'pasLateral')) cu('pas-lateral', 'pasLateral', [' lipsește: e cerut pe o textură']);
   }
+  // ADR 0327 (v45): `podea` opțional în `finisare` și în `degrosare`, pe orice fel, doar `'plan-zero'`; potrivirea perechii
+  // (degroșarea și finisarea aceluiași relief) și adâncimea care rezultă sunt ale lucrării, nu ale ușii.
+  if (versiune >= SCHEMA_V45_O) {
+    for (const k of ['finisare', 'degrosare'] as const) {
+      const v = op[k];
+      if (esteObiect(v) && are(v, 'podea') && v['podea'] !== 'plan-zero') cu(k, k, [`.podea = ${arata(v['podea'])} nu e 'plan-zero'`]);
+    }
+  }
   return rez;
 }
 
@@ -2960,9 +2971,9 @@ export function verificaO(doc: unknown): string[] {
   return verificaPanaLaO(doc, SCHEMA_CURENTA_O);
 }
 
-/** Un document primit de ușa curentă, cum iese din ea: v44 (o copie; un v44 valid rămâne neschimbat). */
-export function ridicaO(doc: unknown): DocV44O {
-  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV44O;
+/** Un document primit de ușa curentă, cum iese din ea: v45 (o copie; un v45 valid rămâne neschimbat). */
+export function ridicaO(doc: unknown): DocV45O {
+  return ridicaPanaLaO(doc, SCHEMA_CURENTA_O) as DocV45O;
 }
 
 /**
@@ -4599,3 +4610,23 @@ export function ridicaV44O(doc: unknown): DocV44O { return ridicaPanaLaO(doc, SC
 export function usaCurentaV44O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V44_O); }
 export function migreazaV1V44O(v1: DocV1O): DocV44O { return ridicaPanaLaO(v1, SCHEMA_V44_O) as DocV44O; }
 export function migreazaV43V44O(v43: DocV43O): DocV44O { return ridicaPanaLaO(v43, SCHEMA_V44_O) as DocV44O; }
+
+// ---------------------------------------------------------------------------------------------------------------
+// v45 (ADR 0327, felia 19.1↑l): podeaua reliefului la planul zero. Scris din ADR:
+// - în `finisare` și în `degrosare`, câmpul opțional `podea`, doar `'plan-zero'`: podeaua operației e planul zero (cel mai
+//   adânc punct al reliefurilor ei, cel mult adâncimea scrisă), nu adâncimea scrisă; lipsa lui = adâncimea scrisă, ca înainte;
+// - ușa judecă doar valoarea; degroșarea și finisarea aceluiași relief cu podele diferite le refuză lucrarea;
+// - migrarea v44 → v45 schimbă doar numărul; un v44 care are deja `podea` într-unul din câmpuri e ciocnirea (`CAMPURI_NOI_O[45]`).
+
+export const SCHEMA_V45_O = 45;
+/** ADR 0327 (v45): singura valoare a lui `podea`. */
+export const PODEA_PLAN_ZERO_O = 'plan-zero';
+/** v45 (ADR 0327): ca v44; finisarea și degroșarea pot avea `podea: 'plan-zero'`. */
+export type DocV45O = Liber & { schema: 45; rev: number; piese: PiesaV22O[]; foi: FoaieO[] };
+
+export function verificaV45(doc: unknown): string[] { return verificaVnO(doc, SCHEMA_V45_O); }
+export function verificaPanaLaV45O(doc: unknown): string[] { return verificaPanaLaO(doc, SCHEMA_V45_O); }
+export function ridicaV45O(doc: unknown): DocV45O { return ridicaPanaLaO(doc, SCHEMA_V45_O) as DocV45O; }
+export function usaCurentaV45O(doc: unknown): 'migrari' | 'usa' { return usaCurentaPanaLaO(doc, SCHEMA_V45_O); }
+export function migreazaV1V45O(v1: DocV1O): DocV45O { return ridicaPanaLaO(v1, SCHEMA_V45_O) as DocV45O; }
+export function migreazaV44V45O(v44: DocV44O): DocV45O { return ridicaPanaLaO(v44, SCHEMA_V45_O) as DocV45O; }

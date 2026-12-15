@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { alege } from './ajutor-export.ts';
+import { alege, aleasa } from './ajutor-export.ts';
 import { importaRelief, rolRelief3d } from './ajutor-relief.ts';
 
 /**
@@ -56,7 +56,9 @@ test('desenele spun ce face lucrarea: pasul folosit al liniilor, trecerile pe Z,
   await alege(fin, 'relief-aliniat', 'nealiniate');
   await expect(desen(fin, 'linii')).toHaveAttribute('data-aliniate', 'false');
   await expect(desen(fin, 'linii')).toContainText('la cel mult 2,7 mm una de alta');
-  // Podeaua 5, pasul 2: fundurile la 2 și 4, ultima pe model.
+  // Podeaua 5, pasul 2: fundurile la 2 și 4, ultima pe model. Rolul pune podeaua la planul zero (felia 19.1↑l); aici, la
+  // adâncime (se scrie și pe degroșare, perechea ei).
+  await alege(fin, 'relief-podea', 'adancime');
   await fin.locator('[data-camp="relief-adancime"]').fill('5');
   await fin.locator('[data-camp="relief-pas"]').fill('2');
   await expect(desen(fin, 'podea').locator('[data-fund]')).toHaveCount(2);
@@ -86,5 +88,37 @@ test('desenele spun ce face lucrarea: pasul folosit al liniilor, trecerile pe Z,
   await expect(desen(deg, 'podea')).toContainText('2 treceri, la câte 2 mm; ultima pe model');
   await deg.locator('[data-camp="relief-adaos"]').fill('0');
   await expect(desen(deg, 'adaos')).toContainText('fără adaos: degroșarea merge până pe model');
+  await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('podeaua la planul zero (rolul „Relief 3D”): desenul și rândul nu dau un număr de treceri, ci „până la planul zero”', async ({ page }) => {
+  // Felia 19.1↑l-2 (recenzia lui 19.1↑l): planul zero se socotește la export, din relief, deci fereastra nu-l știe ca număr
+  // (ADR 0327). Adâncimea rămâne marginea de jos. La adâncime, desenul și rândul se întorc la treceri și la milimetri.
+  const { fin, deg, randFin, randDeg } = await deschide(page);
+  await randFin.locator('[data-nav]').click();
+  await expect(aleasa(fin, 'relief-podea')).toHaveValue('plan');
+  const adancime = await fin.locator('[data-camp="relief-adancime"]').inputValue();
+  for (const [fisa, rand] of [[fin, randFin], [deg, randDeg]] as const) {
+    await rand.locator('[data-nav]').click();
+    const d = desen(fisa, 'podea');
+    await expect(d.locator('[data-podea="plan-zero"]')).toHaveCount(1);
+    await expect(d.locator('[data-fund]')).toHaveCount(0);
+    // Podeaua se oprește la adâncime dacă relieful coboară mai jos (felia 19.1↑l-3): „cel mult la adâncime”.
+    await expect(d).toContainText('până la planul zero, cel mult la adâncime');
+    await expect(d).not.toContainText(/treceri, la câte/u);
+    // Cota adâncimii rămâne (marginea de jos), ca și cea a pasului.
+    await expect(d.locator('[data-cota="relief-adancime"]')).toContainText(`${adancime} mm`);
+    await expect(d.locator('[data-cota="relief-pas"]')).toHaveCount(1);
+    await expect(rand.locator('[data-parte="meta"]')).toContainText(`până la planul zero, cel mult la ${adancime} mm`);
+  }
+  // La adâncime: trecerile și milimetrii, pe amândouă (podeaua se scrie și pe perechea rândului).
+  await randFin.locator('[data-nav]').click();
+  await alege(fin, 'relief-podea', 'adancime');
+  await fin.locator('[data-camp="relief-adancime"]').fill('5');
+  await fin.locator('[data-camp="relief-pas"]').fill('2');
+  await expect(desen(fin, 'podea').locator('[data-podea="plan-zero"]')).toHaveCount(0);
+  await expect(desen(fin, 'podea')).toContainText('3 treceri, la câte 2 mm; ultima pe model');
+  await expect(randFin.locator('[data-parte="meta"]')).toContainText('5 mm');
+  await expect(randDeg.locator('[data-parte="meta"]')).not.toContainText('până la planul zero');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

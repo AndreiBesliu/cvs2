@@ -355,7 +355,7 @@ function randuriFoii(
     const e = dupaIdLume.get(`${inst}/${o.noduri[0] ?? ''}`);
     const baza = e ? descriere(e) : (piesa.nume ?? piesa.id);
     const s = o.scula, deg = o.tip === 'degrosare';
-    const fin: { readonly unghi?: number; readonly nealiniat?: true; readonly margine?: 'trece'; readonly planZero?: number } | undefined = deg ? o.degrosare : o.finisare;
+    const fin: { readonly unghi?: number; readonly nealiniat?: true; readonly margine?: 'trece'; readonly planZero?: number; readonly podea?: unknown } | undefined = deg ? o.degrosare : o.finisare;
     const perechi = piesa.operatii.filter((x) => peRelief(x) && x !== o && x.noduri.some((n) => o.noduri.includes(n))).map((x) => `${piesa.id}/${x.id}`);
     const celula = e && (e.forma.tip === 'relief' || e.forma.tip === 'model') ? e.forma.celula * Math.sqrt(Math.abs(e.matrice.a * e.matrice.d - e.matrice.b * e.matrice.c)) : undefined;
     // Straturile ascunse ale reliefurilor operației (ADR 0320): nu se taie, iar fișa o spune.
@@ -380,6 +380,7 @@ function randuriFoii(
       },
       pasLateral: o.pasLateral ?? 0, unghi: fin?.unghi ?? 0, aliniat: fin?.nealiniat !== true,
       margine: fin?.margine === 'trece' ? 'trece' : 'perete', ...(fin?.planZero !== undefined ? { planZero: fin.planZero } : {}),
+      ...(fin?.podea === 'plan-zero' ? { podeaPlanZero: true as const } : {}),
       adancime: o.adancime, pas: o.pas,
     };
   }));

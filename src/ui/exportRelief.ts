@@ -47,8 +47,10 @@ export type FinisareExport = {
   readonly margine: 'perete' | 'trece';
   /** Planul zero, în mm sub fața plăcii; lipsă = vârful reliefului la fața plăcii. */
   readonly planZero?: number;
-  /** Podeaua: adâncimea cea mai mare la care coboară finisarea. */
+  /** Podeaua: adâncimea cea mai mare la care coboară finisarea (cu `podeaPlanZero`, doar marginea de jos). */
   readonly adancime: number;
+  /** Podeaua la planul zero (felia 19.1↑l): lucrarea o socotește din relief, cel mult `adancime`; lipsă = la adâncime. */
+  readonly podeaPlanZero?: true;
   readonly pas: number;
   /**
    * Câte straturi ascunse au reliefurile operației în instanța ei (ADR 0320, felia 18.1↑j): nu intră în compus, deci nici în
@@ -84,6 +86,8 @@ export type RandRelief = {
   /** Unde stă relieful pe Z: vârful la fața plăcii sau planul zero la `planZero` mm sub ea. */
   readonly z: 'varf' | 'plan';
   readonly planZero: string;
+  /** Unde se oprește freza în jos (felia 19.1↑l): la planul zero (din relief) sau la adâncimea scrisă. */
+  readonly podea: 'plan' | 'adancime';
   readonly adancime: string; readonly pas: string;
   /**
    * Freza din „Frezele mele” a rândului (felia 18.1↑d-5, ADR 0316): originea ei, ca la celelalte rânduri; `null` = scrisă de
@@ -100,7 +104,8 @@ export function randRelief(f: FinisareExport, text: (x: number) => string): Rand
     unghiV: text(s.forma === 'v' ? s.unghi ?? UNGHI_V_IMPLICIT : UNGHI_V_IMPLICIT), varfV: text(s.forma === 'v' ? s.varf ?? 0 : 0),
     razaColt: text(s.forma === 'toroidala' ? s.razaColt ?? RAZA_COLT_IMPLICITA : RAZA_COLT_IMPLICITA),
     pasLateral: text(f.pasLateral), adaos: text(f.adaos ?? ADAOS_IMPLICIT), unghi: text(f.unghi), aliniat: f.aliniat, margine: f.margine,
-    z: f.planZero === undefined ? 'varf' : 'plan', planZero: text(f.planZero ?? 0), adancime: text(f.adancime), pas: text(f.pas),
+    z: f.planZero === undefined ? 'varf' : 'plan', planZero: text(f.planZero ?? 0), podea: f.podeaPlanZero ? 'plan' : 'adancime',
+    adancime: text(f.adancime), pas: text(f.pas),
     origineScula: f.scula.origine ?? null,
   };
 }
@@ -165,7 +170,7 @@ export function valoriRelief(r: RandRelief): ValoriRelief | null {
   }
   return {
     fel: r.fel, scula: { numar, diametru, forma, origine: r.origineScula }, pasLateral, adaos, unghi, aliniat: r.fel === 'degrosare' || r.aliniat,
-    margine: r.margine, planZero, adancime, pas,
+    margine: r.margine, planZero, podea: r.podea === 'plan' ? 'plan-zero' : null, adancime, pas,
   };
 }
 
@@ -313,7 +318,8 @@ export function cuFrezaPusaInapoiRelief(
 }
 
 /**
- * Rândurile cu schimbarea `p` pe rândul `cheie`; marginea și planul zero (cu felul lui) se scriu și pe perechile lui (operațiile
+ * Rândurile cu schimbarea `p` pe rândul `cheie`; marginea, planul zero (cu felul lui) și podeaua (felia 19.1↑l) se scriu și pe
+ * perechile lui (operațiile
  * reliefului aceleiași instanțe, pe un relief comun), ca în panou. Un rând necunoscut lasă rândurile cum sunt.
  */
 export function cuPerechile(
@@ -324,7 +330,7 @@ export function cuPerechile(
   const rez: Record<string, RandRelief> = { ...randuri, [cheie]: { ...r, ...p } };
   const comun: Partial<RandRelief> = {
     ...(p.margine !== undefined ? { margine: p.margine } : {}), ...(p.z !== undefined ? { z: p.z } : {}),
-    ...(p.planZero !== undefined ? { planZero: p.planZero } : {}),
+    ...(p.planZero !== undefined ? { planZero: p.planZero } : {}), ...(p.podea !== undefined ? { podea: p.podea } : {}),
   };
   if (Object.keys(comun).length > 0) {
     for (const k of perechi.get(cheie) ?? []) {

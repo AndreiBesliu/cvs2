@@ -27,8 +27,10 @@ test('rândul ca text, din valorile documentului (cu virgula în română)', () 
   const r = randRelief(fin, ro);
   assert.deepEqual(r, {
     fel: 'finisare', numarScula: '2', diametruScula: '6', formaScula: 'bila', unghiV: '60', varfV: '0', razaColt: '1', pasLateral: '0,6', adaos: '0,5',
-    unghi: '0', aliniat: true, margine: 'perete', z: 'varf', planZero: '0', adancime: '18', pas: '3', origineScula: null,
+    unghi: '0', aliniat: true, margine: 'perete', z: 'varf', planZero: '0', podea: 'adancime', adancime: '18', pas: '3', origineScula: null,
   });
+  // Podeaua la planul zero (felia 19.1↑l): din document, pe rând.
+  assert.equal(randRelief({ ...fin, podeaPlanZero: true }, ro).podea, 'plan');
   const d = randRelief(deg, ro);
   assert.equal(d.fel, 'degrosare');
   assert.equal(d.adaos, '0,5');
@@ -45,8 +47,9 @@ test('valorile citite din text (oricare separator) și câmpurile greșite: marg
   const r = randRelief(fin, ro);
   assert.deepEqual(valoriRelief(r), {
     fel: 'finisare', scula: { numar: 2, diametru: 6, forma: { tip: 'bila' }, origine: null }, pasLateral: 0.6, adaos: 0.5, unghi: 0, aliniat: true,
-    margine: 'perete', planZero: null, adancime: 18, pas: 3,
+    margine: 'perete', planZero: null, podea: null, adancime: 18, pas: 3,
   });
+  assert.equal(valoriRelief({ ...r, podea: 'plan' })!.podea, 'plan-zero');
   assert.deepEqual(campuriReliefGresite(r), []);
   const rau = (p: Partial<RandRelief>): readonly string[] => campuriReliefGresite({ ...r, ...p });
   assert.deepEqual(rau({ numarScula: '0' }), ['scula']);
@@ -93,6 +96,9 @@ test('marginea și planul zero se scriu și pe perechea rândului (aceeași regu
   assert.equal(b['p/f']!.z, 'varf');
   const c = cuPerechile(p, perechi, 'p/d', { z: 'plan', planZero: '4' });
   assert.deepEqual([c['p/f']!.z, c['p/f']!.planZero], ['plan', '4']);
+  // Podeaua (felia 19.1↑l), ca marginea: și pe pereche; pe alt relief, nu.
+  const e = cuPerechile(p, perechi, 'p/f', { podea: 'plan' });
+  assert.deepEqual([e['p/f']!.podea, e['p/d']!.podea, e['q/f']!.podea], ['plan', 'plan', 'adancime']);
   // Un rând necunoscut: nimic nu se schimbă.
   assert.equal(cuPerechile(p, perechi, 'x/y', { margine: 'trece' }), p);
 });
@@ -123,6 +129,7 @@ const finDin = (o: Operatie): FinisareExport => ({
   pasLateral: o.pasLateral!, unghi: (o.tip === 'degrosare' ? o.degrosare : o.finisare)!.unghi,
   aliniat: o.finisare?.nealiniat !== true, margine: (o.tip === 'degrosare' ? o.degrosare : o.finisare)!.margine === 'trece' ? 'trece' : 'perete',
   ...((o.tip === 'degrosare' ? o.degrosare : o.finisare)!.planZero !== undefined ? { planZero: (o.tip === 'degrosare' ? o.degrosare : o.finisare)!.planZero! } : {}),
+  ...((o.tip === 'degrosare' ? o.degrosare : o.finisare)!['podea'] === 'plan-zero' ? { podeaPlanZero: true as const } : {}),
   adancime: o.adancime, pas: o.pas,
 });
 const scrie = (o: Operatie, p: Partial<RandRelief> = {}): Operatie => {
@@ -152,6 +159,20 @@ test('Exportă scrie valorile schimbate: pasul lateral, adâncimea, pasul, unghi
   assert.deepEqual(m.finisare, { unghi: 45 });
   const d = scrie(opDeg, { adaos: '0.3', margine: 'perete', z: 'varf', unghi: '0' });
   assert.deepEqual(d.degrosare, { adaos: 0.3, unghi: 0 });
+});
+
+test('podeaua (felia 19.1↑l): Exportă o scrie doar schimbată, pe finisare și pe degroșare; fără schimbare, aceeași operație, la octet', () => {
+  const pz = scrie(opFin, { podea: 'plan' });
+  assert.deepEqual(pz.finisare, { ...opFin.finisare, podea: 'plan-zero' });
+  assert.equal(pz.adancime, opFin.adancime);
+  const inapoi = scrie(pz, { podea: 'adancime' });
+  assert.deepEqual(inapoi.finisare, opFin.finisare);
+  // O operație cu podeaua la planul zero, fără nicio schimbare pe rând: aceeași, la octet.
+  const cuPz = { ...opFin, finisare: { ...opFin.finisare!, podea: 'plan-zero' } } as Operatie;
+  assert.equal(JSON.stringify(scrie(cuPz)), JSON.stringify(cuPz));
+  // Nicio schimbare: chiar operația primită (nimic de scris în document).
+  assert.equal(scrie(cuPz), cuPz);
+  assert.deepEqual(scrie(opDeg, { podea: 'plan' }).degrosare, { ...opDeg.degrosare, podea: 'plan-zero' });
 });
 
 test('freza: alt T o păstrează; alt diametru sau altă formă o face scrisă de mână (fără originea, valorile de lucru și tăișul)', () => {

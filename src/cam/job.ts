@@ -10,7 +10,7 @@ import { razaColtului } from '../model/creasta.ts';
 import { ordineTaieturi, valoriVcarve, type Taietura } from '../model/lume.ts';
 import { degrosariFoaie, finisariFoaie, finisariInainteaDegrosarii, nepotrivireDegrosare, ordinePasi, type FinisareFoaie } from '../model/finisare.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
-import { reliefElement } from './reliefElement.ts';
+import { MOTIV_PODEA_LA_FATA, podeaOperatiei, reliefElement } from './reliefElement.ts';
 import { cuNivelulDinJur, zonaOperatiei, type GrilaZona } from './zonaOperatie.ts';
 import {
   degrosareRelief, finisareRelief, frezaFinisareDin, planDegrosare, planFinisare,
@@ -238,7 +238,7 @@ function parametriRelief(
   const felul = o.tip === 'degrosare' ? 'degroșarea' : 'finisarea';
   if (!fin) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are valorile ei` };
   if (o.pasLateral === undefined) return { ok: false, motiv: `${f.piesa}/${o.id}: ${felul} n-are pasul lateral` };
-  const reliefuri: ReliefCam[] = [], grile: GrilaZona[] = [];
+  const reliefuri: ReliefCam[] = [], grile: GrilaZona[] = [], planuri: { z: ArrayLike<number>; dz: number }[] = [];
   for (const r of f.reliefuri) {
     // Grila elementului (relieful sau modelul 3D), aceeași cu a feliilor laserului (`reliefElement.ts`).
     const g = reliefElement(r, fin.planZero, resurse);
@@ -247,14 +247,18 @@ function parametriRelief(
     cuNivelulDinJur(g, o.zona?.inJur, o.zona?.nivel);
     reliefuri.push(g.r);
     grile.push(g);
+    planuri.push({ z: g.r.z, dz: g.dz });
   }
   const zo = zonaOperatiei(f, grile);
   if (!zo.ok) return zo;
+  // Podeaua (felia 19.1↑l): la planul zero, din grile (după nivelul din jur al zonei), dacă operația o cere; altfel adâncimea ei.
+  const adancime = podeaOperatiei(o, planuri);
+  if (adancime === null) return { ok: false, motiv: `${f.piesa}/${o.id}: ${MOTIV_PODEA_LA_FATA}` };
   const D = o.scula.diametru;
   const rv = regimFrezei(o.scula, regim);
   const comune = {
     reliefuri, unghi: fin.unghi, margine: fin.margine === 'trece' ? 'trece' as const : 'perete' as const,
-    pasLateral: o.pasLateral, pas: o.pas, adancime: o.adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
+    pasLateral: o.pasLateral, pas: o.pas, adancime, zSigur: regim.zSigur, avans: rv.avans, avansPlonjare: rv.avansPlonjare,
     ...(zo.zona ? { zona: zo.zona } : {}),
     ...(obstacole.length > 0 ? { obstacole } : {}),
     ...(masura.length > 0 ? { masuraUrechi: masura } : {}),
@@ -282,12 +286,13 @@ export type CoteRelief = ReadonlyMap<string, readonly Float64Array[]>;
 function programRelief(
   f: FinisareFoaie, resurse: ResurseRelief | undefined, regim: Regim, cote?: readonly Float64Array[], obstacole: readonly ObstacolRelief[] = [],
   masura: readonly PuncteMasura[] = [],
-): ReturnType<typeof finisareRelief> {
+): (ReturnType<typeof finisareRelief> & { readonly ok: false }) | (ReturnType<typeof finisareRelief> & { readonly ok: true; readonly adancime: number }) {
   const pr = parametriRelief(f, resurse, regim, obstacole, masura);
   if (!pr.ok) return pr;
   const cu = cote ? { cote } : {};
   const r = pr.fel === 'degrosare' ? degrosareRelief({ ...pr.p, ...cu }) : finisareRelief({ ...pr.p, ...cu });
-  return r.ok ? r : { ok: false, motiv: `${f.reliefuri[0]?.idLume ?? `${f.piesa}/${f.operatie.id}`}: ${r.motiv}` };
+  // Adâncimea folosită (podeaua, felia 19.1↑l), pentru eticheta programului.
+  return r.ok ? { ...r, adancime: pr.p.adancime } : { ok: false, motiv: `${f.reliefuri[0]?.idLume ?? `${f.piesa}/${f.operatie.id}`}: ${r.motiv}` };
 }
 
 /**
@@ -1044,11 +1049,16 @@ export function programDinDocument(
       monteaza(f.operatie.scula);
       const id = f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`;
       const pasL = Math.round(r.pasLateral * 1e4) / 1e4;
+      // Cu podeaua la planul zero (felia 19.1↑l), podeaua e socotită din dale, cu multe zecimale: eticheta o scrie rotunjită la
+      // 1e-4, ca pasul lateral, deci cât una scrisă de om. Fără câmp, adâncimea scrisă, neatinsă (felia 19.1↑l-3): programul de
+      // până acum, octet cu octet. Doar comentariul; mișcările rămân aceleași.
+      const laPlanZero = (f.operatie.tip === 'degrosare' ? f.operatie.degrosare : f.operatie.finisare)?.podea === 'plan-zero';
+      const ad = laPlanZero ? Math.round(r.adancime * 1e4) / 1e4 : f.operatie.adancime;
       miscari.push({
         tip: 'eticheta',
         text: f.operatie.tip === 'degrosare'
-          ? `${id}: degroșarea reliefului, ${f.operatie.adancime} mm, adaosul ${f.operatie.degrosare?.adaos ?? 0} mm, pasul lateral ${pasL} mm`
-          : `${id}: finisarea reliefului, ${f.operatie.adancime} mm, pasul lateral ${pasL} mm`,
+          ? `${id}: degroșarea reliefului, ${ad} mm, adaosul ${f.operatie.degrosare?.adaos ?? 0} mm, pasul lateral ${pasL} mm`
+          : `${id}: finisarea reliefului, ${ad} mm, pasul lateral ${pasL} mm`,
         element: id, operatie: `${f.piesa}/${f.operatie.id}`,
       });
       for (const m of r.miscari) miscari.push(m);

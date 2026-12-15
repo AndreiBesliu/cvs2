@@ -20,7 +20,7 @@ const dreptunghi = (id: string): unknown => ({ tip: 'element', id, forma: { tip:
 
 function doc(copii: readonly unknown[], operatii: readonly unknown[] = []): Document {
   const r = incarca({
-    schema: 44, rev: 0,
+    schema: 45, rev: 0,
     piese: [{ id: 'p', radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [...copii] }, operatii: [...operatii] }],
     foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   });
@@ -46,7 +46,8 @@ test('operațiile rolului: o finisare pe toate reliefurile, cu bila, 10 % pas la
   assert.deepEqual(o.scula.forma, { tip: 'bila' });
   assert.equal(o.scula.diametru, 6);
   assert.equal(o.pasLateral, 0.6);
-  assert.deepEqual(o.finisare, { unghi: 0 });
+  // Podeaua la planul zero (felia 19.1↑l, placa 19, răspunsul „a”); adâncimea rămâne foaia, marginea de jos.
+  assert.deepEqual(o.finisare, { unghi: 0, podea: 'plan-zero' });
   assert.equal(o.adancime, 18);
   assert.equal(o.latura, 'pe-linie');
   assert.ok(operatieInMargini(o));

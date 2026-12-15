@@ -555,3 +555,23 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
 - **12.12: placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Placa o pune deja așa. Schimbarea
   implicitului rolului în aplicație e o felie separată, nepornită: schimbă programele unui rol pus din nou (nu pe ale plăcii, care
   își scrie podeaua), deci vine cu oracolul și cu proba „octet cu octet” pe documentele care își au podeaua scrisă.
+- **12.12: 19.1↑l gata pe ramura `wip/19.1l-podea`** (din `main` `4e364a3e`, PR-ul `#202`; ADR 0327, la „a, a” al
+  owner-ului pentru placa 19 și „mergi pe (a)” al sesiunii principale): podeaua rolului „Relief 3D” la planul zero. Câmpul
+  `podea: 'plan-zero'` în `finisare` și `degrosare`, podeaua socotită în lucrare (`podeaOperatiei`, `src/cam/reliefElement.ts`),
+  rolul care o pune, „Podeaua” în panou și în fereastra exportului, perechea refuzată cu podele diferite. **Documentul v43 pe
+  ramură, numărul rezervat la unire v47** (renumerotat după celelalte, fără migrări goale). Mișcă mașina: intră după recenzie.
+  - **Rolul nu poate ști cât de adânc e relieful:** adâncimea vine din dale, pe care le citește lucrarea. De aceea câmpul spune
+    „unde”, iar lucrarea socotește „cât”, cu `adancime` ca margine de jos.
+  - **Feliile laserului nu au nevoie de podea:** se opresc oricum la cel mai jos punct al reliefului (otrava L11, echivalentă,
+    scoasă cu legarea ei).
+  - **O probă „octet cu octet” se face pe documentele care își scriu podeaua:** placa 19 cu 18 + podea dă aurul făcut cu 6.
+
+- **15.12: 19.1↑l-4, podeaua pe v45** (după zonele, v44, din `main` `a4894d12`; ADR 0327, „Unirea pe v45”). Migrarea v44 → v45,
+  oracolul și cazurile pe hârtie pe v45, proba `document.v45.oracol.test.ts`, corpusul de aur cu v45 (`ISTORIE`: v45 la
+  `3c59ce3`, commit-ul unirii, fiindcă `--istorie` ia sursele versiunii din git).
+  - **Probele care țin versiunea curentă se scot din diferența lui `main`:** liniile pe care unirea anterioară le-a mutat
+    doar 43 → 44 (`git diff -U0 <main dinainte> <main> -- test`) sunt chiar cele de mutat 44 → 45. Listele scrise de mână
+    (`vNPentruApp`, ternarele `PE_V44 ? ridicaPanaLaO(…)`, lanțurile `migreazaV43V44O(…)`) nu cad la tipuri: le arată doar
+    suita întreagă (`(a5)`, `(a6)` din `document.oracol.test.ts` au căzut așa, cu fișierele țintite verzi).
+  - **Podeaua se socotește după nivelul din jur al zonei**, deci o zonă cu nivel mai jos decât planul zero coboară podeaua
+    (cel mult `adancime`).

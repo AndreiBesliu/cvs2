@@ -442,8 +442,10 @@ export function operatieReliefDinDialog(o: Operatie, v: ValoriRelief): Operatie 
   if (r.adancime !== v.adancime) r = { ...r, adancime: v.adancime };
   if (r.pas !== v.pas) r = { ...r, pas: v.pas };
   const c = deg ? o.degrosare : o.finisare;
-  const comun: { margine?: 'trece' | null; planZero?: number | null; unghi?: number } = {};
+  const comun: { margine?: 'trece' | null; planZero?: number | null; unghi?: number; podea?: 'plan-zero' | null } = {};
   if (c?.unghi !== v.unghi) comun.unghi = v.unghi;
+  // Podeaua (felia 19.1↑l): scrisă doar când s-a schimbat.
+  if ((c?.['podea'] === 'plan-zero') !== (v.podea === 'plan-zero')) comun.podea = v.podea;
   if ((c?.margine === 'trece') !== (v.margine === 'trece')) comun.margine = v.margine === 'trece' ? 'trece' : null;
   if ((c?.planZero ?? null) !== v.planZero) comun.planZero = v.planZero;
   if (deg) {

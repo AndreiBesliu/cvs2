@@ -1299,7 +1299,12 @@ model; nu coboară niciodată sub suprafața reliefului și nici sub **adâncime
 - **Marginea reliefului**: **peretele rămâne** (în afara reliefului e fața plăcii, deci freza nu taie acolo) sau **freza
   trece de margine** (iese cu raza ei, iar în afară coboară până la podea);
 - **Relieful pe Z**: **vârful la fața plăcii** (implicit) sau **planul zero sub față**, la adâncimea scrisă; ce ar ieși
-  deasupra feței se taie la față, iar exportul o spune.
+  deasupra feței se taie la față, iar exportul o spune;
+- **Podeaua**: **la planul zero** (implicit pentru un rol pus acum) sau **la adâncimea tăierii**. La planul zero, exportul
+  socotește podeaua din relief: planul zero, dar niciodată mai sus de cel mai jos punct al reliefului (o groapă sub planul zero
+  se taie întreagă). Așa, cu **freza trece de margine**, freza nu coboară la colțurile reliefului mai jos de planul zero.
+  Adâncimea din secțiunea Tăierea rămâne marginea de jos: freza nu coboară niciodată sub ea. Un relief plat, la fața plăcii,
+  n-are ce tăia la planul zero, iar exportul îl refuză, cu motivul.
 
 **Degroșarea:** rolul **Relief 3D (degroșare și finisare)** pune pe piesa reliefului două operații: întâi degroșarea, apoi
 finisarea (cu câmpurile de mai sus). Degroșarea scoate cea mai mare parte a lemnului cu o freză plată, în treceri de cel mult
@@ -1311,7 +1316,7 @@ adaosului. Câmpurile ei:
   puțin mai mult pe verticală;
 - **Unghiul liniilor degroșării** (0° … 180°).
 
-**Marginea reliefului** și **Relieful pe Z** sunt comune celor două operații: le schimbi o dată, pentru amândouă. Unde freza
+**Marginea reliefului**, **Relieful pe Z** și **Podeaua** sunt comune celor două operații: le schimbi o dată, pentru amândouă. Unde freza
 plată nu încape (o vale mai îngustă decât ea), degroșarea lasă lemnul, iar finisarea îl scoate în trecerile ei.
 
 **Zona** taie doar o parte din relief sau din model, pe degroșare și pe finisare deodată:
@@ -1334,8 +1339,8 @@ Degroșarea și finisarea se fac înaintea tăieturilor pe contur, fiecare cu fr
 mea**, dacă muți finisarea înaintea degroșării aceluiași relief, exportul o spune printre avertismente: programul e bun, dar
 finisarea scoate tot lemnul cu freza ei, iar degroșarea taie aproape doar aer. În fereastra **Exportă G-code**, fiecare are rândul ei, la locul
 ei în ordinea tăierii, cu o fișă în care le schimbi și acolo: freza (numărul, diametrul, forma; degroșarea, doar plată),
-liniile (pasul lateral, unghiul, prin centrele celulelor sau nealiniate), adaosul la degroșare, marginea și înălțimea, adâncimea
-și pasul pe trecere. Fișa spune pasul folosit (cu liniile prin centrele celulelor, rotunjit în jos la celule întregi) și, la
+liniile (pasul lateral, unghiul, prin centrele celulelor sau nealiniate), adaosul la degroșare, marginea și înălțimea, podeaua
+(la planul zero sau la adâncime), adâncimea și pasul pe trecere. Fișa spune pasul folosit (cu liniile prin centrele celulelor, rotunjit în jos la celule întregi) și, la
 finisare, creasta pe un plan. Marginea și înălțimea, schimbate pe un rând, se schimbă și pe celălalt rând al aceluiași relief;
 **Exportă** scrie valorile în proiect, iar secțiunea Tăierea le arată apoi. Freza o poți lua și **Din frezele mele**: la
 finisare, o plată, o freză în V, o bilă sau o toroidală (cu raza colțului ei); la degroșare, doar o plată. Aleasă, freza își aduce numărul (cât e liber), diametrul,

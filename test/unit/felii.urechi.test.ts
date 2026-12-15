@@ -41,7 +41,7 @@ async function reliefPe(v: Float64Array, nx: number, ny: number, deg: Liber, gro
   const st = await stratDinGrila(v, nx, ny);
   const forma = { tip: 'relief', nx, ny, celula: CM, straturi: [{ id: 's', mod: 'aduna', vizibil: true, dale: st.amprenta }] };
   const r = incarca({
-    schema: 44, rev: 0,
+    schema: 45, rev: 0,
     piese: [{
       id: 'p', nume: 'Relief', operatii: operatii(deg),
       radacina: { tip: 'grup', id: 'g', matrice: { ...I }, copii: [{ tip: 'element', id: 'm', forma, matrice: { ...I } }] },

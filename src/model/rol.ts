@@ -410,9 +410,10 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
   const extra = profil(vechi) && profil(rol) ? { urechi, rampa, intrari, colturi } : { urechi: null, rampa: null, intrari: null, colturi: null };
   const pasLateral = tipVechi === 'buzunar' && pasVechi !== undefined && pasVechi <= scula.diametru / 2 ? pasVechi : pasLateralImplicit(scula.diametru);
   // Finisarea (ADR 0312): valorile ei de dinainte, dacă era deja una; altfel liniile la 0°, pasul lateral 10 % din freză și
-  // podeaua cât placa (sub ea nu se coboară; relieful își spune adâncimea în lucrare).
+  // podeaua la planul zero (felia 19.1↑l; placa 19, răspunsul „a”), socotită în lucrare din relief, cu adâncimea cât placa
+  // ca margine de jos (sub ea nu se coboară).
   const fin = rol === 'finisare' ? {
-    finisare: finVechi ? structuredClone(finVechi) : { unghi: 0 },
+    finisare: finVechi ? structuredClone(finVechi) : { unghi: 0, podea: 'plan-zero' as const },
     pasLateral: tipVechi === 'finisare' && pasVechi !== undefined && pasVechi <= scula.diametru ? pasVechi : pasLateralFinisare(scula.diametru),
   } : null;
   const adancimeRol = fin ? (tipVechi === 'finisare' ? adancime : doc.foi[0]?.stoc.grosime ?? adancime) : adancime;
@@ -451,8 +452,8 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
 /**
  * Operațiile rolului „Relief 3D” (ADR 0313 §6): finisarea, ca la rolul ei (din finisarea piesei, dacă are una), și înaintea
  * ei degroșarea: a piesei, dacă are una, cu valorile ei, altfel freza plată cu diametrul finisării, pasul lateral 40 % din ea,
- * adaosul 0,5 mm, liniile la 0°, adâncimea și pasul finisării. Marginea și planul zero ale degroșării sunt mereu ale
- * finisării (lucrarea le cere potrivite). Numărul T al frezei plate nu ia numărul bilei finisării.
+ * adaosul 0,5 mm, liniile la 0°, adâncimea și pasul finisării. Marginea, planul zero și podeaua (felia 19.1↑l) ale
+ * degroșării sunt mereu ale finisării (lucrarea le cere potrivite). Numărul T al frezei plate nu ia numărul bilei finisării.
  */
 function operatiiRelief3d(doc: Document, p: Piesa, g: readonly Grupa[]): Operatie[] | null {
   const degVeche = p.operatii.find((o) => o.tip === 'degrosare');
@@ -468,9 +469,11 @@ function operatiiRelief3d(doc: Document, p: Piesa, g: readonly Grupa[]): Operati
   const scula = { ...plata, numar: numarPrintre(luate, plata.numar === 0 ? { ...plata, numar: primulLiber(luate) } : plata) };
   const vf = fin.finisare;
   const valori: Record<string, unknown> = degVeche?.degrosare ? structuredClone(degVeche.degrosare) : { adaos: ADAOS_IMPLICIT, unghi: 0 };
-  delete valori['margine']; delete valori['planZero'];
+  delete valori['margine']; delete valori['planZero']; delete valori['podea'];
   if (vf?.margine !== undefined) valori['margine'] = vf.margine;
   if (vf?.planZero !== undefined) valori['planZero'] = vf.planZero;
+  // Podeaua, ca a finisării (felia 19.1↑l): lucrarea le cere aceeași.
+  if (vf?.['podea'] !== undefined) valori['podea'] = vf['podea'];
   const pasLateral = degVeche?.pasLateral !== undefined && degVeche.pasLateral <= 2 * D ? degVeche.pasLateral : pasLateralImplicit(D);
   let id = degVeche?.id ?? 'degrosare';
   if (id === fin.id) id = `${id}-2`;

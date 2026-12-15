@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 44;
+export const VERSIUNE_SCHEMA = 45;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -441,8 +441,12 @@ export type Operatie = {
   zona?: ZonaOperatie;
   [cheie: string]: unknown;
 };
-export type Finisare = { unghi: number; nealiniat?: true; margine?: 'trece'; planZero?: number; [cheie: string]: unknown };
-export type Degrosare = { adaos: number; unghi: number; margine?: 'trece'; planZero?: number; [cheie: string]: unknown };
+/**
+ * Din v45 (felia 19.1↑l, ADR 0327): `podea: 'plan-zero'` pune podeaua la planul zero, socotită în lucrare din relief
+ * (niciodată mai sus de cel mai jos punct al lui), cu `adancime` ca margine de jos; lipsă = podeaua la `adancime`, ca până acum.
+ */
+export type Finisare = { unghi: number; nealiniat?: true; margine?: 'trece'; planZero?: number; podea?: 'plan-zero'; [cheie: string]: unknown };
+export type Degrosare = { adaos: number; unghi: number; margine?: 'trece'; planZero?: number; podea?: 'plan-zero'; [cheie: string]: unknown };
 /**
  * Zona unei finisări sau degroșări (ADR 0350 §6, felia 20.1↑f-3): un dreptunghi în sistemul piesei (după matricea rădăcinii),
  * contururile închise `noduri` ale piesei (par-impar) sau silueta modelului lărgită cu `distanta`; `margine` = regula marginii
@@ -641,7 +645,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 44; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 45; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

@@ -1333,7 +1333,12 @@ the sheet's thickness). The fields:
 - **Relief edge**: **the wall stays** (outside the relief is the stock face, so the cutter does not cut there) or **the cutter
   goes past the edge** (it goes out by its radius, and outside it goes down to the floor);
 - **Relief on Z**: **top at the stock face** (the default) or **zero plane below the face**, at the depth you type; what would
-  stand above the face is cut at the face, and the export says so.
+  stand above the face is cut at the face, and the export says so;
+- **Floor**: **at the zero plane** (the default for a role set now) or **at the cutting depth**. At the zero plane, the export
+  works the floor out from the relief: the zero plane, but never above the lowest point of the relief (a pit below the zero
+  plane is cut whole). That way, with **the cutter goes past the edge**, the cutter does not go deeper than the zero plane at
+  the corners of the relief. The depth in the Cutting section stays the lower limit: the cutter never goes under it. A flat
+  relief at the stock face has nothing to cut at the zero plane, and the export refuses it, with the reason.
 
 **Roughing:** the **3D relief (roughing and finishing)** role puts two operations on the relief's part: roughing first, then
 finishing (with the fields above). Roughing takes most of the wood away with a flat cutter, in passes of at most the **step**,
@@ -1345,7 +1350,7 @@ Its fields:
   more stays vertically;
 - **Roughing line angle** (0° to 180°).
 
-**Relief edge** and **Relief on Z** are shared by the two operations: you change them once, for both. Where the flat cutter
+**Relief edge**, **Relief on Z** and **Floor** are shared by the two operations: you change them once, for both. Where the flat cutter
 does not fit (a valley narrower than it), roughing leaves the wood and finishing takes it away in its passes.
 
 **Zone** cuts only part of the relief or model, on roughing and finishing at once:
@@ -1370,7 +1375,7 @@ if you move finishing before the roughing of the same relief, the export says so
 finishing takes all the wood with its cutter and roughing cuts almost only air. In the **Export G-code** window each has its
 own row, in its place in the cutting order, with a sheet where you can change them there too: the cutter (number, diameter,
 shape; roughing, flat only), the lines (stepover, angle, through the cell centres or not aligned), the allowance for roughing,
-the edge and the height, the depth and the step down. The sheet tells the step used (with the lines through the cell centres,
+the edge and the height, the floor (at the zero plane or at a depth), the depth and the step down. The sheet tells the step used (with the lines through the cell centres,
 rounded down to whole cells) and, for finishing, the scallop on a flat. The edge and the height, changed on one row, change on
 the other row of the same relief too; **Export** writes the values into the project, and the Cutting section then shows them. You
 can also take the cutter **From my bits**: for finishing, a flat, a V, a ball or a bull nose cutter (with its corner radius); for roughing, a flat one only. Once
