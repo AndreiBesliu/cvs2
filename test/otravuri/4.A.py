@@ -14,6 +14,9 @@
 # - E2E (M04, M05), de mână: `npx` lipsește local, deci build-ul și spec-ul au rulat cu `node` direct. Ambele prinse; controlul
 #   e2e e verde înainte și după.
 # - Total: 27 / 27.
+# - 15.12.2026 (din `main` `41cb4215`, după 18.1↑h-11…h-18 și 21.D↑): C04, B05, B06, K01–K05 și M02–M04 ieșeau VOID; mutate pe
+#   codul de acum, toate prinse (unitare 10 / 10, în browser M04). M05, practic echivalentă, scoasă (motivul, la locul ei). B08,
+#   mutată în unirea 254.
 O = []
 
 
@@ -43,7 +46,8 @@ o('C02', IMP, "const AXE: readonly Axa[] = ['X', 'Y', 'Z', 'A'];", "const AXE: r
 o('C03', IMP, 'const element = masca & ELEMENT ? text() : undefined, operatie = masca & OPERATIE ? text() : undefined;',
   'const operatie = masca & OPERATIE ? text() : undefined, element = masca & ELEMENT ? text() : undefined;', 'cam',
   'elementul și operația etichetei citite în altă ordine')
-o('C04', IMP, "  if (k !== numere.length || t !== texte.length || s !== scule.length) throw new Error('programul împachetat are date în plus');\n", '', 'cam',
+# C04, mutată la 15.12.2026 pe codul lui 18.1↑h-11 (blocurile de tăieri numărate și ele); aceeași greșeală.
+o('C04', IMP, "  if (k !== numere.length || t !== texte.length || s !== scule.length || b !== blocuri.length) throw new Error('programul împachetat are date în plus');\n", '', 'cam',
   'datele în plus trec')
 o('C05', IMP, "        const la = tinta(masca), x = ia(), y = ia();", "        const la = tinta(masca), y = ia(), x = ia();", 'cam', 'centrul arcului cu X și Y schimbate')
 o('C06', IMP, "scula: scule[s++] as Scula", "scula: scule[s] as Scula", 'cam', 'toate schimbările primesc prima sculă')
@@ -58,9 +62,10 @@ o('B03', BAZ, '      if (e.data.ok) rezolva(e.data.raspuns);\n      else resping
   'o excepție a calculului trece drept răspuns')
 o('B04', BAZ, "    w.onerror = (e) => { e.preventDefault(); cade(new LucratorCazut(`workerul CAM a căzut: ${e.message || 'fără mesaj'}`)); };",
   "    w.onerror = (e) => { e.preventDefault(); cade(new CalculAnulat()); };", 'cam', 'workerul căzut trece drept anulare (nu ajunge în jurnal)')
-o('B05', BAZ, "  if (typeof __CNCVS2_CONSTRUIT__ === 'undefined' && typeof Worker === 'undefined') return inProces(cerere, transfer, o.semnal);",
-  "  if (typeof __CNCVS2_CONSTRUIT__ === 'undefined') return inProces(cerere, transfer, o.semnal);", 'cam', 'workerul nu se folosește niciodată în afara build-ului')
-o('B06', BAZ, '  if (o.semnal?.aborted) throw new CalculAnulat();\n  if (typeof', '  if (typeof', 'cam', 'o cerere deja anulată pornește calculul')
+# B05 și B06, mutate la 15.12.2026 pe `calculeaza` de acum (utilizarea aplicației, A.8d: ramura e un ternar); aceleași greșeli.
+o('B05', BAZ, "    const r = typeof __CNCVS2_CONSTRUIT__ === 'undefined' && typeof Worker === 'undefined'\n",
+  "    const r = typeof __CNCVS2_CONSTRUIT__ === 'undefined'\n", 'cam', 'workerul nu se folosește niciodată în afara build-ului')
+o('B06', BAZ, '  if (o.semnal?.aborted) throw new CalculAnulat();\n  // Utilizarea aplicației', '  // Utilizarea aplicației', 'cam', 'o cerere deja anulată pornește calculul')
 o('B07', BAZ, "    const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);",
   "    const termen = setTimeout(() => { cade(new Error(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);", 'cam',
   'termenul trece drept refuz, nu drept defecțiune')
@@ -68,30 +73,36 @@ o('B08', BAZ, "  return calculeaza({ fel: 'timp', program, foaie, setari }, tran
   "  return calculeaza({ fel: 'timp', program, foaie, setari }, [], o) as Promise<RezumatJob>;", 'cam', 'programul timpului copiat, nu transferat')
 
 # ---- calculul mutat și workerul ----
-o('K01', CAL, '  const r = programDinDocument(doc);\n  return r.ok', '  const r = programDinDocument(doc, REGIM_IMPLICIT, 1);\n  return r.ok', 'cam',
+# K01–K05, mutate la 15.12.2026 pe `programFoii` (urechile „unde ține”, 11.3↑e), pe exportul cu dopuri (12.1↑) și pe rezumatul cu
+# banca (17.C↑); aceleași greșeli.
+o('K01', CAL, '  const r = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri, cote);\n  return r.ok', '  const r = programFoii(doc, REGIM_IMPLICIT, 1, false, reliefuri, cote);\n  return r.ok', 'cam',
   'traseul cu supracursă (alt program decât al documentului)')
 # K02 reorientată la 12.1↑e (19.11): simularea foii e acum ramura fără dop a lui `calculeazaSimularea` (ADR 0178), indentată.
-o('K02', CAL, '    const job = programDinDocument(doc, REGIM_IMPLICIT, 0);\n    if (!job.ok) return { ok: false, motiv: job.motiv };\n    const p = pregatesteProgram',
-  '    const job = programDinDocument(doc, REGIM_IMPLICIT, 1);\n    if (!job.ok) return { ok: false, motiv: job.motiv };\n    const p = pregatesteProgram', 'cam',
+o('K02', CAL, '    const job = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri, cote);\n    if (!job.ok) return { ok: false, motiv: job.motiv };\n    const p = pregatesteProgram',
+  '    const job = programFoii(doc, REGIM_IMPLICIT, 1, false, reliefuri, cote);\n    if (!job.ok) return { ok: false, motiv: job.motiv };\n    const p = pregatesteProgram', 'cam',
   'vederea 3D cu supracursă')
-o('K03', CAL, "      return { raspuns: r, transfer: r.ok ? deTransferat([r.program.octeti, ...r.fisiere.map((f) => f.octeti), ...vederiSimulare(r.simulare)]) : [] };",
+o('K03', CAL, "      return { raspuns: r, transfer: r.ok ? deTransferat([r.program.octeti, ...r.fisiere.map((f) => f.octeti), ...r.dopuri.flatMap((d) => [d.program.octeti, ...d.fisiere.map((f) => f.octeti)]), ...vederiSimulare(r.simulare)]) : [] };",
   "      return { raspuns: r, transfer: [] };", 'cam', 'octeții și mutările exportului copiate, nu transferate')
-o('K04', CAL, "    simulare: pregatesteProgram(job.program, 0), foaie: { latime, inaltime, grosime },",
-  "    simulare: pregatesteProgram(job.program, 0), foaie: { latime, inaltime, grosime: grosime + 1 },", 'cam2', 'simularea exportului pe o foaie mai groasă')
-o('K05', CAL, "      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(job.program), p.setariMasina)))",
-  "      ? rezumatJob(e.exportat, sculeProgram(job.program), p.setariMasina)", 'cam2', 'fișierele separate: rezumatul doar al primului')
+o('K04', CAL, "    simulare, foaie: { latime, inaltime, grosime }, desprinse: desprinseFoii(doc, simulare),",
+  "    simulare, foaie: { latime, inaltime, grosime: grosime + 1 }, desprinse: desprinseFoii(doc, simulare),", 'cam2', 'simularea exportului pe o foaie mai groasă')
+o('K05', CAL, "      ? unesteRezumate(e.fisiere.map((f) => rezumatJob(f, f.scula ? [f.scula] : sculeProgram(program), p.setariMasina, coduriBanca(program))))",
+  "      ? rezumatJob(e.exportat, sculeProgram(program), p.setariMasina, coduriBanca(program))", 'cam2', 'fișierele separate: rezumatul doar al primului')
 o('K06', LUC, '    lucrator.postMessage({ id, ok: true, raspuns }, transfer);', '    lucrator.postMessage({ id, ok: true, raspuns });', 'cam',
   'workerul nu transferă răspunsul')
 
 # ---- firul principal ----
 o('M01', EXP, '  return r.ok ? { ...r, traseu: { program, foaie, setari } } : r;\n}', '  return r;\n}', 'cam',
   'timpul de lângă traseu fără programul lui (animația n-ar mai porni)')
-o('M02', EXP, '  return { ...rest, simulare: (s) => simuleazaExport(simulare, foaie, s) };',
-  "  return { ...rest, simulare: (s) => simuleazaExport({ ok: false, motiv: 'x', miscare: -1 }, foaie, s) };", 'cam', 'exportul fără simulare')
+# M02–M05, mutate la 15.12.2026 pe exportul de acum (inceputurile, programul ocolit) și pe efectul traseului din `App.tsx` (ADR 0112
+# §8: traseul arătat se calculează din nou singur); aceleași greșeli.
+o('M02', EXP, '    simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),',
+  "    simulare: (s) => simuleazaExport({ ok: false, motiv: 'x', miscare: -1 }, foaie, s), ...(ocolit ? { ocolit } : {}),", 'cam', 'exportul fără simulare')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('M03', EXP, '  const r = await exportInBazin(doc, p, semnal ? { semnal } : {}, await resurse(doc));', '  const r = await exportInBazin(doc, p, {}, await resurse(doc));', 'cam',
+o('M03', EXP, '  const r = await exportInBazin(doc, p, semnal ? { semnal } : {}, await resurse(doc, semnal));', '  const r = await exportInBazin(doc, p, {}, await resurse(doc, semnal));', 'cam',
   'exportul nu mai poate fi anulat')
-o('M04', APP, '    if (!c || c.rev === doc.rev) return;\n    c.ac.abort();', '    if (!c || c.rev === doc.rev) return;', 'e2e',
+o('M04', APP, '      c.ac.abort();\n      traseuInCurs.current = null;', '      traseuInCurs.current = null;', 'e2e',
   'un document schimbat nu oprește workerul traseului')
-o('M05', APP, "    setTraseu((v) => (v?.stare !== 'calcul' ? v : v.miscari ? { ...v, stare: 'gata' } : null));\n  }, [doc.rev]);",
-  '  }, [doc.rev]);', 'e2e', 'un document schimbat nu scoate calculul vechi din pânză')
+# M05 („un document schimbat nu scoate calculul vechi din pânză”) scoasă la 15.12.2026: practic echivalentă de la ADR 0112 §8.
+# Ramura pe care o strica (`setTraseu` cât traseul e ascuns) nu mai are ce face: traseul trece „în calcul” doar cât e arătat,
+# iar singurul drum care îl ascunde (`comutaTraseu`) cere starea „gata” sau „refuz”. Mutată pe codul de acum, a scăpat (4 / 4).
+# Calculul vechi oprit la o schimbare a documentului rămâne apărat de M04.
