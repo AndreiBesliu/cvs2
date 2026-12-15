@@ -1,8 +1,10 @@
 # Lista de otrăvuri a feliei 21.C↑j (ADR 0394, varianta b a lui 21.C↑i): urechea feliei tăiată la golul dintre insule. Cilindrul
 # urechii ocrotește doar partea lui din gol (S \ I); pe insulă, freza lucrează ca fără urechi, afară de fâșia de lângă gol
 # (`src/cam/urecheTaiata.ts`, `src/cam/reliefFinisare.ts`, `src/cam/job.ts`; setul „t”, distanța pe hârtie și față de o căutare
-# densă, `urecheTaiata.test.ts`; setul „u”, programul feliei pe simulare, `felii.urechi.test.ts`). Plus un martor. Se rulează cu
-# `scripts/otravuri.py`, dintr-o clonă, după commit.
+# densă, `urecheTaiata.test.ts`; setul „u”, programul feliei pe simulare, `felii.urechi.test.ts`). Plus un martor. J14–J21 sunt
+# ale lui 21.C↑j-2 (recenzia lui 21.C↑j: golul de referință pe hârtie, marginea insulei tăiată exact la cilindru, bulge-ul
+# uriaș, fără `Math.hypot`, proba inelului de la 22 pe tot discul). Se rulează cu `scripts/otravuri.py`, dintr-o clonă, după
+# commit.
 O = []
 
 
@@ -34,16 +36,33 @@ o('J07', U, '      if (peInsula((px + qx) / 2, (py + qy) / 2)) cuprinde(px, py, 
 o('J08', U, '      if (peInsula((px + qx) / 2, (py + qy) / 2)) cuprinde(px, py, qx, qy);\n      else bucati.push(px, py, qx, qy);',
   '      if (!peInsula((px + qx) / 2, (py + qy) / 2)) bucati.push(px, py, qx, qy);', 't',
   'cutia fără marginea cilindrului de pe insulă: un punct al insulei din afara marginii ei din cilindru e luat drept gol')
-o('J09', U, 'const mx = (ax + bx) / 2 + (dy * beta) / 2, my = (ay + by) / 2 - (dx * beta) / 2,',
-  'const mx = (ax + bx) / 2 - (dy * beta) / 2, my = (ay + by) / 2 + (dx * beta) / 2,', 't',
+o('J09', U, 'const mx = (ax + bx) / 2 + (dy * beta) / 2, my = (ay + by) / 2 - (dx * beta) / 2;',
+  'const mx = (ax + bx) / 2 - (dy * beta) / 2, my = (ay + by) / 2 + (dx * beta) / 2;', 't',
   'arcele întoarse (bulge-ul spre stânga): cilindrul și cercul insulei, greșite')
-o('J10', U, 'b2 = beta / (1 + Math.sqrt(1 + beta * beta));', 'b2 = beta / 2;', 't',
+o('J10', U, 'const b2 = finit ? beta / (1 + Math.sqrt(1 + b2s)) :', 'const b2 = finit ? beta / 2 :', 't',
   'bulge-ul jumătăților greșit: arcele se abat de la cerc')
 o('J11', U, 'mx = (dx + ex) / 2, my = (dy + ey) / 2;', 'mx = dx, my = dy;', 't', 'de Casteljau greșit: cubica insulei se abate de la curbă')
 o('J12', R, 'ajunge = Number.isFinite(R) ? R + 3 * t.pas : Infinity;', 'ajunge = Number.isFinite(R) ? t.pas : Infinity;', 'u',
   'căutarea doar pe o bucată în jur: freza de pe insulă, lângă gol, nu mai vede urechea și taie în lemnul ei')
-o('J13', U, '        if (d <= r) { taie = true; cuprinde(px, py, qx, qy); }', '        if (d <= r - 1) { taie = true; cuprinde(px, py, qx, qy); }', 't',
+T_BUC = 'const t: [number, number] | null = d > r + jum ? null : d <= r - jum ? [0, 1] : parteInCilindru(px, py, qx, qy, ax, ay, bx, by, r);'
+o('J13', U, T_BUC, 'const t: [number, number] | null = d > r - 1 + jum ? null : d <= r - 1 - jum ? [0, 1] : parteInCilindru(px, py, qx, qy, ax, ay, bx, by, r - 1);', 't',
   'insula văzută doar cu un milimetru înăuntrul cilindrului: o ureche abia intrată pe insulă rămâne întreagă')
+o('J14', U, '    return k.maxX >= sx0 && k.minX <= sx1 && k.maxY >= sy0 && k.minY <= sy1;',
+  '    return k.maxX >= sx0 && k.minX <= sx1 && k.maxY >= sy0 && k.minY <= sy1 && !(k.minX > sx0 && k.maxX < sx1 && k.minY > sy0 && k.maxY < sy1);', 't',
+  'M04 a recenziei: un contur aflat cu totul în cutia cilindrului (golul rotund al unei insule) e uitat; distanța iese peste cea adevărată')
+o('J15', U, T_BUC, 'const t: [number, number] | null = d <= r ? [0, 1] : null;', 't',
+  'bucățile insulei după mijloc, d <= r (propunerea recenziei): pe o margine în zigzag mai deasă decât o bucată, golul dintre dinți se pierde, iar distanța iese cu 9 mm peste')
+o('J16', U, T_BUC, 'const t: [number, number] | null = d <= r + h ? [0, 1] : null;', 't',
+  'bucățile insulei după mijloc, d <= r + h (21.C↑j): marginea unei insule care îmbracă cilindrul pe dinafară intră; distanța iese cu 8 mm sub')
+o('J17', U, '  if (c === 0 || (finit && c * (1 + b2s) <= h) || adancime > 40) { out.push(bx, by); return; }',
+  '  if (c === 0 || !finit || c * (1 + b2s) <= h || adancime > 40) { out.push(bx, by); return; }', 't',
+  'arcul cu bulge-ul uriaș (β² peste double) pus ca o singură coardă: insula nu mai intră în cilindru')
+o('J18', U, '    if (f(m1) <= f(m2)) hi = m2; else lo = m1;', '    if (f(m1) >= f(m2)) hi = m2; else lo = m1;', 't',
+  'împărțirea în trei caută maximul: bucățile care trec marginea cilindrului se pierd (zigzagul)')
+o('J19', U, '  return Math.sqrt(dx * dx + dy * dy);', '  return Math.hypot(dx, dy);', 't',
+  'Math.hypot în urechea tăiată: poate diferi între motoare (plasa pe sursă)')
+o('J20', R, '      return Math.sqrt(ex * ex + ey * ey) <= u.raza && !peInsula(x, y);', '      return Math.sqrt(ex * ex + ey * ey) <= u.raza * 0.6 && !peInsula(x, y);', 'ut',
+  'partea ocrotită mai îngustă lateral (60 % din rază): pe axele urechilor ține, pe marginile discului din gol freza coboară')
 
 SETURI = {
     't': ['test/unit/urecheTaiata.test.ts'],

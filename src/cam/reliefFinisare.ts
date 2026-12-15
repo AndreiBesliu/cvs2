@@ -73,8 +73,9 @@ export type ObstacolRelief = {
 
 /**
  * Partea din gol a cilindrului unei urechi, S \ I (felia 21.C↑j; făcută în `urecheTaiata.ts`): marginea ei în bucăți de cel mult
- * `pas` (ax, ay, bx, by), cutia lui S ∩ I (un punct al cilindrului din afara ei e în gol) și întrebarea „e pe o insulă?”, pusă
- * doar în cutie.
+ * `pas` (ax, ay, bx, by), cutia lui S ∩ I și întrebarea „e pe o insulă?”, pusă doar în cutie. Cutia e a lui S ∩ I așa cum o arată
+ * bucățile: o intrare a insulei în cilindru mai mică decât o bucată (sub săgeata unei bucăți) poate rămâne în afara ei, iar acolo
+ * punctul e luat drept gol, deci ocrotit (mai mult lemn, niciodată mai puțin).
  */
 export type UrecheTaiata = {
   readonly bucati: Float64Array;
@@ -887,7 +888,7 @@ export function distantaUreche(u: ObstacolRelief, ax: number, ay: number, bx: nu
     // se taie: sunt la peste `raza`).
     let d = Infinity, cx = 0, cy = 0, sx = 0, sy = 0;
     const incearca = (px: number, py: number, qx: number, qy: number): void => {
-      const e = Math.hypot(px - qx, py - qy);
+      const e = Math.sqrt((px - qx) * (px - qx) + (py - qy) * (py - qy));
       if (e < d) { d = e; cx = px; cy = py; sx = qx; sy = qy; }
     };
     const proiectie = (px: number, py: number, x0: number, y0: number, x1: number, y1: number): [number, number] => {
@@ -902,7 +903,8 @@ export function distantaUreche(u: ObstacolRelief, ax: number, ay: number, bx: nu
   } else {
     const inGol = (x: number, y: number): boolean => {
       const dx = vx - ux, dy = vy - uy, L2 = dx * dx + dy * dy, s = L2 > 0 ? Math.min(1, Math.max(0, ((x - ux) * dx + (y - uy) * dy) / L2)) : 0;
-      return Math.hypot(x - (ux + s * dx), y - (uy + s * dy)) <= u.raza && !peInsula(x, y);
+      const ex = x - (ux + s * dx), ey = y - (uy + s * dy);
+      return Math.sqrt(ex * ex + ey * ey) <= u.raza && !peInsula(x, y);
     };
     if (inGol(ax, ay) || inGol(bx, by)) return 0;
   }

@@ -1,12 +1,14 @@
 /**
  * Urechea feliei tăiată la golul dintre insule (felia 21.C↑j, ADR 0394): distanța de la segmentul frezei la partea din gol a
- * cilindrului urechii, pe hârtie și față de o căutare densă pe puncte. Niciodată mai mare decât cea adevărată (freza nu intră în
- * lemnul urechii din gol) și cel mult cu trei bucăți ale marginii (0,15 mm) mai mică: două scăzute anume, plus marginea insulei
- * ținută până la o bucată în afara cilindrului (lângă trecerea dintre ele).
+ * cilindrului urechii, pe hârtie și față de o căutare densă pe puncte, cu golul socotit aici, din forme (nu din codul verificat;
+ * recenzia lui 21.C↑j, felia 21.C↑j-2). Niciodată mai mare decât cea adevărată (freza nu intră în lemnul urechii din gol) și cel
+ * mult cu trei bucăți ale marginii (0,15 mm) mai mică: două scăzute anume, plus o jumătate de bucată a cilindrului ținută pe
+ * insulă, lângă trecerea dintre ele.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { conturCerc, conturDreptunghi } from '../../src/geom/conturBaza.ts';
+import { readFileSync } from 'node:fs';
+import { conturCerc, conturDreptunghi, type Contur } from '../../src/geom/conturBaza.ts';
 import { distantaUreche, type ObstacolRelief } from '../../src/cam/reliefFinisare.ts';
 import { PAS_URECHE_TAIATA, urecheTaiata } from '../../src/cam/urecheTaiata.ts';
 
@@ -94,34 +96,130 @@ test('21.C↑j: un cilindru care nu atinge nicio insulă rămâne întreg, iar d
   }
 });
 
-test('21.C↑j: un culoar cu partea din capăt pe o insulă; față de o căutare densă, distanța nu trece niciodată de cea adevărată', () => {
-  // Culoarul de la (0, 0) la (12, 3), raza 4; insula: un dreptunghi cu un gol rotund (regiunea par-impar), peste capătul lui.
-  const u0 = { x: 0, y: 0, x2: 12, y2: 3, raza: 4, z: -8 }, insule = [conturDreptunghi(9, -6, 12, 14), conturCerc(14, 2, 1.5)];
-  const u = taiata(u0, insule), t = u.taiat!;
-  // Punctele golului, pe o grilă de 0,02 mm: în cilindru și nu pe insulă.
-  const gol: number[] = [], pas = 0.02;
-  const inCilindru = (x: number, y: number): boolean => {
-    const s = Math.min(1, Math.max(0, (x * 12 + y * 3) / 153));
-    return Math.hypot(x - 12 * s, y - 3 * s) <= 4;
+/** Generatorul probelor (mulberry32): numere în [0, 1), aceleași la fiecare rulare. */
+function generator(samanta: number): () => number {
+  let a = samanta >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  for (let x = -4.5; x <= 16.5; x += pas) for (let y = -4.5; y <= 7.5; y += pas) if (inCilindru(x, y) && !t.peInsula(x, y)) gol.push(x, y);
-  // Segmente din sămânță (pe insulă, lângă ea și departe): distanța la puncte e o margine de sus a celei adevărate, plus pasul grilei.
-  let sem = 7;
-  const rnd = (): number => { sem = (sem * 1103515245 + 12345) % 2147483648; return sem / 2147483648; };
-  let judecate = 0;
-  for (let k = 0; k < 120; k++) {
+}
+
+/** Distanța de la (px, py) la segmentul A → B, pe hârtie. */
+function laSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+  const s = L2 > 0 ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
+  return Math.hypot(px - (ax + s * dx), py - (ay + s * dy));
+}
+
+test('21.C↑j: un culoar cu partea din capăt pe o insulă cu un gol rotund; față de o căutare densă pe hârtie, distanța nu trece niciodată de cea adevărată', () => {
+  // Culoarul de la (0, 0) la (12, 3), raza 4; insula: dreptunghiul de la (9, −6), 12 × 14, cu golul rotund (14, 2, 1,5), citite
+  // par-impar. Golul insulei e cu totul în cutia culoarului (și în culoar): un cod care l-ar uita îl ia drept insulă.
+  const u0 = { x: 0, y: 0, x2: 12, y2: 3, raza: 4, z: -8 }, insule = [conturDreptunghi(9, -6, 12, 14), conturCerc(14, 2, 1.5)];
+  const u = taiata(u0, insule);
+  // Golul, pe hârtie: în culoar și nu pe insulă (în dreptunghi și nu în cercul golului).
+  const peInsula = (x: number, y: number): boolean => x >= 9 && x <= 21 && y >= -6 && y <= 8 && Math.hypot(x - 14, y - 2) >= 1.5;
+  const gol: number[] = [], pas = 0.02;
+  for (let x = -4.5; x <= 16.5; x += pas) for (let y = -4.5; y <= 7.5; y += pas) if (laSegment(x, y, 0, 0, 12, 3) <= 4 && !peInsula(x, y)) gol.push(x, y);
+  const rnd = generator(7);
+  let judecate = 0, langaGol = 0;
+  for (let k = 0; k < 160; k++) {
+    // Segmente din sămânță: pe insulă, în golul ei, lângă ele și departe.
     const ax = 6 + rnd() * 14, ay = -6 + rnd() * 14, bx = ax + (rnd() - 0.5) * 2, by = ay + (rnd() - 0.5) * 2;
     const w = distantaUreche(u, ax, ay, bx, by);
     let dGrila = Infinity;
-    for (let q = 0; q < gol.length; q += 2) {
-      const px = gol[q]!, py = gol[q + 1]!, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
-      const s = L2 > 0 ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
-      dGrila = Math.min(dGrila, Math.hypot(px - (ax + s * dx), py - (ay + s * dy)));
-    }
+    for (let q = 0; q < gol.length; q += 2) dGrila = Math.min(dGrila, laSegment(gol[q]!, gol[q + 1]!, ax, ay, bx, by));
     judecate++;
+    if (laSegment(14, 2, ax, ay, bx, by) < 2.5) langaGol++;
     // Adevărata e între dGrila − pas·√2 și dGrila (punctele grilei sunt în gol).
     assert.ok(w <= dGrila + 1e-9, `segmentul ${k}: ${w} peste ${dGrila} (adevărata e cel mult atât)`);
     assert.ok(w >= dGrila - pas * Math.SQRT2 - 3 * h - 1e-9, `segmentul ${k}: ${w}, cu mult sub ${dGrila}`);
   }
-  assert.equal(judecate, 120);
+  assert.equal(judecate, 160);
+  assert.ok(langaGol >= 8, `${langaGol} segmente lângă golul insulei`);
+});
+
+test('21.C↑j, pe hârtie: un gol al insulei și o insulă mică, amândouă cu totul în cilindru, se văd', () => {
+  // Insula: dreptunghiul de la x = −1 spre dreapta, cu golul rotund (2, 0, 1); alături, în partea din gol, insula mică (−3, 0, 0,8).
+  const u = taiata(DISC, [conturDreptunghi(-1, -10, 20, 20), conturCerc(2, 0, 1), conturCerc(-3, 0, 0.8)]);
+  // În golul insulei: ocrotit.
+  assert.equal(distantaUreche(u, 2, 0, 2, 0), 0);
+  assert.equal(distantaUreche(u, 2.6, 0.3, 2.6, 0.3), 0);
+  // Pe insulă, lângă golul ei: până la marginea golului, nu până la x = −1.
+  areDistanta(u, 4.5, 0, 1.5);
+  areDistanta(u, 2, 2.5, 1.5);
+  // Pe insula mică: până la marginea ei (nu 0, ca în gol).
+  areDistanta(u, -3, 0, 0.8);
+  areDistanta(u, -3, 0.5, 0.3);
+  // Afară: în fața insulei, până la golul ei; de partea golului, cilindrul întreg.
+  areDistanta(u, 7, 0, 4);
+  assert.equal(distantaUreche(u, -7, 2, -7, 2), Math.hypot(7, 2) - 5);
+});
+
+test('21.C↑j, pe hârtie: o insulă care îmbracă cilindrul la 0,03 mm în afara lui (de la x = −4 spre dreapta) lasă golul doar la stânga', () => {
+  // Insula: cercul de rază 5,03 în jurul urechii, tăiat de dreapta x = −4 (coarda, apoi arcul mare, orar). Marginea ei de pe arc
+  // e în afara cilindrului, deci nu e marginea golului: golul e doar calota din stânga dreptei.
+  const y0 = Math.sqrt(5.03 * 5.03 - 16), baleiaj = 2 * Math.PI - 2 * Math.atan2(y0, 4);
+  const insula: Contur = { inchis: true, varfuri: [
+    { p: { x: -4, y: -y0 }, s: { tip: 'L' } },
+    { p: { x: -4, y: y0 }, s: { tip: 'A', bulge: -Math.tan(baleiaj / 4) } },
+  ] };
+  const u = taiata(DISC, [insula]);
+  // Pe insulă, în cilindru: până la dreapta x = −4.
+  areDistanta(u, 4.5, 0, 8.5);
+  areDistanta(u, 0, 4, Math.hypot(4, 4 - Math.sqrt(9)));
+  areDistanta(u, -3.5, 0, 0.5);
+  // Afară, pe insulă, în dreapta: tot până la dreaptă (punctul cilindrului cel mai apropiat e pe insulă).
+  areDistanta(u, 5.2, 0, 9.2);
+  // În gol: 0.
+  assert.equal(distantaUreche(u, -4.5, 0, -4.5, 0), 0);
+});
+
+test('21.C↑j, pe hârtie: o insulă cu marginea în zigzag mai des decât o bucată, de-a lungul culoarului, nu ascunde golul dintre dinți', () => {
+  // Culoarul de la (−20, 0) la (20, 0), raza 5: latura de sus e y = 5, eșantionată din 0,05 în 0,05 de la x = −20. Insula vine de
+  // sus până la un zigzag cu dinții la y = 4,99 (în culoar) și vârfurile dintre ei la y = 5,02, din 0,05 în 0,05, cu dinții chiar
+  // pe mijlocul bucăților laturii. Mijloacele bucăților zigzagului sunt la y = 5,005, în afara culoarului; între dinți, latura e
+  // în gol. Punctul (0,025, 6), deasupra unui dinte, e la ~1 mm de gol. La dreapta, de la x = 12 la 15, insula coboară adânc în
+  // culoar (până la y = 3), deci urechea e tăiată oricum.
+  const v: Array<{ x: number; y: number }> = [{ x: -10, y: 12 }];
+  for (let j = 0; j <= 400; j++) {
+    const x = -10 + 0.05 * j;
+    v.push({ x, y: 5.02 });
+    if (j < 400) v.push({ x: x + 0.025, y: 4.99 });
+  }
+  v.push({ x: 12, y: 5.02 }, { x: 12, y: 3 }, { x: 15, y: 3 }, { x: 15, y: 12 });
+  const insula: Contur = { inchis: true, varfuri: v.map((p) => ({ p, s: { tip: 'L' as const } })) };
+  const u = taiata({ x: -20, y: 0, x2: 20, y2: 0, raza: 5, z: -8 }, [insula]);
+  // Golul cel mai apropiat de (0,025, 6): latura y = 5, unde zigzagul e deasupra ei (la 0,025 / 3 de vârful dintelui).
+  const adevarata = Math.hypot(0.025 / 3, 1);
+  for (const [x, y, d] of [[0.025, 6, adevarata], [3.025, 5.5, Math.hypot(0.025 / 3, 0.5)], [-6.975, 8, Math.hypot(0.025 / 3, 3)]] as const) {
+    const w = distantaUreche(u, x, y, x, y);
+    assert.ok(w <= d + 1e-9 && w >= d - 3 * h - 1e-9, `(${x}, ${y}): ${w}, pe hârtie ${d}`);
+  }
+});
+
+test('21.C↑j, pe hârtie: insula e un cerc dintr-un singur arc cu bulge-ul uriaș (|β| peste 1e154), pe o coardă minusculă', () => {
+  // Cercul (8, 0), raza 4, ca un arc de la (12, c/2) la (12, −c/2), trigonometric, cu β = 16 / c, închis cu linia coardei.
+  const c = 1.6e-154, insula: Contur = { inchis: true, varfuri: [
+    { p: { x: 12, y: c / 2 }, s: { tip: 'A', bulge: 16 / c } },
+    { p: { x: 12, y: -c / 2 }, s: { tip: 'L' } },
+  ] };
+  const u = taiata(DISC, [insula]);
+  areDistanta(u, 6, 0, 2);
+  areDistanta(u, 5, 0, 1);
+  assert.equal(distantaUreche(u, 3.9, 0, 3.9, 0), 0);
+});
+
+test('21.C↑j: urechea tăiată socotește doar cu + − × ÷ √ (fără Math.hypot și celelalte funcții care pot diferi între motoare)', () => {
+  const interzise = /Math\.(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|expm1|log|log1p|log2|log10|pow|cbrt|hypot)\b|[\w)\]]\s*\*\*\s*[\w(.-]/;
+  const fara = (t: string): string => t.replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+  const urechea = fara(readFileSync(new URL('../../src/cam/urecheTaiata.ts', import.meta.url), 'utf8'));
+  const relief = fara(readFileSync(new URL('../../src/cam/reliefFinisare.ts', import.meta.url), 'utf8'));
+  const k = relief.indexOf('export function distantaUreche('), distanta = relief.slice(k, relief.indexOf('\n}\n', k));
+  assert.ok(k >= 0 && distanta.includes('t.pas'), 'distantaUreche, găsită');
+  for (const [nume, text] of [['urecheTaiata.ts', urechea], ['distantaUreche', distanta]] as const) {
+    text.split('\n').forEach((l, i) => assert.ok(!interzise.test(l), `${nume}:${i + 1}: ${l.trim()}`));
+  }
 });

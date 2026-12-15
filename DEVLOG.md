@@ -22189,6 +22189,27 @@ pe mașină a owner-ului după unire, întâi în aer.” (sesiunea principală,
   Reprodus local cu modulul întârziat (editarea absentă la F1, manualul nedeschis); proba forțează acum ordinea rea (2 s) și
   așteaptă modulul înaintea lui F1, ca la 3.Bd. Martorul: fără așteptare, 3 / 3 căzute; cu ea, fișierul întreg 40 / 40.
 
+## 2026-12-15 — Linia frezelor: reparațiile recenziei lui 21.C↑j (21.C↑j-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „recenzia independentă a lui 21.C↑j (`abd98c78`) e gata […] **în cod n-a găsit nimic important.** […] Are o
+constatare importantă la **probă** și câteva mărunțișuri. Repară-le cu proba întâi și raportează un commit nou.” (sesiunea
+principală, 15.12, 18:09). **Started:** 15.12, 18:11, pe `wip/16.B-etapa16`, peste `abd98c78`. **Completed:** 15.12, 18:40.
+
+- Golul de referință al căutării dense, pe hârtie (din forme), nu din `peInsula` al codului; caz nou: un gol al insulei și o
+  insulă mică, cu totul în cilindru. M04 a recenziei (conturul din cutia cilindrului, uitat) scăpa; acum e prinsă (J14).
+- Marginea insulei, tăiată exact la cilindru (`parteInCilindru`, doar + − × ÷ √), în locul regulii după mijloc (`d <= r + h`):
+  o insulă care îmbracă cilindrul pe dinafară dădea distanța cu până la 8 mm sub cea adevărată (proba nouă, căzută întâi).
+  Propunerea recenziei, `d <= r`, nu ajunge: pe o margine în zigzag mai deasă decât o bucată, distanța ieșea cu 9 mm **peste**
+  (proba zigzagului, J15). Programul inelului de la 26 se schimbă (amprenta nouă); martorii, placa 21 și fâșiile, neschimbate.
+- Arcul cu bulge-ul uriaș (β² infinit), făcut ca în `cerculArcului`; `Math.sqrt` în locul lui `Math.hypot`, cu plasa pe sursă;
+  fâșia la o degroșare fără finisare (raza plus adaosul), în ADR și în manual; proba inelului de la 22 pe tot discul din gol
+  (J20); generatorul probelor, mulberry32; comentariile tipului `UrecheTaiata` și ale bucăților îndreptate.
+- Timpul, măsurat (relieful de 244 mm, inelul de la 22, pasul 0,5): 13,5 s cu urechea tăiată, 14,0 s fără; nicio decupare
+  necesară.
+- Otrăvurile `21.C-j.py`: J14–J20 noi, J09, J10, J13 mutate pe codul nou; rezultatul, mai jos. Opt ancore ale altor liste
+  (18.1c C03, C11, C14; 18.1h3 H00; 18.1h5 L04; 18.1h6 M05; 20.1f-2 Y16, Y18) nu se mai găsesc în `reliefFinisare.ts`, și pe
+  `abd98c78`: nu țin de felie, spuse sesiunii principale.
+
 ## 2026-12-15 — Linia „3D din modele”: unirea 256 (21.C↑i) peste zone (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale din 15.12, 12:33 („Adu `main` (`96e6b866`) în `wip/20.1-modele3d` și rezolvă ciocnirea

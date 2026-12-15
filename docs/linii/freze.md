@@ -29,6 +29,10 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
   feliei tăiată la golul dintre insule (`src/cam/urecheTaiata.ts`, `distantaUreche` în `reliefFinisare.ts`). Mișcă mașina:
   ADR 0394 la zi, oracolul întâi, otrăvurile, apoi recenzia independentă (a sesiunii principale) înaintea unirii și proba
   owner-ului pe mașină după ea, întâi în aer. Fără câmp nou în document; pornirea, neatinsă.
+- **Gata pe ramură, la porți (15.12):** 21.C↑j-2, reparațiile recenziei lui 21.C↑j (golul de referință pe hârtie, marginea
+  insulei tăiată exact la cilindru, bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, inelul de la 22 pe tot discul).
+  După ea: a doua rundă de recenzie, doar pe diferență, unirea, apoi felia separată a pieselor desprinse pe felie (11.3↑c):
+  local, avertismentul o prinde (cupola din golul inelului, la orice rază a inelului).
 - **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
   aer; mandrina, motorul și lungimea liberă, măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17
   și 18.

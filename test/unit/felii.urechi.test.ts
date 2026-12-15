@@ -25,10 +25,10 @@ const CM = 0.5;
 /** Amprenta programului cupolei cu inelul de la 26 (degroșarea Ø10), înaintea lui 21.C↑i (felia doar spune). */
 const AMPRENTA_INEL_26 = '22178cadbb922e47';
 /**
- * Amprenta aceluiași program cu 21.C↑j (urechea tăiată la golul dintre insule): programul de azi, fără zonă, pe care îl țin
- * octet cu octet și probele zonelor (ADR 0350).
+ * Amprenta aceluiași program cu 21.C↑j (urechea tăiată la golul dintre insule), cu marginea insulei tăiată exact la cilindru
+ * (21.C↑j-2): programul de azi, fără zonă, pe care îl țin octet cu octet și probele zonelor (ADR 0350).
  */
-const AMPRENTA_INEL_26_J = 'd62a0c10f492a3f7';
+const AMPRENTA_INEL_26_J = '58f4842f95a2ca0d';
 /**
  * Amprentele martorilor (degroșarea Ø10), luate pe codul de dinaintea lui 21.C↑j: inelul de la 27 (discul urechilor se oprește
  * la 26,5), inelul de la 32 și insula de lângă culoar. Pe ele, discul nu intră în altă insulă: programul rămâne octet cu octet.
@@ -449,18 +449,26 @@ test('21.C↑j: discul urechilor intră adânc în inelul de la 22 (degroșarea 
   const rel = suprafataRelief(o.program), axe = axeleUrechilor(rel, o.X, o.Y);
   // Patru urechi, la 90° una de alta (drumul cupolei, la raza 15).
   assert.equal(axe.length, 4, `urechile găsite: ${JSON.stringify(axe)}`);
-  // În gol, pe axa fiecărei urechi, până la 0,75 mm de inel (marginea lui vine din celulele reliefului): relieful lasă vârful
-  // urechii, −8 (profilul golului inelului taie apoi prin foaie, dar el nu ține de urechile reliefului).
-  let inGol = 0;
+  // În gol, pe tot discul fiecărei urechi (raza 11,5 în jurul drumului cupolei, cu un sfert de milimetru pentru axa găsită pe
+  // grilă), până la 0,75 mm de inel (marginea lui vine din celulele reliefului): relieful lasă vârful urechii, −8 (profilul
+  // golului inelului taie apoi prin foaie, dar el nu ține de urechile reliefului). Nu doar pe axe: o parte ocrotită mai îngustă
+  // lateral ar trece pe ele (recenzia lui 21.C↑j).
+  let inGol = 0, lateral = 0;
   for (const g of axe) {
-    const t = g * Math.PI / 180;
-    for (let rc = 11; rc <= 21.25; rc += 0.25) {
-      inGol++;
-      const z = rel(o.X + rc * Math.cos(t), o.Y + rc * Math.sin(t));
-      assert.ok(z >= -8 - 0.01, `urechea de la ${g}°, raza ${rc}: în gol ${z}, sub vârful urechii`);
+    const t = g * Math.PI / 180, cx = o.X + 15 * Math.cos(t), cy = o.Y + 15 * Math.sin(t);
+    for (let x = cx - 11.5; x <= cx + 11.5; x += 0.25) {
+      for (let y = cy - 11.5; y <= cy + 11.5; y += 0.25) {
+        const rc = Math.hypot(x - o.X, y - o.Y), dc = Math.hypot(x - cx, y - cy);
+        if (dc > 11.5 - 0.25 || rc < 11 || rc > 21.25) continue;
+        inGol++;
+        // Departe de axă (peste 5 mm lateral): partea pe care proba de pe axe n-o vedea.
+        if (Math.abs(-(x - cx) * Math.sin(t) + (y - cy) * Math.cos(t)) > 5) lateral++;
+        const z = rel(x, y);
+        assert.ok(z >= -8 - 0.01, `urechea de la ${g}°, (${x.toFixed(2)}, ${y.toFixed(2)}), raza ${rc.toFixed(2)}: în gol ${z}, sub vârful urechii`);
+      }
     }
   }
-  assert.ok(inGol > 150, `${inGol} puncte în gol`);
+  assert.ok(inGol > 4000 && lateral > 1000, `${inGol} puncte în gol, ${lateral} departe de axă`);
   // Pe inel, dincolo de fâșie: ca fără urechi (cu urechile ocrotite pe inel, aici ar fi 0,5 mm peste model).
   let peInel = 0;
   for (let x = o.X - 30; x <= o.X + 30; x += 0.25) {
