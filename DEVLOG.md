@@ -22351,3 +22351,20 @@ local […]. Adu la zi `docs/linii/relief.md`, într-un commit doar de documente
 - Nimic necomis: toate ramurile liniei erau deja în `main`. Doar documente.
 
 **Completed:** 15.12, 21:30.
+
+## 2026-12-15 — Linia 3D: pornirea și „Fă relief din model”, exact (20.1↑k-2, documentul v47) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea principală: „vreau sa unim toate 3 liniile de lucru intr-una singura pe un worktree al tau,
+care sa se ocupe de tot ce este 3d.”; la întrebări: „Relief, modele, frezele întregi” și „Eu, într-un worktree
+(Recomandat)”. Înainte, la „Fă relief din model”: „Exact, cu câmp nou (v47)”. **Started:** 15.12, ~21:25, pe `wip/3d` (din
+WIP-ul liniei modelelor, `b1f83cc4`, peste `main` `c55ba093`).
+
+- Predările celor trei linii primite, sesiunile lor arhivate; nota liniei unite, `docs/linii/3d.md`, și indexul liniilor.
+- Felia: dalele stratului conservativ cuantizate în sus (doar la conversie), `citireRelief` (o singură decizie a citirii,
+  în lucrare și în panoul straturilor; amestecul, două straturi conservative și alt mod decât „Adună”, refuzate cu motiv),
+  corpusul de aur v47, ADR 0350 „Implementarea (20.1↑k-2)”.
+- Probele întâi: `relief.conservativ.test.ts`, proba pe programul tăiat cu „niciodată sub model” (căzută cu 3–10 µm la cel
+  mai apropiat cod), proba din browser a refuzului în panou. Otrăvurile `test/otravuri/20.1k-2.py`: 15 / 15 (M07 prinsă după
+  proba nouă a amestecului cu două straturi conservative); ancorele K02 și K05 din `20.1k.py`, aduse la zi.
+
+**Completed:** —, la porți (rapidul și completul pe `wip/3d`, recenzia independentă).
