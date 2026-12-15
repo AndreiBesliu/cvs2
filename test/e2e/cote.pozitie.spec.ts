@@ -97,3 +97,24 @@ test('Cotează găurile (clic dreapta): X și Y ale centrului cercului ales, în
   await expect(cote(page)).toHaveCount(2);
   await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toContainText('au deja cotele lor de poziție');
 });
+
+test('Poziție: un zero liber se scoate cu Shift + clic și când clicul cade cu un pixel alături', async ({ page }) => {
+  await poziție(page);
+  // Departe de cerc, deci zero-ul nu se lipește de nimic: e un punct liber.
+  const s = (await ecran(page, await vedere(page)))(200, 150);
+  await page.keyboard.down('Shift');
+  await page.mouse.click(s.x, s.y);
+  await expect(page.getByTestId('cote-zero')).toHaveCount(1);
+  await page.mouse.click(s.x + 1, s.y + 1);
+  await page.keyboard.up('Shift');
+  await expect(page.getByTestId('cote-zero')).toHaveCount(0);
+});
+
+test('Poziție: zero-ul ales nu trece pe altă foaie (o foaie nouă, activă): acolo, cotele pleacă de la originea ei', async ({ page }) => {
+  await poziție(page);
+  await clic(page, { x: 70, y: 65 }, true);
+  await expect(page.getByTestId('cote-zero')).toHaveCount(1);
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(page.getByTestId('cote-zero')).toHaveCount(0);
+  await expect(page.getByTestId('cote-sfat')).not.toContainText('față de zero-ul ales');
+});

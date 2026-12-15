@@ -403,12 +403,13 @@ export function valoarePozitie(axa: 'x' | 'y', p: Punct, zero: Punct = { x: 0, y
 /**
  * Desenul cotei de poziție a punctului `p`: linia pleacă la `gol` de punct, perpendicular pe axă (în sus pentru X, la dreapta
  * pentru Y, cu `d` negativ în partea cealaltă), și se termină la |d|; cu `u` ≠ 0, face un cot pe axă înaintea capătului. Cifra
- * stă după capăt, citită de-a lungul liniei la X (90°) și orizontal la Y, centrată pe linie. Null pentru o linie mai scurtă
- * decât golul.
+ * stă după capăt, citită de-a lungul liniei la X (90°) și orizontal la Y, centrată pe linie. O linie mai scurtă decât golul
+ * plus capătul se desenează la lungimea aceea, în sensul semnului (d = 0: ca pozitiv), ca lungimea: golul pânzei e fix în
+ * pixeli, deci în mm crește la zoom mic, iar o cotă care ar dispărea n-ar mai putea fi văzută, aleasă sau exportată.
  */
 export function desenPozitie(axa: 'x' | 'y', p: Punct, d: number, u: number, s: StilCota, text: string): DesenCota | null {
-  const semn = d < 0 ? -1 : 1, l = Math.abs(d);
-  if (!(l > s.gol)) return null;
+  if (!Number.isFinite(d)) return null;
+  const semn = d < 0 ? -1 : 1, l = Math.max(Math.abs(d), s.gol + s.capat);
   const n: Punct = axa === 'x' ? { x: 0, y: semn } : { x: semn, y: 0 };
   const a: Punct = axa === 'x' ? { x: 1, y: 0 } : { x: 0, y: 1 };
   const la = (t: number, v = 0): Punct => ({ x: p.x + n.x * t + a.x * v, y: p.y + n.y * t + a.y * v });

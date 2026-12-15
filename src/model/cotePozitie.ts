@@ -7,7 +7,6 @@
  * Felul `pozitie` e al documentului v46 (numărul dat de sesiunea principală pe 15.12; v44 și v45 sunt ale altor linii).
  */
 import { cerculArcului, numarSegmente, segment, type Punct } from '../geom/conturBaza.ts';
-import { acelasiCapat } from './coteSelectie.ts';
 import { type StilCota } from './desenCota.ts';
 export { desenPozitie } from './desenCota.ts';
 import type { AncoraCota, Cota, Document } from './document.ts';
@@ -83,7 +82,9 @@ export function locuriCifre(puncte: readonly number[], pas: number): number[] {
  * „Cotează găurile”: pentru cercurile alese de pe foaie (instanțele `alese`), X și Y ale fiecărui centru, ca cote de poziție
  * noi. Cotele X au liniile în sus, până la `distanta` deasupra celui mai de sus cerc; cotele Y, la stânga, până la `distanta`
  * de cel mai din stânga. Cifrele stau la cel puțin 1,4 înălțimi una de alta (cot pe axă când nu încap drept). Două cercuri cu
- * același centru dau o singură pereche; o cotă care există deja (aceeași axă, același punct, același zero) nu se mai pune.
+ * același centru dau o singură pereche; pe fiecare axă, o singură cotă pe coordonată (o grilă 2 × 2 dă două cote X, nu
+ * patru); un cerc care cuprinde întreg alt cerc ales, cu alt centru (placa rotundă a găurilor), se sare. O coordonată deja
+ * cotată pe axa ei (o cotă de poziție cu un singur punct, adică față de originea foii) nu se mai pune.
  */
 export function coteGauri(
   doc: Document, indexFoaie: number, alese: readonly string[], distanta: number, s: StilCota, cote: readonly Cota[], legate: boolean,
@@ -93,7 +94,8 @@ export function coteGauri(
   for (const e of elementeFoaie(doc, indexFoaie)) {
     if (!set.has(e.instanta)) continue;
     const p = centruCerc(e);
-    if (!p || gauri.some((g) => Math.hypot(g.p.x - p.x, g.p.y - p.y) <= 1e-6)) continue;
+    // Cercurile concentrice nu se mai sar aici: o singură cotă pe coordonată le dă oricum o singură pereche.
+    if (!p) continue;
     const c = chenarElement(e);
     const s0 = segment(c, 0);
     const r = cerculArcului(s0.a, s0.b, s0.s.tip === 'A' ? s0.s.bulge : 0).raza;
@@ -102,27 +104,30 @@ export function coteGauri(
       : { x: p.x, y: p.y };
     gauri.push({ p, a, r });
   }
-  if (gauri.length === 0) return [];
+  // Placa: un cerc care cuprinde întreg alt cerc ales, cu alt centru.
+  const cuprinde = (g: (typeof gauri)[number], h: (typeof gauri)[number]): boolean =>
+    h !== g && Math.hypot(h.p.x - g.p.x, h.p.y - g.p.y) > 1e-6 && Math.hypot(h.p.x - g.p.x, h.p.y - g.p.y) + h.r <= g.r + 1e-9;
+  const pastrate = gauri.filter((g) => !gauri.some((h) => cuprinde(g, h)));
+  if (pastrate.length === 0) return [];
   const pas = 1.4 * s.inaltime;
-  const sus = Math.max(...gauri.map((g) => g.p.y + g.r)) + distanta;
-  const stanga = Math.min(...gauri.map((g) => g.p.x - g.r)) - distanta;
-  const lx = locuriCifre(gauri.map((g) => g.p.x), pas);
-  const ly = locuriCifre(gauri.map((g) => g.p.y), pas);
+  const sus = Math.max(...pastrate.map((g) => g.p.y + g.r)) + distanta;
+  const stanga = Math.min(...pastrate.map((g) => g.p.x - g.r)) - distanta;
   const noi: CotaPozitie[] = [];
-  const exista = (axa: AxaPozitie, a: AncoraCota): boolean =>
-    [...cote, ...noi].some((c) => axaPozitie(c) === axa && c.puncte?.length === 1 && acelasiCapat(c.puncte[0]!, a));
+  // O coordonată deja cotată pe axa ei: o cotă de poziție față de originea foii (un singur punct), cu aceeași valoare.
+  const exista = (axa: AxaPozitie, v: number): boolean =>
+    [...cote, ...noi].some((c) => axaPozitie(c) === axa && c.puncte?.length === 1 && Math.abs((axa === 'x' ? c.puncte[0]!.x : c.puncte[0]!.y) - v) <= 1e-6);
   const u = (v: number): number | undefined => (Math.abs(v) < 1e-9 ? undefined : v);
-  gauri.forEach((g, i) => {
-    if (!exista('x', g.a)) {
-      const ux = u(lx[i]! - g.p.x);
-      noi.push({ id: idCotaNou([...cote, ...noi]), fel: 'pozitie', axa: 'x', puncte: [g.a], linie: ux === undefined ? { d: sus - g.p.y } : { d: sus - g.p.y, u: ux } });
-    }
-  });
-  gauri.forEach((g, i) => {
-    if (!exista('y', g.a)) {
-      const uy = u(ly[i]! - g.p.y);
-      noi.push({ id: idCotaNou([...cote, ...noi]), fel: 'pozitie', axa: 'y', puncte: [g.a], linie: uy === undefined ? { d: stanga - g.p.x } : { d: stanga - g.p.x, u: uy } });
-    }
-  });
+  for (const axa of ['x', 'y'] as const) {
+    const coord = (g: (typeof gauri)[number]): number => axa === 'x' ? g.p.x : g.p.y;
+    // Câte una pe coordonată: prima gaură cu ea, în ordinea foii; cele cotate deja nu iau loc printre cifre.
+    const unice: typeof gauri = [];
+    for (const g of pastrate) if (!unice.some((h) => Math.abs(coord(h) - coord(g)) <= 1e-6) && !exista(axa, coord(g))) unice.push(g);
+    const locuri = locuriCifre(unice.map(coord), pas);
+    unice.forEach((g, i) => {
+      const uc = u(locuri[i]! - coord(g));
+      const d = axa === 'x' ? sus - g.p.y : stanga - g.p.x;
+      noi.push({ id: idCotaNou([...cote, ...noi]), fel: 'pozitie', axa, puncte: [g.a], linie: uc === undefined ? { d } : { d, u: uc } });
+    });
+  }
   return noi;
 }

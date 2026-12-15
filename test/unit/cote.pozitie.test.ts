@@ -106,10 +106,26 @@ test('desenul Y spre stânga: d negativ, linia la stânga, cifra orizontală, du
   punct(d.text.p, 25 - 1 - 2.1, 50 - 1.75, 'baza cifrei');
 });
 
-test('o linie nu mai lungă decât golul nu se desenează', () => {
-  assert.equal(desenPozitie('x', { x: 0, y: 0 }, 1, 0, STIL_IMPLICIT, '0'), null);
-  assert.equal(desenPozitie('y', { x: 0, y: 0 }, -0.5, 0, STIL_IMPLICIT, '0'), null);
-  assert.notEqual(desenPozitie('x', { x: 0, y: 0 }, 1.5, 0, STIL_IMPLICIT, '0'), null);
+test('o linie mai scurtă decât golul și capătul se desenează la lungimea lor minimă, nu dispare', () => {
+  // Minimul: golul 1 + capătul 2,5 = 3,5, în sensul semnului (d = 0: în sus, ca d pozitiv). La 10 % din vedere, golul pânzei
+  // trece de 9 mm, iar o cotă cu d = 5 tot se vede.
+  const zero = desenPozitie('x', { x: 0, y: 0 }, 0, 0, STIL_IMPLICIT, '0');
+  assert.ok(zero);
+  punct(zero.bucati[0]![0], 0, 1, 'început'); punct(zero.bucati[0]![1], 0, 3.5, 'capăt');
+  const neg = desenPozitie('y', { x: 0, y: 0 }, -0.5, 0, STIL_IMPLICIT, '0');
+  assert.ok(neg);
+  punct(neg.bucati[0]![1], -3.5, 0, 'capăt spre stânga');
+  const mare = { ...STIL_IMPLICIT, gol: 9.07 };
+  const d5 = desenPozitie('x', { x: 0, y: 0 }, 5, 0, mare, '0');
+  assert.ok(d5);
+  punct(d5.bucati[0]![1], 0, 9.07 + 2.5, 'capăt la zoom mic');
+  // Peste minim, lungimea cerută, ca înainte.
+  punct(desenPozitie('x', { x: 0, y: 0 }, 4, 0, STIL_IMPLICIT, '0')!.bucati[0]![1], 0, 4, 'peste minim');
+  // Cu cot pe linia minimă: j = (3,5 − 1) / 3.
+  const cot = desenPozitie('x', { x: 0, y: 0 }, 1, 2, STIL_IMPLICIT, '0');
+  assert.ok(cot);
+  assert.equal(cot.bucati.length, 3);
+  punct(cot.bucati[2]![1], 2, 3.5, 'capăt cu cot');
 });
 
 test('centrul unui cerc; un dreptunghi și un „D” (un arc și o linie) nu sunt cercuri', () => {
@@ -166,4 +182,52 @@ test('„Cotează găurile” de două ori nu pune nimic nou; libere, fără leg
   assert.ok(libere.every((c) => c.puncte[0].legatura === undefined));
   punct(libere[0]!.puncte[0], 100, 30);
   assert.deepEqual(coteGauri(doc, 0, ['i4'], 10, STIL_IMPLICIT, [], true), []);
+});
+
+/**
+ * Grila 2 × 2 de găuri R4 în (40, 40), (80, 40), (40, 80), (80, 80), pe o placă rotundă R50 cu centrul în (60, 60); „e”, o
+ * gaură R4 în (60, 108), cu centrul în placă (la 48), dar ieșită din ea (48 + 4 > 50).
+ */
+function grila(): Document {
+  const d = documentNou({ latime: 300, inaltime: 200, grosime: 18 });
+  const f = d.foi[0];
+  if (!f) throw new Error('fără foaie');
+  const cerc = (id: string, raza: number) => ({ id, operatii: [], radacina: { tip: 'element' as const, id: 'e', matrice: { ...ID }, forma: { tip: 'cerc' as const, raza } } });
+  return {
+    ...d,
+    piese: [cerc('g', 4), cerc('p', 50)],
+    foi: [{
+      ...f, instante: [
+        { id: 'p', piesa: 'p', x: 60, y: 60, rotire: 0 },
+        { id: 'a', piesa: 'g', x: 40, y: 40, rotire: 0 },
+        { id: 'b', piesa: 'g', x: 80, y: 40, rotire: 0 },
+        { id: 'c', piesa: 'g', x: 40, y: 80, rotire: 0 },
+        { id: 'd', piesa: 'g', x: 80, y: 80, rotire: 0 },
+        { id: 'e', piesa: 'g', x: 60, y: 108, rotire: 0 },
+      ],
+    }],
+  };
+}
+
+test('„Cotează găurile” pe o grilă: o singură cotă pe coordonată, iar placa rotundă care le cuprinde nu se cotează', () => {
+  const noi = coteGauri(grila(), 0, ['p', 'a', 'b', 'c', 'd'], 10, STIL_IMPLICIT, [], true);
+  const x = noi.filter((c) => c.axa === 'x'), y = noi.filter((c) => c.axa === 'y');
+  assert.deepEqual(x.map((c) => c.puncte[0].x), [40, 80]);
+  assert.deepEqual(y.map((c) => c.puncte[0].y), [40, 80]);
+  assert.ok(noi.every((c) => c.puncte[0].legatura?.instanta !== 'p'));
+  // Prima gaură cu fiecare coordonată e a, b (X) și a, c (Y), toate din (40, 40) sau cu y, x = 40: X până la y = 80 + 4 + 10
+  // = 94, deci 54; Y până la x = 40 − 4 − 10 = 26, deci −14 (placa nu mută liniile).
+  assert.deepEqual(x.map((c) => c.linie.d), [54, 54]);
+  assert.deepEqual(y.map((c) => c.linie.d), [-14, -14]);
+  // A doua oară nimic; o cotă X deja pusă pe x = 40 (de pe altă gaură) ține locul coordonatei.
+  assert.deepEqual(coteGauri(grila(), 0, ['p', 'a', 'b', 'c', 'd'], 10, STIL_IMPLICIT, noi, true), []);
+  // Placa singură, fără găuri alese: e un cerc, se cotează.
+  assert.equal(coteGauri(grila(), 0, ['p'], 10, STIL_IMPLICIT, [], true).length, 2);
+});
+
+test('„Cotează găurile”: un cerc care iese din placă, deși are centrul în ea, n-o face placă; amândouă se cotează', () => {
+  const noi = coteGauri(grila(), 0, ['p', 'e'], 10, STIL_IMPLICIT, [], true);
+  assert.deepEqual(noi.map((c) => c.puncte[0].legatura?.instanta), ['p', 'p', 'e']);
+  // Pe X, amândouă la 60: o singură cotă, a plăcii (prima în ordinea foii); pe Y, 60 și 108.
+  assert.deepEqual(noi.map((c) => c.axa), ['x', 'y', 'y']);
 });

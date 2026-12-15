@@ -202,6 +202,7 @@ export const CORPUS_COTE_POZITIE = {
     ...CORPUS_COTE.foi[0]!, cote: [
       { id: 'P', fel: 'pozitie', axa: 'x', puncte: [Q(60, 50)], linie: { d: 40 } },
       { id: 'R', fel: 'pozitie', axa: 'y', puncte: [Q(200, 120), Q(150, 100)], linie: { d: -30, u: 4 } },
+      { id: 'N', fel: 'pozitie', axa: 'x', puncte: [Q(40, 150), Q(100, 0)], linie: { d: 20 } },
     ],
   }],
 };
@@ -447,7 +448,7 @@ if (dosar) {
   if (!rp.ok) throw new Error(`corpusul pozițiilor nu trece de ușă: ${rp.motiv}`);
   for (const fmt of ['dxf', 'svg'] as const) {
     const x = exportaVectori(rp.doc, 0, fmt, true, { ...cerute, dxf: 'dimension' });
-    if (x.cote !== 2 || x.lipsa.length > 0) throw new Error(`corpusul pozițiilor: ${x.cote} cote, lipsă: ${x.lipsa.join(' ')}`);
+    if (x.cote !== 3 || x.lipsa.length > 0) throw new Error(`corpusul pozițiilor: ${x.cote} cote, lipsă: ${x.lipsa.join(' ')}`);
     writeFileSync(join(dosar, `cote-pozitie.${fmt}`), x.text);
   }
   for (const fmt of ['dxf', 'svg', 'pdf', 'eps'] as const) {

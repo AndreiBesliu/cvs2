@@ -270,3 +270,32 @@ un punct ales la cerere).
 - **Schema (v46)** se scrie abia după ce v44 și v45 sunt în `main`: migrarea v45 → v46 (doar numărul; un v45 cu o cotă de
   poziție e o ciocnire), oracolul documentului, corpusul de aur.
 
+
+### Recenzia independentă (15.12) și reparațiile ei
+
+Un recenzent separat a citit `09ceaf0b` (doar codul și diferența). Două lucruri importante, șase mărunțișuri:
+
+- **Compatibilitatea cu v46** (important): ușa de pe `09ceaf0b` primește `pozitie` și sub v46, iar unealta scrie astfel de
+  cote. Se rezolvă doar la pasul schemei: ușa recunoaște `pozitie` de la v46, iar un document mai vechi care o are deja e
+  refuzat ca ciocnire, cu probele pe amândouă cazurile. De aceea felia nu intră în `main` înaintea lui v46.
+- **O cotă de poziție putea dispărea** (important): `desenPozitie` întorcea null când |d| ≤ golul. Golul pânzei e fix în
+  pixeli, deci la zoom mic (10 %) trece de 9 mm, iar o cotă cu d = 5 nu se mai vedea, nu se alegea și nu se exporta (la fel
+  pe hârtie pentru d ≤ 1, la un dublu clic pe punct sau cu d = 0 din panou). Acum linia are cel puțin golul plus capătul, în
+  sensul semnului (d = 0, ca pozitiv), ca la lungime.
+- Zero-ul ales și cota începută se golesc și la schimbarea foii active (erau în coordonatele foii dinainte).
+- Shift + clic pe zero îl scoate la toleranța clicului (6 px), nu doar exact pe același punct: un zero liber nu se mai putea
+  scoate.
+- Regula `cam-fara-cote` cuprinde toate modulele cotelor (`cote*`, `serieCote`, `cifreSuprapuse`), probată cu capcana pe
+  fiecare.
+- „Cotează găurile”: o singură cotă pe coordonată pe fiecare axă (o grilă 2 × 2 dă două cote X, nu patru cu liniile
+  suprapuse); un cerc care cuprinde întreg alt cerc ales, cu alt centru (placa rotundă), se sare; o coordonată deja cotată
+  față de originea foii nu se mai pune.
+- Probele au și semnul în DXF: o cotă cu măsura negativă în proba unitară și în oracolul Python (al treilea caz al
+  corpusului, `N`).
+- Textele: „X-ul sau Y-ul lui” în sfat; manualul spune ce se întâmplă cu alt XY0 al exportului.
+
+### Ce nu face
+
+- **Măsura recalculată de alt program.** AutoCAD pare să arate cotele ordinate fără semn (neconfirmat aici). Textul cotei e
+  scris în ea (cu semnul), deci desenul iese bun; un program care ignoră textul și refolosește măsura (codul 42) ar putea
+  arăta valoarea pozitivă.

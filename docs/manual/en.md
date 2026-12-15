@@ -1561,9 +1561,13 @@ extension:
   vertical or aligned dimension already put down: select it, then pick the type. Each dimension is one undo step;
 - **Position**: the X or Y of a point from zero (ordinate dimensions, as for the holes of a board). Click the point, then take
   the line: up or down gives the X, left or right gives the Y; the number sits at the end of the line, with no arrows. Zero is
-  the sheet origin (the bottom-left corner, as in the program); **Shift** + click on another point makes it the zero for the
-  position dimensions you put down after it (a cross in a circle shows on the canvas), and **Shift** + click on it again takes
-  you back to the sheet origin. The number can be negative (a point left of or below zero). In DXF, with “Dimensions
+  the sheet origin, the bottom-left corner: with the export's XY0 there too (the default), the numbers are the very
+  coordinates in the program; with another corner or the sheet centre as XY0, the program has them shifted by how far XY0
+  is from the bottom-left corner, and to read them as in the program, put the zero there. **Shift** + click on another point
+  makes it the zero for the position dimensions you put down after it (a cross in a circle shows on the canvas), and
+  **Shift** + click on it again takes you back to the sheet origin; a position dimension keeps its own zero, and a new sheet
+  starts again from its origin. The number can be negative (a point left of or below zero). A line that is too short is
+  still drawn, at its shortest length, so the dimension never disappears. In DXF, with “Dimensions
   (DIMENSION)”, it comes out as an ordinate dimension;
 - **Measure** (`M`): two points, no trace. The distance, Δx, Δy and the angle from the horizontal show next to the cursor and
   in the bottom bar; **Enter** (or **Keep**) makes it an aligned dimension, **Esc** clears it. With **All sheets on the canvas**,

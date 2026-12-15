@@ -1514,9 +1514,12 @@ deschide chiar lângă butonul Cote, în extensie:
   cotă orizontală, verticală sau aliniată deja pusă: o alegi, apoi alegi felul. Fiecare cotă e un pas de anulare;
 - **Poziție**: X-ul sau Y-ul unui punct față de zero (cote ordinate, ca la găurile unei plăci). Clic pe punct, apoi duci
   linia: în sus sau în jos dă X-ul, la stânga sau la dreapta dă Y-ul; cifra stă la capătul liniei, fără săgeți. Zero-ul e
-  originea foii (colțul din stânga-jos, ca în program); **Shift** + clic pe alt punct îl face zero pentru cotele de poziție pe
-  care le pui după aceea (pe pânză se vede o cruce în cerc), iar **Shift** + clic din nou pe el te întoarce la originea foii.
-  Cifra poate fi negativă (un punct la stânga sau sub zero). În DXF, cu „Cote (DIMENSION)”, iese ca o cotă ordinate;
+  originea foii, colțul din stânga-jos: cu XY0 al exportului tot acolo (implicit), cifrele sunt chiar coordonatele din
+  program; cu alt colț sau cu centrul foii ca XY0, programul le are mutate cu cât e XY0 de colțul din stânga-jos, iar ca să
+  le citești ca în program, pune zero-ul acolo. **Shift** + clic pe alt punct îl face zero pentru cotele de poziție pe care
+  le pui după aceea (pe pânză se vede o cruce în cerc), iar **Shift** + clic din nou pe el te întoarce la originea foii; o
+  cotă de poziție pusă ține zero-ul ei, iar o foaie nouă pornește iar de la originea ei. Cifra poate fi negativă (un punct
+  la stânga sau sub zero). O linie prea scurtă se desenează totuși, la lungimea ei cea mai mică, deci cota nu dispare. În DXF, cu „Cote (DIMENSION)”, iese ca o cotă ordinate;
 - **Măsoară** (`M`): două puncte, fără urmă. Distanța, Δx, Δy și unghiul față de orizontală se văd lângă cursor și în bara de
   jos; **Enter** (sau **Păstrează**) o face cotă aliniată, **Esc** o șterge. Cu **Toate foile pe pânză**, Măsoară se lipește și
   de punctele celorlalte foi, în așezarea lor de pe pânză; o măsură cu un capăt pe altă foaie nu se păstrează („Între foi: doar

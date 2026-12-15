@@ -516,6 +516,11 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     setPerecheM(null);
     setSerie(null);
   }, [cerere]);
+  // Altă foaie activă: zero-ul și cota începută erau ale celei dinainte (în coordonatele ei), deci pleacă.
+  useEffect(() => {
+    setPuse(NIMIC);
+    setZeroPoz(null);
+  }, [idFoaie]);
   // Fără unealtă: nimic început, nimic ales.
   useEffect(() => {
     if (unealta) return;
@@ -1005,8 +1010,9 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
       // Poziție (ADR 0331 §4): un punct, apoi locul liniei; Shift + clic alege zero-ul cotelor noi (pe același punct: înapoi la originea foii).
       if (s.fel === 'pozitie') {
         if (e.shiftKey) {
+          // Pe zero-ul de acum (la toleranța clicului, ca și când n-ar fi lipit de nimic): înapoi la originea foii.
           const z = s.zeroPoz;
-          setZeroPoz(z && Math.hypot(z.p.x - c.p.x, z.p.y - c.p.y) < 1e-9 ? null : c);
+          setZeroPoz(z && Math.hypot(z.p.x - c.p.x, z.p.y - c.p.y) <= TOLERANTA_PX / s.vedere.scara ? null : c);
           return;
         }
         setPuse({ ...NIMIC, capete: [c], fix: 'pozitie' });

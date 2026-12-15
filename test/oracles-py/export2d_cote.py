@@ -791,6 +791,11 @@ def hartie_pozitie():
     c['R'] = {'seg': [('L', (199, 120), (175, 120)), ('L', (175, 120), (172.5, 124)), ('L', (172.5, 124), (170, 124))],
               'text': ('20', (m[0], m[1] - H / 2), 0),
               'dim': {'tip': 6, 'steaguri': 32, 'p': {10: (150, 100), 13: (200, 120), 14: (170, 124)}, 'masura': 20, 'x': False}}
+    # N: X al lui (40, 150) față de zero-ul (100, 0) = −60, cu semn; linia în sus până la 20. Cifra „-60”, trei semne.
+    w3 = 3 * 0.6 * H
+    m = (40, 170 + GOL + w3 / 2)
+    c['N'] = {'seg': [('L', (40, 151), (40, 170))], 'text': ('-60', (m[0] + H / 2, m[1]), 90),
+              'dim': {'tip': 6, 'steaguri': 32 + 64, 'p': {10: (100, 0), 13: (40, 150), 14: (40, 170)}, 'masura': -60, 'x': True}}
     return c
 
 
@@ -805,9 +810,9 @@ def verifica_pozitie(dosar):
     verifica(not audit.has_errors and len(audit.fixes) == 0, f'{cale}: audit, {len(audit.errors)} erori, {len(audit.fixes)} reparații')
     msp = list(doc.modelspace())
     dims = [e for e in msp if e.dxftype() == 'DIMENSION']
-    verifica(len(dims) == 2, f'{cale}: {len(dims)} DIMENSION, nu 2')
+    verifica(len(dims) == 3, f'{cale}: {len(dims)} DIMENSION, nu 3')
     c = hartie_pozitie()
-    for i, e in zip(['P', 'R'], dims):
+    for i, e in zip(['P', 'R', 'N'], dims):
         x = c[i]
         d, (text, p, unghi) = x['dim'], x['text']
         r = math.radians(unghi)
@@ -831,7 +836,7 @@ def verifica_pozitie(dosar):
             ent = list(bloc)
             verifica(all(z.dxf.layer == STRAT for z in ent), f'poziție {i}: desenul în afara stratului cotelor')
             una_la_una(f'DXF poziție {i}', segmente_dxf(ent), x['seg'] + cifre(text, p, unghi))
-    hartie = [s for i in ['P', 'R'] for s in segmente_cota(c[i])]
+    hartie = [s for i in ['P', 'R', 'N'] for s in segmente_cota(c[i])]
     return len(dims), verifica_svg(f'{dosar}/cote-pozitie.svg', hartie)
 
 

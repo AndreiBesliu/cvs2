@@ -30,6 +30,8 @@ const motivUsa = (cote: unknown[]): string => {
 };
 const X: Cota = { id: 'px', fel: 'pozitie', axa: 'x', puncte: [{ x: 100, y: 20 }], linie: { d: 30 } };
 const Y: Cota = { id: 'py', fel: 'pozitie', axa: 'y', puncte: [{ x: 100, y: 20 }, { x: 40, y: 5 }], linie: { d: -25, u: 3 } };
+/** X al lui (100, 20) față de zero-ul (150, 0): −50, cu semn, în DIMENSION și în DXF. */
+const N: Cota = { id: 'pn', fel: 'pozitie', axa: 'x', puncte: [{ x: 100, y: 20 }, { x: 150, y: 0 }], linie: { d: 30 } };
 const optiuni = (): OptiuniCote => ({ stil: STIL_IMPLICIT, format: formatImplicit(true), ca: 'text' });
 const aproape = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9;
 const lang = (p: { x: number; y: number } | undefined, x: number, y: number): boolean => p !== undefined && aproape(p.x, x) && aproape(p.y, y);
@@ -74,6 +76,10 @@ test('DIMENSION ordinate, pe hârtie: zero (10), punctul (13), capătul liniei (
   assert.deepEqual([y.tip, y.steaguri, y.masura, y.text], [6, 32, 15, '15']);
   // Y la stânga (d = −25), cu cotul de 3 pe axă: capătul în (75, 23).
   assert.ok(lang(y.puncte[10], 40, 5) && lang(y.puncte[13], 100, 20) && lang(y.puncte[14], 75, 23));
+  const [n] = entitatiCote(document([N]), 0, optiuni()).definitii;
+  assert.ok(n);
+  assert.deepEqual([n.tip, n.steaguri, n.masura, n.text], [6, 96, -50, '-50']);
+  assert.ok(lang(n.puncte[10], 150, 0) && lang(n.puncte[13], 100, 20) && lang(n.puncte[14], 100, 50));
 });
 
 test('DXF ca DIMENSION: AcDbOrdinateDimension, 70 = 6 + 32 (+ 64 pe X), cu punctele 13 și 14', () => {
@@ -81,4 +87,7 @@ test('DXF ca DIMENSION: AcDbOrdinateDimension, 70 = 6 + 32 (+ 64 pe X), cu punct
   const f = exportaVectori(document([X, Y]), 0, 'dxf', false, cerute).text;
   assert.match(f, /\n70\n102\n71\n5\n42\n100\n1\n100\n3\nCNCVS2\n100\nAcDbOrdinateDimension\n13\n100\n23\n20\n33\n0\n14\n100\n24\n50\n34\n0\n/);
   assert.match(f, /\n70\n38\n71\n5\n42\n15\n1\n15\n3\nCNCVS2\n100\nAcDbOrdinateDimension\n13\n100\n23\n20\n33\n0\n14\n75\n24\n23\n34\n0\n/);
+  // Semnul rămâne în măsură (42) și în textul scris (1).
+  const g = exportaVectori(document([N]), 0, 'dxf', false, cerute).text;
+  assert.match(g, /\n70\n102\n71\n5\n42\n-50\n1\n-50\n3\nCNCVS2\n100\nAcDbOrdinateDimension\n13\n100\n23\n20\n33\n0\n14\n100\n24\n50\n34\n0\n/);
 });
