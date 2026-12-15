@@ -22273,3 +22273,12 @@ azi […], oprește-te și scrie-mi înainte să schimbi codul. Un commit raport
 - **Nicio otravă scăpată:** nicio probă nouă, nicio scăpare în cod. Registrul (`docs/otravuri.md`) are pe fiecare rând ce s-a
   mutat; `18.1h11.py` … `18.1h18.py` nu sunt în registru (de pus, separat).
 - Aplicația, neatinsă (doar `test/otravuri/` și documentele); mărimea, neschimbată.
+
+## 2026-12-15 — Linia reliefului: registrul otrăvurilor, listele 18.1h11 … 18.1h18 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12, după unirea 260: „Pentru listele `18.1h11.py` … `18.1h18.py`, care lipsesc din registrul
+`docs/otravuri.md`: adaugă-le tu, într-un commit doar de documente, din `main`, și raportează-l.” **Started:** 15.12, 18:40.
+**Completed:** 15.12, 18:50.
+
+- Șapte rânduri noi în registru, după `18.1h10.py` (nu există `18.1h17.py`): zona din capul fiecărei liste, rezultatul din
+  jurnalul feliei; la `18.1h11.py`, și ce s-a mutat sau scos în 18.1↑k. `verifica`: nicio ancoră VOID pe cele șapte liste.
