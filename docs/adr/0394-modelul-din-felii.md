@@ -462,7 +462,7 @@ copiate.
     unduită), degroșarea Ø10 și finisarea cu bila Ø6 la pasul 0,5: programul feliei, 13,5 s cu urechea tăiată, 14,0 s fără
     (12,2 / 12,5 cu marginea unduită); urechea tăiată nu se vede în timp, deci nu s-a decupat eșantionarea la cutia cilindrului.
   - Generatorul probelor e mulberry32 (cel de dinainte trecea de 2^53 și degenera). Otrăvurile `21.C-j.py`: J14–J20 noi, plus
-    J09, J10, J13 mutate pe codul nou.
+    J09, J10, J13 mutate pe codul nou; toată lista, 20 / 20, plus martorul.
 
 
 ## Întrebările (cu recomandarea în față)

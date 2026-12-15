@@ -22206,7 +22206,8 @@ principală, 15.12, 18:09). **Started:** 15.12, 18:11, pe `wip/16.B-etapa16`, pe
   (J20); generatorul probelor, mulberry32; comentariile tipului `UrecheTaiata` și ale bucăților îndreptate.
 - Timpul, măsurat (relieful de 244 mm, inelul de la 22, pasul 0,5): 13,5 s cu urechea tăiată, 14,0 s fără; nicio decupare
   necesară.
-- Otrăvurile `21.C-j.py`: J14–J20 noi, J09, J10, J13 mutate pe codul nou; rezultatul, mai jos. Opt ancore ale altor liste
+- Otrăvurile `21.C-j.py`: J14–J20 noi, J09, J10, J13 mutate pe codul nou; toată lista, 20 / 20, plus martorul (J15, propunerea
+  `d <= r`, prinsă doar de zigzag; J20 și de inelul de la 22 pe tot discul). Opt ancore ale altor liste
   (18.1c C03, C11, C14; 18.1h3 H00; 18.1h5 L04; 18.1h6 M05; 20.1f-2 Y16, Y18) nu se mai găsesc în `reliefFinisare.ts`, și pe
   `abd98c78`: nu țin de felie, spuse sesiunii principale.
 
