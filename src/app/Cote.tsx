@@ -1220,7 +1220,24 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
   } else if (unealta && fel !== 'masoara' && !serie && !asteapta(puse) && !puse.latura && cursor) {
     // Capătul elastic: de la ultimul punct pus (la unghi, al doilea punct se leagă tot de vârf).
     const a = puse.fix === 'unghi' ? puse.capete[0] : puse.capete[puse.capete.length - 1];
-    if (a) elastic = <line className="cota-elastic" x1={sx(a.p.x)} y1={sy(a.p.y)} x2={sx(cursor.p.x)} y2={sy(cursor.p.y)} />;
+    // Cifra vie (ADR 0333 §1): între primul și al doilea punct al unei cote liniare, valoarea pe care o va avea, în felul ales;
+    // la automată, Δx și Δy (felul se alege abia după locul liniei).
+    const dx = a ? Math.abs(cursor.p.x - a.p.x) : 0, dy = a ? Math.abs(cursor.p.y - a.p.y) : 0;
+    const vie = !a || puse.fix !== null || puse.capete.length !== 1 ? null
+      : fel === 'orizontala' ? scrieCifra(dx, format) : fel === 'verticala' ? scrieCifra(dy, format)
+        : fel === 'aliniata' ? scrieCifra(Math.hypot(dx, dy), format)
+          : fel === 'automata' ? `${t('editare.cote.masura.dx', { v: scrieCifra(dx, format) })} · ${t('editare.cote.masura.dy', { v: scrieCifra(dy, format) })}` : null;
+    if (a) {
+      elastic = (
+        <g className="cota-elastic-g">
+          <line className="cota-elastic" x1={sx(a.p.x)} y1={sy(a.p.y)} x2={sx(cursor.p.x)} y2={sy(cursor.p.y)} />
+          {vie ? (
+            <text className="cota-elastic-cifra" data-testid="cota-elastic-cifra" textAnchor="middle" x={(sx(a.p.x) + sx(cursor.p.x)) / 2}
+              y={(sy(a.p.y) + sy(cursor.p.y)) / 2 - 6} fontSize={stil.inaltime * vedere.scara}>{vie}</text>
+          ) : null}
+        </g>
+      );
+    }
   }
   // Măsura: de la primul punct la al doilea (sau la cursor), cu cifrele lângă capăt.
   const capatMasura = masura ? (masura.b?.p ?? cursor?.p ?? null) : null;

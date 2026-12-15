@@ -1583,7 +1583,8 @@ toate într-un singur pas de anulare. Când două cifre s-ar atinge, linia face 
 primesc o singură pereche; o gaură deja cotată nu se cotează din nou. Un „D” sau o formă care nu e cerc se sare.
 
 Pusul: clic pe primul punct, clic pe al doilea, apoi duci linia de cotă unde vrei și dai al treilea clic; **Esc** renunță la
-cota începută. Punctele se lipesc de vârfuri (un pătrat lângă cursor), de mijlocul laturilor (un triunghi), de centrele
+cota începută. Între primul și al doilea punct, lângă linia punctată, se vede valoarea pe care o va avea cota (la Automată, Δx
+și Δy). Punctele se lipesc de vârfuri (un pătrat lângă cursor), de mijlocul laturilor (un triunghi), de centrele
 cercurilor și ale arcelor (un cerc), de cadranele cercurilor (un romb), de colțurile și mijloacele cutiei unei forme, de
 colțurile, mijloacele și centrul foii și de grila pornită. Cu **Ctrl**, cel mai apropiat punct de pe contur; **Alt**
 inversează lipirea, ca peste tot.
