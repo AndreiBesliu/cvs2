@@ -4073,6 +4073,10 @@
       "ro": "Distanța dintre două forme, în Măsoară",
       "en": "The distance between two shapes, in Measure"
     },
+    "7ef50b4ce30708ae": {
+      "ro": "Discul urechii peste altă insulă a feliei, spus cu lemnul rămas",
+      "en": "The ear disc over another island of the slice, reported with the wood left"
+    },
     "7f218387694b3263": {
       "ro": "Formatul fișierului `.cvs2`, partea pură, cu oracolul independent",
       "en": "The `.cvs2` file format, the pure part, with the independent oracle"
@@ -5296,6 +5300,10 @@
     "a66d6f133a44a8f3": {
       "ro": "Sumele veniturilor și jobul lor de noapte",
       "en": "Revenue totals and their nightly job"
+    },
+    "a69d68a2e9eba6bb": {
+      "ro": "**Discul urechii peste altă insulă a feliei, spus cu lemnul rămas** (ADR 0394; varianta a a propunerii, la cuvântul sesiunii principale; b, urechea tăiată la golul dintre insule, mișcă mașina și e la owner). Exportul spune, o dată pe tăietură și insulă, câte urechi alese ajung pe altă insulă și cât lemn rămâne peste model, cel mult N mm, din program: suprafața cu toate urechile față de cea fără urechile tăieturii, pe punctele insulei la cel puțin o celulă înăuntru, pe finisări (fără ele, pe degroșări). Programul, octet cu octet. Măsurat: inelul de la 26 (Ø10), 0,50 mm, cât simularea; cel de la 27, doar în urma bilei, 0,27 (simularea 0,26); inelul de la 32 și insula de lângă culoar, nimic (pe insula mică, lemnul e al urechilor ei însăși). Probele întâi; otrăvurile `21.C-i.py` 9 / 10 (I01 practic echivalentă).",
+      "en": "**The ear disc over another island of the slice, reported with the wood left** (ADR 0394; option a of the proposal, at the main session's word; b, the ear cut back to the gap between islands, moves the machine and is with the owner). The export says, once per cut and island, how many chosen ears reach another island and how much wood stays above the model, at most N mm, taken from the program: the surface with all the ears against the one without the cut's ears, on the island's points at least one cell inside, on the finishing passes (without them, on the roughing). The program, byte for byte. Measured: the ring at 26 (Ø10), 0.50 mm, as the simulation; the one at 27, only in the ball's trace, 0.27 (the simulation 0.26); the ring at 32 and the island beside the corridor, nothing (on the small island, the wood belongs to its own ears). Tests first; the `21.C-i.py` poisons 9 / 10 (I01 practically equivalent)."
     },
     "a6ae6e459977da35": {
       "ro": "Escape oriunde ar fi focusul, în dialogurile rămase",

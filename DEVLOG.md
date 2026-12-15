@@ -22021,3 +22021,17 @@ raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12)
   neschimbat, iar exportul se oprea cu „ocolirea n-a ajuns”. Acum ocolirea parcurge programul desfăcut; fără nimic de ocolit,
   întoarce programul dat, cu blocurile lui. Proba întâi, roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`.
 - Peste exportul pe octeți (18.1↑h-14), probele lotului iau `textProgram(...)` în locul lui `.text` (în commit-ul unirii).
+
+## 2026-12-15 — Linia frezelor: discul urechii peste altă insulă a feliei, spus cu lemnul rămas (21.C↑i) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește acum a (felia 21.C↑i): avertismentul cu măsura, programul octet cu octet. Avertismentul numește urechea și
+insula și spune lemnul rămas peste model (cel mult N mm), cu N luat din program. Proba întâi: cazul măsurat (Ø10, inelul de la
+26: ~0,53) și un martor departe, care nu dă avertisment.” (sesiunea principală, 15.12; b, urechea tăiată la golul dintre insule,
+la owner). **Started:** 15.12, 13:01, pe `wip/16.B-etapa16`, după unirea lui `main` (`2adebe01`). **Completed:** 15.12, 13:50.
+
+- Exportul spune acum, o dată pe tăietură și insulă, câte urechi alese ajung pe altă insulă a feliei și cât lemn rămâne peste
+  model, cel mult N mm. N vine din program: suprafața traseului cu toate urechile față de cea fără urechile tăieturii, pe
+  punctele insulei la cel puțin o celulă înăuntru, pe operațiile care dau suprafața. Programul, octet cu octet (amprenta luată pe
+  codul de dinainte).
+- Găsit la probă: pe insula mică de lângă culoar rămân 0,53 mm, dar de la urechile ei însăși (regula urechii, nu se spune);
+  de aceea comparația scoate doar urechile tăieturii. Otrăvurile `21.C-i.py`.

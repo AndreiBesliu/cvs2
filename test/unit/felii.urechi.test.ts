@@ -334,6 +334,26 @@ test('21.C↑i: discul urechilor ajunge pe inelul de la 26 (degroșarea Ø10): e
   assert.equal(o.amprenta, AMPRENTA_INEL_26);
 });
 
+test('21.C↑i: inelul de la 27 e dincolo de disc (26,5), dar în urma bilei ridicate lângă el: lemnul de acolo se spune și el', async () => {
+  // Discul ajunge la raza 26,5; bila finisării (Ø6) ține vârful urechii până la 3 mm de el, iar urma ei încă 3: inelul de la 27
+  // (judecat de la 27,5, o celulă înăuntru) primește lemn doar din urma frezei. Punctele insulei se caută până la raza discului
+  // plus două raze ale frezei.
+  const o = await cupolaCuInel(27, plata(10), 50);
+  let M = 0;
+  for (let x = o.X - 33; x <= o.X + 33; x += 0.25) {
+    for (let y = o.Y - 33; y <= o.Y + 33; y += 0.25) {
+      const rc = Math.hypot(x - o.X, y - o.Y);
+      if (rc < 27 + CM || rc > 33) continue;
+      M = Math.max(M, o.cu(x, y) - o.fr(x, y));
+    }
+  }
+  assert.ok(M > 0.05, `lemnul urechilor pe inel, măsurat: ${M}`);
+  const a = peste(o.avertismente);
+  assert.equal(a.length, 1, JSON.stringify(o.avertismente));
+  const N = lemnSpus(a[0]!);
+  assert.ok(N >= M - 0.02 && N <= M + 0.05, `spus ${N}, măsurat ${M}`);
+});
+
 test('21.C↑i, martorii: inelul de la 32 și insula de alături (la 15,5 mm de culoar) nu primesc lemn, deci nimic de spus', async () => {
   const o = await cupolaCuInel(32, plata(10), 50);
   assert.deepEqual(peste(o.avertismente), []);
