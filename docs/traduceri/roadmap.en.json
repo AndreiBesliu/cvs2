@@ -693,6 +693,10 @@
       "ro": "Vederile pe z′ ale unei felii",
       "en": "The z′ views of a slice"
     },
+    "148d61d2ce16362b": {
+      "ro": "Ocolirea pe blocurile de tăieri",
+      "en": "The bypass over blocks of cuts"
+    },
     "14c18e16b0a78a0c": {
       "ro": "Fereastra extensiei și senderul prin `HostApi`",
       "en": "The extension window and the sender through `HostApi`"
@@ -5988,6 +5992,10 @@
     "bb88aee9622ae681": {
       "ro": "Felia în document și în lucrare",
       "en": "The slice in the document and in the work"
+    },
+    "bbab7a8aa6554318": {
+      "ro": "**Ocolirea pe blocurile de tăieri** (ADR 0395; găsit la aducerea lui `main` cu 18.1↑h-11…h-14, ADR 0324). Relieful își scrie acum tăierile în blocuri, iar ocolirea le sărea: programul ieșea neschimbat, iar exportul se oprea cu „ocolirea n-a ajuns”. Acum ocolirea parcurge programul desfăcut, iar fără nimic de ocolit întoarce programul dat, cu blocurile lui. Proba întâi (buzunarul adânc cu tăierile în blocuri, ocolit ca pe programul desfăcut), roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`.",
+      "en": "**The bypass over blocks of cuts** (ADR 0395; found when bringing in `main` with 18.1↑h-11…h-14, ADR 0324). The relief now writes its cuts in blocks, and the bypass skipped them: the program came out unchanged, and the export stopped with “ocolirea n-a ajuns” (the bypass did not reach). Now the bypass walks the expanded program, and with nothing to bypass it returns the given program, with its blocks. Test first (the deep pocket with the cuts in blocks, bypassed as the expanded program), red on the previous code. Poisons `21.D-b4.py`."
     },
     "bbb4d5f9ec3e3b8e": {
       "ro": "Reparațiile recenziei lui 29.A↑c",

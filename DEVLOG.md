@@ -21985,3 +21985,14 @@ rulezi porțile, împingi, pornești completul o dată și îmi raportezi commit
 - **Banda (3):** raza frezelor finisării piesei, a degroșării doar fără finisare; măsurat cu simularea, cu degroșarea Ø10.
 - Otrăvurile `21.C-h4.py` 8 / 8, ancorele lui `21.C-h2.py` mutate și prinse din nou. Găsit, rămas: discul urechii însuși poate
   atinge altă insulă (propus ca felie separată).
+
+## 2026-12-15 — Linia frezelor: ocolirea pe blocurile de tăieri, după unirea lui `main` (21.D↑b-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pentru lot: când reparațiile din recenzie sunt gata, aduci întâi `main` (cu 250 și, după completul ei, 251), apoi
+raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12). **Started:** 15.12, 10:53, pe
+`wip/16.B-etapa16`, după unirea lui `main` (`42f26043`). **Completed:** 15.12, 10:57.
+
+- La unire, relieful își scrie tăierile în blocuri (ADR 0324), iar ocolirea (doar în lot) le sărea: un program cu blocuri ieșea
+  neschimbat, iar exportul se oprea cu „ocolirea n-a ajuns”. Acum ocolirea parcurge programul desfăcut; fără nimic de ocolit,
+  întoarce programul dat, cu blocurile lui. Proba întâi, roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`.
+- Peste exportul pe octeți (18.1↑h-14), probele lotului iau `textProgram(...)` în locul lui `.text` (în commit-ul unirii).

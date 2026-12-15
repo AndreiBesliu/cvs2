@@ -114,6 +114,7 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
 | 21.D↑d | Partea ocolirii pe o placă: o vale îngustă tăiată cu o freză scoasă scurt, cu lemnul lăsat prezis de oracolul simulării și măsurat | da |
 | 21.D↑b-2 | Recenzia lotului (a doua jumătate): garda coborârii nejudecate după un capăt ridicat; L_p, margine de sus (comentariile și nota) | nu (doar programe în probe) |
 | 21.D↑b-3 | Recenzia reparațiilor (2): garda doar sub față; deasupra, legătura coboară prin aer la față | nu (doar programe în probe) |
+| 21.D↑b-4 | După unirea lui `main` cu blocurile de tăieri (ADR 0324): ocolirea parcurge programul desfăcut | da, prin exportul din 21.D↑c (aceeași probă pe mașină) |
 
 ### Implementarea
 
@@ -229,3 +230,11 @@ Nu mută mașina, deci e prima felie și poate veni și fără ocolire.
     (`rotunjireXY`); proba lui: rotunjirea nu e semnalată, un punct cu 0,1 mm sub, da. Aplicația, neschimbată.
   - **Otrăvurile** `21.D-d.py`: 8 / 8, plus martorul; C02 din `21.D-b.py`, mutată pe linia nouă a oracolului.
   - **Mișcă mașina:** tăierea e a owner-ului, întâi în aer.
+- **21.D↑b-4** (15.12): **ocolirea pe blocurile de tăieri.** La unirea lui `main` cu 18.1↑h-11…h-14 (ADR 0324), finisarea și
+  degroșarea reliefului își scriu tăierile într-un bloc (`taieri`), iar ocolirea, scrisă înaintea lor, citea doar tăierile una
+  câte una: un program cu blocuri ieșea neschimbat, deci ocolirea nu ridica nimic, iar exportul, care judecă din nou programul
+  ocolit, se oprea cu „ocolirea n-a ajuns” (nimic greșit scris, dar ocolirea nu mai mergea pe relief).
+  Acum ocolirea parcurge programul desfăcut (`desfa`, „pentru orice consumator, programul cu blocuri e programul desfăcut”),
+  iar fără nimic de ocolit întoarce programul dat, cu blocurile lui. Proba întâi (`ocolire.test.ts`: buzunarul adânc, cu
+  tăierile în blocuri, ocolit ca pe programul desfăcut; valea largă, același obiect), roșie pe codul de dinainte. Otrăvurile
+  `21.D-b4.py`.

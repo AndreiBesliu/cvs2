@@ -24,6 +24,7 @@
  * Programul ocolit se judecă din nou pe aceeași fereastră (`fereastra` din rezultat, dată judecății ca `fereastra`), deci pe
  * aceleași celule: atingerile rămase sunt cel mult de ordinul unui ulp al câmpului. Oracolul independent: `test/oracles/ocolire.ts`.
  */
+import { desfa } from '../ir/blocuri.ts';
 import type { Miscare, Program } from '../ir/ir.ts';
 import { SH, valoare } from './camp.ts';
 import {
@@ -72,7 +73,9 @@ const ORDINE_PARTI: Record<ParteAnsamblu, number> = { coada: 0, mandrina: 1, mot
 type Unealta = { readonly numar: number; readonly T: Silueta; readonly parti: readonly ParteJudecata[] | null; readonly prag: number };
 
 export function ocoleste(c: CerereOcolire): RezultatOcolire {
-  const p = c.program, masina = c.masina, m = masina.marja;
+  // Blocurile de tăieri ale reliefului (ADR 0324) se parcurg ca programul desfăcut; programul scris are tăierile lor una câte una,
+  // iar fără nimic de ocolit rămâne cel dat, cu blocurile lui.
+  const p = desfa(c.program), masina = c.masina, m = masina.marja;
   const sim = pregatesteProgram(p, 0);
   if (!sim.ok) return { ok: false, motiv: sim.motiv };
   const unealta = (s: Program['scula']): Unealta => {
@@ -110,9 +113,9 @@ export function ocoleste(c: CerereOcolire): RezultatOcolire {
       x = nx; y = ny; z = nz;
     }
   }
-  if (!areOcolite || !(bx1 >= bx0)) return { ok: true, program: p, locuri: [], fereastra: null };
+  if (!areOcolite || !(bx1 >= bx0)) return { ok: true, program: c.program, locuri: [], fereastra: null };
   const w = fereastraPeFoaie(c.foaie, bx0, by0, bx1, by1, ext + 2);
-  if (w === null) return { ok: true, program: p, locuri: [], fereastra: null };
+  if (w === null) return { ok: true, program: c.program, locuri: [], fereastra: null };
 
   // 2. Cele două câmpuri și dalele în care diferă (unde F > F0 poate fi).
   const C = campColiziune(w), C0 = campColiziune(w), F = C.F, F0 = C0.F;
@@ -435,7 +438,7 @@ export function ocoleste(c: CerereOcolire): RezultatOcolire {
     x = nx; y = ny; z = nz; cz = nz;
   }
 
-  if (!schimbat) return { ok: true, program: p, locuri: [], fereastra: w };
+  if (!schimbat) return { ok: true, program: c.program, locuri: [], fereastra: w };
   const lista = [...locuri.values()].map((l) => ({
     numar: l.numar, ...(l.operatie !== undefined ? { operatie: l.operatie } : {}), ...(l.element !== undefined ? { element: l.element } : {}),
     parti: [...l.parti].sort((a, b) => ORDINE_PARTI[a] - ORDINE_PARTI[b]), ridicare: l.ridicare, x: l.x, y: l.y, lungime: l.lungime,

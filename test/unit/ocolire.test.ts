@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import type { Miscare, Program, Scula } from '../../src/ir/ir.ts';
 import { judecaColiziunea, type AnsambluSim, type MasinaSim } from '../../src/sim/coliziune.ts';
 import { ocoleste, type CerereOcolire, type OperatieOcolita } from '../../src/sim/ocolire.ts';
+import { desfa } from '../../src/ir/blocuri.ts';
 import { judecaOcolirea, type PerecheO } from '../oracles/ocolire.ts';
 import type { GrilaOracol } from '../oracles/simulare.ts';
 import { bucatiBuzunar, bucatiVale, type Punct } from './ajutor-coliziune.ts';
@@ -183,6 +184,42 @@ test('buzunarul adânc (20 × 20 × 30, trepte de 6): ultima trecere urcă într
   for (const m of r.program.miscari) if ((m.tip === 'taiere' || m.tip === 'rapida') && m.la.Z !== undefined) jos = Math.min(jos, m.la.Z);
   assert.ok(Math.abs(jos + 24) < 1e-9, `cel mai jos ${jos}`);
   curat(oracol(60, p, r.program, [{ scula: PLATA_O, lungime: 25 }], [6]));
+});
+
+/** Programul cu tăierile la rând (cu X, Y și Z scrise) strânse în blocuri, ca relieful din 18.1↑h-12 (ADR 0324). */
+function inBlocuri(p: Program): Program {
+  const out: Miscare[] = [];
+  let pct: number[] = [], av: number[] = [];
+  const inchide = (): void => {
+    if (av.length > 0) out.push({ tip: 'taieri', puncte: Float64Array.from(pct), avansuri: Float64Array.from(av) });
+    pct = []; av = [];
+  };
+  for (const m of p.miscari) {
+    if (m.tip === 'taiere' && m.la.X !== undefined && m.la.Y !== undefined && m.la.Z !== undefined) {
+      pct.push(m.la.X, m.la.Y, m.la.Z); av.push(m.avans);
+      continue;
+    }
+    inchide();
+    out.push(m);
+  }
+  inchide();
+  return { ...p, miscari: out };
+}
+
+test('blocurile de tăieri (ADR 0324): ocolirea dă același program și aceleași locuri ca pe programul desfăcut', () => {
+  // După unirea lui 18.1↑h-12, finisarea și degroșarea reliefului își scriu tăierile în blocuri; ocolirea le parcurge ca pe
+  // programul desfăcut (ADR 0324: „pentru orice consumator, programul cu blocuri e programul desfăcut”).
+  const p = programDin(PLATA6, miscariOperatie('b/f', bucatiBuzunar({ cx: 30, cy: 30, latura: 20, adancime: 30, pas: 6, R: 3, peste: 3 })));
+  const b = inBlocuri(p);
+  assert.ok(b.miscari.some((m) => m.tip === 'taieri') && b.miscari.length < p.miscari.length, 'programul are blocuri');
+  const rP = ocolit(cerere(60, p, { 'b/f': OP(6) })), rB = ocolit(cerere(60, b, { 'b/f': OP(6) }));
+  assert.equal(rB.locuri.length, 1);
+  assert.deepEqual(rB.locuri, rP.locuri);
+  assert.deepEqual(desfa(rB.program).miscari, desfa(rP.program).miscari);
+  // Fără nimic de ocolit, programul rămâne cel dat, cu blocurile lui (nu desfăcut).
+  const larg = inBlocuri(programDin(PLATA6, miscariOperatie('v/f', bucatiVale({ ...VALE, panta: 1 }))));
+  assert.ok(larg.miscari.some((m) => m.tip === 'taieri'));
+  assert.equal(ocolit(cerere(100, larg, { 'v/f': OP(6) })).program, larg);
 });
 
 test('degroșarea ridicată, apoi finisarea cu bila pe același drum: amândouă urcă cu 6; finisarea nu mușcă din lemnul lăsat peste pas', () => {
