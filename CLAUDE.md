@@ -3214,6 +3214,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 15.12.2026, seara (unirea 263 din cloud): **cotele de poziție (10.4↑y, ADR 0331 §4) pe documentul v46, unite în `main` și
+  publicate pe test** (sesiunea principală, `0257660f`, completul ramurii de unire 49605595719 verde). X sau Y ale unui punct
+  față de originea foii sau de un zero ales, „Cotează găurile”, DIMENSION ordinate în DXF; migrarea v45 → v46 refuză un v45
+  cu o cotă `pozitie` (constatarea 1 a recenziei independente); recenzia (cota care dispărea la zoom mic, zero-ul pe altă
+  foaie, Shift + clic, cotele duplicate, semnul în DXF, regula `cam-fara-cote`) reparată în `9ada3b79`, iar trecerea pe v46
+  citită de sesiunea principală. Pe test: `0257660f`, proba de fum bună. **Un câmp nou al documentului ia v47.** Pornirea
+  cu ușa și cu Atelierul e la 124,5 / 125 kB, totalul ~1 189 / 1 200: amândouă plafoanele sunt aproape pline. Linia cotelor
+  pornește 10.4↑α (cota conducătoare pe unghi, fără schemă), cu recomandarea ei.
 - 15.12.2026, seara (unirile 259–262 din cloud): **podeaua reliefului la planul zero (19.1↑l…l-4, documentul v45),
   otrăvurile rămase în urmă ale reliefului (18.1↑k), modelele 3D din formatele vechi (20.1↑i-1…3) și otrăvurile VOID din
   `20.1f-2`, unite în `main`** (sesiunea principală). **Unirea 259** (linia reliefului, PR-ul `AndreiBesliu/cvs2#202`,
