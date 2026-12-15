@@ -118,7 +118,7 @@ Toate sunt ale formei (se schimbă din panou, câte un pas de anulare) și se ap
   - **OBJ:** `v` și `f` (poligoanele împărțite în evantai, indicii negativi), restul sărit, numărat.
   - **3MF:** arhiva zip (cititorul din `src/extensii/zip.ts`, `DecompressionStream`), `3D/3dmodel.model` (XML, cu garda
     entităților), obiectele cu `components` și `transform`, unitatea.
-  - **3DS** (bucățile `0x4110` / `0x4120`, matricea obiectului), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
+  - **3DS** (bucățile `0x4110` / `0x4120`; vârfurile sunt deja în coordonatele scenei, deci matricea obiectului nu se aplică), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
     **DXF 3D** (`3DFACE`, `POLYLINE` polyface și mesh), mai târziu, în aceeași linie.
 - **Ușa** se alege după antet, apoi după nume, ca la celelalte formate. Culorile, materialele și texturile se sar.
 - **Ce se spune la import:** triunghiurile, mărimea, câte au fost scoase, dacă rețeaua e închisă (muchii fără pereche:
@@ -719,6 +719,72 @@ cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un ce
 triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
 worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
 cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
+
+## Implementarea (20.1↑i-1): 3DS
+
+Gata pe 15.12.2026, la cuvântul sesiunii principale (cererile owner-ului din 12.12 și 14.12, să meargă liniile cu
+recomandările lor): primul dintre formatele vechi, în ordinea 3DS, VRML, DXF 3D. Cititorul e `src/model3d/model3ds.ts`
+(`citeste3ds`, pur, în workerul modelului): arborele de bucăți (id pe 2 octeți, lungimea pe 4, cu antetul), pe drumul
+0x4D4D → 0x3D3D → 0x4000 (numele, terminat în 0) → 0x4100 → 0x4110 (vârfurile) și 0x4120 (fețele, cu steagul).
+- **Matricea obiectului (0x4160) nu se aplică:** vârfurile unui 3DS sunt deja în coordonatele scenei; matricea e sistemul
+  local al obiectului, folosit de animație. Cadrul de animație (0xB000) și materialele se ignoră.
+- **Luminile (0x4600) și camerele (0x4700) se sar, numărate** („ce s-a sărit”).
+- **Unitatea:** 3DS n-o scrie; se alege în fereastră, ca la STL și OBJ.
+- **Refuzurile, cu motiv:** o bucată mai lungă decât locul ei, un fișier trunchiat, o față care trimite la un vârf care nu
+  există → `format` (textul lui, `format-3ds`); niciun triunghi cu arie → `fara-triunghiuri`; peste plafoane → `prea-mare`.
+- **Ușa:** după antet (0x4D4D, cu lungimea bucății principale cel mult cât fișierul), apoi după nume (`.3ds`).
+- **Martorul** (corpusul Python): `trimesh` nu citește 3DS, deci un al doilea cititor din biblioteca standard
+  (`triunghiuri_3ds`), scris din specificația bucăților; cubul are aceeași amprentă ca în STL, OBJ și 3MF.
+- **Mărimea:** totalul +0,6 kB (1 184,9 → 1 185,5 / 1 200), pornirea neschimbată. Cititorul stă în workerul modelului:
+  workerele se construiesc IIFE, deci o bucată a lui nu poate veni la cerere; mic, nu trebuie.
+- **Probele:** `model3d.3ds.test.ts` (cititorul, refuzurile, plafoanele, ușa aplicației), corpusul (două 3DS, trei
+  refuzate). Otrăvurile `test/otravuri/20.1i-1.py`: 12 / 12 (T03 și T05 după probele noi), martorul scapă.
+
+## Implementarea (20.1↑i-2): VRML 2.0
+
+Gata pe 15.12.2026, după 3DS, pe același cuvânt. Cititorul e `src/model3d/vrml.ts` (`citesteVrml`, pur, în workerul
+modelului): fișierul e citit pe octeți într-un arbore de noduri (`DEF` / `USE`, câmpurile cu numere, noduri sau liste), apoi
+parcurs cu matricea curentă.
+- **Ce se citește:** `Transform` (ordinea din specificație: T · C · R · SR · S · SR⁻¹ · C⁻¹), grupurile (`Group`, `Anchor`,
+  `Billboard`, `Collision`; din `LOD` primul nivel; din `Switch` alegerea lui), `Shape` cu `IndexedFaceSet` (`coord` /
+  `point`, `coordIndex`, poligoanele despărțite de −1, ultimul și fără −1, împărțite în evantai).
+- **Ce se sare, numărat:** celelalte geometrii (`Box`, `Sphere`, `Cylinder`, `Cone`, `ElevationGrid`, `Extrusion`, liniile,
+  punctele, textul) și `Inline`. Se ignoră materialele, luminile, vederile, senzorii, `Script` (cu interfața lui), `ROUTE`.
+- **Comprimat:** un fișier gzip (`.wrz`, sau un `.wrl` scris așa) se desface în fereastră (`desfaGzip`, `DecompressionStream`,
+  cu plafonul octeților), înaintea workerului.
+- **Unitatea:** VRML spune metri, dar programele de CAD scriu des milimetri: se alege în fereastră, implicit mm.
+- **Refuzurile, cu motiv (`format-vrml`):** un VRML 1.0 sau un fișier fără antetul „#VRML V2.0”, o acoladă sau o paranteză
+  neînchisă, un text neînchis, un `USE` nedefinit, o față spre un punct care nu există, punctele nu câte trei, `PROTO` /
+  `EXTERNPROTO`, peste 200 de niveluri; fără triunghiuri cu arie → `fara-triunghiuri`; peste plafoane → `prea-mare`.
+- **Ușa:** după antet („#VRML”), apoi după nume (`.wrl`, `.wrz`, `.vrml`).
+- **Martorul** (corpusul Python): `trimesh` nu citește VRML, deci un al doilea cititor din biblioteca standard și numpy
+  (`triunghiuri_vrml`), scris din specificație; cubul are aceeași amprentă ca în STL, OBJ, 3MF și 3DS.
+- **Probele:** `model3d.vrml.test.ts` (transformările pe hârtie, `DEF` / `USE`, `Switch`, `LOD`, evantaiul, ce se sare,
+  refuzurile, plafoanele, gzip-ul, ușa aplicației), corpusul (`cub.wrl`, `tetra.wrz`, patru refuzate). Otrăvurile
+  `test/otravuri/20.1i-2.py`: 19 / 19 (două verificări dublate, scoase), martorul scapă.
+
+## Implementarea (20.1↑i-3): DXF 3D
+
+Gata pe 15.12.2026, după VRML, pe același cuvânt; cu el, formatele vechi din prag sunt toate citite. Cititorul e
+`src/model3d/dxf3d.ts` (`citesteDxf3d`, pur, în workerul modelului; nu folosește cititorul DXF al vectorilor, regula
+`model3d-doar-model-geom`): perechile cod / valoare, din secțiunea ENTITIES.
+- **Ce se citește:** `3DFACE` (al patrulea colț egal cu al treilea face un triunghi, altfel două); `POLYLINE` polyface
+  (steagul 64: vârfurile 128 + 64, fețele 128, indicii 71–74 de la 1, negativi pentru o muchie ascunsă); `POLYLINE` mesh
+  (steagul 16: M × N vârfuri, închise cu steagurile 1 și 32; punctele de control ale unei suprafețe netezite se sar).
+- **Ce se sare, numărat:** `MESH`, solidele, suprafețele și blocurile inserate (`INSERT`, nedesfăcute în această felie);
+  liniile, arcele și textul se ignoră.
+- **Unitatea:** din `$INSUNITS` (țol, picior, mm, cm, m), aplicată înaintea rotunjirii la Float32, ca la 3MF; fără ea, aleasă
+  în fereastră.
+- **Drumul în aplicație:** un `.dxf` se deschide tot ca vectori (ADR 0101); când cititorul vectorilor a sărit entități 3D,
+  fereastra lui are **Deschide ca model 3D**, care trece fișierul în fereastra „Model 3D” (alegerea „Vectori” îl întoarce).
+  Alegerea liniei, cu recomandarea aplicată: nu ghicim după conținut, omul alege.
+- **Refuzurile, cu motiv (`format-dxf`):** un DXF binar, un rând care nu e o pereche cod / valoare, o polilinie fără `SEQEND`,
+  o față spre un vârf care nu există, un mesh fără M × N vârfuri, un număr stricat; fără fețe → `fara-triunghiuri`.
+- **Martorul** (corpusul Python): `ezdxf` recitește fișierele (fețele, polyface, mesh, unitatea); cubul polyface are aceeași
+  amprentă ca în STL, OBJ, 3MF, 3DS și VRML.
+- **Probele:** `model3d.dxf3d.test.ts`, corpusul (trei DXF, trei refuzate), proba din browser (`model3d.formate.spec.ts`:
+  butonul, unitatea din fișier, importul). Otrăvurile `test/otravuri/20.1i-3.py`: 15 / 15 (două verificări dublate, scoase),
+  martorul scapă.
 
 ## Renumerotarea pe v44 (15.12.2026)
 

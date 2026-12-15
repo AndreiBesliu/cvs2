@@ -22273,3 +22273,34 @@ azi […], oprește-te și scrie-mi înainte să schimbi codul. Un commit raport
 - **Nicio otravă scăpată:** nicio probă nouă, nicio scăpare în cod. Registrul (`docs/otravuri.md`) are pe fiecare rând ce s-a
   mutat; `18.1h11.py` … `18.1h18.py` nu sunt în registru (de pus, separat).
 - Aplicația, neatinsă (doar `test/otravuri/` și documentele); mărimea, neschimbată.
+
+## 2026-12-15 — Linia „3D din modele”: importul 3DS, felia 20.1↑i-1 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12 („pornește cititoarele, în ordinea ta (3DS, apoi VRML, apoi DXF 3D), fiecare
+cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”, cu condiția mărimii). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/model3ds.ts` (`citeste3ds`), legat în workerul modelului și în ușa importului (antetul 0x4D4D, `.3ds`).
+- Corpusul Python: `cub.3ds`, `doua.3ds`, trei refuzate, cu un al doilea cititor scris din specificație.
+- Mărimea: totalul 1 184,9 → 1 185,5 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: importul VRML 2.0, felia 20.1↑i-2 (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale din 15.12 (cititoarele în ordine: 3DS, VRML, DXF 3D). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/vrml.ts` (`citesteVrml`), legat în workerul modelului și în ușa importului (antetul „#VRML”, `.wrl` / `.wrz` /
+  `.vrml`); `desfaGzip` în `src/app/citireModel.ts`.
+- Corpusul Python: `cub.wrl`, `tetra.wrz`, patru refuzate, cu un al doilea cititor scris din specificație.
+- Mărimea: totalul 1 185,5 → 1 187,4 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: importul DXF 3D, felia 20.1↑i-3 (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale din 15.12 (cititoarele în ordine: 3DS, VRML, DXF 3D). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/dxf3d.ts` (`citesteDxf3d`), legat în workerul modelului; „Deschide ca model 3D” în fereastra vectorilor a unui
+  DXF cu fețe 3D sărite (`src/ui/DialogImport.tsx`, `src/app/ImportConectat.tsx`).
+- Corpusul Python: `cub.dxf`, `tetraedru.dxf`, `plasa.dxf`, trei refuzate; martorul, `ezdxf`.
+- Proba e2e a ferestrei model, adusă la textul nou al unității (schimbat în 20.1↑i-1 și 20.1↑i-2).
+- Mărimea: totalul 1 187,4 → 1 188,5 / 1 200 kB; pornirea neschimbată (117,2).

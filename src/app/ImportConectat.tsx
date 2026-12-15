@@ -345,7 +345,9 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
   };
   // Modelul 3D (ADR 0350 §8): fereastra „Model 3D”, cu fișierul citit; pe „Vectori” (ADR 0342, felia 3.Ct), fereastra
   // vectorilor. Implicit, vectori pentru o piesă trimisă din Easy 3Draw (`.cvd`), modelul pentru un STL.
-  if (!dinFoaie && dialog.fisier && esteModel(dialog.fisier.nume, '')) {
+  // Un DXF ales ca model 3D din fereastra vectorilor (felia 20.1↑i-3): aceeași fereastră; „Vectori” îl întoarce.
+  const dxfModel = /\.dxf$/i.test(dialog.nume) && ceModel?.k === k && ceModel.ce === 'model';
+  if (!dinFoaie && dialog.fisier && (esteModel(dialog.fisier.nume, '') || dxfModel)) {
     const f = dialog.fisier;
     const ce: CeModel = ceModel && ceModel.k === k ? ceModel.ce : /\.cvd$/i.test(f.nume) ? 'vectori' : 'model';
     const alegere = { ales: ce, onAlege: (r: CeModel): void => { setCeModel({ k, ce: r }); } };
@@ -355,6 +357,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
       ...(fisiere.length > 1 ? { coada: { k: k + 1, n: fisiere.length }, onSari: urmatorul } : {}),
       ...(de === undefined ? {} : { de }),
     };
+    if (dxfModel) return <FereastraModel key={`${k}:${f.nume}:dxf`} pregateste={pregatitModel} {...comune} />;
     return ce === 'vectori'
       ? <FereastraVectori3D key={`${k}:${f.nume}:vectori`} {...comune} />
       : <FereastraModel key={`${k}:${f.nume}`} pregateste={pregatitModel} {...comune} />;
@@ -379,6 +382,7 @@ export function ImportConectat({ fisiere, punct, registruImport, contextImport, 
   return (
     <DialogImport
       nume={dialog.nume}
+      {...(!dinFoaie && dialog.fisier && /\.dxf$/i.test(dialog.nume) ? { onModel3d: () => { setCeModel({ k, ce: 'model' }); } } : {})}
       stare={dialog.stare}
       pxPeTol={dialog.pxPeTol}
       pxAutomat={dialog.pxAutomat}
