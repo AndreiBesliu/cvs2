@@ -566,3 +566,12 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     scoasă cu legarea ei).
   - **O probă „octet cu octet” se face pe documentele care își scriu podeaua:** placa 19 cu 18 + podea dă aurul făcut cu 6.
 
+- **15.12: 19.1↑l-4, podeaua pe v45** (după zonele, v44, din `main` `a4894d12`; ADR 0327, „Unirea pe v45”). Migrarea v44 → v45,
+  oracolul și cazurile pe hârtie pe v45, proba `document.v45.oracol.test.ts`, corpusul de aur cu v45 (`ISTORIE`: v45 la
+  `3c59ce3`, commit-ul unirii, fiindcă `--istorie` ia sursele versiunii din git).
+  - **Probele care țin versiunea curentă se scot din diferența lui `main`:** liniile pe care unirea anterioară le-a mutat
+    doar 43 → 44 (`git diff -U0 <main dinainte> <main> -- test`) sunt chiar cele de mutat 44 → 45. Listele scrise de mână
+    (`vNPentruApp`, ternarele `PE_V44 ? ridicaPanaLaO(…)`, lanțurile `migreazaV43V44O(…)`) nu cad la tipuri: le arată doar
+    suita întreagă (`(a5)`, `(a6)` din `document.oracol.test.ts` au căzut așa, cu fișierele țintite verzi).
+  - **Podeaua se socotește după nivelul din jur al zonei**, deci o zonă cu nivel mai jos decât planul zero coboară podeaua
+    (cel mult `adancime`).

@@ -423,7 +423,7 @@ const SchemaOperatieCampuri = v.looseObject({
     nealiniat: v.optional(v.literal(true)),
     margine: v.optional(v.literal('trece')),
     planZero: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAN_ZERO_MAXIM))),
-    // Felia 19.1↑l (v43, ADR 0327): podeaua la planul zero.
+    // Felia 19.1↑l (v45, ADR 0327): podeaua la planul zero.
     podea: v.optional(v.literal('plan-zero')),
   })),
   // ADR 0313 §2 (v30): degroșarea reliefului; forma se judecă oriunde apare, pe alt fel îl refuză lucrarea.
@@ -432,7 +432,7 @@ const SchemaOperatieCampuri = v.looseObject({
     unghi: v.pipe(v.number(), v.finite(), v.minValue(0), v.ltValue(180)),
     margine: v.optional(v.literal('trece')),
     planZero: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAN_ZERO_MAXIM))),
-    // Felia 19.1↑l (v43, ADR 0327): podeaua la planul zero.
+    // Felia 19.1↑l (v45, ADR 0327): podeaua la planul zero.
     podea: v.optional(v.literal('plan-zero')),
   })),
   // ADR 0350, „Forma în document (20.1↑f-3)”: zona finisării sau degroșării; forma se judecă oriunde apare, pe alt fel o

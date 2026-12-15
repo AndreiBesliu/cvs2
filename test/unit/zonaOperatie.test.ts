@@ -141,7 +141,7 @@ async function forma(): Promise<FormaModel> {
 
 function doc(f: FormaModel, operatii: readonly Liber[]): Document {
   const r = incarca({
-    schema: 44, rev: 0,
+    schema: 45, rev: 0,
     piese: [{
       id: 'p',
       radacina: {

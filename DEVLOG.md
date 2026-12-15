@@ -22229,3 +22229,24 @@ după regula de mai sus […] măsura trebuie să judece exact liniile pe care l
 - `treceriRelief` (`src/cam/reliefFinisare.ts`): lemnul urechilor se măsoară pe liniile tăiate la zonă, iar liniile fără urechi
   se taie la aceleași bucăți (`peZona` dă acum bucățile, `bucata` le scoate); pe „zona nu cuprinde nimic”, fără `lemnUrechi`.
 - Proba întâi (`felii.urechi.test.ts`, „21.C↑i cu zone”): căzută pe măsura de pe toate liniile, trecută după.
+
+## 2026-12-15 — Linia reliefului: 19.1↑l-4, podeaua pe v45 după zonele din `main` (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12: „zonele sunt în `main` pe v44 (unirea 258, `a4894d12`). #202 poate trece acum pe v45.
+Ca la zone: migrarea v44 → v45 schimbă numărul și refuză un v44 care are deja câmpul podelei; oracolul documentului primește
+partea v45 (`CAMPURI_NOI_O[45]`), cu cazurile pe hârtie; corpusul de aur primește v45 în `ADAUGIRI` și `ISTORIE`, iar rândul
+v44 din `ISTORIE` trimite la `fc25ec1` […]; probele care țin versiunea curentă trec pe 45, iar „mai nouă” e 46. Adu `main`
+(`a4894d12`) întâi […]. Rulează toată suita unitară […]. Un commit raportat, cu rapidul și completul verzi.” **Started:** 15.12,
+16:28. **Completed:** 15.12, 17:21.
+
+- **Unirea:** 126 de fișiere în ciocnire; cele de probă care difereau doar prin 43 / 44, luate de pe `main`, apoi mutate pe 45
+  după liniile pe care `main` le schimbase 43 → 44. Codul: `job.ts` (podeaua după zonă și după nivelul din jur),
+  `reliefElement.ts` (`dz` și `gol` amândouă), panoul (Podeaua, apoi Zona), textele.
+- **v45:** migrarea v44 → v45, `VERSIUNE_SCHEMA` și `Document` pe 45, oracolul (`SCHEMA_V45_O`, condiția `versiune >=
+  SCHEMA_V45_O`, `CAMPURI_NOI_O[45]`), cazurile (`VALIDE_V45`, `REFUZATE_V45`), `document.v45.oracol.test.ts` (din proba v43
+  a ramurii), listele scrise de mână ale probelor, corpusul de aur (v1 … v44 octet cu octet; v45: podeaua vazei).
+- **Otrăvurile:** `19.1l.py`, ancorele migrării (L24–L27), schemei (L23) și lucrării (L08) mutate pe codul nou și prinse;
+  L10 scoasă (e R04 din `19.1l-3.py`).
+- **Suita unitară întreagă** (local, 13 046 de probe): la prima rulare, 8 căderi, toate ale versiunii: probele podelei, cu
+  documentele încă pe 43, și `zona.roluri.test.ts` (rolul pune acum podeaua pe documentul de probă al zonelor, rămas pe 44).
+  Trecute pe 45 (și celelalte două probe noi ale zonelor care țin versiunea curentă), apoi verzi.

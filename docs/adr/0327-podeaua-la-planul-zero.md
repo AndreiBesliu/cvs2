@@ -47,11 +47,10 @@ zero (6 mm). Răspunsul „a” al owner-ului cere ca rolul să facă singur ast
 
 ## Documentul
 
-Câmpul cere o schemă nouă: un client vechi l-ar ignora și ar tăia până la `adancime`. **Pe ramură, documentul e v43** (versiunea
-de după `main`), cu migrarea v42 → v43 care schimbă doar numărul și refuză un v42 care are deja `podea` într-unul din câmpuri
-(ciocnirea, `CAMPURI_NOI_O[43]`). **Numărul rezervat la sesiunea principală e v47**: la unire, felia se renumerotează după
-celelalte (migrarea, numărul, rândul din corpusul de aur, `schema: N` în probe), fără migrări goale. Oracolul documentului
-judecă valoarea oriunde apare `finisare` sau `degrosare`; potrivirea perechii și adâncimea care rezultă sunt ale lucrării.
+Câmpul cere o schemă nouă: un client vechi l-ar ignora și ar tăia până la `adancime`. **Documentul e v45** (după v43 al frezelor
+și v44 al zonelor; pe ramură, până la 15.12, v43), cu migrarea v44 → v45 care schimbă doar numărul și refuză un v44 care are
+deja `podea` într-unul din câmpuri (ciocnirea, `CAMPURI_NOI_O[45]`). Oracolul documentului judecă valoarea oriunde apare
+`finisare` sau `degrosare`; potrivirea perechii și adâncimea care rezultă sunt ale lucrării.
 
 ### Renumerotarea la unire (v43 → v47), lista completă
 
@@ -88,7 +87,7 @@ ies la unire. Lista întreagă a fișierelor se scoate cu `git diff origin/main 
   exact fișierele de aur, octet cu octet; fără câmp, colțurile coboară sub planul zero; feliile laserului, neschimbate; relieful
   plat la față, refuzat; vârful la față: aceeași podea ca adâncimea scrisă la cel mai jos punct; perechea cu podele diferite,
   refuzată.
-- Documentul: `test/unit/document.v43.oracol.test.ts` (7 valide, 8 refuzate), corpusul de aur la v43.
+- Documentul: `test/unit/document.v45.oracol.test.ts` (7 valide, 8 refuzate), corpusul de aur la v45.
 - Otrăvurile: `test/otravuri/19.1l.py`.
 
 ## Recenzia lui 19.1↑l, reparată în felia 19.1↑l-2 (14.12.2026)
@@ -135,6 +134,20 @@ lucruri de făcut înaintea unirii:
   finisare, cu id-ul `e1/e1`: eticheta de pe `main`, roșie pe codul lui 19.1↑l-2; cu podeaua socotită, comentariul degroșării ca
   la podeaua scrisă de mână) și `relief.desene.spec.ts` („cel mult la adâncime”, pe desen și pe rând). Otrăvurile:
   `test/otravuri/19.1l-3.py`; ancorele P01, P02, P05, P06 din `19.1l-2.py`, mutate pe codul nou.
+
+## Unirea pe v45 (15.12.2026, felia 19.1↑l-4)
+
+`main` (`a4894d12`, cu v43 al frezelor și v44 al zonelor) adus în ramură; felia trece de pe v43 pe v45, după lista de mai sus,
+cu 45 în locul lui 47 și cu migrarea v44 → v45 în locul lui v42 → v43. Ce s-a mai hotărât la unire:
+
+- **Podeaua și zona (ADR 0350, v44):** în lucrare (`parametriRelief`, `src/cam/job.ts`), podeaua se socotește din grilele de
+  după nivelul din jur al zonei (`cuNivelulDinJur`). Cu `inJur: 'nivel'` mai adânc decât planul zero, podeaua coboară cel mult
+  până la nivel (niciodată sub `adancime`); cu `inJur: 'fata'`, celulele goale stau la față și nu schimbă podeaua. Zona se judecă
+  întâi; o zonă refuzată refuză operația înaintea podelei.
+- **Podeaua și felia (ADR 0394, v43):** pe o felie, grila e fereastra ei, deci planul zero e al ferestrei; podeaua rămâne în
+  marginile ei (cel mult `adancime`).
+- **Ordinea în corpusul de aur:** v45 adaugă podeaua pe degroșarea și pe finisarea vazei, după zona din v44; `ISTORIE` ține v44
+  la `fc25ec1` și v45 la commit-ul unirii (`3c59ce3`). Versiunile v1 … v44 ies octet cu octet ca pe `main`.
 
 ## Ce nu se face acum
 
