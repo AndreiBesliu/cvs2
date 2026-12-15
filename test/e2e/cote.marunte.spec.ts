@@ -119,3 +119,20 @@ test('primul clic pe un vârf: sfatul pomenește latura (lungimea adevărată a 
   await expect(strat(page)).toHaveAttribute('data-puse', '1');
   await expect(sfat(page)).not.toContainText('clic pe latură');
 });
+
+test('sfatul pentru al doilea punct, după un vârf, încape întreg la 1280 px, în ambele limbi (ADR 0333 §5)', async ({ page }) => {
+  for (const limba of ['ro', 'en'] as const) {
+    await page.goto('/');
+    if (limba === 'en') await page.locator('[data-limba="en"], button:has-text("EN")').first().click();
+    await adauga(page, 'dreptunghi');
+    for (const fel of ['orizontala', 'verticala', 'automata'] as const) {
+      await alegeCote(page, fel);
+      await clic(page, { x: 20, y: 20 });
+      await expect(strat(page)).toHaveAttribute('data-puse', '1');
+      const taiat = await sfat(page).evaluate((e) => e.scrollWidth > e.clientWidth + 1);
+      expect(taiat, `${limba} ${fel}: ${await sfat(page).innerText()}`).toBe(false);
+      await page.keyboard.press('Escape');
+      await page.locator('[data-unealta="selectie"]').click();
+    }
+  }
+});
