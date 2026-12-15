@@ -3,7 +3,8 @@
  * urechii pe un disc în jurul ei și pe un culoar spre afară, ca lemnul urechii să ajungă la foaia întreagă, nu să stea pe o
  * insulă de piele. Culoarul se oprește înainte ca discul lui să intre în altă insulă a feliei sau, după ce a ieșit din insula
  * urechii, înapoi în ea (un contur concav): acolo felia se taie ca fără urechi, iar în insula urechii rămâne doar umărul
- * discului de la ureche.
+ * discului de la ureche. Dintr-o fantă a insulei urechii mai îngustă decât discul, culoarul nu iese: se oprește la mijlocul ei
+ * (felia 21.C↑h-2).
  */
 import type { Contur } from '../geom/conturBaza.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
@@ -21,7 +22,9 @@ const distantaLaCutie = (p: Punct, k: Cutie): number =>
  * conturul ei exterior, plin), și de ea. Distanța la o regiune e 1-lipschitziană, deci între doi pași discul nu se apropie cu
  * mai mult de pas / 2: niciun disc al culoarului nu intră într-o insulă. O insulă mai aproape de ureche decât raza oprește
  * culoarul la 0 (rămâne discul urechii). Dincolo de cutia tuturor contururilor, lărgită cu raza, nu mai e nimic de ocolit:
- * lungimea e L.
+ * lungimea e L. Înainte să iasă din insula urechii, culoarul se oprește când distanța discului la ea începe să scadă (o fantă
+ * mai îngustă decât 2 · raza + pas, din care discul nu iese): pe tot culoarul dinaintea ieșirii, discul nu intră în insula
+ * urechii mai adânc decât discul urechii. Între brațe paralele distanța rămâne aceeași, deci culoarul iese pe gura fantei.
  */
 export function lungimeCuloar(
   c: Punct, u: Punct, raza: number, proprie: Contur, altele: readonly Contur[], L: number, pas = 0.25,
@@ -42,11 +45,18 @@ export function lungimeCuloar(
     for (const [j, k] of ca.entries()) if (distantaLaCutie(p, k) < prag) d = Math.min(d, distantaLaContur(p, altele[j]!));
     return d;
   };
-  let iesit = false;
+  let iesit = false, dMax = -Infinity;
   for (let t = 0; ; t += pas) {
     const l = Math.min(t, L), p = { x: c.x + u.x * l, y: c.y + u.y * l };
     if (laAltele(p) < prag || (iesit && laProprie(p) < prag)) return Math.max(0, l - pas);
-    if (!iesit && laProprie(p) >= prag) iesit = true;
+    if (!iesit) {
+      // Înainte de ieșire, discul nu se apropie de insula urechii mai mult decât a ajuns deja: într-o fantă mai îngustă decât
+      // 2 · raza + pas, discul nu iese niciodată, iar fără oprire culoarul ar trece prin brațul opus (recenzia lotului, 15.12).
+      const d = laProprie(p);
+      if (d >= prag) iesit = true;
+      else if (d < dMax - 1e-9) return Math.max(0, l - pas);
+      else dMax = Math.max(dMax, d);
+    }
     if (l >= L) return L;
     if (iesit && (p.x < minX - prag || p.x > maxX + prag || p.y < minY - prag || p.y > maxY + prag)) return L;
   }

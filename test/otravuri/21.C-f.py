@@ -33,7 +33,8 @@ o('H01', J, 'lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L
 o('H02', C, '    if (laAltele(p) < prag || (iesit && laProprie(p) < prag)) return Math.max(0, l - pas);',
   '    if (laAltele(p) < prag) return Math.max(0, l - pas);', 'c', 'culoarul intră înapoi în insula concavă a urechii')
 o('H03', C, 'const prag = raza + pas / 2,', 'const prag = raza,', 'c', 'fără marginea de jumătate de pas: discul poate intra între doi pași')
-o('H04', C, 'return Math.max(0, l - pas);', 'return l;', 'c', 'culoarul se oprește cu un pas prea târziu')
+o('H04', C, '(iesit && laProprie(p) < prag)) return Math.max(0, l - pas);', '(iesit && laProprie(p) < prag)) return l;', 'c',
+  'culoarul se oprește cu un pas prea târziu')
 o('H05', C, '    if (inRegiune(p, altele)) return 0;\n', '    if (altele.some((x) => inRegiune(p, [x]))) return 0;\n', 'c',
   'insulele citite pline, nu par-impar: un inel din jurul urechii o oprește pe loc')
 o('H06', C, '    if (inRegiune(p, altele)) return 0;\n', '', 'c', 'urechea înăuntrul altei insule, departe de marginile ei, nu se vede')
