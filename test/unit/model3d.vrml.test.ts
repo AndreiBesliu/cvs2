@@ -100,8 +100,11 @@ test('VRML: plafoanele (triunghiurile, octeții) și adâncimea', () => {
   assert.deepEqual(citesteVrml(o, { triunghiuriMaxime: 3 }), { ok: false, motiv: 'prea-mare' });
   assert.ok(citesteVrml(o, { triunghiuriMaxime: 4 }).ok);
   assert.deepEqual(citesteVrml(o, { octetiMaximi: o.length - 1 }), { ok: false, motiv: 'prea-mare' });
-  const adanc = 'Group { children '.repeat(300) + `Shape { ${TETRA} }` + ' }'.repeat(300);
-  assert.deepEqual(citesteVrml(text(adanc)), { ok: false, motiv: 'format' });
+  // Adâncimea: 300 de niveluri, refuzate; 30 000 nu umplu stiva (gardă la citire, nu doar la parcurgere).
+  for (const n of [300, 30_000]) {
+    const adanc = 'Group { children '.repeat(n) + `Shape { ${TETRA} }` + ' }'.repeat(n);
+    assert.deepEqual(citesteVrml(text(adanc)), { ok: false, motiv: 'format' }, `${n} de niveluri`);
+  }
 });
 
 test('VRML pe drumul aplicației: după nume și după antet, comprimat cu gzip, prin worker, cu textul refuzului lui, în ambele limbi', async () => {

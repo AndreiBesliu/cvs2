@@ -3,8 +3,9 @@
  * drumurile spre fețe: `Transform` (translația, rotirea, scara cu orientarea ei, centrul), grupurile (`Group`, `Anchor`,
  * `Billboard`, `Collision`; `LOD`, primul nivel; `Switch`, alegerea lui), `Shape` cu `IndexedFaceSet` (`coord` cu `point`,
  * `coordIndex`, poligoanele despărțite de −1, împărțite în evantai), `DEF` / `USE`. Celelalte geometrii (cutii, sfere,
- * linii, puncte, `ElevationGrid`, `Extrusion`) și `Inline` se sar, numărate; restul (materialele, luminile, vederile, `ROUTE`,
- * `PROTO`) se ignoră. Un VRML 1.0 se refuză. Unitatea se alege în fereastră: VRML spune metri, dar programele de CAD scriu des
+ * linii, puncte, `ElevationGrid`, `Extrusion`) și `Inline` se sar, numărate; restul (materialele, luminile, vederile, `ROUTE`)
+ * se ignoră. Un VRML 1.0 și un fișier cu `PROTO` se refuză. Un text neînchis ajunge la capătul fișierului, deci nodul lui
+ * rămâne neînchis: refuzat. Unitatea se alege în fereastră: VRML spune metri, dar programele de CAD scriu des
  * milimetri.
  */
 import { numarZecimal, OCTETI_MAXIMI, strange, TRIUNGHIURI_MAXIME } from './retea.ts';
@@ -63,7 +64,6 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
     if (b === 0x7b || b === 0x7d || b === 0x5b || b === 0x5d) return (la = ++i, b);
     if (b === 0x22) {
       for (i++; i < o.length && o[i] !== 0x22; i++) if (o[i] === 0x5c) i++;
-      if (i >= o.length) throw new Stricat();
       return (la = ++i, 0x22);
     }
     while (i < o.length && o[i]! > 0x20 && o[i] !== 0x2c && o[i] !== 0x23 && o[i] !== 0x7b && o[i] !== 0x7d && o[i] !== 0x5b && o[i] !== 0x5d && o[i] !== 0x22) i++;
@@ -99,7 +99,6 @@ export function citesteVrml(octeti: Uint8Array, plafoane: PlafoaneModel = {}): M
       if (k !== 1) throw new Stricat();
       const camp = cuvant();
       if (camp === 'ROUTE') { for (let q = 0; q < 3; q++) urmator(); continue; }
-      if (camp === 'PROTO' || camp === 'EXTERNPROTO') throw new Stricat();
       // Interfața unui `Script`: felul și numele, apoi valoarea doar la `field` / `exposedField`.
       if (camp === 'eventIn' || camp === 'eventOut') { urmator(); urmator(); continue; }
       if (camp === 'field' || camp === 'exposedField') { urmator(); urmator(); valoare(adanc); continue; }

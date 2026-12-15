@@ -761,7 +761,7 @@ parcurs cu matricea curentă.
   (`triunghiuri_vrml`), scris din specificație; cubul are aceeași amprentă ca în STL, OBJ, 3MF și 3DS.
 - **Probele:** `model3d.vrml.test.ts` (transformările pe hârtie, `DEF` / `USE`, `Switch`, `LOD`, evantaiul, ce se sare,
   refuzurile, plafoanele, gzip-ul, ușa aplicației), corpusul (`cub.wrl`, `tetra.wrz`, patru refuzate). Otrăvurile
-  `test/otravuri/20.1i-2.py`.
+  `test/otravuri/20.1i-2.py`: 19 / 19 (două verificări dublate, scoase), martorul scapă.
 
 ## Renumerotarea pe v44 (15.12.2026)
 
