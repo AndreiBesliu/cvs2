@@ -1,8 +1,9 @@
 /** Ajutoarele probelor feliilor (ADR 0394): mișcările programului pe sculă și suprafața lăsată de ele. */
 import type { Program } from '../../src/ir/ir.ts';
+import { miscariPeRand } from '../../src/ir/blocuri.ts';
 import { urcareO, type FrezaO, type PasO } from '../oracles/relief3d.ts';
 
-/** Mișcările programului, pe sculă: liniile și arcele (în coarde de cel mult 0,1 mm), cu rapidele. */
+/** Mișcările programului, pe sculă: liniile și arcele (în coarde de cel mult 0,1 mm), cu rapidele; blocurile de tăieri (ADR 0324), desfăcute. */
 export function pePeScula(p: Program): Map<number, { readonly freza: FrezaO; readonly pasi: PasO[] }> {
   const rez = new Map<number, { readonly freza: FrezaO; readonly pasi: PasO[] }>();
   const freza = (s: Program['scula']): FrezaO => (s.forma?.tip === 'bila' ? { fel: 'bila', R: s.diametru / 2 } : { fel: 'plata', R: s.diametru / 2 });
@@ -11,7 +12,7 @@ export function pePeScula(p: Program): Map<number, { readonly freza: FrezaO; rea
     if (!rez.has(s.numar)) rez.set(s.numar, { freza: freza(s), pasi: [] });
     return rez.get(s.numar)!.pasi;
   };
-  for (const m of p.miscari) {
+  for (const m of miscariPeRand(p.miscari)) {
     if (m.tip === 'schimba-scula') { s = m.scula; continue; }
     if (m.tip === 'rapida' || m.tip === 'taiere') {
       x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;

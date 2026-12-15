@@ -19,6 +19,7 @@ import type { Document, FormaModel } from '../../src/model/document.ts';
 import type { Program } from '../../src/ir/ir.ts';
 import { asazaO, semisferaO } from '../oracles/model3d.ts';
 import { clExact, IndexO, judecaTraseul, materialO, type FrezaO, type PasO } from '../oracles/relief3d.ts';
+import { miscariPeRand } from '../../src/ir/blocuri.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -156,7 +157,7 @@ function retelaFeliei(T: Float32Array, sus: number, dz: number): IndexO {
 function pasiFinisarii(p: Program): PasO[] {
   let x = 0, y = 0, z = p.zSigur, aici = false;
   const out: PasO[] = [];
-  for (const m of p.miscari) {
+  for (const m of miscariPeRand(p.miscari)) {
     if (m.tip === 'eticheta') { aici = /finisarea/.test(m.text); continue; }
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
