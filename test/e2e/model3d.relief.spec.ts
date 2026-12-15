@@ -32,12 +32,25 @@ test('modelul devine relief pe aceeași grilă, cu stratul „Din model”, iar 
   const f = doc.piese[0]?.radacina.copii[0]?.forma;
   expect(f).toMatchObject({ tip: 'relief', nx: 800, ny: 800, celula: 0.05 });
   expect(f?.straturi).toHaveLength(1);
-  expect(f?.straturi[0]).toMatchObject({ id: 's1', nume: 'Din model', mod: 'aduna', vizibil: true });
+  expect(f?.straturi[0]).toMatchObject({ id: 's1', nume: 'Din model', mod: 'aduna', vizibil: true, conservativ: true });
   expect(f?.straturi[0]?.['dale']).toMatch(/^[0-9a-f]{64}$/);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
   await page.keyboard.press('Control+z');
   await expect(page.getByTestId('prop-model')).toBeVisible();
   await expect(page.getByTestId('prop-relief')).toHaveCount(0);
+});
+
+test('relieful făcut din model pe alt mod decât „Adună”: panoul spune refuzul lucrării, iar înapoi pe „Adună” nu mai e', async ({ page }) => {
+  await importaTreptele(page);
+  await page.locator('[data-buton="relief-din-model"]').click();
+  await expect(page.getByTestId('prop-relief')).toContainText('de la 3.00 la 12.00 mm', { timeout: 30_000 });
+  const nota = page.locator('[data-motiv="citire-relief"]'), mod = page.locator('[data-strat="s1"] [data-camp="strat-mod"]');
+  await expect(nota).toHaveCount(0);
+  await mod.selectOption('inalt');
+  await expect(nota).toHaveAttribute('data-cod', 'mod');
+  await expect(nota).toHaveText('Stratul „Din model”, făcut din model, se taie ca modelul doar pe „Adună”. Până atunci, finisarea și degroșarea lui se refuză.');
+  await mod.selectOption('aduna');
+  await expect(nota).toHaveCount(0);
 });
 
 test('rețeaua lipsă din browser: butonul spune că lipsește, iar modelul rămâne', async ({ page }) => {
