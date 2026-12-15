@@ -22061,3 +22061,28 @@ volumul iau aceeași `fereastraFelie` ca lucrarea, nu o copie; nota liniei, la z
   Otrăvurile `21.C-c5.py`: 8 / 8 (C06 scăpase întâi: proba lua ε din cod; acum 1 µm pe hârtie).
 - Mărimea: totalul 1 178,9 → 1 179,2 / 1 200 kB; pornirea fără cod nou (în poartă 117,1 → 117,2: doar numele cu hash din
   lista de preîncărcare, +35 B gzip). Nota liniei la zi (`docs/linii/freze.md`, „Stare la 15.12”).
+
+## 2026-12-15 — Linia frezelor: urechea feliei tăiată la golul dintre insule (21.C↑j) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Owner-ul a răspuns: „Fă și varianta b”. Deci varianta b (urechea feliei tăiată la golul dintre insule) e a ta. […]
+termină întâi 21.C↑c-5 (măsura pe felie), cu porțile verzi, și raportează-l separat. Apoi pornești b. Varianta b mișcă mașina,
+deci cere: 1. ADR 0394 la zi întâi […] 2. Oracolul (proba pe hârtie și pe simulare) scris înaintea codului […] 3. Otrăvurile pe
+codul nou […] 4. Un singur commit raportat, cu rapidul și completul verzi. 5. Recenzia independentă înaintea unirii […] 6. Proba
+pe mașină a owner-ului după unire, întâi în aer.” (sesiunea principală, 15.12). **Started:** 15.12, 15:05, pe
+`wip/16.B-etapa16`, după 21.C↑c-5 (`f0906134`). **Completed:** 15.12, 15:40.
+
+- Cilindrul unei urechi alese care intră pe altă insulă a feliei ocrotește doar partea lui din gol (S \ I): pe insulă,
+  degroșarea și finisarea lucrează ca fără urechi, afară de fâșia de lângă gol, cel mult cât raza frezei, pe care avertismentul
+  din 21.C↑i o spune. Marginea lui S \ I în `src/cam/urecheTaiata.ts` (doar + − × ÷ √, fără trigonometrie), distanța în
+  `distantaUreche` (`reliefFinisare.ts`): exactă când punctul cilindrului cel mai apropiat e în gol, altfel niciodată peste cea
+  adevărată și cel mult cu 0,15 mm sub ea. Urechile care nu intră pe altă insulă, octet cu octet (martorii: inelele de la 27 și
+  32, insula de lângă culoar, placa 21).
+- Probele întâi: pe hârtie (pătrat, cerc din arce și din cubice, o insulă abia intrată, față de o căutare densă) și pe simulare:
+  inelul de la 22, cu discul intrat 4,5 mm, se taie ca fără urechi de la raza 25,5 (cu 21.C↑i rămâneau 0,5 mm până la 26,5),
+  golul rămâne la vârful urechii, fâșia 0,45 mm (spus 0,49), nicio mutare peste pasul de 4 mm.
+- Găsit la probă, rămas: pe inelele apropiate, profilul golului inelului taie prin foaie peste urechile cupolei (nu ține de
+  varianta b); dacă proba pieselor desprinse o spune pe felie, neverificat, spus sesiunii principale.
+- Otrăvurile `21.C-j.py`: 13 / 13, plus martorul (J06, fără marja bucăților, prinsă de căutarea densă); ancorele lui E01 și E07
+  din `21.C-e.py` mutate (E07 rămăsese în urmă de la 21.C↑i), amândouă prinse.
+- Mărimea: totalul 1 179,2 → 1 180,7 / 1 200 kB (modulul nou, doar în workerul CAM); pornirea neschimbată (117,2; cu
+  ușa și cu Atelierul 124,2 / 125). Documentul, neschimbat (fără câmp nou). Nota liniei la zi.

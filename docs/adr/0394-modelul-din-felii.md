@@ -134,6 +134,7 @@ copiate.
 | 21.C↑h-4 | Toleranța opririi în fantă, de un pas, și banda din frezele finisării (recenzia lui 21.C↑h-2 și 21.C↑h-3) |
 | 21.C↑i | Discul urechii care ajunge pe altă insulă a feliei: exportul spune insula și lemnul rămas peste model (cel mult N mm, din program); programul, octet cu octet |
 | 21.C↑c-5 | Suprafața, volumul și lemnul scos (ADR 0325 §7) pe fereastra feliei (recenzia lotului, 4), după ce lotul a intrat în `main`; gata pe 15.12 |
+| 21.C↑j | Varianta b a lui 21.C↑i („Fă și varianta b”, owner-ul, 15.12): cilindrul urechii nu mai ocrotește partea lui de pe altă insulă; insula se taie ca fără urechi, afară de fâșia de lângă partea din gol, pe care exportul o spune; gata pe 15.12 |
 
 ### Implementarea
 
@@ -347,7 +348,7 @@ copiate.
     raza 11,5; o cupolă de rază 10 cu drumul la 15 ajunge până la raza 26,5, iar un inel de la raza 26 primește 0,53 mm de lemn
     peste model pe marginea lui). Culoarul are atunci lungimea 0, iar avertismentul culoarului oprit se dă, dar nu spune lemnul
     lăsat pe insula vecină. Nu ține de bandă (la fel cu oricare); propus ca felie separată.
-- **21.C↑i** (15.12, varianta a a propunerii; b, urechea tăiată la golul dintre insule, mișcă mașina și e la owner): **discul
+- **21.C↑i** (15.12, varianta a a propunerii; b, urechea tăiată la golul dintre insule, a devenit 21.C↑j, mai jos): **discul
   urechii peste altă insulă, spus cu lemnul rămas.** Programul nu se schimbă; exportul spune, o dată pe tăietură și pe insulă,
   câte urechi alese ajung acolo și cât lemn rămâne peste model, cel mult N mm, rotunjit în sus: „pe o felie, 4 urechi alese ajung
   peste insula …: acolo rămân cel mult 0,50 mm de lemn peste model; mută-le pe desen mai departe de ea”.
@@ -391,6 +392,43 @@ copiate.
     În browser (`felii.spec.ts`, relieful cu jumătatea albă la 5 mm, în felii de 2 mm): felia de jos are 1 024 mm² și 2,05 cm³
     (relieful întreg: 2 048 mm² și 5,12 cm³), felia de sus 1,02 cm³.
   - Programul, documentul și serverul, neatinse. Otrăvurile `21.C-c5.py` (rezultatul, în fișa etapei 3).
+
+- **21.C↑j** (15.12, varianta b a lui 21.C↑i; la răspunsul owner-ului, transmis de sesiunea principală: „Fă și varianta b”):
+  **urechea tăiată la golul dintre insule.** Mișcă mașina: oracolul a fost scris înaintea codului, iar proba pe mașină, întâi în
+  aer, e a owner-ului, după unire.
+  - **Ce face urechea la gol.** Cilindrul unei urechi alese (discul cu culoarul, S) ocrotește doar partea lui din gol, S \ I,
+    cu I regiunea par-impar a celorlalte insule ale feliei (aceeași ca la culoar și la măsura lui 21.C↑i). În gol, degroșarea
+    și finisarea nu coboară sub vârful urechii, ca până acum. Pe insulă, unde freza e la cel puțin raza ei de partea din gol,
+    lucrează ca fără urechi.
+  - **Ce rămâne pe insulă.** O fâșie lângă partea din gol a urechii, cel mult cât raza frezei: freza nu poate tăia marginea
+    insulei fără să atingă urechea. Lângă gol, lemnul fâșiei ajunge aproape la vârful urechii. Avertismentul din 21.C↑i o spune,
+    cu N-ul măsurat din program, la fel ca acolo.
+  - **Când se aplică.** Doar pe urechile al căror cilindru intră pe altă insulă (`urecheTaiata`, `src/cam/urecheTaiata.ts`, dă
+    null altfel). Celelalte urechi, octet cu octet. Martorii, cu amprentele luate pe codul de dinainte: inelul de la 27
+    (discul se oprește la 26,5, iar pe inel ajunge doar urma bilei), inelul de la 32 și insula de lângă culoar; placa 21, cu aurul
+    ei.
+  - **Ce nu se schimbă.** Urechea însăși (lățimea, vârful, culoarul), urechile insulei proprii, profilele, documentul (fără câmp
+    nou) și pornirea (geometria stă în modulul nou, adus doar de `job.ts`; `reliefFinisare.ts` primește doar bucățile).
+  - **Distanța, în `distantaUreche`** (`reliefFinisare.ts`). Dacă punctul cilindrului cel mai apropiat de segmentul frezei e în
+    gol, distanța e a cilindrului, exact, ca până acum. Altfel e distanța până la marginea lui S \ I: marginea cilindrului din
+    afara insulelor, plus marginea insulelor dinăuntrul lui, ținută până la o bucată în afara lui, lângă trecerea dintre ele.
+    Marginea e eșantionată în bucăți de cel mult 0,05 mm, doar cu + − × ÷ √: arcele prin împărțirea bulge-ului, cubicele prin de
+    Casteljau. Din distanță se scad două bucăți. Rezultatul nu e niciodată mai mare decât distanța adevărată (freza nu intră
+    în lemnul din gol) și e cel mult cu trei bucăți (0,15 mm) mai mic; cu atât ține freza fâșia mai lată.
+  - **Măsurat.** Inelul de la 22 (degroșarea Ø10, finisarea cu bila Ø6), cu discul intrat 4,5 mm pe inel:
+    - de la raza 25,5 încolo, inelul se taie ca fără urechi (cu 21.C↑i, rămâneau 0,5 mm până la 26,5, plus urma);
+    - în gol, pe axa fiecăreia dintre cele patru urechi, relieful lasă vârful urechii;
+    - fâșia: simularea dă 0,45 mm, exportul spune 0,49;
+    - nicio mutare a degroșării sau a finisării nu taie peste pasul de 4 mm, pe materialul simulat.
+
+    Inelul de la 26: 0,43 măsurat, 0,47 spus (cu 21.C↑i, 0,50). Discul intră doar 0,5 mm pe el, deci fâșia ține aproape tot.
+  - **Găsit la probă, rămas.** Pe aceste inele apropiate (22 și 26), profilul golului inelului (Ø10, drumul la 17, respectiv la
+    21) taie prin foaie peste partea din gol a urechilor cupolei: lemnul urechii, ținut de relief, e tăiat apoi de profilul altei
+    insule, deci cupola nu mai e ținută de foaie. Nu ține de varianta b (era la fel cu 21.C↑i). Dacă proba urechilor la export
+    (11.3↑c, piesele desprinse) o spune pe felie nu s-a verificat aici; e o întrebare separată.
+  - Probele întâi (`urecheTaiata.test.ts`: distanța pe hârtie, pe un pătrat, pe un cerc din arce și din cubice, pe o insulă
+    abia intrată în cilindru, și față de o căutare densă; `felii.urechi.test.ts`: inelul de la 22 pe simulare, inelul de la 26
+    cu programul schimbat, martorii cu amprentele lor). Otrăvurile `21.C-j.py`: 13 / 13, plus martorul.
 
 ## Întrebările (cu recomandarea în față)
 

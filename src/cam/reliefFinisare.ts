@@ -63,6 +63,23 @@ export type ReliefCam = {
  */
 export type ObstacolRelief = {
   readonly x: number; readonly y: number; readonly x2?: number; readonly y2?: number; readonly raza: number; readonly z: number;
+  /**
+   * Cilindrul fără celelalte insule ale feliei (felia 21.C↑j, varianta b a lui 21.C↑i), când intră pe una: se ocrotește doar
+   * partea din gol, iar distanța e până la ea (`distantaUreche`). Lipsă: tot cilindrul.
+   */
+  readonly taiat?: UrecheTaiata;
+};
+
+/**
+ * Partea din gol a cilindrului unei urechi, S \ I (felia 21.C↑j; făcută în `urecheTaiata.ts`): marginea ei în bucăți de cel mult
+ * `pas` (ax, ay, bx, by), cutia lui S ∩ I (un punct al cilindrului din afara ei e în gol) și întrebarea „e pe o insulă?”, pusă
+ * doar în cutie.
+ */
+export type UrecheTaiata = {
+  readonly bucati: Float64Array;
+  readonly cutie: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
+  readonly peInsula: (x: number, y: number) => boolean;
+  readonly pas: number;
 };
 
 /**
@@ -829,12 +846,82 @@ export function planDegrosare(o: ParametriDegrosare): ReturnType<typeof planTrec
   return planTreceri({ ...o, freza: { fel: 'plata', raza: o.raza }, nealiniat: false }, { cota: { fel: 'plata', raza: o.raza + o.adaos }, ridicare: o.adaos, degrosare: true });
 }
 
+/** Bucățile marginii unei urechi tăiate, pe celule de 1 mm (după mijlocul lor), făcute o dată, la prima cerere. */
+type GrilaUreche = { readonly x0: number; readonly y0: number; readonly nx: number; readonly ny: number; readonly celule: Map<number, number[]> };
+const GRILE_URECHI = new WeakMap<UrecheTaiata, GrilaUreche>();
+function grilaUreche(t: UrecheTaiata): GrilaUreche {
+  const g0 = GRILE_URECHI.get(t);
+  if (g0) return g0;
+  const b = t.bucati;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let k = 0; k < b.length; k += 2) { x0 = Math.min(x0, b[k]!); x1 = Math.max(x1, b[k]!); y0 = Math.min(y0, b[k + 1]!); y1 = Math.max(y1, b[k + 1]!); }
+  const nx = Math.max(1, Math.floor(x1 - x0) + 1), ny = Math.max(1, Math.floor(y1 - y0) + 1), celule = new Map<number, number[]>();
+  for (let k = 0; k < b.length; k += 4) {
+    const i = Math.floor((b[k]! + b[k + 2]!) / 2 - x0), j = Math.floor((b[k + 1]! + b[k + 3]!) / 2 - y0), c = j * nx + i;
+    (celule.get(c) ?? celule.set(c, []).get(c)!).push(k);
+  }
+  const g = { x0, y0, nx, ny, celule };
+  GRILE_URECHI.set(t, g);
+  return g;
+}
+
+/**
+ * Distanța de la segmentul A → B la ce ocrotește urechea `u` (0 dacă îl atinge): cilindrul întreg, sau, tăiat la golul dintre
+ * insule (felia 21.C↑j), doar partea lui din gol. Acolo, dacă punctul cilindrului cel mai apropiat de segment e în gol, distanța
+ * e a cilindrului, exact; altfel, cea până la marginea părții din gol, minus două bucăți ale ei: niciodată mai mare decât cea
+ * adevărată și cel mult cu trei bucăți (0,15 mm) mai mică, deci freza ține lemnul cel mult cu atât mai lat. Peste `R` (raza
+ * frezei cotei), orice valoare peste `R` e la fel.
+ */
+export function distantaUreche(u: ObstacolRelief, ax: number, ay: number, bx: number, by: number, R = Infinity): number {
+  const ux = u.x, uy = u.y, vx = u.x2 ?? u.x, vy = u.y2 ?? u.y, w0 = Math.max(0, distSegmente(ux, uy, vx, vy, ax, ay, bx, by) - u.raza);
+  const t = u.taiat;
+  if (!t || w0 > R) return w0;
+  const k = t.cutie, peInsula = (x: number, y: number): boolean => x >= k.x0 && x <= k.x1 && y >= k.y0 && y <= k.y1 && t.peInsula(x, y);
+  if (w0 > 0) {
+    // Perechea cea mai apropiată (pe segmentul urechii, pe al frezei): un capăt al unuia, proiectat pe celălalt (segmentele nu
+    // se taie: sunt la peste `raza`).
+    let d = Infinity, cx = 0, cy = 0, sx = 0, sy = 0;
+    const incearca = (px: number, py: number, qx: number, qy: number): void => {
+      const e = Math.hypot(px - qx, py - qy);
+      if (e < d) { d = e; cx = px; cy = py; sx = qx; sy = qy; }
+    };
+    const proiectie = (px: number, py: number, x0: number, y0: number, x1: number, y1: number): [number, number] => {
+      const dx = x1 - x0, dy = y1 - y0, L2 = dx * dx + dy * dy, s = L2 > 0 ? Math.min(1, Math.max(0, ((px - x0) * dx + (py - y0) * dy) / L2)) : 0;
+      return [x0 + s * dx, y0 + s * dy];
+    };
+    let p = proiectie(ax, ay, ux, uy, vx, vy); incearca(p[0], p[1], ax, ay);
+    p = proiectie(bx, by, ux, uy, vx, vy); incearca(p[0], p[1], bx, by);
+    p = proiectie(ux, uy, ax, ay, bx, by); incearca(ux, uy, p[0], p[1]);
+    p = proiectie(vx, vy, ax, ay, bx, by); incearca(vx, vy, p[0], p[1]);
+    if (!peInsula(cx + ((sx - cx) * u.raza) / d, cy + ((sy - cy) * u.raza) / d)) return w0;
+  } else {
+    const inGol = (x: number, y: number): boolean => {
+      const dx = vx - ux, dy = vy - uy, L2 = dx * dx + dy * dy, s = L2 > 0 ? Math.min(1, Math.max(0, ((x - ux) * dx + (y - uy) * dy) / L2)) : 0;
+      return Math.hypot(x - (ux + s * dx), y - (uy + s * dy)) <= u.raza && !peInsula(x, y);
+    };
+    if (inGol(ax, ay) || inGol(bx, by)) return 0;
+  }
+  // Marginea părții din gol, pe celulele de lângă segment (până la R plus trei bucăți).
+  const g = grilaUreche(t), b = t.bucati, ajunge = Number.isFinite(R) ? R + 3 * t.pas : Infinity;
+  const i0 = Math.max(0, Math.floor(Math.min(ax, bx) - ajunge - g.x0)), i1 = Math.min(g.nx - 1, Math.floor(Math.max(ax, bx) + ajunge - g.x0));
+  const j0 = Math.max(0, Math.floor(Math.min(ay, by) - ajunge - g.y0)), j1 = Math.min(g.ny - 1, Math.floor(Math.max(ay, by) + ajunge - g.y0));
+  let dmin = Infinity;
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) {
+      const lista = g.celule.get(j * g.nx + i);
+      if (!lista) continue;
+      for (const q of lista) dmin = Math.min(dmin, distSegmente(b[q]!, b[q + 1]!, b[q + 2]!, b[q + 3]!, ax, ay, bx, by));
+    }
+  }
+  return Math.max(w0, dmin - 2 * t.pas);
+}
+
 /** CL-ul urechilor pe segmentul A → B, pentru freza cotei, ridicat cu adaosul; −∞ departe de toate. */
 function cotaObstacole(obst: readonly ObstacolRelief[], so: Pick<Socotire, 'cota' | 'ridicare'>, ax: number, ay: number, bx: number, by: number): number {
   let m = -Infinity;
   const R = so.cota.raza;
   for (const u of obst) {
-    const w = Math.max(0, distSegmente(u.x, u.y, u.x2 ?? u.x, u.y2 ?? u.y, ax, ay, bx, by) - u.raza);
+    const w = distantaUreche(u, ax, ay, bx, by, R);
     if (w <= R) m = Math.max(m, u.z - urcare(so.cota, w) + so.ridicare);
   }
   return m;
