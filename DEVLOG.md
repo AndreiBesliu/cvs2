@@ -22045,3 +22045,19 @@ la owner). **Started:** 15.12, 13:01, pe `wip/16.B-etapa16`, după unirea lui `m
   de aceea comparația scoate doar urechile tăieturii. Otrăvurile `21.C-i.py`: 9 / 10 (I01 practic echivalentă).
 - Mărimea: totalul 1 177,4 → 1 178,9 / 1 200 kB (măsura, în workerul CAM), pornirea neschimbată (117,2; cu ușa și cu Atelierul
   124,2 / 125).
+
+## 2026-12-15 — Linia frezelor: măsura reliefului pe felie (21.C↑c-5) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „da, pornește 21.C↑c-5 (măsura reliefului pe felie), cum ai propus-o. […] Condițiile: proba întâi (suma celor trei
+felii ale cupolei = modelul întreg tăiat la 54, plus martorul fără felie); fără felie, cifrele rămân octet cu octet; fața și
+volumul iau aceeași `fereastraFelie` ca lucrarea, nu o copie; nota liniei, la zi, în același commit.” (sesiunea principală,
+15.12). **Started:** 15.12, 14:21, pe `wip/16.B-etapa16`, după aducerea lui `main` (`96e6b866`). **Completed:** 15.12, 14:40.
+
+- Pe o felie, blocul „Suprafața, volumul și greutatea” măsura modelul întreg, cu fața la vârful lui. Acum măsoară z′ =
+  `fereastraFelie` (aceeași funcție ca lucrarea), pe urma feliei (z ≥ jos + `EPS_FELIE`, mutat lângă fereastră), cu fața la
+  vârful ferestrei sau la planul zero al finisării feliei; panoul spune felia. Fără felie, aceleași numere.
+- Probele întâi: cupola Ø40 × 54 din trei felii de 18 dă, adunate, volumul și lemnul scos ale modelului întreg tăiat la vârf;
+  în browser, felia de jos a reliefului cu jumătatea albă are 1 024 mm² și 2,05 cm³ (relieful întreg, 2 048 mm² și 5,12 cm³).
+  Otrăvurile `21.C-c5.py`: 8 / 8 (C06 scăpase întâi: proba lua ε din cod; acum 1 µm pe hârtie).
+- Mărimea: totalul 1 178,9 → 1 179,2 / 1 200 kB; pornirea fără cod nou (în poartă 117,1 → 117,2: doar numele cu hash din
+  lista de preîncărcare, +35 B gzip). Nota liniei la zi (`docs/linii/freze.md`, „Stare la 15.12”).

@@ -1263,7 +1263,9 @@ reliefului. Fața plăcii e la vârful reliefului, ori, dacă finisarea (sau deg
 ce trece de față se taie la ea, iar panoul o spune. **Greutatea** e volumul piesei înmulțit cu **Densitatea**: din materialul
 foii, după nume (MDF, PAL, pin, molid, tei, fag, stejar, nuc, plexi), sau scrisă de tine; o densitate scrisă rămâne în acest
 browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemnul real diferă de valorile din listă cu până la
-15 %, deci greutatea e o estimare. Nimic de aici nu schimbă proiectul sau ce se taie.
+15 %, deci greutatea e o estimare. Pe o felie (din **Taie în felii…**), se măsoară doar felia, cum o taie lucrarea: aria e a
+urmei ei, iar volumul și lemnul scos sunt cele dintre fundul și fața ei; panoul spune ce felie e. Nimic de aici nu schimbă
+proiectul sau ce se taie.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

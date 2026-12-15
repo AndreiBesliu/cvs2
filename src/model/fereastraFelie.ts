@@ -6,6 +6,12 @@
 
 export type FereastraFelie = { readonly jos: number; readonly sus: number };
 
+/**
+ * Cât trebuie să treacă modelul de fundul feliei ca celula să fie în urma ei (mm): conturul feliei e {z ≥ jos + ε}
+ * (`src/cam/felii.ts`), iar măsura feliei (felia 21.C↑c-5) numără aceleași celule.
+ */
+export const EPS_FELIE = 1e-6;
+
 /** z′ al unei valori (NaN: 0). */
 export function zFelie(v: number, f: FereastraFelie): number {
   return v === v ? Math.min(Math.max(v, f.jos), f.sus) - f.jos : 0;

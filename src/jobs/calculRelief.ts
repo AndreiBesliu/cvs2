@@ -24,7 +24,7 @@ import { compusDala, dalaModel, FACTORI_MODEL, maximPeDala, type DalaModel, type
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
 import { hartaInaltimi, hartaPante, numereAnaliza, pragBun, type NumereAnaliza } from '../relief/analiza.ts';
-import { masuraRelief, type MasuraRelief } from '../relief/masura.ts';
+import { masuraRelief, masuraReliefFelie, type MasuraRelief } from '../relief/masura.ts';
 
 export type { Umbrit } from '../relief/umbrire.ts';
 export type { OptiuniImagine } from '../relief/imagine.ts';
@@ -180,6 +180,8 @@ export type CerereRelief =
     readonly nx: number; readonly ny: number; readonly celula: number;
     readonly straturi: readonly StratDeDesenat[];
     readonly planZero?: number;
+    /** Felia reliefului (felia 21.C↑c-5): măsura ferestrei ei z′ (`masuraReliefFelie`), pe urma ei. */
+    readonly felie?: FereastraFelie;
   }
   | {
     /**
@@ -568,11 +570,15 @@ function masura(c: Extract<CerereRelief, { tip: 'masura' }>): MasuraReliefRaspun
   if (pz !== undefined && !(Number.isFinite(pz) && pz >= 0)) return { ok: false, cod: 'operatie', detaliu: 'planul zero trebuie să fie un număr de cel puțin 0 mm' };
   const straturi = straturiCerere(c);
   if (!Array.isArray(straturi)) return straturi;
-  const n = c.nx * c.ny, compus = compune(n, straturi);
+  const n = c.nx * c.ny, compus = compune(n, straturi), f = c.felie;
+  // Fără felie, măsura de dinainte; pe o felie, a ferestrei ei, ca lucrarea (felia 21.C↑c-5).
+  const masoara = (v: ArrayLike<number>, plin: ArrayLike<number> | null): MasuraRelief => (f
+    ? masuraReliefFelie(v, c.nx, c.ny, c.celula, plin, f, pz)
+    : masuraRelief(v, c.nx, c.ny, c.celula, plin, pz));
   return {
     ok: true, tip: 'masura',
-    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperireStraturi(straturi, n), pz),
-    straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null, pz)),
+    relief: masoara(compus, acoperireStraturi(straturi, n)),
+    straturi: straturi.map((s) => masoara(s.valori, null)),
   };
 }
 

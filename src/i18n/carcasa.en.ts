@@ -531,6 +531,7 @@ export const enCarcasa = {
   'prop.relief.masura.cm3': '{cm3} cm³',
   'prop.relief.masura.g': '{g} g',
   'prop.relief.masura.kg': '{kg} kg',
+  'prop.relief.masura.felie': 'The model’s slice from {jos} to {sus} mm: only its wood is measured, as the job cuts it.',
   'prop.relief.masura.fata.varf': 'The piece is the part above the zero plane; the sheet face is at the top of the relief.',
   'prop.relief.masura.fata.plan': 'The piece is the part above the zero plane; the sheet face is {mm} mm above it (the finishing zero plane).',
   'prop.relief.masura.strat': 'The layer is measured on its own: its gaps are the zero plane.',
