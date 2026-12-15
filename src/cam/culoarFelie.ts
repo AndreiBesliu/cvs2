@@ -17,19 +17,22 @@ const distantaLaCutie = (p: Punct, k: Cutie): number =>
 
 /**
  * Cât merge culoarul (mm), de la centrul `c` al urechii, în direcția unitară `u`, cel mult `L`, pe pași de `pas`, cât discul de
- * rază `raza` din capătul lui stă la cel puțin raza + pas / 2 de celelalte insule (`altele`: contururile lor exterioare și
+ * rază `raza` din capătul lui stă la cel puțin raza + `banda` + pas / 2 de celelalte insule (`altele`: contururile lor exterioare și
  * golurile lor, citite par-impar, deci o insulă poate înconjura urechea) și, după ce a ieșit din insula urechii (`proprie`,
  * conturul ei exterior, plin), și de ea. Distanța la o regiune e 1-lipschitziană, deci între doi pași discul nu se apropie cu
  * mai mult de pas / 2: niciun disc al culoarului nu intră într-o insulă. O insulă mai aproape de ureche decât raza oprește
  * culoarul la 0 (rămâne discul urechii). Dincolo de cutia tuturor contururilor, lărgită cu raza, nu mai e nimic de ocolit:
- * lungimea e L. Înainte să iasă din insula urechii, culoarul se oprește când distanța discului la ea începe să scadă (o fantă
+ * lungimea e L. `banda` e cât ține degroșarea sau finisarea freza sus în jurul discului (raza celei mai mari freze de relief a
+ * feliei, cu adaosul degroșării): fără ea, freza ar rămâne sus pe marginea celeilalte insule, peste model (recenzia reparațiilor
+ * lotului, 15.12: 0,52 mm de lemn pe o fâșie de ~1,7 mm, la bila Ø6). Pragul ei ține și de insula urechii. Înainte să iasă din
+ * insula urechii, culoarul se oprește când distanța discului la ea începe să scadă (o fantă
  * mai îngustă decât 2 · raza + pas, din care discul nu iese): pe tot culoarul dinaintea ieșirii, discul nu intră în insula
  * urechii mai adânc decât discul urechii. Între brațe paralele distanța rămâne aceeași, deci culoarul iese pe gura fantei.
  */
 export function lungimeCuloar(
-  c: Punct, u: Punct, raza: number, proprie: Contur, altele: readonly Contur[], L: number, pas = 0.25,
+  c: Punct, u: Punct, raza: number, proprie: Contur, altele: readonly Contur[], L: number, o: { readonly banda?: number; readonly pas?: number } = {},
 ): number {
-  const prag = raza + pas / 2, cp = cutieContur(proprie), ca = altele.map(cutieContur);
+  const pas = o.pas ?? 0.25, prag = raza + (o.banda ?? 0) + pas / 2, cp = cutieContur(proprie), ca = altele.map(cutieContur);
   let aX0 = Infinity, aY0 = Infinity, aX1 = -Infinity, aY1 = -Infinity;
   for (const k of ca) { aX0 = Math.min(aX0, k.minX); aY0 = Math.min(aY0, k.minY); aX1 = Math.max(aX1, k.maxX); aY1 = Math.max(aY1, k.maxY); }
   const cutieAltele: Cutie = { minX: aX0, minY: aY0, maxX: aX1, maxY: aY1 };

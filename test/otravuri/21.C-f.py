@@ -28,11 +28,12 @@ o('G04', F, '  return [];\n}\n\n/** Freza conturului', '  return locuriUrechi(el
   'pe o buclă prea scurtă, tot patru urechi')
 o('G05', F, 'const x = proiectiePeBucla(b, aplica(m, q));', 'const x = proiectiePeBucla(b, q);', 'u',
   'locurile duse pe drum fără matricea elementului')
-o('H01', J, 'lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L)', 'L', 'u',
+o('H01', J, 'lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda })', 'L', 'u',
   'culoarul cât diagonala foii, peste celelalte insule')
 o('H02', C, '    if (laAltele(p) < prag || (iesit && laProprie(p) < prag)) return Math.max(0, l - pas);',
   '    if (laAltele(p) < prag) return Math.max(0, l - pas);', 'c', 'culoarul intră înapoi în insula concavă a urechii')
-o('H03', C, 'const prag = raza + pas / 2,', 'const prag = raza,', 'c', 'fără marginea de jumătate de pas: discul poate intra între doi pași')
+o('H03', C, 'prag = raza + (o.banda ?? 0) + pas / 2,', 'prag = raza + (o.banda ?? 0),', 'c',
+  'fără marginea de jumătate de pas: discul poate intra între doi pași')
 o('H04', C, '(iesit && laProprie(p) < prag)) return Math.max(0, l - pas);', '(iesit && laProprie(p) < prag)) return l;', 'c',
   'culoarul se oprește cu un pas prea târziu')
 o('H05', C, '    if (inRegiune(p, altele)) return 0;\n', '    if (altele.some((x) => inRegiune(p, [x]))) return 0;\n', 'c',
