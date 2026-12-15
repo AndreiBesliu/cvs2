@@ -53,7 +53,8 @@ o('F12', CR, "  const umbrit = lumina ? imagineLumina(luminaDinGrosimi(r.valori,
   "  const umbrit = umbreste(r.valori, r.nx, r.ny, celula * k);", 'calcul', 'litofania arătată umbrită, nu cu lumina din spate')
 o('F13', CR, "  if (c.litofanie) {", "  if (c.litofanie && c.pe) {", 'calcul', 'cererea litofaniei face un relief obișnuit (înălțimile, nu grosimile)')
 # Fereastra, alegerea și dialogul.
-o('F14', FR, "      const felul = litofanie ? { litofanie: lit } : {};", "      const felul = {};", 'e2e',
+# F14 mutată pe 15.12 (felia 18.1↑k): un relief obișnuit poartă acum și Z-ul din fișier (18.1↑g-1), iar un strat pe un relief nu (18.1↑j).
+o('F14', FR, "      const felul = litofanie ? { litofanie: lit } : pe ? {} : { zDinFisier: zFisier };", "      const felul = pe ? {} : { zDinFisier: zFisier };", 'e2e',
   'fereastra nu trimite litofania: un relief obișnuit, cu numele „Litofanie”')
 o('F15', FR, "let tinuteLit: Litofanie = { tmin: 0.8, tmax: 3, ramaMm: 0, spate: false };",
   "let tinuteLit: Litofanie = { tmin: 0.8, tmax: 3, ramaMm: 0, spate: true };", 'e2e', 'implicit din spate (oglindită)')

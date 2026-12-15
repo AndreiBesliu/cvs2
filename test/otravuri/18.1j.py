@@ -34,7 +34,8 @@ o('J04', SR, "  if (f.straturi.length <= 1 || !f.straturi.some((s) => s.id === i
   "  if (!f.straturi.some((s) => s.id === id)) return null;", 'model', 'ultimul strat se poate șterge: un relief fără straturi (ușa îl refuză)')
 o('J05', SR, "  return { ...f, straturi: [...f.straturi, s] };", "  return { ...f, straturi: [s, ...f.straturi] };", 'model',
   'stratul nou dedesubt, nu deasupra: „înlocuiește” sau „păstrează înalt” combină invers')
-o('J06', SR, "mod: nou.mod ?? 'aduna', vizibil: true, dale: nou.dale };", "mod: nou.mod ?? 'aduna', vizibil: false, dale: nou.dale };", 'model',
+# J06 mutată pe 15.12 (felia 18.1↑k): stratul nou primește vizibilitatea din cerere (18.1↑g-3, simularea ca strat ascuns); implicit, tot vizibil.
+o('J06', SR, "mod: nou.mod ?? 'aduna', vizibil: nou.vizibil ?? true, dale: nou.dale,", "mod: nou.mod ?? 'aduna', vizibil: nou.vizibil ?? false, dale: nou.dale,", 'model',
   'stratul nou vine ascuns: imaginea pusă nu se vede și nu se taie')
 o('J07', SR, "  if (f.straturi.length >= STRATURI_RELIEF_MAXIM) return null;", "  if (f.straturi.length > STRATURI_RELIEF_MAXIM) return null;", 'model',
   'al 33-lea strat trece de editare (ușa refuză apoi documentul)')
@@ -53,7 +54,8 @@ o('J13', AS, "      if (u < 0 || u >= w) continue;", "      if (u < 0 || u > w) 
   'marginea din dreapta: o celulă în afara imaginii ia pixelul rândului următor')
 o('J14', AS, "      out[j * g.nx + i] = src[v * w + u] ?? NaN;", "      out[j * g.nx + i] = src[(h - 1 - v) * w + u] ?? NaN;", 'asezare',
   'rândurile întoarse: imaginea pusă cu susul în jos')
-o('J15', CR, "  return dinValori(c.pe ? asezaPeGrila(valori, nx, ny, pixel, g) : valori, g);", "  return dinValori(valori, g);", 'asezare',
+# J15 mutată pe 15.12 (felia 18.1↑k): `dinValori` primește acum și Z-ul din fișier (18.1↑g-1).
+o('J15', CR, "  return dinValori(c.pe ? asezaPeGrila(valori, nx, ny, pixel, g) : valori, g, undefined, m);", "  return dinValori(valori, g, undefined, m);", 'asezare',
   'cu grila țintă, valorile imaginii fără așezare: stratul nu e imaginea centrată (sau cade din grilă)')
 # Panoul.
 o('J16', UI, "                onClick={() => { aplica(mutaStrat(f, st.id, 'sus')); }}>↑</button>", "                onClick={() => { aplica(mutaStrat(f, st.id, 'jos')); }}>↑</button>", 'e2e',

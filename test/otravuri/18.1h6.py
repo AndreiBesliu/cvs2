@@ -27,7 +27,8 @@ o('M03', RF, "    let j0 = Math.max(0, Math.floor((lo - R) / g.h) - 1), j1 = Mat
   'banda fără raza frezei deasupra punctelor lotului')
 o('M04', RF, "        const v = c * (x[i]! - e) + d * (y[i]! - f);", "        const v = c * (x[i]! - e) + d * (y[i]! + f);", 'loturi',
   'rândul punctului în sistemul reliefului, cu mutarea pe dos: banda unui relief mutat e în altă parte')
-o('M05', RF, "  const xy = ls.slice(k0, k1).map((pts, q) => inLume(g, k0 + q, pts));", "  const xy = ls.slice(k0, k1).map((pts, q) => inLume(g, q, pts));", 'loturi',
+# M05 mutată pe 15.12 (felia 18.1↑k): liniile lotului se dau în lume direct din `return` (18.1↑h-7a).
+o('M05', RF, "  return ls.slice(k0, k1).map((pts, q) => inLume(g, k0 + q, pts));", "  return ls.slice(k0, k1).map((pts, q) => inLume(g, q, pts));", 'loturi',
   'zigzagul unui lot numărat de la începutul lotului: un lot care începe pe o linie impară o parcurge pe dos')
 o('M06', RF, "      const cota = cotaPe(pregatiteInJur(geom, so.cota.raza, [vec]), o, so);", "      const cota = cotaPe(pregatiteInJur(geom, 0, [vec]), o, so);", 'loturi',
   'banda punctului ales, fără raza frezei: vârful lui iese prea jos, deci marginea de jos a trecerilor refuză un program bun')
