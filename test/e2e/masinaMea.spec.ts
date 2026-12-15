@@ -86,6 +86,9 @@ test('alegerile mașinii rămân la închiderea ferestrei și la reîncărcare; 
   await page.locator('[data-grup="setari"] summary').click();
   await arataAtelierul(page);
   expect(await exporta(page)).toBe(atelier);
+  // Și `$$`-ul ținut ajunge la estimarea timpului: rezumatul spune că vitezele vin din setările lipite.
+  await expect(page.getByTestId('export-rezumat').locator('[data-rezumat="masina"]')).toHaveAttribute('data-sursa', 'setari');
+  await expect(page.getByTestId('export-rezumat').locator('[data-rezumat="masina"]')).toContainText('viteza maximă X 3.000');
 });
 
 test('un text greșit nu se ține: rămâne ultima valoare bună', async ({ page }) => {
