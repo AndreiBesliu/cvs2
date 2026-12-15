@@ -1163,7 +1163,9 @@ footprint inside, without tabs). The skin holds the slice while it is finished; 
 four tabs on each outline (on a small outline, as many as fit), 8 mm wide and at least the bit plus 2. The roughing and
 finishing leave their places alone: from each tab, a lane out to the edge of the sheet stays at the tab's top (it stops
 before another island of the slice), so the tabs (2 mm) hold the slice after the outline too, without tape; next to them,
-inside the part, a little wood may stay above the model, to sand off. Only tabs “picked on the drawing” are spared: with
+inside the part, a little wood may stay above the model, to sand off. Where a tab's place reaches onto another island of the
+slice, that part is not spared: the island is cut as without tabs, except for a strip next to the gap, at most the bit's
+radius wide (with roughing and no finishing, the radius plus the allowance), which the export reports, with the wood left. Only tabs “picked on the drawing” are spared: with
 another placement (“evenly spaced”, “where it holds”…), they stay as thick as the skin, and the export says so. The alignment holes sit
 outside the outline, on its diagonal, in the same places on every sheet, and are drilled before the outline, with its bit
 (the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole

@@ -22220,6 +22220,76 @@ volumul iau aceeași `fereastraFelie` ca lucrarea, nu o copie; nota liniei, la z
 - Mărimea: totalul 1 178,9 → 1 179,2 / 1 200 kB; pornirea fără cod nou (în poartă 117,1 → 117,2: doar numele cu hash din
   lista de preîncărcare, +35 B gzip). Nota liniei la zi (`docs/linii/freze.md`, „Stare la 15.12”).
 
+## 2026-12-15 — Linia frezelor: urechea feliei tăiată la golul dintre insule (21.C↑j) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Owner-ul a răspuns: „Fă și varianta b”. Deci varianta b (urechea feliei tăiată la golul dintre insule) e a ta. […]
+termină întâi 21.C↑c-5 (măsura pe felie), cu porțile verzi, și raportează-l separat. Apoi pornești b. Varianta b mișcă mașina,
+deci cere: 1. ADR 0394 la zi întâi […] 2. Oracolul (proba pe hârtie și pe simulare) scris înaintea codului […] 3. Otrăvurile pe
+codul nou […] 4. Un singur commit raportat, cu rapidul și completul verzi. 5. Recenzia independentă înaintea unirii […] 6. Proba
+pe mașină a owner-ului după unire, întâi în aer.” (sesiunea principală, 15.12). **Started:** 15.12, 15:05, pe
+`wip/16.B-etapa16`, după 21.C↑c-5 (`f0906134`). **Completed:** 15.12, 15:40.
+
+- Cilindrul unei urechi alese care intră pe altă insulă a feliei ocrotește doar partea lui din gol (S \ I): pe insulă,
+  degroșarea și finisarea lucrează ca fără urechi, afară de fâșia de lângă gol, cel mult cât raza frezei, pe care avertismentul
+  din 21.C↑i o spune. Marginea lui S \ I în `src/cam/urecheTaiata.ts` (doar + − × ÷ √, fără trigonometrie), distanța în
+  `distantaUreche` (`reliefFinisare.ts`): exactă când punctul cilindrului cel mai apropiat e în gol, altfel niciodată peste cea
+  adevărată și cel mult cu 0,15 mm sub ea. Urechile care nu intră pe altă insulă, octet cu octet (martorii: inelele de la 27 și
+  32, insula de lângă culoar, placa 21).
+- Probele întâi: pe hârtie (pătrat, cerc din arce și din cubice, o insulă abia intrată, față de o căutare densă) și pe simulare:
+  inelul de la 22, cu discul intrat 4,5 mm, se taie ca fără urechi de la raza 25,5 (cu 21.C↑i rămâneau 0,5 mm până la 26,5),
+  golul rămâne la vârful urechii, fâșia 0,45 mm (spus 0,49), nicio mutare peste pasul de 4 mm.
+- Găsit la probă, rămas: pe inelele apropiate, profilul golului inelului taie prin foaie peste urechile cupolei (nu ține de
+  varianta b); dacă proba pieselor desprinse o spune pe felie, neverificat, spus sesiunii principale.
+- Otrăvurile `21.C-j.py`: 13 / 13, plus martorul (J06, fără marja bucăților, prinsă de căutarea densă); ancorele lui E01 și E07
+  din `21.C-e.py` mutate (E07 rămăsese în urmă de la 21.C↑i), amândouă prinse.
+- Mărimea: totalul 1 179,2 → 1 180,7 / 1 200 kB (modulul nou, doar în workerul CAM); pornirea neschimbată (117,2; cu
+  ușa și cu Atelierul 124,2 / 125). Documentul, neschimbat (fără câmp nou). Nota liniei la zi.
+- Găsit la porți (completul 49553595485 pe `4582670b`, roșu la o probă din 724, fără legătură cu felia): F1 din Mașina
+  (`fereastra.spec.ts:163`) se pierdea când modulul editării, care ascultă tasta, venea după apăsare, pe un runner încărcat.
+  Reprodus local cu modulul întârziat (editarea absentă la F1, manualul nedeschis); proba forțează acum ordinea rea (2 s) și
+  așteaptă modulul înaintea lui F1, ca la 3.Bd. Martorul: fără așteptare, 3 / 3 căzute; cu ea, fișierul întreg 40 / 40.
+
+## 2026-12-15 — Linia frezelor: reparațiile recenziei lui 21.C↑j (21.C↑j-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „recenzia independentă a lui 21.C↑j (`abd98c78`) e gata […] **în cod n-a găsit nimic important.** […] Are o
+constatare importantă la **probă** și câteva mărunțișuri. Repară-le cu proba întâi și raportează un commit nou.” (sesiunea
+principală, 15.12, 18:09). **Started:** 15.12, 18:11, pe `wip/16.B-etapa16`, peste `abd98c78`. **Completed:** 15.12, 18:40.
+
+- Golul de referință al căutării dense, pe hârtie (din forme), nu din `peInsula` al codului; caz nou: un gol al insulei și o
+  insulă mică, cu totul în cilindru. M04 a recenziei (conturul din cutia cilindrului, uitat) scăpa; acum e prinsă (J14).
+- Marginea insulei, tăiată exact la cilindru (`parteInCilindru`, doar + − × ÷ √), în locul regulii după mijloc (`d <= r + h`):
+  o insulă care îmbracă cilindrul pe dinafară dădea distanța cu până la 8 mm sub cea adevărată (proba nouă, căzută întâi).
+  Propunerea recenziei, `d <= r`, nu ajunge: pe o margine în zigzag mai deasă decât o bucată, distanța ieșea cu 9 mm **peste**
+  (proba zigzagului, J15). Programul inelului de la 26 se schimbă (amprenta nouă); martorii, placa 21 și fâșiile, neschimbate.
+- Arcul cu bulge-ul uriaș (β² infinit), făcut ca în `cerculArcului`; `Math.sqrt` în locul lui `Math.hypot`, cu plasa pe sursă;
+  fâșia la o degroșare fără finisare (raza plus adaosul), în ADR și în manual; proba inelului de la 22 pe tot discul din gol
+  (J20); generatorul probelor, mulberry32; comentariile tipului `UrecheTaiata` și ale bucăților îndreptate.
+- Timpul, măsurat (relieful de 244 mm, inelul de la 22, pasul 0,5): 13,5 s cu urechea tăiată, 14,0 s fără; nicio decupare
+  necesară.
+- Otrăvurile `21.C-j.py`: J14–J20 noi, J09, J10, J13 mutate pe codul nou; toată lista, 20 / 20, plus martorul (J15, propunerea
+  `d <= r`, prinsă doar de zigzag; J20 și de inelul de la 22 pe tot discul). Opt ancore ale altor liste
+  (18.1c C03, C11, C14; 18.1h3 H00; 18.1h5 L04; 18.1h6 M05; 20.1f-2 Y16, Y18) nu se mai găsesc în `reliefFinisare.ts`, și pe
+  `abd98c78`: nu țin de felie, spuse sesiunii principale.
+
+## 2026-12-15 — Linia frezelor: a doua rundă a recenziei lui 21.C↑j (21.C↑j-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „a doua rundă de recenzie a lui 21.C↑j-2 (`38a483c7`) e gata […] Pentru o placă tăiată prin `job.ts` n-a găsit nimic
+important […] A găsit însă două clase de contraexemple **construite**, ambele degenerate, care rup garanția scrisă „niciodată
+peste”. Le vreau reparate sau garanția calificată înainte de unire […]” (sesiunea principală, 15.12, 19:40). **Started:** 15.12,
+19:41, pe `wip/16.B-etapa16`, peste `38a483c7`. **Completed:** 15.12, 19:55.
+
+- Marginea insulei lipită de latura cilindrului din afară (δ sub ~1e-9 sau 0): bucățile insulei se taie acum la r + 1e-6
+  (`LIPIRE`), mult peste ridicarea razei din `inRegiune`. Probele întâi, căzute: zigzagul cu dinții pe latură (9,925 în loc
+  de 1), dreptunghiul lipit de un culoar la 30° (1,92 în loc de 0,3). Amprentele, neschimbate.
+- Garanția „niciodată peste”, calificată (varianta a, recomandată de sesiunea principală): pe insule din linii; la arce și
+  cubice, afară de golurile mai subțiri decât săgeata unei coarde. Contururile feliilor sunt doar linii, cu proba în
+  `felii.piese.test.ts`.
+- „E pe o insulă?” pe benzi de y (`insuleInBenzi`), cu aceeași funcție a traversărilor ca `inRegiune`: același răspuns pe 6 000
+  de puncte; 20 000 de întrebări, la 200 000 de segmente, 72 ms față de 37 s.
+- Textele: `distSegmente` rămâne pe `Math.hypot` (spus în ADR și în numele plasei), „nici mai mult, nici mai puțin” îndreptat,
+  antetul listei de otrăvuri. Otrăvurile `21.C-j.py`: 23 / 23, plus martorul (J21–J23 noi; J13, J15, J16 mutate pe codul
+  nou; toate rulate din nou).
+
 ## 2026-12-15 — Linia „3D din modele”: unirea 256 (21.C↑i) peste zone (Model: Claude Opus 5.5)
 
 **Prompt:** mesajul sesiunii principale din 15.12, 12:33 („Adu `main` (`96e6b866`) în `wip/20.1-modele3d` și rezolvă ciocnirea

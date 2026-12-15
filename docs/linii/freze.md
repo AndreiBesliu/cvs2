@@ -23,10 +23,19 @@ gravare, profil, formă desenată)” și „Freze de profil desenate de utiliza
 - **Totul e în `main`:** lotul de pe `wip/16.B-etapa16` (21.B↑d…21.D↑d, documentul v43, ADR 0393–0395; PR-ul #171) e unirea
   253 (`2adebe01`); reparațiile recenziilor (21.C↑f…h-4, 21.D↑b-3…b-4) au intrat cu el; 16.A↑g-4 și g-5 (#192) sunt unirea 251;
   21.C↑i (varianta a: lemnul urechilor feliei pe alte insule, spus la export) e unirea 256 (`96e6b866`, PR-ul #219).
-- **În lucru (15.12):** 21.C↑c-5, măsura reliefului pe felie (ADR 0394, mărunțișul 4 al recenziei lotului), la cuvântul
-  sesiunii principale: nu schimbă ce taie mașina, nu cere schemă, nu crește pornirea.
-- **La owner:** varianta b a discului urechii (urechea feliei tăiată la golul dintre insule; mișcă mașina), dusă de sesiunea
-  principală cu recomandarea liniei; nu se începe până răspunde. Tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
+- **Gata pe ramură (15.12):** 21.C↑c-5, măsura reliefului pe felie (`f0906134`, PR-ul #220, porțile verzi, raportat
+  separat).
+- **Gata pe ramură, la porți (15.12):** 21.C↑j, varianta b a discului urechii („Fă și varianta b”, owner-ul, prin sesiunea principală): urechea
+  feliei tăiată la golul dintre insule (`src/cam/urecheTaiata.ts`, `distantaUreche` în `reliefFinisare.ts`). Mișcă mașina:
+  ADR 0394 la zi, oracolul întâi, otrăvurile, apoi recenzia independentă (a sesiunii principale) înaintea unirii și proba
+  owner-ului pe mașină după ea, întâi în aer. Fără câmp nou în document; pornirea, neatinsă.
+- **Gata pe ramură, la porți (15.12):** 21.C↑j-2, reparațiile recenziei lui 21.C↑j (golul de referință pe hârtie, marginea
+  insulei tăiată exact la cilindru, bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, inelul de la 22 pe tot discul).
+  După ea: a doua rundă de recenzie, doar pe diferență, unirea, apoi felia separată a pieselor desprinse pe felie (11.3↑c):
+  local, avertismentul o prinde (cupola din golul inelului, la orice rază a inelului).
+- **Gata pe ramură, la porți (15.12):** 21.C↑j-3, a doua rundă a recenziei (marginea insulei lipită de latură, tăiată la
+  r + 1e-6; garanția calificată la insulele curbe, feliile au doar linii; „e pe o insulă?” pe benzi de y).
+- **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
   aer; mandrina, motorul și lungimea liberă, măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17
   și 18.
 - **Hotărâte pe 12.12** („mergem cu recomandarile tale si la cele vechi”, owner-ul, transmis de sesiunea principală): ADR 0393
