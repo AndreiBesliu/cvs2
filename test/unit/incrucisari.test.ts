@@ -26,6 +26,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { VERSIUNE_SCHEMA, type Document } from '../../src/model/document.ts';
 import type { Miscare, Program } from '../../src/ir/ir.ts';
 import { poarta } from '../oracles/poarta.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -274,7 +275,7 @@ test('poarta: fiecare trecere scoate cel mult pasul, nimic sub adâncime, nimic 
     const d = doc(op({ pas, incrucisari: { ...INC, forma: 'lin' } }));
     const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
     if (!r.ok) assert.fail(r.motiv);
-    assert.deepEqual(poarta(r.program.text, {
+    assert.deepEqual(poarta(textProgram(r.program), {
       foaie: { latime: 120, inaltime: 120, grosime: 18 }, origine: 'stanga-jos', z0: 'sus', diametruScula: 6, pas, supracursa: 0,
       asteptareAx: 3, avansPlonjare: REGIM_IMPLICIT.avansPlonjare,
     }), [], `pasul ${pas}`);

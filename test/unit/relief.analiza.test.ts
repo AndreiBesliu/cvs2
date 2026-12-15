@@ -192,3 +192,34 @@ test('în worker: harta desenată (umbrirea, înălțimile, pantele) și numerel
     assert.ok(!rauD.ok && rauD.cod === 'operatie', `${prag}: ${JSON.stringify(rauD)}`);
   }
 });
+
+test('în worker, pe o felie (ADR 0394 §4, felia 21.C↑c-3): umbrirea, hărțile, Z-ul și numerele, pe fereastra z′ a compusului', async () => {
+  // Aceeași cupolă peste un platou, feliată la [3, 8]: compusul trece prin ambele margini (platoul la 1, vârful cupolei la 11).
+  const nx = 90, ny = 70, celula = 0.4, felie = { jos: 3, sus: 8 };
+  const v = grila(nx, ny, (i, j) => {
+    if (i < 6 && j < 6) return NaN;
+    const x = (i + 0.5) * celula - 18, y = (j + 0.5) * celula - 14, r2 = x * x + y * y;
+    return 1 + (r2 < 100 ? Math.sqrt(100 - r2) : 0);
+  });
+  const st = await stratDinGrila(v, nx, ny), octeti = Object.fromEntries(st.octeti);
+  const straturi = [{ mod: 'aduna' as const, vizibil: true, harta: st.text, octeti }];
+  const h = hartaDinText(st.text), d = h ? daleDinHarta(h, (a) => octeti[a]) : null;
+  assert.ok(d?.ok);
+  const strat = grilaDinDale(nx, ny, d.dale), compus = compune(nx * ny, [{ mod: 'aduna', vizibil: true, valori: strat }]);
+  const w = Float32Array.from(compus, (x) => Math.min(Math.max(x, felie.jos), felie.sus) - felie.jos);
+  assert.ok(compus.some((x) => x < felie.jos) && compus.some((x) => x > felie.sus));
+  const k = factorReducere(nx, ny), r = reduce(w, nx, ny, k), acoperire = Uint8Array.from(strat, (x) => (Number.isNaN(x) ? 0 : 1));
+  const z = numereAnaliza(w, nx, ny, celula, null).z;
+  const cere = async (harta?: { fel: 'inaltimi' } | { fel: 'pante'; prag: number | null }) => {
+    const x = await reliefInBazin({ tip: 'desen', nx, ny, celula, straturi: straturi.map((s) => ({ ...s, octeti: { ...s.octeti } })), felie, ...(harta ? { harta } : {}) });
+    assert.ok(x.ok && x.tip === 'desen', JSON.stringify(x));
+    assert.deepEqual(x.z, { min: 0, max: felie.sus - felie.jos }, 'Z-ul ferestrei');
+    return x.umbrit.rgba;
+  };
+  aceiasi(await cere(), umbreste(r.valori, r.nx, r.ny, celula * k).rgba, 'umbrirea');
+  aceiasi(await cere({ fel: 'inaltimi' }), hartaInaltimi(r.valori, r.nx, r.ny, celula * k, z).rgba, 'înălțimile');
+  aceiasi(await cere({ fel: 'pante', prag: 35 }), hartaPante(w, nx, ny, celula, k, 35).rgba, 'pantele');
+  const n = await reliefInBazin({ tip: 'analiza', nx, ny, celula, straturi: straturi.map((s) => ({ ...s, octeti: { ...s.octeti } })), prag: 35, felie });
+  assert.ok(n.ok && n.tip === 'analiza');
+  assert.deepEqual(n.numere, numereAnaliza(w, nx, ny, celula, 35, acoperire));
+});

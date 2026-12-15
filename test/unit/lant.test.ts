@@ -12,6 +12,7 @@ import { COLTURI, type Montaj } from '../../src/ir/montaj.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../src/post/post.ts';
 import { poarta, type ContextPoarta } from '../oracles/poarta.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const FOAIA = { latime: 140, inaltime: 100, grosime: 18 };
 
@@ -27,7 +28,7 @@ function gcode(c: Contur, latura: 'exterior' | 'interior', adancime: number, pas
   };
   const r = posteaza(program, montaj, GRBL_11, { asteptareAx: 3 });
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  return r.ok ? r.text : '';
+  return r.ok ? textProgram(r) : '';
 }
 
 const STANGA_JOS: Montaj = { foaie: FOAIA, origine: 'stanga-jos', z0: 'sus' };

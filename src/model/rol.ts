@@ -481,6 +481,8 @@ function operatiiRelief3d(doc: Document, p: Piesa, g: readonly Grupa[]): Operati
     id, tip: 'degrosare', noduri: [], scula, latura: 'pe-linie', sens: fin.sens, adancime: degVeche?.adancime ?? fin.adancime,
     pas: degVeche?.pas ?? fin.pas, pasLateral, urechi: null, rampa: null, intrari: null, colturi: null,
     degrosare: valori as NonNullable<Operatie['degrosare']>,
+    // Zona (ADR 0350 §6) urmează finisarea, ca marginea și planul zero.
+    ...(fin.zona === undefined ? {} : { zona: structuredClone(fin.zona) }),
   }, [...noduri]);
   return [deg, fin];
 }

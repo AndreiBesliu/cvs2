@@ -744,6 +744,24 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       if (sel.some((id) => sterse.has(id))) ctx.selecteaza(sel.filter((id) => !sterse.has(id)));
     },
   },
+  // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): comanda feliilor, pe documentul de la clic; foaia primei felii devine activă,
+  // cu felia aleasă.
+  'document.taie-felii': {
+    activa: (ctx) => {
+      if (!ctx.feliere) return 'motiv.nimic-ales';
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      return ctx.feliere().doc === ctx.istoric().doc ? true : 'editare.felii.motiv.veche';
+    },
+    ruleaza: (ctx) => {
+      if (!ctx.feliere) return;
+      const h = ctx.istoric(), f = ctx.feliere();
+      if (f.doc !== h.doc) return;
+      ctx.scrie(executa(h, f.comanda));
+      ctx.activeazaFoaie?.(f.foaie);
+      ctx.selecteaza([f.instanta]);
+    },
+  },
   // Ghilotina (ADR 0308 §2, felia 17.B↑b): dreptunghiurile alese ale foii de lucru își pierd profilul exterior, iar liniile comune
   // vin ca o piesă nouă, cu despărțirile; un pas. Aleasă rămâne piesa liniilor.
   'document.ghilotina': {
@@ -1256,6 +1274,8 @@ function judecaDegruparea(doc: Document, selectie: readonly string[], idFoaie: s
       continue;
     }
     if (parti === 'vcarve') return { ok: false, motiv: 'motiv.degrupare-vcarve' };
+    if (parti === 'zona') return { ok: false, motiv: 'motiv.degrupare-zona' };
+    if (parti === 'zona-forma') return { ok: false, motiv: 'motiv.degrupare-zona-forma' };
     if ((folosiri.get(p.id) ?? 0) > 1) return { ok: false, motiv: 'motiv.degrupare-impartita' };
     const { radacina: _radacina, operatii: _operatii, ...rest } = p;
     degrupate.push({
@@ -1511,6 +1531,7 @@ function judecaGruparea(doc: Document, selectie: readonly string[], idFoaie: str
   // O plăcuță (ADR 0210 §4) intră în grup cu literele ei (coaptă); comanda ține părțile de dinainte, pentru anulare.
   const g = grupDin(parti.map((x) => (x.instanta.texte ? placutaCoapta(x.piesa, x.instanta, x.piesa.id) : x)), id);
   if (g === 'vcarve') return { ok: false, motiv: 'motiv.grupare-vcarve' };
+  if (g === 'zona') return { ok: false, motiv: 'motiv.grupare-zona' };
   if (g === 'doua') return { ok: false, motiv: 'motiv.grupare-doua' };
   const comanda: Comanda = { tip: 'regrupeaza', foaie: foaie.id, degrupate: [{ ...g, parti, locuri }] };
   const dupa = executa(istoricDin(doc), comanda).doc;
@@ -1544,6 +1565,7 @@ function gruparePiesa(doc: Document, idFoaie: string, parti: readonly ParteGrupa
   const altele = parti.filter((x) => x !== gazda);
   const grup = grupDin([{ instanta: { ...g, x: 0, y: 0, rotire: 0 }, piesa: gazda.piesa }, ...altele.map((x) => ({ instanta: relativa(x.instanta), piesa: x.piesa }))], gazda.piesa.id);
   if (grup === 'vcarve') return { ok: false, motiv: 'motiv.grupare-vcarve' };
+  if (grup === 'zona') return { ok: false, motiv: 'motiv.grupare-zona' };
   if (grup === 'doua') return { ok: false, motiv: 'motiv.grupare-doua' };
   const nou: Piesa = { ...gazda.piesa, radacina: grup.piesa.radacina, operatii: grup.piesa.operatii };
   const inlocuire: Comanda = { tip: 'inlocuieste-piesa', vechi: gazda.piesa, nou };

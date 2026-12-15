@@ -7,9 +7,10 @@
 import { compune } from '../geom/matrice.ts';
 import type { Matrice, Nod, Operatie, Piesa } from './document.ts';
 import { cuNoduri } from './urechiLocuri.ts';
+import { inversa, operatiePrin } from './zonaMutata.ts';
 
 /** De ce o piesă nu se desface. */
-export type MotivDegrupare = 'o-singura-forma' | 'vcarve';
+export type MotivDegrupare = 'o-singura-forma' | 'vcarve' | 'zona' | 'zona-forma';
 
 /** O parte a piesei: rădăcina (un copil al grupului, cu matricea grupului compusă) și operațiile ei, în ordinea piesei. */
 export type ParteDegrupata = { readonly radacina: Nod; readonly operatii: readonly Operatie[] };
@@ -48,13 +49,28 @@ export function partiDegrupare(piesa: Piesa): readonly ParteDegrupata[] | MotivD
     const copii = new Set(o.noduri.map((n) => al.get(n)).filter((k) => k !== undefined));
     if (copii.size > 1) return 'vcarve';
   }
+  // Zona „vectori” a unei operații (ADR 0350) pe noduri din alt copil decât operația: despărțite, zona n-ar mai fi în piesă.
+  for (const o of piesa.operatii) {
+    if (o.zona?.fel !== 'vectori') continue;
+    const copii = new Set([...o.noduri, ...(o.zona.noduri ?? [])].map((n) => al.get(n)).filter((k) => k !== undefined));
+    if (copii.size > 1) return 'zona';
+  }
   // Cu grupul fără transformare (importul, desenul), rădăcina fiecărei părți e chiar copilul: lumea rămâne la bit.
   const fara = eIdentitate(g.matrice);
-  return g.copii.map((c, k) => ({
-    radacina: fara ? c : { ...c, matrice: compune(g.matrice, c.matrice) },
-    operatii: piesa.operatii.flatMap((o) => {
+  const parti: ParteDegrupata[] = [];
+  for (const [k, c] of g.copii.entries()) {
+    const operatii: Operatie[] = [];
+    // Dreptunghiul zonei stătea după matricea grupului; acum stă și după a copilului, deci se trece prin inversa ei.
+    const inv = eIdentitate(c.matrice) ? null : inversa(c.matrice);
+    for (const o of piesa.operatii) {
       const noduri = o.noduri.filter((n) => al.get(n) === k);
-      return noduri.length > 0 ? [cuNoduri(o, noduri)] : [];
-    }),
-  }));
+      if (noduri.length === 0) continue;
+      let x: Operatie | null = o;
+      if (!eIdentitate(c.matrice)) x = inv === null ? null : operatiePrin(o, inv);
+      if (x === null) return 'zona-forma';
+      operatii.push(cuNoduri(x, noduri));
+    }
+    parti.push({ radacina: fara ? c : { ...c, matrice: compune(g.matrice, c.matrice) }, operatii });
+  }
+  return parti;
 }

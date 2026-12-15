@@ -16,6 +16,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca, type GrilaOracol, type SculaOracol } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Op = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -62,7 +63,7 @@ function sigma(x: number, y: number): number {
 async function simulat(d: unknown, scule: SculaOracol[], G: GrilaOracol): Promise<{ readonly z: Float64Array; readonly nx: number; readonly marja: number; readonly text: string }> {
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const bucati = r.program.text.split(/^T\d+ M6$/m);
+  const bucati = textProgram(r.program).split(/^T\d+ M6$/m);
   assert.equal(bucati.length, scule.length, `${scule.length} freze`);
   let z: Float64Array | null = null, nx = 0, marja = 0;
   bucati.forEach((b, k) => {
@@ -70,7 +71,7 @@ async function simulat(d: unknown, scule: SculaOracol[], G: GrilaOracol): Promis
     nx = o.nx; marja = Math.max(marja, o.marja);
     z = z === null ? Float64Array.from(o.z) : z.map((v, i) => Math.min(v, o.z[i]!));
   });
-  return { z: z as unknown as Float64Array, nx, marja, text: r.program.text };
+  return { z: z as unknown as Float64Array, nx, marja, text: textProgram(r.program) };
 }
 const G: GrilaOracol = { x0: 4, y0: 4, latime: 56, inaltime: 48, celula: 0.1 };
 

@@ -19,6 +19,7 @@ import { operatieInMargini } from '../../src/model/schemaDocument.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { judeca } from '../oracles/simulare.ts';
 import { poarta } from '../oracles/poarta.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const drept = (x0: number, y0: number, w: number, h: number): Contur => ({
   inchis: true,
@@ -192,7 +193,7 @@ test('migrarea v10 → v11 schimbă doar numărul; un v10 cu un buzunar sau cu p
   const v10 = { ...(doc([{ id: 'e', forma: DREPT }], [profil('o', 'e', 'exterior')]) as Record<string, unknown>), schema: 10, extra: 1 };
   const r = incarca(v10);
   assert.ok(r.ok);
-  if (r.ok) assert.deepEqual(r.doc, { ...v10, schema: 43 });
+  if (r.ok) assert.deepEqual(r.doc, { ...v10, schema: 45 });
   const cuBuzunar = { ...(doc([{ id: 'e', forma: DREPT }], [buzunar(['e'])]) as Record<string, unknown>), schema: 10 };
   const a = incarca(cuBuzunar);
   assert.ok(!a.ok && /operația v10 b din piesa p are tipul „buzunar”, pe care v10 nu-l cunoaște: nu e un document v10 valid/.test(a.motiv));
@@ -200,8 +201,8 @@ test('migrarea v10 → v11 schimbă doar numărul; un v10 cu un buzunar sau cu p
   const b = incarca(cuPas);
   assert.ok(!b.ok && /are câmpul „pasLateral”, pe care v11 îl folosește: nu e un document v10 valid/.test(b.motiv));
   // Un document cu schema peste a aplicației (din 5.4↑, v13) e refuzat cu motivul versiunii.
-  const c = incarca({ ...(doc([{ id: 'e', forma: DREPT }], []) as Record<string, unknown>), schema: 44 });
-  assert.ok(!c.ok && /versiune mai nouă \(schema 44, aici 43\)/.test(c.motiv));
+  const c = incarca({ ...(doc([{ id: 'e', forma: DREPT }], []) as Record<string, unknown>), schema: 46 });
+  assert.ok(!c.ok && /versiune mai nouă \(schema 46, aici 45\)/.test(c.motiv));
 });
 
 test('lucrarea: buzunarul nu e inel al regiunii păstrate, se taie înaintea exteriorului piesei și stă înăuntrul ei', () => {
@@ -248,7 +249,7 @@ test('lucrarea refuză buzunarul pe o cale deschisă și contururile de aceeași
 async function simulat(d: unknown, grila: { x0: number; y0: number; latime: number; inaltime: number }, asteptat: (x: number, y: number) => number | null) {
   const r = await calculeazaExport(deschis(d), { origine: 'stanga-jos', z0: 'sus' });
   if (!r.ok) assert.fail(r.motiv);
-  const text = r.program.text;
+  const text = textProgram(r.program);
   const celula = 0.25;
   const g = { ...grila, celula };
   const o = judeca(text, g, { tip: 'plata', diametru: 6 });

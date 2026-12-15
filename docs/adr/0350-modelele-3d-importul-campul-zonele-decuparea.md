@@ -525,6 +525,133 @@ sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunț
 - **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
   prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
 
+## Implementarea (20.1↑f-1): oracolul zonelor
+
+Gata pe 12.12.2026, cu cuvântul sesiunii principale pentru 20.1↑f (numărul de schemă v45 rezervat; răspunsul 6a al
+owner-ului): oracolul întâi, `test/oracles/zone3d.ts`, fără importuri din `src/`, scris din §6 și de pe hârtie:
+
+- **Zona în lume:** `tot`, `dreptunghi` (colțul, laturile, unghiul), `vectori` (poligoane par-impar) și `contur` (pătratele
+  celulelor cu rețea, lărgite cu d); distanța cu semn la marginea fiecăreia, direct pe segmente și pe pătrate.
+- **Locul permis al centrului frezei** de rază R: `inauntru` (discul în zonă), `centru`, `trece` (discul atinge zona); la
+  `contur` cu `inauntru`, pe eșantioanele discului.
+- **Judecata:** o tăiere (nu G0) cu vârful sub fața plăcii, eșantionată la 0,05 mm, nu iese din locul permis; nivelul din jur
+  (unde câmpul e gol, vârful nu coboară sub nivelul ales); acoperirea (unde orice centru care atinge o coloană e permis,
+  lemnul lăsat cu zonă nu stă mai sus decât fără zonă).
+- **Probele:** `zone3d.oracol.test.ts` (7, pe hârtie, cu controalele negative). Otrăvurile `test/otravuri/20.1f-1.py`: 15 / 15
+  prinse, martorul scapă. Nimic în aplicație.
+
+## Implementarea (20.1↑f-2): zonele, în lucrare
+
+Gata pe 12.12.2026, după oracol: zona în lume, ca lucrarea o primește (`src/cam/zonaRelief.ts`, pur), legată în finisare și
+în degroșare (`zona`, parametrul lui `finisareRelief` și `degrosareRelief`). **Documentul nu se schimbă încă** (v45, cu
+interfața, în felia următoare).
+
+- **Zona în lume:** inele închise, citite par-impar (găurile sar, insulele din găuri taie din nou), lărgite cu d (conturul
+  modelului; 0 la dreptunghi și vectori). Silueta celulelor pline o dau `inelePeCelule` (marginile dintre o celulă plină și una
+  goală, legate în inele).
+- **Locul permis, exact pe fiecare linie:** liniile finisării sunt drepte, deci pe fiecare locul permis e o reuniune de
+  intervale: interiorul, din trecerile dreptei prin muchii, plus (e ≥ 0) sau minus (e < 0) intervalul fiecărei capsule, cu
+  e = d − R la „înăuntru”, d la „centru” și d + R la „trece”. La d = 0, exact; la conturul lărgit cu „înăuntru”, o margine de jos
+  (poate tăia ceva mai puțin într-un colț concav strâmt, niciodată afară).
+- **Liniile tăiate la zonă, după cote:** un punct rămâne doar într-un interval permis, iar două puncte vecine rămân legate doar
+  în același interval (segmentul dintre ele e permis tot); legătura la adâncime dintre două bucăți, doar pe un drum permis
+  (altfel freza urcă). O zonă fără nimic de tăiat dă programul gol, cu avertismentul. Fără zonă, programul de azi.
+- **Nivelul din jurul modelului** (§6) vine cu documentul: ține de celulele goale ale modelului, pe care le știe lucrarea
+  modelului (`src/cam/modelCam.ts`).
+- **Probele:** `zonaRelief.test.ts` (10): capsula, dreptunghiul la cele trei reguli (și o linie exact pe latură), gaura și
+  insula, conturul lărgit, bucățile, inelele celulelor (aria și apartenența); finisarea și degroșarea cu zone, judecate de
+  oracol (nicio tăiere afară, nicio legătură peste gaură; înăuntru, cât fără zonă, în săgeata eșantionului simulatorului).
+  Otrăvurile `test/otravuri/20.1f-2.py`: 18 / 18 prinse (Y07 după proba liniei pe latură), martorul scapă.
+
+## Forma în document (20.1↑f-3): câmpul `zona`
+
+Pe o finisare sau pe o degroșare (pe alt fel de operație, lucrarea refuză), câmpul opțional `zona`; lipsă înseamnă „tot”
+(programul de azi). Numărul schemei e **v44** (dat de sesiunea principală pe 15.12, după v43 al frezelor; rezervat întâi ca
+v45):
+
+| Câmp | Valori | Ce face |
+|---|---|---|
+| `fel` | `dreptunghi`, `vectori`, `contur` | felul zonei (§6) |
+| `x`, `y`, `w`, `h`, `unghi` | la `dreptunghi`: colțul, laturile (> 0) și unghiul (°, [0, 360)), în sistemul piesei (înaintea matricei rădăcinii ei, ca nodurile: în lume prin rădăcină și instanță, deci zona se mută, se rotește și se oglindește cu piesa) | dreptunghiul |
+| `noduri` | la `vectori`: 1–1 000 de noduri ale piesei, contururi închise (o cale deschisă, un relief sau un model: refuz) | zona par-impar |
+| `distanta` | la `contur`: lărgirea, mm, în [0, 1 000] | silueta lărgită |
+| `margine` | lipsă (freza rămâne în zonă), `centru`, `trece` | regula marginii |
+| `inJur` | lipsă (fundul, ca azi), `nivel`, `fata` | nivelul din jur |
+| `nivel` | cu `inJur: 'nivel'`: mm sub fața plăcii, în (0, 1 000] | nivelul scris |
+
+- **Silueta** (`contur`): la un model, celulele cu rețea; la un relief, celulele mai sus decât cea mai joasă (baza lui). Doar
+  pe o operație cu un singur model sau relief (două siluete suprapuse, citite par-impar, s-ar anula); altfel, refuz.
+- **Nivelul din jur:** celulele goale (la model, fără rețea; la relief, cele la baza lui) primesc în câmpul lucrării nivelul
+  ales (−nivel sau 0); freza coborâtă pe câmp nu trece atunci sub el nici deasupra golului, nici lângă el (cât raza frezei).
+  `fata` înseamnă „nu coborî lângă model”.
+- **Ușa** judecă forma câmpului (felul, valorile cerute de fel, marginile); lucrarea judecă restul (nodurile, felul operației,
+  silueta pe mai multe elemente).
+
+## Implementarea (20.1↑f-3)
+
+- **Documentul:** pe ramură, **v43** (`VERSIUNE_SCHEMA`, constanta `DE_LA_ZONA = 42` în `src/model/migrari.ts`): la unire
+  devine v45, după v43 al frezelor și v44 al cotelor, prin schimbul mecanic (migrarea, `CAMPURI_NOI_O`, `schema: N` din probe,
+  rândul din corpusul de aur). `SchemaZona` (`src/model/schemaDocument.ts`) judecă forma; migrarea v42 → v43 refuză un v42 care
+  are deja `zona`. Oracolul documentului are partea v43 (`problemeZonaV43O`), cazurile pe hârtie ZN / ZC și proba ușii
+  (`document.v43.oracol.test.ts`); corpusul de aur, finisarea vazei din v40 cu zona `contur` la 2 mm și nivelul 3.
+- **Lucrarea:** `zonaOperatiei` (`src/cam/zonaOperatie.ts`, pură) face forma din 20.1↑f-2: dreptunghiul, cu laturile rotite
+  în jurul colțului (x, y), prin matricea piesei (`FinisareFoaie.matricePiesa`: a instanței după a rădăcinii); vectorii, prin
+  `conturDeTaiat` și `poligon` (arcele sub 0,001 mm), doar contururi închise ale piesei (`FinisareFoaie.vectoriZona`); conturul,
+  silueta grilei (`inelePeCelule` pe celulele pline, `reliefElement` dă acum și `gol`), în lume, cu lărgirea `distanta`.
+  `cuNivelulDinJur` pune −nivel (sau 0, la `fata`) pe celulele goale, înaintea cotelor, deci și în planurile bazinului.
+- **Refuzurile:** zona pe alt fel de operație (`refuzFinisareSiBila`), un nod al zonei lipsă din piesă, o cale deschisă sau un
+  model printre vectori, silueta pe mai multe elemente; fiecare cu motivul lui.
+- **Probele:** `zonaOperatie.test.ts`: pe hârtie (dreptunghiul rotit și mutat, cercul aplatizat, silueta mutată, nivelul) și
+  programul unei semisfere, judecat de oracolul zonelor din 20.1↑f-1 (`judecaZona`, `judecaNivelul`) pe mutările exportate,
+  cu martorii (fără zonă și fără nivel, oracolul găsește). Fără zonă, programul de azi, octet cu octet.
+- **Fără interfață încă:** panoul, fișa exportului și zona pe planșă vin în 20.1↑f-4.
+## Implementarea (20.1↑f-4, 20.1↑f-5): ce s-a făcut altfel decât §6
+
+Consemnate la recenzia zonelor (14.12, făcută de un recenzent separat, cu regulile din `agent.yml`, cât limita contului API
+era pusă):
+
+- **Pe planșă** (f-5), zona se desenează doar ca un contur punctat, fără hașură și fără marginea frezei pe care o cere §6;
+  zona „contur” (în jurul modelului) nu se desenează deloc. Hașura și marginea frezei rămân de făcut.
+- **Feliile laserului** (`feliiLaser`, prin `reliefElement`, ADR 0390 §5) nu țin seama de zonă: laserul feliază modelul
+  întreg. Deocamdată voit (zona e a frezei: unde are voie centrul ei); dacă owner-ul vrea feliile doar în zonă, e o felie a lor.
+
+## Implementarea (20.1↑f-6): reparațiile recenziei
+
+Gata pe 14.12.2026, după recenzia zonelor (patru greșeli importante, reproduse cu scripturi), peste `main` adus. Probele
+întâi, roșii pe codul dinainte; fără zonă, programul rămâne cum era.
+
+- **Linia care pornește pe o latură** (`interior`, `src/cam/zonaRelief.ts`): punctul de pornire se judeca cu raza spre +x,
+  iar trecerile prin laturi săreau t = 0, deci pe latura dreaptă sau de sus, ori spre −x, înăuntru și afară se inversau pe
+  toată linia. Acum trecerile se numără pe toată dreapta, de la −∞ (afară), cu aceeași convenție a vârfurilor de pe dreaptă;
+  laturile de-a lungul liniei sunt margine (înăuntru), cu vârfurile la un ulp de dreaptă prinse. Zona pe marginea reliefului
+  nu mai taie afară, la niciun unghi, iar zona cât relieful, la „centru”, dă programul de fără zonă.
+- **Gruparea și degruparea** duc zona: dreptunghiul trece prin matricea care leagă sistemul vechi de cel nou (`zonaPrin`,
+  `src/model/zonaMutata.ts`: la grupare, matricea copilului; la degrupare, inversa ei), iar `cuNoduri` redenumește și nodurile
+  zonei „vectori”. Când dreptunghiul n-ar mai fi dreptunghi (o întindere inegală sub un unghi), gruparea se refuză
+  (`motiv.grupare-zona`); o zonă „vectori” pe alt copil decât operația oprește degruparea (`motiv.degrupare-zona`).
+- **„Relief 3D”** dă degroșării zona finisării, ca marginea și planul zero.
+- **Rolul personalizat** nu ia zona: se scoate în `model()` și la aplicare (zona e a piesei, ca despărțirea).
+- **Probele:** `zonaRelief.margini.test.ts` (6: pe hârtie, 400 de linii la întâmplare din vârfuri și de pe laturi față de
+  hârtie, programul cu zona pe marginea reliefului judecat de oracol, zona cât relieful), `zona.grupare.test.ts` (5),
+  `zona.roluri.test.ts` (2). Otrăvurile `test/otravuri/20.1f-6.py`: 15 / 16 prinse (Z06 după proba laturii rotite), Z01
+  practic echivalentă (schimbă doar partea în care se împinge dreapta, care contează numai pe laturile de-a lungul ei, adăugate
+  oricum ca margine), martorul scapă.
+- **La renumerotarea pe v45** (după v43 și v44 în `main`): corpusul de aur cu un commit de după unire, ciocnirea migrării pe un
+  v44, „versiunea mai nouă” scrisă ca 44 în probe și numele care se ciocnesc cu v43 al frezelor, cum le-a listat recenzia.
+
+## Implementarea (20.1↑f-7): a doua recenzie a zonelor
+
+Gata pe 15.12.2026, după recenzia lui 20.1↑f-6 (un lucru important și un mărunțiș). **Rolul personalizat aplicat pe o piesă
+cu zonă îi ștergea zona**: operațiile se construiau doar din șablon, deci finisarea mergea pe tot relieful, fără avertisment;
+iar cheia rolului ținea zona, așa că rolul nu se mai recunoștea pe piesă. Acum operația nouă ia zona operației de același fel
+a piesei (întâi cu același id), ca rolul de bază, iar cheia scoate zona. Degruparea are motivul ei pentru un dreptunghi care
+n-ar mai fi dreptunghi după copil (`motiv.degrupare-zona-forma`). Probele întâi, roșii pe codul dinainte; otrăvurile Z17–Z19
+în `20.1f-6.py`, toate prinse (Z18 după proba cheii).
+
+**Ce nu face:** o piesă cu două finisări (sau două degroșări) cu zone diferite, al cărei rol personalizat generează operații cu
+alte id-uri decât ale ei, primește zona primei pe toate operațiile de acel fel. Caz-limită, știut la acceptarea lui f-7, lăsat
+fără reparație acum.
+
 ## Implementarea (20.1↑g): „Relief 3D” și pe modele
 
 Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea
@@ -592,6 +719,16 @@ cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un ce
 triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
 worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
 cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
+
+## Renumerotarea pe v44 (15.12.2026)
+
+La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.
+Migrarea v43 → v44 (`DE_LA_ZONA = 43`, `src/model/migrari.ts`) schimbă doar numărul și refuză un v43 care are deja `zona`;
+oracolul documentului are partea v44 (`problemeZonaV44O`, `CAMPURI_NOI_O[44]`), cazurile ZN / ZC trec pe v44 (ZC0, ZC1 sunt
+v43 cu `zona`), proba ușii e `document.v44.oracol.test.ts`, iar `document.v43.oracol.test.ts` rămâne a feliilor (ADR 0394).
+„Versiunea mai nouă” e acum 45 în probe; probele care țin versiunea curentă scriu `schema: 44`. Corpusul de aur are rândul
+v44 (finisarea vazei, cu zona `contur` la 2 mm și nivelul 3), iar v43 primește ultimul lui commit (`2adebe0`). Cu felia unui
+relief sau a unui model (ADR 0394), golul zonei se citește din câmpul întreg, nu din fereastra feliei (`reliefElement`).
 
 ## Respinse
 

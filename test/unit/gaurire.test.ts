@@ -15,6 +15,7 @@ import { taieturiFoaie } from '../../src/model/lume.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { operatieDinDialog } from '../../src/app/valoriOperatii.ts';
 import { judeca } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const P: ParametriGaurire = {
   centru: { x: 50, y: 40 }, diametru: 6, diametruScula: 6, adancime: 10, pas: 3, retragereCompleta: 1, trigonometric: true,
@@ -236,10 +237,10 @@ test('G-code-ul, pe toate contractele: fără G73 / G81–G89 (antetul scrie G80
     const r = await calculeazaExport(d, { origine: 'stanga-jos', z0: 'sus', post });
     assert.ok(r.ok, r.ok ? '' : r.motiv);
     if (!r.ok) return;
-    assert.doesNotMatch(r.program.text, /\bG(73|8[1-9])\b/, post);
+    assert.doesNotMatch(textProgram(r.program), /\bG(73|8[1-9])\b/, post);
     // Gaura în centru: fiecare G1 pe Z coboară cel mult 3 mm sub fundul de dinainte (pasul).
     let fund = 0;
-    for (const x of linii(r.program.text.slice(0, r.program.text.indexOf('i/b')))) {
+    for (const x of linii(textProgram(r.program).slice(0, textProgram(r.program).indexOf('i/b')))) {
       if (x.g === 1 && x.z < 0) {
         assert.ok(-x.z - fund <= 3 + 1e-9, `${post}: pas de ${-x.z - fund} mm`);
         fund = Math.max(fund, -x.z);
@@ -256,7 +257,7 @@ async function gauraSimulata(raza: number, adancime: number): Promise<{ gresite:
   if (!r.ok) assert.fail(r.motiv);
   const celula = 0.05, latura = 2 * raza + 2;
   const g = { x0: 30 - latura / 2, y0: 30 - latura / 2, latime: latura, inaltime: latura, celula };
-  const o = judeca(r.program.text, g, { tip: 'plata', diametru: 6 });
+  const o = judeca(textProgram(r.program), g, { tip: 'plata', diametru: 6 });
   let gresite = 0, prima = '';
   for (let j = 0; j < o.ny; j++) {
     for (let i = 0; i < o.nx; i++) {
@@ -303,7 +304,7 @@ test('ușa v13: `retragereCompleta` e un întreg 1–100; tipul „gaurire” ș
   const curat = v12({ ...gaurire(['a']), tip: 'profil' });
   const c = incarca(curat);
   assert.ok(c.ok);
-  if (c.ok) assert.deepEqual(c.doc, { ...curat, schema: 43 }, 'doar numărul');
+  if (c.ok) assert.deepEqual(c.doc, { ...curat, schema: 45 }, 'doar numărul');
 });
 
 test('ce scrie Exportă (ADR 0087 §1): găurirea rândului cu latura interior și nimic din profil; implicitul 1 nu se scrie pe o operație care nu-l avea', () => {

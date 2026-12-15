@@ -23,6 +23,32 @@ export function faraComentarii(text: string): string {
   return text.replace(/\([^)\n]*\)|;[^\n]*/g, '');
 }
 
+const PD = 0x28, PI = 0x29, PV = 0x3b, NL = 0x0a;
+
+/**
+ * `faraComentarii` pe octeții programului (ADR 0324, felia 18.1↑h-14), fără să-l decodeze: aceleași reguli, pe UTF-8 (`(`, `)`,
+ * `;` și `\n` sunt ASCII, deci nu apar în interiorul unui caracter pe mai mulți octeți). O paranteză neînchisă pe rândul ei
+ * rămâne, ca la expresia regulată.
+ */
+export function faraComentariiOcteti(o: Uint8Array): Uint8Array<ArrayBuffer> {
+  const rez = new Uint8Array(o.length);
+  let n = 0;
+  for (let i = 0; i < o.length; i++) {
+    const b = o[i]!;
+    if (b === PV) {
+      while (i + 1 < o.length && o[i + 1] !== NL) i++;
+      continue;
+    }
+    if (b === PD) {
+      let j = i + 1;
+      while (j < o.length && o[j] !== PI && o[j] !== NL) j++;
+      if (j < o.length && o[j] === PI) { i = j; continue; }
+    }
+    rez[n++] = b;
+  }
+  return rez.slice(0, n);
+}
+
 /**
  * Foile identice (aceeași semnătură: fișierele lor, cu numele și programul fără comentarii): grupurile de indici, fiecare în
  * ordinea listei, grupurile după prima lor foaie. O foaie fără semnătură (`null`: nimic de tăiat) nu intră în niciun grup.

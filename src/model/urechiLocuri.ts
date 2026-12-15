@@ -7,6 +7,10 @@ import type { LocUreche, Operatie, UrechiOperatie } from './document.ts';
  * noi, sub numele lor noi (`redenumite`), iar ale celor plecate pleacă și ele. Fără locuri alese, doar nodurile se schimbă.
  */
 export function cuNoduri(o: Operatie, noduri: string[], redenumite?: ReadonlyMap<string, string>): Operatie {
+  // Zona „vectori” (ADR 0350, recenzia lui 20.1↑f) stă pe nodurile piesei, nu pe ale operației: doar se redenumește.
+  if (redenumite && o.zona?.fel === 'vectori' && o.zona.noduri?.some((n) => redenumite.has(n))) {
+    o = { ...o, zona: { ...o.zona, noduri: o.zona.noduri.map((n) => redenumite.get(n) ?? n) } };
+  }
   const u = o.urechi;
   const vechi: unknown = u && Object.hasOwn(u, 'locuri') ? u.locuri : undefined;
   if (!u || typeof vechi !== 'object' || vechi === null) return { ...o, noduri };

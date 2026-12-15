@@ -19,6 +19,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import type { IntrareHartie } from '../../src/ui/exportRand.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
 import { zuriProgram } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Rec = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -90,7 +91,7 @@ test('adâncimea tăiată a fiecărei operații e cea din documentul tăiat de l
  */
 const CU_FINISARE = ((): Document => {
   const d = incarca({
-    schema: 43, rev: 0,
+    schema: 45, rev: 0,
     piese: [{
       id: 'p',
       radacina: {
@@ -147,7 +148,7 @@ test('constatarea 1: 18 mm cu pasul 6, supracursa 0,3 și bifa: 4 treceri de 4,5
     const h = hartieRand(intrare({ supracursa: 0.3, prinFoaie: prin }));
     const r = await calculeazaExport(doc, { origine: 'stanga-jos', z0: 'sus', supracursa: 0.3, prinFoaie: prin });
     if (!r.ok) assert.fail(r.motiv);
-    const z = [...zuriProgram(r.program.text)].filter((x) => x < 0).sort((a, b) => b - a);
+    const z = [...zuriProgram(textProgram(r.program))].filter((x) => x < 0).sort((a, b) => b - a);
     assert.deepEqual(h.treceri?.map((x) => -Math.round(x * 1000) / 1000), z, `bifa ${prin}`);
     assert.equal(h.adancime, prin ? 18.3 : 18);
   }

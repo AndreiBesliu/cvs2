@@ -185,7 +185,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const r = f.raport;
   const lucru = r ? pozitieDeLucru(r, f.wco) : null;
   const poz = lucru ?? r?.pozitie ?? null;
-  const n = f.program?.linii.length ?? 0;
+  const n = f.program?.numar ?? 0;
 
   const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string): Promise<void> => {
     const rez = await incarcaProgram(octeti, { sursa, ...(sha256 ? { sha256 } : {}) });

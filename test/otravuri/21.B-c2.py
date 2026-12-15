@@ -13,18 +13,18 @@ C = 'src/app/inaccesibileCalcul.ts'
 M = 'src/app/inaccesibileModel.ts'
 V = 'src/app/Vedere3D.tsx'
 
-o('W00', C, '/** Codurile măștii (valorile texturii, citite de shader). */', 'const NEFOLOSIT_W = 1;\n/** Codurile măștii (valorile texturii, citite de shader). */', 'u',
+o('W00', C, 'export type RestLucru =', 'const NEFOLOSIT_W = 1;\nexport type RestLucru =', 'u',
   'martorul (trebuie să scape)')
-o('W01', C, 'x.r.s, x.ori, x.freze, x.vazute]', 'x.r.s, x.ori, x.freze]', 'u', 'cheia fără frezele de pe bandă: alt T nu reia nimic (recenzia, 2)')
-o('W02', C, 'x.r.s, x.ori, x.freze, x.vazute]', 'x.r.s, x.freze, x.vazute]', 'u', 'cheia fără numărul instanțelor: „+1” nu reia nimic')
+o('W01', C, 'x.s, x.ori, x.freze, x.vazute]', 'x.s, x.ori, x.freze]', 'u', 'cheia fără frezele de pe bandă: alt T nu reia nimic (recenzia, 2)')
+o('W02', C, 'x.s, x.ori, x.freze, x.vazute]', 'x.s, x.freze, x.vazute]', 'u', 'cheia fără numărul instanțelor: „+1” nu reia nimic')
 o('W03', C, '    ariaAscunsa += x.numere.ariaAscunsa * x.ori;', '    ariaAscunsa += x.numere.ariaAscunsa;', 'u', 'aria ascunsă, o dată pe model (recenzia, 3)')
 o('W04', C, '    volumAscuns += x.numere.volumAscuns * x.ori;', '    volumAscuns += x.numere.volumAscuns;', 'u', 'volumul ascuns, o dată pe model')
 o('W05', C, '    ariaIngusta += x.numere.ariaIngusta * x.ori;', '    ariaIngusta += x.numere.ariaIngusta;', 'u', 'aria îngustă, o dată pe model')
 o('W06', C, '    ariaNejudecata += x.numere.ariaNejudecata * x.ori;', '    ariaNejudecata += x.numere.ariaNejudecata;', 'u', 'aria nejudecată, o dată pe model')
 o('W07', C, '    ori.set(r.slot, n + 1);', '    ori.set(r.slot, 1);', 'u', 'instanțele nenumărate')
 o('W08', C, '    if (x.pas !== null) pas = Math.max(pas ?? 0, x.pas);', '    if (x.pas !== null) pas = x.pas;', 'u', 'pasul spus e al ultimului model, nu cel mai mare')
-o('W09', C, "    if (r.fel !== 'model') continue;\n    const n = ori.get(r.slot) ?? 0;", '    const n = ori.get(r.slot) ?? 0;', 'u',
-  'reliefurile judecate ca modele')
+# W09 (reliefurile judecate ca modele) a ieșit: din 21.B↑d reliefurile se judecă anume, cu freza nescalată; otrăvurile lor
+# sunt D14 și D18 din `21.B-d.py`.
 
 o('F01', V, '          parti.push({ numere: vechi.numere, ori, vazute, pas: vechi.pas });', '          parti.push({ numere: vechi.numere, ori: 1, vazute, pas: vechi.pas });', 'e2e',
   'masca ținută numărată o dată, oricâte instanțe')

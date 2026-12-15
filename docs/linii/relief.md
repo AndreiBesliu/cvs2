@@ -495,6 +495,66 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     abruptă se spune cu valoarea oracolului, iar proba ei cere marginea aceea, nu 0,05.
   - **O probă nu-și ia valorile așteptate din constantele generatorului pe care le judecă:** o otravă care le schimbă trece
     prin ea (C − A cerut cu `MARTOR_C.adancime` ar fi scăpat la K07); valorile de pe hârtie se scriu.
+- **12.12: 18.1↑h-11 gata pe aceeași ramură** (ADR 0324, pasul al doilea, prima felie): blocul de tăieri în IR (`taieri`),
+  citit de toți consumatorii ca programul desfăcut (`src/ir/blocuri.ts`); împachetarea îl poartă prin tablourile lui. Niciun CAM
+  nu-l scrie încă. Urmează 18.1↑h-12 (relieful scrie blocuri, programul desfăcut la `Object.is`).
+  - **Un consumator care sare mișcările de alt fel (`if (m.tip !== 'rapida' && …) continue`) ar sări un bloc pe tăcute:**
+    compilatorul prinde doar `switch`-urile exhaustive. De aceea proba compară fiecare consumator pe blocuri cu el pe programul
+    desfăcut, nu se bizuie pe tipuri.
+  - **O parte de program doar din blocuri** (după o schimbare de sculă) se probează separat: corpusul n-are una.
+  - **Nucleul simulării importă din IR doar tipuri** (paza din `simulare.unghi.test.ts`): o valoare nouă din IR într-un fișier din
+    `src/sim/` (afară de animație) cade acolo. Desfacerea blocurilor e singura permisă, cât `blocuri.ts` rămâne fără `Math`. Proba a
+    scăpat local fiindcă am rulat doar probele reliefului: un import nou într-un fișier al nucleului cere și `simulare.*.test.ts`.
+- **12.12: 18.1↑h-12 gata pe aceeași ramură:** relieful scrie blocuri (o bucată, un bloc), cu programul desfăcut neschimbat
+  (amprentele luate pe codul de dinainte). `ultimaPozitie` citește ultimul punct al blocului. Urmează 18.1↑h-13 (consumatorii
+  citesc blocurile fără copii mari), apoi 18.1↑h-14 (senderul pe octeți, proba pe emulator).
+  - **O probă a ultimei poziții se face pe un relief în pantă:** pe o linie plată, punctele din mijlocul palierului se sar, deci
+    blocul are un singur punct, iar primul punct e chiar ultimul (C10 a scăpat pe placa 19).
+  - **Pașii vârfului dați oracolului 3D refuză un bloc nedesfăcut:** o probă care ar uita să desfacă ar judeca doar legăturile,
+    pe tăcute, și ar trece.
+- **12.12: 18.1↑h-13 gata pe aceeași ramură:** simularea, coliziunea, animația, traseul, ieșirea din foaie și tăișul parcurg
+  mișcările cu `miscariPeRand` (tăierile unui bloc, într-un obiect refolosit), iar simularea alocă mutările o dată, după ce le
+  numără. Pe 3 M de mișcări: simularea 1,5 GB → 244 MB, traseul 586 → 61 MB. Urmează 18.1↑h-14 (postul pe octeți), 18.1↑h-15 (estimarea pe
+  octeți) și 18.1↑h-16 (senderul pe octeți, cu proba pe emulator; până la 12.12 numit h-14).
+  - **O mișcare dată de `miscariPeRand` nu se ține minte:** tăierile unui bloc vin în același obiect, rescris la pasul următor.
+    Un consumator nou citește `m.la` în numere locale; dacă păstrează `m` sau `m.la`, ia doar ultima tăiere.
+  - **Memoria unui tablou tipizat nu e în `heapUsed`:** stă în `arrayBuffers`. O măsură care numără doar heap-ul arată simularea
+    nouă la „+10 MiB”, deși ține 240 MB de mutări.
+  - **O otravă pe cele două treceri ale simulării nu se vede comparând blocurile cu programul desfăcut** (amândouă trec prin
+    același cod): se judecă pe probele simulării, cu valori știute.
+- **12.12: 18.1↑h-14 gata pe aceeași ramură:** postul scrie pe octeți (`ScriitorProgram`), fără tablou de linii și fără text;
+  exportul fără a doua codare, cu octeții transferați. Urmează 18.1↑h-15 (estimarea pe octeți), apoi 18.1↑h-16 (senderul).
+  - **Rezultatul postului și programul exportat n-au `text`:** o probă ia `textProgram(r)`; pe firul principal, o citire nouă a
+    programului lucrează pe octeți (cum fac începutul fișierului și foile identice), nu decodează programul întreg.
+  - **Amprentele postului se iau pe codul de dinainte de felie** (`post.amprente.test.ts`, cu `AMPRENTE_POST=scrie`): o
+    schimbare care trebuie să lase programul neatins se judecă pe ele, pe toate contractele și opțiunile.
+- **12.12: 18.1↑h-15 gata pe aceeași ramură:** estimarea citește octeții (sau textul) linie cu linie, fără tablou de linii, iar
+  porțiunile stau pe câmpuri, în `Float64Array`. Pe 1,5 M de linii: 9,2 s și 294 MB → 4,9 s și 108 MB. Urmează 18.1↑h-16
+  (senderul pe octeți, cu proba pe emulator).
+  - **O probă a decodării cere un caracter pe care textul îl vede:** în `G1 Yă10`, refuzul vine la `Y` fără număr, înaintea
+    lui `ă`, deci o linie citită octet cu octet trecea (T03). Litera trebuie să ajungă în refuz sau în lungimea utilă.
+  - **O porțiune e `portiune(e.portiuni, k)`, nu `e.portiuni[k]`:** porțiunile sunt patru tablouri și `length`.
+- **12.12: 18.1↑h-16 gata pe aceeași ramură:** senderul încarcă programul pe octeți (începuturile liniilor și barierele, fără
+  textul întreg și fără un obiect pe linie); proba pe emulator trece la 1 M (rapid), 10 M și 20 M de linii (complet). Cu ea,
+  lanțul compact din ADR 0324 e întreg; plafonul programului urcă doar cu un ADR nou, la cuvântul owner-ului.
+  - **Un program încărcat nu mai are `linii`:** se citește cu `textLinie`, `costLinie`, `barieraLinie` și `numar`; o probă care
+    vrea toate liniile ia `liniiIncarcate` (`ajutor-sender.ts`), iar una care vrea doar numărul lor, `programDeLinii`.
+  - **Probele de 10 M și 20 M rulează doar cu `CNCVS2_COMPLET=1`, pus de `complet.yml` pe pasul „Nivelul rapid”.** O schimbare a
+    completului (alt job, alt pas) păstrează variabila acolo unde rulează toate probele: în CI, fără `FELIA` și fără ea, proba
+    cade (`probeleMari`, `sender.milioane.test.ts`).
+  - **O probă de milioane de linii cere emulatorul fără jurnal** (`new EmulatorGrbl(undefined, { jurnal: false })`) și o
+    limită de timp emulat pe măsura programului (`timpMaxim`; implicit, 10 000 s ajung pentru ~1,6 M de linii mici).
+  - **Un octet anume se probează chiar el:** cu 0xFF și 0xC4 în probe, `> 0x80` în locul lui `> 0x7f` scăpa (S02).
+- **12.12: ADR 0326 propus** (plafonul programului, după lanțul compact), la cererea sesiunii principale: cifrele din CI și din
+  container, locul gol pentru măsura owner-ului și întrebarea plafonului (recomandat 12 M, cu condiția măsurii din browser).
+  Plafonul rămâne 2 000 000 până la cuvântul owner-ului; linia nu pornește alte felii.
+- **12.12: ADR 0326 acceptat, cu b) 12 000 000 și condiția măsurii din browser** (owner-ul, prin sesiunea principală: „mergem cu
+  recomandarile tale”). `PLAFON_LINII` se schimbă (18.1↑h-17) abia după trei lucruri: lanțul h-11 … h-16 e în `main` și pe test,
+  owner-ul a completat tabelele de măsură, iar măsura îndeplinește condiția. Până atunci, 2 000 000. Rândul măsurii e în fișa
+  etapei 3, la owner.
+- **12.12: placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Placa o pune deja așa. Schimbarea
+  implicitului rolului în aplicație e o felie separată, nepornită: schimbă programele unui rol pus din nou (nu pe ale plăcii, care
+  își scrie podeaua), deci vine cu oracolul și cu proba „octet cu octet” pe documentele care își au podeaua scrisă.
 - **12.12: 19.1↑l gata pe ramura `wip/19.1l-podea`** (din `main` `4e364a3e`, PR-ul `#202`; ADR 0327, la „a, a” al
   owner-ului pentru placa 19 și „mergi pe (a)” al sesiunii principale): podeaua rolului „Relief 3D” la planul zero. Câmpul
   `podea: 'plan-zero'` în `finisare` și `degrosare`, podeaua socotită în lucrare (`podeaOperatiei`, `src/cam/reliefElement.ts`),

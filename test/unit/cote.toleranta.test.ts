@@ -16,6 +16,7 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { cifreDinFont } from '../../src/text/cifreCote.ts';
 import { citesteFont } from '../../src/text/font.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const F: FormatCifre = formatImplicit(true);
 const COTA: Cota = { id: 'c1', fel: 'orizontala', puncte: [{ x: 20, y: 20 }, { x: 120, y: 20 }], linie: { d: -10 } };
@@ -98,7 +99,7 @@ test('programul: o cotă cu toleranță nu se taie (aceiași octeți ca fără c
   assert.ok(u.ok && e0.ok);
   const e1 = await calculeazaExportul(u.doc, p);
   assert.ok(e1.ok);
-  assert.equal(e1.program.text, e0.program.text);
+  assert.equal(textProgram(e1.program), textProgram(e0.program));
   assert.deepEqual(e1.fisiere.map((x) => x.sha256), e0.fisiere.map((x) => x.sha256));
 });
 

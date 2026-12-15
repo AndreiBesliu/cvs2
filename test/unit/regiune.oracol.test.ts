@@ -25,6 +25,7 @@ import {
   aleator, cerc, corpus, documentRegiune, drept, ID, oglinda, PLACA_1, programDinTrasee, simple, STOC, tr,
   type CazCorpus, type Montaj, type Traseu,
 } from '../oracles/regiune.cazuri.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const aproape = (a: number, b: number, tol = 1e-9): boolean => Math.abs(a - b) <= tol;
 const egal = (a: number, b: number, mesaj = '', tol = 1e-9): void => assert.ok(aproape(a, b, tol), `${mesaj}: ${a} ≠ ${b}`);
@@ -657,7 +658,7 @@ function ruleazaLipirea(): Promise<Rezultat[]> {
       let r = await calculeazaExport(doc, montaj);
       if (!r.ok && 'cereConfirmare' in r && r.cereConfirmare) r = await calculeazaExport(doc, { ...montaj, confirmareIesire: r.cereConfirmare });
       const iesire = r.ok
-        ? { fel: 'program' as const, text: r.program.text }
+        ? { fel: 'program' as const, text: textProgram(r.program) }
         : { fel: r.motiv.startsWith(PREFIX) ? 'refuz' as const : 'alt' as const, motiv: r.motiv };
       rez.push({ caz, verdict: p.verdict, vinovati, iesire });
     }

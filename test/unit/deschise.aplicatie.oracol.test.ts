@@ -27,6 +27,7 @@ import { lanturile } from '../oracles/rampa.ts';
 import { etichetaDeschisa } from '../oracles/deschise.ts';
 import type { DocV10O } from '../oracles/document.v10.ts';
 import { corecte, ctxD, D1, D5, docV10, deschisa, vL, martoriDeschise, programD5 } from '../oracles/deschise.cazuri.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const SCHEMA_APP = VERSIUNE_SCHEMA as number;
 const DOAR_V10 = SCHEMA_APP >= 10 ? false : `aplicația e încă pe schema ${SCHEMA_APP}; căile deschise (documentul v10, ADR 0037) vin cu felia 2.3c-2`;
@@ -48,7 +49,7 @@ function programulAplicatiei(doc: DocV10O): Iesire {
       asteptareAx: 3, ...(iesire ? { iesireConfirmata: iesire.depasire } : {}),
     });
     if (!p.ok) return { ok: false, unde: 'post', motiv: p.motiv };
-    return { ok: true, text: p.text };
+    return { ok: true, text: textProgram(p) };
   } catch (x) {
     return { ok: false, unde: 'exceptie', motiv: String(x) };
   }

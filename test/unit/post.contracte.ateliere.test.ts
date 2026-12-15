@@ -24,6 +24,7 @@ import { numeFisier } from '../../src/post/export.ts';
 import { posteaza, posteazaPeScule } from '../../src/post/post.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
 import { citesteProgram, type DialectCitit, type Eveniment } from './ajutor-dialecte.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const FOAIA = { latime: 300, inaltime: 200, grosime: 18 };
 const MONTAJ: Montaj = { foaie: FOAIA, origine: 'stanga-jos', z0: 'sus' };
@@ -53,7 +54,7 @@ const ORIGINE = 'origine stanga-jos, Z0 sus, foaia 300.000 x 200.000 x 18.000 mm
 
 function linii(r: ReturnType<typeof posteaza>): string[] {
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  return r.ok ? r.text.slice(0, -1).split('\n') : [];
+  return r.ok ? textProgram(r).slice(0, -1).split('\n') : [];
 }
 
 // ——— Pe hârtie: programul întreg al fiecărui contract nou ———
@@ -81,7 +82,7 @@ test('NcStudio, implicit: fișiere separate pe sculă (n-are M06), fiecare progr
     "'CNC Vector Studio", "'post NcStudio", "'controler: N4063 = 1", "'controler: N4034 = 0", "'controler: N4035 = 0", `'${ORIGINE}`, s,
     'G90 G17 G21', 'G40 G49 G80', 'G54', 'G0 Z5.000',
   ];
-  assert.deepEqual(r.fisiere.map((f) => f.text.slice(0, -1).split('\n')), [
+  assert.deepEqual(r.fisiere.map((f) => textProgram(f).slice(0, -1).split('\n')), [
     [...cap("'scula T1 freza plata D6.000"), 'M3 S18000', 'G4 P3000', ...LUCRU_T1, 'M5', 'M30'],
     [...cap("'scula T2 freza plata D3.000"), 'M3 S20000', 'G4 P3000', ...LUCRU_T2, 'M5', 'M30'],
   ]);
@@ -92,7 +93,7 @@ test('RichAuto, pe hârtie: fără comentarii, fără unități, fără WCS și 
   const r = posteazaPeScule(P, MONTAJ, RICHAUTO, OPT);
   assert.ok(r.ok, r.ok ? '' : r.motiv);
   if (!r.ok) return;
-  assert.deepEqual(r.fisiere.map((f) => f.text.slice(0, -1).split('\n')), [
+  assert.deepEqual(r.fisiere.map((f) => textProgram(f).slice(0, -1).split('\n')), [
     ['G90', 'G0 Z5.000', 'M3 S18000', ...LUCRU_T1, 'M5', 'M30'],
     ['G90', 'G0 Z5.000', 'M3 S20000', ...LUCRU_T2, 'M5', 'M30'],
   ]);
@@ -322,11 +323,11 @@ test('corpusul CAM: pe fiecare contract, aceleași mișcări, pauze, turații ș
           if (schimbari && strategie === 'fisiere-separate') {
             const r = posteazaPeScule(prog, montaj, k, opt);
             assert.ok(r.ok, `${caz.id} ${k.nume}: ${r.ok ? '' : r.motiv}`);
-            return r.ok ? r.fisiere.map((f) => f.text) : null;
+            return r.ok ? r.fisiere.map((f) => textProgram(f)) : null;
           }
           const r = posteaza(prog, montaj, k, schimbari ? opt : { asteptareAx: ASTEPTARE_AX, unitati });
           assert.ok(r.ok, `${caz.id} ${k.nume}: ${r.ok ? '' : r.motiv}`);
-          return r.ok ? [r.text] : null;
+          return r.ok ? [textProgram(r)] : null;
         };
         const strategieRef = grupa[0] ?? 'fisiere-separate';
         const ref = texte(GRBL_11, schimbari ? (strategieRef === 'm6-controler' ? 'bariera-sender' : strategieRef) : 'bariera-sender');
@@ -374,7 +375,7 @@ test('fiecare cuvânt scris e în contract; X / Y / Z / I / J / F au mereu punct
         if (strategie === 'fisiere-separate') {
           const r = posteazaPeScule(P, MONTAJ, k, { ...OPT, unitati });
           assert.ok(r.ok, r.ok ? '' : r.motiv);
-          if (r.ok) texte.push(...r.fisiere.map((f) => ({ text: f.text, bariera: false })));
+          if (r.ok) texte.push(...r.fisiere.map((f) => ({ text: textProgram(f), bariera: false })));
         } else {
           texte.push({ text: linii(posteaza(P, MONTAJ, k, { ...OPT, unitati, strategieScula: strategie })).join('\n') + '\n', bariera: strategie === 'bariera-sender' });
         }

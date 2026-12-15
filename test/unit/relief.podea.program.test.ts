@@ -40,7 +40,7 @@ function cuPodea(doc: Document, adancime: number, planZero: boolean): Document {
 async function fisiere(doc: Document, resurse: Parameters<typeof calculeazaExportul>[2]): Promise<{ nume: string; octeti: Uint8Array }[]> {
   const r = await calculeazaExportul(doc, PARAMETRI, resurse);
   if (!r.ok) assert.fail(r.motiv);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), octeti: new TextEncoder().encode(f.text) }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), octeti: f.octeti }));
 }
 
 /** Cel mai jos Z al mutărilor de tăiere ale operațiilor reliefului (până la eticheta decupării). */

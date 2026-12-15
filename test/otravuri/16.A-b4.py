@@ -36,11 +36,12 @@ o('M11', R, '(i === unde.k ? { ...r, diametru: d, origine } : r)', '({ ...r, dia
   'valorile noi pe o freză de rest le schimbă pe toate')
 
 # Fereastra și aplicația.
-o('W01', D, '        for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === f.id) r = { ...r, ...cuValorileNoi(r, l.unde, f, text) };',
-  "        for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === f.id && l.unde === 'scula') r = { ...r, ...cuValorileNoi(r, l.unde, f, text) };",
+# W01, W03: ancorele mutate pe 12.12 (felia 16.A↑g-4), unde a plecat codul: `cuValorileNoiPeToate`, `cuAceeasiFreza`, în exportRand.ts.
+o('W01', 'src/ui/exportRand.ts', '    for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === f.id) r = { ...r, ...cuValorileNoi(r, l.unde, fk, text) };',
+  "    for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === f.id && l.unde === 'scula') r = { ...r, ...cuValorileNoi(r, l.unde, fk, text) };",
   'e2e', '„Pe toate” schimbă doar freza operației')
 o('W02', F, '  {peToate > 1 && (', '  {peToate > 2 && (', 'e2e', '„Pe toate” nu apare la două freze')
-o('W03', F, "for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === id && stareOrigine(l, biblioteca)?.fel === 'schimbata') n++;",
+o('W03', 'src/ui/exportRand.ts', "for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === id && stareOrigine(l, b)?.fel === 'schimbata') n++;",
   'for (const l of locuriFreze(p)) if (l.origine?.biblioteca.id === id) n++;', 'e2e', '„Pe toate” numără și frezele deja la zi')
 o('W04', F, "recunoscuta !== undefined && !origine ?", 'false ?', 'e2e', 'freza scrisă de mână nu e recunoscută')
 o('W05', F, "        {nota('fund', p.origineFund)}\n", '', 'e2e', 'fundul plat n-are notă')

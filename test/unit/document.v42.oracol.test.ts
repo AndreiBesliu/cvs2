@@ -136,7 +136,7 @@ test('(u) ușa documentului curent: null pe o versiune întreagă de la 1 până
   const rele: string[] = [];
   const toate: unknown[] = [
     ...VALIDE_V42.map((c) => c.doc), ...REFUZATE_V42.map((c) => c.doc),
-    { schema: 41, rev: 0 }, { schema: 42, rev: 0 }, { schema: 43, rev: 0 }, { schema: 41.5 }, { schema: '42' }, null, 'text',
+    { schema: 41, rev: 0 }, { schema: 42, rev: 0 }, { schema: 45, rev: 0 }, { schema: 41.5 }, { schema: '42' }, null, 'text',
   ];
   for (const [k, doc] of toate.entries()) {
     const curent = incarcaCurent(copie(doc));

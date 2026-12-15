@@ -28,6 +28,7 @@ import { gri } from '../../../src/relief/imagine.ts';
 import { litofanieDinGri } from '../../../src/relief/litofanie.ts';
 import type { ResurseRelief } from '../../../src/relief/resurse.ts';
 import { stratDinGrila } from '../../../src/relief/strat.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA_LIT = { latime: 100, inaltime: 50, grosime: 6 } as const;
 export const MATERIAL_LIT = 'placă albă translucidă 6';
@@ -96,7 +97,7 @@ export async function fisiereLitofanie(): Promise<{ readonly nume: string; reado
   const { doc, resurse } = await documentLitofanie();
   const r = await calculeazaExportul(doc, PARAMETRI_LIT, resurse);
   if (!r.ok) throw new Error(`litofania plăcii 18: ${r.motiv}`);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI_LIT.origine, BAZA_LIT), text: f.text }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI_LIT.origine, BAZA_LIT), text: textProgram(f) }));
 }
 
 if (import.meta.main) {

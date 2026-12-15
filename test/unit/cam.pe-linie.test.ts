@@ -12,6 +12,7 @@ import { AXE_XYZ, type Program } from '../../src/ir/ir.ts';
 import type { Montaj } from '../../src/ir/montaj.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../src/post/post.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 function gcodePeLinie(c: Contur): string {
   const p = profil(c, { latura: 'pe-linie', sens: 'urcare', diametruScula: 6, adancime: 1, pas: 1 });
@@ -26,7 +27,7 @@ function gcodePeLinie(c: Contur): string {
   const montaj: Montaj = { foaie: { latime: 140, inaltime: 100, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' };
   const r = posteaza(program, montaj, GRBL_11, { asteptareAx: 3 });
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  return r.ok ? r.text : '';
+  return r.ok ? textProgram(r) : '';
 }
 
 test('pe linie: un arc aproape nul (coarda 1e-11 mm, bulge 1e-13) iese linie, nu cercul întreg de Ø50', () => {

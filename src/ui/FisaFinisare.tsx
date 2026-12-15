@@ -9,7 +9,7 @@ import type { GrupExport } from './exportGrupuri.ts';
 import { GRUPURI_RELIEF } from './exportGrupuri.ts';
 import type { CampRelief, FinisareExport, RandRelief } from './exportRelief.ts';
 import { stareOrigineRelief } from './exportRelief.ts';
-import type { FrezaOferita } from './exportRand.ts';
+import type { BibliotecaPeFoaie, FrezaOferita } from './exportRand.ts';
 import { ListaBiblioteca, NotaBiblioteca, type Greseala, type InapoiNota, type ReparatieT } from './FisaOperatie.tsx';
 import { citesteNumar } from './numar.ts';
 
@@ -46,8 +46,9 @@ export type ContextFisaRelief = {
    * biblioteca întreagă (null cât nu e citită), alegerea, „Ia valorile noi” pe rând și pe toate, câte sunt și „Pune-o înapoi”.
    */
   readonly fmtFreza: Intl.NumberFormat;
-  readonly frezeRelief: ((fel: 'finisare' | 'degrosare') => readonly FrezaOferita[]) | undefined;
-  readonly bibliotecaToata: readonly FrezaOferita[] | null;
+  readonly frezeRelief: ((fel: 'finisare' | 'degrosare', material: string | null) => readonly FrezaOferita[]) | undefined;
+  /** Biblioteca pe materialul foii rândului (felia 16.A↑g-4); null cât nu e citită. */
+  readonly bibliotecaToata: BibliotecaPeFoaie | null;
   readonly alege: (cheie: string, f: FrezaOferita) => void;
   readonly ia: (cheie: string, f: FrezaOferita) => void;
   readonly iaToate: (f: FrezaOferita) => void;
@@ -113,8 +114,10 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
     ? c.creasta(freza, folosit) : undefined;
   // Freza față de bibliotecă (felia 18.1↑d-5): nota ei și recunoașterea celei scrise de mână.
   // Biblioteca fără profilul desenat (16.A↑f-3): rândul reliefului nu-l poate purta (`stareOrigineRelief`).
-  const st = stareOrigineRelief(r, c.bibliotecaToata);
-  const oferite = c.frezeRelief ? c.frezeRelief(fin.fel) : [];
+  // Pe materialul foii rândului (felia 16.A↑g-4): cu „Toate foile”, a foii lui.
+  const material = fin.material ?? null;
+  const st = stareOrigineRelief(r, c.bibliotecaToata ? c.bibliotecaToata(material) : null);
+  const oferite = c.frezeRelief ? c.frezeRelief(fin.fel, material) : [];
   const corp = (g: GrupExport): ReactNode => {
     switch (g) {
       case 'freza-relief': return (<>
@@ -242,6 +245,12 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
       {/* Straturile ascunse nu se taie (ADR 0320): spus în fișă, ca omul să nu creadă că lipsesc din greșeală. */}
       {fin.ascunse !== undefined && fin.ascunse > 0 && (
         <p className="nota" data-nota="relief-ascunse">{fin.ascunse === 1 ? t('export.relief.ascunse.unu') : t('export.relief.ascunse', { n: fin.ascunse })}</p>
+      )}
+      {/* Zona operației (ADR 0350, felia 20.1↑f-5): se taie doar acolo; se schimbă din panou, nu din fereastră. */}
+      {fin.zona !== undefined && (
+        <p className="nota" data-nota="relief-zona">
+          {fin.zona === 'dreptunghi' ? t('export.relief.zona.dreptunghi') : fin.zona === 'vectori' ? t('export.relief.zona.vectori') : t('export.relief.zona.contur')}
+        </p>
       )}
       {GRUPURI_RELIEF[fin.fel].map((g) => grup(g, fin.cheie, corp(g), aici(g), desen(g)))}
     </section>

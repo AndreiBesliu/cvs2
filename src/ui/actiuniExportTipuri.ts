@@ -122,8 +122,8 @@ export function laturiOferite(deschise: number, noduri: number, curenta: LaturaE
  * Parametrii exportului și rezumatul jobului: definiți lângă calculul lor, în workerul CAM (ADR 0109,
  * `src/jobs/protocolCam.ts`, `src/jobs/rezumat.ts`); interfața le citește de aici, ca tipuri.
  */
-import type { Coliziune, DopExportat, DopSimulat, ParametriExport } from '../jobs/protocolCam.ts';
-export type { Coliziune };
+import type { Coliziune, DopExportat, DopSimulat, LocOcolit, ParametriExport } from '../jobs/protocolCam.ts';
+export type { Coliziune, LocOcolit };
 import type { RezumatJob } from '../jobs/rezumat.ts';
 export type { DopSimulat, ParametriExport, RaspunsPotrivire } from '../jobs/protocolCam.ts';
 import type { PotrivireV } from '../sim/potrivire.ts';
@@ -164,6 +164,15 @@ export type SimulareExport =
 /** Fereastra unui relief, în mm, cu celula ei (ADR 0057 §4): placa întreagă la celula implicită, sau o parte la 0,1 mm. */
 export type FereastraRelief = {
   readonly x0: number; readonly y0: number; readonly latime: number; readonly inaltime: number; readonly celula: number;
+};
+
+/**
+ * Programul unui export ocolit (ADR 0395 §5), cum îl simulează vederea 3D: foaia și mutările lui (opace pentru interfață, ca la
+ * `ProgramSimulare`), plus câte locuri s-au ocolit și cât s-a urcat cel mult, pentru ce spune vederea.
+ */
+export type ProgramOcolit = {
+  readonly foaie: { readonly latime: number; readonly inaltime: number; readonly grosime: number }; readonly date: unknown;
+  readonly locuri: number; readonly maxim: number;
 };
 
 /**
@@ -222,12 +231,20 @@ export type RezultatExport =
      * foaie mare și un fir); semnalul o anulează (un export nou, un parametru schimbat, dialogul închis).
      */
     readonly simulare: (semnal: AbortSignal) => Promise<SimulareExport>;
+    /** Locurile ocolite (ADR 0395 §5), când omul a cerut „Ocolește (lasă lemn)”; lipsă altfel. */
+    readonly ocolite?: readonly LocOcolit[];
+    /** Cu locuri ocolite, programul scris, pentru „Tăiat” din vederea 3D (ADR 0395 §5, felia 21.D↑c-2); lipsă altfel. */
+    readonly ocolit?: ProgramOcolit;
   }
   | { readonly ok: false; readonly motiv: string }
   /** Freza iese din foaie și omul n-a confirmat încă exact ieșirea asta: nu se scrie nimic. */
   | { readonly ok: false; readonly motiv: string; readonly cereConfirmare: IesireFoaie }
   /** Coada, mandrina sau motorul ar atinge lemnul (ADR 0392 §3): pe 2D (`confirmabil`), „Exportă oricum” cu aceeași listă. */
-  | { readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean };
+  | {
+    readonly ok: false; readonly motiv: string; readonly coliziuni: readonly Coliziune[]; readonly confirmabil: boolean;
+    /** Atingerile rămase după ocolire (ADR 0395, felia 21.D↑c): doar pe 2D, cu „Exportă oricum”. */
+    readonly ocolita?: boolean;
+  };
 
 /**
  * O foaie din arhiva „Toate foile” (ADR 0210 §5): numele ei, numele foilor identice cu ea (ies o dată, ×N), fișierele ei din

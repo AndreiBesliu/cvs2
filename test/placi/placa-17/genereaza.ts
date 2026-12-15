@@ -31,6 +31,7 @@ import { comenziGhilotina, planGhilotina } from '../../../src/model/ghilotina.ts
 import { executa, istoricNou } from '../../../src/model/jurnal.ts';
 import { pasLateralTextura, samantaDin, texturaImplicita } from '../../../src/model/texturaDoc.ts';
 import { cuBaza } from '../../../src/post/numeFisier.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA = { latime: 200, inaltime: 150, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
@@ -127,7 +128,7 @@ export function documentPlaca17(): Document {
 export async function fisierePlaca17(): Promise<{ readonly nume: string; readonly text: string }[]> {
   const r = await calculeazaExportul(documentPlaca17(), PARAMETRI);
   if (!r.ok) throw new Error(`placa 17: ${r.motiv}`);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: f.text }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: textProgram(f) }));
 }
 
 if (import.meta.main) {

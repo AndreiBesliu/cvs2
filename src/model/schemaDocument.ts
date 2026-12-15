@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { compune, esteSimilitudine, IDENTITATE } from '../geom/matrice.ts';
 import {
   areArce, CELULA_RELIEF_MAXIMA, CELULA_RELIEF_MINIMA, instantaPreaDeparte, LATURA_RELIEF_MAXIMA, MODURI_RELIEF, MODURI_URECHI, noduriPiesa, numara,
-  ADAOS_MAXIM, FETE_MODEL, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_TEXTURA_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
+  ADAOS_MAXIM, FETE_MODEL, NODURI_ZONA_MAXIM, INVERSARI_MAXIME, TRIUNGHIURI_MODEL_MAXIM, UNGHI_MODEL_MAXIM, UNITATI_MODEL, JOC_INCRUCISARI_MAXIM, plafonDepasit, PLAFON, PLAN_ZERO_MAXIM, PUNCTE_SECTIUNE_MAXIME, RETRAGERE_COMPLETA_MAXIMA, STRATURI_RELIEF_MAXIM, UNGHI_COBORARE_MAXIM, UNGHI_TEXTURA_MAXIM, UNGHI_V_MAXIM, UNGHI_V_MINIM, VERSIUNE_SCHEMA,
   type Document, type Nod, type Piesa,
 } from './document.ts';
 
@@ -112,6 +112,11 @@ const SchemaReteta = v.pipe(
   }),
   v.check((r) => r.contururi.reduce((n, c) => n + c.varfuri.length, 0) <= PLAFON.varfuriReteta, `o rețetă are cel mult ${PLAFON.varfuriReteta} de vârfuri`),
 );
+/** ADR 0394 §2 (v43): felia unui relief sau a unui model, 0 ≤ jos < sus ≤ latura. */
+const SchemaFelie = v.pipe(
+  v.looseObject({ jos: intre0(PLAFON.latura), sus: pozitiv(PLAFON.latura) }),
+  v.check((f) => f.jos < f.sus, 'felia are jos peste sus (sau egal)'),
+);
 const SchemaStratRelief = v.looseObject({
   id: Id, nume: Nume, mod: v.picklist(MODURI_RELIEF), vizibil: v.boolean(), dale: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
   reteta: v.optional(SchemaReteta),
@@ -127,6 +132,7 @@ const SchemaRelief = v.pipe(
       v.minLength(1, 'un relief are cel puțin un strat'),
       v.maxLength(STRATURI_RELIEF_MAXIM, `un relief are cel mult ${STRATURI_RELIEF_MAXIM} de straturi`),
     ),
+    felie: v.optional(SchemaFelie),
   }),
   v.check((f) => f.nx * f.celula <= PLAFON.latura && f.ny * f.celula <= PLAFON.latura, `relieful trece de ${PLAFON.latura} mm pe o latură`),
   v.check((f) => new Set(f.straturi.map((s) => s.id)).size === f.straturi.length, 'două straturi ale reliefului au același id'),
@@ -156,6 +162,7 @@ const SchemaModel = v.pipe(
     }),
     celula: v.pipe(v.number(), v.finite(), v.minValue(CELULA_RELIEF_MINIMA), v.maxValue(CELULA_RELIEF_MAXIMA)),
     marime: v.tuple([intre0(PLAFON.latura), intre0(PLAFON.latura), intre0(PLAFON.latura)]),
+    felie: v.optional(SchemaFelie),
   }),
   v.check((f) => [0, 1, 2].every((k) => f.cutie.min[k]! <= f.cutie.max[k]!), 'cutia modelului are un colț de jos peste cel de sus'),
   v.check((f) => Math.ceil(f.marime[0] / f.celula) <= LATURA_RELIEF_MAXIMA && Math.ceil(f.marime[1] / f.celula) <= LATURA_RELIEF_MAXIMA, `grila modelului trece de ${LATURA_RELIEF_MAXIMA} de celule pe o latură`),
@@ -262,6 +269,28 @@ const SchemaUrechiOperatie = v.looseObject({
   mod: v.optional(v.picklist(MODURI_URECHI)),
   locuri: v.optional(v.looseObject({})),
 });
+
+/** Zona unei finisări sau degroșări (ADR 0350, „Forma în document (20.1↑f-3)”), cu valorile cerute de felul ei. */
+const SchemaZona = v.pipe(
+  v.looseObject({
+    fel: v.picklist(['dreptunghi', 'vectori', 'contur']),
+    x: v.optional(v.pipe(v.number(), v.finite(), v.minValue(-PLAFON.latura), v.maxValue(PLAFON.latura))),
+    y: v.optional(v.pipe(v.number(), v.finite(), v.minValue(-PLAFON.latura), v.maxValue(PLAFON.latura))),
+    w: v.optional(pozitiv(PLAFON.latura)),
+    h: v.optional(pozitiv(PLAFON.latura)),
+    unghi: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.ltValue(360))),
+    noduri: v.optional(v.pipe(v.array(Id), v.minLength(1), v.maxLength(NODURI_ZONA_MAXIM))),
+    distanta: v.optional(v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(PLAFON.adancimeOperatie))),
+    margine: v.optional(v.picklist(['centru', 'trece'])),
+    inJur: v.optional(v.picklist(['nivel', 'fata'])),
+    nivel: v.optional(pozitiv(PLAFON.adancimeOperatie)),
+  }),
+  v.check((z) => z.fel !== 'dreptunghi' || (z.x !== undefined && z.y !== undefined && z.w !== undefined && z.h !== undefined),
+    'zona-dreptunghi cere x, y, w și h'),
+  v.check((z) => z.fel !== 'vectori' || z.noduri !== undefined, 'zona-vectori cere nodurile'),
+  v.check((z) => z.fel !== 'contur' || z.distanta !== undefined, 'zona-contur cere distanța'),
+  v.check((z) => (z.inJur === 'nivel') === (z.nivel !== undefined), 'nivelul zonei vine doar cu inJur: nivel, și invers'),
+);
 
 const SchemaOperatieCampuri = v.looseObject({
   id: Id,
@@ -406,6 +435,9 @@ const SchemaOperatieCampuri = v.looseObject({
     // Felia 19.1↑l (v43, ADR 0327): podeaua la planul zero.
     podea: v.optional(v.literal('plan-zero')),
   })),
+  // ADR 0350, „Forma în document (20.1↑f-3)”: zona finisării sau degroșării; forma se judecă oriunde apare, pe alt fel o
+  // refuză lucrarea. Valorile cerute de fiecare fel, mai jos (`SchemaZona`).
+  zona: v.optional(v.lazy(() => SchemaZona)),
 });
 /**
  * ADR 0312 §2: pe o finisare, `finisare` și `pasLateral` sunt cerute; ADR 0313 §2: pe o degroșare, `degrosare` și
