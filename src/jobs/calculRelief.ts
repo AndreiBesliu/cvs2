@@ -418,7 +418,9 @@ async function dinSimulare(c: Extract<CerereRelief, { tip: 'din-simulare' }>): P
 /** Stratul din câmpul unui model (felia 20.1↑k): grila verificată, apoi valorile, ca orice strat nou. */
 async function dinGrila(c: Extract<CerereRelief, { tip: 'din-grila' }>): Promise<ReliefDinImagine | RefuzRelief> {
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
-  if (motivGrila(g) !== null || c.valori.length !== c.nx * c.ny) return { ok: false, cod: 'celula' };
+  // O listă de altă lungime e greșeala celui care cere (ca la `model`); grila greșită e un refuz.
+  if (c.valori.length !== c.nx * c.ny) throw new Error(`din-grila: ${c.valori.length} valori pentru ${c.nx} × ${c.ny}`);
+  if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
   return dinValori(c.valori, g);
 }
 

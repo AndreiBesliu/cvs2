@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ancoraPanou } from './ancoraPanou.ts';
 // Calculul acțiunilor pe care le dă fereastra asta (`actiuniDocument.ts`, `laCerere`) vine cu ea, nu în pachetul de pornire.
 import '../ui/actiuniDocumentCalcul.ts';
+import { scaraNod } from '../model3d/inRelief.ts';
 import '../i18n/carcasa.ts';
 import '../i18n/export.ts';
 import { t } from '../i18n/t.ts';
@@ -856,7 +857,7 @@ export function PanouProprietati({
               onClick={() => {
                 const k = `${cheie}/${id}`;
                 setDinModel({ cheie: k, stare: 'lucru' });
-                import('./reliefDinModel.ts').then((m) => m.reliefDinModel(f, t('prop.model.relief.nume'))).then((r) => {
+                import('./reliefDinModel.ts').then((m) => m.reliefDinModel(f, t('prop.model.relief.nume'), scaraNod(piesa.radacina, id) ?? 1)).then((r) => {
                   if (!r.ok) { setDinModel({ cheie: k, stare: r.fel, ...(r.motiv !== undefined ? { motiv: r.motiv } : {}) }); return; }
                   if (formeModel.current.get(k) !== f) { setDinModel({ cheie: k, stare: 'schimbat' }); return; }
                   const a = onStraturi(r.forma, id);

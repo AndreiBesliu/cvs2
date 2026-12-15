@@ -228,7 +228,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   „Fă relief din model”.
   - **De ținut minte:** un text schimbat al ferestrei „Model 3D” (sfatul unității) e cerut întreg de `model3d.formate.spec.ts`.
 - 15.12: **20.1↑k gata pe `wip/20.1-relief-din-model`** (din `main` `80145711`): „Fă relief din model”, pe loc, pe aceeași
-  grilă, cu un singur strat „Din model”; Ctrl+Z aduce modelul. Totalul +0,7 kB.
+  grilă, cu un singur strat „Din model”; Ctrl+Z aduce modelul. Totalul +0,8 kB.
   - **De ținut minte:** relieful și modelul taie la fel pe aceeași grilă și matrice, deci o formă se poate schimba în cealaltă
     pe nod fără să atingă operațiile; dalele rotunjesc cu cel mult (M − m) / 131 068 pe dală.
 

@@ -7,7 +7,7 @@ import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 /**
  * Cererea `din-grila` a workerului reliefului („Fă relief din model”, ADR 0350, felia 20.1↑k): valorile date (câmpul
  * modelului) devin un strat pe aceeași grilă, cu golurile păstrate (NaN = fără plasă = planul zero), rotunjite cu cel mult
- * (M − m) / 131 068 pe dală; o grilă greșită sau o listă de altă lungime se refuză.
+ * (M − m) / 131 068 pe dală; o grilă greșită se refuză, iar o listă de altă lungime aruncă.
  */
 
 test('valorile câmpului trec prin dale cu cel mult (M − m) / 131 068, golurile rămân goluri', async () => {
@@ -32,9 +32,8 @@ test('valorile câmpului trec prin dale cu cel mult (M − m) / 131 068, goluril
   assert.ok(r.z !== null && Math.abs(r.z.min - 0) < 1e-6 && Math.abs(r.z.max - (299 * 0.04 + 0.5)) < 1e-3, JSON.stringify(r.z));
 });
 
-test('o listă de altă lungime sau o celulă greșită se refuză', async () => {
-  const scurt = await reliefInBazin({ tip: 'din-grila', nx: 4, ny: 4, celula: 1, valori: new Float32Array(15) });
-  assert.deepEqual(scurt, { ok: false, cod: 'celula' });
+test('o celulă greșită se refuză; o listă de altă lungime e greșeala celui care cere (aruncă)', async () => {
+  await assert.rejects(reliefInBazin({ tip: 'din-grila', nx: 4, ny: 4, celula: 1, valori: new Float32Array(15) }), /15 valori pentru 4 × 4/);
   const celula = await reliefInBazin({ tip: 'din-grila', nx: 4, ny: 4, celula: 0, valori: new Float32Array(16) });
   assert.deepEqual(celula, { ok: false, cod: 'celula' });
 });

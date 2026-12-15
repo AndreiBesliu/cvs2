@@ -799,17 +799,29 @@ owner pe 12.12). Fără schemă nouă, fără mașină: rândul din prag „Reli
 - **De ce pe loc, nu o piesă nouă alături** (alegerea liniei, cu recomandarea): relieful și modelul taie identic pe aceeași
   grilă și matrice (`reliefElement`, `reliefDinModel` din `src/cam/modelCam.ts`), deci piesa își păstrează locul, rotirea și
   operațiile; o copie alături ar dubla tăierea. Cine vrea și modelul îl duplică întâi.
+- **Scara nodului** (găsită de linia reliefului, înaintea unirii): modelul își scalează înălțimile cu scara s = √|det| a
+  matricei elementului, relieful nu (doar celula). Deci valorile stratului sunt v · s, iar felia [jos · s, sus · s]
+  (`src/model3d/inRelief.ts`: `scaraNod`, produsul scărilor de pe drum; `valoriInRelief`; `felieInRelief`, care refuză o felie
+  ieșită peste 10 000 mm). Proba: `model3d.inRelief.test.ts`, prin `reliefElement`, cu s = 0,5, 1, 2 și cu felie, aceeași
+  celulă, matrice, cotă a planului zero și același Z, celulă cu celulă. Din mânere, scara intră în așezare, deci de obicei
+  s = 1.
 - **Workerul reliefului:** cererea nouă `din-grila` (`nx`, `ny`, `celula`, `valori`), care face stratul din valori date
-  (`dinValori`); refuză o grilă greșită sau o listă de altă lungime (`celula`). Valorile se transferă (o copie anume).
-- **Precizia:** golurile câmpului (fără plasă) rămân goluri, adică planul zero, ca la model. Dalele cuantizează pe Uint16,
-  deci o înălțime se rotunjește cu cel mult (M − m) / 131 068 pe dală, în ambele sensuri (sub 0,0001 mm la 12 mm): câmpul
-  rămâne conservativ până la acest prag.
+  (`dinValori`); refuză o grilă greșită (`celula`), iar o listă de altă lungime e greșeala celui care cere și aruncă (ca la
+  `model`). Valorile se transferă (o copie anume).
+- **Golul nu e același:** la model, golul e doar celula fără rețea (NaN); la relief, orice celulă la cea mai joasă valoare a
+  compusului. După conversie, fundalul unui model care stă la z = 0 (un STL de basorelief) devine gol: silueta e partea
+  ridicată. Asta schimbă doar ce citesc golul: zona `contur`, nivelul din jur și urechile feliei; tăierea (Z-ul) e aceeași.
+  Celulele fără rețea sunt gol și la relief (proba o cere).
+- **Precizia:** dalele cuantizează pe Uint16, la cel mai apropiat cod, deci o înălțime se rotunjește cu cel mult
+  (M − m) / 131 068 pe dală, în ambele sensuri: relieful poate ieși sub câmpul conservativ cu atât (~0,4 µm la 50 mm), sub
+  rezoluția postului. Câmpul rămâne conservativ până la acest prag, nu strict.
 - **Stările:** se lucrează; rețeaua lipsă din browser („adu fișierul proiectului”); refuzul câmpului sau al grilei, cu motivul;
   modelul schimbat cât se lucra (nu scrie peste el).
-- **Probele:** `relief.dinGrila.test.ts` (valorile prin dale, cu pragul; golurile; refuzurile), `model3d.relief.spec.ts`
+- **Probele:** `relief.dinGrila.test.ts` (valorile prin dale, cu pragul; golurile; refuzurile), `model3d.inRelief.test.ts`,
+  `model3d.relief.spec.ts`
   (treptele: relieful 800 × 800 la 0,05, stratul în document și în baza reliefurilor, înălțimile 3…12 mm în panou, Ctrl+Z;
-  rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`: 10 / 10, martorul scapă.
-- **Mărimea:** totalul 1 189,3 → 1 190,0 / 1 200 kB; pornirea neschimbată (117,2).
+  rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`: REZ, martorul scapă.
+- **Mărimea:** totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
 
 ## Renumerotarea pe v44 (15.12.2026)
 

@@ -22323,7 +22323,7 @@ mărime: totalul e ~1 189 / 1 200 kB. Dacă felia trece de ~3 kB, scrie-mi înai
 - `src/app/reliefDinModel.ts` (adus la primul clic), butonul „Fă relief din model” în secțiunea Modelul
   (`src/app/PanouProprietati.tsx`), cererea `din-grila` în workerul reliefului (`src/jobs/calculRelief.ts`, `bazinRelief.ts`).
 - Probele: `relief.dinGrila.test.ts`, `model3d.relief.spec.ts`; otrăvurile `test/otravuri/20.1k.py`.
-- Mărimea: totalul 1 189,3 → 1 190,0 / 1 200 kB; pornirea neschimbată (117,2).
+- Mărimea: totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
 
 ## 2026-12-15 — Linia cotelor: 10.4↑y, cotele de poziție pe documentul v46 (Model: Claude Opus 5.5, cloud)
 
