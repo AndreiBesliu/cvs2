@@ -823,6 +823,54 @@ owner pe 12.12). Fără schemă nouă, fără mașină: rândul din prag „Reli
   rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`: 13 / 13, martorul scapă.
 - **Mărimea:** totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
 
+## Implementarea (20.1↑k-2): exact, cu câmpul `conservativ` (documentul v47; linia 3D)
+
+**Decizia owner-ului, 15.12.2026, în sesiunea principală.** Proba pe programul tăiat, cerută de sesiunea principală înaintea
+unirii lui 20.1↑k, a arătat că relieful făcut direct din model taie sub model: CAM-ul citește relieful interpolat biliniar
+(`campPeCelula`), iar modelul pe celulă, ca maximul rețelei (`campDat`). Pe semisferă, la celula 0,25: 53 884 din 230 400 de
+subcelule sub câmpul conservativ, cu cel mult 1,05 mm, pe pereți și la marginea modelului. Dilatarea 3 × 3 a stratului ar fi
+dat 0 sub model, dar până la 3,9 mm în plus pe pereți. La alegerea dintre relieful „umflat” (fără schemă), exact cu un câmp
+nou și amânarea conversiei, owner-ul: **„Exact, cu câmp nou (v47)”**. Felia a început-o linia modelelor (`wip/20.1-v47`) și a
+terminat-o linia 3D (frezele, relieful și modelele, unite pe 15.12 și lucrate de sesiunea principală), cu recomandările
+liniilor reliefului și modelelor, de acord între ele.
+
+- **Documentul v47:** `StratRelief.conservativ?: true`: valorile stratului sunt maximul suprafeței pe celulă (un strat făcut
+  dintr-un model), nu eșantioane în centrul celulei. Migrarea v46 → v47 schimbă doar numărul și refuză un v46 care are deja
+  câmpul pe un strat (oracolul documentului: `strat-relief:conservativ`, cazurile CS01–CS04). „Fă relief din model” îl pune.
+- **Citirea, o singură decizie** (`citireRelief`, `src/model/straturiRelief.ts`), luată de lucrare (`reliefElement`, deci și
+  de feliile laserului și de zone) și spusă în panoul straturilor, cu același motiv:
+  - `conservativ`: un singur strat vizibil, conservativ, pe „Adună”: compusul e chiar stratul, citit pe celulă
+    (`ReliefCam.conservativ`), cu golul ca la model (celulele fără valoare ale stratului). Programul e al modelului, mișcare
+    cu mișcare, până la cuantizarea dalelor (proba pe programul tăiat: s = 0,5, 1, 2, oglindit, cu felie, cu zona `contur`,
+    cu nivelul din jur);
+  - `interpolat`: niciun strat conservativ vizibil (și cu unul ascuns): citirea de până acum, octet cu octet;
+  - `refuz`, cu motiv: un strat fără câmp alături (`amestec`, cu straturile fără câmp numite), două straturi conservative
+    (`multe`) sau stratul pe alt mod decât „Adună” (`mod`). Un amestec citit pe celulă nu mai e marginea de sus a
+    suprafeței: un strat fără câmp nu e un maxim, iar pe celulele acoperite doar în parte „Scade”, „Mai jos”, „Înlocuiește”,
+    „Înmulțește” și suma a două maxime nu țin marginea. Dilatarea stratului nu ține la marginea lui (lângă gol coboară iar
+    sub model; cu „Înlocuiește”, un inel dilatat coboară un strat mai înalt de dedesubt). Amestecurile vin doar la cererea
+    owner-ului, într-o felie a lor, cu oracolul lor.
+- **Cuantizarea în sus:** dalele unui strat conservativ se cuantizează la codul de deasupra (`cuantizeaza(…, sus)`,
+  `stratDinGrila(…, sus)`, doar cererea `din-grila` a conversiei), deci relieful citit nu coboară niciodată sub câmpul modelului
+  (cel mult un pas de cod peste, (M − m) / 65 534 pe dală). Paragraful „Precizia” din 20.1↑k nu mai ține pentru straturile
+  conservative; amprentele dalelor de până acum nu se schimbă. Proba pe programul tăiat cere acum ca relieful să nu coboare
+  sub model nicăieri (căzuse cu 3–10 µm la cel mai apropiat cod).
+- **Golul:** cu stratul conservativ, golul e ca la model (paragraful „Golul nu e același” din 20.1↑k ține doar pentru citirea
+  interpolată).
+- **Ce păstrează câmpul:** ochiul, numele, modul și ordinea stratului, ștergerea altui strat, mutarea, rotirea și oglindirea
+  nodului (citirea rămâne exactă). Orice operație pe strat îl coace (`cuStratCopt`) și scoate câmpul, ca rețeta: valorile nu
+  mai sunt un maxim pe celulă. După scalarea nodului, relieful nu mai e „modelul scalat” (Z nu se scalează la relief), dar
+  citirea lui rămâne exactă.
+- **Ce citește tot suprafața interpolată:** desenul, analiza, măsura reliefului. „Prea îngustul” (cererea `maxim`, 21.B↑d)
+  reduce același compus cu maximul pe bloc, deci la un strat conservativ dă maximul celulelor pe care le taie CAM-ul; nu cere
+  o citire separată. Exportul PNG pe 16 biți (ADR 0322) pierde câmpul: o imagine recitită e un strat obișnuit.
+- **Fără câmp, totul octet cu octet:** corpusul CAM, aurul plăcilor 18 și 19, litofania.
+- **Corpusul de aur:** v47 (medalionul primește stratul conservativ „Din model”), cu v46 pe ultimul commit cu schema 46.
+- **Probele:** `relief.conservativ.test.ts` (cuantizarea „≥” pe dale cu goluri, la cinci amplitudini; cuantizarea
+  obișnuită neschimbată; stratul din grilă; citirea: conservativ, interpolat, ascuns, amestecul, modurile, două straturi),
+  `model3d.inRelief.program.test.ts` (8 cazuri, cu „niciodată sub model”), `document.v47.oracol.test.ts`,
+  `documente.aur.test.ts`.
+
 ## Renumerotarea pe v44 (15.12.2026)
 
 La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.
