@@ -1223,7 +1223,7 @@ export function StratCote({ doc, indexFoaie, selectie, vedere, marime, zona, une
     // Cifra vie (ADR 0333 §1): între primul și al doilea punct al unei cote liniare, valoarea pe care o va avea, în felul ales;
     // la automată, Δx și Δy (felul se alege abia după locul liniei).
     const dx = a ? Math.abs(cursor.p.x - a.p.x) : 0, dy = a ? Math.abs(cursor.p.y - a.p.y) : 0;
-    const vie = !a || puse.fix !== null || puse.capete.length !== 1 ? null
+    const vie = !a || puse.fix !== null ? null
       : fel === 'orizontala' ? scrieCifra(dx, format) : fel === 'verticala' ? scrieCifra(dy, format)
         : fel === 'aliniata' ? scrieCifra(Math.hypot(dx, dy), format)
           : fel === 'automata' ? `${t('editare.cote.masura.dx', { v: scrieCifra(dx, format) })} · ${t('editare.cote.masura.dy', { v: scrieCifra(dy, format) })}` : null;

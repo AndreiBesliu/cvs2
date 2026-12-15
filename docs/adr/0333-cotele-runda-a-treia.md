@@ -34,7 +34,7 @@ cu formatul cotelor (unitatea, zecimalele, pasul): orizontală |Δx|, verticală
 alege abia după locul liniei, deci cifra spune „Δx … · Δy …”. Unghiul, raza, diametrul, lungimea, poziția și seriile nu se
 schimbă (au deja desenul lor viu). Doar desen: documentul, exportul și programul nu se ating.
 
-Mărimea: totalul +0,2 kB (bucata cotelor, la cerere); pornirea neschimbată.
+Mărimea: totalul +0,1 kB (1 193,7 → 1 193,8; bucata cotelor, la cerere); pornirea neschimbată.
 
 ### §2. „Leagă din nou” (felia 10.4↑z-12, propusă)
 
@@ -80,7 +80,7 @@ mesajelor e a aranjamentelor). Mărimea: ~0.
 
 ## Implementarea (10.4↑z-11)
 
-- `src/app/Cote.tsx`: cifra vie lângă capătul elastic (`cota-elastic-cifra`), doar cu un singur punct pus și felul orizontală,
+- `src/app/Cote.tsx`: cifra vie lângă capătul elastic (`cota-elastic-cifra`), cât capătul elastic se vede (după primul punct) și felul orizontală,
   verticală, aliniată sau automată; `src/app/cote.css`: stilul ei.
 - Proba întâi, văzută căzând pe codul dinainte: `test/e2e/cote.elastic.spec.ts` (cele patru feluri, cifra care urmează
   cursorul și pleacă la al doilea punct, cota pusă cu aceeași valoare, Escape).

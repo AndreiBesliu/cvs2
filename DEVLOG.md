@@ -22432,6 +22432,6 @@ aplicație […] Pornește cu prima felie, cu recomandarea aplicată, dacă resp
   „Leagă din nou”, Ctrl+D fără cote, mutarea pe altă foaie care dezleagă, sfatul tăiat), scrise în ADR 0333, cu mărimea
   fiecărei felii și trei întrebări la owner.
 - §1, cifra vie: `src/app/Cote.tsx` și `src/app/cote.css`; manualul, în ambele limbi.
-- Proba întâi: `test/e2e/cote.elastic.spec.ts` (roșie pe codul de dinainte); otrăvurile `10.4z11`.
+- Proba întâi: `test/e2e/cote.elastic.spec.ts` (roșie pe codul de dinainte); otrăvurile `10.4z11` (6 / 6; V04 era cod mort, scos).
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).

@@ -15,8 +15,8 @@ o('V02', COTE, "fel === 'verticala' ? scrieCifra(dy, format)", "fel === 'vertica
   'verticala spune Δx')
 o('V03', COTE, "        : fel === 'aliniata' ? scrieCifra(Math.hypot(dx, dy), format)", "        : fel === 'aliniata' ? scrieCifra(dx + dy, format)", 'e2e',
   'aliniata adună Δx și Δy')
-o('V04', COTE, "const vie = !a || puse.fix !== null || puse.capete.length !== 1 ? null", "const vie = !a || puse.fix !== null ? null", 'e2e',
-  'cifra rămâne și după al doilea punct')
+# V04 (cifra rămasă după al doilea punct) a scăpat: după al doilea punct, capătul elastic nu se mai desenează (`asteapta`),
+# deci paza „un singur punct” era cod mort; scoasă din `Cote.tsx`, cu otrava ei.
 o('V05', COTE, "const dx = a ? Math.abs(cursor.p.x - a.p.x) : 0", "const dx = a ? cursor.p.x - a.p.x : 0", 'e2e',
   'Δx cu semn: spre stânga, cifra negativă')
 o('V06', COTE, "          {vie ? (", "          {false ? (", 'e2e',
