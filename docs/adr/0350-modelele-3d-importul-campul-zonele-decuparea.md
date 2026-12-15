@@ -786,6 +786,31 @@ Gata pe 15.12.2026, după VRML, pe același cuvânt; cu el, formatele vechi din 
   butonul, unitatea din fișier, importul). Otrăvurile `test/otravuri/20.1i-3.py`: 15 / 15 (două verificări dublate, scoase),
   martorul scapă.
 
+## Implementarea (20.1↑k): „Fă relief din model”
+
+Gata pe 15.12.2026, la cuvântul sesiunii principale din 15.12 (după formatele vechi, din recomandările liniei acceptate de
+owner pe 12.12). Fără schemă nouă, fără mașină: rândul din prag „Relief din model 3D (bas-relief din STL)”, partea reliefului.
+
+- **Ce face:** în secțiunea Modelul a panoului, **Fă relief din model** înlocuiește, pe același nod, forma `model` cu o formă
+  `relief` pe aceeași grilă (`nx`, `ny` ale câmpului, `celula` modelului) și cu un singur strat, „Din model” (`aduna`,
+  vizibil), făcut din câmpul conservativ al modelului, același cu al lucrării (`campModelVedere`). Felia modelului (ADR 0394)
+  trece pe relief. Un singur pas de anulare (`document.forma`, ca straturile reliefului); rețeaua rămâne în browser, deci
+  anularea aduce modelul întreg. Operațiile piesei rămân valabile: finisarea și degroșarea primesc și relief, și model.
+- **De ce pe loc, nu o piesă nouă alături** (alegerea liniei, cu recomandarea): relieful și modelul taie identic pe aceeași
+  grilă și matrice (`reliefElement`, `reliefDinModel` din `src/cam/modelCam.ts`), deci piesa își păstrează locul, rotirea și
+  operațiile; o copie alături ar dubla tăierea. Cine vrea și modelul îl duplică întâi.
+- **Workerul reliefului:** cererea nouă `din-grila` (`nx`, `ny`, `celula`, `valori`), care face stratul din valori date
+  (`dinValori`); refuză o grilă greșită sau o listă de altă lungime (`celula`). Valorile se transferă (o copie anume).
+- **Precizia:** golurile câmpului (fără plasă) rămân goluri, adică planul zero, ca la model. Dalele cuantizează pe Uint16,
+  deci o înălțime se rotunjește cu cel mult (M − m) / 131 068 pe dală, în ambele sensuri (sub 0,0001 mm la 12 mm): câmpul
+  rămâne conservativ până la acest prag.
+- **Stările:** se lucrează; rețeaua lipsă din browser („adu fișierul proiectului”); refuzul câmpului sau al grilei, cu motivul;
+  modelul schimbat cât se lucra (nu scrie peste el).
+- **Probele:** `relief.dinGrila.test.ts` (valorile prin dale, cu pragul; golurile; refuzurile), `model3d.relief.spec.ts`
+  (treptele: relieful 800 × 800 la 0,05, stratul în document și în baza reliefurilor, înălțimile 3…12 mm în panou, Ctrl+Z;
+  rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`.
+- **Mărimea:** totalul 1 189,3 → 1 190,0 / 1 200 kB; pornirea neschimbată (117,2).
+
 ## Renumerotarea pe v44 (15.12.2026)
 
 La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.

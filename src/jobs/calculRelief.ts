@@ -93,6 +93,14 @@ export type CerereRelief =
   }
   | {
     /**
+     * Stratul din câmpul unui model 3D („Fă relief din model”, ADR 0350 §1, felia 20.1↑k): valorile, pe grila câmpului (celula
+     * modelului, nescalată); o celulă fără rețea (NaN) e goală, deci planul zero. Răspunsul e al unui strat nou (`din-imagine`).
+     */
+    readonly tip: 'din-grila';
+    readonly nx: number; readonly ny: number; readonly celula: number; readonly valori: Float32Array<ArrayBuffer>;
+  }
+  | {
+    /**
      * Stratul din formă (ADR 0325 §1, felia 19.1↑b): în regiunea contururilor închise (par-impar), înălțimea profilului după
      * distanța exactă la contur; în afara ei, gol. Contururile sunt deja în sistemul grilei, la scara foii (`contururiPeGrila`):
      * grila lor are celula `celulaFoaie` (celula × scara matricei), deci distanța e cea de pe foaie. Răspunsul e al unui strat
@@ -407,6 +415,13 @@ async function dinSimulare(c: Extract<CerereRelief, { tip: 'din-simulare' }>): P
   return dinValori(valoriDinSimulare(c, c.matrice, dz, c.simulare), c);
 }
 
+/** Stratul din câmpul unui model (felia 20.1↑k): grila verificată, apoi valorile, ca orice strat nou. */
+async function dinGrila(c: Extract<CerereRelief, { tip: 'din-grila' }>): Promise<ReliefDinImagine | RefuzRelief> {
+  const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
+  if (motivGrila(g) !== null || c.valori.length !== c.nx * c.ny) return { ok: false, cod: 'celula' };
+  return dinValori(c.valori, g);
+}
+
 /**
  * Stratul din formă (ADR 0325 §1): valorile profilului pe grila la scara foii, apoi stratul pe grila reliefului; un profil
  * greșit sau o regiune fără nicio celulă, refuzul `forma`, cu motivul nucleului.
@@ -649,7 +664,7 @@ function maxim(c: Extract<CerereRelief, { tip: 'maxim' }>): MaximRelief | RefuzR
 /** Răspunsul unei cereri, cu tablourile de transferat (ADR 0014). */
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
-    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
+    : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'din-grila' ? await dinGrila(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
     : c.tip === 'analiza' ? analiza(c) : c.tip === 'masura' ? masura(c) : c.tip === 'spre-png' ? await sprePng(c) : c.tip === 'maxim' ? maxim(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {

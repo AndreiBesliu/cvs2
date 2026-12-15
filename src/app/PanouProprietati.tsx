@@ -276,6 +276,9 @@ export function PanouProprietati({
   const [sim, setSim] = useState<{ readonly cheie: string; readonly stare: StareSim; readonly motiv?: string } | null>(null);
   /** Forma de acum a fiecărui relief ales: o simulare terminată după o schimbare a reliefului nu scrie peste ea. */
   const formeRelief = useRef(new Map<string, FormaRelief>());
+  /** „Fă relief din model” (felia 20.1↑k): starea, pe cheia modelului; și forma de acum a fiecărui model ales. */
+  const [dinModel, setDinModel] = useState<{ readonly cheie: string; readonly stare: 'lucru' | 'lipsa' | 'refuz' | 'eroare' | 'schimbat'; readonly motiv?: string } | null>(null);
+  const formeModel = useRef(new Map<string, FormaModel>());
   // Biblioteca de freze (ADR 0300 §4, felia 16.A↑b-2), pentru rândul „Freza” din Tăierea: a contului deschis, citită din
   // browser (fără sincronizare: aceea e a ferestrei „Frezele mele”), dacă are freze sau a primit setul standard; altfel cea
   // fără cont, care primește frezele standard o dată (ADR 0300 §3, precizarea din 24.11). Și refuzul ultimei freze alese,
@@ -295,6 +298,7 @@ export function PanouProprietati({
   // Câmpurile țin minte textul scris; la altă selecție pornesc de la zero.
   const cheie = alese.join(',');
   formeRelief.current = new Map(piesa ? reliefuriNod(piesa.radacina).map((r) => [`${cheie}/${r.id}`, r.forma]) : []);
+  formeModel.current = new Map(piesa ? modeleNod(piesa.radacina).map((r) => [`${cheie}/${r.id}`, r.forma]) : []);
   // Stratul din formă (ADR 0325): relieful ales printre vectori; forma lui de acum, ca un calcul terminat după o schimbare să nu scrie peste ea.
   const tinta = tintaStratForma(doc, foaie, alese);
   const formaTinta = useRef<FormaRelief | undefined>(undefined);
@@ -845,6 +849,28 @@ export function PanouProprietati({
           <p className="prop-nota-piesa">{t('prop.model.nota')}</p>
           <BifaInaccesibil />
           {butonFelii(id, f)}
+          {/* „Fă relief din model” (ADR 0350 §1, felia 20.1↑k): modelul devine un relief cu aceeași grilă, într-un pas de anulare. */}
+          {onStraturi && instanta && (
+            <button type="button" data-buton="relief-din-model" disabled={doarCitire || (dinModel?.cheie === `${cheie}/${id}` && dinModel.stare === 'lucru')}
+              {...(oprit ? { title: oprit } : {})}
+              onClick={() => {
+                const k = `${cheie}/${id}`;
+                setDinModel({ cheie: k, stare: 'lucru' });
+                import('./reliefDinModel.ts').then((m) => m.reliefDinModel(f, t('prop.model.relief.nume'))).then((r) => {
+                  if (!r.ok) { setDinModel({ cheie: k, stare: r.fel, ...(r.motiv !== undefined ? { motiv: r.motiv } : {}) }); return; }
+                  if (formeModel.current.get(k) !== f) { setDinModel({ cheie: k, stare: 'schimbat' }); return; }
+                  const a = onStraturi(r.forma, id);
+                  setDinModel(a.ok ? null : { cheie: k, stare: 'refuz', motiv: t(a.motiv) });
+                }, () => { setDinModel({ cheie: k, stare: 'eroare' }); });
+              }}>
+              {t('prop.model.relief')}
+            </button>
+          )}
+          {dinModel?.cheie === `${cheie}/${id}` && (
+            <p className={dinModel.stare === 'lucru' ? 'prop-nota-piesa' : 'camp-motiv'} role="status" data-testid="model-relief-stare" data-stare={dinModel.stare}>
+              {t(`prop.model.relief.${dinModel.stare}`, { motiv: dinModel.motiv ?? '?' })}
+            </p>
+          )}
         </section>
       ))}
       {/* Relieful (ADR 0310 §7): mărimea, grila, Z-ul compusului și straturile, de sus în jos, editabile (ADR 0320). */}

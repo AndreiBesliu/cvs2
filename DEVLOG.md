@@ -22304,3 +22304,15 @@ cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”,
 - Corpusul Python: `cub.dxf`, `tetraedru.dxf`, `plasa.dxf`, trei refuzate; martorul, `ezdxf`.
 - Proba e2e a ferestrei model, adusă la textul nou al unității (schimbat în 20.1↑i-1 și 20.1↑i-2).
 - Mărimea: totalul 1 187,4 → 1 188,5 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: „Fă relief din model”, felia 20.1↑k (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12 („Poți porni „Fă relief din model” din `main` (`80145711`), cu bugetul de
+mărime: totalul e ~1 189 / 1 200 kB. Dacă felia trece de ~3 kB, scrie-mi înainte de commit.”). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/app/reliefDinModel.ts` (adus la primul clic), butonul „Fă relief din model” în secțiunea Modelul
+  (`src/app/PanouProprietati.tsx`), cererea `din-grila` în workerul reliefului (`src/jobs/calculRelief.ts`, `bazinRelief.ts`).
+- Probele: `relief.dinGrila.test.ts`, `model3d.relief.spec.ts`; otrăvurile `test/otravuri/20.1k.py`.
+- Mărimea: totalul 1 189,3 → 1 190,0 / 1 200 kB; pornirea neschimbată (117,2).
+
