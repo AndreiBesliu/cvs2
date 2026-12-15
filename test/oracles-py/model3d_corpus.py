@@ -28,6 +28,7 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+import ezdxf
 import numpy as np
 import trimesh
 from trimesh import transformations as tf
@@ -275,6 +276,75 @@ def triunghiuri_vrml(octeti):
                     f = []
     umbla(radacini, np.eye(3), np.zeros(3))
     return t, sarite[0]
+
+
+# ── DXF 3D: scrisul (felia 20.1↑i-3, ADR 0350 §5); martorul e `ezdxf` ───────────────────────────────────────────────────
+
+def perechi_dxf(*p):
+    return ''.join(f'  {p[k]}\n{p[k + 1]}\n' for k in range(0, len(p), 2))
+
+
+def pct_dxf(k, x, y, z):
+    return (10 + k, f'{x:g}', 20 + k, f'{y:g}', 30 + k, f'{z:g}')
+
+
+def fata_dxf(a, b, c, d=None):
+    d = c if d is None else d
+    return perechi_dxf(0, '3DFACE', 8, 'FETE', *pct_dxf(0, *a), *pct_dxf(1, *b), *pct_dxf(2, *c), *pct_dxf(3, *d))
+
+
+def varf_dxf(fl, p, ix=()):
+    return perechi_dxf(0, 'VERTEX', 8, '0', *pct_dxf(0, *p), 70, fl, *[x for k, v in enumerate(ix) for x in (71 + k, v)])
+
+
+def polyface_dxf(varfuri, fete):
+    return (perechi_dxf(0, 'POLYLINE', 8, '0', 66, 1, 10, 0, 20, 0, 30, 0, 70, 64, 71, len(varfuri), 72, len(fete))
+            + ''.join(varf_dxf(192, p) for p in varfuri) + ''.join(varf_dxf(128, (0, 0, 0), [i + 1 for i in f]) for f in fete)
+            + perechi_dxf(0, 'SEQEND', 8, '0'))
+
+
+def mesh_dxf(m, n, varfuri, inchis_n=False):
+    return (perechi_dxf(0, 'POLYLINE', 8, '0', 66, 1, 10, 0, 20, 0, 30, 0, 70, 16 | (32 if inchis_n else 0), 71, m, 72, n)
+            + ''.join(varf_dxf(64, p) for p in varfuri) + perechi_dxf(0, 'SEQEND', 8, '0'))
+
+
+def fisier_dxf(entitati, unitati=None):
+    antet = perechi_dxf(9, '$ACADVER', 1, 'AC1009') + (perechi_dxf(9, '$INSUNITS', 70, unitati) if unitati is not None else '')
+    return (perechi_dxf(0, 'SECTION', 2, 'HEADER') + antet + perechi_dxf(0, 'ENDSEC', 0, 'SECTION', 2, 'ENTITIES') + entitati
+            + perechi_dxf(0, 'ENDSEC', 0, 'EOF')).encode('ascii')
+
+
+UNITATI_DXF = {1: ('inch', 25.4), 4: ('millimeter', 1.0), 5: ('centimeter', 10.0), 6: ('meter', 1000.0)}
+
+
+def triunghiuri_dxf(octeti):
+    """Martorul: `ezdxf` citește fișierul; fețele, poliliniile polyface și mesh, în ordinea din fișier, cu unitatea."""
+    doc = ezdxf.read(io.StringIO(octeti.decode('ascii')))
+    u = UNITATI_DXF.get(doc.header.get('$INSUNITS', 0), (None, 1.0))[1]
+    t, sarite = [], 0
+    for e in doc.modelspace():
+        tip = e.dxftype()
+        if tip == '3DFACE':
+            c = [tuple(e.dxf.get(f'vtx{k}')) for k in range(4)]
+            t.append(c[0] + c[1] + c[2])
+            if c[3] != c[2]:
+                t.append(c[0] + c[2] + c[3])
+        elif tip == 'POLYLINE' and e.is_poly_face_mesh:
+            for f in e.faces():
+                v = [tuple(x.dxf.location) for x in f[:-1]]
+                v = v if v[3] != v[2] else v[:3]
+                for q in range(1, len(v) - 1):
+                    t.append(v[0] + v[q] + v[q + 1])
+        elif tip == 'POLYLINE' and e.is_polygon_mesh:
+            m, n = e.dxf.m_count, e.dxf.n_count
+            g = lambda a, b: tuple(e.get_mesh_vertex((a % m, b % n)).dxf.location)
+            for a in range(m - 1 if not e.is_m_closed else m):
+                for b in range(n - 1 if not e.is_n_closed else n):
+                    t.append(g(a, b) + g(a + 1, b) + g(a + 1, b + 1))
+                    t.append(g(a, b) + g(a + 1, b + 1) + g(a, b + 1))
+        elif tip in ('MESH', '3DSOLID', 'INSERT'):
+            sarite += 1
+    return [tuple(x * u for x in tr) for tr in t], sarite
 
 
 # ── OBJ și 3MF: scriitorii (felia 20.1↑e, ADR 0350 §5, ADR 0351 §1) ─────────────────────────────────────────────────────
@@ -609,6 +679,18 @@ T_TETRA_WRZ = [tuple(c for p in tr for c in p) for tr in
                [[(10.0 - 2 * v[1], 20.0 + 2 * v[0], 30.0 + 2 * v[2]) for v in (P_TETRA[a], P_TETRA[b], P_TETRA[c])] for a, b, c in FETE_TETRA]] \
     + [tuple(c for p in tr for c in p) for tr in [[(v[0] + 100.0, v[1], v[2]) for v in (P_TETRA[a], P_TETRA[b], P_TETRA[c])] for a, b, c in FETE_TETRA]]
 
+# DXF 3D (felia 20.1↑i-3): cubul ca polilinie polyface, în mm; tetraedrul ca fețe 3DFACE, în cm; o plasă 2 × 3 închisă pe
+# N, fără unitate, cu o linie (ignorată) și un bloc inserat (sărit).
+CUB_DXF = fisier_dxf(polyface_dxf(P_CUB, FETE_CUB), 4)
+TETRA_DXF = fisier_dxf(''.join(fata_dxf(P_TETRA[a], P_TETRA[b], P_TETRA[c]) for a, b, c in FETE_TETRA), 5)
+T_TETRA_CM = [tuple(x * 10.0 for i in f for x in P_TETRA[i]) for f in FETE_TETRA]
+P_PLASA = [(0.0, 0.0, 0.0), (10.0, 0.0, 0.0), (20.0, 0.0, 0.0), (0.0, 10.0, 5.0), (10.0, 10.0, 5.0), (20.0, 10.0, 5.0)]
+PLASA_DXF = fisier_dxf(mesh_dxf(2, 3, P_PLASA, inchis_n=True) + perechi_dxf(0, 'LINE', 8, '0', 10, 0, 20, 0, 30, 0, 11, 5, 21, 5, 31, 0)
+                       + perechi_dxf(0, 'INSERT', 8, '0', 2, 'B', 10, 0, 20, 0, 30, 0))
+# Pe hârtie: (i, j) → P_PLASA[3 i + j], j pe N închis (j = 3 e j = 0); i doar 0 → 1 (M = 2, deschis).
+T_PLASA = [tuple(c for k in tr for c in P_PLASA[k]) for b in range(3) for tr in
+           [(b % 3, 3 + b % 3, 3 + (b + 1) % 3), (b % 3, 3 + (b + 1) % 3, (b + 1) % 3)]]
+
 # OBJ și 3MF (felia 20.1↑e): numele, octeții, triunghiurile pe hârtie (în mm la 3MF), felul, hârtia, așezările, apoi
 # câte s-au sărit (linii, puncte; obiectele de suport) și unitatea fișierului (3MF).
 ALTE = [
@@ -627,6 +709,10 @@ ALTE = [
     # obiecte într-un fișier, fără matrice, material și cadru.
     ('cub.3ds', CUB_3DS, CUB, '3ds', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}, {'fata': 'fata'}], 2, None),
     ('doua.3ds', DOUA_3DS, TETRA + INCH_MUTAT, '3ds', {'cutie': [[0, 0, 0], [21, 22, 2]]}, [{}], 0, None),
+    # DXF 3D (felia 20.1↑i-3): cubul polyface (mm), tetraedrul din fețe 3DFACE (cm), plasa închisă pe N (fără unitate).
+    ('cub.dxf', CUB_DXF, CUB, 'dxf', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}], 0, 'millimeter'),
+    ('tetraedru.dxf', TETRA_DXF, T_TETRA_CM, 'dxf', {'cutie': [[0, 0, 0], [40, 30, 20]]}, [{}], 0, 'centimeter'),
+    ('plasa.dxf', PLASA_DXF, T_PLASA, 'dxf', {'cutie': [[0, 0, 0], [20, 10, 5]]}, [{}], 1, None),
     # VRML (felia 20.1↑i-2): cubul (cu o cutie sărită) și tetraedrul transformat, folosit de două ori, comprimat.
     ('cub.wrl', CUB_WRL, CUB, 'vrml', {'cutie': [[0, 0, 0], [10, 10, 10]], 'aria': 600.0, 'volum': 1000.0}, [{}], 1, None),
     ('tetra.wrz', TETRA_WRZ, T_TETRA_WRZ, 'vrml', {'cutie': [[4, 0, 0], [104, 28, 34]], 'aria': 5 * (13.0 + math.sqrt(61.0)), 'volum': 8 * 4.0 + 4.0},
@@ -651,6 +737,10 @@ REFUZATE = [
     # 3DS (felia 20.1↑i-1): trunchiat; o față spre un vârf care nu există; o plasă fără fețe.
     ('refuzat-trunchiat.3ds', CUB_3DS[:-9], 'format'),
     ('refuzat-index.3ds', fisier_3ds([('t', plasa_3ds(P_TETRA, [(0, 1, 4)]))]), 'format'),
+    # DXF 3D (felia 20.1↑i-3): binar; o față spre un vârf care nu există; doar o linie.
+    ('refuzat-binar.dxf', b'AutoCAD Binary DXF\r\n\x1a\x00', 'format'),
+    ('refuzat-index.dxf', fisier_dxf(polyface_dxf(P_TETRA, [(0, 1, 4)])), 'format'),
+    ('refuzat-fara-fete.dxf', fisier_dxf(perechi_dxf(0, 'LINE', 8, '0', 10, 0, 20, 0, 30, 0, 11, 5, 21, 5, 31, 0)), 'fara-triunghiuri'),
     # VRML (felia 20.1↑i-2): VRML 1.0; o față spre un punct care nu există; o acoladă neînchisă; doar o cutie.
     ('refuzat-v1.wrl', b'#VRML V1.0 ascii\nSeparator { Cube { } }\n', 'format'),
     ('refuzat-index.wrl', ('#VRML V2.0 utf8\nShape { geometry ' + ifs_vrml(P_TETRA, [(0, 1, 4)]) + ' }\n').encode(), 'format'),
@@ -698,6 +788,11 @@ def construieste():
             assert int((arii > 0).sum()) == len(bune), (nume, len(m.faces), int((arii > 0).sum()), len(bune))
             cu_arie = m.triangles[arii > 0].reshape(-1, 3)
             assert np.allclose([cu_arie.min(axis=0), cu_arie.max(axis=0)], [v.min(axis=0), v.max(axis=0)], atol=1e-6), nume
+        elif fel == 'dxf':
+            # Martorul e `ezdxf`; aria și volumul, din trimesh, pe rețeaua citită.
+            t2, s2 = triunghiuri_dxf(octeti)
+            assert canonic(t2) == bune and s2 == sarite, nume
+            m = trimesh.Trimesh(vertices=v, faces=np.arange(len(v)).reshape(-1, 3), process=False)
         elif fel == 'vrml':
             # Al doilea cititor e cel de aici (`triunghiuri_vrml`); aria și volumul, din trimesh, pe rețeaua citită.
             t2, s2 = triunghiuri_vrml(octeti)
@@ -727,7 +822,7 @@ def construieste():
     # Aceeași rețea, scrisă binar și ASCII, are aceeași amprentă; cubul și tetraedrul, la fel în OBJ și 3MF.
     dupa = {f['nume']: f['amprenta'] for f in asteptat['fisiere']}
     assert dupa['cub.stl'] == dupa['cub-ascii.stl'] and dupa['tetraedru-solid-binar.stl'] == dupa['tetraedru-crlf.stl']
-    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] == dupa['cub.3ds'] == dupa['cub.wrl'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
+    assert dupa['cub.stl'] == dupa['cub.obj'] == dupa['cub.3mf'] == dupa['cub.3ds'] == dupa['cub.wrl'] == dupa['cub.dxf'] and dupa['tetraedru-crlf.stl'] == dupa['tetraedru-negativ.obj']
     for nume, octeti, motiv in REFUZATE:
         fisiere[nume] = octeti
         asteptat['refuzate'].append({'nume': nume, 'motiv': motiv})

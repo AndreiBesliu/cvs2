@@ -1072,7 +1072,7 @@ lor, punctat, iar lista spune că lipsesc. O imagine pe care n-o mai folosește 
 %% capitol: model3d
 %% acopera: document.taie-felii
 
-Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ**, **3MF**, **3DS** sau **VRML** 2.0) devine o formă 3D a
+Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text, **OBJ**, **3MF**, **3DS**, **VRML** 2.0 sau **DXF** 3D) devine o formă 3D a
 piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
 Se taie ca un relief: în secțiunea **Tăierea**, rolul **Relief 3D** (degroșarea, apoi finisarea), ca la un
@@ -1081,7 +1081,8 @@ Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare c
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.
 
-**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`, `.obj`, `.3mf`, `.3ds` sau `.wrl` (și `.wrz`, comprimat). Fereastra **Model 3D** are, în stânga:
+**Cum îl deschizi:** din „Importă…”, alege un fișier `.stl`, `.obj`, `.3mf`, `.3ds` sau `.wrl` (și `.wrz`, comprimat). Un `.dxf` se deschide întâi ca vectori; dacă are fețe 3D (`3DFACE`, polilinii
+  polyface sau mesh), fereastra vectorilor are **Deschide ca model 3D**, iar unitatea vine din fișier, dacă o scrie. Fereastra **Model 3D** are, în stânga:
 - **Unitatea fișierului**: mm (implicit), inch, cm sau m. STL-ul, OBJ-ul și 3DS-ul nu își spun unitatea, iar VRML-ul spune metri, dar e scris des în milimetri: alege-o după programul
   care l-a scris. Alegerea se ține minte până reîncarci pagina. Un 3MF își scrie unitatea: modelul se citește în mm, iar
   alegerea e oprită;

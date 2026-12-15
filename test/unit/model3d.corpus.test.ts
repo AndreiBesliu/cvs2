@@ -17,7 +17,7 @@ import { campConservativ } from '../../src/model3d/camp.ts';
 const DOSAR = new URL('../fixtures/model3d/', import.meta.url);
 type Caz = { asezare: Asezare3D; marime: [number, number, number]; puncte: Array<[number, number, number]> };
 type Fisier = {
-  nume: string; fel: 'binar' | 'ascii' | 'obj' | '3mf' | '3ds' | 'vrml'; triunghiuri: number; scoase: number; amprenta: string; sarite?: number; unitate?: string;
+  nume: string; fel: 'binar' | 'ascii' | 'obj' | '3mf' | '3ds' | 'vrml' | 'dxf'; triunghiuri: number; scoase: number; amprenta: string; sarite?: number; unitate?: string;
   hartie: { cutie: [[number, number, number], [number, number, number]] }; cazuri: Caz[];
 };
 const ASTEPTAT = JSON.parse(readFileSync(new URL('asteptat.json', DOSAR), 'utf8')) as { fisiere: Fisier[]; refuzate: Array<{ nume: string; motiv: string }> };
@@ -35,7 +35,7 @@ test('corpusul: fiecare fișier din dosar e în asteptat.json, și invers', () =
   assert.ok(ASTEPTAT.fisiere.length >= 8 && ASTEPTAT.refuzate.length >= 4);
 });
 
-test('corpusul (STL, OBJ, 3MF, 3DS, VRML): felul, triunghiurile, cele scoase și sărite, unitatea, amprenta și cutia de pe hârtie', async () => {
+test('corpusul (STL, OBJ, 3MF, 3DS, VRML, DXF 3D): felul, triunghiurile, cele scoase și sărite, unitatea, amprenta și cutia de pe hârtie', async () => {
   let scoase = 0;
   for (const f of ASTEPTAT.fisiere) {
     const r = await citeste(f.nume);
@@ -54,7 +54,8 @@ test('corpusul (STL, OBJ, 3MF, 3DS, VRML): felul, triunghiurile, cele scoase și
   }
   assert.equal(scoase, 4, 'corpusul are și triunghiuri de scos');
   assert.ok(ASTEPTAT.fisiere.filter((f) => f.fel === 'obj').length >= 3 && ASTEPTAT.fisiere.filter((f) => f.fel === '3mf').length >= 3
-    && ASTEPTAT.fisiere.filter((f) => f.fel === '3ds').length >= 2 && ASTEPTAT.fisiere.filter((f) => f.fel === 'vrml').length >= 2);
+    && ASTEPTAT.fisiere.filter((f) => f.fel === '3ds').length >= 2 && ASTEPTAT.fisiere.filter((f) => f.fel === 'vrml').length >= 2
+    && ASTEPTAT.fisiere.filter((f) => f.fel === 'dxf').length >= 3);
 });
 
 test('corpusul: fișierele refuzate, fiecare cu motivul lui', async () => {

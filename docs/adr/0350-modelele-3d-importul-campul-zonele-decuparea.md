@@ -763,6 +763,28 @@ parcurs cu matricea curentă.
   refuzurile, plafoanele, gzip-ul, ușa aplicației), corpusul (`cub.wrl`, `tetra.wrz`, patru refuzate). Otrăvurile
   `test/otravuri/20.1i-2.py`: 19 / 19 (două verificări dublate, scoase), martorul scapă.
 
+## Implementarea (20.1↑i-3): DXF 3D
+
+Gata pe 15.12.2026, după VRML, pe același cuvânt; cu el, formatele vechi din prag sunt toate citite. Cititorul e
+`src/model3d/dxf3d.ts` (`citesteDxf3d`, pur, în workerul modelului; nu folosește cititorul DXF al vectorilor, regula
+`model3d-doar-model-geom`): perechile cod / valoare, din secțiunea ENTITIES.
+- **Ce se citește:** `3DFACE` (al patrulea colț egal cu al treilea face un triunghi, altfel două); `POLYLINE` polyface
+  (steagul 64: vârfurile 128 + 64, fețele 128, indicii 71–74 de la 1, negativi pentru o muchie ascunsă); `POLYLINE` mesh
+  (steagul 16: M × N vârfuri, închise cu steagurile 1 și 32; punctele de control ale unei suprafețe netezite se sar).
+- **Ce se sare, numărat:** `MESH`, solidele, suprafețele și blocurile inserate (`INSERT`, nedesfăcute în această felie);
+  liniile, arcele și textul se ignoră.
+- **Unitatea:** din `$INSUNITS` (țol, picior, mm, cm, m), aplicată înaintea rotunjirii la Float32, ca la 3MF; fără ea, aleasă
+  în fereastră.
+- **Drumul în aplicație:** un `.dxf` se deschide tot ca vectori (ADR 0101); când cititorul vectorilor a sărit entități 3D,
+  fereastra lui are **Deschide ca model 3D**, care trece fișierul în fereastra „Model 3D” (alegerea „Vectori” îl întoarce).
+  Alegerea liniei, cu recomandarea aplicată: nu ghicim după conținut, omul alege.
+- **Refuzurile, cu motiv (`format-dxf`):** un DXF binar, un rând care nu e o pereche cod / valoare, o polilinie fără `SEQEND`,
+  o față spre un vârf care nu există, un mesh fără M × N vârfuri, un număr stricat; fără fețe → `fara-triunghiuri`.
+- **Martorul** (corpusul Python): `ezdxf` recitește fișierele (fețele, polyface, mesh, unitatea); cubul polyface are aceeași
+  amprentă ca în STL, OBJ, 3MF, 3DS și VRML.
+- **Probele:** `model3d.dxf3d.test.ts`, corpusul (trei DXF, trei refuzate), proba din browser (`model3d.formate.spec.ts`:
+  butonul, unitatea din fișier, importul). Otrăvurile `test/otravuri/20.1i-3.py`.
+
 ## Renumerotarea pe v44 (15.12.2026)
 
 La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.

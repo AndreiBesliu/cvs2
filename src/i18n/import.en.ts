@@ -109,6 +109,7 @@ export const enImport = {
   'import.dxf.sarit-hasura': { one: '{n} hatch or fill skipped (its outline comes in only if it is drawn separately)', other: '{n} hatches or fills skipped (their outlines come in only if drawn separately)' },
   'import.dxf.sarit-cota': { one: '{n} dimension or leader skipped', other: '{n} dimensions or leaders skipped' },
   'import.dxf.sarit-punct': { one: '{n} point skipped', other: '{n} points skipped' },
+  'import.dxf.model3d': 'Open as a 3D model',
   'import.dxf.sarit-3d': { one: '{n} 3D entity (faces, solids, meshes) skipped', other: '{n} 3D entities (faces, solids, meshes) skipped' },
   'import.dxf.sarit-imagine': { one: '{n} image or embedded object skipped', other: '{n} images or embedded objects skipped' },
   'import.dxf.sarit-altele': { one: '{n} entity of another kind (for example an infinite line) skipped', other: '{n} entities of other kinds (for example infinite lines) skipped' },
@@ -470,6 +471,7 @@ export const enImport = {
   'import.model.fel.3mf': '3MF',
   'import.model.fel.3ds': '3DS',
   'import.model.fel.vrml': 'VRML',
+  'import.model.fel.dxf': 'DXF',
   'import.model.sarite': {
     one: '{n} element without a surface (a line, a point or a support) was skipped.',
     other: '{n} elements without a surface (lines, points or supports) were skipped.',
@@ -510,6 +512,7 @@ export const enImport = {
   'import.model.refuz.format': 'The file is not an STL: neither binary (the size does not match the header) nor text (with whole triangles).',
   'import.model.refuz.format-obj': 'The file is not a readable OBJ: a face points to a vertex that does not exist, or a vertex has fewer than three numbers or a broken one.',
   'import.model.refuz.format-3ds': 'The file is not a readable 3DS: a chunk is longer than its place or the file is cut short, or a face points to a vertex that does not exist.',
+  'import.model.refuz.format-dxf': 'The file is not a readable 3D DXF: it is a binary DXF, a line is not a code / value pair, a polyline does not end with SEQEND, a face points to a vertex that does not exist, or a mesh does not have M × N vertices.',
   'import.model.refuz.format-vrml': 'The file is not a readable VRML 2.0: the “#VRML V2.0” header is missing (VRML 1.0 is not read), a brace or bracket is not closed, a `USE` names something never defined, a face points to a point that does not exist, or the file has `PROTO`.',
   'import.model.refuz.format-3mf': 'The file is not a readable 3MF: the archive is broken or has no model part, or the model has a DTD, a broken number, a face that points to a vertex that does not exist, or a part from a file of the archive that is missing or uses a different unit than the model.',
   'import.model.refuz.prea-mare': 'The model has {n} triangles: the application reads at most 5,000,000 (and 300 MB). Simplify the mesh in the program that wrote it.',

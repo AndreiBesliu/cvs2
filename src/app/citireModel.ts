@@ -10,10 +10,11 @@ import { caleParte, citeste3mf } from '../model3d/trimf.ts';
 import { citesteObj } from '../model3d/obj.ts';
 import { citeste3ds } from '../model3d/model3ds.ts';
 import { citesteVrml } from '../model3d/vrml.ts';
+import { citesteDxf3d } from '../model3d/dxf3d.ts';
 import { OCTETI_MAXIMI } from '../model3d/retea.ts';
 import { citesteStl, type ModelCitit, type MotivStl } from '../model3d/stl.ts';
 
-export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml';
+export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml' | 'dxf';
 
 /**
  * Formatul unui model: după antet (o arhivă ZIP e un 3MF; un STL binar, după mărime; „solid” la început, un STL text), apoi
@@ -21,9 +22,10 @@ export type FormatModel = 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml';
  * extensie, după tipul MIME, rămâne al apelantului (`esteModel`).
  */
 export function formatModel(nume: string, octeti?: Uint8Array): FormatModel | null {
-  const m = /\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml)$/i.exec(nume), e = m?.[1]!.toLowerCase();
+  const m = /\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml|dxf)$/i.exec(nume), e = m?.[1]!.toLowerCase();
   const dupaNume = e === undefined ? null : e === 'wrl' || e === 'wrz' || e === 'vrml' ? 'vrml' : e as FormatModel;
-  if (dupaNume === 'cvd' || !octeti) return dupaNume;
+  // Un `.cvd` și un `.dxf` rămân după nume: un DXF ajunge aici doar ales ca model din fereastra vectorilor (felia 20.1↑i-3).
+  if (dupaNume === 'cvd' || dupaNume === 'dxf' || !octeti) return dupaNume;
   const o = octeti;
   if (o.length >= 84 && 84 + 50 * new DataView(o.buffer, o.byteOffset, o.byteLength).getUint32(80, true) === o.length) return 'stl';
   if (o[0] === 0x50 && o[1] === 0x4b && o[2] === 0x03 && o[3] === 0x04) return '3mf';
@@ -108,11 +110,11 @@ export async function cerereCitire(nume: string, octeti: Uint8Array): Promise<Ce
  * numărul triunghiurilor, când cititorul îl știe (un STL binar), și fără, când nu-l știe (felia 20.1↑e-2).
  */
 export function cheieRefuzCitire(format: FormatModel, motiv: MotivStl, triunghiuri?: number):
-  | 'import.model.refuz.format' | 'import.model.refuz.format-obj' | 'import.model.refuz.format-3mf' | 'import.model.refuz.format-3ds' | 'import.model.refuz.format-vrml' | 'import.model.refuz.prea-mare'
+  | 'import.model.refuz.format' | 'import.model.refuz.format-obj' | 'import.model.refuz.format-3mf' | 'import.model.refuz.format-3ds' | 'import.model.refuz.format-vrml' | 'import.model.refuz.format-dxf' | 'import.model.refuz.prea-mare'
   | 'import.model.refuz.prea-mare-fisier' | 'import.model.refuz.fara-triunghiuri' {
   if (motiv === 'prea-mare') return triunghiuri === undefined ? 'import.model.refuz.prea-mare-fisier' : 'import.model.refuz.prea-mare';
   if (motiv === 'fara-triunghiuri') return 'import.model.refuz.fara-triunghiuri';
-  return format === 'vrml' ? 'import.model.refuz.format-vrml' : format === '3ds' ? 'import.model.refuz.format-3ds' : format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';
+  return format === 'dxf' ? 'import.model.refuz.format-dxf' : format === 'vrml' ? 'import.model.refuz.format-vrml' : format === '3ds' ? 'import.model.refuz.format-3ds' : format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';
 }
 
 /** Un fișier citit pe drumul aplicației, fără worker (probele corpusului). */
@@ -120,6 +122,7 @@ export async function citesteFisierModel(format: Exclude<FormatModel, 'cvd'>, oc
   if (format === 'stl') return citesteStl(octeti);
   if (format === 'obj') return citesteObj(octeti);
   if (format === '3ds') return citeste3ds(octeti);
+  if (format === 'dxf') return citesteDxf3d(octeti);
   if (format === 'vrml') { const d = await desfaGzip(octeti); return 'refuz' in d ? { ok: false, motiv: d.refuz } : citesteVrml(d.octeti); }
   const p = await parteModel3mf(octeti);
   return p.ok ? citeste3mf(p.model, {}, p.parti, p.cale) : { ok: false, motiv: p.motiv };

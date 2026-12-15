@@ -223,3 +223,7 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
     textele `fel` și `refuz.format-*` în ambele limbi, `sfat` și unitatea, manualul și corpusul (`ALTE`, `REFUZATE`).
 - 15.12: **20.1↑i-2 gata pe `wip/20.1-formate`**: importul VRML 2.0 (și `.wrz`, gzip), cu corpusul și martorul Python propriu;
   totalul +1,9 kB. **De ținut minte:** VRML spune metri, dar CAD-ul scrie mm: unitatea rămâne aleasă în fereastră.
+- 15.12: **20.1↑i-3 gata pe `wip/20.1-formate`**: importul DXF 3D, cu „Deschide ca model 3D” în fereastra vectorilor; martorul
+  corpusului e `ezdxf` (în venv-ul oracolelor: `pip install -r test/oracles-py/requirements.txt`). Totalul +1,1 kB. Urmează
+  „Fă relief din model”.
+  - **De ținut minte:** un text schimbat al ferestrei „Model 3D” (sfatul unității) e cerut întreg de `model3d.formate.spec.ts`.

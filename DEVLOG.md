@@ -22189,3 +22189,14 @@ cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”,
   `.vrml`); `desfaGzip` în `src/app/citireModel.ts`.
 - Corpusul Python: `cub.wrl`, `tetra.wrz`, patru refuzate, cu un al doilea cititor scris din specificație.
 - Mărimea: totalul 1 185,5 → 1 187,4 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: importul DXF 3D, felia 20.1↑i-3 (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale din 15.12 (cititoarele în ordine: 3DS, VRML, DXF 3D). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/dxf3d.ts` (`citesteDxf3d`), legat în workerul modelului; „Deschide ca model 3D” în fereastra vectorilor a unui
+  DXF cu fețe 3D sărite (`src/ui/DialogImport.tsx`, `src/app/ImportConectat.tsx`).
+- Corpusul Python: `cub.dxf`, `tetraedru.dxf`, `plasa.dxf`, trei refuzate; martorul, `ezdxf`.
+- Proba e2e a ferestrei model, adusă la textul nou al unității (schimbat în 20.1↑i-1 și 20.1↑i-2).
+- Mărimea: totalul 1 187,4 → 1 188,5 / 1 200 kB; pornirea neschimbată (117,2).
