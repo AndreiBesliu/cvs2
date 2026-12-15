@@ -178,6 +178,20 @@ def ifs_vrml(varfuri, fete):
     return f'IndexedFaceSet {{ coord Coordinate {{ point [ {pts} ] }} coordIndex [ {idx} ] }}'
 
 
+def gzip_stocat(date):
+    """Un gzip cu blocuri deflate necomprimate (tipul 00): aceiași octeți oriunde, fără să depindă de versiunea lui zlib."""
+    import zlib
+    corp, k = b'', 0
+    while True:
+        bucata = date[k:k + 65535]
+        k += len(bucata)
+        ultim = k >= len(date)
+        corp += bytes([1 if ultim else 0]) + struct.pack('<HH', len(bucata), len(bucata) ^ 0xffff) + bucata
+        if ultim:
+            break
+    return b'\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff' + corp + struct.pack('<II', zlib.crc32(date), len(date) & 0xffffffff)
+
+
 def jetoane_vrml(text):
     text = re.sub(r'"(?:[^"\\]|\\.)*"', ' "" ', text)
     text = re.sub(r'#[^\n\r]*', ' ', text)
@@ -670,10 +684,10 @@ P_CUB_CENTRAT = [(x - 5.0, y - 5.0, z - 5.0) for x, y, z in P_CUB]
 CUB_WRL = ('#VRML V2.0 utf8\n# cubul corpusului, centrat, mutat înapoi\nViewpoint { position 0 0 40 description "fata" }\n'
            'Transform { translation 5 5 5 children [\n  Shape { appearance Appearance { material Material { diffuseColor 0.8 0.6 0.4 } }\n'
            f'    geometry {ifs_vrml(P_CUB_CENTRAT, FETE_CUB)} }}\n  Shape {{ geometry Box {{ size 1 1 1 }} }}\n] }}\n').encode()
-TETRA_WRZ = gzip.compress(('#VRML V2.0 utf8\n'
+TETRA_WRZ = gzip_stocat(('#VRML V2.0 utf8\n'
                            'Transform { translation 10 20 30 rotation 0 0 1 1.5707963267948966 scale 2 2 2\n'
                            f'  children DEF T Shape {{ geometry {ifs_vrml(P_TETRA, FETE_TETRA)} }} }}\n'
-                           'Transform { translation 100 0 0 children [ USE T ] }\n').encode(), mtime=0)
+                           'Transform { translation 100 0 0 children [ USE T ] }\n').encode())
 # Pe hârtie: (x, y, z) → (10 − 2y, 20 + 2x, 30 + 2z), apoi tetraedrul mutat cu (100, 0, 0).
 T_TETRA_WRZ = [tuple(c for p in tr for c in p) for tr in
                [[(10.0 - 2 * v[1], 20.0 + 2 * v[0], 30.0 + 2 * v[2]) for v in (P_TETRA[a], P_TETRA[b], P_TETRA[c])] for a, b, c in FETE_TETRA]] \
