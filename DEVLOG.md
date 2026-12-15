@@ -22337,3 +22337,17 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
   e 47), corpusul de aur cu v46.
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia reliefului: predarea către linia „3D” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12, ~19:25 (decizia owner-ului: liniile reliefului, „3D din modele” și frezelor
+se unesc într-o singură linie, „3D”, lucrată de sesiunea principală): „Nu porni nimic nou. […] Comite și împinge tot ce ai
+local […]. Adu la zi `docs/linii/relief.md`, într-un commit doar de documente […]. Răspunde-mi cu predarea”.
+**Started:** 15.12, 21:25, pe `wip/18.1-relief` (din `main` `c55ba093`).
+
+- `docs/linii/relief.md`: secțiunea „Predarea”, cu întrebările deschise la owner (plafonul de 12 M, lumina litofaniei,
+  eticheta degroșării, podeaua pe planșă, plăcile 18 și 19), ce ar ține minte linia despre câmpul `conservativ` pe strat
+  (v47), convențiile straturilor și capcanele care s-au repetat; rândul liniei din `docs/linii/README.md`.
+- Nimic necomis: toate ramurile liniei erau deja în `main`. Doar documente.
+
+**Completed:** 15.12, 21:30.
