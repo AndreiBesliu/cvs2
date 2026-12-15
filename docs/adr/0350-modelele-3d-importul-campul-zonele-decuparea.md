@@ -820,7 +820,7 @@ owner pe 12.12). Fără schemă nouă, fără mașină: rândul din prag „Reli
 - **Probele:** `relief.dinGrila.test.ts` (valorile prin dale, cu pragul; golurile; refuzurile), `model3d.inRelief.test.ts`,
   `model3d.relief.spec.ts`
   (treptele: relieful 800 × 800 la 0,05, stratul în document și în baza reliefurilor, înălțimile 3…12 mm în panou, Ctrl+Z;
-  rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`: REZ, martorul scapă.
+  rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`: 13 / 13, martorul scapă.
 - **Mărimea:** totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
 
 ## Renumerotarea pe v44 (15.12.2026)
