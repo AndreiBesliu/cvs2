@@ -309,10 +309,11 @@ export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc
 
 /**
  * Freza și adâncimea din document, pe rândul listei. Cu podeaua la planul zero (felia 19.1↑l-2), adâncimea e doar marginea de
- * jos: rândul spune „până la planul zero”, nu un număr pe care programul nu-l taie.
+ * jos: rândul spune „până la planul zero, cel mult la … mm” (felia 19.1↑l-3: podeaua se oprește la adâncime dacă relieful coboară
+ * mai jos), nu un număr de treceri pe care programul nu le taie.
  */
 function metaDocument(fin: FinisareExport, f: (x: number) => string): string {
-  const jos = fin.podeaPlanZero ? t('export.finisare.plan-zero') : t('export.finisare.mm', { mm: f(fin.adancime) });
+  const jos = t(fin.podeaPlanZero ? 'export.finisare.plan-zero' : 'export.finisare.mm', { mm: f(fin.adancime) });
   return `T${fin.scula.numar} Ø${f(fin.scula.diametru)} ${formaFinisareText(fin.scula, f)} · ${jos}`;
 }
 
@@ -321,6 +322,6 @@ function metaRand(r: RandRelief, f: (x: number) => string): string {
   const nr = (s: string): string => ((x) => (x === null ? '—' : f(x)))(citesteNumar(s));
   const forma = r.fel === 'degrosare' || r.formaScula === 'plata' ? t('export.finisare.forma.plata') : r.formaScula === 'bila' ? t('export.finisare.forma.bila')
     : r.formaScula === 'toroidala' ? t('export.finisare.forma.toroidala', { r: nr(r.razaColt) }) : t('export.finisare.forma.v', { u: nr(r.unghiV) });
-  const jos = r.podea === 'plan' ? t('export.finisare.plan-zero') : t('export.finisare.mm', { mm: nr(r.adancime) });
+  const jos = t(r.podea === 'plan' ? 'export.finisare.plan-zero' : 'export.finisare.mm', { mm: nr(r.adancime) });
   return `T${nr(r.numarScula)} Ø${nr(r.diametruScula)} ${forma} · ${jos}`;
 }

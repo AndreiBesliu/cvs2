@@ -103,13 +103,13 @@ test('podeaua la planul zero (rolul „Relief 3D”): desenul și rândul nu dau
     const d = desen(fisa, 'podea');
     await expect(d.locator('[data-podea="plan-zero"]')).toHaveCount(1);
     await expect(d.locator('[data-fund]')).toHaveCount(0);
-    await expect(d).toContainText('până la planul zero');
+    // Podeaua se oprește la adâncime dacă relieful coboară mai jos (felia 19.1↑l-3): „cel mult la adâncime”.
+    await expect(d).toContainText('până la planul zero, cel mult la adâncime');
     await expect(d).not.toContainText(/treceri, la câte/u);
     // Cota adâncimii rămâne (marginea de jos), ca și cea a pasului.
     await expect(d.locator('[data-cota="relief-adancime"]')).toContainText(`${adancime} mm`);
     await expect(d.locator('[data-cota="relief-pas"]')).toHaveCount(1);
-    await expect(rand.locator('[data-parte="meta"]')).toContainText('până la planul zero');
-    await expect(rand.locator('[data-parte="meta"]')).not.toContainText(`${adancime} mm`);
+    await expect(rand.locator('[data-parte="meta"]')).toContainText(`până la planul zero, cel mult la ${adancime} mm`);
   }
   // La adâncime: trecerile și milimetrii, pe amândouă (podeaua se scrie și pe perechea rândului).
   await randFin.locator('[data-nav]').click();

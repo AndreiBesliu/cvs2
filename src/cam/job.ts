@@ -895,9 +895,12 @@ export function programDinDocument(
       if (!r.ok) return r.motiv;
       monteaza(f.operatie.scula);
       const id = f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`;
-      // Rotunjite la 1e-4 ca să încapă în linia postului: podeaua la planul zero (felia 19.1↑l) e socotită din dale, cu multe
-      // zecimale. Doar comentariul; mișcările rămân aceleași.
-      const pasL = Math.round(r.pasLateral * 1e4) / 1e4, ad = Math.round(r.adancime * 1e4) / 1e4;
+      const pasL = Math.round(r.pasLateral * 1e4) / 1e4;
+      // Cu podeaua la planul zero (felia 19.1↑l), podeaua e socotită din dale, cu multe zecimale: eticheta o scrie rotunjită la
+      // 1e-4, ca pasul lateral, deci cât una scrisă de om. Fără câmp, adâncimea scrisă, neatinsă (felia 19.1↑l-3): programul de
+      // până acum, octet cu octet. Doar comentariul; mișcările rămân aceleași.
+      const laPlanZero = (f.operatie.tip === 'degrosare' ? f.operatie.degrosare : f.operatie.finisare)?.podea === 'plan-zero';
+      const ad = laPlanZero ? Math.round(r.adancime * 1e4) / 1e4 : f.operatie.adancime;
       miscari.push({
         tip: 'eticheta',
         text: f.operatie.tip === 'degrosare'

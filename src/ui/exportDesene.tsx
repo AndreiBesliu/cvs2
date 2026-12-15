@@ -1015,7 +1015,8 @@ export function DesenMargineRelief({ c, margine, z, planZero }: {
  *
  * Cu podeaua la planul zero (`planZero`, felia 19.1↑l-2, ADR 0327): podeaua e cel mai jos punct al reliefului, socotit la export
  * din dale, deci fereastra nu-l știe ca număr. Desenul o arată la fundul modelului, cu adâncimea ca margine de jos, fără număr de
- * treceri (altfel ar spune ce nu taie programul, ADR 0291).
+ * treceri (altfel ar spune ce nu taie programul, ADR 0291). Un relief mai adânc decât adâncimea se oprește la ea: textul spune
+ * „cel mult la adâncime”; pasul stă pe cota lui (felia 19.1↑l-3).
  */
 export function DesenPodeaRelief({ c, adancime, pas, treceri, planZero = false }: {
   c: DesenComun; adancime: number | null; pas: number | null; treceri: { readonly funduri: readonly number[]; readonly n: number; readonly podea: number };
@@ -1038,7 +1039,7 @@ export function DesenPodeaRelief({ c, adancime, pas, treceri, planZero = false }
         <path className="cs" d={`M30 ${yj}H244`} />
         <Cota pentru="relief-pas" c={c} x1={24} y1={yf} x2={24} y2={r(yf + Math.min(pas * k, yp - yf))} text={c.f(pas)} tx={19} ty={yf + 12} anc="end" />
         <Cota pentru="relief-adancime" c={c} x1={250} y1={yf} x2={250} y2={yj} text={`${c.f(adancime)} mm`} tx={246} ty={yj + 12} anc="end" />
-        <Jos>{t('export.desen.relief.treceri.plan-zero', { mm: c.f(pas) })}</Jos>
+        <Jos>{t('export.desen.relief.treceri.plan-zero')}</Jos>
       </Desen>
     );
   }

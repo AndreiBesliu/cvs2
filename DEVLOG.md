@@ -21488,3 +21488,22 @@ următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-
   `main` și pe test. Liniile tăierii și aranjamentelor, anunțate.
 - **249:** 28.1↑s–u în `main` (`b1dc8904`), cu completul verde; publicarea, pornită.
 
+## 2026-12-15 — Linia reliefului: 19.1↑l-3, recenzia lui 19.1↑l-2 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12, recenzia lui #202: „Rămân trei lucruri de făcut înainte de unire. Primul e obligatoriu:
+1. `job.ts:900` rotunjește oricum, nu doar cu `podea: 'plan-zero'`. […] 2. Eticheta degroșării tot iese din cele 70 de
+caractere. […] Fie o etichetă mai scurtă, fie proba pe degroșare. […] 3. Desenul de la planul zero […] Textul corect: „până la
+planul zero, cel mult la adâncime”. Le faci peste #202, cu proba întâi, apoi renumerotezi la v45 după ce v43 și v44 sunt în
+`main`.” **Started:** 15.12, 09:00. **Completed:** 15.12, 10:10.
+
+- **1:** eticheta rotunjește adâncimea doar cu podeaua la planul zero; fără câmp, adâncimea scrisă de om, deci octeții de pe
+  `main`. Proba întâi (0.79375, pe degroșare și finisare, id-ul `e1/e1`), roșie pe codul lui 19.1↑l-2.
+- **2:** eticheta degroșării se taie și pe `main` (fișierul de aur al plăcii 19: „pasul lateral 2.5” fără „mm”), deci nu e a
+  podelei. Am ales proba pe degroșare, nu o etichetă mai scurtă: una scurtă doar la planul zero ar strica proba că podeaua la
+  planul zero dă fișierele de aur octet cu octet, iar una pentru toate documentele ar schimba toate programele cu degroșare.
+  ADR 0327 se îndreaptă.
+- **3:** „până la planul zero, cel mult la adâncime” pe desen (pasul, pe cota lui: textul întreg n-ar fi încăput) și „…, cel
+  mult la A mm” pe rândul din listă, în ambele limbi; `export.privire.spec.ts`, verde.
+- **Otrăvurile:** `19.1l-3.py`, 6 / 6, martorul a scăpat; patru ancore din `19.1l-2.py`, mutate pe codul nou și prinse.
+- **Rămas:** otrava B08 din `4.A.py` (ancora veche din `bazinCam.ts`, schimbată de 18.1↑h-18) se mută odată cu aducerea lui
+  `main` pentru v45: pe ramură, `bazinCam.ts` e încă cel de dinainte de h-18.

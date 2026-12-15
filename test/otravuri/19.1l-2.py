@@ -14,20 +14,21 @@ def o(id, fis, vechi, nou, set, ce):
 JOB = 'src/cam/job.ts'
 FF = 'src/ui/FisaFinisare.tsx'
 ED = 'src/ui/exportDesene.tsx'
-AD = "      const pasL = Math.round(r.pasLateral * 1e4) / 1e4, ad = Math.round(r.adancime * 1e4) / 1e4;"
+# Ancorele P01, P02, P05 și P06 mutate pe codul din 19.1↑l-3 (rotunjirea doar la planul zero; rândul cu adâncimea).
+AD = "      const ad = laPlanZero ? Math.round(r.adancime * 1e4) / 1e4 : f.operatie.adancime;"
 
 o('P00', JOB, AD, AD + ' // martor', 'eticheta', 'martorul (trebuie să scape)')
-o('P01', JOB, AD, "      const pasL = Math.round(r.pasLateral * 1e4) / 1e4, ad = r.adancime;", 'eticheta',
+o('P01', JOB, AD, "      const ad = laPlanZero ? r.adancime : f.operatie.adancime;", 'eticheta',
   'podeaua socotită, nerotunjită în etichetă (ca înainte de felie)')
-o('P02', JOB, AD, "      const pasL = Math.round(r.pasLateral * 1e4) / 1e4, ad = Math.round(r.adancime * 1e3) / 1e3;", 'eticheta',
+o('P02', JOB, AD, "      const ad = laPlanZero ? Math.round(r.adancime * 1e3) / 1e3 : f.operatie.adancime;", 'eticheta',
   'podeaua rotunjită la 1e-3, nu ca pasul lateral')
 o('P03', FF, "          planZero={r.podea === 'plan'} />;", "          planZero={false} />;", 'e2e',
   'desenul nu mai știe de podeaua la planul zero (ca înainte de felie)')
 o('P04', ED, "  if (planZero) {", "  if (planZero && adancime < 0) {", 'e2e', 'desenul planului zero nu se mai arată')
-o('P05', FF, "  const jos = fin.podeaPlanZero ? t('export.finisare.plan-zero')", "  const jos = false ? t('export.finisare.plan-zero')", 'e2e',
+o('P05', FF, "  const jos = t(fin.podeaPlanZero ? 'export.finisare.plan-zero'", "  const jos = t(false ? 'export.finisare.plan-zero'", 'e2e',
   'rândul documentului scrie adâncimea și cu podeaua la planul zero (practic echivalentă: fereastra dă fiecărui rând valorile lui, '
   '`paramRelief`, de la deschidere, deci `metaDocument` rămâne doar rezerva unui rând fără ele; scapă)')
-o('P06', FF, "  const jos = r.podea === 'plan' ? t('export.finisare.plan-zero')", "  const jos = r.podea !== undefined ? t('export.finisare.plan-zero')", 'e2e',
+o('P06', FF, "  const jos = t(r.podea === 'plan' ? 'export.finisare.plan-zero'", "  const jos = t(r.podea !== undefined ? 'export.finisare.plan-zero'", 'e2e',
   'rândul scris în fereastră spune „până la planul zero” și la adâncime')
 
 SETURI = {

@@ -205,3 +205,66 @@ test('eticheta programului scrie podeaua socotită rotunjită ca pasul lateral (
   assert.ok(linii.length > 0);
   for (const l of linii) assert.ok(l.endsWith('mm)'), `comentariul întreg: ${l}`);
 });
+
+/** Relieful jumătate la 0, jumătate la π (20 × 20 de celule de 0,5 mm), degroșat și finisat, cu id-urile din recenzie (`e1/e1`). */
+async function docEtichete(adancime: number, podea: boolean): Promise<{ doc: Document; resurse: ResurseRelief }> {
+  const g = new Float64Array(400);
+  for (let i = 0; i < 400; i++) g[i] = i % 20 < 10 ? 0 : Math.PI;
+  const s = await stratDinGrila(g, 20, 20);
+  const resurse = { [s.amprenta]: { text: s.text, octeti: Object.fromEntries(s.octeti) } } as ResurseRelief;
+  const comun = { noduri: ['e1'], latura: 'pe-linie', sens: 'urcare', adancime, pas: 2.5, urechi: null, rampa: null, intrari: null, colturi: null };
+  const pz = podea ? { podea: 'plan-zero' } : {};
+  const u = incarca({
+    schema: 43, rev: 0,
+    piese: [{
+      id: 'p', radacina: { tip: 'element', id: 'e1', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, forma: { tip: 'relief', nx: 20, ny: 20, celula: 0.5, straturi: [{ id: 's1', mod: 'aduna', vizibil: true, dale: s.amprenta }] } },
+      operatii: [
+        { id: 'd', tip: 'degrosare', scula: { numar: 1, nume: 'freza plata', diametru: 6 }, pasLateral: 2.4, degrosare: { adaos: 0.5, unghi: 0, margine: 'trece', ...pz }, ...comun },
+        { id: 'f', tip: 'finisare', scula: { numar: 2, nume: 'freza bila', diametru: 4, forma: { tip: 'bila' } }, pasLateral: 0.5, finisare: { unghi: 0, margine: 'trece', ...pz }, ...comun },
+      ],
+    }],
+    foi: [{ id: 'f1', stoc: { latime: 100, inaltime: 100, grosime: 18 }, instante: [{ id: 'e1', piesa: 'p', x: 20, y: 20, rotire: 0 }] }],
+  });
+  if (!u.ok) assert.fail(u.motiv);
+  return { doc: u.doc, resurse };
+}
+
+/** Etichetele reliefului din program și comentariile lor din fișier, în ordine. */
+async function etichete(doc: Document, resurse: ResurseRelief): Promise<{ text: string[]; linii: string[] }> {
+  const r = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, resurse);
+  if (!r.ok) assert.fail(r.motiv);
+  const text = r.program.miscari.flatMap((m) => (m.tip === 'eticheta' && /reliefului/u.test(m.text) ? [m.text] : []));
+  const ex = await calculeazaExportul(doc, PARAMETRI, resurse);
+  if (!ex.ok) assert.fail(ex.motiv);
+  const linii = ex.fisiere.flatMap((f) => new TextDecoder().decode(f.octeti).split('\n')).filter((l) => /^\(.*reliefului/u.test(l));
+  return { text, linii };
+}
+
+test('fără câmpul podelei, eticheta scrie adâncimea din document neatinsă (0.79375, nu 0.7938): programul de până acum, octet cu octet', async () => {
+  // Felia 19.1↑l-3 (recenzia lui 19.1↑l-2): rotunjirea etichetei e doar pentru podeaua socotită la planul zero. Fără câmp,
+  // eticheta e cea de pe `main` (adâncimea scrisă de om, `${o.adancime}`), deci și octeții și amprenta fișierului.
+  const { doc, resurse } = await docEtichete(0.79375, false);
+  const { text } = await etichete(doc, resurse);
+  assert.equal(text.length, 2, text.join(' | '));
+  assert.match(text[0]!, /^e1\/e1: degroșarea reliefului, 0\.79375 mm, adaosul 0\.5 mm, pasul lateral \d+(?:\.\d+)? mm$/u);
+  assert.match(text[1]!, /^e1\/e1: finisarea reliefului, 0\.79375 mm, pasul lateral \d+(?:\.\d+)? mm$/u);
+});
+
+test('cu podeaua la planul zero, comentariul degroșării e cel al podelei scrise de mână (rotunjită la 1e-4); al finisării, întreg', async () => {
+  // Felia 19.1↑l-3 (recenzia lui 19.1↑l-2): eticheta degroșării, cu id-ul e1/e1, trece de cele 68 de caractere ale comentariului
+  // și cu podeaua scrisă de om (pe `main`, ca în fișierul de aur al plăcii 19: „pasul lateral 2.5” fără „mm”), deci tăierea ei nu
+  // vine din podeaua la planul zero. Proba: cu podeaua socotită, comentariul degroșării e octet cu octet cel al aceluiași
+  // document fără câmp, cu podeaua scrisă la valoarea rotunjită; cel al finisării încape întreg.
+  const plan = await docEtichete(10, true);
+  const { text, linii } = await etichete(plan.doc, plan.resurse);
+  assert.equal(text.length, 2, text.join(' | '));
+  const m = /^e1\/e1: degroșarea reliefului, (\d+\.\d+) mm, adaosul 0\.5 mm, pasul lateral \d+(?:\.\d+)? mm$/u.exec(text[0]!);
+  assert.ok(m, text[0] ?? '');
+  assert.match(text[1]!, /^e1\/e1: finisarea reliefului, \d+\.\d+ mm, pasul lateral \d+(?:\.\d+)? mm$/u);
+  assert.equal(Number(m[1]), Math.round(Math.PI * 1e4) / 1e4, 'podeaua socotită: cel mai jos punct, π sub vârf, rotunjit');
+  const scrisa = await docEtichete(Number(m[1]), false);
+  const deMana = await etichete(scrisa.doc, scrisa.resurse);
+  assert.equal(linii.length, 2, linii.join(' | '));
+  assert.equal(linii[0], deMana.linii[0], 'comentariul degroșării, ca la podeaua scrisă de mână');
+  assert.equal(linii[1]!.length, text[1]!.length + 2, `comentariul finisării, tăiat: ${linii[1]}`);
+});

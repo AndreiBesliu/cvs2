@@ -111,6 +111,31 @@ Recenzia (un recenzent separat, doar citire, pe `cc73668e4`) n-a găsit nicio gr
   `relief.podea.program.test.ts` (eticheta, pe un relief cu podeaua socotită π, cu comentariul întreg în fișier). Otrăvurile:
   `test/otravuri/19.1l-2.py`.
 
+## Recenzia lui 19.1↑l-2, reparată în felia 19.1↑l-3 (15.12.2026)
+
+Recenzia (un recenzent separat, pe `555a597f`) a găsit reparațiile lui 19.1↑l-2 corecte pentru ce vede fereastra, cu trei
+lucruri de făcut înaintea unirii:
+- **Eticheta rotunjea și fără câmp** (obligatoriu): 19.1↑l-2 rotunjea adâncimea din etichetă pentru orice document, deci o
+  adâncime scrisă de om cu mai mult de patru zecimale (0.79375, adică 1/32″) ieșea „0.7938 mm”, cu alți octeți și altă amprentă,
+  fără niciun câmp nou. Acum rotunjirea e doar cu `podea: 'plan-zero'`; fără câmp, eticheta scrie `adancime` din document, ca pe
+  `main`.
+- **Eticheta degroșării** trece de cele 68 de caractere ale comentariului cu orice id real, și fără câmp: pe `main` și în
+  fișierul de aur al plăcii 19, „pasul lateral 2.5” rămâne fără „mm”. Deci nu podeaua la planul zero o taie, iar fraza de mai sus
+  („acum e rotunjită… «mm)» se pierdea”) era adevărată doar pentru finisare. O etichetă mai scurtă numai la planul zero ar strica
+  proba principală a feliei (podeaua la planul zero dă octet cu octet fișierele de aur ale podelei scrise la 6), iar una mai
+  scurtă pentru toate documentele ar schimba octeții și amprentele oricărui program cu degroșare: e o decizie separată, nu a
+  acestei felii. Proba spune acum ce e: cu podeaua socotită, comentariul degroșării e octet cu octet cel al podelei scrise de mână
+  la valoarea rotunjită; al finisării încape întreg.
+- **Desenul de la planul zero** spunea „până la planul zero” și când relieful coboară mai jos de adâncime, unde podeaua se
+  oprește la ea (`podeaOperatiei`). Acum: „până la planul zero, cel mult la adâncime” (pasul stă pe cota lui), iar rândul din
+  listă: „până la planul zero, cel mult la A mm”.
+- **Numărul schemei:** la unire, felia ia **v45** (după v43 al frezelor și v44 al zonelor), nu v47; lista de mai sus rămâne,
+  cu 45 în locul lui 47 (hotărât de sesiunea principală pe 15.12).
+- **Probele, întâi:** `relief.podea.program.test.ts` (un document fără câmp, cu adâncimea 0.79375, pe degroșare și pe
+  finisare, cu id-ul `e1/e1`: eticheta de pe `main`, roșie pe codul lui 19.1↑l-2; cu podeaua socotită, comentariul degroșării ca
+  la podeaua scrisă de mână) și `relief.desene.spec.ts` („cel mult la adâncime”, pe desen și pe rând). Otrăvurile:
+  `test/otravuri/19.1l-3.py`; ancorele P01, P02, P05, P06 din `19.1l-2.py`, mutate pe codul nou.
+
 ## Ce nu se face acum
 
 - Podeaua nu se arată pe planșă și nu se citește în fișa operației ca număr (lucrarea o socotește la export); dacă owner-ul o
