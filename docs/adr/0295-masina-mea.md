@@ -91,3 +91,21 @@ funcția.
   bifa, `$$`) rămân la închiderea ferestrei și la reîncărcarea paginii; programul descărcat după reîncărcare are aceiași octeți
   ca cel de dinainte; un text greșit nu se ține; un text stricat în browser dă implicitele.
 - Otrăvurile: `test/otravuri/28.9a.py`.
+
+## Implementarea 28.9↑a (15.12)
+
+- `src/app/masinaMea.ts`: tipul, implicitele, judecata fiecărui câmp (aceeași la citire și la schimbare), `masinaDin`,
+  `textMasina`, `cuSchimbare` (fără nimic nou, același obiect) și depozitul (`masinaMea`, `schimbaMasinaMea`,
+  `ascultaMasinaMea`, `useMasinaMea`). Postul se judecă aici doar ca formă; dacă mai e al aplicației, judecă fereastra, la
+  folosire (o listă a posturilor ar aduce aici toate contractele).
+- `ExportConectat` citește depozitul o dată, la deschidere, și ține textele în fereastră (un text greșit se vede ca azi); fiecare
+  schimbare bună ajunge în „Mașina mea”. `$$`-ul intră în cererea exportului de acolo, nu din aplicație.
+- `DialogExport` primește `alegeri` (postul, unitățile, strategia, XY0, Z0) și le spune prin `onAlegeri`.
+- Timpul de lângă traseu citește `$$`-ul prin `cuSetariMasina` (`actiuniExportCalcul.ts`, adus deja la cerere) și se reface la
+  un `$$` nou. Un import al depozitului direct din aplicație ar fi adăugat în pornire numele bucății lui (măsurat: +323 de
+  octeți gzip pe o primă încercare); prin calcul, pornirea scade cu 85 de octeți (116 671 → 116 586), iar totalul crește cu
+  ~1,1 kB (1 191,3 → 1 192,4).
+- Proba veche a posturilor atelierelor (`export.spec.ts`) presupunea fereastra uitând postul și unitățile: acum le alege din nou.
+- Otrăvurile `test/otravuri/28.9a.py`: 18 / 18. E04 (`$$`-ul care nu mai ajunge în cerere) scăpase: proba din browser cere
+  acum, după reîncărcare, ca rezumatul să spună vitezele din setările lipite.
+

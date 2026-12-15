@@ -187,6 +187,12 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **14.12: 28.8↑z gata** (fișa dopurilor): după pagina foii, câte o pagină pe dop, cu semifabricatul, Z0 pe fața lui, fișierele
   și frezele programului lui; rezumatul dopului, din workerul CAM. Detaliile: ADR 0293, „Implementarea 28.8↑z”. Din ADR 0293
   nu mai rămâne nimic; linia se oprește din nou, cu „Mașina mea” propusă owner-ului.
+- **15.12: ADR 0295 propus și 28.9↑a gata** („Mașina mea”, la „Pornește Mașina mea” al owner-ului, în sesiunea liniei):
+  postul, unitățile, schimbarea sculei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și `$$`-ul lipit se
+  țin în browser (`cncvs2.masina`, `src/app/masinaMea.ts`), pentru toate proiectele, citite doar de bucățile aduse la cerere
+  (fereastra, timpul traseului prin `cuSetariMasina`). Pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru
+  aceleași valori, aceiași octeți. Otrăvurile 18 / 18 (E04 scăpase: proba cere acum ca `$$`-ul ținut să ajungă la estimare).
+  Felia a primit id-ul 28.9↑a: literele lui 28.8↑ s-au terminat. Urmează 28.9↑b (Setări › Mașina mea).
 
 ## Ce s-a găsit (23.11)
 
@@ -416,4 +422,4 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
 - **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
-  14.12). Propusă owner-ului pe 14.12, nepornită: „Mașina mea” (setările exportului ținute minte).
+  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a e gata (15.12), urmează 28.9↑b.

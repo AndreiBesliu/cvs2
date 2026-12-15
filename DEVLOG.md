@@ -22340,4 +22340,4 @@ independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (pode
   fereastra exportului și timpul de lângă traseu (`cuSetariMasina`, în `actiuniExportCalcul.ts`). Aplicația nu mai ține
   cele patru stări: pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru aceleași valori, aceiași octeți.
 - Probele întâi (unitare 5, din browser 3, căzute pe codul de dinainte); proba posturilor atelierelor alege din nou postul și
-  unitățile. Otrăvurile `28.9a.py`.
+  unitățile. Otrăvurile `28.9a.py`: 18 / 18 (E04 scăpase; proba cere acum ca `$$`-ul ținut să ajungă la estimare).
