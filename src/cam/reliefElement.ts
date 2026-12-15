@@ -5,7 +5,8 @@
  * (`job.ts`) și feliile pe Z ale laserului (ADR 0390 §5, felia 17.D↑d-2). Cu o felie pe formă (ADR 0394 §2, documentul v43), grila
  * e fereastra ei, z′ = clamp(z, jos, sus) − jos (fără model, 0), înaintea planului zero și, la model, înaintea scării. Pur.
  */
-import type { Operatie } from '../model/document.ts';
+import type { FormaRelief, Operatie } from '../model/document.ts';
+import { citireRelief, motivCitire } from '../model/straturiRelief.ts';
 import { cheieCampModel, type FinisareFoaie } from '../model/finisare.ts';
 import { compusDinResurse, type ResurseRelief } from '../relief/resurse.ts';
 import { hartaDinText } from '../relief/harta.ts';
@@ -43,12 +44,14 @@ export function reliefElement(
     return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser (${c.lipsa.length} ${c.lipsa.length === 1 ? 'hartă sau dală lipsă' : 'hărți sau dale lipsă'}): deschide proiectul unde a fost făcut relieful` };
   }
   const valori = r.forma.felie ? fereastraFelie(c.valori, r.forma.felie) : c.valori;
-  // Straturile conservative (documentul v47, ADR 0350, felia 20.1↑k): când toate straturile vizibile sunt conservative (un
-  // relief făcut dintr-un model), compusul e luat ca la model (câte o valoare pe celulă, maximul suprafeței), iar golul e ca la
-  // model: celulele unde niciun strat vizibil n-are valoare. Altfel, citirea de azi, octet cu octet.
-  const vizibile = r.forma.straturi.filter((st) => st.vizibil);
-  if (vizibile.length > 0 && vizibile.every((st) => st.conservativ === true)) {
-    const gol = golStraturi(r.forma, resurse ?? {});
+  // Cum se citește grila (documentul v47, ADR 0350, felia 20.1↑k): ca la model, doar cu stratul conservativ singur; un
+  // amestec, refuzat; fără strat conservativ vizibil, citirea de azi, octet cu octet.
+  const citire = citireRelief(r.forma);
+  if (citire.fel === 'refuz') return { ok: false, motiv: `${r.idLume}: ${motivCitire(citire)}` };
+  if (citire.fel === 'conservativ') {
+    // Golul e ca la model: celulele fără valoare ale stratului (compusul are acolo planul zero, 0).
+    const st = r.forma.straturi.find((x) => x.vizibil)!;
+    const gol = golStrat(r.forma, st.dale, resurse ?? {});
     if (!gol) return { ok: false, motiv: `${r.idLume}: dalele reliefului nu sunt în acest browser: deschide proiectul unde a fost făcut relieful` };
     let max = -Infinity;
     for (const v of valori) if (v > max) max = v;
@@ -106,17 +109,13 @@ export function podeaOperatiei(o: Operatie, grile: readonly { readonly z: ArrayL
 /** Motivul refuzului când podeaua la planul zero ar sta la fața plăcii (`podeaOperatiei` dă null). */
 export const MOTIV_PODEA_LA_FATA = 'podeaua la planul zero ar sta la fața plăcii: relieful n-are nimic de tăiat';
 
-/** Golul unui relief cu straturi conservative (ca la model): 1 unde niciun strat vizibil n-are valoare; null dacă lipsesc dale. */
-function golStraturi(forma: Extract<FinisareFoaie['reliefuri'][number]['forma'], { tip: 'relief' }>, resurse: ResurseRelief): Uint8Array | null {
-  const n = forma.nx * forma.ny, gol = new Uint8Array(n).fill(1);
-  for (const st of forma.straturi) {
-    if (!st.vizibil) continue;
-    const x = resurse[st.dale], h = x && 'text' in x ? hartaDinText(x.text) : null;
-    if (!x || !('text' in x) || !h) return null;
-    const d = daleDinHarta(h, (a) => x.octeti[a]);
-    if (!d.ok) return null;
-    const v = grilaDinDale(h.nx, h.ny, d.dale);
-    for (let k = 0; k < n; k++) if (v[k] === v[k]) gol[k] = 0;
-  }
+/** Golul stratului `dale` (ca la model): 1 unde stratul n-are valoare; null dacă lipsesc dale. */
+function golStrat(forma: FormaRelief, dale: string, resurse: ResurseRelief): Uint8Array | null {
+  const x = resurse[dale], h = x && 'text' in x ? hartaDinText(x.text) : null;
+  if (!x || !('text' in x) || !h || h.nx !== forma.nx || h.ny !== forma.ny) return null;
+  const d = daleDinHarta(h, (a) => x.octeti[a]);
+  if (!d.ok) return null;
+  const v = grilaDinDale(h.nx, h.ny, d.dale), gol = new Uint8Array(forma.nx * forma.ny);
+  for (let k = 0; k < gol.length; k++) if (v[k] !== v[k]) gol[k] = 1;
   return gol;
 }

@@ -110,6 +110,8 @@ for (const [s, oglinda, felie, zona, nume] of cazuri) {
     for (let k = 0; k < p1.length; k++) {
       const a = p1[k]!, b = p2[k]!;
       assert.ok(Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6, `[${k}] XY ${JSON.stringify(a)} față de ${JSON.stringify(b)}`);
+      // Dalele stratului conservativ se cuantizează în sus (linia 3D): relieful nu coboară niciodată sub model.
+      assert.ok(b.z >= a.z - 1e-9, `[${k}] relieful coboară sub model: ${b.z} < ${a.z}`);
       maxD = Math.max(maxD, Math.abs(a.z - b.z));
     }
     assert.ok(maxD <= tol, `Z diferă cu ${maxD} (toleranța ${tol})`);

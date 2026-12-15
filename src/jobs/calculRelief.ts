@@ -387,8 +387,9 @@ async function dinImagine(c: Extract<CerereRelief, { tip: 'din-imagine' }>): Pro
 /** Stratul din valorile pe grila `g`, citit înapoi din dalele cuantizate: harta, octeții, Z-ul și desenul. */
 async function dinValori(
   valori: ArrayLike<number>, { nx, ny, celula }: Grila, lumina?: { readonly tmin: number; readonly tmax: number }, fisier?: FisierRelief,
+  sus = false,
 ): Promise<ReliefDinImagine | RefuzRelief> {
-  const st = await stratDinGrila(valori, nx, ny);
+  const st = await stratDinGrila(valori, nx, ny, sus);
   // Ce se arată e citit din dalele cuantizate (ADR 0310 §2), ca un relief cu acest singur strat: compusul pornește de la 0,
   // deci celulele goale ale stratului (pixelii transparenți) sunt planul zero (ADR 0311 §7), cum se vor tăia.
   const citit = grilaDinDale(nx, ny, st.dale);
@@ -421,7 +422,8 @@ async function dinGrila(c: Extract<CerereRelief, { tip: 'din-grila' }>): Promise
   // O listă de altă lungime e greșeala celui care cere (ca la `model`); grila greșită e un refuz.
   if (c.valori.length !== c.nx * c.ny) throw new Error(`din-grila: ${c.valori.length} valori pentru ${c.nx} × ${c.ny}`);
   if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
-  return dinValori(c.valori, g);
+  // Stratul conservativ (v47, linia 3D): dalele în sus, deci relieful citit nu coboară sub câmpul modelului.
+  return dinValori(c.valori, g, undefined, undefined, true);
 }
 
 /**
