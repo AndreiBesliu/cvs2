@@ -648,6 +648,10 @@ a piesei (întâi cu același id), ca rolul de bază, iar cheia scoate zona. Deg
 n-ar mai fi dreptunghi după copil (`motiv.degrupare-zona-forma`). Probele întâi, roșii pe codul dinainte; otrăvurile Z17–Z19
 în `20.1f-6.py`, toate prinse (Z18 după proba cheii).
 
+**Ce nu face:** o piesă cu două finisări (sau două degroșări) cu zone diferite, al cărei rol personalizat generează operații cu
+alte id-uri decât ale ei, primește zona primei pe toate operațiile de acel fel. Caz-limită, știut la acceptarea lui f-7, lăsat
+fără reparație acum.
+
 ## Implementarea (20.1↑g): „Relief 3D” și pe modele
 
 Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea
