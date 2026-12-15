@@ -22525,3 +22525,16 @@ ca felie mică, cu proba ei întâi, peste 28.9↑a”. **Started:** 15.12, 21:4
 - `CampNumar` din `src/app/Setari.tsx` citește semnul când marginea de jos e negativă. Manualul spune că decalajul poate fi
   negativ. Otrăvurile `28.9c.py`: 2 / 2, din prima; E09 din `28.9a.py` (nota păstrată), prinsă.
 
+## 2026-12-15 — Linia cotelor: ADR 0333 propus și 10.4↑z-11, cifra vie (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „Propune ADR 0333 (cotele, runda următoare), pornind de la ce vezi în
+aplicație […] Pornește cu prima felie, cu recomandarea aplicată, dacă respectă patru condiții”. **Started:** 15.12, 21:00, pe
+`wip/10.4-cote-vie` (din `wip/10.4-cote-lungime`, cu `main` `7bb76370` adus).
+
+- O trecere prin aplicație, cu Playwright: cinci frecări (cifra lipsă între primul și al doilea punct, cotele dezlegate fără
+  „Leagă din nou”, Ctrl+D fără cote, mutarea pe altă foaie care dezleagă, sfatul tăiat), scrise în ADR 0333, cu mărimea
+  fiecărei felii și trei întrebări la owner.
+- §1, cifra vie: `src/app/Cote.tsx` și `src/app/cote.css`; manualul, în ambele limbi.
+- Proba întâi: `test/e2e/cote.elastic.spec.ts` (roșie pe codul de dinainte); otrăvurile `10.4z11` (6 / 6; V04 era cod mort, scos).
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).

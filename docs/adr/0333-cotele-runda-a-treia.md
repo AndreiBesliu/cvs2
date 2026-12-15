@@ -1,0 +1,86 @@
+# ADR 0333: Cotele, runda a treia (cifra vie, legarea din nou, cotele care merg cu piesa)
+
+**Starea:** propus pe 15.12.2026, în linia cotelor (ramura `wip/10.4-cote-vie`; ADR-urile 0331–0339, canalul `cote`), la
+cererea sesiunii principale. Prima felie (§1, 10.4↑z-11) e implementată cu recomandarea, fiindcă respectă cele patru condiții
+date de sesiunea principală: pornirea neschimbată, cel mult ~0,5 kB la total, fără schemă nouă, fără program. Restul așteaptă
+cuvântul owner-ului (§3 cere și decizia lui pe plafonul pornirii).
+- **Cererea:** owner-ul, pe 09.12 și din nou pe 15.12 (prin sesiunea principală): sistemul cotelor „chiar mai util și mai
+  user friendly”. ADR 0331 e întreg (feliile 10.4↑o … 10.4↑z-10), ADR 0332 la fel, fără adnotările în document.
+- **Completează:** ADR 0330 (cotele pe foaie, nu ajung niciodată în program), ADR 0331, ADR 0332.
+
+## Ce am văzut în aplicație (15.12, `main` `7bb76370` cu 10.4↑z-10)
+
+Aplicația construită, parcursă cu Playwright în Chromium, la 1280 × 720, în română; capturile au rămas local.
+
+1. **Între primul și al doilea punct, cota nu spune nimic.** După primul clic se vede doar o linie punctată spre cursor. Cifra
+   apare abia după al doilea punct, când linia cotei se așază. Omul care caută „al doilea punct la 80 de mm” ghicește, apoi
+   anulează. În CAD, cota pusă își arată valoarea de la primul punct.
+2. **O cotă dezlegată se repară doar de mână, capăt cu capăt.** După un boolean, o tăiere sau o reparație, forma e înlocuită,
+   iar cotele ei rămân roșii, dezlegate, chiar dacă punctul pe care stăteau există și în forma nouă (colțul unui dreptunghi
+   unit cu un cerc e tot acolo). Panoul spune „dezlegată” și are „Dezleagă”, dar nu „Leagă din nou”: omul trage fiecare capăt
+   pe punctul lui, sau șterge cota și o pune din nou.
+3. **Ctrl+D copiază piesa fără cotele ei.** Cu un dreptunghi cotat, „Duplică” dă o copie necotată (proba: 1 cotă după Ctrl+D).
+   „Duplică foaia” copiază cotele, deci omul vede două reguli.
+4. **„Mută pe altă foaie” dezleagă cotele piesei.** Cotele stau pe foaia veche, roșii, iar piesa ajunge necotată pe foaia
+   nouă (probele e2e folosesc chiar mutarea ca să facă o cotă dezlegată).
+5. **Sfatul uneltei se taie în română la 1280 px** („…clic pe l…”) și, jos pe foaie, acoperă cifra unei cote puse la margine.
+
+## Decizia propusă
+
+### §1. Cifra vie (felia 10.4↑z-11, implementată)
+
+Între primul și al doilea punct al unei cote liniare, lângă linia punctată, valoarea pe care o va avea cota, în felul ales și
+cu formatul cotelor (unitatea, zecimalele, pasul): orizontală |Δx|, verticală |Δy|, aliniată distanța. La Automată, felul se
+alege abia după locul liniei, deci cifra spune „Δx … · Δy …”. Unghiul, raza, diametrul, lungimea, poziția și seriile nu se
+schimbă (au deja desenul lor viu). Doar desen: documentul, exportul și programul nu se ating.
+
+Mărimea: totalul +0,1 kB (1 193,7 → 1 193,8; bucata cotelor, la cerere); pornirea neschimbată.
+
+### §2. „Leagă din nou” (felia 10.4↑z-12, propusă)
+
+În panoul unei cote dezlegate, butonul **Leagă din nou**: fiecare capăt dezlegat se leagă de punctul numit (vârf, mijloc,
+centru, cadran) aflat exact acolo unde e capătul acum, la cel mult toleranța lipirii; capetele fără un astfel de punct rămân
+dezlegate, iar panoul spune câte. Cu mai multe cote alese, pe toate. Un pas de anulare. Fără schemă (legătura e cea de azi).
+
+Mărimea estimată: ~0,3–0,4 kB, în bucata cotelor; pornirea neschimbată.
+
+### §3. Ctrl+D copiază și cotele piesei (propusă, cere decizia owner-ului)
+
+Cotele cu toate capetele pe piesele copiate se copiază odată cu ele, legate de copie (cum face „Duplică foaia”, cu
+`coteCopiate`). O cotă între piesa copiată și o altă piesă nu se copiază.
+
+Mărimea estimată: ~0,2–0,3 kB, **în pornire**: Ctrl+D stă în acțiunile din pornire (`src/ui/actiuniDocument.ts`). Pornirea cu
+ușa și cu Atelierul e la 124,5 / 125, deci felia vine doar dacă se mută întâi acțiunea în partea adusă la cerere (ca
+`selectie.muta-pe-foaie`), o felie separată, sau cu decizia owner-ului pe plafonul pornirii.
+
+### §4. „Mută pe altă foaie” duce cotele piesei (felia 10.4↑z-13, propusă)
+
+Cotele cu toate capetele pe piesele mutate pleacă cu ele pe foaia nouă, legate; cele între o piesă mutată și una rămasă se
+dezleagă, ca azi. Acțiunea stă în partea adusă la cerere (`src/ui/actiuniDocumentCalcul.ts`), deci pornirea nu crește.
+
+Mărimea estimată: ~0,2–0,3 kB la total.
+
+### §5. Sfatul mai scurt (mărunt, la nevoie)
+
+Textul sfatului pentru al doilea punct se scurtează, ca să încapă la 1280 px în ambele limbi; locul lui nu se schimbă (zona
+mesajelor e a aranjamentelor). Mărimea: ~0.
+
+## Întrebările pentru owner (recomandarea întâi)
+
+1. **„Leagă din nou” (§2):** a) doar capetele aflate exact pe un punct (recomandat: nu ghicește); b) și la cel mai apropiat
+   punct, oricât de departe.
+2. **Ctrl+D cu cotele (§3):** a) da, după mutarea acțiunii din pornire (recomandat); b) da, cu plafonul pornirii ridicat;
+   c) nu, rămâne ca azi.
+3. **Mutarea pe altă foaie (§4):** a) cotele piesei merg cu ea (recomandat); b) rămân pe foaia veche, dezlegate, ca azi.
+
+## Ce nu se schimbă
+
+- Cotele nu ajung niciodată în program (`cote.neatinse.test.ts`).
+- Documentul rămâne la versiunea de azi; nicio felie de aici nu cere schemă.
+
+## Implementarea (10.4↑z-11)
+
+- `src/app/Cote.tsx`: cifra vie lângă capătul elastic (`cota-elastic-cifra`), cât capătul elastic se vede (după primul punct) și felul orizontală,
+  verticală, aliniată sau automată; `src/app/cote.css`: stilul ei.
+- Proba întâi, văzută căzând pe codul dinainte: `test/e2e/cote.elastic.spec.ts` (cele patru feluri, cifra care urmează
+  cursorul și pleacă la al doilea punct, cota pusă cu aceeași valoare, Escape).

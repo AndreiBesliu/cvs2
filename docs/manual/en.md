@@ -1642,7 +1642,8 @@ to the circle, all in a single undo step. When two numbers would touch, the line
 centre get a single pair; a hole already dimensioned is not dimensioned again. A “D” or a shape that isn't a circle is skipped.
 
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
-**Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides
+**Esc** cancels the dimension you started. Between the first and the second point, next to the dashed line, you see the value
+the dimension will have (with Automatic, Δx and Δy). Points snap to vertices (a square next to the cursor), to the midpoints of sides
 (a triangle), to the centres of circles and arcs (a circle), to the quadrants of circles (a diamond), to the corners and
 midpoints of a shape's box, to the sheet's corners, midpoints and centre, and to the grid when it is on. With **Ctrl**, the
 nearest point on the contour; **Alt** reverses snapping, as everywhere.
