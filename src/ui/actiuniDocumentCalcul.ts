@@ -34,6 +34,7 @@ import type { CheieSimpla } from '../i18n/t.ts';
 // înainte de randare (`cuMesaje`), deci un motiv nu se arată niciodată fără textul lui.
 import '../i18n/editare.ts';
 import { indexFoaieActiva } from '../model/foi.ts';
+import { comenziCoteMutate } from '../model/coteMutate.ts';
 import { comandaEticheta, comandaFoaieNoua, comandaMutaFoaie, comandaStergeFoaie, comenziMutaPeFoaie, idFoaieNoua } from '../model/foiComenzi.ts';
 import {
   comandaDuplicareLegata, comenziCopii, comenziDesprinde, folosiri as folosiriPieselor, INCA_MAXIM, instantePiesei, planCopii,
@@ -958,7 +959,9 @@ export const CALCUL_DOCUMENT: CalculDocument = {
         doc = executa(istoricDin(doc), noua.comanda).doc;
         spre = noua.id;
       }
-      const mutari = comenziMutaPeFoaie(doc, new Set(ctx.selectie()), din, spre);
+      const ids = new Set(ctx.selectie());
+      // Cotele piesei pleacă cu ea (ADR 0333 §4): cele cu toate capetele pe instanțele mutate.
+      const mutari = [...comenziMutaPeFoaie(doc, ids, din, spre), ...comenziCoteMutate(doc, ids, din, spre)];
       const c = mutari.length === 0 ? null : pas([...comenzi, ...mutari]);
       if (!c) return;
       ctx.scrie(executa(h, c));

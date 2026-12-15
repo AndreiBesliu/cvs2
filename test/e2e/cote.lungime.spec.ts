@@ -84,17 +84,19 @@ test('latura și conturul, din clic dreapta: „100”, apoi „150” și „L 
   await expect(cote(page)).toHaveCount(2);
   await expect(cote(page).nth(1)).toHaveAttribute('data-text', 'L 420');
 
-  // Forma mutată pe o foaie nouă (cu Selecția, din clic dreapta): conturul se dezleagă, la lungimea lui; latura, liberă,
-  // rămâne la 150. (Ștearsă, forma și-ar lua cotele cu ea: felia 10.4↑m, `cote.spec.ts`.)
+  // Forma mutată pe o foaie nouă (cu Selecția, din clic dreapta): conturul, legat doar de ea, pleacă odată cu ea (ADR 0333 §4);
+  // latura, liberă, rămâne la 150. (Ștearsă, forma și-ar lua cotele cu ea: felia 10.4↑m, `cote.spec.ts`.)
   await page.locator('[data-unealta="selectie"]').click();
   await din(page, { x: 20, y: 50 }, 'muta-pe-noua');
-  await expect(cote(page)).toHaveCount(2);
-  await expect(cote(page).nth(1)).toHaveAttribute('data-stare', 'dezlegata');
-  await expect(cote(page).nth(1)).toHaveAttribute('data-text', 'L 420');
-  await expect(cote(page).nth(0)).toHaveAttribute('data-text', '150');
-  // Anularea pune forma la loc, iar conturul se leagă din nou.
+  // Pe pânză (cu „Toate foile”), conturul se vede estompat lângă foaia nouă; pe foaia activă rămâne doar latura.
+  const active = page.locator('[data-testid="strat-cote"] > svg > g[data-cota]');
+  await expect(active).toHaveCount(1);
+  await expect(active.nth(0)).toHaveAttribute('data-text', '150');
+  // Anularea pune forma și conturul la loc, legat.
   await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(2);
   await expect(cote(page).nth(1)).toHaveAttribute('data-stare', 'legata');
+  await expect(cote(page).nth(1)).toHaveAttribute('data-text', 'L 420');
 });
 
 test('departe de orice contur: „Nicio latură aici”, fără cotă', async ({ page }) => {
