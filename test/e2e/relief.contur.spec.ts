@@ -9,7 +9,8 @@ import { ecran, vedere } from './ajutor-panza.ts';
  * 31,5 + 3/5 = 32,1 mm. Deci o piesă nouă de 32,10 × 32,00 mm, în colțul reliefului, fără operații, aleasă, într-un pas.
  *
  * Bagheta (felia 19.1↑m-3), cu toleranța 1: un clic pe jumătatea stângă ia zona legată de 5 ± 1, cu latura din dreapta unde
- * câmpul baghetei (1 pe zonă, −4 dincolo) trece prin 0: la 31,5 + 1/5 = 31,7 mm. Deci 31,70 × 32,00.
+ * câmpul baghetei (1 pe zonă, −4 dincolo) trece prin 0: la 31,5 + 1/5 = 31,7 mm. Deci 31,70 × 32,00. Pe jumătatea dreaptă (la 0),
+ * zona ei, de la 32,5 − 1/5 = 32,3 mm până la marginea reliefului: tot 31,70 × 32,00, la X 50 + 32,3.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -65,7 +66,7 @@ async function clic(page: Page, x: number, y: number): Promise<void> {
   await page.mouse.click(s.x, s.y);
 }
 
-test('bagheta: un clic pe jumătatea stângă dă 31,70 × 32,00 în colțul reliefului; în afara lui, nimic; Escape iese', async ({ page }) => {
+test('bagheta: un clic pe jumătatea stângă dă 31,70 × 32,00 în colțul reliefului, unul pe cea dreaptă zona ei; în afara lui, nimic; Escape iese', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
   await importaRelief(page);
@@ -100,9 +101,14 @@ test('bagheta: un clic pe jumătatea stângă dă 31,70 × 32,00 în colțul rel
   await expect(nou).toContainText('31,70 × 32,00');
   await expect(nou).toContainText('X 50,00, Y 40,00');
   await expect(page.getByTestId('banda-bagheta')).toBeVisible();
+  // Pe jumătatea dreaptă (local (40, 10), la înălțimea 0): zona ei, de la 32,5 − 1/5 = 32,3 la marginea reliefului, 64.
+  await clic(page, 90, 50);
+  await expect(piese(page)).toHaveCount(3, { timeout: 30_000 });
+  await expect(piese(page).nth(2)).toContainText('31,70 × 32,00');
+  await expect(piese(page).nth(2)).toContainText('X 82,30, Y 40,00');
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('banda-bagheta')).toHaveCount(0);
   // Ieșit din mod, editorul lucrează iar: Ctrl+Z scoate piesa.
   await page.keyboard.press('Control+z');
-  await expect(piese(page)).toHaveCount(1);
+  await expect(piese(page)).toHaveCount(2);
 });

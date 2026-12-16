@@ -88,6 +88,8 @@ test('19.1↑m-3: celula de sub un punct al foii, prin matricea inversă; în af
   // Relieful rotit cu 90° și mutat la (100, 50): punctul local (x, y) e pe foaie la (100 − y, 50 + x).
   // Local (3,2; 1,7): celula (6, 3); pe foaie (98,3; 53,2).
   assert.deepEqual(celulaDinPunct({ x: 98.3, y: 53.2 }, ROTIT, g), { i: 6, j: 3 });
+  // Local (3,4; 1,9): 6,8 și 3,8 celule; celula e cea de sub punct (6, 3), nu cea mai apropiată (7, 4).
+  assert.deepEqual(celulaDinPunct({ x: 98.1, y: 53.4 }, ROTIT, g), { i: 6, j: 3 });
   // Colțul local (0, 0) e în celula (0, 0); marginea de sus-dreapta (32, 16), dincolo.
   assert.deepEqual(celulaDinPunct({ x: 100 - 0.01, y: 50 + 0.01 }, ROTIT, g), { i: 0, j: 0 });
   assert.equal(celulaDinPunct({ x: 100 - 16, y: 50 + 32 }, ROTIT, g), null);
