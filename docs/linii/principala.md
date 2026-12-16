@@ -177,6 +177,9 @@ Owner-ul: „usage-ul este la 95%, deci, o sa facem pauza cand se poate, fara sa
   extensiei; tree-ul unirii diferă doar prin codul exportului și al rândului 69).
 - **Liniile:** export (gata, fără felie nouă), atelier (3.Cg-9 la unire), tăiere (10.7↑a pornită, ADR 0186), aranjamente
   (ADR 0254 acceptat: 28.2↑-0, apoi 28.2↑-1). Pauza le-a fost transmisă de sesiunea principală.
+- **Limita contului API, ridicată de owner la 200 $ pe lună** („si am ridicat limita la api key”; 76 $ folosiți, se
+  resetează pe 01.01.2027): recenziile merg din nou prin `agent.yml`. Pornite la pauză: 28.9↑d (49858487503) și rândul
+  69 (49858504171); de citit la reluare, din jurnalul jobului.
 
 ## Starea pe 16.12.2026, la prânz (după unirea 276: urechile pe orice gol)
 
