@@ -22561,3 +22561,13 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
 
 **Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-15 — Linia cotelor: 10.4↑z-14, sfatul mai scurt (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „§5 (sfatul mai scurt) poți s-o faci cu recomandarea ta, dacă rămâne sub
+~0,1 kB și nu atinge pornirea”. **Started:** 15.12, 23:45, pe `wip/10.4-cote-sfat` (din `main` `c3a7f0f7`).
+
+- `editare.cote.sfat.al-doilea-varf`, scurtat în română și în engleză; ADR 0333.
+- Proba întâi: `cote.marunte.spec.ts` (sfatul întreg la 1280 px, ambele limbi; roșie pe textul vechi); otrăvurile `10.4z14`.
+
+**Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
+

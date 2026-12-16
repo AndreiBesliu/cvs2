@@ -3529,6 +3529,10 @@
       "ro": "Pachetul de atelier",
       "en": "The workshop pack"
     },
+    "6bc88d802de8e40b": {
+      "ro": "**Sfatul mai scurt** (ADR 0333 §5, lăsat de sesiunea principală pe recomandarea liniei). Sfatul pentru al doilea punct, după un vârf, se tăia la 1280 px; scurtat în ambele limbi, încape întreg. Doar textele: fără schemă, fără program, totalul și pornirea neschimbate.",
+      "en": "**Shorter hint** (ADR 0333 §5, left by the main session to the line's recommendation). The hint for the second point, after a vertex, was cut off at 1280 px; shortened in both languages, it fits whole. Texts only: no schema, no program, total and startup unchanged."
+    },
     "6be217f48d74c787": {
       "ro": "Fonturile cu o singură linie, aduse din etapa 7",
       "en": "Single-line fonts, brought forward from stage 7"
@@ -6428,6 +6432,10 @@
     "c2459ab6df5ac4e6": {
       "ro": "Începutul programului, la vedere în fereastra exportului",
       "en": "The start of the program, in view in the export window"
+    },
+    "c2b203d1fb2b2273": {
+      "ro": "Sfatul mai scurt",
+      "en": "Shorter hint"
     },
     "c2d4f4b332635180": {
       "ro": "Încercarea incrustației cu pereți drepți pe adresa principală de test (<https://cncvectorstudio-test.web.app/>; 12.1↑b unită în `main` și publicată pe 08.11): un desen, rolul „incrustație cu pereți drepți” din panou (valorile pe hârtie: colțurile, înălțimea dopului), apoi Exportă, cu dopul ridicat și cu cel decupat (câte două fișiere: foaia cu locașul și dopul, cu semifabricatul lui); pe placa 12, dopul lipit (să intre cu jocul de 0,1 pe tot conturul, și în colțuri)",

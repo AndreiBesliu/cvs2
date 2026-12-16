@@ -795,7 +795,7 @@ export const roEditare = {
   'editare.cote.nume.masoara': 'Măsoară',
   'editare.cote.sfat.primul': 'Alege primul punct (la Automată, și o latură, un cerc sau un arc). Clic pe o cotă o alege.',
   'editare.cote.sfat.al-doilea': 'Alege al doilea punct · Esc renunță',
-  'editare.cote.sfat.al-doilea-varf': 'Alege al doilea punct (pentru lungimea adevărată a unei laturi oblice, clic pe latură la Automată, nu pe vârfuri) · Esc renunță',
+  'editare.cote.sfat.al-doilea-varf': 'Al doilea punct, sau clic pe latură (Automată) · Esc renunță',
   'editare.cote.sfat.cadran': 'Clic pe cadran: o cotă între puncte · Shift + clic: diametrul cercului. Clic pe o cotă o alege.',
   'editare.cote.sfat.linia': 'Du linia de cotă unde vrei și dă clic · Esc renunță',
   'editare.cote.sfat.aleasa': 'Trage un capăt pe alt punct sau trage linia · săgețile mută linia · Delete o șterge · Esc',

@@ -62,7 +62,7 @@ dezleagă, ca azi. Acțiunea stă în partea adusă la cerere (`src/ui/actiuniDo
 
 Mărimea măsurată: totalul +0,2 kB (1 194,0 → 1 194,2); pornirea neschimbată.
 
-### §5. Sfatul mai scurt (mărunt, la nevoie)
+### §5. Sfatul mai scurt (felia 10.4↑z-14, implementată)
 
 Textul sfatului pentru al doilea punct se scurtează, ca să încapă la 1280 px în ambele limbi; locul lui nu se schimbă (zona
 mesajelor e a aranjamentelor). Mărimea: ~0.
@@ -110,3 +110,12 @@ mesajelor e a aranjamentelor). Mărimea: ~0.
 - Probele întâi: `test/unit/cote.mutate.test.ts` (căzută pe lipsa modulului; anularea exactă), `test/e2e/cote.leaga.spec.ts`
   (cota pleacă, legată, pe foaia nouă). Două probe vechi foloseau mutarea ca rețetă pentru o cotă dezlegată:
   `cote.lungime.spec.ts` cere acum conturul plecat cu forma, iar refuzul lui „Leagă din nou” se face mutând doar cercul.
+
+## Implementarea (10.4↑z-14)
+
+- **Starea:** sesiunea principală a lăsat §5 pe recomandarea liniei (15.12), sub ~0,1 kB și fără pornire.
+- Sfatul pentru al doilea punct, după un vârf (`editare.cote.sfat.al-doilea-varf`), scurtat în ambele limbi: „Al doilea punct, sau
+  clic pe latură (Automată) · Esc renunță” / „Second point, or click the side (Automatic) · Esc cancels”; cipul sfatului are cel
+  mult 36 rem, deci textul se probează cu fontul lat (DejaVu Sans în CI, unde prima variantă se tăia). Doar textele (mesajele editării sunt date, nu JavaScript): totalul nu crește.
+- Proba întâi, văzută căzând pe textul vechi: `cote.marunte.spec.ts`, sfatul întreg la 1280 px, la orizontală, verticală și
+  automată, cu fontul lat, în română și în engleză (cu textul englez vechi pus la loc, cade).
