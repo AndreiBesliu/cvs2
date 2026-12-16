@@ -28,6 +28,7 @@ import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { posteaza } from '../../src/post/post.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import type { Operatie } from '../../src/model/document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const PLATA6: Freza = { nume: 'Plată Ø6', fel: 'plata', diametru: 6, tais: 22, taisuri: 2, numar: 2, turatie: 18000, avans: 1000, plonjare: 300, pas: 3, pasLateral: 40 };
 const ROT3: Freza = { ...PLATA6, nume: 'Rotunjire R3', fel: 'rotunjire', diametru: 12, raza: 3, tais: undefined };
@@ -166,7 +167,7 @@ test('Exportă scrie aceeași siluetă după punerea înapoi: programul, octet c
     if (!pr.ok) assert.fail(pr.motiv);
     const t = posteaza(pr.program, { foaie: { latime: 100, inaltime: 80, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
     if (!t.ok) assert.fail('postul a refuzat');
-    return t.text;
+    return textProgram(t);
   };
   assert.equal(program(scris), program(op));
 });

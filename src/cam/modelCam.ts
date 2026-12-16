@@ -16,7 +16,7 @@ export type CampModelCam = { readonly nx: number; readonly ny: number; readonly 
  */
 export function reliefDinModel(
   c: CampModelCam, celula: number, m: ReliefCam['m'], planZero?: number,
-): ReliefCam & { readonly conservativ: true; readonly z: Float64Array } {
+): ReliefCam & { readonly conservativ: true; readonly z: Float64Array; readonly dz: number } {
   const s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)), n = c.nx * c.ny;
   let max = -Infinity;
   for (let k = 0; k < n; k++) { const v = c.v[k]!; if (v > max) max = v; }
@@ -27,7 +27,7 @@ export function reliefDinModel(
     z[k] = (v === v ? v * s : 0) + dz;
   }
   return {
-    nx: c.nx, ny: c.ny, celula: celula * s, z, conservativ: true,
+    nx: c.nx, ny: c.ny, celula: celula * s, z, conservativ: true, dz,
     m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f: m.f },
   };
 }

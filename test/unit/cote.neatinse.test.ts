@@ -21,6 +21,7 @@ import { verificaVectorii } from '../../src/model/verificare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { documentPlaca11, PARAMETRI } from '../placi/placa-11/genereaza.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Rec = Record<string, unknown>;
 
@@ -41,6 +42,9 @@ function coteFoaie(doc: Document, k: number): Rec[] {
     { id: 'c-un', fel: 'unghi', puncte: [anc(10, 10), anc(40, 10), anc(30, 40)], linie: { d: 15 } },
     { id: 'c-u4', fel: 'unghi', puncte: [anc(0, 0), anc(10, 0), anc(0, 5), anc(10, 15)], linie: { d: 6, s1: -1 } },
     { id: 'c-dz', fel: 'orizontala', puncte: [anc(5, 5, { instanta: 'disparuta', nod: 'x', loc: { fel: 'varf', k: 3 }, n: 4 }), anc(25, 5)], linie: { d: 4 } },
+    // Poziția (ADR 0331 §4, documentul v46): X față de originea foii, legată; Y față de un zero ales, cu cotul liniei.
+    { id: 'c-px', fel: 'pozitie', axa: 'x', puncte: [anc(50, 50, leg(2, { fel: 'centru', k: 0 }))], linie: { d: 20 } },
+    { id: 'c-py', fel: 'pozitie', axa: 'y', puncte: [anc(50, 50), anc(5, 5)], linie: { d: -30, u: 2 } },
     { id: 'c-nou', fel: 'toleranta-din-viitor', ceva: [1, 2, 3] },
   ];
 }
@@ -65,7 +69,7 @@ async function exportul(doc: Document, p0: ParametriExport): Promise<unknown> {
   }
   if (!r.ok) return { ok: false, motiv: r.motiv };
   return {
-    text: r.program.text, sha: r.program.sha256, avertismente: r.avertismente,
+    text: textProgram(r.program), sha: r.program.sha256, avertismente: r.avertismente,
     fisiere: r.fisiere.map((f) => ({ nume: f.nume, sha: f.sha256, octeti: octeti(f.octeti) })),
   };
 }
@@ -74,7 +78,7 @@ test('corpusul CAM: exportul, octet cu octet, cu și fără cote, pe fiecare pos
   let fisiere = 0;
   for (const c of CORPUS_CAM) {
     const d = cuCote(c.doc);
-    assert.ok(d.foi.every((f) => Array.isArray(f['cote']) && (f['cote'] as unknown[]).length === 9), `${c.id}: cotele au rămas pe foi`);
+    assert.ok(d.foi.every((f) => Array.isArray(f['cote']) && (f['cote'] as unknown[]).length === 11), `${c.id}: cotele au rămas pe foi`);
     for (const p of c.parametri) {
       const fara = await exportul(c.doc, p);
       const cu = await exportul(d, p);

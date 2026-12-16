@@ -128,9 +128,123 @@ test('o cotă cu un capăt liber: „Schimbă valoarea…” e oprit și spune d
   await expect(cote(page)).toHaveCount(1);
   await dubluPeCifra(page);
   await expect(page.locator('[data-buton="cota-schimba"]')).toBeDisabled();
-  await expect(page.locator('[data-buton="cota-schimba"]')).toHaveAttribute('title', /ambele capete legate/);
+  await expect(page.locator('[data-buton="cota-schimba"]')).toHaveAttribute('title', /cu punctele legate de forme/);
   // Câmpul se deschide oricum la dublu clic, iar Enter spune motivul.
   await camp(page).fill('50');
   await camp(page).press('Enter');
   await expect(page.getByTestId('cota-camp-motiv')).toContainText('nu e legat');
+});
+
+/**
+ * Unghiul (felia 10.4↑z-9): vârful în colțul (20, 20) al dreptunghiului, latura întâi spre (120, 20), a doua spre centrul
+ * cercului (70, 50): atan(30 / 50) = 30,96°. Scris 45°, cercul se rotește în jurul vârfului, iar dreptunghiul rămâne.
+ */
+test('unghi: dublu clic pe cifră, 45°: forma laturii a doua se rotește în jurul vârfului; Ctrl+Z o întoarce dintr-un pas', async ({ page }) => {
+  await douaForme(page);
+  await alegeCote(page, 'unghi');
+  await clic(page, { x: 20, y: 20 });
+  await clic(page, { x: 120, y: 20 });
+  await clic(page, { x: 70, y: 50 });
+  await clic(page, { x: 60, y: 30 });
+  const c = cote(page).first();
+  await expect(c).toHaveAttribute('data-fel', 'unghi');
+  await expect(c).toHaveAttribute('data-text', '30,96°');
+  await dubluPeCifra(page);
+  await expect(camp(page)).toHaveValue('30,963757');
+  await camp(page).fill('200');
+  await camp(page).press('Enter');
+  await expect(page.getByTestId('cota-camp-motiv')).toHaveText('Scrie un unghi mai mare decât 0° și mai mic decât 180°.');
+  await camp(page).fill('45');
+  await camp(page).press('Enter');
+  await expect(camp(page)).toHaveCount(0);
+  await expect(c).toHaveAttribute('data-text', '45°');
+  // Centrul cercului, la aceeași distanță de vârf (√3400), pe direcția de 45°: o cotă orizontală din colțul (20, 20) îl
+  // găsește la 41,23 pe X.
+  const r = Math.sqrt(3400) / Math.SQRT2;
+  // Cota unghiului rămâne aleasă (vârful e mânerul ei): Escape o lasă, ca primul clic să înceapă o cotă nouă.
+  await page.keyboard.press('Escape');
+  await expect(strat(page)).not.toHaveAttribute('data-aleasa', /.+/);
+  await page.getByTestId('cote-fel-orizontala').click();
+  await expect(strat(page)).toHaveAttribute('data-fel', 'orizontala');
+  await clic(page, { x: 20, y: 20 });
+  await clic(page, { x: 20 + r, y: 20 + r });
+  await clic(page, { x: 40, y: 5 });
+  await expect(cote(page)).toHaveCount(2);
+  await expect(cote(page).nth(1)).toHaveAttribute('data-text', '41,23');
+  await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(1);
+  await page.keyboard.press('Control+z');
+  await expect(cote(page).first()).toHaveAttribute('data-text', '30,96°');
+});
+
+test('unghi pe o singură formă: refuzul stă în câmp, desenul nu se schimbă', async ({ page }) => {
+  await douaForme(page);
+  await alegeCote(page, 'unghi');
+  await clic(page, { x: 20, y: 20 });
+  await clic(page, { x: 120, y: 20 });
+  await clic(page, { x: 120, y: 80 });
+  await clic(page, { x: 60, y: 28 });
+  await expect(cote(page).first()).toHaveAttribute('data-text', '30,96°');
+  await dubluPeCifra(page);
+  await camp(page).fill('45');
+  await camp(page).press('Enter');
+  await expect(page.getByTestId('cota-camp-motiv')).toHaveText(/trebuie să fie pe o singură formă, alta decât a laturii întâi/);
+  await camp(page).press('Escape');
+  await expect(cote(page).first()).toHaveAttribute('data-text', '30,96°');
+});
+
+test("unghi: „Schimbă valoarea…” din panou, scris în grade-minute-secunde („45°30'”)", async ({ page }) => {
+  await douaForme(page);
+  await alegeCote(page, 'unghi');
+  await clic(page, { x: 20, y: 20 });
+  await clic(page, { x: 120, y: 20 });
+  await clic(page, { x: 70, y: 50 });
+  await clic(page, { x: 60, y: 30 });
+  const c = cote(page).first();
+  await expect(c).toHaveAttribute('data-text', '30,96°');
+  const b = await c.locator('text').first().boundingBox();
+  expect(b, 'cifra se vede').not.toBeNull();
+  if (b) await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(strat(page)).toHaveAttribute('data-aleasa', /.+/);
+  const buton = page.locator('[data-buton="cota-schimba"]');
+  await expect(buton).toBeEnabled();
+  await buton.click();
+  await expect(camp(page)).toBeFocused();
+  await camp(page).fill("45°30'");
+  await camp(page).press('Enter');
+  await expect(camp(page)).toHaveCount(0);
+  await expect(c).toHaveAttribute('data-text', '45,5°');
+});
+
+/**
+ * Lungimea (felia 10.4↑z-10): latura de sus a dreptunghiului (de la (120, 80) la (20, 80)), din clic dreapta „Cotează
+ * lungimea laturii”: 100. Scrisă 150, forma crește uniform din capătul întâi al laturii (120, 80): latura din dreapta, de la
+ * (120, 80) în jos, are acum 90, tot pe X = 120.
+ */
+test('lungime: „Schimbă valoarea…”, 150: forma crește uniform din capătul întâi al laturii; Ctrl+Z o întoarce', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  const s = (await ecran(page, await vedere(page)))(70, 80);
+  await page.mouse.click(s.x, s.y, { button: 'right' });
+  await page.getByTestId('meniu-context').locator('[data-meniu="coteaza-latura"]').click();
+  const c = cote(page).first();
+  await expect(c).toHaveAttribute('data-text', '100');
+  const buton = page.locator('[data-buton="cota-schimba"]');
+  await expect(buton).toBeEnabled();
+  await buton.click();
+  await expect(camp(page)).toHaveValue('100');
+  await camp(page).fill('150');
+  await camp(page).press('Enter');
+  await expect(camp(page)).toHaveCount(0);
+  await expect(c).toHaveAttribute('data-text', '150');
+  await page.keyboard.press('Escape');
+  const d = (await ecran(page, await vedere(page)))(120, 35);
+  await page.mouse.click(d.x, d.y, { button: 'right' });
+  await page.getByTestId('meniu-context').locator('[data-meniu="coteaza-latura"]').click();
+  await expect(cote(page)).toHaveCount(2);
+  await expect(cote(page).nth(1)).toHaveAttribute('data-text', '90');
+  await page.keyboard.press('Control+z');
+  await expect(cote(page)).toHaveCount(1);
+  await page.keyboard.press('Control+z');
+  await expect(cote(page).first()).toHaveAttribute('data-text', '100');
 });

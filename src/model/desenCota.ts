@@ -395,6 +395,43 @@ export function desenLungime(a: Punct, d: number, u: number, s: StilCota, text =
   return { picioare: [a, e], linie, bucati: [linie, ...t.bucati], arc: null, arce, extensii: [], capete: capete(capatIn(a, v, s)), text: t.text };
 }
 
+/** Coordonata punctului `p` pe axa unei cote de poziție (ADR 0331 §4), față de zero (implicit originea foii). */
+export function valoarePozitie(axa: 'x' | 'y', p: Punct, zero: Punct = { x: 0, y: 0 }): number {
+  return axa === 'x' ? p.x - zero.x : p.y - zero.y;
+}
+
+/**
+ * Desenul cotei de poziție a punctului `p`: linia pleacă la `gol` de punct, perpendicular pe axă (în sus pentru X, la dreapta
+ * pentru Y, cu `d` negativ în partea cealaltă), și se termină la |d|; cu `u` ≠ 0, face un cot pe axă înaintea capătului. Cifra
+ * stă după capăt, citită de-a lungul liniei la X (90°) și orizontal la Y, centrată pe linie. O linie mai scurtă decât golul
+ * plus capătul se desenează la lungimea aceea, în sensul semnului (d = 0: ca pozitiv), ca lungimea: golul pânzei e fix în
+ * pixeli, deci în mm crește la zoom mic, iar o cotă care ar dispărea n-ar mai putea fi văzută, aleasă sau exportată.
+ */
+export function desenPozitie(axa: 'x' | 'y', p: Punct, d: number, u: number, s: StilCota, text: string): DesenCota | null {
+  if (!Number.isFinite(d)) return null;
+  const semn = d < 0 ? -1 : 1, l = Math.max(Math.abs(d), s.gol + s.capat);
+  const n: Punct = axa === 'x' ? { x: 0, y: semn } : { x: semn, y: 0 };
+  const a: Punct = axa === 'x' ? { x: 1, y: 0 } : { x: 0, y: 1 };
+  const la = (t: number, v = 0): Punct => ({ x: p.x + n.x * t + a.x * v, y: p.y + n.y * t + a.y * v });
+  const capat = la(l, u);
+  let bucati: Bucata[];
+  if (Math.abs(u) < 1e-9) bucati = [[la(s.gol), capat]];
+  else {
+    // Cotul: drept până la (l − 2j), oblic pe j, drept ultimul j; j cel mult o treime din linia de după gol.
+    const j = Math.min(s.capat, (l - s.gol) / 3);
+    bucati = [[la(s.gol), la(l - 2 * j)], [la(l - 2 * j), la(l - j, u)], [la(l - j, u), capat]];
+  }
+  const h = s.inaltime, w = latimeText(text, h);
+  const unghi = axa === 'x' ? 90 : 0;
+  // Mijlocul cifrei, după capăt; baza ei, cu h/2 în jos față de sensul „sus” al textului (−sin θ, cos θ).
+  const centru = { x: capat.x + n.x * (s.gol + w / 2), y: capat.y + n.y * (s.gol + w / 2) };
+  const sus = axa === 'x' ? { x: -1, y: 0 } : { x: 0, y: 1 };
+  const baza = { x: centru.x - (sus.x * h) / 2, y: centru.y - (sus.y * h) / 2 };
+  const ultima = bucati[bucati.length - 1]!;
+  // Liniile stau în `bucati`, nu în extensii: se desenează și cu extensiile oprite din setări (ele sunt toată cota).
+  return { picioare: bucati[0]!, linie: ultima, bucati, arc: null, arce: [], extensii: [], capete: [], text: { p: baza, unghi, inaltime: h } };
+}
+
 /**
  * Calea SVG a unui arc, pe un ecran cu Y în jos: `sx` și `sy` duc un punct al foii pe ecran, `k` e scara (raza pe ecran). Cu
  * Y întors, sensul trigonometric al foii rămâne cel invers acelor de ceasornic la vedere, iar în SVG (Y în jos) acela e
@@ -414,6 +451,12 @@ export function desenCota(c: Cota, p: readonly Punct[], s: StilCota, text = '', 
   const [a, b] = p;
   // Lungimea (felia 10.4↑e-2): un singur capăt; `arc` pune simbolul arcului (latura curbă, citită din lume de apelant).
   if (c.fel === 'lungime') return a && p.length === 1 && c.linie ? desenLungime(a, c.linie.d, typeof c.linie.u === 'number' ? c.linie.u : 45, s, text, arc) : null;
+  // Poziția (ADR 0331 §4): un punct și, la cerere, zero-ul; linia din punct, pe normala axei.
+  if (c.fel === 'pozitie') {
+    const axa = c['axa'];
+    if ((axa !== 'x' && axa !== 'y') || !a || p.length > 2 || !c.linie) return null;
+    return desenPozitie(axa, a, c.linie.d, typeof c.linie.u === 'number' && Number.isFinite(c.linie.u) ? c.linie.u : 0, s, text);
+  }
   if (!a || !b || !c.linie) return null;
   if (c.fel === 'orizontala' || c.fel === 'verticala' || c.fel === 'aliniata') return p.length === 2 ? desenLiniar(c.fel, a, b, c.linie.d, s, text, mutare) : null;
   if (c.fel === 'raza' || c.fel === 'diametru') return p.length === 2 ? desenRadial(c.fel, a, b, c.linie.d, s, text) : null;

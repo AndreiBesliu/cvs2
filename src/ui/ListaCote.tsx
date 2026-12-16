@@ -17,7 +17,7 @@ import { useLimba } from './useLimba.ts';
 export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
-const FELURI = new Set(['orizontala', 'verticala', 'aliniata', 'raza', 'diametru', 'unghi', 'lungime']);
+const FELURI = new Set(['orizontala', 'verticala', 'aliniata', 'raza', 'diametru', 'unghi', 'lungime', 'pozitie']);
 
 export function ListaCote({ foaie, n }: { readonly foaie: string; readonly n: number }): ReactNode {
   useLimba();

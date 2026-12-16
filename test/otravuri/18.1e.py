@@ -36,9 +36,11 @@ o('E02', RF, "    return w <= 0 ? 0 : f.colt - Math.sqrt(Math.max(0, f.colt * f.
 o('E03', RF, "    const a = f.raza - f.colt, w = r - a;", "    const a = f.raza - 2 * f.colt, w = r - a;", 'cam',
   'discul plat socotit mai mic (colțul începe prea devreme): sapă lângă disc')
 # Lucrarea: freza dată CAM-ului și regula formei.
-o('E04', JB, "      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza } : { fel: 'plata', raza: D / 2 };",
+# E04 și E05 mutate pe 15.12 (felia 18.1↑k): freza din document se face acum în `reliefFinisare.ts` (`frezaFinisareDin`, 21.B↑c),
+# cu același text.
+o('E04', RF, "      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza } : { fel: 'plata', raza: D / 2 };",
   "      : { fel: 'plata', raza: D / 2 };", 'program', 'lucrarea taie toroidala ca pe o plată: lasă lemn pe pante (suprafața, nu scobitura)')
-o('E05', JB, "      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza } : { fel: 'plata', raza: D / 2 };",
+o('E05', RF, "      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza } : { fel: 'plata', raza: D / 2 };",
   "      : fs?.tip === 'toroidala' ? { fel: 'toroidala', raza: D / 2, colt: fs.raza * 1.5 } : { fel: 'plata', raza: D / 2 };", 'program',
   'raza colțului dată CAM-ului mai mare decât a frezei: sapă')
 o('E06', FZ, "  if (tip === 'finisare') return null;\n  if (forma?.tip === 'toroidala') return 'toroidala';\n",
@@ -115,8 +117,9 @@ o('E32', ER, "  return biblioteca === null ? null : biblioteca.filter((f) => f.s
 o('E33', ER, "  if (f?.tip === 'profil') return null;\n", "", 'unit', '„Ia valorile noi” scrie un profil pe rândul reliefului (ca V)')
 o('E34', ER, "  return stareOrigine(locFrezaRelief(r), bibliotecaRelief(biblioteca));",
   "  return stareOrigine(locFrezaRelief(r), biblioteca);", 'unit', 'nota rândului reliefului vede o freză devenită profil ca schimbată')
-o('E35', ER, "    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca)?.fel === 'schimbata') n++;",
-  "    if (r.origineScula?.biblioteca.id === id && stareOrigine(locFrezaRelief(r), biblioteca)?.fel === 'schimbata') n++;",
+# E35: ancora mutată pe 12.12 (felia 16.A↑g-4: biblioteca rândului, pe materialul foii lui).
+o('E35', ER, "    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca(k))?.fel === 'schimbata') n++;",
+  "    if (r.origineScula?.biblioteca.id === id && stareOrigine(locFrezaRelief(r), biblioteca(k))?.fel === 'schimbata') n++;",
   'unit', '„Pe toate (N)” numără rândul reliefului pentru un profil')
 
 

@@ -19,6 +19,7 @@ import { cifreDinFont } from '../../src/text/cifreCote.ts';
 import { citesteFont } from '../../src/text/font.ts';
 import { comandaDesenCota } from '../../src/ui/actiuniDocumentCalcul.ts';
 import { CORPUS_CAM } from './ajutor-corpus-cam.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const r = citesteFont(new Uint8Array(readFileSync(new URL('../../public/fonturi/relief-singleline.ttf', import.meta.url))));
 if (!r.ok) throw new Error('fontul cifrelor');
@@ -115,7 +116,7 @@ const octeti = (v: ArrayBufferView): string => Buffer.from(v.buffer, v.byteOffse
 async function exportul(doc: Document, p: ParametriExport): Promise<{ readonly text: string; readonly fisiere: readonly string[] }> {
   const e = await calculeazaExportul(doc, p);
   assert.ok(e.ok, e.ok ? '' : JSON.stringify(e));
-  return { text: e.program.text, fisiere: e.fisiere.map((x) => `${x.nume} ${x.sha256} ${octeti(x.octeti)}`) };
+  return { text: textProgram(e.program), fisiere: e.fisiere.map((x) => `${x.nume} ${x.sha256} ${octeti(x.octeti)}`) };
 }
 
 test('programul: cota nu se taie, desenul ei fără rol nici el; cu rolul „pe linie”, se taie, exact pe linia cotei (Y10, X20 → X120)', async () => {

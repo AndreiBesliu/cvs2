@@ -55,7 +55,8 @@ o('E13', ER, "  if (r.fel === 'finisare' && r.formaScula === 'bila') forma = { t
   'degroșarea primește bila')
 o('E14', EG, "  finisare: ['freza-relief', 'linii', 'margine', 'podea'],", "  finisare: ['freza-relief', 'linii', 'adaos', 'margine', 'podea'],", 'unit',
   'finisarea are grupul adaosului')
-o('E15', DE, "    && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;", "    && supracursaBuna && numeBun && aerBun && gauriBune;", 'e2e',
+# E15 mutată pe 15.12 (felia 18.1↑k): condiția are acum și verdictele canelurilor, încrucișărilor, pereților, pernelor și texturilor.
+o('E15', DE, " && numeBun && aerBun && gauriBune && reliefBun;", " && numeBun && aerBun && gauriBune;", 'e2e',
   'un rând greșit al reliefului nu oprește Exportă')
 o('E16', DE, """        }), 'linii'];
         case 'adaos':""", """        }), 'podea'];

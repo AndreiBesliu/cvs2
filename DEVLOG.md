@@ -20530,12 +20530,211 @@ vreau sa fie chiar mai util si mai user friendly”. **Started:** 09.12. **Compl
 mărunțișul recenziei 48098117286 a lui 21.B↑c-2, „proba că un T schimbat nu reface calculul zonelor. Proba întâi, văzută
 căzând pe o otravă.”
 
-**Started:** 09.12 09:12. **Completed:** 09.12 09:50.
+**Started:** 09.12 09:12. **Completed:** 09.12 09:18.
 
 - **Proba:** vederea 3D numără măștile socotite de la montare (`data-masti-socotite` pe bandă); e2e cere 1 după prima judecată,
   după T2 → T7, după „+1” și după reîncărcare. Pe banda singură nu se putea: câmpul, ascunsul și restul vin din memorie, deci
   o mască refăcută n-ar trece neapărat prin „se socotește”.
 - **Otrăvurile:** `21.B-c3.py` (T-ul sau instanțele în cheia măștii, masca ținută nefolosită, numărătoarea oprită), 4 / 4, cu martorul scăpat.
+
+## 2026-12-09 — 21.B↑d: „prea îngust” pe reliefuri (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a doua din ordinea ei: „Prea îngustul pe reliefuri (ADR 0393 §6, răspunsul 5a:
+„într-o felie a lui”), cu aceeași deschidere ca la modele. Oracolul și probele pe hârtie întâi.”
+
+**Started:** 09.12 09:18. **Completed:** 09.12 09:42.
+
+- **Grila de lucru** din workerul reliefului (cererea `maxim`, `maximPeDala`): compusul, dală cu dală, cu maximul blocului;
+  exact `reduceMaxim` pe compusul întreg. Restul, din workerul CAM, ca la modele (`neajunsRelief`).
+- **Scara:** freza în mm adevărați, celula de pe foaie (`judecaRelief`, din locul de judecat, cu scara din matrice).
+- **Ce se vede:** doar roșul, pe relieful cu finisare; un relief fără finisare n-are comutator.
+- **Probele:** pe hârtie (groapa pătrată la scara 1 și 2, fanta între praguri), față de `reduceMaxim`, e2e pe relieful de probă.
+- **Otrăvurile:** `21.B-d.py`, 17 / 17, cu martorul scăpat (D02, D05, D09 scoase ca echivalente).
+
+## 2026-12-09 — 21.B↑e: „Unde nu ajunge freza” pe planșă (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a treia din ordinea ei: „Harta pe planșă (§6), dacă încape în pornire. Pornirea cu
+ușa și cu Atelierul e la 122,9 / 125 kB; spune cât adaugă.”
+
+**Started:** 09.12 09:42. **Completed:** 09.12 10:05.
+
+- **Același comutator**, și în panou (Modelul; la relief, doar cu o finisare): masca pe planșă, la 70 %, peste imagine.
+- **Judecata**, comună cu vederea 3D (`judecaModel`, nou; `judecaRelief`), la cerere, cu latura cel mult 1 024.
+- **Mărimea:** pornirea neschimbată (116,0); cu ușa și cu Atelierul 123,0 / 125 (+0,1, numele bucăților); totalul +3,0 kB.
+- **Otrăvurile:** `21.B-e.py`, 20 / 20, plus martorul; ancorele 21.B↑c…d mutate pe codul de acum.
+
+## 2026-12-09 — 21.C↑a: modelul din felii, partea pură (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a patra din ordinea ei: „Rândul 105 din prag („Model mai înalt decât freza sau
+decât placa: construit din felii”, v1, de făcut). E un ADR nou, din 0394–0399, propus cu întrebările și recomandarea în față;
+mergi cu recomandările, ca până acum. Mișcă mașina, deci oracolul se scrie întâi.”
+
+**Started:** 09.12 10:05. **Completed:** 09.12 10:10.
+
+- **ADR 0394** propus, cu șase întrebări; linia merge cu recomandările. v43 (pentru `felie`), dat de sesiunea principală.
+- **Oracolul întâi** (`test/oracles/felii.ts`), apoi `src/cam/felii.ts` (planul, fereastra, urma) și `contururiPrag`.
+- **Mărimea:** pornirea și totalul, neschimbate (module încă nefolosite).
+- **Otrăvurile:** `21.C-a.py`, 16 / 16, plus martorul (A03 prinsă după cazul 0,9 în 3 felii).
+
+## 2026-12-09 — 21.C↑b: felia în document și în lucrare (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „**v43 e al tău**, pentru câmpul `felie: { jos, sus }` din ADR 0394, pe formele
+`relief` și `model`. Migrarea v42 → v43 schimbă doar numărul; un v42 care are deja câmpul e o ciocnire. Ca de obicei: oracolul
+documentului, cazurile pe hârtie, corpusul de aur (`ADAUGIRI`, `ISTORIE`, cu v42 la ultimul lui commit) și probele care țin
+versiunea curentă. O altă linie ia de acum v44.”
+
+**Started:** 09.12 10:10. **Completed:** 09.12 11:23.
+
+- **Documentul v43:** `felie` pe relief și pe model; oracolul documentului întâi, apoi schema și migrarea; probele pe 43.
+- **Corpusul de aur:** vaza în felia ei de sus (7,4–25,4), medalionul în cea de jos (0–2,5); v42 la ultimul ei commit (`5a639bb`).
+- **Lucrarea:** grila CAM-ului e fereastra z′, înaintea planului zero și, la model, înaintea scării; pe hârtie și pe oracolul 3D.
+- **Mărimea:** pornirea neschimbată (116,0; cu ușa 122,6, cu Atelierul 123,0 / 125); totalul +0,1 kB (1 135,1).
+- **Otrăvurile:** `21.C-b.py`, 12 / 12, plus martorul (B12 prinsă de corpusul de aur, adăugat în set).
+
+## 2026-12-09 — 21.C↑c-1: comenzile feliilor, pure (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a patra din ordinea ei (rândul 105): „Mișcă mașina, deci oracolul se scrie
+întâi.” și, la v43: „Ordinea e bună: întâi ADR-ul, oracolul și partea pură, apoi documentul.”
+
+**Started:** 09.12 11:23. **Completed:** 09.12 11:46.
+
+- **Felia 21.C↑c, împărțită:** c-1 comenzile (pure), c-2 fereastra „Taie în felii…” (cu găurile de centrare), c-3 vederile pe z′.
+- **`comenziFelii`:** foile noi după foaia modelului, piesele la locul instanței (modelul cu `felie`, operațiile cu planul zero t,
+  adâncimea t − pielea și marginea „freza trece”, conturul cu urechi), instanța modelului pleacă; un pas de anulare.
+- **Stiva pe oracolul 3D:** lipite, feliile dau semisfera cum o dă programul ei întreg, cu aceleași freze (precizarea §5 în ADR
+  0394); cu marginea „peretele rămâne” ieșeau cu până la 3,7 mm peste, de aici marginea „freza trece”.
+- **Mărimea:** neschimbată (modulul nu e încă importat).
+- **Otrăvurile:** `21.C-c1.py`, 25 / 25, plus martorul.
+
+## 2026-12-09 — 21.C↑c-2: fereastra „Taie în felii…” (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), a patra din ordinea ei (rândul 105), continuată după 21.C↑c-1: „Rapoartele
+pentru 21.B↑c-3, d și e le aștept separat, fiecare cu porțile lui verzi; le unesc în ordinea în care vin.”
+
+**Started:** 09.12 11:46. **Completed:** 09.12 12:06.
+
+- **Fereastra:** din panou (Modelul 3D, Relieful), după grosime sau după număr, pielea, găurile de centrare (oprite implicit);
+  planul înainte de clic (`planFeliere`, același cu al comenzilor).
+- **Acțiunea `document.taie-felii`:** lotul feliilor într-un pas, pe documentul de la clic; foaia primei felii devine activă,
+  cu felia aleasă; pe o felie, panoul îi spune fereastra.
+- **Găurile de centrare:** două, pe diagonala cutiei urmei feliei de jos, la D + 2 + d / 2, aceleași pe fiecare foaie, găurite
+  cu freza conturului înaintea lui; refuzurile `gauri-diametru`, `gauri-freza`, `gauri-foaie`; plafonul foilor, `plafon`.
+- **Probele:** unitare (găurile pe hârtie, programul fiecărei foi, plafonul, planul, acțiunea pe registru) și e2e (semisfera și
+  un relief, cu conturul pe jumătatea albă).
+- **Mărimea:** pornirea +0,1 kB (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +5,4 kB (1 140,5 / 1 200).
+- **Otrăvurile:** `21.C-c2.py`, 27 / 27, plus martorul; două echivalente: G16 (registrul cere întâi `activa`) și E01 (un model scalat din mânere își schimbă așezarea, nu matricea).
+
+## 2026-12-09 — 21.B↑e-2: reparațiile recenziilor lui 21.B↑d și 21.B↑e (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), recenzia lui 21.B↑d (48269304487) și a lui 21.B↑e (48274127672): „Proba se
+scrie întâi: lipsa pe un relief, în vedere, cu textul cerut. Vezi-o căzând pe codul de acum.” și „Un singur commit raportat,
+cu porțile verzi. După el, unesc 21.B↑d, e și reparațiile împreună.”
+
+**Started:** 09.12 12:06. **Completed:** 09.12 12:50.
+
+- **Banda pe un relief (important):** cu straturile reliefului lipsă, spunea „Nimic ascuns de sus · Fără finisare: doar
+  ascunsul · rețeaua unui model lipsește din acest browser”; acum `partiBanda` spune doar ce s-a judecat, iar lipsa pe nume
+  („Straturile unui relief lipsesc din acest browser”).
+- **Titlul și grupul pe un relief:** doar roșul („Analiza reliefului”), și în bifa din panou.
+- **Planșa:** semnul locurilor din cheia câmpului (`cheieRelief`, mutată într-un modul mic); o judecată căzută scoate masca
+  veche (`aduMasti`); masca fără ascuns are sursa ei; bifa din panou, la un relief, doar cu o finisare care se judecă.
+- **ADR 0394:** §1, exactă e suprafața z′, nu piesa tăiată; §5, cât primește oracolul.
+- **Probele, întâi, văzute căzând:** e2e (banda, titlul, grupul, titlul bifei) și unitare (banda, semnul, judecata căzută,
+  sursa, bifa).
+- **Mărimea:** pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,0 / 1 200).
+
+## 2026-12-09 — 21.C↑a-2: oracolul feliilor independent (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12), recenzia lui 21.C↑a (48294939446): „Fă oracolul independent: vârful din
+model, numărul din ⌈vârf / t⌉ și sus_K ≥ vârf.” și „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.”
+
+**Started:** 09.12 12:50. **Completed:** 09.12 14:03.
+
+- **Oracolul:** `judecaPlan` judecă planul pe proprietăți (jos 0, lipite, sus_K = vârf, lemn în fiecare felie, ⌈vârf / t⌉ sau
+  n felii), nu-l reface; `judecaFelii` ia vârful din model. Pe oracolul de dinainte, planul scurt (36 + 5e-10 în felii de 18)
+  trecea fără nicio abatere.
+- **Planul:** ultima felie se oprește chiar la vârf; o felie doar cu fundul la cel puțin 1 µm sub vârf; un vârf sub 1 µm se
+  refuză.
+- **„Taie în felii”:** ultima felie primește vârful din grilă, în unitățile elementului, nu vârf · s / s.
+- **Probele, întâi, văzute căzând:** zgomotul, refuzurile noi, oracolul care nu e orb, modelul scalat cu 3.
+- **Otrăvurile:** `21.C-a2.py`, 12 / 12, cu ale oracolului însuși (două scăpau întâi: numărul era implicat de alte
+  verificări, deci oracolul a rămas fără redundanță); ancorele lui `21.C-a.py` (16 / 16), `21.C-c1.py` (25 / 25) și `17.D-d3.py`
+  (7 / 7, P02), mutate.
+- **Mărimea:** pornirea și totalul, neschimbate (116,1; 1 141,0 / 1 200).
+
+## 2026-12-09 — 21.C↑c-3: vederile pe z′ ale unei felii (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.”
+
+**Started:** 09.12 14:03. **Completed:** 09.12 14:17.
+
+- **Fereastra feliei** în `src/model/fereastraFelie.ts`: o cer și workerele vederilor, fără conturul feliei.
+- **Relieful:** desenul (umbrirea, înălțimile, pantele, Z-ul), analiza și dalele modelului din vederea 3D, pe fereastra z′;
+  cheile desenului și ale dalelor țin felia; cererile spre worker, pure.
+- **Modelul 3D:** previzualizarea de pe planșă pe fereastră (golul, transparent); cheia și cererea țin felia; în vederea 3D,
+  textura câmpului ferestrei.
+- **Probele, întâi, văzute căzând:** unitare (workerul, cheile, cererile, câmpul ferestrei) și e2e („Modelul” arată 15 mm
+  întreg, 6 și 3 pe felii; pe codul de dinainte, 15 pe felie).
+- **Otrăvurile:** `21.C-c3.py`, 15 / 15; ancorele mutate (A09–A11, I32, M14, P03), prinse din nou.
+- **Mărimea:** pornirea neschimbată (116,1; cu ușa și cu Atelierul 123,1 / 125), totalul +0,5 kB (1 141,5 / 1 200).
+
+## 2026-12-09 — 21.C↑c-4: „Unde nu ajunge freza” pe o felie (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.” (c-3b din mesaj e felia 21.C↑c-4: id-urile primesc după cratimă doar cifre.)
+
+**Started:** 09.12 14:17. **Completed:** 09.12 14:40.
+
+- **Ascunsul pe felie:** doar aerul din fereastra [jos, sus], sub cea mai înaltă trecere; calculul pur, benzile și cererea
+  `ascunse` a workerului modelului primesc felia (fără ea, aerul de până acum, bit cu bit). Nu trebuie o cerere nouă.
+- **Restul frezelor pe z′:** la model, câmpul ferestrei (fără rețea, 0, ca în lucrare); la relief, fereastra pusă după maximul
+  grilei de lucru (crescătoare, deci exact maximul ferestrei).
+- **Cheile:** cheia locului, ascunsul și restul ținute și semnul planșei țin felia (`cheieCuFelie`).
+- **Probele, întâi, văzute căzând:** oracolul ascunsului cu fereastra; ciuperca pe hârtie (6 / 2 / 0 mm pe trei felii, suma cât
+  întregul); rețele la întâmplare, cu trei felii lipite; judecata locului pe două ciuperci; groapa reliefului; cheile; e2e (ciuperca
+  cu blocurile, în două felii: 1 152 și 1 920 mm³, pe codul de dinainte 3 072; prea îngustul, altul pe fiecare).
+- **Otrăvurile:** `21.C-c4.py`, 19 / 19, plus martorul (E02, cheia locului fără felie, scăpase întâi: proba e2e cere acum și
+  prea îngustul fiecărei felii).
+- **Mărimea:** pornirea neschimbată (116,1), totalul +0,2 kB (1 141,7 / 1 200).
+
+## 2026-12-09 — 21.C↑d-1: offsetul trece de segmentele foarte scurte, aproape coliniare (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii (21.C↑d); felia s-a împărțit, fiindcă generatorul plăcii a găsit
+întâi un refuz.
+
+**Started:** 09.12 14:40. **Completed:** 09.12 14:46.
+
+- **Ce a găsit generatorul:** pe o semisferă de rază 54, conturul feliei a doua (izolinia de la 18 mm, pe celula de 0,25) are
+  segmente de 1–2 µm, aproape coliniare; cavalier pune acolo un semicerc fals, la 0,022 mm în afara curbei, iar garda offsetului
+  refuza exteriorul: felia nu se putea exporta.
+- **Reparația:** a treia încercare a offsetului închis, fără vârfurile acelea (un segment vecin sub 0,01 mm, vârful la cel mult
+  1e-4 mm de coarda vecinilor), cu ieșirea judecată față de intrarea întreagă; doar după cele două încercări de până acum, deci ce
+  trecea iese octet cu octet.
+- **Probele, întâi, văzute căzând:** un cerc cu un segment de 1 µm (la 3, −3 și 1,5 mm), trei segmente scurte; un contur care
+  trecea și o crestătură adevărată rămân neschimbate.
+- **Otrăvurile:** `21.C-d1.py`, 4 / 4, plus martorul.
+- **Mărimea:** pornirea neschimbată (116,1), totalul +0,5 kB (1 142,2 / 1 200): offsetul e și în workerul CAM.
+
+## 2026-12-09 — 21.C↑d-2: fișa plăcii feliilor (placa 21), fără mașină (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (09.12): „Lucrul tău nu se oprește: continui cu 21.C↑c-3a / c-3b, cu porțile ca de
+obicei.” După c-4 vine, în ordinea din ADR 0394, fișa plăcii.
+
+**Started:** 09.12 14:46. **Completed:** 09.12 15:10.
+
+- **Placa:** o cupolă (elipsoid de rotație, baza Ø40, înălțimea 54) din trei foi de MDF 18 de 90 × 90, câte o felie pe foaie, cu
+  găurile de centrare Ø6, pe drumul aplicației; nouă fișiere, ~3 h 29 min pe GRBL 1.1h din fabrică. Prima variantă, o
+  semisferă de rază 54, ar fi ținut ~13 h; tot ea a găsit refuzul offsetului (21.C↑d-1).
+- **Cotele, pe oracolul simulării:** platourile, fundurile (treapta la lipituri cel mult 0,3 mm pe o parte), punctele de pe
+  cupolă (câmpul conservativ lasă până la 1,8 mm pe pereții abrupți), pielea, găurile, urechile; nicăieri sub model, pe fiecare
+  felie și în stivă; pasul pe material cel mult 3; coborârea cel mult cu avansul de plonjare.
+- **Găsit:** urechile conturului au doar grosimea pielii (0,5 mm), fiindcă degroșarea a coborât lemnul de acolo; fișa cere bandă
+  dublu adezivă, întrebarea 7 din ADR 0394 e la owner.
+- **Otrăvurile:** `21.C-d2.py`, 13 / 13, plus martorul.
+- **Mărimea:** neschimbată (doar probe și documente).
 
 ## 2026-12-09 — Felia 10.4↑o-2: reparațiile recenziei lui 10.4↑o (Model: Claude Opus 5.5)
 
@@ -20652,6 +20851,95 @@ vigoare).
 - `masuraForma` (pur), `scrieArie`; clicul liber într-o formă (fără Alt, nu pe latură). Proba unghiului dintre laturi a prins
   întâi clicul pe latură luat drept clic liber.
 
+## 2026-12-10 — ADR 0395 propus: ocolirea mandrinei (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „De acum nu mai aduce `main` doar pentru conflictele din `roadmap.en.json` și
+`catalogControale.ts` […] Între timp, poți lucra mai departe la felii care nu ating schema.” Din decizia owner-ului din 09.12:
+„ocolirea rămâne doar ADR”.
+
+**Started:** 10.12 07:28. **Completed:** 10.12 07:36.
+
+- **ADR 0395 (propus):** pe finisarea și degroșarea pe relief și pe model, bucata (cel mult 1 mm) care ar atinge cu coada,
+  mandrina sau motorul urcă exact cât lipsește, pe lemnul de atunci, și lasă lemn acolo. Proprietatea pe care stă: lipsa scade
+  exact cu ridicarea. Ocolirea se cere în verdictul exportului, pe exportul acela, fără schemă nouă.
+- **Invariantele, pentru oracol:** nimic nu atinge; niciodată sub traseul de azi; niciodată mai adânc decât pasul pe lemnul de
+  atunci (o trecere ridicată lasă lemn mai sus decât îl așteaptă următoarea); nicio rapidă prin lemnul lăsat; restul, octet cu
+  octet.
+- **Cinci întrebări la owner**, cu recomandarea în față; feliile 21.D↑a–d, toate la cuvântul lui (mișcă mașina). Fără cod.
+
+## 2026-12-10 — ADR 0395 acceptat; 21.D↑a: ce ar ajunge, în verdictul coliziunii (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „owner-ul a răspuns „mergem cu recomandarile tale” (10.12, ~08:00), la cele două
+întrebări deschise ale liniei: ADR 0395 (ocolirea mandrinei): 1a–5a […] ADR 0394, întrebarea 7: a. […] Feliile 21.D↑a–d pot
+porni. Mișcă mașina, deci întâi oracolul cu invariantele din ADR, apoi codul.”
+
+**Started:** 10.12 16:27. **Completed:** 10.12 16:45.
+
+- **ADR 0395 acceptat (1a–5a)**; ADR 0394, întrebarea 7: a (felia 21.C↑e, următoarea). Rândul din coada owner-ului a plecat.
+- **21.D↑a:** sub verdict, pe fiecare freză atinsă, cu câți mm s-o scoți în plus din mandrină și cât de lung ar trebui tăișul,
+  rotunjite în sus la 0,1 mm. Probele întâi; otrăvurile 10 / 10.
+
+## 2026-12-10 — 21.C↑e: urechile feliilor, neatinse de degroșare și finisare (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „ADR 0394, întrebarea 7: a. Degroșarea și finisarea ocolesc locurile urechilor.
+[…] Dacă 0394 q7 cere cod, pune-l într-o felie a lui, cu proba întâi, și spune-mi pe ce commit e.”
+
+**Started:** 10.12 16:50. **Completed:** 10.12 17:47.
+
+- Conturul feliei are patru urechi la locuri alese; degroșarea și finisarea feliei le ocolesc ca pe un culoar spre foaia
+  întreagă, deci urechile au 2 mm (placa 21 nu mai cere bandă). Fără felie, programele de azi, octet cu octet.
+- Probele întâi (oracolul 3D, hârtia, stiva față de feliile fără urechi); otrăvurile 14 / 14, plus martorul (E06 și E09 scăpaseră; prinse după probele noi).
+
+## 2026-12-10 — 21.D↑b: oracolul ocolirii, apoi ocolirea pură (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 17:47. **Completed:** 10.12 18:40.
+
+- Oracolul independent (`test/oracles/ocolire.ts`): cele cinci invariante din ADR 0395 §2, pe perechea (azi, ocolit); mușcătura
+  a mutării întregi, ca în oracolul reliefului.
+- Ocolirea pură (`src/sim/ocolire.ts`): fiecare bucată urcă cu max(lipsa, regula pasului), rotunjit în sus la 0,001 mm, pe
+  lemnul ocolit și pe cel de azi; rejudecată pe aceeași fereastră, nu mai atinge. Fără interfață (21.D↑c).
+- Probele întâi (oracolul pe hârtie, 10; ocolirea, 12); otrăvurile `21.D-b.py`, 26 / 26 (B09 și B16 scăpaseră întâi: rapida prin lemnul lăsat fără nicio atingere și coborârea întoarsă în același loc; prinse de cele două probe noi, iar C10, de proba rapidei pe lemnul de acum), plus martorul.
+
+## 2026-12-10 — 21.D↑c-1: „Ocolește (lasă lemn)” în export (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 18:40. **Completed:** 10.12 19:24.
+
+- În fereastra exportului, sub o atingere pe relief sau pe model, „Ocolește (lasă lemn)”: workerul CAM ocolește doar pe exact
+  atingerile văzute, judecă din nou programul ocolit și îl scrie, cu `(ocolire: N locuri, cel mult X mm)` în antet; cele 2D
+  rămase se confirmă ca până acum. În Rezultat, „Locurile ocolite”, cu „Du-mă la …” (și pe rândurile reliefului).
+- Probele întâi (exportul judecat de oracolul independent, 4; antetul, 2; fereastra, e2e); otrăvurile `21.D-c.py`,
+  13 / 13, plus martorul. Mărimea (completul pe `72988b74b`): pornirea neschimbată (116,1 kB; cu ușa 123,1 / 125), totalul 1 149,0 → 1 153,0 / 1 200 kB.
+
+## 2026-12-10 — 21.D↑c-2: vederea 3D și raportul foilor, după un export ocolit (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 19:24. **Completed:** 10.12 19:44.
+
+- După un export ocolit, cât documentul rămâne cel exportat: „Tăiat” din vederea 3D simulează programul scris (lemnul lăsat se
+  vede, iar vederea o spune), iar raportul foilor pune o „Atenție” pe foaia exportată.
+- Probele: `coliziune.relief.spec.ts` și `ocolire.vedere.test.ts`; otrăvurile `21.D-c2.py`, 7 / 7 (F04, ridicarea cea mai mică, scăpase în browser: locurile probei au aceeași ridicare; o prinde proba unitară nouă, `ocolire.vedere.test.ts`), plus martorul. Mărimea (poarta locală pe `35f7ecba9`): pornirea 116,1 → 116,2 kB (cu ușa și cu Atelierul 123,2 / 125), totalul 1 153,0 → 1 153,4 / 1 200 kB.
+
+## 2026-12-10 — 21.D↑d: partea ocolirii a plăcii 21 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** de la sesiunea principală (10.12): „Feliile 21.D↑a–d pot porni. Mișcă mașina, deci întâi oracolul cu invariantele
+din ADR, apoi codul. La sfârșitul fiecărei felii, owner-ul face proba pe mașină, întâi în aer.”
+
+**Started:** 10.12 19:44. **Completed:** 10.12 20:01.
+
+- Fișa plăcii 21 are partea a doua: un jgheab lat de 14 și adânc de 14, tăiat cu frezele scoase 10 mm; fundul la 9, cu 5 mm de
+  lemn lăsat; generatorul, aurul, cotele prezise de oracolul simulării, programul judecat de oracolul ocolirii.
+- Găsit de placă: oracolul ocolirii nu ținea rotunjirea XY a postului pe coborârile abrupte; acum o ține (`rotunjireXY`), cu
+  proba lui.
+- Otrăvurile `21.D-d.py`, 8 / 8, plus martorul. Aplicația, neschimbată.
+
 ## 2026-12-10 — Sesiunea principală: unirile 195–199 (Model: Claude Opus 5.5)
 
 **Prompt:** „unește ce se poate” (ordinul în vigoare).
@@ -20660,6 +20948,63 @@ vigoare).
 - **`b684c677`** (10.4↑t), **`8c03ecf5`** (u), **`512ed365`** (v), **`fb531f3a`** (w), **`3150dc96`** (x); pe test,
   probele de fum bune.
 - Recenziile, tot oprite de limita contului API.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „owner-ul a scris azi (12.12): „Poti sa pornesti toate sesiunile eventual cu ce
+recomandari au ele”. Pentru linia ta, asta înseamnă că faci cele trei corecturi mărunte la importul 3MF și OBJ găsite de
+recenzie, cum le-ai recomandat, cu proba întâi.”
+
+**Started:** 12.12 08:50. **Completed:** 12.12.
+
+- Un `p:path` spre partea principală ia obiectul din ea; textul refuzului 3MF pomenește unitatea; numerele doar zecimale și
+  finite (`numarZecimal`).
+- Probele întâi: unitare +4 (și drumul workerului în Node). Otrăvurile `20.1e-3.py` 12 / 12; ancorele vechi mutate și
+  rulate din nou. Documentul rămâne v42.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-1, oracolul zonelor 3D (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale: „Pentru 20.1↑f (zonele) ai cuvântul meu, cu numărul de schemă **v45**. Oracolul
+întâi.”
+
+**Started:** 12.12 09:10. **Completed:** 12.12.
+
+- `test/oracles/zone3d.ts` (fără `src/`): zona pe hârtie, distanța cu semn, locul permis pentru cele trei reguli ale
+  marginii, judecata tăierilor afară, nivelul din jur, acoperirea. Proba pe hârtie (7); otrăvurile `20.1f-1.py` 15 / 15.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-2, zonele în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** același cuvânt al sesiunii principale pentru 20.1↑f („Oracolul întâi”), după 20.1↑f-1.
+
+**Started:** 12.12 09:40. **Completed:** 12.12.
+
+- `src/cam/zonaRelief.ts` (pur): locul permis exact pe fiecare linie (par-impar, capsulele), bucățile, silueta celulelor;
+  legat în finisare și degroșare (`zona`). Fără document încă (v45 vine cu interfața).
+- Probele, pe hârtie și judecate de oracolul zonelor (10); otrăvurile `20.1f-2.py` 18 / 18.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-3, zona în document și în lucrare (Model: Claude Opus 5.5)
+
+**Prompt:** același cuvânt al sesiunii principale pentru 20.1↑f („ai cuvântul meu, cu numărul de schemă v45. Oracolul
+întâi.”), după 20.1↑f-2.
+
+**Started:** 12.12 10:00. **Completed:** 12.12.
+
+- Documentul v43 pe ramură (v45 la unire, schimbul mecanic): câmpul `zona` (ușa, migrarea, oracolul documentului, cazurile
+  ZN / ZC, `document.v43.oracol.test.ts`, corpusul de aur).
+- `src/cam/zonaOperatie.ts` (pur): zona din document în forma lucrării; nivelul din jur în câmp; refuzurile cu motiv.
+- Probele (11), cu programul unei semisfere judecat de oracolul zonelor; otrăvurile `20.1f-3.py` 20 / 20.
+
+## 2026-12-12 — Linia frezelor: 16.A↑g-4, setul pe material, pe foaia fiecărui rând (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „pornește 16.A↑g-4 pe `wip/16.A-g4-material-foi`, din `main` `39f1e9235`. E o greșeală
+adevărată: un rând de pe fag primește turația și avansul pentru MDF.” (owner-ul, în aceeași zi: „Poti sa pornesti toate
+sesiunile eventual cu ce recomandari au ele”).
+**Started:** 12.12, 10:50. **Completed:** 12.12, 11:40.
+
+- Rândurile ferestrei exportului poartă eticheta foii lor (`material`); `bibliotecaPeMaterial` (o dată pe etichetă), iar
+  listele, nota, „Pe toate (N)” și „Ia valorile noi” pe toate se socotesc pe materialul rândului.
+- Probele întâi: `freza.materialFoi.test.ts` (5), `freze.material.foi.spec.ts` (3; prima, căzută pe codul de dinainte).
+- Otrăvurile `16.A-g4.py`, 14 / 14 și martorul; cinci ancore vechi mutate și prinse din nou. Totalul +0,2 kB.
 
 ## 2026-12-12 — Felia 28.1↑f: foaia potrivită ocolește Lipire și Grilă, meniul de clic dreapta peste panouri (ADR 0250) (Model: Claude Opus 5.5)
 
@@ -20749,6 +21094,27 @@ ele”; pentru relief, întâi 19.1↑j, apoi 19.1↑k, apoi pasul al doilea din
 - **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +2,0 kB (1 139,1 / 1 200), față de `main`
   `39f1e923` măsurat la fel.
 
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-4, zona din panou (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „20.1↑f-4 (interfața) poți s-o pornești peste f-3, pe aceeași ramură. Intră odată cu f.”
+
+**Started:** 12.12 13:00. **Completed:** 12.12.
+
+- `src/model/zonaPanou.ts` (pur) și rândurile zonei în `CampuriFinisare.tsx`; manualul, în ambele limbi.
+- Probele: `zonaPanou.test.ts` (5), `zona.spec.ts` (G-code-ul în fâșie); otrăvurile `20.1f-4.py` 11 / 11. Proba din browser
+  a găsit dreptunghiul implicit socotit după matricea rădăcinii (aplicată încă o dată de lucrare): reparat.
+
+## 2026-12-12 — Linia „3D din modele”: 20.1↑f-5, zona pe planșă și în fișa exportului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „Zonele: continuă cu 20.1↑f-5 pe `wip/20.1-modele3d`. Nu face încă schimbul v43 → v45. […] Raportează-mi fiecare felie gata, cu porțile verzi, ca să știu vârful.”
+
+**Started:** 12.12 14:40. **Completed:** 12.12.
+
+- `conturZonePeFoaie` (`src/model/zonaPanou.ts`, pur) și stratul punctat din `Editare.tsx`; nota `relief-zona` în
+  `FisaFinisare.tsx`; manualul, în ambele limbi.
+- Probele: `zonaPanou.test.ts` (+3), `zona.spec.ts` (stratul, lățimea lui, nota); otrăvurile `20.1f-5.py` 9 / 9 (V05 scăpase:
+  proba rotirii are acum colțul în afara originii).
+
 ## 2026-12-12 — Linia cotelor: ADR 0332 propus și 10.4↑z, notele operațiilor (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” al owner-ului (12.12):
@@ -20785,6 +21151,133 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
   prin care otrava ar fi trecut) și jurul reliefului (podeaua).
 - **Mărimea:** neschimbată (nimic în aplicație).
 
+## 2026-12-12 — Linia reliefului: 18.1↑h-11, blocul de tăieri în IR (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). Lanțul din ADR are feliile h-11 … h-14: aceasta e prima.
+**Started:** 12.12, 12:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑j și k). **Completed:** 12.12, 12:45; fără agenți.
+
+- **Blocul** (`src/ir/ir.ts`): felul nou `taieri` (puncte X, Y, Z și avansuri, în `Float64Array`), exact șirul de tăieri cu X, Y,
+  Z. Niciun CAM nu-l scrie încă.
+- **Citirea** (`src/ir/blocuri.ts`): `desfa`, `desfaMiscari`, `numarMiscari`; un bloc stricat dă eroare.
+- **Consumatorii** desfac la intrare (postul și pe scule, ieșirea din foaie, tăișul, simularea, coliziunea, timpii pe mișcare,
+  animația, traseul pe pânză și alegerea pe el). Fără blocuri, același obiect: programele de azi trec neatinse. **Împachetarea**
+  poartă blocul prin tablourile lui, transferate o dată.
+- **Proba întâi** (`ir.blocuri.test.ts`, 9): blocurile le face proba, din sămânță, pe corpusul CAM, pe relieful plăcilor 18 și 19
+  și pe două programe scrise (cu −0; cu o sculă a doua doar din tăieri întregi); fiecare consumator, același rezultat; clona cu
+  transferul, același program.
+- **Otrăvurile:** `18.1h11.py`, 18 / 18, martorul a scăpat. B09 (pe scule, fără desfacere) scăpase întâi: în corpus, nicio parte
+  de sculă nu era doar din blocuri. Proba are acum programul scris cu a doua sculă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +1,0 kB (1 140,1 / 1 200): citirea blocului
+  stă și în workerul CAM, și în al simulării.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-12, relieful scrie blocuri de tăieri (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (mișcările reliefului ca un
+bloc de tăieri în IR, cu proba senderului pe emulator). A doua felie din h-11 … h-14.
+**Started:** 12.12, 13:05, pe `wip/19.1-relief2` (cât așteptau porțile lui 19.1↑k și h-11). **Completed:** 12.12, 14:40; fără agenți.
+
+- **CAM-ul** (`miscariTreceri`, `src/cam/reliefFinisare.ts`): punctele fiecărei bucăți, într-un bloc `taieri` (numărate întâi,
+  apoi scrise, cu avansul socotit ca înainte). Legăturile, coborârile și rapidele rămân mișcări obișnuite. Pe plăcile 18 și 19,
+  593 de obiecte pentru 28 570 de mișcări și 1 089 pentru 29 661.
+- **Lucrarea:** `ultimaPozitie` (`src/cam/job.ts`) citește ultimul punct al blocului.
+- **Proba întâi** (`relief.blocuri.test.ts`, 6): amprentele programelor desfăcute, luate pe codul de dinainte (17 cazuri, cu
+  plăcile 18 și 19 și două linii „scurt” după relief), aceleași; fiecare bucată e un bloc; pe o rampă, primul punct al blocului
+  sau alte axe ar alege celălalt capăt. Probele vechi care citesc mișcările reliefului (finisarea, degroșarea, modelul 3D,
+  litofania, straturile, desenele exportului, plafonul liniilor) le desfac; pașii dați oracolului 3D refuză un bloc nedesfăcut.
+  Proba lui h-11 ia relieful desfăcut, plus perechea blocurilor scrise de CAM.
+- **Porțile locale:** probele reliefului (83 de fișiere, 600 / 600), probele din browser ale reliefului (36 / 36), tipurile,
+  regulile de import.
+- **Otrăvurile:** `18.1h12.py`, 11 / 13, martorul a scăpat. Două echivalente pe ce poate intra (−0 pe Z: cota liniei iese +0; blocul
+  gol: o bucată are cel puțin două puncte). C10 și C11 (ultima poziție din primul punct, din alte axe) scăpaseră pe placa 19, unde
+  ultima linie e plată (blocul ei are un punct): prinse pe rampă.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,1 kB (1 140,2 / 1 200).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-13, consumatorii citesc blocurile pe loc (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: după 19.1↑j și 19.1↑k, pasul al doilea din ADR 0324 (lanțul h-11 … h-14); h-11 și
+h-12 așteaptă recenzia, iar felia următoare se poate termina și raporta. A treia felie din lanț.
+**Started:** 12.12, 14:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 15:52; fără agenți.
+
+- **Împărțirea:** punctul 4 din lanț, în h-13 (consumatorii fără desfacere), h-14 (postul pe octeți, amprenta cu WebCrypto,
+  descărcarea prin `Blob`) și h-15 (estimarea pe octeți); senderul pe octeți devine h-16 (id-ul unei felii nu poartă literă după
+  cratimă).
+- **Parcurgerea** (`miscariPeRand`, `src/ir/blocuri.ts`): mișcările obișnuite, așa cum sunt; tăierile unui bloc, într-un singur
+  obiect refolosit, cu blocul verificat întâi. O folosesc simularea, coliziunea, animația, traseul pe pânză și alegerea pe el,
+  ieșirea din foaie (desface doar pentru amprentă) și tăișul. Doar postul mai desface (h-14).
+- **Simularea** (`pregatesteProgram`): două treceri, prima numără mutările fiecărui grup, a doua le scrie în tablourile alocate
+  o dată, în aceleași grupuri.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 3 009 001 mișcări în 12 001 obiecte): simularea 1 600 ms și +1 508 MiB → 567 ms și
+  +244 MiB (cât mutările care ies); traseul 859 ms și +586 MiB → 318 ms și +61 MiB.
+- **Proba întâi** (`ir.blocuri.test.ts`): parcurgerea dă exact programul desfăcut, într-un singur obiect străin; un bloc stricat
+  se refuză. Probele din h-11 (fiecare consumator, pe blocuri ca pe programul desfăcut) și ale simulării rămân oracolul.
+- **Porțile locale:** probele consumatorilor (46 de fișiere, 486 / 486), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h13.py`, 22 / 22 (parcurgerea, cele două treceri ale simulării, fiecare consumator), martorul a scăpat.
+- **Mărimea:** pornirea +0 (116,0; cu ușa și cu Atelierul 123,0 / 125), totalul +0,3 kB (1 140,7 / 1 200).
+- **Curățenie:** intrarea lui 10.6↑b-2 apăruse de două ori la capătul jurnalului, la o unire a lui `main`; a rămas cea de la locul ei.
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-14, postul scrie pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
+raportat.” A doua parte a punctului 4 din lanțul ADR 0324.
+**Started:** 12.12, 15:55, pe `wip/19.1-relief2`. **Completed:** 12.12, 16:49; fără agenți.
+
+- **Scriitorul** (`ScriitorProgram`, `src/post/octeti.ts`): liniile, cu capetele lor, direct în bucăți de octeți (4 KiB … 1 MiB),
+  lipite o dată la capăt; UTF-8 ca înainte, cu `ascii` notat; plafonul liniei în octeți. `textProgram` (textul la cerere, o dată
+  pe tablou) și `primeleLinii`.
+- **Postul:** fără tablou de linii, fără `join`, fără desfacere; tăierile unui bloc se scriu pe loc; pe scule și după bancă, un
+  bloc cu tăieri contează ca tăiere. **Exportul:** octeții din post, amprenta pe ei, fără `text`. Pe firul principal:
+  `inceputDinOcteti` (primele 40 de linii) și `faraComentariiOcteti` (foile identice). Estimarea, încă pe text, în worker (h-15).
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 501 mișcări, GRBL 1.1): 3 722 ms și +447 MiB → 2 098 ms și +123 MiB.
+- **Proba întâi:** `post.amprente.test.ts` (amprentele de pe codul de dinainte: 15 programe, 8 contracte, 5 opțiuni, pe scule),
+  `post.octeti.test.ts` (7), începutul din octeți și comentariile pe octeți (`export.inceput`, `export.foi`). 60 de fișiere de
+  probe iau `textProgram(...)` în locul lui `.text`.
+- **Porțile locale:** probele atinse și ale postului (118 fișiere, 1 045 / 1 045), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h14.py`, 16 / 16 (scriitorul, postul, exportul, începutul, comentariile), martorul a scăpat.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +1,2 kB (1 145,3 / 1 200, cu `main` adus).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-15, estimarea pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Continuă cu 18.1↑h-13, pe sub-felii, cum ai scris, fiecare cu commit-ul ei
+raportat.” Ultima parte a punctului 4 din lanțul ADR 0324, înaintea senderului (18.1↑h-16).
+**Started:** 12.12, 16:50, pe `wip/19.1-relief2`. **Completed:** 12.12, 17:25; fără agenți.
+
+- **Estimarea** (`estimeazaTimp`, `src/sim/timp.ts`) primește textul sau octeții și citește liniile una câte una (`Linii`, exact
+  ca `split('\n')`), fără tablou de linii; pe octeți, linia ASCII fără decodor, cea cu diacritice prin `TextDecoder`.
+- **Porțiunile pe câmpuri:** patru `Float64Array` și `length`; `portiune(p, k)` dă una ca obiect. **Rezumatul jobului** citește
+  octeții exportului, fără `textProgram`.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 501 mișcări, limitele pe fiecare): 9 173 ms și +294 MiB → 4 941 ms și +108 MiB.
+- **Proba întâi:** `timp.octeti.test.ts` (amprentele estimării de pe codul de dinainte, pe 15 programe, limite și opriri; octeții
+  față de text; textele scrise de mână, cu refuzurile). `timp.test.ts`, adus la `portiune(...)`.
+- **Porțile locale:** estimarea, rezumatul, animația, plăcile, banca, exportul, bazinul CAM (298 / 298), tipurile, regulile de import.
+- **Otrăvurile:** `18.1h15.py`, 10 / 10, martorul a scăpat. T03 (decodarea liniei cu diacritice) scăpase întâi; proba are acum
+  litera cu diacritice în refuz și linia de 79 de caractere utile.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,4 kB (1 145,7 / 1 200).
+- **Orele lui h-13 și h-14**, în fișă și aici, îndreptate după commit-uri (15:52, respectiv 15:55 → 16:49).
+
+## 2026-12-12 — Linia reliefului: 18.1↑h-16, senderul pe octeți (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Pentru h-14 (senderul pe octeți și proba pe emulator la 10 M și 20 M de linii):
+pornește-o când h-13 e gata, nu întreba din nou. Spune-mi întâi doar cât ține proba în CI. Dacă trece de 15 minute pe o felie a
+rapidului, o mutăm în complet.” Punctul 5 din lanțul ADR 0324 (numit h-14 până la renumerotare).
+**Started:** 12.12, 17:30, pe `wip/19.1-relief2`. **Completed:** 12.12, 18:35; fără agenți.
+
+- **Încărcarea** (`incarcaProgram`, `src/machine/program.ts`): octeții, începutul fiecărei linii (`Uint32Array`) și barierele,
+  doar unde sunt; textul unei linii doar până la WCS și pe liniile cu `M` sau `m`. `textLinie`, `costLinie`, `barieraLinie`,
+  citite de flux, de grupul barierelor, de scula la oprire și de montaj.
+- **Emulatorul:** `jurnal: false`, pentru probele de milioane de linii.
+- **Măsurat** (`scripts/masura-blocuri.ts`, 1 504 512 linii, 40 MiB): încărcarea 6 115 ms și +181 MiB → 237 ms și +6 MiB.
+- **Proba întâi:** `sender.octeti.test.ts` (încărcarea de dinainte ca martor, în `ajutor-sender-vechi.ts`: 26 de plăci, texte
+  scrise de mână, 3 000 de programe din sămânță). Probele care citeau `program.linii` iau `liniiIncarcate` sau `programDeLinii`.
+- **Proba pe emulator:** `sender.milioane.test.ts`, 1 M în rapid (7,3 s); 10 M (77 s) și 20 M (158 s) doar în complet
+  (`CNCVS2_COMPLET=1`, în `complet.yml`, pe pasul „Nivelul rapid”), după măsura spusă întâi sesiunii principale (~4 minute, la
+  două minute de pragul feliei). Garda, cerută de ea: în CI, fără `FELIA` și fără variabilă, proba cade, nu trece în gol.
+- **Porțile locale:** probele care ating mașina (35 de fișiere, 379 / 379, 2 sărite fără `CNCVS2_COMPLET`), tipurile, regulile
+  de import; 10 M și 20 M, local, verzi.
+- **Otrăvurile:** `18.1h16.py`, 18 / 18, martorul a scăpat; S02 (octetul 0x80) scăpase întâi, proba are acum chiar 0x80.
+- **Mărimea:** pornirea +0 (116,1; cu ușa și cu Atelierul 123,0 / 125), totalul +0,2 kB (1 145,9 / 1 200).
+- **Plafonul programului rămâne 2 000 000;** cu punctul 5, lanțul compact din ADR 0324 e întreg.
+
 ## 2026-12-12 — Felia 3.Cg-2: contactul fără prindere, „stă pe” (Model: Claude Opus 5.5, sesiune cloud)
 
 **Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
@@ -20796,6 +21289,34 @@ din ADR 0324. **Started:** 12.12, 11:30, pe `wip/19.1-relief2`. **Completed:** 1
 - **Atelierul:** „Stă pe X, fără prindere.”, semnul neutru, fără văl în 3D, rezumatul și textul de ajutor (ro, en).
 - Probele întâi (8 unitare, +2 în browser); otrăvurile `3.Cg-2.py`, 17 / 18 (M02 practic echivalentă); 11 ancore vechi
   mutate. Easy 3Draw 18.71.0; aplicația, neschimbată.
+
+## 2026-12-12 — Linia reliefului: ADR 0326 propus, plafonul programului după lanțul compact (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „Scrie ADR-ul nou al plafonului ca propunere, pe ramura ta, într-un commit doar de
+documente: cifrele din CI; un loc gol pentru măsura owner-ului, cu cele două comenzi de rulat […]; întrebarea plafonului, cu
+recomandarea ta. Plafonul rămâne 2 000 000 până la cuvântul owner-ului. […] Pe lângă asta, nu porni alte felii.”
+**Started:** 12.12, 19:20, pe `wip/19.1-relief2`. **Completed:** 12.12, 19:30; fără agenți, fără cod.
+
+- **ADR 0326:** senderul pe emulator în CI (10 M în 101 s, 20 M în 210 s); costul pe mișcare al fiecărui consumator, după lanț,
+  măsurat în container și socotit la 10,6 M, 12 M și 20 M; vârful workerului CAM (~2,2 GiB la 12 M); locul gol pentru măsura
+  owner-ului; întrebarea: a) 2 M, b) 12 M (recomandat, cu condiția măsurii din browser), c) 20 M. Firul senderului (~400 de linii
+  pe secundă la 115 200 baud), spus ca risc, nedecis aici.
+- Indexul ADR și nota liniei, la zi. Plafonul rămâne 2 000 000.
+
+## 2026-12-12 — Linia reliefului: ADR 0326 acceptat (b, 12 M, cu condiția) și răspunsurile plăcii 19 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, 12.12: „owner-ul a răspuns „mergem cu recomandarile tale” […]. ADR 0326: b), 12 000 000, cu
+condiția din recomandare. […] Treci ADR-ul ca acceptat, cu citatul, într-un commit doar de documente. […] Placa 19: „a, a”.
+Podeaua „Relief 3D” stă la planul zero, iar materialul e MDF, cu martorul C. […] Nu porni alte felii.”
+**Started:** 12.12, 20:52, pe `wip/19.1-relief2`. **Completed:** 12.12, 21:05; fără agenți, fără cod.
+
+- **ADR 0326 acceptat:** b) 12 000 000, cu condiția măsurii din browser (× 6 sub ~3 GiB pe worker). În cod rămâne 2 000 000 până
+  când lanțul h-11 … h-16 e în `main` și pe test, owner-ul a completat tabelele de măsură și condiția e îndeplinită; abia atunci
+  felia 18.1↑h-17. Indexul ADR, la zi; rândul măsurii, în fișa etapei 3, la owner.
+- **Placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Scrise în fișa plăcii, în ADR 0325 și în
+  rândul owner-ului. Schimbarea implicitului rolului e o felie separată, nepornită.
+- Completul pe `8fcc53c3` (49004259584), verde: unit 12 637 (12 625 trec, 12 sărite pe Linux), e2e 1 367 / 1 367 și edge-timp
+  5 / 5, funcțiile pe emulatoare 223 / 223, paginile 82 / 82; 10 M în 58 s, 20 M în 122 s.
 
 ## 2026-12-12 — Linia „3D din modele”: 20.1↑e-3, mărunțișurile recenziei lui 20.1↑e-2 (Model: Claude Opus 5.5)
 
@@ -21039,6 +21560,26 @@ probe dacă nu e un defect al aplicației, plus otrava ei. Un singur commit rapo
   de fum bune.
 - Recenziile, tot oprite de limita contului API.
 
+## 2026-12-12 — Linia reliefului: 19.1↑l, podeaua „Relief 3D” la planul zero (Model: Claude Opus 5.5)
+
+**Prompt:** „Podeaua „Relief 3D” la planul zero, implicită: id-ul e 19.1↑l. Mișcă mașina, deci o scrii acum pe o ramură
+separată din `main`, cu oracolul și proba „octet cu octet” pe documentele care își au podeaua scrisă. Intră după recenzie, ca
+lanțul. Raportează-mi commit-ul cu porțile verzi.” (sesiunea principală, după „a, a” al owner-ului la placa 19), apoi „mergi pe
+(a)”, „pe ramură pune versiunea de după `main` (v43 azi) și spune în documente că numărul rezervat e v47 […] Nu inventa migrări
+goale” și „de acord, se taie toată groapa […] Scrie asta în ADR.”
+**Started:** 12.12 19:05. **Completed:** 12.12 20:19.
+
+- **Lucrarea:** `podea: 'plan-zero'` în `finisare` și `degrosare`; podeaua socotită din cel mai jos punct al reliefurilor
+  operației, cu `adancime` ca margine de jos (`adancimeLaPlanulZero`, `podeaOperatiei`, `src/cam/reliefElement.ts`); groapa unui
+  strat negativ tăiată toată; refuzul doar pentru relieful plat la fața plăcii; perechea cu podele diferite, refuzată.
+- **Rolul și interfața:** rolurile „finisarea reliefului” și „Relief 3D” pun podeaua; „Podeaua” în panou și în fereastra
+  exportului (scrisă doar când s-a schimbat); manualul, ro și en.
+- **Documentul v43 pe ramură** (numărul rezervat la unire: v47): schema, migrarea v42 → v43 (ciocnirea `podea`), oracolul
+  documentului (7 valide, 8 refuzate), corpusul de aur la v43; ADR 0327.
+- Probele întâi: placa 19 cu 18 + podea = aurul plăcii, octet cu octet; fără câmp, colțurile sub planul zero. Otrăvurile
+  `19.1l.py`: 26 / 26 (L21 din browser), martorul a scăpat; L11 (feliile laserului) echivalentă, scoasă cu legarea ei.
+- Mărimea: pornirea +0 (116,5 kB; cu ușa 123,0, cu Atelierul 123,4 / 125), totalul +0,7 kB (1 143,9 / 1 200), față de `main` `4e364a3e`.
+
 ## 2026-12-12 — Felia 3.Cg-3: „ar cădea”, stabilitatea în verificarea din „Modelul” (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „Poti sa pornesti toate sesiunile eventual cu ce recomandari au ele” (owner-ul, în sesiunea principală), cu
@@ -21232,6 +21773,19 @@ ele”).
   unirii 227 dedesubt; pe test după publicare.
 - **Mărimea:** pornirea cu ușa și cu Atelierul, 124,0 / 125 kB.
 
+## 2026-12-14 — 16.A↑g-5: recenzia lui 16.A↑g-4 (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** recenzia lui #192 (`bfa49241a`), dată mai departe de sesiunea principală: „Repară 1, 3 și 4 (și 2, în ADR) cu
+proba întâi, odată cu aducerea de mâine. #192 intră după.”
+**Started:** 14.12, 22:55. **Completed:** 14.12, 23:25 (local; împins mâine dimineață, cu `main`).
+
+- **(1)** conflictul de T din fereastra exportului ține și turația (`cheieFrezaT`, ca lucrarea, ADR 0300 §5): o piesă pusă pe
+  două foi cu materiale diferite, cu setul altei foi luat prin „Ia valorile noi”, nu mai lasă un T cu două turații până la
+  Exportă: „T{n} are două freze”, „Dă-i T{n}”, Exportă oprit. În motiv, două freze scrise la fel își spun turația.
+- **(3)** proba materialului pe rândurile reliefului (o foaie de MDF: degroșarea pornește axul la 20 000).
+- **(4)** ADR 0305: starea și §3; **(2)** ce înseamnă un T cu „Toate foile”, scris în ADR.
+- Probele întâi: `export.conflictT.test.ts` (cheia), `freze.material.foi.spec.ts` (+2). Otrăvurile `16.A-g5.py` 5 / 5.
+
 ## 2026-12-14 — ADR 0347 la zi și felia 3.Ye: pinioanele de 14 dinți la macaraua pe șenile (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „mergem cu recomandarile tale” (owner-ul, 14.12), dat mai departe de sesiunea principală: „3.Cg-4 rămâne așa,
@@ -21264,6 +21818,70 @@ codul, cu recomandările aplicate, fără să aștepți răspunsurile.”
 - Probele întâi (nouă, pe hârtie; +2 în browser; engleza); proba lui 3.Cg-3 adusă la regula nouă, cu martorul.
   Otrăvurile `3.Cg-5.py`: 21 / 21 (14 în motor, 5 în atelier, 2 în engleză), plus martorul, scăpat; M04, M09, M14 prinse
   după trei probe noi; M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0; aplicația, neschimbată.
+
+## 2026-12-14 — Linia reliefului: 19.1↑l-2, podeaua la planul zero în fereastră și eticheta (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu recenzia lui #202 (`cc73668e4`, felia 19.1↑l, ADR 0327): „Repară 1 și 2 cu proba întâi,
+iar 3 în ADR, odată cu aducerea de mâine. #202 intră după ele și după v43–v46.”
+**Started:** 14.12, 20:32. **Completed:** 14.12, 20:50.
+
+- **Desenul și rândul „Podeaua”** (important, doar interfața). Cu podeaua la planul zero, desenul arăta podeaua la adâncime și
+  un număr de treceri pe care programul nu-l taie, iar rândul scria adâncimea. Acum desenul arată podeaua la fundul modelului,
+  cu „planul zero”, adâncimea ca margine de jos și „treceri la câte P mm, până la planul zero”. Rândul spune „până la planul
+  zero”. La adâncime, totul rămâne ca înainte.
+- **Eticheta programului:** podeaua socotită, rotunjită la 1e-4, ca pasul lateral. Doar comentariul se schimbă; aurul plăcilor
+  18 și 19 și al litofaniei rămâne neschimbat.
+- **ADR 0327:** lista completă a renumerotării v43 → v47, cu cele două locuri care ar fi trecut pe tăcute (`versiune >= 43` din
+  oracol, cazurile rămase pe listele V42). Cazul rămas al perechii (`nepotrivireDegrosare`) e scris în ADR.
+- **Probele întâi, roșii pe codul de dinainte:**
+  - `relief.desene.spec.ts`: un test nou; proba trecerilor de dinainte alege acum întâi „la adâncime”.
+  - `relief.podea.program.test.ts`: eticheta, pe un relief cu podeaua socotită π, cu comentariul întreg în fișier.
+- **Otrăvurile:** `19.1l-2.py`, 5 / 6. Una e practic echivalentă: `metaDocument`, o rezervă pe care fereastra n-o folosește.
+  Martorul a scăpat.
+
+## 2026-12-14 — 21.C↑f, 21.C↑g, 21.C↑h: reparațiile recenziei lotului, la urechile feliilor (Model: Claude Opus 5.5, sesiune cloud)
+
+**Prompt:** recenzia lotului #171 (recenzentul separat al sesiunii principale, pe `27c69a59`, partea „modelul din felii”),
+dată mai departe de sesiunea principală: „Repară 1–3 cu probele întâi, câte o felie (21.C↑f…). La 4–6, alegerea e a ta: în
+aceeași felie sau scrise ca „rămase” în ADR. Fă-le odată cu aducerea lui `main` de mâine dimineață.”
+**Started:** 14.12, 21:57. **Completed:** 14.12, 22:30 (local; împins mâine, cu `main`).
+
+- **21.C↑f:** urechea conturului feliei e max(8, Ø + 2) (`latimeUrecheFelie`): cu plata degroșării Ø10, fiecare felie era
+  refuzată la export.
+- **21.C↑g:** pe o buclă mică, câte urechi încap pe drumul frezei (`urechiCareIncap`, regula lucrării), până la patru;
+  vârful conului de 40 feliat la 18 iese acum.
+- **21.C↑h:** culoarul urechii se oprește înaintea altei insule a feliei și nu intră înapoi în a lui (`lungimeCuloar`,
+  `src/cam/culoarFelie.ts`, pur; insulele, par-impar, cu golurile). Pe inelul din jurul unei cupole, lemnul ca fără urechi.
+- **Mărunțișurile:** (6) exportul spune o dată când urechile unei felii nu sunt „alese pe desen”; (5) §2 precizat, nota din
+  panou și manualul; (4) măsura pe felie rămâne 21.C↑c-5, după lot.
+- Probele întâi (`felii.urechi.test.ts`, `culoarFelie.test.ts`), fiecare văzută căzând pe codul de dinainte; placa 21,
+  octet cu octet. Otrăvurile `21.C-f.py`: 17 / 17, plus martorul (H07, golurile insulei urechii luate drept altă insulă,
+  scăpată întâi, prinsă de proba nouă a inelului subțire); ancorele lui `21.C-e.py` (E08, E09), mutate.
+- **21.D↑b-2** (a doua jumătate a recenziei, ocolirea, ADR 0395: nimic important, două mărunțișuri): garda coborârii
+  nejudecate după un capăt ridicat (azi neatinsă: orice operație de relief se încheie ridicând freza), cu proba întâi;
+  comentariile despre L_p spun „margine de sus”. Otrăvurile `21.D-b2.py`: 3 / 3, plus martorul (G03 prinsă după proba
+  nouă; G02, practic echivalentă, scoasă).
+
+## 2026-12-14 — Linia reliefului: 18.1↑h-18, timpul de lângă traseu nu mai golește programul (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu recenzia lui #193 (`061ac4ff6`, ADR 0324 și 0326): „Repară 1 cu proba întâi, ca o felie
+(18.1↑h-16a sau numele tău), odată cu aducerea lui `main` de mâine. #193 intră după reparație.”
+**Started:** 14.12, 20:18. **Completed:** 14.12, 20:33.
+
+- **Greșeala** (confirmată de recenzent prin rulare): pe firul principal, `timpInBazin` transfera și blocurile de tăieri ale
+  programului traseului, ținut mai departe de aplicație. După primul calcul al timpului, traseul reliefului dispărea la altă
+  treaptă de zoom, clicul nu mai alegea piesa, animația rula fără finisare și degroșare, iar al doilea timp dădea
+  `DataCloneError`. G-code-ul n-a fost atins.
+- **Reparația:** cererea `timp` transferă doar tablourile împachetării (`transferabileImpachetare`), iar blocurile pleacă prin
+  copie. Drumul worker → fir principal rămâne cu transferul întreg.
+- **Numele:** 18.1↑h-18. Id-urile feliilor primesc după cratimă doar cifre, iar h-17 e felia plafonului (ADR 0326).
+- **Probele întâi, roșii pe codul de dinainte:** `timp.firPrincipal.test.ts` (placa 19, prin granița workerului: blocurile,
+  desenul, clicul, animația, al doilea timp) și `relief.traseu.spec.ts` (în Edge: 91 de vârfuri pe codul de dinainte, nu
+  peste 1 000).
+- **Otrăvurile:** `18.1h18.py`, 5 / 5, martorul a scăpat.
+- **ADR 0326** (al doilea punct al recenziei): amprenta ieșirii din foaie face `JSON.stringify` pe tot programul, 83,1 caractere
+  pe mișcare, deci peste ~6,4 M de mișcări care ies din foaie cade cu `RangeError`. E pusă ca prim punct al feliei h-17,
+  înaintea plafonului.
 
 ## 2026-12-14 — Sesiunea principală: unirile 229–231 (Model: Claude Opus 5.5)
 
@@ -21366,6 +21984,26 @@ recomandarea liniei, ce lăsase 10.4↑z-6 „nu acum”. **Started:** 14.12, 16
 - **Liniile oprite până la un cuvânt nou:** cotele (§4 cere v44), atelierul (cele două propuneri, la owner), „3D din modele”
   (zonele, după recenzie și v43), tăierea (ADR 0185, la owner), exportul (cele două fișe, la owner).
 
+## 2026-12-14 — Linia „3D din modele”: 20.1↑f-6, reparațiile recenziei zonelor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 14.12, 20:38 („Repară 1–4 cu probele întâi […] Aduci întâi `main`”), după recenzia
+zonelor făcută din abonamentul ei (decizia owner-ului din 14.12 seara). **Started:** 14.12, 20:40, pe `wip/20.1-modele3d`.
+**Completed:** 14.12, 22:30.
+
+- `main` (`fbf1ed59`) adus în ramură; ciocnirile doar în documente, cu ambele părți.
+- Linia pe latură (`interior`, numărat de la −∞), gruparea și degruparea (`zonaMutata.ts`, `cuNoduri`, două refuzuri noi),
+  „Relief 3D”, rolul personalizat. Probele întâi; otrăvurile `20.1f-6.py` 15 / 16 (Z01 practic echivalentă).
+- Rămân, la renumerotarea pe v45: corpusul de aur, ciocnirea migrării, „versiunea mai nouă” 44 în probe, numele v43. Abaterile
+  din f-4 și f-5 (hașura, zona „contur” pe planșă, feliile laserului) sunt în ADR.
+
+## 2026-12-15 — Linia „3D din modele”: 20.1↑f-7, a doua recenzie a zonelor (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12, 07:52 („Le faci acum, pe `wip/20.1-modele3d`, câte un commit, cu proba întâi
+și otrăvurile”). **Started:** 15.12, 07:55. **Completed:** 15.12, 08:40.
+
+- Rolul personalizat păstrează zona piesei și se recunoaște pe ea; degruparea, motivul `motiv.degrupare-zona-forma`.
+- Otrăvurile Z17–Z19 prinse; probele atinse, 274 / 274.
+
 ## 2026-12-14 — Felia 3.Cg-7: aplecarea bucăților care stau doar pe alte piese (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 14.12, în sesiunea liniei atelierului), după unirea
@@ -21418,3 +22056,610 @@ jurul noului sprijin. Scrii un ADR scurt din 0410–0419, cu recomandarea ta, ap
   trei probe noi, găsite pe scene la întâmplare. În `3.Cg-7.py`, M08 și M09 practic echivalente, ieșite. Pe 1 800 de
   scene la întâmplare, doar „se răstoarnă” / „ar cădea” au devenit „stă”. Construcțiile gata, aceleași verdicte. Easy
   3Draw 18.81.0; aplicația, neschimbată.
+
+## 2026-12-14 — Linia „3D din modele”: 20.1↑j-2, ascunsul pe benzi (Model: Claude Opus 5.5)
+
+**Prompt:** propunerea sesiunii principale din 14.12, 21:10 („Vederea „Unde nu ajunge freza” pe benzi poate fi felia ta
+următoare, cu aceleași condiții”). **Started:** 14.12, 21:15, pe `wip/20.1-ascunse-benzi`. **Completed:** 14.12, 21:45.
+
+- `ascunseModel` cere o dată `imparte`, apoi fiecare bandă cu bucata ei și cu cutia rețelei; `calculModel` primește `cutie` și
+  la `ascunse`. Ascunsul, identic; otrăvurile `20.1j-2.py` 6 / 6.
+
+## 2026-12-14 — Sesiunea principală: unirile 239–248 (Model: Claude Opus 5.5)
+
+**Prompt:** „ok, continua” (owner-ul, 14.12) și ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 19:30.
+**Completed:** 14.12, 23:05.
+
+- **În `main` și pe test:** 239–241 (`43aaf277`) și 242–246 (`51a021e4`), probele de fum bune. **Pe stivă:** 247
+  (20.1↑j-2) și 248 (28.1↑o–r), completul 49412329808 în lucru.
+- Completele unirilor de dedesubt care stăteau încă la coadă (244, 245) s-au oprit: le acoperă completul unirii de
+  deasupra. Registrul merge pe vârful stivei, nu direct în `main`.
+- Liniile: aranjamentele repară `regiuniF6.test.ts` pentru s–u (`9679dafa`, completul 49413513754); exportul și
+  atelierul, fără felie până la cuvântul owner-ului; „3D din modele” ține zonele pe ramură până la v43 și v44.
+
+## 2026-12-15 — Sesiunea principală: unirea 249 și reparația probei din 248 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 14.12, 23:05. **Completed:** 15.12, 00:50.
+
+- **248:** completul a căzut la proba anvelopei pe normală (10.6↑d, unirea 243), care citea rezultatul în starea
+  panoului; 28.1↑p (unirea 248) îl mută în zona mesajelor. Reparată pe unire, doar proba (`2d3d3f52`), apoi 247–248 în
+  `main` și pe test. Liniile tăierii și aranjamentelor, anunțate.
+- **249:** 28.1↑s–u în `main` (`b1dc8904`), cu completul verde; publicarea, pornită.
+
+## 2026-12-15 — Linia reliefului: 19.1↑l-3, recenzia lui 19.1↑l-2 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12, recenzia lui #202: „Rămân trei lucruri de făcut înainte de unire. Primul e obligatoriu:
+1. `job.ts:900` rotunjește oricum, nu doar cu `podea: 'plan-zero'`. […] 2. Eticheta degroșării tot iese din cele 70 de
+caractere. […] Fie o etichetă mai scurtă, fie proba pe degroșare. […] 3. Desenul de la planul zero […] Textul corect: „până la
+planul zero, cel mult la adâncime”. Le faci peste #202, cu proba întâi, apoi renumerotezi la v45 după ce v43 și v44 sunt în
+`main`.” **Started:** 15.12, 09:00. **Completed:** 15.12, 10:10.
+
+- **1:** eticheta rotunjește adâncimea doar cu podeaua la planul zero; fără câmp, adâncimea scrisă de om, deci octeții de pe
+  `main`. Proba întâi (0.79375, pe degroșare și finisare, id-ul `e1/e1`), roșie pe codul lui 19.1↑l-2.
+- **2:** eticheta degroșării se taie și pe `main` (fișierul de aur al plăcii 19: „pasul lateral 2.5” fără „mm”), deci nu e a
+  podelei. Am ales proba pe degroșare, nu o etichetă mai scurtă: una scurtă doar la planul zero ar strica proba că podeaua la
+  planul zero dă fișierele de aur octet cu octet, iar una pentru toate documentele ar schimba toate programele cu degroșare.
+  ADR 0327 se îndreaptă.
+- **3:** „până la planul zero, cel mult la adâncime” pe desen (pasul, pe cota lui: textul întreg n-ar fi încăput) și „…, cel
+  mult la A mm” pe rândul din listă, în ambele limbi; `export.privire.spec.ts`, verde.
+- **Otrăvurile:** `19.1l-3.py`, 6 / 6, martorul a scăpat; patru ancore din `19.1l-2.py`, mutate pe codul nou și prinse.
+- **Rămas:** otrava B08 din `4.A.py` (ancora veche din `bazinCam.ts`, schimbată de 18.1↑h-18) se mută odată cu aducerea lui
+  `main` pentru v45: pe ramură, `bazinCam.ts` e încă cel de dinainte de h-18.
+
+## 2026-12-15 — Linia reliefului: 19.1↑j-4, măsura ținută cât se socotește cea nouă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12: „Fă o felie mică a ei, cu regula probelor: întâi proba care forțează ordinea rea
+(încetinirea, sau măsura întârziată anume), apoi reparația. Alegerea e a ta: proba așteaptă măsura planului 3 înainte de clic,
+sau panoul își păstrează înălțimea cât se calculează măsura. Pornești din `main` (`befb6562`), separat de #193 și #202, ca s-o
+pot uni repede. Raportezi un singur commit, cu completul verde.” **Started:** 15.12, 07:30. **Completed:** 15.12, 10:00.
+
+- **Alegerea:** panoul își păstrează înălțimea. Clicul pe un ochi, dat cât se schimbă planul zero, putea cădea alături și
+  pentru om, nu doar în probă.
+- **Reparația** (`MasuraReliefPanou.tsx`): cât se socotește măsura nouă, rămân valorile de dinainte, estompate și „ocupate”,
+  fără rândul „se calculează”. Secțiunea panoului e câte una pe element, deci valorile ținute sunt ale aceluiași relief.
+- **Proba întâi**, roșie pe codul de dinainte: mesajele workerelor, întârziate anume cu 1,5 s; ochiul stratului sărea de la 391
+  la 670 px. Proba veche, de 12 ori în paralel, 12 / 12.
+- **Otrăvurile:** `19.1j-4.py`, 6 / 6, martorul a scăpat; ancora J25 din `19.1j.py`, mutată pe codul nou, prinsă.
+
+## 2026-12-15 — Sesiunea principală: unirile 250–252 și recenziile reparațiilor (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate” și decizia din 14.12 seara („daca se atinge limita continuam sa folosim
+altceva ca sa nu ne oprim”). **Started:** 15.12, 07:20. **Completed:** 15.12, 09:35.
+
+- **În `main` și pe test:** 250 (relieful #193), 251 (frezele #192), 252 (proba măsurii reliefului).
+- **Recenziile, cu recenzenți separați:** lotul frezelor (două runde), zonele și relieful. Constatările, trimise liniilor;
+  lotul frezelor, zonele și podeaua reliefului vin înapoi cu reparațiile.
+- **Schema:** v44 zonele, v45 podeaua reliefului, v46 și v47 cotele (regula „felia gata prima”).
+
+
+## 2026-12-15 — Linia frezelor: reparațiile recenziei reparațiilor lotului (21.C↑h-2, 21.D↑b-3, 21.C↑h-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** constatările recenziei reparațiilor lotului, trimise de sesiunea principală (15.12, 09:39): „Fă 1, apoi 2 și 3,
+câte un commit, cu proba întâi și otrăvurile. 4 și 5 le pui în același lot, dacă sunt mici”. **Started:** 15.12, 09:40, pe
+`wip/16.B-etapa16`. **Completed:** 15.12, 10:07.
+
+- **21.C↑h-2 (1, important):** culoarul se oprește în fanta îngustă a insulei urechii (distanța care scade, înainte de ieșire).
+  Otrăvurile `21.C-h2.py` 3 / 3 (K04, echivalentă, scoasă).
+- **21.D↑b-3 (2):** garda ocolirii, doar sub față; deasupra, legătura coboară prin aer. Otrăvurile `21.D-b3.py` 3 / 3.
+- **21.C↑h-3 (3–5):** același element nu e altă insulă; culoarul oprit, spus o dată pe tăietură; banda frezei în oprire, după
+  măsura cu simularea (0,52 mm de lemn peste marginea celeilalte insule). Placa 21, octet cu octet.
+
+## 2026-12-15 — Linia frezelor: mărunțișurile recenziei lui 21.C↑h-2 și 21.C↑h-3 (21.C↑h-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia diferenței `49777408..06c00adf`, trimisă de sesiunea principală (15.12, 10:23): „Au rămas două mărunțișuri
+pe care le pui în lot înainte de complet, cu proba întâi, și o observație […] După asta: aduci `main` (cu 251, când intră),
+rulezi porțile, împingi, pornești completul o dată și îmi raportezi commit-ul.” **Started:** 15.12, 10:24, pe
+`wip/16.B-etapa16`. **Completed:** 15.12, 10:52.
+
+- **Toleranța (1):** înainte de ieșire, culoarul se oprește sub distanța de la ureche sau cu mai mult de un pas sub cea mai mare
+  de până atunci; brațele aproape paralele nu-l mai opresc. **Pragul cu banda (2):** comentariile și ADR-ul.
+- **Banda (3):** raza frezelor finisării piesei, a degroșării doar fără finisare; măsurat cu simularea, cu degroșarea Ø10.
+- Otrăvurile `21.C-h4.py` 8 / 8, ancorele lui `21.C-h2.py` mutate și prinse din nou. Găsit, rămas: discul urechii însuși poate
+  atinge altă insulă (propus ca felie separată).
+
+## 2026-12-15 — Linia frezelor: ocolirea pe blocurile de tăieri, după unirea lui `main` (21.D↑b-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pentru lot: când reparațiile din recenzie sunt gata, aduci întâi `main` (cu 250 și, după completul ei, 251), apoi
+raportezi un singur commit, cu completul verde.” (sesiunea principală, 15.12). **Started:** 15.12, 10:53, pe
+`wip/16.B-etapa16`, după unirea lui `main` (`42f26043`). **Completed:** 15.12, 10:57.
+
+- La unire, relieful își scrie tăierile în blocuri (ADR 0324), iar ocolirea (doar în lot) le sărea: un program cu blocuri ieșea
+  neschimbat, iar exportul se oprea cu „ocolirea n-a ajuns”. Acum ocolirea parcurge programul desfăcut; fără nimic de ocolit,
+  întoarce programul dat, cu blocurile lui. Proba întâi, roșie pe codul de dinainte. Otrăvurile `21.D-b4.py`.
+- Peste exportul pe octeți (18.1↑h-14), probele lotului iau `textProgram(...)` în locul lui `.text` (în commit-ul unirii).
+
+## 2026-12-15 — Linia „3D din modele”: zonele trec pe v44 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12, 10:58 („v43 e în `main` (`2adebe01`, unirea 253, lotul frezelor). Pentru zone
+(#187): 1. Aduci `main` în `wip/20.1-modele3d`. 2. Treci pe v44 […] 5. Raportezi un singur commit.”). **Started:** 15.12,
+11:00. **Completed:** 15.12.
+
+- `main` adus în ramură; ciocnirile de cod (`job.ts`, `reliefFinisare.ts`, `reliefElement.ts`, `exportRelief.ts`,
+  `Editare.tsx`, `ExportConectat.tsx`) cu ambele părți; cu felia unui relief, golul zonei se citește din câmpul întreg.
+- Documentul v44: migrarea v43 → v44, oracolul (`problemeZonaV44O`, `CAMPURI_NOI_O[44]`), cazurile ZN / ZC, proba ușii
+  `document.v44.oracol.test.ts`; „versiunea mai nouă” e 45; probele curente scriu `schema: 44`; corpusul de aur, rândul v44.
+- Probele zonelor desfac blocurile de tăieri (18.1↑h-12) înainte să judece mutările.
+
+## 2026-12-15 — Sesiunea principală: unirile 253–254 (Model: Claude Opus 5.5)
+
+**Prompt:** ordinul în vigoare „unește ce se poate”. **Started:** 15.12, 10:15. **Completed:** 15.12, 11:20.
+
+- **În `main` și pe test:** 253, lotul frezelor (documentul v43), după a treia rundă de recenzie, fără nimic important.
+- **254:** otrava B08 și nota din ADR 0395 (doar documente și lista de otrăvuri).
+- Liniile care așteptau v43, pornite: zonele (v44), podeaua reliefului (v45, după zone), cotele (§4, v46).
+
+## 2026-12-15 — Linia frezelor: discul urechii peste altă insulă a feliei, spus cu lemnul rămas (21.C↑i) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește acum a (felia 21.C↑i): avertismentul cu măsura, programul octet cu octet. Avertismentul numește urechea și
+insula și spune lemnul rămas peste model (cel mult N mm), cu N luat din program. Proba întâi: cazul măsurat (Ø10, inelul de la
+26: ~0,53) și un martor departe, care nu dă avertisment.” (sesiunea principală, 15.12; b, urechea tăiată la golul dintre insule,
+la owner). **Started:** 15.12, 13:01, pe `wip/16.B-etapa16`, după unirea lui `main` (`2adebe01`). **Completed:** 15.12, 13:37.
+
+- Exportul spune acum, o dată pe tăietură și insulă, câte urechi alese ajung pe altă insulă a feliei și cât lemn rămâne peste
+  model, cel mult N mm. N vine din program: suprafața traseului cu toate urechile față de cea fără urechile tăieturii, pe
+  punctele insulei la cel puțin o celulă înăuntru, pe operațiile care dau suprafața. Programul, octet cu octet (amprenta luată pe
+  codul de dinainte).
+- Găsit la probă: pe insula mică de lângă culoar rămân 0,53 mm, dar de la urechile ei însăși (regula urechii, nu se spune);
+  de aceea comparația scoate doar urechile tăieturii. Otrăvurile `21.C-i.py`: 9 / 10 (I01 practic echivalentă).
+- Mărimea: totalul 1 177,4 → 1 178,9 / 1 200 kB (măsura, în workerul CAM), pornirea neschimbată (117,2; cu ușa și cu Atelierul
+  124,2 / 125).
+
+## 2026-12-15 — Linia frezelor: măsura reliefului pe felie (21.C↑c-5) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „da, pornește 21.C↑c-5 (măsura reliefului pe felie), cum ai propus-o. […] Condițiile: proba întâi (suma celor trei
+felii ale cupolei = modelul întreg tăiat la 54, plus martorul fără felie); fără felie, cifrele rămân octet cu octet; fața și
+volumul iau aceeași `fereastraFelie` ca lucrarea, nu o copie; nota liniei, la zi, în același commit.” (sesiunea principală,
+15.12). **Started:** 15.12, 14:21, pe `wip/16.B-etapa16`, după aducerea lui `main` (`96e6b866`). **Completed:** 15.12, 14:40.
+
+- Pe o felie, blocul „Suprafața, volumul și greutatea” măsura modelul întreg, cu fața la vârful lui. Acum măsoară z′ =
+  `fereastraFelie` (aceeași funcție ca lucrarea), pe urma feliei (z ≥ jos + `EPS_FELIE`, mutat lângă fereastră), cu fața la
+  vârful ferestrei sau la planul zero al finisării feliei; panoul spune felia. Fără felie, aceleași numere.
+- Probele întâi: cupola Ø40 × 54 din trei felii de 18 dă, adunate, volumul și lemnul scos ale modelului întreg tăiat la vârf;
+  în browser, felia de jos a reliefului cu jumătatea albă are 1 024 mm² și 2,05 cm³ (relieful întreg, 2 048 mm² și 5,12 cm³).
+  Otrăvurile `21.C-c5.py`: 8 / 8 (C06 scăpase întâi: proba lua ε din cod; acum 1 µm pe hârtie).
+- Mărimea: totalul 1 178,9 → 1 179,2 / 1 200 kB; pornirea fără cod nou (în poartă 117,1 → 117,2: doar numele cu hash din
+  lista de preîncărcare, +35 B gzip). Nota liniei la zi (`docs/linii/freze.md`, „Stare la 15.12”).
+
+## 2026-12-15 — Linia frezelor: urechea feliei tăiată la golul dintre insule (21.C↑j) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Owner-ul a răspuns: „Fă și varianta b”. Deci varianta b (urechea feliei tăiată la golul dintre insule) e a ta. […]
+termină întâi 21.C↑c-5 (măsura pe felie), cu porțile verzi, și raportează-l separat. Apoi pornești b. Varianta b mișcă mașina,
+deci cere: 1. ADR 0394 la zi întâi […] 2. Oracolul (proba pe hârtie și pe simulare) scris înaintea codului […] 3. Otrăvurile pe
+codul nou […] 4. Un singur commit raportat, cu rapidul și completul verzi. 5. Recenzia independentă înaintea unirii […] 6. Proba
+pe mașină a owner-ului după unire, întâi în aer.” (sesiunea principală, 15.12). **Started:** 15.12, 15:05, pe
+`wip/16.B-etapa16`, după 21.C↑c-5 (`f0906134`). **Completed:** 15.12, 15:40.
+
+- Cilindrul unei urechi alese care intră pe altă insulă a feliei ocrotește doar partea lui din gol (S \ I): pe insulă,
+  degroșarea și finisarea lucrează ca fără urechi, afară de fâșia de lângă gol, cel mult cât raza frezei, pe care avertismentul
+  din 21.C↑i o spune. Marginea lui S \ I în `src/cam/urecheTaiata.ts` (doar + − × ÷ √, fără trigonometrie), distanța în
+  `distantaUreche` (`reliefFinisare.ts`): exactă când punctul cilindrului cel mai apropiat e în gol, altfel niciodată peste cea
+  adevărată și cel mult cu 0,15 mm sub ea. Urechile care nu intră pe altă insulă, octet cu octet (martorii: inelele de la 27 și
+  32, insula de lângă culoar, placa 21).
+- Probele întâi: pe hârtie (pătrat, cerc din arce și din cubice, o insulă abia intrată, față de o căutare densă) și pe simulare:
+  inelul de la 22, cu discul intrat 4,5 mm, se taie ca fără urechi de la raza 25,5 (cu 21.C↑i rămâneau 0,5 mm până la 26,5),
+  golul rămâne la vârful urechii, fâșia 0,45 mm (spus 0,49), nicio mutare peste pasul de 4 mm.
+- Găsit la probă, rămas: pe inelele apropiate, profilul golului inelului taie prin foaie peste urechile cupolei (nu ține de
+  varianta b); dacă proba pieselor desprinse o spune pe felie, neverificat, spus sesiunii principale.
+- Otrăvurile `21.C-j.py`: 13 / 13, plus martorul (J06, fără marja bucăților, prinsă de căutarea densă); ancorele lui E01 și E07
+  din `21.C-e.py` mutate (E07 rămăsese în urmă de la 21.C↑i), amândouă prinse.
+- Mărimea: totalul 1 179,2 → 1 180,7 / 1 200 kB (modulul nou, doar în workerul CAM); pornirea neschimbată (117,2; cu
+  ușa și cu Atelierul 124,2 / 125). Documentul, neschimbat (fără câmp nou). Nota liniei la zi.
+- Găsit la porți (completul 49553595485 pe `4582670b`, roșu la o probă din 724, fără legătură cu felia): F1 din Mașina
+  (`fereastra.spec.ts:163`) se pierdea când modulul editării, care ascultă tasta, venea după apăsare, pe un runner încărcat.
+  Reprodus local cu modulul întârziat (editarea absentă la F1, manualul nedeschis); proba forțează acum ordinea rea (2 s) și
+  așteaptă modulul înaintea lui F1, ca la 3.Bd. Martorul: fără așteptare, 3 / 3 căzute; cu ea, fișierul întreg 40 / 40.
+
+## 2026-12-15 — Linia frezelor: reparațiile recenziei lui 21.C↑j (21.C↑j-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „recenzia independentă a lui 21.C↑j (`abd98c78`) e gata […] **în cod n-a găsit nimic important.** […] Are o
+constatare importantă la **probă** și câteva mărunțișuri. Repară-le cu proba întâi și raportează un commit nou.” (sesiunea
+principală, 15.12, 18:09). **Started:** 15.12, 18:11, pe `wip/16.B-etapa16`, peste `abd98c78`. **Completed:** 15.12, 18:40.
+
+- Golul de referință al căutării dense, pe hârtie (din forme), nu din `peInsula` al codului; caz nou: un gol al insulei și o
+  insulă mică, cu totul în cilindru. M04 a recenziei (conturul din cutia cilindrului, uitat) scăpa; acum e prinsă (J14).
+- Marginea insulei, tăiată exact la cilindru (`parteInCilindru`, doar + − × ÷ √), în locul regulii după mijloc (`d <= r + h`):
+  o insulă care îmbracă cilindrul pe dinafară dădea distanța cu până la 8 mm sub cea adevărată (proba nouă, căzută întâi).
+  Propunerea recenziei, `d <= r`, nu ajunge: pe o margine în zigzag mai deasă decât o bucată, distanța ieșea cu 9 mm **peste**
+  (proba zigzagului, J15). Programul inelului de la 26 se schimbă (amprenta nouă); martorii, placa 21 și fâșiile, neschimbate.
+- Arcul cu bulge-ul uriaș (β² infinit), făcut ca în `cerculArcului`; `Math.sqrt` în locul lui `Math.hypot`, cu plasa pe sursă;
+  fâșia la o degroșare fără finisare (raza plus adaosul), în ADR și în manual; proba inelului de la 22 pe tot discul din gol
+  (J20); generatorul probelor, mulberry32; comentariile tipului `UrecheTaiata` și ale bucăților îndreptate.
+- Timpul, măsurat (relieful de 244 mm, inelul de la 22, pasul 0,5): 13,5 s cu urechea tăiată, 14,0 s fără; nicio decupare
+  necesară.
+- Otrăvurile `21.C-j.py`: J14–J20 noi, J09, J10, J13 mutate pe codul nou; toată lista, 20 / 20, plus martorul (J15, propunerea
+  `d <= r`, prinsă doar de zigzag; J20 și de inelul de la 22 pe tot discul). Opt ancore ale altor liste
+  (18.1c C03, C11, C14; 18.1h3 H00; 18.1h5 L04; 18.1h6 M05; 20.1f-2 Y16, Y18) nu se mai găsesc în `reliefFinisare.ts`, și pe
+  `abd98c78`: nu țin de felie, spuse sesiunii principale.
+
+## 2026-12-15 — Linia frezelor: a doua rundă a recenziei lui 21.C↑j (21.C↑j-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „a doua rundă de recenzie a lui 21.C↑j-2 (`38a483c7`) e gata […] Pentru o placă tăiată prin `job.ts` n-a găsit nimic
+important […] A găsit însă două clase de contraexemple **construite**, ambele degenerate, care rup garanția scrisă „niciodată
+peste”. Le vreau reparate sau garanția calificată înainte de unire […]” (sesiunea principală, 15.12, 19:40). **Started:** 15.12,
+19:41, pe `wip/16.B-etapa16`, peste `38a483c7`. **Completed:** 15.12, 19:55.
+
+- Marginea insulei lipită de latura cilindrului din afară (δ sub ~1e-9 sau 0): bucățile insulei se taie acum la r + 1e-6
+  (`LIPIRE`), mult peste ridicarea razei din `inRegiune`. Probele întâi, căzute: zigzagul cu dinții pe latură (9,925 în loc
+  de 1), dreptunghiul lipit de un culoar la 30° (1,92 în loc de 0,3). Amprentele, neschimbate.
+- Garanția „niciodată peste”, calificată (varianta a, recomandată de sesiunea principală): pe insule din linii; la arce și
+  cubice, afară de golurile mai subțiri decât săgeata unei coarde. Contururile feliilor sunt doar linii, cu proba în
+  `felii.piese.test.ts`.
+- „E pe o insulă?” pe benzi de y (`insuleInBenzi`), cu aceeași funcție a traversărilor ca `inRegiune`: același răspuns pe 6 000
+  de puncte; 20 000 de întrebări, la 200 000 de segmente, 72 ms față de 37 s.
+- Textele: `distSegmente` rămâne pe `Math.hypot` (spus în ADR și în numele plasei), „nici mai mult, nici mai puțin” îndreptat,
+  antetul listei de otrăvuri. Otrăvurile `21.C-j.py`: 23 / 23, plus martorul (J21–J23 noi; J13, J15, J16 mutate pe codul
+  nou; toate rulate din nou).
+
+## 2026-12-15 — Linia „3D din modele”: unirea 256 (21.C↑i) peste zone (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12, 12:33 („Adu `main` (`96e6b866`) în `wip/20.1-modele3d` și rezolvă ciocnirea
+după regula de mai sus […] măsura trebuie să judece exact liniile pe care le taie programul”). **Started:** 15.12, 12:35.
+**Completed:** 15.12.
+
+- `treceriRelief` (`src/cam/reliefFinisare.ts`): lemnul urechilor se măsoară pe liniile tăiate la zonă, iar liniile fără urechi
+  se taie la aceleași bucăți (`peZona` dă acum bucățile, `bucata` le scoate); pe „zona nu cuprinde nimic”, fără `lemnUrechi`.
+- Proba întâi (`felii.urechi.test.ts`, „21.C↑i cu zone”): căzută pe măsura de pe toate liniile, trecută după.
+
+## 2026-12-15 — Linia reliefului: 19.1↑l-4, podeaua pe v45 după zonele din `main` (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12: „zonele sunt în `main` pe v44 (unirea 258, `a4894d12`). #202 poate trece acum pe v45.
+Ca la zone: migrarea v44 → v45 schimbă numărul și refuză un v44 care are deja câmpul podelei; oracolul documentului primește
+partea v45 (`CAMPURI_NOI_O[45]`), cu cazurile pe hârtie; corpusul de aur primește v45 în `ADAUGIRI` și `ISTORIE`, iar rândul
+v44 din `ISTORIE` trimite la `fc25ec1` […]; probele care țin versiunea curentă trec pe 45, iar „mai nouă” e 46. Adu `main`
+(`a4894d12`) întâi […]. Rulează toată suita unitară […]. Un commit raportat, cu rapidul și completul verzi.” **Started:** 15.12,
+16:28. **Completed:** 15.12, 17:21.
+
+- **Unirea:** 126 de fișiere în ciocnire; cele de probă care difereau doar prin 43 / 44, luate de pe `main`, apoi mutate pe 45
+  după liniile pe care `main` le schimbase 43 → 44. Codul: `job.ts` (podeaua după zonă și după nivelul din jur),
+  `reliefElement.ts` (`dz` și `gol` amândouă), panoul (Podeaua, apoi Zona), textele.
+- **v45:** migrarea v44 → v45, `VERSIUNE_SCHEMA` și `Document` pe 45, oracolul (`SCHEMA_V45_O`, condiția `versiune >=
+  SCHEMA_V45_O`, `CAMPURI_NOI_O[45]`), cazurile (`VALIDE_V45`, `REFUZATE_V45`), `document.v45.oracol.test.ts` (din proba v43
+  a ramurii), listele scrise de mână ale probelor, corpusul de aur (v1 … v44 octet cu octet; v45: podeaua vazei).
+- **Otrăvurile:** `19.1l.py`, ancorele migrării (L24–L27), schemei (L23) și lucrării (L08) mutate pe codul nou și prinse;
+  L10 scoasă (e R04 din `19.1l-3.py`).
+- **Suita unitară întreagă** (local, 13 046 de probe): la prima rulare, 8 căderi, toate ale versiunii: probele podelei, cu
+  documentele încă pe 43, și `zona.roluri.test.ts` (rolul pune acum podeaua pe documentul de probă al zonelor, rămas pe 44).
+  Trecute pe 45 (și celelalte două probe noi ale zonelor care țin versiunea curentă), apoi verzi.
+
+## 2026-12-15 — Linia reliefului: 18.1↑k, otrăvurile rămase în urmă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12: „da, pornește curățenia otrăvurilor rămase în urmă (cele 45 VOID), cum ai propus, pe
+`wip/18.1-otravuri`, din `main` (`09c53daa`). Începe cu listele care mișcă mașina: `18.1c`, `18.1h11`, `18.1d`, `18.1e`.
+Regulile, ca la `4.A.py`: o otravă mutată trebuie să strice același lucru ca la început […]; una care scapă primește întâi
+proba care o prinde; una scoasă are motivul scris lângă ea. Dacă o otravă care scapă arată o scăpare adevărată în codul de
+azi […], oprește-te și scrie-mi înainte să schimbi codul. Un commit raportat; completul, dacă intră o probă nouă.”
+**Started:** 15.12, 18:00. **Completed:** 15.12, 18:25.
+
+- **Inventarul:** `verifica` pe listele liniei, pe `main` `09c53daa`: 45 de ancore VOID în 15 liste (`18.1b`, `c`, `d`, `d-4`,
+  `d-5`, `d-7`, `e`, `f`, `g`, `h3`, `h5`, `h6`, `h11`, `j`, `19.1i`); 41 cu ancora dispărută, 4 cu ancora de două ori
+  (bucla modelului, copiată de `maxim` în 21.B↑d).
+- **Mutate 38**, pe locul nou al aceluiași calcul, cu felia care a mutat codul scrisă lângă: 28 rulate pe probele unitare
+  (`lot i i+1`), 9 în browser (`e2e`), toate prinse, iar motivul citit în proba căzută (de pildă C03: „un perete subțire de o
+  celulă: eșantionul în nod sapă aici”; J05: „bifa «prin foaie» nu atinge finisarea”); martorul H00 a scăpat.
+- **Scoase 7**, cu motivul în listă: O09 din `18.1c.py` (din 16.A↑e-4 bila e pe rândurile ferestrei, iar copia îi ține forma:
+  ce strica nu mai e o greșeală) și B09, B10, B11, B13, B16, B17 din `18.1h11.py` (din 18.1↑h-13 și h-14, consumatorii citesc
+  blocul pe loc, iar „sare blocurile” e deja Q11, P20, P22, P14 cu P15, P18, P19). B08, B12, B15 din aceeași listă, mutate
+  unde felia aceea n-avea otrava (postul, simularea, animația, care sar blocul).
+- **Nicio otravă scăpată:** nicio probă nouă, nicio scăpare în cod. Registrul (`docs/otravuri.md`) are pe fiecare rând ce s-a
+  mutat; `18.1h11.py` … `18.1h18.py` nu sunt în registru (de pus, separat).
+- Aplicația, neatinsă (doar `test/otravuri/` și documentele); mărimea, neschimbată.
+
+## 2026-12-15 — Linia reliefului: registrul otrăvurilor, listele 18.1h11 … 18.1h18 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 15.12, după unirea 260: „Pentru listele `18.1h11.py` … `18.1h18.py`, care lipsesc din registrul
+`docs/otravuri.md`: adaugă-le tu, într-un commit doar de documente, din `main`, și raportează-l.” **Started:** 15.12, 18:40.
+**Completed:** 15.12, 18:50.
+
+- Șapte rânduri noi în registru, după `18.1h10.py` (nu există `18.1h17.py`): zona din capul fiecărei liste, rezultatul din
+  jurnalul feliei; la `18.1h11.py`, și ce s-a mutat sau scos în 18.1↑k. `verifica`: nicio ancoră VOID pe cele șapte liste.
+
+## 2026-12-15 — Linia „3D din modele”: importul 3DS, felia 20.1↑i-1 (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12 („pornește cititoarele, în ordinea ta (3DS, apoi VRML, apoi DXF 3D), fiecare
+cu corpusul Python al lui și cu refuzurile cu motiv, în workerul modelului”, cu condiția mărimii). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/model3ds.ts` (`citeste3ds`), legat în workerul modelului și în ușa importului (antetul 0x4D4D, `.3ds`).
+- Corpusul Python: `cub.3ds`, `doua.3ds`, trei refuzate, cu un al doilea cititor scris din specificație.
+- Mărimea: totalul 1 184,9 → 1 185,5 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: importul VRML 2.0, felia 20.1↑i-2 (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale din 15.12 (cititoarele în ordine: 3DS, VRML, DXF 3D). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/vrml.ts` (`citesteVrml`), legat în workerul modelului și în ușa importului (antetul „#VRML”, `.wrl` / `.wrz` /
+  `.vrml`); `desfaGzip` în `src/app/citireModel.ts`.
+- Corpusul Python: `cub.wrl`, `tetra.wrz`, patru refuzate, cu un al doilea cititor scris din specificație.
+- Mărimea: totalul 1 185,5 → 1 187,4 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: importul DXF 3D, felia 20.1↑i-3 (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale din 15.12 (cititoarele în ordine: 3DS, VRML, DXF 3D). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/model3d/dxf3d.ts` (`citesteDxf3d`), legat în workerul modelului; „Deschide ca model 3D” în fereastra vectorilor a unui
+  DXF cu fețe 3D sărite (`src/ui/DialogImport.tsx`, `src/app/ImportConectat.tsx`).
+- Corpusul Python: `cub.dxf`, `tetraedru.dxf`, `plasa.dxf`, trei refuzate; martorul, `ezdxf`.
+- Proba e2e a ferestrei model, adusă la textul nou al unității (schimbat în 20.1↑i-1 și 20.1↑i-2).
+- Mărimea: totalul 1 187,4 → 1 188,5 / 1 200 kB; pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia „3D din modele”: „Fă relief din model”, felia 20.1↑k (Model: Claude Opus 5.5)
+
+**Prompt:** mesajul sesiunii principale din 15.12 („Poți porni „Fă relief din model” din `main` (`80145711`), cu bugetul de
+mărime: totalul e ~1 189 / 1 200 kB. Dacă felia trece de ~3 kB, scrie-mi înainte de commit.”). **Started:** 15.12.
+**Completed:** 15.12.
+
+- `src/app/reliefDinModel.ts` (adus la primul clic), butonul „Fă relief din model” în secțiunea Modelul
+  (`src/app/PanouProprietati.tsx`), cererea `din-grila` în workerul reliefului (`src/jobs/calculRelief.ts`, `bazinRelief.ts`).
+- Probele: `relief.dinGrila.test.ts`, `model3d.relief.spec.ts`; otrăvurile `test/otravuri/20.1k.py`.
+- Mărimea: totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
+
+## 2026-12-15 — Linia cotelor: 10.4↑y, cotele de poziție pe documentul v46 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea liniei: „publică pe canal si continua”; apoi mesajele sesiunii principale din 15.12 (recenzia
+independentă: „Repară-le cu proba întâi, înaintea unirii”; „v45 (podeaua reliefului) e în `main` (`09c53daa`). Treci acum
+10.4↑y pe v46”). **Started:** 15.12, 07:30, pe `wip/10.4-cote-y`.
+
+- Felul `pozitie` și „Cotează găurile” (ADR 0331 §4), apoi reparațiile recenziei (`9ada3b79`).
+- Trecerea pe v46, după `main` `09c53daa`: migrarea v45 → v46 (un v45 cu o cotă de poziție e ciocnirea), oracolul documentului
+  (prefixul `cota-fel:`), cazurile pe hârtie, proba `document.v46.oracol`, probele care țin versiunea curentă pe 46 („mai nouă”
+  e 47), corpusul de aur cu v46.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-9, cota conducătoare pe unghi (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „da, pornește 10.4↑α (cota conducătoare pe unghi), cu recomandarea ta”,
+cu cele două lucruri de lămurit (ce formă se rotește, unghiul scris). Id-ul a devenit 10.4↑z-9: „α” nu trece de `RE_ID`.
+**Started:** 15.12, 18:30, pe `wip/10.4-cote-alfa`, din `main` `0257660f`.
+
+- `conducereUnghi` (`src/model/coteConducere.ts`): forma laturii a doua se rotește în jurul vârfului, pe aceeași parte;
+  refuzurile `unghi` și `aceeasi`; `valoareGrade` (zecimal sau grade-minute-secunde).
+- Unealta Cote: „Schimbă valoarea…” și dublul clic pe un unghi legat; câmpul în grade. Textele, manualul, ADR 0331.
+- Probele întâi: `cote.conducere.unghi.test.ts` (roșie pe codul de dinainte), două probe e2e; otrăvurile `10.4z9`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia reliefului: predarea către linia „3D” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12, ~19:25 (decizia owner-ului: liniile reliefului, „3D din modele” și frezelor
+se unesc într-o singură linie, „3D”, lucrată de sesiunea principală): „Nu porni nimic nou. […] Comite și împinge tot ce ai
+local […]. Adu la zi `docs/linii/relief.md`, într-un commit doar de documente […]. Răspunde-mi cu predarea”.
+**Started:** 15.12, 21:25, pe `wip/18.1-relief` (din `main` `c55ba093`).
+
+- `docs/linii/relief.md`: secțiunea „Predarea”, cu întrebările deschise la owner (plafonul de 12 M, lumina litofaniei,
+  eticheta degroșării, podeaua pe planșă, plăcile 18 și 19), ce ar ține minte linia despre câmpul `conservativ` pe strat
+  (v47), convențiile straturilor și capcanele care s-au repetat; rândul liniei din `docs/linii/README.md`.
+- Nimic necomis: toate ramurile liniei erau deja în `main`. Doar documente.
+
+**Completed:** 15.12, 21:30.
+
+## 2026-12-15 — Linia 3D: pornirea și „Fă relief din model”, exact (20.1↑k-2, documentul v47) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** owner-ul, în sesiunea principală: „vreau sa unim toate 3 liniile de lucru intr-una singura pe un worktree al tau,
+care sa se ocupe de tot ce este 3d.”; la întrebări: „Relief, modele, frezele întregi” și „Eu, într-un worktree
+(Recomandat)”. Înainte, la „Fă relief din model”: „Exact, cu câmp nou (v47)”. **Started:** 15.12, ~21:25, pe `wip/3d` (din
+WIP-ul liniei modelelor, `b1f83cc4`, peste `main` `c55ba093`).
+
+- Predările celor trei linii primite, sesiunile lor arhivate; nota liniei unite, `docs/linii/3d.md`, și indexul liniilor.
+- Felia: dalele stratului conservativ cuantizate în sus (doar la conversie), `citireRelief` (o singură decizie a citirii,
+  în lucrare și în panoul straturilor; amestecul, două straturi conservative și alt mod decât „Adună”, refuzate cu motiv),
+  corpusul de aur v47, ADR 0350 „Implementarea (20.1↑k-2)”.
+- Probele întâi: `relief.conservativ.test.ts`, proba pe programul tăiat cu „niciodată sub model” (căzută cu 3–10 µm la cel
+  mai apropiat cod), proba din browser a refuzului în panou. Otrăvurile `test/otravuri/20.1k-2.py`: 15 / 15 (M07 prinsă după
+  proba nouă a amestecului cu două straturi conservative); ancorele K02 și K05 din `20.1k.py`, aduse la zi.
+
+**Completed:** 15.12, ~22:00, cu 20.1↑k-3 (reparațiile recenziei independente, un agent separat: 17 / 17 otrăvuri); la
+unire (unirea 266, `unire-1215s`).
+
+## 2026-12-15 — Linia 3D: proba pieselor desprinse pe felie (21.C↑k) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** felia următoare din nota liniei 3D (predată de linia frezelor): verificarea avertismentului pieselor desprinse
+(11.3↑c) pe o felie, doar proba. **Started:** 15.12, ~22:05, pe `wip/3d`.
+
+- Golul unei insule a feliei se taie prin foaie pe dinăuntru, fără urechi (`comenziFelii`): tot ce e în el cade, cu tot cu
+  cupola, ale cărei urechi o țin doar de lemnul din gol. Exportul o spune (`desprinse`) la inelele de 22, 26, 27, 32 și 40;
+  martorul fără inel, nimic. Proba: `felii.desprinse.test.ts`; otrăvurile `test/otravuri/21.C-k.py`: 6 / 6, plus martorul.
+- Găsit la probă, rămas: „Pune urechile unde țin” e oferit pentru cupolă, dar n-o ține (lemnul de care s-ar ține e tot în
+  gol). ADR 0394, întrebarea 8, la owner (recomandat: urechi pe golul unei insule doar când în gol e altă insulă).
+
+**Completed:** 15.12, ~22:35; programul nu se schimbă.
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-10, cota conducătoare pe lungime (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „Pornește felia următoare din ADR 0331 cu recomandarea ta, în aceleași
+condiții”. **Started:** 15.12, 19:30, pe `wip/10.4-cote-lungime` (din `wip/10.4-cote-alfa`, cu `main` `c55ba093` adus).
+
+- `conducereLungime` (`src/model/coteConducere.ts`): scalarea uniformă a formei, din capătul întâi al laturii sau din
+  centrul cutiei la contur.
+- „Schimbă valoarea…” și dublul clic pe lungime; textele, manualul, ADR 0331.
+- Probele întâi: `cote.conducere.lungime.test.ts` (roșie pe codul de dinainte), o probă e2e; otrăvurile `10.4z10`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia exportului: ADR 0295 și 28.9↑a, „Mașina mea” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea” (owner-ul, în sesiunea liniei, la întrebarea „Pornesc felia „Mașina mea”, cu ADR-ul
+întâi?”, după „ce se poate imbunatati la sistemul de export?”). **Started:** 15.12, 20:53, pe `wip/28.8-export`, cu `main`
+`a9ef85ff` adus. **Completed:** 15.12, 21:22.
+
+- **ADR 0295** (propus, cu alegerile cu recomandarea aplicată): postul, unitățile, schimbarea sculei, originea XY0, Z0,
+  Z-ul sigur și parcarea, supracursa cu bifa ei și `$$`-ul lipit se țin în browser (`cncvs2.masina`), pentru toate
+  proiectele; o singură mașină; ținute la fiecare schimbare, doar valorile bune; Setări › Mașina mea în 28.9↑b.
+- **28.9↑a:** depozitul `src/app/masinaMea.ts` (pur, câmp cu câmp, cu versiunea), citit doar de bucățile aduse la cerere:
+  fereastra exportului și timpul de lângă traseu (`cuSetariMasina`, în `actiuniExportCalcul.ts`). Aplicația nu mai ține
+  cele patru stări: pornirea scade cu 85 de octeți gzip; totalul +1,1 kB. Programul, pentru aceleași valori, aceiași octeți.
+- Probele întâi (unitare 5, din browser 3, căzute pe codul de dinainte); proba posturilor atelierelor alege din nou postul și
+  unitățile. Otrăvurile `28.9a.py`: 18 / 18 (E04 scăpase; proba cere acum ca `$$`-ul ținut să ajungă la estimare).
+
+## 2026-12-15 — Linia exportului: 28.9↑b, Setări › Mașina mea (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același „Pornește Mașina mea” (ADR 0295, alegerea 5a). **Started:** 15.12, 21:24, după 28.9↑a. **Completed:**
+15.12, 21:40.
+
+- Secțiunea nouă din Setări, înaintea băncii de burghie, cu aceleași valori ca fereastra exportului și „Înapoi la implicit”;
+  nota din „Mașina și fișierul”. Posturile din Setări, dintr-o listă fără contracte, egală cu a exportului (probă).
+- Găsit pe drum: `CampNumar` din Setări nu citea semnul minus (decalajele băncii de burghie au margini negative); reparat.
+- Probele întâi; otrăvurile `28.9b.py`, 10 / 10. Pornirea, cu 50 de octeți sub `main`; totalul 1 193,6 / 1 200 kB.
+
+## 2026-12-15 — Linia exportului: 28.9↑b parcată (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (o felie peste ~0,5 kB la total se oprește: plafonul e al owner-ului; „Mergem cu
+varianta b: 28.9↑b rămâne pe ramură până hotărăște owner-ul plafonul”), după „Pornește Mașina mea” al owner-ului.
+**Started:** 15.12, 21:43. **Completed:** 15.12, 21:47.
+
+- Un `git revert` al codului lui 28.9↑b (`b16fb663`), fără rescrierea istoriei: secțiunea din Setări pleacă (+1,2 kB la total,
+  peste prag). Nota din fereastra exportului rămâne, fără trimiterea la Setări, cu proba ei și otrava E09 în `28.9a.py`.
+- Reparația semnului din `CampNumar` iese ca felie a ei, 28.9↑c. Variantele pentru owner (a întreagă, b doar nota, c scurtă),
+  în ADR 0295.
+
+## 2026-12-15 — Linia exportului: 28.9↑c, semnul minus în Setări (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale: „Reparația lui `CampNumar` (decalajul negativ la banca de burghie) scoate-o singură,
+ca felie mică, cu proba ei întâi, peste 28.9↑a”. **Started:** 15.12, 21:47. **Completed:** 15.12, 21:58.
+
+- Proba întâi (`banca.setari.spec.ts`, +1): decalajele unui burghiu (dx, dy, dz) se scriu cu „-” și cu „−”, se țin și după
+  reîncărcare; peste -2000, refuzat; pauza (fără margini negative) refuză semnul. Căzută pe codul de dinainte (cele trei
+  decalaje refuzate), verde după.
+- `CampNumar` din `src/app/Setari.tsx` citește semnul când marginea de jos e negativă. Manualul spune că decalajul poate fi
+  negativ. Otrăvurile `28.9c.py`: 2 / 2, din prima; E09 din `28.9a.py` (nota păstrată), prinsă.
+
+## 2026-12-15 — Linia cotelor: ADR 0333 propus și 10.4↑z-11, cifra vie (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „Propune ADR 0333 (cotele, runda următoare), pornind de la ce vezi în
+aplicație […] Pornește cu prima felie, cu recomandarea aplicată, dacă respectă patru condiții”. **Started:** 15.12, 21:00, pe
+`wip/10.4-cote-vie` (din `wip/10.4-cote-lungime`, cu `main` `7bb76370` adus).
+
+- O trecere prin aplicație, cu Playwright: cinci frecări (cifra lipsă între primul și al doilea punct, cotele dezlegate fără
+  „Leagă din nou”, Ctrl+D fără cote, mutarea pe altă foaie care dezleagă, sfatul tăiat), scrise în ADR 0333, cu mărimea
+  fiecărei felii și trei întrebări la owner.
+- §1, cifra vie: `src/app/Cote.tsx` și `src/app/cote.css`; manualul, în ambele limbi.
+- Proba întâi: `test/e2e/cote.elastic.spec.ts` (roșie pe codul de dinainte); otrăvurile `10.4z11` (6 / 6; V04 era cod mort, scos).
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-12, „Leagă din nou” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „pornește §2 („Leagă din nou”, cu 1a) și apoi §4 (mutarea pe altă foaie
+duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wip/10.4-cote-leaga` (din `wip/10.4-cote-vie`).
+
+- `cotaLegataDinNou` (`src/model/coteLegare.ts`), acțiunea `leaga` și butonul „Leagă din nou” din panoul cotei; textele,
+  manualul, ADR 0333.
+- Probele întâi: `cote.legare.test.ts` (roșie pe lipsa modulului), `cote.leaga.spec.ts`; otrăvurile `10.4z12`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-13, mutarea pe altă foaie duce cotele (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** același mesaj al sesiunii principale (§4, cu 3a). **Started:** 15.12, 22:40, pe `wip/10.4-cote-muta` (din
+`wip/10.4-cote-leaga`).
+
+- `comenziCoteMutate` (`src/model/coteMutate.ts`), în lotul lui `selectie.muta-pe-foaie`; manualul, ADR 0333.
+- Probele întâi: `cote.mutate.test.ts` (roșie pe lipsa modulului), o probă e2e nouă; două probe vechi aduse la zi (foloseau
+  mutarea ca rețetă de dezlegare); otrăvurile `10.4z13`.
+
+**Completed:** 15.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-15 — Linia cotelor: 10.4↑z-14, sfatul mai scurt (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 15.12: „§5 (sfatul mai scurt) poți s-o faci cu recomandarea ta, dacă rămâne sub
+~0,1 kB și nu atinge pornirea”. **Started:** 15.12, 23:45, pe `wip/10.4-cote-sfat` (din `main` `c3a7f0f7`).
+
+- `editare.cote.sfat.al-doilea-varf`, scurtat în română și în engleză; ADR 0333.
+- Proba întâi: `cote.marunte.spec.ts` (sfatul întreg la 1280 px, ambele limbi; roșie pe textul vechi); otrăvurile `10.4z14`.
+
+**Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-16 — Linia exportului: 28.9↑b-2, Setări › Mașina mea pusă la loc (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~06:40): „Ridic la 1 400 kB” și, pentru Setări › Mașina
+mea, „Secțiunea întreagă”. **Started:** 16.12, 07:19. **Completed:** 16.12, 07:45.
+
+- Probele lui 28.9↑b aplicate întâi peste `main` (`0abfa33f`), văzute căzând (2 unitare, 6 din browser); apoi codul și
+  textele, cu semnul din 28.9↑c păstrat și nota care trimite din nou la Setări.
+- Lista posturilor din Setări se ia din contracte: cu lista copiată, bundlerul despărțea contractele de depozit în două bucăți
+  noi (+35 B gzip în pornire); din contracte, rămâne `numeFisier`, +16 B. Spus sesiunii principale înaintea raportului.
+- `main` `908ece2e` (plafonul 1 400 kB) adus în ramură (`325d7edd`): pornirea +19 B gzip (116 605 față de 116 586), totalul
+  +0,7 kB (1 198,3 / 1 400); sesiunea principală a primit cei +19 B, fără grupul din `vite.config.ts`.
+
+
+## 2026-12-16 — Linia cotelor: 10.4↑z-15, Ctrl+D duce cotele piesei (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 16.12: owner-ul a răspuns la ADR 0333, întrebarea 2, „Da, mutând acțiunea” (2a).
+**Started:** 16.12, 06:50, pe `wip/10.4-cote-duplica` (din `main` `0abfa33f`).
+
+- `document.duplica-selectia` mutată în `actiuniDocumentCalcul.ts` (în pornire rămâne garda); `comandaCoteCopiate`
+  (`src/model/coteCopiate.ts`), în lotul duplicării; manualul, ADR 0333.
+- Probele întâi: `cote.duplicate.test.ts` (roșie pe lipsa modulului), `cote.duplica.spec.ts` (Ctrl+D și meniul de clic
+  dreapta); listele acțiunilor la cerere din `actiuni.calcul.paritate.test.ts`; otrăvurile `10.4z15`.
+
+**Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-16 — Linia 3D: urechi pe orice gol al feliei (21.C↑l) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** răspunsul owner-ului la ADR 0394, întrebarea 8, în întrebarea grupată din 16.12: „Urechi pe orice gol”.
+**Started:** 16.12, 07:35, pe `wip/3d`.
+
+- `urechiGol` și `inDreptul` (`src/cam/feliiPiese.ts`): fiecare gol al feliei primește urechi la locuri alese, în dreptul
+  urechilor insulelor din el (normala insulei mediată pe lățimea urechii, până la gol; „punctul cel mai apropiat” devia cu 2,7°
+  pe conturul în trepte), altfel la distanțe egale pe drumul dinăuntru; regula spațierii a lucrării.
+- Ocrotirea urechilor golului (`src/cam/job.ts`): discul și culoarul prin gol (`lungimeCuloar` cu `dinauntru`,
+  `src/cam/culoarFelie.ts`), tăiat la insulele din gol (21.C↑j); fără avertismentul „foaia întreagă” pentru un gol.
+- Probele întâi: `felii.desprinse.test.ts` (cu judecata independentă a simulatorului din oracole: lemnul de la fund, umplut
+  din marginea foii, ajunge la cupolă, și cu grosimea inelului), `felii.urechi.test.ts` (pe hârtie, alinierea, umărul pe
+  piesă), `culoarFelie.test.ts`; probele 21.C↑h–j pe programul fără urechile golului (amprentele neschimbate);
+  `felii.piese.test.ts` la regula nouă. Otrăvurile `21.C-l.py`; K05 din `21.C-k.py` a ieșit.
+
+**Completed:** 16.12, cu porțile în CI; recenzia independentă și proba owner-ului în aer rămân.
+
+## 2026-12-16 — Sesiunea principală: plafonul total 1 400 kB (ADR 0149) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** răspunsul owner-ului la întrebarea grupată despre plafon, „Ridic la 1 400 kB (Recomandat)”. **Started:** 16.12,
+07:25, pe `wip/3.Bj-plafon` (din `main` `0abfa33f`).
+
+- ADR 0149 (cifrele, pârghia respinsă: patru funcții la prima folosire, ~150 kB); `PLAFON_TOTAL_KB` 1 200 → 1 400 în
+  `scripts/build-determinist.ts`, cu rândul lui în comentariu; rândul din indexul ADR. Pornirea rămâne 125 kB.
+
+**Completed:** 16.12, ~08:50, cu porțile în CI pe `6db5d1d3` (completul 49725693770, verde).
+
+## 2026-12-16 — Linia 3D: reparațiile recenziei lui 21.C↑l (21.C↑l-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia independentă a lui 21.C↑l, făcută de un recenzent separat (decizia owner-ului: „daca se atinge limita
+continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita contului API). **Started:** 16.12, 09:40, pe
+`wip/3d`.
+
+- `src/cam/job.ts`: la o ureche a golului, cilindrul și măsura văd și insulele de dincolo de inelul care ține golul
+  (`insuleDinAfaraInelului`, `alteleDisc`); culoarul rămâne în gol.
+- `src/cam/feliiPiese.ts`: golul în care freza nu încape, fără urechi (și fără insule); cel mult `PLAFON.urechi` pe gol.
+- Probele întâi, în `felii.urechi.test.ts`: vecinul de dincolo de inel, golul strâmt, plafonul, golurile în goluri.
+- Otrăvurile: `21.C-l2.py` nou; ancorele din `21.C-f.py`, `21.C-h3.py`, `21.C-i.py`, `21.C-j.py`, aduse la zi.
+
+**Completed:** 16.12, ~10:40; porțile în CI, apoi o a doua recenzie, pe reparații.
+
+## 2026-12-16 — Linia 3D: reparațiile celei de-a doua recenzii (21.C↑l-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** a doua recenzie independentă (un recenzent separat), pe 21.C↑l-2. **Started:** 16.12, 10:45, pe `wip/3d`.
+
+- `src/cam/insuleUrechi.ts`: `faraDubluri` (câte un contur pe element și geometrie), folosit în regula inelului; un contur cu
+  geometria golului nu poate fi inelul. `src/cam/job.ts`: `contururiPiesei` fără dubluri (și pentru urechile de afară).
+- Probele întâi: în `insuleUrechi.test.ts`, profilele dublate și profilul exterior pe gol; în `felii.urechi.test.ts`, puntea
+  urechilor golului în gol, rama dublată, profilul dublat pe inelul cupolei.
+- Otrăvurile `21.C-l3.py`.
+
+**Completed:** 16.12, ~11:40; porțile în CI, apoi recenzia reparațiilor.
+
+
+## 2026-12-16 — Linia 3D: reparațiile celei de-a treia recenzii (21.C↑l-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** a treia recenzie independentă (un recenzent separat), pe 21.C↑l-3. **Started:** 16.12, 11:55, pe `wip/3d`.
+
+- `test/unit/insuleUrechi.test.ts`: profilul exterior pus pe gol vine înaintea golului (altfel `faraDubluri` îl scotea înaintea
+  pazei, iar otrava P03 scăpa); văzută căzând cu P03.
+- `src/cam/insuleUrechi.ts`: cheia conturului ținută pe contur (`WeakMap`), dublurile căutate pe element. Măsurat pe o grilă de
+  144 de inele cu gol și insulă: 0,41 s (21.C↑l-2: 0,28 s; 21.C↑l-3: 9,4 s). Programul, neschimbat.
+- Textele despre inelul dublat îndreptate (ADR 0394, `docs/linii/3d.md`, fișa, titlul și comentariul probei, descrierea lui
+  P02): la urechile de afară, vechiul defect era doar avertismentul. Constatările 4 și 5, mai vechi, scrise ca limite știute.
+- `21.C-l3.py`: P01 cu ancoră nouă.
+
+**Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.

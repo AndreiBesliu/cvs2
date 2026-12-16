@@ -11,6 +11,7 @@ import { anuleaza, executa, istoricNou, reface, type Comanda } from '../../src/m
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../src/post/post.ts';
 import { comandaDegrupare } from '../../src/ui/actiuniDocumentCalcul.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 /** Degruparea, partea pură (ADR 0103): părțile unei piese-grup, operațiile lor și locul lor în lume, cu valori pe hârtie. */
 
@@ -125,7 +126,7 @@ function taiat(d: Document): string {
   if (!j.ok) throw new Error(j.motiv);
   const r = posteaza(j.program, { foaie: STOC, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
   if (!r.ok) throw new Error('postul a refuzat programul');
-  return r.text.split('\n').filter((l) => !l.startsWith('(')).join('\n');
+  return textProgram(r).split('\n').filter((l) => !l.startsWith('(')).join('\n');
 }
 
 test('acțiunea: părțile iau locul instanței, alese rămân părțile și cercul; ce se taie e același G-code; anularea întoarce documentul la bit', () => {

@@ -30,13 +30,14 @@ import { poarta } from '../oracles/poarta.ts';
 import { judeca } from '../oracles/simulare.ts';
 import { CAZURI_INCRUSTATIE } from '../oracles/incrustatie.cazuri.ts';
 import type { DocV8O } from '../oracles/document.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Rezultat = Awaited<ReturnType<typeof calculeazaExport>>;
 
 /** Toate textele unui export: fișierele foii, apoi ale dopurilor. */
 function texte(r: Rezultat): string[] {
   if (!r.ok) return [];
-  return [...r.fisiere.map((f) => f.text), ...r.dopuri.flatMap((d) => d.fisiere.map((f) => f.text))];
+  return [...r.fisiere.map((f) => textProgram(f)), ...r.dopuri.flatMap((d) => d.fisiere.map((f) => textProgram(f)))];
 }
 
 /** Cuvântul Z al unei cote `z` (mm, în document) în programul cu parametrii `p`, pe hârtie: Z0 jos adaugă grosimea, inch împarte. */
@@ -138,11 +139,11 @@ test('dopurile incrustațiilor primesc același Z sigur și aceeași parcare', a
   if (!azi.ok || !r.ok) return;
   assert.ok(r.dopuri.length >= 1, 'fără dop');
   r.dopuri.forEach((d, k) => d.fisiere.forEach((f, i) => {
-    const vechi = azi.dopuri[k]!.fisiere[i]!.text;
+    const vechi = textProgram(azi.dopuri[k]!.fisiere[i]!);
     const x = inlocuieste(vechi, 'Z5.000', 'Z20.000');
     const la = x.text.split('\n'), m5 = la.lastIndexOf('M5');
     assert.ok(x.n >= 1);
-    assert.equal(f.text, [...la.slice(0, m5 + 1), 'G0 X-30.000 Y0.000', ...la.slice(m5 + 1)].join('\n'), `dopul ${k + 1}, fișierul ${i + 1}`);
+    assert.equal(textProgram(f), [...la.slice(0, m5 + 1), 'G0 X-30.000 Y0.000', ...la.slice(m5 + 1)].join('\n'), `dopul ${k + 1}, fișierul ${i + 1}`);
   }));
 });
 
@@ -161,14 +162,14 @@ test('poarta: cu Z-ul sigur nou și cu parcarea, verdictele de azi; o parcare co
         const r = await calculeazaExport(caz.doc, { ...p, zSigur: zs, parcare: q });
         assert.ok(r.ok);
         if (!r.ok) continue;
-        assert.deepEqual(verdict(r.fisiere[0]!.text), verdict(azi.fisiere[0]!.text), `${caz.id}: Z sigur ${zs}, parcarea ${q.x}, ${q.y}`);
+        assert.deepEqual(verdict(textProgram(r.fisiere[0]!)), verdict(textProgram(azi.fisiere[0]!)), `${caz.id}: Z sigur ${zs}, parcarea ${q.x}, ${q.y}`);
         judecate++;
       }
       // Martorul: parcarea prin mijlocul foii, cu freza coborâtă la 1 mm sub fața ei, e o rapidă prin material.
       const r = await calculeazaExport(caz.doc, { ...p, parcare: { x: L / 2, y: H / 2 } });
       if (!r.ok) continue;
-      const jos = r.fisiere[0]!.text.replace(/\nM5\nG0 X/, `\nM5\nG0 ${cuvantZ(-1, p, caz.doc.foi[0]!.stoc.grosime)}\nG0 X`);
-      assert.notEqual(jos, r.fisiere[0]!.text);
+      const jos = textProgram(r.fisiere[0]!).replace(/\nM5\nG0 X/, `\nM5\nG0 ${cuvantZ(-1, p, caz.doc.foi[0]!.stoc.grosime)}\nG0 X`);
+      assert.notEqual(jos, textProgram(r.fisiere[0]!));
       if (verdict(jos).some((v) => v.startsWith('[3]') || v.startsWith('[5]'))) martori++;
     }
   }
@@ -188,17 +189,17 @@ test('simularea: Z-ul sigur și parcarea nu schimbă nicio celulă tăiată', as
     const azi = await calculeazaExport(caz.doc, p);
     if (!azi.ok || azi.fisiere.length !== 1) continue;
     // Și fără freze în plus (de rest, fundul plat): niciun `T…` în afara comentariilor, deci nicio schimbare a frezei.
-    if (/\bT\d+/.test(azi.fisiere[0]!.text.replace(/\([^)]*\)/g, ''))) continue;
+    if (/\bT\d+/.test(textProgram(azi.fisiere[0]!).replace(/\([^)]*\)/g, ''))) continue;
     const { latime, inaltime, grosime } = caz.doc.foi[0]!.stoc;
     const grila = { x0: 0, y0: 0, latime, inaltime, celula: 1 };
     const scula = { tip: 'plata' as const, diametru: s.diametru };
-    const z0 = judeca(azi.fisiere[0]!.text, grila, scula, { div: 4 });
+    const z0 = judeca(textProgram(azi.fisiere[0]!), grila, scula, { div: 4 });
     assert.ok(z0.mutariTaiate > 0, `${caz.id}: nimic tăiat`);
     for (const [zs, q] of [[Z_SIGUR_MINIM, { x: latime / 2, y: inaltime / 2 }], [Z_SIGUR_MAXIM, { x: -50, y: inaltime + 50 }]] as const) {
       const r = await calculeazaExport(caz.doc, { ...p, zSigur: zs, parcare: q });
       assert.ok(r.ok);
       if (!r.ok) continue;
-      const z = judeca(r.fisiere[0]!.text, grila, scula, { div: 4 });
+      const z = judeca(textProgram(r.fisiere[0]!), grila, scula, { div: 4 });
       assert.equal(z.mutariTaiate, z0.mutariTaiate, `${caz.id}: alte mutări tăiate`);
       assert.ok(z.z.every((v, i) => v === z0.z[i]), `${caz.id}, Z sigur ${zs}: altă suprafață tăiată`);
       assert.ok(z0.varf >= -grosime - 1e-9);
@@ -217,11 +218,11 @@ test('senderul încarcă programul, iar emulatorul GRBL îl rulează și se opre
     assert.ok(r.ok);
     if (!r.ok) continue;
     const f = r.fisiere[0]!;
-    const inc = await incarcaProgram(new TextEncoder().encode(f.text), { sursa: 'export' });
+    const inc = await incarcaProgram(new TextEncoder().encode(textProgram(f)), { sursa: 'export' });
     assert.ok(inc.ok, inc.ok ? '' : `${inc.cod} pe linia ${inc.linie}`);
     if (!inc.ok) continue;
     assert.deepEqual(montajDeclarat(inc.program), { origine: p.origine, z0: p.z0 });
-    const l = f.text.slice(0, -1).split('\n');
+    const l = textProgram(f).slice(0, -1).split('\n');
     const e = new EmulatorGrbl();
     const flux = ruleazaFlux(l, e, { pasMs: 5 });
     assert.equal(flux.blocat, false);

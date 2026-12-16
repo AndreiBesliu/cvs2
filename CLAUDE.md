@@ -3214,6 +3214,163 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 16.12.2026, la prânz (unirile 274–276 din cloud): **Ctrl+D cu cotele (10.4↑z-15), Setări › Mașina mea întreagă
+  (28.9↑b-2) și urechile pe orice gol al feliei (21.C↑l…l-4), unite în `main`** (sesiunea principală). **274**
+  (`4c51b5b0`, linia cotelor, ADR 0333 întrebarea 2, a): duplicarea mutată într-o bucată adusă la cerere, apoi copiază și
+  cotele; cu ea, ADR 0333 e încheiat, iar linia cotelor se oprește. **275** (`4135fdab`, linia exportului, ADR 0295):
+  secțiunea „Mașina mea” din Setări, întreagă (+1,2 kB; +19 B în pornire, numele bucății în lista de preîncărcare,
+  acceptate); pe test, proba de fum bună. **276** (linia 3D, `wip/3d`, `39c98196`; ADR 0394, întrebarea 8, b; **mișcă
+  mașina**): golurile tăiate prin foaie primesc urechi pe normala mediată, unde ating o insulă; urechile golului ocrotite
+  ca cele de afară, cu inelul care ține golul ca insulă a urechii (`src/cam/insuleUrechi.ts`, pur, cu probele pe hârtie);
+  contururile cu mai multe profile numărate o dată. **Trei recenzii independente** (recenzenți separați, limita contului
+  API refuză `agent.yml`; ~740k, ~729k și ~653k tokeni): prima, cilindrul unei urechi a golului netăiat pe o insulă de
+  dincolo de un inel subțire (+0,185 mm pe vecin) și zece otrăvuri fără ancoră (21.C↑l-2); a doua, profilele dublate
+  numărate de două ori (urechea golului tăiată în gol, puntea de 2 mm la 1 mm) și o condiție scoasă greșit (21.C↑l-3); a
+  treia, o probă care nu atingea paza ei și modulul nou de ~30 de ori mai lent pe piese cu multe goluri (21.C↑l-4: 144
+  de goluri, 0,41 s în loc de 9,4 s). Două limite mai vechi, scrise în ADR (un element cu profil exterior și interior pe
+  același contur; un alt element cu exact geometria golului), cu lemn în plus, nu tăiat în piesă. Otrăvurile: `21.C-l`
+  12 / 12, `21.C-l2` 9 / 9, `21.C-l3` 3 / 3, plus martorii. **La owner:** proba în aer (golurile cu urechi, un inel cu o
+  insulă în gol); plafonul pornirii (124,2 / 125 kB cu ușa și cu Atelierul).
+- 16.12.2026, dimineața (unirile 270–273 din cloud; răspunsurile owner-ului la patru întrebări): **plafonul total 1 400
+  kB (ADR 0149), urechi pe orice gol al feliei (ADR 0394, întrebarea 8, b), Setări › Mașina mea întreagă, Ctrl+D cu
+  cotele**. La formular, owner-ul a ales „Ridic la 1 400 kB (Recomandat)”, „Secțiunea întreagă”, „Urechi pe orice gol”
+  și „Da, mutând acțiunea (Recomandat)”. **Plafonul:** totalul era 1 197,4 / 1 200 kB; acum 1 400, totul rămâne în
+  precache, pornirea rămâne 125 kB (`wip/3.Bj-plafon`, unirea 273, `908ece2e`; completul 49725693770 verde). Mutarea a
+  patru funcții la prima folosire (imprimanta ~66 kB, trasarea ~39, modelele ~28, extensiile ~20) a rămas scrisă în ADR
+  ca alternativă. **Mașina mea:** linia exportului face 28.9↑b întreagă (+1,2 kB). **Ctrl+D:** linia cotelor mută întâi
+  duplicarea într-o bucată adusă la cerere, apoi copiază și cotele (ADR 0333, întrebarea 2, a). **Urechile pe gol:**
+  felia 21.C↑l, pe linia 3D (`wip/3d`, `a769a352`): golul dintre insulele unei felii primește urechi în dreptul
+  urechilor insulelor din el (altfel la distanțe egale pe drumul dinăuntru), ocrotite de degroșare și finisare, cu
+  culoarul prin gol; o cupolă din golul unui inel nu mai cade (probat cu judecata independentă a simulatorului din
+  oracole); costul, ca la urechile de afară: umărul discului pe piesă lângă gol. Otrăvurile 12 / 12. **Mișcă mașina:**
+  recenzie independentă înaintea unirii, proba owner-ului în aer. **Limita contului API** refuză iar `agent.yml`
+  („regain access on 2027-01-01”): recenzia o face un recenzent separat, pornit de sesiunea principală. Înainte,
+  **unirile 270–272** (linia cotelor, ADR 0333): „Leagă din nou” pe o cotă dezlegată (10.4↑z-12, `143504b7`), cotele
+  mutate odată cu forma pe altă foaie (z-13, `c3a7f0f7`), sfatul uneltei Cote mai scurt (z-14, `0abfa33f`; completul pe
+  `main` a căzut doar la un 403 al `packages.microsoft.com` la instalarea lui Edge, reluat verde); toate pe test,
+  probele de fum bune.
+- 15.12.2026, noaptea (unirile 264–269 din cloud): **urechea feliei tăiată la golul dintre insule (21.C↑j…j-3), cotele
+  conducătoare pe unghi și pe lungime (10.4↑z-9, z-10), „Fă relief din model” exact (20.1↑k-2…k-4, documentul v47), proba
+  pieselor desprinse pe felie (21.C↑k), „Mașina mea” (28.9↑a, c) și cifra vie a cotei (10.4↑z-11), unite în `main`; linia
+  „3D”, pornită** (sesiunea principală). La „vreau sa unim toate 3 liniile de lucru intr-una singura pe un worktree al tau,
+  care sa se ocupe de tot ce este 3d.” al owner-ului, cu „Relief, modele, frezele întregi” și „Eu, într-un worktree
+  (Recomandat)”: relieful, „3D din modele” și frezele întregi sunt o singură linie, lucrată de sesiunea principală pe
+  `wip/3d` (nota `docs/linii/3d.md`); sesiunile celor trei, arhivate după predări. Înainte, la „Fă relief din model”: „Exact,
+  cu câmp nou (v47)”. **264** (frezele, PR-ul #221) și **265** (cota pe unghi), în `7bb76370`, pe test, proba de fum bună.
+  **266** (linia 3D): documentul v47 (`conservativ` pe stratul făcut din model: dalele în sus, citirea pe celulă, amestecul
+  refuzat cu motiv); recenzia independentă, ca agent separat (limita API): un lucru important, reparat în k-3. **Prima unire
+  266 căzuse la 31 de probe care țineau schema pe 46** (otrava „mai nouă” urca prin lanț la 47, iar intervalele se opreau la
+  46): reparate în k-4, după suita unitară întreagă (13 148 / 0), cum cere regula schemei noi. 21.C↑k: exportul spune cupola
+  din golul unui inel, la orice rază; „Pune urechile unde țin” e oferit, dar nu repară (ADR 0394, întrebarea 8, la owner).
+  **267** (cotele z-10), **268** (exportul, PR-ul #224; 28.9↑b, Setări › Mașina mea, +1,2 kB, parcată până la decizia pe
+  plafon), **269** (cotele z-11; ADR 0333 propus). Porțile: completul stivei 266–268 (49653360135) și al lui 269
+  (49657233279), verzi: unit 13 163 (13 151 trecute, 12 sărite pe Linux, 0 căzute), e2e, emulatoarele și paginile. Pe test: `e6416a41`, proba de fum bună. Pornirea cu ușa
+  și cu Atelierul 124,4 / 125, **totalul 1 197,0 / 1 200 kB: mai sunt ~3 kB**. **Un câmp nou al documentului ia v48.** La
+  owner: plafonul total (cu 28.9↑b a, b sau c), ADR 0394 întrebarea 8, ADR 0333 întrebările 1–3.
+- 15.12.2026, seara (unirea 263 din cloud): **cotele de poziție (10.4↑y, ADR 0331 §4) pe documentul v46, unite în `main` și
+  publicate pe test** (sesiunea principală, `0257660f`, completul ramurii de unire 49605595719 verde). X sau Y ale unui punct
+  față de originea foii sau de un zero ales, „Cotează găurile”, DIMENSION ordinate în DXF; migrarea v45 → v46 refuză un v45
+  cu o cotă `pozitie` (constatarea 1 a recenziei independente); recenzia (cota care dispărea la zoom mic, zero-ul pe altă
+  foaie, Shift + clic, cotele duplicate, semnul în DXF, regula `cam-fara-cote`) reparată în `9ada3b79`, iar trecerea pe v46
+  citită de sesiunea principală. Pe test: `0257660f`, proba de fum bună. **Un câmp nou al documentului ia v47.** Pornirea
+  cu ușa și cu Atelierul e la 124,5 / 125 kB, totalul ~1 189 / 1 200: amândouă plafoanele sunt aproape pline. Linia cotelor
+  pornește 10.4↑α (cota conducătoare pe unghi, fără schemă), cu recomandarea ei.
+- 15.12.2026, seara (unirile 259–262 din cloud): **podeaua reliefului la planul zero (19.1↑l…l-4, documentul v45),
+  otrăvurile rămase în urmă ale reliefului (18.1↑k), modelele 3D din formatele vechi (20.1↑i-1…3) și otrăvurile VOID din
+  `20.1f-2`, unite în `main`** (sesiunea principală). **Unirea 259** (linia reliefului, PR-ul `AndreiBesliu/cvs2#202`,
+  `09c53daa`, arborele lui `ab28c22c` plus registrul): `podea: 'plan-zero'` pe finisare și degroșare, niciodată sub adâncimea
+  operației; **documentul e acum v45**; recenzia lui #202 reparată în l-3, iar unirea cu zonele și cu felia, citită de
+  sesiunea principală. **Unirea 260** (PR-ul `#222`, `458cec45`): 45 de ancore VOID, 38 mutate și prinse, 7 scoase cu motiv,
+  nicio scăpare. **Unirea 261** (linia modelelor, `e3bfc451`, completul ramurii de unire 49592016307 verde): cititoarele 3DS,
+  VRML 2.0 (și `.wrz`) și DXF 3D, în workerul modelului, cu corpusurile Python; totalul +3,6 kB (~1 189 / 1 200). **Unirea
+  262** (`80145711`): Y06, Y16 și Y18 din `20.1f-2.py`, mutate. Apoi registrul otrăvurilor reliefului (`6e528edc`, PR-ul
+  `#223`). Pe test: `e3bfc451`, proba de fum bună. **Un câmp nou al documentului ia v46 (cotele de poziție).** Varianta b a
+  frezelor (21.C↑j, PR-ul `#221`): prima recenzie independentă (o probă care se compara cu codul verificat) și a doua (două
+  contraexemple construite la garanția „niciodată peste”, fără urmări pe o placă tăiată prin `job.ts`), trimise liniei;
+  unirea după reparații.
+- 15.12.2026, după-amiaza (unirile 257–258 din cloud): **măsura reliefului pe felie (21.C↑c-5) și zonele modelelor 3D pe
+  documentul v44 (20.1↑f, #187), unite în `main` și publicate pe test** (sesiunea principală). **Unirea 257** (linia
+  frezelor, PR-ul `AndreiBesliu/cvs2#220`, `1ea91483`, arborele lui `f0906134` plus registrul): pe o felie, panoul
+  „Suprafața, volumul și greutatea” măsoară fereastra feliei (aceeași `fereastraFelie` ca lucrarea); fără felie, aceleași
+  numere, octet cu octet. **Unirea 258** (linia modelelor, `a4894d12`, completul ramurii de unire 49552153496 verde):
+  **documentul e acum v44** (migrarea v43 → v44 doar pe număr, un v43 cu `zona` refuzat; oracolul documentului, corpusul de
+  aur, cu rândul v44 pe `fc25ec1`). Peste recenzia zonelor (#187) și reparația ei (20.1↑f-7), unirile lui `main` de la linie:
+  golul zonei citit din câmpul întreg, nu din fereastra feliei; lemnul urechilor (21.C↑i) măsurat pe liniile tăiate la zonă,
+  cu `fara` tăiat la aceleași bucăți. Pe test: `a4894d12`, proba de fum bună. **Un câmp nou al documentului ia de acum v45
+  (podeaua reliefului, #202), apoi v46 (cotele de poziție).** Linia modelelor pornește cititoarele formatelor vechi (3DS,
+  VRML, DXF 3D), cu recomandarea ei și cu bugetul de mărime: totalul e 1 179,2 / 1 200 kB.
+- 15.12.2026, după-amiaza (unirile 255–256 din cloud; decizia owner-ului): **urechea tăiată la golul dintre insule
+  (21.C↑i, varianta b), pornită** („Fă și varianta b”, în sesiunea principală, la întrebarea „Faci și urechea tăiată la
+  golul dintre insule?”). O face linia frezelor, după 21.C↑c-5 (măsura reliefului pe felie, în lucru). **Mișcă mașina:**
+  ADR 0394 la zi și oracolul întâi, martorul fără urechi la gol octet cu octet, recenzie independentă înaintea unirii,
+  proba pe mașină (întâi în aer) a owner-ului. Fără schemă nouă (v44 zonele, v45 relieful, v46 cotele). Înainte: **unirea
+  255** (lista de otrăvuri `test/otravuri/4.A.py` a reliefului, PR-ul `AndreiBesliu/cvs2#218`, `1d4bf9f6`, doar probe) și
+  **unirea 256** (21.C↑i, varianta a: lemnul urechilor feliei pe alte insule, spus la export, cu programul octet cu octet;
+  PR-ul `#219`, `96e6b866`, arborele lui `4068bab57`, completul 49531188618 verde; totalul 1 178,9 / 1 200 kB, pornirea
+  neschimbată). Recenzia independentă a cotelor de poziție (10.4↑y, cu un agent din sesiunea principală, limita contului
+  API fiind atinsă): două constatări importante (compatibilitatea cu v46, cota care dispărea la zoom mic) și șase
+  mărunțișuri, reparate de linie în `9ada3b79` (porțile verzi); felia intră pe v46, după zone (v44) și podeaua reliefului
+  (v45). Zonele (#187) pe v44 își aduc `main`: ciocnire cu 21.C↑i în `src/cam/reliefFinisare.ts` (lemnul se măsoară pe
+  liniile tăiate la zonă).
+- 15.12.2026, la prânz (unirile 253–254 din cloud): **lotul frezelor #171 (documentul v43: modelul din felii, cu urechile,
+  culoarul și laserul pe felii; ocolirea mandrinei; ADR 0393, 0394, 0395), unit în `main`** (sesiunea principală,
+  `unire-1215e`, `2adebe01`, din `31ba5bb4`). Linia frezelor, `d3f0d16fe`, PR-ul #171 închis. Trei runde de recenzie cu
+  recenzenți separați (API-ul la limită): lotul (trei lucruri importante: urechea fixă la 8 mm, prea multe urechi pe o buclă
+  mică, culoarul peste alte insule), reparațiile (unul important: culoarul peste insula proprie, într-o concavitate
+  îngustă), reparațiile acelora (nimic important); ultimele trei diferențe (toleranța culoarului, banda din frezele
+  finisării, ocolirea pe blocurile reliefului, 21.D↑b-4), citite de sesiunea principală. Ciocnirile, doar în DEVLOG și într-o
+  traducere. Porțile: completul liniei 49509009541 și al unirii 49516792188, verzi; pornirea 117,2 kB (cu ușa și cu Atelierul
+  124,2 / 125), totalul 1 177,4 / 1 200. Pe test din 15.12, ~11:10, proba de fum bună. **254** (`f2b758ad`): otrava B08 din
+  `4.A.py`, mutată pe codul lui h-18 (PR-ul #217), și nota din ADR 0395 §7 (programul ocolit iese desfăcut). **Cu v43 în
+  `main`:** zonele trec pe v44, podeaua reliefului urmează pe v45, cotele pornesc §4 pe v46. **La owner:** urechea feliei
+  tăiată la golul dintre insule (felia 21.C↑i, varianta b, recomandată de linie; mișcă mașina, ~1–1½ zile); între timp linia
+  face varianta a (avertismentul cu lemnul rămas, programul octet cu octet).
+- 15.12.2026, dimineața (unirile 250–252 din cloud): **relieful #193 (blocurile de tăieri în IR și programul compact,
+  18.1↑h-11…h-16; timpul traseului, h-18), frezele #192 (valorile pe material pe fiecare foaie, 16.A↑g-4; „Dă-i T1” pe
+  turații, g-5) și proba măsurii reliefului (19.1↑j-4), unite în `main`** (sesiunea principală). **250** (`dbeebd60`, în
+  `79adb184`, același arbore ca cel probat, completul 49481572565): recenzia reparației h-18, făcută de un recenzent
+  separat (API-ul la limită), corectă; un mărunțiș (otrava B08 din `4.A.py`, VOID), al liniei. **251** (`92333eb8e`, în
+  `42f26043`, completul 49491990776), unită înaintea lotului frezelor, care are de reparat ce a găsit recenzia. **252**
+  (`b35bc1cf`, în `4b7c4247`, completul 49499280013): proba `relief.masura.spec.ts:68`, căzută în completul lotului și o
+  dată din 8 pe `main`, reparată în panou (valorile de dinainte, estompate, cât se calculează). Toate pe test, ultima din
+  15.12 (`4b7c4247`), proba de fum bună. **Numerele schemei, după regula „felia gata prima ia numărul mai mic”:** v43
+  frezele (lotul #171), v44 zonele (#187), v45 podeaua reliefului (#202), v46 și v47 cotele (§4 și adnotările). **Recenziile
+  de azi (recenzenți separați, ~600–700 de mii de tokeni fiecare):** lotul frezelor, un lucru important (culoarul urechii
+  peste insula proprie, într-o concavitate îngustă), reparat, iar reparația recenzată din nou, fără nimic important; zonele,
+  un lucru important (rolul personalizat ștergea zona piesei), reparat, citit de sesiunea principală; podeaua reliefului,
+  rotunjirea etichetei și fără câmpul nou (G-code-ul documentelor vechi), reparată în 19.1↑l-3. **La owner:** o etichetă mai
+  scurtă a degroșării reliefului (se taie în comentariul G-code-ului pe orice document, deci schimbarea ar atinge toate
+  programele cu degroșare); „Mașina mea”; ocolirea din Insule; Clasicul.
+- 15.12.2026, după miezul nopții (a două sute patruzeci și noua unire din cloud): **cardurile verificării în Atelier
+  (28.1↑s), comutatorul „Ghidaje” (28.1↑t) și zoomul din Insule (28.1↑u), unite în `main`** (sesiunea principală,
+  `unire-1215a`, din `2d3d3f52`). Linia aranjamentelor, ramura `wip/28.1e-zoom`, `dd6e1d44` (ADR 0250; Ghidaje și
+  Insule la „Da la amândouă” al owner-ului, 14.12 seara), unită în `b1dc8904`, fără nicio ciocnire. Primul complet al
+  lotului (49398076189) căzuse la `regiuniF6.test.ts`, care ținea Insulele fără regiunea `panza` (doar proba); linia a
+  adus apoi `main` și reparația anvelopei pe normală din 248. Porțile: completul liniei 49419564600 și al unirii
+  49425981519, verzi; otrăvurile s 4 / 5 (S05 practic echivalentă), t 6 / 6, u 7 / 7. Pornirea 117,0 kB (cu ușa și cu
+  Atelierul 124,0 / 125), totalul 1 155,3 / 1 200. Unirile 247–248 sunt pe test din 15.12, ~00:15 (`2d3d3f52`), proba de
+  fum bună. **La owner:** foaia potrivită din Insule nu ocolește insula zoomului (ca în Atelier; ocolirea e o linie,
+  `ocolit: true`); „Mașina mea” (linia exportului); Clasicul.
+- 14.12.2026, noaptea (unirile 239–248 din cloud): **Nodurile și Transformarea în Atelier (28.1↑m, n), plățile în
+  Venituri (29.A↑f-9), notele cotelor ca trăsături (10.4↑z-8), a doua înclinare și a doua aplecare din Easy 3Draw
+  (3.Cg-7, 3.Cg-8; ADR 0410, 0411; Easy 3Draw 18.81.0), anvelopa „Pe normală” (10.6↑d, ADR 0185), STL-ul mare pe benzi
+  (20.1↑j) și ascunsul pe benzi (20.1↑j-2), fișele de lucru ale exportului (28.8↑y, z; ADR 0293) și zona „mesaj” pentru
+  tăiere, conversie, reparațiile verificării și refuzurile Cotelor (28.1↑o–r), unite în `main`**, într-o stivă (sesiunea
+  principală, `unire-1214l` … `v`). **239–241** (`36d52946`, `629736b5`, `9d099b0f`), aduse cu `main` (registrul din
+  14.12 seara) în `43aaf277`; completul 49380295629, verde; pe test din 14.12, ~21:35, proba de fum bună (serverul lui
+  29.A↑f-9, întâi: `stripeWebhook`, regulile `stripePlati`, indexurile). **242** (3.Cg-7, `c5c9a3ef`) în `adc96637`,
+  **243** (10.6↑d, `cbba1972`) în `f7d89133`, **244** (20.1↑j, `5bf895e07`) în `6fafb527`, **245** (28.8↑y, z,
+  `12490983`) în `58264e95`, **246** (3.Cg-8, `644c8272`) în `51a021e4`: completele 49386388317 (242), 49390334792 (243)
+  și 49401377059 (246, peste 244 și 245), verzi; pe test din 14.12, ~22:55 (`51a021e4`), proba de fum bună. **247**
+  (20.1↑j-2, `79ff90bbe`) în `63b324fa` și **248** (28.1↑o–r, `ab35222e`) în `93d02995`: completul 49412329808 a căzut
+  la o singură probă, a anvelopei pe normală (10.6↑d, unirea 243), care citea rezultatul în starea panoului, iar 28.1↑p
+  îl mută în zona mesajelor: fiecare felie trecuse singură. Reparată pe unire, doar proba (`rezultat`, ca celelalte
+  probe ale conversiei din 28.1↑p); `conversie.spec.ts`, 6 / 6 local, în Edge; completul din nou. Ciocnirile, doar în DEVLOG și în traducerile roadmap-ului (ambele părți, în ordinea cheilor). PR-urile `#205`,
+  `#212`, `#213`, `#214` închise. 28.1↑s–u (cardurile verificării, Ghidaje, zoomul din Insule) au căzut întâi la
+  `regiuniF6.test.ts` (proba ținea Insulele fără regiunea `panza`): reparată de linie, completul din nou. **La owner,
+  din liniile de azi:** „Mașina mea” (linia exportului propune ca fereastra exportului să-și țină alegerile: originea,
+  Z0, postul, unitățile, supracursa, Z-ul sigur, parcarea, `$$`-ul lipit; ADR-ul întâi); foaia potrivită din Insule nu
+  ocolește insula zoomului (ca în Atelier; ocolită, foaia ar ieși cu ~15 % mai mică în prima vedere).
 - 14.12.2026, seara: **„Da la amândouă”** (owner-ul, la recomandările liniei aranjamentelor, ADR 0250): un comutator
   „Ghidaje”, lângă Lipire și Grilă, care ascunde ghidajele doar pe ecran (ținut în browser, pe proiect, ca foaia activă;
   documentul și programul neatinse); în Insule, aceleași trei butoane de zoom ca în Atelier (−, +, „Arată toată foaia”),

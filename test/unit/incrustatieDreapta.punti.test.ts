@@ -13,6 +13,7 @@ import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { functieTaiere, mutariPeScule } from '../oracles/incrustatieDreapta.ts';
 import type { SculaOracol } from '../oracles/simulare.ts';
 import { zMinim } from './ajutor-incrustatie.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
@@ -95,7 +96,7 @@ test('punțile alese (2 pe buclă, late de 6 mm, groase de 1,5 mm): exact atâte
   assert.ok(r.ok, r.ok ? '' : r.motiv);
   assert.ok(r.avertismente.includes('dopul i/a: e decupat cu 2 punți pe buclă, late de 6 mm și groase de 1.5 mm; taie-le și curăță-le la nivelul pereților înainte de lipire'),
     r.avertismente.join(' | '));
-  const program = r.dopuri[0]!.program.text;
+  const program = textProgram(r.dopuri[0]!.program);
   // Placa de 5: vârful punților la 5 − 1,5 = 3,5 mm de față. Lățimea se citește chiar deasupra fundului (la −4,99), unde taie
   // doar trecerea de la −5 (un flanc peste un colț se taie în bucăți, iar cea de jos ar tăia și mai sus): 2 bucăți de
   // 12 + 2 · 6 − 6 = 18 mm (cu punțile de 4 mm, palierul 10, ar fi 14). Deasupra vârfului (la −3,25), nimic.
@@ -108,9 +109,9 @@ test('punțile alese (2 pe buclă, late de 6 mm, groase de 1,5 mm): exact atâte
   assert.equal(puntiLa(program, -3.75).length, 2);
   const implicit = await exporta(document(undefined));
   assert.ok(implicit.ok, implicit.ok ? '' : implicit.motiv);
-  assert.deepEqual(puntiLa(implicit.dopuri[0]!.program.text, -3.75), []);
+  assert.deepEqual(puntiLa(textProgram(implicit.dopuri[0]!.program), -3.75), []);
   // Implicitele: 4 punți de 4 mm, palierul 10, flancul 5: bucățile de 14 mm.
-  const patru = puntiLa(implicit.dopuri[0]!.program.text, -4.99);
+  const patru = puntiLa(textProgram(implicit.dopuri[0]!.program), -4.99);
   assert.equal(patru.length, 4, patru.map((b) => b.toFixed(2)).join(', '));
   for (const b of patru) assert.ok(Math.abs(b - bucataPeHartie(4, 4)) <= 0.15, `o punte implicită de ${b.toFixed(2)} mm, pe hârtie ${bucataPeHartie(4, 4).toFixed(2)}`);
 });
@@ -119,7 +120,7 @@ test('punțile cu un câmp necunoscut trec; aceleași valori ca implicitele dau 
   const fara = await exporta(document(undefined));
   const cu = await exporta(document({ numar: 4, latime: 4, grosime: 1, nota: 'x' }));
   assert.ok(fara.ok && cu.ok);
-  assert.equal(cu.dopuri[0]!.program.text, fara.dopuri[0]!.program.text);
+  assert.equal(textProgram(cu.dopuri[0]!.program), textProgram(fara.dopuri[0]!.program));
 });
 
 test('punțile cel puțin cât placa dopului: refuzul lucrării, cu motivul (ca la urechile unei operații)', async () => {
@@ -142,7 +143,7 @@ test('o buclă pe care nu încape nicio punte (lățimea plus freza peste lungim
 test('supracursa 0,5 (ADR 0176): decuparea trece cu ea sub placa de 5 (−5,5), punțile rămân groase de 1,5 de la fața de jos', async () => {
   const r = await exporta(document({ numar: 2, latime: 6, grosime: 1.5 }), 0.5);
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  const program = r.dopuri[0]!.program.text;
+  const program = textProgram(r.dopuri[0]!.program);
   assert.equal(zMinim(program), -5.5, 'fundul decupării: placa de 5 plus supracursa 0,5');
   // Vârful punților, tot la 5 − 1,5 = 3,5 de față (ADR 0028 §2), nu la 5,5 − 1,5 = 4: chiar sub el rămân cele 2 punți, chiar
   // deasupra lui nimic.
@@ -155,17 +156,17 @@ test('supracursa 0,5 (ADR 0176): decuparea trece cu ea sub placa de 5 (−5,5), 
   // Controlul: fără supracursă, decuparea se oprește la fața de jos a plăcii, iar vârful punților e același.
   const fara = await exporta(document({ numar: 2, latime: 6, grosime: 1.5 }));
   assert.ok(fara.ok, fara.ok ? '' : fara.motiv);
-  assert.equal(zMinim(fara.dopuri[0]!.program.text), -5);
-  assert.equal(puntiLa(fara.dopuri[0]!.program.text, -3.51).length, 2);
-  assert.deepEqual(puntiLa(fara.dopuri[0]!.program.text, -3.49), []);
+  assert.equal(zMinim(textProgram(fara.dopuri[0]!.program)), -5);
+  assert.equal(puntiLa(textProgram(fara.dopuri[0]!.program), -3.51).length, 2);
+  assert.deepEqual(puntiLa(textProgram(fara.dopuri[0]!.program), -3.49), []);
   // Locașul (buzunarul de 3, nu prin foaie) nu se schimbă cu supracursa.
-  assert.equal(r.program.text, fara.program.text);
+  assert.equal(textProgram(r.program), textProgram(fara.program));
 });
 
 test('pe dopul ridicat, punțile nu schimbă nimic (dopul n-are punți)', async () => {
   const fara = await exporta(document(undefined, 'ridicat'));
   const cu = await exporta(document({ numar: 2, latime: 6, grosime: 1.5 }, 'ridicat'));
   assert.ok(fara.ok && cu.ok);
-  assert.equal(cu.dopuri[0]!.program.text, fara.dopuri[0]!.program.text);
+  assert.equal(textProgram(cu.dopuri[0]!.program), textProgram(fara.dopuri[0]!.program));
   assert.deepEqual(cu.avertismente, fara.avertismente);
 });

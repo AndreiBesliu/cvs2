@@ -14,7 +14,7 @@ import { CampText } from '../ui/CampText.tsx';
 import type { CotaPanou } from '../ui/coteVedere.ts';
 import { textNumar } from '../ui/numar.ts';
 
-const FELURI = new Set(['orizontala', 'verticala', 'aliniata', 'raza', 'diametru', 'unghi', 'lungime']);
+const FELURI = new Set(['orizontala', 'verticala', 'aliniata', 'raza', 'diametru', 'unghi', 'lungime', 'pozitie']);
 type FelTol = 'fara' | 'simetrica' | 'abateri';
 /** Toleranța pusă la alegerea felului, pe o cotă fără ea: ±0,1 (mm sau grade). */
 const TOLERANTA_IMPLICITA = 0.1;
@@ -94,6 +94,10 @@ export function PanouCota({ cota, doarCitire, virgula }: { readonly cota: CotaPa
             <span data-testid="cota-legatura" data-stare={cota.stare}>{legatura}</span>
             <button type="button" data-buton="cota-dezleaga" disabled={doarCitire || cota.stare === 'libera'} {...(oprit ? { title: oprit } : {})}
               onClick={() => { spune(cota.actiuni.dezleaga()); }}>{t('prop.cota.dezleaga')}</button>
+            {cota.stare === 'dezlegata' ? (
+              <button type="button" data-buton="cota-leaga" disabled={doarCitire} {...(oprit ? { title: oprit } : {})}
+                onClick={() => { spune(cota.actiuni.leaga()); }}>{t('prop.cota.leaga')}</button>
+            ) : null}
           </span>
         ))}
         {rand(t('prop.cota.textul'), <CampText key={`${cota.id}/text`} eticheta={t('prop.cota.textul')} camp="cota-text" valoare={cota.text}

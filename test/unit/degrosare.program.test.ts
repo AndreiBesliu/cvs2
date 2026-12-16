@@ -11,6 +11,7 @@
  * - originea în centrul foii (28.8↑o): G-code-ul, citit din centru, e cel din colț mutat cu jumătatea foii și trece oracolul.
  */
 import { test } from 'node:test';
+import { desfaMiscari } from '../../src/ir/blocuri.ts';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
@@ -23,6 +24,7 @@ import type { Miscare, Program } from '../../src/ir/ir.ts';
 import {
   coborariRepeziO, IndexO, judecaDegrosarea, materialSecventaO, pasiDinGcodeO, triunghiuriModel, type FrezaO, type PasO,
 } from '../oracles/relief3d.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 type Liber = Record<string, unknown>;
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -59,7 +61,7 @@ const degrosare = (v: Liber = {}): Liber => op({
 
 function doc(amprenta: string, operatii: readonly Liber[]): Document {
   const d = {
-    schema: 42, rev: 0,
+    schema: 47, rev: 0,
     piese: [{
       id: 'p',
       radacina: {
@@ -85,7 +87,7 @@ const fel = (t: string): string => (/degroșarea reliefului/.test(t) ? 'D' : /fi
 function bloc(p: Program, re: RegExp): PasO[] {
   let x = 0, y = 0, z = p.zSigur, aici = false;
   const out: PasO[] = [];
-  for (const m of p.miscari) {
+  for (const m of desfaMiscari(p.miscari)) {
     if (m.tip === 'eticheta') { if (aici) break; aici = re.test(m.text); if (aici) out.push({ x, y, z: p.zSigur, rapida: true }); continue; }
     if (m.tip !== 'rapida' && m.tip !== 'taiere') continue;
     x = m.la.X ?? x; y = m.la.Y ?? y; z = m.la.Z ?? z;
@@ -183,7 +185,7 @@ test('G-code-ul exportat (degroșarea, finisarea, profilul): nicio mutare nu cob
   const { amprenta, resurse } = await strat(calota(), 40, 40);
   const e = await calculeazaExportul(doc(amprenta, [op({}), degrosare(), finisare()]), { origine: 'stanga-jos', z0: 'sus' }, resurse);
   if (!e.ok) assert.fail(e.motiv);
-  const text = e.fisiere.map((f) => f.text).join('\n');
+  const text = e.fisiere.map((f) => textProgram(f)).join('\n');
   assert.match(text, /degro[sș]area reliefului/);
   assert.match(text, /finisarea reliefului/);
   // Coordonatele G-code-ului au 3 zecimale: o coborâre poate crește cu cel mult 0,001 mm din rotunjire.
@@ -243,10 +245,10 @@ test('originea în centrul foii (28.8↑o): G-code-ul degroșării, citit din ce
   const p = { origine: 'stanga-jos', z0: 'sus' } as const;
   const [ec, ej] = [await calculeazaExportul(d, { ...p, origine: 'centru' }, resurse), await calculeazaExportul(d, p, resurse)];
   if (!ec.ok || !ej.ok) assert.fail(`${ec.ok ? '' : ec.motiv} ${ej.ok ? '' : ej.motiv}`);
-  const tc = ec.fisiere[0]!.text, tj = ej.fisiere[0]!.text;
+  const tc = textProgram(ec.fisiere[0]!), tj = textProgram(ej.fisiere[0]!);
   assert.match(tc, /origine centru/);
   const c = dinGcode(tc, 100, 75), j = dinGcode(tj, 0, 0);
-  const poz = (q: Program): number[][] => q.miscari.flatMap((m) => (m.tip === 'rapida' || m.tip === 'taiere' ? [[m.la.X ?? NaN, m.la.Y ?? NaN, m.la.Z ?? NaN]] : []));
+  const poz = (q: Program): number[][] => desfaMiscari(q.miscari).flatMap((m) => (m.tip === 'rapida' || m.tip === 'taiere' ? [[m.la.X ?? NaN, m.la.Y ?? NaN, m.la.Z ?? NaN]] : []));
   const pc = poz(c), pj = poz(j);
   assert.equal(pc.length, pj.length);
   pc.forEach((q, i) => q.forEach((x, k) => {

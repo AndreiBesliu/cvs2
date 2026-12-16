@@ -179,8 +179,9 @@ zooms the canvas, as anywhere on it.
 
 **Move to another sheet.** The chosen parts go to another sheet from the canvas [right-click menu](#meniu): **Move to** and the
 sheet's name, or **Move to a new sheet**. Or drag a part's row from the list onto another sheet (if it is in the selection, the
-whole selection goes). Each part keeps its place and rotation; if it goes past the new sheet, the usual warning shows. The
-active sheet stays the same.
+whole selection goes). Each part keeps its place and rotation; if it goes past the new sheet, the usual warning shows. Dimensions with
+all their ends on the moved parts go with them, still linked; a dimension to a part left behind stays on the old sheet,
+unlinked. The active sheet stays the same.
 
 **Arrange on sheets.** **Arrange on sheets…** (from the canvas right-click menu or from the sheet menu) opens the
 arranging window. You choose what is arranged (the chosen parts or all on the sheet), the starting corner (top left by
@@ -517,7 +518,7 @@ The rectangle also works with the Transform tool, outside the handles.
 
 - **Move selection**: drag the shape on the canvas (it snaps, if Snap is on), or press the arrow keys: 1 mm, with Shift
   10 mm, with Alt 0.1 mm.
-- **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected.
+- **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected. Dimensions with every end on the duplicated parts are copied too, linked to the copy; Ctrl+Z removes them with it.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
   After each change, its name (for example "Add rectangle") shows for a few seconds at the bottom middle of the canvas,
@@ -1100,16 +1101,18 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 
 ## 3D model
 %% capitol: model3d
+%% acopera: document.taie-felii
 
-A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ** or **3MF**) becomes a 3D shape of the part, seen from above. On
+A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ**, **3MF**, **3DS**, **VRML** 2.0 or **3D DXF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
 It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing), as for a
 relief, or finishing only.
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
-**How to open one:** from “Import…”, choose an `.stl`, `.obj` or `.3mf` file. The **3D model** window has, on the left:
-- **File unit**: mm (default), inch, cm or m. STL and OBJ files do not state their unit: choose it from the program that
+**How to open one:** from “Import…”, choose an `.stl`, `.obj`, `.3mf`, `.3ds` or `.wrl` (also `.wrz`, compressed) file. A `.dxf` opens as vectors first; if it has 3D faces (`3DFACE`, polyface
+or mesh polylines), the vectors window has **Open as a 3D model**, and the unit comes from the file, if it writes one. The **3D model** window has, on the left:
+- **File unit**: mm (default), inch, cm or m. STL, OBJ and 3DS files do not state their unit, and VRML says metres but is often written in millimetres: choose it from the program that
   wrote the file. The choice is kept until you reload the page. A 3MF writes its unit: the model is read in mm, and the
   choice is turned off;
 - **Top face**: which side of the model ends up on top (Top, Bottom, Front, Back, Left, Right), with **Rotate 90°** about
@@ -1120,7 +1123,7 @@ with its top at the stock face, unless you write the zero plane. Their rows in t
   leaves on a 30° slope (never less than the model).
 
 On the right, the model seen from above, shaded; below, the triangles (and how many were removed, with no area or broken
-numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF), the placed size and the field (the
+numbers), what was skipped (the lines and points of an OBJ, the supports of a 3MF, the lights and cameras of a 3DS, the boxes, spheres and lines of a VRML), the placed size and the field (the
 cells). Only the geometry of an OBJ is read (faces with more than three vertices are split into triangles); from a 3MF,
 the objects of the build, with their components and moves, also those in other files of the archive (as Bambu Studio
 and OrcaSlicer write them). The format is recognised from the content, not only from the name: a 3MF saved as `.stl` is
@@ -1148,6 +1151,39 @@ height; then **3D model** remains.
 
 A part sent from **Easy 3Draw** (“Into the cvs2 drawing”, next to “Download STL”) comes as a `.cvd` mesh (in double
 precision, so that its bodies join well) and opens on **Vectors**, with no unit to choose; it can switch to **3D model** too.
+
+**Make a relief from the model.** With the model selected, in the **3D model** section, **Make a relief from the model**
+turns it, in the same place, into a relief on the same grid (the model's cell) with a single layer, **From the model**,
+made from the model's field (what the bit sees from above). The part's operations stay. From there you work as on any
+relief: new layers, operations on a layer, the analysis. What is lost: the 3D model (the top face, the rotation), which one
+undo step (Ctrl+Z) brings back. The mesh must be in the browser; without it, the button says it is missing. The relief's
+heights are stored in tiles, rounded by at most 1 / 131 068 of the tile's height range (under 0.0001 mm at 12 mm).
+
+**Cut into slices.** A 3D model or a relief taller than the board (or than the bit) is cut from glued slices. With the part
+selected, in the **3D model** or **Relief** section, **Cut into slices…** opens the window: **By thickness** (the sheet
+thickness by default; the last slice is what is left) or **By count** (equal slices, up to the top of the model), **Skin at
+the bottom** (0.5 mm by default) and, if you want, **Alignment holes** (two, with the dowel diameter, Ø6 by default). The
+window says how many slices come out and the thickness of each. **Cut into slices** makes, in one undo step, a new sheet
+per slice, after the current sheet, as thick as the slice and of the sheet's material, and on each a part at the same place
+(“Dome 1/3”, “Dome 2/3”…): the slice of the model, with its roughing and finishing (the zero plane at the bottom of the
+slice, the depth down to the skin), and **the slice outline**, cut through the sheet with tabs, last (the holes of the
+footprint inside, without tabs). The skin holds the slice while it is finished; the outline frees it. There are at most
+four tabs on each outline (on a small outline, as many as fit), 8 mm wide and at least the bit plus 2. The roughing and
+finishing leave their places alone: from each tab, a lane out to the edge of the sheet stays at the tab's top (it stops
+before another island of the slice), so the tabs (2 mm) hold the slice after the outline too, without tape; next to them,
+inside the part, a little wood may stay above the model, to sand off. Where a tab's place reaches onto another island of the
+slice, that part is not spared: the island is cut as without tabs, except for a strip next to the gap, at most the bit's
+radius wide (with roughing and no finishing, the radius plus the allowance), which the export reports, with the wood left. Only tabs “picked on the drawing” are spared: with
+another placement (“evenly spaced”, “where it holds”…), they stay as thick as the skin, and the export says so. The alignment holes sit
+outside the outline, on its diagonal, in the same places on every sheet, and are drilled before the outline, with its bit
+(the diameter between the bit's and twice it): with the sheets stacked on dowels, the slices are glued in place. The whole
+model leaves its sheet (undo brings it back). The slices are cut and glued from the bottom up: the bottom slice is the first.
+A slice is not sliced again, and a change of the model does not redo the slices: cut the whole model into slices again.
+A slice looks like its own part: on the drawing board, shaded only within its window (what is below its bottom is flat, what is
+above it sits at the face of the board), and in the 3D view, **Model** shows it with the top at the face of its board and at most
+as deep as its thickness; the relief analysis (heights, slopes, numbers) is also of its window. **Where the cutter can't reach**
+judges the slice too: hidden from above is only the air within its thickness, and too narrow is about its own walls (a thin
+slice has lower walls, so less wood next to them).
 
 ## Relief from an image
 %% capitol: relief
@@ -1269,7 +1305,9 @@ face, over the whole relief rectangle. The sheet face is at the top of the relie
 plane, that many mm above it; anything above the face is cut there, and the panel says so. **Weight** is the piece volume times
 the **Density**: from the sheet material, by name (MDF, particleboard, pine, spruce, lime, beech, oak, walnut, acrylic), or typed
 by you; a typed density stays in this browser for that material, and clearing the field takes it from the list again. Real wood
-differs from the listed values by up to 15 %, so the weight is an estimate. Nothing here changes the project or what is cut.
+differs from the listed values by up to 15 %, so the weight is an estimate. On a slice (from **Cut into slices…**), only the
+slice is measured, as the job cuts it: the area is that of its footprint, and the volume and wood removed are those between its
+bottom and its face; the panel says which slice it is. Nothing here changes the project or what is cut.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
@@ -1306,7 +1344,12 @@ the sheet's thickness). The fields:
 - **Relief edge**: **the wall stays** (outside the relief is the stock face, so the cutter does not cut there) or **the cutter
   goes past the edge** (it goes out by its radius, and outside it goes down to the floor);
 - **Relief on Z**: **top at the stock face** (the default) or **zero plane below the face**, at the depth you type; what would
-  stand above the face is cut at the face, and the export says so.
+  stand above the face is cut at the face, and the export says so;
+- **Floor**: **at the zero plane** (the default for a role set now) or **at the cutting depth**. At the zero plane, the export
+  works the floor out from the relief: the zero plane, but never above the lowest point of the relief (a pit below the zero
+  plane is cut whole). That way, with **the cutter goes past the edge**, the cutter does not go deeper than the zero plane at
+  the corners of the relief. The depth in the Cutting section stays the lower limit: the cutter never goes under it. A flat
+  relief at the stock face has nothing to cut at the zero plane, and the export refuses it, with the reason.
 
 **Roughing:** the **3D relief (roughing and finishing)** role puts two operations on the relief's part: roughing first, then
 finishing (with the fields above). Roughing takes most of the wood away with a flat cutter, in passes of at most the **step**,
@@ -1318,15 +1361,32 @@ Its fields:
   more stays vertically;
 - **Roughing line angle** (0° to 180°).
 
-**Relief edge** and **Relief on Z** are shared by the two operations: you change them once, for both. Where the flat cutter
+**Relief edge**, **Relief on Z** and **Floor** are shared by the two operations: you change them once, for both. Where the flat cutter
 does not fit (a valley narrower than it), roughing leaves the wood and finishing takes it away in its passes.
+
+**Zone** cuts only part of the relief or model, on roughing and finishing at once:
+- **The whole element** (default): as before;
+- **A rectangle**: starts from the element's box; you type its corner (X, Y), width, height and angle, in the piece's system,
+  so it moves and turns with the piece;
+- **The piece's outlines**: the closed outlines in the same piece (draw one and group it with the model); an open path won't
+  do;
+- **Around the model**: the model's silhouette (or, on a relief, everything above its base), widened by the **distance
+  around**; only on an operation with a single model or relief.
+
+**Zone edge** says where the cutter stops: it **stays inside** (default), its **centre is on the edge**, or it **goes past
+the edge** by its radius. **Around the model** says how far the cutter goes down where there is no model: **down to the
+floor** (as before), **down to a level** below the face, which you type, or it **doesn't go down** at all.
+
+With the piece selected, the zone's rectangle and outlines show dashed on the board (the zone around the model isn't drawn:
+it is the model's silhouette). In the export window, the operation's sheet says which zone it has; you change it from the
+panel.
 
 Roughing and finishing come before the contour cuts, each with its own cutter, roughing first. With **Cutting order: Mine**,
 if you move finishing before the roughing of the same relief, the export says so among the warnings: the program is fine, but
 finishing takes all the wood with its cutter and roughing cuts almost only air. In the **Export G-code** window each has its
 own row, in its place in the cutting order, with a sheet where you can change them there too: the cutter (number, diameter,
 shape; roughing, flat only), the lines (stepover, angle, through the cell centres or not aligned), the allowance for roughing,
-the edge and the height, the depth and the step down. The sheet tells the step used (with the lines through the cell centres,
+the edge and the height, the floor (at the zero plane or at a depth), the depth and the step down. The sheet tells the step used (with the lines through the cell centres,
 rounded down to whole cells) and, for finishing, the scallop on a flat. The edge and the height, changed on one row, change on
 the other row of the same relief too; **Export** writes the values into the project, and the Cutting section then shows them. You
 can also take the cutter **From my bits**: for finishing, a flat, a V, a ball or a bull nose cutter (with its corner radius); for roughing, a flat one only. Once
@@ -1534,6 +1594,16 @@ extension:
 - **Baseline**: like Chain, but all dimensions start at the first point, and each new line sits further from the shape by two
   text heights, as they show on screen when you put it down, on the same side as the first. Chain and baseline also start from a horizontal,
   vertical or aligned dimension already put down: select it, then pick the type. Each dimension is one undo step;
+- **Position**: the X or Y of a point from zero (ordinate dimensions, as for the holes of a board). Click the point, then take
+  the line: up or down gives the X, left or right gives the Y; the number sits at the end of the line, with no arrows. Zero is
+  the sheet origin, the bottom-left corner: with the export's XY0 there too (the default), the numbers are the very
+  coordinates in the program; with another corner or the sheet centre as XY0, the program has them shifted by how far XY0
+  is from the bottom-left corner, and to read them as in the program, put the zero there. **Shift** + click on another point
+  makes it the zero for the position dimensions you put down after it (a cross in a circle shows on the canvas), and
+  **Shift** + click on it again takes you back to the sheet origin; a position dimension keeps its own zero, and a new sheet
+  starts again from its origin. The number can be negative (a point left of or below zero). A line that is too short is
+  still drawn, at its shortest length, so the dimension never disappears. In DXF, with “Dimensions
+  (DIMENSION)”, it comes out as an ordinate dimension;
 - **Measure** (`M`): two points, no trace. The distance, Δx, Δy and the angle from the horizontal show next to the cursor and
   in the bottom bar; **Enter** (or **Keep**) makes it an aligned dimension, **Esc** clears it. With **All sheets on the canvas**,
   Measure also snaps to the points of the other sheets, as they sit on the canvas; a measurement with an end on another sheet is
@@ -1566,8 +1636,15 @@ the new dimensions go into a single undo step. A straight line gets only its wid
 exists (the same kind, between the same points) is not added again: if the selected pieces have them all, nothing changes, and
 the message at the bottom says so.
 
+**Dimension the holes** (in the right-click menu): select the circles with Select (or pieces that have circles), right-click,
+**Dimension the holes**; the Dimensions tool starts by itself. The centre of each circle gets a position dimension on X (the
+lines going up, above the topmost circle) and one on Y (the lines to the left of the leftmost), from the sheet origin, attached
+to the circle, all in a single undo step. When two numbers would touch, the line takes a small jog. Two circles with the same
+centre get a single pair; a hole already dimensioned is not dimensioned again. A “D” or a shape that isn't a circle is skipped.
+
 Putting one: click the first point, click the second, then take the dimension line where you want it and click a third time;
-**Esc** cancels the dimension you started. Points snap to vertices (a square next to the cursor), to the midpoints of sides
+**Esc** cancels the dimension you started. Between the first and the second point, next to the dashed line, you see the value
+the dimension will have (with Automatic, Δx and Δy). Points snap to vertices (a square next to the cursor), to the midpoints of sides
 (a triangle), to the centres of circles and arcs (a circle), to the quadrants of circles (a diamond), to the corners and
 midpoints of a shape's box, to the sheet's corners, midpoints and centre, and to the grid when it is on. With **Ctrl**, the
 nearest point on the contour; **Alt** reverses snapping, as everywhere.
@@ -1588,7 +1665,9 @@ tool, switches to Dimensions with it selected.
 
 With a dimension selected, the **properties panel** shows only what is its own: the type; the **exact value**, with all its
 digits, and **Copy** (puts it in the clipboard); the link (linked to the shape, free or unlinked, with the reason) and
-**Unlink** (the ends stay where they are and the dimension no longer follows the shape); the **text**, in which `<>` is the
+**Unlink** (the ends stay where they are and the dimension no longer follows the shape); on an unlinked dimension (after a
+Boolean, a cut or a repair), **Link again** links each end to the point of a shape lying exactly where it stayed, and an end
+with no point there stays unlinked; the **text**, in which `<>` is the
 value with its prefix (for instance “4× <>” gives “4× Ø10”; empty, only the value shows); the dimension **line distance**, in
 mm (for radius and diameter, the **figure position** from the circle, positive outside; for an angle, the **arc radius**);
 **Delete**. The distance between two oblique parallel sides is a free dimension: a fixed drawing, since its foot on the second
@@ -1598,10 +1677,15 @@ side is not a point of the shape.
 **Change value…** in its panel) opens a field over the figure, with the exact value; type the new value and press **Enter**
 (**Esc** cancels). Between two shapes (horizontal, vertical or aligned), the shape at the end placed second moves along the
 dimension, and the one at the first end stays put. With both ends on the same shape (a width, a height), the shape
-stretches, with the first end fixed. For radius and diameter, the circle grows or shrinks around its centre. It is all one
-undo step. The value is typed in the figures' unit (in inches, also as a fraction: “1 1/2”). Both ends must be linked to
-shapes; angle and length dimensions do not change the drawing yet, and a slanted aligned dimension on one shape cannot
-stretch it: the reason shows under the field. After Enter, the dimension is an ordinary one again: it does not hold the
+stretches, with the first end fixed. For radius and diameter, the circle grows or shrinks around its centre. For an angle,
+the shape of the second side (the one placed second) turns around the vertex until the angle reaches the typed value, on the
+same side; the first side stays put, so the second side must be on one shape, other than the first side's. The angle is
+typed in degrees, between 0° and 180°, as a decimal (“22.5”) or in degrees-minutes-seconds (“30°15'”). It is all one undo
+step. The value is typed in the figures' unit (in inches, also as a fraction: “1 1/2”). For a length, the shape grows or
+shrinks equally in every direction, so the side (straight or curved) or the whole outline reaches the value exactly: for a
+side, its first end stays put; for an outline, the middle of the shape. All its points must be linked to shapes; a position
+dimension does not change the drawing, and a slanted aligned dimension on one shape cannot stretch it: the reason shows
+under the field. After Enter, the dimension is an ordinary one again: it does not hold the
 drawing at that value when something else moves it.
 
 **The hint at the bottom** starts with the name of the chosen kind (“Horizontal: Choose the first point…”), so you know
@@ -1656,7 +1740,7 @@ the **Settings** window, **Dimensions** section: from the ⚙ in the tool's bar,
 
 The **Settings** window (`Ctrl+,`; also from the account menu, “Settings…”, from **Search commands** and from the ⚙ of the
 Dimensions tool) holds the app's settings, not a project's: every change applies at once and is kept in this browser. The
-sections are on the left: **Dimensions**, **Canvas**, **Toolbar**, **Drill bank** and **Collet and spindle**. In **Canvas**, **Live preview while scaling and rotating** (on by
+sections are on the left: **Dimensions**, **Canvas**, **Toolbar**, **My machine**, **Drill bank** and **Collet and spindle**. In **Canvas**, **Live preview while scaling and rotating** (on by
 default): while you drag a handle of the Transform tool, the shape is drawn as it would come out, and the dimensions linked
 to it show their measure; off, only the outline of the box shows, and the shape and the dimensions change on release (for
 very large drawings, if the canvas moves slowly). In **Dimensions**, at the top is the **sample dimension**, drawn with the
@@ -1672,10 +1756,17 @@ green, yellow, orange, red, pink, purple, grey) or **No colour**; the swatch nex
 no backgrounds, and the choices are kept for when you turn it back on. **Back to defaults** puts back the starting colours.
 The colours are kept in this browser.
 
+In **My machine** are the export choices that belong to your machine, the same as in the export window (see [My
+machine](#export)): the **Post**, **Units**, **XY0 origin**, **Z0**, **Safe Z**, what the machine does **At the end** (with X and Y
+for a point), the **Overtravel** with its box and the pasted **controller's $$ settings**. A change here is seen by the export
+window the next time it opens, and one made in the window shows up here. **Back to defaults** sets the starting values (GRBL 1.1,
+mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking and no overtravel). The tool change is chosen only in the export
+window (it depends on the post and on the program's bits), and it is kept too.
+
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
 codes `M64 P<n>` and `M65 P<n>` (the immediate digital outputs of grblHAL and FluidNC; the program first stops the machine,
-with `G4 P0`); change them to match your machine. For each: its number in the bank, the X and Y offset from the spindle, the
+with `G4 P0`); change them to match your machine. For each: its number in the bank, the X and Y offset from the spindle (negative too, with a leading “-”), the
 lowered tip relative to the spindle tool tip (Z), the diameter, the point angle (from 100°) and the codes that lower and
 raise it. The bank also has its motor codes (empty if it has no motor of its own) and the pause after lowering, while the
 pistons come down. A code is an `M` with 1–3 digits, with at most whole `P`, `Q` or `E` (for example `M64 P1`), but not one
@@ -2455,7 +2546,7 @@ On the sheet and machine cards you choose:
   note next to the step then show the depth and the passes that are cut (for example, 18 mm with a 6 step and 0.3 overtravel:
   4 passes of 4.58 mm, down to 18.3 mm). Unticked, the cuts stay as written. Either way, a depth you write may exceed the sheet thickness by at most the overtravel (for example 18.3 in an
   18 mm sheet, with 0.5 overtravel). Tabs keep their thickness, measured from the bottom of the board. The overtravel and the
-  box stay while the app is open and do not go into the project; the toolpath and the 3D view leave them out;
+  box are kept by **My machine** (below) and do not go into the project; the toolpath and the 3D view leave them out;
 - the **Post**: the machine's controller. The GRBL family (GRBL 1.1, grblHAL, FluidNC) talks to this app's sender;
   **NcStudio, RichAuto, Syntec, Mach3** and **Mach4** get a file that you run from their own controller (it doesn't reach the
   machine panel). A post written only from the controller's documentation, not yet tested on a machine, carries a note: watch
@@ -2479,9 +2570,18 @@ On the sheet and machine cards you choose:
   you choose where the machine goes after the last cut: **Stays up** (the default: above the last cut, as before), **At XY0** or
   **At a point**, with X and Y from XY0, as the machine shows them (they can be outside the sheet, negative to the left or down;
   at most 10,000 mm on each axis). The bit first rises to the safe Z, the spindle stops (`M5`), then the machine moves, still at
-  the safe Z, to the chosen point; in every file (per bit, for the plugs, for the sheets). Like overtravel, they stay while the
-  app is open and are not saved in the project. With the defaults, the program is the same as before. Try a new safe Z or a new
-  parking point in the air first.
+  the safe Z, to the chosen point; in every file (per bit, for the plugs, for the sheets). Like overtravel, they are kept by
+  **My machine** and are not saved in the project. With the defaults, the program is the same as before. Try a new safe Z or a
+  new parking point in the air first.
+
+**My machine.** What belongs to the machine and to the way you work at it is kept in the browser, for all projects: the post,
+the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box and the pasted `$$`
+settings. The window opens with your last choices, even after you close the app; a note in “Machine and file” says so, and
+you also find them in [Settings › My machine](#setari). Only a good value is kept: while a field is
+wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes to a server and nothing goes into the
+project: on another computer or in another browser, the window opens with the defaults. For the same values, the program has
+the same bytes; still check the origin, Z0 and the post before every export, since they no longer start at the bottom-left
+corner and GRBL 1.1.
 
 The workshop posts write what the controller's documentation asks for. The settings the file depends on appear in the window
 and in the program's header: check them on the controller before you start.
@@ -2590,7 +2690,8 @@ cut: flat ones on a profile, a pocket or drilling, V bits on a V-carve. Once pic
 the diameter, the shape, the step-down and, for a pocket, the stepover; **Export** writes it to the project with its working
 values (spindle speed, feed, plunge) and its cutting length. A diameter or shape changed by hand makes it **Entered by hand**:
 the project no longer records that it came from the library. You can change the T number without losing it. On a sheet with
-a material, the list gives the values of the bit’s matching set (“With the values for “MDF”, the sheet’s material.”); a
+a material, the list gives the values of the bit’s matching set (“With the values for “MDF”, the sheet’s material.”). With
+**All sheets**, each row takes the set of its own sheet: on a beech sheet, the values for beech, whichever sheet is active. A
 material changed after the choice does not change the bit by itself: the “changed in the library” note shows the difference,
 with **Take the new values**.
 
@@ -2652,9 +2753,20 @@ in [the Machine](#masina), without starting it.
 out of the collet, from [My bits](#freze)) is judged on export against the collet and spindle in [Settings › Collet and
 spindle](#setari): where the shank, collet or spindle would go into the wood left, the export stops. The window lists every
 touch: the operation, what would touch (the shank, the collet or the spindle), the bit T, how many millimetres too low and
-where it would first touch, with “Take me to …” at its operation. A bit that sticks out further, a shallower depth or a collet
+where it would first touch, with “Take me to …” at its operation. Below the list, **What would be enough**: for each bit that
+touches, how many millimetres further to stick it out of the collet (for the collet and the spindle) or how much longer its
+cutting length should be (for the shank), rounded up to a tenth, on the wood in the project. A bit that sticks out further, a
+shallower depth or a collet
 measured again solves it. On a 2D cut, the **Export anyway** tick lets the export through (the program does not change, byte
-for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Also on a relief or a model,
+for byte); on a relief or a 3D model it does not: there the wood touched is the one in the drawing. Instead, on a relief or a
+model, **Go around (leave wood)** raises the finishing and roughing exactly as much as is missing, only where it would touch,
+then judges the raised program again and writes it: wood is left above the model there, at most as much as the rise, and a pass
+after a rise never goes down more than the step on the wood left. The program header says so (“(ocolire: 3 locuri, cel mult
+6.000 mm)”), and in the Result, **Places gone around** lists each place (the operation, the bit, what touched, how much it
+rises, where and over how much path), with “Take me to …”. If 2D touches remain on the same sheet, the window shows them after
+going around and they go through with **Export anyway**. While the document stays the one exported, **Cut** in the 3D view
+simulates the program that went around and says the wood left is shown, and the sheet report puts an **Attention** on that sheet,
+with the places and the largest rise. Also on a relief or a model,
 with the stick-out and the cutting length known, the cutting-length refusal (a cut deeper than the cutting length) no longer
 appears: the shank is judged exactly, on the wood left, so a deep relief with sloping walls can be cut with a bit shorter than
 the depth, as long as nothing touches. A bit without a stick-out is not judged.
@@ -3239,14 +3351,19 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
-- **Where the cutter can't reach**: on “Model”, with a 3D model on the sheet, the button colours on the model what stays
+- **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter
   can't fit into down to the bottom). **Grey**: what could not be judged (an open mesh). Under the buttons, the sheet's numbers (a model placed twice counts
   twice): the hidden area and the volume under it, the too-narrow area and the cutters judged (“T2 · ball nose Ø6”), the step it was judged
   at (a valley narrower than that is not seen) and the area not judged. With no finishing on the model, only the hidden zones
-  show. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
-  browser; the export, the toolpath and the simulation don't change.
+  show. On a **relief** with a finishing, the button shows only red (a relief has nothing hidden): the valleys and corners its
+  finishing cutter can't fit into; a relief with no finishing (or only with a profile cutter) has nothing to show. If a relief's
+  layers or a model's mesh are missing from the browser, the band names which. The threshold is 0.05 mm on the sheet. The work runs in the background, a few seconds, and the button stays held in the
+  browser; the export, the toolpath and the simulation don't change. **On the sheet:** the same switch is also in the
+  **Properties** panel (the **3D model** section; on a relief, only with a finishing that isn't with a profile cutter), as the “Where the cutter cannot reach
+  (on the sheet and in the 3D view)” box; when on, the same colours show on the sheet too, slightly transparent, over the
+  picture of the model or the relief. The numbers stay here, under the buttons.
 
 The colours: the sheet's face, the cuts (darker with depth) and, in blue-grey, the spoilboard where the cutter went through
 the sheet; in the model, the relief has the colours of the cuts. If you change the document while the view is open, the status says so; “Simulate again” simulates it, with the

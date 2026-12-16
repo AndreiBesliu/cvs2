@@ -7,6 +7,7 @@
  * Refuzurile (formatul, plafonul, așezarea, grila, banda) sunt date, nu erori.
  */
 import { asaza, cutieAsezata, motivAsezare, pregateste, type Asezare3D } from '../model3d/asezare.ts';
+import { zFelie, type FereastraFelie } from '../model/fereastraFelie.ts';
 import { campBanda, campConservativ, grilaModel, imparteBenzi, motivGrilaModel } from '../model3d/camp.ts';
 import { ascunseBanda } from '../model3d/ascunse.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
@@ -15,6 +16,9 @@ import { amprentaRetea, canonic, cutieRetea, type Retea } from '../model3d/retea
 import { citesteObj } from '../model3d/obj.ts';
 import { citesteStl, type MotivStl } from '../model3d/stl.ts';
 import { citeste3mf } from '../model3d/trimf.ts';
+import { citeste3ds } from '../model3d/model3ds.ts';
+import { citesteVrml } from '../model3d/vrml.ts';
+import { citesteDxf3d } from '../model3d/dxf3d.ts';
 import { vectoriPlasei, type FelVectori, type GrupVectori } from '../model3d/vectori.ts';
 
 export type CerereModel =
@@ -23,7 +27,7 @@ export type CerereModel =
    * doar partea de model (XML), scoasă din arhivă în fereastră (`src/app/citireModel.ts`).
    */
   | {
-    readonly tip: 'citeste'; readonly format: 'stl' | 'cvd' | 'obj' | '3mf'; readonly fisier: Uint8Array<ArrayBuffer>;
+    readonly tip: 'citeste'; readonly format: 'stl' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml' | 'dxf'; readonly fisier: Uint8Array<ArrayBuffer>;
     /** La 3MF: celelalte părți de model ale arhivei, după cale, pentru componentele cu `p:path` (felia 20.1↑e-2). */
     readonly parti?: Readonly<Record<string, Uint8Array<ArrayBuffer>>>;
     /** La un 3MF: calea părții principale în arhivă, pentru un `p:path` spre ea (felia 20.1↑e-3). */
@@ -44,6 +48,11 @@ export type CerereModel =
     /** Celula, în mm, și rândurile [j0, j1) cerute (j în sus). */
     readonly celula: number; readonly j0: number; readonly j1: number;
     /**
+     * Doar la `ascunse`, felia modelului (ADR 0394 §4, felia 21.C↑c-4): aerul doar din fereastra ei (Z ca în câmp, în unitățile
+     * modelului). Câmpul se cere mereu întreg (fereastra lui o pune cine îl citește).
+     */
+    readonly felie?: FereastraFelie;
+    /**
      * Cutia rețelei întregi, așezate (`cutieAsezata`, felia 20.1↑j): cu ea, `retea` poate fi doar bucata benzii (din
      * cererea `imparte`), iar grila și originea rămân ale rețelei întregi. Lipsă: cutia lui `retea`.
      */
@@ -59,6 +68,11 @@ export type CerereModel =
   | {
     /** Previzualizarea ferestrei „Model 3D” și a planșei: câmpul la cel mult `LATURA_PREVIZ` pe latură, umbrit. */
     readonly tip: 'previzualizare'; readonly retea: Retea; readonly asezare: Asezare3D; readonly celula: number;
+    /**
+     * Felia modelului (ADR 0394 §4, felia 21.C↑c-3): umbrirea și Z-ul, pe fereastra ei z′ (în unitățile modelului, ca
+     * câmpul); golul (fără rețea) rămâne gol, deci transparent.
+     */
+    readonly felie?: FereastraFelie;
   };
 
 /** Latura cea mai mare a grilei previzualizării: destul pentru ochi, cu calculul scurt (doar pentru ecran, nu se taie). */
@@ -67,7 +81,7 @@ export const LATURA_PREVIZ = 1024;
 export type RaspunsModel =
   | {
     readonly tip: 'citeste'; readonly ok: true; readonly retea: Retea; readonly amprenta: string;
-    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd' | 'obj' | '3mf';
+    readonly triunghiuri: number; readonly scoase: number; readonly fel: 'binar' | 'ascii' | 'cvd' | 'obj' | '3mf' | '3ds' | 'vrml' | 'dxf';
     /** Ce s-a sărit, numărat (liniile și punctele unui OBJ, suporturile unui 3MF). */
     readonly sarite?: number;
     /** Unitatea scrisă în fișier (3MF), deja aplicată: rețeaua e în mm. */
@@ -136,7 +150,7 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns, transfer: [T.buffer, r.T.buffer] };
   }
   if (c.tip === 'citeste') {
-    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);
+    const r = c.format === '3ds' ? citeste3ds(c.fisier) : c.format === 'vrml' ? citesteVrml(c.fisier) : c.format === 'dxf' ? citesteDxf3d(c.fisier) : c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);
     if (!r.ok) return { raspuns: { tip: 'citeste', ...r }, transfer: [] };
     const raspuns: RaspunsModel = {
       tip: 'citeste', ok: true, retea: r.T, amprenta: await amprentaRetea(r.T), triunghiuri: r.T.length / 9, scoase: r.scoase, fel: r.fel,
@@ -153,18 +167,19 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     if (!r.ok) return { raspuns: { tip: 'vectori', ok: false, motiv: r.motiv, ...(r.z === undefined ? {} : { z: r.z }) }, transfer: [] };
     return { raspuns: { tip: 'vectori', ok: true, grupuri: r.grupuri, marime: a.marime }, transfer: [] };
   }
-  if (c.tip === 'camp' && c.cutie !== undefined && !cutieBuna(c.cutie)) return { raspuns: { tip: 'camp', ok: false, motiv: 'banda' }, transfer: [] };
-  const p = pregateste(c.asezare), cutie = c.tip === 'camp' && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);
+  if ((c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined && !cutieBuna(c.cutie)) return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
+  const p = pregateste(c.asezare), cutie = (c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);
   const rauG = motivGrilaModel(cutie.marime, c.celula);
   if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };
   const g = grilaModel(cutie.marime, c.celula);
   if (c.tip === 'previzualizare') {
     // Celula previzualizării: cea cerută, ori mai mare, cât grila să aibă cel mult LATURA_PREVIZ pe latura mare.
     const cp = Math.max(c.celula, Math.max(cutie.marime[0], cutie.marime[1]) / LATURA_PREVIZ);
-    const f = campConservativ(c.retea, c.asezare, cp);
-    const umbrit = umbreste(f.v, f.nx, f.ny, cp);
+    const f = campConservativ(c.retea, c.asezare, cp), fe = c.felie;
+    const v = fe ? Float32Array.from(f.v, (x) => (x === x ? zFelie(x, fe) : NaN)) : f.v;
+    const umbrit = umbreste(v, f.nx, f.ny, cp);
     return {
-      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(f.v) },
+      raspuns: { tip: 'previzualizare', ok: true, ...g, marime: cutie.marime, umbrit, celulaPreviz: cp, z: intervalZ(v) },
       transfer: [umbrit.rgba.buffer],
     };
   }
@@ -177,7 +192,7 @@ export async function raspundeModel(c: CerereModel): Promise<{ readonly raspuns:
     return { raspuns: { tip: c.tip, ok: false, motiv: 'banda' }, transfer: [] };
   }
   if (c.tip === 'ascunse') {
-    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);
+    const v = ascunseBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1, c.felie);
     return { raspuns: { tip: 'ascunse', ok: true, ...g, j0: c.j0, j1: c.j1, v }, transfer: [v.buffer] };
   }
   const v = campBanda(c.retea, p, cutie.min, c.celula, g.nx, c.j0, c.j1);

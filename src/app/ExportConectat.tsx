@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 // Calculul acțiunilor pe care le dă fereastra asta (`actiuniDocument.ts`, `laCerere`) vine cu ea, nu în pachetul de pornire.
 import '../ui/actiuniDocumentCalcul.ts';
 import type { OrigineXY } from '../ir/montaj.ts';
@@ -21,11 +21,11 @@ import { elementeFoaie } from '../model/lume.ts';
 import { doarFoaia, numeFoaie as numeFoii } from '../model/foi.ts';
 import { t } from '../i18n/t.ts';
 import type {
-  CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, PlanBancaRand, Rand, RandBanca, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
+  BibliotecaPeFoaie, CerereExport, CopieRand, FormaRand, ParametriIncrucisariRand, FrezaOferita, FrezaRestOperatie, OperatieExport, OrigineFreza, PlanBancaRand, Rand, RandBanca, RezultatInapoi, SculaOperatie, SetariAer, StareExport,
 } from '../ui/exportRand.ts';
 import { frezeleOperatiei, operatieCuRand, operatieCuRandRelief } from '../model/formaFrezei.ts';
 import { frezePeRanduri, frezePotrivite, pasLateralDin, sculaDinBiblioteca } from '../model/alegereFreza.ts';
-import { frezaDinCopie, valoriPeMaterial, type FrezaSalvata } from '../model/freza.ts';
+import { bibliotecaPeMaterial, frezaDinCopie, type FrezaSalvata } from '../model/freza.ts';
 import { materialFoaie } from '../model/foi.ts';
 import type { FrezaRest, Scula } from '../model/document.ts';
 import { useBibliotecaProiectCuCheie } from './bibliotecaProiect.ts';
@@ -40,6 +40,7 @@ import { iesireTextTinuta } from './iesireTextTinuta.ts';
 import { operatieDinDialog, operatieReliefDinDialog } from './valoriOperatii.ts';
 import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
+import { schimbaMasinaMea, useMasinaMea } from './masinaMea.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
 import { useBanca } from './setariBanca.ts';
@@ -91,18 +92,6 @@ type Props = {
   readonly onExporta: (noi: ReadonlyMap<string, Operatie[]>, c: CerereExport) => void;
   readonly onInchide: () => void;
   readonly onReseteaza: () => void;
-  /** Răspunsul la `$$` lipit (ADR 0046 §8): îl ține aplicația, comun cu timpul de lângă traseu. */
-  readonly setariMasina: string;
-  readonly onSetariMasina: (text: string) => void;
-  /** Supracursa scrisă de om (ADR 0176): o ține aplicația, ca setările mașinii, de la o fereastră la alta. */
-  readonly supracursa: string;
-  readonly onSupracursa: (text: string) => void;
-  /** Z-ul sigur și parcarea de la final (ADR 0291 §3, felia 28.8↑p): le ține aplicația, ca supracursa. */
-  readonly aer?: SetariAer;
-  readonly onAer?: (a: SetariAer) => void;
-  /** Bifa tăieturilor cât foaia (ADR 0177): o ține aplicația, ca supracursa. */
-  readonly prinFoaie: boolean;
-  readonly onPrinFoaie: (bifata: boolean) => void;
   /** „Deschide în Mașina” (ADR 0132 §7), dat de aplicație doar după un export pe care senderul îl vorbește. */
   readonly onDeschideInMasina?: () => void;
   /** Deschis din „Trimite la mașină” (ADR 0250, felia 28.1↑d): butonul principal o spune, iar aplicația duce programul în Mașina. */
@@ -196,6 +185,9 @@ function randuriFoii(
 ): { readonly randuri: OperatieExport[]; readonly finisari: FinisareExport[]; readonly automata: string[]; readonly operatiiLume: Map<string, string> } {
   const piese = new Map(doc.piese.map((p) => [p.id, p]));
   const grosime = doc.foi[0]?.stoc.grosime;
+  // Eticheta de material a foii (ADR 0305 §3, felia 16.A↑g-4): frezele din bibliotecă se oferă fiecărui rând cu setul ei.
+  const material = doc.foi[0] ? materialFoaie(doc.foi[0]) : null;
+  const cuMaterial = material !== null ? { material } : {};
   // Ce stă în interiorul fiecărui rând (ADR 0133 §3), în prima instanță a piesei, ca rândurile: riscul îl judecă dialogul,
   // după latura aleasă acolo.
   // Finisarea reliefului (ADR 0312 §7) n-are contururi de cuprins, dar stă în interiorul plăcii decupate: punctul ei e
@@ -227,6 +219,7 @@ function randuriFoii(
       // Rândul din listă (felia 28.8↑s): numele piesei dat de om sau forma, apoi locul, pe rândul de dedesubt.
       lista: randLista(e, piesa, o.noduri.length),
       ...(grosime !== undefined ? { grosime } : {}),
+      ...cuMaterial,
       // Câte căi deschise taie operația (ADR 0037 §12): dialogul nu oferă ce refuză exportul pe ele.
       deschise: o.noduri.filter((n) => {
         const e = dupaIdLume.get(`${inst}/${n}`);
@@ -351,13 +344,15 @@ function randuriFoii(
     const e = dupaIdLume.get(`${inst}/${o.noduri[0] ?? ''}`);
     const baza = e ? descriere(e) : (piesa.nume ?? piesa.id);
     const s = o.scula, deg = o.tip === 'degrosare';
-    const fin: { readonly unghi?: number; readonly nealiniat?: true; readonly margine?: 'trece'; readonly planZero?: number } | undefined = deg ? o.degrosare : o.finisare;
+    const fin: { readonly unghi?: number; readonly nealiniat?: true; readonly margine?: 'trece'; readonly planZero?: number; readonly podea?: unknown } | undefined = deg ? o.degrosare : o.finisare;
     const perechi = piesa.operatii.filter((x) => peRelief(x) && x !== o && x.noduri.some((n) => o.noduri.includes(n))).map((x) => `${piesa.id}/${x.id}`);
     const celula = e && (e.forma.tip === 'relief' || e.forma.tip === 'model') ? e.forma.celula * Math.sqrt(Math.abs(e.matrice.a * e.matrice.d - e.matrice.b * e.matrice.c)) : undefined;
     // Straturile ascunse ale reliefurilor operației (ADR 0320): nu se taie, iar fișa o spune.
     const ascunse = o.noduri.reduce((n, nod) => ((x) => n + (x && x.forma.tip === 'relief' ? straturiAscunse(x.forma) : 0))(dupaIdLume.get(`${inst}/${nod}`)), 0);
     return {
       ...(ascunse > 0 ? { ascunse } : {}),
+      ...(o.zona ? { zona: o.zona.fel } : {}),
+      ...cuMaterial,
       cheie: `${piesa.id}/${o.id}`,
       fel: deg ? 'degrosare' : 'finisare', perechi, ...(celula !== undefined ? { celula } : {}),
       ...(deg ? { adaos: o.degrosare?.adaos ?? 0 } : {}),
@@ -374,6 +369,7 @@ function randuriFoii(
       },
       pasLateral: o.pasLateral ?? 0, unghi: fin?.unghi ?? 0, aliniat: fin?.nealiniat !== true,
       margine: fin?.margine === 'trece' ? 'trece' : 'perete', ...(fin?.planZero !== undefined ? { planZero: fin.planZero } : {}),
+      ...(fin?.podea === 'plan-zero' ? { podeaPlanZero: true as const } : {}),
       adancime: o.adancime, pas: o.pas,
     };
   }));
@@ -391,12 +387,21 @@ function randuriFoii(
 }
 
 export function ExportConectat({
-  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, setariMasina, onSetariMasina,
-  supracursa, onSupracursa, aer, onAer, prinFoaie, onPrinFoaie, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
+  doc, dupaIdLume, lume, descriere, limba, baza, doarCitire, stare, onExporta, onInchide, onReseteaza, onDeschideInMasina, trimite, foaie, numeFoaie, toate, onRaport, onAlegeUrechi, onAlegeIncrucisari,
   config = null, format = 'gcode', onFormat, indexFoaie = 0, onSetari, gcodeOprit, onAbonament,
 }: Props) {
   // Banca de burghie a mașinii (ADR 0309 §2), din Setări: o schimbare acolo se vede pe loc în fereastră.
   const banca = useBanca();
+  /**
+   * „Mașina mea” (ADR 0295, felia 28.9↑a): postul, unitățile, originea, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și
+   * `$$`-ul, ținute în browser pentru toate proiectele. Textele se țin în fereastră cum le scrie omul; în „Mașina mea” ajung doar
+   * cele bune (un Z sigur încă gol nu șterge valoarea ținută).
+   */
+  const masina = useMasinaMea();
+  const [alegeri] = useState(() => ({ post: masina.post, unitati: masina.unitati, strategie: masina.strategie, origine: masina.origine, z0: masina.z0 }));
+  const [supracursa, setSupracursa] = useState(masina.supracursa);
+  const [aer, setAer] = useState<SetariAer>(masina.aer);
+  const [setariMasina, setSetariMasina] = useState(masina.setari);
   /**
    * Cercurile găuririlor pe foi (ADR 0309 §3, felia 17.C↑e-2), doar cu banca pornită: ale foii active, iar ale tuturor foilor
    * abia când fereastra le cere („Toate foile”), o singură dată pe document.
@@ -484,23 +489,13 @@ export function ExportConectat({
   const uid = useContTinut()?.uid ?? null;
   /**
    * Frezele bibliotecii cu valorile setului potrivit materialului foii (ADR 0305 §3), și numele seturilor folosite: listele,
-   * nota bibliotecii și „Ia valorile noi” le văd așa.
+   * nota bibliotecii și „Ia valorile noi” le văd așa. Pe materialul foii fiecărui rând (felia 16.A↑g-4): cu „Toate foile”, un
+   * rând de pe fag nu primește valorile foii active, de MDF.
    */
-  const eticheta = doc.foi[0] ? materialFoaie(doc.foi[0]) : null;
-  const peMaterial = useMemo(() => {
-    const freze: FrezaSalvata[] = [];
-    const seturi = new Map<string, string>();
-    for (const f of biblioteca.freze) {
-      const r = valoriPeMaterial(f, eticheta);
-      freze.push(r.freza);
-      if (r.set !== null) seturi.set(f.id, r.set);
-    }
-    return { freze, seturi };
-  }, [biblioteca.freze, eticheta]);
-  /** O freză din bibliotecă, cum o primește fereastra (ADR 0300 §4): copia ei, cu originea, pasul și pasul lateral. */
-  const oferita = (f: FrezaSalvata): FrezaOferita => {
+  const peMaterial = useMemo(() => bibliotecaPeMaterial(biblioteca.freze), [biblioteca.freze]);
+  /** O freză din bibliotecă, cum o primește fereastra (ADR 0300 §4): copia ei, cu originea, pasul, pasul lateral și setul folosit. */
+  const oferita = (f: FrezaSalvata, set?: string): FrezaOferita => {
     const s = sculaDinBiblioteca(f, f.numar);
-    const set = peMaterial.seturi.get(f.id);
     return {
       id: f.id, nume: f.nume, pas: f.pas, pasLateral: pasLateralDin(f), ...(set !== undefined ? { set } : {}),
       scula: {
@@ -510,15 +505,21 @@ export function ExportConectat({
       },
     };
   };
+  /** Frezele `freze` ale bibliotecii pe materialul `material`, cum le primește fereastra, cu setul fiecăreia. */
+  const oferitePe = (material: string | null, alege: (freze: readonly FrezaSalvata[]) => readonly FrezaSalvata[]): readonly FrezaOferita[] => {
+    const b = peMaterial(material);
+    return alege(b.freze).map((f) => oferita(f, b.seturi.get(f.id)));
+  };
   const frezeOferite = useMemo(() => {
     const dupaFel = new Map<string, readonly FrezaOferita[]>();
-    return (r: Pick<Rand, 'tip' | 'latura'>): readonly FrezaOferita[] => {
-      const k = `${r.tip}/${r.latura}`;
+    return (r: Pick<Rand, 'tip' | 'latura'>, material: string | null): readonly FrezaOferita[] => {
+      // O etichetă nu e niciodată goală (`materialFoaie`), deci „” e foaia fără etichetă.
+      const k = `${material ?? ''}\u0000${r.tip}/${r.latura}`;
       const gata = dupaFel.get(k);
       if (gata) return gata;
       // Adâncimea rândului nu se cere aici: pe o parte, o freză rotundă sub raza colțului își are greșeala pe rând (16.A↑e-6),
       // ca frezele de rest ale buzunarului (16.A↑e-5); lista nu se schimbă la fiecare tastă a adâncimii.
-      const lista = frezePotrivite(peMaterial.freze, [{ tip: r.tip, latura: r.latura, adancime: Number.POSITIVE_INFINITY }]).map(oferita);
+      const lista = oferitePe(material, (f) => frezePotrivite(f, [{ tip: r.tip, latura: r.latura, adancime: Number.POSITIVE_INFINITY }]));
       dupaFel.set(k, lista);
       return lista;
     };
@@ -527,17 +528,28 @@ export function ExportConectat({
   // bila și, din felia 18.1↑e, toroidala) și pe degroșare (doar plata).
   const frezeRelief = useMemo(() => {
     const dupaFel = new Map<string, readonly FrezaOferita[]>();
-    return (fel: 'finisare' | 'degrosare'): readonly FrezaOferita[] => {
-      const gata = dupaFel.get(fel);
+    return (fel: 'finisare' | 'degrosare', material: string | null): readonly FrezaOferita[] => {
+      const k = `${material ?? ''}\u0000${fel}`;
+      const gata = dupaFel.get(k);
       if (gata) return gata;
-      const lista = frezePotrivite(peMaterial.freze, [{ tip: fel, latura: 'pe-linie' }]).map(oferita);
-      dupaFel.set(fel, lista);
+      const lista = oferitePe(material, (f) => frezePotrivite(f, [{ tip: fel, latura: 'pe-linie' }]));
+      dupaFel.set(k, lista);
       return lista;
     };
   }, [peMaterial]);
-  // Toată biblioteca cu CAM (ADR 0300 §5, felia 16.A↑b-4), pentru nota „s-a schimbat în bibliotecă” și recunoașterea; null cât
-  // nu e citită (fereastra nu spune „nu mai e în bibliotecă” înainte să știe).
-  const bibliotecaToata = useMemo(() => (biblioteca.incarcata ? frezePeRanduri(peMaterial.freze).map(oferita) : null), [biblioteca.incarcata, peMaterial]);
+  // Toată biblioteca cu CAM (ADR 0300 §5, felia 16.A↑b-4), pentru nota „s-a schimbat în bibliotecă” și recunoașterea, pe
+  // materialul foii rândului (felia 16.A↑g-4); null cât nu e citită (fereastra nu spune „nu mai e în bibliotecă” înainte să știe).
+  const bibliotecaToata = useMemo((): BibliotecaPeFoaie | null => {
+    if (!biblioteca.incarcata) return null;
+    const peFoaie = new Map<string | null, readonly FrezaOferita[]>();
+    return (material) => {
+      const gata = peFoaie.get(material);
+      if (gata) return gata;
+      const lista = oferitePe(material, frezePeRanduri);
+      peFoaie.set(material, lista);
+      return lista;
+    };
+  }, [biblioteca.incarcata, peMaterial]);
   /**
    * „Pune-o înapoi în bibliotecă” (ADR 0300 §5, felia 16.A↑b-6): freza din copia de pe rând, în biblioteca proiectului, cu
    * id-ul ei de dinainte și o versiune nouă; în biblioteca unui cont pleacă și în cont (fără dreptul de scriere, rămâne aici,
@@ -587,8 +599,10 @@ export function ExportConectat({
     }
     // Banca de burghie (ADR 0309 §5): din Setări, doar pornită; exportul o folosește pe programul foii. Mandrina și motorul
     // (ADR 0392 §1): din Setări, mereu; workerul judecă doar frezele cu lungimea liberă.
-    const masina = masinaColiziune(setariMandrina());
-    onExporta(noi, banca.pornita ? { ...c, banca, masina } : { ...c, masina });
+    const masinaJudecata = masinaColiziune(setariMandrina());
+    // `$$`-ul lipit (ADR 0046 §8): estimarea timpului îl citește, doar dacă e ceva lipit.
+    const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;
+    onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });
   };
 
   return (
@@ -622,13 +636,15 @@ export function ExportConectat({
       onInchide={onInchide}
       onReseteaza={onReseteaza}
       setariMasina={setariMasina}
-      onSetariMasina={onSetariMasina}
+      onSetariMasina={(text: string) => { setSetariMasina(text); schimbaMasinaMea({ setari: text }); }}
       supracursa={supracursa}
-      onSupracursa={onSupracursa}
-      {...(aer ? { aer } : {})}
-      {...(onAer ? { onAer } : {})}
-      prinFoaie={prinFoaie}
-      onPrinFoaie={onPrinFoaie}
+      onSupracursa={(text: string) => { setSupracursa(text); schimbaMasinaMea({ supracursa: text }); }}
+      aer={aer}
+      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: a }); }}
+      prinFoaie={masina.prinFoaie}
+      onPrinFoaie={(bifata: boolean) => { schimbaMasinaMea({ prinFoaie: bifata }); }}
+      alegeri={alegeri}
+      onAlegeri={schimbaMasinaMea}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
       {...(banca.pornita ? { banca: banca.burghie.length, planBanca } : {})}

@@ -34,6 +34,8 @@ import type { CheieSimpla } from '../i18n/t.ts';
 // înainte de randare (`cuMesaje`), deci un motiv nu se arată niciodată fără textul lui.
 import '../i18n/editare.ts';
 import { indexFoaieActiva } from '../model/foi.ts';
+import { comenziCoteMutate } from '../model/coteMutate.ts';
+import { comandaCoteCopiate } from '../model/coteCopiate.ts';
 import { comandaEticheta, comandaFoaieNoua, comandaMutaFoaie, comandaStergeFoaie, comenziMutaPeFoaie, idFoaieNoua } from '../model/foiComenzi.ts';
 import {
   comandaDuplicareLegata, comenziCopii, comenziDesprinde, folosiri as folosiriPieselor, INCA_MAXIM, instantePiesei, planCopii,
@@ -45,7 +47,7 @@ import { optiuniTinute } from '../app/asezareTinuta.ts';
 import { comenziGhilotina, planGhilotina, type MotivGhilotina } from '../model/ghilotina.ts';
 import { alegereTinuta, type AlegereGrupare } from './grupareSurori.ts';
 import {
-  alesePreaDeparte, copieArbore, cresteCopia, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
+  alesePreaDeparte, copieArbore, cresteCopia, DECALAJ_COPIE, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
   sculaFoii,
   comenziStergere, type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
   type TaiereCalculata,
@@ -399,6 +401,53 @@ function judecaTextul(doc: Document, c: CerereText, idFoaie: string | undefined)
 
 /** Calculul celor cinci acțiuni, după id; `inregistreazaCalcul` îl leagă de registrul documentului. */
 export const CALCUL_DOCUMENT: CalculDocument = {
+  // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat după
+  // original și decalată, cu cotele piesei (ADR 0333 §3, felia 10.4↑z-15). Copiile legate le face doar «Încă…» (etapa 11).
+  'document.duplica-selectia': {
+    activa: (ctx) => {
+      if (ctx.selectie().length === 0) return 'motiv.nicio-selectie';
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      if (!incape(ctx.istoric().doc, cresteCopia(ctx.istoric().doc, ctx.selectie(), ctx.foaie?.()))) return 'motiv.plafon';
+      return alesePreaDeparte(ctx, DECALAJ_COPIE.dx, DECALAJ_COPIE.dy) ? 'motiv.prea-departe' : true;
+    },
+    ruleaza: (ctx) => {
+      let h = ctx.istoric();
+      const alese = new Set(ctx.selectie());
+      const noi: string[] = [];
+      const copii = new Map<string, string>();
+      const comenzi: Comanda[] = [];
+      // Fiecare copie se aplică pe loc (într-un singur lot): pozițiile următoarelor țin cont de ea.
+      let doc = h.doc;
+      const idFoaie = foaieCtx(ctx, h.doc).id;
+      for (const original of foaieCtx(ctx, h.doc).instante.filter((i) => alese.has(i.id))) {
+        const piesaVeche = doc.piese.find((p) => p.id === original.piesa);
+        if (!piesaVeche) continue;
+        const id = idNou(doc);
+        const { radacina, ...restPiesa } = piesaVeche;
+        const piesa: Piesa = { ...structuredClone(restPiesa), radacina: copieArbore(radacina), id };
+        const foaie = foaieCtx(ctx, doc);
+        const c: Comanda = {
+          tip: 'adauga',
+          foaie: foaie.id,
+          instanta: { ...structuredClone(original), id, piesa: id, x: original.x + DECALAJ_COPIE.dx, y: original.y + DECALAJ_COPIE.dy },
+          pozitie: foaie.instante.findIndex((i) => i.id === original.id) + 1,
+          piesa: { piesa, pozitie: doc.piese.findIndex((p) => p.id === piesaVeche.id) + 1 },
+        };
+        doc = executa(istoricDin(doc), c).doc;
+        comenzi.push(c);
+        noi.push(id);
+        copii.set(original.id, id);
+      }
+      const cote = comandaCoteCopiate(doc, idFoaie, copii, DECALAJ_COPIE.dx, DECALAJ_COPIE.dy);
+      if (cote) comenzi.push(cote);
+      const c = pas(comenzi);
+      if (!c) return;
+      h = executa(h, c);
+      ctx.scrie(h);
+      ctx.selecteaza(noi);
+    },
+  },
   'document.importa': {
     activa: (ctx) => {
       if (!ctx.importNou) return 'motiv.nimic-ales';
@@ -744,6 +793,24 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       if (sel.some((id) => sterse.has(id))) ctx.selecteaza(sel.filter((id) => !sterse.has(id)));
     },
   },
+  // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): comanda feliilor, pe documentul de la clic; foaia primei felii devine activă,
+  // cu felia aleasă.
+  'document.taie-felii': {
+    activa: (ctx) => {
+      if (!ctx.feliere) return 'motiv.nimic-ales';
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      return ctx.feliere().doc === ctx.istoric().doc ? true : 'editare.felii.motiv.veche';
+    },
+    ruleaza: (ctx) => {
+      if (!ctx.feliere) return;
+      const h = ctx.istoric(), f = ctx.feliere();
+      if (f.doc !== h.doc) return;
+      ctx.scrie(executa(h, f.comanda));
+      ctx.activeazaFoaie?.(f.foaie);
+      ctx.selecteaza([f.instanta]);
+    },
+  },
   // Ghilotina (ADR 0308 §2, felia 17.B↑b): dreptunghiurile alese ale foii de lucru își pierd profilul exterior, iar liniile comune
   // vin ca o piesă nouă, cu despărțirile; un pas. Aleasă rămâne piesa liniilor.
   'document.ghilotina': {
@@ -940,7 +1007,9 @@ export const CALCUL_DOCUMENT: CalculDocument = {
         doc = executa(istoricDin(doc), noua.comanda).doc;
         spre = noua.id;
       }
-      const mutari = comenziMutaPeFoaie(doc, new Set(ctx.selectie()), din, spre);
+      const ids = new Set(ctx.selectie());
+      // Cotele piesei pleacă cu ea (ADR 0333 §4): cele cu toate capetele pe instanțele mutate.
+      const mutari = [...comenziMutaPeFoaie(doc, ids, din, spre), ...comenziCoteMutate(doc, ids, din, spre)];
       const c = mutari.length === 0 ? null : pas([...comenzi, ...mutari]);
       if (!c) return;
       ctx.scrie(executa(h, c));
@@ -1256,6 +1325,8 @@ function judecaDegruparea(doc: Document, selectie: readonly string[], idFoaie: s
       continue;
     }
     if (parti === 'vcarve') return { ok: false, motiv: 'motiv.degrupare-vcarve' };
+    if (parti === 'zona') return { ok: false, motiv: 'motiv.degrupare-zona' };
+    if (parti === 'zona-forma') return { ok: false, motiv: 'motiv.degrupare-zona-forma' };
     if ((folosiri.get(p.id) ?? 0) > 1) return { ok: false, motiv: 'motiv.degrupare-impartita' };
     const { radacina: _radacina, operatii: _operatii, ...rest } = p;
     degrupate.push({
@@ -1511,6 +1582,7 @@ function judecaGruparea(doc: Document, selectie: readonly string[], idFoaie: str
   // O plăcuță (ADR 0210 §4) intră în grup cu literele ei (coaptă); comanda ține părțile de dinainte, pentru anulare.
   const g = grupDin(parti.map((x) => (x.instanta.texte ? placutaCoapta(x.piesa, x.instanta, x.piesa.id) : x)), id);
   if (g === 'vcarve') return { ok: false, motiv: 'motiv.grupare-vcarve' };
+  if (g === 'zona') return { ok: false, motiv: 'motiv.grupare-zona' };
   if (g === 'doua') return { ok: false, motiv: 'motiv.grupare-doua' };
   const comanda: Comanda = { tip: 'regrupeaza', foaie: foaie.id, degrupate: [{ ...g, parti, locuri }] };
   const dupa = executa(istoricDin(doc), comanda).doc;
@@ -1544,6 +1616,7 @@ function gruparePiesa(doc: Document, idFoaie: string, parti: readonly ParteGrupa
   const altele = parti.filter((x) => x !== gazda);
   const grup = grupDin([{ instanta: { ...g, x: 0, y: 0, rotire: 0 }, piesa: gazda.piesa }, ...altele.map((x) => ({ instanta: relativa(x.instanta), piesa: x.piesa }))], gazda.piesa.id);
   if (grup === 'vcarve') return { ok: false, motiv: 'motiv.grupare-vcarve' };
+  if (grup === 'zona') return { ok: false, motiv: 'motiv.grupare-zona' };
   if (grup === 'doua') return { ok: false, motiv: 'motiv.grupare-doua' };
   const nou: Piesa = { ...gazda.piesa, radacina: grup.piesa.radacina, operatii: grup.piesa.operatii };
   const inlocuire: Comanda = { tip: 'inlocuieste-piesa', vechi: gazda.piesa, nou };

@@ -14,8 +14,8 @@ import { t } from '../i18n/t.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
 import { CONTRACTE } from '../post/contracte/index.ts';
 import { sha256Hex, type FisierExportat } from '../post/export.ts';
-import { faraComentarii, foiIdentice, numeInArhiva } from '../post/foi.ts';
-import { inceputProgram } from '../post/inceput.ts';
+import { faraComentariiOcteti, foiIdentice, numeInArhiva } from '../post/foi.ts';
+import { inceputDinOcteti } from '../post/inceput.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
@@ -25,12 +25,13 @@ import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere, RezultatTaiere } from '../model/taiere.ts';
 import { aleseCuSurori, catePuse, CUTITE_PIESA, type AlegereSurori, type SuroriConversie, type SuroriTaiere } from '../model/surori.ts';
 import { cereAlegerea } from './intrebareSurori.ts';
+import { ascultaMasinaMea, masinaMea } from '../app/masinaMea.ts';
 import type { OptiuniVerificare } from '../model/verificare.ts';
 import { reliefPentru } from '../sim/banda.ts';
 import { campPentruFoaie, dimensiuni, type ParametriCamp } from '../sim/camp.ts';
 import type { DateScula, GrupSimulare } from '../sim/nucleu.ts';
 import type { ProgramSimulat } from '../sim/program.ts';
-import type { FereastraRelief, InceputFisier, ParametriExport, ProgramSimulare, RaspunsPotrivire, ReliefSimulat, RezultatExport, RezumatJob, SimulareExport } from './actiuniExportTipuri.ts';
+import type { FereastraRelief, InceputFisier, ParametriExport, ProgramOcolit, ProgramSimulare, RaspunsPotrivire, ReliefSimulat, RezultatExport, RezumatJob, SimulareExport } from './actiuniExportTipuri.ts';
 
 // Cine cheamă calculul își recunoaște anularea (nu se arată) și workerul căzut (merge în jurnal).
 export { CalculAnulat, LucratorCazut } from '../jobs/bazinCam.ts';
@@ -114,19 +115,31 @@ export async function calculeazaExport(doc: Document, p: ParametriExport, semnal
   const { simulare, foaie, desprinse, ...rest } = r;
   const undeTine = operatiiDesprinse(doc, desprinse);
   const numit = cuNumele(rest, p);
+  // Un export ocolit (ADR 0395 §5): „Tăiat” din vederea 3D simulează chiar programul scris, nu pe cel al documentului.
+  const ocolit = rest.ocolite && rest.ocolite.length > 0 && simulare.ok ? programOcolit(simulare, foaie, rest.ocolite) : undefined;
   return {
     ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente: await cuDesprinse(doc, rest.avertismente, desprinse), ...(undeTine.length > 0 ? { undeTine } : {}),
-    simulare: (s) => simuleazaExport(simulare, foaie, s),
+    simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),
   };
 }
 
+/** Programul ocolit, cum îl primește vederea 3D (ca `programSimulare`): foaia, mutările, câte locuri și cât s-a urcat cel mult. */
+export function programOcolit(
+  p: Extract<ProgramSimulat, { ok: true }>, foaie: ProgramOcolit['foaie'], ocolite: readonly { readonly ridicare: number }[],
+): ProgramOcolit {
+  const date: DateSimulare = { scula: p.scula, mutari: p.mutari, ...(p.apoi ? { apoi: p.apoi } : {}) };
+  return { foaie, date, locuri: ocolite.length, maxim: Math.max(...ocolite.map((l) => l.ridicare)) };
+}
+
 /**
- * Începutul fiecărui fișier scris (ADR 0292), din textul lui, după comentariile dialectului postului: ce primește controlerul
- * întâi, până la prima mișcare de tăiere.
+ * Începutul fiecărui fișier scris (ADR 0292), din octeții lui (doar primele linii, felia 18.1↑h-14), după comentariile
+ * dialectului postului: ce primește controlerul întâi, până la prima mișcare de tăiere.
  */
-function inceputuri(fisiere: readonly { readonly nume: string; readonly text: string }[], p: ParametriExport): InceputFisier[] {
+function inceputuri(
+  fisiere: readonly { readonly nume: string; readonly octeti: Uint8Array; readonly linii: number }[], p: ParametriExport,
+): InceputFisier[] {
   const { comentariu } = CONTRACTE[p.post ?? 'grbl-11'];
-  return fisiere.map((f) => ({ nume: f.nume, ...inceputProgram(f.text, comentariu) }));
+  return fisiere.map((f) => ({ nume: f.nume, ...inceputDinOcteti(f, comentariu) }));
 }
 
 /**
@@ -181,11 +194,11 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   // Semnătura unei foi: fișierele ei și ale dopurilor, cu numele și amprenta programului fără comentarii (ce face mașina).
   const fisiereFoii = (r: (typeof facute)[number]['r']): FisierExportat[] => [...r.fisiere, ...r.dopuri.flatMap((d) => d.fisiere)];
   const semnaturi = await Promise.all(facute.map(async ({ r }) => JSON.stringify(await Promise.all(
-    fisiereFoii(r).map(async (x) => [x.nume, await sha256Hex(new TextEncoder().encode(faraComentarii(x.text)))]),
+    fisiereFoii(r).map(async (x) => [x.nume, await sha256Hex(faraComentariiOcteti(x.octeti))]),
   ))));
   const intrari: IntrareArhiva[] = [];
-  /** Fișierele foii active din arhivă (ADR 0292): numele lor de acolo și textul, pentru începutul lor. */
-  const aleActivei: Array<{ readonly nume: string; readonly text: string }> = [];
+  /** Fișierele foii active din arhivă (ADR 0292): numele lor de acolo și octeții, pentru începutul lor. */
+  const aleActivei: Array<{ readonly nume: string; readonly octeti: Uint8Array; readonly linii: number }> = [];
   /** Fișierele din arhivă, cu octeții lor: amprenta fiecăruia (fișa de lucru, ADR 0293 2b) e a celui pe care îl vede mașina. */
   const deAmprentat: Array<readonly [string, Uint8Array<ArrayBuffer>]> = [];
   let linii = 0;
@@ -199,7 +212,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
       const intrare = { nume: cuBaza(numeInArhiva(x.nume, prim.k + 1, g.length, p.origine, contract.numeScurt), p.origine, p.numeFisier), octeti: x.octeti };
       intrari.push(intrare);
       deAmprentat.push([intrare.nume, x.octeti]);
-      if (activa) aleActivei.push({ nume: intrare.nume, text: x.text });
+      if (activa) aleActivei.push({ nume: intrare.nume, octeti: x.octeti, linii: x.linii });
       return intrare.nume;
     });
     const identice = g.slice(1).flatMap((j) => facute[j]?.nume ?? []);
@@ -225,7 +238,7 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   if (!z.ok) return { ok: false, motiv: z.motiv };
   const arhiva = contract.numeScurt ? 'CNCVS2.ZIP' : cuBaza(`${bazaFisier(p.origine)}-foile.zip`, p.origine, p.numeFisier);
   const zip: FisierExportat = {
-    text: '', octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
+    octeti: z.octeti, sha256: await sha256Hex(z.octeti), linii, extensie: 'zip', aproximari: 0, sectiuni: [], scula: null, nume: arhiva,
   };
   const secunde = foi.every((f) => f.secunde !== null) ? foi.reduce((s, f) => s + (f.secunde ?? 0) * (1 + f.identice.length), 0) : null;
   const { simulare, foaie, rezumat, sender, fisiere } = activ.r;
@@ -470,4 +483,19 @@ export async function programTraseu(doc: Document, semnal?: AbortSignal): Promis
 export async function timpTraseu(program: Program, foaie: Montaj['foaie'], setari: string | undefined, semnal?: AbortSignal): Promise<RezumatJob> {
   const r = await timpInBazin(impacheteaza(program), foaie, setari, semnal ? { semnal } : {});
   return r.ok ? { ...r, traseu: { program, foaie, setari } } : r;
+}
+
+/**
+ * `$$`-ul din „Mașina mea” (ADR 0295), pentru timpul de lângă traseu: `f` primește textul de acum, apoi fiecare text nou
+ * (`prima` doar la primul). Întoarce oprirea. Stă aici, nu în aplicație: pornirea nu aduce depozitul mașinii.
+ */
+export function cuSetariMasina(f: (setari: string, prima: boolean) => void): () => void {
+  let vazute = masinaMea().setari;
+  f(vazute, true);
+  return ascultaMasinaMea(() => {
+    const s = masinaMea().setari;
+    if (s === vazute) return;
+    vazute = s;
+    f(s, false);
+  });
 }

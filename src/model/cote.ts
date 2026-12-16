@@ -10,20 +10,21 @@
  */
 import { cerculArcului, numarSegmente, segment, type Contur, type Punct } from '../geom/conturBaza.ts';
 import type { AncoraCota, Cota, Document, FelCota, LocCota } from './document.ts';
-import type { Toleranta } from './desenCota.ts';
+import { valoarePozitie, type Toleranta } from './desenCota.ts';
 import { lungimeCurba, lungimeSegmentului } from './curba.ts';
 import { chenarElement, cutieElement } from './forme.ts';
 import { elementeFoaie, idLume, type ElementLume } from './lume.ts';
 
 /** Felurile cunoscute (ADR 0330 §4), ca valoare; tipul lor e în `document.ts`. */
-export const FELURI_COTA: readonly FelCota[] = ['orizontala', 'verticala', 'aliniata', 'raza', 'diametru', 'unghi', 'lungime'];
+export const FELURI_COTA: readonly FelCota[] = ['orizontala', 'verticala', 'aliniata', 'raza', 'diametru', 'unghi', 'lungime', 'pozitie'];
 
 /**
  * Câte puncte are o cotă din fiecare fel: cele liniare, raza și diametrul, două; unghiul, trei (vârful) sau patru (două
- * laturi); lungimea (felia 10.4↑e-2), unul, legat la mijlocul laturii.
+ * laturi); lungimea (felia 10.4↑e-2), unul, legat la mijlocul laturii; poziția (ADR 0331 §4, documentul v46), unul sau doi
+ * (punctul și zero-ul ales).
  */
 export const PUNCTE_COTA: Readonly<Record<FelCota, readonly number[]>> = {
-  orizontala: [2], verticala: [2], aliniata: [2], raza: [2], diametru: [2], unghi: [3, 4], lungime: [1],
+  orizontala: [2], verticala: [2], aliniata: [2], raza: [2], diametru: [2], unghi: [3, 4], lungime: [1], pozitie: [1, 2],
 };
 
 export { tolerantaCota, TOLERANTA_MAXIMA, type Toleranta } from './desenCota.ts';
@@ -150,6 +151,8 @@ export function valoareCota(c: Cota, p: readonly Punct[]): number | null {
     case 'aliniata': case 'raza': return Math.hypot(b.x - a.x, b.y - a.y);
     case 'diametru': return 2 * Math.hypot(b.x - a.x, b.y - a.y);
     case 'lungime': return urmaCota(c)?.l ?? null;
+    // Poziția: coordonata punctului pe axă față de zero (al doilea punct, ori originea foii), cu semn.
+    case 'pozitie': return c['axa'] === 'x' || c['axa'] === 'y' ? valoarePozitie(c['axa'], a, b ?? undefined) : null;
     case 'unghi': {
       const s1 = c.linie?.s1 === -1 ? -1 : 1, s2 = c.linie?.s2 === -1 ? -1 : 1;
       if (!x) return null;

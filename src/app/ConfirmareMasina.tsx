@@ -54,7 +54,7 @@ export function ConfirmareMasina({ cerere: c }: { readonly cerere: CerereConfirm
         <h2 id="confirmare-masina-titlu">{t(porneste ? 'masina.confirmare.porneste.titlu' : 'masina.confirmare.reia.titlu')}</h2>
         <p data-testid="confirmare-masina-cere">{t(porneste ? 'masina.confirmare.porneste.cere' : 'masina.confirmare.reia.cere', { extensie: c.extensie })}</p>
         <p className="masina-program" data-testid="confirmare-masina-program">
-          <strong>{c.nume ?? '—'}</strong>{' · '}{t('masina.program.linii', { n: c.program.linii.length })}<br />
+          <strong>{c.nume ?? '—'}</strong>{' · '}{t('masina.program.linii', { n: c.program.numar })}<br />
           <span className="masina-sha" data-sha={c.program.sha256}>SHA-256 {c.program.sha256.slice(0, 16)}…</span>
         </p>
         {c.eveniment === 'eliberare' && <p>{t('masina.confirmare.reia.pauza')}</p>}

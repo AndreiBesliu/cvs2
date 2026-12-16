@@ -84,6 +84,12 @@ export type CerereText =
 export type ReparatieCalculata = { readonly doc: Document; readonly piese: readonly Piesa[]; readonly sterse: readonly string[] };
 
 /**
+ * „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): comanda feliilor (un lot), calculată de fereastra ei pe documentul `doc`, cu
+ * foaia și instanța primei felii, făcută activă și aleasă după aplicare. Se aplică într-un pas doar dacă documentul e încă `doc`.
+ */
+export type FeliereCalculata = { readonly doc: Document; readonly comanda: Comanda; readonly foaie: string; readonly instanta: string };
+
+/**
  * Tăierea cu o linie dreaptă (ADR 0180, felia 10.3↑), calculată de workerul CAM pe documentul `doc`: instanțele tăiate, fiecare cu
  * părțile care îi iau locul (comanda `degrupeaza`), și instanțele noi, de ales după tăiere. Se aplică într-un pas doar dacă
  * documentul e încă `doc`.
@@ -216,6 +222,8 @@ export type ContextDocument = {
   readonly reparatie?: () => ReparatieCalculata;
   /** Tăierea din panoul Taie (ADR 0180), calculată de worker. */
   readonly taiere?: () => TaiereCalculata;
+  /** Feliile din fereastra „Taie în felii…” (ADR 0394 §3), calculate pe documentul de atunci. */
+  readonly feliere?: () => FeliereCalculata;
   /** Conversia din panoul Convertește (ADR 0180, felia 10.3↑d), calculată de worker. */
   readonly conversie?: () => ConversieCalculata;
   /**
@@ -555,51 +563,9 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
       if (c) ctx.scrie(executa(h, c));
     },
   },
-  {
-    // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat
-    // după original și decalată. Copiile legate le face doar «Încă…» (etapa 11).
-    id: 'document.duplica-selectia',
-    eticheta: 'actiune.duplica-selectia',
-    capabilitate: 'desen',
-    activa: (ctx) => {
-      if (ctx.selectie().length === 0) return 'motiv.nicio-selectie';
-      const s = scrie(ctx);
-      if (s !== true) return s;
-      if (!incape(ctx.istoric().doc, cresteCopia(ctx.istoric().doc, ctx.selectie(), ctx.foaie?.()))) return 'motiv.plafon';
-      return alesePreaDeparte(ctx, DECALAJ_COPIE.dx, DECALAJ_COPIE.dy) ? 'motiv.prea-departe' : true;
-    },
-    ruleaza: (ctx) => {
-      let h = ctx.istoric();
-      const alese = new Set(ctx.selectie());
-      const noi: string[] = [];
-      const comenzi: Comanda[] = [];
-      // Fiecare copie se aplică pe loc (într-un singur lot): pozițiile următoarelor țin cont de ea.
-      let doc = h.doc;
-      for (const original of foaieCtx(ctx, h.doc).instante.filter((i) => alese.has(i.id))) {
-        const piesaVeche = doc.piese.find((p) => p.id === original.piesa);
-        if (!piesaVeche) continue;
-        const id = idNou(doc);
-        const { radacina, ...restPiesa } = piesaVeche;
-        const piesa: Piesa = { ...structuredClone(restPiesa), radacina: copieArbore(radacina), id };
-        const foaie = foaieCtx(ctx, doc);
-        const c: Comanda = {
-          tip: 'adauga',
-          foaie: foaie.id,
-          instanta: { ...structuredClone(original), id, piesa: id, x: original.x + DECALAJ_COPIE.dx, y: original.y + DECALAJ_COPIE.dy },
-          pozitie: foaie.instante.findIndex((i) => i.id === original.id) + 1,
-          piesa: { piesa, pozitie: doc.piese.findIndex((p) => p.id === piesaVeche.id) + 1 },
-        };
-        doc = executa(istoricDin(doc), c).doc;
-        comenzi.push(c);
-        noi.push(id);
-      }
-      const c = pas(comenzi);
-      if (!c) return;
-      h = executa(h, c);
-      ctx.scrie(h);
-      ctx.selecteaza(noi);
-    },
-  },
+  // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, cu cotele piesei (ADR 0333 §3). Calculul stă în bucata adusă la cerere
+  // (`actiuniDocumentCalcul.ts`, felia 10.4↑z-15), ca pornirea să nu crească.
+  laCerere('document.duplica-selectia', 'actiune.duplica-selectia', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
   {
     id: 'document.sterge-selectia',
     eticheta: 'actiune.sterge-selectia',
@@ -687,6 +653,8 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   },
   // Tăierea și conversia vectorilor (ADR 0180): o tăiere din panoul Taie, calculată de worker, într-un pas.
   laCerere('document.taie', 'actiune.taie', (ctx) => (ctx.taiere ? true : 'motiv.nimic-ales')),
+  // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2): foile și piesele feliilor, din fereastra ei, într-un pas.
+  laCerere('document.taie-felii', 'actiune.taie-felii', (ctx) => (ctx.feliere ? true : 'motiv.nimic-ales')),
   // … și o conversie din panoul Convertește (arce, cercuri, dreptunghiuri), tot calculată de worker, într-un pas.
   laCerere('document.converteste', 'actiune.converteste', (ctx) => (ctx.conversie ? true : 'motiv.nimic-ales')),
   // Ghilotina (ADR 0308 §2): dreptunghiurile alese, despărțite cu tăieturi drepte comune, din meniul de clic dreapta și din paletă.

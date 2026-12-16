@@ -42,8 +42,8 @@ o('M12', F, "    onImagini(m.length === 0 ? r : [...r, ...m]);", "    onImagini(
 o('M13', D, "    const loc = u && d ? asezareDreptunghi(u.latime * d.celula, u.inaltime * d.celula, m.matrice)",
   "    const loc = u && d ? asezareDreptunghi(u.latime * d.celula, u.inaltime * d.celula, { ...m.matrice, e: m.matrice.e + 30 })", 'e2e',
   'desenul mutat față de element')
-o('M14', C, "  const r = await modelInBazin({ tip: 'previzualizare', retea, asezare: f.asezare, celula: f.celula }, { transfera: true });",
-  "  const r = await modelInBazin({ tip: 'previzualizare', retea, asezare: { ...f.asezare, fata: 'jos' }, celula: f.celula }, { transfera: true });", 'e2e',
+o('M14', C, "  return { tip: 'previzualizare', retea, asezare: f.asezare, celula: f.celula, ...felie };",
+  "  return { tip: 'previzualizare', retea, asezare: { ...f.asezare, fata: 'jos' }, celula: f.celula, ...felie };", 'e2e',
   'desenul cu altă așezare decât a documentului')
 o('M15', P, "            {rand(t('prop.model.triunghiuri'), String(f.triunghiuri))}", "", 'e2e', 'panoul fără triunghiuri')
 o('M16', P, "y: mm(f.marime[1]), z: mm(f.marime[2])", "y: mm(f.marime[1]), z: mm(f.marime[1])", 'e2e', 'panoul cu înălțimea greșită')

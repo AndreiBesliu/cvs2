@@ -118,7 +118,7 @@ Toate sunt ale formei (se schimbă din panou, câte un pas de anulare) și se ap
   - **OBJ:** `v` și `f` (poligoanele împărțite în evantai, indicii negativi), restul sărit, numărat.
   - **3MF:** arhiva zip (cititorul din `src/extensii/zip.ts`, `DecompressionStream`), `3D/3dmodel.model` (XML, cu garda
     entităților), obiectele cu `components` și `transform`, unitatea.
-  - **3DS** (bucățile `0x4110` / `0x4120`, matricea obiectului), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
+  - **3DS** (bucățile `0x4110` / `0x4120`; vârfurile sunt deja în coordonatele scenei, deci matricea obiectului nu se aplică), **VRML 2.0** (`IndexedFaceSet`, cu `Transform`),
     **DXF 3D** (`3DFACE`, `POLYLINE` polyface și mesh), mai târziu, în aceeași linie.
 - **Ușa** se alege după antet, apoi după nume, ca la celelalte formate. Culorile, materialele și texturile se sar.
 - **Ce se spune la import:** triunghiurile, mărimea, câte au fost scoase, dacă rețeaua e închisă (muchii fără pereche:
@@ -525,6 +525,133 @@ sesiunea principală, după recenzia 47897281923 (nimic important, trei mărunț
 - **Probele:** `model3d.formate.test.ts` (+4, și drumul workerului în Node). Otrăvurile `test/otravuri/20.1e-3.py`: 12 / 12
   prinse (H02 și H06 după probele întărite), martorul scapă; ancorele mutate în `20.1e.py` și `20.1e-2.py`, rulate din nou.
 
+## Implementarea (20.1↑f-1): oracolul zonelor
+
+Gata pe 12.12.2026, cu cuvântul sesiunii principale pentru 20.1↑f (numărul de schemă v45 rezervat; răspunsul 6a al
+owner-ului): oracolul întâi, `test/oracles/zone3d.ts`, fără importuri din `src/`, scris din §6 și de pe hârtie:
+
+- **Zona în lume:** `tot`, `dreptunghi` (colțul, laturile, unghiul), `vectori` (poligoane par-impar) și `contur` (pătratele
+  celulelor cu rețea, lărgite cu d); distanța cu semn la marginea fiecăreia, direct pe segmente și pe pătrate.
+- **Locul permis al centrului frezei** de rază R: `inauntru` (discul în zonă), `centru`, `trece` (discul atinge zona); la
+  `contur` cu `inauntru`, pe eșantioanele discului.
+- **Judecata:** o tăiere (nu G0) cu vârful sub fața plăcii, eșantionată la 0,05 mm, nu iese din locul permis; nivelul din jur
+  (unde câmpul e gol, vârful nu coboară sub nivelul ales); acoperirea (unde orice centru care atinge o coloană e permis,
+  lemnul lăsat cu zonă nu stă mai sus decât fără zonă).
+- **Probele:** `zone3d.oracol.test.ts` (7, pe hârtie, cu controalele negative). Otrăvurile `test/otravuri/20.1f-1.py`: 15 / 15
+  prinse, martorul scapă. Nimic în aplicație.
+
+## Implementarea (20.1↑f-2): zonele, în lucrare
+
+Gata pe 12.12.2026, după oracol: zona în lume, ca lucrarea o primește (`src/cam/zonaRelief.ts`, pur), legată în finisare și
+în degroșare (`zona`, parametrul lui `finisareRelief` și `degrosareRelief`). **Documentul nu se schimbă încă** (v45, cu
+interfața, în felia următoare).
+
+- **Zona în lume:** inele închise, citite par-impar (găurile sar, insulele din găuri taie din nou), lărgite cu d (conturul
+  modelului; 0 la dreptunghi și vectori). Silueta celulelor pline o dau `inelePeCelule` (marginile dintre o celulă plină și una
+  goală, legate în inele).
+- **Locul permis, exact pe fiecare linie:** liniile finisării sunt drepte, deci pe fiecare locul permis e o reuniune de
+  intervale: interiorul, din trecerile dreptei prin muchii, plus (e ≥ 0) sau minus (e < 0) intervalul fiecărei capsule, cu
+  e = d − R la „înăuntru”, d la „centru” și d + R la „trece”. La d = 0, exact; la conturul lărgit cu „înăuntru”, o margine de jos
+  (poate tăia ceva mai puțin într-un colț concav strâmt, niciodată afară).
+- **Liniile tăiate la zonă, după cote:** un punct rămâne doar într-un interval permis, iar două puncte vecine rămân legate doar
+  în același interval (segmentul dintre ele e permis tot); legătura la adâncime dintre două bucăți, doar pe un drum permis
+  (altfel freza urcă). O zonă fără nimic de tăiat dă programul gol, cu avertismentul. Fără zonă, programul de azi.
+- **Nivelul din jurul modelului** (§6) vine cu documentul: ține de celulele goale ale modelului, pe care le știe lucrarea
+  modelului (`src/cam/modelCam.ts`).
+- **Probele:** `zonaRelief.test.ts` (10): capsula, dreptunghiul la cele trei reguli (și o linie exact pe latură), gaura și
+  insula, conturul lărgit, bucățile, inelele celulelor (aria și apartenența); finisarea și degroșarea cu zone, judecate de
+  oracol (nicio tăiere afară, nicio legătură peste gaură; înăuntru, cât fără zonă, în săgeata eșantionului simulatorului).
+  Otrăvurile `test/otravuri/20.1f-2.py`: 18 / 18 prinse (Y07 după proba liniei pe latură), martorul scapă.
+
+## Forma în document (20.1↑f-3): câmpul `zona`
+
+Pe o finisare sau pe o degroșare (pe alt fel de operație, lucrarea refuză), câmpul opțional `zona`; lipsă înseamnă „tot”
+(programul de azi). Numărul schemei e **v44** (dat de sesiunea principală pe 15.12, după v43 al frezelor; rezervat întâi ca
+v45):
+
+| Câmp | Valori | Ce face |
+|---|---|---|
+| `fel` | `dreptunghi`, `vectori`, `contur` | felul zonei (§6) |
+| `x`, `y`, `w`, `h`, `unghi` | la `dreptunghi`: colțul, laturile (> 0) și unghiul (°, [0, 360)), în sistemul piesei (înaintea matricei rădăcinii ei, ca nodurile: în lume prin rădăcină și instanță, deci zona se mută, se rotește și se oglindește cu piesa) | dreptunghiul |
+| `noduri` | la `vectori`: 1–1 000 de noduri ale piesei, contururi închise (o cale deschisă, un relief sau un model: refuz) | zona par-impar |
+| `distanta` | la `contur`: lărgirea, mm, în [0, 1 000] | silueta lărgită |
+| `margine` | lipsă (freza rămâne în zonă), `centru`, `trece` | regula marginii |
+| `inJur` | lipsă (fundul, ca azi), `nivel`, `fata` | nivelul din jur |
+| `nivel` | cu `inJur: 'nivel'`: mm sub fața plăcii, în (0, 1 000] | nivelul scris |
+
+- **Silueta** (`contur`): la un model, celulele cu rețea; la un relief, celulele mai sus decât cea mai joasă (baza lui). Doar
+  pe o operație cu un singur model sau relief (două siluete suprapuse, citite par-impar, s-ar anula); altfel, refuz.
+- **Nivelul din jur:** celulele goale (la model, fără rețea; la relief, cele la baza lui) primesc în câmpul lucrării nivelul
+  ales (−nivel sau 0); freza coborâtă pe câmp nu trece atunci sub el nici deasupra golului, nici lângă el (cât raza frezei).
+  `fata` înseamnă „nu coborî lângă model”.
+- **Ușa** judecă forma câmpului (felul, valorile cerute de fel, marginile); lucrarea judecă restul (nodurile, felul operației,
+  silueta pe mai multe elemente).
+
+## Implementarea (20.1↑f-3)
+
+- **Documentul:** pe ramură, **v43** (`VERSIUNE_SCHEMA`, constanta `DE_LA_ZONA = 42` în `src/model/migrari.ts`): la unire
+  devine v45, după v43 al frezelor și v44 al cotelor, prin schimbul mecanic (migrarea, `CAMPURI_NOI_O`, `schema: N` din probe,
+  rândul din corpusul de aur). `SchemaZona` (`src/model/schemaDocument.ts`) judecă forma; migrarea v42 → v43 refuză un v42 care
+  are deja `zona`. Oracolul documentului are partea v43 (`problemeZonaV43O`), cazurile pe hârtie ZN / ZC și proba ușii
+  (`document.v43.oracol.test.ts`); corpusul de aur, finisarea vazei din v40 cu zona `contur` la 2 mm și nivelul 3.
+- **Lucrarea:** `zonaOperatiei` (`src/cam/zonaOperatie.ts`, pură) face forma din 20.1↑f-2: dreptunghiul, cu laturile rotite
+  în jurul colțului (x, y), prin matricea piesei (`FinisareFoaie.matricePiesa`: a instanței după a rădăcinii); vectorii, prin
+  `conturDeTaiat` și `poligon` (arcele sub 0,001 mm), doar contururi închise ale piesei (`FinisareFoaie.vectoriZona`); conturul,
+  silueta grilei (`inelePeCelule` pe celulele pline, `reliefElement` dă acum și `gol`), în lume, cu lărgirea `distanta`.
+  `cuNivelulDinJur` pune −nivel (sau 0, la `fata`) pe celulele goale, înaintea cotelor, deci și în planurile bazinului.
+- **Refuzurile:** zona pe alt fel de operație (`refuzFinisareSiBila`), un nod al zonei lipsă din piesă, o cale deschisă sau un
+  model printre vectori, silueta pe mai multe elemente; fiecare cu motivul lui.
+- **Probele:** `zonaOperatie.test.ts`: pe hârtie (dreptunghiul rotit și mutat, cercul aplatizat, silueta mutată, nivelul) și
+  programul unei semisfere, judecat de oracolul zonelor din 20.1↑f-1 (`judecaZona`, `judecaNivelul`) pe mutările exportate,
+  cu martorii (fără zonă și fără nivel, oracolul găsește). Fără zonă, programul de azi, octet cu octet.
+- **Fără interfață încă:** panoul, fișa exportului și zona pe planșă vin în 20.1↑f-4.
+## Implementarea (20.1↑f-4, 20.1↑f-5): ce s-a făcut altfel decât §6
+
+Consemnate la recenzia zonelor (14.12, făcută de un recenzent separat, cu regulile din `agent.yml`, cât limita contului API
+era pusă):
+
+- **Pe planșă** (f-5), zona se desenează doar ca un contur punctat, fără hașură și fără marginea frezei pe care o cere §6;
+  zona „contur” (în jurul modelului) nu se desenează deloc. Hașura și marginea frezei rămân de făcut.
+- **Feliile laserului** (`feliiLaser`, prin `reliefElement`, ADR 0390 §5) nu țin seama de zonă: laserul feliază modelul
+  întreg. Deocamdată voit (zona e a frezei: unde are voie centrul ei); dacă owner-ul vrea feliile doar în zonă, e o felie a lor.
+
+## Implementarea (20.1↑f-6): reparațiile recenziei
+
+Gata pe 14.12.2026, după recenzia zonelor (patru greșeli importante, reproduse cu scripturi), peste `main` adus. Probele
+întâi, roșii pe codul dinainte; fără zonă, programul rămâne cum era.
+
+- **Linia care pornește pe o latură** (`interior`, `src/cam/zonaRelief.ts`): punctul de pornire se judeca cu raza spre +x,
+  iar trecerile prin laturi săreau t = 0, deci pe latura dreaptă sau de sus, ori spre −x, înăuntru și afară se inversau pe
+  toată linia. Acum trecerile se numără pe toată dreapta, de la −∞ (afară), cu aceeași convenție a vârfurilor de pe dreaptă;
+  laturile de-a lungul liniei sunt margine (înăuntru), cu vârfurile la un ulp de dreaptă prinse. Zona pe marginea reliefului
+  nu mai taie afară, la niciun unghi, iar zona cât relieful, la „centru”, dă programul de fără zonă.
+- **Gruparea și degruparea** duc zona: dreptunghiul trece prin matricea care leagă sistemul vechi de cel nou (`zonaPrin`,
+  `src/model/zonaMutata.ts`: la grupare, matricea copilului; la degrupare, inversa ei), iar `cuNoduri` redenumește și nodurile
+  zonei „vectori”. Când dreptunghiul n-ar mai fi dreptunghi (o întindere inegală sub un unghi), gruparea se refuză
+  (`motiv.grupare-zona`); o zonă „vectori” pe alt copil decât operația oprește degruparea (`motiv.degrupare-zona`).
+- **„Relief 3D”** dă degroșării zona finisării, ca marginea și planul zero.
+- **Rolul personalizat** nu ia zona: se scoate în `model()` și la aplicare (zona e a piesei, ca despărțirea).
+- **Probele:** `zonaRelief.margini.test.ts` (6: pe hârtie, 400 de linii la întâmplare din vârfuri și de pe laturi față de
+  hârtie, programul cu zona pe marginea reliefului judecat de oracol, zona cât relieful), `zona.grupare.test.ts` (5),
+  `zona.roluri.test.ts` (2). Otrăvurile `test/otravuri/20.1f-6.py`: 15 / 16 prinse (Z06 după proba laturii rotite), Z01
+  practic echivalentă (schimbă doar partea în care se împinge dreapta, care contează numai pe laturile de-a lungul ei, adăugate
+  oricum ca margine), martorul scapă.
+- **La renumerotarea pe v45** (după v43 și v44 în `main`): corpusul de aur cu un commit de după unire, ciocnirea migrării pe un
+  v44, „versiunea mai nouă” scrisă ca 44 în probe și numele care se ciocnesc cu v43 al frezelor, cum le-a listat recenzia.
+
+## Implementarea (20.1↑f-7): a doua recenzie a zonelor
+
+Gata pe 15.12.2026, după recenzia lui 20.1↑f-6 (un lucru important și un mărunțiș). **Rolul personalizat aplicat pe o piesă
+cu zonă îi ștergea zona**: operațiile se construiau doar din șablon, deci finisarea mergea pe tot relieful, fără avertisment;
+iar cheia rolului ținea zona, așa că rolul nu se mai recunoștea pe piesă. Acum operația nouă ia zona operației de același fel
+a piesei (întâi cu același id), ca rolul de bază, iar cheia scoate zona. Degruparea are motivul ei pentru un dreptunghi care
+n-ar mai fi dreptunghi după copil (`motiv.degrupare-zona-forma`). Probele întâi, roșii pe codul dinainte; otrăvurile Z17–Z19
+în `20.1f-6.py`, toate prinse (Z18 după proba cheii).
+
+**Ce nu face:** o piesă cu două finisări (sau două degroșări) cu zone diferite, al cărei rol personalizat generează operații cu
+alte id-uri decât ale ei, primește zona primei pe toate operațiile de acel fel. Caz-limită, știut la acceptarea lui f-7, lăsat
+fără reparație acum.
+
 ## Implementarea (20.1↑g): „Relief 3D” și pe modele
 
 Gata pe 12.12.2026, la „mergem cu recomandarile tale si la cele vechi” al owner-ului (12.12, seara), transmis de sesiunea
@@ -582,6 +709,200 @@ Gata pe 14.12.2026, fără schemă, fără mașină și fără cod în pornire (
   În browser, benzile merg câte patru: câmpul de 5 M iese în ~3 s de împărțire plus ~2 s de benzi.
 - **Rămâne:** vederea „Unde nu ajunge freza” (ADR 0393) cere ascunsul tot cu rețeaua întreagă pe bandă
   (`inaccesibileModel.ts`); se poate muta pe aceeași împărțire, într-o felie separată.
+
+## Implementarea (20.1↑j-2): ascunsul pe aceleași benzi
+
+Gata pe 14.12.2026, la propunerea sesiunii principale, după 20.1↑j. Vederea „Unde nu ajunge freza” (ADR 0393) trimitea fiecărei
+benzi de 64 de rânduri toată rețeaua. Acum `ascunseModel` (`src/app/inaccesibileModel.ts`) cere o dată împărțirea (`imparte`,
+la 64 de rânduri), iar fiecare bandă primește doar triunghiurile ei, cu cutia întregii rețele (`cutie`, primită acum și de
+cererea `ascunse`). Împărțirea câmpului cuprinde tot ce cere ascunsul (un centru în triunghi e într-o celulă pe care o atinge
+triunghiul), iar ordinea trecerilor pe coloană nu schimbă aerul, deci ascunsul iese identic, celulă cu celulă. Probele: prin
+worker, cu bucățile numărate și cu un model fără bază comună (benzi goale, cutii diferite); împărțirea greșită și refuzul,
+cu motiv. Otrăvurile `test/otravuri/20.1j-2.py`: 6 / 6 (K05 după proba fără bază comună), martorul scapă.
+
+## Implementarea (20.1↑i-1): 3DS
+
+Gata pe 15.12.2026, la cuvântul sesiunii principale (cererile owner-ului din 12.12 și 14.12, să meargă liniile cu
+recomandările lor): primul dintre formatele vechi, în ordinea 3DS, VRML, DXF 3D. Cititorul e `src/model3d/model3ds.ts`
+(`citeste3ds`, pur, în workerul modelului): arborele de bucăți (id pe 2 octeți, lungimea pe 4, cu antetul), pe drumul
+0x4D4D → 0x3D3D → 0x4000 (numele, terminat în 0) → 0x4100 → 0x4110 (vârfurile) și 0x4120 (fețele, cu steagul).
+- **Matricea obiectului (0x4160) nu se aplică:** vârfurile unui 3DS sunt deja în coordonatele scenei; matricea e sistemul
+  local al obiectului, folosit de animație. Cadrul de animație (0xB000) și materialele se ignoră.
+- **Luminile (0x4600) și camerele (0x4700) se sar, numărate** („ce s-a sărit”).
+- **Unitatea:** 3DS n-o scrie; se alege în fereastră, ca la STL și OBJ.
+- **Refuzurile, cu motiv:** o bucată mai lungă decât locul ei, un fișier trunchiat, o față care trimite la un vârf care nu
+  există → `format` (textul lui, `format-3ds`); niciun triunghi cu arie → `fara-triunghiuri`; peste plafoane → `prea-mare`.
+- **Ușa:** după antet (0x4D4D, cu lungimea bucății principale cel mult cât fișierul), apoi după nume (`.3ds`).
+- **Martorul** (corpusul Python): `trimesh` nu citește 3DS, deci un al doilea cititor din biblioteca standard
+  (`triunghiuri_3ds`), scris din specificația bucăților; cubul are aceeași amprentă ca în STL, OBJ și 3MF.
+- **Mărimea:** totalul +0,6 kB (1 184,9 → 1 185,5 / 1 200), pornirea neschimbată. Cititorul stă în workerul modelului:
+  workerele se construiesc IIFE, deci o bucată a lui nu poate veni la cerere; mic, nu trebuie.
+- **Probele:** `model3d.3ds.test.ts` (cititorul, refuzurile, plafoanele, ușa aplicației), corpusul (două 3DS, trei
+  refuzate). Otrăvurile `test/otravuri/20.1i-1.py`: 12 / 12 (T03 și T05 după probele noi), martorul scapă.
+
+## Implementarea (20.1↑i-2): VRML 2.0
+
+Gata pe 15.12.2026, după 3DS, pe același cuvânt. Cititorul e `src/model3d/vrml.ts` (`citesteVrml`, pur, în workerul
+modelului): fișierul e citit pe octeți într-un arbore de noduri (`DEF` / `USE`, câmpurile cu numere, noduri sau liste), apoi
+parcurs cu matricea curentă.
+- **Ce se citește:** `Transform` (ordinea din specificație: T · C · R · SR · S · SR⁻¹ · C⁻¹), grupurile (`Group`, `Anchor`,
+  `Billboard`, `Collision`; din `LOD` primul nivel; din `Switch` alegerea lui), `Shape` cu `IndexedFaceSet` (`coord` /
+  `point`, `coordIndex`, poligoanele despărțite de −1, ultimul și fără −1, împărțite în evantai).
+- **Ce se sare, numărat:** celelalte geometrii (`Box`, `Sphere`, `Cylinder`, `Cone`, `ElevationGrid`, `Extrusion`, liniile,
+  punctele, textul) și `Inline`. Se ignoră materialele, luminile, vederile, senzorii, `Script` (cu interfața lui), `ROUTE`.
+- **Comprimat:** un fișier gzip (`.wrz`, sau un `.wrl` scris așa) se desface în fereastră (`desfaGzip`, `DecompressionStream`,
+  cu plafonul octeților), înaintea workerului.
+- **Unitatea:** VRML spune metri, dar programele de CAD scriu des milimetri: se alege în fereastră, implicit mm.
+- **Refuzurile, cu motiv (`format-vrml`):** un VRML 1.0 sau un fișier fără antetul „#VRML V2.0”, o acoladă sau o paranteză
+  neînchisă, un text neînchis, un `USE` nedefinit, o față spre un punct care nu există, punctele nu câte trei, `PROTO` /
+  `EXTERNPROTO`, peste 200 de niveluri; fără triunghiuri cu arie → `fara-triunghiuri`; peste plafoane → `prea-mare`.
+- **Ușa:** după antet („#VRML”), apoi după nume (`.wrl`, `.wrz`, `.vrml`).
+- **Martorul** (corpusul Python): `trimesh` nu citește VRML, deci un al doilea cititor din biblioteca standard și numpy
+  (`triunghiuri_vrml`), scris din specificație; cubul are aceeași amprentă ca în STL, OBJ, 3MF și 3DS.
+- **Probele:** `model3d.vrml.test.ts` (transformările pe hârtie, `DEF` / `USE`, `Switch`, `LOD`, evantaiul, ce se sare,
+  refuzurile, plafoanele, gzip-ul, ușa aplicației), corpusul (`cub.wrl`, `tetra.wrz`, patru refuzate). Otrăvurile
+  `test/otravuri/20.1i-2.py`: 19 / 19 (două verificări dublate, scoase), martorul scapă.
+
+## Implementarea (20.1↑i-3): DXF 3D
+
+Gata pe 15.12.2026, după VRML, pe același cuvânt; cu el, formatele vechi din prag sunt toate citite. Cititorul e
+`src/model3d/dxf3d.ts` (`citesteDxf3d`, pur, în workerul modelului; nu folosește cititorul DXF al vectorilor, regula
+`model3d-doar-model-geom`): perechile cod / valoare, din secțiunea ENTITIES.
+- **Ce se citește:** `3DFACE` (al patrulea colț egal cu al treilea face un triunghi, altfel două); `POLYLINE` polyface
+  (steagul 64: vârfurile 128 + 64, fețele 128, indicii 71–74 de la 1, negativi pentru o muchie ascunsă); `POLYLINE` mesh
+  (steagul 16: M × N vârfuri, închise cu steagurile 1 și 32; punctele de control ale unei suprafețe netezite se sar).
+- **Ce se sare, numărat:** `MESH`, solidele, suprafețele și blocurile inserate (`INSERT`, nedesfăcute în această felie);
+  liniile, arcele și textul se ignoră.
+- **Unitatea:** din `$INSUNITS` (țol, picior, mm, cm, m), aplicată înaintea rotunjirii la Float32, ca la 3MF; fără ea, aleasă
+  în fereastră.
+- **Drumul în aplicație:** un `.dxf` se deschide tot ca vectori (ADR 0101); când cititorul vectorilor a sărit entități 3D,
+  fereastra lui are **Deschide ca model 3D**, care trece fișierul în fereastra „Model 3D” (alegerea „Vectori” îl întoarce).
+  Alegerea liniei, cu recomandarea aplicată: nu ghicim după conținut, omul alege.
+- **Refuzurile, cu motiv (`format-dxf`):** un DXF binar, un rând care nu e o pereche cod / valoare, o polilinie fără `SEQEND`,
+  o față spre un vârf care nu există, un mesh fără M × N vârfuri, un număr stricat; fără fețe → `fara-triunghiuri`.
+- **Martorul** (corpusul Python): `ezdxf` recitește fișierele (fețele, polyface, mesh, unitatea); cubul polyface are aceeași
+  amprentă ca în STL, OBJ, 3MF, 3DS și VRML.
+- **Probele:** `model3d.dxf3d.test.ts`, corpusul (trei DXF, trei refuzate), proba din browser (`model3d.formate.spec.ts`:
+  butonul, unitatea din fișier, importul). Otrăvurile `test/otravuri/20.1i-3.py`: 15 / 15 (două verificări dublate, scoase),
+  martorul scapă.
+
+## Implementarea (20.1↑k): „Fă relief din model”
+
+Gata pe 15.12.2026, la cuvântul sesiunii principale din 15.12 (după formatele vechi, din recomandările liniei acceptate de
+owner pe 12.12). Fără schemă nouă, fără mașină: rândul din prag „Relief din model 3D (bas-relief din STL)”, partea reliefului.
+
+- **Ce face:** în secțiunea Modelul a panoului, **Fă relief din model** înlocuiește, pe același nod, forma `model` cu o formă
+  `relief` pe aceeași grilă (`nx`, `ny` ale câmpului, `celula` modelului) și cu un singur strat, „Din model” (`aduna`,
+  vizibil), făcut din câmpul conservativ al modelului, același cu al lucrării (`campModelVedere`). Felia modelului (ADR 0394)
+  trece pe relief. Un singur pas de anulare (`document.forma`, ca straturile reliefului); rețeaua rămâne în browser, deci
+  anularea aduce modelul întreg. Operațiile piesei rămân valabile: finisarea și degroșarea primesc și relief, și model.
+- **De ce pe loc, nu o piesă nouă alături** (alegerea liniei, cu recomandarea): relieful și modelul taie identic pe aceeași
+  grilă și matrice (`reliefElement`, `reliefDinModel` din `src/cam/modelCam.ts`), deci piesa își păstrează locul, rotirea și
+  operațiile; o copie alături ar dubla tăierea. Cine vrea și modelul îl duplică întâi.
+- **Scara nodului** (găsită de linia reliefului, înaintea unirii): modelul își scalează înălțimile cu scara s = √|det| a
+  matricei elementului, relieful nu (doar celula). Deci valorile stratului sunt v · s, iar felia [jos · s, sus · s]
+  (`src/model3d/inRelief.ts`: `scaraNod`, produsul scărilor de pe drum; `valoriInRelief`; `felieInRelief`, care refuză o felie
+  ieșită peste 10 000 mm). Proba: `model3d.inRelief.test.ts`, prin `reliefElement`, cu s = 0,5, 1, 2 și cu felie, aceeași
+  celulă, matrice, cotă a planului zero și același Z, celulă cu celulă. Din mânere, scara intră în așezare, deci de obicei
+  s = 1.
+- **Workerul reliefului:** cererea nouă `din-grila` (`nx`, `ny`, `celula`, `valori`), care face stratul din valori date
+  (`dinValori`); refuză o grilă greșită (`celula`), iar o listă de altă lungime e greșeala celui care cere și aruncă (ca la
+  `model`). Valorile se transferă (o copie anume).
+- **Golul nu e același:** la model, golul e doar celula fără rețea (NaN); la relief, orice celulă la cea mai joasă valoare a
+  compusului. După conversie, fundalul unui model care stă la z = 0 (un STL de basorelief) devine gol: silueta e partea
+  ridicată. Asta schimbă doar ce citesc golul: zona `contur`, nivelul din jur și urechile feliei; tăierea (Z-ul) e aceeași.
+  Celulele fără rețea sunt gol și la relief (proba o cere).
+- **Precizia:** dalele cuantizează pe Uint16, la cel mai apropiat cod, deci o înălțime se rotunjește cu cel mult
+  (M − m) / 131 068 pe dală, în ambele sensuri: relieful poate ieși sub câmpul conservativ cu atât (~0,4 µm la 50 mm), sub
+  rezoluția postului. Câmpul rămâne conservativ până la acest prag, nu strict.
+- **Stările:** se lucrează; rețeaua lipsă din browser („adu fișierul proiectului”); refuzul câmpului sau al grilei, cu motivul;
+  modelul schimbat cât se lucra (nu scrie peste el).
+- **Probele:** `relief.dinGrila.test.ts` (valorile prin dale, cu pragul; golurile; refuzurile), `model3d.inRelief.test.ts`,
+  `model3d.relief.spec.ts`
+  (treptele: relieful 800 × 800 la 0,05, stratul în document și în baza reliefurilor, înălțimile 3…12 mm în panou, Ctrl+Z;
+  rețeaua lipsă). Otrăvurile `test/otravuri/20.1k.py`: 13 / 13, martorul scapă.
+- **Mărimea:** totalul 1 191,3 → 1 192,1 / 1 200 kB (peste `main` `c55ba093`); pornirea neschimbată (117,2).
+
+## Implementarea (20.1↑k-2): exact, cu câmpul `conservativ` (documentul v47; linia 3D)
+
+**Decizia owner-ului, 15.12.2026, în sesiunea principală.** Proba pe programul tăiat, cerută de sesiunea principală înaintea
+unirii lui 20.1↑k, a arătat că relieful făcut direct din model taie sub model: CAM-ul citește relieful interpolat biliniar
+(`campPeCelula`), iar modelul pe celulă, ca maximul rețelei (`campDat`). Pe semisferă, la celula 0,25: 53 884 din 230 400 de
+subcelule sub câmpul conservativ, cu cel mult 1,05 mm, pe pereți și la marginea modelului. Dilatarea 3 × 3 a stratului ar fi
+dat 0 sub model, dar până la 3,9 mm în plus pe pereți. La alegerea dintre relieful „umflat” (fără schemă), exact cu un câmp
+nou și amânarea conversiei, owner-ul: **„Exact, cu câmp nou (v47)”**. Felia a început-o linia modelelor (`wip/20.1-v47`) și a
+terminat-o linia 3D (frezele, relieful și modelele, unite pe 15.12 și lucrate de sesiunea principală), cu recomandările
+liniilor reliefului și modelelor, de acord între ele.
+
+- **Documentul v47:** `StratRelief.conservativ?: true`: valorile stratului sunt maximul suprafeței pe celulă (un strat făcut
+  dintr-un model), nu eșantioane în centrul celulei. Migrarea v46 → v47 schimbă doar numărul și refuză un v46 care are deja
+  câmpul pe un strat (oracolul documentului: `strat-relief:conservativ`, cazurile CS01–CS04). „Fă relief din model” îl pune.
+- **Citirea, o singură decizie** (`citireRelief`, `src/model/straturiRelief.ts`), luată de lucrare (`reliefElement`, deci și
+  de feliile laserului și de zone) și spusă în panoul straturilor, cu același motiv:
+  - `conservativ`: un singur strat vizibil, conservativ, pe „Adună”: compusul e chiar stratul, citit pe celulă
+    (`ReliefCam.conservativ`), cu golul ca la model (celulele fără valoare ale stratului). Programul e al modelului, mișcare
+    cu mișcare, până la cuantizarea dalelor (proba pe programul tăiat: s = 0,5, 1, 2, oglindit, cu felie, cu zona `contur`,
+    cu nivelul din jur);
+  - `interpolat`: niciun strat conservativ vizibil (și cu unul ascuns): citirea de până acum, octet cu octet;
+  - `refuz`, cu motiv: un strat fără câmp alături (`amestec`, cu straturile fără câmp numite), două straturi conservative
+    (`multe`) sau stratul pe alt mod decât „Adună” (`mod`). Un amestec citit pe celulă nu mai e marginea de sus a
+    suprafeței: un strat fără câmp nu e un maxim, iar pe celulele acoperite doar în parte „Scade”, „Mai jos”, „Înlocuiește”,
+    „Înmulțește” și suma a două maxime nu țin marginea. Dilatarea stratului nu ține la marginea lui (lângă gol coboară iar
+    sub model; cu „Înlocuiește”, un inel dilatat coboară un strat mai înalt de dedesubt). Amestecurile vin doar la cererea
+    owner-ului, într-o felie a lor, cu oracolul lor.
+- **Cuantizarea în sus:** dalele unui strat conservativ se cuantizează la codul de deasupra (`cuantizeaza(…, sus)`,
+  `stratDinGrila(…, sus)`, doar cererea `din-grila` a conversiei), deci relieful citit nu coboară niciodată sub câmpul modelului
+  (cel mult un pas de cod peste, (M − m) / 65 534 pe dală). Paragraful „Precizia” din 20.1↑k nu mai ține pentru straturile
+  conservative; amprentele dalelor de până acum nu se schimbă. Proba pe programul tăiat cere acum ca relieful să nu coboare
+  sub model nicăieri (căzuse cu 3–10 µm la cel mai apropiat cod).
+- **Golul:** cu stratul conservativ, golul e ca la model (paragraful „Golul nu e același” din 20.1↑k ține doar pentru citirea
+  interpolată).
+- **Ce păstrează câmpul:** ochiul, numele, modul și ordinea stratului, ștergerea altui strat, mutarea, rotirea și oglindirea
+  nodului (citirea rămâne exactă). Orice operație pe strat îl coace (`cuStratCopt`) și scoate câmpul, ca rețeta: valorile nu
+  mai sunt un maxim pe celulă. După scalarea nodului, relieful nu mai e „modelul scalat” (Z nu se scalează la relief), dar
+  citirea lui rămâne exactă.
+- **Ce citește tot suprafața interpolată:** desenul, analiza, măsura reliefului. „Prea îngustul” (cererea `maxim`, 21.B↑d)
+  reduce același compus cu maximul pe bloc, deci la un strat conservativ dă maximul celulelor pe care le taie CAM-ul; nu cere
+  o citire separată. Exportul PNG pe 16 biți (ADR 0322) pierde câmpul: o imagine recitită e un strat obișnuit.
+- **Fără câmp, totul octet cu octet:** corpusul CAM, aurul plăcilor 18 și 19, litofania.
+- **Corpusul de aur:** v47 (medalionul primește stratul conservativ „Din model”), cu v46 pe ultimul commit cu schema 46.
+- **Probele:** `relief.conservativ.test.ts` (cuantizarea „≥” pe dale cu goluri, la cinci amplitudini; cuantizarea
+  obișnuită neschimbată; stratul din grilă; citirea: conservativ, interpolat, ascuns, amestecul, modurile, două straturi),
+  `model3d.inRelief.program.test.ts` (8 cazuri, cu „niciodată sub model”), `document.v47.oracol.test.ts`,
+  `documente.aur.test.ts`.
+
+### Recenzia independentă (15.12.2026, din sesiunea principală, cu limita API atinsă)
+
+Un recenzent separat, pe arborele lui `42dec0bb` și pe diferența fără fișierele de aur, a găsit:
+
+- **Important:** cinci probe ale lui 20.1↑k (`relief.dinGrila`, `model3d.inRelief`) aveau toleranța rotunjirii la cel mai
+  apropiat cod, jumătate de pas; cu dalele în sus, abaterea e un pas întreg, deci cădeau. Probele cer acum „niciodată sub”
+  și cel mult un pas peste; `model3d.inRelief` pune stratul cu `conservativ` (nu citea deloc ramura v47) și cere golul
+  modelului, celulă cu celulă.
+- **Rotunjirea Float32 a conversiei:** `valoriInRelief` rotunjea v · s la cel mai apropiat Float32, deci la o scară care nu e
+  putere a lui 2 jumătate din celule ieșeau sub v · s (cel mult un ulp, ~2 · 10⁻⁶ mm la 40 mm). Acum `susFloat32`, cu proba
+  la s = 1,37, 0,73, 3,1 și ⅓.
+- **Scara veche în panou:** o scalare a nodului cât se lucra schimbă matricea, nu forma, deci verificarea „modelul s-a
+  schimbat” o lăsa să treacă, iar valorile înmulțite cu scara veche se puneau la scara nouă. Acum și scara se citește din nou
+  înainte de aplicare („Modelul sau scara lui s-au schimbat cât se lucra”). Fără probă: e o cursă între calcul și editare.
+- **Mărunțișuri, făcute:** proba amprentelor compara codul nou cu el însuși (acum amprenta e cea scrisă de codul din `main`);
+  motivele conversiei erau coduri brute (`felie`, `celula`), acum texte; textele refuzului spun și feliile laserului;
+  stratul conservativ se decodează o singură dată (înainte, a doua oară pentru gol: încă o grilă, ~268 MB la 8192²).
+- **Rămân, sub rezoluția postului, spuse aici:** (1) fără plan zero, vârful se pune la fața plăcii după maximul reliefului;
+  maximul convertit poate urca cu un ulp Float32 față de al modelului, deci tot relieful coboară cu atât (~4 · 10⁻⁶ mm la
+  40 mm); cu un plan zero dat, nimic. (2) În „Taie în felii”, un platou al modelului exact pe granița unei felii (la `EPS_FELIE`
+  = 10⁻⁶) poate trece, convertit, cu până la un pas de cod peste ea, deci conturul acelei felii crește cu acel platou;
+  finisarea, degroșarea și feliile laserului (tăiate la jumătatea pasului) nu sunt atinse.
+
+## Renumerotarea pe v44 (15.12.2026)
+
+La cuvântul sesiunii principale, după unirea frezelor (v43, `2adebe01`): `main` adus în ramură, iar zonele trec pe **v44**.
+Migrarea v43 → v44 (`DE_LA_ZONA = 43`, `src/model/migrari.ts`) schimbă doar numărul și refuză un v43 care are deja `zona`;
+oracolul documentului are partea v44 (`problemeZonaV44O`, `CAMPURI_NOI_O[44]`), cazurile ZN / ZC trec pe v44 (ZC0, ZC1 sunt
+v43 cu `zona`), proba ușii e `document.v44.oracol.test.ts`, iar `document.v43.oracol.test.ts` rămâne a feliilor (ADR 0394).
+„Versiunea mai nouă” e acum 45 în probe; probele care țin versiunea curentă scriu `schema: 44`. Corpusul de aur are rândul
+v44 (finisarea vazei, cu zona `contur` la 2 mm și nivelul 3), iar v43 primește ultimul lui commit (`2adebe0`). Cu felia unui
+relief sau a unui model (ADR 0394), golul zonei se citește din câmpul întreg, nu din fereastra feliei (`reliefElement`).
 
 ## Respinse
 

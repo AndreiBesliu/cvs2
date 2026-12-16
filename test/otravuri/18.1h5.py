@@ -22,8 +22,9 @@ o('L02', RF, "    const i = p.ultima % F0.w, j = (p.ultima - i) / F0.w + p.j0;",
   'indiciul de la segmentul dinainte, cu cutia pe rândul local')
 o('L03', RF, "    const x0 = i * s, y0 = (p.j0 + j * k) * h, x1", "    const x0 = i * s, y0 = (j * k) * h, x1", 'banda',
   'cutia unei frunze pe bandă, fără începutul benzii')
-o('L04', RF, "  for (let i = 0; i <= mx; i++) jos[i] = cotaModel(z, nx, ny, c, i * h, j0 * h);",
-  "  for (let i = 0; i <= mx; i++) jos[i] = cotaModel(z, nx, ny, c, i * h, 0 * h);", 'banda',
+# L04 mutată pe 15.12 (felia 18.1↑k): `cotaModel` primește acum și începutul benzii din `z` (`zj0`, 18.1↑h-7a).
+o('L04', RF, "  for (let i = 0; i <= mx; i++) jos[i] = cotaModel(z, nx, ny, c, i * h, j0 * h, zj0);",
+  "  for (let i = 0; i <= mx; i++) jos[i] = cotaModel(z, nx, ny, c, i * h, 0 * h, zj0);", 'banda',
   'nodurile primului rând al benzii, luate de pe primul rând al reliefului')
 o('L05', RF, "    const t = jos; jos = sus; sus = t;", "", 'banda', 'nodurile nu se mută la rândul următor: tot câmpul din primele două rânduri')
 o('L06', RF, "      F[(j - j0) * nx + i] = m;", "      F[j * nx + i] = m;", 'banda', 'câmpul pe 9 puncte (q = 1), scris pe rândul global în tabloul benzii')

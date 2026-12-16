@@ -229,6 +229,11 @@ type Props = {
    * și fără îndreptări (vectorii vin exact peste imagine).
    */
   readonly dinFoaie?: boolean;
+  /**
+   * Un DXF cu fețe 3D sărite (felia 20.1↑i-3): „Deschide ca model 3D” trece fișierul în fereastra „Model 3D”; lipsă: fără
+   * buton.
+   */
+  readonly onModel3d?: () => void;
   /** O imagine adusă cu „Importă…” (ADR 0310 §7): alegerea de sus, Vectori sau Relief; lipsă: fără ea (imaginea de pe foaie). */
   readonly rezultatImagine?: { readonly ales: RezultatImagine; readonly onAlege: (r: RezultatImagine) => void };
   /** O imagine (ADR 0220 §10): alegerile trasării, schimbarea lor și octeții imaginii pentru previzualizare. */
@@ -247,7 +252,7 @@ type Props = {
  * când contează, unitățile spuse de fișier, straturile unui PDF sau AI și raportul.
  */
 export function DialogImport({
-  nume, stare, pxPeTol, pxAutomat, unitate, unitateWmf, pagina, imaginePdf = false, onImaginePdf, legare, seRecitesc, motiv, onPx, onUnitate,
+  nume, stare, pxPeTol, pxAutomat, unitate, unitateWmf, pagina, imaginePdf = false, onImaginePdf, legare, seRecitesc, motiv, onPx, onUnitate, onModel3d,
   onUnitateWmf, onPagina, onImporta, onInchide, coada, onSari, de, trasare, imagineFoaie, dinFoaie = false, rezultatImagine,
 }: Props) {
   const limba = useLimba();
@@ -422,6 +427,10 @@ export function DialogImport({
           onClick={(e) => { if (e.detail <= 1) pe.onDoarImaginea(); }}>
           {t('import.imagine-foaie.doar')}
         </button>
+      )}
+      {/* Un DXF cu fețe 3D (felia 20.1↑i-3): citit ca model 3D, nu ca vectori. */}
+      {onModel3d && stare !== 'citire' && stare.format === 'dxf' && ((stare.avertismente as AvertismenteDxf | undefined)?.['sarit-3d'] ?? 0) > 0 && (
+        <button type="button" data-buton="model3d" onClick={(e) => { if (e.detail <= 1) onModel3d(); }}>{t('import.dxf.model3d')}</button>
       )}
       {stare !== 'citire' && !stare.ok && stare.cod === 'neincarcat' && (
         <button type="button" onClick={() => { window.location.reload(); }}>{t('eroare.reincarca')}</button>

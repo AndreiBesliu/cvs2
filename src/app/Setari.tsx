@@ -31,6 +31,10 @@ import {
 import { schimbaSetariPanza, useSetariPanza } from './setariPanza.ts';
 import { burghiuNou, schimbaBanca, useBanca } from './setariBanca.ts';
 import { schimbaMandrina, useMandrina } from './setariMandrina.ts';
+import { eMasinaImplicita, MASINA_IMPLICITA, POSTURI_MASINA, schimbaMasinaMea, useMasinaMea, type AerMasina, type MasinaMea } from './masinaMea.ts';
+import { PARCARE_MAXIMA, Z_SIGUR_MAXIM, Z_SIGUR_MINIM } from '../cam/regimExport.ts';
+import { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
+import { ORIGINI, type OrigineXY } from '../ir/montaj.ts';
 import { eMandrinaImplicita, MANDRINA_IMPLICITA, MARGINI_MANDRINA, type FelMandrina, type SetariMandrina } from '../model/mandrina.ts';
 import { codBancaBun, MARGINI_BANCA, problemeBanca, type BancaBurghie, type BurghiuBanca, type CampBurghiu } from '../model/bancaBurghie.ts';
 
@@ -39,7 +43,7 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** Secțiunile ferestrei, în ordine; o secțiune nouă (lipirea, grila, colțurile, ADR 0330 §6) se adaugă aici. */
-export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca', 'mandrina'] as const;
+export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'masina', 'banca', 'mandrina'] as const;
 export type SectiuneSetari = (typeof SECTIUNI_SETARI)[number];
 
 type Margini = readonly [number, number];
@@ -64,7 +68,8 @@ function CampNumar({ id, setare, eticheta, nota, valoare, margini, la, virgula }
   const [gresit, setGresit] = useState(false);
   const ia = (): void => {
     if (text === null) return;
-    const v = citesteNumar(text);
+    // Cu margini negative (decalajul băncii de burghie, parcarea din Mașina mea), și cu semn (felia 28.9↑c).
+    const v = citesteNumar(text, margini[0] < 0);
     if (v === null || v < margini[0] || v > margini[1]) {
       setGresit(true);
       return;
@@ -481,6 +486,72 @@ function DesenMandrina({ s, virgula }: { readonly s: SetariMandrina; readonly vi
  * mașinii, cu marja, pentru judecata coliziunii de la export. Ținută în browser: e a mașinii, nu a proiectului; valorile de
  * pornire sunt doar de început.
  */
+/**
+ * Secțiunea Mașina mea (ADR 0295, felia 28.9↑b): alegerile exportului care sunt ale mașinii (postul, unitățile, originea, Z0,
+ * Z-ul sigur și parcarea, supracursa cu bifa ei, `$$`-ul), aceleași cu ale ferestrei exportului și ținute în același loc.
+ * Schimbarea sculei rămâne în fereastră (depinde de ce acceptă postul și de câte freze are programul).
+ */
+function SectiuneMasina({ virgula }: { readonly virgula: boolean }): ReactNode {
+  const id = useId();
+  const m = useMasinaMea();
+  const post = POSTURI_MASINA.some(([x]) => x === m.post) ? m.post : MASINA_IMPLICITA.post;
+  const numar = (s: string, semn = false): number => citesteNumar(s, semn) ?? 0;
+  const aer = (x: Partial<AerMasina>): void => { schimbaMasinaMea({ aer: { ...m.aer, ...x } }); };
+  const schimba = (x: Partial<MasinaMea>): void => { schimbaMasinaMea(x); };
+  return (
+    <div className="setari-sectiune" data-sectiune="masina">
+      <h3 id={`${id}-titlu`}>{t('setari.sectiune.masina')}</h3>
+      <p className="setari-intro">{t('setari.masina.intro')}</p>
+      <section className="setari-grup" aria-labelledby={`${id}-grup`} data-grup="masina">
+        <header>
+          <h4 id={`${id}-grup`}>{t('setari.masina.grup')}</h4>
+          <button type="button" className="setari-implicit" data-setari-implicit="masina" disabled={eMasinaImplicita(m)}
+            onClick={() => { schimbaMasinaMea(MASINA_IMPLICITA); }}>{t('setari.implicit')}</button>
+        </header>
+        <Alegere id={`${id}-post`} setare="masina.post" eticheta={t('setari.masina.post')} nota={t('setari.masina.post.nota')}
+          valoare={post} valori={POSTURI_MASINA.map(([v, nume]) => ({ v, text: nume }))} la={(v) => { schimba({ post: v }); }} />
+        <Alegere<MasinaMea['unitati']> id={`${id}-unitati`} setare="masina.unitati" eticheta={t('setari.masina.unitati')}
+          valoare={m.unitati} valori={(['mm', 'inch'] as const).map((v) => ({ v, text: t(`setari.masina.unitati.${v}`) }))}
+          la={(v) => { schimba({ unitati: v }); }} />
+        <Alegere<OrigineXY> id={`${id}-origine`} setare="masina.origine" eticheta={t('setari.masina.origine')}
+          valoare={m.origine} valori={ORIGINI.map((v) => ({ v, text: t(`setari.masina.origine.${v}`) }))}
+          la={(v) => { schimba({ origine: v }); }} />
+        <Alegere<MasinaMea['z0']> id={`${id}-z0`} setare="masina.z0" eticheta={t('setari.masina.z0')}
+          valoare={m.z0} valori={(['sus', 'jos'] as const).map((v) => ({ v, text: t(`setari.masina.z0.${v}`) }))}
+          la={(v) => { schimba({ z0: v }); }} />
+        <CampNumar id={`${id}-z-sigur`} setare="masina.z-sigur" eticheta={t('setari.masina.z-sigur')} nota={t('setari.masina.z-sigur.nota')}
+          valoare={numar(m.aer.zSigur)} margini={[Z_SIGUR_MINIM, Z_SIGUR_MAXIM]} virgula={virgula}
+          la={(v) => { aer({ zSigur: textNumar(v, virgula) }); }} />
+        <Alegere<AerMasina['parcare']> id={`${id}-parcare`} setare="masina.parcare" eticheta={t('setari.masina.parcare')}
+          valoare={m.aer.parcare} valori={(['nu', 'origine', 'punct'] as const).map((v) => ({ v, text: t(`setari.masina.parcare.${v}`) }))}
+          la={(v) => { aer({ parcare: v }); }} />
+        {m.aer.parcare === 'punct' ? (
+          <>
+            <CampNumar id={`${id}-parcare-x`} setare="masina.parcare-x" eticheta={t('setari.masina.parcare-x')}
+              valoare={numar(m.aer.x, true)} margini={[-PARCARE_MAXIMA, PARCARE_MAXIMA]} virgula={virgula}
+              la={(v) => { aer({ x: textNumar(v, virgula) }); }} />
+            <CampNumar id={`${id}-parcare-y`} setare="masina.parcare-y" eticheta={t('setari.masina.parcare-y')}
+              valoare={numar(m.aer.y, true)} margini={[-PARCARE_MAXIMA, PARCARE_MAXIMA]} virgula={virgula}
+              la={(v) => { aer({ y: textNumar(v, virgula) }); }} />
+          </>
+        ) : null}
+        <CampNumar id={`${id}-supracursa`} setare="masina.supracursa" eticheta={t('setari.masina.supracursa')}
+          nota={t('setari.masina.supracursa.nota')} valoare={numar(m.supracursa)} margini={[0, SUPRACURSA_MAXIMA]} virgula={virgula}
+          la={(v) => { schimba({ supracursa: textNumar(v, virgula) }); }} />
+        <Bifa id={`${id}-prin-foaie`} setare="masina.prin-foaie" eticheta={t('setari.masina.prin-foaie')} valoare={m.prinFoaie}
+          la={(v) => { schimba({ prinFoaie: v }); }} />
+        <div className="setari-rand">
+          <label htmlFor={`${id}-setari`}>{t('setari.masina.setari')}</label>
+          <textarea id={`${id}-setari`} data-setare="masina.setari" rows={4} spellCheck={false} value={m.setari}
+            aria-describedby={`${id}-setari-nota`} onChange={(e) => { schimba({ setari: e.currentTarget.value }); }} />
+          <small id={`${id}-setari-nota`}>{t('setari.masina.setari.nota')}</small>
+        </div>
+        <p className="setari-nota-grup">{t('setari.masina.strategie.nota')}</p>
+      </section>
+    </div>
+  );
+}
+
 function SectiuneMandrina({ virgula }: { readonly virgula: boolean }): ReactNode {
   const id = useId();
   const s = useMandrina();
@@ -693,6 +764,7 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
           {aleasa === 'panza' ? <SectiunePanza /> : null}
           {aleasa === 'bara' ? <SectiuneBara /> : null}
           {aleasa === 'banca' ? <SectiuneBanca virgula={limba === 'ro'} /> : null}
+          {aleasa === 'masina' ? <SectiuneMasina virgula={limba === 'ro'} /> : null}
           {aleasa === 'mandrina' ? <SectiuneMandrina virgula={limba === 'ro'} /> : null}
         </div>
         <div className="butoane">

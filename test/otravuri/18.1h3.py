@@ -12,8 +12,9 @@ def o(id, fis, vechi, nou, set, ce):
 
 RF = 'src/cam/reliefFinisare.ts'
 
-o('H00', RF, "  /** Linia `k` a reliefului `ip`, în lume, în ordinea parcurgerii (zigzag: liniile impare, invers). */",
-  "  /** Linia `k` a reliefului `ip`, în lume, în ordinea parcurgerii (zigzag: liniile impare, invers).  */", 'puncte',
+# H00 mutată pe 15.12 (felia 18.1↑k): comentariul s-a mutat în afara funcției (18.1↑h-6), cu reliefului `g`.
+o('H00', RF, "/** Linia `k` a reliefului `g`, în lume, în ordinea parcurgerii (zigzag: liniile impare, invers). */",
+  "/** Linia `k` a reliefului `g`, în lume, în ordinea parcurgerii (zigzag: liniile impare, invers).  */", 'puncte',
   'martorul: un spațiu într-un comentariu (trebuie să scape)')
 o('H01', RF, "    if (sus < -EPS && puncte * Math.ceil(-sus / o.pas - 1e-6) > PUNCTE_FINISARE_MAXIM) {", "    if (false) {", 'puncte',
   'refuzul timpuriu scos: verdictul vine iar după cote (minute la 4000²)')

@@ -3,11 +3,101 @@
 _cncvs2, relieful 2.5D / 3D, felia 18.1↑ adusă din etapa 18 („Relieful 1: nucleul, relieful din imagine, prelucrarea 3D
 din relief”): ramura `wip/18.1-relief` (din `main`, 24.11), ADR-urile 0310–0329, canalul `relief`; PORNITĂ pe 24.11, la
 cuvântul owner-ului; ADR 0310 ACCEPTAT pe 24.11 (1a–6a); felia 18.1↑a GATA și UNITĂ pe 24.11 (documentul v28); felia 18.1↑b
-GATA pe 25.11, de unit_
+GATA pe 25.11, de unit; **PREDATĂ pe 15.12** liniei „3D”, lucrată de sesiunea principală (secțiunea „Predarea”)_
 
 Pornită pe 24.11.2026, la „ce urmeaza in roadmap si nu a fost atins deloc si putem incepe” și „ok, scrie brief-ul pentru
 relief si pentru cote” ale owner-ului (în sesiunea principală). E primul lucru din blocul relief + 3D (etapele 18–24),
 care ține 31 din cele 40 de rânduri v1 ale pragului încă nepornite.
+
+## Predarea (15.12.2026)
+
+Decizia owner-ului (15.12, ~19:25, transmisă de sesiunea principală): liniile reliefului, „3D din modele” și frezelor se
+unesc într-o singură linie, „3D”, lucrată de sesiunea principală, într-un worktree al ei. Linia reliefului se oprește aici.
+
+**În lucru: nimic.** Tot ce a făcut linia e în `main`: 18.1↑a … 18.1↑k și 19.1↑a … 19.1↑l-4, cu lanțul compact
+18.1↑h-11 … h-16 și h-18. Ultimele: 18.1↑k (otrăvurile rămase în urmă, unirea 260) și registrul listelor `18.1h11` …
+`18.1h18` (`6e528edc`). Nimic necomis. Ramurile liniei de pe `origin` sunt toate în `main` și se pot șterge:
+`wip/18.1-otravuri`, `wip/18.1-registru`, `wip/18.1h-18-otrava`, `wip/19.1-relief2`, `wip/19.1j-4-masura`,
+`wip/19.1l-podea`, `wip/4.A-otravuri`. `wip/18.1-relief` doar după unirea acestei note.
+
+**Întrebările deschise la owner** (recomandarea liniei întâi):
+1. **Plafonul programului.** ADR 0326 e acceptat cu b), 12 000 000, cu condiția măsurii din browser. `PLAFON_LINII` rămâne
+   2 000 000 până când owner-ul completează tabelele de măsură din ADR. Pe calculatorul lui:
+   `node --expose-gc scripts/masura-blocuri.ts 3`. Apoi, pe test, exportul unui relief de 4000² cu bila Ø3 și pasul lateral
+   1,7 mm, cu vârful memoriei filei și al workerului. Condiția: ~2 M de linii × 6 sub ~3 GiB pe worker.
+   Felia 18.1↑h-17 schimbă doar constanta, cu probele ei la noua margine; lanțul h-11 … h-16 e deja în `main` și pe test.
+2. **Lumina litofaniei** (18.1↑f-2, ADR 0321). Lumina după material, cu coeficientul măsurat pe o plăcuță de trepte tăiată
+   de owner; până atunci, lumina liniară. Recomandat: întâi plăcuța (o fișă mică, fără cod), apoi felia.
+3. **Eticheta degroșării** (ADR 0327, recenzia lui 19.1↑l-2). Comentariul degroșării trece de 68 de caractere cu orice id
+   real, pe orice document, deci „pasul lateral 2.5” rămâne fără „mm”. O etichetă mai scurtă schimbă octeții și amprentele
+   oricărui program cu degroșare. Recomandat: o etichetă mai scurtă pentru toate, într-o felie a ei, cu aurul plăcilor 18 și
+   19 și cu amprentele refăcute și citite în commit; altfel, rămâne cum e (nu taie nimic greșit, doar textul).
+4. **Podeaua pe planșă** (ADR 0327, „Ce nu se face acum”). Podeaua nu se arată pe planșă și nu e în fișa operației ca număr,
+   fiindcă lucrarea o socotește la export. Desenul și rândul „Podeaua” spun deja „până la planul zero, cel mult la A mm”.
+   Recomandat: o felie doar dacă owner-ul o cere.
+5. **Plăcile 18 și 19**, tăiate de owner după fișele lor (`docs/etape/placa-18.md`, `placa-19.md`): T1 plata Ø6, T2 bila Ø6.
+   Materialul plăcii 19 e hotărât: MDF, cu martorul C. Ele dovedesc lemnul rămas după degroșare, suprafața față de model,
+   creasta, timpul și greutatea.
+
+**Felia următoare recomandată:** câmpul `conservativ` pe stratul de relief (v47, „Fă relief din model” exact), dacă e încă
+deschis, pe datele de mai jos. Fără owner, linia n-are altă felie care să nu aștepte una din cele cinci de mai sus.
+
+**Câmpul `conservativ` pe strat (v47): ce ar ține minte linia.**
+- **Problema:** CAM-ul citește modelul conservativ: maximul rețelei pe celulă, luat ca atare (`ReliefCam.conservativ`,
+  `campDat`). Relieful îl citește interpolat (`campPeCelula`: biliniar prin centre, maximul pe nodurile celulei de calcul).
+  Relieful convertit dintr-un model taie până la ~1 mm sub model pe pereții abrupți.
+- **Citirea:**
+  - toate straturile vizibile au câmpul: compusul se citește ca modelul, cu golul doar unde toate sunt NaN;
+  - amestec cu straturi fără câmp: refuz cu motiv, care numește straturile fără câmp (spus și în panou, când se adaugă un
+    strat). Dilatarea 3 × 3 a stratului conservativ nu ține la marginea lui: lângă gol, suprafața interpolată coboară iar sub
+    model; cu `inlocuieste`, inelul dilatat coboară un strat mai înalt de dedesubt. Dacă owner-ul cere amestecuri: o felie a
+    ei, doar `aduna` și `inalt`, cu NaN luat 0, judecată de oracolul 3D.
+- **O singură funcție decide citirea grilei CAM** și o cheamă toți: lucrarea (`reliefElement`), feliile laserului, zonele și
+  „prea îngustul” (cererea `maxim` din `calculRelief.ts`, care azi copiază bucla `model`). Altfel „prea îngustul” judecă alt
+  câmp decât cel tăiat.
+- **Operațiile pe strat coc stratul și scot câmpul.** Capcană: `cuStratCopt` (`src/model/straturiRelief.ts`) scoate doar
+  `reteta` și păstrează restul, câmpurile necunoscute incluse, deci câmpul se scoate acolo anume, cu proba lui.
+  - `cuStrat` (ochiul, numele, modul), `mutaStrat` și `stergeStrat` îl păstrează.
+  - Mutarea, rotirea și oglindirea nodului îl păstrează.
+  - Scalarea nodului scalează doar celula, nu Z-ul (ADR 0310 §1). După ea, relieful nu mai e „modelul scalat”, dar citirea
+    rămâne exactă pentru relief: de spus în ADR.
+- **Dalele:** `Math.round((v − m) / p)` greșește în sus sau în jos cu cel mult (M − m) / 131 068. Pentru straturile cu câmp,
+  rotunjirea în sus (`ceil`, plafonată la `CODURI`), doar la conversie: amprentele dalelor de azi nu se schimbă. Proba: dalele
+  citite ≥ valorile date, pe toate celulele.
+- **Felia** (ADR 0394): `fereastraFelie` pe compus, ca azi. Desenul, umbrirea, analiza și măsura citesc ca azi; măsura e a
+  suprafeței interpolate (de spus în ADR). Exportul PNG pe 16 biți pierde câmpul, dacă nu intră în blocul `cncvs2-relief`.
+- **Fără câmp, totul octet cu octet:** corpusul CAM, aurul plăcilor 18 și 19, litofania. Migrarea v46 → v47 doar pe număr; un
+  v46 cu câmpul pe un strat e o ciocnire (`strat-relief:conservativ` în oracolul documentului).
+
+**Convențiile straturilor:**
+- **Stratul** (`StratRelief`, `src/model/document.ts`): `id`, `nume?`, `mod` (`aduna`, `scade`, `inalt`, `jos`, `inlocuieste`,
+  `inmulteste`), `vizibil`, `dale` (amprenta hărții), `reteta?`, plus câmpurile necunoscute, păstrate.
+- **Harta** (`src/relief/harta.ts`): `{ v: 1, nx, ny, dale }`, cu o intrare pe dală: amprenta octeților dalei (în IndexedDB
+  `cncvs2-relief`), o constantă sau `null`. Documentul ține doar amprenta hărții.
+- **Dala** (`src/relief/dala.ts`): 256 × 256, Uint16 cu minim și pas pe dală; `COD_GOL` (65 535) e NaN.
+- **Compunerea** (`src/relief/compunere.ts`): modurile, în ordinea straturilor, de jos în sus. Un strat ascuns nu intră deloc:
+  programul fără el, octet cu octet, chiar dacă îi lipsesc dalele.
+- **Rețeta** (`src/relief/reteta.ts`): un strat făcut dintr-o formă își ține contururile (în sistemul grilei), profilul și
+  valorile, exact ce intră în worker. Desenul reface stratul din rețetă unde dalele lipsesc și îl pune doar dacă harta lui e
+  cea din `dale`. „Refă stratul” (`cuRetetaNoua`) pune harta și rețeta într-un pas.
+- **Editările** trec prin `document.forma` cu `nodEditat`, câte un pas de anulare. O operație coace stratul (`cuStratCopt`),
+  spus înainte.
+- **Un câmp nou pe strat** intră în oracolul documentului cu prefixul `strat-relief:` (`PE_STRAT_RELIEF_O`), nu ca un câmp al
+  operației.
+- **Determinismul:** în `src/relief/` nu intră funcții `Math` dependente de motor (paza `relief.determinism.test.ts`), deci
+  aceeași hartă iese în browser și în Node.
+- **Workerul:** o operație al cărei calcul depinde de valori se judecă în worker, după decodare. Un refuz e `{ ok: false, cod }`;
+  o greșeală a apelantului aruncă.
+
+**Capcanele care s-au repetat** (restul, la fiecare felie, mai jos):
+- În codul vederii 3D, „relieful” (`ReliefSimulat`, `reliefPentru`) e câmpul simulării, nu modelul.
+- După o schemă nouă, suita unitară întreagă, nu țintit. Probele care țin versiunea curentă se scot din diferența lui `main`.
+- O otravă mutată strică același lucru ca la început, iar motivul se citește în proba căzută. După fiecare unire mare,
+  `verifica` pe toate listele liniei.
+- O probă nu-și ia valorile așteptate din constantele generatorului pe care îl judecă.
+- O mișcare dată de `miscariPeRand` nu se ține minte. Un program încărcat nu mai are `linii`, iar rezultatul postului n-are `text`.
+- Probele de 10 M și 20 M de linii rulează doar cu `CNCVS2_COMPLET=1`, pe jobul completului care rulează toate probele unitare.
+- Memoria unui tablou tipizat e în `arrayBuffers`, nu în `heapUsed`.
 
 ## Ce închide etapa 18 (din `PLAN.md` §5.3)
 
@@ -495,3 +585,95 @@ degroșarea și finisarea pe relief), unde stă relieful în document și unde s
     abruptă se spune cu valoarea oracolului, iar proba ei cere marginea aceea, nu 0,05.
   - **O probă nu-și ia valorile așteptate din constantele generatorului pe care le judecă:** o otravă care le schimbă trece
     prin ea (C − A cerut cu `MARTOR_C.adancime` ar fi scăpat la K07); valorile de pe hârtie se scriu.
+- **12.12: 18.1↑h-11 gata pe aceeași ramură** (ADR 0324, pasul al doilea, prima felie): blocul de tăieri în IR (`taieri`),
+  citit de toți consumatorii ca programul desfăcut (`src/ir/blocuri.ts`); împachetarea îl poartă prin tablourile lui. Niciun CAM
+  nu-l scrie încă. Urmează 18.1↑h-12 (relieful scrie blocuri, programul desfăcut la `Object.is`).
+  - **Un consumator care sare mișcările de alt fel (`if (m.tip !== 'rapida' && …) continue`) ar sări un bloc pe tăcute:**
+    compilatorul prinde doar `switch`-urile exhaustive. De aceea proba compară fiecare consumator pe blocuri cu el pe programul
+    desfăcut, nu se bizuie pe tipuri.
+  - **O parte de program doar din blocuri** (după o schimbare de sculă) se probează separat: corpusul n-are una.
+  - **Nucleul simulării importă din IR doar tipuri** (paza din `simulare.unghi.test.ts`): o valoare nouă din IR într-un fișier din
+    `src/sim/` (afară de animație) cade acolo. Desfacerea blocurilor e singura permisă, cât `blocuri.ts` rămâne fără `Math`. Proba a
+    scăpat local fiindcă am rulat doar probele reliefului: un import nou într-un fișier al nucleului cere și `simulare.*.test.ts`.
+- **12.12: 18.1↑h-12 gata pe aceeași ramură:** relieful scrie blocuri (o bucată, un bloc), cu programul desfăcut neschimbat
+  (amprentele luate pe codul de dinainte). `ultimaPozitie` citește ultimul punct al blocului. Urmează 18.1↑h-13 (consumatorii
+  citesc blocurile fără copii mari), apoi 18.1↑h-14 (senderul pe octeți, proba pe emulator).
+  - **O probă a ultimei poziții se face pe un relief în pantă:** pe o linie plată, punctele din mijlocul palierului se sar, deci
+    blocul are un singur punct, iar primul punct e chiar ultimul (C10 a scăpat pe placa 19).
+  - **Pașii vârfului dați oracolului 3D refuză un bloc nedesfăcut:** o probă care ar uita să desfacă ar judeca doar legăturile,
+    pe tăcute, și ar trece.
+- **12.12: 18.1↑h-13 gata pe aceeași ramură:** simularea, coliziunea, animația, traseul, ieșirea din foaie și tăișul parcurg
+  mișcările cu `miscariPeRand` (tăierile unui bloc, într-un obiect refolosit), iar simularea alocă mutările o dată, după ce le
+  numără. Pe 3 M de mișcări: simularea 1,5 GB → 244 MB, traseul 586 → 61 MB. Urmează 18.1↑h-14 (postul pe octeți), 18.1↑h-15 (estimarea pe
+  octeți) și 18.1↑h-16 (senderul pe octeți, cu proba pe emulator; până la 12.12 numit h-14).
+  - **O mișcare dată de `miscariPeRand` nu se ține minte:** tăierile unui bloc vin în același obiect, rescris la pasul următor.
+    Un consumator nou citește `m.la` în numere locale; dacă păstrează `m` sau `m.la`, ia doar ultima tăiere.
+  - **Memoria unui tablou tipizat nu e în `heapUsed`:** stă în `arrayBuffers`. O măsură care numără doar heap-ul arată simularea
+    nouă la „+10 MiB”, deși ține 240 MB de mutări.
+  - **O otravă pe cele două treceri ale simulării nu se vede comparând blocurile cu programul desfăcut** (amândouă trec prin
+    același cod): se judecă pe probele simulării, cu valori știute.
+- **12.12: 18.1↑h-14 gata pe aceeași ramură:** postul scrie pe octeți (`ScriitorProgram`), fără tablou de linii și fără text;
+  exportul fără a doua codare, cu octeții transferați. Urmează 18.1↑h-15 (estimarea pe octeți), apoi 18.1↑h-16 (senderul).
+  - **Rezultatul postului și programul exportat n-au `text`:** o probă ia `textProgram(r)`; pe firul principal, o citire nouă a
+    programului lucrează pe octeți (cum fac începutul fișierului și foile identice), nu decodează programul întreg.
+  - **Amprentele postului se iau pe codul de dinainte de felie** (`post.amprente.test.ts`, cu `AMPRENTE_POST=scrie`): o
+    schimbare care trebuie să lase programul neatins se judecă pe ele, pe toate contractele și opțiunile.
+- **12.12: 18.1↑h-15 gata pe aceeași ramură:** estimarea citește octeții (sau textul) linie cu linie, fără tablou de linii, iar
+  porțiunile stau pe câmpuri, în `Float64Array`. Pe 1,5 M de linii: 9,2 s și 294 MB → 4,9 s și 108 MB. Urmează 18.1↑h-16
+  (senderul pe octeți, cu proba pe emulator).
+  - **O probă a decodării cere un caracter pe care textul îl vede:** în `G1 Yă10`, refuzul vine la `Y` fără număr, înaintea
+    lui `ă`, deci o linie citită octet cu octet trecea (T03). Litera trebuie să ajungă în refuz sau în lungimea utilă.
+  - **O porțiune e `portiune(e.portiuni, k)`, nu `e.portiuni[k]`:** porțiunile sunt patru tablouri și `length`.
+- **12.12: 18.1↑h-16 gata pe aceeași ramură:** senderul încarcă programul pe octeți (începuturile liniilor și barierele, fără
+  textul întreg și fără un obiect pe linie); proba pe emulator trece la 1 M (rapid), 10 M și 20 M de linii (complet). Cu ea,
+  lanțul compact din ADR 0324 e întreg; plafonul programului urcă doar cu un ADR nou, la cuvântul owner-ului.
+  - **Un program încărcat nu mai are `linii`:** se citește cu `textLinie`, `costLinie`, `barieraLinie` și `numar`; o probă care
+    vrea toate liniile ia `liniiIncarcate` (`ajutor-sender.ts`), iar una care vrea doar numărul lor, `programDeLinii`.
+  - **Probele de 10 M și 20 M rulează doar cu `CNCVS2_COMPLET=1`, pus de `complet.yml` pe pasul „Nivelul rapid”.** O schimbare a
+    completului (alt job, alt pas) păstrează variabila acolo unde rulează toate probele: în CI, fără `FELIA` și fără ea, proba
+    cade (`probeleMari`, `sender.milioane.test.ts`).
+  - **O probă de milioane de linii cere emulatorul fără jurnal** (`new EmulatorGrbl(undefined, { jurnal: false })`) și o
+    limită de timp emulat pe măsura programului (`timpMaxim`; implicit, 10 000 s ajung pentru ~1,6 M de linii mici).
+  - **Un octet anume se probează chiar el:** cu 0xFF și 0xC4 în probe, `> 0x80` în locul lui `> 0x7f` scăpa (S02).
+- **12.12: ADR 0326 propus** (plafonul programului, după lanțul compact), la cererea sesiunii principale: cifrele din CI și din
+  container, locul gol pentru măsura owner-ului și întrebarea plafonului (recomandat 12 M, cu condiția măsurii din browser).
+  Plafonul rămâne 2 000 000 până la cuvântul owner-ului; linia nu pornește alte felii.
+- **12.12: ADR 0326 acceptat, cu b) 12 000 000 și condiția măsurii din browser** (owner-ul, prin sesiunea principală: „mergem cu
+  recomandarile tale”). `PLAFON_LINII` se schimbă (18.1↑h-17) abia după trei lucruri: lanțul h-11 … h-16 e în `main` și pe test,
+  owner-ul a completat tabelele de măsură, iar măsura îndeplinește condiția. Până atunci, 2 000 000. Rândul măsurii e în fișa
+  etapei 3, la owner.
+- **12.12: placa 19, „a, a”:** MDF, cu martorul C; podeaua rolului „Relief 3D” la planul zero. Placa o pune deja așa. Schimbarea
+  implicitului rolului în aplicație e o felie separată, nepornită: schimbă programele unui rol pus din nou (nu pe ale plăcii, care
+  își scrie podeaua), deci vine cu oracolul și cu proba „octet cu octet” pe documentele care își au podeaua scrisă.
+- **12.12: 19.1↑l gata pe ramura `wip/19.1l-podea`** (din `main` `4e364a3e`, PR-ul `#202`; ADR 0327, la „a, a” al
+  owner-ului pentru placa 19 și „mergi pe (a)” al sesiunii principale): podeaua rolului „Relief 3D” la planul zero. Câmpul
+  `podea: 'plan-zero'` în `finisare` și `degrosare`, podeaua socotită în lucrare (`podeaOperatiei`, `src/cam/reliefElement.ts`),
+  rolul care o pune, „Podeaua” în panou și în fereastra exportului, perechea refuzată cu podele diferite. **Documentul v43 pe
+  ramură, numărul rezervat la unire v47** (renumerotat după celelalte, fără migrări goale). Mișcă mașina: intră după recenzie.
+  - **Rolul nu poate ști cât de adânc e relieful:** adâncimea vine din dale, pe care le citește lucrarea. De aceea câmpul spune
+    „unde”, iar lucrarea socotește „cât”, cu `adancime` ca margine de jos.
+  - **Feliile laserului nu au nevoie de podea:** se opresc oricum la cel mai jos punct al reliefului (otrava L11, echivalentă,
+    scoasă cu legarea ei).
+  - **O probă „octet cu octet” se face pe documentele care își scriu podeaua:** placa 19 cu 18 + podea dă aurul făcut cu 6.
+
+- **15.12: 19.1↑l-4, podeaua pe v45** (după zonele, v44, din `main` `a4894d12`; ADR 0327, „Unirea pe v45”). Migrarea v44 → v45,
+  oracolul și cazurile pe hârtie pe v45, proba `document.v45.oracol.test.ts`, corpusul de aur cu v45 (`ISTORIE`: v45 la
+  `3c59ce3`, commit-ul unirii, fiindcă `--istorie` ia sursele versiunii din git).
+  - **Probele care țin versiunea curentă se scot din diferența lui `main`:** liniile pe care unirea anterioară le-a mutat
+    doar 43 → 44 (`git diff -U0 <main dinainte> <main> -- test`) sunt chiar cele de mutat 44 → 45. Listele scrise de mână
+    (`vNPentruApp`, ternarele `PE_V44 ? ridicaPanaLaO(…)`, lanțurile `migreazaV43V44O(…)`) nu cad la tipuri: le arată doar
+    suita întreagă (`(a5)`, `(a6)` din `document.oracol.test.ts` au căzut așa, cu fișierele țintite verzi).
+  - **Podeaua se socotește după nivelul din jur al zonei**, deci o zonă cu nivel mai jos decât planul zero coboară podeaua
+    (cel mult `adancime`).
+
+- **15.12: 18.1↑k, otrăvurile rămase în urmă** (la „da, pornește curățenia otrăvurilor rămase în urmă (cele 45 VOID), cum ai
+  propus” al sesiunii principale; ramura `wip/18.1-otravuri`, din `main` `09c53daa`). 45 de ancore VOID în 15 liste: 38
+  mutate pe codul de acum, toate prinse (martorul H00 a scăpat), 7 scoase cu motivul în listă. Nicio scăpare în cod.
+  - **O otravă mutată strică același lucru:** se alege locul nou al aceluiași calcul (C03 pe nodurile pe două rânduri ale
+    benzii, J01 în `reliefElement.ts`), iar motivul se citește în proba căzută, nu doar în „PRINSĂ”.
+  - **Când felia care a mutat codul are deja otrava aceleiași stricăciuni, cea veche se scoate cu trimiterea la ea** (B10 din
+    `18.1h11.py` e P20 din `18.1h13.py`): două otrăvuri pe același loc nu prind nimic în plus.
+  - **Un cod copiat face ancora ambiguă** (bucla `model`, copiată de `maxim`: „apare de 2 ori”); ancora ține atunci ce
+    deosebește originalul de copie.
+  - **`verifica` pe toate listele liniei, după fiecare unire mare,** prinde ancorele rămase în urmă cât încă se știe de ce s-a
+    mutat codul.

@@ -1042,6 +1042,134 @@ function v41v42(doc: Brut): ReturnType<Migrare> {
 }
 
 /**
+ * v42 → v43 (ADR 0394 §2, felia 21.C↑b): felia unui relief sau a unui model 3D, câmpul `felie` al formei lui; schimbă doar
+ * numărul. Un v42 care are deja `felie` pe forma unui relief sau a unui model (un câmp necunoscut atunci) nu e un v42 valid:
+ * migrarea îl refuză, ca să nu-l facă v43 pe tăcute. Pe altă formă, `felie` rămâne un câmp necunoscut.
+ */
+function v42v43(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p)) continue;
+    const stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && (f['tip'] === 'relief' || f['tip'] === 'model') && Object.hasOwn(f, 'felie')) {
+        return { ok: false, motiv: `elementul v42 ${String(n['id'])} din piesa ${String(p['id'])} are pe forma lui câmpul „felie”, pe care v43 îl folosește: nu e un document v42 valid` };
+      }
+      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: 43 } };
+}
+
+/**
+ * v43 → v44 (ADR 0350, „Forma în document (20.1↑f-3)”; numărul v44, dat de sesiunea principală după v43 al frezelor): zona
+ * finisării și degroșării schimbă doar numărul. Un v43 cu câmpul `zona` (necunoscut la v43) pe o operație nu e un v43 valid:
+ * migrarea îl refuză, ca să nu-l facă v44 pe tăcute.
+ */
+const DE_LA_ZONA = 43;
+function v43v44(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (!ob(o) || !Object.hasOwn(o, 'zona')) continue;
+      return {
+        ok: false,
+        motiv: `operația v${DE_LA_ZONA} ${String(o['id'])} din piesa ${String(p['id'])} are deja \`zona\`, pe care v${DE_LA_ZONA + 1} o aduce: nu e un document v${DE_LA_ZONA} valid`,
+      };
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_ZONA + 1 } };
+}
+
+/**
+ * v44 → v45 (felia 19.1↑l, ADR 0327; numărul v45, dat de sesiunea principală după v44 al zonelor): podeaua la planul zero
+ * schimbă doar numărul. Un v44 poate avea, ca necunoscut, câmpul `podea` în `finisare` sau în `degrosare`, pe care v45 îl
+ * folosește: un astfel de document nu e un v44 valid, iar migrarea îl refuză, ca să nu-l facă v45 pe tăcute.
+ */
+const DE_LA_PODEA = 44;
+function v44v45(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p) || !Array.isArray(p['operatii'])) continue;
+    for (const o of p['operatii'] as unknown[]) {
+      if (!ob(o)) continue;
+      for (const camp of ['finisare', 'degrosare']) {
+        const v = o[camp];
+        if (ob(v) && Object.hasOwn(v, 'podea')) {
+          return {
+            ok: false,
+            motiv: `operația v${DE_LA_PODEA} ${String(o['id'])} din piesa ${String(p['id'])} are în ${camp} câmpul „podea”, pe care v${DE_LA_PODEA + 1} îl folosește: nu e un document v${DE_LA_PODEA} valid`,
+          };
+        }
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_PODEA + 1 } };
+}
+
+/**
+ * v45 → v46 (felia 10.4↑y, ADR 0331 §4; numărul v46, dat de sesiunea principală după v45 al podelei): cotele de poziție
+ * schimbă doar numărul. Un v45 poate avea, pe o foaie, o cotă cu felul necunoscut atunci `pozitie`, pe care v46 îl folosește:
+ * un astfel de document nu e un v45 valid, iar migrarea îl refuză, ca să nu-l facă v46 pe tăcute.
+ */
+const DE_LA_POZITIE = 45;
+function v45v46(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const foi = doc['foi'];
+  for (const f of Array.isArray(foi) ? foi : []) {
+    if (!ob(f) || !Array.isArray(f['cote'])) continue;
+    for (const c of f['cote'] as unknown[]) {
+      if (ob(c) && c['fel'] === 'pozitie') {
+        return {
+          ok: false,
+          motiv: `cota v${DE_LA_POZITIE} ${String(c['id'])} de pe foaia ${String(f['id'])} are felul „pozitie”, pe care v${DE_LA_POZITIE + 1} îl folosește: nu e un document v${DE_LA_POZITIE} valid`,
+        };
+      }
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_POZITIE + 1 } };
+}
+
+/**
+ * v46 → v47 (ADR 0350, felia 20.1↑k; numărul v47, dat de sesiunea principală la alegerea owner-ului din 15.12): stratul
+ * reliefului primește `conservativ`; migrarea schimbă doar numărul. Un v46 care are deja `conservativ` pe un strat nu e un v46
+ * valid (câmpul ar fi fost ignorat, deci tăiat altfel): migrarea îl refuză, ca să nu-l facă v47 pe tăcute.
+ */
+const DE_LA_CONSERVATIV = 46;
+function v46v47(doc: Brut): ReturnType<Migrare> {
+  const ob = (x: unknown): x is Brut => typeof x === 'object' && x !== null && !Array.isArray(x);
+  const piese = doc['piese'];
+  for (const p of Array.isArray(piese) ? piese : []) {
+    if (!ob(p)) continue;
+    const stiva: unknown[] = [p['radacina']];
+    while (stiva.length > 0) {
+      const n = stiva.pop();
+      if (!ob(n)) continue;
+      const f = n['forma'];
+      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi'])) {
+        for (const st of f['straturi'] as unknown[]) {
+          if (ob(st) && Object.hasOwn(st, 'conservativ')) {
+            return {
+              ok: false,
+              motiv: `stratul v${DE_LA_CONSERVATIV} ${String(st['id'])} al reliefului ${String(n['id'])} din piesa ${String(p['id'])} are deja \`conservativ\`, pe care v${DE_LA_CONSERVATIV + 1} îl aduce: nu e un document v${DE_LA_CONSERVATIV} valid`,
+            };
+          }
+        }
+      }
+      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as unknown[]));
+    }
+  }
+  return { ok: true, doc: { ...doc, schema: DE_LA_CONSERVATIV + 1 } };
+}
+
+/**
  * Migrările pure, vN → vN+1. Cheia e versiunea de PLECARE. Lista crește; o migrare scrisă nu se mai schimbă. Fiecare
  * lucrează doar pe forma pe care o promite: v1 → v2 își validează intrarea cu schema v1 înghețată; v2 → v3 … v19 → v20
  * lucrează defensiv, iar schema curentă (care conține toate regulile de dinainte) judecă rezultatul.
@@ -1099,5 +1227,10 @@ export const MIGRARI: Readonly<Record<number, Migrare>> = {
   39: v39v40,
   40: v40v41,
   41: v41v42,
+  42: v42v43,
+  43: v43v44,
+  44: v44v45,
+  45: v45v46,
+  46: v46v47,
 };
 

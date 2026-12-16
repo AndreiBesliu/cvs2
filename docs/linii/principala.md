@@ -163,8 +163,39 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 16.12.2026, la prânz (după unirea 276: urechile pe orice gol)
+
+- **`main` = unirea 276** (21.C↑l…l-4, linia 3D), peste 274 (Ctrl+D cu cotele) și 275 (Mașina mea întreagă; pe test).
+  Documentul e **v47**; următorul liber, **v48**. Pornirea cu ușa și cu Atelierul, 124,2 / 125 kB.
+- **Linia cotelor s-a oprit:** ADR 0333 e încheiat. **Linia exportului** n-are felie pornită (ADR 0295 3b, 4b, 6a, la owner).
+- **Linia 3D:** 21.C↑l e în `main`; urmează, cu recomandările, felia următoare din `docs/linii/3d.md`. **Lecția celor trei
+  recenzii:** o probă a unei paze se scrie în ordinea în care paza contează (aici, profilul exterior înaintea golului), iar o
+  funcție chemată pe fiecare gol se măsoară pe o piesă cu sute de goluri înaintea unirii.
+
+## Starea pe 16.12.2026, dimineața (după unirea 273: plafonul 1 400 kB)
+
+- **`main` = `908ece2e`** (unirea 273, plafonul total 1 400 kB, ADR 0149); pe test, `0abfa33f` (272), iar 273 e la publicare.
+  Documentul e **v47**; următorul număr liber, **v48**. Pornirea cu ușa și cu Atelierul, 124,4 / 125 kB.
+- **Linia 3D e a sesiunii principale** (din 15.12: relieful, modelele 3D și frezele întregi), în `/home/user/cvs2-3d`, pe
+  `wip/3d`; nota ei, `docs/linii/3d.md`. Otrăvurile se rulează dintr-o clonă (`$S/otravuri-3d`, adusă cu `git pull -q
+  /home/user/cvs2-3d wip/3d`), nu din worktree.
+- **În lucru pe 3D:** 21.C↑l (urechi pe orice gol al feliei, ADR 0394 q8 b; `a769a352`): otrăvurile 12 / 12, rapidul și
+  completul ramurii în CI, recenzia la un recenzent separat (limita contului API refuză `agent.yml` până pe 01.01.2027).
+  Mișcă mașina: unirea doar după recenzie, apoi proba owner-ului în aer.
+- **Recenzentul separat:** același rol ca `SISTEM_RECENZIE` (`scripts/agent/recenzie-calcul.ts`), doar citire, pe un
+  worktree detașat al commit-ului (`git worktree add --detach`) și pe diferența de la merge-base, fără `test/fixtures/**`,
+  `test/placi/**`, `docs/traduceri/**` și DEVLOG; primește codul, nu concluzia sesiunii principale. Costul spus owner-ului
+  întâi: ~20–40 de minute, câteva sute de mii de tokeni. **Numele feliei dat lui `agent.yml` are doar litere, cifre,
+  puncte, ↑ și liniuțe (cel mult 40): un spațiu îl oprește înaintea agentului.**
+- **Liniile active:** cotele (Ctrl+D cu cotele, mutând duplicarea la cerere), exportul (28.9↑b, Setări › Mașina mea
+  întreagă), atelierul, tăierea, abonamentele (cheile Stripe), aranjamentele (Clasicul, la owner).
+
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
+- **15.12, noaptea: unirile 264–269 în `main`** (21.C↑j…j-3, 10.4↑z-9, z-10, z-11, 20.1↑k-2…k-4 cu v47, 21.C↑k, 28.9↑a+c;
+  `e6416a41`), pe test. Linia „3D” (relieful, modelele și frezele întregi) e a sesiunii principale, pe `wip/3d`. **După o
+  schemă nouă, suita unitară întreagă înaintea unirii, nu probele țintite:** prima unire 266 a căzut la 31 de probe care
+  țineau schema pe 46; un complet de ~70 de minute s-a pierdut. Totalul, 1 197,0 / 1 200 kB: plafonul e al owner-ului.
 - **14.12: unirile 229–231 în `main`** (3.Ye, 3.Cg-5, 28.1↑h; `0b2f74b0`), pe test. Pornirea cu ușa și cu Atelierul,
   123,9 / 125 kB. Frezele (v43, #171 și #192) și relieful (#202, #193) așteaptă recenzia, cu porțile verzi; aduc `main`
   o dată pe zi.
@@ -967,6 +998,25 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Lecțiile
 
+- **După o unire de publicat, niciun alt commit cu cod pe `main` până la capătul rapidului ei** (15.12): rapidul de pe `main`
+  ține o singură rulare, deci un push nou o anulează pe cea a unirii, iar `ci-si-publica.sh` refuză un commit cu rapidul
+  anulat („rapidul nu e verde”), chiar dacă rapidul ramurii de unire a ieșit verde. Ieșirea: `gh run rerun <id>` pe rularea
+  anulată, apoi publicarea din nou. Un push doar cu `.md` nu pornește rapidul, deci nu anulează nimic.
+- **Recenzia independentă, din sesiunea principală, cât `agent.yml` stă la limita contului API** (15.12): un agent nou,
+  doar în citire, pe un arbore detașat (`git worktree add --detach`) și pe diferența fără fișierele de aur, cu întrebările
+  ADR-ului, fără concluziile liniei; ~700 de mii de tokeni și ~30 de minute pe rundă. A doua rundă, pe diferența
+  reparațiilor, cu un agent nou. Arborele se scoate după raport.
+- **Două felii verzi fiecare pot cădea împreună** (14.12): o felie care mută unde apare un rezultat (28.1↑p, conversia în
+  zona mesajelor) strică proba nouă a altei linii care îl citește din locul vechi (10.6↑d). Se repară pe unire, doar
+  proba, cu ajutorul probelor feliei care a mutat (`rezultat()`), și se rulează local în Edge, pe build-ul unirii
+  (`npm run build`, apoi `npx playwright test <spec> --project=edge --trace off`); liniile care au ramuri peste ambele
+  sunt anunțate, cu commit-ul reparației.
+- **Registrul merge pe vârful stivei, nu direct în `main`** (14.12): un commit al registrului împins în `main` cât o
+  stivă e deschisă o face să nu mai poată aduce `main` prin fast-forward, deci cere încă o unire și încă un complet.
+  Pentru publicare: `main` adus la commit-ul cu completul verde, publicat, apoi la registru (doar `.md`, fără rapid).
+- **Un complet al unirii de deasupra le acoperă pe cele de dedesubt** (14.12): cât runner-ele stau la coadă, completele
+  unirilor de dedesubt care n-au pornit încă se opresc, iar `main` se aduce direct la unirea de deasupra, după completul
+  ei verde. Unul care a trecut deja de jumătate se lasă să se termine.
 - **Două complete roșii pe același cod care trecuse verde înseamnă probe sensibile la timp, nu regresie** (29.11): se
   compară timpul probei în mai multe complete (jurnalul job-ului, `gh api …/jobs/<id>/logs`), se măsoară local singură
   și sub încărcare (`--workers 16 --repeat-each 8`), cu urma locală (`--trace on`) pentru pașii lungi. Artefactele CI

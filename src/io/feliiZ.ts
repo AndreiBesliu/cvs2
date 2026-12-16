@@ -51,6 +51,26 @@ export function feliiPeZ(g: GrilaZ, podea: number, pas: number): FeliaZ[] {
 }
 
 /**
+ * Izoliniile {v ≥ prag} ale unei grile de valori `g.z` (conturul unei felii a unui model, ADR 0394 §1, felia 21.C↑a). O celulă
+ * fără valoare (NaN) și inelul de jur împrejur sunt „fără model”: între un centru dinăuntru și unul fără model, vârful stă la
+ * jumătatea drumului (pe marginea celulei), nu la interpolare, deci un colț al modelului iese teșit pe jumătatea celulei (c² / 8
+ * de arie lipsă); altfel, ca la feliile laserului. Fiecare centru cu v ≥ prag e înăuntru (par-impar), oricare altul afară.
+ */
+export function contururiPrag(g: GrilaZ, prag: number): Contur[] {
+  if (!Number.isFinite(prag)) throw new RangeError(`pragul conturului trebuie să fie finit (${prag})`);
+  const { nx, ny } = g;
+  const W = nx + 2, H = ny + 2;
+  const d = new Float64Array(W * H).fill(-Infinity);
+  for (let j = 0; j < ny; j++) {
+    for (let i = 0; i < nx; i++) {
+      const v = g.z[j * nx + i]!;
+      if (v === v) d[(j + 1) * W + i + 1] = v;
+    }
+  }
+  return izolinii(d, W, H, prag, g);
+}
+
+/**
  * Izoliniile pragului pe grila cu inel (W × H centre, fiecare la ((i − ½)·celula, (j − ½)·celula) în sistemul grilei). Laturile
  * se numesc după centrul lor din stânga-jos: orizontala (i, j)–(i + 1, j) e 2·(j·W + i), verticala (i, j)–(i, j + 1) e
  * 2·(j·W + i) + 1. Fiecare pătrat dă cel mult două bucăți, cu interiorul în stânga, de la o latură „dinăuntru spre afară” (în
@@ -94,7 +114,8 @@ function izolinii(d: Float64Array, W: number, H: number, prag: number, g: GrilaZ
   const punct = (l: number): Punct => {
     const vert = (l & 1) === 1, k = l >> 1, i = k % W, j = (k - i) / W;
     const a = d[k]!, b = d[vert ? k + W : k + 1]!;
-    const t = (prag - a) / (b - a);
+    // Un capăt fără model (doar la `contururiPrag`): marginea celulei.
+    const t = a === -Infinity || b === -Infinity ? 0.5 : (prag - a) / (b - a);
     return vert ? { x: (i - 0.5) * s, y: (j - 0.5 + t) * s } : { x: (i - 0.5 + t) * s, y: (j - 0.5) * s };
   };
   const tol = 1e-12 * s * s;

@@ -18,8 +18,11 @@ test/fixtures/documente/** -text
 *.stl binary
 *.obj binary
 *.3mf binary
+*.3ds binary
 *.ttf binary
 *.otf binary
 *.zip binary
 *.wasm binary
 test/ateliere/** -text
+*.wrl binary
+*.wrz binary

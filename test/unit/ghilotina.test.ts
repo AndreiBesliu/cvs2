@@ -15,6 +15,7 @@ import { jsonCanonic } from '../../src/model/jsonCanonic.ts';
 import { anuleaza, executa, istoricNou } from '../../src/model/jurnal.ts';
 import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
 import { judeca } from '../oracles/simulare.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const ID = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 const GROSIME = 10;
@@ -173,7 +174,7 @@ test('programul exportat: dreptunghiurile tăiate exact pe margini, prin toată 
   const dupa = executa(istoricNou(doc), { tip: 'lot', comenzi: comenziGhilotina(doc, 'f1', plan).comenzi }).doc;
   const r = await calculeazaExportul(dupa, { origine: 'stanga-jos', z0: 'sus', strategieScula: 'fisiere-separate' });
   assert.ok(r.ok, r.ok ? '' : r.motiv);
-  const text = r.fisiere.map((f) => f.text).join('\n');
+  const text = r.fisiere.map((f) => textProgram(f)).join('\n');
   // Gaura (profil interior) înaintea despărțirilor.
   const unde = (s: string): number => text.indexOf(s);
   assert.ok(unde('(iA/c') >= 0 && unde('(iA/c') < unde('(e5/l1'), 'gaura înaintea liniilor');

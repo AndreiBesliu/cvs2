@@ -37,7 +37,7 @@ exactă. Scrii valoarea și apeși Enter; Escape renunță.
   (`piesa-impartita`).
 - **Raza și diametrul:** cercul (forma parametrică, ADR 0053) primește raza nouă, cu centrul pe loc. Pe un arc dintr-o cale,
   refuzul spune de ce.
-- **Unghiul:** mai târziu (rotirea în jurul vârfului), după primele două.
+- **Unghiul:** mai târziu (rotirea în jurul vârfului), după primele două. Făcut în felia 10.4↑z-9 (mai jos).
 - **Refuzurile au motiv, în câmp:** cota liberă, o valoare ≤ 0, o formă blocată sau doar de citit. Valoarea se scrie în
   unitatea cotelor (mm sau inch); inch în fracții se citește și ca zecimal.
 - **Cotele nu devin constrângeri ținute:** după Enter, cota rămâne o cotă obișnuită, legată. Nu ține desenul la valoare
@@ -66,13 +66,15 @@ stilul cotelor de pe pânză (12 px). Stratul vine cu bucata editării, nu în p
 ### §4. Cotele de poziție (ordinate) și „Cotează găurile”
 
 Felul nou „Poziție” (`fel: 'pozitie'`): un punct legat, axa (X sau Y) și zero, care e originea foii (implicit) sau un punct
-ales al foii. Se desenează ca o linie de extensie cu cifra la capăt, fără linie de cotă. În DXF iese ca DIMENSION ordinate
+ales al foii. Zero-ul ales e **al doilea punct al cotei** (`puncte: [punct, zero]`), nu un câmp separat: se leagă de o formă
+ca orice ancoră și urmează forma la fel; fără al doilea punct, zero e originea foii (răspunsul 4a). Se desenează ca o linie de extensie cu cifra la capăt, fără linie de cotă. În DXF iese ca DIMENSION ordinate
 (felul 6), ca linii și cifre în celelalte.
 
 „Cotează găurile”, în meniul de clic dreapta, pe cercurile alese: X și Y ale fiecărui centru, cu liniile la pas, fără
 suprapuneri (§3).
 
-Cere schemă nouă (felul în `Cota`): **v44** (v43 l-a luat linia frezelor, ADR 0394; numărul dat de sesiunea principală pe 09.12). Oracolul documentului, corpusul de aur și
+Cere schemă nouă (felul în `Cota`): **v46** (v43 l-a luat linia frezelor, ADR 0394; v44 zonele modelelor, v45 podeaua reliefului; numărul
+dat de sesiunea principală pe 15.12, după regula „felia gata prima ia numărul mai mic”; pe 09.12 fusese v44). Oracolul documentului, corpusul de aur și
 oracolul Python al exportului primesc felul nou.
 
 ### §5. Aria și perimetrul în Măsoară
@@ -243,3 +245,101 @@ unei măsuri. **Lungimea unei căi deschise nu intră aici:** un clic pe o cale 
 Probele: `test/unit/cote.arie.test.ts` (7, pe hârtie) și `test/e2e/cote.serie.spec.ts` (+1). Otrăvurile:
 `test/otravuri/10.4x.py`, 9 / 9 (trei scăpate la prima rulare: piesele suprapuse, o cale deschisă în piesă,
 contururile în altă ordine; prinse după probele întărite).
+
+## Felia 10.4↑y (15.12): cotele de poziție și „Cotează găurile” (§4)
+
+Pornită la cuvântul sesiunii principale din 15.12, după ce v43 a intrat în `main`, cu răspunsul 4a (zero-ul: originea foii,
+un punct ales la cerere).
+
+- **Felul `pozitie`** (`src/model/cote.ts`): 1 sau 2 puncte (punctul și, la cerere, zero-ul); valoarea e coordonata
+  punctului pe axă față de zero, **cu semn** (un punct la stânga sau sub zero dă o cifră negativă). Ușa (`judecataCote.ts`)
+  cere axa `x` sau `y` și, la cerere, cotul liniei (`linie.u`, mm pe axă) un număr finit în plafon.
+- **Desenul** (`desenPozitie`, în `src/model/desenCota.ts`, lângă celelalte desene): liniile stau în `bucati`, nu în
+  extensii, deci se desenează și cu extensiile oprite din setări (ele sunt toată cota) și se aleg cu clicul.
+- **DXF:** DIMENSION ordinate (felul 6, subclasa `AcDbOrdinateDimension`), cu zero-ul (10), punctul (13) și capătul liniei
+  (14); 64 la o poziție pe X; măsura, coordonata cu semn. În celelalte formate, linii și cifre.
+- **Unealta Cote:** felul **Poziție**, după Unghi: un clic pe punct, apoi linia; cursorul mai sus sau mai jos decât punctul
+  dă X (linia verticală), la stânga sau la dreapta, Y. **Shift + clic** pe un punct îl face zero-ul cotelor de poziție puse
+  după aceea (o cruce în cerc pe pânză); Shift + clic din nou pe el te întoarce la originea foii. Zero-ul ales ține de
+  unealtă, nu de proiect: la ieșirea din unealtă, înapoi la origine.
+- **„Cotează găurile”**, în meniul de clic dreapta, după „Cotează selecția”: `coteGauri` pe instanțele alese, într-un pas de
+  anulare; fără cercuri, refuzul „Nicio gaură rotundă…”; cu toate deja cotate, „Găurile alese au deja cotele lor de poziție”.
+- Oracolul Python al exportului are al șaselea document (`cote-pozitie.dxf`, `.svg`), scris din descrierea corpusului.
+- Otrăvurile: `test/otravuri/10.4y.py`, 29 / 29 (13 ale părții pure, 9 ale felului, 3 ale oracolului, 4 în browser).
+- Mărimea: pornirea neschimbată (117,2 kB; cu ușa 123,7; cu Atelierul 124,2 / 125), totalul +1,5 kB (1 179,1 / 1 200).
+- **Schema (v46)** se scrie abia după ce v44 și v45 sunt în `main`: migrarea v45 → v46 (doar numărul; un v45 cu o cotă de
+  poziție e o ciocnire), oracolul documentului, corpusul de aur.
+
+
+### Recenzia independentă (15.12) și reparațiile ei
+
+Un recenzent separat a citit `09ceaf0b` (doar codul și diferența). Două lucruri importante, șase mărunțișuri:
+
+- **Compatibilitatea cu v46** (important): ușa de pe `09ceaf0b` primește `pozitie` și sub v46, iar unealta scrie astfel de
+  cote. Se rezolvă doar la pasul schemei: ușa recunoaște `pozitie` de la v46, iar un document mai vechi care o are deja e
+  refuzat ca ciocnire, cu probele pe amândouă cazurile. De aceea felia nu intră în `main` înaintea lui v46.
+- **O cotă de poziție putea dispărea** (important): `desenPozitie` întorcea null când |d| ≤ golul. Golul pânzei e fix în
+  pixeli, deci la zoom mic (10 %) trece de 9 mm, iar o cotă cu d = 5 nu se mai vedea, nu se alegea și nu se exporta (la fel
+  pe hârtie pentru d ≤ 1, la un dublu clic pe punct sau cu d = 0 din panou). Acum linia are cel puțin golul plus capătul, în
+  sensul semnului (d = 0, ca pozitiv), ca la lungime.
+- Zero-ul ales și cota începută se golesc și la schimbarea foii active (erau în coordonatele foii dinainte).
+- Shift + clic pe zero îl scoate la toleranța clicului (6 px), nu doar exact pe același punct: un zero liber nu se mai putea
+  scoate.
+- Regula `cam-fara-cote` cuprinde toate modulele cotelor (`cote*`, `serieCote`, `cifreSuprapuse`), probată cu capcana pe
+  fiecare.
+- „Cotează găurile”: o singură cotă pe coordonată pe fiecare axă (o grilă 2 × 2 dă două cote X, nu patru cu liniile
+  suprapuse); un cerc care cuprinde întreg alt cerc ales, cu alt centru (placa rotundă), se sare; o coordonată deja cotată
+  față de originea foii nu se mai pune.
+- Probele au și semnul în DXF: o cotă cu măsura negativă în proba unitară și în oracolul Python (al treilea caz al
+  corpusului, `N`).
+- Textele: „X-ul sau Y-ul lui” în sfat; manualul spune ce se întâmplă cu alt XY0 al exportului.
+
+### Ce nu face
+
+- **Măsura recalculată de alt program.** AutoCAD pare să arate cotele ordinate fără semn (neconfirmat aici). Textul cotei e
+  scris în ea (cu semnul), deci desenul iese bun; un program care ignoră textul și refolosește măsura (codul 42) ar putea
+  arăta valoarea pozitivă.
+
+## Cota conducătoare pe unghi (felia 10.4↑z-9, 15.12)
+
+Lăsată „mai târziu” în §1, pornită de sesiunea principală pe 15.12 („da, pornește 10.4↑z-9”), fără schemă nouă (documentul
+rămâne v46) și fără să atingă programul (`cote.neatinse`).
+
+- **Ce se rotește:** forma laturii a doua, adică instanța punctului al treilea al cotei (și al patrulea, la un unghi între
+  două laturi, care trebuie să fie pe aceeași instanță), în jurul vârfului unghiului (punctul întâi, ori încrucișarea
+  dreptelor la patru puncte). E regula cotei liniare: capătul pus al doilea se mișcă, întâiul rămâne. Prin
+  `document.transforma` (`rotire`), un singur pas de anulare.
+- **Refuzurile, cu motiv:** latura a doua pe forma laturii întâi (punctul al doilea, și vârful la patru puncte), ori cu
+  capetele pe două forme (`aceeasi`: rotirea ar lua și latura întâi, sau nu se știe ce să se rotească); un punct liber
+  (`libera`) sau dezlegat (`dezlegata`); laturi pe aceeași dreaptă (`zero`).
+- **O piesă pusă de mai multe ori** nu cere „Desprinde-o întâi”: rotirea e a instanței (locul și rotirea ei), nu a piesei,
+  deci celelalte instanțe rămân cum erau (proba o cere).
+- **Unghiul scris:** în grade, strict între 0° și 180° (`unghi` altfel: la 0° și la 180° laturile ar fi pe aceeași
+  dreaptă, deci unghiul n-ar mai avea vârf). Fără semn: unghiul cotei e cel arătat, între semidreptele alese (`s1`, `s2`);
+  sensul de la latura întâi spre a doua (orar sau trigonometric) rămâne cel de dinainte, deci forma se rotește cât
+  diferența, spre partea pe care stă. Se scrie zecimal („22,5”, cu „°” sau fără) sau în grade-minute-secunde („30°15'”,
+  „30° 15' 20"”), oricare ar fi scrierea unghiurilor din Setări.
+- **După rotire** cota rămâne legată, iar valoarea arătată e cea scrisă (proba citește unghiul din documentul rotit: la
+  1e−9°, cu vârful pe loc la 1e−7 mm). Ca la celelalte, nu ține desenul la valoare după aceea.
+- **Interfața:** „Schimbă valoarea…” din panou e activ și pe un unghi cu toate punctele legate; câmpul arată valoarea
+  exactă în grade (șase zecimale).
+
+## Cota conducătoare pe lungime (felia 10.4↑z-10, 15.12)
+
+Ultima parte lăsată „mai târziu” în §1, pornită de sesiunea principală pe 15.12 („Pornește felia următoare din ADR 0331 cu
+recomandarea ta”), fără schemă nouă (documentul rămâne v46) și fără program (`cote.neatinse`).
+
+- **Ce se schimbă:** forma se scalează uniform (`document.transforma`, `scalare` cu sx = sy), cât latura cotată (dreaptă,
+  arc sau cubică) sau conturul întreg să ajungă exact la valoare. Uniform, fiindcă o scalare uniformă înmulțește orice
+  lungime cu același factor și păstrează felul fiecărei laturi (arcul rămâne arc); schimbarea unei singure laturi n-are o
+  regulă unică (ce se întâmplă cu vecinele ei), deci nu se face.
+- **Punctul fix:** la o latură, capătul ei întâi (vârful k al conturului), ca la cota liniară; la contur, centrul cutiei
+  formei.
+- **O piesă pusă de mai multe ori** se schimbă pentru toate instanțele ei, ca la întinderea mânerelor și a cotei liniare
+  pe aceeași formă (scalarea e a piesei).
+- **Refuzurile:** valoarea nu e un număr mai mare decât zero (`valoare`); cota liberă (`libera`) sau dezlegată
+  (`dezlegata`: forma s-a dus sau are alt număr de laturi); o lungime zero (`zero`). Scalarea însăși își păstrează
+  refuzurile (de pildă arcele care ar trece de 10 m).
+- **Interfața:** „Schimbă valoarea…” și dublul clic merg și pe o cotă de lungime legată; câmpul e în unitatea cifrelor, ca
+  la cotele liniare. Cu ea, toate felurile care măsoară ceva din formă pot conduce desenul; cota de poziție doar arată.
+

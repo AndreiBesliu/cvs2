@@ -41,6 +41,14 @@ export type Miscare =
   | { readonly tip: 'rapida'; readonly la: Pozitie }
   /** G1: tăiere în linie, cu avansul în mm/min. */
   | { readonly tip: 'taiere'; readonly la: Pozitie; readonly avans: number }
+  /**
+   * Un bloc de tăieri (ADR 0324, felia 18.1↑h-11): exact șirul de n mișcări `taiere` cu `la: { X, Y, Z }` și avansul
+   * fiecăreia, ținut compact. `puncte` are 3n numere (X, Y, Z ale tăierii k la 3k, 3k + 1, 3k + 2), `avansuri` are n. Îl scriu
+   * doar finisarea și degroșarea reliefului, câte unul pe linie (felia 18.1↑h-12). Pentru orice consumator, programul cu blocuri
+   * e programul desfăcut (`desfa`, `src/ir/blocuri.ts`): aceleași linii, aceleași mutări, aceiași timpi. Indicele unei mișcări
+   * (refuzurile, liniile mișcărilor, timpii animației) e cel din programul desfăcut.
+   */
+  | { readonly tip: 'taieri'; readonly puncte: Float64Array; readonly avansuri: Float64Array }
   /** G2 / G3: arc în planul XY, cu centrul în XY; cu Z în țintă devine elice. */
   | {
     readonly tip: 'arc'; readonly la: Pozitie; readonly centru: { readonly x: number; readonly y: number };

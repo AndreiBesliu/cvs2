@@ -30,6 +30,8 @@ export type CotaPanou = {
   readonly alese: number;
   readonly actiuni: {
     readonly dezleaga: () => RezultatActiune;
+    /** „Leagă din nou” (ADR 0333 §2): capetele dezlegate, de punctul formei aflat exact acolo. */
+    readonly leaga: () => RezultatActiune;
     readonly text: (text: string) => RezultatActiune;
     readonly distanta: (d: number) => RezultatActiune;
     /** Toleranța nouă, sau null (fără); refuzată în afara marginilor sau cu cea de sus sub cea de jos. */

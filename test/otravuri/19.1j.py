@@ -47,9 +47,9 @@ o('J13', N, "  const cuvinte = new Set(cuvinteMaterial(eticheta));", "  const cu
 o('J14', N, "  return (volumMm3 * kgM3) / 1e6;", "  return (volumMm3 * kgM3) / 1e3;", 'unit', 'greutatea de o mie de ori mai mare')
 o('J15', N, "  return Number.isFinite(kgM3) && kgM3 > 0 && kgM3 <= DENSITATE_MAXIMA;", "  return Number.isFinite(kgM3) && kgM3 >= 0 && kgM3 <= DENSITATE_MAXIMA;", 'unit',
   'densitatea 0 primită')
-o('J16', C, "    relief: masuraRelief(compus, c.nx, c.ny, c.celula, acoperireStraturi(straturi, n), pz),", "    relief: masuraRelief(compus, c.nx, c.ny, c.celula, null, pz),", 'unit',
+o('J16', C, "    relief: masoara(compus, acoperireStraturi(straturi, n)),", "    relief: masoara(compus, null),", 'unit',
   'compusul fără acoperire (toată grila plină)')
-o('J17', C, "    straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null, pz)),",
+o('J17', C, "    straturi: straturi.map((s) => masoara(s.valori, null)),",
   "    straturi: straturi.map((s) => masuraRelief(s.valori, c.nx, c.ny, c.celula, null)),", 'unit', 'straturile fără planul zero')
 o('J18', C, "  if (pz !== undefined && !(Number.isFinite(pz) && pz >= 0)) return", "  if (pz !== undefined && !Number.isFinite(pz)) return", 'unit',
   'planul zero negativ primit')
@@ -57,7 +57,7 @@ o('J19', D, "  return o?.tip === 'finisare' ? o.finisare?.planZero : o?.degrosar
   'planul zero al degroșării pierdut')
 o('J20', D, "  const operatii = (doc.piese.find((p) => p.id === piesa)?.operatii ?? []).filter((o) => o.noduri.includes(nod));",
   "  const operatii = doc.piese.find((p) => p.id === piesa)?.operatii ?? [];", 'unit', 'planul zero al altui element')
-o('J21', K, "straturi, ...(planZero === undefined ? {} : { planZero }) }, { transfera: true });", "straturi }, { transfera: true });", 'e2e',
+o('J21', K, "straturi, ...(planZero === undefined ? {} : { planZero }), ...felieCerere(f),", "straturi, ...felieCerere(f),", 'e2e',
   'planul zero nu ajunge în worker')
 o('J22', T, "    localStorage.setItem(CHEIE, JSON.stringify({ v: 1, valori: [...m] }));", "    void CHEIE;", 'e2e',
   'densitatea scrisă nu se ține după reîncărcare')
@@ -65,8 +65,8 @@ o('J23', T, "  return eticheta === null ? '' : [...new Set(cuvinteMaterial(etich
   'o densitate pentru toate materialele')
 o('J24', P, "  const densitate = scrisa ?? dinLista?.kgM3 ?? null;", "  const densitate = dinLista?.kgM3 ?? scrisa ?? null;", 'e2e',
   'lista trece înaintea densității scrise')
-o('J25', P, "  const m = r && r !== 'eroare' ? (kAles >= 0 ? r.straturi[kAles] : r.relief) : undefined;",
-  "  const m = r && r !== 'eroare' ? r.relief : undefined;", 'e2e', 'stratul ales nu se măsoară')
+o('J25', P, "  const proaspata = r && r !== 'eroare' ? (kAles >= 0 ? r.straturi[kAles] : r.relief) : undefined;",
+  "  const proaspata = r && r !== 'eroare' ? r.relief : undefined;", 'e2e', 'stratul ales nu se măsoară (ancora mutată în 19.1↑j-4)')
 o('J26', P, "    cm3: (x) => t('prop.relief.masura.cm3', { cm3: f2.format(x / 1000) }),", "    cm3: (x) => t('prop.relief.masura.cm3', { cm3: f2.format(x / 100) }),", 'e2e',
   'mm³ în cm³, greșit')
 o('J27', P, "{rand(t('prop.relief.masura.scos'), fmt.cm3(m.lemnScos), 'relief-masura-scos')}", "{rand(t('prop.relief.masura.scos'), fmt.cm3(m.volumPiesa), 'relief-masura-scos')}",

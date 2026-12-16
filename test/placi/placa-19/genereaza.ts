@@ -52,6 +52,7 @@ import { operatiePeStrat } from '../../../src/relief/operatii.ts';
 import type { ResurseRelief, StratResursa } from '../../../src/relief/resurse.ts';
 import { daleDinHarta, grilaDinDale, stratDinGrila } from '../../../src/relief/strat.ts';
 import { hartaDinText } from '../../../src/relief/harta.ts';
+import { textProgram } from '../../../src/post/octeti.ts';
 
 export const FOAIA = { latime: 220, inaltime: 155, grosime: 18 } as const;
 export const MATERIAL = 'MDF 18';
@@ -182,7 +183,7 @@ export async function fisierePlaca19(): Promise<{ readonly nume: string; readonl
   const { doc, resurse } = await documentPlaca19();
   const r = await calculeazaExportul(doc, PARAMETRI, resurse);
   if (!r.ok) throw new Error(`placa 19: ${r.motiv}`);
-  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: f.text }));
+  return r.fisiere.map((f) => ({ nume: cuBaza(f.nume, PARAMETRI.origine, BAZA), text: textProgram(f) }));
 }
 
 if (import.meta.main) {

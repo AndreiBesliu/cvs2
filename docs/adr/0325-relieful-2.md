@@ -590,6 +590,23 @@ Probele:
   5,12 cm³; densitatea scrisă și cea a materialului „MDF alb 18”, după reîncărcare; un al doilea strat (compusul 6,40 cm³ și
   14,08 cm³, stratul singur 1,28 cm³ și 8,96 cm³); planul zero al finisării la 8 mm (tăiat la față) și la 3 mm.
 
+## Implementarea 19.1↑j-4 (măsura ținută cât se socotește)
+
+O probă din browser cădea uneori (1 din 8 pe un build curat): după planul zero scris, un clic imediat pe ochiul unui strat
+ajungea pe secțiune. Cauza era în panou: cât se socotea măsura nouă, blocul se strângea în rândul „se calculează”, apoi se
+lărgea la loc, iar lista straturilor de sub el se muta sub cursor. Pentru om e la fel: un clic pe un ochi, dat cât se schimbă
+planul zero, poate cădea alături.
+
+- Cât se socotește o măsură nouă, blocul arată **valorile de dinainte**, estompate și „ocupate” (`aria-busy`, cu titlul „se
+  calculează”), fără rândul „se calculează”. Înălțimea lui rămâne, deci nimic de sub el nu se mută.
+- Panoul are câte o secțiune pe element (cheia ei e selecția și nodul), deci valorile ținute sunt mereu ale aceluiași relief. La
+  un element nou nu e nimic de ținut: se arată „se calculează”, ca înainte.
+- O măsură căzută sau straturile lipsă din browser se spun ca înainte; valorile ținute nu stau lângă ele.
+
+Proba: `relief.masura.spec.ts`, cu mesajele workerelor întârziate anume (ordinea rea, forțată): ochiul stratului își păstrează
+locul cât se socotește și după ce sosește măsura, iar valorile ținute sunt estompate și „ocupate”. Pe codul de dinainte, ochiul
+sărea cu 280 px.
+
 ## Implementarea 19.1↑k (fișa plăcii 19)
 
 Fișa e `docs/etape/placa-19.md`, iar generatorul e `test/placi/placa-19/genereaza.ts`. Totul trece pe drumul aplicației:
@@ -612,7 +629,10 @@ tăiate.** Pe un relief cu pereți verticali și cu o bilă mare, diferența se 
   pune adâncimea cât foaia, deci la cele patru colțuri, unde freza nu mai stă deasupra reliefului, degroșarea și finisarea coboară
   până la 18 mm, prin foaie. Placa pune podeaua cât planul zero (6), cu motivul în fișă, iar proba cere ca, în jurul reliefului,
   nimic să nu fie sub planul zero. O schimbare a CAM-ului (de pildă, cu „trece”, podeaua implicită la planul zero) ar schimba
-  programele de azi: e o întrebare pentru owner, nu o parte a plăcii.
+  programele de azi: e o întrebare pentru owner, nu o parte a plăcii. **Hotărât pe 12.12** („mergem cu recomandarile tale”, prin
+  sesiunea principală): podeaua implicită a rolului „Relief 3D” e planul zero. Schimbarea rolului e o felie separată a liniei,
+  nepornită încă. Programele plăcii 19 rămân aceleași, fiindcă placa își pune podeaua singură. Tot atunci, materialul plăcii:
+  MDF, cu martorul C.
 - Pe grila aliniată a judecății materialului, coloanele aflate exact la raza bilei de prima linie a finisării stau pe ecuatorul
   ei. Oracolul le ia sau nu după rotunjirea fiecărei mutări, deci o coloană de lățime zero apare „tăiată” cu 5,355 mm. Proba își
   deplasează grila cu 0,01 mm, ca la litofania plăcii 18 (ramura frezei plate a oracolului are deja paza).

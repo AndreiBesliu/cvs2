@@ -30,14 +30,17 @@ o('M05', MO, '    return { mod: s.mod, vizibil: true, valori: citeste(s.dala, t.
   '    return { mod: s.mod, vizibil: true, valori: citeste(s.dala, t.straturi[0]!) };', 'model', 'un singur tampon pentru toate straturile')
 
 # ── Cererea `model` a workerului ────────────────────────────────────────────────────────────────────────────────────
-o('W01', CR, '      if (e === null) continue;', "      if (e === null) { straturi.push({ mod: s.mod, dala: { fel: 'constanta', m: 0 } }); continue; }", 'model',
+# W01, W03, W05, W06 mutate pe 15.12 (felia 18.1↑k): grila „prea îngustului” (`maxim`, 21.B↑d) a copiat bucla modelului, deci
+# ancora ține acum și ce o deosebește de copie (`if (lipsa.size === 0)`, `dalaModel(`, factorul modelului).
+BLOC = "      if (typeof e === 'number') { straturi.push({ mod: s.mod, dala: { fel: 'constanta', m: e } }); continue; }\n      const o = s.octeti[e], d = o ? dalaDinOcteti(o) : null;\n      if (d) straturi.push({ mod: s.mod, dala: d });\n      else lipsa.add(e);\n    }\n    if (lipsa.size === 0) {"
+o('W01', CR, "      if (e === null) continue;\n" + BLOC, "      if (e === null) { straturi.push({ mod: s.mod, dala: { fel: 'constanta', m: 0 } }); continue; }\n" + BLOC, 'model',
   'dala goală a unui strat luată drept 0 (atinge compusul)')
-o('W03', CR, '      else lipsa.add(e);', '      else continue;', 'model', 'octeții lipsă săriți: dala inventată fără stratul ei')
+o('W03', CR, '      else lipsa.add(e);\n    }\n    if (lipsa.size === 0) {', '      else continue;\n    }\n    if (lipsa.size === 0) {', 'model', 'octeții lipsă săriți: dala inventată fără stratul ei')
 o('W04', CR, "  if (!FACTORI_MODEL.includes(c.k)) throw new Error(`factorul modelului ${c.k} nu e o putere a lui 2 până la 256`);\n", '', 'model',
   'factorul nejudecat (un k care nu împarte dala)')
-o('W05', CR, 'Math.min(LATURA_DALA, c.nx - ti * LATURA_DALA)', 'Math.min(LATURA_DALA, c.ny - ti * LATURA_DALA)', 'model', 'lățimea dalei de margine din ny')
-o('W06', CR, "  for (const s of c.straturi) {\n    if (!s.vizibil) continue;\n    const h = hartaDinText(s.harta);\n    if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n    harti.push(",
-  "  for (const s of c.straturi) {\n    const h = hartaDinText(s.harta);\n    if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };\n    harti.push(",
+o('W05', CR, 'dalaModel(index, straturi, Math.min(LATURA_DALA, c.nx - ti * LATURA_DALA)', 'dalaModel(index, straturi, Math.min(LATURA_DALA, c.ny - ti * LATURA_DALA)', 'model', 'lățimea dalei de margine din ny')
+o('W06', CR, "până la 256`);\n  const { tx, ty } = numarDale(c.nx, c.ny), harti: Array<{ readonly mod: Mod; readonly h: Harta; readonly octeti: StratDeDesenat['octeti'] }> = [];\n  for (const s of c.straturi) {\n    if (!s.vizibil) continue;\n",
+  "până la 256`);\n  const { tx, ty } = numarDale(c.nx, c.ny), harti: Array<{ readonly mod: Mod; readonly h: Harta; readonly octeti: StratDeDesenat['octeti'] }> = [];\n  for (const s of c.straturi) {\n",
   'model', 'stratul ascuns intră în model')
 
 # ── Cheile și încărcarea ────────────────────────────────────────────────────────────────────────────────────────────
@@ -54,13 +57,15 @@ o('L05', MR, '  for (const s of straturi) for (const t of dale) { const e = s.ha
 
 # ── Vederea 3D ──────────────────────────────────────────────────────────────────────────────────────────────────────
 o('V01', V3, '      gl.stencilFunc(gl.EQUAL, 0, 0xff);', '      gl.stencilFunc(gl.ALWAYS, 0, 0xff);', 'e2e', 'fața plăcii acoperă golul reliefului')
-o('V02', V3, 'dz: sus - sm.varf, baza: sus', 'dz: 0, baza: sus', 'e2e', 'planul zero la față (vârful iese deasupra plăcii)')
+# V02 și V05 mutate pe 15.12: `dz` se socotește înaintea desenului (și pentru analiza din 19.1↑i), iar starea modelului spune
+# și o eroare (20.1↑d-3); otrăvurile ating doar desenul, respectiv „lipsa”, ca la început.
+o('V02', V3, 'mt: r.matrice, dz, baza: sus', 'mt: r.matrice, dz: 0, baza: sus', 'e2e', 'planul zero la față (vârful iese deasupra plăcii)')
 o('V03', V3, '  g.gl.texSubImage2D(g.gl.TEXTURE_2D, 0, x, y, d.latime, d.inaltime, g.gl.RED, g.gl.FLOAT, d.z);\n', '', 'e2e',
   'dalele nu urcă pe placa video (textura rămâne zero)')
 o('V04', V3, "useState<'model' | 'taiat'>(() => (reliefuri.length > 0 ? 'model' : 'taiat'))", "useState<'model' | 'taiat'>(() => 'taiat')", 'e2e',
   'vederea pornește pe „Tăiat” și pe o foaie cu relief')
-o('V05', V3, "    const stareDin = (): StareModel => ({ fel: [...ms.values()].some((m) => m.lipsa) ? 'lipsa' : 'gata' });",
-  "    const stareDin = (): StareModel => ({ fel: 'gata' });", 'e2e', 'straturile lipsă nu se spun')
+o('V05', V3, "{ fel: 'eroare', motiv } : { fel: [...ms.values()].some((m) => m.lipsa) ? 'lipsa' : 'gata' };",
+  "{ fel: 'eroare', motiv } : { fel: 'gata' };", 'e2e', 'straturile lipsă nu se spun')
 o('V06', V3, "    if (v === 'taiat' && sim.current.doc === null) simuleaza();\n", '', 'e2e', '„Tăiat” nu simulează placa')
 
 # ── Cotele pe relief ────────────────────────────────────────────────────────────────────────────────────────────────

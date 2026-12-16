@@ -256,8 +256,38 @@
     {
       "nume": "v42-proiect.json",
       "versiune": 42,
-      "commit": "6d2ce01",
+      "commit": "5a639bb",
       "sha256": "c55206894ac3a86aaf6a845739e7a3f187933b836f8deeea0951054f3704ec61"
+    },
+    {
+      "nume": "v43-proiect.json",
+      "versiune": 43,
+      "commit": "2adebe0",
+      "sha256": "6fbd58751d3e4cb36622ec1f4badfccf2f5afacfad22d9f693a0938b5273209b"
+    },
+    {
+      "nume": "v44-proiect.json",
+      "versiune": 44,
+      "commit": "fc25ec1",
+      "sha256": "03d5ec9e3b80661aba34f9439d1e58b1b5bb7cd7bd481ed17ca3c5eb250cfb93"
+    },
+    {
+      "nume": "v45-proiect.json",
+      "versiune": 45,
+      "commit": "3c59ce3",
+      "sha256": "34ed316aabe130ec9be1767a4755e093a3df4432e2f6c215de07bb890916718f"
+    },
+    {
+      "nume": "v46-proiect.json",
+      "versiune": 46,
+      "commit": "cb9eccc",
+      "sha256": "d76c4823a06e3a2dda58e9fcc155c7938810293ac5f5449030d4176171c1753c"
+    },
+    {
+      "nume": "v47-proiect.json",
+      "versiune": 47,
+      "commit": "8c0dcbc",
+      "sha256": "c1e85e61a33a661968c5dfe57bc21e05ae51e130b328e199d84761acdb5d58c7"
     }
   ],
   "deschise": [
@@ -545,8 +575,43 @@
       "nume": "v42-deschis.json",
       "versiune": 42,
       "din": "v41-proiect.json",
-      "commit": "6d2ce01",
+      "commit": "5a639bb",
       "sha256": "e224220cd74cfb11ab48f89ab128e8e8b22498718dcc65dd2c9251688d4e0c2a"
+    },
+    {
+      "nume": "v43-deschis.json",
+      "versiune": 43,
+      "din": "v42-proiect.json",
+      "commit": "2adebe0",
+      "sha256": "4f378a5d61daea261f09e720bea3a2eed3ca6e89bdaa932912567a134337ad08"
+    },
+    {
+      "nume": "v44-deschis.json",
+      "versiune": 44,
+      "din": "v43-proiect.json",
+      "commit": "fc25ec1",
+      "sha256": "40c407b6a895f609cd186952f1f1a75a196c9283c98fe7c980c1465d14df30d4"
+    },
+    {
+      "nume": "v45-deschis.json",
+      "versiune": 45,
+      "din": "v44-proiect.json",
+      "commit": "3c59ce3",
+      "sha256": "a31324559da0be5145fd39c1ec0912b7b269e02782f4a4beff674c1dc653bdd2"
+    },
+    {
+      "nume": "v46-deschis.json",
+      "versiune": 46,
+      "din": "v45-proiect.json",
+      "commit": "cb9eccc",
+      "sha256": "d12212ad9892f2d16aa3b5aa349a7ceb58f85b63737ef721409e0bbd7603555c"
+    },
+    {
+      "nume": "v47-deschis.json",
+      "versiune": 47,
+      "din": "v46-proiect.json",
+      "commit": "8c0dcbc",
+      "sha256": "ff3c1749c865e32f2d9dfbf0446e885bf1da885ebe03e55bc564d16ef51e5aab"
     }
   ]
 }

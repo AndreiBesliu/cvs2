@@ -6,7 +6,7 @@
  */
 import { ADAOS_IMPLICIT, MARGINI_OPERATIE, UNGHI_V_IMPLICIT } from './actiuniExportTipuri.ts';
 import {
-  RAZA_COLT_IMPLICITA, diferenteFreza, intregInMargini, inMargini, stareOrigine, type CopieRand, type FormaRand, type FormaRelief, type FrezaOferita,
+  RAZA_COLT_IMPLICITA, diferenteFreza, intregInMargini, inMargini, stareOrigine, type BibliotecaRand, type CopieRand, type FormaRand, type FormaRelief, type FrezaOferita,
   type FrezaRand, type LocFrezaRand, type OrigineFreza, type StareOrigine, type ValoriRelief,
 } from './exportRand.ts';
 export type { FormaRelief, ValoriRelief } from './exportRand.ts';
@@ -47,14 +47,23 @@ export type FinisareExport = {
   readonly margine: 'perete' | 'trece';
   /** Planul zero, în mm sub fața plăcii; lipsă = vârful reliefului la fața plăcii. */
   readonly planZero?: number;
-  /** Podeaua: adâncimea cea mai mare la care coboară finisarea. */
+  /** Podeaua: adâncimea cea mai mare la care coboară finisarea (cu `podeaPlanZero`, doar marginea de jos). */
   readonly adancime: number;
+  /** Podeaua la planul zero (felia 19.1↑l): lucrarea o socotește din relief, cel mult `adancime`; lipsă = la adâncime. */
+  readonly podeaPlanZero?: true;
   readonly pas: number;
   /**
    * Câte straturi ascunse au reliefurile operației în instanța ei (ADR 0320, felia 18.1↑j): nu intră în compus, deci nici în
    * program; fișa o spune. Lipsă = niciunul.
    */
   readonly ascunse?: number;
+  /**
+   * Felul zonei operației (ADR 0350, „Forma în document (20.1↑f-3)”; felia 20.1↑f-5): finisarea sau degroșarea se taie doar
+   * acolo, iar fișa o spune. Zona se schimbă din panoul Proprietăți. Lipsă = tot elementul.
+   */
+  readonly zona?: 'dreptunghi' | 'vectori' | 'contur';
+  /** Eticheta de material a foii rândului (felia 16.A↑g-4; lipsă: fără etichetă), ca la celelalte rânduri. */
+  readonly material?: string;
 };
 
 /** Rândul unei operații a reliefului, ca text (valorile se citesc abia la verificare și la Exportă). */
@@ -77,6 +86,8 @@ export type RandRelief = {
   /** Unde stă relieful pe Z: vârful la fața plăcii sau planul zero la `planZero` mm sub ea. */
   readonly z: 'varf' | 'plan';
   readonly planZero: string;
+  /** Unde se oprește freza în jos (felia 19.1↑l): la planul zero (din relief) sau la adâncimea scrisă. */
+  readonly podea: 'plan' | 'adancime';
   readonly adancime: string; readonly pas: string;
   /**
    * Freza din „Frezele mele” a rândului (felia 18.1↑d-5, ADR 0316): originea ei, ca la celelalte rânduri; `null` = scrisă de
@@ -93,7 +104,8 @@ export function randRelief(f: FinisareExport, text: (x: number) => string): Rand
     unghiV: text(s.forma === 'v' ? s.unghi ?? UNGHI_V_IMPLICIT : UNGHI_V_IMPLICIT), varfV: text(s.forma === 'v' ? s.varf ?? 0 : 0),
     razaColt: text(s.forma === 'toroidala' ? s.razaColt ?? RAZA_COLT_IMPLICITA : RAZA_COLT_IMPLICITA),
     pasLateral: text(f.pasLateral), adaos: text(f.adaos ?? ADAOS_IMPLICIT), unghi: text(f.unghi), aliniat: f.aliniat, margine: f.margine,
-    z: f.planZero === undefined ? 'varf' : 'plan', planZero: text(f.planZero ?? 0), adancime: text(f.adancime), pas: text(f.pas),
+    z: f.planZero === undefined ? 'varf' : 'plan', planZero: text(f.planZero ?? 0), podea: f.podeaPlanZero ? 'plan' : 'adancime',
+    adancime: text(f.adancime), pas: text(f.pas),
     origineScula: f.scula.origine ?? null,
   };
 }
@@ -158,7 +170,7 @@ export function valoriRelief(r: RandRelief): ValoriRelief | null {
   }
   return {
     fel: r.fel, scula: { numar, diametru, forma, origine: r.origineScula }, pasLateral, adaos, unghi, aliniat: r.fel === 'degrosare' || r.aliniat,
-    margine: r.margine, planZero, adancime, pas,
+    margine: r.margine, planZero, podea: r.podea === 'plan' ? 'plan-zero' : null, adancime, pas,
   };
 }
 
@@ -249,13 +261,31 @@ export function cuValorileNoiRelief(r: RandRelief, f: FrezaOferita, text: (x: nu
   return forma === null ? {} : { diametruScula: text(s.diametru), ...forma, origineScula: s.origine };
 }
 
-/** Câte rânduri ale reliefului vin din freza `id` a bibliotecii și diferă de ea („Pe toate (N)”, cu celelalte rânduri). */
-export function reliefCuAceeasiFreza(randuri: Readonly<Record<string, RandRelief>>, biblioteca: readonly FrezaOferita[] | null, id: string): number {
+/**
+ * Câte rânduri ale reliefului vin din freza `id` a bibliotecii și diferă de ea, fiecare față de biblioteca rândului lui (pe
+ * materialul foii lui, felia 16.A↑g-4): „Pe toate (N)”, cu celelalte rânduri.
+ */
+export function reliefCuAceeasiFreza(randuri: Readonly<Record<string, RandRelief>>, biblioteca: BibliotecaRand, id: string): number {
   let n = 0;
-  for (const r of Object.values(randuri)) {
-    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca)?.fel === 'schimbata') n++;
+  for (const [k, r] of Object.entries(randuri)) {
+    if (r.origineScula?.biblioteca.id === id && stareOrigineRelief(r, biblioteca(k))?.fel === 'schimbata') n++;
   }
   return n;
+}
+
+/**
+ * „Ia valorile noi” pe toate rândurile reliefului `chei` cu freza `f` din bibliotecă: fiecare cu freza din biblioteca lui (pe
+ * materialul foii lui, felia 16.A↑g-4); fără ea acolo, `f`. Celelalte rânduri, neatinse.
+ */
+export function cuValorileNoiPeToateRelief(
+  randuri: Readonly<Record<string, RandRelief>>, chei: ReadonlySet<string>, f: FrezaOferita, biblioteca: BibliotecaRand, text: (x: number) => string = String,
+): Record<string, RandRelief> {
+  const nou: Record<string, RandRelief> = { ...randuri };
+  for (const [k, r] of Object.entries(randuri)) {
+    if (!chei.has(k) || r.origineScula?.biblioteca.id !== f.id) continue;
+    nou[k] = { ...r, ...cuValorileNoiRelief(r, biblioteca(k)?.find((x) => x.id === f.id) ?? f, text) };
+  }
+  return nou;
 }
 
 /** Copia frezei rândului reliefului, de pus înapoi în bibliotecă (felia 16.A↑b-6); null fără origine sau cu T-ul ori Ø de necitit. */
@@ -288,7 +318,8 @@ export function cuFrezaPusaInapoiRelief(
 }
 
 /**
- * Rândurile cu schimbarea `p` pe rândul `cheie`; marginea și planul zero (cu felul lui) se scriu și pe perechile lui (operațiile
+ * Rândurile cu schimbarea `p` pe rândul `cheie`; marginea, planul zero (cu felul lui) și podeaua (felia 19.1↑l) se scriu și pe
+ * perechile lui (operațiile
  * reliefului aceleiași instanțe, pe un relief comun), ca în panou. Un rând necunoscut lasă rândurile cum sunt.
  */
 export function cuPerechile(
@@ -299,7 +330,7 @@ export function cuPerechile(
   const rez: Record<string, RandRelief> = { ...randuri, [cheie]: { ...r, ...p } };
   const comun: Partial<RandRelief> = {
     ...(p.margine !== undefined ? { margine: p.margine } : {}), ...(p.z !== undefined ? { z: p.z } : {}),
-    ...(p.planZero !== undefined ? { planZero: p.planZero } : {}),
+    ...(p.planZero !== undefined ? { planZero: p.planZero } : {}), ...(p.podea !== undefined ? { podea: p.podea } : {}),
   };
   if (Object.keys(comun).length > 0) {
     for (const k of perechi.get(cheie) ?? []) {

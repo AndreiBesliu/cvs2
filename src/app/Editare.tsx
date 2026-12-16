@@ -12,6 +12,7 @@ import type { Document, Ghidaj, Nod } from '../model/document.ts';
 import { unesteCuFreza } from '../model/unireFreza.ts';
 import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
+import type { ProgramOcolit } from '../ui/actiuniExportTipuri.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
   FORMULAR_RETEA, type FormularRetea, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
@@ -45,6 +46,7 @@ import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
 import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
+import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
@@ -356,6 +358,11 @@ export type ProprietatiEditare = {
   readonly onProiecte?: () => void;
   /** „Toate foile pe pânză” (ADR 0210 §1): cotele foilor vecine se văd și ele, după setare (ADR 0330, felia a-4). */
   readonly toateFoile?: boolean;
+  /**
+   * Programul ultimului export ocolit (ADR 0395 §5), doar cât documentul și foaia activă sunt cele ale exportului: „Tăiat” din
+   * vederea 3D îl simulează pe el.
+   */
+  readonly programOcolit?: ProgramOcolit;
   /** Lipirea mutării, dată pânzei (null: lipirea oprită sau modulul plecat). */
   readonly onLipeste: (f: Lipeste | null) => void;
   /** Gestul uneltei de desen, dat pânzei (null: selecția, sau modulul plecat). */
@@ -457,6 +464,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [textPas, setTextPas] = useState(() => textNumar(grila.pas));
 
   const alese = useMemo(() => new Set(selectie), [selectie]);
+  // Zonele operațiilor reliefului ale pieselor alese (ADR 0350, felia 20.1↑f-5), desenate pe planșă.
+  const zonePlansa = useMemo(() => conturZonePeFoaie(doc, indexFoaie, alese), [doc, indexFoaie, alese]);
   const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie), [doc, alese, indexFoaie, ghidajeAscunsePe]);
   // Un ghidaj tras se lipește de foaie, de forme și de grilă (nu de celelalte ghidaje: ar trage spre el însuși).
   const tinteFaraGhidaje = useMemo(() => tinteFoaie(doc, new Set(), false, indexFoaie), [doc, indexFoaie]);
@@ -1525,6 +1534,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       { id: 'sterge', eticheta: t('actiune.sterge-selectia'), tasta: tastaActiunii('document.sterge-selectia'), activ: selectie.length > 0 && poate, ruleaza: () => { din('document.sterge-selectia'); } },
       // „Cotează selecția” (ADR 0330 §4, felia 10.4↑d-1): unealta Cote pornește și pune lățimea și înălțimea pieselor alese.
       { id: 'coteaza-selectia', eticheta: numeScurt(t('editare.cote.coteaza-selectia')), activ: selectiePeFoaie && poate, ruleaza: () => { facut(null); pornesteCote('s'); } },
+      // „Cotează găurile” (ADR 0331 §4): X și Y ale centrului fiecărui cerc ales, față de originea foii.
+      { id: 'coteaza-gauri', eticheta: numeScurt(t('editare.cote.coteaza-gauri')), activ: selectiePeFoaie && poate, ruleaza: () => { facut(null); pornesteCote('g'); } },
       // Lungimea laturii sau a conturului de sub clicul dreapta (felia 10.4↑e-2): punctul meniului, în mm ai foii.
       { id: 'coteaza-latura', eticheta: t('editare.cote.coteaza-latura'), activ: laMeniu !== null && poate, ruleaza: () => { facut(null); if (laMeniu) pornesteCote('l', laMeniu); } },
       { id: 'coteaza-conturul', eticheta: t('editare.cote.coteaza-conturul'), activ: laMeniu !== null && poate, ruleaza: () => { facut(null); if (laMeniu) pornesteCote('c', laMeniu); } },
@@ -1693,7 +1704,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       ) : null}
       {vedere3d ? (
         <Suspense fallback={null}>
-          <Vedere3D doc={docFoaie} marime={marime} zona={zona} onInchide={() => { setVedere3d(false); }} />
+          <Vedere3D doc={docFoaie} marime={marime} zona={zona} {...(p.programOcolit ? { programOcolit: p.programOcolit } : {})}
+            onInchide={() => { setVedere3d(false); }} />
         </Suspense>
       ) : null}
       {foaie && !vedere3d && vie ? (
@@ -1772,6 +1784,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="offset-previzualizare"
           data-contururi={rezOffset.contururi.length}>
           {rezOffset.contururi.map((k, i) => <path key={i} className="offset-previzualizare" d={drumSvg(k, vedere)} />)}
+        </svg>
+      ) : null}
+      {zonePlansa.length > 0 && !vedere3d ? (
+        // Zonele finisării și degroșării pieselor alese (ADR 0350, felia 20.1↑f-5), punctate.
+        <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="zona-plansa" data-zone={zonePlansa.length}>
+          {zonePlansa.map((k, i) => <path key={i} className="zona-plansa" d={drumSvg(k, vedere)} />)}
         </svg>
       ) : null}
       {panouVerificare && verificare && !vedere3d ? (

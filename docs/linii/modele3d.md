@@ -183,6 +183,17 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   47897281923 (`p:path` spre partea principală, textul cu unitatea, numerele doar zecimale); otrăvurile 12 / 12.
   - **De ținut minte:** un număr citit dintr-un fișier trece prin `numarZecimal` (`src/model3d/retea.ts`), nu prin
     `Number`, care primește `0x10`, `0b11`, `0o7`. Documentul e v42 (frezele); v43 și v44 sunt date altor linii.
+- 12.12: **20.1↑f pornită** (cuvântul sesiunii principale, schema **v45**; v43 al frezelor, v44 al cotelor, unite în
+  ordine: dacă 20.1↑f e gata înaintea lui v44, schimbul numerelor e mecanic, la raport). **20.1↑f-1 gata**: oracolul
+  zonelor (`test/oracles/zone3d.ts`); otrăvurile 15 / 15. **20.1↑f-2 gata**: zonele în lucrare (`src/cam/zonaRelief.ts`),
+  fără document; otrăvurile 18 / 18. **20.1↑f-3 gata**: `zona` în document (v43 pe ramură, v45 la unire: `DE_LA_ZONA`
+  în migrări, `CAMPURI_NOI_O[43]`, `schema: 43` în probe, rândul v43 din corpusul de aur), în lucrare
+  (`src/cam/zonaOperatie.ts`) și nivelul din jur; otrăvurile 20 / 20. **20.1↑f-4 gata**: zona din panou (`src/model/zonaPanou.ts`, `CampuriFinisare.tsx`), cu manualul; otrăvurile
+  11 / 11. **20.1↑f-5 gata**: zona punctată pe planșă (`conturZonePeFoaie`) și nota din fișa exportului; otrăvurile
+  9 / 9. Zonele au toate feliile: intră după recenzie, cu v43 → v45 după frezele. Capcană: dreptunghiul zonei e în sistemul piesei,
+  înaintea matricei rădăcinii (lucrarea o aplică).
+  Linia reliefului e anunțată de sesiunea principală: dacă ajungem în aceleași funcții ale finisării, cine raportează al
+  doilea își aduce `main` întâi.
 - 12.12: **20.1↑g gata pe ramura `wip/20.1-rol`** (din `main`, separată de zone): owner-ul a ales „Relief 3D” și pe modele;
   `doarModele` și `export.latura.model3d` au plecat, cu nota din panou, sfatul importului și manualul.
   - **De ținut minte:** „Model 3D” rămâne numele ferestrei de import și al alegerii „Vectori / Model 3D”; doar rolul are
@@ -192,8 +203,67 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   - **De ținut minte:** o geometrie de probă se alege cu loc pentru freză: o terasă mai îngustă decât freza sau o cutie
     strâmtă în jurul unei pante lasă lemn cu peretele păstrat. Pe pante, câmpul conservativ ține suprafața ~2 · c · panta peste
     rețea: o probă pe flanc are limita din celulă, nu doar creasta.
+- 14.12: **20.1↑f-6 gata pe `wip/20.1-modele3d`** (după recenzia zonelor, făcută din abonamentul sesiunii principale): linia pe
+  latură, gruparea și degruparea, rolurile; otrăvurile 15 / 16. **De ținut minte:** un câmp nou al operației care ține de
+  o formă sau de sistemul piesei trece prin `cuNoduri`, prin `zonaPrin` (grupare, degrupare) și se scoate din rolul
+  personalizat; o probă pe zonă pune o latură pe marginea grilei și linii spre −x.
+
 - 14.12: **20.1↑j gata pe ramura `wip/20.1-stl-mare`** (din `main` `1e2240b8`, la „Pornește STL-ul mare” al owner-ului):
   rețeaua împărțită o dată pe benzile câmpului; la 5 M de triunghiuri, câmpul ~4 ori mai repede pe un fir, iar fiecare
   worker al benzilor ține doar bucata lui (cel mult 11 MB, nu 172). Otrăvurile 13 / 13.
   - **De ținut minte:** o cerere a workerului modelului care primește doar o parte din rețea cere și cutia rețelei întregi
     (`cutie`), altfel grila și originea se mută. Ascunsul (ADR 0393) încă trimite toată rețeaua pe bandă.
+- 14.12: **20.1↑j-2 gata pe `wip/20.1-ascunse-benzi`** (din `wip/20.1-stl-mare`): ascunsul pe aceleași benzi; otrăvurile 6 / 6.
+- 15.12: **zonele trec pe v44** (cuvântul sesiunii principale, după v43 al frezelor în `main`): migrarea v43 → v44, oracolul și
+  cazurile pe v44, corpusul de aur, probele curente pe `schema: 44`. Capcană: finisarea scrie acum blocuri de tăieri (`taieri`):
+  o probă care citește mutările le desface întâi (`desfaMiscari`).
+- 15.12: **20.1↑i-1 gata pe `wip/20.1-formate`** (din `main` `a4894d12`, la cuvântul sesiunii principale): importul 3DS, cu
+  corpusul și martorul Python propriu; totalul +0,6 kB. Urmează VRML, apoi DXF 3D, apoi „Fă relief din model”.
+  - **De ținut minte:** un format nou atinge `formatModel` (antetul, extensia), `esteModel` și `accept`, `cheieRefuzCitire`,
+    textele `fel` și `refuz.format-*` în ambele limbi, `sfat` și unitatea, manualul și corpusul (`ALTE`, `REFUZATE`).
+- 15.12: **20.1↑i-2 gata pe `wip/20.1-formate`**: importul VRML 2.0 (și `.wrz`, gzip), cu corpusul și martorul Python propriu;
+  totalul +1,9 kB. **De ținut minte:** VRML spune metri, dar CAD-ul scrie mm: unitatea rămâne aleasă în fereastră.
+- 15.12: **20.1↑i-3 gata pe `wip/20.1-formate`**: importul DXF 3D, cu „Deschide ca model 3D” în fereastra vectorilor; martorul
+  corpusului e `ezdxf` (în venv-ul oracolelor: `pip install -r test/oracles-py/requirements.txt`). Totalul +1,1 kB. Urmează
+  „Fă relief din model”.
+  - **De ținut minte:** un text schimbat al ferestrei „Model 3D” (sfatul unității) e cerut întreg de `model3d.formate.spec.ts`.
+- 15.12: **20.1↑k gata pe `wip/20.1-relief-din-model`** (din `main` `80145711`): „Fă relief din model”, pe loc, pe aceeași
+  grilă, cu un singur strat „Din model”; Ctrl+Z aduce modelul. Totalul +0,8 kB.
+  - **De ținut minte:** relieful și modelul taie la fel pe aceeași grilă și matrice, deci o formă se poate schimba în cealaltă
+    pe nod fără să atingă operațiile; dalele rotunjesc cu cel mult (M − m) / 131 068 pe dală.
+
+- 15.12: **20.1↑k, proba pe programul tăiat**: scara nodului s ≠ 1 dădea alte înălțimi (reparată: valorile și felia înmulțite cu
+  s la conversie, `src/model3d/inRelief.ts`; `cb9eccce`, otrăvurile 13 / 13). Apoi proba de program a găsit că relieful e citit
+  interpolat biliniar (`campPeCelula`, cu diviziunea q), iar modelul pe celulă, ca maximul rețelei peste celulă (`campDat`).
+  Pe semisferă, la celula 0,25: 53 884 din 230 400 de subcelule sub câmpul conservativ al modelului, cel mult 1,05 mm, pe
+  pereți și la marginea modelului. Dilatarea 3 × 3 ar fi dat 0 sub, dar până la 3,9 mm în plus pe pereți. Owner-ul a ales
+  „Exact, cu câmp nou (v47)”. **Felia nu e unită:** fără câmp, relieful convertit poate tăia sub model.
+
+## Predarea (15.12, seara)
+
+Owner-ul a unit liniile „3D din modele”, reliefului și frezelor într-o singură linie, „3D”, lucrată de sesiunea principală.
+
+- **Ramuri:** `wip/20.1-relief-din-model` (20.1↑k, `cb9eccce`, porțile nerulate pe codul ăsta: CI-ul anulat, fiindcă taie sub
+  model) și `wip/20.1-v47` (`b1f83cc4`, WIP, peste `cb9eccce`): schema v47 (`conservativ?: true` pe `StratRelief`), migrarea
+  care refuză un v46 cu câmpul, oracolul și cazurile, probele curente pe 47, citirea pe celulă în `reliefElement.ts` când toate
+  straturile vizibile au câmpul (golul = celulele NaN pe toate), `cuStratCopt` care scoate câmpul, proba pe programul tăiat
+  (`test/unit/model3d.inRelief.program.test.ts`, 8 / 8 local: aceleași mutări, la s = 0,5 / 1 / 2, cu oglindă, felie, zonă
+  `contur` și nivel). Corpusul de aur v47: patch-ul în `docs/linii/v47-wip/corpus-v47.patch` (rândul `ISTORIE` cere hash-ul
+  commit-ului schemei).
+- **Rămase pentru v47, cu acordul liniei reliefului (15.12):**
+  - amestecul de straturi cu și fără câmp: **refuz cu motiv** (straturile fără câmp numite), în lucrare și în panou, spus și
+    când se adaugă un strat; dilatarea doar pe `aduna` / `inalt`, mai târziu, dacă owner-ul cere amestecuri;
+  - **cuantizarea în sus** pentru straturile cu câmp (`ceil`, plafonat la `CODURI`), doar la conversie, cu proba „dalele citite ≥
+    valorile date”; altfel „exact” e exact până la (M − m) / 131 068;
+  - **o singură funcție care decide citirea**, chemată și de „prea îngustul” pe reliefuri (cererea `maxim` din `calculRelief.ts`)
+    și de zone; feliile laserului trec deja prin `reliefElement`;
+  - ADR-ul: ce citește CAM-ul; orice operație coace stratul și scoate câmpul (ochiul, numele, modul, ordinea îl păstrează);
+    mutarea, rotirea, oglindirea îl păstrează; după scalarea nodului relieful nu mai e „modelul scalat” (Z nu se scalează), dar
+    citirea rămâne exactă; măsura, analiza și desenul citesc suprafața interpolată; exportul PNG pe 16 biți pierde câmpul (ori
+    îl pune în blocul `cncvs2-relief`); un relief fără câmp taie octet cu octet ca azi (corpusul, aurul plăcii 18).
+  - otrăvurile, mărimea (felia era +0,8 kB peste `main`), suita unitară întreagă (oprită înainte de capăt).
+- **Întrebări deschise la owner:** precizia pe pante (câmpul ține finisarea ~2 · c · tan(pantă) peste rețea), după placa 20;
+  dacă vrea amestecuri de straturi cu un relief convertit.
+- **Capcane:** o probă care compară relieful cu modelul cere programul tăiat, nu doar Z pe grilă (interpolarea apare doar acolo);
+  cheile `Pozitie` sunt majuscule (`X`, `Y`, `Z`); mutările se citesc după `desfaMiscari`; scara nodului se ia de pe tot drumul
+  (`scaraNod`).

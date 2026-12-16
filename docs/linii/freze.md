@@ -10,13 +10,80 @@ gata de unit pe 27.11 (`e5bdde83`, PR-ul #71), UNITĂ (`0d2a8c2c`); 16.A↑e-3 (
 16.A↑e-5 (buzunarul cu bila și cu toroidala, cu creasta pe fund) raportată gata de unit pe 27.11 (`106b4a51`, PR-ul #74);
 16.A↑e-6 (profilul pe o parte cu bila și cu toroidala, cu adâncimea cel puțin raza colțului) pe `wip/16.A-freze-e`, peste ea;
 ADR 0304 PROPUS pe 27.11 (profilul desenat), mers cu recomandările; 16.A↑f-1 (documentul v32, nucleul) și 16.A↑f-2 (canelura) UNITE
-în `main` pe 27.11 (`8906dedf`, din `36866d16`, PR-ul #74); 16.A↑f-3 (profilurile parametrice în proiect) raportată pe 27.11 (`0a1fd1a4`, PR-ul #78), unită de sesiunea principală din acel commit; 16.A↑f-4 (marginea profilată pe o parte) pe aceeași ramură, peste ea, UNITĂ; 16.A↑f-5 (silueta desenată în „Frezele mele”) pe `wip/16.A-freze-f5`, din `main` `09689d36` (PR-ul #83); 16.A↑g-1…g-3 (valorile pe material, calculatorul avansului; ADR 0305) pe `wip/16.A-freze-g`, unită în `47559857` (cu relieful, din `cb446b9d`); 16.A↑f-6 („Pune-o înapoi în bibliotecă” pentru o freză profilată, ca „Desenată”) pe `wip/16.A-freze-f6`, din `main` `2b8a572f`, la „continua cu recomandările” al owner-ului_
+în `main` pe 27.11 (`8906dedf`, din `36866d16`, PR-ul #74); 16.A↑f-3 (profilurile parametrice în proiect) raportată pe 27.11 (`0a1fd1a4`, PR-ul #78), unită de sesiunea principală din acel commit; 16.A↑f-4 (marginea profilată pe o parte) pe aceeași ramură, peste ea, UNITĂ; 16.A↑f-5 (silueta desenată în „Frezele mele”) pe `wip/16.A-freze-f5`, din `main` `09689d36` (PR-ul #83); 16.A↑g-1…g-3 (valorile pe material, calculatorul avansului; ADR 0305) pe `wip/16.A-freze-g`, unită în `47559857` (cu relieful, din `cb446b9d`); 16.A↑f-6 („Pune-o înapoi în bibliotecă” pentru o freză profilată, ca „Desenată”) pe `wip/16.A-freze-f6`, din `main` `2b8a572f`, la „continua cu recomandările” al owner-ului. **Predată pe 15.12, seara, liniei „3D” (frezele, relieful și „3D din modele”
+într-o singură linie, lucrată de sesiunea principală), la decizia owner-ului; vezi „Predarea”, mai jos.**_
 
 Pornită pe 23.11.2026, în sesiunea cloud a liniei, la cererea owner-ului: „Vreau sa pot crea freze l sau profiluri de freze in
 aplicatie si sa le salvez in cont”. Rândurile din prag: „Bibliotecă de freze cu geometrie reală (dreaptă, bilă, toroidală, V,
 gravare, profil, formă desenată)” și „Freze de profil desenate de utilizator; roundover cu offset față de interior”.
 
 ## Starea
+
+### Predarea (15.12, seara; linia trece în linia „3D”)
+
+Decizia owner-ului din 15.12, ~19:25, transmisă de sesiunea principală: liniile frezelor, reliefului și „3D din modele” devin
+o singură linie, „3D”, lucrată de sesiunea principală într-un worktree al ei. Linia frezelor trece acolo cu totul: biblioteca,
+laserul, calibrarea, feliile, urechile.
+
+- **Ramurile.** `wip/16.B-etapa16`, vârful `bbd5d882` (21.C↑j, j-2, j-3; PR-ul #221, ciornă), e în unirea 264 (`unire-1215q`,
+  `f0cda33c`; completul 49621142272 rula la predare). Pe ea nu mai împinge nimeni. `wip/16.B-predare` (din `bbd5d882`) are
+  doar nota aceasta. Celelalte ramuri ale liniei (`wip/16.A-*`, `wip/16.A-g4-material-foi`, `wip/3.Ax-escape`) sunt întregi
+  în `main` și se pot șterge (lista owner-ului).
+- **Necomis:** nimic. În scratchpad-ul sesiunii stau doar worktree-uri vechi, deja unite (`g4`, `m0`, `wt-baza`, `wt-c`), și
+  clona otrăvurilor: nu se predau.
+- **În lucru:** nimic.
+- **Felia următoare recomandată (fostul „punctul 5”, cerută de sesiunea principală după unire):** verificarea avertismentului
+  pieselor desprinse (11.3↑c) pe o felie, doar proba, fără program schimbat. Local, pe placa 21, avertismentul o prinde:
+  `calculeazaExportul(…).desprinse` are cupola (`e3/contur-3`) la inelele de 22, 26, 27 și 32. Proba: inelele acestea, cu
+  cupola cerută printre piesele desprinse, și martorul fără inel, fără nimic desprins. În ADR 0394, la felia aceea, cauza mai
+  largă, spusă de sesiunea principală: tot golul inelului se desprinde, la orice rază.
+- **După ea, la cuvântul owner-ului:** 16.A↑d (calibrarea frezelor, după placa 4). 17.D↑e (o formă anume pe alt strat al
+  laserului) nu se face (ADR 0390, întrebarea 6, a).
+- **Recomandările mele:**
+  1. O garanție geometrică („distanța nu trece niciodată de cea adevărată”) se scrie de la început cu intrările pe care ține
+     (aici: insule din linii) și cu o probă pe forma intrărilor (`felii.piese.test.ts`: contururile feliilor doar din linii).
+     Două runde de recenzie au găsit contraexemple exact la margine (insula lipită de latură, arcele cu goluri sub săgeată).
+  2. Orice comparație cu o rază sau cu o latură lângă ridicarea razei din `inRegiune` (`RIDICARE_RAZA`, 1e-9) primește o
+     marjă a ei, mult peste (aici `LIPIRE`, 1e-6), cu proba cazului lipit (δ = 0 și δ = 1e-12).
+  3. Felia 11.3↑c înaintea oricărei alte schimbări a urechilor feliei.
+  4. La un lot mare, recenzia independentă pe ADR-uri, câte un recenzent pe parte (a mers pe 14–15.12, cu limita API atinsă).
+- **Întrebări deschise la owner (cu recomandarea aplicată, unde e):**
+  - tăierea plăcii 21 (feliile, ocolirea, urechile tăiate la gol), întâi în aer; frezele scoase 11 mm (hotărât pe 12.12);
+  - mandrina, motorul și lungimea liberă a frezelor, măsurate pe mașina lui (până atunci, implicitele din Setări);
+  - tăierea plăcilor 10, 16, 17 (cu partea laserului și bucata cu felii) și 18;
+  - laserul: culorile citite în programul lui (negrul ACI 7 din DXF), umplerea în LightBurn (ADR 0391 §5), întrebările 1–5
+    și 7 din ADR 0391;
+  - 16.A↑d, calibrarea, după placa 4.
+
+### Stare la 15.12 (pentru o sesiune nouă)
+
+- **Totul e în `main`:** lotul de pe `wip/16.B-etapa16` (21.B↑d…21.D↑d, documentul v43, ADR 0393–0395; PR-ul #171) e unirea
+  253 (`2adebe01`); reparațiile recenziilor (21.C↑f…h-4, 21.D↑b-3…b-4) au intrat cu el; 16.A↑g-4 și g-5 (#192) sunt unirea 251;
+  21.C↑i (varianta a: lemnul urechilor feliei pe alte insule, spus la export) e unirea 256 (`96e6b866`, PR-ul #219).
+- **Gata pe ramură (15.12):** 21.C↑c-5, măsura reliefului pe felie (`f0906134`, PR-ul #220, porțile verzi, raportat
+  separat).
+- **Gata pe ramură, la porți (15.12):** 21.C↑j, varianta b a discului urechii („Fă și varianta b”, owner-ul, prin sesiunea principală): urechea
+  feliei tăiată la golul dintre insule (`src/cam/urecheTaiata.ts`, `distantaUreche` în `reliefFinisare.ts`). Mișcă mașina:
+  ADR 0394 la zi, oracolul întâi, otrăvurile, apoi recenzia independentă (a sesiunii principale) înaintea unirii și proba
+  owner-ului pe mașină după ea, întâi în aer. Fără câmp nou în document; pornirea, neatinsă.
+- **Gata pe ramură, la porți (15.12):** 21.C↑j-2, reparațiile recenziei lui 21.C↑j (golul de referință pe hârtie, marginea
+  insulei tăiată exact la cilindru, bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, inelul de la 22 pe tot discul).
+  După ea: a doua rundă de recenzie, doar pe diferență, unirea, apoi felia separată a pieselor desprinse pe felie (11.3↑c):
+  local, avertismentul o prinde (cupola din golul inelului, la orice rază a inelului).
+- **Gata pe ramură, la porți (15.12):** 21.C↑j-3, a doua rundă a recenziei (marginea insulei lipită de latură, tăiată la
+  r + 1e-6; garanția calificată la insulele curbe, feliile au doar linii; „e pe o insulă?” pe benzi de y).
+- **Seara (15.12):** 21.C↑j, j-2 și j-3, citite de sesiunea principală fără o a treia rundă, sunt în unirea 264 (`bbd5d882`).
+- **La owner:** tăierea plăcii 21, ambele părți (felii și ocolirea), întâi în
+  aer; mandrina, motorul și lungimea liberă, măsurate pe mașina lui (până atunci, implicitele din Setări); plăcile 10, 16, 17
+  și 18.
+- **Hotărâte pe 12.12** („mergem cu recomandarile tale si la cele vechi”, owner-ul, transmis de sesiunea principală): ADR 0393
+  acceptat cu 1a–6a (și harta pe planșă, întrebarea 6); pe placa 21, partea a doua, frezele se scot **11 mm** (programele rămân
+  făcute pentru 10, deci piulița stă la 2 mm deasupra feței, nu la 1).
+- **Pragul:** rândurile 100 (coliziunea și ocolirea) și 105 (modelul din felii) sunt „făcut în cod, netăiat”.
+- **Rămase pe linie, nepornite:** 16.A↑d (calibrarea, după placa 4). 17.D↑e (o formă anume pe alt strat al laserului) nu se
+  face (răspunsul a la întrebarea 6 din ADR 0390); țintele de 44 px din fereastra exportului sunt făcute (28.8↑x).
+- **Regula de acum (sesiunea principală, 15.12):** o felie următoare care nu schimbă ce taie mașina, nu cere schemă și nu
+  crește pornirea se propune întâi sesiunii principale, cu recomandarea, apoi se începe la cuvântul ei.
 
 ### Restul etapei 16 (29.11, ADR 0306 acceptat; 16.B↑a–c gata)
 
@@ -179,9 +246,10 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   exactă a coliziunii nu se poate face, și cu mașina dată (o elice cu V pe aceeași foaie lăsa finisarea nejudecată); degroșarea,
   judecată exact la export. Otrăvurile `21.A-c3.py`, 5 / 5. **Regula de ținut:** o scutire a tăișului e legată de o judecată
   care chiar s-a făcut, nu de prezența mașinii în cerere.
-- **Urmează (după 21.A):** ocolirea (§6) și rândul 105 nu pornesc fără cuvântul owner-ului.
+- **După 21.A** (07.12): ocolirea (§6) și rândul 105 așteptau cuvântul owner-ului; au pornit pe 09.12 (rândul 105, ADR 0394)
+  și pe 10.12 (ocolirea, ADR 0395), mai jos.
 - **Zonele inaccesibile ale unui model 3D (ADR 0393, rândul 101)**, pornite pe 08.12 la „Zonele inaccesibile (Recommended)” al
-  owner-ului, cu recomandările aplicate (1a–5a). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
+  owner-ului, cu recomandările aplicate (1a–5a, apoi 6a; acceptat pe 12.12 cu ele). **21.B↑a** (ascunsul de sus, pur, cererea `ascunse` a workerului modelului),
   **21.B↑b** (prea îngustul, pur, cererea `neajuns` a workerului CAM) și **21.B↑c** (comutatorul „Unde nu ajunge freza” din
   vederea 3D, cu masca, numerele și ținerea în browser) gata pe 08.12. Otrăvurile 14 / 14, 14 / 14, 22 / 22. **Regulile de
   ținut:** o felie care schimbă câmpul (`campBanda`) schimbă și grila ascunsului (aceeași celulă, așezare, origine); freza
@@ -191,7 +259,83 @@ recomandările (refuz, cu „Exportă oricum” doar pe 2D; cilindru, conul la a
   numărul T și instanțele, iar proba e2e exportă și cu analiza pornită; frezele benzii vin din lista de judecat, nu din mască.
   **21.B↑c-3** (09.12, recenzia 48098117286): vederea numără măștile socotite (`data-masti-socotite`); proba cere că alt T și
   „+1” nu socotesc o mască nouă. **O schimbare a cheii măștii din `Vedere3D.tsx` se probează pe numărătoare, nu pe bandă.**
-- **Urmează:** nimic pornit; pe planșă și pe reliefuri (§6), la cuvântul owner-ului.
+  **21.B↑d** (09.12, răspunsul 5a): prea îngustul și pe reliefurile cu finisare; grila de lucru din workerul reliefului
+  (cererea `maxim`), restul din workerul CAM. **Pe relief, freza rămâne în mm adevărați și celula e cea de pe foaie** (Z-ul nu se
+  scalează cu piesa); la model, freza se împarte la scară. Doar roșul; un relief fără finisare nu intră la judecat.
+  **21.B↑e** (09.12): harta pe planșă, cu același comutator (și în panou). **Judecata unui model stă o singură dată, în
+  `judecaModel`** (vederea 3D și planșa); o schimbare a ei se probează pe amândouă. Desenul planșei ia codurile și culorile
+  din `inaccesibileCulori.ts`, nu din `inaccesibileCalcul.ts` (acela aduce CAM-ul).
+  **21.C↑a** (09.12, ADR 0394, rândul 105): partea pură a feliilor (`src/cam/felii.ts`), cu oracolul independent întâi. **Urma
+  unei felii vine din `contururiPrag` (`src/io/feliiZ.ts`), comun cu feliile laserului:** o schimbare a izoliniilor se probează pe
+  amândouă (`feliiZ.test.ts`, `placa17.felii.test.ts`, `felii.oracol.test.ts`). **v43 e al liniei** (câmpul `felie`).
+  **21.C↑b** (09.12): documentul v43 (`felie` pe relief și pe model), cu oracolul documentului și corpusul de aur; grila CAM-ului
+  (`reliefElement`) e fereastra z′, înaintea planului zero și, la model, înaintea scării. **Tot ce citește grila CAM-ului
+  (degroșarea, finisarea, simularea, coliziunea, feliile laserului) vede felia; vederea 3D, planșa și zonele inaccesibile citesc
+  încă modelul întreg** (în 21.C↑c). **Un câmp nou al documentului ia v44.**
+  **21.C↑c-1** (09.12): comenzile feliilor, pure (`comenziFelii`, `src/cam/feliiPiese.ts`). **Operațiile copiate pe felie au
+  marginea „freza trece”:** cu „peretele rămâne”, fața plăcii din afara dreptunghiului modelului ține freza sus pe tot fundul
+  feliei. **Proba stivei se judecă față de programul modelului întreg cu aceleași freze** (`felii.piese.test.ts`): ce iese
+  CAM-ul peste model pe câmpul conservativ (~0,9 mm pe pantele de 60°, celula 0,5) e al lui, nu al feliilor.
+  **21.C↑c-2** (09.12): fereastra „Taie în felii…” (`src/app/DialogFelii.tsx`, la cerere) și acțiunea `document.taie-felii`
+  (pe documentul de la clic, ca `document.taie`). **Planul ferestrei e chiar al comenzilor (`planFeliere`):** o regulă nouă a
+  feliilor intră în `pregateste`, nu în fereastră. **Câmpul elementului îl aduce `grilaDeFeliat` (`src/app/feliiGrila.ts`):** la
+  relief, grila de lucru la factorul 1 (rândul 0 jos, ca a CAM-ului). Găurile de centrare sunt cercuri ale piesei feliei, găurite
+  cu freza conturului; locul lor se judecă pe foaie (`matriceInstanta`).
+  **21.B↑e-2** (09.12): reparațiile recenziilor lui 21.B↑d și 21.B↑e. **Banda zonelor inaccesibile o spune `partiBanda`
+  (`inaccesibileCalcul.ts`, pură):** doar ce s-a judecat; un fel nou de lipsă sau de parte intră acolo, cu proba lui. **Semnul
+  locurilor de pe planșă ține cheia câmpului** (`semnLocuri`, cu `cheieRelief` din `src/app/cheieRelief.ts` și `cheieModel`):
+  un câmp nou care schimbă compusul sau câmpul intră în cheie, nu în semn. **O mască a planșei cu alți pixeli la aceeași cheie
+  cere altă `sursa`** (pânza decodează doar o sursă nouă).
+  **21.C↑a-2** (09.12): oracolul feliilor e independent: `judecaPlan` judecă planul pe proprietăți, `judecaFelii` ia vârful din
+  model. **Ultima felie se oprește chiar la vârf (sus_K = vârf), iar o felie se face doar cu fundul la cel puțin `EPS_FELIE` sub
+  el** (altfel n-are lemn); cine schimbă planul (`planFelii`) sau trece feliile în alte unități (`feliiPiese.ts`) păstrează
+  vârful exact, nu vârf · s / s.
+  **21.C↑c-3** (09.12): vederile pe z′. **Fereastra feliei stă în `src/model/fereastraFelie.ts`** (`zFelie`, `fereastraFelie`,
+  `aplicaFelie`): o vedere nouă a unui relief sau a unui model o pune pe valori înaintea reducerii, iar cheia desenului ei ține
+  felia (altfel o felie refolosește desenul întregului).
+  **21.C↑c-4** (09.12): „Unde nu ajunge freza” pe o felie. **Ascunsul unei felii e doar aerul din fereastra ei** (`ascunseBanda`,
+  `ascunse` și cererea `ascunse` primesc felia), iar **restul frezelor se judecă pe z′**. **Tot ce se ține după cheia câmpului
+  ține și felia** (`cheieCuFelie`, din `src/model/fereastraFelie.ts`): cheia locului, ascunsul și restul ținute, semnul planșei;
+  altfel o felie ia masca alteia. Proba e2e a unei vederi pe felii cere numerele fiecărei felii, nu doar ale primei.
+  **21.C↑d-1** (09.12): offsetul trece de segmentele foarte scurte, aproape coliniare (generatorul plăcii a găsit un refuz pe
+  conturul unei felii: cavalier pune un semicerc fals pe segmentele de 1–2 µm). A treia încercare, fără vârfurile acelea, vine
+  doar după cele două de până acum: **o reparație a offsetului care atinge doar intrările refuzate păstrează octeții a tot ce
+  trecea**; proba ei cere și un contur care trecea, neschimbat.
+  **21.C↑d-2** (09.12): fișa plăcii feliilor (placa 21): o cupolă îngustă (Ø40, înaltă de 54) din trei foi de MDF 18. **Timpul
+  plăcii se socotește înainte să se aleagă modelul:** o semisferă de rază 54 ar fi ținut ~13 h pe GRBL din fabrică. **Pe o
+  felie, urechile conturului au doar grosimea pielii** (degroșarea a coborât lemnul de acolo): întrebarea 7 din ADR 0394.
+- **ADR 0395 propus (10.12): ocolirea mandrinei**, la „ocolirea rămâne doar ADR” (decizia owner-ului din 09.12) și la cererea
+  sesiunii principale din 10.12 (lucru mai departe pe felii fără schemă). Pe finisarea și degroșarea pe relief și pe model,
+  bucata care ar atinge urcă exact cât lipsește, pe lemnul de atunci (lipsa scade exact cu ridicarea), cerută în verdictul
+  exportului, fără document. **Invarianta a treia e capcana:** o trecere ridicată lasă lemn mai sus decât îl așteaptă trecerea
+  următoare, deci acolo z′ ≥ lemnul de sub freză − pasul; fără ea, o trecere fără atingere ar coborî cu mai mult decât pasul.
+  **Acceptat pe 10.12 cu 1a–5a** („mergem cu recomandarile tale”, transmis de sesiunea principală): 21.D↑a–d pornesc, cu oracolul
+  întâi și proba owner-ului pe mașină, întâi în aer. Tot atunci, întrebarea 7 din ADR 0394: a (felia 21.C↑e: degroșarea și
+  finisarea unei felii nu coboară lemnul din locurile urechilor).
+- **21.D↑a** (10.12): sub verdictul coliziunii, „Ce ar ajunge”: cât s-o scoți în plus din mandrină (cea mai mare lipsă a
+  mandrinei și a motorului) și cât de lung ar trebui tăișul (a cozii), rotunjite în sus la 0,1 mm.
+- **21.C↑e** (10.12): urechile feliilor (ADR 0394, întrebarea 7, a): degroșarea și finisarea feliei ocolesc un culoar de la
+  fiecare ureche spre foaia întreagă, deci urechile au 2 mm; placa 21 fără bandă. Otrăvurile `21.C-e.py`, 14 / 14, plus martorul (E06 și E09 scăpaseră întâi: urechile în perechi opuse ascundeau culoarul întors, iar segmentele scurte ale CAM-ului, distanța judecată după capete; prinse de felia cu adâncitură și de proba pe hârtie a distanței).
+- **21.D↑b** (10.12): oracolul ocolirii întâi (`test/oracles/ocolire.ts`, cele cinci invariante din §2, pe perechea azi /
+  ocolit), apoi ocolirea pură (`src/sim/ocolire.ts`), fără interfață. **Mușcătura e a mutării întregi**, pe lemnul de dinaintea
+  ei: socotită pe bucată, o plonjare de 6 în lemnul lăsat, tăiată în bucăți de 1, ar fi mușcat „doar” 1. **Grila oracolului e a
+  aplicației (0,25):** la 0,5, discul mai mare vede pe pereții cu panta 3 o atingere de 0,42 care nu e. Programul ocolit se
+  rejudecă pe fereastra ocolirii (`fereastra` în cererea judecății). Otrăvurile `21.D-b.py`, 26 / 26 (B09 și B16 scăpaseră întâi: rapida prin lemnul lăsat fără nicio atingere și coborârea întoarsă în același loc; prinse de cele două probe noi, iar C10, de proba rapidei pe lemnul de acum), plus martorul.
+- **21.D↑c-1** (10.12): „Ocolește (lasă lemn)” în fereastra exportului. **Ocolirea se face doar pe exact atingerile văzute**
+  (cererea le poartă; altă listă, refuzul de dinainte), iar programul ocolit se judecă din nou: o atingere 3D rămasă oprește
+  exportul, cele 2D rămase se confirmă pe lista lor nouă. Antetul: `(ocolire: N locuri, cel mult X mm)`. **„Du-mă la …” pe
+  rândurile reliefului:** acestea nu sunt printre operațiile 2D ale ferestrei (`dupaCheie`), deci numele se caută și în
+  `finisareDupaCheie` (`numeOperatie`); sub atingerea din 21.A↑c-1, butonul lipsea pe relief. Otrăvurile `21.D-c.py`,
+  13 / 13, plus martorul.
+- **21.D↑c-2** (10.12): după un export ocolit, „Tăiat” din vederea 3D simulează programul scris, iar raportul foilor pune o
+  „Atenție” pe foaia exportată, doar cât documentul și foaia sunt cele ale exportului (același obiect, ținut în `App`).
+  **Programul vederii nu se recalculează:** e chiar cel al exportului (`ocolit`, cu supracursa lui); un program al documentului
+  ar avea alte atingeri (fără supracursă), deci lista ocolirii n-ar mai fi aceeași. Otrăvurile `21.D-c2.py`, 7 / 7,
+  plus martorul (F04, ridicarea cea mai mică, o prinde doar proba unitară: în browser, locurile au aceeași ridicare).
+- **21.D↑d** (10.12): partea a doua a plăcii 21: un jgheab lat de 14 și adânc de 14, tăiat cu frezele scoase 10 mm (pe mașină 11, hotărât pe 12.12); fundul
+  la 9 (L − marja), cu 5 mm de lemn lăsat. **Oracolul ocolirii ține acum rotunjirea XY a postului** (`rotunjireXY`): pe o
+  coborâre abruptă tăiată în bucăți, 0,0005 în X fac zecimi de mm în Z. Otrăvurile `21.D-d.py`, 8 / 8, plus martorul.
+  Cu ea, ADR 0395 are toate feliile; tăierea plăcii e a owner-ului, întâi în aer.
 
 ### Unde am rămas (30.11; pentru o sesiune nouă)
 
@@ -236,8 +380,13 @@ același, octet cu octet. ADR 0304, „Implementarea (16.A↑f-6)”; otrăvuril
 
 - **De ținut minte:** interfața nu importă modelul, deci `siluetaTinuta` (în `exportRand.ts`) e o copie a lui `siluetaDinLinii`;
   paza lor e în `export.profilInapoi.test.ts`, pe tot catalogul. O schimbare a rotunjirii se face în amândouă.
-- **Ce urmează după f-6:** d (calibrarea), după placa 4; restul, la cuvântul owner-ului. Idei rămase: un material per foaie cu
-  „Toate foile” (azi, nota se socotește cu foaia activă); fz și Vc ținute în set (3b din ADR 0305).
+- **Ce urmează după f-6:** d (calibrarea), după placa 4; restul, la cuvântul owner-ului. Idei rămase: fz și Vc ținute în set
+  (3b din ADR 0305). Materialul pe foaia fiecărui rând cu „Toate foile” e făcut în 16.A↑g-4 (12.12, mai jos).
+- **16.A↑g-4** (12.12, pe `wip/16.A-g4-material-foi`, din `main` `39f1e9235`): fiecare rând al ferestrei exportului își
+  poartă eticheta foii (`material`), iar listele „Din frezele mele”, nota bibliotecii, „Pe toate (N)” și „Ia valorile noi”
+  pe toate se socotesc pe ea (`bibliotecaPeMaterial`; `cuAceeasiFreza`, mutat în `exportRand.ts`, și
+  `cuValorileNoiPeToate`, cu biblioteca fiecărui rând, `BibliotecaRand`). **Regula de ținut:** ce citește biblioteca în
+  fereastră o cere pe materialul rândului, nu pe al foii active. Otrăvurile `16.A-g4.py`, 14 / 14.
 
 **Înainte de f-6.** Pe 28.11, la cuvântul owner-ului („Porneste sesiunile, pune-le sa continue cu ce aveau la
 rand”), au intrat în `main` f-5 și g:
@@ -561,6 +710,19 @@ rand”), au intrat în `main` f-5 și g:
   mai puțin): mai lungă, iese din fișă pe telefon, în engleză, cu fontul de pe Linux. Doar `export.privire.spec.ts` din
   complet o prinde (16.B↑c a scăpat așa: „No crossings: the paths are cut over each other”). Un desen nou se probează și pe
   telefon, în engleză, înaintea raportului.
+
+- **Otrăvurile rulează într-o clonă separată** (`git clone` în scratchpad, adusă la zi cu `git fetch -q /home/user/cvs2 HEAD &&
+  git reset -q --hard FETCH_HEAD`), nu în paralel cu suita unitară întreagă (își fură procesorul și cad pe timp).
+- **Un push doar cu documente pornește doar rapidul PR-ului**, nu și pe cel de push: o buclă care așteaptă rapidul de push nu se
+  mai termină. Completul se pornește de mână: `gh api -X POST repos/AndreiBesliu/cvs2/actions/workflows/377395853/dispatches
+  -f ref=<ramura>`; jurnalul unui job: `gh api repos/AndreiBesliu/cvs2/actions/jobs/<id>/logs`.
+- **Jobul `oracol-export2d` poate cădea la `apt-get update`** (403 de la `packages.microsoft.com`): e al infrastructurii, nu al
+  codului; trece la rularea următoare.
+- **O probă a unui caz de margine trebuie să treacă prin ramura pe care o judecă:** zigzagul lui 21.C↑j-2 trecea întâi și pe
+  codul greșit, fiindcă urechea nu se tăia deloc (`taie` fals, rezultatul `null`); s-a adăugat insula adâncă și cererea că
+  urechea chiar e tăiată.
+- **`distSegmente` și `distPunctSegment` (`reliefFinisare.ts`) rămân pe `Math.hypot`:** o trecere pe `Math.sqrt` schimbă
+  ultimul bit, deci poate muta amprentele inelelor și ale plăcii 21; se face doar cu amprentele verificate înainte și după.
 
 Legat: [sesiunea principală](principala.md), [lecțiile comune](lectii.md), [„Toate opțiunile”](lectii.md#feedback-toate-optiunile),
 [„UI convențional”](lectii.md#feedback-ui-conventional).

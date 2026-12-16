@@ -14,7 +14,7 @@
  * mai veche. Un câmp nou CU SENS (fața de jos, montajele, sculele) intră doar cu o schemă nouă și o migrare: o versiune
  * veche n-are voie să taie fără să înțeleagă un câmp.
  */
-export const VERSIUNE_SCHEMA = 42;
+export const VERSIUNE_SCHEMA = 47;
 
 /** Plafoanele stau pe artefact (T23): un document care le trece e refuzat la ușă, nu tăiat. */
 export const PLAFON = {
@@ -131,12 +131,24 @@ export type RetetaStrat = {
  * Un strat al unui relief (ADR 0310 §1): `dale` e amprenta hărții dalelor lui (ADR 0311 §6), cu octeții în afara documentului;
  * `reteta`, ce l-a făcut (un strat din formă, ADR 0325), dacă se poate reface.
  */
-export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: boolean; dale: string; reteta?: RetetaStrat; [cheie: string]: unknown };
+/**
+ * Un strat al reliefului. `conservativ` (documentul v47, ADR 0350, felia 20.1↑k): valorile sunt maximul suprafeței pe celulă
+ * (stratul făcut dintr-un model 3D), nu eșantioane în centrul celulei; CAM-ul le citește ca pe câmpul modelului.
+ */
+export type StratRelief = { id: string; nume?: string; mod: ModRelief; vizibil: boolean; dale: string; reteta?: RetetaStrat; conservativ?: true; [cheie: string]: unknown };
 /**
  * Relieful (ADR 0310 §1, ADR 0311 §1, documentul v28): o grilă de nx × ny celule pătrate de latura `celula` (mm), cu originea
  * în colțul stânga-jos, și straturile ei, de jos în sus. Matricea compusă a elementului e o similitudine.
  */
-export type FormaRelief = { tip: 'relief'; nx: number; ny: number; celula: number; straturi: StratRelief[]; [cheie: string]: unknown };
+export type FormaRelief = {
+  tip: 'relief'; nx: number; ny: number; celula: number; straturi: StratRelief[]; felie?: FelieForma; [cheie: string]: unknown;
+};
+/**
+ * Felia unui relief sau a unui model 3D (ADR 0394 §2, documentul v43): fereastra [jos, sus] pe Z a câmpului (mm ai elementului,
+ * de la baza lui; la model, înaintea scării elementului), 0 ≤ jos < sus ≤ 10 000. Lucrarea taie z′ = clamp(z, jos, sus) − jos;
+ * fără felie, câmpul întreg.
+ */
+export type FelieForma = { jos: number; sus: number; [cheie: string]: unknown };
 /** Unitățile unui model 3D (ADR 0350 §2, ADR 0351 §2.1): mm, inch, cm, m. */
 export const UNITATI_MODEL = ['mm', 'inch', 'cm', 'm'] as const;
 /** Fața de sus a unui model (ADR 0351 §2.2): direcția modelului care ajunge în +Z. */
@@ -159,7 +171,7 @@ export type AsezareModel = {
 export type FormaModel = {
   tip: 'model'; retea: string; fisier: string; triunghiuri: number;
   cutie: { min: [number, number, number]; max: [number, number, number]; [cheie: string]: unknown };
-  asezare: AsezareModel; celula: number; marime: [number, number, number];
+  asezare: AsezareModel; celula: number; marime: [number, number, number]; felie?: FelieForma;
   [cheie: string]: unknown;
 };
 /** O formă fără contur (relieful, modelul 3D): nu se taie ca un contur și nu intră în ușile vectorilor. */
@@ -426,10 +438,37 @@ export type Operatie = {
    * orice direcție, pentru finisare, în mm; `unghi`, `margine` și `planZero` ca la finisare.
    */
   degrosare?: Degrosare;
+  /**
+   * Pe o finisare sau o degroșare (ADR 0350 §6, „Forma în document (20.1↑f-3)”): unde taie operația; lipsă = tot (ca înainte).
+   * Pe alt fel de operație, lucrarea o refuză.
+   */
+  zona?: ZonaOperatie;
   [cheie: string]: unknown;
 };
-export type Finisare = { unghi: number; nealiniat?: true; margine?: 'trece'; planZero?: number; [cheie: string]: unknown };
-export type Degrosare = { adaos: number; unghi: number; margine?: 'trece'; planZero?: number; [cheie: string]: unknown };
+/**
+ * Din v45 (felia 19.1↑l, ADR 0327): `podea: 'plan-zero'` pune podeaua la planul zero, socotită în lucrare din relief
+ * (niciodată mai sus de cel mai jos punct al lui), cu `adancime` ca margine de jos; lipsă = podeaua la `adancime`, ca până acum.
+ */
+export type Finisare = { unghi: number; nealiniat?: true; margine?: 'trece'; planZero?: number; podea?: 'plan-zero'; [cheie: string]: unknown };
+export type Degrosare = { adaos: number; unghi: number; margine?: 'trece'; planZero?: number; podea?: 'plan-zero'; [cheie: string]: unknown };
+/**
+ * Zona unei finisări sau degroșări (ADR 0350 §6, felia 20.1↑f-3): un dreptunghi în sistemul piesei (după matricea rădăcinii),
+ * contururile închise `noduri` ale piesei (par-impar) sau silueta modelului lărgită cu `distanta`; `margine` = regula marginii
+ * (lipsă: freza rămâne în zonă); `inJur` = nivelul din jurul modelului, unde câmpul e gol (lipsă: fundul, ca azi), cu `nivel`
+ * (mm sub fața plăcii) la `inJur: 'nivel'`.
+ */
+export type ZonaOperatie = {
+  fel: 'dreptunghi' | 'vectori' | 'contur';
+  x?: number; y?: number; w?: number; h?: number; unghi?: number;
+  noduri?: string[];
+  distanta?: number;
+  margine?: 'centru' | 'trece';
+  inJur?: 'nivel' | 'fata';
+  nivel?: number;
+  [cheie: string]: unknown;
+};
+/** ADR 0350, „Forma în document (20.1↑f-3)”: cele mai multe noduri ale unei zone „vectori”. */
+export const NODURI_ZONA_MAXIM = 1_000;
 /** ADR 0312 §2: marginea lui `finisare.planZero`, în mm (ca adâncimea unei operații). */
 export const PLAN_ZERO_MAXIM = 1_000;
 /** ADR 0313 §2: cel mai mare adaos al unei degroșări, în mm. */
@@ -584,18 +623,19 @@ export type AncoraCota = { x: number; y: number; legatura?: LegaturaCota; [cheie
  * Felurile cunoscute ale unei cote (ADR 0330 §4): lanțul și linia de bază sunt cote liniare puse una după alta. Lista lor, ca
  * valoare, stă în `cote.ts` (în afara pachetului de pornire).
  */
-export type FelCota = 'orizontala' | 'verticala' | 'aliniata' | 'raza' | 'diametru' | 'unghi' | 'lungime';
+export type FelCota = 'orizontala' | 'verticala' | 'aliniata' | 'raza' | 'diametru' | 'unghi' | 'lungime' | 'pozitie';
 /**
  * Unde stă linia cotei (ADR 0330 §2): la cotele liniare, `d` e distanța liniei de cotă de primul punct, pe normala din stânga
  * direcției măsurate; la rază și diametru, cât iese linia dincolo de punctul de pe cerc; la unghi, raza arcului, iar `s1` și
  * `s2` (±1) aleg semidreptele (unghiul din cele patru); la lungime (felia 10.4↑e-2), `d` e lungimea liniei etichetei, iar `u`
- * direcția ei, în grade.
+ * direcția ei, în grade; la poziție (documentul v46, ADR 0331 §4), `d` e lungimea liniei, cu semn (în sus sau la dreapta, ori
+ * invers), iar `u` cotul ei pe axă, în mm.
  */
 export type LinieCota = { d: number; s1?: number; s2?: number; u?: number; [cheie: string]: unknown };
 /**
  * O cotă a foii (ADR 0330): nu se taie, deci a intrat fără schemă nouă, ca ghidajele. `puncte`: 2 la cotele liniare, la rază
  * și la diametru (centrul, apoi punctul de pe cerc), 3 sau 4 la unghi (vârful și câte un punct pe fiecare latură, sau două
- * laturi). `text`: textul cotei, cu `<>` pentru valoare. Stilul nu e al cotei, ci al setărilor (ADR 0330 §6). O cotă cu un fel
+ * laturi); 1 sau 2 la poziție (punctul și, la cerere, zero-ul; documentul v46), cu `axa` x sau y. `text`: textul cotei, cu `<>` pentru valoare. Stilul nu e al cotei, ci al setărilor (ADR 0330 §6). O cotă cu un fel
  * necunoscut (a unei versiuni mai noi) se păstrează neatinsă.
  */
 export type Cota = { id: string; fel: string; puncte?: AncoraCota[]; linie?: LinieCota; text?: string; [cheie: string]: unknown };
@@ -610,7 +650,7 @@ export type Foaie = {
   cote?: Cota[];
   [cheie: string]: unknown;
 };
-export type Document = { schema: 42; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
+export type Document = { schema: 47; rev: number; piese: Piesa[]; foi: Foaie[]; [cheie: string]: unknown };
 
 /** Nodurile unei piese, în preordine, cu adâncimea lor (rădăcina are 1). Iterativ: arborele poate fi adânc. */
 export function noduriPiesa(radacina: Nod): Array<{ readonly nod: Nod; readonly adancime: number }> {

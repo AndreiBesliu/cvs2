@@ -8,6 +8,7 @@ import { documentNou, type Document, type Operatie } from '../../src/model/docum
 import { cuDiametru, cuOperatie, docDin, ID } from './ajutor-document.ts';
 import { GRBL_11 } from '../../src/post/contracte/grbl11.ts';
 import { posteaza } from '../../src/post/post.ts';
+import { textProgram } from '../../src/post/octeti.ts';
 
 const doc = (latime: number, inaltime: number): Document => docDin(
   { latime, inaltime, grosime: 18 },
@@ -30,7 +31,7 @@ test('exportul din document, cu implicitele, dă exact liniile de G-code ale pl�
     if (!job.ok) continue;
     const r = posteaza(job.program, { foaie: { latime: w, inaltime: h, grosime: 18 }, origine: 'stanga-jos', z0: 'sus' }, GRBL_11, { asteptareAx: 3 });
     assert.ok(r.ok);
-    if (r.ok) assert.deepEqual(faraComentarii(r.text), aur, `foaia ${w} × ${h}`);
+    if (r.ok) assert.deepEqual(faraComentarii(textProgram(r)), aur, `foaia ${w} × ${h}`);
   }
 });
 

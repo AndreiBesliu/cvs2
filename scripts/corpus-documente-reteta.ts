@@ -452,6 +452,49 @@ const ADAUGIRI: Readonly<Record<number, (d: Obj) => void>> = {
     });
     d['rev'] += 1;
   },
+  // v43 (ADR 0394 §2, „Documentul (v43)”): vaza din v38 (25,4 mm, mai înaltă decât placa de 18) se taie doar în felia ei de
+  // sus, de la 7,4 la 25,4 mm (cât placa); medalionul din v28 doar în felia lui de jos, de la 0 la 2,5 mm.
+  43: (d) => {
+    d['piese'].find((p: Obj) => p['id'] === 'vaza')['radacina']['forma']['felie'] = { jos: 7.4, sus: 25.4 };
+    d['piese'].find((p: Obj) => p['id'] === 'medalion')['radacina']['forma']['felie'] = { jos: 0, sus: 2.5 };
+    d['rev'] += 2;
+  },
+  // v44 (ADR 0350, „Forma în document (20.1↑f-3)”): finisarea vazei din v40 se face doar până la 2 mm în jurul siluetei
+  // modelului, iar celulele fără rețea primesc nivelul 3 mm (zona `contur`, cu marginea implicită: freza rămâne înăuntru).
+  44: (d) => {
+    const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
+    const finisare = vaza['operatii'].find((o: Obj) => o['id'] === 'finisare');
+    finisare['zona'] = { fel: 'contur', distanta: 2, inJur: 'nivel', nivel: 3 };
+    d['rev'] += 1;
+  },
+  // v45 (ADR 0327, felia 19.1↑l): degroșarea și finisarea vazei cu podeaua la planul zero (`podea: 'plan-zero'`), cum le pune
+  // rolul „Relief 3D”; adâncimea scrisă rămâne marginea de jos.
+  45: (d) => {
+    const vaza = d['piese'].find((p: Obj) => p['id'] === 'vaza');
+    for (const o of vaza['operatii']) if (o['tip'] === 'degrosare' || o['tip'] === 'finisare') o[o['tip']]['podea'] = 'plan-zero';
+    d['rev'] += 1;
+  },
+  // v46 (ADR 0331 §4, felia 10.4↑y): două cote de poziție pe foaia 0, libere: X-ul colțului (300, 200) față de originea foii
+  // și Y-ul lui față de zero-ul (100, 50), cu linia la stânga și cotul de 4. Cotele nu se taie: programul rămâne același.
+  46: (d) => {
+    const f = d['foi'][0];
+    f['cote'] = [
+      ...(Array.isArray(f['cote']) ? f['cote'] : []),
+      { id: 'poz-x', fel: 'pozitie', axa: 'x', puncte: [{ x: 300, y: 200 }], linie: { d: 40 } },
+      { id: 'poz-y', fel: 'pozitie', axa: 'y', puncte: [{ x: 300, y: 200 }, { x: 100, y: 50 }], linie: { d: -60, u: 4 } },
+    ];
+    d['rev'] += 1;
+  },
+  // v47 (ADR 0350, „Implementarea (20.1↑k)”): medalionul primește un strat conservativ, „Din model”, făcut de „Fă relief din
+  // model” (valorile sunt maximul suprafeței pe celulă); dalele lui stau în afara documentului, aici doar amprenta lor.
+  47: (d) => {
+    const medalion = d['piese'].find((p: Obj) => p['id'] === 'medalion');
+    medalion['radacina']['forma']['straturi'].push({
+      id: 'din-model', nume: 'Din model', mod: 'inalt', vizibil: true,
+      dale: '3c5e7a9b1d2f4a6c8e0b2d4f6a8c1e3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c', conservativ: true,
+    });
+    d['rev'] += 1;
+  },
 };
 
 let doc: Obj;
