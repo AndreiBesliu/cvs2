@@ -550,8 +550,8 @@ copiate.
     un inel subțire ajunge pe o insulă vecină, de dincolo de inel, unde nu era nici tăiat, nici măsurat (măsurat de recenzent:
     inelul 15–16, freza Ø2, un vecin la ~2,3 mm de inel; +0,19 mm pe vecin, nespus). Acum, ca la urechile de afară, insula
     urechii e inelul care ține golul: cel mai dinăuntru contur exterior care îl cuprinde (H), cu golurile lui directe (cele care
-    nu stau într-o insulă dinăuntrul lui H); celelalte insule sunt tot restul, citit par-impar (`insuleDinAfaraInelului`,
-    `alteleDisc`, `src/cam/job.ts`). Culoarul rămâne în gol (`altele`, `dinauntru`). Pe cazul recenzentului, lemnul urechii
+    nu stau într-o insulă dinăuntrul lui H); celelalte insule sunt tot restul, citit par-impar (`insuleDinAfaraInelului`, pur,
+    în `src/cam/insuleUrechi.ts`; `alteleDisc`, în `src/cam/job.ts`). Culoarul rămâne în gol (`altele`, `dinauntru`). Pe cazul recenzentului, lemnul urechii
     golului pe vecin: 0,185 → 0 mm.
   - **Otrăvurile rămase fără ancoră (constatarea 2).** 21.C↑l schimbase codul sub zece otrăvuri vechi ale culoarului și benzii
     (G02, G04, G05, H01, A01 în `21.C-f.py`; M01, M02, M05, M06, M07 în `21.C-h3.py`), iar redenumirea din 21.C↑l-2 încă două
@@ -562,8 +562,10 @@ copiate.
     pași egali (scoaterea doar mărește distanțele; o insulă rămasă fără punte o spune exportul) (constatarea 4). Golurile în
     goluri au proba lor (constatarea 3): pe o elipsă din golul unui inel, golul de afară primește urechi doar în dreptul
     inelului; fără filtrul insulelor directe, șase în loc de patru.
-  - **Probele, întâi** (`felii.urechi.test.ts`, roșii pe codul dinainte): vecinul de dincolo de inel (lemnul tăiat sau spus),
-    golul strâmt fără insule, plafonul pe un gol de 1 200 cu 160 de insule, golurile în goluri. Otrăvurile `21.C-l2.py`.
+  - **Probele, întâi** (roșii pe codul dinainte). `felii.urechi.test.ts`: vecinul de dincolo de inel (lemnul tăiat sau spus),
+    golul strâmt fără insule, plafonul pe un gol de 1 200 cu 160 de insule, golurile în goluri. `insuleUrechi.test.ts`, pe
+    hârtie, regiunea „celorlalte insule”: un inel cu două goluri, o insulă cu gol în gol, inelul în golul unei rame, două profile
+    pe același contur și un element compus, un gol fără inel. Otrăvurile `21.C-l2.py`.
 
 ## Întrebările (cu recomandarea în față)
 

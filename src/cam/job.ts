@@ -23,6 +23,7 @@ import { planBanca, type GauraBanca } from './bancaPlan.ts';
 import { traseuBanca } from './bancaTraseu.ts';
 import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
+import { insuleDinAfaraInelului } from './insuleUrechi.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
@@ -973,23 +974,6 @@ export function programDinDocument(
     const masoara = fin.length === 0 || f.operatie.tip === 'finisare';
     // Celula reliefurilor operației, în lume (cea mai mare): marginea punctelor de măsură față de conturul insulei.
     const celula = Math.max(0, ...f.reliefuri.map((r) => r.forma.celula * Math.sqrt(Math.abs(r.matrice.a * r.matrice.d - r.matrice.b * r.matrice.c))));
-    const varf0 = (x: Contur): Punct | undefined => x.varfuri[0]?.p;
-    const inauntru = (x: Contur, y: Contur): boolean => { const q = varf0(x); return q !== undefined && inRegiune(q, [y]); };
-    /**
-     * Celelalte insule ale discului unei urechi a golului `t` (conturul `gol`): tot ce nu e inelul care îl ține. Inelul e cel mai
-     * dinăuntru contur exterior care cuprinde golul (H), cu golurile lui directe (cele care nu stau într-o insulă dinăuntrul lui
-     * H); citite par-impar, restul dă insulele din goluri și pe cele de dincolo de H. Fără H, doar cele din gol.
-     */
-    const insuleDinAfaraInelului = (t: (typeof taieturi)[number], gol: Contur): Contur[] => {
-      const ext = contururiPiesei.filter((x) => taieturi[x.i]!.latura === 'exterior');
-      const tin = ext.filter((x) => inauntru(gol, x.c) && !inauntru(x.c, gol));
-      const H = tin.find((x) => !tin.some((y) => y !== x && taieturi[y.i]!.idLume !== taieturi[x.i]!.idLume && inauntru(y.c, x.c)));
-      if (!H) return contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && inauntru(x.c, gol)).map((x) => x.c);
-      const idH = taieturi[H.i]!.idLume;
-      const directGolAlLui = (x: { i: number; c: Contur }): boolean => taieturi[x.i]!.latura === 'interior' && inauntru(x.c, H.c)
-        && !ext.some((e) => taieturi[e.i]!.idLume !== idH && inauntru(e.c, H.c) && inauntru(x.c, e.c));
-      return contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && taieturi[x.i]!.idLume !== idH && !directGolAlLui(x)).map((x) => x.c);
-    };
     let ureche = 0;
     for (const [i, t] of taieturi.entries()) {
       // Și urechile golurilor (ADR 0394, întrebarea 8, b; felia 21.C↑l): culoarul lor merge prin gol, spre interiorul lui.
@@ -1009,7 +993,9 @@ export function programDinDocument(
       // insulă vecină (recenzia lui 21.C↑l, constatarea 1). Pentru cilindru (21.C↑j) și pentru măsură (21.C↑i), insula urechii e
       // conturul de afară care ține golul, cu golurile lui directe, ca la urechile de afară; celelalte insule sunt tot restul (cele
       // din goluri și cele de dincolo). Culoarul rămâne în gol (`altele`, `dinauntru`).
-      const alteleDisc = golul ? insuleDinAfaraInelului(t, proprie) : altele;
+      const alteleDisc = golul
+        ? insuleDinAfaraInelului(contururiPiesei.map((x) => ({ id: taieturi[x.i]!.idLume, latura: taieturi[x.i]!.latura as 'exterior' | 'interior', c: x.c })), t.idLume, proprie)
+        : altele;
       // Urechile tăieturii acesteia, în lista obstacolelor: lemnul lor se măsoară față de suprafața fără ele (felia 21.C↑i).
       const primul = out.length, aleT: IntrebareUrechi[] = [];
       for (const q of pts) {
