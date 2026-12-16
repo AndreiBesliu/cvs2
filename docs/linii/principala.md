@@ -163,6 +163,24 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 16.12.2026, dimineața (după unirea 273: plafonul 1 400 kB)
+
+- **`main` = `908ece2e`** (unirea 273, plafonul total 1 400 kB, ADR 0149); pe test, `0abfa33f` (272), iar 273 e la publicare.
+  Documentul e **v47**; următorul număr liber, **v48**. Pornirea cu ușa și cu Atelierul, 124,4 / 125 kB.
+- **Linia 3D e a sesiunii principale** (din 15.12: relieful, modelele 3D și frezele întregi), în `/home/user/cvs2-3d`, pe
+  `wip/3d`; nota ei, `docs/linii/3d.md`. Otrăvurile se rulează dintr-o clonă (`$S/otravuri-3d`, adusă cu `git pull -q
+  /home/user/cvs2-3d wip/3d`), nu din worktree.
+- **În lucru pe 3D:** 21.C↑l (urechi pe orice gol al feliei, ADR 0394 q8 b; `a769a352`): otrăvurile 12 / 12, rapidul și
+  completul ramurii în CI, recenzia la un recenzent separat (limita contului API refuză `agent.yml` până pe 01.01.2027).
+  Mișcă mașina: unirea doar după recenzie, apoi proba owner-ului în aer.
+- **Recenzentul separat:** același rol ca `SISTEM_RECENZIE` (`scripts/agent/recenzie-calcul.ts`), doar citire, pe un
+  worktree detașat al commit-ului (`git worktree add --detach`) și pe diferența de la merge-base, fără `test/fixtures/**`,
+  `test/placi/**`, `docs/traduceri/**` și DEVLOG; primește codul, nu concluzia sesiunii principale. Costul spus owner-ului
+  întâi: ~20–40 de minute, câteva sute de mii de tokeni. **Numele feliei dat lui `agent.yml` are doar litere, cifre,
+  puncte, ↑ și liniuțe (cel mult 40): un spațiu îl oprește înaintea agentului.**
+- **Liniile active:** cotele (Ctrl+D cu cotele, mutând duplicarea la cerere), exportul (28.9↑b, Setări › Mașina mea
+  întreagă), atelierul, tăierea, abonamentele (cheile Stripe), aranjamentele (Clasicul, la owner).
+
 ## Starea pe 05.12.2026, dimineața (10.4↑n pornită)
 
 - **15.12, noaptea: unirile 264–269 în `main`** (21.C↑j…j-3, 10.4↑z-9, z-10, z-11, 20.1↑k-2…k-4 cu v47, 21.C↑k, 28.9↑a+c;

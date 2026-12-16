@@ -22583,3 +22583,13 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
   dreapta); listele acțiunilor la cerere din `actiuni.calcul.paritate.test.ts`; otrăvurile `10.4z15`.
 
 **Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
+
+## 2026-12-16 — Sesiunea principală: plafonul total 1 400 kB (ADR 0149) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** răspunsul owner-ului la întrebarea grupată despre plafon, „Ridic la 1 400 kB (Recomandat)”. **Started:** 16.12,
+07:25, pe `wip/3.Bj-plafon` (din `main` `0abfa33f`).
+
+- ADR 0149 (cifrele, pârghia respinsă: patru funcții la prima folosire, ~150 kB); `PLAFON_TOTAL_KB` 1 200 → 1 400 în
+  `scripts/build-determinist.ts`, cu rândul lui în comentariu; rândul din indexul ADR. Pornirea rămâne 125 kB.
+
+**Completed:** 16.12, ~08:50, cu porțile în CI pe `6db5d1d3` (completul 49725693770, verde).

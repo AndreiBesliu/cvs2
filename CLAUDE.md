@@ -3214,6 +3214,24 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 16.12.2026, dimineața (unirile 270–273 din cloud; răspunsurile owner-ului la patru întrebări): **plafonul total 1 400
+  kB (ADR 0149), urechi pe orice gol al feliei (ADR 0394, întrebarea 8, b), Setări › Mașina mea întreagă, Ctrl+D cu
+  cotele**. La formular, owner-ul a ales „Ridic la 1 400 kB (Recomandat)”, „Secțiunea întreagă”, „Urechi pe orice gol”
+  și „Da, mutând acțiunea (Recomandat)”. **Plafonul:** totalul era 1 197,4 / 1 200 kB; acum 1 400, totul rămâne în
+  precache, pornirea rămâne 125 kB (`wip/3.Bj-plafon`, unirea 273, `908ece2e`; completul 49725693770 verde). Mutarea a
+  patru funcții la prima folosire (imprimanta ~66 kB, trasarea ~39, modelele ~28, extensiile ~20) a rămas scrisă în ADR
+  ca alternativă. **Mașina mea:** linia exportului face 28.9↑b întreagă (+1,2 kB). **Ctrl+D:** linia cotelor mută întâi
+  duplicarea într-o bucată adusă la cerere, apoi copiază și cotele (ADR 0333, întrebarea 2, a). **Urechile pe gol:**
+  felia 21.C↑l, pe linia 3D (`wip/3d`, `a769a352`): golul dintre insulele unei felii primește urechi în dreptul
+  urechilor insulelor din el (altfel la distanțe egale pe drumul dinăuntru), ocrotite de degroșare și finisare, cu
+  culoarul prin gol; o cupolă din golul unui inel nu mai cade (probat cu judecata independentă a simulatorului din
+  oracole); costul, ca la urechile de afară: umărul discului pe piesă lângă gol. Otrăvurile 12 / 12. **Mișcă mașina:**
+  recenzie independentă înaintea unirii, proba owner-ului în aer. **Limita contului API** refuză iar `agent.yml`
+  („regain access on 2027-01-01”): recenzia o face un recenzent separat, pornit de sesiunea principală. Înainte,
+  **unirile 270–272** (linia cotelor, ADR 0333): „Leagă din nou” pe o cotă dezlegată (10.4↑z-12, `143504b7`), cotele
+  mutate odată cu forma pe altă foaie (z-13, `c3a7f0f7`), sfatul uneltei Cote mai scurt (z-14, `0abfa33f`; completul pe
+  `main` a căzut doar la un 403 al `packages.microsoft.com` la instalarea lui Edge, reluat verde); toate pe test,
+  probele de fum bune.
 - 15.12.2026, noaptea (unirile 264–269 din cloud): **urechea feliei tăiată la golul dintre insule (21.C↑j…j-3), cotele
   conducătoare pe unghi și pe lungime (10.4↑z-9, z-10), „Fă relief din model” exact (20.1↑k-2…k-4, documentul v47), proba
   pieselor desprinse pe felie (21.C↑k), „Mașina mea” (28.9↑a, c) și cifra vie a cotei (10.4↑z-11), unite în `main`; linia
