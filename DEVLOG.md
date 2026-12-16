@@ -22580,6 +22580,8 @@ mea, „Secțiunea întreagă”. **Started:** 16.12, 07:19. **Completed:** 16.1
   textele, cu semnul din 28.9↑c păstrat și nota care trimite din nou la Setări.
 - Lista posturilor din Setări se ia din contracte: cu lista copiată, bundlerul despărțea contractele de depozit în două bucăți
   noi (+35 B gzip în pornire); din contracte, rămâne `numeFisier`, +16 B. Spus sesiunii principale înaintea raportului.
+- `main` `908ece2e` (plafonul 1 400 kB) adus în ramură (`325d7edd`): pornirea +19 B gzip (116 605 față de 116 586), totalul
+  +0,7 kB (1 198,3 / 1 400); sesiunea principală a primit cei +19 B, fără grupul din `vite.config.ts`.
 
 
 ## 2026-12-16 — Sesiunea principală: plafonul total 1 400 kB (ADR 0149) (Model: Claude Opus 5.5, cloud)

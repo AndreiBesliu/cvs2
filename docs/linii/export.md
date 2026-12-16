@@ -202,7 +202,8 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   reparația semnului din `CampNumar` iese ca 28.9↑c. Variantele (a întreagă, b doar nota, c scurtă), în ADR 0295.
 - **15.12: 28.9↑c gata** (semnul minus în Setări): decalajele băncii de burghie se pot scrie negative; proba întâi.
 - **16.12: 28.9↑b-2, Setări › Mașina mea pusă la loc** (owner-ul: plafonul total 1 400 kB, ADR 0149, și „Secțiunea întreagă”).
-  Lista posturilor din Setări vine din contracte (o singură sursă), ca bucata comună să nu se rupă: pornirea +16 B gzip.
+  Lista posturilor din Setări vine din contracte (o singură sursă), ca bucata comună să nu se rupă: pornirea +19 B gzip peste `908ece2e` (primiți de sesiunea principală, fără grupul din
+  `vite.config.ts`), totalul +0,7 kB.
 
 ## Ce s-a găsit (23.11)
 

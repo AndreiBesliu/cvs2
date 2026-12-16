@@ -167,7 +167,10 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
   Setările ating doar depozitul, iar bundlerul desparte contractele în două bucăți noi, cu numele lor în lista de preîncărcare
   a pornirii (+35 B gzip). Din contracte, rămâne una, `numeFisier` (673 B): **+16 B gzip** în pornire (116 605 față de 116 589).
   `POSTURI_EXPORT` direct dădea +17 B; un grup în `vite.config.ts` ar ajunge la 0, dar se strică pe tăcute la orice schimbare a
-  importurilor, deci nu.
+  importurilor, deci nu. Măsurat din nou peste `main` `908ece2e` (plafonul 1 400 kB), cu ambele build-uri pe aceeași mașină:
+  **+19 B gzip** (116 605 față de 116 586; cifra se mișcă cu câțiva octeți după numele bucăților), pornirea rămâne 117,1, cu
+  ușa 124,0 și cu Atelierul 124,4 / 125; totalul 1 197,6 → 1 198,3 / 1 400 kB (+0,7). Sesiunea principală i-a primit (16.12),
+  fără grupul din `vite.config.ts`.
 - **Probele:** cele din 28.9↑b, aplicate întâi și văzute căzând pe codul de dinainte (2 unitare, 6 din browser); otrăvurile
   `test/otravuri/28.9b.py`, cu U02 mutată pe lista din contracte.
 
