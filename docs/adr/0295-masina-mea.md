@@ -202,4 +202,4 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
   dă aceleași setări; refuzul fără port și într-o lucrare; portul închis; motivele învelișului; extensiile refuzate) și
   `test/e2e/masinaMea.citire.spec.ts` (oprit fără fereastra Mașina și fără legătură, cu motivul; cu mașina simulată, câmpul
   primește cele 34 de setări ale emulatorului; în jurnal, nicio scriere; fereastra exportului pornește cu ele), scrise întâi și
-  văzute căzând pe codul de dinainte. Otrăvurile `test/otravuri/28.9d.py`.
+  văzute căzând pe codul de dinainte. Otrăvurile `test/otravuri/28.9d.py`: 15 / 15 (11 unitare, 4 din browser), din prima.
