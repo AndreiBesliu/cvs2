@@ -1,6 +1,6 @@
 # ADR 0067: Booleanul formelor
 
-**Starea:** acceptat pe 25.10.2026. Ordinea cerută de owner („Da”, 25.10): copierea pe curbă, apoi booleanul, apoi testul lui;
+**Starea:** acceptat pe 25.10.2026; pe oricâte forme din 16.12 (ADR 0186, care schimbă §3). Ordinea cerută de owner („Da”, 25.10): copierea pe curbă, apoi booleanul, apoi testul lui;
 „Ok” după copierea pe curbă. **Intră în:** etapa 6 („Editorul de vectori”, rândul „Vectori, noduri, boolean, offset, aliniere”;
 placa etapei cere „reuniunea a două cercuri”), adusă în etapa 3, fără mașină. **Continuă:** ADR 0005 (cavalier, T5), ADR 0033
 (biarcele), ADR 0064 (`document.deseneaza` cu o listă), ADR 0066 (ordinea selecției).

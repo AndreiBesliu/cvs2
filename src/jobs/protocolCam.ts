@@ -18,6 +18,7 @@ import type { ResurseRelief } from '../relief/resurse.ts';
 import type { CerereReparare, OptiuniReparare } from '../model/reparare.ts';
 import type { CerereConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare } from '../model/legareCai.ts';
+import type { OperatieBoolean } from '../model/boolean.ts';
 import type { CerereIncrucisari } from '../cam/incrucisariPiesei.ts';
 import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere } from '../model/taiere.ts';
@@ -176,6 +177,8 @@ export type CerereCam =
   | { readonly fel: 'conversie'; readonly document: Document; readonly cerere: CerereConversie; readonly indexFoaie?: number }
   /** Legarea căilor (ADR 0182, felia 10.3↑o): piesele schimbate și instanțele de șters, pe documentul cererii. */
   | { readonly fel: 'legare'; readonly document: Document; readonly cerere: CerereLegare; readonly optiuni: OptiuniLegare; readonly indexFoaie?: number }
+  /** Booleanul pe oricâte forme (ADR 0186, felia 10.7↑a): formele noi și instanțele de șters, pe documentul cererii. */
+  | { readonly fel: 'boolean'; readonly document: Document; readonly selectie: readonly string[]; readonly op: OperatieBoolean; readonly indexFoaie?: number }
   /** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2): ce arată modul pânzei. */
   | { readonly fel: 'incrucisari'; readonly document: Document; readonly cerere: CerereIncrucisari; readonly indexFoaie?: number }
   /**

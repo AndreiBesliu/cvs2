@@ -643,22 +643,26 @@ operation, chosen after Apply; the originals stay, and it is all a single undo s
 %% capitol: boolean
 %% acopera: boolean.uneste, boolean.scade, boolean.intersecteaza
 
-The Boolean section of the bar extension works on **exactly two closed shapes**, chosen in order: first one, then the second
-with Shift + click on the canvas. The result **replaces** both, in a single undo step, and stays chosen.
-- **Unite**: the two shapes become one (their union). A rectangle and a circle centred on one of its corners give a single
-  outline, with the circle's arc that stays outside.
-- **Subtract**: the **last** shape chosen is taken out of the **first**. If the last is inside the first, the result is the first
-  with a hole.
-- **Intersect**: only the shared part remains.
+The Boolean section of the bar extension works on **two or more closed shapes** (at most 200), chosen in order: first one,
+then the others with Shift + click on the canvas. The result replaces the shapes that counted, in a single undo step, and stays
+chosen.
+- **Unite**: the shapes that touch become one (their union). A rectangle and a circle centred on one of its corners give a single
+  outline, with the circle's arc that stays outside; four bars laid out in a square give a frame with a hole. A shape that
+  touches no other (or lies wholly inside a hole of the frame) stays as it was.
+- **Subtract**: **all the other** shapes are taken out of the **first** one chosen. Those inside it become holes, two that overlap
+  become a single hole, one that crosses the edge makes a notch. A shape that does not touch the first stays as it was.
+- **Intersect**: only the part all the chosen shapes share remains.
 
 The outlines are the ones the cutter would cut, and the result is exact: lines stay lines, arcs stay arcs of the same circles. A
 curve (drawn with the Pen or imported) goes in as arcs, at the project tolerance (0.001 mm), as for cutting. A result with
 holes stays a single part: the outline with an outside profile, the holes with an inside profile (as on import). If the result
 has several separate pieces, each is a new shape.
 
-The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown at the bottom middle of the canvas, if a
-shape is open (a line) or has several outlines (an imported part), if the shapes do not touch (uniting or subtracting would not
-change them), if they have nothing in common (intersecting) or if nothing remains of the first (subtracting).
+The buttons are active from two shapes chosen. The calculation runs in the background; if the drawing changes meanwhile, the
+boolean is not applied and asks you to start again. The boolean is refused, with the reason shown at the bottom middle of the
+canvas, if a shape is open (a line) or has several outlines (an imported part), if no shape touches the others (uniting or
+subtracting would not change them), if they have nothing in common (intersecting), if nothing remains of the first
+(subtracting) or, rarely, if the result would have overlapping holes (then do it in two steps).
 
 ## Joining paths
 %% capitol: legare
@@ -741,7 +745,7 @@ more than once](#piese-legate).
 A right click on the canvas opens the **right-click menu**, with what can be done to the selection: **Group** and **Ungroup**, then **Unite**,
 **Subtract** and **Intersect** (the boolean), then **Duplicate** and **Delete selection**, each with its key. On a shape that is
 not chosen, the right click chooses it first; on empty space, the selection stays. A row is active only when it can run (the
-boolean with two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
+boolean with at least two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
 With several sheets, at the end: **Move to** each other sheet and **Move to a new sheet** (see [Sheets](#foile)).
 
 The menu opens next to the click and floats over the bars and panels, so it shows all its rows; it scrolls only when it is
