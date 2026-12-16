@@ -66,5 +66,7 @@ tăiat la înălțimea 2: cercul de Ø40 (50 · (1 − 2/10)), ± 0,3 mm.
   - planul zero rămâne afară;
   - bagheta pe un platou nu ia platoul de aceeași înălțime de alături;
   - bagheta pe pantă ia banda de razele de pe hârtie;
+  - pe un contur ondulat, r(θ) = 15 + 0,3 · sin(24θ), curbele stau la cel mult 0,025 de nivelul adevărat (pe treapta „fidel”,
+    ~0,017; pe „neted”, ~0,037: așa a fost prinsă otrava M06, scăpată la prima rulare);
   - refuzurile;
   - în worker, rezultatul e funcția pură pe compusul decodat.
