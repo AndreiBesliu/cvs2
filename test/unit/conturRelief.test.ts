@@ -56,6 +56,20 @@ test('19.1↑m-1: conul Ø50 × 10 tăiat la înălțimea 2 e cercul de Ø40, su
   assert.ok(r.abatere >= 0 && r.abatere <= 0.22 * C + 1e-9, `abaterea ${r.abatere}`);
 });
 
+test('19.1↑m-1: pe un contur ondulat, curbele rămân la cel mult o cincime de celulă de nivelul adevărat (treapta „fidel”)', () => {
+  // r(θ) = 15 + 0,3 · sin(24θ), cu panta în jur de 1: f = 15 + 0,3 sin(24θ) − r, deci |f| e aproape distanța la nivel
+  // (gradientul e √(1 + (7,2 / 15)²) ≈ 1,11). Pe treapta „fidel” (0,22 px) curbele stau la ~0,017; pe „neted”, la ~0,037.
+  const f = (x: number, y: number): number => 15 + 0.3 * Math.sin(24 * Math.atan2(y - 20, x - 20)) - Math.hypot(x - 20, y - 20);
+  const z = grila(400, 400, C, f);
+  const r = conturRelief(z, 400, 400, C, { fel: 'interval', jos: 1e-4, sus: null });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 1);
+  let max = 0;
+  for (const p of puncte(r.contururi[0]!)) max = Math.max(max, Math.abs(f(p.x, p.y)));
+  assert.ok(max <= 0.025, `cel mult ${max} față de nivel`);
+  assert.ok(r.abatere <= 0.22 * C + 1e-9, `abaterea ${r.abatere}`);
+});
+
 test('19.1↑m-1: un interval închis dă un inel: cercul de afară și cel dinăuntru, la razele de pe hârtie', () => {
   const z = grila(600, 600, C, con);
   // Între 2 și 6: r de la 25 · (1 − 6/10) = 10 până la 20.
