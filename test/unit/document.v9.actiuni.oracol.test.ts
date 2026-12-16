@@ -19,6 +19,8 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { istoricNou, type Istoric } from '../../src/model/jurnal.ts';
 import { creeazaRegistru, ruleaza, stare } from '../../src/ui/actiuni.ts';
 import { ACTIUNI_DOCUMENT, type ContextDocument } from '../../src/ui/actiuniDocument.ts';
+// Ctrl+D vine la cerere, cu editorul (ADR 0333 §3, felia 10.4↑z-15): aici, ca acolo, la evaluare.
+import '../../src/ui/actiuniDocumentCalcul.ts';
 import { PLAFOANE_O, verificaV9, type Liber } from '../oracles/document.ts';
 import { docPieseCale, varfuriDeCale } from '../oracles/document.v9.cazuri.ts';
 import { accepta, DOAR_V9, verificaSchemaApp, type DocApp } from './ajutor-document-oracol.ts';
