@@ -4,7 +4,8 @@
  * lui (ADR 0325 §1, felia 19.1↑c).
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
-import type { CerereRelief, HartaDesen } from '../jobs/calculRelief.ts';
+import type { CerereRelief, ConturReliefRaspuns, HartaDesen, RefuzRelief } from '../jobs/calculRelief.ts';
+import type { CerereContur } from '../jobs/conturRelief.ts';
 import type { FormaRelief } from '../model/document.ts';
 import type { NumereAnaliza } from '../relief/analiza.ts';
 import type { MasuraRelief } from '../relief/masura.ts';
@@ -80,6 +81,17 @@ export async function masoaraRelief(f: FormaRelief, planZero: number | undefined
     tip: 'masura', nx: f.nx, ny: f.ny, celula: f.celula, straturi, ...(planZero === undefined ? {} : { planZero }), ...felieCerere(f),
   }, { transfera: true });
   return r.ok && r.tip === 'masura' ? { relief: r.relief, straturi: r.straturi } : null;
+}
+
+/**
+ * Conturul reliefului (ADR 0328, felia 19.1↑m-2) pe un interval de înălțime sau din baghetă, în milimetrii elementului, pe
+ * înălțimile compusului (cele din panou, nu ale ferestrei unei felii); null dacă un strat vizibil lipsește din browser.
+ */
+export async function conturRelief(f: FormaRelief, cerere: CerereContur): Promise<ConturReliefRaspuns | RefuzRelief | null> {
+  const straturi = await straturiVizibile(f);
+  if (!straturi) return null;
+  const r = await reliefInBazin({ tip: 'contur', nx: f.nx, ny: f.ny, celula: f.celula, straturi, cerere }, { transfera: true });
+  return r.ok ? (r.tip === 'contur' ? r : { ok: false, cod: 'contur', detaliu: r.tip }) : r;
 }
 
 /**

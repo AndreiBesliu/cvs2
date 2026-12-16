@@ -22675,3 +22675,15 @@ dinaintea codului. **Started:** 16.12, 15:45, pe `wip/3d`.
 - Otrăvurile `19.1m-1.py`.
 
 **Completed:** 16.12, ~16:40; porțile în CI, apoi 19.1↑m-2 (panoul).
+
+## 2026-12-16 — Linia 3D: „Contur din relief” în panou (19.1↑m-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** ADR 0328, felia următoare după 19.1↑m-1. **Started:** 16.12, 16:50, pe `wip/3d`.
+
+- 19.1↑m-1: proba conturului ondulat (otrava M06, scăpată la prima rulare, acum prinsă); otrăvurile 10 / 10, plus martorul.
+- Blocul „Contur din relief” în secțiunea Relieful (`ConturReliefPanou.tsx`), calculul adus la cerere
+  (`reliefConturCalcul.ts`), partea pură (`conturReliefForme.ts`) și acțiunea `foaie.contur-relief`.
+- Probele întâi: `conturRelief.piesa.test.ts` (3) și `relief.contur.spec.ts` (în browser); manualul, în ambele limbi.
+- Otrăvurile `19.1m-2.py`.
+
+**Completed:** 16.12, ~17:50; porțile în CI.

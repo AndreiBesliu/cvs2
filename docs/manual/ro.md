@@ -1158,7 +1158,7 @@ pereți mai joși, deci mai puțin lemn de lângă ei).
 
 ## Relieful din imagine
 %% capitol: relief
-%% acopera: editare.text.relief
+%% acopera: editare.text.relief, foaie.contur-relief
 
 Dintr-o imagine (o poză, un logo, o hartă a înălțimilor în gri) se poate face un **relief**: o formă 3D a piesei, cu câte o
 celulă pentru fiecare pixel, a cărei înălțime vine din griul pixelului. Pe planșă, relieful se vede umbrit (lumina din
@@ -1277,6 +1277,14 @@ browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemn
 15 %, deci greutatea e o estimare. Pe o felie (din **Taie în felii…**), se măsoară doar felia, cum o taie lucrarea: aria e a
 urmei ei, iar volumul și lemnul scos sunt cele dintre fundul și fața ei; panoul spune ce felie e. Nimic de aici nu schimbă
 proiectul sau ce se taie.
+
+**Contur din relief:** tot în secțiunea **Relieful**, conturul vectorial al celulelor cu înălțimea între **De la** și **Până
+la** (mm, ca în rândul Z al panoului; **Până la** gol: fără limită de sus). **Fă conturul** îl pune pe foaie ca o **piesă nouă,
+fără operații**, aleasă, într-un pas de anulare, peste relief, oriunde ar fi el mutat sau rotit: conturul unui platou, al unei
+terase între două înălțimi (un inel, pe un deal), al tuturor zonelor de deasupra unei înălțimi. Curbele sunt netezite ca la
+trasare, aproape de nivelul adevărat, iar panoul spune abaterea; un contur lipit de marginea reliefului se
+închide pe ea. Rolul de tăiere îl alegi apoi, ca pentru orice formă (de pildă un buzunar pe terasă, ori un profil pe exterior).
+Pe o felie se folosesc tot înălțimile reliefului întreg. Un interval fără nicio celulă e refuzat, cu motivul.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

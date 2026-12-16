@@ -1187,7 +1187,7 @@ slice has lower walls, so less wood next to them).
 
 ## Relief from an image
 %% capitol: relief
-%% acopera: editare.text.relief
+%% acopera: editare.text.relief, foaie.contur-relief
 
 From an image (a photo, a logo, a grey height map) you can make a **relief**: a 3D shape of the part, with one cell for each
 pixel, whose height comes from the pixel's grey. On the board, the relief shows shaded (light from the top left), under the
@@ -1308,6 +1308,14 @@ by you; a typed density stays in this browser for that material, and clearing th
 differs from the listed values by up to 15 %, so the weight is an estimate. On a slice (from **Cut into slices…**), only the
 slice is measured, as the job cuts it: the area is that of its footprint, and the volume and wood removed are those between its
 bottom and its face; the panel says which slice it is. Nothing here changes the project or what is cut.
+
+**Contour from relief:** also in the **Relief** section, the vector outline of the cells whose height is between **From** and
+**Up to** (mm, as in the panel's Z row; **Up to** empty: no upper limit). **Make the contour** puts it on the sheet as a **new
+piece, with no operations**, selected, in one undo step, over the relief, wherever it was moved or rotated: the outline of a
+plateau, of a terrace between two heights (a ring, on a hill), of all the areas above one height. The curves are smoothed as in
+tracing, close to the true level, and the panel gives the deviation; a contour touching the edge of the relief is
+closed along it. You then choose the cutting role, as for any shape (for example a pocket on the terrace, or a profile on the
+outside). On a slice the heights of the whole relief are used. A range with no cell is refused, with the reason.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

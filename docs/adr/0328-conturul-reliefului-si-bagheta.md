@@ -70,3 +70,23 @@ tăiat la înălțimea 2: cercul de Ø40 (50 · (1 − 2/10)), ± 0,3 mm.
     ~0,017; pe „neted”, ~0,037: așa a fost prinsă otrava M06, scăpată la prima rulare);
   - refuzurile;
   - în worker, rezultatul e funcția pură pe compusul decodat.
+
+## Implementarea (19.1↑m-2)
+
+- Panoul (`src/app/ConturReliefPanou.tsx`), în secțiunea **Relieful**, după măsura reliefului: **De la** și **Până la** (mm, cu
+  virgula sau punctul; **Până la** gol: fără limită de sus), **Fă conturul**; greșeala scrisă (un număr de necitit, „Până la”
+  cel mult „De la”) e spusă înaintea calculului. Înălțimile sunt ale compusului (cele din rândul Z al panoului): pe o felie, tot
+  ale reliefului întreg, nu ale ferestrei ei.
+- Calculul, adus la primul clic (`src/app/reliefConturCalcul.ts`, cu `conturRelief` din `reliefDesenCalcul.ts`): straturile
+  vizibile, din browser (un strat din formă lipsă se reface din rețetă); conturul din worker; apoi `formeContur`
+  (`src/app/conturReliefForme.ts`, pur): contururile, în milimetrii elementului, duse pe foaie prin matricea lui în lume, cu
+  punctele de control ale cubicelor. Abaterea spusă e cea de pe foaie (a grilei înmulțită cu scara reliefului).
+- Acțiunea nouă `foaie.contur-relief` („Contur din relief”), cu câmpul `formeNoi` al contextului: aceeași comandă ca „Fă desen
+  din cotă” (`comandaDesenCota`), fără cote: o piesă nouă, fără operații, aleasă, într-un pas de anulare. Un relief schimbat
+  cât se calculează nu primește conturul de dinainte.
+- Probele, scrise întâi: `test/unit/conturRelief.piesa.test.ts` (un pătrat cu o cubică pe un relief rotit cu 90° și mutat la
+  (100, 50), pe hârtie; acțiunea prin registru: piesa, fără operații, aleasă, un pas) și `test/e2e/relief.contur.spec.ts`
+  (relieful de probă, mutat la (50, 40): conturul de la 2 mm e 32,10 × 32,00 la X 50, Y 40; greșeala scrisă; intervalul fără
+  celule; anularea).
+- Manualul, în ambele limbi, în capitolul reliefului.
+
