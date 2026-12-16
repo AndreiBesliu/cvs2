@@ -22695,4 +22695,4 @@ răspunsurile 2a și 3a.
   prima randare); un SVG lipit deschide Importă.
 - **Mărimea:** pornirea 116,4 → 116,8 kB; cu ușa și cu Atelierul 124,0 / 125.
 - **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5); `import.spec.ts` știe primul rând nou al meniului.
-- **Otrăvurile:** `28.2-1.py` (20).
+- **Otrăvurile:** `28.2-1.py`, 18 / 18 (L04 și T03 prinse după probe mai tari; P06 și T05, practic echivalente, scoase).
