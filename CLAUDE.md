@@ -3214,6 +3214,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 16.12.2026, după-amiaza: **liniile oprite, repornite cu recomandările** (formularul sesiunii principale, după unirea
+  276, pe test din 10:4x, proba de fum bună). Owner-ul a ales „Da, pornește (Recommended)”, „Linia propune una
+  (Recommended)”, „Propune din prag (Recommended)” și „Întâi propunerea (Recommended)”. **Exportul:** „Ia setările de la
+  mașină” în Setări › Mașina mea (ADR 0295, alegerea 6, a): citește `$$` de la controlerul legat, doar citire, probat pe
+  emulatorul GRBL, fără creștere în pornire. **Atelierul:** linia alege una din cele patru rămase după ADR 0411 (frecarea
+  pe un sprijin înclinat, greutatea pe vecine, contactele care se ridică, vecina deja atinsă), cu un ADR scurt din
+  0410–0419, apoi codul. **Tăierea:** propunerea din prag (2–4 felii, cu recomandarea), fără cod până la răspuns.
+  **Clasicul:** propunerea liniei aranjamentelor (ordinea feliilor, mărimile, ce intră în pornire, întrebările), fără cod
+  până la răspuns. Linia 3D n-are felie fără cuvântul owner-ului (proba în aer a urechilor pe goluri; întrebările
+  reliefului și ale frezelor).
 - 16.12.2026, la prânz (unirile 274–276 din cloud): **Ctrl+D cu cotele (10.4↑z-15), Setări › Mașina mea întreagă
   (28.9↑b-2) și urechile pe orice gol al feliei (21.C↑l…l-4), unite în `main`** (sesiunea principală). **274**
   (`4c51b5b0`, linia cotelor, ADR 0333 întrebarea 2, a): duplicarea mutată într-o bucată adusă la cerere, apoi copiază și
