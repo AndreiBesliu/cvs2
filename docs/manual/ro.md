@@ -504,7 +504,7 @@ Dreptunghiul merge și cu unealta Transformare, în afara mânerelor.
 
 - **Mută selecția**: tragi forma pe pânză (se lipește, dacă Lipire e pornită), sau apeși săgețile: 1 mm, cu Shift 10 mm, cu
   Alt 0,1 mm.
-- **Duplică** (`Ctrl+D`): o copie alături (20 mm la dreapta și 20 mm mai jos), selectată.
+- **Duplică** (`Ctrl+D`): o copie alături (20 mm la dreapta și 20 mm mai jos), selectată. Cotele care au toate capetele pe piesele duplicate se copiază și ele, legate de copie; Ctrl+Z le scoate odată cu ea.
 - **Șterge selecția** (`Delete`).
 - **Anulează** (`Ctrl+Z`) și **Reface** (`Ctrl+Y`, sau `Ctrl+Shift+Z`): fiecare schimbare a proiectului se poate anula.
   După fiecare schimbare, jos, în mijlocul planșei, apare câteva secunde numele ei (de exemplu „Adaugă dreptunghi”), cu

@@ -35,6 +35,7 @@ import type { CheieSimpla } from '../i18n/t.ts';
 import '../i18n/editare.ts';
 import { indexFoaieActiva } from '../model/foi.ts';
 import { comenziCoteMutate } from '../model/coteMutate.ts';
+import { comandaCoteCopiate } from '../model/coteCopiate.ts';
 import { comandaEticheta, comandaFoaieNoua, comandaMutaFoaie, comandaStergeFoaie, comenziMutaPeFoaie, idFoaieNoua } from '../model/foiComenzi.ts';
 import {
   comandaDuplicareLegata, comenziCopii, comenziDesprinde, folosiri as folosiriPieselor, INCA_MAXIM, instantePiesei, planCopii,
@@ -46,7 +47,7 @@ import { optiuniTinute } from '../app/asezareTinuta.ts';
 import { comenziGhilotina, planGhilotina, type MotivGhilotina } from '../model/ghilotina.ts';
 import { alegereTinuta, type AlegereGrupare } from './grupareSurori.ts';
 import {
-  alesePreaDeparte, copieArbore, cresteCopia, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
+  alesePreaDeparte, copieArbore, cresteCopia, DECALAJ_COPIE, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
   sculaFoii,
   comenziStergere, type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
   type TaiereCalculata,
@@ -400,6 +401,53 @@ function judecaTextul(doc: Document, c: CerereText, idFoaie: string | undefined)
 
 /** Calculul celor cinci acțiuni, după id; `inregistreazaCalcul` îl leagă de registrul documentului. */
 export const CALCUL_DOCUMENT: CalculDocument = {
+  // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat după
+  // original și decalată, cu cotele piesei (ADR 0333 §3, felia 10.4↑z-15). Copiile legate le face doar «Încă…» (etapa 11).
+  'document.duplica-selectia': {
+    activa: (ctx) => {
+      if (ctx.selectie().length === 0) return 'motiv.nicio-selectie';
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      if (!incape(ctx.istoric().doc, cresteCopia(ctx.istoric().doc, ctx.selectie(), ctx.foaie?.()))) return 'motiv.plafon';
+      return alesePreaDeparte(ctx, DECALAJ_COPIE.dx, DECALAJ_COPIE.dy) ? 'motiv.prea-departe' : true;
+    },
+    ruleaza: (ctx) => {
+      let h = ctx.istoric();
+      const alese = new Set(ctx.selectie());
+      const noi: string[] = [];
+      const copii = new Map<string, string>();
+      const comenzi: Comanda[] = [];
+      // Fiecare copie se aplică pe loc (într-un singur lot): pozițiile următoarelor țin cont de ea.
+      let doc = h.doc;
+      const idFoaie = foaieCtx(ctx, h.doc).id;
+      for (const original of foaieCtx(ctx, h.doc).instante.filter((i) => alese.has(i.id))) {
+        const piesaVeche = doc.piese.find((p) => p.id === original.piesa);
+        if (!piesaVeche) continue;
+        const id = idNou(doc);
+        const { radacina, ...restPiesa } = piesaVeche;
+        const piesa: Piesa = { ...structuredClone(restPiesa), radacina: copieArbore(radacina), id };
+        const foaie = foaieCtx(ctx, doc);
+        const c: Comanda = {
+          tip: 'adauga',
+          foaie: foaie.id,
+          instanta: { ...structuredClone(original), id, piesa: id, x: original.x + DECALAJ_COPIE.dx, y: original.y + DECALAJ_COPIE.dy },
+          pozitie: foaie.instante.findIndex((i) => i.id === original.id) + 1,
+          piesa: { piesa, pozitie: doc.piese.findIndex((p) => p.id === piesaVeche.id) + 1 },
+        };
+        doc = executa(istoricDin(doc), c).doc;
+        comenzi.push(c);
+        noi.push(id);
+        copii.set(original.id, id);
+      }
+      const cote = comandaCoteCopiate(doc, idFoaie, copii, DECALAJ_COPIE.dx, DECALAJ_COPIE.dy);
+      if (cote) comenzi.push(cote);
+      const c = pas(comenzi);
+      if (!c) return;
+      h = executa(h, c);
+      ctx.scrie(h);
+      ctx.selecteaza(noi);
+    },
+  },
   'document.importa': {
     activa: (ctx) => {
       if (!ctx.importNou) return 'motiv.nimic-ales';

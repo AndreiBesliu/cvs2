@@ -563,51 +563,9 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
       if (c) ctx.scrie(executa(h, c));
     },
   },
-  {
-    // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat
-    // după original și decalată. Copiile legate le face doar «Încă…» (etapa 11).
-    id: 'document.duplica-selectia',
-    eticheta: 'actiune.duplica-selectia',
-    capabilitate: 'desen',
-    activa: (ctx) => {
-      if (ctx.selectie().length === 0) return 'motiv.nicio-selectie';
-      const s = scrie(ctx);
-      if (s !== true) return s;
-      if (!incape(ctx.istoric().doc, cresteCopia(ctx.istoric().doc, ctx.selectie(), ctx.foaie?.()))) return 'motiv.plafon';
-      return alesePreaDeparte(ctx, DECALAJ_COPIE.dx, DECALAJ_COPIE.dy) ? 'motiv.prea-departe' : true;
-    },
-    ruleaza: (ctx) => {
-      let h = ctx.istoric();
-      const alese = new Set(ctx.selectie());
-      const noi: string[] = [];
-      const comenzi: Comanda[] = [];
-      // Fiecare copie se aplică pe loc (într-un singur lot): pozițiile următoarelor țin cont de ea.
-      let doc = h.doc;
-      for (const original of foaieCtx(ctx, h.doc).instante.filter((i) => alese.has(i.id))) {
-        const piesaVeche = doc.piese.find((p) => p.id === original.piesa);
-        if (!piesaVeche) continue;
-        const id = idNou(doc);
-        const { radacina, ...restPiesa } = piesaVeche;
-        const piesa: Piesa = { ...structuredClone(restPiesa), radacina: copieArbore(radacina), id };
-        const foaie = foaieCtx(ctx, doc);
-        const c: Comanda = {
-          tip: 'adauga',
-          foaie: foaie.id,
-          instanta: { ...structuredClone(original), id, piesa: id, x: original.x + DECALAJ_COPIE.dx, y: original.y + DECALAJ_COPIE.dy },
-          pozitie: foaie.instante.findIndex((i) => i.id === original.id) + 1,
-          piesa: { piesa, pozitie: doc.piese.findIndex((p) => p.id === piesaVeche.id) + 1 },
-        };
-        doc = executa(istoricDin(doc), c).doc;
-        comenzi.push(c);
-        noi.push(id);
-      }
-      const c = pas(comenzi);
-      if (!c) return;
-      h = executa(h, c);
-      ctx.scrie(h);
-      ctx.selecteaza(noi);
-    },
-  },
+  // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, cu cotele piesei (ADR 0333 §3). Calculul stă în bucata adusă la cerere
+  // (`actiuniDocumentCalcul.ts`, felia 10.4↑z-15), ca pornirea să nu crească.
+  laCerere('document.duplica-selectia', 'actiune.duplica-selectia', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
   {
     id: 'document.sterge-selectia',
     eticheta: 'actiune.sterge-selectia',

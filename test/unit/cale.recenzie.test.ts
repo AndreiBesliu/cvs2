@@ -24,6 +24,8 @@ import { chenarElement } from '../../src/model/forme.ts';
 import { incarca, jsonCanonic } from '../../src/model/incarcare.ts';
 import { istoricNou } from '../../src/model/jurnal.ts';
 import { ACTIUNI_DOCUMENT, type ContextDocument } from '../../src/ui/actiuniDocument.ts';
+// Ctrl+D vine la cerere, cu editorul (ADR 0333 §3, felia 10.4↑z-15): aici, ca acolo, la evaluare.
+import '../../src/ui/actiuniDocumentCalcul.ts';
 import { instantaLa } from '../../src/ui/actiuniAlegere.ts';
 import { D } from './ajutor-cale.ts';
 import { cuOperatie, docDin, ID } from './ajutor-document.ts';
