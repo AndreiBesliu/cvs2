@@ -22687,3 +22687,16 @@ dinaintea codului. **Started:** 16.12, 15:45, pe `wip/3d`.
 - Otrăvurile `19.1m-2.py`.
 
 **Completed:** 16.12, ~17:50; porțile în CI.
+
+## 2026-12-16 — Linia 3D: bagheta pe relief (19.1↑m-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** ADR 0328, ultima felie a rândului 69. **Started:** 16.12, 17:55, pe `wip/3d`.
+
+- `celulaDinPunct` (pur, `conturReliefForme.ts`), punctul apăsat în `reliefConturCalcul.ts`.
+- În panou, toleranța și **Bagheta…** (evenimentul `cncvs2-bagheta`); în editare, modul `ModBagheta.tsx`, adus la cerere, cu
+  editorul oprit cât ține. Nimic nou în pornire.
+- Probele întâi: `celulaDinPunct` și numele evenimentului (`conturRelief.piesa.test.ts`), bagheta în browser
+  (`relief.contur.spec.ts`); manualul.
+- Otrăvurile `19.1m-3.py`.
+
+**Completed:** 16.12, ~18:50; porțile în CI.

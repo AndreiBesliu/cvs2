@@ -90,3 +90,19 @@ tăiat la înălțimea 2: cercul de Ø40 (50 · (1 − 2/10)), ± 0,3 mm.
   celule; anularea).
 - Manualul, în ambele limbi, în capitolul reliefului.
 
+## Implementarea (19.1↑m-3)
+
+- În blocul „Contur din relief”: **Toleranța baghetei** (mm, implicit 0,5) și **Bagheta…**, care trimite evenimentul ferestrei
+  `cncvs2-bagheta` (relieful și toleranța). Panoul și editarea nu se importă una pe alta (numele evenimentului stă în amândouă,
+  iar proba le compară), deci nimic nu intră în pornire.
+- Editarea (`Editare.tsx`) ascultă evenimentul și pornește modul `ModBagheta.tsx`, adus la prima folosire, cu banda lui sus;
+  cât ține, editorul e oprit, ca la celelalte moduri ale pânzei. Modul se închide cu Escape, cu **Gata**, la schimbarea foii
+  active și când relieful pleacă de pe foaie.
+- Clicul stâng pe pânză: punctul de pe foaie, apoi celula de sub el (`celulaDinPunct`, pur: prin inversa matricei
+  elementului, ⌊x / c⌋, ⌊y / c⌋; în afara grilei, refuzul „punct”), cererea `bagheta` a workerului și piesa nouă, prin aceeași
+  acțiune `foaie.contur-relief`. Modul rămâne, pentru alte zone. Toleranța e pe înălțimile reliefului.
+- Probele: `celulaDinPunct` pe hârtie, cu relieful rotit și mutat; numele evenimentului, același în panou și în editare; în
+  browser, pe relieful de probă mutat la (50, 40), cu toleranța 1: clicul în afara reliefului e refuzat (iar relieful rămâne ales:
+  editorul e oprit), clicul pe jumătatea stângă dă 31,70 × 32,00 la X 50, Y 40, Escape iese.
+- Manualul, în ambele limbi, în capitolul reliefului.
+

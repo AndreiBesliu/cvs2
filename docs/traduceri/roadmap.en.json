@@ -2125,6 +2125,10 @@
       "ro": "Senderul prin WiFi (ADR 0119): transportul WebSocket lângă Web Serial, peste același flux; profilurile controlerelor (FluidNC, grblHAL, podul ESP3D); adresa (un IP privat sau un nume `.local`), cu permisiunea rețelei locale din Chrome și Edge 147; „Conectează” cu USB sau WiFi și avertismentul la cădere; proba pe emulator, în spatele unui WebSocket local",
       "en": "The sender over WiFi (ADR 0119): the WebSocket transport next to Web Serial, over the same stream; the controller profiles (FluidNC, grblHAL, the ESP3D bridge); the address (a private IP or a `.local` name), with the local network permission of Chrome and Edge 147; “Connect” with USB or WiFi and the warning about a drop; the probe on the emulator, behind a local WebSocket"
     },
+    "3e7e8580fb4e8dda": {
+      "ro": "Bagheta pe relief",
+      "en": "The wand on the relief"
+    },
     "3e9c5df89b2ddb28": {
       "ro": "Cotele pe desen și măsurarea",
       "en": "Dimensions on the drawing and measuring"
@@ -2808,6 +2812,10 @@
     "529382429846edbd": {
       "ro": "Cremaliera în atelierul Easy 3Draw",
       "en": "The rack in the Easy 3Draw workshop"
+    },
+    "52b4b0c282443585": {
+      "ro": "**Bagheta pe relief** (ADR 0328; linia 3D). În blocul „Contur din relief”, **Toleranța baghetei** și **Bagheta…**: un eveniment al ferestrei (`cncvs2-bagheta`) pornește în editare modul `ModBagheta.tsx`, adus la cerere, cu editorul oprit cât ține; un clic pe relief ia celula de sub el (`celulaDinPunct`, prin inversa matricei elementului) și pune conturul zonei legate (± toleranța) ca o piesă nouă, prin `foaie.contur-relief`; Escape și **Gata** ies. Nimic nou în pornire. Probele întâi: pe hârtie, numele evenimentului, în browser (31,70 × 32,00 la X 50, Y 40); manualul. Cu ea, rândul 69 din prag e făcut în cod.",
+      "en": "**The wand on the relief** (ADR 0328; 3D line). In the “Contour from relief” block, **Wand tolerance** and **Wand…**: a window event (`cncvs2-bagheta`) starts in the editor the mode `ModBagheta.tsx`, loaded on demand, with the editor stopped while it lasts; a click on the relief takes the cell under it (`celulaDinPunct`, through the inverse of the element matrix) and puts the outline of the connected area (± the tolerance) as a new piece, through `foaie.contur-relief`; Escape and **Done** leave. Nothing new in startup. Tests first: on paper, the event name, in the browser (31.70 × 32.00 at X 50, Y 40); the manual. With it, threshold row 69 is done in code."
     },
     "52ce6a0258a7b6b8": {
       "ro": "**Selecția cu dreptunghi, ca în CAD** (ADR 0059; „De le stanga la dreapta trebuie sa selectezi toata forma, de la dreapta la stanga se selecteaza toate formele/vectorii atinsi de selectie”). Un dreptunghi tras pe pânză de pe un loc gol: spre dreapta (fereastra, linie plină, albastră) alege doar formele cuprinse în întregime; spre stânga (intersecția, punctată, verde) alege formele al căror contur îl atinge, exact și pe arce și pe curbe. Shift + clic adaugă sau scoate o formă, Shift + tragere adaugă; un clic pe o formă dintr-o selecție multiplă o păstrează, iar tragerea le mută pe toate; alinierea între forme și distribuirea au devenit folosibile. Gestul stă în modulul editării, deci pornirea rămâne neschimbată (cu ușa 99,8 / 100); manualul (Selecția, Alinierea, Scurtăturile) e la zi, în ambele limbi. **Treceri:** (1) geometria (`src/geom/cadru.ts`) cu oracolul prin eșantionare pe 2 000 de contururi aleatoare și controlul negativ (arcul fără baleiaj cade), alegerea pură, gestul, probele e2e; (2) două date greșite în probă (o linie care chiar tăia dreptunghiul, o bandă care chiar atingea cercul), mutarea din pixelii mausului comparată cu toleranță; proba „bucata alegerii care nu vine” a prins că modulul editării importa bucata alegerii (fără ea, nu mai venea nici editarea): calculul formei de sub punct s-a mutat în `src/model/alegere.ts`, comun celor două.",

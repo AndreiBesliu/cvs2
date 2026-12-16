@@ -546,6 +546,8 @@ export const roCarcasa = {
   'prop.relief.contur.sus.fara': 'fără limită',
   'prop.relief.contur.fa': 'Fă conturul',
   'prop.relief.contur.nota': 'Conturul celulelor cu înălțimea între cele două (cele din rândul Z), ca o piesă nouă pe foaie, fără operații.',
+  'prop.relief.contur.toleranta.camp': 'Toleranța baghetei (mm)',
+  'prop.relief.contur.bagheta': 'Bagheta…',
   'prop.relief.contur.lucru': 'Se face conturul…',
   'prop.relief.contur.ok': { one: 'Un contur, pus pe foaie ca o piesă nouă (la cel mult {mm} mm de nivel).', few: '{n} contururi, puse pe foaie ca o piesă nouă (la cel mult {mm} mm de nivel).', other: '{n} de contururi, puse pe foaie ca o piesă nouă (la cel mult {mm} mm de nivel).' },
   'prop.relief.contur.scris': 'Scrie înălțimea „De la” și, dacă vrei, una „Până la” mai mare.',

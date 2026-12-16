@@ -1316,6 +1316,10 @@ plateau, of a terrace between two heights (a ring, on a hill), of all the areas 
 tracing, close to the true level, and the panel gives the deviation; a contour touching the edge of the relief is
 closed along it. You then choose the cutting role, as for any shape (for example a pocket on the terrace, or a profile on the
 outside). On a slice the heights of the whole relief are used. A range with no cell is refused, with the reason.
+**Wand…** (with **Wand tolerance**, mm, 0.5 by default) starts a canvas mode, with its band at the top: a click on the relief
+takes the area connected to the clicked point, within ± the tolerance of the height there, and puts its contour on the sheet,
+also as a new piece with no operations; the mode stays, for other areas. A click outside the relief is refused; **Done** or
+Escape leave.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in

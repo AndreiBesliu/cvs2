@@ -5,8 +5,9 @@
  * rotit cu 90°, ajunge pe foaie cu colțurile (100 − 3, 50 + 2) … (100 − 13, 50 + 12).
  */
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { formeContur } from '../../src/app/conturReliefForme.ts';
+import { celulaDinPunct, formeContur } from '../../src/app/conturReliefForme.ts';
 import type { ConturGrila } from '../../src/jobs/conturRelief.ts';
 import { documentNou, type FormaDoc } from '../../src/model/document.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -80,4 +81,24 @@ test('19.1↑m-2: „Contur din relief” pune o piesă nouă, fără operații,
   assert.equal(anuleaza(b.h()).doc.piese.length, 0);
   // Fără forme (un relief fără niciun contur), nimic.
   assert.deepEqual(stare(R, 'foaie.contur-relief', { ...b, formeNoi: () => [] }), { ok: false, motiv: 'motiv.nimic-ales' });
+});
+
+test('19.1↑m-3: celula de sub un punct al foii, prin matricea inversă; în afara grilei, nimic', () => {
+  const g = { nx: 64, ny: 32, celula: 0.5 };
+  // Relieful rotit cu 90° și mutat la (100, 50): punctul local (x, y) e pe foaie la (100 − y, 50 + x).
+  // Local (3,2; 1,7): celula (6, 3); pe foaie (98,3; 53,2).
+  assert.deepEqual(celulaDinPunct({ x: 98.3, y: 53.2 }, ROTIT, g), { i: 6, j: 3 });
+  // Colțul local (0, 0) e în celula (0, 0); marginea de sus-dreapta (32, 16), dincolo.
+  assert.deepEqual(celulaDinPunct({ x: 100 - 0.01, y: 50 + 0.01 }, ROTIT, g), { i: 0, j: 0 });
+  assert.equal(celulaDinPunct({ x: 100 - 16, y: 50 + 32 }, ROTIT, g), null);
+  assert.equal(celulaDinPunct({ x: 101, y: 55 }, ROTIT, g), null);
+  // O matrice care nu se inversează (relieful turtit la zero): nimic.
+  assert.equal(celulaDinPunct({ x: 0, y: 0 }, { a: 0, b: 0, c: 0, d: 0, e: 0, f: 0 }, g), null);
+});
+
+test('19.1↑m-3: panoul și editarea folosesc același eveniment al ferestrei pentru baghetă', () => {
+  const nume = (f: string): string | undefined => /const EVENIMENT_BAGHETA = '([^']+)';/.exec(readFileSync(new URL(`../../src/app/${f}`, import.meta.url), 'utf8'))?.[1];
+  const panou = nume('ConturReliefPanou.tsx'), editare = nume('Editare.tsx');
+  assert.ok(panou && panou.length > 0, 'panoul își numește evenimentul');
+  assert.equal(editare, panou);
 });

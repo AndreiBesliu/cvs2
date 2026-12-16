@@ -1285,6 +1285,9 @@ terase între două înălțimi (un inel, pe un deal), al tuturor zonelor de dea
 trasare, aproape de nivelul adevărat, iar panoul spune abaterea; un contur lipit de marginea reliefului se
 închide pe ea. Rolul de tăiere îl alegi apoi, ca pentru orice formă (de pildă un buzunar pe terasă, ori un profil pe exterior).
 Pe o felie se folosesc tot înălțimile reliefului întreg. Un interval fără nicio celulă e refuzat, cu motivul.
+**Bagheta…** (cu **Toleranța baghetei**, mm, implicit 0,5) pornește un mod al pânzei, cu banda lui sus: un clic pe relief ia
+zona legată de punctul apăsat, cu înălțimea la cel mult ± toleranța de cea din punct, și îi pune conturul pe foaie, tot ca o
+piesă nouă, fără operații; modul rămâne, pentru alte zone. Un clic în afara reliefului e refuzat; **Gata** sau Escape ies.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula

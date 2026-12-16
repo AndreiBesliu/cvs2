@@ -49,6 +49,7 @@ import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
+import type { CerereBagheta } from './ModBagheta.tsx';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
 import { useSetariCote } from './setariCote.ts';
@@ -230,6 +231,11 @@ function ContNeincarcat({ onInchide }: { readonly onInchide: () => void }): Reac
  */
 const PanouCont = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.PanouCont }), () => ({ default: ContNeincarcat })));
 const RaportareNoua = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.RaportareNoua }), () => ({ default: ContNeincarcat })));
+// Bagheta pe relief (ADR 0328, felia 19.1↑m-3): modul pânzei, adus la prima folosire, pornit din panou (evenimentul
+// `cncvs2-bagheta`).
+/** Numele evenimentului: același în `ConturReliefPanou.tsx` (proba `conturRelief.piesa.test.ts` le compară). */
+const EVENIMENT_BAGHETA = 'cncvs2-bagheta';
+const ModBagheta = lazy(() => import('./ModBagheta.tsx').then(cuMesaje).then((m) => ({ default: m.ModBagheta }), () => ({ default: () => null })));
 const RaportarileMele = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.RaportarileMele }), () => ({ default: ContNeincarcat })));
 
 /**
@@ -316,7 +322,7 @@ function scrieLocal(cheie: string, valoare: string): void {
   }
 }
 
-type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
+type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
 const TOLERANTA_CLIC_PX = 4;
@@ -502,7 +508,23 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const vedere3dRef = useRef(vedere3d);
   vedere3dRef.current = vedere3d;
   // Fereastra Proiectare e cea de acum (ADR 0132): ascultătorii tastaturii o citesc de aici, fără să se reînregistreze.
-  const activ = p.activ !== false;
+  // Bagheta pe relief (felia 19.1↑m-3): cerută de panou printr-un eveniment al ferestrei (panoul și editarea nu se importă);
+  // cât ține, editorul e oprit, ca la celelalte moduri ale pânzei.
+  const [bagheta, setBagheta] = useState<CerereBagheta | null>(null);
+  useEffect(() => {
+    const porneste = (e: Event): void => {
+      const d = (e as CustomEvent<unknown>).detail;
+      if (typeof d !== 'object' || d === null) return;
+      const { instanta, nod, toleranta } = d as Record<string, unknown>;
+      if (typeof instanta === 'string' && typeof nod === 'string' && typeof toleranta === 'number' && Number.isFinite(toleranta) && toleranta >= 0) {
+        setBagheta({ instanta, nod, toleranta });
+      }
+    };
+    window.addEventListener(EVENIMENT_BAGHETA, porneste);
+    return () => { window.removeEventListener(EVENIMENT_BAGHETA, porneste); };
+  }, []);
+  useEffect(() => { setBagheta(null); }, [idFoaie]);
+  const activ = p.activ !== false && bagheta === null;
   const activRef = useRef(activ);
   activRef.current = activ;
   const acoperitaRef = useRef(p.usaAcoperita ?? 'vedere.masina');
@@ -1589,6 +1611,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
 
   return (
     <div className="editare" ref={radacina}>
+      {bagheta && p.activ !== false && (
+        <Suspense fallback={null}>
+          <ModBagheta cerere={bagheta} doc={doc} idFoaie={idFoaie} vedere={vedere} zona={p.zona} marime={marime}
+            pePlansa={elementeFoaie(doarFoaia(doc, idFoaie), 0).some((e) => e.instanta === bagheta.instanta && e.nod === bagheta.nod && e.forma.tip === 'relief')}
+            onPune={(forme) => ruleaza('foaie.contur-relief', { formeNoi: () => forme })} onIesi={() => { setBagheta(null); }} />
+        </Suspense>
+      )}
       {/* Piesele puse de mai multe ori (ADR 0210 §2), la mijlocul zonei libere a pânzei: banda violet (o schimbare a piesei
           alese se vede la toate) jos, unde nu stă nicio riglă (riglele urmează foaia); întrebarea grupării sus, sub bare, lângă
           butonul din care vine (deasupra benzii ar acoperi bara selecției). */}

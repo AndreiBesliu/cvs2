@@ -18,7 +18,12 @@ type Stare =
   | { readonly fel: FelRefuzContur | 'schimbat' | 'refuz' | 'scris'; readonly motiv?: string };
 
 /** Câmpurile scrise, ținute pe relief cât stă modulul încărcat (panoul se reface la fiecare alegere). */
-const tinute = new Map<string, { readonly jos: string; readonly sus: string }>();
+type Campuri = { readonly jos: string; readonly sus: string; readonly toleranta: string };
+const tinute = new Map<string, Campuri>();
+/** Toleranța baghetei, cât n-a scris omul (mm). */
+const TOLERANTA_IMPLICITA = '0,5';
+/** Numele evenimentului: același în `Editare.tsx`, care pornește modul (proba `conturRelief.piesa.test.ts` le compară). */
+const EVENIMENT_BAGHETA = 'cncvs2-bagheta';
 
 export function ConturReliefPanou({ cheie, doc, idFoaie, instanta, nod, forma, dezactivat, titlu, formaAcum, onFa }: {
   readonly cheie: string;
@@ -33,9 +38,16 @@ export function ConturReliefPanou({ cheie, doc, idFoaie, instanta, nod, forma, d
   readonly formaAcum: () => FormaRelief | undefined;
   readonly onFa: (forme: readonly FormaDoc[]) => RezultatActiune;
 }): ReactNode {
-  const [campuri, setCampuri] = useState(() => tinute.get(cheie) ?? { jos: '', sus: '' });
+  const [campuri, setCampuri] = useState<Campuri>(() => tinute.get(cheie) ?? { jos: '', sus: '', toleranta: TOLERANTA_IMPLICITA });
   const [stare, setStare] = useState<Stare | null>(null);
-  const scrie = (c: { readonly jos: string; readonly sus: string }): void => { tinute.set(cheie, c); setCampuri(c); setStare(null); };
+  const scrie = (c: Campuri): void => { tinute.set(cheie, c); setCampuri(c); setStare(null); };
+  /** Bagheta (felia 19.1↑m-3): modul pânzei îl pornește editarea, la evenimentul ferestrei; toleranța scrisă, citită aici. */
+  const bagheta = (): void => {
+    const tol = citesteNumar(campuri.toleranta);
+    if (tol === null) { setStare({ fel: 'toleranta' }); return; }
+    setStare(null);
+    window.dispatchEvent(new CustomEvent(EVENIMENT_BAGHETA, { detail: { instanta, nod, toleranta: tol } }));
+  };
   const fa = (): void => {
     const jos = citesteNumar(campuri.jos, true);
     const sus = campuri.sus.trim() === '' ? null : citesteNumar(campuri.sus, true);
@@ -66,6 +78,14 @@ export function ConturReliefPanou({ cheie, doc, idFoaie, instanta, nod, forma, d
       </label>
       <button type="button" data-buton="relief-contur" disabled={dezactivat || stare?.fel === 'lucru'} {...(titlu ? { title: titlu } : {})} onClick={fa}>
         {t('prop.relief.contur.fa')}
+      </button>
+      <label>
+        {t('prop.relief.contur.toleranta.camp')}
+        <input type="text" inputMode="decimal" autoComplete="off" data-camp="relief-bagheta-toleranta" value={campuri.toleranta}
+          disabled={dezactivat} onChange={(e) => { scrie({ ...campuri, toleranta: e.target.value }); }} />
+      </label>
+      <button type="button" data-buton="relief-bagheta" disabled={dezactivat} {...(titlu ? { title: titlu } : {})} onClick={bagheta}>
+        {t('prop.relief.contur.bagheta')}
       </button>
       {text !== null && (
         <p className={stare?.fel === 'lucru' || stare?.fel === 'ok' ? 'prop-nota-piesa' : 'camp-motiv'} role="status"
