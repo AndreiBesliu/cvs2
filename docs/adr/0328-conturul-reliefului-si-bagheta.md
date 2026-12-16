@@ -104,5 +104,7 @@ tăiat la înălțimea 2: cercul de Ø40 (50 · (1 − 2/10)), ± 0,3 mm.
 - Probele: `celulaDinPunct` pe hârtie, cu relieful rotit și mutat; numele evenimentului, același în panou și în editare; în
   browser, pe relieful de probă mutat la (50, 40), cu toleranța 1: clicul în afara reliefului e refuzat (iar relieful rămâne ales:
   editorul e oprit), clicul pe jumătatea stângă dă 31,70 × 32,00 la X 50, Y 40, Escape iese.
+- Clicul pe jumătatea dreaptă (la înălțimea 0) dă zona ei, 31,70 × 32,00 la X 82,30. Otrăvurile `19.1m-3.py`, 9 / 9: două
+  (celula rotunjită, i și j schimbate) au scăpat întâi și au cerut un punct cu fracția peste jumătate și acest clic.
 - Manualul, în ambele limbi, în capitolul reliefului.
 
