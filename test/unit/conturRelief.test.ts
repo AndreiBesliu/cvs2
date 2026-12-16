@@ -1,0 +1,156 @@
+/**
+ * Conturul vectorial al reliefului (ADR 0328, felia 19.1↑m-1; rândul 69 din prag): pe un interval de înălțime și din baghetă.
+ * Valorile sunt pe hârtie: conul cu baza Ø50 și înălțimea 10, tăiat la 2, e cercul de Ø40 (50 · (1 − 2/10)); un platou pătrat
+ * e pătratul lui; două platouri despărțite de un șanț dau, din baghetă, doar pe cel apăsat.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { conturRelief } from '../../src/jobs/conturRelief.ts';
+import type { Contur, Punct } from '../../src/geom/contur.ts';
+
+/** O grilă nx × ny, cu celula c, cu înălțimea din funcția dată în centrul fiecărei celule (j în sus, originea stânga-jos). */
+function grila(nx: number, ny: number, c: number, z: (x: number, y: number) => number): Float32Array {
+  const g = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) g[j * nx + i] = z((i + 0.5) * c, (j + 0.5) * c);
+  return g;
+}
+
+/** Puncte dese pe contur: vârfurile, și pe fiecare cubică câte 16 puncte. */
+function puncte(k: Contur): Punct[] {
+  const out: Punct[] = [];
+  const n = k.varfuri.length;
+  for (let v = 0; v < n; v++) {
+    const a = k.varfuri[v]!, b = k.varfuri[(v + 1) % n]!;
+    out.push(a.p);
+    if (a.s.tip !== 'C') continue;
+    for (let t = 1; t < 16; t++) {
+      const u = t / 16, w = 1 - u;
+      out.push({
+        x: w * w * w * a.p.x + 3 * w * w * u * a.s.c1.x + 3 * w * u * u * a.s.c2.x + u * u * u * b.p.x,
+        y: w * w * w * a.p.y + 3 * w * w * u * a.s.c1.y + 3 * w * u * u * a.s.c2.y + u * u * u * b.p.y,
+      });
+    }
+  }
+  return out;
+}
+
+const C = 0.1;
+// Conul: centrul la (30, 30), baza Ø50, vârful la 10.
+const con = (x: number, y: number): number => Math.max(0, 10 * (1 - Math.hypot(x - 30, y - 30) / 25));
+
+test('19.1↑m-1: conul Ø50 × 10 tăiat la înălțimea 2 e cercul de Ø40, sub o zecime de celulă', () => {
+  const z = grila(600, 600, C, con);
+  const r = conturRelief(z, 600, 600, C, { fel: 'interval', jos: 2, sus: null });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 1);
+  const k = r.contururi[0]!;
+  assert.equal(k.inchis, true);
+  let n = 0;
+  for (const p of puncte(k)) {
+    const raza = Math.hypot(p.x - 30, p.y - 30);
+    assert.ok(Math.abs(raza - 20) <= 0.03, `(${p.x}, ${p.y}): raza ${raza}`);
+    n++;
+  }
+  assert.ok(n > 40, `${n} puncte`);
+  // Abaterea spusă e în mm, cel mult cât cea a trasării pe treapta „fidel” (0,22 px).
+  assert.ok(r.abatere >= 0 && r.abatere <= 0.22 * C + 1e-9, `abaterea ${r.abatere}`);
+});
+
+test('19.1↑m-1: un interval închis dă un inel: cercul de afară și cel dinăuntru, la razele de pe hârtie', () => {
+  const z = grila(600, 600, C, con);
+  // Între 2 și 6: r de la 25 · (1 − 6/10) = 10 până la 20.
+  const r = conturRelief(z, 600, 600, C, { fel: 'interval', jos: 2, sus: 6 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 2);
+  const raze = r.contururi.map((k) => {
+    const ps = puncte(k).map((p) => Math.hypot(p.x - 30, p.y - 30));
+    return { min: Math.min(...ps), max: Math.max(...ps) };
+  }).sort((a, b) => a.min - b.min);
+  assert.ok(Math.abs(raze[0]!.min - 10) <= 0.03 && Math.abs(raze[0]!.max - 10) <= 0.03, JSON.stringify(raze[0]));
+  assert.ok(Math.abs(raze[1]!.min - 20) <= 0.03 && Math.abs(raze[1]!.max - 20) <= 0.03, JSON.stringify(raze[1]));
+});
+
+test('19.1↑m-1: un relief care atinge marginea grilei se închide pe marginea ei, nu dincolo', () => {
+  // Un platou pe toată jumătatea de jos: de la y = 0 până la y = 20, pe toată lățimea (40 mm).
+  const z = grila(400, 400, C, (_x, y) => (y < 20 ? 3 : 0));
+  const r = conturRelief(z, 400, 400, C, { fel: 'interval', jos: 1, sus: null });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 1);
+  const ps = puncte(r.contururi[0]!);
+  const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+  assert.ok(Math.min(...xs) >= -1e-9 && Math.max(...xs) <= 40 + 1e-9, `x între ${Math.min(...xs)} și ${Math.max(...xs)}`);
+  assert.ok(Math.min(...ys) >= -1e-9, `y de la ${Math.min(...ys)}`);
+  assert.ok(Math.abs(Math.min(...xs)) <= 1e-9 && Math.abs(Math.max(...xs) - 40) <= 1e-9, 'pe marginile grilei');
+  assert.ok(Math.abs(Math.max(...ys) - 20) <= C, `marginea platoului la ${Math.max(...ys)}`);
+});
+
+test('19.1↑m-1: înălțimea fix la capătul de jos al intervalului rămâne afară (planul zero nu e conturul reliefului)', () => {
+  const z = grila(300, 300, C, (x, y) => (Math.hypot(x - 15, y - 15) < 5 ? 2 : 0));
+  const r = conturRelief(z, 300, 300, C, { fel: 'interval', jos: 0, sus: null });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 1, 'doar discul, nu și planul zero');
+  for (const p of puncte(r.contururi[0]!)) assert.ok(Math.hypot(p.x - 15, p.y - 15) <= 5 + C, `(${p.x}, ${p.y})`);
+});
+
+test('19.1↑m-1: bagheta ia zona legată de punct cu înălțimea în toleranță, nu și pe cea de aceeași înălțime de alături', () => {
+  // Două platouri la 5 (pătratele 10–30 și 40–60 pe x, 10–30 pe y), cu șanțul la 0 între ele.
+  const plat = (x: number, y: number): number => (y > 10 && y < 30 && ((x > 10 && x < 30) || (x > 40 && x < 60)) ? 5 : 0);
+  const z = grila(700, 400, C, plat);
+  const r = conturRelief(z, 700, 400, C, { fel: 'bagheta', i: 200, j: 200, toleranta: 0.5 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 1);
+  const ps = puncte(r.contururi[0]!);
+  const xs = ps.map((p) => p.x), ys = ps.map((p) => p.y);
+  assert.ok(Math.min(...xs) > 9.8 && Math.max(...xs) < 30.2, `x între ${Math.min(...xs)} și ${Math.max(...xs)}`);
+  assert.ok(Math.min(...ys) > 9.8 && Math.max(...ys) < 30.2, `y între ${Math.min(...ys)} și ${Math.max(...ys)}`);
+});
+
+test('19.1↑m-1: bagheta pe o pantă ia banda din jurul înălțimii apăsate, la razele de pe hârtie', () => {
+  const z = grila(600, 600, C, con);
+  // Apăsat la r = 15 (înălțimea 4), cu toleranța 1: înălțimile 3–5, deci r de la 12,5 la 17,5.
+  const i = Math.floor((30 + 15) / C), j = Math.floor(30 / C);
+  const r = conturRelief(z, 600, 600, C, { fel: 'bagheta', i, j, toleranta: 1 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.contururi.length, 2);
+  const raze = r.contururi.map((k) => {
+    const ps = puncte(k).map((p) => Math.hypot(p.x - 30, p.y - 30));
+    return { min: Math.min(...ps), max: Math.max(...ps) };
+  }).sort((a, b) => a.min - b.min);
+  const z0 = con((i + 0.5) * C, (j + 0.5) * C);
+  const rJos = 25 * (1 - (z0 + 1) / 10), rSus = 25 * (1 - (z0 - 1) / 10);
+  assert.ok(Math.abs(raze[0]!.min - rJos) <= 0.03 && Math.abs(raze[0]!.max - rJos) <= 0.03, `${JSON.stringify(raze[0])} față de ${rJos}`);
+  assert.ok(Math.abs(raze[1]!.min - rSus) <= 0.03 && Math.abs(raze[1]!.max - rSus) <= 0.03, `${JSON.stringify(raze[1])} față de ${rSus}`);
+});
+
+test('19.1↑m-1: refuzurile: intervalul întors, nicio celulă în el, punctul baghetei în afara grilei, toleranța rea', () => {
+  const z = grila(100, 100, C, con);
+  assert.deepEqual(conturRelief(z, 100, 100, C, { fel: 'interval', jos: 5, sus: 5 }), { ok: false, cod: 'interval' });
+  assert.deepEqual(conturRelief(z, 100, 100, C, { fel: 'interval', jos: Number.NaN, sus: null }), { ok: false, cod: 'interval' });
+  assert.deepEqual(conturRelief(z, 100, 100, C, { fel: 'interval', jos: 50, sus: null }), { ok: false, cod: 'gol' });
+  assert.deepEqual(conturRelief(z, 100, 100, C, { fel: 'bagheta', i: 100, j: 0, toleranta: 1 }), { ok: false, cod: 'punct' });
+  assert.deepEqual(conturRelief(z, 100, 100, C, { fel: 'bagheta', i: 0, j: 0, toleranta: -1 }), { ok: false, cod: 'toleranta' });
+});
+
+test('19.1↑m-1: în worker, conturul e chiar funcția pură pe compusul decodat; refuzul are codul conturului', async () => {
+  const { reliefInBazin } = await import('../../src/jobs/bazinRelief.ts');
+  const { stratDinGrila, daleDinHarta, grilaDinDale } = await import('../../src/relief/strat.ts');
+  const { hartaDinText } = await import('../../src/relief/harta.ts');
+  const { compune } = await import('../../src/relief/compunere.ts');
+  const nx = 200, ny = 200, celula = 0.3;
+  const v = grila(nx, ny, celula, con);
+  const st = await stratDinGrila(v, nx, ny), octeti = Object.fromEntries(st.octeti);
+  const straturi = [{ mod: 'aduna' as const, vizibil: true, harta: st.text, octeti }];
+  const h = hartaDinText(st.text), d = h ? daleDinHarta(h, (a) => octeti[a]) : null;
+  assert.ok(d?.ok);
+  const compus = compune(nx * ny, [{ mod: 'aduna', vizibil: true, valori: grilaDinDale(nx, ny, d.dale) }]);
+  const cerere = { fel: 'interval' as const, jos: 2, sus: null };
+  const r = await reliefInBazin({ tip: 'contur', nx, ny, celula, straturi: straturi.map((s) => ({ ...s, octeti: { ...s.octeti } })), cerere });
+  assert.ok(r.ok && r.tip === 'contur', JSON.stringify(r));
+  const p = conturRelief(compus, nx, ny, celula, cerere);
+  assert.ok(p.ok);
+  assert.deepEqual(r.contururi, p.contururi);
+  assert.equal(r.abatere, p.abatere);
+  assert.equal(r.celule, p.celule);
+  const rau = await reliefInBazin({ tip: 'contur', nx, ny, celula, straturi: straturi.map((s) => ({ ...s, octeti: { ...s.octeti } })), cerere: { fel: 'interval', jos: 50, sus: null } });
+  assert.deepEqual(rau, { ok: false, cod: 'contur', detaliu: 'gol' });
+});

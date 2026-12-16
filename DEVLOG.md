@@ -22663,3 +22663,15 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 - `21.C-l3.py`: P01 cu ancoră nouă.
 
 **Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.
+
+## 2026-12-16 — Linia 3D: conturul vectorial al reliefului, partea pură (19.1↑m-1) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** rândul 69 din prag, la linia 3D („Linia 3D, după (Recomandat)”), cu recomandările la cele trei întrebări de
+dinaintea codului. **Started:** 16.12, 15:45, pe `wip/3d`.
+
+- ADR 0328 (acceptat): tăierea după culoare acoperită de trasare; conturul pe un interval și bagheta; căile netezite.
+- `src/jobs/conturRelief.ts` și cererea `contur` în `src/jobs/calculRelief.ts`, cu nucleul trasării.
+- Probele întâi (`test/unit/conturRelief.test.ts`, 8), pe hârtie: conul Ø50 × 10 tăiat la 2 dă cercul de rază 20 la 0,03 mm.
+- Otrăvurile `19.1m-1.py`.
+
+**Completed:** 16.12, ~16:40; porțile în CI, apoi 19.1↑m-2 (panoul).
