@@ -70,8 +70,9 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
    - **a (aplicat):** în fereastra exportului, ca azi, și în Setări › Mașina mea (felia 28.9↑b). Parcată pe 15.12 pentru
      plafon, pusă la loc pe 16.12, la alegerea owner-ului („Secțiunea întreagă”, adusă de sesiunea principală).
    - b: doar în fereastră.
-6. **`$$` citit de la controler.** Senderul citește deja `$$` când e legat la mașină (ADR 0080).
-   - **a (recomandat, nepornit):** „Ia setările de la mașină” în Setări › Mașina mea, ca felie a ei, la cuvântul owner-ului.
+6. **`$$` citit de la controler.** Senderul poate trimite `$$` ca o comandă a omului, din fereastra Mașina (ADR 0080); singur
+   nu-l citește (vezi „Implementarea 28.9↑d”).
+   - **a (aplicat):** „Ia setările de la mașină” în Setări › Mașina mea, ca felie a ei (28.9↑d), pornită de owner pe 16.12.
    - b: nu; `$$` rămâne doar lipit de mână.
 
 ## Feliile
@@ -82,6 +83,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑b | Setări › Mașina mea | Secțiunea cu aceleași valori și „Înapoi la implicite”; nota din fereastră. Parcată pe 15.12. |
 | 28.9↑b-2 | Repunerea | 28.9↑b pusă la loc, la alegerea owner-ului, cu lista posturilor luată din contracte. |
 | 28.9↑c | Semnul în Setări | Reparația scoasă din 28.9↑b: un câmp cu margini negative (decalajul băncii) citește semnul minus. |
+| 28.9↑d | Citirea de la mașină | „Citește setările de la mașină” în Setări › Mașina mea: `$$` citit de la controlerul legat, pus în Mașina mea. |
 
 ## Ce nu se schimbă
 
@@ -174,3 +176,30 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 - **Probele:** cele din 28.9↑b, aplicate întâi și văzute căzând pe codul de dinainte (2 unitare, 6 din browser); otrăvurile
   `test/otravuri/28.9b.py`, cu U02 mutată pe lista din contracte.
 
+## Implementarea 28.9↑d (16.12)
+
+- **Decizia:** owner-ul, la întrebarea sesiunii principale (16.12, ~15:10): „Da, pornește (Recommended)” la „Ia setările de la
+  mașină” (alegerea 6, a). Condițiile sesiunii principale: proba întâi, pe emulatorul GRBL; controlerului îi pleacă doar citirea
+  `$$`; pornirea nu crește; manualul în ambele limbi.
+- **O corectură a textului de mai sus:** senderul nu citea `$$` singur la legare (citește singur doar `$G`, pentru WCS); omul îl
+  putea trimite din linia de comandă a ferestrei Mașina. Felia adaugă citirea cerută de aplicație.
+- **Sesiunea** (`src/machine/sesiune.ts`): `citesteSetari()` trimite `$$` pe canalul manual, ca o comandă a omului (în jurnalul
+  Mașinii, cu răspunsul), și întoarce liniile de date și rezultatul; fluxul o lasă să plece doar pe un Idle proaspăt (regula 7).
+  Fără port sau refuzată de flux (o lucrare în curs), răspunsul e `pierdut`, pe loc; portul închis înaintea răspunsului o încheie
+  la fel. Nimic altceva nu pleacă: nicio scriere `$N=…`.
+- **Învelișul ferestrei Mașina** (`src/app/masinaExtensii.ts`): `refuzCitire` spune de ce nu se citește acum (fără legătură, cu o
+  lucrare pornită, în alarmă, cât mașina nu stă pe loc sau încă răspunde la altă comandă ori procedură; cât o pornire cerută de o
+  extensie așteaptă confirmarea, la fel); `citesteSetari` dă Setărilor doar liniile `$N=…`, un rând pe setare, iar un `error:N`,
+  pierderea sau un răspuns fără setări le spune ca motiv. Serviciul extensiilor (`src/extensii/masina.ts`) nu le dă mai departe.
+- **Setări › Mașina mea** (`src/app/Setari.tsx`): butonul **Citește setările de la mașină**, sub câmpul `$$`: ajunge la înveliș
+  prin semnalul care era deja în pornire (`masinaPentruExtensii`, `src/app/lucrare.ts`), deci pornirea are aceiași octeți;
+  motivul se reface doar când se schimbă, nu la fiecare raport al mașinii; răspunsul se așteaptă cel mult 10 s. Setările citite
+  intră în Mașina mea în locul celor lipite, iar rândul de sub buton spune câte s-au pus. Eticheta e „Citește…”, nu „Ia…”: în
+  fontul aplicației, „Ia” se citea „la”.
+- **Mărimea:** pornirea are exact aceiași octeți ca pe `main` `e6094c40` (368 064 B; cu ușa 123,8, cu Atelierul 124,2 / 125);
+  totalul 1 199,8 → 1 200,4 / 1 400 kB (+0,6).
+- **Probele:** `test/unit/masina.citire.test.ts` (8, pe mașina simulată: emulatorul primește doar `$G` și `$$`, o a doua citire
+  dă aceleași setări; refuzul fără port și într-o lucrare; portul închis; motivele învelișului; extensiile refuzate) și
+  `test/e2e/masinaMea.citire.spec.ts` (oprit fără fereastra Mașina și fără legătură, cu motivul; cu mașina simulată, câmpul
+  primește cele 34 de setări ale emulatorului; în jurnal, nicio scriere; fereastra exportului pornește cu ele), scrise întâi și
+  văzute căzând pe codul de dinainte. Otrăvurile `test/otravuri/28.9d.py`: 15 / 15 (11 unitare, 4 din browser), din prima.

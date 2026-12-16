@@ -91,6 +91,7 @@ function sesiuneFalsa(st0: StareSesiune) {
     stare: () => st,
     aboneaza: () => () => {},
     eveniment: (e: Eveniment) => { evenimente.push(e.tip); st = { ...st, flux: pas(st.flux, e).stare }; },
+    citesteSetari: () => { evenimente.push('citesteSetari'); return Promise.resolve({ rezultat: 'pierdut', date: [] }); },
   };
   return { s, evenimente, pune: (x: Partial<StareSesiune>) => { st = { ...st, ...x }; } };
 }
