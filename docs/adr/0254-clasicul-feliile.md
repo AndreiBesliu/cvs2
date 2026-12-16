@@ -1,0 +1,130 @@
+# ADR 0254 — Clasicul: feliile, locul în pornire și clipboardul
+
+**Starea:** propus pe 16.12.2026. Owner-ul a cerut întâi propunerea pentru Clasic, cu răspunsul „Întâi propunerea
+(Recommended)”, transmis de sesiunea principală. Până la răspunsurile de mai jos nu se scrie niciun cod.
+**Continuă:** ADR 0250 (rândurile 28.2↑ și 28.3↑, ideile acceptate pe 13.11) și ADR 0251 (linia de comandă).
+**Schimbă:** nimic acceptat. Estimarea Clasicului din ADR 0250 („~15 kB, cu linia de comandă”) crește, fiindcă ideile din
+13.11 i-au adăugat panouri și dialoguri. **Documentul:** neschimbat (clipboardul nu e o schemă a documentului; vezi §3).
+**Schițele:** canvas-ul <https://claude.ai/artifact/VuzcaEYQsLoTvRBxpnSak2>, rândul B („B · Clasic”, „B · Linia de
+comandă”, meniurile, stările) și tabla „Harta schițelor”. Nu e nevoie de o schiță nouă.
+
+## Problema
+
+ADR 0250 a pus Clasicul în două rânduri: 28.2↑ (bara de meniuri, panourile andocate cu file, grila proprietăților, bara de
+stare cu comutatoare) și 28.3↑ (linia de comandă). Ideile acceptate pe 13.11 i-au adăugat încă 18 lucruri, de la meniul
+Extensii la verificarea ca panou de jos. Trei lucruri lipsesc ca să se poată scrie codul:
+
+1. **Ordinea și mărimea feliilor.** Rândul 28.2↑ e prea mare pentru o singură felie de ~½ zi.
+2. **Locul în pornire.** Un aranjament ales vine înaintea primei randări, iar bucata lui intră sub plafonul pornirii.
+   Măsurat pe 16.12, pe `main` `e6094c40`: pornirea 116,9 kB, cu ușa unui proiect salvat 123,8, iar cu ușa și cu
+   Atelierul 124,2 / 125 kB. **Clasicului îi rămân ~1,2 kB înaintea primei randări.** Codul meniurilor, al panourilor
+   și al liniei de comandă nu încape acolo.
+3. **Clipboardul.** Meniul Editare are Taie, Copiază și Lipește, iar azi aplicația nu are clipboard (doar Ctrl+D,
+   „Duplică”). Pe 13.11 a fost hotărât ca o funcție a editării, valabilă în toate aranjamentele. Trebuie să vină
+   înaintea meniurilor.
+
+Mai e un lucru: din cele 58 de rânduri ale meniurilor de pe canvas, 23 sunt azi doar butoane ale editării, nu acțiuni ale
+registrului (de exemplu alinierea, oglindirea, booleanul, offsetul, verificarea, tăierea, uneltele de desen). Registrul are
+72 de acțiuni. Un meniu se face din registru (ADR 0250, regula „nimic nu ocolește ușa unică a acțiunilor”), deci acțiunile
+lipsă intră întâi în registru.
+
+## Decizia propusă
+
+### 1. Pornirea: un schelet mic înainte, restul după prima randare
+
+- **Înaintea primei randări** vine doar bucata Clasicului cu datele aranjamentului și cu CSS-ul scheletului: înălțimea
+  barei de meniuri, a barei de context și a barei de stare, lățimea docurilor, titlurile meniurilor (din dicționar).
+  Ținta este **cel mult 1,0 kB**, ca la Atelier (0,46 kB). Așa, nimic nu se mută pe ecran între prima randare și cea de
+  după încărcare (proba din ADR 0250).
+- **După prima randare**, ca modulul editării, vine bucata cu ce se apasă: conținutul meniurilor, docurile cu file, grila
+  proprietăților, bara de context și linia de comandă. Se preîncarcă în fundal (lista de preîncărcare, ADR 0100). Până
+  sosește (sub o secundă pe o conexiune obișnuită), titlurile meniurilor se văd, dar nu se deschid.
+- **Carcasa (`App.tsx`) primește doar locuri** pentru zonele noi: `meniuri`, `context`, `stare` și `comanda`, plus docuri
+  cu file. Fiecare loc este un `<div>` gol, umplut de bucata Clasicului, cum umple azi editarea locul `unelte`.
+  Aranjamentele de azi nu au aceste zone, deci pentru ele nu se schimbă nimic.
+- **Locurile costă în pornire ~0,2–0,3 kB** (zonele noi din `aranjament.ts` și randarea lor goală). Felia 28.2↑-0 își
+  face întâi loc: mută la cerere o bucată din pornire, aleasă după harta pornirii măsurată atunci. Rezultatul trebuie să
+  fie pornirea neschimbată sau mai mică, la toate trei măsurile.
+
+### 2. Feliile
+
+Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele limbi și ceva de încercat pe canalul
+`aranjamente`. Mărimile sunt estimate, gzip pe total. **„Pornirea”** înseamnă cele trei măsuri ale porții.
+
+| Felia | Ce aduce | Total | Pornirea |
+| --- | --- | --- | --- |
+| 28.2↑-0 | **Loc și schelet.** Locurile zonelor noi în carcasă, bucata de dinainte de randare a Clasicului (datele, CSS-ul scheletului) și locul făcut în pornire. Clasicul nu se poate alege încă în Aspectul. | +1,0 | 0 net (+0,3, apoi −0,3) |
+| 28.2↑-1 | **Clipboardul** (§3), în toate aranjamentele: Taie, Copiază, Lipește, Lipește pe loc (Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+Shift+V), ca acțiuni ale registrului, deci și în paletă și în meniul de clic dreapta. | +2,5 | 0 (în modulul editării) |
+| 28.2↑-2 | **Acțiunile care lipsesc din registru.** Cele 23 de butoane devin acțiuni, cu eticheta, starea, motivul și tasta lor, înregistrate de modulul editării. Butoanele de azi trec prin ele, iar paleta le primește. | +2,0 | 0 |
+| 28.2↑-3 | **Bara de meniuri:** Fișier, Editare, Vectori (cu submeniurile Aliniere, Copiere, Booleanul), Trasee, Mașina, Extensii (cu „Trimite selecția la …”), Ajutor. Are literele Alt, F10 și săgețile. Confirmările apar ca dialog clasic, cu Renunță ca buton implicit. | +4,0 | 0 |
+| 28.2↑-4 | **Docurile cu file și bara de stare.** În stânga, filele Proiect, Vectori și Trasee, cu straturile ascunse sau blocate doar pe ecran. Filele foilor stau sub planșă. Bara de stare are comutatoarele Lipire, Grilă și Ghidaje, pasul grilei, zoomul ca listă și timpul jobului. **De aici, Clasicul se poate alege în Aspectul.** | +3,5 | 0 |
+| 28.2↑-5 | **Grila proprietăților și bara de context.** Grila e doar în Clasic: aceleași date ca panoul, alt randament. Textul e pe grupuri, cu X / Y ale nodului și ale mânerelor și cu „Scoate nodul”. Bara de context a Transformării are lățimea, înălțimea, lacătul și rotirea scrise; ancora și înclinarea stau în fila Unealta. | +3,5 | 0 |
+| 28.2↑-6 | **Panourile de jos și dialogurile:** animația cu banda operațiilor, verificarea ca tabel (dublu clic duce la loc), „Rolurile mele”, dialogul Exportă vectori al Clasicului și pagina de start ca filă de document. | +4,0 | 0 |
+| 28.3↑ | **Linia de comandă** (ADR 0251), cu comenzile ideilor acceptate: `extensie`, `conecteaza`, `roteste 15`, `pen`, `zoom`, `offset 10 ext`, `exportvectori dxf`, `rol "…"`. Pe tabletă apare doar cu o tastatură legată. | +4,0 | 0 |
+
+- **Totalul Clasicului este ~+24,5 kB**, față de 1 199,6 / 1 400 azi. Rămân ~175 kB pentru restul liniilor.
+- **Pornirea:** 0 net. Doar bucata de dinainte de randare a Clasicului, ≤ 1,0 kB, se adaugă, și numai când e ales
+  Clasicul (a treia măsură: ≤ 124,8 / 125).
+- **Telefonul** rămâne cum e hotărât: sub 40 rem, Clasicul folosește aranjamentul Insulelor (ADR 0250 §7, schimbat pe
+  18.11).
+- **Ce nu intră aici:** ferestrele Mașina și Imprimanta ale Clasicului (bara de comenzi, programul linie cu linie,
+  fișierele ca tabel) rămân în 28.6↑, iar fereastra Fonturi a Clasicului rămâne în rândul ei din ideile turei a zecea.
+
+### 3. Clipboardul
+
+- **Copiază** pune piesele alese, cu formele, rolurile și operațiile lor, într-un clipboard al aplicației. Clipboardul ține
+  un fragment de document, cu versiunea schemei.
+- **Lipește** trece fragmentul prin ușa proiectului salvat (`usaCurenta`, cu migrarea dacă versiunea e mai veche),
+  apoi îl pune pe foaia activă, mutat cu un pas (ca „Duplică”), ca piese noi și independente. Un document de altă
+  versiune decât cea pe care o înțelege aplicația se refuză, cu motivul.
+- **Lipește pe loc** (Ctrl+Shift+V) păstrează coordonatele.
+- **Taie** = Copiază + Șterge, într-un singur pas de anulare.
+- **Proba:** pentru piese copiate și lipite, programul este octet cu octet cel al pieselor duplicate cu Ctrl+D. Ușa
+  refuză un fragment stricat sau cu o versiune necunoscută.
+
+## Întrebările, cu recomandarea în față
+
+1. **Pornirea Clasicului.**
+   - **a (recomandat):** cum e mai sus: un schelet ≤ 1 kB înainte, restul după prima randare, iar locurile din carcasă
+     plătite prin mutarea unei bucăți la cerere. Plafonul rămâne 125 kB.
+   - **b:** plafonul pornirii urcă la 128 kB, iar meniurile vin înaintea primei randări. Prima randare a oricui (nu doar
+     a celor cu Clasicul) cere ceva mai mult.
+   - **c:** Clasicul vine întreg după prima randare, fără schelet. Ecranul sare la încărcare, ceea ce încalcă proba din
+     ADR 0250.
+2. **Până unde ajunge clipboardul.**
+   - **a (recomandat):** între filele aplicației din același browser (clipboardul ținut în browser). Ctrl+V cu un SVG sau
+     un text venit din alt program deschide fereastra Importă cu el, prin evenimentul de lipire, fără cererea de
+     permisiune a browserului.
+   - **b:** prin clipboardul sistemului, pentru tot (piesele ca text JSON și SVG). Se pot lipi între browsere și în alte
+     programe. Meniul „Lipește” cere atunci permisiunea browserului la prima folosire, iar Firefox nu o dă.
+   - **c:** doar în fila de acum.
+3. **Piesa pusă de mai multe ori (o instanță legată), copiată.**
+   - **a (recomandat):** la lipire, o piesă nouă și independentă, cu forma și operațiile ei. Legătura nu se copiază.
+   - **b:** o instanță nouă a aceleiași piese, ca „+1”, dar doar în același proiect. Între proiecte ar fi tot a.
+4. **Docurile Clasicului.**
+   - **a (recomandat):** docuri fixe, cu file. Fiecare se poate strânge, iar lățimea se trage și se ține în browser.
+     Panourile nu se mută dintr-un doc în altul. Interfața personalizabilă rămâne decizia ta de „mai târziu” (13.10).
+   - **b:** filele se pot trage dintr-un doc în altul, iar așezarea se ține în browser.
+   - **c:** panourile pot pluti ca ferestre separate.
+5. **Când apare Clasicul în Aspectul.**
+   - **a (recomandat):** de la 28.2↑-4 (meniurile, docurile și bara de stare). Grila, panourile de jos și linia de
+     comandă vin în feliile următoare, iar manualul spune ce urmează. Până atunci, se poate încerca pe canalul
+     `aranjamente`.
+   - **b:** abia după 28.3↑, cu tot Clasicul gata.
+
+## Probele
+
+Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:
+
+- **bara de meniuri și bara de context** încap la 1280 și la 1024 px, cu fontul lat, în română și în engleză;
+- **fiecare rând al unui meniu este o acțiune a registrului.** Proba parcurge meniurile și cere `data-actiune` cunoscut
+  pe fiecare rând. Un rând fără acțiune cade în proba unitară;
+- **literele Alt sunt unice** în fiecare meniu, în ambele limbi;
+- **scheletul nu se mișcă la încărcare:** dreptunghiurile zonelor sunt aceleași la `DOMContentLoaded` și după ce sosește
+  bucata, cu bucata întârziată anume;
+- **clipboardul,** ca la §3: aceiași octeți ca Ctrl+D, ușa pe un fragment stricat, Taie anulat într-un pas.
+
+## Se redeschide dacă
+
+- bucata de dinainte de randare trece de 1,0 kB, sau pornirea nu are loc nici după mutarea unei bucăți;
+- owner-ul alege docurile mutabile (4b sau 4c), ceea ce schimbă tipul `Aranjament`.

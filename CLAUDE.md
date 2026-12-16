@@ -3214,6 +3214,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 16.12.2026, după-amiaza, a doua întrebare: **propunerea tăierii din prag, acceptată cu recomandările** („A, apoi B
+  (Recomandat)”, „Celelalte din prima (Recomandat)”, „Da, făcut (Recomandat)”, „Linia 3D, după (Recomandat)”). Linia
+  tăierii face 10.7↑a (Unește, Scade, Intersectează pe oricâte forme închise; la Scade, celelalte din prima) și 10.7↑b
+  (offsetul unei căi deschise în desen și colțurile ascuțite), cu ADR 0186, fără schemă și fără mașină; rândul 35 din
+  prag trece „făcut”. **Rândul 69** (conturul vectorial al reliefului pe un interval de înălțime și bagheta pe relief)
+  e felia următoare a liniei 3D.
 - 16.12.2026, după-amiaza: **liniile oprite, repornite cu recomandările** (formularul sesiunii principale, după unirea
   276, pe test din 10:4x, proba de fum bună). Owner-ul a ales „Da, pornește (Recommended)”, „Linia propune una
   (Recommended)”, „Propune din prag (Recommended)” și „Întâi propunerea (Recommended)”. **Exportul:** „Ia setările de la

@@ -8,7 +8,7 @@
  * Un număr se scrie cu virgulă sau cu punct; unul greșit sau în afara marginilor rămâne în câmp, spus, și nu se ține.
  * Vine la cerere, cu mesajele editării (`editare`).
  */
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import '../i18n/editare.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
@@ -32,6 +32,8 @@ import { schimbaSetariPanza, useSetariPanza } from './setariPanza.ts';
 import { burghiuNou, schimbaBanca, useBanca } from './setariBanca.ts';
 import { schimbaMandrina, useMandrina } from './setariMandrina.ts';
 import { eMasinaImplicita, MASINA_IMPLICITA, POSTURI_MASINA, schimbaMasinaMea, useMasinaMea, type AerMasina, type MasinaMea } from './masinaMea.ts';
+import { masinaPentruExtensii, type RezultatMasina } from './lucrare.ts';
+import type { MotivCitire } from './masinaExtensii.ts';
 import { PARCARE_MAXIMA, Z_SIGUR_MAXIM, Z_SIGUR_MINIM } from '../cam/regimExport.ts';
 import { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
 import { ORIGINI, type OrigineXY } from '../ir/montaj.ts';
@@ -546,8 +548,67 @@ function SectiuneMasina({ virgula }: { readonly virgula: boolean }): ReactNode {
             aria-describedby={`${id}-setari-nota`} onChange={(e) => { schimba({ setari: e.currentTarget.value }); }} />
           <small id={`${id}-setari-nota`}>{t('setari.masina.setari.nota')}</small>
         </div>
+        <CitireMasina la={(setari) => { schimba({ setari }); }} />
         <p className="setari-nota-grup">{t('setari.masina.strategie.nota')}</p>
       </section>
+    </div>
+  );
+}
+
+/** Ce spune rândul citirii, în afară de numărul setărilor puse: de ce nu se poate, sau de ce n-a mers (câmpul rămâne neatins). */
+type CodCitire = 'fara-fereastra' | MotivCitire | 'pierdut' | 'gol' | 'timp';
+const CODURI_CITIRE: readonly CodCitire[] = ['fara-fereastra', 'neconectat', 'in-lucru', 'alarma', 'ocupat', 'pierdut', 'gol', 'timp'];
+/** Cât așteaptă butonul răspunsul controlerului (GRBL răspunde la `$$` într-o clipă). */
+const TIMP_CITIRE_MS = 10_000;
+
+function textCitire(cod: string): string {
+  const e = /^eroare:(\d+)$/.exec(cod);
+  if (e) return t('setari.masina.citeste.eroare', { cod: e[1] ?? '' });
+  const c = CODURI_CITIRE.find((x) => x === cod) ?? 'pierdut';
+  return t(`setari.masina.citeste.${c}`);
+}
+
+/**
+ * „Ia setările de la mașină” (ADR 0295 §6, felia 28.9↑d): citește `$$` de la controlerul legat în fereastra Mașina, prin
+ * învelișul ei (semnalul e deja în pornire), și pune liniile `$N=…` în Mașina mea, în locul celor lipite. Doar citire. Fără
+ * fereastra Mașina, fără legătură, într-o lucrare sau în alarmă, butonul e oprit, cu motivul spus.
+ */
+function CitireMasina({ la }: { readonly la: (setari: string) => void }): ReactNode {
+  const id = useId();
+  const m = useSyncExternalStore(masinaPentruExtensii.asculta, masinaPentruExtensii.citeste);
+  const aboneaza = useCallback((f: () => void) => (m ? m.aboneaza(f) : () => {}), [m]);
+  // Motivul e un text: rândul se reface doar când se schimbă, nu la fiecare raport al mașinii.
+  const motiv = useSyncExternalStore(aboneaza, () => (m ? m.motivCitire() : 'fara-fereastra'));
+  const [rezultat, setRezultat] = useState<{ readonly fel: 'citesc' } | { readonly fel: 'gata'; readonly n: number } | { readonly fel: 'nu'; readonly cod: string } | null>(null);
+  const viu = useRef(true);
+  useEffect(() => { viu.current = true; return () => { viu.current = false; }; }, []);
+  const citeste = async (): Promise<void> => {
+    if (!m || motiv !== null) return;
+    setRezultat({ fel: 'citesc' });
+    let ceas: ReturnType<typeof setTimeout> | undefined;
+    const r = await Promise.race([
+      m.citesteSetari(),
+      new Promise<RezultatMasina>((rezolva) => { ceas = setTimeout(() => { rezolva({ ok: false, cod: 'timp' }); }, TIMP_CITIRE_MS); }),
+    ]);
+    clearTimeout(ceas);
+    if (!viu.current) return;
+    if (r.ok && typeof r.rezultat === 'string') {
+      la(r.rezultat);
+      setRezultat({ fel: 'gata', n: r.rezultat.split('\n').length });
+    } else {
+      setRezultat({ fel: 'nu', cod: r.ok ? 'gol' : r.cod });
+    }
+  };
+  const text = rezultat?.fel === 'citesc' ? t('setari.masina.citeste.citesc')
+    : rezultat?.fel === 'gata' ? t('setari.masina.citeste.gata', { n: rezultat.n })
+      : rezultat?.fel === 'nu' ? textCitire(rezultat.cod)
+        : motiv !== null ? textCitire(motiv) : null;
+  return (
+    <div className="setari-rand setari-citire">
+      <button type="button" data-setari-masina="citeste" disabled={motiv !== null || rezultat?.fel === 'citesc'}
+        aria-describedby={`${id}-nota`} onClick={() => { void citeste(); }}>{t('setari.masina.citeste')}</button>
+      <small id={`${id}-nota`}>{t('setari.masina.citeste.nota')}</small>
+      {text !== null ? <small data-testid="masina-citire" role="status" data-cod={rezultat?.fel === 'nu' ? rezultat.cod : rezultat?.fel ?? motiv}>{text}</small> : null}
     </div>
   );
 }

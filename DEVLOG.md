@@ -22682,3 +22682,15 @@ departe de sesiunea principală: „alegi tu cea mai folositoare dintre ele, scr
   distincte: 36 de verdicte schimbate, în ambele sensuri, toate spre unde ajunge bucata cu adevărat. Construcțiile gata,
   aceleași verdicte. Găsit pe drum: limita de 15° a căutării vecinelor oprește căutarea prea devreme pe axe neparalele
   (23 de verdicte din 2 000 pe un bloc), o felie propusă. Easy 3Draw 18.82.0; aplicația, neschimbată.
+
+## 2026-12-16 — Linia exportului: 28.9↑d, „Citește setările de la mașină” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~15:10): „Da, pornește (Recommended)” la „Ia setările de
+la mașină” (ADR 0295, alegerea 6, a), cu condițiile: proba întâi, pe emulatorul GRBL; doar citirea `$$`; pornirea nu crește;
+manualul în ambele limbi. **Started:** 16.12, 17:16. **Completed:** 16.12, 17:50.
+
+- Probele întâi (unitare pe emulatorul GRBL, una din browser cu mașina simulată), văzute căzând; apoi citirea în sesiunea
+  senderului (`citesteSetari`, doar `$$`), motivul și citirea în învelișul ferestrei Mașina, butonul în Setări › Mașina mea.
+- Setările ajung la înveliș prin semnalul deja în pornire: pornirea are aceiași octeți ca pe `main` (368 064 B); totalul +0,6 kB.
+- Eticheta e „Citește setările de la mașină”: în captura Setărilor, „Ia” se citea „la”.
+
