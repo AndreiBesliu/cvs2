@@ -17,6 +17,7 @@ import type { Contur } from '../../src/geom/contur.ts';
 import type { Document, FormaDoc, Nod, Piesa, VarfDoc } from '../../src/model/document.ts';
 import { chenarElement } from '../../src/model/forme.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { elementeFoaie } from '../../src/model/lume.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie, type RezultatTaiere } from '../../src/model/taiere.ts';

@@ -12,9 +12,17 @@ import { ARANJAMENT_MODERN, type Aranjament } from './aranjament.ts';
 const INCARCA: { readonly [I in IdAranjament]?: () => Promise<Aranjament> } = {
   modern: () => Promise.resolve(ARANJAMENT_MODERN),
   atelier: () => import('./atelier.ts').then((m) => m.ARANJAMENT_ATELIER),
+  clasic: () => import('./clasic.ts').then((m) => m.ARANJAMENT_CLASIC),
 };
 
+/** Aranjamentele pe care build-ul le are: o alegere ținută a unuia dintre ele se încarcă la pornire. */
 export const ARANJAMENTE_DISPONIBILE: readonly IdAranjament[] = IDURI_ARANJAMENT.filter((i) => INCARCA[i] !== undefined);
+
+/**
+ * Cele pe care le oferă fereastra Aspectul. Clasicul e în build din felia 28.2↑-0 (scheletul), dar se oferă abia de la
+ * 28.2↑-4 (ADR 0254, întrebarea 5, a): până atunci, cine îl are ținut îl primește, iar ceilalți îl văd „în curând”.
+ */
+export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');
 
 /** Aranjamentul `id`, cu bucata lui adusă; respins pentru unul pe care build-ul nu-l are sau când bucata nu vine. */
 export function incarcaAranjament(id: IdAranjament): Promise<Aranjament> {

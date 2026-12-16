@@ -14,6 +14,7 @@ import { is } from 'valibot';
 import type { Document, VarfDoc } from '../../src/model/document.ts';
 import { MODELE_IMBINARE, type Imbinare } from '../../src/model/imbinare.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import type { FormaCale } from '../../src/model/noduri.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie, type RezultatTaiere } from '../../src/model/taiere.ts';

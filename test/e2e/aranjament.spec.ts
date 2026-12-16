@@ -83,11 +83,11 @@ test('o valoare stricată dă Insule și densitatea normală, fără erori în c
 });
 
 test('un aranjament pe care build-ul nu-l are încă: Insule, cu densitatea aleasă, iar alegerea omului rămâne ținută', async ({ page }) => {
-  await cuAlegerea(page, '{"v":1,"aranjament":"clasic","densitate":"mare"}');
+  await cuAlegerea(page, '{"v":1,"aranjament":"pasi","densitate":"mare"}');
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('CNC Vector Studio');
   expect((await atributele(page)).acum).toEqual({ aranjament: 'modern', densitate: 'mare' });
-  expect(await page.evaluate((c) => localStorage.getItem(c), CHEIE)).toBe('{"v":1,"aranjament":"clasic","densitate":"mare"}');
+  expect(await page.evaluate((c) => localStorage.getItem(c), CHEIE)).toBe('{"v":1,"aranjament":"pasi","densitate":"mare"}');
 });
 
 /** Fereastra Aspectul, deschisă din rândul ei din meniul contului. */

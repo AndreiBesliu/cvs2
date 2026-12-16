@@ -115,6 +115,24 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
      `aranjamente`.
    - **b:** abia după 28.3↑, cu tot Clasicul gata.
 
+## Implementarea (28.2↑-0)
+
+- **Locurile:** `LOCURI` (`meniuri`, `context`, `stare`, `comanda`) și câmpul opțional `locuri` al tipului `Aranjament`
+  (`src/ui/aranjament.ts`), cu titlurile fiecărui loc ca chei ale dicționarului de bază; `verificaAranjament` refuză un loc
+  necunoscut și un titlu dublat. Carcasa (`App.tsx`, `loc(l)`) randează doar locurile aranjamentului: Insulele și Atelierul
+  n-au niciunul, deci la ele nu se schimbă nimic pe pagină.
+- **Bucata de dinaintea randării:** `src/ui/clasic.ts` aduce `aranjamentClasic.ts` (datele: zonele Insulelor până la
+  28.2↑-4, plus locurile) și `clasic.css` (grila cu rândurile Clasicului, înălțimile fixe: meniurile 2 rem, contextul o țintă
+  și 8 px, starea 1,75 rem; sub 40 rem, nimic). 0,19 kB, cu plafonul ei de 1 kB în poarta mărimii
+  (`PLAFON_SCHELET_CLASIC_KB`, `scripts/build-determinist.ts`).
+- **Oferta:** `ARANJAMENTE_DISPONIBILE` (în build, deci o alegere ținută se încarcă) și `ARANJAMENTE_OFERITE` (ce arată
+  Aspectul), fără Clasic până la 28.2↑-4.
+- **Locul în pornire:** aplicarea degrupării și a regrupării a ieșit din `jurnal.ts` în `jurnalDegrupare.ts`, înregistrată în
+  jurnal de modulele care nasc astfel de comenzi (calculul acțiunilor, tăierea cu surori, panourile), ca la comenzile foilor.
+  Măsurat pe 16.12: pornirea 116,9 → 116,4 kB; cu ușa și cu Atelierul 124,2 → 123,7 / 125; cu ușa și cu Clasicul 123,4.
+- **Ce se încearcă:** încă nimic din Aspectul. Cu `{"v":1,"aranjament":"clasic","densitate":"normala"}` la cheia
+  `cncvs2.aranjament`, aplicația pornește cu scheletul: numele meniurilor (nu se deschid) și benzile goale.
+
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:

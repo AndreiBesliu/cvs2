@@ -70,6 +70,11 @@ const PLAFON_USA_KB = 8;
  * om cu Atelierul ales și cu un proiect salvat le așteaptă pe toate trei). Se numără JavaScript-ul, ca pornirea.
  */
 const PLAFON_ARANJAMENT_KB = 8;
+/**
+ * Bucata de dinaintea primei randări a Clasicului (ADR 0254 §1, felia 28.2↑-0): doar datele lui și scheletul (CSS-ul nu se
+ * numără); ce se apasă vine după prima randare. Ținta ADR-ului, cel mult 1,0 kB, e plafonul ei.
+ */
+const PLAFON_SCHELET_CLASIC_KB = 1;
 const BUCATA_ADMIN = /^assets\/PaginaAdmin-[^/]+\.js$/;
 /**
  * Testul pas cu pas al owner-ului (ADR 0072): o bucată doar online, ca `/admin` (vine doar pe instanța de test, la clicul pe
@@ -499,6 +504,8 @@ const usa = bucataNumita('usaCurenta');
 const kbUsa = kbInchidere(usa);
 const atelier = bucataNumita('atelier');
 const kbAtelier = kbInchidere(atelier);
+const clasic = bucataNumita('clasic');
+const kbClasic = kbInchidere(clasic);
 const MARCAJ_MIGRARI = 'pe care v2 îl folosește';
 if (!cod(bucataNumita('incarcare')).includes(MARCAJ_MIGRARI) || inchidere(usa).some((r) => cod(r).includes(MARCAJ_MIGRARI))) {
   console.error(`Migrările („${MARCAJ_MIGRARI}”) trebuie să fie în bucata incarcare-*.js și în afara ușii de la pornire (${inchidere(usa).join(', ')}).`);
@@ -838,11 +845,16 @@ console.log(`Mesajele modulelor la cerere (date, în precache): ${MODULE_MESAJE.
 console.log(`Dicționarul codurilor (în precache): ${LIMBI_CODURI.map((l, k) => `${l} ${(kbCoduri[k] ?? 0).toFixed(1)} kB gzip`).join(', ')} (plafon ${PLAFON_CODURI_KB} pe limbă).`);
 console.log(`Codurile imprimantelor (în precache): ${coduriImprimanta.map(({ f, l }, k) => `${f}.${l} ${(kbCoduriImprimanta[k] ?? 0).toFixed(1)} kB gzip`).join(', ')} (plafon ${PLAFON_CODURI_IMPRIMANTA_KB} pe fișier).`);
 console.log(`Cu un proiect salvat, ușa vine înaintea primei randări: +${kbUsa.toFixed(1)} kB (plafon ${PLAFON_USA_KB}; cu pornirea ${(pornire + kbUsa).toFixed(1)} / ${PLAFON_PORNIRE_KB}) (${inchidere(usa).map((r) => r.replace('assets/', '')).join(', ')}).`);
+console.log(`Cu Clasicul ales, scheletul lui vine înaintea primei randări: +${kbClasic.toFixed(2)} kB (plafon ${PLAFON_SCHELET_CLASIC_KB}; cu pornirea și ușa ${(pornire + kbUsa + kbClasic).toFixed(1)} / ${PLAFON_PORNIRE_KB}) (${inchidere(clasic).map((r) => r.replace('assets/', '')).join(', ')}).`);
 console.log(`Cu Atelierul ales, bucata lui vine înaintea primei randări: +${kbAtelier.toFixed(2)} kB (plafon ${PLAFON_ARANJAMENT_KB}; cu pornirea și ușa ${(pornire + kbUsa + kbAtelier).toFixed(1)} / ${PLAFON_PORNIRE_KB}) (${inchidere(atelier).map((r) => r.replace('assets/', '')).join(', ')}).`);
 rmSync('.tmp/build-1', { recursive: true, force: true });
 rmSync('.tmp/build-2', { recursive: true, force: true });
 if (kbUsa > PLAFON_USA_KB || pornire + kbUsa > PLAFON_PORNIRE_KB) {
   console.error(`Ușa proiectului: ${kbUsa.toFixed(1)} kB (plafon ${PLAFON_USA_KB}); pornirea cu ușa: ${(pornire + kbUsa).toFixed(1)} kB (plafon ${PLAFON_PORNIRE_KB}).`);
+  process.exit(1);
+}
+if (kbClasic > PLAFON_SCHELET_CLASIC_KB || pornire + kbUsa + kbClasic > PLAFON_PORNIRE_KB) {
+  console.error(`Scheletul Clasicului: ${kbClasic.toFixed(2)} kB (plafon ${PLAFON_SCHELET_CLASIC_KB}); pornirea cu ușa și Clasicul: ${(pornire + kbUsa + kbClasic).toFixed(1)} kB (plafon ${PLAFON_PORNIRE_KB}).`);
   process.exit(1);
 }
 if (kbAtelier > PLAFON_ARANJAMENT_KB || pornire + kbUsa + kbAtelier > PLAFON_PORNIRE_KB) {

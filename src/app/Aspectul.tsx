@@ -15,7 +15,7 @@ import { t } from '../i18n/t.ts';
 import {
   alegereaDeAcum, CHEIE_ARANJAMENT, IDURI_ARANJAMENT, scrieAlegerea, TEME, type Alegere, type Densitate, type IdAranjament, type Tema,
 } from '../ui/alegereAranjament.ts';
-import { ARANJAMENTE_DISPONIBILE } from '../ui/incarcaAranjament.ts';
+import { ARANJAMENTE_OFERITE } from '../ui/incarcaAranjament.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import './aspect.css';
 
@@ -88,7 +88,7 @@ export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }:
   useEscapeFereastra(renunta);
   const densitate = (mare: boolean): Densitate => (mare ? 'mare' : 'normala');
   const eticheta = (id: IdAranjament): string => {
-    if (!ARANJAMENTE_DISPONIBILE.includes(id)) return t('aspect.in-curand');
+    if (!ARANJAMENTE_OFERITE.includes(id)) return t('aspect.in-curand');
     return id === 'modern' ? t('aspect.implicit') : '';
   };
   return (
@@ -99,7 +99,7 @@ export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }:
         <div className="aspect-aranjamente" role="radiogroup" aria-labelledby="aspect-aranjamentul">
           <h3 id="aspect-aranjamentul">{t('aspect.aranjamentul')}</h3>
           {IDURI_ARANJAMENT.map((id) => {
-            const poate = ARANJAMENTE_DISPONIBILE.includes(id);
+            const poate = ARANJAMENTE_OFERITE.includes(id);
             const e = eticheta(id);
             return (
               <label key={id} className="aspect-card" data-aspect={id}>

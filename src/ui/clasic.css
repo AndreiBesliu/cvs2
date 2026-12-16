@@ -1,0 +1,74 @@
+/*
+ * Clasicul (ADR 0254 §1, felia 28.2↑-0): scheletul, adus înaintea primei randări cu bucata Clasicului. Dă grilei aplicației
+ * rândurile Clasicului (bara de meniuri sub meniul global, bara de context sub bara de sus, bara de stare deasupra rândului
+ * de jos) și le fixează înălțimea: conținutul lor, venit după prima randare, nu le mai schimbă mărimea, deci nici zona
+ * liberă, nici foaia potrivită în ea nu sar.
+ *
+ * Regulile încep cu `:root`, ca la Atelier, ca să treacă peste cele ale Insulelor oricare ar fi ordinea foilor de stil. Sub
+ * 40 rem (telefonul), Clasicul e Insulele (ADR 0250 §7, schimbat pe 18.11): locurile lui nu se arată.
+ */
+.loc-clasic {
+  display: none;
+}
+
+@media (min-width: 40.0625rem) {
+  :root .aplicatie[data-aranjament='clasic'] {
+    grid-template:
+      'meniu meniu meniu' auto
+      'meniuri meniuri meniuri' auto
+      'sus sus sus' auto
+      'context context context' auto
+      'stanga centru dreapta' minmax(0, 1fr)
+      'stare stare stare' auto
+      'jos jos jos' auto / auto minmax(0, 1fr) auto;
+  }
+
+  /* Rândurile Clasicului sunt benzi pline, lipite de margini, ca meniul global: ale aplicației, nu plutesc peste pânză. */
+  :root .aplicatie[data-aranjament='clasic'] > .loc-clasic {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0 calc(-1 * var(--sp-3));
+    padding: 0 var(--sp-3);
+    overflow: hidden;
+    background: var(--s-panou);
+    color: var(--t);
+    pointer-events: auto;
+  }
+
+  /* Bara de meniuri: cât un rând de text cu ținta lui; meniul global e chiar deasupra, deci fără spațiu între ele. */
+  :root .aplicatie[data-aranjament='clasic'] > [data-loc='meniuri'] {
+    grid-area: meniuri;
+    height: 2rem;
+    margin-top: calc(-1 * var(--sp-3));
+    border-bottom: 1px solid var(--l-margine);
+  }
+
+  /* Bara de context: câmpurile uneltei alese (lățimea, înălțimea, rotirea), cât o țintă și marginile ei. */
+  :root .aplicatie[data-aranjament='clasic'] > [data-loc='context'] {
+    grid-area: context;
+    height: calc(var(--tinta) + 8px);
+    border-block: 1px solid var(--l-margine);
+  }
+
+  /* Bara de stare: o linie de text, cu comutatoarele mici. */
+  :root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] {
+    grid-area: stare;
+    height: 1.75rem;
+    border-top: 1px solid var(--l-margine);
+    font-size: 0.8125rem;
+  }
+
+  /* Titlurile de dinaintea conținutului: doar text, cu locul unui buton de meniu, ca venirea meniurilor să nu le mute. */
+  :root .aplicatie[data-aranjament='clasic'] .loc-clasic > .titlu-loc {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 var(--sp-2);
+    white-space: nowrap;
+  }
+}

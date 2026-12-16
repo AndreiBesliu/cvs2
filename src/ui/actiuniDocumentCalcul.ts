@@ -13,6 +13,7 @@ import type { RezultatPlacuta } from '../text/placute.ts';
 import { cutieElement } from '../model/forme.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
 import { executa, type Comanda, type Degrupata, type Istoric } from '../model/jurnal.ts';
+import '../model/jurnalDegrupare.ts';
 import { cuRangulPiesei } from '../model/ordine.ts';
 import { operatiiPentruRol, type Rol } from '../model/rol.ts';
 import { operatiiPentruRolPersonal, rolNumerotat, type RolPersonal } from '../model/rolPersonal.ts';

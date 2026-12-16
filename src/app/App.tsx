@@ -19,7 +19,7 @@ import { actiuneInCurs, creeazaRegistru, ruleaza, stare, toate, type RezultatAct
 import { ACTIUNI_DOCUMENT, cuImagineaNoua, incarcaAlegerea, sculaFoii, type ContextDocument } from '../ui/actiuniDocument.ts';
 import {
   ARANJAMENT_MODERN, cheieIntrare, CIPURI_GLOBALE, COMUTA_PANOU, DESCHIDE_FEREASTRA, PANOURI,
-  type Aranjament, type IdCip, type IdControl, type IdFereastra, type IdPanou, type IdZona, type Intrare, type Unealta,
+  type Aranjament, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
@@ -1810,6 +1810,18 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const deschise = (d: 'stanga' | 'dreapta'): boolean => aranjament.docuri[d].some((p) => panouri[p]);
   /** Proiectarea e acoperită de altă fereastră: rămâne montată, dar inertă (nici Tab, nici clicul nu ajung la ea). */
   const acoperita = fereastra !== 'proiectare';
+  /**
+   * Locul `l` al Clasicului (ADR 0254 §1), doar dacă aranjamentul îl are: gol, cu titlurile lui; mărimea vine din CSS-ul
+   * aranjamentului, conținutul din bucata de după randare. Cu Proiectarea acoperită, ce ține de desen rămâne inert.
+   */
+  const loc = (l: IdLoc): ReactNode => {
+    const titluri = aranjament.locuri?.[l];
+    return titluri && (
+      <div className="loc-clasic" id={`loc-${l}`} data-loc={l} inert={l !== 'meniuri' && acoperita}>
+        {titluri.map((k) => <span key={k} className="titlu-loc">{t(k)}</span>)}
+      </div>
+    );
+  };
 
   return (
     <>
@@ -1830,6 +1842,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           {/* Rândul benzii vestirilor imprimantei (3.6s, ADR 0194 §A), umplut de fereastra ei: gol, nu ocupă nimic. */}
           <div id="loc-anunt-imprimanta" className="loc-anunt-imprimanta" />
         </header>
+        {loc('meniuri')}
         <div className="sus" inert={acoperita}>
           <div className="insula bara" role="toolbar" aria-label={t('bara.actiuni')} data-f6="sus">
             {grupuri('sus')}
@@ -1838,6 +1851,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           <div className="insula extensie" id="loc-extensie" data-f6="extensie" />
           {aranjament.zone.unelte.length > 0 && <div className="insula unelte" data-f6="unelte">{grupuri('unelte')}</div>}
         </div>
+        {loc('context')}
         {/* Fereastra de fișiere a importului: în afara barelor, ca importul să meargă din orice aranjament (și din paletă). */}
         <input ref={fisierImport} type="file" accept=".svg,image/svg+xml,.dxf,image/vnd.dxf,application/dxf,.pdf,application/pdf,.ai,.eps,application/postscript,.wmf,.png,.jpg,.jpeg,.jfif,.webp,.gif,.bmp,.tif,.tiff,.stl,model/stl,.obj,model/obj,.3mf,model/3mf,.3ds,image/x-3ds,.wrl,.wrz,model/vrml" multiple hidden data-camp="fisier-svg"
           onChange={(e) => { alesFisier(e.target.files); e.target.value = ''; }} />
@@ -1978,6 +1992,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         <section className="fereastra-extensie" id="loc-spatiu-extensie" aria-label={extensie?.nume} data-f6="fereastra"
           hidden={fereastra !== FEREASTRA_EXTENSIE || extensie === null} />
         {/* Locul rândului tastelor (ADR 0240 §E.25), umplut de `Editare` cât unealta aleasă are taste. */}
+        {loc('stare')}
         <footer className="jos" data-f6="jos">{grupuri('jos')}<div className="loc-taste" id="loc-taste" /></footer>
       </div>
       {paleta && (

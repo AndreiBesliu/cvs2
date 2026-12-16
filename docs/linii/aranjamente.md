@@ -6,7 +6,7 @@ _CNCVS2, ADR 0250/0251: patru aranjamente la alegere; 28.1↑a–c unite în mai
 
 Linia aranjamentelor din [sesiunea principală](principala.md) (ADR 0250, feliile 28.1↑–28.7↑, etapa 28 „Cele două interfețe”).
 
-**STAREA, 16.12 seara: ADR 0254 acceptat („Da, 1a–5a (Recomandat)”); în lucru 28.2↑-0 (scheletul și locul în pornire), apoi 28.2↑-1 (clipboardul).** **Înainte, 16.12: ADR 0254 propus (Clasicul: feliile 28.2↑-0…6 și 28.3↑, pornirea, clipboardul), la „Întâi propunerea” al owner-ului.** **STAREA, 15.12: 28.1↑s–u unite (unirea 249); zoomul din Insule rămâne neocolit („Lasă neocolit”, owner-ul, 15.12).** **Până atunci, 14.12: 28.1↑u GATA pe `wip/28.1e-zoom` (insula zoomului din Insule, rândul 28.5↑; răspunsul owner-ului „Da la
+**STAREA, 16.12 seara: ADR 0254 acceptat („Da, 1a–5a (Recomandat)”); 28.2↑-0 gata pe ramură (scheletul Clasicului, 0,19 kB; degruparea ieșită din jurnal: pornirea 116,9 → 116,4 kB), la porți; urmează 28.2↑-1 (clipboardul).** **Înainte, 16.12: ADR 0254 propus (Clasicul: feliile 28.2↑-0…6 și 28.3↑, pornirea, clipboardul), la „Întâi propunerea” al owner-ului.** **STAREA, 15.12: 28.1↑s–u unite (unirea 249); zoomul din Insule rămâne neocolit („Lasă neocolit”, owner-ul, 15.12).** **Până atunci, 14.12: 28.1↑u GATA pe `wip/28.1e-zoom` (insula zoomului din Insule, rândul 28.5↑; răspunsul owner-ului „Da la
 amândouă”). 28.1↑o–t GATA, la porți. Linia n-are altă felie pornită; Clasicul rămâne la owner.**
 - **Capcane văzute în 28.1↑u:** un buton nou pe planșă poate sta peste locul în care o probă dă clic (Măsoară, lângă colțul
   foii); ocolirea lui de către foaie schimbă scara primei vederi, iar probele care pornesc o tragere la câțiva mm de foaie

@@ -22663,3 +22663,18 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 - `21.C-l3.py`: P01 cu ancoră nouă.
 
 **Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.
+
+## 2026-12-16 — Felia 28.2↑-0: Clasicul, scheletul și locul în pornire (Model: Claude Opus 5.5)
+
+**Prompt:** răspunsul owner-ului la ADR 0254, „Da, 1a–5a (Recomandat)”, adus de sesiunea principală: ADR-ul acceptat, apoi
+28.2↑-0 (scheletul ≤ 1 kB, cu o bucată mutată la cerere ca pornirea să nu crească), apoi 28.2↑-1.
+**Started:** 16.12, 17:25.
+
+- **ADR 0254 acceptat** (commit doar de documente).
+- **Locurile Clasicului:** `LOCURI` și `locuri` în `Aranjament`; carcasa randează bara de meniuri (cu numele celor șapte
+  meniuri), bara de context și bara de stare doar pentru Clasic; `clasic.css`, înaintea primei randări, le dă înălțimea.
+- **Oferta:** `ARANJAMENTE_OFERITE` (Aspectul), fără Clasic până la 28.2↑-4; o alegere ținută se încarcă.
+- **Locul în pornire:** degruparea a ieșit din `jurnal.ts` (`jurnalDegrupare.ts`): pornirea 116,9 → 116,4 kB, cu ușa și cu
+  Atelierul 124,2 → 123,7 / 125; scheletul Clasicului 0,19 kB, cu plafonul lui de 1 kB în poartă.
+- **Proba întâi:** `aranjamentClasic.test.ts`, `clasic.schelet.spec.ts`; 15 probe ale tăierii primesc importul degrupării.
+- **Otrăvurile:** `28.2-0.py`.
