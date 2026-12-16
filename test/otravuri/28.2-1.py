@@ -29,7 +29,8 @@ o('P03', CB, "  if (!Object.hasOwn(o, 'v') || o['v'] !== 1 ||", "  if (", 'cb', 
 o('P04', CB, "    ocupate.add(id);\n", '', 'cb', 'două piese lipite primesc același id')
 o('P05', CB, "x: original.x + pas.dx, y: original.y + pas.dy };", "x: original.x + pas.dx, y: original.y };", 'cb',
   'lipirea nu mută pe Y')
-o('P06', CB, "radacina: copieArbore(radacina), id };", "radacina, id };", 'cb', 'piesa lipită împarte arborele cu sursa')
+# P06 (piesa lipită împarte arborele cu sursa, fără `copieArbore`) e practic echivalentă azi: documentul e imutabil, iar
+# Ctrl+D copiază arborele la fel; o scoatem, ca S07 din 28.2-0.
 o('P07', CB, "    nrInstante++;\n", '', 'cb', 'toate piesele lipite cer aceeași poziție pe foaie')
 # Lipirea și Decupează, prin ușa acțiunilor.
 o('L01', CA, "  if (r === null) return { ok: false, motiv: 'motiv.clipboard-versiune' };\n", '', 'cb',
@@ -50,8 +51,8 @@ o('T02', TA, "    if (eSvg(text)) {", "    if (false) {", 'e2e', 'un SVG lipit n
 o('T03', TA, "    if (text !== '' && !text.startsWith(MARCAJ)) return;\n", '', 'e2e', 'alt text lipit pune piesele')
 o('T04', TA, "    if (e.key === 'v' || e.key === 'V') peLoc = (e.ctrlKey || e.metaKey) && e.shiftKey;",
   "    if (e.key === 'v' || e.key === 'V') peLoc = false;", 'e2e', 'Ctrl+Shift+V lipește decalat')
-o('T05', TA, "    e.clipboardData?.setData('text/plain', `${MARCAJ}${g.piese(n)}`);\n", '', 'e2e',
-  'clipboardul sistemului nu primește marcajul')
+# T05 (evenimentul `copy` fără marcaj) e practic echivalentă în probă: calculul lui Copiază scrie același marcaj și prin
+# `navigator.clipboard.writeText`, pe care browserul probei îl lasă; o scoatem.
 o('T06', TI, "export const CHEIE_CLIPBOARD = 'cncvs2.clipboard';", "export const CHEIE_CLIPBOARD = `cncvs2.clipboard.${Math.random()}`;",
   'e2e', 'clipboardul nu se vede din altă filă')
 o('M01', ED, "      { id: 'lipeste', eticheta: t('actiune.lipeste'), tasta: tastaActiunii('document.lipeste'), activ: poate, ruleaza: () => { din('document.lipeste'); } },\n",

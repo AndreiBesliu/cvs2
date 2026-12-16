@@ -62,6 +62,9 @@ test('un SVG lipit din alt program deschide Importă cu el; alt text nu face nim
     dt.setData('text/plain', t);
     document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, text);
+  // Cu piese în clipboardul aplicației, un text străin tot nu le lipește: e al altui program.
+  await page.locator('[data-actiune="import.svg"]').focus();
+  await page.keyboard.press('Control+c');
   await lipeste('o listă de cumpărături');
   await expect(page.locator('#import-titlu')).toHaveCount(0);
   await expect(randuri(page)).toHaveCount(1);

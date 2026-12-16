@@ -114,6 +114,12 @@ test('Decupează: ține piesele și le șterge, într-un singur pas de anulare; 
   assert.equal(anuleaza(ctx.h()).doc.foi[0]?.instante.length, inainte.foi[0]?.instante.length);
   assert.equal(jsonCanonic(anuleaza(ctx.h()).doc.piese), jsonCanonic(inainte.piese));
   assert.ok(plicDin(depozit.get(CHEIE_CLIPBOARD) ?? null));
+  // Cu două piese, tot un singur pas: un Ctrl+Z le întoarce pe amândouă.
+  const doua = context(['e1', 'e2']);
+  assert.deepEqual(ruleaza(R, 'document.decupeaza', doua), { ok: true });
+  assert.deepEqual(doua.h().doc.foi[0]?.instante.length, 0);
+  const intors = anuleaza(doua.h()).doc;
+  assert.equal(jsonCanonic({ foi: intors.foi, piese: intors.piese }), jsonCanonic({ foi: inainte.foi, piese: inainte.piese }));
   const citit = context(['e1'], true);
   assert.deepEqual(stare(R, 'document.decupeaza', citit), { ok: false, motiv: 'motiv.doar-citire' });
   assert.deepEqual(stare(R, 'document.lipeste', citit), { ok: false, motiv: 'motiv.doar-citire' });
