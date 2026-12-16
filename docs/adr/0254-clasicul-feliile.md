@@ -1,7 +1,10 @@
 # ADR 0254 — Clasicul: feliile, locul în pornire și clipboardul
 
-**Starea:** propus pe 16.12.2026. Owner-ul a cerut întâi propunerea pentru Clasic, cu răspunsul „Întâi propunerea
-(Recommended)”, transmis de sesiunea principală. Până la răspunsurile de mai jos nu se scrie niciun cod.
+**Starea:** acceptat pe 16.12.2026. Owner-ul a cerut întâi propunerea pentru Clasic („Întâi propunerea
+(Recommended)”), apoi a răspuns la cele cinci întrebări: **„Da, 1a–5a (Recomandat)”**, transmis de sesiunea principală.
+Rămâne decizia de mai jos, cu varianta a la fiecare întrebare: scheletul ≤ 1 kB înainte și restul după prima randare;
+clipboardul între filele aplicației, cu Ctrl+V dintr-un alt program prin fereastra Importă; instanța copiată devine o
+piesă independentă; docuri fixe, cu file; Clasicul apare în Aspectul de la 28.2↑-4.
 **Continuă:** ADR 0250 (rândurile 28.2↑ și 28.3↑, ideile acceptate pe 13.11) și ADR 0251 (linia de comandă).
 **Schimbă:** nimic acceptat. Estimarea Clasicului din ADR 0250 („~15 kB, cu linia de comandă”) crește, fiindcă ideile din
 13.11 i-au adăugat panouri și dialoguri. **Documentul:** neschimbat (clipboardul nu e o schemă a documentului; vezi §3).
@@ -28,7 +31,7 @@ registrului (de exemplu alinierea, oglindirea, booleanul, offsetul, verificarea,
 72 de acțiuni. Un meniu se face din registru (ADR 0250, regula „nimic nu ocolește ușa unică a acțiunilor”), deci acțiunile
 lipsă intră întâi în registru.
 
-## Decizia propusă
+## Decizia
 
 ### 1. Pornirea: un schelet mic înainte, restul după prima randare
 
