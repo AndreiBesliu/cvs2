@@ -22571,6 +22571,18 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
 
 **Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-16 — Linia exportului: 28.9↑b-2, Setări › Mașina mea pusă la loc (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~06:40): „Ridic la 1 400 kB” și, pentru Setări › Mașina
+mea, „Secțiunea întreagă”. **Started:** 16.12, 07:19. **Completed:** 16.12, 07:45.
+
+- Probele lui 28.9↑b aplicate întâi peste `main` (`0abfa33f`), văzute căzând (2 unitare, 6 din browser); apoi codul și
+  textele, cu semnul din 28.9↑c păstrat și nota care trimite din nou la Setări.
+- Lista posturilor din Setări se ia din contracte: cu lista copiată, bundlerul despărțea contractele de depozit în două bucăți
+  noi (+35 B gzip în pornire); din contracte, rămâne `numeFisier`, +16 B. Spus sesiunii principale înaintea raportului.
+- `main` `908ece2e` (plafonul 1 400 kB) adus în ramură (`325d7edd`): pornirea +19 B gzip (116 605 față de 116 586), totalul
+  +0,7 kB (1 198,3 / 1 400); sesiunea principală a primit cei +19 B, fără grupul din `vite.config.ts`.
+
 
 ## 2026-12-16 — Linia cotelor: 10.4↑z-15, Ctrl+D duce cotele piesei (Model: Claude Opus 5.5, cloud)
 

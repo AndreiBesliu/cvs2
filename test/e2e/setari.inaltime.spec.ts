@@ -9,7 +9,7 @@ import { deschideMeniulContului } from './ajutor-panza.ts';
  */
 test.use({ locale: 'ro-RO' });
 
-const SECTIUNI = ['cote', 'panza', 'bara', 'banca'] as const;
+const SECTIUNI = ['cote', 'panza', 'bara', 'masina', 'banca'] as const;
 const dialog = (page: Page) => page.getByTestId('dialog-setari');
 const cutie = (page: Page) => dialog(page).locator('.dialog-cutie');
 
