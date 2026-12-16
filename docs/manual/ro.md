@@ -1679,7 +1679,7 @@ fereastra **Setări**, secțiunea **Cotele**: din ⚙ al barei uneltei, din meni
 
 Fereastra **Setări** (`Ctrl+,`; și din meniul contului, „Setări…”, din **Caută o comandă** și din ⚙ al uneltei Cote) ține
 setările aplicației, nu ale unui proiect: fiecare schimbare se aplică pe loc și se ține în acest browser. Secțiunile stau în
-stânga: **Cotele**, **Pânza**, **Bara**, **Banca de burghie** și **Mandrina și motorul**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
+stânga: **Cotele**, **Pânza**, **Bara**, **Mașina mea**, **Banca de burghie** și **Mandrina și motorul**. În **Pânza**, **Previzualizarea vie la scalare și rotire** (pornită implicit): cât tragi de
 un mâner al uneltei Transformare, forma se desenează cum ar ieși, iar cotele legate de ea își arată măsura; oprită, se vede
 doar conturul cutiei, iar forma și cotele se schimbă la eliberare (de folosit pe desene foarte mari, dacă pânza se mișcă
 greu). În **Cotele**, sus stă **cota de probă**, desenată cu setările de acum; fiecare grup are **Înapoi la
@@ -1694,6 +1694,13 @@ listă (albastru, turcoaz, verde, galben, portocaliu, roșu, roz, violet, gri) s
 arată. **Tăria culorilor** (discretă, normală, puternică) schimbă cât de tare e fundalul, la toate deodată. Cu bifa oprită,
 bara rămâne fără fundaluri, iar alegerile se păstrează pentru când o pornești la loc. **Înapoi la implicit** pune culorile
 de la început. Culorile se țin în acest browser.
+
+În **Mașina mea** stau alegerile exportului care sunt ale mașinii tale, aceleași ca în fereastra exportului (vezi [Mașina
+mea](#export)): **Postul**, **Unitățile**, **Originea XY0**, **Z0**, **Z-ul sigur**, ce face mașina **La final** (cu X și Y
+pentru un punct), **Supracursa** cu bifa ei și **Setările $$ ale controlerului**, lipite. O schimbare de aici o vede fereastra
+exportului la deschiderea următoare, iar una din fereastră se vede aici. **Înapoi la implicit** pune valorile de pornire (GRBL
+1.1, mm, colțul stânga-jos, Z0 sus, Z sigur 5 mm, fără parcare și fără supracursă). Schimbarea frezei se alege doar în fereastra
+exportului (depinde de post și de frezele programului) și se ține și ea.
 
 În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
 piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile
@@ -2474,7 +2481,8 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
 
 **Mașina mea.** Ce ține de mașină și de felul în care lucrezi la ea se ține în browser, pentru toate proiectele: postul,
 unitățile, schimbarea frezei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și setările `$$` lipite.
-Fereastra pornește cu ultimele tale alegeri, și după ce închizi aplicația; o notă din „Mașina și fișierul” o spune. Se ține doar o valoare bună: cât un câmp e greșit
+Fereastra pornește cu ultimele tale alegeri, și după ce închizi aplicația; o notă din „Mașina și fișierul” o spune, iar
+valorile le găsești și în [Setări › Mașina mea](#setari). Se ține doar o valoare bună: cât un câmp e greșit
 (un Z sigur gol, o supracursă de 3 mm), rămâne ultima lui valoare bună. Nimic nu pleacă pe server și nimic nu intră în
 proiect: pe alt calculator sau în alt browser, fereastra pornește cu valorile implicite. Programul, pentru aceleași valori,
 are aceiași octeți; verifică totuși originea, Z0 și postul înainte de fiecare export, fiindcă acum nu mai pornesc din colțul

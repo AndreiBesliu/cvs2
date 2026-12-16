@@ -13,6 +13,7 @@ import { ORIGINI, type OrigineXY } from '../ir/montaj.ts';
 import { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
 import { parcareBuna, zSigurBun } from '../cam/regimExport.ts';
 import type { StrategieScula, Unitati } from '../post/contract.ts';
+import { CONTRACTE, ID_CONTRACTE } from '../post/contracte/index.ts';
 import { citesteNumar } from '../ui/numar.ts';
 
 export const CHEIE_MASINA = 'cncvs2.masina';
@@ -43,6 +44,13 @@ export const MASINA_IMPLICITA: MasinaMea = {
   post: 'grbl-11', unitati: 'mm', strategie: null, origine: 'stanga-jos', z0: 'sus',
   aer: { zSigur: '5', parcare: 'nu', x: '0', y: '0' }, supracursa: '0', prinFoaie: true, setari: '',
 };
+
+/**
+ * Posturile, cu numele lor, pentru Setări › Mașina mea (felia 28.9↑b), din contracte, ca `POSTURI_EXPORT` (o probă le ține
+ * egale). Contractele stau oricum în aceeași bucată cu depozitul (le aduc aceleași ferestre); o listă copiată le-ar despărți
+ * în două bucăți noi, cu numele lor în pornire.
+ */
+export const POSTURI_MASINA: readonly (readonly [string, string])[] = ID_CONTRACTE.map((id) => [id, CONTRACTE[id].nume] as const);
 
 const STRATEGII: readonly StrategieScula[] = ['bariera-sender', 'fisiere-separate', 'm6-controler', 'm0-comentariu'];
 const PARCARI: readonly AerMasina['parcare'][] = ['nu', 'origine', 'punct'];
@@ -91,6 +99,9 @@ export function masinaDin(t: string | null): MasinaMea {
   const b = brut as Record<string, unknown>;
   return cuSchimbare(MASINA_IMPLICITA, Object.fromEntries(CAMPURI.filter((k) => k in b).map((k) => [k, b[k]])) as Partial<MasinaMea>);
 }
+
+/** Pură: toate câmpurile sunt cele implicite („Înapoi la implicite” e oprit). */
+export const eMasinaImplicita = (m: MasinaMea): boolean => textMasina(m) === textMasina(MASINA_IMPLICITA);
 
 /** Pură: textul de ținut, cu versiunea. */
 export const textMasina = (m: MasinaMea): string => JSON.stringify({ v: 1, ...m });

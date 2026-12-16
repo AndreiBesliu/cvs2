@@ -42,8 +42,8 @@ funcția.
 
 ## Ce face (felia 28.9↑b)
 
-**Parcată pe 15.12** (vezi „Parcarea lui 28.9↑b”, mai jos): adaugă +1,2 kB la total, peste pragul de 0,5 kB lăsat liniei de
-sesiunea principală cât totalul e la ~1 193 / 1 200 kB. Rămâne doar nota din fereastră, fără trimiterea la Setări.
+**Parcată pe 15.12, pusă la loc pe 16.12** (vezi „Parcarea lui 28.9↑b” și „Repunerea lui 28.9↑b”, mai jos): owner-ul a ridicat
+plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 
 - **Setări › Mașina mea**, secțiune nouă, înaintea băncii de burghie și a mandrinei: aceleași valori, cu marginile lor, și
   „Înapoi la implicite”. O schimbare de acolo o vede fereastra exportului la deschiderea următoare (și pe loc, dacă e
@@ -67,8 +67,8 @@ sesiunea principală cât totalul e la ~1 193 / 1 200 kB. Rămâne doar nota din
    - b: mai multe, cu nume („Mașinile mele”), alese în fereastra exportului, fiecare cu postul, `$$`-ul, mandrina și banca ei.
      Depozitul are versiunea lui, deci o listă poate veni mai târziu fără să piardă ce e ținut.
 5. **Unde se vede.**
-   - **a (aplicat):** în fereastra exportului, ca azi, și în Setări › Mașina mea (felia 28.9↑b). Până la decizia owner-ului pe
-     plafonul total, doar nota din fereastră: Setările sunt parcate (varianta b a sesiunii principale).
+   - **a (aplicat):** în fereastra exportului, ca azi, și în Setări › Mașina mea (felia 28.9↑b). Parcată pe 15.12 pentru
+     plafon, pusă la loc pe 16.12, la alegerea owner-ului („Secțiunea întreagă”, adusă de sesiunea principală).
    - b: doar în fereastră.
 6. **`$$` citit de la controler.** Senderul citește deja `$$` când e legat la mașină (ADR 0080).
    - **a (recomandat, nepornit):** „Ia setările de la mașină” în Setări › Mașina mea, ca felie a ei, la cuvântul owner-ului.
@@ -79,7 +79,8 @@ sesiunea principală cât totalul e la ~1 193 / 1 200 kB. Rămâne doar nota din
 | # | Felia | Ce aduce |
 | --- | --- | --- |
 | 28.9↑a | Depozitul și fereastra | Alegerile exportului ținute în browser, citite doar la cerere. |
-| 28.9↑b | Setări › Mașina mea | Secțiunea cu aceleași valori și „Înapoi la implicite”; nota din fereastră. Parcată, fără notă. |
+| 28.9↑b | Setări › Mașina mea | Secțiunea cu aceleași valori și „Înapoi la implicite”; nota din fereastră. Parcată pe 15.12. |
+| 28.9↑b-2 | Repunerea | 28.9↑b pusă la loc, la alegerea owner-ului, cu lista posturilor luată din contracte. |
 | 28.9↑c | Semnul în Setări | Reparația scoasă din 28.9↑b: un câmp cu margini negative (decalajul băncii) citește semnul minus. |
 
 ## Ce nu se schimbă
@@ -153,4 +154,20 @@ sesiunea principală cât totalul e la ~1 193 / 1 200 kB. Rămâne doar nota din
   pistonului) refuză semnul, ca înainte.
 - Proba: `test/e2e/banca.setari.spec.ts` (+1), scrisă întâi, căzută pe codul de dinainte. Otrăvurile `test/otravuri/28.9c.py`: 2 / 2, din prima; E09 (nota păstrată), prinsă.
 - Manualul (ro, en) spune că decalajul unui burghiu poate fi negativ. Documentul, programul și serverul, neatinse.
+
+## Repunerea lui 28.9↑b (16.12, felia 28.9↑b-2)
+
+- **Decizia:** owner-ul, la întrebarea grupată a sesiunii principale (16.12, ~06:40): plafonul total trece la 1 400 kB („Ridic
+  la 1 400 kB”, ADR 0149), iar Setări › Mașina mea vine întreagă („Secțiunea întreagă”, varianta a).
+- **Cum:** codul, textele și probele lui `b16fb663`, aplicate din nou peste `main` (`0abfa33f`); reparația semnului rămâne cea
+  din 28.9↑c. Nota din fereastră trimite din nou la Setări („…fereastra pornește data viitoare cu ele; le găsești și în
+  Setări › Mașina mea.”).
+- **Schimbat față de 28.9↑b:** lista posturilor din Setări (`POSTURI_MASINA`) se ia din contracte, nu dintr-o listă copiată.
+  Pe `main`, contractele și `numeFisier` stau în aceeași bucată cu depozitul (le aduc aceleași ferestre); cu o listă copiată,
+  Setările ating doar depozitul, iar bundlerul desparte contractele în două bucăți noi, cu numele lor în lista de preîncărcare
+  a pornirii (+35 B gzip). Din contracte, rămâne una, `numeFisier` (673 B): **+16 B gzip** în pornire (116 605 față de 116 589).
+  `POSTURI_EXPORT` direct dădea +17 B; un grup în `vite.config.ts` ar ajunge la 0, dar se strică pe tăcute la orice schimbare a
+  importurilor, deci nu.
+- **Probele:** cele din 28.9↑b, aplicate întâi și văzute căzând pe codul de dinainte (2 unitare, 6 din browser); otrăvurile
+  `test/otravuri/28.9b.py`, cu U02 mutată pe lista din contracte.
 

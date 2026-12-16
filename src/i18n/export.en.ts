@@ -491,7 +491,7 @@ export const enExport = {
   'export.rampa.lungime.titlu': 'The distance in plan over which one pass descends. On a loop shorter than twice this length, the ramp is cut to half the loop.',
   'export.adancime': 'Depth (mm)',
   'export.pas': 'Step down (mm)',
-  'export.masina-mea.nota': 'The post, units, tool change, origin, Z0, safe Z, parking, overtravel and $$ settings are kept for all projects, in this browser: the window starts with them next time.',
+  'export.masina-mea.nota': 'The post, units, tool change, origin, Z0, safe Z, parking, overtravel and $$ settings are kept for all projects, in this browser: the window starts with them next time; you also find them in Settings › My machine.',
   'export.regim': 'On bits without their own values: spindle 18,000 rpm with a 3 s wait, feed 1,000 mm/min, plunge 300 mm/min. Inside profiles are cut first.',
   'export.regim.turatie': 'Spindle speed (rpm)',
   'export.regim.turatie.titlu': 'How fast the bit spins, in revolutions per minute: a whole number. Empty: {n} rpm, as on any bit without its own values. A mounted bit (one T) has a single spindle speed.',
