@@ -18,7 +18,7 @@ o('I01', J, "const masoara = fin.length === 0 || f.operatie.tip === 'finisare';"
   'măsurat și pe degroșare, deși finisarea o taie: lemnul spus e al degroșării ridicate')
 o('I02', J, "const masoara = fin.length === 0 || f.operatie.tip === 'finisare';", 'const masoara = false;', 'u',
   'nimic măsurat: lemnul de pe inel nu se spune')
-o('I03', J, '                if (altele.some((k) => distantaLaContur({ x, y }, k) < celula)) continue;\n', '', 'u',
+o('I03', J, '                if (alteleDisc.some((k) => distantaLaContur({ x, y }, k) < celula)) continue;\n', '', 'u',
   'fără marginea de o celulă: piciorul peretelui de pe conturul insulei se spune ca lemn peste model')
 o('I04', J, 'urechi: urechiT', 'urechi: []', 'u', 'fără urechile tăieturii: suprafața comparată cu ea însăși, nimic de spus')
 o('I05', R, 'celelalte = obst.filter((_, k) => !scoase.has(k));', 'celelalte: ObstacolRelief[] = [];', 'u',

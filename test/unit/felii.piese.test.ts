@@ -267,7 +267,7 @@ test('relieful scalat cu 2: Z-ul nu se scalează (vârful ~8, nu 16), deci felia
   }
 });
 
-test('o urmă cu gol (un inel): conturul de afară pe exterior, cu urechi; golul pe dinăuntru, fără urechi; amândouă prin foaie', async () => {
+test('o urmă cu gol (un inel): conturul de afară pe exterior, cu urechi; golul pe dinăuntru, cu urechi la locuri alese (câte încap: aici niciuna); amândouă prin foaie', async () => {
   // Un inel între razele 4 și 8, înalt de 5, pe 40 × 40 de celule de 0,5 mm (în rest, fără model).
   const N = 40, v = new Float64Array(N * N).fill(NaN);
   for (let j = 0; j < N; j++) {
@@ -299,7 +299,11 @@ test('o urmă cu gol (un inel): conturul de afară pe exterior, cu urechi; golul
     const t: number = r.felii[k]!.grosime;
     assert.deepEqual([ext.adancime, int.adancime], [t, t]);
     judecaUrechile(ext.urechi, t, cai.filter((e) => ext.noduri.includes(e.id)));
-    assert.equal(int.urechi, null);
+    // Golul primește și el urechi la locuri alese (ADR 0394, întrebarea 8, b; felia 21.C↑l), câte încap pe drumul frezei: golul de
+    // rază ~4, cu Ø6, are drumul de rază ~1 (~6,3 mm), sub cei W / 0,9 = 8,89 ai unei urechi de 8, deci niciuna.
+    const ui = int.urechi as { mod: string; latime: number; grosime: number; locuri: Record<string, unknown[]> } | null;
+    assert.ok(ui && ui.mod === 'alese' && ui.latime === 8 && ui.grosime === Math.min(2, t / 2), JSON.stringify(ui));
+    assert.deepEqual(Object.values(ui.locuri).map((l) => l.length), [0]);
     // Golul e conturul mai mic (raza ~4), afară, cel mare (raza ~8).
     const raza = (id: string): number => {
       const e = cai.find((c) => c.id === id)!, vf = (e.forma as { varfuri: { p: { x: number; y: number } }[] }).varfuri;

@@ -22596,6 +22596,23 @@ mea, „Secțiunea întreagă”. **Started:** 16.12, 07:19. **Completed:** 16.1
 
 **Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
 
+## 2026-12-16 — Linia 3D: urechi pe orice gol al feliei (21.C↑l) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** răspunsul owner-ului la ADR 0394, întrebarea 8, în întrebarea grupată din 16.12: „Urechi pe orice gol”.
+**Started:** 16.12, 07:35, pe `wip/3d`.
+
+- `urechiGol` și `inDreptul` (`src/cam/feliiPiese.ts`): fiecare gol al feliei primește urechi la locuri alese, în dreptul
+  urechilor insulelor din el (normala insulei mediată pe lățimea urechii, până la gol; „punctul cel mai apropiat” devia cu 2,7°
+  pe conturul în trepte), altfel la distanțe egale pe drumul dinăuntru; regula spațierii a lucrării.
+- Ocrotirea urechilor golului (`src/cam/job.ts`): discul și culoarul prin gol (`lungimeCuloar` cu `dinauntru`,
+  `src/cam/culoarFelie.ts`), tăiat la insulele din gol (21.C↑j); fără avertismentul „foaia întreagă” pentru un gol.
+- Probele întâi: `felii.desprinse.test.ts` (cu judecata independentă a simulatorului din oracole: lemnul de la fund, umplut
+  din marginea foii, ajunge la cupolă, și cu grosimea inelului), `felii.urechi.test.ts` (pe hârtie, alinierea, umărul pe
+  piesă), `culoarFelie.test.ts`; probele 21.C↑h–j pe programul fără urechile golului (amprentele neschimbate);
+  `felii.piese.test.ts` la regula nouă. Otrăvurile `21.C-l.py`; K05 din `21.C-k.py` a ieșit.
+
+**Completed:** 16.12, cu porțile în CI; recenzia independentă și proba owner-ului în aer rămân.
+
 ## 2026-12-16 — Sesiunea principală: plafonul total 1 400 kB (ADR 0149) (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** răspunsul owner-ului la întrebarea grupată despre plafon, „Ridic la 1 400 kB (Recomandat)”. **Started:** 16.12,
@@ -22605,3 +22622,44 @@ mea, „Secțiunea întreagă”. **Started:** 16.12, 07:19. **Completed:** 16.1
   `scripts/build-determinist.ts`, cu rândul lui în comentariu; rândul din indexul ADR. Pornirea rămâne 125 kB.
 
 **Completed:** 16.12, ~08:50, cu porțile în CI pe `6db5d1d3` (completul 49725693770, verde).
+
+## 2026-12-16 — Linia 3D: reparațiile recenziei lui 21.C↑l (21.C↑l-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia independentă a lui 21.C↑l, făcută de un recenzent separat (decizia owner-ului: „daca se atinge limita
+continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita contului API). **Started:** 16.12, 09:40, pe
+`wip/3d`.
+
+- `src/cam/job.ts`: la o ureche a golului, cilindrul și măsura văd și insulele de dincolo de inelul care ține golul
+  (`insuleDinAfaraInelului`, `alteleDisc`); culoarul rămâne în gol.
+- `src/cam/feliiPiese.ts`: golul în care freza nu încape, fără urechi (și fără insule); cel mult `PLAFON.urechi` pe gol.
+- Probele întâi, în `felii.urechi.test.ts`: vecinul de dincolo de inel, golul strâmt, plafonul, golurile în goluri.
+- Otrăvurile: `21.C-l2.py` nou; ancorele din `21.C-f.py`, `21.C-h3.py`, `21.C-i.py`, `21.C-j.py`, aduse la zi.
+
+**Completed:** 16.12, ~10:40; porțile în CI, apoi o a doua recenzie, pe reparații.
+
+## 2026-12-16 — Linia 3D: reparațiile celei de-a doua recenzii (21.C↑l-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** a doua recenzie independentă (un recenzent separat), pe 21.C↑l-2. **Started:** 16.12, 10:45, pe `wip/3d`.
+
+- `src/cam/insuleUrechi.ts`: `faraDubluri` (câte un contur pe element și geometrie), folosit în regula inelului; un contur cu
+  geometria golului nu poate fi inelul. `src/cam/job.ts`: `contururiPiesei` fără dubluri (și pentru urechile de afară).
+- Probele întâi: în `insuleUrechi.test.ts`, profilele dublate și profilul exterior pe gol; în `felii.urechi.test.ts`, puntea
+  urechilor golului în gol, rama dublată, profilul dublat pe inelul cupolei.
+- Otrăvurile `21.C-l3.py`.
+
+**Completed:** 16.12, ~11:40; porțile în CI, apoi recenzia reparațiilor.
+
+
+## 2026-12-16 — Linia 3D: reparațiile celei de-a treia recenzii (21.C↑l-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** a treia recenzie independentă (un recenzent separat), pe 21.C↑l-3. **Started:** 16.12, 11:55, pe `wip/3d`.
+
+- `test/unit/insuleUrechi.test.ts`: profilul exterior pus pe gol vine înaintea golului (altfel `faraDubluri` îl scotea înaintea
+  pazei, iar otrava P03 scăpa); văzută căzând cu P03.
+- `src/cam/insuleUrechi.ts`: cheia conturului ținută pe contur (`WeakMap`), dublurile căutate pe element. Măsurat pe o grilă de
+  144 de inele cu gol și insulă: 0,41 s (21.C↑l-2: 0,28 s; 21.C↑l-3: 9,4 s). Programul, neschimbat.
+- Textele despre inelul dublat îndreptate (ADR 0394, `docs/linii/3d.md`, fișa, titlul și comentariul probei, descrierea lui
+  P02): la urechile de afară, vechiul defect era doar avertismentul. Constatările 4 și 5, mai vechi, scrise ca limite știute.
+- `21.C-l3.py`: P01 cu ancoră nouă.
+
+**Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.

@@ -23,6 +23,7 @@ import { planBanca, type GauraBanca } from './bancaPlan.ts';
 import { traseuBanca } from './bancaTraseu.ts';
 import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
+import { faraDubluri, insuleDinAfaraInelului } from './insuleUrechi.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
@@ -950,16 +951,18 @@ export function programDinDocument(
     // Doar urechile la locuri alese se ocrotesc (ADR 0394, întrebarea 7, a): cu „egale” sau „unde ține”, degroșarea și finisarea
     // coboară lemnul din jurul conturului la piele, deci urechile rămân cât ea. Spus o dată pe tăietură (recenzia lotului, 6).
     for (const [i, t] of taieturi.entries()) {
-      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi || puncteAlese(t)) continue;
+      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || (t.latura !== 'exterior' && t.latura !== 'interior') || !t.urechi || puncteAlese(t)) continue;
       if (urechiNeocrotite.has(i)) continue;
       urechiNeocrotite.add(i);
       avertismente.push(`${t.idLume}: pe o felie, degroșarea și finisarea ocolesc doar urechile „alese pe desen”; cu alte locuri, urechile rămân cât pielea de la fund`);
     }
     // Insulele feliei (felia 21.C↑h): contururile profilelor ale piesei din aceeași instanță, exterioarele și golurile, citite
     // par-impar. Culoarul unei urechi nu intră în celelalte insule; ale ei sunt conturul ei exterior și golurile dinăuntrul lui.
-    const contururiPiesei = taieturi.flatMap((t, i) => (
+    // Câte un contur pe element și geometrie (recenzia lui 21.C↑l-2, constatarea 1): două profile pe același contur, citite
+    // par-impar, i-ar întoarce regiunea.
+    const contururiPiesei = faraDubluri(taieturi.flatMap((t, i) => (
       t.instanta === f.instanta && t.piesa === f.piesa && t.tip === 'profil' && (t.latura === 'exterior' || t.latura === 'interior') && !esteCaleDeschisa(t.forma)
-        ? [{ i, c: conturDe(t) }] : []));
+        ? [{ i, id: t.idLume, c: conturDe(t) }] : [])));
     // Cât ține freza sus în jurul unui culoar (recenzia reparațiilor lotului, 15.12, constatarea 5): raza celei mai mari freze a
     // finisărilor de pe aceeași piesă (felia 21.C↑h-4), sau a degroșărilor, dacă piesa n-are finisare; aceeași bandă pentru
     // toate, ca degroșarea și finisarea să aibă același culoar. Finisarea vine după degroșare și pornește de la fața plăcii, deci
@@ -975,14 +978,26 @@ export function programDinDocument(
     const celula = Math.max(0, ...f.reliefuri.map((r) => r.forma.celula * Math.sqrt(Math.abs(r.matrice.a * r.matrice.d - r.matrice.b * r.matrice.c))));
     let ureche = 0;
     for (const [i, t] of taieturi.entries()) {
-      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
+      // Și urechile golurilor (ADR 0394, întrebarea 8, b; felia 21.C↑l): culoarul lor merge prin gol, spre interiorul lui.
+      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || (t.latura !== 'exterior' && t.latura !== 'interior') || !t.urechi) continue;
       const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];
       if (!pts || bucle.length === 0) continue;
       const raza = t.urechi.latime / 2 + t.scula.diametru / 2 + MARJA_URECHE_FELIE, z = -(grosime - t.urechi.grosime);
       const L = Math.hypot(foaie.stoc.latime, foaie.stoc.inaltime);
       const proprie = conturDe(t), golurile = (x: Contur): boolean => { const p0 = x.varfuri[0]?.p; return p0 !== undefined && inRegiune(p0, [proprie]); };
-      // Contururile aceluiași element nu sunt altă insulă, oricâte profile ar avea (recenzia reparațiilor, constatarea 3).
-      const altele = contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))).map((x) => x.c);
+      // Contururile aceluiași element nu sunt altă insulă, oricâte profile ar avea (recenzia reparațiilor, constatarea 3). La un gol,
+      // celelalte insule sunt doar cele din el: insula urechii e tot ce e în afara lui (`lungimeCuloar`, `dinauntru`).
+      const golul = t.latura === 'interior';
+      const altele = golul
+        ? contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && golurile(x.c)).map((x) => x.c)
+        : contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))).map((x) => x.c);
+      // Discul urechii unui gol trece de peretele golului cu raza lui: pe un perete subțire ajunge dincolo de insula urechii, pe o
+      // insulă vecină (recenzia lui 21.C↑l, constatarea 1). Pentru cilindru (21.C↑j) și pentru măsură (21.C↑i), insula urechii e
+      // conturul de afară care ține golul, cu golurile lui directe, ca la urechile de afară; celelalte insule sunt tot restul (cele
+      // din goluri și cele de dincolo). Culoarul rămâne în gol (`altele`, `dinauntru`).
+      const alteleDisc = golul
+        ? insuleDinAfaraInelului(contururiPiesei.map((x) => ({ id: taieturi[x.i]!.idLume, latura: taieturi[x.i]!.latura as 'exterior' | 'interior', c: x.c })), t.idLume, proprie)
+        : altele;
       // Urechile tăieturii acesteia, în lista obstacolelor: lemnul lor se măsoară față de suprafața fără ele (felia 21.C↑i).
       const primul = out.length, aleT: IntrebareUrechi[] = [];
       for (const q of pts) {
@@ -993,8 +1008,9 @@ export function programDinDocument(
         }
         if (!c) continue;
         const dx = c.x - q.x, dy = c.y - q.y, d = Math.hypot(dx, dy);
-        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda }) : 0;
-        if (d > 1e-9 && l < L && !culoareOprite.has(i)) {
+        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda, dinauntru: golul }) : 0;
+        // Culoarul unui gol se oprește mereu (la peretele opus sau la o insulă din gol): nimic de spus.
+        if (d > 1e-9 && l < L && !golul && !culoareOprite.has(i)) {
           // Culoarul oprit lângă altă insulă sau într-o fantă a piesei (constatarea 4): lemnul urechii nu ajunge la foaia întreagă.
           culoareOprite.add(i);
           avertismente.push(`${t.idLume}: pe o felie, culoarul unei urechi se oprește înainte de foaia întreagă (lângă altă insulă sau într-o fantă a piesei), deci urechea ține piesa de o fâșie înconjurată de pielea de la fund`);
@@ -1002,7 +1018,7 @@ export function programDinDocument(
         const ob: ObstacolRelief = l > 0 ? { x: c.x, y: c.y, x2: c.x + (dx / d) * l, y2: c.y + (dy / d) * l, raza, z } : { x: c.x, y: c.y, raza, z };
         // Cilindrul care intră pe altă insulă e tăiat la golul dintre ele (felia 21.C↑j, varianta b a lui 21.C↑i): pe insulă,
         // degroșarea și finisarea lucrează ca fără urechi, afară de fâșia de lângă partea din gol.
-        const taiat = altele.length > 0 ? urecheTaiata(ob, altele) : null;
+        const taiat = alteleDisc.length > 0 ? urecheTaiata(ob, alteleDisc) : null;
         out.push(taiat ? { ...ob, taiat } : ob);
         // Discul urechii (cu culoarul) poate ajunge pe altă insulă (felia 21.C↑i): freza lucrează sub vârful lui până la raza ei,
         // iar urma ei încă o rază, deci punctele insulei la cel mult raza + 2 · banda de segment se măsoară.
@@ -1010,23 +1026,23 @@ export function programDinDocument(
         // chiar dacă sunt două tăieturi. Insula numită e cea a conturului celui mai apropiat de ureche (marginea atinsă). Se
         // judecă doar punctele la cel puțin o celulă a reliefului înăuntrul insulei: pe margine, conturul (din celule) și
         // relieful nu cad exact unul peste altul, iar acolo lemnul e la piciorul peretelui, nu peste model.
-        if (masoara && altele.length > 0) {
+        if (masoara && alteleDisc.length > 0) {
           const ax = c.x, ay = c.y, bx = l > 0 ? c.x + (dx / d) * l : c.x, by = l > 0 ? c.y + (dy / d) * l : c.y, ajunge = raza + 2 * banda;
           const x0 = Math.min(ax, bx) - ajunge, x1 = Math.max(ax, bx) + ajunge, y0 = Math.min(ay, by) - ajunge, y1 = Math.max(ay, by) + ajunge;
           // Contururile departe de toată zona (cutiile nu se ating) nu schimbă nimic: fără ele, nimic de măsurat.
-          if (altele.some((k) => { const b = cutieContur(k); return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1; })) {
+          if (alteleDisc.some((k) => { const b = cutieContur(k); return b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1; })) {
             const xs: number[] = [], ys: number[] = [];
             for (let y = Math.ceil(y0 / PAS_MASURA_URECHI) * PAS_MASURA_URECHI; y <= y1; y += PAS_MASURA_URECHI) {
               for (let x = Math.ceil(x0 / PAS_MASURA_URECHI) * PAS_MASURA_URECHI; x <= x1; x += PAS_MASURA_URECHI) {
-                if (distLaSegment(x, y, ax, ay, bx, by) > ajunge || !inRegiune({ x, y }, altele)) continue;
-                if (altele.some((k) => distantaLaContur({ x, y }, k) < celula)) continue;
+                if (distLaSegment(x, y, ax, ay, bx, by) > ajunge || !inRegiune({ x, y }, alteleDisc)) continue;
+                if (alteleDisc.some((k) => distantaLaContur({ x, y }, k) < celula)) continue;
                 xs.push(x); ys.push(y);
               }
             }
             if (xs.length > 0) {
               let insula = '', dMin = Infinity;
               for (const x of contururiPiesei) {
-                if (!altele.includes(x.c)) continue;
+                if (!alteleDisc.includes(x.c)) continue;
                 const dx2 = distantaLaContur(c, x.c);
                 if (dx2 < dMin) { dMin = dx2; insula = taieturi[x.i]!.idLume; }
               }

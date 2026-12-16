@@ -29,16 +29,24 @@ const distantaLaCutie = (p: Punct, k: Cutie): number =>
  * sau sub cea de la ureche (o fantă mai îngustă decât 2 · (raza + banda) + pas, din care discul nu iese): pe tot culoarul
  * dinaintea ieșirii, discul nu intră în insula urechii mai adânc decât discul urechii. Între brațe paralele distanța rămâne
  * aceeași, deci culoarul iese pe gura fantei.
+ *
+ * Pe un gol (`dinauntru`, ADR 0394, întrebarea 8, b; felia 21.C↑l), insula urechii e tot ce e în afara conturului `proprie`
+ * (golul): culoarul pleacă de pe peretele golului spre interiorul lui și se oprește înainte ca discul să ajungă la peretele opus
+ * sau la o insulă din gol (`altele`); dacă c nu e în gol, 0.
  */
 export function lungimeCuloar(
-  c: Punct, u: Punct, raza: number, proprie: Contur, altele: readonly Contur[], L: number, o: { readonly banda?: number; readonly pas?: number } = {},
+  c: Punct, u: Punct, raza: number, proprie: Contur, altele: readonly Contur[], L: number,
+  o: { readonly banda?: number; readonly pas?: number; readonly dinauntru?: boolean } = {},
 ): number {
   const pas = o.pas ?? 0.25, prag = raza + (o.banda ?? 0) + pas / 2, cp = cutieContur(proprie), ca = altele.map(cutieContur);
   let aX0 = Infinity, aY0 = Infinity, aX1 = -Infinity, aY1 = -Infinity;
   for (const k of ca) { aX0 = Math.min(aX0, k.minX); aY0 = Math.min(aY0, k.minY); aX1 = Math.max(aX1, k.maxX); aY1 = Math.max(aY1, k.maxY); }
   const cutieAltele: Cutie = { minX: aX0, minY: aY0, maxX: aX1, maxY: aY1 };
   const minX = Math.min(cp.minX, aX0), minY = Math.min(cp.minY, aY0), maxX = Math.max(cp.maxX, aX1), maxY = Math.max(cp.maxY, aY1);
+  // Insula urechii: dinăuntrul conturului ei; la un gol (`dinauntru`, felia 21.C↑l), tot ce e în afara lui, deci culoarul
+  // merge prin gol și se oprește înaintea peretelui opus.
   const laProprie = (p: Punct): number => {
+    if (o.dinauntru) return inRegiune(p, [proprie]) ? distantaLaContur(p, proprie) : 0;
     if (distantaLaCutie(p, cp) >= prag) return Infinity;
     return inRegiune(p, [proprie]) ? 0 : distantaLaContur(p, proprie);
   };
@@ -49,6 +57,7 @@ export function lungimeCuloar(
     for (const [j, k] of ca.entries()) if (distantaLaCutie(p, k) < prag) d = Math.min(d, distantaLaContur(p, altele[j]!));
     return d;
   };
+  if (o.dinauntru && !inRegiune(c, [proprie])) return 0;
   let iesit = false, d0 = Infinity, dMax = -Infinity;
   for (let t = 0; ; t += pas) {
     const l = Math.min(t, L), p = { x: c.x + u.x * l, y: c.y + u.y * l };

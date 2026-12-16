@@ -126,3 +126,33 @@ test('urechea înăuntrul altei insule (departe de marginile ei): culoarul are 0
   const A = patrat(0, 0, 20, 20), B = patrat(-100, -100, 200, 200);
   assert.equal(lungimeCuloar({ x: 23, y: 10 }, { x: 1, y: 0 }, 7.5, A, [B], 300), 0);
 });
+
+// Urechile golurilor (ADR 0394, întrebarea 8, b; felia 21.C↑l): culoarul pleacă de pe peretele golului spre interiorul lui
+// (`dinauntru`): „insula urechii” e tot ce e în afara golului, deci culoarul se oprește înainte ca discul lui să ajungă la
+// peretele opus al golului sau la o insulă din gol.
+test('gol fără insule (dinăuntru): culoarul se oprește înainte de peretele opus, nu trece în piesă', () => {
+  // Golul [0, 40]², urechea la (3, 20), spre +x: discul de 7,5 ar atinge peretele x = 40 la 40 − 7,5 − 3 = 29,5 de c.
+  const G = patrat(0, 0, 40, 40);
+  const l = lungimeCuloar({ x: 3, y: 20 }, { x: 1, y: 0 }, 7.5, G, [], 300, { dinauntru: true });
+  assert.ok(l <= 29.5 - 0.125 + 1e-9 && l >= 29.5 - 0.125 - 0.25 - 1e-9, `${l}`);
+});
+
+test('gol cu o insulă în cale (dinăuntru): culoarul se oprește cu discul la cel puțin raza de ea', () => {
+  // Insula [20, 25] × [15, 25]: discul o atinge la 20 − 7,5 − 3 = 9,5 de c.
+  const G = patrat(0, 0, 40, 40), B = patrat(20, 15, 25, 25);
+  const l = lungimeCuloar({ x: 3, y: 20 }, { x: 1, y: 0 }, 7.5, G, [B], 300, { dinauntru: true });
+  assert.ok(l <= 9.5 - 0.125 + 1e-9 && l >= 9.5 - 0.125 - 0.25 - 1e-9, `${l}`);
+});
+
+test('gol îngust (dinăuntru): discul nu iese de lângă perete, iar culoarul nu trece prin peretele opus', () => {
+  // Golul [0, 12] × [0, 40] e mai îngust decât 2 · (7,5 + 0,125): discul nu iese niciodată de lângă pereți; culoarul se oprește
+  // când discul se apropie de peretele opus mai mult decât de cel de plecare.
+  const G = patrat(0, 0, 12, 40);
+  const l = lungimeCuloar({ x: 3, y: 20 }, { x: 1, y: 0 }, 7.5, G, [], 300, { dinauntru: true });
+  assert.ok(l <= 6 + 1e-9, `${l}`);
+});
+
+test('gol (dinăuntru), cu urechea în afara lui: culoarul are 0 (nu pleacă prin piesă)', () => {
+  const G = patrat(0, 0, 40, 40);
+  assert.equal(lungimeCuloar({ x: -3, y: 20 }, { x: 1, y: 0 }, 7.5, G, [], 300, { dinauntru: true }), 0);
+});

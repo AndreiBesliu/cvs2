@@ -25,8 +25,8 @@ o('K03', D, '    if (lemn > 0 && !legata) desprinse.push(idx);', '    if (lemn >
   'doar prima parte se judecă: cupola, a doua, nu mai e spusă')
 o('K04', D, '          if (v === LEGAT) { legata = true; break; }', '          if (v !== TAIAT) { legata = true; break; }', 'd',
   'orice lemn rămas e „legat”: lemnul din golul tăiat ține cupola, deci nimic desprins')
-o('K05', F, "        urechi: g.latura === 'exterior'", "        urechi: g.latura === 'exterior' || g.latura === 'interior'", 'd',
-  'golul inelului cu urechi (o reparație posibilă, nu cea de azi): lemnul din gol ține de inel, cupola nu mai cade')
+# K05 (golul inelului cu urechi) a ieșit pe 16.12: reparația pe care o simula a devenit regula (felia 21.C↑l, întrebarea 8, b),
+# iar martorul probei (`faraUrechiPeGol`) scoate urechile golului. Otrava inversă e L01 din `21.C-l.py`.
 o('K06', P, '      x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) / 2,', '      x: k.minX, y: k.minY,', 'd',
   'locul spus al părții e colțul cutiei, nu mijlocul ei')
 
