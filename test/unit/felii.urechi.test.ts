@@ -871,10 +871,12 @@ test('21.C↑l-2: discul unei urechi a golului care trece de peretele inelului p
   punteaInGol(o);
 });
 
-test('21.C↑l-3: un profil dublat pe conturul de afară al inelului nu schimbă culoarele urechilor cupolei', async () => {
+test('21.C↑l-3: un profil dublat pe conturul de afară al inelului nu schimbă tăietura și nici avertismentele urechilor cupolei', async () => {
   // Recenzia lui 21.C↑l-2, constatarea 1, partea veche: la urechile de afară, „celelalte insule” numărau de două ori conturul cu
-  // două profile, deci inelul de la 22 ieșea „gol”, iar culoarele cupolei treceau peste el. Pe inel, de la gol până la 30 (înaintea
-  // conturului de afară, tăiat acum de două ori), suprafața e aceeași cu și fără profilul dublat.
+  // două profile, deci inelul de la 22 ieșea „gol”. Culoarul se oprește pe distanța la contururi, deci programul ieșea același
+  // (recenzia lui 21.C↑l-3, constatarea 2); se schimba avertismentul: „4 urechi … 1,51 mm” în loc de „2 urechi … 0,04 mm”. Pe
+  // inel, de la gol până la 30 (înaintea conturului de afară, tăiat de două ori), suprafața rămâne aceeași, iar avertismentele, la
+  // fel.
   const a = await cupolaCuInel(22), b = await cupolaCuInel(22, plata(6), 40, false, undefined, false, true);
   let n = 0;
   for (let x = a.X - 30; x <= a.X + 30; x += 0.5) {

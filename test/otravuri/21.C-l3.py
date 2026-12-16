@@ -14,11 +14,11 @@ M = 'src/cam/insuleUrechi.ts'
 
 o('P00', M, 'export function faraDubluri<', 'const NEFOLOSIT_P = 1;\nexport function faraDubluri<', 'i',
   'martorul (trebuie să scape)')
-o('P01', M, '  return l.filter((x) => { const k = `${x.id}|${cheie(x.c)}`; if (vazute.has(k)) return false; vazute.add(k); return true; });',
-  '  return [...l];', 'i',
+o('P01', M, '    if (ale.has(k)) return false;', '    if (ale.has(k) && false) return false;', 'i',
   'contururile cu două profile numărate de două ori în regula inelului: regiunea se întoarce')
 o('P02', J, '    const contururiPiesei = faraDubluri(taieturi.flatMap(', '    const contururiPiesei = (taieturi.flatMap(', 'u',
-  'contururile piesei cu dubluri: la urechile de afară, un inel cu două profile iese „gol”, iar culoarele trec peste el')
+  'contururile piesei cu dubluri: la urechile de afară, un inel cu două profile se numără de două ori, iar avertismentul urechilor '
+  'spune lemn care nu rămâne (programul iese același; recenzia lui 21.C↑l-3, constatarea 2)')
 o('P03', M, '  const tin = ext.filter((x) => cheie(x.c) !== cheieGol && inauntru(gol, x.c));',
   '  const tin = ext.filter((x) => inauntru(gol, x.c));', 'i',
   'un profil exterior pus chiar pe gol luat drept inelul')

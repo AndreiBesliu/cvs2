@@ -141,7 +141,8 @@ copiate.
 | 21.C↑k | Proba pieselor desprinse pe felie (11.3↑c; linia 3D): golul unei insule se taie prin foaie pe dinăuntru, fără urechi, deci tot ce e în el cade, cu tot cu cupola; exportul o spune, la orice rază a inelului; doar proba, programul neschimbat; gata pe 15.12 |
 | 21.C↑l | Urechi pe orice gol (întrebarea 8, b; linia 3D): golul primește urechi la locuri alese, în dreptul urechilor insulelor din el, altfel la distanțe egale; degroșarea și finisarea le ocolesc, cu culoarul prin gol; mișcă mașina; gata pe 16.12, recenzia (un recenzent separat) a găsit două lucruri importante, reparate în 21.C↑l-2 |
 | 21.C↑l-2 | Reparațiile recenziei lui 21.C↑l: la o ureche a golului, insula ei e inelul care ține golul, deci cilindrul și măsura văd și insulele de dincolo de inel; 12 otrăvuri vechi fără ancoră, aduse la zi; golul strâmt fără urechi; cel mult `PLAFON.urechi` pe gol; proba golurilor în goluri; mișcă mașina; gata pe 16.12; a doua recenzie a găsit încă un lucru important, reparat în 21.C↑l-3 |
-| 21.C↑l-3 | Reparațiile recenziei lui 21.C↑l-2: un contur cu mai multe profile se numără o dată (altfel regiunea celorlalte insule se întorcea, iar urechea golului ieșea tăiată în gol; la urechile de afară, culoarele treceau peste un inel cu două profile); un profil exterior pus chiar pe gol nu e inelul; puntea urechii golului probată în gol; mișcă mașina; gata pe 16.12 |
+| 21.C↑l-3 | Reparațiile recenziei lui 21.C↑l-2: un contur cu mai multe profile se numără o dată (altfel regiunea celorlalte insule se întorcea, iar urechea golului ieșea tăiată în gol; la urechile de afară, un inel cu două profile dădea doar un avertisment fals); un profil exterior pus chiar pe gol nu e inelul; puntea urechii golului probată în gol; mișcă mașina; gata pe 16.12 |
+| 21.C↑l-4 | Reparațiile recenziei lui 21.C↑l-3: proba profilului exterior pus pe gol îl pune înaintea golului (altfel `faraDubluri` îl scotea înaintea pazei, iar otrava scăpa); cheia conturului ținută pe contur (144 de goluri: 0,4 s în loc de 9,4 s); textele despre inelul dublat îndreptate; profilul exterior și interior pe același contur și un alt element cu geometria golului, limite știute; programul, neschimbat; gata pe 16.12 |
 
 ### Implementarea
 
@@ -572,7 +573,8 @@ copiate.
     cu două profile (două tăieturi, același contur). Cu o ramă dublată în jurul inelului, regiunea se întorcea: golul și inelul
     ieșeau insule, iar insula din gol și vecinul, goluri, deci urechea golului era tăiată chiar în gol (măsurat de recenzent:
     puntea de 2 mm scădea la 1 mm). Slăbiciunea era veche la urechile de afară (o ramă sau un inel dublat dădeau avertismente
-    fără sens și culoare peste el); 21.C↑l-2 o adusese și la urechile golului. Acum fiecare contur se numără o dată pe element și
+    fără sens; programul ieșea același, măsurat de a treia recenzie); 21.C↑l-2 o adusese și la urechile golului, unde schimba
+    tăietura. Acum fiecare contur se numără o dată pe element și
     geometrie (`faraDubluri`, `src/cam/insuleUrechi.ts`), la construcția lui `contururiPiesei` (`src/cam/job.ts`) și în regula
     inelului.
   - **Profilul exterior pus pe gol (constatarea 2).** Condiția scoasă în 21.C↑l-2 nu era de prisos: un profil exterior pe chiar
@@ -583,7 +585,24 @@ copiate.
     pielea de fără ele), ce ar prinde o ocrotire pusă pe dos.
   - **Probele, întâi** (roșii pe codul dinainte): pe hârtie, o ramă și o insulă cu două profile, un profil exterior pe gol; în
     program, rama dublată (puntea −6,94 pe codul dinainte, la vârful urechii acum) și un profil dublat pe inelul cupolei
-    (suprafața inelului aceeași cu și fără el). Otrăvurile `21.C-l3.py`.
+    (aceleași avertismente cu și fără el; pe codul dinainte, „4 urechi … 1,51 mm” în loc de „2 urechi … 0,04 mm”). Otrăvurile
+    `21.C-l3.py`, în 21.C↑l-4.
+- **21.C↑l-4** (16.12, linia 3D). Reparațiile celei de-a treia recenzii (un recenzent separat), pe 21.C↑l-3. Programul nu se
+  schimbă.
+  - **Proba care nu atingea paza (constatarea 1, importantă).** Pe hârtie, profilul exterior pus pe gol venea după gol, deci
+    `faraDubluri` îl scotea (cheia nu ține latura) înaintea pazei, iar otrava care scoate paza scăpa. Acum vine întâi, ca în
+    ordinea de mână a tăierii, singura în care paza contează: fără ea, golul ieșea insulă, iar urechea golului, tăiată în gol.
+  - **Inelul dublat (constatarea 2).** Pe cupola cu un profil dublat pe inel, programul iese octet cu octet același înainte și
+    după 21.C↑l-3 (măsurat de recenzent); se schimba doar avertismentul urechilor de afară. Proba cere tăietura și avertismentele
+    neschimbate de profilul dublat, iar textele care spuneau că „culoarele treceau peste inel” sunt îndreptate (culoarul se
+    oprește pe distanța la contururi, care nu ține de paritate).
+  - **Viteza (constatarea 3).** Cheia unui contur (`JSON.stringify` pe vârfuri) se scria din nou pentru toate contururile piesei,
+    la fiecare gol cu urechi, de două ori pe calcul. Acum se ține pe contur (`WeakMap`), iar dublurile se caută pe element: pe o
+    grilă de 144 de inele cu gol și insulă, 0,41 s (21.C↑l-2: 0,28 s; 21.C↑l-3: 9,4 s).
+  - **Limite știute (constatările 4 și 5, mai vechi decât felia).** Un element cu un profil exterior și unul interior pe același
+    contur ține doar profilul care vine întâi în ordinea tăierii: dacă e cel interior, insula lui nu e ocrotită, deci rămâne lemn
+    pe ea, nespus (înainte, în ambele ordini). Un alt element exterior, cu exact geometria golului, întoarce regiunea. Amândouă
+    cer contururi suprapuse puse de mână; direcția e cea sigură (lemn în plus, nu tăiat în piesă).
 
 ## Întrebările (cu recomandarea în față)
 

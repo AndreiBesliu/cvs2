@@ -86,10 +86,12 @@ test('21.C↑l-3: o ramă cu două profile (același element, același contur) s
 
 test('21.C↑l-3: un profil exterior pus chiar pe gol nu e inelul care îl ține', () => {
   // Recenzia lui 21.C↑l-2, constatarea 2: același contur ca golul A (al aceluiași element), cu latura „exterior”. Vârful 0 al
-  // pătratului e colțul din stânga-jos, pe care `inRegiune` îl dă înăuntru: fără paza lui, H ar fi chiar golul.
+  // pătratului e colțul din stânga-jos, pe care `inRegiune` îl dă înăuntru: fără paza lui, H ar fi chiar golul. Profilul
+  // exterior vine întâi (ordinea de mână a tăierii): pus după gol, `faraDubluri` îl scoate înaintea pazei, iar proba n-o mai
+  // atinge (recenzia lui 21.C↑l-3, constatarea 1).
   const H = ext('H', patrat(0, 0, 100, 100)), A = gol('A', patrat(10, 10, 40, 40)), Ax = ext('A', patrat(10, 10, 40, 40));
   const I = ext('I', patrat(20, 20, 30, 30)), O = ext('O', patrat(110, 110, 130, 130));
-  const l = insuleDinAfaraInelului([H, A, Ax, I, O], 'A', A.c);
+  const l = insuleDinAfaraInelului([H, Ax, A, I, O], 'A', A.c);
   assert.equal(pe(l, 15, 15), false, 'golul A');
   assert.equal(pe(l, 5, 5), false, 'inelul');
   assert.equal(pe(l, 25, 25), true, 'insula din gol');

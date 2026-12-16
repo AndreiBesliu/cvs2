@@ -217,6 +217,10 @@
       "ro": "**Catalogul de freze în „Frezele mele”** (fără mașină; ADR 0302 §1, „Implementarea (16.A↑h-3)”; ramura `wip/16.A-freze`, în sesiunea cloud a liniei frezelor, a treia felie din ADR 0302, în ordinea acceptată). Catalogul nostru, 69 de freze, din tabelul ADR-ului, pentru felurile de azi: plate Ø1–Ø19,05, de planare Ø19,05–Ø50,8, V-urile obișnuite (30°–150°), gravarea (10°–60°, vârful 0,1–0,5); mărimile în țoli cu nota lor; valorile de pornire din diametru (turația, avansul din tăișuri și așchia pe dinte, plonjarea o treime, pasul), „de verificat pe material”; scris din tabel, în bucata ferestrei (mai mic decât un JSON). „Pune în frezele mele” (una, un grup, tot ce vezi), într-o singură scriere: aceeași geometrie nu intră de două ori, numele liber, primul T liber, plafonul; funcția de punere stă fără datele catalogului (`dinCatalog.ts`), ca panoul Tăierea să nu le aducă. În fereastră, „Catalogul (69)”, strâns la început, sub bibliotecă; căutarea și filtrul aleg și din el; fișa unei freze din catalog, cu „E deja în frezele mele.”; manualul. Probele (întâi): unitare noi 7, în Edge 1; otrăvuri 23 / 23. Pornirea neschimbată, totalul +1,5 kB (822,6 / 900). Nimic pe server; documentul nu se schimbă.",
       "en": "**The bits catalogue in “My bits”** (no machine; ADR 0302 §1, “Implementation (16.A↑h-3)”; branch `wip/16.A-freze`, in the bits line’s cloud session, the third slice of ADR 0302, in the accepted order). Our own catalogue, 69 bits, from the ADR’s table, for today’s kinds: flat Ø1–Ø19.05, surfacing Ø19.05–Ø50.8, the common V bits (30°–150°), engraving (10°–60°, tip 0.1–0.5); the inch sizes with their note; starting values from the diameter (spindle speed, feed from flutes and chip load, plunge one third, step-down), “to check on your material”; written from the table, in the window’s chunk (smaller than a JSON). “Add to my bits” (one, a group, everything shown), in a single write: the same geometry does not go in twice, a free name, the first free T, the cap; the adding function lives without the catalogue data (`dinCatalog.ts`), so the Cutting panel does not bring it. In the window, “Catalogue (69)”, folded at first, below the library; the search and the filter pick from it too; a catalogue bit’s details, with “Already in my bits.”; the manual. Tests (first): 7 new unit tests, 1 in Edge; poisons 23 / 23. Startup unchanged, total +1.5 kB (822.6 / 900). Nothing on the server; the document does not change."
     },
+    "05e941e1c439a445": {
+      "ro": "Reparațiile celei de-a treia recenzii",
+      "en": "Fixes from the third review"
+    },
     "05fad3a74f8b47cf": {
       "ro": "Raportorul din client",
       "en": "The client reporter"
@@ -3989,6 +3993,10 @@
       "ro": "un repo fără ramuri moarte",
       "en": "a repository without dead branches"
     },
+    "782dd4d022255028": {
+      "ro": "**Reparațiile celei de-a treia recenzii** (ADR 0394, „Implementarea”, 21.C↑l-4; linia 3D; programul neschimbat): proba profilului exterior pus pe gol îl pune înaintea golului (otrava P03 scăpa); cheia conturului ținută pe contur (144 de goluri: 0,41 s în loc de 9,4 s); textele despre inelul dublat îndreptate; două limite știute, scrise în ADR. Otrăvurile `21.C-l2.py` și `21.C-l3.py`.",
+      "en": "**Fixes from the third review** (ADR 0394, “Implementation”, 21.C↑l-4; 3D line; the program is unchanged): the test of an exterior profile on the gap now puts it before the gap (poison P03 escaped); the contour key is kept on the contour (144 gaps: 0.41 s instead of 9.4 s); the texts about the doubled ring are corrected; two known limits, written in the ADR. The poisons `21.C-l2.py` and `21.C-l3.py`."
+    },
     "7839828207952d4a": {
       "ro": "Cotele de atelier",
       "en": "Workshop dimensions"
@@ -4380,10 +4388,6 @@
     "837e5ee55429ed79": {
       "ro": "Rolul de tăiere din panou și traseul la zi, adus din etapa 5",
       "en": "The cutting role in the panel and the up-to-date toolpath, brought forward from stage 5"
-    },
-    "83949672bb2a8cbe": {
-      "ro": "**Reparațiile celei de-a doua recenzii** (ADR 0394, „Implementarea”, 21.C↑l-3; **mișcă mașina**; linia 3D; recenzia, de un recenzent separat): un contur cu mai multe profile se numără o dată (`faraDubluri`), altfel regiunea celorlalte insule se întorcea (urechea golului tăiată în gol, puntea de 2 mm la 1 mm; la urechile de afară, culoarele peste un inel dublat); un profil exterior pus chiar pe gol nu e inelul; puntea urechilor golului probată în gol. Probele întâi, roșii pe codul dinainte. Otrăvurile `21.C-l3.py`.",
-      "en": "**The fixes from the second review** (ADR 0394, “Implementation”, 21.C↑l-3; **moves the machine**; 3D line; the review done by a separate reviewer): a contour with several profiles is counted once (`faraDubluri`), otherwise the region of the other islands was inverted (the tab of a hole cut inside the hole, the 2 mm bridge down to 1 mm; for the outer tabs, the corridors over a doubled ring); an outer profile put right on a hole is not the ring; the bridge of the hole tabs tested in the hole. The tests first, red on the code before. The poisons `21.C-l3.py`."
     },
     "83edac4913407194": {
       "ro": "Documentația live: manualul utilizatorului",
@@ -5196,6 +5200,10 @@
     "9c02e5b9cde4051f": {
       "ro": "Offsetul trece de segmentele foarte scurte, aproape coliniare",
       "en": "The offset gets past very short, nearly collinear segments"
+    },
+    "9c1618c224cbabf0": {
+      "ro": "**Reparațiile celei de-a doua recenzii** (ADR 0394, „Implementarea”, 21.C↑l-3; **mișcă mașina**; linia 3D; recenzia, de un recenzent separat): un contur cu mai multe profile se numără o dată (`faraDubluri`), altfel regiunea celorlalte insule se întorcea (urechea golului tăiată în gol, puntea de 2 mm la 1 mm; la urechile de afară, un avertisment fals pentru un inel dublat); un profil exterior pus chiar pe gol nu e inelul; puntea urechilor golului probată în gol. Probele întâi, roșii pe codul dinainte. Otrăvurile `21.C-l3.py`.",
+      "en": "**The fixes from the second review** (ADR 0394, “Implementation”, 21.C↑l-3; **moves the machine**; 3D line; the review done by a separate reviewer): a contour with several profiles is counted once (`faraDubluri`), otherwise the region of the other islands was inverted (the tab of a hole cut inside the hole, the 2 mm bridge down to 1 mm; for the outer tabs, a false warning for a doubled ring); an outer profile put right on a hole is not the ring; the bridge of the hole tabs tested in the hole. The tests first, red on the code before. The poisons `21.C-l3.py`."
     },
     "9c3bf9eb00f8f5b8": {
       "ro": "**Aldinul și cursivul sintetic, aduse din etapa 7** (fără mașină; ADR 0123; worktree-ul `wip/7.5-text`, la cererea owner-ului: „vreau sa deschidem worktrees pentru urmatoarele etape”, „porneste worktrees”). În panoul textului, bifele **Aldin** (îngroșarea pe fiecare parte, propusă 3 % din înălțime) și **Cursiv** (înclinarea, propusă 12°), pentru orice font. Cursivul înclină fiecare literă față de linia ei de bază, exact. Aldinul așază literele la înălțimea miezului, h − 2d, le îngroașă cu d prin fațada offsetului (`offsetFigura`, nouă: o figură par-impar, în ambele sensuri, prin `Shape` din cavalier, cu ieșirea verificată și fără bucăți pierdute) și le mută cu (d, d): H de 20 mm rămâne de 20 mm, avansul crește cu 2d, colțurile de afară se rotunjesc. Literele îngroșate se țin în memorie (fără ea, offsetul costa 0,4–0,5 s pe 70 de litere, la fiecare tastă). Blocul ține `aldin` și `cursiv` (câmpuri păstrate, nu schemă nouă); scalarea uniformă crește îngroșarea. Pornirea 98,5 → 98,6 (cu ușa 102,0 → 102,2 / 110 kB), totalul 441,2 → 444,6 / 500 (~1,3 kB din `Shape`, adusă acum și pe firul principal). **Probele:** oracolul fontTools (5 cazuri, 41 de litere, ~218 000 de puncte clasificate independent, în miez sau la cel mult d de el; cutiile exacte; 3 cazuri de cursiv, contur cu contur), pe hârtie (H de 20 mm cu 0,6: colțul dinăuntru ascuțit, cel de afară rotunjit; cursivul de 12°), fațada (pătratul cu gol, golul închis, unirea, insula), blocul, previzualizarea (arcele), e2e-ul panoului. **Otrăvurile** din `test/otravuri/7.5.py`: 38 / 38 prinse din prima (32 pe probele unitare, 6 de interfață, prin e2e, cu un harnaș local pe portul worktree-ului).",

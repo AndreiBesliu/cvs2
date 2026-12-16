@@ -22625,3 +22625,17 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 
 **Completed:** 16.12, ~11:40; porțile în CI, apoi recenzia reparațiilor.
 
+
+## 2026-12-16 — Linia 3D: reparațiile celei de-a treia recenzii (21.C↑l-4) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** a treia recenzie independentă (un recenzent separat), pe 21.C↑l-3. **Started:** 16.12, 11:55, pe `wip/3d`.
+
+- `test/unit/insuleUrechi.test.ts`: profilul exterior pus pe gol vine înaintea golului (altfel `faraDubluri` îl scotea înaintea
+  pazei, iar otrava P03 scăpa); văzută căzând cu P03.
+- `src/cam/insuleUrechi.ts`: cheia conturului ținută pe contur (`WeakMap`), dublurile căutate pe element. Măsurat pe o grilă de
+  144 de inele cu gol și insulă: 0,41 s (21.C↑l-2: 0,28 s; 21.C↑l-3: 9,4 s). Programul, neschimbat.
+- Textele despre inelul dublat îndreptate (ADR 0394, `docs/linii/3d.md`, fișa, titlul și comentariul probei, descrierea lui
+  P02): la urechile de afară, vechiul defect era doar avertismentul. Constatările 4 și 5, mai vechi, scrise ca limite știute.
+- `21.C-l3.py`: P01 cu ancoră nouă.
+
+**Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.

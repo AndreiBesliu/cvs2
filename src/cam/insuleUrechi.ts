@@ -13,16 +13,32 @@ import { inRegiune } from '../geom/distanta.ts';
 export type ConturInsula = { readonly id: string; readonly latura: 'exterior' | 'interior'; readonly c: Contur };
 
 const varf0 = (x: Contur): Punct | undefined => x.varfuri[0]?.p;
-/** Geometria exactă a unui contur (vârfurile și segmentele): două profile pe același contur dau aceeași cheie. */
-const cheie = (c: Contur): string => JSON.stringify(c.varfuri);
+/**
+ * Geometria exactă a unui contur (vârfurile și segmentele): două profile pe același contur dau aceeași cheie. Ținută pe contur:
+ * lucrarea întreabă de fiecare gol cu urechi, iar o piesă cu sute de goluri ar scrie din nou vârfurile tuturor contururilor la
+ * fiecare întrebare (recenzia lui 21.C↑l-3, constatarea 3: 144 de goluri, 9,4 s în loc de 0,3 s).
+ */
+const chei = new WeakMap<Contur, string>();
+const cheie = (c: Contur): string => {
+  let k = chei.get(c);
+  if (k === undefined) { k = JSON.stringify(c.varfuri); chei.set(c, k); }
+  return k;
+};
 
 /**
  * Câte un contur pe element și geometrie (recenzia lui 21.C↑l-2, constatarea 1): mai multe profile pe același contur dau mai multe
  * tăieturi cu același contur, iar o listă citită par-impar care îl numără de două ori își întoarce regiunea.
  */
 export function faraDubluri<T extends { readonly id: string; readonly c: Contur }>(l: readonly T[]): T[] {
-  const vazute = new Set<string>();
-  return l.filter((x) => { const k = `${x.id}|${cheie(x.c)}`; if (vazute.has(k)) return false; vazute.add(k); return true; });
+  const vazute = new Map<string, Set<string>>();
+  return l.filter((x) => {
+    const k = cheie(x.c);
+    let ale = vazute.get(x.id);
+    if (ale === undefined) { ale = new Set(); vazute.set(x.id, ale); }
+    if (ale.has(k)) return false;
+    ale.add(k);
+    return true;
+  });
 }
 /** Vârful 0 al lui `x` e în regiunea lui `y`? (Contururile feliei nu se taie, deci un vârf spune unde e tot conturul.) */
 const inauntru = (x: Contur, y: Contur): boolean => { const q = varf0(x); return q !== undefined && inRegiune(q, [y]); };
