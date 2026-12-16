@@ -737,7 +737,7 @@ export const enEditare = {
   'editare.cote.nume.masoara': 'Measure',
   'editare.cote.sfat.primul': 'Pick the first point (in Automatic, also a side, a circle or an arc). Click a dimension to select it.',
   'editare.cote.sfat.al-doilea': 'Pick the second point · Esc cancels',
-  'editare.cote.sfat.al-doilea-varf': 'Second point · a whole slanted side: click the side (Automatic) · Esc cancels',
+  'editare.cote.sfat.al-doilea-varf': 'Second point, or click the side (Automatic) · Esc cancels',
   'editare.cote.sfat.cadran': 'Click the quadrant: a dimension between points · Shift + click: the circle\'s diameter. Click a dimension to select it.',
   'editare.cote.sfat.linia': 'Take the dimension line where you want it and click · Esc cancels',
   'editare.cote.sfat.aleasa': 'Drag an end onto another point or drag the line · arrows move the line · Delete removes it · Esc',

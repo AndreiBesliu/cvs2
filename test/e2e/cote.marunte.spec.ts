@@ -120,9 +120,11 @@ test('primul clic pe un vârf: sfatul pomenește latura (lungimea adevărată a 
   await expect(sfat(page)).not.toContainText('clic pe latură');
 });
 
-test('sfatul pentru al doilea punct, după un vârf, încape întreg la 1280 px, în ambele limbi (ADR 0333 §5)', async ({ page }) => {
+test('sfatul pentru al doilea punct, după un vârf, încape întreg la 1280 px, cu fontul lat, în ambele limbi (ADR 0333 §5)', async ({ page }) => {
+  // Cipul sfatului are cel mult 36 rem; fontul lat al probelor (13.A↑c): Verdana aici, DejaVu Sans pe Linux.
   for (const limba of ['ro', 'en'] as const) {
     await page.goto('/');
+    await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
     if (limba === 'en') await page.locator('[data-limba="en"], button:has-text("EN")').first().click();
     await adauga(page, 'dreptunghi');
     for (const fel of ['orizontala', 'verticala', 'automata'] as const) {

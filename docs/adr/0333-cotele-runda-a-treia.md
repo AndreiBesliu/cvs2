@@ -114,8 +114,8 @@ mesajelor e a aranjamentelor). Mărimea: ~0.
 ## Implementarea (10.4↑z-14)
 
 - **Starea:** sesiunea principală a lăsat §5 pe recomandarea liniei (15.12), sub ~0,1 kB și fără pornire.
-- Sfatul pentru al doilea punct, după un vârf (`editare.cote.sfat.al-doilea-varf`), scurtat în ambele limbi: „Al doilea punct ·
-  latura oblică întreagă: clic pe latură (Automată) · Esc renunță” / „Second point · a whole slanted side: click the side
-  (Automatic) · Esc cancels”. Doar textele (mesajele editării sunt date, nu JavaScript): totalul nu crește.
+- Sfatul pentru al doilea punct, după un vârf (`editare.cote.sfat.al-doilea-varf`), scurtat în ambele limbi: „Al doilea punct, sau
+  clic pe latură (Automată) · Esc renunță” / „Second point, or click the side (Automatic) · Esc cancels”; cipul sfatului are cel
+  mult 36 rem, deci textul se probează cu fontul lat (DejaVu Sans în CI, unde prima variantă se tăia). Doar textele (mesajele editării sunt date, nu JavaScript): totalul nu crește.
 - Proba întâi, văzută căzând pe textul vechi: `cote.marunte.spec.ts`, sfatul întreg la 1280 px, la orizontală, verticală și
-  automată, în română și în engleză (cu textul englez vechi pus la loc, cade).
+  automată, cu fontul lat, în română și în engleză (cu textul englez vechi pus la loc, cade).
