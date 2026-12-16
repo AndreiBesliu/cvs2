@@ -1499,4 +1499,7 @@ export const roEditare = {
   'editare.traseu.motiv.unire-fara-taieturi': 'Piesa n-are trasee pe foaia asta.',
   'editare.traseu.motiv.unire-singura': 'Nicio altă tăietură a foii nu folosește freza ei.',
   'editare.traseu.motiv.unire-deja': 'Traseele ei sunt deja lângă cele cu aceeași freză.',
+  'motiv.clipboard-gol': 'Clipboardul e gol: copiază întâi niște piese.',
+  'motiv.clipboard-stricat': 'Ce e în clipboard nu se poate lipi: copiază din nou.',
+  'motiv.clipboard-versiune': 'Piesele din clipboard sunt dintr-o altă versiune a aplicației: copiază-le din nou.',
 } as const satisfies DictionarRoPentru<typeof enEditare>;

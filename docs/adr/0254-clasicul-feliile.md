@@ -133,6 +133,30 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Ce se încearcă:** încă nimic din Aspectul. Cu `{"v":1,"aranjament":"clasic","densitate":"normala"}` la cheia
   `cncvs2.aranjament`, aplicația pornește cu scheletul: numele meniurilor (nu se deschid) și benzile goale.
 
+## Implementarea (28.2↑-1)
+
+- **Partea pură** (`src/model/clipboard.ts`): `fragmentDin` face din instanțele alese un document întreg, de versiunea
+  curentă, cu foaia de unde s-a copiat și doar piesele folosite, ca JSON canonic (aceleași piese, aceiași octeți);
+  `comenziLipire` pune fiecare instanță ca o piesă nouă și independentă (3a), cu id-urile luate ca la „Duplică”, deci,
+  lipite imediat după originale, piesele ies cu aceiași octeți ca prin Ctrl+D (proba unitară compară documentele).
+- **Clipboardul aplicației** (`src/app/clipboardTinut.ts`, 2a): plicul stă în `localStorage` (`cncvs2.clipboard`), deci
+  se vede din toate filele aplicației din același browser; clipboardul sistemului primește doar marcajul („CNC Vector
+  Studio: 2 piese copiate”), ca un Ctrl+V de mai târziu să știe de unde a venit ultimul lucru copiat.
+- **Acțiunile** (`document.decupeaza`, `document.copiaza`, `document.lipeste`, `document.lipeste-pe-loc`): în registru, cu
+  calculul în bucata editării; Decupează ține piesele și le șterge, cu cotele lor, într-un singur pas de anulare. Meniul de
+  clic dreapta are Decupează, Copiază și Lipește; paleta, toate patru.
+- **Tastele** (`src/app/clipboardTaste.ts`, adus după prima randare): Ctrl+X / C / V se citesc din evenimentele `cut`,
+  `copy` și `paste` ale paginii, deci un câmp sau un text ales rămân ale browserului. Lipit cu fișiere sau cu un text SVG
+  din alt program, deschide Importă; alt text, nimic.
+- **Abateri de la §3, scrise aici:** eticheta e „Decupează” / „Cut”, nu „Taie” („Taie” e acțiunea care taie vectorii,
+  ADR 0180); un fragment de altă versiune decât cea curentă se refuză („Copiază din nou”), nu se migrează: plicul trăiește
+  cât o sesiune de lucru, iar migrările vin la cerere doar pentru un proiect salvat; cotele pieselor nu se copiază (Ctrl+D le
+  copiază, ADR 0333 §3), deci proba „aceiași octeți” se face pe piese fără cote.
+- **Mărimea, măsurată pe 16.12:** pornirea 116,4 → 116,8 kB (registrul celor patru acțiuni, tastele, ascultătorul adus la
+  cerere); cu ușa și cu Atelierul 123,7 → 124,0 / 125; cu ușa și cu Clasicul 123,8. Față de dinaintea Clasicului (124,2),
+  tot −0,2 kB. Tabelul din §2 estima 0 în pornire: intrările registrului și ale tastelor stau în pornire, ca la orice
+  acțiune cu tastă; calculul lor e în bucata editării. Totalul 1 202,1 / 1 400.
+
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:

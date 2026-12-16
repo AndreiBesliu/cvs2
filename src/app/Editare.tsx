@@ -1530,6 +1530,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       { id: 'taie-intersectii', eticheta: numeScurt(t('editare.taiere.intersectii.taie')), activ: douaContururi && poate, ruleaza: () => { void taieLaIntersectii().then(facut); } },
       { id: 'leaga-caile', eticheta: t('actiune.leaga-caile'), tasta: tastaActiunii('document.leaga-caile'), activ: caleDeschisa && poate, ruleaza: () => { void leagaCaile().then(facut); } },
       'separator',
+      // Clipboardul (ADR 0254 §3): Lipește arată doar dacă poate scrie; un clipboard gol spune motivul în zona „mesaj”.
+      { id: 'decupeaza', eticheta: t('actiune.decupeaza'), tasta: tastaActiunii('document.decupeaza'), activ: selectie.length > 0 && poate, ruleaza: () => { din('document.decupeaza'); } },
+      { id: 'copiaza', eticheta: t('actiune.copiaza'), tasta: tastaActiunii('document.copiaza'), activ: selectie.length > 0, ruleaza: () => { din('document.copiaza'); } },
+      { id: 'lipeste', eticheta: t('actiune.lipeste'), tasta: tastaActiunii('document.lipeste'), activ: poate, ruleaza: () => { din('document.lipeste'); } },
       { id: 'duplica', eticheta: t('actiune.duplica-selectia'), tasta: tastaActiunii('document.duplica-selectia'), activ: selectie.length > 0 && poate, ruleaza: () => { din('document.duplica-selectia'); } },
       { id: 'sterge', eticheta: t('actiune.sterge-selectia'), tasta: tastaActiunii('document.sterge-selectia'), activ: selectie.length > 0 && poate, ruleaza: () => { din('document.sterge-selectia'); } },
       // „Cotează selecția” (ADR 0330 §4, felia 10.4↑d-1): unealta Cote pornește și pune lățimea și înălțimea pieselor alese.

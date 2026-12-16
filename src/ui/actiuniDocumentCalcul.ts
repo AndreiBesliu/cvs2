@@ -14,6 +14,9 @@ import { cutieElement } from '../model/forme.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
 import { executa, type Comanda, type Degrupata, type Istoric } from '../model/jurnal.ts';
 import '../model/jurnalDegrupare.ts';
+import { comenziLipire, fragmentDin, plicDin } from '../model/clipboard.ts';
+import { incarcaCurent } from '../model/usaCurenta.ts';
+import { citestePlic, MARCAJ, marcheazaSistemul, scriePlic } from '../app/clipboardTinut.ts';
 import { cuRangulPiesei } from '../model/ordine.ts';
 import { operatiiPentruRol, type Rol } from '../model/rol.ts';
 import { operatiiPentruRolPersonal, rolNumerotat, type RolPersonal } from '../model/rolPersonal.ts';
@@ -29,7 +32,7 @@ import { transforma } from '../model/transformare.ts';
 import { elementeFoaie, elementeInstanta } from '../model/lume.ts';
 import { copiiRetea, instantaCopiei, motivRetea, type Retea } from '../model/retea.ts';
 import { copiiPeCurba } from '../model/curba.ts';
-import type { CheieSimpla } from '../i18n/t.ts';
+import { t, type CheieSimpla } from '../i18n/t.ts';
 // Motivele planșelor (ADR 0210) stau în mesajele editorului, nu în pachetul de pornire: le dă doar calculul acesta, deci el
 // și le cere la evaluare. Ferestrele care îl aduc (editorul, panoul, exportul, importul, așezarea) așteaptă mesajele cerute
 // înainte de randare (`cuMesaje`), deci un motiv nu se arată niciodată fără textul lui.
@@ -50,7 +53,7 @@ import { alegereTinuta, type AlegereGrupare } from './grupareSurori.ts';
 import {
   alesePreaDeparte, copieArbore, cresteCopia, DECALAJ_COPIE, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
   sculaFoii,
-  comenziStergere, type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
+  comenziStergere, comandaCoteSterse, type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
   type TaiereCalculata,
 } from './actiuniDocument.ts';
 
@@ -400,6 +403,59 @@ function judecaTextul(doc: Document, c: CerereText, idFoaie: string | undefined)
   return motiv === null ? { ok: true, comanda, id } : { ok: false, motiv };
 }
 
+/**
+ * Clipboardul (ADR 0254 §3, felia 28.2↑-1): Copiază ține fragmentul pieselor alese (`clipboardTinut.ts`) și pune marcajul în
+ * clipboardul sistemului (din Ctrl+C, evenimentul `copy` l-a pus deja, cu același text).
+ */
+function copiaza(ctx: ContextDocument): boolean {
+  const doc = ctx.istoric().doc;
+  const plic = fragmentDin(doc, foaieCtx(ctx, doc).id, new Set(ctx.selectie()));
+  if (!plic || !scriePlic(JSON.stringify(plic))) return false;
+  marcheazaSistemul(`${MARCAJ}${t('clipboard.piese', { n: plic.piese })}`);
+  return true;
+}
+
+/**
+ * Ce s-ar lipi pe foaia activă: comanda, într-un pas, cu id-urile noi, sau motivul. Fragmentul trece prin ușa documentului
+ * curent; unul de altă versiune (copiat înaintea unei actualizări) se refuză, cu motivul lui: se copiază din nou.
+ */
+function lipire(ctx: ContextDocument, peLoc: boolean): { readonly ok: true; readonly comanda: Comanda; readonly ids: readonly string[] } | { readonly ok: false; readonly motiv: CheieSimpla } {
+  const plic = plicDin(citestePlic());
+  if (!plic) return { ok: false, motiv: 'motiv.clipboard-gol' };
+  let brut: unknown;
+  try {
+    brut = JSON.parse(plic.fragment);
+  } catch {
+    return { ok: false, motiv: 'motiv.clipboard-stricat' };
+  }
+  const r = incarcaCurent(brut);
+  if (r === null) return { ok: false, motiv: 'motiv.clipboard-versiune' };
+  if (!r.ok) return { ok: false, motiv: 'motiv.clipboard-stricat' };
+  const doc = ctx.istoric().doc;
+  const { comenzi, ids } = comenziLipire(doc, foaieCtx(ctx, doc).id, r.doc, peLoc ? { dx: 0, dy: 0 } : DECALAJ_COPIE);
+  const comanda = pas(comenzi);
+  if (!comanda) return { ok: false, motiv: 'motiv.clipboard-gol' };
+  const motiv = motivDupa(executa(istoricDin(doc), comanda).doc, 'motiv.plafon');
+  return motiv === null ? { ok: true, comanda, ids } : { ok: false, motiv };
+}
+
+function lipesteCu(peLoc: boolean): CalculDocument[string] {
+  return {
+    activa: (ctx) => {
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      const r = lipire(ctx, peLoc);
+      return r.ok ? true : r.motiv;
+    },
+    ruleaza: (ctx) => {
+      const r = lipire(ctx, peLoc);
+      if (!r.ok) return;
+      ctx.scrie(executa(ctx.istoric(), r.comanda));
+      ctx.selecteaza([...r.ids]);
+    },
+  };
+}
+
 /** Calculul celor cinci acțiuni, după id; `inregistreazaCalcul` îl leagă de registrul documentului. */
 export const CALCUL_DOCUMENT: CalculDocument = {
   // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat după
@@ -449,6 +505,26 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       ctx.selecteaza(noi);
     },
   },
+  // Clipboardul (ADR 0254 §3): Copiază și Decupează țin piesele alese; Decupează le și șterge, într-un singur pas de anulare.
+  'document.copiaza': {
+    activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : true),
+    ruleaza: (ctx) => { copiaza(ctx); },
+  },
+  'document.decupeaza': {
+    activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : scrie(ctx)),
+    ruleaza: (ctx) => {
+      if (!copiaza(ctx)) return;
+      const h = ctx.istoric();
+      const ids = new Set(ctx.selectie());
+      const comenzi = comenziStergere(h.doc, ids, ctx.foaie?.()).comenzi;
+      const cote = comenzi.length > 0 ? comandaCoteSterse(h.doc, ids, ctx.foaie?.()) : null;
+      const c = pas(cote ? [...comenzi, cote] : comenzi);
+      if (c) ctx.scrie(executa(h, c));
+      ctx.selecteaza([]);
+    },
+  },
+  'document.lipeste': lipesteCu(false),
+  'document.lipeste-pe-loc': lipesteCu(true),
   'document.importa': {
     activa: (ctx) => {
       if (!ctx.importNou) return 'motiv.nimic-ales';

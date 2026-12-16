@@ -495,10 +495,13 @@ test('degruparea (ADR 0103): piesa unui DXF se desface pe contururi, din clic dr
   await expect(meniu.locator('[data-meniu="degrupeaza"]')).toBeDisabled();
   await expect(page.locator('[data-editare="degrupeaza"]')).toBeDisabled();
   await expect(meniu.locator('[data-meniu="duplica"]')).toBeEnabled();
-  // Săgețile trec între rândurile active; Escape închide meniul fără să schimbe unealta sau selecția.
-  await expect(meniu.locator('[data-meniu="duplica"]')).toBeFocused();
-  await page.keyboard.press('ArrowDown');
-  await expect(meniu.locator('[data-meniu="sterge"]')).toBeFocused();
+  // Săgețile trec între rândurile active (primele, ale clipboardului: Decupează, Copiază, Lipește, ADR 0254 §3); Escape
+  // închide meniul fără să schimbe unealta sau selecția.
+  await expect(meniu.locator('[data-meniu="decupeaza"]')).toBeFocused();
+  for (const r of ['copiaza', 'lipeste', 'duplica', 'sterge']) {
+    await page.keyboard.press('ArrowDown');
+    await expect(meniu.locator(`[data-meniu="${r}"]`)).toBeFocused();
+  }
   await page.keyboard.press('Escape');
   await expect(meniu).toHaveCount(0);
   await expect(alese).toHaveCount(1);

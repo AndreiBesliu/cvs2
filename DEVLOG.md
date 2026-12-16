@@ -22678,3 +22678,21 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
   Atelierul 124,2 → 123,7 / 125; scheletul Clasicului 0,19 kB, cu plafonul lui de 1 kB în poartă.
 - **Proba întâi:** `aranjamentClasic.test.ts`, `clasic.schelet.spec.ts`; 15 probe ale tăierii primesc importul degrupării.
 - **Otrăvurile:** `28.2-0.py`.
+
+**Completed (28.2↑-0):** 16.12, seara; otrăvurile 15 / 15, rapidul 49871920937 și completul 49871917678 verzi; raportată.
+
+## 2026-12-16 — Felia 28.2↑-1: Clasicul, Decupează, Copiază, Lipește (Model: Claude Opus 5.5)
+
+**Prompt:** același mesaj al sesiunii principale (ADR 0254 acceptat cu „Da, 1a–5a (Recomandat)”): după 28.2↑-0, 28.2↑-1, cu
+răspunsurile 2a și 3a.
+**Started:** 16.12, seara.
+
+- **Partea pură:** `src/model/clipboard.ts` (fragmentul, plicul, comenzile lipirii, cu id-urile ca la Ctrl+D).
+- **Clipboardul aplicației:** `src/app/clipboardTinut.ts` (`localStorage`, `cncvs2.clipboard`; marcajul în clipboardul
+  sistemului).
+- **Acțiunile:** `document.decupeaza`, `copiaza`, `lipeste`, `lipeste-pe-loc` (registrul, calculul în bucata editării),
+  în meniul de clic dreapta și în paletă; tastele din evenimentele clipboardului (`src/app/clipboardTaste.ts`, adus după
+  prima randare); un SVG lipit deschide Importă.
+- **Mărimea:** pornirea 116,4 → 116,8 kB; cu ușa și cu Atelierul 124,0 / 125.
+- **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5); `import.spec.ts` știe primul rând nou al meniului.
+- **Otrăvurile:** `28.2-1.py` (20).

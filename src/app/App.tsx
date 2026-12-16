@@ -30,7 +30,7 @@ import type { FormeCvs2 } from '../../extensii/api.ts';
 import type { PropuneForme } from '../extensii/forme.ts';
 import type { TrimiteImprimanta } from '../extensii/imprimanta.ts';
 import type { DinEasy3Draw } from './PieseEasy3Draw.tsx';
-import { actiuneaTastei, tastaActiunii, tastaApasata } from '../ui/scurtaturi.ts';
+import { actiuneaTastei, tastaActiunii, tastaApasata, TASTE_CLIPBOARD } from '../ui/scurtaturi.ts';
 import { ACTIUNI_EXPORT, type ContextExport, type ParametriExport, type RezultatExport } from '../ui/actiuniExport.ts';
 import {
   ACTIUNI_IMPORT, preincarcaImport, type ContextImport, type FisierImport, type ImportPregatit, type PrevizualizareImport, type AlegeriImport,
@@ -1318,7 +1318,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         return;
       }
       const id = actiuneaTastei(tastaApasata(e));
-      if (!id) return;
+      if (!id || TASTE_CLIPBOARD.has(id)) return;
       // Într-un câmp, tastele sunt ale câmpului; doar Ctrl+S salvează și de acolo (altfel browserul ar salva pagina).
       if (id !== 'vedere.salveaza-fisier' && (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement)) return;
       // În Mașina, tastele desenului (Delete, Ctrl+Z, săgețile modulului editării) nu ating desenul acoperit (ADR 0132 §3):
@@ -1529,6 +1529,25 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const alesFisier = (lista: FileList | null): void => { pornesteImport(lista ? [...lista] : [], null); };
   const pornesteImportRef = useRef(pornesteImport);
   pornesteImportRef.current = pornesteImport;
+  /** Clipboardul (ADR 0254 §3): tastele lui le ascultă `clipboardTaste.ts`, adus după prima randare, prin ușa acțiunilor. */
+  const executaRef = useRef(executa);
+  executaRef.current = executa;
+  useEffect(() => {
+    let opreste: (() => void) | null = null;
+    let viu = true;
+    void import('./clipboardTaste.ts').then((m) => {
+      if (viu) {
+        opreste = m.asculta({
+          ruleaza: (id) => { executaRef.current(id); },
+          importa: (f) => { pornesteImportRef.current(f, null); },
+          peDesen: () => !modalRef.current && fereastraRef.current === 'proiectare',
+          alese: () => curenta.current.selectie.length,
+          piese: (n) => t('clipboard.piese', { n }),
+        });
+      }
+    }, (e: unknown) => { jurnal.adaugaLocala('promisiune', e); });
+    return () => { viu = false; opreste?.(); };
+  }, []);
   /**
    * `document.importa` cu importul pregătit de dialog, în locul lui (și imaginea păstrată pe foaie, ADR 0272): aceeași ușă a
    * documentului ca restul acțiunilor.

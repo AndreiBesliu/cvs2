@@ -500,7 +500,7 @@ vectors. **Ungroup** takes it apart into letters, as vectors. Ș and Ț are writ
 
 ## Selecting and editing
 %% capitol: selectie
-%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
+%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.decupeaza, document.copiaza, document.lipeste, document.lipeste-pe-loc, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
 
 With the **Select** tool (`V`), a click on a shape selects it; a click on a row of the On the sheet panel does the same. A
 click on empty canvas clears the selection. A part imported from one file is one shape, with all its outlines.
@@ -518,6 +518,13 @@ The rectangle also works with the Transform tool, outside the handles.
 
 - **Move selection**: drag the shape on the canvas (it snaps, if Snap is on), or press the arrow keys: 1 mm, with Shift
   10 mm, with Alt 0.1 mm.
+- **Cut** (`Ctrl+X`), **Copy** (`Ctrl+C`), **Paste** (`Ctrl+V`) and **Paste in place** (`Ctrl+Shift+V`): the selected
+  parts, with their shapes, roles and operations, go through the app's clipboard, which every tab of the app in the same
+  browser sees (so another project too). Paste puts new parts on the active sheet, moved as with Duplicate (20 mm to the right
+  and 20 mm lower), selected; Paste in place puts them exactly where they were. A part placed several times comes as a new
+  part of its own. Cut also deletes them, and Ctrl+Z brings them back. An SVG copied from another program (Inkscape, a text
+  editor) and pasted with `Ctrl+V` on the drawing opens the Import window with it; so does a pasted image or file. Dimensions
+  don't go through the clipboard. Parts copied by an older version of the app are copied again.
 - **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected. Dimensions with every end on the duplicated parts are copied too, linked to the copy; Ctrl+Z removes them with it.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
@@ -3668,6 +3675,10 @@ it, and the app’s interface stays the same.
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y`, `Ctrl+Shift+Z`, `Ctrl+Shift+Y` | Redo |
 | `Ctrl+D` | Duplicate |
+| `Ctrl+X` | Cut |
+| `Ctrl+C` | Copy |
+| `Ctrl+V` | Paste |
+| `Ctrl+Shift+V` | Paste in place |
 | `Ctrl+G` | Group |
 | `Ctrl+Shift+G` | Ungroup |
 | `Ctrl+J` | Join paths |
