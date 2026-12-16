@@ -12,7 +12,7 @@ import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import type { ResurseRelief } from '../../src/relief/resurse.ts';
-import type { Document, ElementNod, Operatie } from '../../src/model/document.ts';
+import { PLAFON, type Document, type ElementNod, type Operatie } from '../../src/model/document.ts';
 import { createHash } from 'node:crypto';
 import { desfa, desfaMiscari } from '../../src/ir/blocuri.ts';
 import type { Program } from '../../src/ir/ir.ts';
@@ -185,6 +185,29 @@ test('21.C↑l, pe hârtie: urechile golului stau în dreptul urechilor insulei;
   assert.ok([16, 24.5].some((x) => Math.abs(aproape[0]!.x - x) < 1e-9 && Math.abs(aproape[0]!.y) < 1e-9), JSON.stringify(aproape));
   // Golul prea strâmt pentru freză (un pătrat de 5 cu Ø6): niciuna (lucrarea refuză oricum golul).
   assert.deepEqual(urechiGol(patrat('s', 0, 5), [{ el: patrat('t', 2, 1), locuri: [{ x: 2.5, y: 2 }] }], { ...I }, 6, 8), []);
+  // Și fără insule (recenzia lui 21.C↑l, constatarea 5): drumul dinăuntru nu iese, deci niciuna, nu cele patru de până acum.
+  assert.deepEqual(urechiGol(patrat('s', 0, 5), [], { ...I }, 6, 8), []);
+  assert.deepEqual(urechiCareIncap(patrat('s', 0, 5), { ...I }, 6, 8, 'interior'), []);
+});
+
+test('21.C↑l-2, pe hârtie: un gol cu foarte multe insule primește cel mult PLAFON.urechi urechi (ușa documentului nu primește mai multe)', () => {
+  // Recenzia lui 21.C↑l, constatarea 4: golul [0, 1200]² și câte 80 de insule de 9 × 9 de-a lungul laturilor de jos și de sus,
+  // la 14 mm una de alta, cu urechea la mijlocul laturii dinspre perete (mai late decât urechea, deci normala e a laturii): pe
+  // drumul golului, 14 > 8,89 între vecine, deci rămân toate, 160, peste 100.
+  const cale = (id: string, pts: number[][]): ElementNod => ({
+    tip: 'element', id, matrice: { ...I }, forma: { tip: 'cale', inchis: true, varfuri: pts.map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' } })) },
+  });
+  const gol = cale('g', [[0, 0], [1200, 0], [1200, 1200], [0, 1200]]);
+  const insule: { el: ElementNod; locuri: { x: number; y: number }[] }[] = [];
+  for (let k = 0; k < 80; k++) {
+    const x = 10 + 14 * k;
+    insule.push({ el: cale(`j${k}`, [[x, 10], [x + 9, 10], [x + 9, 19], [x, 19]]), locuri: [{ x: x + 4.5, y: 10 }] });
+    insule.push({ el: cale(`s${k}`, [[x, 1181], [x + 9, 1181], [x + 9, 1190], [x, 1190]]), locuri: [{ x: x + 4.5, y: 1190 }] });
+  }
+  const u = urechiGol(gol, insule, { ...I }, 6, 8);
+  assert.ok(u.length > 0 && u.length <= PLAFON.urechi, `${u.length} urechi`);
+  // Cele rămase sunt tot în dreptul insulelor (pe laturile de jos și de sus ale golului).
+  assert.ok(u.every((q) => (Math.abs(q.y) < 1e-9 || Math.abs(q.y - 1200) < 1e-9) && insule.some((i) => Math.abs(i.locuri[0]!.x - q.x) < 1e-6)), JSON.stringify(u.slice(0, 5)));
 });
 
 /**
@@ -704,4 +727,107 @@ test('21.C↑l: urechile golului (inelul de la 32, degroșarea Ø10) țin lemnul
   // Culoarul unui gol se oprește mereu (la peretele opus sau la cupolă): avertismentul „foaia întreagă” rămâne doar al cupolei.
   const opriti = z.avertismente.filter((a) => a.includes('foaia întreagă'));
   assert.equal(opriti.length, 1, JSON.stringify(z.avertismente));
+});
+
+test('21.C↑l-2: golurile în goluri: golul de afară primește urechi doar în dreptul insulelor direct din el, nu și ale celor din golurile lor', async () => {
+  // Recenzia lui 21.C↑l, constatarea 3: un platou eliptic de 8 × 3 (înalt de 8), un inel între 15 și 22, alt inel între 34 și 44.
+  // Golul de afară (raza 34) ține inelul de la 15–22; elipsa stă în golul acestuia, nu direct în golul de afară. Urechile golului
+  // de afară stau în dreptul urechilor inelului (raza 22). Normalele elipsei la urechile ei ar da pe golul de afară departe de ele
+  // (una la ~28°), deci cu elipsa luată drept insulă a golului de afară ar ieși urechi în plus.
+  const ext = 44, n = Math.round((2 * ext + 4) / CM), c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * CM - c, y = (j + 0.5) * CM - c, r = Math.hypot(x, y);
+      if ((x / 8) ** 2 + (y / 3) ** 2 <= 1) v[j * n + i] = 8;
+      else if ((r >= 15 && r <= 22) || (r >= 34 && r <= 44)) v[j * n + i] = 1.5;
+    }
+  }
+  const { doc } = await reliefPe(v, n, n, plata(6), 10);
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
+  if (!r.ok) assert.fail(r.motiv);
+  const df = doarFoaia(executa(istoricNou(doc), r.comanda).doc, r.foi[0]!);
+  const els = (df.piese[0]!.radacina as unknown as { copii: { id: string; forma: { varfuri?: { p: { x: number; y: number } }[] } }[] }).copii;
+  const raza = (id: string): number => Math.max(...(els.find((e) => e.id === id)!.forma.varfuri ?? []).map((q) => Math.hypot(q.p.x - c, q.p.y - c)));
+  const ops = df.piese[0]!.operatii;
+  const locuri = (latura: string, rMin: number, rMax: number): number[] => {
+    const o = ops.find((x) => x.tip === 'profil' && x.latura === latura)!;
+    const id = o.noduri.find((x) => raza(x) > rMin && raza(x) < rMax)!;
+    return (o.urechi?.locuri?.[id] ?? []).map((q) => (Math.atan2(q.y - c, q.x - c) * 180) / Math.PI);
+  };
+  const golAfara = locuri('interior', 30, 40), inel = locuri('exterior', 20, 25), elipsa = locuri('exterior', 6, 10);
+  assert.ok(inel.length === 4 && elipsa.length === 4, `inel ${inel}, elipsa ${elipsa}`);
+  const dif = (a: number, b: number): number => Math.abs(((a - b + 540) % 360) - 180);
+  // Câte una pe ureche a inelului, fiecare în dreptul uneia.
+  assert.equal(golAfara.length, inel.length, JSON.stringify({ golAfara, inel, elipsa }));
+  for (const a of golAfara) assert.ok(inel.some((b) => dif(a, b) < 1), `${a}°: departe de urechile inelului ${inel}`);
+});
+
+/**
+ * Recenzia lui 21.C↑l (16.12), constatarea 1: un inel subțire (razele 15 și 16, înalt de 1,5) în jurul unei elipse de 9 × 4
+ * (înaltă de 8), cu degroșarea plată Ø2 și finisarea cu bila Ø6, și o insulă vecină de dincolo de inel (un disc de rază 15, cu
+ * centrul la 33,3 mm, pe direcția unei urechi a golului, 106,6°), la ~2,3 mm de inel. Discul urechii golului trece de peretele
+ * subțire al inelului și ajunge pe vecin. Întoarce suprafețele cu toate urechile (`cu`), fără urechile golului (`fg`), centrul,
+ * vecinul (centrul și raza), id-urile golului și ale vecinului și avertismentele.
+ */
+async function inelCuVecin(): Promise<{
+  cu: (x: number, y: number) => number; fg: (x: number, y: number) => number; X: number; Y: number;
+  vx: number; vy: number; vr: number; gol: string; vecin: string; avertismente: readonly string[];
+}> {
+  const ext = 52, n = Math.round((2 * ext + 4) / CM), c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  const ung = (106.6 * Math.PI) / 180, vx = 33.3 * Math.cos(ung), vy = 33.3 * Math.sin(ung), vr = 15;
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * CM - c, y = (j + 0.5) * CM - c, r = Math.hypot(x, y);
+      if ((x / 9) ** 2 + (y / 4) ** 2 <= 1) v[j * n + i] = 8;
+      else if ((r >= 15 && r <= 16) || Math.hypot(x - vx, y - vy) <= vr) v[j * n + i] = 1.5;
+    }
+  }
+  // Pasul lateral al degroșării cel mult cât freza (Ø2): 1,6.
+  const rp = await reliefPe(v, n, n, plata(2), 10), rs = rp.rs;
+  const doc: Document = { ...rp.doc, piese: rp.doc.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'degrosare' ? { ...o, pasLateral: 1.6 } : o)) })) };
+  const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
+  if (!r.ok) assert.fail(r.motiv);
+  assert.equal(r.felii.length, 1);
+  const df = doarFoaia(executa(istoricNou(doc), r.comanda).doc, r.foi[0]!);
+  const ops = df.piese[0]!.operatii, interior = ops.find((o) => o.tip === 'profil' && o.latura === 'interior')!;
+  const gol = interior.noduri[0]!;
+  assert.ok(Object.values(interior.urechi?.locuri ?? {}).flat().length > 0, 'golul are urechi');
+  // Vecinul: conturul exterior al cărui vârf e cel mai departe de centru (raza ~48,5).
+  const els = (df.piese[0]!.radacina as unknown as { copii: { id: string; forma: { varfuri?: { p: { x: number; y: number } }[] } }[] }).copii;
+  const raza = (id: string): number => Math.max(...(els.find((e) => e.id === id)!.forma.varfuri ?? []).map((q) => Math.hypot(q.p.x - c, q.p.y - c)));
+  const exterior = ops.find((o) => o.tip === 'profil' && o.latura === 'exterior')!;
+  const vecin = [...exterior.noduri].sort((a, b) => raza(b) - raza(a))[0]!;
+  assert.ok(raza(vecin) > 40, `vecinul ${vecin}: raza ${raza(vecin)}`);
+  const fg: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' && o.latura === 'interior' ? { ...o, urechi: null } : o)) })) };
+  let avertismente: readonly string[] = [];
+  const sup = (dd: Document, tine: boolean): ((x: number, y: number) => number) => {
+    const pr = programDinDocument(dd, REGIM_IMPLICIT, 0, false, undefined, rs);
+    if (!pr.ok) assert.fail(pr.motiv);
+    if (tine) avertismente = pr.avertismente;
+    const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
+    return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
+  };
+  return { cu: sup(df, true), fg: sup(fg, false), X: 40 + c, Y: 40 + c, vx, vy, vr, gol, vecin, avertismente };
+}
+
+test('21.C↑l-2: discul unei urechi a golului care trece de peretele inelului pe o insulă vecină e tăiat la golul dintre ele, iar lemnul rămas se spune', async () => {
+  const o = await inelCuVecin();
+  // Lemnul urechilor golului pe vecin, măsurat cu simularea: cât e suprafața cu ele peste cea fără ele, de la o celulă a
+  // reliefului înăuntrul vecinului.
+  let M = 0;
+  for (let x = o.vx - o.vr; x <= o.vx + o.vr; x += 0.25) {
+    for (let y = o.vy - o.vr; y <= o.vy + o.vr; y += 0.25) {
+      if (Math.hypot(x - o.vx, y - o.vy) > o.vr - CM) continue;
+      M = Math.max(M, o.cu(o.X + x, o.Y + y) - o.fg(o.X + x, o.Y + y));
+    }
+  }
+  // Înaintea reparației, discul întreg era ocrotit pe vecin: 0,185 mm de lemn în plus, nespus. Tăiat la golul dintre insule, rămâne
+  // cel mult fâșia de lângă partea din gol (21.C↑j), ca la urechile de afară.
+  assert.ok(M < 0.185 - 0.02, `lemnul urechilor golului pe vecin: ${M}`);
+  // Ce rămâne se spune: avertismentul golului peste vecin, cu lemnul cel puțin cât cel măsurat (creasta simulării, 0,02).
+  const spuse = peste(o.avertismente).filter((a) => a.startsWith(`${a.split(':')[0]!.replace(/[^/]*$/, '')}${o.gol}:`) && a.includes(`/${o.vecin}:`));
+  if (M > 0.02) {
+    assert.equal(spuse.length, 1, JSON.stringify(o.avertismente));
+    assert.ok(lemnSpus(spuse[0]!) >= M - 0.02, `spus ${lemnSpus(spuse[0]!)}, măsurat ${M}`);
+  }
 });

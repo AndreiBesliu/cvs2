@@ -139,7 +139,8 @@ copiate.
 | 21.C↑j-2 | Reparațiile recenziei lui 21.C↑j: golul de referință al probei pe hârtie, marginea insulei tăiată exact la cilindru (fără sub-estimarea de până la 8 mm), arcul cu bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, proba inelului de la 22 pe tot discul; gata pe 15.12 |
 | 21.C↑j-3 | A doua rundă a recenziei: marginea insulei lipită de latura cilindrului (tăiată la r + 1e-6), garanția „niciodată peste” calificată la insulele curbe (feliile au doar linii), „e pe o insulă?” pe benzi de y (de sute de ori mai repede, același răspuns); gata pe 15.12 |
 | 21.C↑k | Proba pieselor desprinse pe felie (11.3↑c; linia 3D): golul unei insule se taie prin foaie pe dinăuntru, fără urechi, deci tot ce e în el cade, cu tot cu cupola; exportul o spune, la orice rază a inelului; doar proba, programul neschimbat; gata pe 15.12 |
-| 21.C↑l | Urechi pe orice gol (întrebarea 8, b; linia 3D): golul primește urechi la locuri alese, în dreptul urechilor insulelor din el, altfel la distanțe egale; degroșarea și finisarea le ocolesc, cu culoarul prin gol; mișcă mașina; gata pe 16.12, la recenzie |
+| 21.C↑l | Urechi pe orice gol (întrebarea 8, b; linia 3D): golul primește urechi la locuri alese, în dreptul urechilor insulelor din el, altfel la distanțe egale; degroșarea și finisarea le ocolesc, cu culoarul prin gol; mișcă mașina; gata pe 16.12, recenzia (un recenzent separat) a găsit două lucruri importante, reparate în 21.C↑l-2 |
+| 21.C↑l-2 | Reparațiile recenziei lui 21.C↑l: la o ureche a golului, insula ei e inelul care ține golul, deci cilindrul și măsura văd și insulele de dincolo de inel; zece otrăvuri vechi fără ancoră, aduse la zi; golul strâmt fără urechi; cel mult `PLAFON.urechi` pe gol; proba golurilor în goluri; mișcă mașina; gata pe 16.12 |
 
 ### Implementarea
 
@@ -542,6 +543,27 @@ copiate.
   - **Limitele știute.** Normala unei urechi a insulei poate trece, până la gol, pe lângă altă insulă din el: urechea golului e
     atunci după ea, iar punțile nu se mai întâlnesc într-un gol îngust (proba urechilor la export o spune). Pe un gol cu multe
     insule, urechile lui pot fi mai puține decât ale insulelor (regula spațierii).
+- **21.C↑l-2** (16.12, linia 3D; **mișcă mașina**). Reparațiile recenziei lui 21.C↑l, făcută de un recenzent separat (limita
+  contului API refuză `agent.yml`), pe `a769a352`.
+  - **Insula de dincolo de inel (constatarea 1, importantă).** La o ureche a golului, celelalte insule pentru cilindru (21.C↑j)
+    și pentru măsură (21.C↑i) erau doar cele din gol. Discul trece însă de peretele golului cu W / 2 + 0,5 mm, plus banda: pe
+    un inel subțire ajunge pe o insulă vecină, de dincolo de inel, unde nu era nici tăiat, nici măsurat (măsurat de recenzent:
+    inelul 15–16, freza Ø2, un vecin la ~2,3 mm de inel; +0,19 mm pe vecin, nespus). Acum, ca la urechile de afară, insula
+    urechii e inelul care ține golul: cel mai dinăuntru contur exterior care îl cuprinde (H), cu golurile lui directe (cele care
+    nu stau într-o insulă dinăuntrul lui H); celelalte insule sunt tot restul, citit par-impar (`insuleDinAfaraInelului`,
+    `alteleDisc`, `src/cam/job.ts`). Culoarul rămâne în gol (`altele`, `dinauntru`). Pe cazul recenzentului, lemnul urechii
+    golului pe vecin: 0,185 → 0 mm.
+  - **Otrăvurile rămase fără ancoră (constatarea 2).** 21.C↑l schimbase codul sub zece otrăvuri vechi ale culoarului și benzii
+    (G02, G04, G05, H01, A01 în `21.C-f.py`; M01, M02, M05, M06, M07 în `21.C-h3.py`), iar redenumirea din 21.C↑l-2 încă două
+    (I03 în `21.C-i.py`, J01 în `21.C-j.py`); toate aduse la zi și rulate din nou. Celelalte VOID-uri din listele vechi sunt la
+    fel și pe `main`: ale altor felii.
+  - **Mărunțișurile.** Golul în care freza nu încape nu primește nicio ureche, și fără insule (constatarea 5; înainte, patru).
+    Un gol primește cel mult `PLAFON.urechi` urechi, cât primește ușa documentului pe un element: peste el, câte una la rând, la
+    pași egali (scoaterea doar mărește distanțele; o insulă rămasă fără punte o spune exportul) (constatarea 4). Golurile în
+    goluri au proba lor (constatarea 3): pe o elipsă din golul unui inel, golul de afară primește urechi doar în dreptul
+    inelului; fără filtrul insulelor directe, șase în loc de patru.
+  - **Probele, întâi** (`felii.urechi.test.ts`, roșii pe codul dinainte): vecinul de dincolo de inel (lemnul tăiat sau spus),
+    golul strâmt fără insule, plafonul pe un gol de 1 200 cu 160 de insule, golurile în goluri. Otrăvurile `21.C-l2.py`.
 
 ## Întrebările (cu recomandarea în față)
 

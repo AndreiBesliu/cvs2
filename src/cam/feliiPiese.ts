@@ -92,8 +92,8 @@ export function locuriUrechi(el: ElementNod, n = URECHI_FELIE): { x: number; y: 
  * Urechile care încap pe un contur al feliei (felia 21.C↑g), în coordonatele elementului: cele mai multe, până la patru, ale
  * căror locuri, la distanțe egale pe contur (`locuriUrechi`), duse pe drumul frezei (conturul decalat cu Ø / 2 în afară, sub
  * matricea `m`, cum îl decalează lucrarea; pe un gol, cu `latura` „interior”, decalat spre interior), trec de regula ei (`urecheCareNuIncape`: între centre, pe drum, cel puțin
- * W / 0,9). Pe o buclă prea scurtă și pentru una, niciuna: lucrarea taie atunci conturul fără urechi. Dacă drumul nu iese,
- * cele patru de până acum (lucrarea spune motivul profilului).
+ * W / 0,9). Pe o buclă prea scurtă și pentru una, niciuna: lucrarea taie atunci conturul fără urechi. Pe un gol în care freza
+ * nu încape (drumul dinăuntru gol), tot niciuna. Dacă drumul nu iese, cele patru de până acum (lucrarea spune motivul profilului).
  */
 export function urechiCareIncap(
   el: ElementNod, m: Matrice, diametru: number, latime: number, latura: 'exterior' | 'interior' = 'exterior',
@@ -102,6 +102,8 @@ export function urechiCareIncap(
   const contur: Contur = { inchis: true, varfuri: el.forma.varfuri.map((v) => ({ p: aplica(m, v.p), s: v.s })) };
   // Pe un gol (felia 21.C↑l), drumul e pe dinăuntru: conturul decalat cu Ø / 2 spre interiorul lui.
   const o = offsetInchis(contur, latura === 'interior' ? -diametru / 2 : diametru / 2);
+  // Pe un gol în care freza nu încape, drumul dinăuntru nu iese: niciuna (recenzia lui 21.C↑l, constatarea 5).
+  if (latura === 'interior' && (!o.ok || o.contururi.length === 0)) return [];
   if (!o.ok || o.contururi.length === 0) return locuriUrechi(el);
   const bucle = o.contururi, P = bucle.map(lungimeBucla);
   for (let n = URECHI_FELIE; n > 0; n--) {
@@ -215,6 +217,10 @@ export function urechiGol(
     }
     for (const x of ks) out.push(x.q);
   }
+  // Cel mult `PLAFON.urechi` pe element, cât primește ușa documentului (recenzia lui 21.C↑l, constatarea 4): peste el, câte una
+  // la rând, la pași egali în listă. Scoaterea doar mărește distanțele, deci regula lucrării rămâne; o insulă rămasă fără punte
+  // o spune exportul (piesele desprinse, 21.C↑k).
+  if (out.length > PLAFON.urechi) return out.filter((_, k) => Math.floor((k * PLAFON.urechi) / out.length) !== Math.floor(((k - 1) * PLAFON.urechi) / out.length));
   return out;
 }
 

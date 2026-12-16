@@ -20,15 +20,16 @@ o('F03', F, 'latime: W, grosime: Math.min(2, t / 2)', 'latime: 8, grosime: Math.
   'lățimea socotită, dar documentul scrie tot 8')
 o('G01', F, 'for (let n = URECHI_FELIE; n > 0; n--) {', 'for (let n = URECHI_FELIE; n > URECHI_FELIE - 1; n--) {', 'u',
   'doar patru sau niciuna: vârful conului rămâne fără urechi')
-o('G02', F, 'const o = offsetInchis(contur, diametru / 2);', 'const o = offsetInchis(contur, diametru);', 'u',
+o('G02', F, "const o = offsetInchis(contur, latura === 'interior' ? -diametru / 2 : diametru / 2);", "const o = offsetInchis(contur, latura === 'interior' ? -diametru : diametru);", 'u',
   'drumul frezei judecat prea larg (Ø în loc de Ø / 2): urechi care nu încap pe drumul adevărat')
 o('G03', F, 'urecheCareNuIncape(P[j]!, latime, cs', 'urecheCareNuIncape(P[j]!, latime / 2, cs', 'u',
   'regula lucrării, cu jumătate din palier')
-o('G04', F, '  return [];\n}\n\n/** Freza conturului', '  return locuriUrechi(el);\n}\n\n/** Freza conturului', 'u',
+o('G04', F, '  return [];\n}\n\ntype P = {', '  return locuriUrechi(el);\n}\n\ntype P = {', 'u',
   'pe o buclă prea scurtă, tot patru urechi')
-o('G05', F, 'const x = proiectiePeBucla(b, aplica(m, q));', 'const x = proiectiePeBucla(b, q);', 'u',
+o('G05', F, '    for (const q of locuri) {\n      let j0 = -1, s0 = 0, d0 = Infinity;\n      for (const [j, b] of bucle.entries()) {\n        const x = proiectiePeBucla(b, aplica(m, q));',
+  '    for (const q of locuri) {\n      let j0 = -1, s0 = 0, d0 = Infinity;\n      for (const [j, b] of bucle.entries()) {\n        const x = proiectiePeBucla(b, q);', 'u',
   'locurile duse pe drum fără matricea elementului')
-o('H01', J, 'lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda })', 'L', 'u',
+o('H01', J, 'lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda, dinauntru: golul })', 'L', 'u',
   'culoarul cât diagonala foii, peste celelalte insule')
 o('H02', C, '    if (laAltele(p) < prag || (iesit && laProprie(p) < prag)) return Math.max(0, l - pas);',
   '    if (laAltele(p) < prag) return Math.max(0, l - pas);', 'c', 'culoarul intră înapoi în insula concavă a urechii')
@@ -41,8 +42,8 @@ o('H05', C, '    if (inRegiune(p, altele)) return 0;\n', '    if (altele.some((x
 o('H06', C, '    if (inRegiune(p, altele)) return 0;\n', '', 'c', 'urechea înăuntrul altei insule, departe de marginile ei, nu se vede')
 o('H07', J, "&& !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))", '', 'c2',
   'golurile insulei urechii, socotite ca altă insulă')
-o('A01', J, "    for (const [i, t] of taieturi.entries()) {\n      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi || puncteAlese(t)) continue;",
-  "    for (const [i, t] of [] as [number, Taietura][]) {\n      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi || puncteAlese(t)) continue;",
+o('A01', J, "    for (const [i, t] of taieturi.entries()) {\n      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || (t.latura !== 'exterior' && t.latura !== 'interior') || !t.urechi || puncteAlese(t)) continue;",
+  "    for (const [i, t] of [] as [number, Taietura][]) {\n      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || (t.latura !== 'exterior' && t.latura !== 'interior') || !t.urechi || puncteAlese(t)) continue;",
   'u', 'urechile neocrotite, fără avertisment')
 o('A02', J, '      if (urechiNeocrotite.has(i)) continue;\n', '', 'u', 'avertismentul spus de două ori (o dată pe operație)')
 

@@ -2581,6 +2581,10 @@
       "ro": "Fundul plat al V-carve-ului",
       "en": "The V-carve flat floor"
     },
+    "4c7c83fcb8ef8366": {
+      "ro": "**Reparațiile recenziei lui 21.C↑l** (ADR 0394, „Implementarea”, 21.C↑l-2; **mișcă mașina**; linia 3D; recenzia, de un recenzent separat, cu limita contului API atinsă): la o ureche a golului, insula ei e inelul care ține golul (conturul de afară cu golurile lui directe), deci cilindrul și măsura văd și insulele de dincolo de el (pe cazul recenzentului, lemnul pe vecin 0,185 → 0 mm); 12 otrăvuri vechi fără ancoră aduse la zi; golul strâmt fără urechi; cel mult `PLAFON.urechi` pe gol; proba golurilor în goluri. Probele întâi, roșii pe codul dinainte. Otrăvurile `21.C-l2.py`.",
+      "en": "**The fixes from the review of 21.C↑l** (ADR 0394, “Implementation”, 21.C↑l-2; **moves the machine**; 3D line; the review done by a separate reviewer, with the API account limit reached): for a tab of a hole, its island is the ring that holds the hole (the outer contour with its direct holes), so the cylinder and the measurement also see the islands beyond it (on the reviewer's case, the wood on the neighbour 0.185 → 0 mm); 12 old poisons without an anchor brought up to date; a narrow hole gets no tabs; at most `PLAFON.urechi` per hole; a test for holes inside holes. The tests first, red on the code before. The poisons `21.C-l2.py`."
+    },
     "4c84248dc29726a1": {
       "ro": "Butoanele oprite de plan și întoarcerea din Checkout",
       "en": "Buttons disabled by the plan, and the return from Checkout"
@@ -7960,6 +7964,10 @@
     "f36efad36bd5ad69": {
       "ro": "Corpusul de aur al documentului, adus din etapa 4",
       "en": "The document gold corpus, brought forward from stage 4"
+    },
+    "f386529f210ed768": {
+      "ro": "Reparațiile recenziei lui 21.C↑l",
+      "en": "The fixes from the review of 21.C↑l"
     },
     "f3956330cdccb992": {
       "ro": "după publicarea pe test",

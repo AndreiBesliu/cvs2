@@ -22598,3 +22598,18 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
   `scripts/build-determinist.ts`, cu rândul lui în comentariu; rândul din indexul ADR. Pornirea rămâne 125 kB.
 
 **Completed:** 16.12, ~08:50, cu porțile în CI pe `6db5d1d3` (completul 49725693770, verde).
+
+## 2026-12-16 — Linia 3D: reparațiile recenziei lui 21.C↑l (21.C↑l-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia independentă a lui 21.C↑l, făcută de un recenzent separat (decizia owner-ului: „daca se atinge limita
+continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita contului API). **Started:** 16.12, 09:40, pe
+`wip/3d`.
+
+- `src/cam/job.ts`: la o ureche a golului, cilindrul și măsura văd și insulele de dincolo de inelul care ține golul
+  (`insuleDinAfaraInelului`, `alteleDisc`); culoarul rămâne în gol.
+- `src/cam/feliiPiese.ts`: golul în care freza nu încape, fără urechi (și fără insule); cel mult `PLAFON.urechi` pe gol.
+- Probele întâi, în `felii.urechi.test.ts`: vecinul de dincolo de inel, golul strâmt, plafonul, golurile în goluri.
+- Otrăvurile: `21.C-l2.py` nou; ancorele din `21.C-f.py`, `21.C-h3.py`, `21.C-i.py`, `21.C-j.py`, aduse la zi.
+
+**Completed:** 16.12, ~10:40; porțile în CI, apoi o a doua recenzie, pe reparații.
+

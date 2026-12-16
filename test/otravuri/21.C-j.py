@@ -18,7 +18,7 @@ R = 'src/cam/reliefFinisare.ts'
 U = 'src/cam/urecheTaiata.ts'
 
 o('J00', U, 'export const PAS_URECHE_TAIATA = 0.05;', 'export const PAS_URECHE_TAIATA = 0.05;\nconst NEFOLOSIT_J = 1;', 'ut', 'martorul (trebuie să scape)')
-o('J01', J, 'const taiat = altele.length > 0 ? urecheTaiata(ob, altele) : null;', 'const taiat = null;', 'u',
+o('J01', J, 'const taiat = alteleDisc.length > 0 ? urecheTaiata(ob, alteleDisc) : null;', 'const taiat = null;', 'u',
   'nicio ureche tăiată: pe inelul de la 22, discul ține lemnul la vârful urechii peste inel')
 o('J02', R, 'if (!peInsula(cx + ((sx - cx) * u.raza) / d, cy + ((sy - cy) * u.raza) / d)) return w0;', 'if (!peInsula(cx, cy)) return w0;', 't',
   'punctul cel mai apropiat luat pe segmentul urechii, nu pe cilindru: distanța cilindrului întreg, în fața insulei')
