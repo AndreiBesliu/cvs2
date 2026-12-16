@@ -85,8 +85,9 @@ principală.** **3.Cg-5 (greutatea pieselor de deasupra; 18.78.0), ADR 0348, la 
 piesele vecine; 18.79.0), ADR 0349, la „continua cu felia urmatoare din nota liniei” al owner-ului din 14.12, spus în
 sesiunea liniei, cu lista goală.** **3.Cg-7 (aplecarea bucăților care stau doar pe alte piese; 18.80.0), ADR 0410, la
 același cuvânt, repetat după unirea lui 3.Cg-6.** **3.Cg-8 (a doua aplecare, după contactul cu o vecină; 18.81.0), ADR 0411,
-la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai departe de sesiunea principală.** Versiunea
-următoare a pachetului: 18.82.0._
+la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai departe de sesiunea principală.** **3.Cg-9
+(contactele „stă pe” de la început care se ridică; 18.82.0), ADR 0412, la „Linia propune una (Recommended)” al owner-ului
+(16.12, după-amiaza), dat mai departe de sesiunea principală.** Versiunea următoare a pachetului: 18.83.0._
 
 ## Numerele liniei
 
@@ -94,7 +95,7 @@ următoare a pachetului: 18.82.0._
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**, **0347 „ar cădea” și „se răstoarnă”**,
   **0348 greutatea de deasupra**, **0349 așezarea pe piesele vecine**: intervalul e plin). Pe 14.12, la cererea liniei,
-  sesiunea principală a dat intervalul **0410–0419** (**0410 aplecarea bucăților de pe piese**, **0411 a doua aplecare**; următorul liber, 0412).
+  sesiunea principală a dat intervalul **0410–0419** (**0410 aplecarea bucăților de pe piese**, **0411 a doua aplecare**, **0412 contactele care se ridică**; următorul liber, 0413).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -137,6 +138,7 @@ următoare a pachetului: 18.82.0._
 | 3.Cg-6 | Așezarea pe piesele vecine în verificarea din „Modelul” (ADR 0349) | gata (14.12), 18.79.0 |
 | 3.Cg-7 | Aplecarea bucăților care stau doar pe alte piese (ADR 0410) | gata (14.12), 18.80.0 |
 | 3.Cg-8 | A doua aplecare, după contactul cu o vecină (ADR 0411) | gata (14.12), 18.81.0 |
+| 3.Cg-9 | Contactele „stă pe” de la început care se ridică la aplecare (ADR 0412) | gata (16.12), 18.82.0 |
 
 ## ADR 0342, acceptat (30.11): piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă
 
@@ -1809,6 +1811,48 @@ următoare a pachetului: 18.82.0._
 - **O construcție gata nouă care ia un câmp nou păstrează octeții celei de dinainte:** valoarea implicită nu se scrie în
   definițiile pieselor și nu adaugă cote (amprentele din `trenulet.sabloane.cabina.test.ts` o cer).
 - **O probă de construcție care se repetă pe mai multe valori se scrie o dată, ca funcție** (`verificaSenile`), nu copiată.
+
+## 3.Cg-9, gata (16.12, în cloud): contactele „stă pe” de la început care se ridică la aplecare (ADR 0412)
+
+- **De ce felia aceasta:** owner-ul, pe 16.12 după-amiaza, la cele patru rămase după ADR 0411: „Linia propune una
+  (Recommended)”, dat mai departe de sesiunea principală. Dintre frecare, greutatea dată vecinelor, contactele care se
+  ridică și vecina deja atinsă, contactele care se ridică sunt singurele care pot spune „stă” despre o piesă care cade
+  (un L aplecat peste colțul blocului pe un stâlp: locul ținea și colțurile de care s-a ridicat). ADR 0412, propus cu
+  recomandarea aplicată.
+- **Ce face:** un contact „stă pe” de la început ține bucata doar cât punctul ei e la cel mult 0,05 mm peste cota la care
+  stătea, socotit unde a ajuns punctul (centrul și contactele se mișcă la fel); ridicat, iese din loc și se întoarce în
+  el când punctul coboară înapoi la cota lui (unghiul, exact, ca la masă). Axa prin aceste contacte rămâne la cota
+  aplecării (ADR 0411, decizia 2). Nimic nou în atelier.
+- **Unde e:** motorul: `sprijinPe` dă colțurile cu cota (x, y, z), `sprijinPeJ` le ține minte față de locul piesei (și
+  z) și dă cotele (`cote`); `seAsaza` primește `cotePiese`, apleacă punctele (`sp`, `h0`) și adaugă unghiul întoarcerii
+  în `alfa`. Cele două legături: `cotePe` (bucățile de pe masă) și `cotePuncte` (cele de pe piese).
+- **Probele:** unitare, scrise întâi (`trenulet.verificare.ridicate.test.ts`, nouă, patru; două roșii pe motorul de
+  dinainte): L-ul înalt aplecat peste colțul blocului pe un stâlp se răstoarnă lateral (până acum „stă pe”), cu martorul
+  lui; cel jos e ținut de colțul din spate care coboară înapoi pe bloc; L-ul de pe masă cu brațul pe un stâlp se
+  răstoarnă (până acum stătea); cu stâlpul scund, colțul stâlpului se întoarce și îl ține. Proba ținerii minte
+  (`trenulet.verificare.cade.test.ts`) citește colțurile cu cota lor. Fără probă în browser: atelierul nu se schimbă.
+- **Otrăvurile:** `3.Cg-9.py`, 13 / 13 (toate în motor), plus martorul, scăpat. La prima rulare au scăpat șase (locul
+  de la început, cota mereu a aplecării, cele două legături de pe masă, ținta și sensul întoarcerii), prinse după proba
+  stâlpului scund. Ancorele mutate: `3.Cg-3.py` M11, `3.Cg-4.py` M04, `3.Cg-7.py` M01, M02, M10, `3.Cg-8.py` M07, M08.
+  M04 din `3.Cg-4.py` (fără sprijinul pe stâlp) scăpa din setul lui de la 3.Cg-6 (brațul se apleca pe stâlp ca pe o
+  vecină și tot stătea); acum setul are și proba nouă, care îl prinde.
+- **Pe scene la întâmplare, distincte:** din 2 000 de bucăți pe un bloc, 31 de verdicte schimbate (25 din „stă pe” în
+  „cade”, 6 invers); din 2 000 de bucăți pe masă cu brațul pe un stâlp, 5 (3 din „se răstoarnă” în „stă”, 2 invers).
+  Construcțiile gata: aceleași verdicte, piesă cu piesă.
+- **Easy 3Draw 18.82.0.** Versiunea următoare: 18.83.0.
+- **Ce mai e deschis:** limita de 15° a căutării vecinelor oprește căutarea prea devreme cu o axă neparalelă cu cea de
+  dinainte (socotită exact, ar schimba 23 de verdicte din 2 000 pe un bloc, toate spre „stă pe”: o felie propusă);
+  frecarea; greutatea dată vecinelor; vecina deja atinsă (ADR 0412, „Ce nu face”).
+
+### Reguli și capcane (3.Cg-9)
+
+- **Generatorul de scene trebuie să dea scene distincte:** cel vechi (`seed * 1103515245` în virgulă mobilă) pierdea
+  precizie și repeta aceleași scene; numărătorile se fac pe scene distincte (cu un generator pe întregi, `Math.imul`).
+- **Un punct al bucății se socotește unde a ajuns, nu unde era:** rotirea în jurul unei axe de la masă mută tot ce e sus
+  la fel (centrul și contactele), deci poziția lor una față de alta e cea bună, chiar dacă axa nu trece prin contact.
+- **O probă care citește formatul ținerii minte se schimbă odată cu el** (aici, perechile au devenit triplete).
+- **O otravă veche se rulează cu probele de dinainte când se verifică dacă scăpa deja:** pe arborele cu probele noi, o
+  probă schimbată de felie cade din alt motiv și pare că o prinde.
 
 ## 3.Cg-8, gata (14.12, în cloud): a doua aplecare, după contactul cu o vecină (ADR 0411)
 

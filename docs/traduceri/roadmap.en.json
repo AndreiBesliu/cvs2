@@ -1789,6 +1789,10 @@
       "ro": "Pluginul ca parte din cvs2: tema, fonturile, contul văzut, închiderea fără pierderi",
       "en": "The plugin as part of cvs2: the theme, the fonts, the account it sees, closing without losses"
     },
+    "3487ef158dc5f69d": {
+      "ro": "Contactele „stă pe” de la început care se ridică la aplecare",
+      "en": "Initial “rests on” contacts that lift off while leaning"
+    },
     "348ee08680e86edb": {
       "ro": "când ai bila Ø6 și cântarul",
       "en": "when you have the Ø6 ball and the scale"
@@ -6557,6 +6561,10 @@
       "ro": "Dopul în vederea 3D",
       "en": "The plug in the 3D view"
     },
+    "c51b64b03d5cd4f4": {
+      "ro": "**Contactele „stă pe” de la început care se ridică la aplecare, în verificarea din „Modelul”** (fără mașină; ADR 0412, propus de linie cu recomandarea aplicată, la „Linia propune una (Recommended)” al owner-ului din 16.12 după-amiaza, dat mai departe de sesiunea principală; aleasă dintre cele patru rămase după ADR 0411 fiindcă e singura care poate spune „stă” despre o piesă care cade; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`). Un contact de la început ține bucata doar cât punctul ei e încă pe piesa care îl ținea (cel mult 0,05 mm peste cota lui, socotit unde a ajuns); ridicat, iese din loc și se întoarce când coboară înapoi la cota lui, cu unghiul exact, ca la masă. Nimic nou în atelier. Probele întâi: unitare (`trenulet.verificare.ridicate.test.ts`, nouă, patru, două roșii pe codul de dinainte); proba ținerii minte citește colțurile cu cota lor. Otrăvurile `3.Cg-9.py`: 13 / 13, plus martorul; șase prinse după proba stâlpului scund; ancorele mutate în `3.Cg-3.py`, `3.Cg-4.py` (setul, și cu proba nouă), `3.Cg-7.py`, `3.Cg-8.py`. Pe 4 000 de scene distincte, 36 de verdicte schimbate; construcțiile gata, aceleași. Easy 3Draw 18.82.0.",
+      "en": "**Initial “rests on” contacts that lift off while leaning, in the check in “The model”** (no machine; ADR 0412, proposed by the line with the recommendation applied, at the owner’s “Linia propune una (Recommended)” of 16.12 afternoon, passed on by the main session; chosen among the four left after ADR 0411 because it is the only one that can say “stands” about a piece that falls; in the line’s cloud session, on `wip/3.Xh-biblioteca-ui`). An initial contact holds the piece only while its point is still on the piece that held it (at most 0.05 mm above its height, taken where the point has moved to); lifted, it leaves the support and comes back when it descends to its height again, with the exact angle, as on the table. Nothing new in the workshop. Tests first: unit (`trenulet.verificare.ridicate.test.ts`, new, four, two red on the old code); the cache test reads the corners with their height. Poisons `3.Cg-9.py`: 13 / 13, plus the control; six caught after the low-pillar test; anchors moved in `3.Cg-3.py`, `3.Cg-4.py` (its set also gets the new test), `3.Cg-7.py`, `3.Cg-8.py`. On 4,000 distinct scenes, 36 verdicts changed; the ready-made builds, the same. Easy 3Draw 18.82.0."
+    },
     "c522fbef9a2f41e6": {
       "ro": "Regiunea păstrată, cu oracolul întâi",
       "en": "The kept region, oracle first"
@@ -7148,6 +7156,10 @@
     "d91ab102ce0131c4": {
       "ro": "Opțiunile ancorei și ale tastelor transformării",
       "en": "The options of the transform anchor and keys"
+    },
+    "d9301318f949ce3a": {
+      "ro": "Contactele „stă pe” de la început care se ridică la aplecare, în verificarea din „Modelul”",
+      "en": "Initial “rests on” contacts that lift off while leaning, in the check in “The model”"
     },
     "d945d735d69509b0": {
       "ro": "Bancul vizual v1",
