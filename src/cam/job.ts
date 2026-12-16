@@ -950,7 +950,7 @@ export function programDinDocument(
     // Doar urechile la locuri alese se ocrotesc (ADR 0394, întrebarea 7, a): cu „egale” sau „unde ține”, degroșarea și finisarea
     // coboară lemnul din jurul conturului la piele, deci urechile rămân cât ea. Spus o dată pe tăietură (recenzia lotului, 6).
     for (const [i, t] of taieturi.entries()) {
-      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi || puncteAlese(t)) continue;
+      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || (t.latura !== 'exterior' && t.latura !== 'interior') || !t.urechi || puncteAlese(t)) continue;
       if (urechiNeocrotite.has(i)) continue;
       urechiNeocrotite.add(i);
       avertismente.push(`${t.idLume}: pe o felie, degroșarea și finisarea ocolesc doar urechile „alese pe desen”; cu alte locuri, urechile rămân cât pielea de la fund`);
@@ -975,14 +975,19 @@ export function programDinDocument(
     const celula = Math.max(0, ...f.reliefuri.map((r) => r.forma.celula * Math.sqrt(Math.abs(r.matrice.a * r.matrice.d - r.matrice.b * r.matrice.c))));
     let ureche = 0;
     for (const [i, t] of taieturi.entries()) {
-      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || t.latura !== 'exterior' || !t.urechi) continue;
+      // Și urechile golurilor (ADR 0394, întrebarea 8, b; felia 21.C↑l): culoarul lor merge prin gol, spre interiorul lui.
+      if (t.instanta !== f.instanta || t.piesa !== f.piesa || t.tip !== 'profil' || (t.latura !== 'exterior' && t.latura !== 'interior') || !t.urechi) continue;
       const pts = puncteAlese(t), bucle = bucleToate[i] ?? [];
       if (!pts || bucle.length === 0) continue;
       const raza = t.urechi.latime / 2 + t.scula.diametru / 2 + MARJA_URECHE_FELIE, z = -(grosime - t.urechi.grosime);
       const L = Math.hypot(foaie.stoc.latime, foaie.stoc.inaltime);
       const proprie = conturDe(t), golurile = (x: Contur): boolean => { const p0 = x.varfuri[0]?.p; return p0 !== undefined && inRegiune(p0, [proprie]); };
-      // Contururile aceluiași element nu sunt altă insulă, oricâte profile ar avea (recenzia reparațiilor, constatarea 3).
-      const altele = contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))).map((x) => x.c);
+      // Contururile aceluiași element nu sunt altă insulă, oricâte profile ar avea (recenzia reparațiilor, constatarea 3). La un gol,
+      // celelalte insule sunt doar cele din el: insula urechii e tot ce e în afara lui (`lungimeCuloar`, `dinauntru`).
+      const golul = t.latura === 'interior';
+      const altele = golul
+        ? contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && golurile(x.c)).map((x) => x.c)
+        : contururiPiesei.filter((x) => taieturi[x.i]!.idLume !== t.idLume && !(taieturi[x.i]!.latura === 'interior' && golurile(x.c))).map((x) => x.c);
       // Urechile tăieturii acesteia, în lista obstacolelor: lemnul lor se măsoară față de suprafața fără ele (felia 21.C↑i).
       const primul = out.length, aleT: IntrebareUrechi[] = [];
       for (const q of pts) {
@@ -993,8 +998,9 @@ export function programDinDocument(
         }
         if (!c) continue;
         const dx = c.x - q.x, dy = c.y - q.y, d = Math.hypot(dx, dy);
-        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda }) : 0;
-        if (d > 1e-9 && l < L && !culoareOprite.has(i)) {
+        const l = d > 1e-9 ? lungimeCuloar(c, { x: dx / d, y: dy / d }, raza, proprie, altele, L, { banda, dinauntru: golul }) : 0;
+        // Culoarul unui gol se oprește mereu (la peretele opus sau la o insulă din gol): nimic de spus.
+        if (d > 1e-9 && l < L && !golul && !culoareOprite.has(i)) {
           // Culoarul oprit lângă altă insulă sau într-o fantă a piesei (constatarea 4): lemnul urechii nu ajunge la foaia întreagă.
           culoareOprite.add(i);
           avertismente.push(`${t.idLume}: pe o felie, culoarul unei urechi se oprește înainte de foaia întreagă (lângă altă insulă sau într-o fantă a piesei), deci urechea ține piesa de o fâșie înconjurată de pielea de la fund`);

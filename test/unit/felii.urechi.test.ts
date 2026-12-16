@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { incarca } from '../../src/model/incarcare.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
-import { comenziFelii, urechiCareIncap } from '../../src/cam/feliiPiese.ts';
+import { comenziFelii, urechiCareIncap, urechiGol } from '../../src/cam/feliiPiese.ts';
 import { programDinDocument, REGIM_IMPLICIT } from '../../src/cam/job.ts';
 import { doarFoaia } from '../../src/model/foi.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
@@ -153,18 +153,57 @@ test('21.C↑g, pe hârtie: pe un pătrat de 40, patru urechi la mijlocul laturi
   assert.deepEqual(urechiCareIncap(patrat(0.4), { ...I }, 1, 8), []);
 });
 
+test('21.C↑l, pe hârtie: urechile golului stau în dreptul urechilor insulei; fără insule, la distanțe egale, câte încap pe drumul dinăuntru', () => {
+  const patrat = (id: string, x0: number, a: number): ElementNod => ({
+    tip: 'element', id, matrice: { ...I },
+    forma: { tip: 'cale', inchis: true, varfuri: [[x0, x0], [x0 + a, x0], [x0 + a, x0 + a], [x0, x0 + a]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' } })) },
+  });
+  // Insula [20, 40]², golul [0, 60]². Urechile insulei, la mijlocul laturilor (21.C↑g); cele ale golului, pe normala laturii
+  // insulei, la mijlocul laturilor golului.
+  const insula = patrat('i', 20, 20), gol = patrat('g', 0, 60);
+  const ui = urechiCareIncap(insula, { ...I }, 6, 8);
+  assert.deepEqual(ui, [{ x: 30, y: 20 }, { x: 40, y: 30 }, { x: 30, y: 40 }, { x: 20, y: 30 }]);
+  assert.deepEqual(urechiGol(gol, [{ el: insula, locuri: ui }], { ...I }, 6, 8), [{ x: 30, y: 0 }, { x: 60, y: 30 }, { x: 30, y: 60 }, { x: 0, y: 30 }]);
+  // Fără insule: drumul dinăuntru e pătratul [3, 57]² (216 mm), deci patru urechi, la mijlocul laturilor golului.
+  assert.deepEqual(urechiGol(gol, [], { ...I }, 6, 8), [{ x: 30, y: 0 }, { x: 60, y: 30 }, { x: 30, y: 60 }, { x: 0, y: 30 }]);
+  // Pe un gol de 14 cu Ø6, drumul dinăuntru e pătratul de 8 (32 mm): trei urechi (10,7 între centre), nu patru (8 < 8,89); pe
+  // drumul de afară (56 + 6π ≈ 74,8 mm) ar fi încăput patru.
+  assert.equal(urechiGol(patrat('m', 0, 14), [], { ...I }, 6, 8).length, 3);
+  // Două insule pe latura de jos a golului: urechea primei, [10, 20]², la (16, 10), dă pe gol (16, 0). Cu a doua la [22, 32]² și
+  // urechea la (27, 32) (latura de sus), golul o primește sus, la (27, 60): rămân amândouă. Cu a doua lipită de prima, de la
+  // x = 20,5, și urechea la (24,5, 10), golul ar primi-o la (24,5, 0): pe drumul golului (y = 3), la 8,5 mm de (16, 3), sub
+  // W / 0,9 = 8,89, deci una pleacă.
+  const a = patrat('a', 10, 10);
+  const doua = urechiGol(gol, [{ el: a, locuri: [{ x: 16, y: 10 }] }, { el: patrat('b', 22, 10), locuri: [{ x: 27, y: 32 }] }], { ...I }, 6, 8);
+  assert.deepEqual(doua, [{ x: 16, y: 0 }, { x: 27, y: 60 }]);
+  const lipita: ElementNod = {
+    tip: 'element', id: 'c', matrice: { ...I },
+    forma: { tip: 'cale', inchis: true, varfuri: [[20.5, 10], [44.5, 10], [44.5, 22], [20.5, 22]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' } })) },
+  };
+  const aproape = urechiGol(gol, [{ el: a, locuri: [{ x: 16, y: 10 }] }, { el: lipita, locuri: [{ x: 24.5, y: 10 }] }], { ...I }, 6, 8);
+  assert.equal(aproape.length, 1, JSON.stringify(aproape));
+  assert.ok([16, 24.5].some((x) => Math.abs(aproape[0]!.x - x) < 1e-9 && Math.abs(aproape[0]!.y) < 1e-9), JSON.stringify(aproape));
+  // Golul prea strâmt pentru freză (un pătrat de 5 cu Ø6): niciuna (lucrarea refuză oricum golul).
+  assert.deepEqual(urechiGol(patrat('s', 0, 5), [{ el: patrat('t', 2, 1), locuri: [{ x: 2.5, y: 2 }] }], { ...I }, 6, 8), []);
+});
+
 /**
  * O singură felie de 10: o cupolă de rază 10 (vârful la față) și, în jurul ei, un inel plat între razele `rInel` și `rExt`, înalt
  * de 1,5. Urechile cupolei au 2 mm, deci vârful lor (la −8) e peste inel (la −8,5). Degroșarea e cu `deg` (plata Ø6, implicit),
  * finisarea cu bila Ø6, dacă nu e scoasă. Suprafețele tăiate cu urechi și fără, centrul cupolei în lume și avertismentele
  * programului cu urechi.
+ *
+ * Probele 21.C↑h–j judecă urechile cupolei (și ale conturului de afară), deci programul „cu urechi” e fără urechile golului
+ * (felia 21.C↑l), ca înaintea lor: octet cu octet programul de atunci. Cu `golCuUrechi`, programul întreg, cum iese la export.
  */
-async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, faraFinisare = false, zona?: Liber): Promise<{
+async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, faraFinisare = false, zona?: Liber, golCuUrechi = false): Promise<{
   cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number; avertismente: readonly string[];
   /** Amprenta programului cu urechi (IR-ul desfăcut, sha256, primele 16 cifre): aceeași, același G-code. */
   amprenta: string;
   /** Programul cu urechi. */
   program: Program;
+  /** Documentul feliei cu urechi (cel din care iese `cu`). */
+  doc: Document;
 }> {
   const n = 2 * Math.round(rExt + 2) / CM, c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
   for (let j = 0; j < n; j++) {
@@ -181,7 +220,10 @@ async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, far
   if (!r.ok) assert.fail(r.motiv);
   assert.equal(r.felii.length, 1);
   const d = executa(istoricNou(doc), r.comanda).doc;
-  const df = doarFoaia(d, r.foi[0]!);
+  const dfTot = doarFoaia(d, r.foi[0]!);
+  const df: Document = golCuUrechi ? dfTot : {
+    ...dfTot, piese: dfTot.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' && o.latura === 'interior' ? { ...o, urechi: null } : o)) })),
+  };
   const fara: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' ? { ...o, urechi: null } : o)) })) };
   let avertismente: readonly string[] = [], amprenta = '', program: Program | undefined;
   const sup = (dd: Document, tine: boolean): ((x: number, y: number) => number) => {
@@ -196,7 +238,7 @@ async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, far
     return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
   };
   const cu = sup(df, true);
-  return { cu, fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente, amprenta, program: program! };
+  return { cu, fr: sup(fara, false), X: 40 + c, Y: 40 + c, avertismente, amprenta, program: program!, doc: df };
 }
 
 /**
@@ -616,4 +658,50 @@ test('21.C↑i cu zone (ADR 0350): lemnul urechilor se judecă pe liniile tăiat
   for (const x of a) assert.ok(lemnSpus(x) <= lemnSpus(b[0]!) + 1e-9, `${x} față de ${b[0]}`);
   // Martorul fără zonă, neschimbat: programul de azi (cu 21.C↑j, urechea tăiată la gol), octet cu octet.
   assert.equal(fara.amprenta, AMPRENTA_INEL_26_J);
+});
+
+test('21.C↑l: urechile golului (inelul de la 32, degroșarea Ø10) țin lemnul la vârful lor în gol; pe piesă lasă doar umărul discului lor', async () => {
+  // Felia cu urechi pe gol, cum iese la export. Urechile au 12 mm (21.C↑f), discul lor raza 12 / 2 + 10 / 2 + 0,5 = 11,5, iar
+  // finisarea (bila Ø6) mai ține freza sus o rază de 3 în jurul lui. Pe piesă (inelul, înalt de 1,5, sub vârful urechii, la 2),
+  // umărul rămâne cel mult 2 − 1,5 = 0,5 peste model, ca la urechile conturului de afară (ADR 0394, întrebarea 7, a).
+  const z = await cupolaCuInel(32, plata(10), 50, false, undefined, true);
+  const op = z.doc.piese[0]!.operatii, locuri = (latura: string): { x: number; y: number }[] => op
+    .filter((o) => o.tip === 'profil' && o.latura === latura)
+    .flatMap((o) => Object.values(o.urechi?.locuri ?? {}).flat().map((q) => ({ x: q.x + 40, y: q.y + 40 })));
+  const gol = locuri('interior'), toate = [...gol, ...locuri('exterior')];
+  assert.equal(gol.length, 4, JSON.stringify(gol));
+  // În dreptul cupolei: fiecare ureche a golului pe aceeași rază cu o ureche a cupolei (la 1°).
+  const unghi = (q: { x: number; y: number }): number => Math.atan2(q.y - z.Y, q.x - z.X);
+  const cupola = locuri('exterior').filter((q) => Math.hypot(q.x - z.X, q.y - z.Y) < 12);
+  for (const q of gol) {
+    assert.ok(cupola.some((u) => Math.abs(Math.atan2(Math.sin(unghi(q) - unghi(u)), Math.cos(unghi(q) - unghi(u)))) < Math.PI / 180), `${JSON.stringify(q)}`);
+  }
+  // În gol, la 2 mm de perete, pe raza urechii: lemnul la vârful ei (−8), nu pielea (−9,5) de fără urechi.
+  for (const q of gol) {
+    const u = { x: (q.x - z.X) / Math.hypot(q.x - z.X, q.y - z.Y), y: (q.y - z.Y) / Math.hypot(q.x - z.X, q.y - z.Y) };
+    const x = q.x - 2 * u.x, y = q.y - 2 * u.y;
+    assert.ok(z.cu(x, y) >= -8 - 0.05 && z.fr(x, y) <= -9.5 + 0.05, `(${x}, ${y}): cu ${z.cu(x, y)}, fără ${z.fr(x, y)}`);
+  }
+  // Pe inel, pe partea golului (până la raza 42, înaintea umărului urechilor conturului de afară, de la ~40,5): lemnul în plus cel
+  // mult umărul (0,5), plus creasta bilei peste vârful urechii (pasul 1,5: 3 − √(9 − 0,75²) ≈ 0,095); pe tot inelul, dincolo de
+  // 11,5 + 3 + 5 de orice ureche, deloc; pe cupolă (raza sub 8), deloc: discul urechilor golului e tăiat la golul dintre insule
+  // (21.C↑j).
+  let departe = 0;
+  for (let x = z.X - 52; x <= z.X + 52; x += 0.5) {
+    for (let y = z.Y - 52; y <= z.Y + 52; y += 0.5) {
+      const rc = Math.hypot(x - z.X, y - z.Y), a = z.cu(x, y), b = z.fr(x, y);
+      if (rc >= 32.5 && rc <= 49.5) {
+        if (rc <= 42) assert.ok(a <= b + 0.5 + 0.1, `(${x}, ${y}), raza ${rc.toFixed(2)}: pe inel, cu urechi ${a}, fără ${b}`);
+        if (toate.every((q) => Math.hypot(q.x - x, q.y - y) > 19.5)) {
+          departe++;
+          assert.ok(a <= b + 0.01, `(${x}, ${y}), raza ${rc.toFixed(2)}: departe de urechi, cu ${a}, fără ${b}`);
+        }
+      }
+      if (rc < 8) assert.ok(a <= b + 0.01, `(${x}, ${y}): pe cupolă, cu ${a}, fără ${b}`);
+    }
+  }
+  assert.ok(departe > 1000, `${departe} puncte pe inel departe de urechi`);
+  // Culoarul unui gol se oprește mereu (la peretele opus sau la cupolă): avertismentul „foaia întreagă” rămâne doar al cupolei.
+  const opriti = z.avertismente.filter((a) => a.includes('foaia întreagă'));
+  assert.equal(opriti.length, 1, JSON.stringify(z.avertismente));
 });

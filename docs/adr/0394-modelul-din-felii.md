@@ -8,7 +8,8 @@ recomandarea în față; mergi cu recomandările, ca până acum. Mișcă mașin
 recomandările**; răspunsurile owner-ului pot schimba orice felie care nu e încă unită. Câmpul nou al documentului cere întâi
 numărul schemei de la sesiunea principală. **Întrebarea 7 (urechile pe felii), răspunsă pe 10.12:** „mergem cu recomandarile
 tale” (owner-ul, ~08:00, transmis de sesiunea principală), deci a: degroșarea și finisarea unei felii nu ating locurile
-urechilor (felia 21.C↑e).
+urechilor (felia 21.C↑e). **Întrebarea 8 (o insulă în golul altei insule), răspunsă pe 16.12:** „Urechi pe orice gol” (owner-ul,
+în sesiunea principală, la întrebarea grupată), deci b: orice gol al unei felii primește urechi (felia 21.C↑l).
 
 ## Ce e azi
 
@@ -138,6 +139,7 @@ copiate.
 | 21.C↑j-2 | Reparațiile recenziei lui 21.C↑j: golul de referință al probei pe hârtie, marginea insulei tăiată exact la cilindru (fără sub-estimarea de până la 8 mm), arcul cu bulge-ul uriaș, fără `Math.hypot`, fâșia la degroșare, proba inelului de la 22 pe tot discul; gata pe 15.12 |
 | 21.C↑j-3 | A doua rundă a recenziei: marginea insulei lipită de latura cilindrului (tăiată la r + 1e-6), garanția „niciodată peste” calificată la insulele curbe (feliile au doar linii), „e pe o insulă?” pe benzi de y (de sute de ori mai repede, același răspuns); gata pe 15.12 |
 | 21.C↑k | Proba pieselor desprinse pe felie (11.3↑c; linia 3D): golul unei insule se taie prin foaie pe dinăuntru, fără urechi, deci tot ce e în el cade, cu tot cu cupola; exportul o spune, la orice rază a inelului; doar proba, programul neschimbat; gata pe 15.12 |
+| 21.C↑l | Urechi pe orice gol (întrebarea 8, b; linia 3D): golul primește urechi la locuri alese, în dreptul urechilor insulelor din el, altfel la distanțe egale; degroșarea și finisarea le ocolesc, cu culoarul prin gol; mișcă mașina; gata pe 16.12, la recenzie |
 
 ### Implementarea
 
@@ -506,6 +508,41 @@ copiate.
     (`operatiiDesprinse`), dar cu urechile „unde ține” cupola cade la fel: lemnul de care s-ar putea ține e tot în gol, deci nu
     e legat de foaie. Omul primește un buton care nu repară. Reparația mișcă mașina, deci e întrebarea 8.
 
+- **21.C↑l** (16.12, linia 3D; **mișcă mașina**). Răspunsul la întrebarea 8: b, „Urechi pe orice gol”.
+  - **Ce face.** `comenziFelii` dă fiecărui gol al feliei (profilul pe dinăuntru) urechi la locuri alese, cu lățimea și grosimea
+    celor ale conturului de afară (`latimeUrecheFelie`, min(2, t / 2)). Lucrarea le taie ca pe orice urechi alese (ADR 0211).
+  - **Locurile** (`urechiGol`, `src/cam/feliiPiese.ts`). Cu insule direct în gol (exterioarele din el care nu stau într-un alt gol
+    din el), câte una în dreptul fiecărei urechi a unei insule: de la ureche, pe normala spre afară a insulei, până la gol
+    (`inDreptul`). Normala e perpendiculara pe coarda insulei dintre punctele de la ± W / 2 de ureche: conturul vine din celulele
+    reliefului, în trepte, iar „punctul golului cel mai apropiat” devia (măsurat: 2,7° pe inelul de la 32, 1,5 mm din puntea de
+    2 mm a urechilor de 12 cu Ø10); cu coarda, 0,5° (0,3 mm). Într-un gol îngust, unde drumul insulei și al golului se
+    suprapun, lemnul rămâne doar unde ambele tăieturi urcă, deci cele două punți trebuie să stea pe aceeași rază; într-unul lat,
+    puntea insulei o ține de lemnul din gol, iar a golului, lemnul din gol de piesă. Pe drumul golului (conturul decalat cu Ø / 2
+    spre interior), cele prea apropiate pleacă, pe rând, după regula lucrării (`urecheCareNuIncape`). Fără insule, ca pe un contur
+    exterior: la distanțe egale, câte încap pe drumul dinăuntru (`urechiCareIncap`, cu latura „interior”). Freza care nu încape
+    în gol: niciuna (lucrarea refuză oricum golul).
+  - **Ocrotirea** (`src/cam/job.ts`, `src/cam/culoarFelie.ts`). Urechile golului intră în ocolirea degroșării și a finisării
+    (întrebarea 7, a), cu discul lor și un culoar prin gol: `lungimeCuloar` cu `dinauntru` citește insula urechii ca tot ce e în
+    afara golului, deci culoarul se oprește înainte ca discul să ajungă la peretele opus sau la o insulă din gol; celelalte
+    insule sunt doar contururile din gol; cilindrul care intră pe o insulă din gol e tăiat la golul dintre ele (21.C↑j).
+    Avertismentul „culoarul se oprește înainte de foaia întreagă” nu se spune pentru un gol (se oprește mereu).
+  - **Costul.** Pe piesă, lângă gol, urechile golului lasă umărul discului lor, ca urechile conturului de afară pe insula lor
+    (întrebarea 7, a): unde modelul e sub vârful urechii, cel mult vârful minus modelul (plus creasta frezei), pe discul urechii
+    și banda frezei; dincolo, nimic. Deșeul din golurile goale rămâne și el prins, deci se scoate de mână, cu urechile rupte.
+    Programul oricărei felii cu goluri se schimbă; fără goluri (feliile plăcii 21), octet cu octet ca înainte.
+  - **Probele, întâi.** `felii.desprinse.test.ts`: pe inelele de 22, 26, 27, 32 și 40, nimic desprins, judecat și de proba
+    aplicației, și de simulatorul independent din oracole (`test/oracles/simulare.ts`, pe fișierele exportate: lemnul de la fund,
+    umplut din marginea ferestrei pe 4 vecini, ajunge la centrul cupolei, și nu doar prin piele: drumul are peste tot cel puțin
+    grosimea inelului); martorul, fără urechile golului, cade la ambele judecăți (cazurile lui 21.C↑k). `felii.urechi.test.ts`:
+    pe hârtie (pătrate concentrice, insule apropiate, un gol mic și unul în care freza nu încape) și pe felie (inelul de la 32:
+    urechile golului pe aceeași rază cu ale cupolei, la 1°; lemnul la vârful lor în gol; pe inel, cel mult umărul, iar departe
+    de urechi nimic; pe cupolă, nimic). Probele 21.C↑h–j judecă urechile cupolei pe programul fără urechile golului: amprentele
+    lor rămân aceleași, deci urechile cupolei și ale conturului de afară ies octet cu octet ca înainte. `culoarFelie.test.ts`:
+    culoarul prin gol, pe hârtie. Otrăvurile `21.C-l.py`; K05 din `21.C-k.py` a ieșit (reparația pe care o simula e acum regula).
+  - **Limitele știute.** Normala unei urechi a insulei poate trece, până la gol, pe lângă altă insulă din el: urechea golului e
+    atunci după ea, iar punțile nu se mai întâlnesc într-un gol îngust (proba urechilor la export o spune). Pe un gol cu multe
+    insule, urechile lui pot fi mai puține decât ale insulelor (regula spațierii).
+
 ## Întrebările (cu recomandarea în față)
 
 1. **Ce se feliază?** a) reliefurile și modelele 3D (recomandat: rândul e S + D); b) doar modelele 3D acum.
@@ -529,7 +566,7 @@ copiate.
    iese octet cu octet ca azi; o felie a liniei, cu oracolul întâi și recenzia, apoi proba pe mașină, întâi în aer); b) urechi
    pe orice gol al unei felii (și deșeul din golurile goale rămâne prins; schimbă programul oricărei felii cu goluri; feliile
    plăcii 21 n-au); c) ca azi, doar avertismentul, cu „Pune urechile unde țin” ascuns pentru o parte care cade
-   cu golul altei insule.
+   cu golul altei insule. **Răspunsul (16.12): b** („Urechi pe orice gol”; felia 21.C↑l).
 
 ## Consecințe
 

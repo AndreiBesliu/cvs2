@@ -22571,3 +22571,20 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
 
 **Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
 
+
+## 2026-12-16 — Linia 3D: urechi pe orice gol al feliei (21.C↑l) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** răspunsul owner-ului la ADR 0394, întrebarea 8, în întrebarea grupată din 16.12: „Urechi pe orice gol”.
+**Started:** 16.12, 07:35, pe `wip/3d`.
+
+- `urechiGol` și `inDreptul` (`src/cam/feliiPiese.ts`): fiecare gol al feliei primește urechi la locuri alese, în dreptul
+  urechilor insulelor din el (normala insulei mediată pe lățimea urechii, până la gol; „punctul cel mai apropiat” devia cu 2,7°
+  pe conturul în trepte), altfel la distanțe egale pe drumul dinăuntru; regula spațierii a lucrării.
+- Ocrotirea urechilor golului (`src/cam/job.ts`): discul și culoarul prin gol (`lungimeCuloar` cu `dinauntru`,
+  `src/cam/culoarFelie.ts`), tăiat la insulele din gol (21.C↑j); fără avertismentul „foaia întreagă” pentru un gol.
+- Probele întâi: `felii.desprinse.test.ts` (cu judecata independentă a simulatorului din oracole: lemnul de la fund, umplut
+  din marginea foii, ajunge la cupolă, și cu grosimea inelului), `felii.urechi.test.ts` (pe hârtie, alinierea, umărul pe
+  piesă), `culoarFelie.test.ts`; probele 21.C↑h–j pe programul fără urechile golului (amprentele neschimbate);
+  `felii.piese.test.ts` la regula nouă. Otrăvurile `21.C-l.py`; K05 din `21.C-k.py` a ieșit.
+
+**Completed:** 16.12, cu porțile în CI; recenzia independentă și proba owner-ului în aer rămân.
