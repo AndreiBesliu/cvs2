@@ -46,7 +46,9 @@ import { cspPentru, hashuriInline } from './cspHtml.ts';
  *   1 000 kB din 25.11 (ADR 0146: aceeași decizie a owner-ului; totalul era 880,9 kB, iar frezele, relieful și cotele
  *   lucrau toate în cei 19,1 kB rămași), 1 200 kB din 29.11 (ADR 0147: decizia owner-ului, „ok, ridica plafonul la
  *   1200 kB si porneste cele patru si poti incepe 4.Proiectele”; totalul era 967,5 kB, iar cele patru linii pornite
- *   atunci, 3D din modele, Relieful 2, canelurile și teșirea, proiectele, nu încăpeau în cei 32,5 kB rămași);
+ *   atunci, 3D din modele, Relieful 2, canelurile și teșirea, proiectele, nu încăpeau în cei 32,5 kB rămași), 1 400 kB
+ *   din 16.12 (ADR 0149: decizia owner-ului, „Ridic la 1 400 kB (Recomandat)”; după unirea 272, totalul era 1 197,4 kB,
+ *   iar Setări › Mașina mea, urechile pe golurile feliilor și Ctrl+D cu cotele nu mai încăpeau în cei 2,6 kB rămași);
  * - pagina `/admin` (ADR 0040, decizia din 16.10): bucata ei (`PaginaAdmin-*`, cu Firebase: contul, Firestore, funcțiile,
  *   App Check; 170 kB la felia 3.3) are plafonul ei și nu intră în totalul aplicației, fiindcă aplicația n-o descarcă
  *   niciodată. Firebase-ul pe care îl aduce raportorul de erori (3.2, ADR 0043) intră în total: îl descarcă oricine are o
@@ -54,7 +56,7 @@ import { cspPentru, hashuriInline } from './cspHtml.ts';
  *   și de raportor: adminul se măsoară cu tot ce aduce (închiderea lui), raportorul la fel, cu plafonul lui.
  */
 const PLAFON_PORNIRE_KB = 125;
-const PLAFON_TOTAL_KB = 1200;
+const PLAFON_TOTAL_KB = 1400;
 const PLAFON_ADMIN_KB = 200;
 /**
  * Ușa de încărcare a proiectului vine înaintea primei randări pentru oricine are un proiect salvat (proiectLocal): are

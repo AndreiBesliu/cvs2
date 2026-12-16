@@ -5485,6 +5485,10 @@
       "ro": "Întinzătorul șenilei: placa de întindere",
       "en": "The track tensioner: the tensioner plate"
     },
+    "a6b8932a46a373b3": {
+      "ro": "Plafonul total, 1 200 → 1 400 kB",
+      "en": "The total cap, 1,200 → 1,400 kB"
+    },
     "a6da42f42b6cfdae": {
       "ro": "Senderul (complet); §10 Senzor de lungime, Colțul XY, Override + jurnal, Planarea",
       "en": "The sender (complete); §10 Tool length sensor, XY corner, Override + log, Surfacing"
