@@ -1,0 +1,110 @@
+# ADR 0328: Conturul vectorial al reliefului, pe un interval de înălțime și din baghetă
+
+**Starea:** acceptat pe 16.12.2026. Rândul 69 din prag („Conturul vectorial al reliefului (pe interval de înălțime); tăiere
+după culoare; magic wand”, v1) a trecut la linia 3D la întrebarea grupată a sesiunii principale despre propunerea tăierii:
+„Linia 3D, după (Recomandat)”. La întrebările de dinaintea codului, owner-ul a ales recomandările: „E acoperită deja
+(Recomandat)” (tăierea după culoare), „Înălțimea apropiată (Recomandat)” (bagheta) și „Netezite, sub o toleranță
+(Recomandat)” (căile).
+
+**Continuă:** ADR 0310 (relieful, grila și compusul), ADR 0311 (dalele), ADR 0220 (nucleul trasării: pătratele mergătoare și
+curbele), ADR 0325 §6 (analiza reliefului, alături în panou).
+
+## Contextul
+
+Rândul 69 are trei părți:
+- **conturul pe un interval de înălțime:** ArtCAM face un vector din marginea reliefului sau dintr-o felie a lui pe Z;
+- **tăierea după culoare:** un vector din regiunile de aceeași culoare ale unei imagini;
+- **bagheta (magic wand):** un clic alege o zonă și îi face conturul.
+
+Proba propusă în faza 2 (`docs/faza2/arhitectura/propunere-simplitate.md`, etapa 23) e un con cu baza Ø50 și înălțimea 10,
+tăiat la înălțimea 2: cercul de Ø40 (50 · (1 − 2/10)), ± 0,3 mm.
+
+## Decizia
+
+1. **Tăierea după culoare e acoperită de trasare, fără cod nou.** O imagine color pusă pe foaie se trasează pe culori
+   („Trasează…” din rândul imaginii, ADR 0272 §7, felia 25.8↑b; trasarea pe culori, ADR 0221, felia 25.2↑), cu o piesă pe
+   culoare. Rândul din prag o spune, cu commit-urile acelor felii.
+2. **Conturul pe un interval.** Celulele compusului (straturile vizibile, ca pe planșă) cu `jos < z ≤ sus`; fără `sus`, tot
+   ce e peste `jos`. Cu `jos` = 0, planul zero rămâne afară: e conturul reliefului.
+3. **Bagheta.** Un clic pe relief alege zona legată prin laturi de celula apăsată, cu înălțimea la cel mult o toleranță (mm)
+   față de a ei. Merge pe un platou, pe fundul unui buzunar, pe o bandă a unei pante.
+4. **Căile, netezite sub o toleranță.** Buclele nivelului se fac cu pătratele mergătoare ale trasării (`contururi`), cu
+   interpolarea liniară între centrele celulelor; liniile și cubicele, cu `curbeleBuclei` pe treapta „fidel”. Abaterea de la
+   buclă se spune, în mm (cel mult 0,22 celule). Un contur care atinge marginea grilei se închide pe ea, nu dincolo.
+5. **Unde se calculează.** În workerul reliefului (cererea `contur`), pe compusul decodat. Funcția e pură, în
+   `src/jobs/conturRelief.ts`: `src/relief` nu importă trasarea (regula `relief-doar-model-geom`), iar bazinul nu importă
+   geometria (`bazinul-fara-interfata`), deci conturul iese ca formă simplă (`ConturGrila`), aceeași cu `Contur`.
+6. **Ce iese pe foaie.** O piesă nouă, fără operații, cu toate buclele (exterioarele și golurile), pusă exact peste relief cu
+   matricea lui, într-un singur pas de anulare (felia 19.1↑m-2). Rolul se pune apoi din Tăierea, ca pe orice desen.
+7. **Fără schemă nouă** și fără nimic care să miște mașina: conturul e un desen; programul se schimbă doar când omul îi dă un rol.
+
+## Feliile
+
+| Felia | Ce face |
+|---|---|
+| 19.1↑m-1 | Partea pură (`conturRelief`: câmpul intervalului, umplerea baghetei, buclele, curbele, marginea) și cererea `contur` a workerului, cu proba pe hârtie |
+| 19.1↑m-2 | „Contur din relief” în panoul Relieful (jos, sus), piesa nouă pe foaie, manualul |
+| 19.1↑m-3 | Bagheta: un mod al pânzei, clic pe relief, toleranța în panou |
+
+## Implementarea (19.1↑m-1)
+
+- `src/jobs/conturRelief.ts`:
+  - **câmpul intervalului:** min(z − jos, sus − z + p), cu pragul p = 10⁻⁶ mm, deci o celulă e înăuntru exact când
+    jos + p ≤ z ≤ sus;
+  - **câmpul baghetei:** pe zona legată, t − |z − z₀| + p; o celulă în toleranță, dar nelegată, −t (afară); restul,
+    t − |z − z₀|;
+  - **buclele:** cu `contururi` din trasare; punctele de dincolo de grilă, aduse pe margine;
+  - **curbele:** `curbeleBuclei` cu `TREPTE.fidel`, apoi în mm;
+  - **refuzurile:** `interval` (`sus ≤ jos` sau nefinit), `toleranta`, `punct` (în afara grilei), `gol`, `prea-multe`
+    (plafonul trasării).
+- `src/jobs/calculRelief.ts`: cererea `contur` (`nx`, `ny`, `celula`, straturile, cererea), răspunsul `contur` (contururile,
+  abaterea, celulele); refuzul are codul `contur`, iar `detaliu` e codul conturului.
+- Probele (`test/unit/conturRelief.test.ts`), pe hârtie, scrise întâi:
+  - conul tăiat la 2 dă cercul de rază 20 la cel mult 0,03 mm, de zece ori sub cele 0,3 ale fișei;
+  - intervalul [2, 6] dă inelul de razele 10 și 20;
+  - un platou lipit de marginea grilei se închide pe ea;
+  - planul zero rămâne afară;
+  - bagheta pe un platou nu ia platoul de aceeași înălțime de alături;
+  - bagheta pe pantă ia banda de razele de pe hârtie;
+  - pe un contur ondulat, r(θ) = 15 + 0,3 · sin(24θ), curbele stau la cel mult 0,025 de nivelul adevărat (pe treapta „fidel”,
+    ~0,017; pe „neted”, ~0,037: așa a fost prinsă otrava M06, scăpată la prima rulare);
+  - refuzurile;
+  - în worker, rezultatul e funcția pură pe compusul decodat.
+
+## Implementarea (19.1↑m-2)
+
+- Panoul (`src/app/ConturReliefPanou.tsx`), în secțiunea **Relieful**, după măsura reliefului: **De la** și **Până la** (mm, cu
+  virgula sau punctul; **Până la** gol: fără limită de sus), **Fă conturul**; greșeala scrisă (un număr de necitit, „Până la”
+  cel mult „De la”) e spusă înaintea calculului. Înălțimile sunt ale compusului (cele din rândul Z al panoului): pe o felie, tot
+  ale reliefului întreg, nu ale ferestrei ei.
+- Calculul, adus la primul clic (`src/app/reliefConturCalcul.ts`, cu `conturRelief` din `reliefDesenCalcul.ts`): straturile
+  vizibile, din browser (un strat din formă lipsă se reface din rețetă); conturul din worker; apoi `formeContur`
+  (`src/app/conturReliefForme.ts`, pur): contururile, în milimetrii elementului, duse pe foaie prin matricea lui în lume, cu
+  punctele de control ale cubicelor. Abaterea spusă e cea de pe foaie (a grilei înmulțită cu scara reliefului).
+- Acțiunea nouă `foaie.contur-relief` („Contur din relief”), cu câmpul `formeNoi` al contextului: aceeași comandă ca „Fă desen
+  din cotă” (`comandaDesenCota`), fără cote: o piesă nouă, fără operații, aleasă, într-un pas de anulare. Un relief schimbat
+  cât se calculează nu primește conturul de dinainte.
+- Probele, scrise întâi: `test/unit/conturRelief.piesa.test.ts` (un pătrat cu o cubică pe un relief rotit cu 90° și mutat la
+  (100, 50), pe hârtie; acțiunea prin registru: piesa, fără operații, aleasă, un pas) și `test/e2e/relief.contur.spec.ts`
+  (relieful de probă, mutat la (50, 40): conturul de la 2 mm e 32,10 × 32,00 la X 50, Y 40; greșeala scrisă; intervalul fără
+  celule; anularea).
+- Manualul, în ambele limbi, în capitolul reliefului.
+
+## Implementarea (19.1↑m-3)
+
+- În blocul „Contur din relief”: **Toleranța baghetei** (mm, implicit 0,5) și **Bagheta…**, care trimite evenimentul ferestrei
+  `cncvs2-bagheta` (relieful și toleranța). Panoul și editarea nu se importă una pe alta (numele evenimentului stă în amândouă,
+  iar proba le compară), deci nimic nu intră în pornire.
+- Editarea (`Editare.tsx`) ascultă evenimentul și pornește modul `ModBagheta.tsx`, adus la prima folosire, cu banda lui sus;
+  cât ține, editorul e oprit, ca la celelalte moduri ale pânzei. Modul se închide cu Escape, cu **Gata**, la schimbarea foii
+  active și când relieful pleacă de pe foaie.
+- Clicul stâng pe pânză: punctul de pe foaie, apoi celula de sub el (`celulaDinPunct`, pur: prin inversa matricei
+  elementului, ⌊x / c⌋, ⌊y / c⌋; în afara grilei, refuzul „punct”), cererea `bagheta` a workerului și piesa nouă, prin aceeași
+  acțiune `foaie.contur-relief`. Modul rămâne, pentru alte zone. Toleranța e pe înălțimile reliefului.
+- Probele: `celulaDinPunct` pe hârtie, cu relieful rotit și mutat; numele evenimentului, același în panou și în editare; în
+  browser, pe relieful de probă mutat la (50, 40), cu toleranța 1: clicul în afara reliefului e refuzat (iar relieful rămâne ales:
+  editorul e oprit), clicul pe jumătatea stângă dă 31,70 × 32,00 la X 50, Y 40, Escape iese.
+- Clicul pe jumătatea dreaptă (la înălțimea 0) dă zona ei, 31,70 × 32,00 la X 82,30. Otrăvurile `19.1m-3.py`, 9 / 9: două
+  (celula rotunjită, i și j schimbate) au scăpat întâi și au cerut un punct cu fracția peste jumătate și acest clic.
+- Manualul, în ambele limbi, în capitolul reliefului.
+
