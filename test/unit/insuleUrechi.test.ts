@@ -67,6 +67,35 @@ test('21.C↑l-2: același contur cu două profile (același element) și un ele
   assert.equal(pe(l, 120, 120), true, 'insula de afară');
 });
 
+test('21.C↑l-3: o ramă cu două profile (același element, același contur) se numără o dată: regiunea nu se întoarce', () => {
+  // Recenzia lui 21.C↑l-2, constatarea 1: rama E2 [−50, 200]² are încă un profil exterior; în golul ei G2, inelul H cu golul A,
+  // insula I în A și vecinul O. Numărat de două ori, perechea ramă + gol ar întoarce par-imparul: inelul și golul A „insule”.
+  const E2 = ext('E2', patrat(-50, -50, 200, 200)), E2b = ext('E2', patrat(-50, -50, 200, 200)), G2 = gol('G2', patrat(-20, -20, 170, 170));
+  const H = ext('H', patrat(0, 0, 100, 100)), A = gol('A', patrat(10, 10, 40, 40)), I = ext('I', patrat(20, 20, 30, 30));
+  const O = ext('O', patrat(110, 110, 130, 130));
+  const l = insuleDinAfaraInelului([E2, E2b, G2, H, A, I, O], 'A', A.c);
+  assert.equal(pe(l, 15, 15), false, 'golul A');
+  assert.equal(pe(l, 5, 5), false, 'inelul');
+  assert.equal(pe(l, 25, 25), true, 'insula din gol');
+  assert.equal(pe(l, 120, 120), true, 'vecinul');
+  assert.equal(pe(l, -40, -40), true, 'rama');
+  // Și o insulă cu două profile, nu doar rama.
+  const l2 = insuleDinAfaraInelului([H, A, I, ext('I', patrat(20, 20, 30, 30)), O], 'A', A.c);
+  assert.equal(pe(l2, 25, 25), true, 'insula din gol, cu două profile');
+});
+
+test('21.C↑l-3: un profil exterior pus chiar pe gol nu e inelul care îl ține', () => {
+  // Recenzia lui 21.C↑l-2, constatarea 2: același contur ca golul A (al aceluiași element), cu latura „exterior”. Vârful 0 al
+  // pătratului e colțul din stânga-jos, pe care `inRegiune` îl dă înăuntru: fără paza lui, H ar fi chiar golul.
+  const H = ext('H', patrat(0, 0, 100, 100)), A = gol('A', patrat(10, 10, 40, 40)), Ax = ext('A', patrat(10, 10, 40, 40));
+  const I = ext('I', patrat(20, 20, 30, 30)), O = ext('O', patrat(110, 110, 130, 130));
+  const l = insuleDinAfaraInelului([H, A, Ax, I, O], 'A', A.c);
+  assert.equal(pe(l, 15, 15), false, 'golul A');
+  assert.equal(pe(l, 5, 5), false, 'inelul');
+  assert.equal(pe(l, 25, 25), true, 'insula din gol');
+  assert.equal(pe(l, 120, 120), true, 'vecinul');
+});
+
 test('21.C↑l-2: fără niciun contur exterior în jurul golului, doar insulele din el', () => {
   const A = gol('A', patrat(10, 10, 40, 40)), I = ext('I', patrat(20, 20, 30, 30)), O = ext('O', patrat(110, 110, 130, 130));
   const l = insuleDinAfaraInelului([A, I, O], 'A', A.c);

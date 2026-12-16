@@ -219,7 +219,7 @@ test('21.C↑l-2, pe hârtie: un gol cu foarte multe insule primește cel mult P
  * Probele 21.C↑h–j judecă urechile cupolei (și ale conturului de afară), deci programul „cu urechi” e fără urechile golului
  * (felia 21.C↑l), ca înaintea lor: octet cu octet programul de atunci. Cu `golCuUrechi`, programul întreg, cum iese la export.
  */
-async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, faraFinisare = false, zona?: Liber, golCuUrechi = false): Promise<{
+async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, faraFinisare = false, zona?: Liber, golCuUrechi = false, inelDublat = false): Promise<{
   cu: (x: number, y: number) => number; fr: (x: number, y: number) => number; X: number; Y: number; avertismente: readonly string[];
   /** Amprenta programului cu urechi (IR-ul desfăcut, sha256, primele 16 cifre): aceeași, același G-code. */
   amprenta: string;
@@ -243,7 +243,14 @@ async function cupolaCuInel(rInel: number, deg: Liber = plata(6), rExt = 40, far
   if (!r.ok) assert.fail(r.motiv);
   assert.equal(r.felii.length, 1);
   const d = executa(istoricNou(doc), r.comanda).doc;
-  const dfTot = doarFoaia(d, r.foi[0]!);
+  const dfSimplu = doarFoaia(d, r.foi[0]!);
+  // Cu `inelDublat`, conturul de afară al inelului mai are un profil exterior, fără urechi (recenzia lui 21.C↑l-2, constatarea 1).
+  const exteriorS = dfSimplu.piese[0]!.operatii.find((o) => o.tip === 'profil' && o.latura === 'exterior')!;
+  const elsS = (dfSimplu.piese[0]!.radacina as unknown as { copii: { id: string; forma: { varfuri?: { p: { x: number; y: number } }[] } }[] }).copii;
+  const razaS = (id: string): number => Math.max(...(elsS.find((e) => e.id === id)!.forma.varfuri ?? []).map((q) => Math.hypot(q.p.x - c, q.p.y - c)));
+  const dfTot: Document = !inelDublat ? dfSimplu : {
+    ...dfSimplu, piese: dfSimplu.piese.map((p) => ({ ...p, operatii: [...p.operatii, { ...exteriorS, id: 'dublat', noduri: [[...exteriorS.noduri].sort((a, b) => razaS(b) - razaS(a))[0]!], urechi: null }] })),
+  };
   const df: Document = golCuUrechi ? dfTot : {
     ...dfTot, piese: dfTot.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' && o.latura === 'interior' ? { ...o, urechi: null } : o)) })),
   };
@@ -769,17 +776,19 @@ test('21.C↑l-2: golurile în goluri: golul de afară primește urechi doar în
  * subțire al inelului și ajunge pe vecin. Întoarce suprafețele cu toate urechile (`cu`), fără urechile golului (`fg`), centrul,
  * vecinul (centrul și raza), id-urile golului și ale vecinului și avertismentele.
  */
-async function inelCuVecin(): Promise<{
+async function inelCuVecin(rama = false, ramaDublata = false): Promise<{
   cu: (x: number, y: number) => number; fg: (x: number, y: number) => number; X: number; Y: number;
   vx: number; vy: number; vr: number; gol: string; vecin: string; avertismente: readonly string[];
+  /** Urechile golului, în lume. */
+  urechiGol: { x: number; y: number }[];
 }> {
-  const ext = 52, n = Math.round((2 * ext + 4) / CM), c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
+  const ext = rama ? 58 : 52, n = Math.round((2 * ext + 4) / CM), c = n * CM / 2, v = new Float64Array(n * n).fill(NaN);
   const ung = (106.6 * Math.PI) / 180, vx = 33.3 * Math.cos(ung), vy = 33.3 * Math.sin(ung), vr = 15;
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * CM - c, y = (j + 0.5) * CM - c, r = Math.hypot(x, y);
       if ((x / 9) ** 2 + (y / 4) ** 2 <= 1) v[j * n + i] = 8;
-      else if ((r >= 15 && r <= 16) || Math.hypot(x - vx, y - vy) <= vr) v[j * n + i] = 1.5;
+      else if ((r >= 15 && r <= 16) || Math.hypot(x - vx, y - vy) <= vr || (rama && r >= 51 && r <= 55)) v[j * n + i] = 1.5;
     }
   }
   // Pasul lateral al degroșării cel mult cât freza (Ø2): 1,6.
@@ -788,16 +797,30 @@ async function inelCuVecin(): Promise<{
   const r = comenziFelii(doc, 'f1', 'i', 'm', { nx: n, ny: n, celula: CM, z: v }, { cerere: { fel: 'grosime', grosime: 10 } });
   if (!r.ok) assert.fail(r.motiv);
   assert.equal(r.felii.length, 1);
-  const df = doarFoaia(executa(istoricNou(doc), r.comanda).doc, r.foi[0]!);
-  const ops = df.piese[0]!.operatii, interior = ops.find((o) => o.tip === 'profil' && o.latura === 'interior')!;
-  const gol = interior.noduri[0]!;
+  const df0 = doarFoaia(executa(istoricNou(doc), r.comanda).doc, r.foi[0]!);
+  const ops0 = df0.piese[0]!.operatii, interior = ops0.find((o) => o.tip === 'profil' && o.latura === 'interior')!;
+  // Golul inelului: cel cu raza ~15 (cu rama, și golul ramei e un gol al feliei).
+  const els0 = (df0.piese[0]!.radacina as unknown as { copii: { id: string; forma: { varfuri?: { p: { x: number; y: number } }[] } }[] }).copii;
+  const raza0 = (id: string): number => Math.max(...(els0.find((e) => e.id === id)!.forma.varfuri ?? []).map((q) => Math.hypot(q.p.x - c, q.p.y - c)));
+  const gol = interior.noduri.find((x) => raza0(x) > 14 && raza0(x) < 17)!;
+  // Rama cu încă un profil exterior, fără urechi (recenzia lui 21.C↑l-2, constatarea 1).
+  const exterior0 = ops0.find((o) => o.tip === 'profil' && o.latura === 'exterior')!;
+  const df: Document = !ramaDublata ? df0 : {
+    ...df0, piese: df0.piese.map((p) => ({ ...p, operatii: [...p.operatii, { ...exterior0, id: 'dublat', noduri: [[...exterior0.noduri].sort((a, b) => raza0(b) - raza0(a))[0]!], urechi: null }] })),
+  };
+  const ops = df.piese[0]!.operatii;
   assert.ok(Object.values(interior.urechi?.locuri ?? {}).flat().length > 0, 'golul are urechi');
   // Vecinul: conturul exterior al cărui vârf e cel mai departe de centru (raza ~48,5).
   const els = (df.piese[0]!.radacina as unknown as { copii: { id: string; forma: { varfuri?: { p: { x: number; y: number } }[] } }[] }).copii;
   const raza = (id: string): number => Math.max(...(els.find((e) => e.id === id)!.forma.varfuri ?? []).map((q) => Math.hypot(q.p.x - c, q.p.y - c)));
   const exterior = ops.find((o) => o.tip === 'profil' && o.latura === 'exterior')!;
-  const vecin = [...exterior.noduri].sort((a, b) => raza(b) - raza(a))[0]!;
-  assert.ok(raza(vecin) > 40, `vecinul ${vecin}: raza ${raza(vecin)}`);
+  // Vecinul: conturul exterior cu centrul (media vârfurilor) cel mai aproape de centrul discului vecin.
+  const centru = (id: string): { x: number; y: number } => {
+    const vs = (els.find((e) => e.id === id)!.forma.varfuri ?? []).map((q) => q.p);
+    return { x: vs.reduce((a, q) => a + q.x, 0) / vs.length - c, y: vs.reduce((a, q) => a + q.y, 0) / vs.length - c };
+  };
+  const vecin = [...exterior.noduri].sort((a, b) => Math.hypot(centru(a).x - vx, centru(a).y - vy) - Math.hypot(centru(b).x - vx, centru(b).y - vy))[0]!;
+  assert.ok(raza(vecin) > 40 && Math.hypot(centru(vecin).x - vx, centru(vecin).y - vy) < 2, `vecinul ${vecin}: raza ${raza(vecin)}`);
   const fg: Document = { ...df, piese: df.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => (o.tip === 'profil' && o.latura === 'interior' ? { ...o, urechi: null } : o)) })) };
   let avertismente: readonly string[] = [];
   const sup = (dd: Document, tine: boolean): ((x: number, y: number) => number) => {
@@ -807,7 +830,20 @@ async function inelCuVecin(): Promise<{
     const fs = [...pePeScula(pr.program).values()].map(({ freza, pasi }) => suprafata(pasi, freza));
     return (x, y) => Math.min(0, ...fs.map((f) => f(x, y)));
   };
-  return { cu: sup(df, true), fg: sup(fg, false), X: 40 + c, Y: 40 + c, vx, vy, vr, gol, vecin, avertismente };
+  const urechiGol = (interior.urechi?.locuri?.[gol] ?? []).map((q) => ({ x: 40 + q.x, y: 40 + q.y }));
+  return { cu: sup(df, true), fg: sup(fg, false), X: 40 + c, Y: 40 + c, vx, vy, vr, gol, vecin, avertismente, urechiGol };
+}
+
+/** Puntea urechilor golului rămâne în gol: la 1 și la 2 mm de perete, spre centru, lemnul cel puțin cu 1,5 peste cel fără ele. */
+function punteaInGol(o: Awaited<ReturnType<typeof inelCuVecin>>): void {
+  assert.ok(o.urechiGol.length > 0, 'golul are urechi');
+  for (const q of o.urechiGol) {
+    const d = Math.hypot(o.X - q.x, o.Y - q.y), ux = (o.X - q.x) / d, uy = (o.Y - q.y) / d;
+    for (const k of [1, 2]) {
+      const x = q.x + k * ux, y = q.y + k * uy;
+      assert.ok(o.cu(x, y) >= o.fg(x, y) + 1.5, `(${x.toFixed(2)}, ${y.toFixed(2)}), la ${k} mm în gol: cu urechi ${o.cu(x, y)}, fără ${o.fg(x, y)}`);
+    }
+  }
 }
 
 test('21.C↑l-2: discul unei urechi a golului care trece de peretele inelului pe o insulă vecină e tăiat la golul dintre ele, iar lemnul rămas se spune', async () => {
@@ -830,4 +866,33 @@ test('21.C↑l-2: discul unei urechi a golului care trece de peretele inelului p
     assert.equal(spuse.length, 1, JSON.stringify(o.avertismente));
     assert.ok(lemnSpus(spuse[0]!) >= M - 0.02, `spus ${lemnSpus(spuse[0]!)}, măsurat ${M}`);
   }
+  // Tăiat la golul dintre insule, cilindrul își păstrează partea din gol: puntea urechii rămâne (recenzia lui 21.C↑l-2,
+  // constatarea 3: fără asta, o ocrotire pusă pe dos trecea).
+  punteaInGol(o);
+});
+
+test('21.C↑l-3: un profil dublat pe conturul de afară al inelului nu schimbă culoarele urechilor cupolei', async () => {
+  // Recenzia lui 21.C↑l-2, constatarea 1, partea veche: la urechile de afară, „celelalte insule” numărau de două ori conturul cu
+  // două profile, deci inelul de la 22 ieșea „gol”, iar culoarele cupolei treceau peste el. Pe inel, de la gol până la 30 (înaintea
+  // conturului de afară, tăiat acum de două ori), suprafața e aceeași cu și fără profilul dublat.
+  const a = await cupolaCuInel(22), b = await cupolaCuInel(22, plata(6), 40, false, undefined, false, true);
+  let n = 0;
+  for (let x = a.X - 30; x <= a.X + 30; x += 0.5) {
+    for (let y = a.Y - 30; y <= a.Y + 30; y += 0.5) {
+      const rc = Math.hypot(x - a.X, y - a.Y);
+      if (rc < 22.5 || rc > 30) continue;
+      n++;
+      assert.ok(Math.abs(b.cu(x, y) - a.cu(x, y)) <= 0.01, `(${x}, ${y}), raza ${rc.toFixed(2)}: cu profilul dublat ${b.cu(x, y)}, fără ${a.cu(x, y)}`);
+    }
+  }
+  assert.ok(n > 1000, `${n} puncte pe inel`);
+  assert.deepEqual(peste(b.avertismente), peste(a.avertismente));
+});
+
+test('21.C↑l-3: o ramă cu încă un profil exterior nu întoarce ocrotirea urechilor golului', async () => {
+  // Recenzia lui 21.C↑l-2, constatarea 1: cazul de mai sus, cu o ramă (razele 51–55) care mai are un profil exterior, fără urechi.
+  // Numărată de două ori, rama și golul ei întorceau par-imparul „celorlalte insule”: golul inelului ieșea insulă, deci urechea
+  // golului era tăiată acolo, iar puntea ei scădea de la 2 la 1 mm.
+  const o = await inelCuVecin(true, true);
+  punteaInGol(o);
 });

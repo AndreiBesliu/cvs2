@@ -1301,6 +1301,10 @@
       "ro": "Trasarea din imagine; EPS și AI vechi, cu cititor propriu",
       "en": "Tracing from an image; old EPS and AI, with our own reader"
     },
+    "2676c00f378c37fc": {
+      "ro": "Reparațiile celei de-a doua recenzii",
+      "en": "The fixes from the second review"
+    },
     "267a30b5608884ff": {
       "ro": "Nivelul rapid local în 12 s: `tsc`, regulile de import (11 reguli, 10 capcane, 48 de module; controalele: o regulă stricată și o încălcare reală pică), 26 de teste, build determinist (69,9 kB gzip, plafon 100), licențele (4 dependențe de rulare, MIT). `dependency-cruiser` nu suportă TypeScript 7, deci citește prin swc. Cârligul `git add -A` în `.claude/`. Workflow-urile `rapid` (push) și `complet` (noaptea, e2e în Edge). Treceri: ciclul raportat o dată, binarul nedeclarat în `exports`, licențele din lanțul de dependențe, nu din marcajul `dev`.",
       "en": "Local rapid level in 12 s: `tsc`, import rules (11 rules, 10 traps, 48 modules; controls: a broken rule and a real violation both fail), 26 tests, deterministic build (69.9 kB gzip, cap 100), licences (4 runtime dependencies, MIT). `dependency-cruiser` does not support TypeScript 7, so it reads through swc. The `git add -A` hook in `.claude/`. Workflows `rapid` (push) and `complet` (nightly, e2e in Edge). Passes: the cycle reported once, the binary not declared in `exports`, licences taken from the dependency chain, not from the `dev` flag."
@@ -4376,6 +4380,10 @@
     "837e5ee55429ed79": {
       "ro": "Rolul de tăiere din panou și traseul la zi, adus din etapa 5",
       "en": "The cutting role in the panel and the up-to-date toolpath, brought forward from stage 5"
+    },
+    "83949672bb2a8cbe": {
+      "ro": "**Reparațiile celei de-a doua recenzii** (ADR 0394, „Implementarea”, 21.C↑l-3; **mișcă mașina**; linia 3D; recenzia, de un recenzent separat): un contur cu mai multe profile se numără o dată (`faraDubluri`), altfel regiunea celorlalte insule se întorcea (urechea golului tăiată în gol, puntea de 2 mm la 1 mm; la urechile de afară, culoarele peste un inel dublat); un profil exterior pus chiar pe gol nu e inelul; puntea urechilor golului probată în gol. Probele întâi, roșii pe codul dinainte. Otrăvurile `21.C-l3.py`.",
+      "en": "**The fixes from the second review** (ADR 0394, “Implementation”, 21.C↑l-3; **moves the machine**; 3D line; the review done by a separate reviewer): a contour with several profiles is counted once (`faraDubluri`), otherwise the region of the other islands was inverted (the tab of a hole cut inside the hole, the 2 mm bridge down to 1 mm; for the outer tabs, the corridors over a doubled ring); an outer profile put right on a hole is not the ring; the bridge of the hole tabs tested in the hole. The tests first, red on the code before. The poisons `21.C-l3.py`."
     },
     "83edac4913407194": {
       "ro": "Documentația live: manualul utilizatorului",

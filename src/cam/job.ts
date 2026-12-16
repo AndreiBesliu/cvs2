@@ -23,7 +23,7 @@ import { planBanca, type GauraBanca } from './bancaPlan.ts';
 import { traseuBanca } from './bancaTraseu.ts';
 import { lungimeCuloar } from './culoarFelie.ts';
 import { urecheTaiata } from './urecheTaiata.ts';
-import { insuleDinAfaraInelului } from './insuleUrechi.ts';
+import { faraDubluri, insuleDinAfaraInelului } from './insuleUrechi.ts';
 import { ineleBuzunar, ordineInele, traseuBuzunar } from './buzunar.ts';
 import { traseuParalel } from './paralel.ts';
 import { bucatiRestInLant, taieBucati } from './rest.ts';
@@ -958,9 +958,11 @@ export function programDinDocument(
     }
     // Insulele feliei (felia 21.C↑h): contururile profilelor ale piesei din aceeași instanță, exterioarele și golurile, citite
     // par-impar. Culoarul unei urechi nu intră în celelalte insule; ale ei sunt conturul ei exterior și golurile dinăuntrul lui.
-    const contururiPiesei = taieturi.flatMap((t, i) => (
+    // Câte un contur pe element și geometrie (recenzia lui 21.C↑l-2, constatarea 1): două profile pe același contur, citite
+    // par-impar, i-ar întoarce regiunea.
+    const contururiPiesei = faraDubluri(taieturi.flatMap((t, i) => (
       t.instanta === f.instanta && t.piesa === f.piesa && t.tip === 'profil' && (t.latura === 'exterior' || t.latura === 'interior') && !esteCaleDeschisa(t.forma)
-        ? [{ i, c: conturDe(t) }] : []));
+        ? [{ i, id: t.idLume, c: conturDe(t) }] : [])));
     // Cât ține freza sus în jurul unui culoar (recenzia reparațiilor lotului, 15.12, constatarea 5): raza celei mai mari freze a
     // finisărilor de pe aceeași piesă (felia 21.C↑h-4), sau a degroșărilor, dacă piesa n-are finisare; aceeași bandă pentru
     // toate, ca degroșarea și finisarea să aibă același culoar. Finisarea vine după degroșare și pornește de la fața plăcii, deci

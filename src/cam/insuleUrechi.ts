@@ -13,17 +13,31 @@ import { inRegiune } from '../geom/distanta.ts';
 export type ConturInsula = { readonly id: string; readonly latura: 'exterior' | 'interior'; readonly c: Contur };
 
 const varf0 = (x: Contur): Punct | undefined => x.varfuri[0]?.p;
+/** Geometria exactă a unui contur (vârfurile și segmentele): două profile pe același contur dau aceeași cheie. */
+const cheie = (c: Contur): string => JSON.stringify(c.varfuri);
+
+/**
+ * Câte un contur pe element și geometrie (recenzia lui 21.C↑l-2, constatarea 1): mai multe profile pe același contur dau mai multe
+ * tăieturi cu același contur, iar o listă citită par-impar care îl numără de două ori își întoarce regiunea.
+ */
+export function faraDubluri<T extends { readonly id: string; readonly c: Contur }>(l: readonly T[]): T[] {
+  const vazute = new Set<string>();
+  return l.filter((x) => { const k = `${x.id}|${cheie(x.c)}`; if (vazute.has(k)) return false; vazute.add(k); return true; });
+}
 /** Vârful 0 al lui `x` e în regiunea lui `y`? (Contururile feliei nu se taie, deci un vârf spune unde e tot conturul.) */
 const inauntru = (x: Contur, y: Contur): boolean => { const q = varf0(x); return q !== undefined && inRegiune(q, [y]); };
 
 /**
- * Celelalte insule ale discului unei urechi a golului `gol` (al elementului `idGol`), din contururile feliei: toate, afară de
- * cele ale elementului golului, de inelul H (toate contururile elementului lui) și de golurile directe ale lui H. Fără H (un gol
- * pe care nu-l cuprinde niciun contur exterior), doar contururile din gol.
+ * Celelalte insule ale discului unei urechi a golului `gol` (al elementului `idGol`), din contururile feliei, fiecare o dată
+ * (`faraDubluri`): toate, afară de cele ale elementului golului, de inelul H (toate contururile elementului lui) și de golurile
+ * directe ale lui H. Fără H (un gol pe care nu-l cuprinde niciun contur exterior), doar contururile din gol.
  */
-export function insuleDinAfaraInelului(contururi: readonly ConturInsula[], idGol: string, gol: Contur): Contur[] {
+export function insuleDinAfaraInelului(contururiCuDubluri: readonly ConturInsula[], idGol: string, gol: Contur): Contur[] {
+  const contururi = faraDubluri(contururiCuDubluri), cheieGol = cheie(gol);
   const ext = contururi.filter((x) => x.latura === 'exterior');
-  const tin = ext.filter((x) => inauntru(gol, x.c));
+  // Un profil exterior pus chiar pe gol (același contur) nu e inelul: vârful 0 al conturului poate ieși „înăuntrul” lui însuși
+  // (recenzia lui 21.C↑l-2, constatarea 2). O insulă din gol nu poate cuprinde vârful golului.
+  const tin = ext.filter((x) => cheie(x.c) !== cheieGol && inauntru(gol, x.c));
   const H = tin.find((x) => !tin.some((y) => y.id !== x.id && inauntru(y.c, x.c)));
   if (!H) return contururi.filter((x) => x.id !== idGol && inauntru(x.c, gol)).map((x) => x.c);
   const golDirect = (x: ConturInsula): boolean => x.latura === 'interior' && inauntru(x.c, H.c)

@@ -140,7 +140,8 @@ copiate.
 | 21.C↑j-3 | A doua rundă a recenziei: marginea insulei lipită de latura cilindrului (tăiată la r + 1e-6), garanția „niciodată peste” calificată la insulele curbe (feliile au doar linii), „e pe o insulă?” pe benzi de y (de sute de ori mai repede, același răspuns); gata pe 15.12 |
 | 21.C↑k | Proba pieselor desprinse pe felie (11.3↑c; linia 3D): golul unei insule se taie prin foaie pe dinăuntru, fără urechi, deci tot ce e în el cade, cu tot cu cupola; exportul o spune, la orice rază a inelului; doar proba, programul neschimbat; gata pe 15.12 |
 | 21.C↑l | Urechi pe orice gol (întrebarea 8, b; linia 3D): golul primește urechi la locuri alese, în dreptul urechilor insulelor din el, altfel la distanțe egale; degroșarea și finisarea le ocolesc, cu culoarul prin gol; mișcă mașina; gata pe 16.12, recenzia (un recenzent separat) a găsit două lucruri importante, reparate în 21.C↑l-2 |
-| 21.C↑l-2 | Reparațiile recenziei lui 21.C↑l: la o ureche a golului, insula ei e inelul care ține golul, deci cilindrul și măsura văd și insulele de dincolo de inel; zece otrăvuri vechi fără ancoră, aduse la zi; golul strâmt fără urechi; cel mult `PLAFON.urechi` pe gol; proba golurilor în goluri; mișcă mașina; gata pe 16.12 |
+| 21.C↑l-2 | Reparațiile recenziei lui 21.C↑l: la o ureche a golului, insula ei e inelul care ține golul, deci cilindrul și măsura văd și insulele de dincolo de inel; 12 otrăvuri vechi fără ancoră, aduse la zi; golul strâmt fără urechi; cel mult `PLAFON.urechi` pe gol; proba golurilor în goluri; mișcă mașina; gata pe 16.12; a doua recenzie a găsit încă un lucru important, reparat în 21.C↑l-3 |
+| 21.C↑l-3 | Reparațiile recenziei lui 21.C↑l-2: un contur cu mai multe profile se numără o dată (altfel regiunea celorlalte insule se întorcea, iar urechea golului ieșea tăiată în gol; la urechile de afară, culoarele treceau peste un inel cu două profile); un profil exterior pus chiar pe gol nu e inelul; puntea urechii golului probată în gol; mișcă mașina; gata pe 16.12 |
 
 ### Implementarea
 
@@ -566,6 +567,23 @@ copiate.
     golul strâmt fără insule, plafonul pe un gol de 1 200 cu 160 de insule, golurile în goluri. `insuleUrechi.test.ts`, pe
     hârtie, regiunea „celorlalte insule”: un inel cu două goluri, o insulă cu gol în gol, inelul în golul unei rame, două profile
     pe același contur și un element compus, un gol fără inel. Otrăvurile `21.C-l2.py`.
+- **21.C↑l-3** (16.12, linia 3D; **mișcă mașina**). Reparațiile celei de-a doua recenzii (un recenzent separat), pe 21.C↑l-2.
+  - **Profilele dublate (constatarea 1, importantă).** Lista „celorlalte insule”, citită par-impar, ținea de două ori un contur
+    cu două profile (două tăieturi, același contur). Cu o ramă dublată în jurul inelului, regiunea se întorcea: golul și inelul
+    ieșeau insule, iar insula din gol și vecinul, goluri, deci urechea golului era tăiată chiar în gol (măsurat de recenzent:
+    puntea de 2 mm scădea la 1 mm). Slăbiciunea era veche la urechile de afară (o ramă sau un inel dublat dădeau avertismente
+    fără sens și culoare peste el); 21.C↑l-2 o adusese și la urechile golului. Acum fiecare contur se numără o dată pe element și
+    geometrie (`faraDubluri`, `src/cam/insuleUrechi.ts`), la construcția lui `contururiPiesei` (`src/cam/job.ts`) și în regula
+    inelului.
+  - **Profilul exterior pus pe gol (constatarea 2).** Condiția scoasă în 21.C↑l-2 nu era de prisos: un profil exterior pe chiar
+    conturul golului (al aceluiași element) poate ieși „înăuntrul” lui însuși, după vârful 0, și lua locul inelului. Acum un
+    contur cu geometria golului nu poate fi inelul.
+  - **Proba care nu proba (constatarea 3).** Pe cazul vecinului, lemnul rămas pe vecin e 0, deci jumătatea „se spune” a probei nu
+    rula. Acum proba cere și ca puntea urechilor golului să rămână în gol (la 1 și 2 mm de perete, cel puțin 1,5 mm peste
+    pielea de fără ele), ce ar prinde o ocrotire pusă pe dos.
+  - **Probele, întâi** (roșii pe codul dinainte): pe hârtie, o ramă și o insulă cu două profile, un profil exterior pe gol; în
+    program, rama dublată (puntea −6,94 pe codul dinainte, la vârful urechii acum) și un profil dublat pe inelul cupolei
+    (suprafața inelului aceeași cu și fără el). Otrăvurile `21.C-l3.py`.
 
 ## Întrebările (cu recomandarea în față)
 

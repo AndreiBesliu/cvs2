@@ -22613,3 +22613,15 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 
 **Completed:** 16.12, ~10:40; porțile în CI, apoi o a doua recenzie, pe reparații.
 
+## 2026-12-16 — Linia 3D: reparațiile celei de-a doua recenzii (21.C↑l-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** a doua recenzie independentă (un recenzent separat), pe 21.C↑l-2. **Started:** 16.12, 10:45, pe `wip/3d`.
+
+- `src/cam/insuleUrechi.ts`: `faraDubluri` (câte un contur pe element și geometrie), folosit în regula inelului; un contur cu
+  geometria golului nu poate fi inelul. `src/cam/job.ts`: `contururiPiesei` fără dubluri (și pentru urechile de afară).
+- Probele întâi: în `insuleUrechi.test.ts`, profilele dublate și profilul exterior pe gol; în `felii.urechi.test.ts`, puntea
+  urechilor golului în gol, rama dublată, profilul dublat pe inelul cupolei.
+- Otrăvurile `21.C-l3.py`.
+
+**Completed:** 16.12, ~11:40; porțile în CI, apoi recenzia reparațiilor.
+
