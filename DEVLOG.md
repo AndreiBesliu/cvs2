@@ -22581,3 +22581,13 @@ mea, „Secțiunea întreagă”. **Started:** 16.12, 07:19. **Completed:** 16.1
 - Lista posturilor din Setări se ia din contracte: cu lista copiată, bundlerul despărțea contractele de depozit în două bucăți
   noi (+35 B gzip în pornire); din contracte, rămâne `numeFisier`, +16 B. Spus sesiunii principale înaintea raportului.
 
+
+## 2026-12-16 — Sesiunea principală: plafonul total 1 400 kB (ADR 0149) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** răspunsul owner-ului la întrebarea grupată despre plafon, „Ridic la 1 400 kB (Recomandat)”. **Started:** 16.12,
+07:25, pe `wip/3.Bj-plafon` (din `main` `0abfa33f`).
+
+- ADR 0149 (cifrele, pârghia respinsă: patru funcții la prima folosire, ~150 kB); `PLAFON_TOTAL_KB` 1 200 → 1 400 în
+  `scripts/build-determinist.ts`, cu rândul lui în comentariu; rândul din indexul ADR. Pornirea rămâne 125 kB.
+
+**Completed:** 16.12, ~08:50, cu porțile în CI pe `6db5d1d3` (completul 49725693770, verde).
