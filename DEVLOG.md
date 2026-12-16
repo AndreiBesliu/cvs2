@@ -22663,3 +22663,15 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 - `21.C-l3.py`: P01 cu ancoră nouă.
 
 **Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.
+
+## 2026-12-16 — Linia exportului: 28.9↑d, „Citește setările de la mașină” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~15:10): „Da, pornește (Recommended)” la „Ia setările de
+la mașină” (ADR 0295, alegerea 6, a), cu condițiile: proba întâi, pe emulatorul GRBL; doar citirea `$$`; pornirea nu crește;
+manualul în ambele limbi. **Started:** 16.12, 17:16. **Completed:** 16.12, 17:50.
+
+- Probele întâi (unitare pe emulatorul GRBL, una din browser cu mașina simulată), văzute căzând; apoi citirea în sesiunea
+  senderului (`citesteSetari`, doar `$$`), motivul și citirea în învelișul ferestrei Mașina, butonul în Setări › Mașina mea.
+- Setările ajung la înveliș prin semnalul deja în pornire: pornirea are aceiași octeți ca pe `main` (368 064 B); totalul +0,6 kB.
+- Eticheta e „Citește setările de la mașină”: în captura Setărilor, „Ia” se citea „la”.
+
