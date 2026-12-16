@@ -27,6 +27,8 @@ function masina(raspuns: RezultatMasina = { ok: true, rezultat: null }) {
     pauza: () => { cereri.push(['pauza']); return raspuns; },
     opreste: () => { cereri.push(['opreste']); return raspuns; },
     anuleaza: () => {},
+    motivCitire: () => { cereri.push(['motivCitire']); return null; },
+    citesteSetari: async () => { cereri.push(['citesteSetari']); return raspuns; },
   };
   return { m, cereri };
 }
