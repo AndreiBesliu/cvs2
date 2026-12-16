@@ -123,18 +123,21 @@ function scade(piesa: Contur, altele: readonly Contur[]): { readonly regiuni: re
   return { regiuni, atinse };
 }
 
-/** Intersecția (ADR 0186 §2): partea comună tuturor; fiecare pas taie exteriorul, iar găurile de până atunci se scad din nou. */
+/**
+ * Intersecția (ADR 0186 §2): partea comună tuturor, pas cu pas. Intersecția a două regiuni fără găuri n-are găuri (complementul
+ * ei e unirea a două mulțimi nemărginite, conexe, deci e conex), așa că fiecare pas taie doar exteriorul unor bucăți fără găuri;
+ * un pas al motorului care ar întoarce totuși o gaură e un eșec.
+ */
 function intersecteaza(contururi: readonly Contur[]): Regiune[] {
-  let regiuni: Regiune[] = [{ exterior: contururi[0]!, gauri: [] }];
+  let bucati: Contur[] = [contururi[0]!];
   for (const c of contururi.slice(1)) {
-    regiuni = regiuni.flatMap((r) => {
-      let bucati: Regiune[] = pas(r.exterior, c, 'intersectie').regiuni.map((g) => ({ exterior: g.exterior, gauri: [...g.gauri] }));
-      for (const h of r.gauri) bucati = bucati.flatMap((b) => [...regiuneMinus(b, h).bucati]);
-      return bucati;
-    });
-    if (regiuni.length === 0) return [];
+    bucati = bucati.flatMap((b) => pas(b, c, 'intersectie').regiuni.map((g) => {
+      if (g.gauri.length > 0) throw new Refuz('esuat');
+      return g.exterior;
+    }));
+    if (bucati.length === 0) return [];
   }
-  return regiuni;
+  return bucati.map((exterior) => ({ exterior, gauri: [] }));
 }
 
 /** O componentă a unirii: regiunea și formele (indicii lor) care au intrat în ea. */

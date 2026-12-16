@@ -27,7 +27,8 @@ alegerii. Butoanele Boolean (extensia barei și meniul de clic dreapta) sunt act
   vechi pierd ce acoperă noua parte, iar găurile noi vin din unirea exterioarelor;
 - **scăderea:** golurile pe care un contur le atinge se unesc întâi cu el (două cercuri suprapuse dau o singură gaură), apoi
   golul se scoate din exterior; golurile neatinse rămân în bucata care le cuprinde;
-- **intersecția:** fiecare pas taie exteriorul, iar găurile de până atunci se scad din nou.
+- **intersecția:** fiecare pas taie bucățile de până atunci; intersecția a două regiuni fără găuri n-are găuri (complementul ei
+  e unirea a două mulțimi nemărginite și conexe), deci bucățile rămân fără găuri.
 Două cazuri rare, pe care pașii nu le pot ține, se refuză cu motiv (`complicat`: „fă booleanul în doi pași”): găurile a două
 părți unite care s-ar suprapune, și unirea a două goluri care ar lăsa între ele o insulă.
 

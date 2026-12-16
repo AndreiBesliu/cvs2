@@ -41,6 +41,11 @@ test('unirea: un cerc în gaura ramei rămâne separat; unul care atinge rama in
   const u = reusit(booleanSelectie(d, 0, ['mijloc', 'jos', 'sus', 'st', 'dr'], 'reuniune'));
   assert.equal(u.forme.length, 1, 'doar rama se schimbă');
   assert.ok(!u.sterse.includes('mijloc'), 'cercul din gaură rămâne');
+  // Și ales ultimul, după ce rama e deja închisă: tot separat (nu se lipește de ramă).
+  const w = reusit(booleanSelectie(d, 0, ['jos', 'sus', 'st', 'dr', 'mijloc'], 'reuniune'));
+  assert.equal(w.forme.length, 1);
+  assert.ok(!w.sterse.includes('mijloc'), 'cercul din gaură rămâne și ales ultimul');
+  aproape(Math.abs(arieCuSemn(contur(w.forme[0]!, w.forme[0]!.gauri[0]!))), 6400, 'gaura ramei, întreagă');
   const v = reusit(booleanSelectie(d, 0, ['jos', 'sus', 'st', 'dr', 'pe-rama'], 'reuniune'));
   assert.equal(v.forme.length, 1);
   // Jumătatea de sus a cercului (centrul pe marginea barei de jos) intră în gaură: gaura scade cu 12,5π.
@@ -71,6 +76,23 @@ test('scăderea: din placă se scot trei cercuri dinăuntru (trei găuri), două
   aproape(arie(u2.forme[0]!), 6000 - (50 * Math.PI - lentila), 'aceeași arie în altă ordine');
 });
 
+test('unirea: bara care închide rama atinge și un pătrat atârnat în gaura nouă: gaura pierde partea pătratului', () => {
+  // Pătratul (40, 70)–(60, 95) intră 5 mm în bara de sus și 20 × 20 în gaură; jos, stânga, dreapta, pătratul, apoi sus.
+  const d = docDin(stoc, ...rama, drept('q', 40, 70, 20, 25));
+  const u = reusit(booleanSelectie(d, 0, ['jos', 'st', 'dr', 'q', 'sus'], 'reuniune'));
+  assert.equal(u.forme.length, 1);
+  assert.equal(u.forme[0]!.gauri.length, 1);
+  aproape(Math.abs(arieCuSemn(contur(u.forme[0]!, u.forme[0]!.gauri[0]!))), 6000, 'gaura fără pătrat');
+  assert.equal(u.sterse.length, 5);
+});
+
+test('scăderea: o formă care stă întreagă într-o gaură a piesei nu se socotește atinsă (rămâne)', () => {
+  const d = docDin(stoc, drept('placa', 0, 0, 100, 60), cerc('mare', 50, 30, 20), cerc('mic', 50, 30, 5));
+  const s = reusit(booleanSelectie(d, 0, ['placa', 'mare', 'mic'], 'diferenta'));
+  assert.deepEqual(s.sterse, ['placa', 'mare'], 'cercul mic, din gaura cercului mare, rămâne');
+  aproape(arie(s.forme[0]!), 6000 - 400 * Math.PI, 'aria');
+});
+
 test('scăderea: o bară care taie placa în două dă două forme', () => {
   const d = docDin(stoc, drept('placa', 0, 0, 100, 60), drept('bara', 45, -10, 10, 80));
   const s = reusit(booleanSelectie(d, 0, ['placa', 'bara'], 'diferenta'));
@@ -98,5 +120,16 @@ test('intersecția cu conturul exterior al unei rame; mai puțin de două forme:
   const s = reusit(booleanSelectie(docDin(stoc, ramaDoc, drept('patrat', -10, -10, 60, 60)), 0, ['rama', 'patrat'], 'intersectie'));
   aproape(s.forme.reduce((t, x) => t + arie(x), 0), 2500, 'exteriorul ramei (fără gaură, căci e doar conturul) ∩ pătrat');
   assert.equal(booleanSelectie(docDin(stoc, ...rama), 0, [], 'reuniune'), 'doua');
-  assert.ok(FORME_BOOLEAN_MAXIM >= 100);
+  assert.equal(FORME_BOOLEAN_MAXIM, 200);
+});
+
+test('plafonul: 201 de forme alese se refuză (`multe`), 200 se primesc', () => {
+  // Pătrate 4 × 4 pe un rând, fiecare suprapus pe 2 mm cu următorul: unirea lor e o bară 2 · n + 2 × 4.
+  const n = 201;
+  const d = docDin({ latime: 1000, inaltime: 100, grosime: 18 }, ...Array.from({ length: n }, (_, k) => drept(`p${k}`, 2 * k, 10, 4, 4)));
+  const ids = Array.from({ length: n }, (_, k) => `p${k}`);
+  assert.equal(booleanSelectie(d, 0, ids, 'reuniune'), 'multe');
+  const u = reusit(booleanSelectie(d, 0, ids.slice(0, 200), 'reuniune'));
+  assert.equal(u.forme.length, 1);
+  aproape(arie(u.forme[0]!), (2 * 200 + 2) * 4, 'bara');
 });
