@@ -3214,6 +3214,23 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 16.12.2026, la prânz (unirile 274–276 din cloud): **Ctrl+D cu cotele (10.4↑z-15), Setări › Mașina mea întreagă
+  (28.9↑b-2) și urechile pe orice gol al feliei (21.C↑l…l-4), unite în `main`** (sesiunea principală). **274**
+  (`4c51b5b0`, linia cotelor, ADR 0333 întrebarea 2, a): duplicarea mutată într-o bucată adusă la cerere, apoi copiază și
+  cotele; cu ea, ADR 0333 e încheiat, iar linia cotelor se oprește. **275** (`4135fdab`, linia exportului, ADR 0295):
+  secțiunea „Mașina mea” din Setări, întreagă (+1,2 kB; +19 B în pornire, numele bucății în lista de preîncărcare,
+  acceptate); pe test, proba de fum bună. **276** (linia 3D, `wip/3d`, `39c98196`; ADR 0394, întrebarea 8, b; **mișcă
+  mașina**): golurile tăiate prin foaie primesc urechi pe normala mediată, unde ating o insulă; urechile golului ocrotite
+  ca cele de afară, cu inelul care ține golul ca insulă a urechii (`src/cam/insuleUrechi.ts`, pur, cu probele pe hârtie);
+  contururile cu mai multe profile numărate o dată. **Trei recenzii independente** (recenzenți separați, limita contului
+  API refuză `agent.yml`; ~740k, ~729k și ~653k tokeni): prima, cilindrul unei urechi a golului netăiat pe o insulă de
+  dincolo de un inel subțire (+0,185 mm pe vecin) și zece otrăvuri fără ancoră (21.C↑l-2); a doua, profilele dublate
+  numărate de două ori (urechea golului tăiată în gol, puntea de 2 mm la 1 mm) și o condiție scoasă greșit (21.C↑l-3); a
+  treia, o probă care nu atingea paza ei și modulul nou de ~30 de ori mai lent pe piese cu multe goluri (21.C↑l-4: 144
+  de goluri, 0,41 s în loc de 9,4 s). Două limite mai vechi, scrise în ADR (un element cu profil exterior și interior pe
+  același contur; un alt element cu exact geometria golului), cu lemn în plus, nu tăiat în piesă. Otrăvurile: `21.C-l`
+  12 / 12, `21.C-l2` 9 / 9, `21.C-l3` 3 / 3, plus martorii. **La owner:** proba în aer (golurile cu urechi, un inel cu o
+  insulă în gol); plafonul pornirii (124,2 / 125 kB cu ușa și cu Atelierul).
 - 16.12.2026, dimineața (unirile 270–273 din cloud; răspunsurile owner-ului la patru întrebări): **plafonul total 1 400
   kB (ADR 0149), urechi pe orice gol al feliei (ADR 0394, întrebarea 8, b), Setări › Mașina mea întreagă, Ctrl+D cu
   cotele**. La formular, owner-ul a ales „Ridic la 1 400 kB (Recomandat)”, „Secțiunea întreagă”, „Urechi pe orice gol”

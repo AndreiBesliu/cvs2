@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 16.12.2026, la prânz (după unirea 276: urechile pe orice gol)
+
+- **`main` = unirea 276** (21.C↑l…l-4, linia 3D), peste 274 (Ctrl+D cu cotele) și 275 (Mașina mea întreagă; pe test).
+  Documentul e **v47**; următorul liber, **v48**. Pornirea cu ușa și cu Atelierul, 124,2 / 125 kB.
+- **Linia cotelor s-a oprit:** ADR 0333 e încheiat. **Linia exportului** n-are felie pornită (ADR 0295 3b, 4b, 6a, la owner).
+- **Linia 3D:** 21.C↑l e în `main`; urmează, cu recomandările, felia următoare din `docs/linii/3d.md`. **Lecția celor trei
+  recenzii:** o probă a unei paze se scrie în ordinea în care paza contează (aici, profilul exterior înaintea golului), iar o
+  funcție chemată pe fiecare gol se măsoară pe o piesă cu sute de goluri înaintea unirii.
+
 ## Starea pe 16.12.2026, dimineața (după unirea 273: plafonul 1 400 kB)
 
 - **`main` = `908ece2e`** (unirea 273, plafonul total 1 400 kB, ADR 0149); pe test, `0abfa33f` (272), iar 273 e la publicare.
