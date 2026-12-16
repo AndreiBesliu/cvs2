@@ -1785,6 +1785,10 @@
       "ro": "regresia dintr-un cont plătit (test) și dintr-unul cu proba expirată",
       "en": "regression from a paid account (test) and from one with an expired trial"
     },
+    "346c5d4c1ceba708": {
+      "ro": "Clasicul",
+      "en": "Classic"
+    },
     "347984b10885e2d6": {
       "ro": "Pluginul ca parte din cvs2: tema, fonturile, contul văzut, închiderea fără pierderi",
       "en": "The plugin as part of cvs2: the theme, the fonts, the account it sees, closing without losses"
