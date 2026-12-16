@@ -518,7 +518,7 @@ The rectangle also works with the Transform tool, outside the handles.
 
 - **Move selection**: drag the shape on the canvas (it snaps, if Snap is on), or press the arrow keys: 1 mm, with Shift
   10 mm, with Alt 0.1 mm.
-- **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected.
+- **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected. Dimensions with every end on the duplicated parts are copied too, linked to the copy; Ctrl+Z removes them with it.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
   After each change, its name (for example "Add rectangle") shows for a few seconds at the bottom middle of the canvas,

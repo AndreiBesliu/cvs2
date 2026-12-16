@@ -3,7 +3,7 @@
 **Starea:** propus pe 15.12.2026, în linia cotelor (ramura `wip/10.4-cote-vie`; ADR-urile 0331–0339, canalul `cote`), la
 cererea sesiunii principale. Prima felie (§1, 10.4↑z-11) e implementată cu recomandarea, fiindcă respectă cele patru condiții
 date de sesiunea principală: pornirea neschimbată, cel mult ~0,5 kB la total, fără schemă nouă, fără program. Restul așteaptă
-cuvântul owner-ului (§3 cere și decizia lui pe plafonul pornirii).
+cuvântul owner-ului; §3 a venit cu răspunsul lui din 16.12 (2a, felia 10.4↑z-15).
 - **Cererea:** owner-ul, pe 09.12 și din nou pe 15.12 (prin sesiunea principală): sistemul cotelor „chiar mai util și mai
   user friendly”. ADR 0331 e întreg (feliile 10.4↑o … 10.4↑z-10), ADR 0332 la fel, fără adnotările în document.
 - **Completează:** ADR 0330 (cotele pe foaie, nu ajung niciodată în program), ADR 0331, ADR 0332.
@@ -46,7 +46,7 @@ Mărimea măsurată: totalul +0,2 kB (1 193,8 → 1 194,0); pornirea neschimbat�
 pe cota din panou (pe toate, la cerere, o felie a ei). Fără niciun punct acolo, refuzul spune de ce; cu unele capete rămase,
 ele rămân roșii pe pânză.
 
-### §3. Ctrl+D copiază și cotele piesei (propusă, cere decizia owner-ului)
+### §3. Ctrl+D copiază și cotele piesei (felia 10.4↑z-15, implementată cu 2a)
 
 Cotele cu toate capetele pe piesele copiate se copiază odată cu ele, legate de copie (cum face „Duplică foaia”, cu
 `coteCopiate`). O cotă între piesa copiată și o altă piesă nu se copiază.
@@ -119,3 +119,17 @@ mesajelor e a aranjamentelor). Mărimea: ~0.
   mult 36 rem, deci textul se probează cu fontul lat (DejaVu Sans în CI, unde prima variantă se tăia). Doar textele (mesajele editării sunt date, nu JavaScript): totalul nu crește.
 - Proba întâi, văzută căzând pe textul vechi: `cote.marunte.spec.ts`, sfatul întreg la 1280 px, la orizontală, verticală și
   automată, cu fontul lat, în română și în engleză (cu textul englez vechi pus la loc, cade).
+
+## Implementarea (10.4↑z-15)
+
+- **Starea:** owner-ul a răspuns la întrebarea 2 pe 16.12 (~06:40, prin sesiunea principală): **„Da, mutând acțiunea”** (2a).
+- Întâi mutarea: `document.duplica-selectia` (Ctrl+D și „Duplică” din meniul de clic dreapta) stă acum în partea adusă la cerere
+  (`src/ui/actiuniDocumentCalcul.ts`), ca `selectie.muta-pe-foaie`; în pornire rămâne doar garda (`laCerere`: fără selecție,
+  motivul de dinainte; cu selecție, calculul, adus cu editorul).
+- Apoi cotele: `comandaCoteCopiate` (`src/model/coteCopiate.ts`) copiază cotele cu toate capetele pe instanțele duplicate,
+  legate de copii (`coteCopiate`, ca la „Duplică foaia”), cu punctele ținute mutate cât copia (20, −20) și un id nou; o cotă cu
+  un capăt liber, pe o piesă neduplicată sau cu un fel necunoscut nu se copiază. Comanda intră în lotul duplicării: un singur
+  pas de anulare.
+- Mărimea măsurată: pornirea 117,1 → 116,9 kB (cu ușa și cu Atelierul 124,4 → 124,2 / 125); totalul 1 197,4 → 1 197,3.
+- Probele întâi: `test/unit/cote.duplicate.test.ts` (cădea pe lipsa modulului; copia legată, valorile pe hârtie, anularea
+  exactă), `test/e2e/cote.duplica.spec.ts` (Ctrl+D și meniul de clic dreapta: copia are cota ei, legată, 100; Ctrl+Z le scoate).

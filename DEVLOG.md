@@ -22571,3 +22571,15 @@ duce cotele, cu 3a), câte o felie fiecare”. **Started:** 15.12, 22:00, pe `wi
 
 **Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
 
+
+## 2026-12-16 — Linia cotelor: 10.4↑z-15, Ctrl+D duce cotele piesei (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale din 16.12: owner-ul a răspuns la ADR 0333, întrebarea 2, „Da, mutând acțiunea” (2a).
+**Started:** 16.12, 06:50, pe `wip/10.4-cote-duplica` (din `main` `0abfa33f`).
+
+- `document.duplica-selectia` mutată în `actiuniDocumentCalcul.ts` (în pornire rămâne garda); `comandaCoteCopiate`
+  (`src/model/coteCopiate.ts`), în lotul duplicării; manualul, ADR 0333.
+- Probele întâi: `cote.duplicate.test.ts` (roșie pe lipsa modulului), `cote.duplica.spec.ts` (Ctrl+D și meniul de clic
+  dreapta); listele acțiunilor la cerere din `actiuni.calcul.paritate.test.ts`; otrăvurile `10.4z15`.
+
+**Completed:** 16.12, cu porțile în CI (raportul către sesiunea principală).
