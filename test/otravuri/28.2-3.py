@@ -36,6 +36,8 @@ o('K04', B, "    if (tinta instanceof HTMLElement && tinta.isConnected) tinta.fo
   'după un rând ales, focusul nu se mai întoarce unde era')
 o('K05', B, "      else inchide(true);\n    }\n    else if (e.key === 'ArrowLeft')", "      else inchide(false);\n    }\n    else if (e.key === 'ArrowLeft')", 'e2e',
   'Escape în meniu nu lasă focusul pe titlu')
+# C01 scapă, echivalentă: fără ascultătorul fundalului, clicul pe fundal tot închide meniul, prin ascultătorul de pe
+# `document` (ținta nu e în bară sau în meniu); C02 (fundalul fără clicuri) e prinsă.
 o('C01', B, "onPointerDown={(e) => { e.preventDefault(); inchide(false); inapoi.current = null; }} />", "/>", 'e2e',
   'un clic pe pânză nu închide meniul')
 o('C02', CSS, "  inset: auto 0 0;\n  z-index: 29;", "  inset: auto 0 0;\n  z-index: 29;\n  pointer-events: none;", 'e2e',
