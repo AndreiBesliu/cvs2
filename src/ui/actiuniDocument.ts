@@ -566,6 +566,11 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, cu cotele piesei (ADR 0333 §3). Calculul stă în bucata adusă la cerere
   // (`actiuniDocumentCalcul.ts`, felia 10.4↑z-15), ca pornirea să nu crească.
   laCerere('document.duplica-selectia', 'actiune.duplica-selectia', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
+  // Clipboardul (ADR 0254 §3, felia 28.2↑-1), în toate aranjamentele; calculul vine cu modulul editării, ca la Ctrl+D.
+  laCerere('document.decupeaza', 'actiune.decupeaza', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
+  laCerere('document.copiaza', 'actiune.copiaza', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
+  laCerere('document.lipeste', 'actiune.lipeste', dupaCalcul),
+  laCerere('document.lipeste-pe-loc', 'actiune.lipeste-pe-loc', dupaCalcul),
   {
     id: 'document.sterge-selectia',
     eticheta: 'actiune.sterge-selectia',

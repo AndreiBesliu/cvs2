@@ -1451,4 +1451,7 @@ export const enEditare = {
   'editare.traseu.motiv.unire-fara-taieturi': 'The part has no toolpaths on this sheet.',
   'editare.traseu.motiv.unire-singura': 'No other cut on the sheet uses its tool.',
   'editare.traseu.motiv.unire-deja': 'Its toolpaths are already next to those with the same tool.',
+  'motiv.clipboard-gol': 'The clipboard is empty: copy some parts first.',
+  'motiv.clipboard-stricat': 'What is in the clipboard cannot be pasted: copy again.',
+  'motiv.clipboard-versiune': 'The parts in the clipboard come from another version of the app: copy them again.',
 } as const satisfies Readonly<Record<string, Mesaj>>;

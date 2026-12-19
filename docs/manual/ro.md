@@ -487,7 +487,7 @@ aldin; scalarea pe o axă a unui text pe curbă sau aldin, o înclinare sau o ed
 
 ## Selecția și editarea
 %% capitol: selectie
-%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
+%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.decupeaza, document.copiaza, document.lipeste, document.lipeste-pe-loc, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
 
 Cu unealta **Selecție** (`V`), un clic pe o formă o **selectează**; un clic pe un rând din panoul Pe foaie face la fel. Un
 clic pe pânza goală golește selecția. O piesă importată dintr-un fișier e o singură formă, cu toate contururile ei.
@@ -504,6 +504,13 @@ Dreptunghiul merge și cu unealta Transformare, în afara mânerelor.
 
 - **Mută selecția**: tragi forma pe pânză (se lipește, dacă Lipire e pornită), sau apeși săgețile: 1 mm, cu Shift 10 mm, cu
   Alt 0,1 mm.
+- **Decupează** (`Ctrl+X`), **Copiază** (`Ctrl+C`), **Lipește** (`Ctrl+V`) și **Lipește pe loc** (`Ctrl+Shift+V`): piesele
+  alese, cu formele, rolurile și operațiile lor, trec prin clipboardul aplicației, care se vede din toate filele aplicației din
+  același browser (deci și în alt proiect). Lipește pune piese noi pe foaia activă, mutate ca la Duplică (20 mm la dreapta și
+  20 mm mai jos), alese; Lipește pe loc le pune exact unde erau. O piesă pusă de mai multe ori vine ca o piesă nouă, a ei.
+  Decupează le și șterge, iar Ctrl+Z le întoarce. Un SVG copiat din alt program (Inkscape, un editor de text) și lipit cu
+  `Ctrl+V` pe desen deschide fereastra Importă cu el; la fel o imagine sau un fișier lipit. Cotele nu trec prin clipboard.
+  Piesele copiate de o versiune mai veche a aplicației se copiază din nou.
 - **Duplică** (`Ctrl+D`): o copie alături (20 mm la dreapta și 20 mm mai jos), selectată. Cotele care au toate capetele pe piesele duplicate se copiază și ele, legate de copie; Ctrl+Z le scoate odată cu ea.
 - **Șterge selecția** (`Delete`).
 - **Anulează** (`Ctrl+Z`) și **Reface** (`Ctrl+Y`, sau `Ctrl+Shift+Z`): fiecare schimbare a proiectului se poate anula.
@@ -3551,6 +3558,10 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Ctrl+Z` | Anulează |
 | `Ctrl+Y`, `Ctrl+Shift+Z`, `Ctrl+Shift+Y` | Reface |
 | `Ctrl+D` | Duplică |
+| `Ctrl+X` | Decupează |
+| `Ctrl+C` | Copiază |
+| `Ctrl+V` | Lipește |
+| `Ctrl+Shift+V` | Lipește pe loc |
 | `Ctrl+G` | Grupează |
 | `Ctrl+Shift+G` | Degrupează |
 | `Ctrl+J` | Leagă căile |

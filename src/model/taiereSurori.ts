@@ -1,6 +1,7 @@
 import { idNou } from './copii.ts';
 import type { Document, Instanta, Piesa } from './document.ts';
 import { executa, istoricNou, type Comanda, type Degrupata } from './jurnal.ts';
+import './jurnalDegrupare.ts';
 import { comenziDesprinde, folosiri } from './pieseLegate.ts';
 
 /**

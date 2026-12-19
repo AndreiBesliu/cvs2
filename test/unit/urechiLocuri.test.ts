@@ -17,6 +17,7 @@ import { operatiiPentruRolPersonal, rolPersonalPiesei, sablonDinPiese, type RolP
 import { taie } from '../../src/model/taiere.ts';
 import { raportFoi } from '../../src/model/raportFoi.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { cuOperatie, docDin, ID } from './ajutor-document.ts';
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };

@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { is } from 'valibot';
 import type { FormaDoc, Instanta, Piesa, VarfDoc } from '../../src/model/document.ts';
 import { executa, istoricNou, type Comanda } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie } from '../../src/model/taiere.ts';
 import { comenziStergere } from '../../src/ui/actiuniDocument.ts';

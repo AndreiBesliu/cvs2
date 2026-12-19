@@ -16,6 +16,7 @@ import { is } from 'valibot';
 import type { Document, FormaDoc, VarfDoc } from '../../src/model/document.ts';
 import type { FormaCale } from '../../src/model/noduri.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie, type Pastrare, type RezultatTaiere } from '../../src/model/taiere.ts';
 import { esantioane, formeInstanta, judecaLinia, judecaPastrareaConvex, type FormaOracol } from '../oracles/taiere.ts';
