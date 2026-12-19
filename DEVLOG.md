@@ -22782,3 +22782,10 @@ pe marginea grilei, cu marja chiar PRAG.
 mult 0, `DEPARTE` scos (ADR 0328, „Implementarea (19.1↑m-5)”). Probele întâi (3); otrăvurile `19.1m-5.py` 5 / 5, ancorele
 din `19.1m-4.py` și `19.1m-1.py` mutate.
 
+## 2026-12-19 — Linia 3D: mărunțișurile recenziei lui 19.1↑m-5 (19.1↑m-6) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Recenzia 50491766823 a lui 19.1↑m-5: nimic important, trei mărunțișuri.
+
+**Completed.** Termenul marjei numit corect (1–2 ulp, în cod, în ADR și în fișă), proba poziției conturului strânsă (x ≈
+3,15), comentariul rămas fără cod mutat în câmpul intervalului. Conturul, neschimbat.
+
