@@ -136,8 +136,9 @@ Reparațiile recenziei independente 50480956926 (0,47 $), pe 19.12, după 19.1�
 
 - **Toleranța zecimală a baghetei.** Înălțimile compusului stau în float32: platourile de 1,0 și 1,1 diferă acolo cu
   0,100000024, deci toleranța 0,1 (scrisă zecimal, cum o scrie omul) nu le lega, nici cu diferența rotunjită la float32.
-  Marja unei celule e acum t − |z − z0| plus jumătate de ulp float32 al înălțimilor (max(|z|, |z0|) · 2⁻²³): rotunjirea
-  înălțimilor nu mai mută o celulă peste toleranță, iar toleranța 0 ia tot platoul apăsat. Umplerea cere marja ≥ 0, câmpul
+  Marja unei celule e acum t − |z − z0| plus max(|z|, |z0|) · 2⁻²³: rotunjirea înălțimilor nu mai mută o celulă peste
+  toleranță, iar toleranța 0 ia tot platoul apăsat. (Termenul e între 1 și 2 ulp float32 ale înălțimii celei mai mari,
+  cele două rotunjiri adunate, nu o jumătate de ulp, cum scria aici întâi; îndreptat în 19.1↑m-6.) Umplerea cere marja ≥ 0, câmpul
   zonei e marja + PRAG.
 - **Marginea grilei, fără `DEPARTE`.** Celula din zonă fără vecine din afară primea câmpul cel puțin 1 (19.1↑m-4), dar o
   celulă din zonă cu marja chiar PRAG, lipită de marginea grilei, tot își închidea conturul în centrul ei: în afara grilei
@@ -152,3 +153,11 @@ Reparațiile recenziei independente 50480956926 (0,47 $), pe 19.12, după 19.1�
   coborârea celulelor din afară și a căzut pe codul fără ea. Proba colțurilor din 19.1↑m-4, verde și înainte (potrivirea
   curbelor ascundea tăietura). Otrăvurile `19.1m-5.py`, 5 / 5; din `19.1m-4.py`, Q03, Q05 și Q06 au plecat odată cu codul
   lor, iar Q00 și Q07 au ancorele mutate (4 / 4); din `19.1m-1.py`, M03 mutată (10 / 10).
+
+## Implementarea (19.1↑m-6)
+
+Mărunțișurile recenziei 50491766823 (0,54 $) a lui 19.1↑m-5, care n-a găsit nimic important: termenul marjei numit
+corect (1–2 ulp, nu o jumătate; o vecină la un ulp de platoul apăsat intră la toleranța 0, cu efect de ordinul 1e-7 mm),
+proba celulei cu 0,6 µm peste „jos” cere acum marginea la x ≈ 3,15 (centrul celulei din afară, unde rampa trece de prag),
+nu doar între 3,15 și 3,25, iar comentariul rămas fără cod după plecarea lui `DEPARTE` e acum în câmpul intervalului.
+Programul și conturul, neschimbate.
