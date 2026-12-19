@@ -124,6 +124,18 @@ test('o cale deschisă (Pen, ADR 0186): implicit banda, închisă; pe stânga, o
   await expect(motiv(page)).toHaveText('Alege formele cărora să le faci offsetul.');
 });
 
+test('un formular salvat înaintea căilor deschise (fără câmpul lor) pornește pe Bandă, cu colțurile lui', async ({ page }) => {
+  await page.addInitScript(() => {
+    try { localStorage.setItem('cncvs2.offset', JSON.stringify({ distanta: '3', sens: 'interior', colturi: 'rotunjite' })); } catch { /* fără stocare */ }
+  });
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-editare="offset"]').click();
+  await expect(page.locator('[data-offset="distanta"]')).toHaveValue('3');
+  await expect(page.locator('[data-offset-colturi="rotunjite"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('[data-offset-deschise="banda"]')).toHaveAttribute('aria-checked', 'true');
+});
+
 test('la o fereastră îngustă, panourile Offset, Copiază în rețea și Înclină rămân în fereastră', async ({ page }) => {
   await page.setViewportSize({ width: 720, height: 820 });
   await page.goto('/');
