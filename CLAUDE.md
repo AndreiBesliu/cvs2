@@ -3214,6 +3214,19 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 19.12.2026, după-amiaza (unirile 290–293 din cloud): **reparațiile recenziilor de azi, unite în `main` și publicate
+  pe test** (`501b5df0`, din ~16:45, proba de fum bună). **290** 28.2↑-8 și 28.2↑-9 (`3661f737`; clipboardul nu mai
+  pierde plicul în tăcere când stocarea nu-l ține; butoanele barei în modul urechilor; proba lui „Oprește” din paletă
+  verifică oprirea; acțiunile Mașinii nu mai trec prin Proiectare), **291** 3.Bj-2 (scriptul publicării cere serverului
+  rapidul de pe main, `--branch main`) și explicația probei lui 19.1↑m-6, **292** 28.9↑d-3 (citirea `$$` refuzată în
+  lucrare cu motivul fluxului), **293** 10.7↑b-2 (motivele offsetului căilor deschise, căderea workerului booleanului).
+  Stivele h → j, una peste alta, fiecare cu completul ei verde; ciocnirile, doar în DEVLOG și în traduceri (reunite după
+  cheie). **Recenziile:** 28.9↑d-3, 10.7↑b-2, 3.Bj și 19.1↑m-6 fără nimic important (mărunțișurile, la linii sau făcute);
+  **28.2↑-8 un lucru important** (o acțiune care aruncă nu mai intră în pașii de dinaintea erorii) și **28.2↑-9 un lucru
+  important care atinge mașina**: în modul urechilor deschis din export trece acum orice acțiune pe document (Unește,
+  Taie, ștergerea foii), deci locurile urechilor se pot pierde sub mod, iar piesa ar ieși tăiată fără urechi. Întoarse
+  liniei aranjamentelor ca 28.2↑-10, cu prioritate înaintea barei de meniuri; până atunci, pe test, desenul nu se
+  editează în modul urechilor. Pornirea cu ușa și cu Atelierul: 124,2 / 125 kB.
 - 19.12.2026 (unirile 277–289 din cloud, după pauza din 16.12; „Ok, s-a resetat usage-ul. Poti sa repornesti totul”):
   **Clasicul (ADR 0254 și primele felii), booleanul pe oricâte forme și offsetul căilor deschise (ADR 0186), rândul 69
   din prag (conturul reliefului și bagheta, ADR 0328), „Citește setările de la mașină” (ADR 0295) și contactele ridicate
