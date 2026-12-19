@@ -22873,6 +22873,19 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-19 — Felia 28.2↑-17: Clasicul, meniul se închide doar la evenimente explicite (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-16 (50553439436): „În Safari, un clic pe un rând nu mai rulează
+nimic […] Propun o regulă care se uită doar la evenimente explicite […] Dacă vezi că regula asta lovește alt caz pe care eu
+nu-l văd, scrie-mi întâi”. Am scris întâi (Escape-ul editorului, `Editare.tsx`, care schimbă unealta și demontează Pen-ul);
+răspunsul: „de acord, pornește 28.2↑-17 așa cum ai scris”.
+
+**Started:** 19.12, 23:30.
+
+**Completed:** 20.12. Închiderea: apăsarea în afară, `focusin` pe un element din afară, `blur`-ul ferestrei, Escape la
+captură, rândul ales; Pen-ul sare după `[data-meniu-deschis]`. Probele, roșii pe -16. Pornirea neschimbată (116,799 kB).
+Otrăvurile 28.2-17: 7 / 8 (J05 practic echivalentă).
+
 ## 2026-12-19 — Felia 28.2↑-16: Clasicul, un meniu deschis are mereu focusul în bară (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 28.2↑-13 (50546888115): „`tastaInAfara` fură Escape și Enter dialogurilor

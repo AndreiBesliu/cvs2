@@ -151,30 +151,44 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     }, 0);
   };
 
-  // Un meniu deschis are mereu focusul în bară sau în meniuri: plecat în altă parte (un dialog, paleta, pânza după un clic)
-  // sau cu aplicația inertă, meniul se închide. Așa nu există „meniu deschis, focusul în altă parte”, iar tastele lui nu
-  // ajung la desen (recenzia lui 28.2↑-13).
+  // Cât un meniu e deschis, se închide doar la evenimente explicite (recenzia lui 28.2↑-16): (a) apăsarea în afara barei și a
+  // meniurilor (`apasa`, mai jos); (b) focusul venit pe un element din afara lor (un dialog, paleta, un câmp), nu focusul
+  // căzut pe pagină (blur-ul WebKit la `mousedown`, clicul pe un separator); fereastra browserului care pierde focusul;
+  // (c) Escape, luat la captură, oricare ar fi focusul în pagină; (d) un rând ales (`ruleaza`).
   useEffect(() => {
     if (deschis === null) return;
     const inauntru = (n: unknown): boolean =>
       n instanceof Node && (bara.current?.contains(n) === true || meniu.current?.contains(n) === true || submeniu.current?.contains(n) === true);
-    const verifica = (): void => {
-      if (inauntru(document.activeElement)) return;
+    const inchideAcum = (): void => {
       setDeschis(null);
       setSub(null);
       inapoi.current = null;
     };
-    let ceas: ReturnType<typeof setTimeout> | undefined;
-    // Focusul mutat în bară sau în meniuri (săgețile) trece de verificare: ea se uită unde a ajuns, după mutare. Bara
-    // devenită inertă își pierde focusul, deci tot pe aici se închide meniul.
-    const pleaca = (): void => {
-      clearTimeout(ceas);
-      ceas = setTimeout(verifica, 0);
+    // (b) după `focusin`, nu după `relatedTarget`: la paletă, aplicația devine întâi inertă (focusul cade pe pagină, fără
+    // `relatedTarget`), abia apoi câmpul paletei ia focusul; de pe pagină nu pleacă niciun `focusout`.
+    const vine = (e: FocusEvent): void => {
+      if (e.target instanceof Element && !inauntru(e.target)) inchideAcum();
     };
-    document.addEventListener('focusout', pleaca, true);
+    // (c) Ca meniul contului: la captură, înaintea desenului (calea Pen, Escape-ul editorului care schimbă unealta), cu
+    // gărzile din `tasta`. Cu focusul în bară sau în meniuri, Escape îl iau titlurile și rândurile (submeniul se închide
+    // singur). Un câmp sau un dialog care ia focusul a închis deja meniul (b).
+    const escape = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
+      const f = document.activeElement;
+      if (inauntru(f)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const k = deschisRef.current;
+      inchideAcum();
+      if (k !== null) titluri()[k]?.focus();
+    };
+    document.addEventListener('focusin', vine, true);
+    window.addEventListener('blur', inchideAcum);
+    window.addEventListener('keydown', escape, true);
     return () => {
-      clearTimeout(ceas);
-      document.removeEventListener('focusout', pleaca, true);
+      document.removeEventListener('focusin', vine, true);
+      window.removeEventListener('blur', inchideAcum);
+      window.removeEventListener('keydown', escape, true);
     };
   }, [deschis]);
 

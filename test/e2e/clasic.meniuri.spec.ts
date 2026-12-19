@@ -138,37 +138,127 @@ test('cu o cale Pen începută, mausul pe alt titlu duce focusul pe el: Escape �
   await expect(pen).toHaveAttribute('data-noduri', '0');
 });
 
-test('un meniu deschis nu rămâne fără focus: titlul îl ia și la un clic fără focus (Safari); focusul plecat îl închide', async ({ page }) => {
+/**
+ * Un clic ca în Safari (WebKit): `mousedown` pe un buton nu-l focusează și scoate focusul de pe elementul curent; abia apoi
+ * vin `mouseup` și `click`. Între ele, o macrosarcină (unde un `setTimeout` al aplicației ar apuca să ruleze).
+ */
+async function clicSafari(page: Page, selector: string): Promise<void> {
+  await page.evaluate(async (sel) => {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (!el) throw new Error(`lipsește ${sel}`);
+    const ev = { bubbles: true, cancelable: true, composed: true, button: 0 };
+    el.dispatchEvent(new PointerEvent('pointerdown', { ...ev, pointerType: 'mouse', isPrimary: true }));
+    el.dispatchEvent(new MouseEvent('mousedown', ev));
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    await new Promise((ok) => { setTimeout(ok, 30); });
+    el.dispatchEvent(new PointerEvent('pointerup', { ...ev, pointerType: 'mouse', isPrimary: true }));
+    el.dispatchEvent(new MouseEvent('mouseup', ev));
+    el.dispatchEvent(new MouseEvent('click', ev));
+  }, selector);
+}
+
+test('un clic ca în Safari (blur la mousedown) rulează rândul, deschide submeniul și închide meniul o singură dată (recenzia lui 28.2↑-16)', async ({ page }) => {
   await deschide(page);
-  // Ca în Safari, unde un clic nu focusează butonul: titlul primește doar `click`, iar meniul deschis are focusul pe el.
-  await page.locator('body').focus();
-  await titlu(page, 'Vectori').dispatchEvent('click');
+  // Titlul: clicul ca în Safari deschide meniul.
+  await clicSafari(page, '[data-loc="meniuri"] [data-meniu="clasic.meniu.trasee"]');
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.trasee');
+  // Un rând: rulează acțiunea (Arată traseul se comută), iar meniul se închide.
+  const traseu = page.locator('[data-actiune="vedere.traseu"]:not(.meniu-clasic *)').first();
+  const inainte = await traseu.getAttribute('aria-pressed');
+  await clicSafari(page, '.meniu-clasic [data-actiune="vedere.traseu"]');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(traseu).not.toHaveAttribute('aria-pressed', inainte ?? '');
+  // Titlul unui submeniu: îl deschide.
+  await clicSafari(page, '[data-loc="meniuri"] [data-meniu="clasic.meniu.vectori"]');
   await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
-  await expect(titlu(page, 'Vectori')).toBeFocused();
+  await clicSafari(page, '.meniu-clasic [data-sub="clasic.sub.unelte"]');
+  await expect(page.locator('.submeniu')).toHaveCount(1);
+  // Titlul meniului deschis: îl închide, o singură dată (nu-l închide și redeschide).
+  await clicSafari(page, '[data-loc="meniuri"] [data-meniu="clasic.meniu.vectori"]');
+  await expect(meniu(page)).toHaveCount(0);
+  await page.evaluate(() => new Promise((ok) => { setTimeout(ok, 50); }));
+  await expect(meniu(page)).toHaveCount(0);
+});
+
+test('focusul căzut pe pagină nu închide meniul (separatorul, marginea); focusul dus pe un element din afară, da', async ({ page }) => {
+  await deschide(page);
+  await titlu(page, 'Vectori').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
+  // Clicul pe un separator și pe marginea meniului mută focusul pe `body`: meniul rămâne deschis.
+  await page.locator('.meniu-clasic > .meniu-separator').first().click({ force: true });
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
+  const m = await meniu(page).boundingBox();
+  if (!m) throw new Error('meniul n-are cutie');
+  await page.mouse.click(m.x + 2, m.y + 2);
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
   // Mausul pe un rând îl focusează; trecut pe alt titlu, focusul îl urmează.
   const unelte = page.locator('.meniu-clasic [data-sub="clasic.sub.unelte"]');
   await unelte.hover();
   await expect(unelte).toBeFocused();
   await titlu(page, 'Editare').hover();
   await expect(titlu(page, 'Editare')).toBeFocused();
-  // Focusul plecat din bară și din meniuri (aici, programat, ca după un clic pe pânză) închide meniul.
-  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  // Focusul dus pe un element din afara barei și a meniurilor (un câmp, un dialog, paleta) închide meniul.
+  await page.locator('[data-actiune="import.svg"]').focus();
   await expect(meniu(page)).toHaveCount(0);
-  // Un rând al unui submeniu, focusat din tastatură, pleacă sub maus (mausul pe un rând al meniului închide submeniul):
-  // focusul merge pe rândul de sub maus, nu pe `body`.
+  // Fereastra browserului care pierde focusul închide meniul (ca meniul contului).
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.evaluate(() => { window.dispatchEvent(new Event('blur')); });
+  await expect(meniu(page)).toHaveCount(0);
+  // Un rând al unui submeniu, focusat din tastatură, pleacă sub maus: focusul merge pe rândul de sub maus.
   await page.keyboard.press('Alt+v');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('.submeniu [data-actiune="unealta.selectie"]')).toBeFocused();
   await rand(page, 'vectori.verifica').hover();
   await expect(page.locator('.submeniu')).toHaveCount(0);
   await expect(rand(page, 'vectori.verifica')).toBeFocused();
-  // Aplicația devenită inertă (un dialog al ei) închide meniul, și cu focusul încă în bară.
-  await page.keyboard.press('Escape');
+});
+
+test('cu un meniu deschis și focusul pe pagină, Escape e al meniului: calea Pen și unealta rămân (recenzia lui 28.2↑-16)', async ({ page }) => {
+  await deschide(page);
+  await page.locator('[data-unealta="pen"]').click();
+  await page.mouse.click(600, 420);
+  await page.mouse.click(700, 440);
+  const pen = page.getByTestId('pen');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
   await titlu(page, 'Editare').click();
   await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
-  await page.evaluate(() => { document.querySelector('[data-loc="meniuri"]')?.setAttribute('inert', ''); });
+  // Focusul pe `body` (blur-ul WebKit, clicul pe separator): meniul rămâne deschis.
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  // Enter nu termină calea; Escape închide meniul, iar unealta (Pen) și calea rămân.
+  await page.keyboard.press('Enter');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  await page.keyboard.press('Escape');
   await expect(meniu(page)).toHaveCount(0);
-  await page.evaluate(() => { document.querySelector('[data-loc="meniuri"]')?.removeAttribute('inert'); });
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  await expect(page.locator('[data-unealta="pen"]')).toHaveAttribute('aria-pressed', 'true');
+  // Escape a dus focusul pe titlul Editare; încă un Escape îl dă paginii, apoi Enter termină calea.
+  await expect(titlu(page, 'Editare')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Enter');
+  await expect(pen).toHaveAttribute('data-noduri', '0');
+});
+
+test('un câmp care își ia singur focusul închide meniul, și de pe pagină; Escape e al câmpului', async ({ page }) => {
+  await deschide(page);
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  // Focusul pe `body`, apoi un câmp care își ia singur focusul (ca un dialog nemodal cu autofocus): de pe `body` nu pleacă
+  // niciun `focusout`, dar câmpul primește `focusin`, deci meniul se închide.
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    const c = document.createElement('input');
+    c.id = 'camp-proba';
+    (window as unknown as { escCamp: number }).escCamp = 0;
+    c.addEventListener('keydown', (e) => { if (e.key === 'Escape') (window as unknown as { escCamp: number }).escCamp++; });
+    document.body.append(c);
+    c.focus();
+  });
+  await expect(page.locator('#camp-proba')).toBeFocused();
+  await expect(meniu(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  expect(await page.evaluate(() => (window as unknown as { escCamp: number }).escCamp)).toBe(1);
 });
 
 test('paleta deschisă peste un meniu deschis cu mausul: meniul se închide, iar Enter și Escape sunt ale paletei (recenzia lui 28.2↑-13)', async ({ page }) => {
@@ -181,9 +271,10 @@ test('paleta deschisă peste un meniu deschis cu mausul: meniul se închide, iar
   const paleta = page.getByRole('dialog', { name: 'Paleta de comenzi' });
   await expect(paleta).toBeVisible();
   await expect(meniu(page)).toHaveCount(0);
-  // Escape închide paleta (nu un meniu din spate), iar focusul se întoarce în pagină.
+  // Escape închide paleta (nu un meniu din spate), iar focusul se întoarce în pagină, în afara paletei.
   await page.keyboard.press('Escape');
   await expect(paleta).toHaveCount(0);
+  expect(await page.evaluate(() => document.activeElement !== null && document.activeElement.closest('[role="dialog"]') === null)).toBe(true);
   // Din nou, cu Enter: comanda aleasă rulează.
   await titlu(page, 'Editare').click();
   await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
