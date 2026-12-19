@@ -41,7 +41,8 @@ async function raspunsuri(page: Page, cazuri: readonly Caz[], fir: boolean): Pro
     const inWorker = (cerere: unknown): Promise<Raspuns> => new Promise((ok, eroare) => {
       const w = new Worker(url, { type: 'module' });
       w.onerror = (e) => { w.terminate(); eroare(new Error(e.message)); };
-      w.onmessage = (e: MessageEvent<Raspuns>) => { w.terminate(); ok(e.data); };
+      // Workerul spune întâi că a primit cererea (felia 10.7↑b-3): răspunsul e mesajul de după.
+      w.onmessage = (e: MessageEvent<Raspuns>) => { if ('primit' in e.data) return; w.terminate(); ok(e.data); };
       w.postMessage({ id: 1, cerere });
     });
     const fereastra = window as unknown as {
@@ -55,7 +56,7 @@ async function raspunsuri(page: Page, cazuri: readonly Caz[], fir: boolean): Pro
       const trimite = fereastra.postMessage;
       try {
         return await new Promise<Raspuns>((ok) => {
-          fereastra.postMessage = (m) => { ok(m); };
+          fereastra.postMessage = (m) => { if (!('primit' in m)) ok(m); };
           fereastra.onmessage?.({ data: { id: 1, cerere } });
         });
       } finally {
@@ -260,7 +261,12 @@ async function ceasuri(page: Page): Promise<void> {
         super(u, o);
         this.ceas = { nume: o?.name ?? '', pornit: performance.now(), raspuns: Number.NaN, oprit: Number.NaN };
         w.workere.push(this.ceas);
-        this.addEventListener('message', () => { if (Number.isNaN(this.ceas.raspuns)) this.ceas.raspuns = performance.now(); });
+        // „Am primit cererea” (felia 10.7↑b-3) nu e răspunsul: ceasul răspunsului pornește la mesajul de după.
+        this.addEventListener('message', (e: MessageEvent<unknown>) => {
+          const d = e.data;
+          if (typeof d === 'object' && d !== null && 'primit' in d) return;
+          if (Number.isNaN(this.ceas.raspuns)) this.ceas.raspuns = performance.now();
+        });
       }
       override terminate(): void {
         if (Number.isNaN(this.ceas.oprit)) this.ceas.oprit = performance.now();

@@ -163,6 +163,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 19.12.2026, seara (după unirea 293)
+
+- **`main` = `501b5df0`** (unirea 293), pe test din ~16:45, proba de fum bună. Unirile 290–293 în „Decizii luate”.
+- **Urgent la aranjamente:** 28.2↑-10 (recenziile lui 28.2↑-8 și -9; modul urechilor lasă să treacă acțiunile pe
+  document, deci urechile se pot pierde). Apoi 28.2↑-3 (bara de meniuri), cu loc făcut întâi în pornire (124,2 / 125).
+- **Mărunțișuri oferite liniilor, opționale:** 28.9↑d-4 (un comentariu mutat), 10.7↑b-3 (`cazut` față de căderea la calcul).
+- **Atelierul** oprit până la cuvântul owner-ului (felia de 15°). **Linia 3D:** nimic fără owner.
+
 ## Starea pe 19.12.2026, după-amiaza (după unirea 289)
 
 - **`main` = `f03c7376`** (unirea 289, 10.7↑a-2), peste 283–288; pe test: `2da8e2ec` (285), iar `f03c7376` e la

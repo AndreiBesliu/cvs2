@@ -200,11 +200,12 @@ test('o cerere anulată înainte de calcul e respinsă cu `CalculAnulat`, fără
 
 /**
  * Workerul, cu un `Worker` fals în Node: rulează chiar `src/jobs/lucratorCam.ts` (cu `self` fals), iar mesajele trec prin
- * `structuredClone` cu transferul, ca între fire. `fel` alege purtarea lui: răspunde, tace, cade sau trimite ceva necitibil.
+ * `structuredClone` cu transferul, ca între fire. `fel` alege purtarea lui: răspunde, tace, cade înainte să primească cererea
+ * (`eroare`: scriptul n-a venit), cade după ce a spus că a primit-o (`cade-in-calcul`, felia 10.7↑b-3) sau trimite ceva necitibil.
  */
-type Fel = 'raspunde' | 'tace' | 'eroare' | 'necitibil';
-const lumea: { fel: Fel; create: number; oprite: number; transferateInapoi: number; curent: WorkerFals | null } = {
-  fel: 'raspunde', create: 0, oprite: 0, transferateInapoi: 0, curent: null,
+type Fel = 'raspunde' | 'tace' | 'eroare' | 'cade-in-calcul' | 'necitibil';
+const lumea: { fel: Fel; create: number; oprite: number; transferateInapoi: number; primite: number; curent: WorkerFals | null } = {
+  fel: 'raspunde', create: 0, oprite: 0, transferateInapoi: 0, primite: 0, curent: null,
 };
 const scopul: { onmessage: ((e: { data: MesajCam }) => void) | null; postMessage: (m: RaspunsMesajCam, t?: Transferable[]) => void } = {
   onmessage: null,
@@ -212,6 +213,7 @@ const scopul: { onmessage: ((e: { data: MesajCam }) => void) | null; postMessage
     lumea.transferateInapoi += t.length;
     const w = lumea.curent;
     const primit = structuredClone(m, { transfer: t });
+    if ('primit' in primit) lumea.primite++;
     setTimeout(() => { if (w && !w.oprit) w.onmessage?.({ data: primit }); }, 0);
   },
 };
@@ -232,8 +234,15 @@ class WorkerFals {
     setTimeout(() => {
       if (this.oprit) return;
       if (lumea.fel === 'tace') return;
-      if (lumea.fel === 'eroare') { this.onerror?.({ message: 'memoria s-a terminat', preventDefault: () => {} }); return; }
+      if (lumea.fel === 'eroare') { this.onerror?.({ message: 'scriptul n-a putut fi adus', preventDefault: () => {} }); return; }
       if (lumea.fel === 'necitibil') { this.onmessageerror?.(); return; }
+      // Workerul spune că a primit cererea, apoi cade în mijlocul calculului (felia 10.7↑b-3). Nu se dă scriptului adevărat:
+      // calculul lui ar merge mai departe în proces și i-ar răspunde workerului următor.
+      if (lumea.fel === 'cade-in-calcul') {
+        this.onmessage?.({ data: { id: m.id, primit: true } });
+        this.onerror?.({ message: 'memoria s-a terminat', preventDefault: () => {} });
+        return;
+      }
       scopul.onmessage?.({ data: primit });
     }, 0);
   }
@@ -245,7 +254,7 @@ class WorkerFals {
 
 async function cuWorkerFals(fel: Fel, f: () => Promise<void>): Promise<void> {
   const g = globalThis as { Worker?: unknown; self?: unknown };
-  Object.assign(lumea, { fel, create: 0, oprite: 0, transferateInapoi: 0, curent: null });
+  Object.assign(lumea, { fel, create: 0, oprite: 0, transferateInapoi: 0, primite: 0, curent: null });
   g.self = scopul;
   await import('../../src/jobs/lucratorCam.ts');
   g.Worker = WorkerFals;
@@ -277,6 +286,7 @@ test('prin workerul adevărat (cu `Worker` fals): exportul și traseul = calculu
     assert.equal(lumea.oprite, lumea.create, 'fiecare worker s-a oprit la răspuns');
     assert.ok(lumea.create >= 9);
     assert.ok(lumea.transferateInapoi >= 2 * lumea.create, 'octeții, mutările și programul vin transferate');
+    assert.equal(lumea.primite, lumea.create, 'fiecare worker spune întâi că a primit cererea (felia 10.7↑b-3)');
     // Cererea `timp` trimite programul împachetat transferat: după apel, tablourile lui sunt ale workerului.
     const j = programDinDocument((CORPUS_CAM[1] as (typeof CORPUS_CAM)[number]).doc);
     assert.ok(j.ok);
@@ -314,8 +324,14 @@ test('anularea oprește workerul din mijlocul calculului; o cerere deja anulată
 test('un worker care cade, tace peste termen sau trimite ceva necitibil: `LucratorCazut`, oprit; o excepție a calculului: motivul ei', async () => {
   const c = CORPUS_CAM[0];
   assert.ok(c);
+  // Fără „am primit” (scriptul n-a venit): `cazut`, doar o încercare nouă ajută.
   await cuWorkerFals('eroare', async () => {
-    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }), (e: unknown) => e instanceof LucratorCazut && e.fel === 'cazut' && /a căzut: memoria s-a terminat/.test(e.message));
+    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }), (e: unknown) => e instanceof LucratorCazut && e.fel === 'cazut' && /a căzut: scriptul n-a putut fi adus/.test(e.message));
+    assert.equal(lumea.oprite, 1);
+  });
+  // După „am primit”, căderea e a calculului (felia 10.7↑b-3): `calcul`, nu „nu s-a încărcat”.
+  await cuWorkerFals('cade-in-calcul', async () => {
+    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }), (e: unknown) => e instanceof LucratorCazut && e.fel === 'calcul' && /a căzut: memoria s-a terminat/.test(e.message));
     assert.equal(lumea.oprite, 1);
   });
   await cuWorkerFals('tace', async () => {
