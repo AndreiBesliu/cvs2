@@ -4689,6 +4689,10 @@
       "ro": "Diagnoza Stripe",
       "en": "The Stripe diagnosis"
     },
+    "8a8cc0ff1c8bfde0": {
+      "ro": "Citirea în lucrare, cu motivul fluxului în jurnal",
+      "en": "Reading during a job, with the flow's reason in the log"
+    },
     "8a9708f14f83de88": {
       "ro": "Testul pas cu pas, în aplicație",
       "en": "The step-by-step test, in the app"
@@ -7272,6 +7276,10 @@
     "d8b3defe7d3a90ac": {
       "ro": "**„Mută pe altă foaie” duce cotele piesei** (ADR 0333 §4, răspunsul 3a, pornit de sesiunea principală cu recomandarea liniei). Cotele cu toate capetele pe piesele mutate pleacă odată cu ele, legate, în același pas de anulare; o cotă spre o piesă rămasă stă pe foaia veche, dezlegată, ca înainte. Fără schemă nouă, fără program (`cote.neatinse`); pornirea neschimbată, totalul +0,2 kB.",
       "en": "**“Move to another sheet” takes the part's dimensions** (ADR 0333 §4, answer 3a, started by the main session with the line's recommendation). Dimensions with all their ends on the moved parts go with them, still linked, in the same undo step; a dimension to a part left behind stays on the old sheet, unlinked, as before. No new schema, no program (`cote.neatinse`); startup unchanged, total +0.2 kB."
+    },
+    "d8da8640303715c2": {
+      "ro": "**Citirea în lucrare, cu motivul fluxului în jurnal** (fără mașină; mărunțișul recenziei lui 28.9↑d-2, 50496706808, ADR 0295, „Mărunțișul recenziei lui 28.9↑d-2”; la cererea sesiunii principale). O citire cerută într-o lucrare intra în jurnal doar ca refuzul general (`faza`); acum o refuză fluxul, ca pe orice comandă a omului: „> $$”, apoi `manual-in-flux`. Regula refuzului manual stă o dată, în `refuzManual`. Probele întâi, roșii pe codul de dinainte; o probă nouă în `sender.flux` (pauza cu o linie în drum), adăugată când E02 a scăpat; otrăvurile 4 / 4, plus D01 din `28.9d-2.py`, din nou. Pornirea, aceiași octeți.",
+      "en": "**Reading during a job, with the flow's reason in the log** (no machine; the minor finding of the 28.9↑d-2 review, 50496706808, ADR 0295, “The minor finding of the 28.9↑d-2 review”; at the principal session's request). A settings read requested during a job went into the log only as the general refusal (`faza`); now the flow refuses it, like any command from the person: “> $$”, then `manual-in-flux`. The manual-command refusal rule lives in one place, `refuzManual`. Probes first, red on the code before; a new probe in `sender.flux` (the pause with a line in flight), added when E02 escaped; poisons 4 / 4, plus D01 from `28.9d-2.py`, again. Startup, the same bytes."
     },
     "d8f67e692c3f803d": {
       "ro": "Alipirea la prinderi în vederea „Modelul” a atelierului Easy 3Draw",

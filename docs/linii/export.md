@@ -210,6 +210,8 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **19.12: 28.9↑d-2 gata** (reparațiile recenziei lui 28.9↑d): citirea pleacă pe loc sau deloc. Fără raport încă sau pe un
   Idle neproaspăt, `$$` stătea în coadă, iar o alarmă venită apoi ținea `$X`-ul deblocării în spatele lui. Butonul așteaptă un
   Idle proaspăt, iar sesiunea refuză singură (`pleacaAcum`); un `error:N` la `$$` e al comenzii. Totalul +0,1 kB.
+- **19.12: 28.9↑d-3 gata** (mărunțișul recenziei lui 28.9↑d-2): o citire cerută într-o lucrare o refuză fluxul, cu motivul
+  lui (`manual-in-flux`, după „> $$” în jurnal), nu refuzul general (`faza`). Regula refuzului manual, o dată, în `refuzManual`.
 
 ## Ce s-a găsit (23.11)
 
@@ -440,4 +442,4 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
   vadă așteptarea care expiră.
 - **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
   14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a, 28.9↑b (pusă la loc ca 28.9↑b-2), 28.9↑c și
-  28.9↑d (`$$` citit de la controler, reparat după recenzie ca 28.9↑d-2) sunt gata; restul, la cuvântul owner-ului (contul, mașinile cu nume).
+  28.9↑d (`$$` citit de la controler, reparat după recenzie ca 28.9↑d-2 și 28.9↑d-3) sunt gata; restul, la cuvântul owner-ului (contul, mașinile cu nume).

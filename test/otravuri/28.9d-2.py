@@ -14,7 +14,7 @@ SE = 'src/machine/sesiune.ts'
 FL = 'src/machine/flux.ts'
 IN = 'src/app/masinaExtensii.ts'
 
-o('D01', SE, "    if (this.transport && !pleacaAcum(f0, '$$')) {", "    if (false) {", 'citire',
+o('D01', SE, "    if (this.transport && refuzManual(f0, '$$') === null && !pleacaAcum(f0, '$$')) {", "    if (false) {", 'citire',
   'sesiunea pune citirea în coadă: o alarmă venită apoi ține în spatele ei $X-ul deblocării')
 # Fără otravă pe `s.coada.length === 0` din `pleacaAcum`: după fiecare pas, `trimiteManuale` golește coada cât capul ei poate
 # pleca, deci o coadă rămasă are capul oprit de fază sau de un Idle neproaspăt, care opresc și `$$` (practic echivalentă azi).
