@@ -84,6 +84,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑b-2 | Repunerea | 28.9↑b pusă la loc, la alegerea owner-ului, cu lista posturilor luată din contracte. |
 | 28.9↑c | Semnul în Setări | Reparația scoasă din 28.9↑b: un câmp cu margini negative (decalajul băncii) citește semnul minus. |
 | 28.9↑d | Citirea de la mașină | „Citește setările de la mașină” în Setări › Mașina mea: `$$` citit de la controlerul legat, pus în Mașina mea. |
+| 28.9↑d-2 | Citirea, pe loc sau deloc | Reparațiile recenziei lui 28.9↑d: citirea nu mai așteaptă în coadă (o alarmă ar fi ținut `$X` în spatele ei); un `error:N` e al comenzii `$$`. |
 
 ## Ce nu se schimbă
 
@@ -203,3 +204,29 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
   `test/e2e/masinaMea.citire.spec.ts` (oprit fără fereastra Mașina și fără legătură, cu motivul; cu mașina simulată, câmpul
   primește cele 34 de setări ale emulatorului; în jurnal, nicio scriere; fereastra exportului pornește cu ele), scrise întâi și
   văzute căzând pe codul de dinainte. Otrăvurile `test/otravuri/28.9d.py`: 15 / 15 (11 unitare, 4 din browser), din prima.
+
+## Reparațiile recenziei (19.12, felia 28.9↑d-2)
+
+- **Ce a găsit recenzia independentă** (rularea 49858487503, pornită de sesiunea principală): (1, important) `refuzCitire` lăsa
+  `$$` să plece fără niciun raport încă și pe un Idle care nu mai era proaspăt. Fluxul îl punea în coadă, unde aștepta un Idle
+  proaspăt (regula 7). Dacă venea o alarmă (GRBL cu homing pornește în Alarm; pe USB, deschiderea portului îl repornește), `$$`
+  rămânea în capul cozii, iar `$X`-ul de la Deblochează stătea în spatele lui: mașina nu se mai putea debloca până la
+  deconectare. Manualul spunea că butonul e oprit „cât mașina nu e în repaus”, dar înaintea primului raport era pornit. (2,
+  mărunt) id-ul citirii (`#S…`) nu era al unei comenzi a omului, deci un `error:N` la `$$` era pus pe seama controlerului.
+- **Citirea pleacă pe loc sau deloc.** Învelișul o refuză (`ocupat`) fără raport încă, pe un Idle de dinaintea ultimului răspuns
+  și cât o comandă a omului încă așteaptă răspunsul; butonul pornește singur la primul Idle proaspăt. Sesiunea o refuză și ea,
+  pentru orice alt apelant: `pleacaAcum` (`src/machine/flux.ts`, aceeași regulă ca a cozii, scoasă într-o funcție comună,
+  `pleacaInCap`) spune dacă o comandă adăugată acum ar pleca pe loc; altfel, refuzul (`faza`) intră în jurnal și citirea se
+  încheie cu `pierdut`, fără să intre în coadă. Cererea sesiunii principale era și scoaterea citirii din coadă la expirarea celor
+  10 s: n-a mai fost nevoie, fiindcă citirea nu mai intră niciodată în coadă. O citire plecată, rămasă fără răspuns, nu ține
+  `$X`-ul unui controler care răspunde; unul care nu mai răspunde deloc se deblochează doar cu Oprește (reset), ca înainte.
+- **Locul:** `locul()` dă pentru `#S…` comanda `$$` (`{ tip: 'comanda', text: '$$' }`).
+- **Textul** motivului `ocupat` și manualul (ro, en) spun acum că butonul așteaptă un Idle proaspăt, pornește singur și nu stă
+  niciodată în fața lui Deblochează.
+- **Probele** (`test/unit/masina.citire.test.ts`), scrise întâi și văzute căzând pe codul de dinainte: fără raport, `$$` cerut,
+  apoi o alarmă și Deblochează: `$X` pleacă (pe codul vechi nu pleca nimic); la fel pe un Idle neproaspăt; pe un Idle proaspăt,
+  citirea pleacă pe loc, iar un `error:3` e pus pe `$$`; motivele învelișului (fără raport, Idle neproaspăt, o comandă în zbor:
+  `ocupat`). Cele pe mașina simulată așteaptă acum un Idle proaspăt înaintea citirii. Otrăvurile `test/otravuri/28.9d-2.py`:
+  7 / 7 (D04 scăpată întâi, prinsă după o probă nouă în `sender.flux`: comenzile omului una câte una), plus U01–U11 din `28.9d.py`, 11 / 11, din nou; ancorele U05–U07 din `28.9d.py`, mutate pe codul nou.
+- **Mărimea:** pornirea, aceiași octeți (368 064 B); totalul 1 200,5 / 1 400 kB (+0,1).
+

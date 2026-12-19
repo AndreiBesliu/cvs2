@@ -22675,3 +22675,19 @@ manualul în ambele limbi. **Started:** 16.12, 17:16. **Completed:** 16.12, 17:5
 - Setările ajung la înveliș prin semnalul deja în pornire: pornirea are aceiași octeți ca pe `main` (368 064 B); totalul +0,6 kB.
 - Eticheta e „Citește setările de la mașină”: în captura Setărilor, „Ia” se citea „la”.
 
+## 2026-12-19 — Linia exportului: 28.9↑d-2, citirea setărilor pe loc sau deloc (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (19.12, ~11:00): owner-ul a ridicat pauza („Poti sa repornesti totul”); recenzia
+independentă a lui 28.9↑d (49858487503) a găsit `$$` pus în coadă fără raport sau pe un Idle neproaspăt (o alarmă ținea apoi
+`$X`-ul deblocării în spatele lui) și `error:N` la `$$` pus pe seama controlerului; „Fă-le ca 28.9↑d-2: proba întâi […]”.
+**Started:** 19.12, 11:05.
+
+- Probele întâi, în `test/unit/masina.citire.test.ts`, văzute căzând: pe codul vechi, după `$$` fără raport și o alarmă, `$X` nu
+  mai pleca.
+- `src/machine/flux.ts`: regula 7 a capului cozii scoasă în `pleacaInCap` și `pleacaAcum` (aceeași, folosită de coadă și de
+  sesiune). `src/machine/sesiune.ts`: citirea refuzată pe loc când n-ar pleca (jurnalul spune `faza`); `#S` e comanda `$$` la
+  locul unui `error:N`. `src/app/masinaExtensii.ts`: `ocupat` și fără raport, pe un Idle neproaspăt, cu o comandă în zbor.
+- Textul `ocupat` și manualul (ro, en); ADR 0295, fișa, nota liniei, registrul otrăvurilor; U05–U07 din `28.9d.py` mutate.
+
+**Completed:** 19.12, 11:19; otrăvurile 7 / 7 (D04 prinsă după o probă nouă; U01–U11 din `28.9d.py`, 11 / 11, din nou); porțile în CI.
+

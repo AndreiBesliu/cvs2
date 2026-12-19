@@ -1767,8 +1767,10 @@ The $$ settings don't have to be pasted by hand: with the machine connected in t
 from the machine** asks the controller for `$$` and puts the lines it gets (`$0=…`, `$110=…`) into their field, replacing what was
 there; under the button it says how many settings it put. It is only a read: the controller is sent nothing but `$$` (you see it in
 the Machine journal, with its answer), and nothing changes in its settings. Without the Machine window open, without a connection,
-with a job started, in alarm or while the machine isn't at rest (Idle), the button is disabled and says why; if the connection
-drops before the answer or the controller answers with an error, the field stays as it was.
+with a job started, in alarm, while the machine hasn't reported yet that it is standing still (Idle; also right after connecting,
+until its first report) or while it is answering another command, the button is disabled and says why; it turns on by itself when
+the machine is ready. The read leaves at once or not at all, so it never stands in front of **Unlock**. If the connection drops
+before the answer or the controller answers with an error, the field stays as it was.
 
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
