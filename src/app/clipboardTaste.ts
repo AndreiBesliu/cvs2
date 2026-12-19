@@ -14,8 +14,8 @@
 import { MARCAJ } from './clipboardTinut.ts';
 
 export type Gazda = {
-  /** Rulează o acțiune a clipboardului, prin ușa acțiunilor (refuzul, în zona „mesaj”). */
-  readonly ruleaza: (id: string) => void;
+  /** Rulează o acțiune a clipboardului, prin ușa acțiunilor (refuzul, în zona „mesaj”); întoarce dacă a mers. */
+  readonly ruleaza: (id: string) => boolean;
   /** Pornește importul cu fișierele lipite (ca la lăsarea pe planșă). */
   readonly importa: (fisiere: readonly File[]) => void;
   /** Desenul primește tastele: Proiectarea e deschisă și nimic nu stă peste ea. */
@@ -50,9 +50,11 @@ export function asculta(g: Gazda): () => void {
     if (!g.peDesen() || campEditabil(e.target) || textAles()) return;
     const n = g.alese();
     if (n === 0) return;
+    // Întâi acțiunea: marcajul intră în clipboardul sistemului doar dacă plicul s-a ținut (felia 28.2↑-8). Refuzată (doar
+    // citire, stocarea plină), clipboardul sistemului rămâne cum era, iar refuzul se vede în zona „mesaj”.
+    if (!g.ruleaza(id)) return;
     e.preventDefault();
     e.clipboardData?.setData('text/plain', `${MARCAJ}${g.piese(n)}`);
-    g.ruleaza(id);
   };
   const lipeste = (e: ClipboardEvent): void => {
     const pe = peLoc;

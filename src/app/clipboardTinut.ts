@@ -19,12 +19,20 @@ export function citestePlic(): string | null {
   }
 }
 
-/** Ține plicul; întoarce false dacă depozitul l-a refuzat. */
+/**
+ * Ține plicul; întoarce false dacă depozitul l-a refuzat. Atunci plicul vechi pleacă (felia 28.2↑-8): altfel un Ctrl+V de
+ * după ar lipi în tăcere ce s-a copiat înainte.
+ */
 export function scriePlic(text: string): boolean {
   try {
     globalThis.localStorage?.setItem(CHEIE_CLIPBOARD, text);
     return globalThis.localStorage !== undefined;
   } catch {
+    try {
+      globalThis.localStorage?.removeItem(CHEIE_CLIPBOARD);
+    } catch {
+      // Nici scoaterea nu merge: depozitul e oprit cu totul, deci nici citirea nu-l mai dă.
+    }
     return false;
   }
 }

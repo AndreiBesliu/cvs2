@@ -22813,3 +22813,20 @@ răspunsurile 2a și 3a.
   `boolean.spec.ts:94` (dreptunghiul minus două cercuri) a căzut în completul lui `bebe7b17`; acum cere cel puțin două
   („Alege cel puțin două forme închise.”), ca butoanele.
 
+## 2026-12-19 — Felia 28.2↑-8: Clasicul, reparațiile recenziei clipboardului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui `835305b8`: „Recenzia lui 28.2↑-0/-1 (50480765186, 2,11 $; în `main`) a
+găsit:” Copiază / Decupează pun marcajul înainte să știe dacă plicul s-a ținut (important); proba „lipit = Ctrl+D, octet cu
+octet” trece doar pentru ultima instanță (mărunt); un plic mai nou primește „stricat” (mărunt). „Fă-le ca o felie a lor, cu
+proba întâi, roșie pe codul de azi, înaintea lui 28.2↑-3; un commit raportat, cu porțile verzi.” (Numele cerut, 28.2↑-1b, nu
+trece de forma id-urilor: felia e 28.2↑-8.)
+
+**Started:** 19.12, 13:05.
+
+**Completed:** 19.12. Copiază și Decupează refuză cu `motiv.clipboard-netinut` când stocarea nu ține plicul, iar plicul vechi
+pleacă; ascultătorul `copy` / `cut` rulează întâi acțiunea și pune marcajul doar dacă a mers (nu la doar citire, nici la
+stocarea plină); `Actiune.ruleaza` poate întoarce un refuz aflat rulând, dus de registru și de `executa`; refuzurile
+clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `motiv.clipboard-mai-noua`; proba „aceiași octeți ca
+Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
+dinainte. Otrăvurile 28.2-8.
+

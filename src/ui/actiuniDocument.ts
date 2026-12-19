@@ -497,9 +497,7 @@ function laCerere(id: string, eticheta: CheieSimpla, garda: (ctx: ContextDocumen
       const g = garda(ctx);
       return g === true ? calculul().activa(ctx) : g;
     },
-    ruleaza: (ctx) => {
-      if (garda(ctx) === true) calculul().ruleaza(ctx);
-    },
+    ruleaza: (ctx) => (garda(ctx) === true ? calculul().ruleaza(ctx) : undefined),
   };
 }
 

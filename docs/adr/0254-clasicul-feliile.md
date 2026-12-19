@@ -83,7 +83,9 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Lipește pe loc** (Ctrl+Shift+V) păstrează coordonatele.
 - **Taie** = Copiază + Șterge, într-un singur pas de anulare.
 - **Proba:** pentru piese copiate și lipite, programul este octet cu octet cel al pieselor duplicate cu Ctrl+D. Ușa
-  refuză un fragment stricat sau cu o versiune necunoscută.
+  refuză un fragment stricat sau cu o versiune necunoscută. *Restrâns în 28.2↑-8:* aceiași octeți doar când piesele
+  copiate sunt ultimele pe foaie; altfel Lipește pune copiile la sfârșitul foii, iar Ctrl+D imediat după original, deci
+  copiile sunt aceleași (piesa, locul), dar ordinea pe foaie, și cu ea ordinea automată a tăierii, poate diferi.
 
 ## Întrebările, cu recomandarea în față
 
@@ -202,6 +204,23 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
   carcasei și cârligul în pornire, ar fi fost 116,9.
 - **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
 
+
+
+Reparațiile recenziei lui 28.2↑-0 și -1 (50480765186), cu probele întâi, roșii pe codul de dinainte:
+
+- **Copiază și Decupează nu mai tac când stocarea nu ține plicul** (un DXF foarte mare, `localStorage` plin): refuzul
+  `motiv.clipboard-netinut`, spus în zona „mesaj”; Decupează nu șterge nimic. Plicul vechi pleacă (`scriePlic` îl scoate
+  la un refuz), deci un Ctrl+V de după spune „Clipboardul e gol”, nu lipește în tăcere ce s-a copiat înainte.
+- **Marcajul intră în clipboardul sistemului doar după reușită:** ascultătorul `copy` / `cut` rulează întâi acțiunea și
+  pune marcajul doar dacă a mers. Refuzată (proiectul doar de citit, stocarea plină), clipboardul sistemului rămâne cum era.
+  Pentru asta, `ruleaza` al unei acțiuni poate întoarce un refuz aflat abia rulând (`Actiune.ruleaza`, `src/ui/actiuni.ts`),
+  iar registrul și carcasa (`executa`) îl duc mai departe; refuzurile clipboardului venite din tastatură se spun acum în
+  zona „mesaj” (înainte doar din meniu).
+- **Un plic dintr-o versiune mai nouă a schemei** (altă filă, deja actualizată) primește `motiv.clipboard-mai-noua`
+  („reîncarcă pagina”), nu „stricat”.
+- **Proba „aceiași octeți ca Ctrl+D”** e restrânsă la piesele ultime pe foaie (§3, mai sus); o probă nouă arată diferența
+  pentru o piesă din mijloc (aceeași copie, alt loc în ordine).
+- **Otrăvurile:** `test/otravuri/28.2-8.py`.
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:

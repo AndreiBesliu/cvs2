@@ -13,7 +13,11 @@ export type Actiune<C> = {
   readonly eticheta: CheieSimpla;
   readonly capabilitate: Capabilitate;
   readonly activa: (ctx: C) => true | CheieSimpla;
-  readonly ruleaza: (ctx: C) => void;
+  /**
+   * Rularea. Întoarce un refuz doar când acțiunea află abia rulând că nu se poate (de pildă stocarea browserului refuză
+   * plicul clipboardului, felia 28.2↑-8): atunci nu schimbă nimic, iar refuzul ajunge la cine a cerut-o, ca unul din `activa`.
+   */
+  readonly ruleaza: (ctx: C) => void | RezultatActiune;
   /** Tasta arătată în paletă și în meniuri, pentru o acțiune a cărei tastă o ascultă alt modul (uneltele editării). */
   readonly tasta?: string;
 };
@@ -61,14 +65,19 @@ export const actiuneInCurs = (): string | null => inCurs;
 /** Rulează acțiunea doar dacă e permisă și activă; altfel întoarce motivul, fără efect. */
 export function ruleaza<C>(r: Registru<C>, id: string, ctx: C): RezultatActiune {
   const s = stare(r, id, ctx);
-  observator?.(id, s);
-  if (!s.ok) return s;
+  if (!s.ok) {
+    observator?.(id, s);
+    return s;
+  }
   const afara = inCurs;
   inCurs = id;
+  let rez: RezultatActiune = s;
   try {
-    r.actiuni.get(id)?.ruleaza(ctx);
+    const x = r.actiuni.get(id)?.ruleaza(ctx);
+    if (x && !x.ok) rez = x;
   } finally {
     inCurs = afara;
   }
-  return s;
+  observator?.(id, rez);
+  return rez;
 }

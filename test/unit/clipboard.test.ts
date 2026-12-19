@@ -59,7 +59,7 @@ test('fragmentul: document întreg, de versiunea curentă, cu foaia de unde s-a 
   for (const rau of [null, 'nu e json', '[]', '{"v":2,"piese":1,"fragment":"{}"}', '{"v":1,"piese":1}', '{"__proto__":{"v":1}}']) assert.equal(plicDin(rau), null, String(rau));
 });
 
-test('copiat și lipit imediat: documentul identic cu al lui Ctrl+D (deci programul, octet cu octet), cu aceeași selecție', () => {
+test('copiat și lipit imediat, cu piesele ultimele pe foaie: documentul identic cu al lui Ctrl+D (deci programul, octet cu octet), cu aceeași selecție', () => {
   depozit.clear();
   const prin = context(['e2']);
   assert.deepEqual(ruleaza(R, 'document.copiaza', prin), { ok: true });
@@ -69,6 +69,52 @@ test('copiat și lipit imediat: documentul identic cu al lui Ctrl+D (deci progra
   assert.deepEqual(ruleaza(R, 'document.duplica-selectia', dupa), { ok: true });
   assert.equal(jsonCanonic(prin.h().doc), jsonCanonic(dupa.h().doc));
   assert.deepEqual(prin.selectie(), dupa.selectie());
+});
+
+test('copiată o piesă din mijlocul foii, Lipește o pune la sfârșitul foii, iar Ctrl+D imediat după original: aceleași piese, alt loc în ordine', () => {
+  depozit.clear();
+  const prin = context(['e1']);
+  ruleaza(R, 'document.copiaza', prin);
+  assert.deepEqual(ruleaza(R, 'document.lipeste', prin), { ok: true });
+  const dupa = context(['e1']);
+  assert.deepEqual(ruleaza(R, 'document.duplica-selectia', dupa), { ok: true });
+  const ordine = (c: typeof prin): string[] => c.h().doc.foi[0]?.instante.map((i) => i.id) ?? [];
+  assert.notEqual(jsonCanonic(prin.h().doc), jsonCanonic(dupa.h().doc));
+  // Lipește: e1, e2, copia; Ctrl+D: e1, copia, e2. Copia e aceeași (piesa, locul), doar ordinea pe foaie diferă.
+  const copiaLipita = prin.selectie()[0] ?? '';
+  const copiaDuplicata = dupa.selectie()[0] ?? '';
+  assert.deepEqual(ordine(prin), ['e1', 'e2', copiaLipita]);
+  assert.deepEqual(ordine(dupa), ['e1', copiaDuplicata, 'e2']);
+  const fara = (c: typeof prin, id: string) => {
+    const i = c.h().doc.foi[0]?.instante.find((x) => x.id === id);
+    const pi = c.h().doc.piese.find((x) => x.id === i?.piesa);
+    return jsonCanonic({ x: i?.x, y: i?.y, rotire: i?.rotire, radacina: pi?.radacina });
+  };
+  assert.equal(fara(prin, copiaLipita), fara(dupa, copiaDuplicata));
+});
+
+test('Copiază: dacă browserul nu ține plicul (stocarea plină), refuză cu motivul lui, iar plicul vechi pleacă: Lipește nu pune piesele de dinainte', () => {
+  depozit.clear();
+  const ctx = context(['e2']);
+  assert.deepEqual(ruleaza(R, 'document.copiaza', ctx), { ok: true });
+  const vechi = depozit.get(CHEIE_CLIPBOARD);
+  assert.ok(vechi);
+  const ls = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { ...ls, setItem: () => { throw new DOMException('plin', 'QuotaExceededError'); } },
+  });
+  try {
+    ctx.selecteaza(['e1']);
+    assert.deepEqual(ruleaza(R, 'document.copiaza', ctx), { ok: false, motiv: 'motiv.clipboard-netinut' });
+    assert.equal(depozit.get(CHEIE_CLIPBOARD), undefined, 'plicul vechi nu mai rămâne');
+    assert.deepEqual(stare(R, 'document.lipeste', ctx), { ok: false, motiv: 'motiv.clipboard-gol' });
+    const inainte = ctx.h();
+    assert.deepEqual(ruleaza(R, 'document.decupeaza', ctx), { ok: false, motiv: 'motiv.clipboard-netinut' });
+    assert.equal(ctx.h(), inainte, 'Decupează nu șterge nimic dacă plicul nu s-a ținut');
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: ls });
+  }
 });
 
 test('Lipește pe loc păstrează coordonatele; lipit în alt document, piesele vin independente, chiar dintr-o piesă pusă de două ori', () => {
@@ -98,7 +144,7 @@ test('un fragment stricat sau de altă versiune e refuzat, cu motivul lui, făr�
   depozit.set(CHEIE_CLIPBOARD, JSON.stringify({ v: 1, piese: 1, fragment: JSON.stringify({ schema: VERSIUNE_SCHEMA, rev: 0, piese: [{ id: 'x' }], foi: [] }) }));
   assert.deepEqual(ruleaza(R, 'document.lipeste', ctx), { ok: false, motiv: 'motiv.clipboard-stricat' });
   depozit.set(CHEIE_CLIPBOARD, JSON.stringify({ v: 1, piese: 1, fragment: JSON.stringify({ schema: VERSIUNE_SCHEMA + 1, rev: 0, piese: [], foi: [] }) }));
-  assert.deepEqual(ruleaza(R, 'document.lipeste', ctx), { ok: false, motiv: 'motiv.clipboard-stricat' });
+  assert.deepEqual(ruleaza(R, 'document.lipeste', ctx), { ok: false, motiv: 'motiv.clipboard-mai-noua' });
   depozit.set(CHEIE_CLIPBOARD, JSON.stringify({ v: 1, piese: 1, fragment: JSON.stringify({ schema: 1, rev: 0, piese: [], foi: [] }) }));
   assert.deepEqual(ruleaza(R, 'document.lipeste', ctx), { ok: false, motiv: 'motiv.clipboard-versiune' });
   assert.equal(ctx.h(), inainte);
