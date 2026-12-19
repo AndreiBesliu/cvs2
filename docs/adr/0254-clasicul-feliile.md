@@ -345,12 +345,31 @@ Enter să fie ale lui oriunde ar fi focusul. Acum:
 
 - bara ascultă la captură, pe `window`, înaintea desenului: cu un meniu deschis și focusul în afara barei și a meniurilor,
   Escape închide meniul (focusul pe titlul lui, ca până acum), Enter nu face nimic, iar niciuna nu mai ajunge la desen; cu
-  focusul într-un rând, rândurile își țin tastele, ca până acum. Ascultătorul barei e pus la montarea ei, înaintea celui
-  al căii Pen (pus abia la unealtă), deci ia tastele primul; o gardă în plus în calea Pen era cod mort (otrava G01 a
-  scăpat), scoasă.
+  focusul într-un rând, rândurile își țin tastele, ca până acum. În primul commit al feliei (`fcbfc95e`), calea Pen avea și
+  o gardă după „un `.meniu-clasic` e deschis”; ascultătorul barei, pus la montare, lua tastele înaintea ei, deci era cod mort
+  (otrava G01 a scăpat) și a ieșit în `3b333f92`. Garda lui -12, după ținta tastei, a rămas.
 
 Proba scenariului A, scrisă întâi și roșie pe codul lui -12. Proba Alt + F din Insule ascultă acum la captură, pusă înaintea
 aplicației (o oprire la captură a aplicației n-o mai ascunde), și cere că a văzut tasta. Pornirea neschimbată (116,799 kB).
+
+## Implementarea (28.2↑-16)
+
+Recenzia lui 28.2↑-13 (50546888115): ascultătorul de captură al barei lua Escape și Enter și unui dialog deschis peste un
+meniu (paleta deschisă cu Ctrl+K: Enter nu mai rula comanda, primul Escape închidea meniul din spate). Era a treia gardă pe
+aceeași tastatură, fiecare cu un caz nou; deci regula s-a schimbat, nu s-a mai adăugat o gardă: **un meniu deschis are
+mereu focusul în bară sau în meniuri**.
+
+- Deschis cu mausul, sau trecut cu mausul pe alt titlu, meniul pune focusul pe titlul lui (cu tastatura, pe primul rând,
+  ca până acum); mausul pe un rând sau pe titlul unui submeniu îl focusează. Așa focusul nu mai cade pe `body` când rândul
+  focusat dispare, iar în Safari un clic pe titlu îl focusează oricum.
+- Focusul plecat din bară și din meniuri (un dialog, paleta, pânza) închide meniul; la fel aplicația devenită inertă.
+- Ascultătorul de captură (`tastaInAfara`) a ieșit: cu focusul mereu în bară sau în meniuri, garda din calea Pen după ținta
+  tastei (din -12) ajunge, oricare ar fi ordinea montării.
+
+Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe titlul nou, calea păstrată); clicul fără focus, ca
+în Safari, și focusul plecat care închide meniul; paleta peste un meniu deschis cu mausul (meniul se închide, Escape închide
+paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
+doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
 ## Implementarea (28.2↑-4)
 

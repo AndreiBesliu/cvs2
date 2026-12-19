@@ -22873,6 +22873,18 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-19 — Felia 28.2↑-16: Clasicul, un meniu deschis are mereu focusul în bară (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-13 (50546888115): „`tastaInAfara` fură Escape și Enter dialogurilor
+deschise peste un meniu […] nu mai pune o gardă în plus. Schimbă regula: starea „meniu deschis, focusul în altă parte” să nu
+mai poată exista. […] Fă-le ca 28.2↑-16 […] peste `3b333f92`, un commit raportat cu porțile verzi.”
+
+**Started:** 19.12, 22:22.
+
+**Completed:** 19.12. Titlul ia focusul la deschiderea cu mausul și la trecerea pe alt titlu, rândul la trecerea mausului;
+focusul plecat sau aplicația inertă închide meniul; ascultătorul de captură a ieșit. Probele, roșii pe -13. Pornirea
+neschimbată (116,799 kB). Otrăvurile 28.2-16.
+
 ## 2026-12-19 — Felia 28.2↑-13: Clasicul, un meniu deschis își ține Escape și Enter (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 28.2↑-12 (50541162900): „Calea Pen ia încă Escape și Enter cât un meniu al
@@ -22882,7 +22894,7 @@ garda nouă, un commit raportat cu rapidul și completul verzi.”
 **Started:** 19.12, 21:24.
 
 **Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; o gardă în plus în
-calea Pen era cod mort (G01 a scăpat), scoasă. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
+calea Pen, pusă în `fcbfc95e`, era cod mort (G01 a scăpat) și a ieșit în `3b333f92`. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
 aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13: 4 / 4 (G02–G05), plus P01 din 28.2-12, căzută din nou.
 
 ## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
