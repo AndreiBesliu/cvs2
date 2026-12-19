@@ -1,6 +1,7 @@
 # Lista de otrăvuri a feliei 10.7↑b (offsetul căilor deschise și colțurile ascuțite în desen; ADR 0186), 19.12.2026, alese de
 # autor: colțurile pe căile deschise (capetele, înlocuirea pe loc), colțurile ascuțite (limita, tăietura), banda (semicercurile,
-# capetele pe normale, colțurile ei), partea stângă / dreaptă, cubicele, motivele, interfața.
+# capetele pe normale, colțurile ei), partea stângă / dreaptă, cubicele, motivele, interfața. La prima rulare a scăpat E02
+# (un formular salvat înaintea feliei, fără câmpul căilor deschise), prinsă de proba nouă din `offset.spec.ts`.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
