@@ -154,6 +154,21 @@ test('un meniu deschis nu rămâne fără focus: titlul îl ia și la un clic f�
   // Focusul plecat din bară și din meniuri (aici, programat, ca după un clic pe pânză) închide meniul.
   await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
   await expect(meniu(page)).toHaveCount(0);
+  // Un rând al unui submeniu, focusat din tastatură, pleacă sub maus (mausul pe un rând al meniului închide submeniul):
+  // focusul merge pe rândul de sub maus, nu pe `body`.
+  await page.keyboard.press('Alt+v');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.submeniu [data-actiune="unealta.selectie"]')).toBeFocused();
+  await rand(page, 'vectori.verifica').hover();
+  await expect(page.locator('.submeniu')).toHaveCount(0);
+  await expect(rand(page, 'vectori.verifica')).toBeFocused();
+  // Aplicația devenită inertă (un dialog al ei) închide meniul, și cu focusul încă în bară.
+  await page.keyboard.press('Escape');
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.evaluate(() => { document.querySelector('[data-loc="meniuri"]')?.setAttribute('inert', ''); });
+  await expect(meniu(page)).toHaveCount(0);
+  await page.evaluate(() => { document.querySelector('[data-loc="meniuri"]')?.removeAttribute('inert'); });
 });
 
 test('paleta deschisă peste un meniu deschis cu mausul: meniul se închide, iar Enter și Escape sunt ale paletei (recenzia lui 28.2↑-13)', async ({ page }) => {
