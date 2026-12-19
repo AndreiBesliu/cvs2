@@ -22881,9 +22881,9 @@ garda nouă, un commit raportat cu rapidul și completul verzi.”
 
 **Started:** 19.12, 21:24.
 
-**Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; calea Pen se dă
-la o parte cât un meniu e deschis. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
-aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13.
+**Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; o gardă în plus în
+calea Pen era cod mort (G01 a scăpat), scoasă. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
+aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13: 4 / 4 (G02–G05), plus P01 din 28.2-12, căzută din nou.
 
 ## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
 

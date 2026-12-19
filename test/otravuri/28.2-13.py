@@ -10,12 +10,11 @@ def o(id, fis, vechi, nou, set, ce):
 
 
 BM = 'src/app/BaraMeniuri.tsx'
-ED = 'src/app/Editare.tsx'
 SETURI = {}
 E2E = ['test/e2e/clasic.meniuri.spec.ts', 'test/e2e/pen.spec.ts']
 
-o('G01', ED, "      if (document.querySelector('.meniu-clasic[role=\"menu\"]') !== null) return;\n", "", 'e2e',
-  'calea Pen ia Escape și Enter cât un meniu e deschis, cu focusul în afara lui')
+# G01 (garda din calea Pen) a scăpat: bara ia tastele la captură înaintea căii (ascultătorul ei e pus la montare, al
+# Pen-ului abia la unealtă), deci garda era cod mort; scoasă, iar G01 retrasă.
 o('G02', BM, "    window.addEventListener('keydown', tastaInAfara, true);\n", "", 'e2e',
   'bara nu ia la captură Escape și Enter cât un meniu e deschis, cu focusul în afara lui')
 o('G03', BM, "      e.preventDefault();\n      e.stopImmediatePropagation();\n      if (e.key !== 'Escape') return;",
