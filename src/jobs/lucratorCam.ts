@@ -13,6 +13,8 @@ const lucrator = self as unknown as {
 
 lucrator.onmessage = (e) => {
   const { id, cerere } = e.data;
+  // Întâi „am primit”: o cădere de după (memoria, un defect) e a calculului, nu a încărcării workerului (felia 10.7↑b-3).
+  lucrator.postMessage({ id, primit: true });
   raspunde(cerere).then(({ raspuns, transfer }) => {
     lucrator.postMessage({ id, ok: true, raspuns }, transfer);
   }, (err: unknown) => {

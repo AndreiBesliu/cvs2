@@ -157,3 +157,13 @@ vine `complicat` (doar insula într-o gaură și gaura într-un gol); iar un wor
 (`LucratorCazut` cu `fel: 'cazut'`: rețeaua, o versiune nouă) arată textul despre încărcare, nu „încearcă cu mai puține forme”,
 păstrat pentru eroarea calculului și pentru termen (`fel: 'termen'`). Proba întâi, roșie pe codul de dinainte
 (`boolean.spec.ts`, workerul refuzat de rețea).
+
+## Implementarea (10.7↑b-3, recenzia lui 10.7↑b-2)
+
+Recenzia independentă (50511063142) n-a găsit nimic important; un mărunțiș, puțin probabil în practică: `fel: 'cazut'` venea
+și de la un worker care căzuse în mijlocul calculului (`onerror` vine și atunci, nu doar la încărcare), deci booleanul spunea
+„nu s-a încărcat” despre memoria terminată. Acum workerul CAM trimite întâi „am primit cererea” (`{ id, primit: true }` în
+`RaspunsMesajCam`); o cădere de după are `fel: 'calcul'` și textul erorii de calcul (`editare.boolean.eroare`), iar `cazut`
+rămâne pentru workerul care n-a ajuns să primească cererea sau a trimis un mesaj necitibil. Proba întâi, roșie pe codul de
+dinainte (`cam.bazin.test.ts`: workerul fals spune că a primit cererea, apoi cade; iar prin workerul adevărat, fiecare worker
+spune întâi că a primit-o). Otrăvurile `10.7b-3`.

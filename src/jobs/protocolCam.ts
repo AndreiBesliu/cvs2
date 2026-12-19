@@ -248,6 +248,11 @@ export type RaspunsPotrivire = { readonly ok: true; readonly potrivire: Potrivir
 export type MesajCam = { readonly id: number; readonly cerere: CerereCam };
 
 export type RaspunsMesajCam =
+  /**
+   * Workerul a primit cererea (felia 10.7↑b-3): de aici, o cădere e a calculului, nu a încărcării (bazinul o spune
+   * `LucratorCazut` cu `fel: 'calcul'`, nu `cazut`).
+   */
+  | { readonly id: number; readonly primit: true }
   | { readonly id: number; readonly ok: true; readonly raspuns: unknown }
   /** Calculul a aruncat (un defect, nu un refuz: refuzurile sunt `ok: false` în răspuns). */
   | { readonly id: number; readonly ok: false; readonly motiv: string };

@@ -60,19 +60,22 @@ export class CalculAnulat extends Error {
 
 /**
  * Workerul CAM a căzut, a tăcut peste termen sau a trimis ceva necitibil: o defecțiune, de trecut în jurnal. `fel`: `termen`
- * când calculul a pornit și n-a răspuns la timp (mai puțin de calculat poate ajuta), `cazut` când workerul n-a putut fi adus
- * sau citit (rețeaua, o versiune nouă: doar o încercare nouă ajută).
+ * când calculul a pornit și n-a răspuns la timp (mai puțin de calculat poate ajuta), `calcul` când workerul a primit cererea și
+ * a căzut în timpul calculului (memoria, un defect: felia 10.7↑b-3), `cazut` când workerul n-a ajuns să primească cererea sau
+ * a trimis ceva necitibil (rețeaua, o versiune nouă: doar o încercare nouă ajută).
  */
 export class LucratorCazut extends Error {
   override readonly name = 'LucratorCazut';
-  readonly fel: 'termen' | 'cazut';
-  constructor(message: string, fel: 'termen' | 'cazut' = 'cazut') { super(message); this.fel = fel; }
+  readonly fel: 'termen' | 'calcul' | 'cazut';
+  constructor(message: string, fel: 'termen' | 'calcul' | 'cazut' = 'cazut') { super(message); this.fel = fel; }
 }
 
 /** Un worker pe calcul, oprit la capătul lui. */
 function inWorker(cerere: CerereCam, transfer: Transferable[], semnal: AbortSignal | undefined, termenMs: number): Promise<unknown> {
   return new Promise((rezolva, respinge) => {
     let gata = false;
+    // Workerul a spus că a primit cererea (felia 10.7↑b-3): o cădere de după e a calculului.
+    let primit = false;
     const w = new Worker(new URL('./lucratorCam.ts', import.meta.url), { type: 'module', name: `cam-${cerere.fel}` });
     const anuleaza = (): void => { cade(new CalculAnulat()); };
     const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`, 'termen')); }, termenMs);
@@ -90,11 +93,12 @@ function inWorker(cerere: CerereCam, transfer: Transferable[], semnal: AbortSign
     semnal?.addEventListener('abort', anuleaza);
     w.onmessage = (e: MessageEvent<RaspunsMesajCam>) => {
       if (gata) return;
+      if ('primit' in e.data) { primit = true; return; }
       termina();
       if (e.data.ok) rezolva(e.data.raspuns);
       else respinge(new Error(e.data.motiv));
     };
-    w.onerror = (e) => { e.preventDefault(); cade(new LucratorCazut(`workerul CAM a căzut: ${e.message || 'fără mesaj'}`)); };
+    w.onerror = (e) => { e.preventDefault(); cade(new LucratorCazut(`workerul CAM a căzut: ${e.message || 'fără mesaj'}`, primit ? 'calcul' : 'cazut')); };
     w.onmessageerror = () => { cade(new LucratorCazut('workerul CAM a trimis un mesaj necitibil')); };
     const m: MesajCam = { id: 1, cerere };
     w.postMessage(m, transfer);
