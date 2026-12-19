@@ -604,16 +604,28 @@ Cât panoul e deschis, copiile se văd pe pânză, punctat. Dacă rețeaua nu se
 la plafon, copii prea departe), panoul spune de ce, iar Copiază rămâne inactiv. După copiere sunt alese originalul și copiile.
 
 **Offset** (în extensia barei, lângă Copiere, butonul cu un pătrat într-un contur punctat) desenează un contur paralel cu
-fiecare formă închisă aleasă, la distanța scrisă (mm, între 0,01 și 1000), **spre exterior** sau **spre interior**. Conturul
+fiecare formă aleasă, la distanța scrisă (mm, între 0,01 și 1000), **spre exterior** sau **spre interior**. Conturul
 vine din același motor ca tăierea, exact, din linii și arce. **Colțurile:**
 - **Ca originalul** (implicit): un colț ascuțit rămâne ascuțit, cu laturile prelungite până se întâlnesc. Un colț mai ascuțit
   de ~11° rămâne rotunjit (altfel vârful ar fugi departe de formă), la fel unul care s-ar apropia de altă parte a formei.
 - **Rotunjite**: fiecare colț se rotunjește cu raza egală cu distanța, în ambele sensuri. Pe un dreptunghi, și spre interior.
+- **Ascuțite**: ca originalul, dar cu limita aleasă de tine (câmpul **Limita, × distanța**, între 1 și 100, implicit 4):
+  un colț al cărui vârf ar ajunge mai departe de limită ori distanța se taie drept acolo, în loc să rămână rotunjit. Cu
+  limita 4 se taie colțurile mai ascuțite de ~29°, ca în programele de desen vectorial.
+
+**Căile deschise** (o linie, o cale desenată cu Pen sau importată) au rândul lor în panou, **Căile deschise**:
+- **Bandă** (implicit): conturul închis din jurul căii, la distanța aleasă de ambele părți, cu capetele rotunde (ca urma
+  unei freze de lățime dublă). Colțurile căii urmează alegerea de mai sus.
+- **Stânga** / **Dreapta**: o cale paralelă, deschisă, pe stânga sau pe dreapta sensului în care a fost desenată calea.
+
+Sensul (spre exterior / spre interior) contează doar pe formele închise. Banda nu se poate face când calea se apropie de ea
+însăși mai mult decât dublul distanței (un U îngust, de exemplu): panoul spune de ce; încearcă o distanță mai mică sau o cale
+paralelă. Curbele (cubicele) intră ca arce, la 0,001 mm, ca la tăiere.
 
 Fiecare formă se decalează după interiorul ei (la o piesă cu mai multe contururi, fiecare contur separat), iar un contur care se rupe în bucăți dă mai multe forme. Formele noi sunt căi independente, cu operația lor
 implicită, alese după Aplică; originalele rămân, iar totul e un singur pas de anulare.
 - Cât panoul e deschis, contururile noi se văd pe pânză, punctat.
-- Formele deschise alese se sar (panoul spune câte); doar deschise, offsetul nu se poate face.
+- Reliefurile și modelele 3D alese se sar (panoul spune câte); doar ele, offsetul n-are ce decala.
 - Spre interior, o formă prea mică pentru distanța cerută oprește tot, cu motivul: nimic nu se face pe jumătate.
 
 ## Booleanul: unirea, scăderea, intersecția

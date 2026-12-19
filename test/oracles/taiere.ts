@@ -117,6 +117,11 @@ export function formeInstanta(doc: unknown, id: string): FormaOracol[] {
   return rez;
 }
 
+/** O formă (JSON-ul ei) cu originea în (x, y), în lume: pentru formele noi ale offsetului din desen (ADR 0186). */
+export function formaLaPunct(f: unknown, x: number, y: number): FormaOracol {
+  return formaLume(f as FormaJson, { a: 1, b: 0, c: 0, d: 1, e: x, f: y });
+}
+
 function punct(s: Seg, t: number): P {
   if (s.fel === 'L') return { x: s.a.x + (s.b.x - s.a.x) * t, y: s.a.y + (s.b.y - s.a.y) * t };
   if (s.fel === 'A') { const u = s.u0 + s.du * t; return { x: s.c.x + s.r * Math.cos(u), y: s.c.y + s.r * Math.sin(u) }; }

@@ -626,17 +626,29 @@ the project at its cap, copies too far away), the panel says why and Copy stays 
 the copies are chosen.
 
 **Offset** (in the bar extension, next to Copy, the button with a square inside a dashed outline) draws a contour parallel to
-each closed shape chosen, at the distance written (mm, between 0.01 and 1000), **outwards** or **inwards**. The contour comes
+each shape chosen, at the distance written (mm, between 0.01 and 1000), **outwards** or **inwards**. The contour comes
 from the same engine as cutting, exact, made of lines and arcs. **Corners:**
 - **Like the original** (the default): a sharp corner stays sharp, with the sides extended until they meet. A corner sharper
   than ~11° stays rounded (otherwise the tip would run far from the shape), as does one that would come close to another part
   of the shape.
 - **Rounded**: every corner is rounded with a radius equal to the distance, in both directions. On a rectangle, inwards too.
+- **Sharp**: like the original, but with a limit you choose (the field **Limit, × distance**, between 1 and 100, 4 by
+  default): a corner whose point would reach farther than the limit times the distance is cut straight there, instead of
+  staying rounded. With the limit 4, corners sharper than ~29° are cut, as in vector drawing programs.
+
+**Open paths** (a line, a path drawn with Pen or imported) have their own row in the panel, **Open paths**:
+- **Band** (the default): the closed contour around the path, at the chosen distance on both sides, with round ends (like the
+  track of a cutter twice as wide). The corners of the path follow the choice above.
+- **Left** / **Right**: a parallel, open path, on the left or on the right of the direction the path was drawn in.
+
+The direction (outwards / inwards) only matters on closed shapes. The band cannot be made when the path comes closer to itself
+than twice the distance (a narrow U, for example): the panel says why; try a smaller distance or a parallel path. Curves
+(cubics) go in as arcs, within 0.001 mm, as for cutting.
 
 Each shape is offset by its own inside (for a part with several outlines, each outline on its own), and a contour that breaks into pieces gives several shapes. The new shapes are independent paths, with their default
 operation, chosen after Apply; the originals stay, and it is all a single undo step.
 - While the panel is open, the new contours show on the canvas, dashed.
-- Open shapes chosen are skipped (the panel says how many); with only open ones, the offset cannot be made.
+- Reliefs and 3D models chosen are skipped (the panel says how many); with only them, there is nothing to offset.
 - Inwards, a shape too small for the distance asked stops it all, with the reason: nothing is done halfway.
 
 ## The boolean: unite, subtract, intersect

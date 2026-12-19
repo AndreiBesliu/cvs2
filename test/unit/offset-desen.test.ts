@@ -13,7 +13,7 @@ import { docDin, ID } from './ajutor-document.ts';
  * Offsetul formelor în desen (ADR 0064, colțurile: ADR 0074 §2): pe hârtie, dreptunghiul 100 × 60 decalat cu 5 mm spre
  * exterior are 110 × 70: implicit cu colțurile ascuțite, ca originalul (aria 7700), rotunjite cu raza 5 la cerere (aria 6000 +
  * 2·5·160 + π·25); spre interior 90 × 50, drept sau cu colțurile racordate cu raza 5; cercul R15 devine R20; rotirea instanței
- * nu schimbă aria; formele deschise se sar; motivele. Formele noi intră printr-un singur pas de anulare.
+ * nu schimbă aria; formele deschise dau banda (ADR 0186); motivele. Formele noi intră printr-un singur pas de anulare.
  */
 
 const stoc = { latime: 300, inaltime: 200, grosime: 18 };
@@ -109,11 +109,13 @@ test('cercul R15 devine R20 (arce ale aceluiași centru); rotirea instanței nu 
   assert.deepEqual(reusit(offsetSelectie(doc, ['c'], 5, 'rotunjite')).contururi, r.contururi);
 });
 
-test('formele deschise se sar (numărate); doar deschise = motiv; distanța și selecția goală = motiv', () => {
+test('formele deschise nu se mai sar (ADR 0186): implicit banda; distanța și selecția goală = motiv', () => {
   const r = reusit(offsetSelectie(doc, ['r', 'l'], 5));
-  assert.equal(r.forme.length, 1);
-  assert.equal(r.sarite, 1);
-  assert.equal(offsetSelectie(doc, ['l'], 5), 'deschise');
+  assert.equal(r.forme.length, 2);
+  assert.equal(r.sarite, 0);
+  const banda = reusit(offsetSelectie(doc, ['l'], 5));
+  assert.equal(banda.forme.length, 1);
+  assert.ok(banda.contururi[0]!.inchis, 'banda e închisă');
   assert.equal(offsetSelectie(doc, [], 5), 'nimic');
   for (const d of [0, 0.001, -0.009, 1000.5, Number.NaN, Number.POSITIVE_INFINITY]) assert.equal(offsetSelectie(doc, ['r'], d), 'distanta', String(d));
   assert.notEqual(typeof offsetSelectie(doc, ['r'], 0.01), 'string', 'rezoluția trece');

@@ -1073,7 +1073,7 @@ function indexeazaToate(cs: readonly Contur[]): ConturIndexat {
 const langa = (p: Punct): string => `offsetul a eșuat lângă (${p.x.toFixed(3)}, ${p.y.toFixed(3)})`;
 
 /** Intrarea offsetului deschis (ADR 0037 §5, „Intrarea”): curățată fără să-și schimbe forma, sau refuzată cu motiv. */
-function curataIntrareDeschisa(c: Contur): Curatare {
+export function curataIntrareDeschisa(c: Contur): Curatare {
   for (const v of c.varfuri) {
     if (v.s.tip === 'C') return { ok: false, motiv: 'calea are o cubică: intră în offset doar ca biarce (felia 2.7)' };
     if (!Number.isFinite(v.p.x) || !Number.isFinite(v.p.y) || (v.s.tip === 'A' && !Number.isFinite(v.s.bulge))) {

@@ -4,7 +4,7 @@ import { adauga, ecran, vedere } from './ajutor-panza.ts';
 /**
  * Offsetul formelor în desen (felia 6.J↑, ADR 0064), în Edge: panoul din extensia barei (secțiunea Offset), previzualizarea
  * conturului nou, Aplică (o formă nouă, aleasă, un pas de anulare); spre interior, prea adânc = motivul, Aplică oprit;
- * distanța greșită; o cale deschisă = motivul; Esc închide panoul.
+ * distanța greșită; o cale deschisă dă banda sau o cale paralelă (ADR 0186), Ascuțite cu limita; Esc închide panoul.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -78,7 +78,7 @@ test('colțurile (ADR 0074 §2): implicit ca originalul (4 segmente), Rotunjite 
   await expect(randuri(page).first()).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('o cale deschisă (Pen) nu are offset: motivul; fără nimic ales, alt motiv', async ({ page }) => {
+test('o cale deschisă (Pen, ADR 0186): implicit banda, închisă; pe stânga, o cale paralelă deschisă; Ascuțite cere limita; fără nimic ales, motivul', async ({ page }) => {
   await page.goto('/');
   await page.locator('[data-editare="lipire"]').click();
   await page.locator('[data-unealta="pen"]').click();
@@ -90,9 +90,32 @@ test('o cale deschisă (Pen) nu are offset: motivul; fără nimic ales, alt moti
   await page.keyboard.press('Enter');
   await expect(randuri(page)).toHaveCount(1);
   await page.locator('[data-editare="offset"]').click();
-  await expect(motiv(page)).toHaveText('Offsetul se face deocamdată doar pe formele închise.');
+  await expect(page.locator('[data-offset-deschise="banda"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByTestId('offset-previzualizare')).toHaveAttribute('data-contururi', '1');
+  await expect(motiv(page)).toHaveCount(0);
+  await page.locator('[data-offset="aplica"]').click();
+  await expect(randuri(page)).toHaveCount(2);
+  // Banda unei linii: două laturi și două semicercuri, o cale închisă.
+  await expect(randuri(page).nth(1)).toContainText('4 segmente');
+  await expect(randuri(page).nth(1)).not.toContainText('deschisă');
+  await page.locator('[data-actiune="istoric.anuleaza"]').click();
+  await expect(randuri(page)).toHaveCount(1);
+  await randuri(page).first().click();
+  await page.locator('[data-editare="offset"]').click();
+  await page.locator('[data-offset-deschise="stanga"]').click();
+  await expect(page.getByTestId('offset-previzualizare')).toHaveAttribute('data-contururi', '1');
+  // Ascuțite: limita apare; una în afara marginilor oprește Aplică, cu motivul.
+  await expect(page.locator('[data-offset="limita"]')).toHaveCount(0);
+  await page.locator('[data-offset-colturi="ascutite"]').click();
+  await expect(page.locator('[data-offset="limita"]')).toHaveValue('4');
+  await page.locator('[data-offset="limita"]').fill('0,5');
+  await expect(motiv(page)).toHaveText('Limita colțurilor: un număr între 1 și 100 (de câte ori distanța).');
   await expect(page.locator('[data-offset="aplica"]')).toBeDisabled();
-  await page.locator('[data-offset="inchide"]').click();
+  await page.locator('[data-offset="limita"]').fill('4');
+  await expect(motiv(page)).toHaveCount(0);
+  await page.locator('[data-offset="aplica"]').click();
+  await expect(randuri(page)).toHaveCount(2);
+  await expect(randuri(page).nth(1)).toContainText('cale deschisă');
   await page.locator('[data-unealta="selectie"]').click();
   const gol = e(250, 150);
   await page.mouse.click(gol.x, gol.y);
