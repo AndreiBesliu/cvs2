@@ -22830,3 +22830,15 @@ clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `m
 Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
 dinainte. Otrăvurile 28.2-8, 9 / 9. Pornirea 116,843 → 116,847 kB (afișat 116,8).
 
+## 2026-12-19 — Felia 28.2↑-9: Clasicul, reparațiile recenziei lui 28.2↑-2 și -7 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea stivei d (`2da8e2ec`): „Recenzia lor, 50496711350 […] a găsit două lucruri
+importante. Fă-le ca 28.2↑-7b, înaintea oricărei felii noi; dacă 28.2↑-8 e deja gata, raportează-mi-o separat și fă 7b peste
+ea.” (Numele 28.2↑-7b nu trece de forma id-urilor: felia e 28.2↑-9.)
+
+**Started:** 19.12, 14:15.
+
+**Completed:** 19.12. Bara editării în modul urechilor deschis din export (`ruleazaDocument` nu mai refuză cu fereastra
+exportului ascunsă de mod); proba lui Oprește vede oprirea; rândurile Mașinii nu mai trec prin Proiectare; „136 de uși” în
+ADR. Probele, roșii pe codul de dinainte. Otrăvurile 28.2-9. Pornirea 116,847 → 116,858 kB (cu ușa și cu Atelierul 124,2 / 125).
+

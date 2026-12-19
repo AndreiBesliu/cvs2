@@ -2005,6 +2005,10 @@
       "ro": "când tipărești ventilatorul",
       "en": "when you print the fan"
     },
+    "392c42cd60f3a472": {
+      "ro": "**Clasicul: reparațiile recenziei lui 28.2↑-2 și -7** (ADR 0254 §2, recenzia 50496711350). În modul urechilor și al încrucișărilor, deschis din export, butoanele barei editării merg din nou (erau refuzate pe tăcute cât fereastra exportului stătea ascunsă); Oprește din paletă, probat pe mașina simulată; rândurile Mașinii nu mai trec prin Proiectare; ușile manualului din ADR, 136. **Proba întâi:** `urechi-alese.spec.ts` (+1), `actiuniModule.spec.ts` (o probă întărită). **Otrăvurile:** 28.2-9.",
+      "en": "**Classic: the review fixes for 28.2↑-2 and -7** (ADR 0254 §2, review 50496711350). In the tabs and crossings mode, opened from the export, the editing bar buttons work again (they were silently refused while the export window stayed hidden); Stop from the palette, probed on the simulated machine; the Machine rows no longer pass through Design; the manual doors in the ADR, 136. **Probe first:** `urechi-alese.spec.ts` (+1), `actiuniModule.spec.ts` (one probe strengthened). **Poisons:** 28.2-9."
+    },
     "3933a936920648cc": {
       "ro": "Proba bătăilor",
       "en": "The beats probe"
@@ -6432,6 +6436,10 @@
     "be424f561f708b57": {
       "ro": "3.Tp↑a (căutarea)",
       "en": "3.Tp↑a (the search)"
+    },
+    "be5608dcf27fb3e8": {
+      "ro": "Clasicul: reparațiile recenziei lui 28.2↑-2 și -7",
+      "en": "Classic: the review fixes for 28.2↑-2 and -7"
     },
     "be9da1eed386df91": {
       "ro": "Zona „mesaj”, cu „Anulează” lângă mesaj",

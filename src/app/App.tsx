@@ -1089,7 +1089,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     };
   }, []);
   const ruleazaDocument = (id: string, ctx: ContextDocument): RezultatActiune => {
-    if (dialogDeschis.current) return { ok: false, motiv: 'motiv.nimic-ales' };
+    // Fereastra exportului ascunsă cât ține modul urechilor sau al încrucișărilor: bara editării se poate apăsa (felia 28.2↑-9).
+    if (dialogDeschis.current && !modDinExport) return { ok: false, motiv: 'motiv.nimic-ales' };
     return ruleaza(registru, id, ctx);
   };
   /**
@@ -1287,7 +1288,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /** Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). */
   const executa = (id: string): boolean => {
     if (dialogDeschis.current) return false;
-    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)) deschideFereastra('proiectare');
+    // Rândurile Mașinii își arată singure fereastra (`arata`, în panoul ei), deci nu trec întâi prin Proiectare (felia 28.2↑-9).
+    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id) && !id.startsWith('masina.')) deschideFereastra('proiectare');
     const s = stareActiune(id);
     if (!s.ok) {
       // Registrul spune singur rulările (ADR 0262); refuzul de aici și alegerea fișierului nu trec prin el.

@@ -141,3 +141,28 @@ test('urechile alese pe desen: pune, scoate, mută, refuză aproape, Renunță, 
   expect(program).toMatch(/X17(\.0+)? Y\d+(\.\d+)? Z-16/);
   expect(erori).toEqual([]);
 });
+
+test('în modul urechilor, butoanele barei editării (Lipire, Grilă) merg ca tastele (felia 28.2↑-9)', async ({ page }) => {
+  await page.goto('/');
+  await scrieVersiune(page, STRANSE);
+  await page.reload();
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(3);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-urechi="p/o1"]');
+  await rand.locator('[data-camp="urechi-alese"]').check();
+  await rand.locator('[data-buton="urechi-alege"]').click();
+  const mod = page.getByTestId('mod-urechi');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  const grila = page.locator('.insula.bara [data-editare="grila"]');
+  const g = await grila.getAttribute('aria-pressed');
+  await grila.click();
+  await expect(grila).toHaveAttribute('aria-pressed', g === 'true' ? 'false' : 'true');
+  const lipire = page.locator('.insula.bara [data-editare="lipire"]');
+  const l = await lipire.getAttribute('aria-pressed');
+  await lipire.click();
+  await expect(lipire).toHaveAttribute('aria-pressed', l === 'true' ? 'false' : 'true');
+  // Niciun refuz rămas din urmă după „Gata”.
+  await mod.locator('[data-buton="urechi-renunta"]').click();
+  await expect(mod).toHaveCount(0);
+  await expect(page.getByTestId('mesaj-unealta')).toHaveCount(0);
+});

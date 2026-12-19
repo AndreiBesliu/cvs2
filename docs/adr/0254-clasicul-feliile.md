@@ -178,7 +178,7 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Butoanele de azi trec prin ele** (uneltele, Cotele, alinierea, oglindirea și din bara traseului, înclinarea, offsetul,
   booleanul, verificarea, Lipire, Grilă, vederea 3D): un refuz se spune lângă butoane, ca de la tastatură. Tastele
   uneltelor, Shift+H / V și Shift+L rămân ale modulului (le-ar dubla tastatura carcasei).
-- **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 135 de uși).
+- **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 136 de uși).
 - **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
 
 ## Implementarea (28.2↑-7)
@@ -238,3 +238,19 @@ Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:
 
 - bucata de dinainte de randare trece de 1,0 kB, sau pornirea nu are loc nici după mutarea unei bucăți;
 - owner-ul alege docurile mutabile (4b sau 4c), ceea ce schimbă tipul `Aranjament`.
+
+## Implementarea (28.2↑-9)
+
+Reparațiile recenziei lui 28.2↑-2 și 28.2↑-7 (50496711350), cu probele întâi, roșii pe codul de dinainte:
+
+- **Bara editării în modul urechilor și al încrucișărilor**, deschis din fereastra exportului: butoanele trecute prin
+  registru (Lipire, Grilă, uneltele, alinierea…) erau refuzate pe tăcute cât fereastra exportului stătea ascunsă, iar
+  refuzul apărea abia după „Gata”. `ruleazaDocument` refuză acum doar cu un dialog cu adevărat deschis, nu cu fereastra
+  exportului ascunsă de mod, deci butonul și tasta fac din nou același lucru.
+- **Oprește, din paletă:** proba vede oprirea (pauza mașinii simulate pleacă, starea nu mai e Hold), cu otrava care face
+  rularea goală.
+- **Rândurile Mașinii, rulate din fereastra Mașina,** nu mai trec întâi prin Proiectare: își arată singure fereastra.
+- **Ușile manualului**, în 28.2↑-2: 136, nu 135 (îndreptat mai sus).
+- **Pornirea:** 116,847 → 116,858 kB (afișat 116,9: cele două condiții din `App.tsx`); cu ușa și cu Atelierul 124,2 / 125.
+- **Otrăvurile:** `test/otravuri/28.2-9.py`.
+
