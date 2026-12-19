@@ -69,7 +69,9 @@ export const LIPSA: Readonly<Record<string, { readonly eticheta: CheieSimpla; re
   'masina.pauza': { eticheta: 'clasic.rand.pauza', motiv: 'clasic.motiv.masina-nedeschisa' },
   'masina.opreste': { eticheta: 'clasic.rand.opreste', motiv: 'clasic.motiv.masina-nedeschisa' },
   'masina.deschide-program': { eticheta: 'clasic.rand.deschide-program', motiv: 'clasic.motiv.masina-nedeschisa' },
-  'taiere.salveaza-rol': { eticheta: 'clasic.rand.salveaza-rol', motiv: 'motiv.nicio-selectie' },
+  // Rolul se salvează din secțiunea Tăierea, care apare doar pentru o formă cu tăiere (felia 28.2↑-12): „Selectează întâi
+  // ceva” ar fi fals cu o formă fără tăiere aleasă.
+  'taiere.salveaza-rol': { eticheta: 'clasic.rand.salveaza-rol', motiv: 'clasic.motiv.fara-rol' },
   'trasee.animeaza': { eticheta: 'clasic.rand.animeaza', motiv: 'clasic.motiv.fara-traseu' },
 };
 

@@ -361,7 +361,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // active (ADR 0210 §1), ca exportul.
   const [desenImprimanta] = useState(() => () => ({ doc: doarFoaia(curenta.current.istoric.doc, curenta.current.foaie), selectie: curenta.current.selectie }));
   // Înălțimea de imprimare a pieselor (ADR 0191, 3.6l), scrisă din același dialog: o comandă obișnuită (cu anularea), pe
-  // documentul de acum; în doar-citire, niciuna. Comanda o face fereastra Imprimanta, adusă la cerere (felia 28.2↑-4).
+  // documentul de acum; în doar-citire, niciuna. Comanda o face fereastra Imprimanta, adusă la cerere (felia 28.2↑-12).
   const scrieInaltimiImprimanta = doarCiteste(mod) ? null : (fa: (d: Document) => Comanda | null): void => {
     const h = curenta.current.istoric;
     const c = fa(h.doc);

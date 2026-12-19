@@ -171,7 +171,7 @@ const textMotiv = (m: MotivImprimanta, st: StareImprimanta): string => t(`imprim
 
 /**
  * `scrieInaltimi`: scrie în proiect comanda făcută din documentul de acum (3.6l: înălțimea de imprimare a pieselor; comanda
- * o face fereastra, ca `comandaInaltimi` să nu stea în pornire, felia 28.2↑-4); null în doar-citire, lipsă fără proiect.
+ * o face fereastra, ca `comandaInaltimi` să nu stea în pornire, felia 28.2↑-12); null în doar-citire, lipsă fără proiect.
  * `vizibila` și `onDeschide` (3.6s): fereastra e cea de acum; o banda sau o notificare o aduce în față.
  */
 export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila = true, onDeschide, easy3draw = null }: {
