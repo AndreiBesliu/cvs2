@@ -1481,6 +1481,8 @@ export const enEditare = {
   'motiv.clipboard-gol': 'The clipboard is empty: copy some parts first.',
   'motiv.clipboard-stricat': 'What is in the clipboard cannot be pasted: copy again.',
   'motiv.clipboard-versiune': 'The parts in the clipboard come from another version of the app: copy them again.',
+  'motiv.clipboard-mai-noua': 'The parts in the clipboard come from a newer version of the app: reload the page, then paste.',
+  'motiv.clipboard-netinut': 'The browser could not keep what you copied (its storage is full or turned off): choose fewer parts.',
   'actiune.unealta.selectie': 'Select',
   'actiune.unealta.transformare': 'Transform',
   'actiune.unealta.noduri': 'Nodes',

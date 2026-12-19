@@ -22846,3 +22846,32 @@ din `19.1m-4.py` și `19.1m-1.py` mutate.
 **Completed.** Termenul marjei numit corect (1–2 ulp, în cod, în ADR și în fișă), proba poziției conturului strânsă (x ≈
 3,15), comentariul rămas fără cod mutat în câmpul intervalului. Conturul, neschimbat.
 
+## 2026-12-19 — Felia 28.2↑-8: Clasicul, reparațiile recenziei clipboardului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui `835305b8`: „Recenzia lui 28.2↑-0/-1 (50480765186, 2,11 $; în `main`) a
+găsit:” Copiază / Decupează pun marcajul înainte să știe dacă plicul s-a ținut (important); proba „lipit = Ctrl+D, octet cu
+octet” trece doar pentru ultima instanță (mărunt); un plic mai nou primește „stricat” (mărunt). „Fă-le ca o felie a lor, cu
+proba întâi, roșie pe codul de azi, înaintea lui 28.2↑-3; un commit raportat, cu porțile verzi.” (Numele cerut, 28.2↑-1b, nu
+trece de forma id-urilor: felia e 28.2↑-8.)
+
+**Started:** 19.12, 13:05.
+
+**Completed:** 19.12. Copiază și Decupează refuză cu `motiv.clipboard-netinut` când stocarea nu ține plicul, iar plicul vechi
+pleacă; ascultătorul `copy` / `cut` rulează întâi acțiunea și pune marcajul doar dacă a mers (nu la doar citire, nici la
+stocarea plină); `Actiune.ruleaza` poate întoarce un refuz aflat rulând, dus de registru și de `executa`; refuzurile
+clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `motiv.clipboard-mai-noua`; proba „aceiași octeți ca
+Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
+dinainte. Otrăvurile 28.2-8, 9 / 9. Pornirea 116,843 → 116,847 kB (afișat 116,8).
+
+## 2026-12-19 — Felia 28.2↑-9: Clasicul, reparațiile recenziei lui 28.2↑-2 și -7 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea stivei d (`2da8e2ec`): „Recenzia lor, 50496711350 […] a găsit două lucruri
+importante. Fă-le ca 28.2↑-7b, înaintea oricărei felii noi; dacă 28.2↑-8 e deja gata, raportează-mi-o separat și fă 7b peste
+ea.” (Numele 28.2↑-7b nu trece de forma id-urilor: felia e 28.2↑-9.)
+
+**Started:** 19.12, 14:15.
+
+**Completed:** 19.12. Bara editării în modul urechilor deschis din export (`ruleazaDocument` nu mai refuză cu fereastra
+exportului ascunsă de mod); proba lui Oprește vede oprirea; rândurile Mașinii nu mai trec prin Proiectare; „136 de uși” în
+ADR. Probele, roșii pe codul de dinainte. Otrăvurile 28.2-9. Pornirea 116,847 → 116,858 kB (cu ușa și cu Atelierul 124,2 / 125).
+

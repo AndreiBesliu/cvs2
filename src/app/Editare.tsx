@@ -431,6 +431,8 @@ export type ProprietatiEditare = {
 // Evenimentul paletei, același din `src/ui/Paleta.tsx` și `src/extensii/descoperire.ts` (o probă îi ține egali): gazda
 // extensiilor (adusă la cerere) cere fișierul sau deschide extensia (felia 28.2↑-7).
 const EVENIMENT_EXTENSII = 'cncvs2-extensii';
+/** Acțiunile clipboardului, al căror refuz venit din tastatură se spune în zona „mesaj” (felia 28.2↑-8). */
+const CLIPBOARD: ReadonlySet<string> = new Set(['document.copiaza', 'document.decupeaza', 'document.lipeste', 'document.lipeste-pe-loc']);
 function cereGazdeiExtensiilor(d: CerereExtensiiPaleta): void {
   window.dispatchEvent(new CustomEvent(EVENIMENT_EXTENSII, { detail: d }));
 }
@@ -1145,6 +1147,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setIntrebareGrupare(false);
     grupeaza(alegere);
   };
+  // Și acțiunile clipboardului (Ctrl+C / X / V, felia 28.2↑-8): un refuz (doar citire, stocarea plină, clipboardul gol) se
+  // spune în zona „mesaj”, nu se pierde.
   // Aceleași două acțiuni pornite de la tastatură (Ctrl+G, Ctrl+Shift+G) sau din paletă rulează prin ușa aplicației, care
   // îi dă aici motivul unui refuz: se spune tot lângă butoane, până la altă selecție.
   useEffect(() => {
@@ -1152,7 +1156,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       if (id === 'document.grupeaza' && motiv === 'motiv.grupare-intrebare') setIntrebareGrupare(true);
       else if (id === 'document.grupeaza') spuneRefuz(t(motiv));
       else if (id === 'document.degrupeaza') spuneRefuz(t(motiv));
-      else if (ACTIUNI_EDITARE.some((a) => a.id === id)) spuneRefuz(t(motiv));
+      else if (ACTIUNI_EDITARE.some((a) => a.id === id) || CLIPBOARD.has(id)) spuneRefuz(t(motiv));
     });
     return () => { onRefuz(null); };
   }, [onRefuz]);

@@ -77,9 +77,24 @@ test('Mașina din paletă: oprită cât nu e legată; WiFi deschide formularul; 
   await expect(page.getByTestId('masina-conexiune')).not.toHaveText(/Deconectat|neconectat/i);
   await oprit(page, 'masina.conecteaza-usb', 'deja legată');
   await oprit(page, 'masina.porneste', 'Încarcă întâi un program');
+  // Din fereastra Mașina, rândurile ei nu trec întâi prin Proiectare (felia 28.2↑-9): fereastra ținută nu devine Proiectarea.
+  await page.evaluate(() => {
+    const w = window as unknown as { ferestre: string[] };
+    w.ferestre = [];
+    const scrie = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k === 'cncvs2.fereastra') w.ferestre.push(v);
+      scrie.call(this, k, v);
+    };
+  });
   await dinPaleta(page, 'masina.pauza');
   await expect(page.locator('[data-masina="eliberare"]')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { ferestre: string[] }).ferestre)).not.toContain('proiectare');
+  await expect(page.getByTestId('masina-stare')).toHaveText(/^Hold/);
+  // Oprește: mașina simulată primește repornirea, deci pauza nu mai e (felia 28.2↑-9: proba vede oprirea).
   await dinPaleta(page, 'masina.opreste');
+  await expect(page.locator('[data-masina="eliberare"]')).toHaveCount(0);
+  await expect(page.getByTestId('masina-stare')).not.toHaveText(/^Hold/);
 });
 
 test('„Salvează ca rol…” din paletă deschide numele rolului; fără formă aleasă, rândul lipsește', async ({ page }) => {

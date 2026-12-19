@@ -1549,6 +1549,8 @@ export const roEditare = {
   'motiv.clipboard-gol': 'Clipboardul e gol: copiază întâi niște piese.',
   'motiv.clipboard-stricat': 'Ce e în clipboard nu se poate lipi: copiază din nou.',
   'motiv.clipboard-versiune': 'Piesele din clipboard sunt dintr-o altă versiune a aplicației: copiază-le din nou.',
+  'motiv.clipboard-mai-noua': 'Piesele din clipboard sunt dintr-o versiune mai nouă a aplicației: reîncarcă pagina, apoi lipește.',
+  'motiv.clipboard-netinut': 'Browserul n-a putut ține ce ai copiat (stocarea lui e plină sau oprită): alege mai puține piese.',
   'actiune.unealta.selectie': 'Selecție',
   'actiune.unealta.transformare': 'Transformare',
   'actiune.unealta.noduri': 'Noduri',

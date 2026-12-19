@@ -83,7 +83,9 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Lipește pe loc** (Ctrl+Shift+V) păstrează coordonatele.
 - **Taie** = Copiază + Șterge, într-un singur pas de anulare.
 - **Proba:** pentru piese copiate și lipite, programul este octet cu octet cel al pieselor duplicate cu Ctrl+D. Ușa
-  refuză un fragment stricat sau cu o versiune necunoscută.
+  refuză un fragment stricat sau cu o versiune necunoscută. *Restrâns în 28.2↑-8:* aceiași octeți doar când piesele
+  copiate sunt ultimele pe foaie; altfel Lipește pune copiile la sfârșitul foii, iar Ctrl+D imediat după original, deci
+  copiile sunt aceleași (piesa, locul), dar ordinea pe foaie, și cu ea ordinea automată a tăierii, poate diferi.
 
 ## Întrebările, cu recomandarea în față
 
@@ -176,7 +178,7 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Butoanele de azi trec prin ele** (uneltele, Cotele, alinierea, oglindirea și din bara traseului, înclinarea, offsetul,
   booleanul, verificarea, Lipire, Grilă, vederea 3D): un refuz se spune lângă butoane, ca de la tastatură. Tastele
   uneltelor, Shift+H / V și Shift+L rămân ale modulului (le-ar dubla tastatura carcasei).
-- **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 135 de uși).
+- **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 136 de uși).
 - **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
 
 ## Implementarea (28.2↑-7)
@@ -202,6 +204,24 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
   carcasei și cârligul în pornire, ar fi fost 116,9.
 - **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
 
+
+
+Reparațiile recenziei lui 28.2↑-0 și -1 (50480765186), cu probele întâi, roșii pe codul de dinainte:
+
+- **Copiază și Decupează nu mai tac când stocarea nu ține plicul** (un DXF foarte mare, `localStorage` plin): refuzul
+  `motiv.clipboard-netinut`, spus în zona „mesaj”; Decupează nu șterge nimic. Plicul vechi pleacă (`scriePlic` îl scoate
+  la un refuz), deci un Ctrl+V de după spune „Clipboardul e gol”, nu lipește în tăcere ce s-a copiat înainte.
+- **Marcajul intră în clipboardul sistemului doar după reușită:** ascultătorul `copy` / `cut` rulează întâi acțiunea și
+  pune marcajul doar dacă a mers. Refuzată (proiectul doar de citit, stocarea plină), clipboardul sistemului rămâne cum era.
+  Pentru asta, `ruleaza` al unei acțiuni poate întoarce un refuz aflat abia rulând (`Actiune.ruleaza`, `src/ui/actiuni.ts`),
+  iar registrul și carcasa (`executa`) îl duc mai departe; refuzurile clipboardului venite din tastatură se spun acum în
+  zona „mesaj” (înainte doar din meniu).
+- **Un plic dintr-o versiune mai nouă a schemei** (altă filă, deja actualizată) primește `motiv.clipboard-mai-noua`
+  („reîncarcă pagina”), nu „stricat”.
+- **Proba „aceiași octeți ca Ctrl+D”** e restrânsă la piesele ultime pe foaie (§3, mai sus); o probă nouă arată diferența
+  pentru o piesă din mijloc (aceeași copie, alt loc în ordine).
+- **Pornirea:** 116,843 → 116,847 kB (afișat 116,8; registrul care duce refuzul); cu ușa și cu Atelierul, 124,1, neschimbat.
+- **Otrăvurile:** `test/otravuri/28.2-8.py`, 9 / 9.
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:
@@ -218,3 +238,19 @@ Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:
 
 - bucata de dinainte de randare trece de 1,0 kB, sau pornirea nu are loc nici după mutarea unei bucăți;
 - owner-ul alege docurile mutabile (4b sau 4c), ceea ce schimbă tipul `Aranjament`.
+
+## Implementarea (28.2↑-9)
+
+Reparațiile recenziei lui 28.2↑-2 și 28.2↑-7 (50496711350), cu probele întâi, roșii pe codul de dinainte:
+
+- **Bara editării în modul urechilor și al încrucișărilor**, deschis din fereastra exportului: butoanele trecute prin
+  registru (Lipire, Grilă, uneltele, alinierea…) erau refuzate pe tăcute cât fereastra exportului stătea ascunsă, iar
+  refuzul apărea abia după „Gata”. `ruleazaDocument` refuză acum doar cu un dialog cu adevărat deschis, nu cu fereastra
+  exportului ascunsă de mod, deci butonul și tasta fac din nou același lucru.
+- **Oprește, din paletă:** proba vede oprirea (pauza mașinii simulate pleacă, starea nu mai e Hold), cu otrava care face
+  rularea goală.
+- **Rândurile Mașinii, rulate din fereastra Mașina,** nu mai trec întâi prin Proiectare: își arată singure fereastra.
+- **Ușile manualului**, în 28.2↑-2: 136, nu 135 (îndreptat mai sus).
+- **Pornirea:** 116,847 → 116,858 kB (afișat 116,9: cele două condiții din `App.tsx`); cu ușa și cu Atelierul 124,2 / 125.
+- **Otrăvurile:** `test/otravuri/28.2-9.py`.
+

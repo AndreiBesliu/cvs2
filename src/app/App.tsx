@@ -1089,7 +1089,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     };
   }, []);
   const ruleazaDocument = (id: string, ctx: ContextDocument): RezultatActiune => {
-    if (dialogDeschis.current) return { ok: false, motiv: 'motiv.nimic-ales' };
+    // Fereastra exportului ascunsă cât ține modul urechilor sau al încrucișărilor: bara editării se poate apăsa (felia 28.2↑-9).
+    if (dialogDeschis.current && !modDinExport) return { ok: false, motiv: 'motiv.nimic-ales' };
     return ruleaza(registru, id, ctx);
   };
   /**
@@ -1284,15 +1285,17 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     setFormatExport(id === 'export.gcode' ? formatTinut.current : id === 'export.vectori' ? 'dxf' : 'gcode');
     setDialogExport(true);
   };
-  const executa = (id: string): void => {
-    if (dialogDeschis.current) return;
-    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)) deschideFereastra('proiectare');
+  /** Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). */
+  const executa = (id: string): boolean => {
+    if (dialogDeschis.current) return false;
+    // Rândurile Mașinii își arată singure fereastra (`arata`, în panoul ei), deci nu trec întâi prin Proiectare (felia 28.2↑-9).
+    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id) && !id.startsWith('masina.')) deschideFereastra('proiectare');
     const s = stareActiune(id);
     if (!s.ok) {
       // Registrul spune singur rulările (ADR 0262); refuzul de aici și alegerea fișierului nu trec prin el.
       utilizarea.actiune(id, s.motiv);
       refuzEditare.current?.(id, s.motiv);
-      return;
+      return false;
     }
     if (id === 'import.svg') {
       utilizarea.actiune(id, 'ok');
@@ -1306,7 +1309,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     else {
       const r = ruleazaDocument(id, context());
       if (!r.ok) refuzEditare.current?.(id, r.motiv);
+      return r.ok;
     }
+    return true;
   };
 
   useEffect(() => {
@@ -1540,7 +1545,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     void import('./clipboardTaste.ts').then((m) => {
       if (viu) {
         opreste = m.asculta({
-          ruleaza: (id) => { executaRef.current(id); },
+          ruleaza: (id) => executaRef.current(id),
           importa: (f) => { pornesteImportRef.current(f, null); },
           peDesen: () => !modalRef.current && fereastraRef.current === 'proiectare',
           alese: () => curenta.current.selectie.length,

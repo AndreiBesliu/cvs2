@@ -111,3 +111,52 @@ test('meniul de clic dreapta are Decupează, Copiază, Lipește; paleta, și Lip
   await expect(mesaj).toContainText('Clipboardul e gol');
   await expect(randuri(page)).toHaveCount(1);
 });
+
+test('stocarea plină: Ctrl+C refuză cu motivul lui și nu pune marcajul în clipboardul sistemului; plicul vechi pleacă, deci Ctrl+V nu lipește piesele de dinainte', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await page.keyboard.press('Control+c');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('CNC Vector Studio: 1 piesă copiată');
+  // Altceva copiat din alt program, apoi stocarea refuză plicul (ca la un DXF foarte mare).
+  await page.evaluate(async () => {
+    await navigator.clipboard.writeText('din alt program');
+    const scrie = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k: string, v: string) {
+      if (k === 'cncvs2.clipboard') throw new DOMException('plin', 'QuotaExceededError');
+      scrie.call(this, k, v);
+    };
+  });
+  await page.locator('[data-actiune="import.svg"]').focus();
+  await page.keyboard.press('Control+c');
+  const mesaj = page.getByTestId('mesaj-unealta');
+  await expect(mesaj).toHaveAttribute('data-fel', 'refuz');
+  await expect(mesaj).toContainText('Browserul n-a putut ține');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('din alt program');
+  // Decupează, la fel: nimic șters.
+  await page.keyboard.press('Control+x');
+  await expect(randuri(page)).toHaveCount(1);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('din alt program');
+  // Ctrl+V cu marcajul vechi în clipboardul sistemului: nimic din plicul de dinainte.
+  await page.evaluate(() => navigator.clipboard.writeText('CNC Vector Studio: 1 piesă copiată'));
+  await page.keyboard.press('Control+v');
+  await expect(mesaj).toContainText('Clipboardul e gol');
+  await expect(randuri(page)).toHaveCount(1);
+});
+
+test('doar de citit: Ctrl+X e refuzat și nu pune marcajul în clipboardul sistemului; Ctrl+C merge', async ({ page, context }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  const alta = await context.newPage();
+  await alta.goto('/');
+  await expect(alta.getByTestId('proiect')).toContainText('aici doar te uiți');
+  await expect(randuri(alta)).toHaveCount(1);
+  await randuri(alta).first().click();
+  await alta.evaluate(() => navigator.clipboard.writeText('din alt program'));
+  await alta.locator('[data-actiune="import.svg"]').focus();
+  await alta.keyboard.press('Control+x');
+  await expect(alta.getByTestId('mesaj-unealta')).toContainText('Proiectul e deschis în altă filă');
+  expect(await alta.evaluate(() => navigator.clipboard.readText())).toBe('din alt program');
+  await expect(randuri(alta)).toHaveCount(1);
+  await alta.keyboard.press('Control+c');
+  expect(await alta.evaluate(() => navigator.clipboard.readText())).toBe('CNC Vector Studio: 1 piesă copiată');
+});

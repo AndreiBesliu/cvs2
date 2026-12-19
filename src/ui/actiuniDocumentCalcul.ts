@@ -3,8 +3,8 @@ import { CUTIE_GOALA, uneste, type Cutie } from '../geom/cutie.ts';
 import { IDENTITATE, rotatie } from '../geom/matrice.ts';
 // Doar tipul: piesa importului o face modulul previzualizării, adus la cerere (`ImportPregatit.piesa`, felia 2.3c-3).
 import type { ImportPregatit } from '../io/piesa.ts';
-import { instantaPreaDeparte, noduriPiesa, numara, operatieImplicita, PLAFON, plafonDepasit, type Cota, type Document, type Foaie, type FormaDoc, type Ghidaj, type ImagineFoaie, type Instanta, type Nod, type Operatie, type Piesa, type Stoc, type TextePlacuta } from '../model/document.ts';
-import type { Actiune } from './actiuni.ts';
+import { instantaPreaDeparte, noduriPiesa, numara, operatieImplicita, PLAFON, plafonDepasit, type Cota, type Document, type Foaie, type FormaDoc, type Ghidaj, type ImagineFoaie, type Instanta, type Nod, type Operatie, type Piesa, type Stoc, type TextePlacuta, VERSIUNE_SCHEMA } from '../model/document.ts';
+import type { Actiune, RezultatActiune } from './actiuni.ts';
 import { is } from 'valibot';
 import { operatieInMargini, problemaCote, SchemaDocument } from '../model/schemaDocument.ts';
 import { adancimeDeschise } from '../io/adancime.ts';
@@ -405,14 +405,16 @@ function judecaTextul(doc: Document, c: CerereText, idFoaie: string | undefined)
 
 /**
  * Clipboardul (ADR 0254 §3, felia 28.2↑-1): Copiază ține fragmentul pieselor alese (`clipboardTinut.ts`) și pune marcajul în
- * clipboardul sistemului (din Ctrl+C, evenimentul `copy` l-a pus deja, cu același text).
+ * clipboardul sistemului (din Ctrl+C, evenimentul `copy` îl pune după ce acțiunea a reușit, cu același text). Dacă browserul
+ * nu ține plicul (stocarea plină sau oprită), refuzul, fără marcaj (felia 28.2↑-8).
  */
-function copiaza(ctx: ContextDocument): boolean {
+function copiaza(ctx: ContextDocument): RezultatActiune {
   const doc = ctx.istoric().doc;
   const plic = fragmentDin(doc, foaieCtx(ctx, doc).id, new Set(ctx.selectie()));
-  if (!plic || !scriePlic(JSON.stringify(plic))) return false;
+  if (!plic) return { ok: false, motiv: 'motiv.nicio-selectie' };
+  if (!scriePlic(JSON.stringify(plic))) return { ok: false, motiv: 'motiv.clipboard-netinut' };
   marcheazaSistemul(`${MARCAJ}${t('clipboard.piese', { n: plic.piese })}`);
-  return true;
+  return { ok: true };
 }
 
 /**
@@ -428,6 +430,9 @@ function lipire(ctx: ContextDocument, peLoc: boolean): { readonly ok: true; read
   } catch {
     return { ok: false, motiv: 'motiv.clipboard-stricat' };
   }
+  // Un plic dintr-o versiune mai nouă a aplicației (altă filă, deja actualizată): reîncărcarea o aduce și aici.
+  const schema = typeof brut === 'object' && brut !== null ? (brut as { readonly schema?: unknown }).schema : undefined;
+  if (typeof schema === 'number' && Number.isInteger(schema) && schema > VERSIUNE_SCHEMA) return { ok: false, motiv: 'motiv.clipboard-mai-noua' };
   const r = incarcaCurent(brut);
   if (r === null) return { ok: false, motiv: 'motiv.clipboard-versiune' };
   if (!r.ok) return { ok: false, motiv: 'motiv.clipboard-stricat' };
@@ -508,12 +513,13 @@ export const CALCUL_DOCUMENT: CalculDocument = {
   // Clipboardul (ADR 0254 §3): Copiază și Decupează țin piesele alese; Decupează le și șterge, într-un singur pas de anulare.
   'document.copiaza': {
     activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : true),
-    ruleaza: (ctx) => { copiaza(ctx); },
+    ruleaza: (ctx) => copiaza(ctx),
   },
   'document.decupeaza': {
     activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : scrie(ctx)),
     ruleaza: (ctx) => {
-      if (!copiaza(ctx)) return;
+      const r = copiaza(ctx);
+      if (!r.ok) return r;
       const h = ctx.istoric();
       const ids = new Set(ctx.selectie());
       const comenzi = comenziStergere(h.doc, ids, ctx.foaie?.()).comenzi;
@@ -521,6 +527,7 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       const c = pas(cote ? [...comenzi, cote] : comenzi);
       if (c) ctx.scrie(executa(h, c));
       ctx.selecteaza([]);
+      return r;
     },
   },
   'document.lipeste': lipesteCu(false),
