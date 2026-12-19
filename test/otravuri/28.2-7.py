@@ -31,7 +31,7 @@ o('L03', AM, "[{ id: 'taiere.salveaza-rol', eticheta: 'prop.rol.salveaza' }]", "
   'un id al unui modul se bate cu al carcasei')
 # Exportul și extensiile, din modulul editării.
 o('F01', APP, "id === 'export.vectori' ? 'dxf' : 'gcode'", "'gcode'", 'e2e', 'vectorii deschid fereastra pe G-code')
-o('F02', APP, "    else if (id.startsWith('export.')) deschideExportul(id as 'export.gcode');\n", '', 'e2e',
+o('F02', APP, "    else if (id.startsWith('export.')) deschideExportul(id as Parameters<typeof deschideExportul>[0]);\n", '', 'e2e',
   'rândurile exportului nu deschid fereastra')
 o('F03', ED, "    for (const d of [...ACTIUNI_EDITARE, ...ACTIUNI_FISIERE]) {", "    for (const d of ACTIUNI_EDITARE) {", 'e2e',
   'rândurile exportului și ale extensiilor nu ajung în registru')
