@@ -22863,6 +22863,18 @@ clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `m
 Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
 dinainte. Otrăvurile 28.2-8, 9 / 9. Pornirea 116,843 → 116,847 kB (afișat 116,8).
 
+## 2026-12-19 — Felia 28.2↑-10: Clasicul, reparațiile recenziilor lui 28.2↑-9 și -8 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și -9 (`a6faaa2f`): „cu prioritate, înaintea lui 28.2↑-3 […] Recenziile
+lor au găsit câte un lucru important; fă-le ca 28.2↑-10, un commit, cu porțile verzi. Dacă ai deja ceva din -3 pe ramură,
+lasă-l deoparte și pune -10 direct peste `main`.”
+
+**Started:** 19.12, 16:45.
+
+**Completed:** 19.12. Modul urechilor deschis din export lasă să treacă doar Lipire, Grilă și uneltele (scutirea, doar a
+ferestrei exportului); pașii utilizării țin și acțiunea care aruncă, în ordinea cererii. Probele, roșii pe codul de dinainte.
+Otrăvurile 28.2-10. Pornirea 116,858 → 116,920 kB (cu ușa și cu Atelierul 124,2 / 125).
+
 ## 2026-12-19 — Felia 28.2↑-9: Clasicul, reparațiile recenziei lui 28.2↑-2 și -7 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea stivei d (`2da8e2ec`): „Recenzia lor, 50496711350 […] a găsit două lucruri

@@ -62,18 +62,29 @@ let inCurs: string | null = null;
 /** Acțiunea care rulează chiar acum (cea dinăuntru, dacă una rulează alta), sau null: cine scrie documentul o ține minte (ADR 0370 §5). */
 export const actiuneInCurs = (): string | null => inCurs;
 
+/**
+ * Rulările cerute cât rulează o acțiune (una care rulează alta prin registru), fiecare la locul ei, în ordinea cererii: cea
+ * dinafară le spune observatorului pe toate la capăt, în ordinea asta, și când a aruncat (felia 28.2↑-10).
+ */
+const rulari: Array<[string, RezultatActiune]> = [];
+
 /** Rulează acțiunea doar dacă e permisă și activă; altfel întoarce motivul, fără efect. */
 export function ruleaza<C>(r: Registru<C>, id: string, ctx: C): RezultatActiune {
   let rez = stare(r, id, ctx);
-  if (rez.ok) {
-    const afara = inCurs;
-    inCurs = id;
-    try {
+  const afara = inCurs;
+  // Locul ei e luat înaintea rulării: cea dinafară rămâne înaintea celor rulate de ea; rezultatul se scrie la capăt.
+  const loc: [string, RezultatActiune] = [id, rez];
+  rulari.push(loc);
+  try {
+    if (rez.ok) {
+      inCurs = id;
+      // Un refuz aflat abia rulând (o acțiune la cerere) e rezultatul ei; una care aruncă rămâne „ok” (a rulat).
       rez = r.actiuni.get(id)?.ruleaza(ctx) || rez;
-    } finally {
-      inCurs = afara;
+      loc[1] = rez;
     }
+  } finally {
+    inCurs = afara;
+    if (afara === null) for (const [i, x] of rulari.splice(0)) observator?.(i, x);
   }
-  observator?.(id, rez);
   return rez;
 }
