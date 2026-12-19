@@ -126,4 +126,6 @@ Reparațiile recenziei independente 49858504171 (0,95 $), pe 19.12.
 - **La baghetă,** spre o vecină din afara toleranței, marginea rămâne unde rampa dintre centre trece de toleranță: cu
   toleranța 0 pe un platou, în centrul ultimei lui celule (o jumătate de celulă înăuntru), cum cere interpolarea liniară.
 - Probele întâi, roșii pe codul de dinainte: intervalul oprit exact la platou, înălțimea rotunjită în sus de float32,
-  toleranța 0, toleranța exact cât diferența. Otrăvurile `19.1m-4.py`; ancorele din `19.1m-1.py`, mutate pe codul nou.
+  toleranța 0, toleranța exact cât diferența. Otrăvurile `19.1m-4.py`, 7 / 7: pragul lăsat double (Q01) a scăpat întâi și a
+  cerut a cincea probă, o treaptă exact la „sus” lângă una mai înaltă (câmpul ei e chiar pragul, iar numărul celulelor o
+  vede). Ancorele din `19.1m-1.py`, mutate pe codul nou: 10 / 10.

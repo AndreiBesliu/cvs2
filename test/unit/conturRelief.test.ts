@@ -221,3 +221,16 @@ test('19.1↑m-4: bagheta cu toleranța exact cât diferența de înălțime ale
   const b = cutie(r);
   assert.ok(Math.abs(b.x1 - 6.4) < 1e-9 && Math.abs(b.x0) < 1e-9, JSON.stringify(b));
 });
+
+test('19.1↑m-4: o treaptă exact la „sus”, lângă una mai înaltă, rămâne toată în zonă (câmpul ei e chiar pragul)', () => {
+  // Trei trepte pe 64 × 32: x < 2 la 5 mm, 2 ≤ x < 4 la 3 mm, restul la 0. „De la 1, Până la 3” ia treapta din mijloc, de
+  // 20 × 32 de celule. Spre treapta de 5, sus − z = 0, deci câmpul primei ei coloane e chiar pragul; marginea stă în centrul
+  // acelei coloane (x = 2,05). Spre 0, marginea e unde rampa dintre centre trece de 1: la 2/3 din drum, x = 4,0167.
+  const z = grila(64, 32, C, (x) => (x < 2 ? 5 : x < 4 ? 3 : 0));
+  const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 1, sus: 3 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 20 * 32);
+  const b = cutie(r);
+  assert.ok(Math.abs(b.x0 - 2.05) < 1e-3 && Math.abs(b.x1 - (3.95 + 0.1 * 2 / 3)) < 1e-3, JSON.stringify(b));
+  assert.ok(Math.abs(b.y0) < 1e-9 && Math.abs(b.y1 - 3.2) < 1e-9, JSON.stringify(b));
+});
