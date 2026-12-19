@@ -129,24 +129,21 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     const inauntru = (n: unknown): boolean =>
       n instanceof Node && (bara.current?.contains(n) === true || meniu.current?.contains(n) === true || submeniu.current?.contains(n) === true);
     const verifica = (): void => {
-      const inert = bara.current?.closest('[inert]') != null;
-      if (!inert && inauntru(document.activeElement)) return;
+      if (inauntru(document.activeElement)) return;
       setDeschis(null);
       setSub(null);
       inapoi.current = null;
     };
     let ceas: ReturnType<typeof setTimeout> | undefined;
-    const pleaca = (e: FocusEvent): void => {
-      if (inauntru(e.relatedTarget)) return;
+    // Focusul mutat în bară sau în meniuri (săgețile) trece de verificare: ea se uită unde a ajuns, după mutare. Bara
+    // devenită inertă își pierde focusul, deci tot pe aici se închide meniul.
+    const pleaca = (): void => {
       clearTimeout(ceas);
       ceas = setTimeout(verifica, 0);
     };
-    const inertNou = new MutationObserver(verifica);
-    inertNou.observe(document.body, { attributes: true, attributeFilter: ['inert'], subtree: true });
     document.addEventListener('focusout', pleaca, true);
     return () => {
       clearTimeout(ceas);
-      inertNou.disconnect();
       document.removeEventListener('focusout', pleaca, true);
     };
   }, [deschis]);

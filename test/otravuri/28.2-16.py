@@ -18,13 +18,13 @@ o('H01', BM, "    if (!cuTastatura) titluri()[k]?.focus();\n", "", 'e2e',
   'deschis cu mausul (sau trecut pe alt titlu), meniul lasă focusul unde era: pe `body`, Escape aruncă calea Pen')
 o('H02', BM, "    document.addEventListener('focusout', pleaca, true);\n", "", 'e2e',
   'focusul plecat (paleta, un clic pe pânză) nu închide meniul')
-o('H03', BM, "    inertNou.observe(document.body, { attributes: true, attributeFilter: ['inert'], subtree: true });\n", "", 'e2e',
-  'aplicația devenită inertă nu închide meniul')
+# H03 (fără observatorul lui `inert`) a scăpat: bara devenită inertă își pierde focusul, deci `focusout` închide oricum
+# meniul (proba o cere); observatorul era de prisos, scos, iar H03 retrasă.
 o('H04', BM, "onPointerEnter={(e) => { e.currentTarget.focus(); peDeasupra?.(); }}", "onPointerEnter={() => { peDeasupra?.(); }}", 'e2e',
   'mausul pe un rând nu-l focusează: rândul focusat de dinainte poate dispărea sub el')
-o('H05', BM, "      if (inauntru(e.relatedTarget)) return;\n      clearTimeout(ceas);", "      clearTimeout(ceas);", 'e2e',
-  'focusul mutat în meniu (săgețile) e luat drept plecat; meniul se închide totuși doar dacă focusul a ieșit')
-o('H06', BM, "      if (!inert && inauntru(document.activeElement)) return;", "      if (!inert) return;", 'e2e',
-  'focusul plecat din bară nu închide meniul cât aplicația nu e inertă')
+# H05 (relatedTarget din meniu luat drept plecat) a scăpat: verificarea de după mutare vede oricum focusul înăuntru;
+# întoarcerea timpurie era de prisos, scoasă, iar H05 retrasă.
+o('H06', BM, "      if (inauntru(document.activeElement)) return;", "      return;", 'e2e',
+  'focusul plecat din bară (sau bara inertă) nu închide meniul')
 o('H07', BM, "onPointerEnter={(e) => { e.currentTarget.focus(); setSub(l.sub); }}>", "onPointerEnter={() => { setSub(l.sub); }}>", 'e2e',
   'mausul pe titlul unui submeniu nu-l focusează')

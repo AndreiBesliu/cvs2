@@ -22883,7 +22883,7 @@ mai poată exista. […] Fă-le ca 28.2↑-16 […] peste `3b333f92`, un commit 
 
 **Completed:** 19.12. Titlul ia focusul la deschiderea cu mausul și la trecerea pe alt titlu, rândul la trecerea mausului;
 focusul plecat sau aplicația inertă închide meniul; ascultătorul de captură a ieșit. Probele, roșii pe -13. Pornirea
-neschimbată (116,799 kB). Otrăvurile 28.2-16.
+neschimbată (116,799 kB). Otrăvurile 28.2-16: 5 / 5 (H03 și H05 au scăpat pe cod de prisos, scos).
 
 ## 2026-12-19 — Felia 28.2↑-13: Clasicul, un meniu deschis își ține Escape și Enter (Model: Claude Opus 5.5)
 

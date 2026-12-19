@@ -362,7 +362,9 @@ mereu focusul în bară sau în meniuri**.
 - Deschis cu mausul, sau trecut cu mausul pe alt titlu, meniul pune focusul pe titlul lui (cu tastatura, pe primul rând,
   ca până acum); mausul pe un rând sau pe titlul unui submeniu îl focusează. Așa focusul nu mai cade pe `body` când rândul
   focusat dispare, iar în Safari un clic pe titlu îl focusează oricum.
-- Focusul plecat din bară și din meniuri (un dialog, paleta, pânza) închide meniul; la fel aplicația devenită inertă.
+- Focusul plecat din bară și din meniuri (un dialog, paleta, pânza) închide meniul; la fel aplicația devenită inertă (bara
+  inertă își pierde focusul, deci tot `focusout` o închide: un observator al lui `inert`, încercat întâi, era de prisos;
+  otrava H03 a scăpat).
 - Ascultătorul de captură (`tastaInAfara`) a ieșit: cu focusul mereu în bară sau în meniuri, garda din calea Pen după ținta
   tastei (din -12) ajunge, oricare ar fi ordinea montării.
 

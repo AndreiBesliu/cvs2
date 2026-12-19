@@ -3861,10 +3861,6 @@
       "ro": "Importul EPS și AI ≤ 8",
       "en": "EPS and AI ≤ 8 import"
     },
-    "70f4d9ac2bc47e63": {
-      "ro": "**Clasicul: un meniu deschis are mereu focusul în bară sau în meniuri** (ADR 0254 §2, punctul 4; recenzia lui 28.2↑-13, 50546888115). Ascultătorul de captură al lui -13 lua Escape și Enter și paletei deschise peste un meniu; în locul unei a patra gărzi, regula: deschis cu mausul sau trecut pe alt titlu, meniul pune focusul pe titlu (mausul pe un rând îl focusează), iar focusul plecat sau aplicația inertă îl închide. Ascultătorul de captură a ieșit; garda Pen a lui -12 ajunge. Pornirea neschimbată (116,799 kB). **Probele:** +2 e2e, una refăcută (roșii întâi). **Otrăvurile:** 28.2-16; 28.2-13 G02–G05 retrase.",
-      "en": "**Classic: an open menu always has the focus in the bar or in the menus** (ADR 0254 §2, point 4; the 28.2↑-13 review, 50546888115). The capture listener of -13 also took Escape and Enter from the palette opened over a menu; instead of a fourth guard, the rule: opened with the mouse or moved onto another title, the menu puts the focus on the title (the mouse over a row focuses it), and focus that leaves, or the app becoming inert, closes it. The capture listener came out; the -12 Pen guard is enough. Startup unchanged (116.799 kB). **Probes:** +2 e2e, one rewritten (red first). **Poisons:** 28.2-16; 28.2-13 G02–G05 withdrawn."
-    },
     "713375a5bd682d3c": {
       "ro": "Fereastra „Exportă G-code” după audit",
       "en": "The “Export G-code” window after the audit"
@@ -7160,6 +7156,10 @@
     "d40361a14d8e9730": {
       "ro": "Timpul de lângă traseu nu mai golește tablourile programului",
       "en": "The job time beside the toolpath no longer empties the program’s arrays"
+    },
+    "d44382f9f5c31856": {
+      "ro": "**Clasicul: un meniu deschis are mereu focusul în bară sau în meniuri** (ADR 0254 §2, punctul 4; recenzia lui 28.2↑-13, 50546888115). Ascultătorul de captură al lui -13 lua Escape și Enter și paletei deschise peste un meniu; în locul unei a patra gărzi, regula: deschis cu mausul sau trecut pe alt titlu, meniul pune focusul pe titlu (mausul pe un rând îl focusează), iar focusul plecat sau aplicația inertă îl închide. Ascultătorul de captură a ieșit; garda Pen a lui -12 ajunge. Pornirea neschimbată (116,799 kB). **Probele:** +2 e2e, una refăcută (roșii întâi), plus rândul de submeniu plecat sub maus și bara inertă. **Otrăvurile:** 28.2-16: 5 / 5 (H01, H02, H04, H06, H07, prin e2e; H03 și H05 au scăpat pe cod de prisos, observatorul lui `inert` și o întoarcere timpurie, scoase); 28.2-12 P01 căzută din nou; 28.2-13 G02–G05 retrase.",
+      "en": "**Classic: an open menu always has the focus in the bar or in the menus** (ADR 0254 §2, point 4; the 28.2↑-13 review, 50546888115). The capture listener of -13 also took Escape and Enter from the palette opened over a menu; instead of a fourth guard, the rule: opened with the mouse or moved onto another title, the menu puts the focus on the title (the mouse over a row focuses it), and focus that leaves, or the app becoming inert, closes it. The capture listener came out; the -12 Pen guard is enough. Startup unchanged (116.799 kB). **Probes:** +2 e2e, one rewritten (red first), plus the submenu row leaving under the mouse and the inert bar. **Poisons:** 28.2-16: 5 / 5 (H01, H02, H04, H06, H07, through e2e; H03 and H05 escaped on superfluous code, the `inert` observer and an early return, removed); 28.2-12 P01 failing again; 28.2-13 G02–G05 withdrawn."
     },
     "d44cbac72109e492": {
       "ro": "Planificatorul în engleză, după limba lui cvs2",
