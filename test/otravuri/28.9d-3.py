@@ -19,7 +19,7 @@ o('E01', SE, "    if (this.transport && refuzManual(f0, '$$') === null && !pleac
   'într-o lucrare, jurnalul spune refuzul general (`faza`), nu motivul fluxului (codul lui 28.9↑d-2)')
 o('E02', FL, "  if (IN_FLUX.has(s.faza) || (s.faza === 'suspendat' && s.inZbor.length > 0)) return 'manual-in-flux';",
   "  if (IN_FLUX.has(s.faza)) return 'manual-in-flux';", 'flux',
-  'în pauză, cu o linie a programului încă în drum, comanda omului intră în coadă')
+  'în pauză, cu o linie a programului încă în drum, comanda omului intră în coadă (scăpată întâi; prinsă de proba nouă din sender.flux)')
 o('E03', FL, "  if (IN_FLUX.has(s.faza) || (s.faza === 'suspendat' && s.inZbor.length > 0)) return 'manual-in-flux';",
   "  if (IN_FLUX.has(s.faza) || (s.faza === 'suspendat' && s.inZbor.length > 0)) return 'manual-invalid';", 'citire',
   'comanda dată în lucrare e spusă „linie greșită”, nu „așteaptă sfârșitul lucrării”')

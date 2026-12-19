@@ -22829,3 +22829,19 @@ independentă a lui 28.9↑d (49858487503) a găsit `$$` pus în coadă fără r
   `boolean.spec.ts:94` (dreptunghiul minus două cercuri) a căzut în completul lui `bebe7b17`; acum cere cel puțin două
   („Alege cel puțin două forme închise.”), ca butoanele.
 
+
+## 2026-12-19 — Linia exportului: 28.9↑d-3, citirea cerută în lucrare, cu motivul fluxului (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (19.12, ~16:12): 28.9↑d-2 e în `main` (`2da8e2ec`); recenzia lui (50496706808) n-a găsit
+nimic important, doar un mărunțiș: o citire cerută într-o lucrare intra în jurnal doar ca refuzul general (`faza`), fără „> $$”
+și motivul fluxului (`manual-in-flux`); „Dacă vrei, fă-l ca 28.9↑d-3, mic […] Proba întâi; un commit raportat, cu porțile verzi.”
+**Started:** 19.12, 16:13.
+
+- Proba întâi, în `test/unit/masina.citire.test.ts` (jurnalul citirii din lucrare), văzută căzând pe codul de azi.
+- `src/machine/flux.ts`: regula după care fluxul nu primește o comandă a omului, scoasă în `refuzManual` (evenimentul `manual` o
+  folosește). `src/machine/sesiune.ts`: refuzul general doar când fluxul ar primi citirea, dar n-ar pleca pe loc; altfel trece
+  prin flux, ca orice comandă a omului.
+- Otrava E02 (pauza cu o linie a programului în drum) a scăpat: regula n-avea probă. Proba nouă în `test/unit/sender.flux.test.ts`.
+- ADR 0295, indexul, fișa, nota liniei, registrul otrăvurilor; ancora lui D01 din `28.9d-2.py`, mutată.
+
+**Completed:** 19.12, 16:25; otrăvurile 4 / 4 (E02 după proba nouă), plus D01 din `28.9d-2.py`, din nou; porțile în CI.

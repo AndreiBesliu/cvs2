@@ -85,6 +85,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑c | Semnul în Setări | Reparația scoasă din 28.9↑b: un câmp cu margini negative (decalajul băncii) citește semnul minus. |
 | 28.9↑d | Citirea de la mașină | „Citește setările de la mașină” în Setări › Mașina mea: `$$` citit de la controlerul legat, pus în Mașina mea. |
 | 28.9↑d-2 | Citirea, pe loc sau deloc | Reparațiile recenziei lui 28.9↑d: citirea nu mai așteaptă în coadă (o alarmă ar fi ținut `$X` în spatele ei); un `error:N` e al comenzii `$$`. |
+| 28.9↑d-3 | Citirea în lucrare, în jurnal | Mărunțișul recenziei lui 28.9↑d-2: o citire cerută într-o lucrare o refuză fluxul, cu motivul lui (`manual-in-flux`), nu refuzul general. |
 
 ## Ce nu se schimbă
 
@@ -230,3 +231,18 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
   7 / 7 (D04 scăpată întâi, prinsă după o probă nouă în `sender.flux`: comenzile omului una câte una), plus U01–U11 din `28.9d.py`, 11 / 11, din nou; ancorele U05–U07 din `28.9d.py`, mutate pe codul nou.
 - **Mărimea:** pornirea, aceiași octeți (368 064 B); totalul 1 200,5 / 1 400 kB (+0,1).
 
+## Mărunțișul recenziei lui 28.9↑d-2 (19.12, felia 28.9↑d-3)
+
+- **Ce a găsit recenzia** (rularea 50496706808, fără nimic important): cu 28.9↑d-2, o citire cerută într-o lucrare intra în
+  jurnal doar ca refuzul general, „nu se poate acum” (`faza`). Înainte apărea și „> $$”, cu motivul fluxului, „comenzile așteaptă
+  sfârșitul lucrării” (`manual-in-flux`). Fără urmări pentru mașină: învelișul ferestrei refuză oricum citirea (`in-lucru`).
+- **Reparația:** regula după care fluxul nu primește o comandă a omului (linia nu e bună, sau o lucrare e în curs) stă acum o
+  dată, în `refuzManual` (`src/machine/flux.ts`), folosită de evenimentul `manual` și de sesiune înaintea citirii. Când fluxul
+  ar refuza el citirea, sesiunea o lasă să treacă prin el, ca orice comandă a omului (jurnalul: „> $$”, apoi motivul); refuzul
+  general (`faza`) rămâne doar pentru o citire pe care fluxul ar primi-o în coadă, dar n-ar pleca pe loc (fără raport, pe un Idle
+  neproaspăt, cu altceva în drum).
+- **Probele**, scrise întâi și văzute căzând pe codul de dinainte: într-o lucrare, jurnalul are „> $$” și `manual-in-flux`
+  (`test/unit/masina.citire.test.ts`); în pauză, cât o linie a programului încă așteaptă răspunsul, comanda omului se refuză, iar
+  cu drumul gol intră în coadă (`test/unit/sender.flux.test.ts`, adăugată când otrava E02 a scăpat: regula n-avea probă).
+  Otrăvurile `test/otravuri/28.9d-3.py`: 4 / 4 (E02 după proba nouă), plus D01 din `28.9d-2.py`, cu ancora mutată, din nou.
+- **Mărimea:** doar codul senderului, adus la cerere cu fereastra Mașina; pornirea, aceiași octeți.
