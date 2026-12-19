@@ -658,7 +658,8 @@ Butoanele sunt active de la două forme alese. Calculul se face în fundal; dac�
 aplică și îți spune s-o iei de la capăt. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
 (o linie) sau are mai multe contururi (o piesă importată), dacă nicio formă nu le atinge pe celelalte (unirea și scăderea nu le-ar
 schimba), dacă nu au nimic în comun (intersecția), dacă din prima nu rămâne nimic (scăderea) sau, rar, dacă rezultatul ar avea
-găuri care se suprapun (atunci fă-l în doi pași).
+o formă rămasă într-o gaură a ei (atunci fă-l în doi pași). Două rame unite, cu găurile suprapuse sau una în alta, dau găurile
+lor comune, în orice ordine le-ai ales.
 
 ## Legarea căilor
 %% capitol: legare

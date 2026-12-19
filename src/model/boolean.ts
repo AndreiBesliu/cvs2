@@ -145,8 +145,8 @@ type Componenta = { exterior: Contur; gauri: Contur[]; readonly forme: number[] 
 
 /**
  * Unirea (ADR 0186 §2): fiecare contur se alătură componentelor pe care le atinge (nu și celor în a căror gaură stă întreg);
- * găurile vechi pierd ce acoperă noua parte, iar găurile noi vin din unirea exterioarelor. Două găuri care s-ar suprapune, sau
- * o insulă care ar rămâne într-o gaură, se refuză (`complicat`).
+ * găurile vechi pierd ce acoperă noua parte, partea comună a două găuri rămâne gaură, iar găurile noi vin din unirea
+ * exterioarelor. O insulă care ar rămâne într-o gaură se refuză (`complicat`).
  */
 function uneste(contururi: readonly Contur[]): Componenta[] {
   let comp: Componenta[] = [];
@@ -161,10 +161,17 @@ function uneste(contururi: readonly Contur[]): Componenta[] {
     for (const k of atinse) {
       const u = pas(noua.exterior, k.exterior, 'reuniune');
       if (u.regiuni.length !== 1) throw new Refuz('esuat');
-      for (const h of noua.gauri) for (const g of k.gauri) if (seAting(h, g)) throw new Refuz('complicat');
+      // O gaură a unirii e ce nu acoperă niciuna: din fiecare gaură, partea din afara exteriorului celeilalte componente, plus
+      // partea comună a două găuri (una dintr-o componentă, una din cealaltă; și când una stă întreagă în cealaltă: recenzia
+      // 10.7↑a), o singură dată. Partea comună a două contururi simple n-are găuri (ca la intersecție).
+      const comune = noua.gauri.flatMap((h) => k.gauri.flatMap((g) => (seAting(h, g) ? pas(h, g, 'intersectie').regiuni : []).map((r) => {
+        if (r.gauri.length > 0) throw new Refuz('esuat');
+        return r.exterior;
+      })));
       const gauri = [
         ...noua.gauri.flatMap((h) => golMinus(h, k.exterior)),
         ...k.gauri.flatMap((h) => golMinus(h, noua.exterior)),
+        ...comune,
         ...u.regiuni[0]!.gauri,
       ];
       noua = { exterior: u.regiuni[0]!.exterior, gauri, forme: [...noua.forme, ...k.forme] };

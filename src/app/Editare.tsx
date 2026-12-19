@@ -984,8 +984,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       return spune(v ? t(v) : null);
     }, (e: unknown) => {
       if (e instanceof calc.CalculAnulat) return null;
+      // Calculul a pornit, dar s-a oprit cu o eroare sau după termen (recenzia 10.7↑a): alt text decât modulul neadus.
       reportError(new Error(`booleanul: ${e instanceof Error ? e.message : String(e)}`));
-      return spune(t('editare.boolean.neincarcat'));
+      return spune(t('editare.boolean.eroare'));
     }), () => spune(t('editare.boolean.neincarcat')));
   };
   // Taie la intersecții (ADR 0180 §5), din meniul de clic dreapta (și din panoul Taie): calculul e al workerului CAM, pe

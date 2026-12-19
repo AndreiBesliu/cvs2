@@ -30,8 +30,10 @@ alegerii. Butoanele Boolean (extensia barei și meniul de clic dreapta) sunt act
   golul se scoate din exterior; golurile neatinse rămân în bucata care le cuprinde;
 - **intersecția:** fiecare pas taie bucățile de până atunci; intersecția a două regiuni fără găuri n-are găuri (complementul ei
   e unirea a două mulțimi nemărginite și conexe), deci bucățile rămân fără găuri.
-Două cazuri rare, pe care pașii nu le pot ține, se refuză cu motiv (`complicat`: „fă booleanul în doi pași”): găurile a două
-părți unite care s-ar suprapune, și unirea a două goluri care ar lăsa între ele o insulă.
+Două cazuri rare, pe care pașii nu le pot ține, se refuză cu motiv (`complicat`: „fă booleanul în doi pași”): o formă care ar
+rămâne ca insulă într-o gaură a rezultatului, și unirea a două goluri care ar lăsa între ele o insulă. Două găuri ale părților
+unite care se suprapun (sau una întreagă în cealaltă) nu se mai refuză (10.7↑a-2, după recenzie): partea lor comună rămâne
+gaură.
 
 **3. Calculul, în workerul CAM** (cererea `boolean` a protocolului), pe documentul de la clic: rezultatul se aplică prin
 `document.deseneaza` (cu `sterge`, ADR 0067 §4), doar dacă desenul nu s-a schimbat între timp (altfel: „Desenul s-a schimbat
@@ -121,3 +123,15 @@ Stânga: banda e ce se cere de obicei dintr-o linie.
   (`offset.spec.ts`: banda și calea paralelă dintr-o cale Pen, limita, formularul vechi). Otrăvurile `10.7b` 15 / 15.
 - Mărimea: pornirea neschimbată (116,9; cu ușa și cu Atelierul 124,2 / 125), totalul +1,9 kB (1 202,1 / 1 400): doar bucata
   offsetului, adusă la deschiderea panoului.
+
+## Implementarea (10.7↑a-2, recenzia lui 10.7↑a)
+
+Recenzia independentă (50480758100) a găsit un refuz fals la unire: garda „două găuri care se ating = `complicat`” refuza și
+când o gaură stătea întreagă în cealaltă (două rame concentrice legate de o punte, alese „exterioarele, interioarele, puntea”),
+deci rezultatul depindea de ordinea alegerii. Garda era acolo fiindcă `golMinus(g, exteriorul celeilalte)` ar fi șters gaura pe
+tăcute; acum gaura unirii se socotește după definiție: din fiecare gaură, partea din afara exteriorului celeilalte componente,
+plus partea comună a două găuri (o singură dată; partea comună a două contururi simple n-are găuri). Tot din recenzie: o eroare
+a calculului din worker (o excepție, termenul) are textul ei (`editare.boolean.eroare`), nu „nu s-a încărcat”; comentariul
+probei intersecției cu rama spune ce face proba. Probele noi (`boolean.multe.test.ts`): ramele concentrice în cinci ordini, cu
+același rezultat (o formă, două găuri, aria 4 380), roșie pe codul de dinainte; două rame suprapuse, cu găurile suprapuse
+(trei găuri, aria 3 400), în trei ordini.
