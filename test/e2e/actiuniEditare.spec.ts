@@ -64,7 +64,7 @@ test('alinierea din paletă mută piesa ca butonul; booleanul cu o singură form
   await paleta(page);
   const boolean = page.locator('[id="paleta-vectori.boolean-uneste"]');
   await expect(boolean).toHaveAttribute('aria-disabled', 'true');
-  await expect(boolean).toContainText('Alege exact două forme închise');
+  await expect(boolean).toContainText('Alege cel puțin două forme închise');
 });
 
 test('un panou se deschide din paletă la fel ca din butonul lui: Offset, Înclinare, Verifică vectorii', async ({ page }) => {

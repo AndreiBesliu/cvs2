@@ -33,7 +33,7 @@ o('P01', ED, "        ruleaza: () => { if (u === 'cote') pornesteCote('d'); else
 o('P02', ED, "          : selectie.length < minimAliniere(fel) ? 'motiv.aliniere-trei' : true),\n        ruleaza: () => { aliniere(fel); },",
   "          : selectie.length < minimAliniere(fel) ? 'motiv.aliniere-trei' : true),\n        ruleaza: () => undefined,", 'e2e',
   'alinierea din paletă nu mută nimic')
-o('P03', ED, "selectie.length !== 2 ? 'motiv.boolean-doua' : true),", "selectie.length === 0 ? 'motiv.boolean-doua' : true),", 'e2e',
+o('P03', ED, "selectie.length < 2 ? 'motiv.boolean-doua' : true),", "selectie.length === 0 ? 'motiv.boolean-doua' : true),", 'e2e',
   'booleanul se poate rula cu o singură formă')
 o('P04', ED, "      case 'vedere.lipire': return mereu(comutaLipire);\n", '', 'e2e', 'Lipire din paletă nu face nimic')
 o('P05', ED, "      case 'vectori.offset': return mereu(() => { setPanou(panou === 'offset' ? null : 'offset'); });",

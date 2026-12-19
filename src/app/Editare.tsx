@@ -1663,7 +1663,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       ruleaza: () => { oglindeste(d); },
     });
     const boolean = (op: 'reuniune' | 'diferenta' | 'intersectie') => ({
-      activa: (): true | CheieSimpla => (p.doarCitire ? 'motiv.doar-citire' : selectie.length !== 2 ? 'motiv.boolean-doua' : true),
+      activa: (): true | CheieSimpla => (p.doarCitire ? 'motiv.doar-citire' : selectie.length < 2 ? 'motiv.boolean-doua' : true),
       ruleaza: () => { void booleanul(op); },
     });
     const mereu = (f: () => void) => ({ activa: (): true => true, ruleaza: f });

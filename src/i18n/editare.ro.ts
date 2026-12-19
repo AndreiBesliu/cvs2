@@ -1568,7 +1568,7 @@ export const roEditare = {
   'actiune.grila': 'Grilă',
   'actiune.vedere-3d': 'Vedere 3D',
   'motiv.aliniere-trei': 'Distribuirea cere cel puțin trei forme alese.',
-  'motiv.boolean-doua': 'Alege exact două forme închise.',
+  'motiv.boolean-doua': 'Alege cel puțin două forme închise.',
   // Rândurile de meniu ale exportului și ale extensiilor (felia 28.2↑-7).
   'actiune.exporta-vectori': 'Exportă vectori…',
   'actiune.ordinea-taierii': 'Ordinea tăierii…',

@@ -1500,7 +1500,7 @@ export const enEditare = {
   'actiune.grila': 'Grid',
   'actiune.vedere-3d': '3D view',
   'motiv.aliniere-trei': 'Distributing needs at least three selected shapes.',
-  'motiv.boolean-doua': 'Choose exactly two closed shapes.',
+  'motiv.boolean-doua': 'Choose at least two closed shapes.',
   'actiune.exporta-vectori': 'Export vectors…',
   'actiune.ordinea-taierii': 'Cut order…',
   'actiune.extensie-din-fisier': 'Install from file…',

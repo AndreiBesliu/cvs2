@@ -171,7 +171,7 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Purtarea** stă în modulul editării (`Editare.tsx`, după id, din starea de acum). La montare, modulul își pune acțiunile
   în registrul documentului (carcasa i-l dă, `registru`), iar la demontare le scoate: carcasa le întreabă și le rulează pe
   drumul de azi, fără nicio ramură nouă în pornire. Tasta (unde e) stă pe acțiune (câmpul opțional `tasta`), din aceleași
-  hărți ca butoanele, iar paleta o arată. Motivele noi: „Alege exact două forme închise.”, „Distribuirea cere cel puțin trei
+  hărți ca butoanele, iar paleta o arată. Motivele noi: „Alege cel puțin două forme închise.” (booleanul merge pe oricâte forme, ADR 0186; adus la zi în 28.2↑-7), „Distribuirea cere cel puțin trei
   forme alese.”. Paleta are trei grupuri noi: Unelte, Vectori, Trasee.
 - **Butoanele de azi trec prin ele** (uneltele, Cotele, alinierea, oglindirea și din bara traseului, înclinarea, offsetul,
   booleanul, verificarea, Lipire, Grilă, vederea 3D): un refuz se spune lângă butoane, ca de la tastatură. Tastele

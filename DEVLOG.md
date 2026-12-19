@@ -22809,4 +22809,7 @@ răspunsurile 2a și 3a.
 - **Manualul:** 12 uși noi (148), o frază despre rândurile exportului în ambele limbi.
 - **Proba întâi:** `actiuniModule.spec.ts` (6, căzute toate înaintea codului), `actiuniModule.test.ts` (3).
 - **Otrăvurile:** `28.2-7.py` 21 / 21 (F02, fără ancoră după un cast, adusă la zi și prinsă).
+- **Booleanul pe oricâte forme** (ADR 0186, venit din `main`): starea booleanului din 28.2↑-2 cerea exact două forme, deci
+  `boolean.spec.ts:94` (dreptunghiul minus două cercuri) a căzut în completul lui `bebe7b17`; acum cere cel puțin două
+  („Alege cel puțin două forme închise.”), ca butoanele.
 
