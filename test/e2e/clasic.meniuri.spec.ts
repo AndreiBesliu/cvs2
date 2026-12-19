@@ -111,34 +111,75 @@ test('cu o cale începută cu Pen, Escape și Enter dintr-un meniu sunt ale meni
   await expect(pen).toHaveAttribute('data-noduri', '2');
 });
 
-test('cu o cale Pen începută și un meniu deschis, Escape și Enter sunt ale meniului oriunde ar fi focusul (recenzia lui 28.2↑-12)', async ({ page }) => {
+test('cu o cale Pen începută, mausul pe alt titlu duce focusul pe el: Escape și Enter rămân ale meniului (recenziile lui 28.2↑-12 și -13)', async ({ page }) => {
   await deschide(page);
   await page.locator('[data-unealta="pen"]').click();
   await page.mouse.click(600, 420);
   await page.mouse.click(700, 440);
   const pen = page.getByTestId('pen');
   await expect(pen).toHaveAttribute('data-noduri', '2');
-  // Editare din tastatură, apoi mausul pe Vectori: rândul focusat pleacă, iar focusul cade pe `body`, cu meniul deschis.
+  // Editare din tastatură, apoi mausul pe Vectori: rândul focusat pleacă, iar focusul merge pe titlul Vectori, nu pe `body`.
   await page.keyboard.press('Alt+e');
   await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
   await titlu(page, 'Vectori').hover();
   await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
-  // Focusul pe `body` oricum, ca în Safari, unde un meniu deschis cu mausul lasă focusul pe pânză.
-  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
-  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await expect(titlu(page, 'Vectori')).toBeFocused();
   // Enter nu termină calea; Escape închide meniul și nu aruncă calea.
   await page.keyboard.press('Enter');
   await expect(pen).toHaveAttribute('data-noduri', '2');
   await page.keyboard.press('Escape');
   await expect(meniu(page)).toHaveCount(0);
   await expect(pen).toHaveAttribute('data-noduri', '2');
-  // Escape a lăsat focusul pe titlul Vectori; încă un Escape îl dă paginii, iar fără meniu tastele sunt din nou ale căii:
-  // Enter o termină.
+  // Încă un Escape dă focusul paginii, iar fără meniu tastele sunt din nou ale căii: Enter o termină.
   await expect(titlu(page, 'Vectori')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(pen).toHaveAttribute('data-noduri', '2');
   await page.keyboard.press('Enter');
   await expect(pen).toHaveAttribute('data-noduri', '0');
+});
+
+test('un meniu deschis nu rămâne fără focus: titlul îl ia și la un clic fără focus (Safari); focusul plecat îl închide', async ({ page }) => {
+  await deschide(page);
+  // Ca în Safari, unde un clic nu focusează butonul: titlul primește doar `click`, iar meniul deschis are focusul pe el.
+  await page.locator('body').focus();
+  await titlu(page, 'Vectori').dispatchEvent('click');
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
+  await expect(titlu(page, 'Vectori')).toBeFocused();
+  // Mausul pe un rând îl focusează; trecut pe alt titlu, focusul îl urmează.
+  const unelte = page.locator('.meniu-clasic [data-sub="clasic.sub.unelte"]');
+  await unelte.hover();
+  await expect(unelte).toBeFocused();
+  await titlu(page, 'Editare').hover();
+  await expect(titlu(page, 'Editare')).toBeFocused();
+  // Focusul plecat din bară și din meniuri (aici, programat, ca după un clic pe pânză) închide meniul.
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await expect(meniu(page)).toHaveCount(0);
+});
+
+test('paleta deschisă peste un meniu deschis cu mausul: meniul se închide, iar Enter și Escape sunt ale paletei (recenzia lui 28.2↑-13)', async ({ page }) => {
+  await deschide(page);
+  const vectori = page.getByTestId('lista-vectori').locator('button[data-instanta]');
+  await expect(vectori).toHaveCount(0);
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.keyboard.press('Control+k');
+  const paleta = page.getByRole('dialog', { name: 'Paleta de comenzi' });
+  await expect(paleta).toBeVisible();
+  await expect(meniu(page)).toHaveCount(0);
+  // Escape închide paleta (nu un meniu din spate), iar focusul se întoarce în pagină.
+  await page.keyboard.press('Escape');
+  await expect(paleta).toHaveCount(0);
+  // Din nou, cu Enter: comanda aleasă rulează.
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await expect(meniu(page)).toHaveCount(0);
+  await paleta.getByRole('combobox').fill('Adaugă cerc');
+  await expect(page.locator('[id="paleta-document.adauga-cerc"]')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(paleta).toHaveCount(0);
+  await expect(vectori).toHaveCount(1);
 });
 
 test('Mașina: rândurile ei sunt oprite cât fereastra n-a fost deschisă, cu motivul; după, vin din registru', async ({ page }) => {

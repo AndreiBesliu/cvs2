@@ -101,6 +101,9 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     setDeschis(k);
     setSub(null);
     focusPrimul.current = cuTastatura ? 'meniu' : null;
+    // Cu mausul, focusul merge pe titlul meniului: nu cade pe `body` când rândul focusat al meniului de dinainte dispare,
+    // iar în Safari, unde un clic nu focusează butonul, meniul deschis are tot focusul în bară (recenzia lui 28.2↑-13).
+    if (!cuTastatura) titluri()[k]?.focus();
   };
   const ruleaza = (id: string): void => {
     setDeschis(null);
@@ -117,6 +120,36 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
       else acum.current.executa(id);
     }, 0);
   };
+
+  // Un meniu deschis are mereu focusul în bară sau în meniuri: plecat în altă parte (un dialog, paleta, pânza după un clic)
+  // sau cu aplicația inertă, meniul se închide. Așa nu există „meniu deschis, focusul în altă parte”, iar tastele lui nu
+  // ajung la desen (recenzia lui 28.2↑-13).
+  useEffect(() => {
+    if (deschis === null) return;
+    const inauntru = (n: unknown): boolean =>
+      n instanceof Node && (bara.current?.contains(n) === true || meniu.current?.contains(n) === true || submeniu.current?.contains(n) === true);
+    const verifica = (): void => {
+      const inert = bara.current?.closest('[inert]') != null;
+      if (!inert && inauntru(document.activeElement)) return;
+      setDeschis(null);
+      setSub(null);
+      inapoi.current = null;
+    };
+    let ceas: ReturnType<typeof setTimeout> | undefined;
+    const pleaca = (e: FocusEvent): void => {
+      if (inauntru(e.relatedTarget)) return;
+      clearTimeout(ceas);
+      ceas = setTimeout(verifica, 0);
+    };
+    const inertNou = new MutationObserver(verifica);
+    inertNou.observe(document.body, { attributes: true, attributeFilter: ['inert'], subtree: true });
+    document.addEventListener('focusout', pleaca, true);
+    return () => {
+      clearTimeout(ceas);
+      inertNou.disconnect();
+      document.removeEventListener('focusout', pleaca, true);
+    };
+  }, [deschis]);
 
   // Focusul pe primul rând, după deschiderea cu tastatura (meniul sau submeniul abia randat).
   useEffect(() => {
@@ -153,26 +186,9 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
         inapoi.current = null;
       }
     };
-    // Cu un meniu deschis și focusul în afara barei și a meniurilor (rândul focusat a plecat sub maus; în Safari un clic nu
-    // focusează titlul), Escape și Enter sunt ale meniului: luate la captură, înaintea desenului (recenzia lui 28.2↑-12).
-    // Escape închide meniul, Enter nu face nimic; cu focusul în meniu, rândurile își țin tastele, ca până acum.
-    const tastaInAfara = (e: KeyboardEvent): void => {
-      if (deschisRef.current === null || (e.key !== 'Escape' && e.key !== 'Enter')) return;
-      const f = document.activeElement;
-      if (f instanceof Node && (bara.current?.contains(f) || meniu.current?.contains(f) || submeniu.current?.contains(f))) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (e.key !== 'Escape') return;
-      const k = deschisRef.current;
-      setDeschis(null);
-      setSub(null);
-      titluri()[k]?.focus();
-    };
-    window.addEventListener('keydown', tastaInAfara, true);
     window.addEventListener('keydown', tasta);
     document.addEventListener('pointerdown', apasa, true);
     return () => {
-      window.removeEventListener('keydown', tastaInAfara, true);
       window.removeEventListener('keydown', tasta);
       document.removeEventListener('pointerdown', apasa, true);
     };
@@ -255,7 +271,7 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
 
   const randButon = (r: Rand, peDeasupra?: () => void): ReactNode => (
     <button key={r.id} type="button" role="menuitem" data-actiune={r.id} aria-disabled={r.motiv !== null}
-      title={r.motiv ?? undefined} {...(r.tasta ? { 'aria-keyshortcuts': r.tasta } : {})} {...(peDeasupra ? { onPointerEnter: peDeasupra } : {})}
+      title={r.motiv ?? undefined} {...(r.tasta ? { 'aria-keyshortcuts': r.tasta } : {})} onPointerEnter={(e) => { e.currentTarget.focus(); peDeasupra?.(); }}
       onClick={() => { if (r.motiv === null) ruleaza(r.id); }}>
       <span className="meniu-nume">{r.nume}</span>
       {r.motiv !== null ? <span className="meniu-motiv">{r.motiv}</span> : r.tasta && <kbd>{r.tasta}</kbd>}
@@ -290,7 +306,7 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
             if ('sub' in l) {
               return (
                 <button key={l.sub} type="button" role="menuitem" aria-haspopup="menu" aria-expanded={sub === l.sub} data-sub={l.sub}
-                  onClick={() => { setSub(sub === l.sub ? null : l.sub); }} onPointerEnter={() => { setSub(l.sub); }}>
+                  onClick={() => { setSub(sub === l.sub ? null : l.sub); }} onPointerEnter={(e) => { e.currentTarget.focus(); setSub(l.sub); }}>
                   <span className="meniu-nume">{l.nume}</span><span aria-hidden="true">›</span>
                 </button>
               );
