@@ -206,3 +206,36 @@ test('în modul urechilor nu se schimbă desenul: foaia nouă și alegerea din l
   await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
   await expect(foi).toHaveCount(2);
 });
+
+test('în modul urechilor, meniul foii nu schimbă foaia activă și nu deschide „Așază pe foi” (felia 28.2↑-11)', async ({ page }) => {
+  // A doua foaie, goală: „Proprietăți” ar face-o activă, iar modul ar trece pe o foaie fără piesă.
+  const douaFoi = { ...STRANSE, foi: [...STRANSE.foi, { id: 'f2', stoc: { latime: 300, inaltime: 250, grosime: 18 }, instante: [] }] };
+  await page.goto('/');
+  await scrieVersiune(page, douaFoi);
+  await page.reload();
+  const lista = page.getByTestId('lista-vectori');
+  await expect(lista.locator('[data-foaie="f1"]')).toHaveAttribute('data-activa', 'da');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-urechi="p/o1"]');
+  await rand.locator('[data-camp="urechi-alese"]').check();
+  await rand.locator('[data-buton="urechi-alege"]').click();
+  const mod = page.getByTestId('mod-urechi');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  // „Proprietăți” din meniul foii a doua: foaia activă rămâne prima.
+  await lista.locator('[data-foaie-meniu="f2"]').click();
+  await lista.locator('[role="menu"] [data-meniu-foaie-articol="proprietati"]').click();
+  // „Așază pe foi…” din meniul foii întâi: dialogul nu se deschide.
+  await lista.locator('[data-foaie-meniu="f1"]').click();
+  await lista.locator('[role="menu"] [data-meniu-foaie-articol="aseaza"]').click();
+  await expect(page.getByRole('dialog', { name: /Așază pe foi/ })).toHaveCount(0);
+  await expect(lista.locator('[data-foaie="f1"]')).toHaveAttribute('data-activa', 'da');
+  await expect(lista.locator('[data-foaie="f2"]')).toHaveAttribute('data-activa', 'nu');
+  await expect(mod).toBeVisible();
+  // După „Renunță” și fereastra închisă, „Proprietăți” face foaia a doua activă: refuzul era doar al modului.
+  await mod.locator('[data-buton="urechi-renunta"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[aria-labelledby="export-titlu"]')).toHaveCount(0);
+  await lista.locator('[data-foaie-meniu="f2"]').click();
+  await lista.locator('[role="menu"] [data-meniu-foaie-articol="proprietati"]').click();
+  await expect(lista.locator('[data-foaie="f2"]')).toHaveAttribute('data-activa', 'da');
+});

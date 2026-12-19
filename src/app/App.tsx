@@ -1394,7 +1394,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     stare: (actiune, id) => stare(registru, actiune, context({ foaieAleasa: () => id })),
     ruleaza: (actiune, id) => { ruleazaDocument(actiune, context({ foaieAleasa: () => id })); },
     // Numele, mărimea și materialul foii stau în panoul de proprietăți, fără selecție: foaia devine activă și panoul se deschide.
+    // Cu un dialog deschis (și cât ține modul urechilor, deschis din export), meniul foii nu schimbă foaia activă (28.2↑-11).
     proprietati: (id) => {
+      if (dialogDeschis.current) return;
       activeazaFoaie(id);
       curenta.current = { ...curenta.current, selectie: [] };
       setSelectie([]);
@@ -1402,6 +1404,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     },
     // „Așază pe foi…” din meniul foii: foaia devine activă (o alta golește selecția), iar dialogul se deschide pe ea.
     aseaza: (id) => {
+      if (dialogDeschis.current) return;
       if (id !== idActiva) {
         activeazaFoaie(id);
         curenta.current = { ...curenta.current, selectie: [] };
@@ -1938,7 +1941,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                 <Editare doc={doc} indexFoaie={indexActiva} idFoaie={idActiva} selectie={selectieValida} cutie={cutieSelectie} vedere={v} marime={m} linii={l} deplasare={dep} zona={zona} doarCitire={doarCiteste(mod)} activ={!acoperita && !modDinExport && modImagine === null}
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
-                  onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
@@ -2136,7 +2139,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {dialogAsezare && (
         <DialogAsezare doc={doc} idFoaie={idActiva} selectie={selectieValida}
           stare={(c) => stare(registru, 'foaie.aseaza', context({ asezare: () => c }))}
-          aseaza={(c) => ruleaza(registru, 'foaie.aseaza', context({ asezare: () => c }))}
+          // Deschis peste modul urechilor (nu se poate azi, dar orice drum nou), nu mută instanțele de sub mod (28.2↑-11).
+          aseaza={(c) => (modDinExport ? { ok: false, motiv: 'motiv.nimic-ales' } : ruleaza(registru, 'foaie.aseaza', context({ asezare: () => c })))}
           onInchide={() => { setDialogAsezare(false); }} />
       )}
       {aspect && (
