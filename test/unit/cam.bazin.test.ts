@@ -315,15 +315,15 @@ test('un worker care cade, tace peste termen sau trimite ceva necitibil: `Lucrat
   const c = CORPUS_CAM[0];
   assert.ok(c);
   await cuWorkerFals('eroare', async () => {
-    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }), (e: unknown) => e instanceof LucratorCazut && /a căzut: memoria s-a terminat/.test(e.message));
+    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }), (e: unknown) => e instanceof LucratorCazut && e.fel === 'cazut' && /a căzut: memoria s-a terminat/.test(e.message));
     assert.equal(lumea.oprite, 1);
   });
   await cuWorkerFals('tace', async () => {
-    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }, { termenMs: 20 }), (e: unknown) => e instanceof LucratorCazut && /n-a răspuns în 0 s/.test(e.message));
+    await assert.rejects(exportInBazin(c.doc, { origine: 'stanga-jos', z0: 'sus' }, { termenMs: 20 }), (e: unknown) => e instanceof LucratorCazut && e.fel === 'termen' && /n-a răspuns în 0 s/.test(e.message));
     assert.equal(lumea.oprite, 1);
   });
   await cuWorkerFals('necitibil', async () => {
-    await assert.rejects(traseuInBazin(c.doc), (e: unknown) => e instanceof LucratorCazut && /necitibil/.test(e.message));
+    await assert.rejects(traseuInBazin(c.doc), (e: unknown) => e instanceof LucratorCazut && e.fel === 'cazut' && /necitibil/.test(e.message));
     assert.equal(lumea.oprite, 1);
   });
   // Un document stricat aruncă în calcul: workerul trimite motivul (o eroare, nu `LucratorCazut`) și se oprește.

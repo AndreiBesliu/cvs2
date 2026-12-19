@@ -66,7 +66,7 @@ o('B04', BAZ, "    w.onerror = (e) => { e.preventDefault(); cade(new LucratorCaz
 o('B05', BAZ, "    const r = typeof __CNCVS2_CONSTRUIT__ === 'undefined' && typeof Worker === 'undefined'\n",
   "    const r = typeof __CNCVS2_CONSTRUIT__ === 'undefined'\n", 'cam', 'workerul nu se folosește niciodată în afara build-ului')
 o('B06', BAZ, '  if (o.semnal?.aborted) throw new CalculAnulat();\n  // Utilizarea aplicației', '  // Utilizarea aplicației', 'cam', 'o cerere deja anulată pornește calculul')
-o('B07', BAZ, "    const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);",
+o('B07', BAZ, "    const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`, 'termen')); }, termenMs);",
   "    const termen = setTimeout(() => { cade(new Error(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);", 'cam',
   'termenul trece drept refuz, nu drept defecțiune')
 o('B08', BAZ, "  return calculeaza({ fel: 'timp', program, foaie, setari }, transferabileImpachetare(program), o) as Promise<RezumatJob>;",

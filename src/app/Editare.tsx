@@ -964,6 +964,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       if (e instanceof calc.CalculAnulat) return null;
       // Calculul a pornit, dar s-a oprit cu o eroare sau după termen (recenzia 10.7↑a): alt text decât modulul neadus.
       reportError(new Error(`booleanul: ${e instanceof Error ? e.message : String(e)}`));
+      // Workerul care n-a putut fi adus (rețeaua, o versiune nouă) e ca modulul neadus: „cu mai puține forme” n-ar ajuta.
+      if (e instanceof calc.LucratorCazut && e.fel === 'cazut') return spune(t('editare.boolean.neincarcat'));
       return spune(t('editare.boolean.eroare'));
     }), () => spune(t('editare.boolean.neincarcat')));
   };

@@ -151,3 +151,9 @@ lipsa de loc; restul `esuat`), iar capetele unei benzi făcute din a doua încer
 toleranța 1e-6·d (acum `PAS_REINCERCARE` + 1e-6). Probele întâi, roșii pe codul de dinainte (`offset-desen.deschise.test.ts`:
 calea în opt, singură și lângă un dreptunghi; V-ul îngust pe stânga, pe dreapta și ca bandă; `bandaDin` cu părțile la d + 1e-4
 și la d + 1e-3). Otrăvurile `10.7b-2`.
+
+Tot aici, cele două mărunțișuri ale recenziei lui 10.7↑a-2 (50499865346): comentariul lui `MotivBoolean` spune acum de unde
+vine `complicat` (doar insula într-o gaură și gaura într-un gol); iar un worker CAM care n-a putut fi adus sau citit
+(`LucratorCazut` cu `fel: 'cazut'`: rețeaua, o versiune nouă) arată textul despre încărcare, nu „încearcă cu mai puține forme”,
+păstrat pentru eroarea calculului și pentru termen (`fel: 'termen'`). Proba întâi, roșie pe codul de dinainte
+(`boolean.spec.ts`, workerul refuzat de rețea).
