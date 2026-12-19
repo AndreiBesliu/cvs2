@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { offsetSelectie, type Offset } from '../../src/app/offsetCalcul.ts';
+import { bandaDin, offsetSelectie, type Offset } from '../../src/app/offsetCalcul.ts';
 import { arieCuSemn, type Contur } from '../../src/geom/contur.ts';
 import type { FormaDoc } from '../../src/model/document.ts';
 import { docDin, ID } from './ajutor-document.ts';
@@ -132,4 +132,33 @@ test('U-ul îngust (4 mm) nu are bandă la 5 mm; relieful se sare; doar relieful
   assert.equal(r.sarite, 1);
   assert.equal(r.forme.length, 1);
   assert.equal(offsetSelectie(doc, ['rf'], 5), 'fara-contur');
+});
+
+// Recenzia lui 10.7↑b: motivele numesc cauza, nu distanța sau sensul.
+const opt8 = cale('opt', 100, 250, [L(0, 0), L(20, 0), L(10, 10), L(10, -10)]);
+const vIngust = cale('vi', 150, 250, [L(0, 0), L(10, 0), L(0, 0.5)]);
+const doc2 = docDin(stoc, opt8, vIngust, cale('dr', 200, 200, [L(0, 0), L(40, 0), L(40, 20), L(0, 20)], true));
+
+test('o cale care se atinge singură: motivul „cale” (nu „altă distanță”), în orice fel; și lângă o formă închisă, nimic pe jumătate', () => {
+  for (const deschise of ['banda', 'stanga', 'dreapta'] as const) {
+    assert.equal(offsetSelectie(doc2, ['opt'], 2, 'ca-originalul', 0, { deschise }), 'cale', deschise);
+  }
+  assert.equal(offsetSelectie(doc2, ['dr', 'opt'], 2), 'cale', 'dreptunghiul cu o cale nepotrivită');
+  assert.equal(typeof offsetSelectie(doc2, ['dr'], 2), 'object', 'dreptunghiul singur iese');
+});
+
+test('o parte fără loc pe Stânga: motivul căii deschise (nu „spre interior”); la Bandă, „bandă”', () => {
+  assert.equal(offsetSelectie(doc2, ['vi'], 3, 'ca-originalul', 0, { deschise: 'stanga' }), 'nu-incape-deschisa');
+  assert.equal(typeof offsetSelectie(doc2, ['vi'], 3, 'ca-originalul', 0, { deschise: 'dreapta' }), 'object', 'pe dreapta încape');
+  assert.equal(offsetSelectie(doc2, ['vi'], 3), 'banda');
+});
+
+test('banda din părțile celei de-a doua încercări a motorului (|d| + 1e−4) nu se refuză', () => {
+  const lin = (a: { x: number; y: number }, b: { x: number; y: number }): Contur => ({ inchis: false, varfuri: [{ p: a, s: { tip: 'L' } }, { p: b, s: { tip: 'L' } }] });
+  const d = 5, e = d + 1e-4;
+  const banda = bandaDin(lin({ x: 0, y: 0 }, { x: 50, y: 0 }), [lin({ x: 0, y: e }, { x: 50, y: e })], [lin({ x: 0, y: -e }, { x: 50, y: -e })], d);
+  assert.ok(banda, 'banda iese');
+  aproape(arieCuSemn(banda!), 100 * e + Math.PI * e * e, 'aria, cu raza a doua încercare', 1e-9);
+  // O parte mutată mai mult decât a doua încercare (1e−3) e tot refuzată.
+  assert.equal(bandaDin(lin({ x: 0, y: 0 }, { x: 50, y: 0 }), [lin({ x: 0, y: d + 1e-3 }, { x: 50, y: d + 1e-3 })], [lin({ x: 0, y: -d }, { x: 50, y: -d })], d), null);
 });

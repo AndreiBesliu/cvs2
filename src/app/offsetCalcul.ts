@@ -9,7 +9,7 @@
 import { conturFaraCubice } from '../geom/biarce.ts';
 import { aplicaColturi, LIMITA_ASCUTITE, type Colturi } from '../geom/colturi.ts';
 import { arc, inSensTrigonometric, inverseaza, type Contur, type Punct } from '../geom/contur.ts';
-import { curataIntrare, curataIntrareDeschisa, offsetDeschis, offsetInchis, REZOLUTIE, seAutointersecteaza } from '../geom/offset.ts';
+import { curataIntrare, curataIntrareDeschisa, offsetDeschis, offsetInchis, PAS_REINCERCARE, REZOLUTIE, seAutointersecteaza } from '../geom/offset.ts';
 import { TOLERANTA_PROIECT } from '../geom/toleranta.ts';
 import type { Document, VarfDoc } from '../model/document.ts';
 import { conturElement, esteContur } from '../model/forme.ts';
@@ -22,9 +22,11 @@ export const DISTANTA_MAXIMA_OFFSET = 1000;
 
 /**
  * De ce offsetul nu se poate face: nimic ales, distanța, nicio formă cu contur (doar reliefuri sau modele), interiorul prea
- * mic, banda unei căi deschise (calea se apropie de ea însăși sub dublul distanței), motorul.
+ * mic, o cale deschisă nepotrivită (se atinge singură, are capetele în același punct, e sub rezoluție: recenzia lui 10.7↑b),
+ * partea aleasă a unei căi deschise fără loc pentru distanță, banda unei căi deschise (calea se apropie de ea însăși sub
+ * dublul distanței), motorul.
  */
-export type MotivOffset = 'nimic' | 'distanta' | 'fara-contur' | 'nu-incape' | 'banda' | 'esuat';
+export type MotivOffset = 'nimic' | 'distanta' | 'fara-contur' | 'nu-incape' | 'cale' | 'nu-incape-deschisa' | 'banda' | 'esuat';
 
 /** Ce iese dintr-o cale deschisă (ADR 0186): o cale paralelă pe stânga sau pe dreapta mersului, sau banda din jurul ei. */
 export type OffsetDeschise = 'stanga' | 'dreapta' | 'banda';
@@ -47,8 +49,11 @@ export function formaDinContur(k: Contur): FormaNoua {
 }
 
 const dist = (a: Punct, b: Punct): number => Math.hypot(a.x - b.x, a.y - b.y);
-/** Toleranța cu care capetele celor două părți trebuie să stea pe normala capătului căii (mm). */
-const TOL_CAPAT = 1e-6;
+/**
+ * Toleranța cu care capetele celor două părți trebuie să stea pe normala capătului căii (mm): cât poate muta a doua încercare
+ * a motorului (|d| + `PAS_REINCERCARE`), plus rotunjirea.
+ */
+const TOL_CAPAT = PAS_REINCERCARE + 1e-6;
 
 /**
  * Pură: banda din jurul unei căi deschise curățate: partea din stânga (`st`) și cea din dreapta (`dr`), fiecare dintr-o
@@ -62,7 +67,7 @@ export function bandaDin(cale: Contur, st: readonly Contur[], dr: readonly Contu
   if (!S || !E || st.length !== 1 || dr.length !== 1 || !L || !R) return null;
   const l0 = L.varfuri[0]?.p, l1 = L.varfuri[L.varfuri.length - 1]?.p, r0 = R.varfuri[0]?.p, r1 = R.varfuri[R.varfuri.length - 1]?.p;
   if (!l0 || !l1 || !r0 || !r1) return null;
-  const tol = TOL_CAPAT * Math.max(1, d);
+  const tol = TOL_CAPAT + 1e-9 * d;
   const peNormala = (a: Punct, b: Punct, q: Punct): boolean => Math.abs(dist(a, q) - d) <= tol && Math.abs(dist(b, q) - d) <= tol && Math.abs(dist(a, b) - 2 * d) <= 2 * tol;
   if (!peNormala(l0, r0, S) || !peNormala(l1, r1, E)) return null;
   const inv = inverseaza(R);
@@ -110,16 +115,19 @@ export function offsetSelectie(doc: Document, selectie: readonly string[], dista
     if (!c) return 'esuat';
     if (!c.inchis) {
       const curat = curataIntrareDeschisa(c);
-      if (!curat.ok) return 'esuat';
+      // O cale pe care motorul n-o primește oprește tot, ca orice contur refuzat (nimic pe jumătate, ADR 0186 §6).
+      if (!curat.ok) return 'cale';
       if (deschise === 'banda') {
         const st = offsetDeschis(c, d), dr = offsetDeschis(c, -d);
-        if (!st.ok || !dr.ok) return 'banda';
+        // O parte fără loc: calea se întoarce lângă ea însăși, deci nu are bandă; alt refuz al motorului e un eșec.
+        for (const x of [st, dr]) if (!x.ok) return x.motiv.startsWith('scula nu încape') ? 'banda' : 'esuat';
+        if (!st.ok || !dr.ok) return 'esuat';
         const banda = bandaDin(curat.contur, st.bucati, dr.bucati, d);
         if (!banda) return 'banda';
         adauga(aplicaColturi(curat.contur, d, [banda], colturi, limita));
       } else {
         const r = offsetDeschis(c, deschise === 'stanga' ? d : -d);
-        if (!r.ok) return r.motiv.startsWith('scula nu încape') ? 'nu-incape' : 'esuat';
+        if (!r.ok) return r.motiv.startsWith('scula nu încape') ? 'nu-incape-deschisa' : 'esuat';
         adauga(aplicaColturi(curat.contur, d, r.bucati, colturi, limita));
       }
       continue;

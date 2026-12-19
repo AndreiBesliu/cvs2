@@ -271,6 +271,8 @@ export const roEditare = {
   'editare.offset.motiv.nimic': 'Alege formele cărora să le faci offsetul.',
   'editare.offset.motiv.distanta': 'Distanța: un număr între 0,01 și 1000 mm.',
   'editare.offset.motiv.fara-contur': 'Formele alese n-au contur (reliefuri sau modele 3D): offsetul n-are ce decala.',
+  'editare.offset.motiv.cale': 'O cale deschisă aleasă se atinge singură, are capetele în același punct sau e prea scurtă: offsetul ei nu se poate face. Scoate-o din selecție sau repar-o (Verifică vectorii).',
+  'editare.offset.motiv.nu-incape-deschisa': 'Pe partea aleasă, calea deschisă n-are loc pentru distanța cerută (se întoarce prea aproape de ea însăși): încearcă o distanță mai mică sau cealaltă parte.',
   'editare.offset.motiv.banda': 'Banda unei căi deschise nu se poate face: calea se apropie de ea însăși mai mult decât dublul distanței. Încearcă o distanță mai mică sau o cale paralelă.',
   'editare.offset.motiv.limita': 'Limita colțurilor: un număr între 1 și 100 (de câte ori distanța).',
   'editare.offset.motiv.nu-incape': 'Spre interior, o formă e prea mică pentru distanța cerută.',

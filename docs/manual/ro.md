@@ -627,7 +627,9 @@ vine din același motor ca tăierea, exact, din linii și arce. **Colțurile:**
 
 Sensul (spre exterior / spre interior) contează doar pe formele închise. Banda nu se poate face când calea se apropie de ea
 însăși mai mult decât dublul distanței (un U îngust, de exemplu): panoul spune de ce; încearcă o distanță mai mică sau o cale
-paralelă. Curbele (cubicele) intră ca arce, la 0,001 mm, ca la tăiere.
+paralelă. Curbele (cubicele) intră ca arce, la 0,001 mm, ca la tăiere. O cale care se atinge singură (sau are capetele în
+același punct) oprește tot offsetul, și al formelor alese lângă ea: panoul o spune; scoate-o din selecție sau repar-o cu
+Verifică vectorii.
 
 Fiecare formă se decalează după interiorul ei (la o piesă cu mai multe contururi, fiecare contur separat), iar un contur care se rupe în bucăți dă mai multe forme. Formele noi sunt căi independente, cu operația lor
 implicită, alese după Aplică; originalele rămân, iar totul e un singur pas de anulare.

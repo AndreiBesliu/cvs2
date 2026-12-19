@@ -269,6 +269,8 @@ export const enEditare = {
   'editare.offset.motiv.nimic': 'Choose the shapes to offset.',
   'editare.offset.motiv.distanta': 'Distance: a number between 0.01 and 1000 mm.',
   'editare.offset.motiv.fara-contur': 'The chosen shapes have no contour (reliefs or 3D models): there is nothing to offset.',
+  'editare.offset.motiv.cale': 'An open path chosen touches itself, has its ends at the same point or is too short: its offset cannot be made. Take it out of the selection or fix it (Check vectors).',
+  'editare.offset.motiv.nu-incape-deschisa': 'On the chosen side, the open path has no room for the distance asked (it turns back too close to itself): try a smaller distance or the other side.',
   'editare.offset.motiv.banda': 'The band of an open path cannot be made: the path comes closer to itself than twice the distance. Try a smaller distance or a parallel path.',
   'editare.offset.motiv.limita': 'Corner limit: a number between 1 and 100 (times the distance).',
   'editare.offset.motiv.nu-incape': 'Inwards, a shape is too small for the distance asked.',

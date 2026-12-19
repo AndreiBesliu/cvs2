@@ -61,6 +61,12 @@ owner-ului la raport.
   dintr-o bucată și capetele ei stau pe normalele capetelor căii; altfel (un U mai îngust decât 2d, un cârlig) refuzul nou
   `banda`, cu motivul. Unirea capsulelor fiecărei laturi ar face orice bandă, dar e pătratică pe firul principal: amânată.
 - Sensul (exterior / interior) contează doar pe formele închise; pe o cale deschisă, doar mărimea distanței.
+- **Nimic pe jumătate** (ca la formele închise, ADR 0064): o cale deschisă pe care motorul n-o primește (se atinge singură, are
+  capetele în același punct, e sub rezoluție) oprește tot offsetul, cu motivul ei (`cale`: scoate-o din selecție sau repar-o),
+  și lângă alte forme. Înainte de felie, calea se sărea, numărată, iar formele închise de lângă ea se decalau; acum o cale e o
+  formă ca oricare. Pe Stânga sau Dreapta, o parte fără loc pentru distanță are motivul ei (`nu-incape-deschisa`, fără „spre
+  interior”); la Bandă, o parte fără loc dă `banda`, iar alt refuz al motorului, `esuat`. Banda primește și părțile celei de-a
+  doua încercări a motorului (|d| + 1e-4).
 - Cubicele intră ca biarce, la toleranța proiectului (0,001 mm), ca în CAM (și pe formele închise: înainte, o formă cu o
   cubică dădea „a eșuat”).
 
@@ -135,3 +141,13 @@ a calculului din worker (o excepție, termenul) are textul ei (`editare.boolean.
 probei intersecției cu rama spune ce face proba. Probele noi (`boolean.multe.test.ts`): ramele concentrice în cinci ordini, cu
 același rezultat (o formă, două găuri, aria 4 380), roșie pe codul de dinainte; două rame suprapuse, cu găurile suprapuse
 (trei găuri, aria 3 400), în trei ordini.
+
+## Implementarea (10.7↑b-2, recenzia lui 10.7↑b)
+
+Recenzia independentă (50496709032) n-a găsit nimic important; două mărunțișuri la motive, făcute aici: o cale deschisă
+nepotrivită dădea „încearcă altă distanță” (acum `cale`, cu regula „nimic pe jumătate” scrisă la §6); pe Stânga / Dreapta, o
+parte fără loc spunea „spre interior” (acum `nu-incape-deschisa`); la Bandă, orice refuz al motorului dădea `banda` (acum doar
+lipsa de loc; restul `esuat`), iar capetele unei benzi făcute din a doua încercare a motorului (|d| + 1e-4) erau refuzate de
+toleranța 1e-6·d (acum `PAS_REINCERCARE` + 1e-6). Probele întâi, roșii pe codul de dinainte (`offset-desen.deschise.test.ts`:
+calea în opt, singură și lângă un dreptunghi; V-ul îngust pe stânga, pe dreapta și ca bandă; `bandaDin` cu părțile la d + 1e-4
+și la d + 1e-3). Otrăvurile `10.7b-2`.
