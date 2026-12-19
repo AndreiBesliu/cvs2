@@ -255,6 +255,36 @@ Reparațiile recenziei lui 28.2↑-2 și 28.2↑-7 (50496711350), cu probele în
 - **Pornirea:** 116,847 → 116,858 kB (afișat 116,9: cele două condiții din `App.tsx`); cu ușa și cu Atelierul 124,2 / 125.
 - **Otrăvurile:** `test/otravuri/28.2-9.py`.
 
+## Implementarea (28.2↑-3)
+
+Bara de meniuri, în locul `meniuri` al Clasicului, cu cele șapte meniuri ale scheletului (Fișier, Editare, Vectori, Trasee,
+Mașina, Extensii, Ajutor):
+
+- **Locul în pornire, întâi (1a):** continuarea calculului traseului de pe pânză (starea „se calculează”, rezultatul,
+  refuzul, workerul căzut) a plecat din `App.tsx` în modulul la cerere al calculului (`traseuPanza`, în
+  `src/ui/actiuniExportCalcul.ts`). Pornirea: **116,858 → 116,784 kB** înaintea barei; cu bara, **116,814 kB**; cu ușa și
+  cu Atelierul **124,2 → 124,1 / 125**. Bara însăși e o bucată la cerere (`BaraMeniuri`), adusă de modulul editării doar în
+  Clasic; scheletul Clasicului, 0,19 → 0,27 kB (fereastra Mașina sub bară), cu ușa 123,9 / 125. O încercare de a scoate
+  valibot din pornire (configurarea scrisă de mână) l-a mutat doar în bucata ușii (+9,8 kB, peste plafonul ei de 8): lăsată.
+- **Conținutul meniurilor e date** (`src/app/meniuriClasic.ts`): fiecare rând e un id al registrelor (aceleași elemente ca
+  paleta: eticheta, starea, motivul, tasta), rulat prin ușa carcasei (`executa`). Un rând al unui modul nemontat (Mașina,
+  „Salvează ca rol…”, „Animează”) apare oprit, cu eticheta și motivul lui (`LIPSA`); orice alt rând lipsă nu apare. Proba
+  unitară cere fiecare id în registre și fiecare rând al modulelor în `LIPSA`, cu textele în ambele limbi.
+- **Tastatura, ca în programele de birou:** Alt + litera deschide meniul pe primul rând, F10 duce focusul pe Fișier,
+  săgețile trec între meniuri și rânduri, dreapta deschide un submeniu, stânga îl închide, Enter rulează, Escape închide și
+  întoarce focusul (pe titlu, apoi unde era). Un rând ales închide meniul, întoarce focusul și abia apoi rulează.
+- **Meniul deschis stă pe `body`:** în locul lui ar fi rămas sub bara de context (același nivel, în contextul locului). Un
+  fundal, de sub bara de meniuri până jos, prinde clicul din afară înaintea gesturilor pânzei (ele ascultă pe `window`, la
+  captură) și închide meniul; mausul trece liber între titluri.
+- **Fereastra Mașina și Imprimanta** încep sub bara de meniuri în Clasic: meniurile rămân ale aplicației în orice fereastră.
+- **Abateri, scrise:** șapte meniuri, ca scheletul (§2), nu opt, ca nota de pe canvas din 13.11: rândurile Vederii (Lipire,
+  Grilă, Cote, Toate foile, zoomul, panourile, tema) stau într-un submeniu al Editării. „Confirmările ca dialog clasic” nu
+  vin aici (aplicația n-are confirmări ale browserului de înlocuit): rămân pentru 28.2↑-6. Rândurile se citesc la
+  deschiderea meniului: o schimbare cât meniul e deschis (o mașină care se leagă) se vede la redeschidere. Manualul primește
+  capitolul Clasicului odată cu alegerea lui din Aspectul (28.2↑-4).
+- **Probele:** `test/unit/meniuriClasic.test.ts`, `test/e2e/clasic.meniuri.spec.ts` (5), `clasic.schelet.spec.ts`
+  (adus la bară). **Otrăvurile:** `test/otravuri/28.2-3.py`.
+
 ## Implementarea (28.2↑-10)
 
 Reparațiile recenziilor lui 28.2↑-9 (50510349714) și 28.2↑-8 (50510347024), cu probele întâi, roșii pe codul de dinainte:

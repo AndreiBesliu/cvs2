@@ -1,0 +1,101 @@
+/*
+ * Bara de meniuri a Clasicului (ADR 0254 §2, felia 28.2↑-3), în locul `meniuri`: titlurile au mărimea numelor scheletului
+ * (același padding), deci venirea barei nu mută nimic. Numele scheletului se ascund când bara e acolo. Meniurile deschise
+ * stau fixe pe ecran (locul taie ce iese din el), cu rândurile meniului de clic dreapta.
+ */
+:root .aplicatie[data-aranjament='clasic'] .loc-clasic:has(> .bara-meniuri) > .titlu-loc {
+  display: none;
+}
+
+.bara-meniuri {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+
+.bara-meniuri > [role='menuitem'] {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 var(--sp-2);
+  font: inherit;
+  white-space: nowrap;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.bara-meniuri > [role='menuitem']:hover,
+.bara-meniuri > [role='menuitem']:focus-visible,
+.bara-meniuri > [aria-expanded='true'] {
+  background: var(--s-ales);
+  outline: none;
+}
+
+.meniu-clasic {
+  position: fixed;
+  z-index: 30;
+  box-sizing: border-box;
+  min-width: 14rem;
+  max-width: 24rem;
+  max-height: calc(100dvh - 8px);
+  overflow-y: auto;
+  padding: var(--sp-1);
+  font-size: var(--fs-2);
+  color: var(--t);
+  background: var(--s-panou);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-1);
+  box-shadow: var(--umbra-1);
+}
+
+.meniu-clasic > [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 30px;
+  padding: 4px var(--sp-2);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--r-1);
+  cursor: pointer;
+}
+
+.meniu-clasic > [role='menuitem']:hover,
+.meniu-clasic > [role='menuitem']:focus-visible,
+.meniu-clasic > [aria-expanded='true'] {
+  background: var(--s-ales);
+  outline: none;
+  box-shadow: inset 2px 0 0 var(--a);
+}
+
+.meniu-clasic > [aria-disabled='true'] {
+  color: var(--t-slab);
+  cursor: default;
+}
+
+.meniu-clasic .meniu-motiv {
+  max-width: 12rem;
+  font-size: var(--fs-1);
+  text-align: right;
+  color: var(--t-slab);
+}
+
+.meniu-clasic kbd {
+  font: inherit;
+  font-size: var(--fs-1);
+  color: var(--t-slab);
+}
+
+/* Cât un meniu e deschis: fundalul prinde clicul din afară (îl închide), iar titlurile rămân deasupra lui (mausul trece între ele). */
+.meniu-fundal {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 29;
+}

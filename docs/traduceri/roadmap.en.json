@@ -445,6 +445,10 @@
       "ro": "Proiectele în cont: callable-ul `proiecte`",
       "en": "Projects in the account: the `proiecte` callable"
     },
+    "0c1ba78110ea3dc9": {
+      "ro": "Clasicul: bara de meniuri",
+      "en": "Classic: the menu bar"
+    },
     "0c249186cf38af52": {
       "ro": "Ventilatorul cu carcasă în atelier",
       "en": "The ducted fan in the workshop"
@@ -1552,6 +1556,10 @@
     "2d0957646baf51e0": {
       "ro": "Banda dopului în V în grupul ei, cu desenul semifabricatului",
       "en": "The V plug's band in its own group, with the blank drawing"
+    },
+    "2d2910f87e093baf": {
+      "ro": "**Clasicul: bara de meniuri** (ADR 0254 §2). Șapte meniuri (Fișier, Editare, Vectori, Trasee, Mașina, Extensii, Ajutor), rândurile din registre, cu starea, motivul și tasta lor; rândurile Mașinii oprite, cu motivul, cât fereastra n-a fost deschisă; Alt + litera, F10, săgețile, submeniurile, Escape; meniul pe `body`, fundalul care îl închide la clic în afară; fereastra Mașina sub bară. **Locul în pornire, întâi:** calculul traseului de pe pânză dus la cerere; pornirea 116,858 → 116,814 kB (cu ușa și cu Atelierul 124,2 → 124,1 / 125). **Proba întâi:** `meniuriClasic.test.ts`, `clasic.meniuri.spec.ts`. **Otrăvurile:** 28.2-3.",
+      "en": "**Classic: the menu bar** (ADR 0254 §2). Seven menus (File, Edit, Vectors, Toolpaths, Machine, Extensions, Help), rows from the registries with their state, reason and key; the Machine rows disabled, with the reason, until the window has been opened; Alt + letter, F10, arrows, submenus, Escape; the menu on `body`, a backdrop that closes it on an outside click; the Machine window below the bar. **Room in startup first:** the on-canvas toolpath calculation moved on demand; startup 116.858 → 116.814 kB (with the door and Atelier 124.2 → 124.1 / 125). **Probe first:** `meniuriClasic.test.ts`, `clasic.meniuri.spec.ts`. **Poisons:** 28.2-3."
     },
     "2d37f6bd0ac31c15": {
       "ro": "Booleanul formelor",

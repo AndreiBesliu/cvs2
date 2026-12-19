@@ -22873,6 +22873,17 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
+pornire: cu ușa și cu Atelierul e acum 124,2 / 125 kB. Bara de meniuri trebuie să-și facă întâi loc (o bucată mutată la
+cerere), cum scrie ADR 0254, 1a. Spune în raport cifra de dinainte și de după.”
+
+**Started:** 19.12, 15:40.
+
+**Completed:** 19.12. Calculul traseului de pe pânză dus la cerere (pornirea 116,858 → 116,784 kB), apoi bara de meniuri a
+Clasicului (bucată la cerere): rândurile din registre, rândurile Mașinii oprite cu motivul lor, tastatura, meniul pe `body`,
+fereastra Mașina sub bară. Pornirea cu bara 116,814 kB (cu ușa și cu Atelierul 124,1 / 125). Otrăvurile 28.2-3.
 ## 2026-12-19 — Felia 28.2↑-10: Clasicul, reparațiile recenziilor lui 28.2↑-9 și -8 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și -9 (`a6faaa2f`): „cu prioritate, înaintea lui 28.2↑-3 […] Recenziile
