@@ -85,6 +85,23 @@ test('regula 3: error:N în flux → hold și suspendat; ce era în zbor primeș
   assert.equal(emu.pozitie.x, 0);
 });
 
+test('regula 7: în pauză, cât o linie a programului încă așteaptă răspunsul, comanda omului se refuză; cu drumul gol intră în coadă', async () => {
+  // Ca în proba de deasupra: după error:N, liniile plecate înaintea lui încă așteaptă răspunsul (28.9↑d-3, `refuzManual`).
+  const linii = Array.from({ length: 200 }, (_, k) => (k === 10 ? 'G1 Q5' : `G1 X${k % 2 ? 0 : 1} F300`));
+  const emu = new EmulatorGrbl();
+  const s0 = incarcat(await program(`${ANTET}${linii.join('\n')}\n`));
+  const r1 = ruleaza(emu, s0, { evenimente: START, pana: (s) => s.faza === 'suspendat' && s.inZbor.length > 0, timpMaxim: 60_000 });
+  assert.equal(r1.stare.faza, 'suspendat');
+  assert.ok(r1.stare.inZbor.some((x) => x.sursa.tip === 'program'), 'o linie a programului în zbor');
+  const p1 = pas(r1.stare, { tip: 'manual', id: 'x', text: '$G' });
+  assert.deepEqual(p1.actiuni.find((a) => a.tip === 'refuz'), { tip: 'refuz', eveniment: 'manual', cod: 'manual-in-flux' });
+  assert.equal(p1.stare.coada.length, 0);
+  // În Hold, liniile din bufferul controlerului primesc răspuns abia la reluare: aceeași pauză, cu drumul gol, primește comanda.
+  const p2 = pas({ ...r1.stare, inZbor: [] }, { tip: 'manual', id: 'x', text: '$G' });
+  assert.equal(p2.actiuni.find((a) => a.tip === 'refuz'), undefined);
+  assert.deepEqual(p2.stare.coada.map((c) => c.text), ['$G']);
+});
+
 test('regula 3: eroarea pe ultima linie, cu linii încă în buffer: suspendat; reluarea duce la terminat', async () => {
   const text = `${ANTET}${Array.from({ length: 8 }, (_, k) => `G1 X${k % 2 ? 0 : 1} F300`).join('\n')}\nG1 Q5\n`;
   const emu = new EmulatorGrbl();
@@ -181,6 +198,18 @@ test('regula 7: o citire după o mișcare manuală așteaptă Idle-ul proaspăt 
   assert.ok(rasp[1]?.date.includes('[G54:0.000,0.000,0.000]') && rasp[1]?.date.length === 11, JSON.stringify(rasp[1]?.date));
   assert.deepEqual(rasp[2]?.date, ['[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]']);
   assert.equal(emu.pozitie.x, 20);
+});
+
+test('regula 7: comenzile omului pleacă una câte una: a doua așteaptă răspunsul primei, și când nu e o citire', () => {
+  const scrise = (a: readonly Actiune[]): string[] => a.flatMap((x) => (x.tip === 'scrie' ? [String.fromCharCode(...x.octeti)] : []));
+  const a = pas(fluxNou(), { tip: 'manual', id: 'unu', text: 'G0 X1' });
+  assert.deepEqual(scrise(a.actiuni), ['G0 X1\n']);
+  const b = pas(a.stare, { tip: 'manual', id: 'doi', text: 'G0 X2' });
+  assert.deepEqual(scrise(b.actiuni), [], 'a doua a plecat cât prima n-avea răspuns');
+  assert.deepEqual(b.stare.coada.map((c) => c.id), ['doi']);
+  const c = pas(b.stare, { tip: 'primit', linie: 'ok' });
+  assert.deepEqual(scrise(c.actiuni), ['G0 X2\n']);
+  assert.deepEqual(c.stare.coada, []);
 });
 
 test('comenzile manuale: refuzate în flux, cu caractere de timp real, prea lungi sau goale; startul fără program; continuă în afara barierei', async () => {

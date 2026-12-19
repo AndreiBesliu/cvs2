@@ -234,3 +234,57 @@ test('19.1↑m-4: o treaptă exact la „sus”, lângă una mai înaltă, răm�
   assert.ok(Math.abs(b.x0 - 2.05) < 1e-3 && Math.abs(b.x1 - (3.95 + 0.1 * 2 / 3)) < 1e-3, JSON.stringify(b));
   assert.ok(Math.abs(b.y0) < 1e-9 && Math.abs(b.y1 - 3.2) < 1e-9, JSON.stringify(b));
 });
+
+// 19.1↑m-5 (recenzia 50480956926): toleranța zecimală și colțurile de pe marginea grilei.
+test('19.1↑m-5: bagheta cu toleranța 0,1 între platourile de 1,0 și 1,1 le ia pe amândouă (înălțimile sunt float32)', () => {
+  assert.ok(Math.abs(Math.fround(1.1) - 1) > 0.1); // în float32, diferența trece puțin de 0,1: altfel cazul nu probează nimic
+  const z = grila(64, 32, C, (x) => (x < 3.2 ? 1 : 1.1));
+  const r = conturRelief(z, 64, 32, C, { fel: 'bagheta', i: 5, j: 5, toleranta: 0.1 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 64 * 32);
+});
+
+/** Un vârf al conturului lângă punctul (x, y), la cel mult 1e-3 mm. */
+function areVarf(r: { contururi: readonly Contur[] }, x: number, y: number): boolean {
+  return r.contururi.some((k) => puncte(k).some((p) => Math.abs(p.x - x) < 1e-3 && Math.abs(p.y - y) < 1e-3));
+}
+
+test('19.1↑m-5: o celulă cu câmpul chiar pragul își închide conturul pe marginea grilei, cu colțul întreg', () => {
+  // Treapta de 3 dintre treptele de 5 și 0 (ca mai sus): colțurile ei de pe marginea grilei, (2,05; 0) și (2,05; 3,2), sunt
+  // vârfuri ale conturului, nu teșite (spre marginea grilei, marginea e chiar marginea, oricât de mic e câmpul celulei).
+  const z = grila(64, 32, C, (x) => (x < 2 ? 5 : x < 4 ? 3 : 0));
+  const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 1, sus: 3 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.ok(areVarf(r, 2.05, 0) && areVarf(r, 2.05, 3.2), JSON.stringify(cutie(r)));
+  // Bagheta cu toleranța 0 pe platoul de 5: colțurile dinspre partea joasă, (3,15; 0) și (3,15; 3,2).
+  const z2 = grila(64, 32, C, jumatati);
+  const b = conturRelief(z2, 64, 32, C, { fel: 'bagheta', i: 5, j: 5, toleranta: 0 });
+  assert.ok(b.ok, JSON.stringify(b));
+  assert.ok(areVarf(b, 3.15, 0) && areVarf(b, 3.15, 3.2), JSON.stringify(cutie(b)));
+});
+
+test('19.1↑m-5: un rând exact la „sus”, lipit de marginea grilei și sub o zonă mai înaltă, dă banda de la margine la centrul lui', () => {
+  // Rândul de jos (y < 0,1) la 3 mm, restul la 5. „De la 1, Până la 3” ia rândul de jos: marginea grilei închide conturul
+  // pe ea (y = 0), iar spre zona mai înaltă, rampa dintre centre trece de 3 chiar în centrul rândului (y = 0,05).
+  const z = grila(64, 32, C, (_x, y) => (y < 0.1 ? 3 : 5));
+  const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 1, sus: 3 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 64);
+  const b = cutie(r);
+  assert.ok(Math.abs(b.y0) < 1e-3 && Math.abs(b.y1 - 0.05) < 1e-3, JSON.stringify(b));
+  assert.ok(Math.abs(b.x0) < 1e-6 && Math.abs(b.x1 - 6.4) < 1e-6, JSON.stringify(b));
+});
+
+test('19.1↑m-5: o celulă cu 0,6 µm peste „jos” rămâne afară, și în contur, nu doar la numărat', () => {
+  // Jumătatea stângă la 1,0000006 (float32), dreapta la 2. „De la 1” cere z ≥ 1 + PRAG (1 µm): stânga e afară, deși
+  // câmpul ei (0,6 µm) trece de pragul conturului (PRAG / 2); celulele din afară se coboară la cel mult 0, deci conturul
+  // ia doar dreapta, de la marginea zonei până la marginea grilei. Între centrele 3,15 și 3,25 (pasul de 0,1 mm), câmpul
+  // urcă de la 0 (celula din afară, coborâtă) la 1 (z − jos al celei din zonă), iar conturul se caută la PRAG / 2: marginea
+  // cade la o fracțiune de 5·10⁻⁷ din pas, practic pe centrul celulei din afară, x0 ≈ 3,15 + 5·10⁻⁸ mm.
+  const z = grila(64, 32, C, (x) => (x < 3.2 ? Math.fround(1.0000006) : 2));
+  const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 1, sus: null });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 32 * 32);
+  const b = cutie(r);
+  assert.ok(Math.abs(b.x0 - 3.15) < 1e-4 && Math.abs(b.x1 - 6.4) < 1e-6, JSON.stringify(b));
+});

@@ -22772,6 +22772,22 @@ răspunsurile 2a și 3a.
 - **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5); `import.spec.ts` știe primul rând nou al meniului.
 - **Otrăvurile:** `28.2-1.py`, 18 / 18 (L04 și T03 prinse după probe mai tari; P06 și T05, practic echivalente, scoase).
 
+## 2026-12-19 — Linia exportului: 28.9↑d-2, citirea setărilor pe loc sau deloc (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (19.12, ~11:00): owner-ul a ridicat pauza („Poti sa repornesti totul”); recenzia
+independentă a lui 28.9↑d (49858487503) a găsit `$$` pus în coadă fără raport sau pe un Idle neproaspăt (o alarmă ținea apoi
+`$X`-ul deblocării în spatele lui) și `error:N` la `$$` pus pe seama controlerului; „Fă-le ca 28.9↑d-2: proba întâi […]”.
+**Started:** 19.12, 11:05.
+
+- Probele întâi, în `test/unit/masina.citire.test.ts`, văzute căzând: pe codul vechi, după `$$` fără raport și o alarmă, `$X` nu
+  mai pleca.
+- `src/machine/flux.ts`: regula 7 a capului cozii scoasă în `pleacaInCap` și `pleacaAcum` (aceeași, folosită de coadă și de
+  sesiune). `src/machine/sesiune.ts`: citirea refuzată pe loc când n-ar pleca (jurnalul spune `faza`); `#S` e comanda `$$` la
+  locul unui `error:N`. `src/app/masinaExtensii.ts`: `ocupat` și fără raport, pe un Idle neproaspăt, cu o comandă în zbor.
+- Textul `ocupat` și manualul (ro, en); ADR 0295, fișa, nota liniei, registrul otrăvurilor; U05–U07 din `28.9d.py` mutate.
+
+**Completed:** 19.12, 11:19; otrăvurile 7 / 7 (D04 prinsă după o probă nouă; U01–U11 din `28.9d.py`, 11 / 11, din nou); porțile în CI.
+
 ## 2026-12-19 — Felia 28.2↑-2: Clasicul, acțiunile editării în registru (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după ridicarea pauzei („Poti sa repornesti totul”, owner-ul, 19.12): „Pornește 28.2↑-2 (cele
@@ -22813,6 +22829,23 @@ răspunsurile 2a și 3a.
   `boolean.spec.ts:94` (dreptunghiul minus două cercuri) a căzut în completul lui `bebe7b17`; acum cere cel puțin două
   („Alege cel puțin două forme închise.”), ca butoanele.
 
+## 2026-12-19 — Linia 3D: toleranța zecimală a baghetei și marginea grilei (19.1↑m-5) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 50480956926 a lui 19.1↑m-4 a găsit
+toleranța 0,1 care nu lega platourile de 1,0 și 1,1 (înălțimile sunt float32) și conturul închis în centrul unei celule de
+pe marginea grilei, cu marja chiar PRAG.
+
+**Completed.** Marja baghetei cu jumătate de ulp float32, pragul conturului PRAG / 2 cu celulele din afară coborâte la cel
+mult 0, `DEPARTE` scos (ADR 0328, „Implementarea (19.1↑m-5)”). Probele întâi (3); otrăvurile `19.1m-5.py` 5 / 5, ancorele
+din `19.1m-4.py` și `19.1m-1.py` mutate.
+
+## 2026-12-19 — Linia 3D: mărunțișurile recenziei lui 19.1↑m-5 (19.1↑m-6) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Recenzia 50491766823 a lui 19.1↑m-5: nimic important, trei mărunțișuri.
+
+**Completed.** Termenul marjei numit corect (1–2 ulp, în cod, în ADR și în fișă), proba poziției conturului strânsă (x ≈
+3,15), comentariul rămas fără cod mutat în câmpul intervalului. Conturul, neschimbat.
+
 ## 2026-12-19 — Felia 28.2↑-8: Clasicul, reparațiile recenziei clipboardului (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui `835305b8`: „Recenzia lui 28.2↑-0/-1 (50480765186, 2,11 $; în `main`) a
@@ -22841,6 +22874,17 @@ cerere), cum scrie ADR 0254, 1a. Spune în raport cifra de dinainte și de după
 **Completed:** 19.12. Calculul traseului de pe pânză dus la cerere (pornirea 116,858 → 116,784 kB), apoi bara de meniuri a
 Clasicului (bucată la cerere): rândurile din registre, rândurile Mașinii oprite cu motivul lor, tastatura, meniul pe `body`,
 fereastra Mașina sub bară. Pornirea cu bara 116,814 kB (cu ușa și cu Atelierul 124,1 / 125). Otrăvurile 28.2-3.
+## 2026-12-19 — Felia 28.2↑-10: Clasicul, reparațiile recenziilor lui 28.2↑-9 și -8 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și -9 (`a6faaa2f`): „cu prioritate, înaintea lui 28.2↑-3 […] Recenziile
+lor au găsit câte un lucru important; fă-le ca 28.2↑-10, un commit, cu porțile verzi. Dacă ai deja ceva din -3 pe ramură,
+lasă-l deoparte și pune -10 direct peste `main`.”
+
+**Started:** 19.12, 16:45.
+
+**Completed:** 19.12. Modul urechilor deschis din export lasă să treacă doar Lipire, Grilă și uneltele (scutirea, doar a
+ferestrei exportului); pașii utilizării țin și acțiunea care aruncă, în ordinea cererii. Probele, roșii pe codul de dinainte.
+Otrăvurile 28.2-10. Pornirea 116,858 → 116,920 kB (cu ușa și cu Atelierul 124,2 / 125).
 
 ## 2026-12-19 — Felia 28.2↑-9: Clasicul, reparațiile recenziei lui 28.2↑-2 și -7 (Model: Claude Opus 5.5)
 
@@ -22854,3 +22898,19 @@ ea.” (Numele 28.2↑-7b nu trece de forma id-urilor: felia e 28.2↑-9.)
 exportului ascunsă de mod); proba lui Oprește vede oprirea; rândurile Mașinii nu mai trec prin Proiectare; „136 de uși” în
 ADR. Probele, roșii pe codul de dinainte. Otrăvurile 28.2-9. Pornirea 116,847 → 116,858 kB (cu ușa și cu Atelierul 124,2 / 125).
 
+
+## 2026-12-19 — Linia exportului: 28.9↑d-3, citirea cerută în lucrare, cu motivul fluxului (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (19.12, ~16:12): 28.9↑d-2 e în `main` (`2da8e2ec`); recenzia lui (50496706808) n-a găsit
+nimic important, doar un mărunțiș: o citire cerută într-o lucrare intra în jurnal doar ca refuzul general (`faza`), fără „> $$”
+și motivul fluxului (`manual-in-flux`); „Dacă vrei, fă-l ca 28.9↑d-3, mic […] Proba întâi; un commit raportat, cu porțile verzi.”
+**Started:** 19.12, 16:13.
+
+- Proba întâi, în `test/unit/masina.citire.test.ts` (jurnalul citirii din lucrare), văzută căzând pe codul de azi.
+- `src/machine/flux.ts`: regula după care fluxul nu primește o comandă a omului, scoasă în `refuzManual` (evenimentul `manual` o
+  folosește). `src/machine/sesiune.ts`: refuzul general doar când fluxul ar primi citirea, dar n-ar pleca pe loc; altfel trece
+  prin flux, ca orice comandă a omului.
+- Otrava E02 (pauza cu o linie a programului în drum) a scăpat: regula n-avea probă. Proba nouă în `test/unit/sender.flux.test.ts`.
+- ADR 0295, indexul, fișa, nota liniei, registrul otrăvurilor; ancora lui D01 din `28.9d-2.py`, mutată.
+
+**Completed:** 19.12, 16:25; otrăvurile 4 / 4 (E02 după proba nouă), plus D01 din `28.9d-2.py`, din nou; porțile în CI.

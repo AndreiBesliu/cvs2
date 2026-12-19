@@ -285,6 +285,10 @@
       "ro": "Harta importurilor și o publicare care aduce doar ce s-a schimbat",
       "en": "The import map and a publish that fetches only what changed"
     },
+    "07bdba861ae5af0b": {
+      "ro": "**Toleranța zecimală a baghetei și marginea grilei** (ADR 0328, „Implementarea (19.1↑m-5)”; recenzia 50480956926). Marja baghetei cu 1–2 ulp float32 ale înălțimilor (toleranța 0,1 leagă platourile de 1,0 și 1,1), conturul căutat la jumătatea pragului cu celulele din afară coborâte la cel mult 0 (marginea grilei închide conturul pe ea, oricât de mică ar fi marja celulei). Probele întâi; otrăvurile `19.1m-5.py`.",
+      "en": "**The wand's decimal tolerance and the grid edge** (ADR 0328, “Implementation (19.1↑m-5)”; review 50480956926). The wand's margin gets 1–2 float32 ulp of the heights (a 0.1 tolerance joins the 1.0 and 1.1 plateaus), the contour is traced at half the threshold with outside cells lowered to at most 0 (the grid edge closes the contour on it, however small the cell's margin). Tests first; poisons `19.1m-5.py`."
+    },
     "07db2cad19579594": {
       "ro": "Rândul unei operații în lista ferestrei exportului: numele, apoi locul",
       "en": "An operation's row in the export window's list: the name, then the place"
@@ -508,6 +512,10 @@
     "0dfb00d26cad0451": {
       "ro": "Construcția ca fișier",
       "en": "A build as a file"
+    },
+    "0e179113c17eabd1": {
+      "ro": "**Offsetul căilor deschise și colțurile ascuțite în desen** (ADR 0186, partea B; pornită la reluarea după pauză: „Pornește 10.7↑b […] cum ai propus”, prin sesiunea principală). În panoul Offset, rândul nou „Căile deschise”: **Bandă** (implicit: conturul închis din jurul căii, cu capetele rotunde), **Stânga** și **Dreapta** (o cale paralelă, deschisă, prin `offsetDeschis`). Colțurile au și **Ascuțite**: ca originalul, cu limita aleasă (1–100 de distanțe, implicit 4), iar peste ea vârful se taie drept la limită ori distanța; cele trei feluri merg și pe căile deschise. Cubicele intră ca biarce, ca în CAM (și pe formele închise). Banda unei căi care se apropie de ea însăși sub dublul distanței e refuzată cu motiv (`banda`). Oracolul independent `test/oracles/offsetDesen.ts` (banda pe o rețea, după distanța la cale; calea paralelă la distanță și pe partea cerută), pe 90 de căi din sămânță. Documentul și programul neschimbate; pornirea +0, totalul +1,9 kB (1 202,1 / 1 400). Otrăvurile 10.7b 15 / 15 (E02, formularul salvat înaintea feliei, a scăpat întâi, prinsă de o probă nouă). Porțile: vezi raportul.",
+      "en": "**The offset of open paths and sharp corners in drawing** (ADR 0186, part B; started on the resume after the pause: „Start 10.7↑b […] as you proposed”, through the main session). In the Offset panel, the new row „Open paths”: **Band** (the default: the closed contour around the path, with round ends), **Left** and **Right** (a parallel, open path, through `offsetDeschis`). The corners also have **Sharp**: like the original, with the chosen limit (1–100 distances, 4 by default), and past it the point is cut straight at the limit times the distance; all three kinds also work on open paths. Cubics go in as biarcs, as in CAM (on closed shapes too). The band of a path that comes closer to itself than twice the distance is refused with a reason (`banda`). The independent oracle `test/oracles/offsetDesen.ts` (the band on a grid, by the distance to the path; the parallel path at the distance and on the side asked), on 90 seeded paths. The document and the program unchanged; startup +0, total +1.9 kB (1 202.1 / 1 400). Poisons 10.7b 15 / 15 (E02, the form saved before the slice, escaped at first, caught by a new test). The gates: see the report."
     },
     "0e1ddcc15e4b9024": {
       "ro": "Lungimea laturii și a conturului",
@@ -1609,6 +1617,10 @@
       "ro": "Importul WMF, adus din etapa 26",
       "en": "WMF import, brought forward from stage 26"
     },
+    "2ef24b63ff9b9f61": {
+      "ro": "Mărunțișurile recenziei lui 19.1↑m-5",
+      "en": "The small findings of the 19.1↑m-5 review"
+    },
     "2f00fa55820df721": {
       "ro": "„Leagă capetele căilor” la importul SVG și PDF",
       "en": "“Join the path ends” on SVG and PDF import"
@@ -1697,6 +1709,10 @@
       "ro": "Ancora și tastele transformării, aduse din etapa 6",
       "en": "The transform anchor and keys, brought forward from stage 6"
     },
+    "317c70d0d36f282c": {
+      "ro": "**Clasicul: reparațiile recenziilor lui 28.2↑-9 și -8** (ADR 0254 §2; recenziile 50510349714 și 50510347024). În modul urechilor și al încrucișărilor, deschis din export, trec doar Lipire, Grilă și uneltele: foaia nouă, ștergerea foii, alegerea din listă, Grupează, booleanul, tăierea și alinierea rămân refuzate (altfel locurile urechilor rămâneau pe noduri care nu mai sunt, iar piesa ieșea fără urechi); scutirea, doar a ferestrei exportului. Pașii dinaintea unei erori țin și acțiunea care aruncă, în ordinea cererii. Pornirea 116,858 → 116,920 kB (cu ușa și cu Atelierul 124,2 / 125). **Proba întâi:** `urechi-alese.spec.ts` (+1), `utilizare.inregistrator.test.ts` (+1). **Otrăvurile:** 28.2-10.",
+      "en": "**Classic: the review fixes for 28.2↑-9 and -8** (ADR 0254 §2; reviews 50510349714 and 50510347024). In the tabs and crossings modes opened from the export, only Snap, Grid and the tools pass: a new sheet, deleting a sheet, picking from the list, Group, boolean, cutting and alignment stay refused (otherwise the chosen tab places stayed on nodes that no longer exist, and the part came out without tabs); the exemption is only for the export window. The steps before an error keep an action that throws, in request order. Startup 116.858 → 116.920 kB (with the door and Atelier 124.2 / 125). **Probe first:** `urechi-alese.spec.ts` (+1), `utilizare.inregistrator.test.ts` (+1). **Poisons:** 28.2-10."
+    },
     "318f31a18f8357ed": {
       "ro": "Zoomul pe planșă, Lipire și Grilă cu nume, gesturile cu două degete",
       "en": "Zoom on the sheet, Snap and Grid with names, two-finger gestures"
@@ -1724,6 +1740,10 @@
     "31e8437a07214970": {
       "ro": "**„Strat din formă”: relieful ales și vectorii aleși alături dau un strat nou, în workerul reliefului** (ADR 0325 §1, la „pornește 19.1↑b” al owner-ului; ramura `wip/19.1-relief2`). În panou, secțiunea **Strat din formă** (profilul, înălțimea sau unghiul, raza, startul, limita, scara, modul; „Fă stratul”), cu ținta din selecție (`tintaStratForma`: un singur relief, vectorii închiși și deschiși ai acelorași instanțe). Distanța e cea de pe foaie: contururile intră în grilă prin G = s · M⁻¹ · W (`contururiPeGrila`), o matrice neuniformă se refuză. Cererea nouă `din-forma` a workerului; stratul vizibil, deasupra, prin `document.forma` cu instanța dată (`instantaEditata`), un pas de anulare. **Proba:** `relief.forma.strat.test.ts` (16: oracolul pe hârtie pe relief drept, rotit și oglindit, mărit, cu toate profilurile; refuzurile; ținta; **cupola din cerc tăiată, judecată de oracolul 3D**), `relief.straturi.actiune.test.ts` (ținta dată), `relief.forma.spec.ts` (e2e: harta din browser = harta din Node, vârful 5 + 6 = 11 mm, anularea). **Otrăvurile:** `19.1b.py`, 18 / 18, martorul a scăpat. **Mărimea:** pornirea +0, totalul +4,4 kB (972,4 / 1 200).",
       "en": "**“Layer from shape”: the chosen relief and the vectors chosen alongside it give a new layer, in the relief worker** (ADR 0325 §1, at the owner's “pornește 19.1↑b”; branch `wip/19.1-relief2`). In the panel, the **Layer from shape** section (profile, height or angle, radius, start, limit, scale, mode; “Make the layer”), with the target from the selection (`tintaStratForma`: a single relief, the closed and open vectors of the same instances). The distance is the one on the sheet: the contours enter the grid through G = s · M⁻¹ · W (`contururiPeGrila`); a non-uniform matrix is refused. The new `din-forma` request of the worker; the layer visible, on top, through `document.forma` with the given instance (`instantaEditata`), one undo step. **Probe:** `relief.forma.strat.test.ts` (16: the oracle on paper on a straight, rotated and mirrored, enlarged relief, with all profiles; the refusals; the target; **the dome from a circle cut, judged by the 3D oracle**), `relief.straturi.actiune.test.ts` (the given target), `relief.forma.spec.ts` (e2e: the map from the browser = the map from Node, the top 5 + 6 = 11 mm, undo). **Poisons:** `19.1b.py`, 18 / 18, the control escaped. **Size:** startup +0, total +4.4 kB (972.4 / 1,200)."
+    },
+    "31f91e8cb470aa65": {
+      "ro": "Booleanul: găurile comune la unire",
+      "en": "The boolean: common holes when uniting"
     },
     "31fa56aff4c6b883": {
       "ro": "Consumatorii citesc blocurile pe loc",
@@ -1836,6 +1856,10 @@
     "34910aae1c389f5b": {
       "ro": "Profilurile parametrice în „Frezele mele” și în catalog",
       "en": "The parametric profiles in “My bits” and in the catalog"
+    },
+    "34a3589f20b7ca8f": {
+      "ro": "**Offsetul căilor deschise: motivele numesc cauza** (recenzia lui 10.7↑b, 50496709032, prin sesiunea principală: nimic important, două mărunțișuri). O cale deschisă nepotrivită (se atinge singură, capetele în același punct) are motivul `cale`, nu „încearcă altă distanță”; regula „nimic pe jumătate” (o asemenea cale oprește și formele alese lângă ea) e scrisă în ADR 0186 §6. Pe Stânga / Dreapta, o parte fără loc are `nu-incape-deschisa`, nu „spre interior”; la Bandă, doar lipsa de loc dă `banda`, alt refuz al motorului `esuat`; banda primește părțile celei de-a doua încercări a motorului (distanța + 1e-4). Probele întâi, roșii pe codul de dinainte. Otrăvurile 10.7b-2 5 / 5. Documentul, programul și mărimea neschimbate.",
+      "en": "**Offset of open paths: the refusals name the cause** (review of 10.7↑b, 50496709032, via the main session: nothing important, two minor findings). An unsuitable open path (it touches itself, its ends at the same point) gets the reason `cale`, not “try another distance”; the “nothing half-done” rule (such a path also stops the shapes chosen next to it) is written in ADR 0186 §6. On Left / Right, a side with no room gets `nu-incape-deschisa`, not “inward”; in Band, only the lack of room gives `banda`, any other engine refusal `esuat`; the band accepts the pieces from the engine's second attempt (distance + 1e-4). Tests first, red on the code before. Poisons 10.7b-2 5 / 5. The document, the program and the size are unchanged."
     },
     "34ad38b3a468f121": {
       "ro": "Panourile pe foi",
@@ -2012,6 +2036,10 @@
     "38c8909fc449cf92": {
       "ro": "când tipărești ventilatorul",
       "en": "when you print the fan"
+    },
+    "38cf1cd112e7ac9c": {
+      "ro": "Toleranța zecimală a baghetei și marginea grilei",
+      "en": "The wand's decimal tolerance and the grid edge"
     },
     "392c42cd60f3a472": {
       "ro": "**Clasicul: reparațiile recenziei lui 28.2↑-2 și -7** (ADR 0254 §2, recenzia 50496711350). În modul urechilor și al încrucișărilor, deschis din export, butoanele barei editării merg din nou (erau refuzate pe tăcute cât fereastra exportului stătea ascunsă); Oprește din paletă, probat pe mașina simulată; rândurile Mașinii nu mai trec prin Proiectare; ușile manualului din ADR, 136. **Proba întâi:** `urechi-alese.spec.ts` (+1), `actiuniModule.spec.ts` (o probă întărită). **Otrăvurile:** 28.2-9.",
@@ -2653,6 +2681,10 @@
       "ro": "Urechea conturului feliei, cel puțin Ø + 2",
       "en": "The slice outline tab, at least Ø + 2"
     },
+    "4cbc840005cdd1f5": {
+      "ro": "**Citirea setărilor, pe loc sau deloc** (fără mașină; reparațiile recenziei lui 28.9↑d, ADR 0295, „Reparațiile recenziei”; la cererea sesiunii principale, după ce owner-ul a ridicat pauza). Fără raport încă sau pe un Idle neproaspăt, `$$` intra în coadă, iar o alarmă venită apoi ținea `$X`-ul deblocării în spatele lui. Acum butonul e oprit până la un Idle proaspăt, fără nimic în drum, iar sesiunea refuză singură o citire care n-ar pleca pe loc (`pleacaAcum`, regula 7 a cozii scoasă într-o funcție comună); un `error:N` la `$$` e al comenzii. Probele întâi, roșii pe codul vechi (Deblochează după `$$` fără raport și o alarmă); manualul în ambele limbi; otrăvurile 7 / 7 (D04 prinsă după o probă nouă; U01–U11 din `28.9d.py`, 11 / 11, din nou). Pornirea, aceiași octeți; totalul 1 200,5 / 1 400 kB.",
+      "en": "**Reading the settings, at once or not at all** (no machine; the fixes from the review of 28.9↑d, ADR 0295, “The review fixes”; at the main session’s request, after the owner lifted the pause). With no report yet or on an Idle that was no longer fresh, `$$` went into the queue, and an alarm arriving next held the unlock’s `$X` behind it. Now the button stays off until a fresh Idle with nothing on the way, and the session itself refuses a read that would not leave at once (`pleacaAcum`, the queue’s rule 7 moved into a shared function); an `error:N` on `$$` belongs to that command. Probes first, red on the old code (Unlock after `$$` with no report and an alarm); the manual in both languages; poisons 7 / 7 (D04 caught after a new probe; U01–U11 from `28.9d.py`, 11 / 11, again). Startup, the same bytes; total 1 200.5 / 1 400 kB."
+    },
     "4cbe3ab40582674d": {
       "ro": "Ordinea de mână a operațiilor",
       "en": "Manual order of the operations"
@@ -2964,6 +2996,10 @@
     "56508803d1b651ac": {
       "ro": "Pe test, în Easy 3Draw, partea 3D: fiecare piesă are un desen mic pe buton, înaintea numelui; treci prin Cărămizi, Legături și Roți și caută „roata”: piesele se recunosc după desen, în tema luminoasă și în cea întunecată, iar pe telefon butoanele încap",
       "en": "On test, in Easy 3Draw, the 3D part: every piece has a small drawing on its button, before the name; go through Bricks, Joints and Wheels and search for “roata” (wheel): the pieces are recognisable by their drawings, in the light theme and in the dark one, and on a phone the buttons fit"
+    },
+    "56774e7da3a9c0aa": {
+      "ro": "**Booleanul: găurile comune la unire** (recenzia lui 10.7↑a, 50480758100, prin sesiunea principală). Garda „două găuri care se ating = `complicat`” refuza și când o gaură stătea întreagă în cealaltă (două rame concentrice legate de o punte, alese într-o anumită ordine): rezultatul depindea de ordine. Acum partea comună a două găuri rămâne gaură, după definiție; doar insula rămasă într-o gaură se mai refuză. O eroare a calculului din worker are textul ei. Probele întâi, roșie pe codul de dinainte (ramele concentrice în cinci ordini; două rame cu găurile suprapuse). Otrăvurile 10.7a-2 3 / 3. Documentul, programul și mărimea neschimbate.",
+      "en": "**The boolean: common holes when uniting** (the review of 10.7↑a, 50480758100, through the main session). The guard “two holes that touch = `complicat`” also refused when one hole lay wholly inside the other (two concentric frames joined by a bridge, chosen in a certain order): the result depended on the order. Now the common part of two holes stays a hole, by definition; only an island left inside a hole is still refused. An error of the worker calculation has its own text. Tests first, red on the code before (the concentric frames in five orders; two frames with overlapping holes). Poisons 10.7a-2 3 / 3. The document, the program and the size unchanged."
     },
     "5693501c8cda2e0e": {
       "ro": "**Modelul 3D se taie din aplicație** (ADR 0350 §4, „Implementarea (20.1↑d-2)”; la „continua cu 20.1↑d-2” al owner-ului): câmpul fiecărui model degroșat sau finisat pe foaie se face pe firul principal, prin workerul modelului, din rețeaua din baza modelelor (`src/app/campuriModel.ts`), și ajunge printre resursele CAM-ului ale exportului, traseului și simulării; o piesă doar cu modele primește rolurile reliefului (finisarea, „Relief 3D”); rândurile exportului iau celula și centrul modelului; nota din panou și manualul spun cum se taie. Cu cele două mărunțișuri ale recenziei lui d-1: vaza din corpusul de aur (v40) se taie până la fundul plăcii (18, nu 26 mm), cu proba prin lucrare; refuzul „rețeaua nu e în acest browser” apare doar când rețeaua lipsește. Probele: câmpul celulă cu celulă față de nucleu, rețeaua lipsă și octeții stricați, rolurile, e2e-ul de la STL la G-code (4 / 4); otrăvurile 6 / 6. **După recenzia independentă (rularea 47527826310), aceeași zi, 14:05–15:30:** grila câmpului e a rețelei, nu `marime` din document (un rând în plus sau în minus nu mai dă „rețeaua lipsește” sau un câmp fără rând), iar răspunsul workerului se verifică; rolul se numește „Model 3D” pe piesele doar cu modele (ADR 0350 §4), în ambele limbi, cu manualul; câmpul pe benzi de 256 de rânduri, câte cel mult 4 deodată, ținut în memorie după cheie (320 MiB), semnalul până la worker, un worker căzut cu motivul lui (`motivCamp`). Otrăvurile 17 / 17 (martorul scapă). Pornirea +0, totalul 1 075,7 / 1 200 (cu `main` `b70f16f2`).",
@@ -4413,6 +4449,10 @@
       "ro": "Easy 3Draw 18.45.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Elice**, sub textul fiecărei elice, paragraful nou al **tipăririi** (treapta cea mai mare dintre straturi, măsurată pe palete, și dacă cere margine de aderență). Când tipărești elicea implicită (deja în coadă, fără suport, cu brim), spune cum iese dedesubtul paletelor spre muchia de sus: editorul spune „aspru pe alocuri”, cu până la 1,53 mm pe strat. Și alege, cu recomandarea întâi: verdictul **a** ca acum (suport doar când și consola de la vârf trece de 1 mm), **b** doar după treapta cea mai mare (atunci elicea implicită, 92842, 15790 și rotorul implicit cer suport), **c** pragul de sus mutat după proba ta (de exemplu 1,6 mm)",
       "en": "Easy 3Draw 18.45.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Propellers** tab, under each propeller’s text, the new **printing** paragraph (the largest step between layers, measured on the blades, and whether it needs a brim). When you print the default propeller (already in the queue, without supports, with a brim), say how the underside of the blades comes out toward the upper edge: the editor says “rough in places”, with up to 1.53 mm per layer. And choose, recommendation first: verdict **a** as now (supports only when the tip overhang is also over 1 mm), **b** only by the largest step (then the default propeller, 92842, 15790 and the default rotor ask for supports), **c** the upper threshold moved after your test (for example 1.6 mm)"
     },
+    "8210844397f3126d": {
+      "ro": "Citirea setărilor, pe loc sau deloc",
+      "en": "Reading the settings, at once or not at all"
+    },
     "822147e1bbf9753e": {
       "ro": "**Cotele: raza, diametrul, unghiul (și în Automată), cu setările lor; inch în fracții** (fără mașină; ADR 0330 §4, §6, „Implementarea (10.4↑b)”; ramura `wip/10.4-cote`, în sesiunea cloud a liniei cotelor, la „10.4↑b” al owner-ului). Desenul pur (`src/model/desenCota.ts`): raza din centru, din afară sau după locul cifrei; diametrul prin centru; unghiul din trei puncte sau din două laturi, cu arcul în sectorul ales de cursor, extensiile laturilor și săgețile pe coardă (sau în afară, pe un arc scurt). Cifrele: inch în fracții (simplificate, la cel mult 1/numitor), unghiul în grade zecimale sau în grade-minute-secunde, prefixele razei și diametrului (`<>` le cuprinde). Setări › Cotele: grupul „Raza, diametrul, unghiul” (prefixele, unghiurile, zecimalele unghiului, linia razei) și unitatea „inch în fracții”, cu fracția cea mai mică; cota de probă are și o rază și un unghi. Unealta: Rază, Diametru, Unghi în bară; Automată pe cerc (diametrul), pe arc (raza), pe o latură apoi alta (unghiul; la paralele, distanța); refuzul razei pe o linie, elipsă sau curbă, cu motivul; tragerea arcului și săgețile pe felurile noi. Panoul: locul cifrei, raza arcului. Proba nouă a mijlocului căii SVG a prins arcul unghiului oglindit față de coardă (reparat). Unitare noi 16, e2e noi 5 (`cote.cerc.spec.ts`); otrăvuri 49 / 49 (31 unitare, 18 e2e), 44 din prima, iar cinci (P04, P14, P18, P22, E18) prinse după probele noi. Pornirea 110,6 kB (neschimbată; cu ușa 115,3, cu Atelierul 115,6 / 120), totalul 860,6 → 864,8 / 900 (după lotul 24 adus). Urmează 10.4↑c (exportul), la cuvântul owner-ului.",
       "en": "**Dimensions: radius, diameter, angle (also in Automatic), with their settings; fractional inch** (no machine; ADR 0330 §4, §6, “Implementation (10.4↑b)”; branch `wip/10.4-cote`, in the dimensions line's cloud session, at the owner's “10.4↑b”). The pure drawing (`src/model/desenCota.ts`): the radius from the centre, from outside or by the figure's position; the diameter through the centre; the angle from three points or from two sides, with the arc in the sector chosen by the cursor, the sides' extension lines and the arrows on the chord (or outside, on a short arc). The figures: fractional inch (reduced, to at most 1/denominator), the angle in decimal degrees or in degrees-minutes-seconds, the radius and diameter prefixes (`<>` includes them). Settings › Dimensions: the “Radius, diameter, angle” group (the prefixes, the angles, the angle decimals, the radius line) and the “fractional inch” unit, with the smallest fraction; the sample dimension also has a radius and an angle. The tool: Radius, Diameter, Angle in the bar; Automatic on a circle (the diameter), on an arc (the radius), on a side then another (the angle; for parallel ones, the distance); the radius refused on a line, ellipse or curve, with the reason; dragging the arc and the arrow keys on the new types. The panel: the figure position, the arc radius. The new check of the SVG path's midpoint caught the angle's arc mirrored across the chord (fixed). New unit tests 16, new e2e 5 (`cote.cerc.spec.ts`); poisons 49 / 49 (31 unit, 18 e2e), 44 on the first run, and five (P04, P14, P18, P22, E18) caught after the new tests. Startup 110.6 kB (unchanged; with the door 115.3, with the Workshop 115.6 / 120), total 860.6 → 864.8 / 900 (after lot 24 brought in). Next: 10.4↑c (the export), at the owner's word."
@@ -4665,6 +4705,10 @@
       "ro": "Diagnoza Stripe",
       "en": "The Stripe diagnosis"
     },
+    "8a8cc0ff1c8bfde0": {
+      "ro": "Citirea în lucrare, cu motivul fluxului în jurnal",
+      "en": "Reading during a job, with the flow's reason in the log"
+    },
     "8a9708f14f83de88": {
       "ro": "Testul pas cu pas, în aplicație",
       "en": "The step-by-step test, in the app"
@@ -4804,6 +4848,10 @@
     "8e56e0520446d971": {
       "ro": "Tăișul exact pe relief și pe model",
       "en": "Exact cutting length on a relief and a model"
+    },
+    "8e579c4320b43686": {
+      "ro": "Offsetul căilor deschise și colțurile ascuțite în desen",
+      "en": "The offset of open paths and sharp corners in drawing"
     },
     "8e787498ca59eeef": {
       "ro": "**Balamaua atelierului Easy 3Draw** (fără mașină; ADR 0284, partea B; în sesiunea cloud a liniei atelierului, pe `wip/3.Xh-biblioteca-ui`; Easy 3Draw 18.44.0), la cuvântul sesiunii principale („Poți porni 3.Ck-2 (balamaua)”), tot cu jocul din calibrare. În fila Cărămizi, **„Balama”** de 1 sau 2 știfturi lățime și 1–4 lungime, din două jumătăți: una cu **bolțul** (o bară de Ø3,2 între obraji, la 4 mm după capătul plăcii, liberă pe 4,6 mm în dreptul fiecărui știft) și una cu câte o **clemă** din calibrarea barei pe fiecare știft (gura în sus, legată de placă printr-un gât, inelul atinge masa), care se prinde pe bolț de sus. Puse cap la cap, știfturile rămân pe grila de 8 mm; clema se pliază de la 110° în jos până la 130° în sus fără să atingă nimic. Clema are **„Jocul clemei”** (−0,1 … 0,2 mm, din 0,05 în 0,05), cu textul care spune ce faci după prima tipărire; **„Fă balamaua”** pune amândouă jumătățile în listă. Prinderile: bolțul e o bară, clema o clemă, deci alipirea din „Modelul” le prinde, iar verificarea o spune prinsă. Găsit în felie: prefixul id-urilor editorului (`at-bl-`) era al brăduțului LEGO: balamaua are `at-bm-`. Nedovedit fără tipărire: cât de ușor intră clema și cât de greu se rotește. Probele, scrise întâi: unitară (9 teste: plasele, prinderile, montajul față de hârtie și grila, plierea fără pătrundere cu martori, jocul, calibrarea, verificarea, marginile), e2e (4 scenarii, cu o construcție din stocare), pasul în engleză din cvs2. Otrăvurile: `3.Ck-2.py` 55 / 55 (la prima rulare 53 / 55: lățimea 1,5 și o lungime rotunjită fără mesaj, prinse după proba marginilor) și `3.Ck-2-en.py` 8 / 8. Proba în engleză din cvs2, care trecuse de 30 s în CI (3.Ax), e acum împărțită pe ecrane, în trei (paleta, circuitele și exportul CNC; galeriile atelierului; căutarea, „Se prinde cu”, „Modelul” și construcțiile), fiecare pornită din instalare și trecerea în engleză. Pachetul, 582,8 kB; aplicația, neschimbată. Cu ea, ADR 0284 are toate feliile făcute.",
@@ -5656,6 +5704,10 @@
     "a88220e1b84952a5": {
       "ro": "Proba pe hârtie a manivelei măsoară până la centrul axului vecin",
       "en": "The crank's paper check measures to the centre of the neighbouring axle"
+    },
+    "a89212e4691ef5ad": {
+      "ro": "Offsetul căilor deschise: motivele numesc cauza",
+      "en": "Offset of open paths: the refusals name the cause"
     },
     "a8975ff227618439": {
       "ro": "**Desenele fundului plat și ale incrustației în V; lemnul din jurul dopului pe cartonașe** (fără mașină; ADR 0290, „Implementarea 28.8↑d-1”; prima parte a lui 28.8↑d, banda în d-2). Secțiunea V-carve-ului: pereții la D·tan(θ/2) de contur, ca lucrarea, apoi fundul plat al frezei drepte (de la 2·D·tan(θ/2) lățime), inelele V ale unei incrustații fără ea, ori lemnul rămas. Secțiunea incrustației: dopul întors oprit la S = D − g, jocul g, spațiul H, contactul pereților și marginea, ca valorile pe hârtie. Fața coborâtă / banda, cartonașe cu poze. **Găsit pe drum:** frezele apăreau la sutime în desene (Ø 3,18 pentru 3,175), și în desenul frezei din 28.8↑b-1; acum la miime. **Probele:** 2 unitare noi (peretele față de `traseuVcarve`, valorile față de `valoriIncrustatie`), 1 e2e nouă, probele incrustației pe cartonașe; rapidul local 10 055 / 0. **Otrăvurile:** `28.8d1.py`, 15 / 15 (7 unitare, 8 e2e). **Mărimea:** totalul 812,7 / 900 (+1,3 kB), pornirea neschimbată.",
@@ -6961,6 +7013,10 @@
       "ro": "**Piesa Easy 3Draw în foaie, ca vectori sau model 3D** (fără mașină; ADR 0342, răspunsul 1c și un contur pe treaptă; cererea owner-ului din 30.11, „O sa vreau sa pot importa in foaie orice piesa din easy 3draw ca sa o pot modifica”; Easy 3Draw 18.56.0). **Plasa `.cvd`:** dublă precizie („CVD1”, numărul triunghiurilor, Float64 little-endian), cititorul `src/model3d/cvd.ts`, scriitorul `Lego.cvd`; `forme.propune` o primește (`TIPURI_FORME`), cu numele curățat de `numeCurat`, fără lista albă a descărcărilor. **Easy 3Draw:** „În desenul cvs2”, lângă „Descarcă STL”, doar în cvs2. **Fereastra:** „Vectori / Model 3D” în capul ferestrei unui model (STL: Model 3D, ca azi; `.cvd`: Vectori); pe „Vectori”, `FereastraVectori3D`: treptele (implicit), conturul văzut de sus sau secțiunea la o înălțime, cu stratul, unitatea (doar la STL), fața de sus, rotirea și mărimea; calculul în workerul modelului (cererea `vectori`: `asaza`, apoi `vectoriPlasei`); „Importă” pune câte o piesă pe treaptă, aliniate, cu înălțimile în nume, într-un pas. **Găsite pe drum:** umbra, cu toate secțiunile unite deodată, trecea de plafonul unirii (200 000 de perechi) la piesele înalte: se strânge acum pe rând; în CSS-ul comun al ferestrelor de import (`.trasare-comenzi`), alegerea de sus („Vectori / Relief / Litofanie”) și rândurile segmentate se strângeau la câțiva px când setările nu încăpeau (trasarea și relieful, la 520 px înălțime; trasarea și la 800): `grid-auto-rows: max-content` și `flex-wrap: wrap`. Consola treptelor s-a mutat în `src/model3d/consola.ts` (`treptePrint`, pentru 3.Cu), ca workerul modelului să nu aducă Cavalier. **Mărimea:** pornirea neschimbată; totalul +19,0 kB, din care 17,6 în workerul modelului (unirea nonzero), acceptat de sesiunea principală. Probele, scrise întâi: unitare (`model3d.sectiuni.vectori`, `model3d.vectori`, `model3d.vectori.bazin`, `vectoriImport`, `trenulet.cvd`, `extensii.forme`), în browser (`vectori3d.spec.ts`, `trenulet.desen.spec.ts`). Otrăvurile: `3.Ct.py`, 32 / 32 (28 / 32 la prima rulare: trei prinse cu probe noi, una de proba descărcărilor); ale lui 3.Cs, cu ancorele mutate, 16 / 16.",
       "en": "**The Easy 3Draw part in the sheet, as vectors or a 3D model** (no machine; ADR 0342, answer 1c and one outline per step; the owner's request of 30.11, “I will want to be able to import any part from Easy 3Draw into the sheet so I can modify it”; Easy 3Draw 18.56.0). **The `.cvd` mesh:** double precision (“CVD1”, the triangle count, little-endian Float64), the reader `src/model3d/cvd.ts`, the writer `Lego.cvd`; `forme.propune` accepts it (`TIPURI_FORME`), with the name cleaned by `numeCurat`, without the downloads whitelist. **Easy 3Draw:** “Into the cvs2 drawing”, next to “Download STL”, only inside cvs2. **The window:** “Vectors / 3D model” at the top of a model's window (STL: 3D model, as today; `.cvd`: Vectors); on “Vectors”, `FereastraVectori3D`: the steps (default), the outline seen from above or the section at a height, with the layer, the unit (STL only), the top face, the rotation and the size; the computation runs in the model worker (the `vectori` request: `asaza`, then `vectoriPlasei`); “Import” adds one part per step, aligned, with the heights in the names, in one step. **Found along the way:** the outline, with all sections united at once, went past the union limit (200,000 pairs) on tall parts: it is now built up one section at a time; in the shared CSS of the import windows (`.trasare-comenzi`), the top choice (“Vectors / Relief / Lithophane”) and the segmented rows shrank to a few px when the settings did not fit (tracing and relief at a 520 px height; tracing also at 800): `grid-auto-rows: max-content` and `flex-wrap: wrap`. The steps' overhang moved to `src/model3d/consola.ts` (`treptePrint`, for 3.Cu), so the model worker does not pull in Cavalier. **Size:** startup unchanged; total +19.0 kB, of which 17.6 in the model worker (the nonzero union), accepted by the main session. The tests, written first: unit (`model3d.sectiuni.vectori`, `model3d.vectori`, `model3d.vectori.bazin`, `vectoriImport`, `trenulet.cvd`, `extensii.forme`), in the browser (`vectori3d.spec.ts`, `trenulet.desen.spec.ts`). Poisons: `3.Ct.py`, 32 / 32 (28 / 32 on the first run: three caught with new tests, one by the downloads test); those of 3.Cs, with the anchors moved, 16 / 16."
     },
+    "d032a0b5af1170c7": {
+      "ro": "**Mărunțișurile recenziei lui 19.1↑m-5** (ADR 0328, „Implementarea (19.1↑m-6)”; recenzia 50491766823, nimic important): termenul marjei numit corect, proba poziției conturului strânsă, un comentariu mutat. Conturul, neschimbat.",
+      "en": "**The small findings of the 19.1↑m-5 review** (ADR 0328, “Implementation (19.1↑m-6)”; review 50491766823, nothing important): the margin term named correctly, the contour position test tightened, a comment moved. The contour is unchanged."
+    },
     "d0375e48811ba6cf": {
       "ro": "Finisarea reliefului cu freza toroidală",
       "en": "Relief finishing with the bull nose bit"
@@ -7240,6 +7296,10 @@
     "d8b3defe7d3a90ac": {
       "ro": "**„Mută pe altă foaie” duce cotele piesei** (ADR 0333 §4, răspunsul 3a, pornit de sesiunea principală cu recomandarea liniei). Cotele cu toate capetele pe piesele mutate pleacă odată cu ele, legate, în același pas de anulare; o cotă spre o piesă rămasă stă pe foaia veche, dezlegată, ca înainte. Fără schemă nouă, fără program (`cote.neatinse`); pornirea neschimbată, totalul +0,2 kB.",
       "en": "**“Move to another sheet” takes the part's dimensions** (ADR 0333 §4, answer 3a, started by the main session with the line's recommendation). Dimensions with all their ends on the moved parts go with them, still linked, in the same undo step; a dimension to a part left behind stays on the old sheet, unlinked, as before. No new schema, no program (`cote.neatinse`); startup unchanged, total +0.2 kB."
+    },
+    "d8da8640303715c2": {
+      "ro": "**Citirea în lucrare, cu motivul fluxului în jurnal** (fără mașină; mărunțișul recenziei lui 28.9↑d-2, 50496706808, ADR 0295, „Mărunțișul recenziei lui 28.9↑d-2”; la cererea sesiunii principale). O citire cerută într-o lucrare intra în jurnal doar ca refuzul general (`faza`); acum o refuză fluxul, ca pe orice comandă a omului: „> $$”, apoi `manual-in-flux`. Regula refuzului manual stă o dată, în `refuzManual`. Probele întâi, roșii pe codul de dinainte; o probă nouă în `sender.flux` (pauza cu o linie în drum), adăugată când E02 a scăpat; otrăvurile 4 / 4, plus D01 din `28.9d-2.py`, din nou. Pornirea, aceiași octeți.",
+      "en": "**Reading during a job, with the flow's reason in the log** (no machine; the minor finding of the 28.9↑d-2 review, 50496706808, ADR 0295, “The minor finding of the 28.9↑d-2 review”; at the principal session's request). A settings read requested during a job went into the log only as the general refusal (`faza`); now the flow refuses it, like any command from the person: “> $$”, then `manual-in-flux`. The manual-command refusal rule lives in one place, `refuzManual`. Probes first, red on the code before; a new probe in `sender.flux` (the pause with a line in flight), added when E02 escaped; poisons 4 / 4, plus D01 from `28.9d-2.py`, again. Startup, the same bytes."
     },
     "d8f67e692c3f803d": {
       "ro": "Alipirea la prinderi în vederea „Modelul” a atelierului Easy 3Draw",
@@ -8008,6 +8068,10 @@
     "ef010b74384aa699": {
       "ro": "3.5 (transcrierile rejucate pe emulator) și prima felie a etapei",
       "en": "3.5 (the transcripts replayed on the emulator) and the stage's first slice"
+    },
+    "ef468ab558b6ca8e": {
+      "ro": "Clasicul: reparațiile recenziilor lui 28.2↑-9 și -8",
+      "en": "Classic: the review fixes for 28.2↑-9 and -8"
     },
     "ef502da8532512a1": {
       "ro": "Driverele imprimantelor și comenzile din timpul imprimării",

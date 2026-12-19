@@ -246,7 +246,8 @@ Reparațiile recenziei lui 28.2↑-2 și 28.2↑-7 (50496711350), cu probele în
 - **Bara editării în modul urechilor și al încrucișărilor**, deschis din fereastra exportului: butoanele trecute prin
   registru (Lipire, Grilă, uneltele, alinierea…) erau refuzate pe tăcute cât fereastra exportului stătea ascunsă, iar
   refuzul apărea abia după „Gata”. `ruleazaDocument` refuză acum doar cu un dialog cu adevărat deschis, nu cu fereastra
-  exportului ascunsă de mod, deci butonul și tasta fac din nou același lucru.
+  exportului ascunsă de mod. (Îndreptat în 28.2↑-10: lăsa să treacă și acțiunile care scriu desenul, iar tastele nu
+  mergeau oricum în mod.)
 - **Oprește, din paletă:** proba vede oprirea (pauza mașinii simulate pleacă, starea nu mai e Hold), cu otrava care face
   rularea goală.
 - **Rândurile Mașinii, rulate din fereastra Mașina,** nu mai trec întâi prin Proiectare: își arată singure fereastra.
@@ -283,4 +284,23 @@ Mașina, Extensii, Ajutor):
   capitolul Clasicului odată cu alegerea lui din Aspectul (28.2↑-4).
 - **Probele:** `test/unit/meniuriClasic.test.ts`, `test/e2e/clasic.meniuri.spec.ts` (5), `clasic.schelet.spec.ts`
   (adus la bară). **Otrăvurile:** `test/otravuri/28.2-3.py`.
+
+## Implementarea (28.2↑-10)
+
+Reparațiile recenziilor lui 28.2↑-9 (50510349714) și 28.2↑-8 (50510347024), cu probele întâi, roșii pe codul de dinainte:
+
+- **Modul urechilor și al încrucișărilor, deschis din export, nu mai lasă desenul să se schimbe.** 28.2↑-9 lăsa să treacă
+  orice acțiune pe document: lista foilor („+ Foaie nouă”, „Șterge foaia”), alegerea din listă, Grupează, booleanul,
+  tăierea, reparațiile, alinierea. O schimbare a desenului sub mod schimba nodurile pe care stau urechile alese, iar
+  locurile, scrise la „Gata”, rămâneau pe noduri care nu mai sunt (lucrarea lăsa elementul nou fără urechi: piesa ieșea
+  tăiată de tot). Acum, în mod, trec doar acțiunile care nu scriu desenul: Lipire, Grilă și uneltele (`permisaInMod`,
+  `App.tsx`); restul rămân refuzate, ca înainte de 28.2↑-9. Scutirea e doar a ferestrei exportului ascunse de mod: cu
+  Setări, Proiecte, Frezele sau Aspectul deschise peste el, totul e refuzat.
+- **Butonul și tasta, exact:** în mod, butoanele Lipire și Grilă merg; tastele desenului nu (Shift+L inclus), fiindcă
+  modulul editării e oprit cât ține modul, ca pânza să fie a modului. Nu se mai spune că fac același lucru.
+- **Pașii dinaintea unei erori (A.11a):** de la 28.2↑-8, observatorul utilizării era chemat după rulare, deci o acțiune
+  care arunca lipsea din pași, iar una rulată de alta venea înaintea celei care o rulase. Acum fiecare rulare își ia locul
+  înaintea rulării, iar cea dinafară le spune observatorului pe toate la capăt, în ordinea cererii, și când a aruncat (cu
+  „ok”: a rulat); refuzul aflat abia rulând rămâne rezultatul ei.
+- **Probele:** `utilizare.inregistrator.test.ts` (+1), `urechi-alese.spec.ts` (+1).
 

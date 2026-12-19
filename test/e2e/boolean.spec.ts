@@ -118,3 +118,12 @@ test('mai multe forme (ADR 0186): dreptunghiul minus două cercuri dintr-un clic
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   await expect(randuri(page)).toHaveCount(3);
 });
+
+test('workerul CAM care nu se poate aduce (rețeaua, o versiune nouă): textul despre încărcare, nu „cu mai puține forme”', async ({ page, context }) => {
+  // Recenzia lui 10.7↑a-2 (50499865346): căderea workerului (`w.onerror`) ajungea la textul erorii de calcul.
+  await alegeDreptunghiulApoiCercul(page);
+  await context.route(/\/assets\/lucratorCam-[^/]+\.js$/, (r) => r.abort());
+  await page.locator('[data-editare="boolean-scade"]').click();
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]').getByTestId('mesaj-text')).toHaveText('Calculul booleanului nu s-a încărcat (rețeaua sau o versiune nouă); încearcă din nou.');
+  await expect(randuri(page)).toHaveCount(2);
+});

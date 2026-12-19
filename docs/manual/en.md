@@ -633,17 +633,31 @@ the project at its cap, copies too far away), the panel says why and Copy stays 
 the copies are chosen.
 
 **Offset** (in the bar extension, next to Copy, the button with a square inside a dashed outline) draws a contour parallel to
-each closed shape chosen, at the distance written (mm, between 0.01 and 1000), **outwards** or **inwards**. The contour comes
+each shape chosen, at the distance written (mm, between 0.01 and 1000), **outwards** or **inwards**. The contour comes
 from the same engine as cutting, exact, made of lines and arcs. **Corners:**
 - **Like the original** (the default): a sharp corner stays sharp, with the sides extended until they meet. A corner sharper
   than ~11° stays rounded (otherwise the tip would run far from the shape), as does one that would come close to another part
   of the shape.
 - **Rounded**: every corner is rounded with a radius equal to the distance, in both directions. On a rectangle, inwards too.
+- **Sharp**: like the original, but with a limit you choose (the field **Limit, × distance**, between 1 and 100, 4 by
+  default): a corner whose point would reach farther than the limit times the distance is cut straight there, instead of
+  staying rounded. With the limit 4, corners sharper than ~29° are cut, as in vector drawing programs.
+
+**Open paths** (a line, a path drawn with Pen or imported) have their own row in the panel, **Open paths**:
+- **Band** (the default): the closed contour around the path, at the chosen distance on both sides, with round ends (like the
+  track of a cutter twice as wide). The corners of the path follow the choice above.
+- **Left** / **Right**: a parallel, open path, on the left or on the right of the direction the path was drawn in.
+
+The direction (outwards / inwards) only matters on closed shapes. The band cannot be made when the path comes closer to itself
+than twice the distance (a narrow U, for example): the panel says why; try a smaller distance or a parallel path. Curves
+(cubics) go in as arcs, within 0.001 mm, as for cutting. A path that touches itself (or has its ends at the same point) stops
+the whole offset, also for the shapes chosen with it: the panel says so; take it out of the selection or fix it with Check
+vectors.
 
 Each shape is offset by its own inside (for a part with several outlines, each outline on its own), and a contour that breaks into pieces gives several shapes. The new shapes are independent paths, with their default
 operation, chosen after Apply; the originals stay, and it is all a single undo step.
 - While the panel is open, the new contours show on the canvas, dashed.
-- Open shapes chosen are skipped (the panel says how many); with only open ones, the offset cannot be made.
+- Reliefs and 3D models chosen are skipped (the panel says how many); with only them, there is nothing to offset.
 - Inwards, a shape too small for the distance asked stops it all, with the reason: nothing is done halfway.
 
 ## The boolean: unite, subtract, intersect
@@ -669,7 +683,8 @@ The buttons are active from two shapes chosen. The calculation runs in the backg
 boolean is not applied and asks you to start again. The boolean is refused, with the reason shown at the bottom middle of the
 canvas, if a shape is open (a line) or has several outlines (an imported part), if no shape touches the others (uniting or
 subtracting would not change them), if they have nothing in common (intersecting), if nothing remains of the first
-(subtracting) or, rarely, if the result would have overlapping holes (then do it in two steps).
+(subtracting) or, rarely, if the result would have a shape left inside one of its own holes (then do it in two steps). Two
+frames united, with their holes overlapping or one inside the other, give their common holes, in whatever order you chose them.
 
 ## Joining paths
 %% capitol: legare
@@ -1790,8 +1805,10 @@ The $$ settings don't have to be pasted by hand: with the machine connected in t
 from the machine** asks the controller for `$$` and puts the lines it gets (`$0=…`, `$110=…`) into their field, replacing what was
 there; under the button it says how many settings it put. It is only a read: the controller is sent nothing but `$$` (you see it in
 the Machine journal, with its answer), and nothing changes in its settings. Without the Machine window open, without a connection,
-with a job started, in alarm or while the machine isn't at rest (Idle), the button is disabled and says why; if the connection
-drops before the answer or the controller answers with an error, the field stays as it was.
+with a job started, in alarm, while the machine hasn't reported yet that it is standing still (Idle; also right after connecting,
+until its first report) or while it is answering another command, the button is disabled and says why; it turns on by itself when
+the machine is ready. The read leaves at once or not at all, so it never stands in front of **Unlock**. If the connection drops
+before the answer or the controller answers with an error, the field stays as it was.
 
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the

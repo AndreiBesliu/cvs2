@@ -140,18 +140,27 @@ function inclinareSalvata(): FormularInclinare {
 
 /** Calculul offsetului (ADR 0064): o bucată la cerere, adusă la prima deschidere a panoului (cu motorul CAM). */
 type ModulOffset = typeof import('./offsetCalcul.ts');
-type FormularOffset = { readonly distanta: string; readonly sens: 'exterior' | 'interior'; readonly colturi: 'ca-originalul' | 'rotunjite' };
+type FormularOffset = {
+  readonly distanta: string; readonly sens: 'exterior' | 'interior'; readonly colturi: 'ca-originalul' | 'rotunjite' | 'ascutite';
+  // Căile deschise (ADR 0186, felia 10.7↑b) și limita colțurilor ascuțite, în distanțe.
+  readonly deschise: 'stanga' | 'dreapta' | 'banda'; readonly limita: string;
+};
 
-/** Formularul offsetului ținut în browser; unul stricat lasă implicitele (5 mm spre exterior, colțurile ca originalul). */
+/**
+ * Formularul offsetului ținut în browser; unul stricat lasă implicitele (5 mm spre exterior, colțurile ca originalul, banda pe
+ * căile deschise, limita 4).
+ */
 function offsetSalvat(): FormularOffset {
-  const implicit: FormularOffset = { distanta: '5', sens: 'exterior', colturi: 'ca-originalul' };
+  const implicit: FormularOffset = { distanta: '5', sens: 'exterior', colturi: 'ca-originalul', deschise: 'banda', limita: '4' };
   try {
     const x: unknown = JSON.parse(citeste(CHEIE_OFFSET) ?? 'null');
     if (typeof x !== 'object' || x === null) return implicit;
     const o = x as Record<string, unknown>;
     return {
       distanta: typeof o.distanta === 'string' ? o.distanta : '5', sens: o.sens === 'interior' ? 'interior' : 'exterior',
-      colturi: o.colturi === 'rotunjite' ? 'rotunjite' : 'ca-originalul',
+      colturi: o.colturi === 'rotunjite' || o.colturi === 'ascutite' ? o.colturi : 'ca-originalul',
+      deschise: o.deschise === 'stanga' || o.deschise === 'dreapta' ? o.deschise : 'banda',
+      limita: typeof o.limita === 'string' ? o.limita : '4',
     };
   } catch {
     return implicit;
@@ -646,7 +655,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const rezOffset = useMemo(() => {
     if (!panouOffset || modOffset === null || modOffset === 'eroare') return null;
     const d = citesteNumar(formOffset.distanta);
-    return d === null ? ('distanta' as const) : modOffset.offsetSelectie(doc, selectie, formOffset.sens === 'exterior' ? d : -d, formOffset.colturi, indexFoaie);
+    if (d === null) return 'distanta' as const;
+    // Limita colțurilor ascuțite (ADR 0186): un număr între 1 și 100 de distanțe; cu celelalte colțuri nu se citește.
+    const limita = formOffset.colturi === 'ascutite' ? citesteNumar(formOffset.limita) : 4;
+    if (limita === null || limita < 1 || limita > 100) return 'limita' as const;
+    return modOffset.offsetSelectie(doc, selectie, formOffset.sens === 'exterior' ? d : -d, formOffset.colturi, indexFoaie, { deschise: formOffset.deschise, limita });
   }, [panouOffset, modOffset, formOffset, doc, selectie]);
   // Manualul deschis, cu ușa de la deschidere (capitolul ei); `null`: închis.
   const [manual, setManual] = useState<{ readonly usa: string | null } | null>(null);
@@ -983,8 +996,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       return spune(v ? t(v) : null);
     }, (e: unknown) => {
       if (e instanceof calc.CalculAnulat) return null;
+      // Calculul a pornit, dar s-a oprit cu o eroare sau după termen (recenzia 10.7↑a): alt text decât modulul neadus.
       reportError(new Error(`booleanul: ${e instanceof Error ? e.message : String(e)}`));
-      return spune(t('editare.boolean.neincarcat'));
+      // Workerul care n-a putut fi adus (rețeaua, o versiune nouă) e ca modulul neadus: „cu mai puține forme” n-ar ajuta.
+      if (e instanceof calc.LucratorCazut && e.fel === 'cazut') return spune(t('editare.boolean.neincarcat'));
+      return spune(t('editare.boolean.eroare'));
     }), () => spune(t('editare.boolean.neincarcat')));
   };
   // Taie la intersecții (ADR 0180 §5), din meniul de clic dreapta (și din panoul Taie): calculul e al workerului CAM, pe
@@ -3475,7 +3491,7 @@ function PanouRetea({ form, onForm, foaie, curba, motivActiune, onCopiaza, onInc
 function PanouOffset({ form, onForm, rez, motivActiune, onAplica, onInchide }: {
   readonly form: FormularOffset;
   readonly onForm: (f: FormularOffset) => void;
-  readonly rez: ReturnType<ModulOffset['offsetSelectie']> | 'eroare' | null;
+  readonly rez: ReturnType<ModulOffset['offsetSelectie']> | 'distanta' | 'limita' | 'eroare' | null;
   readonly motivActiune: (f: readonly FormaNoua[]) => CheieSimpla | null;
   readonly onAplica: (f: readonly FormaNoua[]) => void;
   readonly onInchide: () => void;
@@ -3510,15 +3526,32 @@ function PanouOffset({ form, onForm, rez, motivActiune, onAplica, onInchide }: {
           <input value={form.distanta} inputMode="decimal" data-offset="distanta" onChange={(e) => { onForm({ ...form, distanta: e.target.value }); }} />
         </label>
       </div>
-      {/* Colțurile (ADR 0074 §2): implicit ca la original; rotunjite cu raza egală cu distanța, în ambele sensuri. */}
+      {/* Căile deschise (ADR 0186): o cale paralelă pe stânga sau pe dreapta mersului, sau banda din jurul ei (implicit). */}
+      <div className="fel-retea" role="radiogroup" aria-label={t('editare.offset.deschise')} title={t('editare.offset.deschise.titlu')}>
+        {(['stanga', 'dreapta', 'banda'] as const).map((k) => (
+          <button key={k} type="button" role="radio" aria-checked={form.deschise === k} aria-pressed={form.deschise === k} data-offset-deschise={k}
+            title={t(`editare.offset.deschise.${k}.titlu`)} onClick={() => { onForm({ ...form, deschise: k }); }}>
+            {t(`editare.offset.deschise.${k}`)}
+          </button>
+        ))}
+      </div>
+      {/* Colțurile (ADR 0074 §2, ADR 0186): implicit ca la original; rotunjite cu raza egală cu distanța; ascuțite, cu limita. */}
       <div className="fel-retea" role="radiogroup" aria-label={t('editare.offset.colturi')}>
-        {(['ca-originalul', 'rotunjite'] as const).map((k) => (
+        {(['ca-originalul', 'rotunjite', 'ascutite'] as const).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={form.colturi === k} aria-pressed={form.colturi === k} data-offset-colturi={k}
             title={t(`editare.offset.colturi.${k}.titlu`)} onClick={() => { onForm({ ...form, colturi: k }); }}>
             {t(`editare.offset.colturi.${k}`)}
           </button>
         ))}
       </div>
+      {form.colturi === 'ascutite' ? (
+        <div className="campuri-retea">
+          <label className="camp-retea" title={t('editare.offset.limita.titlu')}>
+            <span>{t('editare.offset.limita')}</span>
+            <input value={form.limita} inputMode="decimal" data-offset="limita" onChange={(e) => { onForm({ ...form, limita: e.target.value }); }} />
+          </label>
+        </div>
+      ) : null}
       {gata && gata.sarite > 0 ? <p className="motiv-retea" data-testid="offset-sarite">{t('editare.offset.sarite', { n: String(gata.sarite) })}</p> : null}
       {motiv ? <p className="motiv-retea" role="status" data-testid="motiv-offset">{motiv}</p> : null}
       <div className="butoane-retea">

@@ -90,7 +90,7 @@ export const EPS_ATINGERE = 1e-6;
 /** Un arc mai plat de atât e o linie (s1-V §5.6); și traseul pe linie îl scrie linie (`taieBucla`). */
 export const BULGE_MINIM = 1e-6;
 /** Pasul celei de-a doua încercări: peste pragul de topologie decis de epsilon, sub rezoluția postului (1 µm). */
-const PAS_REINCERCARE = 1e-4;
+export const PAS_REINCERCARE = 1e-4;
 /** Cât poate diferi distanța unui punct al traseului de |d| (mm): sub rezoluția declarată, cu loc pentru rotunjiri. */
 const TOLERANTA_DISTANTA = 2e-3;
 
@@ -1073,7 +1073,7 @@ function indexeazaToate(cs: readonly Contur[]): ConturIndexat {
 const langa = (p: Punct): string => `offsetul a eșuat lângă (${p.x.toFixed(3)}, ${p.y.toFixed(3)})`;
 
 /** Intrarea offsetului deschis (ADR 0037 §5, „Intrarea”): curățată fără să-și schimbe forma, sau refuzată cu motiv. */
-function curataIntrareDeschisa(c: Contur): Curatare {
+export function curataIntrareDeschisa(c: Contur): Curatare {
   for (const v of c.varfuri) {
     if (v.s.tip === 'C') return { ok: false, motiv: 'calea are o cubică: intră în offset doar ca biarce (felia 2.7)' };
     if (!Number.isFinite(v.p.x) || !Number.isFinite(v.p.y) || (v.s.tip === 'A' && !Number.isFinite(v.s.bulge))) {

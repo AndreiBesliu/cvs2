@@ -12,7 +12,7 @@
  * controlerului, după un program și după o comandă G-code a omului, pe un Idle proaspăt; după palpare pune la loc starea modală
  * (`G91 G21 G38.2` → ce era), tot pe un Idle (după o alarmă, abia după `$X`).
  */
-import { fluxNou, pas, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
+import { fluxNou, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
 import { linieCurata } from './program.ts';
 import {
   comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
@@ -158,11 +158,23 @@ export class SesiuneMasina {
 
   /**
    * Citirea setărilor controlerului (`$$`, ADR 0295 §6), pe canalul manual, ca o comandă a omului (trimisă și răspunsă în jurnal),
-   * cu răspunsul întors: liniile de date și rezultatul. Doar citire: nu pleacă nimic altceva. Fără port sau refuzată de flux (o
-   * lucrare în curs, regula 7), răspunsul e `pierdut`, pe loc; portul închis înaintea răspunsului o încheie la fel.
+   * cu răspunsul întors: liniile de date și rezultatul. Doar citire: nu pleacă nimic altceva. Fără port, răspunsul e `pierdut`, pe
+   * loc (refuzul obișnuit, în jurnal); portul închis înaintea răspunsului o încheie la fel.
+   *
+   * Pleacă pe loc sau deloc (28.9↑d-2): în coadă ar aștepta un Idle proaspăt, iar o alarmă venită între timp (GRBL cu homing
+   * pornește în Alarm; pe USB, deschiderea portului îl repornește) ar ține în spatele ei `$X`-ul deblocării. Fără raport încă, pe
+   * un Idle de dinaintea ultimului răspuns ori cu altceva în drum (`pleacaAcum`), citirea e refuzată (`faza`, în jurnal) și se
+   * încheie pe loc cu `pierdut`, fără să intre în coadă. Într-o lucrare o refuză fluxul însuși, cu motivul lui, ca pe orice
+   * comandă a omului (28.9↑d-3: „> $$”, apoi `manual-in-flux`).
    */
   citesteSetari(): Promise<RaspunsCitire> {
     const id = this.idNou('S');
+    const f0 = this.s.flux;
+    if (this.transport && refuzManual(f0, '$$') === null && !pleacaAcum(f0, '$$')) {
+      this.jurnalizeaza('refuz', '$$', { cod: 'faza' });
+      this.publica();
+      return Promise.resolve({ rezultat: 'pierdut', date: [] });
+    }
     return new Promise((rezolva) => {
       this.citiri.set(id, rezolva);
       this.eveniment({ tip: 'manual', id, text: '$$' });
@@ -291,6 +303,8 @@ export class SesiuneMasina {
     const id = cap.sursa.id;
     if (id.startsWith('#J')) return { tip: 'jog' };
     if (id.startsWith('#P') || id.startsWith('#R')) return { tip: 'procedura' };
+    // Citirea setărilor din Setări (`citesteSetari`): un `error:N` e al comenzii `$$`, nu al controlerului.
+    if (id.startsWith('#S')) return { tip: 'comanda', text: '$$' };
     const text = this.texteManuale.get(id);
     return text === undefined ? { tip: 'controler' } : { tip: 'comanda', text };
   }

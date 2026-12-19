@@ -39,16 +39,6 @@ export type ConturReliefRezultat =
  */
 const PRAG = Math.fround(1e-6);
 
-/**
- * Valoarea câmpului unei celule din zonă (19.1↑m-4). Marginea dintre o celulă din zonă și o vecină din afară se pune prin
- * interpolarea liniară a câmpului între centrele lor, deci câmpul celulei din zonă trebuie să fie marja termenului pe care
- * îl încalcă vecina: la interval, z − jos spre o vecină prea joasă și sus − z spre una prea înaltă. Cu min(z − jos, sus − z),
- * un platou exact la „sus” ar fi avut câmpul PRAG și și-ar fi pus marginea spre o vecină prea joasă în centrul celulei, nu
- * acolo unde rampa dintre centre trece de „jos”. O celulă fără vecine din afară (doar marginea grilei) ia cel puțin 1, ca
- * marginea grilei să închidă conturul pe ea.
- */
-const DEPARTE = 1;
-
 /** Cele patru vecine din grilă ale celulei k (−1 dincolo de margine). */
 function vecine(k: number, nx: number, ny: number): readonly number[] {
   const i = k % nx, j = (k - i) / nx;
@@ -56,9 +46,15 @@ function vecine(k: number, nx: number, ny: number): readonly number[] {
 }
 
 /**
- * Câmpul intervalului: ≥ PRAG exact când jos + PRAG ≤ z ≤ sus, cu valoarea celulelor din zonă după termenul încălcat de
- * vecinele lor (vezi `DEPARTE`). Limitele se iau ca float32, cum stau înălțimile compusului (19.1↑m-4): un platou la 1,1
- * (în float32, puțin peste 1,1) e cuprins de „Până la 1,1”.
+ * Câmpul intervalului: ≥ PRAG exact când jos + PRAG ≤ z ≤ sus. Limitele se iau ca float32, cum stau înălțimile compusului
+ * (19.1↑m-4): un platou la 1,1 (în float32, puțin peste 1,1) e cuprins de „Până la 1,1”.
+ *
+ * Valoarea unei celule din zonă (19.1↑m-4): marginea dintre ea și o vecină din afară se pune prin interpolarea liniară a
+ * câmpului între centrele lor, deci câmpul celulei din zonă e marja termenului pe care îl încalcă vecina: z − jos spre o
+ * vecină prea joasă, sus − z spre una prea înaltă. Cu min(z − jos, sus − z), un platou exact la „sus” ar fi avut câmpul
+ * PRAG și și-ar fi pus marginea spre o vecină prea joasă în centrul celulei, nu acolo unde rampa dintre centre trece de
+ * „jos”. Marginea grilei închide conturul singură (19.1↑m-5, vezi `cai`): o celulă din zonă fără vecine din afară își
+ * păstrează marja, oricât de mică.
  */
 function campInterval(z: ArrayLike<number>, nx: number, ny: number, jos: number, sus: number | null): Float32Array {
   const n = nx * ny, f = new Float32Array(n), josF = Math.fround(jos), susF = sus === null ? null : Math.fround(sus);
@@ -74,40 +70,47 @@ function campInterval(z: ArrayLike<number>, nx: number, ny: number, jos: number,
       if (deJos(w) < PRAG) v = Math.min(v, a);
       if (deSus(w) < PRAG) v = Math.min(v, b);
     }
-    f[k] = v === Infinity ? Math.max(Math.min(a, b), DEPARTE) : v;
+    f[k] = v === Infinity ? Math.min(a, b) : v;
   }
   return f;
 }
 
 /**
- * Câmpul baghetei: pe zona legată de (i, j) (laturile vecine, |z − z0| ≤ t), t − |z − z0| + PRAG (deci ≥ PRAG, cu marginea
- * interpolată spre celulele din afara toleranței), iar fără vecine din afară, cel puțin `DEPARTE`; celulele în toleranță,
- * dar nelegate, −t (afară, cu marginea la jumătatea drumului); restul, t − |z − z0| (sub PRAG). Diferențele și toleranța se
- * iau ca float32 (19.1↑m-4): o diferență exact cât toleranța rămâne înăuntru, și toleranța 0 ia platoul apăsat.
+ * Câmpul baghetei: pe zona legată de (i, j) (laturile vecine, cu marja ≥ 0), marja + PRAG (deci ≥ PRAG, cu marginea
+ * interpolată spre celulele din afara toleranței); celulele în toleranță, dar nelegate, −t (afară, cu marginea la jumătatea
+ * drumului); restul, marja (negativă). Marja e t − |z − z0| plus max(|z|, |z0|) · 2⁻²³ (19.1↑m-5), între 1 și 2 ulp
+ * float32 ale înălțimii celei mai mari: cele două rotunjiri, a lui z și a lui z0, adunate. Înălțimile stau în float32, deci
+ * o toleranță scrisă zecimal (0,1 între platourile de 1,0 și 1,1) nu cade sub diferența lor rotunjită, iar toleranța 0 ia
+ * tot platoul apăsat (și vecinele la un ulp de el).
  */
 function campBagheta(z: ArrayLike<number>, nx: number, ny: number, i0: number, j0: number, t: number): { f: Float32Array; celule: number } {
-  const n = nx * ny, z0 = z[j0 * nx + i0]!, f = new Float32Array(n), legat = new Uint8Array(n), tF = Math.fround(t);
-  const dif = (k: number): number => Math.fround(Math.abs(z[k]! - z0));
+  const n = nx * ny, z0 = z[j0 * nx + i0]!, f = new Float32Array(n), legat = new Uint8Array(n);
+  const marja = (k: number): number => t - Math.abs(z[k]! - z0) + Math.max(Math.abs(z[k]!), Math.abs(z0)) * 2 ** -23;
   const stiva = [j0 * nx + i0];
   legat[j0 * nx + i0] = 1;
   let celule = 0;
   while (stiva.length > 0) {
     const k = stiva.pop()!;
     celule++;
-    for (const v of vecine(k, nx, ny)) if (v >= 0 && legat[v] === 0 && dif(v) <= tF) { legat[v] = 1; stiva.push(v); }
+    for (const v of vecine(k, nx, ny)) if (v >= 0 && legat[v] === 0 && marja(v) >= 0) { legat[v] = 1; stiva.push(v); }
   }
   for (let k = 0; k < n; k++) {
-    const d = tF - dif(k);
-    if (legat[k] !== 1) { f[k] = d >= 0 ? -tF : d; continue; }
-    const margine = vecine(k, nx, ny).some((w) => w >= 0 && legat[w] !== 1);
-    f[k] = margine ? d + PRAG : Math.max(d + PRAG, DEPARTE);
+    const d = marja(k);
+    f[k] = legat[k] === 1 ? d + PRAG : d >= 0 ? -t : d;
   }
   return { f, celule };
 }
 
-/** Buclele câmpului, cu punctele de dincolo de margine aduse pe marginea grilei, ca linii și cubice în mm. */
+/**
+ * Buclele câmpului, cu punctele de dincolo de margine aduse pe marginea grilei, ca linii și cubice în mm. Pragul
+ * conturului e PRAG / 2, iar celulele din afară sunt coborâte la cel mult 0 (19.1↑m-5): în afara grilei câmpul e 0, deci o
+ * celulă din zonă de pe margine, oricât de mică i-ar fi marja (≥ PRAG), își închide conturul pe marginea grilei, nu în
+ * centrul ei; între două celule ale grilei, marginea rămâne unde trece rampa lor de pragul zonei.
+ */
 function cai(f: Float32Array, nx: number, ny: number, c: number): ConturReliefRezultat {
-  const bucle = contururi(f, nx, ny, PRAG);
+  const m = new Float32Array(f.length);
+  for (let k = 0; k < f.length; k++) m[k] = f[k]! >= PRAG ? f[k]! : Math.min(f[k]!, 0);
+  const bucle = contururi(m, nx, ny, PRAG / 2);
   if (bucle.length === 0) return { ok: false, cod: 'gol' };
   if (bucle.length > PLAFON_TRASARE.contururi) return { ok: false, cod: 'prea-multe' };
   const { eps, tau, colt } = TREPTE.fidel;

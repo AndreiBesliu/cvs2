@@ -179,8 +179,7 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
   const trimiteManuale = (): void => {
     for (;;) {
       const c = s.coada[0];
-      if (!c || s.inZbor.length > 0 || !manualPermis(s)) return;
-      if (CITIRE.test(c.text.toUpperCase()) && !(s.proaspat && s.raport?.stare === 'Idle')) return;
+      if (!c || !pleacaInCap(s, c.text)) return;
       s.coada.shift();
       trimiteLinie(c.text, { tip: 'manual', id: c.id });
     }
@@ -239,10 +238,9 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
     case 'anuleaza-jog': realtime(TIMP_REAL.anulareJog); break;
     case 'tic': realtime(TIMP_REAL.raport); break;
     case 'manual': {
-      const t = e.text;
-      if (t === '' || t.length > LUNGIME_MAXIMA_LINIE || /[^\x20-\x7e]|[?!~]/.test(t) || linieCurata(t) === '') { refuza('manual-invalid'); break; }
-      if (IN_FLUX.has(s.faza) || (s.faza === 'suspendat' && s.inZbor.length > 0)) { refuza('manual-in-flux'); break; }
-      s.coada.push({ id: e.id, text: t });
+      const cod = refuzManual(s, e.text);
+      if (cod !== null) { refuza(cod); break; }
+      s.coada.push({ id: e.id, text: e.text });
       break;
     }
     case 'primit': {
@@ -286,6 +284,27 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
   trimiteManuale();
   goleste();
   return { stare: s, actiuni };
+}
+
+/** Regula 7 pentru comanda din capul cozii: nimic în zbor, faza o permite, iar o citire are un Idle proaspăt. */
+function pleacaInCap(s: StareFlux, text: string): boolean {
+  if (s.inZbor.length > 0 || !manualPermis(s)) return false;
+  return !CITIRE.test(text.toUpperCase()) || (s.proaspat && s.raport?.stare === 'Idle');
+}
+
+/**
+ * O comandă manuală adăugată acum ar pleca pe loc (coada goală și regula 7 în regulă)? Sesiunea o cere pentru citirile care nu
+ * trebuie să aștepte în coadă (`$$` din Setări: o alarmă venită cât stă acolo ar ține în spatele ei `$X`-ul deblocării).
+ */
+/** De ce fluxul n-ar primi o comandă a omului (regula 7): linia nu e bună, sau o lucrare e în curs; `null` = o primește, în coadă. */
+export function refuzManual(s: StareFlux, text: string): 'manual-invalid' | 'manual-in-flux' | null {
+  if (text === '' || text.length > LUNGIME_MAXIMA_LINIE || /[^\x20-\x7e]|[?!~]/.test(text) || linieCurata(text) === '') return 'manual-invalid';
+  if (IN_FLUX.has(s.faza) || (s.faza === 'suspendat' && s.inZbor.length > 0)) return 'manual-in-flux';
+  return null;
+}
+
+export function pleacaAcum(s: StareFlux, text: string): boolean {
+  return s.coada.length === 0 && pleacaInCap(s, text);
 }
 
 /** Faza în care o comandă manuală poate pleca: în afara fluxului, cu nimic din program în zbor. */

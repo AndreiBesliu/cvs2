@@ -3214,6 +3214,26 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 19.12.2026 (unirile 277–289 din cloud, după pauza din 16.12; „Ok, s-a resetat usage-ul. Poti sa repornesti totul”):
+  **Clasicul (ADR 0254 și primele felii), booleanul pe oricâte forme și offsetul căilor deschise (ADR 0186), rândul 69
+  din prag (conturul reliefului și bagheta, ADR 0328), „Citește setările de la mașină” (ADR 0295) și contactele ridicate
+  din Easy 3Draw (ADR 0412), unite în `main` și publicate pe test.** **277** ADR 0254 propus (`bc5f146e`, acceptat cu
+  „Da, 1a–5a”); **278** 28.9↑d (`5af67ecd`); **279** 3.Cg-9 (Easy 3Draw 18.82.0, PR #225); **280** 10.7↑a; **281**
+  28.2↑-0 și -1 (scheletul Clasicului, Decupează / Copiază / Lipește); **282** rândul 69, 19.1↑m-1…m-4 (`e73eaa0f`, cu
+  proba treptei în `76e0076f`), pe test din ~13:30, proba de fum bună. **283** 28.9↑d-2, **284** 10.7↑b, **285** 28.2↑-2
+  și -7 (acțiunile editării și restul rândurilor în registru; primul complet căzuse la `boolean.spec.ts:94`, booleanul
+  din registru cerea exact două forme, peste 10.7↑a: reparat de linie în `835305b8`), în `2da8e2ec`, pe test din ~14:20.
+  **286–287** 19.1↑m-5 și m-6 (bagheta cu toleranța zecimală, marginea grilei, `DEPARTE` scos; otrăvurile 5 / 5),
+  **288** 3.Bj (scriptul publicării caută rapidul doar pe main: se blocase pe un rapid anulat al altei ramuri cu același
+  sha), **289** 10.7↑a-2 (gaura unirii după definiție), în `f03c7376`. **Recenziile** (limita API ridicată la 200 $):
+  3.Cg-9 un mărunțiș vechi; 10.7↑a un lucru important (refuzul fals „complicat”), reparat în a-2; 28.2↑-0/-1 un lucru
+  important (semnul clipboardului scris înaintea stocării, întors liniei ca 28.2↑-1b); m-4 toleranța zecimală, reparată în
+  m-5; m-5, m-6, 3.Bj, 28.9↑d-2, 10.7↑a-2 fără nimic important (mărunțișurile, la linii sau în 3.Bj-2); 10.7↑b două
+  mărunțișuri (→ 10.7↑b-2); **28.2↑-2…-7 două lucruri importante**: în modul urechilor deschis din export butoanele barei nu
+  mai fac nimic (acum în `main` și pe test, doar interfața) și proba lui „Oprește” din paletă nu verifică nimic, întoarse
+  liniei ca 28.2↑-7b, înaintea oricărei felii noi. Mărimile, din porțile stivelor: pornirea sub 125 kB, totalul sub
+  1 400 kB (ADR 0149). **La owner:** felia atelierului cu limita exactă de 15° (recomandat „Nu încă”), proba în aer a
+  urechilor pe goluri, cheile Stripe.
 - 16.12.2026, după-amiaza, a doua întrebare: **propunerea tăierii din prag, acceptată cu recomandările** („A, apoi B
   (Recomandat)”, „Celelalte din prima (Recomandat)”, „Da, făcut (Recomandat)”, „Linia 3D, după (Recomandat)”). Linia
   tăierii face 10.7↑a (Unește, Scade, Intersectează pe oricâte forme închise; la Scade, celelalte din prima) și 10.7↑b

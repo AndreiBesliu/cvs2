@@ -11,21 +11,17 @@ def o(id, fis, vechi, nou, set, ce):
 
 C = 'src/jobs/conturRelief.ts'
 
-o('Q00', C, 'const DEPARTE = 1;', 'const DEPARTE = 1;\nconst NEFOLOSIT_Q = 1;', 'c', 'martorul (trebuie să scape)')
+o('Q00', C, 'const PRAG = Math.fround(1e-6);', 'const PRAG = Math.fround(1e-6);\nconst NEFOLOSIT_Q = 1;', 'c', 'martorul (trebuie să scape)')
 o('Q01', C, 'const PRAG = Math.fround(1e-6);', 'const PRAG = 1e-6;', 'c',
   'pragul ca număr double: celula exact la limită iese afară (De la 2, Până la 5 dă „gol”)')
 o('Q02', C, 'susF = sus === null ? null : Math.fround(sus);', 'susF = sus;', 'c',
   'limita de sus ca double: un platou la 1,1 (float32, puțin peste) iese afară')
-o('Q03', C, '  const dif = (k: number): number => Math.fround(Math.abs(z[k]! - z0));', '  const dif = (k: number): number => Math.abs(z[k]! - z0) + 1e-9;', 'c',
-  'diferența baghetei nerotunjită: diferența exact cât toleranța iese afară')
+# Q03 (diferența baghetei ca float32), Q05 și Q06 (`DEPARTE`, marginea grilei) au plecat odată cu codul lor, în 19.1↑m-5:
+# diferența și toleranța se judecă acum cu marja de o jumătate de ulp, iar marginea grilei o închide pragul PRAG / 2.
+# Otrăvurile lor noi sunt în `19.1m-5.py` (R01, R02, R03).
 o('Q04', C, '      if (deJos(w) < PRAG) v = Math.min(v, a);', '      if (deJos(w) < PRAG) v = Math.min(v, Math.min(a, b));', 'c',
   'spre o vecină prea joasă, câmpul ia și marja de sus: conturul platoului de la „sus” se strânge cu o jumătate de celulă')
-o('Q05', C, '    f[k] = v === Infinity ? Math.max(Math.min(a, b), DEPARTE) : v;', '    f[k] = v === Infinity ? Math.min(a, b) : v;', 'c',
-  'fără vecine din afară, câmpul rămâne la marjă: pe marginea grilei, conturul platoului de la „sus” se strânge')
-o('Q06', C, '    f[k] = margine ? d + PRAG : Math.max(d + PRAG, DEPARTE);', '    f[k] = d + PRAG;', 'c',
-  'bagheta: pe marginea grilei, conturul se strânge la centrele celulelor cu diferența exact cât toleranța')
-o('Q07', C, '  const n = nx * ny, z0 = z[j0 * nx + i0]!, f = new Float32Array(n), legat = new Uint8Array(n), tF = Math.fround(t);',
-  '  const n = nx * ny, z0 = z[j0 * nx + i0]!, f = new Float32Array(n), legat = new Uint8Array(n), tF = t - 1e-9;', 'c',
+o('Q07', C, '  const marja = (k: number): number => t - Math.abs(z[k]! - z0)', '  const marja = (k: number): number => t - 1e-6 - Math.abs(z[k]! - z0)', 'c',
   'toleranța micșorată: toleranța 0 nu mai ia platoul apăsat')
 
 SETURI = {

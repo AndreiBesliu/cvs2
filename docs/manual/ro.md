@@ -611,16 +611,30 @@ Cât panoul e deschis, copiile se văd pe pânză, punctat. Dacă rețeaua nu se
 la plafon, copii prea departe), panoul spune de ce, iar Copiază rămâne inactiv. După copiere sunt alese originalul și copiile.
 
 **Offset** (în extensia barei, lângă Copiere, butonul cu un pătrat într-un contur punctat) desenează un contur paralel cu
-fiecare formă închisă aleasă, la distanța scrisă (mm, între 0,01 și 1000), **spre exterior** sau **spre interior**. Conturul
+fiecare formă aleasă, la distanța scrisă (mm, între 0,01 și 1000), **spre exterior** sau **spre interior**. Conturul
 vine din același motor ca tăierea, exact, din linii și arce. **Colțurile:**
 - **Ca originalul** (implicit): un colț ascuțit rămâne ascuțit, cu laturile prelungite până se întâlnesc. Un colț mai ascuțit
   de ~11° rămâne rotunjit (altfel vârful ar fugi departe de formă), la fel unul care s-ar apropia de altă parte a formei.
 - **Rotunjite**: fiecare colț se rotunjește cu raza egală cu distanța, în ambele sensuri. Pe un dreptunghi, și spre interior.
+- **Ascuțite**: ca originalul, dar cu limita aleasă de tine (câmpul **Limita, × distanța**, între 1 și 100, implicit 4):
+  un colț al cărui vârf ar ajunge mai departe de limită ori distanța se taie drept acolo, în loc să rămână rotunjit. Cu
+  limita 4 se taie colțurile mai ascuțite de ~29°, ca în programele de desen vectorial.
+
+**Căile deschise** (o linie, o cale desenată cu Pen sau importată) au rândul lor în panou, **Căile deschise**:
+- **Bandă** (implicit): conturul închis din jurul căii, la distanța aleasă de ambele părți, cu capetele rotunde (ca urma
+  unei freze de lățime dublă). Colțurile căii urmează alegerea de mai sus.
+- **Stânga** / **Dreapta**: o cale paralelă, deschisă, pe stânga sau pe dreapta sensului în care a fost desenată calea.
+
+Sensul (spre exterior / spre interior) contează doar pe formele închise. Banda nu se poate face când calea se apropie de ea
+însăși mai mult decât dublul distanței (un U îngust, de exemplu): panoul spune de ce; încearcă o distanță mai mică sau o cale
+paralelă. Curbele (cubicele) intră ca arce, la 0,001 mm, ca la tăiere. O cale care se atinge singură (sau are capetele în
+același punct) oprește tot offsetul, și al formelor alese lângă ea: panoul o spune; scoate-o din selecție sau repar-o cu
+Verifică vectorii.
 
 Fiecare formă se decalează după interiorul ei (la o piesă cu mai multe contururi, fiecare contur separat), iar un contur care se rupe în bucăți dă mai multe forme. Formele noi sunt căi independente, cu operația lor
 implicită, alese după Aplică; originalele rămân, iar totul e un singur pas de anulare.
 - Cât panoul e deschis, contururile noi se văd pe pânză, punctat.
-- Formele deschise alese se sar (panoul spune câte); doar deschise, offsetul nu se poate face.
+- Reliefurile și modelele 3D alese se sar (panoul spune câte); doar ele, offsetul n-are ce decala.
 - Spre interior, o formă prea mică pentru distanța cerută oprește tot, cu motivul: nimic nu se face pe jumătate.
 
 ## Booleanul: unirea, scăderea, intersecția
@@ -646,7 +660,8 @@ Butoanele sunt active de la două forme alese. Calculul se face în fundal; dac�
 aplică și îți spune s-o iei de la capăt. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
 (o linie) sau are mai multe contururi (o piesă importată), dacă nicio formă nu le atinge pe celelalte (unirea și scăderea nu le-ar
 schimba), dacă nu au nimic în comun (intersecția), dacă din prima nu rămâne nimic (scăderea) sau, rar, dacă rezultatul ar avea
-găuri care se suprapun (atunci fă-l în doi pași).
+o formă rămasă într-o gaură a ei (atunci fă-l în doi pași). Două rame unite, cu găurile suprapuse sau una în alta, dau găurile
+lor comune, în orice ordine le-ai ales.
 
 ## Legarea căilor
 %% capitol: legare
@@ -1728,9 +1743,10 @@ exportului (depinde de post și de frezele programului) și se ține și ea.
 Setările $$ nu trebuie lipite de mână: cu mașina legată în fereastra [Mașina](#masina), **Citește setările de la mașină** îi cere
 controlerului `$$` și pune liniile primite (`$0=…`, `$110=…`) în câmpul lor, în locul celor de acolo; sub buton scrie câte setări
 a pus. E doar o citire: controlerului îi pleacă doar `$$` (o vezi în jurnalul Mașinii, cu răspunsul ei), iar în setările lui nu se
-schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă sau cât mașina nu e în repaus
-(Idle), butonul e oprit și spune de ce; dacă legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne
-cum era.
+schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă, cât mașina n-a spus încă că stă
+pe loc (Idle; și imediat după legare, până la primul ei raport) sau cât răspunde la altă comandă, butonul e oprit și spune de ce;
+pornește singur când mașina e gata. Citirea pleacă pe loc sau deloc, deci nu stă niciodată în fața lui **Deblochează**. Dacă
+legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne cum era.
 
 În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
 piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile

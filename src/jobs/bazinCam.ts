@@ -58,9 +58,15 @@ export class CalculAnulat extends Error {
   constructor() { super('calculul a fost anulat'); }
 }
 
-/** Workerul CAM a căzut, a tăcut peste termen sau a trimis ceva necitibil: o defecțiune, de trecut în jurnal. */
+/**
+ * Workerul CAM a căzut, a tăcut peste termen sau a trimis ceva necitibil: o defecțiune, de trecut în jurnal. `fel`: `termen`
+ * când calculul a pornit și n-a răspuns la timp (mai puțin de calculat poate ajuta), `cazut` când workerul n-a putut fi adus
+ * sau citit (rețeaua, o versiune nouă: doar o încercare nouă ajută).
+ */
 export class LucratorCazut extends Error {
   override readonly name = 'LucratorCazut';
+  readonly fel: 'termen' | 'cazut';
+  constructor(message: string, fel: 'termen' | 'cazut' = 'cazut') { super(message); this.fel = fel; }
 }
 
 /** Un worker pe calcul, oprit la capătul lui. */
@@ -69,7 +75,7 @@ function inWorker(cerere: CerereCam, transfer: Transferable[], semnal: AbortSign
     let gata = false;
     const w = new Worker(new URL('./lucratorCam.ts', import.meta.url), { type: 'module', name: `cam-${cerere.fel}` });
     const anuleaza = (): void => { cade(new CalculAnulat()); };
-    const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`)); }, termenMs);
+    const termen = setTimeout(() => { cade(new LucratorCazut(`calculul CAM n-a răspuns în ${Math.round(termenMs / 1000)} s`, 'termen')); }, termenMs);
     function termina(): void {
       gata = true;
       clearTimeout(termen);

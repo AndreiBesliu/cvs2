@@ -166,3 +166,43 @@ test('în modul urechilor, butoanele barei editării (Lipire, Grilă) merg ca ta
   await expect(mod).toHaveCount(0);
   await expect(page.getByTestId('mesaj-unealta')).toHaveCount(0);
 });
+
+test('în modul urechilor nu se schimbă desenul: foaia nouă și alegerea din listă sunt refuzate; Lipire și Grilă merg (felia 28.2↑-10)', async ({ page }) => {
+  await page.goto('/');
+  await scrieVersiune(page, STRANSE);
+  await page.reload();
+  const randuri = page.getByTestId('lista-vectori').locator('button[data-instanta]');
+  await expect(randuri).toHaveCount(3);
+  await randuri.nth(0).click();
+  await expect(randuri.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-urechi="p/o1"]');
+  await rand.locator('[data-camp="urechi-alese"]').check();
+  await rand.locator('[data-buton="urechi-alege"]').click();
+  const mod = page.getByTestId('mod-urechi');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  const foi = page.getByTestId('lista-vectori').locator('[data-foaie]');
+  await expect(foi).toHaveCount(1);
+  // „+ Foaie nouă” și un clic pe alt rând al listei: refuzate (o foaie, aceeași alegere).
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await randuri.nth(2).click();
+  // Lipire și Grilă merg.
+  const grila = page.locator('.insula.bara [data-editare="grila"]');
+  const g = await grila.getAttribute('aria-pressed');
+  await grila.click();
+  await expect(grila).toHaveAttribute('aria-pressed', g === 'true' ? 'false' : 'true');
+  const lipire = page.locator('.insula.bara [data-editare="lipire"]');
+  const l = await lipire.getAttribute('aria-pressed');
+  await lipire.click();
+  await expect(lipire).toHaveAttribute('aria-pressed', l === 'true' ? 'false' : 'true');
+  await expect(foi).toHaveCount(1);
+  await expect(randuri.nth(2)).toHaveAttribute('aria-pressed', 'false');
+  await expect(randuri.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  // După „Renunță” și fereastra închisă, același buton face o foaie: refuzul era doar al modului.
+  await mod.locator('[data-buton="urechi-renunta"]').click();
+  await expect(mod).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[aria-labelledby="export-titlu"]')).toHaveCount(0);
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(foi).toHaveCount(2);
+});

@@ -310,6 +310,33 @@ test('registrul spune fiecare rulare cerută, cu rezultatul ei', () => {
   assert.deepEqual(vazute, ['a.merge:ok', 'a.nu:motiv.nimic-ales', 'a.lipsa:motiv.actiune-necunoscuta']);
 });
 
+test('o acțiune care aruncă intră în pași (cu „ok”: a rulat); una rulată de alta vine după ea; refuzul aflat rulând rămâne (28.2↑-10)', () => {
+  const vazute: string[] = [];
+  const r = creeazaRegistru<Record<string, never>>([
+    { id: 'a.arunca', eticheta: 'motiv.nimic-ales', capabilitate: 'desen', activa: () => true, ruleaza: () => { throw new Error('boom'); } },
+    { id: 'a.interioara', eticheta: 'motiv.nimic-ales', capabilitate: 'desen', activa: () => true, ruleaza: () => undefined },
+    { id: 'a.exterioara', eticheta: 'motiv.nimic-ales', capabilitate: 'desen', activa: () => true, ruleaza: () => { ruleaza(r, 'a.interioara', {}); ruleaza(r, 'a.nu', {}); } },
+    { id: 'a.nu', eticheta: 'motiv.nimic-ales', capabilitate: 'desen', activa: () => 'motiv.nimic-ales', ruleaza: () => undefined },
+    { id: 'a.refuza', eticheta: 'motiv.nimic-ales', capabilitate: 'desen', activa: () => true, ruleaza: () => ({ ok: false, motiv: 'motiv.forme-inchise' }) },
+    { id: 'a.arunca-dupa', eticheta: 'motiv.nimic-ales', capabilitate: 'desen', activa: () => true, ruleaza: () => { ruleaza(r, 'a.interioara', {}); throw new Error('boom'); } },
+  ], () => true);
+  observaRularile((id, s) => { vazute.push(`${id}:${s.ok ? 'ok' : s.motiv}`); });
+  assert.throws(() => ruleaza(r, 'a.arunca', {}), /boom/);
+  ruleaza(r, 'a.exterioara', {});
+  ruleaza(r, 'a.refuza', {});
+  assert.throws(() => ruleaza(r, 'a.arunca-dupa', {}), /boom/);
+  // După o excepție, registrul nu rămâne „în rulare”: următoarea acțiune se spune de îndată.
+  ruleaza(r, 'a.interioara', {});
+  observaRularile(null);
+  assert.deepEqual(vazute, [
+    'a.arunca:ok',
+    'a.exterioara:ok', 'a.interioara:ok', 'a.nu:motiv.nimic-ales',
+    'a.refuza:motiv.forme-inchise',
+    'a.arunca-dupa:ok', 'a.interioara:ok',
+    'a.interioara:ok',
+  ]);
+});
+
 /** Pompa, cu un ceas de mână: `amana` ține funcțiile, `pas()` le rulează pe cele scadente. */
 function pompaDeProba(raspunsuri: RezultatPompa[], extra: { cont?: () => string | null } = {}) {
   const m = mediu();
