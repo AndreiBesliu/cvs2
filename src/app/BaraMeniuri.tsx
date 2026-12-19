@@ -159,15 +159,6 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
   useEffect(() => {
     const tasta = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
-      // Escape închide meniul deschis și cu focusul în afara lui (mausul a schimbat meniul de sub un rând ales).
-      if (e.key === 'Escape' && deschisRef.current !== null) {
-        e.preventDefault();
-        const k = deschisRef.current;
-        setDeschis(null);
-        setSub(null);
-        titluri()[k]?.focus();
-        return;
-      }
       if (e.key === 'F10' && !e.altKey && !e.shiftKey) {
         e.preventDefault();
         if (!inapoi.current) inapoi.current = document.activeElement;
@@ -192,9 +183,26 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
         inapoi.current = null;
       }
     };
+    // Cu un meniu deschis și focusul în afara barei și a meniurilor (rândul focusat a plecat sub maus; în Safari un clic nu
+    // focusează titlul), Escape și Enter sunt ale meniului: luate la captură, înaintea desenului (recenzia lui 28.2↑-12).
+    // Escape închide meniul, Enter nu face nimic; cu focusul în meniu, rândurile își țin tastele, ca până acum.
+    const tastaInAfara = (e: KeyboardEvent): void => {
+      if (deschisRef.current === null || (e.key !== 'Escape' && e.key !== 'Enter')) return;
+      const f = document.activeElement;
+      if (f instanceof Node && (bara.current?.contains(f) || meniu.current?.contains(f) || submeniu.current?.contains(f))) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.key !== 'Escape') return;
+      const k = deschisRef.current;
+      setDeschis(null);
+      setSub(null);
+      titluri()[k]?.focus();
+    };
+    window.addEventListener('keydown', tastaInAfara, true);
     window.addEventListener('keydown', tasta);
     document.addEventListener('pointerdown', apasa, true);
     return () => {
+      window.removeEventListener('keydown', tastaInAfara, true);
       window.removeEventListener('keydown', tasta);
       document.removeEventListener('pointerdown', apasa, true);
     };

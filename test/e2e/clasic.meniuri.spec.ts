@@ -111,6 +111,36 @@ test('cu o cale începută cu Pen, Escape și Enter dintr-un meniu sunt ale meni
   await expect(pen).toHaveAttribute('data-noduri', '2');
 });
 
+test('cu o cale Pen începută și un meniu deschis, Escape și Enter sunt ale meniului oriunde ar fi focusul (recenzia lui 28.2↑-12)', async ({ page }) => {
+  await deschide(page);
+  await page.locator('[data-unealta="pen"]').click();
+  await page.mouse.click(600, 420);
+  await page.mouse.click(700, 440);
+  const pen = page.getByTestId('pen');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  // Editare din tastatură, apoi mausul pe Vectori: rândul focusat pleacă, iar focusul cade pe `body`, cu meniul deschis.
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await titlu(page, 'Vectori').hover();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
+  // Focusul pe `body` oricum, ca în Safari, unde un meniu deschis cu mausul lasă focusul pe pânză.
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  // Enter nu termină calea; Escape închide meniul și nu aruncă calea.
+  await page.keyboard.press('Enter');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  // Escape a lăsat focusul pe titlul Vectori; încă un Escape îl dă paginii, iar fără meniu tastele sunt din nou ale căii:
+  // Enter o termină.
+  await expect(titlu(page, 'Vectori')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  await page.keyboard.press('Enter');
+  await expect(pen).toHaveAttribute('data-noduri', '0');
+});
+
 test('Mașina: rândurile ei sunt oprite cât fereastra n-a fost deschisă, cu motivul; după, vin din registru', async ({ page }) => {
   await deschide(page);
   await titlu(page, 'Mașina').click();
@@ -172,16 +202,23 @@ test('Ajutor › Manualul deschide manualul; un clic în afara barei închide me
 });
 
 test('în Insule nu e nicio bară de meniuri; Alt + F rămâne al browserului', async ({ page }) => {
+  // Ascultătorul probei stă pe `window`, la captură, pus înaintea aplicației: vede tasta oricum ar opri-o aplicația
+  // (recenzia lui 28.2↑-12). Se uită după toate ascultătoarele, la `setTimeout`.
+  await page.addInitScript(() => {
+    const w = window as unknown as { oprite: string[]; vazute: string[] };
+    w.oprite = [];
+    w.vazute = [];
+    window.addEventListener('keydown', (e) => {
+      w.vazute.push(e.key);
+      setTimeout(() => { if (e.defaultPrevented) w.oprite.push(e.key); }, 0);
+    }, true);
+  });
   await page.goto('/');
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   await expect(page.locator('[role="menubar"]')).toHaveCount(0);
   // Alt + F: aplicația nu-l ia (nicio oprire a lui, niciun meniu deschis), deci rămâne al browserului.
-  await page.evaluate(() => {
-    const w = window as unknown as { oprite: string[] };
-    w.oprite = [];
-    window.addEventListener('keydown', (e) => { setTimeout(() => { if (e.defaultPrevented) w.oprite.push(e.key); }, 0); });
-  });
   await page.keyboard.press('Alt+f');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { vazute: string[] }).vazute)).toContain('f');
   await expect.poll(() => page.evaluate(() => (window as unknown as { oprite: string[] }).oprite)).toEqual([]);
   await expect(page.locator('.meniu-clasic')).toHaveCount(0);
 });

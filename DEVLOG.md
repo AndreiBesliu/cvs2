@@ -22873,6 +22873,18 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-19 — Felia 28.2↑-13: Clasicul, un meniu deschis își ține Escape și Enter (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-12 (50541162900): „Calea Pen ia încă Escape și Enter cât un meniu al
+barei e deschis, dacă focusul nu e în el […] Fă-le ca 28.2↑-13, peste `481d250f` (fără `main` și fără -4), otrăvurile pe
+garda nouă, un commit raportat cu rapidul și completul verzi.”
+
+**Started:** 19.12, 21:24.
+
+**Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; calea Pen se dă
+la o parte cât un meniu e deschis. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
+aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13.
+
 ## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-11 (`unire-1219n`): „Recenzia lui -11, 50529865369 […] doar două
@@ -22897,7 +22909,7 @@ loc […] Fără schemă nouă […] Adu întâi `main`”.
 **Started:** 19.12, 19:45.
 
 **Completed:** 19.12. `main` (`a170f3a2`) adus. Bara de stare (câmpul `stare` al aranjamentului), zoomul ca listă, Clasicul
-în Aspectul, capitolul „Clasicul” în ambele limbi; docurile cu file și filele foilor, despărțite în 28.2↑-13 și 28.2↑-14.
+în Aspectul, capitolul „Clasicul” în ambele limbi; docurile cu file și filele foilor, despărțite în 28.2↑-14 și 28.2↑-15.
 Locul în pornire l-a făcut 28.2↑-12 (comanda înălțimilor de imprimare, adusă cu fereastra). Otrăvurile 28.2-4.
 
 ## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
