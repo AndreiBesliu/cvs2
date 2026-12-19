@@ -78,7 +78,9 @@ test('paleta de comenzi (Ctrl+K): se deschide, filtrează fără diacritice, rul
   await page.keyboard.press('Control+k');
   await expect(paleta).toBeVisible();
   await camp.fill('dreptunghi');
-  await expect(optiuni).toHaveCount(1);
+  // Din 28.2↑-2, „dreptunghi” găsește și unealta Dreptunghi, alături de acțiunea documentului.
+  await expect(optiuni).toHaveCount(2);
+  await expect(page.locator('[id="paleta-unealta.dreptunghi"]')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(paleta).toHaveCount(0);
   await expect(dreptunghi).toBeFocused();
