@@ -3214,6 +3214,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 19.12.2026, seara (unirile 294–297 din cloud): **mărunțișurile recenziilor și modul urechilor închis și pentru meniul
+  foii, unite în `main`.** **294** 28.9↑d-4 (`dba7e7e5`: un comentariu mutat la locul lui, comportamentul neschimbat);
+  **295** 10.7↑b-3 (`aa78f05d`: workerul CAM spune întâi că a primit cererea, deci o cădere de după e o eroare de
+  calcul; otrăvurile 3 / 3); **296** 28.2↑-10 (`a170f3a2`: în modul urechilor și al încrucișărilor deschis din export
+  trec doar Lipire, Grilă și uneltele, deci locurile urechilor nu se mai pot pierde sub mod; o acțiune care aruncă
+  intră în pașii de dinaintea erorii; otrăvurile 5 / 7, M03 practic echivalentă), pe test, proba de fum bună; **297**
+  28.2↑-11 (`3cf99f0c`: „Proprietăți” și „Așază pe foi…” din meniul foii nu mai ocolesc garda modului urechilor;
+  completul 50529848644 verde). **Recenziile:** 28.9↑d-4, 10.7↑b-3 fără nimic; 28.2↑-10 un lucru dinainte (meniul foii),
+  reparat în -11; 28.2↑-11 două mărunțișuri (o probă `toHaveCount(0)` care trece imediat, un motiv nepotrivit la
+  „Așază pe foi”), la linie. **28.2↑-3 (bara de meniuri a Clasicului, `1a6b7308`) n-a intrat:** recenzia 50530510607
+  (1,31 $) a găsit două lucruri importante, verificate în cod: Alt+T deschide meniul Traseu și comută și „Arată
+  traseul” (ascultătorul din `App` nu se uită la Alt), iar rândurile meniurilor nu arată tastele din tabelul
+  scurtăturilor. Întoarse liniei ca 28.2↑-12, înaintea lui 28.2↑-4; Clasicul nu se poate încă alege din Aspectul,
+  deci nimic nu ajungea la utilizatori. Pornirea cu ușa și cu Atelierul: 124,2 / 125 kB.
 - 19.12.2026, după-amiaza (unirile 290–293 din cloud): **reparațiile recenziilor de azi, unite în `main` și publicate
   pe test** (`501b5df0`, din ~16:45, proba de fum bună). **290** 28.2↑-8 și 28.2↑-9 (`3661f737`; clipboardul nu mai
   pierde plicul în tăcere când stocarea nu-l ține; butoanele barei în modul urechilor; proba lui „Oprește” din paletă
