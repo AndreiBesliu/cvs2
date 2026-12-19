@@ -251,6 +251,8 @@ const INTARZIERE_TRASEU_MS = 300;
 
 /** Foaia documentului nou: bucata minimă a plăcii 1. */
 const FOAIA_IMPLICITA = { latime: 300, inaltime: 200, grosime: 18 };
+/** Acțiunile pe document permise cât ține un mod deschis din export: cele care nu scriu desenul (felia 28.2↑-10). */
+const permisaInMod = (id: string): boolean => id === 'vedere.lipire' || id === 'vedere.grila' || id.startsWith('unealta.');
 /** Fără foi vecine pe pânză (ADR 0210 §1): aceeași listă, ca pânza să nu i-o trimită workerului din nou la fiecare editare. */
 const NICIO_VECINA: readonly FoaieVecina[] = [];
 
@@ -1066,9 +1068,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * a desenului pe care omul îl vede.
    */
   const dialogDeschis = useRef(false);
-  dialogDeschis.current = dialogExport || coadaImport !== null || cerereLucrare !== null || modalExtensii || modalMasina || dialogAsezare || aspect || freze || abonament || setari || proiecte || raport !== null;
-  /** Un dialog sau paleta: aplicația de sub ele e inertă. Cât pui urechile pe desen (ADR 0211), pânza lucrează. */
-  const modal = (dialogDeschis.current && !modDinExport) || paleta;
+  const altDialog = coadaImport !== null || cerereLucrare !== null || modalExtensii || modalMasina || dialogAsezare || aspect || freze || abonament || setari || proiecte || raport !== null;
+  dialogDeschis.current = dialogExport || altDialog;
+  /** Doar fereastra exportului, ascunsă cât ține modul urechilor sau al încrucișărilor (nu și Setări, Proiecte… deschise peste el). */
+  const doarExportInMod = useRef(false);
+  doarExportInMod.current = modDinExport && !altDialog;
+  /** Un dialog sau paleta: aplicația de sub ele e inertă. Cât pui urechile pe desen (ADR 0211), pânza lucrează; o altă fereastră deschisă peste mod o face din nou inertă (28.2↑-10). */
+  const modal = (dialogDeschis.current && !doarExportInMod.current) || paleta;
   const modalRef = useRef(modal);
   modalRef.current = modal;
   useEffect(() => {
@@ -1089,8 +1095,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     };
   }, []);
   const ruleazaDocument = (id: string, ctx: ContextDocument): RezultatActiune => {
-    // Fereastra exportului ascunsă cât ține modul urechilor sau al încrucișărilor: bara editării se poate apăsa (felia 28.2↑-9).
-    if (dialogDeschis.current && !modDinExport) return { ok: false, motiv: 'motiv.nimic-ales' };
+    // Cât ține modul urechilor sau al încrucișărilor, deschis din fereastra exportului, trec doar acțiunile care nu scriu
+    // documentul: Lipire, Grilă, uneltele (felia 28.2↑-10). Orice schimbare a desenului ar schimba nodurile de sub mod, iar
+    // locurile urechilor, scrise la „Gata”, ar rămâne pe noduri care nu mai sunt.
+    if (dialogDeschis.current && !(doarExportInMod.current && permisaInMod(id))) return { ok: false, motiv: 'motiv.nimic-ales' };
     return ruleaza(registru, id, ctx);
   };
   /**

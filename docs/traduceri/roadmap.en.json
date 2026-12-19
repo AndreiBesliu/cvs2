@@ -1701,6 +1701,10 @@
       "ro": "Ancora și tastele transformării, aduse din etapa 6",
       "en": "The transform anchor and keys, brought forward from stage 6"
     },
+    "317c70d0d36f282c": {
+      "ro": "**Clasicul: reparațiile recenziilor lui 28.2↑-9 și -8** (ADR 0254 §2; recenziile 50510349714 și 50510347024). În modul urechilor și al încrucișărilor, deschis din export, trec doar Lipire, Grilă și uneltele: foaia nouă, ștergerea foii, alegerea din listă, Grupează, booleanul, tăierea și alinierea rămân refuzate (altfel locurile urechilor rămâneau pe noduri care nu mai sunt, iar piesa ieșea fără urechi); scutirea, doar a ferestrei exportului. Pașii dinaintea unei erori țin și acțiunea care aruncă, în ordinea cererii. Pornirea 116,858 → 116,920 kB (cu ușa și cu Atelierul 124,2 / 125). **Proba întâi:** `urechi-alese.spec.ts` (+1), `utilizare.inregistrator.test.ts` (+1). **Otrăvurile:** 28.2-10.",
+      "en": "**Classic: the review fixes for 28.2↑-9 and -8** (ADR 0254 §2; reviews 50510349714 and 50510347024). In the tabs and crossings modes opened from the export, only Snap, Grid and the tools pass: a new sheet, deleting a sheet, picking from the list, Group, boolean, cutting and alignment stay refused (otherwise the chosen tab places stayed on nodes that no longer exist, and the part came out without tabs); the exemption is only for the export window. The steps before an error keep an action that throws, in request order. Startup 116.858 → 116.920 kB (with the door and Atelier 124.2 / 125). **Probe first:** `urechi-alese.spec.ts` (+1), `utilizare.inregistrator.test.ts` (+1). **Poisons:** 28.2-10."
+    },
     "318f31a18f8357ed": {
       "ro": "Zoomul pe planșă, Lipire și Grilă cu nume, gesturile cu două degete",
       "en": "Zoom on the sheet, Snap and Grid with names, two-finger gestures"
@@ -8068,6 +8072,10 @@
     "ef010b74384aa699": {
       "ro": "3.5 (transcrierile rejucate pe emulator) și prima felie a etapei",
       "en": "3.5 (the transcripts replayed on the emulator) and the stage's first slice"
+    },
+    "ef468ab558b6ca8e": {
+      "ro": "Clasicul: reparațiile recenziilor lui 28.2↑-9 și -8",
+      "en": "Classic: the review fixes for 28.2↑-9 and -8"
     },
     "ef502da8532512a1": {
       "ro": "Driverele imprimantelor și comenzile din timpul imprimării",
