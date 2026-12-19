@@ -113,8 +113,8 @@ test('intersecția cu conturul exterior al unei rame; mai puțin de două forme:
   const d = docDin(stoc, ...rama, drept('patrat', -10, -10, 60, 60));
   const r = reusit(booleanSelectie(d, 0, ['jos', 'sus', 'st', 'dr'], 'reuniune'));
   assert.equal(r.forme.length, 1);
-  // Rama e acum o formă cu o gaură: o pun în document și o intersectez cu pătratul (−10,−10)–(50,50): rămâne colțul ramei,
-  // un L de 50 × 50 minus 40 × 40.
+  // În document pun doar conturul exterior al ramei (gaura ei stă aparte, în `gauri`), deci intersecția cu pătratul
+  // (−10,−10)–(50,50) e colțul plin 50 × 50 (2 500), nu L-ul ramei (900).
   const f = r.forme[0]!;
   const ramaDoc = { id: 'rama', forma: f.forma, matrice: { ...ID, e: f.x, f: f.y } };
   const s = reusit(booleanSelectie(docDin(stoc, ramaDoc, drept('patrat', -10, -10, 60, 60)), 0, ['rama', 'patrat'], 'intersectie'));
@@ -132,4 +132,39 @@ test('plafonul: 201 de forme alese se refuză (`multe`), 200 se primesc', () => 
   const u = reusit(booleanSelectie(d, 0, ids.slice(0, 200), 'reuniune'));
   assert.equal(u.forme.length, 1);
   aproape(arie(u.forme[0]!), (2 * 200 + 2) * 4, 'bara');
+});
+
+/** Rama dintr-un pătrat (x, y, latura L, grosimea g), din patru bare care se suprapun la colțuri, cu prefixul p. */
+const ramaDin = (p: string, x: number, y: number, L: number, g: number) => [
+  drept(`${p}jos`, x, y, L, g), drept(`${p}sus`, x, y + L - g, L, g), drept(`${p}st`, x, y, g, L), drept(`${p}dr`, x + L - g, y, g, L),
+];
+
+test('două rame concentrice legate de o punte: o formă cu două găuri, în orice ordine (recenzia 10.7↑a)', () => {
+  // Rama mare 100 × 100 (gaura 80 × 80), cea mică 40 × 40 la (30, 30) (gaura 30 × 30), puntea 4 × 27 din (48, 5).
+  const ext = ramaDin('e', 0, 0, 100, 10), int = ramaDin('i', 30, 30, 40, 5);
+  const d = docDin(stoc, ...ext, ...int, drept('punte', 48, 5, 4, 27));
+  const ie = ext.map((x) => x.id), ii = int.map((x) => x.id);
+  for (const ordine of [[...ie, ...ii, 'punte'], [...ie, 'punte', ...ii], ['punte', ...ii, ...ie], [...ii, 'punte', ...ie], [...ii, ...ie, 'punte']]) {
+    const u = reusit(booleanSelectie(d, 0, ordine, 'reuniune'));
+    assert.equal(u.forme.length, 1, ordine.join());
+    const f = u.forme[0]!;
+    assert.equal(f.gauri.length, 2, `două găuri (${ordine.join()})`);
+    // 3 600 + 700 + puntea dintre rame (4 × 20).
+    aproape(arie(f), 4380, `aria (${ordine.join()})`, 1e-6);
+    aproape(Math.min(...f.gauri.map((g) => Math.abs(arieCuSemn(contur(f, g))))), 900, 'gaura ramei mici');
+  }
+});
+
+test('două rame care se suprapun, cu găurile suprapuse: trei găuri, aria 3 400, în orice ordine', () => {
+  const a = ramaDin('a', 0, 0, 60, 10), b = ramaDin('b', 30, 0, 60, 10);
+  const d = docDin(stoc, ...a, ...b);
+  const ia = a.map((x) => x.id), ib = b.map((x) => x.id);
+  for (const ordine of [[...ia, ...ib], [...ib, ...ia], [ia[0]!, ib[0]!, ia[1]!, ib[1]!, ia[2]!, ib[2]!, ia[3]!, ib[3]!]]) {
+    const u = reusit(booleanSelectie(d, 0, ordine, 'reuniune'));
+    assert.equal(u.forme.length, 1, ordine.join());
+    const f = u.forme[0]!;
+    // Găurile: (10..30) × (10..50), (40..50) × (10..50) (comună celor două) și (60..80) × (10..50).
+    assert.deepEqual(f.gauri.map((g) => Math.round(Math.abs(arieCuSemn(contur(f, g))))).sort((x, y) => x - y), [400, 800, 800], ordine.join());
+    aproape(arie(f), 3400, `aria (${ordine.join()})`, 1e-6);
+  }
 });

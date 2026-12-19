@@ -681,7 +681,8 @@ The buttons are active from two shapes chosen. The calculation runs in the backg
 boolean is not applied and asks you to start again. The boolean is refused, with the reason shown at the bottom middle of the
 canvas, if a shape is open (a line) or has several outlines (an imported part), if no shape touches the others (uniting or
 subtracting would not change them), if they have nothing in common (intersecting), if nothing remains of the first
-(subtracting) or, rarely, if the result would have overlapping holes (then do it in two steps).
+(subtracting) or, rarely, if the result would have a shape left inside one of its own holes (then do it in two steps). Two
+frames united, with their holes overlapping or one inside the other, give their common holes, in whatever order you chose them.
 
 ## Joining paths
 %% capitol: legare
