@@ -32,7 +32,7 @@ o('K02', B, "      focusPrimul.current = 'meniu';\n    };", "    };", 'e2e',
   'Alt + litera deschide meniul fără focusul pe primul rând')
 o('K03', B, "        setSub(el.dataset['sub']);\n        focusPrimul.current = 'sub';", "        setSub(el.dataset['sub']);", 'e2e',
   'dreapta deschide submeniul fără să-i dea focusul')
-o('K04', B, "    if (tinta instanceof HTMLElement && tinta.isConnected) tinta.focus();", "", 'e2e',
+o('K04', B, "    if (tinta instanceof HTMLElement && tinta.isConnected) tinta.focus();\n    // După închidere", "    // După închidere", 'e2e',
   'după un rând ales, focusul nu se mai întoarce unde era')
 o('K05', B, "      else inchide(true);\n    }\n    else if (e.key === 'ArrowLeft')", "      else inchide(false);\n    }\n    else if (e.key === 'ArrowLeft')", 'e2e',
   'Escape în meniu nu lasă focusul pe titlu')
