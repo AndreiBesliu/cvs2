@@ -11,8 +11,7 @@ import { LIMBI, type Limba } from '../i18n/tipuri.ts';
 import { avertismente, type Avertisment } from '../model/avertismente.ts';
 import { documentNou, type Document, type ImagineFoaie, type LocUreche, type Operatie } from '../model/document.ts';
 import { areReliefSauModel, cutieElement } from '../model/forme.ts';
-import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
-import { executa as executaComanda, istoricNou, type Istoric } from '../model/jurnal.ts';
+import { executa as executaComanda, istoricNou, type Comanda, type Istoric } from '../model/jurnal.ts';
 import { elementeFoaie, type ElementLume } from '../model/lume.ts';
 import { doarFoaia, indexFoaieActiva, locuriFoi, materialFoaie, numeFoaie } from '../model/foi.ts';
 import { actiuneInCurs, creeazaRegistru, ruleaza, stare, toate, type RezultatActiune } from '../ui/actiuni.ts';
@@ -362,10 +361,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // active (ADR 0210 §1), ca exportul.
   const [desenImprimanta] = useState(() => () => ({ doc: doarFoaia(curenta.current.istoric.doc, curenta.current.foaie), selectie: curenta.current.selectie }));
   // Înălțimea de imprimare a pieselor (ADR 0191, 3.6l), scrisă din același dialog: o comandă obișnuită (cu anularea), pe
-  // documentul de acum; în doar-citire, niciuna.
-  const scrieInaltimiImprimanta = doarCiteste(mod) ? null : (inaltimi: ReadonlyMap<string, number | null>): void => {
+  // documentul de acum; în doar-citire, niciuna. Comanda o face fereastra Imprimanta, adusă la cerere (felia 28.2↑-12).
+  const scrieInaltimiImprimanta = doarCiteste(mod) ? null : (fa: (d: Document) => Comanda | null): void => {
     const h = curenta.current.istoric;
-    const c = comandaInaltimi(h.doc, inaltimi);
+    const c = fa(h.doc);
     if (!c) return;
     const nou = executaComanda(h, c);
     curenta.current = { ...curenta.current, istoric: nou };

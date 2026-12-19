@@ -22882,7 +22882,11 @@ cât ține modul folosește `motiv.nimic-ales`. Dă-i un motiv al lui”.
 **Started:** 19.12, 19:35.
 
 **Completed:** 19.12. Proba așteaptă sfârșitul gestului, cu bucata dialogului încărcată înainte; fără gardă (F02) cade.
-Motivul `motiv.urechi-foi`, în ambele limbi.
+Motivul `motiv.urechi-foi`, în ambele limbi. Apoi, la cererea sesiunii principale (recenzia lui 28.2↑-3, 50530510607: „Oprește
+28.2↑-4 deocamdată: întâi reparațiile, ca 28.2↑-12, peste `07db7416`”), în aceeași felie: Alt + o literă nu e scurtătura
+literei, tastele rândurilor din tabel, focusul după un rând ales cu mausul, Escape și Enter față de Pen, motivul lui
+„Salvează ca rol…”, Alt + F în Insule; locul în pornire, comanda înălțimilor de imprimare adusă cu fereastra (116,924 →
+116,799 kB). Otrăvurile 28.2-12.
 
 ## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
 

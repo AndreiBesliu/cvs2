@@ -1497,6 +1497,7 @@ export const enEditare = {
   'clasic.rand.manual': 'Manual',
   'clasic.motiv.masina-nedeschisa': 'Open the Machine window first.',
   'clasic.motiv.fara-traseu': 'Show the toolpath first.',
+  'clasic.motiv.fara-rol': 'First choose a shape with a cut: the role is saved from the Cutting section of the properties.',
   'motiv.clipboard-gol': 'The clipboard is empty: copy some parts first.',
   'motiv.clipboard-stricat': 'What is in the clipboard cannot be pasted: copy again.',
   'motiv.clipboard-versiune': 'The parts in the clipboard come from another version of the app: copy them again.',

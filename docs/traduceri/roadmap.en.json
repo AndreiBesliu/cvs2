@@ -4433,10 +4433,6 @@
       "ro": "14.B↑: fila Sugestii",
       "en": "14.B↑: the Suggestions tab"
     },
-    "8124e7d0212e5c59": {
-      "ro": "**Clasicul: mărunțișurile recenziei lui 28.2↑-11** (ADR 0254 §2; recenzia 50529865369). Proba „Așază” din modul urechilor așteaptă sfârșitul gestului, cu bucata dialogului deja încărcată; refuzul din dialog are motivul lui (`motiv.urechi-foi`). **Otrăvurile:** F02 din 28.2-11, căzută din nou.",
-      "en": "**Classic: the small fixes from the 28.2↑-11 review** (ADR 0254 §2; review 50529865369). The “Arrange” probe in the tabs mode waits for the gesture to finish, with the dialog chunk already loaded; the refusal in the dialog has its own reason (`motiv.urechi-foi`). **Poisons:** F02 from 28.2-11, failing again."
-    },
     "8125dfaf7eb2f6cf": {
       "ro": "3.Cr (semnul din bară, ADR 0231 2a)",
       "en": "3.Cr (the sign in the bar, ADR 0231 2a)"
@@ -7208,6 +7204,10 @@
     "d5cd1c297c7a2d91": {
       "ro": "Comutatorul Ghidaje",
       "en": "The Guides toggle"
+    },
+    "d5dc629d131c7279": {
+      "ro": "**Clasicul: mărunțișurile recenziei lui 28.2↑-11** (ADR 0254 §2; recenzia 50529865369). Proba „Așază” din modul urechilor așteaptă sfârșitul gestului, cu bucata dialogului deja încărcată; refuzul din dialog are motivul lui (`motiv.urechi-foi`). Și recenzia lui 28.2↑-3 (50530510607): Alt + o literă nu e scurtătura literei (Alt+T nu mai comută „Arată traseul”), tastele rândurilor din tabelul scurtăturilor, focusul pleacă de pe bară după un rând ales cu mausul, Escape și Enter dintr-un meniu nu ajung la calea Pen-ului, motivul lui „Salvează ca rol…”, Alt + F în Insule. Pornirea 116,924 → 116,799 kB (comanda înălțimilor de imprimare, adusă cu fereastra). **Otrăvurile:** F02 din 28.2-11, căzută din nou; 28.2-12.",
+      "en": "**Classic: the small fixes from the 28.2↑-11 review** (ADR 0254 §2; review 50529865369). The “Arrange” probe in the tabs mode waits for the gesture to finish, with the dialog chunk already loaded; the refusal in the dialog has its own reason (`motiv.urechi-foi`). Also the 28.2↑-3 review (50530510607): Alt + a letter is not that letter's shortcut (Alt+T no longer toggles “Show toolpath”), the rows' keys from the shortcut table, the focus leaves the bar after a row chosen with the mouse, Escape and Enter in a menu don't reach the Pen path, the reason of “Save as role…”, Alt + F in Islands. Startup 116.924 → 116.799 kB (the print heights command, brought with the window). **Poisons:** F02 from 28.2-11, failing again; 28.2-12."
     },
     "d5ebb99f7f0e061e": {
       "ro": "**Degajările aceleiași bucle, rămase din etapa 2** (fără mașină; ADR 0134; „Continua”: etapa cea mai devreme cu ceva rămas fără mașină e 2, cu limita din ADR 0032, „se redeschide la 2.7”). Măsurat pe `main` (`46abd2a`): într-o gaură cu o limbă de material de 2 mm, T-bone-urile de la baza ei o tăiau de tot; la fel, dog-bone-urile pe limba de 1 mm și T-bone-urile pe cea de 6 mm (discurile se atingeau), plus degetul din mijloc al unei îmbinări cu degete tăiate pe exterior; niciun avertisment. Acum, §5 are două condiții noi. **d**, pereții piesei: discul de pe drum nu trece de un perete care nu vine din V, iar la sub 1 mm de el punctul discului cel mai apropiat nu e în K. **e**, degajările aceleiași bucle: doi candidați la sub D + 1, dintre care unul taie în K spre celălalt, se omit amândoi. Fanta 40 × 6,5 și mortiza 10 × 6,5 își păstrează degajările (probele sunt în deșeu, sau pe peretele comun), la fel colțul de lângă o aripioară subțire din desen. **Probele:** `cam.degajari.bucla.test.ts` (14, pe hârtie) și oracolul cu d și e (`degajari.bucla.oracol.test.ts`: cazurile D27–D38 pe 4 montaje, 2 martori și amprenta programelor cu degajări, aceeași ca pe `46abd2a`). Cu condițiile oprite în aplicație, pică exact cele 5 cazuri de omis și martorii. **Otrăvurile** din `test/otravuri/3.U.py`: 20; prima rulare (`a622bad`): 17 prinse, 3 scăpate (P03 → testul degetului de 2 mm de la marginea plăcii; P05 → proba mutată pe marginea discului, cu testul aripioarei; J04 echivalentă); pe codul final (`de51b67`): 19 / 20, plus J04 echivalentă, în clona din afara Drive-ului.",

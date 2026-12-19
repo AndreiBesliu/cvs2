@@ -1565,6 +1565,7 @@ export const roEditare = {
   'clasic.rand.manual': 'Manualul',
   'clasic.motiv.masina-nedeschisa': 'Deschide întâi fereastra Mașina.',
   'clasic.motiv.fara-traseu': 'Arată întâi traseul.',
+  'clasic.motiv.fara-rol': 'Alege întâi o formă cu o tăiere: rolul se salvează din secțiunea Tăierea a proprietăților.',
   'motiv.clipboard-gol': 'Clipboardul e gol: copiază întâi niște piese.',
   'motiv.clipboard-stricat': 'Ce e în clipboard nu se poate lipi: copiază din nou.',
   'motiv.clipboard-versiune': 'Piesele din clipboard sunt dintr-o altă versiune a aplicației: copiază-le din nou.',

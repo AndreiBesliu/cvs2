@@ -5,6 +5,7 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import type { ElementPaleta } from '../ui/Paleta.tsx';
 import { useLimba } from '../ui/useLimba.ts';
+import { tastaActiunii } from '../ui/scurtaturi.ts';
 import { MENIURI_CLASIC } from '../ui/aranjamentClasic.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
@@ -41,7 +42,8 @@ function linii(randuri: readonly RandMeniu[], dupaId: ReadonlyMap<string, Elemen
     const e = dupaId.get(id);
     if (e) {
       const nume = e.nume === undefined ? t(e.eticheta) : t(e.eticheta, { nume: e.nume });
-      return { id, nume, tasta: e.tasta, motiv: e.stare.ok ? null : t(e.stare.motiv) };
+      // Tasta din registru sau, ca în paletă, din tabelul scurtăturilor (felia 28.2↑-12).
+      return { id, nume, tasta: e.tasta ?? tastaActiunii(id), motiv: e.stare.ok ? null : t(e.stare.motiv) };
     }
     const l = LIPSA[id];
     return l ? { id, nume: t(l.eticheta), tasta: undefined, motiv: t(l.motiv) } : null;
@@ -105,7 +107,10 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     setSub(null);
     const tinta = inapoi.current;
     inapoi.current = null;
-    if (tinta instanceof HTMLElement && tinta.isConnected) tinta.focus();
+    // Focusul se întoarce unde era înaintea meniului; deschis cu mausul, „unde era” e chiar titlul (focusat de clic), deci
+    // focusul pleacă de pe bară, înapoi pe pagină, unde ascultă tastele desenului (felia 28.2↑-12).
+    if (tinta instanceof HTMLElement && tinta.isConnected && !bara.current?.contains(tinta)) tinta.focus();
+    else if (document.activeElement instanceof HTMLElement && bara.current?.contains(document.activeElement)) document.activeElement.blur();
     // După închidere: ca la paletă, acțiunea rulează cu meniul plecat (o fereastră a ei își ia focusul).
     setTimeout(() => {
       if (id === RAND_MANUAL) acum.current.manual();

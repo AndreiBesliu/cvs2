@@ -42,9 +42,67 @@ test('un clic deschide meniul; rândurile vin din registru, cu tasta și motivul
   await adauga(page, 'cerc');
   await titlu(page, 'Editare').click();
   await expect(rand(page, 'document.copiaza')).toHaveAttribute('aria-disabled', 'false');
+  // Tasta fiecărui rând, din registru sau din tabelul scurtăturilor, ca în paletă (recenzia lui 28.2↑-3).
+  await expect(rand(page, 'document.copiaza').locator('kbd')).toHaveText('Ctrl+C');
+  await expect(rand(page, 'document.duplica-selectia').locator('kbd')).toHaveText('Ctrl+D');
+  await expect(rand(page, 'document.sterge-selectia').locator('kbd')).toHaveText('Delete');
   await rand(page, 'document.copiaza').click();
   await expect(meniu(page)).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('CNC Vector Studio: 1 piesă copiată');
+  // Ales cu mausul, rândul nu lasă focusul pe titlul meniului: se întoarce pe pagină, unde ascultă tastele desenului.
+  await expect(titlu(page, 'Editare')).not.toBeFocused();
+  expect(await page.evaluate(() => document.activeElement?.closest('[role="menubar"]') ?? null)).toBeNull();
+  // Fișier și Trasee: tastele vederii, din tabel.
+  await titlu(page, 'Trasee').click();
+  await expect(rand(page, 'vedere.traseu').locator('kbd')).toHaveText('T');
+  await page.keyboard.press('Escape');
+});
+
+test('„Salvează ca rol…”, oprit, spune de unde se salvează rolul, nu „Selectează întâi ceva” (recenzia lui 28.2↑-3)', async ({ page }) => {
+  await deschide(page);
+  await titlu(page, 'Trasee').click();
+  await expect(rand(page, 'taiere.salveaza-rol')).toHaveAttribute('aria-disabled', 'true');
+  await expect(rand(page, 'taiere.salveaza-rol')).toContainText('Alege întâi o formă cu o tăiere: rolul se salvează din secțiunea Tăierea a proprietăților.');
+  await expect(rand(page, 'taiere.salveaza-rol')).not.toContainText('Selectează întâi');
+});
+
+test('Alt + T deschide Trasee și nu comută „Arată traseul”, oricare ascultător ar veni întâi (recenzia lui 28.2↑-3)', async ({ page }) => {
+  await deschide(page);
+  const comutator = page.locator('[data-actiune="vedere.traseu"]').first();
+  await expect(comutator).toHaveAttribute('aria-pressed', 'false');
+  // Ordinea ascultătorilor tastaturii se schimbă la fiecare randare a carcasei: o formă nouă o re-randează între încercări.
+  for (let k = 0; k < 4; k++) {
+    await page.keyboard.press('Alt+t');
+    await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.trasee');
+    await expect(comutator).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await expect(meniu(page)).toHaveCount(0);
+    await adauga(page, 'cerc');
+  }
+  // Fără Alt, T rămâne „Arată traseul”.
+  await page.locator('body').focus();
+  await page.keyboard.press('t');
+  await expect(comutator).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('cu o cale începută cu Pen, Escape și Enter dintr-un meniu sunt ale meniului, nu ale căii (recenzia lui 28.2↑-3)', async ({ page }) => {
+  await deschide(page);
+  await page.locator('[data-unealta="pen"]').click();
+  await page.mouse.click(600, 420);
+  await page.mouse.click(700, 440);
+  const pen = page.getByTestId('pen');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  // Editare, deschis din tastatură: primul rând (Anulează) e oprit; Enter nu-l rulează și nu termină calea.
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  // Escape închide meniul, iar calea rămâne începută.
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(pen).toHaveAttribute('data-noduri', '2');
 });
 
 test('Mașina: rândurile ei sunt oprite cât fereastra n-a fost deschisă, cu motivul; după, vin din registru', async ({ page }) => {
@@ -111,4 +169,13 @@ test('în Insule nu e nicio bară de meniuri; Alt + F rămâne al browserului', 
   await page.goto('/');
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   await expect(page.locator('[role="menubar"]')).toHaveCount(0);
+  // Alt + F: aplicația nu-l ia (nicio oprire a lui, niciun meniu deschis), deci rămâne al browserului.
+  await page.evaluate(() => {
+    const w = window as unknown as { oprite: string[] };
+    w.oprite = [];
+    window.addEventListener('keydown', (e) => { setTimeout(() => { if (e.defaultPrevented) w.oprite.push(e.key); }, 0); });
+  });
+  await page.keyboard.press('Alt+f');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { oprite: string[] }).oprite)).toEqual([]);
+  await expect(page.locator('.meniu-clasic')).toHaveCount(0);
 });

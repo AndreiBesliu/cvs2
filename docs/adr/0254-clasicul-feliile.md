@@ -325,3 +325,14 @@ apoi cere că dialogul lipsește; fără garda din `aseaza` (otrava F02), dialog
 **Refuzul din dialog are motivul lui,** `motiv.urechi-foi` („Cât alegi urechile, foile nu se schimbă.”), în locul lui
 `motiv.nimic-ales`, deși azi nu se poate ajunge la el din browser (F03).
 
+**Și recenzia lui 28.2↑-3 (50530510607), în aceeași felie.** (1) **Alt + o literă nu mai e scurtătura literei:**
+`tastaApasata` scrie și Alt, deci Alt+T deschide meniul Trasee și nu mai comută „Arată traseul”, oricare dintre cele două
+ascultătoare ale tastaturii ar veni întâi. (2) **Rândurile meniurilor arată tasta** din registru sau, ca paleta, din tabelul
+scurtăturilor (Anulează, Copiază, Duplică, Șterge, Arată traseul…). (3) După un rând ales cu mausul, focusul pleacă de pe
+titlul meniului, înapoi pe pagină. (4) Cu o cale începută cu Pen, Escape și Enter dintr-un meniu sunt ale meniului. (5)
+„Salvează ca rol…”, oprit, spune de unde se salvează rolul (secțiunea Tăierea), nu „Selectează întâi ceva”. (6) Proba din
+Insule apasă Alt + F și cere că aplicația nu-l oprește. **Locul în pornire:** Alt în `tastaApasata` adaugă 0,008 kB, deci
+comanda înălțimilor de imprimare (`comandaInaltimi`, 3.6l) o face acum fereastra Imprimanta (adusă la cerere), iar carcasa
+doar o scrie: pornirea 116,924 → 116,799 kB; cu ușa și cu Atelierul 124,2 → 124,1 / 125. **Proba întâi:** `clasic.meniuri.spec.ts` (+3, plus tastele și
+focusul în proba primului clic), `scurtaturi.test.ts` (+1). **Otrăvurile:** `test/otravuri/28.2-12.py`.
+
