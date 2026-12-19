@@ -3276,6 +3276,8 @@ function Pen({ vedere, marime, zona, lipire, onLinii, termina, initial, redeschi
       const tinta = e.target;
       // Un meniu deschis (bara de meniuri a Clasicului, felia 28.2↑-12) își ține Escape, Enter și săgețile.
       if (tinta instanceof Element && tinta.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog, [role="menu"], [role="menubar"]') !== null) return;
+      // Cât un meniu al barei e deschis, tastele sunt ale lui oriunde ar fi focusul (recenzia lui 28.2↑-16).
+      if (document.querySelector('[data-meniu-deschis]') !== null) return;
       if (e.ctrlKey || e.metaKey) {
         // Anularea și refacerea sunt ale desenului cât are pași; fără nimic desenat, Ctrl+Shift+Z poate redeschide ultimul desen.
         const k = e.key.toLowerCase(), p = pasi.current;
