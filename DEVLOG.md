@@ -22683,6 +22683,51 @@ departe de sesiunea principală: „alegi tu cea mai folositoare dintre ele, scr
   aceleași verdicte. Găsit pe drum: limita de 15° a căutării vecinelor oprește căutarea prea devreme pe axe neparalele
   (23 de verdicte din 2 000 pe un bloc), o felie propusă. Easy 3Draw 18.82.0; aplicația, neschimbată.
 
+## 2026-12-16 — Linia 3D: conturul vectorial al reliefului, partea pură (19.1↑m-1) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** rândul 69 din prag, la linia 3D („Linia 3D, după (Recomandat)”), cu recomandările la cele trei întrebări de
+dinaintea codului. **Started:** 16.12, 15:45, pe `wip/3d`.
+
+- ADR 0328 (acceptat): tăierea după culoare acoperită de trasare; conturul pe un interval și bagheta; căile netezite.
+- `src/jobs/conturRelief.ts` și cererea `contur` în `src/jobs/calculRelief.ts`, cu nucleul trasării.
+- Probele întâi (`test/unit/conturRelief.test.ts`, 8), pe hârtie: conul Ø50 × 10 tăiat la 2 dă cercul de rază 20 la 0,03 mm.
+- Otrăvurile `19.1m-1.py`.
+
+**Completed:** 16.12, ~16:40; porțile în CI, apoi 19.1↑m-2 (panoul).
+
+## 2026-12-16 — Linia 3D: „Contur din relief” în panou (19.1↑m-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** ADR 0328, felia următoare după 19.1↑m-1. **Started:** 16.12, 16:50, pe `wip/3d`.
+
+- 19.1↑m-1: proba conturului ondulat (otrava M06, scăpată la prima rulare, acum prinsă); otrăvurile 10 / 10, plus martorul.
+- Blocul „Contur din relief” în secțiunea Relieful (`ConturReliefPanou.tsx`), calculul adus la cerere
+  (`reliefConturCalcul.ts`), partea pură (`conturReliefForme.ts`) și acțiunea `foaie.contur-relief`.
+- Probele întâi: `conturRelief.piesa.test.ts` (3) și `relief.contur.spec.ts` (în browser); manualul, în ambele limbi.
+- Otrăvurile `19.1m-2.py`.
+
+**Completed:** 16.12, ~17:50; porțile în CI.
+
+## 2026-12-19 — Linia 3D: reparațiile recenziei conturului reliefului (19.1↑m-4) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 49858504171 a găsit pragul câmpului
+rotunjit sub 1e-6 în float32: celula exact la limita de sus sau la toleranță ieșea afară.
+
+**Completed.** Pragul float32, limitele și toleranța float32, câmpul după termenul încălcat de vecine, marginea grilei
+(ADR 0328, „Implementarea (19.1↑m-4)”). Probele întâi; otrăvurile `19.1m-4.py`.
+
+## 2026-12-16 — Linia 3D: bagheta pe relief (19.1↑m-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** ADR 0328, ultima felie a rândului 69. **Started:** 16.12, 17:55, pe `wip/3d`.
+
+- `celulaDinPunct` (pur, `conturReliefForme.ts`), punctul apăsat în `reliefConturCalcul.ts`.
+- În panou, toleranța și **Bagheta…** (evenimentul `cncvs2-bagheta`); în editare, modul `ModBagheta.tsx`, adus la cerere, cu
+  editorul oprit cât ține. Nimic nou în pornire.
+- Probele întâi: `celulaDinPunct` și numele evenimentului (`conturRelief.piesa.test.ts`), bagheta în browser
+  (`relief.contur.spec.ts`); manualul.
+- Otrăvurile `19.1m-3.py`.
+
+**Completed:** 16.12, ~18:50; porțile în CI.
+
 ## 2026-12-16 — Linia exportului: 28.9↑d, „Citește setările de la mașină” (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~15:10): „Da, pornește (Recommended)” la „Ia setările de
