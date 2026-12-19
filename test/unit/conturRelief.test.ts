@@ -278,8 +278,9 @@ test('19.1↑m-5: un rând exact la „sus”, lipit de marginea grilei și sub 
 test('19.1↑m-5: o celulă cu 0,6 µm peste „jos” rămâne afară, și în contur, nu doar la numărat', () => {
   // Jumătatea stângă la 1,0000006 (float32), dreapta la 2. „De la 1” cere z ≥ 1 + PRAG (1 µm): stânga e afară, deși
   // câmpul ei (0,6 µm) trece de pragul conturului (PRAG / 2); celulele din afară se coboară la cel mult 0, deci conturul
-  // ia doar dreapta, de la marginea zonei până la marginea grilei. Rampa dintre centrele 3,15 (1,0000006) și 3,25 (2) trece
-  // de 1 + PRAG la 0,4 µm din cei 1 mm ai ei, deci marginea cade practic pe centrul celulei din afară: x0 ≈ 3,15.
+  // ia doar dreapta, de la marginea zonei până la marginea grilei. Între centrele 3,15 și 3,25 (pasul de 0,1 mm), câmpul
+  // urcă de la 0 (celula din afară, coborâtă) la 1 (z − jos al celei din zonă), iar conturul se caută la PRAG / 2: marginea
+  // cade la o fracțiune de 5·10⁻⁷ din pas, practic pe centrul celulei din afară, x0 ≈ 3,15 + 5·10⁻⁸ mm.
   const z = grila(64, 32, C, (x) => (x < 3.2 ? Math.fround(1.0000006) : 2));
   const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 1, sus: null });
   assert.ok(r.ok, JSON.stringify(r));
