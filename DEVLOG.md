@@ -22664,6 +22664,25 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 
 **Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.
 
+## 2026-12-16 — Felia 3.Cg-9: contactele „stă pe” de la început care se ridică la aplecare (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Linia propune una (Recommended)” (owner-ul, 16.12 după-amiaza, la cele patru rămase după ADR 0411), dat mai
+departe de sesiunea principală: „alegi tu cea mai folositoare dintre ele, scrii un ADR scurt din intervalul tău
+(0410–0419), cu recomandarea în față și motivul alegerii, apoi codul, cu recomandarea aplicată.”
+**Started:** 16.12, 17:18. **Completed:** 16.12, 18:15.
+
+- **ADR 0412** (propus, cu recomandarea aplicată; schimbă „Ce nu face” din ADR 0411): un contact „stă pe” de la început
+  ține bucata doar cât punctul ei e încă pe piesa care îl ținea; ridicat, iese din loc și se întoarce când coboară înapoi
+  la cota lui, cu unghiul exact, ca la masă; locul, socotit unde a ajuns punctul. Aleasă fiindcă e singura din cele patru
+  care poate spune „stă” despre o piesă care cade.
+- **Motorul:** `sprijinPe` și `sprijinPeJ` dau și cota colțurilor (ținerea minte, cu z); `seAsaza` apleacă punctele
+  contactelor și adaugă unghiul întoarcerii. **Atelierul:** nimic nou.
+- Probele întâi (unitare, nouă, patru; două roșii pe motorul de dinainte). Otrăvurile `3.Cg-9.py`: 13 / 13, plus
+  martorul; șase prinse abia după proba stâlpului scund. Ancorele mutate în patru liste vechi. Pe 4 000 de scene
+  distincte: 36 de verdicte schimbate, în ambele sensuri, toate spre unde ajunge bucata cu adevărat. Construcțiile gata,
+  aceleași verdicte. Găsit pe drum: limita de 15° a căutării vecinelor oprește căutarea prea devreme pe axe neparalele
+  (23 de verdicte din 2 000 pe un bloc), o felie propusă. Easy 3Draw 18.82.0; aplicația, neschimbată.
+
 ## 2026-12-16 — Linia exportului: 28.9↑d, „Citește setările de la mașină” (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~15:10): „Da, pornește (Recommended)” la „Ia setările de

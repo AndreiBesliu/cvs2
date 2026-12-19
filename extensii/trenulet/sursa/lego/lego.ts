@@ -4415,16 +4415,22 @@ var Lego = (function (glob: typeof globalThis) {
     return false;
   }
   /** Sprijinul unei piese pe alta, vazut de sus: invelitoarea convexa a partilor comune (cu arie) dintre fetele ei cu fata in
-   *  jos si fetele celeilalte cu fata in sus, la cel mult PE_MASA pe verticala (x, y, x, y…, in sens trigonometric). */
+   *  jos si fetele celeilalte cu fata in sus, la cel mult PE_MASA pe verticala, in sens trigonometric; fiecare punct cu cota
+   *  fetei de jos din care vine (x, y, z, x, y, z…; din 3.Cg-9, ADR 0412). */
   function sprijinPe(jos: readonly Float64Array[], sus: readonly Float64Array[]): number[] {
-    const puncte: number[] = [];
+    const puncte: number[] = [], cote = new Map<string, number>();
     for (const f of jos) for (let k = laCota(sus, f[6]! - PE_MASA); k < sus.length && sus[k]![6]! <= f[6]! + PE_MASA; k++) {
       const g = sus[k]!;
       if (f[7]! >= g[9]! || g[7]! >= f[9]! || f[8]! >= g[10]! || g[8]! >= f[10]!) continue;
       const poli = poligonComun(f, g);
-      if (ariePoligon(poli) > 0) for (const x of poli) puncte.push(x);
+      if (!(ariePoligon(poli) > 0)) continue;
+      for (let q = 0; q + 1 < poli.length; q += 2) {
+        const cheie = `${poli[q]!},${poli[q + 1]!}`;
+        puncte.push(poli[q]!, poli[q + 1]!);
+        cote.set(cheie, Math.max(cote.get(cheie) ?? -Infinity, f[6]!));
+      }
     }
-    return invelitoare(puncte).flat();
+    return invelitoare(puncte).flatMap(([x, y]) => [x, y, cote.get(`${x},${y}`)!]);
   }
   const centrePlase = new WeakMap<readonly Tri[], { v: number; c: P3 }>();
   /** Volumul si centrul de greutate al unei plase inchise, in sistemul ei (ADR 0347): tetraedrele din origine, cu semn (o
@@ -4648,15 +4654,18 @@ var Lego = (function (glob: typeof globalThis) {
     };
     // sprijinul piesei i pe piesa j, pus in `puncte`, tinut minte fata de locul piesei de deasupra (cheia ii are rotatia, deci
     // doar mutarea difera)
-    const sprijinPeJ = (i: number, j: number, puncte: number[]) => {
-      const [tx, ty] = piese[i]!.T.t, cheie = memoSprijin ? cheiePe(i, j) : null;
+    const sprijinPeJ = (i: number, j: number, puncte: number[], cote?: number[]) => {
+      const [tx, ty, tz] = piese[i]!.T.t, cheie = memoSprijin ? cheiePe(i, j) : null, t = [tx!, ty!, tz!];
       let sp = cheie ? memoSprijin!.get(cheie) : undefined;
       if (!sp) {
         const lume = sprijinPe(feteDe(i, false), feteDe(j, true));
-        sp = lume.map((x, k) => x - (k % 2 ? ty : tx));
+        sp = lume.map((x, k) => x - t[k % 3]!);
         if (cheie) memoSprijin!.set(cheie, sp);
       }
-      sp.forEach((x, k) => puncte.push(x + (k % 2 ? ty : tx)));
+      for (let k = 0; k < sp.length; k += 3) {
+        puncte.push(sp[k]! + tx!, sp[k + 1]! + ty!);
+        if (cote) cote.push(sp[k + 2]! + tz!);
+      }
     };
     // se aseaza (ADR 0347, felia 3.Cg-4): un grup al carui centru de greutate iese din locul pe care sta pe masa se inclina
     // peste marginea cea mai apropiata de centru pana atinge masa cu alt varf; sta (strimb) daca ajunge asa, inclinat cu cel
@@ -4668,12 +4677,17 @@ var Lego = (function (glob: typeof globalThis) {
     // injumatatire; oprit pe ea, sta doar daca centrul cade in invelitoarea locurilor de pe masa, a sprijinului si a
     // locurilor in care o atinge; altfel, din 3.Cg-8 (ADR 0411), se mai apleaca, mai jos. Din 3.Cg-7 (ADR 0410), si un grup care sta doar pe piese (`masa`
     // fals): nu e masa la cota lui, deci se opreste doar pe o vecina, iar locul lui e doar al contactelor si al vecinei.
-    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = [], masa = true): boolean => {
+    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = [], masa = true, cotePiese: readonly number[] = []): boolean => {
       const v: number[] = [];
       for (const i of membri) {
         const A = piese[i]!;
         for (const t of A.tri) for (const q of t) { const p = aplicaTransf(A.T, q); v.push(p[0], p[1], p[2] - nivel); }
       }
+      // din 3.Cg-9 (ADR 0412): punctele bucatii de pe contactele de la inceput, cu cota lor, aplecate odata cu ea; un contact
+      // al carui punct s-a ridicat peste cel mult PE_MASA deasupra piesei care il tinea nu mai e in loc
+      const sp: number[] = [];
+      for (let k = 0; k + 1 < pePiese.length; k += 2) sp.push(pePiese[k]!, pePiese[k + 1]!, (cotePiese[k / 2] ?? nivel) - nivel);
+      const h0 = sp.filter((_, k) => k % 3 === 2);
       // sarcinile se inclina odata cu bucata: doar centrul de greutate se schimba (ADR 0348)
       const m = masaGrup(membri, sarcini), V = m.V;
       if (!(V > 0)) return true;
@@ -4724,7 +4738,8 @@ var Lego = (function (glob: typeof globalThis) {
       let peVecine = false, purtate: { x: number; y: number; z: number; j: number }[] = [];
       for (let sus: P3 = [0, 0, 1], pas = 0; ; pas++) {
         if (pas > PASI_ASEZARE) return false;
-        const pe: number[] = [...pePiese];
+        const pe: number[] = [];
+        for (let k = 0; k < h0.length; k++) if (sp[3 * k + 2]! <= h0[k]! + PE_MASA) pe.push(sp[3 * k]!, sp[3 * k + 1]!);
         if (masa) for (let k = 0; k < v.length; k += 3) if (v[k + 2]! <= PE_MASA) pe.push(v[k]!, v[k + 1]!);
         // cota punctelor in care atinge vecinele (cele de pe masa si sprijinul de la inceput sunt la cota aplecarii, 0)
         const cote = new Map<string, number>(), ale = new Map<string, number>(), atinse = new Set<number>();
@@ -4790,8 +4805,25 @@ var Lego = (function (glob: typeof globalThis) {
             if (f > 1e-12) alfa = Math.min(alfa, f);
           }
         }
+        // din 3.Cg-9 (ADR 0412): un contact de la inceput ridicat se intoarce pe piesa care il tinea cand punctul lui coboara
+        // inapoi la cota ei (ca varfurile pe masa, la cota contactului)
+        if (h0.length) {
+          const Pa: P3 = generala ? P0 : [Q[0], Q[1], 0], wa: P3 = generala ? w : [-uy, ux, 0];
+          for (let k = 0; k < h0.length; k++) {
+            if (!(sp[3 * k + 2]! > h0[k]! + PE_MASA)) continue;
+            const rx = sp[3 * k]! - Pa[0], ry = sp[3 * k + 1]! - Pa[1], rz = sp[3 * k + 2]! - Pa[2], wr = wa[0] * rx + wa[1] * ry + wa[2] * rz;
+            const c = Pa[2] + wa[2] * wr - h0[k]!, ca = rz - wa[2] * wr, cb = wa[0] * ry - wa[1] * rx, R = Math.hypot(ca, cb);
+            if (!(R > 1e-12) || Math.abs(c) > R) continue;
+            const del = Math.atan2(cb, ca), A = Math.acos(-c / R);
+            for (const phi of [del + A, del - A]) {
+              const f = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+              if (f > 1e-12) alfa = Math.min(alfa, f);
+            }
+          }
+        }
         // vecinele (ADR 0349): primul unghi, pana la masa si cel mult cat mai e pana la INCLINARE_MAX, la care atinge una
-        // (dincolo de INCLINARE_MAX se rastoarna oricum, mai jos: limita doar scurteaza cautarea). Cele atinse la inceputul
+        // (dincolo de INCLINARE_MAX se rastoarna oricum, mai jos; cu o axa neparalela cu cea de dinainte, inclinarea creste mai
+        // incet decat unghiul, deci limita poate opri cautarea prea devreme: ADR 0412, „Ce nu face”). Cele atinse la inceputul
         // pasului nu-l opresc (ADR 0411): sunt sprijinul lui; cele in care intra nu sunt vecine
         const ramas = INCLINARE_MAX * Math.PI / 180 - Math.acos(Math.min(1, sus[2])), pana = Math.min(alfa, ramas + 1e-9);
         let peVecina = false;
@@ -4843,6 +4875,7 @@ var Lego = (function (glob: typeof globalThis) {
         }
         if (Math.acos(Math.min(1, sus[2])) > INCLINARE_MAX * Math.PI / 180) return false;
         for (let k = 0; k < v.length; k += 3) { const p = roteste3(v[k]!, v[k + 1]!, v[k + 2]!); v[k] = p[0]; v[k + 1] = p[1]; v[k + 2] = p[2]; }
+        for (let k = 0; k < sp.length; k += 3) { const p = roteste3(sp[k]!, sp[k + 1]!, sp[k + 2]!); sp[k] = p[0]; sp[k + 1] = p[1]; sp[k + 2] = p[2]; }
         C = roteste3(C[0], C[1], C[2]);
         Racc = compuneTransf(rotatieAici(alfa), Racc);
         purtate = urmatoare;
@@ -4879,15 +4912,15 @@ var Lego = (function (glob: typeof globalThis) {
       const g = gata[0] ?? susPe.filter(x => !judecat.has(x)).sort((a, b) => (jos.get(b) ?? 0) - (jos.get(a) ?? 0))[0]!;
       judecat.add(g);
       for (const x of suporturi.get(g)!) deasupra.set(x, (deasupra.get(x) ?? 1) - 1);
-      const membri = membriGrup(g), puncte: number[] = [], c = centruGrup(membri), lui = sarcini.get(g) ?? [];
-      for (const i of membri) for (const j of out[i]!.staPe) sprijinPeJ(i, j, puncte);
+      const membri = membriGrup(g), puncte: number[] = [], cotePuncte: number[] = [], c = centruGrup(membri), lui = sarcini.get(g) ?? [];
+      for (const i of membri) for (const j of out[i]!.staPe) sprijinPeJ(i, j, puncte, cotePuncte);
       if (!c || !puncte.length) continue;
       // intai singur, apoi cu sarcinile; din 3.Cg-7 (ADR 0410), cand centrul iese din contacte, se apleaca peste marginea lor,
       // la cota varfului lui cel mai de jos, pana pe o vecina (fara masa la cota lui)
       let vec: number[] | null = null;
       const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2]));
       const sta = (cc: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, cc[0]!, cc[1]!) <= PE_MASA
-        || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false);
+        || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false, cotePuncte);
       if (!sta(c, [])) { for (const i of membri) out[i]!.cade = true; continue; }
       if (lui.length && !sta(centruGrup(membri, lui)!, lui)) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
@@ -4921,6 +4954,7 @@ var Lego = (function (glob: typeof globalThis) {
       const puncte: number[] = [];
       for (const i of membri) varfuriPeMasa(i, nivel, puncte);
       let pePiese: number[] | null = null;
+      const cotePe: number[] = [];
       const pe = () => {
         if (pePiese) return pePiese;
         pePiese = [];
@@ -4929,14 +4963,14 @@ var Lego = (function (glob: typeof globalThis) {
           for (let j = 0; j < piese.length; j++) {
             const cj = cutii[j];
             if (!cj || radacina(j) === g || out[i]!.intra.includes(j) || [0, 1, 2].some(k => ci[0][k]! > cj[1][k]! + PRINS_MM || cj[0][k]! > ci[1][k]! + PRINS_MM)) continue;
-            if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese);
+            if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese, cotePe);
           }
         }
         return pePiese;
       };
       // intai singur (ADR 0347), apoi cu sarcinile primite (ADR 0348)
       const sta = (c: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, c[0]!, c[1]!) <= PE_MASA
-        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri));
+        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe);
       if (!sta(c0, [])) { for (const i of membri) out[i]!.rastoarna = true; continue; }
       if (lui.length && !sta(centruGrup(membri, lui)!, lui)) for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; }
     }

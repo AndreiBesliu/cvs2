@@ -169,18 +169,20 @@ test('ar cădea ține minte sprijinul fiecărei perechi (memoSprijin), față de
   const memoSprijin = new Map<string, number[]>(), piese = [jos, scandura(5)];
   assert.deepEqual(verifica(piese, undefined, memoSprijin), [stare(), stare({ staPe: [0], cade: true })]);
   // o singură pereche judecată (scândura pe masă); sprijinul ei e dreptunghiul comun, 5 … 20 × 5 … 15, ținut față de
-  // locul scândurii (5, 5): 0 … 15 × 0 … 10
+  // locul scândurii (5, 5, 10): 0 … 15 × 0 … 10; din 3.Cg-9 (ADR 0412), fiecare colț cu cota la care stă scândura, tot față
+  // de locul ei: 0
   assert.equal(memoSprijin.size, 1);
   const sp = [...[...memoSprijin.values()][0]!], colturi = [];
-  for (let k = 0; k < sp.length; k += 2) colturi.push([sp[k]!, sp[k + 1]!].map((x) => Math.round(x * 1e6) / 1e6 + 0).join(','));
-  assert.deepEqual(colturi.sort(), ['0,0', '0,10', '15,0', '15,10']);
+  assert.equal(sp.length % 3, 0);
+  for (let k = 0; k < sp.length; k += 3) colturi.push([sp[k]!, sp[k + 1]!, sp[k + 2]!].map((x) => Math.round(x * 1e6) / 1e6 + 0).join(','));
+  assert.deepEqual(colturi.sort(), ['0,0,0', '0,10,0', '15,0,0', '15,10,0']);
   // a doua oară, nimic nou; tot modelul mutat (fără rotire): aceeași cheie, același răspuns
   assert.deepEqual(verifica(piese, undefined, memoSprijin), [stare(), stare({ staPe: [0], cade: true })]);
   const mutat = piese.map((p) => ({ ...p, T: Lm.compuneTransf(mutare(30, -7, 0), p.T) }));
   assert.deepEqual(verifica(mutat, undefined, memoSprijin), [stare(), stare({ staPe: [0], cade: true })]);
   assert.equal(memoSprijin.size, 1);
   // un sprijin ținut minte mai lat (tot lungul scândurii) schimbă judecata: e chiar el cel folosit
-  for (const k of memoSprijin.keys()) memoSprijin.set(k, [0, 0, 40, 0, 40, 10, 0, 10]);
+  for (const k of memoSprijin.keys()) memoSprijin.set(k, [0, 0, 0, 40, 0, 0, 40, 10, 0, 0, 10, 0]);
   assert.deepEqual(verifica(piese, undefined, memoSprijin), [stare(), stare({ staPe: [0] })]);
   // fără cheia piesei, nu se ține minte nimic
   const gol = new Map<string, number[]>();

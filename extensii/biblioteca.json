@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.82.0",
+          "data": "2026-12-16",
+          "ro": "În „Modelul”, o piesă care se apleacă nu se mai sprijină pe punctele pe care stătea și de care s-a ridicat; ele o țin din nou doar dacă ajunge înapoi pe ele.",
+          "en": "In “The model”, a leaning piece no longer rests on the points it stood on and has lifted off; they hold it again only if it comes back down onto them."
+        },
+        {
           "versiune": "18.81.0",
           "data": "2026-12-14",
           "ro": "În „Modelul”, o piesă care se apleacă și atinge o piesă vecină, dar tot nu stă, se mai apleacă o dată, în jurul noului sprijin, până pe masă sau pe altă piesă.",
@@ -436,8 +442,8 @@
           }
         }
       ],
-      "versiune": "18.81.0",
-      "continut": "a08a07a800be4615e11a675a83cdff7c6abda7b7326d2e105d2f83cce5022ae6"
+      "versiune": "18.82.0",
+      "continut": "3753f2d7e093a7beaaed28c46c2d606ce0ded403841b81b52264d19dbe5b7067"
     }
   ]
 }
