@@ -45,4 +45,5 @@ export const enTraseu = {
   'animatie.tip.final': 'End: retract and spindle stop',
   'animatie.pozitie': 'X {x}  Y {y}  Z {z}',
   'animatie.scula': 'Bit T{numar}, Ø{d} mm',
+  'motiv.fara-animatie': 'This program has no toolpath to animate.',
 } as const satisfies Readonly<Record<string, Mesaj>>;

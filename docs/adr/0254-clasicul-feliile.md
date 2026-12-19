@@ -179,6 +179,29 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 - **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 135 de uși).
 - **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
 
+## Implementarea (28.2↑-7)
+
+- **Rândurile exportului și ale extensiilor** (`ACTIUNI_FISIERE`, `src/app/actiuniEditare.ts`): `export.vectori` („Exportă
+  vectori…”, fereastra exportului pe DXF), `export.ordine` („Ordinea tăierii…”, fereastra pe G-code: ordinea e lista ei),
+  `extensii.din-fisier` („Instalează din fișier…”) și `extensii.easy3draw` („Easy 3Draw”). Le pune tot modulul editării, ca
+  registrul de la pornire să nu crească; starea e acolo (forme pe foaie, pentru G-code și o operație), iar fereastra
+  exportului o deschide carcasa, în `executa`, pe ramura butonului „Exportă”. Extensiile trec prin evenimentul paletei:
+  gazda cere fișierul `.zip` (ca butonul din bibliotecă) ori deschide Easy 3Draw; neinstalat, îi arată pagina din bibliotecă.
+- **Rândurile modulelor aduse la cerere** (`src/app/actiuniModule.ts`): Mașina (`masina.conecteaza-usb`,
+  `masina.conecteaza-wifi`, `masina.porneste`, `masina.pauza`, `masina.opreste`, `masina.deschide-program`), „Salvează ca
+  rol…” (`taiere.salveaza-rol`) și „Animează” (`trasee.animeaza`), cu etichetele butoanelor lor. Cât e montat, modulul își
+  pune rândurile în registrul documentului (cârligul `useActiuniModul`; registrul îl dă modulul editării la montare, iar un
+  modul montat înaintea lui îl așteaptă) și le scoate la demontare. **Un rând al unui modul nemontat lipsește din paletă**
+  (Mașina, până la prima deschidere a ferestrei; rolul, fără o formă aleasă; animația, fără traseu): meniurile Clasicului
+  (28.2↑-3) îl arată oprit, cu motivul lor. O rulare a Mașinii arată întâi fereastra ei. „Deschide programul în Mașina” e
+  butonul „Ultimul export” al panoului (fără pornire), nu „Deschide în Mașina” al ferestrei exportului.
+- **Paleta:** grupul nou Mașina; „Salvează ca rol…” stă cu Traseele.
+- **Ușile manualului:** cele 12 rânduri au ușile lor (148), în capitolele exportului, Mașinii, rolurilor, traseului și
+  extensiilor.
+- **Pornirea:** 116,810 → 116,843 kB (afișat 116,8); cu ușa și cu Atelierul, 124,1, neschimbat. Cu rândurile în registrele
+  carcasei și cârligul în pornire, ar fi fost 116,9.
+- **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
+
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:

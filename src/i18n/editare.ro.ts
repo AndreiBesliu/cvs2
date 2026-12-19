@@ -1569,4 +1569,9 @@ export const roEditare = {
   'actiune.vedere-3d': 'Vedere 3D',
   'motiv.aliniere-trei': 'Distribuirea cere cel puțin trei forme alese.',
   'motiv.boolean-doua': 'Alege exact două forme închise.',
+  // Rândurile de meniu ale exportului și ale extensiilor (felia 28.2↑-7).
+  'actiune.exporta-vectori': 'Exportă vectori…',
+  'actiune.ordinea-taierii': 'Ordinea tăierii…',
+  'actiune.extensie-din-fisier': 'Instalează din fișier…',
+  'actiune.easy3draw': 'Easy 3Draw',
 } as const satisfies DictionarRoPentru<typeof enEditare>;

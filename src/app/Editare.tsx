@@ -41,7 +41,9 @@ import { motivCopiereRetea, motivDesen } from '../ui/actiuniDocumentCalcul.ts';
 import type { FormaNoua } from '../ui/actiuniDocument.ts';
 import { laCerereaListei } from '../ui/coteVedere.ts';
 import type { Actiune, Registru, RezultatActiune } from '../ui/actiuni.ts';
-import { ACTIUNI_EDITARE, idAliniere, idUnealta } from './actiuniEditare.ts';
+import type { CerereExtensiiPaleta } from '../ui/Paleta.tsx';
+import { ACTIUNI_EDITARE, ACTIUNI_FISIERE, idAliniere, idUnealta } from './actiuniEditare.ts';
+import { registruModulelor } from './actiuniModule.ts';
 import { copiiRetea, punctulCopiei, type Retea } from '../model/retea.ts';
 import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
@@ -49,7 +51,7 @@ import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
-import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
+import { elementeFoaie, elementeInstanta, idLume, matriceInstanta, taieturiFoaie } from '../model/lume.ts';
 import type { CerereBagheta } from './ModBagheta.tsx';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
@@ -416,6 +418,13 @@ export type ProprietatiEditare = {
   /** Ușa ferestrei care acoperă Proiectarea, pentru F1 (implicit, Mașina; fereastra unei extensii, ADR 0160 §A). */
   readonly usaAcoperita?: string;
 };
+
+// Evenimentul paletei, același din `src/ui/Paleta.tsx` și `src/extensii/descoperire.ts` (o probă îi ține egali): gazda
+// extensiilor (adusă la cerere) cere fișierul sau deschide extensia (felia 28.2↑-7).
+const EVENIMENT_EXTENSII = 'cncvs2-extensii';
+function cereGazdeiExtensiilor(d: CerereExtensiiPaleta): void {
+  window.dispatchEvent(new CustomEvent(EVENIMENT_EXTENSII, { detail: d }));
+}
 
 /** Tasta unei acțiuni a editării, din aceleași hărți ca butoanele; null pentru una fără tastă. */
 function tastaEditare(id: string): string | null {
@@ -1624,6 +1633,15 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
 
   // Acțiunile editării (ADR 0254 §2, felia 28.2↑-2): purtarea fiecăreia, după id, din starea de acum a modulului. Registrul
   // se face o dată și citește mereu purtarea ultimei randări; butoanele, paleta, tastatura și meniurile trec prin el.
+  /** Ce cere fereastra exportului (ca registrul carcasei): forme pe foaie; pe G-code, și o operație (o tăietură sau o finisare). */
+  const deExportat = (program: boolean): CheieSimpla | null => {
+    const foaia = docFoaie;
+    if (elementeFoaie(foaia, 0).length === 0) return 'motiv.nimic-de-exportat';
+    if (!program || taieturiFoaie(foaia, 0).length > 0) return null;
+    const piese = new Map(foaia.piese.map((x) => [x.id, x]));
+    const finisare = (foaia.foi[0]?.instante ?? []).some((i) => piese.get(i.piesa)?.operatii.some((o) => o.tip === 'finisare' || o.tip === 'degrosare') === true);
+    return finisare ? null : 'motiv.nicio-operatie';
+  };
   const purtare = (id: string): { readonly activa: () => true | CheieSimpla; readonly ruleaza: () => void } | null => {
     if (id.startsWith('unealta.')) {
       const u = id.slice('unealta.'.length) as Unealta;
@@ -1661,6 +1679,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       case 'vedere.lipire': return mereu(comutaLipire);
       case 'vedere.grila': return mereu(() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); });
       case 'trasee.vedere-3d': return mereu(() => { setVedere3d(!vedere3d); });
+      // Rândurile exportului și ale extensiilor (felia 28.2↑-7): aici doar starea; fereastra exportului o deschide carcasa,
+      // în `executa`, ca pe butonul „Exportă”.
+      case 'export.vectori': return { activa: () => deExportat(false) ?? true, ruleaza: () => undefined };
+      case 'export.ordine': return { activa: () => deExportat(true) ?? true, ruleaza: () => undefined };
+      case 'extensii.din-fisier': return mereu(() => { cereGazdeiExtensiilor({ fisier: true }); });
+      case 'extensii.easy3draw': return mereu(() => { cereGazdeiExtensiilor({ deschide: 'trenulet', pagina: true }); });
       default: return null;
     }
   };
@@ -1676,18 +1700,20 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     if (!registru) return undefined;
     // Acțiunile citesc mereu purtarea ultimei randări (`purtareRef`); registrul e al carcasei, deci un Map al ei.
     const m = registru.actiuni as Map<string, Actiune<ContextDocument>>;
-    for (const d of ACTIUNI_EDITARE) {
+    // Modulele aduse la cerere (Mașina, rolurile, animația) își pun rândurile tot aici (felia 28.2↑-7).
+    registruModulelor(registru as unknown as Registru<never>);
+    for (const d of [...ACTIUNI_EDITARE, ...ACTIUNI_FISIERE]) {
       const tasta = tastaEditare(d.id);
       m.set(d.id, {
         id: d.id,
         eticheta: d.eticheta,
-        capabilitate: 'desen',
+        capabilitate: d.capabilitate ?? 'desen',
         activa: () => purtareRef.current(d.id)?.activa() ?? 'motiv.actiune-necunoscuta',
         ruleaza: () => { purtareRef.current(d.id)?.ruleaza(); },
         ...(tasta === null ? {} : { tasta }),
       });
     }
-    return () => { for (const d of ACTIUNI_EDITARE) m.delete(d.id); };
+    return () => { for (const d of [...ACTIUNI_EDITARE, ...ACTIUNI_FISIERE]) m.delete(d.id); };
   }, [registru]);
 
   return (

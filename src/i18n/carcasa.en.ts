@@ -14,6 +14,7 @@ export const enCarcasa = {
   'paleta.grup.unelte': 'Tools',
   'paleta.grup.vectori': 'Vectors',
   'paleta.grup.trasee': 'Toolpaths',
+  'paleta.grup.masina': 'Machine',
   'paleta.grup.document': 'Drawing',
   'paleta.grup.istoric': 'History',
   'paleta.grup.selectie': 'Selection',

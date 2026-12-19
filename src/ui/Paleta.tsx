@@ -23,6 +23,10 @@ export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpl
  */
 export type CerereExtensiiPaleta = {
   instalate?: Array<{ id: string; nume: string }>; readonly deschide?: string; readonly imprimanta?: true;
+  /** Instalarea din fișier (felia 28.2↑-7): gazda cere fișierul `.zip`, ca butonul din bibliotecă. */
+  readonly fisier?: true;
+  /** Cu `deschide`, o extensie neinstalată își arată pagina din bibliotecă (felia 28.2↑-7). */
+  readonly pagina?: true;
 };
 const EVENIMENT_EXTENSII = 'cncvs2-extensii';
 const DESCHIDE_EXTENSIA = 'extensii.deschide:';
@@ -64,7 +68,8 @@ const GRUPURI: ReadonlyArray<readonly [CheieSimpla, readonly string[]]> = [
   ['paleta.grup.unelte', ['unealta']],
   ['paleta.grup.document', ['document']],
   ['paleta.grup.vectori', ['vectori']],
-  ['paleta.grup.trasee', ['trasee']],
+  ['paleta.grup.trasee', ['trasee', 'taiere']],
+  ['paleta.grup.masina', ['masina']],
   ['paleta.grup.istoric', ['istoric']],
   ['paleta.grup.selectie', ['selectie']],
   ['paleta.grup.vedere', ['vedere']],

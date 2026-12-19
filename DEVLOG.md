@@ -22788,3 +22788,25 @@ răspunsurile 2a și 3a.
 - **Manualul:** ușile acestor butoane au id-urile acțiunilor (aceleași 135).
 - **Proba întâi:** `actiuniEditare.test.ts` (3), `actiuniEditare.spec.ts` (4).
 - **Otrăvurile:** `28.2-2.py` (17).
+**Completed:** 19.12, 11:15 (`db45db0a`: rapidul și completul 50476683909 verzi; otrăvurile 17 / 17, B01 prinsă după proba nouă).
+
+## 2026-12-19 — Felia 28.2↑-7: Clasicul, restul rândurilor în registru (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-0 și -1 (`76e0076f`): „Adu `main` (`76e0076f`) și pornește 28.2↑-7
+(restul celor 23 de rânduri), cum ai propus; un commit raportat, cu porțile verzi, pornirea neschimbată.”
+**Started:** 19.12, 11:20.
+
+- **`main` adus** (`0baed17d`), fără ciocniri.
+- **Rândurile exportului și ale extensiilor** (`ACTIUNI_FISIERE`, în `actiuniEditare.ts`): „Exportă vectori…” (fereastra pe
+  DXF), „Ordinea tăierii…” (pe G-code), „Instalează din fișier…”, „Easy 3Draw” (neinstalat, pagina lui din bibliotecă).
+  Starea, în modulul editării; fereastra o deschide carcasa, în `executa`; extensiile, prin evenimentul paletei.
+- **Rândurile modulelor aduse la cerere** (`src/app/actiuniModule.ts`, cu cârligul `useActiuniModul`): Mașina (USB, WiFi,
+  Pornește, Pauză, Oprește, „Deschide programul în Mașina”), „Salvează ca rol…”, „Animează”. Modulul își pune rândurile în
+  registrul documentului cât e montat (registrul îl dă modulul editării); o rulare a Mașinii arată întâi fereastra ei.
+- **Paleta:** grupul Mașina; „Salvează ca rol…” stă cu Traseele.
+- **Pornirea:** 116,810 → 116,843 kB (afișat 116,8); cu ușa și cu Atelierul 124,1, neschimbat. Prima variantă (rândurile în
+  registrele carcasei, cârligul la pornire) dădea 116,9; mutate în modulul editării și în bucata modulelor.
+- **Manualul:** 12 uși noi (148), o frază despre rândurile exportului în ambele limbi.
+- **Proba întâi:** `actiuniModule.spec.ts` (6, căzute toate înaintea codului), `actiuniModule.test.ts` (3).
+- **Otrăvurile:** `28.2-7.py` (20).
+

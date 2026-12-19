@@ -1275,12 +1275,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * omul vede ce face; motivul unui refuz merge la modulul editării (`refuzEditare`), care îl spune lângă butoane.
    */
   /** Fereastra exportului: „Exportă”, programul sau „Trimite la mașină” (cu butonul ei, ADR 0250 §6). */
-  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite'): void => {
+  const deschideExportul = (id: 'export.gcode' | 'export.program' | 'export.trimite' | 'export.vectori' | 'export.ordine'): void => {
     trimiteLaMasina.current = id === 'export.trimite';
     setTrimiteExport(trimiteLaMasina.current);
     setStareExport(null);
     // „Exportă” se deschide pe formatul ales ultima oară; programul și „Trimite la mașină”, pe G-code (ADR 0294).
-    setFormatExport(id === 'export.gcode' ? formatTinut.current : 'gcode');
+    // „Exportă vectori” (felia 28.2↑-7), pe DXF.
+    setFormatExport(id === 'export.gcode' ? formatTinut.current : id === 'export.vectori' ? 'dxf' : 'gcode');
     setDialogExport(true);
   };
   const executa = (id: string): void => {
@@ -1297,8 +1298,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       utilizarea.actiune(id, 'ok');
       fisierImport.current?.click();
     }
-    else if (id === 'export.gcode' || id === 'export.program' || id === 'export.trimite') deschideExportul(id);
+    // Rândurile exportului din modulul editării (felia 28.2↑-7) au starea acolo; fereastra o deschide tot carcasa.
     else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });
+    else if (id.startsWith('export.')) deschideExportul(id as Parameters<typeof deschideExportul>[0]);
     else if (registruVedere.actiuni.has(id)) ruleaza(registruVedere, id, contextVedere);
     else if (registruExtensii.actiuni.has(id)) ruleaza(registruExtensii, id, contextExtensii);
     else {

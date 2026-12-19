@@ -11,6 +11,7 @@ export const roCarcasa = {
   'paleta.grup.unelte': 'Unelte',
   'paleta.grup.vectori': 'Vectori',
   'paleta.grup.trasee': 'Trasee',
+  'paleta.grup.masina': 'Mașina',
   'paleta.grup.document': 'Desen',
   'paleta.grup.istoric': 'Istoric',
   'paleta.grup.selectie': 'Selecție',

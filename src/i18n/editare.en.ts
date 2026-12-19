@@ -1501,4 +1501,8 @@ export const enEditare = {
   'actiune.vedere-3d': '3D view',
   'motiv.aliniere-trei': 'Distributing needs at least three selected shapes.',
   'motiv.boolean-doua': 'Choose exactly two closed shapes.',
+  'actiune.exporta-vectori': 'Export vectors…',
+  'actiune.ordinea-taierii': 'Cut order…',
+  'actiune.extensie-din-fisier': 'Install from file…',
+  'actiune.easy3draw': 'Easy 3Draw',
 } as const satisfies Readonly<Record<string, Mesaj>>;

@@ -2014,7 +2014,7 @@ amândouă** (a ta rămâne ca o freză nouă, cu „(2)”).
 
 ## Operațiile de tăiere
 %% capitol: operatii
-%% acopera: document.aplica-operatii, document.rol
+%% acopera: document.aplica-operatii, document.rol, taiere.salveaza-rol
 
 Fiecare formă are o operație: un **profil** (freza merge de-a lungul conturului, în treceri, până la adâncime), un
 **buzunar** (freza scoate tot materialul dinăuntrul unui contur închis, până la adâncime), pe cercuri o **găurire**
@@ -2374,7 +2374,7 @@ cel mult cât punțile de groasă. Fără treaptă, sprijinul pe umăr.
 
 ## Traseul pe pânză
 %% capitol: traseu
-%% acopera: vedere.traseu, editare.traseu
+%% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
 **Arată traseul** (`T`, sau butonul din bara de jos) calculează programul documentului și desenează pe pânză drumul frezei:
 tăierile cu verde, mișcările rapide cu gri. Lângă el apare **timpul jobului**, estimat pentru setările mașinii (cele din
@@ -2408,13 +2408,14 @@ plin cât e în material. `Esc` sau **×** închid animația; dacă schimbi dese
 
 ## Exportul G-code
 %% capitol: export
-%% acopera: export.gcode, export.program
+%% acopera: export.gcode, export.program, export.vectori, export.ordine, masina.deschide-program
 
 **Exportă** (în bara de sus; în paletă, **Exportă G-code / DXF / SVG / PDF / EPS / laser**) deschide fereastra exportului, pentru
 foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, lângă titlu, alegi ce exporți: **G-code**,
 pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS**, ori pentru **Laser** ([exportul vectorilor](#vectori)). Fereastra se
 deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
-deschid pe G-code. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
+deschid pe G-code. Din paletă, **Exportă vectori** o deschide pe vectori (pe DXF), **Ordinea tăierii** pe G-code, cu lista în ordinea tăierii, iar **Deschide programul în Mașina** duce ultimul export
+în fereastra Mașina, fără să-l pornească. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
 include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg; când motivul e planul, **Abonamentul…** deschide
 panoul abonamentului. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
@@ -2900,7 +2901,7 @@ făcută din curbe și linii poate ieși în mai multe entități, deci numărul
 
 ## Mașina
 %% capitol: masina
-%% acopera: vedere.masina
+%% acopera: vedere.masina, masina.conecteaza-usb, masina.conecteaza-wifi, masina.porneste, masina.pauza, masina.opreste
 
 Fila **Mașina** din meniul aplicației deschide fereastra mașinii, pe tot ecranul, sub meniu: ea trimite programul la mașină,
 prin cablul USB sau prin WiFi, și îi arată starea. Pe un ecran lat stă pe trei coloane: mașina (conexiunea, starea și poziția,
@@ -3454,7 +3455,7 @@ de ce.
 
 ## Extensiile
 %% capitol: extensii
-%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca
+%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca, extensii.din-fisier, extensii.easy3draw
 
 O extensie adaugă aplicației o fereastră a ei, de exemplu Easy 3Draw. Nu face parte din aplicație: o instalezi
 tu, iar interfața aplicației rămâne aceeași.

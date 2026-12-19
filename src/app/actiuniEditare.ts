@@ -1,3 +1,4 @@
+import type { Capabilitate } from '../../shared/capabilitati.ts';
 import type { CheieSimpla } from '../i18n/t.ts';
 import { FELURI_ALINIERE, type FelAliniere } from '../geom/aliniere.ts';
 import { UNELTE, type Unealta } from './desenCalcul.ts';
@@ -11,7 +12,7 @@ import { UNELTE, type Unealta } from './desenCalcul.ts';
  *
  * Etichetele sunt rânduri de meniu, scurte; tasta (unde e) o dă modulul, din aceeași hartă ca butoanele.
  */
-export type DescriereEditare = { readonly id: string; readonly eticheta: CheieSimpla };
+export type DescriereEditare = { readonly id: string; readonly eticheta: CheieSimpla; readonly capabilitate?: Capabilitate };
 
 export const idUnealta = (u: Unealta): string => `unealta.${u}`;
 export const idAliniere = (f: FelAliniere): string => `vectori.aliniaza-${f}`;
@@ -30,6 +31,18 @@ export const ACTIUNI_EDITARE: readonly DescriereEditare[] = [
   { id: 'vedere.lipire', eticheta: 'actiune.lipire' },
   { id: 'vedere.grila', eticheta: 'actiune.grila' },
   { id: 'trasee.vedere-3d', eticheta: 'actiune.vedere-3d' },
+];
+
+/**
+ * Rândurile de meniu ale exportului și ale extensiilor (felia 28.2↑-7), tot din modulul editării, ca registrul de la
+ * pornire să nu crească: fereastra exportului pe vectori și pe G-code (ordinea tăierii e lista ei) o deschide carcasa, în
+ * `executa`; instalarea din fișier și Easy 3Draw, gazda extensiilor, prin evenimentul paletei.
+ */
+export const ACTIUNI_FISIERE: readonly DescriereEditare[] = [
+  { id: 'export.vectori', eticheta: 'actiune.exporta-vectori', capabilitate: 'export-vectori' },
+  { id: 'export.ordine', eticheta: 'actiune.ordinea-taierii', capabilitate: 'export-gcode' },
+  { id: 'extensii.din-fisier', eticheta: 'actiune.extensie-din-fisier' },
+  { id: 'extensii.easy3draw', eticheta: 'actiune.easy3draw' },
 ];
 
 /** Motivele noi ale acțiunilor editării (în mesajele editării, ca restul textelor lor). */

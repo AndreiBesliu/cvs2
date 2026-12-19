@@ -2087,7 +2087,7 @@ bit, with “(2)”).
 
 ## The cutting operations
 %% capitol: operatii
-%% acopera: document.aplica-operatii, document.rol
+%% acopera: document.aplica-operatii, document.rol, taiere.salveaza-rol
 
 Each shape has an operation: a **profile** (the cutter runs along the outline, in passes, down to the depth), a **pocket**
 (the cutter clears all the material inside a closed outline, down to the depth), on circles a **drilling** (a hole the
@@ -2456,7 +2456,7 @@ plus 0.5 mm, or a flange no thicker than the tabs. Without a step, resting on th
 
 ## The toolpath on the canvas
 %% capitol: traseu
-%% acopera: vedere.traseu, editare.traseu
+%% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
 **Show toolpath** (`T`, or the button in the bottom bar) computes the document's program and draws the cutter's path on the
 canvas: cuts in green, rapid moves in grey. Next to it the **job time** appears, estimated for the machine's settings (GRBL
@@ -2492,13 +2492,14 @@ drawing, it closes by itself.
 
 ## Exporting G-code
 %% capitol: export
-%% acopera: export.gcode, export.program
+%% acopera: export.gcode, export.program, export.vectori, export.ordine, masina.deschide-program
 
 **Export** (in the top bar; in the palette, **Export G-code / DXF / SVG / PDF / EPS / laser**) opens the export window, for the
 active sheet (with several [sheets](#foile), the window's title says which). At the top, next to the title, you choose what
 you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS**, or for the **Laser**
 ([vector export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
-in Export G-code” open it on G-code. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
+in Export G-code” open it on G-code. From the palette, **Export vectors** opens it on vectors (on DXF), **Cut order** on G-code, with the list in cutting order, and **Open the program in Machine** takes the last
+export to the Machine window, without starting it. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
 plan that includes it: without them, with G-code chosen, the window says why, and vectors still work; when the reason is the plan,
 **Subscription…** opens the subscription panel. With G-code, the window
 has three parts:
@@ -3016,7 +3017,7 @@ shape made of curves and lines can come out as several entities, so the number c
 
 ## The machine
 %% capitol: masina
-%% acopera: vedere.masina
+%% acopera: vedere.masina, masina.conecteaza-usb, masina.conecteaza-wifi, masina.porneste, masina.pauza, masina.opreste
 
 The **Machine** tab in the application menu opens the machine window, full screen, under the menu: it sends the program to
 the machine over the USB cable or over WiFi and shows its state. On a wide screen it has three columns: the machine (the
@@ -3584,7 +3585,7 @@ reports) and why.
 
 ## Extensions
 %% capitol: extensii
-%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca
+%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca, extensii.din-fisier, extensii.easy3draw
 
 An extension adds a window of its own to the app, for example Easy 3Draw. It isn’t part of the app: you install
 it, and the app’s interface stays the same.

@@ -5,6 +5,7 @@ import type { RezumatJob } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { PanouAnimatie } from './PanouAnimatie.tsx';
 import { useLimba } from './useLimba.ts';
+import { ACTIUNI_ANIMATIE, useActiuniModul } from '../app/actiuniModule.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
@@ -19,6 +20,9 @@ mesaje.catch(() => undefined);
 export function CipTimpTraseu({ r }: { readonly r: RezumatJob }) {
   const limba = useLimba();
   const [animatie, setAnimatie] = useState(false);
+  // „Animează” în registru (ADR 0254 §2, felia 28.2↑-7): cât timpul traseului se arată, ca butonul lui.
+  const traseu = r.ok && r.traseu !== undefined;
+  useActiuniModul(ACTIUNI_ANIMATIE, () => ({ activa: () => (traseu ? true : 'motiv.fara-animatie'), ruleaza: () => { setAnimatie((v) => !v); } }));
   if (r.ok) {
     const sursa = r.masina.sursa;
     return (
