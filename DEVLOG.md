@@ -22808,5 +22808,5 @@ răspunsurile 2a și 3a.
   registrele carcasei, cârligul la pornire) dădea 116,9; mutate în modulul editării și în bucata modulelor.
 - **Manualul:** 12 uși noi (148), o frază despre rândurile exportului în ambele limbi.
 - **Proba întâi:** `actiuniModule.spec.ts` (6, căzute toate înaintea codului), `actiuniModule.test.ts` (3).
-- **Otrăvurile:** `28.2-7.py` (20).
+- **Otrăvurile:** `28.2-7.py` 21 / 21 (F02, fără ancoră după un cast, adusă la zi și prinsă).
 
