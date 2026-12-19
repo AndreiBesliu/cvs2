@@ -305,3 +305,14 @@ Reparațiile recenziilor lui 28.2↑-9 (50510349714) și 28.2↑-8 (50510347024)
   „ok”: a rulat); refuzul aflat abia rulând rămâne rezultatul ei.
 - **Probele:** `utilizare.inregistrator.test.ts` (+1), `urechi-alese.spec.ts` (+1).
 
+## Implementarea (28.2↑-11)
+
+Recenzia lui 28.2↑-10 (50523253620) a găsit pe același drum o scăpare mai veche: **meniul foii ocolea garda modului
+urechilor.** Cât ține modul, lista foilor e vie, iar din meniul foii (în listă și sub foaia de pe pânză) „Proprietăți”
+schimba foaia activă de sub `ModUrechi` (care trecea pe o foaie unde piesa poate lipsi), iar „Așază pe foi…” deschidea
+dialogul, care rula `foaie.aseaza` direct, pe lângă gardă (instanțele se mutau, iar locurile urechilor, scrise la „Gata”,
+rămâneau pe nodurile de dinainte). Acum „Proprietăți” și „Așază pe foi…” nu fac nimic cu un dialog deschis (deci nici în
+mod), deschiderea dialogului din panoul tăierii are aceeași gardă, iar aplicarea din dialog refuză cât ține modul.
+**Proba întâi:** `urechi-alese.spec.ts` (+1), pe ambele drumuri, roșie pe codul de dinainte. **Otrăvurile:**
+`test/otravuri/28.2-11.py`.
+

@@ -22863,6 +22863,16 @@ clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `m
 Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
 dinainte. Otrăvurile 28.2-8, 9 / 9. Pornirea 116,843 → 116,847 kB (afișat 116,8).
 
+## 2026-12-19 — Felia 28.2↑-11: Clasicul, meniul foii nu ocolește modul urechilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-10 (`unire-1219m`): „Recenzia ei […] a găsit pe același drum o scăpare
+mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocolește garda modului urechilor”.
+
+**Started:** 19.12, 18:30.
+
+**Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
+refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
+
 ## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
