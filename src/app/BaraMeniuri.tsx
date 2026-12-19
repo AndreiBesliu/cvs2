@@ -74,6 +74,8 @@ const focusabile = (m: HTMLElement | null): HTMLElement[] => (m ? [...m.querySel
 export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
   useLimba();
   const [deschis, setDeschis] = useState<number | null>(null);
+  const deschisRef = useRef(deschis);
+  deschisRef.current = deschis;
   const [sub, setSub] = useState<string | null>(null);
   const bara = useRef<HTMLDivElement>(null);
   const meniu = useRef<HTMLDivElement>(null);
@@ -122,6 +124,15 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
   useEffect(() => {
     const tasta = (e: KeyboardEvent): void => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
+      // Escape închide meniul deschis și cu focusul în afara lui (mausul a schimbat meniul de sub un rând ales).
+      if (e.key === 'Escape' && deschisRef.current !== null) {
+        e.preventDefault();
+        const k = deschisRef.current;
+        setDeschis(null);
+        setSub(null);
+        titluri()[k]?.focus();
+        return;
+      }
       if (e.key === 'F10' && !e.altKey && !e.shiftKey) {
         e.preventDefault();
         if (!inapoi.current) inapoi.current = document.activeElement;

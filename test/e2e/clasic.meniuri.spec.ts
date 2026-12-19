@@ -29,7 +29,8 @@ test('un clic deschide meniul; rândurile vin din registru, cu tasta și motivul
   await expect(rand(page, 'istoric.anuleaza')).toHaveAttribute('aria-disabled', 'true');
   await expect(rand(page, 'document.copiaza')).toContainText('Selectează întâi');
   // Un rând oprit nu rulează: meniul rămâne deschis, fără niciun refuz spus.
-  await rand(page, 'document.copiaza').click();
+  // `aria-disabled` îl face „oprit” pentru Playwright: clicul se dă oricum, ca al omului.
+  await rand(page, 'document.copiaza').click({ force: true });
   await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
   // Mausul trece pe alt titlu: meniul lui se deschide în locul celui de acum.
   await titlu(page, 'Vectori').hover();
