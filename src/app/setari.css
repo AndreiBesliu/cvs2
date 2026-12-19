@@ -190,6 +190,11 @@
   grid-column: 2;
 }
 
+/* „Citește setările de la mașină” (ADR 0295 §6): butonul cât textul lui, la stânga. */
+.dialog .setari-citire > button {
+  justify-self: start;
+}
+
 .dialog .setari-rand .setari-gresit {
   color: var(--rosu);
 }

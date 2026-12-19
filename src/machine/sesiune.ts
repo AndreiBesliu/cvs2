@@ -45,6 +45,8 @@ export type LinieJurnal = { readonly fel: FelJurnal; readonly text: string; read
 
 /** Rezultatul unei comenzi a procedurii: încă fără răspuns, `ok`, pierdut (alarmă, repornire, port) sau `error:N`. */
 export type RezultatComanda = 'in-curs' | 'ok' | 'pierdut' | number;
+/** Răspunsul unei citiri cerute de aplicație: liniile de date venite înaintea lui și rezultatul (`ok`, `error:N`, `pierdut`). */
+export type RaspunsCitire = { readonly rezultat: RezultatComanda; readonly date: readonly string[] };
 export type Procedura =
   | { readonly fel: 'zero'; readonly axe: readonly AxaJog[]; readonly wcs: Wcs; readonly rezultat: RezultatComanda }
   | { readonly fel: 'wcs'; readonly wcs: Wcs; readonly rezultat: RezultatComanda }
@@ -61,7 +63,8 @@ export type LocCod =
  * fără cod, `'$H'|'$X' to unlock`, cod 0). `nr` crește la fiecare: panoul știe că a venit unul nou.
  */
 export type CodControler = { readonly nr: number; readonly fel: 'eroare' | 'alarma' | 'blocare'; readonly cod: number; readonly la: LocCod };
-const inCurs = (p: Procedura | null): boolean =>
+/** O procedură (zero, WCS, palpare) încă în drum: ține mașina (și citirea setărilor, ADR 0295 §6, așteaptă). */
+export const inCurs = (p: Procedura | null): boolean =>
   p !== null && (p.fel === 'palpare' ? p.stare.pas !== 'gata' && p.stare.pas !== 'esuat' : p.rezultat === 'in-curs');
 
 export type StareSesiune = {
@@ -115,6 +118,8 @@ export class SesiuneMasina {
   private amanata: string | null = null;
   /** Textele comenzilor omului încă fără răspuns: locul unui `error:N`. */
   private texteManuale = new Map<string, string>();
+  /** Citirile cerute de aplicație (`$$`, ADR 0295 §6), după id: cine așteaptă răspunsul. */
+  private citiri = new Map<string, (r: RaspunsCitire) => void>();
   private nrCod = 0;
 
   constructor(ceas: Ceas, capacitate = 128) {
@@ -149,6 +154,22 @@ export class SesiuneMasina {
     if (!t) return;
     this.inchis(null);
     await t.inchide().catch(() => undefined);
+  }
+
+  /**
+   * Citirea setărilor controlerului (`$$`, ADR 0295 §6), pe canalul manual, ca o comandă a omului (trimisă și răspunsă în jurnal),
+   * cu răspunsul întors: liniile de date și rezultatul. Doar citire: nu pleacă nimic altceva. Fără port sau refuzată de flux (o
+   * lucrare în curs, regula 7), răspunsul e `pierdut`, pe loc; portul închis înaintea răspunsului o încheie la fel.
+   */
+  citesteSetari(): Promise<RaspunsCitire> {
+    const id = this.idNou('S');
+    return new Promise((rezolva) => {
+      this.citiri.set(id, rezolva);
+      this.eveniment({ tip: 'manual', id, text: '$$' });
+      const f = this.s.flux;
+      const asteapta = f.coada.some((c) => c.id === id) || f.inZbor.some((x) => x.sursa.tip === 'manual' && x.sursa.id === id);
+      if (!asteapta && this.citiri.delete(id)) rezolva({ rezultat: 'pierdut', date: [] });
+    });
   }
 
   /** Un eveniment al omului (sau al ceasului): trece prin flux; cele care scriu cer portul. */
@@ -324,6 +345,8 @@ export class SesiuneMasina {
     if (m) this.s = { ...this.s, wcsActiv: m.wcs };
     if (this.manualeGcode.delete(a.id) && a.rezultat === 'ok') { this.s = { ...this.s, wcsActiv: null }; this.citesteWcs = true; }
     if (a.id === this.idProcedura) this.inainteaza({ tip: 'raspuns', date: a.date, rezultat: a.rezultat });
+    const cititor = this.citiri.get(a.id);
+    if (cititor) { this.citiri.delete(a.id); cititor({ rezultat: a.rezultat, date: a.date }); }
   }
 
   /** Procedura înaintează pe răspunsul (sau alarma) comenzii ei. */
@@ -390,7 +413,7 @@ export class SesiuneMasina {
     return true;
   }
 
-  private idNou(fel: 'J' | 'P' | 'R' | 'G'): string { return `#${fel}${++this.ids}`; }
+  private idNou(fel: 'J' | 'P' | 'R' | 'G' | 'S'): string { return `#${fel}${++this.ids}`; }
 
   private scrie(o: Uint8Array): void {
     const t = this.transport;

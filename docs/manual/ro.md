@@ -627,21 +627,26 @@ implicită, alese după Aplică; originalele rămân, iar totul e un singur pas 
 %% capitol: boolean
 %% acopera: vectori.boolean-uneste, vectori.boolean-scade, vectori.boolean-intersecteaza
 
-Secțiunea Boolean din extensia barei lucrează pe **exact două forme închise**, alese în ordine: întâi una, apoi a doua cu
-Shift + clic pe pânză. Rezultatul le **înlocuiește** pe amândouă, într-un singur pas de anulare, și rămâne ales.
-- **Unește**: cele două forme devin una (reuniunea lor). Un dreptunghi și un cerc cu centrul într-un colț al lui dau un singur
-  contur, cu arcul cercului rămas în afară.
-- **Scade**: din **prima** formă aleasă se scoate **ultima**. Dacă ultima e înăuntrul primei, rezultatul e prima cu o gaură.
-- **Intersectează**: rămâne doar partea comună.
+Secțiunea Boolean din extensia barei lucrează pe **două sau mai multe forme închise** (cel mult 200), alese în ordine: întâi
+una, apoi celelalte cu Shift + clic pe pânză. Rezultatul înlocuiește formele care au contat, într-un singur pas de anulare, și
+rămâne ales.
+- **Unește**: formele care se ating devin una (reuniunea lor). Un dreptunghi și un cerc cu centrul într-un colț al lui dau un
+  singur contur, cu arcul cercului rămas în afară; patru bare puse în pătrat dau o ramă cu o gaură. O formă care nu atinge
+  nicio alta (sau stă întreagă într-o gaură a ramei) rămâne cum era.
+- **Scade**: din **prima** formă aleasă se scot **toate celelalte**. Cele dinăuntrul ei devin găuri, două care se suprapun
+  devin o singură gaură, una care trece peste margine face o crestătură. O formă care n-o atinge pe prima rămâne cum era.
+- **Intersectează**: rămâne doar partea comună tuturor formelor alese.
 
 Contururile sunt cele pe care le-ar tăia freza, iar rezultatul e exact: liniile rămân linii, arcele rămân arce din aceleași
 cercuri. O curbă (desenată cu Pen sau importată) intră ca arce, la toleranța proiectului (0,001 mm), ca la tăiere. Un rezultat
 cu găuri rămâne o singură piesă: conturul cu profil exterior, găurile cu profil interior (ca la import). Dacă rezultatul are
 mai multe bucăți separate, fiecare e o formă nouă.
 
-Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
-(o linie) sau are mai multe contururi (o piesă importată), dacă formele nu se ating (unirea și scăderea nu le-ar schimba), dacă
-nu au nimic în comun (intersecția) sau dacă din prima nu rămâne nimic (scăderea).
+Butoanele sunt active de la două forme alese. Calculul se face în fundal; dacă desenul se schimbă între timp, booleanul nu se
+aplică și îți spune s-o iei de la capăt. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
+(o linie) sau are mai multe contururi (o piesă importată), dacă nicio formă nu le atinge pe celelalte (unirea și scăderea nu le-ar
+schimba), dacă nu au nimic în comun (intersecția), dacă din prima nu rămâne nimic (scăderea) sau, rar, dacă rezultatul ar avea
+găuri care se suprapun (atunci fă-l în doi pași).
 
 ## Legarea căilor
 %% capitol: legare
@@ -722,7 +727,7 @@ ori](#piese-legate).
 
 Clicul dreapta pe pânză deschide **meniul de clic dreapta**, cu ce se poate face pe selecție: **Grupează** și **Degrupează**, apoi **Unește**,
 **Scade** și **Intersectează** (booleanul), apoi **Duplică** și **Șterge selecția**, fiecare cu tasta lui. Pe o formă care nu e
-aleasă, clicul dreapta o alege întâi; pe gol, selecția rămâne. Un rând e activ doar când se poate (booleanul, cu două forme;
+aleasă, clicul dreapta o alege întâi; pe gol, selecția rămâne. Un rând e activ doar când se poate (booleanul, cu cel puțin două forme;
 gruparea, cu cel puțin două; degruparea, cu un grup ales); un refuz își spune motivul în meniu. Cu mai multe foi, la capăt:
 **Mută pe** fiecare altă foaie și **Mută pe o foaie nouă** (vezi [Foile](#foile)).
 
@@ -1165,7 +1170,7 @@ pereți mai joși, deci mai puțin lemn de lângă ei).
 
 ## Relieful din imagine
 %% capitol: relief
-%% acopera: editare.text.relief
+%% acopera: editare.text.relief, foaie.contur-relief
 
 Dintr-o imagine (o poză, un logo, o hartă a înălțimilor în gri) se poate face un **relief**: o formă 3D a piesei, cu câte o
 celulă pentru fiecare pixel, a cărei înălțime vine din griul pixelului. Pe planșă, relieful se vede umbrit (lumina din
@@ -1284,6 +1289,17 @@ browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemn
 15 %, deci greutatea e o estimare. Pe o felie (din **Taie în felii…**), se măsoară doar felia, cum o taie lucrarea: aria e a
 urmei ei, iar volumul și lemnul scos sunt cele dintre fundul și fața ei; panoul spune ce felie e. Nimic de aici nu schimbă
 proiectul sau ce se taie.
+
+**Contur din relief:** tot în secțiunea **Relieful**, conturul vectorial al celulelor cu înălțimea între **De la** și **Până
+la** (mm, ca în rândul Z al panoului; **Până la** gol: fără limită de sus). **Fă conturul** îl pune pe foaie ca o **piesă nouă,
+fără operații**, aleasă, într-un pas de anulare, peste relief, oriunde ar fi el mutat sau rotit: conturul unui platou, al unei
+terase între două înălțimi (un inel, pe un deal), al tuturor zonelor de deasupra unei înălțimi. Curbele sunt netezite ca la
+trasare, aproape de nivelul adevărat, iar panoul spune abaterea; un contur lipit de marginea reliefului se
+închide pe ea. Rolul de tăiere îl alegi apoi, ca pentru orice formă (de pildă un buzunar pe terasă, ori un profil pe exterior).
+Pe o felie se folosesc tot înălțimile reliefului întreg. Un interval fără nicio celulă e refuzat, cu motivul.
+**Bagheta…** (cu **Toleranța baghetei**, mm, implicit 0,5) pornește un mod al pânzei, cu banda lui sus: un clic pe relief ia
+zona legată de punctul apăsat, cu înălțimea la cel mult ± toleranța de cea din punct, și îi pune conturul pe foaie, tot ca o
+piesă nouă, fără operații; modul rămâne, pentru alte zone. Un clic în afara reliefului e refuzat; **Gata** sau Escape ies.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
@@ -1708,6 +1724,13 @@ pentru un punct), **Supracursa** cu bifa ei și **Setările $$ ale controlerului
 exportului la deschiderea următoare, iar una din fereastră se vede aici. **Înapoi la implicit** pune valorile de pornire (GRBL
 1.1, mm, colțul stânga-jos, Z0 sus, Z sigur 5 mm, fără parcare și fără supracursă). Schimbarea frezei se alege doar în fereastra
 exportului (depinde de post și de frezele programului) și se ține și ea.
+
+Setările $$ nu trebuie lipite de mână: cu mașina legată în fereastra [Mașina](#masina), **Citește setările de la mașină** îi cere
+controlerului `$$` și pune liniile primite (`$0=…`, `$110=…`) în câmpul lor, în locul celor de acolo; sub buton scrie câte setări
+a pus. E doar o citire: controlerului îi pleacă doar `$$` (o vezi în jurnalul Mașinii, cu răspunsul ei), iar în setările lui nu se
+schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă sau cât mașina nu e în repaus
+(Idle), butonul e oprit și spune de ce; dacă legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne
+cum era.
 
 În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
 piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile

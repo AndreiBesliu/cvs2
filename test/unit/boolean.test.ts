@@ -76,11 +76,13 @@ test('două cercuri R10 la 10 mm: unirea are aria 2·π·100 − lentila, doar a
   aproape(Math.abs(arieCuSemn(contur(i.forme[0]!))), lentila, 'lentila', 1e-7);
 });
 
-test('motivele: nu două forme, deschisă, compusă, disjuncte, nimic comun, nimic rămas', () => {
+test('motivele: o singură formă, deschisă, compusă, disjuncte, nimic comun, nimic rămas', () => {
   const linie = { id: 'l', forma: { tip: 'cale' as const, inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'L' as const } }, { p: { x: 10, y: 0 }, s: { tip: 'L' as const } }] }, matrice: { ...ID, e: 0, f: 0 } };
   const d = docDin(stoc, patrat('a', 0, 0), patrat('b', 50, 50), linie, cerc('mare', 5, 5, 30), cerc('mic', 5, 5, 2));
   assert.equal(booleanSelectie(d, 0, ['a'], 'reuniune'), 'doua');
-  assert.equal(booleanSelectie(d, 0, ['a', 'b', 'mic'], 'reuniune'), 'doua');
+  // Din ADR 0186, oricâte forme: `a` cuprinde cercul mic (îl înghite), `b` nu atinge nimic și rămâne.
+  const trei = booleanSelectie(d, 0, ['a', 'b', 'mic'], 'reuniune');
+  assert.ok(typeof trei !== 'string' && trei.forme.length === 1 && trei.sterse.join() === 'a,mic', JSON.stringify(trei));
   assert.equal(booleanSelectie(d, 0, ['a', 'l'], 'reuniune'), 'deschisa');
   assert.equal(booleanSelectie(d, 0, ['a', 'b'], 'reuniune'), 'disjuncte');
   assert.equal(booleanSelectie(d, 0, ['a', 'b'], 'diferenta'), 'disjuncte');

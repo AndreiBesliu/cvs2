@@ -650,22 +650,26 @@ operation, chosen after Apply; the originals stay, and it is all a single undo s
 %% capitol: boolean
 %% acopera: vectori.boolean-uneste, vectori.boolean-scade, vectori.boolean-intersecteaza
 
-The Boolean section of the bar extension works on **exactly two closed shapes**, chosen in order: first one, then the second
-with Shift + click on the canvas. The result **replaces** both, in a single undo step, and stays chosen.
-- **Unite**: the two shapes become one (their union). A rectangle and a circle centred on one of its corners give a single
-  outline, with the circle's arc that stays outside.
-- **Subtract**: the **last** shape chosen is taken out of the **first**. If the last is inside the first, the result is the first
-  with a hole.
-- **Intersect**: only the shared part remains.
+The Boolean section of the bar extension works on **two or more closed shapes** (at most 200), chosen in order: first one,
+then the others with Shift + click on the canvas. The result replaces the shapes that counted, in a single undo step, and stays
+chosen.
+- **Unite**: the shapes that touch become one (their union). A rectangle and a circle centred on one of its corners give a single
+  outline, with the circle's arc that stays outside; four bars laid out in a square give a frame with a hole. A shape that
+  touches no other (or lies wholly inside a hole of the frame) stays as it was.
+- **Subtract**: **all the other** shapes are taken out of the **first** one chosen. Those inside it become holes, two that overlap
+  become a single hole, one that crosses the edge makes a notch. A shape that does not touch the first stays as it was.
+- **Intersect**: only the part all the chosen shapes share remains.
 
 The outlines are the ones the cutter would cut, and the result is exact: lines stay lines, arcs stay arcs of the same circles. A
 curve (drawn with the Pen or imported) goes in as arcs, at the project tolerance (0.001 mm), as for cutting. A result with
 holes stays a single part: the outline with an outside profile, the holes with an inside profile (as on import). If the result
 has several separate pieces, each is a new shape.
 
-The buttons are active only with two shapes chosen. The boolean is refused, with the reason shown at the bottom middle of the canvas, if a
-shape is open (a line) or has several outlines (an imported part), if the shapes do not touch (uniting or subtracting would not
-change them), if they have nothing in common (intersecting) or if nothing remains of the first (subtracting).
+The buttons are active from two shapes chosen. The calculation runs in the background; if the drawing changes meanwhile, the
+boolean is not applied and asks you to start again. The boolean is refused, with the reason shown at the bottom middle of the
+canvas, if a shape is open (a line) or has several outlines (an imported part), if no shape touches the others (uniting or
+subtracting would not change them), if they have nothing in common (intersecting), if nothing remains of the first
+(subtracting) or, rarely, if the result would have overlapping holes (then do it in two steps).
 
 ## Joining paths
 %% capitol: legare
@@ -748,7 +752,7 @@ more than once](#piese-legate).
 A right click on the canvas opens the **right-click menu**, with what can be done to the selection: **Group** and **Ungroup**, then **Unite**,
 **Subtract** and **Intersect** (the boolean), then **Duplicate** and **Delete selection**, each with its key. On a shape that is
 not chosen, the right click chooses it first; on empty space, the selection stays. A row is active only when it can run (the
-boolean with two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
+boolean with at least two shapes, grouping with at least two, ungrouping with a group chosen); a refusal shows its reason in the menu.
 With several sheets, at the end: **Move to** each other sheet and **Move to a new sheet** (see [Sheets](#foile)).
 
 The menu opens next to the click and floats over the bars and panels, so it shows all its rows; it scrolls only when it is
@@ -1194,7 +1198,7 @@ slice has lower walls, so less wood next to them).
 
 ## Relief from an image
 %% capitol: relief
-%% acopera: editare.text.relief
+%% acopera: editare.text.relief, foaie.contur-relief
 
 From an image (a photo, a logo, a grey height map) you can make a **relief**: a 3D shape of the part, with one cell for each
 pixel, whose height comes from the pixel's grey. On the board, the relief shows shaded (light from the top left), under the
@@ -1315,6 +1319,18 @@ by you; a typed density stays in this browser for that material, and clearing th
 differs from the listed values by up to 15 %, so the weight is an estimate. On a slice (from **Cut into slices…**), only the
 slice is measured, as the job cuts it: the area is that of its footprint, and the volume and wood removed are those between its
 bottom and its face; the panel says which slice it is. Nothing here changes the project or what is cut.
+
+**Contour from relief:** also in the **Relief** section, the vector outline of the cells whose height is between **From** and
+**Up to** (mm, as in the panel's Z row; **Up to** empty: no upper limit). **Make the contour** puts it on the sheet as a **new
+piece, with no operations**, selected, in one undo step, over the relief, wherever it was moved or rotated: the outline of a
+plateau, of a terrace between two heights (a ring, on a hill), of all the areas above one height. The curves are smoothed as in
+tracing, close to the true level, and the panel gives the deviation; a contour touching the edge of the relief is
+closed along it. You then choose the cutting role, as for any shape (for example a pocket on the terrace, or a profile on the
+outside). On a slice the heights of the whole relief are used. A range with no cell is refused, with the reason.
+**Wand…** (with **Wand tolerance**, mm, 0.5 by default) starts a canvas mode, with its band at the top: a click on the relief
+takes the area connected to the clicked point, within ± the tolerance of the height there, and puts its contour on the sheet,
+also as a new piece with no operations; the mode stays, for other areas. A click outside the relief is refused; **Done** or
+Escape leave.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
@@ -1769,6 +1785,13 @@ for a point), the **Overtravel** with its box and the pasted **controller's $$ s
 window the next time it opens, and one made in the window shows up here. **Back to defaults** sets the starting values (GRBL 1.1,
 mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking and no overtravel). The tool change is chosen only in the export
 window (it depends on the post and on the program's bits), and it is kept too.
+
+The $$ settings don't have to be pasted by hand: with the machine connected in the [Machine](#masina) window, **Read the settings
+from the machine** asks the controller for `$$` and puts the lines it gets (`$0=…`, `$110=…`) into their field, replacing what was
+there; under the button it says how many settings it put. It is only a read: the controller is sent nothing but `$$` (you see it in
+the Machine journal, with its answer), and nothing changes in its settings. Without the Machine window open, without a connection,
+with a job started, in alarm or while the machine isn't at rest (Idle), the button is disabled and says why; if the connection
+drops before the answer or the controller answers with an error, the field stays as it was.
 
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the

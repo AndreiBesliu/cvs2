@@ -4,7 +4,8 @@ import { adauga, ecran, vedere } from './ajutor-panza.ts';
 /**
  * Booleanul (felia 6.M↑, ADR 0067), în Edge: dreptunghiul 100 × 60 și cercul R15 din mijlocul lui, alese în ordine (cercul cu
  * Shift + clic): Scade lasă o singură formă (dreptunghiul cu gaura), aleasă, un pas de anulare; Unește le face una (cât
- * dreptunghiul); Intersectează lasă cercul; butoanele sunt oprite fără două forme alese; două forme care nu se ating = motiv.
+ * dreptunghiul); Intersectează lasă cercul; butoanele sunt oprite fără două forme alese; două forme care nu se ating = motiv;
+ * din ADR 0186, dreptunghiul minus două cercuri, alese toate trei, dintr-un clic.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -88,4 +89,32 @@ test('fără două forme alese, butoanele sunt oprite; două forme care nu se at
   await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]').getByTestId('mesaj-text')).toHaveText('Formele nu se ating: unirea și scăderea nu le-ar schimba.');
   await expect(meniu).toHaveCount(0);
   await expect(page.getByText('Formele nu se ating: unirea și scăderea nu le-ar schimba.')).toHaveCount(1);
+});
+
+test('mai multe forme (ADR 0186): dreptunghiul minus două cercuri dintr-un clic = o formă cu două găuri; un pas de anulare', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  // Două cercuri R15, puse cu unealta Cerc, cu centrele în (45, 50) și (95, 50), în dreptunghiul (20, 20, 100 × 60).
+  await page.locator('[data-editare="lipire"]').click();
+  await page.locator('[data-unealta="cerc"]').click();
+  const e = await ecran(page, await vedere(page));
+  for (const x of [45, 95]) { const c = e(x, 50); await page.mouse.click(c.x, c.y); }
+  await expect(randuri(page)).toHaveCount(3);
+  await page.locator('[data-unealta="selectie"]').click();
+  await randuri(page).first().click();
+  await expect(page.locator('[data-editare="boolean-scade"]')).toBeDisabled();
+  for (const x of [60, 110]) {
+    const pe = e(x, 50);
+    await page.keyboard.down('Shift');
+    await page.mouse.click(pe.x, pe.y);
+    await page.keyboard.up('Shift');
+  }
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta][aria-pressed="true"]')).toHaveCount(3);
+  await page.locator('[data-editare="boolean-scade"]').click();
+  await expect(randuri(page)).toHaveCount(1);
+  await expect(randuri(page).first()).toContainText('cale 100,00 × 60,00');
+  await expect(randuri(page).first()).toContainText('(+2)');
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
+  await page.locator('[data-actiune="istoric.anuleaza"]').click();
+  await expect(randuri(page)).toHaveCount(3);
 });

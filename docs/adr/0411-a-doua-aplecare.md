@@ -42,7 +42,8 @@ strâmb. Azi, „se răstoarnă”.
 
 - Nu ține seama de frecare sau de alunecare: o bucată nu alunecă de pe un sprijin înclinat.
 - Vecinele rămân nemișcate și nu primesc greutatea.
-- Contactele „stă pe” de la început rămân în loc, și când se ridică la aplecare (ca până acum).
+- Contactele „stă pe” de la început rămân în loc, și când se ridică la aplecare (ca până acum). Din 3.Cg-9 (ADR 0412),
+  ies din loc când se ridică și se întorc când coboară înapoi pe piesa lor.
 - Vecinele atinse la începutul unui pas nu-l opresc, deci aplecarea nu vede dacă bucata intră mai departe în ele (în
   afara axei, partea lor coboară doar dacă e de partea centrului, ceea ce nu se poate: contactele sunt în loc).
 

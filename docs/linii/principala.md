@@ -163,6 +163,24 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 16.12.2026, seara (pauza: utilizarea la 95 %)
+
+Owner-ul: „usage-ul este la 95%, deci, o sa facem pauza cand se poate, fara sa pierdem progres”. La pauză:
+
+- **În `main`:** ADR 0254 propus (Clasicul, `bc5f146e`), acceptat de owner cu „Da, 1a–5a”, trimis liniei; 28.9↑d,
+  „Citește setările de la mașină” (`5af67ecd`, porțile liniei pe `0eae27a3`). **Nepublicate încă pe test:** de publicat
+  `main` la reluare (`ci-si-publica.sh`, apoi proba de fum).
+- **Rândul 69 (19.1↑m-1…m-3, ADR 0328):** verde pe `wip/3d` (`61ec8bfe`: rapidul 49843642950, completul 49843664149).
+  Unirea e pe `unire-1216f` (`0edae7c7`, peste `5af67ecd`, ciocnirea doar în DEVLOG), cu completul 49858202426 pornit.
+  La reluare: dacă e verde, push în `main`, publicarea, rândul 69 „făcut” în prag, decizia în registru.
+- **Atelierul 3.Cg-9** (ADR 0412, PR #225, `9f1bc145`): rapidul și completul verzi; de unit la reluare (doar pachetul
+  extensiei; tree-ul unirii diferă doar prin codul exportului și al rândului 69).
+- **Liniile:** export (gata, fără felie nouă), atelier (3.Cg-9 la unire), tăiere (10.7↑a pornită, ADR 0186), aranjamente
+  (ADR 0254 acceptat: 28.2↑-0, apoi 28.2↑-1). Pauza le-a fost transmisă de sesiunea principală.
+- **Limita contului API, ridicată de owner la 200 $ pe lună** („si am ridicat limita la api key”; 76 $ folosiți, se
+  resetează pe 01.01.2027): recenziile merg din nou prin `agent.yml`. Pornite la pauză: 28.9↑d (49858487503) și rândul
+  69 (49858504171); de citit la reluare, din jurnalul jobului.
+
 ## Starea pe 16.12.2026, la prânz (după unirea 276: urechile pe orice gol)
 
 - **`main` = unirea 276** (21.C↑l…l-4, linia 3D), peste 274 (Ctrl+D cu cotele) și 275 (Mașina mea întreagă; pe test).

@@ -16,6 +16,7 @@ import { numara, type Document } from '../model/document.ts';
 import type { ResurseRelief } from '../relief/resurse.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
+import type { OperatieBoolean, RezultatBoolean } from '../model/boolean.ts';
 import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
@@ -129,8 +130,9 @@ async function calculeaza(cerere: CerereCam, transfer: Transferable[], o: Optiun
   const fel = cerere.fel;
   const spune = (rez: 'ok' | 'eroare' | 'anulat'): void => {
     // Nici feliile laserului (felia 17.D↑d-2): o bucată a exportului laserului, care nu e un calcul spus. Nici „prea îngust”
-    // (felia 21.B↑b): benzile unei vederi, nu un calcul al omului.
-    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns') return;
+    // (felia 21.B↑b): benzile unei vederi, nu un calcul al omului. Nici booleanul (felia 10.7↑a): un fel nou ar cere lista
+    // albă a serverului (`shared/utilizare.ts`).
+    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns' || fel === 'boolean') return;
     spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });
   };
   try {
@@ -280,6 +282,11 @@ export function conversieInBazin(document: Document, cerere: CerereConversie, o:
 /** Legarea căilor (ADR 0182, felia 10.3↑o), pe documentul dat: piesele schimbate și instanțele de șters. */
 export function legareInBazin(document: Document, cerere: CerereLegare, optiuni: OptiuniLegare, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatLegare> {
   return calculeaza({ fel: 'legare', document, cerere, optiuni, indexFoaie }, [], o) as Promise<RezultatLegare>;
+}
+
+/** Booleanul pe oricâte forme (ADR 0186, felia 10.7↑a): formele noi și instanțele de șters, sau motivul refuzului. */
+export function booleanInBazin(document: Document, selectie: readonly string[], op: OperatieBoolean, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatBoolean> {
+  return calculeaza({ fel: 'boolean', document, selectie, op, indexFoaie }, [], o) as Promise<RezultatBoolean>;
 }
 
 /** Feliile pe Z ale laserului (ADR 0390 §5): documentul văzut din foaie, cu resursele reliefurilor și modelelor lui. */

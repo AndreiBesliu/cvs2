@@ -22664,6 +22664,81 @@ continuam sa folosim altceva ca sa nu ne oprim”; `agent.yml` refuzat de limita
 
 **Completed:** 16.12, ~12:40; otrăvurile și porțile în CI.
 
+## 2026-12-16 — Felia 3.Cg-9: contactele „stă pe” de la început care se ridică la aplecare (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Linia propune una (Recommended)” (owner-ul, 16.12 după-amiaza, la cele patru rămase după ADR 0411), dat mai
+departe de sesiunea principală: „alegi tu cea mai folositoare dintre ele, scrii un ADR scurt din intervalul tău
+(0410–0419), cu recomandarea în față și motivul alegerii, apoi codul, cu recomandarea aplicată.”
+**Started:** 16.12, 17:18. **Completed:** 16.12, 18:15.
+
+- **ADR 0412** (propus, cu recomandarea aplicată; schimbă „Ce nu face” din ADR 0411): un contact „stă pe” de la început
+  ține bucata doar cât punctul ei e încă pe piesa care îl ținea; ridicat, iese din loc și se întoarce când coboară înapoi
+  la cota lui, cu unghiul exact, ca la masă; locul, socotit unde a ajuns punctul. Aleasă fiindcă e singura din cele patru
+  care poate spune „stă” despre o piesă care cade.
+- **Motorul:** `sprijinPe` și `sprijinPeJ` dau și cota colțurilor (ținerea minte, cu z); `seAsaza` apleacă punctele
+  contactelor și adaugă unghiul întoarcerii. **Atelierul:** nimic nou.
+- Probele întâi (unitare, nouă, patru; două roșii pe motorul de dinainte). Otrăvurile `3.Cg-9.py`: 13 / 13, plus
+  martorul; șase prinse abia după proba stâlpului scund. Ancorele mutate în patru liste vechi. Pe 4 000 de scene
+  distincte: 36 de verdicte schimbate, în ambele sensuri, toate spre unde ajunge bucata cu adevărat. Construcțiile gata,
+  aceleași verdicte. Găsit pe drum: limita de 15° a căutării vecinelor oprește căutarea prea devreme pe axe neparalele
+  (23 de verdicte din 2 000 pe un bloc), o felie propusă. Easy 3Draw 18.82.0; aplicația, neschimbată.
+
+## 2026-12-16 — Linia 3D: conturul vectorial al reliefului, partea pură (19.1↑m-1) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** rândul 69 din prag, la linia 3D („Linia 3D, după (Recomandat)”), cu recomandările la cele trei întrebări de
+dinaintea codului. **Started:** 16.12, 15:45, pe `wip/3d`.
+
+- ADR 0328 (acceptat): tăierea după culoare acoperită de trasare; conturul pe un interval și bagheta; căile netezite.
+- `src/jobs/conturRelief.ts` și cererea `contur` în `src/jobs/calculRelief.ts`, cu nucleul trasării.
+- Probele întâi (`test/unit/conturRelief.test.ts`, 8), pe hârtie: conul Ø50 × 10 tăiat la 2 dă cercul de rază 20 la 0,03 mm.
+- Otrăvurile `19.1m-1.py`.
+
+**Completed:** 16.12, ~16:40; porțile în CI, apoi 19.1↑m-2 (panoul).
+
+## 2026-12-16 — Linia 3D: „Contur din relief” în panou (19.1↑m-2) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** ADR 0328, felia următoare după 19.1↑m-1. **Started:** 16.12, 16:50, pe `wip/3d`.
+
+- 19.1↑m-1: proba conturului ondulat (otrava M06, scăpată la prima rulare, acum prinsă); otrăvurile 10 / 10, plus martorul.
+- Blocul „Contur din relief” în secțiunea Relieful (`ConturReliefPanou.tsx`), calculul adus la cerere
+  (`reliefConturCalcul.ts`), partea pură (`conturReliefForme.ts`) și acțiunea `foaie.contur-relief`.
+- Probele întâi: `conturRelief.piesa.test.ts` (3) și `relief.contur.spec.ts` (în browser); manualul, în ambele limbi.
+- Otrăvurile `19.1m-2.py`.
+
+**Completed:** 16.12, ~17:50; porțile în CI.
+
+## 2026-12-19 — Linia 3D: reparațiile recenziei conturului reliefului (19.1↑m-4) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 49858504171 a găsit pragul câmpului
+rotunjit sub 1e-6 în float32: celula exact la limita de sus sau la toleranță ieșea afară.
+
+**Completed.** Pragul float32, limitele și toleranța float32, câmpul după termenul încălcat de vecine, marginea grilei
+(ADR 0328, „Implementarea (19.1↑m-4)”). Probele întâi; otrăvurile `19.1m-4.py`.
+
+## 2026-12-16 — Linia 3D: bagheta pe relief (19.1↑m-3) (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** ADR 0328, ultima felie a rândului 69. **Started:** 16.12, 17:55, pe `wip/3d`.
+
+- `celulaDinPunct` (pur, `conturReliefForme.ts`), punctul apăsat în `reliefConturCalcul.ts`.
+- În panou, toleranța și **Bagheta…** (evenimentul `cncvs2-bagheta`); în editare, modul `ModBagheta.tsx`, adus la cerere, cu
+  editorul oprit cât ține. Nimic nou în pornire.
+- Probele întâi: `celulaDinPunct` și numele evenimentului (`conturRelief.piesa.test.ts`), bagheta în browser
+  (`relief.contur.spec.ts`); manualul.
+- Otrăvurile `19.1m-3.py`.
+
+**Completed:** 16.12, ~18:50; porțile în CI.
+
+## 2026-12-16 — Linia exportului: 28.9↑d, „Citește setările de la mașină” (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale cu răspunsul owner-ului (16.12, ~15:10): „Da, pornește (Recommended)” la „Ia setările de
+la mașină” (ADR 0295, alegerea 6, a), cu condițiile: proba întâi, pe emulatorul GRBL; doar citirea `$$`; pornirea nu crește;
+manualul în ambele limbi. **Started:** 16.12, 17:16. **Completed:** 16.12, 17:50.
+
+- Probele întâi (unitare pe emulatorul GRBL, una din browser cu mașina simulată), văzute căzând; apoi citirea în sesiunea
+  senderului (`citesteSetari`, doar `$$`), motivul și citirea în învelișul ferestrei Mașina, butonul în Setări › Mașina mea.
+- Setările ajung la înveliș prin semnalul deja în pornire: pornirea are aceiași octeți ca pe `main` (368 064 B); totalul +0,6 kB.
+- Eticheta e „Citește setările de la mașină”: în captura Setărilor, „Ia” se citea „la”.
+
 ## 2026-12-16 — Felia 28.2↑-0: Clasicul, scheletul și locul în pornire (Model: Claude Opus 5.5)
 
 **Prompt:** răspunsul owner-ului la ADR 0254, „Da, 1a–5a (Recomandat)”, adus de sesiunea principală: ADR-ul acceptat, apoi

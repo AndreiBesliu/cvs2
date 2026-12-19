@@ -48,6 +48,7 @@ export const ro = {
   'actiune.ghidaje': 'Ghidajele foii',
   'actiune.cote': 'Cotele foii',
   'actiune.desen-din-cota': 'Fă desen din cotă',
+  'actiune.contur-relief': 'Contur din relief',
   'actiune.imagini': 'Imaginile foii',
   'actiune.foaie-adauga': 'Foaie nouă',
   'actiune.muta-instantele': 'Aliniază',

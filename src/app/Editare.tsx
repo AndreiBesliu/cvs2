@@ -50,6 +50,7 @@ import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
+import type { CerereBagheta } from './ModBagheta.tsx';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
 import { useSetariCote } from './setariCote.ts';
@@ -137,8 +138,6 @@ function inclinareSalvata(): FormularInclinare {
 
 /** Calculul offsetului (ADR 0064): o bucată la cerere, adusă la prima deschidere a panoului (cu motorul CAM). */
 type ModulOffset = typeof import('./offsetCalcul.ts');
-/** Booleanul (ADR 0067): o bucată la cerere, adusă la primul clic pe Unește / Scade / Intersectează (cu cavalier). */
-type ModulBoolean = typeof import('../model/boolean.ts');
 type FormularOffset = { readonly distanta: string; readonly sens: 'exterior' | 'interior'; readonly colturi: 'ca-originalul' | 'rotunjite' };
 
 /** Formularul offsetului ținut în browser; unul stricat lasă implicitele (5 mm spre exterior, colțurile ca originalul). */
@@ -231,6 +230,11 @@ function ContNeincarcat({ onInchide }: { readonly onInchide: () => void }): Reac
  */
 const PanouCont = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.PanouCont }), () => ({ default: ContNeincarcat })));
 const RaportareNoua = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.RaportareNoua }), () => ({ default: ContNeincarcat })));
+// Bagheta pe relief (ADR 0328, felia 19.1↑m-3): modul pânzei, adus la prima folosire, pornit din panou (evenimentul
+// `cncvs2-bagheta`).
+/** Numele evenimentului: același în `ConturReliefPanou.tsx` (proba `conturRelief.piesa.test.ts` le compară). */
+const EVENIMENT_BAGHETA = 'cncvs2-bagheta';
+const ModBagheta = lazy(() => import('./ModBagheta.tsx').then(cuMesaje).then((m) => ({ default: m.ModBagheta }), () => ({ default: () => null })));
 const RaportarileMele = lazy(() => import('./PanouCont.tsx').then(cuMesaje).then((m) => ({ default: m.RaportarileMele }), () => ({ default: ContNeincarcat })));
 
 /**
@@ -317,7 +321,7 @@ function scrieLocal(cheie: string, valoare: string): void {
   }
 }
 
-type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
+type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
 const TOLERANTA_CLIC_PX = 4;
@@ -515,7 +519,23 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const vedere3dRef = useRef(vedere3d);
   vedere3dRef.current = vedere3d;
   // Fereastra Proiectare e cea de acum (ADR 0132): ascultătorii tastaturii o citesc de aici, fără să se reînregistreze.
-  const activ = p.activ !== false;
+  // Bagheta pe relief (felia 19.1↑m-3): cerută de panou printr-un eveniment al ferestrei (panoul și editarea nu se importă);
+  // cât ține, editorul e oprit, ca la celelalte moduri ale pânzei.
+  const [bagheta, setBagheta] = useState<CerereBagheta | null>(null);
+  useEffect(() => {
+    const porneste = (e: Event): void => {
+      const d = (e as CustomEvent<unknown>).detail;
+      if (typeof d !== 'object' || d === null) return;
+      const { instanta, nod, toleranta } = d as Record<string, unknown>;
+      if (typeof instanta === 'string' && typeof nod === 'string' && typeof toleranta === 'number' && Number.isFinite(toleranta) && toleranta >= 0) {
+        setBagheta({ instanta, nod, toleranta });
+      }
+    };
+    window.addEventListener(EVENIMENT_BAGHETA, porneste);
+    return () => { window.removeEventListener(EVENIMENT_BAGHETA, porneste); };
+  }, []);
+  useEffect(() => { setBagheta(null); }, [idFoaie]);
+  const activ = p.activ !== false && bagheta === null;
   const activRef = useRef(activ);
   activRef.current = activ;
   const acoperitaRef = useRef(p.usaAcoperita ?? 'vedere.masina');
@@ -924,30 +944,27 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   selectieRef.current = selectie;
   // Oglindirea selecției (ADR 0054), față de centrul cutiei ei: exactă, prin `document.transforma`; refuzul (o piesă folosită
   // și de alte instanțe) se spune în secțiunea ei din extensie, până la altă selecție.
-  // Booleanul (ADR 0067): pe exact două forme alese; rezultatul le înlocuiește, într-un pas (`document.deseneaza` cu `sterge`).
-  // Refuzul se spune în secțiunea lui, până la altă selecție.
-  const modBoolean = useRef<ModulBoolean | null>(null);
-  /** Rulează booleanul; promisiunea dă motivul unui refuz (spus și în secțiunea lui), sau null când s-a făcut. */
+  // Booleanul (ADR 0067; pe oricâte forme, ADR 0186): pe cel puțin două forme alese; rezultatul le înlocuiește pe cele care au
+  // contat, într-un pas (`document.deseneaza` cu `sterge`). Calculul e al workerului CAM, pe documentul de la clic; se aplică
+  // doar dacă desenul nu s-a schimbat între timp. Refuzul se spune în zona „mesaj”, până la altă selecție.
+  const docBoolean = useRef(doc);
+  docBoolean.current = doc;
+  /** Rulează booleanul; promisiunea dă motivul unui refuz (spus și în zona lui), sau null când s-a făcut. */
   const booleanul = (op: 'reuniune' | 'diferenta' | 'intersectie'): Promise<string | null> => {
-    if (selectie.length !== 2 || p.doarCitire) return Promise.resolve(null);
-    const fa = (m: ModulBoolean): string | null => {
-      const r = m.booleanSelectie(doc, indexFoaie, selectie, op);
-      let motiv: string | null;
-      if (typeof r === 'string') motiv = t(`editare.boolean.motiv.${r}`);
-      else {
-        const v = motivDesen(doc, r.forme, p.doarCitire, r.sterse, idFoaie);
-        motiv = v ? t(v) : null;
-        if (!v) ruleaza('document.deseneaza', { formaNoua: () => r.forme, sterge: () => r.sterse });
-      }
-      spuneRefuz(motiv);
-      return motiv;
-    };
-    if (modBoolean.current) return Promise.resolve(fa(modBoolean.current));
-    return import('../model/boolean.ts').then((m) => { modBoolean.current = m; return fa(m); }, () => {
-      const motiv = t('editare.boolean.neincarcat');
-      spuneRefuz(motiv);
-      return motiv;
-    });
+    if (selectie.length < 2 || p.doarCitire) return Promise.resolve(null);
+    const laCerere = doc, alese = [...selectie];
+    const spune = (motiv: string | null): string | null => { spuneRefuz(motiv); return motiv; };
+    return import('../ui/actiuniExportCalcul.ts').then((calc) => calc.booleanVectori(laCerere, alese, op, undefined, indexFoaie).then((r) => {
+      if (typeof r === 'string') return spune(t(`editare.boolean.motiv.${r}`));
+      if (docBoolean.current !== laCerere) return spune(t('editare.boolean.schimbat'));
+      const v = motivDesen(laCerere, r.forme, p.doarCitire, r.sterse, idFoaie);
+      if (!v) ruleaza('document.deseneaza', { formaNoua: () => r.forme, sterge: () => r.sterse });
+      return spune(v ? t(v) : null);
+    }, (e: unknown) => {
+      if (e instanceof calc.CalculAnulat) return null;
+      reportError(new Error(`booleanul: ${e instanceof Error ? e.message : String(e)}`));
+      return spune(t('editare.boolean.neincarcat'));
+    }), () => spune(t('editare.boolean.neincarcat')));
   };
   // Taie la intersecții (ADR 0180 §5), din meniul de clic dreapta (și din panoul Taie): calculul e al workerului CAM, pe
   // documentul de la clic; tăierea se aplică prin `document.taie`, doar dacă desenul nu s-a schimbat între timp.
@@ -1525,7 +1542,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     };
     const poate = !p.doarCitire;
     const laMeniu = meniu ? { p: { x: (meniu.x - vedere.tx) / vedere.scara, y: (vedere.ty - meniu.y) / vedere.scara }, tol: (2 * TOLERANTA_CLIC_PX) / vedere.scara } : null;
-    const doua = selectie.length === 2 && poate;
+    const doua = selectie.length >= 2 && poate;
     const selectiePeFoaie = foaie !== undefined && selectie.some((id) => foaie.instante.some((i) => i.id === id));
     // Cu o piesă pusă de mai multe ori printre cele alese (ADR 0210 §2), două rânduri, fără întrebare.
     const grupare: ArticolMeniu[] = surori === null
@@ -1675,6 +1692,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
 
   return (
     <div className="editare" ref={radacina}>
+      {bagheta && p.activ !== false && (
+        <Suspense fallback={null}>
+          <ModBagheta cerere={bagheta} doc={doc} idFoaie={idFoaie} vedere={vedere} zona={p.zona} marime={marime}
+            pePlansa={elementeFoaie(doarFoaia(doc, idFoaie), 0).some((e) => e.instanta === bagheta.instanta && e.nod === bagheta.nod && e.forma.tip === 'relief')}
+            onPune={(forme) => ruleaza('foaie.contur-relief', { formeNoi: () => forme })} onIesi={() => { setBagheta(null); }} />
+        </Suspense>
+      )}
       {/* Piesele puse de mai multe ori (ADR 0210 §2), la mijlocul zonei libere a pânzei: banda violet (o schimbare a piesei
           alese se vede la toate) jos, unde nu stă nicio riglă (riglele urmează foaia); întrebarea grupării sus, sub bare, lângă
           butonul din care vine (deasupra benzii ar acoperi bara selecției). */}
@@ -2083,7 +2107,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             ) : null}
           </span>
         );
-        const douaAlese = selectie.length === 2 && !p.doarCitire;
+        const douaAlese = selectie.length >= 2 && !p.doarCitire;
         const booleanSectiune = (
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.boolean')} data-testid="extensie-boolean">
             <button type="button" className="aliniaza" disabled={!douaAlese} title={t('editare.boolean.uneste')} aria-label={t('editare.boolean.uneste')}

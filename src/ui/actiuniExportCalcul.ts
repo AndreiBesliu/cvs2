@@ -1,4 +1,4 @@
-import { CalculAnulat, conversieInBazin, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { booleanInBazin, CalculAnulat, conversieInBazin, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
 import type { CerereNeajuns, DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
@@ -19,6 +19,7 @@ import { inceputDinOcteti } from '../post/inceput.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
+import type { OperatieBoolean, RezultatBoolean } from '../model/boolean.ts';
 import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import type { CererePanouri } from '../model/panouri.ts';
@@ -289,6 +290,14 @@ export function verificaVectorii(doc: Document, optiuni: OptiuniVerificare, semn
  */
 export function reparaVectorii(doc: Document, cerere: CerereReparare, optiuni: OptiuniReparare, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatReparare> {
   return reparareInBazin(doc, cerere, optiuni, semnal ? { semnal } : {}, indexFoaie);
+}
+
+/**
+ * Booleanul pe oricâte forme (ADR 0186, felia 10.7↑a), pe documentul din clipa cererii, în workerul CAM: formele noi și
+ * instanțele de șters (le aplică `document.deseneaza`, doar dacă documentul e încă același), sau motivul refuzului.
+ */
+export function booleanVectori(doc: Document, selectie: readonly string[], op: OperatieBoolean, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatBoolean> {
+  return booleanInBazin(doc, selectie, op, semnal ? { semnal } : {}, indexFoaie);
 }
 
 /**
