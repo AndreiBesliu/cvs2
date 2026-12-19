@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Clasicul, felia 28.2↑-0 (ADR 0254 §1): scheletul. Ales (aici, din stocare: Aspectul îl oferă abia de la 28.2↑-4), vine
+ * Clasicul, felia 28.2↑-0 (ADR 0254 §1): scheletul. Ales (aici, din stocare; din 28.2↑-4 și din Aspectul), vine
  * înaintea primei randări, cu bara de meniuri, bara de context și bara de stare la mărimea lor; ce se pune în ele după
  * prima randare nu le mută. Proba „scheletul nu se mișcă la încărcare” întârzie anume modulul de după randare (editarea).
  * Pe telefon, Clasicul e Insulele: locurile lui nu se văd. Fără bucata lui, aplicația rămâne pe Insule.
@@ -69,10 +69,13 @@ test('ales, Clasicul vine înaintea primei randări, cu bara de meniuri (numele 
   // și marginile ei, starea 1,75 rem. Conținutul de după randare nu le schimbă (proba de mai jos).
   for (const l of LOCURI) expect(c[l]?.width).toBe(1280);
   expect([c.meniuri.height, c.context.height, c.stare.height]).toEqual([32, 44, 28]);
-  // Din 28.2↑-3, bara de meniuri ia locul numelor, cu aceleași nume și aceeași înălțime; contextul și starea, încă goale.
+  // Din 28.2↑-3, bara de meniuri ia locul numelor, cu aceleași nume și aceeași înălțime; contextul, încă gol. Din 28.2↑-4,
+  // bara de stare are comutatoarele, tot la înălțimea ei (proba ei: `clasic.stare.spec.ts`).
   await expect(page.locator('[data-loc="meniuri"] [role="menubar"] > [role="menuitem"]')).toHaveText(['Fișier', 'Editare', 'Vectori', 'Trasee', 'Mașina', 'Extensii', 'Ajutor']);
-  await expect(page.locator('[data-loc="context"] button, [data-loc="stare"] button')).toHaveCount(0);
-  expect((await cutii(page)).meniuri?.height).toBe(32);
+  await expect(page.locator('[data-loc="context"] button')).toHaveCount(0);
+  await expect(page.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();
+  const dupa = await cutii(page);
+  expect([dupa.meniuri?.height, dupa.stare?.height]).toEqual([32, 28]);
 });
 
 test('scheletul nu se mișcă la încărcare: locurile au aceleași cutii la prima randare și după ce sosește modulul editării, întârziat anume', async ({ page }) => {
@@ -83,7 +86,8 @@ test('scheletul nu se mișcă la încărcare: locurile au aceleași cutii la pri
     await r.continue();
   });
   await page.goto('/');
-  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  // Din 28.2↑-4, Lipire stă în bara de stare a Clasicului: semnul că modulul editării a sosit.
+  await expect(page.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();
   const intai = await page.evaluate(() => (window as unknown as { cutiiIntai: Record<string, Cutie | null> }).cutiiIntai);
   // Cutiile de la prima randare au fost luate înaintea editării (proba ar trece goală altfel).
   for (const l of LOCURI) expect(intai[l], l).not.toBeNull();

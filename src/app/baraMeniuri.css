@@ -99,3 +99,49 @@
   inset: auto 0 0;
   z-index: 29;
 }
+
+/*
+ * Bara de stare a Clasicului (ADR 0254 §2, felia 28.2↑-4): grupurile ei pe un rând, despărțite de o linie, cu comutatoarele
+ * mici (Lipire, Grilă, Ghidaje cu numele, pasul grilei) puse de modulul editării și zoomul ca listă la capăt. Înălțimea barei
+ * rămâne cea din schelet (1,75 rem), deci nimic de pe pânză nu se mută la sosirea lor.
+ */
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] > .grup {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 100%;
+  padding-inline: var(--sp-2);
+  border-inline-end: 1px solid var(--l-margine);
+}
+
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] :is(.loc-ajutoare, .ajutoare-panza) {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] :is(button, input, select) {
+  min-height: 0;
+  height: 1.375rem;
+  padding: 0 6px;
+  font-size: inherit;
+}
+
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] .ajutoare-panza button svg {
+  width: 14px;
+  height: 14px;
+}
+
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] .pas-grila {
+  width: 4em;
+  box-sizing: border-box;
+}
+
+/* Zoomul ca listă ia locul cipului zoomului, la capătul barei. */
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare']:has(> .zoom-lista) .cip-zoom {
+  display: none;
+}
+
+:root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] > .zoom-lista {
+  margin-inline-start: auto;
+}

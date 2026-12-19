@@ -325,3 +325,26 @@ apoi cere că dialogul lipsește; fără garda din `aseaza` (otrava F02), dialog
 **Refuzul din dialog are motivul lui,** `motiv.urechi-foi` („Cât alegi urechile, foile nu se schimbă.”), în locul lui
 `motiv.nimic-ales`, deși azi nu se poate ajunge la el din browser (F03).
 
+## Implementarea (28.2↑-4)
+
+Felia s-a împărțit (o felie = ~½ zi): **aici, bara de stare, zoomul ca listă, Clasicul în Aspectul și capitolul din manual.**
+Docurile cu file (Proiect, Vectori, Trasee, cu straturile ascunse sau blocate pe ecran) vin în **28.2↑-13**, iar filele
+foilor sub planșă în **28.2↑-14**; până atunci, panourile Clasicului sunt ale Insulelor, iar manualul și descrierea din
+Aspectul spun ce urmează (întrebarea 5, a).
+
+- **Bara de stare** e câmpul nou `stare` al tipului `Aranjament` (grupuri, ca o zonă), randat de carcasă în locul `stare`;
+  `verificaAranjament` o judecă la fel ca o zonă și refuză o acțiune pusă și în bara de jos (amândouă poartă `data-actiune`).
+  Clasicul are în ea controlul `ajutoare` (Lipire, Grilă, Ghidaje cu numele și pasul grilei, puse de modulul editării, ca pe
+  planșa Atelierului), traseul cu timpul jobului, cursorul, zoomul, „Toate foile pe pânză” și „Arată traseul”; bara de jos
+  păstrează starea aplicației și jurnalul.
+- **Zoomul ca listă** (`ZoomLista`, în bucata barei de meniuri): zoomul de acum, treptele 10–400 % și „Toată foaia”; o
+  treaptă cere un zoom relativ în jurul mijlocului zonei libere (ca „Mărește”), „Toată foaia” e „Arată toată foaia”. Pune
+  lista la capătul barei de stare și ascunde cipul zoomului.
+- **Aspectul** oferă Clasicul (`ARANJAMENTE_OFERITE` = cele din build), cu descrierea a ce are acum.
+- **Locul în pornire:** comanda înălțimilor de imprimare (`comandaInaltimi`, 3.6l) o face acum fereastra Imprimanta (adusă
+  la cerere), iar carcasa doar o scrie. Măsurat pe 19.12: pornirea 116,924 → 116,832 kB; cu ușa și cu Atelierul 124,2 →
+  124,1 / 125; scheletul Clasicului 0,27 → 0,41 kB (grupurile barei de stare), cu ușa 124,1.
+- **Proba întâi:** `clasic.stare.spec.ts` (3: alegerea din Aspectul și reîncărcarea, bara de stare cu zoomul, încăperea la
+  1024 px cu fontul lat, în engleză); `aranjamentClasic.test.ts` (vederea mutată, oferta, verificarea barei de stare).
+  **Otrăvurile:** `test/otravuri/28.2-4.py`.
+

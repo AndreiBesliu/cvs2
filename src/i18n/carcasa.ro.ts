@@ -1051,7 +1051,7 @@ export const roCarcasa = {
   'aspect.intro': 'Se aplică pe loc. Alegerea rămâne pe acest dispozitiv; pe tabletă poți alege altul.',
   'aspect.aranjamentul': 'Aranjamentul',
   'aspect.descriere.modern': 'Pânza pe tot ecranul, barele plutesc deasupra ei.',
-  'aspect.descriere.clasic': 'Meniuri, panouri andocate și linia de comandă.',
+  'aspect.descriere.clasic': 'Bara de meniuri și bara de stare, ca în programele de birou. Docurile cu file și linia de comandă vin în curând.',
   'aspect.descriere.atelier': 'Butoane mari, pentru tabletă și lângă mașină.',
   'aspect.descriere.pasi': 'Te duce de la desen la mașină, pas cu pas.',
   'aspect.implicit': 'implicit',

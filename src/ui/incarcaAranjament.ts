@@ -19,10 +19,10 @@ const INCARCA: { readonly [I in IdAranjament]?: () => Promise<Aranjament> } = {
 export const ARANJAMENTE_DISPONIBILE: readonly IdAranjament[] = IDURI_ARANJAMENT.filter((i) => INCARCA[i] !== undefined);
 
 /**
- * Cele pe care le oferă fereastra Aspectul. Clasicul e în build din felia 28.2↑-0 (scheletul), dar se oferă abia de la
- * 28.2↑-4 (ADR 0254, întrebarea 5, a): până atunci, cine îl are ținut îl primește, iar ceilalți îl văd „în curând”.
+ * Cele pe care le oferă fereastra Aspectul: toate cele din build. Clasicul se oferă de la felia 28.2↑-4 (ADR 0254, întrebarea
+ * 5, a); până atunci era în build doar ca schelet. Un aranjament care va fi în build înainte să fie gata se scoate de aici.
  */
-export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');
+export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE;
 
 /** Aranjamentul `id`, cu bucata lui adusă; respins pentru unul pe care build-ul nu-l are sau când bucata nu vine. */
 export function incarcaAranjament(id: IdAranjament): Promise<Aranjament> {

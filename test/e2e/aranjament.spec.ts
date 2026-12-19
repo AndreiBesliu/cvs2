@@ -7,7 +7,8 @@ import { deschideMeniulContului } from './ajutor-panza.ts';
  * randări a aplicației) și după pornire: trebuie să fie aceleași, deci nimic nu se schimbă pe ecran după pornire.
  *
  * Fereastra Aspectul (ADR 0250 §3, felia 28.1↑b): din meniul contului și din paletă; se aplică pe loc, Renunță sau Escape
- * pune la loc ce era, Păstrează ține alegerea. Clasic, Atelier și Pas cu pas se văd, „în curând”, fără să se poată alege.
+ * pune la loc ce era, Păstrează ține alegerea. Pas cu pas se vede, „în curând”, fără să se poată alege; Atelierul (28.1↑c) și
+ * Clasicul (28.2↑-4) se pot alege.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -102,7 +103,7 @@ async function deschideAspectul(page: Page, nume = 'Aspectul interfeței'): Prom
 
 const tinut = (page: Page, cheie = CHEIE): Promise<string | null> => page.evaluate((c) => localStorage.getItem(c), cheie);
 
-test('meniul contului: „Aspectul…” după Manual, cu aranjamentul de acum; fereastra arată cele patru, Clasic și Pas cu pas „în curând”', async ({ page }) => {
+test('meniul contului: „Aspectul…” după Manual, cu aranjamentul de acum; fereastra arată cele patru, Pas cu pas „în curând”', async ({ page }) => {
   await page.goto('/');
   const meniu = await deschideMeniulContului(page);
   const rand = meniu.locator('[data-meniu-cont="manual"] + [data-meniu-cont="aspect"]');
@@ -120,15 +121,15 @@ test('meniul contului: „Aspectul…” după Manual, cu aranjamentul de acum; 
   await expect(insule).toBeEnabled();
   await expect(insule).toBeFocused();
   await expect(insule).toHaveAccessibleDescription('Pânza pe tot ecranul, barele plutesc deasupra ei.');
-  for (const [nume, descriere] of [
-    ['Clasic', 'Meniuri, panouri andocate și linia de comandă.'],
-    ['Pas cu pas', 'Te duce de la desen la mașină, pas cu pas.'],
-  ] as const) {
-    const r = f.getByRole('radio', { name: `${nume} în curând` });
-    await expect(r).toBeDisabled();
-    await expect(r).not.toBeChecked();
-    await expect(r).toHaveAccessibleDescription(descriere);
-  }
+  const pas = f.getByRole('radio', { name: 'Pas cu pas în curând' });
+  await expect(pas).toBeDisabled();
+  await expect(pas).not.toBeChecked();
+  await expect(pas).toHaveAccessibleDescription('Te duce de la desen la mașină, pas cu pas.');
+  // Clasicul se poate alege de la felia 28.2↑-4 (ADR 0254, întrebarea 5, a), iar descrierea spune ce vine.
+  const clasic = f.getByRole('radio', { name: 'Clasic', exact: true });
+  await expect(clasic).toBeEnabled();
+  await expect(clasic).not.toBeChecked();
+  await expect(clasic).toHaveAccessibleDescription('Bara de meniuri și bara de stare, ca în programele de birou. Docurile cu file și linia de comandă vin în curând.');
   const atelier = f.getByRole('radio', { name: 'Atelier', exact: true });
   await expect(atelier).toBeEnabled();
   await expect(atelier).not.toBeChecked();
@@ -245,7 +246,8 @@ test('în engleză: rândul, fereastra și numele aranjamentelor', async ({ page
   const f = page.getByRole('dialog', { name: 'Interface appearance' });
   await expect(f).toBeVisible();
   await expect(f.getByRole('radio', { name: 'Islands default' })).toBeChecked();
-  for (const nume of ['Classic', 'Step by step']) await expect(f.getByRole('radio', { name: `${nume} coming soon` })).toBeDisabled();
+  await expect(f.getByRole('radio', { name: 'Step by step coming soon' })).toBeDisabled();
+  await expect(f.getByRole('radio', { name: 'Classic', exact: true })).toBeEnabled();
   await expect(f.getByRole('radio', { name: 'Workshop', exact: true })).toBeEnabled();
   await expect(f.getByRole('switch', { name: 'Big buttons' })).toBeVisible();
   await expect(f.getByRole('button', { name: 'Keep' })).toBeVisible();

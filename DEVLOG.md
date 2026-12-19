@@ -22884,6 +22884,18 @@ cât ține modul folosește `motiv.nimic-ales`. Dă-i un motiv al lui”.
 **Completed:** 19.12. Proba așteaptă sfârșitul gestului, cu bucata dialogului încărcată înainte; fără gardă (F02) cade.
 Motivul `motiv.urechi-foi`, în ambele limbi.
 
+## 2026-12-19 — Felia 28.2↑-4: Clasicul, bara de stare și alegerea din Aspectul (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „Poți porni 28.2↑-4 (docurile, bara de stare, Clasicul ales din Aspectul, capitolul
+manualului). Atenție la pornire: cu ușa și cu Atelierul e la 124,2 / 125 kB. Dacă -4 adaugă ceva în pornire, întâi își face
+loc […] Fără schemă nouă […] Adu întâi `main`”.
+
+**Started:** 19.12, 19:45.
+
+**Completed:** 19.12. `main` (`a170f3a2`) adus. Bara de stare (câmpul `stare` al aranjamentului), zoomul ca listă, Clasicul
+în Aspectul, capitolul „Clasicul” în ambele limbi; docurile cu file și filele foilor, despărțite în 28.2↑-13 și 28.2↑-14.
+Locul în pornire: comanda înălțimilor de imprimare, adusă cu fereastra (116,924 → 116,832 kB). Otrăvurile 28.2-4.
+
 ## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la

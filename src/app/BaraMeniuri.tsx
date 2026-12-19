@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent as KeyboardReact, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as KeyboardReact, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import type { ElementPaleta } from '../ui/Paleta.tsx';
+import type { Semnal } from '../ui/CipuriVedere.tsx';
+import { zoomProcente } from '../ui/zoom.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { MENIURI_CLASIC } from '../ui/aranjamentClasic.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
@@ -30,6 +32,34 @@ export type PropsBaraMeniuri = {
   /** Manualul (F1), din modulul editării. */
   readonly manual: () => void;
 };
+
+/** Treptele zoomului din bara de stare (felia 28.2↑-4), în procente. */
+export const TREPTE_ZOOM = [10, 25, 50, 75, 100, 150, 200, 400] as const;
+
+/**
+ * Zoomul ca listă, în bara de stare a Clasicului (ADR 0254 §2, felia 28.2↑-4): zoomul de acum (rotunjit, pus întâi dacă nu e
+ * o treaptă), treptele și „Toată foaia”. O treaptă aleasă cere un zoom relativ în jurul mijlocului zonei libere, ca
+ * „Mărește”; „Toată foaia” e acțiunea „Arată toată foaia”.
+ */
+export function ZoomLista(p: { readonly tinta: HTMLElement; readonly scara: Semnal<number | null>; readonly zoomLa: (factor: number) => void; readonly executa: (id: string) => unknown }): ReactNode {
+  useLimba();
+  const s = useSyncExternalStore(p.scara.asculta, p.scara.citeste);
+  if (s === null) return null;
+  const acum = Math.round(zoomProcente(s));
+  const trepte: readonly number[] = TREPTE_ZOOM.includes(acum as (typeof TREPTE_ZOOM)[number]) ? TREPTE_ZOOM : [acum, ...TREPTE_ZOOM];
+  return createPortal(
+    <select className="zoom-lista" data-clasic="zoom" aria-label={t('clasic.zoom')} title={t('stare.zoom.titlu')} value={String(acum)}
+      onChange={(e) => {
+        const v = e.target.value;
+        if (v === 'foaia') p.executa('vedere.potriveste');
+        else p.zoomLa(Number(v) / zoomProcente(s));
+      }}>
+      {trepte.map((z) => <option key={z} value={String(z)}>{t('clasic.zoom.treapta', { p: z })}</option>)}
+      <option value="foaia">{t('clasic.zoom.foaia')}</option>
+    </select>,
+    p.tinta,
+  );
+}
 
 type Rand = { readonly id: string; readonly nume: string; readonly tasta: string | undefined; readonly motiv: string | null };
 type Linie = Rand | '-' | { readonly sub: string; readonly nume: string; readonly randuri: readonly (Rand | '-')[] };

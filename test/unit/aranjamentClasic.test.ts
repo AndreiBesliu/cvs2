@@ -1,7 +1,7 @@
 /**
- * Clasicul, felia 28.2↑-0 (ADR 0254 §1), pe hârtie: scheletul. Locurile lui (bara de meniuri, bara de context, bara de
- * stare) sunt cunoscute de carcasă, meniurile au numele în ambele limbi, iar până la 28.2↑-4 zonele sunt ale Insulelor și
- * Aspectul nu-l oferă. Mărimea locurilor (scheletul nu se mișcă la încărcare) e proba din browser
+ * Clasicul, feliile 28.2↑-0 și 28.2↑-4 (ADR 0254 §1, §2), pe hârtie: scheletul și bara de stare. Locurile lui (bara de
+ * meniuri, bara de context, bara de stare) sunt cunoscute de carcasă, meniurile au numele în ambele limbi, vederea trece din
+ * bara de jos în bara de stare, iar Aspectul îl oferă. Mărimea locurilor (scheletul nu se mișcă la încărcare) e proba din browser
  * (`test/e2e/clasic.schelet.spec.ts`).
  */
 import { test } from 'node:test';
@@ -37,15 +37,36 @@ test('meniurile Clasicului, în ordinea din ADR 0254, cu numele în română și
   assert.deepEqual(MENIURI_CLASIC.map((k) => en[k]), ['File', 'Edit', 'Vectors', 'Toolpaths', 'Machine', 'Extensions', 'Help']);
 });
 
-test('până la 28.2↑-4, zonele sunt ale Insulelor: nimic pierdut, nimic în plus', () => {
-  const fara = ({ id: _id, locuri: _l, ...rest }: Aranjament) => rest;
-  assert.deepEqual(fara(ARANJAMENT_CLASIC), fara(ARANJAMENT_MODERN));
+const intrariZona = (gs: Aranjament['zone']['jos']): string[] => gs.flatMap((g) => g.intrari.map((x) => ('actiune' in x ? x.actiune : 'control' in x ? `control:${x.control}` : `cip:${x.cip}`)));
+
+test('28.2↑-4: vederea trece din bara de jos în bara de stare, nimic pierdut, nimic dublat; restul zonelor, ale Insulelor', () => {
+  const jos = intrariZona(ARANJAMENT_CLASIC.zone.jos);
+  const stare = intrariZona(ARANJAMENT_CLASIC.stare ?? []);
+  // Lipire, Grilă, Ghidaje și pasul grilei (controlul `ajutoare`), apoi traseul cu timpul, cursorul, zoomul, butoanele vederii.
+  assert.deepEqual(stare, ['control:ajutoare', 'cip:traseu', 'cip:cursor', 'cip:zoom', 'vedere.toate-foile', 'vedere.traseu']);
+  assert.deepEqual([...jos, ...stare].filter((x) => x !== 'control:ajutoare').sort(), intrariZona(ARANJAMENT_MODERN.zone.jos).sort());
+  assert.ok(jos.every((x) => !stare.includes(x)));
+  const { jos: _j1, ...zone } = ARANJAMENT_CLASIC.zone;
+  const { jos: _j2, ...zoneModern } = ARANJAMENT_MODERN.zone;
+  assert.deepEqual(zone, zoneModern);
+  assert.equal(ARANJAMENT_MODERN.stare, undefined);
 });
 
-test('Clasicul e în build, dar Aspectul nu-l oferă încă (ADR 0254, întrebarea 5, a)', () => {
+test('Aspectul oferă Clasicul de la 28.2↑-4 (ADR 0254, întrebarea 5, a)', () => {
   assert.ok(ARANJAMENTE_DISPONIBILE.includes('clasic'));
-  assert.ok(!ARANJAMENTE_OFERITE.includes('clasic'));
-  assert.deepEqual(ARANJAMENTE_OFERITE, ['modern', 'atelier']);
+  assert.deepEqual(ARANJAMENTE_OFERITE, ['modern', 'clasic', 'atelier']);
+});
+
+test('verificarea judecă bara de stare ca o zonă: o acțiune necunoscută, una dublată și una pusă și în bara de jos', () => {
+  const rau = {
+    ...ARANJAMENT_CLASIC,
+    stare: [{ id: 'a', intrari: [{ actiune: 'nu.exista' }, { cip: 'zoom' }, { cip: 'zoom' }] }, { id: 'b', intrari: [{ actiune: 'vedere.traseu' }] }],
+    zone: { ...ARANJAMENT_CLASIC.zone, jos: [...ARANJAMENT_CLASIC.zone.jos, { id: 'v', intrari: [{ actiune: 'vedere.traseu' }] }] },
+  } as Aranjament;
+  const probleme = verificaAranjament(rau, REGISTRU);
+  assert.ok(probleme.some((p) => p.includes('zona stare: acțiunea „nu.exista” nu e în registru')), probleme.join('; '));
+  assert.ok(probleme.some((p) => p.includes('zona stare: cip:zoom apare de două ori')), probleme.join('; '));
+  assert.ok(probleme.some((p) => p.includes('bara de stare: acțiunea „vedere.traseu” e și în zona jos')), probleme.join('; '));
 });
 
 test('verificarea refuză un loc necunoscut și un titlu pus de două ori', () => {

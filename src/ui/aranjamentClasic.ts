@@ -3,9 +3,10 @@
  * linia de comandă, pentru cine vine din ArtCAM sau din programele de birou. Nimic copiat de acolo: aceleași acțiuni ale
  * registrului ca în Insule, așezate altfel.
  *
- * Felia 28.2↑-0 pune doar scheletul: locurile Clasicului (`locuri`), cu mărimea lor din `clasic.css`, adus înaintea primei
- * randări, ca nimic să nu se mute când sosește conținutul lor (ADR 0254 §1). Până la feliile următoare, zonele sunt ale
- * Insulelor, iar Clasicul nu se poate alege încă în Aspectul (ADR 0254, întrebarea 5, a: de la 28.2↑-4).
+ * Felia 28.2↑-0 pune scheletul: locurile Clasicului (`locuri`), cu mărimea lor din `clasic.css`, adus înaintea primei randări,
+ * ca nimic să nu se mute când sosește conținutul lor (ADR 0254 §1). Din 28.2↑-4, bara de stare are Lipire, Grilă, Ghidaje
+ * (cu numele) și pasul grilei, traseul cu timpul jobului, cursorul și zoomul ca listă, iar Clasicul se alege în Aspectul
+ * (ADR 0254, întrebarea 5, a). Celelalte zone rămân ale Insulelor până la feliile lor (docurile cu file, grila).
  *
  * Datele stau aici, fără CSS, ca proba unitară să le citească; bucata la cerere (`clasic.ts`) le aduce cu CSS-ul lor.
  */
@@ -20,6 +21,21 @@ export const MENIURI_CLASIC = [
 export const ARANJAMENT_CLASIC: Aranjament = {
   ...ARANJAMENT_MODERN,
   id: 'clasic',
+  zone: {
+    ...ARANJAMENT_MODERN.zone,
+    // Bara de jos păstrează starea aplicației (foaia, selecția, proiectul, versiunea nouă) și jurnalul; vederea trece în
+    // bara de stare (felia 28.2↑-4).
+    jos: [
+      { id: 'stare', intrari: [{ cip: 'foaia' }, { cip: 'selectie' }, { cip: 'avertisment' }, { cip: 'proiect' }, { cip: 'config' }, { cip: 'actualizare' }] },
+      { id: 'jurnal', intrari: [{ cip: 'jurnal' }] },
+    ],
+  },
   // Linia de comandă (ADR 0251) își primește locul în 28.3↑, odată cu ea.
   locuri: { meniuri: MENIURI_CLASIC, context: [], stare: [] },
+  // Lipire, Grilă, Ghidaje și pasul grilei le pune modulul editării în locul `ajutoare`; zoomul ca listă, bucata barei de
+  // meniuri, peste cipul zoomului (felia 28.2↑-4).
+  stare: [
+    { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },
+    { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }] },
+  ],
 };

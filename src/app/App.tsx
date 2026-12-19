@@ -11,15 +11,14 @@ import { LIMBI, type Limba } from '../i18n/tipuri.ts';
 import { avertismente, type Avertisment } from '../model/avertismente.ts';
 import { documentNou, type Document, type ImagineFoaie, type LocUreche, type Operatie } from '../model/document.ts';
 import { areReliefSauModel, cutieElement } from '../model/forme.ts';
-import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
-import { executa as executaComanda, istoricNou, type Istoric } from '../model/jurnal.ts';
+import { executa as executaComanda, istoricNou, type Comanda, type Istoric } from '../model/jurnal.ts';
 import { elementeFoaie, type ElementLume } from '../model/lume.ts';
 import { doarFoaia, indexFoaieActiva, locuriFoi, materialFoaie, numeFoaie } from '../model/foi.ts';
 import { actiuneInCurs, creeazaRegistru, ruleaza, stare, toate, type RezultatActiune } from '../ui/actiuni.ts';
 import { ACTIUNI_DOCUMENT, cuImagineaNoua, incarcaAlegerea, sculaFoii, type ContextDocument } from '../ui/actiuniDocument.ts';
 import {
   ARANJAMENT_MODERN, cheieIntrare, CIPURI_GLOBALE, COMUTA_PANOU, DESCHIDE_FEREASTRA, PANOURI,
-  type Aranjament, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
+  type Aranjament, type Grup, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
@@ -362,10 +361,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // active (ADR 0210 §1), ca exportul.
   const [desenImprimanta] = useState(() => () => ({ doc: doarFoaia(curenta.current.istoric.doc, curenta.current.foaie), selectie: curenta.current.selectie }));
   // Înălțimea de imprimare a pieselor (ADR 0191, 3.6l), scrisă din același dialog: o comandă obișnuită (cu anularea), pe
-  // documentul de acum; în doar-citire, niciuna.
-  const scrieInaltimiImprimanta = doarCiteste(mod) ? null : (inaltimi: ReadonlyMap<string, number | null>): void => {
+  // documentul de acum; în doar-citire, niciuna. Comanda o face fereastra Imprimanta, adusă la cerere (felia 28.2↑-4).
+  const scrieInaltimiImprimanta = doarCiteste(mod) ? null : (fa: (d: Document) => Comanda | null): void => {
     const h = curenta.current.istoric;
-    const c = comandaInaltimi(h.doc, inaltimi);
+    const c = fa(h.doc);
     if (!c) return;
     const nou = executaComanda(h, c);
     curenta.current = { ...curenta.current, istoric: nou };
@@ -1754,7 +1753,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * Grupurile unei zone, în ordinea aranjamentului. În Mașina, bara de jos păstrează doar cipurile aplicației (ADR 0132 §3):
    * cursorul, zoomul, selecția și butoanele vederii sunt ale pânzei acoperite.
    */
-  const grupuri = (zona: IdZona): ReactNode => aranjament.zone[zona].map((g) => {
+  const grupuri = (zona: IdZona, gs: readonly Grup[] = aranjament.zone[zona]): ReactNode => gs.map((g) => {
     const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip)) : g.intrari;
     return intrari.length === 0 ? null : (
       <div key={g.id} className="grup" data-grup={g.id} data-ocolit-potrivirea={g.ocolit ? '' : undefined}>
@@ -1831,6 +1830,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return titluri && (
       <div className="loc-clasic" id={`loc-${l}`} data-loc={l} inert={l !== 'meniuri' && acoperita}>
         {titluri.map((k) => <span key={k} className="titlu-loc">{t(k)}</span>)}
+        {l === 'stare' && aranjament.stare ? grupuri('jos', aranjament.stare) : null}
       </div>
     );
   };
@@ -1917,7 +1917,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
-                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa }}
+                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa, scara, zoomLa: (factor) => { setZoomCerut((z) => ({ n: z.n + 1, factor })); } }}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />
                 {/* Urechile alese (ADR 0211): modul lor, peste editor; altfel, semnele lor cu „Arată traseul” (4a). */}

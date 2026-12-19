@@ -47,12 +47,11 @@ from the command palette (“Interface appearance”). What you choose shows rig
 
 The **layout** is how the bars and panels sit around the canvas:
 - **Islands** (default): the canvas fills the screen; the bars float above it;
-- **Classic**: menus, docked panels and the command line;
+- **Classic**: a menu bar and a status bar, as in desktop programs;
 - **Workshop**: big buttons, for a tablet and next to the machine;
 - **Step by step**: takes you from the drawing to the machine, step by step.
 
-For now Islands and [Workshop](#atelier) can be chosen; Classic and Step by step show in the window as “coming soon” and
-arrive one at a time.
+Islands, [Classic](#clasic) and [Workshop](#atelier) can be chosen; Step by step shows in the window as “coming soon”.
 
 The **theme** is the same as the “Theme” button in the bar: as the system, light or dark. **Big buttons** makes the buttons
 taller (48 px; 56 on a touch screen), with any layout: easier to hit on a tablet or with gloves.
@@ -87,6 +86,26 @@ them in the same window before **Keep**.
 
 The commands are the same as in Islands: any of them is also in the command palette (`Ctrl+K`). **Send to machine** is
 in the palette in Islands too.
+
+## The Classic layout
+%% capitol: clasic
+
+**Classic** is the layout for people who come from desktop programs or other CAD programs: the commands sit in menus, and
+the state of the view in a bar at the bottom. You choose it from the **Appearance** window (the **Account** menu, the
+**Appearance…** row). On a narrow screen (a phone), it looks like Islands.
+
+- **The menu bar**, under the top menu: **File**, **Edit**, **Vectors**, **Toolpaths**, **Machine**, **Extensions**,
+  **Help**. Each row is a command of the app, with its key next to it; a row that can't be used right now is dimmed, and
+  holding the mouse over it says why. `Alt` or `F10` move the focus to the bar, the arrows move between menus and rows,
+  `Enter` runs, and `Esc` closes the menu.
+- **The status bar**, above the bottom row: **Snap**, **Grid** and **Guides** (while the sheet has guides), with their
+  names, and the grid step while it's on; the toolpath state and the job time; the cursor; **All sheets on the canvas** and
+  **Show toolpath**; at the end, **zoom as a list**: the current zoom, the steps (from 10 % to 400 %) and **Whole
+  sheet**.
+- **The bottom row** keeps the state of the project: the active sheet, the selection, the warnings, saving and the log.
+
+The tabbed docks (Project, Vectors, Toolpaths), the sheet tabs under the canvas, the property grid and the command line
+come in the next slices; until then, the panels are as in Islands.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza

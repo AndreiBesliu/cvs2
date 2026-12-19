@@ -46,12 +46,11 @@ pune la loc ce era când ai deschis fereastra.
 
 **Aranjamentul** e felul în care stau barele și panourile în jurul pânzei:
 - **Insule** (implicit): pânza pe tot ecranul, barele plutesc deasupra ei;
-- **Clasic**: meniuri, panouri andocate și linia de comandă;
+- **Clasic**: bara de meniuri și bara de stare, ca în programele de birou;
 - **Atelier**: butoane mari, pentru tabletă și lângă mașină;
 - **Pas cu pas**: te duce de la desen la mașină, pas cu pas.
 
-Deocamdată se pot alege Insule și [Atelierul](#atelier); Clasic și Pas cu pas apar în fereastră cu „în curând” și vin
-pe rând.
+Se pot alege Insule, [Clasicul](#clasic) și [Atelierul](#atelier); Pas cu pas apare în fereastră cu „în curând”.
 
 **Tema** e aceeași cu a butonului „Tema” din bară: după sistem, luminoasă sau întunecată. **Butoane mari** face butoanele
 mai înalte (48 px; 56 pe un ecran tactil), cu orice aranjament: se nimeresc mai ușor pe tabletă sau cu mănuși.
@@ -86,6 +85,25 @@ aceeași fereastră, înainte de **Păstrează**.
 
 Comenzile sunt aceleași ca în Insule: oricare se găsește și în paleta de comenzi (`Ctrl+K`). **Trimite la mașină** e în
 paletă și în Insule.
+
+## Clasicul
+%% capitol: clasic
+
+**Clasicul** e aranjamentul pentru cine vine din programele de birou sau din alte programe CAD: comenzile stau în meniuri,
+iar starea vederii, într-o bară jos. Îl alegi din fereastra **Aspectul** (meniul **Cont**, rândul **Aspectul…**). Pe un
+ecran îngust (telefonul), arată ca Insulele.
+
+- **Bara de meniuri**, sub meniul de sus: **Fișier**, **Editare**, **Vectori**, **Trasee**, **Mașina**, **Extensii**,
+  **Ajutor**. Fiecare rând e o comandă a aplicației, cu tasta ei alături; un rând care nu se poate folosi acum e stins,
+  iar mausul ținut pe el spune de ce. `Alt` sau `F10` duc focusul pe bară, săgețile trec între meniuri și rânduri, `Enter`
+  rulează, iar `Esc` închide meniul.
+- **Bara de stare**, deasupra rândului de jos: **Lipire**, **Grilă** și **Ghidaje** (cât foaia are ghidaje), cu numele, și
+  pasul grilei cât e pornită; starea traseului și timpul jobului; cursorul; **Toate foile pe pânză** și **Arată traseul**;
+  la capăt, **zoomul ca listă**: zoomul de acum, treptele (de la 10 % la 400 %) și **Toată foaia**.
+- **Rândul de jos** păstrează starea proiectului: foaia activă, selecția, avertismentele, salvarea și jurnalul.
+
+Docurile cu file (Proiect, Vectori, Trasee), filele foilor sub planșă, grila proprietăților și linia de comandă vin în
+feliile următoare; până atunci, panourile sunt ca în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza

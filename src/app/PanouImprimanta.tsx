@@ -16,6 +16,9 @@
  * imprimanta (după 6 s fără ea: „n-a confirmat”). Încălzirea pornită fără lucrare stă la vedere în bandă, cu Răcește; după o
  * preîncălzire din aplicație fără imprimare, imprimanta se răcește singură (implicit în 30 de minute, de schimbat sau de oprit).
  */
+import { comandaInaltimi } from '../model/inaltimeImprimanta.ts';
+import type { Comanda } from '../model/jurnal.ts';
+import type { Document } from '../model/document.ts';
 import {
   lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactNode,
 } from 'react';
@@ -167,11 +170,12 @@ const dinDesen = (f: Blob): Pick<FisierTinut, 'etichete' | 'note' | 'estimare' |
 const textMotiv = (m: MotivImprimanta, st: StareImprimanta): string => t(`imprimanta.motiv.${m}`, { adresa: st.adresa ? gazdaPort(st.adresa, st.driver.port) : '—' });
 
 /**
- * `scrieInaltimi`: scrie înălțimea de imprimare a pieselor în proiect (3.6l); null în doar-citire, lipsă fără proiect.
+ * `scrieInaltimi`: scrie în proiect comanda făcută din documentul de acum (3.6l: înălțimea de imprimare a pieselor; comanda
+ * o face fereastra, ca `comandaInaltimi` să nu stea în pornire, felia 28.2↑-4); null în doar-citire, lipsă fără proiect.
  * `vizibila` și `onDeschide` (3.6s): fereastra e cea de acum; o banda sau o notificare o aduce în față.
  */
 export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila = true, onDeschide, easy3draw = null }: {
-  readonly desen?: SursaDesen; readonly versiuneDesen?: string; readonly scrieInaltimi?: ((m: ReadonlyMap<string, number | null>) => void) | null;
+  readonly desen?: SursaDesen; readonly versiuneDesen?: string; readonly scrieInaltimi?: ((fa: (doc: Document) => Comanda | null) => void) | null;
   readonly vizibila?: boolean; readonly onDeschide?: () => void;
   /**
    * Piesele trimise din Easy 3Draw (ADR 0342, felia 3.Cu-2), cu un număr care crește la fiecare trimitere: dialogul „Din
@@ -264,7 +268,7 @@ export function PanouImprimanta({ desen, versiuneDesen, scrieInaltimi, vizibila 
       {dinDesen && desen !== undefined && !e3dDeschis && (
         <Suspense fallback={<p role="status">{t('imprimanta.felie.lucreaza')}</p>}>
           <DialogDinDesen sursa={desen} versiune={versiuneDesen ?? ''} model={st.imprimanta.model} inchide={inchideDinDesen}
-            scrieInaltimi={scrieInaltimi ?? null} istoric={istoric}
+            scrieInaltimi={scrieInaltimi ? (m) => { scrieInaltimi((d) => comandaInaltimi(d, m)); } : null} istoric={istoric}
             trimite={sePoateTrimite ? (f) => { setDinDesen(false); setDeTrimis((x) => ({ f, k: (x?.k ?? 0) + 1 })); } : null} />
         </Suspense>
       )}
