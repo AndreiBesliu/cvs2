@@ -292,10 +292,6 @@ function pleacaInCap(s: StareFlux, text: string): boolean {
   return !CITIRE.test(text.toUpperCase()) || (s.proaspat && s.raport?.stare === 'Idle');
 }
 
-/**
- * O comandă manuală adăugată acum ar pleca pe loc (coada goală și regula 7 în regulă)? Sesiunea o cere pentru citirile care nu
- * trebuie să aștepte în coadă (`$$` din Setări: o alarmă venită cât stă acolo ar ține în spatele ei `$X`-ul deblocării).
- */
 /** De ce fluxul n-ar primi o comandă a omului (regula 7): linia nu e bună, sau o lucrare e în curs; `null` = o primește, în coadă. */
 export function refuzManual(s: StareFlux, text: string): 'manual-invalid' | 'manual-in-flux' | null {
   if (text === '' || text.length > LUNGIME_MAXIMA_LINIE || /[^\x20-\x7e]|[?!~]/.test(text) || linieCurata(text) === '') return 'manual-invalid';
@@ -303,6 +299,10 @@ export function refuzManual(s: StareFlux, text: string): 'manual-invalid' | 'man
   return null;
 }
 
+/**
+ * O comandă manuală adăugată acum ar pleca pe loc (coada goală și regula 7 în regulă)? Sesiunea o cere pentru citirile care nu
+ * trebuie să aștepte în coadă (`$$` din Setări: o alarmă venită cât stă acolo ar ține în spatele ei `$X`-ul deblocării).
+ */
 export function pleacaAcum(s: StareFlux, text: string): boolean {
   return s.coada.length === 0 && pleacaInCap(s, text);
 }

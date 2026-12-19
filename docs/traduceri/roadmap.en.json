@@ -4329,6 +4329,10 @@
       "ro": "Distanța dintre două forme, în Măsoară",
       "en": "The distance between two shapes, in Measure"
     },
+    "7ec13d09dd32fcf2": {
+      "ro": "Comentariul lui `pleacaAcum`, la locul lui",
+      "en": "`pleacaAcum`'s comment, in its place"
+    },
     "7ef50b4ce30708ae": {
       "ro": "Discul urechii peste altă insulă a feliei, spus cu lemnul rămas",
       "en": "The ear disc over another island of the slice, reported with the wood left"
@@ -8208,6 +8212,10 @@
     "f4970207b1f8afd3": {
       "ro": "Roadmap, Documentație și Setări",
       "en": "Roadmap, Documentation and Settings"
+    },
+    "f49a2b9288ba6499": {
+      "ro": "**Comentariul lui `pleacaAcum`, la locul lui** (fără mașină; mărunțișul recenziei lui 28.9↑d-3, 50510351916, ADR 0295; la cererea sesiunii principale). `refuzManual` ajunsese între comentariul lui `pleacaAcum` și funcția lui; mutată deasupra lui. Comportamentul, același: fără otrăvuri noi (ancorele din `28.9d-2.py` și `28.9d-3.py`, verificate), doar porțile.",
+      "en": "**`pleacaAcum`'s comment, in its place** (no machine; the minor finding of the 28.9↑d-3 review, 50510351916, ADR 0295; at the principal session's request). `refuzManual` had landed between `pleacaAcum`'s comment and its function; moved above it. Behaviour unchanged: no new poisons (the anchors in `28.9d-2.py` and `28.9d-3.py`, checked), only the gates."
     },
     "f4b8acae0fa55a47": {
       "ro": "Booleanul pe oricâte forme",
