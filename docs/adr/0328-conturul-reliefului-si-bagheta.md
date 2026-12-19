@@ -158,6 +158,6 @@ Reparațiile recenziei independente 50480956926 (0,47 $), pe 19.12, după 19.1�
 
 Mărunțișurile recenziei 50491766823 (0,54 $) a lui 19.1↑m-5, care n-a găsit nimic important: termenul marjei numit
 corect (1–2 ulp, nu o jumătate; o vecină la un ulp de platoul apăsat intră la toleranța 0, cu efect de ordinul 1e-7 mm),
-proba celulei cu 0,6 µm peste „jos” cere acum marginea la x ≈ 3,15 (centrul celulei din afară, unde rampa trece de prag),
+proba celulei cu 0,6 µm peste „jos” cere acum marginea la x ≈ 3,15 (centrul celulei din afară: câmpul ei e coborât la 0, al celei din zonă e 1, iar conturul se caută la PRAG / 2; explicația îndreptată după recenzia 50497963595),
 nu doar între 3,15 și 3,25, iar comentariul rămas fără cod după plecarea lui `DEPARTE` e acum în câmpul intervalului.
 Programul și conturul, neschimbate.
