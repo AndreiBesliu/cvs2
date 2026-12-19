@@ -55,7 +55,13 @@ test('un clic deschide meniul; rândurile vin din registru, cu tasta și motivul
   // Fișier și Trasee: tastele vederii, din tabel.
   await titlu(page, 'Trasee').click();
   await expect(rand(page, 'vedere.traseu').locator('kbd')).toHaveText('T');
-  await page.keyboard.press('Escape');
+  // Ca în Safari, unde un clic nu focusează butonul: rândul primește doar `click`, iar focusul era pe titlul din bară.
+  // Fără grija din `ruleaza`, focusul ar rămâne pe titlu (otrava F01 a lui 28.2↑-12).
+  await expect(titlu(page, 'Trasee')).toBeFocused();
+  await rand(page, 'vedere.traseu').dispatchEvent('click');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(titlu(page, 'Trasee')).not.toBeFocused();
+  expect(await page.evaluate(() => document.activeElement?.closest('[role="menubar"]') ?? null)).toBeNull();
 });
 
 test('„Salvează ca rol…”, oprit, spune de unde se salvează rolul, nu „Selectează întâi ceva” (recenzia lui 28.2↑-3)', async ({ page }) => {
