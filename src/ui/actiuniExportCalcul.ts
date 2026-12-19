@@ -1,8 +1,8 @@
-import { booleanInBazin, CalculAnulat, conversieInBazin, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { booleanInBazin, CalculAnulat, conversieInBazin, LucratorCazut, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
 import type { CerereNeajuns, DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
-import type { Program } from '../ir/ir.ts';
+import type { Miscare, Program } from '../ir/ir.ts';
 import type { Montaj } from '../ir/montaj.ts';
 import type { Document } from '../model/document.ts';
 import { doarFoaia, numeFoaie } from '../model/foi.ts';
@@ -482,6 +482,52 @@ export async function programTraseu(doc: Document, semnal?: AbortSignal): Promis
 > {
   const r = await traseuInBazin(doc, semnal ? { semnal } : {}, await resurse(doc, semnal));
   return r.ok ? { ok: true, program: despacheteaza(r.program), ...(r.urechiLemn ? { urechiLemn: r.urechiLemn } : {}) } : r;
+}
+
+/**
+ * Traseul de pe pânză (ADR 0038 §2), cum îl ține carcasa: ultimul program calculat, cu revizia documentului de atunci.
+ * `miscari` rămâne cât se calculează din nou, ca pânza să nu clipească.
+ */
+export type StareTraseu = {
+  readonly arata: boolean;
+  readonly stare: 'calcul' | 'gata' | 'refuz';
+  readonly rev: number;
+  readonly miscari: readonly Miscare[] | null;
+  /** Programul calculat (doar „gata”), pentru timpul jobului de lângă traseu (ADR 0046 §8). */
+  readonly program?: Program;
+  /** Centrele urechilor „unde ține” ale programului (ADR 0211, b), în lume: semnele lor, ca ale urechilor alese. */
+  readonly urechiLemn?: readonly { readonly x: number; readonly y: number }[];
+  readonly motiv: string | null;
+};
+
+/**
+ * Calculul traseului de pe pânză pentru carcasă (felia 28.2↑-3: stă aici, nu în pornire). Traseul de dinainte rămâne sub
+ * cipul „se calculează”, ca pânza să nu clipească; `viu` spune dacă cererea e încă cea de acum.
+ */
+export function traseuPanza(doc: Document, semnal: AbortSignal, rev: number, c: {
+  readonly viu: () => boolean;
+  readonly pune: (f: (v: StareTraseu | null) => StareTraseu) => void;
+  readonly terminat: () => void;
+  readonly refuz: (motiv: string) => void;
+  readonly cazut: (e: unknown) => void;
+}): void {
+  c.pune((v) => ({
+    arata: true, stare: 'calcul', rev, miscari: v?.miscari ?? null, ...(v?.program ? { program: v.program } : {}),
+    ...(v?.urechiLemn ? { urechiLemn: v.urechiLemn } : {}), motiv: null,
+  }));
+  programTraseu(doc, semnal).then((r) => {
+    if (!c.viu()) return;
+    c.terminat();
+    if (r.ok) {
+      c.pune(() => ({ arata: true, stare: 'gata', rev, miscari: r.program.miscari, program: r.program, ...(r.urechiLemn ? { urechiLemn: r.urechiLemn } : {}), motiv: null }));
+    }
+    else c.refuz(r.motiv);
+  }, (e: unknown) => {
+    if (e instanceof CalculAnulat) return;
+    // Un worker căzut (nu un refuz al CAM-ului) e o defecțiune: și în jurnal.
+    if (e instanceof LucratorCazut) c.cazut(e);
+    c.refuz(e instanceof Error ? e.message : String(e));
+  });
 }
 
 /**

@@ -37,6 +37,7 @@ import {
 } from '../ui/actiuniImport.ts';
 import type { CerereExport, ParametriIncrucisariRand, StareExport } from '../ui/exportRand.ts';
 import type { ProgramOcolit, RezumatJob } from '../ui/actiuniExportTipuri.ts';
+import type { StareTraseu } from '../ui/actiuniExportCalcul.ts';
 import type { FormatExport } from '../ui/formatExport.ts';
 import { incarcaMeniuFoaie, incarcaNivelPiesa, ListaVectori, type ActiuniFoi, type FoaieLista, type RandLista } from '../ui/ListaVectori.tsx';
 import { useLimba } from '../ui/useLimba.ts';
@@ -228,21 +229,6 @@ const StratTraseu = lazy(() => import('../canvas/StratTraseu.tsx').then((m) => (
 const Editare = lazy(() => Promise.all([import('./Editare.tsx'), import('../i18n/editare.ts')]).then(([m]) => cuMesaje(m))
   .then((m) => ({ default: m.Editare }), () => ({ default: () => null })));
 
-/**
- * Traseul de pe pânză (ADR 0038 §2): ultimul program calculat la „Arată traseul”, cu revizia documentului de atunci
- * (altă revizie = traseul e vechi, stins). `miscari` rămâne cât se calculează din nou, ca pânza să nu clipească.
- */
-type StareTraseu = {
-  readonly arata: boolean;
-  readonly stare: 'calcul' | 'gata' | 'refuz';
-  readonly rev: number;
-  readonly miscari: readonly Miscare[] | null;
-  /** Programul calculat (doar „gata”), pentru timpul jobului de lângă traseu (ADR 0046 §8). */
-  readonly program?: Program;
-  /** Centrele urechilor „unde ține” ale programului (ADR 0211, b), în lume: semnele lor, ca ale urechilor alese. */
-  readonly urechiLemn?: readonly { readonly x: number; readonly y: number }[];
-  readonly motiv: string | null;
-};
 /** Bugetul de vârfuri al stratului la pornire (5 M de segmente țin 60 Hz pe iGPU, s6-V); se înjumătățește la un cadru lent. */
 const BUGET_TRASEU = 2_000_000;
 const BUGET_TRASEU_MINIM = 50_000;
@@ -1125,26 +1111,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     // Mesajele cipului vin înaintea lui (ale traseului, ca date, ADR 0086), apoi CAM-ul, în worker.
     Promise.all([import('../ui/actiuniExportCalcul.ts'), import('../i18n/traseu.ts').then((m) => m.gata)]).then(([calc]) => {
       if (cerere !== cerereTraseu.current) return;
-      // Traseul de dinainte rămâne sub cipul „se calculează”, ca pânza să nu clipească (și, dacă documentul se schimbă
-      // între timp, rămâne el, stins).
-      setTraseu((v) => ({
-        arata: true, stare: 'calcul', rev: d.rev, miscari: v?.miscari ?? null, ...(v?.program ? { program: v.program } : {}),
-        ...(v?.urechiLemn ? { urechiLemn: v.urechiLemn } : {}), motiv: null,
-      }));
-      calc.programTraseu(doarFoaia(d, curenta.current.foaie), ac.signal).then((r) => {
-        if (cerere !== cerereTraseu.current) return;
-        traseuInCurs.current = null;
-        if (r.ok) {
-          setTraseu({
-            arata: true, stare: 'gata', rev: d.rev, miscari: r.program.miscari, program: r.program, ...(r.urechiLemn ? { urechiLemn: r.urechiLemn } : {}), motiv: null,
-          });
-        }
-        else refuz(r.motiv);
-      }, (e: unknown) => {
-        if (e instanceof calc.CalculAnulat) return;
-        // Un worker căzut (nu un refuz al CAM-ului) e o defecțiune: și în jurnal.
-        if (e instanceof calc.LucratorCazut) jurnal.adauga('promisiune', e);
-        refuz(e instanceof Error ? e.message : String(e));
+      calc.traseuPanza(doarFoaia(d, curenta.current.foaie), ac.signal, d.rev, {
+        viu: () => cerere === cerereTraseu.current, pune: setTraseu, terminat: () => { traseuInCurs.current = null; }, refuz,
+        cazut: (e) => { jurnal.adauga('promisiune', e); },
       });
     }, (e: unknown) => { refuz(e instanceof Error ? e.message : String(e)); });
   };
@@ -1285,6 +1254,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     setFormatExport(id === 'export.gcode' ? formatTinut.current : id === 'export.vectori' ? 'dxf' : 'gcode');
     setDialogExport(true);
   };
+  /** Acțiunile tuturor registrelor, cu starea de acum: paleta și bara de meniuri a Clasicului (felia 28.2↑-3). */
+  const elementeRegistre = () => [
+    ...toate(registruImport, importFaraFisier()), ...toate(registruExport, contextExport()),
+    ...toate(registru, context()), ...toate(registruVedere, contextVedere), ...toate(registruExtensii, contextExtensii),
+  ];
   /** Rulează acțiunea prin ușa ei; întoarce dacă a mers (clipboardul pune marcajul doar atunci, felia 28.2↑-8). */
   const executa = (id: string): boolean => {
     if (dialogDeschis.current) return false;
@@ -1932,7 +1906,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
-                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal}
+                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa }}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />
                 {/* Urechile alese (ADR 0211): modul lor, peste editor; altfel, semnele lor cu „Arată traseul” (4a). */}
@@ -2026,10 +2000,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         <Suspense fallback={null}>
           <Paleta
             tasta={tastaActiunii}
-            elemente={[
-              ...toate(registruImport, importFaraFisier()), ...toate(registruExport, contextExport()),
-              ...toate(registru, context()), ...toate(registruVedere, contextVedere), ...toate(registruExtensii, contextExtensii),
-            ]}
+            elemente={elementeRegistre()}
             onAlege={(id) => {
               setPaleta(false);
               // După închidere: aplicația nu mai e inertă, iar fereastra de fișiere a importului se poate deschide.

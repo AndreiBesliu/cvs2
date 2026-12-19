@@ -22830,6 +22830,18 @@ clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `m
 Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
 dinainte. Otrăvurile 28.2-8, 9 / 9. Pornirea 116,843 → 116,847 kB (afișat 116,8).
 
+## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
+pornire: cu ușa și cu Atelierul e acum 124,2 / 125 kB. Bara de meniuri trebuie să-și facă întâi loc (o bucată mutată la
+cerere), cum scrie ADR 0254, 1a. Spune în raport cifra de dinainte și de după.”
+
+**Started:** 19.12, 15:40.
+
+**Completed:** 19.12. Calculul traseului de pe pânză dus la cerere (pornirea 116,858 → 116,784 kB), apoi bara de meniuri a
+Clasicului (bucată la cerere): rândurile din registre, rândurile Mașinii oprite cu motivul lor, tastatura, meniul pe `body`,
+fereastra Mașina sub bară. Pornirea cu bara 116,814 kB (cu ușa și cu Atelierul 124,1 / 125). Otrăvurile 28.2-3.
+
 ## 2026-12-19 — Felia 28.2↑-9: Clasicul, reparațiile recenziei lui 28.2↑-2 și -7 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea stivei d (`2da8e2ec`): „Recenzia lor, 50496711350 […] a găsit două lucruri
