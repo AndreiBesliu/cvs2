@@ -445,6 +445,10 @@
       "ro": "Proiectele în cont: callable-ul `proiecte`",
       "en": "Projects in the account: the `proiecte` callable"
     },
+    "0c1ba78110ea3dc9": {
+      "ro": "Clasicul: bara de meniuri",
+      "en": "Classic: the menu bar"
+    },
     "0c249186cf38af52": {
       "ro": "Ventilatorul cu carcasă în atelier",
       "en": "The ducted fan in the workshop"
@@ -1045,6 +1049,10 @@
       "ro": "Reparațiile din verificarea vectorilor, aduse din etapa 10",
       "en": "The repairs in the vector check, brought forward from stage 10"
     },
+    "1e0e6335f990df90": {
+      "ro": "**Clasicul: un meniu deschis își ține Escape și Enter oriunde ar fi focusul** (ADR 0254 §2, punctul 4; recenzia lui 28.2↑-12, 50541162900). Cu o cale Pen începută, un meniu al barei deschis și focusul pe pagină (rândul focusat plecat sub maus, sau Safari), Escape arunca calea, iar Enter o termina. Bara ia acum Escape și Enter la captură cât un meniu e deschis și focusul nu e în el (Escape închide meniul, Enter nimic). Garda în plus din calea Pen a ieșit (cod mort: bara ia tastele înaintea ei; otrava G01 a scăpat). Proba Alt + F din Insule ascultă la captură, înaintea aplicației. Pornirea neschimbată (116,799 kB). **Probele:** +1 e2e (scenariul A, roșie întâi). **Otrăvurile:** 28.2-13: 4 / 4 (G02–G05, prin e2e; G01 retrasă cu garda moartă); 28.2-12 P01, căzută din nou.",
+      "en": "**Classic: an open menu keeps Escape and Enter wherever the focus is** (ADR 0254 §2, point 4; the 28.2↑-12 review, 50541162900). With a Pen path started, a bar menu open and the focus on the page (the focused row gone under the mouse, or Safari), Escape threw the path away and Enter finished it. The bar now takes Escape and Enter at capture while a menu is open and the focus is not in it (Escape closes the menu, Enter does nothing). The extra guard in the Pen path came out (dead code: the bar takes the keys before it; poison G01 escaped). The Alt + F probe in Islands listens at capture, before the app. Startup unchanged (116.799 kB). **Probes:** +1 e2e (scenario A, red first). **Poisons:** 28.2-13: 4 / 4 (G02–G05, through e2e; G01 withdrawn with the dead guard); 28.2-12 P01, failing again."
+    },
     "1e6adc373cc89618": {
       "ro": "3.Ck-1 (placa turnantă, ADR 0284)",
       "en": "3.Ck-1 (the turntable, ADR 0284)"
@@ -1552,6 +1560,10 @@
     "2d0957646baf51e0": {
       "ro": "Banda dopului în V în grupul ei, cu desenul semifabricatului",
       "en": "The V plug's band in its own group, with the blank drawing"
+    },
+    "2d2910f87e093baf": {
+      "ro": "**Clasicul: bara de meniuri** (ADR 0254 §2). Șapte meniuri (Fișier, Editare, Vectori, Trasee, Mașina, Extensii, Ajutor), rândurile din registre, cu starea, motivul și tasta lor; rândurile Mașinii oprite, cu motivul, cât fereastra n-a fost deschisă; Alt + litera, F10, săgețile, submeniurile, Escape; meniul pe `body`, fundalul care îl închide la clic în afară; fereastra Mașina sub bară. **Locul în pornire, întâi:** calculul traseului de pe pânză dus la cerere; pornirea 116,858 → 116,814 kB (cu ușa și cu Atelierul 124,2 → 124,1 / 125). **Proba întâi:** `meniuriClasic.test.ts`, `clasic.meniuri.spec.ts`. **Otrăvurile:** 28.2-3.",
+      "en": "**Classic: the menu bar** (ADR 0254 §2). Seven menus (File, Edit, Vectors, Toolpaths, Machine, Extensions, Help), rows from the registries with their state, reason and key; the Machine rows disabled, with the reason, until the window has been opened; Alt + letter, F10, arrows, submenus, Escape; the menu on `body`, a backdrop that closes it on an outside click; the Machine window below the bar. **Room in startup first:** the on-canvas toolpath calculation moved on demand; startup 116.858 → 116.814 kB (with the door and Atelier 124.2 → 124.1 / 125). **Probe first:** `meniuriClasic.test.ts`, `clasic.meniuri.spec.ts`. **Poisons:** 28.2-3."
     },
     "2d37f6bd0ac31c15": {
       "ro": "Booleanul formelor",
@@ -3405,6 +3417,10 @@
       "ro": "Zero și Zero Rest: pe un strat al reliefului, regiunea vectorilor aleși golită sau pusă la…",
       "en": "Zero and Zero Rest: on a relief layer, the region of the selected vectors emptied or set to…"
     },
+    "6295184951fc0923": {
+      "ro": "Clasicul: mărunțișurile recenziei lui 28.2↑-11",
+      "en": "Classic: the small fixes from the 28.2↑-11 review"
+    },
     "62adc5ca19ce0931": {
       "ro": "Gata pe 09.11",
       "en": "Done on 09.11"
@@ -4900,6 +4916,10 @@
     "90214645e1c0b62a": {
       "ro": "N axe din prima zi",
       "en": "N axes from day one"
+    },
+    "9034bccea521a2ed": {
+      "ro": "**Clasicul: mărunțișurile recenziei lui 28.2↑-11** (ADR 0254 §2; recenzia 50529865369). Proba „Așază” din modul urechilor așteaptă sfârșitul gestului, cu bucata dialogului deja încărcată; refuzul din dialog are motivul lui (`motiv.urechi-foi`). Și recenzia lui 28.2↑-3 (50530510607): Alt + o literă nu e scurtătura literei (Alt+T nu mai comută „Arată traseul”), tastele rândurilor din tabelul scurtăturilor, focusul pleacă de pe bară după un rând ales cu mausul, Escape și Enter dintr-un meniu nu ajung la calea Pen-ului, motivul lui „Salvează ca rol…”, Alt + F în Insule. Pornirea 116,924 → 116,799 kB (comanda înălțimilor de imprimare, adusă cu fereastra). **Otrăvurile:** F02 din 28.2-11, căzută din nou; 28.2-12: 7 / 7 (K01 unitară; K02, T01, P01, R01, I01 prin e2e; F01 a scăpat întâi, fiindcă în Chromium clicul pe rând mută singur focusul de pe titlu, și e prinsă de proba care alege rândul doar cu `click`, ca în Safari).",
+      "en": "**Classic: the small fixes from the 28.2↑-11 review** (ADR 0254 §2; review 50529865369). The “Arrange” probe in the tabs mode waits for the gesture to finish, with the dialog chunk already loaded; the refusal in the dialog has its own reason (`motiv.urechi-foi`). Also the 28.2↑-3 review (50530510607): Alt + a letter is not that letter's shortcut (Alt+T no longer toggles “Show toolpath”), the rows' keys from the shortcut table, the focus leaves the bar after a row chosen with the mouse, Escape and Enter in a menu don't reach the Pen path, the reason of “Save as role…”, Alt + F in Islands. Startup 116.924 → 116.799 kB (the print heights command, brought with the window). **Poisons:** F02 from 28.2-11, failing again; 28.2-12: 7 / 7 (K01 in unit tests; K02, T01, P01, R01, I01 through e2e; F01 escaped at first, because in Chromium a click on the row moves the focus off the title by itself, and is caught by the probe that chooses the row with a bare `click`, as in Safari)."
     },
     "9050da8a3738bf31": {
       "ro": "Carcasa adminului, fila Azi, intrarea și stările goale",
@@ -8304,6 +8324,10 @@
     "f6c663afb04ca3b8": {
       "ro": "**Clasicul: meniul foii nu ocolește modul urechilor** (ADR 0254 §2; recenzia 50523253620). În modul urechilor deschis din export, „Proprietăți” și „Așază pe foi…” din meniul foii nu mai schimbă foaia activă și nu mai deschid dialogul; aplicarea din dialog refuză cât ține modul. **Proba întâi:** `urechi-alese.spec.ts` (+1). **Otrăvurile:** 28.2-11.",
       "en": "**Classic: the sheet menu no longer bypasses the tabs mode** (ADR 0254 §2; review 50523253620). In the tabs mode opened from the export, “Properties” and “Arrange on sheets…” in the sheet menu no longer change the active sheet or open the dialog; applying from the dialog is refused while the mode lasts. **Probe first:** `urechi-alese.spec.ts` (+1). **Poisons:** 28.2-11."
+    },
+    "f7078b013b8d3ab3": {
+      "ro": "Clasicul: un meniu deschis își ține Escape și Enter oriunde ar fi focusul",
+      "en": "Classic: an open menu keeps Escape and Enter wherever the focus is"
     },
     "f73091959bda7396": {
       "ro": "**Stratul din formă, partea pură: distanța exactă la contur și cele patru profiluri** (ADR 0325 §1, acceptat cu „1a, 2a, 3a, 4a, 5a, 6a, pornește 19.1↑a”; ramura `wip/19.1-relief2`; prima felie a Reliefului 2, etapa 19). `src/relief/forme.ts`: regiunea par-impar din contururi închise (liniile și arcele exact, cubicele aplatizate la 0,001 mm), distanța exactă de la centrul fiecărei celule la contur, printr-un arbore de candidați pe blocuri; profilurile plan, unghi, rotunjit și cupolă, cu înălțimea de start, scara și limita; tangenta proprie, deci doar + − × ÷ și √. Fără interfață. **Proba:** `relief.forme.test.ts` (10), față de oracolul pe hârtie: cercul (d = R − r la 1e-12, din 2–8 arce, în ambele sensuri), pătratul, inelul, rama, poligoane la întâmplare față de forța brută, poligoane din arce la întâmplare față de arcele eșantionate, o cale din cubice, cupola cu H = R = semisfera. **Otrăvurile:** `19.1a.py`, 15 / 15, martorul a scăpat. **Măsurat:** 4000², un poligon de 2 000 de laturi, 1,8 s într-un fir; 200 de contururi ca un text, 2,5 s. Mărimea neschimbată (modulul nu e adus încă).",

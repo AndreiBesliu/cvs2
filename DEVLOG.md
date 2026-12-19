@@ -22873,6 +22873,44 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-19 — Felia 28.2↑-13: Clasicul, un meniu deschis își ține Escape și Enter (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-12 (50541162900): „Calea Pen ia încă Escape și Enter cât un meniu al
+barei e deschis, dacă focusul nu e în el […] Fă-le ca 28.2↑-13, peste `481d250f` (fără `main` și fără -4), otrăvurile pe
+garda nouă, un commit raportat cu rapidul și completul verzi.”
+
+**Started:** 19.12, 21:24.
+
+**Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; o gardă în plus în
+calea Pen era cod mort (G01 a scăpat), scoasă. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
+aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13: 4 / 4 (G02–G05), plus P01 din 28.2-12, căzută din nou.
+
+## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-11 (`unire-1219n`): „Recenzia lui -11, 50529865369 […] doar două
+mărunțișuri. Pune-le peste -3 […] `toHaveCount(0)` pe dialogul „Așază pe foi” trece pe loc […] refuzul din `DialogAsezare`
+cât ține modul folosește `motiv.nimic-ales`. Dă-i un motiv al lui”.
+
+**Started:** 19.12, 19:35.
+
+**Completed:** 19.12. Proba așteaptă sfârșitul gestului, cu bucata dialogului încărcată înainte; fără gardă (F02) cade.
+Motivul `motiv.urechi-foi`, în ambele limbi. Apoi, la cererea sesiunii principale (recenzia lui 28.2↑-3, 50530510607: „Oprește
+28.2↑-4 deocamdată: întâi reparațiile, ca 28.2↑-12, peste `07db7416`”), în aceeași felie: Alt + o literă nu e scurtătura
+literei, tastele rândurilor din tabel, focusul după un rând ales cu mausul, Escape și Enter față de Pen, motivul lui
+„Salvează ca rol…”, Alt + F în Insule; locul în pornire, comanda înălțimilor de imprimare adusă cu fereastra (116,924 →
+116,799 kB). Otrăvurile 28.2-12: 7 / 7 (F01 prinsă după proba rândului ales doar cu `click`, ca în Safari).
+
+## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
+pornire: cu ușa și cu Atelierul e acum 124,2 / 125 kB. Bara de meniuri trebuie să-și facă întâi loc (o bucată mutată la
+cerere), cum scrie ADR 0254, 1a. Spune în raport cifra de dinainte și de după.”
+
+**Started:** 19.12, 15:40.
+
+**Completed:** 19.12. Calculul traseului de pe pânză dus la cerere (pornirea 116,858 → 116,784 kB), apoi bara de meniuri a
+Clasicului (bucată la cerere): rândurile din registre, rândurile Mașinii oprite cu motivul lor, tastatura, meniul pe `body`,
+fereastra Mașina sub bară. Pornirea cu bara 116,814 kB (cu ușa și cu Atelierul 124,1 / 125). Otrăvurile 28.2-3.
 ## 2026-12-19 — Felia 28.2↑-10: Clasicul, reparațiile recenziilor lui 28.2↑-9 și -8 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și -9 (`a6faaa2f`): „cu prioritate, înaintea lui 28.2↑-3 […] Recenziile

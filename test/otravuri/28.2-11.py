@@ -18,5 +18,5 @@ o('F01', APP, "    proprietati: (id) => {\n      if (dialogDeschis.current) retu
 o('F02', APP, "    aseaza: (id) => {\n      if (dialogDeschis.current) return;\n", "    aseaza: (id) => {\n", 'e2e',
   'în mod, „Așază pe foi…” din meniul foii deschide dialogul')
 # F03 scapă azi: dialogul nu se mai poate deschide din mod (F02); garda rămâne pentru un drum nou.
-o('F03', APP, "aseaza={(c) => (modDinExport ? { ok: false, motiv: 'motiv.nimic-ales' } : ruleaza(", "aseaza={(c) => (false ? { ok: false, motiv: 'motiv.nimic-ales' } : ruleaza(", 'e2e',
+o('F03', APP, "aseaza={(c) => (modDinExport ? { ok: false, motiv: 'motiv.urechi-foi' } : ruleaza(", "aseaza={(c) => (false ? { ok: false, motiv: 'motiv.urechi-foi' } : ruleaza(", 'e2e',
   'dialogul „Așază pe foi”, deschis peste mod, mută instanțele de sub el')
