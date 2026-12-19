@@ -45,5 +45,7 @@ o('W01', CL, "    grid-row: 3 / -2;\n    margin-top: 0;", "    margin-top: 0;", 
 o('H01', CSS, ":root .aplicatie[data-aranjament='clasic'] .loc-clasic:has(> .bara-meniuri) > .titlu-loc {\n  display: none;",
   ":root .aplicatie[data-aranjament='clasic'] .loc-clasic:has(> .bara-meniuri) > .titlu-loc {\n  display: inline-flex;", 'e2e',
   'numele scheletului rămân sub bară, dublate')
+# T01 scapă: garda e mutată neschimbată din App.tsx, iar o cerere rămasă în urmă nu se poate prinde fără un worker întârziat
+# anume (nicio probă n-o prindea nici înainte); rămâne ca martor scris.
 o('T01', CALC, "    if (!c.viu()) return;\n", "", 'e2e',
   'un calcul al traseului rămas în urmă își pune rezultatul peste cel nou')
