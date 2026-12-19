@@ -168,3 +168,56 @@ test('19.1↑m-1: în worker, conturul e chiar funcția pură pe compusul decoda
   const rau = await reliefInBazin({ tip: 'contur', nx, ny, celula, straturi: straturi.map((s) => ({ ...s, octeti: { ...s.octeti } })), cerere: { fel: 'interval', jos: 50, sus: null } });
   assert.deepEqual(rau, { ok: false, cod: 'contur', detaliu: 'gol' });
 });
+
+// 19.1↑m-4 (recenzia 49858504171): câmpul stă în Float32Array, iar 1e-6 în float32 e puțin sub 1e-6. O celulă exact la
+// limita de sus a intervalului, sau exact la toleranța baghetei, trebuie să rămână înăuntru (ADR 0328 §2, §3).
+// Relieful de probă: jumătatea stângă (x < 3,2) la 5 mm, cea dreaptă la 0, pe 64 × 32 de celule de 0,1 mm.
+const jumatati = (x: number): number => (x < 3.2 ? 5 : 0);
+
+/** Cutia tuturor punctelor contururilor, în mm. */
+function cutie(r: { contururi: readonly Contur[] }): { x0: number; x1: number; y0: number; y1: number } {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const k of r.contururi) for (const p of puncte(k)) {
+    x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+  }
+  return { x0, x1, y0, y1 };
+}
+
+test('19.1↑m-4: intervalul care se oprește exact la înălțimea platoului îl cuprinde (De la 2, Până la 5)', () => {
+  const z = grila(64, 32, C, jumatati);
+  const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 2, sus: 5 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 32 * 32);
+  const b = cutie(r);
+  assert.ok(Math.abs(b.x0) < 1e-9 && Math.abs(b.y0) < 1e-9 && Math.abs(b.y1 - 3.2) < 1e-9, JSON.stringify(b));
+  assert.ok(b.x1 > 3.2 && b.x1 < 3.3, JSON.stringify(b));
+});
+
+test('19.1↑m-4: o înălțime pe care float32 o rotunjește în sus (1,1) e cuprinsă de intervalul care se oprește la 1,1', () => {
+  assert.ok(Math.fround(1.1) > 1.1); // altfel cazul nu probează nimic
+  const z = grila(64, 32, C, (x) => (x < 3.2 ? 1.1 : 0));
+  const r = conturRelief(z, 64, 32, C, { fel: 'interval', jos: 0.5, sus: 1.1 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 32 * 32);
+});
+
+test('19.1↑m-4: bagheta cu toleranța 0 pe un platou plat alege platoul', () => {
+  const z = grila(64, 32, C, jumatati);
+  const r = conturRelief(z, 64, 32, C, { fel: 'bagheta', i: 5, j: 5, toleranta: 0 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 32 * 32);
+  // Pe marginea grilei, conturul se închide pe ea; spre jumătatea joasă, rampa dintre centre trece de |z − z0| = 0 chiar
+  // în centrul ultimei celule a platoului (x = 3,15), cum cere interpolarea liniară între centre (ADR 0328 §2).
+  const b = cutie(r);
+  assert.ok(Math.abs(b.x0) < 1e-9 && Math.abs(b.y0) < 1e-9 && Math.abs(b.y1 - 3.2) < 1e-9, JSON.stringify(b));
+  assert.ok(Math.abs(b.x1 - 3.15) < 1e-3, JSON.stringify(b));
+});
+
+test('19.1↑m-4: bagheta cu toleranța exact cât diferența de înălțime alege tot relieful', () => {
+  const z = grila(64, 32, C, jumatati);
+  const r = conturRelief(z, 64, 32, C, { fel: 'bagheta', i: 5, j: 5, toleranta: 5 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.celule, 64 * 32);
+  const b = cutie(r);
+  assert.ok(Math.abs(b.x1 - 6.4) < 1e-9 && Math.abs(b.x0) < 1e-9, JSON.stringify(b));
+});

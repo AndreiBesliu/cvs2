@@ -22688,6 +22688,14 @@ dinaintea codului. **Started:** 16.12, 15:45, pe `wip/3d`.
 
 **Completed:** 16.12, ~17:50; porțile în CI.
 
+## 2026-12-19 — Linia 3D: reparațiile recenziei conturului reliefului (19.1↑m-4) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 49858504171 a găsit pragul câmpului
+rotunjit sub 1e-6 în float32: celula exact la limita de sus sau la toleranță ieșea afară.
+
+**Completed.** Pragul float32, limitele și toleranța float32, câmpul după termenul încălcat de vecine, marginea grilei
+(ADR 0328, „Implementarea (19.1↑m-4)”). Probele întâi; otrăvurile `19.1m-4.py`.
+
 ## 2026-12-16 — Linia 3D: bagheta pe relief (19.1↑m-3) (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** ADR 0328, ultima felie a rândului 69. **Started:** 16.12, 17:55, pe `wip/3d`.

@@ -108,3 +108,22 @@ tăiat la înălțimea 2: cercul de Ø40 (50 · (1 − 2/10)), ± 0,3 mm.
   (celula rotunjită, i și j schimbate) au scăpat întâi și au cerut un punct cu fracția peste jumătate și acest clic.
 - Manualul, în ambele limbi, în capitolul reliefului.
 
+## Implementarea (19.1↑m-4)
+
+Reparațiile recenziei independente 49858504171 (0,95 $), pe 19.12.
+
+- **Pragul, ca număr float32.** Câmpul stă într-un `Float32Array`, iar 1e-6 scris acolo se rotunjea puțin sub 1e-6: o celulă
+  exact la limita de sus a intervalului, sau exact la toleranța baghetei, ieșea afară („De la 2, Până la 5” pe un platou de
+  5 mm dădea „gol”, toleranța 0 dădea „gol” pe orice clic). Acum `PRAG = Math.fround(1e-6)`; rotunjirea la float32 e
+  monotonă, deci orice valoare ≥ PRAG rămâne ≥ PRAG.
+- **Limitele și toleranța, ca float32,** cum stau înălțimile compusului: un platou la 1,1 (în float32, puțin peste 1,1) e
+  cuprins de „Până la 1,1”, iar o diferență exact cât toleranța rămâne înăuntru.
+- **Câmpul celulelor din zonă, după termenul încălcat de vecine.** Marginea se pune prin interpolarea liniară între centre,
+  deci spre o vecină prea joasă câmpul celulei e z − jos, iar spre una prea înaltă, sus − z. Cu min(z − jos, sus − z), un
+  platou exact la „sus” își punea marginea spre partea joasă în centrul celulei (cu o jumătate de celulă mai mic decât același
+  platou fără „sus”). O celulă fără vecine din afară (doar marginea grilei) ia cel puțin 1, deci conturul se închide pe
+  marginea grilei.
+- **La baghetă,** spre o vecină din afara toleranței, marginea rămâne unde rampa dintre centre trece de toleranță: cu
+  toleranța 0 pe un platou, în centrul ultimei lui celule (o jumătate de celulă înăuntru), cum cere interpolarea liniară.
+- Probele întâi, roșii pe codul de dinainte: intervalul oprit exact la platou, înălțimea rotunjită în sus de float32,
+  toleranța 0, toleranța exact cât diferența. Otrăvurile `19.1m-4.py`; ancorele din `19.1m-1.py`, mutate pe codul nou.
