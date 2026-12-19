@@ -58,10 +58,9 @@ test('localizatorii e2e `[data-actiune=…]` rămân unici și în Atelier', () 
   assert.equal(new Set(ids).size, ids.length, ids.join(', '));
 });
 
-test('aranjamentele build-ului: Insule și Atelier; Insulele vin pe loc, un aranjament lipsă e refuzat', async () => {
-  assert.deepEqual(ARANJAMENTE_DISPONIBILE, ['modern', 'atelier']);
+test('aranjamentele build-ului: Insule, Clasic (scheletul, felia 28.2↑-0) și Atelier; Insulele vin pe loc, un aranjament lipsă e refuzat', async () => {
+  assert.deepEqual(ARANJAMENTE_DISPONIBILE, ['modern', 'clasic', 'atelier']);
   assert.equal(await incarcaAranjament('modern'), ARANJAMENT_MODERN);
-  await assert.rejects(incarcaAranjament('clasic'), /clasic/);
   await assert.rejects(incarcaAranjament('pasi'), /pasi/);
 });
 

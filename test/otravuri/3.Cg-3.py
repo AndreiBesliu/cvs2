@@ -30,7 +30,7 @@ o('M07', LG, 'w = aplicaTransf(piese[i]!.T, c);', 'w = piese[i]!.T.t;', 'cade', 
 o('M08', LG, '    for (const parte of [p, [...p].reverse()]) {', '    for (const parte of [p]) {', 'cade', 'învelitoarea fără jumătatea de sus')
 o('M09', LG, 'crucis(inv[inv.length - 2]!, inv[inv.length - 1]!, q) <= 0) inv.pop();', 'crucis(inv[inv.length - 2]!, inv[inv.length - 1]!, q) >= 0) inv.pop();', 'cade', 'învelitoarea întoarsă')
 o('M10', LG, '      if (crucis(a, b, [x, y]) < 0) inauntru = false;', '      if (crucis(a, b, [x, y]) > 0) inauntru = false;', 'cade', '„înăuntru” judecat pe dos')
-o('M11', LG, '        sp = lume.map((x, k) => x - (k % 2 ? ty : tx));', '        sp = lume;', 'cade', 'sprijinul ținut minte în lume, nu față de piesă (alt loc, același răspuns vechi)')
+o('M11', LG, '        sp = lume.map((x, k) => x - t[k % 3]!);', '        sp = lume;', 'cade', 'sprijinul ținut minte în lume, nu față de piesă (alt loc, același răspuns vechi)')
 o('M12', LG, '    return out.sort((a, b) => a[6]! - b[6]!);', '    return out;', 'cade', 'fețele nesortate: căutarea binară a lui „stă pe” sare contacte')
 # --- atelierul
 o('A01', AT, ': st.cade ? "cade" : st.rastoarna ? "rastoarna" : st.staPe.length ? "stape"', ': st.rastoarna ? "rastoarna" : st.staPe.length ? "stape"', 'e2e', 'fără semnul „cade”: se vede „stă pe alta”')

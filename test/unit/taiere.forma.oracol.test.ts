@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import { is } from 'valibot';
 import type { FormaDoc, Instanta, Piesa, VarfDoc } from '../../src/model/document.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie, type Cutit } from '../../src/model/taiere.ts';
 import { esantioane, formeInstanta, judecaCutitul, judecaIntersectiile, type FormaOracol } from '../oracles/taiere.ts';

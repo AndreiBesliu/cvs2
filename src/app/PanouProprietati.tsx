@@ -49,6 +49,7 @@ import { OperatiiRelief } from './OperatiiRelief.tsx';
 import { EstompareRelief } from './EstompareRelief.tsx';
 import { AnalizaRelief } from './AnalizaRelief.tsx';
 import { reliefCuFinisareJudecata, scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
+import { ConturReliefPanou } from './ConturReliefPanou.tsx';
 import { MasuraReliefPanou } from './MasuraReliefPanou.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
@@ -104,6 +105,8 @@ type Props = {
    * numele, modul, ordinea, ștergerea), prin `document.forma`, un pas de anulare. Lipsă: straturile doar de citit.
    */
   readonly onStraturi?: (f: FormaRelief, nod: string) => RezultatActiune;
+  /** „Contur din relief” (ADR 0328, felia 19.1↑m-2): contururile reliefului, ca o piesă nouă pe foaie. */
+  readonly onContur?: (forme: readonly FormaDoc[]) => RezultatActiune;
   /**
    * Stratul din formă (ADR 0325, felia 19.1↑b): forma nouă a elementului-relief `nod` al instanței `instanta`, aleasă printre
    * vectorii care îi dau regiunea, prin `document.forma` (un pas de anulare). Lipsă: secțiunea nu apare.
@@ -260,7 +263,7 @@ function operatie(o: Operatie, n: number, grosimeFoaie?: number): ReactNode {
 export function PanouProprietati({
   doc, indexFoaie = 0, alese, elemente, cutie, doarCitire, onPozitie, onRotire, onForma, onStoc, onEticheta, onRol, onOperatii, onEditeazaOperatii,
   onPlusUnu, onInca, onDesprinde, onPlacuta, taierea = 'lista', trimite, onTrimite, onImagini, octetiImagini, onModImagine, desenRelief,
-  onStraturi, onStratForma, onFelii,
+  onStraturi, onStratForma, onFelii, onContur,
 }: Props): ReactNode {
   const limba = useLimba();
   const butoane = taierea === 'butoane';
@@ -904,6 +907,12 @@ export function PanouProprietati({
             {reliefCuFinisareJudecata(piesa, id) && <BifaInaccesibil relief />}
             {/* Suprafața, volumul și greutatea (ADR 0325 §7, felia 19.1↑j): date pentru ofertă, densitatea din materialul foii. */}
             <MasuraReliefPanou doc={doc} piesa={piesa.id} nod={id} forma={f} material={foaie ? materialFoaie(foaie) : null} />
+            {/* Conturul pe un interval de înălțime (ADR 0328, felia 19.1↑m-2): o piesă nouă pe foaie, fără operații. */}
+            {onContur && instanta && (
+              <ConturReliefPanou key={`${cheie}/${id}/contur`} cheie={`${cheie}/${id}`} doc={doc} idFoaie={foaie?.id} instanta={instanta.id} nod={id}
+                forma={f} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})} formaAcum={() => formeRelief.current.get(`${cheie}/${id}`)}
+                onFa={onContur} />
+            )}
             <p className="prop-grup">{t('prop.relief.straturi')}</p>
             <StraturiRelief cheie={`${cheie}/${id}`} forma={f} dezactivat={doarCitire} {...(oprit ? { titlu: oprit } : {})}
               onSchimba={onStraturi ? (nou) => onStraturi(nou, id) : undefined} />

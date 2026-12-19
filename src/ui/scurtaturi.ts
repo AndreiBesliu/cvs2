@@ -8,6 +8,12 @@ export const TASTE: ReadonlyArray<readonly [tasta: string, actiune: string]> = [
   ['Ctrl+Shift+Z', 'istoric.reface'],
   ['Ctrl+Shift+Y', 'istoric.reface'],
   ['Ctrl+D', 'document.duplica-selectia'],
+  // Clipboardul (ADR 0254 §3): tastele le citesc evenimentele `cut`, `copy` și `paste` (`clipboardTaste.ts`), nu tastatura,
+  // ca un câmp și un SVG venit din alt program să-și păstreze lipirea; aici stau pentru paletă și sfaturi.
+  ['Ctrl+X', 'document.decupeaza'],
+  ['Ctrl+C', 'document.copiaza'],
+  ['Ctrl+V', 'document.lipeste'],
+  ['Ctrl+Shift+V', 'document.lipeste-pe-loc'],
   ['Ctrl+G', 'document.grupeaza'],
   ['Ctrl+Shift+G', 'document.degrupeaza'],
   // Legarea căilor (ADR 0182): Ctrl+J ar deschide altfel descărcările browserului.
@@ -39,6 +45,9 @@ export function tastaApasata(e: { readonly key: string; readonly ctrlKey: boolea
   if (e.key.length !== 1) return e.key;
   return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key.toUpperCase()}`;
 }
+
+/** Tastele clipboardului: le citesc evenimentele lui, deci tastatura le lasă browserului (fără `preventDefault`). */
+export const TASTE_CLIPBOARD: ReadonlySet<string> = new Set(['document.decupeaza', 'document.copiaza', 'document.lipeste', 'document.lipeste-pe-loc']);
 
 /** Acțiunea unei taste, dacă are una. */
 export const actiuneaTastei = (tasta: string): string | undefined => TASTE.find(([k]) => k === tasta)?.[1];

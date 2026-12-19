@@ -500,7 +500,7 @@ vectors. **Ungroup** takes it apart into letters, as vectors. Ș and Ț are writ
 
 ## Selecting and editing
 %% capitol: selectie
-%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
+%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.decupeaza, document.copiaza, document.lipeste, document.lipeste-pe-loc, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
 
 With the **Select** tool (`V`), a click on a shape selects it; a click on a row of the On the sheet panel does the same. A
 click on empty canvas clears the selection. A part imported from one file is one shape, with all its outlines.
@@ -518,6 +518,13 @@ The rectangle also works with the Transform tool, outside the handles.
 
 - **Move selection**: drag the shape on the canvas (it snaps, if Snap is on), or press the arrow keys: 1 mm, with Shift
   10 mm, with Alt 0.1 mm.
+- **Cut** (`Ctrl+X`), **Copy** (`Ctrl+C`), **Paste** (`Ctrl+V`) and **Paste in place** (`Ctrl+Shift+V`): the selected
+  parts, with their shapes, roles and operations, go through the app's clipboard, which every tab of the app in the same
+  browser sees (so another project too). Paste puts new parts on the active sheet, moved as with Duplicate (20 mm to the right
+  and 20 mm lower), selected; Paste in place puts them exactly where they were. A part placed several times comes as a new
+  part of its own. Cut also deletes them, and Ctrl+Z brings them back. An SVG copied from another program (Inkscape, a text
+  editor) and pasted with `Ctrl+V` on the drawing opens the Import window with it; so does a pasted image or file. Dimensions
+  don't go through the clipboard. Parts copied by an older version of the app are copied again.
 - **Duplicate** (`Ctrl+D`): a copy next to it (20 mm to the right and 20 mm lower), selected. Dimensions with every end on the duplicated parts are copied too, linked to the copy; Ctrl+Z removes them with it.
 - **Delete selection** (`Delete`).
 - **Undo** (`Ctrl+Z`) and **Redo** (`Ctrl+Y`, or `Ctrl+Shift+Z`): every change to the project can be undone.
@@ -1203,7 +1210,7 @@ slice has lower walls, so less wood next to them).
 
 ## Relief from an image
 %% capitol: relief
-%% acopera: editare.text.relief
+%% acopera: editare.text.relief, foaie.contur-relief
 
 From an image (a photo, a logo, a grey height map) you can make a **relief**: a 3D shape of the part, with one cell for each
 pixel, whose height comes from the pixel's grey. On the board, the relief shows shaded (light from the top left), under the
@@ -1324,6 +1331,18 @@ by you; a typed density stays in this browser for that material, and clearing th
 differs from the listed values by up to 15 %, so the weight is an estimate. On a slice (from **Cut into slices…**), only the
 slice is measured, as the job cuts it: the area is that of its footprint, and the volume and wood removed are those between its
 bottom and its face; the panel says which slice it is. Nothing here changes the project or what is cut.
+
+**Contour from relief:** also in the **Relief** section, the vector outline of the cells whose height is between **From** and
+**Up to** (mm, as in the panel's Z row; **Up to** empty: no upper limit). **Make the contour** puts it on the sheet as a **new
+piece, with no operations**, selected, in one undo step, over the relief, wherever it was moved or rotated: the outline of a
+plateau, of a terrace between two heights (a ring, on a hill), of all the areas above one height. The curves are smoothed as in
+tracing, close to the true level, and the panel gives the deviation; a contour touching the edge of the relief is
+closed along it. You then choose the cutting role, as for any shape (for example a pocket on the terrace, or a profile on the
+outside). On a slice the heights of the whole relief are used. A range with no cell is refused, with the reason.
+**Wand…** (with **Wand tolerance**, mm, 0.5 by default) starts a canvas mode, with its band at the top: a click on the relief
+takes the area connected to the clicked point, within ± the tolerance of the height there, and puts its contour on the sheet,
+also as a new piece with no operations; the mode stays, for other areas. A click outside the relief is refused; **Done** or
+Escape leave.
 
 **The relief as a 16-bit image:** in the **Relief** section, **Export as a 16-bit image…** downloads the relief (the visible
 layers, composited) as a 16-bit grey PNG: 65,536 steps between the lowest and the highest cell, with Z and the cell written in
@@ -3691,6 +3710,10 @@ it, and the app’s interface stays the same.
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y`, `Ctrl+Shift+Z`, `Ctrl+Shift+Y` | Redo |
 | `Ctrl+D` | Duplicate |
+| `Ctrl+X` | Cut |
+| `Ctrl+C` | Copy |
+| `Ctrl+V` | Paste |
+| `Ctrl+Shift+V` | Paste in place |
 | `Ctrl+G` | Group |
 | `Ctrl+Shift+G` | Ungroup |
 | `Ctrl+J` | Join paths |

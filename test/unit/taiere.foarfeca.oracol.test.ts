@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { is } from 'valibot';
 import type { Document, FormaDoc, Instanta, Piesa, VarfDoc } from '../../src/model/document.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie, type RezultatTaiere } from '../../src/model/taiere.ts';
 import { esantioane, formeInstanta, judecaFoarfeca, judecaRetezarea, type FormaOracol } from '../oracles/taiere.ts';

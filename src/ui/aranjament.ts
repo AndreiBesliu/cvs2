@@ -15,6 +15,8 @@
  * id-ul lor, din listele de mai jos (singurele pe care carcasa știe să le randeze).
  */
 
+import type { CheieSimpla } from '../i18n/t.ts';
+
 /** Panourile carcasei. Mașina nu mai e unul (ADR 0132): e o fereastră. */
 export const PANOURI = ['lista', 'proprietati'] as const;
 export type IdPanou = (typeof PANOURI)[number];
@@ -80,6 +82,16 @@ export type Grup = { readonly id: string; readonly intrari: readonly Intrare[]; 
 export const ZONE = ['meniu', 'sus', 'unelte', 'selectie', 'jos', 'panza'] as const;
 export type IdZona = (typeof ZONE)[number];
 
+/**
+ * Locurile Clasicului (ADR 0254 §1, felia 28.2↑-0): rânduri ale grilei pe care Insulele nu le au. `meniuri` e bara de meniuri
+ * (sub meniul global), `context` bara de context (sub bara de sus), `stare` bara de stare (deasupra rândului de jos),
+ * `comanda` linia de comandă (jos de tot, ADR 0251). Carcasa randează doar locul, gol (cu titlurile lui, dacă are); mărimea
+ * lui vine din CSS-ul aranjamentului, adus înaintea primei randări, iar conținutul îl pune bucata de după randare, fără ca
+ * locul să-și schimbe mărimea.
+ */
+export const LOCURI = ['meniuri', 'context', 'stare', 'comanda'] as const;
+export type IdLoc = (typeof LOCURI)[number];
+
 /** Docurile panourilor: stânga și dreapta pânzei, de sus în jos. */
 export const DOCURI = ['stanga', 'dreapta'] as const;
 export type IdDoc = (typeof DOCURI)[number];
@@ -108,6 +120,11 @@ export type Aranjament = {
   readonly taierea: Taierea;
   /** Drumul lui F6 prin regiuni (felia 28.1↑g): fiecare zonă cu ceva în ea, o singură dată. */
   readonly regiuni: readonly IdRegiune[];
+  /**
+   * Locurile Clasicului (ADR 0254 §1), în ordinea lor; fiecare cu titlurile arătate înainte de sosirea conținutului (chei
+   * ale dicționarului de bază; la `meniuri`, numele meniurilor). Lipsă la Insule și la Atelier.
+   */
+  readonly locuri?: { readonly [L in IdLoc]?: readonly CheieSimpla[] };
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -253,5 +270,10 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
   for (const d of DOCURI) if (a.docuri[d].length > 0) cerute.push(d);
   if (a.ferestre.length > 1) cerute.push('fereastra');
   for (const r of cerute) if (!pe.has(r)) probleme.push(`drumul lui F6: lipsește regiunea „${r}”`);
+  // Locurile Clasicului (felia 28.2↑-0): doar cele pe care carcasa le știe, fiecare titlu o dată pe loc.
+  for (const [l, titluri] of Object.entries(a.locuri ?? {})) {
+    if (!cunoscut(LOCURI, l)) probleme.push(`locul „${l}” nu există`);
+    if (new Set(titluri).size !== (titluri ?? []).length) probleme.push(`locul „${l}”: un titlu apare de două ori`);
+  }
   return probleme;
 }

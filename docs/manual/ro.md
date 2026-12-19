@@ -487,7 +487,7 @@ aldin; scalarea pe o axă a unui text pe curbă sau aldin, o înclinare sau o ed
 
 ## Selecția și editarea
 %% capitol: selectie
-%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
+%% acopera: unealta.selectie, selectie.la-punct, selectie.din-lista, document.muta-selectia, document.duplica-selectia, document.decupeaza, document.copiaza, document.lipeste, document.lipeste-pe-loc, document.sterge-selectia, istoric.anuleaza, istoric.reface, document.pozitioneaza, document.roteste, document.forma
 
 Cu unealta **Selecție** (`V`), un clic pe o formă o **selectează**; un clic pe un rând din panoul Pe foaie face la fel. Un
 clic pe pânza goală golește selecția. O piesă importată dintr-un fișier e o singură formă, cu toate contururile ei.
@@ -504,6 +504,13 @@ Dreptunghiul merge și cu unealta Transformare, în afara mânerelor.
 
 - **Mută selecția**: tragi forma pe pânză (se lipește, dacă Lipire e pornită), sau apeși săgețile: 1 mm, cu Shift 10 mm, cu
   Alt 0,1 mm.
+- **Decupează** (`Ctrl+X`), **Copiază** (`Ctrl+C`), **Lipește** (`Ctrl+V`) și **Lipește pe loc** (`Ctrl+Shift+V`): piesele
+  alese, cu formele, rolurile și operațiile lor, trec prin clipboardul aplicației, care se vede din toate filele aplicației din
+  același browser (deci și în alt proiect). Lipește pune piese noi pe foaia activă, mutate ca la Duplică (20 mm la dreapta și
+  20 mm mai jos), alese; Lipește pe loc le pune exact unde erau. O piesă pusă de mai multe ori vine ca o piesă nouă, a ei.
+  Decupează le și șterge, iar Ctrl+Z le întoarce. Un SVG copiat din alt program (Inkscape, un editor de text) și lipit cu
+  `Ctrl+V` pe desen deschide fereastra Importă cu el; la fel o imagine sau un fișier lipit. Cotele nu trec prin clipboard.
+  Piesele copiate de o versiune mai veche a aplicației se copiază din nou.
 - **Duplică** (`Ctrl+D`): o copie alături (20 mm la dreapta și 20 mm mai jos), selectată. Cotele care au toate capetele pe piesele duplicate se copiază și ele, legate de copie; Ctrl+Z le scoate odată cu ea.
 - **Șterge selecția** (`Delete`).
 - **Anulează** (`Ctrl+Z`) și **Reface** (`Ctrl+Y`, sau `Ctrl+Shift+Z`): fiecare schimbare a proiectului se poate anula.
@@ -1175,7 +1182,7 @@ pereți mai joși, deci mai puțin lemn de lângă ei).
 
 ## Relieful din imagine
 %% capitol: relief
-%% acopera: editare.text.relief
+%% acopera: editare.text.relief, foaie.contur-relief
 
 Dintr-o imagine (o poză, un logo, o hartă a înălțimilor în gri) se poate face un **relief**: o formă 3D a piesei, cu câte o
 celulă pentru fiecare pixel, a cărei înălțime vine din griul pixelului. Pe planșă, relieful se vede umbrit (lumina din
@@ -1294,6 +1301,17 @@ browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemn
 15 %, deci greutatea e o estimare. Pe o felie (din **Taie în felii…**), se măsoară doar felia, cum o taie lucrarea: aria e a
 urmei ei, iar volumul și lemnul scos sunt cele dintre fundul și fața ei; panoul spune ce felie e. Nimic de aici nu schimbă
 proiectul sau ce se taie.
+
+**Contur din relief:** tot în secțiunea **Relieful**, conturul vectorial al celulelor cu înălțimea între **De la** și **Până
+la** (mm, ca în rândul Z al panoului; **Până la** gol: fără limită de sus). **Fă conturul** îl pune pe foaie ca o **piesă nouă,
+fără operații**, aleasă, într-un pas de anulare, peste relief, oriunde ar fi el mutat sau rotit: conturul unui platou, al unei
+terase între două înălțimi (un inel, pe un deal), al tuturor zonelor de deasupra unei înălțimi. Curbele sunt netezite ca la
+trasare, aproape de nivelul adevărat, iar panoul spune abaterea; un contur lipit de marginea reliefului se
+închide pe ea. Rolul de tăiere îl alegi apoi, ca pentru orice formă (de pildă un buzunar pe terasă, ori un profil pe exterior).
+Pe o felie se folosesc tot înălțimile reliefului întreg. Un interval fără nicio celulă e refuzat, cu motivul.
+**Bagheta…** (cu **Toleranța baghetei**, mm, implicit 0,5) pornește un mod al pânzei, cu banda lui sus: un clic pe relief ia
+zona legată de punctul apăsat, cu înălțimea la cel mult ± toleranța de cea din punct, și îi pune conturul pe foaie, tot ca o
+piesă nouă, fără operații; modul rămâne, pentru alte zone. Un clic în afara reliefului e refuzat; **Gata** sau Escape ies.
 
 **Relieful ca imagine pe 16 biți:** în secțiunea **Relieful**, **Exportă ca imagine pe 16 biți…** descarcă relieful (straturile
 vizibile, compuse) ca PNG gri pe 16 biți: 65 536 de trepte între cea mai joasă și cea mai înaltă celulă, cu Z-ul și celula
@@ -3563,6 +3581,10 @@ tu, iar interfața aplicației rămâne aceeași.
 | `Ctrl+Z` | Anulează |
 | `Ctrl+Y`, `Ctrl+Shift+Z`, `Ctrl+Shift+Y` | Reface |
 | `Ctrl+D` | Duplică |
+| `Ctrl+X` | Decupează |
+| `Ctrl+C` | Copiază |
+| `Ctrl+V` | Lipește |
+| `Ctrl+Shift+V` | Lipește pe loc |
 | `Ctrl+G` | Grupează |
 | `Ctrl+Shift+G` | Degrupează |
 | `Ctrl+J` | Leagă căile |

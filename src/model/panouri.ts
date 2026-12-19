@@ -23,6 +23,7 @@ import { cutieElement } from './forme.ts';
 import { grilaPanouri, type GrilaPanouri } from './grilaPanouri.ts';
 import type { Imbinare } from './imbinare.ts';
 import { executa, istoricNou, type Degrupata } from './jurnal.ts';
+import './jurnalDegrupare.ts';
 import { elementeInstanta, matriceInstanta } from './lume.ts';
 import { taie, type Intre, type MotivTaiere, type RezultatTaiere } from './taiere.ts';
 

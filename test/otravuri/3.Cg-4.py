@@ -24,7 +24,7 @@ o('M00', LG, '      if (inafaraInvelitoare(puncte, c[0], c[1]) <= PE_MASA) conti
 o('M01', LG, '      if (inafaraInvelitoare(puncte, c[0], c[1]) <= PE_MASA) continue;', '      if (inafaraInvelitoare(puncte, c[0], c[1]) <= 1) continue;', 'rastoarna', 'margine de 1 mm: 0,07 mm în afară stă')
 o('M02', LG, 'const nivel = Math.max(masa, Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2])));', 'const nivel = masa;', 'senile', 'cota mesei din cutii, nu din plase: zalele rotite nu mai ating masa')
 o('M03', LG, '          const q = roteste(A.T.m, [v[0], v[1], v[2]]);\n          if (q[2] <= prag) p.push(q[0], q[1]);', '          const q = [v[0], v[1], v[2]];\n          if (q[2] <= prag) p.push(q[0]!, q[1]!);', 'rastoarna', 'vârfurile de pe masă luate fără rotația piesei')
-o('M04', LG, '          if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese);', '          if (false && stePeJ(i, j)) sprijinPeJ(i, j, pePiese);', 'rastoarna', 'fără sprijinul pe alte piese: brațul de pe stâlp se răstoarnă')
+o('M04', LG, '            if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese, cotePe);', '            if (false && stePeJ(i, j)) sprijinPeJ(i, j, pePiese, cotePe);', 'rastoarna', 'fără sprijinul pe alte piese: brațul de pe stâlp se răstoarnă')
 o('M05', LG, '      if (!seAsaza(membri, nivel, pePiese)) for (const i of membri) out[i]!.rastoarna = true;', '      for (const i of membri) out[i]!.rastoarna = true;', 'rastoarna', 'fără așezare: ce se apleacă puțin și se sprijină se răstoarnă')
 o('M06', LG, '  const INCLINARE_MAX = 15;', '  const INCLINARE_MAX = 20;', 'rastoarna', 'pragul la 20°: ce se apleacă 15,2° stă')
 o('M07', LG, '  const INCLINARE_MAX = 15;', '  const INCLINARE_MAX = 10;', 'rastoarna', 'pragul la 10°: ce se apleacă 14,8° se răstoarnă')
@@ -51,7 +51,10 @@ o('H01', AT, ', care se răstoarnă de pe masă (centrul ei de greutate iese din
 o('N01', T, ', which one tips over on the table (its centre of gravity is outside where it stands on the table, and leaning by at most 15° it finds no other support)', '', 'e2e', 'textul de ajutor în engleză, fără „tips over”')
 
 SETURI = {
-    'rastoarna': ['test/unit/trenulet.verificare.rastoarna.test.ts', 'test/unit/trenulet.verificare.cade.test.ts'],
+    # din 3.Cg-9, și proba contactelor ridicate: din 3.Cg-6, fără sprijinul pe stâlp, brațul se apleacă pe stâlp ca pe o
+    # vecină și tot stă, deci M04 scăpa din probele de mai sus; acolo, sprijinul pe stâlp e cel care îl ține
+    'rastoarna': ['test/unit/trenulet.verificare.rastoarna.test.ts', 'test/unit/trenulet.verificare.cade.test.ts',
+                  'test/unit/trenulet.verificare.ridicate.test.ts'],
     'placa': ['test/unit/trenulet.sabloane.placa.test.ts', 'test/unit/trenulet.sabloane.cabina.test.ts'],
     'senile': ['test/unit/trenulet.sabloane.senile.test.ts'],
 }

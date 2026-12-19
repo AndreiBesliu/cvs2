@@ -1,7 +1,10 @@
 # ADR 0254 — Clasicul: feliile, locul în pornire și clipboardul
 
-**Starea:** propus pe 16.12.2026. Owner-ul a cerut întâi propunerea pentru Clasic, cu răspunsul „Întâi propunerea
-(Recommended)”, transmis de sesiunea principală. Până la răspunsurile de mai jos nu se scrie niciun cod.
+**Starea:** acceptat pe 16.12.2026. Owner-ul a cerut întâi propunerea pentru Clasic („Întâi propunerea
+(Recommended)”), apoi a răspuns la cele cinci întrebări: **„Da, 1a–5a (Recomandat)”**, transmis de sesiunea principală.
+Rămâne decizia de mai jos, cu varianta a la fiecare întrebare: scheletul ≤ 1 kB înainte și restul după prima randare;
+clipboardul între filele aplicației, cu Ctrl+V dintr-un alt program prin fereastra Importă; instanța copiată devine o
+piesă independentă; docuri fixe, cu file; Clasicul apare în Aspectul de la 28.2↑-4.
 **Continuă:** ADR 0250 (rândurile 28.2↑ și 28.3↑, ideile acceptate pe 13.11) și ADR 0251 (linia de comandă).
 **Schimbă:** nimic acceptat. Estimarea Clasicului din ADR 0250 („~15 kB, cu linia de comandă”) crește, fiindcă ideile din
 13.11 i-au adăugat panouri și dialoguri. **Documentul:** neschimbat (clipboardul nu e o schemă a documentului; vezi §3).
@@ -28,7 +31,7 @@ registrului (de exemplu alinierea, oglindirea, booleanul, offsetul, verificarea,
 72 de acțiuni. Un meniu se face din registru (ADR 0250, regula „nimic nu ocolește ușa unică a acțiunilor”), deci acțiunile
 lipsă intră întâi în registru.
 
-## Decizia propusă
+## Decizia
 
 ### 1. Pornirea: un schelet mic înainte, restul după prima randare
 
@@ -111,6 +114,48 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
      comandă vin în feliile următoare, iar manualul spune ce urmează. Până atunci, se poate încerca pe canalul
      `aranjamente`.
    - **b:** abia după 28.3↑, cu tot Clasicul gata.
+
+## Implementarea (28.2↑-0)
+
+- **Locurile:** `LOCURI` (`meniuri`, `context`, `stare`, `comanda`) și câmpul opțional `locuri` al tipului `Aranjament`
+  (`src/ui/aranjament.ts`), cu titlurile fiecărui loc ca chei ale dicționarului de bază; `verificaAranjament` refuză un loc
+  necunoscut și un titlu dublat. Carcasa (`App.tsx`, `loc(l)`) randează doar locurile aranjamentului: Insulele și Atelierul
+  n-au niciunul, deci la ele nu se schimbă nimic pe pagină.
+- **Bucata de dinaintea randării:** `src/ui/clasic.ts` aduce `aranjamentClasic.ts` (datele: zonele Insulelor până la
+  28.2↑-4, plus locurile) și `clasic.css` (grila cu rândurile Clasicului, înălțimile fixe: meniurile 2 rem, contextul o țintă
+  și 8 px, starea 1,75 rem; sub 40 rem, nimic). 0,19 kB, cu plafonul ei de 1 kB în poarta mărimii
+  (`PLAFON_SCHELET_CLASIC_KB`, `scripts/build-determinist.ts`).
+- **Oferta:** `ARANJAMENTE_DISPONIBILE` (în build, deci o alegere ținută se încarcă) și `ARANJAMENTE_OFERITE` (ce arată
+  Aspectul), fără Clasic până la 28.2↑-4.
+- **Locul în pornire:** aplicarea degrupării și a regrupării a ieșit din `jurnal.ts` în `jurnalDegrupare.ts`, înregistrată în
+  jurnal de modulele care nasc astfel de comenzi (calculul acțiunilor, tăierea cu surori, panourile), ca la comenzile foilor.
+  Măsurat pe 16.12: pornirea 116,9 → 116,4 kB; cu ușa și cu Atelierul 124,2 → 123,7 / 125; cu ușa și cu Clasicul 123,4.
+- **Ce se încearcă:** încă nimic din Aspectul. Cu `{"v":1,"aranjament":"clasic","densitate":"normala"}` la cheia
+  `cncvs2.aranjament`, aplicația pornește cu scheletul: numele meniurilor (nu se deschid) și benzile goale.
+
+## Implementarea (28.2↑-1)
+
+- **Partea pură** (`src/model/clipboard.ts`): `fragmentDin` face din instanțele alese un document întreg, de versiunea
+  curentă, cu foaia de unde s-a copiat și doar piesele folosite, ca JSON canonic (aceleași piese, aceiași octeți);
+  `comenziLipire` pune fiecare instanță ca o piesă nouă și independentă (3a), cu id-urile luate ca la „Duplică”, deci,
+  lipite imediat după originale, piesele ies cu aceiași octeți ca prin Ctrl+D (proba unitară compară documentele).
+- **Clipboardul aplicației** (`src/app/clipboardTinut.ts`, 2a): plicul stă în `localStorage` (`cncvs2.clipboard`), deci
+  se vede din toate filele aplicației din același browser; clipboardul sistemului primește doar marcajul („CNC Vector
+  Studio: 2 piese copiate”), ca un Ctrl+V de mai târziu să știe de unde a venit ultimul lucru copiat.
+- **Acțiunile** (`document.decupeaza`, `document.copiaza`, `document.lipeste`, `document.lipeste-pe-loc`): în registru, cu
+  calculul în bucata editării; Decupează ține piesele și le șterge, cu cotele lor, într-un singur pas de anulare. Meniul de
+  clic dreapta are Decupează, Copiază și Lipește; paleta, toate patru.
+- **Tastele** (`src/app/clipboardTaste.ts`, adus după prima randare): Ctrl+X / C / V se citesc din evenimentele `cut`,
+  `copy` și `paste` ale paginii, deci un câmp sau un text ales rămân ale browserului. Lipit cu fișiere sau cu un text SVG
+  din alt program, deschide Importă; alt text, nimic.
+- **Abateri de la §3, scrise aici:** eticheta e „Decupează” / „Cut”, nu „Taie” („Taie” e acțiunea care taie vectorii,
+  ADR 0180); un fragment de altă versiune decât cea curentă se refuză („Copiază din nou”), nu se migrează: plicul trăiește
+  cât o sesiune de lucru, iar migrările vin la cerere doar pentru un proiect salvat; cotele pieselor nu se copiază (Ctrl+D le
+  copiază, ADR 0333 §3), deci proba „aceiași octeți” se face pe piese fără cote.
+- **Mărimea, măsurată pe 16.12:** pornirea 116,4 → 116,8 kB (registrul celor patru acțiuni, tastele, ascultătorul adus la
+  cerere); cu ușa și cu Atelierul 123,7 → 124,0 / 125; cu ușa și cu Clasicul 123,8. Față de dinaintea Clasicului (124,2),
+  tot −0,2 kB. Tabelul din §2 estima 0 în pornire: intrările registrului și ale tastelor stau în pornire, ca la orice
+  acțiune cu tastă; calculul lor e în bucata editării. Totalul 1 202,1 / 1 400.
 
 ## Probele
 

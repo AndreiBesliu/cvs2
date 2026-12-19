@@ -208,6 +208,8 @@ export type ContextDocument = {
   readonly coteNoi?: () => readonly Cota[];
   /** „Fă desen din cotă” (felia 10.4↑d-2): formele desenului cotei și, cu „Șterge cota”, lista cotelor fără ea. */
   readonly desenCota?: () => { readonly forme: readonly FormaDoc[]; readonly cote: readonly Cota[] | null };
+  /** „Contur din relief” (ADR 0328, felia 19.1↑m-2): contururile reliefului, deja pe foaie, ca o piesă nouă fără operații. */
+  readonly formeNoi?: () => readonly FormaDoc[];
   /** Deplasările instanțelor, fiecare cu a ei, în mm (alinierea, distribuirea, săgețile; ADR 0050). */
   readonly deplasari?: () => readonly { readonly id: string; readonly dx: number; readonly dy: number }[];
   /** Panoul, fără selecție: materialul nou al foii, în mm; doar mărimile scrise. */
@@ -566,6 +568,11 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, cu cotele piesei (ADR 0333 §3). Calculul stă în bucata adusă la cerere
   // (`actiuniDocumentCalcul.ts`, felia 10.4↑z-15), ca pornirea să nu crească.
   laCerere('document.duplica-selectia', 'actiune.duplica-selectia', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
+  // Clipboardul (ADR 0254 §3, felia 28.2↑-1), în toate aranjamentele; calculul vine cu modulul editării, ca la Ctrl+D.
+  laCerere('document.decupeaza', 'actiune.decupeaza', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
+  laCerere('document.copiaza', 'actiune.copiaza', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
+  laCerere('document.lipeste', 'actiune.lipeste', dupaCalcul),
+  laCerere('document.lipeste-pe-loc', 'actiune.lipeste-pe-loc', dupaCalcul),
   {
     id: 'document.sterge-selectia',
     eticheta: 'actiune.sterge-selectia',
@@ -603,6 +610,8 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   laCerere('foaie.cote', 'actiune.cote', (ctx) => (ctx.coteNoi ? true : 'motiv.nimic-ales')),
   // „Fă desen din cotă” (ADR 0330 §8): din panoul cotei alese.
   laCerere('foaie.desen-din-cota', 'actiune.desen-din-cota', (ctx) => (ctx.desenCota ? true : 'motiv.nimic-ales')),
+  // „Contur din relief” (ADR 0328, felia 19.1↑m-2): din panoul reliefului.
+  laCerere('foaie.contur-relief', 'actiune.contur-relief', (ctx) => (ctx.formeNoi ? true : 'motiv.nimic-ales')),
   // Foile proiectului (ADR 0210 §1, felia 11.1↑): din lista cu foile, din panou și din meniul de clic dreapta. Calculul vine
   // cu modulul editării (ca la degrupare): până atunci, acțiunile spun că se încarcă, nu aruncă.
   laCerere('foaie.adauga', 'actiune.foaie-adauga', dupaCalcul),

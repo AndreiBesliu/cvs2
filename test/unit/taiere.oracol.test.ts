@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { is } from 'valibot';
 import type { Document, Operatie } from '../../src/model/document.ts';
 import { executa, istoricNou } from '../../src/model/jurnal.ts';
+import '../../src/model/jurnalDegrupare.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie } from '../../src/model/taiere.ts';
 import { esantioane, formeInstanta, judecaTaierea } from '../oracles/taiere.ts';
