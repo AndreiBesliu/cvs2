@@ -22886,7 +22886,7 @@ Motivul `motiv.urechi-foi`, în ambele limbi. Apoi, la cererea sesiunii principa
 28.2↑-4 deocamdată: întâi reparațiile, ca 28.2↑-12, peste `07db7416`”), în aceeași felie: Alt + o literă nu e scurtătura
 literei, tastele rândurilor din tabel, focusul după un rând ales cu mausul, Escape și Enter față de Pen, motivul lui
 „Salvează ca rol…”, Alt + F în Insule; locul în pornire, comanda înălțimilor de imprimare adusă cu fereastra (116,924 →
-116,799 kB). Otrăvurile 28.2-12.
+116,799 kB). Otrăvurile 28.2-12: 7 / 7 (F01 prinsă după proba rândului ales doar cu `click`, ca în Safari).
 
 ## 2026-12-19 — Felia 28.2↑-4: Clasicul, bara de stare și alegerea din Aspectul (Model: Claude Opus 5.5)
 
