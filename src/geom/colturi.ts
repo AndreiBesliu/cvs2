@@ -11,7 +11,15 @@ import { arc, cerculArcului, LINIE, numarSegmente, segment, type Contur, type Pu
 import { seAutointersecteaza } from './offset.ts';
 
 /** Cum ies colțurile offsetului din desen. */
-export type Colturi = 'ca-originalul' | 'rotunjite';
+export type Colturi = 'ca-originalul' | 'rotunjite' | 'ascutite';
+
+/**
+ * Ascuțite (ADR 0186, felia 10.7↑b): limita implicită a prelungirii, în |d| (ca limita din desenul vectorial, 4: colțurile mai
+ * ascuțite de ~29° se taie drept), și marginile ei.
+ */
+export const LIMITA_ASCUTITE = 4;
+export const LIMITA_ASCUTITE_MINIMA = 1;
+export const LIMITA_ASCUTITE_MAXIMA = 100;
 
 /** Sub atâtea radiane între tangente, o joncțiune e netedă (biarcele, ADR 0033, sunt tangente pe ~1e-9). */
 const PRAG_COLT = 1e-3;
@@ -123,6 +131,31 @@ const bucata = (t: Purtator, a: P, b: P): Contur => ({ inchis: false, varfuri: [
 /** Conturul rotit ca vârful k să fie primul. */
 const rotit = (c: Contur, k: number): Varf[] => [...c.varfuri.slice(k), ...c.varfuri.slice(0, k)];
 
+/**
+ * Vârful i al conturului: pe unul închis, de jur împrejur; pe unul deschis (ADR 0186, căile deschise ale offsetului din desen),
+ * doar între capete (undefined în afară).
+ */
+const varfLa = (c: Contur, i: number): Varf | undefined => {
+  const n = c.varfuri.length;
+  return c.inchis ? c.varfuri[((i % n) + n) % n] : c.varfuri[i];
+};
+
+/**
+ * Conturul cu cele `cate` vârfuri de la `start` înlocuite de `noi`: pe unul închis, rotit ca `noi` să fie primele (ca până
+ * acum); pe unul deschis, pe loc, doar dacă fereastra stă între capete.
+ */
+function inlocuieste(c: Contur, start: number, cate: number, noi: readonly Varf[]): Contur | null {
+  if (c.inchis) return { inchis: true, varfuri: [...noi, ...rotit(c, ((start % c.varfuri.length) + c.varfuri.length) % c.varfuri.length).slice(cate)] };
+  if (start < 0 || start + cate > c.varfuri.length) return null;
+  return { inchis: false, varfuri: [...c.varfuri.slice(0, start), ...noi, ...c.varfuri.slice(start + cate)] };
+}
+
+/** Indicii vârfurilor dintre două segmente: pe un contur închis toate, pe unul deschis fără capete. */
+const varfuriInterioare = (c: Contur): number[] => {
+  const n = c.varfuri.length;
+  return c.inchis ? [...Array(n).keys()] : [...Array(Math.max(0, n - 2)).keys()].map((i) => i + 1);
+};
+
 /** Bucățile noi stau la cel puțin |d| de original (cu toleranța). */
 function departeDeOriginal(bucati: readonly Contur[], original: Contur, d: number): boolean {
   return bucati.every((b) => apropiereContururi(b, original, d).distanta >= d - TOL_DISTANTA * Math.max(1, d));
@@ -145,7 +178,7 @@ function curate(cs: readonly Contur[]): boolean {
 function varfuriAscutite(original: Contur): P[] {
   const n = numarSegmente(original);
   const rez: P[] = [];
-  for (let i = 0; i < n; i++) {
+  for (const i of varfuriInterioare(original)) {
     const intra = segment(original, (i - 1 + n) % n), iese = segment(original, i);
     const ti = purtator(intra.a, intra.b, intra.s), te = purtator(iese.a, iese.b, iese.s);
     if (!ti || !te) continue;
@@ -160,12 +193,12 @@ function varfuriAscutite(original: Contur): P[] {
  * cel mai apropiat de V dintre punctele de după A și de dinainte de B (pe un cerc, cel mult un sfert de tură). Null dacă nu
  * se întâlnesc, dacă M e prea departe (`LIMITA_PRELUNGIRE`) sau dacă prelungirile vin mai aproape de |d| de original.
  */
-function prelungit(c: Contur, k: number, V: P, d: number, original: Contur): Contur | null {
+function prelungit(c: Contur, k: number, V: P, d: number, original: Contur, limita = LIMITA_PRELUNGIRE, taie = false): Contur | null {
   const n = c.varfuri.length;
   if (n < 3) return null;
-  // Cu trei vârfuri, segmentul de după arc se închide chiar în primul (v[3 % 3] = v[0]).
-  const v = rotit(c, (k - 1 + n) % n);
-  const [v0, vA, vB, v3] = [v[0], v[1], v[2], v[3 % n]];
+  // Cu trei vârfuri, segmentul de după arc se închide chiar în primul (v[3 % 3] = v[0]); pe o cale deschisă, arcul are nevoie
+  // de câte un vecin de fiecare parte.
+  const [v0, vA, vB, v3] = [varfLa(c, k - 1), varfLa(c, k), varfLa(c, k + 1), varfLa(c, k + 2)];
   if (!v0 || !vA || !vB || !v3) return null;
   const P0 = purtator(v0.p, vA.p, v0.s), N0 = purtator(vB.p, v3.p, vB.s);
   if (!P0 || !N0) return null;
@@ -176,9 +209,33 @@ function prelungit(c: Contur, k: number, V: P, d: number, original: Contur): Con
     if (!bun(P0, inainte) || !bun(N0, inapoi)) continue;
     if (!M || len(sub(x, V)) < len(sub(M, V))) M = x;
   }
-  if (!M || len(sub(M, V)) > LIMITA_PRELUNGIRE * d) return null;
+  if (!M) return null;
+  if (len(sub(M, V)) > limita * d) return taie ? taiat(c, k, V, M, d, original, limita, P0, N0) : null;
   if (!departeDeOriginal([bucata(P0, vA.p, M), bucata(N0, M, vB.p)], original, d)) return null;
-  return { inchis: true, varfuri: [{ p: v0.p, s: segmentPe(P0, v0.p, M) }, { p: M, s: segmentPe(N0, M, v3.p) }, ...v.slice(3)] };
+  return inlocuieste(c, k - 1, 3, [{ p: v0.p, s: segmentPe(P0, v0.p, M) }, { p: M, s: segmentPe(N0, M, v3.p) }]);
+}
+
+/**
+ * Colțul tăiat drept (Ascuțite, peste limită): între două linii, prelungirile se opresc la `limita`·|d| de vârf, pe bisectoarea
+ * spre M, și se unesc printr-o linie perpendiculară pe ea (ca limita colțului din desenul vectorial). Toată linia stă la cel
+ * puțin |d| de original: capetele ei sunt pe prelungiri, iar mijlocul e la limita·|d| ≥ |d| de vârf. Null pe un colț cu un arc
+ * vecin (rămâne cum l-a dat motorul) sau dacă tăietura n-ar sta după capetele arcului.
+ */
+function taiat(c: Contur, k: number, V: P, M: P, d: number, original: Contur, limita: number, P0: Purtator, N0: Purtator): Contur | null {
+  if (P0.tip !== 'L' || N0.tip !== 'L') return null;
+  const [v0, vA, vB, v3] = [varfLa(c, k - 1), varfLa(c, k), varfLa(c, k + 1), varfLa(c, k + 2)];
+  if (!v0 || !vA || !vB || !v3) return null;
+  const w = mul(sub(M, V), 1 / len(sub(M, V)));
+  const h = limita * d;
+  const pe = (t: Purtator & { readonly tip: 'L' }): P | null => {
+    const den = dot(t.u, w);
+    return Math.abs(den) < 1e-12 ? null : add(t.a, mul(t.u, (h - dot(sub(t.a, V), w)) / den));
+  };
+  const A = pe(P0), B = pe(N0);
+  if (!A || !B || mers(P0, vA.p, A) < -1e-9 || mers(N0, B, vB.p) < -1e-9) return null;
+  const lin = (a: P, b: P): Contur => ({ inchis: false, varfuri: [{ p: a, s: LINIE }, { p: b, s: LINIE }] });
+  if (!departeDeOriginal([lin(vA.p, A), lin(A, B), lin(B, vB.p)], original, d)) return null;
+  return inlocuieste(c, k - 1, 3, [{ p: v0.p, s: LINIE }, { p: A, s: LINIE }, { p: B, s: LINIE }]);
 }
 
 const cheie = (p: P | undefined): string => (p ? `${p.x},${p.y}` : '');
@@ -212,7 +269,7 @@ function grilaVarfuri(varfuri: readonly P[]): GrilaVarfuri {
 /** Arcele de colț ale unui contur al ieșirii: indicii arcelor de rază |d| centrate într-un vârf ascuțit (cu vârful). */
 function arceDeColt(c: Contur, d: number, ascutite: GrilaVarfuri): Array<{ readonly k: number; readonly V: P }> {
   const rez: Array<{ k: number; V: P }> = [];
-  for (let k = 0; k < c.varfuri.length; k++) {
+  for (let k = 0; k < numarSegmente(c); k++) {
     const s = segment(c, k);
     if (s.s.tip !== 'A') continue;
     const cerc = cerculArcului(s.a, s.b, s.s.bulge);
@@ -224,14 +281,14 @@ function arceDeColt(c: Contur, d: number, ascutite: GrilaVarfuri): Array<{ reado
 }
 
 /** Toate colțurile prelungite pe rând, fiecare peste conturul de până la el (indicii se caută din nou după fiecare). */
-function prelungesteToate(c: Contur, d: number, original: Contur, ascutite: GrilaVarfuri, incearca: (x: Contur) => boolean): Contur {
+function prelungesteToate(c: Contur, d: number, original: Contur, ascutite: GrilaVarfuri, incearca: (x: Contur) => boolean, limita = LIMITA_PRELUNGIRE, taie = false): Contur {
   let cur = c;
   const facute = new Set<string>();
   for (let pas = 0; pas < 4 * c.varfuri.length + 4; pas++) {
     const urm = arceDeColt(cur, d, ascutite).find((x) => !facute.has(cheie(x.V)));
     if (!urm) break;
     facute.add(cheie(urm.V));
-    const nou = prelungit(cur, urm.k, urm.V, d, original);
+    const nou = prelungit(cur, urm.k, urm.V, d, original, limita, taie);
     if (nou && incearca(nou)) cur = nou;
   }
   return cur;
@@ -241,20 +298,29 @@ function prelungesteToate(c: Contur, d: number, original: Contur, ascutite: Gril
  * Ca originalul: fiecare arc de colț al ieșirii (`iesire`, offsetul exact al lui `original` cu `d`), înlocuit de colțul
  * prelungit. Întâi toate deodată; dacă rezultatul se atinge undeva, colț cu colț, fiecare păstrat doar dacă nu atinge nimic.
  */
-export function colturiCaOriginalul(original: Contur, d: number, iesire: readonly Contur[]): Contur[] {
+export function colturiCaOriginalul(original: Contur, d: number, iesire: readonly Contur[], limita = LIMITA_PRELUNGIRE, taie = false): Contur[] {
   const ad = Math.abs(d);
   const varfuri = varfuriAscutite(original);
   if (varfuri.length === 0) return [...iesire];
   const ascutite = grilaVarfuri(varfuri);
-  const toate = iesire.map((c) => prelungesteToate(c, ad, original, ascutite, () => true));
+  const toate = iesire.map((c) => prelungesteToate(c, ad, original, ascutite, () => true, limita, taie));
   if (curate(toate)) return toate;
   const rez = [...iesire];
   for (let i = 0; i < rez.length; i++) {
     const c = rez[i];
     if (!c) continue;
-    rez[i] = prelungesteToate(c, ad, original, ascutite, (x) => curate(rez.map((y, j) => (j === i ? x : y))));
+    rez[i] = prelungesteToate(c, ad, original, ascutite, (x) => curate(rez.map((y, j) => (j === i ? x : y))), limita, taie);
   }
   return rez;
+}
+
+/**
+ * Ascuțite (ADR 0186, felia 10.7↑b): ca originalul, cu limita aleasă (în |d|), iar un colț peste limită se taie drept la
+ * limita·|d| de vârf, în loc să rămână rotunjit (între două linii; cu un arc vecin rămâne arcul motorului).
+ */
+export function colturiAscutite(original: Contur, d: number, iesire: readonly Contur[], limita = LIMITA_ASCUTITE): Contur[] {
+  const l = Number.isFinite(limita) ? Math.min(LIMITA_ASCUTITE_MAXIMA, Math.max(LIMITA_ASCUTITE_MINIMA, limita)) : LIMITA_ASCUTITE;
+  return colturiCaOriginalul(original, d, iesire, l, true);
 }
 
 /**
@@ -265,8 +331,7 @@ export function colturiCaOriginalul(original: Contur, d: number, iesire: readonl
 function racordat(c: Contur, k: number, r: number, original: Contur, d: number): Contur | null {
   const n = c.varfuri.length;
   if (n < 2) return null;
-  const v = rotit(c, (k - 1 + n) % n);
-  const [v0, vQ, v2] = [v[0], v[1], v[2 % n]];
+  const [v0, vQ, v2] = [varfLa(c, k - 1), varfLa(c, k), varfLa(c, k + 1)];
   if (!v0 || !vQ || !v2) return null;
   const T0 = purtator(v0.p, vQ.p, v0.s), T1 = purtator(vQ.p, v2.p, vQ.s);
   if (!T0 || !T1) return null;
@@ -296,13 +361,13 @@ function racordat(c: Contur, k: number, r: number, original: Contur, d: number):
   const pana = len(sub(best.b, v2.p)) > 1e-9;
   varfuri.push({ p: best.a, s: segmentPe(R, best.a, pana ? best.b : v2.p) });
   if (pana) varfuri.push({ p: best.b, s: segmentPe(T1, best.b, v2.p) });
-  return { inchis: true, varfuri: [...varfuri, ...v.slice(2)] };
+  return inlocuieste(c, k - 1, 2, varfuri);
 }
 
-/** Indicii colțurilor ascuțite ale unui contur (tangentele care intră și ies din vârf diferă). */
-function colturiAscutite(c: Contur): number[] {
+/** Indicii colțurilor ascuțite ale unui contur (tangentele care intră și ies din vârf diferă; pe o cale deschisă, fără capete). */
+function indiciColturi(c: Contur): number[] {
   const n = c.varfuri.length, rez: number[] = [];
-  for (let k = 0; k < n; k++) {
+  for (const k of varfuriInterioare(c)) {
     const a = segment(c, (k - 1 + n) % n), b = segment(c, k);
     const ta = purtator(a.a, a.b, a.s), tb = purtator(b.a, b.b, b.s);
     if (!ta || !tb) continue;
@@ -323,7 +388,7 @@ export function colturiRotunjite(original: Contur, d: number, iesire: readonly C
     // Fiecare colț o singură dată (după vârful lui): unul care nu se poate racorda rămâne și nu se mai încearcă.
     const incercate = new Set<string>();
     for (;;) {
-      const k = colturiAscutite(cur).find((i) => !incercate.has(cheie(cur.varfuri[i]?.p)));
+      const k = indiciColturi(cur).find((i) => !incercate.has(cheie(cur.varfuri[i]?.p)));
       if (k === undefined) break;
       incercate.add(cheie(cur.varfuri[k]?.p));
       let nou: Contur | null = null;
@@ -335,7 +400,8 @@ export function colturiRotunjite(original: Contur, d: number, iesire: readonly C
   return curate(rez) ? rez : [...iesire];
 }
 
-/** Colțurile cerute peste ieșirea motorului. */
-export function aplicaColturi(original: Contur, d: number, iesire: readonly Contur[], colturi: Colturi): Contur[] {
-  return colturi === 'rotunjite' ? colturiRotunjite(original, d, iesire) : colturiCaOriginalul(original, d, iesire);
+/** Colțurile cerute peste ieșirea motorului (`limita`: doar la Ascuțite, în |d|). */
+export function aplicaColturi(original: Contur, d: number, iesire: readonly Contur[], colturi: Colturi, limita = LIMITA_ASCUTITE): Contur[] {
+  return colturi === 'rotunjite' ? colturiRotunjite(original, d, iesire)
+    : colturi === 'ascutite' ? colturiAscutite(original, d, iesire, limita) : colturiCaOriginalul(original, d, iesire);
 }
