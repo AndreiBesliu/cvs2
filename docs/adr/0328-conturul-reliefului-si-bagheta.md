@@ -129,3 +129,26 @@ Reparațiile recenziei independente 49858504171 (0,95 $), pe 19.12.
   toleranța 0, toleranța exact cât diferența. Otrăvurile `19.1m-4.py`, 7 / 7: pragul lăsat double (Q01) a scăpat întâi și a
   cerut a cincea probă, o treaptă exact la „sus” lângă una mai înaltă (câmpul ei e chiar pragul, iar numărul celulelor o
   vede). Ancorele din `19.1m-1.py`, mutate pe codul nou: 10 / 10.
+
+## Implementarea (19.1↑m-5)
+
+Reparațiile recenziei independente 50480956926 (0,47 $), pe 19.12, după 19.1↑m-4.
+
+- **Toleranța zecimală a baghetei.** Înălțimile compusului stau în float32: platourile de 1,0 și 1,1 diferă acolo cu
+  0,100000024, deci toleranța 0,1 (scrisă zecimal, cum o scrie omul) nu le lega, nici cu diferența rotunjită la float32.
+  Marja unei celule e acum t − |z − z0| plus jumătate de ulp float32 al înălțimilor (max(|z|, |z0|) · 2⁻²³): rotunjirea
+  înălțimilor nu mai mută o celulă peste toleranță, iar toleranța 0 ia tot platoul apăsat. Umplerea cere marja ≥ 0, câmpul
+  zonei e marja + PRAG.
+- **Marginea grilei, fără `DEPARTE`.** Celula din zonă fără vecine din afară primea câmpul cel puțin 1 (19.1↑m-4), dar o
+  celulă din zonă cu marja chiar PRAG, lipită de marginea grilei, tot își închidea conturul în centrul ei: în afara grilei
+  câmpul e 0, iar interpolarea dintre PRAG și 0 trece de PRAG chiar în centru. Acum conturul se caută la PRAG / 2, iar
+  celulele din afară sunt coborâte la cel mult 0: o celulă din zonă (≥ PRAG) își închide conturul pe marginea grilei
+  oricât de mică i-ar fi marja, iar o celulă din afară cu câmpul pozitiv sub PRAG (de pildă 0,6 µm peste „jos”) nu intră în
+  contur. Între două celule ale grilei, marginea rămâne unde trece rampa lor de prag. `DEPARTE` a plecat: câmpul unei
+  celule fără vecine din afară rămâne marja ei.
+- Probele întâi, roșii pe codul de dinainte: bagheta cu toleranța 0,1 între platourile de 1,0 și 1,1 (le ia pe amândouă,
+  64 × 32 de celule) și rândul exact la „sus”, lipit de marginea grilei, sub o zonă mai înaltă (banda de la y = 0 la
+  centrul lui, 0,05). A treia probă, o celulă cu 0,6 µm peste „jos” care rămâne afară și în contur, a fost scrisă pentru
+  coborârea celulelor din afară și a căzut pe codul fără ea. Proba colțurilor din 19.1↑m-4, verde și înainte (potrivirea
+  curbelor ascundea tăietura). Otrăvurile `19.1m-5.py`, 5 / 5; din `19.1m-4.py`, Q03, Q05 și Q06 au plecat odată cu codul
+  lor, iar Q00 și Q07 au ancorele mutate (4 / 4); din `19.1m-1.py`, M03 mutată (10 / 10).

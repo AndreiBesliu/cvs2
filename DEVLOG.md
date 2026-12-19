@@ -22829,3 +22829,13 @@ independentă a lui 28.9↑d (49858487503) a găsit `$$` pus în coadă fără r
   `boolean.spec.ts:94` (dreptunghiul minus două cercuri) a căzut în completul lui `bebe7b17`; acum cere cel puțin două
   („Alege cel puțin două forme închise.”), ca butoanele.
 
+## 2026-12-19 — Linia 3D: toleranța zecimală a baghetei și marginea grilei (19.1↑m-5) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 50480956926 a lui 19.1↑m-4 a găsit
+toleranța 0,1 care nu lega platourile de 1,0 și 1,1 (înălțimile sunt float32) și conturul închis în centrul unei celule de
+pe marginea grilei, cu marja chiar PRAG.
+
+**Completed.** Marja baghetei cu jumătate de ulp float32, pragul conturului PRAG / 2 cu celulele din afară coborâte la cel
+mult 0, `DEPARTE` scos (ADR 0328, „Implementarea (19.1↑m-5)”). Probele întâi (3); otrăvurile `19.1m-5.py` 5 / 5, ancorele
+din `19.1m-4.py` și `19.1m-1.py` mutate.
+

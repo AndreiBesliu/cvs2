@@ -17,7 +17,7 @@ o('M01', C, '  const deSus = (k: number): number => (susF === null ? Infinity : 
   'capătul de sus al intervalului ignorat: inelul iese disc')
 o('M02', C, '      b[q] = Math.min(nx, Math.max(0, b[q]!));', '      b[q] = b[q]!;', 'c',
   'buclele lăsate la o jumătate de celulă dincolo de marginea grilei')
-o('M03', C, '    if (legat[k] !== 1) { f[k] = d >= 0 ? -tF : d; continue; }', '    if (legat[k] !== 1 && d < 0) { f[k] = d; continue; }', 'c',
+o('M03', C, '    f[k] = legat[k] === 1 ? d + PRAG : d >= 0 ? -t : d;', '    f[k] = legat[k] === 1 || d >= 0 ? d + PRAG : d;', 'c',
   'bagheta fără legătură: ia și platoul de aceeași înălțime de alături')
 o('M04', C, "      p: { x: x.x * c, y: x.y * c },", "      p: { x: x.x, y: x.y * c },", 'c',
   'vârfurile lăsate în celule pe x, nu în mm')
