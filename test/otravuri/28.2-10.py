@@ -18,6 +18,8 @@ o('M01', APP, "&& !(doarExportInMod.current && permisaInMod(id))) return", "&& !
   'în mod trece orice acțiune pe document (foaia nouă, alegerea din listă)')
 o('M02', APP, "id === 'vedere.lipire' || id === 'vedere.grila' || id.startsWith('unealta.');", "id.startsWith('unealta.');", 'e2e',
   'în mod, Lipire și Grilă sunt refuzate')
+# M03 scapă, practic echivalentă azi: cu Setări (sau altă fereastră) deschisă peste mod, aplicația e inertă, deci bara
+# editării nu se poate apăsa; garda rămâne pentru o cale viitoare (o tastă, paleta).
 o('M03', APP, "&& !(doarExportInMod.current && permisaInMod(id))) return", "&& !permisaInMod(id)) return", 'e2e',
   'Lipire și Grilă trec cu orice dialog deschis, nu doar cu exportul ascuns de mod')
 o('P02', A, "    inCurs = afara;\n    if (afara === null) for (const [i, x] of rulari.splice(0)) observator?.(i, x);\n  }\n  return rez;",

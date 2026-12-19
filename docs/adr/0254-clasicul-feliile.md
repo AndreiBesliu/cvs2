@@ -295,7 +295,8 @@ Reparațiile recenziilor lui 28.2↑-9 (50510349714) și 28.2↑-8 (50510347024)
   locurile, scrise la „Gata”, rămâneau pe noduri care nu mai sunt (lucrarea lăsa elementul nou fără urechi: piesa ieșea
   tăiată de tot). Acum, în mod, trec doar acțiunile care nu scriu desenul: Lipire, Grilă și uneltele (`permisaInMod`,
   `App.tsx`); restul rămân refuzate, ca înainte de 28.2↑-9. Scutirea e doar a ferestrei exportului ascunse de mod: cu
-  Setări, Proiecte, Frezele sau Aspectul deschise peste el, totul e refuzat.
+  Setări, Proiecte, Frezele sau Aspectul deschise peste el, totul e refuzat, iar aplicația de sub ele redevine inertă
+  (ca sub orice fereastră; înainte, `modDinExport` o lăsa vie).
 - **Butonul și tasta, exact:** în mod, butoanele Lipire și Grilă merg; tastele desenului nu (Shift+L inclus), fiindcă
   modulul editării e oprit cât ține modul, ca pânza să fie a modului. Nu se mai spune că fac același lucru.
 - **Pașii dinaintea unei erori (A.11a):** de la 28.2↑-8, observatorul utilizării era chemat după rulare, deci o acțiune
