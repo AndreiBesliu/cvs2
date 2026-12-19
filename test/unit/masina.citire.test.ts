@@ -91,8 +91,13 @@ test('într-o lucrare, fluxul refuză citirea (regula 7): pierdut pe loc; contro
   s.eveniment({ tip: 'start' });
   await ceas.avanseaza(50);
   assert.equal(s.stare().flux.faza !== 'terminat', true);
+  const inainte = s.stare().jurnal.length;
   const r = await s.citesteSetari();
   assert.deepEqual(r, { rezultat: 'pierdut', date: [] });
+  // Jurnalul spune motivul fluxului, ca la orice comandă a omului dată în lucrare (28.9↑d-3): „> $$”, apoi „comenzile așteaptă
+  // sfârșitul lucrării” (`manual-in-flux`), nu refuzul general „nu se poate acum” (`faza`).
+  const noi = s.stare().jurnal.slice(inainte);
+  assert.deepEqual(noi.map((l) => [l.fel, l.text, l.cod ?? null]), [['trimis', '$$', null], ['refuz', 'manual', 'manual-in-flux']]);
   for (let k = 0; k < 400 && s.stare().flux.faza !== 'terminat'; k++) await ceas.avanseaza(100);
   assert.ok(!primitiFaraTimpReal(sim.emulator).includes('$$'));
   await s.deconecteaza();

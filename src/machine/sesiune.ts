@@ -12,7 +12,7 @@
  * controlerului, după un program și după o comandă G-code a omului, pe un Idle proaspăt; după palpare pune la loc starea modală
  * (`G91 G21 G38.2` → ce era), tot pe un Idle (după o alarmă, abia după `$X`).
  */
-import { fluxNou, pas, pleacaAcum, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
+import { fluxNou, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
 import { linieCurata } from './program.ts';
 import {
   comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
@@ -162,14 +162,15 @@ export class SesiuneMasina {
    * loc (refuzul obișnuit, în jurnal); portul închis înaintea răspunsului o încheie la fel.
    *
    * Pleacă pe loc sau deloc (28.9↑d-2): în coadă ar aștepta un Idle proaspăt, iar o alarmă venită între timp (GRBL cu homing
-   * pornește în Alarm; pe USB, deschiderea portului îl repornește) ar ține în spatele ei `$X`-ul deblocării. Într-o lucrare, fără
-   * raport încă, pe un Idle de dinaintea ultimului răspuns ori cu altceva în drum (`pleacaAcum`), citirea e refuzată (`faza`, în
-   * jurnal) și se încheie pe loc cu `pierdut`, fără să intre în coadă.
+   * pornește în Alarm; pe USB, deschiderea portului îl repornește) ar ține în spatele ei `$X`-ul deblocării. Fără raport încă, pe
+   * un Idle de dinaintea ultimului răspuns ori cu altceva în drum (`pleacaAcum`), citirea e refuzată (`faza`, în jurnal) și se
+   * încheie pe loc cu `pierdut`, fără să intre în coadă. Într-o lucrare o refuză fluxul însuși, cu motivul lui, ca pe orice
+   * comandă a omului (28.9↑d-3: „> $$”, apoi `manual-in-flux`).
    */
   citesteSetari(): Promise<RaspunsCitire> {
     const id = this.idNou('S');
     const f0 = this.s.flux;
-    if (this.transport && !pleacaAcum(f0, '$$')) {
+    if (this.transport && refuzManual(f0, '$$') === null && !pleacaAcum(f0, '$$')) {
       this.jurnalizeaza('refuz', '$$', { cod: 'faza' });
       this.publica();
       return Promise.resolve({ rezultat: 'pierdut', date: [] });
