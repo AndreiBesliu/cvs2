@@ -20,7 +20,8 @@ o('M02', APP, "id === 'vedere.lipire' || id === 'vedere.grila' || id.startsWith(
   'în mod, Lipire și Grilă sunt refuzate')
 o('M03', APP, "&& !(doarExportInMod.current && permisaInMod(id))) return", "&& !permisaInMod(id)) return", 'e2e',
   'Lipire și Grilă trec cu orice dialog deschis, nu doar cu exportul ascuns de mod')
-o('P02', A, "      rez = r.actiuni.get(id)?.ruleaza(ctx) || rez;\n      loc[1] = rez;", "      rez = r.actiuni.get(id)?.ruleaza(ctx) || rez;\n      loc[1] = rez;\n      if (afara === null) for (const [i, x] of rulari.splice(0)) observator?.(i, x);", 'unit',
+o('P02', A, "    inCurs = afara;\n    if (afara === null) for (const [i, x] of rulari.splice(0)) observator?.(i, x);\n  }\n  return rez;",
+  "    inCurs = afara;\n  }\n  if (afara === null) for (const [i, x] of rulari.splice(0)) observator?.(i, x);\n  return rez;", 'unit',
   'pașii se spun doar după o rulare reușită: o acțiune care aruncă lipsește')
 o('P03', A, "  rulari.push(loc);", "  if (afara !== null) rulari.unshift(loc); else rulari.push(loc);", 'unit',
   'o acțiune rulată de alta vine înaintea celei care a rulat-o')
