@@ -18,19 +18,21 @@ LIMITA=$(( $(date +%s) + ${ASTEAPTA:-25} * 60 ))
 RULARI=https://github.com/AndreiBesliu/cvs2/actions/runs
 ADRESA=https://cncvectorstudio-test.web.app/
 
-# Cea mai nouă rulare a unui workflow care se potrivește filtrului jq: „<id> <stare> <concluzie>” sau nimic.
+# Cea mai nouă rulare a unui workflow care se potrivește filtrului jq: „<id> <stare> <concluzie>” sau nimic. Al treilea
+# argument, opțional, e ramura, cerută serverului (`--branch`): altfel cele 30 de rulări aduse sunt ale tuturor ramurilor, iar
+# rularea de pe main poate ieși dintre ele cât liniile împing (3.Bj-2).
 rulare() {
-  gh run list --workflow "$1" --limit 30 --json databaseId,headSha,headBranch,event,status,conclusion,displayTitle \
+  gh run list --workflow "$1" --limit 30 ${3:+--branch "$3"} --json databaseId,headSha,headBranch,event,status,conclusion,displayTitle \
     --jq "[.[] | select($2)] | .[0] // empty | \"\(.databaseId) \(.status) \(.conclusion)\"" 2>/dev/null
 }
-# Așteaptă o rulare (workflow, filtru): 0 verde, 1 altfel terminată, 2 nu apare, 3 încă rulează la limită.
+# Așteaptă o rulare (workflow, filtru, ramura opțională): 0 verde, 1 altfel terminată, 2 nu apare, 3 încă rulează la limită.
 # Cele 10 minute în care rularea trebuie să apară se numără de la începutul așteptării ei, nu de la pornirea scriptului:
 # altfel o publicare pornită după o așteptare lungă a completului e declarată lipsă la prima întrebare.
 asteapta() {
   local r="" vazuta=0 inceput
   inceput=$(date +%s)
   while :; do
-    r=$(rulare "$1" "$2")
+    r=$(rulare "$1" "$2" "${3:-}")
     case "$r" in
       *" completed success") echo "$1: verde, $RULARI/${r%% *}"; return 0 ;;
       *" completed "*) echo "$1: ${r##* }, $RULARI/${r%% *}"; return 1 ;;
@@ -49,11 +51,11 @@ adresa() { curl -fsS "$ADRESA" 2>/dev/null | grep -o 'cncvs2-versiune" content="
 # strămoș). Doar rularea de pe main: același sha împins și pe o ramură de unire sau a unei linii are rapidul lui, pe care
 # grupul de concurență al acelei ramuri îl poate anula, iar un rapid anulat acolo nu spune nimic despre main.
 FR=".headSha == \"$SHA\" and .event == \"push\" and .headBranch == \"main\""
-if [ -z "$(rulare rapid.yml "$FR")" ] && \
+if [ -z "$(rulare rapid.yml "$FR" main)" ] && \
    [ -z "$(git diff --name-only "$SHA~1" "$SHA" | grep -vE '\.md$')" ]; then
   echo "rapid.yml: commit doar cu .md, fără rulare (publica.yml cere strămoșul verde)"; SR=0
 else
-  asteapta rapid.yml "$FR"; SR=$?
+  asteapta rapid.yml "$FR" main; SR=$?
 fi
 [ $SR -eq 1 ] && { echo "rapidul nu e verde: nu public"; exit 1; }
 [ $SR -eq 2 ] && exit 1
