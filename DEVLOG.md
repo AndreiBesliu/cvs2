@@ -22696,3 +22696,20 @@ răspunsurile 2a și 3a.
 - **Mărimea:** pornirea 116,4 → 116,8 kB; cu ușa și cu Atelierul 124,0 / 125.
 - **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5); `import.spec.ts` știe primul rând nou al meniului.
 - **Otrăvurile:** `28.2-1.py`, 18 / 18 (L04 și T03 prinse după probe mai tari; P06 și T05, practic echivalente, scoase).
+
+## 2026-12-19 — Felia 28.2↑-2: Clasicul, acțiunile editării în registru (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după ridicarea pauzei („Poti sa repornesti totul”, owner-ul, 19.12): „Pornește 28.2↑-2 (cele
+23 de butoane care lipsesc din registru), cu probele întâi și pornirea neschimbată”.
+**Started:** 19.12, 09:05.
+
+- **Împărțirea:** 28.2↑-2 (acțiunile modulului editării), apoi 28.2↑-7 (exportul vectorilor, rolul, animația, ordinea
+  tăierii, mașina, extensiile). Lista celor 23 de rânduri, de pe tabla „Harta meniurilor” a canvas-ului.
+- **Lista:** `src/app/actiuniEditare.ts`, 33 de acțiuni (uneltele, alinierea, oglindirea, înclinarea, offsetul, booleanul,
+  verificarea, Lipire, Grilă, vederea 3D), cu etichetele scurte și două motive noi, în mesajele editării.
+- **Purtarea și registrul:** în `Editare.tsx`, care își pune acțiunile în registrul documentului la montare (`App.tsx` îi dă
+  doar registrul: pornirea +13 octeți gzip); tasta stă pe acțiune, paleta o arată (grupurile Unelte, Vectori, Trasee).
+  Butoanele trec prin aceleași acțiuni.
+- **Manualul:** ușile acestor butoane au id-urile acțiunilor (aceleași 135).
+- **Proba întâi:** `actiuniEditare.test.ts` (3), `actiuniEditare.spec.ts` (4).
+- **Otrăvurile:** `28.2-2.py` (17).

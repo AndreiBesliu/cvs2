@@ -90,7 +90,7 @@ in the palette in Islands too.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, vedere.lipire, vedere.grila, editare.ghidaje
 
 - **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and
   the **+** and **−** buttons in the bottom right corner of the canvas; bigger in [Workshop](#atelier)) change the zoom by one step, around the
@@ -546,7 +546,7 @@ field.
 
 ## Transforming, mirroring, copying and offset
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, oglindeste.orizontal, oglindeste.vertical, editare.inclinare, document.copiaza-in-retea, editare.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, vectori.offset
 
 The **Transform** tool (`S`) shows the handles on the selection's box and transforms the shape exactly (arcs stay arcs while
 the scaling is proportional):
@@ -648,7 +648,7 @@ operation, chosen after Apply; the originals stay, and it is all a single undo s
 
 ## The boolean: unite, subtract, intersect
 %% capitol: boolean
-%% acopera: boolean.uneste, boolean.scade, boolean.intersecteaza
+%% acopera: vectori.boolean-uneste, vectori.boolean-scade, vectori.boolean-intersecteaza
 
 The Boolean section of the bar extension works on **exactly two closed shapes**, chosen in order: first one, then the second
 with Shift + click on the canvas. The result **replaces** both, in a single undo step, and stays chosen.
@@ -799,7 +799,7 @@ few nodes, the end of an open path), the reason shows at the bottom middle of th
 
 ## Alignment
 %% capitol: aliniere
-%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, aliniaza.stanga, aliniaza.centru-x, aliniaza.dreapta, aliniaza.sus, aliniaza.centru-y, aliniaza.jos, aliniaza.centru-foaie, aliniaza.distribuie-x, aliniaza.distribuie-y
+%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, vectori.aliniaza-stanga, vectori.aliniaza-centru-x, vectori.aliniaza-dreapta, vectori.aliniaza-sus, vectori.aliniaza-centru-y, vectori.aliniaza-jos, vectori.aliniaza-centru-foaie, vectori.aliniaza-distribuie-x, vectori.aliniaza-distribuie-y
 
 The **Align** section of the bar extension is always there; its button folds it to the left and opens it again. The
 buttons **align** the boxes of the chosen shapes:
@@ -1884,7 +1884,7 @@ how many were open paths (only closed shapes become a circle or a rectangle). A 
 
 ## Checking vectors
 %% capitol: verificare
-%% acopera: editare.verificare, document.repara
+%% acopera: vectori.verifica, document.repara
 
 **Check vectors** (the button with the circled node, after boolean and ungrouping, in the bar extension) looks for what
 can spoil a cut, without changing anything in the project:
@@ -3312,7 +3312,7 @@ printer works alongside the CNC, so the Machine window stays the CNC’s. `F1` o
 
 ## The 3D view
 %% capitol: vedere-3d
-%% acopera: editare.3d
+%% acopera: trasee.vedere-3d
 
 The **3D** button in the bar extension puts the **3D view** of the cut sheet in place of the canvas. On opening, the current
 document's program is simulated over the whole sheet (without exporting), at 0.25 mm; on a large sheet the drawing is in

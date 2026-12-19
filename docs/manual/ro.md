@@ -89,7 +89,7 @@ paletă și în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, vedere.lipire, vedere.grila, editare.ghidaje
 
 - **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și
   butoanele **+** și **−** din colțul de jos, din dreapta al planșei; în [Atelier](#atelier), mai mari) schimbă zoomul cu un pas, în jurul
@@ -532,7 +532,7 @@ câmp.
 
 ## Transformările, oglindirea, copierea și offsetul
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, oglindeste.orizontal, oglindeste.vertical, editare.inclinare, document.copiaza-in-retea, editare.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, vectori.offset
 
 Unealta **Transformare** (`S`) arată mânerele pe cutia selecției și **transformă** forma exact (arcele rămân arce cât
 scalarea e proporțională):
@@ -625,7 +625,7 @@ implicită, alese după Aplică; originalele rămân, iar totul e un singur pas 
 
 ## Booleanul: unirea, scăderea, intersecția
 %% capitol: boolean
-%% acopera: boolean.uneste, boolean.scade, boolean.intersecteaza
+%% acopera: vectori.boolean-uneste, vectori.boolean-scade, vectori.boolean-intersecteaza
 
 Secțiunea Boolean din extensia barei lucrează pe **exact două forme închise**, alese în ordine: întâi una, apoi a doua cu
 Shift + clic pe pânză. Rezultatul le **înlocuiește** pe amândouă, într-un singur pas de anulare, și rămâne ales.
@@ -774,7 +774,7 @@ prea puțin, capătul unei căi deschise), motivul se spune jos, în mijlocul p�
 
 ## Alinierea
 %% capitol: aliniere
-%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, aliniaza.stanga, aliniaza.centru-x, aliniaza.dreapta, aliniaza.sus, aliniaza.centru-y, aliniaza.jos, aliniaza.centru-foaie, aliniaza.distribuie-x, aliniaza.distribuie-y
+%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, vectori.aliniaza-stanga, vectori.aliniaza-centru-x, vectori.aliniaza-dreapta, vectori.aliniaza-sus, vectori.aliniaza-centru-y, vectori.aliniaza-jos, vectori.aliniaza-centru-foaie, vectori.aliniaza-distribuie-x, vectori.aliniaza-distribuie-y
 
 Secțiunea **Aliniere** din extensia barei e mereu acolo; butonul ei o strânge spre stânga și o deschide la loc. Butoanele
 **aliniază** cutiile formelor alese:
@@ -1815,7 +1815,7 @@ de mai multe ori](#piese-legate). Fiecare conversie (**Convertește vectorii**, 
 
 ## Verificarea vectorilor
 %% capitol: verificare
-%% acopera: editare.verificare, document.repara
+%% acopera: vectori.verifica, document.repara
 
 **Verifică vectorii** (butonul cu nodul încercuit, după boolean și degrupare, în extensia barei) caută ce poate strica o
 tăietură, fără să schimbe nimic în proiect:
@@ -3190,7 +3190,7 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
 
 ## Vederea 3D
 %% capitol: vedere-3d
-%% acopera: editare.3d
+%% acopera: trasee.vedere-3d
 
 Butonul **3D** din extensia barei (**Vedere 3D**) pune în locul pânzei placa tăiată, văzută în trei dimensiuni. La deschidere, programul documentului
 de acum se simulează pe toată placa (fără export), la 0,25 mm; pe o foaie mare, desenul e pe blocuri (cel mai adânc punct al
