@@ -345,8 +345,9 @@ Enter să fie ale lui oriunde ar fi focusul. Acum:
 
 - bara ascultă la captură, pe `window`, înaintea desenului: cu un meniu deschis și focusul în afara barei și a meniurilor,
   Escape închide meniul (focusul pe titlul lui, ca până acum), Enter nu face nimic, iar niciuna nu mai ajunge la desen; cu
-  focusul într-un rând, rândurile își țin tastele, ca până acum;
-- calea Pen se dă la o parte și singură cât un `.meniu-clasic` e deschis, oricare ar fi ordinea ascultătoarelor.
+  focusul într-un rând, rândurile își țin tastele, ca până acum. Ascultătorul barei e pus la montarea ei, înaintea celui
+  al căii Pen (pus abia la unealtă), deci ia tastele primul; o gardă în plus în calea Pen era cod mort (otrava G01 a
+  scăpat), scoasă.
 
 Proba scenariului A, scrisă întâi și roșie pe codul lui -12. Proba Alt + F din Insule ascultă acum la captură, pusă înaintea
 aplicației (o oprire la captură a aplicației n-o mai ascunde), și cere că a văzut tasta. Pornirea neschimbată (116,799 kB).

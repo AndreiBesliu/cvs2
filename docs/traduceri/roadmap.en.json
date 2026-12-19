@@ -1049,6 +1049,10 @@
       "ro": "Reparațiile din verificarea vectorilor, aduse din etapa 10",
       "en": "The repairs in the vector check, brought forward from stage 10"
     },
+    "1e0e6335f990df90": {
+      "ro": "**Clasicul: un meniu deschis își ține Escape și Enter oriunde ar fi focusul** (ADR 0254 §2, punctul 4; recenzia lui 28.2↑-12, 50541162900). Cu o cale Pen începută, un meniu al barei deschis și focusul pe pagină (rândul focusat plecat sub maus, sau Safari), Escape arunca calea, iar Enter o termina. Bara ia acum Escape și Enter la captură cât un meniu e deschis și focusul nu e în el (Escape închide meniul, Enter nimic). Garda în plus din calea Pen a ieșit (cod mort: bara ia tastele înaintea ei; otrava G01 a scăpat). Proba Alt + F din Insule ascultă la captură, înaintea aplicației. Pornirea neschimbată (116,799 kB). **Probele:** +1 e2e (scenariul A, roșie întâi). **Otrăvurile:** 28.2-13: 4 / 4 (G02–G05, prin e2e; G01 retrasă cu garda moartă); 28.2-12 P01, căzută din nou.",
+      "en": "**Classic: an open menu keeps Escape and Enter wherever the focus is** (ADR 0254 §2, point 4; the 28.2↑-12 review, 50541162900). With a Pen path started, a bar menu open and the focus on the page (the focused row gone under the mouse, or Safari), Escape threw the path away and Enter finished it. The bar now takes Escape and Enter at capture while a menu is open and the focus is not in it (Escape closes the menu, Enter does nothing). The extra guard in the Pen path came out (dead code: the bar takes the keys before it; poison G01 escaped). The Alt + F probe in Islands listens at capture, before the app. Startup unchanged (116.799 kB). **Probes:** +1 e2e (scenario A, red first). **Poisons:** 28.2-13: 4 / 4 (G02–G05, through e2e; G01 withdrawn with the dead guard); 28.2-12 P01, failing again."
+    },
     "1e6adc373cc89618": {
       "ro": "3.Ck-1 (placa turnantă, ADR 0284)",
       "en": "3.Ck-1 (the turntable, ADR 0284)"
@@ -7952,10 +7956,6 @@
     "eb4b7358cb95c183": {
       "ro": "Relief din imagine; Alinierea pixelilor; Litofanie; Combinarea; Rezoluția 4000²; Straturi; Relief ↔ 16 biți (Degroșarea și Finisarea pornesc, pe relief)",
       "en": "Relief from an image; Pixel alignment; Lithophane; Combining; 4000² resolution; Layers; Relief ↔ 16 bits (Roughing and Finishing start, on relief)"
-    },
-    "eb6a382fcfd13b9a": {
-      "ro": "**Clasicul: un meniu deschis își ține Escape și Enter oriunde ar fi focusul** (ADR 0254 §2, punctul 4; recenzia lui 28.2↑-12, 50541162900). Cu o cale Pen începută, un meniu al barei deschis și focusul pe pagină (rândul focusat plecat sub maus, sau Safari), Escape arunca calea, iar Enter o termina. Bara ia acum Escape și Enter la captură cât un meniu e deschis și focusul nu e în el (Escape închide meniul, Enter nimic), iar calea Pen se dă la o parte cât un meniu e deschis. Proba Alt + F din Insule ascultă la captură, înaintea aplicației. Pornirea neschimbată (116,799 kB). **Probele:** +1 e2e (scenariul A, roșie întâi). **Otrăvurile:** 28.2-13.",
-      "en": "**Classic: an open menu keeps Escape and Enter wherever the focus is** (ADR 0254 §2, point 4; the 28.2↑-12 review, 50541162900). With a Pen path started, a bar menu open and the focus on the page (the focused row gone under the mouse, or Safari), Escape threw the path away and Enter finished it. The bar now takes Escape and Enter at capture while a menu is open and the focus is not in it (Escape closes the menu, Enter does nothing), and the Pen path steps aside while a menu is open. The Alt + F probe in Islands listens at capture, before the app. Startup unchanged (116.799 kB). **Probes:** +1 e2e (scenario A, red first). **Poisons:** 28.2-13."
     },
     "eb6c07717df496b3": {
       "ro": "Piesele puse de mai multe ori, la tăiere și la conversie",
