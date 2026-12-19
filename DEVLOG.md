@@ -22771,3 +22771,14 @@ răspunsurile 2a și 3a.
 - **Mărimea:** pornirea 116,4 → 116,8 kB; cu ușa și cu Atelierul 124,0 / 125.
 - **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5); `import.spec.ts` știe primul rând nou al meniului.
 - **Otrăvurile:** `28.2-1.py`, 18 / 18 (L04 și T03 prinse după probe mai tari; P06 și T05, practic echivalente, scoase).
+
+## 2026-12-19 — Linia 3D: toleranța zecimală a baghetei și marginea grilei (19.1↑m-5) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 50480956926 a lui 19.1↑m-4 a găsit
+toleranța 0,1 care nu lega platourile de 1,0 și 1,1 (înălțimile sunt float32) și conturul închis în centrul unei celule de
+pe marginea grilei, cu marja chiar PRAG.
+
+**Completed.** Marja baghetei cu jumătate de ulp float32, pragul conturului PRAG / 2 cu celulele din afară coborâte la cel
+mult 0, `DEPARTE` scos (ADR 0328, „Implementarea (19.1↑m-5)”). Probele întâi (3); otrăvurile `19.1m-5.py` 5 / 5, ancorele
+din `19.1m-4.py` și `19.1m-1.py` mutate.
+
