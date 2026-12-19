@@ -322,6 +322,8 @@ test('o acțiune care aruncă intră în pași (cu „ok”: a rulat); una rulat
   ], () => true);
   observaRularile((id, s) => { vazute.push(`${id}:${s.ok ? 'ok' : s.motiv}`); });
   assert.throws(() => ruleaza(r, 'a.arunca', {}), /boom/);
+  // Deja în pași în clipa erorii (raportorul îi ia atunci), nu abia la rularea următoare.
+  assert.deepEqual(vazute, ['a.arunca:ok']);
   ruleaza(r, 'a.exterioara', {});
   ruleaza(r, 'a.refuza', {});
   assert.throws(() => ruleaza(r, 'a.arunca-dupa', {}), /boom/);
