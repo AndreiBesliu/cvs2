@@ -73,3 +73,13 @@ test('modificatorii contează la tastele cu un caracter și la PgUp / PgDn (Ctrl
   assert.equal(actiuneaTastei(tastaApasata({ key: 'k', ctrlKey: true, metaKey: false, shiftKey: false })), 'vedere.paleta');
   assert.equal(actiuneaTastei(tastaApasata({ key: 'z', ctrlKey: false, metaKey: false, shiftKey: false })), undefined);
 });
+
+test('cu Alt, o literă nu e scurtătura ei: Alt+T deschide meniul Traseu al Clasicului, nu „Arată traseul” (felia 28.2↑-12)', () => {
+  assert.equal(actiuneaTastei(tastaApasata({ key: 't', ctrlKey: false, metaKey: false, shiftKey: false })), 'vedere.traseu');
+  assert.equal(tastaApasata({ key: 't', ctrlKey: false, metaKey: false, shiftKey: false, altKey: true }), 'Alt+T');
+  for (const [k] of TASTE) {
+    if (k.length !== 1) continue;
+    assert.equal(actiuneaTastei(tastaApasata({ key: k.toLowerCase(), ctrlKey: false, metaKey: false, shiftKey: false, altKey: true })), undefined, `Alt+${k}`);
+  }
+  assert.equal(actiuneaTastei(tastaApasata({ key: 'PageUp', ctrlKey: false, metaKey: false, shiftKey: false, altKey: true })), undefined);
+});

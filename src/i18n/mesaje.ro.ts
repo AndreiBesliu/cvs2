@@ -72,6 +72,7 @@ export const ro = {
   'motiv.nimic-de-refacut': 'Nimic de refăcut.',
   'motiv.niciun-punct': 'Nu s-a dat niciun punct.',
   'motiv.nimic-ales': 'N-ai ales nimic.',
+  'motiv.urechi-foi': 'Cât alegi urechile, foile nu se schimbă.',
   'motiv.fara-extensie-forme': 'Deschide întâi o extensie care primește forme din desen.',
   'motiv.plafon': 'Proiectul e la plafonul de forme: cu asta n-ar mai putea fi deschis.',
   'motiv.prea-departe': 'Forma ar ajunge la peste 10 000 km de foaie: proiectul n-ar mai putea fi deschis.',
