@@ -22788,3 +22788,19 @@ independentă a lui 28.9↑d (49858487503) a găsit `$$` pus în coadă fără r
 
 **Completed:** 19.12, 11:19; otrăvurile 7 / 7 (D04 prinsă după o probă nouă; U01–U11 din `28.9d.py`, 11 / 11, din nou); porțile în CI.
 
+## 2026-12-19 — Felia 28.2↑-2: Clasicul, acțiunile editării în registru (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după ridicarea pauzei („Poti sa repornesti totul”, owner-ul, 19.12): „Pornește 28.2↑-2 (cele
+23 de butoane care lipsesc din registru), cu probele întâi și pornirea neschimbată”.
+**Started:** 19.12, 09:05.
+
+- **Împărțirea:** 28.2↑-2 (acțiunile modulului editării), apoi 28.2↑-7 (exportul vectorilor, rolul, animația, ordinea
+  tăierii, mașina, extensiile). Lista celor 23 de rânduri, de pe tabla „Harta meniurilor” a canvas-ului.
+- **Lista:** `src/app/actiuniEditare.ts`, 33 de acțiuni (uneltele, alinierea, oglindirea, înclinarea, offsetul, booleanul,
+  verificarea, Lipire, Grilă, vederea 3D), cu etichetele scurte și două motive noi, în mesajele editării.
+- **Purtarea și registrul:** în `Editare.tsx`, care își pune acțiunile în registrul documentului la montare (`App.tsx` îi dă
+  doar registrul: pornirea +13 octeți gzip); tasta stă pe acțiune, paleta o arată (grupurile Unelte, Vectori, Trasee).
+  Butoanele trec prin aceleași acțiuni.
+- **Manualul:** ușile acestor butoane au id-urile acțiunilor (aceleași 135).
+- **Proba întâi:** `actiuniEditare.test.ts` (3), `actiuniEditare.spec.ts` (4).
+- **Otrăvurile:** `28.2-2.py` (17).

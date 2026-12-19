@@ -12,7 +12,7 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** O acțiune a registrului, cum o arată paleta: din `toate()` (`actiuni.ts`). `nume`: parametrul etichetei (o extensie). */
-export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpla; readonly stare: RezultatActiune; readonly nume?: string };
+export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpla; readonly stare: RezultatActiune; readonly nume?: string; readonly tasta?: string | undefined };
 
 /**
  * Extensiile instalate ajung în paletă fără registru (ADR 0232 §C.14), ca pornirea să nu crească: paleta întreabă gazda
@@ -61,7 +61,10 @@ const GESTURI: Readonly<Record<string, CheieSimpla>> = {
 /** Grupurile, în ordinea paletei, după prefixul id-ului. */
 const GRUPURI: ReadonlyArray<readonly [CheieSimpla, readonly string[]]> = [
   ['paleta.grup.fisier', ['import', 'export']],
+  ['paleta.grup.unelte', ['unealta']],
   ['paleta.grup.document', ['document']],
+  ['paleta.grup.vectori', ['vectori']],
+  ['paleta.grup.trasee', ['trasee']],
   ['paleta.grup.istoric', ['istoric']],
   ['paleta.grup.selectie', ['selectie']],
   ['paleta.grup.vedere', ['vedere']],
@@ -159,7 +162,7 @@ export function Paleta({ elemente, tasta, onAlege, onInchide, focusInapoi }: Pro
               <div id={`paleta-${g.cheie}`} className="paleta-grup" role="presentation">{t(g.cheie)}</div>
               {g.elemente.map((e) => {
                 const gest = GESTURI[e.id];
-                const k = tasta(e.id);
+                const k = e.tasta ?? tasta(e.id);
                 return (
                   <div
                     key={e.id}

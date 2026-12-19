@@ -14,6 +14,8 @@ export type Actiune<C> = {
   readonly capabilitate: Capabilitate;
   readonly activa: (ctx: C) => true | CheieSimpla;
   readonly ruleaza: (ctx: C) => void;
+  /** Tasta arătată în paletă și în meniuri, pentru o acțiune a cărei tastă o ascultă alt modul (uneltele editării). */
+  readonly tasta?: string;
 };
 
 export type Registru<C> = {
@@ -42,8 +44,8 @@ export function stare<C>(r: Registru<C>, id: string, ctx: C): RezultatActiune {
 }
 
 /** Vederea paletei de comenzi: fiecare acțiune a registrului, în ordinea lui, cu eticheta și starea ei de acum. */
-export function toate<C>(r: Registru<C>, ctx: C): Array<{ readonly id: string; readonly eticheta: CheieSimpla; readonly stare: RezultatActiune }> {
-  return [...r.actiuni.values()].map((a) => ({ id: a.id, eticheta: a.eticheta, stare: stare(r, a.id, ctx) }));
+export function toate<C>(r: Registru<C>, ctx: C): Array<{ readonly id: string; readonly eticheta: CheieSimpla; readonly stare: RezultatActiune; readonly tasta: string | undefined }> {
+  return [...r.actiuni.values()].map((a) => ({ id: a.id, eticheta: a.eticheta, stare: stare(r, a.id, ctx), tasta: a.tasta }));
 }
 
 /** Cine află de fiecare rulare cerută, cu rezultatul ei (înregistratorul utilizării, ADR 0262); unul pe pagină. */

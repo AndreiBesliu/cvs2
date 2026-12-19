@@ -157,6 +157,28 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
   tot −0,2 kB. Tabelul din §2 estima 0 în pornire: intrările registrului și ale tastelor stau în pornire, ca la orice
   acțiune cu tastă; calculul lor e în bucata editării. Totalul 1 202,1 / 1 400.
 
+## Implementarea (28.2↑-2)
+
+- **Felia 28.2↑-2 s-a împărțit în două**, ca fiecare să rămână de mărimea unei felii: **28.2↑-2**, acțiunile modulului editării
+  (rândurile „Unelte”, „Aliniere”, „Oglindire”, „Înclinare…”, „Offset…”, „Boolean”, „Verifică vectorii…” din Vectori,
+  „Lipire” și „Grilă” din Vedere, „Simularea 3D” din Trasee); **28.2↑-7** (făcută înaintea lui 28.2↑-3, care are nevoie de toate acțiunile), celelalte rânduri „buton sau panou azi” de pe tabla
+  „Harta meniurilor” (Exportă vectori, Salvează ca rol, Animează, Ordinea tăierii, Conectează prin USB / WiFi, Deschide
+  programul în Mașina, Pornește, Pauză, Oprește, Instalează din fișier, Easy 3Draw; Biblioteca era deja în registru).
+- **Lista** (`src/app/actiuniEditare.ts`, în bucata editării): 33 de acțiuni: `unealta.<u>` pentru fiecare unealtă (13, și
+  Cuțitul, Arcul, Cotele, pe lângă cele 10 de pe tablă), `vectori.aliniaza-<fel>` (9), `vectori.oglindeste-*` (2),
+  `vectori.inclinare`, `vectori.offset`, `vectori.boolean-*` (3), `vectori.verifica`, `vedere.lipire`, `vedere.grila`,
+  `trasee.vedere-3d`. Etichetele sunt rânduri de meniu, scurte („Boolean: unește”), în mesajele editării.
+- **Purtarea** stă în modulul editării (`Editare.tsx`, după id, din starea de acum). La montare, modulul își pune acțiunile
+  în registrul documentului (carcasa i-l dă, `registru`), iar la demontare le scoate: carcasa le întreabă și le rulează pe
+  drumul de azi, fără nicio ramură nouă în pornire. Tasta (unde e) stă pe acțiune (câmpul opțional `tasta`), din aceleași
+  hărți ca butoanele, iar paleta o arată. Motivele noi: „Alege exact două forme închise.”, „Distribuirea cere cel puțin trei
+  forme alese.”. Paleta are trei grupuri noi: Unelte, Vectori, Trasee.
+- **Butoanele de azi trec prin ele** (uneltele, Cotele, alinierea, oglindirea și din bara traseului, înclinarea, offsetul,
+  booleanul, verificarea, Lipire, Grilă, vederea 3D): un refuz se spune lângă butoane, ca de la tastatură. Tastele
+  uneltelor, Shift+H / V și Shift+L rămân ale modulului (le-ar dubla tastatura carcasei).
+- **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 135 de uși).
+- **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
+
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:
