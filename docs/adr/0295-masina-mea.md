@@ -86,6 +86,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑d | Citirea de la mașină | „Citește setările de la mașină” în Setări › Mașina mea: `$$` citit de la controlerul legat, pus în Mașina mea. |
 | 28.9↑d-2 | Citirea, pe loc sau deloc | Reparațiile recenziei lui 28.9↑d: citirea nu mai așteaptă în coadă (o alarmă ar fi ținut `$X` în spatele ei); un `error:N` e al comenzii `$$`. |
 | 28.9↑d-3 | Citirea în lucrare, în jurnal | Mărunțișul recenziei lui 28.9↑d-2: o citire cerută într-o lucrare o refuză fluxul, cu motivul lui (`manual-in-flux`), nu refuzul general. |
+| 28.9↑d-4 | Comentariile, la locul lor | Mărunțișul recenziei lui 28.9↑d-3: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`; nimic schimbat în comportament. |
 
 ## Ce nu se schimbă
 
@@ -246,3 +247,5 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
   cu drumul gol intră în coadă (`test/unit/sender.flux.test.ts`, adăugată când otrava E02 a scăpat: regula n-avea probă).
   Otrăvurile `test/otravuri/28.9d-3.py`: 4 / 4 (E02 după proba nouă), plus D01 din `28.9d-2.py`, cu ancora mutată, din nou.
 - **Mărimea:** doar codul senderului, adus la cerere cu fereastra Mașina; pornirea, aceiași octeți.
+- **28.9↑d-4** (recenzia lui 28.9↑d-3, 50510351916, nimic important): `refuzManual` ajunsese între comentariul lui `pleacaAcum`
+  și funcția lui, deci editorul lega comentariul de ea. Mutată deasupra lui; comportamentul, același (fără otrăvuri, doar porțile).

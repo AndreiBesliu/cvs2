@@ -22891,3 +22891,14 @@ nimic important, doar un mărunțiș: o citire cerută într-o lucrare intra în
 - ADR 0295, indexul, fișa, nota liniei, registrul otrăvurilor; ancora lui D01 din `28.9d-2.py`, mutată.
 
 **Completed:** 19.12, 16:25; otrăvurile 4 / 4 (E02 după proba nouă), plus D01 din `28.9d-2.py`, din nou; porțile în CI.
+
+## 2026-12-19 — Linia exportului: 28.9↑d-4, comentariul lui `pleacaAcum` la locul lui (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (19.12, ~18:24): 28.9↑d-3 e în `main` (`a6faaa2f`); recenzia lui (50510351916) n-a găsit
+nimic important, doar `refuzManual` pusă între comentariul lui `pleacaAcum` și funcția lui; „Dacă vrei, fă-l ca 28.9↑d-4 […]
+Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
+**Started:** 19.12, 18:25.
+
+- `src/machine/flux.ts`: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`. ADR 0295, indexul, fișa, nota liniei.
+
+**Completed:** 19.12, 18:30; tipurile, probele senderului și ale citirii (41 / 41), ancorele otrăvurilor verificate; porțile în CI.

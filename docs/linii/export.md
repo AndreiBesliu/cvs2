@@ -212,6 +212,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   Idle proaspăt, iar sesiunea refuză singură (`pleacaAcum`); un `error:N` la `$$` e al comenzii. Totalul +0,1 kB.
 - **19.12: 28.9↑d-3 gata** (mărunțișul recenziei lui 28.9↑d-2): o citire cerută într-o lucrare o refuză fluxul, cu motivul
   lui (`manual-in-flux`, după „> $$” în jurnal), nu refuzul general (`faza`). Regula refuzului manual, o dată, în `refuzManual`.
+- **19.12: 28.9↑d-4 gata** (mărunțișul recenziei lui 28.9↑d-3): comentariul lui `pleacaAcum`, din nou deasupra funcției lui.
 
 ## Ce s-a găsit (23.11)
 
