@@ -1775,6 +1775,13 @@ window the next time it opens, and one made in the window shows up here. **Back 
 mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking and no overtravel). The tool change is chosen only in the export
 window (it depends on the post and on the program's bits), and it is kept too.
 
+The $$ settings don't have to be pasted by hand: with the machine connected in the [Machine](#masina) window, **Read the settings
+from the machine** asks the controller for `$$` and puts the lines it gets (`$0=…`, `$110=…`) into their field, replacing what was
+there; under the button it says how many settings it put. It is only a read: the controller is sent nothing but `$$` (you see it in
+the Machine journal, with its answer), and nothing changes in its settings. Without the Machine window open, without a connection,
+with a job started, in alarm or while the machine isn't at rest (Idle), the button is disabled and says why; if the connection
+drops before the answer or the controller answers with an error, the field stays as it was.
+
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
 codes `M64 P<n>` and `M65 P<n>` (the immediate digital outputs of grblHAL and FluidNC; the program first stops the machine,

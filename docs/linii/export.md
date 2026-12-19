@@ -204,6 +204,9 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **16.12: 28.9↑b-2, Setări › Mașina mea pusă la loc** (owner-ul: plafonul total 1 400 kB, ADR 0149, și „Secțiunea întreagă”).
   Lista posturilor din Setări vine din contracte (o singură sursă), ca bucata comună să nu se rupă: pornirea +19 B gzip peste `908ece2e` (primiți de sesiunea principală, fără grupul din
   `vite.config.ts`), totalul +0,7 kB.
+- **16.12: 28.9↑d gata** („Citește setările de la mașină”, ADR 0295, alegerea 6a, pornită de owner): în Setări › Mașina mea,
+  `$$` citit de la controlerul legat în fereastra Mașina, prin învelișul ei (semnalul din pornire, deci aceiași octeți acolo);
+  doar citire, iar extensiile nu primesc citirea. Totalul +0,6 kB.
 
 ## Ce s-a găsit (23.11)
 
@@ -433,5 +436,5 @@ română sunt, din 26.11, cele alese de owner: „Tăietura”, „Golirea”, �
   28.8↑t, 40 de rulări din 40 au trecut, deci n-am schimbat-o. Dacă mai cade, se rulează singură, cu `--workers=1`, ca să se
   vadă așteptarea care expiră.
 - **Din ADR 0293:** nimic. O pagină pe foaie la „Toate foile” (2b) e 28.8↑y, fișa dopurilor incrustațiilor e 28.8↑z (cerute pe
-  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a, 28.9↑b (pusă la loc ca 28.9↑b-2) și 28.9↑c sunt
-  gata; restul, la cuvântul owner-ului (contul, mașinile cu nume, `$$` citit de la controler).
+  14.12). „Mașina mea” (setările exportului ținute minte) e ADR 0295: 28.9↑a, 28.9↑b (pusă la loc ca 28.9↑b-2), 28.9↑c și
+  28.9↑d (`$$` citit de la controler) sunt gata; restul, la cuvântul owner-ului (contul, mașinile cu nume).

@@ -15,7 +15,8 @@ export type RezultatMasina = { readonly ok: true; readonly rezultat: unknown } |
 /**
  * Ce dă fereastra Mașina gazdei extensiilor (ADR 0160 §B, §E): senderul paginii, cu regulile lui. `extensie` e numele care
  * apare omului (în confirmare, lângă program). Pornirea și reluarea întreabă omul; `anuleaza` închide, ca „Nu”, întrebarea
- * unei extensii oprite (fără nume: pe oricare, cât fereastra Mașina se demontează).
+ * unei extensii oprite (fără nume: pe oricare, cât fereastra Mașina se demontează). `motivCitire` și `citesteSetari` sunt ale
+ * aplicației (Setări › Mașina mea, ADR 0295 §6): serviciul extensiilor nu le dă mai departe.
  */
 export interface MasinaPentruExtensii {
   stare(): StareMasinaExtensie;
@@ -26,6 +27,10 @@ export interface MasinaPentruExtensii {
   pauza(): RezultatMasina;
   opreste(): RezultatMasina;
   anuleaza(extensie?: string): void;
+  /** De ce nu se pot citi acum setările controlerului (null: se pot). */
+  motivCitire(): string | null;
+  /** Citește `$$` de la controler: rezultatul e textul liniilor `$N=…`, un rând pe setare; doar citire. */
+  citesteSetari(): Promise<RezultatMasina>;
 }
 /** Învelișul ferestrei Mașina, pus cât e montată; până la prima ei deschidere, null. */
 export const masinaPentruExtensii = semnal<MasinaPentruExtensii | null>(null);

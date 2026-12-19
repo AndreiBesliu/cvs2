@@ -7,7 +7,7 @@
 import { inFlux, refuzStart } from '../machine/flux.ts';
 import { indicatorLucrare, lucrareInceputa } from '../machine/indicator.ts';
 import { incarcaProgram } from '../machine/program.ts';
-import type { SesiuneMasina, StareSesiune } from '../machine/sesiune.ts';
+import { inCurs, type SesiuneMasina, type StareSesiune } from '../machine/sesiune.ts';
 import type { CerereConfirmare } from './ConfirmareMasina.tsx';
 import type { MasinaPentruExtensii, RezultatMasina, StareMasinaExtensie } from './lucrare.ts';
 
@@ -53,7 +53,23 @@ export function pauzaPosibila(st: StareSesiune): 'neconectat' | 'nimic' | null {
 }
 
 /** Ce îi trebuie învelișului din sesiune. */
-export type SesiuneInvelis = Pick<SesiuneMasina, 'stare' | 'aboneaza' | 'eveniment'>;
+/** De ce nu se pot citi acum setările controlerului (ADR 0295 §6); null: se pot. */
+export type MotivCitire = 'neconectat' | 'in-lucru' | 'alarma' | 'ocupat';
+
+/**
+ * De ce nu se citesc acum setările controlerului (`$$`, ADR 0295 §6), ca la regula 7 a fluxului: fără legătură, cât o lucrare e
+ * pornită și neterminată, în alarmă, cât mașina nu stă (alt raport decât Idle; fără raport încă, citirea așteaptă primul Idle),
+ * cât o procedură sau o comandă a omului e încă în drum.
+ */
+export function refuzCitire(st: StareSesiune): MotivCitire | null {
+  if (st.conexiune !== 'conectat') return 'neconectat';
+  if (lucrareInceputa(st.flux.faza) || inFlux(st.flux.faza)) return 'in-lucru';
+  if (st.alarma !== null || st.flux.raport?.stare === 'Alarm') return 'alarma';
+  if (inCurs(st.procedura) || st.flux.coada.length > 0 || (st.flux.raport !== null && st.flux.raport.stare !== 'Idle')) return 'ocupat';
+  return null;
+}
+
+export type SesiuneInvelis = Pick<SesiuneMasina, 'stare' | 'aboneaza' | 'eveniment' | 'citesteSetari'>;
 /** Ce îi trebuie din fereastra Mașina, citit la fiecare cerere, nu la montare. */
 export type FereastraInvelis = {
   /** Numele programului de acum, cum îl arată fereastra. */
@@ -149,5 +165,17 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPen
       return { ok: true, rezultat: null };
     },
     anuleaza: (extensie) => { if (cerere && (extensie === undefined || cerere.extensie === extensie)) cerere.raspunde(false); },
+    motivCitire: () => (cerere ? 'ocupat' : refuzCitire(s.stare())),
+    citesteSetari: async () => {
+      const motiv = cerere ? 'ocupat' : refuzCitire(s.stare());
+      if (motiv) return { ok: false, cod: motiv };
+      const r = await s.citesteSetari();
+      if (r.rezultat === 'ok') {
+        // Doar liniile setărilor (`$N=…`): un mesaj sau altă linie a controlerului nu intră în Mașina mea.
+        const linii = r.date.filter((d) => /^\$\d+=/.test(d));
+        return linii.length > 0 ? { ok: true, rezultat: linii.join('\n') } : { ok: false, cod: 'gol' };
+      }
+      return { ok: false, cod: typeof r.rezultat === 'number' ? `eroare:${r.rezultat}` : 'pierdut' };
+    },
   };
 }
