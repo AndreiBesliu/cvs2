@@ -27,6 +27,8 @@ o('J04', BM, "    window.addEventListener('keydown', escape, true);\n", "", 'e2e
 o('J05', BM, "      e.preventDefault();\n      e.stopImmediatePropagation();\n      const k = deschisRef.current;",
   "      e.preventDefault();\n      const k = deschisRef.current;", 'e2e',
   'Escape închide meniul, dar trece mai departe, la editor (unealta se schimbă)')
+# J05 a scăpat: practic echivalentă azi (ascultătoarele editorului sar peste un Escape cu `preventDefault`); oprirea rămâne,
+# ca la meniul contului, pentru un ascultător viitor care n-ar sări.
 o('J06', BM, "      if (inauntru(f)) return;\n", "", 'e2e',
   'Escape din submeniu (focusul în meniuri) închide tot meniul, nu doar submeniul')
 o('J07', ED, "      if (document.querySelector('[data-meniu-deschis]') !== null) return;\n", "", 'e2e',

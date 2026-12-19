@@ -373,3 +373,27 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-17)
+
+Recenzia lui 28.2↑-16 (50553439436): în Safari, `mousedown` pe un buton nu-l focusează și scoate focusul de pe elementul
+curent, deci verificarea lui -16 („focusul plecat din bară închide meniul”) închidea meniul între `mousedown` și `click`, iar
+rândul nu mai rula; la fel clicul pe un separator, în Chromium. Regula lui -16 se sprijinea pe felul în care fiecare browser
+mută focusul; acum **un meniu deschis se închide doar la evenimente explicite**:
+
+- (a) apăsarea în afara barei și a meniurilor (ca până acum);
+- (b) focusul **venit** pe un element din afara lor (`focusin`: un dialog, paleta, un câmp). Nu `focusout` după
+  `relatedTarget`: la paletă, aplicația devine întâi inertă (focusul cade pe pagină, fără `relatedTarget`), abia apoi câmpul
+  paletei ia focusul. Focusul căzut pe pagină (blur-ul WebKit, separatorul, marginea meniului) nu închide nimic;
+- fereastra browserului care pierde focusul (ca meniul contului);
+- (c) Escape, luat de bară **la captură**, cu `stopImmediatePropagation`, oricare ar fi focusul în pagină, cu gărzile din
+  `tasta` (nu `defaultPrevented`, bara nu e inertă, e vizibilă), ca meniul contului (`Editare.tsx`, meniul contului). Fără
+  el, Escape-ul editorului (care schimbă unealta în selecție, fără `preventDefault`) demonta Pen-ul și pierdea calea; ordinea
+  lui față de bară e a montării. Cu focusul în bară sau în meniuri, Escape îl iau titlurile și rândurile (submeniul se
+  închide singur). Garda „focusul într-un câmp sau dialog”, cerută la propunere, nu mai are cum să lucreze: un câmp care ia
+  focusul a închis deja meniul (b), iar proba o arată;
+- (d) un rând ales.
+
+Calea Pen sare peste taste cât un meniu al barei e deschis, după semnalul comun `[data-meniu-deschis]`, nu după ordinea
+ascultătoarelor; garda lui -12, după ținta tastei, rămâne pentru dialoguri și câmpuri. Rămân din -16: focusul pe titlu la
+deschiderea cu mausul și la trecerea pe alt titlu, focusul pe rândul de sub maus. Pornirea neschimbată (116,799 kB).
+
