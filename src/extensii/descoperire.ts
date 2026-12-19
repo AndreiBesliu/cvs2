@@ -39,9 +39,9 @@ export const EVENIMENT_PALETA = 'cncvs2-extensii';
  * a celei lipsă (`lipsa`).
  */
 export function usePaleta(lista: readonly ExtensieInstalata[], deschide: (x: ExtensieInstalata) => void,
-  imprimanta: { readonly cere: (x: ExtensieInstalata) => void; readonly lipsa: (id: string) => void }): void {
-  const acum = useRef({ lista, deschide, imprimanta });
-  acum.current = { lista, deschide, imprimanta };
+  imprimanta: { readonly cere: (x: ExtensieInstalata) => void; readonly lipsa: (id: string) => void }, fisier: () => void): void {
+  const acum = useRef({ lista, deschide, imprimanta, fisier });
+  acum.current = { lista, deschide, imprimanta, fisier };
   useEffect(() => {
     const cerut = (e: Event): void => {
       const d = (e as CustomEvent<CerereExtensiiPaleta | null>).detail;
@@ -52,6 +52,8 @@ export function usePaleta(lista: readonly ExtensieInstalata[], deschide: (x: Ext
         if (x) acum.current.imprimanta.cere(x);
         else acum.current.imprimanta.lipsa(d.deschide);
       } else if (x) acum.current.deschide(x);
+      else if (d.pagina === true && d.deschide !== undefined) acum.current.imprimanta.lipsa(d.deschide);
+      if (d.fisier === true) acum.current.fisier();
     };
     window.addEventListener(EVENIMENT_PALETA, cerut);
     return () => { window.removeEventListener(EVENIMENT_PALETA, cerut); };

@@ -180,4 +180,9 @@ test('paleta și gazda extensiilor vorbesc prin același eveniment (numele stă 
   assert.equal(/const EVENIMENT_EXTENSII = '([^']+)';/.exec(imprimanta)?.[1], dinPaleta);
   assert.match(imprimanta, /import type \{ CerereExtensiiPaleta \} from '\.\.\/ui\/Paleta\.tsx';/);
   assert.doesNotMatch(imprimanta, /from '\.\.\/extensii\//);
+  // Rândurile de meniu ale extensiilor (felia 28.2↑-7), din modulul editării: același nume, doar tipul cererii.
+  const actiuni = readFileSync(new URL('../../src/app/Editare.tsx', import.meta.url), 'utf8');
+  assert.equal(/const EVENIMENT_EXTENSII = '([^']+)';/.exec(actiuni)?.[1], dinPaleta);
+  assert.match(actiuni, /import type \{ CerereExtensiiPaleta \} from '\.\.\/ui\/Paleta\.tsx';/);
+  assert.doesNotMatch(actiuni, /from '\.\.\/extensii\//);
 });

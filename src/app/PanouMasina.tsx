@@ -36,6 +36,7 @@ import { ConfirmareMasina, type CerereConfirmare } from './ConfirmareMasina.tsx'
 import { contulPermite, useContTinut } from './dreptCont.ts';
 import { IndicatorLucrare } from './IndicatorLucrare.tsx';
 import { lucrarePornita, masinaPentruExtensii } from './lucrare.ts';
+import { ACTIUNI_MASINA, useActiuniModul } from './actiuniModule.ts';
 import { invelisMasina } from './masinaExtensii.ts';
 import { CardCod, ConfirmareDeblocare, cuTitlu, deblocareCuConfirmare, titluCod, useDictionarCoduri, type StareDictionar } from './PanouCod.tsx';
 import { ConectareWifi } from './ConectareWifi.tsx';
@@ -316,6 +317,38 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       : t(f.bariera.m6 ? 'masina.faza.bariera.scula' : 'masina.faza.bariera', { linie: f.bariera.linie + 1 })
     : f.faza === 'pierdut' ? t('masina.faza.pierdut', { motiv: textPierdut(f.motiv ?? '', dict, st) }) : t(`masina.faza.${f.faza}` as CheieSimpla);
   const inHold = r?.stare === 'Hold';
+  // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): ce fac butonul lor și când se pot rula; fiecare rulare
+  // arată întâi fereastra Mașina (din paletă sau din meniu, omul vede ce pornește).
+  useActiuniModul(ACTIUNI_MASINA, (id) => {
+    const arata = (f: () => void) => (): void => { onDeschide(); f(); };
+    const legata = (): true | 'motiv.masina-neconectata' => (conectat ? true : 'motiv.masina-neconectata');
+    switch (id) {
+      case 'masina.conecteaza-usb': return {
+        activa: () => (conectat ? 'motiv.masina-conectata' : serialDisponibil() ? true : 'masina.fara-serial'),
+        ruleaza: arata(() => { void conecteazaSerial(); }),
+      };
+      case 'masina.conecteaza-wifi': return {
+        activa: () => (conectat ? 'motiv.masina-conectata' : true),
+        ruleaza: arata(() => { setWifi(true); }),
+      };
+      case 'masina.porneste': return {
+        activa: () => (!conectat ? 'motiv.masina-neconectata' : !f.program ? 'motiv.masina-fara-program'
+          : !['pregatit', 'terminat', 'pierdut'].includes(f.faza) || f.inZbor.length > 0 ? 'motiv.masina-ocupata' : true),
+        ruleaza: arata(porneste),
+      };
+      case 'masina.pauza': return {
+        activa: () => (!conectat ? 'motiv.masina-neconectata' : f.faza === 'suspendat' || inHold ? 'motiv.masina-fara-pauza' : true),
+        ruleaza: arata(() => { s.eveniment({ tip: 'hold' }); }),
+      };
+      case 'masina.opreste': return { activa: legata, ruleaza: arata(() => { s.eveniment({ tip: 'opreste' }); }) };
+      // „Deschide programul în Mașina”: ultimul export, ca butonul „Ultimul export”, fără pornire.
+      case 'masina.deschide-program': return {
+        activa: () => (!exportAles ? 'motiv.fara-export-masina' : IN_FLUX.has(f.faza) ? 'motiv.masina-ocupata' : true),
+        ruleaza: arata(() => { if (exportAles) void incarca(exportAles.octeti, 'export', exportAles.nume, exportAles.sha256); }),
+      };
+      default: return undefined;
+    }
+  });
 
   return (
     // Escape închide doar ce e deschis aici (formularul WiFi, o confirmare): ascultat pe fereastră, nu pe pagină.

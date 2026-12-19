@@ -157,6 +157,51 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
   tot −0,2 kB. Tabelul din §2 estima 0 în pornire: intrările registrului și ale tastelor stau în pornire, ca la orice
   acțiune cu tastă; calculul lor e în bucata editării. Totalul 1 202,1 / 1 400.
 
+## Implementarea (28.2↑-2)
+
+- **Felia 28.2↑-2 s-a împărțit în două**, ca fiecare să rămână de mărimea unei felii: **28.2↑-2**, acțiunile modulului editării
+  (rândurile „Unelte”, „Aliniere”, „Oglindire”, „Înclinare…”, „Offset…”, „Boolean”, „Verifică vectorii…” din Vectori,
+  „Lipire” și „Grilă” din Vedere, „Simularea 3D” din Trasee); **28.2↑-7** (făcută înaintea lui 28.2↑-3, care are nevoie de toate acțiunile), celelalte rânduri „buton sau panou azi” de pe tabla
+  „Harta meniurilor” (Exportă vectori, Salvează ca rol, Animează, Ordinea tăierii, Conectează prin USB / WiFi, Deschide
+  programul în Mașina, Pornește, Pauză, Oprește, Instalează din fișier, Easy 3Draw; Biblioteca era deja în registru).
+- **Lista** (`src/app/actiuniEditare.ts`, în bucata editării): 33 de acțiuni: `unealta.<u>` pentru fiecare unealtă (13, și
+  Cuțitul, Arcul, Cotele, pe lângă cele 10 de pe tablă), `vectori.aliniaza-<fel>` (9), `vectori.oglindeste-*` (2),
+  `vectori.inclinare`, `vectori.offset`, `vectori.boolean-*` (3), `vectori.verifica`, `vedere.lipire`, `vedere.grila`,
+  `trasee.vedere-3d`. Etichetele sunt rânduri de meniu, scurte („Boolean: unește”), în mesajele editării.
+- **Purtarea** stă în modulul editării (`Editare.tsx`, după id, din starea de acum). La montare, modulul își pune acțiunile
+  în registrul documentului (carcasa i-l dă, `registru`), iar la demontare le scoate: carcasa le întreabă și le rulează pe
+  drumul de azi, fără nicio ramură nouă în pornire. Tasta (unde e) stă pe acțiune (câmpul opțional `tasta`), din aceleași
+  hărți ca butoanele, iar paleta o arată. Motivele noi: „Alege cel puțin două forme închise.” (booleanul merge pe oricâte forme, ADR 0186; adus la zi în 28.2↑-7), „Distribuirea cere cel puțin trei
+  forme alese.”. Paleta are trei grupuri noi: Unelte, Vectori, Trasee.
+- **Butoanele de azi trec prin ele** (uneltele, Cotele, alinierea, oglindirea și din bara traseului, înclinarea, offsetul,
+  booleanul, verificarea, Lipire, Grilă, vederea 3D): un refuz se spune lângă butoane, ca de la tastatură. Tastele
+  uneltelor, Shift+H / V și Shift+L rămân ale modulului (le-ar dubla tastatura carcasei).
+- **Ușile manualului** acestor butoane au acum id-urile acțiunilor (aceleași capitole, aceleași 135 de uși).
+- **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
+
+## Implementarea (28.2↑-7)
+
+- **Rândurile exportului și ale extensiilor** (`ACTIUNI_FISIERE`, `src/app/actiuniEditare.ts`): `export.vectori` („Exportă
+  vectori…”, fereastra exportului pe DXF), `export.ordine` („Ordinea tăierii…”, fereastra pe G-code: ordinea e lista ei),
+  `extensii.din-fisier` („Instalează din fișier…”) și `extensii.easy3draw` („Easy 3Draw”). Le pune tot modulul editării, ca
+  registrul de la pornire să nu crească; starea e acolo (forme pe foaie, pentru G-code și o operație), iar fereastra
+  exportului o deschide carcasa, în `executa`, pe ramura butonului „Exportă”. Extensiile trec prin evenimentul paletei:
+  gazda cere fișierul `.zip` (ca butonul din bibliotecă) ori deschide Easy 3Draw; neinstalat, îi arată pagina din bibliotecă.
+- **Rândurile modulelor aduse la cerere** (`src/app/actiuniModule.ts`): Mașina (`masina.conecteaza-usb`,
+  `masina.conecteaza-wifi`, `masina.porneste`, `masina.pauza`, `masina.opreste`, `masina.deschide-program`), „Salvează ca
+  rol…” (`taiere.salveaza-rol`) și „Animează” (`trasee.animeaza`), cu etichetele butoanelor lor. Cât e montat, modulul își
+  pune rândurile în registrul documentului (cârligul `useActiuniModul`; registrul îl dă modulul editării la montare, iar un
+  modul montat înaintea lui îl așteaptă) și le scoate la demontare. **Un rând al unui modul nemontat lipsește din paletă**
+  (Mașina, până la prima deschidere a ferestrei; rolul, fără o formă aleasă; animația, fără traseu): meniurile Clasicului
+  (28.2↑-3) îl arată oprit, cu motivul lor. O rulare a Mașinii arată întâi fereastra ei. „Deschide programul în Mașina” e
+  butonul „Ultimul export” al panoului (fără pornire), nu „Deschide în Mașina” al ferestrei exportului.
+- **Paleta:** grupul nou Mașina; „Salvează ca rol…” stă cu Traseele.
+- **Ușile manualului:** cele 12 rânduri au ușile lor (148), în capitolele exportului, Mașinii, rolurilor, traseului și
+  extensiilor.
+- **Pornirea:** 116,810 → 116,843 kB (afișat 116,8); cu ușa și cu Atelierul, 124,1, neschimbat. Cu rândurile în registrele
+  carcasei și cârligul în pornire, ar fi fost 116,9.
+- **Fără schemă nouă, nimic pe server; documentul și programul, neatinse.**
+
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:

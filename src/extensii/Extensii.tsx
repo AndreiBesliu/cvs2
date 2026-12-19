@@ -372,7 +372,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       deschideExtensia(x);
     },
     lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },
-  });
+  }, () => { setMeniu(null); fisier.current?.click(); });
   useZipLasat((f) => { setMeniu(null); setCerere({ fel: 'fisier', fisier: f }); });
   /**
    * „Actualizează la …” dintr-un clic, în meniu (ADR 0230 §D): versiunea nouă nu cere nimic în plus, deci fără fereastră.

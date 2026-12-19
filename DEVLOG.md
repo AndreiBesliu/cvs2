@@ -22771,3 +22771,78 @@ răspunsurile 2a și 3a.
 - **Mărimea:** pornirea 116,4 → 116,8 kB; cu ușa și cu Atelierul 124,0 / 125.
 - **Proba întâi:** `clipboard.test.ts` (5), `clipboard.spec.ts` (5); `import.spec.ts` știe primul rând nou al meniului.
 - **Otrăvurile:** `28.2-1.py`, 18 / 18 (L04 și T03 prinse după probe mai tari; P06 și T05, practic echivalente, scoase).
+
+## 2026-12-19 — Linia exportului: 28.9↑d-2, citirea setărilor pe loc sau deloc (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (19.12, ~11:00): owner-ul a ridicat pauza („Poti sa repornesti totul”); recenzia
+independentă a lui 28.9↑d (49858487503) a găsit `$$` pus în coadă fără raport sau pe un Idle neproaspăt (o alarmă ținea apoi
+`$X`-ul deblocării în spatele lui) și `error:N` la `$$` pus pe seama controlerului; „Fă-le ca 28.9↑d-2: proba întâi […]”.
+**Started:** 19.12, 11:05.
+
+- Probele întâi, în `test/unit/masina.citire.test.ts`, văzute căzând: pe codul vechi, după `$$` fără raport și o alarmă, `$X` nu
+  mai pleca.
+- `src/machine/flux.ts`: regula 7 a capului cozii scoasă în `pleacaInCap` și `pleacaAcum` (aceeași, folosită de coadă și de
+  sesiune). `src/machine/sesiune.ts`: citirea refuzată pe loc când n-ar pleca (jurnalul spune `faza`); `#S` e comanda `$$` la
+  locul unui `error:N`. `src/app/masinaExtensii.ts`: `ocupat` și fără raport, pe un Idle neproaspăt, cu o comandă în zbor.
+- Textul `ocupat` și manualul (ro, en); ADR 0295, fișa, nota liniei, registrul otrăvurilor; U05–U07 din `28.9d.py` mutate.
+
+**Completed:** 19.12, 11:19; otrăvurile 7 / 7 (D04 prinsă după o probă nouă; U01–U11 din `28.9d.py`, 11 / 11, din nou); porțile în CI.
+
+## 2026-12-19 — Felia 28.2↑-2: Clasicul, acțiunile editării în registru (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după ridicarea pauzei („Poti sa repornesti totul”, owner-ul, 19.12): „Pornește 28.2↑-2 (cele
+23 de butoane care lipsesc din registru), cu probele întâi și pornirea neschimbată”.
+**Started:** 19.12, 09:05.
+
+- **Împărțirea:** 28.2↑-2 (acțiunile modulului editării), apoi 28.2↑-7 (exportul vectorilor, rolul, animația, ordinea
+  tăierii, mașina, extensiile). Lista celor 23 de rânduri, de pe tabla „Harta meniurilor” a canvas-ului.
+- **Lista:** `src/app/actiuniEditare.ts`, 33 de acțiuni (uneltele, alinierea, oglindirea, înclinarea, offsetul, booleanul,
+  verificarea, Lipire, Grilă, vederea 3D), cu etichetele scurte și două motive noi, în mesajele editării.
+- **Purtarea și registrul:** în `Editare.tsx`, care își pune acțiunile în registrul documentului la montare (`App.tsx` îi dă
+  doar registrul: pornirea +13 octeți gzip); tasta stă pe acțiune, paleta o arată (grupurile Unelte, Vectori, Trasee).
+  Butoanele trec prin aceleași acțiuni.
+- **Manualul:** ușile acestor butoane au id-urile acțiunilor (aceleași 135).
+- **Proba întâi:** `actiuniEditare.test.ts` (3), `actiuniEditare.spec.ts` (4).
+- **Otrăvurile:** `28.2-2.py` (17).
+**Completed:** 19.12, 11:15 (`db45db0a`: rapidul și completul 50476683909 verzi; otrăvurile 17 / 17, B01 prinsă după proba nouă).
+
+## 2026-12-19 — Felia 28.2↑-7: Clasicul, restul rândurilor în registru (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-0 și -1 (`76e0076f`): „Adu `main` (`76e0076f`) și pornește 28.2↑-7
+(restul celor 23 de rânduri), cum ai propus; un commit raportat, cu porțile verzi, pornirea neschimbată.”
+**Started:** 19.12, 11:20.
+
+- **`main` adus** (`0baed17d`), fără ciocniri.
+- **Rândurile exportului și ale extensiilor** (`ACTIUNI_FISIERE`, în `actiuniEditare.ts`): „Exportă vectori…” (fereastra pe
+  DXF), „Ordinea tăierii…” (pe G-code), „Instalează din fișier…”, „Easy 3Draw” (neinstalat, pagina lui din bibliotecă).
+  Starea, în modulul editării; fereastra o deschide carcasa, în `executa`; extensiile, prin evenimentul paletei.
+- **Rândurile modulelor aduse la cerere** (`src/app/actiuniModule.ts`, cu cârligul `useActiuniModul`): Mașina (USB, WiFi,
+  Pornește, Pauză, Oprește, „Deschide programul în Mașina”), „Salvează ca rol…”, „Animează”. Modulul își pune rândurile în
+  registrul documentului cât e montat (registrul îl dă modulul editării); o rulare a Mașinii arată întâi fereastra ei.
+- **Paleta:** grupul Mașina; „Salvează ca rol…” stă cu Traseele.
+- **Pornirea:** 116,810 → 116,843 kB (afișat 116,8); cu ușa și cu Atelierul 124,1, neschimbat. Prima variantă (rândurile în
+  registrele carcasei, cârligul la pornire) dădea 116,9; mutate în modulul editării și în bucata modulelor.
+- **Manualul:** 12 uși noi (148), o frază despre rândurile exportului în ambele limbi.
+- **Proba întâi:** `actiuniModule.spec.ts` (6, căzute toate înaintea codului), `actiuniModule.test.ts` (3).
+- **Otrăvurile:** `28.2-7.py` 21 / 21 (F02, fără ancoră după un cast, adusă la zi și prinsă).
+- **Booleanul pe oricâte forme** (ADR 0186, venit din `main`): starea booleanului din 28.2↑-2 cerea exact două forme, deci
+  `boolean.spec.ts:94` (dreptunghiul minus două cercuri) a căzut în completul lui `bebe7b17`; acum cere cel puțin două
+  („Alege cel puțin două forme închise.”), ca butoanele.
+
+## 2026-12-19 — Linia 3D: toleranța zecimală a baghetei și marginea grilei (19.1↑m-5) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Prompt: „Ok, s-a resetat usage-ul. Poti sa repornesti totul”. Recenzia 50480956926 a lui 19.1↑m-4 a găsit
+toleranța 0,1 care nu lega platourile de 1,0 și 1,1 (înălțimile sunt float32) și conturul închis în centrul unei celule de
+pe marginea grilei, cu marja chiar PRAG.
+
+**Completed.** Marja baghetei cu jumătate de ulp float32, pragul conturului PRAG / 2 cu celulele din afară coborâte la cel
+mult 0, `DEPARTE` scos (ADR 0328, „Implementarea (19.1↑m-5)”). Probele întâi (3); otrăvurile `19.1m-5.py` 5 / 5, ancorele
+din `19.1m-4.py` și `19.1m-1.py` mutate.
+
+## 2026-12-19 — Linia 3D: mărunțișurile recenziei lui 19.1↑m-5 (19.1↑m-6) (Model: Claude Opus 5.5, cloud)
+
+**Started.** Recenzia 50491766823 a lui 19.1↑m-5: nimic important, trei mărunțișuri.
+
+**Completed.** Termenul marjei numit corect (1–2 ulp, în cod, în ADR și în fișă), proba poziției conturului strânsă (x ≈
+3,15), comentariul rămas fără cod mutat în câmpul intervalului. Conturul, neschimbat.
+

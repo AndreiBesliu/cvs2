@@ -41,4 +41,5 @@ export const roTraseu = {
   'animatie.tip.final': 'Finalul: retragerea și oprirea axului',
   'animatie.pozitie': 'X {x}  Y {y}  Z {z}',
   'animatie.scula': 'Freza T{numar}, Ø{d} mm',
+  'motiv.fara-animatie': 'Programul acesta nu are traseu de animat.',
 } as const satisfies DictionarRoPentru<typeof enTraseu>;

@@ -1,7 +1,7 @@
 # Lista de otrăvuri a feliei 28.9↑d („Citește setările de la mașină”, ADR 0295, alegerea 6a), 16.12.2026, aleasă de autor:
 # sesiunea citește doar `$$` și întoarce răspunsul (și refuzul, și pierderea); învelișul ferestrei Mașina judecă motivul și dă
 # Setărilor doar liniile `$N=…`; extensiile nu primesc citirea; Setările pun setările citite în Mașina mea și spun de ce nu se poate.
-# Se rulează cu `scripts/otravuri.py`, dintr-o clonă a ramurii, după commit.
+# Se rulează cu `scripts/otravuri.py`, dintr-o clonă a ramurii, după commit. U05–U07 mutate pe 19.12 pe `refuzCitire` din 28.9↑d-2.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
@@ -23,11 +23,11 @@ o('U03', SE, "      if (!asteapta && this.citiri.delete(id)) rezolva({ rezultat:
   'citirea refuzată (fără port, într-o lucrare) nu se încheie niciodată')
 o('U04', SE, "    if (cititor) { this.citiri.delete(a.id); cititor({ rezultat: a.rezultat, date: a.date }); }", "", 'citire',
   'răspunsul controlerului nu ajunge la cine a cerut citirea')
-o('U05', IN, "  if (st.alarma !== null || st.flux.raport?.stare === 'Alarm') return 'alarma';", "", 'citire',
+o('U05', IN, "  if (st.alarma !== null || f.raport?.stare === 'Alarm') return 'alarma';", "", 'citire',
   'citirea pornită și în alarmă (ar aștepta la nesfârșit un Idle)')
-o('U06', IN, "  if (lucrareInceputa(st.flux.faza) || inFlux(st.flux.faza)) return 'in-lucru';", "", 'citire',
+o('U06', IN, "  if (lucrareInceputa(f.faza) || inFlux(f.faza)) return 'in-lucru';", "", 'citire',
   'citirea cerută cât o lucrare e pornită')
-o('U07', IN, " || (st.flux.raport !== null && st.flux.raport.stare !== 'Idle')) return 'ocupat';", ") return 'ocupat';", 'citire',
+o('U07', IN, " || f.raport.stare !== 'Idle' || !f.proaspat) return 'ocupat';", " || !f.proaspat) return 'ocupat';", 'citire',
   'citirea cerută cât mașina se mișcă (Jog, Run, Hold…)')
 o('U08', IN, "        const linii = r.date.filter((d) => /^\\$\\d+=/.test(d));", "        const linii = [...r.date];", 'citire',
   'mesajele și alte linii ale controlerului intră în Mașina mea, lângă setări')

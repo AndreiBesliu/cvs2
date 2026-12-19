@@ -90,7 +90,7 @@ in the palette in Islands too.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, vedere.lipire, vedere.grila, editare.ghidaje
 
 - **Zoom**: the mouse wheel, around the cursor. **Zoom in** and **Zoom out** (in the command palette and
   the **+** and **−** buttons in the bottom right corner of the canvas; bigger in [Workshop](#atelier)) change the zoom by one step, around the
@@ -546,7 +546,7 @@ field.
 
 ## Transforming, mirroring, copying and offset
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, oglindeste.orizontal, oglindeste.vertical, editare.inclinare, document.copiaza-in-retea, editare.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, vectori.offset
 
 The **Transform** tool (`S`) shows the handles on the selection's box and transforms the shape exactly (arcs stay arcs while
 the scaling is proportional):
@@ -662,7 +662,7 @@ operation, chosen after Apply; the originals stay, and it is all a single undo s
 
 ## The boolean: unite, subtract, intersect
 %% capitol: boolean
-%% acopera: boolean.uneste, boolean.scade, boolean.intersecteaza
+%% acopera: vectori.boolean-uneste, vectori.boolean-scade, vectori.boolean-intersecteaza
 
 The Boolean section of the bar extension works on **two or more closed shapes** (at most 200), chosen in order: first one,
 then the others with Shift + click on the canvas. The result replaces the shapes that counted, in a single undo step, and stays
@@ -818,7 +818,7 @@ few nodes, the end of an open path), the reason shows at the bottom middle of th
 
 ## Alignment
 %% capitol: aliniere
-%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, aliniaza.stanga, aliniaza.centru-x, aliniaza.dreapta, aliniaza.sus, aliniaza.centru-y, aliniaza.jos, aliniaza.centru-foaie, aliniaza.distribuie-x, aliniaza.distribuie-y
+%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, vectori.aliniaza-stanga, vectori.aliniaza-centru-x, vectori.aliniaza-dreapta, vectori.aliniaza-sus, vectori.aliniaza-centru-y, vectori.aliniaza-jos, vectori.aliniaza-centru-foaie, vectori.aliniaza-distribuie-x, vectori.aliniaza-distribuie-y
 
 The **Align** section of the bar extension is always there; its button folds it to the left and opens it again. The
 buttons **align** the boxes of the chosen shapes:
@@ -1805,8 +1805,10 @@ The $$ settings don't have to be pasted by hand: with the machine connected in t
 from the machine** asks the controller for `$$` and puts the lines it gets (`$0=…`, `$110=…`) into their field, replacing what was
 there; under the button it says how many settings it put. It is only a read: the controller is sent nothing but `$$` (you see it in
 the Machine journal, with its answer), and nothing changes in its settings. Without the Machine window open, without a connection,
-with a job started, in alarm or while the machine isn't at rest (Idle), the button is disabled and says why; if the connection
-drops before the answer or the controller answers with an error, the field stays as it was.
+with a job started, in alarm, while the machine hasn't reported yet that it is standing still (Idle; also right after connecting,
+until its first report) or while it is answering another command, the button is disabled and says why; it turns on by itself when
+the machine is ready. The read leaves at once or not at all, so it never stands in front of **Unlock**. If the connection drops
+before the answer or the controller answers with an error, the field stays as it was.
 
 In **Drill bank** you describe the machine’s boring head, if it has one: the drills beside the spindle, each lowered by a
 piston. **Add a drill** puts a new one 32 mm after the last one (the pitch of furniture drill banks), Ø5 at 118°, with the
@@ -1922,7 +1924,7 @@ how many were open paths (only closed shapes become a circle or a rectangle). A 
 
 ## Checking vectors
 %% capitol: verificare
-%% acopera: editare.verificare, document.repara
+%% acopera: vectori.verifica, document.repara
 
 **Check vectors** (the button with the circled node, after boolean and ungrouping, in the bar extension) looks for what
 can spoil a cut, without changing anything in the project:
@@ -2102,7 +2104,7 @@ bit, with “(2)”).
 
 ## The cutting operations
 %% capitol: operatii
-%% acopera: document.aplica-operatii, document.rol
+%% acopera: document.aplica-operatii, document.rol, taiere.salveaza-rol
 
 Each shape has an operation: a **profile** (the cutter runs along the outline, in passes, down to the depth), a **pocket**
 (the cutter clears all the material inside a closed outline, down to the depth), on circles a **drilling** (a hole the
@@ -2471,7 +2473,7 @@ plus 0.5 mm, or a flange no thicker than the tabs. Without a step, resting on th
 
 ## The toolpath on the canvas
 %% capitol: traseu
-%% acopera: vedere.traseu, editare.traseu
+%% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
 **Show toolpath** (`T`, or the button in the bottom bar) computes the document's program and draws the cutter's path on the
 canvas: cuts in green, rapid moves in grey. Next to it the **job time** appears, estimated for the machine's settings (GRBL
@@ -2507,13 +2509,14 @@ drawing, it closes by itself.
 
 ## Exporting G-code
 %% capitol: export
-%% acopera: export.gcode, export.program
+%% acopera: export.gcode, export.program, export.vectori, export.ordine, masina.deschide-program
 
 **Export** (in the top bar; in the palette, **Export G-code / DXF / SVG / PDF / EPS / laser**) opens the export window, for the
 active sheet (with several [sheets](#foile), the window's title says which). At the top, next to the title, you choose what
 you export: **G-code**, for the machine, or the sheet's vectors, as **DXF**, **SVG**, **PDF** or **EPS**, or for the **Laser**
 ([vector export](#vectori)). The window opens on what you chose last; **Export G-code** from the palette, “Send to machine” and “Edit
-in Export G-code” open it on G-code. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
+in Export G-code” open it on G-code. From the palette, **Export vectors** opens it on vectors (on DXF), **Cut order** on G-code, with the list in cutting order, and **Open the program in Machine** takes the last
+export to the Machine window, without starting it. “Export” works with shapes on the sheet; a G-code program also needs an operation and a
 plan that includes it: without them, with G-code chosen, the window says why, and vectors still work; when the reason is the plan,
 **Subscription…** opens the subscription panel. With G-code, the window
 has three parts:
@@ -3031,7 +3034,7 @@ shape made of curves and lines can come out as several entities, so the number c
 
 ## The machine
 %% capitol: masina
-%% acopera: vedere.masina
+%% acopera: vedere.masina, masina.conecteaza-usb, masina.conecteaza-wifi, masina.porneste, masina.pauza, masina.opreste
 
 The **Machine** tab in the application menu opens the machine window, full screen, under the menu: it sends the program to
 the machine over the USB cable or over WiFi and shows its state. On a wide screen it has three columns: the machine (the
@@ -3350,7 +3353,7 @@ printer works alongside the CNC, so the Machine window stays the CNC’s. `F1` o
 
 ## The 3D view
 %% capitol: vedere-3d
-%% acopera: editare.3d
+%% acopera: trasee.vedere-3d
 
 The **3D** button in the bar extension puts the **3D view** of the cut sheet in place of the canvas. On opening, the current
 document's program is simulated over the whole sheet (without exporting), at 0.25 mm; on a large sheet the drawing is in
@@ -3599,7 +3602,7 @@ reports) and why.
 
 ## Extensions
 %% capitol: extensii
-%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca
+%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca, extensii.din-fisier, extensii.easy3draw
 
 An extension adds a window of its own to the app, for example Easy 3Draw. It isn’t part of the app: you install
 it, and the app’s interface stays the same.

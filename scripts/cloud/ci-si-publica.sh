@@ -20,7 +20,7 @@ ADRESA=https://cncvectorstudio-test.web.app/
 
 # Cea mai nouă rulare a unui workflow care se potrivește filtrului jq: „<id> <stare> <concluzie>” sau nimic.
 rulare() {
-  gh run list --workflow "$1" --limit 30 --json databaseId,headSha,event,status,conclusion,displayTitle \
+  gh run list --workflow "$1" --limit 30 --json databaseId,headSha,headBranch,event,status,conclusion,displayTitle \
     --jq "[.[] | select($2)] | .[0] // empty | \"\(.databaseId) \(.status) \(.conclusion)\"" 2>/dev/null
 }
 # Așteaptă o rulare (workflow, filtru): 0 verde, 1 altfel terminată, 2 nu apare, 3 încă rulează la limită.
@@ -45,12 +45,15 @@ adresa() { curl -fsS "$ADRESA" 2>/dev/null | grep -o 'cncvs2-versiune" content="
 
 [ "$(adresa)" = "${SHA:0:12}" ] && { echo "pe adresa de test e deja ${SHA:0:12}"; exit 0; }
 
-# 1. Rapidul, pornit de push (lipsește doar când push-ul a avut numai .md: îl judecă atunci publica.yml, pe strămoș).
-if [ -z "$(rulare rapid.yml ".headSha == \"$SHA\" and .event == \"push\"")" ] && \
+# 1. Rapidul, pornit de push pe main (lipsește doar când push-ul a avut numai .md: îl judecă atunci publica.yml, pe
+# strămoș). Doar rularea de pe main: același sha împins și pe o ramură de unire sau a unei linii are rapidul lui, pe care
+# grupul de concurență al acelei ramuri îl poate anula, iar un rapid anulat acolo nu spune nimic despre main.
+FR=".headSha == \"$SHA\" and .event == \"push\" and .headBranch == \"main\""
+if [ -z "$(rulare rapid.yml "$FR")" ] && \
    [ -z "$(git diff --name-only "$SHA~1" "$SHA" | grep -vE '\.md$')" ]; then
   echo "rapid.yml: commit doar cu .md, fără rulare (publica.yml cere strămoșul verde)"; SR=0
 else
-  asteapta rapid.yml ".headSha == \"$SHA\" and .event == \"push\""; SR=$?
+  asteapta rapid.yml "$FR"; SR=$?
 fi
 [ $SR -eq 1 ] && { echo "rapidul nu e verde: nu public"; exit 1; }
 [ $SR -eq 2 ] && exit 1

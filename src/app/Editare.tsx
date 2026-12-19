@@ -40,7 +40,10 @@ import { ancoraPanou } from './ancoraPanou.ts';
 import { motivCopiereRetea, motivDesen } from '../ui/actiuniDocumentCalcul.ts';
 import type { FormaNoua } from '../ui/actiuniDocument.ts';
 import { laCerereaListei } from '../ui/coteVedere.ts';
-import type { RezultatActiune } from '../ui/actiuni.ts';
+import type { Actiune, Registru, RezultatActiune } from '../ui/actiuni.ts';
+import type { CerereExtensiiPaleta } from '../ui/Paleta.tsx';
+import { ACTIUNI_EDITARE, ACTIUNI_FISIERE, idAliniere, idUnealta } from './actiuniEditare.ts';
+import { registruModulelor } from './actiuniModule.ts';
 import { copiiRetea, punctulCopiei, type Retea } from '../model/retea.ts';
 import { copiiPeCurba, parcurgere, pozitiePeCurba } from '../model/curba.ts';
 import { distantaLaContur } from '../geom/distanta.ts';
@@ -48,7 +51,7 @@ import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
-import { elementeFoaie, elementeInstanta, idLume, matriceInstanta } from '../model/lume.ts';
+import { elementeFoaie, elementeInstanta, idLume, matriceInstanta, taieturiFoaie } from '../model/lume.ts';
 import type { CerereBagheta } from './ModBagheta.tsx';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
 import { useSetariPanza } from './setariPanza.ts';
@@ -303,7 +306,7 @@ function usaDeAcum(unealta: Unealta, vedere3d: boolean, activ: boolean, acoperit
   if (document.querySelector('[aria-labelledby="setari-titlu"]')) return 'vedere.setari';
   if (document.querySelector('[aria-labelledby="proiecte-titlu"]')) return 'vedere.proiecte';
   if (!activ) return acoperita;
-  if (vedere3d) return 'editare.3d';
+  if (vedere3d) return 'trasee.vedere-3d';
   return `unealta.${unealta}`;
 }
 /** Raza cercului pus cu un clic, fără tragere (ADR 0052), până o schimbă omul. */
@@ -386,6 +389,12 @@ export type ProprietatiEditare = {
    */
   readonly onRefuz: (f: ((id: string, motiv: CheieSimpla) => void) | null) => void;
   /**
+   * Registrul documentului (ADR 0254 §2, felia 28.2↑-2): la montare, modulul își pune în el acțiunile (uneltele, alinierea,
+   * oglindirea, înclinarea, offsetul, booleanul, verificarea, Lipire, Grilă, vederea 3D), ca paleta, meniurile și carcasa
+   * să le ruleze prin aceeași ușă, fără ramuri noi în pornire; la demontare le scoate.
+   */
+  readonly registru?: Registru<ContextDocument>;
+  /**
    * Zona „mesaj” (felia 28.1↑h, ADR 0250): acțiunea care a scris documentul de acum (cea ținută minte de aplicație pentru lista
    * versiunilor, ADR 0370 §5) și numele unei acțiuni, în limba de acum.
    */
@@ -418,6 +427,19 @@ export type ProprietatiEditare = {
   /** Ușa ferestrei care acoperă Proiectarea, pentru F1 (implicit, Mașina; fereastra unei extensii, ADR 0160 §A). */
   readonly usaAcoperita?: string;
 };
+
+// Evenimentul paletei, același din `src/ui/Paleta.tsx` și `src/extensii/descoperire.ts` (o probă îi ține egali): gazda
+// extensiilor (adusă la cerere) cere fișierul sau deschide extensia (felia 28.2↑-7).
+const EVENIMENT_EXTENSII = 'cncvs2-extensii';
+function cereGazdeiExtensiilor(d: CerereExtensiiPaleta): void {
+  window.dispatchEvent(new CustomEvent(EVENIMENT_EXTENSII, { detail: d }));
+}
+
+/** Tasta unei acțiuni a editării, din aceleași hărți ca butoanele; null pentru una fără tastă. */
+function tastaEditare(id: string): string | null {
+  if (id.startsWith('unealta.')) return TASTA_UNELTEI[id.slice('unealta.'.length) as Unealta] ?? null;
+  return id === 'vectori.oglindeste-orizontal' ? 'Shift+H' : id === 'vectori.oglindeste-vertical' ? 'Shift+V' : id === 'vedere.lipire' ? 'Shift+L' : null;
+}
 
 export function Editare(p: ProprietatiEditare): ReactElement | null {
   const virgula = useLimba() === 'ro';
@@ -1132,6 +1154,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       if (id === 'document.grupeaza' && motiv === 'motiv.grupare-intrebare') setIntrebareGrupare(true);
       else if (id === 'document.grupeaza') spuneRefuz(t(motiv));
       else if (id === 'document.degrupeaza') spuneRefuz(t(motiv));
+      else if (ACTIUNI_EDITARE.some((a) => a.id === id)) spuneRefuz(t(motiv));
     });
     return () => { onRefuz(null); };
   }, [onRefuz]);
@@ -1624,6 +1647,91 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     scrieLocal(CHEIE_GRILA, `${g.pornita ? '' : '-'}${g.pas}`);
   };
 
+  // Acțiunile editării (ADR 0254 §2, felia 28.2↑-2): purtarea fiecăreia, după id, din starea de acum a modulului. Registrul
+  // se face o dată și citește mereu purtarea ultimei randări; butoanele, paleta, tastatura și meniurile trec prin el.
+  /** Ce cere fereastra exportului (ca registrul carcasei): forme pe foaie; pe G-code, și o operație (o tăietură sau o finisare). */
+  const deExportat = (program: boolean): CheieSimpla | null => {
+    const foaia = docFoaie;
+    if (elementeFoaie(foaia, 0).length === 0) return 'motiv.nimic-de-exportat';
+    if (!program || taieturiFoaie(foaia, 0).length > 0) return null;
+    const piese = new Map(foaia.piese.map((x) => [x.id, x]));
+    const finisare = (foaia.foi[0]?.instante ?? []).some((i) => piese.get(i.piesa)?.operatii.some((o) => o.tip === 'finisare' || o.tip === 'degrosare') === true);
+    return finisare ? null : 'motiv.nicio-operatie';
+  };
+  const purtare = (id: string): { readonly activa: () => true | CheieSimpla; readonly ruleaza: () => void } | null => {
+    if (id.startsWith('unealta.')) {
+      const u = id.slice('unealta.'.length) as Unealta;
+      return {
+        activa: () => (p.doarCitire && u !== 'selectie' ? 'motiv.doar-citire' : true),
+        ruleaza: () => { if (u === 'cote') pornesteCote('d'); else setUnealta(u); setVedere3d(false); },
+      };
+    }
+    if (id.startsWith('vectori.aliniaza-')) {
+      const fel = id.slice('vectori.aliniaza-'.length) as FelAliniere;
+      return {
+        activa: () => (p.doarCitire ? 'motiv.doar-citire' : selectie.length === 0 ? 'motiv.nicio-selectie'
+          : selectie.length < minimAliniere(fel) ? 'motiv.aliniere-trei' : true),
+        ruleaza: () => { aliniere(fel); },
+      };
+    }
+    const oglinda = (d: 'orizontal' | 'vertical') => ({
+      activa: (): true | CheieSimpla => (p.doarCitire ? 'motiv.doar-citire' : selectie.length === 0 || !cutie ? 'motiv.nicio-selectie' : true),
+      ruleaza: () => { oglindeste(d); },
+    });
+    const boolean = (op: 'reuniune' | 'diferenta' | 'intersectie') => ({
+      activa: (): true | CheieSimpla => (p.doarCitire ? 'motiv.doar-citire' : selectie.length < 2 ? 'motiv.boolean-doua' : true),
+      ruleaza: () => { void booleanul(op); },
+    });
+    const mereu = (f: () => void) => ({ activa: (): true => true, ruleaza: f });
+    switch (id) {
+      case 'vectori.oglindeste-orizontal': return oglinda('orizontal');
+      case 'vectori.oglindeste-vertical': return oglinda('vertical');
+      case 'vectori.inclinare': return mereu(() => { setPanou(panou === 'inclinare' ? null : 'inclinare'); setArceInCurbe(false); });
+      case 'vectori.offset': return mereu(() => { setPanou(panou === 'offset' ? null : 'offset'); });
+      case 'vectori.boolean-uneste': return boolean('reuniune');
+      case 'vectori.boolean-scade': return boolean('diferenta');
+      case 'vectori.boolean-intersecteaza': return boolean('intersectie');
+      case 'vectori.verifica': return mereu(() => { setPanou(panou === 'verificare' ? null : 'verificare'); });
+      case 'vedere.lipire': return mereu(comutaLipire);
+      case 'vedere.grila': return mereu(() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); });
+      case 'trasee.vedere-3d': return mereu(() => { setVedere3d(!vedere3d); });
+      // Rândurile exportului și ale extensiilor (felia 28.2↑-7): aici doar starea; fereastra exportului o deschide carcasa,
+      // în `executa`, ca pe butonul „Exportă”.
+      case 'export.vectori': return { activa: () => deExportat(false) ?? true, ruleaza: () => undefined };
+      case 'export.ordine': return { activa: () => deExportat(true) ?? true, ruleaza: () => undefined };
+      case 'extensii.din-fisier': return mereu(() => { cereGazdeiExtensiilor({ fisier: true }); });
+      case 'extensii.easy3draw': return mereu(() => { cereGazdeiExtensiilor({ deschide: 'trenulet', pagina: true }); });
+      default: return null;
+    }
+  };
+  const purtareRef = useRef(purtare);
+  purtareRef.current = purtare;
+  /** O acțiune a editării, din butonul ei: prin registru; un refuz se spune lângă butoane, ca de la tastatură. */
+  const din = (id: string): void => {
+    const r = ruleaza(id, {});
+    if (!r.ok) spuneRefuz(t(r.motiv));
+  };
+  const { registru } = p;
+  useEffect(() => {
+    if (!registru) return undefined;
+    // Acțiunile citesc mereu purtarea ultimei randări (`purtareRef`); registrul e al carcasei, deci un Map al ei.
+    const m = registru.actiuni as Map<string, Actiune<ContextDocument>>;
+    // Modulele aduse la cerere (Mașina, rolurile, animația) își pun rândurile tot aici (felia 28.2↑-7).
+    registruModulelor(registru as unknown as Registru<never>);
+    for (const d of [...ACTIUNI_EDITARE, ...ACTIUNI_FISIERE]) {
+      const tasta = tastaEditare(d.id);
+      m.set(d.id, {
+        id: d.id,
+        eticheta: d.eticheta,
+        capabilitate: d.capabilitate ?? 'desen',
+        activa: () => purtareRef.current(d.id)?.activa() ?? 'motiv.actiune-necunoscuta',
+        ruleaza: () => { purtareRef.current(d.id)?.ruleaza(); },
+        ...(tasta === null ? {} : { tasta }),
+      });
+    }
+    return () => { for (const d of [...ACTIUNI_EDITARE, ...ACTIUNI_FISIERE]) m.delete(d.id); };
+  }, [registru]);
+
   return (
     <div className="editare" ref={radacina}>
       {bagheta && p.activ !== false && (
@@ -1683,7 +1791,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             onClick={rotesteDinTraseu}>{t('editare.traseu.roteste')}</button>
           {(['orizontal', 'vertical'] as const).map((d) => (
             <button key={d} type="button" data-traseu={`oglindeste-${d}`} title={`${t(`editare.oglindeste.${d}`)}. ${t('editare.traseu.sens')}`}
-              aria-label={t(`editare.oglindeste.${d}`)} disabled={p.doarCitire || !cutie} onClick={() => { oglindeste(d); }}>
+              aria-label={t(`editare.oglindeste.${d}`)} disabled={p.doarCitire || !cutie} onClick={() => { din(`vectori.oglindeste-${d}`); }}>
               <IconaOglinda directie={d} />
             </button>
           ))}
@@ -1974,7 +2082,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               const titlu = `${t(`editare.aliniaza.${fel}`)}${sufix}`;
               return (
                 <button key={fel} type="button" className="aliniaza" disabled={!destule} title={titlu} aria-label={titlu} data-aliniaza={fel}
-                  onClick={() => { aliniere(fel); }}>
+                  onClick={() => { din(idAliniere(fel)); }}>
                   <Icona fel={fel} />
                 </button>
               );
@@ -1986,12 +2094,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.oglindire')} data-testid="extensie-oglindire">
             {(['orizontal', 'vertical'] as const).map((d) => (
               <button key={d} type="button" className="aliniaza" disabled={!poateOglindi} title={t(`editare.oglindeste.${d}`)}
-                aria-label={t(`editare.oglindeste.${d}`)} data-oglindeste={d} onClick={() => { oglindeste(d); }}>
+                aria-label={t(`editare.oglindeste.${d}`)} data-oglindeste={d} onClick={() => { din(`vectori.oglindeste-${d}`); }}>
                 <IconaOglinda directie={d} />
               </button>
             ))}
             <button type="button" className="aliniaza" aria-expanded={panouInclinare} aria-controls="panou-inclinare" title={t('editare.inclinare')}
-              aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { setPanou(panouInclinare ? null : 'inclinare'); setArceInCurbe(false); }}>
+              aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { din('vectori.inclinare'); }}>
               <IconaInclinare />
             </button>
             {panouInclinare ? (
@@ -2030,7 +2138,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const offsetSectiune = (
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.offset.sectiune')} data-testid="extensie-offset">
             <button type="button" className="aliniaza" aria-expanded={panouOffset} aria-controls="panou-offset" title={t('editare.offset')} aria-label={t('editare.offset')}
-              data-editare="offset" onClick={() => { setPanou(panouOffset ? null : 'offset'); }}>
+              data-editare="offset" onClick={() => { din('vectori.offset'); }}>
               <IconaOffset />
             </button>
             {panouOffset ? (
@@ -2045,15 +2153,15 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const booleanSectiune = (
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.boolean')} data-testid="extensie-boolean">
             <button type="button" className="aliniaza" disabled={!douaAlese} title={t('editare.boolean.uneste')} aria-label={t('editare.boolean.uneste')}
-              data-editare="boolean-uneste" onClick={() => { void booleanul('reuniune'); }}>
+              data-editare="boolean-uneste" onClick={() => { din('vectori.boolean-uneste'); }}>
               <IconaBoolean fel="uneste" />
             </button>
             <button type="button" className="aliniaza" disabled={!douaAlese} title={t('editare.boolean.scade')} aria-label={t('editare.boolean.scade')}
-              data-editare="boolean-scade" onClick={() => { void booleanul('diferenta'); }}>
+              data-editare="boolean-scade" onClick={() => { din('vectori.boolean-scade'); }}>
               <IconaBoolean fel="scade" />
             </button>
             <button type="button" className="aliniaza" disabled={!douaAlese} title={t('editare.boolean.intersecteaza')} aria-label={t('editare.boolean.intersecteaza')}
-              data-editare="boolean-intersecteaza" onClick={() => { void booleanul('intersectie'); }}>
+              data-editare="boolean-intersecteaza" onClick={() => { din('vectori.boolean-intersecteaza'); }}>
               <IconaBoolean fel="intersecteaza" />
             </button>
             <button type="button" className="aliniaza" disabled={!caleDeschisa || p.doarCitire} title={t('editare.legare')} aria-label={t('actiune.leaga-caile')}
@@ -2106,7 +2214,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const coteSectiune = (
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={numeScurt(titluCote)} data-testid="extensie-cote">
             <button type="button" className="aliniaza unealta" aria-pressed={unealta === 'cote'} title={titluCote} aria-label={titluCote} data-unealta="cote"
-              disabled={p.doarCitire} onClick={() => { pornesteCote('d'); setVedere3d(false); }}>
+              disabled={p.doarCitire} onClick={() => { din('unealta.cote'); }}>
               <IconaUnealta u="cote" />
               <span className="tasta-unealta" aria-hidden="true">{TASTA_UNELTEI.cote}</span>
             </button>
@@ -2141,7 +2249,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const verificareSectiune = (
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.verificare.sectiune')} data-testid="extensie-verificare">
             <button type="button" className="aliniaza" aria-expanded={panouVerificare} aria-controls="panou-verificare" title={t('editare.verificare')}
-              aria-label={t('editare.verificare')} data-editare="verificare" onClick={() => { setPanou(panouVerificare ? null : 'verificare'); }}>
+              aria-label={t('editare.verificare')} data-editare="verificare" onClick={() => { din('vectori.verifica'); }}>
               <IconaVerificare />
             </button>
             {panouVerificare ? (
@@ -2163,7 +2271,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const vedereSectiune = (
           <span className="sectiune-extensie" role="toolbar" aria-label={t('editare.3d')} data-testid="extensie-vedere">
             <button type="button" className="aliniaza vedere-3d-buton" aria-pressed={vedere3d} title={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')}
-              aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { setVedere3d(!vedere3d); }}>
+              aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { din('trasee.vedere-3d'); }}>
               3D
             </button>
           </span>
@@ -2235,12 +2343,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         const ajutoare = (
           <>
             <button type="button" className="aliniaza" aria-pressed={lipire} title={t('editare.lipire-sfat')} aria-label={t('editare.lipire')} data-editare="lipire"
-              onClick={comutaLipire}>
+              onClick={() => { din('vedere.lipire'); }}>
               <IconaUnealta u="lipire" />
               {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.lipire')}</span> : null}
             </button>
             <button type="button" className="aliniaza" aria-pressed={grila.pornita} title={t('editare.grila')} aria-label={t('editare.grila')} data-editare="grila"
-              onClick={() => { schimbaGrila({ ...grila, pornita: !grila.pornita }); }}>
+              onClick={() => { din('vedere.grila'); }}>
               <IconaUnealta u="grila" />
               {locAjutoare ? <span className="nume-ajutor" aria-hidden="true">{t('editare.grila')}</span> : null}
             </button>
@@ -2270,7 +2378,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               const titlu = t(`editare.unealta.${u}`);
               return (
                 <button key={u} type="button" className="unealta aliniaza" aria-pressed={unealta === u} title={titlu} aria-label={titlu} data-unealta={u}
-                  disabled={p.doarCitire && u !== 'selectie'} onClick={() => { setUnealta(u); setVedere3d(false); }}>
+                  disabled={p.doarCitire && u !== 'selectie'} onClick={() => { din(idUnealta(u)); }}>
                   <IconaUnealta u={u} />
                   <span className="nume-unealta" aria-hidden="true">{numeScurt(titlu)}</span>
                   <span className="tasta-unealta" aria-hidden="true">{TASTA_UNELTEI[u]}</span>

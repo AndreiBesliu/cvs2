@@ -4,6 +4,10 @@
  * (emulatorul GRBL 1.1h), fără port, într-o lucrare, cu portul închis înaintea răspunsului. Învelișul ferestrei Mașina judecă
  * întâi dacă se poate citi (legată, fără lucrare, fără alarmă, oprită) și dă Setărilor doar liniile de setări; extensiile nu-l
  * primesc (serviciul `masina` nu știe de el).
+ *
+ * 28.9↑d-2 (recenzia lui 28.9↑d): o citire pleacă pe loc sau deloc. În coadă ar aștepta un Idle proaspăt, iar o alarmă venită
+ * între timp (GRBL cu homing pornește în Alarm; pe USB, deschiderea portului îl repornește) ar ține în spatele ei `$X`-ul
+ * deblocării. Fără raport încă sau pe un Idle care nu mai e proaspăt, citirea e refuzată; un `error:N` la `$$` e al comenzii.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +16,7 @@ import { EmulatorGrbl } from '../../src/machine/emulator.ts';
 import { fluxNou, type Faza, type StareFlux } from '../../src/machine/flux.ts';
 import { incarcaProgram } from '../../src/machine/program.ts';
 import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
-import { SesiuneMasina, type CodControler, type RezultatComanda, type StareSesiune } from '../../src/machine/sesiune.ts';
+import { SesiuneMasina, type CodControler, type RezultatComanda, type StareSesiune, type Transport } from '../../src/machine/sesiune.ts';
 import { invelisMasina, refuzCitire, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
 import { servesteMasina } from '../../src/extensii/masina.ts';
 import { CeasFals, octeti, primitiFaraTimpReal, programDeLinii } from './ajutor-sender.ts';
@@ -33,13 +37,19 @@ async function cuCeas<T>(ceas: CeasFals, p: Promise<T>, pasMs = 50, pasi = 200):
   return rez as T;
 }
 
+/** Până vine un raport Idle după ultimul răspuns: abia atunci pleacă o citire (regula 7, 28.9↑d-2). */
+async function idleProaspat(s: SesiuneMasina, ceas: CeasFals): Promise<void> {
+  const gata = (): boolean => s.stare().flux.raport?.stare === 'Idle' && s.stare().flux.proaspat && s.stare().wcsActiv !== null;
+  for (let k = 0; k < 20 && !gata(); k++) await ceas.avanseaza(100);
+  assert.ok(gata(), 'niciun Idle proaspăt');
+}
+
 async function simulataIdle(): Promise<{ s: SesiuneMasina; ceas: CeasFals; sim: ReturnType<typeof deschideSimulata> }> {
   const ceas = new CeasFals();
   const s = new SesiuneMasina(ceas);
   const sim = deschideSimulata({ ceas, viteza: () => 100 });
   await s.conecteaza(sim);
-  for (let k = 0; k < 20 && (s.stare().flux.raport?.stare !== 'Idle' || s.stare().wcsActiv === null); k++) await ceas.avanseaza(100);
-  assert.equal(s.stare().flux.raport?.stare, 'Idle');
+  await idleProaspat(s, ceas);
   return { s, ceas, sim };
 }
 
@@ -57,7 +67,8 @@ test('sesiunea citește $$ de la mașina simulată: liniile $N=… și ok; contr
   const i = jurnal.findIndex((l) => l.fel === 'trimis' && l.text === '$$');
   assert.ok(i >= 0, 'citirea nu e în jurnal');
   assert.deepEqual(jurnal.slice(i + 1).filter((l) => l.fel === 'raspuns').map((l) => l.text), [...fabrica, 'ok']);
-  // O a doua citire dă aceleași setări: prima n-a schimbat nimic în controler.
+  // O a doua citire dă aceleași setări: prima n-a schimbat nimic în controler. Pleacă după un Idle venit după `ok`-ul primeia.
+  await idleProaspat(s, ceas);
   const r2 = await cuCeas(ceas, s.citesteSetari());
   assert.deepEqual(r2.date.filter((l) => /^\$\d+=/.test(l)), fabrica);
   assert.equal(primitiFaraTimpReal(sim.emulator), '$G\n$$\n$$\n');
@@ -97,6 +108,92 @@ test('portul se închide înainte de răspuns: citirea se încheie cu pierdut, n
   assert.deepEqual(rez, { rezultat: 'pierdut', date: [] });
 });
 
+/* ── O citire pleacă pe loc sau deloc (28.9↑d-2) ─────────────────────────────────────────────────────────────────────── */
+
+/** Un port în care proba scrie ce spune controlerul și citește ce i-a plecat. */
+function transportFals() {
+  let primit: ((o: Uint8Array) => void) | null = null;
+  const scrise: string[] = [];
+  const t: Transport = {
+    fel: 'serial',
+    scrie: (o) => { scrise.push(String.fromCharCode(...o)); return Promise.resolve(); },
+    porneste: (p) => { primit = p; },
+    inchide: () => Promise.resolve(),
+  };
+  return { t, trimise: () => scrise.join('').replace(/[?\x18\x80-\xff!~]/g, ''), spune: (l: string) => { primit?.(octeti(`${l}\r\n`)); } };
+}
+
+const IDLE = '<Idle|MPos:0.000,0.000,0.000|FS:0,0>';
+const ALARM = '<Alarm|MPos:0.000,0.000,0.000|FS:0,0>';
+
+/** O rundă de microtaskuri: scrierile sesiunii pe port sunt înlănțuite pe promisiuni. */
+async function clipa(): Promise<void> { for (let k = 0; k < 10; k++) await Promise.resolve(); }
+
+/** Promisiunea, fără s-o aștepte: ce a întors după o clipă, sau null (încă așteaptă). */
+async function dupaOClipa<T>(p: Promise<T>): Promise<T | null> {
+  let rez: T | null = null;
+  void p.then((x) => { rez = x; });
+  await clipa();
+  return rez;
+}
+
+test('fără niciun raport încă, citirea se refuză pe loc: o alarmă venită apoi nu ține în coadă $X-ul deblocării', async () => {
+  const s = new SesiuneMasina(new CeasFals());
+  const f = transportFals();
+  await s.conecteaza(f.t);
+  assert.equal(s.stare().flux.raport, null);
+  const citire = dupaOClipa(s.citesteSetari());
+  // GRBL cu homing pornește în Alarm. Deblochează trimite `$X`: pleacă, nu stă în spatele citirii.
+  f.spune(ALARM);
+  f.spune("[MSG:'$H'|'$X' to unlock]");
+  s.eveniment({ tip: 'manual', id: 'om-1', text: '$X' });
+  await clipa();
+  assert.equal(f.trimise(), '$X\n');
+  assert.deepEqual(s.stare().flux.coada, []);
+  // Citirea s-a încheiat pe loc, refuzată, cu refuzul în jurnal; controlerului nu i-a plecat `$$`.
+  assert.deepEqual(await citire, { rezultat: 'pierdut', date: [] });
+  assert.ok(s.stare().jurnal.some((l) => l.fel === 'refuz' && l.text === '$$' && l.cod === 'faza'), 'refuzul nu e în jurnal');
+  await s.deconecteaza();
+});
+
+test('pe un Idle care nu mai e proaspăt (o comandă a răspuns după el), citirea se refuză; $X pleacă după o alarmă', async () => {
+  const s = new SesiuneMasina(new CeasFals());
+  const f = transportFals();
+  await s.conecteaza(f.t);
+  f.spune(IDLE);
+  f.spune('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]');
+  f.spune('ok');
+  // Idle-ul de dinainte de `ok` nu mai spune nimic: fluxul ar ține citirea până la un raport nou.
+  assert.equal(s.stare().flux.raport?.stare, 'Idle');
+  assert.equal(s.stare().flux.proaspat, false);
+  const citire = dupaOClipa(s.citesteSetari());
+  f.spune(ALARM);
+  s.eveniment({ tip: 'manual', id: 'om-1', text: '$X' });
+  await clipa();
+  assert.equal(f.trimise(), '$G\n$X\n');
+  assert.deepEqual(s.stare().flux.coada, []);
+  assert.deepEqual(await citire, { rezultat: 'pierdut', date: [] });
+  await s.deconecteaza();
+});
+
+test('pe un Idle proaspăt, citirea pleacă pe loc; un error:N la $$ e al comenzii $$, nu al controlerului', async () => {
+  const s = new SesiuneMasina(new CeasFals());
+  const f = transportFals();
+  await s.conecteaza(f.t);
+  f.spune(IDLE);
+  f.spune('ok');
+  f.spune(IDLE);
+  const p = s.citesteSetari();
+  await clipa();
+  assert.equal(f.trimise(), '$G\n$$\n');
+  assert.deepEqual(s.stare().flux.coada, []);
+  f.spune('$0=10');
+  f.spune('error:3');
+  assert.deepEqual(await dupaOClipa(p), { rezultat: 3, date: ['$0=10'] });
+  assert.deepEqual(s.stare().cod?.la, { tip: 'comanda', text: '$$' });
+  await s.deconecteaza();
+});
+
 /* ── Învelișul ferestrei Mașina ─────────────────────────────────────────────────────────────────────────────────────── */
 
 const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: { cadru: 'masina', valori: [0, 0, 0] }, wco: null, buffer: null, avans: null, turatie: null, override: null });
@@ -104,14 +201,18 @@ const alarma = (cod: number): CodControler => ({ nr: 1, fel: 'alarma', cod, la: 
 
 function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {
   return {
-    conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), raport: raport('Idle'), ...flux }, jurnal: [], eroare: null,
+    conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), raport: raport('Idle'), proaspat: true, ...flux }, jurnal: [], eroare: null,
     wcsActiv: 'G54', procedura: null, familie: null, cod: null, alarma: null, repornire: false, ...alte,
   };
 }
 
-test('refuzCitire: legată și oprită (Idle sau fără raport încă) se poate; altfel motivul', () => {
+test('refuzCitire: legată și pe un Idle proaspăt, fără nimic în drum, se poate; altfel motivul', () => {
   assert.equal(refuzCitire(sesiune({})), null);
-  assert.equal(refuzCitire(sesiune({ raport: null })), null);
+  // Fără raport încă (portul abia deschis, controlerul repornit), ori pe un Idle de dinaintea ultimului răspuns: nu știm că stă.
+  assert.equal(refuzCitire(sesiune({ raport: null })), 'ocupat');
+  assert.equal(refuzCitire(sesiune({ proaspat: false })), 'ocupat');
+  // O comandă a omului încă fără răspuns: citirea ar aștepta în coadă după ea.
+  assert.equal(refuzCitire(sesiune({ inZbor: [{ cost: 4, sursa: { tip: 'manual', id: 'om-1' }, date: [] }] })), 'ocupat');
   assert.equal(refuzCitire(sesiune({}, { conexiune: 'deconectat', transport: null })), 'neconectat');
   for (const faza of ['trimite', 'golire', 'bariera', 'terminare', 'suspendat'] as Faza[]) {
     assert.equal(refuzCitire(sesiune({ faza, program: programDeLinii(10), raport: raport('Idle') })), 'in-lucru', faza);

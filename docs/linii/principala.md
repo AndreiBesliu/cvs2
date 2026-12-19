@@ -163,6 +163,19 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 19.12.2026, după-amiaza (după unirea 289)
+
+- **`main` = `f03c7376`** (unirea 289, 10.7↑a-2), peste 283–288; pe test: `2da8e2ec` (285), iar `f03c7376` e la
+  publicare. Unirile 277–289 în „Decizii luate” din `CLAUDE.md`.
+- **Stivele** s-au pus una peste alta (`unire-1219d` → `g`), fiecare cu completul ei, în paralel; a intrat în `main` cel mai
+  înalt vârf verde. Merge bine cât stiva de jos e verde; o cădere jos le reface pe toate de deasupra.
+- **Scriptul publicării** (`scripts/cloud/ci-si-publica.sh`): rapidul se caută doar pe main (3.Bj, în `main`), iar din 3.Bj-2
+  (`wip/3.Bj-publica`, `fb3586fc`, neunită) cu `--branch main`, cerut serverului.
+- **Pe ramuri, de unit:** 3.Bj-2 și explicația probei lui m-6 (`wip/3d`, `5ed0cef1`). **La linii:** aranjamentele, 28.2↑-7b
+  (două lucruri importante ale recenziei), apoi 28.2↑-1b; tăierea, 10.7↑b-2 (mărunțișurile a două recenzii); exportul,
+  28.9↑d-3 (un mărunțiș), dacă vrea; atelierul, oprit până la cuvântul owner-ului (felia de 15°).
+- **Linia 3D:** rândul 69 făcut în cod; nimic care să nu aștepte owner-ul.
+
 ## Starea pe 16.12.2026, seara (pauza: utilizarea la 95 %)
 
 Owner-ul: „usage-ul este la 95%, deci, o sa facem pauza cand se poate, fara sa pierdem progres”. La pauză:

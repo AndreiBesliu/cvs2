@@ -89,7 +89,7 @@ paletă și în Insule.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
-%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, editare.lipire, editare.grila, editare.ghidaje
+%% acopera: vedere.potriveste, vedere.mareste, vedere.micsoreaza, foaie.ghidaje, vedere.lipire, vedere.grila, editare.ghidaje
 
 - **Zoom**: rotița mausului, în jurul cursorului. **Mărește** și **Micșorează** (din paleta de comenzi și
   butoanele **+** și **−** din colțul de jos, din dreapta al planșei; în [Atelier](#atelier), mai mari) schimbă zoomul cu un pas, în jurul
@@ -532,7 +532,7 @@ câmp.
 
 ## Transformările, oglindirea, copierea și offsetul
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, oglindeste.orizontal, oglindeste.vertical, editare.inclinare, document.copiaza-in-retea, editare.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, vectori.offset
 
 Unealta **Transformare** (`S`) arată mânerele pe cutia selecției și **transformă** forma exact (arcele rămân arce cât
 scalarea e proporțională):
@@ -639,7 +639,7 @@ implicită, alese după Aplică; originalele rămân, iar totul e un singur pas 
 
 ## Booleanul: unirea, scăderea, intersecția
 %% capitol: boolean
-%% acopera: boolean.uneste, boolean.scade, boolean.intersecteaza
+%% acopera: vectori.boolean-uneste, vectori.boolean-scade, vectori.boolean-intersecteaza
 
 Secțiunea Boolean din extensia barei lucrează pe **două sau mai multe forme închise** (cel mult 200), alese în ordine: întâi
 una, apoi celelalte cu Shift + clic pe pânză. Rezultatul înlocuiește formele care au contat, într-un singur pas de anulare, și
@@ -794,7 +794,7 @@ prea puțin, capătul unei căi deschise), motivul se spune jos, în mijlocul p�
 
 ## Alinierea
 %% capitol: aliniere
-%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, aliniaza.stanga, aliniaza.centru-x, aliniaza.dreapta, aliniaza.sus, aliniaza.centru-y, aliniaza.jos, aliniaza.centru-foaie, aliniaza.distribuie-x, aliniaza.distribuie-y
+%% acopera: editare.aliniere, editare.aliniere-bloc, document.muta-instantele, vectori.aliniaza-stanga, vectori.aliniaza-centru-x, vectori.aliniaza-dreapta, vectori.aliniaza-sus, vectori.aliniaza-centru-y, vectori.aliniaza-jos, vectori.aliniaza-centru-foaie, vectori.aliniaza-distribuie-x, vectori.aliniaza-distribuie-y
 
 Secțiunea **Aliniere** din extensia barei e mereu acolo; butonul ei o strânge spre stânga și o deschide la loc. Butoanele
 **aliniază** cutiile formelor alese:
@@ -1743,9 +1743,10 @@ exportului (depinde de post și de frezele programului) și se ține și ea.
 Setările $$ nu trebuie lipite de mână: cu mașina legată în fereastra [Mașina](#masina), **Citește setările de la mașină** îi cere
 controlerului `$$` și pune liniile primite (`$0=…`, `$110=…`) în câmpul lor, în locul celor de acolo; sub buton scrie câte setări
 a pus. E doar o citire: controlerului îi pleacă doar `$$` (o vezi în jurnalul Mașinii, cu răspunsul ei), iar în setările lui nu se
-schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă sau cât mașina nu e în repaus
-(Idle), butonul e oprit și spune de ce; dacă legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne
-cum era.
+schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă, cât mașina n-a spus încă că stă
+pe loc (Idle; și imediat după legare, până la primul ei raport) sau cât răspunde la altă comandă, butonul e oprit și spune de ce;
+pornește singur când mașina e gata. Citirea pleacă pe loc sau deloc, deci nu stă niciodată în fața lui **Deblochează**. Dacă
+legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne cum era.
 
 În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
 piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile
@@ -1853,7 +1854,7 @@ de mai multe ori](#piese-legate). Fiecare conversie (**Convertește vectorii**, 
 
 ## Verificarea vectorilor
 %% capitol: verificare
-%% acopera: editare.verificare, document.repara
+%% acopera: vectori.verifica, document.repara
 
 **Verifică vectorii** (butonul cu nodul încercuit, după boolean și degrupare, în extensia barei) caută ce poate strica o
 tăietură, fără să schimbe nimic în proiect:
@@ -2029,7 +2030,7 @@ amândouă** (a ta rămâne ca o freză nouă, cu „(2)”).
 
 ## Operațiile de tăiere
 %% capitol: operatii
-%% acopera: document.aplica-operatii, document.rol
+%% acopera: document.aplica-operatii, document.rol, taiere.salveaza-rol
 
 Fiecare formă are o operație: un **profil** (freza merge de-a lungul conturului, în treceri, până la adâncime), un
 **buzunar** (freza scoate tot materialul dinăuntrul unui contur închis, până la adâncime), pe cercuri o **găurire**
@@ -2389,7 +2390,7 @@ cel mult cât punțile de groasă. Fără treaptă, sprijinul pe umăr.
 
 ## Traseul pe pânză
 %% capitol: traseu
-%% acopera: vedere.traseu, editare.traseu
+%% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
 **Arată traseul** (`T`, sau butonul din bara de jos) calculează programul documentului și desenează pe pânză drumul frezei:
 tăierile cu verde, mișcările rapide cu gri. Lângă el apare **timpul jobului**, estimat pentru setările mașinii (cele din
@@ -2423,13 +2424,14 @@ plin cât e în material. `Esc` sau **×** închid animația; dacă schimbi dese
 
 ## Exportul G-code
 %% capitol: export
-%% acopera: export.gcode, export.program
+%% acopera: export.gcode, export.program, export.vectori, export.ordine, masina.deschide-program
 
 **Exportă** (în bara de sus; în paletă, **Exportă G-code / DXF / SVG / PDF / EPS / laser**) deschide fereastra exportului, pentru
 foaia activă (cu mai multe [foi](#foile), titlul ferestrei spune care). Sus, lângă titlu, alegi ce exporți: **G-code**,
 pentru mașină, sau vectorii foii, ca **DXF**, **SVG**, **PDF** ori **EPS**, ori pentru **Laser** ([exportul vectorilor](#vectori)). Fereastra se
 deschide pe ce ai ales ultima oară; **Exportă G-code** din paletă, „Trimite la mașină” și „Editează în Exportă G-code” o
-deschid pe G-code. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
+deschid pe G-code. Din paletă, **Exportă vectori** o deschide pe vectori (pe DXF), **Ordinea tăierii** pe G-code, cu lista în ordinea tăierii, iar **Deschide programul în Mașina** duce ultimul export
+în fereastra Mașina, fără să-l pornească. „Exportă” se apasă cu forme pe foaie; un program G-code cere în plus o operație și un plan care îl
 include: fără ele, cu G-code ales, fereastra spune de ce, iar vectorii merg; când motivul e planul, **Abonamentul…** deschide
 panoul abonamentului. Cu G-code, fereastra are trei părți:
 - **lista**, în stânga: **Foaia și originea**, **Mașina și fișierul**, apoi [operațiile](#operatii), în ordinea în care se
@@ -2915,7 +2917,7 @@ făcută din curbe și linii poate ieși în mai multe entități, deci numărul
 
 ## Mașina
 %% capitol: masina
-%% acopera: vedere.masina
+%% acopera: vedere.masina, masina.conecteaza-usb, masina.conecteaza-wifi, masina.porneste, masina.pauza, masina.opreste
 
 Fila **Mașina** din meniul aplicației deschide fereastra mașinii, pe tot ecranul, sub meniu: ea trimite programul la mașină,
 prin cablul USB sau prin WiFi, și îi arată starea. Pe un ecran lat stă pe trei coloane: mașina (conexiunea, starea și poziția,
@@ -3228,7 +3230,7 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
 
 ## Vederea 3D
 %% capitol: vedere-3d
-%% acopera: editare.3d
+%% acopera: trasee.vedere-3d
 
 Butonul **3D** din extensia barei (**Vedere 3D**) pune în locul pânzei placa tăiată, văzută în trei dimensiuni. La deschidere, programul documentului
 de acum se simulează pe toată placa (fără export), la 0,25 mm; pe o foaie mare, desenul e pe blocuri (cel mai adânc punct al
@@ -3469,7 +3471,7 @@ de ce.
 
 ## Extensiile
 %% capitol: extensii
-%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca
+%% acopera: extensii.buton, extensii.trimite-selectia, extensii.biblioteca, extensii.din-fisier, extensii.easy3draw
 
 O extensie adaugă aplicației o fereastră a ei, de exemplu Easy 3Draw. Nu face parte din aplicație: o instalezi
 tu, iar interfața aplicației rămâne aceeași.
