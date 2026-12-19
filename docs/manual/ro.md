@@ -1728,9 +1728,10 @@ exportului (depinde de post și de frezele programului) și se ține și ea.
 Setările $$ nu trebuie lipite de mână: cu mașina legată în fereastra [Mașina](#masina), **Citește setările de la mașină** îi cere
 controlerului `$$` și pune liniile primite (`$0=…`, `$110=…`) în câmpul lor, în locul celor de acolo; sub buton scrie câte setări
 a pus. E doar o citire: controlerului îi pleacă doar `$$` (o vezi în jurnalul Mașinii, cu răspunsul ei), iar în setările lui nu se
-schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă sau cât mașina nu e în repaus
-(Idle), butonul e oprit și spune de ce; dacă legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne
-cum era.
+schimbă nimic. Fără fereastra Mașina deschisă, fără legătură, cu o lucrare pornită, în alarmă, cât mașina n-a spus încă că stă
+pe loc (Idle; și imediat după legare, până la primul ei raport) sau cât răspunde la altă comandă, butonul e oprit și spune de ce;
+pornește singur când mașina e gata. Citirea pleacă pe loc sau deloc, deci nu stă niciodată în fața lui **Deblochează**. Dacă
+legătura cade înaintea răspunsului sau controlerul răspunde cu o eroare, câmpul rămâne cum era.
 
 În **Banca de burghie** descrii capul de găurire al mașinii, dacă are unul: burghiele de lângă ax, coborâte fiecare de un
 piston. **Adaugă un burghiu** pune unul nou la 32 mm după ultimul (pasul băncilor de mobilier), Ø5 la 118°, cu codurile

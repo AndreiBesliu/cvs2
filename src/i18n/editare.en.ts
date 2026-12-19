@@ -1176,7 +1176,7 @@ export const enEditare = {
   'setari.masina.citeste.neconectat': 'The machine isn\'t connected: connect it in the Machine window, then read its settings.',
   'setari.masina.citeste.in-lucru': 'The machine has a job started: the settings are read after it ends.',
   'setari.masina.citeste.alarma': 'The machine is in alarm: unlock it first, from the Machine window.',
-  'setari.masina.citeste.ocupat': 'The machine isn\'t standing still or is still answering another command: try again when its state is Idle.',
+  'setari.masina.citeste.ocupat': 'The machine hasn\'t reported yet that it is standing still (Idle), or it is still answering another command: the button turns on by itself when it is ready.',
   'setari.masina.citeste.pierdut': 'The connection to the machine was lost before the answer: the field is unchanged.',
   'setari.masina.citeste.gol': 'The controller sent no settings ($N=…): the field is unchanged.',
   'setari.masina.citeste.timp': 'The controller didn\'t answer within 10 seconds: the field is unchanged.',

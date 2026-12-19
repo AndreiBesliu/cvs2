@@ -58,14 +58,17 @@ export type MotivCitire = 'neconectat' | 'in-lucru' | 'alarma' | 'ocupat';
 
 /**
  * De ce nu se citesc acum setările controlerului (`$$`, ADR 0295 §6), ca la regula 7 a fluxului: fără legătură, cât o lucrare e
- * pornită și neterminată, în alarmă, cât mașina nu stă (alt raport decât Idle; fără raport încă, citirea așteaptă primul Idle),
- * cât o procedură sau o comandă a omului e încă în drum.
+ * pornită și neterminată, în alarmă, cât nu știm că mașina stă (fără raport încă, alt raport decât Idle, ori un Idle de dinaintea
+ * ultimului răspuns), cât o procedură sau o comandă a omului e încă în drum. Așa, citirea pleacă pe loc: nu așteaptă în coadă,
+ * unde o alarmă ar ține în spatele ei `$X`-ul deblocării (28.9↑d-2; sesiunea o refuză și ea, `pleacaAcum`).
  */
 export function refuzCitire(st: StareSesiune): MotivCitire | null {
+  const f = st.flux;
   if (st.conexiune !== 'conectat') return 'neconectat';
-  if (lucrareInceputa(st.flux.faza) || inFlux(st.flux.faza)) return 'in-lucru';
-  if (st.alarma !== null || st.flux.raport?.stare === 'Alarm') return 'alarma';
-  if (inCurs(st.procedura) || st.flux.coada.length > 0 || (st.flux.raport !== null && st.flux.raport.stare !== 'Idle')) return 'ocupat';
+  if (lucrareInceputa(f.faza) || inFlux(f.faza)) return 'in-lucru';
+  if (st.alarma !== null || f.raport?.stare === 'Alarm') return 'alarma';
+  if (inCurs(st.procedura) || f.coada.length > 0 || f.inZbor.length > 0) return 'ocupat';
+  if (f.raport === null || f.raport.stare !== 'Idle' || !f.proaspat) return 'ocupat';
   return null;
 }
 
