@@ -336,3 +336,18 @@ comanda înălțimilor de imprimare (`comandaInaltimi`, 3.6l) o face acum fereas
 doar o scrie: pornirea 116,924 → 116,799 kB; cu ușa și cu Atelierul 124,2 → 124,1 / 125. **Proba întâi:** `clasic.meniuri.spec.ts` (+3, plus tastele și
 focusul în proba primului clic), `scurtaturi.test.ts` (+1). **Otrăvurile:** `test/otravuri/28.2-12.py`.
 
+## Implementarea (28.2↑-13)
+
+Recenzia lui 28.2↑-12 (50541162900): calea Pen lua încă Escape și Enter cât un meniu al barei era deschis, dacă focusul nu
+era în el. Se ajunge acolo în Chromium când rândul focusat pleacă sub maus (Alt + E, apoi mausul pe alt titlu: focusul cade
+pe `body`) și în Safari, unde un clic nu focusează titlul. Punctul 4 de mai sus cere ca, cât un meniu e deschis, Escape și
+Enter să fie ale lui oriunde ar fi focusul. Acum:
+
+- bara ascultă la captură, pe `window`, înaintea desenului: cu un meniu deschis și focusul în afara barei și a meniurilor,
+  Escape închide meniul (focusul pe titlul lui, ca până acum), Enter nu face nimic, iar niciuna nu mai ajunge la desen; cu
+  focusul într-un rând, rândurile își țin tastele, ca până acum;
+- calea Pen se dă la o parte și singură cât un `.meniu-clasic` e deschis, oricare ar fi ordinea ascultătoarelor.
+
+Proba scenariului A, scrisă întâi și roșie pe codul lui -12. Proba Alt + F din Insule ascultă acum la captură, pusă înaintea
+aplicației (o oprire la captură a aplicației n-o mai ascunde), și cere că a văzut tasta. Pornirea neschimbată (116,799 kB).
+
