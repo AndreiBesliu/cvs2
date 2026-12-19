@@ -26,7 +26,7 @@ o('C01', CALC, "  if (!scriePlic(JSON.stringify(plic))) return { ok: false, moti
   "  scriePlic(JSON.stringify(plic));\n", 'clip', 'Copiază nu refuză când stocarea nu ține plicul')
 o('C02', CALC, "      if (!r.ok) return r;\n", '', 'clip', 'Decupează șterge și când plicul nu s-a ținut')
 o('C03', TIN, "      globalThis.localStorage?.removeItem(CHEIE_CLIPBOARD);\n", '', 'clip', 'plicul vechi rămâne după un refuz al stocării')
-o('C04', ACT, "    if (x && !x.ok) rez = x;\n", '', 'clip', 'registrul pierde refuzul spus de rulare')
+o('C04', ACT, "      rez = r.actiuni.get(id)?.ruleaza(ctx) || rez;", "      r.actiuni.get(id)?.ruleaza(ctx);", 'clip', 'registrul pierde refuzul spus de rulare')
 o('C05', DOC, "    ruleaza: (ctx) => (garda(ctx) === true ? calculul().ruleaza(ctx) : undefined),",
   "    ruleaza: (ctx) => { if (garda(ctx) === true) calculul().ruleaza(ctx); },", 'clip', 'o acțiune la cerere pierde refuzul calculului')
 o('C06', CALC, "schema > VERSIUNE_SCHEMA) return { ok: false, motiv: 'motiv.clipboard-mai-noua' };",

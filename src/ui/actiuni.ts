@@ -64,19 +64,15 @@ export const actiuneInCurs = (): string | null => inCurs;
 
 /** Rulează acțiunea doar dacă e permisă și activă; altfel întoarce motivul, fără efect. */
 export function ruleaza<C>(r: Registru<C>, id: string, ctx: C): RezultatActiune {
-  const s = stare(r, id, ctx);
-  if (!s.ok) {
-    observator?.(id, s);
-    return s;
-  }
-  const afara = inCurs;
-  inCurs = id;
-  let rez: RezultatActiune = s;
-  try {
-    const x = r.actiuni.get(id)?.ruleaza(ctx);
-    if (x && !x.ok) rez = x;
-  } finally {
-    inCurs = afara;
+  let rez = stare(r, id, ctx);
+  if (rez.ok) {
+    const afara = inCurs;
+    inCurs = id;
+    try {
+      rez = r.actiuni.get(id)?.ruleaza(ctx) || rez;
+    } finally {
+      inCurs = afara;
+    }
   }
   observator?.(id, rez);
   return rez;

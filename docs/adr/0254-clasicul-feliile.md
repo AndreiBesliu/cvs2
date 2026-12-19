@@ -220,7 +220,8 @@ Reparațiile recenziei lui 28.2↑-0 și -1 (50480765186), cu probele întâi, r
   („reîncarcă pagina”), nu „stricat”.
 - **Proba „aceiași octeți ca Ctrl+D”** e restrânsă la piesele ultime pe foaie (§3, mai sus); o probă nouă arată diferența
   pentru o piesă din mijloc (aceeași copie, alt loc în ordine).
-- **Otrăvurile:** `test/otravuri/28.2-8.py`.
+- **Pornirea:** 116,843 → 116,847 kB (afișat 116,8; registrul care duce refuzul); cu ușa și cu Atelierul, 124,1, neschimbat.
+- **Otrăvurile:** `test/otravuri/28.2-8.py`, 9 / 9.
 ## Probele
 
 Probele sunt cele din ADR 0250. Pentru Clasic se adaugă:

@@ -22828,5 +22828,5 @@ pleacă; ascultătorul `copy` / `cut` rulează întâi acțiunea și pune marcaj
 stocarea plină); `Actiune.ruleaza` poate întoarce un refuz aflat rulând, dus de registru și de `executa`; refuzurile
 clipboardului din tastatură se spun în zona „mesaj”; plicul mai nou dă `motiv.clipboard-mai-noua`; proba „aceiași octeți ca
 Ctrl+D” restrânsă (ADR 0254 §3), cu o probă a diferenței. Probele: unit +2 (una schimbată), e2e +2, roșii pe codul de
-dinainte. Otrăvurile 28.2-8.
+dinainte. Otrăvurile 28.2-8, 9 / 9. Pornirea 116,843 → 116,847 kB (afișat 116,8).
 
