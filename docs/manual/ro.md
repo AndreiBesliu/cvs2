@@ -620,21 +620,26 @@ implicită, alese după Aplică; originalele rămân, iar totul e un singur pas 
 %% capitol: boolean
 %% acopera: boolean.uneste, boolean.scade, boolean.intersecteaza
 
-Secțiunea Boolean din extensia barei lucrează pe **exact două forme închise**, alese în ordine: întâi una, apoi a doua cu
-Shift + clic pe pânză. Rezultatul le **înlocuiește** pe amândouă, într-un singur pas de anulare, și rămâne ales.
-- **Unește**: cele două forme devin una (reuniunea lor). Un dreptunghi și un cerc cu centrul într-un colț al lui dau un singur
-  contur, cu arcul cercului rămas în afară.
-- **Scade**: din **prima** formă aleasă se scoate **ultima**. Dacă ultima e înăuntrul primei, rezultatul e prima cu o gaură.
-- **Intersectează**: rămâne doar partea comună.
+Secțiunea Boolean din extensia barei lucrează pe **două sau mai multe forme închise** (cel mult 200), alese în ordine: întâi
+una, apoi celelalte cu Shift + clic pe pânză. Rezultatul înlocuiește formele care au contat, într-un singur pas de anulare, și
+rămâne ales.
+- **Unește**: formele care se ating devin una (reuniunea lor). Un dreptunghi și un cerc cu centrul într-un colț al lui dau un
+  singur contur, cu arcul cercului rămas în afară; patru bare puse în pătrat dau o ramă cu o gaură. O formă care nu atinge
+  nicio alta (sau stă întreagă într-o gaură a ramei) rămâne cum era.
+- **Scade**: din **prima** formă aleasă se scot **toate celelalte**. Cele dinăuntrul ei devin găuri, două care se suprapun
+  devin o singură gaură, una care trece peste margine face o crestătură. O formă care n-o atinge pe prima rămâne cum era.
+- **Intersectează**: rămâne doar partea comună tuturor formelor alese.
 
 Contururile sunt cele pe care le-ar tăia freza, iar rezultatul e exact: liniile rămân linii, arcele rămân arce din aceleași
 cercuri. O curbă (desenată cu Pen sau importată) intră ca arce, la toleranța proiectului (0,001 mm), ca la tăiere. Un rezultat
 cu găuri rămâne o singură piesă: conturul cu profil exterior, găurile cu profil interior (ca la import). Dacă rezultatul are
 mai multe bucăți separate, fiecare e o formă nouă.
 
-Butoanele sunt active doar cu două forme alese. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
-(o linie) sau are mai multe contururi (o piesă importată), dacă formele nu se ating (unirea și scăderea nu le-ar schimba), dacă
-nu au nimic în comun (intersecția) sau dacă din prima nu rămâne nimic (scăderea).
+Butoanele sunt active de la două forme alese. Calculul se face în fundal; dacă desenul se schimbă între timp, booleanul nu se
+aplică și îți spune s-o iei de la capăt. Booleanul se refuză, cu motivul spus jos, în mijlocul pânzei, dacă o formă e deschisă
+(o linie) sau are mai multe contururi (o piesă importată), dacă nicio formă nu le atinge pe celelalte (unirea și scăderea nu le-ar
+schimba), dacă nu au nimic în comun (intersecția), dacă din prima nu rămâne nimic (scăderea) sau, rar, dacă rezultatul ar avea
+găuri care se suprapun (atunci fă-l în doi pași).
 
 ## Legarea căilor
 %% capitol: legare
@@ -715,7 +720,7 @@ ori](#piese-legate).
 
 Clicul dreapta pe pânză deschide **meniul de clic dreapta**, cu ce se poate face pe selecție: **Grupează** și **Degrupează**, apoi **Unește**,
 **Scade** și **Intersectează** (booleanul), apoi **Duplică** și **Șterge selecția**, fiecare cu tasta lui. Pe o formă care nu e
-aleasă, clicul dreapta o alege întâi; pe gol, selecția rămâne. Un rând e activ doar când se poate (booleanul, cu două forme;
+aleasă, clicul dreapta o alege întâi; pe gol, selecția rămâne. Un rând e activ doar când se poate (booleanul, cu cel puțin două forme;
 gruparea, cu cel puțin două; degruparea, cu un grup ales); un refuz își spune motivul în meniu. Cu mai multe foi, la capăt:
 **Mută pe** fiecare altă foaie și **Mută pe o foaie nouă** (vezi [Foile](#foile)).
 

@@ -136,8 +136,6 @@ function inclinareSalvata(): FormularInclinare {
 
 /** Calculul offsetului (ADR 0064): o bucată la cerere, adusă la prima deschidere a panoului (cu motorul CAM). */
 type ModulOffset = typeof import('./offsetCalcul.ts');
-/** Booleanul (ADR 0067): o bucată la cerere, adusă la primul clic pe Unește / Scade / Intersectează (cu cavalier). */
-type ModulBoolean = typeof import('../model/boolean.ts');
 type FormularOffset = { readonly distanta: string; readonly sens: 'exterior' | 'interior'; readonly colturi: 'ca-originalul' | 'rotunjite' };
 
 /** Formularul offsetului ținut în browser; unul stricat lasă implicitele (5 mm spre exterior, colțurile ca originalul). */
@@ -911,30 +909,27 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   selectieRef.current = selectie;
   // Oglindirea selecției (ADR 0054), față de centrul cutiei ei: exactă, prin `document.transforma`; refuzul (o piesă folosită
   // și de alte instanțe) se spune în secțiunea ei din extensie, până la altă selecție.
-  // Booleanul (ADR 0067): pe exact două forme alese; rezultatul le înlocuiește, într-un pas (`document.deseneaza` cu `sterge`).
-  // Refuzul se spune în secțiunea lui, până la altă selecție.
-  const modBoolean = useRef<ModulBoolean | null>(null);
-  /** Rulează booleanul; promisiunea dă motivul unui refuz (spus și în secțiunea lui), sau null când s-a făcut. */
+  // Booleanul (ADR 0067; pe oricâte forme, ADR 0186): pe cel puțin două forme alese; rezultatul le înlocuiește pe cele care au
+  // contat, într-un pas (`document.deseneaza` cu `sterge`). Calculul e al workerului CAM, pe documentul de la clic; se aplică
+  // doar dacă desenul nu s-a schimbat între timp. Refuzul se spune în zona „mesaj”, până la altă selecție.
+  const docBoolean = useRef(doc);
+  docBoolean.current = doc;
+  /** Rulează booleanul; promisiunea dă motivul unui refuz (spus și în zona lui), sau null când s-a făcut. */
   const booleanul = (op: 'reuniune' | 'diferenta' | 'intersectie'): Promise<string | null> => {
-    if (selectie.length !== 2 || p.doarCitire) return Promise.resolve(null);
-    const fa = (m: ModulBoolean): string | null => {
-      const r = m.booleanSelectie(doc, indexFoaie, selectie, op);
-      let motiv: string | null;
-      if (typeof r === 'string') motiv = t(`editare.boolean.motiv.${r}`);
-      else {
-        const v = motivDesen(doc, r.forme, p.doarCitire, r.sterse, idFoaie);
-        motiv = v ? t(v) : null;
-        if (!v) ruleaza('document.deseneaza', { formaNoua: () => r.forme, sterge: () => r.sterse });
-      }
-      spuneRefuz(motiv);
-      return motiv;
-    };
-    if (modBoolean.current) return Promise.resolve(fa(modBoolean.current));
-    return import('../model/boolean.ts').then((m) => { modBoolean.current = m; return fa(m); }, () => {
-      const motiv = t('editare.boolean.neincarcat');
-      spuneRefuz(motiv);
-      return motiv;
-    });
+    if (selectie.length < 2 || p.doarCitire) return Promise.resolve(null);
+    const laCerere = doc, alese = [...selectie];
+    const spune = (motiv: string | null): string | null => { spuneRefuz(motiv); return motiv; };
+    return import('../ui/actiuniExportCalcul.ts').then((calc) => calc.booleanVectori(laCerere, alese, op, undefined, indexFoaie).then((r) => {
+      if (typeof r === 'string') return spune(t(`editare.boolean.motiv.${r}`));
+      if (docBoolean.current !== laCerere) return spune(t('editare.boolean.schimbat'));
+      const v = motivDesen(laCerere, r.forme, p.doarCitire, r.sterse, idFoaie);
+      if (!v) ruleaza('document.deseneaza', { formaNoua: () => r.forme, sterge: () => r.sterse });
+      return spune(v ? t(v) : null);
+    }, (e: unknown) => {
+      if (e instanceof calc.CalculAnulat) return null;
+      reportError(new Error(`booleanul: ${e instanceof Error ? e.message : String(e)}`));
+      return spune(t('editare.boolean.neincarcat'));
+    }), () => spune(t('editare.boolean.neincarcat')));
   };
   // Taie la intersecții (ADR 0180 §5), din meniul de clic dreapta (și din panoul Taie): calculul e al workerului CAM, pe
   // documentul de la clic; tăierea se aplică prin `document.taie`, doar dacă desenul nu s-a schimbat între timp.
@@ -1511,7 +1506,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     };
     const poate = !p.doarCitire;
     const laMeniu = meniu ? { p: { x: (meniu.x - vedere.tx) / vedere.scara, y: (vedere.ty - meniu.y) / vedere.scara }, tol: (2 * TOLERANTA_CLIC_PX) / vedere.scara } : null;
-    const doua = selectie.length === 2 && poate;
+    const doua = selectie.length >= 2 && poate;
     const selectiePeFoaie = foaie !== undefined && selectie.some((id) => foaie.instante.some((i) => i.id === id));
     // Cu o piesă pusă de mai multe ori printre cele alese (ADR 0210 §2), două rânduri, fără întrebare.
     const grupare: ArticolMeniu[] = surori === null
@@ -1997,7 +1992,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             ) : null}
           </span>
         );
-        const douaAlese = selectie.length === 2 && !p.doarCitire;
+        const douaAlese = selectie.length >= 2 && !p.doarCitire;
         const booleanSectiune = (
           <span className="sectiune-extensie sectiune-retea" role="toolbar" aria-label={t('editare.boolean')} data-testid="extensie-boolean">
             <button type="button" className="aliniaza" disabled={!douaAlese} title={t('editare.boolean.uneste')} aria-label={t('editare.boolean.uneste')}
