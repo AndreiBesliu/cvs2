@@ -1073,8 +1073,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   /** Doar fereastra exportului, ascunsă cât ține modul urechilor sau al încrucișărilor (nu și Setări, Proiecte… deschise peste el). */
   const doarExportInMod = useRef(false);
   doarExportInMod.current = modDinExport && !altDialog;
-  /** Un dialog sau paleta: aplicația de sub ele e inertă. Cât pui urechile pe desen (ADR 0211), pânza lucrează. */
-  const modal = (dialogDeschis.current && !modDinExport) || paleta;
+  /** Un dialog sau paleta: aplicația de sub ele e inertă. Cât pui urechile pe desen (ADR 0211), pânza lucrează; o altă fereastră deschisă peste mod o face din nou inertă (28.2↑-10). */
+  const modal = (dialogDeschis.current && !doarExportInMod.current) || paleta;
   const modalRef = useRef(modal);
   modalRef.current = modal;
   useEffect(() => {
