@@ -324,4 +324,12 @@ export const roMasina = {
   'masina.confirmare.atentie': 'Mașina se mișcă imediat ce confirmi. Verifică zero-ul, freza și placa.',
   'masina.confirmare.nu': 'Nu',
   'masina.lucrare.origine-extensie': 'extensia instalată „{nume}”',
+  // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): de ce un rând nu se poate rula.
+  'actiune.deschide-in-masina': 'Deschide programul în Mașina',
+  'motiv.fara-export-masina': 'Exportă întâi un program pe care mașina îl citește.',
+  'motiv.masina-neconectata': 'Leagă întâi mașina.',
+  'motiv.masina-conectata': 'Mașina e deja legată.',
+  'motiv.masina-fara-program': 'Încarcă întâi un program.',
+  'motiv.masina-ocupata': 'Mașina lucrează sau nu e gata de pornire.',
+  'motiv.masina-fara-pauza': 'Nu e nimic de pus pe pauză acum.',
 } as const satisfies DictionarRoPentru<typeof enMasina>;

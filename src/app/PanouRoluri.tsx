@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { ACTIUNI_ROL, useActiuniModul } from './actiuniModule.ts';
 import { t } from '../i18n/t.ts';
 import type { Piesa } from '../model/document.ts';
 import { PLAFON_ROLURI, sablonDinPiese, type MotivRol } from '../model/rolPersonal.ts';
@@ -58,6 +59,8 @@ export function PanouRoluri({ piese, cheie }: Props): ReactNode {
     const o = s.sablon.operatie;
     deschide({ fel: 'nou', cheie }, t('prop.rol.nume.propus', { rol: t(`export.latura.${s.sablon.baza}`), diametru: scurt(o.scula.diametru), adancime: scurt(o.adancime) }));
   };
+  // „Salvează ca rol…” în registru (ADR 0254 §2, felia 28.2↑-7): cât panoul arată rolurile, ca butonul lui.
+  useActiuniModul(ACTIUNI_ROL, () => ({ activa: () => true, ruleaza: deschideNou }));
   const salveaza = (): void => {
     if (acum?.fel === 'nou') {
       const s = sablonDinPiese(piese);

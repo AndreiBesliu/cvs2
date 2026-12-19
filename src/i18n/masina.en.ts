@@ -321,4 +321,11 @@ export const enMasina = {
   'masina.confirmare.atentie': 'The machine moves as soon as you confirm. Check the zero, the bit and the board.',
   'masina.confirmare.nu': 'No',
   'masina.lucrare.origine-extensie': 'the installed extension “{nume}”',
+  'actiune.deschide-in-masina': 'Open the program in Machine',
+  'motiv.fara-export-masina': 'First export a program the machine reads.',
+  'motiv.masina-neconectata': 'Connect the machine first.',
+  'motiv.masina-conectata': 'The machine is already connected.',
+  'motiv.masina-fara-program': 'Load a program first.',
+  'motiv.masina-ocupata': 'The machine is working or not ready to start.',
+  'motiv.masina-fara-pauza': 'There is nothing to pause right now.',
 } as const;

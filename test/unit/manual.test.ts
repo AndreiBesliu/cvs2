@@ -16,6 +16,10 @@ import { roMasina } from '../../src/i18n/masina.ro.ts';
 import { en } from '../../src/i18n/mesaje.en.ts';
 import { ro } from '../../src/i18n/mesaje.ro.ts';
 import { ACTIUNI_DOCUMENT } from '../../src/ui/actiuniDocument.ts';
+import { ACTIUNI_EDITARE, ACTIUNI_FISIERE } from '../../src/app/actiuniEditare.ts';
+import { ACTIUNI_MODULE } from '../../src/app/actiuniModule.ts';
+import { enTraseu } from '../../src/i18n/traseu.en.ts';
+import { roTraseu } from '../../src/i18n/traseu.ro.ts';
 import { ACTIUNI_EXPORT } from '../../src/ui/actiuniExport.ts';
 import { ACTIUNI_IMPORT } from '../../src/ui/actiuniImport.ts';
 import { ACTIUNI_VEDERE } from '../../src/ui/actiuniVedere.ts';
@@ -37,8 +41,8 @@ import { randuriMeniuCont, type IdMeniuCont } from '../../src/app/meniuCont.ts';
 type Usa = { readonly id: string; readonly eticheta: Readonly<Record<LimbaManual, string>> };
 
 const dictionar = {
-  ro: { ...ro, ...roEditare, ...roMasina, ...roImprimanta, ...roCarcasa } as Record<string, unknown>,
-  en: { ...en, ...enEditare, ...enMasina, ...enImprimanta, ...enCarcasa } as Record<string, unknown>,
+  ro: { ...ro, ...roEditare, ...roMasina, ...roImprimanta, ...roCarcasa, ...roTraseu } as Record<string, unknown>,
+  en: { ...en, ...enEditare, ...enMasina, ...enImprimanta, ...enCarcasa, ...enTraseu } as Record<string, unknown>,
 };
 const eticheta = (cheie: string): Record<LimbaManual, string> => {
   const r = dictionar.ro[cheie], e = dictionar.en[cheie];
@@ -49,20 +53,17 @@ const eticheta = (cheie: string): Record<LimbaManual, string> => {
 /** Ușile interfeței: registrul de acțiuni, apoi bara și extensia editării (ce nu trece prin registru). */
 const USI: readonly Usa[] = [
   ...[...ACTIUNI_DOCUMENT, ...ACTIUNI_VEDERE, ...ACTIUNI_IMPORT, ...ACTIUNI_EXPORT, ...ACTIUNI_EXTENSII].map((a) => ({ id: a.id, eticheta: eticheta(a.eticheta) })),
-  ...UNELTE.map((u) => ({ id: `unealta.${u}`, eticheta: eticheta(`editare.unealta.${u}`) })),
-  { id: 'editare.lipire', eticheta: eticheta('editare.lipire') },
+  // Acțiunile editării (ADR 0254 §2, felia 28.2↑-2): uneltele, alinierea, oglindirea, înclinarea, offsetul, booleanul,
+  // verificarea, Lipire, Grilă și vederea 3D, care erau ușile butoanelor lor.
+  ...ACTIUNI_EDITARE.map((a) => ({ id: a.id, eticheta: eticheta(a.eticheta) })),
+  // Rândurile modulelor aduse la cerere (felia 28.2↑-7): Mașina, „Salvează ca rol…”, „Animează”.
+  ...ACTIUNI_MODULE.map((a) => ({ id: a.id, eticheta: eticheta(a.eticheta) })),
+  ...ACTIUNI_FISIERE.map((a) => ({ id: a.id, eticheta: eticheta(a.eticheta) })),
   // Butonul Extensii (ADR 0127): F1 în fereastra unei extensii deschide capitolul lor (ADR 0160 §A).
   { id: 'extensii.buton', eticheta: eticheta('extensii.buton') },
-  { id: 'editare.grila', eticheta: eticheta('editare.grila') },
   { id: 'editare.ghidaje', eticheta: eticheta('editare.ghidaje') },
   { id: 'editare.aliniere', eticheta: eticheta('editare.aliniere') },
   { id: 'editare.aliniere-bloc', eticheta: eticheta('editare.aliniere-bloc') },
-  ...FELURI_ALINIERE.map((f) => ({ id: `aliniaza.${f}`, eticheta: eticheta(`editare.aliniaza.${f}`) })),
-  ...(['orizontal', 'vertical'] as const).map((d) => ({ id: `oglindeste.${d}`, eticheta: eticheta(`editare.oglindeste.${d}`) })),
-  { id: 'editare.3d', eticheta: eticheta('editare.3d.arata') },
-  { id: 'editare.offset', eticheta: eticheta('editare.offset') },
-  { id: 'editare.inclinare', eticheta: eticheta('editare.inclinare') },
-  { id: 'editare.verificare', eticheta: eticheta('editare.verificare') },
   // Tăierea vectorilor (ADR 0180): butonul Taie din extensia barei.
   { id: 'editare.taiere', eticheta: eticheta('editare.taiere') },
   // Conversia vectorilor (ADR 0180, felia 10.3↑d): butonul Convertește, lângă Taie.
@@ -84,7 +85,6 @@ const USI: readonly Usa[] = [
   { id: 'editare.text.anvelopa.scoate', eticheta: eticheta('editare.text.anvelopa.scoate') },
   // Relieful din text (ADR 0325 §3, felia 19.1↑e): butonul din panoul textului.
   { id: 'editare.text.relief', eticheta: eticheta('editare.text.relief') },
-  ...(['uneste', 'scade', 'intersecteaza'] as const).map((b) => ({ id: `boolean.${b}`, eticheta: eticheta(`editare.boolean.${b}`) })),
   // Legarea căilor (ADR 0182, felia 10.3↑o): săgeata opțiunilor, de lângă butonul „Leagă căile” (acțiunea e în registru).
   { id: 'editare.legare.optiuni', eticheta: eticheta('editare.legare.optiuni') },
   { id: 'editare.manual', eticheta: eticheta('editare.manual') },
@@ -100,15 +100,15 @@ const USI: readonly Usa[] = [
  * lor). Unul nou, lipsă de aici, face proba să cadă.
  */
 const CONTROALE_EDITARE: Readonly<Record<string, string>> = {
-  lipire: 'editare.lipire', grila: 'editare.grila', ghidaje: 'editare.ghidaje', 'pas-grila': 'editare.grila', laturi: 'unealta.poligon', raza: 'unealta.cerc',
+  lipire: 'vedere.lipire', grila: 'vedere.grila', ghidaje: 'editare.ghidaje', 'pas-grila': 'vedere.grila', laturi: 'unealta.poligon', raza: 'unealta.cerc',
   ancora: 'unealta.transformare', colturi: 'unealta.transformare', 'alt-fix': 'unealta.transformare', 'cerc-mod': 'unealta.cerc', 'arc-fel': 'unealta.arc',
-  aliniere: 'editare.aliniere', 'aliniere-bloc': 'editare.aliniere-bloc', 'vedere-3d': 'editare.3d', manual: 'editare.manual', sugestie: 'editare.sugestie', cont: 'editare.cont', admin: 'editare.admin',
+  aliniere: 'editare.aliniere', 'aliniere-bloc': 'editare.aliniere-bloc', 'vedere-3d': 'trasee.vedere-3d', manual: 'editare.manual', sugestie: 'editare.sugestie', cont: 'editare.cont', admin: 'editare.admin',
   retea: 'document.copiaza-in-retea',
   // Butonul benzii violet (ADR 0210 §2): «Desprinde-o doar pe aceasta».
   desprinde: 'piesa.desprinde',
-  offset: 'editare.offset', inclinare: 'editare.inclinare', verificare: 'editare.verificare', taiere: 'editare.taiere',
+  offset: 'vectori.offset', inclinare: 'vectori.inclinare', verificare: 'vectori.verifica', taiere: 'editare.taiere',
   conversie: 'editare.conversie',
-  'boolean-uneste': 'boolean.uneste', 'boolean-scade': 'boolean.scade', 'boolean-intersecteaza': 'boolean.intersecteaza', 'leaga-caile': 'document.leaga-caile', 'optiuni-legare': 'editare.legare.optiuni', grupeaza: 'document.grupeaza', degrupeaza: 'document.degrupeaza', 'nod-colt': 'unealta.noduri', 'nod-ambele': 'unealta.noduri', 'nod-o-parte': 'unealta.noduri', 'nod-desparte': 'unealta.noduri', 'nod-leaga': 'unealta.noduri',
+  'boolean-uneste': 'vectori.boolean-uneste', 'boolean-scade': 'vectori.boolean-scade', 'boolean-intersecteaza': 'vectori.boolean-intersecteaza', 'leaga-caile': 'document.leaga-caile', 'optiuni-legare': 'editare.legare.optiuni', grupeaza: 'document.grupeaza', degrupeaza: 'document.degrupeaza', 'nod-colt': 'unealta.noduri', 'nod-ambele': 'unealta.noduri', 'nod-o-parte': 'unealta.noduri', 'nod-desparte': 'unealta.noduri', 'nod-leaga': 'unealta.noduri',
 };
 
 // Numele scurt al unei etichete (înaintea parantezei sau a celor două puncte, fără „…”) e cel din `editareCalcul.ts`: același
@@ -137,7 +137,7 @@ function lipsuri(m: Manual, usi: readonly Usa[]): string[] {
   return out;
 }
 
-test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sunt 136)', () => {
+test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sunt 148)', () => {
   assert.equal(new Set(USI.map((u) => u.id)).size, USI.length);
   for (const u of USI) for (const l of LIMBI_MANUAL) assert.ok(numeScurt(u.eticheta[l]).length >= 2, `${u.id} (${l})`);
   assert.equal(numeScurt('Transformare (S): mânerele'), 'Transformare');
@@ -171,7 +171,7 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // 28.1↑t), încă una: `editare.ghidaje`. Clipboardul (ADR 0254 §3, felia 28.2↑-1), încă patru: `document.decupeaza`,
   // `document.copiaza`, `document.lipeste`, `document.lipeste-pe-loc`. Conturul reliefului (ADR 0328, felia 19.1↑m-2), încă
   // una: `foaie.contur-relief`.
-  assert.equal(USI.length, 136);
+  assert.equal(USI.length, 148);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {
@@ -417,7 +417,7 @@ test('fiecare control cu data-editare din bara editării are ușa lui (un contro
     assert.ok(USI.some((u) => u.id === usa), `${c} → ${usa}`);
   }
   // Și ușile ajutorului după context (F1, `usaDeAcum` din Editare) sunt acoperite.
-  for (const id of ['export.gcode', 'import.svg', 'vedere.paleta', 'vedere.aspect', 'vedere.freze', 'vedere.setari', 'vedere.proiecte', 'vedere.masina', 'editare.3d', ...UNELTE.map((u) => `unealta.${u}`)]) {
+  for (const id of ['export.gcode', 'import.svg', 'vedere.paleta', 'vedere.aspect', 'vedere.freze', 'vedere.setari', 'vedere.proiecte', 'vedere.masina', 'trasee.vedere-3d', ...UNELTE.map((u) => `unealta.${u}`)]) {
     assert.match(sursa, id.startsWith('unealta.') ? /`unealta\.\$\{unealta\}`/ : new RegExp(`'${id.replace('.', '\\.')}'`));
     for (const m of manuale()) assert.ok(capitolPentru(m, id), `${m.limba}: F1 pe „${id}” n-are capitol`);
   }

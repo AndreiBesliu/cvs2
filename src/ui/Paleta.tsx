@@ -12,7 +12,7 @@ export const mesaje = mesajeGata();
 mesaje.catch(() => undefined);
 
 /** O acțiune a registrului, cum o arată paleta: din `toate()` (`actiuni.ts`). `nume`: parametrul etichetei (o extensie). */
-export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpla; readonly stare: RezultatActiune; readonly nume?: string };
+export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpla; readonly stare: RezultatActiune; readonly nume?: string; readonly tasta?: string | undefined };
 
 /**
  * Extensiile instalate ajung în paletă fără registru (ADR 0232 §C.14), ca pornirea să nu crească: paleta întreabă gazda
@@ -23,6 +23,10 @@ export type ElementPaleta = { readonly id: string; readonly eticheta: CheieSimpl
  */
 export type CerereExtensiiPaleta = {
   instalate?: Array<{ id: string; nume: string }>; readonly deschide?: string; readonly imprimanta?: true;
+  /** Instalarea din fișier (felia 28.2↑-7): gazda cere fișierul `.zip`, ca butonul din bibliotecă. */
+  readonly fisier?: true;
+  /** Cu `deschide`, o extensie neinstalată își arată pagina din bibliotecă (felia 28.2↑-7). */
+  readonly pagina?: true;
 };
 const EVENIMENT_EXTENSII = 'cncvs2-extensii';
 const DESCHIDE_EXTENSIA = 'extensii.deschide:';
@@ -61,7 +65,11 @@ const GESTURI: Readonly<Record<string, CheieSimpla>> = {
 /** Grupurile, în ordinea paletei, după prefixul id-ului. */
 const GRUPURI: ReadonlyArray<readonly [CheieSimpla, readonly string[]]> = [
   ['paleta.grup.fisier', ['import', 'export']],
+  ['paleta.grup.unelte', ['unealta']],
   ['paleta.grup.document', ['document']],
+  ['paleta.grup.vectori', ['vectori']],
+  ['paleta.grup.trasee', ['trasee', 'taiere']],
+  ['paleta.grup.masina', ['masina']],
   ['paleta.grup.istoric', ['istoric']],
   ['paleta.grup.selectie', ['selectie']],
   ['paleta.grup.vedere', ['vedere']],
@@ -159,7 +167,7 @@ export function Paleta({ elemente, tasta, onAlege, onInchide, focusInapoi }: Pro
               <div id={`paleta-${g.cheie}`} className="paleta-grup" role="presentation">{t(g.cheie)}</div>
               {g.elemente.map((e) => {
                 const gest = GESTURI[e.id];
-                const k = tasta(e.id);
+                const k = e.tasta ?? tasta(e.id);
                 return (
                   <div
                     key={e.id}
