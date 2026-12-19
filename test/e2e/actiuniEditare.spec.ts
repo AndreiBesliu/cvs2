@@ -33,6 +33,10 @@ test('paleta are uneltele, cu tasta lor, iar o unealtă aleasă de acolo e apăs
   await page.keyboard.press('Escape');
   await dinPaleta(page, 'unealta.dreptunghi');
   await expect(page.locator('[data-unealta="dreptunghi"]')).toHaveAttribute('aria-pressed', 'true');
+  // Butonul din bară trece prin aceeași acțiune: Cerc apăsat îl alege pe el, nu altă unealtă.
+  await page.locator('[data-unealta="cerc"]').click();
+  await expect(page.locator('[data-unealta="cerc"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-unealta="dreptunghi"]')).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('Lipire și Grilă, din paletă, schimbă comutatoarele din bară; vederea 3D se deschide', async ({ page }) => {
