@@ -19,8 +19,9 @@ export type { OperatieBoolean };
 
 /**
  * De ce booleanul nu se poate face. `relief`: o formă aleasă e un relief (ADR 0310), nu un contur. `multe`: peste
- * `FORME_BOOLEAN_MAXIM`. `complicat`: găurile a două părți unite s-ar suprapune, sau o parte ar rămâne o insulă într-o gaură
- * a ei (ADR 0186 §2: se face în doi pași).
+ * `FORME_BOOLEAN_MAXIM`. `complicat`: o parte ar rămâne o insulă într-o gaură (`golMinus`), sau
+ * scăderea ar face o gaură într-un gol (`regiuneMinus`); găurile care se suprapun la unire se unesc (10.7↑a-2). ADR 0186 §2:
+ * se face în doi pași.
  */
 export type MotivBoolean = 'doua' | 'compusa' | 'deschisa' | 'disjuncte' | 'nimic-comun' | 'gol' | 'esuat' | 'relief' | 'multe' | 'complicat';
 

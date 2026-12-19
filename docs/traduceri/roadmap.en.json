@@ -1845,6 +1845,10 @@
       "ro": "Profilurile parametrice în „Frezele mele” și în catalog",
       "en": "The parametric profiles in “My bits” and in the catalog"
     },
+    "34a3589f20b7ca8f": {
+      "ro": "**Offsetul căilor deschise: motivele numesc cauza** (recenzia lui 10.7↑b, 50496709032, prin sesiunea principală: nimic important, două mărunțișuri). O cale deschisă nepotrivită (se atinge singură, capetele în același punct) are motivul `cale`, nu „încearcă altă distanță”; regula „nimic pe jumătate” (o asemenea cale oprește și formele alese lângă ea) e scrisă în ADR 0186 §6. Pe Stânga / Dreapta, o parte fără loc are `nu-incape-deschisa`, nu „spre interior”; la Bandă, doar lipsa de loc dă `banda`, alt refuz al motorului `esuat`; banda primește părțile celei de-a doua încercări a motorului (distanța + 1e-4). Probele întâi, roșii pe codul de dinainte. Otrăvurile 10.7b-2 5 / 5. Documentul, programul și mărimea neschimbate.",
+      "en": "**Offset of open paths: the refusals name the cause** (review of 10.7↑b, 50496709032, via the main session: nothing important, two minor findings). An unsuitable open path (it touches itself, its ends at the same point) gets the reason `cale`, not “try another distance”; the “nothing half-done” rule (such a path also stops the shapes chosen next to it) is written in ADR 0186 §6. On Left / Right, a side with no room gets `nu-incape-deschisa`, not “inward”; in Band, only the lack of room gives `banda`, any other engine refusal `esuat`; the band accepts the pieces from the engine's second attempt (distance + 1e-4). Tests first, red on the code before. Poisons 10.7b-2 5 / 5. The document, the program and the size are unchanged."
+    },
     "34ad38b3a468f121": {
       "ro": "Panourile pe foi",
       "en": "Panels on sheets"
@@ -5688,6 +5692,10 @@
     "a88220e1b84952a5": {
       "ro": "Proba pe hârtie a manivelei măsoară până la centrul axului vecin",
       "en": "The crank's paper check measures to the centre of the neighbouring axle"
+    },
+    "a89212e4691ef5ad": {
+      "ro": "Offsetul căilor deschise: motivele numesc cauza",
+      "en": "Offset of open paths: the refusals name the cause"
     },
     "a8975ff227618439": {
       "ro": "**Desenele fundului plat și ale incrustației în V; lemnul din jurul dopului pe cartonașe** (fără mașină; ADR 0290, „Implementarea 28.8↑d-1”; prima parte a lui 28.8↑d, banda în d-2). Secțiunea V-carve-ului: pereții la D·tan(θ/2) de contur, ca lucrarea, apoi fundul plat al frezei drepte (de la 2·D·tan(θ/2) lățime), inelele V ale unei incrustații fără ea, ori lemnul rămas. Secțiunea incrustației: dopul întors oprit la S = D − g, jocul g, spațiul H, contactul pereților și marginea, ca valorile pe hârtie. Fața coborâtă / banda, cartonașe cu poze. **Găsit pe drum:** frezele apăreau la sutime în desene (Ø 3,18 pentru 3,175), și în desenul frezei din 28.8↑b-1; acum la miime. **Probele:** 2 unitare noi (peretele față de `traseuVcarve`, valorile față de `valoriIncrustatie`), 1 e2e nouă, probele incrustației pe cartonașe; rapidul local 10 055 / 0. **Otrăvurile:** `28.8d1.py`, 15 / 15 (7 unitare, 8 e2e). **Mărimea:** totalul 812,7 / 900 (+1,3 kB), pornirea neschimbată.",

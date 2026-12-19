@@ -650,7 +650,9 @@ from the same engine as cutting, exact, made of lines and arcs. **Corners:**
 
 The direction (outwards / inwards) only matters on closed shapes. The band cannot be made when the path comes closer to itself
 than twice the distance (a narrow U, for example): the panel says why; try a smaller distance or a parallel path. Curves
-(cubics) go in as arcs, within 0.001 mm, as for cutting.
+(cubics) go in as arcs, within 0.001 mm, as for cutting. A path that touches itself (or has its ends at the same point) stops
+the whole offset, also for the shapes chosen with it: the panel says so; take it out of the selection or fix it with Check
+vectors.
 
 Each shape is offset by its own inside (for a part with several outlines, each outline on its own), and a contour that breaks into pieces gives several shapes. The new shapes are independent paths, with their default
 operation, chosen after Apply; the originals stay, and it is all a single undo step.
