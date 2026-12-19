@@ -183,6 +183,18 @@ test('regula 7: o citire după o mișcare manuală așteaptă Idle-ul proaspăt 
   assert.equal(emu.pozitie.x, 20);
 });
 
+test('regula 7: comenzile omului pleacă una câte una: a doua așteaptă răspunsul primei, și când nu e o citire', () => {
+  const scrise = (a: readonly Actiune[]): string[] => a.flatMap((x) => (x.tip === 'scrie' ? [String.fromCharCode(...x.octeti)] : []));
+  const a = pas(fluxNou(), { tip: 'manual', id: 'unu', text: 'G0 X1' });
+  assert.deepEqual(scrise(a.actiuni), ['G0 X1\n']);
+  const b = pas(a.stare, { tip: 'manual', id: 'doi', text: 'G0 X2' });
+  assert.deepEqual(scrise(b.actiuni), [], 'a doua a plecat cât prima n-avea răspuns');
+  assert.deepEqual(b.stare.coada.map((c) => c.id), ['doi']);
+  const c = pas(b.stare, { tip: 'primit', linie: 'ok' });
+  assert.deepEqual(scrise(c.actiuni), ['G0 X2\n']);
+  assert.deepEqual(c.stare.coada, []);
+});
+
 test('comenzile manuale: refuzate în flux, cu caractere de timp real, prea lungi sau goale; startul fără program; continuă în afara barierei', async () => {
   const emu = new EmulatorGrbl();
   const s = incarcat(await program(`${ANTET}${Array.from({ length: 30 }, (_, k) => `G1 X${k % 2 ? 0 : 1} F300`).join('\n')}\n`));

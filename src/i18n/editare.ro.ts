@@ -1245,7 +1245,7 @@ export const roEditare = {
   'setari.masina.citeste.neconectat': 'Mașina nu e legată: leag-o în fereastra Mașina, apoi citește setările ei.',
   'setari.masina.citeste.in-lucru': 'Mașina are o lucrare pornită: setările se citesc după ce se termină.',
   'setari.masina.citeste.alarma': 'Mașina e în alarmă: deblocheaz-o întâi, din fereastra Mașina.',
-  'setari.masina.citeste.ocupat': 'Mașina nu stă pe loc sau încă răspunde la altă comandă: încearcă din nou când starea ei e Idle.',
+  'setari.masina.citeste.ocupat': 'Mașina n-a spus încă că stă pe loc (Idle) sau încă răspunde la altă comandă: butonul pornește singur când e gata.',
   'setari.masina.citeste.pierdut': 'Legătura cu mașina s-a pierdut înainte de răspuns: câmpul a rămas neschimbat.',
   'setari.masina.citeste.gol': 'Controlerul n-a trimis nicio setare ($N=…): câmpul a rămas neschimbat.',
   'setari.masina.citeste.timp': 'Controlerul n-a răspuns în 10 secunde: câmpul a rămas neschimbat.',
