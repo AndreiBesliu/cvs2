@@ -67,6 +67,7 @@ export const en = {
   'motiv.nimic-de-refacut': 'Nothing to redo.',
   'motiv.niciun-punct': 'No point was given.',
   'motiv.nimic-ales': 'Nothing was chosen.',
+  'motiv.urechi-foi': 'While you choose the tabs, the sheets do not change.',
   'motiv.fara-extensie-forme': 'First open an extension that receives shapes from the drawing.',
   'motiv.plafon': 'The project is at its limit of shapes: this would make it too large to open again.',
   'motiv.prea-departe': 'The shape would end up over 10,000 km from the sheet: the project could not be opened again.',

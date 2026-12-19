@@ -2111,7 +2111,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         <DialogAsezare doc={doc} idFoaie={idActiva} selectie={selectieValida}
           stare={(c) => stare(registru, 'foaie.aseaza', context({ asezare: () => c }))}
           // Deschis peste modul urechilor (nu se poate azi, dar orice drum nou), nu mută instanțele de sub mod (28.2↑-11).
-          aseaza={(c) => (modDinExport ? { ok: false, motiv: 'motiv.nimic-ales' } : ruleaza(registru, 'foaie.aseaza', context({ asezare: () => c })))}
+          aseaza={(c) => (modDinExport ? { ok: false, motiv: 'motiv.urechi-foi' } : ruleaza(registru, 'foaie.aseaza', context({ asezare: () => c })))}
           onInchide={() => { setDialogAsezare(false); }} />
       )}
       {aspect && (

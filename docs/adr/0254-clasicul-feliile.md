@@ -316,3 +316,12 @@ mod), deschiderea dialogului din panoul tăierii are aceeași gardă, iar aplica
 **Proba întâi:** `urechi-alese.spec.ts` (+1), pe ambele drumuri, roșie pe codul de dinainte. **Otrăvurile:**
 `test/otravuri/28.2-11.py`.
 
+## Implementarea (28.2↑-12)
+
+Mărunțișurile recenziei lui 28.2↑-11 (50529865369). **Proba „Așază” nu mai trece pe loc:** dialogul „Așază pe foi” vine la
+cerere, deci `toHaveCount(0)` cerut imediat după clic trecea și fără gardă, înaintea încărcării. Acum proba deschide
+dialogul o dată înaintea modului (bucata e încărcată), iar după „Așază” din mod așteaptă închiderea meniului și două cadre,
+apoi cere că dialogul lipsește; fără garda din `aseaza` (otrava F02), dialogul apare chiar atunci și proba cade.
+**Refuzul din dialog are motivul lui,** `motiv.urechi-foi` („Cât alegi urechile, foile nu se schimbă.”), în locul lui
+`motiv.nimic-ales`, deși azi nu se poate ajunge la el din browser (F03).
+

@@ -3413,6 +3413,10 @@
       "ro": "Zero și Zero Rest: pe un strat al reliefului, regiunea vectorilor aleși golită sau pusă la…",
       "en": "Zero and Zero Rest: on a relief layer, the region of the selected vectors emptied or set to…"
     },
+    "6295184951fc0923": {
+      "ro": "Clasicul: mărunțișurile recenziei lui 28.2↑-11",
+      "en": "Classic: the small fixes from the 28.2↑-11 review"
+    },
     "62adc5ca19ce0931": {
       "ro": "Gata pe 09.11",
       "en": "Done on 09.11"
@@ -4428,6 +4432,10 @@
     "8108a6373dfdea25": {
       "ro": "14.B↑: fila Sugestii",
       "en": "14.B↑: the Suggestions tab"
+    },
+    "8124e7d0212e5c59": {
+      "ro": "**Clasicul: mărunțișurile recenziei lui 28.2↑-11** (ADR 0254 §2; recenzia 50529865369). Proba „Așază” din modul urechilor așteaptă sfârșitul gestului, cu bucata dialogului deja încărcată; refuzul din dialog are motivul lui (`motiv.urechi-foi`). **Otrăvurile:** F02 din 28.2-11, căzută din nou.",
+      "en": "**Classic: the small fixes from the 28.2↑-11 review** (ADR 0254 §2; review 50529865369). The “Arrange” probe in the tabs mode waits for the gesture to finish, with the dialog chunk already loaded; the refusal in the dialog has its own reason (`motiv.urechi-foi`). **Poisons:** F02 from 28.2-11, failing again."
     },
     "8125dfaf7eb2f6cf": {
       "ro": "3.Cr (semnul din bară, ADR 0231 2a)",

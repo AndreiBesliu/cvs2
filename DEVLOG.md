@@ -22873,6 +22873,17 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-11 (`unire-1219n`): „Recenzia lui -11, 50529865369 […] doar două
+mărunțișuri. Pune-le peste -3 […] `toHaveCount(0)` pe dialogul „Așază pe foi” trece pe loc […] refuzul din `DialogAsezare`
+cât ține modul folosește `motiv.nimic-ales`. Dă-i un motiv al lui”.
+
+**Started:** 19.12, 19:35.
+
+**Completed:** 19.12. Proba așteaptă sfârșitul gestului, cu bucata dialogului încărcată înainte; fără gardă (F02) cade.
+Motivul `motiv.urechi-foi`, în ambele limbi.
+
 ## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
