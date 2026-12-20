@@ -172,16 +172,16 @@ function capeteRetrase(g: Seg, vabs: number, eps: number): Seg[] {
     return lo;
   };
   // Lângă capătul retras, partea dinăuntru a curbei s-ar plia (raza de curbură sub înălțimea benzii, ca √t): coarda se
-  // întinde și peste ea, până unde |κ| · |v| ≤ ½, dacă abaterea rămâne sub dublul pragului (altfel, refuzul `pliu`).
+  // întinde și peste ea, până unde |κ| · |v| ≤ 0,9, dacă abaterea rămâne sub dublul pragului (altfel, refuzul `pliu`).
   const curbura = (t: number): number => {
     const d = derivataPe(g, t), dd = derivata2Cubica(g, t), l = Math.hypot(d.x, d.y);
     return l > 0 ? Math.abs(d.x * dd.y - d.y * dd.x) / (l * l * l) : Infinity;
   };
   const pliuPana = (laSfarsit: boolean): number => {
     const k = (t: number): number => vabs * curbura(laSfarsit ? 1 - t : t);
-    if (k(0.5) > 0.5) return 0;
+    if (k(0.5) > 0.9) return 0;
     let lo = 0, hi = 0.5;
-    for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (k(mid) <= 0.5) hi = mid; else lo = mid; }
+    for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (k(mid) <= 0.9) hi = mid; else lo = mid; }
     return hi;
   };
   const lung = (laSfarsit: boolean): number => {
@@ -384,7 +384,7 @@ export function taieForme(forme: readonly FormaIesita[], bi0: Bisectoare): Forma
   return rez;
 }
 
-type LaturaJudecata = {
+export type LaturaJudecata = {
   readonly G: Ghid; readonly t0: number; readonly t1: number; readonly inchisa: boolean;
   readonly motive: ReadonlyArray<{ readonly u0: number; readonly u1: number; readonly forme: readonly FormaIesita[] }>;
 };
@@ -397,10 +397,11 @@ type LaturaJudecata = {
  * - niciun punct al unui motiv (de latură sau de colț) nu e înăuntrul altui motiv, mai departe de marginea lui decât
  *   toleranța: motivele nu se suprapun (de pildă laturile opuse ale unei benzi prea înalte, sau două laturi lângă un colț
  *   ascuțit pe care motivul de colț nu-l acoperă).
- * Toleranța judecății e a chenarului plus a liniei frânte.
+ * Toleranța judecății e a chenarului plus a liniei frânte. Exportată pentru probe.
  */
-function inBanda(laturi: readonly LaturaJudecata[], colturi: ReadonlyArray<readonly FormaIesita[]>, vmin: number, vmax: number, tol: number): boolean {
-  const tolPoli = tol / 4, tolB = tol + tolPoli + 1e-7;
+export function inBanda(laturi: readonly LaturaJudecata[], colturi: ReadonlyArray<readonly FormaIesita[]>, vmin: number, vmax: number, tol: number): boolean {
+  // Linia frântă a laturii, la cel mult max(¼ toleranță, 1 µm) de curbă: sub 1 µm, pasul n-ar mai scădea decât costul.
+  const tolPoli = Math.max(tol / 4, 1e-3), tolB = tol + tolPoli + 1e-7;
   const vabs = Math.max(Math.abs(vmin), Math.abs(vmax)), M = vabs + 1;
   const esantioane = (f: FormaIesita): P[] => {
     const v = f.varfuri, n = v.length, ns = f.inchis ? n : n - 1, pct: P[] = [];

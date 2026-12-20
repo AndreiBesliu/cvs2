@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conturCerc, conturDreptunghi, LINIE, type Contur } from '../../src/geom/contur.ts';
-import { chenar, OPTIUNI_CHENAR, taieForme, type FormaIesita, type OptiuniChenar, type RezultatChenar } from '../../src/model/chenar.ts';
+import { chenar, inBanda, OPTIUNI_CHENAR, taieForme, type FormaIesita, type OptiuniChenar, type RezultatChenar } from '../../src/model/chenar.ts';
 import { arie, judecaChenarul, poligon, type ConturHartie, type FormaJson } from '../oracles/chenar.ts';
 
 const MOTIV = [conturDreptunghi(200, 30, 10, 5)];
@@ -512,11 +512,18 @@ function judecaPeContur(r: Extract<RezultatChenar, { ok: true }>, C: Contur, sem
   let k = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   for (const q of p) k = { minX: Math.min(k.minX, q.x), minY: Math.min(k.minY, q.y), maxX: Math.max(k.maxX, q.x), maxY: Math.max(k.maxY, q.y) };
   let goluri = 0, dubluri = 0;
+  const cutii = poli.map((fs) => fs.map((pp) => {
+    let c = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const q of pp) c = { x0: Math.min(c.x0, q.x), y0: Math.min(c.y0, q.y), x1: Math.max(c.x1, q.x), y1: Math.max(c.y1, q.y) };
+    return c;
+  }));
   for (let y = k.minY - vmax; y < k.maxY + vmax; y += 1.1) for (let x = k.minX - vmax; x < k.maxX + vmax; x += 1.1) {
     const q = { x, y }, v = semn * distantaPoligon(q, p);
     if (v < vmin + 0.1 || v > vmax - 0.1) continue;
     let n = 0, lang = false;
-    for (const fs of poli) for (const pp of fs) {
+    for (let fi = 0; fi < poli.length; fi++) for (let pi = 0; pi < poli[fi]!.length; pi++) {
+      const pp = poli[fi]![pi]!, c = cutii[fi]![pi]!;
+      if (x < c.x0 - 0.1 || x > c.x1 + 0.1 || y < c.y0 - 0.1 || y > c.y1 + 0.1) continue;
       for (let i = 0; i < pp.length && !lang; i++) {
         const a = pp[i]!, b = pp[(i + 1) % pp.length]!;
         const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
@@ -543,11 +550,11 @@ test('o latură curbă cu mânerul retras în colț, cu motivul îndoit: în afa
   const r = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'afara' })));
   assert.ok(r.abatere <= OPTIUNI_CHENAR.toleranta, `abaterea ${r.abatere}`);
   assert.deepEqual(judecaPeContur(r, cuCubicaRetrasa(), 1, 0, 5, Math.PI / 2), []);
-  // Înăuntru: κ ≈ 0,0013 / t lângă capăt, deci |κ| · 5 > ½ până la t ≈ 0,013, unde coarda ar devia cu ~0,014 mm (> 0,005).
+  // Înăuntru: κ ≈ 0,0013 / t lângă capăt, deci |κ| · 5 > 0,9 până la t ≈ 0,007, unde coarda ar devia cu ~0,008 mm (> 0,005).
   assert.deepEqual(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'pliu' });
-  // Cu toleranța 0,05, aceeași latură iese bună și înăuntru.
-  const r2 = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru', toleranta: 0.05 })));
-  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, Math.PI / 2, 0.06), []);
+  // Cu toleranța 0,02, coarda se întinde peste pliu (abaterea ~0,008 ≤ 0,01), iar aceeași latură iese bună și înăuntru.
+  const r2 = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru', toleranta: 0.02 })));
+  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, Math.PI / 2, 0.03), []);
 });
 
 test('banda mai înaltă decât jumătate din lățime, înăuntru (dreptunghiul 100 × 6, motivul de 5): laturile opuse s-ar suprapune, refuz `banda`', () => {
@@ -592,4 +599,23 @@ test('intrările ciudate, din sămânță, cu laturi curbe: cubice cu un mâner 
 test('un motiv de colț mic într-un colț dinăuntru ascuțit (triunghiul, 60°): benzile laturilor s-ar suprapune lângă colț, refuz `banda`', () => {
   // Lângă vârf, pe bisectoare, între 5,77 și 10 mm de el, un punct e în ambele benzi, iar motivul de colț 6 × 3 nu-l acoperă.
   assert.deepEqual(chenar(poligonRegulat(3, 80), MOTIV, [conturDreptunghi(300, 30, 6, 3)], opt({ parte: 'inauntru' })), { ok: false, motiv: 'banda' });
+});
+
+test('garda benzii, pe ieșiri stricate anume: un motiv mutat afară din bandă, o cubică bombată între vârfuri bune, doi motive încrucișate fără vârfuri unul în altul; banda curată trece', () => {
+  const G = { seg: [{ a: { x: 0, y: 0 }, b: { x: 100, y: 0 }, s: LINIE }], par: [0, 1], lung: [0, 100], lungime: 100, mediaY: 0 };
+  const lin = (pts: { x: number; y: number }[]): FormaIesita => ({ inchis: true, varfuri: pts.map((p) => ({ p, s: { tip: 'L' } })) });
+  const dr = (x0: number, y0: number, x1: number, y1: number): FormaIesita => lin([{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]);
+  const latura = (motive: { u0: number; u1: number; forme: FormaIesita[] }[]) => [{ G, t0: 0, t1: 0, inchisa: false, motive }];
+  // Curat: două motive alăturate, [0, 10] × [0, 5] și [10, 20] × [0, 5].
+  assert.equal(inBanda(latura([{ u0: 0, u1: 10, forme: [dr(0, 0, 10, 5)] }, { u0: 10, u1: 20, forme: [dr(10, 0, 20, 5)] }]), [], 0, 5, 0.01), true);
+  // Mutat cu 2 mm în sus: iese din bandă.
+  assert.equal(inBanda(latura([{ u0: 0, u1: 10, forme: [dr(0, 2, 10, 7)] }]), [], 0, 5, 0.01), false);
+  // Vârfurile în bandă, dar latura de sus o cubică bombată până la y ≈ 8.
+  const bombat: FormaIesita = { inchis: true, varfuri: [
+    { p: { x: 0, y: 0 }, s: { tip: 'L' } }, { p: { x: 10, y: 0 }, s: { tip: 'L' } },
+    { p: { x: 10, y: 5 }, s: { tip: 'C', c1: { x: 7, y: 9 }, c2: { x: 3, y: 9 } } }, { p: { x: 0, y: 5 }, s: { tip: 'L' } },
+  ] };
+  assert.equal(inBanda(latura([{ u0: 0, u1: 10, forme: [bombat] }]), [], 0, 5, 0.01), false);
+  // Două motive încrucișate (un plus): niciun vârf al unuia în celălalt, doar punctele de pe laturi.
+  assert.equal(inBanda(latura([{ u0: 0, u1: 20, forme: [dr(0, 2, 20, 3)] }, { u0: 9, u1: 11, forme: [dr(9, 0, 11, 5)] }]), [], 0, 5, 0.01), false);
 });
