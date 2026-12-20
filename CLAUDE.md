@@ -3214,6 +3214,11 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, dimineața: **atelierul pornește 3.Cg-10, limita de 15° socotită exact la a doua aplecare** („Pornește
+  limita exactă”, owner-ul, scris direct în sesiunea liniei atelierului la 08:41, verificat de sesiunea principală în
+  transcrierea ei). Easy 3Draw 18.83.0, cu ADR 0413 dacă schimbă o decizie; doar pachetul extensiei. Tot dimineața,
+  owner-ul a confirmat și în sesiunea liniei aranjamentelor ascultătorul de la pornire („mergem cu propunerea
+  sesiunii principale”), deci 28.2↑-18 e în lucru.
 - 20.12.2026, noaptea: **tastatura meniului Clasicului: un ascultător pus la pornire** („Ascultător de la pornire”,
   owner-ul, la întrebarea de după a cincea recenzie). Bara de meniuri (28.2↑-3) și reparațiile ei (-12, -13, -16, -17)
   n-au intrat în `main`: fiecare recenzie a găsit un caz nou în care o tastă apăsată cu meniul deschis ajungea la

@@ -169,8 +169,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 - **28.2↑-3** (bara de meniuri a Clasicului) și reparațiile ei (-12, -13, -16, -17) așteaptă pe `wip/28.1e-zoom`:
   cinci recenzii la rând au găsit taste care trec de meniu la desen. Owner-ul a ales, pe 20.12, un ascultător pus la
   pornire (28.2↑-18). După el, -3…-18 se unesc împreună, cu un complet și o recenzie. 28.2↑-4 parcată până atunci.
-- **Atelierul** oprit până la cuvântul owner-ului (felia de 15°). **Tăierea, exportul:** fără felie. **Linia 3D:** nimic
-  fără owner.
+- **Atelierul:** 3.Cg-10 (limita exactă de 15°, Easy 3Draw 18.83.0), pornită de owner pe 20.12. **Tăierea, exportul:**
+  fără felie. **Linia 3D:** nimic fără owner.
 
 ## Starea pe 19.12.2026, seara (după unirea 293)
 
