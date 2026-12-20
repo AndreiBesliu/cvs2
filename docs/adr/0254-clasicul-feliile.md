@@ -373,6 +373,22 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-20)
+
+Proba `clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) cădea uneori pe `main` `8ff78a60` (o dată din opt la linia
+exportului; în completul ei 50634200147): după Ctrl+X, în fila care doar citește, zona „mesaj” nu apărea. Cauza: lista
+pieselor e a carcasei, deci rândul se poate alege, iar Ctrl+X poate veni, înaintea modulului editării, care se încarcă ultimul
+(după mesajele lui). Refuzul acțiunii mergea la `refuzEditare`, încă gol, și se pierdea. Măsurat: la clic, bucata editării era
+de obicei gata cu 0,2–1,6 s înainte; sub încărcare, ordinea se poate întoarce.
+
+Acum carcasa ține ultimul refuz cerut fără editare (`refuzAsteptat`, `spuneRefuzul` în `App.tsx`) și îl dă editării la
+înregistrare. Înregistrarea vine după efectul care golește refuzul la montare (`Editare.tsx`), deci refuzul rămâne la vedere.
+Un refuz mai nou îl înlocuiește pe cel ținut. Tastele clipboardului venite înaintea modulului lor (`clipboardTaste.ts`, adus
+după prima randare) rămân ale browserului, ca până acum.
+
+Proba ține bucata editării până după Ctrl+X (ruta paginii), întâi cu Ctrl+C repetat până ascultă tastele clipboardului: pe
+codul de dinainte cade de fiecare dată, la refuzul lipsă. Otrăvurile 28.2-20.
+
 ## Implementarea (28.2↑-19)
 
 Recenzia lui 28.2↑-18 (50620369959), verificată de sesiunea principală în cod:
