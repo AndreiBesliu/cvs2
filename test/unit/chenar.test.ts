@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conturCerc, conturDreptunghi, LINIE, type Contur } from '../../src/geom/contur.ts';
 import { chenar, inBanda, OPTIUNI_CHENAR, taieForme, type FormaIesita, type OptiuniChenar, type RezultatChenar } from '../../src/model/chenar.ts';
+import { ghidDinSegmente, laLungime, tangentaCapat } from '../../src/model/anvelopa.ts';
 import { arie, judecaChenarul, poligon, type ConturHartie, type FormaJson } from '../oracles/chenar.ts';
 
 const MOTIV = [conturDreptunghi(200, 30, 10, 5)];
@@ -619,4 +620,14 @@ test('garda benzii, pe ieșiri stricate anume: un motiv mutat afară din bandă,
   assert.equal(inBanda(latura([{ u0: 0, u1: 10, forme: [bombat] }]), [], 0, 5, 0.01), false);
   // Două motive încrucișate (un plus): niciun vârf al unuia în celălalt, doar punctele de pe laturi.
   assert.equal(inBanda(latura([{ u0: 0, u1: 20, forme: [dr(0, 2, 20, 3)] }, { u0: 9, u1: 11, forme: [dr(9, 0, 11, 5)] }]), [], 0, 5, 0.01), false);
+});
+
+test('tangenta din limită, direct: la capătul retras al unei cubice, `tangentaCapat` și `laLungime` dau direcția spre mânerul celălalt, nu (1, 0)', () => {
+  const g = { a: { x: 0, y: 0 }, b: { x: 0, y: -100 }, s: { tip: 'C' as const, c1: { x: 0, y: 0 }, c2: { x: 0, y: -66 } } };
+  const t = tangentaCapat(g, 0);
+  assert.ok(Math.abs(t.x) < 1e-6 && Math.abs(t.y + 1) < 1e-6, `tangentaCapat ${JSON.stringify(t)}`);
+  const G = ghidDinSegmente([g]);
+  assert.ok(G);
+  const c = laLungime(G, 0);
+  assert.ok(Math.abs(c.t.x) < 1e-6 && Math.abs(c.t.y + 1) < 1e-6, `laLungime ${JSON.stringify(c.t)}`);
 });
