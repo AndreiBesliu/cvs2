@@ -29,7 +29,8 @@ o('P07', A, "  const [prag, setPrag] = useState(String(initiale.pragZoomCote));"
   'formularul nu pornește din valoarea salvată')
 o('P08', H, "    case 'prag': return t('admin.set.ist.prag', { inainte: numarLimba(s.inainte), dupa: numarLimba(s.dupa) });",
   "    case 'prag': return t('admin.set.ist.prag', { inainte: String(s.inainte), dupa: String(s.dupa) });", 'e2e', 'istoricul, cu punctul zecimal în română')
-o('E01', S, "    aplicatie: (s) => { tinePragZoomCote(s.pragZoomCote); },\n", "", 'e2e', 'pragul venit din cont nu e ținut de editor')
+# E01: ancora mutată pe codul lui 28.9↑e (pragul vine cu citirea oricărei legături: cotele, mașina).
+o('E01', S, "const aplicatie = (s: SetariAplicatie): void => { tinePragZoomCote(s.pragZoomCote); };", "const aplicatie = (s: SetariAplicatie): void => { void s; };", 'e2e', 'pragul venit din cont nu e ținut de editor')
 o('E02', Z, "    localStorage.setItem(CHEIE_PRAG_ZOOM_COTE, textPragZoomCote(bun));\n", "", 'e2e', 'pragul venit nu rămâne în browser')
 
 SETURI = {}

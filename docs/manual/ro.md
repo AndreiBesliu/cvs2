@@ -1740,6 +1740,12 @@ exportului la deschiderea următoare, iar una din fereastră se vede aici. **În
 1.1, mm, colțul stânga-jos, Z0 sus, Z sigur 5 mm, fără parcare și fără supracursă). Schimbarea frezei se alege doar în fereastra
 exportului (depinde de post și de frezele programului) și se ține și ea.
 
+Cu **contul deschis**, Mașina mea stă și în cont: pe alt calculator, cu același cont, vine singură, la câteva secunde după ce
+intri în cont (fără să deschizi Setările), deci fereastra exportului pornește cu ea. O schimbare (din fereastra exportului, de
+aici sau citită de la mașină) pleacă în cont la 2 secunde după ultima, iar rândul de sub titlu spune cum stau valorile, ca la
+cote. Dacă aceeași valoare s-a schimbat altfel aici și pe alt calculator, o bandă întreabă: **Păstrează-le pe ale mele** sau
+**Ia-le pe cele din cont**; până alegi, rămân cele de aici și nu pleacă nimic. Fără cont, Mașina mea stă doar în acest browser.
+
 Setările $$ nu trebuie lipite de mână: cu mașina legată în fereastra [Mașina](#masina), **Citește setările de la mașină** îi cere
 controlerului `$$` și pune liniile primite (`$0=…`, `$110=…`) în câmpul lor, în locul celor de acolo; sub buton scrie câte setări
 a pus. E doar o citire: controlerului îi pleacă doar `$$` (o vezi în jurnalul Mașinii, cu răspunsul ei), iar în setările lui nu se
@@ -2530,8 +2536,12 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
 unitățile, schimbarea frezei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și setările `$$` lipite.
 Fereastra pornește cu ultimele tale alegeri, și după ce închizi aplicația; o notă din „Mașina și fișierul” o spune, iar
 valorile le găsești și în [Setări › Mașina mea](#setari). Se ține doar o valoare bună: cât un câmp e greșit
-(un Z sigur gol, o supracursă de 3 mm), rămâne ultima lui valoare bună. Nimic nu pleacă pe server și nimic nu intră în
-proiect: pe alt calculator sau în alt browser, fereastra pornește cu valorile implicite. Programul, pentru aceleași valori,
+(un Z sigur gol, o supracursă de 3 mm), rămâne ultima lui valoare bună. Nimic nu intră în proiect. Fără cont, valorile stau
+doar în acest browser: pe alt calculator sau în alt browser, fereastra pornește cu valorile implicite. Cu **contul deschis**, stau
+și în cont: pe alt calculator, cu același cont, vin singure, la câteva secunde după ce intri, iar nota din fereastră spune „în
+acest browser și în cont”, cât planul contului le scrie în cont (vezi [Setări › Mașina mea](#setari)). Cu fereastra deschisă, o
+valoare schimbată între timp în Setări, în altă filă sau venită din cont se vede pe loc în ea, iar rezultatul unui export de
+dinainte dispare (era al valorilor vechi). Programul, pentru aceleași valori,
 are aceiași octeți; verifică totuși originea, Z0 și postul înainte de fiecare export, fiindcă acum nu mai pornesc din colțul
 stânga-jos și GRBL 1.1.
 
