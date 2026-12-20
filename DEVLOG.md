@@ -23130,6 +23130,19 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-20 — Felia 28.2↑-22: coordonatele cursorului în formatul limbii (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-4, -19b, -20 și -21: „Coordonatele cu punct din bara de stare (`mm()`
+din `CipuriVedere.tsx`): da, fă-le tu, ca 28.2↑-22, după ce intră unirea asta. Virgula după limba de acum, ca numele
+elementelor (3.Av, `numarDescriere`), și în Insule; proba întâi (cere virgula în română și punctul în engleză), otrăvurile,
+porțile. Fără nimic în pornire peste 0,1 kB.”
+
+**Started:** 20.12, 17:30.
+
+**Completed:** 20.12. Cursorul din bara de stare și din bara de jos scrie în română cu virgula zecimală, în engleză cu punctul,
+schimbat odată cu limba. Proba din `carcasa.spec.ts`, roșie pe codul de dinainte; proba Clasicului cere virgula. Pornirea
++0,024 kB. Otrăvurile 28.2-22, 3 / 3.
+
 ## 2026-12-20 — Felia 28.2↑-21: Clasicul pe telefon e Insulele; Aspectul nu-l oferă încă (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 28.2↑-4 (50640164305): „Pe telefon (sub 40 rem), Clasicul pierde Lipire,

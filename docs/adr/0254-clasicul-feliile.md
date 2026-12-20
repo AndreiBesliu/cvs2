@@ -373,6 +373,15 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-22)
+
+Cursorul din bara de stare (Clasicul) și din bara de jos (Insulele) scria coordonatele cu punct și în română (`mm()` din
+`src/ui/CipuriVedere.tsx`), lângă numele elementelor, scrise cu virgulă din felia 3.Av. Acum scrie în formatul limbii de acum:
+în română cu virgula zecimală, în engleză cu punctul, ca `numarDescriere`, și se schimbă odată cu limba (`useLimba` dă limba).
+`src/ui` nu importă din `src/app`, deci regula, un rând, stă lângă `mm()`. Proba întâi: `carcasa.spec.ts` cere virgula în
+română și, după trecerea pe engleză, punctul, cu aceleași cifre (roșie pe codul de dinainte); proba Clasicului cere virgula.
+În pornire, +0,024 kB. Otrăvurile 28.2-22.
+
 ## Implementarea (28.2↑-21)
 
 Recenzia lui 28.2↑-4 (50640164305), verificată de sesiunea principală în cod:
@@ -392,8 +401,8 @@ Recenzia lui 28.2↑-4 (50640164305), verificată de sesiunea principală în co
    în cazul cel mai lat (Ghidaje, timpul traseului, două foi); nota liniei spune -14 și -15 pentru docuri și filele foilor.
 
 Probele, scrise întâi și roșii pe -4: la 390 px, Clasicul arată exact ce arată Insulele (Lipire și Grilă la vedere);
-zoomul la 99,6 % și „100 %” ales din nou. Cursorul scrie coordonatele cu punct și în română (`mm()` din `CipuriVedere.tsx`,
-ca în Insule), neatins aici. Otrăvurile 28.2-21.
+zoomul la 99,6 % și „100 %” ales din nou. Cursorul scria coordonatele cu punct și în română (`mm()` din `CipuriVedere.tsx`,
+ca în Insule), neatins aici: reparat în 28.2↑-22. Otrăvurile 28.2-21.
 
 ## Implementarea (28.2↑-20)
 

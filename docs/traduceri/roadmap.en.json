@@ -3321,6 +3321,10 @@
       "ro": "Stack-ul",
       "en": "The stack"
     },
+    "5db36c84bc20eb3c": {
+      "ro": "Cursorul scrie coordonatele în formatul limbii",
+      "en": "The cursor writes coordinates in the language's format"
+    },
     "5db49ac8e003596e": {
       "ro": "17.A↑e (textura pe lemn)",
       "en": "17.A↑e (the texture on wood)"
@@ -6940,6 +6944,10 @@
     "caa76ff92bd0dde2": {
       "ro": "Operațiile piesei",
       "en": "Part operations"
+    },
+    "caaf1bb040becf20": {
+      "ro": "**Cursorul scrie coordonatele în formatul limbii** (ADR 0254, „Implementarea (28.2↑-22)”; cerută de sesiunea principală după 28.2↑-21). În bara de stare a Clasicului și în bara de jos a Insulelor, coordonatele cursorului ieșeau cu punct și în română; acum, ca numele elementelor (felia 3.Av), cu virgulă în română și cu punct în engleză, schimbate odată cu limba. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-22.",
+      "en": "**The cursor writes coordinates in the language's format** (ADR 0254, “Implementation (28.2↑-22)”; asked for by the principal session after 28.2↑-21). In Classic's status bar and in the Islands' bottom bar, the cursor coordinates came out with a dot even in Romanian; now, like element names (slice 3.Av), with a comma in Romanian and a dot in English, switched along with the language. The test, red on the code before. Poisons 28.2-22."
     },
     "cabffaf32531f516": {
       "ro": "Alegerile ferestrei exportului ca cartonașe cu poze",
