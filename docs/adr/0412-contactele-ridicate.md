@@ -50,6 +50,7 @@ vecină deja atinsă care nu mai oprește aplecarea.
   unghiul. Socotită exact, peste codul feliei, ar schimba 23 de verdicte din 2 000 de scene distincte cu bucăți pe un bloc,
   toate din „cade” în „stă pe” (o vecină atinsă înainte de 15°, pe care căutarea n-o mai vedea), și unul din 2 000 cu
   bucăți pe masă; independent de felia aceasta (peste codul de dinainte, tot 23 pe bloc). Rămâne o felie a ei, propusă.
+  Din 3.Cg-10 (ADR 0413), limita e socotită exact.
 - Frecarea, greutatea dată vecinelor și vecina deja atinsă rămân cum erau (ADR 0411).
 
 ## Implementarea (3.Cg-9)

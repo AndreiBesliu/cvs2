@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.83.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, o piesă care se apleacă a doua oară găsește și piesele vecine pe care le atinge înainte de 15°: până acum le scăpa uneori, iar piesa părea că ar cădea.",
+          "en": "In “The model”, a piece leaning a second time also finds the neighbouring pieces it touches before 15°: until now it sometimes missed them, and the piece seemed about to fall."
+        },
+        {
           "versiune": "18.82.0",
           "data": "2026-12-16",
           "ro": "În „Modelul”, o piesă care se apleacă nu se mai sprijină pe punctele pe care stătea și de care s-a ridicat; ele o țin din nou doar dacă ajunge înapoi pe ele.",
@@ -442,8 +448,8 @@
           }
         }
       ],
-      "versiune": "18.82.0",
-      "continut": "3753f2d7e093a7beaaed28c46c2d606ce0ded403841b81b52264d19dbe5b7067"
+      "versiune": "18.83.0",
+      "continut": "f25fcf7606a060fc18482907ce741ed446d0ff17addefbc4bd4709f1504adb18"
     }
   ]
 }
