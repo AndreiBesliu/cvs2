@@ -125,7 +125,12 @@ function judecati(piese: readonly DeVerificat[]): { incalcari: string[]; judecat
   for (const j of jur) {
     const g = rad(j.g), sus = deasupra(g), totul = [...j.sus, ...j.lat].reduce((s, x) => s + x.v, 0);
     let voie = [...sus].reduce((s, x) => s + W.get(x)!, 0);
-    for (const l of j.lat) { laterale++; if (!sus.has(rad(l.de))) voie += l.v; }
+    for (const l of j.lat) {
+      laterale++;
+      // o bucată nu se sprijină de ea însăși (nici de o piesă prinsă de ea)
+      if (rad(l.de) === g) incalcari.push(`grupul ${g} își dă singur o parte laterală`);
+      if (!sus.has(rad(l.de))) voie += l.v;
+    }
     if (totul > voie + 1e-6) incalcari.push(`grupul ${g} judecat cu ${totul.toFixed(1)} mm³, voie ${voie.toFixed(1)}`);
   }
   const iL = piese.findIndex(p => p.cheie!.startsWith('L|')), iB = piese.findIndex(p => p.cheie!.startsWith('B|'));

@@ -21,9 +21,9 @@ FEL = '      for (const i of membriGrup(b)) { out[i]![fel] = true; out[i]!.vecin
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
 o('M00', LG, '|| fara?.has(l.g)) return;', '|| (fara !== undefined && fara.has(l.g))) return;', 'sprijinite', 'martorul (aceeași condiție, scrisă altfel)')
 # --- suportul atins de bucata aplecată
-o('M01', LG, '      daVecinelor(g, masaGrup(membri, lui).V, ies, suporturi.get(g));\n', '      daVecinelor(g, masaGrup(membri, lui).V, ies);\n', 'sprijinite', 'bucata de pe piese dă din nou o parte suporturilor ei')
+o('M01', LG, '      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));\n', '      daVecinelor(g, masaGrup(membri, lui).V, ies);\n', 'sprijinite', 'bucata de pe piese dă din nou o parte suporturilor ei')
 o('M02', LG, '|| fara?.has(l.g)) return;', ') return;', 'sprijinite', 'fără oprirea pentru suporturi: suportul primește partea a doua oară')
-o('M03', LG, '      daVecinelor(g, masaGrup(membri, lui).V, ies, suporturi.get(g));\n', '      daVecinelor(g, masaGrup(membri, lui).V, ies, stau);\n', 'sprijinite', 'bucata de pe piese nu mai dă nimic nimănui (oprită pentru toate grupurile)')
+o('M03', LG, '      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));\n', '      daVecinelor(g, masaGrup(membri, lui).V, ies, stau);\n', 'sprijinite', 'bucata de pe piese nu mai dă nimic nimănui (oprită pentru toate grupurile)')
 o('M04', LG, '        if (d) d.add(g); else dela.set(l.g, new Set([g]));', '        if (d) d.add(l.g); else dela.set(l.g, new Set([l.g]));', 'sprijinite', 'cine a dat partea: vecina însăși, nu bucata sprijinită')
 # --- bucata sprijinită de o vecină care nu ține
 o('M05', LG, FEL, '      for (const i of membriGrup(b)) { void fel; void i; }', 'sprijinite', 'bucata sprijinită rămâne „stă” (cum era până la 3.Cg-13)')

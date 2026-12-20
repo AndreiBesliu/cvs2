@@ -17,24 +17,23 @@ LG = 'extensii/trenulet/sursa/lego/lego.ts'
 AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
 T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 JM = '      judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
-JP = '      judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
 # din 3.Cg-13, cele două chemări diferă: bucata de pe piese nu dă nimic suporturilor ei
 DA = '      daVecinelor(g, masaGrup(membri, lui).V, ies);\n'
-DAP = '      daVecinelor(g, masaGrup(membri, lui).V, ies, suporturi.get(g));\n'
-LAT = 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }'
+DAP = '      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));\n'
+LAT = 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]], de: g }'
 
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
 o('M00', LG, '      const r = sp.rest?.length ? centruLoc(sp.rest) : null;', '      const r = sp.rest && sp.rest.length > 0 ? centruLoc(sp.rest) : null;', 'sprijinite', 'martorul (aceeași condiție, scrisă altfel)')
 o('M01', LG, JM + DA, JM, 'sprijinite', 'bucățile de pe masă nu dau nimic vecinelor')
-o('M02', LG, JP + DAP, JP, 'sprijinite', 'bucățile de pe piese nu dau nimic vecinelor')
-o('M03', LG, LAT, 'const s: Sarcina = { v: V, p: [l.p[0], l.p[1], sp.C![2]] }', 'sprijinite', 'toată greutatea pe fiecare vecină')
-o('M04', LG, LAT, 'const s: Sarcina = { v: V / locuri.length, p: [l.p[0], l.p[1], sp.C![2]] }', 'sprijinite', 'părți egale')
+o('M02', LG, DAP, '', 'sprijinite', 'bucățile de pe piese nu dau nimic vecinelor')
+o('M03', LG, LAT, 'const s: Sarcina = { v: V, p: [l.p[0], l.p[1], sp.C![2]], de: g }', 'sprijinite', 'toată greutatea pe fiecare vecină')
+o('M04', LG, LAT, 'const s: Sarcina = { v: V / locuri.length, p: [l.p[0], l.p[1], sp.C![2]], de: g }', 'sprijinite', 'părți egale')
 o('M05', LG, '      if (r) locuri.push({ g: null, p: r });\n', '', 'sprijinite', 'fără restul locului (masa, contactele): toată greutatea pe vecine')
-o('M06', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [sp.C![0], sp.C![1], sp.C![2]] }', 'sprijinite', 'partea pusă în centrul piesei, nu în locul atins')
+o('M06', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [sp.C![0], sp.C![1], sp.C![2]], de: g }', 'sprijinite', 'partea pusă în centrul piesei, nu în locul atins')
 # M07 scapă, practic echivalentă: înălțimea părții primite contează doar cât vecina se apleacă și se oprește pe ceva în 15°,
 # iar în probe vecina fie se răstoarnă dincolo de 15°, fie stă cu centrul în talpă. Aceeași regulă ca în ADR 0348 (decizia
 # 1: „la înălțimea centrului ei”), probată acolo pe banca cu piciorul scurt (`3.Cg-5.py` M14)
-o('M07', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], 0] }', 'sprijinite', 'partea pusă la înălțimea 0')
+o('M07', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], 0], de: g }', 'sprijinite', 'partea pusă la înălțimea 0')
 o('M08', LG, '              if (j === undefined) { rest.push(', '              if (true) { rest.push(', 'sprijinite', 'punctele atinse ale vecinelor luate drept restul locului')
 o('M09', LG, '      if (!j.sta([...j.sus, ...lat]))', '      if (!j.sta([...lat]))', 'sprijinite', 'vecina judecată din nou fără sarcinile ei de deasupra')
 o('M10', LG, 'out[i]![j.fel] = true; out[i]!.sprijinita = true;', 'out[i]![j.fel] = true; out[i]!.greutate = true;', 'sprijinite', 'cu semnul greutății de deasupra, nu al pieselor sprijinite')
