@@ -3214,6 +3214,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, după-amiaza (unirile 299–301 din cloud): **proba lui 3.Cg-11, bara de meniuri a Clasicului și „Mașina mea”
+  în cont, unite în `main` și publicate pe test** (`8ff78a60`, din ~14:15, proba de fum bună; funcția `preferinte`
+  actualizată înaintea site-ului). **299** 3.Cg-11 (`cac3319d`: proba ramurii fără rădăcină a limitei de 15°, plafonul de
+  90° scris în ADR 0413 ca măsurătoare; doar probe și documente, pe porțile liniei; recenzia 50623708680, nimic
+  important). **300** bara de meniuri a Clasicului, 28.2↑-3, -12, -13, -16, -17, -18 și -19 (`715ad271`): șapte meniuri
+  din registru, cu Alt / F10, iar tastele unui meniu deschis le ia un ascultător pus la pornire, înaintea oricărei unelte
+  (decizia owner-ului din 20.12, după cinci recenzii la rând cu un caz nou); recenzia lui -19 (50627051440), doar un
+  mărunțiș (o otravă fără ancoră, mutată de linie în `7d5c8a8b`); completul stivei 50627108141, verde. Clasicul încă nu se
+  poate alege din Aspect: asta vine cu 28.2↑-4. **301** 28.9↑e și e-2 (`8ff78a60`): valorile „Mașinii mele” se țin și în
+  cont, prin callable-ul `preferinte`, cheia `masina`; fereastra exportului deschisă urmează valorile de acum și scrie
+  doar câmpul schimbat, iar Setările citesc contul la deschidere; recenziile 50620377542 (două lucruri importante,
+  reparate în e-2) și 50628729518 (nimic important; bifa „cât foaia” și proba cotelor, cerute ca 28.9↑e-3); completul
+  stivei 50628791190, verde (unit 13 292 / 0 pe ramura liniei, e2e, emulatoarele, paginile). Pornirea cu ușa și cu
+  Atelierul 124,2 / 125 kB; totalul ~1 220 / 1 400.
 - 20.12.2026, la prânz (a două sute nouăzeci și opta unire din cloud): **3.Cg-10, limita de 15° a celei de-a doua
   aplecări socotită exact (ADR 0413; Easy 3Draw 18.83.0), unită în `main` și publicată pe test** (`7fae2156`, din
   ~11:35, proba de fum bună). Căutarea vecinelor la a doua aplecare mergea până la 15° minus înclinarea de acum, o

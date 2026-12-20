@@ -23102,3 +23102,16 @@ rădăcină care există; „Un commit raportat, cu porțile verzi. După ea, li
 **Completed:** 20.12, 14:12; unitare 84 / 84 (cele legate), browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5
 (Mașina mea și setările în cont); otrăvurile 16 / 16 și, pe emulatoare, 1 / 1; E03 din `28.9a.py` mutată și prinsă din nou;
 pornirea 116,9 kB (neschimbată), totalul 1 216,7 / 1 400 kB (+0,1); serverul nu se schimbă; porțile în CI.
+
+## 2026-12-20 — Felia 28.2↑-20: refuzul lui Ctrl+X dat înaintea editării nu se pierde (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu prioritate: „`test/e2e/clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) e
+instabil pe `main` `8ff78a60` […] Caută cauza […], nu ridica așteptarea. Forțează ordinea rea în probă, ca să cadă de fiecare
+dată pe codul de acum.”
+
+**Started:** 20.12, 16:00.
+
+**Completed:** 20.12. Lista e a carcasei, deci rândul se alege și Ctrl+X poate veni înaintea modulului editării; refuzul
+mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
+editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
+

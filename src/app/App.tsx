@@ -515,7 +515,18 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // Refuzul unei acțiuni pornite de la tastatură sau din paletă, dat modulului editării: el îl spune lângă butoanele
   // acțiunii, ca la clic (Ctrl+G, Ctrl+Shift+G). Fără modul, refuzul rămâne tăcut.
   const refuzEditare = useRef<((id: string, motiv: CheieSimpla) => void) | null>(null);
-  const [setRefuzEditare] = useState(() => (f: ((id: string, motiv: CheieSimpla) => void) | null) => { refuzEditare.current = f; });
+  // Un refuz cerut înaintea modulului editării (lista e a carcasei, deci un rând ales și Ctrl+X pot veni înaintea lui) se
+  // ține aici și se spune la montare, nu se pierde (felia 28.2↑-20). Doar ultimul: unul mai nou îl înlocuiește.
+  const refuzAsteptat = useRef<{ readonly id: string; readonly motiv: CheieSimpla } | null>(null);
+  const [setRefuzEditare] = useState(() => (f: ((id: string, motiv: CheieSimpla) => void) | null) => {
+    refuzEditare.current = f;
+    const r = refuzAsteptat.current;
+    if (f && r) { refuzAsteptat.current = null; f(r.id, r.motiv); }
+  });
+  const spuneRefuzul = (id: string, motiv: CheieSimpla): void => {
+    if (refuzEditare.current) refuzEditare.current(id, motiv);
+    else refuzAsteptat.current = { id, motiv };
+  };
   // Legarea căilor (ADR 0182): pornită de modulul editării (calculul e al workerului); tasta și paleta o cer prin context.
   const legareEditare = useRef<(() => void) | null>(null);
   const [setLegareEditare] = useState(() => (f: (() => void) | null) => { legareEditare.current = f; });
@@ -1275,7 +1286,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     if (!s.ok) {
       // Registrul spune singur rulările (ADR 0262); refuzul de aici și alegerea fișierului nu trec prin el.
       utilizarea.actiune(id, s.motiv);
-      refuzEditare.current?.(id, s.motiv);
+      spuneRefuzul(id, s.motiv);
       return false;
     }
     if (id === 'import.svg') {
@@ -1289,7 +1300,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     else if (registruExtensii.actiuni.has(id)) ruleaza(registruExtensii, id, contextExtensii);
     else {
       const r = ruleazaDocument(id, context());
-      if (!r.ok) refuzEditare.current?.(id, r.motiv);
+      if (!r.ok) spuneRefuzul(id, r.motiv);
       return r.ok;
     }
     return true;
