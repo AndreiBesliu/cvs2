@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cotaCuDistanta, cotaCuText, cotaDezlegata, stareCota, type PunctCota } from '../../src/model/cote.ts';
 import type { Cota } from '../../src/model/document.ts';
-import { citesteAscunse, textAscunse } from '../../src/ui/coteVedere.ts';
+import { ascultaAscunse, CHEIE_ASCUNSE, citesteAscunse, citesteAscunseAcum, comutaAscunsa, textAscunse } from '../../src/ui/coteVedere.ts';
 
 /**
  * Panoul cotei și lista (ADR 0330 §5, felia 10.4↑a-4), partea pură: „Dezleagă” (fiecare capăt legat își scrie punctul citit
@@ -53,4 +53,46 @@ test('foile cu cotele ascunse (ochiul listei), ținute ca listă de id-uri; oric
   assert.deepEqual([...citesteAscunse(textAscunse(new Set(['f1', 'f2'])))].sort(), ['f1', 'f2']);
   for (const t of [null, 'stricat', '{}', '[1,2]', '"f1"']) assert.equal(citesteAscunse(t).size, 0, String(t));
   assert.deepEqual([...citesteAscunse('["f1", 3, "f2", "f1"]')].sort(), ['f1', 'f2'], 'doar textele, o dată');
+});
+
+test('ochiul cotelor din altă filă (felia 10.4↑g-3): aceeași listă nu redesenează, alta se ia pe loc, stocarea golită le arată pe toate', () => {
+  // Fila de aici ascultă evenimentul „storage” al browserului; în probă, fereastra e o imitație care ține ascultătorul.
+  let dinAltaFila: ((e: StorageEvent) => void) | null = null;
+  const g = globalThis as { window?: unknown };
+  const fereastra = g.window;
+  g.window = { addEventListener: (tip: string, f: (e: StorageEvent) => void) => { if (tip === 'storage') dinAltaFila = f; } };
+  try {
+    comutaAscunsa('f1');
+    const ascultator = dinAltaFila as ((e: StorageEvent) => void) | null;
+    assert.ok(ascultator, 'prima citire a ochiului pune ascultătorul celorlalte file');
+    assert.deepEqual([...citesteAscunseAcum()], ['f1']);
+    let redesenari = 0;
+    const opreste = ascultaAscunse(() => { redesenari += 1; });
+    try {
+      const acum = citesteAscunseAcum();
+      const ev = (key: string | null, newValue: string | null) => ({ key, newValue }) as unknown as StorageEvent;
+      // Aceeași listă: nicio redesenare, același obiect.
+      ascultator(ev(CHEIE_ASCUNSE, textAscunse(new Set(['f1']))));
+      assert.equal(redesenari, 0);
+      assert.equal(citesteAscunseAcum(), acum);
+      // O cheie străină: nimic.
+      ascultator(ev('cncvs2.cote', '[]'));
+      assert.equal(redesenari, 0);
+      // Altă listă: luată pe loc.
+      ascultator(ev(CHEIE_ASCUNSE, textAscunse(new Set(['f1', 'f2']))));
+      assert.equal(redesenari, 1);
+      assert.deepEqual([...citesteAscunseAcum()].sort(), ['f1', 'f2']);
+      // Stocarea golită în cealaltă filă (key null): nicio foaie ascunsă.
+      ascultator(ev(null, null));
+      assert.equal(redesenari, 2);
+      assert.equal(citesteAscunseAcum().size, 0);
+      ascultator(ev(null, null));
+      assert.equal(redesenari, 2);
+    } finally {
+      opreste();
+    }
+  } finally {
+    if (fereastra === undefined) delete g.window;
+    else g.window = fereastra;
+  }
 });

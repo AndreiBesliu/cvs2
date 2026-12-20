@@ -23138,6 +23138,39 @@ greutatea dată vecinelor: singura care mai poate face verificarea să tacă des
 
 **Completed:** 20.12, 18:40; porțile în CI.
 
+## 2026-12-20 — Linia exportului: 10.4↑g-2, setările și ochiul cotelor cu mai multe file deschise (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește repararea cotelor cu mai multe file” (owner-ul, în sesiunea liniei exportului; felia lăsată la owner de
+ADR 0295, după 28.9↑e-2).
+**Started:** 20.12, 17:32.
+
+- `src/app/setariCote.ts`: depozitul setărilor cotelor ascultă evenimentul `storage` (`dinAltaFila`), de la prima citire sau
+  scriere, ca `masinaMea.ts`.
+- `src/ui/coteVedere.ts`: la fel foile cu cotele ascunse (ochiul din listă, `ascunseDinAltaFila`).
+- Probele întâi, roșii pe codul de dinainte: `setari.spec.ts` și `cote.panou.spec.ts` (două file), `setariCont.emulator.spec.ts`
+  (două file ale aceluiași cont).
+- ADR 0330 (secțiunea nouă), ADR 0295 (nota), fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 18:15; browserul 13 / 13 pe Setări și pe panoul cotei, emulatoarele 6 / 6 (setările în cont și Mașina
+mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
+în CI.
+
+## 2026-12-20 — Linia exportului: 10.4↑g-3, dovada regulilor de margine ale cotelor cu mai multe file (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale, cu recenzia lui 10.4↑g-2 (50658791574): „Un mărunțiș, pentru o felie următoare a ta,
+dacă vrei: două afirmații din ADR 0330 („Reparația”) nu sunt dovedite de nicio probă sau otravă […]. Codul de azi e corect.”
+(felia pornită de owner era 10.4↑g-2; reparația recenziei, ca felie următoare).
+**Started:** 20.12, 19:20.
+
+- `test/unit/cote.setari.test.ts` și `test/unit/cote.panou.test.ts`: ascultătorul celorlalte file, ținut printr-o fereastră
+  imitată, cu evenimente scrise de mână: aceeași valoare nu redesenează, o cheie străină nu contează, altă valoare se ia,
+  stocarea golită dă implicitele.
+- `src/ui/coteVedere.ts`: `citesteAscunseAcum` și `ascultaAscunse`, exportate pentru probă (nimic altceva schimbat).
+- `test/otravuri/10.4g3.py` (4 / 4), ADR 0330, fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 19:45; unitarele celor două fișiere 25 / 25, otrăvurile 4 / 4 local; serverul, documentul și pornirea,
+neschimbate; porțile în CI.
+
 ## 2026-12-20 — Felia 28.2↑-20: refuzul lui Ctrl+X dat înaintea editării nu se pierde (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, cu prioritate: „`test/e2e/clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) e
@@ -23149,6 +23182,33 @@ dată pe codul de acum.”
 **Completed:** 20.12. Lista e a carcasei, deci rândul se alege și Ctrl+X poate veni înaintea modulului editării; refuzul
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
+
+## 2026-12-20 — Felia 28.2↑-23: Clasicul oferit în Aspectul; mărunțișurile recenziilor lui -20 și -21 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „owner-ul a răspuns (20.12, ~16:45), în sesiunea principală: „Oferă-l acum”. Clasicul
+intră în Aspect acum, cu meniurile și bara de stare, fără să aștepte panourile cu file (28.2↑-14). […]” și cele două liste de
+mărunțișuri ale recenziilor lui -21 (50650445816) și -20 (50650443593). (Mesajele au ajuns după ce coordonatele luaseră
+28.2↑-22, deci oferta e 28.2↑-23.)
+
+**Started:** 20.12, 18:55.
+
+**Completed:** 20.12. Aspectul oferă Clasicul (și pe telefon, cu varianta lui de telefon); focusul ferestrei pe un aranjament
+care se poate alege; `clasic.css` cu `not (max-width: 40rem)`; refuzurile ținute golite la altă selecție și la o acțiune
+reușită, cu cel mai nou arătat la montare; manualul, fișa, nota liniei. Probele, roșii pe codul de dinainte. Otrăvurile
+28.2-23, 7 / 7.
+
+## 2026-12-20 — Felia 28.2↑-22: coordonatele cursorului în formatul limbii (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-4, -19b, -20 și -21: „Coordonatele cu punct din bara de stare (`mm()`
+din `CipuriVedere.tsx`): da, fă-le tu, ca 28.2↑-22, după ce intră unirea asta. Virgula după limba de acum, ca numele
+elementelor (3.Av, `numarDescriere`), și în Insule; proba întâi (cere virgula în română și punctul în engleză), otrăvurile,
+porțile. Fără nimic în pornire peste 0,1 kB.”
+
+**Started:** 20.12, 17:30.
+
+**Completed:** 20.12. Cursorul din bara de stare și din bara de jos scrie în română cu virgula zecimală, în engleză cu punctul,
+schimbat odată cu limba. Proba din `carcasa.spec.ts`, roșie pe codul de dinainte; proba Clasicului cere virgula. Pornirea
++0,024 kB. Otrăvurile 28.2-22, 3 / 3.
 
 ## 2026-12-20 — Felia 28.2↑-21: Clasicul pe telefon e Insulele; Aspectul nu-l oferă încă (Model: Claude Opus 5.5)
 
@@ -23196,4 +23256,5 @@ ADR 0295, după 28.9↑e-2).
 **Completed:** 20.12, 18:15; browserul 13 / 13 pe Setări și pe panoul cotei, emulatoarele 6 / 6 (setările în cont și Mașina
 mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
 în CI.
+
 

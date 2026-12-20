@@ -19,11 +19,10 @@ const INCARCA: { readonly [I in IdAranjament]?: () => Promise<Aranjament> } = {
 export const ARANJAMENTE_DISPONIBILE: readonly IdAranjament[] = IDURI_ARANJAMENT.filter((i) => INCARCA[i] !== undefined);
 
 /**
- * Cele pe care le oferă fereastra Aspectul. Clasicul e în build (cine îl are ținut îl primește), dar nu se oferă încă: răspunsul
- * 5a al owner-ului leagă oferta de „meniurile, docurile și bara de stare”, iar docurile cu file vin în 28.2↑-14 (întrebare
- * deschisă la owner, ADR 0254, „Implementarea (28.2↑-21)”). Oferit, e o schimbare de un rând.
+ * Cele pe care le oferă fereastra Aspectul: toate cele din build. Clasicul se oferă cu meniurile și bara de stare, fără să
+ * aștepte docurile cu file (răspunsul owner-ului din 20.12, „Oferă-l acum”; ADR 0254, „Implementarea (28.2↑-23)”).
  */
-export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');
+export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE;
 
 /** Aranjamentul `id`, cu bucata lui adusă; respins pentru unul pe care build-ul nu-l are sau când bucata nu vine. */
 export function incarcaAranjament(id: IdAranjament): Promise<Aranjament> {

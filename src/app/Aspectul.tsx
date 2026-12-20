@@ -16,6 +16,7 @@ import {
   alegereaDeAcum, CHEIE_ARANJAMENT, IDURI_ARANJAMENT, scrieAlegerea, TEME, type Alegere, type Densitate, type IdAranjament, type Tema,
 } from '../ui/alegereAranjament.ts';
 import { ARANJAMENTE_OFERITE } from '../ui/incarcaAranjament.ts';
+import { tintaFocusAspect } from './aspectFocus.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import './aspect.css';
 
@@ -91,6 +92,9 @@ export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }:
     if (!ARANJAMENTE_OFERITE.includes(id)) return t('aspect.in-curand');
     return id === 'modern' ? t('aspect.implicit') : '';
   };
+  // Focusul la deschidere: pe aranjamentul ales, iar dacă acela e oprit („în curând”), pe primul care se poate alege; un
+  // radio oprit nu primește focusul, care altfel ar cădea pe pagină (recenzia lui 28.2↑-21; 28.2↑-23).
+  const tintaFocus = tintaFocusAspect(alegere.aranjament, ARANJAMENTE_OFERITE);
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="aspect-titlu" data-testid="dialog-aspect">
       <div className="dialog-cutie dialog-aspect">
@@ -103,7 +107,7 @@ export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }:
             const e = eticheta(id);
             return (
               <label key={id} className="aspect-card" data-aspect={id}>
-                <input ref={alegere.aranjament === id ? ales : undefined} type="radio" name="aspect-aranjament" value={id}
+                <input ref={tintaFocus === id ? ales : undefined} type="radio" name="aspect-aranjament" value={id}
                   checked={alegere.aranjament === id} disabled={!poate}
                   aria-labelledby={e ? `aspect-nume-${id} aspect-eticheta-${id}` : `aspect-nume-${id}`} aria-describedby={`aspect-descriere-${id}`}
                   onChange={() => { alegeAranjamentul(id); }} />

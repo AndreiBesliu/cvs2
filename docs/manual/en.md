@@ -51,8 +51,8 @@ The **layout** is how the bars and panels sit around the canvas:
 - **Workshop**: big buttons, for a tablet and next to the machine;
 - **Step by step**: takes you from the drawing to the machine, step by step.
 
-For now, Islands and [Workshop](#atelier) can be chosen; [Classic](#clasic) and Step by step show in the window as “coming
-soon” and come in turn.
+For now, Islands, [Classic](#clasic) and [Workshop](#atelier) can be chosen; Step by step shows in the window as “coming
+soon” and comes later.
 
 The **theme** is the same as the “Theme” button in the bar: as the system, light or dark. **Big buttons** makes the buttons
 taller (48 px; 56 on a touch screen), with any layout: easier to hit on a tablet or with gloves.
@@ -92,9 +92,8 @@ in the palette in Islands too.
 %% capitol: clasic
 
 **Classic** is the layout for people who come from desktop programs or other CAD programs: the commands sit in menus, and
-the state of the view in a bar at the bottom. It will be chosen from the **Appearance** window (the **Account** menu, the
-**Appearance…** row) together with the tabbed docks; until then it shows there as “coming soon”. On a narrow screen (a
-phone), it looks like Islands.
+the state of the view in a bar at the bottom. It is chosen from the **Appearance** window (the **Account** menu, the
+**Appearance…** row); the tabbed docks come later. On a narrow screen (a phone), it looks like Islands.
 
 - **The menu bar**, under the top menu: **File**, **Edit**, **Vectors**, **Toolpaths**, **Machine**, **Extensions**,
   **Help**. Each row is a command of the app, with its key next to it; a row that can't be used right now is dimmed, and
