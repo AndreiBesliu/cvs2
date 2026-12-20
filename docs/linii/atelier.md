@@ -87,7 +87,9 @@ sesiunea liniei, cu lista goală.** **3.Cg-7 (aplecarea bucăților care stau do
 același cuvânt, repetat după unirea lui 3.Cg-6.** **3.Cg-8 (a doua aplecare, după contactul cu o vecină; 18.81.0), ADR 0411,
 la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai departe de sesiunea principală.** **3.Cg-9
 (contactele „stă pe” de la început care se ridică; 18.82.0), ADR 0412, la „Linia propune una (Recommended)” al owner-ului
-(16.12, după-amiaza), dat mai departe de sesiunea principală.** Versiunea următoare a pachetului: 18.83.0._
+(16.12, după-amiaza), dat mai departe de sesiunea principală.** **3.Cg-10 (limita de 15° a căutării vecinelor, socotită
+exact; 18.83.0), ADR 0413, la „Pornește limita exactă” al owner-ului (20.12, în sesiunea liniei).** Versiunea următoare a
+pachetului: 18.84.0._
 
 ## Numerele liniei
 
@@ -95,7 +97,7 @@ la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai depa
   construcțiile**, **0285 decorațiunile de Crăciun**, **0286 lanțul șenilei**, **0287 întinzătorul șenilei**, **0288 știfturile pe forma din cvs2**, **0289 locașurile sub forma din cvs2**: intervalul e plin); sesiunea principală a dat liniei și intervalul **0340–0349**,
   pentru ADR-urile de după (**0340 elicele după audit**, **0341 ventilatorul în „Modelul”**, **0342 piesele Easy 3Draw în foaie și la imprimantă**, acceptat; **0343 fundul gol sub forma din cvs2**, **0344 construcția ca fișier**, **0345 macaraua pe șenile**, **0346 cabina rotitoare și deciziile deschise**, **0347 „ar cădea” și „se răstoarnă”**,
   **0348 greutatea de deasupra**, **0349 așezarea pe piesele vecine**: intervalul e plin). Pe 14.12, la cererea liniei,
-  sesiunea principală a dat intervalul **0410–0419** (**0410 aplecarea bucăților de pe piese**, **0411 a doua aplecare**, **0412 contactele care se ridică**; următorul liber, 0413).
+  sesiunea principală a dat intervalul **0410–0419** (**0410 aplecarea bucăților de pe piese**, **0411 a doua aplecare**, **0412 contactele care se ridică**, **0413 limita de 15° exactă**; următorul liber, 0414).
 - **Feliile:** 3.Ca–3.Cj (planul din ADR 0284, zece felii: literele rămase după 3.Tu, v–z, nu ajungeau) și 3.Tu.
   Sesiunea principală propusese „de la 3.Tv” înainte să afle că ADR-ul fusese deja acceptat de owner ca 0284, cu feliile
   3.C; numerotarea rămâne de confirmat cu ea la unirea lui 3.Ca (dacă cere 0340 și 3.Tv…, redenumirea e mecanică).
@@ -1841,8 +1843,40 @@ la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai depa
   Construcțiile gata: aceleași verdicte, piesă cu piesă.
 - **Easy 3Draw 18.82.0.** Versiunea următoare: 18.83.0.
 - **Ce mai e deschis:** limita de 15° a căutării vecinelor oprește căutarea prea devreme cu o axă neparalelă cu cea de
-  dinainte (socotită exact, ar schimba 23 de verdicte din 2 000 pe un bloc, toate spre „stă pe”: o felie propusă);
-  frecarea; greutatea dată vecinelor; vecina deja atinsă (ADR 0412, „Ce nu face”).
+  dinainte (socotită exact, ar schimba 23 de verdicte din 2 000 pe un bloc, toate spre „stă pe”: o felie propusă; făcută
+  în 3.Cg-10); frecarea; greutatea dată vecinelor; vecina deja atinsă (ADR 0412, „Ce nu face”).
+
+## 3.Cg-10, gata (20.12, în cloud): limita de 15° a căutării vecinelor, socotită exact (ADR 0413)
+
+- **De ce felia aceasta:** găsită la 3.Cg-9 și propusă; owner-ul, pe 20.12, în sesiunea liniei: „Pornește limita
+  exactă” (pe 16.12 spusese „defapt, nu acum”, înaintea pauzei). ADR 0413, propus cu recomandarea aplicată.
+- **Ce face:** la fiecare pas al aplecării, vecinele se caută până la unghiul la care înclinarea ajunge chiar la 15° în
+  jurul axei pasului (prima rădăcină a lui c + a·cos φ + b·sin φ = cos 15°), nu doar „cât mai e” din înclinarea de acum
+  (15° minus înclinarea), care e doar o margine de jos. Dacă nu ajunge niciodată la 15°, un sfert de tură. Nimic nou în
+  atelier.
+- **Unde e:** motorul: `panaLaInclinare` în `seAsaza`, lângă rotațiile pe axă; `ramas` o folosește, pe axa orizontală
+  ([−uy, ux, 0]) sau pe cea oarecare (`w`).
+- **Probele:** unitare, scrise întâi (`trenulet.verificare.limita.test.ts`, șase; două roșii pe motorul de dinainte): pe
+  masă, o piesă oprită întâi de un picior scurt la 9,93°, apoi aplecată în jurul unei margini aproape perpendiculare:
+  limita veche 5,07°, cea exactă 9,53°, pe hârtie; un stâlp atins între ele o ține (până acum, „se răstoarnă”), cu
+  martorii (fără stâlp, unul atins mai devreme, unul după 15°). Pe un bloc, două scene din cele la întâmplare, cu axa a
+  doua înclinată (unghiurile, măsurate pe motor): una „stă pe” (până acum „ar cădea”), cealaltă ține termenul constant al
+  formulei. **Proba lui 3.Cg-8** (`trenulet.verificare.aplecare2.test.ts`): pragul stâlpului B s-a mutat de la 15,70–15,75
+  la 15,25–15,26 (aceeași greșeală); valorile ei (15,9, 15,26, 15,23) prind tot cele două alternative ale axei (praguri
+  măsurate: 16,07 și 15,20).
+- **Otrăvurile:** `3.Cg-10.py`, cele care micșorează limita, 6 / 6 (limita veche, pragul, axa oarecare ca orizontală,
+  termenul constant, proiecția pe axă, plafonul 0), plus martorul, scăpat. Cinci scapă fiindcă o limită mai mare decât cea
+  adevărată nu schimbă niciun verdict (dincolo de 15°, bucata oprită acolo iese oricum „se răstoarnă” sau „ar cădea”):
+  rădăcina greșită, una singură, ultima (dovedit: dau mereu cel puțin limita adevărată); sensul pe axa orizontală și
+  semnul lui b (nicio scenă din 8 000 nu le deosebește). Rulate din nou `3.Cg-8.py` (12 / 12) și `3.Cg-9.py` (13 / 13),
+  care folosesc proba lui 3.Cg-8. Nicio ancoră veche mutată.
+- **Pe scene la întâmplare, distincte** (aceleași ca la 3.Cg-9, 4 semințe): din 8 000 pe un bloc, 53 de verdicte
+  schimbate, toate din „ar cădea” în „stă pe”; din 8 000 pe masă, 2, din „se răstoarnă” în „stă”. Construcțiile gata:
+  aceleași verdicte. Căutarea mereu până la un sfert de tură ar da aceleași verdicte, de vreo 1,7 ori mai lent; cea exactă
+  costă cât cea veche.
+- **Easy 3Draw 18.83.0.** Versiunea următoare: 18.84.0.
+- **Ce mai e deschis:** frecarea; greutatea dată vecinelor; vecina deja atinsă (ADR 0411); o vecină atinsă în ultimul
+  grad dinaintea limitei, sub sfertul de milimetru al ciocnirii (ADR 0413, „Ce nu face”).
 
 ### Reguli și capcane (3.Cg-9)
 
