@@ -181,3 +181,79 @@ test('pe cerc, fiecare latură a motivului îndoit iese dintr-o cubică (tangent
   const r = bun(chenar(conturCerc(0, 0, 50), MOTIV, null, opt({ parte: 'afara' })));
   for (const m of r.laturi[0]!) assert.ok((m[0]?.varfuri.length ?? 0) <= 6, `${m[0]?.varfuri.length} vârfuri`);
 });
+
+// ——— 10.8↑a-2: reparațiile recenziei lui 10.8↑a-1 (50658796504) ———
+
+/** Poligonul regulat cu n laturi, raza R, în jurul originii, trigonometric (sau invers), primul vârf pe axa x. */
+function poligonRegulat(n: number, R: number, invers = false): Contur {
+  const v = Array.from({ length: n }, (_, k) => {
+    const a = (2 * Math.PI * k) / n;
+    return { p: { x: R * Math.cos(a), y: R * Math.sin(a) }, s: LINIE };
+  });
+  return { inchis: true, varfuri: invers ? v.reverse() : v };
+}
+
+test('un vârf sub unghiul colțurilor, cu motivul îndoit: refuz `varf` (poligonul cu 16 laturi, înăuntru); ca colț sau rigid, merge', () => {
+  assert.deepEqual(chenar(poligonRegulat(16, 50), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'varf' });
+  assert.deepEqual(chenar(poligonRegulat(16, 50), MOTIV, null, opt({ parte: 'afara' })), { ok: false, motiv: 'varf' });
+  const colt = bun(chenar(poligonRegulat(16, 50), MOTIV, null, opt({ parte: 'inauntru', unghiColt: 20 })));
+  assert.equal(colt.numere.length, 16);
+  bun(chenar(poligonRegulat(16, 50), MOTIV, null, opt({ parte: 'inauntru', forma: 'rigid' })));
+  // O ruptură care lasă sub toleranță (2 · 5 · tan(0,05°) < 0,01): trece.
+  const aproape: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: LINIE }, { p: { x: 50, y: 0 }, s: LINIE }, { p: { x: 100, y: 100 * Math.tan((0.1 * Math.PI) / 180) / 2 }, s: LINIE }] };
+  bun(chenar(aproape, MOTIV, null, opt({ parte: 'inauntru' })));
+});
+
+test('o racordare mai strânsă decât motivul, oricât de scurtă (R0,05, înăuntru): refuz `pliu`', () => {
+  assert.deepEqual(chenar(conturDreptunghi(0, 0, 100, 60, 0.05), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'pliu' });
+});
+
+test('tangenta din capătul unei cubice cu mânerul retras e cea din limită: colțul de la baza laturii din dreapta se vede, banda rămâne curată', () => {
+  // Pătratul 100, trigonometric, cu latura din dreapta o cubică dreaptă cu primul mâner în capăt (ca din Inkscape).
+  const patrat: Contur = { inchis: true, varfuri: [
+    { p: { x: 0, y: 0 }, s: LINIE },
+    { p: { x: 100, y: 0 }, s: { tip: 'C', c1: { x: 100, y: 0 }, c2: { x: 100, y: 66 } } },
+    { p: { x: 100, y: 100 }, s: LINIE },
+    { p: { x: 0, y: 100 }, s: LINIE },
+  ] };
+  const r = bun(chenar(patrat, MOTIV, COLT, opt({ parte: 'afara' })));
+  assert.equal(r.colturi.length, 4);
+  judeca(r, { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 100 }, 1, 400 * 5 + 4 * 25);
+});
+
+test('la „centru”, decalajul merge în afară oricum ar fi desenat cercul: banda între 0,5 și 5,5 mm', () => {
+  const invers: Contur = { inchis: true, varfuri: [{ p: { x: 50, y: 0 }, s: { tip: 'A', bulge: -1 } }, { p: { x: -50, y: 0 }, s: { tip: 'A', bulge: -1 } }] };
+  for (const c of [conturCerc(0, 0, 50), invers]) {
+    const r = bun(chenar(c, MOTIV, null, opt({ parte: 'centru', decalaj: 3 })));
+    const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'cerc', c: { x: 0, y: 0 }, r: 50 }, semn: 1, vmin: 0.5, vmax: 5.5, arieBanda: Math.PI * (55.5 * 55.5 - 50.5 * 50.5), tol: 0.02, pas: 0.7, marja: 0.05 });
+    assert.deepEqual(rau, []);
+  }
+});
+
+/** Distanța de la q la dreapta prin a și b. */
+const laDreapta = (q: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number =>
+  Math.abs((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y);
+
+test('motivul de colț la 120° (triunghiul, înăuntru) și la 60° (hexagonul, în afară): direcția lui de 45° pe bisectoare, centrul la d de ambele laturi', () => {
+  // Un motiv de colț nesimetric (6 × 3): vârfurile ies în ordinea lor, stânga-jos, dreapta-jos, dreapta-sus, stânga-sus, deci
+  // axele lui se citesc din ele. E desenat pentru un colț drept: direcția de 45° a sistemului lui (spre colț) stă pe
+  // bisectoare. La o cotitură spre stânga (triunghiul, înăuntru), −x + y; spre dreapta (hexagonul, în afară), x + y.
+  const colt = [conturDreptunghi(300, 30, 6, 3)];
+  for (const [n, parte, sx] of [[3, 'inauntru', -1], [6, 'afara', 1]] as const) {
+    const P = poligonRegulat(n, 80);
+    const r = bun(chenar(P, MOTIV, colt, opt({ parte })));
+    assert.equal(r.colturi.length, n);
+    const varfuri = P.varfuri.map((v) => v.p);
+    for (const c of r.colturi) {
+      const q = (c[0] as FormaJson).varfuri.map((v) => v.p);
+      const C = { x: q.reduce((s, p) => s + p.x, 0) / 4, y: q.reduce((s, p) => s + p.y, 0) / 4 };
+      const k = varfuri.map((v, i) => [Math.hypot(v.x - C.x, v.y - C.y), i] as const).sort((a, b) => a[0] - b[0])[0]![1];
+      const V = varfuri[k]!, A = varfuri[(k - 1 + n) % n]!, B = varfuri[(k + 1) % n]!;
+      const ux = { x: (q[1]!.x - q[0]!.x) / 6, y: (q[1]!.y - q[0]!.y) / 6 }, uy = { x: (q[3]!.x - q[0]!.x) / 3, y: (q[3]!.y - q[0]!.y) / 3 };
+      const D = { x: C.x + sx * ux.x + uy.x, y: C.y + sx * ux.y + uy.y };
+      // Direcția de 45°, din centru, trece prin vârful poligonului (pe bisectoarea lui), de partea benzii.
+      assert.ok(laDreapta(V, C, D) < 1e-6, `${n} laturi: direcția de 45° la ${laDreapta(V, C, D)} de vârf`);
+      assert.ok(Math.abs(laDreapta(C, V, A) - 1.5) < 1e-6 && Math.abs(laDreapta(C, V, B) - 1.5) < 1e-6, `${n} laturi: centrul`);
+    }
+  }
+});

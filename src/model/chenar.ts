@@ -24,8 +24,8 @@
  */
 import { arieCuSemn, inverseaza, numarSegmente, segment, type Contur, type Punct } from '../geom/contur.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
-import { derivataPe, type Seg } from '../geom/segPunct.ts';
-import { anvelopaContur, ghidDinSegmente, laLungime, lungimiImbinari, type Ghid, type Harta, type StareAnvelopa } from './anvelopa.ts';
+import type { Seg } from '../geom/segPunct.ts';
+import { anvelopaContur, curburaPe, ghidDinSegmente, laLungime, lungimiImbinari, tangentaCapat, type Ghid, type Harta, type StareAnvelopa } from './anvelopa.ts';
 import type { VarfDoc } from './document.ts';
 
 export type FormaChenar = 'indoit' | 'rigid';
@@ -57,10 +57,12 @@ export const NUMAR_MAXIM = 1000;
 /**
  * De ce chenarul nu se poate face: conturul gol sau fără lungime (`contur`); motivul gol sau fără lățime (`motiv`); o latură
  * mai scurtă decât un motiv, cu lățimea păstrată (`motiv-lat`); motivele ar trebui întinse peste ±50 % (`intindere`); un număr
- * cerut greșit (`numar`); coloanele s-ar încrucișa pe o curbă strânsă (`pliu`); motivele de colț nu lasă loc laturii dintre
+ * cerut greșit (`numar`); coloanele s-ar încrucișa pe o curbă strânsă (`pliu`); cu motivul îndoit, un vârf al conturului sub
+ * unghiul colțurilor ar lăsa un gol sau o suprapunere peste toleranță (`varf`: coboară unghiul colțurilor, ca vârful să fie
+ * colț, sau alege rigid); motivele de colț nu lasă loc laturii dintre
  * ele, sau colțul se întoarce pe sine (`colt`); prea multe motive sau segmente (`prea-multe`); opțiunile greșite (`optiuni`).
  */
-export type MotivChenar = 'contur' | 'motiv' | 'motiv-lat' | 'intindere' | 'numar' | 'pliu' | 'colt' | 'prea-multe' | 'optiuni';
+export type MotivChenar = 'contur' | 'motiv' | 'motiv-lat' | 'intindere' | 'numar' | 'pliu' | 'varf' | 'colt' | 'prea-multe' | 'optiuni';
 
 export type FormaIesita = { readonly inchis: boolean; readonly varfuri: VarfDoc[] };
 
@@ -97,8 +99,8 @@ function orientat(c: Contur, parte: ParteChenar): Contur {
   if (c.inchis) {
     const a = arieCuSemn(c);
     if (parte === 'inauntru') return a < 0 ? inverseaza(c) : c;
-    if (parte === 'afara') return a > 0 ? inverseaza(c) : c;
-    return c;
+    // La „centru”, ca în afară: decalajul pozitiv depărtează motivul spre exterior, oricum ar fi desenat conturul.
+    return a > 0 ? inverseaza(c) : c;
   }
   return parte === 'afara' ? inverseaza(c) : c;
 }
@@ -108,10 +110,9 @@ type Colt = { readonly varf: number; readonly ti: P; readonly to: P };
 function colturi(c: Contur, segs: readonly Seg[], unghi: number): Colt[] {
   const m = segs.length, rez: Colt[] = [];
   const prag = (unghi * Math.PI) / 180;
-  const de = c.inchis ? 0 : 1, pana = c.inchis ? m : m;
-  for (let j = de; j < pana; j++) {
+  for (let j = c.inchis ? 0 : 1; j < m; j++) {
     const a = segs[(j - 1 + m) % m] as Seg, b = segs[j] as Seg;
-    const ti = unit(derivataPe(a, 1)), to = unit(derivataPe(b, 0));
+    const ti = tangentaCapat(a, 1), to = tangentaCapat(b, 0);
     if (Math.abs(Math.atan2(cruce(ti, to), dot(ti, to))) > prag) rez.push({ varf: j, ti, to });
   }
   return rez;
@@ -190,9 +191,9 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
   }
 
   // Laturile: între colțuri (închis, cu colțuri: de la un colț la următorul; fără colțuri: tot conturul).
-  type Latura = { readonly seg: readonly Seg[]; readonly t0: number; readonly t1: number };
+  type Latura = { readonly seg: readonly Seg[]; readonly t0: number; readonly t1: number; readonly inchisa?: boolean };
   const laturi: Latura[] = [];
-  if (c.inchis && cs.length === 0) laturi.push({ seg: segs, t0: 0, t1: 0 });
+  if (c.inchis && cs.length === 0) laturi.push({ seg: segs, t0: 0, t1: 0, inchisa: true });
   else if (c.inchis) {
     for (let i = 0; i < cs.length; i++) {
       const a = (cs[i] as Colt).varf, b = (cs[(i + 1) % cs.length] as Colt).varf;
@@ -232,6 +233,27 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
     numere.push({ n, s, lungime: L });
     const pas = w * s + gol;
     const imbinari = lungimiImbinari(G);
+    if (o.forma === 'indoit') {
+      // Un vârf al laturii (sub unghiul colțurilor): normala sare cu α, deci motivul îndoit lasă acolo un gol (pe partea
+      // dinafară a vârfului) sau o suprapunere (pe cea dinăuntru) de până la 2 · |v| · tan(α / 2). Peste toleranță, refuz.
+      const vabs = Math.max(Math.abs(vmin), Math.abs(vmax));
+      const imb = lat.seg.length - 1 + (lat.inchisa ? 1 : 0);
+      for (let k = 1; k <= imb; k++) {
+        const ti = tangentaCapat(lat.seg[k - 1] as Seg, 1), to = tangentaCapat(lat.seg[k % lat.seg.length] as Seg, 0);
+        const alfa = Math.abs(Math.atan2(cruce(ti, to), dot(ti, to)));
+        if (2 * vabs * Math.tan(alfa / 2) > o.toleranta) return { ok: false, motiv: 'varf' };
+      }
+      // Pliul: 1 − v · κ > 0 pe toată înălțimea motivului, pe fiecare segment al laturii: exact pe arce (curbura
+      // constantă), pe 256 de puncte pe cubice; liniile n-au curbură.
+      for (const g of lat.seg) {
+        if (g.s.tip === 'L') continue;
+        const N = g.s.tip === 'A' ? 1 : 256;
+        for (let j = 0; j <= N; j++) {
+          const kappa = curburaPe(g, N === 1 ? 0.5 : j / N);
+          if (1 - vmin * kappa <= 1e-9 || 1 - vmax * kappa <= 1e-9) return { ok: false, motiv: 'pliu' };
+        }
+      }
+    }
     const motive: FormaIesita[][] = [];
     for (let i = 0; i < n; i++) {
       const u0 = lat.t0 + i * pas + gol / 2;
@@ -243,12 +265,6 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
         const base = { x: col.p.x + o.decalaj * nn.x, y: col.p.y + o.decalaj * nn.y };
         H = afina(base, ex, nn, (km.minX + km.maxX) / 2, yb);
       } else {
-        // Pliul: 1 − v · κ > 0 pe toată înălțimea motivului, pe eșantioane dese ale laturii lui.
-        const N = 64;
-        for (let j = 0; j <= N; j++) {
-          const { kappa } = laLungime(G, u0 + (w * s * j) / N);
-          if (1 - vmin * kappa <= 1e-9 || 1 - vmax * kappa <= 1e-9) return { ok: false, motiv: 'pliu' };
-        }
         const x0 = km.minX;
         H = {
           rupturiX: imbinari.filter((sj) => sj > u0 && sj < u0 + w * s).map((sj) => x0 + (sj - u0) / s),

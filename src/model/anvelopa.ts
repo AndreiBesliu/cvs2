@@ -113,9 +113,34 @@ function parLaLungime(G: Ghid, s: number): number {
  */
 export function laLungime(G: Ghid, s: number): { readonly p: P; readonly t: P; readonly kappa: number } {
   const { s: g, t } = pePar(G, parLaLungime(G, s));
-  const p = punctPe(g, t), d = derivataPe(g, t), dd = derivata2Pe(g, t), l = Math.hypot(d.x, d.y);
-  if (!(l > 1e-15)) return { p, t: { x: 1, y: 0 }, kappa: 0 };
+  const p = punctPe(g, t);
+  let d = derivataPe(g, t), dd = derivata2Pe(g, t), l = Math.hypot(d.x, d.y);
+  // O cubică cu mânerul retras în capăt (c1 = a sau c2 = b) are derivata nulă acolo: tangenta și curbura se iau din limită,
+  // dintr-un parametru puțin mai înăuntru (recenzia lui 10.8↑a-1).
+  const scara = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y) + 1e-300;
+  if (!(l > 1e-9 * scara)) {
+    const t2 = t < 0.5 ? t + 1e-6 : t - 1e-6;
+    d = derivataPe(g, t2); dd = derivata2Pe(g, t2); l = Math.hypot(d.x, d.y);
+    if (!(l > 1e-15)) { const c = { x: g.b.x - g.a.x, y: g.b.y - g.a.y }, lc = Math.hypot(c.x, c.y) || 1; return { p, t: { x: c.x / lc, y: c.y / lc }, kappa: 0 }; }
+  }
   return { p, t: { x: d.x / l, y: d.y / l }, kappa: (d.x * dd.y - d.y * dd.x) / (l * l * l) };
+}
+
+/** Tangenta unitară la un capăt al segmentului (t = 0 sau 1), din limită când derivata e nulă acolo (un mâner retras). */
+export function tangentaCapat(g: Seg, t: 0 | 1): P {
+  const scara = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y) + 1e-300;
+  let d = derivataPe(g, t);
+  if (!(Math.hypot(d.x, d.y) > 1e-9 * scara)) d = derivataPe(g, t === 0 ? 1e-6 : 1 - 1e-6);
+  const l = Math.hypot(d.x, d.y);
+  if (!(l > 1e-15)) { const c = { x: g.b.x - g.a.x, y: g.b.y - g.a.y }, lc = Math.hypot(c.x, c.y) || 1; return { x: c.x / lc, y: c.y / lc }; }
+  return { x: d.x / l, y: d.y / l };
+}
+
+/** Curbura cu semn a segmentului la parametrul t (pozitivă spre stânga); 0 pe linii. */
+export function curburaPe(g: Seg, t: number): number {
+  if (g.s.tip === 'L') return 0;
+  const d = derivataPe(g, t), dd = derivata2Pe(g, t), l = Math.hypot(d.x, d.y);
+  return l > 1e-15 ? (d.x * dd.y - d.y * dd.x) / (l * l * l) : 0;
 }
 
 /** Lungimile (de la început) ale îmbinărilor dintre segmentele ghidului: acolo curbura se poate rupe. */

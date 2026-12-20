@@ -10,8 +10,8 @@ Copiere” (4a, 5a).
 ADR 0185 (anvelopa pe normală: harta P = J(u) + v · h · n(u), cu derivatele exacte), ADR 0184 (forma deformată ca o cale
 obișnuită, sub o toleranță).
 **Se face:** felia 10.8↑a-1 (partea pură: laturile, cele trei feluri ale numărului, îndoit sau rigid, motivul de colț, partea,
-refuzurile, cu oracolul), 10.8↑a-2 (laturile tăiate pe bisectoare, fără motiv de colț), 10.8↑b (felul „Chenar” în secțiunea
-Copiere, cu previzualizarea).
+refuzurile, cu oracolul), 10.8↑a-2 (reparațiile recenziei lui a-1), 10.8↑a-3 (laturile tăiate pe bisectoare, fără motiv de
+colț), 10.8↑b (felul „Chenar” în secțiunea Copiere, cu previzualizarea).
 **Nu se face aici:** guilloche și umbra vectorială din relief (aceeași linie din prag, felii separate, la cererea owner-ului).
 **Documentul:** neschimbat (chenarul iese ca forme obișnuite). **Programul:** neschimbat (doar geometria desenului, la
 clicul omului). **Pornirea:** +0 kB (codul stă în workerul CAM și într-o bucată adusă la cerere).
@@ -83,10 +83,31 @@ rigid și colțurile, prin hărți afine. **Abatere de la propunere:** motivul d
 la un colț drept și ar intra peste laturi), ci ca latura de dinainte, rotit cu (φ ∓ 90°) / 2 (§4, la zi). Lungimea unei
 laturi vine din tabelul des al conturului (coarde), deci factorul pe lungime e al hârtiei la 1e-5; capetele laturii sunt
 exacte. Fără motiv de colț, laturile se întâlnesc în colț netăiate (în afară, colțul rămâne gol; înăuntru, capetele se
-suprapun): tăierea pe bisectoare e 10.8↑a-2.
+suprapun): tăierea pe bisectoare e 10.8↑a-3.
 
 Oracolul independent: `test/oracles/chenar.ts` (fără importuri din `src/`), pe un cerc, un dreptunghi (în afară, cu colțurile
 drepte) și un dreptunghi rotunjit, cu motivul un dreptunghi plin: banda (fiecare punct la distanța cuvenită de contur), aria
 (suma motivelor = aria benzii, pe hârtie) și acoperirea pe o rețea de puncte (fiecare punct al benzii în exact un motiv).
 Probele: `test/unit/chenar.test.ts` (19). Otrăvurile `10.8a-1` 15 / 15 (patru, scăpate întâi, prinse după probele cu numărul
 rotunjit în sus, golul la capetele unei căi, rigidul pe o cale dreaptă și segmentele motivului îndoit).
+
+## Implementarea (10.8↑a-2, recenzia lui 10.8↑a-1)
+
+Recenzia independentă (50658796504) a găsit două lucruri importante și o probă lipsă, făcute aici, cu probele întâi:
+
+1. **Un vârf al conturului sub unghiul colțurilor, cu motivul îndoit** (de pildă un poligon cu 16 laturi): proba pliului citea
+   doar curbura, 0 pe linii, deci normala care sare în vârf lăsa o suprapunere (pe partea dinăuntru) sau un gol (pe cea
+   dinafară) de până la 2 · |v| · tan(α / 2), cu `ok: true`. Acum, peste toleranță, refuz cu motivul nou `varf` („coboară
+   unghiul colțurilor, ca vârful să fie colț, sau alege rigid”); sub toleranță (o ruptură de sutimi de grad dintr-un import),
+   trece. Proba pliului se face acum pe fiecare segment al laturii, exact pe arce (curbura constantă) și pe 256 de puncte pe
+   cubice, deci și o racordare foarte scurtă, cu raza sub înălțimea motivului, se refuză.
+2. **Tangenta nulă la capătul unei cubice** (mânerul retras în capăt, des în SVG-urile din Inkscape și Illustrator) devenea
+   (1, 0): un colț ratat sau unul fals, și un vârf mutat în harta îndoită. Tangenta și curbura se iau acum din limită
+   (`tangentaCapat`, `laLungime`, din `anvelopa.ts`; anvelopa însăși nu le folosește, probele ei trec neschimbate).
+3. **Proba colțului la alt unghi decât 90°:** triunghiul (120°, înăuntru) și hexagonul (60°, în afară), cu un motiv de colț
+   nesimetric (6 × 3): direcția de 45° a sistemului motivului trece prin vârful poligonului, iar centrul lui e la d de ambele
+   laturi.
+4. **La „centru”**, conturul închis se parcurge ca în afară, deci decalajul pozitiv depărtează motivul spre exterior, oricum ar
+   fi fost desenat conturul (pe o cale deschisă, spre stânga ei).
+
+Otrăvurile `10.8a-2`.
