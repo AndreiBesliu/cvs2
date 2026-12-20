@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { adauga } from './ajutor-panza.ts';
 
 /**
@@ -171,3 +171,53 @@ test('doar de citit: Ctrl+X e refuzat și nu pune marcajul în clipboardul siste
   await expect(alta.getByTestId('mesaj-unealta')).toContainText('Proiectul e deschis în altă filă');
   await expect(alta.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
 });
+
+/** O a doua filă, doar de citit, cu bucata editării ținută până la `elibereaza()` (ordinea rea, felia 28.2↑-20). */
+async function filaFaraEditare(page: Page, context: BrowserContext): Promise<{ alta: Page; elibereaza: () => void }> {
+  let elibereaza = (): void => undefined;
+  const tinut = new Promise<void>((r) => { elibereaza = r; });
+  const alta = await context.newPage();
+  await alta.route(/\/assets\/Editare-[^/]*\.js$/, async (r) => { await tinut; await r.continue(); });
+  await alta.goto('/');
+  await expect(alta.getByTestId('proiect')).toContainText('aici doar te uiți');
+  await expect(randuri(alta)).toHaveCount(2);
+  await randuri(alta).first().click();
+  await alta.locator('[data-actiune="import.svg"]').focus();
+  // Ctrl+C merge și doar citind; repetat până ascultă tastele clipboardului (aduse după prima randare).
+  await expect.poll(async () => {
+    await alta.keyboard.press('Control+c');
+    return alta.evaluate(() => navigator.clipboard.readText());
+  }).toBe('CNC Vector Studio: 1 piesă copiată');
+  await alta.keyboard.press('Control+x');
+  await expect(randuri(alta)).toHaveCount(2);
+  return { alta, elibereaza };
+}
+
+for (const dupa of ['alt rând ales', 'Ctrl+C reușit'] as const) {
+  test(`un refuz ținut înaintea editării pleacă după ${dupa} (28.2↑-23)`, async ({ page, context }) => {
+    await page.goto('/');
+    await adauga(page, 'cerc');
+    await adauga(page, 'dreptunghi');
+    const { alta, elibereaza } = await filaFaraEditare(page, context);
+    if (dupa === 'alt rând ales') await randuri(alta).nth(1).click();
+    else await alta.keyboard.press('Control+c');
+    elibereaza();
+    await expect(alta.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+    // Montarea a avut loc; un refuz vechi s-ar fi spus chiar atunci.
+    await alta.waitForTimeout(500);
+    await expect(alta.getByTestId('mesaj-unealta')).toHaveCount(0);
+  });
+}
+
+test('un refuz pe care editarea nu-l arată nu-l acoperă pe cel care s-ar vedea (28.2↑-23)', async ({ page, context }) => {
+  await page.goto('/');
+  await adauga(page, 'cerc');
+  await adauga(page, 'dreptunghi');
+  const { alta, elibereaza } = await filaFaraEditare(page, context);
+  // Ctrl+Y (refacerea, fără nimic de refăcut și doar citind) e refuzat, dar editarea nu-l spune lângă butoane.
+  await alta.keyboard.press('Control+y');
+  elibereaza();
+  await expect(alta.getByTestId('mesaj-unealta')).toContainText('Proiectul e deschis în altă filă');
+  await expect(alta.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+});
+

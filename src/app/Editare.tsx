@@ -392,7 +392,7 @@ export type ProprietatiEditare = {
    * Ascultătorul refuzurilor venite de la tastatură sau din paletă, dat aplicației (null: modulul plecat): Ctrl+G și
    * Ctrl+Shift+G trec prin ușa ei, iar motivul se spune lângă butoane, ca la clic.
    */
-  readonly onRefuz: (f: ((id: string, motiv: CheieSimpla) => void) | null) => void;
+  readonly onRefuz: (f: ((id: string, motiv: CheieSimpla) => boolean) | null) => void;
   /**
    * Registrul documentului (ADR 0254 §2, felia 28.2↑-2): la montare, modulul își pune în el acțiunile (uneltele, alinierea,
    * oglindirea, înclinarea, offsetul, booleanul, verificarea, Lipire, Grilă, vederea 3D), ca paleta, meniurile și carcasa
@@ -1196,9 +1196,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   useEffect(() => {
     onRefuz((id, motiv) => {
       if (id === 'document.grupeaza' && motiv === 'motiv.grupare-intrebare') setIntrebareGrupare(true);
-      else if (id === 'document.grupeaza') spuneRefuz(t(motiv));
-      else if (id === 'document.degrupeaza') spuneRefuz(t(motiv));
+      else if (id === 'document.grupeaza' || id === 'document.degrupeaza') spuneRefuz(t(motiv));
       else if (ACTIUNI_EDITARE.some((a) => a.id === id) || CLIPBOARD.has(id)) spuneRefuz(t(motiv));
+      else return false;
+      return true;
     });
     return () => { onRefuz(null); };
   }, [onRefuz]);

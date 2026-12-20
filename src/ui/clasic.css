@@ -11,7 +11,7 @@
   display: none;
 }
 
-@media (min-width: 40.0625rem) {
+@media not (max-width: 40rem) {
   :root .aplicatie[data-aranjament='clasic'] {
     grid-template:
       'meniu meniu meniu' auto

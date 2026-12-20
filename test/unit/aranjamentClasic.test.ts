@@ -52,9 +52,9 @@ test('28.2↑-4: vederea trece din bara de jos în bara de stare, nimic pierdut,
   assert.equal(ARANJAMENT_MODERN.stare, undefined);
 });
 
-test('Clasicul e în build, dar Aspectul nu-l oferă încă: oferta așteaptă docurile cu file (28.2↑-21, întrebare la owner)', () => {
+test('Aspectul oferă Clasicul, cu meniurile și bara de stare („Oferă-l acum”, 20.12; 28.2↑-23)', () => {
   assert.ok(ARANJAMENTE_DISPONIBILE.includes('clasic'));
-  assert.deepEqual(ARANJAMENTE_OFERITE, ['modern', 'atelier']);
+  assert.deepEqual(ARANJAMENTE_OFERITE, ['modern', 'clasic', 'atelier']);
 });
 
 test('verificarea judecă bara de stare ca o zonă: o acțiune necunoscută, una dublată și una pusă și în bara de jos', () => {

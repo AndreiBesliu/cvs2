@@ -299,8 +299,9 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
   await expect(zoom).toHaveText(`Zoom ${Math.round((v.scara / PX_PE_MM) * 100)} %`);
   const la = await ecran(page, v);
   const citeste = async (): Promise<readonly [number, number] | null> => {
-    const m = /^X (-?\d+\.\d\d), Y (-?\d+\.\d\d) mm$/.exec((await cursor.textContent()) ?? '');
-    return m ? [Number(m[1]), Number(m[2])] : null;
+    // În română, virgula zecimală (ca numele elementelor, felia 3.Av; 28.2↑-22).
+    const m = /^X (-?\d+,\d\d), Y (-?\d+,\d\d) mm$/.exec((await cursor.textContent()) ?? '');
+    return m ? [Number(m[1]!.replace(',', '.')), Number(m[2]!.replace(',', '.'))] : null;
   };
   // Un pixel CSS e 1 / scara mm: cursorul spune punctul de sub maus cu cel mult atât, plus rotunjirea la 0,01.
   const toleranta = 1 / v.scara + 0.01;
@@ -326,4 +327,10 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
   await page.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(zoom).toHaveText(`Zoom ${Math.round((v.scara / PX_PE_MM) * 100)} %`);
   await expect(cursor).toHaveAttribute('title', 'The cursor on the sheet, in mm from its lower left corner');
+  // Înapoi pe foaie: în engleză, punctul zecimal (28.2↑-22), aceleași cifre ca în română.
+  await page.mouse.move(c.x, c.y);
+  await expect(cursor).toHaveText(/^X -?\d+\.\d\d, Y -?\d+\.\d\d mm$/);
+  const [ex, ey] = /^X (-?[\d.]+), Y (-?[\d.]+) mm$/.exec((await cursor.textContent()) ?? '')!.slice(1).map(Number);
+  const tol = 1 / v.scara + 0.01;
+  expect(Math.abs(ex! - 150) <= tol && Math.abs(ey! - 100) <= tol, `cursorul la (150, 100) mm, în engleză: ${ex}, ${ey}`).toBe(true);
 });
