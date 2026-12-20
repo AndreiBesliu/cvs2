@@ -168,7 +168,8 @@ function ascunseDinAltaFila(e: StorageEvent): void {
   for (const f of ascultatoriAscunse) f();
 }
 
-function citesteAscunseAcum(): ReadonlySet<string> {
+/** Foile ascunse de acum (citite din browser la prima cerere); exportată pentru proba filelor (10.4↑g-3). */
+export function citesteAscunseAcum(): ReadonlySet<string> {
   if (ascunse) return ascunse;
   if (!ascultFilele && typeof window !== 'undefined') {
     ascultFilele = true;
@@ -198,7 +199,7 @@ export function comutaAscunsa(foaie: string): void {
   for (const f of ascultatoriAscunse) f();
 }
 
-function ascultaAscunse(f: () => void): () => void {
+export function ascultaAscunse(f: () => void): () => void {
   ascultatoriAscunse.add(f);
   return () => { ascultatoriAscunse.delete(f); };
 }

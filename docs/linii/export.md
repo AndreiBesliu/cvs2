@@ -224,6 +224,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   face vechi rezultatul ferestrei; trecerea cotelor la redeschiderea Setărilor are proba ei pe emulatoare.
 - **20.12: 10.4↑g-2 gata** (la „Pornește repararea cotelor cu mai multe file” al owner-ului; o felie a cotelor, făcută aici,
   fiindcă scăparea s-a găsit la Mașina mea): setările cotelor și ochiul cotelor urmează celelalte file ale browserului.
+- **20.12: 10.4↑g-3 gata** (mărunțișul recenziei lui 10.4↑g-2): regulile de margine ale celor două depozite, dovedite de probe.
 
 ## Ce s-a găsit (23.11)
 
