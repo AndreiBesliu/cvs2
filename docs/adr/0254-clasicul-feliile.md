@@ -373,6 +373,21 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-26)
+
+Recenzia lui 28.2↑-24 și -25 (50695018663), doar în probe și în documente:
+
+1. **Ce prinde proba cursorului după schimbarea limbii.** Punctul 1 din 28.2↑-24 spunea că proba deosebește `useLimba()` de o
+   limbă citită doar la randare (`limba()` din `t.ts`). Nu le poate deosebi: `App` citește limba cu `useLimba()`, randează
+   cipul direct, fără `memo`, iar `schimbaLimba` schimbă limba curentă înainte să anunțe, deci la limba nouă cipul se randează
+   din nou și cu `limba()`. Ce prinde proba e o limbă luată din altă parte, care vine după randare: otrava C03 citește
+   `document.documentElement.lang`, scris într-un efect. Proba și C03 spun acum asta; o probă care montează cipul fără ca
+   părintele să se re-randeze ar cere schele pentru o componentă de patru rânduri, deci n-am făcut-o.
+2. **Valorile după zoom:** proba cerea după zoom doar formatul cursorului; acum cere și punctul (150, 100) mm, în toleranța
+   unui pixel la scara nouă, lângă comparația dintre engleză și română.
+
+Otrăvurile 28.2-22, rulate din nou: 3 / 3.
+
 ## Implementarea (28.2↑-25)
 
 Același gol de un pixel ca la Clasic (28.2↑-23, punctul 2) stătea în `src/app/stil.css`, la bara de sus: patru interogări

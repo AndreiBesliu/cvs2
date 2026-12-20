@@ -1861,6 +1861,10 @@
       "ro": "regresia dintr-un cont plătit (test) și dintr-unul cu proba expirată",
       "en": "regression from a paid account (test) and from one with an expired trial"
     },
+    "346254680e76fd01": {
+      "ro": "**Proba cursorului spune ce prinde** (ADR 0254, „Implementarea (28.2↑-26)”). După schimbarea limbii, proba nu poate deosebi `useLimba()` de `limba()` citit la randare (`App` se re-randează); prinde o limbă venită după randare (otrava C03, din `lang`). După zoom, proba cere din nou punctul (150, 100) mm, nu doar formatul. Doar probe și documente; otrăvurile 28.2-22, 3 / 3.",
+      "en": "**The cursor test says what it catches** (ADR 0254, “Implementation (28.2↑-26)”). After the language changes, the test cannot tell `useLimba()` from `limba()` read at render (`App` re-renders); it catches a language that arrives after render (poison C03, from `lang`). After zoom, the test again requires the point (150, 100) mm, not just the format. Tests and documents only; poisons 28.2-22, 3 / 3."
+    },
     "346c5d4c1ceba708": {
       "ro": "Clasicul",
       "en": "Classic"
@@ -2144,6 +2148,10 @@
     "3b617a9658faf3d3": {
       "ro": "**Shift dă aliniata și între centru și cerc** (fără mașină; ADR 0330, „Cererea owner-ului din 05.12.2026”, după unire; în linia cotelor, pe `wip/10.4-cote-n`, din recenzia independentă a unirii 129). La Automată, centrul și un punct de pe cerc fixau raza de la al doilea clic, deci Shift („aliniată oricum”, manualul) nu mai schimba felul; acum raza pusă de Automată cedează la Shift (`cotaInceputa`, `src/app/Cote.tsx`). Manualul, în ambele limbi: raza vine dintr-un punct numit, nu dintr-unul pus pe contur cu Ctrl. **Proba:** `cote.cerc.spec.ts`, căzută pe aplicația dinainte. **Otrăvurile:** `test/otravuri/10.4n-2.py`. **Mărimea:** în bucata cotelor, la cerere; pornirea, neatinsă.",
       "en": "**Shift gives the aligned dimension between centre and circle too** (no machine; ADR 0330, “The owner's request of 05.12.2026”, after the merge; in the dimensions line, on `wip/10.4-cote-n`, from the independent review of merge 129). In Automatic, the centre and a point on the circle fixed the radius from the second click, so Shift (“aligned anyway”, the manual) no longer changed the type; now the radius set by Automatic gives way to Shift (`cotaInceputa`, `src/app/Cote.tsx`). The manual, in both languages: the radius comes from a named point, not from one placed on the outline with Ctrl. **Test:** `cote.cerc.spec.ts`, failing on the app before. **Poisons:** `test/otravuri/10.4n-2.py`. **Size:** in the dimensions chunk, on demand; startup untouched."
+    },
+    "3b84769d9ecd6522": {
+      "ro": "Proba cursorului spune ce prinde",
+      "en": "The cursor test says what it catches"
     },
     "3b859049d8f812a2": {
       "ro": "Ascunsul pe aceleași benzi",

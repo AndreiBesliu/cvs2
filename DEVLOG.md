@@ -23163,6 +23163,18 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-21 — Felia 28.2↑-26: proba cursorului spune ce prinde (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui -24 și -25 (50695018663): „Proba cursorului nu prinde varianta pe care spune că o
+prinde […] Ori o probă care chiar le deosebește […], ori ADR-ul spune deschis că, aici, cele două nu se pot deosebi fiindcă
+părintele se re-randează, iar C03 se numește după ce prinde de fapt […] Recomand a doua”; „după zoom, proba nu mai cere
+valorile (150, 100) mm, doar formatul; pune înapoi verificarea valorilor”.
+
+**Started:** 20.12, 23:40.
+
+**Completed:** 21.12. A doua variantă: ADR-ul, proba și C03 spun ce se prinde (o limbă venită după randare); proba cere din nou
+punctul după zoom. Doar probe și documente; otrăvurile 28.2-22, 3 / 3.
+
 ## 2026-12-20 — Felia 28.2↑-25: bara de sus fără golul de un pixel (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală: „`40.0625rem` din `stil.css` (bara de sus): da, aliniază-l și acolo cu `not (max-width:
