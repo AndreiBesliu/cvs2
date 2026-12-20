@@ -1,0 +1,92 @@
+# ADR 0187 — Chenarul vectorial
+
+**Starea:** acceptat pe 20.12.2026 (propus în aceeași zi de linia tăierii și conversiei, ramura `wip/10.3p-legare`, la
+alegerea owner-ului, în sesiunea liniei: „Chenarul vectorial (Recommended)”, din rândul pragului „Vectori decorativi:
+guilloche, umbră vectorială din relief, chenar vectorial”, v2, adus acum doar pentru chenar). Răspunsurile owner-ului, în
+sesiunea liniei: la 1, „Amândouă, la alegere” (c: îndoit implicit, rigid la alegere); la 2, „toate optiunile la dispozitia
+omului” (a, b și c, la alegere, cu a implicit); la 3, „Motiv de colț sau bisectoare” (a); la 4 și 5, „Piesă grupată, în
+Copiere” (4a, 5a).
+**Pornește de la:** ADR 0066 (copierea de-a lungul unei curbe: locurile la distanțe egale pe lungime, `src/model/curba.ts`),
+ADR 0185 (anvelopa pe normală: harta P = J(u) + v · h · n(u), cu derivatele exacte), ADR 0184 (forma deformată ca o cale
+obișnuită, sub o toleranță).
+**Se face:** felia 10.8↑a-1 (partea pură: laturile, cele trei feluri ale numărului, îndoit sau rigid, motivul de colț, partea,
+refuzurile, cu oracolul), 10.8↑a-2 (laturile tăiate pe bisectoare, fără motiv de colț), 10.8↑b (felul „Chenar” în secțiunea
+Copiere, cu previzualizarea).
+**Nu se face aici:** guilloche și umbra vectorială din relief (aceeași linie din prag, felii separate, la cererea owner-ului).
+**Documentul:** neschimbat (chenarul iese ca forme obișnuite). **Programul:** neschimbat (doar geometria desenului, la
+clicul omului). **Pornirea:** +0 kB (codul stă în workerul CAM și într-o bucată adusă la cerere).
+
+## Problema
+
+O ramă de plăcuță, o bordură de tablou sau un chenar de diplomă se face azi de mână: un motiv copiat pe o curbă (ADR 0066)
+stă rigid, rotit după tangentă, deci pe o margine curbă motivele se depărtează în afară și se suprapun înăuntru, la colțuri
+se calcă unul pe altul, iar ultimul nu se potrivește cu primul (numărul copiilor nu împarte lungimea). ArtCAM are „chenarul
+vectorial”: un motiv de latură repetat de-a lungul unui contur, un motiv de colț la colțuri, umplut exact.
+
+## Propunerea (recomandarea liniei)
+
+1. **Alegerea, ca la copierea pe curbă:** se aleg întâi motivul de latură, apoi (opțional, cu Shift + clic) motivul de
+   colț, iar la urmă conturul (ultima formă aleasă: un dreptunghi, un cerc, o cale închisă sau deschisă, o singură formă).
+   Panoul spune care e care.
+2. **Laturile:** conturul se împarte în colțurile lui (vârfurile unde tangenta se rupe cu peste un unghi ales, implicit 30°,
+   ca la „Arce”, ADR 0180); fiecare bucată dintre două colțuri primește **un număr întreg de motive**, cel mai apropiat de
+   lungimea bucății / lățimea motivului, iar motivele se întind sau se strâng pe lungime ca să umple bucata exact (cel mult
+   ±50 %; peste, refuz cu motiv). La alegere (răspunsul 2: toate opțiunile): lățimea motivului păstrată, cu golul împărțit
+   egal (jumătate de gol la fiecare capăt al motivului), sau un număr scris de om (același pe toate laturile), cu motivele
+   întinse ca la implicit. Un contur fără colțuri (un cerc) e o singură bucată închisă, umplută exact, fără cusătură.
+3. **Motivul urmează curba:** fiecare motiv trece prin harta pe normală a bucății lui (ADR 0185): baza lui stă pe contur,
+   înălțimea pe normală, deci pe o margine curbă motivele se îngustează sau se lățesc ca să se atingă, fără goluri și fără
+   suprapuneri. Ies linii și cubice Hermite sub toleranța aleasă (implicit 0,01 mm), ca anvelopa. La alegere (răspunsul 1c),
+   „rigid”: motivul doar se rotește după tangenta din mijlocul lui (și se întinde pe lungime, la umplere), ca la copierea pe
+   curbă.
+4. **Colțurile:** motivul de colț se pune în fiecare colț, nedeformat; e desenat pentru un colț drept, deci la 90° stă ca
+   latura de dinainte (susul pe normala ei), iar la alt unghi φ se rotește cu (φ ∓ 90°) / 2, cu diagonala pe bisectoare;
+   laturile pornesc de la marginea lui. Fără motiv de colț, laturile se întâlnesc în colț (fiecare motiv de capăt tăiat pe bisectoare).
+5. **Partea:** chenarul stă pe contur, înăuntru sau în afară (baza motivului pe contur, înălțimea spre partea aleasă); un
+   decalaj (mm) îl depărtează de contur.
+6. **Rezultatul:** o piesă nouă, grupată (motivele unei laturi, ca forme ale ei), într-un pas de anulare; motivele și
+   conturul rămân neschimbate. Refuzurile cu motiv: conturul compus, motivul gol sau mai lat decât o latură, normala care se
+   pliază (o rază de curbură mai mică decât înălțimea motivului, pe partea dinăuntru), întinderea peste ±50 %.
+7. **Unde stă:** în secțiunea Copiere a extensiei barei, al patrulea fel, „Chenar”, lângă rețea, cerc și curbă; previzualizarea
+   cutiilor motivelor pe pânză, ca la rețea.
+8. **Proba:** oracolul independent (`test/oracles/chenar.ts`, fără importuri din `src/`): numărul motivelor pe latură, umplerea
+   exactă (capătul ultimului motiv pe capătul bucății, la 1e-6 mm), baza pe contur, nicio suprapunere între motive vecine
+   (pe un raster), colțul pe bisectoare.
+
+## Întrebările owner-ului
+
+1. **Motivul pe o margine curbă:** a) se îndoaie după curbă, pe normală (recomandat; motivele se ating mereu); b) rămâne
+   rigid, doar rotit, ca la copierea pe curbă (se depărtează pe curbe); c) amândouă, la alegere, cu a implicit.
+2. **Numărul motivelor pe latură:** a) cel mai apropiat număr întreg, cu motivele întinse sau strânse (recomandat); b)
+   lățimea motivului păstrată, cu golul împărțit egal între motive; c) un număr ales de om pe fiecare latură.
+3. **Colțurile:** a) motivul de colț, dacă e ales, altfel laturile tăiate pe bisectoare (recomandat); b) doar motivul de
+   colț (fără el, refuz); c) fără colțuri: conturul tratat ca o singură bucată, și la dreptunghi.
+4. **Rezultatul:** a) o piesă nouă, grupată, cu motivele ca forme (recomandat; se poate degrupa); b) fiecare motiv o piesă
+   separată; c) o singură formă unită (booleanul pe toate, ADR 0186).
+5. **Locul în interfață:** a) al patrulea fel în secțiunea Copiere (recomandat); b) un bloc nou în panoul Convertește, lângă
+   Anvelopă.
+
+## Respinse
+
+- **Chenarul ca relief:** ArtCAM îl are și pe relief; aici chenarul e vectorial, iar relieful îl poate face apoi din vectori
+  (linia reliefului, „Strat din formă”).
+- **Chenarul ținut viu, refăcut la mutarea conturului:** ar cere legătura în document (schemă nouă), ca anvelopa „vie”.
+
+## Implementarea (10.8↑a-1, partea pură)
+
+`src/model/chenar.ts` (`chenar(contur, motiv, colt, optiuni)`), pur, fără interfață încă (10.8↑b). Conturul se parcurge cu
+partea aleasă în stânga (închis: înăuntru în sens trigonometric, în afară invers; deschis: în afară, întors), deci motivul nu
+iese oglindit; laturile sunt bucățile dintre colțuri (tangenta rotită cu peste `unghiColt`, implicit 30°), citite cu
+parcurgerea anvelopei (`ghidDinSegmente`, `laLungime`, `lungimiImbinari`, scoase în `anvelopa.ts`, fără nicio schimbare a
+anvelopei). Fiecare motiv trece prin `anvelopaContur` cu harta lui: îndoit, P = C(u) + v · n(u), ∂P/∂x = s · (1 − v · κ) · T;
+rigid și colțurile, prin hărți afine. **Abatere de la propunere:** motivul de colț nu stă rotit pe bisectoare (s-ar face romb
+la un colț drept și ar intra peste laturi), ci ca latura de dinainte, rotit cu (φ ∓ 90°) / 2 (§4, la zi). Lungimea unei
+laturi vine din tabelul des al conturului (coarde), deci factorul pe lungime e al hârtiei la 1e-5; capetele laturii sunt
+exacte. Fără motiv de colț, laturile se întâlnesc în colț netăiate (în afară, colțul rămâne gol; înăuntru, capetele se
+suprapun): tăierea pe bisectoare e 10.8↑a-2.
+
+Oracolul independent: `test/oracles/chenar.ts` (fără importuri din `src/`), pe un cerc, un dreptunghi (în afară, cu colțurile
+drepte) și un dreptunghi rotunjit, cu motivul un dreptunghi plin: banda (fiecare punct la distanța cuvenită de contur), aria
+(suma motivelor = aria benzii, pe hârtie) și acoperirea pe o rețea de puncte (fiecare punct al benzii în exact un motiv).
+Probele: `test/unit/chenar.test.ts` (19). Otrăvurile `10.8a-1` 15 / 15 (patru, scăpate întâi, prinse după probele cu numărul
+rotunjit în sus, golul la capetele unei căi, rigidul pe o cale dreaptă și segmentele motivului îndoit).
