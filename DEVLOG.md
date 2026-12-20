@@ -23163,6 +23163,17 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-20 — Felia 28.2↑-25: bara de sus fără golul de un pixel (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „`40.0625rem` din `stil.css` (bara de sus): da, aliniază-l și acolo cu `not (max-width:
+40rem)`, în felia cu mărunțișurile probelor, cu o probă structurală ca la `clasic.css`.” (Felia probelor, 28.2↑-24, era deja
+raportată, deci aceasta e 28.2↑-25.)
+
+**Started:** 20.12, 22:10.
+
+**Completed:** 20.12. Cele patru interogări din `stil.css`, negația interogării telefonului; proba structurală, pe toate foile
+de stil din `src`, roșie înainte. Otrăvurile 28.2-25, 2 / 2.
+
 ## 2026-12-20 — Felia 28.2↑-24: probele cursorului și ale focusului din Aspectul, întărite (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenziile lui 28.2↑-22 și -23: „după EN, proba mută mausul înainte să citească cursorul […]

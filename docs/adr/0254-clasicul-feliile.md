@@ -373,6 +373,14 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-25)
+
+Același gol de un pixel ca la Clasic (28.2↑-23, punctul 2) stătea în `src/app/stil.css`, la bara de sus: patru interogări
+cu `(min-width: 40.0625rem)`, deci între 640 și 641 px nici regulile telefonului, nici cele de peste el nu se aplicau. Acum
+sunt `not (max-width: 40rem)`, iar cele compuse `(not (max-width: 40rem)) and (max-width: …)` (build-ul le scrie
+`(width>40rem)`). Proba structurală, întinsă la toate foile de stil din `src`: nicio interogare nu citește telefonul cu
+`min-width: 40…rem` (cerută de sesiunea principală după raportul lui -23). Otrăvurile 28.2-25.
+
 ## Implementarea (28.2↑-24)
 
 Mărunțișurile recenziilor lui 28.2↑-22 (50670362168) și -23 (50674898834), doar în probe:

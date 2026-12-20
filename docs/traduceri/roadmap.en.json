@@ -4585,6 +4585,10 @@
       "ro": "Notificările și istoricul imprimărilor",
       "en": "Notifications and the print history"
     },
+    "83784223664ea845": {
+      "ro": "Bara de sus, fără golul de un pixel",
+      "en": "The top bar, without the one-pixel gap"
+    },
     "837e5ee55429ed79": {
       "ro": "Rolul de tăiere din panou și traseul la zi, adus din etapa 5",
       "en": "The cutting role in the panel and the up-to-date toolpath, brought forward from stage 5"
@@ -7368,6 +7372,10 @@
     "d6afd5f4598f1f09": {
       "ro": "**Unealta Pen și tipurile nodurilor, aduse din etapa 6** (fără mașină; ADR 0063; cererea owner-ului: „nodurile vor avea ori colturi ori vor crea curbe, ori in ambele parti ori doar intr-o singura parte”). Pen-ul (B) desenează o cale nod cu nod: clic = colț, tragere = curbă pe ambele părți, Shift + tragere = curbă pe o parte, clic pe ultimul nod = doar înapoi, clic pe primul nod închide, Enter sau dublu clic termină, Backspace scoate ultimul nod, Esc renunță. În unealta Noduri, nodurile cu curbă sunt rotunde, nodul ales își arată mânerele, iar trei butoane din bara de sus îi schimbă tipul (Colț, Curbă pe ambele părți, Curbă pe o parte; încă un clic: cealaltă parte); mânerul tras pe un nod neted îl rotește pe celălalt, Alt le desparte. Lângă un arc, nodul nu primește mâner (refuz cu motiv). Tipul se deduce din mânere: fără schemă nouă; pornirea neschimbată; manualul are capitolul „Unealta Pen”. **Treceri:** (1) modelul comun, Pen-ul, butoanele și mânerele, probele (7 unitare și 5 e2e noi, verzi din prima; patru mutații, în legătura cu interfața și în model, prinse); (2) sfaturile lungi se tăiau cu „…” în cipul de jos: scurtate (detaliile în manual și în titlul uneltei).",
       "en": "**The Pen tool and the node types, brought forward from stage 6** (no machine; ADR 0063; the owner's request: „nodurile vor avea ori colturi ori vor crea curbe, ori in ambele parti ori doar intr-o singura parte”, i.e. nodes are either corners or make curves, on both sides or on one side only). The Pen (B) draws a path node by node: click = corner, drag = curve on both sides, Shift + drag = curve on one side, click on the last node = backward only, click on the first node closes, Enter or double-click finishes, Backspace removes the last node, Esc cancels. In the Nodes tool, curve nodes are round, the chosen node shows its handles, and three buttons in the top bar change its type (Corner, Curve on both sides, Curve on one side; click again: the other side); a handle dragged on a smooth node turns the other one, Alt splits them. Next to an arc, the node gets no handle (refused with a reason). The type is derived from the handles: no new schema; startup unchanged; the manual has the chapter „The Pen tool”. **Passes:** (1) the shared model, the Pen, the buttons and the handles, the tests (7 unit and 5 new e2e, green at first; four mutations, in the UI wiring and in the model, caught); (2) the long hints were cut with „…” in the bottom chip: shortened (the details are in the manual and in the tool's title)."
+    },
+    "d6c526b7f09e64b2": {
+      "ro": "**Bara de sus, fără golul de un pixel** (ADR 0254, „Implementarea (28.2↑-25)”). Patru interogări din `stil.css` citeau „peste telefon” cu `min-width: 40.0625rem`; între 640 și 641 px nu se aplicau nici ele, nici cele ale telefonului. Acum sunt negația interogării telefonului, ca la Clasic; proba structurală cuprinde toate foile de stil. Otrăvurile 28.2-25, 2 / 2.",
+      "en": "**The top bar, without the one-pixel gap** (ADR 0254, “Implementation (28.2↑-25)”). Four queries in `stil.css` read “wider than a phone” with `min-width: 40.0625rem`; between 640 and 641 px neither they nor the phone's applied. They are now the negation of the phone query, as in Classic; the structural test covers every stylesheet. Poisons 28.2-25, 2 / 2."
     },
     "d6d58385a9e41aae": {
       "ro": "Canelurile cu capete în rampă și încrucișări împletite",
