@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
-import { t } from '../i18n/t.ts';
+import { limba, t } from '../i18n/t.ts';
 import type { ElementPaleta } from '../ui/Paleta.tsx';
+import type { Semnal } from '../ui/CipuriVedere.tsx';
+import { zoomProcente } from '../ui/zoom.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { tastaActiunii } from '../ui/scurtaturi.ts';
 import { MENIURI_CLASIC } from '../ui/aranjamentClasic.ts';
@@ -32,6 +34,38 @@ export type PropsBaraMeniuri = {
   /** Manualul (F1), din modulul editării. */
   readonly manual: () => void;
 };
+
+/** Treptele zoomului din bara de stare (felia 28.2↑-4), în procente. */
+export const TREPTE_ZOOM = [10, 25, 50, 75, 100, 150, 200, 400] as const;
+
+/**
+ * Zoomul ca listă, în bara de stare a Clasicului (ADR 0254 §2, felia 28.2↑-4): zoomul de acum (pus întâi dacă nu e o treaptă;
+ * cu o zecimală când rotunjit ar da o treaptă, ca acea treaptă să rămână de ales, felia 28.2↑-21), treptele și „Toată foaia”. O treaptă aleasă cere un zoom relativ în jurul mijlocului zonei libere, ca
+ * „Mărește”; „Toată foaia” e acțiunea „Arată toată foaia”.
+ */
+export function ZoomLista(p: { readonly tinta: HTMLElement; readonly scara: Semnal<number | null>; readonly zoomLa: (factor: number) => void; readonly executa: (id: string) => unknown }): ReactNode {
+  useLimba();
+  const s = useSyncExternalStore(p.scara.asculta, p.scara.citeste);
+  if (s === null) return null;
+  const exact = zoomProcente(s);
+  const treapta = TREPTE_ZOOM.find((z) => Math.abs(z - exact) < 0.05);
+  const intreg = Math.round(exact);
+  const peTreapta = (TREPTE_ZOOM as readonly number[]).includes(intreg);
+  const textAcum = peTreapta ? (Math.round(exact * 10) / 10).toLocaleString(limba() === 'ro' ? 'ro-RO' : 'en-US') : String(intreg);
+  return createPortal(
+    <select className="zoom-lista" data-clasic="zoom" aria-label={t('clasic.zoom')} title={t('stare.zoom.titlu')} value={treapta === undefined ? 'acum' : String(treapta)}
+      onChange={(e) => {
+        const v = e.target.value;
+        if (v === 'foaia') p.executa('vedere.potriveste');
+        else if (v !== 'acum') p.zoomLa(Number(v) / exact);
+      }}>
+      {treapta === undefined ? <option value="acum">{t('clasic.zoom.treapta', { p: textAcum })}</option> : null}
+      {TREPTE_ZOOM.map((z) => <option key={z} value={String(z)}>{t('clasic.zoom.treapta', { p: z })}</option>)}
+      <option value="foaia">{t('clasic.zoom.foaia')}</option>
+    </select>,
+    p.tinta,
+  );
+}
 
 type Rand = { readonly id: string; readonly nume: string; readonly tasta: string | undefined; readonly motiv: string | null };
 type Linie = Rand | '-' | { readonly sub: string; readonly nume: string; readonly randuri: readonly (Rand | '-')[] };

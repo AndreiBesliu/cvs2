@@ -10,6 +10,14 @@ export const LATIME_TELEFON = '(max-width: 40rem)';
 /** Fereastra are lățimea unui telefon (fără `matchMedia`, cum e în Node: nu). */
 export const peTelefon = (): boolean => typeof matchMedia === 'function' && matchMedia(LATIME_TELEFON).matches;
 
+/** Ascultă trecerea peste sau sub lățimea telefonului (pentru `useSyncExternalStore`); întoarce oprirea. */
+export const ascultaTelefon = (f: () => void): (() => void) => {
+  if (typeof matchMedia !== 'function') return () => undefined;
+  const m = matchMedia(LATIME_TELEFON);
+  m.addEventListener('change', f);
+  return () => { m.removeEventListener('change', f); };
+};
+
 /** Planșa e goală: nicio instanță pe nicio foaie. */
 export const planseGoale = (doc: { readonly foi: readonly { readonly instante: readonly unknown[] }[] }): boolean =>
   doc.foi.every((f) => f.instante.length === 0);

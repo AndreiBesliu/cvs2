@@ -43,6 +43,7 @@ import { laCerereaListei } from '../ui/coteVedere.ts';
 import type { Actiune, Registru, RezultatActiune } from '../ui/actiuni.ts';
 import type { CerereExtensiiPaleta } from '../ui/Paleta.tsx';
 import type { ElementPaleta } from '../ui/Paleta.tsx';
+import type { Semnal } from '../ui/CipuriVedere.tsx';
 import { ACTIUNI_EDITARE, ACTIUNI_FISIERE, idAliniere, idUnealta } from './actiuniEditare.ts';
 import { registruModulelor } from './actiuniModule.ts';
 import { copiiRetea, punctulCopiei, type Retea } from '../model/retea.ts';
@@ -191,6 +192,7 @@ function formularSalvat(): FormularRetea {
  */
 /** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
 const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
+const ZoomLista = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.ZoomLista }), () => ({ default: () => null })));
 const Vedere3D = lazy(() => import('./Vedere3D.tsx').then(cuMesaje).then((m) => ({ default: m.Vedere3D }), () => ({
   default: ({ zona }: { readonly zona: Zona }) => (
     <span className="cip cip-rosu" role="status" data-testid="vedere-3d-neincarcata" style={{ position: 'absolute', left: zona.x + 8, top: zona.y + 8, pointerEvents: 'auto' }}>
@@ -433,7 +435,11 @@ export type ProprietatiEditare = {
    * Bara de meniuri a Clasicului (ADR 0254 §2, felia 28.2↑-3), dacă aranjamentul are locul `meniuri`: acțiunile registrelor
    * (aceeași listă ca a paletei) și ușa carcasei care le rulează.
    */
-  readonly meniuri?: { readonly elemente: () => readonly ElementPaleta[]; readonly executa: (id: string) => unknown };
+  readonly meniuri?: {
+    readonly elemente: () => readonly ElementPaleta[]; readonly executa: (id: string) => unknown;
+    /** Zoomul ca listă din bara de stare (felia 28.2↑-4): scara de acum și cererea unui zoom relativ, în jurul mijlocului. */
+    readonly scara: Semnal<number | null>; readonly zoomLa: (factor: number) => void;
+  };
 };
 
 // Evenimentul paletei, același din `src/ui/Paleta.tsx` și `src/extensii/descoperire.ts` (o probă îi ține egali): gazda
@@ -823,6 +829,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locBaraTraseu, setLocBaraTraseu] = useState<HTMLElement | null>(null);
   // Locul barei de meniuri a Clasicului (felia 28.2↑-3), dacă aranjamentul îl are.
   const [locMeniuri, setLocMeniuri] = useState<HTMLElement | null>(null);
+  // Locul barei de stare a Clasicului (felia 28.2↑-4): zoomul ca listă, la capătul ei.
+  const [locStare, setLocStare] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
@@ -832,6 +840,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setLocAjutoare(document.getElementById('loc-ajutoare'));
     setLocBaraTraseu(document.getElementById('loc-bara-traseu'));
     setLocMeniuri(document.getElementById('loc-meniuri'));
+    setLocStare(document.getElementById('loc-stare'));
   });
   // Tastele ținute acum, pentru rândul tastelor (ADR 0240 §E.25): evidențiate cât se țin.
   const [tinute, setTinute] = useState<Taste>(FARA_TASTE);
@@ -1820,6 +1829,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <BaraMeniuri tinta={locMeniuri} elemente={p.meniuri.elemente} executa={p.meniuri.executa}
             manual={() => { setMeniuCont(null); setManual({ usa: usaDeAcum(unealtaRef.current, vedere3dRef.current, activRef.current, acoperitaRef.current) }); }} />
+        </Suspense>
+      ) : null}
+      {locStare && p.meniuri ? (
+        <Suspense fallback={null}>
+          <ZoomLista tinta={locStare} scara={p.meniuri.scara} zoomLa={p.meniuri.zoomLa} executa={p.meniuri.executa} />
         </Suspense>
       ) : null}
       {/* Bara traseului (ADR 0183 §1, felia 10.5↑b): sub bara selecției, cât traseul e arătat; comenzile de azi pe piesa aleasă. */}
