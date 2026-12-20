@@ -22873,6 +22873,22 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-20 — Felia 28.2↑-18: Clasicul, tastele unui meniu deschis, luate la pornire (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-17 (50560524597): „Pornește 28.2↑-18, peste `238f1b30` […]
+Otrăvurile pe ascultătorul nou și pe fiecare gardă de unealtă; un commit raportat, cu rapidul și completul verzi.”; owner-ul,
+la cele două propuneri: „mergem cu propunerea sesiunii principale”.
+
+**Started:** 20.12, 09:05.
+
+**Completed:** 20.12. `src/ui/tasteMeniu.ts`, pus din `main.tsx` înaintea randării: la captură, înaintea uneltelor, bara ia
+tastele cât un meniu e deschis (mânerul ei), cu Ctrl / Meta lăsate mai departe după ce închid meniul. Ascultătorul Escape al
+barei și garda Pen după `[data-meniu-deschis]` au ieșit, deci și J05 (mărunțișul 5 al recenziei: `stopImmediatePropagation`
+din acel ascultător nu mai există); P01 (28.2-12) înlocuită de K07. Probele (selecția, Arc, Noduri, Ctrl+Z pe calea Pen,
+tastele ținute), roșii pe -17. Otrăvurile 28.2-18: 8 / 8 (K04 a scăpat: focusul pe titlu de pe pagină era de prisos, scos;
+K08 prinsă după proba tastelor ținute); 28.2-17 J01 J02 J03 J08 și 28.2-16 H01 H04 H07, din nou. Pornirea 116,799 → 116,939
+kB (cu ușa și cu Atelierul 124,2 / 125).
+
 ## 2026-12-19 — Felia 28.2↑-17: Clasicul, meniul se închide doar la evenimente explicite (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 28.2↑-16 (50553439436): „În Safari, un clic pe un rând nu mai rulează

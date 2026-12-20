@@ -28,8 +28,7 @@ o('T01', BM, "      return { id, nume, tasta: e.tasta ?? tastaActiunii(id), moti
   'rândurile meniurilor fără tastele din tabelul scurtăturilor (Copiază, Duplică, Șterge, Arată traseul)')
 o('F01', BM, "    else if (document.activeElement instanceof HTMLElement && bara.current?.contains(document.activeElement)) document.activeElement.blur();\n",
   "", 'e2e', 'după un rând ales cu mausul, focusul rămâne pe titlul meniului')
-o('P01', ED, ", dialog, [role=\"menu\"], [role=\"menubar\"]') !== null) return;", ", dialog') !== null) return;", 'e2e',
-  'cu o cale Pen începută, Enter și Escape din meniu ajung la cale')
+# P01 retrasă în 28.2↑-18: garda căii Pen pentru meniuri se uită acum la focus, nu la țintă (otrava K07 din 28.2-18.py).
 o('R01', MC, "motiv: 'clasic.motiv.fara-rol' },", "motiv: 'motiv.nicio-selectie' },", 'e2e',
   '„Salvează ca rol…” spune „Selectează întâi ceva.” oricum')
 o('I01', 'src/app/PanouImprimanta.tsx', "scrieInaltimi={scrieInaltimi ? (m) => { scrieInaltimi((d) => comandaInaltimi(d, m)); } : null}",

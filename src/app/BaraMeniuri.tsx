@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as KeyboardReact, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
@@ -101,6 +102,9 @@ function pozitie(el: HTMLElement | null | undefined, unde: 'jos' | 'dreapta'): {
   return unde === 'jos' ? { left: Math.max(0, r.left), top: r.bottom } : { left: Math.min(r.right, window.innerWidth - 224), top: r.top };
 }
 
+/** Ce citesc titlurile și meniurile dintr-o tastă: la fel dintr-un eveniment React și dintr-unul al ferestrei. */
+interface TastaMeniu { readonly key: string; preventDefault(): void; stopPropagation(): void }
+
 const focusabile = (m: HTMLElement | null): HTMLElement[] => (m ? [...m.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')] : []);
 
 export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
@@ -151,10 +155,57 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     }, 0);
   };
 
+  // Cât un meniu e deschis, orice tastă vine întâi aici, înaintea uneltelor (ascultătorul din `tasteMeniu.ts`, pus la pornire;
+  // recenzia lui 28.2↑-17): cu focusul pe pagină, e tasta titlului meniului deschis (focusul merge pe el); în bară și în
+  // meniuri, a titlului sau a rândului. Tastele ținute (Shift, Ctrl, Alt) rămân ale desenului (lipirea, ancora); o scurtătură
+  // cu Ctrl închide meniul și merge mai departe ca fără el (paleta, anularea căii Pen). Enter și Space pe un rând își fac
+  // treaba lor (clicul butonului): tasta nu mai ajunge la unelte, dar nu e oprită pentru browser.
+  const tastaDeschis = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  tastaDeschis.current = (e: KeyboardEvent): void => {
+    const k = deschisRef.current;
+    if (k === null || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
+    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+    const inauntru = (n: unknown): boolean =>
+      n instanceof Node && (bara.current?.contains(n) === true || meniu.current?.contains(n) === true || submeniu.current?.contains(n) === true);
+    const f = document.activeElement;
+    if (e.ctrlKey || e.metaKey) {
+      setDeschis(null);
+      setSub(null);
+      const tinta = inapoi.current;
+      inapoi.current = null;
+      if (tinta instanceof HTMLElement && tinta.isConnected && !inauntru(tinta)) tinta.focus();
+      else if (f instanceof HTMLElement && inauntru(f)) f.blur();
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (e.key === 'F10' && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      setDeschis(null);
+      setSub(null);
+      titluri()[0]?.focus();
+      return;
+    }
+    if (e.altKey) {
+      const j = LITERE_MENIURI.indexOf(e.key.toLowerCase());
+      if (j < 0 || e.shiftKey) return;
+      e.preventDefault();
+      setDeschis(j);
+      setSub(null);
+      focusPrimul.current = 'meniu';
+      return;
+    }
+    if (f instanceof Node && submeniu.current?.contains(f)) inMeniu(e, true);
+    else if (f instanceof Node && meniu.current?.contains(f)) inMeniu(e, false);
+    else {
+      const j = f instanceof HTMLElement ? titluri().indexOf(f) : -1;
+      peBara(e, j < 0 ? k : j);
+    }
+  };
+
   // Cât un meniu e deschis, se închide doar la evenimente explicite (recenzia lui 28.2↑-16): (a) apăsarea în afara barei și a
   // meniurilor (`apasa`, mai jos); (b) focusul venit pe un element din afara lor (un dialog, paleta, un câmp), nu focusul
   // căzut pe pagină (blur-ul WebKit la `mousedown`, clicul pe un separator); fereastra browserului care pierde focusul;
-  // (c) Escape, luat la captură, oricare ar fi focusul în pagină; (d) un rând ales (`ruleaza`).
+  // (c) Escape, din mânerul pus la pornire (`tasteMeniu.ts`), oricare ar fi focusul în pagină; (d) un rând ales (`ruleaza`).
   useEffect(() => {
     if (deschis === null) return;
     const inauntru = (n: unknown): boolean =>
@@ -169,26 +220,13 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     const vine = (e: FocusEvent): void => {
       if (e.target instanceof Element && !inauntru(e.target)) inchideAcum();
     };
-    // (c) Ca meniul contului: la captură, înaintea desenului (calea Pen, Escape-ul editorului care schimbă unealta), cu
-    // gărzile din `tasta`. Cu focusul în bară sau în meniuri, Escape îl iau titlurile și rândurile (submeniul se închide
-    // singur). Un câmp sau un dialog care ia focusul a închis deja meniul (b).
-    const escape = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape' || e.defaultPrevented || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
-      const f = document.activeElement;
-      if (inauntru(f)) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const k = deschisRef.current;
-      inchideAcum();
-      if (k !== null) titluri()[k]?.focus();
-    };
     document.addEventListener('focusin', vine, true);
     window.addEventListener('blur', inchideAcum);
-    window.addEventListener('keydown', escape, true);
+    seteazaManerMeniu((e) => { tastaDeschis.current(e); });
     return () => {
       document.removeEventListener('focusin', vine, true);
       window.removeEventListener('blur', inchideAcum);
-      window.removeEventListener('keydown', escape, true);
+      seteazaManerMeniu(null);
     };
   }, [deschis]);
 
@@ -235,7 +273,7 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     };
   }, []);
 
-  const peBara = (e: KeyboardReact<HTMLButtonElement>, k: number): void => {
+  const peBara = (e: TastaMeniu, k: number): void => {
     const n = MENIURI_CLASIC.length;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
@@ -253,13 +291,14 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
       else {
         const tinta = inapoi.current;
         inapoi.current = null;
-        if (tinta instanceof HTMLElement && tinta.isConnected) tinta.focus();
+        // Deschis cu mausul, „unde era” e chiar titlul (focusat de clic): atunci focusul pleacă de pe bară, ca la `ruleaza`.
+        if (tinta instanceof HTMLElement && tinta.isConnected && !bara.current?.contains(tinta)) tinta.focus();
         else titluri()[k]?.blur();
       }
     }
   };
   /** Săgețile, Escape și Tab într-un meniu (sau submeniu). */
-  const inMeniu = (e: KeyboardReact<HTMLDivElement>, esteSub: boolean): void => {
+  const inMeniu = (e: TastaMeniu, esteSub: boolean): void => {
     // Submeniul stă în meniu: tastele lui nu mai ajung la meniu.
     if (esteSub) e.stopPropagation();
     const lista = focusabile(esteSub ? submeniu.current : meniu.current);
