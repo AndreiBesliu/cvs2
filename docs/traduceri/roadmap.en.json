@@ -821,6 +821,10 @@
       "ro": "Piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă",
       "en": "Easy 3Draw parts in the sheet and “From Easy 3Draw” at the printer"
     },
+    "175825db665bd919": {
+      "ro": "**Clasicul: tastele unui meniu deschis, luate la pornire** (ADR 0254, „Implementarea (28.2↑-18)”; recenzia lui 28.2↑-17, 50560524597; owner-ul: „mergem cu propunerea sesiunii principale”). Un ascultător pus la pornire, la captură, înaintea uneltelor: cu un meniu deschis, săgețile, Delete, Enter și Escape nu mai ajung la selecție, Noduri, Cuțit sau Arc, oricare ar fi focusul în pagină; o scurtătură cu Ctrl închide meniul și merge mai departe. Ascultătorul Escape al barei și garda Pen după `[data-meniu-deschis]` au ieșit. Probele, roșii pe -17. Otrăvurile 28.2-18: 8 / 8 (K04 retrasă, cod de prisos scos); 28.2-17 și 28.2-16, din nou. Pornirea 116,799 → 116,939 kB (124,2 / 125).",
+      "en": "**Classic: the keys of an open menu, taken at startup** (ADR 0254, “Implementarea (28.2↑-18)”; review of 28.2↑-17, 50560524597; the owner: “we go with the principal session's proposal”). A listener set at startup, on capture, ahead of the tools: with a menu open, the arrows, Delete, Enter and Escape no longer reach the selection, Nodes, Knife or Arc, wherever the focus is on the page; a Ctrl shortcut closes the menu and carries on. The bar's Escape listener and the Pen guard on `[data-meniu-deschis]` are gone. Tests red on -17. Poisons 28.2-18: 8 / 8 (K04 withdrawn, redundant code removed); 28.2-17 and 28.2-16 again. Startup 116.799 → 116.939 kB (124.2 / 125)."
+    },
     "177e163eb20639aa": {
       "ro": "Migrările pure vN → vN+1, cu corpus de aur (de acum există date pe live).",
       "en": "Pure migrations vN → vN+1, with a golden corpus (from now on there is data on live)."
@@ -8252,6 +8256,10 @@
     "f44b1f937b7f6344": {
       "ro": "**Culoarul urechii feliei se oprește înaintea altei insule** (recenzia lotului, 3). Culoarul mergea cât diagonala foii și lăsa lemn peste celelalte insule ale feliei sau peste un contur concav; acum se oprește înainte ca discul lui să intre în ele (`lungimeCuloar`, `src/cam/culoarFelie.ts`, pur). Placa 21, octet cu octet. Probele întâi: o cupolă cu un inel plat în jur (pe inel, înainte −8,08 în loc de −8,48) și cazurile pe hârtie; un inel subțire, ale cărui goluri nu opresc culoarul. Otrăvurile `21.C-f.py` 17 / 17 (H07 prinsă după proba inelului). Cu ea, mărunțișurile 5 (§2 precizat, nota din panou despre conturul care nu se reface) și 6 (urechile care nu sunt „alese pe desen”: exportul avertizează o dată); 4 (măsura pe felie) rămâne 21.C↑c-5, după lot.",
       "en": "**The slice tab's lane stops before another island** (review of the batch, 3). The lane ran the length of the sheet's diagonal and left wood over the slice's other islands or over a concave outline; now it stops before its disc enters them (`lungimeCuloar`, `src/cam/culoarFelie.ts`, pure). Plate 21, byte for byte. Tests first: a dome with a flat ring around it (on the ring, −8.08 instead of −8.48 before) and the paper cases; a thin ring, whose holes do not stop the lane. Poisons `21.C-f.py` 17 / 17 (H07 caught after the ring test). With it, the small items 5 (§2 clarified, the panel note about the outline that is not redone) and 6 (tabs not “picked on the drawing”: the export warns once); 4 (the measure on a slice) stays 21.C↑c-5, after the batch."
+    },
+    "f48c019f9ef8fd43": {
+      "ro": "Clasicul: tastele unui meniu deschis, luate la pornire",
+      "en": "Classic: the keys of an open menu, taken at startup"
     },
     "f4970207b1f8afd3": {
       "ro": "Roadmap, Documentație și Setări",

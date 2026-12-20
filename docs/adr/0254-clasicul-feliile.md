@@ -373,6 +373,28 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-18)
+
+Recenzia lui 28.2↑-17 (50560524597): cu un meniu deschis și focusul pe pagină, tastele ajungeau încă la unelte (săgețile
+mutau selecția, Delete scotea un nod, Enter tăia cu Cuțitul, Escape anula un arc), fiindcă bara își punea ascultătorul abia
+când se încărca, după ascultătoarele uneltelor, iar la captură câștigă ordinea montării. Owner-ul a ales propunerea sesiunii
+principale: **un ascultător pus la pornire** (`src/ui/tasteMeniu.ts`, chemat din `main.tsx` înaintea randării), la captură pe
+fereastră, deci înaintea oricărei unelte:
+
+- fără meniu deschis, nu face nimic; cu meniul deschis, bara își pune mânerul în el (`seteazaManerMeniu`);
+- sare peste tastele cu focusul într-un câmp sau dialog din afara barei și a meniurilor (garda lui -12 rămâne);
+- tastele ținute singure (Shift, Ctrl, Alt, Meta) trec;
+- o scurtătură cu Ctrl sau Meta închide meniul, întoarce focusul unde era (sau îl ia de pe bară) și merge mai departe: Ctrl+K
+  deschide paleta, Ctrl+Z ajunge la calea Pen sau la document;
+- restul îl ia bara, cu `stopImmediatePropagation`: F10, Alt + litera, tastele meniului (cu focusul în meniu sau submeniu) și
+  ale barei (pe titlu sau pe pagină, pentru meniul deschis).
+
+Abaterea de la propunere: bara își cheamă direct regulile (`peBara`, `inMeniu`), nu retrimite tasta pe titlu; așa sunt acoperite
+și tastele cu focusul pe un rând, într-un singur loc, fără gărzi pe fiecare unealtă. Focusul pe titlu înainte de `peBara` nu
+schimba nimic din ce se vede (otrava K04 a scăpat) și a ieșit. Ascultătorul Escape al barei la captură (-17) și garda Pen după
+`[data-meniu-deschis]` au ieșit; calea Pen sare doar cu focusul în bară sau în meniuri. Al doilea Escape, după un meniu
+deschis cu mausul, ia focusul de pe titlu. Pornirea 116,799 → 116,939 kB (cu ușa și cu Atelierul 124,2 / 125).
+
 ## Implementarea (28.2↑-17)
 
 Recenzia lui 28.2↑-16 (50553439436): în Safari, `mousedown` pe un buton nu-l focusează și scoate focusul de pe elementul

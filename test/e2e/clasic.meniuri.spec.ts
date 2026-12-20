@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { adauga } from './ajutor-panza.ts';
+import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
 /**
  * Clasicul, felia 28.2↑-3 (ADR 0254 §2): bara de meniuri. Fiecare rând e o acțiune a registrului, cu starea și motivul ei;
@@ -238,6 +238,87 @@ test('cu un meniu deschis și focusul pe pagină, Escape e al meniului: calea Pe
   await page.keyboard.press('Escape');
   await page.keyboard.press('Enter');
   await expect(pen).toHaveAttribute('data-noduri', '0');
+});
+
+test('cu un meniu deschis, tastele nu ajung la unelte, oricare ar fi focusul în pagină (recenzia lui 28.2↑-17)', async ({ page }) => {
+  await deschide(page);
+  // Selecția: săgețile, cu focusul pe pagină (după clicul pe separator), nu mută forma aleasă.
+  await adauga(page, 'cerc');
+  const selectie = page.getByTestId('selectie');
+  const inainte = await selectie.textContent();
+  await titlu(page, 'Vectori').click();
+  await page.locator('.meniu-clasic > .meniu-separator').first().click({ force: true });
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.vectori');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  await expect(selectie).toHaveText(inainte ?? '');
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(selectie).toHaveText(inainte ?? '');
+  // Arcul: un punct pus; Escape și Delete, cu focusul pe pagină sau într-un rând, sunt ale meniului, nu ale arcului.
+  await page.locator('[data-unealta="arc"]').click();
+  await page.mouse.click(600, 420);
+  const arc = page.getByTestId('arc');
+  await expect(arc).toHaveAttribute('data-puse', '1');
+  await titlu(page, 'Editare').click();
+  await page.locator('.meniu-clasic > .meniu-separator').first().click({ force: true });
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.keyboard.press('Delete');
+  await expect(arc).toHaveAttribute('data-puse', '1');
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(arc).toHaveAttribute('data-puse', '1');
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(arc).toHaveAttribute('data-puse', '1');
+});
+
+test('cu un meniu deschis, Delete și Escape nu ajung la unealta Noduri, nici cu focusul pe un rând, nici pe pagină (recenzia lui 28.2↑-17)', async ({ page }) => {
+  await deschide(page);
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-unealta="noduri"]').click();
+  const noduri = page.getByTestId('noduri');
+  await expect(noduri).toHaveAttribute('data-noduri', '4');
+  const colt = (await ecran(page, await vedere(page)))(20, 20);
+  await page.mouse.click(colt.x, colt.y);
+  await expect(noduri).toHaveAttribute('data-ales', '0');
+  // Focusul pe un rând (Alt + E): Delete nu scoate nodul, Escape închide meniul și nu lasă nodul.
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await page.keyboard.press('Delete');
+  await expect(noduri).toHaveAttribute('data-noduri', '4');
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(noduri).toHaveAttribute('data-ales', '0');
+  // Focusul pe pagină (clicul pe separator): la fel.
+  await titlu(page, 'Editare').click();
+  await page.locator('.meniu-clasic > .meniu-separator').first().click({ force: true });
+  await page.keyboard.press('Delete');
+  await expect(noduri).toHaveAttribute('data-noduri', '4');
+  await page.keyboard.press('Escape');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(noduri).toHaveAttribute('data-ales', '0');
+});
+
+test('cu un meniu deschis, Ctrl+Z îl închide și anulează nodul căii Pen, nu documentul (recenzia lui 28.2↑-17)', async ({ page }) => {
+  await deschide(page);
+  await page.locator('[data-unealta="pen"]').click();
+  await page.mouse.click(600, 420);
+  await page.mouse.click(700, 440);
+  await page.mouse.click(700, 520);
+  const pen = page.getByTestId('pen');
+  await expect(pen).toHaveAttribute('data-noduri', '3');
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  // Tastele ținute singure (Shift, Ctrl, Alt) nu închid meniul și nu mută nimic.
+  for (const t of ['Shift', 'Control', 'Alt']) await page.keyboard.press(t);
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.keyboard.press('Control+z');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(pen).toHaveAttribute('data-noduri', '2');
 });
 
 test('un câmp care își ia singur focusul închide meniul, și de pe pagină; Escape e al câmpului', async ({ page }) => {

@@ -22,16 +22,7 @@ o('J02', BM, "    document.addEventListener('focusin', vine, true);\n", "", 'e2e
   'focusul venit pe un element din afară (paleta, un câmp) nu închide meniul')
 o('J03', BM, "    window.addEventListener('blur', inchideAcum);\n", "", 'e2e',
   'fereastra browserului care pierde focusul nu închide meniul')
-o('J04', BM, "    window.addEventListener('keydown', escape, true);\n", "", 'e2e',
-  'Escape cu focusul pe pagină nu e luat la captură: Escape-ul editorului schimbă unealta, calea Pen se pierde')
-o('J05', BM, "      e.preventDefault();\n      e.stopImmediatePropagation();\n      const k = deschisRef.current;",
-  "      e.preventDefault();\n      const k = deschisRef.current;", 'e2e',
-  'Escape închide meniul, dar trece mai departe, la editor (unealta se schimbă)')
-# J05 a scăpat: practic echivalentă azi (ascultătoarele editorului sar peste un Escape cu `preventDefault`); oprirea rămâne,
-# ca la meniul contului, pentru un ascultător viitor care n-ar sări.
-o('J06', BM, "      if (inauntru(f)) return;\n", "", 'e2e',
-  'Escape din submeniu (focusul în meniuri) închide tot meniul, nu doar submeniul')
-o('J07', ED, "      if (document.querySelector('[data-meniu-deschis]') !== null) return;\n", "", 'e2e',
-  'calea Pen ia Enter cât un meniu e deschis, cu focusul pe pagină')
 o('J08', BM, "    if (!cuTastatura) titluri()[k]?.focus();\n", "", 'e2e',
   'deschis cu mausul, meniul lasă focusul unde era (titlul nefocusat la trecerea pe alt titlu)')
+# J04–J07 retrase în 28.2↑-18: Escape-ul la captură al barei și garda Pen după `[data-meniu-deschis]` au ieșit (ascultătorul
+# din pornire, `tasteMeniu.ts`, cu otrăvurile lui în 28.2-18.py).

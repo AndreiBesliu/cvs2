@@ -3275,9 +3275,12 @@ function Pen({ vedere, marime, zona, lipire, onLinii, termina, initial, redeschi
       if (e.type !== 'keydown' || acum.current.oprit) return;
       const tinta = e.target;
       // Un meniu deschis (bara de meniuri a Clasicului, felia 28.2↑-12) își ține Escape, Enter și săgețile.
-      if (tinta instanceof Element && tinta.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog, [role="menu"], [role="menubar"]') !== null) return;
-      // Cât un meniu al barei e deschis, tastele sunt ale lui oriunde ar fi focusul (recenzia lui 28.2↑-16).
-      if (document.querySelector('[data-meniu-deschis]') !== null) return;
+      if (tinta instanceof Element && tinta.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog') !== null) return;
+      // Focusul în bara de meniuri sau într-un meniu: tastele sunt ale lor. După focus, nu după țintă: o scurtătură cu Ctrl
+      // închide meniul și întoarce focusul pe pagină înaintea căii, deci Ctrl+Z anulează nodul (felia 28.2↑-18). Cât un meniu
+      // e deschis, celelalte taste nici nu ajung aici (`tasteMeniu.ts`).
+      const f = document.activeElement;
+      if (f instanceof Element && f.closest('[role="menu"], [role="menubar"]') !== null) return;
       if (e.ctrlKey || e.metaKey) {
         // Anularea și refacerea sunt ale desenului cât are pași; fără nimic desenat, Ctrl+Shift+Z poate redeschide ultimul desen.
         const k = e.key.toLowerCase(), p = pasi.current;
