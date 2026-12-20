@@ -254,3 +254,18 @@ test('în engleză: rândul, fereastra și numele aranjamentelor', async ({ page
   await f.getByRole('button', { name: 'Cancel' }).click();
   await expect(f).toHaveCount(0);
 });
+
+test('Aspectul, cu aranjamentul ales oprit („în curând”): focusul pe primul care se poate alege, nu pe pagină (28.2↑-24)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  // Un aranjament ținut care nu e oferit nu se poate ajunge din stocare (pornirea îl schimbă în Insule); fereastra citește
+  // alegerea de pe pagină, deci aici se pune direct acolo: Pas cu pas, „în curând”.
+  await page.evaluate(() => { document.documentElement.dataset['aranjament'] = 'pasi'; });
+  const meniu = await deschideMeniulContului(page);
+  await meniu.locator('[data-meniu-cont="aspect"]').click();
+  const f = page.getByRole('dialog', { name: 'Aspectul interfeței' });
+  await expect(f.getByRole('radio', { name: 'Pas cu pas în curând' })).toBeChecked();
+  await expect(f.getByRole('radio', { name: 'Pas cu pas în curând' })).toBeDisabled();
+  await expect(f.getByRole('radio', { name: 'Insule implicit' })).toBeFocused();
+});
+

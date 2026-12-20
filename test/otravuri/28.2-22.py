@@ -17,5 +17,8 @@ o('C01', CV, "  return l === 'ro' ? s.replace('.', ',') : s;", "  return s;", 'e
   'în română, cursorul scrie tot cu punct (ca înainte de felie)')
 o('C02', CV, "  return l === 'ro' ? s.replace('.', ',') : s;", "  return s.replace('.', ',');", 'e2e',
   'în engleză, cursorul scrie și el cu virgulă')
-o('C03', CV, "  const l = useLimba();", "  const l = useLimba() && 'ro';", 'e2e',
-  'limba citită o singură dată: după trecerea pe engleză, cursorul rămâne cu virgulă')
+# C03, întâi `useLimba() && 'ro'`, forța româna: n-o citea o singură dată (recenzia lui 28.2↑-22). Otrava care contează:
+# limba citită doar la randare, fără s-o urmărească (ca `limba()`), prinsă de proba fără mișcarea mausului (28.2↑-24).
+o('C03', CV, "  const l = useLimba();",
+  "  const l = useSyncExternalStore(() => () => undefined, () => (document.documentElement.lang === 'en' ? 'en' : 'ro') as Limba);",
+  'e2e', 'limba citită doar la randare: după trecerea pe engleză, cursorul rămâne cu virgulă până se mișcă mausul')
