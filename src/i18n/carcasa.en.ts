@@ -1020,7 +1020,7 @@ export const enCarcasa = {
   'aspect.intro': 'Applies right away. The choice stays on this device; on a tablet you can pick another one.',
   'aspect.aranjamentul': 'Layout',
   'aspect.descriere.modern': 'The canvas fills the screen; the bars float above it.',
-  'aspect.descriere.clasic': 'Menus, docked panels and the command line.',
+  'aspect.descriere.clasic': 'A menu bar and a status bar, as in desktop programs. Tabbed docks and the command line are coming soon.',
   'aspect.descriere.atelier': 'Big buttons, for a tablet and next to the machine.',
   'aspect.descriere.pasi': 'Takes you from the drawing to the machine, step by step.',
   'aspect.implicit': 'default',

@@ -147,16 +147,27 @@ test('doar de citit: Ctrl+X e refuzat și nu pune marcajul în clipboardul siste
   await page.goto('/');
   await adauga(page, 'cerc');
   const alta = await context.newPage();
+  // Ordinea rea, forțată (felia 28.2↑-20): lista e a carcasei, deci rândul se poate alege și Ctrl+X poate veni înaintea
+  // modulului editării, ultimul care se încarcă. Bucata lui stă până după Ctrl+X; refuzul nu se pierde, ci se arată la montare.
+  let elibereaza = (): void => undefined;
+  const tinut = new Promise<void>((r) => { elibereaza = r; });
+  await alta.route(/\/assets\/Editare-[^/]*\.js$/, async (r) => { await tinut; await r.continue(); });
   await alta.goto('/');
   await expect(alta.getByTestId('proiect')).toContainText('aici doar te uiți');
   await expect(randuri(alta)).toHaveCount(1);
   await randuri(alta).first().click();
-  await alta.evaluate(() => navigator.clipboard.writeText('din alt program'));
   await alta.locator('[data-actiune="import.svg"]').focus();
+  // Ctrl+C merge și doar citind; repetat până ascultă tastele clipboardului (aduse după prima randare).
+  await expect.poll(async () => {
+    await alta.keyboard.press('Control+c');
+    return alta.evaluate(() => navigator.clipboard.readText());
+  }).toBe('CNC Vector Studio: 1 piesă copiată');
+  await alta.evaluate(() => navigator.clipboard.writeText('din alt program'));
   await alta.keyboard.press('Control+x');
-  await expect(alta.getByTestId('mesaj-unealta')).toContainText('Proiectul e deschis în altă filă');
   expect(await alta.evaluate(() => navigator.clipboard.readText())).toBe('din alt program');
   await expect(randuri(alta)).toHaveCount(1);
-  await alta.keyboard.press('Control+c');
-  expect(await alta.evaluate(() => navigator.clipboard.readText())).toBe('CNC Vector Studio: 1 piesă copiată');
+  await expect(alta.getByTestId('mesaj-unealta')).toHaveCount(0);
+  elibereaza();
+  await expect(alta.getByTestId('mesaj-unealta')).toContainText('Proiectul e deschis în altă filă');
+  await expect(alta.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
 });

@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 20.12.2026, seara (după unirea 302)
+
+- **`main` = `852e5c9e`** (unirea 302, 28.9↑e-3), pe test, proba de fum bună. Unirea 302 în „Decizii luate”.
+- **La linii:** aranjamentele, 28.2↑-20 (proba clipboardului, forțată pe ordinea rea) și 28.2↑-21 (Clasicul pe telefon e
+  Insulele, iar Aspectul nu-l oferă până la răspunsul owner-ului; mărunțișurile recenziei lui 28.2↑-4), cu porțile în
+  lucru; se unesc împreună cu 28.2↑-4, cu un complet și o recenzie. Exportul, tăierea, atelierul și linia 3D, fără felie.
+- **Oferta Clasicului în Aspect:** owner-ul, „Oferă-l acum” (20.12, seara): 28.2↑-22, după unirea 303.
+- **La owner:** felia setărilor cotelor cu mai multe file.
+
 ## Starea pe 20.12.2026, după-amiaza (după unirea 301)
 
 - **`main` = `8ff78a60`** (unirea 301), pe test, proba de fum bună. Unirile 298–301 în „Decizii luate”.

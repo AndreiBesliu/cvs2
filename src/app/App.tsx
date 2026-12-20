@@ -18,7 +18,7 @@ import { actiuneInCurs, creeazaRegistru, ruleaza, stare, toate, type RezultatAct
 import { ACTIUNI_DOCUMENT, cuImagineaNoua, incarcaAlegerea, sculaFoii, type ContextDocument } from '../ui/actiuniDocument.ts';
 import {
   ARANJAMENT_MODERN, cheieIntrare, CIPURI_GLOBALE, COMUTA_PANOU, DESCHIDE_FEREASTRA, PANOURI,
-  type Aranjament, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
+  type Aranjament, type Grup, type IdCip, type IdControl, type IdFereastra, type IdLoc, type IdPanou, type IdZona, type Intrare, type Unealta,
 } from '../ui/aranjament.ts';
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
@@ -46,7 +46,7 @@ import { versiuneDin } from '../../shared/versiune.ts';
 import { listaDesen } from './desen.ts';
 import { descriere } from './descriereElement.ts';
 import { contTinut, contulPermite, useContTinut } from './dreptCont.ts';
-import { peTelefon, planseGoale, proiecteleLaPornire } from './pornireTelefon.ts';
+import { ascultaTelefon, peTelefon, planseGoale, proiecteleLaPornire } from './pornireTelefon.ts';
 import { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
 import { EVENIMENT_ABONAMENT } from '../ui/cereAbonament.ts';
 import { utilizarea } from './utilizare.ts';
@@ -316,7 +316,10 @@ function PePanza({ zona, eticheta, children }: { readonly zona: { readonly curre
 
 export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, idProiect = PROIECT_IMPLICIT, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
   /** Aranjamentul de acum (ADR 0250): cel de la pornire, apoi cel ales în fereastra Aspectul, adus pe loc. */
-  const [aranjament, setAranjament] = useState(aranjamentPornire);
+  const [aranjamentAles, setAranjament] = useState(aranjamentPornire);
+  // Pe telefon, Clasicul e Insulele (ADR 0250 §7, felia 28.2↑-21): carcasa randează aranjamentul de pe ecran.
+  const telefon = useSyncExternalStore(ascultaTelefon, peTelefon);
+  const aranjament = (telefon ? aranjamentAles.telefon : undefined) ?? aranjamentAles;
   const alegeAranjament = (id: IdAranjament): Promise<boolean> => incarcaAranjament(id).then((a) => {
     setAranjament(a);
     document.documentElement.dataset['aranjament'] = a.id;
@@ -515,7 +518,18 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // Refuzul unei acțiuni pornite de la tastatură sau din paletă, dat modulului editării: el îl spune lângă butoanele
   // acțiunii, ca la clic (Ctrl+G, Ctrl+Shift+G). Fără modul, refuzul rămâne tăcut.
   const refuzEditare = useRef<((id: string, motiv: CheieSimpla) => void) | null>(null);
-  const [setRefuzEditare] = useState(() => (f: ((id: string, motiv: CheieSimpla) => void) | null) => { refuzEditare.current = f; });
+  // Un refuz cerut înaintea modulului editării (lista e a carcasei, deci un rând ales și Ctrl+X pot veni înaintea lui) se
+  // ține aici și se spune la montare, nu se pierde (felia 28.2↑-20). Doar ultimul: unul mai nou îl înlocuiește.
+  const refuzAsteptat = useRef<{ readonly id: string; readonly motiv: CheieSimpla } | null>(null);
+  const [setRefuzEditare] = useState(() => (f: ((id: string, motiv: CheieSimpla) => void) | null) => {
+    refuzEditare.current = f;
+    const r = refuzAsteptat.current;
+    if (f && r) { refuzAsteptat.current = null; f(r.id, r.motiv); }
+  });
+  const spuneRefuzul = (id: string, motiv: CheieSimpla): void => {
+    if (refuzEditare.current) refuzEditare.current(id, motiv);
+    else refuzAsteptat.current = { id, motiv };
+  };
   // Legarea căilor (ADR 0182): pornită de modulul editării (calculul e al workerului); tasta și paleta o cer prin context.
   const legareEditare = useRef<(() => void) | null>(null);
   const [setLegareEditare] = useState(() => (f: (() => void) | null) => { legareEditare.current = f; });
@@ -1275,7 +1289,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     if (!s.ok) {
       // Registrul spune singur rulările (ADR 0262); refuzul de aici și alegerea fișierului nu trec prin el.
       utilizarea.actiune(id, s.motiv);
-      refuzEditare.current?.(id, s.motiv);
+      spuneRefuzul(id, s.motiv);
       return false;
     }
     if (id === 'import.svg') {
@@ -1289,7 +1303,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     else if (registruExtensii.actiuni.has(id)) ruleaza(registruExtensii, id, contextExtensii);
     else {
       const r = ruleazaDocument(id, context());
-      if (!r.ok) refuzEditare.current?.(id, r.motiv);
+      if (!r.ok) spuneRefuzul(id, r.motiv);
       return r.ok;
     }
     return true;
@@ -1753,7 +1767,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * Grupurile unei zone, în ordinea aranjamentului. În Mașina, bara de jos păstrează doar cipurile aplicației (ADR 0132 §3):
    * cursorul, zoomul, selecția și butoanele vederii sunt ale pânzei acoperite.
    */
-  const grupuri = (zona: IdZona): ReactNode => aranjament.zone[zona].map((g) => {
+  const grupuri = (zona: IdZona, gs: readonly Grup[] = aranjament.zone[zona]): ReactNode => gs.map((g) => {
     const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip)) : g.intrari;
     return intrari.length === 0 ? null : (
       <div key={g.id} className="grup" data-grup={g.id} data-ocolit-potrivirea={g.ocolit ? '' : undefined}>
@@ -1830,6 +1844,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return titluri && (
       <div className="loc-clasic" id={`loc-${l}`} data-loc={l} inert={l !== 'meniuri' && acoperita}>
         {titluri.map((k) => <span key={k} className="titlu-loc">{t(k)}</span>)}
+        {l === 'stare' && aranjament.stare ? grupuri('jos', aranjament.stare) : null}
       </div>
     );
   };
@@ -1916,7 +1931,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
-                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa }}
+                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa, scara, zoomLa: (factor) => { setZoomCerut((z) => ({ n: z.n + 1, factor })); } }}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />
                 {/* Urechile alese (ADR 0211): modul lor, peste editor; altfel, semnele lor cu „Arată traseul” (4a). */}

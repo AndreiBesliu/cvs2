@@ -28,11 +28,14 @@ o('R04', M, "  'clasic.meniu.vectori': [\n", "  'clasic.meniu.vectori': ['nu.exi
   'un rând nu e în registre (manualul în Vectori, sus)')
 o('K01', B, "      if (e.key === 'F10' && !e.altKey && !e.shiftKey) {", "      if (e.key === 'F11' && !e.altKey && !e.shiftKey) {", 'e2e',
   'F10 nu duce focusul pe bară')
-o('K02', B, "      focusPrimul.current = 'meniu';\n    };", "    };", 'e2e',
+# K02 mutată la 28.2↑-19 pe codul nou: cererea „focusul pe primul rând” trece prin `cuPrimulRand`.
+o('K02', B, "      cuPrimulRand(k);\n      setDeschis(k);", "      setDeschis(k);", 'e2e',
   'Alt + litera deschide meniul fără focusul pe primul rând')
 o('K03', B, "        setSub(el.dataset['sub']);\n        focusPrimul.current = 'sub';", "        setSub(el.dataset['sub']);", 'e2e',
   'dreapta deschide submeniul fără să-i dea focusul')
-o('K04', B, "    if (tinta instanceof HTMLElement && tinta.isConnected) tinta.focus();\n    // După închidere", "    // După închidere", 'e2e',
+# K04 mutată la 28.2↑-19 pe codul de după 28.2↑-12 (întoarcerea ocolește bara).
+o('K04', B, "    if (tinta instanceof HTMLElement && tinta.isConnected && !bara.current?.contains(tinta)) tinta.focus();\n    else if (document.activeElement",
+  "    if (document.activeElement", 'e2e',
   'după un rând ales, focusul nu se mai întoarce unde era')
 o('K05', B, "      else inchide(true);\n    }\n    else if (e.key === 'ArrowLeft')", "      else inchide(false);\n    }\n    else if (e.key === 'ArrowLeft')", 'e2e',
   'Escape în meniu nu lasă focusul pe titlu')

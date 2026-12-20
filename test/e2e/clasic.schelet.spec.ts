@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Clasicul, felia 28.2↑-0 (ADR 0254 §1): scheletul. Ales (aici, din stocare: Aspectul îl oferă abia de la 28.2↑-4), vine
+ * Clasicul, felia 28.2↑-0 (ADR 0254 §1): scheletul. Ales (aici, din stocare; din 28.2↑-4 și din Aspectul), vine
  * înaintea primei randări, cu bara de meniuri, bara de context și bara de stare la mărimea lor; ce se pune în ele după
  * prima randare nu le mută. Proba „scheletul nu se mișcă la încărcare” întârzie anume modulul de după randare (editarea).
  * Pe telefon, Clasicul e Insulele: locurile lui nu se văd. Fără bucata lui, aplicația rămâne pe Insule.
@@ -69,10 +69,13 @@ test('ales, Clasicul vine înaintea primei randări, cu bara de meniuri (numele 
   // și marginile ei, starea 1,75 rem. Conținutul de după randare nu le schimbă (proba de mai jos).
   for (const l of LOCURI) expect(c[l]?.width).toBe(1280);
   expect([c.meniuri.height, c.context.height, c.stare.height]).toEqual([32, 44, 28]);
-  // Din 28.2↑-3, bara de meniuri ia locul numelor, cu aceleași nume și aceeași înălțime; contextul și starea, încă goale.
+  // Din 28.2↑-3, bara de meniuri ia locul numelor, cu aceleași nume și aceeași înălțime; contextul, încă gol. Din 28.2↑-4,
+  // bara de stare are comutatoarele, tot la înălțimea ei (proba ei: `clasic.stare.spec.ts`).
   await expect(page.locator('[data-loc="meniuri"] [role="menubar"] > [role="menuitem"]')).toHaveText(['Fișier', 'Editare', 'Vectori', 'Trasee', 'Mașina', 'Extensii', 'Ajutor']);
-  await expect(page.locator('[data-loc="context"] button, [data-loc="stare"] button')).toHaveCount(0);
-  expect((await cutii(page)).meniuri?.height).toBe(32);
+  await expect(page.locator('[data-loc="context"] button')).toHaveCount(0);
+  await expect(page.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();
+  const dupa = await cutii(page);
+  expect([dupa.meniuri?.height, dupa.stare?.height]).toEqual([32, 28]);
 });
 
 test('scheletul nu se mișcă la încărcare: locurile au aceleași cutii la prima randare și după ce sosește modulul editării, întârziat anume', async ({ page }) => {
@@ -83,7 +86,8 @@ test('scheletul nu se mișcă la încărcare: locurile au aceleași cutii la pri
     await r.continue();
   });
   await page.goto('/');
-  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  // Din 28.2↑-4, Lipire stă în bara de stare a Clasicului: semnul că modulul editării a sosit.
+  await expect(page.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();
   const intai = await page.evaluate(() => (window as unknown as { cutiiIntai: Record<string, Cutie | null> }).cutiiIntai);
   // Cutiile de la prima randare au fost luate înaintea editării (proba ar trece goală altfel).
   for (const l of LOCURI) expect(intai[l], l).not.toBeNull();
@@ -112,6 +116,34 @@ test('pe telefon (sub 40 rem), Clasicul e Insulele: locurile lui nu se văd', as
   await page.goto('/');
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
   for (const l of LOCURI) await expect(page.locator(`[data-loc="${l}"]`)).toBeHidden();
+});
+
+/** Ce se vede pe ecran: comutatoarele editării, acțiunile și cipurile, după numele lor, o dată fiecare. */
+async function vazute(page: Page): Promise<string[]> {
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeVisible();
+  await expect(page.locator('[data-editare="grila"]').first()).toBeVisible();
+  return page.locator('.aplicatie [data-editare], .aplicatie [data-actiune], .aplicatie [data-testid]').evaluateAll((es) => [...new Set(es
+    .filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 0)
+    .map((e) => e.getAttribute('data-editare') ?? e.getAttribute('data-actiune') ?? `#${e.getAttribute('data-testid') ?? ''}`))].sort());
+}
+
+test('pe telefon (390 px), Clasicul arată ce arată Insulele: Lipire, Grilă, cursorul, zoomul și comutatoarele vederii (28.2↑-21)', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'modern');
+  const insule = await vazute(page);
+  expect(insule).toEqual(expect.arrayContaining(['lipire', 'grila', 'vedere.traseu', '#jurnal']));
+  // Alt context (alt proiect în alt browser), ca fila Clasicului să nu fie a doua filă, doar de citit, a aceluiași proiect.
+  const alt = await browser.newContext({ locale: 'ro-RO', viewport: { width: 390, height: 800 } });
+  const clasic = await alt.newPage();
+  await pregateste(clasic);
+  await clasic.goto('/');
+  await expect(clasic.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
+  expect(await vazute(clasic)).toEqual(insule);
+  // Fereastra lățită peste telefon: bara de stare a Clasicului vine înapoi, cu Lipire în ea.
+  await clasic.setViewportSize({ width: 1024, height: 800 });
+  await expect(clasic.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();
+  await alt.close();
 });
 
 test('fără bucata Clasicului, aplicația pornește pe Insule, iar alegerea ținută rămâne', async ({ page }) => {
