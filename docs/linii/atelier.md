@@ -1909,6 +1909,10 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
 - **Verdictul de după o rotire de peste 150° în jurul unei axe abrupte e întâmplător** (bucata trece prin vecina de sprijin):
   o probă care depinde de ce face rotirea fără vecina căutată se alege dintr-o regiune stabilă (aici, P și Q mutați cu
   câte un milimetru pe o grilă).
+- **Martorul cu Q** (`trenulet.verificare.limita.test.ts`, „cu Q, se răstoarnă”) e singurul care prinde M03 și M04 din
+  `3.Cg-11.py`, iar verdictul lui vine după o rotire de 152,8°, deci e chiar cazul de mai sus (recenzia 50623708680, un
+  mărunțiș). O schimbare a motorului de după rotire îl poate întoarce fără ca plafonul de 90° să se fi schimbat: dacă
+  martorul cade sau M03 / M04 scapă, acolo te uiți întâi, nu la `panaLaInclinare`.
 
 ### Reguli și capcane (3.Cg-9)
 
