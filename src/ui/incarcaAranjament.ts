@@ -19,8 +19,9 @@ const INCARCA: { readonly [I in IdAranjament]?: () => Promise<Aranjament> } = {
 export const ARANJAMENTE_DISPONIBILE: readonly IdAranjament[] = IDURI_ARANJAMENT.filter((i) => INCARCA[i] !== undefined);
 
 /**
- * Cele pe care le oferă fereastra Aspectul. Clasicul e în build din felia 28.2↑-0 (scheletul), dar se oferă abia de la
- * 28.2↑-4 (ADR 0254, întrebarea 5, a): până atunci, cine îl are ținut îl primește, iar ceilalți îl văd „în curând”.
+ * Cele pe care le oferă fereastra Aspectul. Clasicul e în build (cine îl are ținut îl primește), dar nu se oferă încă: răspunsul
+ * 5a al owner-ului leagă oferta de „meniurile, docurile și bara de stare”, iar docurile cu file vin în 28.2↑-14 (întrebare
+ * deschisă la owner, ADR 0254, „Implementarea (28.2↑-21)”). Oferit, e o schimbare de un rând.
  */
 export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');
 

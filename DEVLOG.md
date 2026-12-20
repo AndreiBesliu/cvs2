@@ -22954,6 +22954,18 @@ literei, tastele rândurilor din tabel, focusul după un rând ales cu mausul, E
 „Salvează ca rol…”, Alt + F în Insule; locul în pornire, comanda înălțimilor de imprimare adusă cu fereastra (116,924 →
 116,799 kB). Otrăvurile 28.2-12: 7 / 7 (F01 prinsă după proba rândului ales doar cu `click`, ca în Safari).
 
+## 2026-12-19 — Felia 28.2↑-4: Clasicul, bara de stare și alegerea din Aspectul (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „Poți porni 28.2↑-4 (docurile, bara de stare, Clasicul ales din Aspectul, capitolul
+manualului). Atenție la pornire: cu ușa și cu Atelierul e la 124,2 / 125 kB. Dacă -4 adaugă ceva în pornire, întâi își face
+loc […] Fără schemă nouă […] Adu întâi `main`”.
+
+**Started:** 19.12, 19:45.
+
+**Completed:** 19.12. `main` (`a170f3a2`) adus. Bara de stare (câmpul `stare` al aranjamentului), zoomul ca listă, Clasicul
+în Aspectul, capitolul „Clasicul” în ambele limbi; docurile cu file și filele foilor, despărțite în 28.2↑-14 și 28.2↑-15.
+Locul în pornire l-a făcut 28.2↑-12 (comanda înălțimilor de imprimare, adusă cu fereastra). Otrăvurile 28.2-4.
+
 ## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
@@ -23105,3 +23117,29 @@ doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”
 
 **Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
 și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.
+
+## 2026-12-20 — Felia 28.2↑-20: refuzul lui Ctrl+X dat înaintea editării nu se pierde (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, cu prioritate: „`test/e2e/clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) e
+instabil pe `main` `8ff78a60` […] Caută cauza […], nu ridica așteptarea. Forțează ordinea rea în probă, ca să cadă de fiecare
+dată pe codul de acum.”
+
+**Started:** 20.12, 16:00.
+
+**Completed:** 20.12. Lista e a carcasei, deci rândul se alege și Ctrl+X poate veni înaintea modulului editării; refuzul
+mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
+editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
+
+## 2026-12-20 — Felia 28.2↑-21: Clasicul pe telefon e Insulele; Aspectul nu-l oferă încă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-4 (50640164305): „Pe telefon (sub 40 rem), Clasicul pierde Lipire,
+Grilă, Ghidaje, pasul grilei, cursorul, zoomul, „Arată traseul” și „Toate foile pe pânză”. […] Până răspunde, Clasicul nu se
+oferă în Aspect […] Fă-le ca 28.2↑-4-2? […] folosește următorul liber (28.2↑-20), peste `f7362c99`, cu otrăvurile și un commit
+raportat cu porțile verzi.” (28.2↑-20 a luat proba clipboardului, deci felia e 28.2↑-21.)
+
+**Started:** 20.12, 16:40.
+
+**Completed:** 20.12. Pe telefon, carcasa alege varianta de telefon a aranjamentului (câmpul `telefon`): la Clasic, Insulele;
+Clasicul iese din ofertă până răspunde owner-ul; lista zoomului lasă de ales treapta de lângă zoomul de acum; proba stării
+verifică cursorul și cazul cel mai lat la 1024 px; nota liniei, -14 și -15. Probele, roșii pe -4. Otrăvurile 28.2-21.
+

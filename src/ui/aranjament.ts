@@ -125,6 +125,16 @@ export type Aranjament = {
    * ale dicționarului de bază; la `meniuri`, numele meniurilor). Lipsă la Insule și la Atelier.
    */
   readonly locuri?: { readonly [L in IdLoc]?: readonly CheieSimpla[] };
+  /**
+   * Bara de stare a Clasicului (ADR 0254 §2, felia 28.2↑-4): grupurile randate de carcasă în locul `stare`, ca o zonă cu
+   * `data-actiune` (o acțiune pusă aici nu mai stă și în `jos`). Lipsă la Insule și la Atelier.
+   */
+  readonly stare?: readonly Grup[];
+  /**
+   * Aranjamentul de pe telefon (sub 40 rem; ADR 0250 §7, felia 28.2↑-21), când nu e chiar acesta: la Clasic, Insulele (cu
+   * id-ul Clasicului), fără locuri ascunse în care s-ar pierde Lipire, Grilă și vederea. Lipsă la Insule și la Atelier.
+   */
+  readonly telefon?: Aranjament;
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -210,10 +220,12 @@ export function cheieIntrare(x: Intrare): string {
 export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>): readonly string[] {
   const probleme: string[] = [];
   const cunoscut = (lista: readonly string[], x: string): boolean => lista.includes(x);
-  for (const z of ZONE) {
+  // Bara de stare a Clasicului (felia 28.2↑-4) se judecă la fel ca o zonă; cu `jos` împarte `data-actiune`, deci și dublurile.
+  const deJudecat: readonly (readonly [string, readonly Grup[]])[] = [...ZONE.map((z) => [z, a.zone[z]] as const), ['stare', a.stare ?? []]];
+  for (const [z, gs] of deJudecat) {
     const vazute = new Set<string>();
     const grupuri = new Set<string>();
-    for (const g of a.zone[z]) {
+    for (const g of gs) {
       if (grupuri.has(g.id)) probleme.push(`zona ${z}: grupul „${g.id}” apare de două ori`);
       grupuri.add(g.id);
       for (const x of g.intrari) {
@@ -270,6 +282,11 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
   for (const d of DOCURI) if (a.docuri[d].length > 0) cerute.push(d);
   if (a.ferestre.length > 1) cerute.push('fereastra');
   for (const r of cerute) if (!pe.has(r)) probleme.push(`drumul lui F6: lipsește regiunea „${r}”`);
+  // O acțiune a barei de stare nu stă și în bara de jos: amândouă își poartă uneltele cu `data-actiune` (felia 28.2↑-4).
+  const josActiuni = new Set(a.zone.jos.flatMap((g) => g.intrari.flatMap((x) => ('actiune' in x ? [x.actiune] : []))));
+  for (const g of a.stare ?? []) for (const x of g.intrari) {
+    if ('actiune' in x && josActiuni.has(x.actiune)) probleme.push(`bara de stare: acțiunea „${x.actiune}” e și în zona jos`);
+  }
   // Locurile Clasicului (felia 28.2↑-0): doar cele pe care carcasa le știe, fiecare titlu o dată pe loc.
   for (const [l, titluri] of Object.entries(a.locuri ?? {})) {
     if (!cunoscut(LOCURI, l)) probleme.push(`locul „${l}” nu există`);
@@ -277,3 +294,4 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
   }
   return probleme;
 }
+
