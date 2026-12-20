@@ -781,6 +781,10 @@
       "ro": "îmbinările, textul în anvelopă",
       "en": "the blends, the text in an envelope"
     },
+    "15d8eee0594c0ac3": {
+      "ro": "**Probele cursorului și ale focusului din Aspectul, întărite** (ADR 0254, „Implementarea (28.2↑-24)”; recenziile lui -22 și -23). Cursorul se citește după schimbarea limbii fără ca mausul să se miște, deci o limbă citită doar la randare nu mai trece; focusul pe primul aranjament care se poate alege e probat în fereastră, nu doar în funcția lui. Doar probe și otrăvuri: C03 din 28.2-22 schimbată, G01 nouă (28.2-24), 2 / 2.",
+      "en": "**The cursor and Appearance focus tests, strengthened** (ADR 0254, “Implementation (28.2↑-24)”; the reviews of -22 and -23). The cursor is read after the language changes without the mouse moving, so a language read only at render no longer passes; the focus on the first layout that can be chosen is tested in the window, not only in its function. Only tests and poisons: C03 in 28.2-22 changed, G01 new (28.2-24), 2 / 2."
+    },
     "1617942751de6e71": {
       "ro": "Mașina, partea a doua",
       "en": "The machine, part two"
@@ -3908,6 +3912,10 @@
     "70e22497b3e60882": {
       "ro": "Importul EPS și AI ≤ 8",
       "en": "EPS and AI ≤ 8 import"
+    },
+    "7130c324956ee5e1": {
+      "ro": "Probele cursorului și ale focusului din Aspectul, întărite",
+      "en": "The cursor and Appearance focus tests, strengthened"
     },
     "713375a5bd682d3c": {
       "ro": "Fereastra „Exportă G-code” după audit",

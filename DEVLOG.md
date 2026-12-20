@@ -23130,6 +23130,18 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-20 — Felia 28.2↑-24: probele cursorului și ale focusului din Aspectul, întărite (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile lui 28.2↑-22 și -23: „după EN, proba mută mausul înainte să citească cursorul […]
+Citește cursorul fără să miști mausul după schimbarea limbii […] C03 nu e „limba citită o dată” […] fă-o otrava nereactivă”;
+„legătura focusului cu fereastra nu e probată […] O probă în browser care deschide Aspectul cu un aranjament ținut care nu e
+oferit […] și cere focusul pe primul aranjament care se poate alege.”
+
+**Started:** 20.12, 20:45.
+
+**Completed:** 20.12. Proba cursorului trece pe engleză din tastatură, cu mausul pe loc, și cere același text cu punctul;
+proba focusului, în fereastră; C03 e otrava nereactivă, G01 nouă: 2 / 2. Doar probe.
+
 ## 2026-12-20 — Felia 28.2↑-23: Clasicul oferit în Aspectul; mărunțișurile recenziilor lui -20 și -21 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală: „owner-ul a răspuns (20.12, ~16:45), în sesiunea principală: „Oferă-l acum”. Clasicul

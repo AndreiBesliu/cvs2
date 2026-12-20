@@ -373,6 +373,18 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-24)
+
+Mărunțișurile recenziilor lui 28.2↑-22 (50670362168) și -23 (50674898834), doar în probe:
+
+1. **Cursorul după schimbarea limbii:** proba din `carcasa.spec.ts` muta mausul înainte să citească cursorul în engleză, deci
+   o variantă care citește limba doar la randare (ca `limba()`, fără `useLimba()`) ar fi trecut. Acum citește cursorul în
+   română cu mausul pe loc, trece pe engleză din tastatură (EN, Enter) și cere același text, cu punctul zecimal, fără nicio
+   mișcare. Otrava C03 din `28.2-22.py` e acum chiar varianta aceea (forța româna, deci nu era „limba citită o dată”).
+2. **Focusul din Aspectul, legat în fereastră:** proba și otrava F02 atingeau doar `tintaFocusAspect`. O probă în browser pune
+   pe pagină un aranjament ales care nu e oferit (Pas cu pas; din stocare nu se poate, pornirea îl schimbă în Insule), deschide
+   fereastra și cere focusul pe Insule. Otrava G01 (`28.2-24.py`) întoarce legătura la aranjamentul ales.
+
 ## Implementarea (28.2↑-23)
 
 **Răspunsul owner-ului** la întrebarea din 28.2↑-21 (20.12, ~16:45, în sesiunea principală): „Oferă-l acum”. Clasicul se
