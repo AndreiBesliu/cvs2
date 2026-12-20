@@ -23257,4 +23257,19 @@ ADR 0295, după 28.9↑e-2).
 mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
 în CI.
 
+## 2026-12-20 — Felia 3.Cg-14: nici suportul suportului nu primește greutatea de două ori (Model: Claude Opus 5.5, cloud)
 
+**Prompt:** mesajul sesiunii principale (20.12, ~23:27): recenzia lui 3.Cg-12 cu reparațiile (50681757003) a găsit „încă un lucru
+important: aceeași dublare, un nivel mai jos”; „Repară-l ca 3.Cg-14 (Easy 3Draw 18.86.0), cu proba întâi”, cu o probă pe
+proprietate pe scene din sămânță: „nicio piesă nu e judecată cu mai mult decât greutatea pieselor care chiar apasă pe ea”.
+**Started:** 20.12, 23:27.
+
+- **Motorul:** o bucată aplecată nu mai dă o parte laterală niciunei piese de sub ea (`dedesubt`: suporturile, din aproape în
+  aproape); `verificaModel` are un al șaselea argument, opțional, `jurnal`, cu judecățile cu sarcini, doar pentru probe.
+  ADR 0414, decizia 4.
+- Probele întâi, roșii pe motorul de dinainte: scena B pe cărămidă pe piesa în L, pe masă și pe un bloc; proba pe proprietate
+  pe 400 de scene din sămânță (132 o încălcau). Otrăvurile `3.Cg-14.py`: 7 / 7, plus martorul; ancorele mutate din 3.Cg-12 și
+  3.Cg-13, prinse (M07 din 3.Cg-12, practic echivalentă, ca înainte). Pe 4 000 de scene, doar schimbările reparației. Easy 3Draw
+  18.86.0; aplicația, neschimbată.
+
+**Completed:** 20.12, 23:58; porțile în CI.

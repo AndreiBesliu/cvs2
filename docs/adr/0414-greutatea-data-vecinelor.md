@@ -40,7 +40,9 @@ vecina e judecată din nou cu ea.**
    până acum nu se schimbă, iar suportul primește cel mult cât ar primi dacă vecina n-ar fi acolo. *Alternativa:* scăzută
    (ar putea ascunde un suport care nu ține). **Din 3.Cg-13, un suport atins de bucata aplecată nu primește nimic lateral**
    (o piesă în L, cu bucata pe o parte a ei, aplecată pe alta): îi primește deja toată greutatea, așa că o parte în plus ar
-   fi aceeași greutate a doua oară. Locul lui atins rămâne în împărțire, ca loc pe care stă bucata.
+   fi aceeași greutate a doua oară. Locul lui atins rămâne în împărțire, ca loc pe care stă bucata. **Din 3.Cg-14, nici
+   suporturile de mai jos** (suportul suportului, din aproape în aproape, până la piesele de pe masă): fiecare își dă mai
+   departe toată greutatea, cu sarcinile ei, deci și pe a bucății.
 5. **O bucată care cade nu apasă** (ADR 0348, decizia 3), nici pe vecine.
 6. **Textul spune cauza:** „Se răstoarnă sub greutatea pieselor sprijinite de ea…” / „Ar cădea de pe …, sub greutatea
    pieselor sprijinite de ea…” (și cu piesele prinse), cu semnul galben de până acum; textul de ajutor are o propoziție nouă.
@@ -129,3 +131,40 @@ lângă o vecină care nu ține.
   alt fel, și când vecina ține), iar în atelier atributul, rândul, legarea stării, textul de ajutor în ambele limbi și o
   traducere. Ancorele mutate din `3.Cg-12.py` și `3.Cg-5.py`, rulate din nou: toate prinse.
 - Doar pachetul extensiei: Easy 3Draw 18.85.0.
+
+## Implementarea (3.Cg-14, după recenzia lui 3.Cg-12 și 3.Cg-13)
+
+Recenzia independentă a lui 3.Cg-12 cu reparațiile (rularea 50681757003) a găsit **aceeași dublare, un nivel mai jos**:
+`daVecinelor` primea doar suporturile directe ale bucății (`suporturi.get(g)`). O bucată B pe o cărămidă X, X pe o piesă în
+L, S, aplecată până pe turnul lui S, îi dădea lui S o parte laterală, deși greutatea ei ajungea deja toată în S, prin X.
+Lângă limită, S primea fals „Se răstoarnă sub greutatea pieselor sprijinite de ea”, iar B, prin decizia 8, „cade odată cu
+vecina”.
+
+- **Motorul:** `daVecinelor` primește, pentru o bucată de pe piese, toate piesele de sub ea (`dedesubt`: suporturile lor,
+  ale lor și tot așa), nu doar suporturile directe. Pe lângă asta, `verificaModel` are un al șaselea argument, opțional,
+  `jurnal`: la fiecare judecată cu sarcini, grupul, sarcinile de deasupra și părțile laterale, fiecare cu bucata care a
+  dat-o (în `Sarcina`, câmpul `de`). Îl folosesc doar probele; atelierul nu-l dă.
+- **Probele** (scrise întâi, roșii pe motorul de dinainte):
+  - **Scena:** S, piesa în L cu turnul până la 40 (talpa x −12 … 10; V = 5 280, centrul la 7,45), X, o cărămidă x 11 … 25
+    pe punte (560 mm³ la x = 18), și B pe X, cu talpa x 12 … 14 și brațul până la 28, gros de 4 (V = 1 060, centrul la 17,23).
+    B se apleacă peste x = 14 cu 3,90°, până pe turn, la x = 29,40. Cu greutatea lui B o singură dată (prin X: 1 620 la
+    17,49), S are centrul la 9,81, în talpă, și stă; pragul e 67 mm³ în plus pe turn. Cu partea de pe turn a doua oară
+    (0,289 din 1 060, adică 306 mm³ pe hârtie), ajungea la 10,64 și „se răstoarna”. Martorii: S singur și cu cărămida stă,
+    fără turn B ar cădea, iar cu brațul gros de 6 S se răstoarnă sub greutatea pieselor de deasupra (greutatea lui B
+    ajunge la S prin X). Aceeași scenă pe un bloc (trei niveluri sub bucată).
+  - **Proprietatea**, pe 400 de scene din sămânță: piesa în L pe masă sau pe un bloc, 0–2 cărămizi una peste alta pe punte,
+    bucata deasupra, aplecată pe turn sau, fără turn, pe consola unui stâlp vecin, uneori un al doilea stâlp cu consolă.
+    **Nicio piesă nu e judecată cu mai mult decât greutatea pieselor care chiar apasă pe ea**: suma greutăților a tot ce stă
+    pe ea, direct sau prin alții (din `staPe`, între piesele care nu plutesc), plus părțile laterale doar de la bucăți care
+    nu stau deja pe ea; o bucată nu-și dă singură o parte laterală. Proba socotește greutățile și cine stă pe cine din ce
+    întoarce verificarea, iar judecățile le ia din `jurnal`. Pe motorul de dinainte, 132 de scene încalcă regula. Pe cel de
+    acum, niciuna: 1 027 de judecăți cu sarcini, 151 de părți laterale și 244 de bucăți care stau doar sprijinite de turnul
+    suportului lor de jos (pazele probei, ca să nu treacă goală).
+- **Pe 4 000 de scene din sămânță** (aceeași rețetă), se schimbă doar verdictele reparației: 339 de piese în L de pe masă nu
+  se mai răstoarnă, 208 de pe un bloc nu mai cad, iar 547 de bucăți sprijinite nu mai cad odată cu ele. Altfel, nimic
+  schimbat. Construcțiile gata trec mai departe verificarea, fără avertismente.
+- **Otrăvurile** (`test/otravuri/3.Cg-14.py`): 7 / 7, plus martorul, scăpat: doar suporturile directe, doar un nivel, în sus
+  în loc de jos, fără suporturile directe, fără piesele de pe masă, iar în jurnal bucata care a dat partea și judecata din
+  nou. Ancorele mutate din `3.Cg-12.py` (M02, M03, M04, M06, M07) și `3.Cg-13.py` (M01, M03), rulate din nou: prinse, afară
+  de M07 din `3.Cg-12.py`, practic echivalentă, ca înainte.
+- Doar pachetul extensiei: Easy 3Draw 18.86.0.

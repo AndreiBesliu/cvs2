@@ -1963,6 +1963,34 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-14, gata (20.12, în cloud): nici suportul suportului nu primește greutatea de două ori (ADR 0414, decizia 4)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (20.12, ~23:27): recenzia lui 3.Cg-12 cu reparațiile (50681757003,
+  0,85 $) a găsit încă un lucru important, aceeași dublare un nivel mai jos: „Repară-l ca 3.Cg-14 (Easy 3Draw 18.86.0), cu
+  proba întâi”, plus o probă pe proprietate, pe scene din sămânță.
+- **Ce face:** o bucată aplecată nu mai dă o parte laterală niciunei piese de sub ea, oricât de jos (B pe X, X pe S, B
+  sprijinită de turnul lui S: S primea și greutatea lui B prin X, și o parte pe turn).
+- **Unde e:** motorul: `dedesubt(g)` (suporturile, din aproape în aproape), dat lui `daVecinelor`; al șaselea argument al
+  lui `verificaModel`, `jurnal`, cu `de` în `Sarcina` (bucata care a dat o parte laterală). Atelierul nu se schimbă.
+- **Probele:** scena (S cu turnul până la 40, cărămida, B cu brațul gros de 4), pe masă și pe un bloc, cu martorii; proba pe
+  proprietate (`trenulet.verificare.apasa.test.ts`, 400 de scene, ~15 s): nicio piesă nu e judecată cu mai mult decât
+  greutatea pieselor care chiar apasă pe ea. Pe motorul de dinainte, 132 de scene încalcă regula.
+- **Otrăvurile:** `3.Cg-14.py`, 7 / 7, plus martorul, scăpat. Ancorele mutate: `3.Cg-12.py` M02, M03, M04, M06, M07 și
+  `3.Cg-13.py` M01, M03, rulate din nou: prinse, afară de M07 din `3.Cg-12.py`, practic echivalentă, ca înainte.
+- **Pe 4 000 de scene din sămânță** (rețeta probei): 339 de piese în L de pe masă nu se mai răstoarnă, 208 de pe un bloc nu
+  mai cad, 547 de bucăți sprijinite nu mai cad odată cu ele. Nimic altceva schimbat.
+- **Easy 3Draw 18.86.0.** Versiunea următoare: 18.87.0.
+- **Ce mai e deschis:** ca la 3.Cg-13.
+
+### Reguli și capcane (3.Cg-14)
+
+- **O regulă despre cine primește greutatea se probează pe proprietate, nu doar pe scene:** a doua rundă pe aceeași regulă
+  (3.Cg-13, apoi 3.Cg-14) a arătat că o scenă scrisă de mână prinde doar nivelul la care te gândești.
+- **O probă pe proprietate își are pazele ei:** câte judecăți, câte părți laterale, câte bucăți chiar ajung în cazul căutat,
+  socotite independent de reparație (după reparație, părțile laterale spre turn dispar, deci paza nu le mai poate număra).
+- **Jurnalul e doar pentru probe:** argumentul opțional nu schimbă nimic din judecată; o otravă care îl strică (J01, J02) e
+  prinsă de proba pe proprietate.
+
 ## 3.Cg-13, gata (20.12, în cloud): reparațiile recenziei lui 3.Cg-12 (ADR 0414, deciziile 4 și 8)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (20.12, ~20:17): recenzia lui 3.Cg-12 (50658794177, 0,83 $) a găsit un
