@@ -126,4 +126,11 @@ test('greutatea dată vecinelor: contează cum stă piesa la judecata ei cu sarc
   // talpă: cu sarcina ei, piesa stă dreaptă, fără să se aplece, deci nu se sprijină de consolă și nu-i dă nimic
   const cutiePeTalpa = piesa('cutie-pe-talpa', [[20, 0, 22.6], [22, 10, 52.6]]);
   assert.deepEqual(verifica([stalp(4), brat(1.6), cutiePeTalpa]), [bine(), bine(), bine()]);
+  // la fel pentru o bucată de pe piese, pe blocul lat: brațul gros de 2 (V = 660, centrul la 19,18, z = 14,68) dă consolei
+  // (0,818·cos φ + 14,68·sin φ) / 11,87 = 0,181 din 660, adică 120 mm³, iar stâlpul de pe bloc ar cădea (4,14); cu o cutie
+  // de 2 × 40 (800 mm³ la x = 21) pe talpă, centrul comun ajunge la (12 660 + 16 800) / 1 460 = 20,18, în contact: stă drept
+  const blocLat = piesa('bloc-lat', [[-10, 0, 0], [24, 10, 5]]);
+  assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(2, 5)]), [bine(), cade(true), bine()]);
+  const cutieSus = piesa('cutie-pe-talpa-sus', [[20, 0, 28], [22, 10, 68]]);
+  assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(2, 5), cutieSus]), [bine(), bine(), bine(), bine()]);
 });

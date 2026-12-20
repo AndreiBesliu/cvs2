@@ -28,6 +28,9 @@ o('M03', LG, LAT, 'const s: Sarcina = { v: V, p: [l.p[0], l.p[1], sp.C![2]] }', 
 o('M04', LG, LAT, 'const s: Sarcina = { v: V / locuri.length, p: [l.p[0], l.p[1], sp.C![2]] }', 'sprijinite', 'părți egale')
 o('M05', LG, '      if (r) locuri.push({ g: null, p: r });\n', '', 'sprijinite', 'fără restul locului (masa, contactele): toată greutatea pe vecine')
 o('M06', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [sp.C![0], sp.C![1], sp.C![2]] }', 'sprijinite', 'partea pusă în centrul piesei, nu în locul atins')
+# M07 scapă, practic echivalentă: înălțimea părții primite contează doar cât vecina se apleacă și se oprește pe ceva în 15°,
+# iar în probe vecina fie se răstoarnă dincolo de 15°, fie stă cu centrul în talpă. Aceeași regulă ca în ADR 0348 (decizia
+# 1: „la înălțimea centrului ei”), probată acolo pe banca cu piciorul scurt (`3.Cg-5.py` M14)
 o('M07', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], 0] }', 'sprijinite', 'partea pusă la înălțimea 0')
 o('M08', LG, '              if (j === undefined) { rest.push(', '              if (true) { rest.push(', 'sprijinite', 'punctele atinse ale vecinelor luate drept restul locului')
 o('M09', LG, '      if (!j.sta([...j.sus, ...lat]))', '      if (!j.sta([...lat]))', 'sprijinite', 'vecina judecată din nou fără sarcinile ei de deasupra')
