@@ -158,3 +158,102 @@ test('pe un bloc, după o aplecare peste un colț, axa a doua urcă abrupt: term
   assert.deepEqual(verifica([L2, BLOC, A, B]), ['pe', '', '', '']);
   assert.deepEqual(verifica([L2, BLOC, A]), ['cade', '', '']);
 });
+
+// --- Axa aproape verticală (felia 3.Cg-11): înclinarea nu ajunge niciodată la 15°, deci căutarea merge un sfert de tură
+/** Un stâlp subțire, 0 … 3,5 × 0 … 3,5, înalt de 28,5, cu o placă sus, −2 … 23 × 1 … 6,5, groasă de 3. */
+const STALP_PLACA: [P3, P3][] = [[[0, 0, 0], [3.5, 3.5, 28.5]], [[-2, 1, 28.5], [23, 6.5, 31.5]]];
+const PIESA_S: DeVerificat = { T: mutare(0, 0, 0), tri: STALP_PLACA.flatMap(([a, b]) => cutie(a, b)), prinderi: [], cheie: 'limitaSfert' };
+/** Vecina de care se reazemă întâi: lipită de fața x = 3,5 a stâlpului doar pe 0 … 0,5 în y, mai înaltă decât el. */
+const N1 = pusa([5, -1.5, 0], [9, 0.5, 29]);
+// centrul, din volume: stâlpul 349,125 la (1,75; 1,75; 14,25), placa 412,5 la (10,5; 3,75; 30)
+const CS = [(349.125 * 1.75 + 412.5 * 10.5) / 761.625, (349.125 * 1.75 + 412.5 * 3.75) / 761.625, (349.125 * 14.25 + 412.5 * 30) / 761.625];
+// prima aplecare: peste marginea x = 3,5 a stâlpului (centrul are y între 0 și 3,5), în jurul axei pe y, până când muchia de
+// sus a feței x = 3,5 a stâlpului (la 28,5 deasupra mesei) atinge fața x = 5 a lui N1
+const O1S = [3.5, 0, 0], TT = Math.asin(1.5 / 28.5), KT = [5, 0.25, 28.5 * Math.cos(TT)];
+const C1S = roteste(CS, O1S, K1, TT);
+// a doua: peste marginea de la colțul (3,5; 3,5) al stâlpului, pe masă, la punctul de pe N1, la cota lui: o axă aproape verticală
+const F2 = [3.5, 3.5, 0], KS = (() => {
+  const d = [KT[0]! - F2[0]!, KT[1]! - F2[1]!, KT[2]! - F2[2]!], l = Math.hypot(d[0]!, d[1]!, d[2]!);
+  const k = d.map(v => v / l);
+  // în sensul în care centrul coboară
+  return k[0]! * (C1S[1]! - F2[1]!) - k[1]! * (C1S[0]! - F2[0]!) > 0 ? k.map(v => -v) : k;
+})();
+const SUS1 = [Math.sin(TT), 0, Math.cos(TT)];
+/** Înclinarea verticalei piesei după încă f în jurul axei a doua. */
+const inclinareS = (f: number) => Math.acos(Math.min(1, roteste(SUS1, [0, 0, 0], KS, f)[2]!));
+/** Piesa, după cele două aplecări (a doua cu f), atinge cutia [a, b]? Pe hârtie: muchiile cutiei, aduse în piesă, și
+ *  muchiile piesei, duse în lume, eșantionate din 0,1 în 0,1. */
+const atingeS = ([a, b]: [P3, P3], f: number): boolean => {
+  const inCutie = (p: readonly number[], [u, v]: readonly [P3, P3]) => [0, 1, 2].every(i => p[i]! > u[i]! && p[i]! < v[i]!);
+  const inPiesa = (p: readonly number[]) => roteste(roteste(p, F2, KS, -f), O1S, K1, -TT);
+  for (const [x, y] of [[a[0], a[1]], [a[0], b[1]], [b[0], a[1]], [b[0], b[1]]]) {
+    for (let z = a[2]; z <= b[2]; z += 0.1) { const q = inPiesa([x, y, z]); if (STALP_PLACA.some(c => inCutie(q, c))) return true; }
+  }
+  for (const [p, r] of STALP_PLACA) for (let m = 0; m < 3; m++) {
+    const [i, j] = [0, 1, 2].filter(n => n !== m) as [number, number];
+    for (const u of [p[i]!, r[i]!]) for (const w of [p[j]!, r[j]!]) for (let s = p[m]!; s <= r[m]!; s += 0.1) {
+      const q0 = [0, 0, 0]; q0[i] = u; q0[j] = w; q0[m] = s;
+      if (inCutie(roteste(roteste(q0, O1S, K1, TT), F2, KS, f), [a, b])) return true;
+    }
+  }
+  return false;
+};
+/** Primul unghi al celei de-a doua aplecări la care piesa atinge cutia (din jumătate în jumătate de grad, apoi înjumătățit). */
+const primaAtingere = (c: [P3, P3]): number => {
+  for (let f = 0.5 * GRAD; f <= Math.PI; f += 0.5 * GRAD) {
+    if (!atingeS(c, f)) continue;
+    let liber = f - 0.5 * GRAD, lovit = f;
+    for (let k = 0; k < 20; k++) { const m = (liber + lovit) / 2; if (atingeS(c, m)) lovit = m; else liber = m; }
+    return lovit;
+  }
+  return Infinity;
+};
+/** Stâlpul pe care îl atinge placa în rotire, înainte de un sfert de tură, și cel atins abia după. */
+const P_SFERT: [P3, P3] = [[11, -7, 0], [13, -5, 32]], Q_SFERT: [P3, P3] = [[0, -17, 0], [2, -15, 35]];
+
+test('pe hârtie (3.Cg-11): stâlpul sprijinit de N1 se rotește în jurul unei axe aproape verticale, iar înclinarea nu ajunge la 15°', () => {
+  assert.ok(Math.abs(CS[0]! - 6.4890) < 1e-4 && Math.abs(CS[1]! - 2.8332) < 1e-4 && CS[0]! > 3.5 && CS[1]! > 0 && CS[1]! < 3.5);
+  assert.ok(Math.abs(TT / GRAD - 3.0170) < 1e-4);
+  // după prima aplecare stă pe colțurile (3,5; 0) și (3,5; 3,5) și pe N1; centrul e în afara triunghiului lor, cel mai aproape
+  // de latura de la N1 la (3,5; 3,5), proiectat între capetele ei
+  const e = [F2[0]! - KT[0]!, F2[1]! - KT[1]!], d = [C1S[0]! - KT[0]!, C1S[1]! - KT[1]!];
+  const t = (d[0]! * e[0]! + d[1]! * e[1]!) / (e[0]! * e[0]! + e[1]! * e[1]!);
+  const A0 = [3.5, 0];
+  assert.ok(parte(KT, F2, C1S) * parte(KT, F2, A0) < 0, 'centrul e dincolo de latura N1 → (3,5; 3,5)');
+  assert.ok(parte(A0, KT, C1S) * parte(A0, KT, F2) > 0 && C1S[0]! > 3.5, 'și înăuntrul celorlalte două');
+  assert.ok(Math.abs(t - 0.3410) < 1e-4);
+  // axa trece prin colțul de pe masă și prin punctul de pe N1, cu 28,46 mai sus: e la 7,17° de verticală
+  const beta = Math.acos(Math.abs(KS[2]!));
+  assert.ok(Math.abs(beta / GRAD - 7.1684) < 1e-4);
+  // rotită o tură întreagă în jurul ei, verticala piesei rămâne pe un con în jurul axei: înclinarea cea mai mare e unghiul
+  // axei cu verticala plus unghiul verticalei piesei cu axa, 13,67°, sub 15°. Deci înclinarea nu ajunge niciodată la 15°
+  // (formula limitei n-are rădăcină), iar căutarea vecinelor merge un sfert de tură (ADR 0413, decizia 2)
+  const sus = KS[2]! < 0 ? KS.map(v => -v) : KS, gama = Math.acos(SUS1[0]! * sus[0]! + SUS1[1]! * sus[1]! + SUS1[2]! * sus[2]!);
+  let m = 0;
+  for (let f = 0; f < 2 * Math.PI; f += 0.1 * GRAD) m = Math.max(m, inclinareS(f));
+  assert.ok(Math.abs(m - (beta + gama)) < 1e-3 && Math.abs((beta + gama) / GRAD - 13.6742) < 1e-3 && m / GRAD < 14);
+  // placa, rotită, atinge stâlpul P după 37,79°: după limita veche (15° − 3,02° = 11,98°), înainte de un sfert de tură;
+  // stâlpul Q, abia după 101,91°, după sfertul de tură
+  const p = primaAtingere(P_SFERT) / GRAD, q = primaAtingere(Q_SFERT) / GRAD;
+  assert.ok(Math.abs(p - 37.79) < 0.01 && p > 15 - TT / GRAD + 20 && p < 90 - 40, `P la ${p}°`);
+  assert.ok(Math.abs(q - 101.91) < 0.01 && q > 90 + 10, `Q la ${q}°`);
+});
+
+test('axa aproape verticală (3.Cg-11): stâlpul P, atins în rotire înainte de un sfert de tură, o ține: stă', () => {
+  // măsurat pe motor: prima aplecare se oprește pe N1 după 3,88° (un sfert de milimetru după atingere), cu punctul la
+  // (5,28; 0,28; 28,31); în jurul axei prin el, înclinarea cea mai mare ar fi 13,9°, deci tot fără rădăcină. Placa atinge P
+  // după 41,8°; oprită acolo, centrul e în noul loc
+  assert.deepEqual(verifica([PIESA_S, N1, pusa(P_SFERT[0], P_SFERT[1])]), ['', '', '']);
+  // și cu stâlpul mutat cu un milimetru în fiecare parte (atins între 33° și 51° pe motor)
+  for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+    const a: P3 = [P_SFERT[0][0] + dx, P_SFERT[0][1] + dy, 0], b: P3 = [P_SFERT[1][0] + dx, P_SFERT[1][1] + dy, 32];
+    assert.deepEqual(verifica([PIESA_S, N1, pusa(a, b)]), ['', '', ''], `${dx} ${dy}`);
+  }
+});
+
+test('martorii (3.Cg-11): fără P se răstoarnă; stâlpul Q, atins abia după un sfert de tură, n-o ține', () => {
+  // fără P, rotirea merge până pe masă (152,8° pe motor) și piesa se răstoarnă de acolo
+  assert.deepEqual(verifica([PIESA_S, N1]), ['rastoarna', '']);
+  // Q ar fi atins după 104,2° pe motor: căutarea se oprește la un sfert de tură, deci nu-l vede
+  assert.deepEqual(verifica([PIESA_S, N1, pusa(Q_SFERT[0], Q_SFERT[1])]), ['rastoarna', '', '']);
+});
