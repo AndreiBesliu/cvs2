@@ -23118,6 +23118,39 @@ doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”
 **Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
 și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.
 
+## 2026-12-20 — Linia exportului: 10.4↑g-2, setările și ochiul cotelor cu mai multe file deschise (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește repararea cotelor cu mai multe file” (owner-ul, în sesiunea liniei exportului; felia lăsată la owner de
+ADR 0295, după 28.9↑e-2).
+**Started:** 20.12, 17:32.
+
+- `src/app/setariCote.ts`: depozitul setărilor cotelor ascultă evenimentul `storage` (`dinAltaFila`), de la prima citire sau
+  scriere, ca `masinaMea.ts`.
+- `src/ui/coteVedere.ts`: la fel foile cu cotele ascunse (ochiul din listă, `ascunseDinAltaFila`).
+- Probele întâi, roșii pe codul de dinainte: `setari.spec.ts` și `cote.panou.spec.ts` (două file), `setariCont.emulator.spec.ts`
+  (două file ale aceluiași cont).
+- ADR 0330 (secțiunea nouă), ADR 0295 (nota), fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 18:15; browserul 13 / 13 pe Setări și pe panoul cotei, emulatoarele 6 / 6 (setările în cont și Mașina
+mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
+în CI.
+
+## 2026-12-20 — Linia exportului: 10.4↑g-3, dovada regulilor de margine ale cotelor cu mai multe file (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale, cu recenzia lui 10.4↑g-2 (50658791574): „Un mărunțiș, pentru o felie următoare a ta,
+dacă vrei: două afirmații din ADR 0330 („Reparația”) nu sunt dovedite de nicio probă sau otravă […]. Codul de azi e corect.”
+(felia pornită de owner era 10.4↑g-2; reparația recenziei, ca felie următoare).
+**Started:** 20.12, 19:20.
+
+- `test/unit/cote.setari.test.ts` și `test/unit/cote.panou.test.ts`: ascultătorul celorlalte file, ținut printr-o fereastră
+  imitată, cu evenimente scrise de mână: aceeași valoare nu redesenează, o cheie străină nu contează, altă valoare se ia,
+  stocarea golită dă implicitele.
+- `src/ui/coteVedere.ts`: `citesteAscunseAcum` și `ascultaAscunse`, exportate pentru probă (nimic altceva schimbat).
+- `test/otravuri/10.4g3.py` (4 / 4), ADR 0330, fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 19:45; unitarele celor două fișiere 25 / 25, otrăvurile 4 / 4 local; serverul, documentul și pornirea,
+neschimbate; porțile în CI.
+
 ## 2026-12-20 — Felia 28.2↑-20: refuzul lui Ctrl+X dat înaintea editării nu se pierde (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, cu prioritate: „`test/e2e/clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) e
@@ -23181,4 +23214,22 @@ raportat cu porțile verzi.” (28.2↑-20 a luat proba clipboardului, deci feli
 **Completed:** 20.12. Pe telefon, carcasa alege varianta de telefon a aranjamentului (câmpul `telefon`): la Clasic, Insulele;
 Clasicul iese din ofertă până răspunde owner-ul; lista zoomului lasă de ales treapta de lângă zoomul de acum; proba stării
 verifică cursorul și cazul cel mai lat la 1024 px; nota liniei, -14 și -15. Probele, roșii pe -4. Otrăvurile 28.2-21.
+
+## 2026-12-20 — Linia exportului: 10.4↑g-2, setările și ochiul cotelor cu mai multe file deschise (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește repararea cotelor cu mai multe file” (owner-ul, în sesiunea liniei exportului; felia lăsată la owner de
+ADR 0295, după 28.9↑e-2).
+**Started:** 20.12, 17:32.
+
+- `src/app/setariCote.ts`: depozitul setărilor cotelor ascultă evenimentul `storage` (`dinAltaFila`), de la prima citire sau
+  scriere, ca `masinaMea.ts`.
+- `src/ui/coteVedere.ts`: la fel foile cu cotele ascunse (ochiul din listă, `ascunseDinAltaFila`).
+- Probele întâi, roșii pe codul de dinainte: `setari.spec.ts` și `cote.panou.spec.ts` (două file), `setariCont.emulator.spec.ts`
+  (două file ale aceluiași cont).
+- ADR 0330 (secțiunea nouă), ADR 0295 (nota), fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 18:15; browserul 13 / 13 pe Setări și pe panoul cotei, emulatoarele 6 / 6 (setările în cont și Mașina
+mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
+în CI.
+
 

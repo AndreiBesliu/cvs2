@@ -74,6 +74,15 @@ async function unitateaDinCont(uid: string): Promise<string | null> {
   return s ? String((JSON.parse(s) as { cifre?: { unitate?: unknown } }).cifre?.unitate) : null;
 }
 
+/** Cifrele din setările din cont, citite pe server (sau null: încă nimic). */
+async function cifreleDinCont(uid: string): Promise<{ readonly unitate?: unknown; readonly zerouri?: unknown } | null> {
+  const r = await fetch(`${FS}/conturi/${uid}/preferinte/cote`, { headers: { Authorization: 'Bearer owner' } });
+  if (r.status === 404) return null;
+  const j = (await r.json()) as { fields?: { json?: { stringValue?: string } } };
+  const s = j.fields?.json?.stringValue;
+  return s ? ((JSON.parse(s) as { cifre?: { unitate?: unknown; zerouri?: unknown } }).cifre ?? null) : null;
+}
+
 async function alDoilea(browser: Browser): Promise<{ readonly page: Page; readonly inchide: () => Promise<void> }> {
   const ctx = await browser.newContext({ locale: 'ro-RO', baseURL: 'http://localhost:4173', serviceWorkers: 'block' });
   return { page: await ctx.newPage(), inchide: () => ctx.close() };
@@ -126,6 +135,34 @@ test('două browsere ale aceluiași cont: schimbarea ajunge pe celălalt; ciocni
   } finally {
     await b2.inchide();
   }
+});
+
+test('două file ale aceluiași browser, cu contul (felia 10.4↑g-2): o schimbare a celei de-a doua nu întoarce în cont ce a scris prima', async ({ page }) => {
+  const uid = await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+  await deschide(page);
+  await intra(page);
+  const a = await setarile(page);
+  await expect(stare(a)).toHaveAttribute('data-stare', 'la-zi', LENT);
+  await unitatea(a).selectOption('inch');
+  await expect.poll(() => unitateaDinCont(uid), LENT).toBe('inch');
+  // A doua filă, cu același cont: a citit setările (inch) în fereastra ei deschisă.
+  const a2 = await page.context().newPage();
+  await deschide(a2);
+  const b = await setarile(a2);
+  await expect(unitatea(b)).toHaveValue('inch', LENT);
+  await expect(stare(b)).toHaveAttribute('data-stare', 'la-zi', LENT);
+  // Prima filă schimbă unitatea (ajunge în cont); a doua o vede, apoi schimbă alt câmp.
+  await page.bringToFront();
+  await unitatea(a).selectOption('mm');
+  await expect.poll(() => unitateaDinCont(uid), LENT).toBe('mm');
+  await a2.bringToFront();
+  await expect(unitatea(b)).toHaveValue('mm', LENT);
+  await b.locator('[data-setare="cifre.zerouri"]').selectOption('pastrate');
+  // În cont ajung amândouă: unitatea primei file rămâne, fără nicio ciocnire.
+  await expect.poll(async () => (await cifreleDinCont(uid))?.zerouri, LENT).toBe('pastrate');
+  expect((await cifreleDinCont(uid))?.unitate).toBe('mm');
+  await expect(b.getByTestId('cote-cont-ciocnire')).toHaveCount(0);
+  await expect(stare(b)).toHaveAttribute('data-stare', 'la-zi', LENT);
 });
 
 test('cu proba trecută: setările din cont vin, iar o schimbare rămâne în browser („doar citire”)', async ({ page }) => {

@@ -163,13 +163,30 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 20.12.2026, noaptea (după unirea 305)
+
+- **`main` = unirea 305** (`357c6581`: 10.4↑g-3, 28.2↑-22, -23): Clasicul se poate alege din Aspect. Unirile în „Decizii
+  luate”; 304 pe test, 305 la publicare.
+- **La linii:** atelierul, 3.Cg-13 (reparația lui 3.Cg-12); tăierea, 10.8↑a-3 (a doua rundă de reparații ale chenarului,
+  cu proba din sămânță pe căile ciudate), apoi laturile pe bisectoare; aranjamentele, mărunțișurile probelor lui -22 și -23.
+  Exportul și linia 3D, fără felie.
+- **La owner:** nimic nou.
+
+## Starea pe 20.12.2026, seara (după unirea 304)
+
+- **`main` = unirea 304** (10.4↑g-2), peste 303 (Clasicul cu bara de stare, `ccd8e9a3`, pe test). Unirile în „Decizii luate”.
+- **La linii:** aranjamentele, 28.2↑-22 (oferta Clasicului în Aspect, decizia owner-ului, cu șase mărunțișuri) și -23
+  (coordonatele cu virgulă); atelierul, 3.Cg-13 (reparația lui 3.Cg-12); tăierea, reparațiile lui 10.8↑a-1, apoi
+  laturile pe bisectoare. Exportul și linia 3D, fără felie.
+- **La owner:** nimic nou.
+
 ## Starea pe 20.12.2026, seara (după unirea 302)
 
 - **`main` = `852e5c9e`** (unirea 302, 28.9↑e-3), pe test, proba de fum bună. Unirea 302 în „Decizii luate”.
 - **La linii:** aranjamentele, 28.2↑-20 (proba clipboardului, forțată pe ordinea rea) și 28.2↑-21 (Clasicul pe telefon e
   Insulele, iar Aspectul nu-l oferă până la răspunsul owner-ului; mărunțișurile recenziei lui 28.2↑-4), cu porțile în
   lucru; se unesc împreună cu 28.2↑-4, cu un complet și o recenzie. Exportul, tăierea, atelierul și linia 3D, fără felie.
-- **Oferta Clasicului în Aspect:** owner-ul, „Oferă-l acum” (20.12, seara): 28.2↑-22, după unirea 303.
+- **Oferta Clasicului în Aspect:** owner-ul, „Oferă-l acum” (20.12, seara): 28.2↑-23, după unirea 303.
 - **La owner:** felia setărilor cotelor cu mai multe file.
 
 ## Starea pe 20.12.2026, după-amiaza (după unirea 301)

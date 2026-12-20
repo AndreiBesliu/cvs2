@@ -3214,12 +3214,31 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, seara (unirea 305 din cloud): **cursorul cu virgula limbii, Clasicul oferit în Aspect și probele cotelor cu
+  mai multe file (28.2↑-22, -23; 10.4↑g-3), unite în `main`** (`357c6581`, completul 50674962913, verde). **28.2↑-22**:
+  coordonatele cursorului din bara de stare în formatul limbii, în Clasic și în Insule; recenzia 50670362168, nimic important
+  (două mărunțișuri în probe, trimise liniei). **28.2↑-23**: Aspectul oferă Clasicul (decizia owner-ului de mai jos), cu
+  mărunțișurile recenziilor lui -20 și -21; recenzia 50674898834, nimic important (proba focusului doar pe funcția pură;
+  numerele -22 / -23 inversate în registru, îndreptate aici). **10.4↑g-3**: doar probe (regulile de margine ale cotelor cu
+  mai multe file); recenzia 50670366806, nimic de raportat. **10.8↑a-2** (chenarul) a doua oară înapoi la linie: un vârf
+  dublat ascunde colțul, iar ramura de rezervă din `laLungime` nu e probată; linia face o probă din sămânță pe căile ciudate.
+- 20.12.2026, seara (unirile 303–304 din cloud): **Clasicul cu bara de stare și telefonul (28.2↑-4, -19b, -20, -21) și
+  setările cotelor cu mai multe file (10.4↑g-2), unite în `main`.** **303** (`ccd8e9a3`, pe test din ~18:15, proba de fum
+  bună): bara de stare a Clasicului; pe telefon, Clasicul arată ca Insulele; un Ctrl+X dat înaintea modulului editării își
+  păstrează refuzul (cauza probei instabile `clipboard.spec.ts:146`, forțată pe ordinea rea); completul 50650406900, verde;
+  recenziile 50650443593 (-20) și 50650445816 (-21), nimic important (șase mărunțișuri, în 28.2↑-22, cu oferta din Aspect).
+  **304** (`d30c5f95`): setările și ochiul cotelor urmează celelalte file ale browserului (evenimentul `storage`, ca
+  „Mașina mea”), deci o filă veche nu le mai scrie peste cele noi, nici în cont; pornită de owner în sesiunea liniei
+  exportului („Pornește repararea cotelor cu mai multe file”), răspunsul la întrebarea pusă de sesiunea principală;
+  completul 50661930619, verde; recenzia 50658791574, nimic important. **Întoarse liniilor, după recenzie:** 3.Cg-12 (un
+  lucru important: suportul unei bucăți aplecate pe propriul suport primea greutatea de două ori; 3.Cg-13) și 10.8↑a-1 (două
+  lucruri importante: vârfurile sub 30° pliază motivul fără refuz; tangenta nulă la capătul unei cubice dă colțuri false).
 - 20.12.2026, seara: **Clasicul se oferă în Aspect acum, cu meniurile și bara de stare, fără să aștepte panourile cu
   file** („Oferă-l acum”, owner-ul, în sesiunea principală, la întrebarea „Clasicul apare în Aspect acum (meniuri și bara
   de stare) sau abia odată cu panourile cu file?”; răspunsul la întrebarea deschisă din ADR 0254, care schimbă 5a: oferta
-  nu mai așteaptă 28.2↑-14). O face linia aranjamentelor ca 28.2↑-22, după unirea 303 (28.2↑-4, -19b, -20, -21), cu
-  mărunțișurile recenziei lui -21 (focusul din Aspect pe un aranjament oprit, aceeași interogare a telefonului în JS și în
-  CSS); apoi 28.2↑-23, coordonatele cursorului cu virgula limbii.
+  nu mai așteaptă 28.2↑-14). O face linia aranjamentelor ca 28.2↑-23, după unirea 303 (28.2↑-4, -19b, -20, -21), cu
+  mărunțișurile recenziilor lui -20 și -21 (focusul din Aspect pe un aranjament oprit, aceeași interogare a telefonului în
+  JS și în CSS, refuzul ținut golit la altă selecție); 28.2↑-22 sunt coordonatele cursorului cu virgula limbii.
 - 20.12.2026, seara (unirea 302 din cloud): **28.9↑e-3, bifa „cât foaia” care face vechi rezultatul exportului și proba
   cotelor, unită în `main` și publicată pe test** (`852e5c9e`, din ~16:25, proba de fum bună). Linia exportului,
   `60ae02a6`, pe porțile ei (completul 50634200147, verde la a doua rulare: prima a căzut doar la proba instabilă

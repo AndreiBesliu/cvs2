@@ -360,11 +360,33 @@ export function optiuniLipireCote(s: SetariCote, taste: { readonly alt: boolean;
 }
 
 let acum: SetariCote | null = null;
+let ascultFilele = false;
 const ascultatori = new Set<() => void>();
+
+/**
+ * O schimbare din altă filă a aceluiași browser (felia 10.4↑g-2, aceeași reparație ca a Mașinii mele, 28.9↑e): setările ei,
+ * pe loc, și aici. Altfel fila de aici ar ține în memorie setările vechi și, la schimbarea ei următoare, le-ar scrie întregi
+ * peste cele noi (în browser și, cu contul legat, în cont).
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_SETARI_COTE && e.key !== null) return;
+  const nou = citesteSetariCote(e.key === null ? null : e.newValue);
+  if (acum !== null && textSetariCote(nou) === textSetariCote(acum)) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
+
+/** Ascultă filele celelalte de la prima citire sau scriere a setărilor (o singură dată). */
+function ascultaFilele(): void {
+  if (ascultFilele || typeof window === 'undefined') return;
+  ascultFilele = true;
+  window.addEventListener('storage', dinAltaFila);
+}
 
 /** Setările de acum (citite din browser la prima cerere; fără stocare, implicitele). */
 export function setariCote(): SetariCote {
   if (acum) return acum;
+  ascultaFilele();
   let text: string | null = null;
   try {
     text = localStorage.getItem(CHEIE_SETARI_COTE);
@@ -377,6 +399,7 @@ export function setariCote(): SetariCote {
 
 /** Schimbă setările: pe loc pentru toți cei care le arată, apoi în browser (fără stocare: cât ține pagina). */
 export function schimbaSetariCote(s: SetariCote): void {
+  ascultaFilele();
   acum = citesteSetariCote(textSetariCote(s));
   try {
     localStorage.setItem(CHEIE_SETARI_COTE, textSetariCote(acum));

@@ -198,3 +198,27 @@ test.describe('în engleză', () => {
     await expect(dialog(page).getByTestId('setari-proba').locator('[data-text="120.5"]')).toHaveCount(1);
   });
 });
+
+test('două file ale aceluiași browser (felia 10.4↑g-2): o setare a cotelor schimbată într-una se vede în cealaltă, iar cealaltă n-o mai acoperă', async ({ page, context }) => {
+  await cuCota(page);
+  // A doua filă, cu Setări deschise de dinainte: a citit setările cotelor (implicitele).
+  const b = await context.newPage();
+  await b.goto('/');
+  await deschideSetarile(b);
+  await expect(setare(b, 'cifre.unitate')).toHaveValue('mm');
+  await page.bringToFront();
+  await deschideSetarile(page);
+  await setare(page, 'cifre.unitate').selectOption('cm');
+  await expect(cota(page)).toHaveAttribute('data-text', '10');
+  // Cealaltă filă vede unitatea nouă în fereastra ei deschisă, fără reîncărcare.
+  await b.bringToFront();
+  await expect(setare(b, 'cifre.unitate')).toHaveValue('cm');
+  // O schimbare a ei pe alt câmp nu întoarce unitatea scrisă de prima filă.
+  await setare(b, 'cifre.zerouri').selectOption('pastrate');
+  const t = await b.evaluate(() => JSON.parse(localStorage.getItem('cncvs2.cote') ?? 'null')) as { cifre: { unitate: string; zerouri: string } };
+  expect(t.cifre.unitate).toBe('cm');
+  expect(t.cifre.zerouri).toBe('pastrate');
+  // Iar prima filă își redesenează cota cu schimbarea celei de-a doua, fără reîncărcare.
+  await expect(cota(page)).toHaveAttribute('data-text', '10,00');
+  await expect(setare(page, 'cifre.zerouri')).toHaveValue('pastrate');
+});
