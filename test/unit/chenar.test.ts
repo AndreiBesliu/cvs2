@@ -242,12 +242,12 @@ test('la „centru”, decalajul merge în afară oricum ar fi desenat cercul: b
 const laDreapta = (q: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }): number =>
   Math.abs((b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y);
 
-test('motivul de colț la 120° (triunghiul, înăuntru) și la 60° (hexagonul, în afară): direcția lui de 45° pe bisectoare, centrul la d de ambele laturi', () => {
+test('motivul de colț la 60°, înăuntru (hexagonul), și la 120°, în afară (triunghiul): direcția lui de 45° pe bisectoare, centrul la d de ambele laturi', () => {
   // Un motiv de colț nesimetric (6 × 3): vârfurile ies în ordinea lor, stânga-jos, dreapta-jos, dreapta-sus, stânga-sus, deci
   // axele lui se citesc din ele. E desenat pentru un colț drept: direcția de 45° a sistemului lui (spre colț) stă pe
-  // bisectoare. La o cotitură spre stânga (triunghiul, înăuntru), −x + y; spre dreapta (hexagonul, în afară), x + y.
+  // bisectoare. La o cotitură spre stânga (hexagonul, înăuntru), −x + y; spre dreapta (triunghiul, în afară), x + y.
   const colt = [conturDreptunghi(300, 30, 6, 3)];
-  for (const [n, parte, sx] of [[3, 'inauntru', -1], [6, 'afara', 1]] as const) {
+  for (const [n, parte, sx] of [[6, 'inauntru', -1], [3, 'afara', 1]] as const) {
     const P = poligonRegulat(n, 80);
     const r = bun(chenar(P, MOTIV, colt, opt({ parte })));
     assert.equal(r.colturi.length, n);
@@ -468,4 +468,128 @@ test('o buclă dintr-o singură cubică (capetele în același punct, mânerele 
   assert.ok(r.ok || r.motiv !== 'contur', 'refuz `contur` pe o buclă cu lungime');
   const nimic: Contur = { inchis: true, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: 0, y: 0 }, c2: { x: 0, y: 0 } } }] };
   assert.deepEqual(chenar(nimic, MOTIV, null, opt()), { ok: false, motiv: 'contur' });
+});
+
+/** Laturile (x, y) ale unui dreptunghi cu latura din dreapta o cubică curbă cu mânerul retras în (100, 0) (recenzia lotului a-1…a-4). */
+function cuCubicaRetrasa(): Contur {
+  return {
+    inchis: true,
+    varfuri: [
+      { p: { x: 0, y: 0 }, s: LINIE },
+      { p: { x: 100, y: 0 }, s: { tip: 'C', c1: { x: 100, y: 0 }, c2: { x: 130, y: 50 } } },
+      { p: { x: 100, y: 100 }, s: LINIE },
+      { p: { x: 0, y: 100 }, s: LINIE },
+    ],
+  };
+}
+
+/** Distanța euclidiană de la q la un contur dat ca poligon des (eșantioanele lui), cu semn: negativă înăuntru. */
+function distantaPoligon(q: { x: number; y: number }, p: readonly { x: number; y: number }[]): number {
+  let d = Infinity, inauntru = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const a = p[j]!, b = p[i]!;
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / l2)) : 0;
+    d = Math.min(d, Math.hypot(q.x - a.x - t * dx, q.y - a.y - t * dy));
+    if ((a.y > q.y) !== (b.y > q.y) && q.x < a.x + ((q.y - a.y) * dx) / dy) inauntru = !inauntru;
+  }
+  return inauntru ? -d : d;
+}
+
+/**
+ * Judecata unui chenar fără motiv de colț pe un contur oarecare: nicio formă nu iese din bandă (distanța euclidiană cel puțin
+ * vmin, cel mult vmax / cos(φ / 2), φ cea mai mare cotitură), iar fiecare punct al benzii euclidiene e într-un singur motiv.
+ */
+function judecaPeContur(r: Extract<RezultatChenar, { ok: true }>, C: Contur, semn: 1 | -1, vmin: number, vmax: number, phiMax: number, tol = 0.02): string[] {
+  const rau: string[] = [];
+  const p = poligon(C as unknown as FormaJson, 128);
+  const poli = toate(r).map((fs) => fs.filter((f) => f.inchis).map((f) => poligon(f, 48)));
+  const sus = vmax / Math.cos(phiMax / 2) + tol;
+  for (const fs of poli) for (const q of fs.flat()) {
+    const v = semn * distantaPoligon(q, p);
+    if (v < vmin - tol || v > sus) { rau.push(`un punct la ${v.toFixed(4)} de contur`); break; }
+  }
+  let k = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (const q of p) k = { minX: Math.min(k.minX, q.x), minY: Math.min(k.minY, q.y), maxX: Math.max(k.maxX, q.x), maxY: Math.max(k.maxY, q.y) };
+  let goluri = 0, dubluri = 0;
+  for (let y = k.minY - vmax; y < k.maxY + vmax; y += 1.1) for (let x = k.minX - vmax; x < k.maxX + vmax; x += 1.1) {
+    const q = { x, y }, v = semn * distantaPoligon(q, p);
+    if (v < vmin + 0.1 || v > vmax - 0.1) continue;
+    let n = 0, lang = false;
+    for (const fs of poli) for (const pp of fs) {
+      for (let i = 0; i < pp.length && !lang; i++) {
+        const a = pp[i]!, b = pp[(i + 1) % pp.length]!;
+        const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2));
+        if (Math.hypot(x - a.x - t * dx, y - a.y - t * dy) < 0.05) lang = true;
+      }
+      let ins = false;
+      for (let i = 0, j = pp.length - 1; i < pp.length; j = i++) {
+        const a = pp[j]!, b = pp[i]!;
+        if ((a.y > y) !== (b.y > y) && x < a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y)) ins = !ins;
+      }
+      if (ins) n++;
+    }
+    if (lang) continue;
+    if (n === 0) goluri++;
+    if (n > 1) dubluri++;
+  }
+  if (goluri > 0) rau.push(`${goluri} puncte ale benzii în niciun motiv`);
+  if (dubluri > 0) rau.push(`${dubluri} puncte în mai multe motive`);
+  return rau;
+}
+
+test('o latură curbă cu mânerul retras în colț, cu motivul îndoit: în afară, chenarul iese bun (fără pinten), în bandă și fără goluri; înăuntru, curbura nemărginită din capăt pliază banda cu peste toleranță, deci refuz `pliu`', () => {
+  const r = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'afara' })));
+  assert.ok(r.abatere <= OPTIUNI_CHENAR.toleranta, `abaterea ${r.abatere}`);
+  assert.deepEqual(judecaPeContur(r, cuCubicaRetrasa(), 1, 0, 5, Math.PI / 2), []);
+  // Înăuntru: κ ≈ 0,0013 / t lângă capăt, deci |κ| · 5 > ½ până la t ≈ 0,013, unde coarda ar devia cu ~0,014 mm (> 0,005).
+  assert.deepEqual(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'pliu' });
+  // Cu toleranța 0,05, aceeași latură iese bună și înăuntru.
+  const r2 = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru', toleranta: 0.05 })));
+  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, Math.PI / 2, 0.06), []);
+});
+
+test('banda mai înaltă decât jumătate din lățime, înăuntru (dreptunghiul 100 × 6, motivul de 5): laturile opuse s-ar suprapune, refuz `banda`', () => {
+  assert.deepEqual(chenar(conturDreptunghi(0, 0, 100, 6), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'banda' });
+  assert.ok(chenar(conturDreptunghi(0, 0, 100, 12), MOTIV, null, opt({ parte: 'inauntru' })).ok);
+});
+
+test('intrările ciudate, din sămânță, cu laturi curbe: cubice cu un mâner retras, bombate în afară, pe poligoane convexe, în afară și înăuntru, cu motivul îndoit (rigidul nu ține banda pe curbe, prin alegere); fiecare chenar bun e în bandă și fără goluri, sau refuzat, niciodată stricat', () => {
+  let bune = 0;
+  for (let samanta = 101; samanta <= 116; samanta++) {
+    const rnd = aleator(samanta);
+    const unghiuri: number[] = [];
+    let u = rnd() * 360;
+    for (let rest = 360; rest > 0;) {
+      const g = rest <= 140 ? rest : Math.min(140, 50 + rnd() * 90);
+      if (rest - g > 0 && rest - g < 50) continue;
+      unghiuri.push(u); u += g; rest -= g;
+    }
+    const v = unghiuri.map((a) => ({ x: 80 * Math.cos((a * Math.PI) / 180), y: 80 * Math.sin((a * Math.PI) / 180) }));
+    const varfuri: Contur['varfuri'][number][] = [];
+    for (let i = 0; i < v.length; i++) {
+      const a = v[i]!, b = v[(i + 1) % v.length]!;
+      const l = Math.hypot(b.x - a.x, b.y - a.y), nx = (b.y - a.y) / l, ny = -(b.x - a.x) / l;
+      const umflat = 2 + rnd() * 3, t = 0.3 + rnd() * 0.4;
+      const m = { x: a.x + (b.x - a.x) * t + umflat * nx, y: a.y + (b.y - a.y) * t + umflat * ny };
+      const fel = Math.floor(rnd() * 3);
+      const s = fel === 0 ? LINIE : fel === 1 ? { tip: 'C' as const, c1: { ...a }, c2: m } : { tip: 'C' as const, c1: m, c2: { ...b } };
+      varfuri.push({ p: a, s });
+    }
+    const C: Contur = { inchis: true, varfuri };
+    for (const parte of ['afara', 'inauntru'] as const) {
+      const r = chenar(C, MOTIV, null, opt({ parte, unghiColt: 15 }));
+      if (!r.ok) { assert.ok(['pliu', 'varf', 'banda', 'abatere'].includes(r.motiv), `sămânța ${samanta}: refuz ${r.motiv}`); continue; }
+      bune++;
+      assert.ok(r.abatere <= OPTIUNI_CHENAR.toleranta + 1e-12, `sămânța ${samanta}: abaterea ${r.abatere}`);
+      assert.deepEqual(judecaPeContur(r, C, parte === 'afara' ? 1 : -1, 0, 5, (140 * Math.PI) / 180), [], `sămânța ${samanta}, ${parte}`);
+    }
+  }
+  assert.ok(bune >= 24, `doar ${bune} chenare bune din 32`);
+});
+
+test('un motiv de colț mic într-un colț dinăuntru ascuțit (triunghiul, 60°): benzile laturilor s-ar suprapune lângă colț, refuz `banda`', () => {
+  // Lângă vârf, pe bisectoare, între 5,77 și 10 mm de el, un punct e în ambele benzi, iar motivul de colț 6 × 3 nu-l acoperă.
+  assert.deepEqual(chenar(poligonRegulat(3, 80), MOTIV, [conturDreptunghi(300, 30, 6, 3)], opt({ parte: 'inauntru' })), { ok: false, motiv: 'banda' });
 });

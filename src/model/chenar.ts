@@ -28,7 +28,7 @@
  */
 import { arieCuSemn, inverseaza, numarSegmente, segment, type Contur, type Punct } from '../geom/contur.ts';
 import { cutieContur, type Cutie } from '../geom/cutie.ts';
-import type { Seg } from '../geom/segPunct.ts';
+import { derivataPe, punctPe, type Seg } from '../geom/segPunct.ts';
 import { anvelopaContur, curburaPe, ghidDinSegmente, laLungime, lungimiImbinari, tangentaCapat, type Ghid, type Harta, type StareAnvelopa } from './anvelopa.ts';
 import type { VarfDoc } from './document.ts';
 
@@ -65,8 +65,12 @@ export const NUMAR_MAXIM = 1000;
  * unghiul colțurilor ar lăsa un gol sau o suprapunere peste toleranță (`varf`: coboară unghiul colțurilor, ca vârful să fie
  * colț, sau alege rigid); motivele de colț nu lasă loc laturii dintre
  * ele, sau colțul se întoarce pe sine (`colt`); prea multe motive sau segmente (`prea-multe`); opțiunile greșite (`optiuni`).
+ * Garda de la capăt (10.8↑a-5): o curbă ieșită peste toleranță față de harta exactă (`abatere`), sau un motiv care iese din
+ * banda laturii lui ori ajunge mai aproape de contur decât înălțimea lui, adică peste banda altei laturi (`banda`: de
+ * pildă, înăuntru, o bandă mai înaltă decât jumătate din lățimea conturului). Orice caz rămas devine refuz, nu un desen stricat.
  */
-export type MotivChenar = 'contur' | 'motiv' | 'motiv-lat' | 'intindere' | 'numar' | 'pliu' | 'varf' | 'colt' | 'prea-multe' | 'optiuni';
+export type MotivChenar =
+  | 'contur' | 'motiv' | 'motiv-lat' | 'intindere' | 'numar' | 'pliu' | 'varf' | 'colt' | 'prea-multe' | 'optiuni' | 'abatere' | 'banda';
 
 export type FormaIesita = { readonly inchis: boolean; readonly varfuri: VarfDoc[] };
 
@@ -110,6 +114,89 @@ function orientat(c: Contur, parte: ParteChenar): Contur {
 }
 
 type Colt = { readonly varf: number; readonly ti: P; readonly to: P };
+
+/** Derivata a doua a unei cubice la t. */
+function derivata2Cubica(g: Seg, t: number): P {
+  if (g.s.tip !== 'C') return { x: 0, y: 0 };
+  const { c1, c2 } = g.s, u = 1 - t;
+  return { x: 6 * u * (c2.x - 2 * c1.x + g.a.x) + 6 * t * (g.b.x - 2 * c2.x + c1.x), y: 6 * u * (c2.y - 2 * c1.y + g.a.y) + 6 * t * (g.b.y - 2 * c2.y + c1.y) };
+}
+
+/** Lungimea derivatei cubicei la t. */
+function vitezaCubica(g: Seg, t: number): number { const d = derivataPe(g, t); return Math.hypot(d.x, d.y); }
+
+/** Cubica [t0, t1] a unui segment cubic (de Casteljau). */
+function subCubica(g: Seg, t0: number, t1: number): Seg {
+  if (g.s.tip !== 'C') return g;
+  const l = (a: P, b: P, t: number): P => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const imparte = (q: [P, P, P, P], t: number): [[P, P, P, P], [P, P, P, P]] => {
+    const [p0, p1, p2, p3] = q;
+    const a = l(p0, p1, t), b = l(p1, p2, t), cc = l(p2, p3, t), d = l(a, b, t), e = l(b, cc, t), f = l(d, e, t);
+    return [[p0, a, d, f], [f, e, cc, p3]];
+  };
+  let q: [P, P, P, P] = [g.a, g.s.c1, g.s.c2, g.b];
+  q = imparte(q, t1)[0];
+  if (t0 > 0) q = imparte(q, t0 / t1)[1];
+  return { a: q[0], b: q[3], s: { tip: 'C', c1: q[1], c2: q[2] } };
+}
+
+/**
+ * Capetele retrase ale unei cubice (viteza în capăt sub 1e-3 din poligonul de control): bucata de lângă capăt, [0, t] sau
+ * [1 − t, 1], devine coarda ei, cu t cel mai mare (cel mult ½) pentru care unghiul dintre coardă și tangenta din t ori
+ * depărtarea curbei de coardă, înmulțite cu înălțimea benzii, rămân sub `eps`. Celelalte segmente rămân cum sunt.
+ */
+function capeteRetrase(g: Seg, vabs: number, eps: number): Seg[] {
+  if (g.s.tip !== 'C') return [g];
+  const { c1, c2 } = g.s;
+  const poli = Math.hypot(c1.x - g.a.x, c1.y - g.a.y) + Math.hypot(c2.x - c1.x, c2.y - c1.y) + Math.hypot(g.b.x - c2.x, g.b.y - c2.y);
+  if (!(poli > 0)) return [g];
+  const retras0 = vitezaCubica(g, 0) < 1e-3 * poli, retras1 = vitezaCubica(g, 1) < 1e-3 * poli;
+  if (!retras0 && !retras1) return [g];
+  // Cât strică înlocuirea bucății [0, t] (sau, oglindit, [1 − t, 1]) cu coarda ei.
+  const eroare = (t: number, laSfarsit: boolean): number => {
+    const ta = laSfarsit ? 1 - t : 0, tb = laSfarsit ? 1 : t;
+    const A = punctPe(g, ta), B = punctPe(g, tb);
+    const cx = B.x - A.x, cy = B.y - A.y, lc = Math.hypot(cx, cy);
+    if (!(lc > 0)) return Infinity;
+    let sag = 0;
+    for (let k = 1; k < 8; k++) { const q = punctPe(g, ta + ((tb - ta) * k) / 8); sag = Math.max(sag, Math.abs((q.x - A.x) * cy - (q.y - A.y) * cx) / lc); }
+    const d = derivataPe(g, laSfarsit ? ta : tb), ld = Math.hypot(d.x, d.y);
+    if (!(ld > 0)) return Infinity;
+    const alfa = Math.abs(Math.atan2(cx * d.y - cy * d.x, cx * d.x + cy * d.y));
+    return Math.max(sag, vabs * alfa);
+  };
+  const cauta = (laSfarsit: boolean): number => {
+    if (eroare(0.5, laSfarsit) <= eps) return 0.5;
+    let lo = 0, hi = 0.5;
+    for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (eroare(mid, laSfarsit) <= eps) lo = mid; else hi = mid; }
+    return lo;
+  };
+  // Lângă capătul retras, partea dinăuntru a curbei s-ar plia (raza de curbură sub înălțimea benzii, ca √t): coarda se
+  // întinde și peste ea, până unde |κ| · |v| ≤ ½, dacă abaterea rămâne sub dublul pragului (altfel, refuzul `pliu`).
+  const curbura = (t: number): number => {
+    const d = derivataPe(g, t), dd = derivata2Cubica(g, t), l = Math.hypot(d.x, d.y);
+    return l > 0 ? Math.abs(d.x * dd.y - d.y * dd.x) / (l * l * l) : Infinity;
+  };
+  const pliuPana = (laSfarsit: boolean): number => {
+    const k = (t: number): number => vabs * curbura(laSfarsit ? 1 - t : t);
+    if (k(0.5) > 0.5) return 0;
+    let lo = 0, hi = 0.5;
+    for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (k(mid) <= 0.5) hi = mid; else lo = mid; }
+    return hi;
+  };
+  const lung = (laSfarsit: boolean): number => {
+    const tA = cauta(laSfarsit), tK = pliuPana(laSfarsit);
+    return tK > tA && eroare(tK, laSfarsit) <= 2 * eps ? tK : tA;
+  };
+  const t0 = retras0 ? lung(false) : 0, t1 = retras1 ? lung(true) : 0;
+  const rez: Seg[] = [];
+  const linie = (a: P, b: P): Seg => ({ a, b, s: { tip: 'L' } });
+  const p0 = punctPe(g, t0), p1 = punctPe(g, 1 - t1);
+  if (t0 > 0) rez.push(linie(g.a, p0));
+  if (1 - t1 > t0) rez.push({ ...subCubica(g, t0, 1 - t1), a: t0 > 0 ? p0 : g.a, b: t1 > 0 ? p1 : g.b });
+  if (t1 > 0) rez.push(linie(p1, g.b));
+  return rez.filter((x) => !faraLungime(x));
+}
 
 const FARA_LUNGIME = 1e-9;
 function faraLungime(g: Seg): boolean {
@@ -297,6 +384,114 @@ export function taieForme(forme: readonly FormaIesita[], bi0: Bisectoare): Forma
   return rez;
 }
 
+type LaturaJudecata = {
+  readonly G: Ghid; readonly t0: number; readonly t1: number; readonly inchisa: boolean;
+  readonly motive: ReadonlyArray<{ readonly u0: number; readonly u1: number; readonly forme: readonly FormaIesita[] }>;
+};
+
+/**
+ * Banda, judecată pe ieșire (10.8↑a-5), la motivul îndoit:
+ * - fiecare punct al fiecărui motiv de latură (vârfurile și câte 7 puncte pe segment) are, față de latura lui (cu
+ *   prelungirile ei drepte), înălțimea în [vmin, vmax]; latura se citește ca linie frântă, cu pasul după curbură (abaterea
+ *   sub un sfert din toleranță);
+ * - niciun punct al unui motiv (de latură sau de colț) nu e înăuntrul altui motiv, mai departe de marginea lui decât
+ *   toleranța: motivele nu se suprapun (de pildă laturile opuse ale unei benzi prea înalte, sau două laturi lângă un colț
+ *   ascuțit pe care motivul de colț nu-l acoperă).
+ * Toleranța judecății e a chenarului plus a liniei frânte.
+ */
+function inBanda(laturi: readonly LaturaJudecata[], colturi: ReadonlyArray<readonly FormaIesita[]>, vmin: number, vmax: number, tol: number): boolean {
+  const tolPoli = tol / 4, tolB = tol + tolPoli + 1e-7;
+  const vabs = Math.max(Math.abs(vmin), Math.abs(vmax)), M = vabs + 1;
+  const esantioane = (f: FormaIesita): P[] => {
+    const v = f.varfuri, n = v.length, ns = f.inchis ? n : n - 1, pct: P[] = [];
+    for (let i = 0; i < ns; i++) {
+      const a = (v[i] as VarfDoc).p, b = (v[(i + 1) % n] as VarfDoc).p, sd = (v[i] as VarfDoc).s;
+      const bc: Bucata = sd.tip === 'C' ? { a, b, c1: sd.c1, c2: sd.c2 } : { a, b };
+      pct.push(a);
+      for (let j = 1; j < 8; j++) pct.push(punctBucata(bc, j / 8));
+    }
+    if (!f.inchis && n > 0) pct.push((v[n - 1] as VarfDoc).p);
+    if (ns === 0 && n > 0) pct.push((v[0] as VarfDoc).p);
+    return pct;
+  };
+  const distSeg = (q: P, a: P, b: P): { d: number; s: number } => {
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / l2)) : 0;
+    const ex = q.x - a.x - t * dx, ey = q.y - a.y - t * dy;
+    return { d: Math.hypot(ex, ey), s: dx * ey - dy * ex };
+  };
+  // 1. Înălțimea față de latura proprie.
+  for (const L of laturi) {
+    const len = L.G.lungime;
+    const col = (u: number): { p: P; t: P; kappa: number } => (L.inchisa ? laLungime(L.G, ((u % len) + len) % len) : colPe(L.G, u));
+    const sus = len - L.t1 + M;
+    const U: number[] = [], Q: P[] = [];
+    let x = L.t0 - M;
+    for (let n = 0; n < 1e6; n++) {
+      const c = col(x);
+      U.push(x); Q.push(c.p);
+      if (x >= sus) break;
+      const h = Math.min(0.5, Math.max(1e-3, Math.sqrt((8 * tolPoli) / Math.max(Math.abs(c.kappa), 1e-12))));
+      let nx = x + h;
+      if (x < 0 && nx > 0) nx = 0; else if (x < len && nx > len) nx = len;
+      x = Math.min(nx, sus);
+    }
+    const indice = (u: number): number => { let lo = 0, hi = U.length - 1; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if ((U[mid] as number) <= u) lo = mid; else hi = mid; } return lo; };
+    for (const mo of L.motive) {
+      const k0 = indice(mo.u0 - M), k1 = Math.min(U.length - 1, indice(mo.u1 + M) + 1);
+      for (const f of mo.forme) for (const q of esantioane(f)) {
+        let best = Infinity, sgn = 0;
+        for (let k = k0; k < k1; k++) { const r = distSeg(q, Q[k] as P, Q[k + 1] as P); if (r.d < best) { best = r.d; sgn = r.s; } }
+        const vq = sgn >= 0 ? best : -best;
+        if (vq < vmin - tolB || vq > vmax + tolB) return false;
+      }
+    }
+  }
+  // 2. Suprapunerile: fiecare motiv, ca forme închise (par-impar), cu cutia lui, într-o rețea.
+  type Mo = { readonly poli: P[][]; readonly pct: P[]; readonly k: { x0: number; y0: number; x1: number; y1: number } };
+  const toate: Mo[] = [];
+  const adaugaMotiv = (forme: readonly FormaIesita[]): void => {
+    const inchise = forme.filter((f) => f.inchis);
+    if (inchise.length === 0) return;
+    const poli = inchise.map(esantioane), pct = poli.flat();
+    let k = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const q of pct) k = { x0: Math.min(k.x0, q.x), y0: Math.min(k.y0, q.y), x1: Math.max(k.x1, q.x), y1: Math.max(k.y1, q.y) };
+    toate.push({ poli, pct, k });
+  };
+  for (const L of laturi) for (const mo of L.motive) adaugaMotiv(mo.forme);
+  for (const c of colturi) adaugaMotiv(c);
+  const celula = Math.max(1, vabs);
+  const grila = new Map<string, number[]>();
+  toate.forEach((mo, i) => {
+    for (let a = Math.floor(mo.k.x0 / celula); a <= Math.floor(mo.k.x1 / celula); a++) for (let b = Math.floor(mo.k.y0 / celula); b <= Math.floor(mo.k.y1 / celula); b++) {
+      const kk = `${a},${b}`, l = grila.get(kk);
+      if (l) l.push(i); else grila.set(kk, [i]);
+    }
+  });
+  const inauntru = (q: P, mo: Mo): boolean => {
+    let par = false;
+    for (const p of mo.poli) {
+      for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+        const a = p[j] as P, b = p[i] as P;
+        if (distSeg(q, a, b).d <= tolB) return false;
+        if ((a.y > q.y) !== (b.y > q.y) && q.x < a.x + ((q.y - a.y) * (b.x - a.x)) / (b.y - a.y)) par = !par;
+      }
+    }
+    return par;
+  };
+  for (let i = 0; i < toate.length; i++) {
+    for (const q of (toate[i] as Mo).pct) {
+      for (const j of grila.get(`${Math.floor(q.x / celula)},${Math.floor(q.y / celula)}`) ?? []) {
+        if (j === i) continue;
+        const mo = toate[j] as Mo;
+        if (q.x < mo.k.x0 || q.x > mo.k.x1 || q.y < mo.k.y0 || q.y > mo.k.y1) continue;
+        if (inauntru(q, mo)) return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly Contur[] | null, o: OptiuniChenar): RezultatChenar {
   if (!(o.decalaj >= 0) || !(o.unghiColt > 0 && o.unghiColt < 180) || !(o.toleranta > 0)) return { ok: false, motiv: 'optiuni' };
   if (o.numar.fel === 'ales' && !(Number.isInteger(o.numar.n) && o.numar.n >= 1 && o.numar.n <= NUMAR_MAXIM)) return { ok: false, motiv: 'numar' };
@@ -310,13 +505,17 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
   const c = orientat(contur0, o.parte);
   // Segmentele fără lungime (un vârf pus de două ori, o cubică strânsă într-un punct) se scot: n-au tangentă, deci ar ascunde
   // colțul din jurul lor (recenzia lui 10.8↑a-2).
-  const segs: Seg[] = Array.from({ length: numarSegmente(c) }, (_, i) => segment(c, i)).filter((g) => !faraLungime(g));
-  if (segs.length === 0) return { ok: false, motiv: 'contur' };
-  const m = segs.length;
-  const cs = colturi(c, segs, o.unghiColt);
   const w = km.maxX - km.minX;
   const yb = o.parte === 'centru' ? (km.minY + km.maxY) / 2 : km.minY;
   const vmin = o.decalaj + km.minY - yb, vmax = o.decalaj + km.maxY - yb;
+  const vabs = Math.max(Math.abs(vmin), Math.abs(vmax));
+  const segs0: Seg[] = Array.from({ length: numarSegmente(c) }, (_, i) => segment(c, i)).filter((g) => !faraLungime(g));
+  if (segs0.length === 0) return { ok: false, motiv: 'contur' };
+  // O cubică cu un mâner retras în capăt are acolo curbura nemărginită (ca 1 / t): harta îndoită ar avea derivata uriașă, iar
+  // Hermite ar face un pinten. Bucata de lângă capăt devine coarda ei, cât abaterea benzii rămâne sub un sfert din toleranță.
+  const segs: Seg[] = segs0.flatMap((g) => capeteRetrase(g, vabs, o.toleranta / 4));
+  const m = segs.length;
+  const cs = colturi(c, segs, o.unghiColt);
 
   // Motivele de colț și cât iau din laturile vecine.
   const tai = new Map<number, { inainte: number; dupa: number }>();
@@ -406,6 +605,7 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
   }
 
   const laturiIesite: FormaIesita[][][] = [];
+  const deJudecat: LaturaJudecata[] = [];
   const numere: { n: number; s: number; lungime: number }[] = [];
   let total = colturiIesite.length;
   for (const lat of laturi) {
@@ -432,7 +632,6 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
     if (o.forma === 'indoit') {
       // Un vârf al laturii (sub unghiul colțurilor): normala sare cu α, deci motivul îndoit lasă acolo un gol (pe partea
       // dinafară a vârfului) sau o suprapunere (pe cea dinăuntru) de până la 2 · |v| · tan(α / 2). Peste toleranță, refuz.
-      const vabs = Math.max(Math.abs(vmin), Math.abs(vmax));
       const imb = lat.seg.length - 1 + (lat.inchisa ? 1 : 0);
       for (let k = 1; k <= imb; k++) {
         const ti = tangentaCapat(lat.seg[k - 1] as Seg, 1), to = tangentaCapat(lat.seg[k % lat.seg.length] as Seg, 0);
@@ -451,6 +650,7 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
       }
     }
     const motive: FormaIesita[][] = [];
+    const intinderi: { u0: number; u1: number; forme: FormaIesita[] }[] = [];
     for (let i = 0; i < n; i++) {
       const u0 = lat.t0 + i * pas + gol / 2;
       let H: Harta;
@@ -485,8 +685,13 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
       }
       if (f.length === 0) continue;
       motive.push(f);
+      intinderi.push({ u0, u1, forme: f });
     }
     laturiIesite.push(motive);
+    deJudecat.push({ G, t0: lat.t0, t1: lat.t1, inchisa: lat.inchisa === true, motive: intinderi });
   }
+  // Garda de la capăt (10.8↑a-5): orice curbă peste toleranță sau orice ieșire din bandă e refuz, nu un desen stricat.
+  if (st.abatere > o.toleranta * (1 + 1e-9)) return { ok: false, motiv: 'abatere' };
+  if (o.forma === 'indoit' && !inBanda(deJudecat, colturiIesite, vmin, vmax, o.toleranta)) return { ok: false, motiv: 'banda' };
   return { ok: true, laturi: laturiIesite, colturi: colturiIesite, numere, abatere: st.abatere };
 }
