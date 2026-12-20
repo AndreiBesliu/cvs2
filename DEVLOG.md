@@ -23273,3 +23273,23 @@ proprietate pe scene din sămânță: „nicio piesă nu e judecată cu mai mult
   18.86.0; aplicația, neschimbată.
 
 **Completed:** 20.12, 23:58; porțile în CI.
+
+## 2026-12-21 — Felia 3.Cg-15: partea laterală e w·V·(1 − f), cu f din lanțul pârghiilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, ~01:04): recenzia lotului 3.Cg-12…3.Cg-14 (50691777674) a găsit „un lucru
+important, dar de data asta pe dos: greutatea lipsă, nu cea dublată. E a patra rundă pe aceeași regulă, deci nu mai cer o
+cârpeală, ci regula generală”: „f_P = fracțiunea din greutatea lui B care ajunge chiar în P pe lanțul de suporturi […].
+Partea laterală pe care P o primește de la B devine w·V·(1 − f_P)”, cu proba pe proprietate „în ambele sensuri”.
+**Started:** 21.12, 01:04.
+
+- **Motorul:** părțile laterale se propun la judecata fiecărei bucăți și se socotesc după toate judecățile, cu f din
+  împărțirile ținute minte ale fiecărui grup (produsul pe drum, adunat pe drumuri); un grup care cade nu dă nimic mai departe.
+  `dedesubt` a plecat; jurnalul primește copii. ADR 0414, decizia 4 (regula generală) și „Implementarea (3.Cg-15)”.
+- Probele întâi, roșii pe motorul de dinainte: scena recenziei (cărămida pe punte și pe un bloc din spate), martorul
+  factorului, scena pe un singur nivel (3D); proba pe proprietate rescrisă în ambele sensuri (pârghia probei din cutii,
+  partea ≤ V·(1 − f), geamănul cu turnul liber; 160 de scene cădeau la geamăn). Otrăvurile `3.Cg-15.py`: 10 / 10, plus
+  martorul; ancorele care țineau de `fara` și `dedesubt`, mutate și rulate din nou, prinse (M07 din 3.Cg-12, practic
+  echivalentă, ca înainte). Pe 4 000 de scene: 110 schimbate din f parțial, plus cele cu o piesă din lanț deja căzută. Easy
+  3Draw 18.87.0; aplicația, neschimbată.
+
+**Completed:** 21.12, 02:10; porțile în CI.

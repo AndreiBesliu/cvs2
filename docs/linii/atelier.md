@@ -1963,6 +1963,52 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-15, gata (21.12, în cloud): partea laterală e w·V·(1 − f), cu f din lanțul pârghiilor (ADR 0414, decizia 4)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (20.12, ~23:04 UTC): recenzia lotului 3.Cg-12…3.Cg-14 (50691777674,
+  1,13 $) a găsit greutatea lipsă, nu cea dublată: din 3.Cg-14, nicio piesă de sub bucată nu primea nimic lateral, deși, cu
+  mai multe suporturi pe un nivel, primea prin lanț doar o parte. A patra rundă pe aceeași regulă, deci sesiunea principală
+  a cerut regula generală, nu o cârpeală: „Repară-l ca 3.Cg-15”, cu proba pe proprietate în ambele sensuri.
+- **Ce face:** vecina P primește lateral w·V·(1 − f), unde f e partea din greutatea bucății care ajunge chiar în P pe
+  lanțul de suporturi (produsul părților din pârghii pe fiecare drum, adunat pe drumuri). Un singur suport pe fiecare
+  nivel: f = 1, nimic (3.Cg-14); fără legătură: f = 0, toată partea (3.Cg-12); o cărămidă pe puntea lui S și pe un bloc T:
+  S primește lateral restul. Un grup care cade nu dă nimic mai departe, deci prin el f nu crește.
+- **Unde e:** motorul: `daVecinelor` doar propune părțile (`propuse`); fiecare grup de pe piese își ține împărțirea
+  (`imparte`, doar spre grupuri încă nejudecate); după toate judecățile, `parteIn` dă f, iar părțile intră în `laterale`
+  și `dela` cu factorul 1 − f. `dedesubt` a plecat; jurnalul primește copii ale sarcinilor (`[...lui]`). Atelierul nu se
+  schimbă.
+- **Probele** (scrise întâi, roșii pe motorul de dinainte):
+  - scena recenziei: S (piesa în L cu turnul), T în spatele punții (pe y), cărămida X pe punte și pe T, B pe X, aplecată pe
+    turn; S primește prin X 0,7494 din B, iar lateral restul (76,8 mm³ pe hârtie, 81,4 pe motor) și se răstoarnă (centrul
+    la 10,16); martorul cu T îngust (0,9379 prin X, 19 mm³ lateral: S stă; cu toată partea s-ar răsturna); scena pe un
+    singur nivel, în 3D (B pe punte și pe T, S cu talpa până la 9);
+  - proba pe proprietate, rescrisă (`trenulet.verificare.apasa.test.ts`, ~30 s): proba socotește singură, din cutii,
+    pârghiile și f; sarcinile de deasupra ale fiecărui grup egale cu ce ajunge în el pe lanțuri (suma și momentele), partea
+    laterală ≤ V·(1 − f), iar pe scenele cu turn, geamănul: turnul despărțit și pus pe masă (cu un cub de 0,1 mm departe, ca
+    grila atingerii să fie aceeași), partea piesei în L egală cu a turnului liber × (1 − f). Pe motorul de dinainte, 160 de
+    scene cad la geamăn.
+- **Otrăvurile:** `3.Cg-15.py`, 10 / 10, plus martorul, scăpat. Ancorele care țineau de `fara` și `dedesubt`, mutate pe codul
+  nou: `3.Cg-14.py` 7 / 7, `3.Cg-13.py` M01–M04, `3.Cg-12.py` M02, M03, M04, M06, `3.Cg-5.py` M01, prinse (martorii,
+  scăpați; M07 din `3.Cg-12.py`, practic echivalentă, ca înainte). M02 din `3.Cg-5.py` era fără ancoră dinainte.
+- **Pe 4 000 de scene din sămânță:** pe rețeta nouă, 138 schimbate (110 doar din f parțial, 28 cu o piesă din lanț deja
+  căzută); pe rețeta lui 3.Cg-14 (fără blocuri din spate), 46, toate cu o cărămidă din lanț deja căzută (prin ea nu mai
+  ajunge nimic, deci piesa în L primește toată partea). Schimbările: piese în L care se răstoarnă sau cad sprijinite, iar
+  bucățile lor cad odată cu ele; nimic altceva.
+- **Easy 3Draw 18.87.0.** Versiunea următoare: 18.88.0.
+- **Ce mai e deschis:** alternativa pentru grupul care cade (f pe împărțirea pe care ar fi făcut-o; scrisă în ADR), la
+  sesiunea principală și la owner; în rest, ca la 3.Cg-13.
+
+### Reguli și capcane (3.Cg-15)
+
+- **O regulă de împărțire se scrie o dată, pentru toate cazurile, nu ca excepții pe niveluri:** după patru runde pe aceeași
+  regulă, forma generală (w·V·(1 − f)) le cuprinde pe toate cele de dinainte ca f = 0 și f = 1.
+- **O probă pe proprietate judecă în ambele sensuri:** o margine de sus prinde dublarea, dar nu lipsa; lipsa o prinde doar
+  o mărime socotită independent (aici, pârghia probei și geamănul cu turnul liber).
+- **Un geamăn trebuie să fie chiar același pentru motor:** atingerea se citește pe o grilă a părții comune a cutiilor
+  (`seCiocnesc`), deci un turn liber cu altă cutie dă altă aplecare (sub 1 %); cu cutia la fel (cubul de 0,1 mm), aceeași.
+- **Pe o secțiune (totul pe x și z), o bucată aplecată pe două contacte dă f doar 0 sau 1:** centrul aplecat e dincolo de
+  toate, deci toată greutatea merge la cel din capăt; f parțial la un singur nivel cere contactele așezate pe y.
+
 ## 3.Cg-14, gata (20.12, în cloud): nici suportul suportului nu primește greutatea de două ori (ADR 0414, decizia 4)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (20.12, ~23:27): recenzia lui 3.Cg-12 cu reparațiile (50681757003,
@@ -1979,7 +2025,7 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   `3.Cg-13.py` M01, M03, rulate din nou: prinse, afară de M07 din `3.Cg-12.py`, practic echivalentă, ca înainte.
 - **Pe 4 000 de scene din sămânță** (rețeta probei): 339 de piese în L de pe masă nu se mai răstoarnă, 208 de pe un bloc nu
   mai cad, 547 de bucăți sprijinite nu mai cad odată cu ele. Nimic altceva schimbat.
-- **Easy 3Draw 18.86.0.** Versiunea următoare: 18.87.0.
+- **Easy 3Draw 18.86.0.**
 - **Ce mai e deschis:** ca la 3.Cg-13.
 
 ### Reguli și capcane (3.Cg-14)
