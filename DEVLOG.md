@@ -23105,3 +23105,23 @@ doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”
 
 **Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
 și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.
+
+## 2026-12-20 — Felia 3.Cg-12: greutatea dată vecinelor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 20.12, în sesiunea liniei atelierului). Din lista
+deschisă după 3.Cg-10 (frecarea, greutatea dată vecinelor, vecina deja atinsă, atingerea din ultimul grad), linia a ales
+greutatea dată vecinelor: singura care mai poate face verificarea să tacă despre o piesă care cade.
+**Started:** 20.12, 17:31.
+
+- **ADR 0414** (propus, cu recomandarea aplicată): o bucată care stă doar fiindcă s-a sprijinit de o vecină îi dă o parte din
+  greutatea ei, ca o pârghie (ADR 0348), între restul locului ei și locul atins pe fiecare vecină; vecina e judecată din nou,
+  cu partea primită și cu sarcinile ei de deasupra. Partea nu merge mai departe; suportul bucății primește tot cât până acum.
+- **Motorul:** `seAsaza` umple un `Sprijin`; `daVecinelor`, `laterale`, `judecaCu`; câmpul nou `sprijinita` în răspunsul lui
+  `verificaModel`; `centruLoc`, folosit acum și de împărțirea din ADR 0348. **Atelierul:** `data-sprijinita`, cele patru texte
+  noi și propoziția din textul de ajutor, în ambele limbi.
+- Probele întâi (unitare, șase văzute căzând pe motorul de dinainte, cu valorile pe hârtie; al șaptelea caz după otrăvuri; în
+  browser, +1). Otrăvurile `3.Cg-12.py`: 19 / 20, plus martorul; M07 practic echivalentă; ancorele mutate din listele lui
+  3.Cg-5, 3.Cg-7 și 3.Cg-9, rulate din nou, toate prinse. Pe scene la întâmplare cu vecinele stâlpi cu consolă, verdicte
+  schimbate doar spre „se răstoarnă” și „ar cădea”; construcțiile gata, aceleași. Easy 3Draw 18.84.0; aplicația, neschimbată.
+
+**Completed:** 20.12, 18:40; porțile în CI.

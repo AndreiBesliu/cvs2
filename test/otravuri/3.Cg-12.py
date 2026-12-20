@@ -3,7 +3,8 @@
 # centrul piesei, la înălțimea 0), punctele vecinei luate drept rest, judecata din nou (fără ea, fără sarcinile de
 # deasupra, cu alt semn, cu alt fel), locul de la judecata singură ținut și după cea cu sarcinile; în atelier, atributul,
 # rândul cu cauza, legarea stării, textul de ajutor în ambele limbi, traducerea unui rând.
-# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit. Rezultatul (20.12): 19 / 20, plus martorul,
+# scăpat; M07 scapă, practic echivalentă (mai jos); M14 scăpa întâi, prinsă de cazul contragreutății pe un bloc lat.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 

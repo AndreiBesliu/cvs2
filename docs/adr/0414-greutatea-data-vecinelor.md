@@ -63,14 +63,16 @@ vecina e judecată din nou cu ea.**
   nu mai stă, are `sprijinita` (câmp nou în răspunsul lui `verificaModel`).
 - **Atelierul:** `data-sprijinita` pe rândurile „ar cădea” și „se răstoarnă”, cu cele patru texte noi (și în engleză);
   propoziția din textul de ajutor, în ambele limbi.
-- **Probele:** `trenulet.verificare.sprijinite.test.ts` (nouă, șase teste, scrise întâi și văzute căzând pe motorul de
-  dinainte), cu valorile pe hârtie: un stâlp 4 × 20 cu o consolă de 8 (centrul la 3,71) și o piesă cu talpa îngustă și un
+- **Probele:** `trenulet.verificare.sprijinite.test.ts` (nouă, șase teste scrise întâi și văzute căzând pe motorul de
+  dinainte; al șaptelea caz, după otrăvuri, mai jos), cu valorile pe hârtie: un stâlp 4 × 20 cu o consolă de 8 (centrul la 3,71) și o piesă cu talpa îngustă și un
   braț greu (V = 900, centrul la 18,33) care se apleacă cu 5,23° până pe consolă, la x = 8,13; consola primește 0,272 din
   greutate (244,5 mm³), iar stâlpul ajunge la 4,51, în afara tălpii. Martorii: stâlpul de 5 și cel de 4,2 cu brațul subțire
   țin (pragul stâlpului de 4,2: 139 mm³; brațul subțire dă 58,8), ca și toată greutatea, părțile egale sau partea pusă în
   centrul piesei, care l-ar răsturna; aceeași piesă ridicată pe un bloc (ADR 0410); vecina pe un bloc „ar cădea”; o cutie pe
   stâlp îl ține (sarcinile de deasupra intră în judecata din nou); o contragreutate pe piesa sprijinită o face să stea fără
-  aplecare, deci stâlpul nu primește nimic. Pe motor, aplecarea merge până la sfertul de milimetru al ciocnirii, cu vreo 1,4°
+  aplecare, deci stâlpul nu primește nimic; la fel pe piese: pe un bloc lat, piesa cu brațul gros de 2 dă consolei 120 mm³ și
+  stâlpul de pe bloc ar cădea, iar cu o cutie pe talpă stă dreaptă și nu-i dă nimic (cazul acesta prinde o judecată care ar
+  lua sprijinul de la judecata piesei singure, nu de la cea cu sarcinile ei). Pe motor, aplecarea merge până la sfertul de milimetru al ciocnirii, cu vreo 1,4°
   mai departe: consola primește 0,303 din greutate (272 mm³) la 7,95; verdictele sunt aceleași. În browser, +1 în
   `trenulet.verificare.spec.ts`: un stâlp 1 × 1 de șase plăci cu o consolă 3 × 1 se răstoarnă sub stâlpul vecin cu un braț
   4 × 1 sprijinit de consolă; cu consola de 2, ține. Textul de ajutor, în probele în română și în engleză.
@@ -79,4 +81,9 @@ vecina e judecată din nou cu ea.**
   schimbate, din 8 000 pe un bloc, 1 221, toate dintr-o vecină care stătea în una care se răstoarnă sub piesele sprijinite de
   ea, niciunul invers; pe bloc sunt multe fiindcă scândurile generatorului sunt grele, iar stâlpii mici. Construcțiile gata
   trec mai departe verificarea, fără avertismente.
+- **Otrăvurile** (`test/otravuri/3.Cg-12.py`): 19 / 20, plus martorul, scăpat. Scapă M07, partea primită pusă la înălțimea
+  0: practic echivalentă, fiindcă înălțimea contează doar cât vecina se apleacă și se oprește pe ceva în 15° (decizia 1 din
+  ADR 0348, la fel). M14, sprijinul luat de la judecata piesei singure și ținut după cea cu sarcinile ei, scăpa întâi și e
+  prinsă de cazul contragreutății pe blocul lat. Ancorele mutate din `3.Cg-5.py`, `3.Cg-7.py` și `3.Cg-9.py`, rulate din nou:
+  toate prinse.
 - Doar pachetul extensiei: Easy 3Draw 18.84.0.
