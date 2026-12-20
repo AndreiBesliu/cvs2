@@ -166,8 +166,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 ## Starea pe 19.12.2026, noaptea (după unirea 297)
 
 - **`main` = `3cf99f0c`** (unirea 297, 28.2↑-11). Unirile 294–297 în „Decizii luate”.
-- **28.2↑-3** (bara de meniuri a Clasicului) așteaptă pe `wip/28.1e-zoom` reparațiile recenziei ei (Alt+T, tastele
-  rândurilor), cerute ca 28.2↑-12; apoi -3 și -12 se unesc împreună, cu un complet al lor. 28.2↑-4 oprită până atunci.
+- **28.2↑-3** (bara de meniuri a Clasicului) și reparațiile ei (-12, -13, -16, -17) așteaptă pe `wip/28.1e-zoom`:
+  cinci recenzii la rând au găsit taste care trec de meniu la desen. Owner-ul a ales, pe 20.12, un ascultător pus la
+  pornire (28.2↑-18). După el, -3…-18 se unesc împreună, cu un complet și o recenzie. 28.2↑-4 parcată până atunci.
 - **Atelierul** oprit până la cuvântul owner-ului (felia de 15°). **Tăierea, exportul:** fără felie. **Linia 3D:** nimic
   fără owner.
 

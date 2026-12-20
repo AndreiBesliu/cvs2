@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, noaptea: **tastatura meniului Clasicului: un ascultător pus la pornire** („Ascultător de la pornire”,
+  owner-ul, la întrebarea de după a cincea recenzie). Bara de meniuri (28.2↑-3) și reparațiile ei (-12, -13, -16, -17)
+  n-au intrat în `main`: fiecare recenzie a găsit un caz nou în care o tastă apăsată cu meniul deschis ajungea la
+  desen (Alt+T, calea Pen, dialogurile peste meniu, clicul în Safari, apoi săgețile, Arcul, Nodurile, Cuțitul). Cauza
+  de fond: bara vine leneș, deci ascultătoarele uneltelor primesc tastele înaintea ei. Felia 28.2↑-18 pune un
+  ascultător mic chiar la pornire, pe `window`, la captură, înaintea oricărei unelte. Cât un meniu e deschis și
+  focusul e pe pagină, el întoarce focusul pe titlul meniului și îi retrimite tasta, iar tasta nu mai ajunge la desen.
+  Reparațiile anterioare (Escape la captură în bară, garda Pen după meniul deschis) ies în aceeași felie, iar fiecare
+  unealtă cu ascultător la captură primește proba ei. Costul: ~0,1–0,2 kB la pornire (azi 124,1 / 125 cu ușa și cu
+  Atelierul); peste 125, felia își face întâi loc. Clasicul nu se poate încă alege din Aspect, deci nimic n-a ajuns la
+  utilizatori.
 - 19.12.2026, seara (unirile 294–297 din cloud): **mărunțișurile recenziilor și modul urechilor închis și pentru meniul
   foii, unite în `main`.** **294** 28.9↑d-4 (`dba7e7e5`: un comentariu mutat la locul lui, comportamentul neschimbat);
   **295** 10.7↑b-3 (`aa78f05d`: workerul CAM spune întâi că a primit cererea, deci o cădere de după e o eroare de
