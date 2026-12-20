@@ -22873,6 +22873,98 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-20 — Felia 28.2↑-19: Clasicul, Ctrl+Z după un meniu deschis de pe pagină (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-18 (50620369959): „Ctrl+Z nu ajunge la calea Pen dacă meniul a fost
+deschis din tastatură (și în Safari, la deschiderea cu mausul) […] o felie mică, 28.2↑-19, peste `155f3c3f` (fără `main` și
+fără -4), cu otrăvurile și un commit raportat cu porțile verzi.”
+
+**Started:** 20.12, 11:50.
+
+**Completed:** 20.12. După o scurtătură cu Ctrl, focusul rămas în bară sau în meniu iese de tot (`blur`); pe un meniu deja
+deschis, focusul pe primul rând se pune pe loc (`cuPrimulRand`). Probele, roșii pe -18 (Safari și cererea agățată); cea cu
+Alt + E de pe pagină trece și pe -18 în Chromium. Otrăvurile 28.2-19: N01, N02, N03 (prinsă după proba cu submeniul
+Aliniere), N05; K06 din 28.2-18 retrasă.
+
+## 2026-12-20 — Felia 28.2↑-18: Clasicul, tastele unui meniu deschis, luate la pornire (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-17 (50560524597): „Pornește 28.2↑-18, peste `238f1b30` […]
+Otrăvurile pe ascultătorul nou și pe fiecare gardă de unealtă; un commit raportat, cu rapidul și completul verzi.”; owner-ul,
+la cele două propuneri: „mergem cu propunerea sesiunii principale”.
+
+**Started:** 20.12, 09:05.
+
+**Completed:** 20.12. `src/ui/tasteMeniu.ts`, pus din `main.tsx` înaintea randării: la captură, înaintea uneltelor, bara ia
+tastele cât un meniu e deschis (mânerul ei), cu Ctrl / Meta lăsate mai departe după ce închid meniul. Ascultătorul Escape al
+barei și garda Pen după `[data-meniu-deschis]` au ieșit, deci și J05 (mărunțișul 5 al recenziei: `stopImmediatePropagation`
+din acel ascultător nu mai există); P01 (28.2-12) înlocuită de K07. Probele (selecția, Arc, Noduri, Ctrl+Z pe calea Pen,
+tastele ținute), roșii pe -17. Otrăvurile 28.2-18: 8 / 8 (K04 a scăpat: focusul pe titlu de pe pagină era de prisos, scos;
+K08 prinsă după proba tastelor ținute); 28.2-17 J01 J02 J03 J08 și 28.2-16 H01 H04 H07, din nou. Pornirea 116,799 → 116,939
+kB (cu ușa și cu Atelierul 124,2 / 125).
+
+## 2026-12-19 — Felia 28.2↑-17: Clasicul, meniul se închide doar la evenimente explicite (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-16 (50553439436): „În Safari, un clic pe un rând nu mai rulează
+nimic […] Propun o regulă care se uită doar la evenimente explicite […] Dacă vezi că regula asta lovește alt caz pe care eu
+nu-l văd, scrie-mi întâi”. Am scris întâi (Escape-ul editorului, `Editare.tsx`, care schimbă unealta și demontează Pen-ul);
+răspunsul: „de acord, pornește 28.2↑-17 așa cum ai scris”.
+
+**Started:** 19.12, 23:30.
+
+**Completed:** 20.12. Închiderea: apăsarea în afară, `focusin` pe un element din afară, `blur`-ul ferestrei, Escape la
+captură, rândul ales; Pen-ul sare după `[data-meniu-deschis]`. Probele, roșii pe -16. Pornirea neschimbată (116,799 kB).
+Otrăvurile 28.2-17: 7 / 8 (J05 practic echivalentă).
+
+## 2026-12-19 — Felia 28.2↑-16: Clasicul, un meniu deschis are mereu focusul în bară (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-13 (50546888115): „`tastaInAfara` fură Escape și Enter dialogurilor
+deschise peste un meniu […] nu mai pune o gardă în plus. Schimbă regula: starea „meniu deschis, focusul în altă parte” să nu
+mai poată exista. […] Fă-le ca 28.2↑-16 […] peste `3b333f92`, un commit raportat cu porțile verzi.”
+
+**Started:** 19.12, 22:22.
+
+**Completed:** 19.12. Titlul ia focusul la deschiderea cu mausul și la trecerea pe alt titlu, rândul la trecerea mausului;
+focusul plecat sau aplicația inertă închide meniul; ascultătorul de captură a ieșit. Probele, roșii pe -13. Pornirea
+neschimbată (116,799 kB). Otrăvurile 28.2-16: 5 / 5 (H03 și H05 au scăpat pe cod de prisos, scos).
+
+## 2026-12-19 — Felia 28.2↑-13: Clasicul, un meniu deschis își ține Escape și Enter (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-12 (50541162900): „Calea Pen ia încă Escape și Enter cât un meniu al
+barei e deschis, dacă focusul nu e în el […] Fă-le ca 28.2↑-13, peste `481d250f` (fără `main` și fără -4), otrăvurile pe
+garda nouă, un commit raportat cu rapidul și completul verzi.”
+
+**Started:** 19.12, 21:24.
+
+**Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; o gardă în plus în
+calea Pen, pusă în `fcbfc95e`, era cod mort (G01 a scăpat) și a ieșit în `3b333f92`. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
+aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13: 4 / 4 (G02–G05), plus P01 din 28.2-12, căzută din nou.
+
+## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-11 (`unire-1219n`): „Recenzia lui -11, 50529865369 […] doar două
+mărunțișuri. Pune-le peste -3 […] `toHaveCount(0)` pe dialogul „Așază pe foi” trece pe loc […] refuzul din `DialogAsezare`
+cât ține modul folosește `motiv.nimic-ales`. Dă-i un motiv al lui”.
+
+**Started:** 19.12, 19:35.
+
+**Completed:** 19.12. Proba așteaptă sfârșitul gestului, cu bucata dialogului încărcată înainte; fără gardă (F02) cade.
+Motivul `motiv.urechi-foi`, în ambele limbi. Apoi, la cererea sesiunii principale (recenzia lui 28.2↑-3, 50530510607: „Oprește
+28.2↑-4 deocamdată: întâi reparațiile, ca 28.2↑-12, peste `07db7416`”), în aceeași felie: Alt + o literă nu e scurtătura
+literei, tastele rândurilor din tabel, focusul după un rând ales cu mausul, Escape și Enter față de Pen, motivul lui
+„Salvează ca rol…”, Alt + F în Insule; locul în pornire, comanda înălțimilor de imprimare adusă cu fereastra (116,924 →
+116,799 kB). Otrăvurile 28.2-12: 7 / 7 (F01 prinsă după proba rândului ales doar cu `click`, ca în Safari).
+
+## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
+pornire: cu ușa și cu Atelierul e acum 124,2 / 125 kB. Bara de meniuri trebuie să-și facă întâi loc (o bucată mutată la
+cerere), cum scrie ADR 0254, 1a. Spune în raport cifra de dinainte și de după.”
+
+**Started:** 19.12, 15:40.
+
+**Completed:** 19.12. Calculul traseului de pe pânză dus la cerere (pornirea 116,858 → 116,784 kB), apoi bara de meniuri a
+Clasicului (bucată la cerere): rândurile din registre, rândurile Mașinii oprite cu motivul lor, tastatura, meniul pe `body`,
+fereastra Mașina sub bară. Pornirea cu bara 116,814 kB (cu ușa și cu Atelierul 124,1 / 125). Otrăvurile 28.2-3.
 ## 2026-12-19 — Felia 28.2↑-10: Clasicul, reparațiile recenziilor lui 28.2↑-9 și -8 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și -9 (`a6faaa2f`): „cu prioritate, înaintea lui 28.2↑-3 […] Recenziile

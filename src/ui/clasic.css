@@ -48,6 +48,12 @@
     border-bottom: 1px solid var(--l-margine);
   }
 
+  /* Fereastra Mașina și Imprimanta încep sub bara de meniuri: meniurile rămân ale aplicației în orice fereastră (28.2↑-3). */
+  :root .aplicatie[data-aranjament='clasic'] > :is(.fereastra-masina, .fereastra-imprimanta) {
+    grid-row: 3 / -2;
+    margin-top: 0;
+  }
+
   /* Bara de context: câmpurile uneltei alese (lățimea, înălțimea, rotirea), cât o țintă și marginile ei. */
   :root .aplicatie[data-aranjament='clasic'] > [data-loc='context'] {
     grid-area: context;
