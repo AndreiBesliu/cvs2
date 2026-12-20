@@ -245,27 +245,54 @@ function Proba({ s, virgula }: { readonly s: SetariCote; readonly virgula: boole
 /** Secțiunea Cotele: cifrele, liniile și capetele, raza și unghiul, comportamentul, lipirea, măsurarea, exportul și raportul foilor (tabelul ADR 0330 §6). */
 type ModulSincron = typeof import('./preferinteSincronizare.ts');
 
+/** Starea unei legături cu contul (cotele sau mașina): ce spune rândul ei și câte ciocniri are. */
+type StareCont = ReturnType<ModulSincron['useStareSetariCont']>;
+
 /**
- * Setările cotelor în cont (ADR 0330, întrebarea 14a, felia 10.4↑g): rândul stării și, la o ciocnire, banda cu cele două
- * alegeri. Doar cu contul deschis (modulul sincronizării adus).
+ * Rândul stării unei legături cu contul și, la o ciocnire, banda cu cele două alegeri (date de apelant, cu numele lor de
+ * control scrise de mână). `laZi`: textul stării „la zi”, al fiecărei legături; celelalte sunt comune.
  */
-function ContCote({ m }: { readonly m: ModulSincron }): ReactNode {
-  const st = m.useStareSetariCont();
+function ContSetari({ st, id, laZi, butoane }: {
+  readonly st: StareCont;
+  readonly id: 'cote' | 'masina';
+  readonly laZi: string;
+  readonly butoane: ReactNode;
+}): ReactNode {
   if (st.ciocniri > 0) {
     return (
-      <div className="setari-cont setari-cont-ciocnire" role="alert" data-testid="cote-cont-ciocnire">
+      <div className="setari-cont setari-cont-ciocnire" role="alert" data-testid={`${id}-cont-ciocnire`}>
         <p>{t('setari.cote.cont.ciocnire', { n: st.ciocniri })}</p>
-        <div className="butoane">
-          <button type="button" data-buton="cote-cont-ale-mele" onClick={() => { m.alegeLaCiocnire('aici'); }}>{t('setari.cote.cont.ale-mele')}</button>
-          <button type="button" data-buton="cote-cont-din-cont" onClick={() => { m.alegeLaCiocnire('cont'); }}>{t('setari.cote.cont.din-cont')}</button>
-        </div>
+        <div className="butoane">{butoane}</div>
       </div>
     );
   }
   const fel = st.ruleaza ? 'ruleaza' : st.ultima;
   // O ciocnire aleasă între timp (ciocniri 0) așteaptă trecerea pornită de alegere: nimic de spus până atunci.
   if (fel === null || fel === 'ciocnire') return null;
-  return <p className="setari-cont" role="status" data-testid="cote-cont-stare" data-stare={fel}>{t(`setari.cote.cont.${fel}`)}</p>;
+  return <p className="setari-cont" role="status" data-testid={`${id}-cont-stare`} data-stare={fel}>{fel === 'la-zi' ? laZi : t(`setari.cote.cont.${fel}`)}</p>;
+}
+
+/**
+ * Setările cotelor în cont (ADR 0330, întrebarea 14a, felia 10.4↑g): rândul stării și, la o ciocnire, banda cu cele două
+ * alegeri. Doar cu contul deschis (modulul sincronizării adus).
+ */
+function ContCote({ m }: { readonly m: ModulSincron }): ReactNode {
+  return (
+    <ContSetari st={m.useStareSetariCont()} id="cote" laZi={t('setari.cote.cont.la-zi')} butoane={<>
+      <button type="button" data-buton="cote-cont-ale-mele" onClick={() => { m.alegeLaCiocnire('aici'); }}>{t('setari.cote.cont.ale-mele')}</button>
+      <button type="button" data-buton="cote-cont-din-cont" onClick={() => { m.alegeLaCiocnire('cont'); }}>{t('setari.cote.cont.din-cont')}</button>
+    </>} />
+  );
+}
+
+/** „Mașina mea” în cont (ADR 0295, alegerea 3b, felia 28.9↑e): ca la cote, cu legătura mașinii. */
+function ContMasina({ m }: { readonly m: ModulSincron }): ReactNode {
+  return (
+    <ContSetari st={m.useStareMasinaCont()} id="masina" laZi={t('setari.masina.cont.la-zi')} butoane={<>
+      <button type="button" data-buton="masina-cont-ale-mele" onClick={() => { m.alegeLaCiocnireaMasinii('aici'); }}>{t('setari.cote.cont.ale-mele')}</button>
+      <button type="button" data-buton="masina-cont-din-cont" onClick={() => { m.alegeLaCiocnireaMasinii('cont'); }}>{t('setari.cote.cont.din-cont')}</button>
+    </>} />
+  );
 }
 
 function SectiuneCote({ s, virgula, sincron }: { readonly s: SetariCote; readonly virgula: boolean; readonly sincron: ModulSincron | null }): ReactNode {
@@ -493,7 +520,7 @@ function DesenMandrina({ s, virgula }: { readonly s: SetariMandrina; readonly vi
  * Z-ul sigur și parcarea, supracursa cu bifa ei, `$$`-ul), aceleași cu ale ferestrei exportului și ținute în același loc.
  * Schimbarea sculei rămâne în fereastră (depinde de ce acceptă postul și de câte freze are programul).
  */
-function SectiuneMasina({ virgula }: { readonly virgula: boolean }): ReactNode {
+function SectiuneMasina({ virgula, sincron }: { readonly virgula: boolean; readonly sincron: ModulSincron | null }): ReactNode {
   const id = useId();
   const m = useMasinaMea();
   const post = POSTURI_MASINA.some(([x]) => x === m.post) ? m.post : MASINA_IMPLICITA.post;
@@ -504,6 +531,7 @@ function SectiuneMasina({ virgula }: { readonly virgula: boolean }): ReactNode {
     <div className="setari-sectiune" data-sectiune="masina">
       <h3 id={`${id}-titlu`}>{t('setari.sectiune.masina')}</h3>
       <p className="setari-intro">{t('setari.masina.intro')}</p>
+      {sincron ? <ContMasina m={sincron} /> : null}
       <section className="setari-grup" aria-labelledby={`${id}-grup`} data-grup="masina">
         <header>
           <h4 id={`${id}-grup`}>{t('setari.masina.grup')}</h4>
@@ -785,19 +813,21 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
   const limba = useLimba();
   const s = useSetariCote();
   const [aleasa, setAleasa] = useState<SectiuneSetari>(sectiune);
-  // Cu contul deschis (adresa confirmată), setările cotelor se țin și în cont: sincronizarea vine la cerere (felia 10.4↑g).
+  // Cu contul deschis (adresa confirmată), setările cotelor (felia 10.4↑g) și „Mașina mea” (felia 28.9↑e) se țin și în cont:
+  // sincronizarea vine la cerere.
   const cont = useContTinut();
   const uid = cont?.drept ? cont.uid : null;
   const [sincron, setSincron] = useState<ModulSincron | null>(null);
   useEffect(() => {
     let viu = true;
     if (uid === null || config === null) {
-      setSincron((m) => { m?.legaSetarileCotelor(null, null); return null; });
+      setSincron((m) => { m?.legaSetarileCotelor(null, null); m?.legaMasinaMea(null, null); return null; });
       return undefined;
     }
     import('./preferinteSincronizare.ts').then((m) => {
       if (!viu) return;
       m.legaSetarileCotelor(uid, config);
+      m.legaMasinaMea(uid, config);
       setSincron(m);
     }, () => undefined);
     return () => { viu = false; };
@@ -825,7 +855,7 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
           {aleasa === 'panza' ? <SectiunePanza /> : null}
           {aleasa === 'bara' ? <SectiuneBara /> : null}
           {aleasa === 'banca' ? <SectiuneBanca virgula={limba === 'ro'} /> : null}
-          {aleasa === 'masina' ? <SectiuneMasina virgula={limba === 'ro'} /> : null}
+          {aleasa === 'masina' ? <SectiuneMasina virgula={limba === 'ro'} sincron={sincron} /> : null}
           {aleasa === 'mandrina' ? <SectiuneMandrina virgula={limba === 'ro'} /> : null}
         </div>
         <div className="butoane">

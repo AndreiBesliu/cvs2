@@ -40,7 +40,8 @@ o('E01', MM, "    localStorage.setItem(CHEIE_MASINA, textMasina(nou));", "    vo
   'nimic nu ajunge în browser: alegerile se pierd la reîncărcare')
 o('E02', EC, "      onSupracursa={(text: string) => { setSupracursa(text); schimbaMasinaMea({ supracursa: text }); }}",
   "      onSupracursa={(text: string) => { setSupracursa(text); }}", 'e2e', 'supracursa nu se ține')
-o('E03', EC, "      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: a }); }}", "      onAer={(a: SetariAer) => { setAer(a); }}", 'e2e',
+o('E03', EC, "      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: cuCampurileSchimbate(masinaMea().aer, aer, a) }); }}",
+  "      onAer={(a: SetariAer) => { setAer(a); }}", 'e2e',
   'Z-ul sigur și parcarea nu se țin')
 o('E04', EC, "    const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;", "    const cuSetari = c;", 'e2e',
   '`$$`-ul lipit nu mai ajunge în cererea exportului')
@@ -51,7 +52,7 @@ o('E06', DE, "  const [post, setPostAici] = useState<IdContract>(() => POSTURI_E
 o('E07', DE, "  const [unitatiCerute, setUnitatiAici] = useState<Unitati>(alegeri?.unitati ?? 'mm');",
   "  const [unitatiCerute, setUnitatiAici] = useState<Unitati>('mm');", 'e2e', 'unitățile pornesc mereu în mm')
 o('E08', EC, "      prinFoaie={masina.prinFoaie}", "      prinFoaie={true}", 'e2e', 'bifa „prin foaie” pornește mereu pusă')
-o('E09', DE, "              <p className=\"nota\" data-nota=\"masina-mea\">{t('export.masina-mea.nota')}</p>\n", '', 'e2e',
+o('E09', DE, "              <p className=\"nota\" data-nota=\"masina-mea\">{t(masinaInCont ? 'export.masina-mea.nota-cont' : 'export.masina-mea.nota')}</p>\n", '', 'e2e',
   'nota „Mașina mea” lipsește din fereastra exportului (păstrată la parcarea lui 28.9↑b)')
 
 SETURI = {'masina': ['test/unit/masinaMea.test.ts']}

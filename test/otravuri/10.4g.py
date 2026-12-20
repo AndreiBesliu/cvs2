@@ -47,11 +47,12 @@ o('S09', S, "  d.tine({ uid: d.uid, versiune: c.versiune, baza: c.json, ciocnire
   "  d.tine({ uid: d.uid, versiune: st.versiune, baza: st.baza, ciocnire: null });\n  return true;", 'trecere',
   'după alegere, baza rămâne cea veche')
 # Contractul și callable-ul (pe emulatorul Firestore).
-o('C01', C, "export const CHEI_PREFERINTE = ['cote'] as const;", "export const CHEI_PREFERINTE = ['cote', 'freze'] as const;", 'server',
+# C01, C03, E01, E02, E05: ancorele mutate pe codul lui 28.9↑e (cheia `masina`, plafonul pe cheie, legăturile pe cheie).
+o('C01', C, "export const CHEI_PREFERINTE = ['cote', 'masina'] as const;", "export const CHEI_PREFERINTE = ['cote', 'masina', 'freze'] as const;", 'server',
   'o cheie necunoscută primită')
 o('C02', C, "    return typeof x === 'object' && x !== null && !Array.isArray(x);\n  } catch {", "    return typeof x === 'object';\n  } catch {",
   'server', 'o listă sau null primite ca setări')
-o('C03', C, "  if (typeof json !== 'string' || octetiPreferinte(json) > OCTETI_PREFERINTE) return false;",
+o('C03', C, "  if (typeof json !== 'string' || octetiPreferinte(json) > OCTETI_PREFERINTE[cheie]) return false;",
   "  if (typeof json !== 'string') return false;", 'server', 'fără plafon')
 o('C04', C, "const versiuneBuna = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x >= 0;",
   "const versiuneBuna = (x: unknown): x is number => typeof x === 'number';", 'server', 'o versiune negativă sau fracționară primită')
@@ -64,14 +65,14 @@ o('C08', F, "  return versiune > 0 && typeof json === 'string' ? { versiune, jso
 o('C09', F, "    tx.set(r, { versiune, json, schimbatLa: Timestamp.fromDate(acum) });", "    tx.set(r, { versiune, json });", 'server',
   'fără momentul scrierii')
 # Interfața (pe emulatoare).
-o('E01', U, "      m.legaSetarileCotelor(uid, config);\n      setSincron(m);", "      setSincron(m);", 'e2e', 'Setările nu leagă contul')
-o('E02', U, "          <button type=\"button\" data-buton=\"cote-cont-din-cont\" onClick={() => { m.alegeLaCiocnire('cont'); }}>",
-  "          <button type=\"button\" data-buton=\"cote-cont-din-cont\" onClick={() => { m.alegeLaCiocnire('aici'); }}>", 'e2e',
+o('E01', U, "      m.legaSetarileCotelor(uid, config);\n      m.legaMasinaMea(uid, config);", "      m.legaMasinaMea(uid, config);", 'e2e', 'Setările nu leagă contul')
+o('E02', U, "data-buton=\"cote-cont-din-cont\" onClick={() => { m.alegeLaCiocnire('cont'); }}>",
+  "data-buton=\"cote-cont-din-cont\" onClick={() => { m.alegeLaCiocnire('aici'); }}>", 'e2e',
   '„Ia-le pe cele din cont” păstrează cele de aici')
 o('E03', U, "  if (st.ciocniri > 0) {", "  if (st.ciocniri > 99) {", 'e2e', 'fără banda ciocnirii')
 o('E04', S, "  ceas = setTimeout(() => { ceas = null; porneste(); }, 2000);", "  ceas = setTimeout(() => { ceas = null; }, 2000);", 'e2e',
   'o schimbare nu mai pleacă în cont')
-o('E05', S, "    ascultaSetariCote(programeaza);\n", "", 'e2e', 'schimbările nu se ascultă')
+o('E05', S, "  asculta: ascultaSetariCote,\n", "  asculta: () => undefined,\n", 'e2e', 'schimbările nu se ascultă')
 
 SETURI = {
     'model': ['test/unit/preferinte.sincron.test.ts'],

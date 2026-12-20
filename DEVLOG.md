@@ -22873,6 +22873,98 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-20 — Felia 28.2↑-19: Clasicul, Ctrl+Z după un meniu deschis de pe pagină (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-18 (50620369959): „Ctrl+Z nu ajunge la calea Pen dacă meniul a fost
+deschis din tastatură (și în Safari, la deschiderea cu mausul) […] o felie mică, 28.2↑-19, peste `155f3c3f` (fără `main` și
+fără -4), cu otrăvurile și un commit raportat cu porțile verzi.”
+
+**Started:** 20.12, 11:50.
+
+**Completed:** 20.12. După o scurtătură cu Ctrl, focusul rămas în bară sau în meniu iese de tot (`blur`); pe un meniu deja
+deschis, focusul pe primul rând se pune pe loc (`cuPrimulRand`). Probele, roșii pe -18 (Safari și cererea agățată); cea cu
+Alt + E de pe pagină trece și pe -18 în Chromium. Otrăvurile 28.2-19: N01, N02, N03 (prinsă după proba cu submeniul
+Aliniere), N05; K06 din 28.2-18 retrasă.
+
+## 2026-12-20 — Felia 28.2↑-18: Clasicul, tastele unui meniu deschis, luate la pornire (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-17 (50560524597): „Pornește 28.2↑-18, peste `238f1b30` […]
+Otrăvurile pe ascultătorul nou și pe fiecare gardă de unealtă; un commit raportat, cu rapidul și completul verzi.”; owner-ul,
+la cele două propuneri: „mergem cu propunerea sesiunii principale”.
+
+**Started:** 20.12, 09:05.
+
+**Completed:** 20.12. `src/ui/tasteMeniu.ts`, pus din `main.tsx` înaintea randării: la captură, înaintea uneltelor, bara ia
+tastele cât un meniu e deschis (mânerul ei), cu Ctrl / Meta lăsate mai departe după ce închid meniul. Ascultătorul Escape al
+barei și garda Pen după `[data-meniu-deschis]` au ieșit, deci și J05 (mărunțișul 5 al recenziei: `stopImmediatePropagation`
+din acel ascultător nu mai există); P01 (28.2-12) înlocuită de K07. Probele (selecția, Arc, Noduri, Ctrl+Z pe calea Pen,
+tastele ținute), roșii pe -17. Otrăvurile 28.2-18: 8 / 8 (K04 a scăpat: focusul pe titlu de pe pagină era de prisos, scos;
+K08 prinsă după proba tastelor ținute); 28.2-17 J01 J02 J03 J08 și 28.2-16 H01 H04 H07, din nou. Pornirea 116,799 → 116,939
+kB (cu ușa și cu Atelierul 124,2 / 125).
+
+## 2026-12-19 — Felia 28.2↑-17: Clasicul, meniul se închide doar la evenimente explicite (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-16 (50553439436): „În Safari, un clic pe un rând nu mai rulează
+nimic […] Propun o regulă care se uită doar la evenimente explicite […] Dacă vezi că regula asta lovește alt caz pe care eu
+nu-l văd, scrie-mi întâi”. Am scris întâi (Escape-ul editorului, `Editare.tsx`, care schimbă unealta și demontează Pen-ul);
+răspunsul: „de acord, pornește 28.2↑-17 așa cum ai scris”.
+
+**Started:** 19.12, 23:30.
+
+**Completed:** 20.12. Închiderea: apăsarea în afară, `focusin` pe un element din afară, `blur`-ul ferestrei, Escape la
+captură, rândul ales; Pen-ul sare după `[data-meniu-deschis]`. Probele, roșii pe -16. Pornirea neschimbată (116,799 kB).
+Otrăvurile 28.2-17: 7 / 8 (J05 practic echivalentă).
+
+## 2026-12-19 — Felia 28.2↑-16: Clasicul, un meniu deschis are mereu focusul în bară (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-13 (50546888115): „`tastaInAfara` fură Escape și Enter dialogurilor
+deschise peste un meniu […] nu mai pune o gardă în plus. Schimbă regula: starea „meniu deschis, focusul în altă parte” să nu
+mai poată exista. […] Fă-le ca 28.2↑-16 […] peste `3b333f92`, un commit raportat cu porțile verzi.”
+
+**Started:** 19.12, 22:22.
+
+**Completed:** 19.12. Titlul ia focusul la deschiderea cu mausul și la trecerea pe alt titlu, rândul la trecerea mausului;
+focusul plecat sau aplicația inertă închide meniul; ascultătorul de captură a ieșit. Probele, roșii pe -13. Pornirea
+neschimbată (116,799 kB). Otrăvurile 28.2-16: 5 / 5 (H03 și H05 au scăpat pe cod de prisos, scos).
+
+## 2026-12-19 — Felia 28.2↑-13: Clasicul, un meniu deschis își ține Escape și Enter (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-12 (50541162900): „Calea Pen ia încă Escape și Enter cât un meniu al
+barei e deschis, dacă focusul nu e în el […] Fă-le ca 28.2↑-13, peste `481d250f` (fără `main` și fără -4), otrăvurile pe
+garda nouă, un commit raportat cu rapidul și completul verzi.”
+
+**Started:** 19.12, 21:24.
+
+**Completed:** 19.12. Bara ia Escape și Enter la captură cât un meniu e deschis și focusul e în afara lui; o gardă în plus în
+calea Pen, pusă în `fcbfc95e`, era cod mort (G01 a scăpat) și a ieșit în `3b333f92`. Proba scenariului A, roșie întâi. Proba Alt + F din Insule, la captură, înaintea
+aplicației. Pornirea neschimbată (116,799 kB). Otrăvurile 28.2-13: 4 / 4 (G02–G05), plus P01 din 28.2-12, căzută din nou.
+
+## 2026-12-19 — Felia 28.2↑-12: Clasicul, mărunțișurile recenziei lui 28.2↑-11 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-11 (`unire-1219n`): „Recenzia lui -11, 50529865369 […] doar două
+mărunțișuri. Pune-le peste -3 […] `toHaveCount(0)` pe dialogul „Așază pe foi” trece pe loc […] refuzul din `DialogAsezare`
+cât ține modul folosește `motiv.nimic-ales`. Dă-i un motiv al lui”.
+
+**Started:** 19.12, 19:35.
+
+**Completed:** 19.12. Proba așteaptă sfârșitul gestului, cu bucata dialogului încărcată înainte; fără gardă (F02) cade.
+Motivul `motiv.urechi-foi`, în ambele limbi. Apoi, la cererea sesiunii principale (recenzia lui 28.2↑-3, 50530510607: „Oprește
+28.2↑-4 deocamdată: întâi reparațiile, ca 28.2↑-12, peste `07db7416`”), în aceeași felie: Alt + o literă nu e scurtătura
+literei, tastele rândurilor din tabel, focusul după un rând ales cu mausul, Escape și Enter față de Pen, motivul lui
+„Salvează ca rol…”, Alt + F în Insule; locul în pornire, comanda înălțimilor de imprimare adusă cu fereastra (116,924 →
+116,799 kB). Otrăvurile 28.2-12: 7 / 7 (F01 prinsă după proba rândului ales doar cu `click`, ca în Safari).
+
+## 2026-12-19 — Felia 28.2↑-3: Clasicul, bara de meniuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și 28.2↑-9 (`unire-1219h`): „Poți continua cu 28.2↑-3. Atenție la
+pornire: cu ușa și cu Atelierul e acum 124,2 / 125 kB. Bara de meniuri trebuie să-și facă întâi loc (o bucată mutată la
+cerere), cum scrie ADR 0254, 1a. Spune în raport cifra de dinainte și de după.”
+
+**Started:** 19.12, 15:40.
+
+**Completed:** 19.12. Calculul traseului de pe pânză dus la cerere (pornirea 116,858 → 116,784 kB), apoi bara de meniuri a
+Clasicului (bucată la cerere): rândurile din registre, rândurile Mașinii oprite cu motivul lor, tastatura, meniul pe `body`,
+fereastra Mașina sub bară. Pornirea cu bara 116,814 kB (cu ușa și cu Atelierul 124,1 / 125). Otrăvurile 28.2-3.
 ## 2026-12-19 — Felia 28.2↑-10: Clasicul, reparațiile recenziilor lui 28.2↑-9 și -8 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-8 și -9 (`a6faaa2f`): „cu prioritate, înaintea lui 28.2↑-3 […] Recenziile
@@ -22925,6 +23017,29 @@ Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
 
 **Completed:** 19.12, 18:30; tipurile, probele senderului și ale citirii (41 / 41), ancorele otrăvurilor verificate; porțile în CI.
 
+## 2026-12-20 — Linia exportului: 28.9↑e, „Mașina mea” în cont (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea în cont” (owner-ul, direct în sesiunea liniei exportului, 20.12 ~10:40; ADR 0295, alegerea 3b).
+**Started:** 20.12, 10:43.
+
+- ADR 0295, secțiunea „Mașina mea în cont (felia 28.9↑e)”, cu alegerile recomandate aplicate (tot ce ține Mașina mea; o trecere
+  în fundal după intrarea în cont; ciocnirea ca la cote; primul calculator urcă valorile lui).
+- Probele întâi: în `test/unit/masinaMea.test.ts` (contractul cu cheia nouă și plafonul ei; trecerea pe depozitul adevărat),
+  callable-ul și regulile pe emulatoare, `test/e2e-emulator/masinaMeaCont.emulator.spec.ts` (două browsere ale aceluiași cont),
+  două file ale aceluiași browser în `test/e2e/masinaMea.spec.ts`.
+- `shared/preferinte.ts`: cheia `masina`, plafonul pe cheie (128 KiB pentru mașină). `src/app/preferinteSincronizare.ts`:
+  legăturile pe cheie (`legatura`, adaptorii cotelor și ai mașinii). Setări › Mașina mea: starea și banda ciocnirii. Modulul
+  editării: trecerea din fundal. Fereastra exportului: nota „în acest browser și în cont”. Depozitul ascultă alte file.
+- Nota de confidențialitate (ro, en): frezele, setările cotelor și Mașina mea, când stau în cont. Manualul, în ambele limbi.
+- Otrăvurile vechi rămase fără ancoră (10.4g, 10.4l-emu, 28.9a, 28.9b), mutate pe codul nou.
+
+**Completed:** 20.12, 11:30; unitare 105 / 105 (cele legate), callable-ul pe emulatoare 251 / 251, paginile de pe emulatoare
+87 trecute (3 căzute doar pe versiunea build-ului, construit înaintea commit-ului), browserul 6 / 6 pe Mașina mea; otrăvurile 9 / 9,
+pe emulatoare 5 / 5, cele opt mutate prinse din nou; pornirea, aceleași bucăți (+3 B din amprente), totalul +0,6 kB; porțile în CI.
+- Rapidul de pe `baed0abe`: felia 5 oprită la limita de 15 minute, cu probele trecute (1 981, 0 căzute, 883 s; pe `main`, ~6
+  minute): fișierul de probe nou mutase împărțirea pe felii (`--test-shard`, după poziție), iar probele grele s-au strâns acolo.
+  Probele „în cont” stau acum în `test/unit/masinaMea.test.ts`, fără fișier nou, deci împărțirea e cea de pe `main`.
+
 ## 2026-12-20 — Felia 3.Cg-10: limita de 15° a căutării vecinelor, socotită exact (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „Pornește limita exactă” (owner-ul, 20.12, în sesiunea liniei atelierului; pe 16.12 spusese „defapt, nu
@@ -22955,3 +23070,38 @@ rădăcină care există; „Un commit raportat, cu porțile verzi. După ea, li
   scene); argumentul din 3.Cg-10 corectat (dovedit doar pe axa orizontală). Antetul lui `3.Cg-10.py`, corectat.
 - Fișa, registrul otrăvurilor, nota liniei. Easy 3Draw rămâne 18.83.0.
 
+## 2026-12-20 — Linia exportului: 28.9↑e-2, reparațiile recenziei lui 28.9↑e (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia lui 28.9↑e (rularea 50620377542): „Fă-le ca 28.9↑e-2, peste `3d362131`”
+(fereastra exportului deschisă care întoarce în cont valori vechi; deschiderea Setărilor care nu mai citește contul; nota „și
+în cont” după capabilitatea `cloud`), în felia pornită de owner cu „Pornește Mașina mea în cont”.
+**Started:** 20.12, 13:05.
+
+- Fereastra exportului deschisă urmează „Mașina mea”: alegerile (în `DialogExport.tsx`), Z-ul sigur și parcarea, supracursa și
+  `$$`-ul (în `ExportConectat.tsx`); o schimbare venită din altă filă, din Setări sau din cont face vechi rezultatul de până
+  acum. Scrierile ei pleacă doar cu câmpul schimbat, peste valorile de acum (`cuCampurileSchimbate`, pură, în `masinaMea.ts`).
+- `preferinteSincronizare.ts`: aceeași legătură a doua oară pornește o trecere (Setările, unealta Cote), cum cer ADR 0295
+  (alegerea 2a) și 10.4↑g.
+- Nota „și în cont”, doar cu capabilitatea `cloud` (`permite`), nu după simplul drept al contului.
+- Probele întâi, roșii pe codul de dinainte: unitare (câmpurile schimbate), în browser (două file cu fereastra deschisă, în trei
+  pași; X-ul gol al parcării; nota după plan), pe emulatoare (B legat de mult, A schimbă originea, B deschide Setările).
+- ADR 0295 („Reparațiile recenziei”), manualul în ambele limbi, fișa etapei, registrul otrăvurilor, nota liniei.
+
+**Completed:** 20.12, 14:12; unitare 84 / 84 (cele legate), browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5
+(Mașina mea și setările în cont); otrăvurile 16 / 16 și, pe emulatoare, 1 / 1; E03 din `28.9a.py` mutată și prinsă din nou;
+pornirea 116,9 kB (neschimbată), totalul 1 216,7 / 1 400 kB (+0,1); serverul nu se schimbă; porțile în CI.
+
+## 2026-12-20 — Linia exportului: 28.9↑e-3, mărunțișurile recenziei lui 28.9↑e-2 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia lui 28.9↑e-2 (rularea 50628729518): „Pentru o felie mică, 28.9↑e-3”
+(bifa „și tăieturile cât foaia” care nu face vechi rezultatul; proba pe emulatoare a trecerii cotelor la aceeași legătură a
+doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”.
+**Started:** 20.12, 15:10.
+
+- `ExportConectat.tsx`: bifa „și tăieturile cât foaia”, schimbată din altă parte, face vechi rezultatul ferestrei deschise.
+- Probele întâi: în browser, pasul 2b al probei cu două file (roșu pe codul de dinainte); pe emulatoare, proba cotelor cu două
+  browsere: B închide Setările, A schimbă unitatea, B le redeschide și o primește.
+- ADR 0295, fișa etapei, registrul otrăvurilor, nota liniei, traducerile.
+
+**Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
+și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.

@@ -213,6 +213,15 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **19.12: 28.9↑d-3 gata** (mărunțișul recenziei lui 28.9↑d-2): o citire cerută într-o lucrare o refuză fluxul, cu motivul
   lui (`manual-in-flux`, după „> $$” în jurnal), nu refuzul general (`faza`). Regula refuzului manual, o dată, în `refuzManual`.
 - **19.12: 28.9↑d-4 gata** (mărunțișul recenziei lui 28.9↑d-3): comentariul lui `pleacaAcum`, din nou deasupra funcției lui.
+- **20.12: 28.9↑e gata** („Pornește Mașina mea în cont”, ADR 0295, alegerea 3b): Mașina mea și în cont, prin `preferinte`,
+  cheia `masina` (plafonul ei, 128 KiB). O trecere în fundal după intrarea în cont (din modulul editării), banda ciocnirii în
+  Setări, nota exportului „și în cont”, depozitul ascultă alte file. Serverul întâi la publicare. Totalul +0,6 kB, pornirea +0.
+- **20.12: 28.9↑e-2 gata** (reparațiile recenziei lui 28.9↑e, cerute de sesiunea principală): fereastra exportului deschisă
+  urmează Mașina mea și scrie doar câmpul schimbat (`cuCampurileSchimbate`), deci nu mai întoarce în cont o valoare schimbată în
+  altă filă; Setările fac o trecere și cu mașina legată deja (la fel cotele); nota „și în cont” doar cu `cloud`. Serverul,
+  neschimbat. Totalul +0,1 kB, pornirea +0.
+- **20.12: 28.9↑e-3 gata** (mărunțișurile recenziei lui 28.9↑e-2): bifa „și tăieturile cât foaia”, schimbată din altă parte,
+  face vechi rezultatul ferestrei; trecerea cotelor la redeschiderea Setărilor are proba ei pe emulatoare.
 
 ## Ce s-a găsit (23.11)
 

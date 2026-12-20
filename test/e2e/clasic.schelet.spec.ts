@@ -69,8 +69,10 @@ test('ales, Clasicul vine înaintea primei randări, cu bara de meniuri (numele 
   // și marginile ei, starea 1,75 rem. Conținutul de după randare nu le schimbă (proba de mai jos).
   for (const l of LOCURI) expect(c[l]?.width).toBe(1280);
   expect([c.meniuri.height, c.context.height, c.stare.height]).toEqual([32, 44, 28]);
-  // Nicio unealtă nu stă în ele încă: doar numele meniurilor (meniurile se deschid de la 28.2↑-3).
-  await expect(page.locator('[data-loc] button')).toHaveCount(0);
+  // Din 28.2↑-3, bara de meniuri ia locul numelor, cu aceleași nume și aceeași înălțime; contextul și starea, încă goale.
+  await expect(page.locator('[data-loc="meniuri"] [role="menubar"] > [role="menuitem"]')).toHaveText(['Fișier', 'Editare', 'Vectori', 'Trasee', 'Mașina', 'Extensii', 'Ajutor']);
+  await expect(page.locator('[data-loc="context"] button, [data-loc="stare"] button')).toHaveCount(0);
+  expect((await cutii(page)).meniuri?.height).toBe(32);
 });
 
 test('scheletul nu se mișcă la încărcare: locurile au aceleași cutii la prima randare și după ce sosește modulul editării, întârziat anume', async ({ page }) => {

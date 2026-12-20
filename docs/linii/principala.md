@@ -163,6 +163,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 20.12.2026, după-amiaza (după unirea 301)
+
+- **`main` = `8ff78a60`** (unirea 301), pe test, proba de fum bună. Unirile 298–301 în „Decizii luate”.
+- **La linii:** aranjamentele, 28.2↑-4 (Clasicul ales din Aspect: pentru prima dată la oameni); exportul, 28.9↑e-3 (bifa
+  „cât foaia”, proba cotelor); atelierul, nimic fără owner (nota `d4cbd49d`, PR #228, de unit cu felia următoare).
+- **Pe ramura aranjamentelor:** `7d5c8a8b` (otrăvurile K02, K04), de luat odată cu 28.2↑-4.
+- **La owner:** felia setărilor cotelor cu mai multe file (văzută de linia exportului).
+
 ## Starea pe 19.12.2026, noaptea (după unirea 297)
 
 - **`main` = `3cf99f0c`** (unirea 297, 28.2↑-11). Unirile 294–297 în „Decizii luate”.

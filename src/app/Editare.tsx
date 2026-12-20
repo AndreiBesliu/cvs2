@@ -42,6 +42,7 @@ import type { FormaNoua } from '../ui/actiuniDocument.ts';
 import { laCerereaListei } from '../ui/coteVedere.ts';
 import type { Actiune, Registru, RezultatActiune } from '../ui/actiuni.ts';
 import type { CerereExtensiiPaleta } from '../ui/Paleta.tsx';
+import type { ElementPaleta } from '../ui/Paleta.tsx';
 import { ACTIUNI_EDITARE, ACTIUNI_FISIERE, idAliniere, idUnealta } from './actiuniEditare.ts';
 import { registruModulelor } from './actiuniModule.ts';
 import { copiiRetea, punctulCopiei, type Retea } from '../model/retea.ts';
@@ -188,6 +189,8 @@ function formularSalvat(): FormularRetea {
  * Vederea 3D (ADR 0057): o bucată la cerere a modulului ăstuia, cu WebGL-ul și calculul ei; adusă abia la primul clic pe
  * „3D”. Dacă nu vine (rețea, o versiune nouă publicată între timp), se spune, în locul plăcii.
  */
+/** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
+const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
 const Vedere3D = lazy(() => import('./Vedere3D.tsx').then(cuMesaje).then((m) => ({ default: m.Vedere3D }), () => ({
   default: ({ zona }: { readonly zona: Zona }) => (
     <span className="cip cip-rosu" role="status" data-testid="vedere-3d-neincarcata" style={{ position: 'absolute', left: zona.x + 8, top: zona.y + 8, pointerEvents: 'auto' }}>
@@ -426,6 +429,11 @@ export type ProprietatiEditare = {
   readonly activ?: boolean;
   /** Ușa ferestrei care acoperă Proiectarea, pentru F1 (implicit, Mașina; fereastra unei extensii, ADR 0160 §A). */
   readonly usaAcoperita?: string;
+  /**
+   * Bara de meniuri a Clasicului (ADR 0254 §2, felia 28.2↑-3), dacă aranjamentul are locul `meniuri`: acțiunile registrelor
+   * (aceeași listă ca a paletei) și ușa carcasei care le rulează.
+   */
+  readonly meniuri?: { readonly elemente: () => readonly ElementPaleta[]; readonly executa: (id: string) => unknown };
 };
 
 // Evenimentul paletei, același din `src/ui/Paleta.tsx` și `src/extensii/descoperire.ts` (o probă îi ține egali): gazda
@@ -688,6 +696,26 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     }, 1500);
     return () => { clearTimeout(id); };
   }, [p.config]);
+  // „Mașina mea” în cont (ADR 0295, alegerea 3b, felia 28.9↑e): cu contul deschis (adresa confirmată), o trecere în fundal,
+  // după reconfirmare, prin modulul sincronizării (adus doar cu import()), ca fereastra exportului de pe alt calculator să
+  // pornească deja cu mașina din cont; legătura rămâne cât pagina (o schimbare pleacă la 2 s). La ieșirea din cont, dezlegată.
+  const uidMasina = contul?.drept ? contul.uid : null;
+  const masinaLegata = useRef(false);
+  useEffect(() => {
+    const c = p.config;
+    if (!c?.firebase || uidMasina === null) {
+      if (masinaLegata.current) {
+        masinaLegata.current = false;
+        import('./preferinteSincronizare.ts').then((m) => { m.legaMasinaMea(null, null); }, () => undefined);
+      }
+      return undefined;
+    }
+    const id = setTimeout(() => {
+      masinaLegata.current = true;
+      import('./preferinteSincronizare.ts').then((m) => { m.legaMasinaMea(uidMasina, c); }, () => undefined);
+    }, 2500);
+    return () => { clearTimeout(id); };
+  }, [p.config, uidMasina]);
   // Trimiterea utilizării aplicației (ADR 0262, felia A.8b) trece pe același drum, prin modulul panoului contului: așa,
   // bucata lui rămâne adusă doar de aici, fără o bucată nouă comună cu pornirea.
   useEffect(() => {
@@ -793,6 +821,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locAjutoare, setLocAjutoare] = useState<HTMLElement | null>(null);
   // Locul barei traseului (ADR 0183 §1, felia 10.5↑b), sub bara selecției, cât traseul e arătat.
   const [locBaraTraseu, setLocBaraTraseu] = useState<HTMLElement | null>(null);
+  // Locul barei de meniuri a Clasicului (felia 28.2↑-3), dacă aranjamentul îl are.
+  const [locMeniuri, setLocMeniuri] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => {
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
@@ -801,6 +831,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setLocTaste(document.getElementById('loc-taste'));
     setLocAjutoare(document.getElementById('loc-ajutoare'));
     setLocBaraTraseu(document.getElementById('loc-bara-traseu'));
+    setLocMeniuri(document.getElementById('loc-meniuri'));
   });
   // Tastele ținute acum, pentru rândul tastelor (ADR 0240 §E.25): evidențiate cât se țin.
   const [tinute, setTinute] = useState<Taste>(FARA_TASTE);
@@ -1783,6 +1814,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       {manual ? (
         <Suspense fallback={null}>
           <Manual usa={manual.usa} onInchide={() => { setManual(null); }} />
+        </Suspense>
+      ) : null}
+      {locMeniuri && p.meniuri ? (
+        <Suspense fallback={null}>
+          <BaraMeniuri tinta={locMeniuri} elemente={p.meniuri.elemente} executa={p.meniuri.executa}
+            manual={() => { setMeniuCont(null); setManual({ usa: usaDeAcum(unealtaRef.current, vedere3dRef.current, activRef.current, acoperitaRef.current) }); }} />
         </Suspense>
       ) : null}
       {/* Bara traseului (ADR 0183 §1, felia 10.5↑b): sub bara selecției, cât traseul e arătat; comenzile de azi pe piesa aleasă. */}
@@ -3257,7 +3294,13 @@ function Pen({ vedere, marime, zona, lipire, onLinii, termina, initial, redeschi
       const n = acum.current.noduri;
       if (e.type !== 'keydown' || acum.current.oprit) return;
       const tinta = e.target;
+      // Un meniu deschis (bara de meniuri a Clasicului, felia 28.2↑-12) își ține Escape, Enter și săgețile.
       if (tinta instanceof Element && tinta.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], dialog') !== null) return;
+      // Focusul în bara de meniuri sau într-un meniu: tastele sunt ale lor. După focus, nu după țintă: o scurtătură cu Ctrl
+      // închide meniul și întoarce focusul pe pagină înaintea căii, deci Ctrl+Z anulează nodul (felia 28.2↑-18). Cât un meniu
+      // e deschis, celelalte taste nici nu ajung aici (`tasteMeniu.ts`).
+      const f = document.activeElement;
+      if (f instanceof Element && f.closest('[role="menu"], [role="menubar"]') !== null) return;
       if (e.ctrlKey || e.metaKey) {
         // Anularea și refacerea sunt ale desenului cât are pași; fără nimic desenat, Ctrl+Shift+Z poate redeschide ultimul desen.
         const k = e.key.toLowerCase(), p = pasi.current;

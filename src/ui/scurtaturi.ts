@@ -39,11 +39,12 @@ const CU_MODIFICATORI: ReadonlySet<string> = new Set(['PageUp', 'PageDown']);
 /**
  * Tasta apăsată, scrisă ca în tabel. Modificatorii contează la tastele cu un caracter (litere, cifre) și la PgUp / PgDn:
  * Delete și Home rămân ele însele cu orice modificator, ca înainte (Ctrl pe Windows și ⌘ pe Mac sunt același „Ctrl”).
+ * Alt contează și el: Alt + o literă deschide un meniu al Clasicului (felia 28.2↑-12), deci Alt+T nu e T („Arată traseul”).
  */
-export function tastaApasata(e: { readonly key: string; readonly ctrlKey: boolean; readonly metaKey: boolean; readonly shiftKey: boolean }): string {
-  if (CU_MODIFICATORI.has(e.key)) return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key}`;
+export function tastaApasata(e: { readonly key: string; readonly ctrlKey: boolean; readonly metaKey: boolean; readonly shiftKey: boolean; readonly altKey?: boolean }): string {
+  if (CU_MODIFICATORI.has(e.key)) return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key}`;
   if (e.key.length !== 1) return e.key;
-  return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key.toUpperCase()}`;
+  return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key.toUpperCase()}`;
 }
 
 /** Tastele clipboardului: le citesc evenimentele lui, deci tastatura le lasă browserului (fără `preventDefault`). */

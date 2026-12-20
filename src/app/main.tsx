@@ -6,6 +6,7 @@ import type { ProgresActualizare } from '../pwa/inregistrare.ts';
 import { programeazaPwa } from '../pwa/pornire.ts';
 import { semnal } from '../ui/CipuriVedere.tsx';
 import { observaRularile } from '../ui/actiuni.ts';
+import { pazesteTasteleMeniului } from '../ui/tasteMeniu.ts';
 import { ARANJAMENT_MODERN } from '../ui/aranjament.ts';
 import { ARANJAMENTE_DISPONIBILE, incarcaAranjament } from '../ui/incarcaAranjament.ts';
 import { CHEIE_ARANJAMENT, citesteAlegerea } from '../ui/alegereAranjament.ts';
@@ -286,6 +287,8 @@ async function porneste(): Promise<void> {
   // Utilizarea aplicației (ADR 0262, felia A.8b), doar în editor: sursa fiecărui gest și acțiunile registrului, de acum;
   // înregistratorul (și trimiterea) vin în bucata lor, adusă fără să întârzie prima randare.
   urmaresteGesturile(window);
+  // Tastele unui meniu deschis al barei (Clasicul, felia 28.2↑-18): înaintea ascultătoarelor uneltelor, puse la montare.
+  pazesteTasteleMeniului();
   observaRularile((id, r) => { utilizarea.actiune(id, r.ok ? 'ok' : r.motiv); });
   observaCalculele(({ fel, ms, rez, forme }) => {
     utilizarea.eveniment({ fel: 'calcul', id: fel, ms, rez, ...(forme === undefined ? {} : { forme }) });

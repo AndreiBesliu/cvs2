@@ -2,7 +2,8 @@
  * „Mașina mea” (ADR 0295, felia 28.9↑a): alegerile ferestrei exportului care sunt ale mașinii și ale omului de la ea, nu ale
  * proiectului: postul, unitățile, schimbarea sculei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și
  * `$$`-ul lipit. Ținute în browser (`cncvs2.masina`, `v: 1`), pentru toate proiectele, ca mandrina și banca de burghie; nu
- * pleacă pe server și nu intră în document. Fără stocare, cât ține pagina.
+ * intră în document. Cu contul deschis, se țin și în cont (felia 28.9↑e, `preferinteSincronizare.ts`, cheia `masina`); browserul
+ * rămâne locul de lucru. Fără stocare, cât ține pagina.
  *
  * Îl citesc doar bucățile aduse la cerere (fereastra exportului, timpul de lângă traseu): pornirea nu-l aduce. Postul se
  * judecă aici doar ca formă; dacă mai e unul al aplicației și ce unități și ce strategie primește, judecă fereastra, la
@@ -120,12 +121,42 @@ export function cuSchimbare(m: MasinaMea, s: Partial<MasinaMea>): MasinaMea {
   return Object.keys(noi).length === 0 ? m : { ...m, ...noi } as MasinaMea;
 }
 
+/**
+ * Pură (felia 28.9↑e-2): `baza`, cu câmpurile pe care trecerea `de` → `la` le-a schimbat, luate din `la`; fără niciunul care să
+ * schimbe `baza`, chiar `baza`. O fereastră deschisă (exportul) scrie așa o schimbare a ei (`de` → `la`) peste valorile de acum
+ * ale depozitului, deci un câmp schimbat între timp în altă filă sau venit din cont rămâne; la fel urmează ea depozitul (`baza` e
+ * ce arată, `de` → `la`, depozitul înainte și după), fără să piardă un text încă greșit al ei în alt câmp.
+ */
+export function cuCampurileSchimbate<T extends object>(baza: T, de: T, la: T): T {
+  const noi: Partial<T> = {};
+  let schimbat = false;
+  for (const k of Object.keys(la) as (keyof T)[]) {
+    if (JSON.stringify(de[k]) === JSON.stringify(la[k]) || JSON.stringify(baza[k]) === JSON.stringify(la[k])) continue;
+    noi[k] = la[k];
+    schimbat = true;
+  }
+  return schimbat ? { ...baza, ...noi } : baza;
+}
+
 let acum: MasinaMea | null = null;
 const ascultatori = new Set<() => void>();
+
+/**
+ * O schimbare din altă filă a aceluiași browser (felia 28.9↑e): valorile ei, pe loc, și aici. Altfel fila de aici ar ține în
+ * memorie valorile vechi și, la schimbarea ei următoare, le-ar scrie peste cele noi (în browser și, cu contul legat, în cont).
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_MASINA && e.key !== null) return;
+  const nou = masinaDin(e.key === null ? null : e.newValue);
+  if (acum !== null && textMasina(nou) === textMasina(acum)) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
 
 /** Valorile de acum (citite din browser la prima cerere; fără stocare, implicitele). */
 export function masinaMea(): MasinaMea {
   if (acum) return acum;
+  if (typeof window !== 'undefined') window.addEventListener('storage', dinAltaFila);
   let t: string | null = null;
   try {
     t = localStorage.getItem(CHEIE_MASINA);

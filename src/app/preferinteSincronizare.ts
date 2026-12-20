@@ -1,19 +1,23 @@
 /**
- * Setările cotelor în cont (ADR 0330, întrebarea 14a, felia 10.4↑g), pe modelul bibliotecii de freze: setările din browser
- * sunt mereu cele de lucru; o trecere citește ce e în cont și, după îmbinarea câmp cu câmp față de ultima versiune comună
+ * Setările cotelor în cont (ADR 0330, întrebarea 14a, felia 10.4↑g) și, din 28.9↑e, „Mașina mea” (ADR 0295, alegerea 3b),
+ * câte o legătură pe cheie, pe modelul bibliotecii de freze: setările din browser sunt mereu cele de lucru; o trecere citește ce e în cont și, după îmbinarea câmp cu câmp față de ultima versiune comună
  * (`preferinteSincron.ts`), pune aici ce a venit și trimite ce s-a schimbat aici, cu versiunea văzută. Un câmp schimbat
  * altfel aici și în cont e o ciocnire: rămâne ca aici și nu pleacă nimic până nu alege omul („Păstrează-le pe ale mele” /
- * „Ia-le pe cele din cont”, în Setări › Cotele) sau până nu pune el însuși aceeași valoare ca în cont. Fără capabilitatea `cloud`, fără rețea sau fără cont, setările rămân aici.
+ * „Ia-le pe cele din cont”, în Setări › Cotele sau › Mașina mea) sau până nu pune el însuși aceeași valoare ca în cont. Fără
+ * capabilitatea `cloud`, fără rețea sau fără cont, setările rămân aici.
  *
- * Bucata aceasta vine la cerere: la deschiderea ferestrei Setări și la alegerea uneltei Cote, cu contul deschis. Se trece
- * atunci, după fiecare schimbare (2 s fără alta) cât e adusă, și la revenirea rețelei; niciodată la pornirea aplicației.
- * Cererile pleacă prin bucata contului (`PanouCont.tsx`): modulul ăsta n-are Firebase.
+ * Bucata aceasta vine la cerere: la deschiderea ferestrei Setări și la alegerea uneltei Cote, cu contul deschis, iar pentru
+ * mașină și în fundal, din modulul editării, la câteva secunde după intrarea în cont (ca fereastra exportului de pe alt
+ * calculator să pornească deja cu ea). Se trece atunci, după fiecare schimbare (2 s fără alta) cât e adusă, și la revenirea
+ * rețelei; niciodată în pachetul de pornire. Cererile pleacă prin bucata contului (`PanouCont.tsx`): modulul ăsta n-are
+ * Firebase.
  */
 import { useSyncExternalStore } from 'react';
 import type { CheiePreferinte, CererePreferinte, RaspunsCitestePreferinte, RaspunsScriePreferinte } from '../../shared/preferinte.ts';
 import { setariAplicatieDin, type SetariAplicatie } from '../../shared/setariAplicatie.ts';
 import { cuValorileDinCont, imbinaPreferinte, type Cale } from '../model/preferinteSincron.ts';
 import type { Config } from './config.ts';
+import { ascultaMasinaMea, MASINA_IMPLICITA, masinaDin, masinaMea, schimbaMasinaMea, textMasina } from './masinaMea.ts';
 import { tinePragZoomCote } from './pragZoomCote.ts';
 import { ascultaSetariCote, citesteSetariCote, schimbaSetariCote, setariCote, SETARI_IMPLICITE, textSetariCote } from './setariCote.ts';
 
@@ -34,7 +38,7 @@ export type StarePreferinte = {
   readonly ciocnire: { readonly versiune: number; readonly json: string; readonly cai: readonly Cale[] } | null;
 };
 
-/** Ce îi trebuie unei treceri (în aplicație, setările cotelor; în probe, un server și un browser închipuite). */
+/** Ce îi trebuie unei treceri (în aplicație, setările cotelor sau ale mașinii; în probe, un server și un browser închipuite). */
 export type DepPreferinte = {
   readonly uid: string;
   readonly cheie: CheiePreferinte;
@@ -128,14 +132,54 @@ export function rezolvaCiocnireaSetarilor(d: Pick<DepPreferinte, 'uid' | 'aici' 
   return true;
 }
 
-/* ── Setările cotelor, în aplicație ─────────────────────────────────────────────────────────────────────────────── */
+/* ── Legăturile, câte una pe cheie ──────────────────────────────────────────────────────────────────────────────── */
+
+/** Ce leagă o cheie de un depozit al browserului: cum îl citește și îl scrie, cum îl normalizează, cum îi ascultă schimbările. */
+export type AdaptorPreferinte = {
+  readonly cheie: CheiePreferinte;
+  /** Unde ține browserul starea legăturii (baza îmbinării și ciocnirea neîmpăcată). */
+  readonly cheieStare: string;
+  /** Depozitul de aici, ca text normalizat. */
+  readonly aici: () => string;
+  /** Pune în depozit un text normalizat. */
+  readonly pune: (text: string) => void;
+  /** Textul normalizat al unui JSON (null: implicitele). */
+  readonly normal: (json: string | null) => string;
+  /** Ascultă schimbările depozitului (și cele venite din cont, pe care legătura le sare). */
+  readonly asculta: (f: () => void) => void;
+  readonly aplicatie?: (s: SetariAplicatie) => void;
+};
 
 /** Ce ține browserul despre setările cotelor din cont. */
 export const CHEIE_STARE_COTE_CONT = 'cncvs2.cote.cont';
+/** Ce ține browserul despre „Mașina mea” din cont. */
+export const CHEIE_STARE_MASINA_CONT = 'cncvs2.masina.cont';
 
-function stareCote(): StarePreferinte | null {
+/** Pragul de zoom al cotelor (felia 10.4↑l) vine cu orice citire din cont. */
+const aplicatie = (s: SetariAplicatie): void => { tinePragZoomCote(s.pragZoomCote); };
+
+export const ADAPTOR_COTE: AdaptorPreferinte = {
+  cheie: 'cote', cheieStare: CHEIE_STARE_COTE_CONT,
+  aici: () => textSetariCote(setariCote()),
+  pune: (text) => { schimbaSetariCote(citesteSetariCote(text)); },
+  normal: (json) => textSetariCote(json === null ? SETARI_IMPLICITE : citesteSetariCote(json)),
+  asculta: ascultaSetariCote,
+  aplicatie,
+};
+
+/** „Mașina mea” (ADR 0295, felia 28.9↑e): un câmp stricat în cont ia implicita lui, unul necunoscut nu intră (`masinaDin`). */
+export const ADAPTOR_MASINA: AdaptorPreferinte = {
+  cheie: 'masina', cheieStare: CHEIE_STARE_MASINA_CONT,
+  aici: () => textMasina(masinaMea()),
+  pune: (text) => { schimbaMasinaMea(masinaDin(text)); },
+  normal: (json) => textMasina(json === null ? MASINA_IMPLICITA : masinaDin(json)),
+  asculta: (f) => { ascultaMasinaMea(f); },
+  aplicatie,
+};
+
+function stareTinuta(cheie: string): StarePreferinte | null {
   try {
-    const x: unknown = JSON.parse(localStorage.getItem(CHEIE_STARE_COTE_CONT) ?? 'null');
+    const x: unknown = JSON.parse(localStorage.getItem(cheie) ?? 'null');
     if (typeof x !== 'object' || x === null) return null;
     const s = x as Record<string, unknown>;
     const c = s['ciocnire'] as Record<string, unknown> | null | undefined;
@@ -153,102 +197,126 @@ function stareCote(): StarePreferinte | null {
 /** Starea legăturii: se trece acum, cum s-a încheiat ultima trecere, câte câmpuri sunt în ciocnire. */
 export type StareSetariCont = { readonly ruleaza: boolean; readonly ultima: FelSetari | null; readonly ciocniri: number };
 
-let legat: { readonly uid: string; readonly config: Config } | null = null;
-let stare: StareSetariCont = { ruleaza: false, ultima: null, ciocniri: 0 };
-let dinNou = false, aplic = false, ceas: ReturnType<typeof setTimeout> | null = null, ascultat = false;
-const ascultatori = new Set<() => void>();
-
-function puneStare(s: StareSetariCont): void {
-  stare = s;
-  for (const f of ascultatori) f();
-}
-
-const ciocniriTinute = (uid: string): number => {
-  const s = stareCote();
-  return s?.uid === uid ? s.ciocnire?.cai.length ?? 0 : 0;
+/** O legătură: o leagă de contul deschis, alege la o ciocnire, își spune starea (ca stare React). */
+export type LegaturaPreferinte = {
+  /**
+   * Leagă depozitul de contul deschis (`uid`, cu configurația aplicației) și pornește o trecere; fără cont sau fără
+   * configurație, îl dezleagă (rămâne în browser). Aceeași legătură a doua oară pornește doar o trecere (felia 28.9↑e-2: la
+   * deschiderea Setărilor, la unealta Cote), după cea care rulează, dacă rulează una.
+   */
+  readonly lega: (uid: string | null, config: Config | null) => void;
+  /** Ciocnirea, la alegerea omului; apoi o trecere (pleacă ce a rămas diferit). */
+  readonly alege: (alegere: 'aici' | 'cont') => void;
+  readonly useStare: () => StareSetariCont;
 };
 
-function dep(uid: string, config: Config): DepPreferinte {
-  return {
+function legatura(a: AdaptorPreferinte): LegaturaPreferinte {
+  let legat: { readonly uid: string; readonly config: Config } | null = null;
+  let stare: StareSetariCont = { ruleaza: false, ultima: null, ciocniri: 0 };
+  let dinNou = false, aplic = false, ceas: ReturnType<typeof setTimeout> | null = null, ascultat = false;
+  const ascultatori = new Set<() => void>();
+
+  const puneStare = (s: StareSetariCont): void => {
+    stare = s;
+    for (const f of ascultatori) f();
+  };
+  const ciocniriTinute = (uid: string): number => {
+    const s = stareTinuta(a.cheieStare);
+    return s?.uid === uid ? s.ciocnire?.cai.length ?? 0 : 0;
+  };
+  const dep = (uid: string, config: Config): DepPreferinte => ({
     uid,
-    cheie: 'cote',
+    cheie: a.cheie,
     cheama: (c) => import('./PanouCont.tsx').then((m) => m.cheamaPreferintele(config, uid, c)),
-    aici: () => textSetariCote(setariCote()),
+    aici: a.aici,
     pune: (text) => {
       aplic = true;
       try {
-        schimbaSetariCote(citesteSetariCote(text));
+        a.pune(text);
       } finally {
         aplic = false;
       }
     },
-    normal: (json) => textSetariCote(json === null ? SETARI_IMPLICITE : citesteSetariCote(json)),
-    stare: stareCote,
+    normal: a.normal,
+    stare: () => stareTinuta(a.cheieStare),
     tine: (s) => {
       try {
-        localStorage.setItem(CHEIE_STARE_COTE_CONT, JSON.stringify(s));
+        localStorage.setItem(a.cheieStare, JSON.stringify(s));
       } catch {
         // Fără stocare: baza ține doar cât pagina (trecerea următoare îmbină din nou față de implicite).
       }
     },
-    aplicatie: (s) => { tinePragZoomCote(s.pragZoomCote); },
+    ...(a.aplicatie ? { aplicatie: a.aplicatie } : {}),
+  });
+
+  /** Pornește o trecere acum (sau după cea care rulează). */
+  function porneste(): void {
+    const l = legat;
+    if (!l) return;
+    if (stare.ruleaza) { dinNou = true; return; }
+    puneStare({ ...stare, ruleaza: true });
+    void treceSetarile(dep(l.uid, l.config)).then((fel) => {
+      if (legat !== l) return;
+      puneStare({ ruleaza: false, ultima: fel, ciocniri: ciocniriTinute(l.uid) });
+      if (dinNou) { dinNou = false; porneste(); }
+    });
+  }
+
+  /** După o schimbare a depozitului (nu una venită din cont): o trecere la 2 s fără alta. */
+  function programeaza(): void {
+    if (aplic || !legat) return;
+    if (ceas !== null) clearTimeout(ceas);
+    ceas = setTimeout(() => { ceas = null; porneste(); }, 2000);
+  }
+
+  return {
+    lega(uid, config) {
+      if (!ascultat && typeof window !== 'undefined') {
+        ascultat = true;
+        a.asculta(programeaza);
+        window.addEventListener('online', () => { porneste(); });
+      }
+      if (uid === null || config === null) {
+        if (legat !== null) {
+          legat = null;
+          puneStare({ ruleaza: false, ultima: null, ciocniri: 0 });
+        }
+        return;
+      }
+      // Legată deja (de editare, de unealta Cote): o trecere acum, cum cer ADR 0295 (alegerea 2a) și 10.4↑g la deschiderea
+      // Setărilor și la unealta Cote (felia 28.9↑e-2); altfel o schimbare venită în cont între timp n-ar ajunge aici.
+      if (legat?.uid === uid && legat.config === config) { porneste(); return; }
+      legat = { uid, config };
+      puneStare({ ruleaza: false, ultima: null, ciocniri: ciocniriTinute(uid) });
+      porneste();
+    },
+    alege(alegere) {
+      const l = legat;
+      if (!l) return;
+      if (rezolvaCiocnireaSetarilor(dep(l.uid, l.config), alegere)) {
+        puneStare({ ...stare, ciocniri: 0 });
+        porneste();
+      }
+    },
+    useStare() {
+      return useSyncExternalStore((f) => { ascultatori.add(f); return () => { ascultatori.delete(f); }; }, () => stare, () => stare);
+    },
   };
 }
 
-/** Pornește o trecere acum (sau după cea care rulează). */
-function porneste(): void {
-  const l = legat;
-  if (!l) return;
-  if (stare.ruleaza) { dinNou = true; return; }
-  puneStare({ ...stare, ruleaza: true });
-  void treceSetarile(dep(l.uid, l.config)).then((fel) => {
-    if (legat !== l) return;
-    puneStare({ ruleaza: false, ultima: fel, ciocniri: ciocniriTinute(l.uid) });
-    if (dinNou) { dinNou = false; porneste(); }
-  });
-}
+const cote = legatura(ADAPTOR_COTE);
+const masina = legatura(ADAPTOR_MASINA);
 
-/** După o schimbare a setărilor (nu una venită din cont): o trecere la 2 s fără alta. */
-function programeaza(): void {
-  if (aplic || !legat) return;
-  if (ceas !== null) clearTimeout(ceas);
-  ceas = setTimeout(() => { ceas = null; porneste(); }, 2000);
-}
+/** Setările cotelor: leagă-le de contul deschis (chemată de fereastra Setări și de unealta Cote). */
+export const legaSetarileCotelor = cote.lega;
+/** Ciocnirea setărilor cotelor, la alegerea omului. */
+export const alegeLaCiocnire = cote.alege;
+/** Starea legăturii cotelor, ca stare React. */
+export const useStareSetariCont = cote.useStare;
 
-/**
- * Leagă setările cotelor de contul deschis (`uid`, cu configurația aplicației) și pornește o trecere; fără cont sau fără
- * configurație, le dezleagă (rămân în browser). Chemată de fereastra Setări și de unealta Cote.
- */
-export function legaSetarileCotelor(uid: string | null, config: Config | null): void {
-  if (!ascultat && typeof window !== 'undefined') {
-    ascultat = true;
-    ascultaSetariCote(programeaza);
-    window.addEventListener('online', () => { porneste(); });
-  }
-  if (uid === null || config === null) {
-    if (legat !== null) {
-      legat = null;
-      puneStare({ ruleaza: false, ultima: null, ciocniri: 0 });
-    }
-    return;
-  }
-  if (legat?.uid === uid && legat.config === config) return;
-  legat = { uid, config };
-  puneStare({ ruleaza: false, ultima: null, ciocniri: ciocniriTinute(uid) });
-  porneste();
-}
-
-/** Ciocnirea setărilor cotelor, la alegerea omului; apoi o trecere (pleacă ce a rămas diferit). */
-export function alegeLaCiocnire(alegere: 'aici' | 'cont'): void {
-  const l = legat;
-  if (!l) return;
-  if (rezolvaCiocnireaSetarilor(dep(l.uid, l.config), alegere)) {
-    puneStare({ ...stare, ciocniri: 0 });
-    porneste();
-  }
-}
-
-/** Starea legăturii, ca stare React. */
-export function useStareSetariCont(): StareSetariCont {
-  return useSyncExternalStore((f) => { ascultatori.add(f); return () => { ascultatori.delete(f); }; }, () => stare, () => stare);
-}
+/** „Mașina mea”: leag-o de contul deschis (chemată de modulul editării, în fundal, și de fereastra Setări). */
+export const legaMasinaMea = masina.lega;
+/** Ciocnirea „Mașinii mele”, la alegerea omului. */
+export const alegeLaCiocnireaMasinii = masina.alege;
+/** Starea legăturii „Mașinii mele”, ca stare React. */
+export const useStareMasinaCont = masina.useStare;
