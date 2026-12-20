@@ -3214,6 +3214,16 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, la prânz (a două sute nouăzeci și opta unire din cloud): **3.Cg-10, limita de 15° a celei de-a doua
+  aplecări socotită exact (ADR 0413; Easy 3Draw 18.83.0), unită în `main` și publicată pe test** (`7fae2156`, din
+  ~11:35, proba de fum bună). Căutarea vecinelor la a doua aplecare mergea până la 15° minus înclinarea de acum, o
+  margine de jos; acum limita e prima rădăcină pozitivă a lui c + a·cos φ + b·sin φ = cos 15°. Pe 8 000 de scene pe
+  bloc, 53 de verdicte „cade” trec în „pe”; pe masă, 2 „se răstoarnă” trec în „stă”; construcțiile gata, neschimbate.
+  Arborele unirii diferă de commit-ul probat al liniei (`ff22dd63`) doar prin registru, deci a intrat pe porțile ei:
+  completul 50607104259, verde (unit 13 283 / 0, e2e 755 + 750, funcțiile 249 / 249, paginile 88 / 88); completul de pe
+  `main` 50613600663, verde. **Recenzia** (50612124294, 0,70 $): nicio greșeală în motor; ramura „înclinarea nu
+  ajunge la 15°” (decizia 2 din ADR 0413) n-are probă, iar otrava M11 o prindea doar pe ocolite; plafonul de 90° taie
+  și o rădăcină existentă peste 90°. Cerute liniei ca 3.Cg-11 (proba, otrava, ADR-ul la zi). PR-ul #226 închis.
 - 20.12.2026, dimineața: **atelierul pornește 3.Cg-10, limita de 15° socotită exact la a doua aplecare** („Pornește
   limita exactă”, owner-ul, scris direct în sesiunea liniei atelierului la 08:41, verificat de sesiunea principală în
   transcrierea ei). Easy 3Draw 18.83.0, cu ADR 0413 dacă schimbă o decizie; doar pachetul extensiei. Tot dimineața,
