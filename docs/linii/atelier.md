@@ -1909,6 +1909,59 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
 - **Verdictul de după o rotire de peste 150° în jurul unei axe abrupte e întâmplător** (bucata trece prin vecina de sprijin):
   o probă care depinde de ce face rotirea fără vecina căutată se alege dintr-o regiune stabilă (aici, P și Q mutați cu
   câte un milimetru pe o grilă).
+- **Martorul cu Q** (`trenulet.verificare.limita.test.ts`, „cu Q, se răstoarnă”) e singurul care prinde M03 și M04 din
+  `3.Cg-11.py`, iar verdictul lui vine după o rotire de 152,8°, deci e chiar cazul de mai sus (recenzia 50623708680, un
+  mărunțiș). O schimbare a motorului de după rotire îl poate întoarce fără ca plafonul de 90° să se fi schimbat: dacă
+  martorul cade sau M03 / M04 scapă, acolo te uiți întâi, nu la `panaLaInclinare`.
+
+## 3.Cg-12, gata (20.12, în cloud): greutatea dată vecinelor (ADR 0414)
+
+- **De ce felia aceasta:** owner-ul, pe 20.12, în sesiunea liniei: „continua cu felia urmatoare din nota liniei”. Din lista
+  deschisă după 3.Cg-10 (frecarea, greutatea dată vecinelor, vecina deja atinsă, atingerea din ultimul grad), greutatea dată
+  vecinelor e singura care mai poate face verificarea să tacă despre o piesă care cade. ADR 0414, propus cu recomandarea
+  aplicată.
+- **Ce face:** o bucată care stă doar fiindcă s-a sprijinit de o vecină îi dă o parte din greutatea ei, ca o pârghie (ADR
+  0348), între restul locului ei (masa, contactele de la început rămase în loc) și locul atins pe fiecare vecină; vecina e
+  judecată din nou cu partea primită și cu sarcinile ei de deasupra. Dacă nu mai stă: „Se răstoarnă sub greutatea pieselor
+  sprijinite de ea…” sau „Ar cădea de pe …, sub greutatea pieselor sprijinite de ea…”, cu `data-sprijinita`. Partea primită
+  nu merge mai departe, iar suportul bucății primește tot cât până acum.
+- **Unde e:** motorul: `seAsaza` umple un `Sprijin` (centrul aplecat, punctele atinse ale vecinelor din `ale`, restul
+  locului); `daVecinelor` face locurile (`centruLoc`, folosit acum și de împărțirea din ADR 0348) și pune părțile în
+  `laterale`; `judecaCu` ține judecata fiecărei bucăți; la capătul lui `verificaModel`, vecinele care au primit ceva sunt
+  judecate din nou. Atelierul: `deCe` (atributul) și cele patru texte noi; propoziția din textul de ajutor.
+- **Probele:** unitare, scrise întâi (`trenulet.verificare.sprijinite.test.ts`, nouă, șase; văzute căzând pe motorul de
+  dinainte; al șaptelea caz, al contragreutății pe piese, după otrăvuri): stâlpul cu consolă se răstoarnă sub piesa sprijinită de ea; stâlpul de 5 și cel de 4,2 cu brațul subțire țin;
+  aceeași piesă ridicată pe un bloc; vecina pe un bloc „ar cădea”; o cutie pe stâlp îl ține; o contragreutate pe piesa
+  sprijinită o face să stea fără aplecare, deci stâlpul nu primește nimic, și pe masă, și pe un bloc lat. În browser, +1 în `trenulet.verificare.spec.ts`,
+  din piese adevărate (un stâlp 1 × 1 cu o consolă 3 × 1, alături un stâlp cu un braț 4 × 1); textul de ajutor, în probele
+  în română și în engleză.
+- **Otrăvurile:** `3.Cg-12.py`, 19 / 20, plus martorul, scăpat. M07 (partea primită pusă la înălțimea 0) scapă, practic
+  echivalentă: înălțimea contează doar cât vecina se apleacă și se oprește pe ceva în 15°, iar în probe vecina fie se
+  răstoarnă dincolo, fie stă cu centrul în talpă. M14 (locul de la judecata singură ținut și după cea cu sarcinile, pe piese)
+  scăpa întâi: a adus al șaptelea caz, contragreutatea pe un bloc lat. Ancorele mutate: `3.Cg-5.py` M09, M11, A01, A03, A04,
+  `3.Cg-7.py` M01, M02, M07, M10, `3.Cg-9.py` M09, rulate din nou: toate prinse.
+- **Pe scene la întâmplare, distincte** (generatorul lui 3.Cg-10, cu vecinele stâlpi drepți): niciun verdict schimbat. Cu
+  vecinele stâlpi cu consolă (`fuzz12.cjs`, în spațiul de lucru): din 8 000 pe masă, 138 de verdicte schimbate, din 8 000 pe
+  un bloc, 1 221, toate dintr-o vecină care stătea în una care se răstoarnă; niciunul invers. Construcțiile gata: aceleași
+  verdicte.
+- **Easy 3Draw 18.84.0.** Versiunea următoare: 18.85.0.
+- **Ce mai e deschis:** frecarea; vecina deja atinsă; atingerea din ultimul grad (ADR 0413); partea primită dusă mai departe,
+  din aproape în aproape; forțele orizontale (ADR 0414, „Ce nu face”).
+
+### Reguli și capcane (3.Cg-12)
+
+- **Pe motor, aplecarea merge până la sfertul de milimetru al ciocnirii** (ADR 0349, decizia 3), cu vreo 1,4° mai departe
+  decât atingerea de pe hârtie la un colț care intră într-o față: centrul ajunge mai departe, iar locul atins e mai adânc.
+  O probă cu partea dată unei vecine își alege martorii cu loc de ambele cifre (aici, stâlpul de 4,2: pe stâlpul de 4,
+  martorul cu brațul subțire ieșea la 0,04 mm de muchie, pe motor).
+- **Un șir întors de motor (din alt context) se compară după ce e copiat** (`[...x]`): `deepStrictEqual` cere același
+  prototip.
+- **O judecată refăcută cu alte sarcini își reface și ce scrie pe lângă ea:** aici, `Sprijin`-ul (centrul aplecat și locul)
+  se ia din judecata cu sarcinile, nu din cea a piesei singure (`ies = {}` la a doua judecată); o probă cu o contragreutate
+  pe bucată, care o face să stea fără aplecare, o deosebește.
+- **Amprenta pachetului se scrie după ultima schimbare a surselor:** o curățenie făcută după `biblioteca.ts --scrie` lasă
+  versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
+  înregistrarea de dinainte și se scrie din nou.
 
 ### Reguli și capcane (3.Cg-9)
 

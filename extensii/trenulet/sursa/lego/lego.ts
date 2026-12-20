@@ -4547,8 +4547,8 @@ var Lego = (function (glob: typeof globalThis) {
    * ciocnirile judecate, iar `memoPe` contactele si `memoSprijin` sprijinul (invelitoarea contactului, fata de locul primei
    * piese), dupa cheile celor doua piese si asezarea lor.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean }[]; bucati: number } {
-    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false, greutate: false }));
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean }[]; bucati: number } {
+    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false, greutate: false, sprijinita: false }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
     const grup = piese.map((_, i) => i), radacina = (i: number): number => (grup[i] === i ? i : (grup[i] = radacina(grup[i]!)));
@@ -4638,6 +4638,21 @@ var Lego = (function (glob: typeof globalThis) {
     cutii.forEach((c, i) => { if (c) out[i]!.pluteste = !stau.has(radacina(i)); });
     // centrul de greutate al unui grup (al lemnului, din plase), cu sarcinile primite (ADR 0348: greutati prinse de el)
     type Sarcina = { v: number; p: P3 };
+    // din 3.Cg-12 (ADR 0414): cum sta o bucata care s-a sprijinit de vecine, la capatul aplecarii: centrul ei de greutate
+    // aplecat (in lume), punctele in care atinge fiecare vecina (vazute de sus) si restul locului (masa, contactele de la
+    // inceput ramase in loc)
+    type Sprijin = { C?: P3; vec?: Map<number, number[]>; rest?: number[] };
+    // mijlocul unui loc de contact: centrul ariei invelitorii punctelor lui, sau media colturilor cand invelitoarea n-are arie
+    const centruLoc = (pt: readonly number[]): [number, number] | null => {
+      const inv = invelitoare(pt as number[]);
+      if (!inv.length) return null;
+      let A = 0, X = 0, Y = 0;
+      for (let k = 0; k < inv.length; k++) {
+        const a = inv[k]!, b = inv[(k + 1) % inv.length]!, x = a[0] * b[1] - b[0] * a[1];
+        A += x; X += (a[0] + b[0]) * x; Y += (a[1] + b[1]) * x;
+      }
+      return Math.abs(A) > 1e-9 ? [X / (3 * A), Y / (3 * A)] : [inv.reduce((s, q) => s + q[0], 0) / inv.length, inv.reduce((s, q) => s + q[1], 0) / inv.length];
+    };
     const membriGrup = (g: number) => piese.map((_, i) => i).filter(i => cutii[i] && radacina(i) === g);
     const masaGrup = (membri: readonly number[], sarcini: readonly Sarcina[] = []): { V: number; C: P3 } => {
       let V = 0, C: P3 = [0, 0, 0];
@@ -4677,7 +4692,7 @@ var Lego = (function (glob: typeof globalThis) {
     // injumatatire; oprit pe ea, sta doar daca centrul cade in invelitoarea locurilor de pe masa, a sprijinului si a
     // locurilor in care o atinge; altfel, din 3.Cg-8 (ADR 0411), se mai apleaca, mai jos. Din 3.Cg-7 (ADR 0410), si un grup care sta doar pe piese (`masa`
     // fals): nu e masa la cota lui, deci se opreste doar pe o vecina, iar locul lui e doar al contactelor si al vecinei.
-    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = [], masa = true, cotePiese: readonly number[] = []): boolean => {
+    const seAsaza = (membri: readonly number[], nivel: number, pePiese: readonly number[], sarcini: readonly Sarcina[] = [], vecine: readonly number[] = [], masa = true, cotePiese: readonly number[] = [], iesire?: Sprijin): boolean => {
       const v: number[] = [];
       for (const i of membri) {
         const A = piese[i]!;
@@ -4781,7 +4796,20 @@ var Lego = (function (glob: typeof globalThis) {
           const e = Math.hypot(C[0] - q[0], C[1] - q[1]);
           if (e < d) { d = e; Q = q; kQ = k; tQ = t; }
         }
-        if (d <= PE_MASA || inafaraInvelitoare(pe, C[0], C[1]) <= PE_MASA) return true;
+        if (d <= PE_MASA || inafaraInvelitoare(pe, C[0], C[1]) <= PE_MASA) {
+          // din 3.Cg-12 (ADR 0414): sta sprijinita de vecine; locurile ei, pentru greutatea data lor
+          if (iesire) {
+            const vec = new Map<number, number[]>(), rest: number[] = [];
+            for (let k = 0; k + 1 < pe.length; k += 2) {
+              const j = ale.get(`${pe[k]},${pe[k + 1]}`);
+              if (j === undefined) { rest.push(pe[k]!, pe[k + 1]!); continue; }
+              const l = vec.get(j);
+              if (l) l.push(pe[k]!, pe[k + 1]!); else vec.set(j, [pe[k]!, pe[k + 1]!]);
+            }
+            iesire.C = [C[0], C[1], C[2] + nivel]; iesire.vec = vec; iesire.rest = rest;
+          }
+          return true;
+        }
         const ux = (C[0] - Q[0]) / d, uy = (C[1] - Q[1]) / d;
         // axa (ADR 0411): prin capetele marginii, la cota lor; la un colt, orizontala, de-a curmezisul spre centru, prin el, la
         // cota lui. Cand toate sunt la cota 0 (pe masa si sprijinul de la inceput), e cea de pana la 3.Cg-8
@@ -4906,6 +4934,24 @@ var Lego = (function (glob: typeof globalThis) {
     // fiecaruia), iar ele sunt judecate si cu ea; un grup care ar cadea nu apasa. Ordinea: un grup dupa toate cele care
     // stau pe el; la un cerc (piese care se intrepatrund), intai cel mai de sus: ce apasa pe unul deja judecat nu mai conteaza.
     const sarcini = new Map<number, Sarcina[]>(), sarcinaPe = (g: number, s: Sarcina) => { const l = sarcini.get(g); if (l) l.push(s); else sarcini.set(g, [s]); };
+    // din 3.Cg-12 (ADR 0414): partea din greutate data vecinelor de bucatile care stau sprijinite de ele, si cum se judeca din
+    // nou fiecare grup (cu sarcinile lui de deasupra, cele de la judecata lui, plus ce primeste de la vecine)
+    const laterale = new Map<number, Sarcina[]>(), judecaCu = new Map<number, { fel: "cade" | "rastoarna"; sus: readonly Sarcina[]; sta: (s: readonly Sarcina[]) => boolean }>();
+    const daVecinelor = (V: number, sp: Sprijin) => {
+      if (!sp.C || !sp.vec?.size) return;
+      const locuri: { g: number | null; p: [number, number] }[] = [], peGrup = new Map<number, number[]>();
+      for (const [j, pt] of sp.vec) { const gj = radacina(j), l = peGrup.get(gj); if (l) l.push(...pt); else peGrup.set(gj, [...pt]); }
+      for (const [gj, pt] of peGrup) { const p = centruLoc(pt); if (p) locuri.push({ g: gj, p }); }
+      if (!locuri.length) return;
+      const r = sp.rest?.length ? centruLoc(sp.rest) : null;
+      if (r) locuri.push({ g: null, p: r });
+      const w = imparteSarcina([sp.C[0], sp.C[1]], locuri.map(l => l.p));
+      locuri.forEach((l, k) => {
+        if (l.g === null || !(w[k]! > 0)) return;
+        const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }, x = laterale.get(l.g);
+        if (x) x.push(s); else laterale.set(l.g, [s]);
+      });
+    };
     const susPe = [...stau].filter(g => !peMasa.has(g)), judecat = new Set<number>();
     const suporturi = new Map<number, Set<number>>(), deasupra = new Map<number, number>();
     for (const g of susPe) {
@@ -4936,24 +4982,21 @@ var Lego = (function (glob: typeof globalThis) {
       // la cota varfului lui cel mai de jos, pana pe o vecina (fara masa la cota lui)
       let vec: number[] | null = null;
       const nivel = Math.min(...membri.map(i => josRotit(i) + piese[i]!.T.t[2]));
-      const sta = (cc: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, cc[0]!, cc[1]!) <= PE_MASA
-        || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false, cotePuncte);
-      if (!sta(c, [])) { for (const i of membri) out[i]!.cade = true; continue; }
-      if (lui.length && !sta(centruGrup(membri, lui)!, lui)) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
+      const sta = (cc: readonly number[], s: readonly Sarcina[], ies?: Sprijin) => inafaraInvelitoare(puncte, cc[0]!, cc[1]!) <= PE_MASA
+        || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false, cotePuncte, ies);
+      let ies: Sprijin = {};
+      if (!sta(c, [], ies)) { for (const i of membri) out[i]!.cade = true; continue; }
+      if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
+      judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
+      daVecinelor(masaGrup(membri, lui).V, ies);
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
       for (const i of membri) for (const j of out[i]!.staPe) {
         if (!stau.has(radacina(j))) continue;
         const pt: number[] = [];
         sprijinPeJ(i, j, pt);
-        const inv = invelitoare(pt);
-        if (!inv.length) continue;
-        let A = 0, X = 0, Y = 0;
-        for (let k = 0; k < inv.length; k++) {
-          const a = inv[k]!, b = inv[(k + 1) % inv.length]!, x = a[0] * b[1] - b[0] * a[1];
-          A += x; X += (a[0] + b[0]) * x; Y += (a[1] + b[1]) * x;
-        }
-        locuri.push({ g: radacina(j), p: Math.abs(A) > 1e-9 ? [X / (3 * A), Y / (3 * A)] : [inv.reduce((s, q) => s + q[0], 0) / inv.length, inv.reduce((s, q) => s + q[1], 0) / inv.length] });
+        const p = centruLoc(pt);
+        if (p) locuri.push({ g: radacina(j), p });
       }
       const grupuri = new Set(locuri.map(l => l.g));
       if (grupuri.size === 1) { sarcinaPe(locuri[0]!.g, { v: V, p: C }); continue; }
@@ -4986,10 +5029,22 @@ var Lego = (function (glob: typeof globalThis) {
         return pePiese;
       };
       // intai singur (ADR 0347), apoi cu sarcinile primite (ADR 0348)
-      const sta = (c: readonly number[], s: readonly Sarcina[]) => inafaraInvelitoare(puncte, c[0]!, c[1]!) <= PE_MASA
-        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe);
-      if (!sta(c0, [])) { for (const i of membri) out[i]!.rastoarna = true; continue; }
-      if (lui.length && !sta(centruGrup(membri, lui)!, lui)) for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; }
+      const sta = (c: readonly number[], s: readonly Sarcina[], ies?: Sprijin) => inafaraInvelitoare(puncte, c[0]!, c[1]!) <= PE_MASA
+        || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe, ies);
+      let ies: Sprijin = {};
+      if (!sta(c0, [], ies)) { for (const i of membri) out[i]!.rastoarna = true; continue; }
+      if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; } continue; }
+      judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
+      daVecinelor(masaGrup(membri, lui).V, ies);
+    }
+    // din 3.Cg-12 (ADR 0414): fiecare grup care sta si primeste o parte din greutatea bucatilor sprijinite de el e judecat
+    // din nou, cu ea si cu sarcinile lui de deasupra; cine nu mai sta are `sprijinita`. Ce primeste nu merge mai departe: nici
+    // la piesele de sub el, nici la vecinele lui
+    for (const [g, lat] of laterale) {
+      const j = judecaCu.get(g);
+      if (!j) continue;
+      const membri = membriGrup(g);
+      if (!j.sta([...j.sus, ...lat])) for (const i of membri) { out[i]![j.fel] = true; out[i]!.sprijinita = true; }
     }
     return { piese: out, bucati: jos.size };
   }
