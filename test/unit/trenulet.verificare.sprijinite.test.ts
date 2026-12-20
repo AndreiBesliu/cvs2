@@ -213,3 +213,54 @@ test('suportul indirect, pe trei niveluri: nici suportul de pe un bloc nu prime�
   assert.deepEqual(verifica([sub, suportLInalt(5)]), [bine(), bine()]);
   assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(6, 5)]), [bine(), { ...cade(), greutate: true }, bine(), bine()]);
 });
+
+// --- Suportul care primește doar o parte prin lanț (felia 3.Cg-15, după recenzia lui 3.Cg-12…3.Cg-14): partea laterală
+// e w·V·(1 − f), unde f e partea din greutatea bucății care ajunge chiar în vecină pe lanțul de suporturi (ADR 0414,
+// decizia 4). Cu un singur suport pe fiecare nivel, f = 1 (scenele de mai sus); fără legătură, f = 0 (stâlpul cu consolă).
+/** T, un bloc pe masă în spatele punții lui S (pe y, deci nu-l atinge): x 11 … 25, y 10,5 … `Y`, z 0 … 16. */
+const blocSpate = (Y: number) => piesa(`blocSpate|${Y}`, [[11, 10.5, 0], [25, Y, 16]]);
+/** X, o cărămidă pe puntea lui S și pe T: x 11 … 25, y 0 … `Y`, z 16 … 20 (14 · `Y` · 4 mm³, la x = 18, y = `Y` / 2). */
+const caramidaLata = (Y: number) => piesa(`caramidaLata|${Y}`, [[11, 0, 16], [25, Y, 20]]);
+
+test('suportul care primește prin cărămidă doar o parte din bucata aplecată îi primește restul pe turn: piesa în L se răstoarnă', () => {
+  // X (1 120 mm³ la x = 18, y = 10) stă pe puntea lui S (contactul y 0 … 10, mijlocul (18, 5)) și pe T (y 10,5 … 20,
+  // mijlocul (18, 15,25)); B (V = 1 060 la x = 17,23, y = 5, ca mai sus) stă pe X și se apleacă pe turnul lui S. X cu B:
+  // V = 2 180, la x = (20 160 + 18 264) / 2 180 = 17,63, y = (11 200 + 5 300) / 2 180 = 7,569, în contacte: stă și se
+  // împarte ca o pârghie pe dreapta celor două mijloace: S primește (15,25 − 7,569) / (15,25 − 5) = 0,7494 (1 633,7 la
+  // (18, 5)), T restul (546,3). Deci doar 0,7494 din B ajunge în S prin lanț, iar restul de 0,2506 din partea de pe turn
+  // (0,289 din 1 060, 306 mm³ la x = 29,40; pe motor 0,306, 325 mm³) vine lateral: 76,8 mm³ (pe motor 81,4). S cu
+  // sarcina de pe punte: (39 360 + 1 633,7 · 18) / 6 913,7 = 9,946, în talpă; cu partea laterală, (68 766,6 + 76,8 ·
+  // 29,40) / 6 990,5 = 10,16 (pe motor 10,17), dincolo de talpă (10) și de toleranța ei (0,05): S se răstoarnă din cauza
+  // piesei sprijinite de el, iar B, care stătea doar sprijinită de el, cade odată cu el. Până la 3.Cg-15, S, fiind sub B,
+  // nu primea nimic lateral și „stătea”
+  assert.deepEqual(verifica([suportLInalt(), blocSpate(20), caramidaLata(20), peCaramida(4)]), [rastoarna(true), bine(), bine(), odata('cade')]);
+  // martorii: fără B, toate stau; fără turn, B ar cădea de pe cărămidă
+  assert.deepEqual(verifica([suportLInalt(), blocSpate(20), caramidaLata(20)]), [bine(), bine(), bine()]);
+  assert.deepEqual(verifica([suportLInalt(0, false), blocSpate(20), caramidaLata(20), peCaramida(4)]), [bine(), bine(), bine(), cade()]);
+});
+
+test('suportul care primește prin cărămidă aproape toată bucata primește lateral doar restul: piesa în L ține', () => {
+  // cu T îngust (y 10,5 … 12): X (672 mm³ la y = 6) cu B, V = 1 732 la y = (4 032 + 5 300) / 1 732 = 5,388; S primește
+  // (11,25 − 5,388) / (11,25 − 5) = 0,9379 (1 624,5 la (18, 5)), deci lateral doar 0,0621 din cei 306 (19,0 mm³; pe motor
+  // 20,2). S: (39 360 + 1 624,5 · 18 + 19,0 · 29,40) / 6 923,5 = 9,99, în talpă: stă. Cu toată partea de pe turn (306 mm³,
+  // cum o dădea 3.Cg-12 oricărei vecine) S ar ajunge la (68 601 + 8 996) / 7 210,5 = 10,76 și s-ar răsturna
+  assert.deepEqual(verifica([suportLInalt(), blocSpate(12), caramidaLata(12), peCaramida(4)]), [bine(), bine(), bine(), bine()]);
+});
+
+test('și pe un singur nivel: bucata pe punte și pe T dă suportului lateral doar ce nu-i dă prin talpă', () => {
+  // S cu talpa până la x = 9 (talpa 2 520 mm³ la x = −1,5, puntea 1 680 la 9, turnul 960 la 28; V = 5 160 la x = 7,407);
+  // B direct pe punte și pe T: talpa x 12 … 14, y 0 … 20, z 16 … 49 (1 320 mm³ la (13, 10, 32,5)) și brațul x 14 … 28,
+  // y 0 … 10, z 41 … 49 (1 120 la (21, 5, 45)); V = 2 440, la x = 16,67, y = 7,705, z = 38,24. Pe contactele de la
+  // început (mijloacele (13, 5) pe S și (13, 15,25) pe T), S primește (15,25 − 7,705) / 10,25 = 0,7361 (1 796,1 la (13, 5))
+  // și T restul (643,9). Centrul e dincolo de muchia x = 14: B se apleacă peste ea până când colțul (28, 41) atinge turnul
+  // (z = 40): 25·cos φ − 14·sin φ = 24, φ = 3,86°, la x = 29,65; centrul ajunge la (18,16, 7,705), iar pârghia dintre locul
+  // rămas ((14, 10), pe muchie) și turn ((29,65, 5)) dă turnului 0,284 din 2 440 (692,7 mm³; pe motor 0,304, 742,7). Lui S îi
+  // vine lateral (1 − 0,7361) din ea: 182,8 mm³ (pe motor 196,0). S cu sarcina din talpa lui B: (38 220 + 1 796,1 · 13) /
+  // 6 956,1 = 8,85, în talpă (9); cu partea laterală, (61 569,3 + 182,8 · 29,65) / 7 138,9 = 9,38: se răstoarnă, iar B cade
+  // odată cu el. Până la 3.Cg-15, S, suportul direct al lui B, nu primea nimic lateral și „stătea”
+  const S9 = piesa('suportL-talpa-9', [[-12, 0, 0], [9, 10, 12]], [[-12, 0, 12], [30, 10, 16]], [[26, 0, 16], [30, 10, 40]]);
+  const B20 = piesa('pe-punte-si-T', [[12, 0, 16], [14, 20, 49]], [[14, 0, 41], [28, 10, 49]]);
+  assert.deepEqual(verifica([S9, blocSpate(20), B20]), [rastoarna(true), bine(), odata('cade')]);
+  // martorul: S singur stă
+  assert.deepEqual(verifica([S9]), [bine()]);
+});

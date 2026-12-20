@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.87.0",
+          "data": "2026-12-21",
+          "ro": "În „Modelul”, piesa de sub o bucată sprijinită de ea, care îi poartă doar o parte din greutate (de pildă printr-o cărămidă care stă și pe un bloc), primește și restul părții, ca orice vecină.",
+          "en": "In “The model”, a piece under a part leaning on it, carrying only some of its weight (say through a brick that also rests on a block), now takes the rest of the part's share too, like any neighbour."
+        },
+        {
           "versiune": "18.86.0",
           "data": "2026-12-20",
           "ro": "În „Modelul”, nici piesele de sub piesa pe care stă o bucată sprijinită (o cărămidă pe o placă, o placă pe un bloc) nu-i mai primesc greutatea de două ori.",
@@ -466,8 +472,8 @@
           }
         }
       ],
-      "versiune": "18.86.0",
-      "continut": "b6ef39eac75540fd14e40b11e10eae2d74af3fb8272887dc13e8074de41d9c1e"
+      "versiune": "18.87.0",
+      "continut": "27584f3f4a848a98aba03d76d118004615207e5388a1b6b3b9075bcfee4e1b1e"
     }
   ]
 }

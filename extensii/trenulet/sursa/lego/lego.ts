@@ -4938,10 +4938,13 @@ var Lego = (function (glob: typeof globalThis) {
     // din 3.Cg-12 (ADR 0414): partea din greutate data vecinelor de bucatile care stau sprijinite de ele, si cum se judeca din
     // nou fiecare grup (cu sarcinile lui de deasupra, cele de la judecata lui, plus ce primeste de la vecine)
     const laterale = new Map<number, Sarcina[]>(), judecaCu = new Map<number, { fel: "cade" | "rastoarna"; sus: readonly Sarcina[]; sta: (s: readonly Sarcina[]) => boolean }>();
-    // din 3.Cg-13: cine a dat o parte fiecarei vecine; pieselor pe care sta, bucata nu le da nimic lateral (`fara`): le da
-    // deja toata greutatea ei (ADR 0348), deci un suport atins de bucata aplecata n-o primeste de doua ori
-    const dela = new Map<number, Set<number>>();
-    const daVecinelor = (g: number, V: number, sp: Sprijin, fara?: ReadonlySet<number>) => {
+    // din 3.Cg-13: cine a dat o parte fiecarei vecine. Din 3.Cg-15, partile sunt intai doar propuse (`propuse`: partea w·V
+    // a fiecarei vecine atinse, din parghie) si se socotesc dupa toate judecatile, cand se stie cum si-a impartit fiecare
+    // grup greutatea: vecina P primeste w·V·(1 − f), unde f e partea din greutatea bucatii care ajunge chiar in P pe lantul
+    // de suporturi (deci un suport care o primeste deja toata nu mai primeste nimic lateral, iar o vecina fara legatura
+    // primeste toata partea)
+    const dela = new Map<number, Set<number>>(), propuse: { de: number; la: number; v: number; p: P3 }[] = [];
+    const daVecinelor = (g: number, V: number, sp: Sprijin) => {
       if (!sp.C || !sp.vec?.size) return;
       const locuri: { g: number | null; p: [number, number] }[] = [], peGrup = new Map<number, number[]>();
       for (const [j, pt] of sp.vec) { const gj = radacina(j), l = peGrup.get(gj); if (l) l.push(...pt); else peGrup.set(gj, [...pt]); }
@@ -4950,12 +4953,7 @@ var Lego = (function (glob: typeof globalThis) {
       const r = sp.rest?.length ? centruLoc(sp.rest) : null;
       if (r) locuri.push({ g: null, p: r });
       const w = imparteSarcina([sp.C[0], sp.C[1]], locuri.map(l => l.p));
-      locuri.forEach((l, k) => {
-        if (l.g === null || !(w[k]! > 0) || fara?.has(l.g)) return;
-        const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]], de: g }, x = laterale.get(l.g), d = dela.get(l.g);
-        if (x) x.push(s); else laterale.set(l.g, [s]);
-        if (d) d.add(g); else dela.set(l.g, new Set([g]));
-      });
+      locuri.forEach((l, k) => { if (l.g !== null && w[k]! > 0) propuse.push({ de: g, la: l.g, v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }); });
     };
     const susPe = [...stau].filter(g => !peMasa.has(g)), judecat = new Set<number>();
     const suporturi = new Map<number, Set<number>>(), deasupra = new Map<number, number>();
@@ -4970,12 +4968,10 @@ var Lego = (function (glob: typeof globalThis) {
     // cu el, deci nu-l pot opri
     const peste = new Map<number, number[]>();
     for (const [x, sp] of suporturi) for (const y of sp) { const l = peste.get(y); if (l) l.push(x); else peste.set(y, [x]); }
-    // tot ce e sub un grup care sta pe piese: suporturile lui, ale lor si tot asa (pana la grupurile de pe masa)
-    const dedesubt = (g: number): Set<number> => {
-      const sub = new Set<number>(), stiva = [g];
-      while (stiva.length) for (const x of suporturi.get(stiva.pop()!) ?? []) if (!sub.has(x)) { sub.add(x); stiva.push(x); }
-      return sub;
-    };
+    // din 3.Cg-15: cum si-a impartit fiecare grup care sta pe piese greutatea, cu ce poarta, intre grupurile pe care sta
+    // (doar cele inca nejudecate: unul deja judecat, la un cerc, n-o mai citeste). Un grup care a cazut nu da nimic mai
+    // departe, deci nici greutatea bucatilor de deasupra lui: prin el, f nu creste
+    const imparte = new Map<number, Map<number, number>>();
     const vecineDe = (g: number, membri: readonly number[]): number[] => {
       const poarta = new Set<number>(), stiva = [g];
       while (stiva.length) for (const x of peste.get(stiva.pop()!) ?? []) if (!poarta.has(x)) { poarta.add(x); stiva.push(x); }
@@ -4997,12 +4993,10 @@ var Lego = (function (glob: typeof globalThis) {
         || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false, cotePuncte, ies);
       let ies: Sprijin = {};
       if (!sta(c, [], ies)) { for (const i of membri) out[i]!.cade = true; continue; }
-      if (lui.length) jurnal?.({ g, sus: lui, lat: [] });
+      if (lui.length) jurnal?.({ g, sus: [...lui], lat: [] });
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
-      // din 3.Cg-14: niciuna dintre piesele pe care sta, direct sau prin altele (suporturile, din aproape in aproape), nu
-      // primeste o parte laterala: fiecare isi da mai departe toata greutatea, cu sarcinile ei, deci si pe a bucatii
-      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));
+      daVecinelor(g, masaGrup(membri, lui).V, ies);
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
       for (const i of membri) for (const j of out[i]!.staPe) {
@@ -5012,10 +5006,19 @@ var Lego = (function (glob: typeof globalThis) {
         const p = centruLoc(pt);
         if (p) locuri.push({ g: radacina(j), p });
       }
-      const grupuri = new Set(locuri.map(l => l.g));
-      if (grupuri.size === 1) { sarcinaPe(locuri[0]!.g, { v: V, p: C }); continue; }
+      const grupuri = new Set(locuri.map(l => l.g)), parti = new Map<number, number>();
+      imparte.set(g, parti);
+      if (grupuri.size === 1) {
+        sarcinaPe(locuri[0]!.g, { v: V, p: C });
+        if (!judecat.has(locuri[0]!.g)) parti.set(locuri[0]!.g, 1);
+        continue;
+      }
       const w = imparteSarcina([C[0], C[1]], locuri.map(l => l.p));
-      locuri.forEach((l, k) => { if (w[k]! > 0) sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] }); });
+      locuri.forEach((l, k) => {
+        if (!(w[k]! > 0)) return;
+        sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] });
+        if (!judecat.has(l.g)) parti.set(l.g, (parti.get(l.g) ?? 0) + w[k]!);
+      });
     }
     // se rastoarna (ADR 0347, felia 3.Cg-4): un grup care sta pe masa, judecat intai singur, apoi cu sarcinile (ADR 0348): centrul lui de
     // greutate fata de invelitoarea varfurilor plaselor lui care ating masa (o roata o atinge pe o muchie, fara nicio fata
@@ -5047,10 +5050,31 @@ var Lego = (function (glob: typeof globalThis) {
         || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe, ies);
       let ies: Sprijin = {};
       if (!sta(c0, [], ies)) { for (const i of membri) out[i]!.rastoarna = true; continue; }
-      if (lui.length) jurnal?.({ g, sus: lui, lat: [] });
+      if (lui.length) jurnal?.({ g, sus: [...lui], lat: [] });
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
       daVecinelor(g, masaGrup(membri, lui).V, ies);
+    }
+    // din 3.Cg-15: partea din greutatea fiecarui grup care ajunge in fiecare grup de sub el, pe lantul de suporturi (produsul
+    // partilor pe fiecare drum, adunat pe drumuri); impartirile merg doar spre grupuri judecate mai tarziu, deci fara cercuri
+    const ajunge = new Map<number, Map<number, number>>();
+    const parteIn = (g: number): Map<number, number> => {
+      let m = ajunge.get(g);
+      if (m) return m;
+      ajunge.set(g, (m = new Map()));
+      for (const [s, w] of imparte.get(g) ?? []) {
+        m.set(s, (m.get(s) ?? 0) + w);
+        for (const [q, f] of parteIn(s)) m.set(q, (m.get(q) ?? 0) + w * f);
+      }
+      return m;
+    };
+    // partile propuse, cu ce nu ajunge deja in vecina pe lantul de suporturi (ADR 0414, decizia 4)
+    for (const l of propuse) {
+      const rest = 1 - (parteIn(l.de).get(l.la) ?? 0);
+      if (rest <= 1e-9) continue;
+      const s: Sarcina = { v: l.v * rest, p: l.p, de: l.de }, x = laterale.get(l.la), d = dela.get(l.la);
+      if (x) x.push(s); else laterale.set(l.la, [s]);
+      if (d) d.add(l.de); else dela.set(l.la, new Set([l.de]));
     }
     // din 3.Cg-12 (ADR 0414): fiecare grup care sta si primeste o parte din greutatea bucatilor sprijinite de el e judecat
     // din nou, cu ea si cu sarcinile lui de deasupra; cine nu mai sta are `sprijinita`. Ce primeste nu merge mai departe: nici
