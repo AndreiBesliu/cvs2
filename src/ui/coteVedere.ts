@@ -153,9 +153,27 @@ export function citesteAscunse(text: string | null): ReadonlySet<string> {
 export const textAscunse = (s: ReadonlySet<string>): string => JSON.stringify([...s]);
 
 let ascunse: ReadonlySet<string> | null = null;
+let ascultFilele = false;
 const ascultatoriAscunse = new Set<() => void>();
+
+/**
+ * Ochiul apăsat în altă filă a aceluiași browser (felia 10.4↑g-2): foile ascunse ale ei, pe loc, și aici. Altfel fila de aici
+ * ar arăta ochiul de dinainte și, la apăsarea ei următoare, ar scrie lista ei veche peste cea nouă.
+ */
+function ascunseDinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_ASCUNSE && e.key !== null) return;
+  const nou = citesteAscunse(e.key === null ? null : e.newValue);
+  if (ascunse !== null && textAscunse(nou) === textAscunse(ascunse)) return;
+  ascunse = nou;
+  for (const f of ascultatoriAscunse) f();
+}
+
 function citesteAscunseAcum(): ReadonlySet<string> {
   if (ascunse) return ascunse;
+  if (!ascultFilele && typeof window !== 'undefined') {
+    ascultFilele = true;
+    window.addEventListener('storage', ascunseDinAltaFila);
+  }
   let text: string | null = null;
   try {
     text = localStorage.getItem(CHEIE_ASCUNSE);
