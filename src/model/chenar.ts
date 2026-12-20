@@ -19,7 +19,8 @@
  *   înălțimea lui de ambele laturi (la „centru”, în vârf); laturile pornesc de la marginea lui (proiecția cutiei lui pe
  *   latură, dacă intră peste ea).
  *   Fără motiv de colț (10.8↑a-3), laturile se întâlnesc în colț: fiecare latură se prelungește drept dincolo de vârf cât
- *   cere banda (e = max(0, −v · tan(φ / 2)) pe înălțimea motivului, φ cotitura), motivele se așază pe lungimea prelungită,
+ *   cere banda (cu −min(v · tan(φ / 2)) pe înălțimea motivului, φ cotitura; înăuntru, cu banda depărtată, se scurtează),
+ *   motivele se așază pe lungimea astfel prelungită,
  *   iar motivele de capăt se taie pe bisectoarea colțului (dreapta prin vârf și prin punctul de teșitură al benzii): în
  *   afară, colțul se umple ca o teșitură; înăuntru, suprapunerea pleacă. Un motiv rămas întreg dincolo de bisectoare pleacă.
  *
@@ -150,8 +151,8 @@ function colPe(G: Ghid, u: number): { readonly p: P; readonly t: P; readonly kap
   return laLungime(G, u);
 }
 
-/** Bisectoarea unui colț fără motiv: dreapta prin V, cu direcția m; se păstrează partea cu semn · (m × (p − V)) ≥ 0. */
-type Bisectoare = { readonly V: P; readonly m: P; readonly semn: number; /** Cât se întinde tăietura pe lungime, de o parte și de alta a vârfului (|v| · |tan(φ / 2)|). */ readonly raza: number };
+/** Bisectoarea unui colț fără motiv (exportată pentru probe): dreapta prin V, cu direcția m; se păstrează partea cu semn · (m × (p − V)) ≥ 0. */
+export type Bisectoare = { readonly V: P; readonly m: P; readonly semn: number; /** Cât se întinde tăietura pe lungime, de o parte și de alta a vârfului (|v| · |tan(φ / 2)|). */ readonly raza: number };
 
 type Bucata = { readonly a: P; readonly b: P; readonly c1?: P; readonly c2?: P };
 const EPS_TAIERE = 1e-9;
@@ -184,18 +185,20 @@ function punctBucata(g: Bucata, t: number): P {
 /**
  * Taie formele unui motiv (linii și cubice, cum ies din `anvelopaContur`) cu semiplanul păstrat al bisectoarei. O formă
  * închisă se închide la loc pe bisectoare: punctele de trecere, ordonate pe dreaptă, se leagă două câte două (o curbă simplă
- * intră și iese alternativ). Un punct pe dreaptă (sub 1e-9 mm) e păstrat. `null`: trecerile nu se împerechează.
+ * intră și iese alternativ). Un punct pe dreaptă (sub 1e-9 mm) e păstrat, de ambele părți. `null`: trecerile nu se împerechează.
  */
-function taieForme(forme: readonly FormaIesita[], bi: Bisectoare): FormaIesita[] | null {
+export function taieForme(forme: readonly FormaIesita[], bi0: Bisectoare): FormaIesita[] | null {
+  const bi = { ...bi0, m: unit(bi0.m) };
   const g = (p: P): number => bi.semn * cruce(bi.m, { x: p.x - bi.V.x, y: p.y - bi.V.y });
   const pastrat = (p: P): boolean => g(p) >= -EPS_TAIERE;
+  const peDreapta = (p: P): P => { const l = dot(bi.m, { x: p.x - bi.V.x, y: p.y - bi.V.y }); return { x: bi.V.x + l * bi.m.x, y: bi.V.y + l * bi.m.y }; };
   const rez: FormaIesita[] = [];
   for (const f of forme) {
     const v = f.varfuri, n = v.length;
     const ns = f.inchis ? n : n - 1;
     if (ns < 1) continue;
     // Bucățile, fiecare de o singură parte, cu punctele de trecere între ele.
-    type Piesa = { readonly b: Bucata; readonly tine: boolean; readonly trecereLaCapat: boolean };
+    type Piesa = { readonly b: Bucata; readonly tine: boolean };
     const piese: Piesa[] = [];
     let toatePastrate = true, niciuna = true;
     for (let i = 0; i < ns; i++) {
@@ -216,10 +219,13 @@ function taieForme(forme: readonly FormaIesita[], bi: Bisectoare): FormaIesita[]
       }
       const ts = [0, ...radacini, 1];
       for (let k = 0; k + 1 < ts.length; k++) {
-        const b0 = subBucata(seg, ts[k] as number, ts[k + 1] as number);
+        let b0 = subBucata(seg, ts[k] as number, ts[k + 1] as number);
+        // Punctele de trecere se pun exact pe dreaptă (bisecția le lasă la sub 1e-9 mm de ea).
+        if (k > 0) b0 = { ...b0, a: peDreapta(b0.a) };
+        if (k + 2 < ts.length) b0 = { ...b0, b: peDreapta(b0.b) };
         const tine = pastrat(punctBucata(b0, 0.5));
         if (tine) niciuna = false; else toatePastrate = false;
-        piese.push({ b: b0, tine, trecereLaCapat: k + 1 < ts.length - 1 });
+        piese.push({ b: b0, tine });
       }
     }
     if (toatePastrate) { rez.push(f); continue; }
@@ -340,13 +346,15 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
   }
 
   // Fără motiv de colț: prelungirea laturilor și bisectoarea fiecărui colț.
-  const bis = new Map<number, { e: number; raza: number; V: P; m: P; ti: P; to: P }>();
+  // `inceput`: unde încep motivele față de vârf, pe lungime: min(v · tan(φ / 2)) pe înălțimea benzii; negativ, latura se
+  // prelungește dincolo de vârf (colțul din afară); pozitiv, se scurtează (colțul dinăuntru, cu banda depărtată de contur).
+  const bis = new Map<number, { inceput: number; raza: number; V: P; m: P; ti: P; to: P }>();
   if (!kc) {
     for (const k of cs) {
       const ni = { x: -k.ti.y, y: k.ti.x }, no = { x: -k.to.y, y: k.to.x };
       if (1 + dot(ni, no) < 1e-6) return { ok: false, motiv: 'colt' };
       const t = Math.tan(Math.atan2(cruce(k.ti, k.to), dot(k.ti, k.to)) / 2);
-      bis.set(k.varf, { e: Math.max(0, -vmin * t, -vmax * t), raza: Math.max(Math.abs(vmin), Math.abs(vmax)) * Math.abs(t), V: (segs[k.varf] as Seg).a, m: unit({ x: ni.x + no.x, y: ni.y + no.y }), ti: k.ti, to: k.to });
+      bis.set(k.varf, { inceput: Math.min(vmin * t, vmax * t), raza: Math.max(Math.abs(vmin), Math.abs(vmax)) * Math.abs(t), V: (segs[k.varf] as Seg).a, m: unit({ x: ni.x + no.x, y: ni.y + no.y }), ti: k.ti, to: k.to });
     }
   }
   const taiInainte = (j: number): Bisectoare | undefined => {
@@ -370,7 +378,7 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
       const a = (cs[i] as Colt).varf, b = (cs[(i + 1) % cs.length] as Colt).varf;
       const seg: Seg[] = [];
       for (let j = a; seg.length === 0 || j !== b; j = (j + 1) % m) seg.push(segs[j] as Seg);
-      laturi.push({ seg, t0: tai.get(a)?.dupa ?? -(bis.get(a)?.e ?? 0), t1: tai.get(b)?.inainte ?? -(bis.get(b)?.e ?? 0), bi0: taiDupa(a), bi1: taiInainte(b) });
+      laturi.push({ seg, t0: tai.get(a)?.dupa ?? (bis.get(a)?.inceput ?? 0), t1: tai.get(b)?.inainte ?? (bis.get(b)?.inceput ?? 0), bi0: taiDupa(a), bi1: taiInainte(b) });
     }
   } else {
     const rupturi = [0, ...cs.map((k) => k.varf), m];
@@ -378,8 +386,8 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
       const a = rupturi[i] as number, b = rupturi[i + 1] as number;
       laturi.push({
         seg: segs.slice(a, b),
-        t0: a === 0 ? 0 : tai.get(a)?.dupa ?? -(bis.get(a)?.e ?? 0),
-        t1: b === m ? 0 : tai.get(b)?.inainte ?? -(bis.get(b)?.e ?? 0),
+        t0: a === 0 ? 0 : tai.get(a)?.dupa ?? (bis.get(a)?.inceput ?? 0),
+        t1: b === m ? 0 : tai.get(b)?.inainte ?? (bis.get(b)?.inceput ?? 0),
         bi0: a === 0 ? undefined : taiDupa(a),
         bi1: b === m ? undefined : taiInainte(b),
       });

@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { conturCerc, conturDreptunghi, LINIE, type Contur } from '../../src/geom/contur.ts';
-import { chenar, OPTIUNI_CHENAR, type OptiuniChenar, type RezultatChenar } from '../../src/model/chenar.ts';
+import { chenar, OPTIUNI_CHENAR, taieForme, type FormaIesita, type OptiuniChenar, type RezultatChenar } from '../../src/model/chenar.ts';
 import { arie, judecaChenarul, poligon, type ConturHartie, type FormaJson } from '../oracles/chenar.ts';
 
 const MOTIV = [conturDreptunghi(200, 30, 10, 5)];
@@ -295,6 +295,71 @@ test('fără motiv de colț, la „centru”, cu decalajul 1: banda între −1,
   const arieB = 107 * 67 - 97 * 57;
   const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, semn: 1, vmin: -1.5, vmax: 3.5, arieBanda: arieB, tol: 0.02, pas: 0.7, marja: 0.05 });
   assert.deepEqual(rau, []);
+});
+
+test('fără motiv de colț, înăuntru, cu decalajul 3 și motivul îngust: laturile se scurtează la bisectoare (niciun motiv tăiat de tot), banda între 3 și 8 plină', () => {
+  const ingust = [conturDreptunghi(200, 30, 1, 5)];
+  for (const n of [4, 6]) {
+    const C = poligonRegulat(n, 70);
+    const r = bun(chenar(C, ingust, null, opt({ parte: 'inauntru', decalaj: 3 })));
+    const v = C.varfuri.map((x) => x.p);
+    const arieB = arieBandaConvex(v, 8, -1) - arieBandaConvex(v, 3, -1);
+    const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'convex', varfuri: v }, semn: -1, vmin: 3, vmax: 8, arieBanda: arieB, tol: 0.02, pas: 0.5, marja: 0.05 });
+    assert.deepEqual(rau, [], `${n} laturi`);
+    const t = Math.tan(Math.PI / n);
+    for (const x of r.numere) assert.ok(Math.abs(x.lungime - (2 * 70 * Math.sin(Math.PI / n) - 2 * 3 * t)) < 1e-6, `lungimea ${x.lungime}`);
+  }
+});
+
+test('fără motiv de colț, pe o cale deschisă cu o cotitură spre stânga, la „centru”: prelungită și pe partea de sub contur, aria L · h (teșitura din afară cât tăietura dinăuntru)', () => {
+  const cale: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: LINIE }, { p: { x: 100, y: 0 }, s: LINIE }, { p: { x: 100, y: 60 }, s: LINIE }] };
+  const r = bun(chenar(cale, MOTIV, null, opt({ parte: 'centru' })));
+  let a = 0;
+  for (const fs of toate(r)) for (const f of fs) if (f.inchis) a += Math.abs(arie(poligon(f, 64)));
+  assert.ok(Math.abs(a - 160 * 5) < 1e-6, `aria ${a}`);
+});
+
+test('pe semicerc (un diametru și un arc), în afară, fără motiv de colț: curbele motivelor se rup exact unde arcul trece în prelungirea dreaptă', () => {
+  const D: Contur = { inchis: true, varfuri: [{ p: { x: -50, y: 0 }, s: LINIE }, { p: { x: 50, y: 0 }, s: { tip: 'A', bulge: 1 } }] };
+  const r = bun(chenar(D, MOTIV, null, opt({ parte: 'afara' })));
+  for (const q of [{ x: 55, y: 0 }, { x: -55, y: 0 }]) {
+    let gasit = false;
+    for (const fs of toate(r)) for (const f of fs) for (const { p } of f.varfuri) if (Math.hypot(p.x - q.x, p.y - q.y) < 1e-7) gasit = true;
+    assert.ok(gasit, `niciun vârf în (${q.x}, ${q.y})`);
+  }
+});
+
+const forma = (inchis: boolean, pts: readonly { x: number; y: number }[]): FormaIesita => ({ inchis, varfuri: pts.map((p) => ({ p, s: { tip: 'L' } })) });
+
+test('tăierea pe dreaptă a unui pieptene (∪) prin ambii dinți: o singură formă, cu crestătura păstrată, aria 32 pe hârtie', () => {
+  const u = forma(true, [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 6 }, { x: 7, y: 6 }, { x: 7, y: 2 }, { x: 3, y: 2 }, { x: 3, y: 6 }, { x: 0, y: 6 }]);
+  const t = taieForme([u], { V: { x: 0, y: 4 }, m: { x: 1, y: 0 }, semn: -1, raza: 0 });
+  assert.ok(t);
+  assert.equal(t.length, 1);
+  assert.ok(Math.abs(Math.abs(arie(poligon(t[0] as unknown as FormaJson, 4))) - 32) < 1e-9);
+  for (const { p } of (t[0] as FormaIesita).varfuri) assert.ok(p.y <= 4 + 1e-12);
+});
+
+test('tăierea unui disc din patru cubice prin centru: jumătatea, cu aria π·r²/2 a cubicelor (±0,03 %), o singură formă închisă pe diametru', () => {
+  const k = 0.5522847498 * 10;
+  const P = [{ x: 10, y: 0 }, { x: 0, y: 10 }, { x: -10, y: 0 }, { x: 0, y: -10 }];
+  const c = [[{ x: 10, y: k }, { x: k, y: 10 }], [{ x: -k, y: 10 }, { x: -10, y: k }], [{ x: -10, y: -k }, { x: -k, y: -10 }], [{ x: k, y: -10 }, { x: 10, y: -k }]];
+  const disc: FormaIesita = { inchis: true, varfuri: P.map((p, i) => ({ p, s: { tip: 'C', c1: c[i]![0]!, c2: c[i]![1]! } })) };
+  const t = taieForme([disc], { V: { x: 0, y: 0 }, m: { x: 1, y: 1 }, semn: 1, raza: 0 });
+  assert.ok(t);
+  assert.equal(t.length, 1);
+  const a = Math.abs(arie(poligon(t[0] as unknown as FormaJson, 256)));
+  assert.ok(Math.abs(a - (Math.PI * 100) / 2) < 3e-4 * Math.PI * 50, `aria ${a}`);
+});
+
+test('o linie deschisă care stă chiar pe dreaptă se păstrează; una care o trece se taie în punctul de trecere', () => {
+  const pe = taieForme([forma(false, [{ x: 1, y: 4 }, { x: 5, y: 4 }])], { V: { x: 0, y: 4 }, m: { x: 1, y: 0 }, semn: -1, raza: 0 });
+  assert.equal(pe?.length, 1);
+  const trece = taieForme([forma(false, [{ x: 1, y: 0 }, { x: 1, y: 8 }])], { V: { x: 0, y: 4 }, m: { x: 1, y: 0 }, semn: -1, raza: 0 });
+  assert.equal(trece?.length, 1);
+  const q = (trece![0] as FormaIesita).varfuri.map((v) => v.p);
+  assert.deepEqual(q.map((p) => p.x), [1, 1]);
+  assert.ok(Math.abs((q[1] as { y: number }).y - 4) < 1e-9);
 });
 
 test('fără motiv de colț, un motiv îngust (1 mm) pe hexagon și pe dreptunghi, în afară și înăuntru: se taie toate motivele atinse de bisectoare, iar cele rămase complet dincolo pleacă; banda rămâne plină', () => {
