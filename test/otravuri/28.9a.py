@@ -40,7 +40,8 @@ o('E01', MM, "    localStorage.setItem(CHEIE_MASINA, textMasina(nou));", "    vo
   'nimic nu ajunge în browser: alegerile se pierd la reîncărcare')
 o('E02', EC, "      onSupracursa={(text: string) => { setSupracursa(text); schimbaMasinaMea({ supracursa: text }); }}",
   "      onSupracursa={(text: string) => { setSupracursa(text); }}", 'e2e', 'supracursa nu se ține')
-o('E03', EC, "      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: a }); }}", "      onAer={(a: SetariAer) => { setAer(a); }}", 'e2e',
+o('E03', EC, "      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: cuCampurileSchimbate(masinaMea().aer, aer, a) }); }}",
+  "      onAer={(a: SetariAer) => { setAer(a); }}", 'e2e',
   'Z-ul sigur și parcarea nu se țin')
 o('E04', EC, "    const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;", "    const cuSetari = c;", 'e2e',
   '`$$`-ul lipit nu mai ajunge în cererea exportului')
