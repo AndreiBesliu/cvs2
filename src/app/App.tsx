@@ -516,20 +516,25 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [desen, setDesen] = useState<GestDesen | null>(null);
   const [setDesenStabil] = useState(() => (f: GestDesen | null) => { setDesen(() => f); });
   // Refuzul unei acțiuni pornite de la tastatură sau din paletă, dat modulului editării: el îl spune lângă butoanele
-  // acțiunii, ca la clic (Ctrl+G, Ctrl+Shift+G). Fără modul, refuzul rămâne tăcut.
-  const refuzEditare = useRef<((id: string, motiv: CheieSimpla) => void) | null>(null);
-  // Un refuz cerut înaintea modulului editării (lista e a carcasei, deci un rând ales și Ctrl+X pot veni înaintea lui) se
-  // ține aici și se spune la montare, nu se pierde (felia 28.2↑-20). Doar ultimul: unul mai nou îl înlocuiește.
-  const refuzAsteptat = useRef<{ readonly id: string; readonly motiv: CheieSimpla } | null>(null);
-  const [setRefuzEditare] = useState(() => (f: ((id: string, motiv: CheieSimpla) => void) | null) => {
+  // acțiunii, ca la clic (Ctrl+G, Ctrl+Shift+G), și întoarce dacă l-a spus (un refuz al unei acțiuni pe care n-o arată, nu).
+  const refuzEditare = useRef<((id: string, motiv: CheieSimpla) => boolean) | null>(null);
+  // Refuzurile cerute înaintea modulului editării (lista e a carcasei, deci un rând ales și Ctrl+X pot veni înaintea lui) se
+  // țin aici și se spun la montare, nu se pierd (felia 28.2↑-20): de la cel mai nou, primul pe care modulul îl arată, deci
+  // un refuz nearătat nu-l acoperă pe unul care s-ar vedea. Se golesc la altă selecție și la o acțiune reușită (28.2↑-23):
+  // un refuz vechi nu mai apare la montare.
+  const refuzuriAsteptate = useRef<{ readonly id: string; readonly motiv: CheieSimpla }[]>([]);
+  const [setRefuzEditare] = useState(() => (f: ((id: string, motiv: CheieSimpla) => boolean) | null) => {
     refuzEditare.current = f;
-    const r = refuzAsteptat.current;
-    if (f && r) { refuzAsteptat.current = null; f(r.id, r.motiv); }
+    if (!f) return;
+    const r = refuzuriAsteptate.current;
+    refuzuriAsteptate.current = [];
+    for (let i = r.length - 1; i >= 0; i--) if (f(r[i]!.id, r[i]!.motiv)) break;
   });
   const spuneRefuzul = (id: string, motiv: CheieSimpla): void => {
     if (refuzEditare.current) refuzEditare.current(id, motiv);
-    else refuzAsteptat.current = { id, motiv };
+    else refuzuriAsteptate.current = [...refuzuriAsteptate.current.slice(-15), { id, motiv }];
   };
+  useEffect(() => { refuzuriAsteptate.current = []; }, [selectie]);
   // Legarea căilor (ADR 0182): pornită de modulul editării (calculul e al workerului); tasta și paleta o cer prin context.
   const legareEditare = useRef<(() => void) | null>(null);
   const [setLegareEditare] = useState(() => (f: (() => void) | null) => { legareEditare.current = f; });
@@ -1304,8 +1309,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     else {
       const r = ruleazaDocument(id, context());
       if (!r.ok) spuneRefuzul(id, r.motiv);
+      else refuzuriAsteptate.current = [];
       return r.ok;
     }
+    refuzuriAsteptate.current = [];
     return true;
   };
 

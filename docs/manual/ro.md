@@ -50,8 +50,8 @@ pune la loc ce era când ai deschis fereastra.
 - **Atelier**: butoane mari, pentru tabletă și lângă mașină;
 - **Pas cu pas**: te duce de la desen la mașină, pas cu pas.
 
-Deocamdată se pot alege Insule și [Atelierul](#atelier); [Clasicul](#clasic) și Pas cu pas apar în fereastră cu „în curând”
-și vin pe rând.
+Deocamdată se pot alege Insule, [Clasicul](#clasic) și [Atelierul](#atelier); Pas cu pas apare în fereastră cu „în curând”
+și vine mai târziu.
 
 **Tema** e aceeași cu a butonului „Tema” din bară: după sistem, luminoasă sau întunecată. **Butoane mari** face butoanele
 mai înalte (48 px; 56 pe un ecran tactil), cu orice aranjament: se nimeresc mai ușor pe tabletă sau cu mănuși.
@@ -91,8 +91,8 @@ paletă și în Insule.
 %% capitol: clasic
 
 **Clasicul** e aranjamentul pentru cine vine din programele de birou sau din alte programe CAD: comenzile stau în meniuri,
-iar starea vederii, într-o bară jos. Se va alege din fereastra **Aspectul** (meniul **Cont**, rândul **Aspectul…**) odată cu
-docurile cu file; până atunci apare acolo cu „în curând”. Pe un ecran îngust (telefonul), arată ca Insulele.
+iar starea vederii, într-o bară jos. Se alege din fereastra **Aspectul** (meniul **Cont**, rândul **Aspectul…**); docurile
+cu file vin mai târziu. Pe un ecran îngust (telefonul), arată ca Insulele.
 
 - **Bara de meniuri**, sub meniul de sus: **Fișier**, **Editare**, **Vectori**, **Trasee**, **Mașina**, **Extensii**,
   **Ajutor**. Fiecare rând e o comandă a aplicației, cu tasta ei alături; un rând care nu se poate folosi acum e stins,

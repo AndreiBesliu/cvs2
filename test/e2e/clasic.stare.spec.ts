@@ -1,6 +1,5 @@
 /**
- * Clasicul, felia 28.2↑-4 (ADR 0254 §2): bara de stare. Aspectul nu-l oferă încă (28.2↑-21: oferta așteaptă docurile cu
- * file), deci aici vine din stocare; bara de stare are Lipire, Grilă (și Ghidaje, cât foaia are ghidaje) cu numele,
+ * Clasicul, felia 28.2↑-4 (ADR 0254 §2): bara de stare. Aspectul îl oferă („Oferă-l acum”, 20.12; 28.2↑-23); bara de stare are Lipire, Grilă (și Ghidaje, cât foaia are ghidaje) cu numele,
  * pasul grilei, cursorul și zoomul ca listă, la înălțimea ei din schelet; bara de jos păstrează starea aplicației.
  */
 import { test, expect, type Page } from '@playwright/test';
@@ -18,22 +17,44 @@ async function cuClasic(page: Page, lat = false, limba: 'ro' | 'en' = 'ro'): Pro
   }, [CHEIE, limba, lat] as const);
 }
 
-test('Aspectul arată Clasicul „în curând”; ales din stocare, Lipire și Grilă trec din bara de sus în bara de stare', async ({ page }) => {
+test('Clasicul se alege din Aspectul („Oferă-l acum”, 28.2↑-23), rămâne după reîncărcare, iar Lipire și Grilă trec din bara de sus în bara de stare', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   const meniu = await deschideMeniulContului(page);
   await meniu.locator('[data-meniu-cont="aspect"]').click();
   const f = page.getByRole('dialog', { name: 'Aspectul interfeței' });
-  await expect(f.getByRole('radio', { name: 'Clasic în curând' })).toBeDisabled();
-  await page.keyboard.press('Escape');
-  await expect(f).toHaveCount(0);
-  await cuClasic(page);
-  await page.reload();
+  // Alegerea se aplică după ce sosește bucata Clasicului: întâi clicul, apoi radio-ul ales.
+  await f.getByRole('radio', { name: 'Clasic', exact: true }).click();
+  await expect(f.getByRole('radio', { name: 'Clasic', exact: true })).toBeChecked();
+  // Se aplică pe loc: bara de meniuri și bara de stare apar, Lipire stă în bara de stare, nu lângă uneltele de desen.
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
   const stare = page.locator('[data-loc="stare"]');
   await expect(stare.locator('[data-editare="lipire"]')).toBeVisible();
   await expect(page.locator('.insula.bara [data-editare="lipire"]')).toHaveCount(0);
+  await f.getByRole('button', { name: 'Păstrează' }).click();
+  await expect(f).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
+  await expect(stare.locator('[data-editare="lipire"]')).toBeVisible();
+  expect(await page.evaluate((k) => localStorage.getItem(k), CHEIE)).toContain('"clasic"');
+});
+
+test('pe telefon, Clasicul ales din Aspectul e varianta de telefon: Lipire și Grilă la vedere, fără bara de stare (28.2↑-23)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
+  const meniu = await deschideMeniulContului(page);
+  await meniu.locator('[data-meniu-cont="aspect"]').click();
+  const f = page.getByRole('dialog', { name: 'Aspectul interfeței' });
+  await f.getByRole('radio', { name: 'Clasic', exact: true }).click();
+  await expect(f.getByRole('radio', { name: 'Clasic', exact: true })).toBeChecked();
+  await f.getByRole('button', { name: 'Păstrează' }).click();
+  await expect(f).toHaveCount(0);
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
+  await expect(page.locator('[data-editare="lipire"]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-editare="grila"]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-loc="stare"]:visible, [data-loc="meniuri"]:visible')).toHaveCount(0);
 });
 
 test('bara de stare: comutatoarele cu numele, pasul grilei, cursorul și zoomul ca listă, la înălțimea ei; jos rămâne starea', async ({ page }) => {
