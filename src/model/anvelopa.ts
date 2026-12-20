@@ -64,6 +64,15 @@ export function citesteGhid(c: Contur): Ghid | null {
   let seg: Seg[] = Array.from({ length: m }, (_, i) => segment(c, i));
   const a = (seg[0] as Seg).a, z = (seg[m - 1] as Seg).b;
   if (z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y)) seg = seg.reverse().map(inversSeg);
+  return ghidDinSegmente(seg);
+}
+
+/**
+ * Ghidul din segmente date, în sensul lor (fără întoarcere); null dacă n-are lungime. Comun chenarului (ADR 0187), care își
+ * parcurge laturile în sensul conturului.
+ */
+export function ghidDinSegmente(seg: readonly Seg[]): Ghid | null {
+  if (seg.length === 0) return null;
   const par: number[] = [0], lung: number[] = [0];
   // Media lui y pe lungime: trapezele tabelului (exacte pe o linie, ca tabelul pe arce și cubice).
   let prev = (seg[0] as Seg).a, L = 0, sy = 0;
@@ -96,6 +105,24 @@ function parLaLungime(G: Ghid, s: number): number {
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if ((L[m] as number) <= s) lo = m; else hi = m; }
   const s0 = L[lo] as number, s1 = L[hi] as number, g0 = G.par[lo] as number, g1 = G.par[hi] as number;
   return s1 > s0 ? g0 + ((g1 - g0) * (s - s0)) / (s1 - s0) : g0;
+}
+
+/**
+ * Punctul ghidului la lungimea `s` de la început, tangenta unitară și curbura cu semn (pozitivă când ghidul se rotește spre
+ * stânga), pe segmentul lui exact. Comun chenarului (ADR 0187).
+ */
+export function laLungime(G: Ghid, s: number): { readonly p: P; readonly t: P; readonly kappa: number } {
+  const { s: g, t } = pePar(G, parLaLungime(G, s));
+  const p = punctPe(g, t), d = derivataPe(g, t), dd = derivata2Pe(g, t), l = Math.hypot(d.x, d.y);
+  if (!(l > 1e-15)) return { p, t: { x: 1, y: 0 }, kappa: 0 };
+  return { p, t: { x: d.x / l, y: d.y / l }, kappa: (d.x * dd.y - d.y * dd.x) / (l * l * l) };
+}
+
+/** Lungimile (de la început) ale îmbinărilor dintre segmentele ghidului: acolo curbura se poate rupe. */
+export function lungimiImbinari(G: Ghid): number[] {
+  const rez: number[] = [];
+  for (let k = 1; k < G.seg.length; k++) rez.push(G.lung[G.par.indexOf(k)] as number);
+  return rez;
 }
 
 /** Punctul și derivata după u a unui ghid parcurs într-un fel; null dacă u nu se poate citi (pe X: în afara ghidului). */

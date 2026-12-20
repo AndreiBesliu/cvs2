@@ -39,8 +39,9 @@ vectorial”: un motiv de latură repetat de-a lungul unui contur, un motiv de c
    suprapuneri. Ies linii și cubice Hermite sub toleranța aleasă (implicit 0,01 mm), ca anvelopa. La alegere (răspunsul 1c),
    „rigid”: motivul doar se rotește după tangenta din mijlocul lui (și se întinde pe lungime, la umplere), ca la copierea pe
    curbă.
-4. **Colțurile:** motivul de colț se pune în fiecare colț, rotit după bisectoarea colțului, nedeformat; laturile pornesc
-   de la marginea lui. Fără motiv de colț, laturile se întâlnesc în colț (fiecare motiv de capăt tăiat pe bisectoare).
+4. **Colțurile:** motivul de colț se pune în fiecare colț, nedeformat; e desenat pentru un colț drept, deci la 90° stă ca
+   latura de dinainte (susul pe normala ei), iar la alt unghi φ se rotește cu (φ ∓ 90°) / 2, cu diagonala pe bisectoare;
+   laturile pornesc de la marginea lui. Fără motiv de colț, laturile se întâlnesc în colț (fiecare motiv de capăt tăiat pe bisectoare).
 5. **Partea:** chenarul stă pe contur, înăuntru sau în afară (baza motivului pe contur, înălțimea spre partea aleasă); un
    decalaj (mm) îl depărtează de contur.
 6. **Rezultatul:** o piesă nouă, grupată (motivele unei laturi, ca forme ale ei), într-un pas de anulare; motivele și
@@ -70,3 +71,21 @@ vectorial”: un motiv de latură repetat de-a lungul unui contur, un motiv de c
 - **Chenarul ca relief:** ArtCAM îl are și pe relief; aici chenarul e vectorial, iar relieful îl poate face apoi din vectori
   (linia reliefului, „Strat din formă”).
 - **Chenarul ținut viu, refăcut la mutarea conturului:** ar cere legătura în document (schemă nouă), ca anvelopa „vie”.
+
+## Implementarea (10.8↑a-1, partea pură)
+
+`src/model/chenar.ts` (`chenar(contur, motiv, colt, optiuni)`), pur, fără interfață încă (10.8↑b). Conturul se parcurge cu
+partea aleasă în stânga (închis: înăuntru în sens trigonometric, în afară invers; deschis: în afară, întors), deci motivul nu
+iese oglindit; laturile sunt bucățile dintre colțuri (tangenta rotită cu peste `unghiColt`, implicit 30°), citite cu
+parcurgerea anvelopei (`ghidDinSegmente`, `laLungime`, `lungimiImbinari`, scoase în `anvelopa.ts`, fără nicio schimbare a
+anvelopei). Fiecare motiv trece prin `anvelopaContur` cu harta lui: îndoit, P = C(u) + v · n(u), ∂P/∂x = s · (1 − v · κ) · T;
+rigid și colțurile, prin hărți afine. **Abatere de la propunere:** motivul de colț nu stă rotit pe bisectoare (s-ar face romb
+la un colț drept și ar intra peste laturi), ci ca latura de dinainte, rotit cu (φ ∓ 90°) / 2 (§4, la zi). Lungimea unei
+laturi vine din tabelul des al conturului (coarde), deci factorul pe lungime e al hârtiei la 1e-5; capetele laturii sunt
+exacte. Fără motiv de colț, laturile se întâlnesc în colț netăiate (în afară, colțul rămâne gol; înăuntru, capetele se
+suprapun): tăierea pe bisectoare e 10.8↑a-2.
+
+Oracolul independent: `test/oracles/chenar.ts` (fără importuri din `src/`), pe un cerc, un dreptunghi (în afară, cu colțurile
+drepte) și un dreptunghi rotunjit, cu motivul un dreptunghi plin: banda (fiecare punct la distanța cuvenită de contur), aria
+(suma motivelor = aria benzii, pe hârtie) și acoperirea pe o rețea de puncte (fiecare punct al benzii în exact un motiv).
+Probele: `test/unit/chenar.test.ts` (15). Otrăvurile `10.8a-1`.

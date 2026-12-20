@@ -673,6 +673,10 @@
       "ro": "Rolul de tăiere din panoul de proprietăți și traseul la zi",
       "en": "The cutting role in the properties panel and the up-to-date toolpath"
     },
+    "131928b79f52e978": {
+      "ro": "Chenarul vectorial, partea pură",
+      "en": "The vector border, the pure part"
+    },
     "13238c023cb54b0e": {
       "ro": "3.6j–3.6r pe imprimantă (proba că fișierul feliat în cvs2 se imprimă cum trebuie)",
       "en": "3.6j–3.6r on the printer (the test that a file sliced in cvs2 prints correctly)"
@@ -812,6 +816,10 @@
     "173a1e7878a91b44": {
       "ro": "Piesele Easy 3Draw în foaie și „Din Easy 3Draw” la imprimantă",
       "en": "Easy 3Draw parts in the sheet and “From Easy 3Draw” at the printer"
+    },
+    "17765880bba15747": {
+      "ro": "**Chenarul vectorial, partea pură** (ADR 0187, acceptat pe 20.12 la „continua cu felia următoare a liniei”, owner-ul, în sesiunea liniei: „Chenarul vectorial (Recommended)”, „Amândouă, la alegere”, „toate optiunile la dispozitia omului”, „Motiv de colț sau bisectoare”, „Piesă grupată, în Copiere”). Un motiv de latură repetat de-a lungul unui contur, umplut exact pe fiecare latură dintre colțuri: îndoit pe normală (sau rigid, rotit), cu numărul întins, cu lățimea păstrată sau ales de om, înăuntru, în afară sau pe contur, cu decalajul, cu motivul de colț; refuzurile cu motiv (pliul pe o curbă strânsă, întinderea peste ±50 %, colțurile fără loc). Fără interfață încă (10.8↑b). Oracolul independent `test/oracles/chenar.ts` (banda, aria, acoperirea pe rețea), probele întâi. Documentul, programul și mărimea neschimbate.",
+      "en": "**The vector border, the pure part** (ADR 0187, accepted on 20.12 at “continua cu felia următoare a liniei”, the owner, in the line's session: “Chenarul vectorial (Recommended)”, “Amândouă, la alegere”, “toate optiunile la dispozitia omului”, “Motiv de colț sau bisectoare”, “Piesă grupată, în Copiere”). A side motif repeated along a contour, filled exactly on each side between corners: bent along the normal (or rigid, rotated), with the count stretched, with the width kept or chosen by the person, inside, outside or on the contour, with the offset, with the corner motif; the refusals with a reason (the fold on a tight curve, stretching beyond ±50 %, corners with no room). No interface yet (10.8↑b). The independent oracle `test/oracles/chenar.ts` (the band, the area, the coverage on a grid), tests first. The document, the program and the size unchanged."
     },
     "177e163eb20639aa": {
       "ro": "Migrările pure vN → vN+1, cu corpus de aur (de acum există date pe live).",
@@ -6816,6 +6824,10 @@
     "cabffaf32531f516": {
       "ro": "Alegerile ferestrei exportului ca cartonașe cu poze",
       "en": "Export window choices as picture cards"
+    },
+    "cad869d1ea21f0ac": {
+      "ro": "Chenarul vectorial",
+      "en": "The vector border"
     },
     "cae512512b51a220": {
       "ro": "3.Ce (punctele de prindere, ADR 0284)",
