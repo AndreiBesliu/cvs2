@@ -11,7 +11,7 @@ ADR 0185 (anvelopa pe normală: harta P = J(u) + v · h · n(u), cu derivatele e
 obișnuită, sub o toleranță).
 **Se face:** felia 10.8↑a-1 (partea pură: laturile, cele trei feluri ale numărului, îndoit sau rigid, motivul de colț, partea,
 refuzurile, cu oracolul), 10.8↑a-2 (reparațiile recenziei lui a-1), 10.8↑a-3 (laturile tăiate pe bisectoare, fără motiv de
-colț), 10.8↑b (felul „Chenar” în secțiunea Copiere, cu previzualizarea).
+colț), 10.8↑a-4 (reparațiile recenziei lui a-2: vârful dublat), 10.8↑b (felul „Chenar” în secțiunea Copiere, cu previzualizarea).
 **Nu se face aici:** guilloche și umbra vectorială din relief (aceeași linie din prag, felii separate, la cererea owner-ului).
 **Documentul:** neschimbat (chenarul iese ca forme obișnuite). **Programul:** neschimbat (doar geometria desenului, la
 clicul omului). **Pornirea:** +0 kB (codul stă în workerul CAM și într-o bucată adusă la cerere).
@@ -110,7 +110,7 @@ Recenzia independentă (50658796504) a găsit două lucruri importante și o pro
 4. **La „centru”**, conturul închis se parcurge ca în afară, deci decalajul pozitiv depărtează motivul spre exterior, oricum ar
    fi fost desenat conturul (pe o cale deschisă, spre stânga ei).
 
-Otrăvurile `10.8a-2`.
+Otrăvurile `10.8a-2`: 8 / 8 (P05 e prinsă de proba din 10.8↑a-4, cu cubica de la capătul căii).
 
 ## Implementarea (10.8↑a-3, laturile tăiate pe bisectoare)
 
@@ -137,3 +137,23 @@ Oracolul are acum și poligonul convex (distanța = cea mai mare distanță cu s
 probele judecă acoperirea exactă, fără goluri și fără suprapuneri, pe dreptunghi, triunghi și hexagon, în afară și înăuntru,
 cu motivul îngust și cu decalaj. Otrăvurile `10.8a-3` (13 / 13; „motivele tăiate de tot” ar fi echivalentă, deci nu e în
 listă); M13 din `10.8a-1` a primit ancora nouă și e prinsă din nou.
+
+## Implementarea (10.8↑a-4, recenzia lui 10.8↑a-2)
+
+Recenzia independentă a lui 10.8↑a-2 (50670364334) a găsit încă două lucruri importante, făcute aici, cu probele întâi (a
+cerut tăierea pe bisectoare ca a-4; ea era deja gata ca a-3, deci reparațiile sunt a-4):
+
+1. **Un vârf pus de două ori ascundea colțul.** Segmentul fără lungime n-are tangentă, deci cotitura citită peste el era 0:
+   colțul nu se găsea, iar refuzul `varf` nu-l prindea nici el; dreptunghiul cu un vârf dublat ieșea `ok`, cu un gol de până
+   la 10 mm. Acum segmentele fără lungime (sub 1e-9 mm; la o cubică, și cu mânerele în același punct) se scot înaintea
+   oricărui calcul, deci colțurile se găsesc ca pe conturul curat; un contur doar din ele e refuzat (`contur`). O buclă
+   dintr-o singură cubică, cu capetele în același punct, are lungime și rămâne.
+2. **Proba tangentei din limită** (10.8↑a-2): o cale care pornește cu o cubică cu mânerul retras în capăt, cu motivul îndoit;
+   normala din capăt e (1, 0), banda rămâne [0, 5] × [−100, 0], cu aria 500. Pe codul de dinainte de a-2, normala ieșea (0, 1).
+3. **Intrările ciudate ale unei căi, pe proprietăți, din sămânță:** 24 de poligoane convexe pe cercul R = 80 (cotiturile între
+   40° și 150°), cu vârfuri dublate și laturi drepte scrise ca cubice degenerate (mânerul retras în capăt, pe latură, sau
+   amândouă retrase), în afară și înăuntru, îndoit și rigid; fiecare chenar e judecat de oracolul independent ca al
+   poligonului curat (banda, aria pe hârtie, acoperirea fără goluri și fără suprapuneri). Arcele de rază mică și contururile cu
+   un singur segment au probele lor (refuzul `pliu` pe R0,05, cercul ca o latură fără colțuri, calea dreaptă, bucla).
+
+Otrăvurile `10.8a-4`: 3 / 3. Din nou, pe codul de acum: `10.8a-1` 15 / 15, `10.8a-2` 8 / 8, `10.8a-3` 13 / 13.
