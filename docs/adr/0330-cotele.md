@@ -1086,3 +1086,26 @@ Cote se rupe și el în lățimea extensiei (fără asta, ⚙ ieșea peste panou
 (felurile în secțiunea butonului, primul lipit de el, toate în extensie, peste nimic: niciun buton, nicio pânză, niciun
 panou; la 1280 px, cu fontul lat, în română, engleză și în Atelier), căzută pe aplicația dinainte; otrăvurile:
 `test/otravuri/10.4q.py`.
+
+## Setările și ochiul cotelor cu mai multe file deschise (10.4↑g-2)
+
+20.12, pornită de owner („Pornește repararea cotelor cu mai multe file”), în sesiunea liniei exportului, pe ramura ei: aceeași
+scăpare ca a „Mașinii mele” (ADR 0295, felia 28.9↑e), găsită acolo. Setările cotelor (`cncvs2.cote`) se citeau din browser o
+singură dată pe filă și se țineau în memorie; cu două file deschise, o schimbare făcută într-una nu ajungea în cealaltă, iar
+schimbarea următoare făcută în cealaltă scria întregi setările ei vechi peste cele noi: în browser și, cu contul legat (10.4↑g),
+în cont, unde trecerea le lua drept o schimbare a omului. La fel ochiul cotelor unei foi (`cncvs2.cote-ascunse`, 10.4↑a-4 și
+10.4↑i): fila veche arăta ochiul de dinainte și, apăsat, scria lista ei veche de foi ascunse.
+
+- **Reparația:** amândouă depozitele ascultă evenimentul `storage` al browserului, de la prima citire sau scriere: o schimbare
+  din altă filă e citită cu aceleași reguli (`citesteSetariCote`, `citesteAscunse`) și pusă pe loc aici, iar cine le arată
+  (fereastra Setări deschisă, cotele de pe pânză, lista) se redesenează. O ștergere a întregii stocări (`key: null`) dă
+  implicitele. Aceeași valoare nu redesenează nimic.
+- **Cu contul legat:** schimbarea venită din altă filă programează și aici o trecere (ca la Mașina mea); fila aceasta are atunci
+  aceleași setări ca cea care a scris, deci nu mai are nimic de scris, iar o schimbare la fel pe ambele părți nu e ciocnire.
+- **Nu intră:** pragul de zoom al cotelor (`cncvs2.cote.prag-zoom`, 10.4↑l) vine doar din cont, la fiecare citire, și nu se
+  scrie din aplicație; felul ales al uneltei Cote (`cncvs2.cote-fel`) e o singură valoare, fără îmbinare.
+- **Probele**, scrise întâi și căzute pe codul de dinainte: `setari.spec.ts` (două file cu Setări › Cotele deschise: unitatea
+  aleasă într-una se vede în cealaltă, o schimbare a celei de-a doua nu întoarce unitatea, iar prima își redesenează cota),
+  `cote.panou.spec.ts` (ochiul apăsat într-o filă se vede în cealaltă și se întoarce de acolo) și, pe emulatoare,
+  `setariCont.emulator.spec.ts` (două file ale aceluiași cont: în cont ajung amândouă schimbările, fără ciocnire). Otrăvurile:
+  `test/otravuri/10.4g2.py` și `10.4g2-emu.py`. Serverul, documentul proiectului și mărimea pornirii nu se schimbă.

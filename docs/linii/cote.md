@@ -173,6 +173,11 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   **10.4↑q:** felurile cotelor lângă butonul Cote, în extensie (cererea owner-ului din 09.12).
   **Urmează:** răspunsurile owner-ului la ADR 0331.
 
+- **20.12, 10.4↑g-2** (lucrată în sesiunea liniei exportului, pe `wip/28.8-export`, la „Pornește repararea cotelor cu mai multe
+  file” al owner-ului): setările cotelor (`cncvs2.cote`) și foile cu cotele ascunse (`cncvs2.cote-ascunse`) ascultă evenimentul
+  `storage`, ca „Mașina mea” (28.9↑e), deci o filă veche nu mai scrie setările ei peste cele noi, nici în cont. **Un depozit nou
+  al cotelor, ținut în browser și citit o dată pe filă, ascultă și el filele celelalte** (`dinAltaFila` din `setariCote.ts`).
+
 ## Deciziile owner-ului
 
 - **24.11:** 1a (pe foaie, fără schemă nouă: v28 rămâne liber), 2a (legată implicit), 3a (doar cu unealta Cote), 4a

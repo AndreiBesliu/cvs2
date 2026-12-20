@@ -192,3 +192,24 @@ test('cu „Toate foile pe pânză”, cotele foii vecine se văd estompate lân
   await page.getByTestId('dialog-setari').locator('[data-setare="comportament.vecine"]').selectOption('ascunse');
   await expect(vecine).toHaveCount(0);
 });
+
+test('două file ale aceluiași browser (felia 10.4↑g-2): ochiul cotelor unei foi, apăsat într-una, se vede în cealaltă și se poate întoarce de acolo', async ({ page, context }) => {
+  await cuCota(page);
+  await page.locator('[data-unealta="selectie"]').click();
+  // A doua filă, pe același proiect (doar de citit): vede foaia cu cota și ochiul deschis.
+  const b = await context.newPage();
+  await b.goto('/');
+  await expect(ochiFoaie(b)).toHaveAttribute('aria-pressed', 'true');
+  await page.bringToFront();
+  await ochiFoaie(page).click();
+  await expect(cote(page)).toHaveCount(0);
+  // Cealaltă filă vede ochiul închis, fără reîncărcare.
+  await b.bringToFront();
+  await expect(ochiFoaie(b)).toHaveAttribute('aria-pressed', 'false');
+  // Apăsat acolo, arată din nou cotele; prima filă le redesenează, iar în browser foaia nu mai e ascunsă.
+  await ochiFoaie(b).click();
+  await expect(ochiFoaie(b)).toHaveAttribute('aria-pressed', 'true');
+  expect(await b.evaluate(() => localStorage.getItem('cncvs2.cote-ascunse'))).toBe('[]');
+  await expect(cote(page)).toHaveCount(1);
+  await expect(ochiFoaie(page)).toHaveAttribute('aria-pressed', 'true');
+});

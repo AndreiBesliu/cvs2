@@ -5181,6 +5181,10 @@
       "ro": "Așezarea pe piesele vecine în verificarea din „Modelul”",
       "en": "Settling onto neighbouring pieces in the check of “The model”"
     },
+    "95a31c1c7209faf1": {
+      "ro": "**Setările și ochiul cotelor cu mai multe file deschise** (fără mașină; ADR 0330, „Setările și ochiul cotelor cu mai multe file deschise”; pornită de owner, „Pornește repararea cotelor cu mai multe file”, în sesiunea liniei exportului; aceeași scăpare ca a Mașinii mele, 28.9↑e). Depozitul setărilor cotelor și al foilor cu cotele ascunse ascultă evenimentul `storage`: o schimbare dintr-o filă se vede pe loc în celelalte (fereastra Setări deschisă, cotele de pe pânză, ochiul din listă), iar o schimbare făcută după aceea în altă filă nu mai scrie setările vechi peste cele noi, nici în browser, nici în cont. Probele întâi: două file cu Setări › Cotele, două file cu ochiul, două file cu contul (pe emulatoare). Pornirea neschimbată; serverul nu se schimbă.",
+      "en": "**The cote settings and the cotes eye with several tabs open** (no machine; ADR 0330, “The cote settings and the cotes eye with several tabs open”; started by the owner, “Start the fix for the cotes with several tabs”, in the export line session; the same slip as My machine, 28.9↑e). The store of the cote settings and of the sheets with hidden cotes listens to the `storage` event: a change in one tab shows at once in the others (the open Settings window, the cotes on the canvas, the eye in the list), and a change made afterwards in another tab no longer writes the old settings over the new ones, neither in the browser nor in the account. Tests first: two tabs with Settings › Cotes, two tabs with the eye, two tabs with the account (on the emulators). Startup unchanged; the server does not change."
+    },
     "95d0383425af0288": {
       "ro": "Măsura reliefului pe felie",
       "en": "Measuring the relief on a slice"
@@ -6588,6 +6592,10 @@
     "bdffd8ff08e09bbe": {
       "ro": "Documentul v0: schema valibot cu versiune și o singură ușă de încărcare, arborele variantei alese, jurnalul de comenzi, IndexedDB în tranzacție, registrul de acțiuni cu capabilitatea pe fiecare acțiune; plus lista de vectori, cu avertismentele cu roșu (`BRIEF.md` §16.3)",
       "en": "Document v0: versioned valibot schema with a single loading door, the tree of the chosen variant, the command journal, IndexedDB in a transaction, the action registry with a capability on every action; plus the vector list, with warnings in red (`BRIEF.md` §16.3)"
+    },
+    "be1fb2d7579bd651": {
+      "ro": "Setările și ochiul cotelor cu mai multe file deschise",
+      "en": "The cote settings and the cotes eye with several tabs open"
     },
     "be424f561f708b57": {
       "ro": "3.Tp↑a (căutarea)",
