@@ -373,6 +373,33 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-23)
+
+**Răspunsul owner-ului** la întrebarea din 28.2↑-21 (20.12, ~16:45, în sesiunea principală): „Oferă-l acum”. Clasicul se
+oferă în Aspectul cu bara de meniuri și bara de stare, fără să aștepte docurile cu file (28.2↑-14): `ARANJAMENTE_OFERITE`
+sunt toate cele din build, iar manualul (ro, en) nu mai spune „în curând”. Pe telefon, Aspectul îl oferă tot, iar alegerea
+duce la varianta de telefon din 28.2↑-21 (Insulele, cu Lipire și Grilă la vedere, fără bara de stare): proba o cere.
+
+Cu oferta, mărunțișurile recenziilor lui 28.2↑-21 (50650445816) și 28.2↑-20 (50650443593):
+
+1. **Focusul din Aspectul** mergea pe radio-ul aranjamentului ales; unul oprit („în curând”) nu primește focusul, care
+   cădea pe pagină. Acum, la un aranjament ales oprit, focusul merge pe primul care se poate alege (`tintaFocusAspect`, în
+   `src/app/aspectFocus.ts`), pentru „în curând”-urile de mai târziu.
+2. **Golul dintre 640 și 641 px** (de pildă 705 px la zoomul paginii de 110 %): carcasa citea telefonul cu
+   `(max-width: 40rem)`, iar CSS-ul Clasicului își arăta locurile cu `(min-width: 40.0625rem)`, deci între ele carcasa randa
+   Clasicul, iar CSS-ul îi ascundea locurile. Acum CSS-ul folosește `not (max-width: 40rem)` (construit ca `(width>40rem)`),
+   complementul exact; proba e structurală (interogarea din `clasic.css` e `not ` + `LATIME_TELEFON`), fiindcă o fereastră
+   Playwright are lățimea în pixeli întregi. Același `40.0625rem` mai stă în `stil.css`, la bara de sus; nu ține de Clasic și
+   a rămas.
+3. **Refuzurile ținute înaintea editării** (28.2↑-20): unul vechi putea apărea la montare (Ctrl+X refuzat pe rândul A, apoi
+   rândul B, înaintea modulului; sau Ctrl+X refuzat, apoi Ctrl+C reușit). Acum se golesc la schimbarea selecției și la o
+   acțiune reușită, iar la montare se spune, de la cel mai nou, primul pe care editarea îl arată (handlerul întoarce dacă l-a
+   spus): un refuz nearătat (Ctrl+Y) nu-l mai acoperă pe Ctrl+X. Comentariul „Fără modul, refuzul rămâne tăcut.” a plecat.
+4. **Documentele:** numărul otrăvurilor lui 28.2↑-20 în fișă; starea lui -21, -22 și -23 în nota liniei.
+
+Probele, scrise întâi și roșii pe codul de dinainte: ordinea rea a refuzurilor (trei, în `clipboard.spec.ts`), alegerea din
+Aspectul (pe ecran lat și pe telefon), oferta și focusul (unitare). Otrăvurile 28.2-23.
+
 ## Implementarea (28.2↑-22)
 
 Cursorul din bara de stare (Clasicul) și din bara de jos (Insulele) scria coordonatele cu punct și în română (`mm()` din
@@ -393,8 +420,8 @@ Recenzia lui 28.2↑-4 (50640164305), verificată de sesiunea principală în co
    o alege sub 40 rem (`matchMedia(LATIME_TELEFON)`, urmată la schimbare: `ascultaTelefon`, în `pornireTelefon.ts`), cum cer
    §7 și manualul. În pornire, felia adaugă 0,048 kB (o primă variantă, cu o funcție în `aranjament.ts`, adăuga 0,132).
 2. **Oferta Clasicului în Aspectul fără docurile cu file** se abătea de la răspunsul 5a al owner-ului, care leagă oferta de
-   „meniurile, docurile și bara de stare”. **Întrebare deschisă la owner:** Clasicul se oferă acum, cu bara de meniuri și bara
-   de stare, sau abia cu docurile cu file (28.2↑-14)? Până la răspuns, nu se oferă (`ARANJAMENTE_OFERITE` fără el; cine îl
+   „meniurile, docurile și bara de stare”. **Întrebare la owner (răspunsă în 28.2↑-23):** Clasicul se oferă acum, cu bara de meniuri
+   și bara de stare, sau abia cu docurile cu file (28.2↑-14)? Până la răspuns, nu se oferă (`ARANJAMENTE_OFERITE` fără el; cine îl
    are ținut îl primește), iar manualul spune „în curând”. Oferit, e o schimbare de un rând, plus probele și manualul.
 3. **Mărunțișuri:** lista zoomului arată, între trepte, zoomul de acum ca prim rând, cu o zecimală când rotunjit ar da o
    treaptă (la 99,6 %, „100 %” părea ales și nu se putea alege); proba stării verifică acum cursorul și încape la 1024 px și

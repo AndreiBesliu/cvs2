@@ -23130,6 +23130,20 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-20 — Felia 28.2↑-23: Clasicul oferit în Aspectul; mărunțișurile recenziilor lui -20 și -21 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală: „owner-ul a răspuns (20.12, ~16:45), în sesiunea principală: „Oferă-l acum”. Clasicul
+intră în Aspect acum, cu meniurile și bara de stare, fără să aștepte panourile cu file (28.2↑-14). […]” și cele două liste de
+mărunțișuri ale recenziilor lui -21 (50650445816) și -20 (50650443593). (Mesajele au ajuns după ce coordonatele luaseră
+28.2↑-22, deci oferta e 28.2↑-23.)
+
+**Started:** 20.12, 18:55.
+
+**Completed:** 20.12. Aspectul oferă Clasicul (și pe telefon, cu varianta lui de telefon); focusul ferestrei pe un aranjament
+care se poate alege; `clasic.css` cu `not (max-width: 40rem)`; refuzurile ținute golite la altă selecție și la o acțiune
+reușită, cu cel mai nou arătat la montare; manualul, fișa, nota liniei. Probele, roșii pe codul de dinainte. Otrăvurile
+28.2-23, 7 / 7.
+
 ## 2026-12-20 — Felia 28.2↑-22: coordonatele cursorului în formatul limbii (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după unirea lui 28.2↑-4, -19b, -20 și -21: „Coordonatele cu punct din bara de stare (`mm()`
