@@ -22963,3 +22963,24 @@ acum”, înaintea pauzei).
   echivalente pentru verdict, fiindcă o limită mai mare decât cea adevărată nu schimbă nimic (doar timpul). Pe 16 000 de
   scene distincte, 55 de verdicte schimbate, toate spre „stă”; construcțiile gata, aceleași, în cam același timp.
   Easy 3Draw 18.83.0; aplicația, neschimbată.
+
+## 2026-12-20 — Linia exportului: 28.9↑e-2, reparațiile recenziei lui 28.9↑e (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia lui 28.9↑e (rularea 50620377542): „Fă-le ca 28.9↑e-2, peste `3d362131`”
+(fereastra exportului deschisă care întoarce în cont valori vechi; deschiderea Setărilor care nu mai citește contul; nota „și
+în cont” după capabilitatea `cloud`), în felia pornită de owner cu „Pornește Mașina mea în cont”.
+**Started:** 20.12, 13:05.
+
+- Fereastra exportului deschisă urmează „Mașina mea”: alegerile (în `DialogExport.tsx`), Z-ul sigur și parcarea, supracursa și
+  `$$`-ul (în `ExportConectat.tsx`); o schimbare venită din altă filă, din Setări sau din cont face vechi rezultatul de până
+  acum. Scrierile ei pleacă doar cu câmpul schimbat, peste valorile de acum (`cuCampurileSchimbate`, pură, în `masinaMea.ts`).
+- `preferinteSincronizare.ts`: aceeași legătură a doua oară pornește o trecere (Setările, unealta Cote), cum cer ADR 0295
+  (alegerea 2a) și 10.4↑g.
+- Nota „și în cont”, doar cu capabilitatea `cloud` (`permite`), nu după simplul drept al contului.
+- Probele întâi, roșii pe codul de dinainte: unitare (câmpurile schimbate), în browser (două file cu fereastra deschisă, în trei
+  pași; X-ul gol al parcării; nota după plan), pe emulatoare (B legat de mult, A schimbă originea, B deschide Setările).
+- ADR 0295 („Reparațiile recenziei”), manualul în ambele limbi, fișa etapei, registrul otrăvurilor, nota liniei.
+
+**Completed:** 20.12, 14:12; unitare 84 / 84 (cele legate), browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5
+(Mașina mea și setările în cont); otrăvurile 16 / 16 și, pe emulatoare, 1 / 1; E03 din `28.9a.py` mutată și prinsă din nou;
+pornirea 116,9 kB (neschimbată), totalul 1 216,7 / 1 400 kB (+0,1); serverul nu se schimbă; porțile în CI.

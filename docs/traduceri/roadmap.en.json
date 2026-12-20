@@ -1009,6 +1009,10 @@
       "ro": "Contractele atelierelor, aduse din etapa 4",
       "en": "The workshop contracts, brought forward from stage 4"
     },
+    "1cb3733c84ac712a": {
+      "ro": "Reparațiile recenziei lui 28.9↑e",
+      "en": "The fixes from the 28.9↑e review"
+    },
     "1cc39efadbb3873e": {
       "ro": "Sursele extensiilor fără tipuri, la fel pe orice Node",
       "en": "Extension sources without types, the same on every Node"
@@ -6552,6 +6556,10 @@
     "bf28b55254a3bac9": {
       "ro": "25.8↑b",
       "en": "25.8↑b"
+    },
+    "bf86824aa4d32cbe": {
+      "ro": "**Reparațiile recenziei lui 28.9↑e** (fără mașină; ADR 0295, „Reparațiile recenziei”; cerute de sesiunea principală, după recenzia 50620377542). Fereastra exportului deschisă urmează „Mașina mea” (alegerile, Z-ul sigur și parcarea, supracursa, `$$`), iar rezultatul de până acum devine vechi; scrierile ei pleacă doar cu câmpul schimbat, peste valorile de acum (`cuCampurileSchimbate`), deci nu mai întorc în cont o valoare schimbată între timp în altă filă. Deschiderea Setărilor face o trecere și cu mașina legată deja de editare (la fel, setările cotelor, la Setări și la unealta Cote). Nota „și în cont”, doar cu capabilitatea `cloud`. Probele întâi (unitare, două file cu fereastra deschisă, X-ul gol al parcării, nota după plan, Setările pe emulatoare); otrăvurile 16 / 16 și, pe emulatoare, 1 / 1; E03 din `28.9a.py`, mutată pe scrierea nouă, prinsă din nou. Pornirea neschimbată (116,9 kB); totalul +0,1 kB. Serverul nu se schimbă.",
+      "en": "**The fixes from the 28.9↑e review** (no machine; ADR 0295, “The review fixes”; asked for by the main session, after review 50620377542). The open export window follows “My machine” (the choices, the safe Z and parking, the overtravel, `$$`), and the result so far becomes stale; its writes carry only the changed field, over the current values (`cuCampurileSchimbate`), so they no longer send back to the account a value changed meanwhile in another tab. Opening Settings runs a pass even with the machine already bound by the editor (the same for the dimension settings, in Settings and with the Dimensions tool). The “and in your account” note, only with the `cloud` capability. Tests first (unit, two tabs with the window open, the empty parking X, the note by plan, Settings on the emulators); poisons 16 / 16 and, on the emulators, 1 / 1; E03 from `28.9a.py`, moved onto the new write, caught again. Startup unchanged (116.9 kB); total +0.1 kB. The server does not change."
     },
     "bf8e54db57ea3bed": {
       "ro": "Celula aleasă singură și previzualizarea",
