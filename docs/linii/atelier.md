@@ -1963,6 +1963,39 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-13, gata (20.12, în cloud): reparațiile recenziei lui 3.Cg-12 (ADR 0414, deciziile 4 și 8)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (20.12, ~20:17): recenzia lui 3.Cg-12 (50658794177, 0,83 $) a găsit un
+  lucru important, deci 3.Cg-12 nu intră încă: „Repară-l ca 3.Cg-13 (Easy 3Draw 18.85.0), cu proba întâi”. Plus un mărunțiș
+  (martorul din browser schimba două lucruri) și o problemă mai veche, scoasă la vedere (bucata sprijinită de o vecină care
+  nu ține rămânea „stă”), cu recomandarea de a o repara dacă e mică. Am reparat-o.
+- **Ce face:**
+  - un suport atins de bucata aplecată nu mai primește nimic lateral: îi primește deja toată greutatea (o piesă în L, cu
+    bucata pe o parte și brațul aplecat pe alta, primea până acum aceeași greutate de două ori);
+  - o bucată care stătea doar sprijinită de o vecină care nu mai ține partea primită cade și ea, cu felul ei, iar rândul ei
+    spune „piesa vecină de care se sprijină nu ține greutatea pe care i-o dă” (`data-vecina`).
+- **Unde e:** motorul: `daVecinelor(g, V, sp, fara)`, `dela`, `nuTin`, câmpul `vecinaCade`. Atelierul: `deCe`, cele patru
+  texte noi, propoziția din textul de ajutor.
+- **Probele:** unitare, întâi și văzute căzând pe motorul de dinainte: suportul în L, pe masă și pe un bloc (cu martorii:
+  fără turn, cu brațul mai gros, care tot răstoarnă suportul sub greutatea de deasupra); în probele de până acum, bucata
+  sprijinită cade acum odată cu stâlpul. În browser, rândul piesei sprijinite, iar martorul schimbă doar consola.
+- **Otrăvurile:** `3.Cg-13.py`, 16 / 16, plus martorul, scăpat. Ancorele mutate: `3.Cg-12.py` M01, M02, M12, A01, A03, H01,
+  N01 și `3.Cg-5.py` A04, rulate din nou: toate prinse.
+- **Pe scene la întâmplare cu suportul în L** (`fuzz13.cjs`, în spațiul de lucru): din 4 000 pe masă, 222 de suporturi trec
+  de la „se răstoarnă” la „stă”, 48 de bucăți cad odată cu vecina; din 4 000 pe un bloc, 220 de suporturi trec de la „ar
+  cădea” la „stă”, 40 de bucăți cad odată cu vecina. Nimic altceva schimbat.
+- **Easy 3Draw 18.85.0.** Versiunea următoare: 18.86.0.
+- **Ce mai e deschis:** frecarea; vecina deja atinsă; atingerea din ultimul grad (ADR 0413); partea primită dusă mai departe;
+  forțele orizontale; o vecină care cade din alte cauze nu trage după ea bucata sprijinită (ADR 0414, „Ce nu face”).
+
+### Reguli și capcane (3.Cg-13)
+
+- **Un loc atins poate fi pe o piesă pe care bucata stă deja:** vecinele unei bucăți includ și alte părți ale suporturilor ei
+  (ADR 0349). Cine dă greutate lateral se uită întâi dacă nu dă deja greutatea pe verticală aceluiași grup.
+- **Un martor schimbă un singur lucru, verificat în browser:** cu brațul subțire și consola de 3, semnele nu ies toate
+  goale; consola de 2, cu același braț, le lasă goale. Nu se presupune.
+- **E2e-ul din depozit și otrăvurile din clonă folosesc același port:** nu le rulezi deodată.
+
 ### Reguli și capcane (3.Cg-9)
 
 - **Generatorul de scene trebuie să dea scene distincte:** cel vechi (`seed * 1103515245` în virgulă mobilă) pierdea

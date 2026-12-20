@@ -23163,3 +23163,19 @@ raportat cu porțile verzi.” (28.2↑-20 a luat proba clipboardului, deci feli
 Clasicul iese din ofertă până răspunde owner-ul; lista zoomului lasă de ales treapta de lângă zoomul de acum; proba stării
 verifică cursorul și cazul cel mai lat la 1024 px; nota liniei, -14 și -15. Probele, roșii pe -4. Otrăvurile 28.2-21.
 
+
+## 2026-12-20 — Felia 3.Cg-13: reparațiile recenziei lui 3.Cg-12 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (20.12, ~20:17): recenzia lui 3.Cg-12 (50658794177) a găsit „suportul primește aceeași
+greutate de două ori”; „Repară-l ca 3.Cg-13 (Easy 3Draw 18.85.0), cu proba întâi”, cu martorul din browser care să schimbe un
+singur lucru și cu bucata sprijinită care rămânea „stă” lângă o vecină care nu ține („Recomand repararea, dacă e mică”).
+**Started:** 20.12, 20:17.
+
+- **Motorul:** bucata de pe piese nu mai dă nimic lateral suporturilor ei (le dă deja toată greutatea); o bucată care stătea doar
+  sprijinită de o vecină care nu ține partea primită cade și ea, cu `vecinaCade`. **Atelierul:** `data-vecina`, patru texte noi și
+  propoziția din textul de ajutor, în ambele limbi. ADR 0414, deciziile 4 și 8.
+- Probele întâi, roșii pe motorul de dinainte (suportul în L, pe masă și pe un bloc); martorul din browser schimbă doar consola.
+  Otrăvurile `3.Cg-13.py`: 16 / 16, plus martorul; ancorele mutate din listele lui 3.Cg-12 și 3.Cg-5, toate prinse. Pe scene la
+  întâmplare cu suportul în L, doar schimbările celor două reparații. Easy 3Draw 18.85.0; aplicația, neschimbată.
+
+**Completed:** 20.12, 21:20; porțile în CI.

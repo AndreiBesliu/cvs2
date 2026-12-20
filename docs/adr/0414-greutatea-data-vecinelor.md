@@ -38,18 +38,29 @@ vecina e judecată din nou cu ea.**
    o felie a ei).
 4. **Greutatea dată pieselor pe care stă bucata rămâne toată** (ADR 0348): partea vecinei nu se scade din ea. Verdictele de
    până acum nu se schimbă, iar suportul primește cel mult cât ar primi dacă vecina n-ar fi acolo. *Alternativa:* scăzută
-   (ar putea ascunde un suport care nu ține).
+   (ar putea ascunde un suport care nu ține). **Din 3.Cg-13, un suport atins de bucata aplecată nu primește nimic lateral**
+   (o piesă în L, cu bucata pe o parte a ei, aplecată pe alta): îi primește deja toată greutatea, așa că o parte în plus ar
+   fi aceeași greutate a doua oară. Locul lui atins rămâne în împărțire, ca loc pe care stă bucata.
 5. **O bucată care cade nu apasă** (ADR 0348, decizia 3), nici pe vecine.
 6. **Textul spune cauza:** „Se răstoarnă sub greutatea pieselor sprijinite de ea…” / „Ar cădea de pe …, sub greutatea
    pieselor sprijinite de ea…” (și cu piesele prinse), cu semnul galben de până acum; textul de ajutor are o propoziție nouă.
    *Alternativa:* textul greutății de deasupra (înșelător: piesa sprijinită stă de obicei alături, nu deasupra).
 7. **Doar avertisment, nimic ținut în model** (ca în ADR 0347, decizia 4).
+8. **O bucată care stătea doar sprijinită de o vecină care nu mai ține partea primită cade și ea** (din 3.Cg-13, după
+   recenzia lui 3.Cg-12): cu felul ei (de pe piese „ar cădea”, de pe masă „se răstoarnă”), iar rândul ei spune cauza:
+   „Ar cădea de pe …: piesa vecină de care se sprijină nu ține greutatea pe care i-o dă.” / „Se răstoarnă: piesa vecină de
+   care se sprijină nu ține greutatea pe care i-o dă.” (și cu piesele prinse); textul de ajutor are o propoziție nouă. Nu
+   se mai caută alt sprijin, iar căderea ei nu merge mai departe. Până la 3.Cg-13, bucata rămânea „stă”, deși „De ce” spune
+   că brațul cade odată cu stâlpul. *Alternativa:* judecată din nou fără vecina care nu ține (stă dacă o ține alt loc atins
+   la aceeași aplecare; n-am găsit o scenă în care să conteze, iar fără ea codul n-ar fi probat).
 
 ## Ce nu face
 
 - **Nu știe de forțele orizontale.** Ca peste tot în verificare, un punct atins e un sprijin de dedesubt: un braț care se
   reazemă de fața unui stâlp drept îi dă o parte în talpa lui, deci stâlpul nu se răstoarnă, deși brațul l-ar împinge.
 - Partea primită nu merge mai departe (decizia 3), iar suportul nu primește mai puțin (decizia 4).
+- O vecină care cade din alte cauze (singură, sau sub piesele de deasupra) nu trage după ea bucata sprijinită de ea, cum nici
+  piesele de deasupra unei piese care cade nu sunt marcate (decizia 8 privește doar vecina care nu ține partea primită).
 - Două bucăți sprijinite una de alta își dau una alteia câte o parte; fiecare e judecată o dată, cu ce primește.
 - Frecarea, vecina deja atinsă și atingerea din ultimul grad rămân cum erau (ADR 0411, ADR 0413).
 
@@ -87,3 +98,34 @@ vecina e judecată din nou cu ea.**
   prinsă de cazul contragreutății pe blocul lat. Ancorele mutate din `3.Cg-5.py`, `3.Cg-7.py` și `3.Cg-9.py`, rulate din nou:
   toate prinse.
 - Doar pachetul extensiei: Easy 3Draw 18.84.0.
+
+## Implementarea (3.Cg-13, după recenzia lui 3.Cg-12)
+
+Recenzia independentă a lui 3.Cg-12 (rularea 50658794177) a găsit **suportul primind aceeași greutate de două ori**: bucata de
+pe piese, aplecată până pe o altă parte a piesei pe care stă (o piesă în L), îi dădea suportului partea laterală
+(`laterale`) și apoi toată greutatea (`sarcinaPe`). Lângă limită, suportul primea fals „Se răstoarnă sub greutatea pieselor
+sprijinite de ea”. A mai găsit martorul probei din browser schimbând două lucruri și bucata sprijinită care rămânea „stă”
+lângă o vecină care nu ține.
+
+- **Motorul:** `daVecinelor` primește grupul care dă și, pentru bucățile de pe piese, suporturile lor (`suporturi.get(g)`),
+  cărora nu le dă nimic lateral; `dela` ține cine a dat fiecărei vecine. După judecata din nou, fiecare bucată care a dat o
+  parte unei vecine care nu mai ține primește felul ei și `vecinaCade` (câmp nou în răspunsul lui `verificaModel`).
+- **Atelierul:** `data-vecina` și cele patru texte noi (și în engleză); propoziția din textul de ajutor, în ambele limbi.
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): suportul în L (talpa x −10 … 10, puntea până la 30, turnul la
+  26 … 30; V = 4 800, centrul la 8) cu bucata cu brațul gros de 3 (V = 900, centrul la 16,73), care se apleacă cu 3,90° până
+  pe turn, la x = 29,40: S, cu toată greutatea bucății o singură dată, are centrul la 9,38, în talpă, și stă; cu partea de pe
+  turn a doua oară (0,251 din 900), ajungea la 10,14 și „se răstoarna”. Martorii: S singur stă, fără turn bucata ar cădea, iar
+  cu brațul gros de 6 (centrul comun la 10,14) S se răstoarnă sub greutatea pieselor de deasupra (suportul primește tot ce
+  primea). Aceeași scenă pe un bloc (S de pe piese). În probele de până acum, bucata sprijinită de un stâlp care se răstoarnă
+  sub ea se răstoarnă (sau ar cădea) odată cu el. În browser, piesa sprijinită are rândul ei, cu `data-vecina`; martorul
+  schimbă doar consola (de la 3 la 2), cu același braț.
+- **Pe scene la întâmplare, distincte, cu suportul în L** (talpa, puntea și turnul la întâmplare, bucata pe punte cu brațul
+  spre turn, plus până la două vecine cu consolă): din 4 000 pe masă, 222 de suporturi „se răstoarnă” devin „stă” (partea a
+  doua), iar 48 de bucăți sprijinite cad odată cu vecina (una dintre ele „se răsturna” înainte sub partea a doua, ca
+  suport); din 4 000 pe un bloc, 220 de suporturi „ar cădea” devin „stă”, iar
+  40 de bucăți cad odată cu vecina. Altfel, nimic schimbat. Construcțiile gata trec mai departe verificarea, fără avertismente.
+- **Otrăvurile** (`test/otravuri/3.Cg-13.py`): 16 / 16, plus martorul, scăpat: partea dată din nou suporturilor (de pe piese,
+  fără oprire), oprită pentru toate, cine a dat partea, bucata sprijinită care nu cade (fără felul ei, fără eticheta ei, cu
+  alt fel, și când vecina ține), iar în atelier atributul, rândul, legarea stării, textul de ajutor în ambele limbi și o
+  traducere. Ancorele mutate din `3.Cg-12.py` și `3.Cg-5.py`, rulate din nou: toate prinse.
+- Doar pachetul extensiei: Easy 3Draw 18.85.0.

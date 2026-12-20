@@ -3,7 +3,8 @@
 # fără oprire, oprită pentru toate), cine a dat partea, bucata sprijinită care nu cade (fără felul ei, fără eticheta ei, cu
 # alt fel, și când vecina ține); în atelier, atributul, rândul cu cauza, legarea stării, textul de ajutor în ambele limbi,
 # traducerea unui rând.
-# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit. Rezultatul (20.12): 16 / 16, plus
+# martorul, scăpat.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
 
