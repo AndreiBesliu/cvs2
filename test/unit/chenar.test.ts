@@ -552,9 +552,10 @@ test('o latură curbă cu mânerul retras în colț, cu motivul îndoit: în afa
   assert.deepEqual(judecaPeContur(r, cuCubicaRetrasa(), 1, 0, 5, Math.PI / 2), []);
   // Înăuntru: κ ≈ 0,0013 / t lângă capăt, deci |κ| · 5 > 0,9 până la t ≈ 0,007, unde coarda ar devia cu ~0,008 mm (> 0,005).
   assert.deepEqual(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'pliu' });
-  // Cu toleranța 0,02, coarda se întinde peste pliu (abaterea ~0,008 ≤ 0,01), iar aceeași latură iese bună și înăuntru.
-  const r2 = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru', toleranta: 0.02 })));
-  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, Math.PI / 2, 0.03), []);
+  // Cu toleranța 0,015, coarda se întinde peste pliu (cât abaterea rămâne sub jumătate din toleranță), iar aceeași latură
+  // iese bună și înăuntru; doar cu coarda pragului de un sfert, ar ieși `pliu` până la 0,02.
+  const r2 = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru', toleranta: 0.015 })));
+  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, Math.PI / 2, 0.025), []);
 });
 
 test('banda mai înaltă decât jumătate din lățime, înăuntru (dreptunghiul 100 × 6, motivul de 5): laturile opuse s-ar suprapune, refuz `banda`', () => {
