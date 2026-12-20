@@ -89,6 +89,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑d-4 | Comentariile, la locul lor | Mărunțișul recenziei lui 28.9↑d-3: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`; nimic schimbat în comportament. |
 | 28.9↑e | Mașina mea în cont | Alegerea 3b: valorile se țin și în cont (callable-ul `preferinte`, cheia `masina`), cu îmbinarea câmp cu câmp și ciocnirea ca la cote. |
 | 28.9↑e-2 | Reparațiile recenziei lui 28.9↑e | Fereastra exportului deschisă urmează depozitul și scrie doar câmpul schimbat; deschiderea Setărilor face o trecere și cu mașina legată deja; nota „și în cont” după capabilitatea `cloud`. |
+| 28.9↑e-3 | Mărunțișurile recenziei lui 28.9↑e-2 | Bifa „și tăieturile cât foaia”, schimbată din altă parte, face vechi rezultatul ferestrei; proba pe emulatoare a trecerii cotelor la aceeași legătură a doua oară. |
 
 ## Ce nu se schimbă
 
@@ -303,3 +304,8 @@ Recenzia independentă a lui 28.9↑e (rularea 50620377542) a găsit două lucru
 
 Serverul nu se schimbă. Setările cotelor cu mai multe file deschise (aceeași scăpare ca a mașinii, `src/app/setariCote.ts`)
 rămân o felie separată, la owner.
+
+**Mărunțișurile recenziei lui 28.9↑e-2 (felia 28.9↑e-3).** Bifa „și tăieturile cât foaia” (`prinFoaie`) era singurul câmp
+al Mașinii mele care nu făcea vechi rezultatul ferestrei deschise când se schimba din altă parte: fereastra o citește direct din
+depozit, deci arăta bifa nouă lângă fișierul socotit cu cea veche. Acum o face vechi, ca supracursa. Trecerea setărilor cotelor
+la aceeași legătură a doua oară (redeschiderea Setărilor) are proba ei pe emulatoare, ca a mașinii.

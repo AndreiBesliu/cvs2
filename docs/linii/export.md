@@ -220,6 +220,8 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   urmează Mașina mea și scrie doar câmpul schimbat (`cuCampurileSchimbate`), deci nu mai întoarce în cont o valoare schimbată în
   altă filă; Setările fac o trecere și cu mașina legată deja (la fel cotele); nota „și în cont” doar cu `cloud`. Serverul,
   neschimbat. Totalul +0,1 kB, pornirea +0.
+- **20.12: 28.9↑e-3 gata** (mărunțișurile recenziei lui 28.9↑e-2): bifa „și tăieturile cât foaia”, schimbată din altă parte,
+  face vechi rezultatul ferestrei; trecerea cotelor la redeschiderea Setărilor are proba ei pe emulatoare.
 
 ## Ce s-a găsit (23.11)
 

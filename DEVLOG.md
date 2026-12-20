@@ -22984,3 +22984,18 @@ acum”, înaintea pauzei).
 **Completed:** 20.12, 14:12; unitare 84 / 84 (cele legate), browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5
 (Mașina mea și setările în cont); otrăvurile 16 / 16 și, pe emulatoare, 1 / 1; E03 din `28.9a.py` mutată și prinsă din nou;
 pornirea 116,9 kB (neschimbată), totalul 1 216,7 / 1 400 kB (+0,1); serverul nu se schimbă; porțile în CI.
+
+## 2026-12-20 — Linia exportului: 28.9↑e-3, mărunțișurile recenziei lui 28.9↑e-2 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia lui 28.9↑e-2 (rularea 50628729518): „Pentru o felie mică, 28.9↑e-3”
+(bifa „și tăieturile cât foaia” care nu face vechi rezultatul; proba pe emulatoare a trecerii cotelor la aceeași legătură a
+doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”.
+**Started:** 20.12, 15:10.
+
+- `ExportConectat.tsx`: bifa „și tăieturile cât foaia”, schimbată din altă parte, face vechi rezultatul ferestrei deschise.
+- Probele întâi: în browser, pasul 2b al probei cu două file (roșu pe codul de dinainte); pe emulatoare, proba cotelor cu două
+  browsere: B închide Setările, A schimbă unitatea, B le redeschide și o primește.
+- ADR 0295, fișa etapei, registrul otrăvurilor, nota liniei, traducerile.
+
+**Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
+și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.
