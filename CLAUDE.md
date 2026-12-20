@@ -3214,6 +3214,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, seara: **Clasicul se oferă în Aspect acum, cu meniurile și bara de stare, fără să aștepte panourile cu
+  file** („Oferă-l acum”, owner-ul, în sesiunea principală, la întrebarea „Clasicul apare în Aspect acum (meniuri și bara
+  de stare) sau abia odată cu panourile cu file?”; răspunsul la întrebarea deschisă din ADR 0254, care schimbă 5a: oferta
+  nu mai așteaptă 28.2↑-14). O face linia aranjamentelor ca 28.2↑-22, după unirea 303 (28.2↑-4, -19b, -20, -21), cu
+  mărunțișurile recenziei lui -21 (focusul din Aspect pe un aranjament oprit, aceeași interogare a telefonului în JS și în
+  CSS); apoi 28.2↑-23, coordonatele cursorului cu virgula limbii.
 - 20.12.2026, seara (unirea 302 din cloud): **28.9↑e-3, bifa „cât foaia” care face vechi rezultatul exportului și proba
   cotelor, unită în `main` și publicată pe test** (`852e5c9e`, din ~16:25, proba de fum bună). Linia exportului,
   `60ae02a6`, pe porțile ei (completul 50634200147, verde la a doua rulare: prima a căzut doar la proba instabilă
