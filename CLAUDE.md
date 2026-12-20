@@ -3214,6 +3214,12 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, seara (unirea 302 din cloud): **28.9↑e-3, bifa „cât foaia” care face vechi rezultatul exportului și proba
+  cotelor, unită în `main` și publicată pe test** (`852e5c9e`, din ~16:25, proba de fum bună). Linia exportului,
+  `60ae02a6`, pe porțile ei (completul 50634200147, verde la a doua rulare: prima a căzut doar la proba instabilă
+  `clipboard.spec.ts:146`, trimisă liniei aranjamentelor); recenzia 50642988566 (0,32 $): nimic de raportat. Cu ea,
+  „Mașina mea” (28.9↑a…e-3) e întreagă. La linia aranjamentelor: 28.2↑-20 (proba clipboardului) și 28.2↑-21 (Clasicul pe
+  telefon e Insulele; Aspectul nu-l oferă încă), cu porțile în lucru, de unit cu 28.2↑-4.
 - 20.12.2026, după-amiaza (unirile 299–301 din cloud): **proba lui 3.Cg-11, bara de meniuri a Clasicului și „Mașina mea”
   în cont, unite în `main` și publicate pe test** (`8ff78a60`, din ~14:15, proba de fum bună; funcția `preferinte`
   actualizată înaintea site-ului). **299** 3.Cg-11 (`cac3319d`: proba ramurii fără rădăcină a limitei de 15°, plafonul de
