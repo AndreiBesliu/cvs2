@@ -255,6 +255,36 @@ Reparațiile recenziei lui 28.2↑-2 și 28.2↑-7 (50496711350), cu probele în
 - **Pornirea:** 116,847 → 116,858 kB (afișat 116,9: cele două condiții din `App.tsx`); cu ușa și cu Atelierul 124,2 / 125.
 - **Otrăvurile:** `test/otravuri/28.2-9.py`.
 
+## Implementarea (28.2↑-3)
+
+Bara de meniuri, în locul `meniuri` al Clasicului, cu cele șapte meniuri ale scheletului (Fișier, Editare, Vectori, Trasee,
+Mașina, Extensii, Ajutor):
+
+- **Locul în pornire, întâi (1a):** continuarea calculului traseului de pe pânză (starea „se calculează”, rezultatul,
+  refuzul, workerul căzut) a plecat din `App.tsx` în modulul la cerere al calculului (`traseuPanza`, în
+  `src/ui/actiuniExportCalcul.ts`). Pornirea: **116,858 → 116,784 kB** înaintea barei; cu bara, **116,814 kB**; cu ușa și
+  cu Atelierul **124,2 → 124,1 / 125**. Bara însăși e o bucată la cerere (`BaraMeniuri`), adusă de modulul editării doar în
+  Clasic; scheletul Clasicului, 0,19 → 0,27 kB (fereastra Mașina sub bară), cu ușa 123,9 / 125. O încercare de a scoate
+  valibot din pornire (configurarea scrisă de mână) l-a mutat doar în bucata ușii (+9,8 kB, peste plafonul ei de 8): lăsată.
+- **Conținutul meniurilor e date** (`src/app/meniuriClasic.ts`): fiecare rând e un id al registrelor (aceleași elemente ca
+  paleta: eticheta, starea, motivul, tasta), rulat prin ușa carcasei (`executa`). Un rând al unui modul nemontat (Mașina,
+  „Salvează ca rol…”, „Animează”) apare oprit, cu eticheta și motivul lui (`LIPSA`); orice alt rând lipsă nu apare. Proba
+  unitară cere fiecare id în registre și fiecare rând al modulelor în `LIPSA`, cu textele în ambele limbi.
+- **Tastatura, ca în programele de birou:** Alt + litera deschide meniul pe primul rând, F10 duce focusul pe Fișier,
+  săgețile trec între meniuri și rânduri, dreapta deschide un submeniu, stânga îl închide, Enter rulează, Escape închide și
+  întoarce focusul (pe titlu, apoi unde era). Un rând ales închide meniul, întoarce focusul și abia apoi rulează.
+- **Meniul deschis stă pe `body`:** în locul lui ar fi rămas sub bara de context (același nivel, în contextul locului). Un
+  fundal, de sub bara de meniuri până jos, prinde clicul din afară înaintea gesturilor pânzei (ele ascultă pe `window`, la
+  captură) și închide meniul; mausul trece liber între titluri.
+- **Fereastra Mașina și Imprimanta** încep sub bara de meniuri în Clasic: meniurile rămân ale aplicației în orice fereastră.
+- **Abateri, scrise:** șapte meniuri, ca scheletul (§2), nu opt, ca nota de pe canvas din 13.11: rândurile Vederii (Lipire,
+  Grilă, Cote, Toate foile, zoomul, panourile, tema) stau într-un submeniu al Editării. „Confirmările ca dialog clasic” nu
+  vin aici (aplicația n-are confirmări ale browserului de înlocuit): rămân pentru 28.2↑-6. Rândurile se citesc la
+  deschiderea meniului: o schimbare cât meniul e deschis (o mașină care se leagă) se vede la redeschidere. Manualul primește
+  capitolul Clasicului odată cu alegerea lui din Aspectul (28.2↑-4).
+- **Probele:** `test/unit/meniuriClasic.test.ts`, `test/e2e/clasic.meniuri.spec.ts` (5), `clasic.schelet.spec.ts`
+  (adus la bară). **Otrăvurile:** `test/otravuri/28.2-3.py`.
+
 ## Implementarea (28.2↑-10)
 
 Reparațiile recenziilor lui 28.2↑-9 (50510349714) și 28.2↑-8 (50510347024), cu probele întâi, roșii pe codul de dinainte:
@@ -285,4 +315,107 @@ rămâneau pe nodurile de dinainte). Acum „Proprietăți” și „Așază pe 
 mod), deschiderea dialogului din panoul tăierii are aceeași gardă, iar aplicarea din dialog refuză cât ține modul.
 **Proba întâi:** `urechi-alese.spec.ts` (+1), pe ambele drumuri, roșie pe codul de dinainte. **Otrăvurile:**
 `test/otravuri/28.2-11.py`.
+
+## Implementarea (28.2↑-12)
+
+Mărunțișurile recenziei lui 28.2↑-11 (50529865369). **Proba „Așază” nu mai trece pe loc:** dialogul „Așază pe foi” vine la
+cerere, deci `toHaveCount(0)` cerut imediat după clic trecea și fără gardă, înaintea încărcării. Acum proba deschide
+dialogul o dată înaintea modului (bucata e încărcată), iar după „Așază” din mod așteaptă închiderea meniului și două cadre,
+apoi cere că dialogul lipsește; fără garda din `aseaza` (otrava F02), dialogul apare chiar atunci și proba cade.
+**Refuzul din dialog are motivul lui,** `motiv.urechi-foi` („Cât alegi urechile, foile nu se schimbă.”), în locul lui
+`motiv.nimic-ales`, deși azi nu se poate ajunge la el din browser (F03).
+
+**Și recenzia lui 28.2↑-3 (50530510607), în aceeași felie.** (1) **Alt + o literă nu mai e scurtătura literei:**
+`tastaApasata` scrie și Alt, deci Alt+T deschide meniul Trasee și nu mai comută „Arată traseul”, oricare dintre cele două
+ascultătoare ale tastaturii ar veni întâi. (2) **Rândurile meniurilor arată tasta** din registru sau, ca paleta, din tabelul
+scurtăturilor (Anulează, Copiază, Duplică, Șterge, Arată traseul…). (3) După un rând ales cu mausul, focusul pleacă de pe
+titlul meniului, înapoi pe pagină. (4) Cu o cale începută cu Pen, Escape și Enter dintr-un meniu sunt ale meniului. (5)
+„Salvează ca rol…”, oprit, spune de unde se salvează rolul (secțiunea Tăierea), nu „Selectează întâi ceva”. (6) Proba din
+Insule apasă Alt + F și cere că aplicația nu-l oprește. **Locul în pornire:** Alt în `tastaApasata` adaugă 0,008 kB, deci
+comanda înălțimilor de imprimare (`comandaInaltimi`, 3.6l) o face acum fereastra Imprimanta (adusă la cerere), iar carcasa
+doar o scrie: pornirea 116,924 → 116,799 kB; cu ușa și cu Atelierul 124,2 → 124,1 / 125. **Proba întâi:** `clasic.meniuri.spec.ts` (+3, plus tastele și
+focusul în proba primului clic), `scurtaturi.test.ts` (+1). **Otrăvurile:** `test/otravuri/28.2-12.py`.
+
+## Implementarea (28.2↑-13)
+
+Recenzia lui 28.2↑-12 (50541162900): calea Pen lua încă Escape și Enter cât un meniu al barei era deschis, dacă focusul nu
+era în el. Se ajunge acolo în Chromium când rândul focusat pleacă sub maus (Alt + E, apoi mausul pe alt titlu: focusul cade
+pe `body`) și în Safari, unde un clic nu focusează titlul. Punctul 4 de mai sus cere ca, cât un meniu e deschis, Escape și
+Enter să fie ale lui oriunde ar fi focusul. Acum:
+
+- bara ascultă la captură, pe `window`, înaintea desenului: cu un meniu deschis și focusul în afara barei și a meniurilor,
+  Escape închide meniul (focusul pe titlul lui, ca până acum), Enter nu face nimic, iar niciuna nu mai ajunge la desen; cu
+  focusul într-un rând, rândurile își țin tastele, ca până acum. În primul commit al feliei (`fcbfc95e`), calea Pen avea și
+  o gardă după „un `.meniu-clasic` e deschis”; ascultătorul barei, pus la montare, lua tastele înaintea ei, deci era cod mort
+  (otrava G01 a scăpat) și a ieșit în `3b333f92`. Garda lui -12, după ținta tastei, a rămas.
+
+Proba scenariului A, scrisă întâi și roșie pe codul lui -12. Proba Alt + F din Insule ascultă acum la captură, pusă înaintea
+aplicației (o oprire la captură a aplicației n-o mai ascunde), și cere că a văzut tasta. Pornirea neschimbată (116,799 kB).
+
+## Implementarea (28.2↑-16)
+
+Recenzia lui 28.2↑-13 (50546888115): ascultătorul de captură al barei lua Escape și Enter și unui dialog deschis peste un
+meniu (paleta deschisă cu Ctrl+K: Enter nu mai rula comanda, primul Escape închidea meniul din spate). Era a treia gardă pe
+aceeași tastatură, fiecare cu un caz nou; deci regula s-a schimbat, nu s-a mai adăugat o gardă: **un meniu deschis are
+mereu focusul în bară sau în meniuri**.
+
+- Deschis cu mausul, sau trecut cu mausul pe alt titlu, meniul pune focusul pe titlul lui (cu tastatura, pe primul rând,
+  ca până acum); mausul pe un rând sau pe titlul unui submeniu îl focusează. Așa focusul nu mai cade pe `body` când rândul
+  focusat dispare, iar în Safari un clic pe titlu îl focusează oricum.
+- Focusul plecat din bară și din meniuri (un dialog, paleta, pânza) închide meniul; la fel aplicația devenită inertă (bara
+  inertă își pierde focusul, deci tot `focusout` o închide: un observator al lui `inert`, încercat întâi, era de prisos;
+  otrava H03 a scăpat).
+- Ascultătorul de captură (`tastaInAfara`) a ieșit: cu focusul mereu în bară sau în meniuri, garda din calea Pen după ținta
+  tastei (din -12) ajunge, oricare ar fi ordinea montării.
+
+Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe titlul nou, calea păstrată); clicul fără focus, ca
+în Safari, și focusul plecat care închide meniul; paleta peste un meniu deschis cu mausul (meniul se închide, Escape închide
+paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
+doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
+
+## Implementarea (28.2↑-18)
+
+Recenzia lui 28.2↑-17 (50560524597): cu un meniu deschis și focusul pe pagină, tastele ajungeau încă la unelte (săgețile
+mutau selecția, Delete scotea un nod, Enter tăia cu Cuțitul, Escape anula un arc), fiindcă bara își punea ascultătorul abia
+când se încărca, după ascultătoarele uneltelor, iar la captură câștigă ordinea montării. Owner-ul a ales propunerea sesiunii
+principale: **un ascultător pus la pornire** (`src/ui/tasteMeniu.ts`, chemat din `main.tsx` înaintea randării), la captură pe
+fereastră, deci înaintea oricărei unelte:
+
+- fără meniu deschis, nu face nimic; cu meniul deschis, bara își pune mânerul în el (`seteazaManerMeniu`);
+- sare peste tastele cu focusul într-un câmp sau dialog din afara barei și a meniurilor (garda lui -12 rămâne);
+- tastele ținute singure (Shift, Ctrl, Alt, Meta) trec;
+- o scurtătură cu Ctrl sau Meta închide meniul, întoarce focusul unde era (sau îl ia de pe bară) și merge mai departe: Ctrl+K
+  deschide paleta, Ctrl+Z ajunge la calea Pen sau la document;
+- restul îl ia bara, cu `stopImmediatePropagation`: F10, Alt + litera, tastele meniului (cu focusul în meniu sau submeniu) și
+  ale barei (pe titlu sau pe pagină, pentru meniul deschis).
+
+Abaterea de la propunere: bara își cheamă direct regulile (`peBara`, `inMeniu`), nu retrimite tasta pe titlu; așa sunt acoperite
+și tastele cu focusul pe un rând, într-un singur loc, fără gărzi pe fiecare unealtă. Focusul pe titlu înainte de `peBara` nu
+schimba nimic din ce se vede (otrava K04 a scăpat) și a ieșit. Ascultătorul Escape al barei la captură (-17) și garda Pen după
+`[data-meniu-deschis]` au ieșit; calea Pen sare doar cu focusul în bară sau în meniuri. Al doilea Escape, după un meniu
+deschis cu mausul, ia focusul de pe titlu. Pornirea 116,799 → 116,939 kB (cu ușa și cu Atelierul 124,2 / 125).
+
+## Implementarea (28.2↑-17)
+
+Recenzia lui 28.2↑-16 (50553439436): în Safari, `mousedown` pe un buton nu-l focusează și scoate focusul de pe elementul
+curent, deci verificarea lui -16 („focusul plecat din bară închide meniul”) închidea meniul între `mousedown` și `click`, iar
+rândul nu mai rula; la fel clicul pe un separator, în Chromium. Regula lui -16 se sprijinea pe felul în care fiecare browser
+mută focusul; acum **un meniu deschis se închide doar la evenimente explicite**:
+
+- (a) apăsarea în afara barei și a meniurilor (ca până acum);
+- (b) focusul **venit** pe un element din afara lor (`focusin`: un dialog, paleta, un câmp). Nu `focusout` după
+  `relatedTarget`: la paletă, aplicația devine întâi inertă (focusul cade pe pagină, fără `relatedTarget`), abia apoi câmpul
+  paletei ia focusul. Focusul căzut pe pagină (blur-ul WebKit, separatorul, marginea meniului) nu închide nimic;
+- fereastra browserului care pierde focusul (ca meniul contului);
+- (c) Escape, luat de bară **la captură**, cu `stopImmediatePropagation`, oricare ar fi focusul în pagină, cu gărzile din
+  `tasta` (nu `defaultPrevented`, bara nu e inertă, e vizibilă), ca meniul contului (`Editare.tsx`, meniul contului). Fără
+  el, Escape-ul editorului (care schimbă unealta în selecție, fără `preventDefault`) demonta Pen-ul și pierdea calea; ordinea
+  lui față de bară e a montării. Cu focusul în bară sau în meniuri, Escape îl iau titlurile și rândurile (submeniul se
+  închide singur). Garda „focusul într-un câmp sau dialog”, cerută la propunere, nu mai are cum să lucreze: un câmp care ia
+  focusul a închis deja meniul (b), iar proba o arată;
+- (d) un rând ales.
+
+Calea Pen sare peste taste cât un meniu al barei e deschis, după semnalul comun `[data-meniu-deschis]`, nu după ordinea
+ascultătoarelor; garda lui -12, după ținta tastei, rămâne pentru dialoguri și câmpuri. Rămân din -16: focusul pe titlu la
+deschiderea cu mausul și la trecerea pe alt titlu, focusul pe rândul de sub maus. Pornirea neschimbată (116,799 kB).
 

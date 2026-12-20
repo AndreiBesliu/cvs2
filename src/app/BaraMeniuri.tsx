@@ -1,0 +1,384 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
+import { createPortal } from 'react-dom';
+import '../i18n/carcasa.ts';
+import { mesajeGata } from '../i18n/laCerere.ts';
+import { t } from '../i18n/t.ts';
+import type { ElementPaleta } from '../ui/Paleta.tsx';
+import { useLimba } from '../ui/useLimba.ts';
+import { tastaActiunii } from '../ui/scurtaturi.ts';
+import { MENIURI_CLASIC } from '../ui/aranjamentClasic.ts';
+import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
+import './baraMeniuri.css';
+
+/** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
+export const mesaje = mesajeGata();
+mesaje.catch(() => undefined);
+
+/**
+ * Bara de meniuri a Clasicului (ADR 0254 §2, felia 28.2↑-3), pusă de modulul editării în locul `meniuri` al aranjamentului,
+ * peste numele scheletului (aceeași mărime, deci nimic nu se mută). Fiecare rând e o acțiune a registrului, cu eticheta,
+ * starea, motivul și tasta ei (aceleași elemente ca paleta), rulată prin ușa carcasei (`executa`).
+ *
+ * Tastatura, ca în programele de birou: Alt + litera deschide un meniu, F10 duce focusul pe bară, săgețile trec între meniuri
+ * și rânduri (dreapta deschide un submeniu, stânga îl închide), Enter rulează, Escape închide și întoarce focusul.
+ */
+export type PropsBaraMeniuri = {
+  readonly tinta: HTMLElement;
+  /** Acțiunile registrelor, cu starea de acum (aceeași listă ca a paletei). */
+  readonly elemente: () => readonly ElementPaleta[];
+  /** Ușa acțiunilor carcasei. */
+  readonly executa: (id: string) => unknown;
+  /** Manualul (F1), din modulul editării. */
+  readonly manual: () => void;
+};
+
+type Rand = { readonly id: string; readonly nume: string; readonly tasta: string | undefined; readonly motiv: string | null };
+type Linie = Rand | '-' | { readonly sub: string; readonly nume: string; readonly randuri: readonly (Rand | '-')[] };
+
+/** Rândurile unui meniu, din registru: un rând lipsă din registru apare oprit doar dacă `LIPSA` îl știe, altfel nu apare. */
+function linii(randuri: readonly RandMeniu[], dupaId: ReadonlyMap<string, ElementPaleta>): Linie[] {
+  const unul = (id: string): Rand | null => {
+    if (id === RAND_MANUAL) return { id, nume: t('clasic.rand.manual'), tasta: 'F1', motiv: null };
+    const e = dupaId.get(id);
+    if (e) {
+      const nume = e.nume === undefined ? t(e.eticheta) : t(e.eticheta, { nume: e.nume });
+      // Tasta din registru sau, ca în paletă, din tabelul scurtăturilor (felia 28.2↑-12).
+      return { id, nume, tasta: e.tasta ?? tastaActiunii(id), motiv: e.stare.ok ? null : t(e.stare.motiv) };
+    }
+    const l = LIPSA[id];
+    return l ? { id, nume: t(l.eticheta), tasta: undefined, motiv: t(l.motiv) } : null;
+  };
+  const curat = <T,>(xs: readonly (T | '-')[]): (T | '-')[] => xs.filter((x, k, a) => x !== '-' || (k > 0 && k < a.length - 1 && a[k - 1] !== '-'));
+  const r: Linie[] = [];
+  for (const x of randuri) {
+    if (x === '-') r.push('-');
+    else if (typeof x === 'string') {
+      const u = unul(x);
+      if (u) r.push(u);
+    }
+    else {
+      const sub = curat(x.randuri.map((y) => (y === '-' ? '-' : unul(y))).filter((y): y is Rand | '-' => y !== null));
+      if (sub.some((y) => y !== '-')) r.push({ sub: x.sub, nume: t(x.sub), randuri: sub });
+    }
+  }
+  return curat(r);
+}
+
+/** Locul unui meniu deschis, fix pe ecran: sub titlul lui, sau, la un submeniu, în dreapta rândului (în fereastră). */
+function pozitie(el: HTMLElement | null | undefined, unde: 'jos' | 'dreapta'): { left: number; top: number } | undefined {
+  if (!el) return undefined;
+  const r = el.getBoundingClientRect();
+  return unde === 'jos' ? { left: Math.max(0, r.left), top: r.bottom } : { left: Math.min(r.right, window.innerWidth - 224), top: r.top };
+}
+
+/** Ce citesc titlurile și meniurile dintr-o tastă: la fel dintr-un eveniment React și dintr-unul al ferestrei. */
+interface TastaMeniu { readonly key: string; preventDefault(): void; stopPropagation(): void }
+
+const focusabile = (m: HTMLElement | null): HTMLElement[] => (m ? [...m.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')] : []);
+
+export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
+  useLimba();
+  const [deschis, setDeschis] = useState<number | null>(null);
+  const deschisRef = useRef(deschis);
+  deschisRef.current = deschis;
+  const [sub, setSub] = useState<string | null>(null);
+  const bara = useRef<HTMLDivElement>(null);
+  const meniu = useRef<HTMLDivElement>(null);
+  const submeniu = useRef<HTMLDivElement>(null);
+  /** Unde se întoarce focusul după Escape (sau după F10 fără alegere). */
+  const inapoi = useRef<Element | null>(null);
+  /** Primul rând primește focusul la deschiderea cu tastatura; cu mausul, rămâne pe titlu. */
+  const focusPrimul = useRef<'meniu' | 'sub' | null>(null);
+  const acum = useRef(p);
+  acum.current = p;
+
+  const titluri = (): HTMLElement[] => (bara.current ? [...bara.current.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')] : []);
+  const inchide = (focusTitlu: boolean): void => {
+    const k = deschis;
+    setDeschis(null);
+    setSub(null);
+    if (focusTitlu && k !== null) titluri()[k]?.focus();
+  };
+  const deschide = (k: number, cuTastatura: boolean): void => {
+    if (deschis === null && !inapoi.current) inapoi.current = document.activeElement;
+    setDeschis(k);
+    setSub(null);
+    focusPrimul.current = cuTastatura ? 'meniu' : null;
+    // Cu mausul, focusul merge pe titlul meniului: nu cade pe `body` când rândul focusat al meniului de dinainte dispare,
+    // iar în Safari, unde un clic nu focusează butonul, meniul deschis are tot focusul în bară (recenzia lui 28.2↑-13).
+    if (!cuTastatura) titluri()[k]?.focus();
+  };
+  const ruleaza = (id: string): void => {
+    setDeschis(null);
+    setSub(null);
+    const tinta = inapoi.current;
+    inapoi.current = null;
+    // Focusul se întoarce unde era înaintea meniului; deschis cu mausul, „unde era” e chiar titlul (focusat de clic), deci
+    // focusul pleacă de pe bară, înapoi pe pagină, unde ascultă tastele desenului (felia 28.2↑-12).
+    if (tinta instanceof HTMLElement && tinta.isConnected && !bara.current?.contains(tinta)) tinta.focus();
+    else if (document.activeElement instanceof HTMLElement && bara.current?.contains(document.activeElement)) document.activeElement.blur();
+    // După închidere: ca la paletă, acțiunea rulează cu meniul plecat (o fereastră a ei își ia focusul).
+    setTimeout(() => {
+      if (id === RAND_MANUAL) acum.current.manual();
+      else acum.current.executa(id);
+    }, 0);
+  };
+
+  // Cât un meniu e deschis, orice tastă vine întâi aici, înaintea uneltelor (ascultătorul din `tasteMeniu.ts`, pus la pornire;
+  // recenzia lui 28.2↑-17): cu focusul pe pagină, e tasta titlului meniului deschis (focusul merge pe el); în bară și în
+  // meniuri, a titlului sau a rândului. Tastele ținute (Shift, Ctrl, Alt) rămân ale desenului (lipirea, ancora); o scurtătură
+  // cu Ctrl închide meniul și merge mai departe ca fără el (paleta, anularea căii Pen). Enter și Space pe un rând își fac
+  // treaba lor (clicul butonului): tasta nu mai ajunge la unelte, dar nu e oprită pentru browser.
+  const tastaDeschis = useRef<(e: KeyboardEvent) => void>(() => undefined);
+  tastaDeschis.current = (e: KeyboardEvent): void => {
+    const k = deschisRef.current;
+    if (k === null || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
+    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+    const inauntru = (n: unknown): boolean =>
+      n instanceof Node && (bara.current?.contains(n) === true || meniu.current?.contains(n) === true || submeniu.current?.contains(n) === true);
+    const f = document.activeElement;
+    if (e.ctrlKey || e.metaKey) {
+      setDeschis(null);
+      setSub(null);
+      const tinta = inapoi.current;
+      inapoi.current = null;
+      if (tinta instanceof HTMLElement && tinta.isConnected && !inauntru(tinta)) tinta.focus();
+      else if (f instanceof HTMLElement && inauntru(f)) f.blur();
+      return;
+    }
+    e.stopImmediatePropagation();
+    if (e.key === 'F10' && !e.altKey && !e.shiftKey) {
+      e.preventDefault();
+      setDeschis(null);
+      setSub(null);
+      titluri()[0]?.focus();
+      return;
+    }
+    if (e.altKey) {
+      const j = LITERE_MENIURI.indexOf(e.key.toLowerCase());
+      if (j < 0 || e.shiftKey) return;
+      e.preventDefault();
+      setDeschis(j);
+      setSub(null);
+      focusPrimul.current = 'meniu';
+      return;
+    }
+    if (f instanceof Node && submeniu.current?.contains(f)) inMeniu(e, true);
+    else if (f instanceof Node && meniu.current?.contains(f)) inMeniu(e, false);
+    else {
+      const j = f instanceof HTMLElement ? titluri().indexOf(f) : -1;
+      peBara(e, j < 0 ? k : j);
+    }
+  };
+
+  // Cât un meniu e deschis, se închide doar la evenimente explicite (recenzia lui 28.2↑-16): (a) apăsarea în afara barei și a
+  // meniurilor (`apasa`, mai jos); (b) focusul venit pe un element din afara lor (un dialog, paleta, un câmp), nu focusul
+  // căzut pe pagină (blur-ul WebKit la `mousedown`, clicul pe un separator); fereastra browserului care pierde focusul;
+  // (c) Escape, din mânerul pus la pornire (`tasteMeniu.ts`), oricare ar fi focusul în pagină; (d) un rând ales (`ruleaza`).
+  useEffect(() => {
+    if (deschis === null) return;
+    const inauntru = (n: unknown): boolean =>
+      n instanceof Node && (bara.current?.contains(n) === true || meniu.current?.contains(n) === true || submeniu.current?.contains(n) === true);
+    const inchideAcum = (): void => {
+      setDeschis(null);
+      setSub(null);
+      inapoi.current = null;
+    };
+    // (b) după `focusin`, nu după `relatedTarget`: la paletă, aplicația devine întâi inertă (focusul cade pe pagină, fără
+    // `relatedTarget`), abia apoi câmpul paletei ia focusul; de pe pagină nu pleacă niciun `focusout`.
+    const vine = (e: FocusEvent): void => {
+      if (e.target instanceof Element && !inauntru(e.target)) inchideAcum();
+    };
+    document.addEventListener('focusin', vine, true);
+    window.addEventListener('blur', inchideAcum);
+    seteazaManerMeniu((e) => { tastaDeschis.current(e); });
+    return () => {
+      document.removeEventListener('focusin', vine, true);
+      window.removeEventListener('blur', inchideAcum);
+      seteazaManerMeniu(null);
+    };
+  }, [deschis]);
+
+  // Focusul pe primul rând, după deschiderea cu tastatura (meniul sau submeniul abia randat).
+  useEffect(() => {
+    if (focusPrimul.current === 'meniu' && deschis !== null) focusabile(meniu.current)[0]?.focus();
+    if (focusPrimul.current === 'sub' && sub !== null) focusabile(submeniu.current)[0]?.focus();
+    focusPrimul.current = null;
+  }, [deschis, sub]);
+
+  // Alt + litera și F10, de oriunde (nu dintr-un dialog și nu cât aplicația e inertă); un clic în afara barei o închide.
+  useEffect(() => {
+    const tasta = (e: KeyboardEvent): void => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || !bara.current || bara.current.closest('[inert]') || bara.current.offsetParent === null) return;
+      if (e.key === 'F10' && !e.altKey && !e.shiftKey) {
+        e.preventDefault();
+        if (!inapoi.current) inapoi.current = document.activeElement;
+        setDeschis(null);
+        titluri()[0]?.focus();
+        return;
+      }
+      if (!e.altKey || e.shiftKey) return;
+      const k = LITERE_MENIURI.indexOf(e.key.toLowerCase());
+      if (k < 0) return;
+      e.preventDefault();
+      if (!inapoi.current) inapoi.current = document.activeElement;
+      setDeschis(k);
+      setSub(null);
+      focusPrimul.current = 'meniu';
+    };
+    const apasa = (e: PointerEvent): void => {
+      const t = e.target;
+      if (bara.current && t instanceof Node && !bara.current.contains(t) && !meniu.current?.contains(t) && !submeniu.current?.contains(t)) {
+        setDeschis(null);
+        setSub(null);
+        inapoi.current = null;
+      }
+    };
+    window.addEventListener('keydown', tasta);
+    document.addEventListener('pointerdown', apasa, true);
+    return () => {
+      window.removeEventListener('keydown', tasta);
+      document.removeEventListener('pointerdown', apasa, true);
+    };
+  }, []);
+
+  const peBara = (e: TastaMeniu, k: number): void => {
+    const n = MENIURI_CLASIC.length;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const j = (k + (e.key === 'ArrowRight' ? 1 : n - 1)) % n;
+      titluri()[j]?.focus();
+      if (deschis !== null) deschide(j, false);
+    }
+    else if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      deschide(k, true);
+    }
+    else if (e.key === 'Escape') {
+      e.preventDefault();
+      if (deschis !== null) inchide(true);
+      else {
+        const tinta = inapoi.current;
+        inapoi.current = null;
+        // Deschis cu mausul, „unde era” e chiar titlul (focusat de clic): atunci focusul pleacă de pe bară, ca la `ruleaza`.
+        if (tinta instanceof HTMLElement && tinta.isConnected && !bara.current?.contains(tinta)) tinta.focus();
+        else titluri()[k]?.blur();
+      }
+    }
+  };
+  /** Săgețile, Escape și Tab într-un meniu (sau submeniu). */
+  const inMeniu = (e: TastaMeniu, esteSub: boolean): void => {
+    // Submeniul stă în meniu: tastele lui nu mai ajung la meniu.
+    if (esteSub) e.stopPropagation();
+    const lista = focusabile(esteSub ? submeniu.current : meniu.current);
+    const k = lista.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      e.stopPropagation();
+      const j = k < 0 ? 0 : (k + (e.key === 'ArrowDown' ? 1 : lista.length - 1)) % lista.length;
+      lista[j]?.focus();
+    }
+    else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (esteSub) {
+        const s = sub;
+        setSub(null);
+        meniu.current?.querySelector<HTMLElement>(`[data-sub="${s ?? ''}"]`)?.focus();
+      }
+      else inchide(true);
+    }
+    else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (esteSub) {
+        const s = sub;
+        setSub(null);
+        meniu.current?.querySelector<HTMLElement>(`[data-sub="${s ?? ''}"]`)?.focus();
+      }
+      else if (deschis !== null) {
+        const j = (deschis + MENIURI_CLASIC.length - 1) % MENIURI_CLASIC.length;
+        titluri()[j]?.focus();
+        deschide(j, true);
+      }
+    }
+    else if (e.key === 'ArrowRight' && !esteSub) {
+      e.preventDefault();
+      const el = document.activeElement;
+      if (el instanceof HTMLElement && el.dataset['sub']) {
+        setSub(el.dataset['sub']);
+        focusPrimul.current = 'sub';
+      }
+      else if (deschis !== null) {
+        const j = (deschis + 1) % MENIURI_CLASIC.length;
+        titluri()[j]?.focus();
+        deschide(j, true);
+      }
+    }
+    else if (e.key === 'Tab') inchide(false);
+  };
+
+  const randButon = (r: Rand, peDeasupra?: () => void): ReactNode => (
+    <button key={r.id} type="button" role="menuitem" data-actiune={r.id} aria-disabled={r.motiv !== null}
+      title={r.motiv ?? undefined} {...(r.tasta ? { 'aria-keyshortcuts': r.tasta } : {})} onPointerEnter={(e) => { e.currentTarget.focus(); peDeasupra?.(); }}
+      onClick={() => { if (r.motiv === null) ruleaza(r.id); }}>
+      <span className="meniu-nume">{r.nume}</span>
+      {r.motiv !== null ? <span className="meniu-motiv">{r.motiv}</span> : r.tasta && <kbd>{r.tasta}</kbd>}
+    </button>
+  );
+
+  const dupaId = deschis === null ? null : new Map(p.elemente().map((e) => [e.id, e]));
+  const cheie = deschis === null ? null : MENIURI_CLASIC[deschis];
+  const liniiDeschise = cheie && dupaId ? linii(CONTINUT_MENIURI[cheie], dupaId) : [];
+
+  return createPortal(
+    <div ref={bara} className="bara-meniuri" role="menubar" aria-label={t('clasic.bara')}>
+      {MENIURI_CLASIC.map((m, k) => (
+        <button key={m} type="button" role="menuitem" aria-haspopup="menu" aria-expanded={deschis === k} data-meniu={m}
+          aria-keyshortcuts={`Alt+${(LITERE_MENIURI[k] ?? '').toUpperCase()}`} tabIndex={k === 0 ? 0 : -1}
+          onClick={() => { if (deschis === k) inchide(false); else deschide(k, false); }}
+          onPointerEnter={() => { if (deschis !== null && deschis !== k) deschide(k, false); }}
+          onKeyDown={(e) => { peBara(e, k); }}>
+          {t(m)}
+        </button>
+      ))}
+      {cheie && dupaId && createPortal(
+        <>
+          {/* Fundalul ia apăsarea din afara meniului înaintea gesturilor pânzei (ele ascultă pe `window`, la captură); începe sub
+              bara de meniuri, deci mausul trece liber între titluri. Meniurile stau pe `body`: în locul lor ar fi sub bara de context. */}
+          <div className="meniu-fundal" aria-hidden="true" style={{ top: bara.current?.getBoundingClientRect().bottom ?? 0 }}
+            onPointerDown={(e) => { e.preventDefault(); inchide(false); inapoi.current = null; }} />
+          <div ref={meniu} className="meniu-clasic" role="menu" aria-label={t(cheie)} data-meniu-deschis={cheie}
+          style={pozitie(titluri()[deschis ?? 0], 'jos')} onKeyDown={(e) => { inMeniu(e, false); }}>
+          {liniiDeschise.map((l, k) => {
+            if (l === '-') return <div key={`-${k}`} role="separator" className="meniu-separator" />;
+            if ('sub' in l) {
+              return (
+                <button key={l.sub} type="button" role="menuitem" aria-haspopup="menu" aria-expanded={sub === l.sub} data-sub={l.sub}
+                  onClick={() => { setSub(sub === l.sub ? null : l.sub); }} onPointerEnter={(e) => { e.currentTarget.focus(); setSub(l.sub); }}>
+                  <span className="meniu-nume">{l.nume}</span><span aria-hidden="true">›</span>
+                </button>
+              );
+            }
+            return randButon(l, () => { setSub(null); });
+          })}
+          {(() => {
+            const s = liniiDeschise.find((l): l is Extract<Linie, { sub: string }> => typeof l === 'object' && 'sub' in l && l.sub === sub);
+            if (!s) return null;
+            const titlu = meniu.current?.querySelector<HTMLElement>(`[data-sub="${s.sub}"]`);
+            return (
+              <div ref={submeniu} className="meniu-clasic submeniu" role="menu" aria-label={s.nume} style={pozitie(titlu, 'dreapta')}
+                onKeyDown={(e) => { inMeniu(e, true); }}>
+                {s.randuri.map((r, k) => (r === '-' ? <div key={`-${k}`} role="separator" className="meniu-separator" /> : randButon(r)))}
+              </div>
+            );
+          })()}
+        </div>
+        </>,
+        document.body,
+      )}
+    </div>,
+    p.tinta,
+  );
+}

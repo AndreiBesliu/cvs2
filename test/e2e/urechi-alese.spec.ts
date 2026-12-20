@@ -215,6 +215,13 @@ test('în modul urechilor, meniul foii nu schimbă foaia activă și nu deschide
   await page.reload();
   const lista = page.getByTestId('lista-vectori');
   await expect(lista.locator('[data-foaie="f1"]')).toHaveAttribute('data-activa', 'da');
+  // Dialogul „Așază pe foi” se aduce la cerere: îl deschidem o dată înainte, ca bucata lui să fie încărcată. Așa, mai jos,
+  // un „Așază” care n-ar fi refuzat l-ar arăta în aceeași randare cu închiderea meniului (recenzia lui 28.2↑-11).
+  await lista.locator('[data-foaie-meniu="f1"]').click();
+  await lista.locator('[role="menu"] [data-meniu-foaie-articol="aseaza"]').click();
+  await expect(page.getByTestId('dialog-asezare')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-asezare')).toHaveCount(0);
   await page.locator('[data-actiune="export.gcode"]').click();
   const rand = page.locator('[data-urechi="p/o1"]');
   await rand.locator('[data-camp="urechi-alese"]').check();
@@ -227,7 +234,10 @@ test('în modul urechilor, meniul foii nu schimbă foaia activă și nu deschide
   // „Așază pe foi…” din meniul foii întâi: dialogul nu se deschide.
   await lista.locator('[data-foaie-meniu="f1"]').click();
   await lista.locator('[role="menu"] [data-meniu-foaie-articol="aseaza"]').click();
-  await expect(page.getByRole('dialog', { name: /Așază pe foi/ })).toHaveCount(0);
+  // Gestul s-a terminat: meniul s-a închis și au trecut două cadre; abia apoi cerem că dialogul lipsește.
+  await expect(lista.locator('[role="menu"]')).toHaveCount(0);
+  await page.evaluate(() => new Promise((r) => { requestAnimationFrame(() => { requestAnimationFrame(r); }); }));
+  await expect(page.getByTestId('dialog-asezare')).toHaveCount(0);
   await expect(lista.locator('[data-foaie="f1"]')).toHaveAttribute('data-activa', 'da');
   await expect(lista.locator('[data-foaie="f2"]')).toHaveAttribute('data-activa', 'nu');
   await expect(mod).toBeVisible();
