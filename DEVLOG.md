@@ -22940,3 +22940,18 @@ acum”, înaintea pauzei).
   echivalente pentru verdict, fiindcă o limită mai mare decât cea adevărată nu schimbă nimic (doar timpul). Pe 16 000 de
   scene distincte, 55 de verdicte schimbate, toate spre „stă”; construcțiile gata, aceleași, în cam același timp.
   Easy 3Draw 18.83.0; aplicația, neschimbată.
+
+## 2026-12-20 — Felia 3.Cg-11: proba ramurii fără rădăcină a limitei de 15° (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (20.12, ~12:19): 3.Cg-10 e în `main` (`7fae2156`); recenzia (50612124294) n-a
+găsit nicio greșeală în motor, dar ramura fără rădăcină (decizia 2 din ADR 0413) n-are probă, iar plafonul de 90° taie și o
+rădăcină care există; „Un commit raportat, cu porțile verzi. După ea, linia nu pornește nimic fără cuvântul owner-ului.”
+**Started:** 20.12, 12:20. **Completed:** 20.12, 13:30.
+
+- Fără cod nou. Probele (unitare, trei): un stâlp rezemat de o vecină se rotește în jurul unei axe aproape verticale, fără
+  rădăcină (13,67° pe hârtie); stâlpul P, atins înainte de un sfert de tură, o ține; Q, atins după, n-o ține; fără P se
+  răstoarnă. Otrăvurile `3.Cg-11.py`, doar pe ramura fără rădăcină: 4 / 4, plus martorul.
+- ADR 0413 completat: plafonul de un sfert de tură rămâne și când rădăcina e mai departe (0 verdicte schimbate pe 48 000 de
+  scene); argumentul din 3.Cg-10 corectat (dovedit doar pe axa orizontală). Antetul lui `3.Cg-10.py`, corectat.
+- Fișa, registrul otrăvurilor, nota liniei. Easy 3Draw rămâne 18.83.0.
+
