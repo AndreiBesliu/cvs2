@@ -21,7 +21,7 @@ o('M09', F, "        dupa = Math.max(dupa, dot(r, k.to));", "        dupa = Math
 o('M10', F, "const d = o.parte === 'centru' ? o.decalaj : o.decalaj + hc / 2;", "const d = o.decalaj;", 'ch', 'motivul de colț centrat în vârf')
 o('M11', F, "const rot = (phi - Math.sign(phi) * (Math.PI / 2)) / 2;", "const rot = phi / 2;", 'ch', 'motivul de colț rotit pe bisectoare (romb)')
 o('M12', F, "const yb = o.parte === 'centru' ? (km.minY + km.maxY) / 2 : km.minY;", "const yb = km.minY;", 'ch', 'la centru, baza pe contur')
-o('M13', F, "const col = laLungime(G, u0 + (w * s) / 2);", "const col = laLungime(G, u0);", 'ch', 'rigidul, așezat de la capătul lui')
+o('M13', F, "const col = colPe(G, u0 + (w * s) / 2);", "const col = colPe(G, u0);", 'ch', 'rigidul, așezat de la capătul lui')
 o('M14', F, "if (Math.abs(Math.atan2(cruce(ti, to), dot(ti, to))) > prag) rez.push({ varf: j, ti, to });", "if (Math.abs(Math.atan2(cruce(ti, to), dot(ti, to))) >= 0) rez.push({ varf: j, ti, to });", 'ch', 'fiecare vârf e colț')
 o('M15', F, "  if (!(L > 1e-9)) return { ok: false, motiv: 'colt' };", "  if (!(L > -1e9)) return { ok: false, motiv: 'colt' };", 'ch', 'colțurile fără loc nu se refuză')
 
