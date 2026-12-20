@@ -461,3 +461,11 @@ test('intrările ciudate ale unei căi, din sămânță: poligoane convexe cu v�
     }
   }
 });
+
+test('o buclă dintr-o singură cubică (capetele în același punct, mânerele departe) are lungime: nu se scoate ca un segment fără lungime', () => {
+  const bucla: Contur = { inchis: true, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: 300, y: -150 }, c2: { x: 300, y: 150 } } }] };
+  const r = chenar(bucla, MOTIV, null, opt({ parte: 'afara', forma: 'rigid' }));
+  assert.ok(r.ok || r.motiv !== 'contur', 'refuz `contur` pe o buclă cu lungime');
+  const nimic: Contur = { inchis: true, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: 0, y: 0 }, c2: { x: 0, y: 0 } } }] };
+  assert.deepEqual(chenar(nimic, MOTIV, null, opt()), { ok: false, motiv: 'contur' });
+});
