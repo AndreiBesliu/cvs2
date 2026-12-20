@@ -4547,8 +4547,8 @@ var Lego = (function (glob: typeof globalThis) {
    * ciocnirile judecate, iar `memoPe` contactele si `memoSprijin` sprijinul (invelitoarea contactului, fata de locul primei
    * piese), dupa cheile celor doua piese si asezarea lor.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean }[]; bucati: number } {
-    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false, greutate: false, sprijinita: false }));
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean }[]; bucati: number } {
+    const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false, greutate: false, sprijinita: false, vecinaCade: false }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
     const grup = piese.map((_, i) => i), radacina = (i: number): number => (grup[i] === i ? i : (grup[i] = radacina(grup[i]!)));
@@ -4937,7 +4937,10 @@ var Lego = (function (glob: typeof globalThis) {
     // din 3.Cg-12 (ADR 0414): partea din greutate data vecinelor de bucatile care stau sprijinite de ele, si cum se judeca din
     // nou fiecare grup (cu sarcinile lui de deasupra, cele de la judecata lui, plus ce primeste de la vecine)
     const laterale = new Map<number, Sarcina[]>(), judecaCu = new Map<number, { fel: "cade" | "rastoarna"; sus: readonly Sarcina[]; sta: (s: readonly Sarcina[]) => boolean }>();
-    const daVecinelor = (V: number, sp: Sprijin) => {
+    // din 3.Cg-13: cine a dat o parte fiecarei vecine; pieselor pe care sta, bucata nu le da nimic lateral (`fara`): le da
+    // deja toata greutatea ei (ADR 0348), deci un suport atins de bucata aplecata n-o primeste de doua ori
+    const dela = new Map<number, Set<number>>();
+    const daVecinelor = (g: number, V: number, sp: Sprijin, fara?: ReadonlySet<number>) => {
       if (!sp.C || !sp.vec?.size) return;
       const locuri: { g: number | null; p: [number, number] }[] = [], peGrup = new Map<number, number[]>();
       for (const [j, pt] of sp.vec) { const gj = radacina(j), l = peGrup.get(gj); if (l) l.push(...pt); else peGrup.set(gj, [...pt]); }
@@ -4947,9 +4950,10 @@ var Lego = (function (glob: typeof globalThis) {
       if (r) locuri.push({ g: null, p: r });
       const w = imparteSarcina([sp.C[0], sp.C[1]], locuri.map(l => l.p));
       locuri.forEach((l, k) => {
-        if (l.g === null || !(w[k]! > 0)) return;
-        const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }, x = laterale.get(l.g);
+        if (l.g === null || !(w[k]! > 0) || fara?.has(l.g)) return;
+        const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }, x = laterale.get(l.g), d = dela.get(l.g);
         if (x) x.push(s); else laterale.set(l.g, [s]);
+        if (d) d.add(g); else dela.set(l.g, new Set([g]));
       });
     };
     const susPe = [...stau].filter(g => !peMasa.has(g)), judecat = new Set<number>();
@@ -4988,7 +4992,7 @@ var Lego = (function (glob: typeof globalThis) {
       if (!sta(c, [], ies)) { for (const i of membri) out[i]!.cade = true; continue; }
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
-      daVecinelor(masaGrup(membri, lui).V, ies);
+      daVecinelor(g, masaGrup(membri, lui).V, ies, suporturi.get(g));
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
       for (const i of membri) for (const j of out[i]!.staPe) {
@@ -5035,16 +5039,23 @@ var Lego = (function (glob: typeof globalThis) {
       if (!sta(c0, [], ies)) { for (const i of membri) out[i]!.rastoarna = true; continue; }
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
-      daVecinelor(masaGrup(membri, lui).V, ies);
+      daVecinelor(g, masaGrup(membri, lui).V, ies);
     }
     // din 3.Cg-12 (ADR 0414): fiecare grup care sta si primeste o parte din greutatea bucatilor sprijinite de el e judecat
     // din nou, cu ea si cu sarcinile lui de deasupra; cine nu mai sta are `sprijinita`. Ce primeste nu merge mai departe: nici
     // la piesele de sub el, nici la vecinele lui
+    const nuTin = new Set<number>();
     for (const [g, lat] of laterale) {
       const j = judecaCu.get(g);
       if (!j) continue;
       const membri = membriGrup(g);
-      if (!j.sta([...j.sus, ...lat])) for (const i of membri) { out[i]![j.fel] = true; out[i]!.sprijinita = true; }
+      if (!j.sta([...j.sus, ...lat])) { nuTin.add(g); for (const i of membri) { out[i]![j.fel] = true; out[i]!.sprijinita = true; } }
+    }
+    // din 3.Cg-13: o bucata sprijinita de o vecina care nu mai tine cade si ea (statea doar sprijinita), cu felul ei si cu
+    // `vecinaCade`; nici asta nu merge mai departe. Cine da o parte a fost judecat (`judecaCu`, inaintea lui `daVecinelor`)
+    for (const n of nuTin) for (const b of dela.get(n) ?? []) {
+      const fel = judecaCu.get(b)!.fel;
+      for (const i of membriGrup(b)) { out[i]![fel] = true; out[i]!.vecinaCade = true; }
     }
     return { piese: out, bucati: jos.size };
   }

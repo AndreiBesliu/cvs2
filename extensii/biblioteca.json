@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.85.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, o piesă sprijinită de o vecină care nu ține partea primită de la ea primește și ea avertismentul că ar cădea; iar piesa pe care stă nu-i mai primește greutatea de două ori.",
+          "en": "In “The model”, a piece leaning on a neighbouring piece that can't hold its share now gets the falling warning too; and the piece it stands on no longer takes its weight twice."
+        },
+        {
           "versiune": "18.84.0",
           "data": "2026-12-20",
           "ro": "În „Modelul”, o piesă care stă sprijinită de o vecină apasă pe ea cu o parte din greutatea ei: un stâlp cu o consolă pe care se reazemă altă piesă poate primi acum avertismentul că se răstoarnă.",
@@ -454,8 +460,8 @@
           }
         }
       ],
-      "versiune": "18.84.0",
-      "continut": "e2580b9df163b91484b33edc6463d981f072b8b877e66e6de66bb77bf64983fa"
+      "versiune": "18.85.0",
+      "continut": "466c1c5c951b58433871a98b70a73707493533d3268ecae5467195fd777e9051"
     }
   ]
 }

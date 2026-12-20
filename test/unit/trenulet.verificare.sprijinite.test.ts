@@ -3,7 +3,9 @@
  * `verificaModel`. O bucată care stă doar fiindcă s-a aplecat până s-a sprijinit de o piesă vecină (ADR 0349, ADR 0410) îi
  * dă vecinei o parte din greutatea ei, cu tot ce poartă: împărțită ca o pârghie (ADR 0348) între locul pe care stă
  * (masa sau contactele de la început, la un loc) și locurile în care atinge fiecare vecină, în mijlocul fiecăruia. Vecina e
- * judecată din nou cu partea primită, pe lângă sarcinile ei de deasupra; dacă nu mai stă, are `sprijinita`.
+ * judecată din nou cu partea primită, pe lângă sarcinile ei de deasupra; dacă nu mai stă, are `sprijinita`, iar bucata
+ * sprijinită de ea cade și ea, cu `vecinaCade` (felia 3.Cg-13). Pieselor pe care stă bucata nu le dă nimic lateral: le
+ * dă deja toată greutatea ei (ADR 0348), deci un suport atins de bucata aplecată nu primește aceeași greutate de două ori.
  *
  * Valorile sunt pe hârtie (lemnul are aceeași densitate peste tot, deci greutatea e volumul; totul e lat de 10 pe y, deci
  * pe hârtie e o secțiune pe x și z):
@@ -29,7 +31,7 @@ import { L, type P3, type Tri } from './ajutor-plasa-lego.ts';
 type Prindere = { fel: string; p: number[]; d: number[]; lung: number };
 type Transf = { m: number[]; t: number[] };
 type DeVerificat = { T: Transf; tri: readonly Tri[]; prinderi: readonly Prindere[]; cheie?: string };
-type Stare = { cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean };
+type Stare = { cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean };
 const Lm = L as unknown as {
   verificaModel(piese: readonly DeVerificat[]): { piese: (Stare & { pluteste: boolean; staPe: number[] })[]; bucati: number };
 };
@@ -53,19 +55,23 @@ const stalp = (lat: number, h = 20, sus = 0) => piesa(`stalp|${lat}|${h}|${sus}`
 const brat = (gros: number, sus = 0) => piesa(`brat|${gros}|${sus}`, [[20, 0, sus], [22, 10, sus + 21 + gros]], [[10, 0, sus + 21], [20, 10, sus + 21 + gros]]);
 
 function verifica(piese: readonly DeVerificat[]): Stare[] {
-  return Lm.verificaModel(piese).piese.map((p) => ({ cade: p.cade, rastoarna: p.rastoarna, greutate: p.greutate, sprijinita: p.sprijinita }));
+  return Lm.verificaModel(piese).piese.map((p) => ({ cade: p.cade, rastoarna: p.rastoarna, greutate: p.greutate, sprijinita: p.sprijinita, vecinaCade: p.vecinaCade }));
 }
-const bine = (): Stare => ({ cade: false, rastoarna: false, greutate: false, sprijinita: false });
-const rastoarna = (sprijinita = false): Stare => ({ cade: false, rastoarna: true, greutate: false, sprijinita });
-const cade = (sprijinita = false): Stare => ({ cade: true, rastoarna: false, greutate: false, sprijinita });
+const bine = (): Stare => ({ cade: false, rastoarna: false, greutate: false, sprijinita: false, vecinaCade: false });
+const rastoarna = (sprijinita = false): Stare => ({ ...bine(), rastoarna: true, sprijinita });
+const cade = (sprijinita = false): Stare => ({ ...bine(), cade: true, sprijinita });
+/** Bucata sprijinită de o vecină care nu mai ține (3.Cg-13): cade și ea, cu felul ei (de pe masă se răstoarnă, de pe piese
+ *  ar cădea). */
+const odata = (fel: 'cade' | 'rastoarna'): Stare => ({ ...bine(), [fel]: true, vecinaCade: true });
 
 test('greutatea dată vecinelor: piesa sprijinită de consola unui stâlp îi dă o parte din greutate, iar stâlpul se răstoarnă', () => {
   // fiecare singur: stâlpul stă, piesa cu brațul se răstoarnă
   assert.deepEqual(verifica([stalp(4)]), [bine()]);
   assert.deepEqual(verifica([brat(4)]), [rastoarna()]);
-  // împreună: piesa stă, sprijinită de consolă; stâlpul primește 244,5 mm³ la x = 8,13 și se răstoarnă, din cauza ei
-  // (până la 3.Cg-12, stâlpul „stătea”: vecina nu primea nimic)
-  assert.deepEqual(verifica([stalp(4), brat(4)]), [rastoarna(true), bine()]);
+  // împreună: piesa se sprijină de consolă; stâlpul primește 244,5 mm³ la x = 8,13 și se răstoarnă, din cauza ei (până la
+  // 3.Cg-12, stâlpul „stătea”: vecina nu primea nimic), iar piesa, care stătea doar sprijinită de el, se răstoarnă odată cu
+  // el (până la 3.Cg-13, „stătea”)
+  assert.deepEqual(verifica([stalp(4), brat(4)]), [rastoarna(true), odata('rastoarna')]);
 });
 
 test('greutatea dată vecinelor: un stâlp mai lat, sau o piesă mai ușoară, ține; mai grea, nu', () => {
@@ -75,7 +81,7 @@ test('greutatea dată vecinelor: un stâlp mai lat, sau o piesă mai ușoară, �
   assert.deepEqual(verifica([stalp(5), brat(4)]), [bine(), bine()]);
   // stâlpul de 4,2 (840 mm³ la x = 2,1) cu consola de 7,8 (312 mm³ la x = 8,1): centrul la 4 291 / 1 152 = 3,72; pragul,
   // (4,2 · 1 152 − 4 291) / (8,13 − 4,2) = 139 mm³. Brațul gros de 4 îi dă 244,5 (pe motor, 272 la 7,95): se răstoarnă
-  assert.deepEqual(verifica([stalp(4.2), brat(4)]), [rastoarna(true), bine()]);
+  assert.deepEqual(verifica([stalp(4.2), brat(4)]), [rastoarna(true), odata('rastoarna')]);
   // brațul gros de 1: talpa 2 × 22 (440 mm³ la z = 11), brațul 100 mm³ la z = 21,5; V = 540, centrul la x = 19,89, z = 12,94
   // (tot în afara tălpii, deci se apleacă la fel, φ = 5,23°); ajunge la x = 20 − (0,111·cos φ + 12,94·sin φ) = 18,71, iar
   // consola primește 1,293 / 11,87 = 0,109 din 540, adică 58,8 mm³ (pe motor, 70,7 la 7,83): centrul stâlpului, la
@@ -90,7 +96,8 @@ test('greutatea dată vecinelor: și o bucată care stă pe alte piese, aplecat�
   // la x = 8,13. Stâlpul, înalt acum de 25 (1 000 mm³ la x = 2) cu consola sus (320 mm³ la x = 8): centrul la 4 560 / 1 320
   // = 3,45; cu partea primită, la (4 560 + 1 987) / 1 564,5 = 4,18, în afara tălpii: se răstoarnă
   const bloc = piesa('bloc', [[16, 0, 0], [24, 10, 5]]);
-  assert.deepEqual(verifica([stalp(4, 25), bloc, brat(4, 5)]), [rastoarna(true), bine(), bine()]);
+  // piesa, de pe bloc, ar cădea odată cu stâlpul
+  assert.deepEqual(verifica([stalp(4, 25), bloc, brat(4, 5)]), [rastoarna(true), bine(), odata('cade')]);
   assert.deepEqual([...Lm.verificaModel([stalp(4, 25), bloc, brat(4, 5)]).piese[2]!.staPe], [1]);
   // fără stâlp, piesa ar cădea de pe bloc; cu stâlpul lat de 5 (1 250 mm³ la x = 2,5, consola 280 la x = 8,5: 5 505 /
   // 1 530 = 3,60; cu partea primită, (5 505 + 1 987) / 1 774,5 = 4,22, în talpă): stă
@@ -111,7 +118,7 @@ test('greutatea dată vecinelor: o vecină care stă pe alte piese ar cădea, di
   // partea primită (244,5 mm³ la 8,13), centrul stâlpului ajunge la 4,51, în afara contactului: ar cădea, iar aplecat peste
   // x = 4 nu se sprijină pe nimic în 15°
   const blocLat = piesa('bloc-lat', [[-10, 0, 0], [24, 10, 5]]);
-  assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(4, 5)]), [bine(), cade(true), bine()]);
+  assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(4, 5)]), [bine(), cade(true), odata('cade')]);
   // singur, stâlpul stă pe bloc; cu stâlpul lat de 5, ține
   assert.deepEqual(verifica([blocLat, stalp(4, 20, 5)]), [bine(), bine()]);
   assert.deepEqual(verifica([blocLat, stalp(5, 20, 5), brat(4, 5)]), [bine(), bine(), bine()]);
@@ -121,7 +128,7 @@ test('greutatea dată vecinelor: contează cum stă piesa la judecata ei cu sarc
   // brațul gros de 1,6: talpa 2 × 22,6 (452 mm³ la x = 21, z = 11,3), brațul 160 mm³ la x = 15, z = 21,8; V = 612, centrul
   // la x = 19,43, z = 14,04: singură se apleacă pe consolă, iar consola primește (0,567·cos φ + 14,04·sin φ) / 11,87 =
   // 0,155 din 612, adică 95 mm³, peste pragul de 77,5: stâlpul se răstoarnă
-  assert.deepEqual(verifica([stalp(4), brat(1.6)]), [rastoarna(true), bine()]);
+  assert.deepEqual(verifica([stalp(4), brat(1.6)]), [rastoarna(true), odata('rastoarna')]);
   // cu o cutie de 2 × 30 (600 mm³ la x = 21) pe vârful tălpii, centrul comun ajunge la (11 892 + 12 600) / 1 212 = 20,21, în
   // talpă: cu sarcina ei, piesa stă dreaptă, fără să se aplece, deci nu se sprijină de consolă și nu-i dă nimic
   const cutiePeTalpa = piesa('cutie-pe-talpa', [[20, 0, 22.6], [22, 10, 52.6]]);
@@ -130,7 +137,39 @@ test('greutatea dată vecinelor: contează cum stă piesa la judecata ei cu sarc
   // (0,818·cos φ + 14,68·sin φ) / 11,87 = 0,181 din 660, adică 120 mm³, iar stâlpul de pe bloc ar cădea (4,14); cu o cutie
   // de 2 × 40 (800 mm³ la x = 21) pe talpă, centrul comun ajunge la (12 660 + 16 800) / 1 460 = 20,18, în contact: stă drept
   const blocLat = piesa('bloc-lat', [[-10, 0, 0], [24, 10, 5]]);
-  assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(2, 5)]), [bine(), cade(true), bine()]);
+  assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(2, 5)]), [bine(), cade(true), odata('cade')]);
   const cutieSus = piesa('cutie-pe-talpa-sus', [[20, 0, 28], [22, 10, 68]]);
   assert.deepEqual(verifica([blocLat, stalp(4, 20, 5), brat(2, 5), cutieSus]), [bine(), bine(), bine(), bine()]);
+});
+
+// --- Suportul atins de bucata aplecată (felia 3.Cg-13, după recenzia lui 3.Cg-12): nu primește aceeași greutate de două ori
+/** S, o piesă în L pe masă: talpa x −10 … 10 (z 0 … 12; 2 400 mm³ la x = 0), puntea x −10 … 30 (z 12 … 16; 1 600 la x = 10)
+ *  și turnul x 26 … 30 (z 16 … 36; 800 la x = 28). V = 4 800, centrul la x = 38 400 / 4 800 = 8, în talpă. */
+const suportL = (sus = 0) => piesa(`suportL|${sus}`, [[-10, 0, sus], [10, 10, sus + 12]], [[-10, 0, sus + 12], [30, 10, sus + 16]], [[26, 0, sus + 16], [30, 10, sus + 36]]);
+/** B, pe puntea lui S: talpa x 12 … 14 (z 16 … 16 + 21 + g) și brațul x 14 … 28, gros de g, deasupra turnului. */
+const peL = (g: number, sus = 0) => piesa(`peL|${g}|${sus}`, [[12, 0, sus + 16], [14, 10, sus + 37 + g]], [[14, 0, sus + 37], [28, 10, sus + 37 + g]]);
+
+test('suportul atins de bucata aplecată nu primește aceeași greutate de două ori: piesa în L ține', () => {
+  // B, cu brațul gros de 3: talpa 2 × 24 (480 mm³ la x = 13), brațul 14 × 3 (420 la x = 21); V = 900, centrul la x = 16,73,
+  // în afara tălpii (12 … 14): se apleacă peste x = 14 până când colțul (28, 37) al brațului coboară pe turn (z = 36):
+  // 21·cos φ − 14·sin φ = 20, deci φ = 3,90°, la x = 29,40 (pe turn, 26 … 30); centrul ajunge la 17,87, între 14 și 29,40:
+  // stă. Toată greutatea lui merge în S (și talpa, și locul atins sunt pe S), deci S o primește o singură dată: centrul
+  // comun, (38 400 + 900 · 16,73) / 5 700 = 9,38, în talpă: stă. Până la 3.Cg-13, S primea și partea de pe turn (0,251 din
+  // 900, la x = 29,40), centrul ajungea la 10,14, iar S „se răstoarna sub greutatea pieselor sprijinite de ea”
+  assert.deepEqual(verifica([suportL(), peL(3)]), [bine(), bine()]);
+  // martorii: S singur stă; fără turn, B ar cădea de pe punte; cu brațul gros de 6 (V = 1 380, centrul la 17,57), centrul
+  // comun ajunge la (38 400 + 1 380 · 17,57) / 6 180 = 10,14, iar S se răstoarnă sub greutatea pieselor de deasupra: suportul
+  // primește tot ce primea (ADR 0414, decizia 4)
+  assert.deepEqual(verifica([suportL()]), [bine()]);
+  const faraTurn = piesa('suportL-fara-turn', [[-10, 0, 0], [10, 10, 12]], [[-10, 0, 12], [30, 10, 16]]);
+  assert.deepEqual(verifica([faraTurn, peL(3)]), [bine(), cade()]);
+  assert.deepEqual(verifica([suportL(), peL(6)]), [{ ...rastoarna(), greutate: true }, bine()]);
+});
+
+test('suportul atins de bucata aplecată, pe alte piese: nici el nu primește greutatea de două ori', () => {
+  // aceeași scenă, ridicată cu 5 pe un bloc sub talpa lui S (x −10 … 10, z 0 … 5): S stă pe bloc, B pe S. Cu partea de pe
+  // turn primită a doua oară, S ar fi căzut de pe bloc
+  const sub = piesa('sub-L', [[-10, 0, 0], [10, 10, 5]]);
+  assert.deepEqual(verifica([sub, suportL(5), peL(3, 5)]), [bine(), bine(), bine()]);
+  assert.deepEqual(verifica([sub, suportL(5), peL(6, 5)]), [bine(), { ...cade(), greutate: true }, bine()]);
 });

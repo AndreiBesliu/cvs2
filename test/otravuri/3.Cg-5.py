@@ -44,7 +44,7 @@ o('M14', LG, "sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] });", "sa
 o('A01', AT, 'data-stare="cade"${deCe}', 'data-stare="cade"${st.sprijinita ? " data-sprijinita" : ""}', 'e2e', 'fără atributul greutății pe „ar cădea”')
 o('A02', AT, '${st.greutate\n        ? (st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă, sub', '${false\n        ? (st.prinsa.length ? tr("Ar cădea, cu piesele de care e prinsă, sub', 'e2e', '„ar cădea” cu textul de până acum, fără cauză')
 o('A03', AT, 'data-stare="rastoarna"${deCe}>${st.greutate', 'data-stare="rastoarna"${deCe}>${false', 'e2e', '„se răstoarnă” cu textul de până acum, fără cauză')
-o('A04', AT, ', rastoarna: v.piese[i]!.rastoarna, greutate: v.piese[i]!.greutate, sprijinita: v.piese[i]!.sprijinita }', ', rastoarna: v.piese[i]!.rastoarna, sprijinita: v.piese[i]!.sprijinita }', 'e2e', 'starea din atelier fără greutate')
+o('A04', AT, ', rastoarna: v.piese[i]!.rastoarna, greutate: v.piese[i]!.greutate, sprijinita', ', rastoarna: v.piese[i]!.rastoarna, sprijinita', 'e2e', 'starea din atelier fără greutate')
 o('H01', AT, ' Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor.', '', 'e2e', 'textul de ajutor, fără propoziția greutății')
 o('N01', T, ' The pieces on top press down: one that would stand on its own can fall or tip over under their weight.', '', 'e2e', 'textul de ajutor în engleză, fără propoziția greutății')
 o('N02', T, '"Would fall off {0} under the weight of the pieces on top: the centre of gravity, with them, is outside what it rests on."', '""', 'engleza', 'rândul „ar cădea sub greutate”, netradus')

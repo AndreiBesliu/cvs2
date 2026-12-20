@@ -89,7 +89,7 @@ test('placa pe cărămidă e prinsă; cu o placă mai sus, plutește; cu o plac�
   // fără nicio piesă aleasă, nu e nimic de spus despre una
   await expect(page.locator('#at-m-stare')).toHaveCount(0);
   // pagina spune ce face verificarea
-  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă, iar aplecată cu cel mult 15° nu se sprijină pe o piesă vecină), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc, pe masă sau pe o piesă vecină) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. Și o piesă sprijinită de o vecină apasă pe ea, cu o parte din greutatea ei. E un avertisment: piesa rămâne unde ai pus-o.');
+  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă, iar aplecată cu cel mult 15° nu se sprijină pe o piesă vecină), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc, pe masă sau pe o piesă vecină) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. Și o piesă sprijinită de o vecină apasă pe ea, cu o parte din greutatea ei; dacă vecina nu ține, cade și piesa sprijinită. E un avertisment: piesa rămâne unde ai pus-o.');
   await alege(page, 1);
   await expect(stare(page)).toHaveText([`Prinsă de ${CARAMIDA}.`]);
   expect(await feluri(page)).toEqual(['prinsa']);
@@ -499,33 +499,40 @@ test('a doua aplecare (ADR 0411, 3.Cg-8): placa lată de pe un stâlp atinge în
   expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/rastoarna|vecin/);
 });
 
-test('greutatea dată vecinelor (ADR 0414, 3.Cg-12): stâlpul cu consolă se răstoarnă sub piesa sprijinită de ea; cu consola mai scurtă, ține', async ({ page }) => {
+test('greutatea dată vecinelor (ADR 0414, 3.Cg-12): stâlpul cu consolă se răstoarnă sub piesa sprijinită de ea, iar piesa odată cu el; cu consola mai scurtă, ține', async ({ page }) => {
   // n: un stâlp 1 × 1, înalt de șase plăci, cu o consolă 3 × 1 prinsă deasupra; singur stă. u, alături: un stâlp 1 × 1 de
   // opt plăci, cu un braț 4 × 1 gros de două plăci prins deasupra, spre n: centrul lor comun iese din stâlp, deci singur se
-  // răstoarnă. Împreună, u se apleacă până își sprijină capătul brațului pe consola lui n și stă; n primește o parte din
-  // greutatea lui u, într-un loc din afara stâlpului, și se răstoarnă din cauza ei (până la 3.Cg-12, n „stătea”)
+  // răstoarnă. Împreună, u se apleacă până își sprijină capătul brațului pe consola lui n; n primește o parte din greutatea
+  // lui u, într-un loc din afara stâlpului, și se răstoarnă din cauza ei (până la 3.Cg-12, n „stătea”), iar u, care stătea
+  // doar sprijinit de n, se răstoarnă odată cu el (până la 3.Cg-13, u „stătea”)
   const def = (w: number, placi: number) => ({ tip: 'caramida', celule: [...Array(w).keys()].map((i) => [i, 0]), placi, ...baza });
   const bloc = (id: string, w: number, placi: number, x: number, z: number) => ({ id, def: def(w, placi), x, y: 0, z, rot: 0, culoare: ALB });
-  const u = [bloc('u', 1, 8, 5, 0), bloc('b', 4, 2, 2, 8)];
-  await deschide(page, { model: [bloc('n', 1, 6, 0, 0), bloc('k', 3, 1, 0, 6), ...u] });
+  const n = [bloc('n', 1, 6, 0, 0), bloc('k', 3, 1, 0, 6)], u = [bloc('u', 1, 8, 5, 0), bloc('b', 4, 2, 2, 8)];
+  await deschide(page, { model: [...n, ...u] });
   await modelul(page);
-  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', '', '']);
+  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', 'rastoarna', 'rastoarna']);
   await alege(page, 0);
   await expect(stare(page).first()).toHaveText('Se răstoarnă, cu piesele de care e prinsă, sub greutatea pieselor sprijinite de ele: centrul de greutate, cu ele, iese din locul pe care stau pe masă.');
   await expect(stare(page).first()).toHaveAttribute('data-sprijinita', '');
   await expect(stare(page).first()).not.toHaveAttribute('data-greutate');
-  // martorii: fiecare singur (n stă, u se răstoarnă); cu consola de 2, locul atins e mai aproape de stâlp, iar n ține
-  await deschide(page, { model: [bloc('n', 1, 6, 0, 0), bloc('k', 3, 1, 0, 6)] });
+  await expect(stare(page).first()).not.toHaveAttribute('data-vecina');
+  await alege(page, 2);
+  await expect(stare(page).first()).toHaveText('Se răstoarnă, cu piesele de care e prinsă: piesa vecină de care se sprijină nu ține greutatea pe care i-o dau.');
+  await expect(stare(page).first()).toHaveAttribute('data-vecina', '');
+  await expect(stare(page).first()).not.toHaveAttribute('data-sprijinita');
+  // martorii: fiecare singur (n stă, u se răstoarnă); cu consola de 2 (același braț), u se oprește pe ea mai aproape de
+  // stâlp, iar n ține; doar consola se schimbă
+  await deschide(page, { model: n });
   await modelul(page);
   expect(await semne(page)).toEqual(['', '']);
   await deschide(page, { model: u });
   await modelul(page);
   expect(await semne(page)).toEqual(['rastoarna', 'rastoarna']);
-  await deschide(page, { model: [bloc('n', 1, 6, 0, 0), bloc('k', 2, 1, 0, 6), bloc('u', 1, 8, 5, 0), bloc('b', 4, 1, 2, 8)] });
+  await deschide(page, { model: [bloc('n', 1, 6, 0, 0), bloc('k', 2, 1, 0, 6), ...u] });
   await modelul(page);
   expect(await semne(page)).toEqual(['', '', '', '']);
   // verificarea nu se ține în model
-  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/rastoarna|sprijinit/);
+  expect(await page.evaluate((k) => localStorage.getItem(k) ?? '', CHEIE)).not.toMatch(/rastoarna|sprijinit|vecin/);
 });
 
 test('un model ținut de dinainte se verifică la deschidere; verificarea nu se ține în model', async ({ page }) => {
