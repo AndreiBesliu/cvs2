@@ -303,7 +303,7 @@ Recenzia independentă a lui 28.9↑e (rularea 50620377542) a găsit două lucru
   browser”), nu după simplul drept al contului.
 
 Serverul nu se schimbă. Setările cotelor cu mai multe file deschise (aceeași scăpare ca a mașinii, `src/app/setariCote.ts`)
-rămân o felie separată, la owner.
+rămân o felie separată, la owner (pornită pe 20.12: felia 10.4↑g-2, ADR 0330, cu ochiul cotelor).
 
 **Mărunțișurile recenziei lui 28.9↑e-2 (felia 28.9↑e-3).** Bifa „și tăieturile cât foaia” (`prinFoaie`) era singurul câmp
 al Mașinii mele care nu făcea vechi rezultatul ferestrei deschise când se schimba din altă parte: fereastra o citește direct din

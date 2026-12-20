@@ -23105,3 +23105,21 @@ doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”
 
 **Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
 și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.
+
+## 2026-12-20 — Linia exportului: 10.4↑g-2, setările și ochiul cotelor cu mai multe file deschise (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește repararea cotelor cu mai multe file” (owner-ul, în sesiunea liniei exportului; felia lăsată la owner de
+ADR 0295, după 28.9↑e-2).
+**Started:** 20.12, 17:32.
+
+- `src/app/setariCote.ts`: depozitul setărilor cotelor ascultă evenimentul `storage` (`dinAltaFila`), de la prima citire sau
+  scriere, ca `masinaMea.ts`.
+- `src/ui/coteVedere.ts`: la fel foile cu cotele ascunse (ochiul din listă, `ascunseDinAltaFila`).
+- Probele întâi, roșii pe codul de dinainte: `setari.spec.ts` și `cote.panou.spec.ts` (două file), `setariCont.emulator.spec.ts`
+  (două file ale aceluiași cont).
+- ADR 0330 (secțiunea nouă), ADR 0295 (nota), fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 18:15; browserul 13 / 13 pe Setări și pe panoul cotei, emulatoarele 6 / 6 (setările în cont și Mașina
+mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
+în CI.
+

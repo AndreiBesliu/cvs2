@@ -222,6 +222,8 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   neschimbat. Totalul +0,1 kB, pornirea +0.
 - **20.12: 28.9↑e-3 gata** (mărunțișurile recenziei lui 28.9↑e-2): bifa „și tăieturile cât foaia”, schimbată din altă parte,
   face vechi rezultatul ferestrei; trecerea cotelor la redeschiderea Setărilor are proba ei pe emulatoare.
+- **20.12: 10.4↑g-2 gata** (la „Pornește repararea cotelor cu mai multe file” al owner-ului; o felie a cotelor, făcută aici,
+  fiindcă scăparea s-a găsit la Mașina mea): setările cotelor și ochiul cotelor urmează celelalte file ale browserului.
 
 ## Ce s-a găsit (23.11)
 
