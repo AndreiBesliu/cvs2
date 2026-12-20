@@ -111,6 +111,14 @@ function orientat(c: Contur, parte: ParteChenar): Contur {
 
 type Colt = { readonly varf: number; readonly ti: P; readonly to: P };
 
+const FARA_LUNGIME = 1e-9;
+function faraLungime(g: Seg): boolean {
+  const d = (q: P): number => Math.hypot(q.x - g.a.x, q.y - g.a.y);
+  if (d(g.b) > FARA_LUNGIME) return false;
+  if (g.s.tip === 'C') return d(g.s.c1) <= FARA_LUNGIME && d(g.s.c2) <= FARA_LUNGIME;
+  return true;
+}
+
 function colturi(c: Contur, segs: readonly Seg[], unghi: number): Colt[] {
   const m = segs.length, rez: Colt[] = [];
   const prag = (unghi * Math.PI) / 180;
@@ -300,8 +308,11 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
   if (colt && colt.length > 0 && !kc) return { ok: false, motiv: 'motiv' };
 
   const c = orientat(contur0, o.parte);
-  const m = numarSegmente(c);
-  const segs: Seg[] = Array.from({ length: m }, (_, i) => segment(c, i));
+  // Segmentele fără lungime (un vârf pus de două ori, o cubică strânsă într-un punct) se scot: n-au tangentă, deci ar ascunde
+  // colțul din jurul lor (recenzia lui 10.8↑a-2).
+  const segs: Seg[] = Array.from({ length: numarSegmente(c) }, (_, i) => segment(c, i)).filter((g) => !faraLungime(g));
+  if (segs.length === 0) return { ok: false, motiv: 'contur' };
+  const m = segs.length;
   const cs = colturi(c, segs, o.unghiColt);
   const w = km.maxX - km.minX;
   const yb = o.parte === 'centru' ? (km.minY + km.maxY) / 2 : km.minY;

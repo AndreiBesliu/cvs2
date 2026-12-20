@@ -391,3 +391,73 @@ test('fără motiv de colț, o linie deschisă a motivului se taie și ea pe bis
   }
   assert.equal(capete, 8);
 });
+
+test('un vârf pus de două ori (un segment fără lungime) nu ascunde colțul: dreptunghiul cu (100, 0) dublat iese ca cel curat, cu colțurile pline', () => {
+  const D = conturDreptunghi(0, 0, 100, 60);
+  const i = D.varfuri.findIndex((v) => v.p.x === 100 && v.p.y === 0);
+  assert.ok(i >= 0);
+  const dublat: Contur = { inchis: true, varfuri: [...D.varfuri.slice(0, i + 1), { p: { x: 100, y: 0 }, s: LINIE }, ...D.varfuri.slice(i + 1)] };
+  const r = bun(chenar(dublat, MOTIV, null, opt({ parte: 'afara' })));
+  assert.deepEqual(r.numere.map((x) => x.n).sort((a, b) => a - b), [7, 7, 11, 11]);
+  judeca(r, { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, 1, 320 * 5 + 4 * 25);
+});
+
+test('o cale care pornește cu o cubică cu mânerul retras în capăt: normala din capăt e (1, 0), din limită; banda [0, 5] × [−100, 0], aria 500', () => {
+  const cale: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: 0, y: 0 }, c2: { x: 0, y: -66 } } }, { p: { x: 0, y: -100 }, s: LINIE }] };
+  const r = bun(chenar(cale, MOTIV, null, opt({ parte: 'inauntru' })));
+  let a = 0;
+  for (const fs of toate(r)) for (const f of fs) {
+    if (f.inchis) a += Math.abs(arie(poligon(f, 64)));
+    for (const q of poligon(f, 64)) assert.ok(q.x > -1e-6 && q.x < 5 + 1e-6 && q.y < 1e-6 && q.y > -100 - 1e-6, `punctul (${q.x}, ${q.y}) iese din bandă`);
+  }
+  assert.ok(Math.abs(a - 500) < 1e-3, `aria ${a}`);
+});
+
+/** Generatorul din sămânță (mulberry32). */
+function aleator(samanta: number): () => number {
+  let a = samanta >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+test('intrările ciudate ale unei căi, din sămânță: poligoane convexe cu vârfuri dublate și laturi drepte scrise ca cubice degenerate (mânere retrase sau pe latură), în afară și înăuntru, îndoit și rigid; fiecare chenar judecat de oracol ca al poligonului curat', () => {
+  for (let samanta = 1; samanta <= 24; samanta++) {
+    const rnd = aleator(samanta);
+    // Vârfurile pe cercul R = 80, cu golurile între 40° și 150° (cotiturile de cel puțin 40°, peste unghiul colțurilor).
+    const unghiuri: number[] = [];
+    let u = rnd() * 360;
+    for (let rest = 360; rest > 0;) {
+      const g = rest <= 150 ? rest : Math.min(150, 40 + rnd() * 110);
+      if (rest - g > 0 && rest - g < 40) continue;
+      unghiuri.push(u); u += g; rest -= g;
+    }
+    const v = unghiuri.map((a) => ({ x: 80 * Math.cos((a * Math.PI) / 180), y: 80 * Math.sin((a * Math.PI) / 180) }));
+    if (v.length < 3) continue;
+    const varfuri: Contur['varfuri'][number][] = [];
+    for (let i = 0; i < v.length; i++) {
+      const a = v[i]!, b = v[(i + 1) % v.length]!;
+      const pe = (t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      const fel = Math.floor(rnd() * 4);
+      const s = fel === 0 ? LINIE
+        : fel === 1 ? { tip: 'C' as const, c1: { ...a }, c2: pe(0.2 + rnd() * 0.6) }
+        : fel === 2 ? { tip: 'C' as const, c1: pe(0.2 + rnd() * 0.6), c2: { ...b } }
+        : { tip: 'C' as const, c1: { ...a }, c2: { ...b } };
+      varfuri.push({ p: a, s });
+      if (rnd() < 0.3) varfuri.push({ p: { ...b }, s: LINIE });
+    }
+    const C: Contur = { inchis: true, varfuri };
+    for (const parte of ['afara', 'inauntru'] as const) {
+      const forma = samanta % 2 === 0 ? 'indoit' : 'rigid';
+      const semn = parte === 'afara' ? 1 : -1;
+      const r = chenar(C, MOTIV, null, opt({ parte, forma }));
+      if (!r.ok) assert.fail(`sămânța ${samanta}, ${parte}, ${forma}: refuz ${r.motiv}`);
+      const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'convex', varfuri: v }, semn, vmin: 0, vmax: 5, arieBanda: arieBandaConvex(v, 5, semn), tol: 0.02, pas: 0.9, marja: 0.05 });
+      assert.deepEqual(rau, [], `sămânța ${samanta}, ${parte}, ${forma}`);
+    }
+  }
+});
