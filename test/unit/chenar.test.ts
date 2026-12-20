@@ -153,3 +153,31 @@ test('dreptunghiul cu colțuri rotunde R10, în afară: o singură latură, făr
   const i = bun(chenar(conturDreptunghi(0, 0, 100, 60, 10), MOTIV, null, opt({ parte: 'inauntru' })));
   judeca(i, { fel: 'rotunjit', x: 0, y: 0, w: 100, h: 60, r: 10 }, -1, L * 5 - Math.PI * 25);
 });
+
+test('rotunjirea la cel mai apropiat număr: pe R55, 2π·55 / 10 = 34,56 dă 35 de motive, nu 34', () => {
+  const r = bun(chenar(conturCerc(0, 0, 55), MOTIV, null, opt({ parte: 'afara' })));
+  assert.equal(r.numere[0]?.n, 35);
+});
+
+test('pe o cale de 105 mm, cu lățimea păstrată: 10 motive, jumătate de gol (0,25) la fiecare capăt, primul de la 0,25, ultimul până la 104,75', () => {
+  const linie: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: LINIE }, { p: { x: 105, y: 0 }, s: LINIE }] };
+  const r = bun(chenar(linie, MOTIV, null, opt({ parte: 'inauntru', numar: { fel: 'latime' } })));
+  assert.equal(r.numere[0]?.n, 10);
+  const xs = r.laturi[0]!.map((m) => poligon(m[0] as FormaJson, 4).map((q) => q.x));
+  assert.ok(Math.abs(Math.min(...xs[0]!) - 0.25) < 1e-9, `${Math.min(...xs[0]!)}`);
+  assert.ok(Math.abs(Math.max(...xs[9]!) - 104.75) < 1e-9, `${Math.max(...xs[9]!)}`);
+});
+
+test('rigid pe o cale dreaptă de 100 mm: motivul i ocupă exact [10·i, 10·i + 10]', () => {
+  const linie: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: LINIE }, { p: { x: 100, y: 0 }, s: LINIE }] };
+  const r = bun(chenar(linie, MOTIV, null, opt({ parte: 'inauntru', forma: 'rigid' })));
+  r.laturi[0]!.forEach((m, i) => {
+    const xs = poligon(m[0] as FormaJson, 4).map((q) => q.x);
+    assert.ok(Math.abs(Math.min(...xs) - 10 * i) < 1e-9 && Math.abs(Math.max(...xs) - (10 * i + 10)) < 1e-9, `motivul ${i}`);
+  });
+});
+
+test('pe cerc, fiecare latură a motivului îndoit iese dintr-o cubică (tangentele hărții exacte, fără înjumătățiri; încă una peste o îmbinare a cercului)', () => {
+  const r = bun(chenar(conturCerc(0, 0, 50), MOTIV, null, opt({ parte: 'afara' })));
+  for (const m of r.laturi[0]!) assert.ok((m[0]?.varfuri.length ?? 0) <= 6, `${m[0]?.varfuri.length} vârfuri`);
+});
