@@ -18,8 +18,11 @@ E2E = ['test/e2e/clasic.schelet.spec.ts', 'test/e2e/clasic.stare.spec.ts', 'test
 o('T01', 'src/app/App.tsx', "  const aranjament = (telefon ? aranjamentAles.telefon : undefined) ?? aranjamentAles;",
   "  const aranjament = aranjamentAles;", 'e2e',
   'pe telefon, Clasicul rămâne cu locurile lui ascunse: Lipire și Grilă nu se văd (ca pe -4)')
-o('T02', 'src/ui/aranjamentClasic.ts', "  telefon: { ...ARANJAMENT_MODERN, id: 'clasic' },", "  telefon: { ...ARANJAMENT_MODERN, id: 'clasic', locuri: { stare: [] } },", 'e2e',
-  'pe telefon, un loc al Clasicului rămâne în DOM (ascuns): Lipire și Grilă se mută acolo și nu se văd')
+# T02, întâi cu un loc gol (`locuri: { stare: [] }`), a scăpat: fără grupurile barei de stare nu se pune `#loc-ajutoare`,
+# deci Lipire rămâne la vedere; practic echivalentă. Otrava care contează: varianta de telefon păstrează bara de stare.
+o('T02', 'src/ui/aranjamentClasic.ts', "  telefon: { ...ARANJAMENT_MODERN, id: 'clasic' },",
+  "  telefon: { ...ARANJAMENT_MODERN, id: 'clasic', locuri: { stare: [] }, stare: [{ id: 'ajutoare', intrari: [{ control: 'ajutoare' }] }] },", 'e2e',
+  'pe telefon, varianta păstrează bara de stare (ascunsă): Lipire și Grilă se mută acolo și nu se văd')
 o('T03', PT, "  m.addEventListener('change', f);\n", "", 'e2e',
   'lățirea ferestrei peste telefon nu e urmată: bara de stare a Clasicului nu vine înapoi')
 o('T04', INC, "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');",
