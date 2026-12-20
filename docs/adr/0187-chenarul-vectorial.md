@@ -83,7 +83,7 @@ rigid și colțurile, prin hărți afine. **Abatere de la propunere:** motivul d
 la un colț drept și ar intra peste laturi), ci ca latura de dinainte, rotit cu (φ ∓ 90°) / 2 (§4, la zi). Lungimea unei
 laturi vine din tabelul des al conturului (coarde), deci factorul pe lungime e al hârtiei la 1e-5; capetele laturii sunt
 exacte. Fără motiv de colț, laturile se întâlnesc în colț netăiate (în afară, colțul rămâne gol; înăuntru, capetele se
-suprapun): tăierea pe bisectoare e 10.8↑a-3.
+suprapun): tăierea pe bisectoare e 10.8↑a-3 (mai jos).
 
 Oracolul independent: `test/oracles/chenar.ts` (fără importuri din `src/`), pe un cerc, un dreptunghi (în afară, cu colțurile
 drepte) și un dreptunghi rotunjit, cu motivul un dreptunghi plin: banda (fiecare punct la distanța cuvenită de contur), aria
@@ -111,3 +111,29 @@ Recenzia independentă (50658796504) a găsit două lucruri importante și o pro
    fi fost desenat conturul (pe o cale deschisă, spre stânga ei).
 
 Otrăvurile `10.8a-2`.
+
+## Implementarea (10.8↑a-3, laturile tăiate pe bisectoare)
+
+Fără motiv de colț, laturile se întâlnesc în colț (răspunsul 3 al owner-ului: „Motiv de colț sau bisectoare”):
+
+1. **Unde încep motivele.** Pe latura care pleacă din colț, banda de înălțime v începe la u = v · tan(φ / 2) față de vârf
+   (φ cotitura, cu semn: pozitivă spre partea benzii), iar pe cea care ajunge, se termină la L − v · tan(φ / 2): acolo e
+   bisectoarea colțului (dreapta prin vârf și prin punctul de teșitură al benzii). Motivele se așază de la
+   min(v · tan(φ / 2)) pe înălțimea motivului: negativ, latura se **prelungește** drept dincolo de vârf, pe tangenta din
+   capăt (colțul din afară); pozitiv, se **scurtează** (colțul dinăuntru, cu banda depărtată de contur prin decalaj). Așa,
+   niciun motiv nu rămâne întreg dincolo de bisectoare. Numărul și întinderea se socotesc pe lungimea astfel prelungită (la
+   dreptunghiul 100 × 60 în afară, cu motivul de 5 mm: 110 și 70, deci 11 și 7 motive).
+2. **Tăietura.** Fiecare motiv atins de bisectoare (în raza |v| · |tan(φ / 2)| a vârfului) se taie pe ea, după ce a trecut
+   prin hartă: liniile și cubicele se despart în punctele de trecere (de Casteljau), punctele se pun exact pe dreaptă, iar o
+   formă închisă se închide la loc pe bisectoare, legând trecerile ordonate pe dreaptă două câte două (o curbă simplă intră
+   și iese alternativ: un pieptene tăiat prin ambii dinți rămâne o singură formă, cu crestătura). O linie deschisă a
+   motivului se taie în bucăți. Un punct pe dreaptă e păstrat, de ambele părți.
+3. **Ce iese.** În afară, colțul se umple ca o teșitură (la 90°, pătratul); înăuntru, suprapunerea dintre laturi pleacă. Pe o
+   latură curbă, curbele motivului se rup exact unde latura trece în prelungirea dreaptă (curbura sare acolo). Merge îndoit
+   și rigid, pe căi deschise (doar la colțurile dintre capete) și la „centru” (prelungirea ține seama și de partea benzii de
+   sub contur).
+
+Oracolul are acum și poligonul convex (distanța = cea mai mare distanță cu semn la o latură, deci banda cu teșituri), iar
+probele judecă acoperirea exactă, fără goluri și fără suprapuneri, pe dreptunghi, triunghi și hexagon, în afară și înăuntru,
+cu motivul îngust și cu decalaj. Otrăvurile `10.8a-3` (13 / 13; „motivele tăiate de tot” ar fi echivalentă, deci nu e în
+listă); M13 din `10.8a-1` a primit ancora nouă și e prinsă din nou.
