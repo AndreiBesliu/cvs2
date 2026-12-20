@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 19.12.2026, noaptea (după unirea 297)
+
+- **`main` = `3cf99f0c`** (unirea 297, 28.2↑-11). Unirile 294–297 în „Decizii luate”.
+- **28.2↑-3** (bara de meniuri a Clasicului) și reparațiile ei (-12, -13, -16, -17) așteaptă pe `wip/28.1e-zoom`:
+  cinci recenzii la rând au găsit taste care trec de meniu la desen. Owner-ul a ales, pe 20.12, un ascultător pus la
+  pornire (28.2↑-18). După el, -3…-18 se unesc împreună, cu un complet și o recenzie. 28.2↑-4 parcată până atunci.
+- **Atelierul:** 3.Cg-10 în `main` (unirea 298, `7fae2156`, pe test); urmează 3.Cg-11 (proba ramurii fără rădăcină). **Exportul:** 28.9↑e
+  („Mașina mea” în cont, serverul întâi), pornită de owner pe 20.12. **Tăierea:** fără felie. **Linia 3D:** nimic fără owner.
+
 ## Starea pe 19.12.2026, seara (după unirea 293)
 
 - **`main` = `501b5df0`** (unirea 293), pe test din ~16:45, proba de fum bună. Unirile 290–293 în „Decizii luate”.

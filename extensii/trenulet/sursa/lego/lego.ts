@@ -4729,6 +4729,22 @@ var Lego = (function (glob: typeof globalThis) {
         const m = matriceAxa(w, phi), P0: P3 = [P[0], P[1], P[2] + nivel], r = roteste(m, P0);
         return { m, t: [P0[0] - r[0], P0[1] - r[1], P0[2] - r[2]] };
       };
+      // din 3.Cg-10 (ADR 0413): unghiul la care inclinarea ajunge la INCLINARE_MAX, rotind verticala bucatii `r` in jurul
+      // axei de directie unitara `ax` (cu partea centrului in jos): componenta ei pe z e c + a·cos φ + b·sin φ, deci primul
+      // φ pozitiv la care ajunge la cos INCLINARE_MAX. Daca nu ajunge niciodata (o axa aproape verticala), un sfert de tura
+      const panaLaInclinare = (r: P3, ax: P3): number => {
+        const wr = ax[0] * r[0] + ax[1] * r[1] + ax[2] * r[2], c = ax[2] * wr, a = r[2] - ax[2] * wr, b = ax[0] * r[1] - ax[1] * r[0];
+        const K = Math.cos(INCLINARE_MAX * Math.PI / 180), R = Math.hypot(a, b);
+        let primul = Math.PI / 2;
+        if (R > 1e-12 && Math.abs(K - c) <= R) {
+          const del = Math.atan2(b, a), A = Math.acos((K - c) / R);
+          for (const phi of [del + A, del - A]) {
+            const f = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            if (f > 1e-12) primul = Math.min(primul, f);
+          }
+        }
+        return primul;
+      };
       // din 3.Cg-8 (ADR 0411): dupa ce atinge o vecina, locul are si punctele in care atinge vecinele, cu cota lor; daca
       // centrul tot iese din el, se apleaca din nou, peste marginea lui cea mai apropiata de centru, in jurul axei prin cele
       // doua puncte ale marginii, la cota lor (deci poate fi inclinata; la un colt, orizontala, prin el), pana pe masa sau pe
@@ -4821,11 +4837,12 @@ var Lego = (function (glob: typeof globalThis) {
             }
           }
         }
-        // vecinele (ADR 0349): primul unghi, pana la masa si cel mult cat mai e pana la INCLINARE_MAX, la care atinge una
-        // (dincolo de INCLINARE_MAX se rastoarna oricum, mai jos; cu o axa neparalela cu cea de dinainte, inclinarea creste mai
-        // incet decat unghiul, deci limita poate opri cautarea prea devreme: ADR 0412, „Ce nu face”). Cele atinse la inceputul
-        // pasului nu-l opresc (ADR 0411): sunt sprijinul lui; cele in care intra nu sunt vecine
-        const ramas = INCLINARE_MAX * Math.PI / 180 - Math.acos(Math.min(1, sus[2])), pana = Math.min(alfa, ramas + 1e-9);
+        // vecinele (ADR 0349): primul unghi, pana la masa si cel mult pana la cel la care inclinarea ajunge la INCLINARE_MAX
+        // (dincolo de el se rastoarna oricum, mai jos), la care atinge una. Din 3.Cg-10 (ADR 0413), unghiul acela e socotit
+        // exact: cu o axa neparalela cu cea de dinainte, inclinarea creste mai incet decat unghiul, iar „cat mai e” din
+        // inclinarea de acum oprea cautarea prea devreme. Cele atinse la inceputul pasului nu-l opresc (ADR 0411): sunt
+        // sprijinul lui; cele in care intra nu sunt vecine
+        const ramas = panaLaInclinare(sus, generala ? w : [-uy, ux, 0]), pana = Math.min(alfa, ramas + 1e-9);
         let peVecina = false;
         if (vecine.length && pana > 0) {
           // doar vecinele din cutia maturata de aplecare: cutia varfurilor de acum, largita cu cat se poate muta un varf

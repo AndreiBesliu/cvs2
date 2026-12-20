@@ -31,7 +31,7 @@ o('E05', ST, "          la={(v) => { aer({ parcare: v }); }} />", "          la=
 o('E06', ST, "          la={(v) => { schimba({ prinFoaie: v }); }} />", "          la={() => { schimba({}); }} />", 'e2e', 'bifa „prin foaie” din Setări nu se ține')
 o('E07', ST, "onChange={(e) => { schimba({ setari: e.currentTarget.value }); }} />", "onChange={() => { schimba({}); }} />", 'e2e',
   '`$$`-ul lipit în Setări nu se ține')
-o('E08', DE, "              <p className=\"nota\" data-nota=\"masina-mea\">{t('export.masina-mea.nota')}</p>\n", '', 'e2e',
+o('E08', DE, "              <p className=\"nota\" data-nota=\"masina-mea\">{t(masinaInCont ? 'export.masina-mea.nota-cont' : 'export.masina-mea.nota')}</p>\n", '', 'e2e',
   'fereastra exportului nu spune unde stau valorile')
 
 SETURI = {'masina': ['test/unit/masinaMea.test.ts']}

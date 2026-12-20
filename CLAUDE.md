@@ -3214,6 +3214,48 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, la prânz (a două sute nouăzeci și opta unire din cloud): **3.Cg-10, limita de 15° a celei de-a doua
+  aplecări socotită exact (ADR 0413; Easy 3Draw 18.83.0), unită în `main` și publicată pe test** (`7fae2156`, din
+  ~11:35, proba de fum bună). Căutarea vecinelor la a doua aplecare mergea până la 15° minus înclinarea de acum, o
+  margine de jos; acum limita e prima rădăcină pozitivă a lui c + a·cos φ + b·sin φ = cos 15°. Pe 8 000 de scene pe
+  bloc, 53 de verdicte „cade” trec în „pe”; pe masă, 2 „se răstoarnă” trec în „stă”; construcțiile gata, neschimbate.
+  Arborele unirii diferă de commit-ul probat al liniei (`ff22dd63`) doar prin registru, deci a intrat pe porțile ei:
+  completul 50607104259, verde (unit 13 283 / 0, e2e 755 + 750, funcțiile 249 / 249, paginile 88 / 88); completul de pe
+  `main` 50613600663, verde. **Recenzia** (50612124294, 0,70 $): nicio greșeală în motor; ramura „înclinarea nu
+  ajunge la 15°” (decizia 2 din ADR 0413) n-are probă, iar otrava M11 o prindea doar pe ocolite; plafonul de 90° taie
+  și o rădăcină existentă peste 90°. Cerute liniei ca 3.Cg-11 (proba, otrava, ADR-ul la zi). PR-ul #226 închis.
+- 20.12.2026, dimineața: **atelierul pornește 3.Cg-10, limita de 15° socotită exact la a doua aplecare** („Pornește
+  limita exactă”, owner-ul, scris direct în sesiunea liniei atelierului la 08:41, verificat de sesiunea principală în
+  transcrierea ei). Easy 3Draw 18.83.0, cu ADR 0413 dacă schimbă o decizie; doar pachetul extensiei. Tot dimineața,
+  owner-ul a confirmat și în sesiunea liniei aranjamentelor ascultătorul de la pornire („mergem cu propunerea
+  sesiunii principale”), deci 28.2↑-18 e în lucru. Și exportul pornește 28.9↑e, „Mașina mea” ținută și în cont („Pornește
+  Mașina mea în cont”, owner-ul, în sesiunea liniei la 08:41, verificat; ADR 0295, alegerea 3b): o cheie nouă, `masina`, în
+  callable-ul `preferinte`, fără regulă nouă și fără schemă; la publicare, serverul întâi.
+- 20.12.2026, noaptea: **tastatura meniului Clasicului: un ascultător pus la pornire** („Ascultător de la pornire”,
+  owner-ul, la întrebarea de după a cincea recenzie). Bara de meniuri (28.2↑-3) și reparațiile ei (-12, -13, -16, -17)
+  n-au intrat în `main`: fiecare recenzie a găsit un caz nou în care o tastă apăsată cu meniul deschis ajungea la
+  desen (Alt+T, calea Pen, dialogurile peste meniu, clicul în Safari, apoi săgețile, Arcul, Nodurile, Cuțitul). Cauza
+  de fond: bara vine leneș, deci ascultătoarele uneltelor primesc tastele înaintea ei. Felia 28.2↑-18 pune un
+  ascultător mic chiar la pornire, pe `window`, la captură, înaintea oricărei unelte. Cât un meniu e deschis și
+  focusul e pe pagină, el întoarce focusul pe titlul meniului și îi retrimite tasta, iar tasta nu mai ajunge la desen.
+  Reparațiile anterioare (Escape la captură în bară, garda Pen după meniul deschis) ies în aceeași felie, iar fiecare
+  unealtă cu ascultător la captură primește proba ei. Costul: ~0,1–0,2 kB la pornire (azi 124,1 / 125 cu ușa și cu
+  Atelierul); peste 125, felia își face întâi loc. Clasicul nu se poate încă alege din Aspect, deci nimic n-a ajuns la
+  utilizatori.
+- 19.12.2026, seara (unirile 294–297 din cloud): **mărunțișurile recenziilor și modul urechilor închis și pentru meniul
+  foii, unite în `main`.** **294** 28.9↑d-4 (`dba7e7e5`: un comentariu mutat la locul lui, comportamentul neschimbat);
+  **295** 10.7↑b-3 (`aa78f05d`: workerul CAM spune întâi că a primit cererea, deci o cădere de după e o eroare de
+  calcul; otrăvurile 3 / 3); **296** 28.2↑-10 (`a170f3a2`: în modul urechilor și al încrucișărilor deschis din export
+  trec doar Lipire, Grilă și uneltele, deci locurile urechilor nu se mai pot pierde sub mod; o acțiune care aruncă
+  intră în pașii de dinaintea erorii; otrăvurile 5 / 7, M03 practic echivalentă), pe test, proba de fum bună; **297**
+  28.2↑-11 (`3cf99f0c`: „Proprietăți” și „Așază pe foi…” din meniul foii nu mai ocolesc garda modului urechilor;
+  completul 50529848644 verde). **Recenziile:** 28.9↑d-4, 10.7↑b-3 fără nimic; 28.2↑-10 un lucru dinainte (meniul foii),
+  reparat în -11; 28.2↑-11 două mărunțișuri (o probă `toHaveCount(0)` care trece imediat, un motiv nepotrivit la
+  „Așază pe foi”), la linie. **28.2↑-3 (bara de meniuri a Clasicului, `1a6b7308`) n-a intrat:** recenzia 50530510607
+  (1,31 $) a găsit două lucruri importante, verificate în cod: Alt+T deschide meniul Traseu și comută și „Arată
+  traseul” (ascultătorul din `App` nu se uită la Alt), iar rândurile meniurilor nu arată tastele din tabelul
+  scurtăturilor. Întoarse liniei ca 28.2↑-12, înaintea lui 28.2↑-4; Clasicul nu se poate încă alege din Aspectul,
+  deci nimic nu ajungea la utilizatori. Pornirea cu ușa și cu Atelierul: 124,2 / 125 kB.
 - 19.12.2026, după-amiaza (unirile 290–293 din cloud): **reparațiile recenziilor de azi, unite în `main` și publicate
   pe test** (`501b5df0`, din ~16:45, proba de fum bună). **290** 28.2↑-8 și 28.2↑-9 (`3661f737`; clipboardul nu mai
   pierde plicul în tăcere când stocarea nu-l ține; butoanele barei în modul urechilor; proba lui „Oprește” din paletă

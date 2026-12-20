@@ -23028,3 +23028,77 @@ Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
 - `src/machine/flux.ts`: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`. ADR 0295, indexul, fișa, nota liniei.
 
 **Completed:** 19.12, 18:30; tipurile, probele senderului și ale citirii (41 / 41), ancorele otrăvurilor verificate; porțile în CI.
+
+## 2026-12-20 — Linia exportului: 28.9↑e, „Mașina mea” în cont (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea în cont” (owner-ul, direct în sesiunea liniei exportului, 20.12 ~10:40; ADR 0295, alegerea 3b).
+**Started:** 20.12, 10:43.
+
+- ADR 0295, secțiunea „Mașina mea în cont (felia 28.9↑e)”, cu alegerile recomandate aplicate (tot ce ține Mașina mea; o trecere
+  în fundal după intrarea în cont; ciocnirea ca la cote; primul calculator urcă valorile lui).
+- Probele întâi: în `test/unit/masinaMea.test.ts` (contractul cu cheia nouă și plafonul ei; trecerea pe depozitul adevărat),
+  callable-ul și regulile pe emulatoare, `test/e2e-emulator/masinaMeaCont.emulator.spec.ts` (două browsere ale aceluiași cont),
+  două file ale aceluiași browser în `test/e2e/masinaMea.spec.ts`.
+- `shared/preferinte.ts`: cheia `masina`, plafonul pe cheie (128 KiB pentru mașină). `src/app/preferinteSincronizare.ts`:
+  legăturile pe cheie (`legatura`, adaptorii cotelor și ai mașinii). Setări › Mașina mea: starea și banda ciocnirii. Modulul
+  editării: trecerea din fundal. Fereastra exportului: nota „în acest browser și în cont”. Depozitul ascultă alte file.
+- Nota de confidențialitate (ro, en): frezele, setările cotelor și Mașina mea, când stau în cont. Manualul, în ambele limbi.
+- Otrăvurile vechi rămase fără ancoră (10.4g, 10.4l-emu, 28.9a, 28.9b), mutate pe codul nou.
+
+**Completed:** 20.12, 11:30; unitare 105 / 105 (cele legate), callable-ul pe emulatoare 251 / 251, paginile de pe emulatoare
+87 trecute (3 căzute doar pe versiunea build-ului, construit înaintea commit-ului), browserul 6 / 6 pe Mașina mea; otrăvurile 9 / 9,
+pe emulatoare 5 / 5, cele opt mutate prinse din nou; pornirea, aceleași bucăți (+3 B din amprente), totalul +0,6 kB; porțile în CI.
+- Rapidul de pe `baed0abe`: felia 5 oprită la limita de 15 minute, cu probele trecute (1 981, 0 căzute, 883 s; pe `main`, ~6
+  minute): fișierul de probe nou mutase împărțirea pe felii (`--test-shard`, după poziție), iar probele grele s-au strâns acolo.
+  Probele „în cont” stau acum în `test/unit/masinaMea.test.ts`, fără fișier nou, deci împărțirea e cea de pe `main`.
+
+## 2026-12-20 — Felia 3.Cg-10: limita de 15° a căutării vecinelor, socotită exact (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește limita exactă” (owner-ul, 20.12, în sesiunea liniei atelierului; pe 16.12 spusese „defapt, nu
+acum”, înaintea pauzei).
+**Started:** 20.12, 10:40. **Completed:** 20.12, 11:40.
+
+- **ADR 0413** (propus, cu recomandarea aplicată; schimbă decizia căutării din ADR 0349 și „Ce nu face” din ADR 0412): la
+  fiecare pas al aplecării, vecinele se caută până la unghiul la care înclinarea ajunge chiar la 15° în jurul axei pasului
+  (o formulă, ca unghiul la care un vârf ajunge pe masă), nu doar „cât mai e” din înclinarea de acum.
+- **Motorul:** `panaLaInclinare` în `seAsaza`. **Atelierul:** nimic nou.
+- Probele întâi (unitare, șase; două roșii pe motorul de dinainte). Pragul măsurat al probei lui 3.Cg-8 s-a mutat de la
+  15,70 la 15,25: aceeași greșeală. Otrăvurile `3.Cg-10.py`: cele care micșorează limita, 6 / 6, plus martorul; cinci
+  echivalente pentru verdict, fiindcă o limită mai mare decât cea adevărată nu schimbă nimic (doar timpul). Pe 16 000 de
+  scene distincte, 55 de verdicte schimbate, toate spre „stă”; construcțiile gata, aceleași, în cam același timp.
+  Easy 3Draw 18.83.0; aplicația, neschimbată.
+
+## 2026-12-20 — Felia 3.Cg-11: proba ramurii fără rădăcină a limitei de 15° (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (20.12, ~12:19): 3.Cg-10 e în `main` (`7fae2156`); recenzia (50612124294) n-a
+găsit nicio greșeală în motor, dar ramura fără rădăcină (decizia 2 din ADR 0413) n-are probă, iar plafonul de 90° taie și o
+rădăcină care există; „Un commit raportat, cu porțile verzi. După ea, linia nu pornește nimic fără cuvântul owner-ului.”
+**Started:** 20.12, 12:20. **Completed:** 20.12, 13:30.
+
+- Fără cod nou. Probele (unitare, trei): un stâlp rezemat de o vecină se rotește în jurul unei axe aproape verticale, fără
+  rădăcină (13,67° pe hârtie); stâlpul P, atins înainte de un sfert de tură, o ține; Q, atins după, n-o ține; fără P se
+  răstoarnă. Otrăvurile `3.Cg-11.py`, doar pe ramura fără rădăcină: 4 / 4, plus martorul.
+- ADR 0413 completat: plafonul de un sfert de tură rămâne și când rădăcina e mai departe (0 verdicte schimbate pe 48 000 de
+  scene); argumentul din 3.Cg-10 corectat (dovedit doar pe axa orizontală). Antetul lui `3.Cg-10.py`, corectat.
+- Fișa, registrul otrăvurilor, nota liniei. Easy 3Draw rămâne 18.83.0.
+
+## 2026-12-20 — Linia exportului: 28.9↑e-2, reparațiile recenziei lui 28.9↑e (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** cererea sesiunii principale, după recenzia lui 28.9↑e (rularea 50620377542): „Fă-le ca 28.9↑e-2, peste `3d362131`”
+(fereastra exportului deschisă care întoarce în cont valori vechi; deschiderea Setărilor care nu mai citește contul; nota „și
+în cont” după capabilitatea `cloud`), în felia pornită de owner cu „Pornește Mașina mea în cont”.
+**Started:** 20.12, 13:05.
+
+- Fereastra exportului deschisă urmează „Mașina mea”: alegerile (în `DialogExport.tsx`), Z-ul sigur și parcarea, supracursa și
+  `$$`-ul (în `ExportConectat.tsx`); o schimbare venită din altă filă, din Setări sau din cont face vechi rezultatul de până
+  acum. Scrierile ei pleacă doar cu câmpul schimbat, peste valorile de acum (`cuCampurileSchimbate`, pură, în `masinaMea.ts`).
+- `preferinteSincronizare.ts`: aceeași legătură a doua oară pornește o trecere (Setările, unealta Cote), cum cer ADR 0295
+  (alegerea 2a) și 10.4↑g.
+- Nota „și în cont”, doar cu capabilitatea `cloud` (`permite`), nu după simplul drept al contului.
+- Probele întâi, roșii pe codul de dinainte: unitare (câmpurile schimbate), în browser (două file cu fereastra deschisă, în trei
+  pași; X-ul gol al parcării; nota după plan), pe emulatoare (B legat de mult, A schimbă originea, B deschide Setările).
+- ADR 0295 („Reparațiile recenziei”), manualul în ambele limbi, fișa etapei, registrul otrăvurilor, nota liniei.
+
+**Completed:** 20.12, 14:12; unitare 84 / 84 (cele legate), browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5
+(Mașina mea și setările în cont); otrăvurile 16 / 16 și, pe emulatoare, 1 / 1; E03 din `28.9a.py` mutată și prinsă din nou;
+pornirea 116,9 kB (neschimbată), totalul 1 216,7 / 1 400 kB (+0,1); serverul nu se schimbă; porțile în CI.

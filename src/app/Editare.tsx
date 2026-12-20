@@ -702,6 +702,26 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     }, 1500);
     return () => { clearTimeout(id); };
   }, [p.config]);
+  // „Mașina mea” în cont (ADR 0295, alegerea 3b, felia 28.9↑e): cu contul deschis (adresa confirmată), o trecere în fundal,
+  // după reconfirmare, prin modulul sincronizării (adus doar cu import()), ca fereastra exportului de pe alt calculator să
+  // pornească deja cu mașina din cont; legătura rămâne cât pagina (o schimbare pleacă la 2 s). La ieșirea din cont, dezlegată.
+  const uidMasina = contul?.drept ? contul.uid : null;
+  const masinaLegata = useRef(false);
+  useEffect(() => {
+    const c = p.config;
+    if (!c?.firebase || uidMasina === null) {
+      if (masinaLegata.current) {
+        masinaLegata.current = false;
+        import('./preferinteSincronizare.ts').then((m) => { m.legaMasinaMea(null, null); }, () => undefined);
+      }
+      return undefined;
+    }
+    const id = setTimeout(() => {
+      masinaLegata.current = true;
+      import('./preferinteSincronizare.ts').then((m) => { m.legaMasinaMea(uidMasina, c); }, () => undefined);
+    }, 2500);
+    return () => { clearTimeout(id); };
+  }, [p.config, uidMasina]);
   // Trimiterea utilizării aplicației (ADR 0262, felia A.8b) trece pe același drum, prin modulul panoului contului: așa,
   // bucata lui rămâne adusă doar de aici, fără o bucată nouă comună cu pornirea.
   useEffect(() => {

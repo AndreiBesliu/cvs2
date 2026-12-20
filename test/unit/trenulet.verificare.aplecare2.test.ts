@@ -55,11 +55,13 @@ test('după un stâlp, pe al doilea: brațul lat se rotește în jurul liniei pi
   // cu A și B: A e atins întâi; a doua aplecare, în jurul axei de la marginea piciorului (pe masă) la vârful lui A (la
   // 19,5), coboară partea lată până pe B: stă (până la 3.Cg-8, aici se oprea pe A și se răstoarna)
   assert.deepEqual(verifica([L1, A, B]), ['', '', '']);
-  // axa a doua aplecări trece prin vârful lui A (ADR 0411, decizia 2): cu B la 15,9 tot stă, cu B la 15,6 se răstoarnă.
-  // Pragul, măsurat pe motor, e între 15,70 și 15,75; în jurul unei axe orizontale la cota mesei (alternativa deciziei 2)
-  // ar fi peste 16,05, iar în jurul uneia orizontale prin capătul de pe masă, sub 15,45
+  // axa a doua aplecări trece prin vârful lui A (ADR 0411, decizia 2): cu B la 15,9 tot stă, cu B la 15,23 se răstoarnă.
+  // Pragul, măsurat pe motor, e între 15,25 și 15,26; în jurul unei axe orizontale la cota mesei (alternativa deciziei 2)
+  // ar fi peste 16,07, iar în jurul uneia orizontale prin capătul de pe masă, sub 15,21. Până la 3.Cg-10 (ADR 0413) pragul
+  // era între 15,70 și 15,75: limita de 15° oprea căutarea prea devreme și aici, iar B de 15,6 nu mai era găsit
   assert.deepEqual(verifica([L1, A, pusa([55, 15, 0], [60, 20, 15.9])]), ['', '', '']);
-  assert.deepEqual(verifica([L1, A, pusa([55, 15, 0], [60, 20, 15.6])]), ['rastoarna', '', '']);
+  assert.deepEqual(verifica([L1, A, pusa([55, 15, 0], [60, 20, 15.26])]), ['', '', '']);
+  assert.deepEqual(verifica([L1, A, pusa([55, 15, 0], [60, 20, 15.23])]), ['rastoarna', '', '']);
 });
 
 test('vecina atinsă la începutul aplecării n-o oprește (ADR 0411, decizia 4): un singur stâlp sub colțul din spate, apoi masa', () => {

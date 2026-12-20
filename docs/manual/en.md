@@ -1820,6 +1820,13 @@ window the next time it opens, and one made in the window shows up here. **Back 
 mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking and no overtravel). The tool change is chosen only in the export
 window (it depends on the post and on the program's bits), and it is kept too.
 
+With the **account open**, My machine is also kept in the account: on another computer, with the same account, it comes by
+itself a few seconds after you sign in (without opening Settings), so the export window opens with it. A change (from the export
+window, from here, or read from the machine) goes to the account 2 seconds after the last one, and the line under the title says
+how things stand, as for the dimensions. If the same value changed differently here and on another computer, a band asks: **Keep
+mine** or **Take the account’s**; until you choose, the ones here stay and nothing is sent. Without an account, My machine stays
+only in this browser.
+
 The $$ settings don't have to be pasted by hand: with the machine connected in the [Machine](#masina) window, **Read the settings
 from the machine** asks the controller for `$$` and puts the lines it gets (`$0=…`, `$110=…`) into their field, replacing what was
 there; under the button it says how many settings it put. It is only a read: the controller is sent nothing but `$$` (you see it in
@@ -2645,8 +2652,13 @@ On the sheet and machine cards you choose:
 the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box and the pasted `$$`
 settings. The window opens with your last choices, even after you close the app; a note in “Machine and file” says so, and
 you also find them in [Settings › My machine](#setari). Only a good value is kept: while a field is
-wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes to a server and nothing goes into the
-project: on another computer or in another browser, the window opens with the defaults. For the same values, the program has
+wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes into the project. Without an account, the
+values stay only in this browser: on another computer or in another browser, the window opens with the defaults. With the
+**account open**, they are also kept in the account: on another computer, with the same account, they come by themselves, a few
+seconds after you sign in, and the note in the window says “in this browser and in your account” while the account’s plan
+writes them to the account (see [Settings › My machine](#setari)). With the window open, a value changed meanwhile in Settings,
+in another tab or coming from the account shows in it right away, and the result of an earlier export goes away (it was for the
+old values). For the same values, the program has
 the same bytes; still check the origin, Z0 and the post before every export, since they no longer start at the bottom-left
 corner and GRBL 1.1.
 

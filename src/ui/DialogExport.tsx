@@ -106,6 +106,8 @@ type Props = {
    */
   readonly alegeri?: AlegeriMasina;
   readonly onAlegeri?: (a: Partial<AlegeriMasina>) => void;
+  /** „Mașina mea” se ține și în cont (contul deschis, felia 28.9↑e): nota din „Mașina și fișierul” o spune. */
+  readonly masinaInCont?: boolean;
   /**
    * „Deschide în Mașina” (ADR 0132 §7), după un export reușit pe care senderul îl vorbește (familia GRBL): închide dialogul și
    * încarcă programul în fereastra Mașina, fără să-l pornească. Fără ea (alt controler, niciun export), butonul nu apare.
@@ -450,7 +452,7 @@ function textPlanBanca(p: { readonly gauri: number; readonly coborari: number | 
 export function DialogExport(
   {
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
-    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri,
+    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri, masinaInCont = false,
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
@@ -493,6 +495,24 @@ export function DialogExport(
   const [strategieCeruta, setStrategieAici] = useState<StrategieScula | null>(alegeri?.strategie ?? null);
   const setStrategie = (x: StrategieScula): void => { setStrategieAici(x); onAlegeri?.({ strategie: x }); };
   const strategie: StrategieScula | undefined = strategieCeruta !== null && postAles?.strategii.includes(strategieCeruta) ? strategieCeruta : postAles?.strategii[0];
+  /**
+   * Alegerile urmează „Mașina mea” cât fereastra e deschisă (felia 28.9↑e-2): una schimbată în altă filă, în Setări sau venită
+   * din cont se vede aici, iar rezultatul de până acum devine vechi; propria alegere a ferestrei (deja arătată) nu schimbă nimic.
+   */
+  const alegeriVazute = useRef(alegeri);
+  useEffect(() => {
+    const v = alegeriVazute.current;
+    alegeriVazute.current = alegeri;
+    if (!alegeri || !v || v === alegeri) return;
+    let alta = false;
+    if (alegeri.origine !== v.origine && alegeri.origine !== origine) { setOrigineAici(alegeri.origine); alta = true; }
+    if (alegeri.z0 !== v.z0 && alegeri.z0 !== z0) { setZ0Aici(alegeri.z0); alta = true; }
+    const p = POSTURI_EXPORT.find((x) => x.id === alegeri.post)?.id ?? 'grbl-11';
+    if (alegeri.post !== v.post && p !== post) { setPostAici(p); alta = true; }
+    if (alegeri.unitati !== v.unitati && alegeri.unitati !== unitatiCerute) { setUnitatiAici(alegeri.unitati); alta = true; }
+    if (alegeri.strategie !== v.strategie && alegeri.strategie !== strategieCeruta) { setStrategieAici(alegeri.strategie); alta = true; }
+    if (alta) onReseteaza();
+  }, [alegeri]);
   // Valorile se țin ca text, cum le scrie omul; se citesc abia la verificare și la Exportă.
   // Pe un rând cu căi deschise, urechile, rampa, intrările și degajările vin mai târziu (ADR 0037 §9, §12): bifele pornesc
   // scoase și rămân oprite, iar Exportă le scrie scoase (ce refuză exportul nu se oferă).
@@ -2227,8 +2247,9 @@ export function DialogExport(
             </section>
             <section className="dx-fisa" data-fisa="masina">
               <h3 tabIndex={-1}>{t('export.fisa.masina')}</h3>
-              {/* „Mașina mea” (ADR 0295): valorile fișei, ținute pentru toate proiectele, în browser (și în Setări › Mașina mea). */}
-              <p className="nota" data-nota="masina-mea">{t('export.masina-mea.nota')}</p>
+              {/* „Mașina mea” (ADR 0295): valorile fișei, ținute pentru toate proiectele, în browser (și în Setări › Mașina mea); cu
+                  contul deschis, și în cont (felia 28.9↑e). */}
+              <p className="nota" data-nota="masina-mea">{t(masinaInCont ? 'export.masina-mea.nota-cont' : 'export.masina-mea.nota')}</p>
               {grup('post', 'masina', <div className="dx-rand">
           <label title={t('export.post.titlu')}>
             {t('export.post')}
