@@ -453,6 +453,10 @@
       "ro": "Ventilatorul cu carcasă în atelier",
       "en": "The ducted fan in the workshop"
     },
+    "0c29a013703c4992": {
+      "ro": "**Mărunțișurile recenziei lui 28.9↑e-2** (fără mașină; ADR 0295; cerute de sesiunea principală, după recenzia 50628729518). Bifa „și tăieturile cât foaia”, schimbată din altă parte (altă filă, Setări, cont), face vechi rezultatul ferestrei exportului deschise, ca supracursa; trecerea setărilor cotelor la aceeași legătură a doua oară (redeschiderea Setărilor) are proba ei pe emulatoare. Probele întâi; otrăvurile 1 / 1 și, pe emulatoare, 1 / 1. Pornirea neschimbată; serverul nu se schimbă.",
+      "en": "**The small fixes from the 28.9↑e-2 review** (no machine; ADR 0295; asked for by the main session, after review 50628729518). The “and the full-sheet cuts” box, changed elsewhere (another tab, Settings, the account), makes the open export window’s result stale, as the overtravel does; the dimension settings’ pass on the same binding a second time (reopening Settings) has its test on the emulators. Tests first; poisons 1 / 1 and, on the emulators, 1 / 1. Startup unchanged; the server does not change."
+    },
     "0c71baf23a31780e": {
       "ro": "Transcrierile reale ca fixturi",
       "en": "Real transcripts as fixtures"
@@ -3504,6 +3508,10 @@
     "65e97472dc0e81c0": {
       "ro": "**Cota conducătoare pe unghi** (ADR 0331 §1, lăsată „mai târziu”; pornită de sesiunea principală, „da, pornește”, cu recomandarea liniei). Dublu clic pe o cotă de unghi (sau „Schimbă valoarea…”), cu unghiul scris (0°–180°, zecimal sau grade-minute-secunde): forma laturii a doua se rotește în jurul vârfului, pe aceeași parte, într-un pas de anulare (`document.transforma`, `rotire`). Refuzurile cu motiv: latura a doua pe forma laturii întâi ori pe două forme, unghiul în afara (0°, 180°). O piesă pusă de mai multe ori nu se schimbă pentru celelalte instanțe (rotirea e a instanței). Fără schemă nouă (v46), fără program (`cote.neatinse`).",
       "en": "**Driving angle dimension** (ADR 0331 §1, left for “later”; started by the main session, “da, pornește”, with the line's recommendation). Double click on an angle dimension (or “Change value…”), with the angle typed (0°–180°, decimal or degrees-minutes-seconds): the shape of the second side turns around the vertex, on the same side, in one undo step (`document.transforma`, `rotire`). Refusals with a reason: the second side on the first side's shape or on two shapes, an angle outside (0°, 180°). A part placed several times does not change for its other instances (the rotation belongs to the instance). No new schema (v46), no program change (`cote.neatinse`)."
+    },
+    "6614b3cacaf0ca43": {
+      "ro": "Mărunțișurile recenziei lui 28.9↑e-2",
+      "en": "The small fixes from the 28.9↑e-2 review"
     },
     "6617b1174d1aed2d": {
       "ro": "Rampa (ADR 0029, documentul v6 cu migrarea v5 → v6 și `rampa: null`): bucla se taie continuu, fără ridicare între treceri; rampa pe Lr = min(lungime; P/2), Z = max(rampă, profil), tura plină care o re-acoperă și merge până la intrarea următoare, intrarea rotită și scoasă din zonele urechilor (fără coborârea verticală a ediției întâi). Parcurgerea buclei generalizată (`src/cam/parcurgere.ts`, desfășurată); urechile o folosesc neschimbat (396 de programe identice octet cu octet). Coloana Rampă în dialog (10 mm la bifă). **Recenzia (prima rulare moartă la limita săptămânală, 0,34 M; a doua, doar lentila CAM cu 2 verificatori, 0,60 M, 35 min) a prins o gaură a contractului:** rampa n-avea lungime minimă; la ≤ 1e-6 mm rămânea o pană de material pe primul segment al unei tăieturi prin foaie, iar sub rezoluția postului ieșea plonjare verticală. Acum: rampa minimă 1 mm, cu refuzuri, și toleranța declarată a invariantei 11 pentru bucata sub rezoluție. Oracolul (sesiune independentă, reluat după limită, 0,65 M): documentul v6, invariantele 9 și 10 amendate, invarianta 11, oracolul pe hârtie al rampei pe 8 cazuri × 8 montaje; 31 de sabotaje prinse; testele de legătură ale urechilor nu mai sunt sărite pe schema 6. Otrăvuri: 30 din 31 prinse; cea rămasă e echivalentă (IR identic pe 720 de bucle). **Treceri:** (1) contractul; (2) aplicația; (3) recenzia și reparațiile; (4) oracolul; (5) otrăvurile. 2386 de teste unitare (0 sărite), 40 e2e.",

@@ -99,9 +99,17 @@ test('două browsere ale aceluiași cont: schimbarea ajunge pe celălalt; ciocni
   try {
     await deschide(b2.page);
     await intra(b2.page);
-    const b = await setarile(b2.page);
+    let b = await setarile(b2.page);
     await expect(unitatea(b)).toHaveValue('inch', LENT);
     await expect(stare(b)).toHaveAttribute('data-stare', 'la-zi');
+    // B închide Setările (legătura rămâne); A schimbă unitatea; la redeschidere, aceeași legătură a doua oară face o trecere
+    // (felia 28.9↑e-3, ca la deschiderea Setărilor în ADR 0330, 10.4↑g), deci B o primește.
+    await b.locator('[data-buton="setari-inchide"]').click();
+    await unitatea(a).selectOption('mm');
+    await expect.poll(() => unitateaDinCont(uid), LENT).toBe('mm');
+    b = await setarile(b2.page);
+    await expect(unitatea(b)).toHaveValue('mm', LENT);
+    await expect(stare(b)).toHaveAttribute('data-stare', 'la-zi', LENT);
     // Același câmp, altfel pe amândouă: A întâi (ajunge în cont), apoi B, care primește ciocnirea.
     await unitatea(a).selectOption('cm');
     await expect.poll(() => unitateaDinCont(uid), LENT).toBe('cm');

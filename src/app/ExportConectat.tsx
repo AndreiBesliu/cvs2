@@ -421,6 +421,9 @@ export function ExportConectat({
     if (masina.setari !== v.setari && masina.setari !== setariMasina) { setSetariMasina(masina.setari); alta = true; }
     const a = cuCampurileSchimbate(aer, v.aer, masina.aer);
     if (a !== aer) { setAer(a); alta = true; }
+    // Bifa „și tăieturile cât foaia” vine direct din depozit (fereastra n-o ține), deci se vede singură; rezultatul devine
+    // vechi și de la ea (felia 28.9↑e-3). Propria bifare a ferestrei l-a făcut deja vechi: încă o dată nu schimbă nimic.
+    if (masina.prinFoaie !== v.prinFoaie) alta = true;
     if (alta) onReseteaza();
   }, [masina]);
   /**

@@ -212,10 +212,20 @@ test('fereastra exportului deschisă urmează cealaltă filă (felia 28.9↑e-2)
   await expect(f.locator('[data-camp="supracursa"]')).toHaveValue('2');
   await expect(f.locator('[data-camp="setari-masina"]')).toHaveValue('$110=3000.000');
   await expect(rezultat).toHaveCount(0);
+  // 2b. Doar bifa „și tăieturile cât foaia” (felia 28.9↑e-3): fereastra o arată, iar rezultatul devine vechi și de la ea.
+  await expect(f.locator('[data-camp="supracursa-prin-foaie"]')).toBeChecked();
+  await exporta(page);
+  await expect(rezultat).toBeVisible();
+  await a2.bringToFront();
+  await s.locator('[data-setare="masina.prin-foaie"]').uncheck();
+  await page.bringToFront();
+  await expect(f.locator('[data-camp="supracursa-prin-foaie"]')).not.toBeChecked();
+  await expect(rezultat).toHaveCount(0);
   // 3. Un alt câmp, schimbat aici: se scrie doar el, peste valorile de acum.
   await f.locator('[data-camp="z-sigur"]').fill('6');
   await expect.poll(() => tinuta(page)).toMatchObject({
-    aer: { zSigur: '6', parcare: 'origine' }, origine: 'centru', z0: 'jos', post: 'grblhal', unitati: 'inch', supracursa: '2', setari: '$110=3000.000',
+    aer: { zSigur: '6', parcare: 'origine' }, origine: 'centru', z0: 'jos', post: 'grblhal', unitati: 'inch', supracursa: '2', prinFoaie: false,
+    setari: '$110=3000.000',
   });
   // Programul scris din fereastră are valorile pe care le arată ea.
   expect(await exporta(page)).toMatch(/^\(origine centru, Z0 jos, /m);
