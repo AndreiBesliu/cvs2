@@ -1,10 +1,14 @@
 # Lista de otrăvuri a feliei 3.Cg-10 (limita de 15° a căutării vecinelor, socotită exact, ADR 0413), 20.12.2026, alese de
 # autor: limita veche, pragul de 15°, axa pasului (sensul, cea orizontală pentru toate), termenii formulei (c, a, b),
 # rădăcina (semnul, una singură, cea mai mică), plafonul când înclinarea nu ajunge la 15°.
-# O limită mai mare decât cea adevărată nu schimbă niciun verdict (dincolo de 15° înclinarea tot crește, deci bucata oprită
-# acolo iese oricum „se răstoarnă” sau „ar cădea”; costă doar timp): M08, M09 și M10 dau mereu o limită cel puțin cât cea
-# adevărată, deci sunt echivalente pentru verdict și trebuie să scape; M03 și M07 o dau mai mare pe toate scenele probelor și
-# pe 8 000 la întâmplare (o limită mai mică ar cere o verticală aplecată în partea opusă coborârii următoare).
+# O limită mai mare decât cea adevărată nu schimbă un verdict pe axa orizontală (dincolo de 15° înclinarea tot crește, deci
+# bucata oprită acolo iese oricum „se răstoarnă” sau „ar cădea”; costă doar timp). Pe o axă înclinată, doar dacă e aproape
+# verticală, iar rotirea trece de cea mai mare înclinare (precizat în 3.Cg-11, ADR 0413). M08, M09 și M10 dau mereu o limită
+# cel puțin cât cea adevărată, deci sunt echivalente pentru verdict pe axa orizontală, practic și pe cea înclinată, și trebuie
+# să scape; M03 și M07 o dau mai mare pe toate scenele probelor și pe 8 000 la întâmplare (o limită mai mică ar cere o
+# verticală aplecată în partea opusă coborârii următoare).
+# M11 pune limita 0 peste tot (și pe ramura cu rădăcină), deci o prind probele vechi, nu ramura fără rădăcină: aceea are
+# lista ei, `3.Cg-11.py` (precizat în 3.Cg-11, după recenzia 50612124294).
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -32,7 +36,7 @@ o('M08', LG, '          const del = Math.atan2(b, a), A = Math.acos((K - c) / R)
 o('M09', LG, '          for (const phi of [del + A, del - A]) {\n            const f = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);\n            if (f > 1e-12) primul = Math.min(primul, f);', '          for (const phi of [del + A]) {\n            const f = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);\n            if (f > 1e-12) primul = Math.min(primul, f);', 'limita', 'doar una dintre cele două rădăcini (echivalentă: o limită cel puțin cât cea adevărată)')
 o('M10', LG, '            if (f > 1e-12) primul = Math.min(primul, f);\n          }\n        }\n        return primul;', '            if (f > 1e-12) primul = f;\n          }\n        }\n        return primul;', 'limita', 'ultima rădăcină, nu cea mai mică (echivalentă: o limită cel puțin cât cea adevărată)')
 # --- plafonul
-o('M11', LG, '        let primul = Math.PI / 2;\n        if (R > 1e-12 && Math.abs(K - c) <= R) {\n          const del = Math.atan2(b, a), A = Math.acos((K - c) / R);', '        let primul = 0;\n        if (R > 1e-12 && Math.abs(K - c) <= R) {\n          const del = Math.atan2(b, a), A = Math.acos((K - c) / R);', 'limita', 'plafonul 0: unde înclinarea nu ajunge la 15°, nu caută vecine')
+o('M11', LG, '        let primul = Math.PI / 2;\n        if (R > 1e-12 && Math.abs(K - c) <= R) {\n          const del = Math.atan2(b, a), A = Math.acos((K - c) / R);', '        let primul = 0;\n        if (R > 1e-12 && Math.abs(K - c) <= R) {\n          const del = Math.atan2(b, a), A = Math.acos((K - c) / R);', 'limita', 'limita 0 peste tot (prinsă de probele vechi; ramura fără rădăcină, singură: 3.Cg-11.py)')
 
 SETURI = {
     'limita': ['test/unit/trenulet.verificare.limita.test.ts', 'test/unit/trenulet.verificare.aplecare2.test.ts',

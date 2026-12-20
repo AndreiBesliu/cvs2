@@ -186,7 +186,7 @@ const inclinareS = (f: number) => Math.acos(Math.min(1, roteste(SUS1, [0, 0, 0],
 const atingeS = ([a, b]: [P3, P3], f: number): boolean => {
   const inCutie = (p: readonly number[], [u, v]: readonly [P3, P3]) => [0, 1, 2].every(i => p[i]! > u[i]! && p[i]! < v[i]!);
   const inPiesa = (p: readonly number[]) => roteste(roteste(p, F2, KS, -f), O1S, K1, -TT);
-  for (const [x, y] of [[a[0], a[1]], [a[0], b[1]], [b[0], a[1]], [b[0], b[1]]]) {
+  for (const [x, y] of [[a[0], a[1]], [a[0], b[1]], [b[0], a[1]], [b[0], b[1]]] as [number, number][]) {
     for (let z = a[2]; z <= b[2]; z += 0.1) { const q = inPiesa([x, y, z]); if (STALP_PLACA.some(c => inCutie(q, c))) return true; }
   }
   for (const [p, r] of STALP_PLACA) for (let m = 0; m < 3; m++) {
@@ -245,7 +245,7 @@ test('axa aproape verticală (3.Cg-11): stâlpul P, atins în rotire înainte de
   // după 41,8°; oprită acolo, centrul e în noul loc
   assert.deepEqual(verifica([PIESA_S, N1, pusa(P_SFERT[0], P_SFERT[1])]), ['', '', '']);
   // și cu stâlpul mutat cu un milimetru în fiecare parte (atins între 33° și 51° pe motor)
-  for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+  for (const [dx, dy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]] as [number, number][]) {
     const a: P3 = [P_SFERT[0][0] + dx, P_SFERT[0][1] + dy, 0], b: P3 = [P_SFERT[1][0] + dx, P_SFERT[1][1] + dy, 32];
     assert.deepEqual(verifica([PIESA_S, N1, pusa(a, b)]), ['', '', ''], `${dx} ${dy}`);
   }
