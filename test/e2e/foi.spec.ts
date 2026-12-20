@@ -278,9 +278,11 @@ test('toate foile pe pânză: vecina estompată, la 100 mm, cu numele; dublu-cli
   await expect(cip(page)).toHaveText('Foaia 1 · 1 din 2');
   // Cursorul, din colțul foii noi: −200 față de Foaia 2 e 200 față de Foaia 1.
   // (Mausul cade pe pixeli întregi: câteva zecimi de mm pe lângă.)
-  const xy = ((await page.getByTestId('cursor').textContent()) ?? '').match(/X (-?[\d.]+), Y (-?[\d.]+)/);
-  expect(Math.abs(Number(xy?.[1]) - 200)).toBeLessThan(2);
-  expect(Math.abs(Number(xy?.[2]) - 150)).toBeLessThan(2);
+  // În română, cursorul scrie cu virgula zecimală (28.2↑-22).
+  const xy = ((await page.getByTestId('cursor').textContent()) ?? '').match(/X (-?\d+,\d+), Y (-?\d+,\d+)/);
+  const nr = (s: string | undefined): number => Number(s?.replace(',', '.'));
+  expect(Math.abs(nr(xy?.[1]) - 200)).toBeLessThan(2);
+  expect(Math.abs(nr(xy?.[2]) - 150)).toBeLessThan(2);
   const v1 = await vedere(page);
   expect(v1.scara).toBe(v0.scara);
   expect(Math.abs(v1.tx - (v0.tx - 400 * v0.scara))).toBeLessThan(1e-6);
