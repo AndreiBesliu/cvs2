@@ -495,6 +495,24 @@ export function DialogExport(
   const [strategieCeruta, setStrategieAici] = useState<StrategieScula | null>(alegeri?.strategie ?? null);
   const setStrategie = (x: StrategieScula): void => { setStrategieAici(x); onAlegeri?.({ strategie: x }); };
   const strategie: StrategieScula | undefined = strategieCeruta !== null && postAles?.strategii.includes(strategieCeruta) ? strategieCeruta : postAles?.strategii[0];
+  /**
+   * Alegerile urmează „Mașina mea” cât fereastra e deschisă (felia 28.9↑e-2): una schimbată în altă filă, în Setări sau venită
+   * din cont se vede aici, iar rezultatul de până acum devine vechi; propria alegere a ferestrei (deja arătată) nu schimbă nimic.
+   */
+  const alegeriVazute = useRef(alegeri);
+  useEffect(() => {
+    const v = alegeriVazute.current;
+    alegeriVazute.current = alegeri;
+    if (!alegeri || !v || v === alegeri) return;
+    let alta = false;
+    if (alegeri.origine !== v.origine && alegeri.origine !== origine) { setOrigineAici(alegeri.origine); alta = true; }
+    if (alegeri.z0 !== v.z0 && alegeri.z0 !== z0) { setZ0Aici(alegeri.z0); alta = true; }
+    const p = POSTURI_EXPORT.find((x) => x.id === alegeri.post)?.id ?? 'grbl-11';
+    if (alegeri.post !== v.post && p !== post) { setPostAici(p); alta = true; }
+    if (alegeri.unitati !== v.unitati && alegeri.unitati !== unitatiCerute) { setUnitatiAici(alegeri.unitati); alta = true; }
+    if (alegeri.strategie !== v.strategie && alegeri.strategie !== strategieCeruta) { setStrategieAici(alegeri.strategie); alta = true; }
+    if (alta) onReseteaza();
+  }, [alegeri]);
   // Valorile se țin ca text, cum le scrie omul; se citesc abia la verificare și la Exportă.
   // Pe un rând cu căi deschise, urechile, rampa, intrările și degajările vin mai târziu (ADR 0037 §9, §12): bifele pornesc
   // scoase și rămân oprite, iar Exportă le scrie scoase (ce refuză exportul nu se oferă).

@@ -201,7 +201,8 @@ export type StareSetariCont = { readonly ruleaza: boolean; readonly ultima: FelS
 export type LegaturaPreferinte = {
   /**
    * Leagă depozitul de contul deschis (`uid`, cu configurația aplicației) și pornește o trecere; fără cont sau fără
-   * configurație, îl dezleagă (rămâne în browser). Aceeași legătură a doua oară nu face nimic.
+   * configurație, îl dezleagă (rămâne în browser). Aceeași legătură a doua oară pornește doar o trecere (felia 28.9↑e-2: la
+   * deschiderea Setărilor, la unealta Cote), după cea care rulează, dacă rulează una.
    */
   readonly lega: (uid: string | null, config: Config | null) => void;
   /** Ciocnirea, la alegerea omului; apoi o trecere (pleacă ce a rămas diferit). */
@@ -282,7 +283,9 @@ function legatura(a: AdaptorPreferinte): LegaturaPreferinte {
         }
         return;
       }
-      if (legat?.uid === uid && legat.config === config) return;
+      // Legată deja (de editare, de unealta Cote): o trecere acum, cum cer ADR 0295 (alegerea 2a) și 10.4↑g la deschiderea
+      // Setărilor și la unealta Cote (felia 28.9↑e-2); altfel o schimbare venită în cont între timp n-ar ajunge aici.
+      if (legat?.uid === uid && legat.config === config) { porneste(); return; }
       legat = { uid, config };
       puneStare({ ruleaza: false, ultima: null, ciocniri: ciocniriTinute(uid) });
       porneste();

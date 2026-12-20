@@ -73,14 +73,20 @@ async function scrie(c: Locator, v: string): Promise<void> {
   await c.press('Enter');
 }
 
-/** Z-ul sigur din „Mașina mea” din cont, citit pe server (sau null: încă nimic). */
-async function zSigurDinCont(uid: string): Promise<string | null> {
+/** „Mașina mea” din cont, citită pe server (sau null: încă nimic). */
+async function masinaDinCont(uid: string): Promise<{ readonly aer?: { readonly zSigur?: unknown }; readonly origine?: unknown } | null> {
   const r = await fetch(`${FS}/conturi/${uid}/preferinte/masina`, { headers: { Authorization: 'Bearer owner' } });
   if (r.status === 404) return null;
   const j = (await r.json()) as { fields?: { json?: { stringValue?: string } } };
   const s = j.fields?.json?.stringValue;
-  return s ? String((JSON.parse(s) as { aer?: { zSigur?: unknown } }).aer?.zSigur) : null;
+  return s ? JSON.parse(s) as { aer?: { zSigur?: unknown }; origine?: unknown } : null;
 }
+
+/** Z-ul sigur din „Mașina mea” din cont (sau null: încă nimic). */
+const zSigurDinCont = async (uid: string): Promise<string | null> => {
+  const m = await masinaDinCont(uid);
+  return m ? String(m.aer?.zSigur) : null;
+};
 
 /** Z-ul sigur ținut în browser (`cncvs2.masina`), sau null. */
 const zSigurTinut = (page: Page): Promise<string | null> => page.evaluate(() => {
@@ -122,9 +128,15 @@ test('două browsere ale aceluiași cont: Mașina mea ajunge singură pe al doil
     await expect(b2.page.locator('[data-nota="masina-mea"]')).toContainText('și în cont');
     await b2.page.keyboard.press('Escape');
 
-    // Același câmp, altfel pe amândouă: A întâi (ajunge în cont), apoi B, care primește ciocnirea.
+    // B e legat de mult (trecerea din fundal a rulat); A schimbă originea; la deschiderea Setărilor (ADR 0295, alegerea 2a),
+    // B face o trecere și o aduce (felia 28.9↑e-2: legătura deja făcută de editare nu mai sare trecerea).
+    await a.locator('[data-setare="masina.origine"]').selectOption('centru');
+    await expect.poll(async () => (await masinaDinCont(uid))?.origine, LENT).toBe('centru');
     const b = await masina(b2.page);
+    await expect(b.locator('[data-setare="masina.origine"]')).toHaveValue('centru', LENT);
     await expect(zSigur(b)).toHaveValue('12');
+
+    // Același câmp, altfel pe amândouă: A întâi (ajunge în cont), apoi B, care primește ciocnirea.
     await scrie(zSigur(a), '20');
     await expect.poll(() => zSigurDinCont(uid), LENT).toBe('20');
     await scrie(zSigur(b), '25');

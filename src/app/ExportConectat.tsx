@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Calculul acțiunilor pe care le dă fereastra asta (`actiuniDocument.ts`, `laCerere`) vine cu ea, nu în pachetul de pornire.
 import '../ui/actiuniDocumentCalcul.ts';
 import type { OrigineXY } from '../ir/montaj.ts';
@@ -30,6 +30,7 @@ import { materialFoaie } from '../model/foi.ts';
 import type { FrezaRest, Scula } from '../model/document.ts';
 import { useBibliotecaProiectCuCheie } from './bibliotecaProiect.ts';
 import type { Config } from './config.ts';
+import { permite } from '../../shared/conturi.ts';
 import { useContTinut } from './dreptCont.ts';
 import { CHEIE_LOCALA, frezeMele } from './frezeMele.ts';
 import { trimiteSchimbarea } from './frezeSincronizare.ts';
@@ -40,7 +41,7 @@ import { iesireTextTinuta } from './iesireTextTinuta.ts';
 import { operatieDinDialog, operatieReliefDinDialog } from './valoriOperatii.ts';
 import { numarUrechiAlese } from '../model/urechiLocuri.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
-import { schimbaMasinaMea, useMasinaMea } from './masinaMea.ts';
+import { cuCampurileSchimbate, masinaMea, schimbaMasinaMea, useMasinaMea } from './masinaMea.ts';
 import { diametruCerc } from '../cam/gaurireFel.ts';
 import { hartieRand } from './hartieExport.ts';
 import { useBanca } from './setariBanca.ts';
@@ -398,10 +399,30 @@ export function ExportConectat({
    * cele bune (un Z sigur încă gol nu șterge valoarea ținută).
    */
   const masina = useMasinaMea();
-  const [alegeri] = useState(() => ({ post: masina.post, unitati: masina.unitati, strategie: masina.strategie, origine: masina.origine, z0: masina.z0 }));
+  // Alegerile, cum sunt acum în „Mașina mea”: fereastra le ține pe ale ei și le urmează pe acestea (felia 28.9↑e-2).
+  const alegeri = useMemo(() => ({ post: masina.post, unitati: masina.unitati, strategie: masina.strategie, origine: masina.origine, z0: masina.z0 }),
+    [masina.post, masina.unitati, masina.strategie, masina.origine, masina.z0]);
   const [supracursa, setSupracursa] = useState(masina.supracursa);
   const [aer, setAer] = useState<SetariAer>(masina.aer);
   const [setariMasina, setSetariMasina] = useState(masina.setari);
+  /**
+   * Fereastra deschisă urmează depozitul (felia 28.9↑e-2): un câmp schimbat acolo (în altă filă, în Setări, venit din cont) se
+   * vede și aici, peste ce arată fereastra, iar rezultatul de până acum devine vechi; un text încă greșit al ei, în alt câmp,
+   * rămâne. Propria scriere a ferestrei nu schimbă nimic (fereastra arată deja valoarea). Scrierile ei pleacă doar cu câmpul
+   * schimbat, peste valorile de acum (`onAer`), ca un câmp venit între timp să nu fie întors în depozit și, de acolo, în cont.
+   */
+  const masinaVazuta = useRef(masina);
+  useEffect(() => {
+    const v = masinaVazuta.current;
+    masinaVazuta.current = masina;
+    if (v === masina) return;
+    let alta = false;
+    if (masina.supracursa !== v.supracursa && masina.supracursa !== supracursa) { setSupracursa(masina.supracursa); alta = true; }
+    if (masina.setari !== v.setari && masina.setari !== setariMasina) { setSetariMasina(masina.setari); alta = true; }
+    const a = cuCampurileSchimbate(aer, v.aer, masina.aer);
+    if (a !== aer) { setAer(a); alta = true; }
+    if (alta) onReseteaza();
+  }, [masina]);
   /**
    * Cercurile găuririlor pe foi (ADR 0309 §3, felia 17.C↑e-2), doar cu banca pornită: ale foii active, iar ale tuturor foilor
    * abia când fereastra le cere („Toate foile”), o singură dată pe document.
@@ -641,12 +662,12 @@ export function ExportConectat({
       supracursa={supracursa}
       onSupracursa={(text: string) => { setSupracursa(text); schimbaMasinaMea({ supracursa: text }); }}
       aer={aer}
-      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: a }); }}
+      onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: cuCampurileSchimbate(masinaMea().aer, aer, a) }); }}
       prinFoaie={masina.prinFoaie}
       onPrinFoaie={(bifata: boolean) => { schimbaMasinaMea({ prinFoaie: bifata }); }}
       alegeri={alegeri}
       onAlegeri={schimbaMasinaMea}
-      masinaInCont={Boolean(cont?.drept)}
+      masinaInCont={cont?.drept ? permite(cont.drept, 'cloud', Date.now()) : false}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
       {...(banca.pornita ? { banca: banca.burghie.length, planBanca } : {})}

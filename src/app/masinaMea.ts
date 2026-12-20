@@ -121,6 +121,23 @@ export function cuSchimbare(m: MasinaMea, s: Partial<MasinaMea>): MasinaMea {
   return Object.keys(noi).length === 0 ? m : { ...m, ...noi } as MasinaMea;
 }
 
+/**
+ * Pură (felia 28.9↑e-2): `baza`, cu câmpurile pe care trecerea `de` → `la` le-a schimbat, luate din `la`; fără niciunul care să
+ * schimbe `baza`, chiar `baza`. O fereastră deschisă (exportul) scrie așa o schimbare a ei (`de` → `la`) peste valorile de acum
+ * ale depozitului, deci un câmp schimbat între timp în altă filă sau venit din cont rămâne; la fel urmează ea depozitul (`baza` e
+ * ce arată, `de` → `la`, depozitul înainte și după), fără să piardă un text încă greșit al ei în alt câmp.
+ */
+export function cuCampurileSchimbate<T extends object>(baza: T, de: T, la: T): T {
+  const noi: Partial<T> = {};
+  let schimbat = false;
+  for (const k of Object.keys(la) as (keyof T)[]) {
+    if (JSON.stringify(de[k]) === JSON.stringify(la[k]) || JSON.stringify(baza[k]) === JSON.stringify(la[k])) continue;
+    noi[k] = la[k];
+    schimbat = true;
+  }
+  return schimbat ? { ...baza, ...noi } : baza;
+}
+
 let acum: MasinaMea | null = null;
 const ascultatori = new Set<() => void>();
 

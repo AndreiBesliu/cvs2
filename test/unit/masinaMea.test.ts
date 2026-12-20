@@ -11,7 +11,8 @@ import {
   type CererePreferinte, type RaspunsCitestePreferinte, type RaspunsScriePreferinte,
 } from '../../shared/preferinte.ts';
 import {
-  CHEIE_MASINA, cuSchimbare, LUNGIME_SETARI_MASINA, MASINA_IMPLICITA, masinaDin, masinaMea, schimbaMasinaMea, textMasina, type MasinaMea,
+  CHEIE_MASINA, cuCampurileSchimbate, cuSchimbare, LUNGIME_SETARI_MASINA, MASINA_IMPLICITA, masinaDin, masinaMea, schimbaMasinaMea,
+  textMasina, type AerMasina, type MasinaMea,
 } from '../../src/app/masinaMea.ts';
 import {
   ADAPTOR_MASINA, rezolvaCiocnireaSetarilor, treceSetarile, type DepPreferinte, type StarePreferinte,
@@ -155,6 +156,30 @@ function dep(s: Server, tinuta: { stare: StarePreferinte | null }): DepPreferint
   };
 }
 const scrieri = (s: Server): number => s.cereri.filter((c) => c.actiune === 'scrie').length;
+
+test('fereastra deschisă (felia 28.9↑e-2): o schimbare a ei scrie doar câmpul schimbat, peste valorile de acum', () => {
+  // Fereastra a pornit cu parcarea „nu”; între timp, altă filă (sau contul) a pus „origine”; omul scrie Z sigur 6 în fereastră.
+  const deschisa: AerMasina = { zSigur: '5', parcare: 'nu', x: '0', y: '0' };
+  const acum: AerMasina = { zSigur: '5', parcare: 'origine', x: '0', y: '0' };
+  const scrisa: AerMasina = { ...deschisa, zSigur: '6' };
+  assert.deepEqual(cuCampurileSchimbate(acum, deschisa, scrisa), { zSigur: '6', parcare: 'origine', x: '0', y: '0' });
+  // Fără nicio schimbare, chiar obiectul de bază.
+  assert.equal(cuCampurileSchimbate(acum, deschisa, deschisa), acum);
+  // Și pe „Mașina mea” întreagă: un câmp-obiect schimbat se ia întreg din „la”.
+  const m: MasinaMea = { ...MASINA_IMPLICITA, origine: 'centru' };
+  assert.deepEqual(cuCampurileSchimbate(m, MASINA_IMPLICITA, { ...MASINA_IMPLICITA, supracursa: '2' }), { ...m, supracursa: '2' });
+});
+
+test('fereastra deschisă urmează depozitul: câmpurile schimbate acolo, peste ce arată ea (și peste un text încă greșit al ei)', () => {
+  // Omul scrie în Z sigur (încă gol, deci neținut); din altă filă vine parcarea „punct”, cu X și Y.
+  const arata: AerMasina = { zSigur: '', parcare: 'nu', x: '0', y: '0' };
+  const vechi: AerMasina = { zSigur: '5', parcare: 'nu', x: '0', y: '0' };
+  const nou: AerMasina = { zSigur: '5', parcare: 'punct', x: '10', y: '20' };
+  assert.deepEqual(cuCampurileSchimbate(arata, vechi, nou), { zSigur: '', parcare: 'punct', x: '10', y: '20' });
+  // Propria scriere a ferestrei (Z sigur 6, ținut): ce arată rămâne același obiect.
+  const scris: AerMasina = { ...vechi, zSigur: '6' };
+  assert.equal(cuCampurileSchimbate(scris, vechi, scris), scris);
+});
 
 test('în cont, contractul: cheia `masina`, cu plafonul ei, în care încape orice „Mașină mea” bună; al cotelor rămâne', () => {
   assert.deepEqual([...CHEI_PREFERINTE], ['cote', 'masina']);

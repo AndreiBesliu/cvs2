@@ -88,6 +88,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑d-3 | Citirea în lucrare, în jurnal | Mărunțișul recenziei lui 28.9↑d-2: o citire cerută într-o lucrare o refuză fluxul, cu motivul lui (`manual-in-flux`), nu refuzul general. |
 | 28.9↑d-4 | Comentariile, la locul lor | Mărunțișul recenziei lui 28.9↑d-3: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`; nimic schimbat în comportament. |
 | 28.9↑e | Mașina mea în cont | Alegerea 3b: valorile se țin și în cont (callable-ul `preferinte`, cheia `masina`), cu îmbinarea câmp cu câmp și ciocnirea ca la cote. |
+| 28.9↑e-2 | Reparațiile recenziei lui 28.9↑e | Fereastra exportului deschisă urmează depozitul și scrie doar câmpul schimbat; deschiderea Setărilor face o trecere și cu mașina legată deja; nota „și în cont” după capabilitatea `cloud`. |
 
 ## Ce nu se schimbă
 
@@ -282,3 +283,23 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
   trimită în cont, la schimbarea ei următoare, valorile vechi ținute în memorie (altfel ar întoarce în cont ce a scris cealaltă).
   Era o scăpare și fără cont: o filă scria peste depozit, cu valorile ei vechi, ce schimbase alta.
 
+## Reparațiile recenziei (20.12, felia 28.9↑e-2)
+
+Recenzia independentă a lui 28.9↑e (rularea 50620377542) a găsit două lucruri importante și un mărunțiș:
+
+- **Fereastra exportului deschisă întorcea în cont valori vechi.** Fereastra lua Z-ul sigur și parcarea o singură dată, la
+  deschidere, și le scria înapoi întregi; cu valorile schimbate între timp în altă filă (sau venite din cont), un Z sigur scris în
+  fereastră ducea în depozit, și de acolo în cont, parcarea veche. Acum fereastra **urmează depozitul** cât e deschisă: un câmp
+  schimbat acolo (alegerile, Z-ul sigur și parcarea, supracursa, `$$`-ul) se vede și în ea, iar rezultatul de până acum devine
+  vechi (era al valorilor de dinainte); un text încă greșit al ferestrei, în alt câmp, rămâne. Scrierile ei pleacă **doar cu
+  câmpul schimbat**, peste valorile de acum (`cuCampurileSchimbate`, pură, în `masinaMea.ts`); așa, și un X al parcării încă gol
+  nu mai oprește ținerea unui Z sigur scris după el.
+- **Deschiderea Setărilor nu mai citea contul.** Editarea leagă mașina după reconfirmare, iar Setările chemau aceeași legătură,
+  care ieșea fără trecere. Acum aceeași legătură a doua oară pornește o trecere (alegerea 2a). La fel pentru setările cotelor, la
+  deschiderea Setărilor și la unealta Cote, cum cere ADR 0330 (felia 10.4↑g); până acum, o legătură făcută deja le sărea și pe
+  acelea.
+- **Nota „și în cont”** din fereastra exportului se arată doar cu capabilitatea `cloud` (cu un plan care nu scrie în cont, „în acest
+  browser”), nu după simplul drept al contului.
+
+Serverul nu se schimbă. Setările cotelor cu mai multe file deschise (aceeași scăpare ca a mașinii, `src/app/setariCote.ts`)
+rămân o felie separată, la owner.

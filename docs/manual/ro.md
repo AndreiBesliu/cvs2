@@ -2539,7 +2539,9 @@ valorile le găsești și în [Setări › Mașina mea](#setari). Se ține doar 
 (un Z sigur gol, o supracursă de 3 mm), rămâne ultima lui valoare bună. Nimic nu intră în proiect. Fără cont, valorile stau
 doar în acest browser: pe alt calculator sau în alt browser, fereastra pornește cu valorile implicite. Cu **contul deschis**, stau
 și în cont: pe alt calculator, cu același cont, vin singure, la câteva secunde după ce intri, iar nota din fereastră spune „în
-acest browser și în cont” (vezi [Setări › Mașina mea](#setari)). Programul, pentru aceleași valori,
+acest browser și în cont”, cât planul contului le scrie în cont (vezi [Setări › Mașina mea](#setari)). Cu fereastra deschisă, o
+valoare schimbată între timp în Setări, în altă filă sau venită din cont se vede pe loc în ea, iar rezultatul unui export de
+dinainte dispare (era al valorilor vechi). Programul, pentru aceleași valori,
 are aceiași octeți; verifică totuși originea, Z0 și postul înainte de fiecare export, fiindcă acum nu mai pornesc din colțul
 stânga-jos și GRBL 1.1.
 

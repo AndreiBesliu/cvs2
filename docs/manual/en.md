@@ -2636,8 +2636,10 @@ you also find them in [Settings › My machine](#setari). Only a good value is k
 wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes into the project. Without an account, the
 values stay only in this browser: on another computer or in another browser, the window opens with the defaults. With the
 **account open**, they are also kept in the account: on another computer, with the same account, they come by themselves, a few
-seconds after you sign in, and the note in the window says “in this browser and in your account” (see [Settings › My
-machine](#setari)). For the same values, the program has
+seconds after you sign in, and the note in the window says “in this browser and in your account” while the account’s plan
+writes them to the account (see [Settings › My machine](#setari)). With the window open, a value changed meanwhile in Settings,
+in another tab or coming from the account shows in it right away, and the result of an earlier export goes away (it was for the
+old values). For the same values, the program has
 the same bytes; still check the origin, Z0 and the post before every export, since they no longer start at the bottom-left
 corner and GRBL 1.1.
 
