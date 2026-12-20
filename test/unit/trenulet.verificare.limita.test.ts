@@ -32,6 +32,7 @@ const CUTII: [P3, P3][] = [[[0, 0, 0], [10, 10, 12]], [[0, 0, 12], [50, 24, 14]]
 const PIESA: DeVerificat = { T: mutare(0, 0, 0), tri: CUTII.flatMap(([a, b]) => cutie(a, b)), prinderi: [], cheie: 'limita15' };
 /** Stâlpul de sub partea lată a plăcii, înalt de `h`. */
 const stalp = (h: number): DeVerificat => ({ T: mutare(0, 0, 0), tri: cutie([30, 20, 0], [32, 22, h]), prinderi: [], cheie: `stalp${h}` });
+const pusa = (a: P3, b: P3): DeVerificat => ({ T: mutare(0, 0, 0), tri: cutie(a, b), prinderi: [], cheie: `cutie|${a.join(',')}|${b.join(',')}` });
 /** Ce spune verificarea despre fiecare piesă: stă (`''`), stă pe alta (`'pe'`), ar cădea, se răstoarnă. */
 const verifica = (piese: readonly DeVerificat[]) => Lm.verificaModel(piese).piese.map((p) =>
   p.rastoarna ? 'rastoarna' : p.cade ? 'cade' : p.staPe.length ? 'pe' : '');
@@ -120,4 +121,40 @@ test('martorii: stâlpul atins înaintea limitei vechi o ține și până acum; 
   // înalt de 5,5: nici la limita exactă placa nu ajunge la el (0,3 deasupra): se răstoarnă
   assert.ok(golStalp(EXACTA, 5.5) > 0.25);
   assert.deepEqual(verifica([PIESA, stalp(5.5)]), ['rastoarna', '']);
+});
+
+/** Piesa în L de pe un bloc (ca în scenele la întâmplare ale feliei): piciorul 0 … px × 0 … py × 0 … h, brațul 0 … lx ×
+ *  0 … ly, gros de g, pe picior; toată, ridicată cu z0, pe blocul −20 … px × −20 … py + 20 × 0 … z0. */
+const peBloc = (px: number, py: number, h: number, lx: number, ly: number, g: number, z0: number): DeVerificat[] => [
+  { T: mutare(0, 0, z0), tri: [...cutie([0, 0, 0], [px, py, h]), ...cutie([0, 0, h], [lx, ly, h + g])], prinderi: [], cheie: `bloc${px},${py},${h},${lx},${ly},${g},${z0}` },
+  { T: mutare(0, 0, 0), tri: cutie([-20, -20, 0], [px, py + 20, z0]), prinderi: [], cheie: `blocSub${px},${py},${z0}` },
+];
+
+test('pe un bloc, a doua aplecare în jurul unei axe înclinate: stâlpul atins după limita veche o ține („stă pe”, până acum „ar cădea”)', () => {
+  // L: piciorul 7,5 × 12, înalt de 5,5; brațul 58 × 25,5, gros de 2; pe un bloc înalt de 8. Centrul, din volume (piciorul 495
+  // la (3,75; 6), brațul 2 958 la (29; 12,75)), e dincolo de marginea x = 7,5 a piciorului, cu y între 0 și 12: se apleacă
+  // peste ea
+  const c = [(495 * 3.75 + 2958 * 29) / 3453, (495 * 6 + 2958 * 12.75) / 3453];
+  assert.ok(c[0]! > 7.5 && c[1]! > 0 && c[1]! < 12);
+  const [L1, BLOC] = peBloc(7.5, 12, 5.5, 58, 25.5, 2, 8) as [DeVerificat, DeVerificat];
+  const A = pusa([37, 6.5, 0], [40, 14.5, 8]), B = pusa([52.5, 3.5, 0], [56.5, 11, 6.5]);
+  // măsurat pe motor: capătul brațului ajunge pe B după 8,72°; centrul iese din noul loc, deci se mai apleacă, în jurul
+  // axei de la B (sub cota aplecării) la colțul (7,5, 12) al piciorului, înclinată. Limita veche lăsa 6,28° (15° − 8,72°);
+  // înclinarea ajunge la 15° abia după 11,41°, iar brațul atinge A după 10,56°
+  assert.deepEqual(verifica([L1, BLOC, A, B]), ['pe', '', '', '']);
+  // martorii: fiecare stâlp, singur, nu-l ține
+  assert.deepEqual(verifica([L1, BLOC, A]), ['cade', '', '']);
+  assert.deepEqual(verifica([L1, BLOC, B]), ['cade', '', '']);
+});
+
+test('pe un bloc, după o aplecare peste un colț, axa a doua urcă abrupt: termenul constant al formulei contează', () => {
+  // L: piciorul 6,5 × 11, înalt de 5; brațul 53 × 27,5, gros de 4; pe un bloc înalt de 7,5. Măsurat pe motor: se apleacă
+  // peste colțul (6,5, 11) al piciorului și ajunge pe vârful stâlpului A după 2,26°; apoi, în jurul axei de la A (cu 3,87
+  // peste cota aplecării) la colțul piciorului, axa urcă cu 6,7°: înclinarea ajunge la 15° după 14,38°, iar brațul atinge
+  // stâlpul B după 12,28°. Fără termenul constant (componenta verticalei pe axă, înmulțită cu panta axei), limita ar ieși
+  // 9,59° și n-ar mai vedea B
+  const [L2, BLOC] = peBloc(6.5, 11, 5, 53, 27.5, 4, 7.5) as [DeVerificat, DeVerificat];
+  const A = pusa([37, 4, 0], [39.5, 6.5, 11.5]), B = pusa([19, 22, 0], [21.5, 26.5, 8.5]);
+  assert.deepEqual(verifica([L2, BLOC, A, B]), ['pe', '', '', '']);
+  assert.deepEqual(verifica([L2, BLOC, A]), ['cade', '', '']);
 });
