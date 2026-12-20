@@ -486,7 +486,8 @@ export function ExportConectat({
    * preferat (fereastra îl schimbă după celelalte freze), originea, pasul și pasul lateral.
    */
   const { stare: biblioteca, cheie: cheieBiblioteca } = useBibliotecaProiectCuCheie();
-  const uid = useContTinut()?.uid ?? null;
+  const cont = useContTinut();
+  const uid = cont?.uid ?? null;
   /**
    * Frezele bibliotecii cu valorile setului potrivit materialului foii (ADR 0305 §3), și numele seturilor folosite: listele,
    * nota bibliotecii și „Ia valorile noi” le văd așa. Pe materialul foii fiecărui rând (felia 16.A↑g-4): cu „Toate foile”, un
@@ -645,6 +646,7 @@ export function ExportConectat({
       onPrinFoaie={(bifata: boolean) => { schimbaMasinaMea({ prinFoaie: bifata }); }}
       alegeri={alegeri}
       onAlegeri={schimbaMasinaMea}
+      masinaInCont={Boolean(cont?.drept)}
       {...(onDeschideInMasina ? { onDeschideInMasina } : {})}
       {...(trimite ? { trimite } : {})}
       {...(banca.pornita ? { banca: banca.burghie.length, planBanca } : {})}

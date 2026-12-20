@@ -88,6 +88,8 @@ before(async () => {
     await setDoc(doc(db, 'stripePlati/in_1'), { fel: 'esuata', suma: 4999, moneda: 'eur', la: 1, live: false, uid: 'om' });
     // Setările aplicației în cont (ADR 0330, felia 10.4↑g): setările cotelor.
     await setDoc(doc(db, 'conturi/om/preferinte/cote'), { versiune: 1, json: '{"v":1}' });
+    // „Mașina mea” în cont (ADR 0295, felia 28.9↑e).
+    await setDoc(doc(db, 'conturi/om/preferinte/masina'), { versiune: 1, json: '{"v":1}' });
     // Proiectele în cont (ADR 0371, felia 15.C↑e-1): un proiect, un fișier verificat, o urcare, spațiul folosit.
     await setDoc(doc(db, 'conturi/om/proiecte/p1'), { nume: 'Raft', versiune: 1, versiuni: [] });
     await setDoc(doc(db, `conturi/om/fisiereProiecte/${'a'.repeat(64)}`), { marime: 10, parti: 1, prefix: 'proiecte/om/u1/x' });
@@ -431,6 +433,10 @@ test('setările aplicației din cont (ADR 0330, felia 10.4↑g): nimeni din clie
     await assertFails(setDoc(doc(ca(uid), 'conturi/om/preferinte/cote'), { versiune: 2, json: '{}' }));
     await assertFails(updateDoc(doc(ca(uid), 'conturi/om/preferinte/cote'), { json: '{}' }));
     await assertFails(deleteDoc(doc(ca(uid), 'conturi/om/preferinte/cote')));
+    // „Mașina mea” (felia 28.9↑e), la fel.
+    await assertFails(getDoc(doc(ca(uid), 'conturi/om/preferinte/masina')));
+    await assertFails(setDoc(doc(ca(uid), 'conturi/om/preferinte/masina'), { versiune: 2, json: '{}' }));
+    await assertFails(deleteDoc(doc(ca(uid), 'conturi/om/preferinte/masina')));
   }
 });
 

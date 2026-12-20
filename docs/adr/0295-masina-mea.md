@@ -87,6 +87,7 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 | 28.9↑d-2 | Citirea, pe loc sau deloc | Reparațiile recenziei lui 28.9↑d: citirea nu mai așteaptă în coadă (o alarmă ar fi ținut `$X` în spatele ei); un `error:N` e al comenzii `$$`. |
 | 28.9↑d-3 | Citirea în lucrare, în jurnal | Mărunțișul recenziei lui 28.9↑d-2: o citire cerută într-o lucrare o refuză fluxul, cu motivul lui (`manual-in-flux`), nu refuzul general. |
 | 28.9↑d-4 | Comentariile, la locul lor | Mărunțișul recenziei lui 28.9↑d-3: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`; nimic schimbat în comportament. |
+| 28.9↑e | Mașina mea în cont | Alegerea 3b: valorile se țin și în cont (callable-ul `preferinte`, cheia `masina`), cu îmbinarea câmp cu câmp și ciocnirea ca la cote. |
 
 ## Ce nu se schimbă
 
@@ -249,3 +250,35 @@ plafonul total la 1 400 kB (ADR 0149) și a ales secțiunea întreagă.
 - **Mărimea:** doar codul senderului, adus la cerere cu fereastra Mașina; pornirea, aceiași octeți.
 - **28.9↑d-4** (recenzia lui 28.9↑d-3, 50510351916, nimic important): `refuzManual` ajunsese între comentariul lui `pleacaAcum`
   și funcția lui, deci editorul lega comentariul de ea. Mutată deasupra lui; comportamentul, același (fără otrăvuri, doar porțile).
+
+## Mașina mea în cont (20.12, felia 28.9↑e)
+
+- **Decizia:** owner-ul, în sesiunea liniei exportului (20.12, ~10:40): „Pornește Mașina mea în cont”, adică alegerea 3b. Felia
+  vine pe drumul setărilor cotelor (ADR 0330, întrebarea 14a, felia 10.4↑g), cum cere regula de acolo: o setare nouă a
+  aplicației ținută în cont intră în callable-ul `preferinte` ca altă cheie, nu într-un callable nou.
+- **Ce se schimbă pentru om:** cu contul deschis (adresa confirmată), „Mașina mea” stă și în cont. Pe alt calculator, cu
+  același cont, fereastra exportului pornește cu aceeași mașină. Browserul rămâne locul de lucru: fără rețea, fără cont sau
+  fără capabilitatea `cloud`, valorile rămân aici, ca azi.
+- **Alegerile, cu recomandarea aplicată** (owner-ul le poate întoarce):
+  1. **Ce pleacă în cont.** **a (aplicat):** tot ce ține „Mașina mea”, și `$$`-ul. b: fără `$$` (e al controlerului din acest
+     atelier; un al doilea atelier cu alt controler l-ar primi pe al primului).
+  2. **Când se trece prin cont.** **a (aplicat):** o dată în fundal, la câteva secunde după ce se deschide editorul, cu contul
+     deschis; apoi la 2 s după o schimbare (din fereastra exportului, din Setări sau citită de la mașină), la revenirea rețelei
+     și la deschiderea Setărilor. b: doar la deschiderea Setărilor și a ferestrei exportului (fără nicio cerere în plus la
+     deschiderea aplicației, dar pe al doilea calculator prima fereastră a exportului ar porni încă cu valorile de aici).
+  3. **Ciocnirea** (aceeași valoare schimbată altfel aici și în cont). **a (aplicat):** ca la cote: rămâne cea de aici și nu
+     pleacă nimic până alege omul, în Setări › Mașina mea („Păstrează-le pe ale mele” / „Ia-le pe cele din cont”). b: câștigă
+     ultima scriere, fără bandă.
+  4. **Primul calculator legat.** **a (aplicat):** valorile de aici urcă în contul gol; un calculator cu implicitele le primește
+     pe cele din cont, fără întrebare; doar câmpurile schimbate pe amândouă, altfel, sunt ciocniri.
+- **Ce nu se schimbă:** programul (pentru aceleași valori, aceiași octeți), documentul proiectului, regulile Firestore (documentul
+  `conturi/{uid}/preferinte/masina` rămâne închis clientului, ca al cotelor), pornirea (codul vine la cerere, din modulul
+  editării și din Setări).
+- **Serverul:** cheia `masina` în `CHEI_PREFERINTE` (`shared/preferinte.ts`), cu plafonul ei: `$$`-ul ținut poate avea 20 000
+  de caractere (`LUNGIME_SETARI_MASINA`), deci textul JSON al mașinii trece de cei 16 384 de octeți ai cotelor; plafonul cheii
+  `masina` e 131 072 de octeți, în care încape orice „Mașină mea” bună (proba: cel mai lung text posibil). La publicare,
+  serverul întâi (funcția `preferinte`).
+- **Mai multe file ale aceluiași browser:** depozitul ascultă schimbările din alte file (evenimentul `storage`), ca o filă să nu
+  trimită în cont, la schimbarea ei următoare, valorile vechi ținute în memorie (altfel ar întoarce în cont ce a scris cealaltă).
+  Era o scăpare și fără cont: o filă scria peste depozit, cu valorile ei vechi, ce schimbase alta.
+

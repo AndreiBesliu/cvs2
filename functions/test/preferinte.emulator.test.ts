@@ -15,6 +15,9 @@ import { trateazaPreferintele } from '../src/preferinte/actiuni.ts';
  * scrierea cere versiunea văzută (altfel ciocnire, cu ce e în cont); textul rămâne neatins; plafonul; cererile greșite nu
  * scriu nimic; alt cont nu vede setările.
  *
+ * Din 28.9↑e (ADR 0295, alegerea 3b), și „Mașina mea”, cu cheia `masina`: un document al ei, lângă al cotelor, cu plafonul
+ * ei (`$$`-ul ținut poate avea 20 000 de caractere).
+ *
  * Din 10.4↑l, citirea întoarce și setările aplicației hotărâte de owner (`setari/aplicatie`: pragul de zoom al cotelor), iar
  * owner-ul le scrie cu acțiunea `aplicatie`, pe versiunea văzută, cu auditul.
  */
@@ -75,7 +78,7 @@ test('fără om, fără cont deschis, cerere greșită: refuzat, fără nicio sc
     { actiune: 'scrie', cheie: 'cote', vazuta: 0, json: 'null' },
     { actiune: 'scrie', cheie: 'cote', vazuta: 0, json: '{' },
     { actiune: 'scrie', cheie: 'cote', vazuta: 0, json: { v: 1 } },
-    { actiune: 'scrie', cheie: 'cote', vazuta: 0, json: JSON.stringify({ x: 'ă'.repeat(OCTETI_PREFERINTE / 2) }) },
+    { actiune: 'scrie', cheie: 'cote', vazuta: 0, json: JSON.stringify({ x: 'ă'.repeat(OCTETI_PREFERINTE.cote / 2) }) },
   ];
   for (const r of rele) assert.equal(await cod(trateazaPreferintele(db, 'ana', r, T0)), 'invalid-argument', JSON.stringify(r)?.slice(0, 80));
   assert.equal(await exista('ana'), false);
@@ -174,4 +177,34 @@ test('setările aplicației stricate pe server se citesc ca implicitele; owner-u
   assert.deepEqual((await citeste('ana')).aplicatie, { pragZoomCote: 6 });
   assert.deepEqual(await aplicatie('own', { pragZoomCote: 10 }, 4), { ok: true, schimbat: true, versiune: 5 });
   assert.deepEqual((await citeste('ana')).aplicatie, { pragZoomCote: 10 });
+});
+
+const MASINA = JSON.stringify({ v: 1, post: 'grblhal', unitati: 'mm', aer: { zSigur: '12', parcare: 'nu', x: '0', y: '0' }, setari: '$110=3000' });
+const citesteMasina = (uid: string) => trateazaPreferintele(db, uid, { actiune: 'citeste', cheie: 'masina' }, T0) as Promise<RaspunsCitestePreferinte>;
+const scrieMasina = (uid: string, vazuta: number, json = MASINA) =>
+  trateazaPreferintele(db, uid, { actiune: 'scrie', cheie: 'masina', vazuta, json }, T0) as Promise<RaspunsScriePreferinte>;
+
+test('„Mașina mea” (felia 28.9↑e): cheia `masina`, un document al ei, cu versiunea ei, lângă al cotelor', async () => {
+  assert.deepEqual(await citesteMasina('ana'), { ok: true, versiune: 0, json: null, poateScrie: true, aplicatie: APL });
+  await scrie('ana', 0);
+  assert.deepEqual(await scrieMasina('ana', 0), { ok: true, stare: 'scrisa', versiune: 1 });
+  assert.deepEqual(await citesteMasina('ana'), { ok: true, versiune: 1, json: MASINA, poateScrie: true, aplicatie: APL });
+  assert.equal((await db.doc('conturi/ana/preferinte/masina').get()).data()?.['json'], MASINA);
+  // Al cotelor, neatins; ciocnirea, pe versiunea mașinii.
+  assert.deepEqual(await citeste('ana'), { ok: true, versiune: 1, json: COTE, poateScrie: true, aplicatie: APL });
+  assert.deepEqual(await scrieMasina('ana', 0, '{"v":1}'), { ok: true, stare: 'conflict', versiune: 1, json: MASINA });
+  // Fără `cloud`: se citește, nu se scrie.
+  assert.equal(await cod(scrieMasina('exp', 0)), 'permission-denied');
+  assert.equal((await db.doc('conturi/exp/preferinte/masina').get()).exists, false);
+});
+
+test('„Mașina mea”: plafonul cheii `masina` primește un `$$` lung, peste cel al cotelor; peste plafonul ei, refuzat', async () => {
+  const lung = JSON.stringify({ v: 1, setari: '\u0001'.repeat(20_000) });
+  assert.ok(new TextEncoder().encode(lung).length > OCTETI_PREFERINTE.cote);
+  assert.deepEqual(await scrieMasina('ana', 0, lung), { ok: true, stare: 'scrisa', versiune: 1 });
+  assert.equal((await citesteMasina('ana')).json, lung);
+  assert.equal(await cod(scrie('ana', 0, lung)), 'invalid-argument');
+  const preaMult = JSON.stringify({ v: 1, setari: 'a'.repeat(OCTETI_PREFERINTE.masina) });
+  assert.equal(await cod(scrieMasina('ana', 1, preaMult)), 'invalid-argument');
+  assert.equal((await citesteMasina('ana')).versiune, 1);
 });

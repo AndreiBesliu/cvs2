@@ -106,6 +106,8 @@ type Props = {
    */
   readonly alegeri?: AlegeriMasina;
   readonly onAlegeri?: (a: Partial<AlegeriMasina>) => void;
+  /** „Mașina mea” se ține și în cont (contul deschis, felia 28.9↑e): nota din „Mașina și fișierul” o spune. */
+  readonly masinaInCont?: boolean;
   /**
    * „Deschide în Mașina” (ADR 0132 §7), după un export reușit pe care senderul îl vorbește (familia GRBL): închide dialogul și
    * încarcă programul în fereastra Mașina, fără să-l pornească. Fără ea (alt controler, niciun export), butonul nu apare.
@@ -450,7 +452,7 @@ function textPlanBanca(p: { readonly gauri: number; readonly coborari: number | 
 export function DialogExport(
   {
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
-    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri,
+    onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri, masinaInCont = false,
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
@@ -2227,8 +2229,9 @@ export function DialogExport(
             </section>
             <section className="dx-fisa" data-fisa="masina">
               <h3 tabIndex={-1}>{t('export.fisa.masina')}</h3>
-              {/* „Mașina mea” (ADR 0295): valorile fișei, ținute pentru toate proiectele, în browser (și în Setări › Mașina mea). */}
-              <p className="nota" data-nota="masina-mea">{t('export.masina-mea.nota')}</p>
+              {/* „Mașina mea” (ADR 0295): valorile fișei, ținute pentru toate proiectele, în browser (și în Setări › Mașina mea); cu
+                  contul deschis, și în cont (felia 28.9↑e). */}
+              <p className="nota" data-nota="masina-mea">{t(masinaInCont ? 'export.masina-mea.nota-cont' : 'export.masina-mea.nota')}</p>
               {grup('post', 'masina', <div className="dx-rand">
           <label title={t('export.post.titlu')}>
             {t('export.post')}

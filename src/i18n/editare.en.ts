@@ -1199,6 +1199,7 @@ export const enEditare = {
   'setari.masina.citeste.timp': 'The controller didn\'t answer within 10 seconds: the field is unchanged.',
   'setari.masina.citeste.eroare': 'The controller answered error:{cod}: the field is unchanged.',
   'setari.masina.strategie.nota': 'The tool change is chosen in the export window: it depends on the post and on the program\'s bits. It is kept too.',
+  'setari.masina.cont.la-zi': 'The machine values are also kept in the account: on another computer, with the same account, they come by themselves.',
   'setari.sectiune.mandrina': 'Collet and spindle',
   'setari.mandrina.intro': 'The nut that holds the bit (the collet) and your machine’s spindle, so the export can tell whether they would touch the wood in a deep cut. Only bits with the stick-out written in “My bits” are judged. They belong to the machine, not the project: they are kept in this browser.',
   'setari.mandrina.grup': 'Measurements',

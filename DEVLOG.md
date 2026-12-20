@@ -22924,3 +22924,19 @@ Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
 - `src/machine/flux.ts`: `refuzManual` mutată deasupra comentariului lui `pleacaAcum`. ADR 0295, indexul, fișa, nota liniei.
 
 **Completed:** 19.12, 18:30; tipurile, probele senderului și ale citirii (41 / 41), ancorele otrăvurilor verificate; porțile în CI.
+
+## 2026-12-20 — Linia exportului: 28.9↑e, „Mașina mea” în cont (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește Mașina mea în cont” (owner-ul, direct în sesiunea liniei exportului, 20.12 ~10:40; ADR 0295, alegerea 3b).
+**Started:** 20.12, 10:43.
+
+- ADR 0295, secțiunea „Mașina mea în cont (felia 28.9↑e)”, cu alegerile recomandate aplicate (tot ce ține Mașina mea; o trecere
+  în fundal după intrarea în cont; ciocnirea ca la cote; primul calculator urcă valorile lui).
+- Probele întâi: `test/unit/masinaMea.cont.test.ts` (contractul cu cheia nouă și plafonul ei; trecerea pe depozitul adevărat),
+  callable-ul și regulile pe emulatoare, `test/e2e-emulator/masinaMeaCont.emulator.spec.ts` (două browsere ale aceluiași cont),
+  două file ale aceluiași browser în `test/e2e/masinaMea.spec.ts`.
+- `shared/preferinte.ts`: cheia `masina`, plafonul pe cheie (128 KiB pentru mașină). `src/app/preferinteSincronizare.ts`:
+  legăturile pe cheie (`legatura`, adaptorii cotelor și ai mașinii). Setări › Mașina mea: starea și banda ciocnirii. Modulul
+  editării: trecerea din fundal. Fereastra exportului: nota „în acest browser și în cont”. Depozitul ascultă alte file.
+- Nota de confidențialitate (ro, en): frezele, setările cotelor și Mașina mea, când stau în cont. Manualul, în ambele limbi.
+- Otrăvurile vechi rămase fără ancoră (10.4g, 10.4l-emu, 28.9a, 28.9b), mutate pe codul nou.
