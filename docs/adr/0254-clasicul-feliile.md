@@ -373,6 +373,26 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-19)
+
+Recenzia lui 28.2↑-18 (50620369959), verificată de sesiunea principală în cod:
+
+1. **Ctrl+Z nu ajungea la calea Pen** când locul de întoarcere al meniului era `body`: un meniu deschis din tastatură cu
+   focusul pe pagină (pânza n-are focus) sau cu un clic ca în Safari (unde `mousedown` scoate focusul). Ramura Ctrl chema
+   `body.focus()`, care nu face nimic, iar `blur()` era doar pe cealaltă ramură: focusul rămânea pe rând sau pe titlu, garda
+   Pen-ului îl vedea în meniu și ieșea, iar anularea mergea la document. Acum, după întoarcere, dacă focusul a rămas în bară
+   sau în meniu, iese de tot (`blur`).
+2. **O cerere agățată:** jos, Enter, Space sau Alt + litera, cu focusul pe pagină, pe meniul deja deschis, cereau „focusul pe
+   primul rând” fără să schimbe starea, deci efectul care o aplică nu rula; mausul pe titlul unui submeniu o declanșa mai
+   târziu și ducea focusul pe primul rând. Acum, pe un meniu deschis fără submeniu, focusul se pune pe loc
+   (`cuPrimulRand`), iar cererea se șterge.
+
+Probele, scrise întâi: calea Pen cu trei noduri peste un cerc, meniul deschis cu un clic ca în Safari, Ctrl+Z, două noduri și
+cercul neatins (roșie pe -18); aceeași cu Alt + E de pe pagină (verde și pe -18 în Chromium, unde `body.focus()` scoate
+focusul; rămâne ca pază); jos și Alt + E pe meniul deschis, cu focusul pe pagină, duc focusul pe primul rând, iar mausul pe
+submeniul Aliniere îl ține pe titlul lui (roșie pe -18). Otrăvurile 28.2-19: N01, N02, N03, N05 prinse (N04, garda
+submeniului, practic echivalentă, nescrisă); K06 din 28.2-18 retrasă (acum e N01).
+
 ## Implementarea (28.2↑-18)
 
 Recenzia lui 28.2↑-17 (50560524597): cu un meniu deschis și focusul pe pagină, tastele ajungeau încă la unelte (săgețile

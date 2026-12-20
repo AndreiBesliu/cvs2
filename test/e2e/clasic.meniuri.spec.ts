@@ -321,6 +321,70 @@ test('cu un meniu deschis, Ctrl+Z îl închide și anulează nodul căii Pen, nu
   await expect(pen).toHaveAttribute('data-noduri', '2');
 });
 
+/** Calea Pen cu trei noduri, peste un cerc al documentului (anularea documentului l-ar scoate). */
+async function caleCuTreiNoduri(page: Page) {
+  await adauga(page, 'cerc');
+  const cercuri = page.getByTestId('lista-vectori').locator('button[data-instanta]');
+  const inainte = await cercuri.count();
+  expect(inainte).toBeGreaterThan(0);
+  await page.locator('[data-unealta="pen"]').click();
+  await page.mouse.click(600, 420);
+  await page.mouse.click(700, 440);
+  await page.mouse.click(700, 520);
+  const pen = page.getByTestId('pen');
+  await expect(pen).toHaveAttribute('data-noduri', '3');
+  return { pen, cercuri, inainte };
+}
+
+test('meniul deschis din tastatură de pe pagină: Ctrl+Z îl închide și anulează nodul căii Pen, nu documentul (recenzia lui 28.2↑-18)', async ({ page }) => {
+  await deschide(page);
+  const { pen, cercuri, inainte } = await caleCuTreiNoduri(page);
+  // Focusul pe pagină (pânza n-are focus): Alt + E deschide Editare cu focusul pe primul rând; locul de întoarcere e `body`.
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await page.keyboard.press('Control+z');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  await expect(cercuri).toHaveCount(inainte);
+});
+
+test('meniul deschis cu un clic ca în Safari: Ctrl+Z îl închide și anulează nodul căii Pen (recenzia lui 28.2↑-18)', async ({ page }) => {
+  await deschide(page);
+  const { pen, cercuri, inainte } = await caleCuTreiNoduri(page);
+  await clicSafari(page, '[data-loc="meniuri"] [data-meniu="clasic.meniu.editare"]');
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.keyboard.press('Control+z');
+  await expect(meniu(page)).toHaveCount(0);
+  await expect(pen).toHaveAttribute('data-noduri', '2');
+  await expect(cercuri).toHaveCount(inainte);
+});
+
+test('pe un meniu deja deschis, jos sau Alt + litera cu focusul pe pagină duc focusul pe primul rând (recenzia lui 28.2↑-18)', async ({ page }) => {
+  await deschide(page);
+  const pePagina = () => page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await pePagina();
+  await page.keyboard.press('ArrowDown');
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  await pePagina();
+  await page.keyboard.press('Alt+e');
+  await expect(rand(page, 'istoric.anuleaza')).toBeFocused();
+  // Nimic agățat: în Vectori, după jos de pe pagină, mausul pe submeniul Aliniere îl deschide cu focusul pe titlul lui, nu
+  // pe primul rând al meniului (o cerere rămasă ar fi mutat focusul pe Unelte, la randarea submeniului).
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Alt+v');
+  await expect(page.locator('.meniu-clasic [data-sub="clasic.sub.unelte"]')).toBeFocused();
+  await pePagina();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.meniu-clasic [data-sub="clasic.sub.unelte"]')).toBeFocused();
+  await page.locator('.meniu-clasic [data-sub="clasic.sub.aliniere"]').hover();
+  await expect(page.locator('.meniu-clasic [data-sub="clasic.sub.aliniere"]')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.meniu-clasic [data-sub="clasic.sub.aliniere"]')).toBeFocused();
+});
+
 test('un câmp care își ia singur focusul închide meniul, și de pe pagină; Escape e al câmpului', async ({ page }) => {
   await deschide(page);
   await titlu(page, 'Editare').click();

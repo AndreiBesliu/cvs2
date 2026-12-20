@@ -2025,6 +2025,10 @@
       "ro": "**3D din modele:** import, câmp conservativ, zone, decupare",
       "en": "**3D from models:** import, conservative field, zones, trimming"
     },
+    "387aaafbea7a6854": {
+      "ro": "**Clasicul: Ctrl+Z după un meniu deschis de pe pagină și cererea agățată a primului rând** (ADR 0254, „Implementarea (28.2↑-19)”; recenzia lui 28.2↑-18, 50620369959). Când locul de întoarcere al meniului e `body` (meniul deschis din tastatură de pe pagină, sau cu un clic ca în Safari), focusul ieșea din bară doar pe hârtie: acum iese de tot, deci Ctrl+Z anulează nodul căii Pen, nu documentul. Jos sau Alt + litera pe meniul deja deschis pun focusul pe primul rând pe loc, fără o cerere agățată. Probele, roșii pe -18. Otrăvurile 28.2-19: 4 / 4 (N04 nescrisă, echivalentă); K06 din 28.2-18 retrasă.",
+      "en": "**Classic: Ctrl+Z after a menu opened from the page, and the stuck first-row request** (ADR 0254, “Implementarea (28.2↑-19)”; review of 28.2↑-18, 50620369959). When the menu's return target is `body` (a menu opened from the keyboard with focus on the page, or with a Safari-style click), focus only left the bar on paper: now it leaves fully, so Ctrl+Z undoes the Pen path node, not the document. Down or Alt + letter on an already open menu put focus on the first row right away, with no stuck request. The tests, red on -18. Poisons 28.2-19: 4 / 4 (N04 not written, equivalent); K06 in 28.2-18 withdrawn."
+    },
     "3881aaaf7d8d3cb7": {
       "ro": "la comutare",
       "en": "at switchover"
@@ -2272,6 +2276,10 @@
     "4114bce3c61571a4": {
       "ro": "„Ocolește (lasă lemn)” în export",
       "en": "“Avoid (leave wood)” in the export"
+    },
+    "412d3e89ce165ddf": {
+      "ro": "Clasicul: Ctrl+Z după un meniu deschis de pe pagină și cererea agățată a primului rând",
+      "en": "Classic: Ctrl+Z after a menu opened from the page, and the stuck first-row request"
     },
     "414484ab6832e8b2": {
       "ro": "Bila și toroidala în proiect",

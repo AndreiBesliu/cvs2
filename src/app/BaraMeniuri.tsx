@@ -83,6 +83,8 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
   const deschisRef = useRef(deschis);
   deschisRef.current = deschis;
   const [sub, setSub] = useState<string | null>(null);
+  const subRef = useRef(sub);
+  subRef.current = sub;
   const bara = useRef<HTMLDivElement>(null);
   const meniu = useRef<HTMLDivElement>(null);
   const submeniu = useRef<HTMLDivElement>(null);
@@ -100,11 +102,21 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
     setSub(null);
     if (focusTitlu && k !== null) titluri()[k]?.focus();
   };
+  // Focusul pe primul rând al meniului k, deschis din tastatură. Dacă meniul e deja deschis, fără submeniu, starea nu se
+  // schimbă și efectul de mai jos nu rulează: focusul se pune acum, nu rămâne o cerere agățată (recenzia lui 28.2↑-18).
+  const cuPrimulRand = (k: number): void => {
+    if (deschisRef.current === k && subRef.current === null && meniu.current) {
+      focusPrimul.current = null;
+      focusabile(meniu.current)[0]?.focus();
+    }
+    else focusPrimul.current = 'meniu';
+  };
   const deschide = (k: number, cuTastatura: boolean): void => {
     if (deschis === null && !inapoi.current) inapoi.current = document.activeElement;
+    if (cuTastatura) cuPrimulRand(k);
+    else focusPrimul.current = null;
     setDeschis(k);
     setSub(null);
-    focusPrimul.current = cuTastatura ? 'meniu' : null;
     // Cu mausul, focusul merge pe titlul meniului: nu cade pe `body` când rândul focusat al meniului de dinainte dispare,
     // iar în Safari, unde un clic nu focusează butonul, meniul deschis are tot focusul în bară (recenzia lui 28.2↑-13).
     if (!cuTastatura) titluri()[k]?.focus();
@@ -144,7 +156,10 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
       const tinta = inapoi.current;
       inapoi.current = null;
       if (tinta instanceof HTMLElement && tinta.isConnected && !inauntru(tinta)) tinta.focus();
-      else if (f instanceof HTMLElement && inauntru(f)) f.blur();
+      // `body.focus()` nu face nimic (locul de întoarcere după un meniu deschis de pe pagină, sau cu un clic ca în Safari):
+      // dacă focusul a rămas în bară sau în meniu, iese de tot, ca garda Pen-ului să lase anularea căii.
+      const ramas = document.activeElement;
+      if (ramas instanceof HTMLElement && inauntru(ramas)) ramas.blur();
       return;
     }
     e.stopImmediatePropagation();
@@ -159,9 +174,9 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
       const j = LITERE_MENIURI.indexOf(e.key.toLowerCase());
       if (j < 0 || e.shiftKey) return;
       e.preventDefault();
+      cuPrimulRand(j);
       setDeschis(j);
       setSub(null);
-      focusPrimul.current = 'meniu';
       return;
     }
     if (f instanceof Node && submeniu.current?.contains(f)) inMeniu(e, true);
@@ -223,9 +238,9 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
       if (k < 0) return;
       e.preventDefault();
       if (!inapoi.current) inapoi.current = document.activeElement;
+      cuPrimulRand(k);
       setDeschis(k);
       setSub(null);
-      focusPrimul.current = 'meniu';
     };
     const apasa = (e: PointerEvent): void => {
       const t = e.target;

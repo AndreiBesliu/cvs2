@@ -22873,6 +22873,19 @@ mai veche. Fă-o ca 28.2↑-11, înaintea lui 28.2↑-3 […] Meniul foii ocole�
 **Completed:** 19.12. „Proprietăți” și „Așază pe foi…” din meniul foii, cu gardele dialogului; aplicarea din „Așază pe foi”
 refuză în mod. Proba, roșie pe codul de dinainte. Otrăvurile 28.2-11.
 
+## 2026-12-20 — Felia 28.2↑-19: Clasicul, Ctrl+Z după un meniu deschis de pe pagină (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-18 (50620369959): „Ctrl+Z nu ajunge la calea Pen dacă meniul a fost
+deschis din tastatură (și în Safari, la deschiderea cu mausul) […] o felie mică, 28.2↑-19, peste `155f3c3f` (fără `main` și
+fără -4), cu otrăvurile și un commit raportat cu porțile verzi.”
+
+**Started:** 20.12, 11:50.
+
+**Completed:** 20.12. După o scurtătură cu Ctrl, focusul rămas în bară sau în meniu iese de tot (`blur`); pe un meniu deja
+deschis, focusul pe primul rând se pune pe loc (`cuPrimulRand`). Probele, roșii pe -18 (Safari și cererea agățată); cea cu
+Alt + E de pe pagină trece și pe -18 în Chromium. Otrăvurile 28.2-19: N01, N02, N03 (prinsă după proba cu submeniul
+Aliniere), N05; K06 din 28.2-18 retrasă.
+
 ## 2026-12-20 — Felia 28.2↑-18: Clasicul, tastele unui meniu deschis, luate la pornire (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, după recenzia lui 28.2↑-17 (50560524597): „Pornește 28.2↑-18, peste `238f1b30` […]
