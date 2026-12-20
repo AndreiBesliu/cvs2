@@ -19,12 +19,14 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 FEL = '      for (const i of membriGrup(b)) { out[i]![fel] = true; out[i]!.vecinaCade = true; }'
 
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
-o('M00', LG, '|| fara?.has(l.g)) return;', '|| (fara !== undefined && fara.has(l.g))) return;', 'sprijinite', 'martorul (aceeași condiție, scrisă altfel)')
+# din 3.Cg-15, M00–M04 pe regula nouă (partea cu 1 − f, cine a dat-o), cu același înțeles: suportul primește din nou toată
+# partea, sau bucata de pe piese nu dă nimic nimănui
+o('M00', LG, 'if (l.g !== null && w[k]! > 0) propuse.push(', 'if (l.g !== null && w[k]! > 0 && l.g === l.g) propuse.push(', 'sprijinite', 'martorul (aceeași condiție, scrisă altfel)')
 # --- suportul atins de bucata aplecată
-o('M01', LG, '      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));\n', '      daVecinelor(g, masaGrup(membri, lui).V, ies);\n', 'sprijinite', 'bucata de pe piese dă din nou o parte suporturilor ei')
-o('M02', LG, '|| fara?.has(l.g)) return;', ') return;', 'sprijinite', 'fără oprirea pentru suporturi: suportul primește partea a doua oară')
-o('M03', LG, '      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));\n', '      daVecinelor(g, masaGrup(membri, lui).V, ies, stau);\n', 'sprijinite', 'bucata de pe piese nu mai dă nimic nimănui (oprită pentru toate grupurile)')
-o('M04', LG, '        if (d) d.add(g); else dela.set(l.g, new Set([g]));', '        if (d) d.add(l.g); else dela.set(l.g, new Set([l.g]));', 'sprijinite', 'cine a dat partea: vecina însăși, nu bucata sprijinită')
+o('M01', LG, '      const rest = 1 - (parteIn(l.de).get(l.la) ?? 0);\n', '      const rest = imparte.get(l.de)?.has(l.la) ? 1 : 1 - (parteIn(l.de).get(l.la) ?? 0);\n', 'sprijinite', 'bucata de pe piese dă din nou o parte suporturilor ei')
+o('M02', LG, '      const rest = 1 - (parteIn(l.de).get(l.la) ?? 0);\n', '      const rest = 1;\n', 'sprijinite', 'fără oprirea pentru suporturi: suportul primește partea a doua oară')
+o('M03', LG, '      if (rest <= 1e-9) continue;\n', '      if (rest <= 1e-9 || susPe.includes(l.de)) continue;\n', 'sprijinite', 'bucata de pe piese nu mai dă nimic nimănui (oprită pentru toate grupurile)')
+o('M04', LG, '      if (d) d.add(l.de); else dela.set(l.la, new Set([l.de]));', '      if (d) d.add(l.la); else dela.set(l.la, new Set([l.la]));', 'sprijinite', 'cine a dat partea: vecina însăși, nu bucata sprijinită')
 # --- bucata sprijinită de o vecină care nu ține
 o('M05', LG, FEL, '      for (const i of membriGrup(b)) { void fel; void i; }', 'sprijinite', 'bucata sprijinită rămâne „stă” (cum era până la 3.Cg-13)')
 o('M06', LG, FEL, '      for (const i of membriGrup(b)) { out[i]![fel] = true; }', 'sprijinite', 'cade, dar fără eticheta ei')

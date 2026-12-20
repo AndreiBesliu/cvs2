@@ -17,10 +17,11 @@ AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
 T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
-o('M00', LG, '      const grupuri = new Set(locuri.map(l => l.g));', '      const grupuri = new Set(locuri.map((l) => l.g));', 'greutate', 'martorul (paranteze în plus)')
+# din 3.Cg-15, M00 și M01 pe rândurile împărțirii, scrise acum cu partea ținută minte (`parti`)
+o('M00', LG, '      const grupuri = new Set(locuri.map(l => l.g)), parti', '      const grupuri = new Set(locuri.map((l) => l.g)), parti', 'greutate', 'martorul (paranteze în plus)')
 # --- motorul: sarcinile
-o('M01', LG, "      if (grupuri.size === 1) { sarcinaPe(locuri[0]!.g, { v: V, p: C }); continue; }",
-  "      if (grupuri.size === 1) continue;", 'greutate', 'pe un singur suport, sarcina nu se dă mai jos')
+o('M01', LG, "        sarcinaPe(locuri[0]!.g, { v: V, p: C });\n        if (!judecat.has(locuri[0]!.g))",
+  "        if (!judecat.has(locuri[0]!.g))", 'greutate', 'pe un singur suport, sarcina nu se dă mai jos')
 o('M02', LG, """      if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) { for (const i of membri) out[i]!.cade = true; continue; }
       const cu = lui.length ? centruGrup(membri, lui)! : c;
       if (inafaraInvelitoare(puncte, cu[0], cu[1]) > PE_MASA)""", """      if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) for (const i of membri) out[i]!.cade = true;
