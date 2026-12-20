@@ -53,7 +53,8 @@ mutând piese care sunt bune unde sunt.
 ## Implementarea (3.Cg-6)
 
 - **Motorul** (`lego.ts`): `seAsaza` primește vecinele (`vecine`: piesele altor grupuri, fără cele în care intră) și, la
-  fiecare pas al aplecării, caută primul unghi, până la masă și cel mult cât mai e până la 15°, la care grupul rotit
+  fiecare pas al aplecării, caută primul unghi, până la masă și cel mult cât mai e până la 15° (din 3.Cg-10, ADR 0413: până
+  la unghiul la care înclinarea ajunge chiar la 15°), la care grupul rotit
   atinge una (`atinge`: ciocnirea fiecărei piese a grupului cu vecina, după filtrul cutiilor), din grad în grad, apoi
   prin 14 înjumătățiri. Se uită doar la vecinele din cutia măturată de aplecare (cutia vârfurilor de acum, lărgită cu
   raza față de margine ori unghiul), deci construcțiile gata merg la fel de repede. Rotația de până acum a grupului se
