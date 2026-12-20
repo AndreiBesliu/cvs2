@@ -22932,7 +22932,7 @@ Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
 
 - ADR 0295, secțiunea „Mașina mea în cont (felia 28.9↑e)”, cu alegerile recomandate aplicate (tot ce ține Mașina mea; o trecere
   în fundal după intrarea în cont; ciocnirea ca la cote; primul calculator urcă valorile lui).
-- Probele întâi: `test/unit/masinaMea.cont.test.ts` (contractul cu cheia nouă și plafonul ei; trecerea pe depozitul adevărat),
+- Probele întâi: în `test/unit/masinaMea.test.ts` (contractul cu cheia nouă și plafonul ei; trecerea pe depozitul adevărat),
   callable-ul și regulile pe emulatoare, `test/e2e-emulator/masinaMeaCont.emulator.spec.ts` (două browsere ale aceluiași cont),
   două file ale aceluiași browser în `test/e2e/masinaMea.spec.ts`.
 - `shared/preferinte.ts`: cheia `masina`, plafonul pe cheie (128 KiB pentru mașină). `src/app/preferinteSincronizare.ts`:
@@ -22944,3 +22944,6 @@ Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
 **Completed:** 20.12, 11:30; unitare 105 / 105 (cele legate), callable-ul pe emulatoare 251 / 251, paginile de pe emulatoare
 87 trecute (3 căzute doar pe versiunea build-ului, construit înaintea commit-ului), browserul 6 / 6 pe Mașina mea; otrăvurile 9 / 9,
 pe emulatoare 5 / 5, cele opt mutate prinse din nou; pornirea, aceleași bucăți (+3 B din amprente), totalul +0,6 kB; porțile în CI.
+- Rapidul de pe `baed0abe`: felia 5 oprită la limita de 15 minute, cu probele trecute (1 981, 0 căzute, 883 s; pe `main`, ~6
+  minute): fișierul de probe nou mutase împărțirea pe felii (`--test-shard`, după poziție), iar probele grele s-au strâns acolo.
+  Probele „în cont” stau acum în `test/unit/masinaMea.test.ts`, fără fișier nou, deci împărțirea e cea de pe `main`.

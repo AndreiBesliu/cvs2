@@ -19,7 +19,7 @@ export type CheiePreferinte = (typeof CHEI_PREFERINTE)[number];
 /**
  * Plafonul unui document, pe cheie: octeții JSON-ului, UTF-8. Setările cotelor au azi sub 2 kB. „Mașina mea” ține și `$$`-ul
  * lipit, de cel mult 20 000 de caractere (`LUNGIME_SETARI_MASINA`), pe care JSON-ul îl poate scrie cu până la 6 octeți pe
- * caracter (`\u0001`): orice „Mașină mea” bună încape în 128 KiB (proba `masinaMea.cont.test.ts`).
+ * caracter (`\u0001`): orice „Mașină mea” bună încape în 128 KiB (proba din `test/unit/masinaMea.test.ts`).
  */
 export const OCTETI_PREFERINTE: Readonly<Record<CheiePreferinte, number>> = { cote: 16384, masina: 131072 };
 

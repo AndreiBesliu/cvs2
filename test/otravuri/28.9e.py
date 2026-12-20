@@ -33,5 +33,5 @@ o('E01', MM, "  if (typeof window !== 'undefined') window.addEventListener('stor
 o('E02', MM, "  acum = nou;\n  for (const f of ascultatori) f();\n}\n\n/** Valorile de acum", "  for (const f of ascultatori) f();\n}\n\n/** Valorile de acum", 'e2e',
   'schimbarea altei file anunțată, dar nețiută')
 
-SETURI = {'cont': ['test/unit/masinaMea.cont.test.ts']}
+SETURI = {'cont': ['test/unit/masinaMea.test.ts']}
 E2E = ['test/e2e/masinaMea.spec.ts']
