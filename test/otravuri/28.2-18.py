@@ -25,9 +25,7 @@ o('K03', BM, "    e.stopImmediatePropagation();\n    if (e.key === 'F10'", "    
 # K04 retrasă: focusul pe titlu de pe pagină nu schimba nimic din ce se vede (peBara primește indicele); linia a ieșit.
 o('K05', BM, "    seteazaManerMeniu((e) => { tastaDeschis.current(e); });\n", "", 'e2e',
   'bara nu-și pune mânerul cât e un meniu deschis')
-o('K06', BM, "      if (tinta instanceof HTMLElement && tinta.isConnected && !inauntru(tinta)) tinta.focus();\n      else if (f instanceof HTMLElement && inauntru(f)) f.blur();\n      return;",
-  "      return;", 'e2e',
-  'o scurtătură cu Ctrl închide meniul, dar focusul rămâne în bară: Ctrl+Z nu mai ajunge la calea Pen')
+# K06 retrasă la 28.2↑-19: ieșirea din bară după o scurtătură cu Ctrl e acum un singur `blur` (N01 în 28.2-19.py).
 o('K07', ED, "      if (f instanceof Element && f.closest('[role=\"menu\"], [role=\"menubar\"]') !== null) return;\n", "", 'e2e',
   'calea Pen ia tastele cu focusul în bară (Enter dintr-un meniu deschis din tastatură îi termină calea)')
 o('K08', BM, "    if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;\n", "", 'e2e',
