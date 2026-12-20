@@ -23135,6 +23135,22 @@ ADR 0295, după 28.9↑e-2).
 mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
 în CI.
 
+## 2026-12-20 — Linia exportului: 10.4↑g-3, dovada regulilor de margine ale cotelor cu mai multe file (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale, cu recenzia lui 10.4↑g-2 (50658791574): „Un mărunțiș, pentru o felie următoare a ta,
+dacă vrei: două afirmații din ADR 0330 („Reparația”) nu sunt dovedite de nicio probă sau otravă […]. Codul de azi e corect.”
+(felia pornită de owner era 10.4↑g-2; reparația recenziei, ca felie următoare).
+**Started:** 20.12, 19:20.
+
+- `test/unit/cote.setari.test.ts` și `test/unit/cote.panou.test.ts`: ascultătorul celorlalte file, ținut printr-o fereastră
+  imitată, cu evenimente scrise de mână: aceeași valoare nu redesenează, o cheie străină nu contează, altă valoare se ia,
+  stocarea golită dă implicitele.
+- `src/ui/coteVedere.ts`: `citesteAscunseAcum` și `ascultaAscunse`, exportate pentru probă (nimic altceva schimbat).
+- `test/otravuri/10.4g3.py` (4 / 4), ADR 0330, fișa etapei, registrul otrăvurilor, notele liniilor, traducerile.
+
+**Completed:** 20.12, 19:45; unitarele celor două fișiere 25 / 25, otrăvurile 4 / 4 local; serverul, documentul și pornirea,
+neschimbate; porțile în CI.
+
 ## 2026-12-20 — Felia 28.2↑-20: refuzul lui Ctrl+X dat înaintea editării nu se pierde (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, cu prioritate: „`test/e2e/clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) e

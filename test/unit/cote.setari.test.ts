@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   citesteSetariCote, comutaPePanza, distantaPeEcran, eImplicit, formatCote, grupImplicit, GRUPURI_COTE, inaltimePeEcran, numeStratBun, PRAG_ZOOM_COTE, setariCote,
   optiuniLipireCote, SETARI_IMPLICITE, STRATURI_REZERVATE, stilCote, stilPeEcran, textSetariCote, type SetariCote,
+  ascultaSetariCote, CHEIE_SETARI_COTE, schimbaSetariCote,
 } from '../../src/app/setariCote.ts';
 import { PX_PE_MM, scaraLaZoom, zoomProcente } from '../../src/ui/zoom.ts';
 import { STRATURI } from '../../src/io/vectori.ts';
@@ -293,5 +294,49 @@ test('citite din browser, cu valorile implicite: fiecare grup e „la implicit�
   for (const text of [null, '{}', JSON.stringify({ v: 1 }), JSON.stringify(SETARI_IMPLICITE)]) {
     const s = citesteSetariCote(text);
     for (const g of GRUPURI_COTE) assert.ok(eImplicit(s, g), `${g}, din ${text}`);
+  }
+});
+
+test('altă filă (felia 10.4↑g-3): aceeași valoare nu redesenează, alta se ia pe loc, stocarea golită dă implicitele, altă cheie nu contează', () => {
+  // Fila de aici ascultă evenimentul „storage” al browserului; în probă, fereastra e o imitație care ține ascultătorul.
+  let dinAltaFila: ((e: StorageEvent) => void) | null = null;
+  const g = globalThis as { window?: unknown };
+  const fereastra = g.window;
+  g.window = { addEventListener: (tip: string, f: (e: StorageEvent) => void) => { if (tip === 'storage') dinAltaFila = f; } };
+  try {
+    const inainte = setariCote();
+    schimbaSetariCote({ ...inainte, cifre: { ...inainte.cifre, unitate: 'cm' } });
+    const ascultator = dinAltaFila as ((e: StorageEvent) => void) | null;
+    assert.ok(ascultator, 'scrierea setărilor pune ascultătorul celorlalte file');
+    let redesenari = 0;
+    const opreste = ascultaSetariCote(() => { redesenari += 1; });
+    try {
+      const acum = setariCote();
+      const ev = (key: string | null, newValue: string | null) => ({ key, newValue }) as unknown as StorageEvent;
+      // Aceeași valoare (cealaltă filă a scris exact ce ține și fila de aici): nicio redesenare, același obiect.
+      ascultator(ev(CHEIE_SETARI_COTE, textSetariCote(acum)));
+      assert.equal(redesenari, 0);
+      assert.equal(setariCote(), acum);
+      // O cheie străină (proiectul, altă setare): nimic.
+      ascultator(ev('cncvs2.altceva', textSetariCote(SETARI_IMPLICITE)));
+      assert.equal(redesenari, 0);
+      assert.equal(setariCote(), acum);
+      // Altă valoare: luată pe loc, cu o redesenare.
+      ascultator(ev(CHEIE_SETARI_COTE, textSetariCote({ ...acum, cifre: { ...acum.cifre, unitate: 'inch' } })));
+      assert.equal(redesenari, 1);
+      assert.equal(setariCote().cifre.unitate, 'inch');
+      // Stocarea golită în cealaltă filă (localStorage.clear(): key null): implicitele, cu o redesenare.
+      ascultator(ev(null, null));
+      assert.equal(redesenari, 2);
+      assert.deepEqual(setariCote(), SETARI_IMPLICITE);
+      // Și golită din nou, cu implicitele deja aici: nimic.
+      ascultator(ev(null, null));
+      assert.equal(redesenari, 2);
+    } finally {
+      opreste();
+    }
+  } finally {
+    if (fereastra === undefined) delete g.window;
+    else g.window = fereastra;
   }
 });

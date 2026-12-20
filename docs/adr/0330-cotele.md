@@ -1109,3 +1109,9 @@ schimbarea următoare făcută în cealaltă scria întregi setările ei vechi p
   `cote.panou.spec.ts` (ochiul apăsat într-o filă se vede în cealaltă și se întoarce de acolo) și, pe emulatoare,
   `setariCont.emulator.spec.ts` (două file ale aceluiași cont: în cont ajung amândouă schimbările, fără ciocnire). Otrăvurile:
   `test/otravuri/10.4g2.py` și `10.4g2-emu.py`. Serverul, documentul proiectului și mărimea pornirii nu se schimbă.
+- **Dovada celor două reguli de margine (10.4↑g-3,** după recenzia lui 10.4↑g-2, care le-a găsit nedovedite**):** probele
+  unitare `cote.setari.test.ts` și `cote.panou.test.ts` țin ascultătorul celorlalte file printr-o fereastră imitată și cer, pe
+  ambele depozite: aceeași valoare scrisă de altă filă nu redesenează și lasă același obiect; o cheie străină nu contează; altă
+  valoare se ia pe loc, cu o redesenare; stocarea golită (`key: null`) dă implicitele, iar golită din nou nu mai redesenează.
+  Ca să le poată asculta proba, `citesteAscunseAcum` și `ascultaAscunse` sunt acum exportate din `coteVedere.ts`; codul nu se
+  schimbă altfel. Otrăvurile: `test/otravuri/10.4g3.py`.

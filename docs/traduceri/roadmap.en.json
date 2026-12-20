@@ -2221,6 +2221,10 @@
       "ro": "Bagheta pe relief",
       "en": "The wand on the relief"
     },
+    "3e926b8148f48a0c": {
+      "ro": "**Dovada regulilor de margine ale cotelor cu mai multe file** (fără mașină, doar probe; ADR 0330, „Setările și ochiul cotelor cu mai multe file deschise”; mărunțișul recenziei lui 10.4↑g-2, trimis de sesiunea principală): pe setările cotelor și pe ochiul cotelor, aceeași valoare din altă filă nu redesenează, iar stocarea golită (`key: null`) dă implicitele; probele unitare printr-o fereastră imitată, `citesteAscunseAcum` și `ascultaAscunse` exportate pentru ele. Otrăvurile 4 / 4. Serverul, documentul și pornirea, neschimbate.",
+      "en": "**Proof of the edge rules for dimensions with several tabs open** (no machine, tests only; ADR 0330, “Dimension settings and the dimensions eye with several tabs open”; the nit from the review of 10.4↑g-2, sent by the main session): for the dimension settings and the dimensions eye, the same value from another tab triggers no redraw, and cleared storage (`key: null`) gives the defaults; unit tests through a stand-in window, with `citesteAscunseAcum` and `ascultaAscunse` exported for them. Poisons 4 / 4. Server, document and startup unchanged."
+    },
     "3e9c5df89b2ddb28": {
       "ro": "Cotele pe desen și măsurarea",
       "en": "Dimensions on the drawing and measuring"
@@ -8208,6 +8212,10 @@
     "ef590086e8e244da": {
       "ro": "STL-ul de referință în trepte + semisfera",
       "en": "the stepped reference STL + the hemisphere"
+    },
+    "ef7b6ea396215178": {
+      "ro": "Dovada regulilor de margine ale cotelor cu mai multe file",
+      "en": "Proof of the edge rules for dimensions with several tabs open"
     },
     "ef81bb0498cc691c": {
       "ro": "Nucleul de simulare CPU (2 felii)",

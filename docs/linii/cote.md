@@ -177,6 +177,9 @@ față. Fără cod de produs până la răspunsuri. De hotărât acolo, între a
   file” al owner-ului): setările cotelor (`cncvs2.cote`) și foile cu cotele ascunse (`cncvs2.cote-ascunse`) ascultă evenimentul
   `storage`, ca „Mașina mea” (28.9↑e), deci o filă veche nu mai scrie setările ei peste cele noi, nici în cont. **Un depozit nou
   al cotelor, ținut în browser și citit o dată pe filă, ascultă și el filele celelalte** (`dinAltaFila` din `setariCote.ts`).
+- **20.12, 10.4↑g-3** (tot acolo, după recenzia lui 10.4↑g-2): probele unitare ale regulilor de margine (aceeași valoare nu
+  redesenează, stocarea golită dă implicitele), cu fereastra imitată. **Proba unui depozit care ascultă filele trece prin
+  ascultătorul lui, cu evenimente scrise de mână, nu doar prin două file în browser** (acolo nu se văd redesenările).
 
 ## Deciziile owner-ului
 
