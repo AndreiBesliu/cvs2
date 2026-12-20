@@ -11,7 +11,8 @@ ADR 0185 (anvelopa pe normală: harta P = J(u) + v · h · n(u), cu derivatele e
 obișnuită, sub o toleranță).
 **Se face:** felia 10.8↑a-1 (partea pură: laturile, cele trei feluri ale numărului, îndoit sau rigid, motivul de colț, partea,
 refuzurile, cu oracolul), 10.8↑a-2 (reparațiile recenziei lui a-1), 10.8↑a-3 (laturile tăiate pe bisectoare, fără motiv de
-colț), 10.8↑a-4 (reparațiile recenziei lui a-2: vârful dublat), 10.8↑b (felul „Chenar” în secțiunea Copiere, cu previzualizarea).
+colț), 10.8↑a-4 (reparațiile recenziei lui a-2: vârful dublat), 10.8↑a-5 (recenzia lotului a-1…a-4: cubica curbă cu mânerul
+retras, garda de la capăt), 10.8↑b (felul „Chenar” în secțiunea Copiere, cu previzualizarea).
 **Nu se face aici:** guilloche și umbra vectorială din relief (aceeași linie din prag, felii separate, la cererea owner-ului).
 **Documentul:** neschimbat (chenarul iese ca forme obișnuite). **Programul:** neschimbat (doar geometria desenului, la
 clicul omului). **Pornirea:** +0 kB (codul stă în workerul CAM și într-o bucată adusă la cerere).
@@ -110,7 +111,7 @@ Recenzia independentă (50658796504) a găsit două lucruri importante și o pro
 4. **La „centru”**, conturul închis se parcurge ca în afară, deci decalajul pozitiv depărtează motivul spre exterior, oricum ar
    fi fost desenat conturul (pe o cale deschisă, spre stânga ei).
 
-Otrăvurile `10.8a-2`: 8 / 8 (P05 e prinsă de proba din 10.8↑a-4, cu cubica de la capătul căii).
+Otrăvurile `10.8a-2`: 7 / 8 la felie (P05 a scăpat; prinsă abia de proba din 10.8↑a-4, cu cubica de la capătul căii).
 
 ## Implementarea (10.8↑a-3, laturile tăiate pe bisectoare)
 
@@ -157,3 +158,35 @@ cerut tăierea pe bisectoare ca a-4; ea era deja gata ca a-3, deci reparațiile 
    un singur segment au probele lor (refuzul `pliu` pe R0,05, cercul ca o latură fără colțuri, calea dreaptă, bucla).
 
 Otrăvurile `10.8a-4`: 3 / 3. Din nou, pe codul de acum: `10.8a-1` 15 / 15, `10.8a-2` 8 / 8, `10.8a-3` 13 / 13.
+
+## Implementarea (10.8↑a-5, recenzia lotului 10.8↑a-1…a-4)
+
+Recenzia lotului (50688311408) a găsit al treilea caz la rând în care o intrare ciudată ieșea `ok` cu un desen stricat: o
+cubică **curbă** cu un mâner retras într-un colț, cu motivul îndoit, dădea un pinten de ~20 mm. Lângă capătul retras,
+curbura crește ca 1 / t (lungimea ca t²), deci harta îndoită are acolo derivata nemărginită, iar Hermite nu se mai apropie.
+
+1. **Întâi garda generală, pe ieșire.** După construcție, refuz dacă abaterea măsurată trece de toleranță (`abatere`) sau,
+   la motivul îndoit, dacă vreun punct al unui motiv de latură (vârfurile și câte 7 pe segment) iese din banda laturii lui
+   ori stă înăuntrul altui motiv (de latură sau de colț), mai departe de marginea lui decât toleranța (`banda`). Banda se
+   judecă pe latura citită ca linie frântă, cu pasul după curbură (abaterea liniei sub max(¼ toleranță, 1 µm)). Așa, orice
+   caz rămas devine refuz, nu un desen stricat. La rigid, garda e doar a abaterii: rigidul nu ține banda pe curbe, prin
+   alegerea owner-ului.
+2. **Apoi capetele retrase.** O cubică a cărei viteză în capăt e sub 1e-3 din poligonul ei de control își înlocuiește bucata
+   de lângă capăt cu coarda ei, cât unghiul dintre coardă și tangentă și depărtarea curbei de coardă, înmulțite cu înălțimea
+   benzii, rămân sub un sfert din toleranță; dacă partea dinăuntru s-ar plia acolo (|κ| · |v| > 0,9), coarda se întinde și
+   peste pliu, cât abaterea rămâne sub jumătate din toleranță. Scenariul recenziei iese bun în afară; înăuntru, pliul din
+   capăt e mai mare decât toleranța de 0,01, deci refuz `pliu` (cinstit); de la 0,015 iese bun.
+3. **Ce a mai găsit garda:** benzile laturilor opuse, înăuntru, într-un contur mai îngust decât de două ori banda
+   (dreptunghiul 100 × 6, motivul de 5), și două laturi lângă un colț dinăuntru ascuțit pe care motivul de colț nu-l acoperă
+   (triunghiul cu motivul 6 × 3), ieșeau `ok` cu suprapuneri: acum refuz `banda`. Proba colțului la alt unghi decât 90° se
+   face acum pe hexagon înăuntru și pe triunghi în afară.
+
+Probele: scenariul recenziei; banda prea înaltă; colțul ascuțit; proba din sămânță cu **cubice curbe** cu un mâner retras,
+bombate în afară, pe poligoane convexe, în afară și înăuntru (fiecare chenar bun e judecat pe conturul exact: distanța
+euclidiană în bandă și fiecare punct al benzii într-un singur motiv; altfel refuz cu `pliu`, `varf`, `banda` sau `abatere`);
+garda, direct, pe ieșiri stricate anume (un motiv mutat din bandă, o cubică bombată între vârfuri bune, două motive încrucișate
+fără vârfuri unul în altul); tangenta din limită, direct (cu capetele retrase tăiate în coardă, `laLungime` și
+`tangentaCapat` nu mai ajung la ramura ei din chenar, deci P04 și P05 se probează pe ele). Otrăvurile `10.8a-5`: 8 / 8 (S02,
+refuzul abaterii scos, e echivalentă azi: anvelopa ajunge sub toleranță pe orice hartă netedă, iar o otravă care strică
+doar derivatele face mai multe segmente, nu un desen stricat; o otravă care strică harta, S10, e refuzată de gardă). Din nou,
+pe codul de acum: `10.8a-1` 15 / 15, `10.8a-2` 8 / 8, `10.8a-3` 13 / 13, `10.8a-4` 3 / 3.
