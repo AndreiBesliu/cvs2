@@ -18,7 +18,10 @@
  *   alt unghi φ rotit cu (φ ∓ 90°) / 2, deci diagonala lui rămâne pe bisectoare; centrul, la `decalaj` + jumătate din
  *   înălțimea lui de ambele laturi (la „centru”, în vârf); laturile pornesc de la marginea lui (proiecția cutiei lui pe
  *   latură, dacă intră peste ea).
- *   Fără motiv de colț, laturile se întâlnesc în colț (tăierea pe bisectoare vine în 10.8↑a-2).
+ *   Fără motiv de colț (10.8↑a-3), laturile se întâlnesc în colț: fiecare latură se prelungește drept dincolo de vârf cât
+ *   cere banda (e = max(0, −v · tan(φ / 2)) pe înălțimea motivului, φ cotitura), motivele se așază pe lungimea prelungită,
+ *   iar motivele de capăt se taie pe bisectoarea colțului (dreapta prin vârf și prin punctul de teșitură al benzii): în
+ *   afară, colțul se umple ca o teșitură; înăuntru, suprapunerea pleacă. Un motiv rămas întreg dincolo de bisectoare pleacă.
  *
  * Curbele ies prin `anvelopaContur` (linii și cubice Hermite sub toleranță), deci rigidul și colțurile, prin hărți afine.
  */
@@ -134,6 +137,152 @@ function treceForme(forme: readonly Contur[], H: Harta, tol: number, st: StareAn
   return rez;
 }
 
+/** Punctul, tangenta și curbura la lungimea u pe latură; în afara ei, pe prelungirea dreaptă din capăt. */
+function colPe(G: Ghid, u: number): { readonly p: P; readonly t: P; readonly kappa: number } {
+  if (u < 0) {
+    const c = laLungime(G, 0);
+    return { p: { x: c.p.x + u * c.t.x, y: c.p.y + u * c.t.y }, t: c.t, kappa: 0 };
+  }
+  if (u > G.lungime) {
+    const c = laLungime(G, G.lungime), d = u - G.lungime;
+    return { p: { x: c.p.x + d * c.t.x, y: c.p.y + d * c.t.y }, t: c.t, kappa: 0 };
+  }
+  return laLungime(G, u);
+}
+
+/** Bisectoarea unui colț fără motiv: dreapta prin V, cu direcția m; se păstrează partea cu semn · (m × (p − V)) ≥ 0. */
+type Bisectoare = { readonly V: P; readonly m: P; readonly semn: number; /** Cât se întinde tăietura pe lungime, de o parte și de alta a vârfului (|v| · |tan(φ / 2)|). */ readonly raza: number };
+
+type Bucata = { readonly a: P; readonly b: P; readonly c1?: P; readonly c2?: P };
+const EPS_TAIERE = 1e-9;
+
+function lerp(a: P, b: P, t: number): P { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
+
+/** Bucata [t0, t1] a unui segment (linie sau cubică), prin de Casteljau. */
+function subBucata(g: Bucata, t0: number, t1: number): Bucata {
+  if (!g.c1 || !g.c2) return { a: lerp(g.a, g.b, t0), b: lerp(g.a, g.b, t1) };
+  const imparte = (q: [P, P, P, P], t: number): [[P, P, P, P], [P, P, P, P]] => {
+    const [p0, p1, p2, p3] = q;
+    const a = lerp(p0, p1, t), b = lerp(p1, p2, t), c = lerp(p2, p3, t), d = lerp(a, b, t), e = lerp(b, c, t), f = lerp(d, e, t);
+    return [[p0, a, d, f], [f, e, c, p3]];
+  };
+  let q: [P, P, P, P] = [g.a, g.c1, g.c2, g.b];
+  q = imparte(q, t1)[0];
+  if (t0 > 0) q = imparte(q, t0 / t1)[1];
+  return { a: q[0], c1: q[1], c2: q[2], b: q[3] };
+}
+
+function punctBucata(g: Bucata, t: number): P {
+  if (!g.c1 || !g.c2) return lerp(g.a, g.b, t);
+  const u = 1 - t;
+  return {
+    x: u * u * u * g.a.x + 3 * u * u * t * g.c1.x + 3 * u * t * t * g.c2.x + t * t * t * g.b.x,
+    y: u * u * u * g.a.y + 3 * u * u * t * g.c1.y + 3 * u * t * t * g.c2.y + t * t * t * g.b.y,
+  };
+}
+
+/**
+ * Taie formele unui motiv (linii și cubice, cum ies din `anvelopaContur`) cu semiplanul păstrat al bisectoarei. O formă
+ * închisă se închide la loc pe bisectoare: punctele de trecere, ordonate pe dreaptă, se leagă două câte două (o curbă simplă
+ * intră și iese alternativ). Un punct pe dreaptă (sub 1e-9 mm) e păstrat. `null`: trecerile nu se împerechează.
+ */
+function taieForme(forme: readonly FormaIesita[], bi: Bisectoare): FormaIesita[] | null {
+  const g = (p: P): number => bi.semn * cruce(bi.m, { x: p.x - bi.V.x, y: p.y - bi.V.y });
+  const pastrat = (p: P): boolean => g(p) >= -EPS_TAIERE;
+  const rez: FormaIesita[] = [];
+  for (const f of forme) {
+    const v = f.varfuri, n = v.length;
+    const ns = f.inchis ? n : n - 1;
+    if (ns < 1) continue;
+    // Bucățile, fiecare de o singură parte, cu punctele de trecere între ele.
+    type Piesa = { readonly b: Bucata; readonly tine: boolean; readonly trecereLaCapat: boolean };
+    const piese: Piesa[] = [];
+    let toatePastrate = true, niciuna = true;
+    for (let i = 0; i < ns; i++) {
+      const a = (v[i] as VarfDoc).p, b = (v[(i + 1) % n] as VarfDoc).p, sd = (v[i] as VarfDoc).s;
+      if (sd.tip === 'A') return null;
+      const seg: Bucata = sd.tip === 'C' ? { a, b, c1: sd.c1, c2: sd.c2 } : { a, b };
+      const N = sd.tip === 'C' ? 48 : 1;
+      const radacini: number[] = [];
+      let tPrec = 0, sPrec = pastrat(a);
+      for (let k = 1; k <= N; k++) {
+        const t = k / N, sk = pastrat(punctBucata(seg, t));
+        if (sk !== sPrec) {
+          let lo = tPrec, hi = t;
+          for (let it = 0; it < 60; it++) { const mid = (lo + hi) / 2; if (pastrat(punctBucata(seg, mid)) === sPrec) lo = mid; else hi = mid; }
+          radacini.push(sPrec ? lo : hi);
+        }
+        tPrec = t; sPrec = sk;
+      }
+      const ts = [0, ...radacini, 1];
+      for (let k = 0; k + 1 < ts.length; k++) {
+        const b0 = subBucata(seg, ts[k] as number, ts[k + 1] as number);
+        const tine = pastrat(punctBucata(b0, 0.5));
+        if (tine) niciuna = false; else toatePastrate = false;
+        piese.push({ b: b0, tine, trecereLaCapat: k + 1 < ts.length - 1 });
+      }
+    }
+    if (toatePastrate) { rez.push(f); continue; }
+    if (niciuna) continue;
+    const varfuriDin = (bs: readonly Bucata[]): VarfDoc[] => bs.map((b) => ({ p: { x: b.a.x, y: b.a.y }, s: b.c1 && b.c2 ? { tip: 'C', c1: { x: b.c1.x, y: b.c1.y }, c2: { x: b.c2.x, y: b.c2.y } } : { tip: 'L' } }));
+    const lungimeMica = (b: Bucata): boolean => Math.hypot(b.b.x - b.a.x, b.b.y - b.a.y) < 1e-12 && (!b.c1 || Math.hypot(b.c1.x - b.a.x, b.c1.y - b.a.y) < 1e-12);
+    if (!f.inchis) {
+      let run: Bucata[] = [];
+      const inchide = (): void => {
+        const bs = run.filter((b) => !lungimeMica(b));
+        if (bs.length > 0) { const u = bs[bs.length - 1] as Bucata; rez.push({ inchis: false, varfuri: [...varfuriDin(bs), { p: { x: u.b.x, y: u.b.y }, s: { tip: 'L' } }] }); }
+        run = [];
+      };
+      for (const q of piese) { if (q.tine) run.push(q.b); else inchide(); }
+      inchide();
+      continue;
+    }
+    // Închis: rotit ca să înceapă cu o bucată păstrată, de după una aruncată.
+    const k0 = piese.findIndex((q, i) => q.tine && !(piese[(i - 1 + piese.length) % piese.length] as Piesa).tine);
+    const rot = [...piese.slice(k0), ...piese.slice(0, k0)];
+    const runs: Bucata[][] = [];
+    let cur: Bucata[] | null = null;
+    for (const q of rot) {
+      if (q.tine) { if (!cur) { cur = []; runs.push(cur); } cur.push(q.b); } else cur = null;
+    }
+    // Fiecare rulare intră și iese pe dreaptă; cele fără lungime (o atingere) pleacă.
+    const bune = runs.map((r) => r.filter((b) => !lungimeMica(b))).filter((r) => r.length > 0);
+    const lam = (p: P): number => dot(bi.m, { x: p.x - bi.V.x, y: p.y - bi.V.y });
+    type Trec = { readonly run: number; readonly intrare: boolean; readonly l: number };
+    const trec: Trec[] = [];
+    bune.forEach((r, i) => { trec.push({ run: i, intrare: true, l: lam((r[0] as Bucata).a) }, { run: i, intrare: false, l: lam((r[r.length - 1] as Bucata).b) }); });
+    if (trec.length % 2 !== 0) return null;
+    const ord = [...trec].sort((x, y) => x.l - y.l);
+    // Ieșirea unei rulări se leagă de intrarea cu care e împerecheată pe dreaptă.
+    const urm = new Map<number, number>();
+    for (let k = 0; k < ord.length; k += 2) {
+      const x = ord[k] as Trec, y = ord[k + 1] as Trec;
+      if (x.intrare === y.intrare) return null;
+      const iesire = x.intrare ? y : x, intrare = x.intrare ? x : y;
+      urm.set(iesire.run, intrare.run);
+    }
+    const vazut = new Set<number>();
+    for (let i = 0; i < bune.length; i++) {
+      if (vazut.has(i)) continue;
+      const bs: Bucata[] = [];
+      let j = i;
+      while (!vazut.has(j)) {
+        vazut.add(j);
+        const r = bune[j] as Bucata[];
+        bs.push(...r);
+        const nx = urm.get(j);
+        if (nx === undefined) return null;
+        const capat = (r[r.length - 1] as Bucata).b, start = ((bune[nx] as Bucata[])[0] as Bucata).a;
+        if (Math.hypot(start.x - capat.x, start.y - capat.y) > 1e-12) bs.push({ a: capat, b: start });
+        j = nx;
+      }
+      if (j !== i) return null;
+      rez.push({ inchis: true, varfuri: varfuriDin(bs) });
+    }
+  }
+  return rez;
+}
+
 export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly Contur[] | null, o: OptiuniChenar): RezultatChenar {
   if (!(o.decalaj >= 0) || !(o.unghiColt > 0 && o.unghiColt < 180) || !(o.toleranta > 0)) return { ok: false, motiv: 'optiuni' };
   if (o.numar.fel === 'ales' && !(Number.isInteger(o.numar.n) && o.numar.n >= 1 && o.numar.n <= NUMAR_MAXIM)) return { ok: false, motiv: 'numar' };
@@ -190,8 +339,30 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
     }
   }
 
+  // Fără motiv de colț: prelungirea laturilor și bisectoarea fiecărui colț.
+  const bis = new Map<number, { e: number; raza: number; V: P; m: P; ti: P; to: P }>();
+  if (!kc) {
+    for (const k of cs) {
+      const ni = { x: -k.ti.y, y: k.ti.x }, no = { x: -k.to.y, y: k.to.x };
+      if (1 + dot(ni, no) < 1e-6) return { ok: false, motiv: 'colt' };
+      const t = Math.tan(Math.atan2(cruce(k.ti, k.to), dot(k.ti, k.to)) / 2);
+      bis.set(k.varf, { e: Math.max(0, -vmin * t, -vmax * t), raza: Math.max(Math.abs(vmin), Math.abs(vmax)) * Math.abs(t), V: (segs[k.varf] as Seg).a, m: unit({ x: ni.x + no.x, y: ni.y + no.y }), ti: k.ti, to: k.to });
+    }
+  }
+  const taiInainte = (j: number): Bisectoare | undefined => {
+    const b = bis.get(j);
+    return b && { V: b.V, m: b.m, semn: Math.sign(cruce(b.m, { x: -b.ti.x, y: -b.ti.y })), raza: b.raza };
+  };
+  const taiDupa = (j: number): Bisectoare | undefined => {
+    const b = bis.get(j);
+    return b && { V: b.V, m: b.m, semn: Math.sign(cruce(b.m, b.to)), raza: b.raza };
+  };
+
   // Laturile: între colțuri (închis, cu colțuri: de la un colț la următorul; fără colțuri: tot conturul).
-  type Latura = { readonly seg: readonly Seg[]; readonly t0: number; readonly t1: number; readonly inchisa?: boolean };
+  type Latura = {
+    readonly seg: readonly Seg[]; readonly t0: number; readonly t1: number; readonly inchisa?: boolean;
+    readonly bi0?: Bisectoare | undefined; readonly bi1?: Bisectoare | undefined;
+  };
   const laturi: Latura[] = [];
   if (c.inchis && cs.length === 0) laturi.push({ seg: segs, t0: 0, t1: 0, inchisa: true });
   else if (c.inchis) {
@@ -199,13 +370,19 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
       const a = (cs[i] as Colt).varf, b = (cs[(i + 1) % cs.length] as Colt).varf;
       const seg: Seg[] = [];
       for (let j = a; seg.length === 0 || j !== b; j = (j + 1) % m) seg.push(segs[j] as Seg);
-      laturi.push({ seg, t0: tai.get(a)?.dupa ?? 0, t1: tai.get(b)?.inainte ?? 0 });
+      laturi.push({ seg, t0: tai.get(a)?.dupa ?? -(bis.get(a)?.e ?? 0), t1: tai.get(b)?.inainte ?? -(bis.get(b)?.e ?? 0), bi0: taiDupa(a), bi1: taiInainte(b) });
     }
   } else {
     const rupturi = [0, ...cs.map((k) => k.varf), m];
     for (let i = 0; i + 1 < rupturi.length; i++) {
       const a = rupturi[i] as number, b = rupturi[i + 1] as number;
-      laturi.push({ seg: segs.slice(a, b), t0: a === 0 ? 0 : tai.get(a)?.dupa ?? 0, t1: b === m ? 0 : tai.get(b)?.inainte ?? 0 });
+      laturi.push({
+        seg: segs.slice(a, b),
+        t0: a === 0 ? 0 : tai.get(a)?.dupa ?? -(bis.get(a)?.e ?? 0),
+        t1: b === m ? 0 : tai.get(b)?.inainte ?? -(bis.get(b)?.e ?? 0),
+        bi0: a === 0 ? undefined : taiDupa(a),
+        bi1: b === m ? undefined : taiInainte(b),
+      });
     }
   }
 
@@ -232,7 +409,7 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
     if (total > MOTIVE_MAXIME) return { ok: false, motiv: 'prea-multe' };
     numere.push({ n, s, lungime: L });
     const pas = w * s + gol;
-    const imbinari = lungimiImbinari(G);
+    const imbinari = [...lungimiImbinari(G), ...(lat.t0 < 0 ? [0] : []), ...(lat.t1 < 0 ? [G.lungime] : [])];
     if (o.forma === 'indoit') {
       // Un vârf al laturii (sub unghiul colțurilor): normala sare cu α, deci motivul îndoit lasă acolo un gol (pe partea
       // dinafară a vârfului) sau o suprapunere (pe cea dinăuntru) de până la 2 · |v| · tan(α / 2). Peste toleranță, refuz.
@@ -259,7 +436,7 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
       const u0 = lat.t0 + i * pas + gol / 2;
       let H: Harta;
       if (o.forma === 'rigid') {
-        const col = laLungime(G, u0 + (w * s) / 2);
+        const col = colPe(G, u0 + (w * s) / 2);
         const nn = { x: -col.t.y, y: col.t.x };
         const ex = { x: col.t.x * s, y: col.t.y * s };
         const base = { x: col.p.x + o.decalaj * nn.x, y: col.p.y + o.decalaj * nn.y };
@@ -270,15 +447,24 @@ export function chenar(contur0: Contur, motiv: readonly Contur[], colt: readonly
           rupturiX: imbinari.filter((sj) => sj > u0 && sj < u0 + w * s).map((sj) => x0 + (sj - u0) / s),
           la: (q) => {
             const u = u0 + (q.x - x0) * s, v = o.decalaj + q.y - yb;
-            const col = laLungime(G, u);
+            const col = colPe(G, u);
             const nn = { x: -col.t.y, y: col.t.x }, f = s * (1 - v * col.kappa);
             return { p: { x: col.p.x + v * nn.x, y: col.p.y + v * nn.y }, dx: { x: f * col.t.x, y: f * col.t.y }, dy: nn };
           },
         };
       }
-      const f = treceForme(motiv, H, o.toleranta, st);
+      let f = treceForme(motiv, H, o.toleranta, st);
       if (f === 'prea-multe') return { ok: false, motiv: 'prea-multe' };
       if (!f) return { ok: false, motiv: 'pliu' };
+      // Motivele care ajung dincolo de bisectoarea unui colț fără motiv se taie pe ea (doar cele de lângă colț).
+      const u1 = u0 + w * s;
+      for (const [bi, aproape] of [[lat.bi0, lat.bi0 && u0 < lat.bi0.raza + 1e-9], [lat.bi1, lat.bi1 && u1 > G.lungime - lat.bi1.raza - 1e-9]] as const) {
+        if (!bi || !aproape) continue;
+        const t = taieForme(f, bi);
+        if (!t) return { ok: false, motiv: 'colt' };
+        f = t;
+      }
+      if (f.length === 0) continue;
       motive.push(f);
     }
     laturiIesite.push(motive);

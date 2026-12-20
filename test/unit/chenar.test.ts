@@ -70,10 +70,18 @@ test('dreptunghiul înăuntru, cu motivul de colț: laturile pornesc de la colț
   judeca(r, { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, -1, 100 * 60 - 90 * 50);
 });
 
-test('fără motiv de colț, în afară: laturile se întâlnesc în colțuri, fără suprapuneri; colțurile goale', () => {
+test('fără motiv de colț, în afară: laturile prelungite cu 5 mm dincolo de colț (11, 7, 11, 7 motive), tăiate pe bisectoare; colțurile pline, fără suprapuneri', () => {
   const r = bun(chenar(conturDreptunghi(0, 0, 100, 60), MOTIV, null, opt({ parte: 'afara' })));
   assert.equal(r.colturi.length, 0);
-  judeca(r, { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, 1, 320 * 5, true);
+  assert.deepEqual(r.numere.map((x) => x.n).sort((a, b) => a - b), [7, 7, 11, 11]);
+  for (const x of r.numere) assert.ok(Math.abs(x.lungime - (x.n === 11 ? 110 : 70)) < 1e-6, `lungimea ${x.lungime}`);
+  judeca(r, { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, 1, 320 * 5 + 4 * 25);
+});
+
+test('fără motiv de colț, înăuntru: laturile nu se prelungesc (10, 6, 10, 6), capetele tăiate pe bisectoare; rama 100·60 − 90·50 fără suprapuneri', () => {
+  const r = bun(chenar(conturDreptunghi(0, 0, 100, 60), MOTIV, null, opt({ parte: 'inauntru' })));
+  assert.deepEqual(r.numere.map((x) => x.n).sort((a, b) => a - b), [6, 6, 10, 10]);
+  judeca(r, { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, -1, 100 * 60 - 90 * 50);
 });
 
 test('lățimea păstrată: 31 de motive de 10 mm pe cerc, golul egal; aria pe hârtie w·(h + h²/2R) pe motiv', () => {
@@ -256,4 +264,65 @@ test('motivul de colț la 120° (triunghiul, înăuntru) și la 60° (hexagonul,
       assert.ok(Math.abs(laDreapta(C, V, A) - 1.5) < 1e-6 && Math.abs(laDreapta(C, V, B) - 1.5) < 1e-6, `${n} laturi: centrul`);
     }
   }
+});
+
+/** Aria benzii de înălțime d a unui poligon convex, cu colțurile în teșitură: d · P ± d² · Σ tan(θ / 2), θ cotitura. */
+function arieBandaConvex(v: readonly { x: number; y: number }[], d: number, semn: 1 | -1): number {
+  let per = 0, tg = 0;
+  for (let i = 0; i < v.length; i++) {
+    const a = v[i]!, b = v[(i + 1) % v.length]!, c = v[(i + 2) % v.length]!;
+    per += Math.hypot(b.x - a.x, b.y - a.y);
+    const t1 = Math.atan2(b.y - a.y, b.x - a.x), t2 = Math.atan2(c.y - b.y, c.x - b.x);
+    let th = t2 - t1; while (th < 0) th += 2 * Math.PI; while (th > Math.PI) th -= 2 * Math.PI;
+    tg += Math.tan(th / 2);
+  }
+  return d * per + semn * d * d * tg;
+}
+
+test('fără motiv de colț, pe triunghi și pe hexagon, în afară și înăuntru, îndoit și rigid: banda cu teșituri acoperită exact, fără suprapuneri', () => {
+  for (const n of [3, 6]) for (const parte of ['afara', 'inauntru'] as const) for (const forma of ['indoit', 'rigid'] as const) {
+    const P = poligonRegulat(n, 80);
+    const r = bun(chenar(P, MOTIV, null, opt({ parte, forma, unghiColt: 30 })));
+    const semn = parte === 'afara' ? 1 : -1;
+    const v = P.varfuri.map((x) => x.p);
+    const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'convex', varfuri: v }, semn, vmin: 0, vmax: 5, arieBanda: arieBandaConvex(v, 5, semn), tol: 0.02, pas: 0.7, marja: 0.05 });
+    assert.deepEqual(rau, [], `${n} laturi, ${parte}, ${forma}`);
+  }
+});
+
+test('fără motiv de colț, la „centru”, cu decalajul 1: banda între −1,5 și 3,5 în jurul dreptunghiului, prelungită de ambele părți ale colțului', () => {
+  const r = bun(chenar(conturDreptunghi(0, 0, 100, 60), MOTIV, null, opt({ parte: 'centru', decalaj: 1 })));
+  const arieB = 107 * 67 - 97 * 57;
+  const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'dreptunghi', x: 0, y: 0, w: 100, h: 60 }, semn: 1, vmin: -1.5, vmax: 3.5, arieBanda: arieB, tol: 0.02, pas: 0.7, marja: 0.05 });
+  assert.deepEqual(rau, []);
+});
+
+test('fără motiv de colț, un motiv îngust (1 mm) pe hexagon și pe dreptunghi, în afară și înăuntru: se taie toate motivele atinse de bisectoare, iar cele rămase complet dincolo pleacă; banda rămâne plină', () => {
+  const ingust = [conturDreptunghi(200, 30, 1, 5)];
+  const P = poligonRegulat(6, 80), D = poligonRegulat(4, 60);
+  for (const C of [P, D]) for (const parte of ['afara', 'inauntru'] as const) {
+    const semn = parte === 'afara' ? 1 : -1;
+    const r = bun(chenar(C, ingust, null, opt({ parte })));
+    const v = C.varfuri.map((x) => x.p);
+    const rau = judecaChenarul({ motive: toate(r), contur: { fel: 'convex', varfuri: v }, semn, vmin: 0, vmax: 5, arieBanda: arieBandaConvex(v, 5, semn), tol: 0.02, pas: 0.5, marja: 0.05 });
+    assert.deepEqual(rau, [], `${v.length} laturi, ${parte}`);
+    for (const lat of r.laturi) for (const m of lat) assert.ok(m.length > 0, 'un motiv gol');
+  }
+});
+
+test('fără motiv de colț, o linie deschisă a motivului se taie și ea pe bisectoare: niciun punct dincolo, iar capătul ei e pe bisectoare', () => {
+  // Motivul: rama 10 × 5 și o linie orizontală prin mijlocul ei.
+  const linie: Contur = { inchis: false, varfuri: [{ p: { x: 200, y: 32.5 }, s: LINIE }, { p: { x: 210, y: 32.5 }, s: LINIE }] };
+  const r = bun(chenar(conturDreptunghi(0, 0, 100, 60), [conturDreptunghi(200, 30, 10, 5), linie], null, opt({ parte: 'afara' })));
+  let capete = 0;
+  for (const lat of r.laturi) for (const m of lat) for (const f of m) {
+    if (f.inchis) continue;
+    for (const { p } of f.varfuri) {
+      // În afara dreptunghiului, la 2,5 de o latură; în colț, pe bisectoare (|x − colț| = |y − colț|), nu dincolo.
+      const dx = Math.max(-p.x, p.x - 100), dy = Math.max(-p.y, p.y - 60);
+      assert.ok(Math.abs(Math.max(dx, dy) - 2.5) < 1e-6, `linia la ${Math.max(dx, dy)} de dreptunghi`);
+      if (dx > 1e-9 && dy > 1e-9) { assert.ok(Math.abs(dx - dy) < 1e-6, 'capătul nu e pe bisectoare'); capete++; }
+    }
+  }
+  assert.equal(capete, 8);
 });

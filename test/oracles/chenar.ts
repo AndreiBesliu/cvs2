@@ -17,7 +17,12 @@ export type ConturHartie =
   | { readonly fel: 'cerc'; readonly c: P; readonly r: number }
   | { readonly fel: 'dreptunghi'; readonly x: number; readonly y: number; readonly w: number; readonly h: number }
   /** Dreptunghiul cu colțurile rotunjite de rază `r` (distanța euclidiană, banda cu colțuri rotunde). */
-  | { readonly fel: 'rotunjit'; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly r: number };
+  | { readonly fel: 'rotunjit'; readonly x: number; readonly y: number; readonly w: number; readonly h: number; readonly r: number }
+  /**
+   * Un poligon convex, cu vârfurile în sens trigonometric: distanța e cea mai mare distanță cu semn la dreapta unei laturi,
+   * deci banda are colțurile în teșitură (în afară: laturile prelungite până se întâlnesc; înăuntru: tăiate pe bisectoare).
+   */
+  | { readonly fel: 'convex'; readonly varfuri: readonly P[] };
 
 /** Eșantioanele unei forme închise, câte `n` pe segment (fără capătul care se repetă). */
 export function poligon(f: FormaJson, n = 64): P[] {
@@ -78,6 +83,15 @@ export function distantaCuSemn(q: P, c: ConturHartie): number {
     // Distanța la dreptunghiul micșorat cu r, minus r (pe partea dinăuntru, cât timp nu trece de r).
     const qx = Math.abs(q.x - (c.x + c.w / 2)) - (c.w / 2 - c.r), qy = Math.abs(q.y - (c.y + c.h / 2)) - (c.h / 2 - c.r);
     return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - c.r;
+  }
+  if (c.fel === 'convex') {
+    let d = -Infinity;
+    for (let i = 0; i < c.varfuri.length; i++) {
+      const a = c.varfuri[i] as P, b = c.varfuri[(i + 1) % c.varfuri.length] as P;
+      const l = Math.hypot(b.x - a.x, b.y - a.y);
+      d = Math.max(d, ((b.y - a.y) * (q.x - a.x) - (b.x - a.x) * (q.y - a.y)) / l);
+    }
+    return d;
   }
   const dx = Math.max(c.x - q.x, 0, q.x - (c.x + c.w)), dy = Math.max(c.y - q.y, 0, q.y - (c.y + c.h));
   if (dx > 0 || dy > 0) return Math.max(dx, dy);
