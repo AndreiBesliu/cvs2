@@ -22947,3 +22947,19 @@ pe emulatoare 5 / 5, cele opt mutate prinse din nou; pornirea, aceleași bucăț
 - Rapidul de pe `baed0abe`: felia 5 oprită la limita de 15 minute, cu probele trecute (1 981, 0 căzute, 883 s; pe `main`, ~6
   minute): fișierul de probe nou mutase împărțirea pe felii (`--test-shard`, după poziție), iar probele grele s-au strâns acolo.
   Probele „în cont” stau acum în `test/unit/masinaMea.test.ts`, fără fișier nou, deci împărțirea e cea de pe `main`.
+
+## 2026-12-20 — Felia 3.Cg-10: limita de 15° a căutării vecinelor, socotită exact (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește limita exactă” (owner-ul, 20.12, în sesiunea liniei atelierului; pe 16.12 spusese „defapt, nu
+acum”, înaintea pauzei).
+**Started:** 20.12, 10:40. **Completed:** 20.12, 11:40.
+
+- **ADR 0413** (propus, cu recomandarea aplicată; schimbă decizia căutării din ADR 0349 și „Ce nu face” din ADR 0412): la
+  fiecare pas al aplecării, vecinele se caută până la unghiul la care înclinarea ajunge chiar la 15° în jurul axei pasului
+  (o formulă, ca unghiul la care un vârf ajunge pe masă), nu doar „cât mai e” din înclinarea de acum.
+- **Motorul:** `panaLaInclinare` în `seAsaza`. **Atelierul:** nimic nou.
+- Probele întâi (unitare, șase; două roșii pe motorul de dinainte). Pragul măsurat al probei lui 3.Cg-8 s-a mutat de la
+  15,70 la 15,25: aceeași greșeală. Otrăvurile `3.Cg-10.py`: cele care micșorează limita, 6 / 6, plus martorul; cinci
+  echivalente pentru verdict, fiindcă o limită mai mare decât cea adevărată nu schimbă nimic (doar timpul). Pe 16 000 de
+  scene distincte, 55 de verdicte schimbate, toate spre „stă”; construcțiile gata, aceleași, în cam același timp.
+  Easy 3Draw 18.83.0; aplicația, neschimbată.
