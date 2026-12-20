@@ -2,7 +2,8 @@
 
 **Starea:** propus pe 20.12.2026 de linia atelierului, cu recomandarea aplicată în cod, la cuvântul owner-ului „Pornește
 limita exactă” (20.12, în sesiunea liniei). Felia 3.Cg-10 (ramura `wip/3.Xh-biblioteca-ui`). Întrebarea de mai jos e a
-owner-ului și o poate întoarce.
+owner-ului și o poate întoarce. Completat pe 20.12 de felia 3.Cg-11, după recenzia lui 3.Cg-10: plafonul de un sfert de
+tură (decizia 2) și motivul alternativei din decizia 1.
 **Schimbă:** ADR 0349, decizia căutării („cel mult cât mai e până la 15°”), și ADR 0412, „Ce nu face” (limita poate opri
 căutarea prea devreme).
 
@@ -23,11 +24,23 @@ axei pasului**, nu doar „cât mai e” din înclinarea de acum (15° minus în
    cos 15°.** Componenta e c + a·cos φ + b·sin φ, deci unghiul se socotește dintr-o formulă, ca unghiul la care un vârf
    ajunge pe masă. La primul pas, cu verticala dreaptă și axa orizontală, unghiul e chiar 15°, ca până acum.
    *Alternativele:* cum era (o margine de jos, care scapă vecine); sau căutarea mereu până la un sfert de tură. Aceasta din
-   urmă dă aceleași verdicte: o limită mai mare decât cea adevărată nu schimbă nimic, fiindcă dincolo de 15° înclinarea tot
-   crește, deci bucata oprită acolo iese oricum „se răstoarnă” sau „ar cădea”. Costă însă timp: pe 1 000 de scene cu bucăți
+   urmă a dat aceleași verdicte pe toate scenele încercate. O limită mai mare decât cea adevărată schimbă un verdict doar
+   dacă bucata, oprită pe vecina de dincolo de 15°, ar fi trecut altfel de cea mai mare înclinare și s-ar fi întors sub 15°
+   înainte să se oprească. Pe axa orizontală nu se poate: înclinarea crește până dincolo de un sfert de tură, iar masa o
+   oprește înainte. Pe o axă înclinată se poate doar dacă axa e aproape verticală (precizat în 3.Cg-11; la 3.Cg-10 scria
+   „dincolo de 15° înclinarea tot crește”, adevărat doar pe axa orizontală). Costă însă timp: pe 1 000 de scene cu bucăți
    pe un bloc, vreo 20 s, față de 12 s cu limita exactă (cât cu cea veche).
 2. **Dacă înclinarea nu ajunge niciodată la 15° în jurul axei** (o axă aproape verticală), căutarea merge până la un sfert
-   de tură. *Alternativa:* o jumătate de tură.
+   de tură. **Sfertul de tură e plafonul și când rădăcina e mai departe de el** (precizat în 3.Cg-11). O rădăcină peste 90°
+   cere tot o axă abruptă, pe care înclinarea abia crește. O vecină atinsă între sfertul de tură și rădăcină nu se vede;
+   măsurat, n-a schimbat niciun verdict: pe 48 000 de scene cu un stâlp sprijinit de o vecină (rădăcini peste 90° la vreo 7
+   pași din 2 000), rădăcina folosită și dincolo de 90° dă aceleași verdicte. Nu e o demonstrație: verificarea de după
+   rotire se uită doar la înclinarea de la capăt, iar pe o axă abruptă înclinarea poate trece de 15° și coborî la loc
+   înainte de masă. O rotire de peste un sfert de tură în jurul unei axe aproape verticale e bucata răsucită pe sprijinele
+   ei, pe care aplecarea peste o margine (fără frecare, fără alunecare) nu o descrie oricum.
+   *Alternativele:* plafonul doar fără rădăcină, cu rădăcina folosită și peste 90° (n-are probă: nicio scenă încercată nu
+   arată deosebirea); o jumătate de tură sau o tură întreagă fără rădăcină (o tură întreagă a schimbat 2 verdicte din
+   16 000, în ambele sensuri).
 3. **Restul rămâne:** după aplecare, o înclinare de peste 15° înseamnă tot „se răstoarnă” sau „ar cădea”. Niciun text nou,
    doar avertisment, nimic ținut în model.
 
@@ -36,6 +49,8 @@ axei pasului**, nu doar „cât mai e” din înclinarea de acum (15° minus în
 - Frecarea pe un sprijin înclinat, greutatea dată vecinelor și o vecină deja atinsă rămân cum erau (ADR 0411).
 - Ciocnirea cere tot un sfert de milimetru de lemn comun: o vecină atinsă în ultimul grad dinaintea limitei poate rămâne
   negăsită, ca până acum.
+- O vecină atinsă după un sfert de tură, pe o axă aproape verticală, nu se vede, chiar dacă înclinarea n-a ajuns la 15°
+  (decizia 2).
 
 ## Implementarea (3.Cg-10)
 
@@ -58,5 +73,27 @@ axei pasului**, nu doar „cât mai e” din înclinarea de acum (15° minus în
   din „se răstoarnă” în „stă”. Construcțiile gata dau aceleași verdicte, piesă cu piesă, în cam același timp (în jur de 9 s
   toate șapte pe mașina de azi, cu ambele variante).
 - **Otrăvurile** (`test/otravuri/3.Cg-10.py`): cele care micșorează limita sunt prinse; cele care o pot doar mări (rădăcina
-  greșită, una singură, ultima) sunt echivalente pentru verdict, cu motivul în listă.
+  greșită, una singură, ultima) sunt echivalente pentru verdict pe axa orizontală și practic pe cea înclinată (precizat în
+  3.Cg-11), cu motivul în listă.
 - Doar pachetul extensiei: Easy 3Draw 18.83.0.
+
+## Implementarea (3.Cg-11)
+
+- **De ce:** recenzia lui 3.Cg-10 (50612124294) n-a găsit nicio greșeală în motor, dar două lucruri. Ramura fără rădăcină
+  (decizia 2) n-avea probă: nicio scenă din `trenulet.verificare.limita.test.ts` n-avea o axă fără rădăcină, iar otrava
+  M11 din `3.Cg-10.py` punea limita 0 peste tot, deci o prindeau probele vechi. Plafonul de 90° tăia și o rădăcină care
+  există, iar decizia 2 spunea „doar dacă nu ajunge niciodată”.
+- **Proba** (`trenulet.verificare.limita.test.ts`, trei teste noi): un stâlp subțire, 3,5 × 3,5, înalt de 28,5, cu o placă
+  sus (−2 … 23 × 1 … 6,5, groasă de 3), se apleacă peste marginea x = 3,5 și se reazemă de vecina N1, lipită de el doar pe
+  0 … 0,5 în y. Pe hârtie: o atinge după 3,02°; centrul iese din noul loc peste latura de la N1 la colțul (3,5; 3,5) de pe
+  masă. Axa prin ele e la 7,17° de verticală, iar înclinarea cea mai mare pe o tură e 13,67°, deci formula n-are rădăcină.
+  Placa, rotită, atinge stâlpul P (11 … 13 × −7 … −5) după 37,79° și stâlpul Q (0 … 2 × −17 … −15) abia după 101,91°. Pe
+  motor, cu oprirea de pe N1 la 3,88° (un sfert de milimetru după atingere): 13,9°, 41,8° și 104,2°. Cu P stă (și cu P
+  mutat cu un milimetru în fiecare parte); fără P și cu Q se răstoarnă. Scena e și o probă a lui 3.Cg-10: limita veche
+  (15° − 3,88°) n-ar fi văzut P.
+- **Otrăvurile** (`test/otravuri/3.Cg-11.py`): doar ramura fără rădăcină, cu plafonul 0, 30°, o jumătate de tură și o
+  tură întreagă, 4 / 4, fiecare prinsă doar de proba nouă; martorul scapă.
+- **Plafonul de 90°:** rămâne mereu (decizia 2, precizată). Pe 48 000 de scene cu un stâlp sprijinit (cu rădăcini peste
+  90°), rădăcina folosită și dincolo de 90° dă aceleași verdicte; fără o scenă care să le deosebească, schimbarea n-ar avea
+  probă.
+- Codul nu se schimbă: pachetul rămâne Easy 3Draw 18.83.0.

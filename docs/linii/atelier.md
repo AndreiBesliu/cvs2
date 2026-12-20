@@ -88,8 +88,9 @@ același cuvânt, repetat după unirea lui 3.Cg-6.** **3.Cg-8 (a doua aplecare, 
 la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai departe de sesiunea principală.** **3.Cg-9
 (contactele „stă pe” de la început care se ridică; 18.82.0), ADR 0412, la „Linia propune una (Recommended)” al owner-ului
 (16.12, după-amiaza), dat mai departe de sesiunea principală.** **3.Cg-10 (limita de 15° a căutării vecinelor, socotită
-exact; 18.83.0), ADR 0413, la „Pornește limita exactă” al owner-ului (20.12, în sesiunea liniei).** Versiunea următoare a
-pachetului: 18.84.0._
+exact; 18.83.0), ADR 0413, la „Pornește limita exactă” al owner-ului (20.12, în sesiunea liniei).** **3.Cg-11 (proba
+ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără cod nou), ADR 0413 completat, după recenzia lui
+3.Cg-10, cerută de sesiunea principală.** Versiunea următoare a pachetului: 18.84.0._
 
 ## Numerele liniei
 
@@ -1877,6 +1878,37 @@ pachetului: 18.84.0._
 - **Easy 3Draw 18.83.0.** Versiunea următoare: 18.84.0.
 - **Ce mai e deschis:** frecarea; greutatea dată vecinelor; vecina deja atinsă (ADR 0411); o vecină atinsă în ultimul
   grad dinaintea limitei, sub sfertul de milimetru al ciocnirii (ADR 0413, „Ce nu face”).
+
+## 3.Cg-11, gata (20.12, în cloud): proba ramurii fără rădăcină a limitei de 15° (ADR 0413, completat)
+
+- **De ce felia aceasta:** recenzia lui 3.Cg-10 (50612124294), trimisă de sesiunea principală: ramura fără rădăcină
+  (decizia 2, sfertul de tură) n-avea probă, fiindcă M11 din `3.Cg-10.py` punea limita 0 peste tot; iar plafonul de 90°
+  tăia și o rădăcină care există, deși decizia 2 spunea „doar dacă nu ajunge niciodată”.
+- **Ce face:** doar probe și documente; motorul nu se schimbă (Easy 3Draw rămâne 18.83.0).
+- **Probele** (`trenulet.verificare.limita.test.ts`, trei teste noi): un stâlp subțire, 3,5 × 3,5 × 28,5, cu o placă sus,
+  se reazemă de N1 (lipită de el doar pe 0 … 0,5 în y), apoi se rotește în jurul axei de la colțul lui de pe masă la
+  punctul de pe N1, la 7,17° de verticală: înclinarea cea mai mare pe o tură e 13,67° (pe hârtie; 13,9° pe motor), deci
+  formula n-are rădăcină. Placa atinge P după 37,79° pe hârtie (41,8° pe motor) și o ține, și cu P mutat cu un milimetru;
+  Q, atins abia după 101,91° (104,2°), n-o ține; fără P se răstoarnă.
+- **Otrăvurile:** `3.Cg-11.py`, doar pe ramura fără rădăcină (plafonul 0, 30°, o jumătate de tură, o tură întreagă), 4 / 4,
+  fiecare prinsă doar de proba nouă; martorul scapă. Antetul lui `3.Cg-10.py`, corectat: M11 o prind probele vechi, iar
+  M08–M10 sunt echivalente pe axa orizontală și practic pe cea înclinată.
+- **Plafonul de 90°:** rămâne mereu, scris în ADR 0413 (decizia 2). Pe 48 000 de scene cu un stâlp sprijinit (rădăcini
+  peste 90° la vreo 7 pași din 2 000), rădăcina folosită și dincolo de 90° dă aceleași verdicte; fără o scenă care să le
+  deosebească, schimbarea n-ar avea probă. O tură întreagă fără rădăcină schimbă 2 verdicte din 16 000, în ambele sensuri.
+- **Argumentul din 3.Cg-10, corectat:** „dincolo de 15° înclinarea tot crește” e adevărat pe axa orizontală; pe o axă
+  aproape verticală înclinarea poate trece de 15° și coborî la loc înainte de masă, deci o limită mai mare e echivalentă
+  acolo doar practic (măsurat), nu dovedit.
+
+### Reguli și capcane (3.Cg-11)
+
+- **O scenă cu axa aproape verticală se face dintr-un stâlp rezemat de o vecină îngustă, lipită de el pe o fâșie, cu
+  centrul în afara triunghiului de sprijin, peste latura de la vecină la colțul de pe masă.** Scenele la întâmplare ale
+  feliilor de dinainte (piese în L cu cutii aliniate) n-o ating niciodată (0 din 4 000); generatorul stâlpilor
+  (`fuzz11.cjs`, în spațiul de lucru) o atinge la vreo 10 % din pași.
+- **Verdictul de după o rotire de peste 150° în jurul unei axe abrupte e întâmplător** (bucata trece prin vecina de sprijin):
+  o probă care depinde de ce face rotirea fără vecina căutată se alege dintr-o regiune stabilă (aici, P și Q mutați cu
+  câte un milimetru pe o grilă).
 
 ### Reguli și capcane (3.Cg-9)
 
