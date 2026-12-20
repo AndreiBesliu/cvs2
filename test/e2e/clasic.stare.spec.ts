@@ -75,7 +75,7 @@ test('bara de stare: comutatoarele cu numele, pasul grilei, cursorul și zoomul 
   // Cursorul, în bara de stare: coordonatele punctului de sub maus.
   const cursor = stare.locator('[data-testid="cursor"]');
   await expect(cursor).toBeVisible();
-  await expect(cursor).toHaveText(/^X -?\d+[.,]\d+, Y -?\d+[.,]\d+ mm$/);
+  await expect(cursor).toHaveText(/^X -?\d+,\d\d, Y -?\d+,\d\d mm$/);
   // Lipire comutată din bara de stare e aceeași stare ca în paletă (o singură acțiune a registrului).
   const lipire = stare.locator('[data-editare="lipire"]');
   const era = await lipire.getAttribute('aria-pressed');
