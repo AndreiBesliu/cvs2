@@ -1268,6 +1268,7 @@ export const roEditare = {
   'setari.masina.citeste.timp': 'Controlerul n-a răspuns în 10 secunde: câmpul a rămas neschimbat.',
   'setari.masina.citeste.eroare': 'Controlerul a răspuns cu error:{cod}: câmpul a rămas neschimbat.',
   'setari.masina.strategie.nota': 'Schimbarea frezei se alege în fereastra exportului: depinde de post și de frezele programului. Și ea se ține.',
+  'setari.masina.cont.la-zi': 'Valorile mașinii stau și în cont: pe alt calculator, cu același cont, vin singure.',
   'setari.sectiune.mandrina': 'Mandrina și motorul',
   'setari.mandrina.intro': 'Piulița care strânge freza (mandrina) și motorul mașinii tale, ca exportul să spună dacă ar atinge lemnul într-o tăietură adâncă. Se judecă doar frezele cu lungimea liberă scrisă în „Frezele mele”. Sunt ale mașinii, nu ale proiectului: se țin în acest browser.',
   'setari.mandrina.grup': 'Măsurile',

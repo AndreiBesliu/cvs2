@@ -213,6 +213,9 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **19.12: 28.9↑d-3 gata** (mărunțișul recenziei lui 28.9↑d-2): o citire cerută într-o lucrare o refuză fluxul, cu motivul
   lui (`manual-in-flux`, după „> $$” în jurnal), nu refuzul general (`faza`). Regula refuzului manual, o dată, în `refuzManual`.
 - **19.12: 28.9↑d-4 gata** (mărunțișul recenziei lui 28.9↑d-3): comentariul lui `pleacaAcum`, din nou deasupra funcției lui.
+- **20.12: 28.9↑e gata** („Pornește Mașina mea în cont”, ADR 0295, alegerea 3b): Mașina mea și în cont, prin `preferinte`,
+  cheia `masina` (plafonul ei, 128 KiB). O trecere în fundal după intrarea în cont (din modulul editării), banda ciocnirii în
+  Setări, nota exportului „și în cont”, depozitul ascultă alte file. Serverul întâi la publicare. Totalul +0,6 kB, pornirea +0.
 
 ## Ce s-a găsit (23.11)
 

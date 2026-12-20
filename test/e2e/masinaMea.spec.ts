@@ -6,7 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { test, expect, type Download, type Page } from '@playwright/test';
-import { adauga } from './ajutor-panza.ts';
+import { adauga, deschideMeniulContului } from './ajutor-panza.ts';
 import { alege, aleasa } from './ajutor-export.ts';
 import { documentSalvat } from './ajutor-document.ts';
 
@@ -137,4 +137,35 @@ test('un text stricat în browser dă implicitele; un post necunoscut, GRBL 1.1'
   await expect(page.locator('[data-camp="post"]')).toHaveValue('grbl-11');
   await expect(page.locator('[data-camp="origine"]')).toHaveValue('dreapta-sus');
   await expect(aleasa(page.locator('[data-grup="unitati"]'), 'unitati')).toHaveValue('inch');
+});
+
+test('două file ale aceluiași browser (felia 28.9↑e): o schimbare dintr-una se vede în cealaltă, iar cealaltă n-o mai acoperă', async ({ page, context }) => {
+  /** Setări › Mașina mea, în fila dată. */
+  const setari = async (p: Page) => {
+    await p.bringToFront();
+    await (await deschideMeniulContului(p)).locator('[data-meniu-cont="setari"]').click();
+    const d = p.getByTestId('dialog-setari');
+    await d.locator('[data-setari-sectiune="masina"]').click();
+    return d.locator('[data-sectiune="masina"]');
+  };
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  const a2 = await context.newPage();
+  await a2.goto('/');
+  // A doua filă a citit depozitul (Setări deschise o dată), cu implicitele.
+  let s2 = await setari(a2);
+  await expect(s2.locator('[data-setare="masina.z-sigur"]')).toHaveValue('5');
+  await a2.keyboard.press('Escape');
+  await page.bringToFront();
+  await deschide(page);
+  await page.locator('[data-camp="z-sigur"]').fill('20');
+  await inchide(page);
+  // Cealaltă filă vede Z-ul sigur nou, fără reîncărcare.
+  s2 = await setari(a2);
+  await expect(s2.locator('[data-setare="masina.z-sigur"]')).toHaveValue('20');
+  // O schimbare a ei pe alt câmp nu-l întoarce pe cel scris de prima filă.
+  await s2.locator('[data-setare="masina.origine"]').selectOption('centru');
+  const t = await tinuta(a2) as { aer: { zSigur: string }; origine: string };
+  expect(t.aer.zSigur).toBe('20');
+  expect(t.origine).toBe('centru');
 });
