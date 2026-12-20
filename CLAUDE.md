@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 20.12.2026, seara (unirile 303–304 din cloud): **Clasicul cu bara de stare și telefonul (28.2↑-4, -19b, -20, -21) și
+  setările cotelor cu mai multe file (10.4↑g-2), unite în `main`.** **303** (`ccd8e9a3`, pe test din ~18:15, proba de fum
+  bună): bara de stare a Clasicului; pe telefon, Clasicul arată ca Insulele; un Ctrl+X dat înaintea modulului editării își
+  păstrează refuzul (cauza probei instabile `clipboard.spec.ts:146`, forțată pe ordinea rea); completul 50650406900, verde;
+  recenziile 50650443593 (-20) și 50650445816 (-21), nimic important (șase mărunțișuri, în 28.2↑-22, cu oferta din Aspect).
+  **304** (`d30c5f95`): setările și ochiul cotelor urmează celelalte file ale browserului (evenimentul `storage`, ca
+  „Mașina mea”), deci o filă veche nu le mai scrie peste cele noi, nici în cont; pornită de owner în sesiunea liniei
+  exportului („Pornește repararea cotelor cu mai multe file”), răspunsul la întrebarea pusă de sesiunea principală;
+  completul 50661930619, verde; recenzia 50658791574, nimic important. **Întoarse liniilor, după recenzie:** 3.Cg-12 (un
+  lucru important: suportul unei bucăți aplecate pe propriul suport primea greutatea de două ori; 3.Cg-13) și 10.8↑a-1 (două
+  lucruri importante: vârfurile sub 30° pliază motivul fără refuz; tangenta nulă la capătul unei cubice dă colțuri false).
 - 20.12.2026, seara: **Clasicul se oferă în Aspect acum, cu meniurile și bara de stare, fără să aștepte panourile cu
   file** („Oferă-l acum”, owner-ul, în sesiunea principală, la întrebarea „Clasicul apare în Aspect acum (meniuri și bara
   de stare) sau abia odată cu panourile cu file?”; răspunsul la întrebarea deschisă din ADR 0254, care schimbă 5a: oferta
