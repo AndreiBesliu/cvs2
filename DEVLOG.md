@@ -22940,3 +22940,7 @@ Comportamentul nu se schimbă, deci nu trebuie otrăvuri; doar porțile.”
   editării: trecerea din fundal. Fereastra exportului: nota „în acest browser și în cont”. Depozitul ascultă alte file.
 - Nota de confidențialitate (ro, en): frezele, setările cotelor și Mașina mea, când stau în cont. Manualul, în ambele limbi.
 - Otrăvurile vechi rămase fără ancoră (10.4g, 10.4l-emu, 28.9a, 28.9b), mutate pe codul nou.
+
+**Completed:** 20.12, 11:30; unitare 105 / 105 (cele legate), callable-ul pe emulatoare 251 / 251, paginile de pe emulatoare
+87 trecute (3 căzute doar pe versiunea build-ului, construit înaintea commit-ului), browserul 6 / 6 pe Mașina mea; otrăvurile 9 / 9,
+pe emulatoare 5 / 5, cele opt mutate prinse din nou; pornirea, aceleași bucăți (+3 B din amprente), totalul +0,6 kB; porțile în CI.

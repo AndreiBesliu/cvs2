@@ -1161,6 +1161,10 @@
       "ro": "Buzunar cu mai multe freze; Găurire; Ordinea + un fișier pe sculă; Animația traseului; §10 Găurire în pași",
       "en": "Pocket with several bits; Drilling; Ordering + one file per tool; Toolpath animation; §10 Peck drilling"
     },
+    "213e91588f061b65": {
+      "ro": "**„Mașina mea” și în cont** (fără mașină; ADR 0295, alegerea 3b, „Mașina mea în cont”; pornită de owner, „Pornește Mașina mea în cont”). Cu contul deschis, valorile Mașinii mele stau și în cont, prin callable-ul `preferinte`, cu o cheie nouă, `masina`, și plafonul ei (128 KiB: `$$`-ul ținut poate avea 20 000 de caractere): o trecere în fundal după intrarea în cont, apoi la 2 s după o schimbare; îmbinarea câmp cu câmp și ciocnirea, ca la cote, cu banda în Setări › Mașina mea; nota din fereastra exportului spune „în acest browser și în cont”. Depozitul ascultă alte file (o filă nu mai scrie peste ce a schimbat alta). Nota de confidențialitate spune și setările ținute în cont. Probele întâi (unitare, callable-ul și regulile pe emulatoare, două browsere ale aceluiași cont, două file); otrăvurile 9 / 9 și, pe emulatoare, 5 / 5; opt otrăvuri vechi mutate pe codul nou, rulate din nou. Pornirea, aceleași bucăți (+3 B din amprentele numelor); totalul +0,6 kB. La publicare, serverul întâi (funcția `preferinte`).",
+      "en": "**“My machine” in the account too** (no machine; ADR 0295, choice 3b, “My machine in the account”; started by the owner, “Start My machine in the account”). With the account open, the My machine values are also kept in the account, through the `preferinte` callable, with a new key, `masina`, and its own cap (128 KiB: the kept `$$` can have 20,000 characters): a pass in the background after signing in, then 2 s after a change; field-by-field merging and conflicts, as for the dimensions, with the band in Settings › My machine; the note in the export window says “in this browser and in your account”. The store listens to other tabs (one tab no longer writes over what another changed). The privacy notice also names the settings kept in the account. Probes first (unit, the callable and the rules on the emulators, two browsers of the same account, two tabs); poisons 9 / 9 and, on the emulators, 5 / 5; eight old poisons moved onto the new code, run again. Startup, the same chunks (+3 B from the name fingerprints); total +0.6 kB. On publishing, the server first (the `preferinte` function)."
+    },
     "21a23337471ba81e": {
       "ro": "Meniul de clic dreapta nu iese din zona liberă",
       "en": "The right-click menu stays inside the free area"
@@ -3136,6 +3140,10 @@
     "59bff2582b494272": {
       "ro": "Easy 3Draw 18.35.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): **decorațiunile de Crăciun**, în fila nouă „Crăciun”. Tipărește un fulg („Repede” sau „Alt fulg”), o stea și un brăduț în picioare (cele două plăci, alături). Spune: dacă linia de 1,2–2 mm iese bine pe imprimanta ta, dacă inelul e destul de mare pentru ața sau cârligul tău, dacă plăcile bradului intră una în alta fără să joace (fanta ține de „Varianta locașului” din calibrare) și ce alte decorațiuni vrei (urmează globul, ornamentul cu nume și brăduțul LEGO)",
       "en": "Easy 3Draw 18.35.0 (from the Library, on the `biblioteca` channel or on the main test address once published): **the Christmas decorations**, in the new “Christmas” tab. Print a snowflake (“Quick” or “Another snowflake”), a star and a standing tree (the two plates, side by side). Tell us: whether the 1.2–2 mm line prints well on your printer, whether the ring is big enough for your thread or hook, whether the tree plates slide into each other without play (the slot follows “Socket variant” in the calibration), and which other decorations you want (next: the bauble, the ornament with a name and the LEGO tree)"
+    },
+    "59edeb25d5a0efca": {
+      "ro": "„Mașina mea” și în cont",
+      "en": "“My machine” in the account too"
     },
     "59f4607a172740dc": {
       "ro": "Ușa SVG",
