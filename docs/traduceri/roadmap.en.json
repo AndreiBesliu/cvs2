@@ -4861,6 +4861,10 @@
       "ro": "**Gata pe 08.11.** Piesele plate „după CNC” (ADR 0191): regiunea păstrată de tăieturi, cu buzunarele ca trepte și găurile găuririi; înălțimea fiecărei piese ținută în proiect (un câmp opțional al piesei, fără schemă nouă, ca ghidajele din ADR 0050; cu sesiunea principală)",
       "en": "**Done on 08.11.** Flat parts “after CNC” (ADR 0191): the region kept by the cuts, with pockets as steps and drilled holes; each part’s height kept in the project (an optional field of the part, no new schema, like the guides of ADR 0050; with the main session)"
     },
+    "8d5f6965edcc36ec": {
+      "ro": "**Clasicul: pe telefon e Insulele, iar Aspectul nu-l oferă încă** (ADR 0254, „Implementarea (28.2↑-21)”; recenzia lui 28.2↑-4, 50640164305). Pe telefon, Clasicul pierdea Lipire, Grilă, cursorul, zoomul și comutatoarele vederii (stăteau doar în bara de stare, ascunsă sub 40 rem): acum carcasa randează aranjamentul de pe ecran, iar pe telefon Clasicul are zonele Insulelor. Oferta din Aspectul, fără docurile cu file, se abătea de la răspunsul 5a: scoasă, întrebare deschisă la owner. Lista zoomului lasă de ales treapta de lângă zoomul de acum (99,6 %); proba stării verifică cursorul și cazul cel mai lat la 1024 px. Probele, roșii pe -4. Otrăvurile 28.2-21; A01 din 28.2-4 retrasă.",
+      "en": "**Classic: on a phone it is Islands, and Appearance does not offer it yet** (ADR 0254, “Implementation (28.2↑-21)”; the review of 28.2↑-4, 50640164305). On a phone, Classic lost Snap, Grid, the cursor, the zoom and the view toggles (they sat only in the status bar, hidden below 40 rem): now the shell renders the on-screen layout, and on a phone Classic has the Islands zones. The offer in Appearance, without the tabbed docks, departed from answer 5a: removed, an open question for the owner. The zoom list lets the step next to the current zoom be chosen (99.6 %); the status probe checks the cursor and the widest case at 1024 px. The probes, red on -4. Poisons 28.2-21; A01 in 28.2-4 withdrawn."
+    },
     "8d664710c1bc2f33": {
       "ro": "Planșele: piesele puse de mai multe ori",
       "en": "Sheets: parts placed more than once"
@@ -4936,6 +4940,10 @@
     "8f0627ca917042b3": {
       "ro": "Versiunile proiectului deschis și „Deschide ca proiect nou”",
       "en": "The versions of the open project and “Open as a new project”"
+    },
+    "8f17584173c29b63": {
+      "ro": "Clasicul: pe telefon e Insulele, iar Aspectul nu-l oferă încă",
+      "en": "Classic: on a phone it is Islands, and Appearance does not offer it yet"
     },
     "8f2ab49ca7dd76e9": {
       "ro": "three.js în pachetul extensiei",

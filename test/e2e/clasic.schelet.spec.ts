@@ -118,6 +118,34 @@ test('pe telefon (sub 40 rem), Clasicul e Insulele: locurile lui nu se văd', as
   for (const l of LOCURI) await expect(page.locator(`[data-loc="${l}"]`)).toBeHidden();
 });
 
+/** Ce se vede pe ecran: comutatoarele editării, acțiunile și cipurile, după numele lor, o dată fiecare. */
+async function vazute(page: Page): Promise<string[]> {
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeVisible();
+  await expect(page.locator('[data-editare="grila"]').first()).toBeVisible();
+  return page.locator('.aplicatie [data-editare], .aplicatie [data-actiune], .aplicatie [data-testid]').evaluateAll((es) => [...new Set(es
+    .filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 0)
+    .map((e) => e.getAttribute('data-editare') ?? e.getAttribute('data-actiune') ?? `#${e.getAttribute('data-testid') ?? ''}`))].sort());
+}
+
+test('pe telefon (390 px), Clasicul arată ce arată Insulele: Lipire, Grilă, cursorul, zoomul și comutatoarele vederii (28.2↑-21)', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'modern');
+  const insule = await vazute(page);
+  expect(insule).toEqual(expect.arrayContaining(['lipire', 'grila', 'vedere.traseu', '#jurnal']));
+  // Alt context (alt proiect în alt browser), ca fila Clasicului să nu fie a doua filă, doar de citit, a aceluiași proiect.
+  const alt = await browser.newContext({ locale: 'ro-RO', viewport: { width: 390, height: 800 } });
+  const clasic = await alt.newPage();
+  await pregateste(clasic);
+  await clasic.goto('/');
+  await expect(clasic.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
+  expect(await vazute(clasic)).toEqual(insule);
+  // Fereastra lățită peste telefon: bara de stare a Clasicului vine înapoi, cu Lipire în ea.
+  await clasic.setViewportSize({ width: 1024, height: 800 });
+  await expect(clasic.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();
+  await alt.close();
+});
+
 test('fără bucata Clasicului, aplicația pornește pe Insule, iar alegerea ținută rămâne', async ({ page }) => {
   await pregateste(page);
   await page.route('**/assets/clasic-*.js', (r) => r.abort());

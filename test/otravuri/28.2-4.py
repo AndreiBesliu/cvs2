@@ -19,16 +19,18 @@ PI = 'src/app/PanouImprimanta.tsx'
 SETURI = {'unit': ['test/unit/aranjamentClasic.test.ts']}
 E2E = ['test/e2e/clasic.stare.spec.ts', 'test/e2e/aranjament.spec.ts', 'test/e2e/imprimanta.spec.ts']
 
-o('A01', INC, "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE;",
-  "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');", 'e2e',
-  'Aspectul nu oferă Clasicul')
+# A01 retrasă la 28.2↑-21: Clasicul nu se mai oferă în Aspectul; otrava inversă e T04 din 28.2-21.
+# o('A01', INC, "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE;",
+#   "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');", 'e2e',
+#   'Aspectul nu oferă Clasicul')
+
 o('S01', APP, "        {l === 'stare' && aranjament.stare ? grupuri('jos', aranjament.stare) : null}\n", "", 'e2e',
   'bara de stare rămâne goală: nici comutatoarele, nici cursorul')
 o('S02', AC, "    { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },\n", "", 'e2e',
   'Lipire și Grilă rămân lângă uneltele de desen, nu în bara de stare')
 o('S03', AC, "      { id: 'jurnal', intrari: [{ cip: 'jurnal' }] },\n", "", 'e2e',
   'jurnalul se pierde din Clasic')
-o('Z01', BM, "        else p.zoomLa(Number(v) / zoomProcente(s));", "        else p.zoomLa(Number(v) / 100);", 'e2e',
+o('Z01', BM, "        else if (v !== 'acum') p.zoomLa(Number(v) / exact);", "        else if (v !== 'acum') p.zoomLa(Number(v) / 100);", 'e2e',
   'treapta aleasă e luată drept factor, nu drept zoomul de după')
 o('Z02', BM, "        if (v === 'foaia') p.executa('vedere.potriveste');", "        if (v === 'foaia') return;", 'e2e',
   '„Toată foaia” nu potrivește foaia')

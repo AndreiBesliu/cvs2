@@ -46,7 +46,7 @@ import { versiuneDin } from '../../shared/versiune.ts';
 import { listaDesen } from './desen.ts';
 import { descriere } from './descriereElement.ts';
 import { contTinut, contulPermite, useContTinut } from './dreptCont.ts';
-import { peTelefon, planseGoale, proiecteleLaPornire } from './pornireTelefon.ts';
+import { ascultaTelefon, peTelefon, planseGoale, proiecteleLaPornire } from './pornireTelefon.ts';
 import { adresaFaraIntoarcere, intoarcereDinAdresa, type Intoarcere } from './intoarcereAbonament.ts';
 import { EVENIMENT_ABONAMENT } from '../ui/cereAbonament.ts';
 import { utilizarea } from './utilizare.ts';
@@ -316,7 +316,10 @@ function PePanza({ zona, eticheta, children }: { readonly zona: { readonly curre
 
 export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect, idProiect = PROIECT_IMPLICIT, aranjament: aranjamentPornire = ARANJAMENT_MODERN, actualizare, progresActualizare }: Props) {
   /** Aranjamentul de acum (ADR 0250): cel de la pornire, apoi cel ales în fereastra Aspectul, adus pe loc. */
-  const [aranjament, setAranjament] = useState(aranjamentPornire);
+  const [aranjamentAles, setAranjament] = useState(aranjamentPornire);
+  // Pe telefon, Clasicul e Insulele (ADR 0250 §7, felia 28.2↑-21): carcasa randează aranjamentul de pe ecran.
+  const telefon = useSyncExternalStore(ascultaTelefon, peTelefon);
+  const aranjament = (telefon ? aranjamentAles.telefon : undefined) ?? aranjamentAles;
   const alegeAranjament = (id: IdAranjament): Promise<boolean> => incarcaAranjament(id).then((a) => {
     setAranjament(a);
     document.documentElement.dataset['aranjament'] = a.id;

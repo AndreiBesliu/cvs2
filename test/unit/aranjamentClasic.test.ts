@@ -1,7 +1,7 @@
 /**
  * Clasicul, feliile 28.2↑-0 și 28.2↑-4 (ADR 0254 §1, §2), pe hârtie: scheletul și bara de stare. Locurile lui (bara de
  * meniuri, bara de context, bara de stare) sunt cunoscute de carcasă, meniurile au numele în ambele limbi, vederea trece din
- * bara de jos în bara de stare, iar Aspectul îl oferă. Mărimea locurilor (scheletul nu se mișcă la încărcare) e proba din browser
+ * bara de jos în bara de stare; Aspectul nu-l oferă încă (28.2↑-21). Mărimea locurilor (scheletul nu se mișcă la încărcare) e proba din browser
  * (`test/e2e/clasic.schelet.spec.ts`).
  */
 import { test } from 'node:test';
@@ -52,9 +52,9 @@ test('28.2↑-4: vederea trece din bara de jos în bara de stare, nimic pierdut,
   assert.equal(ARANJAMENT_MODERN.stare, undefined);
 });
 
-test('Aspectul oferă Clasicul de la 28.2↑-4 (ADR 0254, întrebarea 5, a)', () => {
+test('Clasicul e în build, dar Aspectul nu-l oferă încă: oferta așteaptă docurile cu file (28.2↑-21, întrebare la owner)', () => {
   assert.ok(ARANJAMENTE_DISPONIBILE.includes('clasic'));
-  assert.deepEqual(ARANJAMENTE_OFERITE, ['modern', 'clasic', 'atelier']);
+  assert.deepEqual(ARANJAMENTE_OFERITE, ['modern', 'atelier']);
 });
 
 test('verificarea judecă bara de stare ca o zonă: o acțiune necunoscută, una dublată și una pusă și în bara de jos', () => {

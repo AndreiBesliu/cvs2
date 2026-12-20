@@ -23115,3 +23115,16 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-20 — Felia 28.2↑-21: Clasicul pe telefon e Insulele; Aspectul nu-l oferă încă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia lui 28.2↑-4 (50640164305): „Pe telefon (sub 40 rem), Clasicul pierde Lipire,
+Grilă, Ghidaje, pasul grilei, cursorul, zoomul, „Arată traseul” și „Toate foile pe pânză”. […] Până răspunde, Clasicul nu se
+oferă în Aspect […] Fă-le ca 28.2↑-4-2? […] folosește următorul liber (28.2↑-20), peste `f7362c99`, cu otrăvurile și un commit
+raportat cu porțile verzi.” (28.2↑-20 a luat proba clipboardului, deci felia e 28.2↑-21.)
+
+**Started:** 20.12, 16:40.
+
+**Completed:** 20.12. Pe telefon, carcasa alege varianta de telefon a aranjamentului (câmpul `telefon`): la Clasic, Insulele;
+Clasicul iese din ofertă până răspunde owner-ul; lista zoomului lasă de ales treapta de lângă zoomul de acum; proba stării
+verifică cursorul și cazul cel mai lat la 1024 px; nota liniei, -14 și -15. Probele, roșii pe -4. Otrăvurile 28.2-21.
+

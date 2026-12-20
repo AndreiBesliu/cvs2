@@ -5,8 +5,8 @@
  *
  * Felia 28.2↑-0 pune scheletul: locurile Clasicului (`locuri`), cu mărimea lor din `clasic.css`, adus înaintea primei randări,
  * ca nimic să nu se mute când sosește conținutul lor (ADR 0254 §1). Din 28.2↑-4, bara de stare are Lipire, Grilă, Ghidaje
- * (cu numele) și pasul grilei, traseul cu timpul jobului, cursorul și zoomul ca listă, iar Clasicul se alege în Aspectul
- * (ADR 0254, întrebarea 5, a). Celelalte zone rămân ale Insulelor până la feliile lor (docurile cu file, grila).
+ * (cu numele) și pasul grilei, traseul cu timpul jobului, cursorul și zoomul ca listă. Aspectul nu-l oferă încă (28.2↑-21,
+ * întrebare la owner). Pe telefon e Insulele (`telefon`). Celelalte zone rămân ale Insulelor până la feliile lor.
  *
  * Datele stau aici, fără CSS, ca proba unitară să le citească; bucata la cerere (`clasic.ts`) le aduce cu CSS-ul lor.
  */
@@ -38,4 +38,6 @@ export const ARANJAMENT_CLASIC: Aranjament = {
     { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },
     { id: 'vedere', intrari: [{ cip: 'traseu' }, { cip: 'cursor' }, { cip: 'zoom' }, { actiune: 'vedere.toate-foile' }, { actiune: 'vedere.traseu' }] },
   ],
+  // Pe telefon, Clasicul e Insulele (ADR 0250 §7, felia 28.2↑-21): zonele lor, fără locuri ascunse; id-ul rămâne al Clasicului.
+  telefon: { ...ARANJAMENT_MODERN, id: 'clasic' },
 };

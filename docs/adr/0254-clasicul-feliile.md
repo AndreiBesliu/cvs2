@@ -373,6 +373,28 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-21)
+
+Recenzia lui 28.2↑-4 (50640164305), verificată de sesiunea principală în cod:
+
+1. **Pe telefon, Clasicul pierdea Lipire, Grilă, Ghidaje, pasul grilei, cursorul, zoomul, „Arată traseul” și „Toate foile pe
+   pânză”:** stăteau doar în locul `stare`, pe care CSS-ul îl ascunde sub 40 rem, iar `#loc-ajutoare` era în DOM, deci
+   editarea muta acolo Lipire și Grilă, unde nu se văd. Acum un aranjament poate avea varianta lui de telefon (câmpul
+   `telefon` al tipului `Aranjament`), ca dată, în bucata lui: la Clasic, Insulele cu id-ul Clasicului, fără locuri. Carcasa
+   o alege sub 40 rem (`matchMedia(LATIME_TELEFON)`, urmată la schimbare: `ascultaTelefon`, în `pornireTelefon.ts`), cum cer
+   §7 și manualul. În pornire, felia adaugă 0,048 kB (o primă variantă, cu o funcție în `aranjament.ts`, adăuga 0,132).
+2. **Oferta Clasicului în Aspectul fără docurile cu file** se abătea de la răspunsul 5a al owner-ului, care leagă oferta de
+   „meniurile, docurile și bara de stare”. **Întrebare deschisă la owner:** Clasicul se oferă acum, cu bara de meniuri și bara
+   de stare, sau abia cu docurile cu file (28.2↑-14)? Până la răspuns, nu se oferă (`ARANJAMENTE_OFERITE` fără el; cine îl
+   are ținut îl primește), iar manualul spune „în curând”. Oferit, e o schimbare de un rând, plus probele și manualul.
+3. **Mărunțișuri:** lista zoomului arată, între trepte, zoomul de acum ca prim rând, cu o zecimală când rotunjit ar da o
+   treaptă (la 99,6 %, „100 %” părea ales și nu se putea alege); proba stării verifică acum cursorul și încape la 1024 px și
+   în cazul cel mai lat (Ghidaje, timpul traseului, două foi); nota liniei spune -14 și -15 pentru docuri și filele foilor.
+
+Probele, scrise întâi și roșii pe -4: la 390 px, Clasicul arată exact ce arată Insulele (Lipire și Grilă la vedere);
+zoomul la 99,6 % și „100 %” ales din nou. Cursorul scrie coordonatele cu punct și în română (`mm()` din `CipuriVedere.tsx`,
+ca în Insule), neatins aici. Otrăvurile 28.2-21.
+
 ## Implementarea (28.2↑-20)
 
 Proba `clipboard.spec.ts:146` („doar de citit: Ctrl+X e refuzat…”) cădea uneori pe `main` `8ff78a60` (o dată din opt la linia
@@ -460,7 +482,7 @@ deschiderea cu mausul și la trecerea pe alt titlu, focusul pe rândul de sub ma
 Felia s-a împărțit (o felie = ~½ zi): **aici, bara de stare, zoomul ca listă, Clasicul în Aspectul și capitolul din manual.**
 Docurile cu file (Proiect, Vectori, Trasee, cu straturile ascunse sau blocate pe ecran) vin în **28.2↑-14**, iar filele
 foilor sub planșă în **28.2↑-15**; până atunci, panourile Clasicului sunt ale Insulelor, iar manualul și descrierea din
-Aspectul spun ce urmează (întrebarea 5, a).
+Aspectul spun ce urmează. Oferta din Aspectul fără docurile cu file s-a abătut de la răspunsul 5a (vezi 28.2↑-21).
 
 - **Bara de stare** e câmpul nou `stare` al tipului `Aranjament` (grupuri, ca o zonă), randat de carcasă în locul `stare`;
   `verificaAranjament` o judecă la fel ca o zonă și refuză o acțiune pusă și în bara de jos (amândouă poartă `data-actiune`).
@@ -470,7 +492,8 @@ Aspectul spun ce urmează (întrebarea 5, a).
 - **Zoomul ca listă** (`ZoomLista`, în bucata barei de meniuri): zoomul de acum, treptele 10–400 % și „Toată foaia”; o
   treaptă cere un zoom relativ în jurul mijlocului zonei libere (ca „Mărește”), „Toată foaia” e „Arată toată foaia”. Pune
   lista la capătul barei de stare și ascunde cipul zoomului.
-- **Aspectul** oferă Clasicul (`ARANJAMENTE_OFERITE` = cele din build), cu descrierea a ce are acum.
+- **Aspectul** oferea Clasicul (`ARANJAMENTE_OFERITE` = cele din build), cu descrierea a ce are acum; 28.2↑-21 l-a scos din
+  ofertă până la răspunsul owner-ului.
 - **Locul în pornire** l-a făcut 28.2↑-12 (comanda înălțimilor de imprimare, adusă cu fereastra Imprimanta). Felia adaugă
   ~0,04 kB în pornire (bara de stare în carcasă), sub ce a eliberat -12; scheletul Clasicului 0,27 → 0,41 kB (grupurile barei
   de stare).

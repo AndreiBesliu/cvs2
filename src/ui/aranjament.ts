@@ -130,6 +130,11 @@ export type Aranjament = {
    * `data-actiune` (o acțiune pusă aici nu mai stă și în `jos`). Lipsă la Insule și la Atelier.
    */
   readonly stare?: readonly Grup[];
+  /**
+   * Aranjamentul de pe telefon (sub 40 rem; ADR 0250 §7, felia 28.2↑-21), când nu e chiar acesta: la Clasic, Insulele (cu
+   * id-ul Clasicului), fără locuri ascunse în care s-ar pierde Lipire, Grilă și vederea. Lipsă la Insule și la Atelier.
+   */
+  readonly telefon?: Aranjament;
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -289,3 +294,4 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
   }
   return probleme;
 }
+
