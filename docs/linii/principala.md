@@ -169,8 +169,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 - **La linii:** aranjamentele, 28.2↑-20 (proba clipboardului, forțată pe ordinea rea) și 28.2↑-21 (Clasicul pe telefon e
   Insulele, iar Aspectul nu-l oferă până la răspunsul owner-ului; mărunțișurile recenziei lui 28.2↑-4), cu porțile în
   lucru; se unesc împreună cu 28.2↑-4, cu un complet și o recenzie. Exportul, tăierea, atelierul și linia 3D, fără felie.
-- **La owner:** oferta Clasicului în Aspect (acum sau odată cu panourile cu file, 28.2↑-14); felia setărilor cotelor cu
-  mai multe file.
+- **Oferta Clasicului în Aspect:** owner-ul, „Oferă-l acum” (20.12, seara): 28.2↑-22, după unirea 303.
+- **La owner:** felia setărilor cotelor cu mai multe file.
 
 ## Starea pe 20.12.2026, după-amiaza (după unirea 301)
 
