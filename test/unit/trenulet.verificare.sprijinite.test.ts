@@ -173,3 +173,43 @@ test('suportul atins de bucata aplecată, pe alte piese: nici el nu primește gr
   assert.deepEqual(verifica([sub, suportL(5), peL(3, 5)]), [bine(), bine(), bine()]);
   assert.deepEqual(verifica([sub, suportL(5), peL(6, 5)]), [bine(), { ...cade(), greutate: true }, bine()]);
 });
+
+// --- Suportul indirect (felia 3.Cg-14, după recenzia lui 3.Cg-12 și 3.Cg-13): nici suportul suportului nu primește aceeași
+// greutate de două ori
+/** S, o piesă în L cu turnul mai înalt: talpa x −12 … 10 (z 0 … 12; 2 640 mm³ la x = −1), puntea x −12 … 30 (z 12 … 16;
+ *  1 680 la x = 9) și turnul x 26 … 30 (z 16 … 40; 960 la x = 28). V = 5 280, centrul la x = 39 360 / 5 280 = 7,45, în
+ *  talpă (−12 … 10). */
+const suportLInalt = (sus = 0, turn = true) => piesa(`suportLInalt|${sus}|${turn}`, [[-12, 0, sus], [10, 10, sus + 12]], [[-12, 0, sus + 12], [30, 10, sus + 16]], ...(turn ? [[[26, 0, sus + 16], [30, 10, sus + 40]] as [P3, P3]] : []));
+/** X, o cărămidă pe puntea lui S: x 11 … 25, z 16 … 20 (560 mm³ la x = 18). */
+const caramida = (sus = 0) => piesa(`caramida|${sus}`, [[11, 0, sus + 16], [25, 10, sus + 20]]);
+/** B, pe cărămidă: talpa x 12 … 14 (z 20 … 41 + g) și brațul x 14 … 28, gros de g, deasupra turnului. */
+const peCaramida = (g: number, sus = 0) => piesa(`peCaramida|${g}|${sus}`, [[12, 0, sus + 20], [14, 10, sus + 41 + g]], [[14, 0, sus + 41], [28, 10, sus + 41 + g]]);
+
+test('suportul indirect al bucății aplecate nu primește aceeași greutate de două ori: piesa în L de sub cărămidă ține', () => {
+  // B, cu brațul gros de 4: talpa 2 × 25 (500 mm³ la x = 13, z = 32,5), brațul 14 × 4 (560 la x = 21, z = 43); V = 1 060,
+  // centrul la x = 17,23, z = 38,05, în afara tălpii (12 … 14): se apleacă peste x = 14 (la cota 20, pe cărămidă) până când
+  // colțul (28, 41) al brațului coboară pe turn (z = 40): 21·cos φ − 14·sin φ = 20, deci φ = 3,90°, la x = 29,40; centrul
+  // ajunge la 14 + 3,23·cos φ + 18,05·sin φ = 18,45, între 14 și 29,40: stă. B stă pe X, iar X pe S: toată greutatea lui B
+  // ajunge în S prin X (X cu B: (10 080 + 18 260) / 1 620 = 17,49, în contactul cu puntea, 11 … 25: stă și dă lui S 1 620
+  // la x = 17,49). S cu ele: (39 360 + 28 340) / 6 900 = 9,81, în talpă: stă; pragul, (69 000 − 67 700) / (29,40 − 10) =
+  // 67 mm³ în plus pe turn. Până la 3.Cg-14, S primea și partea de pe turn (0,289 din 1 060, adică 306 mm³ la x = 29,40),
+  // centrul ajungea la (67 700 + 8 996) / 7 206 = 10,64, S „se răstoarna” fiindcă „nu ține greutatea piesei sprijinite de
+  // ea”, iar B cădea odată cu el
+  assert.deepEqual(verifica([suportLInalt(), caramida(), peCaramida(4)]), [bine(), bine(), bine()]);
+  // martorii: S singur, și cu cărămida, stă; fără turn, B ar cădea de pe cărămidă; cu brațul gros de 6 (talpa 540 la x = 13,
+  // brațul 840 la x = 21; V = 1 380), S primește prin X 1 940 la x = 34 740 / 1 940 = 17,91, centrul comun ajunge la
+  // (39 360 + 34 740) / 7 220 = 10,26, iar S se răstoarnă sub greutatea pieselor de deasupra: greutatea lui B ajunge la S
+  assert.deepEqual(verifica([suportLInalt()]), [bine()]);
+  assert.deepEqual(verifica([suportLInalt(), caramida()]), [bine(), bine()]);
+  assert.deepEqual(verifica([suportLInalt(0, false), caramida(), peCaramida(4)]), [bine(), bine(), cade()]);
+  assert.deepEqual(verifica([suportLInalt(), caramida(), peCaramida(6)]), [{ ...rastoarna(), greutate: true }, bine(), bine()]);
+});
+
+test('suportul indirect, pe trei niveluri: nici suportul de pe un bloc nu primește greutatea de două ori', () => {
+  // aceeași scenă, ridicată cu 5 pe un bloc sub talpa lui S (x −12 … 10, z 0 … 5): B pe X, X pe S, S pe bloc. Cu partea de
+  // pe turn primită a doua oară, S ar fi căzut de pe bloc (10,64, în afara contactului), iar B odată cu el
+  const sub = piesa('sub-L-inalt', [[-12, 0, 0], [10, 10, 5]]);
+  assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(4, 5)]), [bine(), bine(), bine(), bine()]);
+  assert.deepEqual(verifica([sub, suportLInalt(5)]), [bine(), bine()]);
+  assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(6, 5)]), [bine(), { ...cade(), greutate: true }, bine(), bine()]);
+});

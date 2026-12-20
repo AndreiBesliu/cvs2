@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.86.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, nici piesele de sub piesa pe care stă o bucată sprijinită (o cărămidă pe o placă, o placă pe un bloc) nu-i mai primesc greutatea de două ori.",
+          "en": "In “The model”, the pieces under the piece a leaning part stands on (a brick on a plate, a plate on a block) no longer take its weight twice either."
+        },
+        {
           "versiune": "18.85.0",
           "data": "2026-12-20",
           "ro": "În „Modelul”, o piesă sprijinită de o vecină care nu ține partea primită de la ea primește și ea avertismentul că ar cădea; iar piesa pe care stă nu-i mai primește greutatea de două ori.",
@@ -460,8 +466,8 @@
           }
         }
       ],
-      "versiune": "18.85.0",
-      "continut": "13277d6b65af32f6c9e8bec64852a212e7c7eeeef844201dd719c167e079f260"
+      "versiune": "18.86.0",
+      "continut": "b6ef39eac75540fd14e40b11e10eae2d74af3fb8272887dc13e8074de41d9c1e"
     }
   ]
 }

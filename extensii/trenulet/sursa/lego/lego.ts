@@ -4547,7 +4547,7 @@ var Lego = (function (glob: typeof globalThis) {
    * ciocnirile judecate, iar `memoPe` contactele si `memoSprijin` sprijinul (invelitoarea contactului, fata de locul primei
    * piese), dupa cheile celor doua piese si asezarea lor.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean }[]; bucati: number } {
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>, jurnal?: (j: { g: number; sus: readonly { v: number }[]; lat: readonly { v: number; de: number }[] }) => void): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean }[]; bucati: number } {
     const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false, greutate: false, sprijinita: false, vecinaCade: false }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
@@ -4637,7 +4637,8 @@ var Lego = (function (glob: typeof globalThis) {
     }
     cutii.forEach((c, i) => { if (c) out[i]!.pluteste = !stau.has(radacina(i)); });
     // centrul de greutate al unui grup (al lemnului, din plase), cu sarcinile primite (ADR 0348: greutati prinse de el)
-    type Sarcina = { v: number; p: P3 };
+    // `de`: la o parte laterala (ADR 0414), bucata care a dat-o (o spune jurnalul probelor)
+    type Sarcina = { v: number; p: P3; de?: number };
     // din 3.Cg-12 (ADR 0414): cum sta o bucata care s-a sprijinit de vecine, la capatul aplecarii: centrul ei de greutate
     // aplecat (in lume), punctele in care atinge fiecare vecina (vazute de sus) si restul locului (masa, contactele de la
     // inceput ramase in loc)
@@ -4951,7 +4952,7 @@ var Lego = (function (glob: typeof globalThis) {
       const w = imparteSarcina([sp.C[0], sp.C[1]], locuri.map(l => l.p));
       locuri.forEach((l, k) => {
         if (l.g === null || !(w[k]! > 0) || fara?.has(l.g)) return;
-        const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }, x = laterale.get(l.g), d = dela.get(l.g);
+        const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]], de: g }, x = laterale.get(l.g), d = dela.get(l.g);
         if (x) x.push(s); else laterale.set(l.g, [s]);
         if (d) d.add(g); else dela.set(l.g, new Set([g]));
       });
@@ -4969,6 +4970,12 @@ var Lego = (function (glob: typeof globalThis) {
     // cu el, deci nu-l pot opri
     const peste = new Map<number, number[]>();
     for (const [x, sp] of suporturi) for (const y of sp) { const l = peste.get(y); if (l) l.push(x); else peste.set(y, [x]); }
+    // tot ce e sub un grup care sta pe piese: suporturile lui, ale lor si tot asa (pana la grupurile de pe masa)
+    const dedesubt = (g: number): Set<number> => {
+      const sub = new Set<number>(), stiva = [g];
+      while (stiva.length) for (const x of suporturi.get(stiva.pop()!) ?? []) if (!sub.has(x)) { sub.add(x); stiva.push(x); }
+      return sub;
+    };
     const vecineDe = (g: number, membri: readonly number[]): number[] => {
       const poarta = new Set<number>(), stiva = [g];
       while (stiva.length) for (const x of peste.get(stiva.pop()!) ?? []) if (!poarta.has(x)) { poarta.add(x); stiva.push(x); }
@@ -4990,9 +4997,12 @@ var Lego = (function (glob: typeof globalThis) {
         || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false, cotePuncte, ies);
       let ies: Sprijin = {};
       if (!sta(c, [], ies)) { for (const i of membri) out[i]!.cade = true; continue; }
+      if (lui.length) jurnal?.({ g, sus: lui, lat: [] });
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
-      daVecinelor(g, masaGrup(membri, lui).V, ies, suporturi.get(g));
+      // din 3.Cg-14: niciuna dintre piesele pe care sta, direct sau prin altele (suporturile, din aproape in aproape), nu
+      // primeste o parte laterala: fiecare isi da mai departe toata greutatea, cu sarcinile ei, deci si pe a bucatii
+      daVecinelor(g, masaGrup(membri, lui).V, ies, dedesubt(g));
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
       for (const i of membri) for (const j of out[i]!.staPe) {
@@ -5037,6 +5047,7 @@ var Lego = (function (glob: typeof globalThis) {
         || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe, ies);
       let ies: Sprijin = {};
       if (!sta(c0, [], ies)) { for (const i of membri) out[i]!.rastoarna = true; continue; }
+      if (lui.length) jurnal?.({ g, sus: lui, lat: [] });
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
       daVecinelor(g, masaGrup(membri, lui).V, ies);
@@ -5049,6 +5060,7 @@ var Lego = (function (glob: typeof globalThis) {
       const j = judecaCu.get(g);
       if (!j) continue;
       const membri = membriGrup(g);
+      jurnal?.({ g, sus: j.sus, lat: lat.map(s => ({ v: s.v, de: s.de! })) });
       if (!j.sta([...j.sus, ...lat])) { nuTin.add(g); for (const i of membri) { out[i]![j.fel] = true; out[i]!.sprijinita = true; } }
     }
     // din 3.Cg-13: o bucata sprijinita de o vecina care nu mai tine cade si ea (statea doar sprijinita), cu felul ei si cu
