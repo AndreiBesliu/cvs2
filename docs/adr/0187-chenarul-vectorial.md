@@ -88,4 +88,5 @@ suprapun): tăierea pe bisectoare e 10.8↑a-2.
 Oracolul independent: `test/oracles/chenar.ts` (fără importuri din `src/`), pe un cerc, un dreptunghi (în afară, cu colțurile
 drepte) și un dreptunghi rotunjit, cu motivul un dreptunghi plin: banda (fiecare punct la distanța cuvenită de contur), aria
 (suma motivelor = aria benzii, pe hârtie) și acoperirea pe o rețea de puncte (fiecare punct al benzii în exact un motiv).
-Probele: `test/unit/chenar.test.ts` (15). Otrăvurile `10.8a-1`.
+Probele: `test/unit/chenar.test.ts` (19). Otrăvurile `10.8a-1` 15 / 15 (patru, scăpate întâi, prinse după probele cu numărul
+rotunjit în sus, golul la capetele unei căi, rigidul pe o cale dreaptă și segmentele motivului îndoit).
