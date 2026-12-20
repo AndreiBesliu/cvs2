@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.84.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, o piesă care stă sprijinită de o vecină apasă pe ea cu o parte din greutatea ei: un stâlp cu o consolă pe care se reazemă altă piesă poate primi acum avertismentul că se răstoarnă.",
+          "en": "In “The model”, a piece leaning on a neighbouring piece presses on it with part of its weight: a post with a bracket that another piece rests on can now get the warning that it tips over."
+        },
+        {
           "versiune": "18.83.0",
           "data": "2026-12-20",
           "ro": "În „Modelul”, o piesă care se apleacă a doua oară găsește și piesele vecine pe care le atinge înainte de 15°: până acum le scăpa uneori, iar piesa părea că ar cădea.",
@@ -448,8 +454,8 @@
           }
         }
       ],
-      "versiune": "18.83.0",
-      "continut": "f25fcf7606a060fc18482907ce741ed446d0ff17addefbc4bd4709f1504adb18"
+      "versiune": "18.84.0",
+      "continut": "70b53edc29d1776de5aeea76f9e3a96f024823584dc67c73497bf196879eb8df"
     }
   ]
 }

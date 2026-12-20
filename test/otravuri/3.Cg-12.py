@@ -1,0 +1,58 @@
+# Lista de otrăvuri a feliei 3.Cg-12 (greutatea dată vecinelor în verificarea din „Modelul”, ADR 0414), 20.12.2026, alese
+# de autor: partea nedată (de pe masă, de pe piese), împărțirea (toată pe vecină, părți egale, fără restul locului, în
+# centrul piesei, la înălțimea 0), punctele vecinei luate drept rest, judecata din nou (fără ea, fără sarcinile de
+# deasupra, cu alt semn, cu alt fel), locul de la judecata singură ținut și după cea cu sarcinile; în atelier, atributul,
+# rândul cu cauza, legarea stării, textul de ajutor în ambele limbi, traducerea unui rând.
+# Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
+O = []
+
+
+def o(id, fis, vechi, nou, set, ce):
+    O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
+
+
+LG = 'extensii/trenulet/sursa/lego/lego.ts'
+AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
+T = 'extensii/trenulet/sursa/planificator/texte.en.json'
+JM = '      judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
+JP = '      judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
+DA = '      daVecinelor(masaGrup(membri, lui).V, ies);\n'
+LAT = 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] }'
+
+# martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
+o('M00', LG, '      const r = sp.rest?.length ? centruLoc(sp.rest) : null;', '      const r = sp.rest && sp.rest.length > 0 ? centruLoc(sp.rest) : null;', 'sprijinite', 'martorul (aceeași condiție, scrisă altfel)')
+o('M01', LG, JM + DA, JM, 'sprijinite', 'bucățile de pe masă nu dau nimic vecinelor')
+o('M02', LG, JP + DA, JP, 'sprijinite', 'bucățile de pe piese nu dau nimic vecinelor')
+o('M03', LG, LAT, 'const s: Sarcina = { v: V, p: [l.p[0], l.p[1], sp.C![2]] }', 'sprijinite', 'toată greutatea pe fiecare vecină')
+o('M04', LG, LAT, 'const s: Sarcina = { v: V / locuri.length, p: [l.p[0], l.p[1], sp.C![2]] }', 'sprijinite', 'părți egale')
+o('M05', LG, '      if (r) locuri.push({ g: null, p: r });\n', '', 'sprijinite', 'fără restul locului (masa, contactele): toată greutatea pe vecine')
+o('M06', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [sp.C![0], sp.C![1], sp.C![2]] }', 'sprijinite', 'partea pusă în centrul piesei, nu în locul atins')
+o('M07', LG, LAT, 'const s: Sarcina = { v: V * w[k]!, p: [l.p[0], l.p[1], 0] }', 'sprijinite', 'partea pusă la înălțimea 0')
+o('M08', LG, '              if (j === undefined) { rest.push(', '              if (true) { rest.push(', 'sprijinite', 'punctele atinse ale vecinelor luate drept restul locului')
+o('M09', LG, '      if (!j.sta([...j.sus, ...lat]))', '      if (!j.sta([...lat]))', 'sprijinite', 'vecina judecată din nou fără sarcinile ei de deasupra')
+o('M10', LG, 'out[i]![j.fel] = true; out[i]!.sprijinita = true;', 'out[i]![j.fel] = true; out[i]!.greutate = true;', 'sprijinite', 'cu semnul greutății de deasupra, nu al pieselor sprijinite')
+o('M11', LG, '      if (!j) continue;\n', '      if (!j || true) continue;\n', 'sprijinite', 'vecinele nu mai sunt judecate din nou')
+o('M12', LG, 'out[i]![j.fel] = true;', 'out[i]!.rastoarna = true;', 'sprijinite', 'vecina de pe piese „se răstoarnă”, nu „ar cădea”')
+o('M13', LG, 'lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true;', 'lui, ies)) { for (const i of membri) { out[i]!.rastoarna = true;', 'sprijinite', 'pe masă, locul de la judecata singură ținut și după cea cu sarcinile')
+o('M14', LG, 'lui, ies = {})) { for (const i of membri) { out[i]!.cade = true;', 'lui, ies)) { for (const i of membri) { out[i]!.cade = true;', 'sprijinite', 'pe piese, locul de la judecata singură ținut și după cea cu sarcinile')
+# --- atelierul
+o('A01', AT, ' : st.sprijinita ? " data-sprijinita" : "";', ' : "";', 'e2e', 'fără atributul pieselor sprijinite')
+o('A02', AT, ': st.sprijinita ? (st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă, sub greutatea pieselor sprijinite de ele', ': false ? (st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă, sub greutatea pieselor sprijinite de ele', 'e2e', '„se răstoarnă” cu textul de până acum, fără cauză')
+o('A03', AT, ', greutate: v.piese[i]!.greutate, sprijinita: v.piese[i]!.sprijinita }', ', greutate: v.piese[i]!.greutate }', 'e2e', 'starea din atelier fără piesele sprijinite')
+o('H01', AT, ' Și o piesă sprijinită de o vecină apasă pe ea, cu o parte din greutatea ei.', '', 'e2e', 'textul de ajutor, fără propoziția nouă')
+o('N01', T, ' A piece leaning on a neighbouring piece presses on it too, with part of its weight.', '', 'e2e', 'textul de ajutor în engleză, fără propoziția nouă')
+o('N02', T, '"Tips over under the weight of the pieces leaning on it: the centre of gravity, with them, is outside where it stands on the table."', '""', 'engleza', 'rândul „se răstoarnă sub piesele sprijinite”, netradus')
+
+SETURI = {
+    'sprijinite': ['test/unit/trenulet.verificare.sprijinite.test.ts', 'test/unit/trenulet.verificare.greutate.test.ts',
+                   'test/unit/trenulet.verificare.vecine.test.ts', 'test/unit/trenulet.verificare.aplecare.test.ts'],
+    'engleza': ['test/unit/trenulet.engleza.test.ts'],
+}
+# Proba din panou (pagina de sine stătătoare) și textul de ajutor din proba în engleză, în cvs2.
+E2E = ['--project=edge', 'test/e2e/trenulet.verificare.spec.ts', 'test/e2e/trenulet.spec.ts',
+       '-g', r'greutatea dată vecinelor|placa pe cărămidă e prinsă|în engleză \(ADR 0165\): căutarea']
+# Spec-urile își fac singure, din surse, pagina de sine stătătoare și pachetul: build-ul aplicației nu le schimbă.
+E2E_BUILD = False
+for x in O:
+    assert x['vechi'] != x['nou'], x['id']
