@@ -165,8 +165,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 ## Starea pe 20.12.2026, noaptea (după unirea 305)
 
-- **`main` = unirea 305** (`357c6581`: 10.4↑g-3, 28.2↑-22, -23): Clasicul se poate alege din Aspect. Unirile în „Decizii
-  luate”; 304 pe test, 305 la publicare.
+- **`main` = unirea 305** (`357c6581`: 10.4↑g-3, 28.2↑-22, -23): Clasicul se poate alege din Aspect; pe test din ~22:25
+  (`bce4af42`), proba de fum bună. Unirile în „Decizii luate”.
+- **A treia rundă de recenzie pe aceeași regulă** la atelier (3.Cg-12 → -13 → -14: greutatea dublată, apoi un nivel mai jos)
+  și la chenar (10.8↑a-1 → a-2 → a-4 → a-5: intrări ciudate care dau `ok: true` cu o ieșire stricată). Ambelor linii li s-a
+  cerut o probă pe proprietate (atelierul: nicio piesă judecată cu mai mult decât apasă pe ea; chenarul: o gardă generală pe
+  ieșire, abaterea și banda, cu refuz), ca recenzia să nu mai găsească cazurile unul câte unul.
 - **La linii:** atelierul, 3.Cg-13 (reparația lui 3.Cg-12); tăierea, 10.8↑a-3 (a doua rundă de reparații ale chenarului,
   cu proba din sămânță pe căile ciudate), apoi laturile pe bisectoare; aranjamentele, mărunțișurile probelor lui -22 și -23.
   Exportul și linia 3D, fără felie.
