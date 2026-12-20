@@ -163,6 +163,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 20.12.2026, seara (după unirea 304)
+
+- **`main` = unirea 304** (10.4↑g-2), peste 303 (Clasicul cu bara de stare, `ccd8e9a3`, pe test). Unirile în „Decizii luate”.
+- **La linii:** aranjamentele, 28.2↑-22 (oferta Clasicului în Aspect, decizia owner-ului, cu șase mărunțișuri) și -23
+  (coordonatele cu virgulă); atelierul, 3.Cg-13 (reparația lui 3.Cg-12); tăierea, reparațiile lui 10.8↑a-1, apoi
+  laturile pe bisectoare. Exportul și linia 3D, fără felie.
+- **La owner:** nimic nou.
+
 ## Starea pe 20.12.2026, seara (după unirea 302)
 
 - **`main` = `852e5c9e`** (unirea 302, 28.9↑e-3), pe test, proba de fum bună. Unirea 302 în „Decizii luate”.
