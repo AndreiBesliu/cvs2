@@ -163,6 +163,17 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 21.12.2026, seara (după unirea 312)
+
+- **`main` = unirea 312** (24.1↑a–b, relieful ca STL / OBJ, a liniei exportului). Unirea în „Decizii luate”.
+- **La porți:** tăierea, 10.8↑b-2, 10.9↑a–b, 10.9↑c, 10.9↑c-2 (`be868475`, recenzate: c-2 doar mărunțișuri), unite pe
+  `unire-1221f`, peste 312, cu completul lor; 10.9↑c-3 (`baf31158`, mărunțișurile lui c-2) după.
+- **Apoi, pe linia tăierii:** felia catalogului controalelor (cele 222 de nume scrise ca expresie, clasate, cu refuzul în
+  script), aprobată ca felie separată, după guilloche.
+- **La linii:** atelierul și aranjamentele lucrează; exportul, fără felie după 24.1↑a–b.
+- **La owner:** ADR 0188 (guilloche, cinci întrebări) și ADR 0296 (relieful ca STL / OBJ, cinci întrebări), cu recomandarea
+  aplicată.
+
 ## Starea pe 21.12.2026, dimineața (după unirea 311)
 
 - **`main` = unirea 311** (28.2↑-28, doar probe și documente), peste 308–310, care sunt pe test (`df8b5846`, proba de fum
