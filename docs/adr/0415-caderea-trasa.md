@@ -100,3 +100,29 @@ Easy 3Draw 18.88.0, doar pachetul extensiei; aplicația, documentul și serverul
   celor căzute, ce stătea, rândul din atelier: 15 / 15 în motor, 2 / 2 în atelier, plus martorul, scăpat. La prima rulare
   au scăpat patru, care au dus la regula de acum (sarcinile nu mai sunt cauză, cauza vine din judecata obișnuită) și la trei
   probe noi. Zece ancore din listele vechi (3.Cg, 3.Cg-4, 3.Cg-9, 3.Cg-12, 3.Cg-13), mutate pe codul nou și prinse.
+
+## Implementarea (3.Cg-17, din recenzia lui 3.Cg-16)
+
+Recenzia independentă a lui 3.Cg-16 (50907026231) a găsit o scăpare a regulii de mai sus: `atinse` lua vecinele doar de la a
+doua judecată a grupului, cea cu sarcinile. Când sarcinile aduc centrul grupului înapoi pe sprijin, a doua judecată stă fără
+să se aplece (centrul e în locul de sprijin, deci `seAsaza` nu mai e chemat) și nu dă nicio vecină. Vecina de care grupul s-a
+sprijinit judecat singur se pierdea. Când vecina cade, grupul cade și el la judecata din nou (se judecă întâi singur, ADR
+0347), dar fără cauză: rândul spunea „Ar cădea de pe …”, nu „Ar cădea odată cu …”.
+
+- **Motorul:** `tine` primește ambele judecăți ale grupului, singur și cu sarcinile, pe piese și pe masă; vecinele lor se
+  unesc. Fără sarcini, cele două sunt aceeași judecată. Verdictele (cade, stă, felul, semnele) nu se schimbă: `atinse` hrănește
+  doar `odataCu`. Vecinele găsite doar de judecata cu sarcinile nu pot fi, practic, o cauză (o piesă trasă fără o cauză a ei a
+  căzut singură, deci n-o ținea judecata cu sarcinile); unirea rămâne, ca regula să nu depindă de asta.
+- **Probele, scrise întâi și văzute căzând:** în `trenulet.verificare.trasa.test.ts`, scena recenziei, pe piese (placa P pe
+  stâlpul S, aplecată singură pe consola lui N, adusă pe S de sarcina H) și pe masă (K aplecată pe consola lui N2, adusă pe
+  talpă de H2), cu valorile pe hârtie și cu martorii (fără H, P tot cade, judecată singură). În proba pe proprietate,
+  generatorul pune o sarcină și pe piesa aplecată, uneori grea, cu centrul lângă muchia tălpii: o aduce înapoi pe talpă.
+  Proprietatea 4 („trasă fără cauză”) a prins scăparea în 4 scene din 300 pe motorul de dinainte. Proprietatea nouă, 5
+  (nevoia): o piesă trasă fără o cauză a ei nu stă nici în scena doar cu ea și cu piesele care stau sub ea. E altă scenă decât
+  a geamănului, care face chiar pașii motorului (mărunțișul recenziei).
+- **Otrăvurile** (`test/otravuri/3.Cg-17.py`): doar judecata cu sarcinile, pe piese și pe masă; judecata singură pierdută,
+  pe piese și pe masă; nicio judecată singură în buclă; o piesă care doar a pierdut un sprijin marcată „trasă” (prinsă și de
+  nevoie): 6 / 6 prinse. Doar judecata singură (U04) scapă, practic echivalentă, cum spune primul punct; martorul, scăpat.
+  Varianta de pe piese (U01) o prinde doar proba pe hârtie: piesa aplecată din generator stă pe masă, deci proba pe
+  proprietate prinde varianta de pe masă (U02). Ancorele lui `3.Cg-12` (M01, M02) și `3.Cg-16` (T13–T15), mutate pe liniile
+  noi, rulate din nou: prinse toate.

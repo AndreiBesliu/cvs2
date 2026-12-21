@@ -1963,6 +1963,33 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-17, gata (21.12, în cloud): cu cine cade o piesă sprijinită de o vecină doar judecată singură (ADR 0415)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (21.12, ~22:14 UTC): recenzia lui 3.Cg-16 (50907026231, 1,00 $) a
+  găsit un lucru important, deci 3.Cg-16 n-a intrat încă în `main`; se unesc împreună, după recenzia lui 3.Cg-17. Când
+  sarcinile aduceau grupul înapoi pe sprijin, a doua judecată nu se mai apleca, deci `atinse` nu ținea vecina de care grupul
+  s-a sprijinit judecat singur. Grupul cădea după ea, dar fără cauză („Ar cădea de pe …”, nu „Ar cădea odată cu …”).
+- **Ce face:** `tine(g, [singur, ies], …)` unește vecinele ambelor judecăți, pe piese și pe masă. Verdictele nu se schimbă:
+  `atinse` hrănește doar `odataCu`.
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): scena recenziei, pe piese (S, P, N, H) și pe masă (K, N2, H2),
+  cu valorile pe hârtie și cu martorii; în proba pe proprietate, o sarcină pe piesa aplecată (grea, cu centrul lângă muchia
+  tălpii: o aduce înapoi pe talpă), care a prins scăparea în 4 scene din 300, și proprietatea 5, nevoia (o piesă trasă fără
+  o cauză a ei nu stă nici doar cu ce stă sub ea), pe altă scenă decât geamănul. Toate probele lui Easy 3Draw, 599 / 599.
+- **Otrăvurile:** `3.Cg-17.py`, 6 / 6 prinse; martorul și U04 (doar judecata singură, practic echivalentă) au scăpat.
+  Varianta de pe piese (U01) o prinde doar proba pe hârtie: piesa aplecată din generator stă pe masă. Ancorele lui `3.Cg-12` (M01, M02) și `3.Cg-16` (T13–T15), mutate pe liniile
+  noi și rulate din nou.
+- **Easy 3Draw 18.89.0.** Versiunea următoare a pachetului: 18.90.0; următorul ADR al liniei: 0416.
+
+### Reguli și capcane (3.Cg-17)
+
+- **Un grup are două judecăți, singur și cu sarcinile; ce se ține minte din ele se ține din amândouă.** Sarcinile pot aduce
+  centrul înapoi pe sprijin, deci a doua judecată poate să nu vadă nimic din ce a văzut prima.
+- **Un martor fără sarcină nu stă doar fiindcă stă cu ea:** o piesă se judecă întâi singură (ADR 0347), deci placa care
+  cade singură cade și cu sarcina deasupra sprijinului ei, iar sarcina cu ea. Primii martori scriși pentru scena recenziei
+  ziceau altfel; motorul avea dreptate.
+- **O sarcină din generator trebuie să poată muta centrul piesei:** îngustă și deasupra tălpii, nu-l aduce înapoi (brațul
+  îl trage cu câțiva mm spre stânga), deci generatorul n-a prins nimic până n-am pus-o lângă muchia tălpii, în consolă.
+
 ## 3.Cg-16, gata (21.12, în cloud): căderea trage după ea ce se ține de piesa care cade (ADR 0415)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (21.12, ~18:33 UTC), cu cuvântul owner-ului din aceeași dimineață

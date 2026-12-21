@@ -23391,3 +23391,20 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
   altă piesă; reparate în cod și în probe. Easy 3Draw 18.88.0; aplicația, neschimbată.
 
 **Completed:** 21.12, 21:47; porțile în CI.
+
+## 2026-12-22 — Felia 3.Cg-17: cu cine cade o piesă sprijinită de o vecină doar judecată singură (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, ~00:14), după recenzia lui 3.Cg-16 (50907026231): „Fă reparația ca 3.Cg-17
+(Easy 3Draw 18.89.0), peste 3.Cg-16, cu proba întâi: scena recenzentului, pe hârtie, plus generatorul care pune sarcini și pe
+piese aplecate. Adu întâi `main` […] Raportează-mi commit-ul cu porțile verzi; unesc 3.Cg-16 și 3.Cg-17 împreună, după recenzia
+lui -17.”
+**Started:** 22.12, 00:15.
+
+- **Scăparea:** `atinse` lua vecinele doar de la judecata cu sarcinile; când sarcinile aduc grupul înapoi pe sprijin, ea nu
+  se mai apleacă, iar vecina de care s-a sprijinit judecat singur se pierdea: după ce vecina cade, grupul cade fără cauză.
+- **Motorul:** `tine` unește vecinele ambelor judecăți, pe piese și pe masă; verdictele nu se schimbă.
+- Probele întâi, roșii pe motorul de dinainte: scena recenziei, pe piese și pe masă, pe hârtie; în proba pe proprietate, o
+  sarcină grea pe piesa aplecată (4 scene din 300 prinse) și proprietatea 5, nevoia. Otrăvurile `3.Cg-17`; ancorele vechi
+  mutate. Easy 3Draw 18.89.0; aplicația, neschimbată.
+
+**Completed:** 22.12, 00:40; porțile în CI.
