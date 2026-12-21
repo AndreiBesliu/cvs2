@@ -309,3 +309,23 @@ Formularul schiței, cu recomandarea prima la fiecare:
 6. **Mărimea:** a) fila Utilizare, bucată separată, cu plafonul ei de 25 kB; pornirea, ~0,8 kB în plus (§7).
 7. **Ordinea:** a) A.8–A.11 acum, apoi A.7, cu nota „toate astea vin cu mentiunea ca defapta vreau sa pot configura eu din
    admin cat mai multe setari” (§8).
+
+## Felia 10.9↑d (21.12.2026): expresiile, refuzate fără excepție
+
+Recenzia lui 10.9↑c a găsit că un atribut de nume scris ca expresie (`data-retea={k}`) scotea controlul din catalog fără să
+spună nimic: generatorul citește doar valorile scrise de mână. Acum `scripts/catalog-controale.ts` caută pe controalele
+editorului (aceeași judecată `peControl` ca a catalogului) fiecare atribut de nume scris ca expresie, cu expresia întreagă
+(peste șiruri și șabloane cu `${…}`), și iese cu eroare, cu fișierul și rândul, pentru oricare care nu e în
+`scripts/catalog-exceptii.ts`. Cheia unei excepții e fișierul, atributul și expresia cu spațiile strânse, nu rândul (care se
+mută); o excepție fără expresia ei în sursă e refuzată și ea, deci lista rămâne exactă. Proba e
+`test/unit/utilizare.catalog.test.ts`, din poarta rapidă.
+
+Motivele: `conditie` (o alegere între texte scrise: se poate scrie literal, pe fiecare ramură), `cod` (făcut din valorile
+codului: o listă, o cheie, o proprietate primită), `generat` (`useId`), `date` (din datele omului sau ale documentului: nu
+pleacă niciodată, §2), `referinta` (`aria-labelledby`). La 21.12: 135 de expresii, 157 de apariții, în 40 de fișiere (64
+`generat`, 61 `cod`, 7 `conditie`, 3 `date`, 3 `referinta`). Felia următoare scrie literal cele 7 `conditie` și caută, la
+`cod`, unde lista valorilor se poate declara lângă excepție, ca numele să intre în catalog.
+
+Limita știută: un atribut pus printr-o împrăștiere (`{...{ 'data-imprimanta': x }}`) nu e văzut nici de catalog, nici de
+judecata expresiilor.
+
