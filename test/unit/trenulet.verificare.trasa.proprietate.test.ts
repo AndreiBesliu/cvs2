@@ -1,7 +1,8 @@
 /**
  * Căderea trasă (ADR 0415; felia 3.Cg-16), pe scene din sămânță: turnuri de cutii fără prindere (un stâlp pe masă, uneori
  * cu o consolă, o placă pe el, una sau două sarcini pe placă), uneori cu plăcile întinse peste doi stâlpi, uneori cu o piesă
- * cu talpă îngustă și braț, aplecată peste un turn. Proba nu socotește ea fizica: judecă verdictele motorului față de
+ * cu talpă îngustă și braț, aplecată peste un turn, cu o sarcină pe ea (din 3.Cg-17: uneori grea, adusă pe talpă, deci
+ * stă fără să se mai aplece, deși singură se sprijinea de turn). Proba nu socotește ea fizica: judecă verdictele motorului față de
  * scena fără piesele căzute, judecată tot de motor, și față de contactele pe care le dă el (`staPe`), în ambele sensuri:
  *
  * 1. **Nicio piesă care stă nu stă doar pe piese care cad** (`staPe`): o piesă care nu e pe masă stă pe cel puțin o piesă
@@ -11,12 +12,16 @@
  * 3. **Geamănul:** scena fără piesele care cad singure (fără `trasa`), judecată de motor, din care se scot apoi, din nou și
  *    din nou, piesele rămase fără sprijin spre masă (plutesc acolo, deși în scena întreagă nu), dă exact piesele trase:
  *    cad acolo (sau rămân fără sprijin) cele cu `trasa`, cu același fel și cu aceeași cauză, și doar ele (o piesă care stă
- *    și fără ele nu e trasă).
+ *    și fără ele nu e trasă). Geamănul face pașii motorului, deci prinde verdictele copiate greșit, nu o fizică greșită: aceea
+ *    o judecă proprietatea 5, pe altă scenă.
  * 4. **Cauza:** o piesă trasă are o cauză a ei (greutatea de deasupra, a pieselor sprijinite, vecina care nu ține) sau
  *    piesele cu care cade (`odataCu`), fiecare căzută și lângă ea: pe care stă sau, pentru o vecină de care s-a sprijinit
  *    aplecată, cu cutiile la cel mult 10 mm (o aplecare de cel mult 15° coboară capătul unei piese de până la 30 mm cu mai
  *    puțin de 8 mm); niciuna care stă pe ea (o sarcină nu ține o piesă: piesa se judecă întâi singură, ADR 0347); una care
  *    nu e trasă nu are `odataCu`.
+ * 5. **Nevoia (din 3.Cg-17):** o piesă trasă fără o cauză a ei nu stă nici în scena doar cu ea și cu piesele care stau sub
+ *    ea (`staPe`, din nou și din nou, până la masă): fără vecinele și fără sarcinile ei (o sarcină nu ține o piesă, ADR 0347;
+ *    o vecină care stă scoasă doar o lasă cu mai puțin sprijin).
  *
  * Pazele cer ca scenele să ajungă la toate felurile: piese trase destule, unele trase de o piesă de care se sprijineau
  * (nu pe care stăteau), lanțuri (trase de una trasă) și piese care ating una care cade, dar stau.
@@ -85,6 +90,15 @@ function scena(samanta: number): Desen[] {
     const v = varfuri[Math.floor(r() * varfuri.length)]!, xt = z10(v.x1 + intre(0.5, 6)), wt = intre(1.5, 3);
     const zb = z10(v.z + intre(0, 1.5)), g = intre(3, 5), lb = intre(6, 14), y0 = r() < 0.3 ? intre(-3, 3) : 0;
     desene.push({ cutii: [[[xt, y0, 0], [z10(xt + wt), y0 + 10, z10(zb + g)]], [[z10(xt - lb), y0, zb], [xt, y0 + 10, z10(zb + g)]]] });
+    // din 3.Cg-17: o sarcină pe piesa aplecată, uneori grea și deasupra tălpii (o aduce înapoi pe talpă: stă fără să se
+    // mai aplece), alteori oriunde pe ea
+    if (r() < 0.6) {
+      // grea: centrul chiar în talpă, lângă muchia ei din dreapta, iese în consolă spre dreapta (îngustă și deasupra
+      // tălpii, n-ar ajunge: brațul trage centrul piesei cu câțiva mm spre stânga)
+      const greu = r() < 0.6, ws = greu ? intre(3, 6) : intre(2, 6), zs = z10(zb + g);
+      const xs = greu ? z10(xt + wt - intre(0.3, wt * 0.6) - ws / 2) : intre(z10(xt - lb - 1), z10(xt + wt - ws + 1));
+      desene.push({ cutii: [[[xs, y0, zs], [z10(xs + ws), y0 + 10, z10(zs + (greu ? intre(10, 20) : intre(3, 8)))]]] });
+    }
   }
   return desene;
 }
@@ -99,7 +113,7 @@ function cutieDesen(d: Desen): [P3, P3] {
 const langa = (A: Desen, B: Desen, d: number) => { const [a0, a1] = cutieDesen(A), [b0, b1] = cutieDesen(B); return [0, 1, 2].every((k) => a0[k]! <= b1[k]! + d && b0[k]! <= a1[k]! + d); };
 
 test('3.Cg-16, pe 300 de scene din sămânță: piesele care se țin de cele care cad cad și ele, doar ele, cu cauza spusă', () => {
-  const nr = { trase: 0, sprijin: 0, lant: 0, cuCauza: 0, ating: 0 };
+  const nr = { trase: 0, sprijin: 0, lant: 0, cuCauza: 0, ating: 0, nevoie: 0 };
   const rele: string[] = [];
   for (let s = 1; s <= 300; s++) {
     const desene = scena(s * 7919), piese = desene.map(dinDesen), V = Lm.verificaModel(piese).piese;
@@ -125,6 +139,14 @@ test('3.Cg-16, pe 300 de scene din sămânță: piesele care se țin de cele car
           if (!peEa) nr.sprijin++;
         }
       } else if (v.odataCu?.length) rau(`piesa ${i} are odataCu fără să fie trasă`);
+      // 5. nevoia: doar cu ea și cu ce stă sub ea, o piesă trasă fără o cauză a ei nu stă
+      if (v.trasa && !(v.greutate || v.sprijinita || v.vecinaCade)) {
+        const sub = new Set<number>(), stiva = [i];
+        while (stiva.length) for (const j of V[stiva.pop()!]!.staPe) if (sta(V[j]!) && !sub.has(j)) { sub.add(j); stiva.push(j); }
+        const D = Lm.verificaModel([piese[i]!, ...[...sub].map((j) => piese[j]!), ANCORA]).piese;
+        nr.nevoie++;
+        if (sta(D[0]!)) rau(`piesa ${i} e trasă, dar stă doar cu piesele de sub ea (${[...sub]})`);
+      }
     });
     // 2. închiderea: fără tot ce cade, ce stătea stă
     const ramase = V.map((_, i) => i).filter((i) => !cazut(V[i]!));
@@ -157,5 +179,6 @@ test('3.Cg-16, pe 300 de scene din sămânță: piesele care se țin de cele car
   assert.ok(nr.sprijin >= 5, `trase de o piesă de care se sprijineau: ${nr.sprijin}`);
   assert.ok(nr.lant >= 10, `trase de una trasă: ${nr.lant}`);
   assert.ok(nr.ating >= 20, `piese care ating una care cade și stau: ${nr.ating}`);
-  console.log(`trase ${nr.trase}, de sprijin ${nr.sprijin}, în lanț ${nr.lant}, cu o cauză a lor ${nr.cuCauza}, care ating una care cade și stau ${nr.ating}`);
+  assert.ok(nr.nevoie >= 60, `piese trase fără o cauză a lor, judecate doar cu ce stă sub ele: ${nr.nevoie}`);
+  console.log(`trase ${nr.trase}, de sprijin ${nr.sprijin}, în lanț ${nr.lant}, cu o cauză a lor ${nr.cuCauza}, care ating una care cade și stau ${nr.ating}, judecate doar cu ce stă sub ele ${nr.nevoie}`);
 });

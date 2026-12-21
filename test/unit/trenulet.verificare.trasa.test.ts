@@ -39,6 +39,19 @@
  *   z 25 … 27; 300 mm³ la x = 14,5): 510 mm³ la x = 10,79, în locul ei pe amândouă (4 … 22): stă. Fără N2, stă doar pe U4
  *   (10 … 22), tot cu centrul înăuntru: stă și acolo, până se răstoarnă U4 (fără consolă). Z cade odată cu amândouă, pe
  *   care stătea, deși la judecata fără N2 cade doar odată cu U4.
+ * - **Placa aplecată, adusă pe stâlp de o sarcină (3.Cg-17, din recenzia lui 3.Cg-16):** stâlpul S (x 0 … 10, z 0 … 20) și
+ *   placa P (x 0 … 24, z 20 … 22; 48 mm² la x = 12, în afara lui S): singură, P se apleacă spre dreapta peste muchia x = 10,
+ *   la z = 20 (ADR 0410). Vecina N: stâlpul x 26 … 28, z 0 … 18 (36 la x = 27) cu consola x 18 … 26, z 14 … 18 (32 la x = 22):
+ *   68 la x = 24,65, în afara stâlpului: se răstoarnă singură, spre stânga, cu consola în jos (colțul stâlpului urcă cel
+ *   mult la z = 18,1, sub P). Capătul lui P (14 mm de muchie) coboară cu 2 mm, pe consolă, la 14 · sin φ = 2, φ = 8,2°: P stă,
+ *   sprijinită de N; fără N cade. Sarcina H (x 2 … 8, z 22 … 30; 48 la x = 5, în locul ei pe P) aduce centrul comun la
+ *   x = 8,5, pe S: cu H, P stă pe S fără să se aplece, dar tot se judecă întâi singură (ADR 0347), deci cade odată cu N, iar
+ *   H odată cu P.
+ * - **Același lucru pe masă:** K, talpa x 30 … 36, z 0 … 20 (120 la x = 33) și brațul x 36 … 60, z 18 … 20 (48 la x = 48):
+ *   168 la x = 37,29, în afara tălpii; se apleacă spre dreapta peste x = 36 și se oprește pe consola lui N2 (stâlpul x 62 … 64,
+ *   z 0 … 16, cu consola x 54 … 62, z 12 … 16: 64 la x = 60,5, se răstoarnă singură): capătul brațului atinge consola la
+ *   18 cos φ − 24 sin φ = 16, φ = 4,7°. Sarcina H2 pe talpă (x 30 … 34, z 20 … 40; 80 la x = 32) aduce centrul comun la
+ *   x = 35,58, în talpă. K se răstoarnă odată cu N2, iar H2 cade odată cu K.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -134,4 +147,26 @@ test('3.Cg-16: placa sprijinită și pe o piesă care cade ar cădea doar dacă 
   assert.deepEqual(verifica([Q, brat(), bloc(-6, 25, 12, 27)]), [bine(), rastoarna(), trasa('cade', 1)]);
   // martorul: centrul plăcii (la −1) e pe stâlp: stă și fără U4
   assert.deepEqual(verifica([Q, brat(), bloc(-14, 25, 12, 27)]), [bine(), rastoarna(), bine()]);
+});
+
+test('3.Cg-17: piesa sprijinită de o vecină doar singură, adusă înapoi pe sprijin de o sarcină, cade odată cu vecina', () => {
+  // pe piese: placa P pe stâlpul S, aplecată pe consola lui N; sarcina H o aduce pe S
+  const S = bloc(0, 0, 10, 20), P = bloc(0, 20, 24, 22), H = bloc(2, 22, 8, 30);
+  const N = piesa('N', [[26, 0, 0], [28, 10, 18]], [[18, 0, 14], [26, 10, 18]]);
+  // martorii: N se răstoarnă singură; P singură cade și cu H (se judecă întâi singură, ADR 0347), iar H cu ea; lângă N, P
+  // cade odată cu N
+  assert.deepEqual(verifica([N]), [rastoarna()]);
+  assert.deepEqual(verifica([S, P]), [bine(), { ...bine(), cade: true }]);
+  assert.deepEqual(verifica([S, P, H]), [bine(), { ...bine(), cade: true }, trasa('cade', 1)]);
+  assert.deepEqual(verifica([S, P, N]), [bine(), trasa('cade', 2), rastoarna()]);
+  // cu H, P tot cade odată cu N, de care s-a sprijinit judecată singură; H cade odată cu P
+  assert.deepEqual(verifica([S, P, N, H]), [bine(), trasa('cade', 2), rastoarna(), trasa('cade', 1)]);
+  assert.deepEqual(verifica([H, N, P, S]), [trasa('cade', 2), rastoarna(), trasa('cade', 1), bine()]);
+  // pe masă: K aplecată pe consola lui N2; sarcina H2 o aduce pe talpă
+  const K = piesa('K', [[30, 0, 0], [36, 10, 20]], [[36, 0, 18], [60, 10, 20]]);
+  const N2 = piesa('N2', [[62, 0, 0], [64, 10, 16]], [[54, 0, 12], [62, 10, 16]]), H2 = bloc(30, 20, 34, 40);
+  assert.deepEqual(verifica([K]), [rastoarna()]);
+  assert.deepEqual(verifica([K, H2]), [rastoarna(), trasa('cade', 0)]);
+  assert.deepEqual(verifica([K, N2]), [trasa('rastoarna', 1), rastoarna()]);
+  assert.deepEqual(verifica([K, N2, H2]), [trasa('rastoarna', 1), rastoarna(), trasa('cade', 0)]);
 });

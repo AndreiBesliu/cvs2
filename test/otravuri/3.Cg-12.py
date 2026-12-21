@@ -19,9 +19,10 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 JM = '      judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
 # din 3.Cg-13, cele două chemări diferă: bucata de pe piese nu dă nimic suporturilor ei
 DA = '      daVecinelor(g, masaGrup(membri, lui).V, ies);\n'
-# din 3.Cg-16 (ADR 0415), între judecată și partea dată vecinelor stă ce se ține minte pentru „odată cu”
-TM = '      tine(g, ies, peJ);\n'
-TC = '      tine(g, ies);\n'
+# din 3.Cg-16 (ADR 0415), între judecată și partea dată vecinelor stă ce se ține minte pentru „odată cu” (din 3.Cg-17, din
+# ambele judecăți)
+TM = '      tine(g, [singur, ies], peJ);\n'
+TC = '      tine(g, [singur, ies]);\n'
 # din 3.Cg-15, M02 pe chemarea de pe piese (fără al patrulea argument), iar M03, M04, M06 și M07 pe partea propusă
 JC = '      judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
 LAT = 'propuse.push({ de: g, la: l.g, v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] })'

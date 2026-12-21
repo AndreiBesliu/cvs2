@@ -45,9 +45,9 @@ o('T10', LG, STAPE, STAPE + '        out.forEach((p, j) => { if (radacina(j) !==
 o('T11', LG, FILTRU, FILTRU.replace(' && (scos.has(j) || noi.has(j))', ''), 'trasa', 'și piesele care stau îi sunt cauză')
 o('T12', LG, FILTRU, FILTRU.replace('(scos.has(j) || noi.has(j))', 'scos.has(j)'), 'trasa', 'nu cade odată cu cele căzute abia la judecata din nou')
 # --- cele de care se ținea
-o('T13', LG, '      tine(g, ies);\n', '', 'trasa', 'pe piese: vecinele de care s-a sprijinit nu sunt ținute minte')
-o('T14', LG, '      tine(g, ies, peJ);\n', '      tine(g, ies);\n', 'trasa', 'pe masă: piesele cu care stă nu sunt ținute minte')
-o('T15', LG, '      for (const j of ies.vec?.keys() ?? []) a.add(j);\n', '', 'trasa', 'vecinele de care s-a aplecat nu sunt ținute minte')
+o('T13', LG, '      tine(g, [singur, ies]);\n', '', 'trasa', 'pe piese: vecinele de care s-a sprijinit nu sunt ținute minte')
+o('T14', LG, '      tine(g, [singur, ies], peJ);\n', '      tine(g, [singur, ies]);\n', 'trasa', 'pe masă: piesele cu care stă nu sunt ținute minte')
+o('T15', LG, '      for (const ies of judecati) for (const j of ies.vec?.keys() ?? []) a.add(j);\n', '', 'trasa', 'vecinele de care s-a aplecat nu sunt ținute minte')
 # --- atelierul (rândul „odată cu”)
 o('A01', AT, '      const trasa = st.trasa ? " data-trasa" : "", odata = st.trasa && !st.greutate && !st.sprijinita && !st.vecinaCade && st.odataCu.length > 0;\n',
   '      const trasa = st.trasa ? " data-trasa" : "", odata = false;\n', 'e2e', 'rândul nu spune cu care cade')

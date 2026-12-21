@@ -4974,11 +4974,13 @@ var Lego = (function (glob: typeof globalThis) {
     // departe, deci nici greutatea bucatilor de deasupra lui: prin el, f nu creste
     const imparte = new Map<number, Map<number, number>>();
     // din 3.Cg-16 (ADR 0415): piesele de care se tine fiecare grup care sta, in afara celor pe care sta (`staPe`): vecinele
-    // de care s-a sprijinit, aplecat, si piesele cu care sta pe masa; din ele se spune cu cine cade, cand cade dupa ele
+    // de care s-a sprijinit, aplecat, si piesele cu care sta pe masa; din ele se spune cu cine cade, cand cade dupa ele. Din
+    // 3.Cg-17, vecinele ambelor judecati, singur si cu sarcinile: cand sarcinile il aduc inapoi pe sprijin, grupul nu se mai
+    // apleaca, dar tot se judeca intai singur, deci tot cade dupa vecina de care s-a sprijinit singur
     const atinse = new Map<number, Set<number>>();
-    const tine = (g: number, ies: Sprijin, alte: readonly number[] = []) => {
+    const tine = (g: number, judecati: readonly Sprijin[], alte: readonly number[] = []) => {
       const a = new Set<number>(alte);
-      for (const j of ies.vec?.keys() ?? []) a.add(j);
+      for (const ies of judecati) for (const j of ies.vec?.keys() ?? []) a.add(j);
       if (a.size) atinse.set(g, a);
     };
     const vecineDe = (g: number, membri: readonly number[]): number[] => {
@@ -5002,10 +5004,11 @@ var Lego = (function (glob: typeof globalThis) {
         || seAsaza(membri, nivel, puncte, s, vec ??= vecineDe(g, membri), false, cotePuncte, ies);
       let ies: Sprijin = {};
       if (!sta(c, [], ies)) { for (const i of membri) out[i]!.cade = true; continue; }
+      const singur = ies;
       if (lui.length) jurnal?.({ g, sus: [...lui], lat: [] });
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
-      tine(g, ies);
+      tine(g, [singur, ies]);
       daVecinelor(g, masaGrup(membri, lui).V, ies);
       // sta: isi da greutatea, cu ce poarta, grupurilor pe care sta (unul deja judecat, la un cerc, nu-si mai citeste sarcinile)
       const { V, C } = masaGrup(membri, lui), locuri: { g: number; p: [number, number] }[] = [];
@@ -5060,10 +5063,11 @@ var Lego = (function (glob: typeof globalThis) {
         || inafaraInvelitoare([...puncte, ...pe()], c[0]!, c[1]!) <= PE_MASA || seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe, ies);
       let ies: Sprijin = {};
       if (!sta(c0, [], ies)) { for (const i of membri) out[i]!.rastoarna = true; continue; }
+      const singur = ies;
       if (lui.length) jurnal?.({ g, sus: [...lui], lat: [] });
       if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true; out[i]!.greutate = true; } continue; }
       judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });
-      tine(g, ies, peJ);
+      tine(g, [singur, ies], peJ);
       daVecinelor(g, masaGrup(membri, lui).V, ies);
     }
     // din 3.Cg-15: partea din greutatea fiecarui grup care ajunge in fiecare grup de sub el, pe lantul de suporturi (produsul
