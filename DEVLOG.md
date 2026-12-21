@@ -23382,3 +23382,25 @@ cu recomandarea) sau din rândurile pragului care țin de export, felia pe care 
   înăuntru), prinsă; proba veche o lăsa să treacă.
 
 **Completed:** 21.12, 20:14; porțile în CI.
+
+## 2026-12-21 — Felia 3.Cg-16: căderea trage după ea ce se ține de piesa care cade (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, ~20:33), cu cuvântul owner-ului din aceeași dimineață („ok, continua cu
+recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o recomanzi tu […] un ADR scurt din intervalul tău
+(0410–0419) dacă e o direcție nouă […] proba întâi și o probă pe proprietate de la început […] Spune-mi în raport ce ai ales
+și de ce.”
+**Started:** 21.12, 20:40.
+
+- **Aleasă:** căderea care trage după ea piesele care se țin de piesa care cade (ADR 0415, propus, cu recomandarea aplicată):
+  singura dintre cele deschise care mai lăsa verificarea să spună „stă” despre o piesă care cade, în modele obișnuite, și o
+  singură regulă.
+- **Motorul:** după judecata obișnuită, ce cade se scoate, iar restul se judecă din nou, cu aceeași masă, până nu mai cade
+  nimic; piesele rămase fără sprijin spre masă se scot și ele. `trasa` și `odataCu` (piesele căzute de care se ținea la
+  judecata obișnuită; o sarcină nu e cauză). Atelierul: „Ar cădea odată cu …”, „Se răstoarnă odată cu …”, engleza.
+- Probele întâi, roșii pe motorul de dinainte: șapte probe pe hârtie și proba pe proprietate (300 de scene: 476 de piese
+  trase). 16 așteptări vechi schimbate, toate piese care stăteau pe o piesă care cade sau se sprijineau de ea. Otrăvurile au
+  găsit patru locuri neprinse: regula sarcinilor (nu putea fi o cauză: un grup se judecă întâi singur), cauza luată doar de
+  la judecata din nou (pierdea piesele scoase înainte), sprijinul pe piese al unei piese de pe masă, un cub căzut abia după
+  altă piesă; reparate în cod și în probe. Easy 3Draw 18.88.0; aplicația, neschimbată.
+
+**Completed:** 21.12, 21:47; porțile în CI.

@@ -23,7 +23,7 @@ o('M04', LG, '        for (let k = 0; k < sp.length; k += 3) { const p = roteste
 o('M05', LG, "(cotePiese[k / 2] ?? nivel) - nivel);", "0);", 'ridicate', 'cota contactelor, mereu cea a aplecării')
 o('M06', LG, '        cote.set(cheie, Math.max(cote.get(cheie) ?? -Infinity, f[6]!));', '        cote.set(cheie, 0);', 'ridicate', 'cota contactului nu vine din fața de jos a piesei de deasupra')
 o('M07', LG, '        if (cote) cote.push(sp[k + 2]! + tz!);', '        if (cote) cote.push(sp[k + 2]!);', 'ridicate', 'cota contactului ținută minte fără locul piesei de deasupra')
-o('M08', LG, '            if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese, cotePe);', '            if (stePeJ(i, j)) sprijinPeJ(i, j, pePiese);', 'ridicate', 'pe masă: cotele sprijinului pe piese nu ajung la aplecare')
+o('M08', LG, '            if (stePeJ(i, j)) { sprijinPeJ(i, j, pePiese, cotePe); peJ.push(j); }', '            if (stePeJ(i, j)) { sprijinPeJ(i, j, pePiese); peJ.push(j); }', 'ridicate', 'pe masă: cotele sprijinului pe piese nu ajung la aplecare')
 o('M09', LG, '|| seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, cotePe, ies);', '|| seAsaza(membri, nivel, pe(), s, vecineDe(g, membri), true, [], ies);', 'ridicate', 'pe masă: aplecarea fără cotele sprijinului pe piese')
 # --- întoarcerea unui contact ridicat pe piesa care îl ținea
 o('M10', LG, '        if (h0.length) {\n          const Pa', '        if (false) {\n          const Pa', 'ridicate', 'un contact ridicat nu se mai întoarce pe piesă (doar iese din loc)')

@@ -89,7 +89,7 @@ test('placa pe cărămidă e prinsă; cu o placă mai sus, plutește; cu o plac�
   // fără nicio piesă aleasă, nu e nimic de spus despre una
   await expect(page.locator('#at-m-stare')).toHaveCount(0);
   // pagina spune ce face verificarea
-  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă, iar aplecată cu cel mult 15° nu se sprijină pe o piesă vecină), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc, pe masă sau pe o piesă vecină) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. Și o piesă sprijinită de o vecină apasă pe ea, cu o parte din greutatea ei; dacă vecina nu ține, cade și piesa sprijinită. E un avertisment: piesa rămâne unde ai pus-o.');
+  await expect(page.locator('#at-editor')).toContainText('Modelul verifică piesele: îți spune care plutește (nu stă pe masă sau pe altă piesă și nu e prinsă de nimic), care stă pe alta fără prindere, care ar cădea de pe ea (centrul ei de greutate iese din locul pe care stă, iar aplecată cu cel mult 15° nu se sprijină pe o piesă vecină), care se răstoarnă de pe masă (centrul ei de greutate iese din locul pe care stă pe masă, iar aplecată cu cel mult 15° nu se sprijină pe alt loc, pe masă sau pe o piesă vecină) și care intră în alta. Piesele de deasupra apasă: una care ar sta singură poate cădea sau se poate răsturna sub greutatea lor. Și o piesă sprijinită de o vecină apasă pe ea, cu o parte din greutatea ei; dacă vecina nu ține, cade și piesa sprijinită. Iar o piesă care stă pe una care cade, sau se sprijină de ea, cade odată cu ea. E un avertisment: piesa rămâne unde ai pus-o.');
   await alege(page, 1);
   await expect(stare(page)).toHaveText([`Prinsă de ${CARAMIDA}.`]);
   expect(await feluri(page)).toEqual(['prinsa']);
@@ -399,14 +399,17 @@ test('greutatea de deasupra (ADR 0348, 3.Cg-5): o cărămidă care stă singură
   // lui b, deci stă pe b; cu c, centrul comun al lui b și c (la 34,1) trece de știfturile lui a: b ar cădea sub greutatea lui c
   await deschide(page, { model: [caramida('a', 0, 0, 0), libera('b', 12, 4, 11.5), libera('c', 24, 4, 23)] });
   await modelul(page);
-  expect(await semne(page)).toEqual(['', 'cade', 'stape']);
-  await expect(rezumat(page)).toHaveText(/^Verificare: o piesă ar cădea\./);
+  expect(await semne(page)).toEqual(['', 'cade', 'cade']);
+  await expect(rezumat(page)).toHaveText(/^Verificare: 2 piese ar cădea\./);
   await alege(page, 1);
   await expect(stare(page)).toHaveText([`Ar cădea de pe ${CARAMIDA}, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stă.`]);
   await expect(stare(page)).toHaveAttribute('data-greutate', '');
-  // c rămâne „stă pe”: o sarcină nu primește avertismentul piesei de dedesubt
+  await expect(stare(page)).not.toHaveAttribute('data-trasa');
+  // c stă pe b, deci cade odată cu ea (ADR 0415, 3.Cg-16; până atunci rămânea „stă pe”), iar rândul ei spune cu care
   await alege(page, 2);
-  await expect(stare(page)).toHaveText([`Stă pe ${CARAMIDA}, fără prindere.`]);
+  await expect(stare(page)).toHaveText([`Ar cădea odată cu ${CARAMIDA}.`]);
+  await expect(stare(page)).toHaveAttribute('data-trasa', '');
+  await expect(stare(page)).not.toHaveAttribute('data-greutate');
   // c dusă cu două știfturi spre a (de la 8,1, centrul la 24,1): centrul comun, la 26,1, e deasupra știfturilor lui a; stau
   await muta(page, 'x-');
   await muta(page, 'x-');
@@ -427,7 +430,8 @@ test('greutatea de deasupra: două cărămizi prinse stau pe masă singure, dar 
   // răstoarnă sub greutatea lui c
   await deschide(page, { model: [caramida('a', 0, 0, 0), caramida('b', 3, 0, 3), libera('c', 36, 4, 21.1)] });
   await modelul(page);
-  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', 'stape']);
+  // c, pe b, cade odată cu a și b (ADR 0415, 3.Cg-16)
+  expect(await semne(page)).toEqual(['rastoarna', 'rastoarna', 'cade']);
   await alege(page, 0);
   await expect(stare(page).first()).toHaveText('Se răstoarnă, cu piesele de care e prinsă, sub greutatea pieselor de deasupra: centrul de greutate, cu ele, iese din locul pe care stau pe masă.');
   await expect(stare(page).first()).toHaveAttribute('data-greutate', '');
