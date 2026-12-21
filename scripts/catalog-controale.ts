@@ -105,8 +105,10 @@ export function valoriLiterale(expresie: string): string[] | null {
   const e = expresie.trim();
   const m = RE_SIR.exec(e);
   if (m) return [m[1] ?? m[2] ?? ''];
-  const q = laNivelulDeSus(e, '?');
-  if (q < 0 || e[q + 1] === '?' || e[q + 1] === '.') return null;
+  // „?” al condiției: nu „?.” și nici „??”.
+  let q = laNivelulDeSus(e, '?');
+  while (q >= 0 && (e[q + 1] === '?' || e[q + 1] === '.' || e[q - 1] === '?')) q = laNivelulDeSus(e, '?', q + (e[q + 1] === '?' ? 2 : 1));
+  if (q < 0) return null;
   // „:” pereche: sare peste „?” … „:” din ramura întâi.
   let adanc = 0;
   for (let j = q + 1; j < e.length; j++) {

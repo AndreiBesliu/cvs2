@@ -109,6 +109,9 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   assert.equal(valoriLiterale("x ? id : 'b'"), null);
   assert.equal(valoriLiterale('x ?? y'), null);
   assert.equal(valoriLiterale('x?.y'), null);
+  assert.deepEqual(valoriLiterale("x?.y ? 'a' : 'b'"), ['a', 'b']);
+  assert.deepEqual(valoriLiterale("(x ?? y) === 2 ? 'a' : 'b'"), ['a', 'b']);
+  assert.deepEqual(valoriLiterale("x ?? y ? 'a' : 'b'"), ['a', 'b']);
   const text = [
     "const FELURI = ['unu', 'doi'] as const;",
     "const camp = (k: 'x' | 'y', nume: string) => <input data-camp={`c-${k}`} />;",
