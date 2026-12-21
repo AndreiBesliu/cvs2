@@ -3214,6 +3214,27 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, noaptea (unirile 315–318 din cloud): **mărunțișurile exportului de relief (24.1↑c), pasul decupării
+  guilloche-ului și catalogul controalelor fără expresii (10.9↑c-3, 10.9↑d), straturile Clasicului cu deselectarea
+  (28.2↑-14, 28.2↑-30) și legenda semnului feliilor aduse (3.Bk-2), unite în `main`** (`unire-1221h`, completul
+  50911955129, verde la a doua încercare: prima a căzut doar la `npm install -g firebase-tools@15.18.0`, cu un 404 pentru
+  `ip-address` 10.7.8, publicată cu 18 secunde înainte). **315** exportul (`05a0e586`): comentariul marginilor dalelor,
+  calea scriitorilor din ADR 0296, proba marginii libere; recenzia 50898766434, un mărunțiș (numele unei probe). **316**
+  tăierea (`1189fe8f`): 10.9↑c-3, pasul decupării pe cubică din viteza maximă a curbei; 10.9↑d, `scripts/catalog-controale.ts`
+  refuză orice atribut de nume scris ca expresie în afara `scripts/catalog-exceptii.ts` (135 de excepții, fiecare cu
+  motivul); recenziile 50907040079 (nimic) și 50907055553 (două mărunțișuri, pentru partea a doua a catalogului). **317**
+  aranjamentele (`62e42dc7`): 28.2↑-14, ochiul și lacătul straturilor în Clasic; 28.2↑-30, o formă aleasă care ajunge pe un
+  strat ascuns sau blocat iese din selecție, oricum ar ajunge acolo; recenziile 50891359178 (un lucru important, făcut în
+  -30) și 50907069637 (trei mărunțișuri). La unire, catalogul nou a refuzat `id={`fila-stanga-${f}`}` din -14: excepția,
+  cu motivul `cod`, pusă de sesiunea principală (`d780a985`); linia o scoate scriind id-ul literal. **318** 3.Bk-2 (sesiunea
+  principală): `PRAG_ADUSE`, comun cu `semnAduse` și dat legendei ca {prag}. **3.Cg-16** (atelierul, căderea care trage
+  după ea piesele care se țin de cea care cade, ADR 0415) **nu a intrat:** recenzia 50907026231 a găsit un lucru important
+  (vecina de care piesa s-a aplecat se pierde din „odată cu” când sarcinile o aduc înapoi pe sprijin); se întoarce ca
+  3.Cg-17. **Tot atunci, auditul cerut de owner** („continua, vreau sa pornesti aun audit care sa descopere buguri sau
+  lucruri care se pot imbunatati, si care nu sunt deja in roadmap sau in plan”): 17 agenți, 34 de minute, ~12 M tokeni; 51
+  de constatări confirmate (~45 unice), 10 care pot mișca mașina greșit, 12 felii propuse, în `docs/linii/audit-21-12.md`
+  (`ffeaf49d`). **La owner:** ce felii din audit pornesc (recomandat: 1, turația scrisă cu punct; 2, gărzile senderului;
+  3, palparea în inch și Web Serial); ADR 0415 (atelierul), 0188 și 0296, cu recomandarea aplicată.
 - 21.12.2026, seara (unirile 313–314 din cloud): **guilloche-ul în „Copiază în rețea” (10.9↑a–c și reparațiile lui, ADR 0188
   propus), mărunțișurile chenarului (10.8↑b-2) și semnul feliilor aduse în cronologia roadmap-ului (3.Bk), unite în `main`**
   (`unire-1221f`, completul 50892495619, verde). **313** tăierea (`be868475`, la „ok, continua cu recomandarile liniilor”):
