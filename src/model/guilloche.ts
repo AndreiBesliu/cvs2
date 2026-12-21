@@ -137,13 +137,15 @@ export function rozeta(forme: readonly Contur[], o: Rozeta): RezultatRozeta {
 }
 
 /**
- * O margine de sus a lungimii segmentului (10.9↑c-2, recenzia lui 10.9↑a–b): linia, coarda; arcul, lungimea lui adevărată;
- * cubica, lungimea poligonului de control (curba stă în învelitoarea lui, deci nu e mai lungă). Coarda nu ajunge: o cubică
- * închisă în buclă are coarda 0.
+ * O margine de sus a vitezei pe segment, |P′(t)| pentru t ∈ [0, 1] (10.9↑c-2 și 10.9↑c-3, recenziile lui 10.9↑a–c): cu n
+ * puncte la pași egali în t, pasul pe curbă e cel mult viteza / n. Linia: coarda (viteza e constantă). Arcul, parcurs uniform
+ * în unghi: lungimea lui adevărată. Cubica: 3 · cea mai lungă latură a poligonului de control (P′ e o curbă Bézier de grad 2
+ * cu punctele de control 3·(c1 − a), 3·(c2 − c1), 3·(b − c2), deci stă în învelitoarea lor). Coarda singură nu ajunge: o
+ * cubică închisă în buclă are coarda 0, iar una aproape dreaptă poate merge la mijloc de 1,5 ori mai repede decât media.
  */
-function margineLungime(g: { readonly a: Punct; readonly b: Punct; readonly s: Contur['varfuri'][number]['s'] }): number {
+function vitezaMaxima(g: { readonly a: Punct; readonly b: Punct; readonly s: Contur['varfuri'][number]['s'] }): number {
   const d = (p: Punct, q: Punct): number => Math.hypot(q.x - p.x, q.y - p.y);
-  if (g.s.tip === 'C') return d(g.a, g.s.c1) + d(g.s.c1, g.s.c2) + d(g.s.c2, g.b);
+  if (g.s.tip === 'C') return 3 * Math.max(d(g.a, g.s.c1), d(g.s.c1, g.s.c2), d(g.s.c2, g.b));
   const c = d(g.a, g.b);
   if (g.s.tip === 'L' || g.s.bulge === 0) return c;
   // Arcul: unghiul la centru θ = 4·atan|bulge|, raza c / (2·sin(θ/2)), lungimea raza · θ.
@@ -151,13 +153,13 @@ function margineLungime(g: { readonly a: Punct; readonly b: Punct; readonly s: C
   return (c / (2 * Math.sin(th / 2))) * th;
 }
 
-/** Cel mai mare pas (mm, pe lungimea segmentului) între două puncte în care se judecă partea (înăuntru / în afară) a regiunii. */
+/** Cel mai mare pas (mm, pe curbă) între două puncte în care se judecă partea (înăuntru / în afară) a regiunii. */
 const PAS_DECUPARE = 0.05;
 
 /**
  * Decuparea la o regiune (10.9↑b, ADR 0188 §4): din fiecare formă rămân doar bucățile dinăuntrul regiunii (par-impar, ca
  * tăierea), ca forme deschise; o formă toată înăuntru rămâne întreagă, una toată afară pleacă. Locurile de tăiere se găsesc pe
- * fiecare segment ca schimbări ale părții între puncte dese (cel mult `PAS_DECUPARE` pe coardă), apoi prin înjumătățire până
+ * fiecare segment ca schimbări ale părții între puncte dese (cel mult `PAS_DECUPARE` pe curbă, după `vitezaMaxima`), apoi prin înjumătățire până
  * la 1e-12 din parametru; segmentul se taie acolo exact (`adaugaNod`: linia, arcul, cubica). O trecere dublă mai scurtă
  * decât pasul (o atingere) nu se vede: rămâne bucata de dinainte de ea.
  */
@@ -174,7 +176,7 @@ function decupeazaForma(f: Contur, regiune: readonly Contur[]): Contur[] {
   const locuri: number[][] = [];
   for (let i = 0; i < m; i++) {
     const g = segment(f, i);
-    const n = Math.min(4000, Math.max(8, Math.ceil(margineLungime(g) / PAS_DECUPARE)));
+    const n = Math.min(4000, Math.max(8, Math.ceil(vitezaMaxima(g) / PAS_DECUPARE)));
     const ts: number[] = [];
     let t0 = 0, in0 = inRegiune(punctPe(g, 0), regiune);
     for (let k = 1; k <= n; k++) {

@@ -2533,6 +2533,10 @@
       "ro": "3.Cl-4 (brăduțul LEGO, ADR 0285)",
       "en": "3.Cl-4 (the LEGO Christmas tree, ADR 0285)"
     },
+    "46193400cadba227": {
+      "ro": "**Guilloche: mărunțișurile recenziei lui 10.9↑c-2** (50882203056, prin sesiunea principală). La cubică, pasul de judecată al decupării vine din viteza maximă (3 · cea mai lungă latură a poligonului de control), nu din lungimea poligonului: pe o cubică aproape dreaptă, pasul trecea de 0,05 mm la mijloc; comentariile și ADR §4 spun „pe curbă”; comentariul probei din sămânță la zi. Proba întâi, roșie pe codul de dinainte; otrăvurile 10.9c-3 1 / 1.",
+      "en": "**Guilloche: the small items from the review of 10.9↑c-2** (50882203056, through the main session). For a cubic, the clipping's sampling step comes from the maximum speed (3 · the longest side of the control polygon), not from the polygon's length: on a nearly straight cubic, the step went over 0.05 mm in the middle; the comments and ADR §4 say “on the curve”; the seeded test's comment brought up to date. Test first, red on the code before; poisons 10.9c-3 1 / 1."
+    },
     "4632c34a913c108b": {
       "ro": "Textura în document și în lucrare",
       "en": "Texture in the document and in the job"
@@ -3488,6 +3492,10 @@
     "5f8926acc8567c79": {
       "ro": "Pereții drepți în secțiune",
       "en": "Straight walls in the section"
+    },
+    "5fb90f9b90b21dec": {
+      "ro": "Guilloche: mărunțișurile recenziei lui 10.9↑c-2",
+      "en": "Guilloche: the small items from the review of 10.9↑c-2"
     },
     "5fd7dd989b9b86db": {
       "ro": "Rampa (ADR 0029, documentul v6): bucla tăiată continuu, intrarea rotită, compusă cu urechile (portată, `docs/PORTARE.md` §3.2)",
