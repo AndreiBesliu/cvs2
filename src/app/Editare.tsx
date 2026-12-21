@@ -15,7 +15,9 @@ import type { Document, FormaDoc, Ghidaj, Nod } from '../model/document.ts';
 import { unesteCuFreza } from '../model/unireFreza.ts';
 import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
-import type { ProgramOcolit } from '../ui/actiuniExportTipuri.ts';
+import type { ProgramOcolit, RezumatJob } from '../ui/actiuniExportTipuri.ts';
+import type { StareTraseu } from '../ui/actiuniExportCalcul.ts';
+import type { Program } from '../ir/ir.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
   citesteChenar, citesteGuilloche, FORMULAR_RETEA, type FormularRetea, type MotivFormularChenar, type MotivFormularGuilloche, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
@@ -25,6 +27,7 @@ import {
 import { instantaLa as alegereLa } from '../model/alegere.ts';
 import { straturiEcran } from '../ui/straturiEcran.ts';
 import { straturiFoii, type IdStrat } from './straturiRol.ts';
+import { stareFilaTrasee } from './traseeFila.ts';
 import { doarFoaia, numeFoaie } from '../model/foi.ts';
 import { blocText } from '../model/blocText.ts';
 import { reliefPentruText } from '../model/stratForma.ts';
@@ -461,6 +464,8 @@ export type ProprietatiEditare = {
     readonly elemente: () => readonly ElementPaleta[]; readonly executa: (id: string) => unknown;
     /** Zoomul ca listă din bara de stare (felia 28.2↑-4): scara de acum și cererea unui zoom relativ, în jurul mijlocului. */
     readonly scara: Semnal<number | null>; readonly zoomLa: (factor: number) => void;
+    /** Traseul și timpul lui, pentru fila Trasee a Clasicului (felia 28.2↑-29), ca în cipul din bara de jos. */
+    readonly traseu?: StareTraseu | null; readonly timp?: { readonly program: Program; readonly r: RezumatJob } | null;
   };
 };
 
@@ -1948,7 +1953,9 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <FileStanga tinta={locFile} straturi={straturiFoaie.map((s) => ({ id: s.id, n: s.instante.length }))}
             ascunse={straturiAscunse} blocate={straturiBlocate}
-            onAscunde={(id) => { comutaStrat(id, 'ascunse'); }} onBlocheaza={(id) => { comutaStrat(id, 'blocate'); }} />
+            onAscunde={(id) => { comutaStrat(id, 'ascunse'); }} onBlocheaza={(id) => { comutaStrat(id, 'blocate'); }}
+            doc={doc} indexFoaie={indexFoaie} traseu={stareFilaTrasee(p.meniuri?.traseu, p.meniuri?.timp, doc.rev)} onActiune={(id) => { p.meniuri?.executa(id); }}
+            onAlege={(i) => { ruleaza('selectie.din-lista', { alese: () => [i] }); }} />
         </Suspense>
       ) : null}
       {locStare && p.meniuri ? (

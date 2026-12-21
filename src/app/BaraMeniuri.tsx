@@ -11,6 +11,10 @@ import { useLimba } from '../ui/useLimba.ts';
 import { tastaActiunii } from '../ui/scurtaturi.ts';
 import { MENIURI_CLASIC } from '../ui/aranjamentClasic.ts';
 import type { IdStrat } from './straturiRol.ts';
+import type { Document } from '../model/document.ts';
+import { durata } from '../ui/durata.ts';
+import '../i18n/traseu.ts';
+import { randuriTrasee, type TraseuFila } from './traseeFila.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
 
@@ -455,18 +459,27 @@ export function FileStanga(p: {
   readonly blocate: ReadonlySet<IdStrat>;
   readonly onAscunde: (id: IdStrat) => void;
   readonly onBlocheaza: (id: IdStrat) => void;
+  /** Fila Trasee (felia 28.2↑-29): documentul și foaia activă, pentru numele rândurilor. */
+  readonly doc: Document;
+  readonly indexFoaie: number;
+  readonly traseu: TraseuFila;
+  /** O acțiune a registrului (Arată traseul, Animează), din butoanele filei Trasee. */
+  readonly onActiune: (id: string) => void;
+  /** Clicul pe un rând al filei Trasee alege instanța lui. */
+  readonly onAlege: (instanta: string) => void;
 }): ReactNode {
-  useLimba();
-  const [fila, setFila] = useState<'proiect' | 'vectori'>('proiect');
+  const lb = useLimba();
+  const [fila, setFila] = useState<'proiect' | 'vectori' | 'trasee'>('proiect');
+  const traseu = p.traseu;
   useEffect(() => {
     p.tinta.dataset['fila'] = fila;
     return () => { delete p.tinta.dataset['fila']; };
   }, [p.tinta, fila]);
-  const file = ['proiect', 'vectori'] as const;
+  const file = ['proiect', 'vectori', 'trasee'] as const;
   const tasta = (e: TastaReact<HTMLButtonElement>): void => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
-    const urm = fila === 'proiect' ? 'vectori' : 'proiect';
+    const urm = file[(file.indexOf(fila) + (e.key === 'ArrowRight' ? 1 : file.length - 1)) % file.length] ?? 'proiect';
     setFila(urm);
     e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-fila-stanga="${urm}"]`)?.focus();
   };
@@ -474,15 +487,15 @@ export function FileStanga(p: {
     <>
       <div className="file-stanga" role="tablist" aria-label={t('clasic.file')}>
         {file.map((f) => (
-          <button key={f} type="button" role="tab" id={`fila-stanga-${f}`} data-fila-stanga={f} aria-selected={fila === f}
-            aria-controls={f === 'vectori' ? 'panou-vectori' : undefined} tabIndex={fila === f ? 0 : -1}
+          <button key={f} type="button" role="tab" data-fila-stanga={f} aria-selected={fila === f}
+            aria-controls={f === 'proiect' ? undefined : `panou-${f}`} tabIndex={fila === f ? 0 : -1}
             onClick={() => { setFila(f); }} onKeyDown={tasta}>
             {t(`clasic.fila.${f}`)}
           </button>
         ))}
       </div>
       {fila === 'vectori' ? (
-        <section className="straturi-ecran" id="panou-vectori" role="tabpanel" aria-labelledby="fila-stanga-vectori" data-testid="straturi-ecran">
+        <section className="straturi-ecran" id="panou-vectori" role="tabpanel" aria-label={t('clasic.fila.vectori')} data-testid="straturi-ecran">
           <h2>{t('clasic.straturi.titlu')}</h2>
           {p.straturi.length === 0 ? <p className="straturi-gol">{t('clasic.straturi.gol')}</p> : (
             <table>
@@ -519,6 +532,57 @@ export function FileStanga(p: {
             </table>
           )}
           <p className="straturi-nota">{t('clasic.straturi.nota')}</p>
+        </section>
+      ) : null}
+      {fila === 'trasee' ? (
+        <section className="straturi-ecran trasee-ecran" id="panou-trasee" role="tabpanel" aria-label={t('clasic.fila.trasee')} data-testid="trasee-ecran" data-stare={traseu.stare}>
+          <h2>{t('clasic.trasee.titlu')}</h2>
+          {traseu.stare === 'ascuns' ? (
+            <>
+              <p className="straturi-gol">{t('clasic.trasee.ascuns')}</p>
+              <button type="button" className="trasee-buton" data-trasee-arata onClick={() => { p.onActiune('vedere.traseu'); }}>{t('clasic.trasee.arata')}</button>
+            </>
+          ) : traseu.stare === 'calcul' ? <p className="straturi-gol" role="status">{t('clasic.trasee.calcul')}</p>
+            : traseu.stare === 'refuz' ? <p className="straturi-gol trasee-refuz" role="status">{t('clasic.trasee.refuz', { motiv: traseu.motiv })}</p>
+              : !traseu.r.ok ? <p className="straturi-gol trasee-refuz" role="status">{t('clasic.trasee.fara-timp', { motiv: traseu.r.motiv })}</p>
+                : (
+                  <>
+                    <table className="trasee-ordine">
+                      <tbody>
+                        {randuriTrasee(p.doc, p.indexFoaie, traseu.r.peOperatie).map((r, k) => (
+                          <tr key={r.cheie} data-trasee-rand={r.cheie}>
+                            <td className="nr-strat">{k + 1}</td>
+                            <td><span className="pastila-strat" style={{ background: CULOARE_STRAT[r.fel] }} /></td>
+                            <th scope="row">
+                              {r.instanta === null ? <span title={r.nume}>{r.nume}</span> : (
+                                <button type="button" className="trasee-alege" title={r.nume} onClick={() => { if (r.instanta !== null) p.onAlege(r.instanta); }}>{r.nume}</button>
+                              )}
+                              <span className="trasee-fel">{t(`clasic.strat.${r.fel}`)}</span>
+                            </th>
+                            <td className="nr-strat">{durata(r.secunde, lb)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr data-trasee-total>
+                          <td colSpan={3}>{t('clasic.trasee.total')}</td>
+                          <td className="nr-strat">{durata(traseu.r.total.secunde, lb)}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                    <h3>{t('clasic.trasee.freze')}</h3>
+                    <ul className="trasee-freze">
+                      {traseu.r.peScula.map((f) => (
+                        <li key={f.numar} data-trasee-freza={f.numar}>
+                          <span>{t('clasic.trasee.freza', { numar: f.numar, nume: f.nume })}</span>
+                          <span className="nr-strat">{durata(f.secunde, lb)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {traseu.r.opriri > 0 ? <p className="straturi-nota">{t('clasic.trasee.opriri', { n: traseu.r.opriri })}</p> : null}
+                    <button type="button" className="trasee-buton" data-trasee-animeaza onClick={() => { p.onActiune('trasee.animeaza'); }}>{t('clasic.trasee.animeaza')}</button>
+                  </>
+                )}
         </section>
       ) : null}
     </>,

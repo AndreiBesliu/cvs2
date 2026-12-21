@@ -107,9 +107,13 @@ ecran îngust (telefonul), arată ca Insulele.
   „Fără operație”), cu câte piese are fiecare. **Ochiul** ascunde un strat de pe planșă, iar **lacătul** îl lasă la vedere,
   dar clicul și dreptunghiul de selecție nu-l mai aleg. Amândouă țin doar de ecran: documentul, traseul și G-code-ul rămân
   aceleași, iar ce se taie hotărăsc rolurile. O formă aleasă care ajunge într-un strat ascuns sau blocat iese din selecție.
-  Săgețile stânga și dreapta trec între file.
+  Săgețile stânga și dreapta trec între file. Un strat ascuns nu mai dă nici puncte de lipire; unul blocat le dă.
+- **Fila Trasee** arată ordinea în care se taie operațiile foii active, cu timpul fiecăreia, totalul (același cu timpul de
+  lângă traseu) și frezele, fiecare cu timpul ei. Fără traseu, butonul **Arată traseul** îl calculează (ca tasta T); după o
+  schimbare a desenului, fila spune „Se calculează…”, iar un traseu care nu se poate face își spune motivul. Un clic pe
+  numele unei operații alege piesa ei, iar **Animează** pornește animația traseului.
 
-Fila Trasee, filele foilor sub planșă, grila proprietăților și linia de comandă vin în feliile următoare.
+Filele foilor sub planșă, grila proprietăților și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
