@@ -12,6 +12,7 @@ import type { Transformare } from '../model/transformare.ts';
 /** Ce poate da un mâner: rotirea sau scalarea (oglindirea și înclinarea au butoanele lor, ADR 0054, ADR 0065). */
 export type TransformareManer = Exclude<Transformare, { readonly fel: 'oglindire' | 'inclinare' }>;
 import { citesteNumar } from '../ui/numar.ts';
+import type { OptiuniChenar } from '../model/chenar.ts';
 
 type Punct = { readonly x: number; readonly y: number };
 
@@ -316,7 +317,7 @@ export function comutaInSelectie(veche: readonly string[], id: string): string[]
  * deschideri. Centrul gol înseamnă centrul foii.
  */
 export type FormularRetea = {
-  readonly fel: 'grila' | 'cerc' | 'curba';
+  readonly fel: 'grila' | 'cerc' | 'curba' | 'chenar';
   readonly coloane: string; readonly randuri: string; readonly spatiuX: string; readonly spatiuY: string;
   readonly numar: string; readonly centruX: string; readonly centruY: string; readonly unghi: string; readonly roteste: boolean;
   /** Pe curbă (ADR 0066): câte copii se așază pe curbă (originalele rămân). */
@@ -324,12 +325,43 @@ export type FormularRetea = {
   /** Pe curbă (ADR 0074 §3): centrul pe ea sau formele lângă ea, la stânga / la dreapta, și distanța (mm, cu semn). */
   readonly pozitieCurba: PozitieCurba;
   readonly distantaCurba: string;
+  /** Chenarul (ADR 0187, felia 10.8↑b): motivul îndoit sau rigid, numărul pe latură, partea, decalajul, colțurile, toleranța. */
+  readonly formaChenar: 'indoit' | 'rigid';
+  readonly numarChenar: 'intins' | 'latime' | 'ales';
+  readonly nChenar: string;
+  readonly parteChenar: 'afara' | 'inauntru' | 'centru';
+  readonly decalajChenar: string;
+  readonly unghiChenar: string;
+  readonly tolerantaChenar: string;
 };
 
 export const FORMULAR_RETEA: FormularRetea = {
   fel: 'grila', coloane: '3', randuri: '2', spatiuX: '10', spatiuY: '10', numar: '6', centruX: '', centruY: '', unghi: '360', roteste: true, copiiCurba: '5',
   pozitieCurba: 'centru', distantaCurba: '0',
+  formaChenar: 'indoit', numarChenar: 'intins', nChenar: '10', parteChenar: 'afara', decalajChenar: '0', unghiChenar: '30', tolerantaChenar: '0.01',
 };
+
+/** De ce formularul chenarului nu se poate citi: numărul pe latură (1–1 000), decalajul (≥ 0), unghiul colțurilor (0–180), toleranța. */
+export type MotivFormularChenar = 'numar' | 'decalaj' | 'unghi' | 'toleranta';
+
+/**
+ * Pură: opțiunile chenarului din formular (ADR 0187), sau câmpul greșit. Marginile sunt cele din `chenar.ts` (`NUMAR_MAXIM`),
+ * scrise aici ca modulul editării să nu aducă tot chenarul (stă în workerul CAM).
+ */
+export function citesteChenar(f: FormularRetea): OptiuniChenar | MotivFormularChenar {
+  const n = (s: string): number => citesteNumar(s) ?? Number.NaN;
+  const nAles = n(f.nChenar), decalaj = f.decalajChenar.trim() === '' ? 0 : n(f.decalajChenar), unghi = n(f.unghiChenar), tol = n(f.tolerantaChenar);
+  if (f.numarChenar === 'ales' && !(Number.isInteger(nAles) && nAles >= 1 && nAles <= 1000)) return 'numar';
+  if (!(decalaj >= 0 && decalaj <= MAXIM_DECALAJ_CHENAR)) return 'decalaj';
+  if (!(unghi > 0 && unghi < 180)) return 'unghi';
+  if (!(tol >= 0.001 && tol <= 1)) return 'toleranta';
+  return {
+    forma: f.formaChenar, parte: f.parteChenar, decalaj, unghiColt: unghi, toleranta: tol,
+    numar: f.numarChenar === 'ales' ? { fel: 'ales', n: nAles } : { fel: f.numarChenar },
+  };
+}
+
+const MAXIM_DECALAJ_CHENAR = 1000;
 
 /**
  * Pură: rețeaua din formular, sau motivul (câmpul greșit sau valorile în afara marginilor). Pe curbă, `curba` e ultima formă

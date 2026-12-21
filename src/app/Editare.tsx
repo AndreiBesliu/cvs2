@@ -8,14 +8,16 @@ import { lipeste } from '../geom/lipire.ts';
 import '../i18n/editare.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, limba, t, type CheieSimpla } from '../i18n/t.ts';
-import type { Document, Ghidaj, Nod } from '../model/document.ts';
+import type { OptiuniChenar } from '../model/chenar.ts';
+import type { RezultatChenarSelectie } from '../model/chenarSelectie.ts';
+import type { Document, FormaDoc, Ghidaj, Nod } from '../model/document.ts';
 import { unesteCuFreza } from '../model/unireFreza.ts';
 import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
 import type { ProgramOcolit } from '../ui/actiuniExportTipuri.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
-  FORMULAR_RETEA, type FormularRetea, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
+  citesteChenar, FORMULAR_RETEA, type FormularRetea, type MotivFormularChenar, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
   PUNCTE_CUTIE, ROTIRE_PX, susEticheta, tasteDin, tinteFoaie, transformareManer, transformareManerLipita, type AltFix, type Fractii, type LipirePunct, type Maner,
   type PunctCutie, type Taste, type TransformareManer,
 } from './editareCalcul.ts';
@@ -37,7 +39,7 @@ import {
 import type { CerereCote } from './Cote.tsx';
 import { ancoraPanou } from './ancoraPanou.ts';
 // Calculul acțiunilor `foaie.ghidaje` și `document.muta-instantele` se înregistrează odată cu modulul ăsta.
-import { motivCopiereRetea, motivDesen } from '../ui/actiuniDocumentCalcul.ts';
+import { comandaDesenCota, motivCopiereRetea, motivDesen } from '../ui/actiuniDocumentCalcul.ts';
 import type { FormaNoua } from '../ui/actiuniDocument.ts';
 import { laCerereaListei } from '../ui/coteVedere.ts';
 import type { Actiune, Registru, RezultatActiune } from '../ui/actiuni.ts';
@@ -175,9 +177,12 @@ function formularSalvat(): FormularRetea {
     const o = x as Record<string, unknown>;
     const text = (k: keyof FormularRetea): string => (typeof o[k] === 'string' ? (o[k] as string) : (FORMULAR_RETEA[k] as string));
     return {
-      fel: o.fel === 'cerc' || o.fel === 'curba' ? o.fel : 'grila', coloane: text('coloane'), randuri: text('randuri'), spatiuX: text('spatiuX'), spatiuY: text('spatiuY'),
+      fel: o.fel === 'cerc' || o.fel === 'curba' || o.fel === 'chenar' ? o.fel : 'grila', coloane: text('coloane'), randuri: text('randuri'), spatiuX: text('spatiuX'), spatiuY: text('spatiuY'),
       numar: text('numar'), centruX: text('centruX'), centruY: text('centruY'), unghi: text('unghi'), roteste: o.roteste !== false, copiiCurba: text('copiiCurba'),
       pozitieCurba: o.pozitieCurba === 'stanga' || o.pozitieCurba === 'dreapta' ? o.pozitieCurba : 'centru', distantaCurba: text('distantaCurba'),
+      formaChenar: o.formaChenar === 'rigid' ? 'rigid' : 'indoit', numarChenar: o.numarChenar === 'latime' || o.numarChenar === 'ales' ? o.numarChenar : 'intins',
+      nChenar: text('nChenar'), parteChenar: o.parteChenar === 'inauntru' || o.parteChenar === 'centru' ? o.parteChenar : 'afara',
+      decalajChenar: text('decalajChenar'), unghiChenar: text('unghiChenar'), tolerantaChenar: text('tolerantaChenar'),
     };
   } catch {
     return FORMULAR_RETEA;
@@ -332,6 +337,8 @@ function scrieLocal(cheie: string, valoare: string): void {
   }
 }
 
+/** Calculul chenarului (ADR 0187, felia 10.8↑b): în curs, gata (pe documentul de atunci), sau căzut. */
+type StareChenar = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly doc: Document; readonly rez: RezultatChenarSelectie } | { readonly fel: 'eroare' };
 type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
@@ -615,6 +622,28 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Pe curbă (ADR 0066): curba e ultima formă aleasă (Shift + clic după formele de copiat).
   const curbaAleasa = selectie.length > 0 ? selectie[selectie.length - 1]! : null;
   const scrieFormular = (f: FormularRetea): void => { setFormRetea(f); scrieLocal(CHEIE_RETEA, JSON.stringify(f)); };
+  // Chenarul (ADR 0187, felia 10.8↑b): calculul e al workerului CAM, pe documentul și alegerea de acum, la 200 ms după ultima
+  // schimbare; panoul arată motivul sau câte motive ies, iar pânza formele lor, punctate. „Fă chenarul” pune formele într-o
+  // piesă nouă (`foaie.chenar`) doar dacă documentul e încă cel calculat.
+  const panouChenar = panouRetea && formRetea.fel === 'chenar';
+  const optiuniChenar = useMemo(() => citesteChenar(formRetea), [formRetea]);
+  const [stareChenar, setStareChenar] = useState<StareChenar>({ fel: 'calcul' });
+  useEffect(() => {
+    if (!panouChenar || typeof optiuniChenar === 'string' || selectie.length < 2 || selectie.length > 3) { setStareChenar({ fel: 'calcul' }); return undefined; }
+    const s = new AbortController();
+    const laCerere = doc, alese = [...selectie];
+    setStareChenar({ fel: 'calcul' });
+    const ceas = setTimeout(() => {
+      import('../ui/actiuniExportCalcul.ts').then((calc) => calc.chenarVectori(laCerere, alese, optiuniChenar, s.signal, indexFoaie).then((rez) => {
+        if (!s.signal.aborted) setStareChenar({ fel: 'gata', doc: laCerere, rez });
+      }, (e: unknown) => {
+        if (s.signal.aborted || e instanceof calc.CalculAnulat) return;
+        reportError(new Error(`chenarul: ${e instanceof Error ? e.message : String(e)}`));
+        setStareChenar({ fel: 'eroare' });
+      }), () => { if (!s.signal.aborted) setStareChenar({ fel: 'eroare' }); });
+    }, 200);
+    return () => { clearTimeout(ceas); s.abort(); };
+  }, [panouChenar, optiuniChenar, doc, selectie, indexFoaie]);
   // Offsetul (ADR 0064): panoul din extensia barei, formularul lui (în browser) și calculul, adus la prima deschidere.
   const [formOffset, setFormOffset] = useState<FormularOffset>(offsetSalvat);
   const scrieOffset = (f: FormularOffset): void => { setFormOffset(f); scrieLocal(CHEIE_OFFSET, JSON.stringify(f)); };
@@ -1904,7 +1933,14 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           {formePreviz.map((k, i) => <path key={i} className="desen-previzualizare" d={drumSvg(k, vedere)} />)}
         </svg>
       ) : null}
-      {panouRetea && cutie && selectie.length > 0 && !vedere3d ? (() => {
+      {panouChenar && stareChenar.fel === 'gata' && stareChenar.rez.ok && stareChenar.doc === doc && !vedere3d ? (
+        // Previzualizarea chenarului (ADR 0187 §7): formele motivelor, punctate, cât panoul e deschis.
+        <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="chenar-previzualizare"
+          data-forme={stareChenar.rez.forme.length}>
+          {stareChenar.rez.forme.map((f, i) => (f.tip === 'cale' ? <path key={i} className="offset-previzualizare" d={drumSvg(f, vedere)} /> : null))}
+        </svg>
+      ) : null}
+      {panouRetea && !panouChenar && cutie && selectie.length > 0 && !vedere3d ? (() => {
         // Previzualizarea copiilor: cutia selecției mutată de fiecare copie, punctată (pe curbă: cutia formelor, fără curbă).
         const r = citesteRetea(formRetea, foaie?.stoc ?? { latime: 0, inaltime: 0 }, curbaAleasa);
         if (typeof r === 'string') return null;
@@ -2125,6 +2161,15 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             </button>
             {panouRetea ? (
               <PanouRetea form={formRetea} onForm={scrieFormular} foaie={foaie?.stoc ?? { latime: 0, inaltime: 0 }} curba={curbaAleasa}
+                chenar={{
+                  optiuni: optiuniChenar, alese: selectie.length, stare: stareChenar.fel === 'gata' && stareChenar.doc !== doc ? { fel: 'calcul' } : stareChenar,
+                  motivActiune: (forme) => {
+                    if (p.doarCitire) return 'motiv.doar-citire';
+                    const v = comandaDesenCota(doc, forme, null, idFoaie);
+                    return v.ok ? null : v.motiv;
+                  },
+                  onFa: (forme) => { ruleaza('foaie.chenar', { formeNoi: () => forme }); setPanou(null); },
+                }}
                 motivActiune={(r) => {
                   // Pe curbă, întâi motivul curbei (lipsă, compusă, fără lungime, nimic de copiat), apoi verdictul acțiunii.
                   const c = r.fel === 'curba' && selectie.length > 0 ? copiiPeCurba(doc, indexFoaie, selectie, r) : null;
@@ -3374,8 +3419,18 @@ function IconaRetea(): ReactElement {
  * motivul pentru care nu se poate (valorile, sau verdictul acțiunii: nicio selecție, doar citire, plafonul, prea departe) și
  * Copiază. Esc îl închide.
  */
-function PanouRetea({ form, onForm, foaie, curba, motivActiune, onCopiaza, onInchide }: {
+/** Ce îi trebuie panoului pentru chenar (ADR 0187, felia 10.8↑b): opțiunile citite, câte forme sunt alese, calculul, verdictul. */
+type PanouChenarProps = {
+  readonly optiuni: OptiuniChenar | MotivFormularChenar;
+  readonly alese: number;
+  readonly stare: StareChenar;
+  readonly motivActiune: (forme: readonly FormaDoc[]) => CheieSimpla | null;
+  readonly onFa: (forme: readonly FormaDoc[]) => void;
+};
+
+function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaza, onInchide }: {
   readonly form: FormularRetea;
+  readonly chenar: PanouChenarProps;
   readonly onForm: (f: FormularRetea) => void;
   readonly foaie: { readonly latime: number; readonly inaltime: number };
   /** Pe curbă: ultima formă aleasă (ADR 0066). */
@@ -3387,11 +3442,32 @@ function PanouRetea({ form, onForm, foaie, curba, motivActiune, onCopiaza, onInc
   const r = citesteRetea(form, foaie, curba);
   const radacina = useRef<HTMLDivElement | null>(null);
   useInFereastra(radacina);
-  const motiv = typeof r === 'string' ? t(`editare.retea.motiv.${r}`) : (() => {
+  const eChenar = form.fel === 'chenar';
+  // Chenarul: întâi câmpul greșit, apoi alegerea, apoi calculul (refuzul lui), apoi verdictul acțiunii.
+  const ch = chenar.stare;
+  const formeChenar = ch.fel === 'gata' && ch.rez.ok ? ch.rez.forme : null;
+  const motivChenar = !eChenar ? null : typeof chenar.optiuni === 'string' ? t(`editare.retea.chenar.camp.${chenar.optiuni}`)
+    : chenar.alese < 2 || chenar.alese > 3 ? t('editare.retea.chenar.motiv.alese')
+      : ch.fel === 'eroare' ? t('editare.retea.chenar.eroare')
+        : ch.fel === 'calcul' ? t('editare.retea.chenar.calcul')
+          : !ch.rez.ok ? t(`editare.retea.chenar.motiv.${ch.rez.motiv}`)
+            : (() => { const m = chenar.motivActiune(ch.rez.forme); return m ? t(m) : null; })();
+  const motiv = eChenar ? motivChenar : typeof r === 'string' ? t(`editare.retea.motiv.${r}`) : (() => {
     const m = motivActiune(r);
     return m === 'motiv.nicio-selectie' ? t('editare.retea.nicio-selectie') : m ? t(m) : null;
   })();
-  const camp = (k: 'coloane' | 'randuri' | 'spatiuX' | 'spatiuY' | 'numar' | 'centruX' | 'centruY' | 'unghi' | 'copiiCurba' | 'distantaCurba', eticheta: string, loc?: string): ReactElement => (
+  // Un rând de alegeri (butoane radio) al chenarului; cu `titluri`, fiecare buton își spune efectul în sfat.
+  const alegere = <K extends 'formaChenar' | 'numarChenar' | 'parteChenar'>(k: K, eticheta: string, valori: readonly FormularRetea[K][], cheie: (v: FormularRetea[K]) => string, titluri: boolean): ReactElement => (
+    <div className="fel-retea" role="radiogroup" aria-label={eticheta} data-retea-alegere={k}>
+      {valori.map((v) => (
+        <button key={v} type="button" role="radio" aria-checked={form[k] === v} aria-pressed={form[k] === v} data-retea-valoare={v}
+          title={titluri ? t(`${cheie(v)}.titlu` as CheieSimpla) : undefined} onClick={() => { onForm({ ...form, [k]: v }); }}>
+          {t(cheie(v) as CheieSimpla)}
+        </button>
+      ))}
+    </div>
+  );
+  const camp = (k: 'coloane' | 'randuri' | 'spatiuX' | 'spatiuY' | 'numar' | 'centruX' | 'centruY' | 'unghi' | 'copiiCurba' | 'distantaCurba' | 'nChenar' | 'decalajChenar' | 'unghiChenar' | 'tolerantaChenar', eticheta: string, loc?: string): ReactElement => (
     <label className="camp-retea">
       <span>{eticheta}</span>
       <input value={form[k]} inputMode="decimal" placeholder={loc} data-retea={k} onChange={(e) => { onForm({ ...form, [k]: e.target.value }); }} />
@@ -3406,7 +3482,7 @@ function PanouRetea({ form, onForm, foaie, curba, motivActiune, onCopiaza, onInc
         onInchide();
       }}>
       <div className="fel-retea" role="radiogroup" aria-label={t('editare.copiere')}>
-        {(['grila', 'cerc', 'curba'] as const).map((f) => (
+        {(['grila', 'cerc', 'curba', 'chenar'] as const).map((f) => (
           <button key={f} type="button" role="radio" aria-checked={form.fel === f} aria-pressed={form.fel === f} data-retea-fel={f}
             onClick={() => { onForm({ ...form, fel: f }); }}>
             {t(`editare.retea.${f}`)}
@@ -3419,6 +3495,22 @@ function PanouRetea({ form, onForm, foaie, curba, motivActiune, onCopiaza, onInc
           {camp('randuri', t('editare.retea.randuri'))}
           {camp('spatiuX', t('editare.retea.spatiu-x'))}
           {camp('spatiuY', t('editare.retea.spatiu-y'))}
+        </div>
+      ) : form.fel === 'chenar' ? (
+        <div className="campuri-retea" data-testid="campuri-chenar">
+          {alegere('formaChenar', t('editare.retea.chenar.forma'), ['indoit', 'rigid'], (k) => `editare.retea.chenar.forma.${k}`, true)}
+          {alegere('numarChenar', t('editare.retea.chenar.numar'), ['intins', 'latime', 'ales'], (k) => `editare.retea.chenar.numar.${k}`, true)}
+          {form.numarChenar === 'ales' ? camp('nChenar', t('editare.retea.chenar.n')) : null}
+          {alegere('parteChenar', t('editare.retea.chenar.parte'), ['afara', 'inauntru', 'centru'], (k) => `editare.retea.chenar.parte.${k}`, false)}
+          {camp('decalajChenar', t('editare.retea.chenar.decalaj'))}
+          {camp('unghiChenar', t('editare.retea.chenar.unghi'))}
+          {camp('tolerantaChenar', t('editare.retea.chenar.toleranta'))}
+          <p className="nota-retea">{t('editare.retea.chenar.ales')}</p>
+          {ch.fel === 'gata' && ch.rez.ok ? (
+            <p className="nota-retea" data-testid="rezultat-chenar">
+              {t('editare.retea.chenar.rezultat', { motive: String(ch.rez.motive), laturi: String(ch.rez.laturi), colturi: String(ch.rez.colturi) })}
+            </p>
+          ) : null}
         </div>
       ) : form.fel === 'curba' ? (
         <div className="campuri-retea">
@@ -3453,10 +3545,17 @@ function PanouRetea({ form, onForm, foaie, curba, motivActiune, onCopiaza, onInc
       )}
       {motiv ? <p className="motiv-retea" role="status" data-testid="motiv-retea">{motiv}</p> : null}
       <div className="butoane-retea">
-        <button type="button" className="principal" data-retea="copiaza" disabled={motiv !== null || typeof r === 'string'}
-          onClick={() => { if (typeof r !== 'string') onCopiaza(r); }}>
-          {t('editare.retea.copiaza')}
-        </button>
+        {eChenar ? (
+          <button type="button" className="principal" data-retea="chenar" disabled={motiv !== null || formeChenar === null}
+            onClick={() => { if (formeChenar) chenar.onFa(formeChenar); }}>
+            {t('editare.retea.chenar.fa')}
+          </button>
+        ) : (
+          <button type="button" className="principal" data-retea="copiaza" disabled={motiv !== null || typeof r === 'string'}
+            onClick={() => { if (typeof r !== 'string') onCopiaza(r); }}>
+            {t('editare.retea.copiaza')}
+          </button>
+        )}
         <button type="button" data-retea="inchide" onClick={onInchide}>{t('editare.retea.inchide')}</button>
       </div>
     </div>

@@ -546,7 +546,7 @@ field.
 
 ## Transforming, mirroring, copying and offset
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, vectori.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, vectori.offset
 
 The **Transform** tool (`S`) shows the handles on the selection's box and transforms the shape exactly (arcs stay arcs while
 the scaling is proportional):
@@ -627,6 +627,18 @@ a single undo step. The copies are independent parts (as with Duplicate): each o
   side, looking along it, with their nearest point at the distance written: 0 = touching). A drawn rectangle or circle runs
   counterclockwise, so "on the left" is inside. The originals and the curve stay in place; the curve is not copied. The curve
   must be a single shape (not a part with several outlines).
+- **Border**: a motif repeated all around a contour, like the frame of a plaque or the border of a picture. Pick the side
+  motif first, then (optionally, with Shift + click) the corner motif, and the contour last (a rectangle, a circle, a closed or
+  open path, a single shape). The contour splits into sides at its corners (where it turns by more than **Corner above**
+  degrees, 30° by default). **On curved edges**: **Bent** (the default: the motif follows the curve, so neighbouring motifs
+  always touch) or **Rigid** (the motif only turns). **On each side**: **Exact fill** (the default: the nearest whole number of
+  motifs, stretched or squeezed by at most 50% to fill the side), **Keep width** (the gap left is shared equally) or **Set
+  count** (the same on every side). **Side**: **Outside**, **Inside** or **On the contour**, with **Away from the contour** in
+  mm. The corner motif sits in every corner; without one, the sides meet cut along the bisector. **Tolerance** (0.01 mm by
+  default) is how far the border curves may stray from the exact shape. While the panel is open, the border shows on the
+  canvas, dashed, and the panel says how many motifs, sides and corners come out, or why it cannot be made (a curve tighter
+  than the motif, motifs stretched over 50%, a vertex that would leave a gap). **Make border** puts the motifs in a new grouped
+  part, with no operations, chosen, in one undo step; the motifs and the contour stay.
 
 While the panel is open, the copies show on the canvas, dashed. If the array cannot be made (wrong values, nothing chosen,
 the project at its cap, copies too far away), the panel says why and Copy stays inactive. After copying, the original and
