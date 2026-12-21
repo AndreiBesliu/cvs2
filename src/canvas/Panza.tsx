@@ -277,11 +277,22 @@ export function Panza({
   // Scara, spusă afară o dată pe vedere nouă (zoomul din bara de jos).
   useEffect(() => { if (vedere) onScara?.(vedere.scara); }, [vedere]);
 
+  // Cursorul, din vederea nouă (recenzia lui 28.2↑-26): rotița, zoomul cerut sau potrivirea mută desenul sub mausul nemișcat,
+  // iar bara de jos l-ar arăta după vederea veche până la mișcarea următoare. `mausPePanza` e ultimul loc văzut pe pânză.
+  const mausPePanza = useRef<{ clientX: number; clientY: number } | null>(null);
+
   const laDocument = useCallback((ev: { clientX: number; clientY: number }, v: Vedere) => {
     const r = panzaRef.current?.getBoundingClientRect();
     const sx = ev.clientX - (r?.left ?? 0), sy = ev.clientY - (r?.top ?? 0);
     return { x: (sx - v.tx) / v.scara, y: (v.ty - sy) / v.scara, sx, sy };
   }, []);
+
+  useEffect(() => {
+    const m = mausPePanza.current;
+    if (!vedere || !onCursor || !m) return;
+    const p = laDocument(m, vedere);
+    onCursor({ x: p.x, y: p.y });
+  }, [vedere]);
 
   useEffect(() => {
     const jos = (e: KeyboardEvent): void => { if (e.code === 'Space') spatiu.current = true; };
@@ -353,6 +364,7 @@ export function Panza({
   };
 
   const misca = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+    mausPePanza.current = { clientX: e.clientX, clientY: e.clientY };
     if (vedere && onCursor) {
       const p = laDocument(e, vedere);
       onCursor({ x: p.x, y: p.y });
@@ -411,7 +423,7 @@ export function Panza({
       onPointerMove={misca}
       onPointerUp={elibereaza}
       onPointerCancel={() => { if (gest.current?.tip === 'desen') desen?.('anulat', 0, 0, 1, { alt: false, shift: false, ctrl: false }); gest.current = null; setDeplasare({ dx: 0, dy: 0 }); setLinii([]); }}
-      onPointerLeave={() => { onCursor?.(null); }}
+      onPointerLeave={() => { mausPePanza.current = null; onCursor?.(null); }}
       onContextMenu={(e) => { e.preventDefault(); }}
       // Dublu-clic pe o foaie estompată (ADR 0210 §1): devine activă, iar vederea se mută odată cu originea, deci pânza nu sare.
       onDoubleClick={(e) => {
