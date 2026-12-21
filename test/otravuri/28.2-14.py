@@ -45,9 +45,16 @@ o('E06', E, "        if (a || b) nealegibile.add(i);", "        if (b) nealegibi
   'un strat ascuns rămâne de ales cu clicul')
 o('E07', E, "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;",
   "    return;", 'e2e', 'forma aleasă rămâne în selecție după ce i se ascunde stratul (sau după ce trece, prin rol, într-un strat ascuns)')
-o('E13', E, "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;",
-  "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i)) || selectie.length > 0) return;", 'e2e',
-  '28.2↑-30: efectul nu mai scoate nimic când ceva e ales (deci nici dreptunghiul trecut prin rol în stratul ascuns)')
+o('E13', E, "    ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !nealegibile.has(i)) });",
+  "    ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => nealegibile.has(i)) });", 'e2e',
+  '28.2↑-30: efectul păstrează în selecție tocmai formele din straturile ascunse sau blocate (filtrul întors)')
+o('E14', E, "const tinteToate = useMemo(() => tinteFoaie(doc, ascunsePeEcran, !ghidajeAscunsePe, indexFoaie)",
+  "const tinteToate = useMemo(() => tinteFoaie(doc, new Set<string>(), !ghidajeAscunsePe, indexFoaie)", 'e2e',
+  'recenzia lui -30: desenul se lipește iar de formele unui strat ascuns')
+o('E15', E, "    if (!noi) {", "    if (noi) {", 'e2e',
+  'recenzia lui -30: mesajul vine la ascunderea stratului formei alese, nu la alegerea din arbore')
+o('E16', E, "      pastreazaRefuzul.current = true;\n", "", 'e2e',
+  'recenzia lui -30: mesajul alegerii golite e șters de schimbarea selecției pe care chiar el o face')
 o('E08', C, ".panou[data-fila='vectori'] > .lista-vectori,", ".panou[data-fila='vectori'] > .lista-vectori-x,", 'e2e',
   'pe fila Vectori, arborele rămâne la vedere sub straturi')
 o('E09', C, ".panou[data-deschis='false'] > .file-stanga,", ".panou[data-deschis='false'] > .file-stanga-x,", 'e2e',

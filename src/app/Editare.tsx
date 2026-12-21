@@ -544,13 +544,6 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const alese = useMemo(() => new Set(selectie), [selectie]);
   // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14), cum le publică editarea.
   const ecranStraturi = useSyncExternalStore(straturiEcran.asculta, straturiEcran.citeste);
-  // O formă aleasă care ajunge, oricum ar fi (ochiul, lacătul, alt rol din panou, o anulare), într-un strat ascuns sau
-  // blocat iese din selecție: n-o mai vezi sau n-o mai poți apuca, deci nici cutia, nici Delete nu lucrează pe ea (28.2↑-30).
-  useEffect(() => {
-    const nealegibile = ecranStraturi?.nealegibile;
-    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;
-    ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !nealegibile.has(i)) });
-  }, [ecranStraturi, selectie, ruleaza]);
   // Lipirea (28.2↑-30): un strat ascuns nu dă ținte (nu-l vezi); unul blocat da (se vede, doar nu se alege).
   const faraLipire = useMemo(() => {
     const a = ecranStraturi?.ascunse;
@@ -626,7 +619,28 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const spuneRefuz = useCallback((text: string | null): void => {
     setMesaj((m) => (text === null ? (m?.fel === 'refuz' ? null : m) : { text, n: (m?.n ?? 0) + 1, fel: 'refuz' }));
   }, []);
-  useEffect(() => { spuneRefuz(null); }, [selectie]);
+  const pastreazaRefuzul = useRef(false);
+  useEffect(() => {
+    if (pastreazaRefuzul.current) { pastreazaRefuzul.current = false; return; }
+    spuneRefuz(null);
+  }, [selectie]);
+  // O formă aleasă care ajunge, oricum ar fi (ochiul, lacătul, alt rol din panou, o anulare), într-un strat ascuns sau
+  // blocat iese din selecție: n-o mai vezi sau n-o mai poți apuca, deci nici cutia, nici Delete nu lucrează pe ea (28.2↑-30).
+  // Când straturile n-au schimbat nimic, golirea vine dintr-o alegere (arborele, „Alege” din verificare): zona „mesaj”
+  // spune de ce, iar refuzul rămâne peste selecția golită (recenzia lui -30, ADR 0254).
+  const straturiVazute = useRef(ecranStraturi);
+  useEffect(() => {
+    const noi = straturiVazute.current !== ecranStraturi;
+    straturiVazute.current = ecranStraturi;
+    const nealegibile = ecranStraturi?.nealegibile;
+    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;
+    if (!noi) {
+      const ascuns = selectie.some((i) => ecranStraturi.ascunse.has(i));
+      spuneRefuz(t(ascuns ? 'motiv.strat-ascuns-alegere' : 'motiv.strat-blocat-alegere'));
+      pastreazaRefuzul.current = true;
+    }
+    ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !nealegibile.has(i)) });
+  }, [ecranStraturi, selectie, ruleaza, spuneRefuz]);
   // O unealtă care știe să spună mai mult decât numele acțiunii (legarea: câte căi, câte închise) pune textul aici, chiar
   // înaintea acțiunii; mesajul acțiunii îl ia în locul numelui, cu „Anulează” și ceasul lui (felia 28.1↑j).
   const textActiune = useRef<string | null>(null);

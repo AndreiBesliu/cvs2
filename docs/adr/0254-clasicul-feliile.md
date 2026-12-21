@@ -439,6 +439,15 @@ Fila Trasee a docului din stânga (cerută de sesiunea principală pe 21.12, dup
   filele au acum textul puțin mai mic (0,92 em) și fără margini interioare, iar dacă tot nu încap, trec pe al doilea rând
   (`flex-wrap`), nu ies din panou.
 - **Pentru 10.9↑d:** butoanele filelor n-au `id` calculat; panoul Vectori are `aria-label`, nu `aria-labelledby`.
+  Excepția pusă la unire (`d780a985`) a ieșit din `scripts/catalog-exceptii.ts`.
+- **Mărunțișurile recenziei lui -30, în aceeași felie:** proba că desenul nu se lipește de un strat ascuns, iar de unul
+  blocat da (se vede), cu otrava care dă iar toate țintele (E14); otrava E13, echivalentă cu E07, schimbă acum filtrul.
+- **Alegerea golită are mesaj (decizie de interfață, propusă de sesiunea principală; owner-ul o poate întoarce):** o formă
+  aleasă din arbore sau din „Alege” al verificării, de pe un strat ascuns sau blocat, iese tot din selecție (regula din
+  -30 rămâne), dar zona „mesaj” spune de ce: „Forma e pe un strat ascuns: arată stratul ca s-o alegi” / „…blocat:
+  deblochează stratul ca s-o alegi”, ca refuz (fără „Anulează”, până la altă selecție). Motivul: o alegere care nu face
+  nimic, în tăcere, pare o greșeală. Când straturile s-au schimbat (ochiul, lacătul, un rol nou), forma iese fără mesaj:
+  acolo omul a făcut chiar schimbarea. Otrăvurile E15, E16.
 
 ## Implementarea (28.2↑-28)
 

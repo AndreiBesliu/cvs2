@@ -25,7 +25,6 @@ export const EXCEPTII: readonly (readonly [string, string, string, MotivExceptie
   ["src/app/AlegereModel.tsx", "data-camp", "`import-model-ce-${r}`", 'cod'],
   ["src/app/App.tsx", "data-icona", "id", 'cod'],
   ["src/app/Aspectul.tsx", "aria-labelledby", "e ? `aspect-nume-${id} aspect-eticheta-${id}` : `aspect-nume-${id}`", 'referinta'],
-  ["src/app/BaraMeniuri.tsx", "id", "`fila-stanga-${f}`", 'cod'],
   ["src/app/CampuriFinisare.tsx", "data-camp", "numeCamp", 'cod'],
   ["src/app/CampuriTesire.tsx", "data-camp", "numeCamp", 'cod'],
   ["src/app/CampuriTextura.tsx", "data-camp", "numeCamp", 'cod'],
