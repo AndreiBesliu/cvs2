@@ -498,17 +498,27 @@ function distantaPoligon(q: { x: number; y: number }, p: readonly { x: number; y
 }
 
 /**
- * Judecata unui chenar fără motiv de colț pe un contur oarecare: nicio formă nu iese din bandă (distanța euclidiană cel puțin
- * vmin, cel mult vmax / cos(φ / 2), φ cea mai mare cotitură), iar fiecare punct al benzii euclidiene e într-un singur motiv.
+ * Judecata unui chenar fără motiv de colț pe un contur oarecare: nicio formă nu iese din bandă, adică distanța euclidiană la
+ * contur e cel puțin vmin și cel mult vmax, iar la un colț din afară (punctul cel mai apropiat e chiar vârful), cel mult
+ * vmax / cos(φ / 2), φ cotitura acelui colț (teșitura); fiecare punct al benzii euclidiene e într-un singur motiv.
  */
-function judecaPeContur(r: Extract<RezultatChenar, { ok: true }>, C: Contur, semn: 1 | -1, vmin: number, vmax: number, phiMax: number, tol = 0.02): string[] {
+function judecaPeContur(r: Extract<RezultatChenar, { ok: true }>, C: Contur, semn: 1 | -1, vmin: number, vmax: number, tol = 0.02): string[] {
   const rau: string[] = [];
-  const p = poligon(C as unknown as FormaJson, 128);
+  const N = 128;
+  const p = poligon(C as unknown as FormaJson, N);
   const poli = toate(r).map((fs) => fs.filter((f) => f.inchis).map((f) => poligon(f, 48)));
-  const sus = vmax / Math.cos(phiMax / 2) + tol;
+  // Vârfurile conturului și cotitura fiecăruia, din eșantioanele vecine.
+  const varfuri = C.varfuri.map((_, i) => {
+    const V = p[i * N]!, A = p[(i * N - 1 + p.length) % p.length]!, B = p[(i * N + 1) % p.length]!;
+    const t1 = Math.atan2(V.y - A.y, V.x - A.x), t2 = Math.atan2(B.y - V.y, B.x - V.x);
+    let phi = Math.abs(t2 - t1); if (phi > Math.PI) phi = 2 * Math.PI - phi;
+    return { V, phi };
+  });
   for (const fs of poli) for (const q of fs.flat()) {
-    const v = semn * distantaPoligon(q, p);
-    if (v < vmin - tol || v > sus) { rau.push(`un punct la ${v.toFixed(4)} de contur`); break; }
+    const d = distantaPoligon(q, p), v = semn * d;
+    let sus = vmax + tol;
+    if (semn === 1) for (const { V, phi } of varfuri) if (Math.hypot(q.x - V.x, q.y - V.y) <= Math.abs(d) + 1e-9) sus = Math.max(sus, vmax / Math.cos(phi / 2) + tol);
+    if (v < vmin - tol || v > sus) { rau.push(`un punct la ${v.toFixed(4)} de contur (cel mult ${sus.toFixed(4)})`); break; }
   }
   let k = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
   for (const q of p) k = { minX: Math.min(k.minX, q.x), minY: Math.min(k.minY, q.y), maxX: Math.max(k.maxX, q.x), maxY: Math.max(k.maxY, q.y) };
@@ -550,13 +560,13 @@ function judecaPeContur(r: Extract<RezultatChenar, { ok: true }>, C: Contur, sem
 test('o latură curbă cu mânerul retras în colț, cu motivul îndoit: în afară, chenarul iese bun (fără pinten), în bandă și fără goluri; înăuntru, curbura nemărginită din capăt pliază banda cu peste toleranță, deci refuz `pliu`', () => {
   const r = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'afara' })));
   assert.ok(r.abatere <= OPTIUNI_CHENAR.toleranta, `abaterea ${r.abatere}`);
-  assert.deepEqual(judecaPeContur(r, cuCubicaRetrasa(), 1, 0, 5, Math.PI / 2), []);
+  assert.deepEqual(judecaPeContur(r, cuCubicaRetrasa(), 1, 0, 5), []);
   // Înăuntru: κ ≈ 0,0013 / t lângă capăt, deci |κ| · 5 > 0,9 până la t ≈ 0,007, unde coarda ar devia cu ~0,008 mm (> 0,005).
   assert.deepEqual(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru' })), { ok: false, motiv: 'pliu' });
   // Cu toleranța 0,015, coarda se întinde peste pliu (cât abaterea rămâne sub jumătate din toleranță), iar aceeași latură
   // iese bună și înăuntru; doar cu coarda pragului de un sfert, ar ieși `pliu` până la 0,02.
   const r2 = bun(chenar(cuCubicaRetrasa(), MOTIV, null, opt({ parte: 'inauntru', toleranta: 0.015 })));
-  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, Math.PI / 2, 0.025), []);
+  assert.deepEqual(judecaPeContur(r2, cuCubicaRetrasa(), -1, 0, 5, 0.025), []);
 });
 
 test('banda mai înaltă decât jumătate din lățime, înăuntru (dreptunghiul 100 × 6, motivul de 5): laturile opuse s-ar suprapune, refuz `banda`', () => {
@@ -592,7 +602,7 @@ test('intrările ciudate, din sămânță, cu laturi curbe: cubice cu un mâner 
       if (!r.ok) { assert.ok(['pliu', 'varf', 'banda', 'abatere'].includes(r.motiv), `sămânța ${samanta}: refuz ${r.motiv}`); continue; }
       bune++;
       assert.ok(r.abatere <= OPTIUNI_CHENAR.toleranta + 1e-12, `sămânța ${samanta}: abaterea ${r.abatere}`);
-      assert.deepEqual(judecaPeContur(r, C, parte === 'afara' ? 1 : -1, 0, 5, (140 * Math.PI) / 180), [], `sămânța ${samanta}, ${parte}`);
+      assert.deepEqual(judecaPeContur(r, C, parte === 'afara' ? 1 : -1, 0, 5), [], `sămânța ${samanta}, ${parte}`);
     }
   }
   assert.ok(bune >= 24, `doar ${bune} chenare bune din 32`);

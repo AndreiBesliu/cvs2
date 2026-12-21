@@ -44,6 +44,7 @@ export const en = {
   'actiune.cote': 'Sheet dimensions',
   'actiune.desen-din-cota': 'Make a drawing from the dimension',
   'actiune.contur-relief': 'Contour from relief',
+  'actiune.chenar': 'Border',
   'actiune.imagini': 'Sheet images',
   'actiune.foaie-adauga': 'New sheet',
   'actiune.muta-instantele': 'Align',

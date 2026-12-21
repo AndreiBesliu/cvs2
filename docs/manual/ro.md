@@ -551,7 +551,7 @@ câmp.
 
 ## Transformările, oglindirea, copierea și offsetul
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, vectori.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, vectori.offset
 
 Unealta **Transformare** (`S`) arată mânerele pe cutia selecției și **transformă** forma exact (arcele rămân arce cât
 scalarea e proporțională):
@@ -625,6 +625,18 @@ singur pas de anulare. Copiile sunt piese independente (ca la Duplică): fiecare
   sau **La dreapta** (formele lângă curbă, de acea parte, privind în sensul ei, cu punctul cel mai apropiat la distanța scrisă:
   0 = tangente). Un dreptunghi sau un cerc desenat merge în sens trigonometric, deci „la stânga” e înăuntru. Originalele și
   curba rămân pe loc; curba nu se copiază. Curba trebuie să fie o singură formă (nu o piesă cu mai multe contururi).
+- **Chenar**: un motiv repetat de jur împrejurul unui contur, ca rama unei plăcuțe sau bordura unui tablou. Alege întâi
+  motivul de latură, apoi (opțional, cu Shift + clic) motivul de colț, iar la urmă conturul (un dreptunghi, un cerc, o cale
+  închisă sau deschisă, o singură formă). Conturul se împarte în laturi la colțurile lui (unde se rupe cu peste **Colț peste**
+  grade, implicit 30°). **Pe margini curbe**: **Îndoit** (implicit: motivul urmează curba, deci motivele vecine se ating mereu)
+  sau **Rigid** (motivul doar se rotește). **Pe fiecare latură**: **Umplut exact** (implicit: cel mai apropiat număr întreg de
+  motive, întinse sau strânse cu cel mult 50 % ca să umple latura), **Lățimea păstrată** (golul rămas se împarte egal) sau
+  **Număr ales** (același pe toate laturile). **Partea**: **În afară**, **Înăuntru** sau **Pe contur**, cu **Depărtat de
+  contur** în mm. Motivul de colț stă în fiecare colț; fără el, laturile se întâlnesc tăiate pe bisectoare. **Toleranța**
+  (implicit 0,01 mm) e cât se pot abate curbele chenarului de forma exactă. Cât panoul e deschis, chenarul se vede pe pânză,
+  punctat, iar panoul spune câte motive, laturi și colțuri ies, sau de ce nu se poate (o curbă mai strânsă decât motivul,
+  motivele întinse peste 50 %, un vârf care ar lăsa un gol). **Fă chenarul** pune motivele într-o piesă nouă, grupată, fără
+  operații, aleasă, într-un pas de anulare; motivele și conturul rămân.
 
 Cât panoul e deschis, copiile se văd pe pânză, punctat. Dacă rețeaua nu se poate face (valori greșite, nimic ales, proiectul
 la plafon, copii prea departe), panoul spune de ce, iar Copiază rămâne inactiv. După copiere sunt alese originalul și copiile.

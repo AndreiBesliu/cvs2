@@ -17,6 +17,8 @@ import type { ResurseRelief } from '../relief/resurse.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
 import type { OperatieBoolean, RezultatBoolean } from '../model/boolean.ts';
+import type { OptiuniChenar } from '../model/chenar.ts';
+import type { RezultatChenarSelectie } from '../model/chenarSelectie.ts';
 import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
@@ -140,9 +142,9 @@ async function calculeaza(cerere: CerereCam, transfer: Transferable[], o: Optiun
   const fel = cerere.fel;
   const spune = (rez: 'ok' | 'eroare' | 'anulat'): void => {
     // Nici feliile laserului (felia 17.D↑d-2): o bucată a exportului laserului, care nu e un calcul spus. Nici „prea îngust”
-    // (felia 21.B↑b): benzile unei vederi, nu un calcul al omului. Nici booleanul (felia 10.7↑a): un fel nou ar cere lista
-    // albă a serverului (`shared/utilizare.ts`).
-    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns' || fel === 'boolean') return;
+    // (felia 21.B↑b): benzile unei vederi, nu un calcul al omului. Nici booleanul (felia 10.7↑a) și nici chenarul (felia 10.8↑b): un
+    // fel nou ar cere lista albă a serverului (`shared/utilizare.ts`).
+    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns' || fel === 'boolean' || fel === 'chenar') return;
     spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });
   };
   try {
@@ -292,6 +294,11 @@ export function conversieInBazin(document: Document, cerere: CerereConversie, o:
 /** Legarea căilor (ADR 0182, felia 10.3↑o), pe documentul dat: piesele schimbate și instanțele de șters. */
 export function legareInBazin(document: Document, cerere: CerereLegare, optiuni: OptiuniLegare, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatLegare> {
   return calculeaza({ fel: 'legare', document, cerere, optiuni, indexFoaie }, [], o) as Promise<RezultatLegare>;
+}
+
+/** Chenarul vectorial (ADR 0187, felia 10.8↑b), pe documentul dat: formele lui, sau motivul refuzului. */
+export function chenarInBazin(document: Document, selectie: readonly string[], optiuni: OptiuniChenar, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatChenarSelectie> {
+  return calculeaza({ fel: 'chenar', document, selectie, optiuni, indexFoaie }, [], o) as Promise<RezultatChenarSelectie>;
 }
 
 /** Booleanul pe oricâte forme (ADR 0186, felia 10.7↑a): formele noi și instanțele de șters, sau motivul refuzului. */

@@ -137,7 +137,7 @@ function lipsuri(m: Manual, usi: readonly Usa[]): string[] {
   return out;
 }
 
-test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sunt 148)', () => {
+test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sunt 149)', () => {
   assert.equal(new Set(USI.map((u) => u.id)).size, USI.length);
   for (const u of USI) for (const l of LIMBI_MANUAL) assert.ok(numeScurt(u.eticheta[l]).length >= 2, `${u.id} (${l})`);
   assert.equal(numeScurt('Transformare (S): mânerele'), 'Transformare');
@@ -170,8 +170,8 @@ test('ușile: fiecare are o etichetă cu nume scurt, fără id-uri repetate (sun
   // „Taie în felii…” (ADR 0394 §3, felia 21.C↑c-2), încă una: `document.taie-felii`. Comutatorul Ghidaje (ADR 0250, felia
   // 28.1↑t), încă una: `editare.ghidaje`. Clipboardul (ADR 0254 §3, felia 28.2↑-1), încă patru: `document.decupeaza`,
   // `document.copiaza`, `document.lipeste`, `document.lipeste-pe-loc`. Conturul reliefului (ADR 0328, felia 19.1↑m-2), încă
-  // una: `foaie.contur-relief`.
-  assert.equal(USI.length, 148);
+  // una: `foaie.contur-relief`. Chenarul vectorial (ADR 0187, felia 10.8↑b), încă una: `foaie.chenar`.
+  assert.equal(USI.length, 149);
 });
 
 test('fiecare ușă e acoperită, în ambele limbi, de un capitol care o numește cu eticheta din interfață', () => {

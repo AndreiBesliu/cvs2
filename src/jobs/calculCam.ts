@@ -20,6 +20,7 @@ import { incrucisariPiesei, type RezultatIncrucisariPiesei } from '../cam/incruc
 import { feliiLaserFoaie, type RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import { leagaCaile, type RezultatLegare } from '../model/legareCai.ts';
 import { booleanSelectie, type RezultatBoolean } from '../model/boolean.ts';
+import { chenarSelectie, type RezultatChenarSelectie } from '../model/chenarSelectie.ts';
 import { taieInPanouri } from '../model/panouri.ts';
 import { taie, type RezultatTaiere } from '../model/taiere.ts';
 import { CONTRACTE } from '../post/contracte/index.ts';
@@ -347,7 +348,7 @@ export function calculeazaPotrivirea(doc: Document, dop: number, reliefuri?: Res
 
 /** Răspunsul unei cereri, cu tablourile lui de transferat (ADR 0014). */
 export type RaspunsCalcul = {
-  readonly raspuns: RaspunsExport | RaspunsTraseu | RaspunsSimulare | RaspunsPotrivire | RezumatJob | VerificarePanou | RezultatReparare | RezultatTaiere | RezultatConversie | RezultatLegare | RezultatBoolean | RezultatIncrucisariPiesei
+  readonly raspuns: RaspunsExport | RaspunsTraseu | RaspunsSimulare | RaspunsPotrivire | RezumatJob | VerificarePanou | RezultatReparare | RezultatTaiere | RezultatConversie | RezultatLegare | RezultatBoolean | RezultatChenarSelectie | RezultatIncrucisariPiesei
     | RaspunsCotePlan | Float64Array[] | RezultatFeliiLaser | Float32Array<ArrayBuffer>;
   readonly transfer: ArrayBuffer[];
 };
@@ -404,6 +405,8 @@ export async function raspunde(c: CerereCam): Promise<RaspunsCalcul> {
       return { raspuns: leagaCaile(c.document, c.cerere, c.optiuni, c.indexFoaie ?? 0), transfer: [] };
     case 'boolean':
       return { raspuns: booleanSelectie(c.document, c.indexFoaie ?? 0, c.selectie, c.op), transfer: [] };
+    case 'chenar':
+      return { raspuns: chenarSelectie(c.document, c.indexFoaie ?? 0, c.selectie, c.optiuni), transfer: [] };
     case 'incrucisari':
       return { raspuns: incrucisariPiesei(c.document, c.cerere, c.indexFoaie ?? 0), transfer: [] };
     case 'felii-laser':

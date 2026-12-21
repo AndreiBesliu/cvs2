@@ -190,3 +190,28 @@ fără vârfuri unul în altul); tangenta din limită, direct (cu capetele retra
 refuzul abaterii scos, e echivalentă azi: anvelopa ajunge sub toleranță pe orice hartă netedă, iar o otravă care strică
 doar derivatele face mai multe segmente, nu un desen stricat; o otravă care strică harta, S10, e refuzată de gardă). Din nou,
 pe codul de acum: `10.8a-1` 15 / 15, `10.8a-2` 8 / 8, `10.8a-3` 13 / 13, `10.8a-4` 3 / 3.
+
+## Implementarea (10.8↑b, felul „Chenar” în secțiunea Copiere)
+
+1. **Alegerea** (§1): `src/model/chenarSelectie.ts` (`chenarSelectie`), pur, în workerul CAM (cererea `chenar` a
+   protocolului, `chenarVectori` din `actiuniExportCalcul.ts`): două sau trei forme alese, în ordinea alegerii: motivul de
+   latură, apoi (opțional) motivul de colț, la urmă conturul. Refuzurile noi: `alese` (una singură, patru sau mai multe, sau
+   aceeași de două ori), `compusa` (conturul cu mai multe contururi), `relief` (un relief sau un model printre ele); restul
+   sunt ale chenarului. Totul în lume, deci formele ieșite intră direct în piesă.
+2. **Panoul** (§7): al patrulea fel în „Copiază în rețea”, „Chenar”, cu „Pe margini curbe” (Îndoit / Rigid), „Pe fiecare
+   latură” (Umplut exact / Lățimea păstrată / Număr ales, cu „Motive pe latură”), „Partea” (În afară / Înăuntru / Pe contur),
+   „Depărtat de contur”, „Colț peste” și „Toleranța”, ținute cu formularul rețelei (`cncvs2.retea`). Marginile câmpurilor
+   (`citesteChenar`, în `editareCalcul.ts`) sunt scrise acolo, ca modulul editării să nu aducă tot chenarul. Calculul pleacă la
+   200 ms după ultima schimbare (a câmpurilor, a alegerii sau a documentului) și se anulează la următoarea; panoul spune
+   motivul (întâi câmpul greșit, apoi alegerea, apoi refuzul chenarului, apoi verdictul piesei noi) sau câte motive, laturi și
+   colțuri ies. **Previzualizarea:** formele chenarului, punctate, nu doar cutiile motivelor (aceeași cale ca offsetul).
+3. **Rezultatul** (§6): „Fă chenarul” rulează acțiunea nouă `foaie.chenar` cu formele calculate pe documentul de acum: o
+   piesă nouă, grupată (un element pe formă), fără operații, cu instanța în originea foii, aleasă, într-un pas de anulare
+   (aceeași comandă ca „Contur din relief”, `comandaDesenCota`). Motivele și conturul rămân. Un rezultat calculat pe alt
+   document nu se pune (panoul se întoarce la „Se calculează…”).
+
+Mărimea: pornirea +0,1 kB (rândul acțiunii din registru și eticheta ei; cu ușa și cu Atelierul 124,2 / 125), totalul
++6,5 kB (chenarul în workerul CAM). Probele: `test/unit/chenar.selectie.test.ts` (alegerea pe hârtie: 36 de motive pe
+dreptunghiul 100 × 60 cu motivul 10 × 5, în banda [15, 125] × [15, 85]; colțurile; refuzurile; acțiunea), `test/e2e/chenar.spec.ts`
+(cu motivul 10 × 10: 40 de motive; panoul, previzualizarea, piesa nouă, anularea, motivul întinderii și al câmpului greșit). Manualul, în ambele limbi (capitolul
+transformărilor, „Chenar”).

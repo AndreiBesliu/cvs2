@@ -1,4 +1,4 @@
-import { booleanInBazin, CalculAnulat, conversieInBazin, LucratorCazut, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
+import { booleanInBazin, CalculAnulat, chenarInBazin, conversieInBazin, LucratorCazut, exportInBazin, feliiLaserInBazin, incrucisariInBazin, legareInBazin, neajunsInBazin, panouriInBazin, potrivireInBazin, reparareInBazin, simulareInBazin, taiereInBazin, timpInBazin, traseuInBazin, verificareInBazin } from '../jobs/bazinCam.ts';
 import { fireImplicite, simuleazaInBazin, SimulareAnulata } from '../jobs/bazin.ts';
 import { despacheteaza, impacheteaza } from '../jobs/impachetare.ts';
 import type { CerereNeajuns, DopExportat, ParteDesprinsa } from '../jobs/protocolCam.ts';
@@ -17,6 +17,8 @@ import { sha256Hex, type FisierExportat } from '../post/export.ts';
 import { faraComentariiOcteti, foiIdentice, numeInArhiva } from '../post/foi.ts';
 import { inceputDinOcteti } from '../post/inceput.ts';
 import type { CerereReparare, OptiuniReparare, RezultatReparare, VerificarePanou } from '../model/reparare.ts';
+import type { OptiuniChenar } from '../model/chenar.ts';
+import type { RezultatChenarSelectie } from '../model/chenarSelectie.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legareCai.ts';
 import type { OperatieBoolean, RezultatBoolean } from '../model/boolean.ts';
@@ -298,6 +300,14 @@ export function reparaVectorii(doc: Document, cerere: CerereReparare, optiuni: O
  */
 export function booleanVectori(doc: Document, selectie: readonly string[], op: OperatieBoolean, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatBoolean> {
   return booleanInBazin(doc, selectie, op, semnal ? { semnal } : {}, indexFoaie);
+}
+
+/**
+ * Chenarul vectorial (ADR 0187, felia 10.8↑b), pe documentul din clipa cererii, în workerul CAM: formele lui, în lume, pe care
+ * acțiunea `foaie.chenar` le pune într-o piesă nouă, grupată, doar dacă documentul e încă același.
+ */
+export function chenarVectori(doc: Document, selectie: readonly string[], optiuni: OptiuniChenar, semnal?: AbortSignal, indexFoaie = 0): Promise<RezultatChenarSelectie> {
+  return chenarInBazin(doc, selectie, optiuni, semnal ? { semnal } : {}, indexFoaie);
 }
 
 /**
