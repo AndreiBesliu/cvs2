@@ -19,6 +19,7 @@ import type { CerereLegare, OptiuniLegare, RezultatLegare } from '../model/legar
 import type { OperatieBoolean, RezultatBoolean } from '../model/boolean.ts';
 import type { OptiuniChenar } from '../model/chenar.ts';
 import type { RezultatChenarSelectie } from '../model/chenarSelectie.ts';
+import type { OptiuniGuilloche, RezultatGuillocheSelectie } from '../model/guillocheSelectie.ts';
 import type { CerereIncrucisari, RezultatIncrucisariPiesei } from '../cam/incrucisariPiesei.ts';
 import type { RezultatFeliiLaser } from '../cam/feliiLaser.ts';
 import type { CerereConversie, RezultatConversie } from '../model/conversie.ts';
@@ -144,7 +145,7 @@ async function calculeaza(cerere: CerereCam, transfer: Transferable[], o: Optiun
     // Nici feliile laserului (felia 17.D↑d-2): o bucată a exportului laserului, care nu e un calcul spus. Nici „prea îngust”
     // (felia 21.B↑b): benzile unei vederi, nu un calcul al omului. Nici booleanul (felia 10.7↑a) și nici chenarul (felia 10.8↑b): un
     // fel nou ar cere lista albă a serverului (`shared/utilizare.ts`).
-    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns' || fel === 'boolean' || fel === 'chenar') return;
+    if (fel === 'cote' || fel === 'cote-plan' || fel === 'incrucisari' || fel === 'felii-laser' || fel === 'neajuns' || fel === 'boolean' || fel === 'chenar' || fel === 'guilloche') return;
     spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });
   };
   try {
@@ -299,6 +300,11 @@ export function legareInBazin(document: Document, cerere: CerereLegare, optiuni:
 /** Chenarul vectorial (ADR 0187, felia 10.8↑b), pe documentul dat: formele lui, sau motivul refuzului. */
 export function chenarInBazin(document: Document, selectie: readonly string[], optiuni: OptiuniChenar, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatChenarSelectie> {
   return calculeaza({ fel: 'chenar', document, selectie, optiuni, indexFoaie }, [], o) as Promise<RezultatChenarSelectie>;
+}
+
+/** Guilloche-ul (ADR 0188, felia 10.9↑c), pe documentul dat: formele lui, sau motivul refuzului. */
+export function guillocheInBazin(document: Document, selectie: readonly string[], optiuni: OptiuniGuilloche, o: OptiuniCam = {}, indexFoaie = 0): Promise<RezultatGuillocheSelectie> {
+  return calculeaza({ fel: 'guilloche', document, selectie, optiuni, indexFoaie }, [], o) as Promise<RezultatGuillocheSelectie>;
 }
 
 /** Booleanul pe oricâte forme (ADR 0186, felia 10.7↑a): formele noi și instanțele de șters, sau motivul refuzului. */

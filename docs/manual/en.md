@@ -566,7 +566,7 @@ field.
 
 ## Transforming, mirroring, copying and offset
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, vectori.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, foaie.guilloche, vectori.offset
 
 The **Transform** tool (`S`) shows the handles on the selection's box and transforms the shape exactly (arcs stay arcs while
 the scaling is proportional):
@@ -659,6 +659,18 @@ a single undo step. The copies are independent parts (as with Duplicate): each o
   canvas, dashed, and the panel says how many motifs, sides and corners come out, or why it cannot be made (a curve tighter
   than the motif, motifs stretched over 50%, a vertex that would leave a gap). **Make border** puts the motifs in a new grouped
   part, with no operations, chosen, in one undo step; the motifs and the contour stay.
+- **Guilloche**: the pattern of interlaced lines on banknotes, diplomas and watch dials, to engrave with a V bit.
+  **Hypotrochoid** (a small circle, of radius **r**, rolls inside a fixed circle of radius **R**: a flower with petals towards
+  the centre) or **Epitrochoid** (outside: loops towards the outside); **d** is how far from the small circle's centre the
+  traced point sits. The curve closes by itself, after as many turns as R and r ask (over 500, refused). **Layers** (1–5)
+  adds more curves, with d raised from one to the next by the **d step**, so they interlace; **Rotation** turns it. With no
+  shape chosen, the spirograph sits at the centre of the sheet; with a closed shape chosen, at its centre, and it is clipped
+  to it (only what is inside stays, in open pieces). **Rosette**: the chosen shape repeats **Copies** times around its centre
+  (or, with a second closed shape chosen with Shift + click, around that one's centre, clipped to it), over the full circle or
+  the **Angle** given, shrinking step by step to the **Scale** of the last copy and turned by the **Twist** on each copy.
+  **Tolerance** (0.01 mm by default) is how far the curve may stray from the exact one. While the panel is open, the guilloche
+  shows on the canvas, dashed, and the panel says how many paths come out; **Make guilloche** puts them in a new grouped part,
+  with no operations, chosen, in one undo step.
 
 While the panel is open, the copies show on the canvas, dashed. If the array cannot be made (wrong values, nothing chosen,
 the project at its cap, copies too far away), the panel says why and Copy stays inactive. After copying, the original and

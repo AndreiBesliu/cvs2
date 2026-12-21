@@ -10,6 +10,7 @@ import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, limba, t, type CheieSimpla } from '../i18n/t.ts';
 import type { OptiuniChenar } from '../model/chenar.ts';
 import type { RezultatChenarSelectie } from '../model/chenarSelectie.ts';
+import type { OptiuniGuilloche, RezultatGuillocheSelectie } from '../model/guillocheSelectie.ts';
 import type { Document, FormaDoc, Ghidaj, Nod } from '../model/document.ts';
 import { unesteCuFreza } from '../model/unireFreza.ts';
 import { areArce, documentTransformat, formeScalate, matriceInclinare, transforma, UNGHI_MAXIM_INCLINARE, type Transformare } from '../model/transformare.ts';
@@ -17,7 +18,7 @@ import type { ContextDocument } from '../ui/actiuniDocument.ts';
 import type { ProgramOcolit } from '../ui/actiuniExportTipuri.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
-  citesteChenar, FORMULAR_RETEA, type FormularRetea, type MotivFormularChenar, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
+  citesteChenar, citesteGuilloche, FORMULAR_RETEA, type FormularRetea, type MotivFormularChenar, type MotivFormularGuilloche, fractiiDinPunct, fractiiPunct, idGhidaj, manerLovit, manereVazute, modManer, numeScurt, punctDinFractii, punctManer,
   PUNCTE_CUTIE, ROTIRE_PX, susEticheta, tasteDin, tinteFoaie, transformareManer, transformareManerLipita, type AltFix, type Fractii, type LipirePunct, type Maner,
   type PunctCutie, type Taste, type TransformareManer,
 } from './editareCalcul.ts';
@@ -180,12 +181,16 @@ function formularSalvat(): FormularRetea {
     const o = x as Record<string, unknown>;
     const text = (k: keyof FormularRetea): string => (typeof o[k] === 'string' ? (o[k] as string) : (FORMULAR_RETEA[k] as string));
     return {
-      fel: o.fel === 'cerc' || o.fel === 'curba' || o.fel === 'chenar' ? o.fel : 'grila', coloane: text('coloane'), randuri: text('randuri'), spatiuX: text('spatiuX'), spatiuY: text('spatiuY'),
+      fel: o.fel === 'cerc' || o.fel === 'curba' || o.fel === 'chenar' || o.fel === 'guilloche' ? o.fel : 'grila', coloane: text('coloane'), randuri: text('randuri'), spatiuX: text('spatiuX'), spatiuY: text('spatiuY'),
       numar: text('numar'), centruX: text('centruX'), centruY: text('centruY'), unghi: text('unghi'), roteste: o.roteste !== false, copiiCurba: text('copiiCurba'),
       pozitieCurba: o.pozitieCurba === 'stanga' || o.pozitieCurba === 'dreapta' ? o.pozitieCurba : 'centru', distantaCurba: text('distantaCurba'),
       formaChenar: o.formaChenar === 'rigid' ? 'rigid' : 'indoit', numarChenar: o.numarChenar === 'latime' || o.numarChenar === 'ales' ? o.numarChenar : 'intins',
       nChenar: text('nChenar'), parteChenar: o.parteChenar === 'inauntru' || o.parteChenar === 'centru' ? o.parteChenar : 'afara',
       decalajChenar: text('decalajChenar'), unghiChenar: text('unghiChenar'), tolerantaChenar: text('tolerantaChenar'),
+      felGuilloche: o.felGuilloche === 'epi' || o.felGuilloche === 'rozeta' ? o.felGuilloche : 'hipo',
+      RGuilloche: text('RGuilloche'), rGuilloche: text('rGuilloche'), dGuilloche: text('dGuilloche'), straturiGuilloche: text('straturiGuilloche'),
+      pasDGuilloche: text('pasDGuilloche'), rotireGuilloche: text('rotireGuilloche'), nGuilloche: text('nGuilloche'), unghiGuilloche: text('unghiGuilloche'),
+      scalaGuilloche: text('scalaGuilloche'), rasucireGuilloche: text('rasucireGuilloche'), tolerantaGuilloche: text('tolerantaGuilloche'),
     };
   } catch {
     return FORMULAR_RETEA;
@@ -346,7 +351,7 @@ function scrieLocal(cheie: string, valoare: string): void {
 /** Starea „în calcul” a chenarului, un singur obiect: setată din nou, nu mai redesenează editarea (recenzia lui 10.8↑b). */
 const inCalcul: StareChenar = { fel: 'calcul' };
 /** Calculul chenarului (ADR 0187, felia 10.8↑b): în curs, gata (pe documentul de atunci), sau căzut. */
-type StareChenar = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly doc: Document; readonly rez: RezultatChenarSelectie } | { readonly fel: 'eroare' };
+type StareChenar = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly doc: Document; readonly rez: RezultatChenarSelectie | RezultatGuillocheSelectie } | { readonly fel: 'eroare' };
 type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
 
 /** Ca la pânză: cât de departe de contur prinde un clic (px) și de la cât începe o tragere (px). */
@@ -644,25 +649,31 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Chenarul (ADR 0187, felia 10.8↑b): calculul e al workerului CAM, pe documentul și alegerea de acum, la 200 ms după ultima
   // schimbare; panoul arată motivul sau câte motive ies, iar pânza formele lor, punctate. „Fă chenarul” pune formele într-o
   // piesă nouă (`foaie.chenar`) doar dacă documentul e încă cel calculat.
-  const panouChenar = panouRetea && formRetea.fel === 'chenar';
+  // Guilloche-ul (ADR 0188, felia 10.9↑c) merge pe același drum: calculul în workerul CAM, previzualizarea, piesa nouă.
+  const eGuilloche = formRetea.fel === 'guilloche';
+  const panouChenar = panouRetea && (formRetea.fel === 'chenar' || eGuilloche);
   const optiuniChenar = useMemo(() => citesteChenar(formRetea), [formRetea]);
+  const optiuniGuilloche = useMemo(() => citesteGuilloche(formRetea), [formRetea]);
   const [stareChenar, setStareChenar] = useState<StareChenar>({ fel: 'calcul' });
   useEffect(() => {
-    if (!panouChenar || typeof optiuniChenar === 'string' || selectie.length < 2 || selectie.length > 3) { setStareChenar(inCalcul); return undefined; }
+    const opt = eGuilloche ? optiuniGuilloche : optiuniChenar;
+    if (!panouChenar || typeof opt === 'string' || (!eGuilloche && (selectie.length < 2 || selectie.length > 3))) { setStareChenar(inCalcul); return undefined; }
     const s = new AbortController();
     const laCerere = doc, alese = [...selectie];
     setStareChenar(inCalcul);
     const ceas = setTimeout(() => {
-      import('../ui/actiuniExportCalcul.ts').then((calc) => calc.chenarVectori(laCerere, alese, optiuniChenar, s.signal, indexFoaie).then((rez) => {
+      import('../ui/actiuniExportCalcul.ts').then((calc) => (typeof optiuniGuilloche !== 'string' && eGuilloche
+        ? calc.guillocheVectori(laCerere, alese, optiuniGuilloche, s.signal, indexFoaie)
+        : calc.chenarVectori(laCerere, alese, optiuniChenar as OptiuniChenar, s.signal, indexFoaie)).then((rez) => {
         if (!s.signal.aborted) setStareChenar({ fel: 'gata', doc: laCerere, rez });
       }, (e: unknown) => {
         if (s.signal.aborted || e instanceof calc.CalculAnulat) return;
-        reportError(new Error(`chenarul: ${e instanceof Error ? e.message : String(e)}`));
+        reportError(new Error(`${eGuilloche ? 'guilloche-ul' : 'chenarul'}: ${e instanceof Error ? e.message : String(e)}`));
         setStareChenar({ fel: 'eroare' });
       }), () => { if (!s.signal.aborted) setStareChenar({ fel: 'eroare' }); });
     }, 200);
     return () => { clearTimeout(ceas); s.abort(); };
-  }, [panouChenar, optiuniChenar, doc, selectie, indexFoaie]);
+  }, [panouChenar, eGuilloche, optiuniChenar, optiuniGuilloche, doc, selectie, indexFoaie]);
   // Verdictul piesei noi (recenzia lui 10.8↑b): `comandaDesenCota` execută comanda și judecă documentul întreg, deci se ține
   // minte pe rezultat și document, nu se reface la fiecare randare.
   const verdictChenar = useMemo((): CheieSimpla | null => {
@@ -2011,7 +2022,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       ) : null}
       {panouChenar && stareChenar.fel === 'gata' && stareChenar.rez.ok && stareChenar.doc === doc && !vedere3d ? (
         // Previzualizarea chenarului (ADR 0187 §7): formele motivelor, punctate, cât panoul e deschis.
-        <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid="chenar-previzualizare"
+        <svg className="rigle-desen" width={marime.latime} height={marime.inaltime} aria-hidden="true" data-testid={eGuilloche ? 'guilloche-previzualizare' : 'chenar-previzualizare'}
           data-forme={stareChenar.rez.forme.length}>
           {stareChenar.rez.forme.map((f, i) => (f.tip === 'cale' ? <path key={i} className="offset-previzualizare" d={drumSvg(f, vedere)} /> : null))}
         </svg>
@@ -2239,8 +2250,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               <PanouRetea form={formRetea} onForm={scrieFormular} foaie={foaie?.stoc ?? { latime: 0, inaltime: 0 }} curba={curbaAleasa}
                 chenar={{
                   optiuni: optiuniChenar, alese: numeChenar, stare: stareChenar.fel === 'gata' && stareChenar.doc !== doc ? inCalcul : stareChenar,
-                  verdict: verdictChenar,
-                  onFa: (forme) => { ruleaza('foaie.chenar', { formeNoi: () => forme }); setPanou(null); },
+                  verdict: verdictChenar, optiuniGuilloche,
+                  onFa: (forme) => { ruleaza(eGuilloche ? 'foaie.guilloche' : 'foaie.chenar', { formeNoi: () => forme }); setPanou(null); },
                 }}
                 motivActiune={(r) => {
                   // Pe curbă, întâi motivul curbei (lipsă, compusă, fără lungime, nimic de copiat), apoi verdictul acțiunii.
@@ -3500,6 +3511,8 @@ function IconaRetea(): ReactElement {
 /** Ce îi trebuie panoului pentru chenar (ADR 0187, felia 10.8↑b): opțiunile citite, câte forme sunt alese, calculul, verdictul. */
 type PanouChenarProps = {
   readonly optiuni: OptiuniChenar | MotivFormularChenar;
+  /** Guilloche-ul (felia 10.9↑c): opțiunile citite, sau câmpul greșit. */
+  readonly optiuniGuilloche: OptiuniGuilloche | MotivFormularGuilloche;
   /** Numele formelor alese, în ordinea alegerii. */
   readonly alese: readonly string[];
   readonly stare: StareChenar;
@@ -3522,22 +3535,24 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
   const r = citesteRetea(form, foaie, curba);
   const radacina = useRef<HTMLDivElement | null>(null);
   useInFereastra(radacina);
-  const eChenar = form.fel === 'chenar';
-  // Chenarul: întâi câmpul greșit, apoi alegerea, apoi calculul (refuzul lui), apoi verdictul acțiunii.
+  const eGuilloche = form.fel === 'guilloche';
+  const eChenar = form.fel === 'chenar' || eGuilloche;
+  // Chenarul și guilloche-ul: întâi câmpul greșit, apoi alegerea, apoi calculul (refuzul lui), apoi verdictul acțiunii.
   const ch = chenar.stare;
   const formeChenar = ch.fel === 'gata' && ch.rez.ok ? ch.rez.forme : null;
-  const motivChenar = !eChenar ? null : typeof chenar.optiuni === 'string' ? t(`editare.retea.chenar.camp.${chenar.optiuni}`)
-    : chenar.alese.length < 2 || chenar.alese.length > 3 ? t('editare.retea.chenar.motiv.alese')
+  const motivChenar = !eChenar ? null : eGuilloche && typeof chenar.optiuniGuilloche === 'string' ? t(`editare.retea.guilloche.camp.${chenar.optiuniGuilloche}` as CheieSimpla)
+    : !eGuilloche && typeof chenar.optiuni === 'string' ? t(`editare.retea.chenar.camp.${chenar.optiuni}`)
+    : !eGuilloche && (chenar.alese.length < 2 || chenar.alese.length > 3) ? t('editare.retea.chenar.motiv.alese')
       : ch.fel === 'eroare' ? t('editare.retea.chenar.eroare')
         : ch.fel === 'calcul' ? t('editare.retea.chenar.calcul')
-          : !ch.rez.ok ? t(`editare.retea.chenar.motiv.${ch.rez.motiv}`)
+          : !ch.rez.ok ? t(`editare.retea.${eGuilloche ? 'guilloche' : 'chenar'}.motiv.${ch.rez.motiv}` as CheieSimpla)
             : chenar.verdict ? t(chenar.verdict) : null;
   const motiv = eChenar ? motivChenar : typeof r === 'string' ? t(`editare.retea.motiv.${r}`) : (() => {
     const m = motivActiune(r);
     return m === 'motiv.nicio-selectie' ? t('editare.retea.nicio-selectie') : m ? t(m) : null;
   })();
   // Un rând de alegeri (butoane radio) al chenarului; cu `titluri`, fiecare buton își spune efectul în sfat.
-  const alegere = <K extends 'formaChenar' | 'numarChenar' | 'parteChenar'>(k: K, eticheta: string, valori: readonly FormularRetea[K][], cheie: (v: FormularRetea[K]) => string, titluri: boolean): ReactElement => (
+  const alegere = <K extends 'formaChenar' | 'numarChenar' | 'parteChenar' | 'felGuilloche'>(k: K, eticheta: string, valori: readonly FormularRetea[K][], cheie: (v: FormularRetea[K]) => string, titluri: boolean): ReactElement => (
     <div className="fel-retea" role="radiogroup" aria-label={eticheta} data-retea-alegere={k}>
       {valori.map((v) => (
         <button key={v} type="button" role="radio" aria-checked={form[k] === v} aria-pressed={form[k] === v} data-retea-valoare={v}
@@ -3547,7 +3562,7 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
       ))}
     </div>
   );
-  const camp = (k: 'coloane' | 'randuri' | 'spatiuX' | 'spatiuY' | 'numar' | 'centruX' | 'centruY' | 'unghi' | 'copiiCurba' | 'distantaCurba' | 'nChenar' | 'decalajChenar' | 'unghiChenar' | 'tolerantaChenar', eticheta: string, loc?: string): ReactElement => (
+  const camp = (k: 'coloane' | 'randuri' | 'spatiuX' | 'spatiuY' | 'numar' | 'centruX' | 'centruY' | 'unghi' | 'copiiCurba' | 'distantaCurba' | 'nChenar' | 'decalajChenar' | 'unghiChenar' | 'tolerantaChenar' | 'RGuilloche' | 'rGuilloche' | 'dGuilloche' | 'straturiGuilloche' | 'pasDGuilloche' | 'rotireGuilloche' | 'nGuilloche' | 'unghiGuilloche' | 'scalaGuilloche' | 'rasucireGuilloche' | 'tolerantaGuilloche', eticheta: string, loc?: string): ReactElement => (
     <label className="camp-retea">
       <span>{eticheta}</span>
       <input value={form[k]} inputMode="decimal" placeholder={loc} data-retea={k} onChange={(e) => { onForm({ ...form, [k]: e.target.value }); }} />
@@ -3562,7 +3577,7 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
         onInchide();
       }}>
       <div className="fel-retea" role="radiogroup" aria-label={t('editare.copiere')}>
-        {(['grila', 'cerc', 'curba', 'chenar'] as const).map((f) => (
+        {(['grila', 'cerc', 'curba', 'chenar', 'guilloche'] as const).map((f) => (
           <button key={f} type="button" role="radio" aria-checked={form.fel === f} aria-pressed={form.fel === f} data-retea-fel={f}
             onClick={() => { onForm({ ...form, fel: f }); }}>
             {t(`editare.retea.${f}`)}
@@ -3595,9 +3610,33 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
               ))}
             </dl>
           ) : <p className="nota-retea">{t('editare.retea.chenar.ales')}</p>}
-          {ch.fel === 'gata' && ch.rez.ok ? (
+          {ch.fel === 'gata' && ch.rez.ok && 'motive' in ch.rez ? (
             <p className="nota-retea" data-testid="rezultat-chenar">
               {t('editare.retea.chenar.rezultat', { motive: String(ch.rez.motive), laturi: String(ch.rez.laturi), colturi: String(ch.rez.colturi) })}
+            </p>
+          ) : null}
+        </div>
+      ) : form.fel === 'guilloche' ? (
+        <div className="campuri-retea" data-testid="campuri-guilloche">
+          {alegere('felGuilloche', t('editare.retea.guilloche.fel'), ['hipo', 'epi', 'rozeta'], (k) => `editare.retea.guilloche.fel.${k}`, true)}
+          {form.felGuilloche === 'rozeta' ? (<>
+            {camp('nGuilloche', t('editare.retea.guilloche.n'))}
+            {camp('unghiGuilloche', t('editare.retea.guilloche.unghi'))}
+            {camp('scalaGuilloche', t('editare.retea.guilloche.scala'))}
+            {camp('rasucireGuilloche', t('editare.retea.guilloche.rasucire'))}
+          </>) : (<>
+            {camp('RGuilloche', t('editare.retea.guilloche.R'))}
+            {camp('rGuilloche', t('editare.retea.guilloche.r'))}
+            {camp('dGuilloche', t('editare.retea.guilloche.d'))}
+            {camp('straturiGuilloche', t('editare.retea.guilloche.straturi'))}
+            {camp('pasDGuilloche', t('editare.retea.guilloche.pas-d'))}
+            {camp('rotireGuilloche', t('editare.retea.guilloche.rotire'))}
+            {camp('tolerantaGuilloche', t('editare.retea.guilloche.toleranta'))}
+          </>)}
+          <p className="nota-retea">{t(form.felGuilloche === 'rozeta' ? 'editare.retea.guilloche.ales-rozeta' : 'editare.retea.guilloche.ales')}</p>
+          {ch.fel === 'gata' && ch.rez.ok && 'cai' in ch.rez ? (
+            <p className="nota-retea" data-testid="rezultat-guilloche">
+              {t(ch.rez.decupat ? 'editare.retea.guilloche.rezultat-decupat' : 'editare.retea.guilloche.rezultat', { cai: String(ch.rez.cai) })}
             </p>
           ) : null}
         </div>
@@ -3635,9 +3674,9 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
       {motiv ? <p className="motiv-retea" role="status" data-testid="motiv-retea">{motiv}</p> : null}
       <div className="butoane-retea">
         {eChenar ? (
-          <button type="button" className="principal" data-retea="chenar" disabled={motiv !== null || formeChenar === null}
+          <button type="button" className="principal" data-retea={eGuilloche ? 'guilloche' : 'chenar'} disabled={motiv !== null || formeChenar === null}
             onClick={() => { if (formeChenar) chenar.onFa(formeChenar); }}>
-            {t('editare.retea.chenar.fa')}
+            {t(eGuilloche ? 'editare.retea.guilloche.fa' : 'editare.retea.chenar.fa')}
           </button>
         ) : (
           <button type="button" className="principal" data-retea="copiaza" disabled={motiv !== null || typeof r === 'string'}
