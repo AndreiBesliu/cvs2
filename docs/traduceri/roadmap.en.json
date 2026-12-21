@@ -5061,6 +5061,10 @@
       "ro": "Profilul desenat",
       "en": "The drawn profile"
     },
+    "900af51f06697323": {
+      "ro": "Relieful exportat ca STL sau OBJ",
+      "en": "The relief exported as STL or OBJ"
+    },
     "90214645e1c0b62a": {
       "ro": "N axe din prima zi",
       "en": "N axes from day one"

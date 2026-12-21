@@ -1388,6 +1388,16 @@ height and the base come from the window. The same goes for a **TIFF** (8 or 16 
 browser does not decode it, so the application reads it, with every grey step; what it cannot read yet (JPEG in TIFF, for
 example) says why.
 
+**The relief as STL or OBJ:** also in the **Relief** section, **Export as STL / OBJ** downloads the relief (the visible layers,
+composited) as a 3D mesh, for a 3D printer, another CAM program or a client. The **File** is STL (binary) or OBJ; the **Shape**
+is **Closed, with a base** (the default: the surface, the walls down to a flat base and the base, ready to print) or **Surface
+only**. The base sits at the **Base thickness** (2 mm by default) below the lowest point of the zero plane and the relief. The
+**Tolerance** (0.02 mm by default) is how far the surface may sit, vertically, from any point of the relief: the mesh is
+simplified only as long as every point stays within the tolerance (a smooth relief gives few triangles, a noisy one many); 0
+keeps every point. In the file, in mm: X and Y from the corner of the relief, at its size on the sheet, Z = 0 at the zero plane;
+the vertices sit at the cell centres, so the mesh is half a cell smaller on every edge. The rotation and the place on the sheet
+are left out. A mesh of over 10 million triangles (~500 MB of STL) is refused, with the advice to raise the tolerance.
+
 **A new layer from an image:** with a relief selected, the “Relief from image” window also has **A new layer on “…”**, next to
 **A new part** (the default). The image is centred on the relief, at **Image width on the relief** (by default the relief's
 width): each cell takes the pixel its centre falls in, what falls outside the relief is cropped, and around the image the
