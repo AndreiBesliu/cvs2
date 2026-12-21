@@ -90,8 +90,8 @@ programul și pornirea neschimbate; nimic nou în aplicație până la 10.9↑c.
 
 `decupeaza(forme, regiune)`, în `src/model/guilloche.ts`, pur: din fiecare formă rămân doar bucățile dinăuntrul regiunii
 (par-impar, cu `inRegiune`, ca tăierea), ca forme deschise; o formă toată înăuntru rămâne întreagă (închisă), una toată afară
-pleacă. Pe fiecare segment, partea se judecă în puncte dese (cel mult 0,05 mm pe coardă, de două ori mai dese pe arce și
-cubice, cel mult 4 000), iar o schimbare se caută prin înjumătățire până la 1e-12 din parametru; segmentul se taie acolo exact
+pleacă. Pe fiecare segment, partea se judecă în puncte dese, la pași egali în parametru, cel mult 0,05 mm pe curbă (din
+viteza maximă pe segment; vezi 10.9↑c-2 și 10.9↑c-3), cel mult 4 000, iar o schimbare se caută prin înjumătățire până la 1e-12 din parametru; segmentul se taie acolo exact
 (`adaugaNod`). Unde partea se schimbă chiar într-un vârf (nicio trecere pe segmente), se taie în vârf. Limita, spusă: o
 atingere sau o trecere dublă mai scurtă decât pasul de judecată nu se vede (rămâne bucata de dinainte).
 
@@ -127,7 +127,7 @@ rândul acțiunii în registrul de la pornire, +13 octeți gzip; restul la cerer
 - **Decuparea** judeca pe segment un număr de puncte din coardă (cel puțin 8): o cubică închisă în buclă (coarda 0) era
   judecată în 8 puncte, deci o bucată dinăuntru se pierdea, iar o ieșire scurtă rămânea și s-ar fi gravat dincolo de contur.
   Acum numărul vine dintr-o margine de sus a lungimii: la cubică, lungimea poligonului de control; la arc, lungimea lui
-  adevărată; la linie, coarda. Probele: contraexemplul recenziei (cubica (0, 0)→(0, 0), cu c1 (−30, 40) și c2 (30, 40), față
+  adevărată; la linie, coarda (în 10.9↑c-3, la cubică, 3 · cea mai lungă latură a poligonului de control). Probele: contraexemplul recenziei (cubica (0, 0)→(0, 0), cu c1 (−30, 40) și c2 (30, 40), față
   de fâșia x ∈ [1, 3], y ∈ [20, 50]) și 120 de cubice cu coarda mică, la întâmplare, față de un eșantionaj dens (aceleași
   bucăți înăuntru, toate în regiune); amândouă căzute pe codul de dinainte.
 - **„Fă chenarul” și „Fă guilloche-ul”** sunt două butoane, fiecare cu `data-retea` scris literal: catalogul utilizării
@@ -135,3 +135,12 @@ rândul acțiunii în registrul de la pornire, +13 octeți gzip; restul la cerer
 - Mărunțișurile: starea calculului pornește cu obiectul comun `inCalcul` (nu mai redesenează o dată la montare); în modul
   Guilloche, „Se calculează guilloche-ul…” și „Guilloche-ul nu s-a putut calcula…”; §6 de mai sus spune ce face garda;
   proba straturilor neîntregi; comentariul probei din sămânță.
+
+## Implementarea (10.9↑c-3, mărunțișurile recenziei lui 10.9↑c-2)
+
+- Cubica e eșantionată uniform în t, deci pasul pe curbă e viteza / n, iar viteza poate trece de media dată de lungimea
+  poligonului de control (exemplul recenziei: a = c1 = (0, 0), c2 = b = (10, 0), viteza 15 la mijloc, pasul 0,075 mm cu
+  200 de puncte). Acum n vine din viteza maximă: la cubică, 3 · cea mai lungă latură a poligonului de control (marginea
+  derivatei); arcul și linia, ca în c-2. Proba: o fâșie x ∈ [5,01; 5,06] pe cubica aceea, pierdută pe codul de dinainte.
+- Comentariile din cod și §4 de mai sus spun „pe curbă”, nu „pe coardă, de două ori mai dese”; comentariul probei din
+  sămânță spune ce face ea (R și r întregi, cazurile peste 8 ture sărite), iar variabila nefolosită a plecat.
