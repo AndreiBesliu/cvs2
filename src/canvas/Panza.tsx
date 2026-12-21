@@ -277,8 +277,9 @@ export function Panza({
   // Scara, spusă afară o dată pe vedere nouă (zoomul din bara de jos).
   useEffect(() => { if (vedere) onScara?.(vedere.scara); }, [vedere]);
 
-  // Cursorul, din vederea nouă (recenzia lui 28.2↑-26): rotița, zoomul cerut sau potrivirea mută desenul sub mausul nemișcat,
-  // iar bara de jos l-ar arăta după vederea veche până la mișcarea următoare. `mausPePanza` e ultimul loc văzut pe pânză.
+  // Cursorul, din vederea nouă (recenzia lui 28.2↑-26): zoomul cerut sau potrivirea mută desenul sub mausul nemișcat (rotița
+  // ține punctul de sub cursor), iar bara de jos l-ar arăta după vederea veche până la mișcarea următoare. `mausPePanza` e
+  // ultimul loc văzut pe pânză.
   const mausPePanza = useRef<{ clientX: number; clientY: number } | null>(null);
 
   const laDocument = useCallback((ev: { clientX: number; clientY: number }, v: Vedere) => {

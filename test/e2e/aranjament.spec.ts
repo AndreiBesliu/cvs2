@@ -129,7 +129,7 @@ test('meniul contului: „Aspectul…” după Manual, cu aranjamentul de acum; 
   const clasic = f.getByRole('radio', { name: 'Clasic', exact: true });
   await expect(clasic).toBeEnabled();
   await expect(clasic).not.toBeChecked();
-  await expect(clasic).toHaveAccessibleDescription('Bara de meniuri și bara de stare, ca în programele de birou. Docurile cu file și linia de comandă vin în curând.');
+  await expect(clasic).toHaveAccessibleDescription('Bara de meniuri, bara de stare și docul din stânga cu file, ca în programele de birou. Linia de comandă vine în curând.');
   const atelier = f.getByRole('radio', { name: 'Atelier', exact: true });
   await expect(atelier).toBeEnabled();
   await expect(atelier).not.toBeChecked();

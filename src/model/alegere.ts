@@ -17,15 +17,18 @@ import { elementeFoaie } from './lume.ts';
  * formele închise care cuprind punctul (regula evenodd), cea mai mică, ca o formă dinăuntrul alteia să rămână de ales cu un
  * clic (testul owner-ului: după un offset spre exterior, conturul nou, deasupra, prindea orice clic dinăuntru). Sau null.
  * `doarContur`: doar conturul (o imagine desfăcută de sub desen, ADR 0272, se apucă și dinăuntrul formelor, nu și de pe
- * liniile lor).
+ * liniile lor). `sari`: instanțele care nu se aleg (straturile ascunse sau blocate doar pe ecran, felia 28.2↑-14); clicul
+ * trece prin ele, la ce e dedesubt.
  */
-export function instantaLa(doc: Document, x: number, y: number, toleranta: number, indexFoaie = 0, doarContur = false): string | null {
+export function instantaLa(
+  doc: Document, x: number, y: number, toleranta: number, indexFoaie = 0, doarContur = false, sari?: ReadonlySet<string>,
+): string | null {
   const lume = elementeFoaie(doc, indexFoaie);
   let peContur: { readonly id: string; readonly d: number } | null = null;
   let inauntru: { readonly id: string; readonly arie: number } | null = null;
   for (let i = lume.length - 1; i >= 0; i--) {
     const e = lume[i];
-    if (!e) continue;
+    if (!e || sari?.has(e.instanta)) continue;
     // Cutia, lărgită cu toleranța, o margine de jos a distanței: elementele departe de clic nu se mai măsoară.
     const k = cutieElement(e);
     if (x < k.minX - toleranta || x > k.maxX + toleranta || y < k.minY - toleranta || y > k.maxY + toleranta) continue;

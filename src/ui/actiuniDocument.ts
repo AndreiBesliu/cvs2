@@ -235,40 +235,6 @@ export type ContextDocument = {
   readonly legaCaile?: () => void;
 };
 
-/**
- * Comenzile care șterg instanțele `ids` ale foii curente, fiecare calculată pe documentul de după cele dinainte (pozițiile și
- * „ultima instanță” a piesei sunt cele reale; o piesă folosită și de alte instanțe rămâne); anularea lotului le pune la loc
- * în ordine inversă.
- */
-export function comenziStergere(start: Document, ids: ReadonlySet<string>, idFoaie: string | undefined): { readonly comenzi: Comanda[]; readonly doc: Document } {
-  const comenzi: Comanda[] = [];
-  let doc = start;
-  for (const instanta of foaieCurenta(start, idFoaie).instante.filter((i) => ids.has(i.id))) {
-    const foaie = foaieCurenta(doc, idFoaie);
-    const pozitie = foaie.instante.findIndex((i) => i.id === instanta.id);
-    const altele = doc.foi.some((f) => f.instante.some((i) => i.piesa === instanta.piesa && i.id !== instanta.id));
-    const pozPiesa = doc.piese.findIndex((p) => p.id === instanta.piesa);
-    const piesa = doc.piese[pozPiesa];
-    const c: Comanda = { tip: 'sterge', foaie: foaie.id, instanta, pozitie, ...(altele || !piesa ? {} : { piesa: { piesa, pozitie: pozPiesa } }) };
-    doc = executa(istoricDin(doc), c).doc;
-    comenzi.push(c);
-  }
-  return { comenzi, doc };
-}
-
-/**
- * Cotele pleacă odată cu vectorul lor (ADR 0330, cererea owner-ului din 30.11.2026): comanda care scoate din foaia curentă
- * cotele cu vreun capăt pus pe o instanță din `ids` (și pe cele dezlegate între timp de ea: legătura lor o numește încă), sau
- * nimic. Doar pentru „Șterge”: o formă înlocuită (boolean, tăiere, reparație) își lasă cotele dezlegate, ca până acum.
- */
-export function comandaCoteSterse(doc: Document, ids: ReadonlySet<string>, idFoaie: string | undefined): Comanda | null {
-  const foaie = foaieCurenta(doc, idFoaie);
-  const cote = foaie.cote;
-  if (!cote || cote.length === 0) return null;
-  const nou = cote.filter((c) => !c.puncte?.some((p) => p.legatura && ids.has(p.legatura.instanta)));
-  return nou.length < cote.length ? { tip: 'inlocuieste-cote', foaie: foaie.id, vechi: cote, nou } : null;
-}
-
 /** Copia făcută cu Ctrl+D stă la 20 mm la dreapta și 20 mm mai jos (ADR 0024, ca în prototip). */
 export const DECALAJ_COPIE = { dx: 20, dy: -20 } as const;
 
@@ -571,22 +537,12 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   laCerere('document.copiaza', 'actiune.copiaza', (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : dupaCalcul())),
   laCerere('document.lipeste', 'actiune.lipeste', dupaCalcul),
   laCerere('document.lipeste-pe-loc', 'actiune.lipeste-pe-loc', dupaCalcul),
-  {
-    id: 'document.sterge-selectia',
-    eticheta: 'actiune.sterge-selectia',
-    capabilitate: 'desen',
-    activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : scrie(ctx)),
-    ruleaza: (ctx) => {
-      const h = ctx.istoric();
-      const ids = new Set(ctx.selectie());
-      const comenzi = comenziStergere(h.doc, ids, ctx.foaie?.()).comenzi;
-      // Cotele formelor șterse pleacă în același pas (felia 10.4↑m): anularea le întoarce odată cu formele.
-      const cote = comenzi.length > 0 ? comandaCoteSterse(h.doc, ids, ctx.foaie?.()) : null;
-      const c = pas(cote ? [...comenzi, cote] : comenzi);
-      if (c) ctx.scrie(executa(h, c));
-      ctx.selecteaza([]);
-    },
-  },
+  // Ștergerea are calculul la cerere (felia 28.2↑-14, loc în pornire): până vine modulul editării, spune că se încarcă.
+  laCerere('document.sterge-selectia', 'actiune.sterge-selectia', (ctx) => {
+    if (ctx.selectie().length === 0) return 'motiv.nicio-selectie';
+    const s = scrie(ctx);
+    return s === true ? dupaCalcul() : s;
+  }),
   // Dialogul de export scrie operațiile pieselor (ADR 0025) la Exportă: o singură comandă, deci un singur Ctrl+Z.
   // Doar piesele ale căror operații s-au schimbat; numărul operațiilor nu se schimbă, deci plafoanele rămân.
   laCerere('document.aplica-operatii', 'actiune.aplica-operatii', (ctx) => (ctx.operatiiNoi ? true : 'motiv.nimic-ales')),

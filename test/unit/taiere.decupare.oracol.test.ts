@@ -13,7 +13,7 @@ import { executa, istoricNou, type Comanda } from '../../src/model/jurnal.ts';
 import '../../src/model/jurnalDegrupare.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie } from '../../src/model/taiere.ts';
-import { comenziStergere } from '../../src/ui/actiuniDocument.ts';
+import { comenziStergere } from '../../src/ui/actiuniDocumentCalcul.ts';
 import { esantioane, formeInstanta, judecaDecuparea } from '../oracles/taiere.ts';
 import { docDin, ID } from './ajutor-document.ts';
 import { aleator, document, formaCorpus, intre, stoc } from './ajutor-taiere.ts';

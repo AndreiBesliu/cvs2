@@ -373,6 +373,52 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-14)
+
+Docurile cu file, partea din stânga (cerută de sesiunea principală pe 21.12, la „ok, continua cu recomandarile liniilor” al
+owner-ului; schița e planșa „B · Panourile Proiect și Vectori” de pe canvas). **Fila Trasee** (ordinea tăierii cu timpul
+fiecărei operații) vine în **28.2↑-29**; filele foilor sub planșă rămân în 28.2↑-15.
+
+- **Filele** le pune modulul editării, cât aranjamentul are bara de meniuri, în panoul listei din docul din stânga
+  (`FileStanga`, în bucata barei de meniuri): **Proiect** e arborele de azi, **Vectori** straturile foii active. Fila aleasă
+  stă pe panou (`data-fila`), iar CSS-ul ascunde arborele pe Vectori; strâns, panoul nu-și arată filele. Săgețile stânga și
+  dreapta trec între file. Carcasa nu s-a schimbat (niciun loc nou): pe telefon, Clasicul e Insulele, deci n-are bara de
+  meniuri și nici filele.
+- **Straturile** sunt piesele foii active după felul tăieturii (`src/app/straturiRol.ts`, pur): felul unei piese e al primei
+  ei operații în ordinea exterior, interior, pe linie, stânga, dreapta, buzunar, găurire, V-carve, teșire, textură,
+  degroșare, finisare; fără operații, „Fără operație”. Fără `model/rol.ts` (geometria imbricării): doar câmpurile operațiilor,
+  deci nicio bucată comună nouă. Fiecare strat are numărul pieselor, pastila de culoare (doar în panou), **ochiul** și
+  **lacătul**.
+- **Doar pe ecran:** modulul editării scrie instanțele straturilor alese în `straturiEcran` (un semnal din pornire). Pânza nu
+  desenează instanțele ascunse (`listaDesen` le sare), iar clicul (modulul alegerii și apăsarea din editare) și cadrul nu
+  aleg nici ascunsele, nici blocatele (`instantaLa` primește `sari`). Documentul, traseul, verificarea și exportul nu le
+  văd. O formă aleasă care ajunge într-un strat ascuns sau blocat iese din selecție. Starea nu se ține: o reîncărcare le
+  arată pe toate. Cotele și Cuțitul își aleg formele cu funcțiile lor (`distantaForme`, tăierea), neatinse.
+- **Locul în pornire:** filtrul și semnalul adaugă 0,080 kB, așa că ștergerea selecției trece în calculul adus la cerere
+  (`comenziStergere`, `comandaCoteSterse` și `document.sterge-selectia`, cu garda „editarea se încarcă” până vine modulul,
+  ca degruparea). Pornirea 117,237 → 117,031 kB; cu ușa 124,082 → 123,864; cu ușa și cu Atelierul 124,546 → 124,328 / 125.
+- **Comentariul din `Panza.tsx`** (mărunțișul recenziei lui 28.2↑-28, 50730146481) spune acum că doar zoomul cerut și
+  potrivirea mută desenul sub mausul nemișcat; rotița ține punctul de sub cursor.
+- **Proba întâi:** `clasic.straturi.spec.ts` (6: filele, ochiul, lacătul, Insulele, 1024 px cu fontul lat în ambele limbi),
+  roșie pe codul de dinainte (5 din 6; a șasea spune că Insulele n-au filele); `straturiRol.test.ts` (3);
+  `actiuni.calcul.test.ts` (+1: ștergerea fără calcul). **Otrăvurile:** `test/otravuri/28.2-14.py`; lista 10.4m urmează
+  ștergerea în `actiuniDocumentCalcul.ts`.
+
+## Implementarea (28.2↑-30, „-14b”)
+
+Reparațiile recenziei lui 28.2↑-14 (50891359178):
+
+- **O formă aleasă care devine nealegibilă iese din selecție, oricum ar ajunge acolo.** În -14, doar clicul pe ochi sau pe
+  lacăt o scotea; o formă aleasă căreia i se dădea din panou rolul unui strat ascuns (sau o anulare care o muta acolo)
+  rămânea aleasă, cu cutia și mânerele în jurul ei, iar Delete, mutarea și rotirea lucrau pe o formă nevăzută. Acum un
+  efect al editării compară selecția cu instanțele publicate ca nealegibile (`straturiEcran`) la fiecare schimbare a lor sau
+  a selecției și le scoate. Proba: dreptunghiul ales, trecut prin rol în stratul Interior ascuns, apoi blocat.
+- **Lipirea:** un strat ascuns nu dă ținte de lipire (nu-l vezi); unul blocat le dă (se vede, doar nu se alege). Alegerea
+  liniei, cu recomandarea sesiunii principale.
+- Comentariile rămase pe funcția greșită (`Editare.tsx`, `actiuniDocumentCalcul.ts`), puse la locul lor.
+
+Pornirea, neschimbată.
+
 ## Implementarea (28.2↑-28)
 
 Mărunțișurile recenziei lui 28.2↑-27 (50719680432), doar în probă și în documente:
