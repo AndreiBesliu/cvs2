@@ -8,10 +8,15 @@
  *   node scripts/catalog-controale.ts --scrie    # îl scrie din nou
  *
  * Proba `test/unit/utilizare.catalog.test.ts` cade până când catalogul e scris din nou după o schimbare a sursei.
+ *
+ * Un atribut de nume scris ca expresie (`data-camp={…}`) nu se poate citi, deci controlul lui n-ar pleca cu nume. Scriptul îl
+ * refuză, cu fișierul și rândul, dacă nu e în excepții (`scripts/catalog-exceptii.ts`, cu motivul); și o excepție care nu mai
+ * e în sursă (felia 10.9↑d).
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DIN_COD, NUMIRE, numeDin } from '../src/app/numeControl.ts';
+import { EXCEPTII, MOTIVE } from './catalog-exceptii.ts';
 
 const RADACINA = join(import.meta.dirname, '..');
 export const FISIER_CATALOG = join(RADACINA, 'src', 'app', 'catalogControale.ts');
@@ -62,6 +67,74 @@ export function catalogDinSursa(): string[] {
   return [...nume].sort();
 }
 
+/** Un atribut de nume scris ca expresie, cu rândul (de la 1) și expresia cu spațiile strânse. */
+export interface Expresie { readonly fisier: string; readonly linie: number; readonly atribut: string; readonly expresie: string }
+
+/** Pură: textul dintre acolada de la `poz` și perechea ei, peste șiruri și șabloane (cu `${…}` în ele); null dacă nu se închide. */
+function intreAcolade(text: string, poz: number): string | null {
+  const stiva: string[] = ['{'];
+  for (let j = poz + 1; j < text.length; j++) {
+    const c = text[j];
+    const sus = stiva[stiva.length - 1];
+    if (sus === '"' || sus === "'") {
+      if (c === '\\') j++; else if (c === sus) stiva.pop();
+    } else if (sus === '`') {
+      if (c === '\\') j++;
+      else if (c === '`') stiva.pop();
+      else if (c === '$' && text[j + 1] === '{') { stiva.push('{'); j++; }
+    } else if (c === '"' || c === "'" || c === '`' || c === '{') {
+      stiva.push(c);
+    } else if (c === '}') {
+      stiva.pop();
+      if (stiva.length === 0) return text.slice(poz + 1, j);
+    }
+  }
+  return null;
+}
+
+/** Pură: atributele de nume scrise ca expresie din `text`, pe controale și ferestre (`peControl`), fără cele din cod. */
+export function expresiiDin(text: string, fisier: string): Expresie[] {
+  const gasite: { poz: number; e: Expresie }[] = [];
+  for (const [a, p] of NUMIRE) {
+    if (DIN_COD.has(p)) continue;
+    for (const m of text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}=\\{`, 'g'))) {
+      if (!peControl(text, m.index)) continue;
+      const acolada = m.index + a.length + 1;
+      const expresie = (intreAcolade(text, acolada) ?? text.slice(acolada + 1, acolada + 61)).replace(/\s+/g, ' ').trim();
+      gasite.push({ poz: m.index, e: { fisier, linie: text.slice(0, m.index).split('\n').length, atribut: a, expresie } });
+    }
+  }
+  return gasite.sort((x, y) => x.poz - y.poz).map((g) => g.e);
+}
+
+/** Atributele de nume scrise ca expresie din sursa editorului. */
+export function expresiiDinSursa(): Expresie[] {
+  return fisiere(join(RADACINA, 'src')).sort().flatMap((f) => expresiiDin(readFileSync(f, 'utf8'), relative(RADACINA, f).split(sep).join('/')));
+}
+
+const cheie = (fisier: string, atribut: string, expresie: string): string => `${fisier}\t${atribut}\t${expresie.replace(/\s+/g, ' ').trim()}`;
+
+/** Pură: expresiile care nu sunt în excepții și excepțiile care nu mai sunt în sursă. */
+export function judecaExpresii(
+  gasite: readonly Expresie[],
+  exceptii: readonly (readonly [string, string, string, string])[] = EXCEPTII,
+): { readonly neiertate: readonly Expresie[]; readonly ramase: readonly string[] } {
+  const iertate = new Set(exceptii.map(([f, a, e]) => cheie(f, a, e)));
+  const vazute = new Set(gasite.map((g) => cheie(g.fisier, g.atribut, g.expresie)));
+  return {
+    neiertate: gasite.filter((g) => !iertate.has(cheie(g.fisier, g.atribut, g.expresie))),
+    ramase: exceptii.filter(([f, a, e]) => !vazute.has(cheie(f, a, e))).map(([f, a, e]) => `${f} ${a}={${e}}`),
+  };
+}
+
+/** Rândurile de refuz ale judecății (gol: totul e în ordine). */
+export function refuzuriExpresii(j: ReturnType<typeof judecaExpresii>): string[] {
+  return [
+    ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie: scrie-l literal sau pune-l în scripts/catalog-exceptii.ts, cu motivul`),
+    ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r} nu mai e în sursă: scoate excepția`),
+  ];
+}
+
 /** Textul fișierului generat. */
 export function textCatalog(nume: readonly string[]): string {
   return `// Generat de \`node scripts/catalog-controale.ts --scrie\` (ADR 0262, felia A.8c): numele controalelor editorului, din
@@ -73,6 +146,12 @@ export const CATALOG_CONTROALE: ReadonlySet<string> = new Set(
 }
 
 if (import.meta.main) {
+  const refuzuri = refuzuriExpresii(judecaExpresii(expresiiDinSursa()));
+  if (refuzuri.length > 0) {
+    for (const r of refuzuri) console.error(r);
+    console.error(`motivele: ${Object.keys(MOTIVE).join(', ')}`);
+    process.exit(1);
+  }
   const asteptat = textCatalog(catalogDinSursa());
   if (process.argv.includes('--scrie')) {
     writeFileSync(FISIER_CATALOG, asteptat);
