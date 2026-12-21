@@ -193,18 +193,18 @@ function formularSalvat(): FormularRetea {
   }
 }
 
-/**
- * Vederea 3D (ADR 0057): o bucată la cerere a modulului ăstuia, cu WebGL-ul și calculul ei; adusă abia la primul clic pe
- * „3D”. Dacă nu vine (rețea, o versiune nouă publicată între timp), se spune, în locul plăcii.
- */
-/** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
 /** Forma de sub un punct, fără straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14). */
 function instantaLa(doc: Document, x: number, y: number, toleranta: number, indexFoaie = 0, doarContur = false): string | null {
   return alegereLa(doc, x, y, toleranta, indexFoaie, doarContur, straturiEcran.citeste()?.nealegibile);
 }
+/** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
 const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
 const FileStanga = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileStanga }), () => ({ default: () => null })));
 const ZoomLista = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.ZoomLista }), () => ({ default: () => null })));
+/**
+ * Vederea 3D (ADR 0057): o bucată la cerere a modulului ăstuia, cu WebGL-ul și calculul ei; adusă abia la primul clic pe
+ * „3D”. Dacă nu vine (rețea, o versiune nouă publicată între timp), se spune, în locul plăcii.
+ */
 const Vedere3D = lazy(() => import('./Vedere3D.tsx').then(cuMesaje).then((m) => ({ default: m.Vedere3D }), () => ({
   default: ({ zona }: { readonly zona: Zona }) => (
     <span className="cip cip-rosu" role="status" data-testid="vedere-3d-neincarcata" style={{ position: 'absolute', left: zona.x + 8, top: zona.y + 8, pointerEvents: 'auto' }}>
@@ -529,11 +529,26 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [textPas, setTextPas] = useState(() => textNumar(grila.pas));
 
   const alese = useMemo(() => new Set(selectie), [selectie]);
+  // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14), cum le publică editarea.
+  const ecranStraturi = useSyncExternalStore(straturiEcran.asculta, straturiEcran.citeste);
+  // O formă aleasă care ajunge, oricum ar fi (ochiul, lacătul, alt rol din panou, o anulare), într-un strat ascuns sau
+  // blocat iese din selecție: n-o mai vezi sau n-o mai poți apuca, deci nici cutia, nici Delete nu lucrează pe ea (28.2↑-30).
+  useEffect(() => {
+    const nealegibile = ecranStraturi?.nealegibile;
+    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;
+    ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !nealegibile.has(i)) });
+  }, [ecranStraturi, selectie, ruleaza]);
+  // Lipirea (28.2↑-30): un strat ascuns nu dă ținte (nu-l vezi); unul blocat da (se vede, doar nu se alege).
+  const faraLipire = useMemo(() => {
+    const a = ecranStraturi?.ascunse;
+    return a && a.size > 0 ? new Set([...alese, ...a]) : alese;
+  }, [alese, ecranStraturi]);
+  const ascunsePeEcran = useMemo(() => ecranStraturi?.ascunse ?? new Set<string>(), [ecranStraturi]);
   // Zonele operațiilor reliefului ale pieselor alese (ADR 0350, felia 20.1↑f-5), desenate pe planșă.
   const zonePlansa = useMemo(() => conturZonePeFoaie(doc, indexFoaie, alese), [doc, indexFoaie, alese]);
-  const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie), [doc, alese, indexFoaie, ghidajeAscunsePe]);
+  const tinte = useMemo(() => tinteFoaie(doc, faraLipire, !ghidajeAscunsePe, indexFoaie), [doc, faraLipire, indexFoaie, ghidajeAscunsePe]);
   // Un ghidaj tras se lipește de foaie, de forme și de grilă (nu de celelalte ghidaje: ar trage spre el însuși).
-  const tinteFaraGhidaje = useMemo(() => tinteFoaie(doc, new Set(), false, indexFoaie), [doc, indexFoaie]);
+  const tinteFaraGhidaje = useMemo(() => tinteFoaie(doc, ascunsePeEcran, false, indexFoaie), [doc, indexFoaie, ascunsePeEcran]);
   const pasGrila = grila.pornita ? grila.pas : null;
 
   // Uneltele de desen (ADR 0051): unealta aleasă rămâne după o formă; capetele gestului se lipesc ca puncte.
@@ -886,17 +901,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     straturiEcran.scrie(nealegibile.size > 0 ? { ascunse, nealegibile } : null);
   }, [straturiFoaie, straturiAscunse, straturiBlocate]);
   useEffect(() => () => { straturiEcran.scrie(null); }, []);
-  // O formă aleasă care ajunge într-un strat ascuns sau blocat iese din selecție: n-o mai vezi sau n-o mai poți apuca.
+  // Deselectarea formelor care devin nealegibile o face efectul de lângă `alese` (28.2↑-30), oricum s-ar ajunge acolo.
   const comutaStrat = (id: IdStrat, care: 'ascunse' | 'blocate'): void => {
     const set = care === 'ascunse' ? setStraturiAscunse : setStraturiBlocate;
     const acum = care === 'ascunse' ? straturiAscunse : straturiBlocate;
     const nou = new Set(acum);
     if (nou.has(id)) nou.delete(id);
-    else {
-      nou.add(id);
-      const scoase = new Set(straturiFoaie.find((s) => s.id === id)?.instante ?? []);
-      if (selectie.some((i) => scoase.has(i))) ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !scoase.has(i)) });
-    }
+    else nou.add(id);
     set(nou);
   };
   useLayoutEffect(() => {
@@ -961,7 +972,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       return piesa ? elementeInstanta(piesa.radacina, i, matriceInstanta(i)).map((e) => chenarElement(e)) : [];
     });
   }, [docPreviz, indexFoaie, selectie]);
-  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), !ghidajeAscunsePe, indexFoaie), [doc, indexFoaie, ghidajeAscunsePe]);
+  const tinteToate = useMemo(() => tinteFoaie(doc, ascunsePeEcran, !ghidajeAscunsePe, indexFoaie), [doc, indexFoaie, ghidajeAscunsePe, ascunsePeEcran]);
   // Gestul îl dă pânza printr-o funcție stabilă; starea de acum o citește de aici (fără închideri vechi).
   const scrieRaza = (r: number): void => { setRaza(r); setTextRaza(textNumar(r)); scrieLocal(CHEIE_RAZA, String(r)); };
   unealtaRef.current = unealta;

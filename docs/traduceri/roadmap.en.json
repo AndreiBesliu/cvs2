@@ -1049,6 +1049,10 @@
       "ro": "Reparațiile recenziei lui 28.9↑e",
       "en": "The fixes from the 28.9↑e review"
     },
+    "1cbe5de8d726cd55": {
+      "ro": "**Reparațiile recenziei lui 28.2↑-14** (50891359178; ADR 0254, „Implementarea (28.2↑-30, „-14b”)”): o formă aleasă care ajunge într-un strat ascuns sau blocat iese din selecție oricum ar ajunge acolo (și prin rolul schimbat din panou, nu doar prin ochi și lacăt); un strat ascuns nu mai dă ținte de lipire, unul blocat da; comentariile mutate la locul lor. Proba, roșie înainte pe ambele cazuri. Otrăvurile 28.2-14 (E07 mutată, E13 nouă).",
+      "en": "**The fixes from the 28.2↑-14 review** (50891359178; ADR 0254, “Implementation (28.2↑-30, “-14b”)”): a selected shape that ends up in a hidden or locked layer leaves the selection however it gets there (also through a role changed in the panel, not only through the eye and the lock); a hidden layer no longer gives snapping targets, a locked one does; the comments moved to their place. The test, red before on both cases. Poisons 28.2-14 (E07 moved, E13 new)."
+    },
     "1cc39efadbb3873e": {
       "ro": "Sursele extensiilor fără tipuri, la fel pe orice Node",
       "en": "Extension sources without types, the same on every Node"
@@ -1856,6 +1860,10 @@
     "33910a3f4a1cf548": {
       "ro": "Relieful din imagine și prelucrarea 3D din relief",
       "en": "Relief from an image and 3D machining from the relief"
+    },
+    "339be1dc8a49de6d": {
+      "ro": "Reparațiile recenziei lui 28.2↑-14",
+      "en": "The fixes from the 28.2↑-14 review"
     },
     "33ba9c305d5c3c3e": {
       "ro": "Setările cotelor în cont",

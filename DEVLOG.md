@@ -23183,6 +23183,16 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-21 — Felia 28.2↑-30 (cerută ca -14b): reparațiile recenziei lui 28.2↑-14 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 21.12: „recenzia lui 28.2↑-14 (50891359178, 1,04 $) a găsit un lucru important, deci 28.2↑-14
+nu intră încă; repară-l într-un 28.2↑-14b, înaintea lui -29”.
+
+**Started:** 21.12, 21:35.
+
+**Completed:** 21.12. Forma aleasă devenită nealegibilă (și prin rol) iese din selecție; straturile ascunse nu mai dau ținte de
+lipire; comentariile la locul lor.
+
 ## 2026-12-21 — Felia 28.2↑-14: docul din stânga al Clasicului, cu filele Proiect și Vectori (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 21.12: „owner-ul (21.12, dimineața): „ok, continua cu recomandarile liniilor”. Pentru linia ta:

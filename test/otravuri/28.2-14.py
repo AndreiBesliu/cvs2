@@ -43,8 +43,11 @@ o('E04', E, "  return alegereLa(doc, x, y, toleranta, indexFoaie, doarContur, st
 o('E05', E, ".filter((id) => !nealegibile?.has(id));", ";", 'e2e', 'cadrul prinde și stratul blocat')
 o('E06', E, "        if (a || b) nealegibile.add(i);", "        if (b) nealegibile.add(i);", 'e2e',
   'un strat ascuns rămâne de ales cu clicul')
-o('E07', E, "      if (selectie.some((i) => scoase.has(i))) ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !scoase.has(i)) });\n",
-  "", 'e2e', 'forma aleasă rămâne în selecție după ce i se ascunde stratul')
+o('E07', E, "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;",
+  "    return;", 'e2e', 'forma aleasă rămâne în selecție după ce i se ascunde stratul (sau după ce trece, prin rol, într-un strat ascuns)')
+o('E13', E, "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;",
+  "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i)) || selectie.length > 0) return;", 'e2e',
+  '28.2↑-30: efectul nu mai scoate nimic când ceva e ales (deci nici dreptunghiul trecut prin rol în stratul ascuns)')
 o('E08', C, ".panou[data-fila='vectori'] > .lista-vectori {", ".panou[data-fila='vectori'] > .lista-vectori-x {", 'e2e',
   'pe fila Vectori, arborele rămâne la vedere sub straturi')
 o('E09', C, ".panou[data-deschis='false'] > .file-stanga,", ".panou[data-deschis='false'] > .file-stanga-x,", 'e2e',

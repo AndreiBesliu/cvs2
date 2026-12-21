@@ -138,6 +138,30 @@ test('lacătul: stratul se vede, dar clicul și cadrul nu-l mai aleg', async ({ 
   await expect(page.getByTestId('selectie')).toContainText('dreptunghi');
 });
 
+for (const care of ['ascuns', 'blocat'] as const) {
+  test(`o formă aleasă care trece, prin rolul ei, într-un strat ${care} iese din selecție (felia 28.2↑-30, cerută ca -14b)`, async ({ page }) => {
+    await cuAranjament(page, 'clasic');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await douaForme(page);
+    const pe = await ecran(page, await vedere(page));
+    await fila(page, 'Vectori').click();
+    // Stratul Interior (al cercului), ascuns sau blocat.
+    await page.locator(care === 'ascuns' ? '[data-strat-ochi="interior"]' : '[data-strat-lacat="interior"]').click();
+    // Dreptunghiul (Exterior) se alege, apoi primește din panou rolul „interior”: trece în stratul ascuns / blocat.
+    const l = pe(20, 50);
+    await page.mouse.click(l.x, l.y);
+    await expect(page.getByTestId('selectie')).toContainText('dreptunghi');
+    await page.getByTestId('prop-taierea').locator('[data-camp="rol"]').selectOption('interior');
+    await expect(page.locator('[data-strat="exterior"]')).toHaveCount(0);
+    // Nu mai rămâne ales: nici cutia, nici Delete nu lucrează pe o formă pe care n-o vezi sau n-o poți apuca.
+    await expect(page.getByTestId('selectie')).toContainText('Nimic selectat');
+    await page.keyboard.press('Delete');
+    await fila(page, 'Proiect').click();
+    await expect(lista(page).locator('button[data-instanta]')).toHaveCount(2);
+  });
+}
+
 test('Insulele n-au filele; pe telefon nici Clasicul', async ({ page }) => {
   await cuAranjament(page, 'modern');
   await page.setViewportSize({ width: 1280, height: 720 });

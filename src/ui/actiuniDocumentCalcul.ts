@@ -461,7 +461,6 @@ function lipesteCu(peLoc: boolean): CalculDocument[string] {
   };
 }
 
-/** Calculul celor cinci acțiuni, după id; `inregistreazaCalcul` îl leagă de registrul documentului. */
 /**
  * Comenzile care șterg instanțele `ids` ale foii curente, fiecare calculată pe documentul de după cele dinainte (pozițiile și
  * „ultima instanță” a piesei sunt cele reale; o piesă folosită și de alte instanțe rămâne); anularea lotului le pune la loc
@@ -508,6 +507,7 @@ function stergeAlese(ctx: ContextDocument): void {
   ctx.selecteaza([]);
 }
 
+/** Calculul acțiunilor documentului aduse la cerere, după id; `inregistreazaCalcul` îl leagă de registrul documentului. */
 export const CALCUL_DOCUMENT: CalculDocument = {
   // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat după
   // original și decalată, cu cotele piesei (ADR 0333 §3, felia 10.4↑z-15). Copiile legate le face doar «Încă…» (etapa 11).

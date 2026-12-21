@@ -404,6 +404,21 @@ fiecărei operații) vine în **28.2↑-29**; filele foilor sub planșă rămân
   `actiuni.calcul.test.ts` (+1: ștergerea fără calcul). **Otrăvurile:** `test/otravuri/28.2-14.py`; lista 10.4m urmează
   ștergerea în `actiuniDocumentCalcul.ts`.
 
+## Implementarea (28.2↑-30, „-14b”)
+
+Reparațiile recenziei lui 28.2↑-14 (50891359178):
+
+- **O formă aleasă care devine nealegibilă iese din selecție, oricum ar ajunge acolo.** În -14, doar clicul pe ochi sau pe
+  lacăt o scotea; o formă aleasă căreia i se dădea din panou rolul unui strat ascuns (sau o anulare care o muta acolo)
+  rămânea aleasă, cu cutia și mânerele în jurul ei, iar Delete, mutarea și rotirea lucrau pe o formă nevăzută. Acum un
+  efect al editării compară selecția cu instanțele publicate ca nealegibile (`straturiEcran`) la fiecare schimbare a lor sau
+  a selecției și le scoate. Proba: dreptunghiul ales, trecut prin rol în stratul Interior ascuns, apoi blocat.
+- **Lipirea:** un strat ascuns nu dă ținte de lipire (nu-l vezi); unul blocat le dă (se vede, doar nu se alege). Alegerea
+  liniei, cu recomandarea sesiunii principale.
+- Comentariile rămase pe funcția greșită (`Editare.tsx`, `actiuniDocumentCalcul.ts`), puse la locul lor.
+
+Pornirea, neschimbată.
+
 ## Implementarea (28.2↑-28)
 
 Mărunțișurile recenziei lui 28.2↑-27 (50719680432), doar în probă și în documente:
