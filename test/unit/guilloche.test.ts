@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Contur } from '../../src/geom/conturBaza.ts';
-import { rozeta, spirograf, OPTIUNI_SPIROGRAF, type Spirograf } from '../../src/model/guilloche.ts';
+import { decupeaza, rozeta, spirograf, OPTIUNI_SPIROGRAF, type Spirograf } from '../../src/model/guilloche.ts';
 import { abatere, arie, punct, ture } from '../oracles/guilloche.ts';
 import { poligon } from '../oracles/chenar.ts';
 
@@ -163,4 +163,57 @@ test('din sămânță: 100 de încercări de spirografe la întâmplare (hipo ș
     bune++;
   }
   assert.ok(bune >= 30, `doar ${bune} cazuri`);
+});
+
+// --- 10.9↑b: decuparea la o regiune ---
+
+const cercR = (cx: number, cy: number, r: number): Contur => ({ inchis: true, varfuri: [{ p: { x: cx + r, y: cy }, s: { tip: 'A', bulge: 1 } }, { p: { x: cx - r, y: cy }, s: { tip: 'A', bulge: 1 } }] });
+const dreptunghiR = (x0: number, y0: number, x1: number, y1: number): Contur => ({
+  inchis: true,
+  varfuri: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }].map((p) => ({ p, s: { tip: 'L' as const } })),
+});
+const lungime = (f: Contur): number => { const p = poligon(f, 256); let l = 0; for (let i = 0; i + 1 < p.length; i++) l += Math.hypot(p[i + 1]!.x - p[i]!.x, p[i + 1]!.y - p[i]!.y); return l + (f.inchis ? Math.hypot(p[0]!.x - p.at(-1)!.x, p[0]!.y - p.at(-1)!.y) : Math.hypot(f.varfuri.at(-1)!.p.x - p.at(-1)!.x, f.varfuri.at(-1)!.p.y - p.at(-1)!.y)); };
+
+test('decuparea: cercul R20 tăiat de jumătatea din dreapta: un arc deschis, de la (150, 80) la (150, 120), lung 20π', () => {
+  const r = decupeaza([cercR(150, 100, 20)], [dreptunghiR(150, 50, 200, 150)]);
+  assert.equal(r.length, 1);
+  const a = r[0]!;
+  assert.equal(a.inchis, false);
+  assert.ok(a.varfuri.slice(0, -1).every((v) => v.s.tip === 'A'), 'arcele rămân arce');
+  const capete = [a.varfuri[0]!.p, a.varfuri.at(-1)!.p].sort((u, v) => u.y - v.y);
+  aproape(capete[0]!.x, 150, 1e-9, 'capătul de jos, x'); aproape(capete[0]!.y, 80, 1e-9, 'capătul de jos, y');
+  aproape(capete[1]!.x, 150, 1e-9, 'capătul de sus, x'); aproape(capete[1]!.y, 120, 1e-9, 'capătul de sus, y');
+  for (const q of poligon(a, 64)) assert.ok(q.x >= 150 - 1e-9, `${q.x}`);
+  aproape(lungime(a), 20 * Math.PI, 1e-3, 'lungimea');
+});
+
+test('decuparea: toată înăuntru rămâne întreagă (închisă), toată afară pleacă; o linie deschisă tăiată în două', () => {
+  assert.deepEqual(decupeaza([cercR(150, 100, 5)], [dreptunghiR(100, 50, 200, 150)]), [cercR(150, 100, 5)]);
+  assert.deepEqual(decupeaza([cercR(150, 100, 5)], [dreptunghiR(0, 0, 10, 10)]), []);
+  // O linie de la (0, 100) la (300, 100) prin două dreptunghiuri: două bucăți, [50, 100] și [200, 250].
+  const linie: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 100 }, s: { tip: 'L' } }, { p: { x: 300, y: 100 }, s: { tip: 'L' } }] };
+  const r = decupeaza([linie], [dreptunghiR(50, 50, 100, 150), dreptunghiR(200, 50, 250, 150)]);
+  const capete = r.map((f) => [f.varfuri[0]!.p.x, f.varfuri.at(-1)!.p.x]).sort((u, v) => u[0]! - v[0]!);
+  assert.equal(capete.length, 2);
+  for (const [k, [a, b]] of [[50, 100], [200, 250]].entries()) { aproape(capete[k]![0]!, a!, 1e-9, `a ${k}`); aproape(capete[k]![1]!, b!, 1e-9, `b ${k}`); }
+  // Regiunea cu o gaură (par-impar): linia tăiată în inelul dintre ele.
+  const inel = decupeaza([linie], [dreptunghiR(50, 50, 250, 150), dreptunghiR(100, 60, 200, 140)]);
+  assert.equal(inel.length, 2);
+});
+
+test('decuparea spirografului la un cerc R30: fiecare bucată înăuntru, capetele pe cerc, punctele pe curba exactă', () => {
+  const s = S({ R: 50, r: 30, d: 20 });
+  const g = spirograf(s, OPTIUNI_SPIROGRAF);
+  assert.ok(g.ok);
+  if (!g.ok) return;
+  const r = decupeaza(g.forme, [cercR(150, 100, 30)]);
+  assert.ok(r.length >= 2, `${r.length} bucăți`);
+  for (const f of r) {
+    assert.equal(f.inchis, false);
+    for (const q of poligon(f, 32)) assert.ok(Math.hypot(q.x - 150, q.y - 100) <= 30 + 1e-6, 'înăuntru');
+    for (const q of [f.varfuri[0]!.p, f.varfuri.at(-1)!.p]) aproape(Math.hypot(q.x - 150, q.y - 100), 30, 1e-6, 'capătul pe cerc');
+  }
+  // Fiecare punct al bucăților e pe spirograful exact (sub toleranță): o tăiere exactă nu mută curba.
+  const pe = (q: { x: number; y: number }): number => { let m = Infinity; for (let k = 0; k <= 60000; k++) { const p = punct(s, (6 * Math.PI * k) / 60000); m = Math.min(m, Math.hypot(p.x - q.x, p.y - q.y)); } return m; };
+  for (const f of r.slice(0, 2)) for (const q of poligon(f, 4)) assert.ok(pe(q) <= 0.01 + 2e-3, `${pe(q)}`);
 });

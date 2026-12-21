@@ -8,10 +8,13 @@
  * Garda pe ieșire (lecția chenarului, ADR 0187 a-5): abaterea măsurată peste toleranță, o curbă care nu se închide sau o
  * coordonată care nu e un număr devin refuz, nu un desen stricat.
  */
-import type { Contur, Punct } from '../geom/conturBaza.ts';
+import { numarSegmente, segment, type Contur, type Punct } from '../geom/conturBaza.ts';
+import { inRegiune } from '../geom/distanta.ts';
+import { punctPe } from '../geom/segPunct.ts';
 import { compune, rotatie, scalare, transformaContur, translatie } from '../geom/matrice.ts';
 import { anvelopaContur, type Harta, type StareAnvelopa } from './anvelopa.ts';
 import type { VarfDoc } from './document.ts';
+import { adaugaNod, type FormaCale } from './noduri.ts';
 
 export type Spirograf = {
   readonly fel: 'hipo' | 'epi';
@@ -131,4 +134,86 @@ export function rozeta(forme: readonly Contur[], o: Rozeta): RezultatRozeta {
     for (const c of forme) rez.push(transformaContur(c, M));
   }
   return { ok: true, forme: rez };
+}
+
+/** Cel mai mare pas (mm, pe coarda segmentului) între două puncte în care se judecă partea (înăuntru / în afară) a regiunii. */
+const PAS_DECUPARE = 0.05;
+
+/**
+ * Decuparea la o regiune (10.9↑b, ADR 0188 §4): din fiecare formă rămân doar bucățile dinăuntrul regiunii (par-impar, ca
+ * tăierea), ca forme deschise; o formă toată înăuntru rămâne întreagă, una toată afară pleacă. Locurile de tăiere se găsesc pe
+ * fiecare segment ca schimbări ale părții între puncte dese (cel mult `PAS_DECUPARE` pe coardă), apoi prin înjumătățire până
+ * la 1e-12 din parametru; segmentul se taie acolo exact (`adaugaNod`: linia, arcul, cubica). O trecere dublă mai scurtă
+ * decât pasul (o atingere) nu se vede: rămâne bucata de dinainte de ea.
+ */
+export function decupeaza(forme: readonly Contur[], regiune: readonly Contur[]): Contur[] {
+  const rez: Contur[] = [];
+  for (const f of forme) rez.push(...decupeazaForma(f, regiune));
+  return rez;
+}
+
+function decupeazaForma(f: Contur, regiune: readonly Contur[]): Contur[] {
+  const m = numarSegmente(f);
+  if (m === 0) return [];
+  // Locurile de tăiere, pe segmente: parametrii, crescători.
+  const locuri: number[][] = [];
+  for (let i = 0; i < m; i++) {
+    const g = segment(f, i);
+    const n = Math.min(4000, Math.max(8, Math.ceil(Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y) * (g.s.tip === 'L' ? 1 : 2) / PAS_DECUPARE)));
+    const ts: number[] = [];
+    let t0 = 0, in0 = inRegiune(punctPe(g, 0), regiune);
+    for (let k = 1; k <= n; k++) {
+      const t1 = k / n, in1 = inRegiune(punctPe(g, t1), regiune);
+      if (in1 !== in0) {
+        let a = t0, b = t1;
+        for (let j = 0; j < 60 && b - a > 1e-12; j++) { const c = (a + b) / 2; if (inRegiune(punctPe(g, c), regiune) === in0) a = c; else b = c; }
+        ts.push((a + b) / 2);
+      }
+      t0 = t1; in0 = in1;
+    }
+    locuri.push(ts.filter((t) => t > 1e-9 && t < 1 - 1e-9));
+  }
+  const toate = locuri.reduce((n, l) => n + l.length, 0);
+  // Locurile care cad chiar pe un vârf (t ≈ 0 sau 1) au fost scoase: vârful însuși e un loc de tăiere dacă partea se schimbă
+  // între segmentele vecine (judecată la mijlocul lor).
+  const mijloc = (i: number): boolean => inRegiune(punctPe(segment(f, i), 0.5), regiune);
+  if (toate === 0 && Array.from({ length: m }, (_, i) => mijloc(i)).every((x) => x === mijloc(0))) return mijloc(0) ? [f] : [];
+  // Tăierea: de la ultimul segment la primul, în fiecare de la parametrul cel mai mare, ca indicii de dinainte să nu se mute.
+  let c: FormaCale = { tip: 'cale', inchis: f.inchis, varfuri: f.varfuri.map((v) => ({ p: v.p, s: v.s })) as VarfDoc[] };
+  const taieturi = new Set<number>();
+  const mutate = (de: number, cu: number): void => {
+    const vechi = [...taieturi]; taieturi.clear();
+    for (const x of vechi) taieturi.add(x > de ? x + cu : x);
+  };
+  for (let i = m - 1; i >= 0; i--) {
+    const ts = locuri[i]!;
+    let capat = 1;
+    for (let k = ts.length - 1; k >= 0; k--) { c = adaugaNod(c, i, ts[k]! / capat); capat = ts[k]!; }
+    if (ts.length > 0) { mutate(i, ts.length); for (let k = 1; k <= ts.length; k++) taieturi.add(i + k); }
+  }
+  // Vârfurile vechi în care partea se schimbă între segmentele vecine, după tăiere.
+  const vf = c.varfuri, nv = vf.length, ms = c.inchis ? nv : nv - 1;
+  const inSeg = (i: number): boolean => inRegiune(punctPe(segment({ inchis: c.inchis, varfuri: vf }, i), 0.5), regiune);
+  const parte = Array.from({ length: ms }, (_, i) => inSeg(i));
+  for (let i = 1; i < ms; i++) if (parte[i] !== parte[i - 1]) taieturi.add(i);
+  if (c.inchis && ms > 0 && parte[0] !== parte[ms - 1]) taieturi.add(0);
+  // Bucățile: șirurile de segmente între două tăieturi, păstrate dacă sunt înăuntru.
+  const rez: Contur[] = [];
+  const bucata = (de: number, pana: number): void => { // segmentele de la `de` la `pana` (exclusiv), indici modulo ms
+    const lung = ((pana - de) % ms + ms) % ms || ms;
+    if (!parte[de % ms]) return;
+    const varfuri = [];
+    for (let k = 0; k < lung; k++) { const v = vf[(de + k) % nv]!; varfuri.push({ p: v.p, s: v.s }); }
+    varfuri.push({ p: vf[(de + lung) % nv]!.p, s: { tip: 'L' as const } });
+    rez.push({ inchis: false, varfuri });
+  };
+  const t = [...taieturi].sort((a, b) => a - b);
+  if (c.inchis) {
+    if (t.length === 0) return parte[0] ? [f] : [];
+    for (let k = 0; k < t.length; k++) bucata(t[k]!, t[(k + 1) % t.length]! === t[k]! ? t[k]! + ms : t[(k + 1) % t.length]!);
+  } else {
+    const puncte = [0, ...t.filter((x) => x > 0 && x < ms), ms];
+    for (let k = 0; k + 1 < puncte.length; k++) if (puncte[k + 1]! > puncte[k]!) bucata(puncte[k]!, puncte[k + 1]!);
+  }
+  return rez;
 }

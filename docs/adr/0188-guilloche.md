@@ -63,3 +63,23 @@ Gravat cu o freză în V, dă un decor fin pe care nu-l poți desena de mână. 
 
 - **Guilloche-ul ca relief:** ArtCAM îl are și pe relief; aici e vectorial, iar relieful îl poate face din vectori.
 - **Ținut viu, refăcut la schimbarea parametrilor după ce e pus:** ar cere parametrii în document (schemă nouă).
+
+## Implementarea (10.9↑a, partea pură)
+
+`src/model/guilloche.ts`, pur, fără interfață încă (10.9↑c):
+
+- `spirograf(s, o)`: R și r rotunjite la 0,001 mm, numărul de ture r / cmmdc(R, r) (peste 500, `ture`); harta t ↦ P(t), cu
+  derivata exactă, dată lui `anvelopaContur` pe un drum de 24 de segmente pe tură, deci curba iese din cubice Hermite sub
+  toleranță; ultimul vârf (pe primul) cade, iar calea se închide. Straturile (1–5) cresc d cu `pasD`. Refuzurile:
+  `valori` (un număr greșit, R sau r ≤ 0, d < 0, r ≥ R la hipotrohoidă, straturile, toleranța), `ture`, `prea-multe`.
+- `rozeta(forme, o)`: copia k rotită cu k · (pas + răsucire) în jurul centrului și scalată cu 1 − (1 − scala) · k / (n − 1),
+  printr-o similitudine (`transformaContur`), deci arcele rămân arce; pasul e 360 / n pe cercul întreg, altfel unghi / (n − 1).
+- **Garda pe ieșire**, în spirograf: abaterea măsurată peste toleranță, ultimul vârf la peste 1e-6 mm de primul (curba nu se
+  închide) sau o coordonată care nu e număr devin `abatere`.
+
+Oracolul independent: `test/oracles/guilloche.ts` (formulele pe hârtie, numărul de ture, distanța de la fiecare eșantion la
+curba exactă, urmărită pe parametru, cu o fereastră îngustă: una largă sărea, la o încrucișare, pe celălalt fir; aria pe
+eșantioane). Probele: `test/unit/guilloche.test.ts` (8: hipotrohoida, epitrohoida, straturile și rotirea, refuzurile, rozeta
+cu aria 100 · f² și centrele pe hârtie, cercul care rămâne arce, martorul oracolului, 100 de încercări din sămânță, hipo și
+epi, la 0,01 și 0,003 mm). Otrăvurile `10.9a` 12 / 12 (G04, garda abaterii, echivalentă azi, ca S02 la chenar). Documentul,
+programul și pornirea neschimbate; nimic nou în aplicație până la 10.9↑c.

@@ -12,7 +12,8 @@ F = 'src/model/guilloche.ts'
 o('G01', F, "  const k = fel === 'hipo' ? R - r : R + r, q = k / r, sd = fel === 'hipo' ? 1 : -1;", "  const k = fel === 'hipo' ? R - r : R + r, q = k / r, sd = 1;", 'gu', 'epitrohoida cu semnul hipotrohoidei')
 o('G02', F, "      const dx = -k * Math.sin(t) - sd * d * q * Math.sin(w), dy = k * Math.cos(t) - d * q * Math.cos(w);", "      const dx = -k * Math.sin(t) - sd * d * Math.sin(w), dy = k * Math.cos(t) - d * Math.cos(w);", 'gu', 'derivata fără factorul q: Hermite cu tangentele greșite')
 o('G03', F, "  const nTure = ri / cmmdc(Ri, ri);", "  const nTure = Ri / cmmdc(Ri, ri);", 'gu', 'numărul de ture din R, nu din r')
-o('G04', F, "  if (st.abatere > tol * (1 + 1e-9)) return 'abatere';", "", 'gu', 'garda abaterii scoasă (cu toleranța nemăsurată, ieșirea se judecă în oracol)')
+# Fără G04 („garda abaterii scoasă”): anvelopa ajunge sub toleranță pe orice hartă netedă, iar spirograful e neted, deci
+# refuzul `abatere` e o pază care nu se atinge azi (ca S02 la chenar). Echivalentă; închiderea și numerele au G12, G13.
 o('G05', F, "  if (s.fel === 'hipo' && ri >= Ri) return { ok: false, motiv: 'valori' };", "", 'gu', 'r ≥ R la hipotrohoidă nu se mai refuză')
 o('G06', F, "  if (nTure > TURE_MAXIME) return { ok: false, motiv: 'ture' };", "", 'gu', 'prea multe ture nu se mai refuză')
 o('G07', F, "    const d = s.d + k * o.pasD;", "    const d = s.d;", 'gu', 'straturile au același d')
