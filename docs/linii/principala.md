@@ -163,6 +163,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 21.12.2026, noaptea (după unirea 310)
+
+- **`main` = unirea 310** (10.8↑b), peste 308 (3.Cg-12…-15) și 309 (28.2↑-27). 306–307 pe test (`39725fd6`).
+- **La linii:** nicio felie pornită; mărunțișuri oferite: tăierea (cinci, la 10.8↑b), aranjamentele (două, la -27).
+  Atelierul și tăierea așteaptă cuvântul owner-ului pentru felia următoare.
+- **Pornirea** cu ușa și cu Atelierul ~124,6 / 125: o felie care adaugă în pornire își face întâi loc.
+- **La owner:** nimic nou.
+
 ## Starea pe 21.12.2026, noaptea (după unirea 307)
 
 - **`main` = unirea 307** (aranjamentele -24…-26), peste 306 (chenarul 10.8↑a-1…a-5). Unirile în „Decizii luate”.

@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, noaptea (unirile 308–310 din cloud): **greutatea dată vecinelor în Easy 3Draw (3.Cg-12…-15), cursorul care
+  urmează vederea (28.2↑-27) și chenarul în secțiunea Copiere (10.8↑b), unite în `main`** (stiva `unire-1221c`, completul
+  50716088598, verde). **308** atelierul (`bdc23ad6`, ADR 0414, Easy 3Draw 18.87.0): după patru runde de recenzie pe aceeași
+  regulă (greutatea dublată, apoi un nivel mai jos, apoi lipsă la mai multe suporturi), regula generală propusă de sesiunea
+  principală, w·V·(1 − f), cu f partea din greutatea bucății care ajunge deja în vecină pe lanțul de suporturi, și proba pe
+  proprietate în ambele sensuri (400 de scene); recenzia lotului (50715895015): nimic de raportat. **309** aranjamentele
+  (`47a6bb1c`): cursorul din bara de jos arată punctul de sub maus după rotiță, zoomul cerut și potrivire; recenzia
+  50719680432, două mărunțișuri. **310** tăierea (`13353937`): al patrulea fel din „Copiază în rețea”, „Chenar”, cu
+  previzualizarea din workerul CAM și „Fă chenarul”; recenzia 50715900265, cinci mărunțișuri; la unire, ciocnirea din
+  `actiuniExportCalcul.ts` (importurile) și catalogul controalelor, rezolvate cu ambele părți. Pornirea, cu ușa și cu
+  Atelierul, ~124,6 / 125.
 - 21.12.2026, noaptea (unirile 306–307 din cloud): **chenarul vectorial, partea pură (10.8↑a-1…a-5), și probele
   aranjamentelor cu bara de sus pe negația telefonului (28.2↑-24…-26), unite în `main`** (stiva `unire-1221a` ⊂ `b`,
   completul 50701464983, verde la a doua rulare: prima a căzut doar la instalarea lui Edge, 403 de la
