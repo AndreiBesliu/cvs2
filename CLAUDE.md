@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, seara (unirea 312 din cloud): **relieful ca STL sau OBJ (24.1↑a–b, ADR 0296 propus), unit în `main`**
+  (linia exportului, `2c405652`, aleasă de ea la „ok, continua cu recomandarile liniilor”: rândul 70 din prag, v1, „de
+  făcut”). În panoul reliefului, „Exportă ca STL / OBJ”: straturile vizibile compuse, STL binar sau OBJ, închis cu bază
+  plană (implicit 2 mm sub cel mai jos punct) sau doar suprafața, cu toleranța (implicit 0,02 mm); plasa RTIN pe dale de
+  256, în workerul reliefului (`src/relief/plasa.ts`, cererea `spre-plasa`), cu dalele lipite fără găuri și plafonul de 10 M
+  de triunghiuri. Programul, documentul și serverul, neatinse; pornirea neschimbată, totalul +3,5 kB (~1 232 / 1 400).
+  Arborele unirii e chiar al lui `2c405652`, deci a intrat pe porțile liniei (completul 50877611948, verde; otrăvurile
+  27 / 27). Recenzia (50885759891, 0,85 $): nimic important, trei mărunțișuri de text (ADR-ul și comentariul despre
+  marginile comune ale dalelor, calea scriitorilor din ADR, proba din browser a marginii libere), trimise liniei. **La
+  owner:** cele cinci întrebări din ADR 0296, cu recomandarea aplicată (1a–5a: exportul din panou; închisă sau deschisă,
+  implicit închisă; toleranța ca abatere garantată; în sistemul reliefului; STL binar și OBJ, fără STL text).
 - 21.12.2026, dimineața: **liniile pornesc cu recomandările lor** („ok, continua cu recomandarile liniilor”, în sesiunea
   principală, după publicarea unirii 311): tăierea, întâi 10.8↑b-2 (cele cinci mărunțișuri ale recenziei chenarului), apoi
   guilloche, cu ADR-ul propus și codul cu recomandarea aplicată; atelierul, felia recomandată din nota liniei (un ADR scurt
