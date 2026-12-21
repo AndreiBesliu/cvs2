@@ -1978,7 +1978,7 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
 - **Unde e:** motorul: `verificaModel` primește `podea` (masa scenei întregi, la judecata din nou) și întoarce `trasa` și
   `odataCu`; `atinse` ține, la judecata obișnuită, piesele de care se ține fiecare grup care stă (vecinele de aplecare,
   piesele cu care stă pe masă, `peJ`). Atelierul: rândurile noi, `data-trasa`, propoziția din textul de ajutor, engleza.
-- **Probele** (scrise întâi, roșii pe motorul de dinainte): cinci scene pe hârtie, cu martorii lor
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): șapte probe pe hârtie, cu martorii lor
   (`trenulet.verificare.trasa.test.ts`) și proba pe proprietate (`trenulet.verificare.trasa.proprietate.test.ts`, 300 de
   scene, ~7 s: nicio piesă nu stă doar pe piese căzute sau care plutesc, închiderea, geamănul pas cu pas, cauza lângă
   piesă). Pe ultima rulare: 476 de piese trase (toate stăteau pe motorul de dinainte), 56 prin sprijin, 202 în lanț.
@@ -1996,8 +1996,11 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
 - **O piesă care plutește tot dă contacte și opriri:** la judecata din nou, o piesă rămasă fără sprijin (care plutește
   acum) ar ține încă în echilibru ce se sprijină de ea; se scoate și ea, iar scena se judecă din nou, până nu mai rămâne
   niciuna. Proba de închidere a prins-o.
-- **Cauza unei căderi trase se ia doar dintre cele căzute prin judecata lor:** o sarcină rămasă fără sprijin din cauza unei
-  piese nu e cauza ei (în lanț, piesa de sub ea ar fi spus „odată cu” piesa de deasupra).
+- **O sarcină nu e cauza unei căderi:** un grup se judecă întâi singur (ADR 0347), deci o sarcină doar îl poate face să
+  cadă; o „contragreutate” nu ține nimic în motor. În lanț, piesa de sub ar fi spus „odată cu” piesa de deasupra.
+- **Cauza se ia din judecata obișnuită, și pentru o piesă trasă la judecata din nou:** acolo nu se mai văd piesele scoase
+  înainte. Cauza de acolo ar fi adăugat doar vecinele de aplecare noi; pe 3 000 de scene n-a schimbat nimic, deci a ieșit
+  (o otravă care nu se prinde arată cod care nu se vede).
 - **Masa rămâne cea a scenei întregi la judecata din nou** (`podea`): altfel, după ce cade piesa cea mai de jos, cea de
   deasupra ar deveni masă și ar sta.
 - **În proba pe proprietate, „lângă” e altfel pentru o vecină de aplecare:** atinsă după rotire, poate fi la 1,2 mm de

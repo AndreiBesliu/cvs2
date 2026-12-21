@@ -5107,8 +5107,10 @@ var Lego = (function (glob: typeof globalThis) {
     // din 3.Cg-16 (ADR 0415): ce cade se scoate, iar restul se judeca din nou, cu aceeasi masa (judecata din nou isi face
     // singura rundele ei, pana nu mai cade nimic). O piesa care statea si acum cade sau ramane fara sprijin spre masa e
     // `trasa`, cu felul si cauza din judecata din nou; fara o cauza a ei, `odataCu` spune piesele cu care cade: cele cazute
-    // inainte sau odata cu ea pe care statea sau de care se tinea (`atinse`) si, dintre cele care stateau pe ea, cele care au
-    // cazut la judecata din nou prin judecata lor (o contragreutate), nu cele ramase fara sprijin din cauza ei
+    // inainte sau odata cu ea pe care statea sau de care se tinea la judecata obisnuita (`atinse`), si cand e trasa si la
+    // judecata din nou: acolo nu se vad piesele scoase inainte (una care statea pe doua cazute, una inainte, alta abia
+    // acolo, cade odata cu amandoua). O piesa care statea pe ea nu e o cauza: grupul se judeca intai singur (ADR 0347), deci
+    // o sarcina doar il poate face sa cada
     // O piesa ramasa fara sprijin spre masa pluteste la judecata din nou, dar tot ar da contacte si opriri celor de langa ea:
     // se scoate si ea, iar restul se judeca din nou, pana nu mai ramane niciuna asa
     const cazute = new Set(out.flatMap((o, i) => (cutii[i] && (o.cade || o.rastoarna) ? [i] : [])));
@@ -5125,19 +5127,15 @@ var Lego = (function (glob: typeof globalThis) {
         if (!plutesc.length) break;
       }
       ramase.forEach((i, k) => { if (statea(i) && (R[k]!.cade || R[k]!.rastoarna)) vazut.set(i, R[k]!); });
-      const noi = new Set(vazut.keys()), kDe = new Map(ramase.map((i, k) => [i, k]));
+      const noi = new Set(vazut.keys());
       for (const [i, q] of vazut) {
         const o = out[i]!, g = radacina(i);
         o.trasa = true;
         o[q.rastoarna ? "rastoarna" : "cade"] = true;
         o.greutate = q.greutate; o.sprijinita = q.sprijinita; o.vecinaCade = q.vecinaCade;
-        if (q.trasa) { o.odataCu = q.odataCu.map(j => ramase[j]!); continue; }
         if (q.greutate || q.sprijinita || q.vecinaCade) continue;
         const legate = new Set<number>(atinse.get(g) ?? []);
-        out.forEach((p, j) => {
-          if (radacina(j) === g) p.staPe.forEach(x => legate.add(x));
-          else if (kDe.has(j) && noi.has(j) && !R[kDe.get(j)!]!.trasa && p.staPe.some(x => radacina(x) === g)) legate.add(j);
-        });
+        for (const j of membriGrup(g)) out[j]!.staPe.forEach(x => legate.add(x));
         o.odataCu = [...legate].filter(j => radacina(j) !== g && (scos.has(j) || noi.has(j))).sort((a, b) => a - b);
       }
     }

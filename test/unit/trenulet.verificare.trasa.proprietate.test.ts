@@ -13,9 +13,10 @@
  *    cad acolo (sau rămân fără sprijin) cele cu `trasa`, cu același fel și cu aceeași cauză, și doar ele (o piesă care stă
  *    și fără ele nu e trasă).
  * 4. **Cauza:** o piesă trasă are o cauză a ei (greutatea de deasupra, a pieselor sprijinite, vecina care nu ține) sau
- *    piesele cu care cade (`odataCu`), fiecare căzută și lângă ea: pe care stă, care stă pe ea sau, pentru o vecină de care
- *    s-a sprijinit aplecată, cu cutiile la cel mult 10 mm (o aplecare de cel mult 15° coboară capătul unei piese de până la
- *    30 mm cu mai puțin de 8 mm); una care nu e trasă nu are `odataCu`.
+ *    piesele cu care cade (`odataCu`), fiecare căzută și lângă ea: pe care stă sau, pentru o vecină de care s-a sprijinit
+ *    aplecată, cu cutiile la cel mult 10 mm (o aplecare de cel mult 15° coboară capătul unei piese de până la 30 mm cu mai
+ *    puțin de 8 mm); niciuna care stă pe ea (o sarcină nu ține o piesă: piesa se judecă întâi singură, ADR 0347); una care
+ *    nu e trasă nu are `odataCu`.
  *
  * Pazele cer ca scenele să ajungă la toate felurile: piese trase destule, unele trase de o piesă de care se sprijineau
  * (nu pe care stăteau), lanțuri (trase de una trasă) și piese care ating una care cade, dar stau.
@@ -116,9 +117,10 @@ test('3.Cg-16, pe 300 de scene din sămânță: piesele care se țin de cele car
         if (!proprie && !v.odataCu?.length) rau(`piesa ${i} e trasă fără cauză`);
         for (const j of v.odataCu ?? []) {
           if (!cazut(V[j]!)) rau(`piesa ${i} cade odată cu ${j}, care nu cade`);
-          const peEa = v.staPe.includes(j) || V[j]!.staPe.includes(i);
+          const peEa = v.staPe.includes(j);
+          if (V[j]!.staPe.includes(i)) rau(`piesa ${i} cade odată cu ${j}, care stă pe ea`);
           if (!peEa && !langa(desene[i]!, desene[j]!, 10)) rau(`piesa ${i} cade odată cu ${j}, care nu e lângă ea`);
-          if (peEa && !langa(desene[i]!, desene[j]!, 0.3)) rau(`piesa ${i} stă pe ${j} (sau ${j} pe ea), dar cutiile lor nu se ating`);
+          if (peEa && !langa(desene[i]!, desene[j]!, 0.3)) rau(`piesa ${i} stă pe ${j}, dar cutiile lor nu se ating`);
           if (V[j]!.trasa) nr.lant++;
           if (!peEa) nr.sprijin++;
         }
@@ -148,7 +150,6 @@ test('3.Cg-16, pe 300 de scene din sămânță: piesele care se țin de cele car
       if (!!v.trasa !== cazut(g)) rau(`piesa ${i}: trasă ${!!v.trasa}, dar fără piesele care cad singure ${cazut(g) ? 'cade' : 'stă'}`);
       if (v.trasa && cazut(g) && (g.rastoarna !== v.rastoarna || g.cade !== v.cade)) rau(`piesa ${i}: alt fel decât fără piesele care cad singure`);
       if (v.trasa && (g.greutate !== v.greutate || g.sprijinita !== v.sprijinita || g.vecinaCade !== v.vecinaCade)) rau(`piesa ${i}: altă cauză decât fără piesele care cad singure`);
-      if (v.trasa && g.trasa && JSON.stringify((g.odataCu ?? []).map((j) => fara[j])) !== JSON.stringify(v.odataCu)) rau(`piesa ${i}: odataCu ${v.odataCu} față de ${(g.odataCu ?? []).map((j) => fara[j])}`);
     });
   }
   assert.deepEqual(rele, []);

@@ -1,8 +1,9 @@
 /**
  * Căderea trage după ea piesele care se țin de piesa care cade (ADR 0415; felia 3.Cg-16), pe funcția pură a motorului,
  * `verificaModel`. După judecata obișnuită, ce cade se scoate din scenă, iar restul se judecă din nou, cu aceeași masă,
- * până nu mai cade nimic nou. O piesă care cade așa are `trasa`, iar `odataCu` spune piesele cu care cade (pe care stătea,
- * de care se sprijinea, sau care o țineau în echilibru stând pe ea), când judecata din nou nu-i dă o cauză a ei.
+ * până nu mai cade nimic nou. O piesă care cade așa are `trasa`, iar `odataCu` spune piesele cu care cade (căzute înainte
+ * sau odată cu ea, pe care stătea sau de care se sprijinea), când judecata din nou nu-i dă o cauză a ei. O sarcină care cade
+ * nu e o cauză: o piesă se judecă întâi singură (ADR 0347), deci o sarcină doar o poate face să cadă, nu s-o țină.
  *
  * Valorile sunt pe hârtie (lemnul are aceeași densitate peste tot, deci greutatea e volumul; totul e lat de 10 pe y, deci
  * pe hârtie e o secțiune pe x și z):
@@ -27,6 +28,17 @@
  *   (judecată întâi fără sarcină, ADR 0347). Cu U4 scoasă, X rămâne pe Q, cu centrul cu 3 în afara lui: ar cădea, odată cu
  *   U4. Martorul: placa (x −14 … 12; 520 mm³ la x = −1), cu centrul pe Q (−10 … 0), stă și fără U4: nu se marchează orice
  *   piesă care atinge una care cade.
+ * - **K pe masă și pe U4:** talpa x 30 … 32, z 0 … 27 (540 mm³ la x = 31) și brațul x 12 … 30, z 25 … 27 (360 mm³ la x = 21):
+ *   900 mm³ la x = 27, în afara tălpii; brațul stă și pe fața de sus a lui U4 (x 12 … 22), deci locul lui e 12 … 32 și K stă.
+ *   Cu U4 scoasă, K se apleacă spre stânga peste muchia x = 30: în 15°, capătul brațului (x = 12) coboară cu 18 · sin 15° =
+ *   4,66 mm, la z = 20,3, fără să ajungă la masă sau la altă piesă: se răstoarnă odată cu U4. Martorul: pe o piesă cu talpa
+ *   lată, care stă, K stă. Pe masă, K nu are `staPe`: piesele pe care se mai sprijină le ține minte judecata lui pe masă.
+ * - **Cubul de pe U4 sprijinită de N2:** U4 se răstoarnă odată cu N2 (mai sus), iar cubul C (x 14 … 20, z 25 … 27) pe brațul
+ *   ei cade odată cu U4; cubul nu e o cauză a lui U4 (cade abia după ea).
+ * - **Z pe N2 și pe U4:** talpa lui Z pe consola lui N2 (x 4 … 7, z 20 … 27; 210 mm³ la x = 5,5) și placa ei pe U4 (x 7 … 22,
+ *   z 25 … 27; 300 mm³ la x = 14,5): 510 mm³ la x = 10,79, în locul ei pe amândouă (4 … 22): stă. Fără N2, stă doar pe U4
+ *   (10 … 22), tot cu centrul înăuntru: stă și acolo, până se răstoarnă U4 (fără consolă). Z cade odată cu amândouă, pe
+ *   care stătea, deși la judecata fără N2 cade doar odată cu U4.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -98,6 +110,22 @@ test('3.Cg-16: piesa sprijinită de un stâlp care se răstoarnă singur se răs
   // stâlpul care ține
   assert.deepEqual(verifica([stalp(4), brat()]), [{ ...rastoarna(), sprijinita: true }, { ...rastoarna(), vecinaCade: true }]);
   assert.deepEqual(verifica([stalp(5), brat()]), [bine(), bine()]);
+});
+
+test('3.Cg-16: o piesă pe masă care se mai sprijină de o piesă care se răstoarnă se răstoarnă odată cu ea', () => {
+  const K = piesa('K', [[30, 0, 0], [32, 10, 27]], [[12, 0, 25], [30, 10, 27]]);
+  assert.deepEqual(verifica([brat(), K]), [rastoarna(), trasa('rastoarna', 0)]);
+  // martorul: pe talpa lată, piesa stă, iar K cu ea
+  assert.deepEqual(verifica([brat(26), K]), [bine(), bine()]);
+});
+
+test('3.Cg-16: o piesă care cade abia după alta nu e cauza ei; una care stătea pe două căzute cade odată cu amândouă', () => {
+  // cubul de pe U4 cade odată cu ea, dar U4 cade doar odată cu N2
+  assert.deepEqual(verifica([stalp(2), brat(), bloc(14, 25, 20, 27)]), [rastoarna(), trasa('rastoarna', 0), trasa('cade', 1)]);
+  // Z stă pe N2 și pe U4; fără N2 stă pe U4, până se răstoarnă U4: cade odată cu amândouă
+  const Z = piesa('Z', [[4, 0, 20], [7, 10, 27]], [[7, 0, 25], [22, 10, 27]]);
+  assert.deepEqual(verifica([stalp(2), brat(), Z]), [rastoarna(), trasa('rastoarna', 0), trasa('cade', 0, 1)]);
+  assert.deepEqual(verifica([brat(), Z]), [rastoarna(), trasa('cade', 0)]);
 });
 
 test('3.Cg-16: placa sprijinită și pe o piesă care cade ar cădea doar dacă fără ea nu mai stă', () => {

@@ -38,8 +38,9 @@ departe, forțele orizontale și căderea care nu trage după ea piesele care se
 3. **Felul și cauza.** O piesă care cade așa se răstoarnă (de pe masă) sau ar cădea (de pe piese, ori când rămâne fără
    niciun sprijin spre masă); `trasa` spune că a căzut abia după altele. Când judecata din nou îi dă și o cauză a ei (sub
    greutatea pieselor de deasupra, sub cea a pieselor sprijinite de ea, vecina care nu ține), o păstrează; altfel, rândul ei
-   spune piesele cu care cade (`odataCu`: cele căzute înainte sau odată cu ea, pe care stătea, de care se sprijinea sau care
-   o țineau în echilibru stând pe ea). *Alternativa:* un text la fel pentru toate („cade după alte piese”).
+   spune piesele cu care cade (`odataCu`: cele căzute înainte sau odată cu ea pe care stătea sau de care se sprijinea la
+   judecata obișnuită). O piesă care stătea pe ea nu e o cauză: o piesă se judecă întâi singură (ADR 0347), deci o sarcină
+   doar o poate face să cadă, nu s-o țină. *Alternativa:* un text la fel pentru toate („cade după alte piese”).
 4. **Piesele care plutesc nu se scot.** Plutirea e avertismentul ei; o piesă care plutește nu poate ține ceva care stă jos.
    Doar o piesă care stătea și rămâne fără niciun sprijin spre masă după ce se scoate ce a căzut se scoate și ea (cade odată
    cu acelea, decizia 3): altfel ar da încă contacte și opriri celor de lângă ea.
@@ -73,26 +74,28 @@ Easy 3Draw 18.88.0, doar pachetul extensiei; aplicația, documentul și serverul
   și ele, iar restul se judecă din nou, până nu mai rămâne niciuna așa: o piesă care plutește tot dă contacte și opriri. O piesă
   care stătea și acum cade sau plutește primește `trasa`, felul din judecata din nou (se răstoarnă, altfel ar cădea) și
   semnele cauzei de acolo (`greutate`, `sprijinita`, `vecinaCade`). Fără o cauză a ei, `odataCu` spune piesele cu care cade:
-  cele de care se ținea grupul ei (`atinse`: vecinele de care s-a sprijinit, aplecat, și piesele cu care sta pe masă,
-  ținute minte la judecata obișnuită), cele pe care stăteau piesele lui și, dintre cele care stăteau pe el, doar cele căzute
-  la judecata din nou prin judecata lor (o contragreutate), nu cele rămase fără sprijin din cauza lui; toate, doar dintre
-  cele căzute înainte sau odată cu el. O piesă trasă și în judecata din nou își ia `odataCu` de acolo, cu indicii scenei.
+  cele de care se ținea grupul ei la judecata obișnuită (`atinse`: vecinele de care s-a sprijinit, aplecat, și piesele pe
+  care se mai sprijină un grup de pe masă) și cele pe care stăteau piesele lui (`staPe`), doar dintre cele căzute înainte
+  sau odată cu el. Și pentru o piesă trasă la judecata din nou se ia tot cauza din judecata obișnuită: acolo nu se văd
+  piesele scoase înainte (Z, pe N2 și pe U4, cade odată cu amândouă, deși fără N2 cade doar odată cu U4). Cauza de la
+  judecata din nou ar adăuga doar vecinele de care piesa s-a aplecat abia acolo; pe 3 000 de scene din sămânță n-a adăugat
+  nimic, deci nu e în cod.
 - **Atelierul**: rândul unei piese trase spune „Ar cădea odată cu …” / „Se răstoarnă odată cu …” (cu „cu piesele de care e
   prinsă”, la un grup), iar rândul are `data-trasa`; o piesă cu o cauză a ei își păstrează rândul cauzei. Textul de ajutor din
   „Modelul” are o propoziție în plus, în ambele limbi.
-- **Probele, scrise întâi și văzute căzând pe motorul de dinainte:** `test/unit/trenulet.verificare.trasa.test.ts`, cinci
-  scene cu valorile pe hârtie (o cărămidă pe brațul care se răstoarnă, lanțul de două, o cărămidă pe o piesă căzută sub
-  greutate, o bucată sprijinită de un stâlp care se răstoarnă, o placă ținută pe masă de o bucată care se răstoarnă), cu
-  martorii lor; `test/unit/trenulet.verificare.trasa.proprietate.test.ts`, 300 de scene din sămânță (turnuri cu stâlp,
+- **Probele, scrise întâi și văzute căzând pe motorul de dinainte:** `test/unit/trenulet.verificare.trasa.test.ts`, șapte
+  probe cu valorile pe hârtie (o cărămidă pe brațul care se răstoarnă, lanțul de două, o cărămidă pe o piesă căzută sub
+  greutate, o bucată sprijinită de un stâlp care se răstoarnă, o placă ținută de o bucată care se răstoarnă, o piesă de pe
+  masă care se mai sprijină de una care se răstoarnă, o piesă care stătea pe două căzute pe rând), cu martorii lor; `test/unit/trenulet.verificare.trasa.proprietate.test.ts`, 300 de scene din sămânță (turnuri cu stâlp,
   consolă, placă și sarcini, cu o bucată aplecată pe ele), judecate pe patru proprietăți: nicio piesă care stă nu stă doar pe
   piese căzute sau care plutesc; închiderea (scena fără tot ce a căzut lasă în picioare ce stă); geamănul (scoaterea făcută
   de probă, pas cu pas, dă aceleași verdicte, același fel, aceleași semne și aceeași cauză); cauza (orice piesă trasă are o
-  cauză a ei sau `odataCu`, iar fiecare piesă din `odataCu` a căzut și e lângă ea). Pe ultima rulare: 476 de piese trase, 56
-  prin sprijin, 202 în lanț.
+  cauză a ei sau `odataCu`, iar fiecare piesă din `odataCu` a căzut, e lângă ea și nu stă pe ea). Pe ultima rulare: 476 de
+  piese trase, 56 prin sprijin, 202 în lanț.
 - **Probele vechi schimbate**, 16 așteptări, toate piese care stăteau pe o piesă care cade sau se sprijineau de ea (fiecare
   cu „din 3.Cg-16 (ADR 0415)” lângă ea): `aplecare`, `cade`, `greutate`, `rastoarna`, `sprijinite`, `apasa` și două probe
   din browser (`trenulet.verificare.spec.ts`); construcțiile gata ies neschimbate.
 - **Otrăvurile** (`test/otravuri/3.Cg-16.py`): rundele, bucla celor rămase fără sprijin, aceeași masă, felul, semnele
-  cauzei, `odataCu` din judecata din nou, cele de care se ținea, cele pe care stătea, sarcinile cu cauza lor, filtrul celor
-  căzute, ce stătea, rândul din atelier. Zece ancore din listele vechi (3.Cg, 3.Cg-4, 3.Cg-9, 3.Cg-12, 3.Cg-13), mutate pe
+  cauzei, cauza doar de la judecata din nou, cele de care se ținea, cele pe care stătea, sarcinile drept cauză, filtrul
+  celor căzute, ce stătea, rândul din atelier. Zece ancore din listele vechi (3.Cg, 3.Cg-4, 3.Cg-9, 3.Cg-12, 3.Cg-13), mutate pe
   codul nou.

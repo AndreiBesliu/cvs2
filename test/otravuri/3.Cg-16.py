@@ -1,7 +1,7 @@
 # Lista de otrăvuri a feliei 3.Cg-16 (ADR 0415: ce cade se scoate, iar restul se judecă din nou, cu aceeași masă, până nu mai
 # cade nimic), 21.12.2026, alese de autor: în motor, rundele (scoase, fără bucla celor rămase fără sprijin, fără aceeași
-# masă), felul și cauza unei piese trase (felul, semnele cauzei, `odataCu` din judecata din nou, cele de care se ținea, cele
-# pe care stătea, sarcinile cu cauza lor, filtrul celor căzute), ce stătea; în atelier, rândul „odată cu”.
+# masă), felul și cauza unei piese trase (felul, semnele cauzei, cauza doar de la judecata din nou, cele de care se ținea, cele
+# pe care stătea, nicio sarcină drept cauză, filtrul celor căzute), ce stătea; în atelier, rândul „odată cu”.
 # Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
 O = []
@@ -13,7 +13,8 @@ def o(id, fis, vechi, nou, set, ce):
 
 LG = 'extensii/trenulet/sursa/lego/lego.ts'
 AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
-SARCINA = '          else if (kDe.has(j) && noi.has(j) && !R[kDe.get(j)!]!.trasa && p.staPe.some(x => radacina(x) === g)) legate.add(j);\n'
+STAPE = '        for (const j of membriGrup(g)) out[j]!.staPe.forEach(x => legate.add(x));\n'
+FILTRU = '        o.odataCu = [...legate].filter(j => radacina(j) !== g && (scos.has(j) || noi.has(j))).sort((a, b) => a - b);\n'
 
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
 o('T00', LG, '    if (cazute.size && piese.some((_, i) => statea(i))) {\n', '    if (cazute.size > 0 && piese.some((_, i) => statea(i))) {\n',
@@ -35,20 +36,18 @@ o('T05', LG, '    const statea = (i: number) => !!cutii[i] && !out[i]!.cade && !
 o('T06', LG, '        o[q.rastoarna ? "rastoarna" : "cade"] = true;\n', '        o.cade = true;\n', 'trasa', 'felul mereu „cade”')
 o('T07', LG, '        o.greutate = q.greutate; o.sprijinita = q.sprijinita; o.vecinaCade = q.vecinaCade;\n', '',
   'trasa', 'semnele cauzei din judecata din nou se pierd')
-o('T08', LG, '        if (q.trasa) { o.odataCu = q.odataCu.map(j => ramase[j]!); continue; }\n',
-  '        if (q.trasa) { o.odataCu = q.odataCu; continue; }\n', 'trasa', '`odataCu` din judecata din nou, cu indicii ei (nu ai scenei)')
-o('T09', LG, '        if (q.trasa) { o.odataCu = q.odataCu.map(j => ramase[j]!); continue; }\n', '',
-  'trasa', 'o piesă trasă în judecata din nou își caută cauza ca prima')
-o('T10', LG, '          if (radacina(j) === g) p.staPe.forEach(x => legate.add(x));\n', '',
-  'trasa', 'nu cade odată cu piesele pe care stătea')
-o('T11', LG, SARCINA, '', 'trasa', 'nu cade odată cu contragreutatea căzută de pe ea')
-o('T12', LG, SARCINA, SARCINA.replace(' && !R[kDe.get(j)!]!.trasa', ''), 'trasa', 'și sarcinile rămase fără sprijin din cauza ei îi sunt cauză')
-o('T13', LG, '        o.odataCu = [...legate].filter(j => radacina(j) !== g && (scos.has(j) || noi.has(j))).sort((a, b) => a - b);\n',
-  '        o.odataCu = [...legate].filter(j => radacina(j) !== g).sort((a, b) => a - b);\n', 'trasa', 'și piesele care stau îi sunt cauză')
+o('T08', LG, '        o.greutate = q.greutate; o.sprijinita = q.sprijinita; o.vecinaCade = q.vecinaCade;\n',
+  '        o.greutate = q.greutate; o.sprijinita = q.sprijinita; o.vecinaCade = q.vecinaCade;\n        if (q.trasa) { o.odataCu = q.odataCu.map(j => ramase[j]!); continue; }\n',
+  'trasa', 'o piesă trasă și la judecata din nou cade doar odată cu cele de acolo (nu și cu cele scoase înainte)')
+o('T09', LG, STAPE, '', 'trasa', 'nu cade odată cu piesele pe care stătea')
+o('T10', LG, STAPE, STAPE + '        out.forEach((p, j) => { if (radacina(j) !== g && p.staPe.some(x => radacina(x) === g)) legate.add(j); });\n',
+  'trasa', 'și piesele care stăteau pe ea îi sunt cauză (o sarcină nu ține o piesă)')
+o('T11', LG, FILTRU, FILTRU.replace(' && (scos.has(j) || noi.has(j))', ''), 'trasa', 'și piesele care stau îi sunt cauză')
+o('T12', LG, FILTRU, FILTRU.replace('(scos.has(j) || noi.has(j))', 'scos.has(j)'), 'trasa', 'nu cade odată cu cele căzute abia la judecata din nou')
 # --- cele de care se ținea
-o('T14', LG, '      tine(g, ies);\n', '', 'trasa', 'pe piese: vecinele de care s-a sprijinit nu sunt ținute minte')
-o('T15', LG, '      tine(g, ies, peJ);\n', '      tine(g, ies);\n', 'trasa', 'pe masă: piesele cu care stă nu sunt ținute minte')
-o('T16', LG, '      for (const j of ies.vec?.keys() ?? []) a.add(j);\n', '', 'trasa', 'vecinele de care s-a aplecat nu sunt ținute minte')
+o('T13', LG, '      tine(g, ies);\n', '', 'trasa', 'pe piese: vecinele de care s-a sprijinit nu sunt ținute minte')
+o('T14', LG, '      tine(g, ies, peJ);\n', '      tine(g, ies);\n', 'trasa', 'pe masă: piesele cu care stă nu sunt ținute minte')
+o('T15', LG, '      for (const j of ies.vec?.keys() ?? []) a.add(j);\n', '', 'trasa', 'vecinele de care s-a aplecat nu sunt ținute minte')
 # --- atelierul (rândul „odată cu”)
 o('A01', AT, '      const trasa = st.trasa ? " data-trasa" : "", odata = st.trasa && !st.greutate && !st.sprijinita && !st.vecinaCade && st.odataCu.length > 0;\n',
   '      const trasa = st.trasa ? " data-trasa" : "", odata = false;\n', 'e2e', 'rândul nu spune cu care cade')
