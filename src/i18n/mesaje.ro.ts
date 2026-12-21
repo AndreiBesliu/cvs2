@@ -50,6 +50,7 @@ export const ro = {
   'actiune.desen-din-cota': 'Fă desen din cotă',
   'actiune.contur-relief': 'Contur din relief',
   'actiune.chenar': 'Chenar',
+  'actiune.guilloche': 'Guilloche',
   'actiune.imagini': 'Imaginile foii',
   'actiune.foaie-adauga': 'Foaie nouă',
   'actiune.muta-instantele': 'Aliniază',

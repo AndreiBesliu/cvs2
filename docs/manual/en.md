@@ -571,7 +571,7 @@ field.
 
 ## Transforming, mirroring, copying and offset
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, vectori.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, foaie.guilloche, vectori.offset
 
 The **Transform** tool (`S`) shows the handles on the selection's box and transforms the shape exactly (arcs stay arcs while
 the scaling is proportional):
@@ -664,6 +664,18 @@ a single undo step. The copies are independent parts (as with Duplicate): each o
   canvas, dashed, and the panel says how many motifs, sides and corners come out, or why it cannot be made (a curve tighter
   than the motif, motifs stretched over 50%, a vertex that would leave a gap). **Make border** puts the motifs in a new grouped
   part, with no operations, chosen, in one undo step; the motifs and the contour stay.
+- **Guilloche**: the pattern of interlaced lines on banknotes, diplomas and watch dials, to engrave with a V bit.
+  **Hypotrochoid** (a small circle, of radius **r**, rolls inside a fixed circle of radius **R**: a flower with petals towards
+  the centre) or **Epitrochoid** (outside: loops towards the outside); **d** is how far from the small circle's centre the
+  traced point sits. The curve closes by itself, after as many turns as R and r ask (over 500, refused). **Layers** (1–5)
+  adds more curves, with d raised from one to the next by the **d step**, so they interlace; **Rotation** turns it. With no
+  shape chosen, the spirograph sits at the centre of the sheet; with a closed shape chosen, at its centre, and it is clipped
+  to it (only what is inside stays, in open pieces). **Rosette**: the chosen shape repeats **Copies** times around its centre
+  (or, with a second closed shape chosen with Shift + click, around that one's centre, clipped to it), over the full circle or
+  the **Angle** given, shrinking step by step to the **Scale** of the last copy and turned by the **Twist** on each copy.
+  **Tolerance** (0.01 mm by default) is how far the curve may stray from the exact one. While the panel is open, the guilloche
+  shows on the canvas, dashed, and the panel says how many paths come out; **Make guilloche** puts them in a new grouped part,
+  with no operations, chosen, in one undo step.
 
 While the panel is open, the copies show on the canvas, dashed. If the array cannot be made (wrong values, nothing chosen,
 the project at its cap, copies too far away), the panel says why and Copy stays inactive. After copying, the original and
@@ -1392,6 +1404,16 @@ the same file. Any 16-bit PNG (from a 3D scanner or another program) is read on 
 height and the base come from the window. The same goes for a **TIFF** (8 or 16 bits, the first page, with its DPI): the
 browser does not decode it, so the application reads it, with every grey step; what it cannot read yet (JPEG in TIFF, for
 example) says why.
+
+**The relief as STL or OBJ:** also in the **Relief** section, **Export as STL / OBJ** downloads the relief (the visible layers,
+composited) as a 3D mesh, for a 3D printer, another CAM program or a client. The **File** is STL (binary) or OBJ; the **Shape**
+is **Closed, with a base** (the default: the surface, the walls down to a flat base and the base, ready to print) or **Surface
+only**. The base sits at the **Base thickness** (2 mm by default) below the lowest point of the zero plane and the relief. The
+**Tolerance** (0.02 mm by default) is how far the surface may sit, vertically, from any point of the relief: the mesh is
+simplified only as long as every point stays within the tolerance (a smooth relief gives few triangles, a noisy one many); 0
+keeps every point. In the file, in mm: X and Y from the corner of the relief, at its size on the sheet, Z = 0 at the zero plane;
+the vertices sit at the cell centres, so the mesh is half a cell smaller on every edge. The rotation and the place on the sheet
+are left out. A mesh of over 10 million triangles (~500 MB of STL) is refused, with the advice to raise the tolerance.
 
 **A new layer from an image:** with a relief selected, the “Relief from image” window also has **A new layer on “…”**, next to
 **A new part** (the default). The image is centred on the relief, at **Image width on the relief** (by default the relief's

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citesteAdresa, scrieAdresa } from '../../src/admin/adresa.ts';
 import { aducatorDocumentatie } from '../../src/admin/documentatie/aducere.ts';
-import { aduseGata, etapaImplicita, interval, progresEtapa, reperLive } from '../../src/admin/roadmap/vedere.ts';
+import { aduseGata, etapaImplicita, interval, progresEtapa, reperLive, semnAduse } from '../../src/admin/roadmap/vedere.ts';
 import type { Etapa, Felie, Roadmap } from '../../shared/documentatie.ts';
 
 test('adresa: fila, documentul și ancora, dus-întors; ce nu e o filă sau o cale de document e ignorat', () => {
@@ -121,6 +121,15 @@ test('cronologia: feliile aduse înainte și gata, numărate pe etapele fără f
   assert.equal(aduseGata(etapa({ felii: aduse })), 2);
   assert.equal(aduseGata(etapa({ fisa: 'docs/etape/etapa-03.md', felii: [felie('3.1', 'gata'), felie('6.A↑', 'gata', true)] })), 0);
   assert.equal(aduseGata(etapa({ felii: [felie('5.1', 'gata')] })), 0);
+});
+
+test('semnul feliilor aduse: ↑N până la 99; de la 100, doar numărul, ca să încapă în coloana îngustă a etapei (3.Bk)', () => {
+  assert.equal(semnAduse(0), '');
+  assert.equal(semnAduse(1), '↑1');
+  assert.equal(semnAduse(99), '↑99');
+  // „↑100” e mai lat decât coloana unei etape pe pista de 33 (etapa 10, la 21.12): trei cifre, fără săgeată, nu trec de „↑99”.
+  assert.equal(semnAduse(100), '100');
+  assert.equal(semnAduse(345), '345');
 });
 
 test('intervalul unei felii: aceeași zi o singură dată; zile diferite întregi; neterminată cu săgeata deschisă', () => {

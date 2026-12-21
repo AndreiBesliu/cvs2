@@ -20,6 +20,7 @@ import type { CerereConversie } from '../model/conversie.ts';
 import type { CerereLegare, OptiuniLegare } from '../model/legareCai.ts';
 import type { OperatieBoolean } from '../model/boolean.ts';
 import type { OptiuniChenar } from '../model/chenar.ts';
+import type { OptiuniGuilloche } from '../model/guillocheSelectie.ts';
 import type { CerereIncrucisari } from '../cam/incrucisariPiesei.ts';
 import type { CererePanouri } from '../model/panouri.ts';
 import type { CerereTaiere } from '../model/taiere.ts';
@@ -181,6 +182,7 @@ export type CerereCam =
   /** Booleanul pe oricâte forme (ADR 0186, felia 10.7↑a): formele noi și instanțele de șters, pe documentul cererii. */
   | { readonly fel: 'boolean'; readonly document: Document; readonly selectie: readonly string[]; readonly op: OperatieBoolean; readonly indexFoaie?: number }
   | { readonly fel: 'chenar'; readonly document: Document; readonly selectie: readonly string[]; readonly optiuni: OptiuniChenar; readonly indexFoaie?: number }
+  | { readonly fel: 'guilloche'; readonly document: Document; readonly selectie: readonly string[]; readonly optiuni: OptiuniGuilloche; readonly indexFoaie?: number }
   /** Încrucișările unei operații pe fiecare copie a piesei (ADR 0306 §2, felia 16.B↑c-2): ce arată modul pânzei. */
   | { readonly fel: 'incrucisari'; readonly document: Document; readonly cerere: CerereIncrucisari; readonly indexFoaie?: number }
   /**

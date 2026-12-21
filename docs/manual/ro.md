@@ -556,7 +556,7 @@ câmp.
 
 ## Transformările, oglindirea, copierea și offsetul
 %% capitol: transformari
-%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, vectori.offset
+%% acopera: unealta.transformare, document.transforma, vectori.oglindeste-orizontal, vectori.oglindeste-vertical, vectori.inclinare, document.copiaza-in-retea, foaie.chenar, foaie.guilloche, vectori.offset
 
 Unealta **Transformare** (`S`) arată mânerele pe cutia selecției și **transformă** forma exact (arcele rămân arce cât
 scalarea e proporțională):
@@ -642,6 +642,17 @@ singur pas de anulare. Copiile sunt piese independente (ca la Duplică): fiecare
   punctat, iar panoul spune câte motive, laturi și colțuri ies, sau de ce nu se poate (o curbă mai strânsă decât motivul,
   motivele întinse peste 50 %, un vârf care ar lăsa un gol). **Fă chenarul** pune motivele într-o piesă nouă, grupată, fără
   operații, aleasă, într-un pas de anulare; motivele și conturul rămân.
+- **Guilloche**: modelul de linii împletite de pe bancnote, diplome și cadrane, de gravat cu o freză în V. **Hipotrohoidă**
+  (un cerc mic, de rază **r**, se rostogolește pe dinăuntrul unui cerc fix de rază **R**: o floare cu petale spre centru) sau
+  **Epitrohoidă** (pe dinafară: bucle spre exterior); **d** e cât de departe de centrul cercului mic stă punctul urmărit.
+  Curba se închide singură, după atâtea ture câte cer R și r (peste 500, refuz). **Straturi** (1–5) pune mai multe curbe, cu d
+  crescut de la una la alta cu **pasul lui d**, ca să se împletească; **Rotirea** o întoarce. Fără formă aleasă, spirograful
+  stă în centrul foii; cu o formă închisă aleasă, în centrul ei, și se decupează la ea (rămâne doar ce e înăuntru, în bucăți
+  deschise). **Rozetă**: forma aleasă se repetă de **Copii** ori în jurul centrului ei (sau, cu o a doua formă închisă aleasă
+  cu Shift + clic, în jurul centrului acesteia, decupată la ea), pe tot cercul sau pe **Unghiul** scris, micșorată treptat
+  până la **Scala** ultimei copii și răsucită cu **Răsucirea** pe fiecare copie. **Toleranța** (implicit 0,01 mm) e cât se
+  poate abate curba de cea exactă. Cât panoul e deschis, guilloche-ul se vede pe pânză, punctat, iar panoul spune câte căi
+  ies; **Fă guilloche-ul** le pune într-o piesă nouă, grupată, fără operații, aleasă, într-un pas de anulare.
 
 Cât panoul e deschis, copiile se văd pe pânză, punctat. Dacă rețeaua nu se poate face (valori greșite, nimic ales, proiectul
 la plafon, copii prea departe), panoul spune de ce, iar Copiază rămâne inactiv. După copiere sunt alese originalul și copiile.
@@ -1359,6 +1370,16 @@ fereastra oferă **Z-ul și celula din fișier** (bifată implicit): relieful re
 același fișier. Orice PNG pe 16 biți (de la un scaner 3D sau alt program) se citește pe 16 biți, nu pe 8; fără Z în fișier,
 înălțimea și baza vin din fereastră. La fel un **TIFF** (pe 8 sau 16 biți, prima pagină, cu DPI-ul lui): browserul nu-l
 decodează, deci îl citește aplicația, cu toate treptele griului; ce nu știe citi încă (de exemplu JPEG în TIFF) spune de ce.
+
+**Relieful ca STL sau OBJ:** tot în secțiunea **Relieful**, **Exportă ca STL / OBJ** descarcă relieful (straturile vizibile,
+compuse) ca plasă 3D, pentru o imprimantă 3D, alt program de CAM sau un client. **Fișierul** e STL (binar) sau OBJ; **Forma**
+e **Închisă, cu bază** (implicit: suprafața, pereții până la o bază plană și baza, bună de tipărit) sau **Doar suprafața**.
+Baza stă la **Grosimea bazei** (implicit 2 mm) sub cel mai jos punct dintre planul zero și relief. **Toleranța** (implicit
+0,02 mm) e cât poate sta suprafața, pe verticală, de orice punct al reliefului: plasa se simplifică doar cât fiecare punct
+rămâne în toleranță (pe un relief neted ies puține triunghiuri, pe unul zgomotos multe); 0 păstrează toate punctele. În
+fișier, în mm: X și Y de la colțul reliefului, la mărimea de pe foaie, Z = 0 la planul zero; vârfurile stau în centrele
+celulelor, deci plasa are cu o jumătate de celulă mai puțin pe fiecare margine. Rotirea și locul de pe foaie nu intră. O
+plasă de peste 10 milioane de triunghiuri (~500 MB de STL) se refuză, cu sfatul de a mări toleranța.
 
 **Un strat nou din imagine:** cu un relief ales, fereastra „Relief din imagine” are și **Un strat nou pe „…”**, lângă **O piesă
 nouă** (implicit). Imaginea stă centrată pe relief, la **Lățimea imaginii pe relief** (implicit cât relieful): fiecare celulă

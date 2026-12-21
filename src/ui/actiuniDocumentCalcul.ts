@@ -791,6 +791,26 @@ export const CALCUL_DOCUMENT: CalculDocument = {
       ctx.selecteaza([r.id]);
     },
   },
+  // Guilloche-ul (ADR 0188 §5, felia 10.9↑c): la fel, o piesă nouă, grupată, din formele workerului.
+  'foaie.guilloche': {
+    activa: (ctx) => {
+      const forme = ctx.formeNoi?.();
+      if (!forme) return 'motiv.nimic-ales';
+      const s = scrie(ctx);
+      if (s !== true) return s;
+      const r = comandaDesenCota(ctx.istoric().doc, forme, null, ctx.foaie?.());
+      return r.ok ? true : r.motiv;
+    },
+    ruleaza: (ctx) => {
+      const forme = ctx.formeNoi?.();
+      if (!forme) return;
+      const h = ctx.istoric();
+      const r = comandaDesenCota(h.doc, forme, null, ctx.foaie?.());
+      if (!r.ok) return;
+      ctx.scrie(executa(h, r.comanda));
+      ctx.selecteaza([r.id]);
+    },
+  },
   // Imaginile foii (ADR 0272): lista întreagă, judecată ca la ușă; aceeași listă nu e o comandă.
   'foaie.imagini': {
     activa: (ctx) => {
