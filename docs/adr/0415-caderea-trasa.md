@@ -1,0 +1,98 @@
+# ADR 0415: Căderea trage după ea piesele care se țin de piesa care cade
+
+**Starea:** propus pe 21.12.2026 de linia atelierului, cu recomandarea aplicată în cod, la cuvântul owner-ului „ok, continua
+cu recomandarile liniilor” (21.12, dimineața, dat mai departe de sesiunea principală). Felia 3.Cg-16 (ramura
+`wip/3.Xh-biblioteca-ui`), din intervalul 0410–0419. Întrebările de mai jos sunt ale owner-ului și le poate întoarce.
+**Schimbă:** ADR 0414, „Ce nu face” („O vecină care cade din alte cauze nu trage după ea bucata sprijinită de ea, cum nici
+piesele de deasupra unei piese care cade nu sunt marcate”).
+
+## Recomandarea, întâi
+
+**Ce cade se scoate din scenă, iar restul se judecă din nou, cu aceeași masă, până nu mai cade nimic nou.** O piesă care stătea
+pe o piesă care cade, sau se sprijinea de ea, cade odată cu ea, iar rândul ei spune cu care.
+
+## De ce aceasta, dintre cele rămase
+
+Nota liniei avea deschise, după 3.Cg-15: frecarea, vecina deja atinsă, atingerea din ultimul grad, partea primită dusă mai
+departe, forțele orizontale și căderea care nu trage după ea piesele care se țin de ea.
+
+- **E singura care mai lasă verificarea să spună „stă” despre o piesă care cade, în modele obișnuite.** O cărămidă pusă pe
+  alta care cade sub greutatea ei (ADR 0348) are azi semnul liniștit „stă pe”, deși la montaj cad amândouă; la fel o piesă
+  sprijinită de un stâlp care se răstoarnă singur (ADR 0414). Ce trebuie să se întâmple e limpede, fără model nou.
+- **E o singură regulă, nu o excepție pe caz:** aceeași judecată, pe scena fără ce a căzut (lecția seriei 3.Cg-12…3.Cg-15).
+- Celelalte cer fizică nouă (frecarea, forțele orizontale: coeficienți, direcții), greșesc în partea sigură (vecina deja
+  atinsă, ADR 0412) sau sunt sub un grad (atingerea din ultimul grad). Partea primită dusă mai departe e următoarea, dacă o
+  cere owner-ul.
+
+## Decizia (cu recomandarea aplicată)
+
+1. **O piesă care se ține de o piesă care cade cade și ea.** „Se ține”: stă pe ea (fără prindere), se sprijină de ea după ce
+   s-a aplecat (ADR 0349, ADR 0410, ADR 0411) sau stă pe masă doar cu ajutorul contactului cu ea. *Alternativa:* ca azi, doar
+   piesa care cade e marcată (verificarea tace despre ce stă pe ea).
+2. **Cum se află: scena fără ce a căzut, judecată din nou.** După judecata obișnuită, piesele care cad (se răstoarnă sau ar
+   cădea, din orice cauză) se scot, iar restul se judecă din nou, cu toate regulile de până acum și cu aceeași masă (cota ei
+   rămâne cea a scenei întregi, ca piesa cea mai de jos să nu devină masă după ce cade cea de sub ea). Ce cade acum se scoate
+   și el, până nu mai cade nimic. Judecata se reia doar când o piesă care stă se ține de una care a căzut. *Alternativa:*
+   marcată orice piesă care atinge una care cade (prea larg: o piesă care stă și pe altele, sau doar se atinge de ea, ar fi
+   marcată fără motiv).
+3. **Felul și cauza.** O piesă care cade așa se răstoarnă (de pe masă) sau ar cădea (de pe piese, ori când rămâne fără
+   niciun sprijin spre masă); `trasa` spune că a căzut abia după altele. Când judecata din nou îi dă și o cauză a ei (sub
+   greutatea pieselor de deasupra, sub cea a pieselor sprijinite de ea, vecina care nu ține), o păstrează; altfel, rândul ei
+   spune piesele cu care cade (`odataCu`: cele căzute înainte sau odată cu ea, pe care stătea, de care se sprijinea sau care
+   o țineau în echilibru stând pe ea). *Alternativa:* un text la fel pentru toate („cade după alte piese”).
+4. **Piesele care plutesc nu se scot.** Plutirea e avertismentul ei; o piesă care plutește nu poate ține ceva care stă jos.
+   Doar o piesă care stătea și rămâne fără niciun sprijin spre masă după ce se scoate ce a căzut se scoate și ea (cade odată
+   cu acelea, decizia 3): altfel ar da încă contacte și opriri celor de lângă ea.
+5. **Doar avertisment, nimic ținut în model** (ca în ADR 0347, decizia 4). Judecățile de la prima trecere (cu jurnalul
+   probelor, ADR 0414) rămân cele de până acum.
+
+## Întrebările owner-ului (recomandarea e aplicată)
+
+1. O piesă care stă pe una care cade, sau se sprijină de ea, e marcată „ar cădea” / „se răstoarnă”? **a) da, odată cu ea
+   (recomandat);** b) un semn mai slab, „în pericol”; c) nu, ca azi.
+2. Cum se află? **a) scena fără ce a căzut, judecată din nou (recomandat);** b) orice piesă care o atinge.
+3. Rândul spune piesele cu care cade? **a) da, pe nume (recomandat);** b) un text la fel pentru toate.
+4. Piesele care plutesc se scot și ele? **a) nu (recomandat);** b) da (o piesă sprijinită de una care plutește ar cădea).
+
+## Ce nu face
+
+- **Nu urmărește căderea:** o piesă care cade nu lovește și nu împinge ce e lângă ea; se scoate doar, iar restul stă sau nu
+  stă fără ea.
+- Nu știe de forțele orizontale, de frecare, de vecina deja atinsă și de atingerea din ultimul grad (ADR 0411, ADR 0413,
+  ADR 0414), ca până acum.
+- Partea primită de o vecină tot nu merge mai departe (ADR 0414, decizia 3).
+- O piesă care stă pe una care plutește tot plutește (ADR 0346 §3), nu „cade”.
+
+## Implementarea (3.Cg-16)
+
+Easy 3Draw 18.88.0, doar pachetul extensiei; aplicația, documentul și serverul, neatinse.
+
+- **Motorul** (`verificaModel`, `extensii/trenulet/sursa/lego/lego.ts`): după judecata obișnuită, dacă a căzut ceva și a
+  rămas ceva care stătea, piesele căzute se scot, iar restul se judecă din nou, recursiv, cu `podea` = masa scenei întregi
+  (judecata din nou își face singură rundele ei). Piesele care stăteau și plutesc acum (rămase fără sprijin spre masă) se scot
+  și ele, iar restul se judecă din nou, până nu mai rămâne niciuna așa: o piesă care plutește tot dă contacte și opriri. O piesă
+  care stătea și acum cade sau plutește primește `trasa`, felul din judecata din nou (se răstoarnă, altfel ar cădea) și
+  semnele cauzei de acolo (`greutate`, `sprijinita`, `vecinaCade`). Fără o cauză a ei, `odataCu` spune piesele cu care cade:
+  cele de care se ținea grupul ei (`atinse`: vecinele de care s-a sprijinit, aplecat, și piesele cu care sta pe masă,
+  ținute minte la judecata obișnuită), cele pe care stăteau piesele lui și, dintre cele care stăteau pe el, doar cele căzute
+  la judecata din nou prin judecata lor (o contragreutate), nu cele rămase fără sprijin din cauza lui; toate, doar dintre
+  cele căzute înainte sau odată cu el. O piesă trasă și în judecata din nou își ia `odataCu` de acolo, cu indicii scenei.
+- **Atelierul**: rândul unei piese trase spune „Ar cădea odată cu …” / „Se răstoarnă odată cu …” (cu „cu piesele de care e
+  prinsă”, la un grup), iar rândul are `data-trasa`; o piesă cu o cauză a ei își păstrează rândul cauzei. Textul de ajutor din
+  „Modelul” are o propoziție în plus, în ambele limbi.
+- **Probele, scrise întâi și văzute căzând pe motorul de dinainte:** `test/unit/trenulet.verificare.trasa.test.ts`, cinci
+  scene cu valorile pe hârtie (o cărămidă pe brațul care se răstoarnă, lanțul de două, o cărămidă pe o piesă căzută sub
+  greutate, o bucată sprijinită de un stâlp care se răstoarnă, o placă ținută pe masă de o bucată care se răstoarnă), cu
+  martorii lor; `test/unit/trenulet.verificare.trasa.proprietate.test.ts`, 300 de scene din sămânță (turnuri cu stâlp,
+  consolă, placă și sarcini, cu o bucată aplecată pe ele), judecate pe patru proprietăți: nicio piesă care stă nu stă doar pe
+  piese căzute sau care plutesc; închiderea (scena fără tot ce a căzut lasă în picioare ce stă); geamănul (scoaterea făcută
+  de probă, pas cu pas, dă aceleași verdicte, același fel, aceleași semne și aceeași cauză); cauza (orice piesă trasă are o
+  cauză a ei sau `odataCu`, iar fiecare piesă din `odataCu` a căzut și e lângă ea). Pe ultima rulare: 476 de piese trase, 56
+  prin sprijin, 202 în lanț.
+- **Probele vechi schimbate**, 16 așteptări, toate piese care stăteau pe o piesă care cade sau se sprijineau de ea (fiecare
+  cu „din 3.Cg-16 (ADR 0415)” lângă ea): `aplecare`, `cade`, `greutate`, `rastoarna`, `sprijinite`, `apasa` și două probe
+  din browser (`trenulet.verificare.spec.ts`); construcțiile gata ies neschimbate.
+- **Otrăvurile** (`test/otravuri/3.Cg-16.py`): rundele, bucla celor rămase fără sprijin, aceeași masă, felul, semnele
+  cauzei, `odataCu` din judecata din nou, cele de care se ținea, cele pe care stătea, sarcinile cu cauza lor, filtrul celor
+  căzute, ce stătea, rândul din atelier. Zece ancore din listele vechi (3.Cg, 3.Cg-4, 3.Cg-9, 3.Cg-12, 3.Cg-13), mutate pe
+  codul nou.

@@ -163,7 +163,8 @@ test('suportul atins de bucata aplecată nu primește aceeași greutate de două
   assert.deepEqual(verifica([suportL()]), [bine()]);
   const faraTurn = piesa('suportL-fara-turn', [[-10, 0, 0], [10, 10, 12]], [[-10, 0, 12], [30, 10, 16]]);
   assert.deepEqual(verifica([faraTurn, peL(3)]), [bine(), cade()]);
-  assert.deepEqual(verifica([suportL(), peL(6)]), [{ ...rastoarna(), greutate: true }, bine()]);
+  // (din 3.Cg-16 (ADR 0415): B cade odată cu S)
+  assert.deepEqual(verifica([suportL(), peL(6)]), [{ ...rastoarna(), greutate: true }, cade()]);
 });
 
 test('suportul atins de bucata aplecată, pe alte piese: nici el nu primește greutatea de două ori', () => {
@@ -171,7 +172,7 @@ test('suportul atins de bucata aplecată, pe alte piese: nici el nu primește gr
   // turn primită a doua oară, S ar fi căzut de pe bloc
   const sub = piesa('sub-L', [[-10, 0, 0], [10, 10, 5]]);
   assert.deepEqual(verifica([sub, suportL(5), peL(3, 5)]), [bine(), bine(), bine()]);
-  assert.deepEqual(verifica([sub, suportL(5), peL(6, 5)]), [bine(), { ...cade(), greutate: true }, bine()]);
+  assert.deepEqual(verifica([sub, suportL(5), peL(6, 5)]), [bine(), { ...cade(), greutate: true }, cade()]);
 });
 
 // --- Suportul indirect (felia 3.Cg-14, după recenzia lui 3.Cg-12 și 3.Cg-13): nici suportul suportului nu primește aceeași
@@ -202,7 +203,8 @@ test('suportul indirect al bucății aplecate nu primește aceeași greutate de 
   assert.deepEqual(verifica([suportLInalt()]), [bine()]);
   assert.deepEqual(verifica([suportLInalt(), caramida()]), [bine(), bine()]);
   assert.deepEqual(verifica([suportLInalt(0, false), caramida(), peCaramida(4)]), [bine(), bine(), cade()]);
-  assert.deepEqual(verifica([suportLInalt(), caramida(), peCaramida(6)]), [{ ...rastoarna(), greutate: true }, bine(), bine()]);
+  // (din 3.Cg-16 (ADR 0415): cărămida și B cad odată cu S)
+  assert.deepEqual(verifica([suportLInalt(), caramida(), peCaramida(6)]), [{ ...rastoarna(), greutate: true }, cade(), cade()]);
 });
 
 test('suportul indirect, pe trei niveluri: nici suportul de pe un bloc nu primește greutatea de două ori', () => {
@@ -211,7 +213,7 @@ test('suportul indirect, pe trei niveluri: nici suportul de pe un bloc nu prime�
   const sub = piesa('sub-L-inalt', [[-12, 0, 0], [10, 10, 5]]);
   assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(4, 5)]), [bine(), bine(), bine(), bine()]);
   assert.deepEqual(verifica([sub, suportLInalt(5)]), [bine(), bine()]);
-  assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(6, 5)]), [bine(), { ...cade(), greutate: true }, bine(), bine()]);
+  assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(6, 5)]), [bine(), { ...cade(), greutate: true }, cade(), cade()]);
 });
 
 // --- Suportul care primește doar o parte prin lanț (felia 3.Cg-15, după recenzia lui 3.Cg-12…3.Cg-14): partea laterală
@@ -232,8 +234,9 @@ test('suportul care primește prin cărămidă doar o parte din bucata aplecată
   // sarcina de pe punte: (39 360 + 1 633,7 · 18) / 6 913,7 = 9,946, în talpă; cu partea laterală, (68 766,6 + 76,8 ·
   // 29,40) / 6 990,5 = 10,16 (pe motor 10,17), dincolo de talpă (10) și de toleranța ei (0,05): S se răstoarnă din cauza
   // piesei sprijinite de el, iar B, care stătea doar sprijinită de el, cade odată cu el. Până la 3.Cg-15, S, fiind sub B,
-  // nu primea nimic lateral și „stătea”
-  assert.deepEqual(verifica([suportLInalt(), blocSpate(20), caramidaLata(20), peCaramida(4)]), [rastoarna(true), bine(), bine(), odata('cade')]);
+  // nu primea nimic lateral și „stătea”. din 3.Cg-16 (ADR 0415): X rămâne doar pe T, cu centrul (y = 10) în afara lui (10,5 … 20), și cade
+  // odată cu S
+  assert.deepEqual(verifica([suportLInalt(), blocSpate(20), caramidaLata(20), peCaramida(4)]), [rastoarna(true), bine(), cade(), odata('cade')]);
   // martorii: fără B, toate stau; fără turn, B ar cădea de pe cărămidă
   assert.deepEqual(verifica([suportLInalt(), blocSpate(20), caramidaLata(20)]), [bine(), bine(), bine()]);
   assert.deepEqual(verifica([suportLInalt(0, false), blocSpate(20), caramidaLata(20), peCaramida(4)]), [bine(), bine(), bine(), cade()]);

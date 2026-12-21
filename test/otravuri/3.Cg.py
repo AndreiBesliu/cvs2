@@ -78,9 +78,9 @@ o('C18', LG, TB, 'if (!a.length || !b.length) return false;', 'verificare', 'o a
 
 # --- motorul: verificarea modelului
 o('V01', LG, 'const PE_MASA = 0.05;', 'const PE_MASA = 5;', 'verificare', 'o piesă la 1,6 mm deasupra mesei trece drept așezată pe ea')
-MS = 'const masa = Math.max(0, Math.min(...jos.values()));'
-o('V02', LG, MS, 'const masa = 0;', 'verificare', 'fără nimic pe masă, tot modelul plutește')
-o('V03', LG, MS, 'const masa = Math.min(...jos.values());', 'verificare', 'cu o piesă sub masă, tot ce stă pe masă plutește')
+MS = 'const masa = podea ?? Math.max(0, Math.min(...jos.values()));'
+o('V02', LG, MS, 'const masa = podea ?? 0;', 'verificare', 'fără nimic pe masă, tot modelul plutește')
+o('V03', LG, MS, 'const masa = podea ?? Math.min(...jos.values());', 'verificare', 'cu o piesă sub masă, tot ce stă pe masă plutește')
 PR = 'if (prinseInLume(A.prinderi, A.T, B.prinderi, B.T).length) { out[i]!.prinsa.push(j); out[j]!.prinsa.push(i); grup[radacina(i)] = radacina(j); }'
 o('V04', LG, PR, PR.replace(' grup[radacina(i)] = radacina(j);', ''), 'verificare', 'piesele prinse nu mai fac un grup: cea de sus plutește')
 o('V05', LG, PR, PR.replace(' out[j]!.prinsa.push(i);', ''), 'verificare', 'prinderea e spusă doar pentru prima piesă a perechii')

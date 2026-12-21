@@ -74,7 +74,8 @@ test('cu greutatea de deasupra (ADR 0410, decizia 4): sub o cutie pusă pe capă
   // x = 33), centrul comun, la 22,4, iese din bloc: ar cădea sub greutatea ei
   const SC = pusa([0, 0, 10], [36, 10, 14]), CUTIE = pusa([30, 0, 14], [36, 10, 24]);
   assert.ok((1440 * 18 + 600 * 33) / 2040 > 22);
-  assert.deepEqual(verifica([BLOC, SC, CUTIE]), ['', 'cade+g', 'pe']);
+  // (din 3.Cg-16 (ADR 0415): cutia cade odată cu scândura)
+  assert.deepEqual(verifica([BLOC, SC, CUTIE]), ['', 'cade+g', 'cade']);
   // un stâlp sub capăt, x 24 … 34, înalt de 8: atins după ~unghi(14, 2,25) = 9,2°; centrul comun cade în noul loc: stă
   assert.ok(unghi(14, 2.25) < 15);
   assert.deepEqual(verifica([BLOC, SC, CUTIE, pusa([24, 0, 0], [34, 10, 8])]), ['', 'pe', 'pe', '']);
@@ -89,8 +90,8 @@ test('sarcinile se apleacă odată cu bucata, deci nu sunt vecine: o cutie pe pa
   assert.ok((4400 * 18.64 + 80 * 2) / 4480 > 10);
   assert.deepEqual(verifica([L60, STALP]), ['', '']);
   assert.deepEqual(verifica([L60, STALP, CUTIE]), ['', '', 'pe']);
-  // martorul: fără stâlp, L60 cu cutia se răstoarnă
-  assert.deepEqual(verifica([L60, CUTIE]), ['rastoarna', 'pe']);
+  // martorul: fără stâlp, L60 cu cutia se răstoarnă (din 3.Cg-16 (ADR 0415): iar cutia cade odată cu el)
+  assert.deepEqual(verifica([L60, CUTIE]), ['rastoarna', 'cade']);
 });
 
 test('și sarcinile sarcinilor se apleacă odată cu bucata: o scândură pusă pe o cutie de pe braț nu oprește aplecarea', () => {
@@ -102,8 +103,8 @@ test('și sarcinile sarcinilor se apleacă odată cu bucata: o scândură pusă 
   const CUTIE = pusa([0, 0, 24], [4, 10, 24.5]), SCANDURA = pusa([0, 0, 24.5], [9, 10, 25.5]);
   assert.ok(Math.asin(0.75 / 6) * 180 / Math.PI < 10);
   assert.deepEqual(verifica([L60, STALP, CUTIE, SCANDURA]), ['', '', 'pe', 'pe']);
-  // martorul: fără stâlp, L60 se răstoarnă
-  assert.deepEqual(verifica([L60, CUTIE, SCANDURA]), ['rastoarna', 'pe', 'pe']);
+  // martorul: fără stâlp, L60 se răstoarnă (din 3.Cg-16 (ADR 0415): iar cutia și scândura cad odată cu el)
+  assert.deepEqual(verifica([L60, CUTIE, SCANDURA]), ['rastoarna', 'cade', 'cade']);
 });
 
 test('axa e la cota vârfului celui mai de jos (ADR 0410, decizia 3): capătul scândurii se apleacă spre bloc, nu peste stâlpul de după el', () => {

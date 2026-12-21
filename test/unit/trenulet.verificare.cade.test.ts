@@ -127,14 +127,14 @@ test('ar cădea nu judecă ce stă pe masă, ce plutește sau ce intră în alta
   // scândura dusă în aer, departe: plutește, nu „ar cădea”
   assert.deepEqual(verifica([jos, pusa(SCANDURA, mutare(60, 5, 30), 'scandura')]), [stare(), stare({ pluteste: true })]);
   // pe o consolă care ar cădea stă o cutie, chiar deasupra mesei: consola e judecată singură, fără greutatea cutiei (cade),
-  // iar cutia stă pe consolă, deasupra locului de sprijin (stă)
+  // iar cutia stă pe consolă, deasupra locului de sprijin; din 3.Cg-16 (ADR 0415), cade odată cu ea
   const peConsola = pusa(cutie([0, 0, 0], [4, 4, 4]), mutare(8, 8, 12), 'cub');
-  assert.deepEqual(verifica([jos, scandura(5), peConsola]), [stare(), stare({ staPe: [0], cade: true }), stare({ staPe: [1] })]);
+  assert.deepEqual(verifica([jos, scandura(5), peConsola]), [stare(), stare({ staPe: [0], cade: true }), stare({ staPe: [1], cade: true })]);
   // cu ce stă pe ea (ADR 0348, felia 3.Cg-5, schimbă decizia 2 din ADR 0347): scândura de la −1 la 39 (centrul la 19,
   // deasupra mesei) stă singură, dar cu o cutie grea, de 10 × 10 × 10, pe capătul ei (29 … 39), centrul lor comun (~27) trece
-  // de margine: scândura ar cădea sub greutatea cutiei; cutia stă cu totul pe scândură
+  // de margine: scândura ar cădea sub greutatea cutiei; cutia stă cu totul pe scândură, deci, din 3.Cg-16 (ADR 0415), cade odată cu ea
   const grea = pusa(cutie([0, 0, 0], [10, 10, 10]), mutare(29, 5, 12), 'cutie-grea');
-  assert.deepEqual(verifica([jos, scandura(-1), grea]), [stare(), stare({ staPe: [0], cade: true }), stare({ staPe: [1] })]);
+  assert.deepEqual(verifica([jos, scandura(-1), grea]), [stare(), stare({ staPe: [0], cade: true }), stare({ staPe: [1], cade: true })]);
   // martorul: fără cutie, aceeași scândură stă
   assert.deepEqual(verifica([jos, scandura(-1)]), [stare(), stare({ staPe: [0] })]);
 });
