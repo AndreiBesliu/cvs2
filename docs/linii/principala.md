@@ -163,6 +163,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 21.12.2026, seara (după unirile 313–314)
+
+- **`main` = unirea 314** (3.Bk), peste 313 (tăierea: 10.8↑b-2, guilloche-ul 10.9↑a–c-2) și 312 (relieful ca STL / OBJ).
+- **La porți:** 10.9↑c-3 (`baf31158`, mărunțișurile guilloche-ului; linia aduce `main` și reface completul), 24.1↑c
+  (`05a0e586`, mărunțișurile exportului de relief; recenzia rulează), 28.2↑-14b (aranjamentele, reparația lucrului
+  important din -14). 3.Bk-2 (mărunțișurile lui 3.Bk), al sesiunii principale.
+- **Auditul** (cerut de owner pe 21.12): workflow-ul `wd08o6kq6`, 8 zone × (căutare + verificare) + sinteza; raportul vine
+  în `docs/linii/audit-21-12.md`.
+- **La owner:** ADR 0188 (guilloche-ul) și ADR 0296 (relieful ca STL / OBJ), cinci întrebări fiecare.
+
 ## Starea pe 21.12.2026, seara (după unirea 312)
 
 - **`main` = unirea 312** (24.1↑a–b, relieful ca STL / OBJ, a liniei exportului). Unirea în „Decizii luate”.
