@@ -1,0 +1,65 @@
+# ADR 0188 — Guilloche
+
+**Starea:** propus pe 21.12.2026 de linia tăierii și conversiei (ramura `wip/10.3p-legare`), la „ok, continua cu
+recomandarile liniilor” al owner-ului (21.12, transmis de sesiunea principală), din rândul pragului „Vectori decorativi:
+guilloche, umbră vectorială din relief, chenar vectorial” (v2; chenarul e ADR 0187). Codul pornește cu recomandările aplicate,
+fără să aștepte răspunsurile; ce alege owner-ul altfel se schimbă într-o felie următoare.
+**Pornește de la:** ADR 0187 (chenarul: ieșirea ca forme obișnuite, piesa nouă grupată, garda pe ieșire), ADR 0184 (curba sub
+o toleranță, cubice Hermite verificate), ADR 0067 / 0186 (booleanul, pentru decuparea la un contur).
+**Se face:** felia 10.9↑a (partea pură: spirograful și rozeta, cu oracolul pe hârtie și garda pe ieșire), 10.9↑b (decuparea la
+un contur ales), 10.9↑c (felul „Guilloche” în secțiunea Copiere, cu previzualizarea).
+**Nu se face aici:** umbra vectorială din relief (aceeași linie din prag, altă felie); valurile paralele care umplu un contur
+(întrebarea 1, b).
+**Documentul:** neschimbat (guilloche iese ca forme obișnuite). **Programul:** neschimbat. **Pornirea:** +0 kB țintă (codul
+în workerul CAM, interfața în modulul editării, adus la cerere).
+
+## Problema
+
+Guilloche-ul e modelul de linii împletite de pe bancnote, diplome, cadrane de ceas și plăcuțe: o curbă închisă care se rotește
+de multe ori în jurul unui centru (un spirograf), sau o formă repetată rotit și micșorat în jurul aceluiași centru (o rozetă).
+Gravat cu o freză în V, dă un decor fin pe care nu-l poți desena de mână. Azi s-ar face aproximativ, cu copierea pe cerc (ADR
+0061): copii rigide, fără curba continuă a spirografului și fără micșorarea treptată.
+
+## Propunerea (recomandarea liniei)
+
+1. **Spirograful** (epitrohoida și hipotrohoida): un cerc de rază r se rostogolește pe dinafara sau pe dinăuntrul unui cerc
+   fix de rază R, iar punctul urmărit stă la distanța d de centrul cercului mic:
+   - hipotrohoida: x = (R − r)·cos t + d·cos((R − r)/r · t), y = (R − r)·sin t − d·sin((R − r)/r · t);
+   - epitrohoida: x = (R + r)·cos t − d·cos((R + r)/r · t), y = (R + r)·sin t − d·sin((R + r)/r · t).
+   Câmpurile: R, r, d (mm), felul, centrul (implicit centrul foii sau al formei alese), rotirea de pornire. Curba se închide
+   după t = 2π · r / cmmdc(R, r) (cu R și r raționale, rotunjite la 0,001 mm); peste 500 de ture, refuz (`ture`). Iese o
+   singură cale închisă, din cubice Hermite cu derivatele exacte, sub toleranța aleasă (implicit 0,01 mm), ca anvelopa.
+2. **Rozeta**: o formă aleasă (sau un spirograf) repetată de n ori în jurul centrului, rotită cu un pas egal, iar la alegere
+   micșorată treptat spre centru (factorul de la ultima la prima copie, de exemplu 0,5) și rotită în plus pe fiecare treaptă
+   (răsucirea). Fiecare copie e o hartă afină exactă a formei, deci liniile, arcele și cubicele rămân exacte.
+3. **Mai multe straturi**: guilloche-ul clasic pune două-trei spirografe cu d sau R puțin diferite, care se împletesc. Panoul
+   are „Straturi” (1–5) și pasul lui d între ele; fiecare strat e o cale separată.
+4. **Decuparea la un contur** (10.9↑b): dacă e aleasă și o formă închisă (ultima), modelul se taie la ea (doar ce e înăuntru),
+   cu tăietura exactă pe segmente, ca la tăierea vectorilor (ADR 0180).
+5. **Rezultatul**: o piesă nouă, grupată, fără operații, aleasă, într-un pas de anulare (ca la chenar). Omul îi dă apoi rolul
+   (de obicei gravarea pe linie, cu freza în V).
+6. **Garda pe ieșire, de la început** (lecția chenarului, ADR 0187 a-5): după construcție, fiecare curbă ieșită e eșantionată
+   (vârfurile și 7 puncte pe segment) și comparată cu curba exactă la același parametru; peste toleranță, refuz `abatere`.
+   Orice caz neprevăzut devine refuz, nu un desen stricat.
+7. **Unde stă**: în secțiunea Copiere, al cincilea fel, „Guilloche”, lângă rețea, cerc, curbă și chenar, cu previzualizarea
+   pe pânză, ca la chenar.
+8. **Proba**: oracolul independent (`test/oracles/guilloche.ts`, fără importuri din `src/`): curbele pe hârtie (formulele de
+   mai sus, puncte știute: la t = 0, hipotrohoida e la (R − r + d, 0)), închiderea după numărul de ture pe hârtie, aria
+   rozetei (n copii, aria fiecăreia scalată cu s²), iar pe ieșirea aplicației, distanța fiecărui eșantion la curba exactă.
+
+## Întrebările owner-ului
+
+1. **Ce intră întâi:** a) spirograful și rozeta (recomandat: cele două forme clasice, din aceleași hărți exacte); b) și valurile
+   paralele care umplu un contur (liniile sinusoidale ale fundalului de bancnotă); c) doar spirograful.
+2. **Curba ieșită:** a) cubice sub toleranță, cu derivatele exacte (recomandat: puține segmente, netede la tăiere); b) linii
+   scurte (mai multe vârfuri, mai ușor de citit de alte programe).
+3. **Decuparea:** a) la ultima formă aleasă, dacă e închisă (recomandat); b) niciodată (omul folosește apoi Taie / Decupează);
+   c) mereu la o formă, cerută.
+4. **Locul în interfață:** a) al cincilea fel în Copiere (recomandat, lângă chenar); b) un buton nou în bara de desen, ca o
+   unealtă.
+5. **Rezultatul:** a) piesă nouă, grupată, fără operații (recomandat, ca la chenar); b) cu rolul „gravare pe linie” pus deja.
+
+## Respinse
+
+- **Guilloche-ul ca relief:** ArtCAM îl are și pe relief; aici e vectorial, iar relieful îl poate face din vectori.
+- **Ținut viu, refăcut la schimbarea parametrilor după ce e pus:** ar cere parametrii în document (schemă nouă).
