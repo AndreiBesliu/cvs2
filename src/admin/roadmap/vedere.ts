@@ -28,6 +28,16 @@ export function aduseGata(e: Etapa): number {
   return e.fisa !== null ? 0 : e.felii.filter((f) => f.adusa && f.stare === 'gata').length;
 }
 
+/**
+ * Pură: semnul feliilor aduse pe coloana unei etape din cronologie: `↑N` până la 99. De la 100, doar numărul: pe pista de 33
+ * de coloane, „↑100” iese din coloana etapei (etapa 10, la 21.12), iar trei cifre nu trec de lățimea lui „↑99”. Numărul
+ * întreg rămâne în eticheta butonului (`admin.rm.aduse-n`).
+ */
+export function semnAduse(n: number): string {
+  if (n <= 0) return '';
+  return n < 100 ? `↑${n}` : String(n);
+}
+
 /** Pură: `16.10 21:35 → 22:20` (aceeași zi o singură dată); neterminată: `02.01 12:00 →`. */
 export function interval(started: string | null, completed: string | null): string {
   if (started === null) return '';

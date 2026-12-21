@@ -215,3 +215,20 @@ Mărimea: pornirea +0,1 kB (rândul acțiunii din registru și eticheta ei; cu u
 dreptunghiul 100 × 60 cu motivul 10 × 5, în banda [15, 125] × [15, 85]; colțurile; refuzurile; acțiunea), `test/e2e/chenar.spec.ts`
 (cu motivul 10 × 10: 40 de motive; panoul, previzualizarea, piesa nouă, anularea, motivul întinderii și al câmpului greșit). Manualul, în ambele limbi (capitolul
 transformărilor, „Chenar”).
+
+## Implementarea (10.8↑b-2, recenzia lui 10.8↑b)
+
+Recenzia independentă (50715900265) n-a găsit nimic important; cele cinci mărunțișuri, făcute aici:
+
+1. Rândul rezultatului spune „motive de colț: N” (motivele de colț ieșite), nu „colțuri”: la un dreptunghi fără motiv de
+   colț, „colțuri: 0” părea greșit.
+2. Starea „în calcul” e un singur obiect (`inCalcul`), deci setată din nou nu mai redesenează editarea, și cu panoul închis.
+3. Verdictul piesei noi (`comandaDesenCota`, care execută comanda și judecă documentul întreg) se ține minte pe rezultat și
+   document (`verdictChenar`), nu se reface la fiecare randare.
+4. **Proba din sămânță a lui 10.8↑a-5** (mărunțișul recenziei lotului a-1…a-5, 50700652965, făcut în `7672e579`):
+   `judecaPeContur` ia limita benzii pe latură, nu una singură: înăuntru, vmax + toleranța; în afară, lângă un vârf V al
+   poligonului, vmax / cos(φ_V / 2) + toleranța (teșitura colțului), deci titlul probei („distanța în bandă”) e adevărat.
+5. Panoul numește formele alese (§1): „Motivul”, „Motivul de colț” (doar cu trei forme), „Conturul”, cu numele lor din
+   listă; nota cu ordinea alegerii rămâne doar cât nu sunt alese două sau trei forme.
+
+Mărimea: pornirea neschimbată (117,2 kB; cu ușa și cu Atelierul 124,5 / 125), totalul +0,3 kB. Otrăvurile `10.8b-2` 3 / 3 (două echivalente, scrise în listă).

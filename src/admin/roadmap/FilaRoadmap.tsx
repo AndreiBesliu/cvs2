@@ -7,7 +7,7 @@ import { useLimba } from '../../ui/useLimba.ts';
 import { EroareCitire, SeIncarca } from '../carcasa/stari.tsx';
 import type { AducatorDocumentatie } from '../documentatie/aducere.ts';
 import { legaturaDocument, legaturiSpreDocumente, type Deschide } from '../documentatie/legaturi.ts';
-import { aduseGata, etapaImplicita, interval, progresEtapa, reperLive, type Progres } from './vedere.ts';
+import { aduseGata, etapaImplicita, interval, progresEtapa, reperLive, semnAduse, type Progres } from './vedere.ts';
 import './roadmap.css';
 
 /**
@@ -199,7 +199,7 @@ function Pista({ etape, ales, alege }: { readonly etape: readonly Etapa[]; reado
             <span className="rm-bara" aria-hidden="true"><span className="rm-umplere" style={umplere(p.total > 0 ? p.gata / p.total : 0)} /></span>
             <span className="rm-id" aria-hidden="true">{e.numar ?? e.id}</span>
             <span className="rm-semne" aria-hidden="true">
-              {n > 0 ? <span className="rm-aduse" data-rm="aduse">↑{n}</span> : null}
+              {n > 0 ? <span className="rm-aduse" data-rm="aduse">{semnAduse(n)}</span> : null}
               {e.fisaPlacii ? <span className="rm-semn rm-semn-placa" data-taiata={e.placaTaiata !== null || undefined} /> : null}
               {e.areLive ? <span className={reper ? 'rm-semn rm-semn-reper' : 'rm-semn rm-semn-live'} /> : null}
             </span>

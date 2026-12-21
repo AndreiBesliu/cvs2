@@ -45,6 +45,7 @@ export const en = {
   'actiune.desen-din-cota': 'Make a drawing from the dimension',
   'actiune.contur-relief': 'Contour from relief',
   'actiune.chenar': 'Border',
+  'actiune.guilloche': 'Guilloche',
   'actiune.imagini': 'Sheet images',
   'actiune.foaie-adauga': 'New sheet',
   'actiune.muta-instantele': 'Align',
