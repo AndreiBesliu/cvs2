@@ -51,6 +51,7 @@ import { AnalizaRelief } from './AnalizaRelief.tsx';
 import { reliefCuFinisareJudecata, scrieInaccesibil, useInaccesibil } from './inaccesibilTinut.ts';
 import { ConturReliefPanou } from './ConturReliefPanou.tsx';
 import { MasuraReliefPanou } from './MasuraReliefPanou.tsx';
+import { ExportPlasaRelief } from './ExportPlasaRelief.tsx';
 
 /** «Din CSV…» (ADR 0210 §4), adusă la primul clic: fereastra și cititorul tabelului nu stau în panou. */
 const DialogCsv = lazy(() => import('./DialogCsv.tsx').then((m) => ({ default: m.DialogCsv })));
@@ -935,6 +936,8 @@ export function PanouProprietati({
             {png?.cheie === `${cheie}/${id}` && png.stare !== 'ok' && (
               <p className={png.stare === 'lucru' ? 'prop-nota-piesa' : 'camp-motiv'} role="status" data-testid="relief-png-stare">{t(`prop.relief.png.${png.stare}`)}</p>
             )}
+            {/* Relieful ca STL sau OBJ (ADR 0296, felia 24.1↑b): la mărimea de pe foaie (scara piesei, ca lucrarea), adus la primul clic. */}
+            <ExportPlasaRelief cheie={`${cheie}/${id}`} forma={f} nume={piesa.nume ?? id} scara={scaraNod(piesa.radacina, id) ?? 1} dezactivat={!d} />
             {/* Simularea salvată ca strat (ADR 0322 §5.4, felia 18.1↑g-3): un strat ascuns, „înlocuiește”, din tăietura simulată. */}
             {onStraturi && instanta && (
               <button type="button" data-buton="relief-din-simulare" disabled={doarCitire || !d || (sim?.cheie === `${cheie}/${id}` && sim.stare === 'lucru')}

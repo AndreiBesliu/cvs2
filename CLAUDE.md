@@ -3214,6 +3214,30 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, seara (unirile 313–314 din cloud): **guilloche-ul în „Copiază în rețea” (10.9↑a–c și reparațiile lui, ADR 0188
+  propus), mărunțișurile chenarului (10.8↑b-2) și semnul feliilor aduse în cronologia roadmap-ului (3.Bk), unite în `main`**
+  (`unire-1221f`, completul 50892495619, verde). **313** tăierea (`be868475`, la „ok, continua cu recomandarile liniilor”):
+  10.8↑b-2, cele cinci mărunțișuri ale recenziei chenarului; 10.9↑a–b, guilloche-ul ca model pur (spirograful, rozeta) și
+  decuparea la o regiune, cu oracolul pe hârtie; 10.9↑c, al cincilea fel din „Copiază în rețea”, „Guilloche”, cu
+  previzualizarea din workerul CAM și „Fă guilloche-ul” (+13 octeți gzip în pornire, aprobați de sesiunea principală: cu
+  ușa și Atelierul 124,6 / 125); 10.9↑c-2, reparațiile celor două lucruri importante găsite de recenzie (decuparea judeca
+  puncte după coardă, deci scăpa treceri pe cubicele cu coarda scurtă; butonul „Fă …” pierduse numele din catalogul
+  controalelor). Recenziile: 50878773810, 50878788296, 50878802160, 50882203056. **314** 3.Bk (sesiunea principală): cu
+  c-2, etapa 10 ajunge la 100 de felii aduse, iar „↑100” ieșea din coloana ei în cronologia din `/admin` (completul lui
+  `be868475`, căzut la `documentatie.emulator.spec.ts:312`); `semnAduse` scrie doar numărul de la 100 în sus, cu proba
+  unitară întâi și otrăvurile 3 / 3; recenzia (50892636584): două mărunțișuri, pentru 3.Bk-2. **La owner:** cele cinci
+  întrebări din ADR 0188 (guilloche-ul), cu recomandarea aplicată. Programul trimis la mașină, neatins.
+- 21.12.2026, seara (unirea 312 din cloud): **relieful ca STL sau OBJ (24.1↑a–b, ADR 0296 propus), unit în `main`**
+  (linia exportului, `2c405652`, aleasă de ea la „ok, continua cu recomandarile liniilor”: rândul 70 din prag, v1, „de
+  făcut”). În panoul reliefului, „Exportă ca STL / OBJ”: straturile vizibile compuse, STL binar sau OBJ, închis cu bază
+  plană (implicit 2 mm sub cel mai jos punct) sau doar suprafața, cu toleranța (implicit 0,02 mm); plasa RTIN pe dale de
+  256, în workerul reliefului (`src/relief/plasa.ts`, cererea `spre-plasa`), cu dalele lipite fără găuri și plafonul de 10 M
+  de triunghiuri. Programul, documentul și serverul, neatinse; pornirea neschimbată, totalul +3,5 kB (~1 232 / 1 400).
+  Arborele unirii e chiar al lui `2c405652`, deci a intrat pe porțile liniei (completul 50877611948, verde; otrăvurile
+  27 / 27). Recenzia (50885759891, 0,85 $): nimic important, trei mărunțișuri de text (ADR-ul și comentariul despre
+  marginile comune ale dalelor, calea scriitorilor din ADR, proba din browser a marginii libere), trimise liniei. **La
+  owner:** cele cinci întrebări din ADR 0296, cu recomandarea aplicată (1a–5a: exportul din panou; închisă sau deschisă,
+  implicit închisă; toleranța ca abatere garantată; în sistemul reliefului; STL binar și OBJ, fără STL text).
 - 21.12.2026, dimineața: **liniile pornesc cu recomandările lor** („ok, continua cu recomandarile liniilor”, în sesiunea
   principală, după publicarea unirii 311): tăierea, întâi 10.8↑b-2 (cele cinci mărunțișuri ale recenziei chenarului), apoi
   guilloche, cu ADR-ul propus și codul cu recomandarea aplicată; atelierul, felia recomandată din nota liniei (un ADR scurt

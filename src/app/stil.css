@@ -5101,9 +5101,10 @@ main h1 {
 }
 
 /* Analiza reliefului (ADR 0325 §6, felia 19.1↑i): harta de pe planșă, pragul, scara și numerele; suprafața, volumul și
-   greutatea (§7, felia 19.1↑j), la fel așezate. */
+   greutatea (§7, felia 19.1↑j), la fel așezate; exportul STL / OBJ (ADR 0296, felia 24.1↑b), la fel. */
 .prop-relief-analiza label,
-.prop-relief-masura label {
+.prop-relief-masura label,
+.prop-relief-plasa label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5112,7 +5113,8 @@ main h1 {
 }
 
 .prop-relief-analiza input,
-.prop-relief-masura input {
+.prop-relief-masura input,
+.prop-relief-plasa input {
   width: 6rem;
   font: inherit;
   text-align: right;

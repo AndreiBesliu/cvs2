@@ -1366,6 +1366,16 @@ același fișier. Orice PNG pe 16 biți (de la un scaner 3D sau alt program) se 
 înălțimea și baza vin din fereastră. La fel un **TIFF** (pe 8 sau 16 biți, prima pagină, cu DPI-ul lui): browserul nu-l
 decodează, deci îl citește aplicația, cu toate treptele griului; ce nu știe citi încă (de exemplu JPEG în TIFF) spune de ce.
 
+**Relieful ca STL sau OBJ:** tot în secțiunea **Relieful**, **Exportă ca STL / OBJ** descarcă relieful (straturile vizibile,
+compuse) ca plasă 3D, pentru o imprimantă 3D, alt program de CAM sau un client. **Fișierul** e STL (binar) sau OBJ; **Forma**
+e **Închisă, cu bază** (implicit: suprafața, pereții până la o bază plană și baza, bună de tipărit) sau **Doar suprafața**.
+Baza stă la **Grosimea bazei** (implicit 2 mm) sub cel mai jos punct dintre planul zero și relief. **Toleranța** (implicit
+0,02 mm) e cât poate sta suprafața, pe verticală, de orice punct al reliefului: plasa se simplifică doar cât fiecare punct
+rămâne în toleranță (pe un relief neted ies puține triunghiuri, pe unul zgomotos multe); 0 păstrează toate punctele. În
+fișier, în mm: X și Y de la colțul reliefului, la mărimea de pe foaie, Z = 0 la planul zero; vârfurile stau în centrele
+celulelor, deci plasa are cu o jumătate de celulă mai puțin pe fiecare margine. Rotirea și locul de pe foaie nu intră. O
+plasă de peste 10 milioane de triunghiuri (~500 MB de STL) se refuză, cu sfatul de a mări toleranța.
+
 **Un strat nou din imagine:** cu un relief ales, fereastra „Relief din imagine” are și **Un strat nou pe „…”**, lângă **O piesă
 nouă** (implicit). Imaginea stă centrată pe relief, la **Lățimea imaginii pe relief** (implicit cât relieful): fiecare celulă
 ia pixelul în care îi cade centrul, ce iese din relief se taie, iar în jurul imaginii stratul e gol. **Importă** îl pune

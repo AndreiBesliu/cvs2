@@ -23352,3 +23352,20 @@ Partea laterală pe care P o primește de la B devine w·V·(1 − f_P)”, cu p
   3Draw 18.87.0; aplicația, neschimbată.
 
 **Completed:** 21.12, 02:10; porțile în CI.
+
+## 2026-12-21 — Feliile 24.1↑a–b: relieful ca STL sau OBJ (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, 18:33 UTC), cu cuvântul owner-ului („ok, continua cu recomandarile liniilor”):
+„Linia exportului n-are o felie scrisă ca următoare, deci: alege din nota ta, din ADR 0295 (ce a rămas la cuvântul owner-ului,
+cu recomandarea) sau din rândurile pragului care țin de export, felia pe care o recomanzi, și pornește-o.”
+**Started:** 21.12, 18:40.
+
+- Aleasă: rândul 70 din prag, „Export relief ca STL / OBJ”, v1 și „de făcut”; fără schemă, fără G-code, fără pornire. ADR 0296
+  propus, cu cinci întrebări și recomandarea aplicată.
+- **24.1↑a:** plasa (RTIN pe dale, eroarea adevărată, marginile dalelor unite prin semn, nu ținute întregi), STL binar și OBJ,
+  cererea `spre-plasa` a workerului reliefului. Găsite de probe: un triunghi mare cu toate vârfurile afară care acoperă colțul
+  grilei (o gaură); marginile întregi ale dalelor umpleau plasa (un milion de triunghiuri pe 4000² la orice toleranță).
+- **24.1↑b:** formularul din panoul reliefului, textele, manualul, proba din browser cu fișierele citite înapoi.
+- Otrăvurile `24.1.py`: 27 / 27, din prima. Pornirea neschimbată (117,2 kB), totalul +3,5 kB (1 232,4 / 1 400).
+
+**Completed:** 21.12, 19:15; porțile în CI.

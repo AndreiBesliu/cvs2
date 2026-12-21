@@ -26,6 +26,8 @@ import { daleDinHarta, grilaDinDale, stratDinGrila } from '../relief/strat.ts';
 import { factorReducere, intervalZ, reduce, umbreste, type Umbrit } from '../relief/umbrire.ts';
 import { hartaInaltimi, hartaPante, numereAnaliza, pragBun, type NumereAnaliza } from '../relief/analiza.ts';
 import { masuraRelief, masuraReliefFelie, type MasuraRelief } from '../relief/masura.ts';
+import { plasaRelief } from '../relief/plasa.ts';
+import { obj, stl } from '../relief/fisierPlasa.ts';
 
 export type { Umbrit } from '../relief/umbrire.ts';
 export type { OptiuniImagine } from '../relief/imagine.ts';
@@ -162,6 +164,19 @@ export type CerereRelief =
     readonly straturi: readonly StratDeDesenat[];
   }
   | {
+    /**
+     * Relieful ca plasă STL sau OBJ (ADR 0296, felia 24.1↑a): compusul straturilor vizibile, simplificat în toleranță (mm),
+     * închis cu o bază de grosimea `baza` (mm) sub cel mai jos punct, ori doar suprafața (`baza` null). `celula` e cea de pe foaie
+     * (cu scara piesei); felia nu se aplică.
+     */
+    readonly tip: 'spre-plasa';
+    readonly nx: number; readonly ny: number; readonly celula: number;
+    readonly straturi: readonly StratDeDesenat[];
+    readonly fisier: 'stl' | 'obj'; readonly toleranta: number; readonly baza: number | null;
+    /** Numele reliefului, în comentariul OBJ-ului. */
+    readonly nume?: string;
+  }
+  | {
     readonly tip: 'desen';
     readonly nx: number; readonly ny: number; readonly celula: number;
     readonly straturi: readonly StratDeDesenat[];
@@ -230,7 +245,9 @@ export type HartaDesen = { readonly fel: 'inaltimi' } | { readonly fel: 'pante';
 /** De ce nu se face relieful: imaginea nu se decodează, are prea mulți pixeli, celula iese din margini, totul e transparent. */
 export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
   /** Conturul (ADR 0328): `detaliu` e codul lui (`interval`, `toleranta`, `punct`, `gol`, `prea-multe`). */
-  | 'contur';
+  | 'contur'
+  /** Plasa (ADR 0296): `detaliu` e codul ei (`mica`, `toleranta`, `baza`) sau `prea-mare:N` (N triunghiuri, peste plafon). */
+  | 'plasa';
 
 export type RefuzRelief = { readonly ok: false; readonly cod: CodRefuzRelief; readonly detaliu?: string };
 
@@ -268,6 +285,8 @@ export type ModelRelief = { readonly ok: true; readonly tip: 'model'; readonly k
 
 /** Relieful ca PNG pe 16 biți (ADR 0322). */
 export type PngRelief = { readonly ok: true; readonly tip: 'png'; readonly octeti: Uint8Array<ArrayBuffer> };
+/** Plasa scrisă (ADR 0296): fișierul în bucăți (STL: una) și numărul triunghiurilor. */
+export type PlasaReliefRaspuns = { readonly ok: true; readonly tip: 'plasa'; readonly parti: ReadonlyArray<Uint8Array<ArrayBuffer>>; readonly triunghiuri: number };
 
 /** Grila de lucru a unui relief: ⌈nx / q⌉ × ⌈ny / q⌉ maxime, rândul 0 jos. */
 export type MaximRelief = { readonly ok: true; readonly tip: 'maxim'; readonly nx: number; readonly ny: number; readonly z: Float64Array<ArrayBuffer> };
@@ -276,7 +295,8 @@ export type MaximRelief = { readonly ok: true; readonly tip: 'maxim'; readonly n
 export type ConturReliefRaspuns = {
   readonly ok: true; readonly tip: 'contur'; readonly contururi: readonly ConturGrila[]; readonly abatere: number; readonly celule: number;
 };
-export type RaspunsRelief = ReliefDinImagine | DesenRelief | AnalizaRelief | MasuraReliefRaspuns | ModelRelief | MaximRelief | PngRelief | ConturReliefRaspuns | RefuzRelief;
+export type RaspunsRelief = ReliefDinImagine | DesenRelief | AnalizaRelief | MasuraReliefRaspuns | ModelRelief | MaximRelief | PngRelief | PlasaReliefRaspuns
+  | ConturReliefRaspuns | RefuzRelief;
 
 /** Semnătura unui TIFF clasic (II*\0 sau MM\0*); BigTIFF ajunge și el la cititor, care îl refuză cu numele lui. */
 const esteTiff = (o: Uint8Array): boolean =>
@@ -548,6 +568,16 @@ async function sprePng(c: Extract<CerereRelief, { tip: 'spre-png' }>): Promise<P
   return { ok: true, tip: 'png', octeti: new Uint8Array(octeti) };
 }
 
+/** Relieful ca plasă STL sau OBJ (ADR 0296 §1–§5): compusul, plasa în toleranță, fișierul. */
+function sprePlasa(c: Extract<CerereRelief, { tip: 'spre-plasa' }>): PlasaReliefRaspuns | RefuzRelief {
+  const compus = compusCerere(c);
+  if (!(compus instanceof Float32Array)) return compus;
+  const r = plasaRelief(compus, c.nx, c.ny, c.celula, { toleranta: c.toleranta, baza: c.baza });
+  if (!r.ok) return { ok: false, cod: 'plasa', detaliu: r.cod === 'prea-mare' ? `prea-mare:${r.triunghiuri}` : r.cod };
+  const parti = c.fisier === 'stl' ? [stl(r.plasa)] : obj(r.plasa, c.nume);
+  return { ok: true, tip: 'plasa', parti, triunghiuri: r.plasa.fete.length / 3 };
+}
+
 /** Z-ul și celula scrise de aplicație într-un PNG (`cncvs2-relief`, ADR 0322), dacă sunt întregi și finite. */
 function metaPng(t: string | undefined): Omit<FisierRelief, 'adancime'> {
   if (t === undefined) return {};
@@ -693,13 +723,14 @@ function contur(c: Extract<CerereRelief, { tip: 'contur' }>): ConturReliefRaspun
 export async function raspundeRelief(c: CerereRelief): Promise<{ readonly raspuns: RaspunsRelief; readonly transfer: ArrayBuffer[] }> {
   const raspuns = c.tip === 'din-imagine' ? await dinImagine(c) : c.tip === 'din-simulare' ? await dinSimulare(c)
     : c.tip === 'din-forma' ? await dinForma(c) : c.tip === 'din-grila' ? await dinGrila(c) : c.tip === 'zero' ? await zero(c) : c.tip === 'operatie' ? await operatie(c) : c.tip === 'estompare' ? await estompare(c) : c.tip === 'estompare-contururi' ? await estompareContururi(c) : c.tip === 'desen' ? desen(c)
-    : c.tip === 'analiza' ? analiza(c) : c.tip === 'masura' ? masura(c) : c.tip === 'spre-png' ? await sprePng(c) : c.tip === 'maxim' ? maxim(c)
+    : c.tip === 'analiza' ? analiza(c) : c.tip === 'masura' ? masura(c) : c.tip === 'spre-png' ? await sprePng(c) : c.tip === 'spre-plasa' ? sprePlasa(c) : c.tip === 'maxim' ? maxim(c)
     : c.tip === 'contur' ? contur(c) : model(c);
   const transfer: ArrayBuffer[] = [];
   if (raspuns.ok) {
     if (raspuns.tip === 'model') for (const d of raspuns.dale) transfer.push(d.z.buffer);
     else if (raspuns.tip === 'maxim') transfer.push(raspuns.z.buffer);
     else if (raspuns.tip === 'png') transfer.push(raspuns.octeti.buffer);
+    else if (raspuns.tip === 'plasa') for (const p of raspuns.parti) transfer.push(p.buffer);
     else if (raspuns.tip !== 'analiza' && raspuns.tip !== 'masura' && raspuns.tip !== 'contur') transfer.push(raspuns.umbrit.rgba.buffer);
     if (raspuns.tip === 'din-imagine') for (const o of Object.values(raspuns.octeti)) transfer.push(o.buffer);
   }
