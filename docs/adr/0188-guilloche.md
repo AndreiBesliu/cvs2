@@ -83,3 +83,18 @@ eșantioane). Probele: `test/unit/guilloche.test.ts` (8: hipotrohoida, epitrohoi
 cu aria 100 · f² și centrele pe hârtie, cercul care rămâne arce, martorul oracolului, 100 de încercări din sămânță, hipo și
 epi, la 0,01 și 0,003 mm). Otrăvurile `10.9a` 12 / 12 (G04, garda abaterii, echivalentă azi, ca S02 la chenar). Documentul,
 programul și pornirea neschimbate; nimic nou în aplicație până la 10.9↑c.
+
+## Implementarea (10.9↑b, decuparea la o regiune)
+
+`decupeaza(forme, regiune)`, în `src/model/guilloche.ts`, pur: din fiecare formă rămân doar bucățile dinăuntrul regiunii
+(par-impar, cu `inRegiune`, ca tăierea), ca forme deschise; o formă toată înăuntru rămâne întreagă (închisă), una toată afară
+pleacă. Pe fiecare segment, partea se judecă în puncte dese (cel mult 0,05 mm pe coardă, de două ori mai dese pe arce și
+cubice, cel mult 4 000), iar o schimbare se caută prin înjumătățire până la 1e-12 din parametru; segmentul se taie acolo exact
+(`adaugaNod`). Unde partea se schimbă chiar într-un vârf (nicio trecere pe segmente), se taie în vârf. Limita, spusă: o
+atingere sau o trecere dublă mai scurtă decât pasul de judecată nu se vede (rămâne bucata de dinainte).
+
+Probele (5 noi în `test/unit/guilloche.test.ts`): cercul R20 tăiat de jumătatea din dreapta (un arc de la (150, 80) la
+(150, 120), lung 20π); înăuntru, afară, o linie tăiată în două și o gaură; spirograful tăiat de un cerc R30 (fiecare bucată
+înăuntru, capetele pe cerc, punctele pe curba exactă a oracolului); o fâșie de 0,8 mm pe o linie de 100 mm; schimbarea doar
+într-un vârf, pe o cale deschisă și pe un romb închis. Otrăvurile `10.9b` 7 / 7 (D06, `t.length === 0` pe o cale închisă,
+echivalentă: ramura de dinainte iese deja). Fără interfață până la 10.9↑c.

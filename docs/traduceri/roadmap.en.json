@@ -449,6 +449,10 @@
       "ro": "Proiectele în cont: callable-ul `proiecte`",
       "en": "Projects in the account: the `proiecte` callable"
     },
+    "0c0c12ac5f7a8bd9": {
+      "ro": "Guilloche",
+      "en": "Guilloche"
+    },
     "0c1ba78110ea3dc9": {
       "ro": "Clasicul: bara de meniuri",
       "en": "Classic: the menu bar"
@@ -1533,6 +1537,10 @@
       "ro": "Ușa SVG (ADR 0035): fișierul citit inert, unitățile și pagina (96 / 72 px, preselectat pentru Illustrator), transformările, cele șapte forme, gramatica căii; arcele rămân arce, elipsele devin cubice sub 1e-6 mm; latura din imbricare; piesa într-un pas de anulare; dialogul și butonul. **Oracolul (0,58 M)** a găsit centrul arcelor de 180° la √ε; **recenzia (2 lentile + 16 verificatori, 2,2 M)** 15 constatări, între ele imbricarea și perechile nonzero pătratice (334 s cu fila blocată), entitățile duble și ATTLIST, latura lipsă a paginii (×3,78), arcul aproape de 360°; toate reparate. Otrăvuri: 45 din 49; 3 cu teste noi, 1 cod mort scos. Pe test: „Importă SVG…”; logoul plăcii 2 tăiat la 80 + Ø6. Logourile de ecran (straturi suprapuse) se importă exact, dar exportul le refuză până la 2.8. **Treceri:** (1) contractul și ușa; (2) oracolul și constatările lui; (3) recenzia și reparațiile; (4) oracolul pe contractul precizat; (5) otrăvurile.",
       "en": "The SVG door (ADR 0035): the file read inertly, the units and the page (96 / 72 px, preselected for Illustrator), transforms, the seven shapes, the path grammar; arcs stay arcs, ellipses become cubics within 1e-6 mm; the side from nesting; the part in one undo step; the dialog and the button. **The oracle (0.58 M)** found the centre of 180° arcs at √ε; **the review (2 lenses + 16 verifiers, 2.2 M)** 15 findings, among them quadratic nesting and nonzero pairs (334 s with the tab frozen), double entities and ATTLIST, the page's missing unit (×3.78), the arc close to 360°; all fixed. Poisons: 45 of 49; 3 with new tests, 1 piece of dead code removed. On test: “Import SVG…”; the plate 2 logo cut at 80 + Ø6. Screen logos (overlapping layers) import exactly, but the export refuses them until 2.8. **Passes:** (1) the contract and the door; (2) the oracle and its findings; (3) the review and the fixes; (4) the oracle on the clarified contract; (5) the poisons."
     },
+    "2af8e31eeb26c73f": {
+      "ro": "**Guilloche, partea pură** (ADR 0188 propus, cu cinci întrebări și recomandarea 1a–5a aplicată; „ok, continua cu recomandarile liniilor”, owner-ul, prin sesiunea principală). Spirograful (hipotrohoida și epitrohoida, straturile, rotirea) din cubice Hermite sub toleranță, cu numărul de ture din R și r rotunjite; rozeta (n copii, pasul, scala, răsucirea) printr-o similitudine; garda pe ieșire (abaterea, închiderea, numerele). Oracolul pe hârtie întâi (`test/oracles/guilloche.ts`). Otrăvurile 10.9a 12 / 12 (G04 echivalentă). Fără interfață; documentul, programul și pornirea neschimbate.",
+      "en": "**Guilloche, the pure part** (ADR 0188 proposed, with five questions and recommendation 1a–5a applied; “ok, continua cu recomandarile liniilor”, the owner, through the main session). The spirograph (hypotrochoid and epitrochoid, layers, rotation) from Hermite cubics within tolerance, with the number of turns from rounded R and r; the rosette (n copies, step, scale, twist) through a similarity; the output guard (deviation, closure, numbers). The oracle on paper first (`test/oracles/guilloche.ts`). Poisons 10.9a 12 / 12 (G04 equivalent). No interface; the document, the program and startup unchanged."
+    },
     "2b39f62d5992da7b": {
       "ro": "admin **P3**",
       "en": "admin **P3**"
@@ -1969,6 +1977,10 @@
       "ro": "**Numele felului, în fața sfatului** (ADR 0331 §6, varianta a doua: bara n-are loc la 1280 px cu fontul lat). Sfatul uneltei Cote începe cu felul ales („Orizontală: Alege primul punct…”); un motiv rămâne cum e. Manualul, în ambele limbi. **Proba:** `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4w.py`. **Mărimea:** câteva texte; pornirea neatinsă.",
       "en": "**The kind's name, in front of the hint** (ADR 0331 §6, the second option: the bar has no room at 1280 px with the wide font). The Dimensions tool's hint starts with the chosen kind (“Horizontal: Choose the first point…”); a reason stays as it is. The manual, in both languages. **Test:** `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4w.py`. **Size:** a few texts; startup untouched."
     },
+    "360508460253569d": {
+      "ro": "Guilloche: decuparea la o regiune",
+      "en": "Guilloche: clipping to a region"
+    },
     "3618a839baf06aeb": {
       "ro": "3.Cm-2 (tipărirea elicelor, ADR 0340)",
       "en": "3.Cm-2 (propeller printing, ADR 0340)"
@@ -2172,6 +2184,10 @@
     "3b859049d8f812a2": {
       "ro": "Ascunsul pe aceleași benzi",
       "en": "The hidden map on the same bands"
+    },
+    "3be87cc59b9c8705": {
+      "ro": "**Guilloche: decuparea la o regiune** (ADR 0188 §4). Bucățile dinăuntrul unei forme închise (par-impar), ca forme deschise, tăiate exact în trecerile găsite la cel mult 0,05 mm și înjumătățite; tăietura și când partea se schimbă doar într-un vârf. Otrăvurile 10.9b 7 / 7 (D06 echivalentă). Fără interfață; pornirea neschimbată.",
+      "en": "**Guilloche: clipping to a region** (ADR 0188 §4). The pieces inside a closed shape (even-odd), as open shapes, cut exactly at the crossings found at most 0.05 mm apart and bisected; also cut when the side changes only at a vertex. Poisons 10.9b 7 / 7 (D06 equivalent). No interface; startup unchanged."
     },
     "3bfec4e9ccf48644": {
       "ro": "Șenila în atelier",
@@ -6224,6 +6240,10 @@
     "b223d4396665501e": {
       "ro": "Urechile după reguli, pe laturi",
       "en": "Tabs by rule, on the sides"
+    },
+    "b2337700fdf3ef10": {
+      "ro": "Guilloche, partea pură",
+      "en": "Guilloche, the pure part"
     },
     "b237d09060875ecf": {
       "ro": "**Un contur sărit face textul vectori** (mărunțișul recenziei 47915956288; ADR 0184 §3, completat). Conversia sare pe tăcute un contur pe care nu-l poate deforma; textul ales singur rămânea atunci text cu anvelopa și o literă dreaptă, pe care reașezarea o refuza, cu „Aplică” oprit până la „Scoate din anvelopă”. Acum `cuTextInAnvelopa` cere ca fiecare contur al textului să se fi schimbat, altfel îl lasă vectori. Proba întâi, roșie pe codul dinainte: `anvelopa.text.test.ts` (o literă pusă la loc în rezultatul conversiei; recenzia n-a găsit o intrare care s-o dea singură). Programul neschimbat; pornirea +0. Otrăvurile: 10.6b S01–S02, vezi raportul. Porțile: vezi raportul.",
