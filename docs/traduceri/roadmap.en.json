@@ -669,6 +669,10 @@
       "ro": "Plafonul total, 1 000 → 1 200 kB",
       "en": "The total cap, 1,000 → 1,200 kB"
     },
+    "1286e939fbec0d49": {
+      "ro": "Clasicul: docul din stânga cu filele Proiect și Vectori",
+      "en": "Classic: the left dock with the Project and Vectors tabs"
+    },
     "12b2f97ec1ea8d8e": {
       "ro": "**Distanța dintre două forme, în Măsoară** (ADR 0332 §3, propus; răspunsul 4a). Shift + clic pe o formă, apoi pe alta: distanța cea mai mică dintre contururile lor, cu linia ei; sub freza profilului exterior al vreuneia (cea mai mare), „Sub freza T1 Ø6”. Nimic în proiect. Pur în `src/model/distantaForme.ts` (eșantioane la cel mult 0,5 mm, apoi secțiunea de aur). Manualul, în ambele limbi. Tot aici, proba `cote.marunte.spec.ts:41`, căzută de două ori sub încărcare: citea panoul înainte să se refacă. **Probele:** `distanta.forme.test.ts` (8), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4z3.py`. **Mărimea:** în bucata cotelor; pornirea neatinsă.",
       "en": "**The distance between two shapes, in Measure** (ADR 0332 §3, proposed; answer 4a). Shift + click a shape, then another: the smallest distance between their contours, with its line; below the cutter of either one's outside profile (the larger), “Below cutter T1 Ø6”. Nothing in the project. Pure in `src/model/distantaForme.ts` (samples at most 0.5 mm apart, then golden-section search). The manual, in both languages. Also here, the test `cote.marunte.spec.ts:41`, failed twice under load: it read the panel before it redrew. **Tests:** `distanta.forme.test.ts` (8), `cote.serie.spec.ts` (+1). **Poisons:** `test/otravuri/10.4z3.py`. **Size:** in the cotes chunk; startup untouched."
@@ -1096,6 +1100,10 @@
     "1e98c0eddee670a4": {
       "ro": "Lista și fereastra „Proiectele”",
       "en": "The list and the “Projects” window"
+    },
+    "1ea111ac1e718347": {
+      "ro": "**Clasicul: docul din stânga cu filele Proiect și Vectori** (ADR 0254, „Implementarea (28.2↑-14)”; la „ok, continua cu recomandarile liniilor” al owner-ului, transmis de sesiunea principală). Proiect e arborele de azi; Vectori arată straturile foii active după felul tăieturii, cu ochiul (pânza nu le desenează) și lacătul (clicul și cadrul nu le aleg), doar pe ecran: documentul, traseul și exportul rămân aceleași. Loc în pornire: ștergerea selecției trece în calculul adus la cerere (pornirea 117,237 → 117,031 kB; cu ușa și cu Atelierul 124,546 → 124,328 / 125). Comentariul din `Panza.tsx`, îndreptat (recenzia lui -28). Otrăvurile 28.2-14. Fila Trasee vine în 28.2↑-29.",
+      "en": "**Classic: the left dock with the Project and Vectors tabs** (ADR 0254, “Implementation (28.2↑-14)”; at the owner's “ok, continue with the lines' recommendations”, relayed by the main session). Project is today's tree; Vectors shows the active sheet's layers by cut type, with the eye (the canvas does not draw them) and the lock (clicks and the box do not select them), on screen only: the document, the toolpath and the export stay the same. Room in startup: deleting the selection moves to the on-demand calculation (startup 117.237 → 117.031 kB; with the door and the Workshop 124.546 → 124.328 / 125). The `Panza.tsx` comment, corrected (the -28 review). Poisons 28.2-14. The Toolpaths tab comes in 28.2↑-29."
     },
     "1ea6b137708996c6": {
       "ro": "Intrările compuse cu rampa: rampa pe sfertul intrării (ADR 0031; din 10.10, nu „bucla tăiată continuu”: invarianta 1 cere ieșirea coborâtă cu un pas la fiecare trecere)",

@@ -53,7 +53,7 @@ import { alegereTinuta, type AlegereGrupare } from './grupareSurori.ts';
 import {
   alesePreaDeparte, copieArbore, cresteCopia, DECALAJ_COPIE, foaieCtx, foaieCurenta, idImagineNoua, idNou, incape, inregistreazaCalcul, istoricDin, pas, scrie,
   sculaFoii,
-  comenziStergere, comandaCoteSterse, type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
+  type CalculDocument, type CerereText, type ContextDocument, type ConversieCalculata, type FormaNoua, type ReparatieCalculata,
   type TaiereCalculata,
 } from './actiuniDocument.ts';
 
@@ -462,6 +462,52 @@ function lipesteCu(peLoc: boolean): CalculDocument[string] {
 }
 
 /** Calculul celor cinci acțiuni, după id; `inregistreazaCalcul` îl leagă de registrul documentului. */
+/**
+ * Comenzile care șterg instanțele `ids` ale foii curente, fiecare calculată pe documentul de după cele dinainte (pozițiile și
+ * „ultima instanță” a piesei sunt cele reale; o piesă folosită și de alte instanțe rămâne); anularea lotului le pune la loc
+ * în ordine inversă.
+ */
+export function comenziStergere(start: Document, ids: ReadonlySet<string>, idFoaie: string | undefined): { readonly comenzi: Comanda[]; readonly doc: Document } {
+  const comenzi: Comanda[] = [];
+  let doc = start;
+  for (const instanta of foaieCurenta(start, idFoaie).instante.filter((i) => ids.has(i.id))) {
+    const foaie = foaieCurenta(doc, idFoaie);
+    const pozitie = foaie.instante.findIndex((i) => i.id === instanta.id);
+    const altele = doc.foi.some((f) => f.instante.some((i) => i.piesa === instanta.piesa && i.id !== instanta.id));
+    const pozPiesa = doc.piese.findIndex((p) => p.id === instanta.piesa);
+    const piesa = doc.piese[pozPiesa];
+    const c: Comanda = { tip: 'sterge', foaie: foaie.id, instanta, pozitie, ...(altele || !piesa ? {} : { piesa: { piesa, pozitie: pozPiesa } }) };
+    doc = executa(istoricDin(doc), c).doc;
+    comenzi.push(c);
+  }
+  return { comenzi, doc };
+}
+
+/**
+ * Cotele pleacă odată cu vectorul lor (ADR 0330, cererea owner-ului din 30.11.2026): comanda care scoate din foaia curentă
+ * cotele cu vreun capăt pus pe o instanță din `ids` (și pe cele dezlegate între timp de ea: legătura lor o numește încă), sau
+ * nimic. Doar pentru „Șterge”: o formă înlocuită (boolean, tăiere, reparație) își lasă cotele dezlegate, ca până acum.
+ */
+export function comandaCoteSterse(doc: Document, ids: ReadonlySet<string>, idFoaie: string | undefined): Comanda | null {
+  const foaie = foaieCurenta(doc, idFoaie);
+  const cote = foaie.cote;
+  if (!cote || cote.length === 0) return null;
+  const nou = cote.filter((c) => !c.puncte?.some((p) => p.legatura && ids.has(p.legatura.instanta)));
+  return nou.length < cote.length ? { tip: 'inlocuieste-cote', foaie: foaie.id, vechi: cote, nou } : null;
+}
+
+/** Șterge instanțele alese, cu cotele lor, într-un singur pas de anulare (Șterge, Decupează). */
+function stergeAlese(ctx: ContextDocument): void {
+  const h = ctx.istoric();
+  const ids = new Set(ctx.selectie());
+  const comenzi = comenziStergere(h.doc, ids, ctx.foaie?.()).comenzi;
+  // Cotele formelor șterse pleacă în același pas (felia 10.4↑m): anularea le întoarce odată cu formele.
+  const cote = comenzi.length > 0 ? comandaCoteSterse(h.doc, ids, ctx.foaie?.()) : null;
+  const c = pas(cote ? [...comenzi, cote] : comenzi);
+  if (c) ctx.scrie(executa(h, c));
+  ctx.selecteaza([]);
+}
+
 export const CALCUL_DOCUMENT: CalculDocument = {
   // Ctrl+D (ADR 0024, alegerea 2): o copie SEPARATĂ, adică o piesă nouă cu același arbore, plus instanța ei, imediat după
   // original și decalată, cu cotele piesei (ADR 0333 §3, felia 10.4↑z-15). Copiile legate le face doar «Încă…» (etapa 11).
@@ -515,18 +561,13 @@ export const CALCUL_DOCUMENT: CalculDocument = {
     activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : true),
     ruleaza: (ctx) => copiaza(ctx),
   },
+  'document.sterge-selectia': { activa: () => true, ruleaza: stergeAlese },
   'document.decupeaza': {
     activa: (ctx) => (ctx.selectie().length === 0 ? 'motiv.nicio-selectie' : scrie(ctx)),
     ruleaza: (ctx) => {
       const r = copiaza(ctx);
       if (!r.ok) return r;
-      const h = ctx.istoric();
-      const ids = new Set(ctx.selectie());
-      const comenzi = comenziStergere(h.doc, ids, ctx.foaie?.()).comenzi;
-      const cote = comenzi.length > 0 ? comandaCoteSterse(h.doc, ids, ctx.foaie?.()) : null;
-      const c = pas(cote ? [...comenzi, cote] : comenzi);
-      if (c) ctx.scrie(executa(h, c));
-      ctx.selecteaza([]);
+      stergeAlese(ctx);
       return r;
     },
   },

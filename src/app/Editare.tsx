@@ -21,7 +21,9 @@ import {
   PUNCTE_CUTIE, ROTIRE_PX, susEticheta, tasteDin, tinteFoaie, transformareManer, transformareManerLipita, type AltFix, type Fractii, type LipirePunct, type Maner,
   type PunctCutie, type Taste, type TransformareManer,
 } from './editareCalcul.ts';
-import { instantaLa } from '../model/alegere.ts';
+import { instantaLa as alegereLa } from '../model/alegere.ts';
+import { straturiEcran } from '../ui/straturiEcran.ts';
+import { straturiFoii, type IdStrat } from './straturiRol.ts';
 import { doarFoaia, numeFoaie } from '../model/foi.ts';
 import { blocText } from '../model/blocText.ts';
 import { reliefPentruText } from '../model/stratForma.ts';
@@ -196,7 +198,12 @@ function formularSalvat(): FormularRetea {
  * „3D”. Dacă nu vine (rețea, o versiune nouă publicată între timp), se spune, în locul plăcii.
  */
 /** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
+/** Forma de sub un punct, fără straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14). */
+function instantaLa(doc: Document, x: number, y: number, toleranta: number, indexFoaie = 0, doarContur = false): string | null {
+  return alegereLa(doc, x, y, toleranta, indexFoaie, doarContur, straturiEcran.citeste()?.nealegibile);
+}
 const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
+const FileStanga = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileStanga }), () => ({ default: () => null })));
 const ZoomLista = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.ZoomLista }), () => ({ default: () => null })));
 const Vedere3D = lazy(() => import('./Vedere3D.tsx').then(cuMesaje).then((m) => ({ default: m.Vedere3D }), () => ({
   default: ({ zona }: { readonly zona: Zona }) => (
@@ -860,7 +867,40 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locMeniuri, setLocMeniuri] = useState<HTMLElement | null>(null);
   // Locul barei de stare a Clasicului (felia 28.2↑-4): zoomul ca listă, la capătul ei.
   const [locStare, setLocStare] = useState<HTMLElement | null>(null);
+  // Panoul listei, unde pune Clasicul filele docului din stânga (felia 28.2↑-14); doar cât aranjamentul are bara de meniuri.
+  const [locFile, setLocFile] = useState<HTMLElement | null>(null);
+  // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14): felurile alese de om; pânza și
+  // alegerea le citesc ca instanțe ale foii active (`straturiEcran`), doar cât filele se văd.
+  const [straturiAscunse, setStraturiAscunse] = useState<ReadonlySet<IdStrat>>(() => new Set());
+  const [straturiBlocate, setStraturiBlocate] = useState<ReadonlySet<IdStrat>>(() => new Set());
+  const straturiFoaie = useMemo(() => (locFile ? straturiFoii(doc, indexFoaie) : []), [locFile, doc, indexFoaie]);
+  useEffect(() => {
+    const ascunse = new Set<string>(), nealegibile = new Set<string>();
+    for (const s of straturiFoaie) {
+      const a = straturiAscunse.has(s.id), b = straturiBlocate.has(s.id);
+      for (const i of s.instante) {
+        if (a) ascunse.add(i);
+        if (a || b) nealegibile.add(i);
+      }
+    }
+    straturiEcran.scrie(nealegibile.size > 0 ? { ascunse, nealegibile } : null);
+  }, [straturiFoaie, straturiAscunse, straturiBlocate]);
+  useEffect(() => () => { straturiEcran.scrie(null); }, []);
+  // O formă aleasă care ajunge într-un strat ascuns sau blocat iese din selecție: n-o mai vezi sau n-o mai poți apuca.
+  const comutaStrat = (id: IdStrat, care: 'ascunse' | 'blocate'): void => {
+    const set = care === 'ascunse' ? setStraturiAscunse : setStraturiBlocate;
+    const acum = care === 'ascunse' ? straturiAscunse : straturiBlocate;
+    const nou = new Set(acum);
+    if (nou.has(id)) nou.delete(id);
+    else {
+      nou.add(id);
+      const scoase = new Set(straturiFoaie.find((s) => s.id === id)?.instante ?? []);
+      if (selectie.some((i) => scoase.has(i))) ruleaza('selectie.din-lista', { alese: () => selectie.filter((i) => !scoase.has(i)) });
+    }
+    set(nou);
+  };
   useLayoutEffect(() => {
+    setLocFile(document.getElementById('loc-meniuri') ? document.querySelector<HTMLElement>('.doc-stanga [data-panou="lista"]') : null);
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
     setLocCont(document.getElementById('loc-cont'));
@@ -1433,7 +1473,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           minX: (Math.min(x.a.x, b.x) - v.tx) / v.scara, maxX: (Math.max(x.a.x, b.x) - v.tx) / v.scara,
           minY: (v.ty - Math.max(x.a.y, b.y)) / v.scara, maxY: (v.ty - Math.min(x.a.y, b.y)) / v.scara,
         };
-        const prinse = aleseInCadru(s.doc, r, felCadru(x.a.x, b.x), s.indexFoaie);
+        const nealegibile = straturiEcran.citeste()?.nealegibile;
+        const prinse = aleseInCadru(s.doc, r, felCadru(x.a.x, b.x), s.indexFoaie).filter((id) => !nealegibile?.has(id));
         noi = x.shift ? adaugaLaSelectie(s.selectie, prinse) : prinse;
       }
       s.ruleaza('selectie.din-lista', { alese: () => noi });
@@ -1859,6 +1900,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <BaraMeniuri tinta={locMeniuri} elemente={p.meniuri.elemente} executa={p.meniuri.executa}
             manual={() => { setMeniuCont(null); setManual({ usa: usaDeAcum(unealtaRef.current, vedere3dRef.current, activRef.current, acoperitaRef.current) }); }} />
+        </Suspense>
+      ) : null}
+      {locFile ? (
+        <Suspense fallback={null}>
+          <FileStanga tinta={locFile} straturi={straturiFoaie.map((s) => ({ id: s.id, n: s.instante.length }))}
+            ascunse={straturiAscunse} blocate={straturiBlocate}
+            onAscunde={(id) => { comutaStrat(id, 'ascunse'); }} onBlocheaza={(id) => { comutaStrat(id, 'blocate'); }} />
         </Suspense>
       ) : null}
       {locStare && p.meniuri ? (

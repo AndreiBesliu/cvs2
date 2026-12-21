@@ -23183,6 +23183,18 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-21 — Felia 28.2↑-14: docul din stânga al Clasicului, cu filele Proiect și Vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 21.12: „owner-ul (21.12, dimineața): „ok, continua cu recomandarile liniilor”. Pentru linia ta:
+continuă Clasicul cu felia următoare din ADR 0254 […] docurile cu file, apoi -5 […] În prima felie intră și comentariul din
+`Panza.tsx:280` (mărunțișul recenziei lui -28).”
+
+**Started:** 21.12, 18:40.
+
+**Completed:** 21.12. Filele Proiect și Vectori în panoul listei; straturile după felul tăieturii, cu ochiul și lacătul doar pe
+ecran (pânza, clicul și cadrul le sar). Ștergerea selecției trece în calculul la cerere, ca pornirea să scadă (117,237 →
+117,031 kB). Proba din browser, roșie înainte (5 din 6); otrăvurile 28.2-14. Fila Trasee rămâne pentru 28.2↑-29.
+
 ## 2026-12-21 — Felia 28.2↑-28: proba cursorului, mai strânsă (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui 28.2↑-27 (50719680432): „proba „—” cu mausul afară citește o dată, poate înaintea
