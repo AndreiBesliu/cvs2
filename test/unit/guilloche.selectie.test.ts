@@ -22,7 +22,7 @@ import { docDin, ID } from './ajutor-document.ts';
 const stoc = { latime: 300, inaltime: 200, grosime: 18 };
 const drept = (id: string, x: number, y: number, l: number, h: number) => ({ id, forma: { tip: 'dreptunghi' as const, latime: l, inaltime: h, razaColt: 0 }, matrice: { ...ID, e: x, f: y } });
 const cerc = (id: string, x: number, y: number, r: number) => ({ id, forma: { tip: 'cerc' as const, raza: r }, matrice: { ...ID, e: x, f: y } });
-const doc = (): Document => docDin(stoc, drept('m', 40, 40, 20, 4), cerc('c', 220, 60, 30), drept('z', 10, 150, 10, 10), drept('n', 215, 58, 40, 4));
+const doc = (): Document => docDin(stoc, drept('m', 40, 40, 20, 4), cerc('c', 220, 60, 30), drept('z', 10, 150, 10, 10), drept('n', 215, 58, 40, 4), drept('q', 225, 58, 10, 4));
 const reusit = (r: ReturnType<typeof guillocheSelectie>) => { assert.ok(r.ok, r.ok ? '' : r.motiv); return r as Extract<typeof r, { ok: true }>; };
 const HIPO: OptiuniGuilloche = { fel: 'hipo', R: 50, r: 30, d: 20, rotire: 0, spirograf: OPTIUNI_SPIROGRAF };
 const ROZ: OptiuniGuilloche = { fel: 'rozeta', n: 12, unghi: 360, scala: 1, rasucire: 0 };
@@ -65,6 +65,12 @@ test('rozeta: în jurul centrului motivului (50, 42), sau al cercului ales al do
   assert.equal(d.decupat, true);
   assert.ok(d.cai >= 12);
   for (const f of d.forme) for (const v of (f as Extract<typeof f, { tip: 'cale' }>).varfuri) assert.ok(Math.hypot(v.p.x - 220, v.p.y - 60) <= 30 + 1e-6);
+  // Dreptunghiul 225–235 × 58–62, tot în cerc, rotit în jurul centrului cercului (220, 60), nu al lui (230, 60): 12 copii
+  // închise, cu cutia lor comună centrată în (220, 60).
+  const q = reusit(guillocheSelectie(doc(), 0, ['q', 'c'], ROZ));
+  assert.equal(q.cai, 12);
+  const kq = q.forme.map((f) => cutieContur(f as never)).reduce((a, b) => ({ minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY) }));
+  assert.ok(Math.abs((kq.minX + kq.maxX) / 2 - 220) < 1e-6 && Math.abs((kq.minY + kq.maxY) / 2 - 60) < 1e-6, `${kq.minX} ${kq.maxX}`);
 });
 
 test('refuzurile: prea multe alese, rozeta fără motiv, conturul compus sau deschis, valorile, nimic rămas', () => {
@@ -99,11 +105,11 @@ test('foaie.guilloche: o piesă nouă, grupată, fără operații, aleasă, înt
   const c: ContextDocument = { istoric: () => h, scrie: (n) => { h = n; }, selectie: () => s, selecteaza: (ids) => { s = ids; }, doarCitire: () => false };
   assert.deepEqual(stare(R, 'foaie.guilloche', c), { ok: false, motiv: 'motiv.nimic-ales' });
   assert.deepEqual(ruleaza(R, 'foaie.guilloche', { ...c, formeNoi: () => r.forme }), { ok: true });
-  assert.equal(h.doc.foi[0]!.instante.length, 5);
+  assert.equal(h.doc.foi[0]!.instante.length, 6);
   const p = h.doc.piese.find((x) => x.id === h.doc.foi[0]!.instante.find((i) => i.id === s[0])!.piesa)!;
   assert.deepEqual(p.operatii, []);
   assert.equal(p.radacina.tip, 'grup');
   assert.equal(elementeFoaie(h.doc, 0).filter((e) => e.instanta === s[0]).length, r.forme.length);
   assert.ok(incarca(JSON.parse(JSON.stringify(h.doc))).ok, 'documentul de după se redeschide');
-  assert.equal(anuleaza(h).doc.foi[0]!.instante.length, 4);
+  assert.equal(anuleaza(h).doc.foi[0]!.instante.length, 5);
 });

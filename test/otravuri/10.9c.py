@@ -23,7 +23,8 @@ o('H08', C, "  if (!(R > 0 && r > 0 && R <= 10000 && r <= 10000) || (f.felGuillo
 o('H09', E, "      ) : form.fel === 'guilloche' ? (", "      ) : form.fel === 'guilloche-x' ? (", 'e2e', 'câmpurile guilloche-ului nu se mai arată')
 o('H10', E, "data-testid={eGuilloche ? 'guilloche-previzualizare' : 'chenar-previzualizare'}", "data-testid={'chenar-previzualizare'}", 'e2e', 'previzualizarea guilloche-ului nu mai e a lui')
 o('H11', E, "onFa: (forme) => { ruleaza(eGuilloche ? 'foaie.guilloche' : 'foaie.chenar', { formeNoi: () => forme }); setPanou(null); },", "onFa: (forme) => { setPanou(null); void forme; },", 'e2e', 'butonul nu mai pune piesa')
-o('H12', A, "  // Guilloche-ul (ADR 0188 §5, felia 10.9↑c): la fel, o piesă nouă, grupată, din formele workerului.\n  'foaie.guilloche': {\n    activa: (ctx) => {\n      const forme = ctx.formeNoi?.();\n      if (!forme) return 'motiv.nimic-ales';", "  // Guilloche-ul (ADR 0188 §5, felia 10.9↑c): la fel, o piesă nouă, grupată, din formele workerului.\n  'foaie.guilloche': {\n    activa: (ctx) => {\n      const forme = ctx.formeNoi?.();\n      if (!forme) return true;", 'gs', 'acțiunea fără forme spune că se poate')
+# Fără H12 („acțiunea fără forme spune că se poate”, în calcul): starea o judecă întâi predicatul din registrul de la
+# pornire (`actiuniDocument.ts`), care cere formele, deci garda calculului nu se atinge (ca la `foaie.chenar`). Echivalentă.
 
 SETURI = {
     'gs': ['test/unit/guilloche.selectie.test.ts'],
