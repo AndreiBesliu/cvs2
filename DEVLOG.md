@@ -23183,6 +23183,18 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-21 — Felia 28.2↑-28: proba cursorului, mai strânsă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 28.2↑-27 (50719680432): „proba „—” cu mausul afară citește o dată, poate înaintea
+randării care ar scrie cursorul fals; ține „—” o vreme sau așteaptă un semn că pânza a desenat vederea nouă”; „ADR 0254
+„Implementarea (28.2↑-27)” și fișa spun că rotița „muta desenul sub maus”, dar rotița face zoom în jurul cursorului […] scrie-o
+așa.”
+
+**Started:** 21.12, 03:25.
+
+**Completed:** 21.12. „—” citit fără reîncercări după desenul vederii noi și din nou după 300 ms; textul lui -27 și
+comentariul probei, îndreptate. Doar probe și documente; otrăvurile 28.2-27, 4 / 4.
+
 ## 2026-12-21 — Felia 28.2↑-27: cursorul urmează vederea nouă (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui -26 (50701423212): „Cursorul rămâne vechi după o schimbare de vedere fără
