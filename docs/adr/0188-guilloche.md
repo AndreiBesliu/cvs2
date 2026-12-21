@@ -98,3 +98,24 @@ Probele (5 noi în `test/unit/guilloche.test.ts`): cercul R20 tăiat de jumătat
 înăuntru, capetele pe cerc, punctele pe curba exactă a oracolului); o fâșie de 0,8 mm pe o linie de 100 mm; schimbarea doar
 într-un vârf, pe o cale deschisă și pe un romb închis. Otrăvurile `10.9b` 7 / 7 (D06, `t.length === 0` pe o cale închisă,
 echivalentă: ramura de dinainte iese deja). Fără interfață până la 10.9↑c.
+
+## Implementarea (10.9↑c, în secțiunea Copiere)
+
+Al cincilea fel din „Copiază în rețea”, **Guilloche**: Hipotrohoidă, Epitrohoidă sau Rozetă, cu câmpurile lor (R, r, d,
+straturile și pasul lui d, rotirea, toleranța; copiile, unghiul, scala ultimei copii, răsucirea). Formularul e pur
+(`citesteGuilloche`, `src/app/editareCalcul.ts`, cu marginile din `guilloche.ts`), iar câmpul greșit se spune în panou.
+Calculul e al workerului CAM (cererea `guilloche`, `guillocheSelectie` în `src/model/guillocheSelectie.ts`), pe documentul și
+alegerea de acum, la 200 ms după ultima schimbare, pe același drum ca chenarul (aceeași stare, previzualizarea punctată,
+verdictul piesei noi):
+
+- spirograful: fără formă aleasă, în centrul foii; cu una (închisă, un singur contur), în centrul cutiei ei, decupat la ea;
+- rozeta: prima formă aleasă e motivul; cu a doua (ultima, închisă), rozeta se rotește în jurul centrului cutiei ei și se
+  decupează la ea; fără ea, în jurul centrului cutiei motivului;
+- refuzurile: `alese`, `compusa`, `deschisa`, `relief`, `gol` (nimic înăuntru), apoi ale guilloche-ului; garda pe ieșire
+  (numerele, formele fără segmente) și pe rezultatul decupării.
+
+„Fă guilloche-ul” pune formele într-o piesă nouă, grupată, fără operații, aleasă, într-un pas de anulare (acțiunea nouă
+`foaie.guilloche`, ca `foaie.chenar`). Probele: `test/unit/guilloche.selectie.test.ts` (5: centrul foii pe hârtie, decuparea
+la un cerc, rozeta în jurul motivului și al formei de decupare, refuzurile, acțiunea), `test/e2e/guilloche.spec.ts` (2).
+Otrăvurile `10.9c` 11 / 11 (H12, garda din calcul, echivalentă: starea o judecă întâi registrul de la pornire). Mărimea:
+rândul acțiunii în registrul de la pornire, +13 octeți gzip; restul la cerere.
