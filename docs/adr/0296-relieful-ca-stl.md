@@ -30,7 +30,8 @@ prag.
    - b: doar închisă.
 3. **Ce înseamnă toleranța.**
    - **a (aplicat):** plasa se simplifică doar cât fiecare punct al grilei reliefului rămâne la cel mult toleranța (pe
-     verticală) de suprafața exportată; implicit 0,02 mm. Toleranța 0 păstrează toate punctele.
+     verticală) de suprafața exportată; implicit 0,02 mm. La toleranța 0, suprafața trece prin fiecare punct al grilei (se scot
+     doar punctele care stau pe un plan cu vecinele lor).
    - b: o reducere a grilei (1/2, 1/4…), fără nicio garanție a abaterii.
 4. **Cum stă relieful în fișier.**
    - **a (aplicat):** în sistemul reliefului: X și Y de la colțul grilei, în mm, la mărimea de pe foaie (cu scara piesei,
@@ -51,13 +52,15 @@ prag.
   dale de 256 × 256 de celule (ca dalele reliefului), cu **eroarea adevărată** a fiecărui triunghi: cea mai mare abatere a
   punctelor grilei din el față de planul lui (nu eroarea ierarhică din literatură, care se poate aduna peste toleranță).
   Un vârf e la nivel cel mai mare dintre erorile celor două triunghiuri a căror ipotenuză o înjumătățește și ale copiilor lor,
-  deci plasa n-are joncțiuni în T. Marginile comune ale dalelor se păstrează întregi (fiecare punct), deci dalele se lipesc
-  fără găuri; triunghiurile care trec peste marginea grilei se despart până la celulă, iar cele din afară se lasă.
+  deci plasa n-are joncțiuni în T. Pe marginile comune ale dalelor, semnul „se împarte” al unui punct e pus dacă e pus în
+  oricare dintre cele două dale, apoi urcă din nou în arborele fiecăreia, până nu se mai schimbă nimic: pe o margine comună
+  rămân exact punctele cerute de una dintre dale, aceleași de ambele părți, deci dalele se lipesc fără găuri și fără
+  joncțiuni în T. Triunghiurile care trec peste marginea grilei se despart până la celulă, iar cele din afară se lasă.
 - **Închisă**: pereții urmează conturul suprafeței, de la fiecare punct al marginii până la bază; baza e un evantai din
   centrul ei. Fiecare muchie e a exact două triunghiuri, cu sensuri opuse; normalele ies în afară.
 - **Plafonul**: 10 000 000 de triunghiuri (~500 MB de STL). Peste el, exportul se refuză, cu numărul și cu sfatul de a mări
   toleranța.
-- **Fișierele** (`src/io/plasaFisier.ts`, pure): STL binar (antetul de 80 de octeți „cncvs2 relief, mm”, normala fiecărei
+- **Fișierele** (`src/relief/fisierPlasa.ts`, pure; în `src/relief`, fiindcă workerul reliefului nu poate importa din `src/io`): STL binar (antetul de 80 de octeți „cncvs2 relief, mm”, normala fiecărei
   fețe, coordonatele Float32), OBJ (`v`, `f`, cu un comentariu de cap); numele, din numele reliefului.
 - **În panou** (felia 24.1↑b): fișierul, forma, grosimea bazei, toleranța, „Exportă”; starea (se scrie, gata cu N triunghiuri,
   un strat lipsă din browser, peste plafon, o greșeală).

@@ -9,7 +9,8 @@ import { importaRelief } from './ajutor-relief.ts';
  * - **STL închis** (implicit): numărul fețelor din antet e cel spus în panou, fiecare muchie e a exact două fețe cu sensuri
  *   opuse, volumul din teorema divergenței e pozitiv (normalele în afară), vârfurile stau în centrele celulelor (0,5 … 63,5 ×
  *   0,5 … 31,5 mm), baza la −2 mm (grosimea implicită sub planul zero), vârful reliefului la ~5 mm;
- * - **OBJ, doar suprafața:** fețele cu indicii lor, nimic sub planul zero, marginea liberă cât perimetrul grilei;
+ * - **OBJ, doar suprafața:** fețele cu indicii lor, nimic sub planul zero; muchiile fără pereche stau toate pe perimetrul
+ *   grilei de centre și îl acoperă întreg (o gaură înăuntru ar lăsa muchii libere în afara lui);
  * - **o toleranță greșită** se spune în panou și nu descarcă nimic.
  */
 
@@ -22,8 +23,8 @@ async function exporta(page: Page): Promise<{ readonly nume: string; readonly oc
 
 type V = readonly [number, number, number];
 
-/** Muchiile orientate ale fețelor (vârfurile, după poziție): fiecare o dată; câte n-au pereche inversă. */
-function muchiiLibere(fete: ReadonlyArray<readonly [V, V, V]>): number {
+/** Muchiile orientate ale fețelor (vârfurile, după poziție): fiecare o dată; cele care n-au pereche inversă. */
+function muchiiLibere(fete: ReadonlyArray<readonly [V, V, V]>): Array<readonly [V, V]> {
   const cheie = (a: V, b: V): string => `${a.join(',')}>${b.join(',')}`, m = new Set<string>();
   for (const f of fete) {
     for (let e = 0; e < 3; e++) {
@@ -32,8 +33,8 @@ function muchiiLibere(fete: ReadonlyArray<readonly [V, V, V]>): number {
       m.add(c);
     }
   }
-  let libere = 0;
-  for (const f of fete) for (let e = 0; e < 3; e++) if (!m.has(cheie(f[(e + 1) % 3]!, f[e]!))) libere++;
+  const libere: Array<readonly [V, V]> = [];
+  for (const f of fete) for (let e = 0; e < 3; e++) if (!m.has(cheie(f[(e + 1) % 3]!, f[e]!))) libere.push([f[e]!, f[(e + 1) % 3]!]);
   return libere;
 }
 
@@ -70,7 +71,7 @@ test('relieful ca STL închis și ca OBJ deschis: fișierele citite înapoi; o t
       xMin = Math.min(xMin, p[0]); xMax = Math.max(xMax, p[0]); yMin = Math.min(yMin, p[1]); yMax = Math.max(yMax, p[1]);
     }
   }
-  expect(muchiiLibere(fete)).toBe(0);
+  expect(muchiiLibere(fete)).toHaveLength(0);
   expect([xMin, xMax, yMin, yMax, zMin]).toEqual([0.5, 63.5, 0.5, 31.5, -2]);
   expect(Math.abs(zMax - 5)).toBeLessThan(1e-3);
   // Cel puțin baza (63 × 31 × 2), cel mult baza plus tot relieful la 5 mm.
@@ -90,8 +91,13 @@ test('relieful ca STL închis și ca OBJ deschis: fișierele citite înapoi; o t
   await expect(stare).toHaveAttribute('data-stare', 'ok');
   await expect(stare).toContainText(`${new Intl.NumberFormat('ro-RO').format(fo.length)} de triunghiuri`);
   expect(Math.min(...v.map((p) => p[2]))).toBeGreaterThanOrEqual(0);
-  // Marginea liberă e perimetrul grilei de centre: muchiile de pe el (cel puțin colțurile).
-  expect(muchiiLibere(fo)).toBeGreaterThanOrEqual(4);
+  // Muchiile fără pereche sunt exact perimetrul grilei de centre (0,5 … 63,5 × 0,5 … 31,5): fiecare pe o latură a lui, iar
+  // împreună cât el. O gaură înăuntru (sau lângă margine) ar lăsa muchii libere în afara laturilor.
+  const libere = muchiiLibere(fo);
+  const peLatura = (a: V, b: V): boolean =>
+    (a[0] === 0.5 && b[0] === 0.5) || (a[0] === 63.5 && b[0] === 63.5) || (a[1] === 0.5 && b[1] === 0.5) || (a[1] === 31.5 && b[1] === 31.5);
+  expect(libere.filter(([a, b]) => !peLatura(a, b))).toEqual([]);
+  expect(libere.reduce((l, [a, b]) => l + Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]), 0)).toBe(2 * (63 + 31));
 
   // O toleranță greșită: spusă, fără nicio descărcare.
   let descarcari = 0;

@@ -10,11 +10,15 @@
  * - **eroarea adevărată** a celor două triunghiuri a căror ipotenuză o înjumătățește: abaterea cea mai mare a punctelor grilei
  *   din triunghi față de planul lui (nu eroarea ierarhică, care se poate aduna peste toleranță);
  * - valorile vârfurilor copiilor lor (deci un triunghi se împarte când se împarte un copil: fără joncțiuni în T);
- * - ∞ pe marginile comune ale dalelor (fiecare punct al lor rămâne, deci dalele se lipesc fără găuri) și pe triunghiurile
- *   care trec peste marginea grilei (se despart până la celulă; cele din afară se lasă).
+ * - ∞ pe triunghiurile care trec peste marginea grilei (se despart până la celulă; cele din afară se lasă).
  *
  * Un triunghi se împarte cât valoarea mijlocului ipotenuzei trece de toleranță. Ce rămâne e deci la cel mult toleranța de
  * fiecare punct al grilei din el. Valorile peste toleranță nu se socotesc până la capăt (doar comparația contează).
+ *
+ * Marginile comune ale dalelor nu se păstrează întregi: semnul „se împarte” al unui punct de pe o margine comună e pus dacă
+ * e pus în oricare dintre cele două dale, apoi urcă din nou în arborele fiecărei dale, până nu se mai schimbă nimic. Pe o
+ * margine comună rămân deci exact punctele cerute de una dintre dale, aceleași de ambele părți, iar dalele se lipesc fără
+ * găuri și fără joncțiuni în T.
  *
  * Cheile vârfurilor: k = j · nx + i (suprafața), N + k (baza, sub punctul k), 2N (centrul bazei), cu N = nx · ny.
  */
