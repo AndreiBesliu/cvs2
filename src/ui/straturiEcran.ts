@@ -1,4 +1,4 @@
-import { semnal } from './CipuriVedere.tsx';
+import { semnal } from './semnal.ts';
 
 /**
  * Straturile ascunse sau blocate doar pe ecran (ADR 0254, felia 28.2↑-14): fila Vectori a Clasicului le scrie aici, ca
