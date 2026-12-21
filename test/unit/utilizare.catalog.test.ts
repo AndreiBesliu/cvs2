@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog } from '../../scripts/catalog-controale.ts';
+import {
+  catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog, valoriExpresie,
+  valoriLiterale,
+} from '../../scripts/catalog-controale.ts';
 import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
 import { DIN_COD, numeControl, numeDin } from '../../src/app/numeControl.ts';
 
@@ -57,7 +60,8 @@ test('orice atribut de nume scris ca expresie e în excepții, cu motivul, și o
   assert.ok(gasite.length > 100, `a găsit ${gasite.length} expresii: scanarea merge`);
   assert.deepEqual(refuzuriExpresii(judecaExpresii(gasite)), []);
   for (const [f, a, e, m] of EXCEPTII) assert.ok(m in MOTIVE, `${f} ${a}={${e}}: motivul ${m}`);
-  const chei = EXCEPTII.map(([f, a, e]) => `${f}\t${a}\t${e}`);
+  // Cheia cu spațiile strânse, ca în scriptul care le judecă (recenzia lui 10.9↑d).
+  const chei = EXCEPTII.map(([f, a, e]) => `${f}\t${a}\t${e.replace(/\s+/g, ' ').trim()}`);
   assert.equal(new Set(chei).size, chei.length, 'fiecare excepție o singură dată');
 });
 
@@ -74,9 +78,11 @@ test('expresiile: pe controale, peste șabloane și acolade, cu rândul; refuzat
   const toate = judecaExpresii(g, []);
   assert.equal(toate.neiertate.length, 3);
   assert.match(refuzuriExpresii(toate)[0] ?? '', /^f\.tsx:3: data-camp=/);
+  // Refuzul dă rândul gata de lipit în EXCEPTII (felia 10.9↑e).
+  assert.ok((refuzuriExpresii(toate)[1] ?? '').includes('["f.tsx","id","idul","cod"]'), refuzuriExpresii(toate)[1] ?? '');
   const j = judecaExpresii(g, [['f.tsx', 'id', '  idul ', 'cod'], ['f.tsx', 'data-text', '{ a: 1 }.a', 'cod'], ['f.tsx', 'data-camp', 'altceva', 'cod']]);
   assert.deepEqual(j.neiertate.map((x) => x.linie), [3]);
-  assert.deepEqual(j.ramase, ['f.tsx data-camp={altceva}']);
+  assert.deepEqual(j.ramase, ['f.tsx data-camp={altceva} nu mai e în sursă']);
   assert.match(refuzuriExpresii(j)[1] ?? '', /nu mai e în sursă/);
 });
 
@@ -91,4 +97,46 @@ test('scriptul iese cu eroare la o expresie fără excepție, înaintea catalogu
   }
   assert.match(spuse[0] ?? '', /^src\/app\/X\.tsx:7: data-camp=\{nou\}/);
   assert.equal(principal([]), 0, 'sursa de azi trece');
+});
+
+// Felia 10.9↑e: valorile unei condiții între șiruri, ale unei liste scrise parcurse și ale unui șablon din ele se citesc din
+// sursă și intră în catalog, fără excepție; restul își cer excepția.
+test('valorile citite din sursă: condiții, liste parcurse, constante, parametri cu tipul din șiruri, șabloane', () => {
+  assert.deepEqual(valoriLiterale("'a'"), ['a']);
+  assert.deepEqual(valoriLiterale("x ? 'a' : \"b\""), ['a', 'b']);
+  assert.deepEqual(valoriLiterale("x ? y ? 'a' : 'b' : z === '?' ? 'c' : 'd'"), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(valoriLiterale("f(x ? 1 : 2) ? 'a' : 'b'"), ['a', 'b']);
+  assert.equal(valoriLiterale("x ? id : 'b'"), null);
+  assert.equal(valoriLiterale('x ?? y'), null);
+  assert.equal(valoriLiterale('x?.y'), null);
+  const text = [
+    "const FELURI = ['unu', 'doi'] as const;",
+    "const camp = (k: 'x' | 'y', nume: string) => <input data-camp={`c-${k}`} />;",
+    "{(['p', 'q'] as const).map((r) => <input data-camp={`a-${r}-${x ? 'm' : 'n'}`} />)}",
+    '{FELURI.map((f) => <button data-testid={f} />)}',
+    "{lista.map((f) => <button data-testid={f} />)}",
+    '<input data-camp={`${pre}-z`} />',
+    "{['s', t].map((v) => <input data-camp={v} />)}",
+  ].join('\n');
+  const g = expresiiDin(text, 'f.tsx');
+  assert.deepEqual(g.map((x) => x.valori ?? null), [
+    ['c-x', 'c-y'],
+    ['a-p-m', 'a-p-n', 'a-q-m', 'a-q-n'],
+    ['unu', 'doi'],
+    null, // `lista` nu e scrisă în fișier
+    null, // `pre` nu se vede
+    null, // un element al listei nu e un șir
+  ]);
+  // Cea mai apropiată declarație câștigă (o variabilă cu același nume, mai sus, nu încurcă).
+  const umbra = "{(['vechi'] as const).map((r) => r)}\n{(['nou'] as const).map((r) => <input data-camp={r} />)}";
+  assert.deepEqual(valoriExpresie(umbra, umbra.indexOf('data-camp'), 'r'), ['nou']);
+  // Ce se citește nu cere excepție; o excepție rămasă pentru ea oprește scriptul.
+  const j = judecaExpresii(g, [['f.tsx', 'data-camp', '`c-${k}`', 'cod'], ['f.tsx', 'data-testid', 'f', 'cod']]);
+  assert.deepEqual(j.neiertate.map((x) => x.expresie), ['`${pre}-z`', 'v']);
+  assert.deepEqual(j.ramase, ['f.tsx data-camp={`c-${k}`} se citește din sursă']);
+  // Valorile citite din sursa de azi sunt în catalog, cu prefixul atributului.
+  const catalog = new Set(catalogDinSursa());
+  for (const n of ['camp.import-model-ce-vectori', 'text.pe-curba', 'buton.adancime-plus', 'testid.cote-fel-lant', 'retea.coloane']) {
+    assert.ok(catalog.has(n), n);
+  }
 });

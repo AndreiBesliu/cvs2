@@ -64,11 +64,127 @@ export function catalogDinSursa(): string[] {
       }
     }
   }
+  // Și valorile expresiilor care se pot citi din sursă (felia 10.9↑e): o condiție între șiruri, o listă scrisă parcursă.
+  const prefix = new Map(NUMIRE);
+  for (const g of expresiiDinSursa()) {
+    for (const v of g.valori ?? []) {
+      const n = numeDin(prefix.get(g.atribut) ?? '', v);
+      if (n !== null) nume.add(n);
+    }
+  }
   return [...nume].sort();
 }
 
-/** Un atribut de nume scris ca expresie, cu rândul (de la 1) și expresia cu spațiile strânse. */
-export interface Expresie { readonly fisier: string; readonly linie: number; readonly atribut: string; readonly expresie: string }
+/**
+ * Un atribut de nume scris ca expresie, cu rândul (de la 1), expresia cu spațiile strânse și, când se pot citi din sursă
+ * (`valoriExpresie`), valorile pe care le poate lua.
+ */
+export interface Expresie {
+  readonly fisier: string; readonly linie: number; readonly atribut: string; readonly expresie: string;
+  readonly valori?: readonly string[];
+}
+
+const RE_SIR = /^(?:'([^'\\]*)'|"([^"\\]*)")$/;
+
+/** Pură: indicele primului `semn` de la nivelul de sus (în afara șirurilor, șabloanelor și parantezelor), de la `de`; -1. */
+function laNivelulDeSus(s: string, semn: string, de = 0): number {
+  let adanc = 0;
+  for (let j = de; j < s.length; j++) {
+    const c = s[j]!;
+    if (c === "'" || c === '"' || c === '`') {
+      for (j++; j < s.length && s[j] !== c; j++) if (s[j] === '\\') j++;
+    } else if (adanc === 0 && c === semn) return j;
+    else if ('([{'.includes(c)) adanc++;
+    else if (')]}'.includes(c)) adanc--;
+  }
+  return -1;
+}
+
+/** Pură: valorile unui șir scris sau ale unei condiții între șiruri scrise (`c ? 'a' : b ? 'b' : 'c'`); null altfel. */
+export function valoriLiterale(expresie: string): string[] | null {
+  const e = expresie.trim();
+  const m = RE_SIR.exec(e);
+  if (m) return [m[1] ?? m[2] ?? ''];
+  const q = laNivelulDeSus(e, '?');
+  if (q < 0 || e[q + 1] === '?' || e[q + 1] === '.') return null;
+  // „:” pereche: sare peste „?” … „:” din ramura întâi.
+  let adanc = 0;
+  for (let j = q + 1; j < e.length; j++) {
+    const k = laNivelulDeSus(e, e.indexOf('?', j) >= 0 && e.indexOf('?', j) < e.indexOf(':', j) ? '?' : ':', j);
+    if (k < 0) return null;
+    if (e[k] === '?') { adanc++; j = k; continue; }
+    if (adanc > 0) { adanc--; j = k; continue; }
+    const a = valoriLiterale(e.slice(q + 1, k));
+    const b = valoriLiterale(e.slice(k + 1));
+    return a && b ? [...a, ...b] : null;
+  }
+  return null;
+}
+
+/** Pură: elementele unei liste scrise doar din șiruri (`['a', 'b']`), sau null. */
+function lista(text: string): string[] | null {
+  const elemente = text.trim().replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter((x) => x !== '');
+  const valori = elemente.map((x) => RE_SIR.exec(x)).map((m) => (m ? m[1] ?? m[2] ?? '' : null));
+  return valori.length > 0 && valori.every((v) => v !== null) ? (valori as string[]) : null;
+}
+
+/**
+ * Pură: valorile unei variabile `v` folosite la `poz`, după cea mai apropiată declarație de dinainte, în același fișier:
+ * o listă scrisă parcursă cu `.map((v`, o constantă din fișier cu o listă scrisă parcursă la fel, sau un parametru
+ * `v: 'a' | 'b'`. Null dacă nu se vede niciuna (aproximativ: o umbră a numelui nu se vede).
+ */
+function valoriVariabila(text: string, poz: number, v: string): string[] | null {
+  const inainte = text.slice(Math.max(0, poz - 4000), poz);
+  const n = escapa(v);
+  const candidati: { poz: number; valori: string[] | null }[] = [];
+  for (const m of inainte.matchAll(new RegExp(`(\\[[^\\[\\]]*\\])(?:\\s+as\\s+const)?\\)?\\.map\\(\\(${n}\\s*[,):]`, 'g'))) {
+    candidati.push({ poz: m.index + m[0].indexOf('.map('), valori: lista(m[1]!) });
+  }
+  for (const m of inainte.matchAll(new RegExp(`\\b([A-Z][A-Z0-9_]*)\\)?\\.map\\(\\(${n}\\s*[,):]`, 'g'))) {
+    const d = new RegExp(`\\bconst\\s+${escapa(m[1]!)}\\b[^=]*=\\s*(\\[[^\\[\\]]*\\])`).exec(text);
+    candidati.push({ poz: m.index + m[0].indexOf('.map('), valori: d ? lista(d[1]!) : null });
+  }
+  for (const m of inainte.matchAll(new RegExp(`[(,]\\s*${n}\\s*:\\s*((?:'[^']*'|"[^"]*")(?:\\s*\\|\\s*(?:'[^']*'|"[^"]*"))+)`, 'g'))) {
+    candidati.push({ poz: m.index, valori: lista(m[1]!.replace(/\|/g, ',')) });
+  }
+  // Orice altă parcurgere sau declarație a numelui, fără listă de văzut: dacă e cea mai apropiată, valorile nu se știu.
+  for (const m of inainte.matchAll(new RegExp(`\\.map\\(\\(${n}\\s*[,):]|\\b(?:const|let|var)\\s+${n}\\b`, 'g'))) {
+    candidati.push({ poz: m.index, valori: null });
+  }
+  const cel = (c: { poz: number; valori: string[] | null }): number => c.poz + (c.valori ? 0.5 : 0);
+  return candidati.sort((a, b) => cel(b) - cel(a))[0]?.valori ?? null;
+}
+
+/**
+ * Pură: valorile pe care le poate lua expresia unui atribut de nume, citite din sursă: un șir scris, o condiție între
+ * șiruri scrise, o variabilă cu valorile din `valoriVariabila`, sau un șablon din acestea (toate combinațiile, cel mult
+ * 200). Null dacă vreo parte nu se poate citi: atunci expresia își cere excepția.
+ */
+export function valoriExpresie(text: string, poz: number, expresie: string): string[] | null {
+  const e = expresie.trim();
+  const lit = valoriLiterale(e);
+  if (lit) return lit;
+  if (/^[A-Za-z_$][\w$]*$/.test(e)) return valoriVariabila(text, poz, e);
+  if (!e.startsWith('`') || !e.endsWith('`')) return null;
+  let rezultat = [''];
+  let j = 1;
+  while (j < e.length - 1) {
+    const d = e.indexOf('${', j);
+    const capat = d < 0 || d >= e.length - 1 ? e.length - 1 : d;
+    const fix = e.slice(j, capat);
+    if (fix.includes('\\')) return null;
+    rezultat = rezultat.map((r) => r + fix);
+    if (capat === e.length - 1) break;
+    const inchis = laNivelulDeSus(e, '}', d + 2);
+    if (inchis < 0) return null;
+    const parte = valoriExpresie(text, poz, e.slice(d + 2, inchis));
+    if (!parte) return null;
+    rezultat = rezultat.flatMap((r) => parte.map((x) => r + x));
+    if (rezultat.length > 200) return null;
+    j = inchis + 1;
+  }
+  return rezultat;
+}
 
 /** Pură: textul dintre acolada de la `poz` și perechea ei, peste șiruri și șabloane (cu `${…}` în ele); null dacă nu se închide. */
 function intreAcolade(text: string, poz: number): string | null {
@@ -101,7 +217,9 @@ export function expresiiDin(text: string, fisier: string): Expresie[] {
       if (!peControl(text, m.index)) continue;
       const acolada = m.index + a.length + 1;
       const expresie = (intreAcolade(text, acolada) ?? text.slice(acolada + 1, acolada + 61)).replace(/\s+/g, ' ').trim();
-      gasite.push({ poz: m.index, e: { fisier, linie: text.slice(0, m.index).split('\n').length, atribut: a, expresie } });
+      const valori = valoriExpresie(text, m.index, expresie);
+      const linie = text.slice(0, m.index).split('\n').length;
+      gasite.push({ poz: m.index, e: { fisier, linie, atribut: a, expresie, ...(valori ? { valori } : {}) } });
     }
   }
   return gasite.sort((x, y) => x.poz - y.poz).map((g) => g.e);
@@ -120,18 +238,23 @@ export function judecaExpresii(
   exceptii: readonly (readonly [string, string, string, string])[] = EXCEPTII,
 ): { readonly neiertate: readonly Expresie[]; readonly ramase: readonly string[] } {
   const iertate = new Set(exceptii.map(([f, a, e]) => cheie(f, a, e)));
-  const vazute = new Set(gasite.map((g) => cheie(g.fisier, g.atribut, g.expresie)));
+  const deIertat = gasite.filter((g) => g.valori === undefined);
+  const vazute = new Set(deIertat.map((g) => cheie(g.fisier, g.atribut, g.expresie)));
+  const citite = new Set(gasite.filter((g) => g.valori !== undefined).map((g) => cheie(g.fisier, g.atribut, g.expresie)));
   return {
-    neiertate: gasite.filter((g) => !iertate.has(cheie(g.fisier, g.atribut, g.expresie))),
-    ramase: exceptii.filter(([f, a, e]) => !vazute.has(cheie(f, a, e))).map(([f, a, e]) => `${f} ${a}={${e}}`),
+    neiertate: deIertat.filter((g) => !iertate.has(cheie(g.fisier, g.atribut, g.expresie))),
+    ramase: exceptii.filter(([f, a, e]) => !vazute.has(cheie(f, a, e)))
+      .map(([f, a, e]) => `${f} ${a}={${e}}${citite.has(cheie(f, a, e)) ? ' se citește din sursă' : ' nu mai e în sursă'}`),
   };
 }
 
 /** Rândurile de refuz ale judecății (gol: totul e în ordine). */
 export function refuzuriExpresii(j: ReturnType<typeof judecaExpresii>): string[] {
   return [
-    ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie: scrie-l literal sau pune-l în scripts/catalog-exceptii.ts, cu motivul`),
-    ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r} nu mai e în sursă: scoate excepția`),
+    ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie care nu se poate citi: scrie-l literal`
+      + ` (sau o condiție între șiruri, ori o listă scrisă parcursă cu .map) sau adaugă în EXCEPTII din scripts/catalog-exceptii.ts rândul`
+      + ` ${JSON.stringify([g.fisier, g.atribut, g.expresie, 'cod'])}, cu motivul potrivit în locul lui 'cod'`),
+    ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r}: scoate excepția`),
   ];
 }
 

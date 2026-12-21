@@ -323,9 +323,33 @@ mută); o excepție fără expresia ei în sursă e refuzată și ea, deci lista
 Motivele: `conditie` (o alegere între texte scrise: se poate scrie literal, pe fiecare ramură), `cod` (făcut din valorile
 codului: o listă, o cheie, o proprietate primită), `generat` (`useId`), `date` (din datele omului sau ale documentului: nu
 pleacă niciodată, §2), `referinta` (`aria-labelledby`). La 21.12: 135 de expresii, 157 de apariții, în 40 de fișiere (64
-`generat`, 61 `cod`, 7 `conditie`, 3 `date`, 3 `referinta`). Felia următoare scrie literal cele 7 `conditie` și caută, la
+`generat`, 58 `cod`, 7 `conditie`, 3 `date`, 3 `referinta`; „61” scris aici întâi era greșit, recenzia lui 10.9↑d). Felia următoare scrie literal cele 7 `conditie` și caută, la
 `cod`, unde lista valorilor se poate declara lângă excepție, ca numele să intre în catalog.
 
 Limita știută: un atribut pus printr-o împrăștiere (`{...{ 'data-imprimanta': x }}`) nu e văzut nici de catalog, nici de
 judecata expresiilor.
+
+## Felia 10.9↑e (21.12.2026): valorile citite din sursă și rândul excepției în refuz
+
+Partea a doua a catalogului (cerută de sesiunea principală la unirea lui 10.9↑d). În loc să rescrie cele 7 `conditie` pe
+ramuri și să țină liste de valori lângă excepții (liste care ar rămâne în urma codului), scriptul citește singur valorile
+unei expresii când se văd în același fișier (`valoriExpresie`, pură):
+
+- un șir scris sau o condiție între șiruri scrise, și înlănțuită (`c ? 'a' : d ? 'b' : 'c'`);
+- o variabilă `v` după cea mai apropiată declarație de dinainte: o listă scrisă parcursă cu `.map((v) =>`, o constantă din
+  fișier cu o listă scrisă, parcursă la fel, sau un parametru `v: 'a' | 'b'`; o altă parcurgere sau declarație a lui `v`,
+  mai apropiată, fără listă de văzut (`lista.map((v) =>`, `const v = …`), lasă valorile necunoscute;
+- un șablon din acestea (toate combinațiile, cel mult 200).
+
+Valorile citite intră în catalog cu prefixul atributului, fără excepție; o excepție rămasă pentru o expresie care se citește
+oprește scriptul („se citește din sursă: scoate excepția”). La 21.12: 20 de expresii citite (19 excepții scoase: toate cele 7
+`conditie`, deci motivul a plecat, și 12 `cod`), 85 de nume noi în catalog (951). Rămân 117 excepții: 64 `generat`, 47 `cod`
+(cu cea pusă la unire pentru `fila-stanga-${f}`, pe care linia aranjamentelor o scrie literal), 3 `date`, 3 `referinta`.
+
+Refuzul unei expresii care nu se citește spune ce se poate face și dă rândul gata de lipit în `EXCEPTII`
+(`["fișier","atribut","expresie","cod"]`, cu motivul de schimbat dacă nu e `cod`). Proba duplicatelor din
+`utilizare.catalog.test.ts` compară cheile cu spațiile strânse, ca scriptul (recenzia lui 10.9↑d).
+
+Limita știută: citirea e după text, nu după tipuri; o umbră a numelui între declarație și atribut, fără `.map((v` sau
+`const v`, nu se vede, iar valorile ar fi ale declarației de mai sus (nume în plus în catalog, nu un clic fără nume).
 
