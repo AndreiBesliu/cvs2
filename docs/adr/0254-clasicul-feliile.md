@@ -373,6 +373,20 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-27)
+
+Recenzia lui 28.2↑-26 (50701423212) a găsit o lipsă în probă și, după ea, o greșeală veche a aplicației:
+
+1. **Cursorul după o vedere nouă, cu mausul nemișcat.** Cipul se scria doar la mișcarea mausului, la ieșirea de pe pânză și
+   la dublu-clic; rotița, zoomul cerut (Mărește, Micșorează, în jurul mijlocului zonei libere) și potrivirea mutau desenul
+   sub maus, iar bara de jos arăta punctul după vederea veche până la mișcarea următoare. Acum pânza ține ultimul loc al
+   mausului pe ea (șters la ieșire) și, la fiecare vedere nouă, spune punctul de sub el în vederea aceea (`Panza.tsx`).
+2. **Proba:** după rotiță și după Mărește (din tastatură, cu mausul la o parte din mijloc, deci punctul de sub el se schimbă),
+   cere punctul socotit din vederea nouă (scara, `tx`, `ty`, cutia pânzei), în toleranța unui pixel; cu mausul în afara
+   pânzei, un zoom cerut lasă cursorul „—”. Pe codul de dinainte, proba cădea la Mărește.
+
+Otrăvurile 28.2-27, 4 / 4. Pornirea, 117,169 → 117,215 kB (cu ușa și cu Atelierul 124,523 / 125).
+
 ## Implementarea (28.2↑-26)
 
 Recenzia lui 28.2↑-24 și -25 (50695018663), doar în probe și în documente:

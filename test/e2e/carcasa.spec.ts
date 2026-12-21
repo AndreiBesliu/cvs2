@@ -316,8 +316,14 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
   // Peste bara de sus (o insulă deasupra pânzei), mausul nu mai e pe pânză.
   await page.getByRole('heading', { level: 1 }).hover();
   await expect(cursor).toHaveText('X —, Y — mm');
+  // Un zoom cerut cu mausul în afara pânzei nu aduce cursorul înapoi (28.2↑-27): rămâne „—”.
+  await page.locator('.pe-panza [data-actiune="vedere.mareste"]').focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara);
+  v = await vedere(page);
+  await expect(cursor).toHaveText('X —, Y — mm');
   // Zoomul urmează rotița, în procente din mărimea reală.
-  const c = la(150, 100);
+  const c = (await ecran(page, v))(150, 100);
   await page.mouse.move(c.x, c.y);
   await page.mouse.wheel(0, -400);
   await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara);
@@ -325,12 +331,30 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
   await expect(zoom).toHaveText(`Zoom ${Math.round((v.scara / PX_PE_MM) * 100)} %`);
   // Cursorul în română, cu mausul pe loc la (150, 100) mm: virgula zecimală.
   await expect(cursor).toHaveText(/^X -?\d+,\d\d, Y -?\d+,\d\d mm$/);
-  // Și chiar punctul de sub maus, în toleranța unui pixel la scara nouă (recenzia lui 28.2↑-24).
-  const tolZoom = 1 / v.scara + 0.01;
-  const dupaZoom = await citeste();
-  expect(dupaZoom).not.toBeNull();
-  expect(Math.abs(dupaZoom![0] - 150)).toBeLessThanOrEqual(tolZoom);
-  expect(Math.abs(dupaZoom![1] - 100)).toBeLessThanOrEqual(tolZoom);
+  // Și chiar punctul de sub maus, socotit din vederea nouă (recenzia lui 28.2↑-26): mausul stă la `c`, pe ecran.
+  const box = await page.getByTestId('panza').boundingBox();
+  let m = c;
+  const subMaus = (w: { scara: number; tx: number; ty: number }): readonly [number, number] =>
+    [(m.x - box!.x - w.tx) / w.scara, (w.ty - (m.y - box!.y)) / w.scara];
+  const aproape = async (asteptat: readonly [number, number], tol: number): Promise<boolean> => {
+    const k = await citeste();
+    return k !== null && Math.abs(k[0] - asteptat[0]) <= tol && Math.abs(k[1] - asteptat[1]) <= tol;
+  };
+  await expect.poll(() => aproape(subMaus(v), 1 / v.scara + 0.01), { message: 'cursorul după rotiță' }).toBe(true);
+  // Zoomul cerut (Mărește, din tastatură) e în jurul mijlocului zonei libere: cu mausul nemișcat pe pânză, punctul de sub el
+  // se schimbă, iar cursorul trebuie să-l urmeze (28.2↑-27). Mausul, la o parte din mijloc.
+  m = { x: c.x - 120, y: c.y - 80 };
+  await page.mouse.move(m.x, m.y);
+  await expect.poll(() => aproape(subMaus(v), 1 / v.scara + 0.01)).toBe(true);
+  const inainte = subMaus(v);
+  const mareste = page.locator('.pe-panza [data-actiune="vedere.mareste"]');
+  await mareste.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara);
+  v = await vedere(page);
+  const dupa = subMaus(v);
+  expect(Math.hypot(dupa[0] - inainte[0], dupa[1] - inainte[1])).toBeGreaterThan(5 / v.scara);
+  await expect.poll(() => aproape(dupa, 1 / v.scara + 0.01), { message: 'cursorul după Mărește, cu mausul pe loc' }).toBe(true);
   const inRomana = (await cursor.textContent()) ?? '';
   // În engleză, din tastatură, fără să miști mausul (recenzia lui 28.2↑-22). Aici `App` se re-randează la limba nouă, deci
   // proba nu deosebește `useLimba()` de `limba()` citit la randare; prinde o limbă luată din altă parte, cu întârziere
