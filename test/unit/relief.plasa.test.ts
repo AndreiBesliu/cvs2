@@ -145,7 +145,7 @@ test('toleranța 0 păstrează fiecare punct: abaterea e 0, iar un relief zgomot
   assert.equal(r.plasa.sus, 2 * (nx - 1) * (ny - 1));
 });
 
-test('un relief plat iese cu foarte puține triunghiuri, și la toleranța 0 (doar marginile dalelor sunt întregi)', () => {
+test('un relief plat iese cu foarte puține triunghiuri, și la toleranța 0 (și pe marginile comune ale dalelor)', () => {
   const nx = 600, ny = 300, z = grila(nx, ny, () => 1.25);
   const r = plasaRelief(z, nx, ny, 0.1, { toleranta: 0, baza: 2 });
   assert.ok(r.ok);

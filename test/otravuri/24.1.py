@@ -1,4 +1,4 @@
-# Lista de otrăvuri a feliilor 24.1↑a și 24.1↑b (ADR 0296, relieful ca STL sau OBJ, 21.12.2026), aleasă de autor după
+# Lista de otrăvuri a feliilor 24.1↑a, 24.1↑b și 24.1↑c (ADR 0296, relieful ca STL sau OBJ, 21.12.2026), aleasă de autor după
 # probe: plasa (triunghiurile din afară, eroarea adevărată și marginea ei de sus, urcarea în arbore, marginile comune ale
 # dalelor, sensul fețelor, pereții, baza, plafonul, refuzurile), fișierele (STL, OBJ), cererea workerului și panoul. Se
 # rulează cu `scripts/otravuri.py`, dintr-o clonă, după commit. o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată
@@ -83,6 +83,10 @@ o('U01', U, "    const baza = c.inchisa ? citesteNumar(c.baza) : null;", "    co
   '„Doar suprafața” scrie tot o plasă cu bază')
 o('U02', U, "toleranta: `0${virgula}02` }", "toleranta: `0${virgula}2` }", 'e2e',
   'toleranța implicită e 0,2 mm, nu 0,02')
+o('U03', P, "      if (x0 + Math.max(ax, bx, cx) > X || y0 + Math.max(ay, by, cy) > Y) return;",
+  "      if (x0 + Math.max(ax, bx, cx) > X || y0 + Math.max(ay, by, cy) > Y) return;\n"
+  "      if (o.baza === null && x0 + Math.min(ax, bx, cx) > 0 && y0 + Math.min(ay, by, cy) > 0 && x0 + Math.max(ax, bx, cx) < X && y0 + Math.max(ay, by, cy) < Y) return;",
+  'e2e', '24.1↑c: plasa deschisă pierde triunghiurile dinăuntru (o gaură în mijloc); proba veche, „cel puțin 4 muchii libere”, trecea')
 
 SETURI = {'unit': ['test/unit/relief.plasa.test.ts']}
 E2E = ['test/e2e/relief.plasa.spec.ts']
