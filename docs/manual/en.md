@@ -1394,7 +1394,7 @@ is **Closed, with a base** (the default: the surface, the walls down to a flat b
 only**. The base sits at the **Base thickness** (2 mm by default) below the lowest point of the zero plane and the relief. The
 **Tolerance** (0.02 mm by default) is how far the surface may sit, vertically, from any point of the relief: the mesh is
 simplified only as long as every point stays within the tolerance (a smooth relief gives few triangles, a noisy one many); 0
-keeps every point. In the file, in mm: X and Y from the corner of the relief, at its size on the sheet, Z = 0 at the zero plane;
+makes the surface pass through every point of the relief (only points lying on a plane with their neighbours are dropped). In the file, in mm: X and Y from the corner of the relief, at its size on the sheet, Z = 0 at the zero plane;
 the vertices sit at the cell centres, so the mesh is half a cell smaller on every edge. The rotation and the place on the sheet
 are left out. A mesh of over 10 million triangles (~500 MB of STL) is refused, with the advice to raise the tolerance.
 
