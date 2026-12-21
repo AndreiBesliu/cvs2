@@ -207,6 +207,24 @@
   font-size: var(--fs-1, 12px);
 }
 
+/* Chenarul (ADR 0187 §1): care formă e motivul, motivul de colț și conturul, câte un rând, numele tăiat cu „…”. */
+.alese-chenar > div {
+  display: flex;
+  gap: 0.5em;
+  min-width: 0;
+}
+.alese-chenar dt {
+  flex: none;
+}
+.alese-chenar dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t);
+}
+
 /* Offsetul (ADR 0064): contururile noi, punctate, cât panoul e deschis. */
 .offset-previzualizare {
   fill: none;

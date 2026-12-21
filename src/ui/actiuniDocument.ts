@@ -612,6 +612,8 @@ export const ACTIUNI_DOCUMENT: readonly Actiune<ContextDocument>[] = [
   laCerere('foaie.contur-relief', 'actiune.contur-relief', (ctx) => (ctx.formeNoi ? true : 'motiv.nimic-ales')),
   // Chenarul vectorial (ADR 0187, felia 10.8↑b): din secțiunea Copiere; formele le face workerul CAM.
   laCerere('foaie.chenar', 'actiune.chenar', (ctx) => (ctx.formeNoi ? true : 'motiv.nimic-ales')),
+  // Guilloche-ul (ADR 0188, felia 10.9↑c): tot din Copiere; formele le face workerul CAM.
+  laCerere('foaie.guilloche', 'actiune.guilloche', (ctx) => (ctx.formeNoi ? true : 'motiv.nimic-ales')),
   // Foile proiectului (ADR 0210 §1, felia 11.1↑): din lista cu foile, din panou și din meniul de clic dreapta. Calculul vine
   // cu modulul editării (ca la degrupare): până atunci, acțiunile spun că se încarcă, nu aruncă.
   laCerere('foaie.adauga', 'actiune.foaie-adauga', dupaCalcul),

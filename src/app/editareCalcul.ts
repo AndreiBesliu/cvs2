@@ -13,6 +13,7 @@ import type { Transformare } from '../model/transformare.ts';
 export type TransformareManer = Exclude<Transformare, { readonly fel: 'oglindire' | 'inclinare' }>;
 import { citesteNumar } from '../ui/numar.ts';
 import type { OptiuniChenar } from '../model/chenar.ts';
+import type { OptiuniGuilloche } from '../model/guillocheSelectie.ts';
 
 type Punct = { readonly x: number; readonly y: number };
 
@@ -317,7 +318,7 @@ export function comutaInSelectie(veche: readonly string[], id: string): string[]
  * deschideri. Centrul gol înseamnă centrul foii.
  */
 export type FormularRetea = {
-  readonly fel: 'grila' | 'cerc' | 'curba' | 'chenar';
+  readonly fel: 'grila' | 'cerc' | 'curba' | 'chenar' | 'guilloche';
   readonly coloane: string; readonly randuri: string; readonly spatiuX: string; readonly spatiuY: string;
   readonly numar: string; readonly centruX: string; readonly centruY: string; readonly unghi: string; readonly roteste: boolean;
   /** Pe curbă (ADR 0066): câte copii se așază pe curbă (originalele rămân). */
@@ -333,12 +334,23 @@ export type FormularRetea = {
   readonly decalajChenar: string;
   readonly unghiChenar: string;
   readonly tolerantaChenar: string;
+  /**
+   * Guilloche-ul (ADR 0188, felia 10.9↑c): felul (hipotrohoida, epitrohoida, rozeta), R, r, d, straturile și pasul lui d,
+   * rotirea (spirograful); copiile, unghiul, scala, răsucirea (rozeta); toleranța.
+   */
+  readonly felGuilloche: 'hipo' | 'epi' | 'rozeta';
+  readonly RGuilloche: string; readonly rGuilloche: string; readonly dGuilloche: string;
+  readonly straturiGuilloche: string; readonly pasDGuilloche: string; readonly rotireGuilloche: string;
+  readonly nGuilloche: string; readonly unghiGuilloche: string; readonly scalaGuilloche: string; readonly rasucireGuilloche: string;
+  readonly tolerantaGuilloche: string;
 };
 
 export const FORMULAR_RETEA: FormularRetea = {
   fel: 'grila', coloane: '3', randuri: '2', spatiuX: '10', spatiuY: '10', numar: '6', centruX: '', centruY: '', unghi: '360', roteste: true, copiiCurba: '5',
   pozitieCurba: 'centru', distantaCurba: '0',
   formaChenar: 'indoit', numarChenar: 'intins', nChenar: '10', parteChenar: 'afara', decalajChenar: '0', unghiChenar: '30', tolerantaChenar: '0.01',
+  felGuilloche: 'hipo', RGuilloche: '50', rGuilloche: '30', dGuilloche: '20', straturiGuilloche: '1', pasDGuilloche: '1', rotireGuilloche: '0',
+  nGuilloche: '12', unghiGuilloche: '360', scalaGuilloche: '1', rasucireGuilloche: '0', tolerantaGuilloche: '0.01',
 };
 
 /** De ce formularul chenarului nu se poate citi: numărul pe latură (1–1 000), decalajul (≥ 0), unghiul colțurilor (0–180), toleranța. */
@@ -362,6 +374,34 @@ export function citesteChenar(f: FormularRetea): OptiuniChenar | MotivFormularCh
 }
 
 const MAXIM_DECALAJ_CHENAR = 1000;
+
+/**
+ * De ce formularul guilloche-ului nu se poate citi: razele (R, r > 0; la hipotrohoidă r < R), d (≥ 0), straturile (1–5) și
+ * pasul, rotirea, copiile (2–360), unghiul (0–360], scala (0–1], răsucirea, toleranța (0,001–1).
+ */
+export type MotivFormularGuilloche = 'raze' | 'd' | 'straturi' | 'rotire' | 'n' | 'unghi' | 'scala' | 'rasucire' | 'toleranta';
+
+/** Pură: opțiunile guilloche-ului din formular (ADR 0188), sau câmpul greșit; marginile, ca în `guilloche.ts`. */
+export function citesteGuilloche(f: FormularRetea): OptiuniGuilloche | MotivFormularGuilloche {
+  const n = (s: string): number => citesteNumar(s) ?? Number.NaN;
+  const tol = n(f.tolerantaGuilloche);
+  if (f.felGuilloche === 'rozeta') {
+    const k = n(f.nGuilloche), unghi = n(f.unghiGuilloche), scala = n(f.scalaGuilloche), ras = f.rasucireGuilloche.trim() === '' ? 0 : n(f.rasucireGuilloche);
+    if (!(Number.isInteger(k) && k >= 2 && k <= 360)) return 'n';
+    if (!(unghi > 0 && unghi <= 360)) return 'unghi';
+    if (!(scala > 0 && scala <= 1)) return 'scala';
+    if (!(Math.abs(ras) <= 360)) return 'rasucire';
+    return { fel: 'rozeta', n: k, unghi, scala, rasucire: ras };
+  }
+  const R = n(f.RGuilloche), r = n(f.rGuilloche), d = n(f.dGuilloche), st = n(f.straturiGuilloche);
+  const pasD = f.pasDGuilloche.trim() === '' ? 0 : n(f.pasDGuilloche), rot = f.rotireGuilloche.trim() === '' ? 0 : n(f.rotireGuilloche);
+  if (!(R > 0 && r > 0 && R <= 10000 && r <= 10000) || (f.felGuilloche === 'hipo' && !(r < R))) return 'raze';
+  if (!(d >= 0 && d <= 10000)) return 'd';
+  if (!(Number.isInteger(st) && st >= 1 && st <= 5) || !(Math.abs(pasD) <= 1000) || d + (st - 1) * pasD < 0) return 'straturi';
+  if (!(Math.abs(rot) <= 360)) return 'rotire';
+  if (!(tol >= 0.001 && tol <= 1)) return 'toleranta';
+  return { fel: f.felGuilloche, R, r, d, rotire: rot, spirograf: { straturi: st, pasD, toleranta: tol } };
+}
 
 /**
  * Pură: rețeaua din formular, sau motivul (câmpul greșit sau valorile în afara marginilor). Pe curbă, `curba` e ultima formă
