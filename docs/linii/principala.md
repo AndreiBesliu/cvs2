@@ -167,8 +167,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 
 - **`main` = unirea 311** (28.2↑-28, doar probe și documente), peste 308–310, care sunt pe test (`df8b5846`, proba de fum
   bună). Unirile în „Decizii luate”.
-- **La linii:** aranjamentele, mărunțișul recenziei lui -28 (comentariul din `Panza.tsx:280`), oferit; tăierea, cele cinci
-  mărunțișuri ale lui 10.8↑b, oferite. Atelierul și tăierea așteaptă cuvântul owner-ului pentru felia următoare.
+- **Publicarea:** unirea 311 pe test (`d4483d55`), proba de fum bună.
+- **La linii, la „ok, continua cu recomandarile liniilor”:** tăierea, 10.8↑b-2, apoi guilloche (ADR propus, cod cu
+  recomandarea); atelierul, felia recomandată din notă; aranjamentele, felia următoare a Clasicului (ADR 0254), cu
+  comentariul din `Panza.tsx:280`; exportul, felia recomandată de el. Linia 3D și abonamentele, fără felie.
 - **Pornirea** cu ușa și cu Atelierul ~124,6 / 125.
 - **La owner:** nimic nou.
 

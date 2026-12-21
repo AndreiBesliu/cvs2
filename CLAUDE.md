@@ -3214,6 +3214,14 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, dimineața: **liniile pornesc cu recomandările lor** („ok, continua cu recomandarile liniilor”, în sesiunea
+  principală, după publicarea unirii 311): tăierea, întâi 10.8↑b-2 (cele cinci mărunțișuri ale recenziei chenarului), apoi
+  guilloche, cu ADR-ul propus și codul cu recomandarea aplicată; atelierul, felia recomandată din nota liniei (un ADR scurt
+  din 0410–0419, dacă e o direcție nouă), cu proba pe proprietate de la început; aranjamentele, felia următoare a Clasicului
+  din ADR 0254, cu comentariul din `Panza.tsx` lăsat de recenzia lui -28; exportul, felia pe care o recomandă din notă, din
+  ADR 0295 sau din prag. Limitele rămân: fără schemă fără numărul dat de sesiunea principală (următorul, v48), nimic care
+  mișcă mașina fără oracol și recenzie, pornirea nu crește (~124,6 / 125). Linia 3D are la owner doar probe pe mașină și
+  măsurători, deci nu pornește nimic; abonamentele așteaptă cheile Stripe.
 - 21.12.2026, dimineața (unirea 311 din cloud): **proba cursorului, mai strânsă (28.2↑-28), unită în `main`** (linia
   aranjamentelor, `2aaaa400`; doar probe și documente): proba „—” cu mausul în afara pânzei citește cursorul după ce pânza
   a desenat vederea nouă și încă o dată după un cadru și 300 ms; ADR 0254 spune că rotița ține punctul de sub cursor, iar
