@@ -3214,6 +3214,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, noaptea (unirile 306–307 din cloud): **chenarul vectorial, partea pură (10.8↑a-1…a-5), și probele
+  aranjamentelor cu bara de sus pe negația telefonului (28.2↑-24…-26), unite în `main`** (stiva `unire-1221a` ⊂ `b`,
+  completul 50701464983, verde la a doua rulare: prima a căzut doar la instalarea lui Edge, 403 de la
+  `packages.microsoft.com`). **306** chenarul (`e0b6ab96`, linia tăierii, ADR 0187): motivul repetat de-a lungul unui
+  contur, cu motivul de colț sau laturile pe bisectoare, fără interfață încă (10.8↑b); după trei runde de recenzie cu
+  lucruri importante (vârfurile sub 30°, tangenta nulă, vârful dublat, cubica curbă cu mânerul retras), linia a pus o
+  gardă generală pe ieșire (abaterea peste toleranță sau un motiv ieșit din bandă dau refuz, nu `ok`), care a prins încă
+  două cazuri; recenzia lotului întreg (50700652965): nimic important. **307** aranjamentele (`23f62822`): -24 și -26 doar
+  probe (recenziile 50695018663 și 50701423212 au găsit probe care nu dovedeau ce spuneau, trimise ca 28.2↑-27, cu
+  cursorul care rămâne vechi după un zoom fără mișcarea mausului); -25, interogările barei de sus pe
+  `not (max-width: 40rem)`. Atelierul (3.Cg-12…-15) așteaptă regula generală a părții laterale.
 - 20.12.2026, seara (unirea 305 din cloud): **cursorul cu virgula limbii, Clasicul oferit în Aspect și probele cotelor cu
   mai multe file (28.2↑-22, -23; 10.4↑g-3), unite în `main`** (`357c6581`, completul 50674962913, verde). **28.2↑-22**:
   coordonatele cursorului din bara de stare în formatul limbii, în Clasic și în Insule; recenzia 50670362168, nimic important

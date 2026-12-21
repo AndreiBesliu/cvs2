@@ -163,6 +163,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 21.12.2026, noaptea (după unirea 307)
+
+- **`main` = unirea 307** (aranjamentele -24…-26), peste 306 (chenarul 10.8↑a-1…a-5). Unirile în „Decizii luate”.
+- **La linii:** atelierul, 3.Cg-15 (regula generală a părții laterale, w·V·(1 − f), cu proba în ambele sensuri); tăierea,
+  10.8↑b (felul „Chenar” în Copiere) și mărunțișul probei din sămânță; aranjamentele, 28.2↑-27 (cursorul după zoom).
+- **La owner:** nimic nou.
+
 ## Starea pe 20.12.2026, noaptea (după unirea 305)
 
 - **`main` = unirea 305** (`357c6581`: 10.4↑g-3, 28.2↑-22, -23): Clasicul se poate alege din Aspect; pe test din ~22:25
