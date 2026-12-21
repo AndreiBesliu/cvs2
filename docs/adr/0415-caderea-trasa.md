@@ -97,5 +97,6 @@ Easy 3Draw 18.88.0, doar pachetul extensiei; aplicația, documentul și serverul
   din browser (`trenulet.verificare.spec.ts`); construcțiile gata ies neschimbate.
 - **Otrăvurile** (`test/otravuri/3.Cg-16.py`): rundele, bucla celor rămase fără sprijin, aceeași masă, felul, semnele
   cauzei, cauza doar de la judecata din nou, cele de care se ținea, cele pe care stătea, sarcinile drept cauză, filtrul
-  celor căzute, ce stătea, rândul din atelier. Zece ancore din listele vechi (3.Cg, 3.Cg-4, 3.Cg-9, 3.Cg-12, 3.Cg-13), mutate pe
-  codul nou.
+  celor căzute, ce stătea, rândul din atelier: 15 / 15 în motor, 2 / 2 în atelier, plus martorul, scăpat. La prima rulare
+  au scăpat patru, care au dus la regula de acum (sarcinile nu mai sunt cauză, cauza vine din judecata obișnuită) și la trei
+  probe noi. Zece ancore din listele vechi (3.Cg, 3.Cg-4, 3.Cg-9, 3.Cg-12, 3.Cg-13), mutate pe codul nou și prinse.

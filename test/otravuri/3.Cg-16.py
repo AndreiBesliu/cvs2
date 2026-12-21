@@ -58,7 +58,7 @@ o('A02', AT, '      const trasa = st.trasa ? " data-trasa" : "", odata = st.tras
 SETURI = {
     'trasa': ['test/unit/trenulet.verificare.trasa.test.ts', 'test/unit/trenulet.verificare.trasa.proprietate.test.ts'],
 }
-E2E = ['test/e2e/trenulet.verificare.spec.ts']
+E2E = ['--project=edge', 'test/e2e/trenulet.verificare.spec.ts']
 E2E_BUILD = False
 for x in O:
     assert x['vechi'] != x['nou'], x['id']

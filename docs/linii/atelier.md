@@ -1984,8 +1984,10 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   piesă). Pe ultima rulare: 476 de piese trase (toate stăteau pe motorul de dinainte), 56 prin sprijin, 202 în lanț.
   Construcțiile gata, aceleași verdicte. Probele vechi: 16 așteptări schimbate, toate piese care stăteau pe o piesă care
   cade sau se sprijineau de ea, în șase fișiere unitare și în două probe din browser.
-- **Otrăvurile:** `3.Cg-16.py`; ancorele mutate pe codul nou: `3.Cg.py` V02, V03, `3.Cg-4.py` M04, `3.Cg-9.py` M08,
-  `3.Cg-12.py` M01, M02, `3.Cg-13.py` A01, A03, H01, N01.
+- **Otrăvurile:** `3.Cg-16.py`, 15 / 15 în motor, 2 / 2 în atelier, plus martorul, scăpat. La prima rulare au scăpat patru
+  (regula sarcinilor, cauza luată doar de la judecata din nou, sprijinul pe piese al unei piese de pe masă, un cub căzut abia
+  după altă piesă): au dus la regula de acum și la trei probe noi. Ancorele mutate pe codul nou, rulate din nou și prinse:
+  `3.Cg.py` V02, V03, `3.Cg-4.py` M04, `3.Cg-9.py` M08, `3.Cg-12.py` M01, M02, `3.Cg-13.py` A01, A03, H01, N01.
 - **Easy 3Draw 18.88.0.** Versiunea următoare: 18.89.0.
 - **Ce mai e deschis:** cele patru întrebări din ADR 0415 (recomandat 1a–4a, aplicat); frecarea; vecina deja atinsă;
   atingerea din ultimul grad (ADR 0413); partea primită dusă mai departe; forțele orizontale; urmărirea căderii (o piesă care
