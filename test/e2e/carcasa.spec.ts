@@ -323,14 +323,23 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
   await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara);
   v = await vedere(page);
   await expect(zoom).toHaveText(`Zoom ${Math.round((v.scara / PX_PE_MM) * 100)} %`);
-  // În engleză, același cip, tradus (cifrele rămân).
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  // Cursorul în română, cu mausul pe loc la (150, 100) mm: virgula zecimală.
+  await expect(cursor).toHaveText(/^X -?\d+,\d\d, Y -?\d+,\d\d mm$/);
+  // Și chiar punctul de sub maus, în toleranța unui pixel la scara nouă (recenzia lui 28.2↑-24).
+  const tolZoom = 1 / v.scara + 0.01;
+  const dupaZoom = await citeste();
+  expect(dupaZoom).not.toBeNull();
+  expect(Math.abs(dupaZoom![0] - 150)).toBeLessThanOrEqual(tolZoom);
+  expect(Math.abs(dupaZoom![1] - 100)).toBeLessThanOrEqual(tolZoom);
+  const inRomana = (await cursor.textContent()) ?? '';
+  // În engleză, din tastatură, fără să miști mausul (recenzia lui 28.2↑-22). Aici `App` se re-randează la limba nouă, deci
+  // proba nu deosebește `useLimba()` de `limba()` citit la randare; prinde o limbă luată din altă parte, cu întârziere
+  // (ca `lang`, scris după randare: otrava C03). ADR 0254, „Implementarea (28.2↑-26)”.
+  const en = page.getByRole('button', { name: 'EN', exact: true });
+  await en.focus();
+  await page.keyboard.press('Enter');
   await expect(zoom).toHaveText(`Zoom ${Math.round((v.scara / PX_PE_MM) * 100)} %`);
   await expect(cursor).toHaveAttribute('title', 'The cursor on the sheet, in mm from its lower left corner');
-  // Înapoi pe foaie: în engleză, punctul zecimal (28.2↑-22), aceleași cifre ca în română.
-  await page.mouse.move(c.x, c.y);
-  await expect(cursor).toHaveText(/^X -?\d+\.\d\d, Y -?\d+\.\d\d mm$/);
-  const [ex, ey] = /^X (-?[\d.]+), Y (-?[\d.]+) mm$/.exec((await cursor.textContent()) ?? '')!.slice(1).map(Number);
-  const tol = 1 / v.scara + 0.01;
-  expect(Math.abs(ex! - 150) <= tol && Math.abs(ey! - 100) <= tol, `cursorul la (150, 100) mm, în engleză: ${ex}, ${ey}`).toBe(true);
+  // Același punct, aceleași cifre ca în română, cu punctul zecimal (28.2↑-22).
+  await expect(cursor).toHaveText(inRomana.replace(/(\d),(\d)/g, '$1.$2'));
 });

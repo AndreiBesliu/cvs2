@@ -17,5 +17,9 @@ o('C01', CV, "  return l === 'ro' ? s.replace('.', ',') : s;", "  return s;", 'e
   'în română, cursorul scrie tot cu punct (ca înainte de felie)')
 o('C02', CV, "  return l === 'ro' ? s.replace('.', ',') : s;", "  return s.replace('.', ',');", 'e2e',
   'în engleză, cursorul scrie și el cu virgulă')
-o('C03', CV, "  const l = useLimba();", "  const l = useLimba() && 'ro';", 'e2e',
-  'limba citită o singură dată: după trecerea pe engleză, cursorul rămâne cu virgulă')
+# C03, întâi `useLimba() && 'ro'`, forța româna: n-o citea o singură dată (recenzia lui 28.2↑-22). Acum: limba luată din
+# `lang`, scris într-un efect după randare, deci cipul rămâne cu limba de dinainte. `limba()` citit la randare nu se poate
+# prinde aici: `App` se re-randează la limba nouă și randează cipul din nou (recenzia lui 28.2↑-24; ADR 0254, 28.2↑-26).
+o('C03', CV, "  const l = useLimba();",
+  "  const l = useSyncExternalStore(() => () => undefined, () => (document.documentElement.lang === 'en' ? 'en' : 'ro') as Limba);",
+  'e2e', 'limba luată din `lang`, scris după randare: după trecerea pe engleză, cursorul rămâne cu virgulă până se mișcă mausul')

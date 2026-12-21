@@ -373,6 +373,41 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-26)
+
+Recenzia lui 28.2↑-24 și -25 (50695018663), doar în probe și în documente:
+
+1. **Ce prinde proba cursorului după schimbarea limbii.** Punctul 1 din 28.2↑-24 spunea că proba deosebește `useLimba()` de o
+   limbă citită doar la randare (`limba()` din `t.ts`). Nu le poate deosebi: `App` citește limba cu `useLimba()`, randează
+   cipul direct, fără `memo`, iar `schimbaLimba` schimbă limba curentă înainte să anunțe, deci la limba nouă cipul se randează
+   din nou și cu `limba()`. Ce prinde proba e o limbă luată din altă parte, care vine după randare: otrava C03 citește
+   `document.documentElement.lang`, scris într-un efect. Proba și C03 spun acum asta; o probă care montează cipul fără ca
+   părintele să se re-randeze ar cere schele pentru o componentă de patru rânduri, deci n-am făcut-o.
+2. **Valorile după zoom:** proba cerea după zoom doar formatul cursorului; acum cere și punctul (150, 100) mm, în toleranța
+   unui pixel la scara nouă, lângă comparația dintre engleză și română.
+
+Otrăvurile 28.2-22, rulate din nou: 3 / 3.
+
+## Implementarea (28.2↑-25)
+
+Același gol de un pixel ca la Clasic (28.2↑-23, punctul 2) stătea în `src/app/stil.css`, la bara de sus: patru interogări
+cu `(min-width: 40.0625rem)`, deci între 640 și 641 px nici regulile telefonului, nici cele de peste el nu se aplicau. Acum
+sunt `not (max-width: 40rem)`, iar cele compuse `(not (max-width: 40rem)) and (max-width: …)` (build-ul le scrie
+`(width>40rem)`). Proba structurală, întinsă la toate foile de stil din `src`: nicio interogare nu citește telefonul cu
+`min-width: 40…rem` (cerută de sesiunea principală după raportul lui -23). Otrăvurile 28.2-25.
+
+## Implementarea (28.2↑-24)
+
+Mărunțișurile recenziilor lui 28.2↑-22 (50670362168) și -23 (50674898834), doar în probe:
+
+1. **Cursorul după schimbarea limbii:** proba din `carcasa.spec.ts` muta mausul înainte să citească cursorul în engleză, deci
+   o variantă care citește limba doar la randare (ca `limba()`, fără `useLimba()`) ar fi trecut. Acum citește cursorul în
+   română cu mausul pe loc, trece pe engleză din tastatură (EN, Enter) și cere același text, cu punctul zecimal, fără nicio
+   mișcare. Otrava C03 din `28.2-22.py` e acum chiar varianta aceea (forța româna, deci nu era „limba citită o dată”).
+2. **Focusul din Aspectul, legat în fereastră:** proba și otrava F02 atingeau doar `tintaFocusAspect`. O probă în browser pune
+   pe pagină un aranjament ales care nu e oferit (Pas cu pas; din stocare nu se poate, pornirea îl schimbă în Insule), deschide
+   fereastra și cere focusul pe Insule. Otrava G01 (`28.2-24.py`) întoarce legătura la aranjamentul ales.
+
 ## Implementarea (28.2↑-23)
 
 **Răspunsul owner-ului** la întrebarea din 28.2↑-21 (20.12, ~16:45, în sesiunea principală): „Oferă-l acum”. Clasicul se

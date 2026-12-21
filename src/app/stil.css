@@ -1563,7 +1563,7 @@ nav button[aria-pressed='true'] {
  * deloc: cu opțiunile Transformării are ~1 150 px, deci sub ~1 180 px ieșea „Exportă G-code”. Telefonul își păstrează
  * aranjamentul lui (ADR 0132 §10): acolo bara se derulează.
  */
-@media (min-width: 40.0625rem) {
+@media not (max-width: 40rem) {
   .sus > .bara,
   .sus > .bara .bara-sus,
   .extensie {
@@ -1586,7 +1586,7 @@ nav button[aria-pressed='true'] {
 }
 
 /* Sub 75rem, extensia e aliniată la stânga, cu o margine: lățimea ei cel mult restul rândului. */
-@media (min-width: 40.0625rem) and (max-width: 75rem) {
+@media (not (max-width: 40rem)) and (max-width: 75rem) {
   .extensie {
     max-width: calc(100% - var(--r-3));
   }
@@ -1640,13 +1640,13 @@ nav button[aria-pressed='true'] {
  * toată fereastra (felia 3.Bf; înainte, al doilea rând avea câteva butoane și restul gol). Pragurile: cu țintele de 36 px,
  * un rând cere ~1 165 px; cu densitatea mare (48 px), ~1 500 px.
  */
-@media (min-width: 40.0625rem) and (max-width: 73rem) {
+@media (not (max-width: 40rem)) and (max-width: 73rem) {
   :root:not([data-densitate='mare']) .extensie {
     max-width: min(100% - var(--r-3), 40rem);
   }
 }
 
-@media (min-width: 40.0625rem) and (max-width: 94rem) {
+@media (not (max-width: 40rem)) and (max-width: 94rem) {
   :root[data-densitate='mare'] .extensie {
     max-width: min(100% - var(--r-3), 54rem);
   }
