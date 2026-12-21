@@ -231,4 +231,4 @@ Recenzia independentă (50715900265) n-a găsit nimic important; cele cinci măr
 5. Panoul numește formele alese (§1): „Motivul”, „Motivul de colț” (doar cu trei forme), „Conturul”, cu numele lor din
    listă; nota cu ordinea alegerii rămâne doar cât nu sunt alese două sau trei forme.
 
-Mărimea: pornirea neschimbată (117,2 kB; cu ușa și cu Atelierul 124,5 / 125), totalul +0,3 kB. Otrăvurile `10.8b-2`.
+Mărimea: pornirea neschimbată (117,2 kB; cu ușa și cu Atelierul 124,5 / 125), totalul +0,3 kB. Otrăvurile `10.8b-2` 3 / 3 (două echivalente, scrise în listă).

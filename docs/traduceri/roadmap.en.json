@@ -561,6 +561,10 @@
       "ro": "Cotele: fereastra Setări, cu secțiunea Cotele",
       "en": "Dimensions: the Settings window, with the Dimensions section"
     },
+    "0f86d21d18168818": {
+      "ro": "**Chenarul: mărunțișurile recenziei lui 10.8↑b** (50715900265; „ok, continua cu recomandarile liniilor”, owner-ul, prin sesiunea principală). Rândul rezultatului spune „motive de colț”; starea „în calcul” nu mai redesenează editarea; verdictul piesei noi se ține minte pe rezultat și document; panoul numește formele alese (motivul, motivul de colț, conturul); limita pe latură a probei din sămânță a lui a-5, scrisă în ADR. Otrăvurile 10.8b-2 3 / 3 (două echivalente). Pornirea neschimbată (124,5 / 125 cu ușa și cu Atelierul), totalul +0,3 kB.",
+      "en": "**The border: the small fixes from the 10.8↑b review** (50715900265; “ok, continua cu recomandarile liniilor”, the owner, through the main session). The result row says “corner motifs”; the “working out” state no longer redraws the editor; the verdict on the new part is remembered per result and document; the panel names the chosen shapes (the motif, the corner motif, the contour); the per-side limit of the seeded test from a-5, written in the ADR. Poisons 10.8b-2 3 / 3 (two equivalent). Startup unchanged (124.5 / 125 with the door and the Workshop), total +0.3 kB."
+    },
     "0f89132f23c3abc1": {
       "ro": "Timpul lângă traseu",
       "en": "Time next to the toolpath"
@@ -7720,6 +7724,10 @@
     "de028def87133e95": {
       "ro": "Modelul 3D în vederea 3D, „Modelul / Tăiat”",
       "en": "The 3D model in the 3D view, “Model / Cut”"
+    },
+    "de03f291fe383488": {
+      "ro": "Chenarul: mărunțișurile recenziei lui 10.8↑b",
+      "en": "The border: the small fixes from the 10.8↑b review"
     },
     "de0643a0b03a958a": {
       "ro": "Scheletul",
