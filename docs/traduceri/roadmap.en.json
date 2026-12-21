@@ -689,6 +689,10 @@
       "ro": "Rolul de tăiere din panoul de proprietăți și traseul la zi",
       "en": "The cutting role in the properties panel and the up-to-date toolpath"
     },
+    "131928b79f52e978": {
+      "ro": "Chenarul vectorial, partea pură",
+      "en": "The vector border, the pure part"
+    },
     "13238c023cb54b0e": {
       "ro": "3.6j–3.6r pe imprimantă (proba că fișierul feliat în cvs2 se imprimă cum trebuie)",
       "en": "3.6j–3.6r on the printer (the test that a file sliced in cvs2 prints correctly)"
@@ -1284,6 +1288,10 @@
     "2456922dcfc331c6": {
       "ro": "Imprimarea văzută din cvs2",
       "en": "The print, seen from cvs2"
+    },
+    "24619b891bb9d998": {
+      "ro": "Chenarul: garda de la capăt și capetele retrase",
+      "en": "Border: the output guard and retracted ends"
     },
     "249ae924a5467945": {
       "ro": "Contur L / A / C cu bulge; aria exactă pe toate trei primitivele (cercul = πr² exact, cubica prin Gauss pe 3 noduri); matricea cu rotiri exacte la 90°; offsetul peste cavalier, cu eșecul spus. Cavalier adus din `v0.1.1`: 118 `!` doar pentru tipuri, probat linie cu linie și cu martorul npm (100 de cazuri, bit cu bit). Profilul exterior / interior / pe linie, cu treceri egale. 50 de teste, valori pe hârtie. Treceri: `!` pus greșit în partea stângă de reparatorul automat; două importuri de efect cu `.js`; ciclurile interne cavalier → regula fațadei.",
@@ -3025,9 +3033,17 @@
       "ro": "Escape închide fereastra oriunde ar fi focusul, în celelalte șase ferestre",
       "en": "Escape closes the window wherever the focus is, in the other six windows"
     },
+    "558342edae9ac9dc": {
+      "ro": "**Chenarul: reparațiile recenziei lui 10.8↑a-2** (50670364334, prin sesiunea principală: încă două lucruri importante). Un vârf pus de două ori (un segment fără lungime, fără tangentă) ascundea colțul, iar dreptunghiul ieșea `ok` cu un gol de până la 10 mm: acum segmentele fără lungime se scot întâi, deci colțul se găsește. Proba tangentei din limită, cu o cale care pornește cu o cubică cu mânerul retras. Intrările ciudate pe proprietăți, din sămânță: 24 de poligoane convexe cu vârfuri dublate și cubice degenerate, judecate de oracol ca poligonul curat (ADR 0187). Probele întâi, roșii pe codul de dinainte; otrăvurile 3 / 3, iar listele a-1, a-2 și a-3 din nou: 15 / 15, 8 / 8, 13 / 13. Documentul, programul și mărimea neschimbate.",
+      "en": "**The border: the fixes from the review of 10.8↑a-2** (50670364334, via the main session: two more important findings). A vertex placed twice (a zero-length segment, with no tangent) hid the corner, and the rectangle came out `ok` with a gap of up to 10 mm: now zero-length segments are removed first, so the corner is found. A test of the tangent from the limit, with a path that starts with a cubic with a retracted handle. Odd path inputs as a property test, from a seed: 24 convex polygons with doubled vertices and degenerate cubics, judged by the oracle like the clean polygon (ADR 0187). Tests first, red on the previous code; poisons 3 / 3, and the a-1, a-2 and a-3 lists again: 15 / 15, 8 / 8, 13 / 13. The document, the program and the size unchanged."
+    },
     "55cbfc4a39ff9e94": {
       "ro": "Fila Venituri din `/admin`",
       "en": "The Revenue tab in `/admin`"
+    },
+    "55d22cf350cc41d9": {
+      "ro": "**Chenarul: reparațiile recenziei lui 10.8↑a-1** (50658796504, prin sesiunea principală: două lucruri importante și o probă lipsă). Cu motivul îndoit, un vârf al conturului sub unghiul colțurilor (un poligon cu 16 laturi) lăsa o suprapunere sau un gol peste toleranță: acum refuz cu motivul `varf`; pliul se caută pe fiecare segment (exact pe arce), deci și pe o racordare foarte scurtă. Tangenta nulă din capătul unei cubice cu mânerul retras se ia din limită, nu (1, 0). Proba colțului la 60° și la 120°, cu un motiv de colț nesimetric; la „centru”, decalajul merge mereu în afară (ADR 0187). Probele întâi, roșii pe codul de dinainte; otrăvurile 7 / 8 (P05 a scăpat; prinsă abia în 10.8↑a-4). Documentul, programul și mărimea neschimbate.",
+      "en": "**The border: the fixes from the review of 10.8↑a-1** (50658796504, via the main session: two important findings and a missing test). With the motif bent, a contour vertex below the corner angle (a 16-sided polygon) left an overlap or a gap beyond the tolerance: now refused with the reason `varf`; the fold is checked on every segment (exactly on arcs), so also on a very short fillet. The null tangent at the end of a cubic with a retracted handle is taken from the limit, not (1, 0). The corner test at 60° and 120°, with an asymmetric corner motif; at “centru”, the offset always goes outward (ADR 0187). Tests first, red on the previous code; poisons 7 / 8 (P05 escaped; caught only in 10.8↑a-4). The document, the program and the size unchanged."
     },
     "561370eee0d5165e": {
       "ro": "**Proiectele în cont: versiunile, coșul, spațiul în `/admin`** (fără mașină, fără schemă; ADR 0371 §1, §4). În fereastra „Proiectele”, pe un proiect din cont: **„Versiunile (N)”**, cu **„Adu ca proiect nou”** pe o versiune mai veche (vine nelegată, „<nume> (versiunea N din cont)”), și **„Șterge din cont”**; **„Coșul contului (N)”** cu zilele rămase, **„Readu”** și **„Șterge de tot…”**, după întrebare; un proiect legat, șters de tot din cont, se salvează din nou ca versiunea 1, sub același id. În `/admin`: **„Spațiul proiectelor din cont (MB)”** în Setări (10–100 000, implicit 500), cu setările conturilor; salvarea setărilor unește acum câmpurile (rescria documentul și ar fi șters `zileGratie`, grația abonamentelor); în Utilizatori, contul ales spune câte proiecte are în cont și spațiul folosit (`administreazaConturile`, acțiunea `proiecte`). Nota de confidențialitate spune proiectele din cont și coșul. **Probele:** unitare (zilele rămase, setarea spațiului, aceeași setare la serverul proiectelor), pe emulatoare (setările cu unirea și doar spațiul schimbat, proiectele unui cont), cap-coadă (versiunile și coșul; câmpul spațiului și istoricul lui; rândul din Utilizatori; nota). **Otrăvurile:** `15.C-e4.py`, 21 / 21 (6 pure, 6 ale serverului, 9 din browser, pe emulatoare).",
@@ -3128,6 +3144,10 @@
     "5857614376d25e54": {
       "ro": "Proiectele",
       "en": "Projects"
+    },
+    "585cb572d9c565bb": {
+      "ro": "**Chenarul vectorial, partea pură** (ADR 0187, acceptat pe 20.12 la „continua cu felia următoare a liniei”, owner-ul, în sesiunea liniei: „Chenarul vectorial (Recommended)”, „Amândouă, la alegere”, „toate optiunile la dispozitia omului”, „Motiv de colț sau bisectoare”, „Piesă grupată, în Copiere”). Un motiv de latură repetat de-a lungul unui contur, umplut exact pe fiecare latură dintre colțuri: îndoit pe normală (sau rigid, rotit), cu numărul întins, cu lățimea păstrată sau ales de om, înăuntru, în afară sau pe contur, cu decalajul, cu motivul de colț; refuzurile cu motiv (pliul pe o curbă strânsă, întinderea peste ±50 %, colțurile fără loc). Fără interfață încă (10.8↑b). Oracolul independent `test/oracles/chenar.ts` (banda, aria, acoperirea pe rețea), probele întâi. Otrăvurile 10.8a-1 15 / 15. Documentul, programul și mărimea neschimbate.",
+      "en": "**The vector border, the pure part** (ADR 0187, accepted on 20.12 at “continua cu felia următoare a liniei”, the owner, in the line's session: “Chenarul vectorial (Recommended)”, “Amândouă, la alegere”, “toate optiunile la dispozitia omului”, “Motiv de colț sau bisectoare”, “Piesă grupată, în Copiere”). A side motif repeated along a contour, filled exactly on each side between corners: bent along the normal (or rigid, rotated), with the count stretched, with the width kept or chosen by the person, inside, outside or on the contour, with the offset, with the corner motif; the refusals with a reason (the fold on a tight curve, stretching beyond ±50 %, corners with no room). No interface yet (10.8↑b). The independent oracle `test/oracles/chenar.ts` (the band, the area, the coverage on a grid), tests first. Poisons 10.8a-1 15 / 15. The document, the program and the size unchanged."
     },
     "58b5b024b3ee81f9": {
       "ro": "**Fereastra Mașina adusă în fundal după pornire** (fără mașină; ADR 0132 §9; „Da, repară”, la observația de la unirea lui 13.A↑: la prima deschidere, fereastra stătea goală câteva clipe, cât venea bucata ei). Bucata ferestrei și mesajele ei vin la o secundă după pornire, ca dialogurile (lista de preîncărcare, ADR 0100), deci primul clic o găsește gata. Cât încă vine, fereastra spune „Se încarcă fereastra Mașina…”; dacă nu vine (o publicare nouă, rețeaua căzută), spune de ce și oferă Reîncarcă. **Treceri:** (1) preîncărcarea și cele două mesaje; (2) verificarea pe canal a prins mesajul de încărcare pe ecran și cu bucata venită (o componentă la cerere suspendă la prima randare, iar React ține mesajul ~300 ms): acum fereastra venită se montează direct. **Probele:** două e2e noi în `fereastra.spec.ts` (fără clic, bucata vine singură, iar fereastra se deschide plină, fără mesajul de încărcare nici o clipă, cu fișierele scoase de pe server; răspunsul întârziat și cel refuzat); otrăvurile din `test/otravuri/13.A-b.py`. **Pornirea 100,0 (cu ușa 103,5 / 110 kB), totalul 453,2 / 500.**",
@@ -4481,6 +4501,10 @@
       "ro": "Reparațiile din recenzia 47577853477 a lui 17.D↑a",
       "en": "The fixes from review 47577853477 of 17.D↑a"
     },
+    "807f94348253f0a4": {
+      "ro": "**Chenarul: garda de la capăt și capetele retrase** (recenzia lotului a-1…a-4, 50688311408: al treilea caz de ieșire stricată primită `ok`). Garda pe ieșire: refuz dacă abaterea trece de toleranță (`abatere`) sau dacă un motiv îndoit iese din banda laturii lui ori stă în alt motiv (`banda`). O cubică cu mânerul retras își înlocuiește capătul cu coarda lui, sub un sfert din toleranță (și peste pliul dinăuntru, sub jumătate), deci latura curbă din colț nu mai face pinten de ~20 mm. Garda a mai prins banda prea înaltă (laturile opuse suprapuse) și colțul ascuțit neacoperit de motivul de colț. Proba din sămânță cu cubice curbe, judecată pe conturul exact; garda, direct, pe ieșiri stricate anume (ADR 0187). Probele întâi; otrăvurile 8 / 8, iar listele a-1…a-4 din nou: 15 / 15, 8 / 8, 13 / 13, 3 / 3. Documentul, programul și mărimea neschimbate.",
+      "en": "**Border: the output guard and retracted ends** (the review of the a-1…a-4 batch, 50688311408: the third case of a broken output accepted as `ok`). A guard on the output: refused if the deviation exceeds the tolerance (`abatere`) or if a bent motif leaves its side's band or sits inside another motif (`banda`). A cubic with a retracted handle replaces its end with its chord, under a quarter of the tolerance (and over the inner fold, under half), so the curved side at a corner no longer makes a ~20 mm spur. The guard also caught a band too tall (opposite sides overlapping) and a sharp corner not covered by the corner motif. The seeded property test with curved cubics, judged on the exact contour; the guard tested directly on deliberately broken outputs (ADR 0187). Tests first; poisons 8 / 8, and the a-1…a-4 lists again: 15 / 15, 8 / 8, 13 / 13, 3 / 3. The document, the program and the size unchanged."
+    },
     "808883369c411c95": {
       "ro": "Proiectele în cont: coșul și curățarea de noapte",
       "en": "Projects in the account: the trash and the nightly cleanup"
@@ -4908,6 +4932,10 @@
     "8dc207295a171413": {
       "ro": "Documentul v27 și valorile frezei în program",
       "en": "Document v27 and the bit's values in the program"
+    },
+    "8dda2af2c9bd4b1e": {
+      "ro": "Chenarul: reparațiile recenziei lui 10.8↑a-1",
+      "en": "The border: the fixes from the review of 10.8↑a-1"
     },
     "8dec85c098b039ce": {
       "ro": "**Pachetul de atelier, adus din etapa 4** (fără mașină; ADR 0131; punctul 6 din `PLAN.md` §5.3, partea a doua; „Da, pornește”). Fișierele de probă T0–T7 ale celor opt controlere, după setul din sonda s8 (Anexa B), scrise de postul aplicației cu contractul fiecăruia: T0 citirea antetului și a comentariilor (cu stilurile alternative, unde nu sunt sigure), T1 arcele (cercurile Ø50 în 2 × 180° și 4 × 90°, colțurile R5, arcul R1200 și arcul mic), T2 avansul, pauza și, pe Syntec, punctul zecimal, T3 elicea, T4 schimbarea sculei (bariera, M6 la controler sau un fișier pe freză), T5 G54 și G55, T6 limita liniei și T7 găurirea în pași (pe GRBL 1.1, setul plăcii 3). Unde contractul e prudent, fișierul probează chiar controlerul (arcul R1200 ca arc, elicea pe RichAuto). Fiecare pachet are fișa lui (versiunea, setările, materialul, prima rulare în aer, ce se măsoară cu valoarea pe hârtie, amprentele SHA-256) și o arhivă ZIP cu aceiași octeți la fiecare generare, în `test/ateliere/`. **Probele:** valorile pe hârtie citite din fișiere cu cititorul dialectelor (cercurile, timpii, pauza, elicea, adâncimile, WCS-ul, liniile lungi), fișa cu amprentele; pachetele comise, octet cu octet; arhivele, și prin cititorul zip al lui Python.",
@@ -6901,6 +6929,10 @@
       "ro": "Cotele au pe pânză mărimea fixă pe ecran",
       "en": "Dimensions keep a fixed size on screen on the canvas"
     },
+    "c88bac3856033952": {
+      "ro": "Chenarul: reparațiile recenziei lui 10.8↑a-2",
+      "en": "The border: the fixes from the review of 10.8↑a-2"
+    },
     "c8ec2318b17e54c9": {
       "ro": "**Cotele: fereastra Setări, cu secțiunea Cotele** (fără mașină; ADR 0330 §6, „Implementarea (10.4↑a-3)”; ramura `wip/10.4-cote`, în sesiunea cloud a liniei cotelor, la „continua” al owner-ului; panoul cotei, lista, „Arată cotele” și cotele foilor vecine trec în 10.4↑a-4). Setările din tabelul §6, citite câmp cu câmp cu marginile lor: cifrele (unitatea mm / cm / inch, zecimalele, zerourile, rotunjirea la un pas, separatorul, unitatea scrisă, înălțimea, locul cifrei), liniile și capetele (săgeată plină sau deschisă, bară oblică, punct, fără; mărimea, extensiile, golul, depășirea, distanța la punere), pânza (arătate, pragul cifrelor, culoarea), cu „Înapoi la implicit” pe fiecare grup. Desenul cotei și cifrele, pe pânză, urmează setările pe loc (`src/model/desenCota.ts`: felurile capetelor, cifra în linie cu linia întreruptă, cifra mereu orizontală, `scrieCifra`). Fereastra (`src/app/Setari.tsx`, la cerere): secțiunile în stânga, cota de probă, grupurile; un număr în afara marginilor e spus și nu se ține; se deschide din meniul contului („Setări…”), din paletă (`vedere.setari`), cu Ctrl+, și din ⚙ al uneltei Cote. Manualul: capitolul „Setările” (ro, en), Ctrl+, în scurtături. Unitare noi 8 (desenul 5, setările 3), e2e noi 7 (`setari.spec.ts`, cu telefonul și engleza), plus rândul nou al meniului în probele lui; otrăvuri 37 / 37 (23 unitare, 14 e2e; A12 și E12 prinse după probele întărite), iar trei din a-2 mutate pe codul nou. Pornirea 110,1 → 110,4 kB (cu ușa 115,1, cu Atelierul 115,4 / 120), totalul 825,4 → 832,3 / 900. Urmează 10.4↑a-4 (panoul cotei, lista, „Arată cotele”), la cuvântul owner-ului.",
       "en": "**Dimensions: the Settings window, with the Dimensions section** (no machine; ADR 0330 §6, “Implementation (10.4↑a-3)”; branch `wip/10.4-cote`, in the cloud session of the dimensions line, at the owner's “continue”; the dimension panel, the list, “Show dimensions” and the neighbouring sheets' dimensions move to 10.4↑a-4). The settings from the §6 table, read field by field with their limits: the numbers (unit mm / cm / inch, decimals, trailing zeros, rounding to a step, separator, unit written, height, text position), lines and ends (filled or open arrow, oblique tick, dot, none; size, extension lines, gap, overshoot, distance when placed), the canvas (shown, number threshold, colour), with “Back to defaults” on each group. The dimension drawing and numbers on the canvas follow the settings at once (`src/model/desenCota.ts`: the kinds of ends, the number in the line with the line broken, the always horizontal number, `scrieCifra`). The window (`src/app/Setari.tsx`, on demand): the sections on the left, the sample dimension, the groups; a number outside the limits is said and not kept; it opens from the account menu (“Settings…”), from the palette (`vedere.setari`), with Ctrl+, and from the ⚙ of the Dimensions tool. The manual: the “Settings” chapter (ro, en), Ctrl+, among the shortcuts. New unit tests 8 (drawing 5, settings 3), new e2e 7 (`setari.spec.ts`, with the phone and English), plus the new menu row in its tests; poisons 37 / 37 (23 unit, 14 e2e; A12 and E12 caught after the strengthened tests), and three from a-2 moved to the new code. Startup 110.1 → 110.4 kB (with the door 115.1, with the Workshop 115.4 / 120), total 825.4 → 832.3 / 900. Next, 10.4↑a-4 (the dimension panel, the list, “Show dimensions”), at the owner's word."
@@ -6972,6 +7004,10 @@
     "cabffaf32531f516": {
       "ro": "Alegerile ferestrei exportului ca cartonașe cu poze",
       "en": "Export window choices as picture cards"
+    },
+    "cad869d1ea21f0ac": {
+      "ro": "Chenarul vectorial",
+      "en": "The vector border"
     },
     "cae512512b51a220": {
       "ro": "3.Ce (punctele de prindere, ADR 0284)",
@@ -7729,6 +7765,10 @@
       "ro": "Încercarea benzii dopului în V pe adresa principală de test (<https://cncvectorstudio-test.web.app/>; 12.1↑c unită în `main` și publicată pe 08.11): un desen, rolul „incrustație în V” din panou, apoi în Exportă „Lemnul din jurul dopului: banda îngustă” (lățimea, decuparea, placa, punțile, altă freză pentru decupare); pe placa 12, dopul decupat (punțile rupte și curățate) lipit în locaș: să se oprească pe pereți, cu spațiul pentru fierăstrău între plăci",
       "en": "Trying the V plug band on the main test address (<https://cncvectorstudio-test.web.app/>; 12.1↑c merged into `main` and published on 08.11): a drawing, the “V inlay” role from the panel, then in Export “Wood around the plug: narrow band” (the width, the cut-out, the board, the tabs, another bit for the cut-out); on plate 12, the cut-out plug (tabs broken off and cleaned) glued into the pocket: it should stop on the walls, with the saw gap between the boards"
     },
+    "e0eff612f83ed5c6": {
+      "ro": "Chenarul: laturile tăiate pe bisectoare, fără motiv de colț",
+      "en": "Border: sides cut on the bisector, without a corner motif"
+    },
     "e11fd81b939d8c85": {
       "ro": "Nucleul reliefului",
       "en": "The relief core"
@@ -8292,6 +8332,10 @@
     "f1d65fd38261df3e": {
       "ro": "**Finisarea și degroșarea în plan, cote pe loturi și mișcări** (ADR 0323, planul liniilor pe workere; ramura `wip/18.1-relief`; după 18.1↑h-5). Planul (liniile, refuzurile, marginea de jos a trecerilor) nu mai cere câmpul întreg; cotele unui lot de linii se fac cu benzile lui de relief, după raza cotei (la degroșare, R + adaos); mișcările, din cote, cu legăturile pe câmpul întreg. Loturile lipite = cotele dintr-o bucată, bit cu bit, oricum ar fi împărțite liniile: temelia bazinului de workere (18.1↑h-7). Programele, octet cu octet (aurul plăcii 18, probele finisării și degroșării, 106 / 106). **Proba:** `reliefFinisare.loturi.test.ts` (un relief și două, rotite; patru unghiuri; toate frezele; degroșarea cu adaos) și un șanț în V în `reliefFinisare.puncte.test.ts`. **Otrăvurile:** `18.1h6.py`, 6 / 6, martorul a scăpat; la primul tur scăpase banda punctului ales fără raza frezei (pe fundul plat nu se vede), prinsă după șanțul în V. Găsit la scriere, înaintea primului commit: banda după raza frezei, nu a cotei. Pornirea +0, totalul +0,4 kB.",
       "en": "**Finishing and roughing as a plan, heights in batches and moves** (ADR 0323, the plan for lines on workers; branch `wip/18.1-relief`; after 18.1↑h-5). The plan (the lines, the refusals, the lower bound on passes) no longer needs the whole field; the heights of a batch of lines are computed with its own relief bands, by the height cutter radius (for roughing, R + allowance); the moves come from the heights, with the links on the whole field. The batches put together = the heights in one piece, bit for bit, however the lines are split: the foundation of the worker pool (18.1↑h-7). The programs are byte for byte the same (the plate 18 gold, the finishing and roughing probes, 106 / 106). **Probe:** `reliefFinisare.loturi.test.ts` (one relief and two, rotated; four angles; every cutter; roughing with an allowance) and a V-groove in `reliefFinisare.puncte.test.ts`. **Poisons:** `18.1h6.py`, 6 / 6, the control escaped; in the first round the chosen point's band without the cutter radius had escaped (it does not show on a flat bottom), caught after the V-groove. Found while writing, before the first commit: the band by the cutter radius instead of the height radius. Startup +0, total +0.4 kB."
+    },
+    "f205be9891c9ccae": {
+      "ro": "**Chenarul: laturile tăiate pe bisectoare, fără motiv de colț** (ADR 0187, răspunsul 3 al owner-ului). Fiecare latură începe la bisectoarea colțului: în afară se prelungește drept dincolo de vârf, înăuntru (cu banda depărtată) se scurtează; motivele atinse de bisectoare se taie pe ea, liniile și cubicele în punctele de trecere, iar formele închise se închid la loc pe ea. În afară, colțul se umple ca o teșitură; înăuntru, suprapunerea pleacă. Oracolul are poligonul convex; acoperirea exactă pe dreptunghi, triunghi și hexagon, în afară și înăuntru, cu motivul îngust și cu decalaj. Probele întâi, roșii pe codul de dinainte; otrăvurile 13 / 13. Documentul, programul și mărimea neschimbate.",
+      "en": "**Border: sides cut on the bisector, without a corner motif** (ADR 0187, the owner's answer 3). Each side starts at the corner's bisector: outside it extends straight past the vertex, inside (with the band offset) it is shortened; motifs touched by the bisector are cut on it, lines and cubics at the crossing points, and closed shapes are closed again along it. Outside, the corner fills as a miter; inside, the overlap goes away. The oracle has the convex polygon; exact coverage on a rectangle, triangle and hexagon, outside and inside, with the narrow motif and with an offset. Tests first, red on the code before; poisons 13 / 13. The document, the program and the size are unchanged."
     },
     "f20ea85a30832b0a": {
       "ro": "Normalizarea `nonzero` la ușă",
