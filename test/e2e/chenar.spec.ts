@@ -54,7 +54,11 @@ async function alegeMotivulSiConturul(page: Page): Promise<void> {
 
 test('dreptunghiul cu motivul 10 × 10, în afară: 40 de motive, previzualizarea, piesa nouă aleasă; un pas de anulare', async ({ page }) => {
   await alegeMotivulSiConturul(page);
-  await expect(page.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · colțuri: 0');
+  // Panoul spune care formă e care (ADR 0187 §1): motivul, primul ales; conturul, ultimul.
+  await expect(page.getByTestId('alese-chenar').locator('[data-rol="motiv"] dd')).toHaveText('dreptunghi 10,00 × 10,00 la X 200,00, Y 150,00');
+  await expect(page.getByTestId('alese-chenar').locator('[data-rol="contur"] dd')).toHaveText('dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00');
+  await expect(page.getByTestId('alese-chenar').locator('[data-rol="colt"]')).toHaveCount(0);
+  await expect(page.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · motive de colț: 0');
   await expect(page.getByTestId('motiv-retea')).toHaveCount(0);
   await expect(page.getByTestId('chenar-previzualizare')).toHaveAttribute('data-forme', '40');
   await page.locator('[data-retea="chenar"]').click();
@@ -75,7 +79,7 @@ test('un singur motiv pe latură le-ar întinde peste 50 %: motivul în panou, b
   await page.locator('[data-retea="nChenar"]').fill('abc');
   await expect(page.getByTestId('motiv-retea')).toHaveText('Motive pe latură: un număr întreg de la 1 la 1 000.');
   await page.locator('[data-retea-alegere="numarChenar"] [data-retea-valoare="intins"]').click();
-  await expect(page.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · colțuri: 0');
+  await expect(page.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · motive de colț: 0');
   await expect(page.locator('[data-retea="chenar"]')).toBeEnabled();
   // Un câmp greșit după un rezultat bun: rezultatul și previzualizarea pleacă, nu rămân ale valorilor de dinainte.
   await page.locator('[data-retea="decalajChenar"]').fill('abc');
@@ -91,7 +95,7 @@ test('în fila care doar citește, chenarul se calculează, dar „Fă chenarul�
   await a2.goto('/');
   await expect(randuri(a2)).toHaveCount(2);
   await alege(a2);
-  await expect(a2.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · colțuri: 0');
+  await expect(a2.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · motive de colț: 0');
   await expect(a2.getByTestId('motiv-retea')).toHaveText('Proiectul e deschis în altă filă: aici doar îl citești.');
   await expect(a2.locator('[data-retea="chenar"]')).toBeDisabled();
 });

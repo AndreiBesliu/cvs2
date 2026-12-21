@@ -55,6 +55,7 @@ import type { Contur } from '../geom/conturBaza.ts';
 import { chenarElement, conturElement, esteContur } from '../model/forme.ts';
 import { conturZonePeFoaie } from '../model/zonaPanou.ts';
 import { cutieVie } from './distanteViiCalcul.ts';
+import { descriere } from './descriereElement.ts';
 import { elementeFoaie, elementeInstanta, idLume, matriceInstanta, taieturiFoaie } from '../model/lume.ts';
 import type { CerereBagheta } from './ModBagheta.tsx';
 import { culoareCategorie, useSetariBara, type CategorieBara } from './setariBara.ts';
@@ -342,6 +343,8 @@ function scrieLocal(cheie: string, valoare: string): void {
   }
 }
 
+/** Starea „în calcul” a chenarului, un singur obiect: setată din nou, nu mai redesenează editarea (recenzia lui 10.8↑b). */
+const inCalcul: StareChenar = { fel: 'calcul' };
 /** Calculul chenarului (ADR 0187, felia 10.8↑b): în curs, gata (pe documentul de atunci), sau căzut. */
 type StareChenar = { readonly fel: 'calcul' } | { readonly fel: 'gata'; readonly doc: Document; readonly rez: RezultatChenarSelectie } | { readonly fel: 'eroare' };
 type Extra = Partial<Pick<ContextDocument, 'selectie' | 'ghidajeNoi' | 'imaginiNoi' | 'coteNoi' | 'desenCota' | 'formeNoi' | 'deplasari' | 'deplasare' | 'formaNoua' | 'transformare' | 'alese' | 'retea' | 'formaEditata' | 'sterge' | 'nodEditat' | 'textNou' | 'reparatie' | 'taiere' | 'conversie' | 'foaieTinta' | 'grupareSurori' | 'operatiiNoi'>>;
@@ -645,10 +648,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const optiuniChenar = useMemo(() => citesteChenar(formRetea), [formRetea]);
   const [stareChenar, setStareChenar] = useState<StareChenar>({ fel: 'calcul' });
   useEffect(() => {
-    if (!panouChenar || typeof optiuniChenar === 'string' || selectie.length < 2 || selectie.length > 3) { setStareChenar({ fel: 'calcul' }); return undefined; }
+    if (!panouChenar || typeof optiuniChenar === 'string' || selectie.length < 2 || selectie.length > 3) { setStareChenar(inCalcul); return undefined; }
     const s = new AbortController();
     const laCerere = doc, alese = [...selectie];
-    setStareChenar({ fel: 'calcul' });
+    setStareChenar(inCalcul);
     const ceas = setTimeout(() => {
       import('../ui/actiuniExportCalcul.ts').then((calc) => calc.chenarVectori(laCerere, alese, optiuniChenar, s.signal, indexFoaie).then((rez) => {
         if (!s.signal.aborted) setStareChenar({ fel: 'gata', doc: laCerere, rez });
@@ -660,6 +663,23 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     }, 200);
     return () => { clearTimeout(ceas); s.abort(); };
   }, [panouChenar, optiuniChenar, doc, selectie, indexFoaie]);
+  // Verdictul piesei noi (recenzia lui 10.8↑b): `comandaDesenCota` execută comanda și judecă documentul întreg, deci se ține
+  // minte pe rezultat și document, nu se reface la fiecare randare.
+  const verdictChenar = useMemo((): CheieSimpla | null => {
+    if (stareChenar.fel !== 'gata' || !stareChenar.rez.ok || stareChenar.doc !== doc) return null;
+    if (p.doarCitire) return 'motiv.doar-citire';
+    const v = comandaDesenCota(doc, stareChenar.rez.forme, null, idFoaie);
+    return v.ok ? null : v.motiv;
+  }, [stareChenar, doc, p.doarCitire, idFoaie]);
+  // Panoul numește formele alese (ADR 0187 §1): motivul, motivul de colț (dacă sunt trei), conturul (ultima aleasă).
+  const numeChenar = useMemo((): readonly string[] => {
+    if (!panouChenar) return [];
+    const ale = elementeFoaie(doc, indexFoaie);
+    return selectie.map((id) => {
+      const e = ale.filter((x) => x.instanta === id);
+      return e[0] ? (e.length === 1 ? descriere(e[0]) : `${descriere(e[0])} (+${e.length - 1})`) : '—';
+    });
+  }, [panouChenar, doc, indexFoaie, selectie]);
   // Offsetul (ADR 0064): panoul din extensia barei, formularul lui (în browser) și calculul, adus la prima deschidere.
   const [formOffset, setFormOffset] = useState<FormularOffset>(offsetSalvat);
   const scrieOffset = (f: FormularOffset): void => { setFormOffset(f); scrieLocal(CHEIE_OFFSET, JSON.stringify(f)); };
@@ -2218,12 +2238,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             {panouRetea ? (
               <PanouRetea form={formRetea} onForm={scrieFormular} foaie={foaie?.stoc ?? { latime: 0, inaltime: 0 }} curba={curbaAleasa}
                 chenar={{
-                  optiuni: optiuniChenar, alese: selectie.length, stare: stareChenar.fel === 'gata' && stareChenar.doc !== doc ? { fel: 'calcul' } : stareChenar,
-                  motivActiune: (forme) => {
-                    if (p.doarCitire) return 'motiv.doar-citire';
-                    const v = comandaDesenCota(doc, forme, null, idFoaie);
-                    return v.ok ? null : v.motiv;
-                  },
+                  optiuni: optiuniChenar, alese: numeChenar, stare: stareChenar.fel === 'gata' && stareChenar.doc !== doc ? inCalcul : stareChenar,
+                  verdict: verdictChenar,
                   onFa: (forme) => { ruleaza('foaie.chenar', { formeNoi: () => forme }); setPanou(null); },
                 }}
                 motivActiune={(r) => {
@@ -3484,9 +3500,11 @@ function IconaRetea(): ReactElement {
 /** Ce îi trebuie panoului pentru chenar (ADR 0187, felia 10.8↑b): opțiunile citite, câte forme sunt alese, calculul, verdictul. */
 type PanouChenarProps = {
   readonly optiuni: OptiuniChenar | MotivFormularChenar;
-  readonly alese: number;
+  /** Numele formelor alese, în ordinea alegerii. */
+  readonly alese: readonly string[];
   readonly stare: StareChenar;
-  readonly motivActiune: (forme: readonly FormaDoc[]) => CheieSimpla | null;
+  /** Verdictul piesei noi pe rezultatul de acum (doar citire, plafon), ținut minte de editare. */
+  readonly verdict: CheieSimpla | null;
   readonly onFa: (forme: readonly FormaDoc[]) => void;
 };
 
@@ -3509,11 +3527,11 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
   const ch = chenar.stare;
   const formeChenar = ch.fel === 'gata' && ch.rez.ok ? ch.rez.forme : null;
   const motivChenar = !eChenar ? null : typeof chenar.optiuni === 'string' ? t(`editare.retea.chenar.camp.${chenar.optiuni}`)
-    : chenar.alese < 2 || chenar.alese > 3 ? t('editare.retea.chenar.motiv.alese')
+    : chenar.alese.length < 2 || chenar.alese.length > 3 ? t('editare.retea.chenar.motiv.alese')
       : ch.fel === 'eroare' ? t('editare.retea.chenar.eroare')
         : ch.fel === 'calcul' ? t('editare.retea.chenar.calcul')
           : !ch.rez.ok ? t(`editare.retea.chenar.motiv.${ch.rez.motiv}`)
-            : (() => { const m = chenar.motivActiune(ch.rez.forme); return m ? t(m) : null; })();
+            : chenar.verdict ? t(chenar.verdict) : null;
   const motiv = eChenar ? motivChenar : typeof r === 'string' ? t(`editare.retea.motiv.${r}`) : (() => {
     const m = motivActiune(r);
     return m === 'motiv.nicio-selectie' ? t('editare.retea.nicio-selectie') : m ? t(m) : null;
@@ -3567,7 +3585,16 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
           {camp('decalajChenar', t('editare.retea.chenar.decalaj'))}
           {camp('unghiChenar', t('editare.retea.chenar.unghi'))}
           {camp('tolerantaChenar', t('editare.retea.chenar.toleranta'))}
-          <p className="nota-retea">{t('editare.retea.chenar.ales')}</p>
+          {chenar.alese.length >= 2 && chenar.alese.length <= 3 ? (
+            <dl className="nota-retea alese-chenar" data-testid="alese-chenar">
+              {chenar.alese.map((n, i) => (
+                <div key={i} data-rol={i === chenar.alese.length - 1 ? 'contur' : i === 0 ? 'motiv' : 'colt'}>
+                  <dt>{t(i === chenar.alese.length - 1 ? 'editare.retea.chenar.rol.contur' : i === 0 ? 'editare.retea.chenar.rol.motiv' : 'editare.retea.chenar.rol.colt')}</dt>
+                  <dd>{n}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p className="nota-retea">{t('editare.retea.chenar.ales')}</p>}
           {ch.fel === 'gata' && ch.rez.ok ? (
             <p className="nota-retea" data-testid="rezultat-chenar">
               {t('editare.retea.chenar.rezultat', { motive: String(ch.rez.motive), laturi: String(ch.rez.laturi), colturi: String(ch.rez.colturi) })}
