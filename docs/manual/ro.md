@@ -1380,7 +1380,8 @@ compuse) ca plasă 3D, pentru o imprimantă 3D, alt program de CAM sau un client
 e **Închisă, cu bază** (implicit: suprafața, pereții până la o bază plană și baza, bună de tipărit) sau **Doar suprafața**.
 Baza stă la **Grosimea bazei** (implicit 2 mm) sub cel mai jos punct dintre planul zero și relief. **Toleranța** (implicit
 0,02 mm) e cât poate sta suprafața, pe verticală, de orice punct al reliefului: plasa se simplifică doar cât fiecare punct
-rămâne în toleranță (pe un relief neted ies puține triunghiuri, pe unul zgomotos multe); 0 păstrează toate punctele. În
+rămâne în toleranță (pe un relief neted ies puține triunghiuri, pe unul zgomotos multe); la 0, suprafața trece prin fiecare
+punct al reliefului (se scot doar punctele care stau pe un plan cu vecinele lor). În
 fișier, în mm: X și Y de la colțul reliefului, la mărimea de pe foaie, Z = 0 la planul zero; vârfurile stau în centrele
 celulelor, deci plasa are cu o jumătate de celulă mai puțin pe fiecare margine. Rotirea și locul de pe foaie nu intră. O
 plasă de peste 10 milioane de triunghiuri (~500 MB de STL) se refuză, cu sfatul de a mări toleranța.

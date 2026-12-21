@@ -23401,3 +23401,28 @@ cu recomandarea) sau din rândurile pragului care țin de export, felia pe care 
 - Otrăvurile `24.1.py`: 27 / 27, din prima. Pornirea neschimbată (117,2 kB), totalul +3,5 kB (1 232,4 / 1 400).
 
 **Completed:** 21.12, 19:15; porțile în CI.
+
+## 2026-12-21 — Felia 24.1↑c: mărunțișurile recenziei reliefului ca STL / OBJ (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, 20:08 UTC): „24.1↑a–b e în `main` (unirea 312 […]). Recenzia (50885759891,
+0,85 $): nimic important, trei mărunțișuri de text, pentru un 24.1↑c mic, când vrei.”
+**Started:** 21.12, 20:10.
+
+- Textele (comentariul plasei, ADR 0296, numele probei): pe marginile comune ale dalelor rămân punctele cerute de una dintre
+  dale, nu toate; scriitorii stau în `src/relief/fisierPlasa.ts`; la toleranța 0, suprafața trece prin fiecare punct al grilei.
+- Proba din browser: muchiile libere ale plasei deschise sunt exact perimetrul grilei de centre. Otrava U03 (o gaură
+  înăuntru), prinsă; proba veche o lăsa să treacă.
+
+**Completed:** 21.12, 20:14; porțile în CI.
+
+## 2026-12-21 — 3.Bk-2: legenda cronologiei spune pragul semnului feliilor aduse (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, vreau sa pornesti aun audit care sa descopere buguri sau lucruri care se pot imbunatati, si care nu
+sunt deja in roadmap sau in plan” (felia, din mărunțișurile recenziei lui 3.Bk, 50892636584, făcută cât rulează porțile).
+**Started:** 21.12, 22:00.
+
+- `PRAG_ADUSE` (`src/admin/roadmap/vedere.ts`), comun cu `semnAduse`; legenda îl primește ca {prag}, în ambele limbi.
+- ADR 0260 §8 spune semnul fără săgeată; registrul otrăvurilor are coloana rezultatului la 3.Bk.
+- Proba întâi (roșie fără constantă); otrăvurile `3.Bk-2` 3 / 3 și `3.Bk` din nou 3 / 3 (ancorele mutate), plus martorii.
+
+**Completed:** 21.12, 22:30; porțile în CI.

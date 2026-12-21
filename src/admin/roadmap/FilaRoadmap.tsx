@@ -7,7 +7,7 @@ import { useLimba } from '../../ui/useLimba.ts';
 import { EroareCitire, SeIncarca } from '../carcasa/stari.tsx';
 import type { AducatorDocumentatie } from '../documentatie/aducere.ts';
 import { legaturaDocument, legaturiSpreDocumente, type Deschide } from '../documentatie/legaturi.ts';
-import { aduseGata, etapaImplicita, interval, progresEtapa, reperLive, semnAduse, type Progres } from './vedere.ts';
+import { aduseGata, etapaImplicita, interval, PRAG_ADUSE, progresEtapa, reperLive, semnAduse, type Progres } from './vedere.ts';
 import './roadmap.css';
 
 /**
@@ -149,7 +149,7 @@ function Legenda(): ReactElement {
       <li><span className="rm-semn rm-semn-placa" data-taiata="true" aria-hidden="true" />{t('admin.rm.leg.placa-taiata')}</li>
       <li><span className="rm-semn rm-semn-live" aria-hidden="true" />{t('admin.rm.leg.live')}</li>
       <li><span className="rm-semn rm-semn-reper" aria-hidden="true" />{t('admin.rm.leg.reper')}</li>
-      <li><span className="rm-aduse" aria-hidden="true">↑</span>{t('admin.rm.leg.aduse')}</li>
+      <li><span className="rm-aduse" aria-hidden="true">↑</span>{t('admin.rm.leg.aduse', { prag: PRAG_ADUSE })}</li>
     </ul>
   );
 }
