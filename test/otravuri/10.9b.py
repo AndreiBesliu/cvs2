@@ -14,7 +14,8 @@ o('D02', F, "        for (let j = 0; j < 60 && b - a > 1e-12; j++) {", "        
 o('D03', F, "        ts.push((a + b) / 2);", "        ts.push(t0);", 'gu', 'locul de tăiere la punctul de dinainte, nu la trecere')
 o('D04', F, "  if (toate === 0 && Array.from({ length: m }, (_, i) => mijloc(i)).every((x) => x === mijloc(0))) return mijloc(0) ? [f] : [];", "  if (toate === 0) return mijloc(0) ? [f] : [];", 'gu', 'o formă cu vârf pe contur, fără treceri pe segmente, păstrată sau scoasă întreagă')
 o('D05', F, "    if (!parte[de % ms]) return;", "", 'gu', 'bucățile dinafară rămân și ele')
-o('D06', F, "    if (t.length === 0) return parte[0] ? [f] : [];", "    if (t.length === 0) return [f];", 'gu', 'o formă închisă toată afară rămâne')
+# Fără D06 („o formă închisă toată afară rămâne”): fără nicio tăietură, ramura de mai sus a ieșit deja (toate segmentele
+# de aceeași parte), deci `t.length === 0` nu se atinge azi; pază. Echivalentă.
 o('D07', F, "  if (c.inchis && ms > 0 && parte[0] !== parte[ms - 1]) taieturi.add(0);", "", 'gu', 'fără tăietura în vârful 0 al căii închise: bucata de la capăt lipită greșit')
 o('D08', F, "    for (let k = ts.length - 1; k >= 0; k--) { c = adaugaNod(c, i, ts[k]! / capat); capat = ts[k]!; }", "    for (let k = ts.length - 1; k >= 0; k--) { c = adaugaNod(c, i, ts[k]!); capat = ts[k]!; }", 'gu', 'parametrul nerescalat după tăierea de pe același segment')
 

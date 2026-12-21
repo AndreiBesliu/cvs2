@@ -217,3 +217,25 @@ test('decuparea spirografului la un cerc R30: fiecare bucată înăuntru, capete
   const pe = (q: { x: number; y: number }): number => { let m = Infinity; for (let k = 0; k <= 60000; k++) { const p = punct(s, (6 * Math.PI * k) / 60000); m = Math.min(m, Math.hypot(p.x - q.x, p.y - q.y)); } return m; };
   for (const f of r.slice(0, 2)) for (const q of poligon(f, 4)) assert.ok(pe(q) <= 0.01 + 2e-3, `${pe(q)}`);
 });
+
+test('decuparea: o fâșie de 0,8 mm pe o linie de 100 mm se găsește (pasul de judecată, nu doar capetele)', () => {
+  const linie: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'L' } }, { p: { x: 100, y: 0 }, s: { tip: 'L' } }] };
+  const r = decupeaza([linie], [dreptunghiR(40.3, -5, 41.1, 5)]);
+  assert.equal(r.length, 1);
+  aproape(r[0]!.varfuri[0]!.p.x, 40.3, 1e-9, 'începutul');
+  aproape(r[0]!.varfuri.at(-1)!.p.x, 41.1, 1e-9, 'capătul');
+});
+
+test('decuparea: partea se schimbă doar într-un vârf (nicio trecere pe segmente): se taie în vârf', () => {
+  // Deschisă: (0,0)→(10,0)→(20,0), regiunea x ≤ 10: rămâne doar primul segment.
+  const des: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'L' } }, { p: { x: 10, y: 0 }, s: { tip: 'L' } }, { p: { x: 20, y: 0 }, s: { tip: 'L' } }] };
+  const a = decupeaza([des], [dreptunghiR(-5, -5, 10, 5)]);
+  assert.equal(a.length, 1);
+  assert.deepEqual(a[0]!.varfuri.map((v) => v.p), [{ x: 0, y: 0 }, { x: 10, y: 0 }]);
+  // Închisă: rombul (0,0), (5,5), (0,10), (−5,5); regiunea x ≤ 0 schimbă partea în vârfurile 0 și 2, deci și în vârful 0.
+  const romb: Contur = { inchis: true, varfuri: [[0, 0], [5, 5], [0, 10], [-5, 5]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' as const } })) };
+  const b = decupeaza([romb], [dreptunghiR(-20, -20, 0, 20)]);
+  assert.equal(b.length, 1);
+  assert.equal(b[0]!.inchis, false);
+  assert.deepEqual(b[0]!.varfuri.map((v) => v.p), [{ x: 0, y: 10 }, { x: -5, y: 5 }, { x: 0, y: 0 }]);
+});
