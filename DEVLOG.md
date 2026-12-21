@@ -23404,3 +23404,15 @@ cu recomandarea) sau din rândurile pragului care țin de export, felia pe care 
   înăuntru), prinsă; proba veche o lăsa să treacă.
 
 **Completed:** 21.12, 20:14; porțile în CI.
+
+## 2026-12-21 — 3.Bk-2: legenda cronologiei spune pragul semnului feliilor aduse (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, vreau sa pornesti aun audit care sa descopere buguri sau lucruri care se pot imbunatati, si care nu
+sunt deja in roadmap sau in plan” (felia, din mărunțișurile recenziei lui 3.Bk, 50892636584, făcută cât rulează porțile).
+**Started:** 21.12, 22:00.
+
+- `PRAG_ADUSE` (`src/admin/roadmap/vedere.ts`), comun cu `semnAduse`; legenda îl primește ca {prag}, în ambele limbi.
+- ADR 0260 §8 spune semnul fără săgeată; registrul otrăvurilor are coloana rezultatului la 3.Bk.
+- Proba întâi (roșie fără constantă); otrăvurile `3.Bk-2` 3 / 3 și `3.Bk` din nou 3 / 3 (ancorele mutate), plus martorii.
+
+**Completed:** 21.12, 22:30; porțile în CI.

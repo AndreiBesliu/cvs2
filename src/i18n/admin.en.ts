@@ -223,7 +223,7 @@ export const enAdmin = {
   'admin.rm.leg.placa-taiata': 'plate cut',
   'admin.rm.leg.live': 'live release',
   'admin.rm.leg.reper': 'milestone',
-  'admin.rm.leg.aduse': 'slices brought forward, done',
+  'admin.rm.leg.aduse': 'slices brought forward, done (from {prag}, just the number, without the arrow)',
   'admin.rm.leg.inainte': 'done early (threshold rows)',
   'admin.rm.tinta': 'Target',
   'admin.rm.inchide': 'Closes',

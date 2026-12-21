@@ -336,7 +336,8 @@ ideile noi 63–76?”). Felia ei e **A.1**, cu carcasa:
     Cifrele trec peste amândouă coloanele.
   - **Pista cronologiei,** după lățimea secțiunii ei (container), nu a ecranului: cele 33 de etape stau pe un rând doar de la
     42rem în sus (~19,5 px pe coloană); mai îngust, pe rânduri, ca pe telefon. Sub 68,5rem, coloanele se strâng (1 px între
-    ele), iar semnele unei etape (↑N, placa, live-ul) trec pe două rânduri, cu cifra mai mică. Înainte de felie, la 1 024 px,
+    ele), iar semnele unei etape (↑N, placa, live-ul) trec pe două rânduri, cu cifra mai mică (din 3.Bk, de la 100 de felii
+    aduse, semnul e doar numărul, fără săgeată, ca să încapă în coloană; legenda o spune). Înainte de felie, la 1 024 px,
     semnele intrau deja în coloana vecină; lângă listă, pista ar fi fost și mai îngustă.
   - **Documentație, partea pură** (`src/admin/documentatie/cuprins.ts`): cuprinsul (titlurile de nivel 2 și 3 de la rădăcina
     documentului, cu ancorele cititorului), secțiunea de acum (ultimul titlu urcat la 96 px de sus; la capătul paginii,

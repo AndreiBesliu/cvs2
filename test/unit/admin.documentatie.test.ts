@@ -7,7 +7,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citesteAdresa, scrieAdresa } from '../../src/admin/adresa.ts';
 import { aducatorDocumentatie } from '../../src/admin/documentatie/aducere.ts';
-import { aduseGata, etapaImplicita, interval, progresEtapa, reperLive, semnAduse } from '../../src/admin/roadmap/vedere.ts';
+import { aduseGata, etapaImplicita, interval, PRAG_ADUSE, progresEtapa, reperLive, semnAduse } from '../../src/admin/roadmap/vedere.ts';
+import { roAdmin } from '../../src/i18n/admin.ro.ts';
+import { enAdmin } from '../../src/i18n/admin.en.ts';
 import type { Etapa, Felie, Roadmap } from '../../shared/documentatie.ts';
 
 test('adresa: fila, documentul și ancora, dus-întors; ce nu e o filă sau o cale de document e ignorat', () => {
@@ -155,4 +157,16 @@ test('etapa aleasă implicit: cea curentă; fără ea, prima', () => {
   assert.equal(etapaImplicita({ ...ROADMAP_MIC, etape: e }), '2');
   assert.equal(etapaImplicita({ ...ROADMAP_MIC, etape: [etapa({ id: '1' })] }), '1');
   assert.equal(etapaImplicita(ROADMAP_MIC), null);
+});
+
+test('legenda feliilor aduse spune pragul de la care semnul pierde săgeata, același cu al lui semnAduse (3.Bk-2)', () => {
+  // Semnul își schimbă forma la prag: înainte, cu săgeată; de la el, doar numărul.
+  assert.equal(semnAduse(PRAG_ADUSE - 1), `↑${String(PRAG_ADUSE - 1)}`);
+  assert.equal(semnAduse(PRAG_ADUSE), String(PRAG_ADUSE));
+  // Legenda nu scrie pragul de mână: îl primește ca {prag}, deci rămâne la fel cu codul.
+  for (const d of [roAdmin, enAdmin]) {
+    const text = d['admin.rm.leg.aduse'];
+    assert.ok(text.includes('{prag}'), `legenda n-are pragul: ${text}`);
+    assert.ok(!/\b100\b/.test(text), `legenda scrie pragul de mână: ${text}`);
+  }
 });
