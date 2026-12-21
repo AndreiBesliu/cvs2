@@ -145,21 +145,28 @@ export const CATALOG_CONTROALE: ReadonlySet<string> = new Set(
 `;
 }
 
-if (import.meta.main) {
-  const refuzuri = refuzuriExpresii(judecaExpresii(expresiiDinSursa()));
+/**
+ * Ce face scriptul, cu codul de ieșire: întâi expresiile (refuzate, ca la build, înaintea catalogului), apoi catalogul,
+ * verificat sau scris (`--scrie`). `gasite` se dă doar în probă.
+ */
+export function principal(argv: readonly string[], gasite: readonly Expresie[] = expresiiDinSursa()): number {
+  const refuzuri = refuzuriExpresii(judecaExpresii(gasite));
   if (refuzuri.length > 0) {
     for (const r of refuzuri) console.error(r);
     console.error(`motivele: ${Object.keys(MOTIVE).join(', ')}`);
-    process.exit(1);
+    return 1;
   }
   const asteptat = textCatalog(catalogDinSursa());
-  if (process.argv.includes('--scrie')) {
+  if (argv.includes('--scrie')) {
     writeFileSync(FISIER_CATALOG, asteptat);
     console.log(`catalogul controalelor: ${catalogDinSursa().length} de nume, scris în ${relative(RADACINA, FISIER_CATALOG)}`);
   } else if (readFileSync(FISIER_CATALOG, 'utf8') !== asteptat) {
     console.error('catalogul controalelor nu mai e cel din sursă: node scripts/catalog-controale.ts --scrie');
-    process.exit(1);
+    return 1;
   } else {
     console.log('catalogul controalelor e la zi');
   }
+  return 0;
 }
+
+if (import.meta.main) process.exitCode = principal(process.argv);

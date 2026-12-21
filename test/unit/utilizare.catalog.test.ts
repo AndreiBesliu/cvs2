@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalogDinSursa, expresiiDin, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog } from '../../scripts/catalog-controale.ts';
+import { catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog } from '../../scripts/catalog-controale.ts';
 import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
 import { DIN_COD, numeControl, numeDin } from '../../src/app/numeControl.ts';
 
@@ -62,12 +62,12 @@ test('orice atribut de nume scris ca expresie e în excepții, cu motivul, și o
 });
 
 test('expresiile: pe controale, peste șabloane și acolade, cu rândul; refuzate fără excepție, iertate cu ea', () => {
-  const text = 'x\n<button type="button"\n  data-camp={`csv-${a ? `p-${b}` : \'q}\'}`} data-testid="fix">\n'
+  const text = 'x\n<button type="button"\n  data-camp={`csv-${a ? `p-}${b}` : \'q}\'}`} data-testid="fix">\n'
     + '<input id={idul} />\n<div data-camp={nu} />\n<label data-actiune={act} data-unealta={u} />\n'
     + '<Camp data-text={ { a: 1 }.a } />\n';
   const g = expresiiDin(text, 'f.tsx');
   assert.deepEqual(g.map((x) => [x.linie, x.atribut, x.expresie]), [
-    [3, 'data-camp', "`csv-${a ? `p-${b}` : 'q}'}`"],
+    [3, 'data-camp', "`csv-${a ? `p-}${b}` : 'q}'}`"],
     [4, 'id', 'idul'],
     [7, 'data-text', '{ a: 1 }.a'],
   ]);
@@ -78,4 +78,17 @@ test('expresiile: pe controale, peste șabloane și acolade, cu rândul; refuzat
   assert.deepEqual(j.neiertate.map((x) => x.linie), [3]);
   assert.deepEqual(j.ramase, ['f.tsx data-camp={altceva}']);
   assert.match(refuzuriExpresii(j)[1] ?? '', /nu mai e în sursă/);
+});
+
+test('scriptul iese cu eroare la o expresie fără excepție, înaintea catalogului', () => {
+  const eroare = console.error;
+  const spuse: string[] = [];
+  console.error = (...a: unknown[]) => { spuse.push(a.join(' ')); };
+  try {
+    assert.equal(principal([], [...expresiiDinSursa(), { fisier: 'src/app/X.tsx', linie: 7, atribut: 'data-camp', expresie: 'nou' }]), 1);
+  } finally {
+    console.error = eroare;
+  }
+  assert.match(spuse[0] ?? '', /^src\/app\/X\.tsx:7: data-camp=\{nou\}/);
+  assert.equal(principal([]), 0, 'sursa de azi trece');
 });

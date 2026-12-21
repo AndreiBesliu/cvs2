@@ -17,7 +17,7 @@ o('M04', C, "    if (DIN_COD.has(p)) continue;\n    for (const m of text.matchAl
 o('M05', C, "      else if (c === '$' && text[j + 1] === '{') { stiva.push('{'); j++; }", "      else if (c === '$' && text[j + 1] === '{') { j++; }", 'ca', 'șablonul cu ${…} în el se taie greșit')
 o('M06', C, "linie: text.slice(0, m.index).split('\\n').length", "linie: text.slice(0, m.index).split('\\n').length - 1", 'ca', 'rândul greșit')
 o('M07', C, "const cheie = (fisier: string, atribut: string, expresie: string): string => `${fisier}\\t${atribut}\\t${expresie.replace(/\\s+/g, ' ').trim()}`;", "const cheie = (fisier: string, atribut: string, expresie: string): string => `${fisier}\\t${atribut}\\t${expresie}`;", 'ca', 'spațiile nu se mai strâng în cheie')
-o('M08', C, "  if (refuzuri.length > 0) {", "  if (refuzuri.length < 0) {", 'ca', 'scriptul nu mai iese cu eroare (doar `node scripts/catalog-controale.ts` o vede)')
+o('M08', C, "    return 1;\n  }\n  const asteptat", "  }\n  const asteptat", 'ca', 'scriptul nu mai iese cu eroare (doar `node scripts/catalog-controale.ts` o vede)')
 o('M09', X, "  [\"src/ui/exportPoze.tsx\", \"data-camp\", \"camp\", 'cod'],\n", "", 'ca', 'o excepție lipsă')
 
 SETURI = {
