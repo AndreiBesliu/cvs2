@@ -6,7 +6,8 @@ import { adauga, ecran, vedere } from './ajutor-panza.ts';
  * din (20, 20), ales al doilea (Shift + clic), deci conturul; panoul „Copiază în rețea”, felul Chenar, în afară: fără colț,
  * laturile se prelungesc pe bisectoare la 120 și 80, deci 12, 8, 12, 8 motive (40); previzualizarea are 40 de forme; „Fă
  * chenarul” pune o piesă nouă, aleasă, iar motivul și conturul rămân; un pas de anulare. Un număr ales de 1 motiv pe latură
- * le-ar întinde peste 50 %: panoul spune de ce, iar butonul rămâne oprit.
+ * le-ar întinde peste 50 %: panoul spune de ce, iar butonul rămâne oprit; un câmp greșit scoate rezultatul de dinainte. În
+ * fila care doar citește, chenarul se calculează, dar butonul rămâne oprit, cu motivul.
  */
 test.use({ locale: 'ro-RO' });
 
@@ -22,7 +23,7 @@ async function trage(page: Page, a: { x: number; y: number }, b: { x: number; y:
   await page.mouse.up();
 }
 
-async function alegeMotivulSiConturul(page: Page): Promise<void> {
+async function deseneaza(page: Page): Promise<void> {
   await page.goto('/');
   await page.locator('[data-editare="lipire"]').click();
   await adauga(page, 'dreptunghi');
@@ -30,6 +31,9 @@ async function alegeMotivulSiConturul(page: Page): Promise<void> {
   await trage(page, { x: 200, y: 150 }, { x: 210, y: 160 });
   await expect(randuri(page)).toHaveCount(2);
   await expect(page.getByTestId('lista-vectori')).toContainText('dreptunghi 10,00 × 10,00 la X 200,00, Y 150,00');
+}
+
+async function alege(page: Page): Promise<void> {
   await page.locator('[data-unealta="selectie"]').click();
   // Întâi motivul (al doilea rând), apoi conturul cu Shift + clic pe latura lui de jos: conturul e ultimul ales.
   await randuri(page).nth(1).click();
@@ -41,6 +45,11 @@ async function alegeMotivulSiConturul(page: Page): Promise<void> {
   await page.locator('[data-editare="retea"]').click();
   await page.locator('[data-retea-fel="chenar"]').click();
   await expect(page.locator('[data-retea-fel="chenar"]')).toHaveAttribute('aria-checked', 'true');
+}
+
+async function alegeMotivulSiConturul(page: Page): Promise<void> {
+  await deseneaza(page);
+  await alege(page);
 }
 
 test('dreptunghiul cu motivul 10 × 10, în afară: 40 de motive, previzualizarea, piesa nouă aleasă; un pas de anulare', async ({ page }) => {
@@ -68,4 +77,21 @@ test('un singur motiv pe latură le-ar întinde peste 50 %: motivul în panou, b
   await page.locator('[data-retea-alegere="numarChenar"] [data-retea-valoare="intins"]').click();
   await expect(page.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · colțuri: 0');
   await expect(page.locator('[data-retea="chenar"]')).toBeEnabled();
+  // Un câmp greșit după un rezultat bun: rezultatul și previzualizarea pleacă, nu rămân ale valorilor de dinainte.
+  await page.locator('[data-retea="decalajChenar"]').fill('abc');
+  await expect(page.getByTestId('motiv-retea')).toHaveText('Depărtarea de contur: un număr de la 0 la 1 000 mm.');
+  await expect(page.getByTestId('rezultat-chenar')).toHaveCount(0);
+  await expect(page.getByTestId('chenar-previzualizare')).toHaveCount(0);
+  await expect(page.locator('[data-retea="chenar"]')).toBeDisabled();
+});
+
+test('în fila care doar citește, chenarul se calculează, dar „Fă chenarul” rămâne oprit, cu motivul', async ({ page, context }) => {
+  await deseneaza(page);
+  const a2 = await context.newPage();
+  await a2.goto('/');
+  await expect(randuri(a2)).toHaveCount(2);
+  await alege(a2);
+  await expect(a2.getByTestId('rezultat-chenar')).toHaveText('Motive: 40 · laturi: 4 · colțuri: 0');
+  await expect(a2.getByTestId('motiv-retea')).toHaveText('Proiectul e deschis în altă filă: aici doar îl citești.');
+  await expect(a2.locator('[data-retea="chenar"]')).toBeDisabled();
 });
