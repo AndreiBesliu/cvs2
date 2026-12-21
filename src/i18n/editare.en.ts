@@ -1092,6 +1092,8 @@ export const enEditare = {
   'editare.retea.guilloche.rezultat': 'Paths: {cai}',
   'editare.retea.guilloche.rezultat-decupat': 'Paths, after clipping: {cai}',
   'editare.retea.guilloche.fa': 'Make guilloche',
+  'editare.retea.guilloche.calcul': 'Working out the guilloche…',
+  'editare.retea.guilloche.eroare': 'The guilloche could not be worked out. Change a value to try again.',
   'editare.retea.guilloche.camp.raze': 'Radii: numbers above 0, and for the hypotrochoid r smaller than R.',
   'editare.retea.guilloche.camp.d': 'd: a number from 0 to 10,000 mm.',
   'editare.retea.guilloche.camp.straturi': 'Layers: from 1 to 5, and d cannot go below 0 on any layer.',

@@ -1151,6 +1151,8 @@ export const roEditare = {
   'editare.retea.guilloche.rezultat': 'Căi: {cai}',
   'editare.retea.guilloche.rezultat-decupat': 'Căi, după decupare: {cai}',
   'editare.retea.guilloche.fa': 'Fă guilloche-ul',
+  'editare.retea.guilloche.calcul': 'Se calculează guilloche-ul…',
+  'editare.retea.guilloche.eroare': 'Guilloche-ul nu s-a putut calcula. Schimbă o valoare ca să încerce din nou.',
   'editare.retea.guilloche.camp.raze': 'Razele: numere peste 0, iar la hipotrohoidă r mai mic decât R.',
   'editare.retea.guilloche.camp.d': 'd: un număr de la 0 la 10 000 mm.',
   'editare.retea.guilloche.camp.straturi': 'Straturile: de la 1 la 5, iar d nu poate coborî sub 0 pe niciun strat.',

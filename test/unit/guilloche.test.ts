@@ -68,6 +68,7 @@ test('refuzurile spirografului: r ≥ R la hipo, valori nepozitive sau neîntreg
   assert.deepEqual(spirograf(S({ R: 100, r: 99.999 }), o), { ok: false, motiv: 'ture' });
   assert.deepEqual(spirograf(S(), { ...o, straturi: 0 }), { ok: false, motiv: 'valori' });
   assert.deepEqual(spirograf(S(), { ...o, straturi: 6 }), { ok: false, motiv: 'valori' });
+  assert.deepEqual(spirograf(S(), { ...o, straturi: 1.5 }), { ok: false, motiv: 'valori' }, 'straturi neîntregi');
   assert.deepEqual(spirograf(S(), { ...o, toleranta: 0 }), { ok: false, motiv: 'valori' });
   // La epitrohoidă, r poate fi oricât (și peste R).
   assert.ok(spirograf(S({ fel: 'epi', R: 20, r: 30, d: 5 }), o).ok);
@@ -147,7 +148,7 @@ test('din sămânță: 100 de încercări de spirografe la întâmplare (hipo ș
     const fel = aleator() < 0.5 ? 'hipo' : 'epi';
     const R = 20 + Math.round(aleator() * 60);
     const nTure = 1 + Math.floor(aleator() * 8);
-    // r = R · nTure / (nTure + m), ales ca să dea exact nTure ture (cmmdc mic): r întreg când se poate.
+    // R și r la întâmplare, rotunjite la 0,001 mm; numărul de ture iese cât iese (sub plafon, altfel refuzul `ture` e numărat).
     const r = fel === 'hipo' ? Math.max(1, Math.round((R * (1 + Math.floor(aleator() * 3))) / 5)) : 5 + Math.round(aleator() * 40);
     if (fel === 'hipo' && r >= R) continue;
     if (ture(R, r) > 8) continue;
@@ -238,4 +239,51 @@ test('decuparea: partea se schimbă doar într-un vârf (nicio trecere pe segmen
   assert.equal(b.length, 1);
   assert.equal(b[0]!.inchis, false);
   assert.deepEqual(b[0]!.varfuri.map((v) => v.p), [{ x: 0, y: 10 }, { x: -5, y: 5 }, { x: 0, y: 0 }]);
+});
+
+// --- 10.9↑c-2: decuparea judecă după lungimea poligonului de control, nu după coardă (recenzia lui 10.9↑a–b) ---
+
+const bucla: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: -30, y: 40 }, c2: { x: 30, y: 40 } } }, { p: { x: 0, y: 0 }, s: { tip: 'L' } }] };
+const bez = (c: Contur, t: number): { x: number; y: number } => {
+  const a = c.varfuri[0]!.p, b = c.varfuri[1]!.p, s = c.varfuri[0]!.s as { c1: { x: number; y: number }; c2: { x: number; y: number } }, u = 1 - t;
+  return { x: u * u * u * a.x + 3 * u * u * t * s.c1.x + 3 * u * t * t * s.c2.x + t * t * t * b.x, y: u * u * u * a.y + 3 * u * u * t * s.c1.y + 3 * u * t * t * s.c2.y + t * t * t * b.y };
+};
+const inDreptunghi = (p: { x: number; y: number }, r: [number, number, number, number]): boolean => p.x > r[0] && p.x < r[2] && p.y > r[1] && p.y < r[3];
+
+test('decuparea unei cubice închise în buclă (coarda 0): bucata dinăuntrul fâșiei x ∈ [1, 3], y ∈ [20, 50] rămâne', () => {
+  const r = decupeaza([bucla], [dreptunghiR(1, 20, 3, 50)]);
+  assert.ok(r.length >= 1, 'bucata dinăuntru nu se pierde');
+  for (const f of r) for (const p of poligon(f, 64)) assert.ok(p.x >= 1 - 1e-6 && p.x <= 3 + 1e-6 && p.y >= 20 - 1e-6 && p.y <= 50 + 1e-6, `${p.x}, ${p.y}`);
+});
+
+test('decuparea cubicelor cu coarda mică, la întâmplare: aceleași bucăți înăuntru ca un eșantionaj dens pe lungime', () => {
+  let x = 20261221;
+  const aleator = (): number => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
+  let incercate = 0;
+  for (let k = 0; k < 120; k++) {
+    const a = { x: aleator() * 2, y: aleator() * 2 }, b = { x: a.x + aleator() * 2 - 1, y: a.y + aleator() * 2 - 1 };
+    const c: Contur = { inchis: false, varfuri: [{ p: a, s: { tip: 'C', c1: { x: aleator() * 80 - 40, y: aleator() * 80 - 40 }, c2: { x: aleator() * 80 - 40, y: aleator() * 80 - 40 } } }, { p: b, s: { tip: 'L' } }] };
+    const x0 = aleator() * 30 - 15, y0 = aleator() * 30 - 15, rd: [number, number, number, number] = [x0, y0, x0 + 1 + aleator() * 6, y0 + 1 + aleator() * 6];
+    // Pe hârtie: câte intervale înăuntru dă un eșantionaj dens (20 000 de puncte), fără cele mai scurte de 3 pași.
+    const N = 20000, ins: boolean[] = [];
+    for (let i = 0; i <= N; i++) ins.push(inDreptunghi(bez(c, i / N), rd));
+    let asteptat = 0;
+    for (let i = 0; i <= N; i++) if (ins[i] && (i === 0 || !ins[i - 1])) { let j = i; while (j <= N && ins[j]) j++; if (j - i >= 3) asteptat++; }
+    if (asteptat === 0) continue;
+    incercate++;
+    const r = decupeaza([c], [dreptunghiR(...rd)]);
+    assert.equal(r.length, asteptat, `cazul ${k}`);
+    for (const f of r) for (const p of poligon(f, 32)) assert.ok(p.x >= rd[0] - 1e-6 && p.x <= rd[2] + 1e-6 && p.y >= rd[1] - 1e-6 && p.y <= rd[3] + 1e-6, `cazul ${k}: ${p.x}, ${p.y}`);
+  }
+  assert.ok(incercate >= 20, `doar ${incercate} cazuri cu ceva înăuntru`);
+});
+
+test('decuparea unui arc de 350° cu coarda de 1 mm: o fâșie îngustă pe partea lui depărtată se găsește', () => {
+  const arc350: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'A', bulge: Math.tan((350 * Math.PI) / 180 / 4) } }, { p: { x: 1, y: 0 }, s: { tip: 'L' } }] };
+  // Punctul cel mai depărtat de coardă, din eșantionarea oracolului; fâșia de 0,3 mm îl cuprinde.
+  const pts = poligon(arc350, 4096);
+  const far = pts.reduce((a, p) => (Math.abs(p.y) > Math.abs(a.y) ? p : a));
+  const r = decupeaza([arc350], [dreptunghiR(far.x - 0.15, far.y - 1, far.x + 0.15, far.y + 1)]);
+  assert.equal(r.length, 1);
+  for (const p of poligon(r[0]!, 32)) assert.ok(Math.abs(p.x - far.x) <= 0.15 + 1e-6, `${p.x}`);
 });

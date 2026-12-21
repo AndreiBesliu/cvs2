@@ -136,7 +136,22 @@ export function rozeta(forme: readonly Contur[], o: Rozeta): RezultatRozeta {
   return { ok: true, forme: rez };
 }
 
-/** Cel mai mare pas (mm, pe coarda segmentului) între două puncte în care se judecă partea (înăuntru / în afară) a regiunii. */
+/**
+ * O margine de sus a lungimii segmentului (10.9↑c-2, recenzia lui 10.9↑a–b): linia, coarda; arcul, lungimea lui adevărată;
+ * cubica, lungimea poligonului de control (curba stă în învelitoarea lui, deci nu e mai lungă). Coarda nu ajunge: o cubică
+ * închisă în buclă are coarda 0.
+ */
+function margineLungime(g: { readonly a: Punct; readonly b: Punct; readonly s: Contur['varfuri'][number]['s'] }): number {
+  const d = (p: Punct, q: Punct): number => Math.hypot(q.x - p.x, q.y - p.y);
+  if (g.s.tip === 'C') return d(g.a, g.s.c1) + d(g.s.c1, g.s.c2) + d(g.s.c2, g.b);
+  const c = d(g.a, g.b);
+  if (g.s.tip === 'L' || g.s.bulge === 0) return c;
+  // Arcul: unghiul la centru θ = 4·atan|bulge|, raza c / (2·sin(θ/2)), lungimea raza · θ.
+  const th = 4 * Math.atan(Math.abs(g.s.bulge));
+  return (c / (2 * Math.sin(th / 2))) * th;
+}
+
+/** Cel mai mare pas (mm, pe lungimea segmentului) între două puncte în care se judecă partea (înăuntru / în afară) a regiunii. */
 const PAS_DECUPARE = 0.05;
 
 /**
@@ -159,7 +174,7 @@ function decupeazaForma(f: Contur, regiune: readonly Contur[]): Contur[] {
   const locuri: number[][] = [];
   for (let i = 0; i < m; i++) {
     const g = segment(f, i);
-    const n = Math.min(4000, Math.max(8, Math.ceil(Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y) * (g.s.tip === 'L' ? 1 : 2) / PAS_DECUPARE)));
+    const n = Math.min(4000, Math.max(8, Math.ceil(margineLungime(g) / PAS_DECUPARE)));
     const ts: number[] = [];
     let t0 = 0, in0 = inRegiune(punctPe(g, 0), regiune);
     for (let k = 1; k <= n; k++) {

@@ -654,7 +654,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const panouChenar = panouRetea && (formRetea.fel === 'chenar' || eGuilloche);
   const optiuniChenar = useMemo(() => citesteChenar(formRetea), [formRetea]);
   const optiuniGuilloche = useMemo(() => citesteGuilloche(formRetea), [formRetea]);
-  const [stareChenar, setStareChenar] = useState<StareChenar>({ fel: 'calcul' });
+  const [stareChenar, setStareChenar] = useState<StareChenar>(inCalcul);
   useEffect(() => {
     const opt = eGuilloche ? optiuniGuilloche : optiuniChenar;
     if (!panouChenar || typeof opt === 'string' || (!eGuilloche && (selectie.length < 2 || selectie.length > 3))) { setStareChenar(inCalcul); return undefined; }
@@ -3543,8 +3543,8 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
   const motivChenar = !eChenar ? null : eGuilloche && typeof chenar.optiuniGuilloche === 'string' ? t(`editare.retea.guilloche.camp.${chenar.optiuniGuilloche}` as CheieSimpla)
     : !eGuilloche && typeof chenar.optiuni === 'string' ? t(`editare.retea.chenar.camp.${chenar.optiuni}`)
     : !eGuilloche && (chenar.alese.length < 2 || chenar.alese.length > 3) ? t('editare.retea.chenar.motiv.alese')
-      : ch.fel === 'eroare' ? t('editare.retea.chenar.eroare')
-        : ch.fel === 'calcul' ? t('editare.retea.chenar.calcul')
+      : ch.fel === 'eroare' ? t(eGuilloche ? 'editare.retea.guilloche.eroare' : 'editare.retea.chenar.eroare')
+        : ch.fel === 'calcul' ? t(eGuilloche ? 'editare.retea.guilloche.calcul' : 'editare.retea.chenar.calcul')
           : !ch.rez.ok ? t(`editare.retea.${eGuilloche ? 'guilloche' : 'chenar'}.motiv.${ch.rez.motiv}` as CheieSimpla)
             : chenar.verdict ? t(chenar.verdict) : null;
   const motiv = eChenar ? motivChenar : typeof r === 'string' ? t(`editare.retea.motiv.${r}`) : (() => {
@@ -3674,10 +3674,18 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
       {motiv ? <p className="motiv-retea" role="status" data-testid="motiv-retea">{motiv}</p> : null}
       <div className="butoane-retea">
         {eChenar ? (
-          <button type="button" className="principal" data-retea={eGuilloche ? 'guilloche' : 'chenar'} disabled={motiv !== null || formeChenar === null}
-            onClick={() => { if (formeChenar) chenar.onFa(formeChenar); }}>
-            {t(eGuilloche ? 'editare.retea.guilloche.fa' : 'editare.retea.chenar.fa')}
-          </button>
+          // Două butoane, fiecare cu numele scris literal: catalogul utilizării (ADR 0262) citește doar atribute literale.
+          eGuilloche ? (
+            <button type="button" className="principal" data-retea="guilloche" disabled={motiv !== null || formeChenar === null}
+              onClick={() => { if (formeChenar) chenar.onFa(formeChenar); }}>
+              {t('editare.retea.guilloche.fa')}
+            </button>
+          ) : (
+            <button type="button" className="principal" data-retea="chenar" disabled={motiv !== null || formeChenar === null}
+              onClick={() => { if (formeChenar) chenar.onFa(formeChenar); }}>
+              {t('editare.retea.chenar.fa')}
+            </button>
+          )
         ) : (
           <button type="button" className="principal" data-retea="copiaza" disabled={motiv !== null || typeof r === 'string'}
             onClick={() => { if (typeof r !== 'string') onCopiaza(r); }}>

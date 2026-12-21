@@ -40,7 +40,9 @@ Gravat cu o freză în V, dă un decor fin pe care nu-l poți desena de mână. 
    (de obicei gravarea pe linie, cu freza în V).
 6. **Garda pe ieșire, de la început** (lecția chenarului, ADR 0187 a-5): după construcție, fiecare curbă ieșită e eșantionată
    (vârfurile și 7 puncte pe segment) și comparată cu curba exactă la același parametru; peste toleranță, refuz `abatere`.
-   Orice caz neprevăzut devine refuz, nu un desen stricat.
+   Orice caz neprevăzut devine refuz, nu un desen stricat. *Precizarea din 10.9↑c-2:* în aplicație, garda citește abaterea
+   măsurată de anvelopă pe eșantioanele ei (deci nu e o măsurătoare independentă), închiderea și numerele; măsurătoarea
+   independentă, pe curba ieșită față de curba exactă, e a oracolului (`test/oracles/guilloche.ts`), în probe.
 7. **Unde stă**: în secțiunea Copiere, al cincilea fel, „Guilloche”, lângă rețea, cerc, curbă și chenar, cu previzualizarea
    pe pânză, ca la chenar.
 8. **Proba**: oracolul independent (`test/oracles/guilloche.ts`, fără importuri din `src/`): curbele pe hârtie (formulele de
@@ -119,3 +121,17 @@ verdictul piesei noi):
 la un cerc, rozeta în jurul motivului și al formei de decupare, refuzurile, acțiunea), `test/e2e/guilloche.spec.ts` (2).
 Otrăvurile `10.9c` 11 / 11 (H12, garda din calcul, echivalentă: starea o judecă întâi registrul de la pornire). Mărimea:
 rândul acțiunii în registrul de la pornire, +13 octeți gzip; restul la cerere.
+
+## Implementarea (10.9↑c-2, reparațiile recenziei lui 10.9↑a–c)
+
+- **Decuparea** judeca pe segment un număr de puncte din coardă (cel puțin 8): o cubică închisă în buclă (coarda 0) era
+  judecată în 8 puncte, deci o bucată dinăuntru se pierdea, iar o ieșire scurtă rămânea și s-ar fi gravat dincolo de contur.
+  Acum numărul vine dintr-o margine de sus a lungimii: la cubică, lungimea poligonului de control; la arc, lungimea lui
+  adevărată; la linie, coarda. Probele: contraexemplul recenziei (cubica (0, 0)→(0, 0), cu c1 (−30, 40) și c2 (30, 40), față
+  de fâșia x ∈ [1, 3], y ∈ [20, 50]) și 120 de cubice cu coarda mică, la întâmplare, față de un eșantionaj dens (aceleași
+  bucăți înăuntru, toate în regiune); amândouă căzute pe codul de dinainte.
+- **„Fă chenarul” și „Fă guilloche-ul”** sunt două butoane, fiecare cu `data-retea` scris literal: catalogul utilizării
+  (ADR 0262) citește doar atribute literale, iar butonul comun le scosese pe amândouă. Proba catalogului le cere.
+- Mărunțișurile: starea calculului pornește cu obiectul comun `inCalcul` (nu mai redesenează o dată la montare); în modul
+  Guilloche, „Se calculează guilloche-ul…” și „Guilloche-ul nu s-a putut calcula…”; §6 de mai sus spune ce face garda;
+  proba straturilor neîntregi; comentariul probei din sămânță.

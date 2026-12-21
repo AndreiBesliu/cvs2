@@ -19,7 +19,8 @@ test('catalogul scris e cel din sursă', () => {
 test('catalogul are controalele și dialogurile editorului, nu și adminul sau valorile calculate', () => {
   // Pe ce scoate scriptul acum (egal cu cel scris, după proba de mai sus), ca o schimbare a lui să cadă și aici.
   const catalog = new Set(catalogDinSursa());
-  for (const n of ['testid.dialog-cont', 'eticheta.export-titlu', 'icona.vedere.paleta', 'camp.cont-email', 'buton.cont-intra']) {
+  // „Fă chenarul” și „Fă guilloche-ul” (recenzia lui 10.9↑c): numele scris literal, nu printr-o expresie, altfel scriptul nu-l vede.
+  for (const n of ['testid.dialog-cont', 'eticheta.export-titlu', 'icona.vedere.paleta', 'camp.cont-email', 'buton.cont-intra', 'retea.chenar', 'retea.guilloche']) {
     assert.ok(catalog.has(n), n);
   }
   for (const n of catalog) {
