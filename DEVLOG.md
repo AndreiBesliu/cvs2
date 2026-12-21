@@ -23118,6 +23118,26 @@ doua oară), în felia pornită de owner cu „Pornește Mașina mea în cont”
 **Completed:** 20.12, 15:13; browserul 7 / 7 pe Mașina mea, emulatoarele 5 / 5 (Mașina mea și setările în cont); otrăvurile 1 / 1
 și, pe emulatoare, 1 / 1, cu controlul verde; serverul nu se schimbă; porțile în CI.
 
+## 2026-12-20 — Felia 3.Cg-12: greutatea dată vecinelor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „continua cu felia urmatoare din nota liniei” (owner-ul, 20.12, în sesiunea liniei atelierului). Din lista
+deschisă după 3.Cg-10 (frecarea, greutatea dată vecinelor, vecina deja atinsă, atingerea din ultimul grad), linia a ales
+greutatea dată vecinelor: singura care mai poate face verificarea să tacă despre o piesă care cade.
+**Started:** 20.12, 17:31.
+
+- **ADR 0414** (propus, cu recomandarea aplicată): o bucată care stă doar fiindcă s-a sprijinit de o vecină îi dă o parte din
+  greutatea ei, ca o pârghie (ADR 0348), între restul locului ei și locul atins pe fiecare vecină; vecina e judecată din nou,
+  cu partea primită și cu sarcinile ei de deasupra. Partea nu merge mai departe; suportul bucății primește tot cât până acum.
+- **Motorul:** `seAsaza` umple un `Sprijin`; `daVecinelor`, `laterale`, `judecaCu`; câmpul nou `sprijinita` în răspunsul lui
+  `verificaModel`; `centruLoc`, folosit acum și de împărțirea din ADR 0348. **Atelierul:** `data-sprijinita`, cele patru texte
+  noi și propoziția din textul de ajutor, în ambele limbi.
+- Probele întâi (unitare, șase văzute căzând pe motorul de dinainte, cu valorile pe hârtie; al șaptelea caz după otrăvuri; în
+  browser, +1). Otrăvurile `3.Cg-12.py`: 19 / 20, plus martorul; M07 practic echivalentă; ancorele mutate din listele lui
+  3.Cg-5, 3.Cg-7 și 3.Cg-9, rulate din nou, toate prinse. Pe scene la întâmplare cu vecinele stâlpi cu consolă, verdicte
+  schimbate doar spre „se răstoarnă” și „ar cădea”; construcțiile gata, aceleași. Easy 3Draw 18.84.0; aplicația, neschimbată.
+
+**Completed:** 20.12, 18:40; porțile în CI.
+
 ## 2026-12-20 — Linia exportului: 10.4↑g-2, setările și ochiul cotelor cu mai multe file deschise (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „Pornește repararea cotelor cu mai multe file” (owner-ul, în sesiunea liniei exportului; felia lăsată la owner de
@@ -23238,6 +23258,23 @@ raportat cu porțile verzi.” (28.2↑-20 a luat proba clipboardului, deci feli
 Clasicul iese din ofertă până răspunde owner-ul; lista zoomului lasă de ales treapta de lângă zoomul de acum; proba stării
 verifică cursorul și cazul cel mai lat la 1024 px; nota liniei, -14 și -15. Probele, roșii pe -4. Otrăvurile 28.2-21.
 
+
+## 2026-12-20 — Felia 3.Cg-13: reparațiile recenziei lui 3.Cg-12 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (20.12, ~20:17): recenzia lui 3.Cg-12 (50658794177) a găsit „suportul primește aceeași
+greutate de două ori”; „Repară-l ca 3.Cg-13 (Easy 3Draw 18.85.0), cu proba întâi”, cu martorul din browser care să schimbe un
+singur lucru și cu bucata sprijinită care rămânea „stă” lângă o vecină care nu ține („Recomand repararea, dacă e mică”).
+**Started:** 20.12, 20:17.
+
+- **Motorul:** bucata de pe piese nu mai dă nimic lateral suporturilor ei (le dă deja toată greutatea); o bucată care stătea doar
+  sprijinită de o vecină care nu ține partea primită cade și ea, cu `vecinaCade`. **Atelierul:** `data-vecina`, patru texte noi și
+  propoziția din textul de ajutor, în ambele limbi. ADR 0414, deciziile 4 și 8.
+- Probele întâi, roșii pe motorul de dinainte (suportul în L, pe masă și pe un bloc); martorul din browser schimbă doar consola.
+  Otrăvurile `3.Cg-13.py`: 16 / 16, plus martorul; ancorele mutate din listele lui 3.Cg-12 și 3.Cg-5, toate prinse. Pe scene la
+  întâmplare cu suportul în L, doar schimbările celor două reparații. Easy 3Draw 18.85.0; aplicația, neschimbată.
+
+**Completed:** 20.12, 21:20; porțile în CI.
+
 ## 2026-12-20 — Linia exportului: 10.4↑g-2, setările și ochiul cotelor cu mai multe file deschise (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** „Pornește repararea cotelor cu mai multe file” (owner-ul, în sesiunea liniei exportului; felia lăsată la owner de
@@ -23255,4 +23292,39 @@ ADR 0295, după 28.9↑e-2).
 mea), unitarele înrudite 74 / 74; pornirea neschimbată (116,9 kB), totalul 1 221,3 / 1 400; serverul nu se schimbă; porțile
 în CI.
 
+## 2026-12-20 — Felia 3.Cg-14: nici suportul suportului nu primește greutatea de două ori (Model: Claude Opus 5.5, cloud)
 
+**Prompt:** mesajul sesiunii principale (20.12, ~23:27): recenzia lui 3.Cg-12 cu reparațiile (50681757003) a găsit „încă un lucru
+important: aceeași dublare, un nivel mai jos”; „Repară-l ca 3.Cg-14 (Easy 3Draw 18.86.0), cu proba întâi”, cu o probă pe
+proprietate pe scene din sămânță: „nicio piesă nu e judecată cu mai mult decât greutatea pieselor care chiar apasă pe ea”.
+**Started:** 20.12, 23:27.
+
+- **Motorul:** o bucată aplecată nu mai dă o parte laterală niciunei piese de sub ea (`dedesubt`: suporturile, din aproape în
+  aproape); `verificaModel` are un al șaselea argument, opțional, `jurnal`, cu judecățile cu sarcini, doar pentru probe.
+  ADR 0414, decizia 4.
+- Probele întâi, roșii pe motorul de dinainte: scena B pe cărămidă pe piesa în L, pe masă și pe un bloc; proba pe proprietate
+  pe 400 de scene din sămânță (132 o încălcau). Otrăvurile `3.Cg-14.py`: 7 / 7, plus martorul; ancorele mutate din 3.Cg-12 și
+  3.Cg-13, prinse (M07 din 3.Cg-12, practic echivalentă, ca înainte). Pe 4 000 de scene, doar schimbările reparației. Easy 3Draw
+  18.86.0; aplicația, neschimbată.
+
+**Completed:** 20.12, 23:58; porțile în CI.
+
+## 2026-12-21 — Felia 3.Cg-15: partea laterală e w·V·(1 − f), cu f din lanțul pârghiilor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, ~01:04): recenzia lotului 3.Cg-12…3.Cg-14 (50691777674) a găsit „un lucru
+important, dar de data asta pe dos: greutatea lipsă, nu cea dublată. E a patra rundă pe aceeași regulă, deci nu mai cer o
+cârpeală, ci regula generală”: „f_P = fracțiunea din greutatea lui B care ajunge chiar în P pe lanțul de suporturi […].
+Partea laterală pe care P o primește de la B devine w·V·(1 − f_P)”, cu proba pe proprietate „în ambele sensuri”.
+**Started:** 21.12, 01:04.
+
+- **Motorul:** părțile laterale se propun la judecata fiecărei bucăți și se socotesc după toate judecățile, cu f din
+  împărțirile ținute minte ale fiecărui grup (produsul pe drum, adunat pe drumuri); un grup care cade nu dă nimic mai departe.
+  `dedesubt` a plecat; jurnalul primește copii. ADR 0414, decizia 4 (regula generală) și „Implementarea (3.Cg-15)”.
+- Probele întâi, roșii pe motorul de dinainte: scena recenziei (cărămida pe punte și pe un bloc din spate), martorul
+  factorului, scena pe un singur nivel (3D); proba pe proprietate rescrisă în ambele sensuri (pârghia probei din cutii,
+  partea ≤ V·(1 − f), geamănul cu turnul liber; 160 de scene cădeau la geamăn). Otrăvurile `3.Cg-15.py`: 10 / 10, plus
+  martorul; ancorele care țineau de `fara` și `dedesubt`, mutate și rulate din nou, prinse (M07 din 3.Cg-12, practic
+  echivalentă, ca înainte). Pe 4 000 de scene: 110 schimbate din f parțial, plus cele cu o piesă din lanț deja căzută. Easy
+  3Draw 18.87.0; aplicația, neschimbată.
+
+**Completed:** 21.12, 02:10; porțile în CI.

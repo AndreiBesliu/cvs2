@@ -18,6 +18,30 @@
       ],
       "noutati": [
         {
+          "versiune": "18.87.0",
+          "data": "2026-12-21",
+          "ro": "În „Modelul”, piesa de sub o bucată sprijinită de ea, care îi poartă doar o parte din greutate (de pildă printr-o cărămidă care stă și pe un bloc), primește și restul părții, ca orice vecină.",
+          "en": "In “The model”, a piece under a part leaning on it, carrying only some of its weight (say through a brick that also rests on a block), now takes the rest of the part's share too, like any neighbour."
+        },
+        {
+          "versiune": "18.86.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, nici piesele de sub piesa pe care stă o bucată sprijinită (o cărămidă pe o placă, o placă pe un bloc) nu-i mai primesc greutatea de două ori.",
+          "en": "In “The model”, the pieces under the piece a leaning part stands on (a brick on a plate, a plate on a block) no longer take its weight twice either."
+        },
+        {
+          "versiune": "18.85.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, o piesă sprijinită de o vecină care nu ține partea primită de la ea primește și ea avertismentul că ar cădea; iar piesa pe care stă nu-i mai primește greutatea de două ori.",
+          "en": "In “The model”, a piece leaning on a neighbouring piece that can't hold its share now gets the falling warning too; and the piece it stands on no longer takes its weight twice."
+        },
+        {
+          "versiune": "18.84.0",
+          "data": "2026-12-20",
+          "ro": "În „Modelul”, o piesă care stă sprijinită de o vecină apasă pe ea cu o parte din greutatea ei: un stâlp cu o consolă pe care se reazemă altă piesă poate primi acum avertismentul că se răstoarnă.",
+          "en": "In “The model”, a piece leaning on a neighbouring piece presses on it with part of its weight: a post with a bracket that another piece rests on can now get the warning that it tips over."
+        },
+        {
           "versiune": "18.83.0",
           "data": "2026-12-20",
           "ro": "În „Modelul”, o piesă care se apleacă a doua oară găsește și piesele vecine pe care le atinge înainte de 15°: până acum le scăpa uneori, iar piesa părea că ar cădea.",
@@ -448,8 +472,8 @@
           }
         }
       ],
-      "versiune": "18.83.0",
-      "continut": "f25fcf7606a060fc18482907ce741ed446d0ff17addefbc4bd4709f1504adb18"
+      "versiune": "18.87.0",
+      "continut": "27584f3f4a848a98aba03d76d118004615207e5388a1b6b3b9075bcfee4e1b1e"
     }
   ]
 }
