@@ -48,7 +48,7 @@ o('E07', E, "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) 
 o('E13', E, "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i))) return;",
   "    if (!nealegibile || !selectie.some((i) => nealegibile.has(i)) || selectie.length > 0) return;", 'e2e',
   '28.2↑-30: efectul nu mai scoate nimic când ceva e ales (deci nici dreptunghiul trecut prin rol în stratul ascuns)')
-o('E08', C, ".panou[data-fila='vectori'] > .lista-vectori {", ".panou[data-fila='vectori'] > .lista-vectori-x {", 'e2e',
+o('E08', C, ".panou[data-fila='vectori'] > .lista-vectori,", ".panou[data-fila='vectori'] > .lista-vectori-x,", 'e2e',
   'pe fila Vectori, arborele rămâne la vedere sub straturi')
 o('E09', C, ".panou[data-deschis='false'] > .file-stanga,", ".panou[data-deschis='false'] > .file-stanga-x,", 'e2e',
   'panoul strâns își arată filele')
