@@ -373,16 +373,30 @@ Probele, scrise întâi și roșii pe codul lui -13: scenariul A (focusul pe tit
 paleta, Enter rulează comanda). Bara montată după o cale Pen începută nu se poate provoca pe baza feliei (Clasicul vine
 doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑-4, parcată). Pornirea neschimbată.
 
+## Implementarea (28.2↑-28)
+
+Mărunțișurile recenziei lui 28.2↑-27 (50719680432), doar în probă și în documente:
+
+1. **„—” cu mausul în afara pânzei:** proba citea cursorul o dată, cu reîncercări, și putea trece înaintea randării care ar
+   fi scris un cursor fals. Acum îl citește fără reîncercări după ce pânza a desenat vederea nouă (`vedere()`), apoi din nou
+   după încă un cadru și 300 ms.
+2. **Rotița:** „Implementarea (28.2↑-27)” și fișa spuneau că rotița muta desenul sub maus; rotița e zoom în jurul
+   cursorului, deci punctul de sub el rămâne, iar verificarea de după rotiță trecea și înainte. Textul și comentariul probei
+   spun asta; cazul care deosebește rămâne Mărește.
+
+Otrăvurile 28.2-27, rulate din nou: 4 / 4.
+
 ## Implementarea (28.2↑-27)
 
 Recenzia lui 28.2↑-26 (50701423212) a găsit o lipsă în probă și, după ea, o greșeală veche a aplicației:
 
 1. **Cursorul după o vedere nouă, cu mausul nemișcat.** Cipul se scria doar la mișcarea mausului, la ieșirea de pe pânză și
-   la dublu-clic; rotița, zoomul cerut (Mărește, Micșorează, în jurul mijlocului zonei libere) și potrivirea mutau desenul
-   sub maus, iar bara de jos arăta punctul după vederea veche până la mișcarea următoare. Acum pânza ține ultimul loc al
+   la dublu-clic; zoomul cerut (Mărește, Micșorează, în jurul mijlocului zonei libere) și potrivirea mutau desenul sub maus,
+   iar bara de jos arăta punctul după vederea veche până la mișcarea următoare (rotița e zoom în jurul cursorului, deci
+   punctul de sub maus nu se schimbă). Acum pânza ține ultimul loc al
    mausului pe ea (șters la ieșire) și, la fiecare vedere nouă, spune punctul de sub el în vederea aceea (`Panza.tsx`).
-2. **Proba:** după rotiță și după Mărește (din tastatură, cu mausul la o parte din mijloc, deci punctul de sub el se schimbă),
-   cere punctul socotit din vederea nouă (scara, `tx`, `ty`, cutia pânzei), în toleranța unui pixel; cu mausul în afara
+2. **Proba:** după Mărește (din tastatură, cu mausul la o parte din mijloc, deci punctul de sub el se schimbă; după rotiță
+   verificarea trecea și înainte), cere punctul socotit din vederea nouă (scara, `tx`, `ty`, cutia pânzei), în toleranța unui pixel; cu mausul în afara
    pânzei, un zoom cerut lasă cursorul „—”. Pe codul de dinainte, proba cădea la Mărește.
 
 Otrăvurile 28.2-27, 4 / 4. Pornirea, 117,169 → 117,215 kB (cu ușa și cu Atelierul 124,523 / 125).

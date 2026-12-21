@@ -321,7 +321,11 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
   await page.keyboard.press('Enter');
   await expect.poll(async () => (await vedere(page)).scara).toBeGreaterThan(v.scara);
   v = await vedere(page);
-  await expect(cursor).toHaveText('X —, Y — mm');
+  // `vedere()` întoarce după ce pânza a desenat vederea nouă, deci după efectul care ar scrie cursorul; citit fără reîncercări,
+  // apoi din nou după încă un cadru și 300 ms, „—” trebuie să fi rămas (recenzia lui 28.2↑-27).
+  expect(await cursor.textContent()).toBe('X —, Y — mm');
+  await page.evaluate(() => new Promise<void>((ok) => { requestAnimationFrame(() => { setTimeout(ok, 300); }); }));
+  expect(await cursor.textContent()).toBe('X —, Y — mm');
   // Zoomul urmează rotița, în procente din mărimea reală.
   const c = (await ecran(page, v))(150, 100);
   await page.mouse.move(c.x, c.y);
@@ -340,6 +344,7 @@ test('bara de jos arată cursorul pe foaie, în mm, și zoomul; fără maus pe p
     const k = await citeste();
     return k !== null && Math.abs(k[0] - asteptat[0]) <= tol && Math.abs(k[1] - asteptat[1]) <= tol;
   };
+  // Rotița e zoom în jurul cursorului, deci punctul de sub maus rămâne același: verificarea aceasta trecea și înainte de 28.2↑-27.
   await expect.poll(() => aproape(subMaus(v), 1 / v.scara + 0.01), { message: 'cursorul după rotiță' }).toBe(true);
   // Zoomul cerut (Mărește, din tastatură) e în jurul mijlocului zonei libere: cu mausul nemișcat pe pânză, punctul de sub el
   // se schimbă, iar cursorul trebuie să-l urmeze (28.2↑-27). Mausul, la o parte din mijloc.
