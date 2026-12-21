@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 21.12.2026, dimineața (după unirea 311)
+
+- **`main` = unirea 311** (28.2↑-28, doar probe și documente), peste 308–310, care sunt pe test (`df8b5846`, proba de fum
+  bună). Unirile în „Decizii luate”.
+- **La linii:** aranjamentele, mărunțișul recenziei lui -28 (comentariul din `Panza.tsx:280`), oferit; tăierea, cele cinci
+  mărunțișuri ale lui 10.8↑b, oferite. Atelierul și tăierea așteaptă cuvântul owner-ului pentru felia următoare.
+- **Pornirea** cu ușa și cu Atelierul ~124,6 / 125.
+- **La owner:** nimic nou.
+
 ## Starea pe 21.12.2026, noaptea (după unirea 310)
 
 - **`main` = unirea 310** (10.8↑b), peste 308 (3.Cg-12…-15) și 309 (28.2↑-27). 306–307 pe test (`39725fd6`).

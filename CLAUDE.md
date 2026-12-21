@@ -3214,13 +3214,20 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 21.12.2026, dimineața (unirea 311 din cloud): **proba cursorului, mai strânsă (28.2↑-28), unită în `main`** (linia
+  aranjamentelor, `2aaaa400`; doar probe și documente): proba „—” cu mausul în afara pânzei citește cursorul după ce pânza
+  a desenat vederea nouă și încă o dată după un cadru și 300 ms; ADR 0254 spune că rotița ține punctul de sub cursor, iar
+  cazul care deosebește e Mărește. Arborele unirii e chiar al lui `2aaaa400`, deci a intrat pe porțile liniei (rapidul
+  50720746220, completul 50720744710, verzi; otrăvurile 28.2-27, 4 / 4). Recenzia (50730146481, 0,35 $): un mărunțiș, un
+  comentariu din `Panza.tsx` cu vechea formulare despre rotiță, trimis liniei. Unirile 308–310 sunt pe test din 21.12,
+  noaptea (`df8b5846`), proba de fum bună.
 - 21.12.2026, noaptea (unirile 308–310 din cloud): **greutatea dată vecinelor în Easy 3Draw (3.Cg-12…-15), cursorul care
   urmează vederea (28.2↑-27) și chenarul în secțiunea Copiere (10.8↑b), unite în `main`** (stiva `unire-1221c`, completul
   50716088598, verde). **308** atelierul (`bdc23ad6`, ADR 0414, Easy 3Draw 18.87.0): după patru runde de recenzie pe aceeași
   regulă (greutatea dublată, apoi un nivel mai jos, apoi lipsă la mai multe suporturi), regula generală propusă de sesiunea
   principală, w·V·(1 − f), cu f partea din greutatea bucății care ajunge deja în vecină pe lanțul de suporturi, și proba pe
   proprietate în ambele sensuri (400 de scene); recenzia lotului (50715895015): nimic de raportat. **309** aranjamentele
-  (`47a6bb1c`): cursorul din bara de jos arată punctul de sub maus după rotiță, zoomul cerut și potrivire; recenzia
+  (`47a6bb1c`): cursorul din bara de jos arată punctul de sub maus după zoomul cerut și potrivire (rotița ține deja punctul de sub cursor); recenzia
   50719680432, două mărunțișuri. **310** tăierea (`13353937`): al patrulea fel din „Copiază în rețea”, „Chenar”, cu
   previzualizarea din workerul CAM și „Fă chenarul”; recenzia 50715900265, cinci mărunțișuri; la unire, ciocnirea din
   `actiuniExportCalcul.ts` (importurile) și catalogul controalelor, rezolvate cu ambele părți. Pornirea, cu ușa și cu
