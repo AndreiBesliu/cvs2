@@ -31,6 +31,9 @@ test('o piesă e în stratul primei ei operații, după ordinea straturilor', ()
   // O literă cu exteriorul și golurile ei: exteriorul vine întâi, oricare ar fi ordinea operațiilor.
   assert.equal(stratPiesei({ ...p, operatii: [{ ...o, tip: 'profil', latura: 'interior' }, { ...o, tip: 'profil', latura: 'exterior' }] }), 'exterior');
   assert.equal(stratPiesei({ ...p, operatii: [vcarve, buzunar] }), 'buzunar');
+  // Și cu stratul mai mic primul: alegerea e după ordinea straturilor, nu după locul operației.
+  assert.equal(stratPiesei({ ...p, operatii: [buzunar, vcarve] }), 'buzunar');
+  assert.equal(stratPiesei({ ...p, operatii: [{ ...o, tip: 'profil', latura: 'exterior' }, { ...o, tip: 'profil', latura: 'interior' }] }), 'exterior');
   assert.equal(stratPiesei({ ...p, operatii: [{ ...o, tip: 'finisare' }, { ...o, tip: 'degrosare' }] }), 'degrosare');
 });
 

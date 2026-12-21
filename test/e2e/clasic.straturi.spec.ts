@@ -114,6 +114,24 @@ test('lacătul: stratul se vede, dar clicul și cadrul nu-l mai aleg', async ({ 
   await page.mouse.move(b.x, b.y, { steps: 4 });
   await page.mouse.up();
   await expect(page.getByTestId('selectie')).toContainText('cerc');
+  const gol = pe(180, 120);
+  await page.mouse.click(gol.x, gol.y);
+  await expect(page.getByTestId('selectie')).toContainText('Nimic selectat');
+  // Un cadru pornit din interiorul dreptunghiului blocat pornește ca pe gol (nu-l ia drept clic pe formă) și prinde cercul.
+  const c = pe(30, 25), d = pe(140, 95);
+  await page.mouse.move(c.x, c.y);
+  await page.mouse.down();
+  await page.mouse.move((c.x + d.x) / 2, (c.y + d.y) / 2, { steps: 4 });
+  await page.mouse.move(d.x, d.y, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('selectie')).toContainText('cerc');
+  await expect(page.getByTestId('selectie')).not.toContainText('dreptunghi');
+  await page.mouse.click(gol.x, gol.y);
+  await expect(page.getByTestId('selectie')).toContainText('Nimic selectat');
+  // Clicul dreapta pe latura lui nu-l alege nici el.
+  await page.mouse.click(l.x, l.y, { button: 'right' });
+  await expect(page.getByTestId('selectie')).toContainText('Nimic selectat');
+  await page.keyboard.press('Escape');
   // Deblocat, clicul îl alege din nou.
   await page.locator('[data-strat-lacat="exterior"]').click();
   await page.mouse.click(l.x, l.y);
