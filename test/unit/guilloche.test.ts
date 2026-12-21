@@ -278,11 +278,12 @@ test('decuparea cubicelor cu coarda mică, la întâmplare: aceleași bucăți �
   assert.ok(incercate >= 20, `doar ${incercate} cazuri cu ceva înăuntru`);
 });
 
-test('decuparea unui arc de 350° cu coarda de 1 mm: o fâșie îngustă pe partea lui depărtată se găsește', () => {
+test('decuparea unui arc de 350° cu coarda de 1 mm: o fâșie îngustă pe partea lui depărtată se găsește (nu doar unde cade un eșantion)', () => {
   const arc350: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'A', bulge: Math.tan((350 * Math.PI) / 180 / 4) } }, { p: { x: 1, y: 0 }, s: { tip: 'L' } }] };
-  // Punctul cel mai depărtat de coardă, din eșantionarea oracolului; fâșia de 0,3 mm îl cuprinde.
+  // Un punct de pe partea depărtată, la 52,3 % din arc (nu pe un pas rotund al vreunui eșantionaj), din eșantionarea
+  // oracolului; fâșia verticală de 0,3 mm îl cuprinde (acolo arcul e aproape orizontal).
   const pts = poligon(arc350, 4096);
-  const far = pts.reduce((a, p) => (Math.abs(p.y) > Math.abs(a.y) ? p : a));
+  const far = pts[Math.round(0.523 * (pts.length - 1))]!;
   const r = decupeaza([arc350], [dreptunghiR(far.x - 0.15, far.y - 1, far.x + 0.15, far.y + 1)]);
   assert.equal(r.length, 1);
   for (const p of poligon(r[0]!, 32)) assert.ok(Math.abs(p.x - far.x) <= 0.15 + 1e-6, `${p.x}`);
