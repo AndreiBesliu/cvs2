@@ -4,32 +4,9 @@ import type { Limba } from '../i18n/tipuri.ts';
 import { useLimba } from './useLimba.ts';
 import { zoomProcente } from './zoom.ts';
 
-/**
- * O valoare care se schimbă des (cursorul la fiecare mișcare a mausului, zoomul la fiecare pas al rotiței): doar cipul
- * care o arată se redesenează, nu toată carcasa.
- */
-export type Semnal<T> = {
-  readonly citeste: () => T;
-  readonly scrie: (v: T) => void;
-  readonly asculta: (a: () => void) => () => void;
-};
+import { semnal, type Semnal } from './semnal.ts';
+export { semnal, type Semnal };
 
-export function semnal<T>(initial: T): Semnal<T> {
-  let valoare = initial;
-  const ascultatori = new Set<() => void>();
-  return {
-    citeste: () => valoare,
-    scrie: (v) => {
-      if (Object.is(v, valoare)) return;
-      valoare = v;
-      for (const a of ascultatori) a();
-    },
-    asculta: (a) => {
-      ascultatori.add(a);
-      return () => { ascultatori.delete(a); };
-    },
-  };
-}
 
 /** Un punct al foii, în mm (originea în colțul ei stânga-jos, Y în sus, ca documentul). */
 export type PunctFoaie = { readonly x: number; readonly y: number };

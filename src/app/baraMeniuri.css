@@ -145,3 +145,102 @@
 :root .aplicatie[data-aranjament='clasic'] > [data-loc='stare'] > .zoom-lista {
   margin-inline-start: auto;
 }
+
+/*
+ * Filele docului din stânga (felia 28.2↑-14): sus în panoul listei, lângă butonul care îl strânge (din dreapta). Cu
+ * Vectori aleasă, arborele se ascunde; strâns, panoul nu-și arată filele.
+ */
+.panou > .file-stanga {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin: 0 calc(var(--tinta, 32px) + var(--sp-5)) var(--sp-2) 0;
+  overflow: visible;
+  order: -1;
+  border-bottom: 1px solid var(--l-margine);
+}
+
+.file-stanga > [role='tab'] {
+  flex: 1 1 0;
+  min-height: var(--tinta, 32px);
+  padding: 0 var(--sp-2);
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.file-stanga > [aria-selected='true'] {
+  font-weight: 600;
+  border-bottom-color: var(--a);
+}
+
+.panou[data-deschis='false'] > .file-stanga,
+.panou[data-deschis='false'] > .straturi-ecran,
+.panou[data-fila='vectori'] > .lista-vectori {
+  display: none;
+}
+
+.straturi-ecran h2 {
+  font-size: inherit;
+}
+
+.straturi-ecran table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.straturi-ecran tr + tr {
+  border-top: 1px solid var(--s-peste);
+}
+
+.straturi-ecran th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.straturi-ecran td,
+.straturi-ecran th {
+  padding: 2px;
+}
+
+.straturi-ecran .nr-strat {
+  color: var(--t-slab);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.pastila-strat {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.straturi-ecran td > button {
+  display: grid;
+  place-items: center;
+  width: var(--tinta, 32px);
+  height: var(--tinta, 32px);
+  color: var(--t-slab);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.straturi-ecran [data-strat-ochi][aria-pressed='true'],
+.straturi-ecran [data-strat-lacat][aria-pressed='true'] {
+  color: var(--t);
+}
+
+.straturi-ecran [data-ascuns='true'] th {
+  color: var(--t-slab);
+}
+
+.straturi-gol,
+.straturi-nota {
+  color: var(--t-slab);
+}

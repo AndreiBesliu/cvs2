@@ -20,8 +20,8 @@ import { elementeFoaie } from '../../src/model/lume.ts';
 import { SchemaDocument } from '../../src/model/schemaDocument.ts';
 import { taie, type CerereTaiere, type Cutit, type RezultatTaiere } from '../../src/model/taiere.ts';
 import { creeazaRegistru, ruleaza } from '../../src/ui/actiuni.ts';
-import { ACTIUNI_DOCUMENT, comenziStergere, type ContextDocument, type TaiereCalculata } from '../../src/ui/actiuniDocument.ts';
-import '../../src/ui/actiuniDocumentCalcul.ts';
+import { ACTIUNI_DOCUMENT, type ContextDocument, type TaiereCalculata } from '../../src/ui/actiuniDocument.ts';
+import { comenziStergere } from '../../src/ui/actiuniDocumentCalcul.ts';
 import { docDin, ID } from './ajutor-document.ts';
 
 const stoc = { latime: 1000, inaltime: 1000, grosime: 18 };

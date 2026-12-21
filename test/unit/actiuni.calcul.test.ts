@@ -81,6 +81,16 @@ test('degruparea (ADR 0103) n-are date de fereastră: fără calcul, spune că e
   }
 });
 
+test('ștergerea (felia 28.2↑-14, loc în pornire), la fel: fără selecție o cere, doar citind refuză, altfel spune că editarea se încarcă', () => {
+  assert.deepEqual(stare(R, 'document.sterge-selectia', context([], false)), { ok: false, motiv: 'motiv.nicio-selectie' });
+  assert.deepEqual(stare(R, 'document.sterge-selectia', context(['e1'], true)), { ok: false, motiv: 'motiv.doar-citire' });
+  const ales = context(['e1'], false);
+  const inainte = ales.h();
+  assert.deepEqual(stare(R, 'document.sterge-selectia', ales), { ok: false, motiv: 'motiv.editare-se-incarca' });
+  assert.deepEqual(ruleaza(R, 'document.sterge-selectia', ales), { ok: false, motiv: 'motiv.editare-se-incarca' });
+  assert.equal(ales.h(), inainte, 'documentul nu se schimbă');
+});
+
 test('gruparea (ADR 0130), la fel: fără selecție o cere, cu o formă cere două, cu două spune că editarea se încarcă (nu aruncă)', () => {
   for (const doarCitire of [false, true]) {
     assert.deepEqual(stare(R, 'document.grupeaza', context([], doarCitire)), { ok: false, motiv: 'motiv.nicio-selectie' });

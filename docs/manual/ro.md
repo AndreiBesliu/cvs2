@@ -91,8 +91,8 @@ paletă și în Insule.
 %% capitol: clasic
 
 **Clasicul** e aranjamentul pentru cine vine din programele de birou sau din alte programe CAD: comenzile stau în meniuri,
-iar starea vederii, într-o bară jos. Se alege din fereastra **Aspectul** (meniul **Cont**, rândul **Aspectul…**); docurile
-cu file vin mai târziu. Pe un ecran îngust (telefonul), arată ca Insulele.
+iar starea vederii, într-o bară jos. Se alege din fereastra **Aspectul** (meniul **Cont**, rândul **Aspectul…**). Pe un
+ecran îngust (telefonul), arată ca Insulele.
 
 - **Bara de meniuri**, sub meniul de sus: **Fișier**, **Editare**, **Vectori**, **Trasee**, **Mașina**, **Extensii**,
   **Ajutor**. Fiecare rând e o comandă a aplicației, cu tasta ei alături; un rând care nu se poate folosi acum e stins,
@@ -102,9 +102,14 @@ cu file vin mai târziu. Pe un ecran îngust (telefonul), arată ca Insulele.
   pasul grilei cât e pornită; starea traseului și timpul jobului; cursorul; **Toate foile pe pânză** și **Arată traseul**;
   la capăt, **zoomul ca listă**: zoomul de acum, treptele (de la 10 % la 400 %) și **Toată foaia**.
 - **Rândul de jos** păstrează starea proiectului: foaia activă, selecția, avertismentele, salvarea și jurnalul.
+- **Docul din stânga are file**: **Proiect** e lista de azi (foile, piesele și operațiile lor), iar **Vectori** arată
+  straturile foii active, după felul tăieturii (exterior, interior, buzunar, găurire, V-carve…; o piesă fără operații e
+  „Fără operație”), cu câte piese are fiecare. **Ochiul** ascunde un strat de pe planșă, iar **lacătul** îl lasă la vedere,
+  dar clicul și dreptunghiul de selecție nu-l mai aleg. Amândouă țin doar de ecran: documentul, traseul și G-code-ul rămân
+  aceleași, iar ce se taie hotărăsc rolurile. O formă aleasă care ajunge într-un strat ascuns sau blocat iese din selecție.
+  Săgețile stânga și dreapta trec între file.
 
-Docurile cu file (Proiect, Vectori, Trasee), filele foilor sub planșă, grila proprietăților și linia de comandă vin în
-feliile următoare; până atunci, panourile sunt ca în Insule.
+Fila Trasee, filele foilor sub planșă, grila proprietăților și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza
@@ -1371,7 +1376,8 @@ compuse) ca plasă 3D, pentru o imprimantă 3D, alt program de CAM sau un client
 e **Închisă, cu bază** (implicit: suprafața, pereții până la o bază plană și baza, bună de tipărit) sau **Doar suprafața**.
 Baza stă la **Grosimea bazei** (implicit 2 mm) sub cel mai jos punct dintre planul zero și relief. **Toleranța** (implicit
 0,02 mm) e cât poate sta suprafața, pe verticală, de orice punct al reliefului: plasa se simplifică doar cât fiecare punct
-rămâne în toleranță (pe un relief neted ies puține triunghiuri, pe unul zgomotos multe); 0 păstrează toate punctele. În
+rămâne în toleranță (pe un relief neted ies puține triunghiuri, pe unul zgomotos multe); la 0, suprafața trece prin fiecare
+punct al reliefului (se scot doar punctele care stau pe un plan cu vecinele lor). În
 fișier, în mm: X și Y de la colțul reliefului, la mărimea de pe foaie, Z = 0 la planul zero; vârfurile stau în centrele
 celulelor, deci plasa are cu o jumătate de celulă mai puțin pe fiecare margine. Rotirea și locul de pe foaie nu intră. O
 plasă de peste 10 milioane de triunghiuri (~500 MB de STL) se refuză, cu sfatul de a mări toleranța.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
 import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
@@ -10,6 +10,7 @@ import { zoomProcente } from '../ui/zoom.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { tastaActiunii } from '../ui/scurtaturi.ts';
 import { MENIURI_CLASIC } from '../ui/aranjamentClasic.ts';
+import type { IdStrat } from './straturiRol.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
 
@@ -428,6 +429,99 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
         document.body,
       )}
     </div>,
+    p.tinta,
+  );
+}
+
+/** Un strat al filei Vectori: felul tăieturii și câte instanțe are pe foaia activă. */
+export type StratFila = { readonly id: IdStrat; readonly n: number };
+
+/** Culoarea fiecărui strat, ca pastilă lângă nume (doar în panou: pânza nu-și schimbă culorile). */
+const CULOARE_STRAT: { readonly [S in IdStrat]: string } = {
+  exterior: '#0a7d53', interior: '#1f8a3a', 'pe-linie': '#6b7280', stanga: '#8a5a00', dreapta: '#a0522d', buzunar: '#0f8c7a',
+  gaurire: '#1f5fbf', vcarve: '#6d3fc0', tesire: '#b0306a', textura: '#7a6a00', degrosare: '#4b5563', finisare: '#374151',
+  fara: '#c25e00',
+};
+
+/**
+ * Filele docului din stânga ale Clasicului (ADR 0254 §2, felia 28.2↑-14), puse de modulul editării în panoul listei:
+ * Proiect (arborele de azi) și Vectori (straturile foii active după rol, cu ochiul și lacătul doar pe ecran). Fila aleasă
+ * stă pe panou (`data-fila`), iar CSS-ul ascunde arborele cât e aleasă Vectori. Strâns, panoul nu-și arată filele.
+ */
+export function FileStanga(p: {
+  readonly tinta: HTMLElement;
+  readonly straturi: readonly StratFila[];
+  readonly ascunse: ReadonlySet<IdStrat>;
+  readonly blocate: ReadonlySet<IdStrat>;
+  readonly onAscunde: (id: IdStrat) => void;
+  readonly onBlocheaza: (id: IdStrat) => void;
+}): ReactNode {
+  useLimba();
+  const [fila, setFila] = useState<'proiect' | 'vectori'>('proiect');
+  useEffect(() => {
+    p.tinta.dataset['fila'] = fila;
+    return () => { delete p.tinta.dataset['fila']; };
+  }, [p.tinta, fila]);
+  const file = ['proiect', 'vectori'] as const;
+  const tasta = (e: TastaReact<HTMLButtonElement>): void => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const urm = fila === 'proiect' ? 'vectori' : 'proiect';
+    setFila(urm);
+    e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-fila-stanga="${urm}"]`)?.focus();
+  };
+  return createPortal(
+    <>
+      <div className="file-stanga" role="tablist" aria-label={t('clasic.file')}>
+        {file.map((f) => (
+          <button key={f} type="button" role="tab" id={`fila-stanga-${f}`} data-fila-stanga={f} aria-selected={fila === f}
+            aria-controls={f === 'vectori' ? 'panou-vectori' : undefined} tabIndex={fila === f ? 0 : -1}
+            onClick={() => { setFila(f); }} onKeyDown={tasta}>
+            {t(`clasic.fila.${f}`)}
+          </button>
+        ))}
+      </div>
+      {fila === 'vectori' ? (
+        <section className="straturi-ecran" id="panou-vectori" role="tabpanel" aria-labelledby="fila-stanga-vectori" data-testid="straturi-ecran">
+          <h2>{t('clasic.straturi.titlu')}</h2>
+          {p.straturi.length === 0 ? <p className="straturi-gol">{t('clasic.straturi.gol')}</p> : (
+            <table>
+              <tbody>
+                {p.straturi.map((s) => {
+                  const nume = t(`clasic.strat.${s.id}`);
+                  return (
+                    <tr key={s.id} data-strat={s.id} data-ascuns={p.ascunse.has(s.id)} data-blocat={p.blocate.has(s.id)}>
+                      <td><span className="pastila-strat" style={{ background: CULOARE_STRAT[s.id] }} /></td>
+                      <th scope="row">{nume}</th>
+                      <td className="nr-strat">{t('clasic.strat.n', { n: s.n })}</td>
+                      <td>
+                        <button type="button" data-strat-ochi={s.id} aria-pressed={!p.ascunse.has(s.id)} aria-label={t('clasic.strat.arata', { nume })}
+                          title={t('clasic.strat.arata', { nume })} onClick={() => { p.onAscunde(s.id); }}>
+                          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                            <path d="M2.5 10s3-5.5 7.5-5.5S17.5 10 17.5 10 14.5 15.5 10 15.5 2.5 10 2.5 10z" /><circle cx="10" cy="10" r="2.2" />
+                            {p.ascunse.has(s.id) ? <path d="M3 17L17 3" /> : null}
+                          </svg>
+                        </button>
+                      </td>
+                      <td>
+                        <button type="button" data-strat-lacat={s.id} aria-pressed={p.blocate.has(s.id)} aria-label={t('clasic.strat.blocheaza', { nume })}
+                          title={t('clasic.strat.blocheaza', { nume })} onClick={() => { p.onBlocheaza(s.id); }}>
+                          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                            <rect x="4.5" y="9" width="11" height="8" rx="1.5" />
+                            <path d={p.blocate.has(s.id) ? 'M7 9V6.5a3 3 0 016 0V9' : 'M7 9V6.5a3 3 0 015.8-1'} />
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+          <p className="straturi-nota">{t('clasic.straturi.nota')}</p>
+        </section>
+      ) : null}
+    </>,
     p.tinta,
   );
 }

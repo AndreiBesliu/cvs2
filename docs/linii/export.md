@@ -226,6 +226,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   fiindcă scăparea s-a găsit la Mașina mea): setările cotelor și ochiul cotelor urmează celelalte file ale browserului.
 - **20.12: 10.4↑g-3 gata** (mărunțișul recenziei lui 10.4↑g-2): regulile de margine ale celor două depozite, dovedite de probe.
 - **21.12: 24.1↑a și 24.1↑b gata** (la „ok, continua cu recomandarile liniilor” al owner-ului, felia aleasă de linie din prag: rândul 70, v1, „de făcut”; ADR 0296, propus, cu alegerile cu recomandarea aplicată): relieful ca STL sau OBJ, din panoul reliefului; plasa în toleranță, pe dale lipite fără găuri, închisă cu bază sau doar suprafața. Pornirea +0, totalul +3,5 kB. La owner: cele cinci întrebări din ADR 0296 (recomandat 1a–5a).
+- **21.12: 24.1↑c gata** (mărunțișurile recenziei 50885759891): textele despre marginile comune ale dalelor și toleranța 0, locul scriitorilor în ADR, proba din browser care cere perimetrul plasei deschise. Codul, neschimbat.
 
 ## Ce s-a găsit (23.11)
 

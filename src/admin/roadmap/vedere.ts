@@ -35,8 +35,11 @@ export function aduseGata(e: Etapa): number {
  */
 export function semnAduse(n: number): string {
   if (n <= 0) return '';
-  return n < 100 ? `↑${n}` : String(n);
+  return n < PRAG_ADUSE ? `↑${n}` : String(n);
 }
+
+/** De la câte felii aduse semnul pierde săgeata (`semnAduse`); legenda îl spune din aceeași constantă. */
+export const PRAG_ADUSE = 100;
 
 /** Pură: `16.10 21:35 → 22:20` (aceeași zi o singură dată); neterminată: `02.01 12:00 →`. */
 export function interval(started: string | null, completed: string | null): string {

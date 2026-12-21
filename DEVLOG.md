@@ -23183,6 +23183,28 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-21 — Felia 28.2↑-30 (cerută ca -14b): reparațiile recenziei lui 28.2↑-14 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 21.12: „recenzia lui 28.2↑-14 (50891359178, 1,04 $) a găsit un lucru important, deci 28.2↑-14
+nu intră încă; repară-l într-un 28.2↑-14b, înaintea lui -29”.
+
+**Started:** 21.12, 21:35.
+
+**Completed:** 21.12. Forma aleasă devenită nealegibilă (și prin rol) iese din selecție; straturile ascunse nu mai dau ținte de
+lipire; comentariile la locul lor.
+
+## 2026-12-21 — Felia 28.2↑-14: docul din stânga al Clasicului, cu filele Proiect și Vectori (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 21.12: „owner-ul (21.12, dimineața): „ok, continua cu recomandarile liniilor”. Pentru linia ta:
+continuă Clasicul cu felia următoare din ADR 0254 […] docurile cu file, apoi -5 […] În prima felie intră și comentariul din
+`Panza.tsx:280` (mărunțișul recenziei lui -28).”
+
+**Started:** 21.12, 18:40.
+
+**Completed:** 21.12. Filele Proiect și Vectori în panoul listei; straturile după felul tăieturii, cu ochiul și lacătul doar pe
+ecran (pânza, clicul și cadrul le sar). Ștergerea selecției trece în calculul la cerere, ca pornirea să scadă (117,237 →
+117,031 kB). Proba din browser, roșie înainte (5 din 6); otrăvurile 28.2-14. Fila Trasee rămâne pentru 28.2↑-29.
+
 ## 2026-12-21 — Felia 28.2↑-28: proba cursorului, mai strânsă (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui 28.2↑-27 (50719680432): „proba „—” cu mausul afară citește o dată, poate înaintea
@@ -23391,6 +23413,31 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
   altă piesă; reparate în cod și în probe. Easy 3Draw 18.88.0; aplicația, neschimbată.
 
 **Completed:** 21.12, 21:47; porțile în CI.
+
+## 2026-12-21 — Felia 24.1↑c: mărunțișurile recenziei reliefului ca STL / OBJ (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, 20:08 UTC): „24.1↑a–b e în `main` (unirea 312 […]). Recenzia (50885759891,
+0,85 $): nimic important, trei mărunțișuri de text, pentru un 24.1↑c mic, când vrei.”
+**Started:** 21.12, 20:10.
+
+- Textele (comentariul plasei, ADR 0296, numele probei): pe marginile comune ale dalelor rămân punctele cerute de una dintre
+  dale, nu toate; scriitorii stau în `src/relief/fisierPlasa.ts`; la toleranța 0, suprafața trece prin fiecare punct al grilei.
+- Proba din browser: muchiile libere ale plasei deschise sunt exact perimetrul grilei de centre. Otrava U03 (o gaură
+  înăuntru), prinsă; proba veche o lăsa să treacă.
+
+**Completed:** 21.12, 20:14; porțile în CI.
+
+## 2026-12-21 — 3.Bk-2: legenda cronologiei spune pragul semnului feliilor aduse (Model: Claude Opus 5.5)
+
+**Prompt:** „continua, vreau sa pornesti aun audit care sa descopere buguri sau lucruri care se pot imbunatati, si care nu
+sunt deja in roadmap sau in plan” (felia, din mărunțișurile recenziei lui 3.Bk, 50892636584, făcută cât rulează porțile).
+**Started:** 21.12, 22:00.
+
+- `PRAG_ADUSE` (`src/admin/roadmap/vedere.ts`), comun cu `semnAduse`; legenda îl primește ca {prag}, în ambele limbi.
+- ADR 0260 §8 spune semnul fără săgeată; registrul otrăvurilor are coloana rezultatului la 3.Bk.
+- Proba întâi (roșie fără constantă); otrăvurile `3.Bk-2` 3 / 3 și `3.Bk` din nou 3 / 3 (ancorele mutate), plus martorii.
+
+**Completed:** 21.12, 22:30; porțile în CI.
 
 ## 2026-12-22 — Felia 3.Cg-17: cu cine cade o piesă sprijinită de o vecină doar judecată singură (Model: Claude Opus 5.5, cloud)
 

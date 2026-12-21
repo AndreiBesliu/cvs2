@@ -93,7 +93,7 @@ in the palette in Islands too.
 
 **Classic** is the layout for people who come from desktop programs or other CAD programs: the commands sit in menus, and
 the state of the view in a bar at the bottom. It is chosen from the **Appearance** window (the **Account** menu, the
-**Appearance…** row); the tabbed docks come later. On a narrow screen (a phone), it looks like Islands.
+**Appearance…** row). On a narrow screen (a phone), it looks like Islands.
 
 - **The menu bar**, under the top menu: **File**, **Edit**, **Vectors**, **Toolpaths**, **Machine**, **Extensions**,
   **Help**. Each row is a command of the app, with its key next to it; a row that can't be used right now is dimmed, and
@@ -104,9 +104,14 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   **Show toolpath**; at the end, **zoom as a list**: the current zoom, the steps (from 10 % to 400 %) and **Whole
   sheet**.
 - **The bottom row** keeps the state of the project: the active sheet, the selection, the warnings, saving and the log.
+- **The left dock has tabs**: **Project** is the usual list (the sheets, the pieces and their operations), and **Vectors**
+  shows the layers of the active sheet, by kind of cut (outside, inside, pocket, drilling, V-carve…; a piece without
+  operations is "No operation"), with how many pieces each has. **The eye** hides a layer from the canvas, and **the lock**
+  keeps it in view, but the click and the selection rectangle no longer pick it. Both are on screen only: the document, the
+  toolpath and the G-code stay the same, and the roles decide what gets cut. A selected shape that ends up on a hidden or
+  locked layer leaves the selection. The left and right arrows move between the tabs.
 
-The tabbed docks (Project, Vectors, Toolpaths), the sheet tabs under the canvas, the property grid and the command line
-come in the next slices; until then, the panels are as in Islands.
+The Toolpaths tab, the sheet tabs under the canvas, the property grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
@@ -1406,7 +1411,7 @@ is **Closed, with a base** (the default: the surface, the walls down to a flat b
 only**. The base sits at the **Base thickness** (2 mm by default) below the lowest point of the zero plane and the relief. The
 **Tolerance** (0.02 mm by default) is how far the surface may sit, vertically, from any point of the relief: the mesh is
 simplified only as long as every point stays within the tolerance (a smooth relief gives few triangles, a noisy one many); 0
-keeps every point. In the file, in mm: X and Y from the corner of the relief, at its size on the sheet, Z = 0 at the zero plane;
+makes the surface pass through every point of the relief (only points lying on a plane with their neighbours are dropped). In the file, in mm: X and Y from the corner of the relief, at its size on the sheet, Z = 0 at the zero plane;
 the vertices sit at the cell centres, so the mesh is half a cell smaller on every edge. The rotation and the place on the sheet
 are left out. A mesh of over 10 million triangles (~500 MB of STL) is refused, with the advice to raise the tolerance.
 

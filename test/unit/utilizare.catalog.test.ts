@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalogDinSursa, FISIER_CATALOG, textCatalog } from '../../scripts/catalog-controale.ts';
+import { catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog } from '../../scripts/catalog-controale.ts';
+import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
 import { DIN_COD, numeControl, numeDin } from '../../src/app/numeControl.ts';
 
 /**
@@ -48,4 +49,46 @@ test('numele unui control: primul atribut cu un nume din catalog; din registru �
   assert.equal(numeDin('actiune', 'Document.Roteste'), 'actiune.document.roteste');
   assert.equal(numeDin('testid', 'a'.repeat(41)), null);
   assert.equal(numeDin('actiune', 'a.b.c.d'), null);
+});
+
+// Felia 10.9↑d: un atribut de nume scris ca expresie nu intră în catalog; scriptul îl refuză dacă nu e în excepții, cu motivul.
+test('orice atribut de nume scris ca expresie e în excepții, cu motivul, și orice excepție e încă în sursă', () => {
+  const gasite = expresiiDinSursa();
+  assert.ok(gasite.length > 100, `a găsit ${gasite.length} expresii: scanarea merge`);
+  assert.deepEqual(refuzuriExpresii(judecaExpresii(gasite)), []);
+  for (const [f, a, e, m] of EXCEPTII) assert.ok(m in MOTIVE, `${f} ${a}={${e}}: motivul ${m}`);
+  const chei = EXCEPTII.map(([f, a, e]) => `${f}\t${a}\t${e}`);
+  assert.equal(new Set(chei).size, chei.length, 'fiecare excepție o singură dată');
+});
+
+test('expresiile: pe controale, peste șabloane și acolade, cu rândul; refuzate fără excepție, iertate cu ea', () => {
+  const text = 'x\n<button type="button"\n  data-camp={`csv-${a ? `p-}${b}` : \'q}\'}`} data-testid="fix">\n'
+    + '<input id={idul} />\n<div data-camp={nu} />\n<label data-actiune={act} data-unealta={u} />\n'
+    + '<Camp data-text={ { a: 1 }.a } />\n';
+  const g = expresiiDin(text, 'f.tsx');
+  assert.deepEqual(g.map((x) => [x.linie, x.atribut, x.expresie]), [
+    [3, 'data-camp', "`csv-${a ? `p-}${b}` : 'q}'}`"],
+    [4, 'id', 'idul'],
+    [7, 'data-text', '{ a: 1 }.a'],
+  ]);
+  const toate = judecaExpresii(g, []);
+  assert.equal(toate.neiertate.length, 3);
+  assert.match(refuzuriExpresii(toate)[0] ?? '', /^f\.tsx:3: data-camp=/);
+  const j = judecaExpresii(g, [['f.tsx', 'id', '  idul ', 'cod'], ['f.tsx', 'data-text', '{ a: 1 }.a', 'cod'], ['f.tsx', 'data-camp', 'altceva', 'cod']]);
+  assert.deepEqual(j.neiertate.map((x) => x.linie), [3]);
+  assert.deepEqual(j.ramase, ['f.tsx data-camp={altceva}']);
+  assert.match(refuzuriExpresii(j)[1] ?? '', /nu mai e în sursă/);
+});
+
+test('scriptul iese cu eroare la o expresie fără excepție, înaintea catalogului', () => {
+  const eroare = console.error;
+  const spuse: string[] = [];
+  console.error = (...a: unknown[]) => { spuse.push(a.join(' ')); };
+  try {
+    assert.equal(principal([], [...expresiiDinSursa(), { fisier: 'src/app/X.tsx', linie: 7, atribut: 'data-camp', expresie: 'nou' }]), 1);
+  } finally {
+    console.error = eroare;
+  }
+  assert.match(spuse[0] ?? '', /^src\/app\/X\.tsx:7: data-camp=\{nou\}/);
+  assert.equal(principal([]), 0, 'sursa de azi trece');
 });

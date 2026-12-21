@@ -147,8 +147,7 @@ test('din sămânță: 100 de încercări de spirografe la întâmplare (hipo ș
   for (let i = 0; i < 100; i++) {
     const fel = aleator() < 0.5 ? 'hipo' : 'epi';
     const R = 20 + Math.round(aleator() * 60);
-    const nTure = 1 + Math.floor(aleator() * 8);
-    // R și r la întâmplare, rotunjite la 0,001 mm; numărul de ture iese cât iese (sub plafon, altfel refuzul `ture` e numărat).
+    // R și r întregi, la întâmplare; numărul de ture iese cât iese, iar cazurile cu peste 8 ture (sau r ≥ R la hipo) se sar.
     const r = fel === 'hipo' ? Math.max(1, Math.round((R * (1 + Math.floor(aleator() * 3))) / 5)) : 5 + Math.round(aleator() * 40);
     if (fel === 'hipo' && r >= R) continue;
     if (ture(R, r) > 8) continue;
@@ -287,4 +286,14 @@ test('decuparea unui arc de 350° cu coarda de 1 mm: o fâșie îngustă pe part
   const r = decupeaza([arc350], [dreptunghiR(far.x - 0.15, far.y - 1, far.x + 0.15, far.y + 1)]);
   assert.equal(r.length, 1);
   for (const p of poligon(r[0]!, 32)) assert.ok(Math.abs(p.x - far.x) <= 0.15 + 1e-6, `${p.x}`);
+});
+
+test('decuparea unei cubice aproape drepte, cu viteza neuniformă în t: o fâșie de 0,05 mm la mijloc se găsește (recenzia lui 10.9↑c-2)', () => {
+  // a = c1 = (0, 0), c2 = b = (10, 0): x(t) = 10·(3t² − 2t³), viteza 15 la t = 0,5 (de 1,5 ori media). Fâșia x ∈ [5,01; 5,06]
+  // cade între două puncte ale unui eșantionaj făcut din lungimea poligonului de control (200 de puncte, pasul 0,075 la mijloc).
+  const c: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: 0, y: 0 }, c2: { x: 10, y: 0 } } }, { p: { x: 10, y: 0 }, s: { tip: 'L' } }] };
+  const r = decupeaza([c], [dreptunghiR(5.01, -1, 5.06, 1)]);
+  assert.equal(r.length, 1);
+  aproape(r[0]!.varfuri[0]!.p.x, 5.01, 1e-9, 'începutul');
+  aproape(r[0]!.varfuri.at(-1)!.p.x, 5.06, 1e-9, 'capătul');
 });

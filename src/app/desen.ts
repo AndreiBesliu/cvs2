@@ -55,16 +55,17 @@ export function directiaDeStart(c: Contur): { readonly ux: number; readonly uy: 
  * Formele primei foi: fiecare element în lume, cu id-ul lui în lume (`<instanță>/<element>`). O cale deschisă tăiată pe
  * o parte (stânga / dreapta) primește săgeata de sens: vârful 0 și direcția desenului acolo, în lume, plus partea frezei pe
  * foaie (cu aceeași funcție ca CAM-ul, deci corectă și sub oglindire), pentru liniuță. Pe linie, sensul nu schimbă
- * tăietura, deci săgeata nu apare (decizia owner-ului, 13.10; ADR 0037 §12).
+ * tăietura, deci săgeata nu apare (decizia owner-ului, 13.10; ADR 0037 §12). Instanțele din `ascunse` (straturile ascunse doar
+ * pe ecran, felia 28.2↑-14) lipsesc.
  */
-export function listaDesen(doc: Document, indexFoaie = 0): FormaDesen[] {
+export function listaDesen(doc: Document, indexFoaie = 0, ascunse?: ReadonlySet<string>): FormaDesen[] {
   const parti = new Map<string, 1 | -1>();
   for (const t of taieturiFoaie(doc, indexFoaie)) {
     if ((t.latura === 'stanga' || t.latura === 'dreapta') && !parti.has(t.idLume)) {
       parti.set(t.idLume, parteaLume(t.latura, oglindeste(t.matrice)) === 'stanga' ? 1 : -1);
     }
   }
-  return elementeFoaie(doc, indexFoaie).map((e) => {
+  return elementeFoaie(doc, indexFoaie).filter((e) => !ascunse?.has(e.instanta)).map((e) => {
     // Relieful (ADR 0310) se desenează ca vector doar prin chenarul lui; umbrirea o pune stratul reliefului, dedesubt.
     const c = chenarElement(e);
     const p = c.varfuri[0]?.p;

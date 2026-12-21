@@ -9,7 +9,8 @@ def o(id, fis, vechi, nou, set, ce):
     O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
 
 
-A = 'src/ui/actiuniDocument.ts'
+# Din 28.2↑-14 (loc în pornire), ștergerea și comanda cotelor stau în calculul adus la cerere.
+A = 'src/ui/actiuniDocumentCalcul.ts'
 FILTRU = "const nou = cote.filter((c) => !c.puncte?.some((p) => p.legatura && ids.has(p.legatura.instanta)));"
 
 o('S01', A, FILTRU, "const nou = cote.filter((c) => !c.puncte?.every((p) => p.legatura && ids.has(p.legatura.instanta)));", 'unit',

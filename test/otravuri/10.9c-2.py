@@ -10,7 +10,7 @@ def o(id, fis, vechi, nou, set, ce):
 G = 'src/model/guilloche.ts'
 E = 'src/app/Editare.tsx'
 
-o('K01', G, "  if (g.s.tip === 'C') return d(g.a, g.s.c1) + d(g.s.c1, g.s.c2) + d(g.s.c2, g.b);", "  if (g.s.tip === 'C') return d(g.a, g.b);", 'gu', 'cubica judecată după coardă (bucla pierdută)')
+o('K01', G, "  if (g.s.tip === 'C') return 3 * Math.max(d(g.a, g.s.c1), d(g.s.c1, g.s.c2), d(g.s.c2, g.b));", "  if (g.s.tip === 'C') return d(g.a, g.b);", 'gu', 'cubica judecată după coardă (bucla pierdută)')
 o('K02', G, "  return (c / (2 * Math.sin(th / 2))) * th;", "  return c;", 'gu', 'arcul judecat după coardă')
 o('K03', E, """            <button type="button" className="principal" data-retea="chenar" disabled""", """            <button type="button" className="principal" data-retea={'chenar'} disabled""", 'cat', '„Fă chenarul” cu numele printr-o expresie: iese din catalog')
 o('K04', E, """            <button type="button" className="principal" data-retea="guilloche" disabled""", """            <button type="button" className="principal" data-retea={'guilloche'} disabled""", 'cat', '„Fă guilloche-ul” cu numele printr-o expresie: nu intră în catalog')

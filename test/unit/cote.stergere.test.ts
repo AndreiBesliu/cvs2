@@ -9,6 +9,8 @@ import '../../src/model/jurnalCote.ts';
 import '../../src/model/jurnalFoi.ts';
 import { creeazaRegistru, ruleaza } from '../../src/ui/actiuni.ts';
 import { ACTIUNI_DOCUMENT, type ContextDocument } from '../../src/ui/actiuniDocument.ts';
+// Ștergerea are calculul la cerere (felia 28.2↑-14), ca acțiunile editării.
+import '../../src/ui/actiuniDocumentCalcul.ts';
 
 /**
  * Cotele pleacă odată cu vectorul lor (ADR 0330, cererea owner-ului din 30.11.2026, felia 10.4↑m): „Șterge” (Delete, meniul,

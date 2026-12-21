@@ -225,7 +225,7 @@ export const roAdmin = {
   'admin.rm.leg.placa-taiata': 'placă tăiată',
   'admin.rm.leg.live': 'publicare pe live',
   'admin.rm.leg.reper': 'reper',
-  'admin.rm.leg.aduse': 'felii aduse înainte, gata',
+  'admin.rm.leg.aduse': 'felii aduse înainte, gata (de la {prag}, doar numărul, fără săgeată)',
   'admin.rm.leg.inainte': 'făcut înainte (rânduri de prag)',
   'admin.rm.tinta': 'Ținta',
   'admin.rm.inchide': 'Închide',

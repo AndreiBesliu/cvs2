@@ -23,6 +23,7 @@ import {
 import { TEME, type IdAranjament, type Tema } from '../ui/alegereAranjament.ts';
 import { incarcaAranjament } from '../ui/incarcaAranjament.ts';
 import { CipCursor, CipZoom, semnal, type PunctFoaie, type Semnal } from '../ui/CipuriVedere.tsx';
+import { straturiEcran } from '../ui/straturiEcran.ts';
 import { ACTIUNI_VEDERE, type ContextVedere } from '../ui/actiuniVedere.ts';
 import { ACTIUNI_EXTENSII, type ContextExtensii } from '../ui/actiuniExtensii.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
@@ -925,7 +926,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   }, [doc]);
   // Lista de desen și elementele în lume se refac doar când se schimbă documentul sau foaia activă.
   const lume = useMemo(() => elementeFoaie(doc, indexActiva), [doc, indexActiva]);
-  const forme = useMemo(() => listaDesen(doc, indexActiva), [doc, indexActiva]);
+  // Fără straturile ascunse doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14): pânza nu le desenează.
+  const straturi = useSyncExternalStore(straturiEcran.asculta, straturiEcran.citeste);
+  const forme = useMemo(() => listaDesen(doc, indexActiva, straturi?.ascunse), [doc, indexActiva, straturi]);
   // Avertismentele: tot după fiecare schimbare a documentului; în bara de jos și în listă, niciodată pe pânză. Ale plăcuțelor
   // (textul ieșit din plăcuță, ADR 0210 §4) vin cu judecata lor, adusă la cerere când documentul are plăcuțe.
   const [placuteGata, setPlacuteGata] = useState(false);
