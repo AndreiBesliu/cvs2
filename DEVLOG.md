@@ -23507,3 +23507,18 @@ Cuvântul owner-ului în sesiunea liniei: „continua cu felia urmatoare din not
   ADR 0415, „Completarea (3.Cg-19)”. Motorul, neschimbat: Easy 3Draw rămâne 18.90.0. Nota liniei, cu paragraful de sus la zi.
 
 **Completed:** 22.12, 05:00; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bl: pașii de o singură dată ai rapidului, într-un job al lor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** niciunul nou al owner-ului; incidentul de pe `main` („Un CI roșu pe `main` e incidentul numărul unu”): după
+unirea 321, felia 1 a rapidului oprită la limita de 15 minute de două ori la rând, iar publicarea lui `0715a685` nu pleca.
+**Started:** 22.12, 03:00.
+
+- **Cauza imediată:** un runner lent: suma duratelor probelor feliei 1, 2 130 s față de 1 291 s pe o rulare normală (de 1,65
+  ori, pe aceleași probe vechi); reluarea, 1 399 s. Setul feliei se micșorase (49 de probe noi, 2 s; 71 plecate, 68 s).
+- **De fond:** felia 1 mai făcea dependențele funcțiilor, cele două `tsc`, regulile de import, build-ul determinist și
+  licențele, ~3 minute peste probe; pe 40 de rulări, p90 750 s din 900.
+- **Reparația:** pașii aceia au jobul lor, `verificari`, în `rapid.yml`; feliile rulează doar probe. Nicio probă unitară nu
+  cere dependențele funcțiilor. Publicarea și completul citesc rezultatul întregului workflow.
+
+**Completed:** 22.12, 03:25; porțile în CI.

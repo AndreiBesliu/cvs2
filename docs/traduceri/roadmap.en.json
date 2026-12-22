@@ -1029,6 +1029,10 @@
       "ro": "„Ar cădea”: stabilitatea în verificarea din „Modelul”",
       "en": "\"Would fall\": stability in the check of \"The model\""
     },
+    "1c015663499d12ac": {
+      "ro": "**Pașii de o singură dată ai rapidului, într-un job al lor** (fără mașină; în sesiunea principală, pe `wip/3.Bl-rapid`): după unirea 321, felia 1 a rapidului a fost oprită la limita de 15 minute de două ori la rând (rulările 50949612344 și 50956466079), cu probele trecute, deci publicarea nu pleca. Suma duratelor probelor ei: 2 130 s față de 1 291 s pe o rulare normală, de 1,65 ori pe aceleași probe vechi (un runner lent; reluarea, 1 399 s), iar setul de probe al feliei chiar se micșorase. De fond: felia 1 făcea și dependențele funcțiilor, cele două `tsc`, regulile de import, build-ul determinist și licențele, ~3 minute peste probe; pe 40 de rulări, p90 750 s din 900. Acum pașii aceia au jobul lor (`verificari`, în `rapid.yml`), alături de felii, iar toate feliile rulează doar probe. Nicio probă unitară nu cere dependențele funcțiilor (cele care citesc `functions/src` folosesc doar `node:crypto` și pachetele rădăcinii, și au trecut până acum în alte felii). Publicarea și completul citesc rezultatul întregului workflow, nu numele joburilor. Aplicația, documentul și serverul, neatinse.",
+      "en": "**The rapid level's one-time steps, in a job of their own** (no machine; in the main session, on `wip/3.Bl-rapid`): after merge 321, slice 1 of the rapid level was stopped at the 15-minute limit twice in a row (runs 50949612344 and 50956466079), with its tests passed, so the publish did not go out. The sum of its test durations: 2,130 s against 1,291 s on a normal run, 1.65 times longer on the same old tests (a slow runner; the retry, 1,399 s), while the slice's set of tests had actually shrunk. Underlying cause: slice 1 also did the functions' dependencies, both `tsc` runs, the import rules, the deterministic build and the licences, ~3 minutes on top of its tests; over 40 runs, p90 750 s out of 900. Now those steps have their own job (`verificari`, in `rapid.yml`), next to the slices, and every slice runs only tests. No unit test needs the functions' dependencies (the ones that read `functions/src` use only `node:crypto` and the root packages, and have passed in other slices so far). Publishing and the complete level read the result of the whole workflow, not the job names. The app, the document and the server, untouched."
+    },
     "1c2122dc6058fc5b": {
       "ro": "Biarcele",
       "en": "Biarcs"
@@ -7128,6 +7132,10 @@
     "c8561ee49fd8ef10": {
       "ro": "Cotele au pe pânză mărimea fixă pe ecran",
       "en": "Dimensions keep a fixed size on screen on the canvas"
+    },
+    "c85fc1b03d643aeb": {
+      "ro": "Pașii de o singură dată ai rapidului, într-un job al lor",
+      "en": "The rapid level's one-time steps, in a job of their own"
     },
     "c88bac3856033952": {
       "ro": "Chenarul: reparațiile recenziei lui 10.8↑a-2",
