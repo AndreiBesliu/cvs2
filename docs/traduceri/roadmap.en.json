@@ -2045,6 +2045,10 @@
       "ro": "Clasicul se oferă în Aspectul",
       "en": "Classic is offered in Appearance"
     },
+    "36ce7913867dce49": {
+      "ro": "Catalogul controalelor: regula prudentă după nume, nu după domeniu",
+      "en": "Controls catalogue: the cautious rule by name, not by scope"
+    },
     "374e2966866ee30b": {
       "ro": "Adminul pe telefon",
       "en": "The admin on a phone"
@@ -5340,6 +5344,10 @@
     "939d19db6e9069d7": {
       "ro": "**Planificatorul Trenuleț adaptat pentru cvs2** (fără mașină; ADR 0161; a doua felie a pasului E2 din linia Trenuleț, în worktree-ul `wip/trenulet`; „Da, pornește 3.Tb”). Intrarea extensiei pune `window.cvs2`, iar sursele rămân aceleași pentru claude.ai, copia de pe calculator și extensie. În cvs2, textul circuitelor spune că stau doar în browserul acesta, „Trimite la cvs2” vorbește de fereastra Mașina, iar three.js nu se mai cere de pe cdnjs. Marcajul și șabloanele n-au atribute `style`: clasele țin locul lor, culorile din date se pun prin CSSOM, deci cadrul nu mai are niciun refuz CSP. În exportul CNC, „Pe mașină, prin cvs2”: starea, încărcarea, pornirea și reluarea cu confirmarea lui cvs2, pauza, oprirea. `referinte.js --compara` (622 de ieșiri, 0 diferențe) intră în poarta unitară. Probele: 3 teste unitare noi, 2 e2e noi în Edge, 26 / 26 de otrăvuri prinse.",
       "en": "**The Trenuleț planner adapted for cvs2** (no machine; ADR 0161; the second slice of step E2 of the Trenuleț line, in the `wip/trenulet` worktree; “Da, pornește 3.Tb”). The extension’s entry sets `window.cvs2`, and the sources stay the same for claude.ai, the desktop copy and the extension. In cvs2, the circuits text says they are kept only in this browser, “Send to cvs2” talks about the Machine window, and three.js is no longer requested from cdnjs. The markup and the templates have no `style` attributes: classes take their place, the colours from data are set through CSSOM, so the frame has no CSP refusal any more. In the CNC export, “On the machine, through cvs2”: the state, loading, starting and resuming with cvs2’s confirmation, pause, stop. `referinte.js --compara` (622 outputs, 0 differences) joins the unit gate. Tests: 3 new unit tests, 2 new e2e in Edge, 26 / 26 poisons caught."
+    },
+    "939d3c3325db71d8": {
+      "ro": "**Catalogul controalelor: regula prudentă după nume, nu după domeniu** (fără mașină; ADR 0262, „Felia 10.9↑e-9”; decizia owner-ului din 22.12, „Unește și micșorează”, după recenziile Opus 5.5 și 5.6 ale lui e-7). Un nume se citește doar dacă legarea lui e cea mai strâmtă funcție care îl leagă și cuprinde atributul, fără nicio altă legare și nicio scriere a lui în ea; tipul din șiruri doar pe o funcție numită; `eval` / `arguments` opresc citirea. Fără domenii; nicio excepție nouă, catalogul neschimbat (952). Probele noi pe proprietate în oracol (400 de variante cu tipul pe parametru). Otrăvurile `10.9e9`.",
+      "en": "**Controls catalogue: the cautious rule by name, not by scope** (no machine; ADR 0262, „Slice 10.9↑e-9”; the owner’s decision of 22.12, „Merge and shrink”, after the Opus 5.5 and 5.6 reviews of e-7). A name is read only if its binding is the narrowest function that binds it and contains the attribute, with no other binding and no write of it inside; the string-literal type only on a named function; `eval` / `arguments` stop reading. No scopes; no new exceptions, catalogue unchanged (952). New property-based probes in the oracle (400 variants with the type on a parameter). Poisons `10.9e9`."
     },
     "93fa446be882344e": {
       "ro": "Coliziunea cu mandrina și cu motorul la export",

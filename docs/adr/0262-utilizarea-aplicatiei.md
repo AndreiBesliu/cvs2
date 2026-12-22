@@ -536,3 +536,42 @@ Două recenzii ale lui 10.9↑e-6 (cu alte modele) n-au regăsit gaura reparată
 
 Scenele noi (`var` din blocul static, într-un bloc și direct; `enum` cu `FEL.push`) dau altceva pe cititorul din 10.9↑e-7.
 Otrăvurile sunt în `test/otravuri/10.9e8.py`; lista `10.9e7`, golită, cu nota.
+
+## Felia 10.9↑e-9 (22.12.2026): regula prudentă după nume, nu după domeniu
+
+Recenzia Opus 5.5 a lui 10.9↑e-7 a găsit încă trei găuri latente ale citirii după domeniu: inițializatorii unui `enum`,
+discriminantul unui `switch` (citit în domeniul cazurilor) și valorile implicite ale parametrilor (care vedeau `var`-urile
+din corp). Recenzia Opus 5.6 era curată, cu un mărunțiș: `flatMap`, `findLast`, `reduceRight` și o funcție între paranteze
+nu treceau prin regula funcției refuzate. La întrebarea sesiunii principale, owner-ul a ales „Unește și micșorează”: e-7
+intră în `main`, iar cititorul trece pe o regulă prudentă, după nume. Câteva excepții în plus sunt prețul acceptat; nu mai
+urmează runde de găuri reparate una câte una.
+
+Regula (`scripts/catalog-valori.ts`, antetul):
+
+- **Fiecare identificator din fișier e o citire, o legare sau o scriere.** Legările sunt orice declarare: variabile,
+  parametri, funcții, clase, `import`, `catch`, tipare destructurate (și cu valori implicite). Scrierile sunt atribuirea,
+  `++` / `--`, `delete`, ținta unui `for … of` fără declarație și o proprietate scrisă a numelui (`L[0] = …`).
+- **Un nume din atribut se citește doar dacă legarea lui e cea mai strâmtă funcție care îl leagă și cuprinde atributul, iar
+  în ea nu e nicio altă legare a numelui și nicio scriere.** Nu mai e nevoie de domenii: un `let` din `switch`, un `var`
+  dintr-un bloc static, o valoare implicită, o destructurare, un `catch` sau o funcție dinăuntru cu același nume îl fac
+  necunoscut, iar găurile 2–3 nu mai au unde sta. Legările din afara funcției nu contează (parametrul le ascunde).
+- **Tipul din șiruri al unui parametru se citește doar pe o funcție numită**: o declarație `function`, o metodă, ori o
+  săgeată sau o `function` care inițializează direct o variabilă. O funcție scrisă pe loc ca argument (a unui apel, a unui
+  atribut JSX) are parametrii necunoscuți, oricare ar fi metoda: mărunțișul Opus 5.6 se închide singur.
+- **O listă de modul** se judecă pe tot fișierul, ca înainte: o singură legare, nicio scriere, fiecare altă apariție în
+  lista albă. Doar `.map(` cu săgeata admisă dă lista parametrului întâi.
+- **`eval` sau `arguments` oriunde în fișier opresc orice citire.** Un tipar găsit în afara locurilor în care cititorul știe
+  că leagă sau scrie face fișierul necunoscut (o plasă: arborii swc nu-l dau acolo); `enum` rămâne în `TS_CU_COD`, din e-8.
+
+Se scot domeniile, ridicarea lui `var` și tratarea separată a blocului static (din e-8 rămân ciocnirile de nume, `enum` și
+textele). În sursa de azi, regula nu cere nicio excepție nouă: cele 20 de expresii citite sunt ternare cu ambele ramuri
+șiruri, parametri ai lui `.map(` pe liste scrise sau constante și parametri cu tip din șiruri ai unor funcții din
+variabile, niciunul legat altfel sau scris în funcția lui; catalogul rămâne cu 952 de nume.
+
+Probele: o probă unitară nouă (legările și scrierile de orice fel, legările din afară, atributul în afara funcției, lista
+scrisă printr-o proprietate, `eval`, `arguments`, `enum`) și două aduse la regula nouă (un `var` dintr-un bloc static face
+acum numele necunoscut; o funcție scrisă pe loc nu-și mai dă tipul). Oracolul care execută fragmentele are scenele recenziei
+(`switch`, valoarea implicită, `flatMap`, `reduceRight`, `findLast`, funcția între paranteze) și 400 de variante noi cu tipul
+pe parametru: funcții numite sau scrise pe loc, cu legări și scrieri ale numelui, chemate cu o valoare din tip sau din
+afara lui. Scenele și variantele dau altceva pe cititorul din e-8. Otrăvurile sunt în `test/otravuri/10.9e9.py`; lista
+`10.9e8`, golită, cu nota.
