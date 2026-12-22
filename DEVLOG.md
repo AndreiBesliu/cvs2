@@ -23640,6 +23640,6 @@ principale, pe `wip/3.Bo-inch-serial`, peste 3.Bn.
 - **Portul serial:** erorile trecătoare continuă citirea; o eroare fatală sau capătul fluxului închid portul, apoi sesiunea
   primește motivul; capătul fluxului oprește bucla (fără învârtire în gol).
 - Probele întâi: `sender.inch.test.ts` (10), `sender.serial.test.ts` (6); probele palpării de până acum cu pasul `$$`. ADR 0152,
-  manualul (paragraful palpării, în ambele limbi), lista `3.Bo.py` (25).
+  manualul (paragraful palpării, în ambele limbi), lista `3.Bo.py` (24).
 
 **Completed:** 22.12, 13:10; porțile în CI.

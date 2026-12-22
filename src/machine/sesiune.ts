@@ -399,7 +399,8 @@ export class SesiuneMasina {
       return;
     }
     const { stare, comanda } = pasPalpare(p.stare, e);
-    this.s = { ...this.s, procedura: { fel: 'palpare', stare }, ...(stare.unitati !== null ? { unitatiRaport: stare.unitati } : {}) };
+    // Unitatea citită de palpare ajunge în `unitatiRaport` pe drumul oricărui răspuns (`raspuns`), ca un `$$` al omului.
+    this.s = { ...this.s, procedura: { fel: 'palpare', stare } };
     if (comanda !== null) { this.trimiteProcedurii(comanda); return; }
     this.restaurare = restaurarePalpare(stare);
   }

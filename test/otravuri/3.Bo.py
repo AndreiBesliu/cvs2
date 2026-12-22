@@ -64,9 +64,8 @@ o('U15', SE, "        this.s = { ...this.s, wcsActiv: null, repornire: false, un
 o('U16', SE, "      ...this.s, conexiune: 'deconectat', transport: null, eroare: motiv, wcsActiv: null, familie: null, alarma: null, repornire: false,\n      unitatiRaport: null,",
   "      ...this.s, conexiune: 'deconectat', transport: null, eroare: motiv, wcsActiv: null, familie: null, alarma: null, repornire: false,", 'proceduri',
   'după deconectare, unitatea controlerului de dinainte rămâne')
-o('U17', SE, "    this.s = { ...this.s, procedura: { fel: 'palpare', stare }, ...(stare.unitati !== null ? { unitatiRaport: stare.unitati } : {}) };",
-  "    this.s = { ...this.s, procedura: { fel: 'palpare', stare } };", 'proceduri',
-  'unitatea citită de palpare nu ajunge la panou')
+# U17 (unitatea palpării spusă sesiunii din starea procedurii) a scăpat: era de prisos, fiindcă răspunsul la `$$` al palpării
+# trece oricum prin `raspuns`, care citește unitatea. Linia s-a scos, cu otrava.
 o('U18', SE, "      if (!e.id.startsWith('#') && /^\\$(13|REPORT\\/INCHES)=/.test(linieCurata(e.text))) {",
   "      if (!e.id.startsWith('#') && /^\\$13=/.test(linieCurata(e.text))) {", 'proceduri',
   '$Report/Inches=On trimis de om (FluidNC) nu schimbă unitatea')
