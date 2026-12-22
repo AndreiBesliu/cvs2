@@ -3214,6 +3214,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 22.12.2026, după miezul nopții (unirea 319 din cloud): **căderea care trage după ea piesele care se țin de cea care
+  cade, în Easy 3Draw (3.Cg-16 și 3.Cg-17, ADR 0415; Easy 3Draw 18.89.0), unită în `main`** (linia atelierului,
+  `9a355259`, pe porțile ei: completul 50921911243, verde; arborele unirii e chiar al lui). Recenzia lui 3.Cg-16 (50907026231)
+  găsise un lucru important (vecina de care piesa s-a aplecat se pierdea din „odată cu” când sarcinile o aduceau înapoi pe
+  sprijin), reparat în 3.Cg-17 cu proba întâi; recenzia lor împreună (50932294517, 1,43 $): două mărunțișuri, căderile în
+  lanț care pot costa exponențial pe un turn foarte înalt și câteva cifre din ADR, trimise liniei. Tot atunci, **10.9↑e**
+  (tăierea, partea a doua a catalogului controalelor: valorile citite din sursă) **nu a intrat:** recenzia 50932187506 a
+  găsit un lucru important latent (o variabilă declarată altfel decât prin `.map` putea primi valorile unei liste de mai sus,
+  deci un clic fără nume, nesemnalat); se întoarce ca 10.9↑e-2. **La owner:** feliile auditului; ADR 0415, 0188, 0296.
 - 21.12.2026, noaptea (unirile 315–318 din cloud): **mărunțișurile exportului de relief (24.1↑c), pasul decupării
   guilloche-ului și catalogul controalelor fără expresii (10.9↑c-3, 10.9↑d), straturile Clasicului cu deselectarea
   (28.2↑-14, 28.2↑-30) și legenda semnului feliilor aduse (3.Bk-2), unite în `main`** (`unire-1221h`, completul
