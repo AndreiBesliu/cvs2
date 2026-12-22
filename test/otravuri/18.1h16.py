@@ -28,7 +28,8 @@ o('S04', PR, "      else if (o === 13) cr = true;", "      else if (o === 12) cr
 o('S05', PR, "      else if (o === 77 || o === 109) m = true;", "      else if (o === 77) m = true;", 'sender',
   'un `m6` mic, după WCS, nu mai devine text (bariera și M6 străin pierdute)')
 o('S06', PR, "    if (m || wcs === null) {", "    if (m) {", 'sender', 'liniile de dinaintea WCS-ului fără `M` nu mai sunt citite')
-o('S07', PR, "      if (br.length > 0) bariere.set(i, br);", "", 'sender', 'barierele nu se țin')
+# S07, mutată în 3.Bn-4: din 3.Bn, rândul e într-un bloc (cu oprirea axului la M6).
+o('S07', PR, "        bariere.set(i, br);", "", 'sender', 'barierele nu se țin')
 o('S08', PR, "    if (b - a > LUNGIME_MAXIMA_LINIE) return { ok: false, cod: 'linie-lunga', linie: i };",
   "    if (b - a >= LUNGIME_MAXIMA_LINIE) return { ok: false, cod: 'linie-lunga', linie: i };", 'sender',
   'o linie de exact 70 de octeți refuzată')
