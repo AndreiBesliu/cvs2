@@ -163,10 +163,10 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
-## Starea pe 22.12.2026, seara (după unirile 331–336)
+## Starea pe 22.12.2026, seara (după unirile 331–337)
 
 - **În `main`:** 331 (10.9↑e-7, `92889715a`), 332 (3.Bq, `04538ce3e`), 333 (senderul 3.Bn…3.Bn-3, 3.Bo…3.Bo-6,
-  `0b99e566c`), 334 (10.9↑e-8, e-9, `f80f1d927`), 335 (3.Bo-7, `24b86cb38`), 336 (10.9↑e-10, `83a7342a8`). Completele
+  `0b99e566c`), 334 (10.9↑e-8, e-9, `f80f1d927`), 335 (3.Bo-7, `24b86cb38`), 336 (10.9↑e-10, `83a7342a8`), 337 (10.9↑e-11, `3aea16d36`, doar probe). Completele
   51054178632, 51070705150, 51071494372; 335 și 336 pe rapid (comentarii, documente, probe).
 - **Primul complet al lui 333 a căzut** la proba senderului prin extensie (`extensii.masina.spec.ts:84`): oprirea venea
   în mers, emulatorul dădea `ALARM:3`, iar Pornește aștepta deblocarea. Proba oprește acum din pauză (3.Bo-6). Reparația
@@ -175,7 +175,9 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (3.Bo-5); 3.Bo-5 (Opus 5.6), otrăvurile B01, B26, P09 fără țintă (3.Bo-6); 3.Bo-6 și 3.Bo-7, nimic important.
 - **28.2↑-35…-40 nu sunt în `main`:** recenzia lui -39/-40 (51088697021) a găsit bara selecției sub barele de sus cu o
   formă cât foaia (`Panza.tsx:465`) și două otrăvuri fără țintă (N02, E06). Cerute ca 28.2↑-41.
-- **28.9↑f-2** așteaptă 28.9↑f-3 (CSV-ul cu virgulă, turația `+18.000`, cardul cu `textNumar`).
+- **28.9↑f-2…f-4** așteaptă f-5: la f-3 și f-4, câte o recenzie a găsit un rând rupt care intră deplasat (plonjarea 4250);
+  cerută o probă pe proprietate. **28.2↑-41** a pus bara iar peste mânerul de rotire: cerută 28.2↑-42, cu o regulă
+  (mânerele și zona liberă) și o probă pe toate înălțimile.
 - **La owner:** proba pe mașină, întâi în aer (gărzile senderului, palparea în inch, portul serial, turația din 28.9↑f);
   Easy 3Draw arată codul brut „fara-idle” într-un caz în plus (textul e notat de linia atelierului pentru 18.91.0).
 
