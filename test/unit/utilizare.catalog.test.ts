@@ -452,9 +452,12 @@ test('felia 10.9↑f: fișierele rescrise își au numele în catalog, fără ex
     'src/app/PanouriTaiere.tsx': ['taiere.panouri-latime', 'taiere.panouri-inaltime', 'taiere.panouri-coloane', 'taiere.panouri-randuri'],
     'src/app/Raportari.tsx': ['camp.raport-fel-problema', 'camp.raport-fel-idee', 'camp.raport-fel-intrebare'],
   };
+  // Atributul de nume al fiecărui fișier (felia 10.9↑f-2): Conversia și panourile tăierii nu-și numesc câmpurile cu `data-camp`.
+  const atribut: Record<string, string> = { 'src/app/PanouConversie.tsx': 'data-conversie', 'src/app/PanouriTaiere.tsx': 'data-taiere' };
   for (const [fisier, nume] of Object.entries(asteptate)) {
     for (const n of nume) assert.ok(CATALOG_CONTROALE.has(n), `${fisier}: lipsește ${n}`);
-    // Raportari își păstrează doar excepțiile lui `data-testid` și `aria-labelledby`, nu și ale lui `data-camp`.
-    assert.ok(!EXCEPTII.some((e) => e[0] === fisier && e[1] === 'data-camp'), `${fisier}: a rămas o excepție`);
+    const a = atribut[fisier] ?? 'data-camp';
+    // Raportari își păstrează doar excepțiile lui `data-testid` și `aria-labelledby`, nu și ale atributului de nume.
+    assert.ok(!EXCEPTII.some((e) => e[0] === fisier && e[1] === a), `${fisier}: a rămas o excepție pe ${a}`);
   }
 });

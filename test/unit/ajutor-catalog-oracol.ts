@@ -40,17 +40,20 @@ function inchide(t: string, poz: number): number {
   return -1;
 }
 
-/** Fragmentul cu fiecare `data-camp={E}` înlocuit cu `data-camp={__rec(N, E)}`, și numărul aparițiilor. */
-function instrumentat(fragment: string): { text: string; n: number } {
+/**
+ * Fragmentul cu fiecare `data-camp={E}` (sau alt atribut de nume, felia 10.9↑f-2) înlocuit cu `data-camp={__rec(N, E)}`, și
+ * numărul aparițiilor.
+ */
+function instrumentat(fragment: string, atribut = 'data-camp'): { text: string; n: number } {
   let text = fragment;
   let n = 0;
   for (let de = 0; ;) {
-    const p = text.indexOf('data-camp={', de);
+    const p = text.indexOf(`${atribut}={`, de);
     if (p < 0) break;
-    const a = p + 'data-camp='.length;
+    const a = p + atribut.length + 1;
     const b = inchide(text, a);
     if (b < 0) break;
-    const nou = `data-camp={__rec(${n}, ${text.slice(a + 1, b)})}`;
+    const nou = `${atribut}={__rec(${n}, ${text.slice(a + 1, b)})}`;
     text = text.slice(0, p) + nou + text.slice(b + 1);
     de = p + nou.length;
     n++;
@@ -59,8 +62,8 @@ function instrumentat(fragment: string): { text: string; n: number } {
 }
 
 /** Valorile de la rulare, pe apariție (unite pe încercări), sau null dacă fragmentul nu se poate rula. */
-export function laRulare(fragment: string, incercari = 4): Set<string>[] | null {
-  const { text, n } = instrumentat(fragment);
+export function laRulare(fragment: string, incercari = 4, atribut = 'data-camp'): Set<string>[] | null {
+  const { text, n } = instrumentat(fragment, atribut);
   let cod: string;
   try {
     cod = transformSync(text, {
@@ -93,22 +96,23 @@ export function laRulare(fragment: string, incercari = 4): Set<string>[] | null 
 }
 
 /** Ce spune cititorul pe fiecare apariție `data-camp={…}`, în ordinea din text (null: necunoscut). */
-export function laCititor(fragment: string): (readonly string[] | null)[] {
+export function laCititor(fragment: string, atribut = 'data-camp'): (readonly string[] | null)[] {
   // Perechea fiecărei apariții din text e apariția din arbore aflată exact pe aceeași poziție (felia 10.9↑e-7).
-  const pozitii = [...fragment.matchAll(/data-camp=\{/g)].map((x) => x.index);
-  const v = valoriAtribute(fragment, 'f.tsx', ['data-camp'])?.get('data-camp') ?? [];
+  const pozitii = [...fragment.matchAll(new RegExp(`${atribut}=\\{`, 'g'))].map((x) => x.index);
+  const v = valoriAtribute(fragment, 'f.tsx', [atribut])?.get(atribut) ?? [];
   return pozitii.map((p) => v.find((a) => a.poz === p)?.valori ?? null);
 }
 
 /**
  * Pură: judecata oracolului pe un fragment. `exact`: cititorul trebuie să dea exact mulțimea de la rulare; altfel (valori
  * venite din tipul unui parametru, mai largi decât apelurile din fragment) doar s-o cuprindă. O apariție cu valori citite
- * trebuie să fi rulat. Întoarce greșelile, goale dacă fragmentul trece.
+ * trebuie să fi rulat. `atribut`: atributul de nume urmărit (implicit `data-camp`). Întoarce greșelile, goale dacă
+ * fragmentul trece.
  */
-export function judeca(fragment: string, exact = true): string[] {
-  const citite = laCititor(fragment);
+export function judeca(fragment: string, exact = true, atribut = 'data-camp'): string[] {
+  const citite = laCititor(fragment, atribut);
   if (citite.every((c) => c === null)) return [];
-  const rulate = laRulare(fragment);
+  const rulate = laRulare(fragment, 4, atribut);
   if (!rulate) return ['fragmentul nu rulează, deși cititorul îi dă valori'];
   const gresite: string[] = [];
   citite.forEach((c, k) => {
