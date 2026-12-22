@@ -21,8 +21,8 @@ MX = 'src/app/masinaExtensii.ts'
 o('B01', FL, "  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';",
   "  if (s.asteaptaBanner) return 'fara-idle';", 'garzi',
   'pornirea nu mai cere un Idle proaspăt: pleacă în Jog, iar antetul și M3 se pierd cu error:9')
-o('B02', FL, "  if (s.faza !== 'bariera' || !s.bariera) return 'faza';\n  if (!idleProaspat(s)) return 'fara-idle';",
-  "  if (s.faza !== 'bariera' || !s.bariera) return 'faza';", 'garzi',
+o('B02', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';",
+  "  if (s.inZbor.length > 0 || s.coada.length > 0) return 'fara-idle';", 'garzi',
   'Continuă pleacă cât un jog lung încă merge')
 o('B03', FL, "  if (!s.proaspat || !r || !(r.stare === 'Idle' || (r.stare === 'Hold' && r.sub === 0))) return 'fara-idle';",
   "  if (!r || !(r.stare === 'Idle' || r.stare === 'Hold')) return 'fara-idle';", 'garzi',
