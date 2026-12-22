@@ -79,8 +79,22 @@ o('B21', MX, "return refuzReia(st.flux) === 'fara-idle' ? { ok: false, cod: 'far
   "return { ok: true, eveniment: 'reia' };", 'extensii',
   'o extensie primește întrebarea de reluare (și „ok”) cât mașina încă frânează')
 
+# După recenzia Opus 5.5 (51030645903): Continuă cu ceva în drum sau în coadă, alarma resetului, citirea cu spații, procedura.
+SE = 'src/machine/sesiune.ts'
+o('B22', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';",
+  "  if (!idleProaspat(s)) return 'fara-idle';", 'garzi',
+  'Continuă pleacă în spatele unui jog abia trimis (Idle-ul de dinaintea lui pare proaspăt)')
+o('B23', FL, "        if (!s.asteaptaBanner) golesteCoada();", "        golesteCoada();", 'garzi',
+  'ALARM:3 de după Oprește pierde comanda scrisă între Oprește și banner')
+o('B24', FL, "  const citire = CITIRE.test(linieCurata(text));", "  const citire = CITIRE.test(text.toUpperCase());", 'garzi',
+  'o citire cu spații („$ g”) e primită de consolă, dar coada n-o mai recunoaște: stă până după lucrare')
+o('B25', SE, "    if ((e.tip === 'start' || e.tip === 'continua') && inCurs(this.s.procedura)) {",
+  "    if (e.tip === 'start' && inCurs(this.s.procedura)) {", 'proceduri',
+  'Continuă apăsat între pașii palpării pornește programul în spatele lui G38.2')
+
 SETURI = {
   'garzi': ['test/unit/sender.garzi.test.ts', 'test/unit/sender.flux.test.ts'],
+  'proceduri': ['test/unit/sender.proceduri.test.ts'],
   'extensii': ['test/unit/masina.extensii.test.ts'],
 }
 E2E = []

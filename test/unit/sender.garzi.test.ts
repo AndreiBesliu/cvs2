@@ -78,6 +78,24 @@ test('continuă: la o oprire de sculă, cât ține jog-ul se refuză; după Idle
   assert.ok(/^M3 S12000$/m.test(primitiFaraTimpReal(emu)), 'M3 de după schimbarea sculei a plecat');
 });
 
+test('continuă: cât un jog abia trimis n-a primit răspuns (raportul Idle e de dinaintea lui), sau coada nu e goală, se refuză', async () => {
+  const text = `${ANTET}M3 S9000\nG0 X5\nM5\nT2 M6\nG0 Z5\nM30\n`;
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(text)), { evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'bariera' });
+  const s = dupa(r1.stare, raport('Idle'));
+  assert.equal(refuzContinua(s), null, 'pe Idle, cu nimic în drum, Continuă e permisă');
+  // Jog-ul pleacă pe loc; până la ok-ul lui și la primul raport Jog, Idle-ul rămâne „proaspăt”.
+  const j = manual(s, '#J1', '$J=G91 G21 Z30 F120');
+  assert.equal(scris(j.actiuni), '$J=G91 G21 Z30 F120\n');
+  assert.equal(j.stare.proaspat, true, 'raportul de dinainte e încă proaspăt');
+  assert.equal(refuzContinua(j.stare), 'fara-idle', 'jog-ul e în drum');
+  assert.deepEqual(refuzuri(pas(j.stare, { tip: 'continua' }).actiuni), [{ tip: 'refuz', eveniment: 'continua', cod: 'fara-idle' }]);
+  // O comandă în coadă (după jog) ține și ea Continuă.
+  const c = manual(j.stare, '#J2', '$J=G91 G21 Z1 F120');
+  assert.equal(c.stare.coada.length, 1);
+  assert.equal(refuzContinua(dupa(c.stare, 'ok', raport('Idle'))), 'fara-idle', 'coada nu e goală (al doilea jog abia a plecat)');
+});
+
 test('reia: după o eroare, doar pe un raport proaspăt Hold:0 sau Idle; în Hold:1, Run sau Jog se refuză (fara-idle)', async () => {
   const emu = new EmulatorGrbl();
   // G5 nu e cunoscut de GRBL 1.1: error:20 suspendă fluxul.
@@ -212,6 +230,18 @@ test('Oprește în lucru: nimic din program și nimic din coadă după reset; ba
   assert.equal(scris(b.actiuni), '');
 });
 
+test('Oprește în mișcare: ALARM:3 de după reset nu pierde comanda scrisă după Oprește; ea pleacă după banner', () => {
+  let s = dupa(fluxNou(), raport('Idle'));
+  s = manual(s, 'a', 'G4 P10').stare;
+  const o = pas(s, { tip: 'opreste' });
+  const x = manual(o.stare, 'x', '$X');
+  assert.equal(scris(x.actiuni), '', 'nimic înaintea bannerului');
+  const al = pas(x.stare, { tip: 'primit', linie: 'ALARM:3' });
+  assert.deepEqual(pierdute(al.actiuni), [], '$X scris după Oprește nu se pierde la alarma resetului');
+  const b = pas(al.stare, { tip: 'primit', linie: "Grbl 1.1h ['$' for help]" });
+  assert.equal(scris(b.actiuni), '$X\n', 'după banner, $X pleacă');
+});
+
 test('o alarmă golește coada omului; comanda scrisă după alarmă pleacă', () => {
   let s = dupa(fluxNou(), raport('Idle'));
   s = manual(s, 'a', 'G4 P10').stare;
@@ -236,6 +266,21 @@ test('în Alarm, o citire pleacă pe un raport Alarm proaspăt, iar $X scris dup
   assert.equal(scris(t.actiuni), '$X\n', '$X pleacă imediat după răspunsul citirii');
   // O citire în Hold sau Run tot așteaptă (GRBL ar da error:8).
   for (const st of ['Hold:0', 'Run', 'Jog']) assert.equal(scris(manual(dupa(fluxNou(), raport(st)), 'r', '$#').actiuni), '', st);
+});
+
+test('o citire scrisă cu spații sau comentariu („$ g”, „$G (x)”) e recunoscută la fel de consolă și de coadă', async () => {
+  const text = `${ANTET}M3 S10000\nG0 X1\nM0\nG0 X0\nM5\nM30\n`;
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(text, 'fisier')), { evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'bariera' });
+  const s = dupa(r1.stare, raport('Idle'));
+  assert.equal(s.bariera?.ax, 'pornit');
+  for (const t of ['$ g', '$G (x)', '$g']) {
+    const r = manual(s, 'r', t);
+    assert.deepEqual(refuzuri(r.actiuni), [], `${t}: primită ca citire`);
+    assert.equal(scris(r.actiuni), `${t}\n`, `${t}: pleacă pe Idle-ul proaspăt, la oprirea cu axul pornit`);
+  }
+  // Fără niciun raport, o citire tot așteaptă unul proaspăt.
+  assert.equal(scris(manual(fluxNou(), 'r', '$ g').actiuni), '', 'fără raport, citirea așteaptă');
 });
 
 // ——— Emulatorul ———

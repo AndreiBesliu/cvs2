@@ -191,7 +191,8 @@ export class SesiuneMasina {
       this.publica();
       return;
     }
-    if (e.tip === 'start' && inCurs(this.s.procedura)) {
+    // Cât ține o procedură (între pașii ei, Idle-ul pare proaspăt și nimic nu e în drum), programul nu pornește și nu continuă.
+    if ((e.tip === 'start' || e.tip === 'continua') && inCurs(this.s.procedura)) {
       this.jurnalizeaza('refuz', e.tip, { cod: 'miscare', motiv: 'procedura' });
       this.publica();
       return;

@@ -52,9 +52,20 @@ singur) și o alarmă golesc și ele coada. **În Alarm, citirile pleacă** pe u
 
 ## Probele
 
-`test/unit/sender.garzi.test.ts` (14), pe emulator: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
+`test/unit/sender.garzi.test.ts` (18), pe emulator: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
 răspunsului unui jog; Continuă refuzată cât un jog lung merge, apoi programul întreg cu `M3`; Reia refuzată în `Hold:1`, Run, Jog;
 liniile amestecate refuzate, cele curate primite; oprirea străină după `M3` (axul pornit, `M5` netrimis, jog-ul și palparea
 refuzate, consola cu `$J=` refuzată, `$G` primită); consola la o barieră și în pauză; Oprește; alarma; citirile în Alarm; jog-ul
 anulat de `!`. `test/unit/masina.extensii.test.ts`: senderul extensiilor, cu `fara-idle`. `test/unit/masina.texte.test.ts`: fiecare
 cod de refuz are textul lui în ambele limbi. Probele vechi pornesc acum după primul raport, cum o face omul.
+
+## Completarea după recenzie (22.12.2026)
+
+Recenzia Opus 5.5 a feliei (51030645903) a găsit Continuă deschis cât un jog abia trimis nu și-a primit răspunsul: Idle-ul de dinaintea lui rămânea „proaspăt”, iar liniile de după M6 ar fi plecat în spatele jog-ului (`error:9`). La fel între pașii unei palpări. Acum:
+
+- `refuzContinua` cere, ca procedurile din ADR 0082 §3, și nimic în drum și nimic în coadă;
+- sesiunea refuză Continuă cât ține o procedură, ca pornirea, cu motivul `procedura`; butonul o arată oprită;
+- după Oprește, alarma resetului (`ALARM:3`) nu mai pierde comenzile scrise între Oprește și banner;
+- coada recunoaște o citire la fel ca consola, fără spații și comentarii (`$ g`, `$G (x)`).
+
+Probele: încă trei în `sender.garzi.test.ts` și una în `sender.proceduri.test.ts`, văzute căzând pe codul de dinainte; otrăvurile B22–B25.

@@ -132,10 +132,13 @@ export function refuzStart(s: StareFlux): 'fara-program' | 'faza' | 'fara-idle' 
   return null;
 }
 
-/** De ce nu continuă programul de la o oprire acum (null: continuă); regula 12. */
+/**
+ * De ce nu continuă programul de la o oprire acum (null: continuă); regula 12. Ca la procedurile din ADR 0082 §3: nimic în drum
+ * și nimic în coadă (un jog abia trimis nu și-a primit încă răspunsul, iar Idle-ul de dinaintea lui pare proaspăt).
+ */
 export function refuzContinua(s: StareFlux): 'faza' | 'fara-idle' | null {
   if (s.faza !== 'bariera' || !s.bariera) return 'faza';
-  if (!idleProaspat(s)) return 'fara-idle';
+  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';
   return null;
 }
 
@@ -323,7 +326,8 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
       } else if (r.tip === 'alarma') {
         actiuni.push({ tip: 'alarma', cod: r.cod });
         pierde(`ALARM:${r.cod}`);
-        golesteCoada();
+        // După Oprește, coada are doar comenzile scrise după el; alarma resetului (ALARM:3) nu le pierde: pleacă după banner.
+        if (!s.asteaptaBanner) golesteCoada();
       } else if (r.tip === 'banner') {
         pierde(s.motiv === 'oprit' ? 'oprit' : 'repornire');
         // Bannerul așteptat (după Oprește) eliberează comenzile scrise între timp; unul neașteptat (controlerul a repornit) le pierde.
@@ -348,7 +352,8 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
 /** Regula 7 pentru comanda din capul cozii: nimic în zbor, faza o permite, iar o citire are un Idle proaspăt. */
 function pleacaInCap(s: StareFlux, text: string): boolean {
   if (s.inZbor.length > 0 || s.asteaptaBanner) return false;
-  const citire = CITIRE.test(text.toUpperCase());
+  // Citirea, recunoscută ca de consolă (`refuzConsola`): fără spații și comentarii („$ g”, „$G (x)”).
+  const citire = CITIRE.test(linieCurata(text));
   // La o oprire cu axul pornit de program (regula 13), doar citirile.
   if (!(manualPermis(s) || (citire && s.faza === 'bariera' && s.bariera?.ax === 'pornit'))) return false;
   return !citire || (s.proaspat && (s.raport?.stare === 'Idle' || s.raport?.stare === 'Alarm'));
