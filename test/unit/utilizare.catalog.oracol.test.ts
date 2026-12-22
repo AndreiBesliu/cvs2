@@ -150,12 +150,13 @@ function varianta(r: () => number): string {
  * se întâmplă cu numele în ea (nimic, o legare cu același nume oriunde, o scriere). O funcție numită e chemată cu o
  * valoare din tip sau din afara lui (`as never`); una scrisă pe loc ca argument e chemată de cel care o primește: de
  * `forEach` / `map` cu elementele, de `f` din mediu cu `'f-arg'`, de elementul JSX (`onClick`) cu `'atr'`, deci
- * primește valori din afara tipului, iar cititorul trebuie să tacă (felia 10.9↑e-10).
+ * primește valori din afara tipului, iar cititorul trebuie să tacă (felia 10.9↑e-10). Fiecare șablon folosește doar
+ * nume din mediu, ca fragmentul să ruleze până la comparație (felia 10.9↑e-11: `f2`, nedefinit, îl oprea cu o eroare).
  */
 const FUNCTII_TIP: readonly string[] = [
   'function c(k: T) { # } c(V);', 'const c = (k: T) => { # }; c(V);', 'const c = function (k: T) { # }; c(V);',
   'class C { m(k: T) { # } } new C().m(V);', 'const q = { m(k: T) { # } }; q.m(V);',
-  '[V].forEach((k: T) => { # });', 'w.map((k: T, j) => { # });', 'f((k: T) => { # }); f2(V);', 'const e = <i onClick={(k: T) => { # }} />;',
+  '[V].forEach((k: T) => { # });', 'w.map((k: T, j) => { # });', 'f((k: T) => { # });', 'const e = <i onClick={(k: T) => { # }} />;',
 ];
 const IN_FUNCTIE_TIP: readonly string[] = [
   '', 'switch (k) { default: { let k = "z"; } }', 'try {} catch (k) {}', 'for (const k of w) {}', '{ var k = "z"; }',
@@ -179,6 +180,8 @@ function variantaTip(r: () => number): string {
 test('oracolul: fragmentele scrise de mână, fiecare apariție necunoscută sau exact ca la rulare', () => {
   for (const s of SCENE) assert.deepEqual(judeca(s), [], s);
   for (const s of TIPURI) assert.deepEqual(judeca(s, false), [], s);
+  // O apariție citită care n-a rulat e o greșeală și fără `exact` (felia 10.9↑e-11): oracolul nu trece gol.
+  assert.equal(judeca("const c = (k: 'x' | 'y') => <input data-camp={k} />;", false).length, 1);
   // Oracolul nu trece gol: cazurile citite chiar rulează și au valori.
   const citita = "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}";
   assert.ok(SCENE.includes(citita));

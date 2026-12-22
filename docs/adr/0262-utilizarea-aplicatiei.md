@@ -591,3 +591,14 @@ Recenzia Opus 5.6 a lui 10.9↑e-8 și e-9 n-a găsit nimic important. Două mă
   unitară cere `null` pe amândouă formele, iar comentariul variantelor spune cine cheamă funcția.
 
 Codul cititorului nu se schimbă (doar antetul); catalogul rămâne cu 952 de nume.
+
+## Felia 10.9↑e-11 (22.12.2026): două mărunțișuri ale oracolului
+
+Recenzia Opus 5.6 a lui 10.9↑e-10 n-a găsit nimic important; două mărunțișuri, doar în probe, făcute:
+
+- **Varianta `f((k: T) => { # }); f2(V);`** chema `f2`, pe care mediul oracolului nu-l are, deci fragmentul se oprea cu
+  `ReferenceError` înaintea comparației (și înainte de e-10): fraza de mai sus, după care doar `onClick` și `f` nu rulau,
+  era doar pe jumătate adevărată. Șablonul e acum doar `f((k: T) => { # });`: cu otrava W11, varianta cade pe valori
+  (`'f-arg'`), nu pe fragmentul care nu rulează.
+- **„O apariție cu valori citite trebuie să fi rulat”** se cerea doar cu `exact`; acum și fără el (valorile din tipul unui
+  parametru), cu o aserțiune pe o funcție numită pe care nimeni n-o cheamă, care dă o greșeală.
