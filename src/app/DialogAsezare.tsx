@@ -106,7 +106,8 @@ export function DialogAsezare({ doc, idFoaie, selectie, stare, aseaza, onInchide
   }
   const stoc = foaie ? t('arbore.foaia', { latime: foaie.stoc.latime, inaltime: foaie.stoc.inaltime, grosime: foaie.stoc.grosime }) : '';
   const material = foaie ? materialFoaie(foaie) : null;
-  const camp = (c: keyof Campuri, eticheta: string, dezactivat = false): ReactNode => (
+  // Cheile câmpurilor scrise ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
+  const camp = (c: 'margineX' | 'margineY' | 'distantaX' | 'distantaY', eticheta: string, dezactivat = false): ReactNode => (
     <label>
       {eticheta}
       <input type="text" inputMode="decimal" autoComplete="off" data-camp={`aseaza-${c}`} value={dezactivat ? campuri.distantaX : campuri[c]}

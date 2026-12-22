@@ -92,7 +92,8 @@ export function EstompareRelief({ cheie, doc, idFoaie, alese, instanta, nod, for
       setStare(a.ok ? { cheie, stare: 'ok', text: t('prop.relief.est.ok', { nume }) } : { cheie, stare: 'refuz', text: t(a.motiv) });
     }, () => { setStare({ cheie, stare: 'eroare' }); });
   };
-  const camp = (k: Camp): ReactNode => (
+  // Câmpurile scrise ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
+  const camp = (k: 'ax' | 'ay' | 'bx' | 'by' | 'cx' | 'cy' | 'plina' | 'raza'): ReactNode => (
     <label key={k}>
       {t(`prop.relief.est.${k}`)}
       <input type="text" inputMode="decimal" autoComplete="off" data-camp={`relief-est-${k}`} value={c[k]} disabled={dezactivat}

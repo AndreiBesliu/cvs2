@@ -602,3 +602,23 @@ Recenzia Opus 5.6 a lui 10.9↑e-10 n-a găsit nimic important; două mărunți�
   (`'f-arg'`), nu pe fragmentul care nu rulează.
 - **„O apariție cu valori citite trebuie să fi rulat”** se cerea doar cu `exact`; acum și fără el (valorile din tipul unui
   parametru), cu o aserțiune pe o funcție numită pe care nimeni n-o cheamă, care dă o greșeală.
+
+## Felia 10.9↑f (22.12.2026): excepțiile catalogului, mai puține, din sursă
+
+Excepțiile catalogului se micșorează prin rescrierea sursei, ca regula de azi s-o citească. Regula nu se schimbă, iar
+fiecare control face exact ce făcea. Șapte fișiere, zece excepții scoase:
+
+- **Butoanele radio cu valoarea din `.map`**: funcții de modul, cu valoarea scrisă ca uniune de șiruri (`radioFata`,
+  `radioUnitate`, `radioFel`). Le folosesc `FereastraModel`, `FereastraVectori3D` și `Raportari`.
+- **`camp` cu cheia scrisă ca uniune**, în loc de `keyof`, de un alias sau de `string`: `DialogAsezare`,
+  `EstompareRelief`, `PanouConversie` și `PanouriTaiere`.
+
+Catalogul crește cu 51 de nume (962 → 1 013) și nu pierde niciunul. Proba fișierelor cere numele fiecăruia și lipsa
+excepțiilor lor de `data-camp`. Oracolul primește fragmente cu aceleași forme și arată că valorile citite apar la
+rulare. Pornirea nu se schimbă: niciun modul atins nu e în pornire, iar catalogul stă în bucata înregistratorului,
+adusă la cerere.
+
+Estimarea era 25–35 de excepții; au ieșit zece. Celelalte nu se pot citi fără o regulă nouă (motivele `date`, `generat`
+și `referinta`; componentele generice; `DialogCsv`, ale cărui chei vin și din coloanele fișierului) sau stau în
+`Editare.tsx`, `App.tsx` și `Panza.tsx`, unde lucrează linia aranjamentelor (28.2↑-42). Acelea se reiau după unirea ei.
+

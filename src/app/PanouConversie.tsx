@@ -155,7 +155,8 @@ export function PanouConversie({ doc, indexFoaie, selectie, onConverteste, spune
     }, cade);
   };
 
-  const camp = (valoare: string, set: (v: string) => void, cheie: string, eticheta: string, laFocus?: () => void): ReactElement => (
+  const camp = (valoare: string, set: (v: string) => void, cheie: 'toleranta-arce' | 'toleranta-netezire' | 'pastreaza' | 'toleranta-anvelopa'
+    | 'toleranta-cerc' | 'diametru' | 'toleranta-dreptunghi' | 'latime' | 'inaltime', eticheta: string, laFocus?: () => void): ReactElement => (
     <input className="camp-taiere" value={valoare} inputMode="decimal" data-conversie={cheie} aria-label={eticheta}
       onFocus={laFocus} onChange={(e) => { set(e.target.value); }} />
   );

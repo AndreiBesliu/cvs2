@@ -8,6 +8,7 @@ import {
   valoriLiterale,
 } from '../../scripts/catalog-controale.ts';
 import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
+import { CATALOG_CONTROALE } from '../../src/app/catalogControale.ts';
 import { DIN_COD, numeControl, numeDin } from '../../src/app/numeControl.ts';
 
 /**
@@ -439,4 +440,21 @@ test('regula prudentă, după nume: o singură legare și nicio scriere în func
   assert.equal(camp("function f() { return arguments; }\nfunction P(k: 'x' | 'y') { return <input data-camp={k} />; }"), null);
   // Un `enum` face tot fișierul necunoscut.
   assert.equal(camp("enum E { A }\nfunction P(k: 'x' | 'y') { return <input data-camp={k} />; }"), null);
+});
+
+test('felia 10.9↑f: fișierele rescrise își au numele în catalog, fără excepție rămasă (catalogul doar crește)', () => {
+  const asteptate: Record<string, readonly string[]> = {
+    'src/app/DialogAsezare.tsx': ['camp.aseaza-marginex', 'camp.aseaza-marginey', 'camp.aseaza-distantax', 'camp.aseaza-distantay'],
+    'src/app/EstompareRelief.tsx': ['ax', 'ay', 'bx', 'by', 'cx', 'cy', 'plina', 'raza'].map((k) => `camp.relief-est-${k}`),
+    'src/app/FereastraModel.tsx': ['camp.model-unitate-mm', 'camp.model-unitate-inch', 'camp.model-fata-sus', 'camp.model-fata-dreapta'],
+    'src/app/FereastraVectori3D.tsx': ['camp.vectori3d-fel-trepte', 'camp.vectori3d-fel-umbra', 'camp.vectori3d-fel-sectiune', 'camp.vectori3d-unitate-cm', 'camp.vectori3d-fata-spate'],
+    'src/app/PanouConversie.tsx': ['conversie.toleranta-arce', 'conversie.toleranta-netezire', 'conversie.pastreaza', 'conversie.toleranta-anvelopa', 'conversie.diametru'],
+    'src/app/PanouriTaiere.tsx': ['taiere.panouri-latime', 'taiere.panouri-inaltime', 'taiere.panouri-coloane', 'taiere.panouri-randuri'],
+    'src/app/Raportari.tsx': ['camp.raport-fel-problema', 'camp.raport-fel-idee', 'camp.raport-fel-intrebare'],
+  };
+  for (const [fisier, nume] of Object.entries(asteptate)) {
+    for (const n of nume) assert.ok(CATALOG_CONTROALE.has(n), `${fisier}: lipsește ${n}`);
+    // Raportari își păstrează doar excepțiile lui `data-testid` și `aria-labelledby`, nu și ale lui `data-camp`.
+    assert.ok(!EXCEPTII.some((e) => e[0] === fisier && e[1] === 'data-camp'), `${fisier}: a rămas o excepție`);
+  }
 });
