@@ -1,6 +1,7 @@
 # Lista de otrăvuri a feliei 10.9↑e-3 (catalogul controalelor: valorile citite pe arborele sintactic, după domeniu;
 # ADR 0262), 22.12.2026, alese de autor. Înlocuiește listele 10.9e și 10.9e2 (codul lor, pe text, a plecat). Se rulează
-# cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
+# cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit. X20 (fișierele `.ts` citite ca TSX) a fost scoasă,
+# practic echivalentă: un fișier `.ts` n-are atribute JSX, deci nu are ce valori să dea.
 O = []
 
 
@@ -30,7 +31,6 @@ o('X16', V, "      if (init?.type === 'VariableDeclaration' && init.kind !== 'va
 o('X17', V, "    declaratii(noduri(x.stmts), dom, false);\n", "", 'ca', 'const dintr-un bloc nu leagă numele')
 o('X18', V, "  if (typeof n === 'object' && n !== null && !eNod(n)) {\n    for (const [k, v] of Object.entries(n)) if (k !== 'span') parcurge(v, d, iesire);", "  if (typeof n === 'object' && n !== null && !eNod(n)) {\n    for (const [k, v] of []) if (k !== 'span') parcurge(v, d, iesire);", 'ca', 'argumentele apelurilor nu se parcurg')
 o('X19', V, "    return l && 'valori' in l ? [...l.valori] : null;", "    return l && 'lista' in l ? [...l.lista] : l && 'valori' in l ? [...l.valori] : null;", 'ca', 'un nume legat de o listă luat drept valorile lui')
-o('X20', V, "    modul = parseSync(text, { syntax: 'typescript', tsx: fisier.endsWith('.tsx') }) as unknown as Nod;", "    modul = parseSync(text, { syntax: 'typescript', tsx: true }) as unknown as Nod;", 'ca', 'fișierele .ts citite ca TSX')
 
 SETURI = {
     'ca': ['test/unit/utilizare.catalog.test.ts'],

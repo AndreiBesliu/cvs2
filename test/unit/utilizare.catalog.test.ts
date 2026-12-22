@@ -167,6 +167,8 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   assert.equal(camp("{(['a', 'b'] as const).forEach((k) => <input data-camp={k} />)}"), null);
   // O apariție din text pe care arborele n-o are (un comentariu) nu mută valorile pe alt atribut.
   assert.equal(expresiiDin("// <input data-camp={y} />\n{(['a'] as const).map((k) => <input data-camp={k} />)}", 'f.tsx').find((x) => x.expresie === 'y')?.valori ?? null, null);
+  // Lista însăși, pusă în atribut, nu e un șir: necunoscută.
+  assert.equal(camp("const FEL = ['a', 'b'] as const;\nconst c = <input data-camp={FEL} />;"), null);
   // Ce rămâne citit: tipul închis (și cu valoare implicită), lista scrisă, `const`-ul de modul (și exportat), din orice loc.
   assert.deepEqual(camp(`${LISTA}const c = (k: 'x' | 'y') => <input data-camp={k} />;`), ['x', 'y']);
   assert.deepEqual(camp(`${LISTA}const c = (n: number, k: 'x' | 'y' = 'x') => <input data-camp={k} />;`), ['x', 'y']);
