@@ -72,6 +72,9 @@ const TIPURI: readonly string[] = [
   "const c = { m(k?: 'x' | 'y') { return <input data-camp={`m-${k}`} />; } };\nc.m();",
   // 10.9↑e-9: valoarea implicită care vede parametrul, cu un `var` cu același nume în corp.
   "function c(k: 'x' | 'y', g = () => <input data-camp={k} />) { var k = 'z'; return g(); }\nc('x');",
+  // 10.9↑e-10: funcția scrisă pe loc într-un atribut JSX sau dată unui apel e chemată cu altceva decât tipul ei.
+  "const e = <i onClick={(k: 'x' | 'y') => <input data-camp={k} />} />;",
+  "f((k: 'x' | 'y') => <input data-camp={k} />);",
 ];
 
 /** Generatorul determinist (mulberry32). */
@@ -144,8 +147,10 @@ function varianta(r: () => number): string {
 
 /**
  * Variantele cu tipul din șiruri pe parametru (10.9↑e-9): felul funcției (numită sau scrisă pe loc ca argument) și ce
- * se întâmplă cu numele în ea (nimic, o legare cu același nume oriunde, o scriere). Funcția e chemată cu o valoare din
- * afara tipului (`as never`): o funcție scrisă pe loc ca argument primește orice, deci cititorul trebuie să tacă.
+ * se întâmplă cu numele în ea (nimic, o legare cu același nume oriunde, o scriere). O funcție numită e chemată cu o
+ * valoare din tip sau din afara lui (`as never`); una scrisă pe loc ca argument e chemată de cel care o primește: de
+ * `forEach` / `map` cu elementele, de `f` din mediu cu `'f-arg'`, de elementul JSX (`onClick`) cu `'atr'`, deci
+ * primește valori din afara tipului, iar cititorul trebuie să tacă (felia 10.9↑e-10).
  */
 const FUNCTII_TIP: readonly string[] = [
   'function c(k: T) { # } c(V);', 'const c = (k: T) => { # }; c(V);', 'const c = function (k: T) { # }; c(V);',

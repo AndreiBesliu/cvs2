@@ -14,7 +14,8 @@ function mediu(incercare: number): Record<string, unknown> {
   return {
     x: incercare % 2 === 0,
     w: ['w1', 'w2'],
-    f: () => 'f',
+    // Cheamă funcțiile primite cu o valoare oarecare (felia 10.9↑e-10: o funcție scrisă pe loc ca argument primește orice).
+    f: (...a: unknown[]) => { for (const v of a) if (typeof v === 'function') v('f-arg'); return 'f'; },
     o: { k: 'o' },
     i: 0,
     Lista: () => null,
@@ -70,8 +71,13 @@ export function laRulare(fragment: string, incercari = 4): Set<string>[] | null 
     return null;
   }
   const seturi = Array.from({ length: n }, () => new Set<string>());
-  const h = (t: unknown, p: Record<string, unknown> | null, ...copii: unknown[]): unknown =>
-    typeof t === 'function' ? (t as (q: unknown) => unknown)({ ...(p ?? {}), children: copii }) : { t, p, copii };
+  // Un element HTML își cheamă funcțiile din atribute (`onClick`) cu o valoare oarecare, ca la un eveniment (felia
+  // 10.9↑e-10); o eroare a lor nu oprește fragmentul.
+  const h = (t: unknown, p: Record<string, unknown> | null, ...copii: unknown[]): unknown => {
+    if (typeof t === 'function') return (t as (q: unknown) => unknown)({ ...(p ?? {}), children: copii });
+    for (const [cheie, v] of Object.entries(p ?? {})) if (/^on[A-Z]/.test(cheie) && typeof v === 'function') { try { v('atr'); } catch { /* ca un eveniment */ } }
+    return { t, p, copii };
+  };
   const rec = (k: number, v: unknown): unknown => { seturi[k]?.add(String(v)); return v; };
   for (let k = 0; k < incercari; k++) {
     const m = mediu(k);

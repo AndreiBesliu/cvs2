@@ -575,3 +575,19 @@ acum numele necunoscut; o funcție scrisă pe loc nu-și mai dă tipul). Oracolu
 pe parametru: funcții numite sau scrise pe loc, cu legări și scrieri ale numelui, chemate cu o valoare din tip sau din
 afara lui. Scenele și variantele dau altceva pe cititorul din e-8. Otrăvurile sunt în `test/otravuri/10.9e9.py`; lista
 `10.9e8`, golită, cu nota.
+
+## Felia 10.9↑e-10 (22.12.2026): antetul la regula codului, oracolul cheamă funcțiile scrise pe loc
+
+Recenzia Opus 5.6 a lui 10.9↑e-8 și e-9 n-a găsit nimic important. Două mărunțișuri, făcute:
+
+- **Antetul lui `catalog-valori.ts`** descria regula pe tot fișierul („două legări cu același nume, oriunde”, „nu e scris
+  nicăieri”), dar `rezolva` judecă, cum spune secțiunea de mai sus, în cea mai strâmtă funcție care leagă numele: o legare
+  sau o scriere din afara ei nu contează (`let k = 'z'; k = 'w'; function P(k: 'x' | 'y') { … }` dă `['x', 'y']`). Antetul
+  spune acum regula codului; pe tot fișierul se judecă doar lista de modul.
+- **Oracolul nu putea prinde o funcție scrisă pe loc într-un atribut JSX sau dată unui apel oarecare**: JSX-ul lui nu
+  chema niciodată `onClick`, iar `f` din mediu nu-și chema argumentul, deci variantele acelea nu rulau și treceau orice ar
+  fi spus cititorul. Acum un element își cheamă funcțiile din atributele `on…` cu `'atr'`, iar `f` își cheamă argumentele
+  funcții cu `'f-arg'`: cu tipul citit pe o funcție scrisă pe loc (otrava W11), și scenele noi, și variantele cad. Proba
+  unitară cere `null` pe amândouă formele, iar comentariul variantelor spune cine cheamă funcția.
+
+Codul cititorului nu se schimbă (doar antetul); catalogul rămâne cu 952 de nume.

@@ -218,6 +218,9 @@ test('o funcție refuzată de regula listei are parametrii necunoscuți, oricare
   // O funcție scrisă pe loc ca argument nu e numită: tipul parametrilor ei nu se citește (10.9↑e-9), oricare ar fi metoda.
   assert.equal(camp("{['a', 'b'].forEach((k: 'a' | 'b') => <input data-camp={k} />)}"), null);
   assert.equal(camp("{w.map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}"), null);
+  // Și dintr-un atribut JSX sau dintr-un apel oarecare (10.9↑e-10).
+  assert.equal(camp("const e = <i onClick={(k: 'x' | 'y') => <input data-camp={k} />} />;"), null);
+  assert.equal(camp("f((k: 'x' | 'y') => <input data-camp={k} />);"), null);
   // `.map(` admis pe listă dă lista, nu tipul.
   assert.deepEqual(camp("{['a', 'b'].map((k: 'a' | 'b') => <input data-camp={k} />)}"), ['a', 'b']);
 });
