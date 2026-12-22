@@ -18,6 +18,12 @@
       ],
       "noutati": [
         {
+          "versiune": "18.90.0",
+          "data": "2026-12-22",
+          "ro": "Verificarea din „Modelul” rămâne repede și pe un turn înalt în care piesele cad una după alta: fiecare rundă a căderilor se judecă o singură dată.",
+          "en": "The check in “The model” stays fast even on a tall tower where pieces fall one after another: each round of falls is judged only once."
+        },
+        {
           "versiune": "18.89.0",
           "data": "2026-12-21",
           "ro": "În „Modelul”, o piesă sprijinită de o vecină doar judecată singură, adusă înapoi pe sprijin de piesele de deasupra, spune și ea cu ce vecină cade.",
@@ -484,8 +490,8 @@
           }
         }
       ],
-      "versiune": "18.89.0",
-      "continut": "300aec289ae8e1add7d2ad0cceeb8766f719a43a9d6c68789cbeb6f120f2ab27"
+      "versiune": "18.90.0",
+      "continut": "d3517fc027ec91020308da19e390c7f24599632c81a3a4d418146ea8ca4df484"
     }
   ]
 }
