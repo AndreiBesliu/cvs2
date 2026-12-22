@@ -130,7 +130,7 @@ ecran îngust (telefonul), arată ca Insulele.
   coordonatele foii, și ale mânerelor lui, unde are. O valoare scrisă (Enter) mută nodul sau mânerul, cu un pas de anulare;
   „Scoate nodul” face ce face Delete.
 
-Linia de comandă vine într-o felie următoare.
+Textul pe grupuri în grilă și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza

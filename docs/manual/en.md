@@ -135,7 +135,7 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   node, in sheet coordinates, and of its handles, where it has them. A typed value (Enter) moves the node or the handle, with
   one undo step; "Remove the node" does what Delete does.
 
-The command line comes in a later slice.
+The text in groups in the grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza

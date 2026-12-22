@@ -455,7 +455,9 @@ Nodul ales al unealtei Noduri, în grila proprietăților din Clasic (cerut de s
   se rotește cu el), cu `document.forma`, deci un pas de anulare.
 - **„Scoate nodul”** face ce face Delete (`stergeNod`), cu refuzul în zona „mesaj”.
 - **Mărimea:** pornirea +0,003 kB (numele bucății comune a câmpului numeric, acum și în modulul editării); totalul +0,6 kB.
-- **Otrăvurile 28.2-34.**
+- **Mărunțișurile recenziei lui -31 și -36** (51007172552): manualul spune ce mai vine (textul pe grupuri, linia de comandă);
+  comentariul grilei spune cât intră în pornire (+0,014 kB, numele fișierului); proba Insulelor cere și valorile la dreapta.
+- **Otrăvurile 28.2-34:** 8 / 8.
 
 ## Implementarea (28.2↑-36)
 
