@@ -163,6 +163,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după recenzia lui 10.9↑e-4)
+
+- **10.9↑e…e-4 (tăierea), înapoi la linie ca 10.9↑e-5.** Linia a trimis `579b4f30` (rapidul 50970462093 și completul 50970501233, verzi; otrăvurile 30 / 30). Unirea peste `main` (`unire-1222h`) ieșise curată, cu rapidul 50982442450 verde; completul ei, oprit. Prima pornire a recenziei (50982297991) a căzut la nume: numele feliei nu primește spații (`FELIA` din `scripts/agent/recenzie-calcul.ts`).
+- **Recenzia 50983967486 (0,74 $):** patru lucruri importante, toate latente. Verificate de sesiunea principală, rulând cititorul pe fiecare scenariu:
+  1. getterul și setterul de obiect: **infirmat**. Cu `@swc/core` din repo, nodurile au `function`, iar cititorul dă necunoscut;
+  2. lista atinsă prin al treilea parametru al funcției date lui `forEach` și celorlalte, scrisă pe loc sau prin nume: **confirmat**;
+  3. parametrul opțional, cu valoare implicită sau rest: **confirmat** (`c-undefined` la rulare);
+  4. `export const` citită: **confirmat**, împotriva ADR-ului.
+- **Cerut liniei:** o listă albă de forme pentru apariția unei liste de modul, nu încă un petic; doar parametrii obligatorii; variantele în oracol, fiecare căzută pe `579b4f30`. E a patra rundă. **Dacă a cincea găsește o gaură de același fel, îi propunem owner-ului să micșorăm ținta** (doar listele scrise în atribut sau `.map` pe loc, restul în excepții).
+
 ## Starea pe 22.12.2026, dimineața (după unirea 324)
 
 - **`main` = unirea 324** (atelierul, 3.Cg-19: proba pe numărători), peste `540c9a79` (pe test). Doar probe și documente:
