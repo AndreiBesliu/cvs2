@@ -229,7 +229,7 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   ]) assert.equal(peste(corp), null, corp);
   const fel = (atingere: string): readonly string[] | null => camp(`const FEL = ['a', 'b'] as const;\n${atingere}\n{FEL.map((v) => <input data-camp={v} />)}`);
   for (const atingere of [
-    "FEL.push('c');", "(FEL as string[]).push('c');", 'FEL?.push("c");', "FEL[0] = 'c';", 'FEL.length = 0;', 'delete FEL[0];',
+    "FEL.push('c');", "(FEL as string[]).push('c');", 'FEL?.push("c");', "FEL[0] = 'c';", 'FEL.length = 0;', 'delete FEL[0];', 'delete FEL.length;',
     'FEL.sort();', 'f(FEL);', 'const g = FEL;', 'const o = { FEL };', 'const o = { f: FEL };', 'export { FEL };', 'FEL[i];',
   ]) assert.equal(fel(atingere), null, atingere);
   // Metodele care nu schimbă lista o lasă citită.
