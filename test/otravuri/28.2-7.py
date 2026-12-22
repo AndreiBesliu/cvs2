@@ -41,7 +41,7 @@ o('F05', DS, "      if (d.fisier === true) acum.current.fisier();\n", '', 'e2e',
 o('F06', DS, "      else if (d.pagina === true && d.deschide !== undefined) acum.current.imprimanta.lipsa(d.deschide);\n", '', 'e2e',
   'Easy 3Draw neinstalat nu-și arată pagina')
 # Mașina.
-o('M01', PM, "activa: () => (!conectat ? 'motiv.masina-neconectata' : !f.program ?", "activa: () => (!f.program ?", 'e2e',
+o('M01', PM, "activa: () => (!conectat ? 'motiv.masina-neconectata' : rStart === 'fara-program' ?", "activa: () => (rStart === 'fara-program' ?", 'e2e',
   'Pornește nu cere întâi legătura')
 o('M02', PM, "activa: () => (conectat ? 'motiv.masina-conectata' : serialDisponibil() ? true : 'masina.fara-serial'),",
   "activa: () => (serialDisponibil() ? true : 'masina.fara-serial'),", 'e2e', 'USB se poate rula cu mașina legată')
