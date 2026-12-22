@@ -23,8 +23,11 @@ import { citesteRaspuns, familieDinLinie, unitatiDinSetari, type FamilieControle
 export interface Transport {
   readonly fel: 'serial' | 'retea' | 'simulat';
   scrie(octeti: Uint8Array): Promise<void>;
-  /** Pornește citirea: `primit` la fiecare bucată de octeți, `inchis` o singură dată (null: închis de noi). */
-  porneste(primit: (octeti: Uint8Array) => void, inchis: (motiv: string | null) => void): void;
+  /**
+   * Pornește citirea: `primit` la fiecare bucată de octeți, `inchis` o singură dată (null: închis de noi), `pierdut` când s-au
+   * pierdut octeți pe linie (o eroare trecătoare a portului serial; o legătură TCP nu pierde octeți).
+   */
+  porneste(primit: (octeti: Uint8Array) => void, inchis: (motiv: string | null) => void, pierdut?: () => void): void;
   inchide(): Promise<void>;
 }
 
@@ -36,7 +39,8 @@ export type Ceas = {
 
 export type FelJurnal = 'trimis' | 'primit' | 'raspuns' | 'alarma' | 'refuz' | 'mesaj' | 'sesiune';
 /** Ce spune sesiunea însăși (nu controlerul), ca un cod: textul îl dă panoul, în limba omului. */
-export type CodJurnal = 'conectat-serial' | 'conectat-retea' | 'conectat-simulat' | 'deconectat' | 'port-inchis' | 'neconectat' | 'miscare' | CodRefuzFlux;
+export type CodJurnal =
+  'conectat-serial' | 'conectat-retea' | 'conectat-simulat' | 'deconectat' | 'port-inchis' | 'neconectat' | 'miscare' | 'date-pierdute' | CodRefuzFlux;
 /**
  * O linie a jurnalului: textul controlerului (sau comanda trimisă), ori codul sesiunii (cu evenimentul refuzat în `text`); la
  * `port-inchis`, `motiv` e motivul portului, la `miscare`, codul `MotivMiscare`.
@@ -106,6 +110,8 @@ export class SesiuneMasina {
   private transport: Transport | null = null;
   private ticker: unknown = null;
   private rest = '';
+  /** După octeți pierduți: ce vine până la primul capăt de linie e coada unei linii rupte și nu se citește. */
+  private aruncaPanaLaCapat = false;
   private scrieri: Promise<void> = Promise.resolve();
   private abonati = new Set<() => void>();
   private publicarePlanificata = false;
@@ -148,11 +154,16 @@ export class SesiuneMasina {
     if (this.transport) await this.deconecteaza();
     this.transport = t;
     this.rest = '';
+    this.aruncaPanaLaCapat = false;
     // Familia, alarma și repornirea le-a șters închiderea portului de dinainte (`inchis`); codul rămâne până aici, cu explicația lui.
     this.s = { ...this.s, conexiune: 'conectat', transport: t.fel, eroare: null, wcsActiv: null, cod: null, unitatiRaport: null };
     this.citesteWcs = true;
     this.jurnalizeaza('sesiune', '', { cod: `conectat-${t.fel}` });
-    t.porneste((o) => { if (this.transport === t) this.primit(o); }, (motiv) => { if (this.transport === t) this.inchis(motiv); });
+    t.porneste(
+      (o) => { if (this.transport === t) this.primit(o); },
+      (motiv) => { if (this.transport === t) this.inchis(motiv); },
+      () => { if (this.transport === t) this.datePierdute(t); },
+    );
     this.ticker = this.ceas.setInterval(() => { this.eveniment({ tip: 'tic' }); }, PERIOADA_RAPORT_MS);
     this.publica(true);
   }
@@ -268,6 +279,12 @@ export class SesiuneMasina {
   private primit(o: Uint8Array): void {
     let text = this.rest;
     for (const b of o) text += String.fromCharCode(b);
+    if (this.aruncaPanaLaCapat) {
+      const k = text.indexOf('\n');
+      if (k < 0) { this.rest = ''; return; }
+      text = text.slice(k + 1);
+      this.aruncaPanaLaCapat = false;
+    }
     const linii = text.split('\n');
     this.rest = linii.pop() ?? '';
     for (const brut of linii) {
@@ -287,6 +304,25 @@ export class SesiuneMasina {
       }
       this.aplica(pas(this.s.flux, { tip: 'primit', linie }));
     }
+  }
+
+  /**
+   * Octeți pierduți pe linie (o eroare trecătoare a portului, ADR 0152; recenzia 51038651965): bucata de linie începută și ce vine
+   * până la primul capăt de linie nu se mai citesc (lipite, ar face o linie falsă, de pildă un `PRB` cu altă cotă). Cu ceva care
+   * așteaptă răspuns (o comandă în drum, o lucrare, o procedură), s-ar fi putut pierde un `ok`, o eroare sau atingerea: legătura se
+   * închide, ca o legătură pierdută, iar portul se închide. Altfel s-a pierdut cel mult un raport, iar citirea merge mai departe.
+   */
+  private datePierdute(t: Transport): void {
+    this.rest = '';
+    this.aruncaPanaLaCapat = true;
+    const f = this.s.flux;
+    if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza) || inCurs(this.s.procedura)) {
+      this.inchis('date-pierdute');
+      void t.inchide().catch(() => undefined);
+      return;
+    }
+    this.jurnalizeaza('sesiune', '', { cod: 'date-pierdute' });
+    this.publica();
   }
 
   /**
@@ -381,13 +417,25 @@ export class SesiuneMasina {
     if (this.manualeUnitati.has(a.id)) {
       const scrisa = this.manualeUnitati.get(a.id) ?? null;
       this.manualeUnitati.delete(a.id);
-      if (a.rezultat === 'ok') this.s = { ...this.s, unitatiRaport: scrisa };
+      if (a.rezultat === 'ok') this.puneUnitati(scrisa, true);
     }
     const u = a.rezultat === 'ok' ? unitatiDinSetari(a.date) : null;
-    if (u !== null) this.s = { ...this.s, unitatiRaport: u };
+    if (u !== null) this.puneUnitati(u);
     if (a.id === this.idProcedura) this.inainteaza({ tip: 'raspuns', date: a.date, rezultat: a.rezultat });
     const cititor = this.citiri.get(a.id);
     if (cititor) { this.citiri.delete(a.id); cititor({ rezultat: a.rezultat, date: a.date }); }
+  }
+
+  /**
+   * Unitatea raportării, aflată sau schimbată. Schimbată (scrisă de om, sau alta decât cea știută), uită ultimul WCO: în cealaltă
+   * unitate, scăzut dintr-o poziție în unitatea nouă, ar da o poziție greșită. GRBL trimite unul nou în raportul de după `$13`
+   * (recenzia 51038638745). Aflată prima dată (dintr-un `$$`), nu schimbă nimic: WCO-ul era deja în unitatea ei.
+   */
+  private puneUnitati(u: UnitatiRaport | null, scrisa = false): void {
+    const veche = this.s.unitatiRaport;
+    if (u === veche) return;
+    const uita = scrisa || veche !== null;
+    this.s = { ...this.s, unitatiRaport: u, ...(uita ? { flux: { ...this.s.flux, wco: null } } : {}) };
   }
 
   /** Procedura înaintează pe răspunsul (sau alarma) comenzii ei. */

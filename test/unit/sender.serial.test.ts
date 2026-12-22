@@ -77,13 +77,14 @@ const serialCu = (port: PortFals) => ({ requestPort: () => Promise.resolve(port)
 const text = (b: readonly Uint8Array[]): string => b.map((x) => new TextDecoder().decode(x)).join('');
 const asteapta = (ms = 20): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
 
-async function citeste(port: PortFals): Promise<{ primite: Uint8Array[]; inchideri: (string | null)[]; inchide: () => Promise<void> }> {
+async function citeste(port: PortFals): Promise<{ primite: Uint8Array[]; inchideri: (string | null)[]; pierderi: () => number; inchide: () => Promise<void> }> {
   const t = await deschideSerial(115200, serialCu(port));
   const primite: Uint8Array[] = [];
   const inchideri: (string | null)[] = [];
-  t.porneste((o) => { primite.push(o); }, (m) => { inchideri.push(m); });
+  let pierderi = 0;
+  t.porneste((o) => { primite.push(o); }, (m) => { inchideri.push(m); }, () => { pierderi++; });
   await asteapta();
-  return { primite, inchideri, inchide: () => t.inchide() };
+  return { primite, inchideri, pierderi: () => pierderi, inchide: () => t.inchide() };
 }
 
 const b = (s: string): Uint8Array => new TextEncoder().encode(s);
@@ -95,6 +96,7 @@ test('serial: o eroare de linie trecătoare nu închide transportul; citirea mer
     assert.equal(text(r.primite), 'ok\r\n<Idle|MPos:0,0,0>\r\n', `${nume}: datele de după eroare ajung`);
     // Fluxul al doilea s-a terminat (dispozitivul s-a închis fără eroare): abia atunci transportul se închide.
     assert.deepEqual(r.inchideri, [''], `${nume}: o singură închidere, la capătul fluxului`);
+    assert.equal(r.pierderi(), 1, `${nume}: sesiunea află că s-au pierdut octeți (o linie începută nu se mai lipește)`);
   }
 });
 

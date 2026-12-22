@@ -102,7 +102,8 @@ export function citesteRaspuns(linie: string): Raspuns {
   if (/^Grbl(?:HAL)? \S+/.test(t)) return { tip: 'banner', text: t };
   m = /^\[MSG:(.*)\]$/.exec(t);
   if (m) return { tip: 'mesaj', text: m[1] ?? '' };
-  if (/^\[[A-Z0-9.]+:.*\]$/.test(t) || /^\$\d+=/.test(t)) return { tip: 'date', text: t };
+  // Setările: `$13=1` (GRBL), dar și cele cu nume ale FluidNC (`$Report/Inches=On`, `$/axes/x/steps_per_mm=80`) și `$N0=…`.
+  if (/^\[[A-Z0-9.]+:.*\]$/.test(t) || /^\$\/?[A-Za-z0-9_]+(?:\/[A-Za-z0-9_]+)*=/.test(t)) return { tip: 'date', text: t };
   return { tip: 'necunoscut', text: t };
 }
 

@@ -473,6 +473,8 @@ export class EmulatorGrbl {
     if (!this.setari.has(n)) { this.trimite('error:3'); return; }
     if (v < 0) { this.trimite('error:4'); return; }
     this.setari.set(n, v);
+    // GRBL 1.1 (`settings.c`, `$13`): `system_flag_wco_change()`, deci WCO vine în raportul următor, în unitatea nouă.
+    if (n === 13) this.contorWco = 0;
     this.trimite('ok');
   }
 

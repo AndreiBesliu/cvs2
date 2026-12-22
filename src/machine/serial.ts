@@ -5,7 +5,7 @@
  *
  * Erorile citirii (felia 3.Bo, ADR 0152): o eroare de linie trecătoare (`BufferOverrunError`, `FramingError`, `ParityError`,
  * `BreakError`, de pildă interferențele axului pe USB) nu închide transportul: după specificație, `port.readable` devine un flux
- * nou, iar citirea merge mai departe. Cablul scos sau o eroare care pierde portul închid transportul cu motivul, iar portul se
+ * nou, iar citirea merge mai departe, iar sesiunea află că s-au pierdut octeți (felia 3.Bo-2). Cablul scos sau o eroare care pierde portul închid transportul cu motivul, iar portul se
  * închide aici, ca „Conectează” să-l poată deschide din nou (altfel browserul spune „The port is already open”).
  */
 import type { Transport } from './sesiune.ts';
@@ -56,7 +56,7 @@ export async function deschideSerial(
   return {
     fel: 'serial',
     scrie: (o) => scriitor.write(new Uint8Array(o)),
-    porneste(primit, laInchidere) {
+    porneste(primit, laInchidere, pierdut) {
       bucla = (async () => {
         let motiv = '';
         let capat = false;
@@ -70,8 +70,10 @@ export async function deschideSerial(
               if (value) primit(value);
             }
           } catch (e) {
-            // Trecătoare: `port.readable` e deja fluxul nou, iar bucla îl ia; altfel portul e pierdut.
+            // Trecătoare: `port.readable` e deja fluxul nou, iar bucla îl ia; altfel portul e pierdut. Octeții de pe linie s-au
+            // pierdut: sesiunea află, ca bucata de linie începută să nu se lipească de cea de după (recenzia 51038651965).
             if (!trecatoare(e)) { motiv = e instanceof Error ? e.message : String(e); break; }
+            pierdut?.();
           } finally {
             cititor.releaseLock();
             cititor = null;

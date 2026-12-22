@@ -23660,3 +23660,20 @@ putea pleca singur după banner; în sesiunea principală, pe `wip/3.Bn-sender`.
 - ADR 0151 (a doua completare), lista `3.Bn.py` (29).
 
 **Completed:** 22.12, 13:25; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-2: drumul FluidNC, linia ruptă după o eroare serială, WCO-ul după $13 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile feliei 3.Bo (51038638745, Opus 5.5; 51038651965, Opus 5.6); în sesiunea principală, pe
+`wip/3.Bo-inch-serial`, peste 3.Bn-2.
+**Started:** 22.12, 13:35.
+
+- **FluidNC:** cititorul răspunsurilor ia ca date și setările cu nume (`$Report/Inches=Off`, `$/axes/x/…=`, `$N0=…`). Înainte,
+  palparea la un FluidNC fără `$13` în `$$` primea un răspuns gol și se oprea mereu cu `unitati`; acum merge mai departe cu `$#`.
+- **Octeții pierduți:** portul serial anunță sesiunea după o eroare trecătoare (al treilea apel, opțional, al lui `porneste`).
+  Sesiunea aruncă bucata de linie începută și coada ei; cu ceva în drum (o comandă, o lucrare, o procedură) închide legătura cu
+  motivul `date-pierdute`, altfel citirea merge mai departe, cu un rând în jurnal.
+- **WCO-ul:** o unitate schimbată îl uită până vine unul nou; emulatorul îl retrimite după `$13`, ca GRBL.
+- Probele întâi, văzute căzând (linia lipită dădea Z −2,010). Proba lui 3.Bn-2 are aici și pasul `$$` al palpării.
+  ADR 0152 (completarea, precizia corectată), lista `3.Bo.py` (32).
+
+**Completed:** 22.12, 14:20; porțile în CI.

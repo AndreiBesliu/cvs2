@@ -95,7 +95,7 @@ const MOTIVE_RETEA: ReadonlySet<string> = new Set(['retea-nedeschis', 'retea-tim
 /** Motivul portului închis: gol (închis de dispozitiv) sau un cod al nostru se traduc; altfel, textul browserului. */
 const textMotiv = (m: string): string => {
   if (m === '') return t('masina.motiv.inchis');
-  if (m === 'fara-web-serial' || m === 'port-fara-scriere') return t(`masina.motiv.${m}`);
+  if (m === 'fara-web-serial' || m === 'port-fara-scriere' || m === 'date-pierdute') return t(`masina.motiv.${m}`);
   if (MOTIVE_RETEA.has(m)) return t(`masina.motiv.${m}` as CheieSimpla);
   const inchisa = /^retea-inchisa(?::(\d+))?$/.exec(m);
   return inchisa ? t('masina.motiv.retea-inchisa', { cod: inchisa[1] ?? '—' }) : m;

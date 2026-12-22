@@ -22,8 +22,8 @@ Din `$$` se ia `$13` (`0` mm, `1` inch). Dacă lipsește (FluidNC poate să nu-l
 Dacă nici atunci nu se poate afla, palparea se oprește cu motivul `unitati`: nimic coborât, nimic scris. Atingerea, `G92 Z` și
 `TLO` se înmulțesc cu 25,4 când raportarea e în inch, înaintea lui `G10 L2`. Acesta pleacă după `G91 G21 G38.2`, deci cu G21
 activ, și Z0 e în mm. Unitatea citită stă în starea palpării (`unitati`), iar valorile ținute (`zAtingere`, `zScris`) sunt
-în mm. Raportul în inch are o precizie de 0,00254 mm, deci Z0 poate diferi cu cel mult 0,0013 mm de cel scris în mm. Un GRBL
-adevărat face la fel.
+în mm. Raportul în inch are o precizie de 0,00254 mm, iar Z0 adună trei valori rotunjite (atingerea, `G92 Z`, `TLO`), deci poate
+diferi cu până la circa 0,004 mm de cel scris în mm (cu `G92` și `TLO` zero, cel mult 0,0013 mm). Un GRBL adevărat face la fel.
 
 **2. Sesiunea ține unitatea raportării fără nicio comandă în plus** (`unitatiRaport`). O află din trei locuri:
 - dintr-un `$$` citit de om sau din Setări;
@@ -63,5 +63,28 @@ care urmează specificația.
 ## Ce rămâne
 
 - Proba pe mașina owner-ului, întâi în aer: o palpare cu `$13=0` și una cu `$13=1`, pe aceeași placă, cu același Z0.
-- Nu e verificat dacă `$$` al FluidNC arată `$13`. Drumul prin `$Report/Inches` acoperă ambele cazuri.
+- Nu e verificat dacă `$$` al FluidNC arată `$13`. Drumul prin `$Report/Inches` acoperă ambele cazuri (din 3.Bo-2, și prin flux).
 - Cablul scos în timpul unei lucrări nu e probat în browser, doar cu portul fals.
+
+## Completarea după recenzie (22.12.2026, felia 3.Bo-2)
+
+Recenziile feliei (51038638745, Opus 5.5; 51038651965, Opus 5.6) au găsit două lucruri importante și trei mărunțișuri. Acum:
+
+- **Drumul FluidNC merge prin aplicație.** Cititorul răspunsurilor știa ca date doar `[…]` și `$<cifre>=`, deci
+  `$Report/Inches=Off` ieșea „necunoscut”, fluxul nu-l lega de comandă, iar palparea primea un răspuns gol și se oprea mereu cu
+  `unitati`. Acum și setările cu nume sunt date (`$Report/Inches=On`, `$/axes/x/steps_per_mm=80`, `$N0=…`): palparea merge mai
+  departe cu `$#`, iar un `$Report/Inches` citit de om în consolă spune unitatea.
+- **Octeții pierduți nu mai fac o linie falsă.** După o eroare trecătoare a portului, bucata de linie începută se lipea de cea
+  de după: din `[PRB:0.000,0.000,-25.010:1]` putea ieși Z −2,010, iar Z0 s-ar fi scris greșit, fără avertisment; un `ok` pierdut
+  ar fi ținut lucrarea în loc. Portul spune acum sesiunii că s-au pierdut octeți (al treilea apel al lui `porneste`, opțional:
+  o legătură TCP nu pierde octeți). Sesiunea aruncă bucata începută și ce vine până la primul capăt de linie. Cu ceva care
+  așteaptă răspuns (o comandă în drum, o lucrare, o procedură), închide legătura cu motivul `date-pierdute` și închide portul,
+  ca înainte de 3.Bo; fără nimic în drum (s-a pierdut cel mult un raport), citirea merge mai departe, cu un rând în jurnal.
+- **WCO-ul nu rămâne din altă unitate.** O unitate schimbată (scrisă de om, sau alta decât cea știută) uită ultimul WCO până
+  vine unul nou, deci panoul nu mai scade un WCO în mm dintr-o poziție în inch. Emulatorul trimite WCO în raportul de după
+  `$13`, ca GRBL (`system_flag_wco_change`).
+- Precizia din §1, corectată: trei valori rotunjite, deci circa 0,004 mm.
+
+Probele, scrise întâi și văzute căzând: cititorul (`$Report/Inches=Off`, `$N0=…`, `$/axes/…=`), palparea la FluidNC prin
+sesiune (`Off` și `On`), consola, octeții pierduți fără nimic în drum și cu un jog în drum, eroarea trecătoare care anunță
+pierderea, WCO-ul după `$13` în emulator și în sesiune. Otrăvurile U26–U33.

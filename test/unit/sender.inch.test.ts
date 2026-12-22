@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { EmulatorGrbl } from '../../src/machine/emulator.ts';
 import { deschideSimulata } from '../../src/machine/MasinaSimulata.ts';
 import { PALPARE_IMPLICITA, pasPalpare, pornestePalpare, type ParametriPalpare, type StarePalpare } from '../../src/machine/proceduri.ts';
-import { pozitieInMm, unitatiDinSetari } from '../../src/machine/raspunsuri.ts';
+import { citesteRaspuns, pozitieInMm, unitatiDinSetari } from '../../src/machine/raspunsuri.ts';
 import { SesiuneMasina, type Transport } from '../../src/machine/sesiune.ts';
 import { CeasFals, primitiFaraTimpReal } from './ajutor-sender.ts';
 
@@ -187,13 +187,23 @@ test('sesiunea: palparea cu $13=1 scrie același Z0 ca în mm (G54 Z −45 pe pl
 
 function transportFals() {
   let primit: ((o: Uint8Array) => void) | null = null;
+  let pierdut: (() => void) | undefined;
+  const scrise: string[] = [];
+  let inchideri = 0;
   const t: Transport = {
     fel: 'serial',
-    scrie: () => Promise.resolve(),
-    porneste: (p) => { primit = p; },
-    inchide: () => Promise.resolve(),
+    scrie: (o) => { const x = new TextDecoder().decode(o); if (x.endsWith('\n')) scrise.push(x.trim()); return Promise.resolve(); },
+    porneste: (p, _i, l) => { primit = p; pierdut = l; },
+    inchide: () => { inchideri++; return Promise.resolve(); },
   };
-  return { t, spune: (l: string) => { primit?.(new TextEncoder().encode(`${l}\r\n`)); } };
+  return {
+    t, scrise, inchideri: () => inchideri,
+    spune: (l: string) => { primit?.(new TextEncoder().encode(`${l}\r\n`)); },
+    /** Octeți fără capăt de linie (o bucată dintr-o linie). */
+    bucata: (x: string) => { primit?.(new TextEncoder().encode(x)); },
+    /** O eroare trecătoare a portului: octeții de pe linie s-au pierdut. */
+    pierde: () => { pierdut?.(); },
+  };
 }
 async function clipa(): Promise<void> { for (let k = 0; k < 10; k++) await Promise.resolve(); }
 
@@ -227,4 +237,145 @@ test('sesiunea: $Report/Inches=On cu ok o face inch (FluidNC); repornirea și de
   assert.equal(s.stare().unitatiRaport, 'inch');
   await s.deconecteaza();
   assert.equal(s.stare().unitatiRaport, null, 'altă conexiune poate fi alt controler');
+});
+
+// ——— Drumul FluidNC prin sesiune și octeții pierduți (recenziile 51038638745 și 51038651965, felia 3.Bo-2) ———
+
+test('cititorul: o setare cu nume ($Report/Inches=Off, $N0=…, $/axes/x/…=) e date, ca $13=1; o linie oarecare rămâne necunoscută', () => {
+  for (const l of ['$Report/Inches=Off', '$N0=G20', '$/axes/x/steps_per_mm=80.000', '$13=1']) {
+    assert.deepEqual(citesteRaspuns(l), { tip: 'date', text: l }, l);
+  }
+  assert.equal(citesteRaspuns('$ x').tip, 'necunoscut');
+  assert.equal(citesteRaspuns('Report/Inches=On').tip, 'necunoscut');
+});
+
+const IDLE = '<Idle|MPos:0.000,0.000,0.000|FS:0,0>';
+async function sesiuneFalsa() {
+  const s = new SesiuneMasina(new CeasFals());
+  const f = transportFals();
+  await s.conecteaza(f.t);
+  f.spune(IDLE);
+  await clipa();
+  if (f.scrise.at(-1) === '$G') { f.spune('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]'); f.spune('ok'); f.spune(IDLE); await clipa(); }
+  return { s, f };
+}
+
+test('sesiunea: palparea la FluidNC fără $13 în $$ citește $Report/Inches prin flux și merge mai departe cu $#', async () => {
+  for (const [raspuns, unitate] of [['$Report/Inches=Off', 'mm'], ['$Report/Inches=On', 'inch']] as const) {
+    const { s, f } = await sesiuneFalsa();
+    assert.equal(s.palpeaza({ ...PALPARE_IMPLICITA, wcs: 'G54' }), true);
+    await clipa();
+    assert.equal(f.scrise.at(-1), '$G');
+    f.spune('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]');
+    f.spune('ok');
+    f.spune(IDLE);
+    await clipa();
+    assert.equal(f.scrise.at(-1), '$$');
+    for (const l of ['$Stepping/Pulse_us=4', '$Stepping/IdleMsecs=255', '$Firmware/Build=b1']) f.spune(l);
+    f.spune('ok');
+    f.spune(IDLE);
+    await clipa();
+    assert.equal(f.scrise.at(-1), '$Report/Inches');
+    f.spune(raspuns);
+    f.spune('ok');
+    f.spune(IDLE);
+    await clipa();
+    const p = s.stare().procedura;
+    assert.ok(p?.fel === 'palpare' && p.stare.pas === 'offset', `${raspuns}: ${JSON.stringify(p)}`);
+    assert.equal(f.scrise.at(-1), '$#', raspuns);
+    assert.equal(s.stare().unitatiRaport, unitate, raspuns);
+    await s.deconecteaza();
+  }
+});
+
+test('sesiunea: un $Report/Inches citit de om în consolă spune unitatea (FluidNC)', async () => {
+  const { s, f } = await sesiuneFalsa();
+  s.eveniment({ tip: 'manual', id: 'c1', text: '$Report/Inches' });
+  await clipa();
+  assert.equal(f.scrise.at(-1), '$Report/Inches');
+  f.spune('$Report/Inches=On');
+  f.spune('ok');
+  await clipa();
+  assert.equal(s.stare().unitatiRaport, 'inch');
+  assert.ok(s.stare().jurnal.some((l) => l.fel === 'raspuns' && l.text === '$Report/Inches=On'), 'răspunsul ajunge la comanda omului');
+});
+
+test('sesiunea: octeți pierduți fără nimic în drum: bucata ruptă nu se lipește de cea de după, legătura rămâne', async () => {
+  const { s, f } = await sesiuneFalsa();
+  f.spune('<Idle|MPos:1.000,0.000,0.000|FS:0,0>');
+  await clipa();
+  // „-25.010” rupt în „-2” și „.010”: lipite, ar face un raport valid cu Z −2,010.
+  f.bucata('<Idle|MPos:0.000,0.000,-2');
+  f.pierde();
+  f.spune('.010|FS:0,0>');
+  await clipa();
+  assert.equal(s.stare().conexiune, 'conectat');
+  assert.deepEqual(s.stare().flux.raport?.pozitie?.valori, [1, 0, 0], 'linia lipită nu e citită');
+  assert.ok(s.stare().jurnal.some((l) => l.cod === 'date-pierdute'), 'pierderea e în jurnal');
+  f.spune('<Idle|MPos:2.000,0.000,0.000|FS:0,0>');
+  await clipa();
+  assert.deepEqual(s.stare().flux.raport?.pozitie?.valori, [2, 0, 0], 'liniile întregi de după se citesc');
+});
+
+test('sesiunea: octeți pierduți cât o comandă așteaptă răspuns (un ok, o atingere s-ar putea pierde): legătura se închide, cu motivul', async () => {
+  const { s, f } = await sesiuneFalsa();
+  assert.equal(s.jog({ Z: 1 }, 1000), true);
+  await clipa();
+  assert.equal(s.stare().flux.inZbor.length, 1);
+  f.bucata('o');
+  f.pierde();
+  f.spune('k');
+  await clipa();
+  assert.equal(s.stare().conexiune, 'deconectat');
+  assert.equal(s.stare().eroare, 'date-pierdute');
+  assert.equal(f.inchideri(), 1, 'portul se închide, ca „Conectează” să-l poată deschide din nou');
+  assert.ok(s.stare().jurnal.some((l) => l.cod === 'port-inchis' && l.motiv === 'date-pierdute'));
+});
+
+test('emulatorul: după $13=1 (și $13=0), raportul următor are WCO, în unitatea nouă (GRBL: system_flag_wco_change)', () => {
+  const e = new EmulatorGrbl();
+  assert.deepEqual(citeste(e, 'G10 L2 P1 Z-45'), ['ok']);
+  e.scrie('?');
+  assert.match(e.citeste().find((l) => l.startsWith('<')) ?? '', /WCO:0\.000,0\.000,-45\.000/);
+  e.scrie('?');
+  assert.doesNotMatch(e.citeste().find((l) => l.startsWith('<')) ?? '', /WCO/, 'apoi doar o dată la câteva rapoarte');
+  assert.deepEqual(citeste(e, '$13=1'), ['ok']);
+  e.scrie('?');
+  assert.match(e.citeste().find((l) => l.startsWith('<')) ?? '', /WCO:0\.0000,0\.0000,-1\.7717/, 'imediat, în inch');
+  assert.deepEqual(citeste(e, '$13=0'), ['ok']);
+  e.scrie('?');
+  assert.match(e.citeste().find((l) => l.startsWith('<')) ?? '', /WCO:0\.000,0\.000,-45\.000/, 'imediat, în mm');
+});
+
+test('sesiunea: o unitate nouă a raportării uită WCO-ul de dinainte (alt fel de număr), până vine unul nou', async () => {
+  const { s, f } = await sesiuneFalsa();
+  f.spune('<Idle|MPos:0.000,0.000,0.000|FS:0,0|WCO:0.000,0.000,-45.000>');
+  await clipa();
+  assert.deepEqual(s.stare().flux.wco, [0, 0, -45]);
+  // Unitatea aflată prima dată (un $$ cu $13=0) nu e o schimbare: WCO-ul rămâne.
+  s.eveniment({ tip: 'manual', id: 'c0', text: '$$' });
+  await clipa();
+  f.spune('$13=0');
+  f.spune('ok');
+  await clipa();
+  assert.equal(s.stare().unitatiRaport, 'mm');
+  assert.deepEqual(s.stare().flux.wco, [0, 0, -45]);
+  f.spune(IDLE);
+  await clipa();
+  s.eveniment({ tip: 'manual', id: 'c1', text: '$13=1' });
+  await clipa();
+  f.spune('ok');
+  await clipa();
+  assert.equal(s.stare().unitatiRaport, 'inch');
+  assert.equal(s.stare().flux.wco, null, 'un WCO în mm scăzut dintr-un MPos în inch ar da o poziție greșită');
+  f.spune('<Idle|MPos:0.0000,0.0000,0.0000|FS:0,0|WCO:0.0000,0.0000,-1.7717>');
+  await clipa();
+  assert.deepEqual(s.stare().flux.wco, [0, 0, -1.7717]);
+  // Aceeași unitate spusă din nou (un $$ cu $13=1) nu-l uită.
+  s.eveniment({ tip: 'manual', id: 'c2', text: '$$' });
+  await clipa();
+  f.spune('$13=1');
+  f.spune('ok');
+  await clipa();
+  assert.deepEqual(s.stare().flux.wco, [0, 0, -1.7717]);
 });

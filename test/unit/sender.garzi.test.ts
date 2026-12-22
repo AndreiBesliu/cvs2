@@ -386,6 +386,12 @@ test('Oprește între pașii palpării, cu un Idle venit înaintea bannerului: c
   f.spune('ok');
   f.spune(IDLE);
   await clipa();
+  // Unitatea raportării (felia 3.Bo): `$$`, cu `$13=0`.
+  assert.equal(f.scrise.at(-1), '$$');
+  f.spune('$13=0');
+  f.spune('ok');
+  f.spune(IDLE);
+  await clipa();
   assert.equal(f.scrise.at(-1), '$#');
   for (const l of DIEZ) f.spune(l);
   f.spune('ok');

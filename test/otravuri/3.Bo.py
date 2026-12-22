@@ -88,6 +88,26 @@ o('U24', SR, "              if (done) { capat = true; break; }", "              
 o('U25', SR, "    try { scriitor.releaseLock(); } catch { /* o scriere încă în drum: portul se închide oricum */ }", "", 'serial',
   'scriitorul rămâne luat: port.close() e refuzat, portul rămâne deschis')
 
+# După recenziile 51038638745 (Opus 5.5) și 51038651965 (Opus 5.6), felia 3.Bo-2.
+o('U26', RS, "/^\\$\\/?[A-Za-z0-9_]+(?:\\/[A-Za-z0-9_]+)*=/.test(t)", "/^\\$\\d+=/.test(t)", 'proceduri',
+  '`$Report/Inches=Off` iese necunoscut: palparea la FluidNC primește un răspuns gol și se oprește mereu cu `unitati`')
+o('U27', SR, "            pierdut?.();\n", "", 'serial',
+  'după o eroare trecătoare, sesiunea nu află că s-au pierdut octeți: bucata de linie se lipește de cea de după')
+o('U28', SE, "    if (this.aruncaPanaLaCapat) {\n      const k = text.indexOf('\\n');", "    if (false) {\n      const k = text.indexOf('\\n');", 'proceduri',
+  'coada liniei rupte se citește: „.010|FS:0,0>” singur nu face rău, dar „-2” + „.010” lipite da')
+o('U29', SE, "  private datePierdute(t: Transport): void {\n    this.rest = '';", "  private datePierdute(t: Transport): void {", 'proceduri',
+  'bucata de linie începută rămâne și se lipește de cea de după: un raport cu Z −2,010 în loc de −25,010')
+o('U30', SE, "    if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza) || inCurs(this.s.procedura)) {\n      this.inchis('date-pierdute');",
+  "    if (false) {\n      this.inchis('date-pierdute');", 'proceduri',
+  'cu un jog (sau o atingere) în drum, octeții pierduți nu închid legătura: un ok sau PRB pierdut trece neobservat')
+o('U31', EM, "    if (n === 13) this.contorWco = 0;\n", "", 'proceduri',
+  'emulatorul nu retrimite WCO după $13: până la 9 rapoarte, panoul scade un WCO în mm dintr-o poziție în inch')
+o('U32', SE, "    this.s = { ...this.s, unitatiRaport: u, ...(uita ? { flux: { ...this.s.flux, wco: null } } : {}) };",
+  "    this.s = { ...this.s, unitatiRaport: u };", 'proceduri',
+  'sesiunea ține WCO-ul în mm după $13=1: poziția de lucru afișată e greșită câteva secunde')
+o('U33', SE, "    const uita = scrisa || veche !== null;", "    const uita = true;", 'proceduri',
+  'unitatea aflată prima dată (un $$) uită WCO-ul, deși era deja în unitatea ei: poziția dispare fără motiv')
+
 SETURI = {
   'proceduri': ['test/unit/sender.inch.test.ts', 'test/unit/sender.proceduri.test.ts'],
   'serial': ['test/unit/sender.serial.test.ts'],

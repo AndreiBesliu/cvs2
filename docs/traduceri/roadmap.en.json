@@ -7925,6 +7925,10 @@
       "ro": "Corpusul de aur al documentului",
       "en": "The document gold corpus"
     },
+    "dceefdebeeac093d": {
+      "ro": "Drumul FluidNC prin aplicație, linia ruptă după o eroare serială, WCO-ul după `$13`",
+      "en": "The FluidNC path through the app, the broken line after a serial error, the WCO after `$13`"
+    },
     "dd8923e399d1b3dd": {
       "ro": "**Reparația recenziei lui 29.A↑e-3** (48022679817; fără mașină; ADR 0400 §C 9). Panoul „Abonamentul…” judecă dreptul ținut cum îl vede poarta exportului (`dreptLaZi` la clipa de acum): un abonament pe același nivel, dar expirat local (grația trecută sau zilele offline depășite cu fila deschisă), se reconfirmă la deschidere, deci exportul și Pornește nu mai rămân oprite până la o reîncărcare. Proba unitară, scrisă întâi și văzută căzând. Otrăvurile `29.A-e4`.",
       "en": "**The fix from the review of 29.A↑e-3** (48022679817; no machine; ADR 0400 §C 9). The “Subscription…” panel judges the stored entitlement the way the export gate sees it (`dreptLaZi` at the present moment): a subscription on the same tier but expired locally (the grace period passed, or the offline days exceeded with the tab open) is reconfirmed on opening, so export and Start no longer stay blocked until a reload. The unit test, written first and seen failing. The `29.A-e4` poisons."
@@ -8772,6 +8776,10 @@
     "f4de93397ebdd7a4": {
       "ro": "Ghilotina, așezarea pe benzi",
       "en": "The guillotine, arranging in strips"
+    },
+    "f50163ff48076d3d": {
+      "ro": "**Drumul FluidNC prin aplicație, linia ruptă după o eroare serială, WCO-ul după `$13`** (mișcă mașina; ADR 0152, completarea; recenziile 51038638745 și 51038651965, în sesiunea principală, pe `wip/3.Bo-inch-serial`): setările cu nume (`$Report/Inches=Off`) sunt date, deci palparea la FluidNC fără `$13` în `$$` merge mai departe cu `$#`, iar consola spune unitatea; după o eroare trecătoare a portului, bucata de linie începută nu se mai lipește de cea de după (un `PRB` cu altă cotă), iar cu ceva în drum legătura se închide cu motivul `date-pierdute`; o unitate schimbată uită WCO-ul vechi, iar emulatorul îl retrimite după `$13`; precizia din ADR, corectată (circa 0,004 mm). Probele întâi (`sender.inch.test.ts`, `sender.serial.test.ts`), văzute căzând; lista `3.Bo.py` (32). Proba pe mașină, întâi în aer, e a owner-ului",
+      "en": "**The FluidNC path through the app, the broken line after a serial error, the WCO after `$13`** (moves the machine; ADR 0152, the addition; the reviews 51038638745 and 51038651965, in the main session, on `wip/3.Bo-inch-serial`): named settings (`$Report/Inches=Off`) are data, so probing on a FluidNC without `$13` in `$$` goes on with `$#`, and the console tells the unit; after a transient port error, the started piece of a line no longer sticks to the next one (a `PRB` with another height), and with something in flight the connection closes with the reason `date-pierdute`; a changed unit forgets the old WCO, and the emulator resends it after `$13`; the precision in the ADR, corrected (about 0.004 mm). Tests first (`sender.inch.test.ts`, `sender.serial.test.ts`), seen failing; the list `3.Bo.py` (32). The probe on the machine, in the air first, is the owner’s"
     },
     "f549b06387f33488": {
       "ro": "„Ia-l în catalog”",
