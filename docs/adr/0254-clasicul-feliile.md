@@ -451,6 +451,7 @@ Mărunțișurile recenziei lotului -15…-33 (50986373766, fără nimic importan
 - **Săgețile, Home și End în filele foilor** schimbau foaia activă cu meniul foii vechi încă deschis (`aria-expanded` pe fila
   veche), deci „Duplică” sau „Șterge”, atinse cu Tab, lucrau pe foaia veche. Acum închid meniul, cu proba pe toate patru taste.
 - **Documentele:** rândurile lui -5, -32, -33 și -31 din fișa etapei stau în ordinea orei; starea liniei (`aranjamente.md`) e la zi.
+- **Otrăvurile 28.2-36:** 3 / 3.
 
 ## Implementarea (28.2↑-31)
 
