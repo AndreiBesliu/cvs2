@@ -4445,6 +4445,10 @@
       "ro": "3.Cp (întinzătorul șenilei, ADR 0287)",
       "en": "3.Cp (the track tensioner, ADR 0287)"
     },
+    "7ab72191911da5ac": {
+      "ro": "**Insulele: „Verifică vectorii”, „Arată traseul” și 3D, împreună** (cererea owner-ului din 22.12, „astea 3 ar trebui sa stea impreuna”, transmisă de sesiunea principală). În Insule, peste telefon, „Arată traseul” trece din bara de jos în extensia barei de sus, între „Verifică vectorii” și 3D, iar grupurile lor stau lipite, fiecare cu culoarea categoriei lui (nicio culoare ținută nu se pierde); tasta T și rândul din paletă rămân; Clasicul, Atelierul și telefonul își păstrează locul. **Proba întâi:** `insule.traseu.spec.ts` (5), `bara.randuri.spec.ts` (+2: un rând la 1280 px cu fontul lat, în ambele limbi). **Otrăvurile:** 28.2-39.",
+      "en": "**Islands: “Check vectors”, “Show toolpath” and 3D, together** (the owner's request from 22.12, „astea 3 ar trebui sa stea impreuna” (these 3 should sit together), relayed by the principal session). In Islands, above phone width, “Show toolpath” moves from the bottom bar into the top bar's extension, between “Check vectors” and 3D, and their groups sit side by side, each in its category's colour (no stored colour is lost); the T key and the palette row stay; Classic, Atelier and the phone keep their place. **Test first:** `insule.traseu.spec.ts` (5), `bara.randuri.spec.ts` (+2: one row at 1280 px with the wide font, in both languages). **Poisons:** 28.2-39."
+    },
     "7abff74f22f5da8f": {
       "ro": "Importul VRML 2.0",
       "en": "VRML 2.0 import"
@@ -7024,6 +7028,10 @@
     "c18376b038bc74d6": {
       "ro": "Incrustațiile",
       "en": "Inlays"
+    },
+    "c19ec1b610b23e96": {
+      "ro": "Insulele: „Verifică vectorii”, „Arată traseul” și 3D, împreună",
+      "en": "Islands: “Check vectors”, “Show toolpath” and 3D, together"
     },
     "c1c67c8e9871a34e": {
       "ro": "Ieșirea din foaie (cerința owner-ului de la încercarea prototipului, `BRIEF.md` §16.3): avertismentul în bara de jos, niciodată pe pânză; exportul cere confirmare când discul frezei trece de marginea foii, iar confirmarea se scrie în antet; oracolul independent refuză tăierea în afara foii fără declarație",

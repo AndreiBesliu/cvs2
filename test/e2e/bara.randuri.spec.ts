@@ -129,6 +129,24 @@ test('cu un font lat, extensia rămâne în fereastră la 1280 și la 1320 px', 
   intreaga(await masoara(page, EXTENSIE), 'extensia la 1280, fontul lat');
 });
 
+// Felia 28.2↑-39: „Arată traseul” a trecut în extensie, lângă Verifică și 3D (cererea owner-ului din 22.12). Extensia rămâne
+// pe un rând la 1280 px cu fontul lat, în ambele limbi, iar la 1024 px nimic nu iese din fereastră.
+for (const limba of ['ro', 'en'] as const) {
+  test(`cu „Arată traseul” în extensie: un rând la 1280 px cu fontul lat, nimic afară la 1024 px (${limba})`, async ({ page }) => {
+    await page.addInitScript((l) => { localStorage.setItem('cncvs2.limba', l); }, limba);
+    await cuDreptunghi(page, 1280);
+    await expect(page.locator(`${EXTENSIE} [data-actiune="vedere.traseu"]`)).toBeVisible();
+    await page.evaluate(() => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); });
+    const m = await masoara(page, EXTENSIE);
+    intreaga(m, `extensia la 1280, fontul lat (${limba})`);
+    expect(m.bara.jos - m.bara.sus, `extensia are un rând la 1280, fontul lat (${limba})`).toBeLessThan(UN_RAND);
+    await page.setViewportSize({ width: 1024, height: 720 });
+    await expect.poll(async () => (await masoara(page, EXTENSIE)).fereastra).toBe(1024);
+    intreaga(await masoara(page, EXTENSIE), `extensia la 1024, fontul lat (${limba})`);
+    intreaga(await masoara(page, BARA), `bara la 1024, fontul lat (${limba})`);
+  });
+}
+
 test('cu densitatea mare (butoane de 48 px), la 1440 px extensia nu încape pe un rând: trece pe două, în fereastră, iar bara de acțiuni rămâne la mijloc', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('cncvs2.aranjament', '{"v":1,"aranjament":"modern","densitate":"mare"}'); });
   await cuDreptunghi(page, 1440, 900);

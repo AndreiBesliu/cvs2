@@ -151,3 +151,19 @@ recomandarile tale si la cele vechi”).
   deci partea aceea a plecat.
 - **Proba:** `test/e2e/bara.strans.spec.ts` (lățimea butoanelor doar cu iconiță la 1920 px; cele două rânduri și insula la
   1100 px, cu densitatea mare la 1280 px și în Atelier la 1280 px). Otrăvurile: `test/otravuri/3.Bf.py`.
+
+## Completarea din 22.12.2026 (felia 28.2↑-39): Verifică, Arată traseul și 3D, împreună
+
+Cererea owner-ului din 22.12.2026, cu o captură a Insulelor la ~1000 px, cu cele trei butoane încercuite: „astea 3 ar trebui
+sa stea impreuna” („Verifică vectorii” și „3D”, în extensia barei; „Arată traseul”, în colțul din dreapta-jos).
+
+- **În Insule, peste telefon, „Arată traseul” stă în extensie**, în grupul vederii, înaintea lui 3D. Carcasa îl pune acolo
+  (lista `extensie` a aranjamentului, `src/ui/aranjament.ts`; modulul editării îi lasă locul) și îl scoate din bara de jos.
+  Butonul e același (aceeași acțiune din registru, aceeași tastă T, același sfat), deci și `data-actiune` rămâne unic.
+- **Grupurile Verifică și vederea sunt lipite** (`.grupuri-lipite`): fără linia despărțitoare și fără gol, colțurile dintre
+  ele drepte. Fiecare își păstrează categoria și culoarea din Setări › Bara: nicio culoare ținută în browser nu se pierde
+  (unite într-o singură categorie, una dintre culorile alese ar fi plecat).
+- **Pe telefon, în Atelier și în Clasic**, „Arată traseul” rămâne unde era (jos, respectiv bara de stare). Lipirea celor două
+  grupuri se vede în toate aranjamentele cu extensia.
+- **Locul:** extensia încape pe un rând la 1280 px, cu fontul lat, în ambele limbi; la 1024 px nimic nu iese din fereastră.
+- **Proba:** `test/e2e/insule.traseu.spec.ts` și două cazuri noi în `bara.randuri.spec.ts`. Otrăvurile: `test/otravuri/28.2-39.py`.

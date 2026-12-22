@@ -409,6 +409,8 @@ export type ProprietatiEditare = {
   readonly onProiecte?: () => void;
   /** „Toate foile pe pânză” (ADR 0210 §1): cotele foilor vecine se văd și ele, după setare (ADR 0330, felia a-4). */
   readonly toateFoile?: boolean;
+  /** Uneltele carcasei din extensia barei (felia 28.2↑-39; la Insule, „Arată traseul”), puse în grupul vederii, înaintea lui 3D. */
+  readonly extensieCarcasa?: ReactNode;
   /**
    * Programul ultimului export ocolit (ADR 0395 §5), doar cât documentul și foaia activă sunt cele ale exportului: „Tăiat” din
    * vederea 3D îl simulează pe el.
@@ -2518,6 +2520,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         );
         const vedereSectiune = (
           <span className="sectiune-extensie" role="toolbar" aria-label={t('editare.3d')} data-testid="extensie-vedere">
+            {p.extensieCarcasa}
             <button type="button" className="aliniaza vedere-3d-buton" aria-pressed={vedere3d} title={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')}
               aria-label={vedere3d ? t('editare.3d.ascunde') : t('editare.3d.arata')} data-editare="vedere-3d" onClick={() => { din('trasee.vedere-3d'); }}>
               3D
@@ -2575,9 +2578,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             <span className="separator" aria-hidden="true" />
             {grup('taiere', <>{taiereSectiune}{conversieSectiune}{coteSectiune}</>)}
             <span className="separator" aria-hidden="true" />
-            {grup('verificare', verificareSectiune)}
-            <span className="separator" aria-hidden="true" />
-            {grup('vedere', vedereSectiune)}
+            {/* Verifică, Arată traseul și 3D stau împreună (cererea owner-ului din 22.12): grupurile lor, lipite, fără separator. */}
+            <span className="grupuri-lipite">
+              {grup('verificare', verificareSectiune)}
+              {grup('vedere', vedereSectiune)}
+            </span>
             {contSectiune ? (
               <>
                 <span className="separator" aria-hidden="true" />

@@ -16,11 +16,11 @@ indicator below; the open tab shows its name, the others only their icon.
 In the **Design** window, the canvas fills the screen; floating above it are:
 - the **top bar**: the drawing tools, Snap and Grid, Undo and Redo and, at its end, the files: **Import** and
   **Export**;
-- the **bar extension** just below: alignment, mirroring, copying, offset, the boolean and the 3D view;
+- the **bar extension** just below: alignment, mirroring, copying, offset, the boolean and, together, “Check vectors”, “Show toolpath” and the 3D view;
 - on the left, the **On the sheet** panel: the sheet's shapes, with the part and operations of each; on the right, the
   **Properties** panel;
-- at the bottom: what is selected, the cursor on the sheet (in mm, from the sheet's bottom-left corner), the zoom, the error
-  journal and “Show toolpath”;
+- at the bottom: what is selected, the cursor on the sheet (in mm, from the sheet's bottom-left corner), the zoom, and the error
+  journal (on a phone, also “Show toolpath”);
 - on the canvas, in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**, as icons
   only (each one's name is in its tooltip).
 
@@ -200,8 +200,7 @@ of 3"). The app remembers the active sheet in the browser: when you open the pro
 
 **All sheets on the canvas.** The sheets sit on the canvas side by side, in the order of the list, 100 mm apart, each with its
 name above it. The active one is live, with its rulers; the others are dimmed and cannot be edited. A **double click** on a
-dimmed sheet makes it active, without the canvas jumping. The **All sheets on the canvas** button, at the bottom right (next to
-"Show toolpath"), turns the dimmed sheets off and on: on, it frames them all; off, only the active sheet stays, framed. The
+dimmed sheet makes it active, without the canvas jumping. The **All sheets on the canvas** button, at the bottom right turns the dimmed sheets off and on: on, it frames them all; off, only the active sheet stays, framed. The
 choice is remembered in the browser. `Home` frames the active sheet.
 
 **New sheet.** The **+ New sheet** button, under the list, adds a sheet after the active one, with the same size and the same
@@ -2569,7 +2568,7 @@ plus 0.5 mm, or a flange no thicker than the tabs. Without a step, resting on th
 %% capitol: traseu
 %% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
-**Show toolpath** (`T`, or the button in the bottom bar) computes the document's program and draws the cutter's path on the
+**Show toolpath** (`T`, or the button in the top bar's extension, next to “Check vectors” and 3D; in Atelier and on a phone, in the bottom bar; in Classic, in the status bar) computes the document's program and draws the cutter's path on the
 canvas: cuts in green, rapid moves in grey. Next to it the **job time** appears, estimated for the machine's settings (GRBL
 1.1h's factory settings, or the `$$` settings pasted in the export window).
 

@@ -16,10 +16,9 @@ celelalte doar iconița.
 În fereastra **Proiectare**, pânza ține tot ecranul; deasupra ei plutesc:
 - **bara de sus**: uneltele de desen, Lipire și Grilă, Anulează și Reface și, la capăt, fișierele: **Importă** și
   **Exportă**;
-- **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul și vederea 3D;
+- **extensia barei**, dedesubt: alinierea, oglindirea, copierea, offsetul, booleanul, iar împreună „Verifică vectorii”, „Arată traseul” și vederea 3D;
 - în stânga, panoul **Pe foaie**: formele foii, cu piesa și operațiile fiecăreia; în dreapta, panoul **Proprietăți**;
-- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul, jurnalul de erori și „Arată
-  traseul”;
+- jos: ce e selectat, cursorul pe foaie (în mm, din colțul stânga-jos al foii), zoomul și jurnalul de erori (pe telefon, și „Arată traseul”);
 - pe planșă, în colțul de jos, din dreapta: **+** (Mărește), **−** (Micșorează) și **Arată toată foaia**, doar cu
   iconițele (numele, în sfatul fiecăruia).
 
@@ -194,7 +193,7 @@ redeschidere, proiectul pornește pe ea.
 
 **Toate foile pe pânză.** Foile stau pe pânză una lângă alta, în ordinea listei, la 100 mm una de alta, fiecare cu numele
 deasupra. Cea activă e vie, cu riglele ei; celelalte sunt estompate și nu se pot edita. **Dublu-clic** pe o foaie estompată o
-face activă, fără ca pânza să sară. Butonul **Toate foile pe pânză**, din dreapta-jos (lângă „Arată traseul”), oprește și
+face activă, fără ca pânza să sară. Butonul **Toate foile pe pânză**, din dreapta-jos, oprește și
 pornește foile estompate: pornit, le încadrează pe toate; oprit, rămâne doar foaia activă, încadrată. Alegerea se ține minte
 în browser. `Home` încadrează foaia activă.
 
@@ -2481,7 +2480,7 @@ cel mult cât punțile de groasă. Fără treaptă, sprijinul pe umăr.
 %% capitol: traseu
 %% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
-**Arată traseul** (`T`, sau butonul din bara de jos) calculează programul documentului și desenează pe pânză drumul frezei:
+**Arată traseul** (`T`, sau butonul din extensia barei de sus, lângă „Verifică vectorii” și 3D; în Atelier și pe telefon, din bara de jos; în Clasic, din bara de stare) calculează programul documentului și desenează pe pânză drumul frezei:
 tăierile cu verde, mișcările rapide cu gri. Lângă el apare **timpul jobului**, estimat pentru setările mașinii (cele din
 fabrică ale GRBL 1.1h, sau setările `$$` lipite în fereastra exportului).
 

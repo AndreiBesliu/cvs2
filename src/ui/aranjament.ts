@@ -136,6 +136,11 @@ export type Aranjament = {
    * id-ul Clasicului), fără locuri ascunse în care s-ar pierde Lipire, Grilă și vederea. Lipsă la Insule și la Atelier.
    */
   readonly telefon?: Aranjament;
+  /**
+   * Uneltele puse de carcasă în extensia barei de sus, în grupul vederii (felia 28.2↑-39), scoase din bara de jos peste
+   * telefon (pe telefon rămân jos). Lipsă la Clasic și la Atelier.
+   */
+  readonly extensie?: readonly Unealta[];
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -203,6 +208,10 @@ export const ARANJAMENT_MODERN: Aranjament = {
   docuri: { stanga: ['lista'], dreapta: ['proprietati'] },
   ferestre: ['proiectare', 'masina', 'imprimanta'],
   taierea: 'lista',
+  // „Arată traseul” lângă „Verifică vectorii” și „3D” (cererea owner-ului din 22.12: „astea 3 ar trebui sa stea impreuna”):
+  // în extensia barei de sus, care azi se rupe pe rânduri (felia 3.Az), deci nu mai lățește bara (ADR 0038 §2). Pe telefon
+  // rămâne jos.
+  extensie: [{ actiune: 'vedere.traseu' }],
   regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'],
 };
 

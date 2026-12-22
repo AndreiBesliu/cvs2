@@ -23632,3 +23632,14 @@ de azi. Căutarea locului, comună cu unealta Noduri (`locClasic.ts`). Pornirea 
 **Completed:** 22.12. Numerotată -37 (după cratimă, doar cifre; fila Unealta trece pe -38). Valoarea scrisă și neconfirmată
 rămâne la o tragere; refuzul documentului ajunge la câmp și la „Scoate nodul”; mânerul de pe arc nu mai schimbă nodul din
 grilă cât tragi; zecimalele nodului întregi; rândul lui -34 din fișă la zi.
+
+## 2026-12-22 — Felia 28.2↑-39: „Verifică vectorii”, „Arată traseul” și 3D împreună, în Insule (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12, cu cererea owner-ului și captura Insulelor: „astea 3 ar trebui sa stea impreuna”.
+
+**Started:** 22.12, 13:20.
+
+**Completed:** 22.12. În Insule, peste telefon, „Arată traseul” stă în extensia barei de sus, între „Verifică vectorii” și 3D
+(lista `extensie` a aranjamentului, scoasă din bara de jos); grupurile lor, lipite, fiecare cu culoarea lui. Clasicul,
+Atelierul și telefonul, neschimbate. ADR 0053 (completarea din 22.12) și ADR 0038 §2.
+

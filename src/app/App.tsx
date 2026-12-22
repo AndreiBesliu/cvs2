@@ -1778,8 +1778,11 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    * Grupurile unei zone, în ordinea aranjamentului. În Mașina, bara de jos păstrează doar cipurile aplicației (ADR 0132 §3):
    * cursorul, zoomul, selecția și butoanele vederii sunt ale pânzei acoperite.
    */
+  // Uneltele puse în extensia barei de sus (felia 28.2↑-39): peste telefon, acolo și nu jos.
+  const inExtensie = telefon ? [] : aranjament.extensie ?? [];
   const grupuri = (zona: IdZona, gs: readonly Grup[] = aranjament.zone[zona]): ReactNode => gs.map((g) => {
-    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip)) : g.intrari;
+    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip))
+      : zona === 'jos' ? g.intrari.filter((x) => !('actiune' in x && inExtensie.some((u) => u.actiune === x.actiune))) : g.intrari;
     return intrari.length === 0 ? null : (
       <div key={g.id} className="grup" data-grup={g.id} data-ocolit-potrivirea={g.ocolit ? '' : undefined}>
         {intrari.map((x) => <Fragment key={cheieIntrare(x)}>{intrare(x, zona)}</Fragment>)}
@@ -1941,6 +1944,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta' ? 'vedere.imprimanta' : 'vedere.masina'}
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
+                  extensieCarcasa={inExtensie.map((u) => <Fragment key={u.actiune}>{unealta(u, 'sus')}</Fragment>)}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa, scara, traseu, timp: timpTraseu, foi: foiLista, activeazaFoaia: (id) => { if (!dialogDeschis.current) activeazaFoaie(id); }, actiuniFoi: doarCiteste(mod) ? null : actiuniFoi, zoomLa: (factor) => { setZoomCerut((z) => ({ n: z.n + 1, factor })); } }}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
