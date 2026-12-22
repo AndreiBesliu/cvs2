@@ -473,3 +473,20 @@ parametrul opțional, cu valoare implicită și pe o metodă), iar variantele di
 `forEach` cu al treilea parametru și cu o funcție dată prin nume care schimbă lista. Pe cititorul din 10.9↑e-4, oracolul
 și proba cititorului cad. Lista `export const` nu se poate rula într-un singur fragment (alt modul): o judecă proba
 cititorului. Otrăvurile sunt în `test/otravuri/10.9e5.py`.
+
+## Felia 10.9↑e-6 (22.12.2026): o singură regulă pentru funcția dată lui `.map`, pe orice listă
+
+Recenzia lui e … e-5 a găsit o singură gaură, importantă și latentă: regula funcției (săgeată scrisă pe loc, cel mult 2
+parametri, fără rest) se aplica doar listei de modul, iar o listă scrisă pe loc (`['a', 'b'].map((k, i, arr) => …)`, și cu
+`as const`) își dădea mai departe valorile unei funcții care o putea schimba prin al treilea parametru, prin `arguments`
+sau prin rest (`arr[1] = 'z'` dă `z` la rulare). Regula e acum **o singură funcție pură, `functieAdmisa(cb, metoda)`**,
+folosită de lista albă a listelor de modul și de `dinLista`, singurul loc unde receptorul unei metode dă valori
+parametrului: pe orice listă (de modul, scrisă pe loc, cu `as const`), o funcție care nu e admisă lasă parametrul
+necunoscut. Sursa de azi nu se schimbă: 951 de nume, 117 excepții.
+
+Oracolul are scenele noi (al treilea parametru, `function` cu `arguments` și rest, pe o listă scrisă și cu `as const`;
+fiecare cade pe 10.9↑e-5), iar variantele din sămânță dau acum oricărei surse (scrisă, `as const`, de modul) și funcții
+care schimbă lista: jumătate admise (1–2 parametri), jumătate cu al treilea parametru, `arguments` sau rest, cu cel puțin
+două elemente, ca schimbarea să se vadă. Pe cititorul din 10.9↑e-5, 59 din cele 400 de variante sunt citite greșit; pe cel
+nou, niciuna (80 citite, 320 necunoscute). O funcție dată prin nume nu leagă oricum parametrii (doar una scrisă pe loc o
+face), deci n-are scenă. Otrăvurile sunt în `test/otravuri/10.9e6.py`; lista `10.9e5`, golită, cu nota.

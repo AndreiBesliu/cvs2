@@ -33,6 +33,11 @@ const SCENE: readonly string[] = [
   "const FEL = ['a', 'b'];\nFEL.forEach(function (k, i) { if (i === 0) arguments[2].push('c'); });\n{FEL.map((v) => <input data-camp={v} />)}",
   "const FEL = ['a', 'b'];\nFEL.reduce((s, v, i, arr) => { if (i === 0) arr.push('c'); return s; }, 0);\n{FEL.map((v) => <input data-camp={v} />)}",
   "const FEL = ['a', 'b'];\nFEL.filter((v, ...r) => { if (r[0] === 0) r[1].push('c'); return true; });\n{FEL.map((v) => <input data-camp={v} />)}",
+  // 10.9↑e-6: aceleași funcții pe o listă scrisă pe loc și cu `as const` (receptorul dă valorile parametrului).
+  "{['a', 'b'].map((k, i, arr) => { if (i === 0) arr[1] = 'z'; return <input data-camp={k} />; })}",
+  "{(['a', 'b'] as const).map((k, i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; })}",
+  "{['a', 'b'].map(function (k) { if (arguments[1] === 0) arguments[2][1] = 'z'; return <input data-camp={k} />; })}",
+  "{(['a', 'b'] as const).map((k, ...r) => { if (r[0] === 0) r[1][1] = 'z'; return <input data-camp={k} />; })}",
   // Citite, exact.
   "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}",
   "const FEL = ['a', 'b'] as const;\n{FEL.map((v) => <input data-camp={`f-${v}`} />)}",
@@ -91,14 +96,28 @@ const EXPRESII: readonly string[] = ['k', '`p-${k}`', "x ? k : 'z'", "`${x ? 'm'
 function varianta(r: () => number): string {
   const alege = <T,>(l: readonly T[]): T => l[Math.floor(r() * l.length)]!;
   const valori = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => `v${i}${Math.floor(r() * 9)}`);
-  const lista = `[${valori.map((v) => `'${v}'`).join(', ')}]`;
   const sursa = alege(['scrisa', 'const', 'modul'] as const);
   const expresie = alege(EXPRESII);
   const atribut = `<input data-camp={${expresie}} />`;
   const neutre = Array.from({ length: Math.floor(r() * 3) }, (_, i) => alege(NEUTRE).replaceAll('@', String(i))).join(' ');
   const fel = r();
   const corp = fel < 0.35 ? alege(UMBRE) : fel < 0.55 ? alege(ATINGERI) : 'return #;';
-  const callback = `(k) => { ${neutre} ${corp.replaceAll('#', atribut)} }`;
+  // Felul funcției date lui `.map` (10.9↑e-6): admisă (o săgeată cu 1–2 parametri) sau una care schimbă lista prin al
+  // treilea parametru, prin `arguments` sau prin rest. Una care o schimbă cere cel puțin două elemente, ca schimbarea să
+  // se vadă la rulare.
+  const corpCallback = `${neutre} ${corp.replaceAll('#', atribut)}`;
+  // Jumătate admise, ca cititorul să aibă destule cazuri de citit.
+  const felCallback = r() < 0.5 ? alege(['unu', 'doi'] as const) : alege(['arr', 'arguments', 'rest'] as const);
+  if (felCallback !== 'unu' && felCallback !== 'doi' && valori.length < 2) valori.push('v9');
+  const ultim = valori.length - 1;
+  const callback = {
+    unu: `(k) => { ${corpCallback} }`,
+    doi: `(k, j) => { ${corpCallback} }`,
+    arr: `(k, j, arr) => { if (j === 0) (arr as string[])[${ultim}] = 'z'; ${corpCallback} }`,
+    arguments: `function (k) { if (arguments[1] === 0) arguments[2][${ultim}] = 'z'; ${corpCallback} }`,
+    rest: `(k, ...r) => { if (r[0] === 0) r[1][${ultim}] = 'z'; ${corpCallback} }`,
+  }[felCallback];
+  const lista = `[${valori.map((v) => `'${v}'`).join(', ')}]`;
   if (sursa === 'modul') {
     const atingere = r() < 0.4 ? alege(ATINGERI_LISTA) : alege(NEUTRE_LISTA);
     return `const FEL = ${lista} as const;\n${atingere}\n{FEL.map(${callback})}`;

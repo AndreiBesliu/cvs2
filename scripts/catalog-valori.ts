@@ -5,7 +5,8 @@
  * Regula e „necunoscut din principiu”: pentru un identificator din atribut se caută legarea lui după domeniu (ca în JS,
  * nu după locul din text), iar valorile se citesc doar dacă legarea e:
  * - parametrul întâi (un nume simplu, obligatoriu) al unei funcții date lui `.map(` chemat direct pe o listă scrisă doar
- *   din șiruri (`['a', 'b'].map((v) =>`, și cu `as const` sau între paranteze);
+ *   din șiruri (`['a', 'b'].map((v) =>`, și cu `as const` sau între paranteze), dacă funcția e o săgeată scrisă pe loc,
+ *   cu cel mult 2 parametri, fără rest (`functieAdmisa`, felia 10.9↑e-6: altfel ar putea schimba lista prin al treilea);
  * - parametrul întâi al unei funcții date lui `.map(` chemat pe un nume legat de un `const` de la nivelul modulului,
  *   neexportat, inițializat direct cu o asemenea listă;
  * - un parametru obligatoriu (fără `?`, fără valoare implicită, fără rest) cu tipul o uniune închisă de literali-șir.
@@ -106,6 +107,18 @@ const CU_FUNCTIE: ReadonlyMap<string, number> = new Map([
 ]);
 /** Metodele chemate pe listă care nu primesc o funcție și n-o schimbă. */
 const FARA_FUNCTIE = new Set(['includes', 'indexOf', 'join', 'at']);
+
+/**
+ * Pură (felia 10.9↑e-6): funcția dată metodei `metoda` a unei liste e în forma admisă: o funcție-săgeată scrisă pe loc,
+ * cu cel mult atâția parametri câți dă `CU_FUNCTIE` (al treilea ar fi chiar lista), fără rest. O singură regulă, pentru
+ * orice listă al cărei receptor dă valori parametrilor: de modul, scrisă pe loc, cu `as const`.
+ */
+function functieAdmisa(cb: Nod | null, metoda: string): boolean {
+  const maxim = CU_FUNCTIE.get(metoda);
+  if (maxim === undefined || cb?.type !== 'ArrowFunctionExpression') return false;
+  const params = noduri(cb.params);
+  return params.length <= maxim && params.every((q) => q.type !== 'RestElement');
+}
 
 /** Numele legate de un tipar (fără cheile obiectelor). */
 function legate(p: unknown, acc: string[] = []): string[] {
@@ -444,14 +457,10 @@ class Cititor {
         const cb = a0 && (a0.type === 'ArrowFunctionExpression' || a0.type === 'FunctionExpression') ? a0 : null;
         // Lista albă: `NUME.metoda(…)` pe o listă de modul, în forma permisă, nu atinge lista.
         if (callee?.type === 'MemberExpression' && metoda && this.listaDeModul(callee.object, d)) {
-          const maxim = CU_FUNCTIE.get(metoda);
-          const params = cb ? noduri(cb.params) : [];
-          const permisa = maxim === undefined
-            ? FARA_FUNCTIE.has(metoda)
-            : cb?.type === 'ArrowFunctionExpression' && params.length <= maxim && params.every((q) => q.type !== 'RestElement');
+          const permisa = CU_FUNCTIE.has(metoda) ? functieAdmisa(cb, metoda) : FARA_FUNCTIE.has(metoda);
           if (!permisa) { this.parcurge(callee.object, d); this.parcurge(args, d); return; }
           if (metoda === 'map' && cb) {
-            this.functie(cb, d, this.dinLista(callee.object, d), null);
+            this.functie(cb, d, this.dinLista(callee.object, cb, d), null);
             this.parcurge(args.slice(1), d);
           } else {
             this.parcurge(args, d);
@@ -460,7 +469,7 @@ class Cititor {
         }
         if (callee && metoda === 'map' && cb) {
           this.parcurge(callee, d);
-          this.functie(cb, d, this.dinLista(callee.object, d), cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null);
+          this.functie(cb, d, this.dinLista(callee.object, cb, d), cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null);
           this.parcurge(args.slice(1), d);
           return;
         }
@@ -505,8 +514,12 @@ class Cititor {
     return x?.type === 'Identifier' && d.cauta(sir(x, 'value') ?? '')?.lista !== undefined;
   }
 
-  /** Lista parcursă de un `.map(`: scrisă chiar acolo, sau legarea unui `const` de modul cu o listă scrisă. */
-  dinLista(obiect: unknown, d: Domeniu): Legare | null {
+  /**
+   * Lista parcursă de un `.map(`: scrisă chiar acolo, sau legarea unui `const` de modul cu o listă scrisă; doar dacă
+   * funcția dată e în forma admisă (`functieAdmisa`), altfel parametrul ei rămâne necunoscut.
+   */
+  dinLista(obiect: unknown, cb: Nod, d: Domeniu): Legare | null {
+    if (!functieAdmisa(cb, 'map')) return null;
     const scrisa = listaScrisa(obiect);
     if (scrisa) return { valori: scrisa, atinsa: false };
     const x = desfacut(obiect);

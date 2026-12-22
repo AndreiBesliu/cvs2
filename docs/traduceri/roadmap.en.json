@@ -2281,6 +2281,10 @@
       "ro": "CAM 3D doar pe câmpul conservativ",
       "en": "3D CAM only on the conservative field"
     },
+    "3d4ec45c2fc6f9e2": {
+      "ro": "Catalogul controalelor: o singură regulă pentru funcția dată lui `.map`, pe orice listă",
+      "en": "**Controls catalogue: one rule for the function given to `.map`, on any list** (no machine; ADR 0262, “Slice 10.9↑e-6”; the latent gap found by the review of e … e-5). `functieAdmisa` (an inline arrow, at most 2 parameters, `reduce` 3, no rest) now also applies to a list written in place and to one with `as const`, not only to a module list. The oracle gives every source functions that change the list: 59 wrong variants out of 400 on the old reader, none on the new one. Today's source, unchanged: 951 names. Poisons `10.9e6`."
+    },
     "3d4f847e400557fe": {
       "ro": "când ai bila Ø6",
       "en": "when you have the Ø6 ball cutter"
@@ -3776,6 +3780,10 @@
     "6951433f96c72a3c": {
       "ro": "Scobiturile pinionului de șenilă, ca prinderi",
       "en": "The track sprocket's notches, as fittings"
+    },
+    "6951f77db7aa470b": {
+      "ro": "**Catalogul controalelor: o singură regulă pentru funcția dată lui `.map`, pe orice listă** (fără mașină; ADR 0262, „Felia 10.9↑e-6”; gaura, latentă, a recenziei lui e … e-5). `functieAdmisa` (săgeată pe loc, cel mult 2 parametri, `reduce` 3, fără rest) se aplică și listei scrise pe loc și celei cu `as const`, nu doar listei de modul. Oracolul dă fiecărei surse și funcții care schimbă lista: pe cititorul vechi, 59 de variante greșite din 400, pe cel nou, niciuna. Sursa de azi, neschimbată: 951 de nume. Otrăvurile `10.9e6`.",
+      "en": "**Controls catalogue: one rule for the function given to `.map`, on any list** (no machine; ADR 0262, “Slice 10.9↑e-6”; the latent gap found by the review of e … e-5). `functieAdmisa` (an inline arrow, at most 2 parameters, `reduce` 3, no rest) now also applies to a list written in place and to one with `as const`, not only to a module list. The oracle gives every source functions that change the list: 59 wrong variants out of 400 on the old reader, none on the new one. Today's source, unchanged: 951 names. Poisons `10.9e6`."
     },
     "696ecb4953d33ecc": {
       "ro": "Plafonul total 500 kB",

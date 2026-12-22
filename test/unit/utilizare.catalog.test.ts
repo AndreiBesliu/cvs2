@@ -263,6 +263,12 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
     'FEL.forEach((v, j) => f(v, j));', 'FEL.filter((v) => v);', 'FEL.some((v) => v);', 'FEL.every(() => true);', 'FEL.find((v) => v);',
     'FEL.findIndex((v) => v);', 'FEL.reduce((s, v, j) => s + j, 0);', 'FEL.map((v) => f(v));',
   ]) assert.deepEqual(fel(atingere), ['a', 'b'], atingere);
+  // 10.9↑e-6: aceeași regulă a funcției pe o listă scrisă pe loc și cu `as const`.
+  for (const fn of ['(k, i, arr) => <input data-camp={k} />', 'function (k) { return <input data-camp={k} />; }', '(k, ...r) => <input data-camp={k} />']) {
+    assert.equal(camp(`{['a', 'b'].map(${fn})}`), null, fn);
+    assert.equal(camp(`{(['a', 'b'] as const).map(${fn})}`), null, fn);
+  }
+  assert.deepEqual(camp("{(['a', 'b'] as const).map((k, i) => <input data-camp={k} />)}"), ['a', 'b']);
   // O listă exportată (și `as const`) poate fi schimbată din alt modul: necunoscută.
   assert.equal(camp("export const FEL = ['a', 'b'];\n{FEL.map((v) => <input data-camp={v} />)}"), null);
   assert.equal(camp("export function B() { return FEL.map((v) => <input data-camp={`f-${v}`} />); }\nexport const FEL = ['a', 'b'] as const;"), null);
