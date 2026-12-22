@@ -23418,6 +23418,28 @@ cu recomandarea) sau din rândurile pragului care țin de export, felia pe care 
 
 **Completed:** 21.12, 19:15; porțile în CI.
 
+## 2026-12-21 — Felia 3.Cg-16: căderea trage după ea ce se ține de piesa care cade (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (21.12, ~20:33), cu cuvântul owner-ului din aceeași dimineață („ok, continua cu
+recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o recomanzi tu […] un ADR scurt din intervalul tău
+(0410–0419) dacă e o direcție nouă […] proba întâi și o probă pe proprietate de la început […] Spune-mi în raport ce ai ales
+și de ce.”
+**Started:** 21.12, 20:40.
+
+- **Aleasă:** căderea care trage după ea piesele care se țin de piesa care cade (ADR 0415, propus, cu recomandarea aplicată):
+  singura dintre cele deschise care mai lăsa verificarea să spună „stă” despre o piesă care cade, în modele obișnuite, și o
+  singură regulă.
+- **Motorul:** după judecata obișnuită, ce cade se scoate, iar restul se judecă din nou, cu aceeași masă, până nu mai cade
+  nimic; piesele rămase fără sprijin spre masă se scot și ele. `trasa` și `odataCu` (piesele căzute de care se ținea la
+  judecata obișnuită; o sarcină nu e cauză). Atelierul: „Ar cădea odată cu …”, „Se răstoarnă odată cu …”, engleza.
+- Probele întâi, roșii pe motorul de dinainte: șapte probe pe hârtie și proba pe proprietate (300 de scene: 476 de piese
+  trase). 16 așteptări vechi schimbate, toate piese care stăteau pe o piesă care cade sau se sprijineau de ea. Otrăvurile au
+  găsit patru locuri neprinse: regula sarcinilor (nu putea fi o cauză: un grup se judecă întâi singur), cauza luată doar de
+  la judecata din nou (pierdea piesele scoase înainte), sprijinul pe piese al unei piese de pe masă, un cub căzut abia după
+  altă piesă; reparate în cod și în probe. Easy 3Draw 18.88.0; aplicația, neschimbată.
+
+**Completed:** 21.12, 21:47; porțile în CI.
+
 ## 2026-12-21 — Felia 24.1↑c: mărunțișurile recenziei reliefului ca STL / OBJ (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (21.12, 20:08 UTC): „24.1↑a–b e în `main` (unirea 312 […]). Recenzia (50885759891,
@@ -23442,3 +23464,20 @@ sunt deja in roadmap sau in plan” (felia, din mărunțișurile recenziei lui 3
 - Proba întâi (roșie fără constantă); otrăvurile `3.Bk-2` 3 / 3 și `3.Bk` din nou 3 / 3 (ancorele mutate), plus martorii.
 
 **Completed:** 21.12, 22:30; porțile în CI.
+
+## 2026-12-22 — Felia 3.Cg-17: cu cine cade o piesă sprijinită de o vecină doar judecată singură (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, ~00:14), după recenzia lui 3.Cg-16 (50907026231): „Fă reparația ca 3.Cg-17
+(Easy 3Draw 18.89.0), peste 3.Cg-16, cu proba întâi: scena recenzentului, pe hârtie, plus generatorul care pune sarcini și pe
+piese aplecate. Adu întâi `main` […] Raportează-mi commit-ul cu porțile verzi; unesc 3.Cg-16 și 3.Cg-17 împreună, după recenzia
+lui -17.”
+**Started:** 22.12, 00:15.
+
+- **Scăparea:** `atinse` lua vecinele doar de la judecata cu sarcinile; când sarcinile aduc grupul înapoi pe sprijin, ea nu
+  se mai apleacă, iar vecina de care s-a sprijinit judecat singur se pierdea: după ce vecina cade, grupul cade fără cauză.
+- **Motorul:** `tine` unește vecinele ambelor judecăți, pe piese și pe masă; verdictele nu se schimbă.
+- Probele întâi, roșii pe motorul de dinainte: scena recenziei, pe piese și pe masă, pe hârtie; în proba pe proprietate, o
+  sarcină grea pe piesa aplecată (4 scene din 300 prinse) și proprietatea 5, nevoia. Otrăvurile `3.Cg-17`; ancorele vechi
+  mutate. Easy 3Draw 18.89.0; aplicația, neschimbată.
+
+**Completed:** 22.12, 00:40; porțile în CI.

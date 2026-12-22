@@ -1963,6 +1963,78 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-17, gata (21.12, în cloud): cu cine cade o piesă sprijinită de o vecină doar judecată singură (ADR 0415)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (21.12, ~22:14 UTC): recenzia lui 3.Cg-16 (50907026231, 1,00 $) a
+  găsit un lucru important, deci 3.Cg-16 n-a intrat încă în `main`; se unesc împreună, după recenzia lui 3.Cg-17. Când
+  sarcinile aduceau grupul înapoi pe sprijin, a doua judecată nu se mai apleca, deci `atinse` nu ținea vecina de care grupul
+  s-a sprijinit judecat singur. Grupul cădea după ea, dar fără cauză („Ar cădea de pe …”, nu „Ar cădea odată cu …”).
+- **Ce face:** `tine(g, [singur, ies], …)` unește vecinele ambelor judecăți, pe piese și pe masă. Verdictele nu se schimbă:
+  `atinse` hrănește doar `odataCu`.
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): scena recenziei, pe piese (S, P, N, H) și pe masă (K, N2, H2),
+  cu valorile pe hârtie și cu martorii; în proba pe proprietate, o sarcină pe piesa aplecată (grea, cu centrul lângă muchia
+  tălpii: o aduce înapoi pe talpă), care a prins scăparea în 4 scene din 300, și proprietatea 5, nevoia (o piesă trasă fără
+  o cauză a ei nu stă nici doar cu ce stă sub ea), pe altă scenă decât geamănul. Toate probele lui Easy 3Draw, 599 / 599.
+- **Otrăvurile:** `3.Cg-17.py`, 6 / 6 prinse; martorul și U04 (doar judecata singură, practic echivalentă) au scăpat.
+  Varianta de pe piese (U01) o prinde doar proba pe hârtie: piesa aplecată din generator stă pe masă. Ancorele lui `3.Cg-12` (M01, M02) și `3.Cg-16` (T13–T15), mutate pe liniile
+  noi și rulate din nou.
+- **Easy 3Draw 18.89.0.** Versiunea următoare a pachetului: 18.90.0; următorul ADR al liniei: 0416.
+
+### Reguli și capcane (3.Cg-17)
+
+- **Un grup are două judecăți, singur și cu sarcinile; ce se ține minte din ele se ține din amândouă.** Sarcinile pot aduce
+  centrul înapoi pe sprijin, deci a doua judecată poate să nu vadă nimic din ce a văzut prima.
+- **Un martor fără sarcină nu stă doar fiindcă stă cu ea:** o piesă se judecă întâi singură (ADR 0347), deci placa care
+  cade singură cade și cu sarcina deasupra sprijinului ei, iar sarcina cu ea. Primii martori scriși pentru scena recenziei
+  ziceau altfel; motorul avea dreptate.
+- **O sarcină din generator trebuie să poată muta centrul piesei:** îngustă și deasupra tălpii, nu-l aduce înapoi (brațul
+  îl trage cu câțiva mm spre stânga), deci generatorul n-a prins nimic până n-am pus-o lângă muchia tălpii, în consolă.
+
+## 3.Cg-16, gata (21.12, în cloud): căderea trage după ea ce se ține de piesa care cade (ADR 0415)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (21.12, ~18:33 UTC), cu cuvântul owner-ului din aceeași dimineață
+  („ok, continua cu recomandarile liniilor”): felia următoare din notă, cea recomandată de linie, cu un ADR scurt dacă e o
+  direcție nouă și cu proba pe proprietate de la început. Dintre cele deschise după 3.Cg-15, aceasta e singura care mai lăsa
+  verificarea să spună „stă” despre o piesă care cade, în modele obișnuite (o cărămidă pe una care cade sub greutate, o
+  bucată sprijinită de un stâlp care se răstoarnă), și e o singură regulă, nu o excepție pe caz. Celelalte cer fizică nouă
+  sau greșesc în partea sigură (motivele, în ADR).
+- **Ce face:** după judecata obișnuită, ce cade se scoate, iar restul se judecă din nou, cu aceeași masă, până nu mai cade
+  nimic; piesele care stăteau și rămân fără sprijin spre masă se scot și ele. O piesă care stătea și acum cade e `trasa`, cu
+  felul și cauza din judecata din nou; fără o cauză a ei, rândul spune cu care cade („Ar cădea odată cu …”, „Se răstoarnă
+  odată cu …”).
+- **Unde e:** motorul: `verificaModel` primește `podea` (masa scenei întregi, la judecata din nou) și întoarce `trasa` și
+  `odataCu`; `atinse` ține, la judecata obișnuită, piesele de care se ține fiecare grup care stă (vecinele de aplecare,
+  piesele cu care stă pe masă, `peJ`). Atelierul: rândurile noi, `data-trasa`, propoziția din textul de ajutor, engleza.
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): șapte probe pe hârtie, cu martorii lor
+  (`trenulet.verificare.trasa.test.ts`) și proba pe proprietate (`trenulet.verificare.trasa.proprietate.test.ts`, 300 de
+  scene, ~7 s: nicio piesă nu stă doar pe piese căzute sau care plutesc, închiderea, geamănul pas cu pas, cauza lângă
+  piesă). Pe ultima rulare: 476 de piese trase (toate stăteau pe motorul de dinainte), 56 prin sprijin, 202 în lanț.
+  Construcțiile gata, aceleași verdicte. Probele vechi: 16 așteptări schimbate, toate piese care stăteau pe o piesă care
+  cade sau se sprijineau de ea, în șase fișiere unitare și în două probe din browser.
+- **Otrăvurile:** `3.Cg-16.py`, 15 / 15 în motor, 2 / 2 în atelier, plus martorul, scăpat. La prima rulare au scăpat patru
+  (regula sarcinilor, cauza luată doar de la judecata din nou, sprijinul pe piese al unei piese de pe masă, un cub căzut abia
+  după altă piesă): au dus la regula de acum și la trei probe noi. Ancorele mutate pe codul nou, rulate din nou și prinse:
+  `3.Cg.py` V02, V03, `3.Cg-4.py` M04, `3.Cg-9.py` M08, `3.Cg-12.py` M01, M02, `3.Cg-13.py` A01, A03, H01, N01.
+- **Easy 3Draw 18.88.0.** Versiunea următoare: 18.89.0.
+- **Ce mai e deschis:** cele patru întrebări din ADR 0415 (recomandat 1a–4a, aplicat); frecarea; vecina deja atinsă;
+  atingerea din ultimul grad (ADR 0413); partea primită dusă mai departe; forțele orizontale; urmărirea căderii (o piesă care
+  cade nu lovește și nu împinge nimic).
+
+### Reguli și capcane (3.Cg-16)
+
+- **O piesă care plutește tot dă contacte și opriri:** la judecata din nou, o piesă rămasă fără sprijin (care plutește
+  acum) ar ține încă în echilibru ce se sprijină de ea; se scoate și ea, iar scena se judecă din nou, până nu mai rămâne
+  niciuna. Proba de închidere a prins-o.
+- **O sarcină nu e cauza unei căderi:** un grup se judecă întâi singur (ADR 0347), deci o sarcină doar îl poate face să
+  cadă; o „contragreutate” nu ține nimic în motor. În lanț, piesa de sub ar fi spus „odată cu” piesa de deasupra.
+- **Cauza se ia din judecata obișnuită, și pentru o piesă trasă la judecata din nou:** acolo nu se mai văd piesele scoase
+  înainte. Cauza de acolo ar fi adăugat doar vecinele de aplecare noi; pe 3 000 de scene n-a schimbat nimic, deci a ieșit
+  (o otravă care nu se prinde arată cod care nu se vede).
+- **Masa rămâne cea a scenei întregi la judecata din nou** (`podea`): altfel, după ce cade piesa cea mai de jos, cea de
+  deasupra ar deveni masă și ar sta.
+- **În proba pe proprietate, „lângă” e altfel pentru o vecină de aplecare:** atinsă după rotire, poate fi la 1,2 mm de
+  cutia piesei dreapte; pentru `staPe` rămâne pragul de 0,3 mm.
+
 ## 3.Cg-15, gata (21.12, în cloud): partea laterală e w·V·(1 − f), cu f din lanțul pârghiilor (ADR 0414, decizia 4)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (20.12, ~23:04 UTC): recenzia lotului 3.Cg-12…3.Cg-14 (50691777674,

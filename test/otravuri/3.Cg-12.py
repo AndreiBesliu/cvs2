@@ -19,14 +19,18 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 JM = '      judecaCu.set(g, { fel: "rastoarna", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
 # din 3.Cg-13, cele două chemări diferă: bucata de pe piese nu dă nimic suporturilor ei
 DA = '      daVecinelor(g, masaGrup(membri, lui).V, ies);\n'
+# din 3.Cg-16 (ADR 0415), între judecată și partea dată vecinelor stă ce se ține minte pentru „odată cu” (din 3.Cg-17, din
+# ambele judecăți)
+TM = '      tine(g, [singur, ies], peJ);\n'
+TC = '      tine(g, [singur, ies]);\n'
 # din 3.Cg-15, M02 pe chemarea de pe piese (fără al patrulea argument), iar M03, M04, M06 și M07 pe partea propusă
 JC = '      judecaCu.set(g, { fel: "cade", sus: [...lui], sta: s => sta(centruGrup(membri, s)!, s) });\n'
 LAT = 'propuse.push({ de: g, la: l.g, v: V * w[k]!, p: [l.p[0], l.p[1], sp.C![2]] })'
 
 # martorul: nu schimbă nimic din ce face motorul, deci trebuie să scape
 o('M00', LG, '      const r = sp.rest?.length ? centruLoc(sp.rest) : null;', '      const r = sp.rest && sp.rest.length > 0 ? centruLoc(sp.rest) : null;', 'sprijinite', 'martorul (aceeași condiție, scrisă altfel)')
-o('M01', LG, JM + DA, JM, 'sprijinite', 'bucățile de pe masă nu dau nimic vecinelor')
-o('M02', LG, JC + DA, JC, 'sprijinite', 'bucățile de pe piese nu dau nimic vecinelor')
+o('M01', LG, JM + TM + DA, JM + TM, 'sprijinite', 'bucățile de pe masă nu dau nimic vecinelor')
+o('M02', LG, JC + TC + DA, JC + TC, 'sprijinite', 'bucățile de pe piese nu dau nimic vecinelor')
 o('M03', LG, LAT, 'propuse.push({ de: g, la: l.g, v: V, p: [l.p[0], l.p[1], sp.C![2]] })', 'sprijinite', 'toată greutatea pe fiecare vecină')
 o('M04', LG, LAT, 'propuse.push({ de: g, la: l.g, v: V / locuri.length, p: [l.p[0], l.p[1], sp.C![2]] })', 'sprijinite', 'părți egale')
 o('M05', LG, '      if (r) locuri.push({ g: null, p: r });\n', '', 'sprijinite', 'fără restul locului (masa, contactele): toată greutatea pe vecine')

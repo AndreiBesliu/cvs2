@@ -35,11 +35,11 @@ o('M08', LG, FEL, '      for (const i of membriGrup(b)) { out[i]!.rastoarna = tr
 o('M09', LG, '    for (const n of nuTin) for (const b of dela.get(n) ?? []) {', '    for (const n of laterale.keys()) for (const b of dela.get(n) ?? []) {', 'sprijinite', 'cade și când vecina ține')
 o('M10', LG, '{ nuTin.add(g); for (const i of membri)', '{ for (const i of membri)', 'sprijinite', 'vecinele care nu țin, neținute minte')
 # --- atelierul
-o('A01', AT, ' : st.vecinaCade ? " data-vecina" : "";', ' : "";', 'e2e', 'fără atributul bucății care cade odată cu vecina')
+o('A01', AT, ' : st.vecinaCade ? " data-vecina" : "") + trasa;', ' : "") + trasa;', 'e2e', 'fără atributul bucății care cade odată cu vecina')
 o('A02', AT, ': st.vecinaCade ? (st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă: piesa vecină', ': false ? (st.prinsa.length ? tr("Se răstoarnă, cu piesele de care e prinsă: piesa vecină', 'e2e', '„se răstoarnă” cu textul de până acum, fără cauză')
-o('A03', AT, ', sprijinita: v.piese[i]!.sprijinita, vecinaCade: v.piese[i]!.vecinaCade }', ', sprijinita: v.piese[i]!.sprijinita }', 'e2e', 'starea din atelier fără eticheta nouă')
-o('H01', AT, '; dacă vecina nu ține, cade și piesa sprijinită. E un avertisment', '. E un avertisment', 'e2e', 'textul de ajutor, fără propoziția nouă')
-o('N01', T, '; if the neighbour cannot hold it, the leaning piece falls as well. It is a warning', '. It is a warning', 'e2e', 'textul de ajutor în engleză, fără propoziția nouă')
+o('A03', AT, ', sprijinita: v.piese[i]!.sprijinita, vecinaCade: v.piese[i]!.vecinaCade, trasa', ', sprijinita: v.piese[i]!.sprijinita, trasa', 'e2e', 'starea din atelier fără eticheta nouă')
+o('H01', AT, '; dacă vecina nu ține, cade și piesa sprijinită. Iar o piesă', '. Iar o piesă', 'e2e', 'textul de ajutor, fără propoziția nouă')
+o('N01', T, '; if the neighbour cannot hold it, the leaning piece falls as well. And a piece', '. And a piece', 'e2e', 'textul de ajutor în engleză, fără propoziția nouă')
 o('N02', T, '"Tips over, with the pieces it is attached to: the neighbouring piece they lean on cannot hold the weight they put on it."', '""', 'engleza', 'rândul „se răstoarnă odată cu vecina”, netradus')
 
 SETURI = {
