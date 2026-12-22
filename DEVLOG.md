@@ -23614,9 +23614,9 @@ comentariul grilei, proba Insulelor). Otrăvurile 28.2-34: 8 / 8.
 
 ## 2026-12-22 — Felia 3.Bp: modelul recenziei, la alegere (Model: Claude Opus 5.5, cloud)
 
-**Prompt:** „Fă proba” (owner-ul, 22.12, ~09:30), la întrebarea „Fac o probă: aceeași felie recenzată din nou cu Opus 5.6,
+**Prompt:** „Fă proba” (owner-ul, 22.12, ~11:30), la întrebarea „Fac o probă: aceeași felie recenzată din nou cu Opus 5.6,
 ca să compar?”.
-**Started:** 22.12, 09:40.
+**Started:** 22.12, 11:40.
 
 - Pachetul agentului fixat (Agent SDK 0.3.333) nu cunoaște Opus 5.6: fără prețul lui, plafonul de 3 $ nu s-ar fi ținut.
   Prima versiune care îl cunoaște e 0.3.354 (21.12); pachetul trece pe ea.
@@ -23626,4 +23626,4 @@ ca să compar?”.
 - Probele întâi (16 în `agent.recenzie.test.ts`), văzute căzând; otrăvurile `test/otravuri/3.Bp.py`; ancora `A10` din
   `3.Bg.py` mutată pe lista albă. Rularea la uscat dă modelul ales și refuză Fable.
 
-**Completed:** 22.12, 10:20; porțile în CI.
+**Completed:** 22.12, 12:20; porțile în CI.

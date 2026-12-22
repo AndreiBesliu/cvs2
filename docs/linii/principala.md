@@ -163,6 +163,25 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, la prânz (proba Opus 5.6, rezultatele)
+
+| Felia | Opus 5.5 | Opus 5.6 |
+|---|---|---|
+| 10.9↑e-6 | rularea 1 (pachetul vechi, 51010727848): o greșeală importantă (potrivirea după număr) și un mărunțiș, 1,16 $; rularea 2 (pachetul nou, 51028093063): nimic important, trei mărunțișuri, 1,76 $ | 51028080447: nimic important, patru mărunțișuri (1, 2, 4 confirmate în cod, 3 plauzibil), 1,11 $ |
+| 28.2↑-34 | 51028097729: nimic important, două mărunțișuri (confirmate), 1,04 $ | 51028113664: două importante și un mărunțiș, toate confirmate în cod, 1,11 $ |
+| 3.Bp | 51028118548: nimic de raportat, 0,34 $ | — |
+
+- **Ce arată:** o recenzie rulată de mai multe ori găsește lucruri diferite. Greșeala importantă din 10.9↑e-6 a ieșit
+  într-o singură rulare din trei, iar pe 28.2↑-34 Opus 5.6 a găsit două greșeli reale pe care Opus 5.5 nu le-a văzut.
+  Costul e același (~1,1 $). Prețul lui Opus 5.6 e cunoscut de pachetul 0.3.354 (costul se potrivește la cent cu lista).
+- **Propunerea pentru owner:** implicitul recenziei, Opus 5.6; pe feliile care mișcă mașina sau schimbă schema, două
+  recenzii (una cu fiecare model). Până la răspuns, 3.Bn are două (51030645903 cu 5.5, 51030662210 cu 5.6).
+- **28.2↑-34b** cerut liniei aranjamentelor (cele două importante de la Opus 5.6, plus mărunțișurile), înaintea lui -35.
+  Mărunțișurile noi din 10.9↑e-6, trimise liniei tăierii, pentru după e-7 (verde pe `baada5e17`, neraportat încă).
+- **3.Bn** pe `wip/3.Bn-sender` (`bec0b053`): suita unitară întreagă verde local (13 445 / 0); rapidul și completul în CI;
+  otrăvurile (21) rulează dintr-o clonă.
+- **Publicarea vârfului** (`4eb83afb`, unirile 329–330) rulează; `432969a0` e pe test, cu proba de fum bună.
+
 ## Starea pe 22.12.2026, înainte de prânz (după unirile 329 și 330)
 
 - **Unirea 329: 28.2↑-34 (aranjamentele), în `main`** (`3eb793ea0`, exact arborele lui `fa668429a`). Nodul ales în grila
@@ -170,7 +189,7 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   28.2↑-35 (textul pe grupuri), cu pornirea la 124,424 / 125 kB.
 - **Unirea 330: 3.Bp (modelul recenziei), în `main`** (`85ab22bbc`). Rapidul ramurii, verde pe `a15f1d727` (51024682884);
   restul arborelui, al lui `main`. Pachetul agentului 0.3.354, intrarea `model` (listă albă: Opus 5.5 implicit, Opus 5.6).
-- **Proba Opus 5.6** (owner: „Fă proba”): cinci recenzii, pornite la 10:02.
+- **Proba Opus 5.6** (owner: „Fă proba”): cinci recenzii, pornite la 12:02.
   - 10.9↑e-6 (`9c2c8f06`, baza `113fbd1c`), unde Opus 5.5 a găsit o greșeală importantă (51010727848, 1,16 $, pe pachetul
     vechi): 51028080447 (5.6) și 51028093063 (5.5, martor pe pachetul nou).
   - 28.2↑-34 (`7c6b9c14f`, baza `9ea73ebe6`): 51028097729 (5.5) și 51028113664 (5.6). E și recenzia unirii 329.
