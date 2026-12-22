@@ -2,13 +2,14 @@
  * Valorile atributelor de nume scrise ca expresie, citite pe arborele sintactic al fișierului, fiecare apariție cu poziția
  * ei în text (ADR 0262, feliile 10.9↑e-3 … 10.9↑e-9).
  *
- * Regula e prudentă, după nume, nu după domeniu (felia 10.9↑e-9, decizia owner-ului din 22.12): fiecare identificator din
- * fișier e o citire, o legare sau o scriere, iar un nume din atribut se citește doar dacă, în tot fișierul:
- * - are o singură legare (orice declarare: `const` / `let` / `var`, parametru, funcție, clasă, `import`, `catch`, tipar
- *   destructurat; două legări cu același nume, oriunde, îl fac necunoscut, chiar dacă JS le-ar ține separate);
- * - nu e scris nicăieri (atribuire, `++` / `--`, `delete`, ținta unui `for … of` fără declarație, o proprietate a lui
- *   scrisă: `L[0] = …`);
- * - atributul stă în funcția care îl leagă (altfel numele ar fi unul global);
+ * Regula e prudentă, după nume, nu după domeniu (feliile 10.9↑e-9 și e-10, decizia owner-ului din 22.12): fiecare
+ * identificator din fișier e o citire, o legare (orice declarare: `const` / `let` / `var`, parametru, funcție, clasă,
+ * `import`, `catch`, tipar destructurat, și cu valori implicite) sau o scriere (atribuire, `++` / `--`, `delete`, ținta unui
+ * `for … of` fără declarație, o proprietate a lui scrisă: `L[0] = …`). Un nume din atribut se citește doar dacă:
+ * - legarea lui e cea mai strâmtă funcție care îl leagă și cuprinde atributul (fără ea, numele ar fi unul global);
+ * - în acea funcție nu e nicio altă legare a numelui și nicio scriere a lui (oricât de adânc, chiar dacă JS le-ar ține
+ *   separate); legările și scrierile din afara ei nu contează, parametrul le ascunde (doar o listă de modul se judecă
+ *   pe tot fișierul, mai jos);
  * - legarea e una din formele admise:
  *   - parametrul întâi (un nume simplu, obligatoriu) al unei săgeți scrise pe loc, date lui `.map(` chemat pe o listă
  *     scrisă doar din șiruri (`['a', 'b'].map((v) =>`, și cu `as const` sau între paranteze), cu cel mult 2 parametri,
