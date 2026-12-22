@@ -17,11 +17,11 @@ function aleator(samanta: number): () => number {
 test('cazurile de pe hârtie: sub formă, deasupra ei, în ea, fără loc', () => {
   const zona = { x0: 0, y0: 100, x1: 1000, y1: 700 };
   const o = { zona, left: 500, latime: 200, inaltime: 46 };
-  // Sub: loc dedesubt; cu Transformarea, sub locul etichetei gestului de sub cutie (16 + 34 + 8: banda etichetei se oprește la 8 px deasupra barei).
+  // Sub: loc dedesubt; cu Transformarea, sub locul etichetei gestului de sub cutie (16 + 34 + 10: banda etichetei se oprește la 8 px deasupra barei, măsurată în trepte de 1/64 px; încă 2 px de marjă).
   assert.equal(susBara({ ...o, cutie: { x0: 400, y0: 200, x1: 600, y1: 300 }, cuRotire: false }), 312);
-  assert.equal(susBara({ ...o, cutie: { x0: 400, y0: 200, x1: 600, y1: 300 }, cuRotire: true }), 358);
+  assert.equal(susBara({ ...o, cutie: { x0: 400, y0: 200, x1: 600, y1: 300 }, cuRotire: true }), 360);
   // Forma trasă până sub bare (proba DXF din import.spec.ts): eticheta stă sub cutie, iar bara sub ea, nu peste ea.
-  assert.equal(susBara({ ...o, cutie: { x0: 300, y0: 110, x1: 700, y1: 400 }, cuRotire: true }), 458);
+  assert.equal(susBara({ ...o, cutie: { x0: 300, y0: 110, x1: 700, y1: 400 }, cuRotire: true }), 460);
   // Deasupra, fără Transformare: chiar peste latura de sus (10 px).
   assert.equal(susBara({ ...o, cutie: { x0: 400, y0: 500, x1: 600, y1: 690 }, cuRotire: false }), 500 - 10 - 46);
   // Deasupra, cu Transformarea: peste eticheta gestului de deasupra mânerului de rotire.
@@ -77,6 +77,8 @@ test('fără Transformare nu e niciun mâner; cu ea, opt de scalare, cel de roti
 test('cu bara sub formă, eticheta gestului încape între formă și bară, fără s-o atingă', () => {
   const r = aleator(7);
   let sub = 0;
+  // Chromium ține pozițiile în trepte de 1/64 px și taie restul: `Manere` măsoară bara puțin mai sus decât `top` (28.2↑-44).
+  const masurat = (y: number): number => Math.floor(y * 64) / 64;
   for (let k = 0; k < 2000; k++) {
     const zona = { x0: 0, y0: 60 + r() * 120, x1: 1280, y1: 560 + r() * 140 };
     const x0 = r() * 900, w = 20 + r() * 700, y0 = r() * 700, h = 10 + r() * 600;
@@ -85,7 +87,7 @@ test('cu bara sub formă, eticheta gestului încape între formă și bară, fă
     const top = susBara({ cutie, zona, left: 640, latime: 200, inaltime, cuRotire: true });
     if (top <= cutie.y1) continue;
     sub++;
-    const vizibil = { sus: zona.y0 + 8, jos: top - 8 };
+    const vizibil = { sus: zona.y0 + 8, jos: masurat(top) - 8 };
     const e = susEticheta(cutie.y0, cutie.y1, vizibil);
     const deasupra = cutie.y0 - 26 - 34;
     assert.ok(e === deasupra || e === cutie.y1 + 16, `cutia ${k}: eticheta sare la ${e} (cutia ${cutie.y0}–${cutie.y1}, bara la ${top})`);

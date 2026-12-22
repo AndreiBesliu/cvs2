@@ -105,6 +105,65 @@ test('cu bara traseului dedesubt, bara selecției și bara traseului stau amând
   }
 });
 
+// Felia 28.2↑-44 (recenzia 51180487419): cu bara selecției sub formă, eticheta gestului stă chiar sub formă (16 px sub
+// latura de jos), nu sărită sub barele de sus. Browserul măsoară bara în trepte de 1/64 px: pe o latură fracționară, golul
+// de 8 px fix nu ajungea.
+test('cu bara sub formă, eticheta gestului stă chiar sub formă, și pe laturi fracționare', async ({ page }) => {
+  test.setTimeout(90_000); // nouă locuri, fiecare cu un gest pe mânerul din dreapta
+  await cuAranjament(page, 'modern');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  // Fontul lat (ca pe Linux, unde `system-ui` e lat): locurile se socotesc din ecran, deci și barele mai înalte le schimbă.
+  await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); }); });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-unealta="transformare"]').click();
+  let verificate = 0;
+  // Locurile se socotesc din ecran (fonturile și barele diferă între sisteme): scara foii, din mânerele unei forme de
+  // 100 mm, apoi o formă cu latura de sus aproape de barele de sus (eticheta n-are loc deasupra mânerului de rotire) și cu
+  // loc pentru bară dedesubt, mutată cu fracțiuni de pixel.
+  const num = (x: number): string => String(Number(x.toFixed(2))).replace('.', ',');
+  await scrie(page, 'forma-inaltime', '100');
+  await scrie(page, 'pozitie-y', '50');
+  await page.keyboard.press('Home');
+  const cy = async (m: string): Promise<number> => { const r = (await page.locator(`[data-maner="${m}"]`).boundingBox())!; return r.y + r.height / 2; };
+  await expect(page.locator('[data-maner="se"]')).toBeVisible();
+  const scara = ((await cy('se')) - (await cy('ne'))) / 100;
+  const origine = (await cy('se')) + scara * 50;
+  const susBare = (await page.locator('.sus').boundingBox())!;
+  const josBara = (await page.locator('footer.jos').boundingBox())!.y;
+  const inaltimeBara = (await page.locator('.bara-selectie').boundingBox())!.height;
+  const susEcran = susBare.y + susBare.height + 8 + 30;
+  for (let k = 0; k < 9; k++) {
+    const josEcran = josBara - 8 - inaltimeBara - 60 - 12 - k * 1.37;
+    await scrie(page, 'forma-inaltime', num((josEcran - susEcran) / scara));
+    const h = num((origine - josEcran) / scara);
+    await scrie(page, 'pozitie-y', h);
+    const bara = page.locator('.bara-selectie');
+    await expect(bara).toBeVisible();
+    let b = (await bara.boundingBox())!;
+    await expect.poll(async () => { const n = (await bara.boundingBox())!; const la = n.y === b.y; b = n; return la; }).toBe(true);
+    const se = (await page.locator('[data-maner="se"]').boundingBox())!;
+    const latura = se.y + se.height / 2; // latura de jos a formei, înaintea gestului
+    const e = (await page.locator('[data-maner="e"]').boundingBox())!;
+    await page.mouse.move(e.x + e.width / 2, e.y + e.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(e.x + e.width / 2 + 3, e.y + e.height / 2, { steps: 2 });
+    const eticheta = page.getByTestId('manere-eticheta');
+    await expect(eticheta).toBeVisible();
+    const bb = (await bara.boundingBox())!;
+    const m = (await eticheta.boundingBox())!;
+    if (bb.y > latura) {
+      verificate++;
+      expect(Math.abs(m.y - (latura + 16)), `h ${h}: eticheta la ${m.y}, latura de jos la ${latura}`).toBeLessThanOrEqual(1);
+      expect(m.y + m.height, `h ${h}: eticheta peste bară`).toBeLessThanOrEqual(bb.y);
+    }
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+  }
+  expect(verificate, 'prea puține locuri cu bara sub formă').toBeGreaterThan(3);
+});
+
 // Felia 28.2↑-43 (recenzia 51150160226): dacă bucata regulii (`locBara.ts`) nu se încarcă, bara selecției nu rămâne
 // ascunsă: stă sub formă, ca înainte de regulă, iar eroarea ajunge în jurnal.
 test('fără bucata regulii, bara selecției stă sub formă, iar eroarea ajunge în jurnal', async ({ page }) => {
@@ -122,5 +181,14 @@ test('fără bucata regulii, bara selecției stă sub formă, iar eroarea ajunge
     return [r.x + r.width / 2, r.y + r.height / 2] as [number, number];
   })())?.closest('.bara-selectie') !== null);
   expect(unde, 'bara selecției, acoperită').toBe(true);
+  // Sub formă: 12 px sub latura ei de jos (centrul mânerului de colț, cu Transformarea), ca înainte de regulă (28.2↑-44).
+  // Forma, urcată de la marginea foii: jos, bara ar fi ținută deasupra barei de jos și n-ar mai spune regula ramurii.
+  await scrie(page, 'pozitie-y', '80');
+  await page.keyboard.press('Home');
+  await page.locator('[data-unealta="transformare"]').click();
+  await expect.poll(async () => (await page.locator('.bara-selectie').boundingBox())!.y).toBeLessThan(720 - 66 - 46 - 20);
+  const se = (await page.locator('[data-maner="se"]').boundingBox())!;
+  const b = (await page.locator('.bara-selectie').boundingBox())!;
+  expect(Math.abs(b.y - (se.y + se.height / 2 + 12)), `bara la ${b.y}, latura de jos la ${se.y + se.height / 2}`).toBeLessThanOrEqual(1);
   await expect(page.getByTestId('jurnal')).toContainText('eroare');
 });

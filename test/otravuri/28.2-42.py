@@ -18,9 +18,9 @@ o('L01', L, "  const loc = [sub, deasupra - h].find((top) => top >= z.y0 + 8 && 
   "  const loc = [sub, deasupra - h].find(() => true);", 'loc', 'locul iese din zona liberă')
 o('L02', L, "  return loc ?? Math.min(Math.max(c.y0 + DISTANTA, susZona), z.y1 - 8 - h);", "  return loc ?? Math.max(deasupra - h, z.y0 + 8);", 'loc',
   'fără loc afară, bara urcă peste mânerele de sus')
-o('L03', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1 + DISTANTA;", "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1;",
+o('L03', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DISTANTA;", "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1;",
   'loc', 'sub formă, bara atinge mânerele de jos')
-o('L08', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1 + DISTANTA;", "  const sub = c.y1 + DISTANTA;", 'loc',
+o('L08', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DISTANTA;", "  const sub = c.y1 + DISTANTA;", 'loc',
   'sub formă, cu Transformarea, bara acoperă eticheta gestului de sub cutie (proba DXF din import.spec.ts)')
 o('L09', L, "  const susZona = cuRotire ? z.y0 + 8 + ETICHETA_PX + 4 : z.y0 + 8;", "  const susZona = z.y0 + 8;", 'loc',
   'în formă, cu Transformarea, bara acoperă eticheta gestului de sub barele de sus')
@@ -34,7 +34,7 @@ o('L07', L, "    zona: z ? { x0: z.x, y0: z.y, x1: z.x + z.w, y1: z.y + z.h } :"
   "    zona: z && false ? { x0: z.x, y0: z.y, x1: z.x + z.w, y1: z.y + z.h } :", 'e2e', 'zona liberă neștiută')
 
 # Felia 28.2↑-43 (recenzia 51150160226): golul de sub cutie, aliniat cu banda etichetei din `Manere`.
-o('L10', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1 + DISTANTA;", "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 4 : c.y1 + DISTANTA;",
+o('L10', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DISTANTA;", "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 4 : c.y1 + DISTANTA;",
   'loc', 'eticheta nu mai încape sub cutie, cu 4 px, și sare sub barele de sus, peste formă')
 E = 'src/app/Editare.tsx'
 E2E += ['test/e2e/noduri.refuz.spec.ts']
