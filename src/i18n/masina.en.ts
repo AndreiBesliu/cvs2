@@ -156,6 +156,7 @@ export const enMasina = {
   'masina.miscare.alarma': 'the machine is in alarm: unlock ($X)',
   'masina.miscare.ocupata': 'the machine is moving',
   'masina.asteapta-idle': 'Waiting for the machine to stop: an Idle report after the last answer.',
+  'masina.asteapta-procedura': 'Waiting for the running procedure to finish (zero, probing or the coordinate change).',
   'masina.jurnal.miscare': 'refused: {motiv}',
   'masina.motiv.port-fara-scriere': 'the port cannot be written to',
   'masina.cod': 'Controller code',

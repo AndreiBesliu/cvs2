@@ -95,6 +95,17 @@ o('B26', FL, "  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';",
   "  if (!idleProaspat(s)) return 'fara-idle';", 'garzi',
   'după Oprește, un raport Idle venit înaintea bannerului lasă Pornește să trimită programul în reset')
 
+# După recenzia Opus 5.6 (51038105002), felia 3.Bn-2: Oprește încheie procedura cu ce aștepta un Idle proaspăt.
+o('B27', SE, "    if (e.tip === 'opreste' && inCurs(this.s.procedura)) this.inainteaza({ tip: 'raspuns', date: [], rezultat: 'pierdut' });\n",
+  "", 'garzi',
+  'după Oprește, căutarea palpării (G38.2) amânată pleacă singură după banner, dacă un Idle vine înaintea lui: freza coboară')
+o('B28', SE, "    if (!this.transport || f.asteaptaBanner || f.coada.length > 0 || !this.idleProaspat()) return;",
+  "    if (!this.transport || f.coada.length > 0 || !this.idleProaspat()) return;", 'garzi',
+  'înaintea bannerului de după Oprește, restaurarea palpării intră în coadă și pleacă singură după el')
+o('B29', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';",
+  "  if (s.inZbor.length > 0 || !idleProaspat(s)) return 'fara-idle';", 'garzi',
+  'Continuă pleacă cu o comandă a omului încă în coadă')
+
 SETURI = {
   'garzi': ['test/unit/sender.garzi.test.ts', 'test/unit/sender.flux.test.ts'],
   'proceduri': ['test/unit/sender.proceduri.test.ts'],

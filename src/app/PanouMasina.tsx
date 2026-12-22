@@ -325,8 +325,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // Pornirea, reluarea după o eroare și continuarea de la o oprire: doar cu mașina oprită, după un raport venit după ultimul
   // răspuns (regula 12 a fluxului, 3.Bn); cât lipsește, butonul e oprit și spune de ce.
   // Continuă, ca pornirea în sesiune, așteaptă și capătul unei proceduri (între pașii ei, Idle-ul pare proaspăt).
-  const rStart = refuzStart(f), rReia = refuzReia(f), rContinua = refuzContinua(f) ?? (inCurs(st.procedura) ? 'fara-idle' : null);
-  const asteapta = (cod: string | null): { readonly title?: string } => (cod === 'fara-idle' ? { title: t('masina.asteapta-idle') } : {});
+  const rStart = refuzStart(f), rReia = refuzReia(f), rContinua = refuzContinua(f) ?? (inCurs(st.procedura) ? 'procedura' : null);
+  const asteapta = (cod: string | null): { readonly title?: string } =>
+    (cod === 'fara-idle' ? { title: t('masina.asteapta-idle') } : cod === 'procedura' ? { title: t('masina.asteapta-procedura') } : {});
   // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): ce fac butonul lor și când se pot rula; fiecare rulare
   // arată întâi fereastra Mașina (din paletă sau din meniu, omul vede ce pornește).
   useActiuniModul(ACTIUNI_MASINA, (id) => {

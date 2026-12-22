@@ -23643,3 +23643,20 @@ principale, pe `wip/3.Bo-inch-serial`, peste 3.Bn.
   manualul (paragraful palpării, în ambele limbi), lista `3.Bo.py` (24).
 
 **Completed:** 22.12, 13:10; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bn-2: pasul amânat al palpării nu mai pleacă după Oprește (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia Opus 5.6 a feliei 3.Bn (51038105002): după Oprește, un pas al palpării amânat până la un Idle proaspăt
+putea pleca singur după banner; în sesiunea principală, pe `wip/3.Bn-sender`.
+**Started:** 22.12, 13:00.
+
+- **Oprește încheie procedura:** sesiunea o încheie pe loc ca „pierdută” (palparea „întreruptă”), cu tot ce aștepta un Idle
+  proaspăt (`G91 G21 G38.2 Z-30.000 F100`, un `G10 L20` după un jog). Până la bannerul de după Oprește nu pune nimic intern în
+  coadă (comanda amânată, citirea WCS-ului, restaurarea de după palpare).
+- **Probele întâi:** două în `sender.garzi.test.ts`, cu un transport în care răspundem noi și un raport Idle între Oprește și
+  banner; pe codul de dinainte pleca `G38.2`, respectiv `G10`. Proba cozii la Continuă judecă acum chiar ramura cozii.
+- **Din recenzie:** butonul Continuă oprit de o procedură spune motivul ei; comentariul „regula 14” din proba extensiilor e
+  regula 12; rândul 3.Bn din fișă, la zi. Textul `fara-idle` din Easy 3Draw, la linia atelierului.
+- ADR 0151 (a doua completare), lista `3.Bn.py` (29).
+
+**Completed:** 22.12, 13:25; porțile în CI.

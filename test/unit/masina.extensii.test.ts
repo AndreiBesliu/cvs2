@@ -72,7 +72,7 @@ test('pornirea: contul, legătura, programul și faza, ca evenimentul start din 
 test('reluarea: din Hold, eliberarea; după o eroare, reluarea; bariera și alarma rămân în fereastra Mașina', () => {
   assert.deepEqual(reluarea(sesiune(lucrare('trimite', 'Hold'))), { ok: true, eveniment: 'eliberare' });
   assert.deepEqual(reluarea(sesiune({ ...lucrare('suspendat', 'Idle') })), { ok: true, eveniment: 'reia' });
-  // Fără un raport venit după ultimul răspuns, mașina poate încă frâna: reluarea așteaptă (regula 14 a fluxului).
+  // Fără un raport venit după ultimul răspuns, mașina poate încă frâna: reluarea așteaptă (regula 12 a fluxului).
   assert.deepEqual(reluarea(sesiune({ ...lucrare('suspendat', 'Idle'), proaspat: false })), { ok: false, cod: 'fara-idle' });
   assert.deepEqual(reluarea(sesiune({ ...lucrare('bariera', 'Idle'), bariera: { linie: 5, m6: true, ultima: 5, ax: 'oprit' } })), { ok: false, cod: 'bariera' });
   assert.deepEqual(reluarea(sesiune(lucrare('suspendat', 'Alarm'), { alarma: alarma(1) })), { ok: false, cod: 'alarma' });
