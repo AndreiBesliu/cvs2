@@ -195,7 +195,7 @@ function formularSalvat(): FormularRetea {
       nChenar: text('nChenar'), parteChenar: o.parteChenar === 'inauntru' || o.parteChenar === 'centru' ? o.parteChenar : 'afara',
       decalajChenar: text('decalajChenar'), unghiChenar: text('unghiChenar'), tolerantaChenar: text('tolerantaChenar'),
       felGuilloche: o.felGuilloche === 'epi' || o.felGuilloche === 'rozeta' ? o.felGuilloche : 'hipo',
-      RGuilloche: text('RGuilloche'), rGuilloche: text('rGuilloche'), dGuilloche: text('dGuilloche'), straturiGuilloche: text('straturiGuilloche'),
+      razaMareGuilloche: typeof o.razaMareGuilloche !== 'string' && typeof o.RGuilloche === 'string' ? o.RGuilloche : text('razaMareGuilloche'), rGuilloche: text('rGuilloche'), dGuilloche: text('dGuilloche'), straturiGuilloche: text('straturiGuilloche'),
       pasDGuilloche: text('pasDGuilloche'), rotireGuilloche: text('rotireGuilloche'), nGuilloche: text('nGuilloche'), unghiGuilloche: text('unghiGuilloche'),
       scalaGuilloche: text('scalaGuilloche'), rasucireGuilloche: text('rasucireGuilloche'), tolerantaGuilloche: text('tolerantaGuilloche'),
     };
@@ -3756,7 +3756,7 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
       ))}
     </div>
   );
-  const camp = (k: 'coloane' | 'randuri' | 'spatiuX' | 'spatiuY' | 'numar' | 'centruX' | 'centruY' | 'unghi' | 'copiiCurba' | 'distantaCurba' | 'nChenar' | 'decalajChenar' | 'unghiChenar' | 'tolerantaChenar' | 'RGuilloche' | 'rGuilloche' | 'dGuilloche' | 'straturiGuilloche' | 'pasDGuilloche' | 'rotireGuilloche' | 'nGuilloche' | 'unghiGuilloche' | 'scalaGuilloche' | 'rasucireGuilloche' | 'tolerantaGuilloche', eticheta: string, loc?: string): ReactElement => (
+  const camp = (k: 'coloane' | 'randuri' | 'spatiuX' | 'spatiuY' | 'numar' | 'centruX' | 'centruY' | 'unghi' | 'copiiCurba' | 'distantaCurba' | 'nChenar' | 'decalajChenar' | 'unghiChenar' | 'tolerantaChenar' | 'razaMareGuilloche' | 'rGuilloche' | 'dGuilloche' | 'straturiGuilloche' | 'pasDGuilloche' | 'rotireGuilloche' | 'nGuilloche' | 'unghiGuilloche' | 'scalaGuilloche' | 'rasucireGuilloche' | 'tolerantaGuilloche', eticheta: string, loc?: string): ReactElement => (
     <label className="camp-retea">
       <span>{eticheta}</span>
       <input value={form[k]} inputMode="decimal" placeholder={loc} data-retea={k} onChange={(e) => { onForm({ ...form, [k]: e.target.value }); }} />
@@ -3819,7 +3819,7 @@ function PanouRetea({ form, onForm, foaie, curba, chenar, motivActiune, onCopiaz
             {camp('scalaGuilloche', t('editare.retea.guilloche.scala'))}
             {camp('rasucireGuilloche', t('editare.retea.guilloche.rasucire'))}
           </>) : (<>
-            {camp('RGuilloche', t('editare.retea.guilloche.R'))}
+            {camp('razaMareGuilloche', t('editare.retea.guilloche.R'))}
             {camp('rGuilloche', t('editare.retea.guilloche.r'))}
             {camp('dGuilloche', t('editare.retea.guilloche.d'))}
             {camp('straturiGuilloche', t('editare.retea.guilloche.straturi'))}

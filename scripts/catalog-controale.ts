@@ -1,7 +1,7 @@
 /**
  * Catalogul controalelor editorului (ADR 0262, felia A.8c): numele `prefix.valoare` ale controalelor (`numeControl.ts`),
- * scoase din sursă, doar din valorile scrise de mână ale atributelor de nume (`data-testid="export-gcode"`), nu din cele
- * calculate (`data-testid={…}`). Un clic pleacă doar cu un nume de aici (sau din registru, `DIN_COD`), deci un atribut făcut
+ * scoase din sursă, din valorile scrise de mână ale atributelor de nume (`data-testid="export-gcode"`) și din cele ale
+ * expresiilor care se pot citi (mai jos), nu din cele calculate altfel. Un clic pleacă doar cu un nume de aici (sau din registru, `DIN_COD`), deci un atribut făcut
  * din textul omului nu pleacă niciodată. Doar editorul (fără `src/admin/`, unde nu se înregistrează nimic).
  *
  *   node scripts/catalog-controale.ts            # verifică: catalogul din `src/app/catalogControale.ts` e cel din sursă
@@ -9,9 +9,13 @@
  *
  * Proba `test/unit/utilizare.catalog.test.ts` cade până când catalogul e scris din nou după o schimbare a sursei.
  *
- * Un atribut de nume scris ca expresie (`data-camp={…}`) nu se poate citi, deci controlul lui n-ar pleca cu nume. Scriptul îl
- * refuză, cu fișierul și rândul, dacă nu e în excepții (`scripts/catalog-exceptii.ts`, cu motivul); și o excepție care nu mai
- * e în sursă (felia 10.9↑d).
+ * Un atribut de nume scris ca expresie (`data-camp={…}`) intră în catalog doar dacă valorile lui se pot citi din sursă
+ * (`catalog-valori.ts`, pe arborele sintactic: o condiție între șiruri, o listă scrisă parcursă cu `.map` și o săgeată scrisă
+ * pe loc, un parametru obligatoriu cu tipul din șiruri al unei funcții numite, un șablon din ele, după regula prudentă pe
+ * nume din felia 10.9↑e-9; feliile 10.9↑e … e-9). Altfel controlul lui n-ar
+ * pleca cu nume, iar scriptul îl refuză, cu fișierul și rândul, dacă nu e în excepții (`scripts/catalog-exceptii.ts`, cu
+ * motivul); refuză și o excepție care nu mai e în sursă (felia 10.9↑d) și două valori scrise care dau același nume
+ * (felia 10.9↑e-8).
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -52,30 +56,43 @@ function peControl(text: string, poz: number): boolean {
 }
 
 /**
- * Numele controalelor din sursă, sortate: valorile scrise de mână ale atributelor de nume (fără cele din cod), de pe controale
- * și ferestre (`peControl`).
+ * Numele controalelor din sursă, fiecare cu valorile scrise care îl dau (`atribut="valoare"`): valorile scrise de mână ale
+ * atributelor de nume (fără cele din cod), de pe controale și ferestre (`peControl`), și valorile expresiilor citite.
  */
-export function catalogDinSursa(): string[] {
-  const nume = new Set<string>();
-  const reguli = NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a, p]) => ({ re: new RegExp(`(?<![\\w-])${escapa(a)}="([^"{}]*)"`, 'g'), p }));
+function numeleDinSursa(gasite: readonly Expresie[]): Map<string, Set<string>> {
+  const nume = new Map<string, Set<string>>();
+  const pune = (n: string | null, atribut: string, valoare: string): void => {
+    if (n === null) return;
+    const v = nume.get(n) ?? new Set<string>();
+    v.add(`${atribut}="${valoare}"`);
+    nume.set(n, v);
+  };
+  const reguli = NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a, p]) => ({ a, re: new RegExp(`(?<![\\w-])${escapa(a)}="([^"{}]*)"`, 'g'), p }));
   for (const f of fisiere(join(RADACINA, 'src')).sort()) {
     const text = readFileSync(f, 'utf8');
-    for (const { re, p } of reguli) {
+    for (const { a, re, p } of reguli) {
       for (const m of text.matchAll(re)) {
-        const n = numeDin(p, m[1] ?? '');
-        if (n !== null && peControl(text, m.index)) nume.add(n);
+        if (peControl(text, m.index)) pune(numeDin(p, m[1] ?? ''), a, m[1] ?? '');
       }
     }
   }
   // Și valorile expresiilor care se pot citi din sursă (felia 10.9↑e): o condiție între șiruri, o listă scrisă parcursă.
   const prefix = new Map(NUMIRE);
-  for (const g of expresiiDinSursa()) {
-    for (const v of g.valori ?? []) {
-      const n = numeDin(prefix.get(g.atribut) ?? '', v);
-      if (n !== null) nume.add(n);
-    }
-  }
-  return [...nume].sort();
+  for (const g of gasite) for (const v of g.valori ?? []) pune(numeDin(prefix.get(g.atribut) ?? '', v), g.atribut, v);
+  return nume;
+}
+
+/** Numele controalelor din sursă, sortate. */
+export function catalogDinSursa(gasite: readonly Expresie[] = expresiiDinSursa()): string[] {
+  return [...numeleDinSursa(gasite).keys()].sort();
+}
+
+/**
+ * Pură (felia 10.9↑e-8): două valori scrise diferite care dau același nume (`numeDin` scrie numele cu litere mici, deci
+ * `RGuilloche` și `rGuilloche` ar fi un singur control): clicurile lor nu s-ar mai deosebi. Un rând pe nume.
+ */
+export function ciocniriNume(nume: ReadonlyMap<string, ReadonlySet<string>>): string[] {
+  return [...nume].filter(([, v]) => v.size > 1).map(([n, v]) => `${n} vine din ${[...v].sort().join(', ')}: două controale ar avea același nume; schimbă una dintre valori`);
 }
 
 /**
@@ -163,7 +180,8 @@ export function judecaExpresii(
 export function refuzuriExpresii(j: ReturnType<typeof judecaExpresii>): string[] {
   return [
     ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie care nu se poate citi: scrie-l literal`
-      + ` (sau o condiție între șiruri, ori o listă scrisă parcursă cu .map) sau adaugă în EXCEPTII din scripts/catalog-exceptii.ts rândul`
+      + ` (sau o condiție între șiruri, o listă scrisă parcursă cu .map și o săgeată scrisă pe loc, cu cel mult 2 parametri, fără rest,`
+      + ` ori un parametru obligatoriu cu tipul din șiruri al unei funcții numite, nelegat altfel și nescris în ea) sau adaugă în EXCEPTII din scripts/catalog-exceptii.ts rândul`
       + ` ${JSON.stringify([g.fisier, g.atribut, g.expresie, 'cod'])}, cu motivul potrivit în locul lui 'cod'`),
     ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r}: scoate excepția`),
   ];
@@ -184,16 +202,18 @@ export const CATALOG_CONTROALE: ReadonlySet<string> = new Set(
  * verificat sau scris (`--scrie`). `gasite` se dă doar în probă.
  */
 export function principal(argv: readonly string[], gasite: readonly Expresie[] = expresiiDinSursa()): number {
-  const refuzuri = refuzuriExpresii(judecaExpresii(gasite));
+  const nume = numeleDinSursa(gasite);
+  const refuzuri = [...refuzuriExpresii(judecaExpresii(gasite)), ...ciocniriNume(nume)];
   if (refuzuri.length > 0) {
     for (const r of refuzuri) console.error(r);
     console.error(`motivele: ${Object.keys(MOTIVE).join(', ')}`);
     return 1;
   }
-  const asteptat = textCatalog(catalogDinSursa());
+  const catalog = [...nume.keys()].sort();
+  const asteptat = textCatalog(catalog);
   if (argv.includes('--scrie')) {
     writeFileSync(FISIER_CATALOG, asteptat);
-    console.log(`catalogul controalelor: ${catalogDinSursa().length} de nume, scris în ${relative(RADACINA, FISIER_CATALOG)}`);
+    console.log(`catalogul controalelor: ${catalog.length} de nume, scris în ${relative(RADACINA, FISIER_CATALOG)}`);
   } else if (readFileSync(FISIER_CATALOG, 'utf8') !== asteptat) {
     console.error('catalogul controalelor nu mai e cel din sursă: node scripts/catalog-controale.ts --scrie');
     return 1;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSync } from '@swc/core';
 import {
-  catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog,
+  catalogDinSursa, ciocniriNume, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog,
   valoriLiterale,
 } from '../../scripts/catalog-controale.ts';
 import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
@@ -171,6 +171,40 @@ test('aparițiile se potrivesc după poziție, din arbore: forma cu spații, com
   assert.deepEqual(ex("<input data-camp ={x ? 'a' : 'b'} /> <input data-camp={'c'}"), [["x ? 'a' : 'b'", null], ["'c'", null]]);
 });
 
+test('două valori scrise care dau același nume opresc scriptul; sursa de azi n-are niciuna (10.9↑e-8)', () => {
+  const nume = new Map([
+    ['retea.rguilloche', new Set(['data-retea="RGuilloche"', 'data-retea="rGuilloche"'])],
+    ['retea.coloane', new Set(['data-retea="coloane"'])],
+  ]);
+  assert.deepEqual(ciocniriNume(nume).length, 1);
+  assert.match(ciocniriNume(nume)[0]!, /^retea\.rguilloche vine din data-retea="RGuilloche", data-retea="rGuilloche"/);
+  assert.equal(principal(['x'], expresiiDinSursa()), 0);
+  // O expresie citită cu două valori care diferă doar prin litere mari: scriptul iese cu eroare, cu numele.
+  const erori: string[] = [];
+  const eroare = console.error;
+  console.error = (...x: unknown[]) => { erori.push(x.join(' ')); };
+  try {
+    const cu = [...expresiiDinSursa(), { fisier: 'f.tsx', linie: 1, atribut: 'data-camp', expresie: "x ? 'Zeta' : 'zeta'", valori: ['Zeta', 'zeta'] }];
+    assert.equal(principal(['x'], cu), 1);
+  } finally {
+    console.error = eroare;
+  }
+  assert.ok(erori.some((e) => e.startsWith('camp.zeta vine din data-camp="Zeta", data-camp="zeta"')), erori.join('\n'));
+  assert.ok(catalogDinSursa().includes('retea.razamareguilloche'));
+  assert.ok(catalogDinSursa().includes('retea.rguilloche'));
+});
+
+test('`var` dintr-un bloc static e al blocului; un `enum` face fișierul necunoscut (10.9↑e-8)', () => {
+  const camp = (t: string) => expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null;
+  assert.equal(camp("const FEL = ['a'] as const;\nclass C { static { var FEL = ['z']; FEL.map((v) => <input data-camp={v} />); } }"), null);
+  assert.equal(camp("const FEL = ['a'] as const;\nclass C { static { { var FEL = ['z']; } FEL.map((v) => <input data-camp={v} />); } }"), null);
+  assert.equal(camp("const FEL = ['a', 'b'];\nenum E { N = FEL.push('c') }\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("enum E { A }\n{(['a'] as const).map((v) => <input data-camp={v} />)}"), null);
+  // Un bloc static fără `var` lasă lista de modul citită; după nume (10.9↑e-9), orice `k` legat în funcție o face necunoscută.
+  assert.deepEqual(camp("const FEL = ['a'] as const;\nclass C { static { FEL.map((v) => <input data-camp={v} />); } }"), ['a']);
+  assert.equal(camp("function P(k: 'x' | 'y') { class C { static { var k = 1; } } return <input data-camp={k} />; }"), null);
+});
+
 test('o funcție refuzată de regula listei are parametrii necunoscuți, oricare le-ar fi tipul (10.9↑e-7)', () => {
   const camp = (t: string) => expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null;
   for (const t of [
@@ -181,9 +215,11 @@ test('o funcție refuzată de regula listei are parametrii necunoscuți, oricare
     "const FEL = ['a', 'b'];\n{FEL.forEach((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}",
     "const FEL = ['a', 'b'];\n{FEL.map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}",
   ]) assert.equal(camp(t), null, t);
-  // Admisă, ia lista; pe un receptor care nu e listă, tipul rămâne.
-  assert.deepEqual(camp("{['a', 'b'].forEach((k: 'a' | 'b') => <input data-camp={k} />)}"), ['a', 'b']);
-  assert.deepEqual(camp("{w.map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}"), ['a', 'b']);
+  // O funcție scrisă pe loc ca argument nu e numită: tipul parametrilor ei nu se citește (10.9↑e-9), oricare ar fi metoda.
+  assert.equal(camp("{['a', 'b'].forEach((k: 'a' | 'b') => <input data-camp={k} />)}"), null);
+  assert.equal(camp("{w.map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}"), null);
+  // `.map(` admis pe listă dă lista, nu tipul.
+  assert.deepEqual(camp("{['a', 'b'].map((k: 'a' | 'b') => <input data-camp={k} />)}"), ['a', 'b']);
 });
 
 test('valorile citite din sursă: condiții, liste parcurse, constante, parametri cu tipul din șiruri, șabloane', () => {
@@ -358,4 +394,46 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   for (const n of ['camp.import-model-ce-vectori', 'text.pe-curba', 'buton.adancime-plus', 'testid.cote-fel-lant', 'retea.coloane']) {
     assert.ok(catalog.has(n), n);
   }
+});
+
+test('regula prudentă, după nume: o singură legare și nicio scriere în funcția care leagă (10.9↑e-9)', () => {
+  const camp = (t: string) => expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null;
+  // Funcțiile numite: declarația, inițializatorul unei variabile, metoda; tipul parametrului se citește.
+  assert.deepEqual(camp("function P(k: 'x' | 'y') { return <input data-camp={k} />; }"), ['x', 'y']);
+  assert.deepEqual(camp("const P = (k: 'x' | 'y') => <input data-camp={k} />;"), ['x', 'y']);
+  assert.deepEqual(camp("class C { r(k: 'x' | 'y') { return <input data-camp={k} />; } }"), ['x', 'y']);
+  // O legare a aceluiași nume oriunde în funcție, oricum ar fi: `switch`, valoare implicită, destructurare, `catch`, `for`.
+  for (const t of [
+    "function P(k: 'x' | 'y') { switch (k) { case 'x': { let k = 'z'; } } return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y', f = () => { var k; }) { return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { const { k: [k2], ...r } = o; const { k } = o; return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { try {} catch (k) {} return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { for (const k of o) {} return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { function k() {} return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { class k {} return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { const f = (k) => k; return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { const f = (k = 'z') => k; return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { const [k = 'z'] = []; return <input data-camp={k} />; }",
+  ]) assert.equal(camp(t), null, t);
+  // O scriere a numelui oriunde în funcție, și dintr-o funcție dinăuntru.
+  for (const t of [
+    "function P(k: 'x' | 'y') { return <input data-camp={k} onClick={() => { k = 'z'; }} />; }",
+    "function P(k: 'x' | 'y') { [k] = ['z']; return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { ({ k } = o); return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { for (k of o); return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { k++; return <input data-camp={k} />; }",
+  ]) assert.equal(camp(t), null, t);
+  // Legările de afara funcției nu contează: parametrul o ascunde.
+  assert.deepEqual(camp("let k = 'z'; k = 'w';\nfunction P(k: 'x' | 'y') { return <input data-camp={k} />; }"), ['x', 'y']);
+  // Atributul în afara funcției care leagă: numele e altul (global), necunoscut.
+  assert.equal(camp("function P(k: 'x' | 'y') { return 1; }\nconst e = <input data-camp={k} />;"), null);
+  // O listă de modul: o proprietate scrisă, `eval` sau `arguments` undeva o fac necunoscută.
+  assert.deepEqual(camp("const FEL = ['a', 'b'];\n{FEL.map((v) => <input data-camp={v} />)}"), ['a', 'b']);
+  assert.equal(camp("const FEL = ['a', 'b'];\nFEL[0] = 'z';\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("const FEL = ['a', 'b'];\nFEL.length = 0;\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("const FEL = ['a', 'b'];\nfunction g() { const FEL = ['z']; }\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("const FEL = ['a', 'b'];\neval('');\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("function f() { return arguments; }\nfunction P(k: 'x' | 'y') { return <input data-camp={k} />; }"), null);
+  // Un `enum` face tot fișierul necunoscut.
+  assert.equal(camp("enum E { A }\nfunction P(k: 'x' | 'y') { return <input data-camp={k} />; }"), null);
 });

@@ -38,8 +38,23 @@ const SCENE: readonly string[] = [
   "{(['a', 'b'] as const).map((k, i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; })}",
   "{['a', 'b'].map(function (k) { if (arguments[1] === 0) arguments[2][1] = 'z'; return <input data-camp={k} />; })}",
   "{(['a', 'b'] as const).map((k, ...r) => { if (r[0] === 0) r[1][1] = 'z'; return <input data-camp={k} />; })}",
+  // 10.9↑e-8: `var` dintr-un bloc static de clasă; un `enum` cu un inițializator care schimbă lista.
+  "const FEL = ['a'] as const;\nclass C { static { var FEL = ['z']; FEL.map((v) => <input data-camp={v} />); } }",
+  "const FEL = ['a'] as const;\nclass C { static { { var FEL = ['z']; } FEL.map((v) => <input data-camp={v} />); } }",
+  "const FEL = ['a', 'b'];\nenum E { N = FEL.push('c') }\n{FEL.map((v) => <input data-camp={v} />)}",
+  // 10.9↑e-9 (recenzia lui e-7): o legare dinăuntrul lui `switch`, valoarea implicită care vede `var` din corp, metodele
+  // `flatMap` / `reduceRight` și funcția între paranteze, toate cu tipul din șiruri pe parametru.
+  "function c(k: 'x' | 'y') { switch (k) { case 'x': { let k = 'z'; return <input data-camp={k} />; } } }\nc('x');",
+  "const FEL = ['a', 'b'];\nfunction c(g = () => FEL.map((v) => <input data-camp={v} />)) { var FEL = ['z']; return g(); }\nc();",
+  "{['a', 'b'].flatMap((k: 'a' | 'b', i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; })}",
+  "{['a', 'b'].reduceRight((s, k: 'a' | 'b', i, arr) => { if (i === 1) (arr as string[])[0] = 'z'; return <input data-camp={k} />; }, 0)}",
+  "{['a', 'b'].map(((k: 'a' | 'b', i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; }))}",
+  "{['a', 'b'].map((k) => { const f = (k = 'z') => <input data-camp={k} />; return f(); })}",
+  "{['a', 'b'].map((k) => { const [k = 'z'] = []; return <input data-camp={k} />; })}",
+  "{['a', 'b'].findLast((k: 'a' | 'b', i, arr) => { if (i === 1) (arr as string[])[0] = 'z'; <input data-camp={k} />; return false; })}",
   // Citite, exact.
   "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}",
+  "const FEL = ['a'] as const;\nclass C { static { FEL.map((v) => <input data-camp={v} />); } }",
   "const FEL = ['a', 'b'] as const;\n{FEL.map((v) => <input data-camp={`f-${v}`} />)}",
   "{(['p', 'q'] as const).map((r) => <input data-camp={`a-${r}-${x ? 'm' : 'n'}`} />)}",
   "{(['a', 'b'] as const).map((k) => { k2: for (;;) { break k2; } return <input data-camp={x ? k : 'z'} />; })}",
@@ -55,6 +70,8 @@ const TIPURI: readonly string[] = [
   "function c(k?: 'x' | 'y') { return <input data-camp={k} />; }\nc();",
   "const c = (k: 'x' | 'y' = (f() as 'x')) => <input data-camp={`c-${k}`} />;\nc();",
   "const c = { m(k?: 'x' | 'y') { return <input data-camp={`m-${k}`} />; } };\nc.m();",
+  // 10.9↑e-9: valoarea implicită care vede parametrul, cu un `var` cu același nume în corp.
+  "function c(k: 'x' | 'y', g = () => <input data-camp={k} />) { var k = 'z'; return g(); }\nc('x');",
 ];
 
 /** Generatorul determinist (mulberry32). */
@@ -125,6 +142,35 @@ function varianta(r: () => number): string {
   return `{${sursa === 'const' ? `(${lista} as const)` : lista}.map(${callback})}`;
 }
 
+/**
+ * Variantele cu tipul din șiruri pe parametru (10.9↑e-9): felul funcției (numită sau scrisă pe loc ca argument) și ce
+ * se întâmplă cu numele în ea (nimic, o legare cu același nume oriunde, o scriere). Funcția e chemată cu o valoare din
+ * afara tipului (`as never`): o funcție scrisă pe loc ca argument primește orice, deci cititorul trebuie să tacă.
+ */
+const FUNCTII_TIP: readonly string[] = [
+  'function c(k: T) { # } c(V);', 'const c = (k: T) => { # }; c(V);', 'const c = function (k: T) { # }; c(V);',
+  'class C { m(k: T) { # } } new C().m(V);', 'const q = { m(k: T) { # } }; q.m(V);',
+  '[V].forEach((k: T) => { # });', 'w.map((k: T, j) => { # });', 'f((k: T) => { # }); f2(V);', 'const e = <i onClick={(k: T) => { # }} />;',
+];
+const IN_FUNCTIE_TIP: readonly string[] = [
+  '', 'switch (k) { default: { let k = "z"; } }', 'try {} catch (k) {}', 'for (const k of w) {}', '{ var k = "z"; }',
+  'const g = (k) => k;', 'function k() {}', 'k = "z";', '(() => { k = "z"; })();', '[k] = w;', 'const { k: k2 } = o;',
+];
+
+function variantaTip(r: () => number): string {
+  const alege = <T,>(l: readonly T[]): T => l[Math.floor(r() * l.length)]!;
+  const tip = Array.from({ length: 1 + Math.floor(r() * 3) }, (_, i) => `'t${i}'`);
+  const expresie = alege(EXPRESII);
+  const atribut = `<input data-camp={${expresie}} />`;
+  // Jumătate fără nimic în funcție, ca cititorul să aibă destule cazuri de citit.
+  const inainte = r() < 0.5 ? '' : alege(IN_FUNCTIE_TIP);
+  const dupa = r() < 0.3 ? alege(IN_FUNCTIE_TIP) : '';
+  // Uneori valoarea de la apel e din tip, alteori din afara lui (ce ar da o funcție primită de oriunde).
+  const v = r() < 0.5 ? tip[0]! : "('u' as never)";
+  const corp = `${inainte} const rez = ${atribut}; ${dupa} return rez;`;
+  return alege(FUNCTII_TIP).replace('T', tip.join(' | ')).replaceAll('V', v).replace('#', corp);
+}
+
 test('oracolul: fragmentele scrise de mână, fiecare apariție necunoscută sau exact ca la rulare', () => {
   for (const s of SCENE) assert.deepEqual(judeca(s), [], s);
   for (const s of TIPURI) assert.deepEqual(judeca(s, false), [], s);
@@ -146,5 +192,20 @@ test('oracolul: 400 de variante din sămânță (umbre, atingeri, liste de modul
   }
   // Corpusul are de ambele: o regulă care dă mereu „necunoscut” ar trece gol.
   assert.ok(citite >= 80, `citite ${citite}`);
+  assert.ok(necunoscute >= 150, `necunoscute ${necunoscute}`);
+});
+
+test('oracolul: 400 de variante cu tipul din șiruri pe parametru (funcții numite sau scrise pe loc, legări, scrieri)', () => {
+  const r = aleator(2_212_022);
+  let citite = 0;
+  let necunoscute = 0;
+  for (let k = 0; k < 400; k++) {
+    const v = variantaTip(r);
+    // O funcție numită chemată cu o valoare din afara tipului: tipul minte, deci cititorul poate să nu cuprindă rularea.
+    const minte = v.includes('as never') && !/^\[|^w\.|^f\(|^const e/.test(v);
+    if (!minte) assert.deepEqual(judeca(v, false), [], v);
+    if (laCititor(v).every((c) => c !== null)) citite++; else necunoscute++;
+  }
+  assert.ok(citite >= 40, `citite ${citite}`);
   assert.ok(necunoscute >= 150, `necunoscute ${necunoscute}`);
 });
