@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
 import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
@@ -608,6 +608,7 @@ export function FileFoi(p: {
 }): ReactNode {
   useLimba();
   const rand = useRef<HTMLDivElement>(null);
+  const cutieMeniu = useRef<HTMLDivElement>(null);
   // Meniul deschis: foaia lui și locul filei (stânga ei în locul filelor), ca meniul să iasă deasupra ei.
   const [meniu, setMeniu] = useState<{ readonly id: string; readonly x: number } | null>(null);
   const activa = p.foi.find((f) => f.activa)?.id ?? null;
@@ -619,12 +620,30 @@ export function FileFoi(p: {
     if (b.offsetLeft < r.scrollLeft) r.scrollLeft = b.offsetLeft;
     else if (b.offsetLeft + b.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = b.offsetLeft + b.offsetWidth - r.clientWidth;
   }, [activa, p.foi.length]);
+  // Meniul nu iese din locul filelor nici la dreapta (felia 28.2↑-32): la o filă spre capăt, se mută spre stânga cât e lat.
+  // Meniul vine la cerere, deci lățimea lui sosește după prima așezare: o urmărește un ResizeObserver.
+  useLayoutEffect(() => {
+    const el = cutieMeniu.current;
+    if (!el || meniu === null) return undefined;
+    const aseaza = (): void => { el.style.left = `${Math.max(0, Math.min(meniu.x, p.tinta.clientWidth - el.offsetWidth))}px`; };
+    aseaza();
+    const ro = new ResizeObserver(aseaza);
+    ro.observe(el);
+    return () => { ro.disconnect(); };
+  }, [meniu, p.tinta]);
   // Cu foaia meniului ștearsă (din alt loc), meniul pleacă.
   const meniuFoaie = meniu === null ? null : p.foi.find((f) => f.id === meniu.id) ?? null;
   const deschideMeniul = (id: string, b: HTMLElement): void => {
     setMeniu({ id, x: b.getBoundingClientRect().left - p.tinta.getBoundingClientRect().left });
   };
   const tasta = (e: TastaReact<HTMLButtonElement>, k: number): void => {
+    // Meniul deschis de la tastatură (tasta Meniu, Shift+F10) lasă focusul pe filă: Escape îl închide și de aici (28.2↑-32).
+    if (e.key === 'Escape' && meniu !== null) {
+      e.preventDefault();
+      e.stopPropagation();
+      setMeniu(null);
+      return;
+    }
     const n = p.foi.length;
     const j = e.key === 'ArrowRight' ? (k + 1) % n : e.key === 'ArrowLeft' ? (k - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
     const f = p.foi[j];
@@ -651,7 +670,7 @@ export function FileFoi(p: {
         )}
       </div>
       {p.actiuni && meniu && meniuFoaie && (
-        <div className="file-foi-meniu" style={{ left: Math.max(0, meniu.x) }}>
+        <div ref={cutieMeniu} className="file-foi-meniu" style={{ left: Math.max(0, meniu.x) }}>
           <Suspense fallback={null}>
             <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} />
           </Suspense>

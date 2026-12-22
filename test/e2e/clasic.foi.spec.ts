@@ -74,13 +74,40 @@ test('clic dreapta pe o filă dă meniul foii: Duplică adaugă o filă; Escape 
   await meniu.locator('[data-meniu-foaie-articol="foaie.duplica"]').click();
   await expect(meniu).toHaveCount(0);
   await expect(file(page).getByRole('tab')).toHaveCount(2);
+  // Escape cu focusul pe filă (unde îl lasă clicul dreapta, tasta Meniu sau Shift+F10) închide meniul (felia 28.2↑-32).
   await fila(page, 1).click({ button: 'right' });
   await expect(meniu).toBeVisible();
-  await meniu.locator('[data-meniu-foaie-articol="foaie.duplica"]').focus();
+  await expect(fila(page, 1)).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(meniu).toHaveCount(0);
   await expect(file(page).getByRole('tab')).toHaveCount(2);
+  await expect(fila(page, 1)).toBeFocused();
 });
+
+for (const f of ['masina', 'imprimanta'] as const) {
+  test(`cu fereastra ${f === 'masina' ? 'Mașina' : 'Imprimanta'} deschisă, filele foilor nu stau peste ea (felia 28.2↑-32)`, async ({ page }) => {
+    await cuAranjament(page, 'clasic');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await expect(file(page).getByRole('tab')).toHaveCount(1);
+    const loc = await page.locator('#loc-foi').boundingBox();
+    const t0 = await fila(page, 0).boundingBox();
+    if (!loc || !t0) throw new Error('locul filelor n-are cutie');
+    await page.locator(`[data-actiune="vedere.${f}"]`).click();
+    const fereastra = page.locator(`.fereastra-${f}`);
+    await expect(fereastra).toBeVisible();
+    await expect(file(page)).toBeHidden();
+    // Derulată la capăt, fereastra primește clicul și unde stăteau filele: nimic din rândul lor nu o acoperă.
+    await fereastra.evaluate((e) => { e.scrollTop = e.scrollHeight; });
+    const sus = (x: number, y: number) => page.evaluate(({ x, y, s }) => Boolean(document.elementFromPoint(x, y)?.closest(s)), { x, y, s: `.fereastra-${f}` });
+    expect(await sus(t0.x + t0.width / 2, t0.y + t0.height / 2)).toBe(true);
+    expect(await sus(loc.x + loc.width - 20, loc.y + loc.height / 2)).toBe(true);
+    // Înapoi în Proiectare, filele se văd din nou, pe același loc.
+    await page.locator('[data-actiune="vedere.proiectare"]').click();
+    await expect(file(page)).toBeVisible();
+    expect(await page.locator('#loc-foi').boundingBox()).toEqual(loc);
+  });
+}
 
 test('zona liberă se oprește deasupra filelor; filele stau între docuri, cât ele, deasupra barei de stare', async ({ page }) => {
   await cuAranjament(page, 'clasic');
@@ -140,5 +167,13 @@ for (const limba of ['ro', 'en'] as const) {
     expect(r.activaVazuta).toBe(true);
     expect(r.inaltime).toBeLessThan(40);
     expect(r.pagina).toBeLessThanOrEqual(1024);
+    // Meniul ultimei file (spre capătul din dreapta) rămâne întreg în locul filelor (felia 28.2↑-32).
+    await fila(page, 11).click({ button: 'right' });
+    const meniu = page.locator('.file-foi-meniu [role="menu"]');
+    await expect(meniu).toBeVisible();
+    await expect.poll(async () => {
+      const m = await meniu.boundingBox(), l = await page.locator('#loc-foi').boundingBox();
+      return m !== null && l !== null && m.width > 100 && m.x >= l.x - 0.5 && m.x + m.width <= l.x + l.width + 0.5;
+    }).toBe(true);
   });
 }

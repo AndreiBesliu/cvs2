@@ -23183,6 +23183,17 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-22 — Felia 28.2↑-32 (cerută ca -15b): reparațiile recenziei lui -15 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „recenzia lui -15 (50956612181, 1,30 $) a găsit **o problemă importantă** […]. Fă
+reparația ca 28.2↑-32, **înaintea lui -5**, cu proba întâi.”
+
+**Started:** 22.12, 03:20.
+
+**Completed:** 22.12. Filele foilor ascunse cât se vede Mașina, Imprimanta sau o extensie; Escape pe filă închide meniul;
+meniul ultimei file rămâne în locul filelor; `timpRespins`, cu proba. Probele, roșii pe codul de dinainte. Commit-ul
+vine după -5 (deja pe ramură), dar unirea le aduce împreună.
+
 ## 2026-12-22 — Felia 28.2↑-5: bara de context a Transformării în Clasic (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 22.12: „**-5 (grila proprietăților și bara de context):** pornește, după ADR 0254, acceptat

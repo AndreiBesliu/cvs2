@@ -420,6 +420,23 @@ Reparațiile recenziei lui 28.2↑-14 (50891359178):
 
 Pornirea, neschimbată.
 
+## Implementarea (28.2↑-32, cerută ca -15b)
+
+Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 22.12, înaintea lui -5:
+
+- **Important: filele foilor peste ferestre.** Ferestrele Mașina, Imprimanta și a extensiei ocupă rândurile 3 … −2 ale
+  grilei Clasicului, deci și rândul filelor, iar locul `foi` vine după ele în pagină, la același `z-index`: fâșia filelor
+  stătea peste capătul ferestrei. Acum, cât una dintre ele se vede, locul filelor e ascuns (`visibility: hidden`, în
+  `clasic.css`, deci fără cost în pornire), iar rândul își ține locul: pânza ascunsă nu se mișcă, iar la întoarcere filele
+  stau unde erau. Proba: Mașina și Imprimanta deschise, cu `elementFromPoint` unde stăteau filele, derulate la capăt;
+  fereastra extensiei folosește aceeași regulă, fără probă în browser (ar cere o extensie instalată în probă).
+- **Escape pe filă:** meniul deschis de la tastatură lasă focusul pe filă; Escape îl închide și de acolo. Proba nu mai
+  mută singură focusul în meniu.
+- **Meniul ultimei file** nu mai iese din locul filelor la dreapta: se mută spre stânga cât e de lat (lățimea, venită după
+  încărcarea meniului, o urmărește un `ResizeObserver`).
+- **Timpul lipsă** are o funcție pură (`timpRespins`, în calculul la cerere), cu proba ei. Pornirea scade: 117,101 kB.
+- **Otrăvurile 28.2-32:** vezi lista.
+
 ## Implementarea (28.2↑-5)
 
 Bara de context a Transformării (pornită de sesiunea principală pe 22.12, după -15). **Felia s-a împărțit:** bara de context

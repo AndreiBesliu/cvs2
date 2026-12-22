@@ -55,6 +55,14 @@
     margin-top: 0;
   }
 
+  /*
+   * Cât e deschisă Mașina, Imprimanta sau o extensie, filele foilor nu se văd (felia 28.2↑-32): rândul lor e în intervalul
+   * ferestrei și vin după ea în pagină, deci altfel ar sta peste capătul ei. Rândul își ține locul: pânza ascunsă nu se mișcă.
+   */
+  :root .aplicatie[data-aranjament='clasic'] > :is(.fereastra-masina, .fereastra-imprimanta, .fereastra-extensie):not([hidden]) ~ [data-loc='foi'] {
+    visibility: hidden;
+  }
+
   /* Bara de context: câmpurile uneltei alese (lățimea, înălțimea, rotirea), cât o țintă și marginile ei. */
   :root .aplicatie[data-aranjament='clasic'] > [data-loc='context'] {
     grid-area: context;

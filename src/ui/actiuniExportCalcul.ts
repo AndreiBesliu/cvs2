@@ -551,6 +551,14 @@ export function traseuPanza(doc: Document, semnal: AbortSignal, rev: number, c: 
  * ca exportul, cu montajul stânga-jos și Z0 sus, apoi rezumatul (`timpProgram` din `src/jobs/rezumat.ts`). Programul și
  * mașina lui vin cu rezumatul: animația traseului (ADR 0099) pornește din cipul timpului.
  */
+/**
+ * Timpul traseului când estimarea cade (o promisiune respinsă, nu un refuz): ca un refuz, cu motivul erorii, ca cipul și fila
+ * Trasee să spună că timpul lipsește, nu „se calculează” la nesfârșit (felia 28.2↑-15, recenzia lui -29).
+ */
+export function timpRespins(e: unknown): RezumatJob {
+  return { ok: false, sursa: 'program', linie: 0, motiv: e instanceof Error ? e.message : String(e) };
+}
+
 export async function timpTraseu(program: Program, foaie: Montaj['foaie'], setari: string | undefined, semnal?: AbortSignal): Promise<RezumatJob> {
   const r = await timpInBazin(impacheteaza(program), foaie, setari, semnal ? { semnal } : {});
   return r.ok ? { ...r, traseu: { program, foaie, setari } } : r;

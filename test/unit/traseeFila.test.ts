@@ -62,3 +62,12 @@ test('starea filei, ca cipul traseului: ascuns, refuzul doar pentru documentul d
   assert.deepEqual(stareFilaTrasee({ ...baza, stare: 'refuz', motiv: 'se suprapun' }, null, 5), { stare: 'calcul' });
   assert.deepEqual(stareFilaTrasee({ ...baza, stare: 'refuz' }, null, 4), { stare: 'refuz', motiv: '' });
 });
+
+test('estimarea care cade dă timpul lipsă, cu motivul erorii, nu „se calculează” (recenzia lui -15)', async () => {
+  const { timpRespins } = await import('../../src/ui/actiuniExportCalcul.ts');
+  const program = {} as never;
+  const r = timpRespins(new Error('workerul a căzut'));
+  assert.deepEqual(r, { ok: false, sursa: 'program', linie: 0, motiv: 'workerul a căzut' });
+  assert.deepEqual(timpRespins('alt text'), { ok: false, sursa: 'program', linie: 0, motiv: 'alt text' });
+  assert.deepEqual(stareFilaTrasee({ arata: true, rev: 4, program, motiv: null, stare: 'gata' }, { program, r }, 4), { stare: 'gata', r });
+});
