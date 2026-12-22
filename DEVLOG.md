@@ -23739,3 +23739,20 @@ scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principal
 - ADR 0151 (a patra completare), documentul API al extensiilor, lista `3.Bo.py` (36, U38).
 
 **Completed:** 22.12, 14:24; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-6: otrăvurile gărzilor, din nou pe rândul lor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bo-5 (Opus 5.5, 51057254575: nimic; Opus 5.6, 51057260859: un lucru important doar la probe și
+două mărunțișuri) și a lui 3.Bo-4 cu Opus 5.6 (51054774147: aceeași greșeală, deja reparată în 3.Bo-5, și două mărunțișuri);
+în sesiunea principală, pe `wip/3.Bo-inch-serial`.
+**Started:** 22.12, 15:15.
+
+- **Otrăvurile:** B01 și B26 (`3.Bn.py`, Idle-ul proaspăt și bannerul cerute la Pornește) și P09 (`3.Xc.py`, coada) citau
+  rândurile vechi din `refuzStart`, deci erau VOID; mutate pe rândul nou și rulate din nou. P09 cere o probă a gărzii pe coadă
+  cu un Idle proaspăt alături (`masina.extensii.test.ts`): fluxul nu ajunge singur acolo, dar garda se judecă direct.
+- **Textele:** comentariul lui `refuzStart` („faza nu trece singură”) și cel din panou, ADR 0151 (completarea a treia: motivul
+  procedurii ia locul lui „fără Idle”) și rândul lui 3.Bo-4 din fișă (fără program, rândul „Pornește” din meniu spune motivul;
+  butonul rămâne fără text).
+- Celelalte cinci otrăvuri VOID din `3.Xc.py` (P02, K01, E01, E07, E08) sunt dinainte, aceleași pe `main`.
+
+**Completed:** 22.12, 15:26; porțile în CI.

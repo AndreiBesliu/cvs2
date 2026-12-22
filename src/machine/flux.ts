@@ -125,8 +125,9 @@ export const inFlux = (f: Faza): boolean => IN_FLUX.has(f);
 export const cuPunctDeReluare = (f: Faza): boolean => CU_PUNCT.has(f);
 /**
  * De ce nu pornește programul acum (null: pornește): judecata evenimentului `start`, citită și de senderul extensiilor
- * înainte să întrebe omul (ADR 0160 §B). `faza` e doar faza (trece și după ce se termină ce e în drum); o comandă în drum
- * sau în coadă, ca pasul unei proceduri, e o așteptare, ca la `refuzContinua`: `fara-idle` (3.Bo-5).
+ * înainte să întrebe omul (ADR 0160 §B). `faza` vine doar din fază, care nu trece singură (lucrarea în curs, oprită sau
+ * suspendată așteaptă omul); o comandă în drum sau în coadă, ca pasul unei proceduri, e o așteptare, ca la `refuzContinua`:
+ * `fara-idle` (3.Bo-5).
  */
 export function refuzStart(s: StareFlux): 'fara-program' | 'faza' | 'fara-idle' | null {
   if (!s.program) return 'fara-program';

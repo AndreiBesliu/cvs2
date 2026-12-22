@@ -325,7 +325,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // Pornirea, reluarea după o eroare și continuarea de la o oprire: doar cu mașina oprită, după un raport venit după ultimul
   // răspuns (regula 12 a fluxului, 3.Bn); cât lipsește, butonul e oprit și spune de ce.
   // Pornește și Continuă, ca în sesiune, așteaptă capătul unei proceduri (între pașii ei, Idle-ul pare proaspăt); motivul ei
-  // se judecă primul, altfel fluxul ar spune mereu „fără Idle”.
+  // ia locul lui „fără Idle”, pe care fluxul îl spune pe tot drumul procedurii; alt motiv (fără program, faza) rămâne.
   const procedura = inCurs(st.procedura);
   const rStart = refuzLucrare(procedura, refuzStart(f)), rReia = refuzReia(f), rContinua = refuzLucrare(procedura, refuzContinua(f));
   const asteapta = (cod: string | null): { readonly title?: string } =>

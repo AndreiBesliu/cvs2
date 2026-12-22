@@ -105,7 +105,8 @@ Recenziile lui 3.Bn-2 (Opus 5.5, 51045240798; Opus 5.6, 51045249767) au găsit d
   pe drumul omului;
 - **butoanele lucrării nu arătau motivul procedurii.** Cât ține o procedură, fluxul spune mereu `fara-idle`, deci Continuă (și
   Pornește) arăta „aștept să se oprească mașina”. Motivul procedurii se judecă acum întâi (`refuzLucrare`, în `proceduri.ts`),
-  la amândouă butoanele.
+  la amândouă butoanele: ia locul lui „fără Idle” (din 3.Bo-4, doar al lui; din 3.Bo-5, „fără Idle” acoperă și comanda
+  procedurii aflată în drum, completarea a patra).
 
 Probele: două în `sender.garzi.test.ts` (23), văzute căzând pe codul de dinainte; otrăvurile B30, B31.
 

@@ -18,8 +18,8 @@ EM = 'src/machine/emulator.ts'
 MX = 'src/app/masinaExtensii.ts'
 
 # Regulile 12–14: mașina oprită.
-o('B01', FL, "  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';",
-  "  if (s.asteaptaBanner) return 'fara-idle';", 'garzi',
+o('B01', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';",
+  "  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBanner) return 'fara-idle';", 'garzi',
   'pornirea nu mai cere un Idle proaspăt: pleacă în Jog, iar antetul și M3 se pierd cu error:9')
 o('B02', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';",
   "  if (s.inZbor.length > 0 || s.coada.length > 0) return 'fara-idle';", 'garzi',
@@ -91,8 +91,8 @@ o('B24', FL, "  const citire = CITIRE.test(linieCurata(text));", "  const citire
 o('B25', SE, "    if ((e.tip === 'start' || e.tip === 'continua') && inCurs(this.s.procedura)) {",
   "    if (e.tip === 'start' && inCurs(this.s.procedura)) {", 'proceduri',
   'Continuă apăsat între pașii palpării pornește programul în spatele lui G38.2')
-o('B26', FL, "  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';",
-  "  if (!idleProaspat(s)) return 'fara-idle';", 'garzi',
+o('B26', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';",
+  "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';", 'garzi',
   'după Oprește, un raport Idle venit înaintea bannerului lasă Pornește să trimită programul în reset')
 
 # După recenzia Opus 5.6 (51038105002), felia 3.Bn-2: Oprește încheie procedura cu ce aștepta un Idle proaspăt.
