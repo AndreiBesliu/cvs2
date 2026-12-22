@@ -63,8 +63,8 @@ o('E03', APP, "    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)
   'o comandă a desenului din paletă rulează nevăzută, din Mașina')
 o('E04', PM, "    window.addEventListener('beforeunload', intreabaLaIesire);\n", '', 'e2e', 'pagina se închide fără întrebare în timpul lucrării')
 o('E05', APP, '            {lucrare\n', '            {false\n', 'e2e', '„Reîncarcă” taie lucrarea')
-o('E06', APP, "    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip)) : g.intrari;",
-  '    const intrari = g.intrari;', 'e2e', 'cipurile pânzei rămân în bara de jos a Mașinii')
+o('E06', APP, "    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip))\n      : zona === 'jos' ?",
+  "    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari\n      : zona === 'jos' ?", 'e2e', 'cipurile pânzei rămân în bara de jos a Mașinii')
 o('E07', PM, '      <IndicatorLucrare s={s} st={st} onDeschide={onDeschide} />', '      <IndicatorLucrare s={s} st={st} onDeschide={() => undefined} />', 'e2e',
   'clicul pe indicator nu deschide Mașina')
 o('E08', PM, "    setFisierAles(0);\n    void incarca(x.octeti, 'export', x.nume, x.sha256);\n", '    setFisierAles(0);\n', 'e2e',

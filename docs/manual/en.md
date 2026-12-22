@@ -16,11 +16,11 @@ indicator below; the open tab shows its name, the others only their icon.
 In the **Design** window, the canvas fills the screen; floating above it are:
 - the **top bar**: the drawing tools, Snap and Grid, Undo and Redo and, at its end, the files: **Import** and
   **Export**;
-- the **bar extension** just below: alignment, mirroring, copying, offset, the boolean and the 3D view;
+- the **bar extension** just below: alignment, mirroring, copying, offset, the boolean and, together, “Check vectors”, “Show toolpath” and the 3D view;
 - on the left, the **On the sheet** panel: the sheet's shapes, with the part and operations of each; on the right, the
   **Properties** panel;
-- at the bottom: what is selected, the cursor on the sheet (in mm, from the sheet's bottom-left corner), the zoom, the error
-  journal and “Show toolpath”;
+- at the bottom: what is selected, the cursor on the sheet (in mm, from the sheet's bottom-left corner), the zoom, and the error
+  journal (on a phone, also “Show toolpath”);
 - on the canvas, in the bottom right corner: **+** (Zoom in), **−** (Zoom out) and **Show the whole sheet**, as icons
   only (each one's name is in its tooltip).
 
@@ -134,8 +134,12 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
 - **The chosen node, in the grid:** with the Nodes tool, the chosen node has its own section, "Chosen node": X and Y of the
   node, in sheet coordinates, and of its handles, where it has them. A typed value (Enter) moves the node or the handle, with
   one undo step; "Remove the node" does what Delete does.
+- **The text, in the grid:** with the Text tool, the text panel sits in Properties, not over the sheet, in three groups:
+  **Text** (the text, the spacing of the chosen letters, the font), **Letter shape** (bold, italic, the size, the
+  proportions, kerning) and **Layout** (vertical, the box, the curve, the spacing, the line spacing, the alignment). The
+  fields and buttons are the same as in Islands; Escape closes the tool.
 
-The text in groups in the grid and the command line come in the next slices.
+The anchor and the skew, in the Tool tab, and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza
@@ -196,9 +200,9 @@ of 3"). The app remembers the active sheet in the browser: when you open the pro
 
 **All sheets on the canvas.** The sheets sit on the canvas side by side, in the order of the list, 100 mm apart, each with its
 name above it. The active one is live, with its rulers; the others are dimmed and cannot be edited. A **double click** on a
-dimmed sheet makes it active, without the canvas jumping. The **All sheets on the canvas** button, at the bottom right (next to
-"Show toolpath"), turns the dimmed sheets off and on: on, it frames them all; off, only the active sheet stays, framed. The
-choice is remembered in the browser. `Home` frames the active sheet.
+dimmed sheet makes it active, without the canvas jumping. The **All sheets on the canvas** button, at the bottom right, turns
+the dimmed sheets off and on: on, it frames them all; off, only the active sheet stays, framed. The choice is remembered in
+the browser. `Home` frames the active sheet.
 
 **New sheet.** The **+ New sheet** button, under the list, adds a sheet after the active one, with the same size and the same
 material, and makes it active. A sheet without a name is called by its number ("Sheet 2"); the number stays when you move or
@@ -856,7 +860,8 @@ The **Nodes** tool (`N`) shows the nodes (vertices) of the chosen shape and chan
   neighbouring curves move with it;
 - **double-click on a side** to add a node there, without changing the shape (a line, an arc or a curve is split exactly);
 - a **click on a node** chooses it; **Delete** (or Backspace) removes it, `Esc` lets it go. For now only the nodes between two
-  lines can be removed; a closed shape keeps at least three nodes.
+  lines can be removed; a closed shape keeps at least three nodes. A refusal (for instance the letters of a plate template) is
+  shown at the bottom, and the node stays chosen.
 
 **The node type.** A node is a corner (square on the canvas) or makes a curve (round), on both sides or on one side only, as in
 the [Pen](#pen) tool. The chosen node shows its handles; the buttons in the top bar, next to the tools, change its type:
@@ -2577,7 +2582,7 @@ plus 0.5 mm, or a flange no thicker than the tabs. Without a step, resting on th
 %% capitol: traseu
 %% acopera: vedere.traseu, editare.traseu, trasee.animeaza
 
-**Show toolpath** (`T`, or the button in the bottom bar) computes the document's program and draws the cutter's path on the
+**Show toolpath** (`T`, or the button in the top bar's extension, next to “Check vectors” and 3D; in Atelier and on a phone, in the bottom bar; in Classic, in the status bar) computes the document's program and draws the cutter's path on the
 canvas: cuts in green, rapid moves in grey. Next to it the **job time** appears, estimated for the machine's settings (GRBL
 1.1h's factory settings, or the `$$` settings pasted in the export window).
 

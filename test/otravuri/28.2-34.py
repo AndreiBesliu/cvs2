@@ -16,8 +16,8 @@ E2E = ['test/e2e/clasic.nod.spec.ts']
 
 o('E01', P, "{alese.length === 1 && <div id=\"loc-prop-nod\" className=\"loc-prop-nod\" />}", "", 'e2e',
   'panoul nu pune locul nodului: grila n-are nodul ales')
-o('E02', E, "const loc = document.getElementById('loc-context') ? document.getElementById('loc-prop-nod') : null;",
-  "const loc = document.getElementById('loc-prop-nod');", 'e2e', 'nodul ales apare și în Insule')
+o('E02', 'src/app/locClasic.ts', "const gasit = document.getElementById('loc-context') ? document.getElementById(id) : null;",
+  "const gasit = document.getElementById(id);", 'e2e', 'nodul ales apare și în Insule (căutarea locului, mutată în 28.2↑-35)')
 o('E03', E, "    const w = aplica(m, local);\n    const la = aplica(inv,", "    const w = local;\n    const la = aplica(inv,", 'e2e',
   'valoarea scrisă amestecă coordonatele elementului cu ale foii')
 o('E04', E, "axa === 'x' ? { x: v, y: w.y } : { x: w.x, y: v }", "{ x: v, y: v }", 'e2e',
@@ -27,6 +27,6 @@ o('E06', E, "    const q = reale[k];\n      if (!q) return null;", "    const q 
   'mânerul de după nu se arată')
 o('E07', E, "parte === 'nod' ? mutaNod(c, ales.i, la) : mutaManer(c, ales.i, parte, la, false)", "mutaNod(c, ales.i, la)", 'e2e',
   'un mâner scris mută nodul în locul mânerului')
-o('E08', E, "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') {\n      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }\n    aplicaForma(r, elemente[ales.e]!.nod);\n    setAles(null);",
-  "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') return;\n    aplicaForma(r, elemente[ales.e]!.nod);\n    setAles(null);", 'e2e',
+o('E08', E, "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') {\n      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }",
+  "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') return;", 'e2e',
   '„Scoate nodul” tace la refuz')

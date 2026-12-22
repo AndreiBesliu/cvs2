@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState, type CSSProperties, type ReactElement } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { cuMesaje, t } from '../i18n/t.ts';
 import type { Contur } from '../geom/conturBaza.ts';
@@ -18,6 +18,7 @@ import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { descarcaInBiblioteca } from './fonturiGoogleClient.ts';
 import { Previzualizare } from './PrevizualizareText.tsx';
 import { textIncarcare } from './texteFont.ts';
+import { useLocClasic } from './locClasic.ts';
 
 type ModulText = typeof import('../text/calcul.ts');
 type RezultatIncarcare = Awaited<ReturnType<ModulText['incarcaFont']>>;
@@ -526,16 +527,10 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
     });
   };
 
+  const locProp = useLocClasic('loc-prop-text');
   const inLista = FONTURI_INCLUSE.some((f) => f.id === form.font) || mele.some((f) => f.id === form.font) || sistem.some((f) => f.id === form.font);
-  return (
+  const grupText = (
     <>
-      <div className="insula panou-retea panou-text" role="group" aria-label={t('editare.text.sectiune')} data-testid="panou-text" style={stil}
-        onKeyDown={(e) => {
-          if (e.key !== 'Escape') return;
-          e.preventDefault();
-          e.stopPropagation();
-          onInchide();
-        }}>
         <p className="nota-retea" data-testid="text-stare">{editat ? t('editare.text.editezi') : t('editare.text.nou')}</p>
         <textarea className="continut-text" rows={3} value={form.continut} aria-label={t('editare.text.continut')} placeholder={t('editare.text.continut')}
           data-text="continut" spellCheck={false}
@@ -607,6 +602,10 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
             <button type="button" data-text="descarca-din-nou" disabled={descarc} onClick={descarcaDinNou}>{t('editare.text.font.descarca-din-nou')}</button>
           ) : null}
         </div>
+    </>
+  );
+  const formaA = (
+    <>
         {/* Aldinul și cursivul sintetic (ADR 0123): pornite, își arată câmpul; la pornire, aldinul propune 3 % din înălțime. Un
             font cu o singură linie (ADR 0140) nu se îngroașă: bifa e oprită, cu motivul. */}
         <label className="bifa-retea" title={linieFont ? t('editare.text.aldin.linie') : undefined}>
@@ -634,6 +633,10 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
             <input value={form.unghi} inputMode="decimal" data-text="unghi" onChange={(e) => { scrie({ ...form, unghi: e.target.value }); }} />
           </label>
         ) : null}
+    </>
+  );
+  const asezareA = (
+    <>
         <label className="bifa-retea">
           <input type="checkbox" checked={form.textVertical} data-text="vertical" onChange={(e) => { scrie({ ...form, textVertical: e.target.checked }); }} />
           {t('editare.text.vertical')}
@@ -693,6 +696,10 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
             </button>
           </fieldset>
         ) : null}
+    </>
+  );
+  const formaB = (
+    <>
         {/* Mărimea, cu unitatea ei (ADR 0138 §1): în mm și in, majusculele; în pt, mărimea fontului, cu majusculele dedesubt.
             Scalat la casetă (ADR 0142), o dă caseta: câmpul e oprit. */}
         <label className="camp-retea camp-marime">
@@ -723,6 +730,10 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
             onChange={(e) => { scrie({ ...form, crenare: e.target.checked }); }} />
           {t('editare.text.crenare')}
         </label>
+    </>
+  );
+  const asezareB = (
+    <>
         {(['spatiere', 'interlinie'] as const).map((c) => (
           <label key={c} className="camp-retea">
             <span>{t(c === 'interlinie' && form.textVertical ? 'editare.text.interlinie.coloane' : `editare.text.${c}`)}</span>
@@ -737,6 +748,10 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
             </button>
           ))}
         </div>
+    </>
+  );
+  const coada = (
+    <>
         {asezat ? <Previzualizare asezat={asezat} /> : null}
         {mesaj ? <p className="motiv-retea" role="status" data-testid="text-motiv">{mesaj}</p> : null}
         {editat?.placute ? <p className="nota-retea" data-testid="text-placute">{t('editare.text.placute', { n: editat.placute })}</p>
@@ -758,7 +773,31 @@ export function PanouText({ ancora, curba, editat, ruleaza, onInchide, doarCitir
           ) : null}
           <button type="button" data-text="inchide" onClick={onInchide}>{t('editare.retea.inchide')}</button>
         </div>
-      </div>
+    </>
+  );
+  // Escape închide unealta, din orice câmp al panoului.
+  const laEscape = (e: KeyboardEvent<HTMLElement>): void => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    onInchide();
+  };
+  // În Clasic (felia 28.2↑-35), panoul stă în grila proprietăților, pe grupuri; altfel, insula de azi, cu aceleași câmpuri.
+  const panou = locProp ? createPortal(
+    <div className="prop-text panou-text" role="group" aria-label={t('editare.text.sectiune')} data-testid="panou-text" onKeyDown={laEscape}>
+      <section data-grup-text="textul"><h3>{t('editare.text.grupa.textul')}</h3>{grupText}</section>
+      <section data-grup-text="forma"><h3>{t('editare.text.grupa.forma')}</h3>{formaA}{formaB}</section>
+      <section data-grup-text="asezarea"><h3>{t('editare.text.grupa.asezarea')}</h3>{asezareA}{asezareB}</section>
+      <div className="prop-text-coada">{coada}</div>
+    </div>, locProp,
+  ) : (
+    <div className="insula panou-retea panou-text" role="group" aria-label={t('editare.text.sectiune')} data-testid="panou-text" style={stil} onKeyDown={laEscape}>
+      {grupText}{formaA}{asezareA}{formaB}{asezareB}{coada}
+    </div>
+  );
+  return (
+    <>
+      {panou}
       {/* Fereastra stă pe `body`, peste panou și peste bare, ca celelalte ferestre ale aplicației. */}
       {dialog && modul !== null && modul !== 'eroare' ? createPortal(
         <Suspense fallback={null}>
