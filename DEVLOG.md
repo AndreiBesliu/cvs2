@@ -23611,3 +23611,14 @@ owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei�
 **Completed:** 22.12. Secțiunea „Nodul ales” în grilă (X / Y ale nodului și ale mânerelor, în coordonatele foii; „Scoate
 nodul”), doar în Clasic; manualul în ambele limbi; pornirea +0,003 kB. Cu ele, cele trei mărunțișuri ale recenziei 51007172552 (manualul,
 comentariul grilei, proba Insulelor). Otrăvurile 28.2-34: 8 / 8.
+
+## 2026-12-22 — Felia 28.2↑-35: textul în grila proprietăților din Clasic, pe grupuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Pornește 28.2↑-35 (textul pe grupuri), după ADR 0254, ca până acum.”
+
+**Started:** 22.12, 09:45.
+
+**Completed:** 22.12. Felia împărțită: textul aici, fila Unealta (ancora și înclinarea) în 28.2↑-37. În Clasic, panoul
+unealtei Text stă în Proprietăți, pe grupurile Textul, Forma literelor și Așezarea, cu rândurile grilei; în Insule, insula
+de azi. Căutarea locului, comună cu unealta Noduri (`locClasic.ts`). Pornirea neschimbată, totalul +0,3 kB. Otrăvurile
+28.2-35: 10 / 10.

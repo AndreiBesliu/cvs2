@@ -129,8 +129,12 @@ ecran îngust (telefonul), arată ca Insulele.
 - **Nodul ales, în grilă:** cu unealta Noduri, nodul ales are secțiunea lui, „Nodul ales”: X și Y ale nodului, în
   coordonatele foii, și ale mânerelor lui, unde are. O valoare scrisă (Enter) mută nodul sau mânerul, cu un pas de anulare;
   „Scoate nodul” face ce face Delete.
+- **Textul, în grilă:** cu unealta Text, panoul textului stă în Proprietăți, nu peste planșă, pe trei grupuri: **Textul**
+  (textul, spațierea literelor alese, fontul), **Forma literelor** (aldin, cursiv, mărimea, proporțiile, crenarea) și
+  **Așezarea** (vertical, caseta, curba, spațierea, interlinia, alinierea). Câmpurile și butoanele sunt aceleași ca în
+  Insule; Escape închide unealta.
 
-Textul pe grupuri în grilă și linia de comandă vin în feliile următoare.
+Ancora și înclinarea, în fila Unealta, și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza

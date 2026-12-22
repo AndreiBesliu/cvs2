@@ -16,8 +16,8 @@ E2E = ['test/e2e/clasic.nod.spec.ts']
 
 o('E01', P, "{alese.length === 1 && <div id=\"loc-prop-nod\" className=\"loc-prop-nod\" />}", "", 'e2e',
   'panoul nu pune locul nodului: grila n-are nodul ales')
-o('E02', E, "const loc = document.getElementById('loc-context') ? document.getElementById('loc-prop-nod') : null;",
-  "const loc = document.getElementById('loc-prop-nod');", 'e2e', 'nodul ales apare și în Insule')
+o('E02', 'src/app/locClasic.ts', "const gasit = document.getElementById('loc-context') ? document.getElementById(id) : null;",
+  "const gasit = document.getElementById(id);", 'e2e', 'nodul ales apare și în Insule (căutarea locului, mutată în 28.2↑-35)')
 o('E03', E, "    const w = aplica(m, local);\n    const la = aplica(inv,", "    const w = local;\n    const la = aplica(inv,", 'e2e',
   'valoarea scrisă amestecă coordonatele elementului cu ale foii')
 o('E04', E, "axa === 'x' ? { x: v, y: w.y } : { x: w.x, y: v }", "{ x: v, y: v }", 'e2e',

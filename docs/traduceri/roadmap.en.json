@@ -3037,6 +3037,10 @@
       "ro": "Easy 3Draw 18.44.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Cărămizi**, deschide **„Balama”** și apasă **„Fă balamaua”** (jumătatea cu bolțul și cea cu clema); tipărește-le pe amândouă, culcate, fără suport, și prinde clema pe bolț, de sus. Spune: intră fără să crape? se rotește ușor, dar stă unde o lași? Dacă nu, schimbă „Jocul clemei” cu 0,05 mm (mai mare dacă se rotește greu, mai mic dacă nu stă) și spune-mi valoarea bună. Și: e bine din două jumătăți, bolțul și clema (nu dintr-o bucată, cu degete)? ajung lățimile 1 și 2 și lungimile 1–4?",
       "en": "Easy 3Draw 18.44.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Bricks** tab, open **“Hinge”** and press **“Make the hinge”** (the half with the pin and the one with the clip); print both, lying down, without supports, and snap the clip onto the pin from above. Tell me: does it go on without cracking? does it turn easily but stay where you leave it? If not, change “Clip clearance” by 0.05 mm (larger if it turns stiffly, smaller if it does not stay) and tell me the good value. And: is it right as two halves, the pin and the clip (not one piece, with fingers)? are widths 1 and 2 and lengths 1–4 enough?"
     },
+    "51524d3031fe486e": {
+      "ro": "**Clasicul: textul în grilă, pe grupuri** (ADR 0254 §2, la cuvântul sesiunii principale; felia împărțită: fila Unealta, cu ancora și înclinarea, trece în 28.2↑-37). Cu unealta Text, panoul textului stă în grila proprietăților, pe grupurile Textul, Forma literelor și Așezarea, cu aceleași câmpuri și butoane; doar în Clasic (locul pus de panou, umplut printr-un portal; căutarea locului, comună cu Nodurile). Pornirea neschimbată. **Proba întâi:** `clasic.text.spec.ts`. **Otrăvurile:** 28.2-35, 10 / 10.",
+      "en": "**Classic: the text in the grid, in groups** (ADR 0254 §2, at the principal session's word; slice split: the Tool tab, with the anchor and the skew, moves to 28.2↑-37). With the Text tool, the text panel sits in the properties grid, in the groups Text, Letter shape and Layout, with the same fields and buttons; only in Classic (the place set by the panel, filled through a portal; the place lookup is shared with the Nodes tool). Startup unchanged. **Test first:** `clasic.text.spec.ts`. **Poisons:** 28.2-35, 10 / 10."
+    },
     "5161c724e0782ec4": {
       "ro": "**Rezultatul legării căilor, în zona „mesaj”** (a doua familie a mesajelor uneltelor, ADR 0250). Reușita e mesajul acțiunii, cu textul legării în locul numelui, cu „Anulează” și ceas; refuzul e refuz, până la altă selecție; starea proprie a legării a plecat. **Proba întâi:** 3 probe căzute pe codul dinainte, plus proba că acțiunea următoare își spune numele ei. Manualul. **Otrăvurile:** 28.1j, 5 / 5. Pornirea, neschimbată.",
       "en": "**The result of joining paths, in the “message” zone** (the second family of tool messages, ADR 0250). A successful join is the action message, with the join text instead of the name, with “Undo” and a timer; a refusal is a refusal, until another selection; the join’s own state is gone. **Tests first:** 3 tests failing on the old code, plus the test that the next action shows its own name. The manual. **Poisons:** 28.1j, 5 / 5. Startup, unchanged."
@@ -5348,6 +5352,10 @@
     "9349481461342270": {
       "ro": "Offsetul formelor în desen, adus din etapa 6",
       "en": "Offsetting shapes in drawing, brought forward from stage 6"
+    },
+    "9356388fb38f1b62": {
+      "ro": "Clasicul: textul în grilă, pe grupuri",
+      "en": "Classic: the text in the grid, in groups"
     },
     "93603f6f0016b46b": {
       "ro": "cupola, rotunjitul, planul înclinat, greutatea",

@@ -134,8 +134,12 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
 - **The chosen node, in the grid:** with the Nodes tool, the chosen node has its own section, "Chosen node": X and Y of the
   node, in sheet coordinates, and of its handles, where it has them. A typed value (Enter) moves the node or the handle, with
   one undo step; "Remove the node" does what Delete does.
+- **The text, in the grid:** with the Text tool, the text panel sits in Properties, not over the sheet, in three groups:
+  **Text** (the text, the spacing of the chosen letters, the font), **Letter shape** (bold, italic, the size, the
+  proportions, kerning) and **Layout** (vertical, the box, the curve, the spacing, the line spacing, the alignment). The
+  fields and buttons are the same as in Islands; Escape closes the tool.
 
-The text in groups in the grid and the command line come in the next slices.
+The anchor and the skew, in the Tool tab, and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza

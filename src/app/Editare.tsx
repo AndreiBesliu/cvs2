@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { CampNumeric } from '../ui/CampNumeric.tsx';
+import { useLocClasic } from './locClasic.ts';
 import { Rigle, GROSIME_RIGLA, type Zona } from '../canvas/Rigle.tsx';
 import type { GestDesen, LinieGhid, Lipeste, Vedere } from '../canvas/protocol.ts';
 import type { Cutie } from '../geom/cutie.ts';
@@ -3285,17 +3286,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   const total = vizibile.reduce((n, c) => n + c.varfuri.length, 0);
   // Nodul ales în grila proprietăților (felia 28.2↑-34): doar în Clasic (are locul barei de context; pe telefon, Clasicul e
   // Insulele), în locul pus de panou. Panoul vine la cerere și se reface, deci locul se caută cât unealta e deschisă.
-  const [locProp, setLocProp] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const cauta = (): void => {
-      const loc = document.getElementById('loc-context') ? document.getElementById('loc-prop-nod') : null;
-      setLocProp((v) => (v === loc ? v : loc));
-    };
-    cauta();
-    const o = new MutationObserver(cauta);
-    o.observe(document.body, { childList: true, subtree: true });
-    return () => { o.disconnect(); };
-  }, []);
+  const locProp = useLocClasic('loc-prop-nod');
   // Scoate nodul ales (butonul din grilă), ca Delete: refuzul în zona „mesaj”.
   const scoateAles = (): void => {
     const c = ales ? cai[ales.e] : undefined;
