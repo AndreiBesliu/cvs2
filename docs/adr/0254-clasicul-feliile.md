@@ -460,6 +460,7 @@ Reparațiile recenziei lui -15, -32 și -5 (50971095449), cerute de sesiunea pri
   vede „100”, deci „100” scris nu mai scalează cu 0,99996.
 - `timpRespins` nu mai stă între JSDoc-ul lui `timpTraseu` și funcție.
 - Pornirea 117,098 kB (cu ușa și cu Atelierul 124,406 / 125): nu crește.
+- **Otrăvurile 28.2-33:** 9 / 9 (7 unitare, 2 în browser); U01 din 28.2-32, mutată pe codul nou, prinsă.
 
 ## Implementarea (28.2↑-5)
 
