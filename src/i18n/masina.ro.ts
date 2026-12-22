@@ -156,6 +156,7 @@ export const roMasina = {
   'masina.miscare.alarma': 'mașina e în alarmă: deblochează ($X)',
   'masina.miscare.ocupata': 'mașina se mișcă',
   'masina.asteapta-idle': 'Aștept să se oprească mașina: un raport Idle venit după ultimul răspuns.',
+  'masina.asteapta-procedura': 'Aștept capătul procedurii în curs (zero-ul, palparea sau schimbarea coordonatelor).',
   'masina.jurnal.miscare': 'refuzat: {motiv}',
   'masina.motiv.port-fara-scriere': 'portul nu se poate scrie',
   'masina.cod': 'Codul controlerului',

@@ -197,6 +197,9 @@ export class SesiuneMasina {
       this.publica();
       return;
     }
+    // Oprește încheie procedura pe loc, cu tot ce aștepta un Idle proaspăt (căutarea palpării, un `G10` amânat): nimic de
+    // dinainte nu mai pleacă, nici dacă un raport Idle aflat deja pe drum vine înaintea bannerului (ADR 0151 §4).
+    if (e.tip === 'opreste' && inCurs(this.s.procedura)) this.inainteaza({ tip: 'raspuns', date: [], rezultat: 'pierdut' });
     if (e.tip === 'manual') {
       this.jurnalizeaza('trimis', e.text);
       if (!e.id.startsWith('#')) this.texteManuale.set(e.id, e.text);
@@ -400,7 +403,8 @@ export class SesiuneMasina {
   /** Comanda amânată a procedurii, citirea WCS-ului, restaurarea de după palpare: doar pe un Idle proaspăt, cu nimic în drum. */
   private trimiteInterne(): void {
     const f = this.s.flux;
-    if (!this.transport || f.coada.length > 0 || !this.idleProaspat()) return;
+    // Până la bannerul de după Oprește nu pleacă nimic intern: ce s-ar pune acum în coadă ar pleca singur după el.
+    if (!this.transport || f.asteaptaBanner || f.coada.length > 0 || !this.idleProaspat()) return;
     if (this.amanata !== null) {
       const text = this.amanata;
       this.amanata = null;

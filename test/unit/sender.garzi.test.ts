@@ -14,8 +14,9 @@ import assert from 'node:assert/strict';
 import { EmulatorGrbl } from '../../src/machine/emulator.ts';
 import { fluxNou, pas, refuzContinua, refuzReia, refuzStart, type Actiune, type Eveniment, type StareFlux } from '../../src/machine/flux.ts';
 import { incarcaProgram, type ProgramIncarcat } from '../../src/machine/program.ts';
-import { motivMiscare } from '../../src/machine/proceduri.ts';
-import { octeti, primitiFaraTimpReal, ruleaza } from './ajutor-sender.ts';
+import { motivMiscare, PALPARE_IMPLICITA } from '../../src/machine/proceduri.ts';
+import { SesiuneMasina, type Transport } from '../../src/machine/sesiune.ts';
+import { CeasFals, octeti, primitiFaraTimpReal, ruleaza } from './ajutor-sender.ts';
 
 const ANTET = 'G90 G17 G21 G94\nG54\n';
 async function program(text: string, sursa: 'export' | 'fisier' = 'export'): Promise<ProgramIncarcat> {
@@ -90,10 +91,14 @@ test('continuă: cât un jog abia trimis n-a primit răspuns (raportul Idle e de
   assert.equal(j.stare.proaspat, true, 'raportul de dinainte e încă proaspăt');
   assert.equal(refuzContinua(j.stare), 'fara-idle', 'jog-ul e în drum');
   assert.deepEqual(refuzuri(pas(j.stare, { tip: 'continua' }).actiuni), [{ tip: 'refuz', eveniment: 'continua', cod: 'fara-idle' }]);
-  // O comandă în coadă (după jog) ține și ea Continuă.
+  // O comandă în coadă ține și ea Continuă. În flux coada se golește singură când nimic nu e în drum (`trimiteManuale`), deci
+  // starea „nimic în drum, ceva în coadă” se face aici de mână, ca să judece chiar ramura cozii.
   const c = manual(j.stare, '#J2', '$J=G91 G21 Z1 F120');
   assert.equal(c.stare.coada.length, 1);
-  assert.equal(refuzContinua(dupa(c.stare, 'ok', raport('Idle'))), 'fara-idle', 'coada nu e goală (al doilea jog abia a plecat)');
+  const doarCoada: StareFlux = { ...dupa(s, raport('Idle')), coada: c.stare.coada };
+  assert.equal(doarCoada.inZbor.length, 0);
+  assert.equal(refuzContinua({ ...doarCoada, coada: [] }), null, 'fără coadă, aceeași stare e permisă');
+  assert.equal(refuzContinua(doarCoada), 'fara-idle', 'coada nu e goală');
 });
 
 test('reia: după o eroare, doar pe un raport proaspăt Hold:0 sau Idle; în Hold:1, Run sau Jog se refuză (fara-idle)', async () => {
@@ -322,4 +327,86 @@ test('axul la fiecare oprire, din program: M3 / M4 îl pornesc; M5, M2, M30 și 
   if (!p.ok) return;
   // Opririle 2 (după M3) și 9 (după M4) au axul pornit; 4 (după M5) și 7 (după M6) nu; oprirea pentru sculă nu e „pornită”.
   assert.deepEqual([...p.program.axPornit].sort((a, b) => a - b), [2, 9]);
+});
+
+// ——— Oprește în timpul unei proceduri (recenzia 51038105002) ———
+
+/** Un transport în care spunem noi ce răspunde controlerul; ține minte liniile scrise (nu octeții de timp real). */
+function transportFals() {
+  let primit: ((o: Uint8Array) => void) | null = null;
+  const scrise: string[] = [];
+  const t: Transport = {
+    fel: 'serial',
+    scrie: (o) => { const x = new TextDecoder().decode(o); if (x.endsWith('\n')) scrise.push(x.trim()); return Promise.resolve(); },
+    porneste: (p) => { primit = p; },
+    inchide: () => Promise.resolve(),
+  };
+  return { t, scrise, spune: (l: string) => { primit?.(new TextEncoder().encode(`${l}\r\n`)); } };
+}
+async function clipa(): Promise<void> { for (let k = 0; k < 10; k++) await Promise.resolve(); }
+const IDLE = '<Idle|MPos:0.000,0.000,0.000|FS:0,0>';
+const GC = '[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]';
+const DIEZ = ['[G54:0.000,0.000,-45.000]', '[G55:0.000,0.000,0.000]', '[G56:0.000,0.000,0.000]', '[G57:0.000,0.000,0.000]',
+  '[G58:0.000,0.000,0.000]', '[G59:0.000,0.000,0.000]', '[G28:0.000,0.000,0.000]', '[G30:0.000,0.000,0.000]',
+  '[G92:0.000,0.000,0.000]', '[TLO:0.000]', '[PRB:0.000,0.000,0.000:0]'];
+
+async function sesiuneFalsa() {
+  const s = new SesiuneMasina(new CeasFals());
+  const f = transportFals();
+  await s.conecteaza(f.t);
+  f.spune(IDLE);
+  await clipa();
+  if (f.scrise.at(-1) === '$G') { f.spune(GC); f.spune('ok'); f.spune(IDLE); await clipa(); }
+  return { s, f };
+}
+/** Oprește, apoi un raport Idle aflat deja pe drum, bannerul resetului și un Idle după el. */
+async function opresteCuRaportInainteaBannerului(s: SesiuneMasina, f: ReturnType<typeof transportFals>): Promise<void> {
+  s.eveniment({ tip: 'opreste' });
+  await clipa();
+  f.spune(IDLE);
+  await clipa();
+  assert.deepEqual(s.stare().flux.coada, [], 'înaintea bannerului nu se pune nimic intern în coadă (ar pleca singur după el)');
+  f.spune("Grbl 1.1h ['$' for help]");
+  await clipa();
+  f.spune(IDLE);
+  await clipa();
+  f.spune(IDLE);
+  await clipa();
+}
+
+test('Oprește între pașii palpării, cu un Idle venit înaintea bannerului: căutarea (G38.2) amânată nu mai pleacă', async () => {
+  const { s, f } = await sesiuneFalsa();
+  assert.equal(s.palpeaza({ ...PALPARE_IMPLICITA, wcs: 'G54' }), true);
+  await clipa();
+  assert.equal(f.scrise.at(-1), '$G');
+  f.spune(GC);
+  f.spune('ok');
+  f.spune(IDLE);
+  await clipa();
+  assert.equal(f.scrise.at(-1), '$#');
+  for (const l of DIEZ) f.spune(l);
+  f.spune('ok');
+  await clipa();
+  const p = s.stare().procedura;
+  assert.ok(p?.fel === 'palpare' && p.stare.pas === 'cauta', JSON.stringify(p));
+  assert.ok(!f.scrise.some((l) => l.includes('G38.2')), 'căutarea așteaptă un Idle proaspăt');
+  await opresteCuRaportInainteaBannerului(s, f);
+  assert.ok(!f.scrise.some((l) => l.includes('G38.2')), f.scrise.join(' | '));
+  const dupa = s.stare().procedura;
+  assert.ok(dupa?.fel === 'palpare' && dupa.stare.pas === 'esuat' && dupa.stare.motiv === 'intrerupt', JSON.stringify(dupa));
+});
+
+test('Oprește cât un zero așteaptă Idle-ul, cu un Idle venit înaintea bannerului: G10 nu mai pleacă, zero-ul e „pierdut”', async () => {
+  const { s, f } = await sesiuneFalsa();
+  assert.equal(s.jog({ Z: 0.1 }, 1000), true);
+  await clipa();
+  assert.equal(f.scrise.at(-1), '$J=G91 G21 Z0.100 F1000');
+  f.spune('ok');
+  await clipa();
+  assert.equal(s.zero(['Z'], 'G54'), true);
+  await clipa();
+  assert.ok(!f.scrise.some((l) => l.startsWith('G10')), 'zero-ul așteaptă un Idle proaspăt');
+  await opresteCuRaportInainteaBannerului(s, f);
+  assert.ok(!f.scrise.some((l) => l.startsWith('G10')), f.scrise.join(' | '));
+  assert.deepEqual(s.stare().procedura, { fel: 'zero', axe: ['Z'], wcs: 'G54', rezultat: 'pierdut' });
 });

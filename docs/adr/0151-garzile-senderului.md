@@ -52,7 +52,7 @@ singur) și o alarmă golesc și ele coada. **În Alarm, citirile pleacă** pe u
 
 ## Probele
 
-`test/unit/sender.garzi.test.ts` (19), pe emulator: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
+`test/unit/sender.garzi.test.ts` (21), pe emulator și pe un transport în care răspundem noi: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
 răspunsului unui jog; Continuă refuzată cât un jog lung merge, apoi programul întreg cu `M3`; Reia refuzată în `Hold:1`, Run, Jog;
 liniile amestecate refuzate, cele curate primite; oprirea străină după `M3` (axul pornit, `M5` netrimis, jog-ul și palparea
 refuzate, consola cu `$J=` refuzată, `$G` primită); consola la o barieră și în pauză; Oprește; alarma; citirile în Alarm; jog-ul
@@ -72,3 +72,20 @@ Recenzia Opus 5.5 a feliei (51030645903) a găsit Continuă deschis cât un jog 
 
 Probele: încă patru în `sender.garzi.test.ts` și una în `sender.proceduri.test.ts`, văzute căzând pe codul de dinainte; otrăvurile
 B22–B26.
+
+## A doua completare după recenzie (22.12.2026, felia 3.Bn-2)
+
+Recenzia Opus 5.6 a feliei completate (51038105002) a găsit că Oprește nu încheia o procedură oprită între pașii ei. Comanda
+care aștepta un Idle proaspăt (căutarea palpării, `G91 G21 G38.2 Z-30.000 F100`, sau un `G10 L20` după un jog) rămânea în
+sesiune. Dacă un raport Idle aflat deja pe drum venea înaintea bannerului, sesiunea o punea în coadă, iar bannerul o elibera:
+freza cobora după Oprește, cu palparea arătată „întreruptă”. Acum:
+
+- Oprește încheie pe loc procedura în curs, ca „pierdută” (palparea „întreruptă”), cu tot ce aștepta;
+- până la bannerul de după Oprește, sesiunea nu pune nimic intern în coadă (comanda amânată, citirea WCS-ului, restaurarea
+  de după palpare): ce s-ar pune acum ar pleca singur după el.
+
+Probele: două în `sender.garzi.test.ts`, cu un transport în care răspundem noi și un raport Idle între Oprește și banner (palparea
+oprită înaintea căutării, zero-ul oprit după un jog), văzute căzând pe codul de dinainte (pleca `G38.2`, respectiv `G10`); proba
+cozii la Continuă judecă acum chiar ramura cozii. Otrăvurile B27–B29. Tot din recenzie: butonul Continuă oprit de o procedură
+spune motivul ei, nu „aștept să se oprească mașina”. Textul `fara-idle` din planificatorul Easy 3Draw (`REFUZ_MASINA`) îl face
+linia atelierului, care ține pachetul extensiei.
