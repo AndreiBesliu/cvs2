@@ -155,16 +155,16 @@ function valoriVariabila(text: string, poz: number, v: string): string[] | null 
   // chiar acolo (`[…].map((v`) are poziția la `.map(`, deci câștigă peste legarea ei din parametri.
   const legari: number[] = [];
   const cuNumele = (t: string): boolean => new RegExp(`(?<![\\w$.])${n}(?![\\w$])`).test(t);
-  // Parametrii unei funcții săgeată, ai unei metode (`m(v) {`) sau `function` (și destructurările din ei), parametrul
-  // unic fără paranteze. Prinde și `if (v) {`: o citire mai puțin, niciodată una greșită.
-  for (const m of inainte.matchAll(/\(([^()]*)\)\s*(?::[^=;{}()]*)?(?:=>|\{)|\bfunction\b[^(]*\(([^()]*)\)/g)) {
+  // Parametrii unei funcții săgeată, ai unei metode (`m(v) {`) sau ai lui `function f(v) {` (și destructurările din
+  // ei). Prinde și `if (v) {`: o citire mai puțin, niciodată una greșită. Apoi parametrul unic fără paranteze, `const v`
+  // și destructurarea lui.
+  for (const m of inainte.matchAll(/\(([^()]*)\)\s*(?::[^=;{}()]*)?(?:=>|\{)/g)) {
     // Parametrii lui `.map(` după o listă văzută sunt chiar legarea ei: nu o ascund.
     const dupaLista = candidati.some((c) => c.valori && c.poz + '.map('.length === m.index);
-    if (!dupaLista && cuNumele(m[1] ?? m[2] ?? '')) legari.push(m.index);
+    if (!dupaLista && cuNumele(m[1]!)) legari.push(m.index);
   }
   for (const m of inainte.matchAll(new RegExp(`(?<![\\w$.])${n}\\s*=>|\\b(?:const|let|var)\\s+(?:${n}\\b|[{[][^=;]*[}\\]]\\s*=)`, 'g'))) {
-    if (!m[0].startsWith('const') && !m[0].startsWith('let') && !m[0].startsWith('var')) legari.push(m.index);
-    else if (cuNumele(m[0].replace(/^(const|let|var)/, ''))) legari.push(m.index);
+    if (cuNumele(m[0].replace(/^(const|let|var)/, ''))) legari.push(m.index);
   }
   for (const p of legari) candidati.push({ poz: p, valori: null });
   const cel = (c: { poz: number; valori: string[] | null }): number => c.poz + (c.valori ? 0.5 : 0);
