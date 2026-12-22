@@ -7,7 +7,7 @@
  * se scria în alt WCS decât cel al programului (acum se scrie explicit, `G10 L20 P…`, în WCS-ul ales); jog-ul pe diagonală e un
  * singur `$J=` pe ambele axe, o dreaptă, nu o scară.
  */
-import type { Faza } from './flux.ts';
+import type { Faza, StareBariera } from './flux.ts';
 import { LUNGIME_MAXIMA_LINIE } from './program.ts';
 
 export const WCS = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'] as const;
@@ -53,20 +53,26 @@ export function comandaZero(wcs: Wcs, axe: readonly AxaJog[]): string {
 }
 
 export type FelMiscare = 'jog' | 'zero-xy' | 'zero-z' | 'palpare' | 'wcs';
-export type MotivMiscare = 'neconectat' | 'procedura' | 'lucrare' | 'fara-raport' | 'alarma' | 'ocupata';
+export type MotivMiscare = 'neconectat' | 'procedura' | 'lucrare' | 'ax-pornit' | 'fara-raport' | 'alarma' | 'ocupata';
 const IN_LUCRARE: ReadonlySet<Faza> = new Set(['trimite', 'golire', 'terminare', 'suspendat']);
 
 /**
  * De ce nu se poate face acum o mișcare sau o scriere a sistemului de coordonate, sau null. În lucru, nimic; oprit la o
  * barieră (schimbarea sculei), jog-ul, palparea și zero-ul Z da, dar nu zero-ul XY și nici alt WCS (restul programului s-ar
- * muta). În alarmă, întâi `$X`. G-code-ul (zero, palpare, WCS) cere Idle: în Jog, GRBL 1.1 îl refuză (`error:9`).
+ * muta). La o oprire `M0` / `M1` cu axul lăsat pornit de program (felia 3.Bn, ADR 0151), nimic: freza se învârte. În alarmă,
+ * întâi `$X`. G-code-ul (zero, palpare, WCS) cere Idle: în Jog, GRBL 1.1 îl refuză (`error:9`).
  */
 export function motivMiscare(
-  o: { readonly conectat: boolean; readonly procedura: boolean; readonly faza: Faza; readonly stare: string | null }, fel: FelMiscare,
+  o: {
+    readonly conectat: boolean; readonly procedura: boolean; readonly faza: Faza; readonly stare: string | null;
+    /** Axul la oprire (`StareBariera.ax`), când fluxul e la o barieră. */
+    readonly ax?: StareBariera['ax'] | null;
+  }, fel: FelMiscare,
 ): MotivMiscare | null {
   if (!o.conectat) return 'neconectat';
   if (o.procedura) return 'procedura';
   if (IN_LUCRARE.has(o.faza) || (o.faza === 'bariera' && (fel === 'zero-xy' || fel === 'wcs'))) return 'lucrare';
+  if (o.faza === 'bariera' && o.ax === 'pornit') return 'ax-pornit';
   if (o.stare === null) return 'fara-raport';
   if (o.stare === 'Alarm') return 'alarma';
   if (o.stare === 'Idle' || (o.stare === 'Jog' && fel === 'jog')) return null;

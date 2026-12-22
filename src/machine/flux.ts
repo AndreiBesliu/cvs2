@@ -14,6 +14,17 @@
  * 8. `Hold:0` diferă de `Hold:1` (rapoartele le citesc separat, `raspunsuri.ts`);
  * 9. octeții de timp real (`?`, `!`, `~`, Ctrl-X, 0x85 anularea jog-ului) ocolesc bufferul și nu intră în socoteală;
  * 11. WCS-ul e obligatoriu (îl cere încărcarea, `program.ts`).
+ * Gărzile din felia 3.Bn (ADR 0151, auditul din 21.12):
+ * 12. pornirea, continuarea și reluarea cer un raport venit după ultimul răspuns, cu mașina oprită (Idle; la reluare și `Hold:0`),
+ *     iar pornirea și continuarea, nimic în drum și nimic în coadă: cât ține un jog, GRBL refuză G-code-ul (`error:9`) și s-ar
+ *     pierde antetul, WCS-ul și axul;
+ * 13. la o oprire `M0` / `M1` cu axul lăsat pornit de program, axul nu e socotit oprit: comenzile omului se refuză, în afara
+ *     citirilor;
+ * 14. cât lucrarea are punct de reluare, consola (comenzile omului, fără `#`) primește doar citiri și jog-ul la o oprire cu axul
+ *     oprit; restul ar muta programul (`G10`, `G92`) sau i-ar schimba modul (`G91`, `G20`);
+ * 15. Oprește și o alarmă golesc coada omului; după Oprește nu pleacă nimic până la banner (nici programul, nici coada, pe care
+ *     alarma resetului nu o mai golește); un banner neașteptat golește coada;
+ * 16. citirile pleacă pe un Idle sau pe un Alarm proaspăt (GRBL le primește în ambele).
  * Faza spune un singur lucru (în ediția întâi, `streaming` avea două înțelesuri, `LECTII.md` §2.2).
  */
 import { barieraLinie, costLinie, grupBariere, LUNGIME_MAXIMA_LINIE, linieCurata, textLinie, type ProgramIncarcat } from './program.ts';
@@ -41,7 +52,8 @@ export type Faza =
 type Sursa = { readonly tip: 'program'; readonly linie: number } | { readonly tip: 'manual'; readonly id: string };
 type InZbor = { readonly cost: number; readonly sursa: Sursa; readonly date: readonly string[] };
 export type ComandaManuala = { readonly id: string; readonly text: string };
-export type StareBariera = { readonly linie: number; readonly ultima: number; readonly m6: boolean; readonly ax: 'de-oprit' | 'trimis' | 'oprit' };
+/** `pornit`: o oprire `M0` / `M1` înaintea căreia programul a lăsat axul pornit (regula 13); senderul nu-l oprește. */
+export type StareBariera = { readonly linie: number; readonly ultima: number; readonly m6: boolean; readonly ax: 'de-oprit' | 'trimis' | 'oprit' | 'pornit' };
 
 export type StareFlux = {
   /** Octeții bufferului controlerului (din contract; 128 la GRBL 1.1). */
@@ -66,6 +78,8 @@ export type StareFlux = {
   readonly motiv: string | null;
   /** Răspunsuri `ok` / `error` venite fără nimic în zbor (după o repornire, de exemplu). */
   readonly necorelate: number;
+  /** După Oprește (Ctrl-X), până la banner: nicio comandă nu pleacă (regula 15). */
+  readonly asteaptaBanner: boolean;
 };
 
 export type Eveniment =
@@ -86,7 +100,7 @@ export type Eveniment =
   | { readonly tip: 'primit'; readonly linie: string }
   | { readonly tip: 'manual'; readonly id: string; readonly text: string };
 
-export type CodRefuzFlux = 'fara-program' | 'faza' | 'punct-pierdut' | 'manual-in-flux' | 'manual-invalid';
+export type CodRefuzFlux = 'fara-program' | 'faza' | 'punct-pierdut' | 'fara-idle' | 'manual-in-flux' | 'manual-invalid' | 'manual-lucrare';
 export type Actiune =
   | { readonly tip: 'scrie'; readonly octeti: Uint8Array }
   | { readonly tip: 'raspuns'; readonly id: string; readonly date: readonly string[]; readonly rezultat: 'ok' | 'pierdut' | number }
@@ -113,16 +127,52 @@ export const cuPunctDeReluare = (f: Faza): boolean => CU_PUNCT.has(f);
  * De ce nu pornește programul acum (null: pornește): judecata evenimentului `start`, citită și de senderul extensiilor
  * înainte să întrebe omul (ADR 0160 §B).
  */
-export function refuzStart(s: StareFlux): 'fara-program' | 'faza' | null {
+export function refuzStart(s: StareFlux): 'fara-program' | 'faza' | 'fara-idle' | null {
   if (!s.program) return 'fara-program';
   if (!['pregatit', 'terminat', 'pierdut'].includes(s.faza) || s.inZbor.length > 0 || s.coada.length > 0) return 'faza';
+  // După Oprește, nimic până la banner (regula 15): un raport Idle venit înaintea lui e încă al controlerului de dinainte.
+  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';
   return null;
+}
+
+/**
+ * De ce nu continuă programul de la o oprire acum (null: continuă); regula 12. Ca la procedurile din ADR 0082 §3: nimic în drum
+ * și nimic în coadă (un jog abia trimis nu și-a primit încă răspunsul, iar Idle-ul de dinaintea lui pare proaspăt).
+ */
+export function refuzContinua(s: StareFlux): 'faza' | 'fara-idle' | null {
+  if (s.faza !== 'bariera' || !s.bariera) return 'faza';
+  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s)) return 'fara-idle';
+  return null;
+}
+
+/** De ce nu se reia programul după o eroare acum (null: se reia); regula 12, cu `Hold:0` (hold-ul trimis la eroare). */
+export function refuzReia(s: StareFlux): 'punct-pierdut' | 'faza' | 'fara-idle' | null {
+  if (s.faza === 'pierdut') return 'punct-pierdut';
+  if (s.faza !== 'suspendat') return 'faza';
+  const r = s.raport;
+  if (!s.proaspat || !r || !(r.stare === 'Idle' || (r.stare === 'Hold' && r.sub === 0))) return 'fara-idle';
+  return null;
+}
+
+/** Un raport venit după ultimul răspuns, cu mașina în Idle. */
+const idleProaspat = (s: StareFlux): boolean => s.proaspat && s.raport?.stare === 'Idle';
+
+/**
+ * De ce n-ar primi consola (o comandă a omului, nu a unei proceduri) `text` acum, cât lucrarea are un punct de reluare (regula
+ * 14); null: o primește. Citirile trec; jog-ul, doar la o oprire cu axul oprit (ca butonul); restul se refuză.
+ */
+export function refuzConsola(s: StareFlux, text: string): 'manual-lucrare' | null {
+  if (!CU_PUNCT.has(s.faza)) return null;
+  const t = linieCurata(text);
+  if (CITIRE.test(t)) return null;
+  if (t.startsWith('$J=') && s.faza === 'bariera' && s.bariera?.ax === 'oprit') return null;
+  return 'manual-lucrare';
 }
 
 export function fluxNou(capacitate = 128): StareFlux {
   return {
     capacitate, program: null, faza: 'liber', urm: 0, inZbor: [], suma: 0, raport: null, proaspat: false, wco: null, erori: [],
-    coada: [], bariera: null, motiv: null, necorelate: 0,
+    coada: [], bariera: null, motiv: null, necorelate: 0, asteaptaBanner: false,
   };
 }
 
@@ -150,7 +200,7 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
     while (p && s.faza === 'trimite' && s.urm < n) {
       if (barieraLinie(p, s.urm)) {
         const g = grupBariere(p, s.urm);
-        s.bariera = { linie: s.urm, ultima: g.ultima, m6: g.m6, ax: g.m6 ? 'de-oprit' : 'oprit' };
+        s.bariera = { linie: s.urm, ultima: g.ultima, m6: g.m6, ax: g.m6 ? 'de-oprit' : p.axPornit.has(s.urm) ? 'pornit' : 'oprit' };
         s.faza = 'golire';
         break;
       }
@@ -168,14 +218,14 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
       if (s.bariera.ax === 'de-oprit') {
         trimiteLinie('M5', { tip: 'manual', id: ID_M5 });
         s.bariera = { ...s.bariera, ax: 'trimis' };
-      } else if (s.bariera.ax === 'oprit') {
+      } else if (s.bariera.ax === 'oprit' || s.bariera.ax === 'pornit') {
         s.faza = 'bariera';
       }
     }
     if (s.faza === 'terminare' && idle) s.faza = 'terminat';
   };
 
-  /** Regula 7: comenzile manuale, una câte una; citirile doar pe un Idle proaspăt. */
+  /** Regula 7: comenzile manuale, una câte una; citirile doar pe un Idle proaspăt (bannerul așteptat îl judecă `pleacaInCap`). */
   const trimiteManuale = (): void => {
     for (;;) {
       const c = s.coada[0];
@@ -193,6 +243,11 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
     s.proaspat = false;
     if (CU_PUNCT.has(s.faza)) { s.faza = 'pierdut'; s.motiv = motiv; s.bariera = null; }
   };
+  /** Regula 15: comenzile omului încă neplecate nu mai sunt pentru controlerul de acum. */
+  const golesteCoada = (): void => {
+    for (const c of s.coada) actiuni.push({ tip: 'raspuns', id: c.id, date: [], rezultat: 'pierdut' });
+    s.coada = [];
+  };
 
   switch (e.tip) {
     case 'incarca':
@@ -206,28 +261,34 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
       umple();
       break;
     }
-    case 'reia':
-      if (s.faza === 'pierdut') { refuza('punct-pierdut'); break; }
-      if (s.faza !== 'suspendat') { refuza('faza'); break; }
+    case 'reia': {
+      const r = refuzReia(s);
+      if (r) { refuza(r); break; }
       realtime(TIMP_REAL.reluare);
       // `umple` regăsește singur bariera (linia ei n-a plecat) și capătul programului.
       s.faza = 'trimite';
       umple();
       verifica();
       break;
-    case 'continua':
-      if (s.faza !== 'bariera' || !s.bariera) { refuza('faza'); break; }
+    }
+    case 'continua': {
+      const r = refuzContinua(s);
+      if (r || !s.bariera) { refuza(r ?? 'faza'); break; }
       s.urm = s.bariera.ultima + 1;
       s.bariera = null;
       s.faza = 'trimite';
       umple();
       break;
+    }
     case 'opreste':
       realtime(TIMP_REAL.reset);
       pierde('oprit');
+      golesteCoada();
+      s.asteaptaBanner = true;
       break;
     case 'deconectat':
       pierde('deconectat');
+      s.asteaptaBanner = false;
       // Comenzile încă neplecate erau pentru controlerul de pe portul închis: nu pleacă pe următorul.
       for (const c of s.coada) actiuni.push({ tip: 'raspuns', id: c.id, date: [], rezultat: 'pierdut' });
       s.coada = [];
@@ -238,7 +299,7 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
     case 'anuleaza-jog': realtime(TIMP_REAL.anulareJog); break;
     case 'tic': realtime(TIMP_REAL.raport); break;
     case 'manual': {
-      const cod = refuzManual(s, e.text);
+      const cod = refuzManual(s, e.text) ?? (e.id.startsWith('#') ? null : refuzConsola(s, e.text));
       if (cod !== null) { refuza(cod); break; }
       s.coada.push({ id: e.id, text: e.text });
       break;
@@ -268,8 +329,13 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
       } else if (r.tip === 'alarma') {
         actiuni.push({ tip: 'alarma', cod: r.cod });
         pierde(`ALARM:${r.cod}`);
+        // După Oprește, coada are doar comenzile scrise după el; alarma resetului (ALARM:3) nu le pierde: pleacă după banner.
+        if (!s.asteaptaBanner) golesteCoada();
       } else if (r.tip === 'banner') {
         pierde(s.motiv === 'oprit' ? 'oprit' : 'repornire');
+        // Bannerul așteptat (după Oprește) eliberează comenzile scrise între timp; unul neașteptat (controlerul a repornit) le pierde.
+        if (s.asteaptaBanner) s.asteaptaBanner = false;
+        else golesteCoada();
       } else {
         const cap = s.inZbor[0];
         const text = r.tip === 'mesaj' ? `[MSG:${r.text}]` : r.text;
@@ -288,8 +354,12 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
 
 /** Regula 7 pentru comanda din capul cozii: nimic în zbor, faza o permite, iar o citire are un Idle proaspăt. */
 function pleacaInCap(s: StareFlux, text: string): boolean {
-  if (s.inZbor.length > 0 || !manualPermis(s)) return false;
-  return !CITIRE.test(text.toUpperCase()) || (s.proaspat && s.raport?.stare === 'Idle');
+  if (s.inZbor.length > 0 || s.asteaptaBanner) return false;
+  // Citirea, recunoscută ca de consolă (`refuzConsola`): fără spații și comentarii („$ g”, „$G (x)”).
+  const citire = CITIRE.test(linieCurata(text));
+  // La o oprire cu axul pornit de program (regula 13), doar citirile.
+  if (!(manualPermis(s) || (citire && s.faza === 'bariera' && s.bariera?.ax === 'pornit'))) return false;
+  return !citire || (s.proaspat && (s.raport?.stare === 'Idle' || s.raport?.stare === 'Alarm'));
 }
 
 /** De ce fluxul n-ar primi o comandă a omului (regula 7): linia nu e bună, sau o lucrare e în curs; `null` = o primește, în coadă. */

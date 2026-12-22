@@ -23627,3 +23627,25 @@ ca să compar?”.
   `3.Bg.py` mutată pe lista albă. Rularea la uscat dă modelul ales și refuză Fable.
 
 **Completed:** 22.12, 12:20; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bn: gărzile senderului (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește 1, 2 și 3”, la feliile propuse de auditul din 21.12 (`docs/linii/audit-21-12.md`); felia 2 e a sesiunii
+principale, pe `wip/3.Bn-sender`.
+**Started:** 22.12, 11:30.
+
+- **Mașina oprită (regulile 12–14 ale fluxului):** Pornește și Continuă cer un Idle venit după ultimul răspuns, Reia un Idle
+  sau Hold:0 (`refuzStart`, `refuzContinua`, `refuzReia`, codul `fara-idle`). Panoul Mașina oprește butoanele, cu motivul;
+  rândul „Pornește” din registru și senderul extensiilor citesc aceleași funcții.
+- **Oprirea singură pe linie:** o linie cu `M0` / `M1` lângă alte comenzi se refuză la încărcare (`bariera-amestecata`).
+  Încărcarea ține axul la fiecare oprire (`axPornit`); după `M3`, oprirea are axul pornit: fluxul nu trimite `M5`, jog-ul,
+  palparea și zero-ul Z se refuză (`ax-pornit`). După `M6`, unde senderul oprește axul, opririle nu mai sunt „pornite”.
+- **Consola**, cât lucrarea are un punct de reluare: doar citiri și, la o oprire cu axul oprit, jog-ul (`manual-lucrare`).
+- **Oprește** golește coada și ține comenzile până la banner; un banner neașteptat și o alarmă golesc coada; citirile pleacă
+  și pe un raport Alarm proaspăt. Emulatorul anulează jog-ul la `!`.
+- Probele întâi: `sender.garzi.test.ts` (15), `masina.texte.test.ts` (textele fiecărui refuz, în ambele limbi), învelișul
+  extensiilor; probele vechi pornesc după primul raport, cum o face omul. ADR 0151, manualul, lista `3.Bn.py` (21).
+- Suita unitară întreagă, local: 13 459 de probe, 13 445 trecute, 14 sărite, 0 căzute.
+
+**Completed:** 22.12, 12:20; porțile în CI.
+

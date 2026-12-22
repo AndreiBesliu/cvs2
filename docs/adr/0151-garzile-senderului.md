@@ -1,0 +1,74 @@
+# ADR 0151: Gărzile senderului: mașina oprită, oprirea singură pe linie, consola cât lucrarea e la mijloc
+
+**Starea:** acceptat pe 22.12.2026. Felia 3.Bn, a doua din auditul din 21.12 (`docs/linii/audit-21-12.md`, constatările 1, 4,
+5 și „citirile în Alarm”), la cuvântul owner-ului: „Pornește 1, 2 și 3”. **Continuă:** ADR 0080 (fluxul senderului, regulile
+1–11), ADR 0082 (jog-ul, zero-ul și palparea: o procedură pleacă doar pe un Idle proaspăt, §3). **Documentul:** neschimbat.
+**Mișcă mașina:** probat pe emulatorul GRBL; proba pe mașină, întâi în aer, e a owner-ului.
+
+**Problema.** Auditul a găsit patru găuri la gărzile senderului, toate cu mașina reală:
+- **Pornește, Continuă și Reia** se uitau doar la fază. Cât un jog încă rulează (omul ridică freza și apasă imediat Continuă),
+  GRBL refuză orice G-code cu `error:9`, deci antetul, `G54` și `M3 S…` se pierdeau, iar programul putea tăia fără ax;
+- **o linie străină cu M0 sau M1 lângă alte cuvinte** („G0 Z30 M5 M0”) era întreagă barieră: nu pleca nici retragerea, nici
+  `M5`; iar după un `M0` venit după `M3` fluxul socotea axul oprit, deci jog-ul și palparea erau permise cu freza învârtindu-se;
+- **consola** trecea pe lângă refuzurile butoanelor: la o barieră, `G10 L20`, `G92`, `G91`; în pauza de după o eroare, `G91` și
+  `G0 X-40` (după Reia, programul mergea în relative: X la 374 în loc de 39);
+- **Oprește** trimitea Ctrl-X, dar o comandă din coadă pleca imediat după, înaintea bannerului; **în Alarm**, o citire din consolă
+  (`$$`, `$#`) aștepta un Idle care nu vine, deci `$X`-ul deblocării stătea în spatele ei până la reconectare.
+
+## Decizia
+
+**1. Mașina oprită înaintea G-code-ului unei lucrări (regula 12 a fluxului).** Pornirea și continuarea de la o oprire cer
+un raport Idle venit după ultimul răspuns (`proaspat`, același semn ca la procedurile din ADR 0082 §3); reluarea după o eroare
+cere Idle sau `Hold:0` (hold-ul trimis de sender la eroare, frânat). Judecățile sunt pure: `refuzStart`, `refuzContinua`,
+`refuzReia` (`src/machine/flux.ts`), cu codul nou `fara-idle`. Panoul Mașina, rândul „Pornește” din registru și senderul
+extensiilor citesc aceleași funcții: butonul e oprit, cu motivul „Aștept să se oprească mașina”; o extensie primește
+`masina:fara-idle`. În flux, un raport proaspăt vine cel mult la un tic (200 ms) după ultimul răspuns, deci omul nu așteaptă.
+
+**2. O oprire stă singură pe linia ei.** La încărcare, o linie cu `M0` / `M1` (și `M00`, `M01`) lângă alte cuvinte se refuză cu
+linia ei (`bariera-amestecata`, ca `m6-strain`), din orice sursă; un număr de bloc (`N10`) și comentariile nu contează. Programele
+exportate de aici nu scriu așa ceva. Încărcarea ține și **axul la fiecare oprire** (`axPornit`: un `M3` / `M4` neoprit de `M5`
+înaintea ei); la o oprire cu axul pornit, bariera are `ax: 'pornit'`: fluxul nu trimite `M5` (programul l-a vrut pornit), iar
+jog-ul, palparea și zero-ul Z se refuză (`motivMiscare` → `ax-pornit`), cu textul fazei care o spune. La `M6`, ca până acum:
+senderul oprește axul.
+
+**3. Consola, cât lucrarea are un punct de reluare** (pregătită să continue: trimite, suspendat, golire, barieră, terminare),
+primește doar citirile (`$G`, `$#`, `$$`, `$I`, `$N` și rapoartele) și, la o oprire cu axul oprit, jog-ul (`$J=`), ca butoanele.
+Restul (G-code, `$H`, `$X`, setările) se refuză cu `manual-lucrare` (`refuzConsola`). Procedurile ferestrei (zero-ul, WCS-ul,
+palparea) au judecata lor (`motivMiscare`) și trec pe lângă consolă. Fără punct de reluare, consola primește orice, ca înainte.
+
+**4. Oprește și alarma golesc coada.** Oprește trimite doar Ctrl-X, pierde ce era în drum, golește coada și ține comenzile
+omului până la banner (`asteaptaBanner`): o comandă scrisă înainte pleacă după el. Un banner neașteptat (controlerul repornit
+singur) și o alarmă golesc și ele coada. **În Alarm, citirile pleacă** pe un raport Alarm proaspăt (cum le primește GRBL), iar
+`$X` nu mai stă în spatele lor.
+
+**5. Emulatorul** (ADR 0079): un `!` în timpul unui jog îl anulează (ca GRBL 1.1), nu îl ține în Hold.
+
+## Ce nu face
+
+- Nu retrimite starea modală la Reia (auditul o propunea ca a doua cale): cu regula 14 și consola păzită, starea modală de la
+  eroare e cea a programului.
+- Nu trimite restul unei linii amestecate înaintea opririi: refuzul, cu linia, e mai limpede decât o linie despărțită în două.
+- Nu verifică turația raportată la o oprire: axul se deduce din program, ca bariera.
+
+## Probele
+
+`test/unit/sender.garzi.test.ts` (19), pe emulator: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
+răspunsului unui jog; Continuă refuzată cât un jog lung merge, apoi programul întreg cu `M3`; Reia refuzată în `Hold:1`, Run, Jog;
+liniile amestecate refuzate, cele curate primite; oprirea străină după `M3` (axul pornit, `M5` netrimis, jog-ul și palparea
+refuzate, consola cu `$J=` refuzată, `$G` primită); consola la o barieră și în pauză; Oprește; alarma; citirile în Alarm; jog-ul
+anulat de `!`. `test/unit/masina.extensii.test.ts`: senderul extensiilor, cu `fara-idle`. `test/unit/masina.texte.test.ts`: fiecare
+cod de refuz are textul lui în ambele limbi. Probele vechi pornesc acum după primul raport, cum o face omul.
+
+## Completarea după recenzie (22.12.2026)
+
+Recenzia Opus 5.5 a feliei (51030645903) a găsit Continuă deschis cât un jog abia trimis nu și-a primit răspunsul: Idle-ul de dinaintea lui rămânea „proaspăt”, iar liniile de după M6 ar fi plecat în spatele jog-ului (`error:9`). La fel între pașii unei palpări. Acum:
+
+- `refuzContinua` cere, ca procedurile din ADR 0082 §3, și nimic în drum și nimic în coadă;
+- sesiunea refuză Continuă cât ține o procedură, ca pornirea, cu motivul `procedura`; butonul o arată oprită;
+- după Oprește, alarma resetului (`ALARM:3`) nu mai pierde comenzile scrise între Oprește și banner;
+- coada recunoaște o citire la fel ca consola, fără spații și comentarii (`$ g`, `$G (x)`);
+- după Oprește, Pornește așteaptă bannerul (recenzia Opus 5.6, 51030662210): un raport Idle aflat deja pe drum ar fi lăsat
+  programul să plece în resetul controlerului.
+
+Probele: încă patru în `sender.garzi.test.ts` și una în `sender.proceduri.test.ts`, văzute căzând pe codul de dinainte; otrăvurile
+B22–B26.

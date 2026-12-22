@@ -292,6 +292,31 @@ test('palparea cu G92 Z10 activ și G20 G91 lăsate de om: Z0 tot pe material (l
   assert.ok(gc.includes(' G20 G91 '), gc);
 });
 
+test('la o oprire de sculă, cât ține palparea (și între pașii ei, pe un Idle proaspăt), Continuă se refuză cu „procedura”', async () => {
+  const { ceas, s } = await conectata();
+  const r = await incarcaProgram(octeti('G90 G17 G21 G94\nG54\nM3 S9000\nG0 X5\nM5\nT2 M6\nG0 Z5\nM30\n'), { sursa: 'export' });
+  assert.ok(r.ok);
+  s.eveniment({ tip: 'incarca', program: r.program });
+  await pana(ceas, () => s.stare().flux.raport?.stare === 'Idle' && s.stare().flux.proaspat);
+  s.eveniment({ tip: 'start' });
+  await pana(ceas, () => s.stare().flux.faza === 'bariera' && s.stare().flux.raport?.stare === 'Idle' && s.stare().flux.proaspat);
+  assert.equal(s.palpeaza({ ...PALPARE_IMPLICITA, wcs: 'G54' }), true);
+  // Între pașii palpării: imediat după fiecare răspuns, înainte de comanda următoare.
+  let incercari = 0;
+  for (let t = 0; t < 20_000 && palparea(s)?.pas !== 'gata'; t += 50) {
+    if (s.stare().flux.inZbor.length === 0 && s.stare().flux.coada.length === 0) {
+      s.eveniment({ tip: 'continua' });
+      incercari++;
+    }
+    await ceas.avanseaza(50);
+  }
+  assert.ok(incercari > 0, 'am apăsat Continuă cu nimic în drum, în timpul palpării');
+  assert.equal(s.stare().flux.faza, 'bariera', 'programul n-a continuat în spatele palpării');
+  const refuzate = s.stare().jurnal.filter((l) => l.fel === 'refuz' && l.text === 'continua');
+  assert.ok(refuzate.length > 0 && refuzate.every((l) => l.motiv === 'procedura'), 'refuzat cu motivul procedurii');
+  assert.equal(palparea(s)?.motiv, null, 'palparea s-a terminat bine');
+});
+
 test('palparea fără placă: ALARM:5, eșuată „fără contact”; modul se pune la loc abia după $X, pe Idle', async () => {
   const { ceas, s, emu } = await conectata(null);
   s.palpeaza({ ...PALPARE_IMPLICITA, wcs: 'G54' });
