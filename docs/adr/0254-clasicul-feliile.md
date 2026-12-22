@@ -62,7 +62,9 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 | 28.2↑-3 | **Bara de meniuri:** Fișier, Editare, Vectori (cu submeniurile Aliniere, Copiere, Booleanul), Trasee, Mașina, Extensii (cu „Trimite selecția la …”), Ajutor. Are literele Alt, F10 și săgețile. Confirmările apar ca dialog clasic, cu Renunță ca buton implicit. | +4,0 | 0 |
 | 28.2↑-4 | **Docurile cu file și bara de stare.** În stânga, filele Proiect, Vectori și Trasee, cu straturile ascunse sau blocate doar pe ecran. Filele foilor stau sub planșă. Bara de stare are comutatoarele Lipire, Grilă și Ghidaje, pasul grilei, zoomul ca listă și timpul jobului. **De aici, Clasicul se poate alege în Aspectul.** | +3,5 | 0 |
 | 28.2↑-5 | **Bara de context** a Transformării: lățimea, înălțimea, lacătul și rotirea scrise (împărțită pe 22.12: grila trece în 28.2↑-31). | +1,0 | 0 |
-| 28.2↑-31 | **Grila proprietăților.** Grila e doar în Clasic: aceleași date ca panoul, alt randament. Textul e pe grupuri, cu X / Y ale nodului și ale mânerelor și cu „Scoate nodul”. Ancora și înclinarea stau în fila Unealta. | +2,5 | 0 |
+| 28.2↑-31 | **Grila proprietăților.** Grila e doar în Clasic: aceleași date ca panoul, alt randament (împărțită pe 22.12: nodurile trec în 28.2↑-34, textul pe grupuri în 28.2↑-35). | +0,5 | 0 |
+| 28.2↑-34 | **Nodul ales în grilă:** X / Y ale nodului și ale mânerelor, „Scoate nodul” ca buton. | +1,0 | 0 |
+| 28.2↑-35 | **Textul în grilă, pe grupuri** (Textul, Forma literelor, Așezarea). Ancora și înclinarea stau în fila Unealta, cu ea. | +1,0 | 0 |
 | 28.2↑-6 | **Panourile de jos și dialogurile:** animația cu banda operațiilor, verificarea ca tabel (dublu clic duce la loc), „Rolurile mele”, dialogul Exportă vectori al Clasicului și pagina de start ca filă de document. | +4,0 | 0 |
 | 28.3↑ | **Linia de comandă** (ADR 0251), cu comenzile ideilor acceptate: `extensie`, `conecteaza`, `roteste 15`, `pen`, `zoom`, `offset 10 ext`, `exportvectori dxf`, `rol "…"`. Pe tabletă apare doar cu o tastatură legată. | +4,0 | 0 |
 
@@ -437,6 +439,21 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Timpul lipsă** are o funcție pură (`timpRespins`, în calculul la cerere), cu proba ei. Pornirea scade: 117,101 kB.
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
+
+## Implementarea (28.2↑-31)
+
+Grila proprietăților (pornită de sesiunea principală pe 22.12, după -33). **Felia s-a împărțit**, ca -5: grila aici, nodul
+ales în 28.2↑-34, textul pe grupuri în 28.2↑-35, fiecare de ~½ zi.
+
+- **Ce face:** în Clasic, panoul Proprietăți are aceleași date ca în Insule, așezate ca o grilă: fiecare rând (`.prop-rand`)
+  e o celulă de etichetă și una de valoare, cu linia dintre ele; coloana etichetelor are aceeași lățime pe tot panoul (42 %),
+  deci valorile stau una sub alta în toate secțiunile; titlurile secțiunilor sunt bare de grup, cât panoul; nota de folosire
+  e o linie de ajutor, fără chenar. Câmpurile și listele umplu celula, fără s-o lățească.
+- **Unde stă:** doar CSS (`src/app/grilaProprietati.css`), adus de bucata panoului, la cerere: grila sosește odată cu
+  panoul, deci nimic nu se mută, iar pornirea nu crește. Pe telefon, Clasicul e Insulele (28.2↑-21), deci și panoul lor.
+- **Proba** (`clasic.grila.spec.ts`): fără selecție și cu o formă aleasă, eticheta și valoarea stau pe același rând, cu linia
+  dintre ele, valorile pe aceeași coloană, rândul strâns (cât câmpul sau textul, plus aerul celulei); titlul unei secțiuni,
+  cât panoul, cu fundal; Insulele, fără linie; grila încape la 1280 și la 1024 px, cu fontul lat, în ambele limbi.
 
 ## Implementarea (28.2↑-33)
 

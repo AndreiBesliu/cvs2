@@ -124,6 +124,9 @@ ecran îngust (telefonul), arată ca Insulele.
   înălțimea se schimbă împreună; deschis, doar latura scrisă. Un unghi pozitiv rotește în sens trigonometric. Escape pune
   valoarea la loc, iar un text care nu e număr e refuzat, cu motivul jos. Lacătul rămâne cum l-ai lăsat.
 
+- **Panoul Proprietăți ca grilă:** aceleași câmpuri ca în Insule, pe rânduri cu eticheta în stânga și valoarea în dreapta,
+  cu linia dintre ele și aceeași coloană pe tot panoul; titlul fiecărei secțiuni e o bară de grup.
+
 Grila proprietăților și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
