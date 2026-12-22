@@ -3141,8 +3141,10 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
     pe părți ale corpusului, cu `test/unit/ajutor-parti.ts`: câte un fișier pe parte, pragurile pe părți (suma lor cel
     puțin cât pragul întreg) și proba care păzește împărțirea. O listă de otrăvuri care numea fișierul întreg primește
     și fișierele părților.** Un rapid
-    „cancelled” pe o singură felie, la limită, e împărțirea, nu un test agățat: se citește jurnalul feliei (ultimul
-    fișier tipărit e cel dinaintea celui lent). Înaintea unirii se citesc și rapidul, și completul ramurii de unire.
+    „cancelled” pe o singură felie, la limită, e împărțirea sau un runner lent, nu un test agățat: se citește jurnalul
+    feliei (ultimul fișier tipărit e cel dinaintea celui lent) și se compară suma duratelor probelor cu o rulare normală.
+    **Din 22.12 (3.Bl), feliile rulează doar probe:** tipurile, regulile de import, build-ul determinist și licențele au
+    jobul lor, `verificari`; un pas nou de o singură dată intră acolo, nu într-o felie. Înaintea unirii se citesc și rapidul, și completul ramurii de unire.
   - Local, tot nivelul rapid: `npm run rapid`. E2e-ul în Edge: `npm run build && npm run e2e`. `npm run e2e` rulează
     întâi proiectele `edge` și `edge-pwa`, apoi, pe un singur lucrător, `edge-timp` (probele cu praguri de timp,
     `*.viteza.spec.ts`, felia 3.Bb): rulate în paralel cu probele grele, timpul lor crește de câteva ori. **O probă din
