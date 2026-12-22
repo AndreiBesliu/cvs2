@@ -90,7 +90,12 @@ la „mergem cu recomandarile tale” al owner-ului (14.12, seara), dat mai depa
 (16.12, după-amiaza), dat mai departe de sesiunea principală.** **3.Cg-10 (limita de 15° a căutării vecinelor, socotită
 exact; 18.83.0), ADR 0413, la „Pornește limita exactă” al owner-ului (20.12, în sesiunea liniei).** **3.Cg-11 (proba
 ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără cod nou), ADR 0413 completat, după recenzia lui
-3.Cg-10, cerută de sesiunea principală.** Versiunea următoare a pachetului: 18.84.0._
+3.Cg-10, cerută de sesiunea principală.** **3.Cg-12…3.Cg-15 (greutatea dată vecinelor, cu reparațiile recenziilor; 18.84.0 …
+18.87.0), ADR 0414; unite în `main` (unirea 308).** **3.Cg-16 și 3.Cg-17 (căderea trage după ea ce se ține de piesa care cade;
+18.88.0, 18.89.0), ADR 0415, la „continua cu felia urmatoare din nota liniei” al owner-ului; unite în `main` (unirea 319).**
+**3.Cg-18 (căderile în lanț, o judecată pe rundă; 18.90.0), ADR 0415, din recenzia lor; unită în `main` (unirea 321).**
+**3.Cg-19 (proba dominoului numără, nu cronometrează; fără cod nou în pachet), ADR 0415, din recenzia lui 3.Cg-18, la
+același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.91.0._
 
 ## Numerele liniei
 
@@ -1963,6 +1968,28 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-19, gata (22.12, în cloud): proba dominoului numără, nu cronometrează (ADR 0415)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (22.12, ~02:43 UTC), după unirea lui 3.Cg-18 (321, `346823c9`):
+  recenzia lui 3.Cg-18 (50949579659, 0,76 $) n-a găsit nimic de raportat, doar un mărunțiș, sigur doar pe jumătate: proba de
+  timp a dominoului rula alături de celelalte probe, cu o rezervă de ~2× (~1,9 măsurat, marginea 4), deci un calculator de
+  CI încărcat exact în fereastra celor trei rulări o putea face să cadă la întâmplare. „Ia-l în felia ta următoare […] o
+  judecată pe numărători în loc de timp, dacă se poate.” Cuvântul owner-ului: „continua cu felia urmatoare din nota liniei”.
+- **Ce face:** proba numără trecerile prin plasele pieselor (câte triunghiuri citește verificarea, oricum le-ar citi: un
+  Proxy pe plasa fiecărei piese), nu timpul. Același număr la fiecare rulare: dominoul de 9 niveluri care cade, 39 228,
+  același domino care stă, 29 664 (de 1,3 ori); marginea, de 3 ori. Otrăvurile pe care le prindea doar timpul ies cu
+  rezervă: fără ciocnirile aplecărilor ținute minte între runde, de ~8 ori; citite mereu „da”, de ~8 ori; cu rundele
+  refăcute de fiecare judecată din nou, de ~53 de ori. Motorul nu s-a schimbat: Easy 3Draw rămâne 18.90.0.
+- **Otrăvurile:** `3.Cg-19.py`, 4 / 4 prinse (cele trei din motor, Proxy-ul care nu numără), martorul scăpat.
+- **Versiunea următoare a pachetului: 18.91.0; următorul ADR al liniei: 0416.**
+
+### Reguli și capcane (3.Cg-19)
+
+- **O probă de muncă se numără, nu se cronometrează:** timpul unei funcții pure depinde de cât de încărcat e calculatorul
+  CI-ului, numărul pașilor ei nu. Ce nu se vede în ținerile de minte (aici, ciocnirile plaselor) se numără pe datele pe care
+  le citește: un Proxy pe plasă numără orice citire cu indice, deci și `for … of`, și o buclă cu `i`.
+- **O numărătoare are paza ei:** „verificarea citește plasele” (mai mult de 0), altfel 0 față de 0 trece orice margine.
+
 ## 3.Cg-18, gata (22.12, în cloud): căderile în lanț, o judecată pe rundă (ADR 0415)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (22.12, ~00:16 UTC), după unirea lui 3.Cg-16 și 3.Cg-17 (319,
@@ -1999,7 +2026,8 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   alt verdict). Ținerile de minte ale atelierului se golesc la 4 000 de intrări: una care crește la fiecare pas al aplecării
   stă în verificare, nu în ele.
 - **O probă de timp se compară cu o măsură a aceluiași calculator:** aici, același domino care stă (o singură judecată).
-  Măsura muncii (citirile contactelor ținute minte) e proba sigură; cea de timp prinde ce nu se numără (ciocnirile).
+  Măsura muncii (citirile contactelor ținute minte) e proba sigură; cea de timp prinde ce nu se numără (ciocnirile). Din
+  3.Cg-19 și ciocnirile se numără (trecerile prin plase), deci proba nu mai are timp.
 - **Un domino prinde dublarea doar dacă piesa care plutește nu ține piesa de deasupra:** cu sarcina lângă talpă, brațul
   piesei de deasupra se oprea pe ea, runda nu mai avea căderi, iar munca era doar pătratică.
 

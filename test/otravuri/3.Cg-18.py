@@ -37,7 +37,8 @@ o('R05', LG, CHEIE, CHEIE.replace('${B.cheie}|', ''), 'verificare',
 o('R06', LG, '        if (k) aplecari.set(k, pt);\n', '        if (k) aplecari.set(k, pt.slice(0, 3));\n', 'verificare',
   'din punctele unei ciocniri se ține minte doar primul')
 # o ciocnire ținută minte citită greșit nu schimbă verdictele (căutarea unghiului de contact se îndreaptă singură: o
-# înjumătățire pe unghiuri noi și punctele cerute la capăt), dar adaugă pași: o prinde proba de timp; citită pe dos, scapă
+# înjumătățire pe unghiuri noi și punctele cerute la capăt), dar adaugă pași: o prinde proba de timp (din 3.Cg-19, a
+# trecerilor prin plase, `3.Cg-19.py` S03); citită pe dos, scapă
 # (practic echivalentă pentru verdicte, în ADR 0415)
 o('R07', LG, '        if (typeof da === "boolean") return da;\n', '        if (typeof da === "boolean") return true;\n', 'timp',
   'o ciocnire ținută minte e citită mereu „da”')
