@@ -110,8 +110,6 @@ export class SesiuneMasina {
   private transport: Transport | null = null;
   private ticker: unknown = null;
   private rest = '';
-  /** După octeți pierduți: ce vine până la primul capăt de linie e coada unei linii rupte și nu se citește. */
-  private aruncaPanaLaCapat = false;
   private scrieri: Promise<void> = Promise.resolve();
   private abonati = new Set<() => void>();
   private publicarePlanificata = false;
@@ -154,7 +152,6 @@ export class SesiuneMasina {
     if (this.transport) await this.deconecteaza();
     this.transport = t;
     this.rest = '';
-    this.aruncaPanaLaCapat = false;
     // Familia, alarma și repornirea le-a șters închiderea portului de dinainte (`inchis`); codul rămâne până aici, cu explicația lui.
     this.s = { ...this.s, conexiune: 'conectat', transport: t.fel, eroare: null, wcsActiv: null, cod: null, unitatiRaport: null };
     this.citesteWcs = true;
@@ -279,12 +276,6 @@ export class SesiuneMasina {
   private primit(o: Uint8Array): void {
     let text = this.rest;
     for (const b of o) text += String.fromCharCode(b);
-    if (this.aruncaPanaLaCapat) {
-      const k = text.indexOf('\n');
-      if (k < 0) { this.rest = ''; return; }
-      text = text.slice(k + 1);
-      this.aruncaPanaLaCapat = false;
-    }
     const linii = text.split('\n');
     this.rest = linii.pop() ?? '';
     for (const brut of linii) {
@@ -307,14 +298,14 @@ export class SesiuneMasina {
   }
 
   /**
-   * Octeți pierduți pe linie (o eroare trecătoare a portului, ADR 0152; recenzia 51038651965): bucata de linie începută și ce vine
-   * până la primul capăt de linie nu se mai citesc (lipite, ar face o linie falsă, de pildă un `PRB` cu altă cotă). Cu ceva care
+   * Octeți pierduți pe linie (o eroare trecătoare a portului, ADR 0152; recenzia 51038651965): bucata de linie începută se aruncă
+   * (lipită de cea de după, ar face o linie falsă, de pildă un `PRB` cu altă cotă). Coada liniei rupte, singură, nu se citește ca
+   * o linie: fiecare linie a controlerului începe cu semnul ei (`<`, `[`, `$`, `ok`, `error:`, `ALARM:`, `Grbl`). Cu ceva care
    * așteaptă răspuns (o comandă în drum, o lucrare, o procedură), s-ar fi putut pierde un `ok`, o eroare sau atingerea: legătura se
    * închide, ca o legătură pierdută, iar portul se închide. Altfel s-a pierdut cel mult un raport, iar citirea merge mai departe.
    */
   private datePierdute(t: Transport): void {
     this.rest = '';
-    this.aruncaPanaLaCapat = true;
     const f = this.s.flux;
     if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza) || inCurs(this.s.procedura)) {
       this.inchis('date-pierdute');

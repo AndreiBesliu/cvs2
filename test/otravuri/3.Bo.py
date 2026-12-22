@@ -93,8 +93,7 @@ o('U26', RS, "/^\\$\\/?[A-Za-z0-9_]+(?:\\/[A-Za-z0-9_]+)*=/.test(t)", "/^\\$\\d+
   '`$Report/Inches=Off` iese necunoscut: palparea la FluidNC primește un răspuns gol și se oprește mereu cu `unitati`')
 o('U27', SR, "            pierdut?.();\n", "", 'serial',
   'după o eroare trecătoare, sesiunea nu află că s-au pierdut octeți: bucata de linie se lipește de cea de după')
-o('U28', SE, "    if (this.aruncaPanaLaCapat) {\n      const k = text.indexOf('\\n');", "    if (false) {\n      const k = text.indexOf('\\n');", 'proceduri',
-  'coada liniei rupte se citește: „.010|FS:0,0>” singur nu face rău, dar „-2” + „.010” lipite da')
+# U28 (aruncarea cozii liniei rupte) a scăpat: coada singură nu face o linie validă, deci codul nu schimba nimic și a fost scos.
 o('U29', SE, "  private datePierdute(t: Transport): void {\n    this.rest = '';", "  private datePierdute(t: Transport): void {", 'proceduri',
   'bucata de linie începută rămâne și se lipește de cea de după: un raport cu Z −2,010 în loc de −25,010')
 o('U30', SE, "    if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza) || inCurs(this.s.procedura)) {\n      this.inchis('date-pierdute');",

@@ -77,7 +77,8 @@ Recenziile feliei (51038638745, Opus 5.5; 51038651965, Opus 5.6) au găsit două
 - **Octeții pierduți nu mai fac o linie falsă.** După o eroare trecătoare a portului, bucata de linie începută se lipea de cea
   de după: din `[PRB:0.000,0.000,-25.010:1]` putea ieși Z −2,010, iar Z0 s-ar fi scris greșit, fără avertisment; un `ok` pierdut
   ar fi ținut lucrarea în loc. Portul spune acum sesiunii că s-au pierdut octeți (al treilea apel al lui `porneste`, opțional:
-  o legătură TCP nu pierde octeți). Sesiunea aruncă bucata începută și ce vine până la primul capăt de linie. Cu ceva care
+  o legătură TCP nu pierde octeți). Sesiunea aruncă bucata începută; coada liniei rupte, singură, nu se citește ca o linie,
+  fiindcă fiecare linie a controlerului începe cu semnul ei (`<`, `[`, `$`, `ok`, `error:`, `ALARM:`, `Grbl`). Cu ceva care
   așteaptă răspuns (o comandă în drum, o lucrare, o procedură), închide legătura cu motivul `date-pierdute` și închide portul,
   ca înainte de 3.Bo; fără nimic în drum (s-a pierdut cel mult un raport), citirea merge mai departe, cu un rând în jurnal.
 - **WCO-ul nu rămâne din altă unitate.** O unitate schimbată (scrisă de om, sau alta decât cea știută) uită ultimul WCO până
@@ -87,4 +88,5 @@ Recenziile feliei (51038638745, Opus 5.5; 51038651965, Opus 5.6) au găsit două
 
 Probele, scrise întâi și văzute căzând: cititorul (`$Report/Inches=Off`, `$N0=…`, `$/axes/…=`), palparea la FluidNC prin
 sesiune (`Off` și `On`), consola, octeții pierduți fără nimic în drum și cu un jog în drum, eroarea trecătoare care anunță
-pierderea, WCO-ul după `$13` în emulator și în sesiune. Otrăvurile U26–U33.
+pierderea, WCO-ul după `$13` în emulator și în sesiune. Otrăvurile U26–U33 (U28, aruncarea cozii liniei rupte, a scăpat: codul
+nu schimba nimic și a fost scos).
