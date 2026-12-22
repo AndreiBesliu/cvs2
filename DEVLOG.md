@@ -23489,3 +23489,21 @@ porțile verzi.” Cuvântul owner-ului în sesiunea liniei: „continua cu feli
   18.90.0; aplicația, neschimbată.
 
 **Completed:** 22.12, 03:10; porțile în CI.
+
+## 2026-12-22 — Felia 3.Cg-19: proba dominoului numără, nu cronometrează (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, ~04:43), după unirea 321 (3.Cg-18, `346823c9`) și recenzia ei (50949579659):
+„Are un mărunțiș, sigur doar pe jumătate: proba de timp […] rulează în paralel cu celelalte probe, cu rezerva de ~2× (1,9 s
+măsurat, pragul 4 s). Dacă mașina CI e încărcată exact în fereastra primelor trei rulări, poate cădea la întâmplare. Ia-l în
+felia ta următoare […] Altfel, o judecată pe numărători în loc de timp, dacă se poate. Adu `main` întâi (`0715a685`).”
+Cuvântul owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei”.
+**Started:** 22.12, 04:44.
+
+- **Proba:** numără trecerile prin plasele pieselor (un Proxy pe plasa fiecărei piese numără triunghiurile citite), nu
+  timpul: același număr la fiecare rulare. Dominoul de 9 niveluri care cade, 39 228; același domino care stă, 29 664 (de 1,3
+  ori); marginea, de 3 ori. Otrăvurile prinse până acum doar de timp ies de ~8 ori (ciocnirile aplecărilor ținute minte pe
+  judecată, sau citite mereu „da”) și de ~53 de ori (rundele refăcute de fiecare judecată din nou).
+- Otrăvurile `3.Cg-19`: 4 / 4, martorul scăpat; cele din setul timpului din `3.Cg-18` (R01, R02, R03, R07, P01), tot prinse.
+  ADR 0415, „Completarea (3.Cg-19)”. Motorul, neschimbat: Easy 3Draw rămâne 18.90.0. Nota liniei, cu paragraful de sus la zi.
+
+**Completed:** 22.12, 05:00; porțile în CI.
