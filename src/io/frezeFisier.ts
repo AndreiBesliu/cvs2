@@ -4,8 +4,8 @@
  * cu câmpurile necunoscute ale frezelor. „Importă…” citește același JSON sau un CSV cu coloanele din manual (`COLOANE_CSV`):
  * `nume`, `fel` și `diametru` sunt necesare, celelalte au valori implicite. Silueta desenată (16.A↑f-5) își are punctele în
  * coloana `puncte` („0 0 | 2 0 | 3 1,5 | 6 4”: perechile despărțite de „|”, r și h de spații), iar diametrul ei, lipsă, vine
- * din ultimul punct. Separatorul se găsește singur (`;`, `,`, tab);
- * virgula zecimală merge doar când separatorul nu e virgula. Codarea: UTF-8, altfel Windows-1250 (cititorul plăcuțelor).
+ * din ultimul punct. Separatorul se găsește singur (`;`, `,`, tab); virgula zecimală merge cu orice separator (cu virgula
+ * ca separator, doar între ghilimele, 28.9↑f-5). Codarea: UTF-8, altfel Windows-1250 (cititorul plăcuțelor).
  * Pur: primește octeții, întoarce frezele bune și câte s-au sărit.
  */
 import { citesteCsv, decodeazaCsv, PLAFON_CSV, separatorGasit } from './csv.ts';
@@ -22,9 +22,10 @@ export type MotivFisierFreze = 'gol' | 'json' | 'format' | 'versiune' | 'coloane
 export type CitireFreze =
   /**
    * Dintre cele sărite (0 la JSON): `vitezeMii`, rândurile CSV cu turația, avansul sau plonjarea scrise cu punct sau cu virgulă
-   * între mii (felia 28.9↑f-2); `celuleMulte`, rândurile cu mai multe celule pline decât antetul, de obicei un număr cu virgulă
-   * într-un CSV cu virgule, rupt în două (28.9↑f-3): luate cum sunt, celulele de după ar intra pe coloana vecină (avansul
-   * „98,4250” dădea avansul 98 și plonjarea 4250).
+   * între mii (felia 28.9↑f-2); `celuleMulte`, rândurile pe care antetul nu le poate pune pe coloane (`randRupt`, 28.9↑f-3…f-5:
+   * cu virgula ca separator, mai multe celule decât coloanele cu nume; cu orice separator, o valoare sub o coloană fără nume), de
+   * obicei un număr cu virgulă, fără ghilimele, într-un CSV cu virgule, rupt în două: luate cum sunt, celulele de după ar intra
+   * pe coloana vecină (avansul „98,4250” dădea avansul 98 și plonjarea 4250).
    */
   | {
     readonly ok: true; readonly fel: 'json' | 'csv'; readonly freze: readonly Freza[]; readonly sarite: number;
@@ -79,11 +80,11 @@ const FELURI: Readonly<Record<string, FelFreza>> = {
   desenata: 'desenata', 'desenată': 'desenata', 'profil desenat': 'desenata', drawn: 'desenata', 'drawn profile': 'desenata',
 };
 
-/** Un număr dintr-o celulă; cu `virgula`, și „3,175”. Gol: `undefined`; altceva decât un număr zecimal: NaN. */
-function numar(celula: string | undefined, virgula: boolean): number | undefined {
+/** Un număr dintr-o celulă, și cu virgula zecimală („3,175”). Gol: `undefined`; altceva decât un număr zecimal: NaN. */
+function numar(celula: string | undefined): number | undefined {
   const c = (celula ?? '').trim();
   if (c === '') return undefined;
-  const t = virgula ? c.replace(',', '.') : c;
+  const t = c.replace(',', '.');
   return /^[+-]?\d+(?:\.\d+)?$/u.test(t) ? Number(t) : Number.NaN;
 }
 
@@ -92,7 +93,8 @@ function numar(celula: string | undefined, virgula: boolean): number | undefined
  * `pareMii` din câmpurile aplicației (`src/ui/numar.ts`; ușile nu importă interfața, iar proba le ține la fel), cu semn sau fără
  * (`numar` primește semnul: „+18.000” dădea tot 18, 28.9↑f-3). Citită ca zecimală, ar fi dat 18 rot/min (`M3 S18`) sau un avans
  * de 1 mm/min; rândul se sare, cu motivul spus. Limita: un avans adevărat cu exact trei zecimale („98,425”) se sare și el; în
- * fișier se scrie „98.4250”, cu punct, care se citește bine cu orice separator (cu virgulă, într-un CSV cu virgule, s-ar rupe).
+ * fișier se scrie „98.4250”, cu punct, care se citește bine cu orice separator (cu virgulă, într-un CSV cu virgule, doar între
+ * ghilimele: fără ele s-ar rupe).
  */
 export function vitezaCuMii(celula: string | undefined): boolean {
   return /^\s*[+-]?[1-9]\d{0,2}(?:[.,]\d{3})+\s*$/u.test(celula ?? '');
@@ -102,27 +104,34 @@ export function vitezaCuMii(celula: string | undefined): boolean {
  * Punctele unei siluete desenate dintr-o celulă: perechi despărțite de „|”, fiecare cu r și h despărțite de spații. Goală:
  * `undefined`; o pereche greșită dă un punct NaN (îl spune judecata frezei).
  */
-function puncte(celula: string | undefined, virgula: boolean): Array<[number, number]> | undefined {
+function puncte(celula: string | undefined): Array<[number, number]> | undefined {
   const c = (celula ?? '').trim();
   if (c === '') return undefined;
   return c.split('|').map((p): [number, number] => {
     const n = p.trim().split(/\s+/u);
-    return n.length === 2 ? [numar(n[0], virgula) ?? Number.NaN, numar(n[1], virgula) ?? Number.NaN] : [Number.NaN, Number.NaN];
+    return n.length === 2 ? [numar(n[0]) ?? Number.NaN, numar(n[1]) ?? Number.NaN] : [Number.NaN, Number.NaN];
   });
 }
 
+/** Câte coloane cu nume are antetul, până la ultima: celulele goale de la capătul lui (separatorul de la sfârșit) nu se numără. */
+function coloaneCuNume(antet: readonly string[]): number {
+  let n = antet.length;
+  while (n > 0 && antet[n - 1]!.trim() === '') n--;
+  return n;
+}
+
 /**
- * Un rând cu celule pe care antetul nu le poate pune pe o coloană (28.9↑f-3, 28.9↑f-4): de obicei un număr cu virgulă într-un
- * CSV cu virgule, rupt în două, deci celulele de după el sunt deplasate („98,4250” ar intra ca avans 98 și plonjare 4250).
- * - Cu separatorul virgulă, orice rând mai lung decât antetul, și cel care se termină cu o celulă goală: „A,…,98,4250,” poate fi
- *   un număr rupt urmat de plonjarea lăsată goală, nu un separator la capăt. Separatorul la capătul rândurilor e bun doar când
- *   îl are și antetul (atunci rândurile au cât el).
- * - Cu orice separator, o valoare sub o coloană fără nume: o celulă plină după antet, sau sub o celulă goală a antetului (de
- *   exemplu cea de după separatorul de la capătul antetului).
- * Cu `;` sau tab, un număr nu se rupe: celulele goale de la capăt, mai multe decât în antet, nu contează.
+ * Un rând cu celule pe care antetul nu le poate pune pe o coloană (28.9↑f-3…f-5): de obicei un număr cu virgulă într-un CSV
+ * cu virgule, fără ghilimele, rupt în două, deci celulele de după el sunt deplasate („98,4250” ar intra ca avans 98 și plonjare
+ * 4250). Proba pe proprietate (`test/unit/frezeFisier.proprietate.test.ts`) cere: rândul se sare cu motiv sau intră exact.
+ * - Cu separatorul virgulă, un rând cu mai multe celule decât coloanele cu nume ale antetului, oricât de goale ar fi celulele
+ *   de la capăt: „A,…,98,4250,” poate fi un număr rupt urmat de plonjarea lăsată goală, nu un separator la capăt. Separatorul
+ *   de la capătul antetului nu lărgește rândul (28.9↑f-5): adăugat doar la antet, ar fi lăsat rândul rupt să intre deplasat.
+ * - Cu orice separator, o valoare sub o coloană fără nume (o celulă goală a antetului, sau după el).
+ * Cu `;` sau tab, un număr nu se rupe: celulele goale de la capăt rămân bune.
  */
-function randRupt(r: readonly string[], antet: readonly string[], sep: string): boolean {
-  if (sep === ',' && r.length > antet.length) return true;
+function randRupt(r: readonly string[], antet: readonly string[], cuNume: number, sep: string): boolean {
+  if (sep === ',' && r.length > cuNume) return true;
   return r.some((c, i) => c.trim() !== '' && (antet[i] ?? '').trim() === '');
 }
 
@@ -138,16 +147,18 @@ function dinCsv(text: string): CitireFreze {
   });
   if (!loc.has('nume') || !loc.has('fel') || !loc.has('diametru')) return { ok: false, motiv: 'coloane' };
   if (randuri.length - 1 > MARGINI_FREZA.freze) return { ok: false, motiv: 'prea-multe' };
-  const virgula = sep !== ',';
+  // Virgula zecimală, cu orice separator (28.9↑f-5, `numar`): cu `;` sau tab, „3,175” e un număr; cu virgula ca separator, o
+  // virgulă ajunge într-o celulă doar între ghilimele („"98,4250"”, sfatul din mesajul importului), deci tot o virgulă zecimală.
+  const cuNume = coloaneCuNume(antet);
   const freze: Freza[] = [];
   let sarite = 0, vitezeMii = 0, celuleMulte = 0;
   for (const r of randuri.slice(1)) {
-    if (randRupt(r, antet, sep)) { sarite++; celuleMulte++; continue; }
+    if (randRupt(r, antet, cuNume, sep)) { sarite++; celuleMulte++; continue; }
     const cel = (c: ColoanaCsv): string | undefined => { const i = loc.get(c); return i === undefined ? undefined : r[i]; };
     if (vitezaCuMii(cel('turatie')) || vitezaCuMii(cel('avans')) || vitezaCuMii(cel('plonjare'))) { sarite++; vitezeMii++; continue; }
-    const nr = (c: ColoanaCsv): number | undefined => numar(cel(c), virgula);
+    const nr = (c: ColoanaCsv): number | undefined => numar(cel(c));
     const fel = FELURI[(cel('fel') ?? '').trim().toLocaleLowerCase('ro')];
-    const pct = fel === 'desenata' ? puncte(cel('puncte'), virgula) : undefined;
+    const pct = fel === 'desenata' ? puncte(cel('puncte')) : undefined;
     // Diametrul siluetei desenate, nescris, e de două ori raza ultimului ei punct.
     const diametru = nr('diametru') ?? (pct ? 2 * pct[pct.length - 1]![0] : undefined);
     if (!fel || diametru === undefined) { sarite++; continue; }

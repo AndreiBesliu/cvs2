@@ -639,8 +639,9 @@ mărunțiș adus de f-3; sesiunea principală unește 28.9↑f-2…f-4 împreun�
   - cu orice separator, **un rând cu o valoare sub o coloană fără nume se sare**: o celulă plină după antet, sau sub o celulă
     goală a antetului (de exemplu cea de după separatorul de la capătul antetului, și când rândul n-are separatorul acela);
   - cu `;` sau tab, un număr nu se rupe: celulele goale de la capăt, mai multe decât în antet, rămân bune.
-  **Schimbare de comportament:** un CSV cu virgule cu separatorul la capătul rândurilor, dar nu și al antetului, se sărea
-  rând cu rând; mesajul importului spune acum și „dacă rândurile se termină cu virgulă, pune una și la capătul antetului”.
+  **Schimbare de comportament:** un CSV cu virgule cu separatorul la capătul rândurilor, dar nu și al antetului, se primea
+  până acum; din 28.9↑f-4 se sare rând cu rând. (Sfatul pus atunci în mesaj, „dacă rândurile se termină cu virgulă, pune una
+  și la capătul antetului”, a ieșit în 28.9↑f-5: urmat, lăsa rândul rupt să intre deplasat.)
   **Limita, scrisă și în probă:** un număr rupt urmat de ultima valoare lipsă cu totul (`A,plata,6,18000,98,4250` sub un antet
   de 6 coloane, sau `…,98,4250,` sub unul cu separatorul la capăt) are exact celulele unui rând bun: nimic din fișier nu le
   deosebește. Apără sfatul „98.4250”, cu punct (și ghilimelele), din mesaj și din manual.
@@ -653,5 +654,44 @@ mărunțiș adus de f-3; sesiunea principală unește 28.9↑f-2…f-4 împreun�
   coloană fără nume, cu `;`), `test/e2e/export.turatie.spec.ts` (motivul la turație, la avans și pe un set; cele trei fișiere,
   apoi freza bună a celui de-al treilea importată cu plonjarea 300).
 - **Otrăvurile:** `28.9f-4.py` (4 unitare, 4 din browser); ancorele U05, U06, U07 din `28.9f-3.py`, mutate pe `randRupt` și
+  rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑f-5 (22.12): proba pe proprietate a CSV-ului frezelor
+
+Recenziile lui 28.9↑f-4 (51108828504, Opus 5.5: un mărunțiș; 51108835147, Opus 5.6: un lucru important) au găsit a treia
+cale prin care un rând rupt intra deplasat: sfatul nou din mesaj („dacă rândurile se termină cu virgulă, pune una și la
+capătul antetului”), urmat, lăsa `I,plata,6,18000,98,4250,` să intre cu avansul 98 și plonjarea 4250. La a treia rundă,
+reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (avansul și plonjarea din CSV): proba pe mașină,
+întâi în aer, e a owner-ului.
+
+- **Proprietatea** (`test/unit/frezeFisier.proprietate.test.ts`, 12 480 de rânduri): un rând cu avansul și plonjarea scrise
+  cu virgulă zecimală ori se sare cu un motiv numărat (`celuleMulte` sau `vitezeMii`), ori intră cu valorile exacte (avansul
+  scris, plonjarea scrisă sau 300), niciodată deplasat. Combinațiile: separatorul virgulă sau `;`; antetul cu sau fără
+  separator la capăt și rândul cu sau fără el, independent unul de altul (ca după ce omul adaugă o virgulă doar la antet);
+  ordinile coloanelor (toate rotirile listei și ale listei întoarse, 8–12); plonjarea scrisă cu virgulă, întreagă, goală sau
+  fără coloană; nota lipsă, goală sau plină; apoi aceleași rânduri după fiecare sfat din mesaje (numerele cu punct, numerele
+  între ghilimele). Ca proba să nu treacă
+  sărind tot, rândurile fără nicio virgulă ruptă, fără trei zecimale și (cu virgula ca separator) fără separatorul la capătul
+  rândului trebuie să intre. Pe codul lui 28.9↑f-4 cade.
+- **Regula, mai strânsă** (`randRupt`, `coloaneCuNume`): cu virgula ca separator, un rând nu poate avea mai multe celule decât
+  **coloanele cu nume** ale antetului; separatorul de la capătul antetului (o coloană fără nume) nu mai lărgește rândul.
+  Motivul: un rând rupt cu ultima valoare goală (`…,98,4250,`) are exact celulele unui rând bun cu separatorul la capăt, deci
+  un antet cu separator la capăt nu poate să-l deosebească. Cu orice separator, o valoare sub o coloană fără nume se sare, ca
+  în f-4. Cu `;` sau tab, nimic nou.
+  **Schimbare de comportament:** un CSV cu virgule cu separatorul la capătul fiecărui rând și al antetului, primit în f-4, se
+  sare acum rând cu rând, cu motivul. Mesajul nu mai dă niciun sfat despre virgula de la capăt: orice sfat de felul acesta,
+  urmat pe un rând rupt cu ultima valoare goală, l-ar fi lăsat să intre deplasat.
+- **Ghilimelele chiar merg** (mai vechi, din f-3): cu virgula ca separator, `numar("98,4250")` dădea NaN, deci rândul urmând
+  sfatul „pune-le între ghilimele” se sărea fără motiv numărat (la fel `"6,35"`). Acum virgula zecimală merge cu orice
+  separator: cu virgula ca separator, o virgulă ajunge într-o celulă doar între ghilimele. „98,425” între ghilimele arată tot a
+  mii și se sare, cu motivul vitezelor.
+- **Mesajul importului**: „mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume […]
+  Scrie numerele cu punct sau pune-le între ghilimele.” Manualul, la zi.
+- **Limita** (rămâne cea din f-4, scrisă și în probă): proprietatea e pe rânduri cu o celulă pentru fiecare coloană a
+  antetului, cum le scrie orice program. Un rând scris de mână căruia îi lipsește o celulă și care are și un număr rupt are
+  exact celulele unui rând bun; niciun mesaj nu cere să scoți o celulă.
+- **Mărunțișurile:** propoziția din f-4 de mai sus („se sărea”) îndreptată; comentariul lui `CitireFreze` spune regula de azi.
+- **Otrăvurile:** `28.9f-5.py`; ancorele din `28.9f-4.py` (U01, U02, E03) și `28.9f-3.py` (U05, U06), mutate pe regula nouă și
   rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.

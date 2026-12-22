@@ -177,15 +177,16 @@ test('CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separa
   assert.equal(golLaCapat.celuleMulte, 2);
   assert.deepEqual(golLaCapat.freze.map((f) => [f.nume, f.avans, f.plonjare]), [['C', 1.5, 300]]);
   // (3) Separatorul la capătul fiecărui rând, și în antet: coloana de după el n-are nume. „300” ar fi căzut sub ea (7 celule
-  // pline, câte 6 coloane cu nume): se sare. Rândul cu celula de sub ea goală, cât antetul, e bun. (Limita, în ADR 0291: un
-  // număr rupt urmat de ultima valoare lipsă are exact celulele unui rând bun, deci nu se poate deosebi după celule.)
-  // Același rând fără separatorul de la capăt (D) are cât antetul, dar tot cu „300” sub coloana fără nume: se sare și el.
+  // pline, câte 6 coloane cu nume): se sare. Din 28.9↑f-5, separatorul de la capătul antetului nu mai lărgește rândul: nici C,
+  // cu separatorul la capăt, nu intră. Altfel, cine adaugă o virgulă doar la antet lasă să intre `…,98,4250,` deplasat (ultima
+  // celulă goală e plonjarea, nu un separator); proba pe proprietate, `frezeFisier.proprietate.test.ts`, le încearcă pe toate.
+  // D, fără separatorul de la capăt, are cât antetul, dar tot cu „300” sub coloana fără nume: se sare și el.
   const capat = citesteFisierFreze(enc('nume,fel,diametru,turatie,avans,plonjare,\r\nA,plata,6,18000,98,4250,300,\r\n'
-    + 'C,plata,6,18000,1000,300,\r\nD,plata,6,18000,98,4250,300\r\n'));
+    + 'C,plata,6,18000,1000,300,\r\nD,plata,6,18000,98,4250,300\r\nE,plata,6,18000,98,4250,\r\n'));
   assert.ok(capat.ok);
   if (!capat.ok) return;
-  assert.equal(capat.celuleMulte, 2);
-  assert.deepEqual(capat.freze.map((f) => [f.nume, f.avans, f.plonjare]), [['C', 1000, 300]]);
+  assert.equal(capat.celuleMulte, 4);
+  assert.deepEqual(capat.freze, []);
   // Același avans cu punct, într-un CSV cu `;`: tot 98,425.
   const pv = citesteFisierFreze(enc(`${antet}A;plata;6;18000;98.4250;300\r\n`));
   assert.ok(pv.ok);

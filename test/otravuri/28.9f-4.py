@@ -15,9 +15,10 @@ CSV = 'src/io/frezeFisier.ts'
 FM = 'src/app/FrezeleMele.tsx'
 FRO = 'src/i18n/freze.ro.ts'
 
-o('U01', CSV, "  if (sep === ',' && r.length > antet.length) return true;\n", "", 'unit',
+# U01, U02, E03 și E04, mutate în 28.9↑f-5 (regula pe coloanele cu nume; mesajul fără sfatul despre antet).
+o('U01', CSV, "  if (sep === ',' && r.length > cuNume) return true;\n", "", 'unit',
   'rândul rupt care se termină cu o celulă goală intră: avansul 98, plonjarea 4250 (sau „300” în notă)')
-o('U02', CSV, "  if (sep === ',' && r.length > antet.length) return true;", "  if (sep === ',' && r.length > antet.length + 1) return true;", 'unit',
+o('U02', CSV, "  if (sep === ',' && r.length > cuNume) return true;", "  if (sep === ',' && r.length > cuNume + 1) return true;", 'unit',
   'o singură celulă goală la capăt e iar luată drept separator: plonjarea lăsată goală după un număr rupt dă 4250')
 o('U03', CSV, "  return r.some((c, i) => c.trim() !== '' && (antet[i] ?? '').trim() === '');", "  return false;", 'unit',
   'o valoare sub o coloană fără nume (după separatorul de la capătul antetului, sau cu `;`) trece')
@@ -28,9 +29,9 @@ o('E01', FM, "          if (pareMii(text)) return t('freze.motiv.margini',", "  
   'fără nicio citire bună, „Frezele mele” spune iar „Scrie un număr.”, fără margini')
 o('E02', FM, "{ max: textNumar(MARGINI_FREZA[k as 'turatie' | 'avans' | 'plonjare'], ro) });", "{ max: textNumar(MARGINI_FREZA.diametru, ro) });", 'e2e',
   'motivul arată marginile altui câmp')
-o('E03', CSV, "  if (sep === ',' && r.length > antet.length) return true;\n", "", 'e2e',
+o('E03', CSV, "  if (sep === ',' && r.length > cuNume) return true;\n", "", 'e2e',
   'importul primește freza ruptă, cu plonjarea 4250 (în fereastră: „Fișierul are 2 freze.”)')
-o('E04', FRO, "    few: '{n} dintre ele au mai multe celule decât antetul sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele; dacă rândurile se termină cu virgulă, pune una și la capătul antetului.',",
+o('E04', FRO, "    few: '{n} dintre ele au mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.',",
   "    few: '{n} dintre ele au mai multe celule decât antetul: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.',", 'e2e',
   'mesajul nu mai spune coloana fără nume și separatorul de la capătul antetului')
 

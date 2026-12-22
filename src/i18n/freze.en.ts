@@ -246,8 +246,8 @@ export const enFreze = {
     other: '{n} of them have the spindle speed, feed or plunge written with a dot or comma between thousands: in the file write 18000, not 18,000 (and 98.4250, with a point, for a feed with three decimals).',
   },
   'freze.import.celule-multe': {
-    one: '{n} of them has more cells than the header, or a value under a column with no name: usually a number with a comma in a comma-separated CSV, split in two. Write numbers with a point or put them in quotes; if the rows end with a comma, end the header with one too.',
-    other: '{n} of them have more cells than the header, or a value under a column with no name: usually a number with a comma in a comma-separated CSV, split in two. Write numbers with a point or put them in quotes; if the rows end with a comma, end the header with one too.',
+    one: '{n} of them has more cells than the header has named columns, or a value under a column with no name: usually a number with a comma in a comma-separated CSV, split in two. Write numbers with a point or put them in quotes.',
+    other: '{n} of them have more cells than the header has named columns, or a value under a column with no name: usually a number with a comma in a comma-separated CSV, split in two. Write numbers with a point or put them in quotes.',
   },
   'freze.import.politica': 'When a name already exists',
   'freze.import.inlocuieste': 'Replace',

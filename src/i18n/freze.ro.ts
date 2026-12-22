@@ -270,9 +270,9 @@ export const roFreze = {
     other: '{n} dintre ele au turația, avansul sau plonjarea scrise cu punct sau virgulă între mii: în fișier scrie 18000, nu 18.000 (și 98.4250, cu punct, pentru un avans cu trei zecimale).',
   },
   'freze.import.celule-multe': {
-    one: 'Una dintre ele are mai multe celule decât antetul sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele; dacă rândurile se termină cu virgulă, pune una și la capătul antetului.',
-    few: '{n} dintre ele au mai multe celule decât antetul sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele; dacă rândurile se termină cu virgulă, pune una și la capătul antetului.',
-    other: '{n} dintre ele au mai multe celule decât antetul sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele; dacă rândurile se termină cu virgulă, pune una și la capătul antetului.',
+    one: 'Una dintre ele are mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.',
+    few: '{n} dintre ele au mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.',
+    other: '{n} dintre ele au mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.',
   },
   'freze.import.politica': 'Când un nume există deja',
   'freze.import.inlocuieste': 'Înlocuiește',

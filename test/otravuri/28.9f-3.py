@@ -25,10 +25,10 @@ o('U03', N, "  return mii === null && zecimale === null ? null : { mii, zecimale
   'fără nicio citire bună, motivul nu mai e cel obișnuit')
 o('U04', CSV, "/^\\s*[+-]?[1-9]\\d{0,2}(?:[.,]\\d{3})+\\s*$/u", "/^\\s*[1-9]\\d{0,2}(?:[.,]\\d{3})+\\s*$/u", 'unit',
   'semnul ocolește regula: „+18.000” intră ca 18 rot/min')
-# U05–U07, mutate în 28.9↑f-4 pe codul nou (`randRupt`): aceleași greșeli, pe aceleași probe.
-o('U05', CSV, "    if (randRupt(r, antet, sep)) { sarite++; celuleMulte++; continue; }\n", "", 'unit',
+# U05–U07, mutate în 28.9↑f-4 pe codul nou (`randRupt`) și în 28.9↑f-5 (`cuNume`): aceleași greșeli, pe aceleași probe.
+o('U05', CSV, "    if (randRupt(r, antet, cuNume, sep)) { sarite++; celuleMulte++; continue; }\n", "", 'unit',
   'un rând cu celule în plus intră deplasat: avansul 98, plonjarea 4250')
-o('U06', CSV, "  if (sep === ',' && r.length > antet.length) return true;", "  if (r.length > antet.length) return true;", 'unit',
+o('U06', CSV, "  if (sep === ',' && r.length > cuNume) return true;", "  if (r.length > cuNume) return true;", 'unit',
   'cu `;`, o celulă goală la capăt (separatorul de la sfârșit, din Excel) sare un rând bun')
 o('U07', CSV, "{ sarite++; celuleMulte++; continue; }", "{ sarite++; continue; }", 'unit',
   'rândurile cu celule în plus nu se mai numără separat (motivul lipsește)')

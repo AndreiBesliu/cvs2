@@ -260,30 +260,43 @@ test.describe('în română', () => {
     await writeFile(virgule, 'nume,fel,diametru,turatie,avans,plonjare\nE,plata,6,18000,98,4250,300\nF,plata,6,18000,98.4250,300\n');
     await f.locator('[data-freze="fisier"]').setInputFiles(virgule);
     await expect(imp).toContainText('Fișierul are o freză. O intrare nu e o freză bună și se sare.');
-    const celule = (n: string): string => `${n} mai multe celule decât antetul sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele; dacă rândurile se termină cu virgulă, pune una și la capătul antetului.`;
+    const celule = (n: string): string => `${n} mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.`;
     await expect(imp.locator('[data-freze="import-celule"]')).toHaveText(celule('Una dintre ele are'));
     await expect(imp.locator('[data-freze="import-mii"]')).toHaveCount(0);
     // Rândurile rupte care se termină cu o celulă goală se sar și ele (28.9↑f-4): (1) cu nota în antet, „300” ar fi căzut în
     // notă, iar plonjarea ar fi fost 4250; (2) plonjarea lăsată goală, la 98,4250 și la 1,500; (3) separatorul la capătul
-    // fiecărui rând și al antetului, cu „300” sub coloana fără nume.
-    const cazuri: ReadonlyArray<readonly [string, string, string]> = [
-      ['nota.csv', 'nume,fel,diametru,turatie,avans,plonjare,nota\nG,plata,6,18000,98,4250,300,\nH,plata,6,18000,98.4250,300,ok\n', 'Una dintre ele are'],
-      ['gol.csv', 'nume,fel,diametru,turatie,avans,plonjare\nI,plata,6,18000,98,4250,\nJ,plata,6,18000,1,500,\nK,plata,6,18000,1.5,\n', '2 dintre ele au'],
-      ['capat.csv', 'nume,fel,diametru,turatie,avans,plonjare,\nL,plata,6,18000,98,4250,300,\nN,plata,6,18000,1000,300,\n', 'Una dintre ele are'],
+    // fiecărui rând și al antetului: nu lărgește rândul (28.9↑f-5), deci nici N nu intră; (4) același fișier ca la (2), cu o
+    // virgulă adăugată doar la antet (recenzia lui 28.9↑f-4): I și J tot nu intră deplasate.
+    const cazuri: ReadonlyArray<readonly [string, string, string, string]> = [
+      ['nota.csv', 'nume,fel,diametru,turatie,avans,plonjare,nota\nG,plata,6,18000,98,4250,300,\nH,plata,6,18000,98.4250,300,ok\n',
+        'Fișierul are o freză. O intrare nu e o freză bună și se sare.', 'Una dintre ele are'],
+      ['gol.csv', 'nume,fel,diametru,turatie,avans,plonjare\nI,plata,6,18000,98,4250,\nJ,plata,6,18000,1,500,\nK,plata,6,18000,1.5,\n',
+        'Fișierul are o freză. 2 intrări nu sunt freze bune și se sar.', '2 dintre ele au'],
+      ['capat.csv', 'nume,fel,diametru,turatie,avans,plonjare,\nL,plata,6,18000,98,4250,300,\nN,plata,6,18000,1000,300,\n',
+        'Fișierul are 0 freze. 2 intrări nu sunt freze bune și se sar.', '2 dintre ele au'],
+      ['gol-antet.csv', 'nume,fel,diametru,turatie,avans,plonjare,\nI,plata,6,18000,98,4250,\nJ,plata,6,18000,1,500,\nK,plata,6,18000,1.5,\n',
+        'Fișierul are o freză. 2 intrări nu sunt freze bune și se sar.', '2 dintre ele au'],
     ];
-    for (const [nume, text, inceput] of cazuri) {
+    for (const [nume, text, cate, inceput] of cazuri) {
       await imp.locator('[data-buton="renunta"]').click();
       const fis = join(dosar, nume);
       await writeFile(fis, text);
       await f.locator('[data-freze="fisier"]').setInputFiles(fis);
-      await expect(imp).toContainText(inceput === '2 dintre ele au' ? 'Fișierul are o freză. 2 intrări nu sunt freze bune și se sar.'
-        : 'Fișierul are o freză. O intrare nu e o freză bună și se sare.');
+      await expect(imp).toContainText(cate);
       await expect(imp.locator('[data-freze="import-celule"]')).toHaveText(celule(inceput));
     }
-    // Freza bună din ultimul fișier intră cu plonjarea ei, 300, nu cu 4250.
+    // Sfatul din mesaj, urmat: numerele între ghilimele (28.9↑f-5) se citesc cu virgula zecimală și intră exact.
+    await imp.locator('[data-buton="renunta"]').click();
+    const ghilimele = join(dosar, 'ghilimele.csv');
+    await writeFile(ghilimele, 'nume,fel,diametru,turatie,avans,plonjare\nQ,plata,"6,35",18000,"98,4250",300\nR,plata,6,18000,"1,5",\n');
+    await f.locator('[data-freze="fisier"]').setInputFiles(ghilimele);
+    await expect(imp).toContainText('Fișierul are 2 freze.');
+    await expect(imp.locator('[data-freze="import-celule"]')).toHaveCount(0);
     await imp.locator('[data-freze="import-confirma"]').click();
-    await f.locator('.freze-rand-nume').getByText('N', { exact: true }).click();
+    await f.locator('.freze-rand-nume').getByText('Q', { exact: true }).click();
+    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="avans"]')).toHaveText('98,4250 mm/min');
     await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="plonjare"]')).toHaveText('300 mm/min');
+    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="diametru"]')).toHaveText('6,35 mm');
   });
 });
 
