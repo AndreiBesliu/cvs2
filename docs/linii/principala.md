@@ -163,6 +163,26 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după unirea 326)
+
+- **Unirea 326: 28.2↑-15, -32, -5 și -33 (aranjamentele), în `main`.**
+  - Bara de context a Clasicului: lățimea, înălțimea și rotirea selecției, cu lacătul proporțiilor.
+  - Filele foilor și meniul foii.
+  - Fila Trasee cu timpul lipsă tradus.
+  - Reparațiile cerute de recenzia lui -15…-5 (în -33):
+    - câmpurile barei de context au nume literale în catalog (`data-camp`, `data-buton`);
+    - o probă cere ca orice `data-context` din sursă să fie un id din registru;
+    - fereastra unei extensii stă sub bara de meniuri, cu proba în browser;
+    - motivul timpului lipsă e al nostru;
+    - „aceeași valoare” se compară cu valoarea arătată.
+  - Linia, `1892aaed`; unirea peste `d342c182`, completul 50986696632 și rapidul 50986696788, verzi.
+  - Recenzia lotului (50986373766, 1,62 $): nimic important. Trei mărunțișuri, trimise liniei:
+    - proba timpului lipsă nu atinge ramura din App;
+    - săgețile din filele foilor lasă deschis meniul foii vechi;
+    - documentele.
+  - Pornirea, 124,406 / 125 kB cu ușa și cu Atelierul.
+- **La linii:** aranjamentele, 28.2↑-31 (grila proprietăților) cu mărunțișurile; tăierea, recenzia lui 10.9↑e…e-5 (50997325170) rulează; atelierul, fără felie.
+
 ## Starea pe 22.12.2026, dimineața (după unirea 327)
 
 - **Unirea 327: 3.Cg-20 (atelierul), în `main`.** Numele probei dominoului e la zi (`trenulet.verificare.trasa.munca.test.ts`; titlul „3.Cg-19: …”), iar listele de otrăvuri 3.Cg-18 și 3.Cg-19 arată spre el. Doar probe și documente; motorul e neschimbat (Easy 3Draw 18.90.0). A intrat pe porțile liniei: rapidele 50978514252 și 50978556003, completul 50978511485, verzi pe `bf8acb70`. Arborele unirii diferă de el doar prin registru. Recenzia 50986079510 (0,42 $): nimic de raportat. Pleacă pe test cu felia următoare de cod.
