@@ -17,6 +17,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DIN_COD, NUMIRE, numeDin } from '../src/app/numeControl.ts';
 import { EXCEPTII, MOTIVE } from './catalog-exceptii.ts';
+import { valoriAtribute } from './catalog-valori.ts';
+
+export { valoriLiterale } from './catalog-valori.ts';
 
 const RADACINA = join(import.meta.dirname, '..');
 export const FISIER_CATALOG = join(RADACINA, 'src', 'app', 'catalogControale.ts');
@@ -64,11 +67,25 @@ export function catalogDinSursa(): string[] {
       }
     }
   }
+  // Și valorile expresiilor care se pot citi din sursă (felia 10.9↑e): o condiție între șiruri, o listă scrisă parcursă.
+  const prefix = new Map(NUMIRE);
+  for (const g of expresiiDinSursa()) {
+    for (const v of g.valori ?? []) {
+      const n = numeDin(prefix.get(g.atribut) ?? '', v);
+      if (n !== null) nume.add(n);
+    }
+  }
   return [...nume].sort();
 }
 
-/** Un atribut de nume scris ca expresie, cu rândul (de la 1) și expresia cu spațiile strânse. */
-export interface Expresie { readonly fisier: string; readonly linie: number; readonly atribut: string; readonly expresie: string }
+/**
+ * Un atribut de nume scris ca expresie, cu rândul (de la 1), expresia cu spațiile strânse și, când se pot citi din sursă
+ * (`valoriAtribute`, pe arborele sintactic), valorile pe care le poate lua.
+ */
+export interface Expresie {
+  readonly fisier: string; readonly linie: number; readonly atribut: string; readonly expresie: string;
+  readonly valori?: readonly string[];
+}
 
 /** Pură: textul dintre acolada de la `poz` și perechea ei, peste șiruri și șabloane (cu `${…}` în ele); null dacă nu se închide. */
 function intreAcolade(text: string, poz: number): string | null {
@@ -92,16 +109,28 @@ function intreAcolade(text: string, poz: number): string | null {
   return null;
 }
 
-/** Pură: atributele de nume scrise ca expresie din `text`, pe controale și ferestre (`peControl`), fără cele din cod. */
+/**
+ * Pură: atributele de nume scrise ca expresie din `text`, pe controale și ferestre (`peControl`), fără cele din cod.
+ *
+ * Aparițiile se iau din arborele sintactic (`catalog-valori.ts`, felia 10.9↑e-7), fiecare cu poziția și valorile ei:
+ * așa nu se numără nici comentariile, nici textul din JSX, iar forma cu spații (`data-camp ={…}`) e văzută. Doar un
+ * fișier care nu se poate citi cade pe căutarea în text (și cu spații), cu toate valorile necunoscute.
+ */
 export function expresiiDin(text: string, fisier: string): Expresie[] {
   const gasite: { poz: number; e: Expresie }[] = [];
-  for (const [a, p] of NUMIRE) {
-    if (DIN_COD.has(p)) continue;
-    for (const m of text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}=\\{`, 'g'))) {
-      if (!peControl(text, m.index)) continue;
-      const acolada = m.index + a.length + 1;
+  const atribute = NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a]) => a);
+  const dinArbore = atribute.some((a) => text.includes(a)) ? valoriAtribute(text, fisier, atribute) : null;
+  for (const a of atribute) {
+    const aparitii: readonly { poz: number; valori: readonly string[] | null }[] = dinArbore
+      ? (dinArbore.get(a) ?? [])
+      : [...text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}\\s*=\\s*\\{`, 'g'))].map((m) => ({ poz: m.index, valori: null }));
+    for (const { poz, valori } of aparitii) {
+      if (!peControl(text, poz)) continue;
+      const acolada = text.indexOf('{', poz + a.length);
+      if (acolada < 0) continue;
       const expresie = (intreAcolade(text, acolada) ?? text.slice(acolada + 1, acolada + 61)).replace(/\s+/g, ' ').trim();
-      gasite.push({ poz: m.index, e: { fisier, linie: text.slice(0, m.index).split('\n').length, atribut: a, expresie } });
+      const linie = text.slice(0, poz).split('\n').length;
+      gasite.push({ poz, e: { fisier, linie, atribut: a, expresie, ...(valori ? { valori } : {}) } });
     }
   }
   return gasite.sort((x, y) => x.poz - y.poz).map((g) => g.e);
@@ -120,18 +149,23 @@ export function judecaExpresii(
   exceptii: readonly (readonly [string, string, string, string])[] = EXCEPTII,
 ): { readonly neiertate: readonly Expresie[]; readonly ramase: readonly string[] } {
   const iertate = new Set(exceptii.map(([f, a, e]) => cheie(f, a, e)));
-  const vazute = new Set(gasite.map((g) => cheie(g.fisier, g.atribut, g.expresie)));
+  const deIertat = gasite.filter((g) => g.valori === undefined);
+  const vazute = new Set(deIertat.map((g) => cheie(g.fisier, g.atribut, g.expresie)));
+  const citite = new Set(gasite.filter((g) => g.valori !== undefined).map((g) => cheie(g.fisier, g.atribut, g.expresie)));
   return {
-    neiertate: gasite.filter((g) => !iertate.has(cheie(g.fisier, g.atribut, g.expresie))),
-    ramase: exceptii.filter(([f, a, e]) => !vazute.has(cheie(f, a, e))).map(([f, a, e]) => `${f} ${a}={${e}}`),
+    neiertate: deIertat.filter((g) => !iertate.has(cheie(g.fisier, g.atribut, g.expresie))),
+    ramase: exceptii.filter(([f, a, e]) => !vazute.has(cheie(f, a, e)))
+      .map(([f, a, e]) => `${f} ${a}={${e}}${citite.has(cheie(f, a, e)) ? ' se citește din sursă' : ' nu mai e în sursă'}`),
   };
 }
 
 /** Rândurile de refuz ale judecății (gol: totul e în ordine). */
 export function refuzuriExpresii(j: ReturnType<typeof judecaExpresii>): string[] {
   return [
-    ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie: scrie-l literal sau pune-l în scripts/catalog-exceptii.ts, cu motivul`),
-    ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r} nu mai e în sursă: scoate excepția`),
+    ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie care nu se poate citi: scrie-l literal`
+      + ` (sau o condiție între șiruri, ori o listă scrisă parcursă cu .map) sau adaugă în EXCEPTII din scripts/catalog-exceptii.ts rândul`
+      + ` ${JSON.stringify([g.fisier, g.atribut, g.expresie, 'cod'])}, cu motivul potrivit în locul lui 'cod'`),
+    ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r}: scoate excepția`),
   ];
 }
 
