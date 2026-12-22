@@ -163,6 +163,41 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după unirea 327)
+
+- **Unirea 327: 3.Cg-20 (atelierul), în `main`.** Numele probei dominoului e la zi (`trenulet.verificare.trasa.munca.test.ts`; titlul „3.Cg-19: …”), iar listele de otrăvuri 3.Cg-18 și 3.Cg-19 arată spre el. Doar probe și documente; motorul e neschimbat (Easy 3Draw 18.90.0). A intrat pe porțile liniei: rapidele 50978514252 și 50978556003, completul 50978511485, verzi pe `bf8acb70`. Arborele unirii diferă de el doar prin registru. Recenzia 50986079510 (0,42 $): nimic de raportat. Pleacă pe test cu felia următoare de cod.
+- **28.2↑-33 (aranjamentele)** a trimis `1892aaed`. Recenzia lotului -15…-33 (50986373766) rulează; unirea se reface peste 327.
+
+## Starea pe 22.12.2026, dimineața (după recenzia lui 10.9↑e-4)
+
+- **10.9↑e…e-4 (tăierea), înapoi la linie ca 10.9↑e-5.** Linia a trimis `579b4f30` (rapidul 50970462093 și completul 50970501233, verzi; otrăvurile 30 / 30). Unirea peste `main` (`unire-1222h`) ieșise curată, cu rapidul 50982442450 verde; completul ei, oprit. Prima pornire a recenziei (50982297991) a căzut la nume: numele feliei nu primește spații (`FELIA` din `scripts/agent/recenzie-calcul.ts`).
+- **Recenzia 50983967486 (0,74 $):** patru lucruri importante, toate latente. Verificate de sesiunea principală, rulând cititorul pe fiecare scenariu:
+  1. getterul și setterul de obiect: **infirmat**. Cu `@swc/core` din repo, nodurile au `function`, iar cititorul dă necunoscut;
+  2. lista atinsă prin al treilea parametru al funcției date lui `forEach` și celorlalte, scrisă pe loc sau prin nume: **confirmat**;
+  3. parametrul opțional, cu valoare implicită sau rest: **confirmat** (`c-undefined` la rulare);
+  4. `export const` citită: **confirmat**, împotriva ADR-ului.
+- **Cerut liniei:** o listă albă de forme pentru apariția unei liste de modul, nu încă un petic; doar parametrii obligatorii; variantele în oracol, fiecare căzută pe `579b4f30`. E a patra rundă. **Dacă a cincea găsește o gaură de același fel, îi propunem owner-ului să micșorăm ținta** (doar listele scrise în atribut sau `.map` pe loc, restul în excepții).
+
+## Starea pe 22.12.2026, dimineața (după unirea 324)
+
+- **`main` = unirea 324** (atelierul, 3.Cg-19: proba pe numărători), peste `540c9a79` (pe test). Doar probe și documente:
+  pleacă pe test cu felia următoare de cod.
+- **La linii:** 10.9↑e-4 (tăierea); 28.2↑-33 (aranjamentele), apoi -31; atelierul, fără felie (mărunțișul titlului
+  probei, la felia următoare).
+- **La owner:** feliile auditului; 3.Bm; ADR 0415, 0188, 0296.
+
+## Starea pe 22.12.2026, dimineața (după publicare)
+
+- **Pe test:** `540c9a79` (unirea 321 și 3.Bl), din 04:5x; proba de fum bună.
+- **Înapoi la linii, după recenzie:**
+  - 10.9↑e + e-2 + e-3 (tăierea): recenzia 50966019539 (0,74 $) a găsit două lucruri importante latente (metodele
+    obiectelor literale nu-și leagă parametrii; atribuirea sau mutarea legării citite nu e văzută). E a treia rundă pe
+    aceeași funcție, deci cerută ca 10.9↑e-4 cu regula „necunoscut din principiu” și un oracol care execută fragmentele.
+  - 28.2↑-15 + -32 + -5 (aranjamentele): recenzia 50971095449 (1,88 $) a găsit un lucru important (`data-context` pe
+    câmpurile barei de context, deci clicurile lor nu ajung în utilizare) și unul vechi (fereastra extensiei acoperă bara
+    de meniuri în Clasic); cerute ca 28.2↑-33, cu cele trei mărunțișuri.
+- **La owner:** feliile auditului; 3.Bm; ADR 0415, 0188, 0296.
+
 ## Starea pe 22.12.2026, dimineața (după 3.Bl)
 
 - **`main` = 3.Bl** (`5c84dc12`: pașii de o singură dată ai rapidului, în jobul `verificari`), peste unirea 321;

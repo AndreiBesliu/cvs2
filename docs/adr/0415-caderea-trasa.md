@@ -148,7 +148,8 @@ niveluri, în atelier, la fiecare mutare, pe firul principal.
 - **Aceleași verdicte:** 3 005 scene din sămânță (generatorul probei pe proprietate, cu și fără ancoră, 1 962 cu căderi
   trase), cu și fără ținerile de minte ale atelierului, plus dominoul de 1 … 5 niveluri, comparate cu motorul de dinainte:
   nicio diferență. Toate probele verificării, 112 / 112; toate ale lui Easy 3Draw, 602 / 602.
-- **Proba, scrisă întâi și văzută căzând** (`trenulet.verificare.trasa.timp.test.ts`): un domino pe hârtie (N2 se
+- **Proba, scrisă întâi și văzută căzând** (`trenulet.verificare.trasa.munca.test.ts`, numită `….timp.test.ts` până la
+  3.Cg-20): un domino pe hârtie (N2 se
   răstoarnă singur; D0 se apleacă pe consola lui; fiecare Dk, mai înaltă, pe Dk₋₁; câte o sarcină Hk pe brațul fiecăreia),
   cu cauza fiecărei căderi; munca, numărată în citirile contactelor ținute minte, pe 4 și pe 8 niveluri (cel mult de 6 ori:
   azi de ~4, înainte de 17); timpul dominoului de 9 niveluri față de același domino care stă, o singură judecată (cel mult
@@ -158,7 +159,8 @@ niveluri, în atelier, la fiecare mutare, pe firul principal.
   aplecărilor (a fiecărei judecăți, cheia rotunjită, cheia fără vecină, punctele trunchiate, o ciocnire citită mereu „da”),
   alegerea rundei (cele care plutesc rămân, verdictul altei piese), măsura muncii în probă: 10 / 10 prinse, martorul scăpat.
   O ciocnire ținută minte citită greșit nu schimbă verdictele (căutarea unghiului de contact se îndreaptă singură, pe
-  unghiuri noi și cu punctele cerute la capăt): citită mereu „da”, o prinde proba de timp (de ~8 ori); citită pe dos, scapă.
+  unghiuri noi și cu punctele cerute la capăt): citită mereu „da”, o prinde proba de timp (de ~8 ori; din 3.Cg-19, numărătoarea
+  trecerilor prin plase); citită pe dos, scapă.
   Ancorele lui `3.Cg-16` (T00–T03) și `3.Cg-17` (U07), mutate pe codul nou și rulate din nou: T01, T03 și U07 prinse; T02
   (cele care plutesc se scot odată cu cele care cad) scapă acum, practic echivalentă (o piesă care plutește nu apasă și nu e
   judecată, deci cu ea în scenă cad cel mult aceleași piese, iar cele pe care le ține cad la runda următoare). T08, scoasă:
@@ -167,3 +169,23 @@ niveluri, în atelier, la fiecare mutare, pe firul principal.
   altul (12 niveluri: ~1,4 s). O judecată doar a grupurilor atinse de ce s-a scos ar coborî-o, cu altă regulă de cache; nu
   e necesară azi.
 
+
+## Completarea (3.Cg-19, din recenzia lui 3.Cg-18)
+
+- **Ce a găsit recenzia** (50949579659, 0,76 $, un mărunțiș sigur doar pe jumătate): proba de timp a dominoului (de 9
+  niveluri, față de același domino care stă, cu cea mai bună din trei rulări) rula alături de celelalte probe, cu o rezervă
+  de ~2× (~1,9 măsurat, marginea 4). Un calculator de CI încărcat exact în fereastra celor trei rulări ale uneia dintre
+  scene o putea face să cadă la întâmplare.
+- **Ce face:** proba nu mai cronometrează. Numără trecerile prin plasele pieselor: câte triunghiuri citește verificarea,
+  oricum le-ar citi (`for … of` sau cu indice), printr-un Proxy pus pe plasa fiecărei piese. Numărul e același la fiecare
+  rulare, pe orice calculator. Pe codul de azi, dominoul care cade face 39 228 de treceri, cel care stă 29 664 (de 1,3 ori);
+  marginea probei, de 3 ori. Otrăvurile pe care până acum le prindea doar timpul ies acum din numărătoare cu rezervă: fără
+  ciocnirile aplecărilor ținute minte de la o rundă la alta, de ~8 ori (241 980); o ciocnire ținută minte citită mereu „da”,
+  de ~8 ori (582 948, față de 72 228 cu aceeași otravă pe dominoul care stă); judecata din nou care își face iar rundele
+  (cum era la 3.Cg-16), de ~53 de ori (1 579 908). Motorul, neschimbat; Easy 3Draw rămâne 18.90.0.
+- **Otrăvurile** (`test/otravuri/3.Cg-19.py`): cele trei din motor de mai sus, prinse de numărătoare, și numărătoarea
+  probei (Proxy-ul care nu numără, prins de paza „verificarea citește plasele”); martorul scapă.
+- **Numele, la zi (3.Cg-20, din recenzia lui 3.Cg-19, 50976725811):** fișierul probei se numește
+  `trenulet.verificare.trasa.munca.test.ts` (nu mai cronometrează nimic), iar proba rescrisă aici, „3.Cg-19: …”. Listele de
+  otrăvuri care îl numesc arată spre numele nou, iar setul `timp` din `3.Cg-18.py` se numește `munca`. Nimic altceva nu se
+  schimbă.
