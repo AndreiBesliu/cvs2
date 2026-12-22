@@ -109,23 +109,28 @@ function intreAcolade(text: string, poz: number): string | null {
   return null;
 }
 
-/** Pură: atributele de nume scrise ca expresie din `text`, pe controale și ferestre (`peControl`), fără cele din cod. */
+/**
+ * Pură: atributele de nume scrise ca expresie din `text`, pe controale și ferestre (`peControl`), fără cele din cod.
+ *
+ * Aparițiile se iau din arborele sintactic (`catalog-valori.ts`, felia 10.9↑e-7), fiecare cu poziția și valorile ei:
+ * așa nu se numără nici comentariile, nici textul din JSX, iar forma cu spații (`data-camp ={…}`) e văzută. Doar un
+ * fișier care nu se poate citi cade pe căutarea în text (și cu spații), cu toate valorile necunoscute.
+ */
 export function expresiiDin(text: string, fisier: string): Expresie[] {
   const gasite: { poz: number; e: Expresie }[] = [];
   const atribute = NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a]) => a);
-  // Valorile, pe arborele sintactic (`catalog-valori.ts`): a i-a apariție din text e a i-a din arbore, cât se potrivesc.
-  const dinArbore = text.includes('={') ? valoriAtribute(text, fisier, atribute) : null;
+  const dinArbore = atribute.some((a) => text.includes(a)) ? valoriAtribute(text, fisier, atribute) : null;
   for (const a of atribute) {
-    const aparitii = [...text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}=\\{`, 'g'))];
-    const citite = dinArbore?.get(a);
-    const potrivite = citite && citite.length === aparitii.length ? citite : null;
-    for (const [i, m] of aparitii.entries()) {
-      if (!peControl(text, m.index)) continue;
-      const acolada = m.index + a.length + 1;
+    const aparitii: readonly { poz: number; valori: readonly string[] | null }[] = dinArbore
+      ? (dinArbore.get(a) ?? [])
+      : [...text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}\\s*=\\s*\\{`, 'g'))].map((m) => ({ poz: m.index, valori: null }));
+    for (const { poz, valori } of aparitii) {
+      if (!peControl(text, poz)) continue;
+      const acolada = text.indexOf('{', poz + a.length);
+      if (acolada < 0) continue;
       const expresie = (intreAcolade(text, acolada) ?? text.slice(acolada + 1, acolada + 61)).replace(/\s+/g, ' ').trim();
-      const valori = potrivite?.[i] ?? null;
-      const linie = text.slice(0, m.index).split('\n').length;
-      gasite.push({ poz: m.index, e: { fisier, linie, atribut: a, expresie, ...(valori ? { valori } : {}) } });
+      const linie = text.slice(0, poz).split('\n').length;
+      gasite.push({ poz, e: { fisier, linie, atribut: a, expresie, ...(valori ? { valori } : {}) } });
     }
   }
   return gasite.sort((x, y) => x.poz - y.poz).map((g) => g.e);

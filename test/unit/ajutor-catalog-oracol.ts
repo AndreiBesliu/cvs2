@@ -88,10 +88,10 @@ export function laRulare(fragment: string, incercari = 4): Set<string>[] | null 
 
 /** Ce spune cititorul pe fiecare apariție `data-camp={…}`, în ordinea din text (null: necunoscut). */
 export function laCititor(fragment: string): (readonly string[] | null)[] {
-  const n = instrumentat(fragment).n;
-  const m = valoriAtribute(fragment, 'f.tsx', ['data-camp']);
-  const v = m?.get('data-camp');
-  return v && v.length === n ? v : Array.from({ length: n }, () => null);
+  // Perechea fiecărei apariții din text e apariția din arbore aflată exact pe aceeași poziție (felia 10.9↑e-7).
+  const pozitii = [...fragment.matchAll(/data-camp=\{/g)].map((x) => x.index);
+  const v = valoriAtribute(fragment, 'f.tsx', ['data-camp'])?.get('data-camp') ?? [];
+  return pozitii.map((p) => v.find((a) => a.poz === p)?.valori ?? null);
 }
 
 /**

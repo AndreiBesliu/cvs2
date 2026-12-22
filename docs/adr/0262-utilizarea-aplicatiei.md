@@ -490,3 +490,25 @@ care schimbă lista: jumătate admise (1–2 parametri), jumătate cu al treilea
 două elemente, ca schimbarea să se vadă. Pe cititorul din 10.9↑e-5, 59 din cele 400 de variante sunt citite greșit; pe cel
 nou, niciuna (80 citite, 320 necunoscute). O funcție dată prin nume nu leagă oricum parametrii (doar una scrisă pe loc o
 face), deci n-are scenă. Otrăvurile sunt în `test/otravuri/10.9e6.py`; lista `10.9e5`, golită, cu nota.
+
+## Felia 10.9↑e-7 (22.12.2026): aparițiile din arbore, potrivite după poziție
+
+Recenzia lui e … e-6 a confirmat regula comună a funcției și a găsit alt fel de gaură, importantă și latentă: aparițiile
+găsite în text (o expresie regulată) primeau valorile aparițiilor din arbore **după indice**, cât timp numerele erau
+egale. Dar cele două nu vedeau aceleași lucruri: textul vedea și comentariile și textul din JSX, iar arborele vedea și
+forma cu spații (`data-camp ={…}`, pe care JSX o primește). Un atribut cu spații și un comentariu cu atributul dădeau
+același număr, deci un atribut scris corect, `data-camp={camp}`, lua pe tăcute valorile vecinului și scăpa de excepție.
+
+- **Aparițiile se iau din arbore**, fiecare cu poziția numelui ei în text: comentariile și textul din JSX nu mai sunt
+  apariții, iar forma cu spații e văzută (și cere excepție, ca orice expresie). Doar un fișier care nu se poate citi cade
+  pe căutarea în text, acum și cu spații (`\s*=\s*\{`), cu toate valorile necunoscute.
+- **Pozițiile swc sunt în octeți UTF-8, față de un început al fiecărei citiri:** textul se citește cu un `;` în față, al
+  cărui început dă baza, iar octeții se întorc în indici JS. O poziție care nu cade pe numele atributului face fișierul
+  necunoscut. Proba are diacritice și un emoji înaintea atributelor.
+- **Mărunțișul:** o funcție dată unei metode a unei liste (de modul sau scrisă pe loc), în afara formei admise, are
+  parametrii necunoscuți, oricare le-ar fi tipul (`(k: 'a' | 'b', i, arr) => …` dădea `a`, `b` din tip). Pe un receptor
+  care nu e listă, tipul parametrului rămâne.
+
+Fiecare scenă nouă (cea a recenziei, forma cu spații singură și pe mai multe rânduri, comentariul înaintea unui atribut
+adevărat, diacriticele, funcția refuzată cu tip) dă altceva pe cititorul din 10.9↑e-6. Sursa de azi nu se schimbă: 951 de
+nume, 117 excepții. Otrăvurile sunt în `test/otravuri/10.9e7.py`; lista `10.9e6`, golită, cu nota.

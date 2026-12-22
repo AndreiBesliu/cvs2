@@ -122,6 +122,41 @@ test('forma arborelui swc pe care se sprijină cititorul: getterul, setterul și
   }
 });
 
+test('aparițiile se potrivesc după poziție, din arbore: forma cu spații, comentariile, diacriticele (10.9↑e-7)', () => {
+  const ex = (t: string) => expresiiDin(t, 'f.tsx').filter((x) => x.atribut === 'data-camp').map((x) => [x.expresie, x.valori ?? null]);
+  // Scena recenziei: un atribut cu spații și un comentariu cu atributul dau același număr ca arborele; `camp` nu ia valorile.
+  assert.deepEqual(ex("<>\n<button data-camp ={x ? 'a' : 'b'} />\n<input data-camp={camp} />\n{/* data-camp={x} */}\n</>"), [
+    ["x ? 'a' : 'b'", ['a', 'b']], ['camp', null],
+  ]);
+  // Forma cu spații, singură, e văzută (și cere excepție).
+  assert.deepEqual(ex('<input data-camp = {camp} />'), [['camp', null]]);
+  assert.deepEqual(ex("<input\n  data-camp\n  =\n  {x ? 'a' : 'b'} />"), [["x ? 'a' : 'b'", ['a', 'b']]]);
+  // Un comentariu cu atributul, înaintea unui atribut adevărat, nu e o apariție.
+  assert.deepEqual(ex("<>{/* <input data-camp={x ? 'a' : 'b'} /> */}\n<input data-camp={camp} /></>"), [['camp', null]]);
+  assert.deepEqual(ex("// <input data-camp={y} />\nconst B = () => <input data-camp={x ? 'a' : 'b'} />;"), [["x ? 'a' : 'b'", ['a', 'b']]]);
+  // Diacritice înainte (pozițiile swc sunt în octeți UTF-8): fiecare apariție își ia valorile ei.
+  assert.deepEqual(ex("// ăștia, țânțari, „ghilimele”, 🔧\nconst ș = 'ă';\n<><input data-camp ={x ? 'a' : 'b'} /><input data-camp={camp} /><input data-camp={'c'} /></>"), [
+    ["x ? 'a' : 'b'", ['a', 'b']], ['camp', null], ["'c'", ['c']],
+  ]);
+  // Un fișier care nu se poate citi cade pe căutarea în text, cu forma cu spații, cu valorile necunoscute.
+  assert.deepEqual(ex("<input data-camp ={x ? 'a' : 'b'} /> <input data-camp={'c'}"), [["x ? 'a' : 'b'", null], ["'c'", null]]);
+});
+
+test('o funcție refuzată de regula listei are parametrii necunoscuți, oricare le-ar fi tipul (10.9↑e-7)', () => {
+  const camp = (t: string) => expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null;
+  for (const t of [
+    "{['a', 'b'].map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}",
+    "{(['a', 'b'] as const).map((k: 'a' | 'b', ...r) => <input data-camp={k} />)}",
+    "{['a', 'b'].map(function (k: 'a' | 'b') { return <input data-camp={k} />; })}",
+    "{['a', 'b'].forEach((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}",
+    "const FEL = ['a', 'b'];\n{FEL.forEach((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}",
+    "const FEL = ['a', 'b'];\n{FEL.map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}",
+  ]) assert.equal(camp(t), null, t);
+  // Admisă, ia lista; pe un receptor care nu e listă, tipul rămâne.
+  assert.deepEqual(camp("{['a', 'b'].forEach((k: 'a' | 'b') => <input data-camp={k} />)}"), ['a', 'b']);
+  assert.deepEqual(camp("{w.map((k: 'a' | 'b', i, arr) => <input data-camp={k} />)}"), ['a', 'b']);
+});
+
 test('valorile citite din sursă: condiții, liste parcurse, constante, parametri cu tipul din șiruri, șabloane', () => {
   assert.deepEqual(valoriLiterale("'a'"), ['a']);
   assert.deepEqual(valoriLiterale("x ? 'a' : \"b\""), ['a', 'b']);

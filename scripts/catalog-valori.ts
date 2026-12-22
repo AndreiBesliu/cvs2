@@ -326,12 +326,16 @@ class Cititor {
   }
 
   /** O funcție (orice obiect cu `params`): domeniul ei, parametrii, apoi corpul. */
-  functie(f: Obiect, d: Domeniu, deLaMap: Legare | null, numeFunctie: string | null): void {
+  /**
+   * `refuzata`: funcția e dată unei metode a unei liste, dar nu în forma admisă (`functieAdmisa`): parametrii ei sunt
+   * necunoscuți, oricare le-ar fi tipul (felia 10.9↑e-7).
+   */
+  functie(f: Obiect, d: Domeniu, deLaMap: Legare | null, numeFunctie: string | null, refuzata = false): void {
     const dom = new Domeniu(d, true);
     if (numeFunctie) dom.nume.set(numeFunctie, necunoscut());
     const params = noduri(f.params);
     params.forEach((p, i) => {
-      const l = legareParametru(p, i === 0, deLaMap);
+      const l = refuzata ? necunoscut() : legareParametru(p, i === 0, deLaMap);
       for (const v of legate(p)) dom.nume.set(v, l);
     });
     for (const v of variabileVar(f.body)) dom.nume.set(v, necunoscut());
@@ -458,7 +462,16 @@ class Cititor {
         // Lista albă: `NUME.metoda(…)` pe o listă de modul, în forma permisă, nu atinge lista.
         if (callee?.type === 'MemberExpression' && metoda && this.listaDeModul(callee.object, d)) {
           const permisa = CU_FUNCTIE.has(metoda) ? functieAdmisa(cb, metoda) : FARA_FUNCTIE.has(metoda);
-          if (!permisa) { this.parcurge(callee.object, d); this.parcurge(args, d); return; }
+          if (!permisa) {
+            this.parcurge(callee.object, d);
+            if (cb && CU_FUNCTIE.has(metoda)) {
+              this.functie(cb, d, null, cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null, true);
+              this.parcurge(args.slice(1), d);
+            } else {
+              this.parcurge(args, d);
+            }
+            return;
+          }
           if (metoda === 'map' && cb) {
             this.functie(cb, d, this.dinLista(callee.object, cb, d), null);
             this.parcurge(args.slice(1), d);
@@ -467,9 +480,13 @@ class Cititor {
           }
           return;
         }
-        if (callee && metoda === 'map' && cb) {
+        // Pe o listă scrisă pe loc, o funcție dată unei metode cu funcție, în afara formei admise, are parametrii necunoscuți.
+        const peLista = callee?.type === 'MemberExpression' && listaScrisa(callee.object) !== null;
+        if (callee?.type === 'MemberExpression' && metoda && cb && (metoda === 'map' || (peLista && CU_FUNCTIE.has(metoda)))) {
           this.parcurge(callee, d);
-          this.functie(cb, d, this.dinLista(callee.object, cb, d), cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null);
+          const refuzata = peLista && !functieAdmisa(cb, metoda);
+          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, cb, d) : null,
+            cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null, refuzata);
           this.parcurge(args.slice(1), d);
           return;
         }
@@ -529,32 +546,53 @@ class Cititor {
   }
 }
 
+/** O apariție a unui atribut de nume în arbore: poziția numelui lui în text (indice JS, UTF-16) și valorile, sau null. */
+export interface AparitieAtribut { readonly poz: number; readonly valori: readonly string[] | null }
+
 /**
- * Pură: pentru fiecare atribut din `numeAtribute`, valorile fiecărei apariții `atribut={…}` din fișier, în ordinea din
- * text (null unde nu se pot citi). Null dacă fișierul nu se poate citi sau are un tip de nod necunoscut.
+ * Pură: pentru fiecare atribut din `numeAtribute`, aparițiile lui `atribut={…}` din arbore (și cu spații în jurul lui
+ * `=`), în ordinea din text, fiecare cu poziția numelui ei în text și valorile ei (null unde nu se pot citi). Null dacă
+ * fișierul nu se poate citi sau are un tip de nod necunoscut.
+ *
+ * Pozițiile swc sunt în octeți UTF-8, față de un început propriu fiecărei citiri (felia 10.9↑e-7): textul se citește cu
+ * un `;` în față, al cărui început dă baza, iar octeții se întorc în indici JS (sursa are diacritice). O poziție care nu
+ * cade pe numele atributului face fișierul necunoscut.
  */
-export function valoriAtribute(text: string, fisier: string, numeAtribute: readonly string[]): Map<string, (string[] | null)[]> | null {
+export function valoriAtribute(text: string, fisier: string, numeAtribute: readonly string[]): Map<string, AparitieAtribut[]> | null {
   let modul: Nod;
   try {
-    modul = parseSync(text, { syntax: 'typescript', tsx: fisier.endsWith('.tsx') }) as unknown as Nod;
+    modul = parseSync(`;${text}`, { syntax: 'typescript', tsx: fisier.endsWith('.tsx') }) as unknown as Nod;
   } catch {
     return null;
   }
-  const radacina = new Domeniu(null, true);
   const corp = noduri(modul.body);
-  declaratii(corp, radacina, true);
-  for (const v of variabileVar(corp)) if (!radacina.nume.has(v)) radacina.nume.set(v, necunoscut());
+  const primul = corp[0];
+  const baza = primul?.type === 'EmptyStatement' && eObiect(primul.span) && typeof primul.span.start === 'number' ? primul.span.start + 1 : null;
+  if (baza === null) return null;
+  const radacina = new Domeniu(null, true);
+  const restul = corp.slice(1);
+  declaratii(restul, radacina, true);
+  for (const v of variabileVar(restul)) if (!radacina.nume.has(v)) radacina.nume.set(v, necunoscut());
   const c = new Cititor();
-  c.parcurge(corp, radacina);
+  c.parcurge(restul, radacina);
   if (c.necunoscut) return null;
-  const gasite = c.atribute.map((a) => ({ nume: a.nume, loc: a.loc, valori: valori(a.expresie, a.d) })).sort((a, b) => a.loc - b.loc);
-  const rezultat = new Map<string, (string[] | null)[]>();
-  for (const a of numeAtribute) rezultat.set(a, gasite.filter((g) => g.nume === a).map((g) => g.valori));
+  const octeti = Buffer.from(text, 'utf8');
+  const gasite: { nume: string; poz: number; valori: string[] | null }[] = [];
+  for (const a of c.atribute) {
+    const off = a.loc - baza;
+    if (off < 0 || off > octeti.length) return null;
+    const poz = octeti.subarray(0, off).toString('utf8').length;
+    if (!text.startsWith(a.nume, poz)) return null;
+    gasite.push({ nume: a.nume, poz, valori: valori(a.expresie, a.d) });
+  }
+  gasite.sort((x, y) => x.poz - y.poz);
+  const rezultat = new Map<string, AparitieAtribut[]>();
+  for (const a of numeAtribute) rezultat.set(a, gasite.filter((g) => g.nume === a).map((g) => ({ poz: g.poz, valori: g.valori })));
   return rezultat;
 }
 
 /** Pură: valorile unei expresii singure (un șir, o condiție, un șablon din acestea), fără nume; null altfel. */
 export function valoriLiterale(expresie: string): string[] | null {
   const m = valoriAtribute(`<i x={${expresie}} />`, 'e.tsx', ['x']);
-  return m?.get('x')?.[0] ?? null;
+  return m?.get('x')?.[0]?.valori?.slice() ?? null;
 }
