@@ -85,7 +85,8 @@ freza cobora după Oprește, cu palparea arătată „întreruptă”. Acum:
   de după palpare): ce s-ar pune acum ar pleca singur după el.
 
 Probele: două în `sender.garzi.test.ts`, cu un transport în care răspundem noi și un raport Idle între Oprește și banner (palparea
-oprită înaintea căutării, zero-ul oprit după un jog), văzute căzând pe codul de dinainte (pleca `G38.2`, respectiv `G10`); proba
+oprită înaintea căutării, zero-ul oprit după un jog), văzute căzând pe codul de dinainte (pleca `G38.2`, respectiv `G10`); ele cer
+și ca procedura să fie încheiată imediat după Oprește, nu abia la banner; proba
 cozii la Continuă judecă acum chiar ramura cozii. Otrăvurile B27–B29. Tot din recenzie: butonul Continuă oprit de o procedură
 spune motivul ei, nu „aștept să se oprească mașina”. Textul `fara-idle` din planificatorul Easy 3Draw (`REFUZ_MASINA`) îl face
 linia atelierului, care ține pachetul extensiei.

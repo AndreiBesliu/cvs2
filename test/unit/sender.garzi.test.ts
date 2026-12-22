@@ -363,6 +363,9 @@ async function sesiuneFalsa() {
 async function opresteCuRaportInainteaBannerului(s: SesiuneMasina, f: ReturnType<typeof transportFals>): Promise<void> {
   s.eveniment({ tip: 'opreste' });
   await clipa();
+  // Procedura se încheie la Oprește, nu abia la banner (care poate întârzia): omul vede pe loc că s-a întrerupt.
+  const p = s.stare().procedura;
+  assert.ok(p !== null && (p.fel === 'palpare' ? p.stare.pas === 'esuat' : p.rezultat === 'pierdut'), JSON.stringify(p));
   f.spune(IDLE);
   await clipa();
   assert.deepEqual(s.stare().flux.coada, [], 'înaintea bannerului nu se pune nimic intern în coadă (ar pleca singur după el)');
