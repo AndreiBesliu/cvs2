@@ -2210,7 +2210,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             ? (q) => lipeste(tinte, { minX: q.x, minY: q.y, maxX: q.x, maxY: q.y }, 0, 0, { toleranta: TOLERANTA_LIPIRE_PX / vedere.scara, grila: pasGrila })
             : null)}
           onLinii={setLiniiManere} locBara={locNoduri}
-          aplica={(f, nod) => { ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => nod }); }}
+          aplica={(f, nod) => ruleaza('document.forma', { formaEditata: () => f, nodEditat: () => nod })}
           desparte={desparteLaNod} leaga={leagaLaNod} spuneRefuz={spuneRefuz} />
       ) : null}
       {unealta === 'pen' && !vedere3d && !p.doarCitire ? (
@@ -3043,7 +3043,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   /** Locul din bara de sus în care stau tipurile nodului ales (ADR 0063). */
   readonly locBara: HTMLElement | null;
   /** Forma nouă a conturului `nod` (id-ul elementului în piesă). */
-  readonly aplica: (f: FormaCale, nod: string) => void;
+  readonly aplica: (f: FormaCale, nod: string) => RezultatActiune;
 }): ReactElement {
   const f = formaNoduri(doc, selectie, indexFoaie);
   const elemente = typeof f === 'string' ? [] : f.elemente;
@@ -3063,9 +3063,23 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     // Gestul: conturul și nodul apucat, sau mânerul lui (`parte`), pe calea de pornire (`baza`: cu arcele convertite, la un
     // mâner de pe arc); `inainte`: nodul ales de dinainte, pus la loc dacă apăsarea nu ajunge tragere.
     let g: {
-      readonly e: number; readonly i: number; readonly id: number; readonly ecran: Punct; readonly parte: ParteNod | null;
-      readonly baza: FormaCale; readonly inainte: { readonly e: number; readonly i: number } | null;
+      readonly e: number; i: number; readonly id: number; readonly ecran: Punct; readonly parte: ParteNod | null;
+      baza: FormaCale; orig: FormaCale; readonly inainte: { readonly e: number; readonly i: number };
     } | null = null;
+    // Calea de sub tragere, luată din documentul de acum: o valoare din grilă, confirmată la apăsare (mai jos), schimbă calea
+    // după ce tragerea și-a ținut baza; fără asta, eliberarea scria peste valoare (recenzia lui 28.2↑-34, 51028113664).
+    const rebazeaza = (x: NonNullable<typeof g>): void => {
+      const cur = acum.current.cai[x.e];
+      if (!cur || cur === x.orig) return;
+      x.orig = cur;
+      if (!x.parte) {
+        x.baza = cur;
+        return;
+      }
+      const conv = manereNod(cur, x.inainte.i)[x.parte] ? { cale: cur, nod: x.inainte.i } : arceInCubice(cur, x.inainte.i, ['inapoi', 'inainte']);
+      x.baza = conv.cale;
+      x.i = conv.nod;
+    };
     const local = (e: { clientX: number; clientY: number }): Punct => {
       const r = el.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -3110,6 +3124,10 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     const apasa = (e: PointerEvent): void => {
       const s = acum.current;
       if (e.target !== panza || e.button !== 0 || s.cai.length === 0) return;
+      // Un câmp al nodului ales din grilă, cu o valoare scrisă și neconfirmată, se confirmă întâi (ieșirea din câmp o aplică):
+      // alegerea altui nod l-ar demonta înainte să-și asculte el apăsarea. Calea nouă o ia tragerea la prima mișcare.
+      const activ = document.activeElement;
+      if (activ instanceof HTMLElement && activ.closest('[data-testid="prop-nod"]')) activ.blur();
       const p = local(e);
       // Întâi mânerele nodului ales (stau peste vecini), apoi nodurile.
       const a = s.ales;
@@ -3127,8 +3145,9 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
           setMotiv(null);
           // Un mâner de pe arc: arcele vecine devin întâi curbe (pe tangente, fără să schimbe forma).
           const conv = manereNod(c, a.i)[parte] ? { cale: c, nod: a.i } : arceInCubice(c, a.i, ['inapoi', 'inainte']);
-          g = { e: a.e, i: conv.nod, id: e.pointerId, ecran: { x: e.clientX, y: e.clientY }, parte, baza: conv.cale, inainte: a };
-          setAles({ e: a.e, i: conv.nod });
+          // Nodul ales rămâne cel din documentul de acum până la eliberare: indicele căii convertite îl primește abia când
+          // documentul o ține (altfel grila ar arăta, cât tragi, alt nod al căii neconvertite).
+          g = { e: a.e, i: conv.nod, id: e.pointerId, ecran: { x: e.clientX, y: e.clientY }, parte, baza: conv.cale, orig: c, inainte: a };
           return;
         }
       }
@@ -3139,12 +3158,13 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
       panza.setPointerCapture(e.pointerId);
       setAles(h);
       setMotiv(null);
-      g = { e: h.e, i: h.i, id: e.pointerId, ecran: { x: e.clientX, y: e.clientY }, parte: null, baza: s.cai[h.e]!, inainte: h };
+      g = { e: h.e, i: h.i, id: e.pointerId, ecran: { x: e.clientX, y: e.clientY }, parte: null, baza: s.cai[h.e]!, orig: s.cai[h.e]!, inainte: h };
     };
     const misca = (e: PointerEvent): void => {
       const s = acum.current;
       if (!g || e.pointerId !== g.id || s.doarCitire) return;
       if (Math.hypot(e.clientX - g.ecran.x, e.clientY - g.ecran.y) < 3) return;
+      rebazeaza(g);
       if (g.parte) {
         const la = locManer(g.e, e);
         if (la) setTras({ e: g.e, cale: mutaManer(g.baza, g.i, g.parte, la, e.altKey) });
@@ -3167,9 +3187,11 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
         if (x.parte) setAles(x.inainte);
         return;
       }
+      rebazeaza(x);
       if (x.parte) {
         const la = locManer(x.e, e);
-        if (la) s.aplicaForma(mutaManer(x.baza, x.i, x.parte, la, e.altKey), nod);
+        // Pe calea convertită (un mâner de pe arc), nodul ales primește indicele ei doar dacă documentul a ținut-o.
+        if (la && s.aplicaForma(mutaManer(x.baza, x.i, x.parte, la, e.altKey), nod).ok) setAles({ e: x.e, i: x.i });
         return;
       }
       const r = tinta(x.e, e);
@@ -3296,7 +3318,12 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
       setMotiv(t(`editare.noduri.${r}`));
       return;
     }
-    aplicaForma(r, elemente[ales.e]!.nod);
+    // Un refuz al documentului (de pildă șablonul unor plăcuțe) se spune, iar nodul rămâne ales.
+    const rez = aplicaForma(r, elemente[ales.e]!.nod);
+    if (!rez.ok) {
+      setMotiv(t(rez.motiv));
+      return;
+    }
     setAles(null);
     setMotiv(null);
   };
@@ -3309,8 +3336,8 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     if (!ales || !c || !m || !inv || !local || doarCitire) return { ok: true };
     const w = aplica(m, local);
     const la = aplica(inv, axa === 'x' ? { x: v, y: w.y } : { x: w.x, y: v });
-    aplicaForma(parte === 'nod' ? mutaNod(c, ales.i, la) : mutaManer(c, ales.i, parte, la, false), elemente[ales.e]!.nod);
-    return { ok: true };
+    // Refuzul documentului ajunge la câmp, care ține valoarea scrisă și arată motivul (contractul lui CampNumeric).
+    return aplicaForma(parte === 'nod' ? mutaNod(c, ales.i, la) : mutaManer(c, ales.i, parte, la, false), elemente[ales.e]!.nod);
   };
   const nodProp = ((): ReactNode => {
     const c = ales ? cai[ales.e] : undefined;
@@ -3319,10 +3346,9 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
     if (!locProp || !ales || !c || !m || !v) return null;
     const reale = manereNod(c, ales.i);
     const p = aplica(m, v.p);
-    const rot = (x: number): number => Math.round(x * 1000) / 1000;
     const rand = (eticheta: string, numeCamp: string, valoare: number, parte: 'nod' | ParteNod, axa: 'x' | 'y'): ReactNode => (
       <div className="prop-rand" key={numeCamp}><dt>{eticheta}</dt><dd>
-        <CampNumeric key={`${ales.e}/${ales.i}/${numeCamp}`} eticheta={eticheta} camp={numeCamp} valoare={rot(valoare)} unitate="mm" semn
+        <CampNumeric key={`${ales.e}/${ales.i}/${numeCamp}`} eticheta={eticheta} camp={numeCamp} valoare={valoareDerivata(valoare)} unitate="mm" semn
           dezactivat={doarCitire} onAplica={(x) => cuValoare(parte, axa, x)} />
       </dd></div>
     );

@@ -23618,7 +23618,17 @@ comentariul grilei, proba Insulelor). Otrăvurile 28.2-34: 8 / 8.
 
 **Started:** 22.12, 09:45.
 
-**Completed:** 22.12. Felia împărțită: textul aici, fila Unealta (ancora și înclinarea) în 28.2↑-37. În Clasic, panoul
+**Completed:** 22.12. Felia împărțită: textul aici, fila Unealta (ancora și înclinarea) în 28.2↑-38. În Clasic, panoul
 unealtei Text stă în Proprietăți, pe grupurile Textul, Forma literelor și Așezarea, cu rândurile grilei; în Insule, insula
 de azi. Căutarea locului, comună cu unealta Noduri (`locClasic.ts`). Pornirea neschimbată, totalul +0,3 kB. Otrăvurile
 28.2-35: 10 / 10.
+
+## 2026-12-22 — Felia 28.2↑-37: reparațiile recenziei nodului ales în grila Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă-le întâi, ca 28.2↑-34b, înaintea lui -35” (recenziile 51028097729 și 51028113664).
+
+**Started:** 22.12, 10:10.
+
+**Completed:** 22.12. Numerotată -37 (după cratimă, doar cifre; fila Unealta trece pe -38). Valoarea scrisă și neconfirmată
+rămâne la o tragere; refuzul documentului ajunge la câmp și la „Scoate nodul”; mânerul de pe arc nu mai schimbă nodul din
+grilă cât tragi; zecimalele nodului întregi; rândul lui -34 din fișă la zi.

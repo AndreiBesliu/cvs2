@@ -64,8 +64,8 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 | 28.2↑-5 | **Bara de context** a Transformării: lățimea, înălțimea, lacătul și rotirea scrise (împărțită pe 22.12: grila trece în 28.2↑-31). | +1,0 | 0 |
 | 28.2↑-31 | **Grila proprietăților.** Grila e doar în Clasic: aceleași date ca panoul, alt randament (împărțită pe 22.12: nodurile trec în 28.2↑-34, textul pe grupuri în 28.2↑-35). | +0,5 | 0 |
 | 28.2↑-34 | **Nodul ales în grilă:** X / Y ale nodului și ale mânerelor, „Scoate nodul” ca buton. | +1,0 | 0 |
-| 28.2↑-35 | **Textul în grilă, pe grupuri** (Textul, Forma literelor, Așezarea) (împărțită pe 22.12: fila Unealta, cu ancora și înclinarea, trece în 28.2↑-37). | +0,5 | 0 |
-| 28.2↑-37 | **Fila Unealta** în docul din dreapta: ancora și înclinarea Transformării (și, după ea, opțiunile altor unelte). | +1,0 | 0 |
+| 28.2↑-35 | **Textul în grilă, pe grupuri** (Textul, Forma literelor, Așezarea) (împărțită pe 22.12: fila Unealta, cu ancora și înclinarea, trece în 28.2↑-38). | +0,5 | 0 |
+| 28.2↑-38 | **Fila Unealta** în docul din dreapta: ancora și înclinarea Transformării (și, după ea, opțiunile altor unelte). | +1,0 | 0 |
 | 28.2↑-6 | **Panourile de jos și dialogurile:** animația cu banda operațiilor, verificarea ca tabel (dublu clic duce la loc), „Rolurile mele”, dialogul Exportă vectori al Clasicului și pagina de start ca filă de document. | +4,0 | 0 |
 | 28.3↑ | **Linia de comandă** (ADR 0251), cu comenzile ideilor acceptate: `extensie`, `conecteaza`, `roteste 15`, `pen`, `zoom`, `offset 10 ext`, `exportvectori dxf`, `rol "…"`. Pe tabletă apare doar cu o tastatură legată. | +4,0 | 0 |
 
@@ -441,10 +441,31 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-37)
+
+Reparațiile recenziilor lui 28.2↑-34 (51028097729, 51028113664), cerute de sesiunea principală pe 22.12, înaintea lui -35, ca
+„28.2↑-34b” (numerotate -37: id-urile feliilor au doar cifre după cratimă; fila Unealta trece pe -38):
+
+- **O valoare scrisă și neconfirmată nu se mai pierde la o tragere.** Unealta Noduri își ascultă apăsarea pe fereastră, la
+  captură, înaintea câmpului; alegerea altui nod redesena panoul, iar câmpul se demonta înainte să aplice valoarea. Acum, la
+  apăsare, unealta scoate din focus un câmp deschis al nodului ales (ieșirea din câmp îl aplică), iar tragerea își ia calea din
+  documentul de acum la prima mișcare și la eliberare (`rebazeaza`; la un mâner de pe arc, conversia se reface pe calea nouă).
+- **Refuzul documentului ajunge la câmp.** `aplica` al uneltei întoarce rezultatul lui `document.forma`, deci un câmp refuzat
+  ține valoarea scrisă și arată motivul (contractul lui `CampNumeric`, ADR 0038 §5); „Scoate nodul” spune refuzul în zona
+  „mesaj” și lasă nodul ales. Tragerea pe pânză rămâne fără motiv la un refuz, ca înainte.
+- **Mânerul de pe arc:** cât îl tragi, grila arată tot nodul ales din documentul de acum; indicele din calea cu curbe îl
+  primește abia când documentul o ține (la un refuz, nodul de dinainte).
+- **Zecimalele:** valorile nodului vin prin `valoareDerivata`, ca restul panoului: 120,3456 se arată și se scrie întreg.
+- **Fișa etapei:** rândul lui -34 are „8 / 8” la otrăvuri și mărunțișurile lui -31 și -36.
+- **Proba întâi:** `clasic.nod.spec.ts` (+4: valoarea neconfirmată și tragerea, refuzul, mânerul de pe arc, zecimalele), roșie pe
+  codul de dinainte (4 din 4). Refuzul lui „Scoate nodul” n-are probă în browser: un refuz al documentului la ștergerea unui nod
+  cere un document anume (șablonul unor plăcuțe).
+- **Otrăvurile 28.2-37:** 6 / 6.
+
 ## Implementarea (28.2↑-35)
 
 Textul în grila proprietăților, pe grupuri (pornită de sesiunea principală pe 22.12, după -34). **Felia s-a împărțit**, ca -31:
-textul aici, fila Unealta (ancora și înclinarea Transformării) în 28.2↑-37, fiecare de ~½ zi.
+textul aici, fila Unealta (ancora și înclinarea Transformării) în 28.2↑-38, fiecare de ~½ zi.
 
 - **Locul îl pune panoul, conținutul îl pune unealta,** ca la nodul ales: panoul Proprietăți are mereu un loc gol
   (`#loc-prop-text`, `display: contents`), oricâte forme ar fi alese, iar panoul textului se pune în el printr-un portal, doar
@@ -554,7 +575,7 @@ aici, grila proprietăților în 28.2↑-31, fiecare de ~½ zi.
   Escape pune valoarea la loc. Un text care nu e număr, o mărime sub 0,001 mm, o axă plată (o linie dreaptă) sau aceeași
   valoare se refuză, cu motivul în zona „mesaj”. Calculul e pur, în `src/app/contextClasic.ts`.
 - **Lacătul** se ține în browser (`cncvs2.context-lacat`), închis implicit.
-- **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-37).
+- **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-38).
 - **Pornirea:** bara vine în bucata barei de meniuri; modulul editării are încă un `lazy` și un loc: pornirea 117,115 kB
   (+0,010; cu ușa și cu Atelierul 124,424 / 125). Totalul +0,9 kB.
 - **Otrăvurile 28.2-5:** 13 / 14; E09 (bara care se rupe pe două rânduri) e practic echivalentă azi: la 1024 px, cu fontul
