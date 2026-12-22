@@ -6,13 +6,13 @@
  * Workflow-ul scrie înainte, în rădăcina depozitului: `.agent/diff.patch` (diferența), `.agent/fisiere.txt` (fișierele
  * schimbate) și `.agent/statistica.txt`. Scriptul scrie `.agent/recenzie.md` și, în Actions, rezumatul jobului.
  *
- *   node scripts/agent/sdk/recenzie.ts            (cu CAP, BAZA, FELIA, ADR, PLAFON în mediu)
+ *   node scripts/agent/sdk/recenzie.ts            (cu CAP, BAZA, FELIA, ADR, PLAFON, MODEL în mediu)
  *   node scripts/agent/sdk/recenzie.ts --uscat    (arată cererea și opțiunile, fără niciun cost)
  */
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { query, type HookCallback, type Options } from '@anthropic-ai/claude-agent-sdk';
 import {
-  MODEL_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, caleReala, citesteIntrari, codIesire, curataRaport, decizieUnealta, plafonSdk,
+  SISTEM_RECENZIE, UNELTE_RECENZIE, caleReala, citesteIntrari, codIesire, curataRaport, decizieUnealta, plafonSdk,
   promptRecenzie, raportFinal, scoateLegaturile, stareDin, type RezultatRecenzie,
 } from '../recenzie-calcul.ts';
 
@@ -31,7 +31,7 @@ const pazaUneltelor: HookCallback = async (input) => {
 };
 
 const optiuni: Options = {
-  model: MODEL_RECENZIE,
+  model: intrari.model,
   effort: 'high',
   systemPrompt: SISTEM_RECENZIE,
   tools: [...UNELTE_RECENZIE],
@@ -63,7 +63,10 @@ for await (const m of query({ prompt, options: optiuni })) {
     const bucati = m.message.content.flatMap((b) => (b.type === 'text' ? [b.text] : []));
     if (bucati.length) text = bucati.join('\n');
   } else if (m.type === 'result') {
-    rezultat = { stare: stareDin(m.subtype), cost: m.total_cost_usd, pasi: m.num_turns, text: m.subtype === 'success' ? m.result : text };
+    rezultat = {
+      stare: stareDin(m.subtype), cost: m.total_cost_usd, pasi: m.num_turns, text: m.subtype === 'success' ? m.result : text,
+      folosire: m.modelUsage,
+    };
     if (m.subtype !== 'success') console.error(`Recenzia s-a oprit: ${m.subtype}; ${m.errors.join('; ')}`);
   }
 }
