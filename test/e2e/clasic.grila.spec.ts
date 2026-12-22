@@ -101,6 +101,13 @@ for (const limba of ['ro', 'en'] as const) {
         expect(r.x).toBeGreaterThanOrEqual(p.x - 0.5);
         expect(r.x + r.width).toBeLessThanOrEqual(p.x + p.width + 0.5);
       }
+      // O listă (rolul din Tăierea) umple celula valorii, ca un câmp al grilei.
+      const liste = await panou(page).locator('.prop-rand dd > select').evaluateAll((ls) => ls.map((l) => {
+        const dd = l.parentElement!, r = dd.getBoundingClientRect(), st = getComputedStyle(dd);
+        return { lat: l.getBoundingClientRect().width, loc: r.width - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight) };
+      }));
+      expect(liste.length).toBeGreaterThan(0);
+      for (const l of liste) expect(l.lat).toBeGreaterThanOrEqual(l.loc - 1);
       const [sw, cw] = await panou(page).evaluate((e) => [e.scrollWidth, e.clientWidth]);
       expect(sw).toBeLessThanOrEqual(cw);
     });
