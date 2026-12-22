@@ -23654,3 +23654,13 @@ Atelierul și telefonul, neschimbate. ADR 0053 (completarea din 22.12) și ADR 0
 nodul”; rândul de butoane al textului din Clasic, rupt; E08 mutată. De la completul lui -39: bara selecției nu mai acoperă
 mânerul de rotire, iar proba F6 știe că bara de jos a Insulelor n-are butoane.
 
+## 2026-12-22 — Felia 28.2↑-41: bara selecției în zona liberă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă 28.2↑-41 peste `b7b8f0ed`; unesc -35…-41 împreună după recenzia lui -41”
+(recenzia 51088697021).
+
+**Started:** 22.12, 15:10.
+
+**Completed:** 22.12. Bara selecției nu mai urcă sub barele de sus (limita: zona liberă); locul mânerului de rotire, doar cu
+Transformarea; extensia judecată; N02 și E06 mutate; virgula din manual.
+

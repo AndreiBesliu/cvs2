@@ -193,9 +193,9 @@ redeschidere, proiectul pornește pe ea.
 
 **Toate foile pe pânză.** Foile stau pe pânză una lângă alta, în ordinea listei, la 100 mm una de alta, fiecare cu numele
 deasupra. Cea activă e vie, cu riglele ei; celelalte sunt estompate și nu se pot edita. **Dublu-clic** pe o foaie estompată o
-face activă, fără ca pânza să sară. Butonul **Toate foile pe pânză**, din dreapta-jos, oprește și
-pornește foile estompate: pornit, le încadrează pe toate; oprit, rămâne doar foaia activă, încadrată. Alegerea se ține minte
-în browser. `Home` încadrează foaia activă.
+face activă, fără ca pânza să sară. Butonul **Toate foile pe pânză**, din dreapta-jos, oprește și pornește foile estompate:
+pornit, le încadrează pe toate; oprit, rămâne doar foaia activă, încadrată. Alegerea se ține minte în browser. `Home`
+încadrează foaia activă.
 
 **Foaie nouă.** Butonul **+ Foaie nouă**, sub listă, adaugă o foaie după cea activă, cu aceeași mărime și același material,
 și o face activă. O foaie fără nume se cheamă după numărul ei („Foaia 2”); numărul rămâne și când muți sau ștergi alte foi.

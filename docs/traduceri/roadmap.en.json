@@ -2649,6 +2649,10 @@
       "ro": "Feliile înaintea tăierii",
       "en": "Slices before the cut"
     },
+    "4739e0c3d5e4f573": {
+      "ro": "**Bara selecției în zona liberă** (recenzia 51088697021 a lui -39 și -40, cerută de sesiunea principală). Cu o formă cât foaia, bara selecției urca sub bara de sus și extensia ei, cu butoanele de neapăsat: acum nu urcă peste marginea zonei libere, iar locul mânerului de rotire se lasă doar cu Transformarea. `verificaAranjament` judecă și extensia. Otrăvurile N02 (28.1m) și E06 (13.A), mutate pe codul de azi. **Proba întâi:** `bara.selectie.zona.spec.ts` (8), `aranjament.test.ts` (+1). **Otrăvurile:** 28.2-41.",
+      "en": "**The selection bar in the free zone** (review 51088697021 of -39 and -40, asked by the principal session). With a shape as big as the sheet, the selection bar rose under the top bar and its extension, with its buttons out of reach: now it does not rise above the top edge of the free zone, and room for the rotation handle is left only with the Transform tool. `verificaAranjament` also judges the extension. Poisons N02 (28.1m) and E06 (13.A), moved onto today's code. **Test first:** `bara.selectie.zona.spec.ts` (8), `aranjament.test.ts` (+1). **Poisons:** 28.2-41."
+    },
     "47695477882db5b1": {
       "ro": "**Centrarea pe foaie, adusă din etapa 6** (fără mașină; ADR 0110; „continua”, după pauză, cu notița owner-ului din 28.10: „Buton de centrare un plansa, nu doar centrare orizontala si apoi verticala.”). În secțiunea Aliniere, **Centrează pe foaie** pune centrul cutiei comune a formelor alese în centrul foii, pe ambele axe, într-un clic; mai multe forme se mută împreună, ca un bloc (așezarea dintre ele rămâne, nu se suprapun), într-un singur pas de anulare. Butonul are capitolul lui în manual (ro, en). Pornirea 97,4 (cu ușa 100,9 / 110) neschimbată; totalul 374,4 → 374,5 / 400 kB. **Treceri:** (1) probele întâi (valorile pe hârtie, e2e-ul cu o formă și cu două), apoi funcția și butonul. Mutațiile: 7 / 7 (5 pe probele unitare, 2 pe e2e, controlul verde înainte și după).",
       "en": "**Centring on the sheet, brought forward from stage 6** (no machine; ADR 0110; “continua”, after the pause, with the owner’s note of 28.10: “Buton de centrare un plansa, nu doar centrare orizontala si apoi verticala.”). In the Align section, **Centre on the sheet** puts the centre of the chosen shapes’ common box in the centre of the sheet, on both axes, in one click; several shapes move together, as a block (their arrangement stays, they do not overlap), in a single undo step. The button has its chapter in the manual (ro, en). Startup 97.4 (with the door 100.9 / 110) unchanged; total 374.4 → 374.5 / 400 kB. **Passes:** (1) the tests first (the values on paper, the e2e with one shape and with two), then the function and the button. Mutations: 7 / 7 (5 on the unit tests, 2 on the e2e, the control green before and after)."
@@ -3456,6 +3460,10 @@
     "5c0896b746ff22f1": {
       "ro": "Locașurile dedesubt pe forma din cvs2",
       "en": "Sockets underneath the shape from cvs2"
+    },
+    "5c1a4485a212ec75": {
+      "ro": "Bara selecției în zona liberă",
+      "en": "The selection bar in the free zone"
     },
     "5c3e88aee9c84896": {
       "ro": "Proba clicului dreapta din `atelier.potrivire.spec.ts`, după căderea din completul unirii…",

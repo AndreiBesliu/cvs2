@@ -253,6 +253,14 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
       }
     }
   }
+  // Uneltele puse de carcasă în extensia barei (felia 28.2↑-39): acțiuni din registru, fiecare o dată.
+  const inExtensie = new Set<string>();
+  for (const u of a.extensie ?? []) {
+    if (inExtensie.has(u.actiune)) probleme.push(`extensia: acțiunea „${u.actiune}” apare de două ori`);
+    inExtensie.add(u.actiune);
+    if (!actiuni.has(u.actiune)) probleme.push(`extensia: acțiunea „${u.actiune}” nu e în registru`);
+    if (u.aspect !== undefined && !cunoscut(ASPECTE, u.aspect)) probleme.push(`extensia: aspectul „${u.aspect}” nu există`);
+  }
   const puse = new Set<string>();
   for (const d of DOCURI) {
     for (const p of a.docuri[d]) {

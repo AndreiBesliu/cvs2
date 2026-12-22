@@ -441,6 +441,23 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-41)
+
+Reparațiile recenziei lui -39 și -40 (51088697021), cerute de sesiunea principală pe 22.12:
+
+- **Bara selecției rămâne în zona liberă.** Cei 32 px lăsați mânerului de rotire (-40) se scădeau cu orice unealtă, iar
+  limita de sus rămânea 72 px: cu o formă cât foaia, bara urca sub bara de sus și extensia ei, cu Duplică, Șterge și
+  Proprietăți de neapăsat. Acum limita de sus e marginea zonei libere (`zona`, aceeași cu a potrivirii foii), plus 8 px, iar
+  cei 32 px se scad doar cât mânerele Transformării sunt pe pânză (editarea o spune aplicației, `onRotire`; pânza primește
+  `cuRotire`). O formă cât zona primește bara peste latura ei de sus, în zonă: vizibilă, chiar dacă acoperă forma.
+- **Extensia, judecată:** `verificaAranjament` spune o acțiune necunoscută, o dublură sau un aspect necunoscut din
+  `extensie`.
+- **Două otrăvuri vechi fără țintă, mutate:** N02 din `28.1m.py` (Delete refuzat, după -40) și E06 din `13.A.py` (filtrul
+  barei de jos, rupt pe două rânduri în -39).
+- **Manualul:** virgula după „bottom right” / „dreapta-jos”, rândurile reflowed.
+- **Proba întâi:** `bara.selectie.zona.spec.ts` (8: Insule și Clasic, 1280 și 1024 px, cu și fără Transformare), roșie în
+  Insule la 1280 px; `aranjament.test.ts` (+1).
+
 ## Implementarea (28.2↑-40)
 
 Reparațiile recenziei lui 28.2↑-35 și -37 (51057399355), cerute de sesiunea principală pe 22.12, peste -39:

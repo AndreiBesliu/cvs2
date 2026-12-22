@@ -411,6 +411,8 @@ export type ProprietatiEditare = {
   readonly toateFoile?: boolean;
   /** Uneltele carcasei din extensia barei (felia 28.2↑-39; la Insule, „Arată traseul”), puse în grupul vederii, înaintea lui 3D. */
   readonly extensieCarcasa?: ReactNode;
+  /** Mânerul de rotire al Transformării e pe pânză (bara selecției îi lasă loc; felia 28.2↑-41). */
+  readonly onRotire?: (pePanza: boolean) => void;
   /**
    * Programul ultimului export ocolit (ADR 0395 §5), doar cât documentul și foaia activă sunt cele ale exportului: „Tăiat” din
    * vederea 3D îl simulează pe el.
@@ -1010,6 +1012,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const mutaAncora = useRef<(q: Punct) => void>(() => undefined);
   mutaAncora.current = (q) => { if (cutie) setAncoraLibera(fractiiDinPunct(cutie, q)); };
   const [mutaAncoraStabil] = useState(() => (q: Punct) => { mutaAncora.current(q); });
+  // Mânerele Transformării pe pânză (cu cel de rotire, deasupra cutiei); aplicația o află, ca bara selecției să-i lase loc.
+  const cuManere = unealta === 'transformare' && cutie !== null && !p.doarCitire && selectie.length > 0 && !vedere3d && activ;
+  const onRotire = p.onRotire;
+  useEffect(() => { onRotire?.(cuManere); }, [cuManere, onRotire]);
+  useEffect(() => () => { onRotire?.(false); }, [onRotire]);
   const ancoraInPanou = unealta === 'transformare' && activ && !vedere3d && selectie.length > 0 && ancora !== null ? ancora : null;
   useEffect(() => {
     ancoraPanou.pune(ancoraInPanou ? { x: ancoraInPanou.x, y: ancoraInPanou.y, muta: mutaAncoraStabil } : null);
@@ -2123,7 +2130,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
           formaLa={(x, y) => instantaLa(doc, (x - vedere.tx) / vedere.scara, (vedere.ty - y) / vedere.scara, TOLERANTA_CLIC_PX / vedere.scara, indexFoaie, true) !== null}
           onAplica={(id, a) => ruleaza('foaie.imagini', { imaginiNoi: () => (foaie.imagini ?? []).map((i) => (i.id === id ? { ...i, ...a } : i)) })} />
       ) : null}
-      {unealta === 'transformare' && cutie && !p.doarCitire && selectie.length > 0 && !vedere3d && activ ? (
+      {cuManere ? (
         <Manere cutie={cutie} vedere={vedere} doc={doc} indexFoaie={indexFoaie} selectie={selectie}
           aplica={(tr) => ruleaza('document.transforma', { transformare: () => tr })}
           lipire={(alt) => (lipire !== alt

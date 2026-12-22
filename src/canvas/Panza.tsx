@@ -47,6 +47,8 @@ type Props = {
   readonly onCursor?: (p: { readonly x: number; readonly y: number } | null) => void;
   /** Scara vederii (px CSS pe mm), la fiecare vedere nouă: zoom, deplasare, potrivire. */
   readonly onScara?: (scara: number) => void;
+  /** Mânerul de rotire al Transformării e pe pânză, deasupra cutiei: bara selecției, deasupra cutiei, îi lasă loc (28.2↑-41). */
+  readonly cuRotire?: boolean;
   /**
    * Fișierele lăsate pe pânză (trase din sistem), cu punctul lăsării în mm ai foii (felia 2.8b). Fără el, pânza nu primește
    * fișiere. `textLasare`: textul arătat cât se trag fișiere deasupra ei.
@@ -97,7 +99,7 @@ function culori(): CerereDesen['culori'] {
  */
 export function Panza({
   forme, foaie, selectie, onClic, onMutare, zona, potrivire, zoomCerut, cadru, vecine = FARA_VECINE, onActiveaza, imagini = FARA_IMAGINI, cutie, children,
-  onCursor, onScara, onFisiere, textLasare, strat, suprapunere, lipeste, desen,
+  onCursor, onScara, cuRotire = false, onFisiere, textLasare, strat, suprapunere, lipeste, desen,
 }: Props) {
   const [trage, setTrage] = useState(false);
   const cuFisiere = (e: { readonly dataTransfer: DataTransfer }): boolean => [...e.dataTransfer.types].includes('Files');
@@ -460,12 +462,16 @@ export function Panza({
       // Bara traseului de sub bara selecției (ADR 0183 §1): atât urcă locul barei, ca bara de jos să n-o acopere.
       const peste = inaltimeTraseu;
       const sub = vedere.ty - cutie.minY * vedere.scara + 12;
-      // Deasupra cutiei, bara lasă loc și mânerului de rotire al Transformării (cercul stă la ~30 px peste latura de sus):
-      // altfel îl acoperă, iar un clic pe el apasă un buton al barei (felia 28.2↑-39).
-      const top = sub < marime.inaltime - 112 - peste ? sub : vedere.ty - cutie.maxY * vedere.scara - 56 - 32 - peste;
+      // Deasupra cutiei, bara lasă loc și mânerului de rotire al Transformării, doar cât el e pe pânză (cercul stă la ~30 px
+      // peste latura de sus): altfel îl acoperă, iar un clic pe el apasă un buton al barei (feliile 28.2↑-39, -41).
+      const top = sub < marime.inaltime - 112 - peste ? sub : vedere.ty - cutie.maxY * vedere.scara - 56 - (cuRotire ? 32 : 0) - peste;
       const left = vedere.tx + ((cutie.minX + cutie.maxX) / 2) * vedere.scara;
+      // Nu urcă peste marginea de sus a zonei libere (sub bara de sus, extensia ei și bara de meniuri a Clasicului), oricât de
+      // mare ar fi forma: acolo ar sta sub ele, cu butoanele de neapăsat (felia 28.2↑-41). Fără zonă, ca înainte, 72 px.
+      const z = zonaLibera();
+      const susMinim = z ? z.y + 8 : 72;
       return (
-        <div ref={refBara} className="bara-selectie" style={{ left: Math.min(Math.max(left, jumatateBara), marime.latime - jumatateBara), top: Math.min(Math.max(top, 72), marime.inaltime - 104 - peste) }}>
+        <div ref={refBara} className="bara-selectie" style={{ left: Math.min(Math.max(left, jumatateBara), marime.latime - jumatateBara), top: Math.min(Math.max(top, susMinim), marime.inaltime - 104 - peste) }}>
           {children}
         </div>
       );

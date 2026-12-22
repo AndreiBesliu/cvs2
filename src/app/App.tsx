@@ -510,6 +510,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // (`src/app/masinaMea.ts`, adus la cerere), nu starea aplicației.
   const [timpTraseu, setTimpTraseu] = useState<{ readonly program: Program; readonly r: RezumatJob } | null>(null);
   const [bugetTraseu, setBugetTraseu] = useState(BUGET_TRASEU);
+  // Mânerul de rotire al Transformării, pe pânză (spus de editare): bara selecției îi lasă loc (felia 28.2↑-41).
+  const [cuRotire, setCuRotire] = useState(false);
   const [stareStrat, setStareStrat] = useState<StareStrat>('ok');
   const [lipeste, setLipeste] = useState<Lipeste | null>(null);
   // Funcția de lipire se pune cu forma de actualizare a stării (o funcție dată direct ar fi luată drept actualizare).
@@ -1927,6 +1929,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             cutie={cutieSelectie}
             onCursor={cursor.scrie}
             onScara={scara.scrie}
+            cuRotire={cuRotire}
             {...(traseu?.arata && traseuPregatit && stareStrat !== 'fara-webgl' ? {
               strat: (v: Vedere, m: { readonly latime: number; readonly inaltime: number; readonly dpr: number }) => (
                 <Suspense fallback={null}>
@@ -1945,6 +1948,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   extensieCarcasa={inExtensie.map((u) => <Fragment key={u.actiune}>{unealta(u, 'sus')}</Fragment>)}
+                  onRotire={setCuRotire}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
                   sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa, scara, traseu, timp: timpTraseu, foi: foiLista, activeazaFoaia: (id) => { if (!dialogDeschis.current) activeazaFoaie(id); }, actiuniFoi: doarCiteste(mod) ? null : actiuniFoi, zoomLa: (factor) => { setZoomCerut((z) => ({ n: z.n + 1, factor })); } }}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
