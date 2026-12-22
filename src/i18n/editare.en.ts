@@ -1634,6 +1634,8 @@ export const enEditare = {
   'actiune.grila': 'Grid',
   'actiune.vedere-3d': '3D view',
   'motiv.aliniere-trei': 'Distributing needs at least three selected shapes.',
+  'motiv.strat-ascuns-alegere': 'The shape is on a hidden layer: show the layer to select it.',
+  'motiv.strat-blocat-alegere': 'The shape is on a locked layer: unlock the layer to select it.',
   'motiv.boolean-doua': 'Choose at least two closed shapes.',
   'actiune.exporta-vectori': 'Export vectors…',
   'actiune.ordinea-taierii': 'Cut order…',

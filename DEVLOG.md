@@ -23183,6 +23183,20 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-21 — Felia 28.2↑-29: fila Trasee a Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 21.12: „Poți începe -29 de acum, peste `62e42dc71`. Dacă recenzia găsește ceva important,
+reparația trece înaintea lui -29.”
+
+**Started:** 21.12, 22:15.
+
+**Completed:** 21.12. Fila Trasee: ordinea tăierii cu timpii, totalul, frezele, alegerea și „Animează”; stările ca ale cipului
+traseului. Filele pe un rând la 1024 px cu fontul lat. Pornirea +0,003 kB.
+Echivalența 14 (i) în patru părți (felia 4 a rapidului trecea de 15 minute). Cu `main` adus (unirea 317), la „Adu `main` și
+fă, în felia următoare […] id-ul literal al filelor […] plus cele trei mărunțișuri ale recenziei” al sesiunii principale:
+excepția catalogului scoasă; proba și otrava lipirii pe straturi; E13 refăcută; mesajul la alegerea unei forme de pe un strat
+ascuns sau blocat (otrăvurile 5 / 5).
+
 ## 2026-12-21 — Felia 28.2↑-30 (cerută ca -14b): reparațiile recenziei lui 28.2↑-14 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 21.12: „recenzia lui 28.2↑-14 (50891359178, 1,04 $) a găsit un lucru important, deci 28.2↑-14

@@ -153,7 +153,8 @@
 .panou > .file-stanga {
   display: flex;
   flex: none;
-  gap: 2px;
+  flex-wrap: wrap;
+  gap: 0;
   margin: 0 calc(var(--tinta, 32px) + var(--sp-5)) var(--sp-2) 0;
   overflow: visible;
   order: -1;
@@ -161,10 +162,12 @@
 }
 
 .file-stanga > [role='tab'] {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-height: var(--tinta, 32px);
-  padding: 0 var(--sp-2);
+  padding: 0;
   font: inherit;
+  font-size: 0.92em;
+  white-space: nowrap;
   color: inherit;
   background: none;
   border: 0;
@@ -179,7 +182,8 @@
 
 .panou[data-deschis='false'] > .file-stanga,
 .panou[data-deschis='false'] > .straturi-ecran,
-.panou[data-fila='vectori'] > .lista-vectori {
+.panou[data-fila='vectori'] > .lista-vectori,
+.panou[data-fila='trasee'] > .lista-vectori {
   display: none;
 }
 
@@ -243,4 +247,68 @@
 .straturi-gol,
 .straturi-nota {
   color: var(--t-slab);
+}
+
+/* Fila Trasee (felia 28.2↑-29): ordinea tăierii cu timpii, frezele și butoanele, cu țintele întregi. */
+.trasee-ecran h3 {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: inherit;
+}
+
+.trasee-ecran tfoot td {
+  padding-top: var(--sp-2);
+  font-weight: 600;
+  border-top: 1px solid var(--l-margine);
+}
+
+.trasee-ordine th {
+  width: 100%;
+  max-width: 0;
+}
+
+.trasee-ordine th > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trasee-alege {
+  display: block;
+  width: 100%;
+  min-height: var(--tinta, 32px);
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.trasee-alege:hover {
+  text-decoration: underline;
+}
+
+.trasee-fel {
+  display: block;
+  color: var(--t-slab);
+  font-size: 0.85em;
+}
+
+.trasee-freze {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trasee-freze li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 2px;
+}
+
+.trasee-buton {
+  min-height: var(--tinta, 32px);
+  margin-top: var(--sp-2);
 }

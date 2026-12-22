@@ -419,6 +419,36 @@ Reparațiile recenziei lui 28.2↑-14 (50891359178):
 
 Pornirea, neschimbată.
 
+## Implementarea (28.2↑-29)
+
+Fila Trasee a docului din stânga (cerută de sesiunea principală pe 21.12, după -14 și -30):
+
+- **Ce arată:** ordinea în care programul traseului taie operațiile foii active, cu timpul fiecăreia (estimarea de lângă
+  traseu, ADR 0046 §8), totalul (același cu cipul timpului din bara de jos), frezele în ordinea montării cu timpul lor și
+  opririle pentru schimbarea frezei. Fiecare rând are pastila și numele felului tăieturii (ca straturile din fila Vectori)
+  și numele piesei (al omului, altfel forma, tăiat cu „…” și întreg ca sfat). Un clic pe nume alege piesa; **Animează**
+  rulează `trasee.animeaza` (același buton ca în cipul timpului).
+- **Stările:** traseul ascuns, „Arată traseul” (`vedere.traseu`, ca tasta T); se calculează; un refuz, cu motivul (doar
+  pentru documentul de acum); timpul lipsă, cu motivul. Regulile sunt ale cipului traseului (`stareFilaTrasee`, pură, în
+  `src/app/traseeFila.ts`): un traseu „gata” al unui document de dinainte, sau timpul altui program, e „se calculează”.
+- **Fără „Calculează toate”** din schiță: traseul e al foii active (ca azi); pentru toate foile rămâne fereastra exportului.
+- **Pornirea:** aplicația dă editării traseul și timpul prin obiectul `meniuri` pe care i-l dădea deja (două câmpuri), iar
+  fila le citește în bucata barei de meniuri: +0,003 kB (cu ușa 123,892 → 123,895; cu ușa și cu Atelierul 124,355 →
+  124,358 / 125). Un semnal publicat din aplicație costa +0,097 kB; l-am scos.
+- **Filele pe un rând:** cu trei file, la 1024 px și fontul lat, engleza nu mai încăpea lângă butonul care strânge panoul;
+  filele au acum textul puțin mai mic (0,92 em) și fără margini interioare, iar dacă tot nu încap, trec pe al doilea rând
+  (`flex-wrap`), nu ies din panou.
+- **Pentru 10.9↑d:** butoanele filelor n-au `id` calculat; panoul Vectori are `aria-label`, nu `aria-labelledby`.
+  Excepția pusă la unire (`d780a985`) a ieșit din `scripts/catalog-exceptii.ts`.
+- **Mărunțișurile recenziei lui -30, în aceeași felie:** proba că desenul nu se lipește de un strat ascuns, iar de unul
+  blocat da (se vede), cu otrava care dă iar toate țintele (E14); otrava E13, echivalentă cu E07, schimbă acum filtrul.
+- **Alegerea golită are mesaj (decizie de interfață, propusă de sesiunea principală; owner-ul o poate întoarce):** o formă
+  aleasă din arbore sau din „Alege” al verificării, de pe un strat ascuns sau blocat, iese tot din selecție (regula din
+  -30 rămâne), dar zona „mesaj” spune de ce: „Forma e pe un strat ascuns: arată stratul ca s-o alegi” / „…blocat:
+  deblochează stratul ca s-o alegi”, ca refuz (fără „Anulează”, până la altă selecție). Motivul: o alegere care nu face
+  nimic, în tăcere, pare o greșeală. Când straturile s-au schimbat (ochiul, lacătul, un rol nou), forma iese fără mesaj:
+  acolo omul a făcut chiar schimbarea. Otrăvurile E15, E16.
+
 ## Implementarea (28.2↑-28)
 
 Mărunțișurile recenziei lui 28.2↑-27 (50719680432), doar în probă și în documente:

@@ -1702,6 +1702,8 @@ export const roEditare = {
   'actiune.grila': 'Grilă',
   'actiune.vedere-3d': 'Vedere 3D',
   'motiv.aliniere-trei': 'Distribuirea cere cel puțin trei forme alese.',
+  'motiv.strat-ascuns-alegere': 'Forma e pe un strat ascuns: arată stratul ca s-o alegi.',
+  'motiv.strat-blocat-alegere': 'Forma e pe un strat blocat: deblochează stratul ca s-o alegi.',
   'motiv.boolean-doua': 'Alege cel puțin două forme închise.',
   // Rândurile de meniu ale exportului și ale extensiilor (felia 28.2↑-7).
   'actiune.exporta-vectori': 'Exportă vectori…',

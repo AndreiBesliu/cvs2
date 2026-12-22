@@ -109,9 +109,15 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   operations is "No operation"), with how many pieces each has. **The eye** hides a layer from the canvas, and **the lock**
   keeps it in view, but the click and the selection rectangle no longer pick it. Both are on screen only: the document, the
   toolpath and the G-code stay the same, and the roles decide what gets cut. A selected shape that ends up on a hidden or
-  locked layer leaves the selection. The left and right arrows move between the tabs.
+  locked layer leaves the selection. The left and right arrows move between the tabs. A hidden layer no longer gives snapping
+  points either; a locked one does.
+- **The Toolpaths tab** shows the order in which the operations of the active sheet are cut, with the time of each, the total
+  (the same as the time next to the toolpath) and the bits, each with its time. Without a toolpath, the **Show toolpath**
+  button calculates it (like the T key); after a change to the drawing, the tab says "Calculating…", and a toolpath that
+  cannot be made gives its reason. A click on an operation's name selects its piece, and **Animate** starts the toolpath
+  animation.
 
-The Toolpaths tab, the sheet tabs under the canvas, the property grid and the command line come in the next slices.
+The sheet tabs under the canvas, the property grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza

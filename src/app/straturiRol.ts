@@ -1,4 +1,4 @@
-import type { Document, Piesa } from '../model/document.ts';
+import type { Document, Operatie, Piesa } from '../model/document.ts';
 
 /**
  * Straturile filei Vectori a Clasicului (ADR 0254, felia 28.2↑-14): piesele foii active, după felul tăieturii lor. Felul
@@ -10,6 +10,11 @@ export const STRATURI = [
   'finisare', 'fara',
 ] as const;
 export type IdStrat = (typeof STRATURI)[number];
+
+/** Felul tăieturii unei operații, ca strat (felia 28.2↑-29: rândurile filei Trasee); un fel necunoscut, „fara”. */
+export function stratOperatie(o: Operatie): IdStrat {
+  return STRATURI[STRATURI.indexOf(o.tip === 'profil' ? o.latura : o.tip)] ?? 'fara';
+}
 
 export function stratPiesei(p: Piesa): IdStrat {
   let cel: number = STRATURI.length - 1;

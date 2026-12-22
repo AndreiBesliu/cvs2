@@ -195,3 +195,67 @@ for (const limba of ['ro', 'en'] as const) {
     expect(ies).toBe(false);
   });
 }
+
+/** Ce scrie arborele despre al treilea rând (dreptunghiul desenat), ca lățimea lui în mm. */
+async function latimeaNoului(page: Page): Promise<number> {
+  const rand = lista(page).getByTestId('lista-vectori').locator('button[data-instanta]').nth(2);
+  await expect(rand).toContainText('dreptunghi');
+  const m = /dreptunghi ([\d,]+) ×/.exec((await rand.textContent()) ?? '');
+  const v = m?.[1];
+  if (v === undefined) throw new Error('rândul n-are lățimea');
+  return Number(v.replace(',', '.'));
+}
+
+// Recenzia lui 28.2↑-30: o formă de pe un strat ascuns nu dă ținte de lipire, una de pe un strat blocat da (se vede).
+for (const fel of ['ascuns', 'blocat'] as const) {
+  test(`desenul nu se lipește de un strat ${fel === 'ascuns' ? 'ascuns' : 'blocat (ba da: se vede)'}`, async ({ page }) => {
+    await cuAranjament(page, 'clasic');
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await douaForme(page);
+    await fila(page, 'Vectori').click();
+    await page.locator(fel === 'ascuns' ? '[data-strat-ochi="interior"]' : '[data-strat-lacat="interior"]').click();
+    await fila(page, 'Proiect').click();
+    await page.locator('[data-unealta="dreptunghi"]').click();
+    const la = await ecran(page, await vedere(page));
+    // Colțul din dreapta tras la 84,6: marginea cercului e la 85 (nimic altceva nu e aproape pe X).
+    const a = la(42.2, 43.7);
+    const b = la(84.6, 72.3);
+    await page.mouse.move(a.x, a.y);
+    await page.mouse.down();
+    await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 });
+    await page.mouse.move(b.x, b.y, { steps: 4 });
+    await page.mouse.up();
+    const w = await latimeaNoului(page);
+    if (fel === 'ascuns') expect(Math.abs(w - 42.8)).toBeGreaterThan(0.2);
+    else expect(w).toBeCloseTo(42.8, 2);
+  });
+}
+
+// Recenzia lui -30: alegerea din arbore a unei forme de pe un strat ascuns sau blocat se golește cu un mesaj, nu în tăcere;
+// ascunderea stratului formei alese (straturile se schimbă) nu spune nimic.
+test('arborele: forma de pe un strat ascuns sau blocat nu se alege, iar zona „mesaj” spune de ce', async ({ page }) => {
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await douaForme(page);
+  const cerc = lista(page).getByTestId('lista-vectori').locator('button[data-instanta]').nth(1);
+  await cerc.click();
+  await expect(page.getByTestId('selectie')).toContainText('cerc');
+  await fila(page, 'Vectori').click();
+  await page.locator('[data-strat-ochi="interior"]').click();
+  await expect(page.getByTestId('selectie')).not.toContainText('cerc');
+  await expect(page.locator('[data-testid="mesaj-unealta"][data-fel="refuz"]')).toHaveCount(0);
+  await fila(page, 'Proiect').click();
+  await cerc.click();
+  await expect(page.getByTestId('mesaj-text')).toHaveText('Forma e pe un strat ascuns: arată stratul ca s-o alegi.');
+  await expect(page.getByTestId('mesaj-unealta')).toHaveAttribute('data-fel', 'refuz');
+  await expect(page.getByTestId('selectie')).not.toContainText('cerc');
+  await fila(page, 'Vectori').click();
+  await page.locator('[data-strat-ochi="interior"]').click();
+  await page.locator('[data-strat-lacat="interior"]').click();
+  await fila(page, 'Proiect').click();
+  await cerc.click();
+  await expect(page.getByTestId('mesaj-text')).toHaveText('Forma e pe un strat blocat: deblochează stratul ca s-o alegi.');
+  await expect(page.getByTestId('selectie')).not.toContainText('cerc');
+});
