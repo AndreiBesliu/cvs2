@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după 3.Bl)
+
+- **`main` = 3.Bl** (`5c84dc12`: pașii de o singură dată ai rapidului, în jobul `verificari`), peste unirea 321;
+  publicarea pe test, după rapidul și completul lui.
+- **La linii:** 28.2↑-15b (aranjamentele: filele peste ferestrele Mașina, Imprimanta și extensie, plus trei mărunțișuri),
+  apoi -5; 10.9↑e-3 (tăierea); atelierul, mărunțișul probei de timp a lui 3.Cg-18.
+- **La owner:** feliile auditului; 3.Bm (împărțirea celor nouă probe unitare de peste un minut; workflow-ul blocat de
+  modul auto); ADR 0415, 0188, 0296.
+
 ## Starea pe 22.12.2026, dimineața (după unirea 321)
 
 - **`main` = unirea 321** (atelierul, 3.Cg-18), peste 320, care pleacă pe test.

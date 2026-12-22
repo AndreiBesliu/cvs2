@@ -3216,6 +3216,17 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 22.12.2026, dimineața (felia 3.Bl, a sesiunii principale): **pașii de o singură dată ai rapidului, într-un job al lor, în
+  `main`** (`5c84dc12`, adus direct, peste unirea 321). După unirea 321, felia 1 a rapidului a fost oprită la limita de 15
+  minute de trei ori din patru (rulările 50949612344, 50956466079 și reluarea ei), cu probele trecute, deci publicarea
+  lui `0715a685` nu pleca. Cauza imediată: runnere lente (suma duratelor probelor ~2 140 s față de ~1 400, uniform, pe
+  aceleași probe vechi). De fond: felia 1 mai făcea și tipurile, regulile de import, build-ul determinist și licențele (~3
+  minute; p90 750 s din 900 pe 40 de rulări). Acum pașii aceia au jobul `verificari`, iar feliile rulează doar probe (pe
+  ramură, felia 1: 566 s). Arborele lui 3.Bl e codul lui `0715a685` (completul 50949610406, verde) plus `rapid.yml`, cu
+  rapidul verde pe el; recenzia 50962418826 (0,27 $): nimic de raportat. **Rămâne o cauză de fond, la owner:** nouă probe
+  unitare trec de un minut, deși regula cere împărțirea lor (cea mai lungă, 295 s, în `intrari-rampa.octeti.oracol.test.ts`;
+  apoi 123, 120, 95, 91, 89, 82, 73, 65 s); împărțirea lor (felia 3.Bm) a fost pornită ca workflow cu 7 agenți și blocată
+  de modul auto, fiindcă owner-ul n-o ceruse.
 - 22.12.2026, dimineața (unirea 321 din cloud): **căderile în lanț fără muncă exponențială, în Easy 3Draw (3.Cg-18,
   ADR 0415; Easy 3Draw 18.90.0), unită în `main`** (linia atelierului, `cbd099f4`; peste unirea 320, completul unirii
   50949610406, verde). Recenzia lui 3.Cg-17 găsise costul exponențial al căderilor în lanț (un domino de 9 niveluri: 44
