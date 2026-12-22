@@ -466,7 +466,8 @@ ales în 28.2↑-34, textul pe grupuri în 28.2↑-35, fiecare de ~½ zi.
   panoul, deci nimic nu se mută; pornirea crește doar cu numele fișierului de stil în harta bucăților (+0,014 kB, cu ușa
   și cu Atelierul 124,421 / 125). Pe telefon, Clasicul e Insulele (28.2↑-21), deci și panoul lor.
 - **Proba** (`clasic.grila.spec.ts`): fără selecție și cu o formă aleasă, eticheta și valoarea stau pe același rând, cu linia
-  dintre ele, valorile pe aceeași coloană, rândul strâns (cât câmpul sau textul, plus aerul celulei); titlul unei secțiuni,
+  dintre ele, valorile pe aceeași coloană, rândul strâns (cel mult 4 px de aer pe fiecare parte a etichetei, 2 px a
+  valorii: înălțimea textului depinde de fontul sistemului, deci nu se compară direct, recenzia CI-ului pe Linux); titlul unei secțiuni,
   cât panoul, cu fundal; Insulele, fără linie; grila încape la 1280 și la 1024 px, cu fontul lat, în ambele limbi, iar lista rolului umple
   celula; pe telefon, fără grilă.
 - **Otrăvurile 28.2-31:** 7 / 7 (E06 prinsă după proba întărită: lista care umple celula).

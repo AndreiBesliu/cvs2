@@ -23,11 +23,10 @@ async function randuri(page: Page) {
   return panou(page).locator('.prop-rand').evaluateAll((rs) => rs.map((r) => {
     const dt = r.querySelector('dt')!.getBoundingClientRect(), dd = r.querySelector('dd')!.getBoundingClientRect();
     const rr = r.getBoundingClientRect();
-    const c = r.querySelector('input, select, button')?.getBoundingClientRect().height ?? 0;
-    // Înălțimea textului din etichetă și din valoare (nu a celulei, care se întinde cât rândul).
-    const text = (e: Element) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().height; };
-    const t = Math.max(text(r.querySelector('dt')!), r.querySelector('dd input, dd select') ? 0 : text(r.querySelector('dd')!));
-    return { dt: { x: dt.x, y: dt.y, r: dt.right, h: dt.height }, dd: { x: dd.x, y: dd.y, r: dd.right }, h: rr.height, camp: c, text: t,
+    // Aerul celulelor, sus și jos: rândul e strâns dacă ele sunt strânse (înălțimea textului depinde de font, deci de sistem).
+    const sd = getComputedStyle(r.querySelector('dt')!), sv = getComputedStyle(r.querySelector('dd')!);
+    const aer = { dt: parseFloat(sd.paddingTop) + parseFloat(sd.paddingBottom), dd: parseFloat(sv.paddingTop) + parseFloat(sv.paddingBottom) };
+    return { dt: { x: dt.x, y: dt.y, r: dt.right, h: dt.height }, dd: { x: dd.x, y: dd.y, r: dd.right }, h: rr.height, aer,
       linie: parseFloat(getComputedStyle(r.querySelector('dt')!).borderRightWidth) };
   }));
 }
@@ -55,8 +54,9 @@ test('în Clasic, panoul e o grilă: eticheta și valoarea pe același rând, cu
       expect(r.dt.r).toBeLessThanOrEqual(r.dd.x + 0.5);
       expect(Math.abs(r.dd.x - x0)).toBeLessThanOrEqual(1);
       expect(r.linie).toBeGreaterThanOrEqual(1);
-      // Strâns: cât câmpul din el sau cât eticheta (pe două rânduri, dacă e lungă), plus linia și puțin aer.
-      expect(r.h).toBeLessThanOrEqual(Math.max(r.camp, r.text) + 10);
+      // Strâns: cel mult 4 px de aer pe fiecare parte a etichetei, 2 px a valorii (câmpul își are ținta lui).
+      expect(r.aer.dt).toBeLessThanOrEqual(8);
+      expect(r.aer.dd).toBeLessThanOrEqual(4);
     }
   }
   // Titlul unei secțiuni e o bară de grup: cât panoul, cu fundal.
