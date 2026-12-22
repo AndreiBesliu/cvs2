@@ -13,6 +13,7 @@ import { deschideSimulata } from '../../src/machine/MasinaSimulata.ts';
 import { PALPARE_IMPLICITA, pasPalpare, pornestePalpare, type ParametriPalpare, type StarePalpare } from '../../src/machine/proceduri.ts';
 import { citesteRaspuns, pozitieInMm, unitatiDinSetari } from '../../src/machine/raspunsuri.ts';
 import { SesiuneMasina, type Transport } from '../../src/machine/sesiune.ts';
+import { incarcaProgram } from '../../src/machine/program.ts';
 import { CeasFals, primitiFaraTimpReal } from './ajutor-sender.ts';
 
 const P: ParametriPalpare = { wcs: 'G55', ...PALPARE_IMPLICITA };
@@ -378,4 +379,52 @@ test('sesiunea: o unitate nouă a raportării uită WCO-ul de dinainte (alt fel 
   f.spune('ok');
   await clipa();
   assert.deepEqual(s.stare().flux.wco, [0, 0, -1.7717]);
+});
+
+// ——— Recenziile lui 3.Bo-2 (51045708002, 51045712730), felia 3.Bo-3 ———
+
+test('sesiunea: octeți pierduți cât sesiunea așteaptă bannerul de după Oprește: legătura se închide (pierdut putea fi chiar bannerul)', async () => {
+  const { s, f } = await sesiuneFalsa();
+  s.eveniment({ tip: 'opreste' });
+  await clipa();
+  assert.equal(s.stare().flux.asteaptaBanner, true);
+  f.bucata('Grbl 1.1h [');
+  f.pierde();
+  await clipa();
+  assert.equal(s.stare().conexiune, 'deconectat', 'altfel sesiunea ar aștepta la nesfârșit un banner pierdut, cu Pornește oprit');
+  assert.equal(s.stare().eroare, 'date-pierdute');
+  assert.equal(f.inchideri(), 1);
+});
+
+test('sesiunea: octeți pierduți la o oprire M0 (o repornire a plăcii cu bannerul pierdut): legătura se închide, Continuă nu mai trimite', async () => {
+  const { s, f } = await sesiuneFalsa();
+  const rez = await incarcaProgram(new TextEncoder().encode('G54\nG21 G90\nM0\nG1 X1 F100\nM30\n'), { sursa: 'fisier' });
+  assert.ok(rez.ok, JSON.stringify(rez));
+  s.eveniment({ tip: 'incarca', program: rez.program });
+  s.eveniment({ tip: 'start' });
+  await clipa();
+  f.spune('ok');
+  f.spune('ok');
+  f.spune(IDLE);
+  await clipa();
+  assert.equal(s.stare().flux.faza, 'bariera', f.scrise.join(' | '));
+  f.bucata('Grbl 1.1h [');
+  f.pierde();
+  await clipa();
+  assert.equal(s.stare().conexiune, 'deconectat', 'placa repornită a pierdut poziția: restul programului nu mai are voie să plece');
+  assert.equal(s.stare().eroare, 'date-pierdute');
+});
+
+test('sesiunea: un $13=1 scris imediat după conectare, cu unitatea încă neștiută, uită WCO-ul primit în mm', async () => {
+  const { s, f } = await sesiuneFalsa();
+  f.spune('<Idle|MPos:0.000,0.000,0.000|FS:0,0|WCO:0.000,0.000,-45.000>');
+  await clipa();
+  assert.equal(s.stare().unitatiRaport, null);
+  assert.deepEqual(s.stare().flux.wco, [0, 0, -45]);
+  s.eveniment({ tip: 'manual', id: 'c1', text: '$13=1' });
+  await clipa();
+  f.spune('ok');
+  await clipa();
+  assert.equal(s.stare().unitatiRaport, 'inch');
+  assert.equal(s.stare().flux.wco, null, 'scrisă, unitatea e alta decât cea în care venise WCO-ul');
 });

@@ -90,3 +90,19 @@ Probele, scrise întâi și văzute căzând: cititorul (`$Report/Inches=Off`, `
 sesiune (`Off` și `On`), consola, octeții pierduți fără nimic în drum și cu un jog în drum, eroarea trecătoare care anunță
 pierderea, WCO-ul după `$13` în emulator și în sesiune. Otrăvurile U26–U33 (U28, aruncarea cozii liniei rupte, a scăpat: codul
 nu schimba nimic și a fost scos).
+
+## A doua completare după recenzie (22.12.2026, felia 3.Bo-3)
+
+Recenziile lui 3.Bo-2 (51045708002, Opus 5.5; 51045712730, Opus 5.6) au găsit că octeții pierduți lăsau legătura deschisă în
+două stări care chiar așteptau ceva:
+
+- **la o oprire M0 / M6.** Faza `bariera` nu era socotită lucrare, deci o repornire a plăcii cu bannerul rupt de eroarea de
+  linie trecea neobservată. Pe un GRBL fără homing, rapoartele `Idle` de după lăsau Continuă să trimită restul programului, cu
+  poziția mașinii pierdută (MPos de la 0, deci Z0 în alt loc). Acum se închide cât lucrarea are un punct de reluare
+  (`cuPunctDeReluare`, care cuprinde și oprirea);
+- **cât se așteaptă bannerul de după Oprește.** Pierdut chiar bannerul, sesiunea îl aștepta la nesfârșit: Pornește era oprit,
+  consola stătea în coadă, iar jurnalul spunea „nimic nu aștepta răspuns”. Acum se închide și atunci.
+
+Fraza din completarea de mai sus („fără nimic în drum, s-a pierdut cel mult un raport”) e acum adevărată. Probele: trei în
+`sender.inch.test.ts` (octeții pierduți la oprire și după Oprește, văzute căzând pe codul de dinainte; un `$13=1` scris imediat
+după conectare, cu unitatea neștiută, care uită WCO-ul). Otrăvurile U34–U36; U13, U14 și U30, rămase VOID, reancorate.

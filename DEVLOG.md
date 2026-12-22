@@ -23692,3 +23692,19 @@ scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principal
 - ADR 0151 (a treia completare), lista `3.Bn.py` (31).
 
 **Completed:** 22.12, 14:00; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-3: octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bo-2 (Opus 5.5, 51045708002; Opus 5.6, 51045712730); în sesiunea principală, pe
+`wip/3.Bo-inch-serial`, peste 3.Bn-3.
+**Started:** 22.12, 14:00.
+
+- **Legătura se închide** și cât lucrarea are un punct de reluare (`cuPunctDeReluare`, deci și la o oprire M0 / M6: bannerul
+  unei reporniri pierdut lăsa Continuă să trimită restul programului după o placă fără poziție), și cât se așteaptă bannerul de
+  după Oprește (pierdut chiar el, sesiunea îl aștepta la nesfârșit).
+- **Probele întâi:** trei în `sender.inch.test.ts`; două văzute căzând pe codul de dinainte, a treia păzește ramura `scrisa`.
+- **Completul vechi (51045702572)** a căzut la `extensii.masina.spec.ts:164`: proba pornea imediat după Oprește, iar din 3.Bn
+  pornirea așteaptă bannerul; proba așteaptă acum butonul Pornește (în 3.Bn-3).
+- ADR 0152 (a doua completare), lista `3.Bo.py` (34; U13, U14, U30 reancorate, U34–U36 noi).
+
+**Completed:** 22.12, 14:20; porțile în CI.

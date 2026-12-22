@@ -12,7 +12,7 @@
  * controlerului, după un program și după o comandă G-code a omului, pe un Idle proaspăt; după palpare pune la loc starea modală
  * (`G91 G21 G38.2` → ce era), tot pe un Idle (după o alarmă, abia după `$X`).
  */
-import { fluxNou, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
+import { cuPunctDeReluare, fluxNou, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
 import { linieCurata } from './program.ts';
 import {
   comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
@@ -304,13 +304,17 @@ export class SesiuneMasina {
    * Octeți pierduți pe linie (o eroare trecătoare a portului, ADR 0152; recenzia 51038651965): bucata de linie începută se aruncă
    * (lipită de cea de după, ar face o linie falsă, de pildă un `PRB` cu altă cotă). Coada liniei rupte, singură, nu se citește ca
    * o linie: fiecare linie a controlerului începe cu semnul ei (`<`, `[`, `$`, `ok`, `error:`, `ALARM:`, `Grbl`). Cu ceva care
-   * așteaptă răspuns (o comandă în drum, o lucrare, o procedură), s-ar fi putut pierde un `ok`, o eroare sau atingerea: legătura se
-   * închide, ca o legătură pierdută, iar portul se închide. Altfel s-a pierdut cel mult un raport, iar citirea merge mai departe.
+   * așteaptă răspuns (o comandă în drum, o lucrare pornită, și la o oprire M0 / M6, o procedură, bannerul de după Oprește), s-ar fi
+   * putut pierde un `ok`, o eroare, atingerea sau un banner: legătura se închide, ca o legătură pierdută, iar portul se închide.
+   * Altfel s-a pierdut cel mult un raport, iar citirea merge mai departe.
    */
   private datePierdute(t: Transport): void {
     this.rest = '';
     const f = this.s.flux;
-    if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza) || inCurs(this.s.procedura)) {
+    // Se închide cât ceva aștepta un răspuns sau o lucrare are un punct de reluare (și la o oprire M0 / M6: bannerul unei
+    // reporniri pierdute lăsa Continuă să trimită restul programului după o placă care și-a pierdut poziția), cât ține o
+    // procedură și cât se așteaptă bannerul de după Oprește (pierdut chiar el, sesiunea ar aștepta la nesfârșit).
+    if (f.inZbor.length > 0 || cuPunctDeReluare(f.faza) || f.asteaptaBanner || inCurs(this.s.procedura)) {
       this.inchis('date-pierdute');
       void t.inchide().catch(() => undefined);
       return;

@@ -4321,6 +4321,10 @@
       "ro": "Comenzile feliilor, pure",
       "en": "The slice commands, pure"
     },
+    "76c4dc5fb16aad08": {
+      "ro": "Octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura",
+      "en": "Lost bytes at an M0 / M6 stop and after Stop close the connection"
+    },
     "76f1efa4e16054e8": {
       "ro": "Clasicul: acțiunile editării în registru",
       "en": "Classic: the editor actions in the registry"
@@ -6252,6 +6256,10 @@
     "ac13c68a01bbcb5e": {
       "ro": "Căderile în lanț, o judecată pe rundă",
       "en": "Chained falls, one judgement per round"
+    },
+    "ac3167d65b953467": {
+      "ro": "**Octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura** (mișcă mașina; ADR 0152, a doua completare; recenziile lui 3.Bo-2, Opus 5.5 51045708002 și Opus 5.6 51045712730, în sesiunea principală, pe `wip/3.Bo-inch-serial`, cu 3.Bn-3 adusă): la o oprire, bannerul unei reporniri pierdut lăsa Continuă să trimită restul programului după o placă fără poziție; după Oprește, bannerul pierdut bloca sesiunea. Acum legătura se închide cât lucrarea are un punct de reluare și cât se așteaptă bannerul. Probele întâi (`sender.inch.test.ts`, trei), lista `3.Bo.py` (34; U13, U14, U30 reancorate). Tot aici, proba senderului prin extensie (`extensii.masina.spec.ts`) așteaptă Pornește după Oprește, cum cere 3.Bn. Proba pe mașină, întâi în aer, e a owner-ului",
+      "en": "**Lost bytes at an M0 / M6 stop and after Stop close the connection** (moves the machine; ADR 0152, second completion; the reviews of 3.Bo-2, Opus 5.5 51045708002 and Opus 5.6 51045712730, in the main session, on `wip/3.Bo-inch-serial`, with 3.Bn-3 brought in): at a stop, the banner of a reboot that got lost let Continue send the rest of the program after a board that had lost its position; after Stop, a lost banner blocked the session. Now the connection closes while the job has a resume point and while the banner is awaited. Tests first (`sender.inch.test.ts`, three), list `3.Bo.py` (34; U13, U14, U30 re-anchored). Also here, the test of the sender through an extension (`extensii.masina.spec.ts`) waits for Start after Stop, as 3.Bn requires. The test on the machine, in the air first, is the owner's"
     },
     "ac3cd8f197b80b0f": {
       "ro": "Tăierea plăcii Reliefului 2 (placa 19), după [fișa ei](https://github.com/AndreiBesliu/cvs2/blob/main/docs/etape/placa-19.md): MDF 18 de 220 × 155, T1 freza plată Ø6, T2 bila Ø6; cotele „după T1”, apoi „după T2”, cele trei piese decupate (B, relieful; martorii A și C) cântărite la 0,01 g, timpii și `$$`. Materialul, hotărât pe 12.12 („mergem cu recomandarile tale”): MDF, cu martorul C (densitatea stratului din C − A)",

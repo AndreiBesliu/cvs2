@@ -53,10 +53,10 @@ o('U11', RS, "    const m = /^\\$(?:13|report\\/inches)=(.*)$/i.exec(d.trim());"
 o('U12', SE, "        this.manualeUnitati.set(e.id, unitatiDinSetari([linieCurata(e.text)]));",
   "        void e;", 'proceduri',
   'un $13=1 trimis de om nu schimbă unitatea: panoul arată inch drept mm')
-o('U13', SE, "      if (a.rezultat === 'ok') this.s = { ...this.s, unitatiRaport: scrisa };",
-  "      this.s = { ...this.s, unitatiRaport: scrisa };", 'proceduri',
+o('U13', SE, "      if (a.rezultat === 'ok') this.puneUnitati(scrisa, true);",
+  "      this.puneUnitati(scrisa, true);", 'proceduri',
   'un $13=… refuzat de controler schimbă totuși unitatea')
-o('U14', SE, "    if (u !== null) this.s = { ...this.s, unitatiRaport: u };", "    void u;", 'proceduri',
+o('U14', SE, "    if (u !== null) this.puneUnitati(u);", "    void u;", 'proceduri',
   'un $$ citit de om nu spune unitatea')
 o('U15', SE, "        this.s = { ...this.s, wcsActiv: null, repornire: false, unitatiRaport: null };",
   "        this.s = { ...this.s, wcsActiv: null, repornire: false };", 'proceduri',
@@ -96,7 +96,7 @@ o('U27', SR, "            pierdut?.();\n", "", 'serial',
 # U28 (aruncarea cozii liniei rupte) a scăpat: coada singură nu face o linie validă, deci codul nu schimba nimic și a fost scos.
 o('U29', SE, "  private datePierdute(t: Transport): void {\n    this.rest = '';", "  private datePierdute(t: Transport): void {", 'proceduri',
   'bucata de linie începută rămâne și se lipește de cea de după: un raport cu Z −2,010 în loc de −25,010')
-o('U30', SE, "    if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza) || inCurs(this.s.procedura)) {\n      this.inchis('date-pierdute');",
+o('U30', SE, "    if (f.inZbor.length > 0 || cuPunctDeReluare(f.faza) || f.asteaptaBanner || inCurs(this.s.procedura)) {\n      this.inchis('date-pierdute');",
   "    if (false) {\n      this.inchis('date-pierdute');", 'proceduri',
   'cu un jog (sau o atingere) în drum, octeții pierduți nu închid legătura: un ok sau PRB pierdut trece neobservat')
 o('U31', EM, "    if (n === 13) this.contorWco = 0;\n", "", 'proceduri',
@@ -106,6 +106,15 @@ o('U32', SE, "    this.s = { ...this.s, unitatiRaport: u, ...(uita ? { flux: { .
   'sesiunea ține WCO-ul în mm după $13=1: poziția de lucru afișată e greșită câteva secunde')
 o('U33', SE, "    const uita = scrisa || veche !== null;", "    const uita = true;", 'proceduri',
   'unitatea aflată prima dată (un $$) uită WCO-ul, deși era deja în unitatea ei: poziția dispare fără motiv')
+
+# După recenziile lui 3.Bo-2 (51045708002, Opus 5.5; 51045712730, Opus 5.6), felia 3.Bo-3; U13, U14 și U30 reancorate pe codul
+# nou (rămăseseră VOID).
+o('U34', SE, " || f.asteaptaBanner || inCurs(this.s.procedura)) {", " || inCurs(this.s.procedura)) {", 'proceduri',
+  'bannerul de după Oprește, pierdut, lasă sesiunea să-l aștepte la nesfârșit, cu Pornește oprit și consola în coadă')
+o('U35', SE, "    if (f.inZbor.length > 0 || cuPunctDeReluare(f.faza)", "    if (f.inZbor.length > 0 || IN_LUCRARE.has(f.faza)", 'proceduri',
+  'la o oprire M0 / M6, bannerul unei reporniri pierdut: Continuă trimite restul programului după o placă fără poziție')
+o('U36', SE, "    const uita = scrisa || veche !== null;", "    const uita = veche !== null;", 'proceduri',
+  'un $13=1 scris imediat după conectare (unitatea neștiută) ține WCO-ul în mm: poziția de lucru greșită')
 
 SETURI = {
   'proceduri': ['test/unit/sender.inch.test.ts', 'test/unit/sender.proceduri.test.ts'],
