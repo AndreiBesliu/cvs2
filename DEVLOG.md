@@ -23492,6 +23492,36 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-8: otrăvurile fără țintă din celelalte 18 liste ale exportului (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajele sesiunii principale (22.12, 22:29 și 22:45 UTC): „Pentru 28.9↑f-8 (cele 65 de otrăvuri fără țintă din
+18 liste): da […] Pornește după ce f-7 intră în main (îți scriu), din main-ul de atunci. Condiții: nicio otravă scoasă fără
+motivul scris în listă; fiecare mutată pe codul de azi, rulată din clonă și prinsă; o otravă care azi nu mai are echivalent
+(codul ei a dispărut) se scoate cu motivul, nu se inventează alta. Un commit raportat, cu rapidul și completul verzi și cu
+`otravuri-void-noi.py` curat pe listele atinse.” și „28.9↑f-7 e în main (unirea 343, `8442fc2ec`) […] Pornește 28.9↑f-8 din
+main-ul acesta”.
+**Started:** 22.12, 22:46.
+
+- 65 de otrăvuri fără țintă în `10.4g.py` și `28.8a.py` … `28.8v.py` (18 liste): 62 mutate pe codul de azi, 3 scoase, fiecare
+  cu nota ei în listă.
+  - 28 doar mutate în `FisaOperatie.tsx` (fișa unei operații, de la 28.8↑f-3), cu același text sau cu 12 spații mai puțin.
+  - 34 rescrise pe codul schimbat de feliile de după: trecerile și găurirea pe hârtie (28.8↑h), „Toate foile” (28.8↑q),
+    Z-ul sigur (28.8↑p), capetele și încrucișările (16.B↑b–c), burghiul (17.C↑a), coliziunile (21.A↑c-1), setările
+    aplicației în citirea preferințelor (10.4↑l) și altele.
+  - Scoase: 28.8c F08 și F09 (ieșirea ciocănirii și judecata ei, azi ale lucrării și ale rândului pe hârtie, stricate deja
+    de 28.8h U10 și U05); 28.8f1 E07 (regula butoanelor listei e azi a tuturor densităților, 28.8↑x, stricată exact de 28.8x
+    X01 și X02).
+- Rulate din clonă, toate prinse: 8 unitare sau pe server (10.4g C07, pe emulatorul Firestore) și 54 din browser (cu probele
+  oprite la prima cădere, dintr-o copie locală a uneltei, în `.tmp/`). La prima rulare au scăpat trei:
+  - 28.8a E10 (refuzul exportului nespus): probele listei nu mai ajung la un refuz al calculului, fiindcă un cerc care nu se
+    găurește oprește Exportă dinainte (28.8↑h); `export.greseli.spec.ts`, cu refuzul regiunii păstrate, intră în lista ei.
+  - 28.8f3 E01 și E04: stricau totalul și grosimea din contextul fișei, care azi sunt doar rezerve; mutate pe cele care vin
+    pe fiecare fișă și pe fiecare rând (28.8↑q).
+- `verifica` pe cele 54 de liste ale exportului: nicio otravă fără țintă; `otravuri-void-noi.py`: 0 noi.
+- `main` adus după unirea 343 (`8442fc2ec`).
+
+**Completed:** 22.12, 23:25; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-7: otrăvurile fără țintă din `28.8p.py` și `16.A-a.py` (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 20:47 UTC): „recenzia lui f-6 (51163409380, Opus 5.6) n-a găsit nimic

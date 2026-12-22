@@ -3397,6 +3397,10 @@
       "ro": "**Clasicul: nodul ales în grilă** (ADR 0254 §2, la cuvântul sesiunii principale). Cu unealta Noduri, nodul ales are în grila proprietăților secțiunea „Nodul ales”: X și Y ale nodului și ale mânerelor lui, în coordonatele foii, scrise cu un pas de anulare, și „Scoate nodul”, ca Delete; doar în Clasic (locul pus de panou, umplut de unealtă printr-un portal). **Proba întâi:** `clasic.nod.spec.ts`. Cu ea, mărunțișurile recenziei lui -31 și -36 (51007172552): manualul, comentariul grilei, proba Insulelor. **Otrăvurile:** 28.2-34, 8 / 8.",
       "en": "**Classic: the chosen node in the grid** (ADR 0254 §2, at the principal session's word). With the Nodes tool, the chosen node has the \"Chosen node\" section in the properties grid: X and Y of the node and of its handles, in sheet coordinates, written with one undo step, and \"Remove the node\", like Delete; only in Classic (the place set by the panel, filled by the tool through a portal). With it, the small items of the review of -31 and -36 (51007172552): the manual, the grid comment, the Islands test. **Test first:** `clasic.nod.spec.ts`. **Poisons:** 28.2-34, 8 / 8."
     },
+    "57a81438b3ea54ca": {
+      "ro": "Otrăvurile fără țintă din celelalte 18 liste ale exportului",
+      "en": "Targetless poisons in the other 18 export lists"
+    },
     "57bab25025688892": {
       "ro": "**Placa 17, partea ghilotinei** (fără mașină; ADR 0308, „Implementarea (17.B↑c)”). Pe aceeași foaie (MDF 18, 200 × 150), cu freza plată Ø6 (T1): D, patru dreptunghiuri (trei de 25 × 25, unul de 25 × 15) pe benzi la 6, tăiate pe dinafară prin foaie, trecute prin „Taie cu ghilotina” pe drumul acțiunii; al treilea fișier (`placa-17-3-T1.nc`, 113 linii): opt linii, de la ajustarea lui d4 la contur, câte trei treceri. Probele (`placa17.test.ts`): liniile pe hârtie, în ordine; pe oracolul simulării, fiecare dreptunghi tăiat pe margini prin toată foaia și neatins înăuntru; pasul pe material ≤ 6. Aurul: trei fișiere, octet cu octet (T2 și T3 neschimbate). Fișa: cotele, prinderea (bandă dublu adezivă: fără urechi), timpul (7 min 50 s). Otrăvurile `17.B-c.py`, 9 / 9, plus martorul. Tăierea e a owner-ului.",
       "en": "**Plate 17, the guillotine part** (no machine; ADR 0308, “Implementation (17.B↑c)”). On the same sheet (MDF 18, 200 × 150), with the Ø6 flat bit (T1): D, four rectangles (three of 25 × 25, one of 25 × 15) in strips at 6, cut on the outside through the sheet, run through “Guillotine cut” the way the action does it; the third file (`placa-17-3-T1.nc`, 113 lines): eight lines, from trimming d4 to the outline, three passes each. Tests (`placa17.test.ts`): the lines on paper, in order; on the simulation oracle, each rectangle cut on its edges through the whole sheet and untouched inside; the step on material ≤ 6. Gold: three files, byte for byte (T2 and T3 unchanged). The sheet: the dimensions, holding (double-sided tape: no tabs), the time (7 min 50 s). Poisons `17.B-c.py`, 9 / 9, plus the control. Cutting is the owner's."
@@ -8072,6 +8076,10 @@
     "da63dc0e5c8cc536": {
       "ro": "Tastatura și cititorul de ecran în fereastra exportului",
       "en": "The keyboard and the screen reader in the export window"
+    },
+    "da654f57c5d872e5": {
+      "ro": "**Otrăvurile fără țintă din celelalte 18 liste ale exportului** (după unirea 343). Cele 65 de otrăvuri rămase fără țintă după feliile de mai târziu ale ferestrei: 62 mutate pe codul de azi și prinse din nou (8 unitare sau pe server, 54 din browser), 3 scoase fiindcă le dublează altele. Listele exportului n-au acum nicio otravă fără țintă. Doar probe și documente. Completed",
+      "en": "**Targetless poisons in the other 18 export lists** (after merge 343). The 65 poisons left without a target by the later slices of the window: 62 moved onto today's code and caught again (8 unit or server, 54 in the browser), 3 removed because others already duplicate them. The export lists now have no targetless poison. Tests and docs only. Completed"
     },
     "da7250a9da464353": {
       "ro": "Importul DXF",
