@@ -163,6 +163,16 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, după miezul nopții (după unirile 342–343)
+
+- **În `main`:** 342 (10.9↑f-2, `fc8b8465e`, rapidul 51183768966) și 343 (28.9↑f-7, `8442fc2ec`, rapidul 51186901105),
+  amândouă doar probe, documente și funcții mutate. Recenziile, fără nimic important: 51180493532 (un mărunțiș de text în
+  ADR 0262, la linie) și 51186681283. Pe test e tot `8261f001f`.
+- **28.2↑-43 și -44 nu sunt în `main`:** recenzia lui -43 (51180487419) a găsit marja de 8 px fără toleranță față de
+  rotunjirea lui Chromium. -44 o repară, dar proba ei nouă (`bara.selectie.zona.spec.ts:111`) nu găsește pe Linux
+  niciun loc cu bara sub formă (`verificate` = 0; completul 51188798730). Trimisă înapoi liniei.
+- **28.9↑f-8** pornită pe linia exportului: cele 65 de otrăvuri fără țintă din 18 liste mai vechi, doar probe.
+
 ## Starea pe 22.12.2026, noaptea (după unirile 338–341)
 
 - **În `main`:** 338 (28.9↑f…f-5, `5f74c2cf4`), 339 (28.2↑-35…-42, `3b9a3d5ba`), 340 (10.9↑f, `560b31dd5`). Completele
