@@ -163,6 +163,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după recenzia lui 10.9↑e-5)
+
+- **10.9↑e-5 (tăierea), înapoi ca 10.9↑e-6.** Linia a trimis `0f3c1c3c`: lista albă de forme pentru listele de modul, doar parametrii obligatorii, `export const` necunoscută, `export` scos de pe `FELURI_UNEALTA` (neimportată). Rapidul 50987104891 și completul 50986073544, verzi.
+- **Recenzia 50997325170 (1,02 $):** o singură gaură, importantă și latentă, confirmată prin rularea cititorului: lista scrisă pe loc (`['a','b'].map((k, i, arr) => …)`, `function` cu `arguments`, `as const`) ocolește regula funcției. Restul lotului e curat.
+- **Cerut liniei:** o singură funcție care admite callback-ul (săgeată, cel mult 2 parametri, fără rest), folosită de toate ramurile care leagă parametrii de o listă; variantele în oracol pe listele scrise și `as const`.
+- **Ținta mai mică, nepropusă:** gaura e chiar în forma pe care ținta mai mică o păstra (`.map` pe loc), deci tot o regulă comună trebuie. Owner-ului i s-a spus, cu recomandarea de a merge mai departe.
+
 ## Starea pe 22.12.2026, dimineața (după unirea 326)
 
 - **Unirea 326: 28.2↑-15, -32, -5 și -33 (aranjamentele), în `main`.**
