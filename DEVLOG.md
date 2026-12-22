@@ -23492,6 +23492,25 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-4: reparațiile recenziei lui 28.9↑f-3 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 15:30 UTC): „am primit 28.9↑f-3 (`79d30781a`). Am rulat ambele recenzii
+(Opus 5.5: 51093781969; Opus 5.6: 51093787618), și amândouă au găsit același lucru important. f-2 și f-3 nu intră încă; fă
+28.9↑f-4 peste `79d30781a`, iar eu unesc f-2…f-4 împreună după cele două recenzii ale lui f-4. […]”
+**Started:** 22.12, 15:31.
+
+- Rândul CSV rupt de virgulă care se termină cu o celulă goală se sare (`randRupt`): cu separatorul virgulă, orice rând mai
+  lung decât antetul (separatorul la capăt, doar când îl are și antetul); cu orice separator, o valoare sub o coloană fără nume.
+  Cele trei cazuri ale recenziei (cu nota, cu plonjarea lăsată goală, cu separatorul la capătul antetului), toate sărite.
+- Mesajul importului spune și coloana fără nume și separatorul de la capătul antetului; manualul, la zi.
+- „Frezele mele”: o viteză care arată a mii, fără nicio citire bună („1.000.000”, turația „150,500”, și pe un set), are motivul
+  cu marginile, nu „Scrie un număr.”.
+- Limita, scrisă în ADR 0291 și în probă: un număr rupt urmat de ultima valoare lipsă are exact celulele unui rând bun.
+- Probele întâi (pe codul lui 28.9↑f-3 cad două unitare și ambele probe din browser ale „Frezelor mele”; cu motivul reparat,
+  cea din browser cade la import); otrăvurile `28.9f-4.py` 8 / 8, iar U05–U07 din `28.9f-3.py`, mutate, prinse din nou.
+
+**Completed:** 22.12, 15:47; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-3: reparațiile recenziei lui 28.9↑f-2 (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 13:36 UTC): „recenziile lui 28.9↑f-2 […]: Opus 5.5 (51060430415), două

@@ -1093,6 +1093,10 @@
       "ro": "Contractele atelierelor, aduse din etapa 4",
       "en": "The workshop contracts, brought forward from stage 4"
     },
+    "1ca90c8dbed1d52a": {
+      "ro": "**Reparațiile recenziei lui 28.9↑f-3** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-4”; recenziile 51093781969 și 51093787618, aduse de sesiunea principală, care unește f-2…f-4 împreună). Un rând CSV rupt de virgulă care se termină cu o celulă goală se sare: cu separatorul virgulă, orice rând mai lung decât antetul (separatorul la capăt, doar când îl are și antetul); cu orice separator, o valoare sub o coloană fără nume; „Frezele mele”, fără nicio citire bună a unei viteze, dă motivul cu marginile. Probele întâi; otrăvurile `28.9f-4.py` 8 / 8, iar ancorele mutate din `28.9f-3.py`, prinse din nou. Fără schemă. Completed",
+      "en": "**Fixes from the review of 28.9↑f-3** (moves the machine; ADR 0291, “Implementation of 28.9↑f-4”; reviews 51093781969 and 51093787618, brought by the principal session, which merges f-2…f-4 together). A CSV row split by a comma that ends with an empty cell is skipped: with the comma separator, any row longer than the header (a trailing separator only when the header has one too); with any separator, a value under a column with no name; in “My bits”, a speed with no valid reading gets the reason with the limits. Tests first; poisons `28.9f-4.py` 8 / 8, and the anchors moved from `28.9f-3.py` caught again. No schema change. Completed"
+    },
     "1cb3733c84ac712a": {
       "ro": "Reparațiile recenziei lui 28.9↑e",
       "en": "The fixes from the 28.9↑e review"
@@ -2644,6 +2648,10 @@
     "46db94bdffd9692e": {
       "ro": "**Previzualizarea vie la scalare și rotire, cu cotele** (fără mașină; ADR 0330, „Implementarea (10.4↑j)”; în sesiunea principală, pe `wip/10.4-cote-j`, după 10.4↑i). Cât se trăgea de un mâner al uneltei Transformare, se vedea doar conturul cutiei. Acum formele alese se desenează cum ar ieși, iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, peste `transforma`), deci o cotă legată de formă își arată măsura de atunci; la eliberare transformarea intră în document, la Escape nu rămâne nimic. Comutatorul stă în Setări › Pânza (secțiune nouă), pornit implicit, ținut în browser. **Proba:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Otrăvurile:** `10.4j.py`, 17 / 17 (9 unitare, 8 în browser). Documentul și serverul, neatinse.",
       "en": "**Live preview while scaling and rotating, with the dimensions** (no machine; ADR 0330, “Implementation (10.4↑j)”; in the main session, on `wip/10.4-cote-j`, after 10.4↑i). While a handle of the Transform tool was dragged, only the outline of the box showed. Now the selected shapes are drawn as they would come out, and the sheet's dimensions are read from the gesture's provisional document (`documentTransformat`, over `transforma`), so a dimension linked to the shape shows its measure at that moment; on release the transformation enters the document, on Escape nothing remains. The switch is in Settings › Canvas (a new section), on by default, kept in the browser. **Proof:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Mutations:** `10.4j.py`, 17 / 17 (9 unit, 8 in the browser). The document and the server, untouched."
+    },
+    "47000bb20df62215": {
+      "ro": "Reparațiile recenziei lui 28.9↑f-3",
+      "en": "Fixes from the review of 28.9↑f-3"
     },
     "470b43073b428a4c": {
       "ro": "Fișa plăcii 2, cu programele de aur (`docs/etape/placa-02.md`, gata pe 16.10: exportul aplicației pe documentul plăcii, poarta cu regiunea, cotele pe hârtie)",
