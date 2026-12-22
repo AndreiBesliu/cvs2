@@ -3214,6 +3214,13 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 22.12.2026, dimineața (unirea 321 din cloud): **căderile în lanț fără muncă exponențială, în Easy 3Draw (3.Cg-18,
+  ADR 0415; Easy 3Draw 18.90.0), unită în `main`** (linia atelierului, `cbd099f4`; peste unirea 320, completul unirii
+  50949610406, verde). Recenzia lui 3.Cg-17 găsise costul exponențial al căderilor în lanț (un domino de 9 niveluri: 44
+  s); acum bucla judecă o dată pe rundă și ține minte aplecările, cu aceleași verdicte (0,7 s), iar cifrele din ADR 0415
+  sunt la zi. Recenzia 50949579659 (0,76 $): nimic de raportat; un mărunțiș, sigur doar pe jumătate (proba de timp
+  unitară, cu rezerva de ~2×, poate cădea pe o mașină încărcată), trimis liniei. Doar pachetul extensiei; pornirea
+  aplicației, neatinsă. **La owner:** feliile auditului; ADR 0415, 0188, 0296.
 - 22.12.2026, noaptea (unirea 320 din cloud): **fila Trasee a Clasicului (28.2↑-29, ADR 0254), cu mărunțișurile lui
   -30, unită în `main`** (linia aranjamentelor, `42c46f359`; peste unirea 319, completul unirii 50940095724, verde). Fila
   Trasee: ordinea tăierii cu timpul fiecărei operații, totalul egal cu cipul timpului, frezele și opririle, un clic pe rând
