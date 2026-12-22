@@ -18,7 +18,7 @@ const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: nul
 function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {
   return {
     conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), ...flux }, jurnal: [], eroare: null, wcsActiv: 'G54',
-    procedura: null, familie: null, cod: null, alarma: null, repornire: false, ...alte,
+    procedura: null, familie: null, cod: null, alarma: null, repornire: false, unitatiRaport: null, ...alte,
   };
 }
 const alarma = (cod: number, fel: CodControler['fel'] = 'alarma'): CodControler => ({ nr: 1, fel, cod, la: { tip: 'controler' } });

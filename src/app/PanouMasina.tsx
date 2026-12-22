@@ -29,7 +29,7 @@ import { refuzContinua, refuzReia, refuzStart } from '../machine/flux.ts';
 import { PALPARE_IMPLICITA, WCS, esteWcs, type AxaJog, type FelMiscare, type Wcs } from '../machine/proceduri.ts';
 import { lucrareInceputa } from '../machine/indicator.ts';
 import { incarcaProgram, montajDeclarat, sculaLaOprire, type RezultatIncarcare } from '../machine/program.ts';
-import { pozitieDeLucru } from '../machine/raspunsuri.ts';
+import { pozitieDeLucru, pozitieInMm } from '../machine/raspunsuri.ts';
 import { deschideSerial, serialDisponibil } from '../machine/serial.ts';
 import { inCurs, SesiuneMasina, type Ceas, type LinieJurnal, type Procedura, type StareSesiune, type Transport } from '../machine/sesiune.ts';
 import { useLimba } from '../ui/useLimba.ts';
@@ -186,7 +186,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const conectat = st.conexiune === 'conectat';
   const r = f.raport;
   const lucru = r ? pozitieDeLucru(r, f.wco) : null;
-  const poz = lucru ?? r?.pozitie ?? null;
+  // În mm și când controlerul raportează în inch ($13=1), cât unitatea e știută (felia 3.Bo); altfel, cum vine.
+  const poz = pozitieInMm(lucru ?? r?.pozitie ?? null, st.unitatiRaport);
   const n = f.program?.numar ?? 0;
 
   const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string): Promise<void> => {

@@ -9,6 +9,7 @@
  */
 import type { Faza, StareBariera } from './flux.ts';
 import { LUNGIME_MAXIMA_LINIE } from './program.ts';
+import { inMm, unitatiDinSetari, type UnitatiRaport } from './raspunsuri.ts';
 
 export const WCS = ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'] as const;
 export type Wcs = (typeof WCS)[number];
@@ -97,16 +98,22 @@ export type ParametriPalpare = {
 };
 export const PALPARE_IMPLICITA = { grosime: 20, distanta: 30, avans: 100, avansFin: 25, retragere: 2, ridicare: 5, avansRetragere: 500 } as const;
 
-export type PasPalpare = 'modal' | 'offset' | 'cauta' | 'retrage' | 'fin' | 'seteaza' | 'ridica' | 'gata' | 'esuat';
-export type MotivPalpare = 'parametri' | 'deja-atinge' | 'fara-contact' | 'eroare' | 'intrerupt' | 'citire';
+export type PasPalpare = 'modal' | 'unitati' | 'unitati-fluidnc' | 'offset' | 'cauta' | 'retrage' | 'fin' | 'seteaza' | 'ridica' | 'gata' | 'esuat';
+/** `unitati`: unitatea raportării nu s-a putut afla (felia 3.Bo): fără ea, atingerea n-are sens în mm, deci nu se scrie nimic. */
+export type MotivPalpare = 'parametri' | 'deja-atinge' | 'fara-contact' | 'eroare' | 'intrerupt' | 'citire' | 'unitati';
 export type StarePalpare = {
   readonly pas: PasPalpare;
   readonly p: ParametriPalpare;
   /** Starea modală de dinainte (din `$G`): palparea o schimbă (`G91 G21 G38.2`), sesiunea o pune la loc după. */
   readonly modal: Modal | null;
-  /** `G92` + `TLO` pe Z (din `$#`): intră în decalajul scris, ca Z0 să fie exact pe material. */
+  /**
+   * Unitatea în care controlerul raportează atingerea și decalajele (`$13`, sau `$Report/Inches` la FluidNC; felia 3.Bo, ADR
+   * 0152): ele se convertesc în mm înainte de `G10 L2`, care pleacă cu G21 activ.
+   */
+  readonly unitati: UnitatiRaport | null;
+  /** `G92` + `TLO` pe Z (din `$#`, în mm): intră în decalajul scris, ca Z0 să fie exact pe material. */
   readonly decalajZ: number | null;
-  /** Z-ul mașinii la atingere (cea fină, la sfârșit) și decalajul Z scris în WCS. */
+  /** Z-ul mașinii la atingere (cea fină, la sfârșit) și decalajul Z scris în WCS, în mm. */
   readonly zAtingere: number | null;
   readonly zScris: number | null;
   readonly motiv: MotivPalpare | null;
@@ -154,7 +161,7 @@ const bun = (v: number, max: number): boolean => Number.isFinite(v) && v > 0 && 
 
 /** Prima comandă a palpării (citirea stării modale), sau eșecul pe parametri. */
 export function pornestePalpare(p: ParametriPalpare): Pas {
-  const s: StarePalpare = { pas: 'modal', p, modal: null, decalajZ: null, zAtingere: null, zScris: null, motiv: null, cod: null };
+  const s: StarePalpare = { pas: 'modal', p, modal: null, unitati: null, decalajZ: null, zAtingere: null, zScris: null, motiv: null, cod: null };
   if (!bun(p.grosime, 100) || !bun(p.distanta, 300) || !bun(p.avans, 2000) || !bun(p.avansFin, 2000) || !bun(p.retragere, 50)
     || !bun(p.ridicare, 200) || !bun(p.avansRetragere, 10000)) {
     return { stare: { ...s, pas: 'esuat', motiv: 'parametri' }, comanda: null };
@@ -163,38 +170,56 @@ export function pornestePalpare(p: ParametriPalpare): Pas {
 }
 
 /**
- * Pasul următor al palpării, pe răspunsul comenzii de acum (sau pe o alarmă): `$G`, `$#`, căutarea (`G91 G21 G38.2`), retragerea
- * (jog), atingerea fină, decalajul (`G10 L2`, din punctul atins: depășirea frânării nu intră), ridicarea (jog), gata.
+ * Pasul următor al palpării, pe răspunsul comenzii de acum (sau pe o alarmă): `$G`, unitatea raportării (`$$`, apoi
+ * `$Report/Inches` dacă `$13` lipsește), `$#`, căutarea (`G91 G21 G38.2`), retragerea (jog), atingerea fină, decalajul (`G10 L2`,
+ * din punctul atins: depășirea frânării nu intră; în mm, cu atingerea și decalajele convertite), ridicarea (jog), gata.
  */
 export function pasPalpare(s: StarePalpare, e: RaspunsProcedura): Pas {
   if (s.pas === 'gata' || s.pas === 'esuat') return { stare: s, comanda: null };
   const esuat = (motiv: MotivPalpare, cod: number | null = null): Pas => ({ stare: { ...s, pas: 'esuat', motiv, cod }, comanda: null });
   if (e.tip === 'alarma') return esuat(e.cod === 4 ? 'deja-atinge' : e.cod === 5 ? 'fara-contact' : 'intrerupt', e.cod);
   if (e.rezultat === 'pierdut') return esuat('intrerupt');
-  if (typeof e.rezultat === 'number') return esuat('eroare', e.rezultat);
+  // Un `$Report/Inches` refuzat (GRBL 1.1 nu-l știe: error:3) lasă unitatea neștiută: nimic nu se scrie.
+  if (typeof e.rezultat === 'number') return s.pas === 'unitati-fluidnc' ? esuat('unitati', e.rezultat) : esuat('eroare', e.rezultat);
   const p = s.p;
   const jog = (dz: number): string => `$J=G91 G21 Z${f3(dz)} F${Math.round(p.avansRetragere)}`;
   switch (s.pas) {
     case 'modal': {
       const modal = modalDinGc(e.date);
       if (!modal) return esuat('citire');
-      return { stare: { ...s, pas: 'offset', modal }, comanda: '$#' };
+      return { stare: { ...s, pas: 'unitati', modal }, comanda: '$$' };
+    }
+    case 'unitati': {
+      const unitati = unitatiDinSetari(e.date);
+      // FluidNC nu-și listează neapărat `$13` în `$$`: setarea lui se citește pe nume.
+      if (unitati === null) return { stare: { ...s, pas: 'unitati-fluidnc' }, comanda: '$Report/Inches' };
+      return { stare: { ...s, pas: 'offset', unitati }, comanda: '$#' };
+    }
+    case 'unitati-fluidnc': {
+      const unitati = unitatiDinSetari(e.date);
+      if (unitati === null) return esuat('unitati');
+      return { stare: { ...s, pas: 'offset', unitati }, comanda: '$#' };
     }
     case 'offset': {
       const decalajZ = decalajZDinParametri(e.date);
       if (decalajZ === null) return esuat('citire');
-      return { stare: { ...s, pas: 'cauta', decalajZ }, comanda: `G91 G21 G38.2 Z-${f3(p.distanta)} F${Math.round(p.avans)}` };
+      return {
+        stare: { ...s, pas: 'cauta', decalajZ: inMm(decalajZ, s.unitati) },
+        comanda: `G91 G21 G38.2 Z-${f3(p.distanta)} F${Math.round(p.avans)}`,
+      };
     }
     case 'cauta': {
       const z = zDinPrb(e.date);
       if (z === null) return esuat('fara-contact');
-      return { stare: { ...s, pas: 'retrage', zAtingere: z }, comanda: jog(p.retragere) };
+      return { stare: { ...s, pas: 'retrage', zAtingere: inMm(z, s.unitati) }, comanda: jog(p.retragere) };
     }
     case 'retrage':
       return { stare: { ...s, pas: 'fin' }, comanda: `G91 G21 G38.2 Z-${f3(p.retragere + 1)} F${Math.round(p.avansFin)}` };
     case 'fin': {
-      const z = zDinPrb(e.date);
-      if (z === null) return esuat('fara-contact');
+      const zr = zDinPrb(e.date);
+      if (zr === null) return esuat('fara-contact');
+      // Atingerea și decalajul, în mm; `G10 L2` pleacă după `G91 G21 G38.2`, deci cu G21 activ: în mm.
+      const z = inMm(zr, s.unitati);
       const zScris = z - p.grosime - (s.decalajZ ?? 0);
       return { stare: { ...s, pas: 'seteaza', zAtingere: z, zScris }, comanda: `G10 L2 P${indiceWcs(p.wcs)} Z${f3(zScris)}` };
     }

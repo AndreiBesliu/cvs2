@@ -3252,7 +3252,10 @@ hides the explanation until the next code; the error list and the log also show 
   attach the clip and press **Probe Z**. The bit lowers until it touches the plate (at most the **Search distance**, at the
   **Search feed**), backs off 2 mm, touches again slowly, writes Z0 (the touch minus the **Plate thickness**) and lifts 5 mm.
   After probing, the machine is back in its previous mode (usually G90, in mm). With no touch, the machine goes into alarm
-  (ALARM:5); if the bit was already touching the plate, ALARM:4: unlock ($X) and try again.
+  (ALARM:5); if the bit was already touching the plate, ALARM:4: unlock ($X) and try again. Before it lowers, probing reads
+  which units the controller reports in (`$13`, or `$Report/Inches` on FluidNC), so Z0 comes out the same when reports are
+  in inches; if it cannot tell, it writes nothing. The position on screen is shown in mm too, once the units are known (after
+  a probe, a `$$` read or a `$13=` you send).
 - What cannot be done now is disabled, with the reason next to it (“Not now: the machine is in alarm…”): in alarm, while a
   job or a procedure runs. Stopped at a tool change, jog, probing and Zero Z work, Zero XY does not.
 

@@ -6045,6 +6045,10 @@
       "ro": "Căderea trage după ea piesele care se țin de piesa care cade",
       "en": "A fall pulls down the pieces that hold on to the falling piece"
     },
+    "a7ffdc26f934662f": {
+      "ro": "Palparea cu raportarea în inch și portul serial",
+      "en": "Probing with inch reporting, and the serial port"
+    },
     "a81771a5db28cbb8": {
       "ro": "Emulatorul GRBL 1.1h ca fixtură",
       "en": "The GRBL 1.1h emulator as a fixture"
@@ -8265,6 +8269,10 @@
       "ro": "Balamaua atelierului Easy 3Draw",
       "en": "The hinge of the Easy 3Draw workshop"
     },
+    "e6b0e5bc9ffbe046": {
+      "ro": "**Palparea cu raportarea în inch și portul serial** (mișcă mașina; ADR 0152; felia 3 din auditul din 21.12, în sesiunea principală, pe `wip/3.Bo-inch-serial`, peste 3.Bn, la „Pornește 1, 2 și 3” al owner-ului): palparea citește `$13` (sau `$Report/Inches`) înainte să coboare și scrie Z0 în mm, altfel nu scrie nimic; sesiunea ține unitatea fără nicio comandă în plus (din `$$`, din `$13=` confirmat, din palpare), iar panoul arată poziția în mm; emulatorul raportează în inch cu `$13=1`; o eroare trecătoare de linie nu mai închide sesiunea, o eroare fatală închide portul (deci „Conectează” merge din nou), iar capătul fluxului oprește bucla. **Treceri:** (1) o citire tăcută la conectare ținea drumul ocupat, iar Pornește și citirile omului se refuzau: scoasă, unitatea se află fără comenzi în plus (abaterea de la audit, scrisă în ADR). Probele întâi (`sender.inch.test.ts`, 10; `sender.serial.test.ts`, 6), probele palpării cu pasul `$$`; lista de otrăvuri `3.Bo.py` (24). Proba pe mașină, întâi în aer, e a owner-ului",
+      "en": "**Probing with inch reporting, and the serial port** (moves the machine; ADR 0152; slice 3 of the 21.12 audit, in the main session, on `wip/3.Bo-inch-serial`, on top of 3.Bn, at the owner's “Start 1, 2 and 3”): probing reads `$13` (or `$Report/Inches`) before it lowers and writes Z0 in mm, otherwise it writes nothing; the session keeps the units with no extra command (from `$$`, from a confirmed `$13=`, from probing), and the panel shows the position in mm; the emulator reports in inches with `$13=1`; a transient line error no longer closes the session, a fatal error closes the port (so “Connect” works again), and the end of the stream stops the loop. **Passes:** (1) a silent read on connect kept the line busy, so Start and the user's reads were refused: removed, the units are learned with no extra command (the departure from the audit, written in the ADR). Tests first (`sender.inch.test.ts`, 10; `sender.serial.test.ts`, 6), the probing tests with the `$$` step; poison list `3.Bo.py` (24). The test on the machine, first in the air, is the owner's"
+    },
     "e6ca439f6f767a07": {
       "ro": "Easy 3Draw 18.31.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Cărămizi → **Cadru / fereastră**. Printează fereastra 1×4×3 dreaptă și ușa 1×4×5 cu colțurile teșite, în picioare. Spune dacă buiandrugul (puntea de 28,6 mm) iese drept sau lăsat, dacă stâlpii de 1,6 mm țin și dacă pragul se prinde pe știfturi ca o placă",
       "en": "Easy 3Draw 18.31.0 (from the Library, on the `biblioteca` channel or on the main test address, once published): Bricks tab → **Frame / window**. Print the square 1×4×3 window and the 1×4×5 door with chamfered corners, upright. Say whether the lintel (the 28.6 mm bridge) comes out straight or sagging, whether the 1.6 mm posts hold and whether the sill grips the studs like a plate"
@@ -8428,6 +8436,10 @@
     "eab416729254c28d": {
       "ro": "**Planșele: plăcuțele, nucleul** (fără mașină; ADR 0210 §4, §7, răspunsul 4 al owner-ului, „Da, toate”; „Da, 11.4↑”, apoi „Da, așa” la unirea întâi a incrustațiilor și la agentul oracolului). Documentul **v23**: fiecare plăcuță ține textul ei, literele ei și ce taie din ele fiecare operație (`Instanta.texte`); pânza, CAM-ul și exportul le citesc fără font; ușa le judecă pe documentul brut (și sub cheile `constructor` / `__proto__`), cu judecata adusă doar pentru un document cu plăcuțe. Un câmp se scrie în text între acolade (`Masa {nr}`); panoul arată **Pe această plăcuță**, iar o valoare face literele din fontul textului. Editarea textului șablonului le reface pe toate; rolul de tăiere și scalarea le țin; **Desprinde** (și pe una singură), gruparea și degruparea o coc într-o piesă a ei; restul schimbărilor care le-ar strica se refuză, cu motiv. Lista numește plăcuța după textul ei. Oracolul documentului v23, scris separat de un agent (~0,76 M tokeni): 26 / 26. Pornirea 106,0 kB (cu ușa 109,9 / 110), totalul 563,0 / 600. Otrăvurile: 40 / 40 pe codul final (31 unitare, 9 prin e2e; la prima rulare P07 echivalentă, cu codul ei scos, și U02 scăpată, cu o probă nouă). Pe canalul `plansele` al instanței de test.",
       "en": "**Sheets: the plates, the core** (no machine; ADR 0210 §4, §7, the owner’s answer 4, “Yes, all”; “Yes, 11.4↑”, then “Yes, like that” to merging the inlays first and to the oracle agent). Document **v23**: each plate keeps its text, its letters and what each operation cuts from them (`Instanta.texte`); the canvas, the CAM and the export read them without a font; the door judges them on the raw document (also under the keys `constructor` / `__proto__`), with the judgment loaded only for a document with plates. A field is written in the text between braces (`Masa {nr}`); the panel shows **On this plate**, and a value makes the letters from the font of the text. Editing the text of the template redoes all of them; the cutting role and the scale keep them; **Detach** (even on a single one), grouping and ungrouping bake it into a part of its own; the other changes that would break them are refused, with the reason. The list names the plate after its text. The v23 document oracle, written separately by an agent (~0.76 M tokens): 26 / 26. Startup 106.0 kB (with the door 109.9 / 110), total 563.0 / 600. Mutations: 40 / 40 on the final code (31 unit, 9 through e2e; on the first run P07 equivalent, with its code removed, and U02 escaped, with a new test). On the `plansele` channel of the test instance."
+    },
+    "ead0e3b0c7c2c2c3": {
+      "ro": "Palparea cu raportarea în inch și portul serial după o eroare de linie",
+      "en": "Probing with inch reporting, and the serial port after a line error"
     },
     "eae21f7a71d700db": {
       "ro": "Copierea în rețea și pe cerc",
