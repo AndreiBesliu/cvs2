@@ -4925,6 +4925,10 @@
       "ro": "**Pragul de zoom al cotelor, hotărât de owner din `/admin`** (fără mașină; ADR 0330, „Implementarea (10.4↑l)”; în sesiunea principală, pe `wip/10.4-cote-l`, după 10.4↑k, la „imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului” al owner-ului). Pragul sub care cotele se micșorează odată cu desenul era o constantă (6 %). Acum, în fila Setări a adminului, secțiunea „Aplicația” are „Pragul de zoom al cotelor (%)” (1–100, implicit 6), cu istoricul lui; îl scrie doar owner-ul, prin callable-ul `preferinte` (acțiunea `aplicatie`, pe versiunea văzută, cu audit), în `setari/aplicatie`. Editorul îl primește cu citirea setărilor din cont și îl ține în browser, deci rămâne și fără rețea; nimic nou la pornire. La publicare, serverul pleacă înaintea site-ului. Otrăvurile 48 / 48 (una unitară, prinsă după întărirea probei).",
       "en": "**The dimensions' zoom threshold, set by the owner from `/admin`** (no machine; ADR 0330, “Implementarea (10.4↑l)”; in the main session, on `wip/10.4-cote-l`, after 10.4↑k, at the owner's “imi lasi in admin, posibilitatea sa setez eu valoarea zoom-ului”). The threshold below which dimensions shrink with the drawing was a constant (6 %). Now, in the admin's Settings tab, the “Application” section has “Dimensions' zoom threshold (%)” (1–100, default 6), with its history; only the owner writes it, through the `preferinte` callable (the `aplicatie` action, on the version seen, with an audit row), into `setari/aplicatie`. The editor receives it with the reading of the account settings and keeps it in the browser, so it also stays without a network; nothing new at startup. On publishing, the server goes before the site. Mutations 48 / 48 (one unit mutation, caught after the test was strengthened)."
     },
+    "83215fd535fdf9e7": {
+      "ro": "**Mărunțișurile recenziilor lui 28.9↑f…f-5** (recenziile 51126854848 și 51126865164, fără nimic important; după unirea 338). Otrăvurile P16 și E09, rămase fără țintă, mutate pe codul nou și prinse din nou; valorile implicite ale CSV-ului din manual, fără separator de mii; nota liniei, în ordine. Doar probe și documente. Completed",
+      "en": "**The nits from the reviews of 28.9↑f…f-5** (reviews 51126854848 and 51126865164, nothing important; after merge 338). Poisons P16 and E09, left without a target, moved to the new code and caught again; the CSV defaults in the manual, without a thousands separator; the line note, in order. Tests and documents only. Completed"
+    },
     "8358313f393ee129": {
       "ro": "Notificările și istoricul imprimărilor",
       "en": "Notifications and the print history"
@@ -6948,6 +6952,10 @@
     "bb2ff39baaea230d": {
       "ro": "Rezultatul pe grupuri: întâi ce e de văzut, apoi fișierele, timpul și simularea",
       "en": "The Result in groups: first what to check, then the files, the time and the simulation"
+    },
+    "bb3277f140225f09": {
+      "ro": "Mărunțișurile recenziilor lui 28.9↑f…f-5",
+      "en": "The nits from the reviews of 28.9↑f…f-5"
     },
     "bb6a0f611110b2d4": {
       "ro": "Fluxul senderului ca mașini de stare pure (ADR 0080): încărcarea programului (octeții exportați, hash-ul, refuzurile: ASCII, `\\r`, liniile peste 70 de octeți, WCS-ul, `M6` străin, finalul), citirea răspunsurilor și a rapoartelor pe N axe, cele 11 reguli din `docs/PORTARE.md` §3.4 (octeții, răspunsurile, eroarea în flux, bufferul pierdut, sfârșitul, bariera, citirile, hold-ul, timpul real, WCS-ul); probat pe emulator",

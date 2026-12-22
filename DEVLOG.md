@@ -23492,6 +23492,21 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-6: mărunțișurile recenziilor lui 28.9↑f…f-5 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 18:02 UTC): „am pornit două recenzii pe toată felia, 28.9↑f…f-5 […]. Niciuna
+n-a găsit ceva important. […] Mărunțișurile, pentru 28.9↑f-6, după unire: 1. Otrăvuri fără țintă: P16 […] și E09 […]. 2.
+Manualul […]: valorile implicite ale CSV-ului sunt date cu separator de mii […]. 3. `docs/linii/export.md`: intrările zilei,
+în ordine. Adu întâi `main`, după unire.”
+**Started:** 22.12, 19:00 (după unirea 338 în `main`, `18652b61d`, adusă în ramură).
+
+- P16 (`28.8p.py`) și E09 (`16.A-a.py`), mutate pe codul nou și rulate din nou: prinse. `otravuri-void-noi.py` față de
+  `432969a09` mai arată doar S07 din `18.1h16.py`, stricat de felia 3.Bn (`src/machine/program.ts`), nu de felia aceasta.
+- Manualul: valorile implicite ale CSV-ului, fără separator de mii (18000, 1000).
+- Nota liniei: intrările din 22.12, în ordine (f-3, f-4, f-5).
+
+**Completed:** 22.12, 19:07; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-5: proba pe proprietate a CSV-ului frezelor (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 16:38 UTC): „recenziile lui f-4 sunt gata. […] E a treia rundă în care un
