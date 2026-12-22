@@ -129,3 +129,31 @@ export function familieDinLinie(linie: string): FamilieControler | null {
   if (/^Grbl \S+/.test(t)) return 'grbl-11';
   return null;
 }
+
+/**
+ * Unitatea în care controlerul raportează pozițiile, decalajele, atingerea și avansul (felia 3.Bo, ADR 0152): `$13` la GRBL și
+ * grblHAL (0 mm, 1 inch), `$Report/Inches` la FluidNC (On / Off, true / false). Setările mașinii (`$100`…) rămân în mm oricum.
+ */
+export type UnitatiRaport = 'mm' | 'inch';
+
+/** Unitatea raportării, din liniile unui `$$` sau ale unui `$Report/Inches`; null dacă nu o spun (sau o spun neclar). */
+export function unitatiDinSetari(date: readonly string[]): UnitatiRaport | null {
+  for (const d of date) {
+    const m = /^\$(?:13|report\/inches)=(.*)$/i.exec(d.trim());
+    if (!m) continue;
+    const v = (m[1] ?? '').trim().toLowerCase();
+    if (v === '1' || v === 'on' || v === 'true') return 'inch';
+    if (v === '0' || v === 'off' || v === 'false') return 'mm';
+    return null;
+  }
+  return null;
+}
+
+const MM_PE_INCH = 25.4;
+/** Un număr raportat, în mm (raportat în inch: × 25,4; în mm sau necunoscut: neschimbat). */
+export const inMm = (v: number, u: UnitatiRaport | null): number => (u === 'inch' ? v * MM_PE_INCH : v);
+/** O poziție raportată, în mm; aceeași, dacă raportarea e în mm sau necunoscută. */
+export function pozitieInMm(p: Pozitie | null, u: UnitatiRaport | null): Pozitie | null {
+  if (!p || u !== 'inch') return p;
+  return { cadru: p.cadru, valori: p.valori.map((v) => v * MM_PE_INCH) };
+}

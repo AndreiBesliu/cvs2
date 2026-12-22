@@ -23623,3 +23623,23 @@ principale, pe `wip/3.Bn-sender`.
 
 **Completed:** 22.12, 12:20; porțile în CI.
 
+
+## 2026-12-22 — Felia 3.Bo: palparea cu raportarea în inch și portul serial (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește 1, 2 și 3”, la feliile propuse de auditul din 21.12 (`docs/linii/audit-21-12.md`); felia 3 e a sesiunii
+principale, pe `wip/3.Bo-inch-serial`, peste 3.Bn.
+**Started:** 22.12, 12:25.
+
+- **Palparea:** citește `$$` după `$G` și ia `$13` (la FluidNC, dacă lipsește, `$Report/Inches`); atingerea, `G92 Z` și `TLO`
+  se înmulțesc cu 25,4 când raportarea e în inch, înaintea lui `G10 L2`. Cu unitatea neștiută, nu coboară și nu scrie
+  (`unitati`).
+- **Sesiunea** ține `unitatiRaport` fără comenzi în plus: din `$$` (om, Setări, palpare) și din `$13=` / `$Report/Inches=`
+  confirmat; uitată la repornire și la deconectare. Panoul arată poziția în mm cât unitatea e știută. O citire tăcută la
+  conectare, încercată întâi, ținea drumul ocupat și refuza Pornește și citirile omului: scoasă (abaterea, în ADR 0152).
+- **Emulatorul** raportează în inch cu `$13` nenul (`MPos`, `WPos`, `WCO`, `$#`, `PRB`; `FS` în inch/min).
+- **Portul serial:** erorile trecătoare continuă citirea; o eroare fatală sau capătul fluxului închid portul, apoi sesiunea
+  primește motivul; capătul fluxului oprește bucla (fără învârtire în gol).
+- Probele întâi: `sender.inch.test.ts` (10), `sender.serial.test.ts` (6); probele palpării de până acum cu pasul `$$`. ADR 0152,
+  manualul (paragraful palpării, în ambele limbi), lista `3.Bo.py` (25).
+
+**Completed:** 22.12, 13:10; porțile în CI.

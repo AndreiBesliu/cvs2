@@ -18,7 +18,7 @@ import {
   comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
   type AxaJog, type FelMiscare, type MotivMiscare, type ParametriPalpare, type RaspunsProcedura, type StarePalpare, type Wcs,
 } from './proceduri.ts';
-import { citesteRaspuns, familieDinLinie, type FamilieControler, type Raspuns } from './raspunsuri.ts';
+import { citesteRaspuns, familieDinLinie, unitatiDinSetari, type FamilieControler, type Raspuns, type UnitatiRaport } from './raspunsuri.ts';
 
 export interface Transport {
   readonly fel: 'serial' | 'retea' | 'simulat';
@@ -85,6 +85,12 @@ export type StareSesiune = {
   readonly alarma: CodControler | null;
   /** Controlerul a spus „Reset to continue” (o oprire critică): până la repornire nu face nimic altceva. */
   readonly repornire: boolean;
+  /**
+   * Unitatea în care controlerul raportează pozițiile (`$13`, `$Report/Inches` la FluidNC; felia 3.Bo, ADR 0152), aflată fără nicio
+   * comandă în plus: dintr-un `$$` citit de om (sau din Setări), dintr-un `$13=…` al omului confirmat cu ok și din palpare (care
+   * își citește singură `$$`). null: încă neștiută (panoul arată atunci poziția cum vine); se uită la deconectare și la repornire.
+   */
+  readonly unitatiRaport: UnitatiRaport | null;
 };
 
 export const PERIOADA_RAPORT_MS = 200;
@@ -105,7 +111,7 @@ export class SesiuneMasina {
   private publicarePlanificata = false;
   private s: StareSesiune = {
     conexiune: 'deconectat', transport: null, flux: fluxNou(), jurnal: [], eroare: null, wcsActiv: null, procedura: null, familie: null,
-    cod: null, alarma: null, repornire: false,
+    cod: null, alarma: null, repornire: false, unitatiRaport: null,
   };
   private ids = 0;
   /** Id-ul comenzii procedurii care așteaptă răspuns. */
@@ -113,6 +119,8 @@ export class SesiuneMasina {
   /** Comenzile G-code ale omului încă fără răspuns: după `ok`, WCS-ul se citește din nou. */
   private manualeGcode = new Set<string>();
   private citesteWcs = false;
+  /** Comenzile omului care schimbă unitatea raportării (`$13=…`, `$Report/Inches=…`), încă fără răspuns, cu valoarea scrisă. */
+  private manualeUnitati = new Map<string, UnitatiRaport | null>();
   private restaurare: string | null = null;
   /** Comanda G-code a procedurii care așteaptă un Idle proaspăt. */
   private amanata: string | null = null;
@@ -141,7 +149,7 @@ export class SesiuneMasina {
     this.transport = t;
     this.rest = '';
     // Familia, alarma și repornirea le-a șters închiderea portului de dinainte (`inchis`); codul rămâne până aici, cu explicația lui.
-    this.s = { ...this.s, conexiune: 'conectat', transport: t.fel, eroare: null, wcsActiv: null, cod: null };
+    this.s = { ...this.s, conexiune: 'conectat', transport: t.fel, eroare: null, wcsActiv: null, cod: null, unitatiRaport: null };
     this.citesteWcs = true;
     this.jurnalizeaza('sesiune', '', { cod: `conectat-${t.fel}` });
     t.porneste((o) => { if (this.transport === t) this.primit(o); }, (motiv) => { if (this.transport === t) this.inchis(motiv); });
@@ -201,6 +209,9 @@ export class SesiuneMasina {
       this.jurnalizeaza('trimis', e.text);
       if (!e.id.startsWith('#')) this.texteManuale.set(e.id, e.text);
       if (!e.id.startsWith('#') && !linieCurata(e.text).startsWith('$')) this.manualeGcode.add(e.id);
+      if (!e.id.startsWith('#') && /^\$(13|REPORT\/INCHES)=/.test(linieCurata(e.text))) {
+        this.manualeUnitati.set(e.id, unitatiDinSetari([linieCurata(e.text)]));
+      }
     }
     this.aplica(pas(this.s.flux, e));
   }
@@ -267,7 +278,7 @@ export class SesiuneMasina {
       this.codDin(r, linie, cap);
       // Repornit, controlerul e iar în G54 (starea modală din fabrică); se citește, nu se presupune.
       if (r.tip === 'banner') {
-        this.s = { ...this.s, wcsActiv: null, repornire: false };
+        this.s = { ...this.s, wcsActiv: null, repornire: false, unitatiRaport: null };
         this.citesteWcs = true;
         if (inCurs(this.s.procedura)) this.inainteaza({ tip: 'raspuns', date: [], rezultat: 'pierdut' });
       }
@@ -317,10 +328,14 @@ export class SesiuneMasina {
     if (inCurs(this.s.procedura)) this.inainteaza({ tip: 'raspuns', date: [], rezultat: 'pierdut' });
     // Altă conexiune e alt controler (la deschiderea portului, GRBL repornește): nimic de citit sau de pus la loc pe el.
     this.citesteWcs = false;
+    this.manualeUnitati.clear();
     this.restaurare = null;
     this.manualeGcode.clear();
     this.texteManuale.clear();
-    this.s = { ...this.s, conexiune: 'deconectat', transport: null, eroare: motiv, wcsActiv: null, familie: null, alarma: null, repornire: false };
+    this.s = {
+      ...this.s, conexiune: 'deconectat', transport: null, eroare: motiv, wcsActiv: null, familie: null, alarma: null, repornire: false,
+      unitatiRaport: null,
+    };
     this.jurnalizeaza('sesiune', '', motiv === null ? { cod: 'deconectat' } : { cod: 'port-inchis', motiv });
     this.publica(true);
   }
@@ -359,6 +374,14 @@ export class SesiuneMasina {
     const m = a.rezultat === 'ok' ? modalDinGc(a.date) : null;
     if (m) this.s = { ...this.s, wcsActiv: m.wcs };
     if (this.manualeGcode.delete(a.id) && a.rezultat === 'ok') { this.s = { ...this.s, wcsActiv: null }; this.citesteWcs = true; }
+    // Omul a schimbat unitatea raportării: cu ok, e cea scrisă (una necitibilă o face neștiută). Un `$$` o spune direct.
+    if (this.manualeUnitati.has(a.id)) {
+      const scrisa = this.manualeUnitati.get(a.id) ?? null;
+      this.manualeUnitati.delete(a.id);
+      if (a.rezultat === 'ok') this.s = { ...this.s, unitatiRaport: scrisa };
+    }
+    const u = a.rezultat === 'ok' ? unitatiDinSetari(a.date) : null;
+    if (u !== null) this.s = { ...this.s, unitatiRaport: u };
     if (a.id === this.idProcedura) this.inainteaza({ tip: 'raspuns', date: a.date, rezultat: a.rezultat });
     const cititor = this.citiri.get(a.id);
     if (cititor) { this.citiri.delete(a.id); cititor({ rezultat: a.rezultat, date: a.date }); }
@@ -376,7 +399,7 @@ export class SesiuneMasina {
       return;
     }
     const { stare, comanda } = pasPalpare(p.stare, e);
-    this.s = { ...this.s, procedura: { fel: 'palpare', stare } };
+    this.s = { ...this.s, procedura: { fel: 'palpare', stare }, ...(stare.unitati !== null ? { unitatiRaport: stare.unitati } : {}) };
     if (comanda !== null) { this.trimiteProcedurii(comanda); return; }
     this.restaurare = restaurarePalpare(stare);
   }

@@ -3121,7 +3121,9 @@ următor; lista erorilor și jurnalul arată și ele titlul fiecărui cod.
   **Palpează Z**. Freza coboară până atinge placa (cel mult **Distanța de căutare**, cu **Avansul căutării**), se ridică 2 mm,
   atinge din nou încet, scrie Z0 (atingerea minus **Grosimea plăcii**) și se ridică 5 mm. După palpare, mașina e în modul de
   dinainte (de obicei G90, în mm). Fără atingere, mașina intră în alarmă (ALARM:5); dacă freza atingea deja placa, ALARM:4:
-  deblochează ($X) și încearcă din nou.
+  deblochează ($X) și încearcă din nou. Înainte să coboare, palparea citește în ce unitate raportează controlerul (`$13`, sau
+  `$Report/Inches` la FluidNC), ca Z0 să iasă la fel și când rapoartele vin în inch; dacă nu poate afla, nu scrie nimic.
+  Poziția de pe ecran e tot în mm, cât unitatea e știută (după o palpare, un `$$` citit sau un `$13=` trimis de tine).
 - Ce nu se poate acum e dezactivat, cu motivul alături („Nu acum: mașina e în alarmă…”): în alarmă, cât merge o lucrare sau o
   procedură. Oprit la o schimbare de sculă, merg jog-ul, palparea și zero-ul Z, nu și zero-ul XY.
 
