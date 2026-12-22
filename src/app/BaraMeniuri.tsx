@@ -484,16 +484,18 @@ export function FileStanga(p: {
     setFila(urm);
     e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-fila-stanga="${urm}"]`)?.focus();
   };
+  const propsFila = (f: (typeof file)[number]) => ({
+    type: 'button' as const, role: 'tab', 'data-fila-stanga': f, 'aria-selected': fila === f,
+    'aria-controls': f === 'proiect' ? undefined : `panou-${f}`, tabIndex: fila === f ? 0 : -1,
+    onClick: () => { setFila(f); }, onKeyDown: tasta,
+  });
   return createPortal(
     <>
       <div className="file-stanga" role="tablist" aria-label={t('clasic.file')}>
-        {file.map((f) => (
-          <button key={f} type="button" role="tab" data-fila-stanga={f} aria-selected={fila === f}
-            aria-controls={f === 'proiect' ? undefined : `panou-${f}`} tabIndex={fila === f ? 0 : -1}
-            onClick={() => { setFila(f); }} onKeyDown={tasta}>
-            {t(`clasic.fila.${f}`)}
-          </button>
-        ))}
+        {/* Numele fiecărei file e scris literal (`data-buton`), ca utilizarea să numească clicul (recenzia lui -29). */}
+        <button {...propsFila('proiect')} data-buton="fila-proiect">{t('clasic.fila.proiect')}</button>
+        <button {...propsFila('vectori')} data-buton="fila-vectori">{t('clasic.fila.vectori')}</button>
+        <button {...propsFila('trasee')} data-buton="fila-trasee">{t('clasic.fila.trasee')}</button>
       </div>
       {fila === 'vectori' ? (
         <section className="straturi-ecran" id="panou-vectori" role="tabpanel" aria-label={t('clasic.fila.vectori')} data-testid="straturi-ecran">
@@ -634,7 +636,7 @@ export function FileFoi(p: {
     <>
       <div ref={rand} className="file-foi" role="tablist" aria-label={t('clasic.foi')} data-testid="file-foi">
         {p.foi.map((f, k) => (
-          <button key={f.id} type="button" role="tab" className="fila-foaie" data-fila-foaie={f.id} aria-selected={f.activa}
+          <button key={f.id} type="button" role="tab" className="fila-foaie" data-fila-foaie={f.id} data-buton="fila-foaie" aria-selected={f.activa}
             tabIndex={f.activa || (activa === null && k === 0) ? 0 : -1} title={[f.eticheta, ...f.detalii].join(' · ')}
             aria-haspopup={p.actiuni ? 'menu' : undefined} aria-expanded={p.actiuni ? meniuFoaie?.id === f.id : undefined}
             onClick={() => { p.onActiveaza(f.id); }} onKeyDown={(e) => { tasta(e, k); }}

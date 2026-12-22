@@ -23192,6 +23192,8 @@ găsește ceva important, reparația trece înainte.”
 
 **Completed:** 22.12. Filele foilor sub pânză, ca foile unui tabel: activarea, „+”, meniul foii la clic dreapta, săgețile;
 locul nou `foi`, doar sub coloana pânzei, deci zona liberă se oprește deasupra lui. Pornirea +0,020 kB.
+Apoi mărunțișurile recenziei lui -29 (50940044917): timpul lipsă în Trasee când estimarea cade, nume literale pe butoanele
+filelor, `etapa-03.md` numește ajutorul nou al echivalenței, proba numelui lung tăiat; pornirea încă +0,023 kB.
 
 ## 2026-12-21 — Felia 28.2↑-29: fila Trasee a Clasicului (Model: Claude Opus 5.5)
 

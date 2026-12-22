@@ -439,6 +439,10 @@ foile unui tabel; clic dreapta pe filă dă meniul foii”):
   filele vin în bucata barei de meniuri: +0,020 kB în pornire, +0,033 kB cu ușa (123,895 → 123,927; cu ușa și cu Atelierul
   124,358 → 124,391 / 125). Încercat și lăsat: aceleași funcții ținute în constante (mai mare după gzip, 117,093); mutarea
   lui „Adaugă dreptunghi / cerc” în calculul la cerere (probele unitare și primele clicuri ar aștepta calculul).
+- **Mărunțișurile recenziei lui -29, în aceeași felie:** când estimarea timpului cade, fila Trasee spune „timpul lipsă”
+  (aplicația ține un rezultat `ok: false`, cu motivul), nu mai rămâne pe „Se calculează”; butoanele filelor (Proiect,
+  Vectori, Trasee, foile) au nume literale (`data-buton`) în catalogul controalelor; proba numelui lung din Trasee cere
+  tăierea cu „…” și sfatul. Pornirea, încă +0,023 kB (117,105; cu ușa și cu Atelierul 124,414 / 125).
 
 ## Implementarea (28.2↑-29)
 
