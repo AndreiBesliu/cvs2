@@ -103,6 +103,9 @@ două stări care chiar așteptau ceva:
 - **cât se așteaptă bannerul de după Oprește.** Pierdut chiar bannerul, sesiunea îl aștepta la nesfârșit: Pornește era oprit,
   consola stătea în coadă, iar jurnalul spunea „nimic nu aștepta răspuns”. Acum se închide și atunci.
 
-Fraza din completarea de mai sus („fără nimic în drum, s-a pierdut cel mult un raport”) e acum adevărată. Probele: trei în
+Fraza din completarea de mai sus („fără nimic în drum, s-a pierdut cel mult un raport”) rămâne aproape adevărată (recenzia
+Opus 5.6 a lui 3.Bo-3, mărunțiș): fără lucrare, fără procedură și fără banner așteptat (liber, pregătit, terminat, pierdut),
+se poate pierde și bannerul unei reporniri. Legătura rămâne, iar repornirea se pierde doar din jurnal și din recitirea WCS-ului;
+nici un banner citit întreg nu oprește azi Pornește în „pregătit”, deci lucrarea nu e mai expusă decât fără pierdere. Probele: trei în
 `sender.inch.test.ts` (octeții pierduți la oprire și după Oprește, văzute căzând pe codul de dinainte; un `$13=1` scris imediat
 după conectare, cu unitatea neștiută, care uită WCO-ul). Otrăvurile U34–U36; U13, U14 și U30, rămase VOID, reancorate.

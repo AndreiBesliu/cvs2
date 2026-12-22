@@ -160,7 +160,7 @@ export const enMasina = {
   'masina.asteapta-procedura': 'Waiting for the running procedure to finish (zero, probing or the coordinate change).',
   'masina.jurnal.miscare': 'refused: {motiv}',
   'masina.motiv.port-fara-scriere': 'the port cannot be written to',
-  'masina.motiv.date-pierdute': 'the port lost bytes while a command was waiting for an answer (cable noise?); the connection was closed so nothing is misread',
+  'masina.motiv.date-pierdute': 'the port lost bytes while something was waiting for an answer (a command, a job running or stopped at M0 / M6, the restart after Stop; cable noise?); the connection was closed so nothing is misread',
   'masina.cod': 'Controller code',
   'masina.cod.incarca': 'Loading the explanation…',
   'masina.cod.fara-dictionar': 'The explanation could not be loaded (no network, and the app is not yet kept on this computer).',

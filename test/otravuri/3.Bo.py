@@ -116,7 +116,14 @@ o('U35', SE, "    if (f.inZbor.length > 0 || cuPunctDeReluare(f.faza)", "    if 
 o('U36', SE, "    const uita = scrisa || veche !== null;", "    const uita = veche !== null;", 'proceduri',
   'un $13=1 scris imediat după conectare (unitatea neștiută) ține WCO-ul în mm: poziția de lucru greșită')
 
+# După recenziile lui 3.Bn-3 și 3.Bo-3 (51052971539, Opus 5.5; 51052989739, Opus 5.6), felia 3.Bo-4: motivul procedurii
+# înlocuiește doar „fără Idle”.
+o('U37', PC, "  return procedura && (refuz === null || refuz === 'fara-idle') ? 'procedura' : refuz;",
+  "  return procedura ? 'procedura' : refuz;", 'garzi',
+  'fără program, cât ține un zero, Pornește spune „aștept procedura”, apoi rămâne oprit fără să spună de ce')
+
 SETURI = {
+  'garzi': ['test/unit/sender.garzi.test.ts'],
   'proceduri': ['test/unit/sender.inch.test.ts', 'test/unit/sender.proceduri.test.ts'],
   'serial': ['test/unit/sender.serial.test.ts'],
 }

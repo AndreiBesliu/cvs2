@@ -98,9 +98,11 @@ Recenziile lui 3.Bn-2 (Opus 5.5, 51045240798; Opus 5.6, 51045249767) au găsit d
 - **o procedură pornită între Oprește și banner scăpa de gardă.** Dacă un raport Idle aflat deja pe drum venea înaintea
   bannerului, `motiv()` lăsa un zero, o alegere a WCS-ului sau un jog, iar comanda intra direct în coadă și pleca după banner.
   Un `G10 L20` scria Z0 în controler, deși zero-ul era arătat „pierdut”. Acum, cât sesiunea așteaptă bannerul, raportul de
-  dinainte nu se mai citește (`fara-raport`): orice mișcare și orice procedură se refuză până la banner și la Idle-ul proaspăt
-  de după el. Fraza din completarea a doua („până la banner, sesiunea nu pune nimic intern în coadă”) e acum adevărată și pe
-  drumul omului;
+  dinainte nu se mai citește (`fara-raport`): orice mișcare și orice procedură se refuză până la banner. După banner, G-code-ul
+  procedurilor pleacă oricum doar pe un Idle proaspăt; un jog (relativ, cerut de om) poate pleca pe raportul de dinainte, până
+  vine primul raport nou (recenziile lui 3.Bn-3, mărunțiș; a cere un raport proaspăt și la jog ar opri jog-ul ținut apăsat după
+  fiecare `ok`). Fraza din completarea a doua („până la banner, sesiunea nu pune nimic intern în coadă”) e acum adevărată și
+  pe drumul omului;
 - **butoanele lucrării nu arătau motivul procedurii.** Cât ține o procedură, fluxul spune mereu `fara-idle`, deci Continuă (și
   Pornește) arăta „aștept să se oprească mașina”. Motivul procedurii se judecă acum întâi (`refuzLucrare`, în `proceduri.ts`),
   la amândouă butoanele.

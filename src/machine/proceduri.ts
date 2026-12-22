@@ -81,12 +81,13 @@ export function motivMiscare(
 }
 
 /**
- * Motivul butoanelor lucrării (Pornește, Continuă) în panou, cu procedura în curs judecată întâi (regula 12): cât ține o
- * procedură, fluxul spune mereu `fara-idle` (comanda e în drum, sau Idle-ul n-a venit încă), iar omul trebuie să afle că
- * așteaptă capătul procedurii, nu oprirea mașinii.
+ * Motivul butoanelor lucrării (Pornește, Continuă) în panou, cu procedura în curs judecată înaintea lui `fara-idle` (regula
+ * 12): cât ține o procedură, fluxul spune mereu `fara-idle` (comanda e în drum, sau Idle-ul n-a venit încă), iar omul trebuie
+ * să afle că așteaptă capătul procedurii, nu oprirea mașinii. Alt motiv (fără program, altă fază) rămâne: butonul ar rămâne
+ * oprit și după procedură.
  */
 export function refuzLucrare<T extends string>(procedura: boolean, refuz: T | null): T | 'procedura' | null {
-  return procedura ? 'procedura' : refuz;
+  return procedura && (refuz === null || refuz === 'fara-idle') ? 'procedura' : refuz;
 }
 
 // ——— Palparea Z ———

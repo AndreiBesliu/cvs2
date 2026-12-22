@@ -23708,3 +23708,17 @@ scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principal
 - ADR 0152 (a doua completare), lista `3.Bo.py` (34; U13, U14, U30 reancorate, U34–U36 noi).
 
 **Completed:** 22.12, 14:20; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-4: mărunțișurile recenziilor lui 3.Bn-3 și 3.Bo-3 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bn-3 și 3.Bo-3 (Opus 5.5, 51052971539; Opus 5.6, 51052989739): nimic important, patru mărunțișuri;
+în sesiunea principală, pe `wip/3.Bo-inch-serial`.
+**Started:** 22.12, 14:45.
+
+- `refuzLucrare` înlocuiește doar „fără Idle” (și lipsa unui motiv) cu motivul procedurii; „fără program” și „faza” rămân.
+- Motivul `date-pierdute`, în ambele limbi: și lucrarea pornită sau oprită la M0 / M6, și repornirea de după Oprește.
+- ADR 0151 (după banner, jog-ul poate pleca pe raportul de dinainte, până la primul raport nou) și ADR 0152 (fără lucrare, se
+  poate pierde și bannerul unei reporniri, fără urmări asupra lucrării), cu comentariul din `sesiune.ts`.
+- Proba întâi; otrava U37 în `3.Bo.py` (35); B31 reancorată în `3.Bn.py`.
+
+**Completed:** 22.12, 15:00; porțile în CI.

@@ -454,4 +454,7 @@ test('Pornește și Continuă arată întâi motivul procedurii în curs, nu „
   assert.equal(refuzLucrare(true, null), 'procedura');
   assert.equal(refuzLucrare(false, 'fara-idle'), 'fara-idle');
   assert.equal(refuzLucrare(false, null), null);
+  // Motivul procedurii înlocuiește doar „fără Idle”: fără program sau în altă fază, butonul rămâne oprit și după procedură.
+  assert.equal(refuzLucrare(true, 'fara-program'), 'fara-program');
+  assert.equal(refuzLucrare(true, 'faza'), 'faza');
 });

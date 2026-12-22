@@ -306,7 +306,7 @@ export class SesiuneMasina {
    * o linie: fiecare linie a controlerului începe cu semnul ei (`<`, `[`, `$`, `ok`, `error:`, `ALARM:`, `Grbl`). Cu ceva care
    * așteaptă răspuns (o comandă în drum, o lucrare pornită, și la o oprire M0 / M6, o procedură, bannerul de după Oprește), s-ar fi
    * putut pierde un `ok`, o eroare, atingerea sau un banner: legătura se închide, ca o legătură pierdută, iar portul se închide.
-   * Altfel s-a pierdut cel mult un raport, iar citirea merge mai departe.
+   * Altfel s-a pierdut un raport (sau bannerul unei reporniri fără lucrare, fără urmări asupra ei), iar citirea merge mai departe.
    */
   private datePierdute(t: Transport): void {
     this.rest = '';

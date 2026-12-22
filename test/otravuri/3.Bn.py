@@ -111,7 +111,8 @@ o('B29', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s
 o('B30', SE, "    const stare = f.asteaptaBanner ? null : f.raport?.stare ?? null;",
   "    const stare = f.raport?.stare ?? null;", 'garzi',
   'un zero apăsat între Oprește și banner (după un Idle venit înainte) intră în coadă: G10 pleacă după banner, deși zero-ul e „pierdut”')
-o('B31', PC, "  return procedura ? 'procedura' : refuz;", "  return refuz ?? (procedura ? 'procedura' : null);", 'garzi',
+o('B31', PC, "  return procedura && (refuz === null || refuz === 'fara-idle') ? 'procedura' : refuz;",
+  "  return refuz ?? (procedura ? 'procedura' : null);", 'garzi',
   'Continuă, la o oprire M6 cu palparea în curs, spune „aștept oprirea mașinii”, nu capătul procedurii')
 
 SETURI = {

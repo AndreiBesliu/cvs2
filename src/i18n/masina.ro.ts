@@ -163,7 +163,7 @@ export const roMasina = {
   'masina.asteapta-procedura': 'Aștept capătul procedurii în curs (zero-ul, palparea sau schimbarea coordonatelor).',
   'masina.jurnal.miscare': 'refuzat: {motiv}',
   'masina.motiv.port-fara-scriere': 'portul nu se poate scrie',
-  'masina.motiv.date-pierdute': 'portul a pierdut octeți cât o comandă aștepta răspuns (zgomot pe cablu?); legătura s-a închis ca să nu se citească ceva greșit',
+  'masina.motiv.date-pierdute': 'portul a pierdut octeți cât ceva aștepta un răspuns (o comandă, o lucrare pornită sau oprită la M0 / M6, repornirea de după Oprește; zgomot pe cablu?); legătura s-a închis ca să nu se citească ceva greșit',
   'masina.cod': 'Codul controlerului',
   'masina.cod.incarca': 'Se încarcă explicația…',
   'masina.cod.fara-dictionar': 'Explicația nu s-a putut încărca (fără rețea, iar aplicația nu e încă ținută pe calculatorul ăsta).',
