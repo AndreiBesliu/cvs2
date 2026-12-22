@@ -175,8 +175,8 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (3.Bo-5); 3.Bo-5 (Opus 5.6), otrăvurile B01, B26, P09 fără țintă (3.Bo-6); 3.Bo-6 și 3.Bo-7, nimic important.
 - **28.2↑-35…-40 nu sunt în `main`:** recenzia lui -39/-40 (51088697021) a găsit bara selecției sub barele de sus cu o
   formă cât foaia (`Panza.tsx:465`) și două otrăvuri fără țintă (N02, E06). Cerute ca 28.2↑-41.
-- **28.9↑f-2…f-4** așteaptă f-5: la f-3 și f-4, câte o recenzie a găsit un rând rupt care intră deplasat (plonjarea 4250);
-  cerută o probă pe proprietate. **28.2↑-41** a pus bara iar peste mânerul de rotire: cerută 28.2↑-42, cu o regulă
+- **Unirea 338: 28.9↑f…f-5 în `main`** (`5f74c2cf4`), după recenziile pe toată felia, curate; completul 51130566895.
+  Mărunțișurile, cerute ca 28.9↑f-6. **10.9↑f** pornită pe linia tăierii. **28.2↑-41** a pus bara iar peste mânerul de rotire: cerută 28.2↑-42, cu o regulă
   (mânerele și zona liberă) și o probă pe toate înălțimile.
 - **La owner:** proba pe mașină, întâi în aer (gărzile senderului, palparea în inch, portul serial, turația din 28.9↑f);
   Easy 3Draw arată codul brut „fara-idle” într-un caz în plus (textul e notat de linia atelierului pentru 18.91.0).
