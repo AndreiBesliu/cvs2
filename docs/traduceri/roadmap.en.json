@@ -5533,10 +5533,6 @@
       "ro": "Remedierile din testul uneltelor de desen",
       "en": "The fixes from the drawing tools test"
     },
-    "997441269568e2aa": {
-      "ro": "**Clasicul: reparațiile recenziei lui -15** (ADR 0254, „Implementarea (28.2↑-32, cerută ca -15b)”; recenzia 50956612181, la cererea sesiunii principale, înaintea lui -5). Filele foilor nu mai stau peste ferestrele Mașina, Imprimanta și a extensiei (ascunse cât una se vede, rândul își ține locul); Escape pe filă închide meniul; meniul ultimei file rămâne în locul filelor; timpul lipsă are funcția pură și proba ei. Pornirea 117,101 kB (−0,004). **Proba întâi:** `clasic.foi.spec.ts`, `traseeFila.test.ts`. **Otrăvurile:** 28.2-32.",
-      "en": "**Classic: fixes from the -15 review** (ADR 0254, “Implementarea (28.2↑-32, cerută ca -15b)”; review 50956612181, at the principal session's request, before -5). The sheet tabs no longer sit over the Machine, Printer and extension windows (hidden while one is shown; the row keeps its place); Escape on a tab closes the menu; the last tab's menu stays inside the tabs' place; the missing time has its pure function and test. Startup 117.101 kB (−0.004). **Test first:** `clasic.foi.spec.ts`, `traseeFila.test.ts`. **Poisons:** 28.2-32."
-    },
     "99c2277b56fe658b": {
       "ro": "Proba grupului 3 pe K1C (3.6s–3.6u, ADR 0194; în `main` din 18.11, pe adresa principală de test: <https://cncvectorstudio-test.web.app/>), după [ghid](https://github.com/AndreiBesliu/cvs2/blob/main/docs/masina/imprimanta-k1c.md), pașii 9–11: o imprimare scurtă cu notificările pornite și cvs2 în fundal (vine notificarea? sunetul?), istoricul la final (durata, filamentul) și, cu timelapse-ul pornit pe ecranul imprimantei, „Filmul ↗”; jurnalul copiat, dacă ceva nu merge",
       "en": "Test of group 3 on the K1C (3.6s–3.6u, ADR 0194; in `main` since 18.11, on the main test address: <https://cncvectorstudio-test.web.app/>), following the [guide](https://github.com/AndreiBesliu/cvs2/blob/main/docs/masina/imprimanta-k1c.md), steps 9–11: a short print with the notifications on and cvs2 in the background (does the notification come? the sound?), the history at the end (the duration, the filament) and, with timelapse turned on on the printer's screen, “Video ↗”; the log copied if something does not work"
@@ -7888,6 +7884,10 @@
     "de0643a0b03a958a": {
       "ro": "Scheletul",
       "en": "The skeleton"
+    },
+    "de1a783042cf10c7": {
+      "ro": "**Clasicul: reparațiile recenziei lui -15** (ADR 0254, „Implementarea (28.2↑-32, cerută ca -15b)”; recenzia 50956612181, la cererea sesiunii principale, înaintea lui -5). Filele foilor nu mai stau peste ferestrele Mașina, Imprimanta și a extensiei (ascunse cât una se vede, rândul își ține locul); Escape pe filă închide meniul; meniul ultimei file rămâne în locul filelor; timpul lipsă are funcția pură și proba ei. Pornirea 117,101 kB (−0,004). **Proba întâi:** `clasic.foi.spec.ts`, `traseeFila.test.ts`. **Otrăvurile:** 28.2-32, 5 / 6 (E06 practic echivalentă în probă).",
+      "en": "**Classic: fixes from the -15 review** (ADR 0254, “Implementarea (28.2↑-32, cerută ca -15b)”; review 50956612181, at the principal session's request, before -5). The sheet tabs no longer sit over the Machine, Printer and extension windows (hidden while one is shown; the row keeps its place); Escape on a tab closes the menu; the last tab's menu stays inside the tabs' place; the missing time has its pure function and test. Startup 117.101 kB (−0.004). **Test first:** `clasic.foi.spec.ts`, `traseeFila.test.ts`. **Poisons:** 28.2-32, 5 / 6 (E06 practically equivalent in the test)."
     },
     "de2406a915c5bfb0": {
       "ro": "Planificatorul Trenuleț ca extensie, din sursele neschimbate",

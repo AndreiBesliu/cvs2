@@ -435,7 +435,8 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Meniul ultimei file** nu mai iese din locul filelor la dreapta: se mută spre stânga cât e de lat (lățimea, venită după
   încărcarea meniului, o urmărește un `ResizeObserver`).
 - **Timpul lipsă** are o funcție pură (`timpRespins`, în calculul la cerere), cu proba ei. Pornirea scade: 117,101 kB.
-- **Otrăvurile 28.2-32:** vezi lista.
+- **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
+  meniul foii înainte, deci el are lățimea la prima așezare.
 
 ## Implementarea (28.2↑-5)
 
