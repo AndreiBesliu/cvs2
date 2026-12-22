@@ -339,7 +339,7 @@ export type FormularRetea = {
    * rotirea (spirograful); copiile, unghiul, scala, răsucirea (rozeta); toleranța.
    */
   readonly felGuilloche: 'hipo' | 'epi' | 'rozeta';
-  readonly RGuilloche: string; readonly rGuilloche: string; readonly dGuilloche: string;
+  readonly razaMareGuilloche: string; readonly rGuilloche: string; readonly dGuilloche: string;
   readonly straturiGuilloche: string; readonly pasDGuilloche: string; readonly rotireGuilloche: string;
   readonly nGuilloche: string; readonly unghiGuilloche: string; readonly scalaGuilloche: string; readonly rasucireGuilloche: string;
   readonly tolerantaGuilloche: string;
@@ -349,7 +349,7 @@ export const FORMULAR_RETEA: FormularRetea = {
   fel: 'grila', coloane: '3', randuri: '2', spatiuX: '10', spatiuY: '10', numar: '6', centruX: '', centruY: '', unghi: '360', roteste: true, copiiCurba: '5',
   pozitieCurba: 'centru', distantaCurba: '0',
   formaChenar: 'indoit', numarChenar: 'intins', nChenar: '10', parteChenar: 'afara', decalajChenar: '0', unghiChenar: '30', tolerantaChenar: '0.01',
-  felGuilloche: 'hipo', RGuilloche: '50', rGuilloche: '30', dGuilloche: '20', straturiGuilloche: '1', pasDGuilloche: '1', rotireGuilloche: '0',
+  felGuilloche: 'hipo', razaMareGuilloche: '50', rGuilloche: '30', dGuilloche: '20', straturiGuilloche: '1', pasDGuilloche: '1', rotireGuilloche: '0',
   nGuilloche: '12', unghiGuilloche: '360', scalaGuilloche: '1', rasucireGuilloche: '0', tolerantaGuilloche: '0.01',
 };
 
@@ -393,7 +393,7 @@ export function citesteGuilloche(f: FormularRetea): OptiuniGuilloche | MotivForm
     if (!(Math.abs(ras) <= 360)) return 'rasucire';
     return { fel: 'rozeta', n: k, unghi, scala, rasucire: ras };
   }
-  const R = n(f.RGuilloche), r = n(f.rGuilloche), d = n(f.dGuilloche), st = n(f.straturiGuilloche);
+  const R = n(f.razaMareGuilloche), r = n(f.rGuilloche), d = n(f.dGuilloche), st = n(f.straturiGuilloche);
   const pasD = f.pasDGuilloche.trim() === '' ? 0 : n(f.pasDGuilloche), rot = f.rotireGuilloche.trim() === '' ? 0 : n(f.rotireGuilloche);
   if (!(R > 0 && r > 0 && R <= 10000 && r <= 10000) || (f.felGuilloche === 'hipo' && !(r < R))) return 'raze';
   if (!(d >= 0 && d <= 10000)) return 'd';

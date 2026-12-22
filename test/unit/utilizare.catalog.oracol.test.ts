@@ -38,8 +38,13 @@ const SCENE: readonly string[] = [
   "{(['a', 'b'] as const).map((k, i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; })}",
   "{['a', 'b'].map(function (k) { if (arguments[1] === 0) arguments[2][1] = 'z'; return <input data-camp={k} />; })}",
   "{(['a', 'b'] as const).map((k, ...r) => { if (r[0] === 0) r[1][1] = 'z'; return <input data-camp={k} />; })}",
+  // 10.9↑e-8: `var` dintr-un bloc static de clasă; un `enum` cu un inițializator care schimbă lista.
+  "const FEL = ['a'] as const;\nclass C { static { var FEL = ['z']; FEL.map((v) => <input data-camp={v} />); } }",
+  "const FEL = ['a'] as const;\nclass C { static { { var FEL = ['z']; } FEL.map((v) => <input data-camp={v} />); } }",
+  "const FEL = ['a', 'b'];\nenum E { N = FEL.push('c') }\n{FEL.map((v) => <input data-camp={v} />)}",
   // Citite, exact.
   "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}",
+  "const FEL = ['a'] as const;\nclass C { static { FEL.map((v) => <input data-camp={v} />); } }",
   "const FEL = ['a', 'b'] as const;\n{FEL.map((v) => <input data-camp={`f-${v}`} />)}",
   "{(['p', 'q'] as const).map((r) => <input data-camp={`a-${r}-${x ? 'm' : 'n'}`} />)}",
   "{(['a', 'b'] as const).map((k) => { k2: for (;;) { break k2; } return <input data-camp={x ? k : 'z'} />; })}",

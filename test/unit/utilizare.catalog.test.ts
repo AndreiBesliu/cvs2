@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSync } from '@swc/core';
 import {
-  catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog,
+  catalogDinSursa, ciocniriNume, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog,
   valoriLiterale,
 } from '../../scripts/catalog-controale.ts';
 import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
@@ -140,6 +140,29 @@ test('aparițiile se potrivesc după poziție, din arbore: forma cu spații, com
   ]);
   // Un fișier care nu se poate citi cade pe căutarea în text, cu forma cu spații, cu valorile necunoscute.
   assert.deepEqual(ex("<input data-camp ={x ? 'a' : 'b'} /> <input data-camp={'c'}"), [["x ? 'a' : 'b'", null], ["'c'", null]]);
+});
+
+test('două valori scrise care dau același nume opresc scriptul; sursa de azi n-are niciuna (10.9↑e-8)', () => {
+  const nume = new Map([
+    ['retea.rguilloche', new Set(['data-retea="RGuilloche"', 'data-retea="rGuilloche"'])],
+    ['retea.coloane', new Set(['data-retea="coloane"'])],
+  ]);
+  assert.deepEqual(ciocniriNume(nume).length, 1);
+  assert.match(ciocniriNume(nume)[0]!, /^retea\.rguilloche vine din data-retea="RGuilloche", data-retea="rGuilloche"/);
+  assert.equal(principal(['x'], expresiiDinSursa()), 0);
+  assert.ok(catalogDinSursa().includes('retea.razamareguilloche'));
+  assert.ok(catalogDinSursa().includes('retea.rguilloche'));
+});
+
+test('`var` dintr-un bloc static e al blocului; un `enum` face fișierul necunoscut (10.9↑e-8)', () => {
+  const camp = (t: string) => expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null;
+  assert.equal(camp("const FEL = ['a'] as const;\nclass C { static { var FEL = ['z']; FEL.map((v) => <input data-camp={v} />); } }"), null);
+  assert.equal(camp("const FEL = ['a'] as const;\nclass C { static { { var FEL = ['z']; } FEL.map((v) => <input data-camp={v} />); } }"), null);
+  assert.equal(camp("const FEL = ['a', 'b'];\nenum E { N = FEL.push('c') }\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("enum E { A }\n{(['a'] as const).map((v) => <input data-camp={v} />)}"), null);
+  // Un bloc static fără `var` lasă lista de modul citită, iar `var` dintr-un bloc static nu ajunge în funcția din jur.
+  assert.deepEqual(camp("const FEL = ['a'] as const;\nclass C { static { FEL.map((v) => <input data-camp={v} />); } }"), ['a']);
+  assert.deepEqual(camp("function P(k: 'x' | 'y') { class C { static { var k = 1; } } return <input data-camp={k} />; }"), ['x', 'y']);
 });
 
 test('o funcție refuzată de regula listei are parametrii necunoscuți, oricare le-ar fi tipul (10.9↑e-7)', () => {

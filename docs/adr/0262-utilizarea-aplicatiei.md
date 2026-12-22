@@ -514,3 +514,25 @@ același număr, deci un atribut scris corect, `data-camp={camp}`, lua pe tăcut
 Fiecare scenă nouă (cea a recenziei, forma cu spații singură și pe mai multe rânduri, comentariul înaintea unui atribut
 adevărat, diacriticele, funcția refuzată cu tip) dă altceva pe cititorul din 10.9↑e-6. Sursa de azi nu se schimbă: 951 de
 nume, 117 excepții. Otrăvurile sunt în `test/otravuri/10.9e7.py`; lista `10.9e6`, golită, cu nota.
+
+## Felia 10.9↑e-8 (22.12.2026): ciocnirile de nume, `var` din blocul static, `enum`, textele la zi
+
+Două recenzii ale lui 10.9↑e-6 (cu alte modele) n-au regăsit gaura reparată în e-7, dar au găsit mărunțișuri, toate făcute:
+
+- **Două valori scrise care dau același nume.** `numeDin` scrie numele cu litere mici, deci câmpurile `RGuilloche` și
+  `rGuilloche` ale guilloche-ului dădeau amândouă `retea.rguilloche`, iar clicurile lor nu se mai deosebeau; catalogul le
+  aduna într-o mulțime, fără niciun semn. Acum scriptul ține, pentru fiecare nume, valorile scrise care îl dau și refuză un
+  nume venit din două valori diferite (`ciocniriNume`). Câmpul razei mari a devenit `razaMareGuilloche` (formularul ținut în
+  browser își ia valoarea și de sub cheia veche); catalogul are acum 952 de nume (`retea.razamareguilloche`, nou).
+- **`var` dintr-un bloc static de clasă** e al blocului (`class C { static { var FEL = …; FEL.map(…) } }`): blocul static e
+  acum domeniul lui `var`, iar căutarea lui `var` din funcția din jur nu mai intră în el.
+- **`enum`** e cod (inițializatorii lui pot schimba o listă), deci face fișierul necunoscut, ca `namespace`; în sursa
+  editorului, `erasableSyntaxOnly` îl refuză oricum.
+- **Otrava Y08** ștergea un rând după care urma un `else if`, deci modulul nu se mai încărca, iar „prinsă” venea din
+  eroarea de sintaxă: acum lasă corpul gol, iar proba cu destructurarea `{ k }` o prinde.
+- **Textele** (antetele lui `catalog-controale.ts`, `catalog-exceptii.ts`, `catalog-valori.ts` și refuzul scriptului) spun
+  acum regula de azi: săgeata scrisă pe loc, cu cel mult 2 parametri, fără rest, parametrul obligatoriu, ciocnirile.
+- **Cu `--scrie`, sursa se citește o singură dată** (înainte, de trei ori: ~9 s; acum ~2 s).
+
+Scenele noi (`var` din blocul static, într-un bloc și direct; `enum` cu `FEL.push`) dau altceva pe cititorul din 10.9↑e-7.
+Otrăvurile sunt în `test/otravuri/10.9e8.py`; lista `10.9e7`, golită, cu nota.

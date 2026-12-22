@@ -2881,6 +2881,10 @@
       "ro": "Refuzurile uneltei Cote, în zona „mesaj”",
       "en": "The refusals of the Dimensions tool, in the “message” zone"
     },
+    "4daa61f4a41a2afd": {
+      "ro": "Catalogul controalelor: ciocnirile de nume, `var` din blocul static, `enum`, textele la zi",
+      "en": "**Controls catalogue: name collisions, `var` in a static block, `enum`, texts up to date** (no machine; ADR 0262, “Slice 10.9↑e-8”; the nits of two reviews of e-6). Two written values that give the same name stop the script (`RGuilloche` and `rGuilloche` both gave `retea.rguilloche`: the large-radius field is now `razaMareGuilloche`, the catalogue has 952 names). A `var` in a static block belongs to the block; `enum` makes the file unknown. Poison Y08 rebuilt so it loads. The script's texts are up to date; with `--scrie`, the source is read once. Poisons `10.9e8`."
+    },
     "4db2a4bc4052940f": {
       "ro": "**Clasicul se oferă în Aspectul** (ADR 0254, „Implementarea (28.2↑-23)”; răspunsul owner-ului din 20.12, „Oferă-l acum”), cu bara de meniuri și bara de stare, fără să aștepte docurile cu file; pe telefon, alegerea duce la varianta lui de telefon. Cu ea, mărunțișurile recenziilor lui -21 și -20: focusul ferestrei pe un aranjament care se poate alege, aceeași interogare a telefonului în carcasă și în CSS-ul Clasicului (golul dintre 640 și 641 px), refuzurile ținute înaintea editării golite la altă selecție și la o acțiune reușită, iar unul nearătat nu-l mai acoperă pe cel care s-ar vedea. Probele, roșii pe codul de dinainte. Otrăvurile 28.2-23, 7 / 7.",
       "en": "**Classic is offered in Appearance** (ADR 0254, “Implementation (28.2↑-23)”; the owner's answer of 20.12, “Offer it now”), with the menu bar and the status bar, without waiting for the tabbed docks; on a phone, choosing it leads to its phone variant. With it, the small findings of the reviews of -21 and -20: the window's focus on a layout that can be chosen, the same phone query in the shell and in Classic's CSS (the gap between 640 and 641 px), the refusals held before the editor cleared on another selection and on a successful action, and an unshown one no longer covers the one that would be seen. The tests, red on the code before. Poisons 28.2-23, 7 / 7."
@@ -2892,6 +2896,10 @@
     "4dedae62d2f1936e": {
       "ro": "Oracolul ocolirii, apoi ocolirea pură",
       "en": "The avoidance oracle, then the pure avoidance"
+    },
+    "4df457659fa8701f": {
+      "ro": "**Catalogul controalelor: ciocnirile de nume, `var` din blocul static, `enum`, textele la zi** (fără mașină; ADR 0262, „Felia 10.9↑e-8”; mărunțișurile a două recenzii ale lui e-6). Două valori scrise care dau același nume opresc scriptul (`RGuilloche` și `rGuilloche` dădeau amândouă `retea.rguilloche`: câmpul razei mari e acum `razaMareGuilloche`, catalogul are 952 de nume). `var` dintr-un bloc static e al blocului; `enum` face fișierul necunoscut. Otrava Y08 refăcută, ca să se încarce. Textele scriptului la zi; cu `--scrie`, sursa se citește o dată. Otrăvurile `10.9e8`.",
+      "en": "**Controls catalogue: name collisions, `var` in a static block, `enum`, texts up to date** (no machine; ADR 0262, “Slice 10.9↑e-8”; the nits of two reviews of e-6). Two written values that give the same name stop the script (`RGuilloche` and `rGuilloche` both gave `retea.rguilloche`: the large-radius field is now `razaMareGuilloche`, the catalogue has 952 names). A `var` in a static block belongs to the block; `enum` makes the file unknown. Poison Y08 rebuilt so it loads. The script's texts are up to date; with `--scrie`, the source is read once. Poisons `10.9e8`."
     },
     "4df95c07f33790be": {
       "ro": "3.S pe live (acolo primirea e oprită până atunci)",

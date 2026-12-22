@@ -1,6 +1,6 @@
 /**
- * Valorile atributelor de nume scrise ca expresie, citite pe arborele sintactic al fișierului (ADR 0262, feliile
- * 10.9↑e-3 … 10.9↑e-5).
+ * Valorile atributelor de nume scrise ca expresie, citite pe arborele sintactic al fișierului, fiecare apariție cu poziția
+ * ei în text (ADR 0262, feliile 10.9↑e-3 … 10.9↑e-8).
  *
  * Regula e „necunoscut din principiu”: pentru un identificator din atribut se caută legarea lui după domeniu (ca în JS,
  * nu după locul din text), iar valorile se citesc doar dacă legarea e:
@@ -8,14 +8,16 @@
  *   din șiruri (`['a', 'b'].map((v) =>`, și cu `as const` sau între paranteze), dacă funcția e o săgeată scrisă pe loc,
  *   cu cel mult 2 parametri, fără rest (`functieAdmisa`, felia 10.9↑e-6: altfel ar putea schimba lista prin al treilea);
  * - parametrul întâi al unei funcții date lui `.map(` chemat pe un nume legat de un `const` de la nivelul modulului,
- *   neexportat, inițializat direct cu o asemenea listă;
+ *   neexportat, inițializat direct cu o asemenea listă (tot cu o săgeată scrisă pe loc, cel mult 2 parametri, fără rest);
  * - un parametru obligatoriu (fără `?`, fără valoare implicită, fără rest) cu tipul o uniune închisă de literali-șir.
  * și doar dacă legarea nu e atinsă altfel decât la declarare și la citire (o atribuire, `++` / `--`, `delete`, ținta unui
- * `for … of`). O listă de modul rămâne citită doar dacă fiecare altă apariție a numelui ei e o formă din lista albă
+ * `for … of`). O funcție dată unei metode a unei liste în afara formei admise are toți parametrii necunoscuți, oricare
+ * le-ar fi tipul. O listă de modul rămâne citită doar dacă fiecare altă apariție a numelui ei e o formă din lista albă
  * (felia 10.9↑e-5): `NUME.length`, `NUME.includes(…)` și câteva înrudite, sau `NUME.map(…)` / `forEach` / `filter` /
  * `some` … cu o funcție-săgeată scrisă pe loc, cu cel mult 2 parametri (`reduce`: 3), fără rest; orice altă apariție
  * (o funcție dată prin nume, o metodă din afara listei, numele dat mai departe) o face necunoscută. Orice nod cu
- * parametri e un domeniu de funcție; un tip de nod pe care cititorul nu-l cunoaște face tot fișierul necunoscut. Peste
+ * parametri e un domeniu de funcție (și blocul static de clasă, pentru `var`); un tip de nod pe care cititorul nu-l
+ * cunoaște, ori unul TypeScript care ține cod (`namespace`, `enum` …), face tot fișierul necunoscut. Peste
  * valori: un șir scris, o condiție între ele și un șablon (toate combinațiile, cel mult 200). Un fișier care nu se poate
  * citi dă valori necunoscute peste tot.
  */
@@ -88,14 +90,18 @@ export const TIPURI_CUNOSCUTE: ReadonlySet<string> = new Set([
   'VariableDeclaration', 'VariableDeclarator', 'WhileStatement', 'YieldExpression',
   // Din TypeScript, cele care țin o expresie sau leagă un nume.
   'TsAsExpression', 'TsConstAssertion', 'TsNonNullExpression', 'TsSatisfiesExpression', 'TsTypeAssertion',
-  'TsInstantiation', 'TsParameterProperty', 'TsEnumDeclaration',
+  'TsInstantiation', 'TsParameterProperty',
 ]);
 
 /** Tipurile TypeScript care țin o expresie (`x as T`, `x!` …): se citește doar expresia. */
 const TS_EXPRESII = new Set(['TsAsExpression', 'TsConstAssertion', 'TsNonNullExpression', 'TsSatisfiesExpression', 'TsTypeAssertion', 'TsInstantiation']);
 
 /** Tipurile TypeScript care țin cod sau leagă nume la rulare: cititorul nu le citește, deci fac fișierul necunoscut. */
-const TS_CU_COD = new Set(['TsModuleDeclaration', 'TsImportEqualsDeclaration', 'TsExportAssignment', 'TsNamespaceExportDeclaration']);
+const TS_CU_COD = new Set([
+  'TsModuleDeclaration', 'TsImportEqualsDeclaration', 'TsExportAssignment', 'TsNamespaceExportDeclaration',
+  // Inițializatorii unui `enum` sunt cod (felia 10.9↑e-8); în sursa editorului, `erasableSyntaxOnly` îl refuză oricum.
+  'TsEnumDeclaration',
+]);
 
 /**
  * Lista albă a formelor în care poate apărea numele unei liste de modul (felia 10.9↑e-5). Metodele care primesc o
@@ -201,7 +207,8 @@ const areParametri = (x: Obiect): boolean => Array.isArray(x.params);
 /** Declarațiile `var` din `n`, fără să intre în alte funcții. */
 function variabileVar(n: unknown, acc: string[] = []): string[] {
   if (Array.isArray(n)) { for (const x of n) variabileVar(x, acc); return acc; }
-  if (!eObiect(n) || areParametri(n)) return acc;
+  // Nici în alte funcții, nici într-un bloc static de clasă (e domeniul lui `var`).
+  if (!eObiect(n) || areParametri(n) || n.type === 'StaticBlock') return acc;
   if (n.type === 'VariableDeclaration' && n.kind === 'var') for (const d of noduri(n.declarations)) legate(d.id, acc);
   for (const [k, v] of Object.entries(n)) if (k !== 'span') variabileVar(v, acc);
   return acc;
@@ -347,6 +354,8 @@ class Cititor {
   bloc(x: Nod, d: Domeniu): Domeniu {
     const dom = new Domeniu(d, false);
     declaratii(noduri(x.stmts), dom, false);
+    // Un bloc static de clasă e un domeniu de funcție pentru `var` (felia 10.9↑e-8).
+    if (x.type === 'StaticBlock') for (const v of variabileVar(x.body)) dom.nume.set(v, necunoscut());
     if (x.type === 'SwitchStatement') for (const c of noduri(x.cases)) declaratii(noduri(c.consequent), dom, false);
     return dom;
   }
