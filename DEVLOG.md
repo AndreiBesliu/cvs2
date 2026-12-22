@@ -23183,6 +23183,26 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-22 — Felia 28.2↑-36: mărunțișurile recenziei lotului -15…-33 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „recenzia lotului -15…-33 (50986373766, 1,62 $): nimic important. […] Trei
+mărunțișuri, de pus în felia următoare (în -31 sau separat, cum crezi)”.
+
+**Started:** 22.12, 06:30.
+
+**Completed:** 22.12. Proba în browser a timpului lipsă, cu workerul estimării oprit; săgețile, Home și End închid meniul
+foii vechi; rândurile fișei în ordinea orei, starea liniei la zi.
+
+## 2026-12-22 — Felia 28.2↑-31: grila proprietăților în Clasic (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „28.2↑-31 (grila proprietăților) poate porni pe ramura ta, peste `1892aaed`.”
+
+**Started:** 22.12, 06:10.
+
+**Completed:** 22.12. Felia împărțită: grila aici, nodul ales în 28.2↑-34, textul pe grupuri în 28.2↑-35. În Clasic, panoul
+Proprietăți e o grilă (eticheta și valoarea pe același rând, cu linia dintre ele, aceeași coloană); doar CSS, adus cu bucata
+panoului. Pornirea +0,014 kB.
+
 ## 2026-12-22 — Felia 28.2↑-33: reparațiile recenziei lui -15…-5 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 22.12: „recenzia lui -15 + -32 + -5 (50971095449, 1,88 $ […]) a găsit un lucru important și

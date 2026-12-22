@@ -129,6 +129,9 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   width and height change together; open, only the side you typed. A positive angle rotates counterclockwise. Escape puts
   the value back, and text that isn't a number is refused, with the reason at the bottom. The lock stays as you left it.
 
+- **The Properties panel as a grid:** the same fields as in Islands, in rows with the label on the left and the value on
+  the right, with the line between them and the same column across the whole panel; each section's title is a group bar.
+
 The property grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid

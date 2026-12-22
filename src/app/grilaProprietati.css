@@ -1,0 +1,82 @@
+/*
+ * Grila proprietăților în Clasic (ADR 0254 §2, felia 28.2↑-31): aceleași date ca panoul din Insule, alt randament. Fiecare
+ * rând e o celulă de etichetă și una de valoare, cu linia dintre ele; coloana etichetelor e aceeași pe tot panoul; titlurile
+ * secțiunilor sunt bare de grup, cât panoul. Vine cu bucata panoului (la cerere): grila sosește odată cu el, deci nimic nu se
+ * mută, iar pornirea nu crește. Pe telefon, Clasicul e Insulele (felia 28.2↑-21), deci și panoul lor.
+ */
+@media not (max-width: 40rem) {
+  :root .aplicatie[data-aranjament='clasic'] .proprietati {
+    --coloana-eticheta: 42%;
+    padding: 0 0 var(--sp-2);
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati > h2 {
+    padding: var(--sp-1) var(--sp-2);
+  }
+
+  /* Nota de folosire, mai mică: o linie de ajutor, nu un chenar. */
+  :root .aplicatie[data-aranjament='clasic'] .proprietati > .prop-nota {
+    margin: 0 var(--sp-2) var(--sp-1);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--t-slab);
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati section > h3 {
+    margin: var(--sp-2) 0 0;
+    padding: 3px var(--sp-2);
+    background: var(--s-peste);
+    border-block: 1px solid var(--l-margine);
+    font-size: var(--fs-1);
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-grup {
+    margin: 0;
+    padding: 2px var(--sp-2);
+    border-bottom: 1px solid var(--l-margine);
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-rand {
+    grid-template-columns: var(--coloana-eticheta) minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-rand > dt {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 3px var(--sp-2);
+    border-right: 1px solid var(--l-margine);
+    overflow-wrap: anywhere;
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-rand > dd {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 1px var(--sp-2);
+    text-align: left;
+  }
+
+  /* Câmpul numeric umple celula: valoarea, apoi unitatea. */
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-rand .camp-numeric {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* Câmpurile și listele umplu celula, fără să o lățească (o listă se lățea după opțiunea cea mai lungă). */
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-rand :is(input, select) {
+    min-width: 0;
+  }
+
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-rand select {
+    width: 100%;
+  }
+
+  /* Ce nu e rând de grilă (butoane, note, secțiunile Tăierii) are marginea panoului. */
+  :root .aplicatie[data-aranjament='clasic'] .proprietati section > :not(h3, dl, .prop-grup) {
+    margin-inline: var(--sp-2);
+  }
+}

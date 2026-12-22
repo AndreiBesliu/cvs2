@@ -6,6 +6,7 @@ import '../ui/actiuniDocumentCalcul.ts';
 import { scaraNod } from '../model3d/inRelief.ts';
 import '../i18n/carcasa.ts';
 import '../i18n/export.ts';
+import './grilaProprietati.css';
 import { t } from '../i18n/t.ts';
 import { inaltimeConV, PLAFON, type Document, type FormaDoc, type FormaModel, type FormaRelief, type ImagineFoaie, type Incrustatie, type Nod, type Operatie, type Piesa } from '../model/document.ts';
 import { esteGaura, PUNTI_DOP_DREPT, susLaMicron, valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../model/incrustatie.ts';

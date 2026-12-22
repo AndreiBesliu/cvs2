@@ -405,6 +405,10 @@
       "ro": "Scanările și pozele",
       "en": "Scans and photos"
     },
+    "0a84df7f7d124864": {
+      "ro": "**Clasicul: grila proprietăților** (ADR 0254, „Implementarea (28.2↑-31)”; la cuvântul sesiunii principale, după -33; felia împărțită: nodul ales trece în 28.2↑-34, textul pe grupuri în 28.2↑-35). În Clasic, panoul Proprietăți e o grilă: eticheta și valoarea pe același rând, cu linia dintre ele, aceeași coloană pe tot panoul, titlurile secțiunilor ca bare de grup; doar CSS, adus cu bucata panoului. Pornirea +0,014 kB (numele fișierului de stil în harta bucăților; cu ușa și cu Atelierul 124,421 / 125). **Proba întâi:** `clasic.grila.spec.ts`. **Otrăvurile:** 28.2-31, 7 / 7.",
+      "en": "**Classic: the property grid** (ADR 0254, “Implementation (28.2↑-31)”; at the main session's word, after -33; slice split: the selected node moves to 28.2↑-34, the text in groups to 28.2↑-35). In Classic, the Properties panel is a grid: label and value on the same row, with the line between them, the same column across the panel, section titles as group bars; CSS only, brought with the panel's chunk. Startup +0.014 kB (the style file's name in the chunk map; with the door and the Workshop 124.421 / 125). **Test first:** `clasic.grila.spec.ts`. **Poisons:** 28.2-31, 7 / 7."
+    },
     "0a85bfda7cc862e9": {
       "ro": "Frezele de rest",
       "en": "Rest bits"
@@ -692,6 +696,10 @@
     "1286e939fbec0d49": {
       "ro": "Clasicul: docul din stânga cu filele Proiect și Vectori",
       "en": "Classic: the left dock with the Project and Vectors tabs"
+    },
+    "129f0534a1217aab": {
+      "ro": "Clasicul: grila proprietăților",
+      "en": "Classic: the property grid"
     },
     "12b2f97ec1ea8d8e": {
       "ro": "**Distanța dintre două forme, în Măsoară** (ADR 0332 §3, propus; răspunsul 4a). Shift + clic pe o formă, apoi pe alta: distanța cea mai mică dintre contururile lor, cu linia ei; sub freza profilului exterior al vreuneia (cea mai mare), „Sub freza T1 Ø6”. Nimic în proiect. Pur în `src/model/distantaForme.ts` (eșantioane la cel mult 0,5 mm, apoi secțiunea de aur). Manualul, în ambele limbi. Tot aici, proba `cote.marunte.spec.ts:41`, căzută de două ori sub încărcare: citea panoul înainte să se refacă. **Probele:** `distanta.forme.test.ts` (8), `cote.serie.spec.ts` (+1). **Otrăvurile:** `test/otravuri/10.4z3.py`. **Mărimea:** în bucata cotelor; pornirea neatinsă.",
@@ -1176,6 +1184,10 @@
     "1f94992352b4a559": {
       "ro": "**Verificarea vectorilor, detectarea și panoul, adusă din etapa 10** (fără mașină; ADR 0124; „vreau sa deschidem worktrees pentru urmatoarele etape”, apoi „porneste worktrees”; în worktree-ul `wip/10.1-vectori`). Rândul de prag „Verificarea și repararea vectorilor” s-a despărțit: 10.1↑ (acum: găsirea și arătarea) și 10.2↑ (reparațiile, după întrebări). **Verifică vectorii**, în extensia barei, după boolean și degrupare, caută pe toată foaia (sau pe instanțele alese) cinci feluri de probleme, fără să schimbe proiectul: **duplicatele** (aceleași noduri în toleranța de 0,01 mm, cu orice start și sens, și între piese; rămâne prima formă), **intersecțiile** dintre forme (tăieturi, atingeri, suprapuneri), **autointersecțiile** (cu aria buclei mai mici și procentul ei: „buclă mică” sub 1 %), **nodurile prea apropiate** (un segment sub toleranță, sau nodurile a două forme) și **căile deschise** (cu golul dintre capete). Pe pânză, fiecare are un cerc de mărime fixă: roșu în aceeași formă, verde între forme; un clic pe rând alege instanța. Calculul stă în workerul CAM, panoul vine la cerere (2,3 kB). **Probele:** valorile pe hârtie (cercurile, fundița de 100 mm², bucla de 1,5 mm² din 100, cubica care se taie în (0, 9/7), nodurile la 0,001 mm), corpusul plantat al pragului (10 duplicate, 8 perechi de noduri, 6 intersecții, 5 bucle: toate, fără alarme false, cu culoarea lor), același corpus citit din DXF, e2e pe un DXF importat; mutațiile 18 / 18.",
       "en": "**Vector check, detection and panel, brought forward from stage 10** (no machine; ADR 0124; “vreau sa deschidem worktrees pentru urmatoarele etape”, then “porneste worktrees”; in the `wip/10.1-vectori` worktree). The threshold row “Vector checking and repair” was split: 10.1↑ (now: finding and showing) and 10.2↑ (the repairs, after the questions). **Check vectors**, in the bar extension, after boolean and ungrouping, searches the whole sheet (or the selected instances) for five kinds of problems, without changing the project: **duplicates** (the same nodes within the 0.01 mm tolerance, from any start and in either direction, also across parts; the first shape stays), **intersections** between shapes (crossings, touches, overlaps), **self-intersections** (with the area of the smaller loop and its share: a “small loop” below 1 %), **nodes too close** (a segment below the tolerance, or the nodes of two shapes) and **open paths** (with the gap between the ends). On the canvas, each one has a circle of fixed size: red in the same shape, green between shapes; a click on a row selects the instance. The calculation runs in the CAM worker, the panel loads on demand (2.3 kB). **The proofs:** the values on paper (the circles, the 100 mm² bow tie, the 1.5 mm² loop out of 100, the cubic crossing itself at (0, 9/7), the nodes 0.001 mm apart), the planted threshold corpus (10 duplicates, 8 node pairs, 6 intersections, 5 loops: all of them, no false alarms, with their colour), the same corpus read from DXF, e2e on an imported DXF; mutations 18 / 18."
+    },
+    "1fc4318aac359b77": {
+      "ro": "Clasicul: mărunțișurile recenziei lotului -15…-33",
+      "en": "Classic: small fixes from the review of the batch -15…-33"
     },
     "1fc49292acca1572": {
       "ro": "Numărul panoului gravat pe el",
@@ -5336,6 +5348,10 @@
     "9365e78976b47c0c": {
       "ro": "crestele pe hârtie, fundul plat",
       "en": "the crests on paper, the flat bottom"
+    },
+    "9383389214912b98": {
+      "ro": "**Clasicul: mărunțișurile recenziei lotului -15…-33** (50986373766, la cererea sesiunii principale). Proba în browser a timpului lipsă oprește workerul CAM al estimării (cel al traseului pornește), deci cade dacă respingerea lui `timpTraseu` nu mai ajunge la `timpRespins`; în filele foilor, săgețile, Home și End închid meniul foii vechi (`aria-expanded` cu el), cu proba; rândurile lui -5, -32, -33, -31 în ordinea orei, starea liniei la zi. **Proba întâi:** `clasic.trasee.spec.ts`, `clasic.foi.spec.ts`. **Otrăvurile:** 28.2-36, 3 / 3.",
+      "en": "**Classic: small fixes from the review of the batch -15…-33** (50986373766, at the main session's request). The browser test for the missing time stops the CAM worker of the estimate (the toolpath's starts), so it fails if the rejection of `timpTraseu` no longer reaches `timpRespins`; on the sheet tabs, the arrows, Home and End close the old sheet's menu (`aria-expanded` with it), with the test; the rows of -5, -32, -33, -31 in time order, the line's status up to date. **Test first:** `clasic.trasee.spec.ts`, `clasic.foi.spec.ts`. **Poisons:** 28.2-36, 3 / 3."
     },
     "939d19db6e9069d7": {
       "ro": "**Planificatorul Trenuleț adaptat pentru cvs2** (fără mașină; ADR 0161; a doua felie a pasului E2 din linia Trenuleț, în worktree-ul `wip/trenulet`; „Da, pornește 3.Tb”). Intrarea extensiei pune `window.cvs2`, iar sursele rămân aceleași pentru claude.ai, copia de pe calculator și extensie. În cvs2, textul circuitelor spune că stau doar în browserul acesta, „Trimite la cvs2” vorbește de fereastra Mașina, iar three.js nu se mai cere de pe cdnjs. Marcajul și șabloanele n-au atribute `style`: clasele țin locul lor, culorile din date se pun prin CSSOM, deci cadrul nu mai are niciun refuz CSP. În exportul CNC, „Pe mașină, prin cvs2”: starea, încărcarea, pornirea și reluarea cu confirmarea lui cvs2, pauza, oprirea. `referinte.js --compara` (622 de ieșiri, 0 diferențe) intră în poarta unitară. Probele: 3 teste unitare noi, 2 e2e noi în Edge, 26 / 26 de otrăvuri prinse.",
