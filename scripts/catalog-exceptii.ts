@@ -5,9 +5,10 @@
  * `test/unit/utilizare.catalog.test.ts`), cu fișierul și rândul: ori se scrie literal (`data-camp="aseaza-x"`), ori intră
  * aici, cu motivul. O excepție fără expresia ei în sursă oprește și ea scriptul, deci lista rămâne exactă.
  *
- * Din felia 10.9↑e, scriptul citește singur valorile unei condiții între șiruri scrise (`c ? 'a' : 'b'`) și ale unei variabile
- * din care se vede lista (o listă scrisă sau o constantă din fișier, parcursă cu `.map((v) =>`; un parametru `v: 'a' | 'b'`),
- * și ale unui șablon făcut din ele: acelea intră în catalog fără excepție, iar o excepție rămasă pentru ele oprește scriptul.
+ * Din felia 10.9↑e (pe arborele sintactic din 10.9↑e-3, `catalog-valori.ts`), scriptul citește singur valorile unei condiții
+ * între șiruri scrise (`c ? 'a' : 'b'`), ale unui nume legat, după domeniu, de parametrul lui `.map(` pe o listă scrisă sau pe
+ * un `const` de modul cu o listă scrisă, ori de un parametru `v: 'a' | 'b'`, și ale unui șablon făcut din ele: acelea intră
+ * în catalog fără excepție, iar o excepție rămasă pentru ele oprește scriptul.
  *
  * Cheia: fișierul, atributul și expresia, cu spațiile strânse (nu rândul, care se mută). Doar editorul (fără `src/admin/`).
  */

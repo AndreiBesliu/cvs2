@@ -13,7 +13,7 @@ X = 'scripts/catalog-exceptii.ts'
 o('M01', C, "    neiertate: deIertat.filter((g) => !iertate.has(cheie(g.fisier, g.atribut, g.expresie))),", "    neiertate: [],", 'ca', 'nicio expresie refuzată')
 o('M02', C, "    ramase: exceptii.filter(([f, a, e]) => !vazute.has(cheie(f, a, e)))\n", "    ramase: [].filter(() => true)\n", 'ca', 'excepțiile rămase fără sursă nu se mai spun')
 o('M03', C, "      if (!peControl(text, m.index)) continue;\n      const acolada", "      const acolada", 'ca', 'și expresiile de pe elemente care nu sunt controale')
-o('M04', C, "    if (DIN_COD.has(p)) continue;\n    for (const m of text.matchAll(new RegExp(", "    for (const m of text.matchAll(new RegExp(", 'ca', 'și atributele puse de cod (acțiuni, unelte)')
+o('M04', C, "  const atribute = NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a]) => a);", "  const atribute = NUMIRE.map(([a]) => a);", 'ca', 'și atributele puse de cod (acțiuni, unelte)')
 o('M05', C, "      else if (c === '$' && text[j + 1] === '{') { stiva.push('{'); j++; }", "      else if (c === '$' && text[j + 1] === '{') { j++; }", 'ca', 'șablonul cu ${…} în el se taie greșit')
 o('M06', C, "const linie = text.slice(0, m.index).split('\\n').length;", "const linie = text.slice(0, m.index).split('\\n').length - 1;", 'ca', 'rândul greșit')
 o('M07', C, "const cheie = (fisier: string, atribut: string, expresie: string): string => `${fisier}\\t${atribut}\\t${expresie.replace(/\\s+/g, ' ').trim()}`;", "const cheie = (fisier: string, atribut: string, expresie: string): string => `${fisier}\\t${atribut}\\t${expresie}`;", 'ca', 'spațiile nu se mai strâng în cheie')

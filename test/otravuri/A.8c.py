@@ -63,7 +63,7 @@ o('K04', N, '  return idBun(n) ? n : null;', '  return n;', 'catalog', 'un nume 
 o('K05', K, "=== 'src/admin' ? [] :", "=== 'src/nimic' ? [] :", 'catalog', 'controalele adminului intră în catalog')
 o('K06', K, '  if (/^[A-Z]/.test(eticheta) || ETICHETE_CONTROL.has(eticheta)) return true;\n  return RE_ROL.test(',
   '  return true;\n  return RE_ROL.test(', 'catalog', 'orice element cu un atribut de nume intră, nu doar controalele')
-o('K07', K, 'NUMIRE.filter(([, p]) => !DIN_COD.has(p))', 'NUMIRE.filter(() => true)', 'catalog',
+o('K07', K, 'NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a, p])', 'NUMIRE.filter(() => true).map(([a, p])', 'catalog',
   'ce pune codul (registrul, uneltele) intră și în catalog')
 o('K08', K, '|switch|slider|dialog)"/', '|switch|slider)"/', 'catalog', 'ferestrele nu intră: dialogurile nu se numesc')
 

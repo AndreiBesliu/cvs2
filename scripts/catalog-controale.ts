@@ -17,6 +17,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { DIN_COD, NUMIRE, numeDin } from '../src/app/numeControl.ts';
 import { EXCEPTII, MOTIVE } from './catalog-exceptii.ts';
+import { valoriAtribute } from './catalog-valori.ts';
+
+export { valoriLiterale } from './catalog-valori.ts';
 
 const RADACINA = join(import.meta.dirname, '..');
 export const FISIER_CATALOG = join(RADACINA, 'src', 'app', 'catalogControale.ts');
@@ -77,129 +80,11 @@ export function catalogDinSursa(): string[] {
 
 /**
  * Un atribut de nume scris ca expresie, cu rândul (de la 1), expresia cu spațiile strânse și, când se pot citi din sursă
- * (`valoriExpresie`), valorile pe care le poate lua.
+ * (`valoriAtribute`, pe arborele sintactic), valorile pe care le poate lua.
  */
 export interface Expresie {
   readonly fisier: string; readonly linie: number; readonly atribut: string; readonly expresie: string;
   readonly valori?: readonly string[];
-}
-
-const RE_SIR = /^(?:'([^'\\]*)'|"([^"\\]*)")$/;
-
-/** Pură: indicele primului `semn` de la nivelul de sus (în afara șirurilor, șabloanelor și parantezelor), de la `de`; -1. */
-function laNivelulDeSus(s: string, semn: string, de = 0): number {
-  let adanc = 0;
-  for (let j = de; j < s.length; j++) {
-    const c = s[j]!;
-    if (c === "'" || c === '"' || c === '`') {
-      for (j++; j < s.length && s[j] !== c; j++) if (s[j] === '\\') j++;
-    } else if (adanc === 0 && c === semn) return j;
-    else if ('([{'.includes(c)) adanc++;
-    else if (')]}'.includes(c)) adanc--;
-  }
-  return -1;
-}
-
-/** Pură: valorile unui șir scris sau ale unei condiții între șiruri scrise (`c ? 'a' : b ? 'b' : 'c'`); null altfel. */
-export function valoriLiterale(expresie: string): string[] | null {
-  const e = expresie.trim();
-  const m = RE_SIR.exec(e);
-  if (m) return [m[1] ?? m[2] ?? ''];
-  // „?” al condiției: nu „?.” și nici „??”.
-  let q = laNivelulDeSus(e, '?');
-  while (q >= 0 && (e[q + 1] === '?' || e[q + 1] === '.' || e[q - 1] === '?')) q = laNivelulDeSus(e, '?', q + (e[q + 1] === '?' ? 2 : 1));
-  if (q < 0) return null;
-  // „:” pereche: sare peste „?” … „:” din ramura întâi.
-  let adanc = 0;
-  for (let j = q + 1; j < e.length; j++) {
-    const k = laNivelulDeSus(e, e.indexOf('?', j) >= 0 && e.indexOf('?', j) < e.indexOf(':', j) ? '?' : ':', j);
-    if (k < 0) return null;
-    if (e[k] === '?') { adanc++; j = k; continue; }
-    if (adanc > 0) { adanc--; j = k; continue; }
-    const a = valoriLiterale(e.slice(q + 1, k));
-    const b = valoriLiterale(e.slice(k + 1));
-    return a && b ? [...a, ...b] : null;
-  }
-  return null;
-}
-
-/** Pură: elementele unei liste scrise doar din șiruri (`['a', 'b']`), sau null. */
-function lista(text: string): string[] | null {
-  const elemente = text.trim().replace(/^\[|\]$/g, '').split(',').map((x) => x.trim()).filter((x) => x !== '');
-  const valori = elemente.map((x) => RE_SIR.exec(x)).map((m) => (m ? m[1] ?? m[2] ?? '' : null));
-  return valori.length > 0 && valori.every((v) => v !== null) ? (valori as string[]) : null;
-}
-
-/**
- * Pură: valorile unei variabile `v` folosite la `poz`, după cea mai apropiată declarație de dinainte, în același fișier:
- * o listă scrisă parcursă cu `.map((v`, o constantă din fișier cu o listă scrisă parcursă la fel, sau un parametru
- * `v: 'a' | 'b'` (tipul doar din șiruri, încheiat cu `,`, `)` sau `=`). Orice altă legare a numelui (un parametru,
- * o destructurare, altă parcurgere, `const`), dacă e cea mai apropiată, lasă valorile necunoscute: atunci expresia
- * își cere excepția, în loc să ia o listă de mai sus, dintr-un alt domeniu.
- */
-function valoriVariabila(text: string, poz: number, v: string): string[] | null {
-  const inainte = text.slice(Math.max(0, poz - 4000), poz);
-  const n = escapa(v);
-  const candidati: { poz: number; valori: string[] | null }[] = [];
-  for (const m of inainte.matchAll(new RegExp(`(\\[[^\\[\\]]*\\])(?:\\s+as\\s+const)?\\)?\\.map\\(\\(${n}\\s*[,):]`, 'g'))) {
-    candidati.push({ poz: m.index + m[0].indexOf('.map('), valori: lista(m[1]!) });
-  }
-  for (const m of inainte.matchAll(new RegExp(`\\b([A-Z][A-Z0-9_]*)\\)?\\.map\\(\\(${n}\\s*[,):]`, 'g'))) {
-    const d = new RegExp(`\\bconst\\s+${escapa(m[1]!)}\\b[^=]*=\\s*(\\[[^\\[\\]]*\\])`).exec(text);
-    candidati.push({ poz: m.index + m[0].indexOf('.map('), valori: d ? lista(d[1]!) : null });
-  }
-  for (const m of inainte.matchAll(new RegExp(`[(,]\\s*${n}\\s*:\\s*((?:'[^']*'|"[^"]*")(?:\\s*\\|\\s*(?:'[^']*'|"[^"]*"))+)\\s*[,)=]`, 'g'))) {
-    candidati.push({ poz: m.index, valori: lista(m[1]!.replace(/\|/g, ',')) });
-  }
-  // Orice altă legare a numelui, fără listă de văzut: dacă e cea mai apropiată, valorile nu se știu. Lista parcursă
-  // chiar acolo (`[…].map((v`) are poziția la `.map(`, deci câștigă peste legarea ei din parametri.
-  const legari: number[] = [];
-  const cuNumele = (t: string): boolean => new RegExp(`(?<![\\w$.])${n}(?![\\w$])`).test(t);
-  // Parametrii unei funcții săgeată, ai unei metode (`m(v) {`) sau ai lui `function f(v) {` (și destructurările din
-  // ei). Prinde și `if (v) {`: o citire mai puțin, niciodată una greșită. Apoi parametrul unic fără paranteze, `const v`
-  // și destructurarea lui.
-  for (const m of inainte.matchAll(/\(([^()]*)\)\s*(?::[^=;{}()]*)?(?:=>|\{)/g)) {
-    // Parametrii lui `.map(` după o listă văzută sunt chiar legarea ei: nu o ascund.
-    const dupaLista = candidati.some((c) => c.valori && c.poz + '.map('.length === m.index);
-    if (!dupaLista && cuNumele(m[1]!)) legari.push(m.index);
-  }
-  for (const m of inainte.matchAll(new RegExp(`(?<![\\w$.])${n}\\s*=>|\\b(?:const|let|var)\\s+(?:${n}\\b|[{[][^=;]*[}\\]]\\s*=)`, 'g'))) {
-    if (cuNumele(m[0].replace(/^(const|let|var)/, ''))) legari.push(m.index);
-  }
-  for (const p of legari) candidati.push({ poz: p, valori: null });
-  const cel = (c: { poz: number; valori: string[] | null }): number => c.poz + (c.valori ? 0.5 : 0);
-  return candidati.sort((a, b) => cel(b) - cel(a))[0]?.valori ?? null;
-}
-
-/**
- * Pură: valorile pe care le poate lua expresia unui atribut de nume, citite din sursă: un șir scris, o condiție între
- * șiruri scrise, o variabilă cu valorile din `valoriVariabila`, sau un șablon din acestea (toate combinațiile, cel mult
- * 200). Null dacă vreo parte nu se poate citi: atunci expresia își cere excepția.
- */
-export function valoriExpresie(text: string, poz: number, expresie: string): string[] | null {
-  const e = expresie.trim();
-  const lit = valoriLiterale(e);
-  if (lit) return lit;
-  if (/^[A-Za-z_$][\w$]*$/.test(e)) return valoriVariabila(text, poz, e);
-  if (!e.startsWith('`') || !e.endsWith('`')) return null;
-  let rezultat = [''];
-  let j = 1;
-  while (j < e.length - 1) {
-    const d = e.indexOf('${', j);
-    const capat = d < 0 || d >= e.length - 1 ? e.length - 1 : d;
-    const fix = e.slice(j, capat);
-    if (fix.includes('\\')) return null;
-    rezultat = rezultat.map((r) => r + fix);
-    if (capat === e.length - 1) break;
-    const inchis = laNivelulDeSus(e, '}', d + 2);
-    if (inchis < 0) return null;
-    const parte = valoriExpresie(text, poz, e.slice(d + 2, inchis));
-    if (!parte) return null;
-    rezultat = rezultat.flatMap((r) => parte.map((x) => r + x));
-    if (rezultat.length > 200) return null;
-    j = inchis + 1;
-  }
-  return rezultat;
 }
 
 /** Pură: textul dintre acolada de la `poz` și perechea ei, peste șiruri și șabloane (cu `${…}` în ele); null dacă nu se închide. */
@@ -227,13 +112,18 @@ function intreAcolade(text: string, poz: number): string | null {
 /** Pură: atributele de nume scrise ca expresie din `text`, pe controale și ferestre (`peControl`), fără cele din cod. */
 export function expresiiDin(text: string, fisier: string): Expresie[] {
   const gasite: { poz: number; e: Expresie }[] = [];
-  for (const [a, p] of NUMIRE) {
-    if (DIN_COD.has(p)) continue;
-    for (const m of text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}=\\{`, 'g'))) {
+  const atribute = NUMIRE.filter(([, p]) => !DIN_COD.has(p)).map(([a]) => a);
+  // Valorile, pe arborele sintactic (`catalog-valori.ts`): a i-a apariție din text e a i-a din arbore, cât se potrivesc.
+  const dinArbore = text.includes('={') ? valoriAtribute(text, fisier, atribute) : null;
+  for (const a of atribute) {
+    const aparitii = [...text.matchAll(new RegExp(`(?<![\\w-])${escapa(a)}=\\{`, 'g'))];
+    const citite = dinArbore?.get(a);
+    const potrivite = citite && citite.length === aparitii.length ? citite : null;
+    for (const [i, m] of aparitii.entries()) {
       if (!peControl(text, m.index)) continue;
       const acolada = m.index + a.length + 1;
       const expresie = (intreAcolade(text, acolada) ?? text.slice(acolada + 1, acolada + 61)).replace(/\s+/g, ' ').trim();
-      const valori = valoriExpresie(text, m.index, expresie);
+      const valori = potrivite?.[i] ?? null;
       const linie = text.slice(0, m.index).split('\n').length;
       gasite.push({ poz: m.index, e: { fisier, linie, atribut: a, expresie, ...(valori ? { valori } : {}) } });
     }

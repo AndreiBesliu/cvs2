@@ -374,3 +374,39 @@ greșită. Sursa de azi nu se schimbă: catalogul rămâne cu aceleași 951 de n
 rămasă: o legare pe care niciuna dintre aceste forme n-o prinde (de exemplu parametrii unei funcții cu
 paranteze în tipuri, `(f: (x: T) => U, v)`) tot nu se vede; o regulă nouă de citire vine cu cazul ei în
 `utilizare.catalog.test.ts`.
+
+## Felia 10.9↑e-3 (22.12.2026): valorile citite pe arborele sintactic, după domeniu
+
+A doua recenzie (pe 10.9↑e și e-2) a găsit încă două lucruri importante, tot latente: o legare din afară pierdea în fața
+unei liste dintr-un domeniu închis aflate mai jos în text (`function P({ k }) { … (['a','b']).map((k) => …) …
+data-camp={k} }`), iar lista se citea fără să se uite ce o înconjoară (`BAZA.concat(['extra']).map(`,
+`cuPrefix(['a','b']).map(`, un `const` cu o listă prelucrată, prima declarație `const NUME` din fișier, chiar locală altei
+funcții). După două runde de expresii regulate cârpite, **cititorul s-a rescris pe arborele sintactic**
+(`scripts/catalog-valori.ts`, cu `@swc/core`, deja între dependențele de dezvoltare). Calea cealaltă, renunțarea la citire
+(înapoi la 10.9↑d, cu excepțiile explicite și cele 7 `conditie` scrise pe ramuri), era la fel de corectă, dar mai puțin
+folositoare: 20 de expresii ar fi cerut din nou excepții, iar 85 de nume ar fi ieșit din catalog.
+
+Regula e prudentă prin construcție. Pentru identificatorul din atribut, legarea se caută după domeniu, ca în JS (modulul,
+funcțiile cu parametrii lor, blocurile, `for`, `catch`, clasele; `var` ridicat la funcție), nu după locul din text. Valorile
+se citesc doar dacă legarea e:
+
+- parametrul întâi, un nume simplu, al unei funcții date lui `.map(` chemat direct pe o listă scrisă doar din șiruri (și cu
+  `as const` sau între paranteze);
+- parametrul întâi al unei funcții date lui `.map(` chemat pe un nume legat de un `const` de la nivelul modulului (și
+  exportat), inițializat direct cu o asemenea listă;
+- un parametru cu tipul o uniune închisă de literali-șir (și cu o valoare implicită).
+
+Orice altă legare (al doilea parametru, o destructurare, un `const` local, un import, un nume nedeclarat, altă parcurgere
+decât `.map`) dă valori necunoscute, deci expresia își cere excepția. Peste ele rămân, pe noduri, șirul scris, condiția și
+șablonul (cel mult 200 de combinații). A i-a apariție `atribut={` din text ia valorile celei de-a i-a din arbore doar cât
+numărul lor se potrivește (o apariție dintr-un comentariu le lasă necunoscute pe toate ale atributului), iar un fișier care
+nu se poate citi dă valori necunoscute peste tot.
+
+Sursa de azi nu se schimbă: catalogul rămâne cu aceleași 951 de nume, iar excepțiile, aceleași 117 (`fila-stanga-${f}`, scoasă
+de linia aranjamentelor în unirea 320, rămâne tot necitită: lista ei e locală). Scriptul catalogului ține acum ~3 s în loc de ~0,4 s (citește fiecare fișier al editorului). Probele:
+scenele celor trei recenzii, toate roșii pe cititorul pe text, și cazurile care deosebesc ramurile. Otrăvurile sunt în
+`test/otravuri/10.9e3.py`; listele `10.9e` și `10.9e2` au rămas fără cod de prins și sunt goale, cu nota lor.
+
+Limita știută: citirea e prudentă, nu completă. O listă venită altfel decât scrisă direct sau dintr-un `const` de modul
+(un import, o listă locală, `Object.keys(...)`) cere excepția, chiar dacă valorile se văd la o privire; o regulă nouă de
+citire vine cu cazul ei în `utilizare.catalog.test.ts`.
