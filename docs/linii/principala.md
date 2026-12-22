@@ -163,6 +163,24 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, înainte de prânz (după unirile 329 și 330)
+
+- **Unirea 329: 28.2↑-34 (aranjamentele), în `main`** (`3eb793ea0`, exact arborele lui `fa668429a`). Nodul ales în grila
+  Clasicului; porțile pe `7c6b9c14f` (completul 51011607417, rapidul 51011609928); otrăvurile 8 / 8. Linia pornește
+  28.2↑-35 (textul pe grupuri), cu pornirea la 124,424 / 125 kB.
+- **Unirea 330: 3.Bp (modelul recenziei), în `main`** (`85ab22bbc`). Rapidul ramurii, verde pe `a15f1d727` (51024682884);
+  restul arborelui, al lui `main`. Pachetul agentului 0.3.354, intrarea `model` (listă albă: Opus 5.5 implicit, Opus 5.6).
+- **Proba Opus 5.6** (owner: „Fă proba”): cinci recenzii, pornite la 10:02.
+  - 10.9↑e-6 (`9c2c8f06`, baza `113fbd1c`), unde Opus 5.5 a găsit o greșeală importantă (51010727848, 1,16 $, pe pachetul
+    vechi): 51028080447 (5.6) și 51028093063 (5.5, martor pe pachetul nou).
+  - 28.2↑-34 (`7c6b9c14f`, baza `9ea73ebe6`): 51028097729 (5.5) și 51028113664 (5.6). E și recenzia unirii 329.
+  - 3.Bp (`8bb8c073f`, baza `432969a09`): 51028118548 (5.5), recenzia unirii 330.
+- **Publicarea lui `432969a09`** (unirea 328) așteaptă completul 51015317412. Un push în `main` strică publicarea doar până
+  pornește completul ei; după aceea, merge pe sha-ul ei. Apoi o publicare nouă pentru vârful de acum.
+- **3.Bn** (gărzile senderului): codul, probele și documentele, gata necomise în `/home/user/cvs2-sender`; suita unitară
+  întreagă rulează. **La linia exportului:** felia 1 din audit (turația). **Tăierea:** 10.9↑e-7 raportat de linie
+  (`baada5e17`), de unit după porți și recenzie.
+
 ## Starea pe 22.12.2026, la prânz (după unirea 328)
 
 - **Pe test: `a949a641`** (unirile 324, 326, 327), proba de fum bună. Prima publicare s-a oprit la un push al registrului făcut cât rula (scriptul pornește completul doar pe vârful lui `main`). **Nimic nu se împinge în `main` cât rulează o publicare.**
