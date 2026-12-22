@@ -2,7 +2,8 @@
 # owner-ului, nu din abonament. Cheia stă în mediul `claude` al depozitului (secretul ANTHROPIC_API_KEY), pe care GitHub îl
 # dă doar workflow-ului pornit de pe `main`. O pornește sesiunea principală la fiecare unire, pe commit-ul raportat de linie:
 #   gh workflow run agent.yml --ref main -f cap=<sha> [-f baza=<sha>] [-f felia=3.Cu-1…3] [-f adr="0342 0191"]
-#     [-f model=claude-opus-5-6]   (felia 3.Bp: doar din lista albă a scriptului; implicit claude-opus-5-5)
+#     [-f model=claude-opus-5-5]   (felia 3.Bp: doar din lista albă a scriptului; implicit claude-opus-5-6, din felia 3.Bq;
+#     pe feliile care mișcă mașina, sesiunea principală pornește amândouă modelele și unește după amândouă recenziile)
 # Cel mult 3 $ pe rulare (decizia owner-ului din 01.12.2026). Scriptul rulat e cel de pe `main` (`unelte/`), nu cel al
 # commit-ului recenzat (`depozit/`): o ramură nu poate schimba ce face cu cheia. Agentul doar citește `depozit/`: fără
 # comenzi, fără scriere, fără rețea (`scripts/agent/recenzie-calcul.ts`, `decizieUnealta`). Intrările ajung în `run:` doar
@@ -41,10 +42,10 @@ on:
         description: Modelul agentului (scriptul refuză orice alt nume)
         type: choice
         required: false
-        default: claude-opus-5-5
+        default: claude-opus-5-6
         options:
-          - claude-opus-5-5
           - claude-opus-5-6
+          - claude-opus-5-5
 
 permissions:
   contents: read

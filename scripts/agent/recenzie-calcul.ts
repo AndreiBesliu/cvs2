@@ -20,10 +20,11 @@ export const PLAFON_RECENZIE = 3;
 export const MARJA_PLAFON = 0.8;
 /**
  * Modelele pe care le poate primi recenzia (felia 3.Bp): doar Opus, fiindcă recenzia caută greșeli și nu se economisește
- * pe model; un model mai scump (Fable) cere întâi decizia owner-ului. Primul e cel implicit. Opus 5.6 a intrat pentru proba
- * cerută de owner pe 22.12 („Fă proba”): aceeași felie, recenzată de amândouă, comparată înainte de a schimba implicitul.
+ * pe model; un model mai scump (Fable) cere întâi decizia owner-ului. Primul e cel implicit. Opus 5.6 e implicit din felia
+ * 3.Bq, după proba din 22.12 („Fă proba”) și răspunsul owner-ului, „Ambele, pe mașină (Recommended)”: pe feliile care mișcă
+ * mașina (CAM, G-code, sender) se pornesc amândouă, iar unirea le așteaptă pe amândouă (ADR 0148).
  */
-export const MODELE_RECENZIE = ['claude-opus-5-5', 'claude-opus-5-6'] as const;
+export const MODELE_RECENZIE = ['claude-opus-5-6', 'claude-opus-5-5'] as const;
 export type ModelRecenzie = (typeof MODELE_RECENZIE)[number];
 /** Modelul implicit al recenziei. */
 export const MODEL_RECENZIE: ModelRecenzie = MODELE_RECENZIE[0];

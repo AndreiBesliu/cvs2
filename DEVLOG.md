@@ -23627,3 +23627,16 @@ ca să compar?”.
   `3.Bg.py` mutată pe lista albă. Rularea la uscat dă modelul ales și refuză Fable.
 
 **Completed:** 22.12, 12:20; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bq: recenzia implicită cu Opus 5.6, două recenzii pe mașină (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Ambele, pe mașină (Recommended)”, răspunsul owner-ului la întrebarea despre recenzii, după proba cu Opus 5.6 (3.Bp).
+**Started:** 22.12, 14:25.
+
+- `MODELE_RECENZIE` începe cu `claude-opus-5-6` (implicitul), iar intrarea `model` a workflow-ului `agent` are implicitul și
+  ordinea la fel.
+- Regula, în ADR 0148 și în CLAUDE.md: pe feliile care mișcă mașina, două recenzii (Opus 5.5 și Opus 5.6), unirea după
+  amândouă; pe restul, una, cu Opus 5.6.
+- Probele întâi (`agent.recenzie.test.ts`, 16; trei căzute pe codul de dinainte).
+
+**Completed:** 22.12, 14:40; porțile în CI.
