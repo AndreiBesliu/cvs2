@@ -32,7 +32,7 @@ import { FELURI_PROFIL, profilFreza } from '../model/profilFreza.ts';
 import { PLAFON, UNGHI_V_IMPLICIT } from '../model/document.ts';
 import { cuFrezeleBrowserului, deAdusDinBrowser, type Alegere } from '../model/frezeSincron.ts';
 import { pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
-import { citesteNumar, citesteViteza, citiriMii, textNumar, textViteza } from '../ui/numar.ts';
+import { citesteNumar, citesteViteza, citiriMii, pareMii, textNumar, textViteza } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
@@ -675,6 +675,8 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
               : m.mii === null ? t('freze.motiv.zecimale', { scris: text.trim(), zecimale: m.zecimale })
                 : t('freze.motiv.mii-sau', { scris: text.trim(), mii: m.mii, zecimale: m.zecimale });
           }
+          // Arată a mii, fără nicio citire bună (28.9↑f-4: „1.000.000”, turația „150,500”): motivul obișnuit, cu marginile.
+          if (pareMii(text)) return t('freze.motiv.margini', { max: textNumar(MARGINI_FREZA[k as 'turatie' | 'avans' | 'plonjare'], ro) });
         }
         return k === 'puncte' ? t('freze.motiv.puncte.lipsa') : t('freze.motiv.lipsa');
       case 'intreg': return t('freze.motiv.intreg');

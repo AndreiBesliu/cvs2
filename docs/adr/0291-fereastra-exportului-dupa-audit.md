@@ -622,3 +622,36 @@ cu proba întâi. **Mișcă mașina** (turația și avansurile din CSV): proba p
 - **Otrăvurile:** `28.9f-3.py`, 11 (7 unitare, 4 din browser); E03 din `28.9f-2.py`, rulată din nou pe proba bifei; ancorele
   mutate (U03, U04, U05, U08, E04 în `28.9f-2.py`; E12 în `28.9f.py`), rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑f-4 (22.12): reparațiile recenziei lui 28.9↑f-3
+
+Recenziile lui 28.9↑f-3 (51093781969, Opus 5.5; 51093787618, Opus 5.6) au găsit amândouă același lucru important, plus un
+mărunțiș adus de f-3; sesiunea principală unește 28.9↑f-2…f-4 împreună. Toate făcute, cu proba întâi. **Mișcă mașina**
+(plonjarea și avansul din CSV): proba pe mașină, întâi în aer, e a owner-ului.
+
+- **Rândul rupt care se termină cu o celulă goală se sare** (`randRupt`, `src/io/frezeFisier.ts`). Regula din f-3 cerea o
+  celulă *plină* după antet, deci trei rânduri rupte treceau: (1) antetul cu `nota` și `A,plata,6,18000,98,4250,300,` intra cu
+  avansul 98, plonjarea 4250 și nota „300”; (2) cu plonjarea lăsată goală, `A,plata,6,18000,98,4250,` (și `…,1,500,`) intra cu
+  plonjarea 4250 (500); (3) cu separatorul la capătul fiecărui rând și al antetului, „300” cădea sub coloana fără nume. Regula
+  nouă, aleasă de linie:
+  - cu separatorul virgulă, **orice rând mai lung decât antetul se sare**, și cel care se termină cu o celulă goală; separatorul
+    la capătul rândurilor e bun doar când îl are și antetul (atunci rândurile au cât el);
+  - cu orice separator, **un rând cu o valoare sub o coloană fără nume se sare**: o celulă plină după antet, sau sub o celulă
+    goală a antetului (de exemplu cea de după separatorul de la capătul antetului, și când rândul n-are separatorul acela);
+  - cu `;` sau tab, un număr nu se rupe: celulele goale de la capăt, mai multe decât în antet, rămân bune.
+  **Schimbare de comportament:** un CSV cu virgule cu separatorul la capătul rândurilor, dar nu și al antetului, se sărea
+  rând cu rând; mesajul importului spune acum și „dacă rândurile se termină cu virgulă, pune una și la capătul antetului”.
+  **Limita, scrisă și în probă:** un număr rupt urmat de ultima valoare lipsă cu totul (`A,plata,6,18000,98,4250` sub un antet
+  de 6 coloane, sau `…,98,4250,` sub unul cu separatorul la capăt) are exact celulele unui rând bun: nimic din fișier nu le
+  deosebește. Apără sfatul „98.4250”, cu punct (și ghilimelele), din mesaj și din manual.
+- **„Frezele mele”, fără nicio citire bună, dă motivul cu marginile** („Peste 0 și cel mult 100000.”), ca fereastra
+  exportului, în locul lui „Scrie un număr.”: avansul „1.000.000”, turația „150,500” (150500 trece de plafon, 150,5 nu e
+  întreg; se alege marginea, care spune ce nu merge la citirea cu mii) și pe un set pe material („Setul 1, avansul: …”).
+- **Proba** (scrisă întâi; pe codul lui 28.9↑f-3 cad două probe unitare, ambele probe din browser ale „Frezelor mele” la motiv,
+  iar cu motivul reparat, cea din browser la import): `test/unit/export.turatiePunct.test.ts` (cele trei cazuri, rândul cu
+  separatorul la capăt doar pe rând, rândul fără el sub antetul care îl are), `test/unit/frezeFisier.test.ts` (o valoare sub o
+  coloană fără nume, cu `;`), `test/e2e/export.turatie.spec.ts` (motivul la turație, la avans și pe un set; cele trei fișiere,
+  apoi freza bună a celui de-al treilea importată cu plonjarea 300).
+- **Otrăvurile:** `28.9f-4.py` (4 unitare, 4 din browser); ancorele U05, U06, U07 din `28.9f-3.py`, mutate pe `randRupt` și
+  rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.

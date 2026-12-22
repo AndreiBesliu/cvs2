@@ -152,15 +152,40 @@ test('CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separa
   assert.equal(semn.vitezeMii, 2);
   assert.deepEqual(semn.freze.map((f) => [f.nume, f.turatie]), [['C', 18_000]]);
   // Un rând cu mai multe celule pline decât antetul (28.9↑f-3): un număr cu virgulă, rupt de separatorul virgulă; luat cum e,
-  // avansul „98,4250” ar fi intrat ca 98, iar plonjarea ca 4250. Se sare, numărat separat; cu punct, merge; o celulă goală
-  // la capăt (separatorul de la sfârșit, din Excel) nu contează.
+  // avansul „98,4250” ar fi intrat ca 98, iar plonjarea ca 4250. Se sare, numărat separat; cu punct, merge. Cu separatorul
+  // virgulă, orice rând mai lung decât antetul se sare (28.9↑f-4), și cel care se termină cu o celulă goală: D are separatorul
+  // la capăt, iar antetul nu, deci nu se știe dacă celula goală e un capăt sau o plonjare lăsată goală după un număr rupt.
   const cel = citesteFisierFreze(enc('nume,fel,diametru,turatie,avans,plonjare\r\nA,plata,6,18000,98,4250,300\r\n'
     + 'B,plata,6,18,000,1000,300\r\nC,plata,6,18000,98.4250,300\r\nD,plata,6,18000,1000,300,\r\n'));
   assert.ok(cel.ok);
   if (!cel.ok) return;
-  assert.equal(cel.celuleMulte, 2);
-  assert.equal(cel.sarite, 2);
-  assert.deepEqual(cel.freze.map((f) => [f.nume, f.turatie, f.avans, f.plonjare]), [['C', 18_000, 98.425, 300], ['D', 18_000, 1000, 300]]);
+  assert.equal(cel.celuleMulte, 3);
+  assert.equal(cel.sarite, 3);
+  assert.deepEqual(cel.freze.map((f) => [f.nume, f.turatie, f.avans, f.plonjare]), [['C', 18_000, 98.425, 300]]);
+  // Cele trei rânduri rupte care se termină cu o celulă goală (recenzia lui 28.9↑f-3), toate sărite, nu primite cu plonjarea
+  // 4250 sau 500: (1) antetul cu nota, iar „300” ar fi căzut în notă; (2) plonjarea lăsată goală, la 98,4250 și la 1,500.
+  const cuNota = citesteFisierFreze(enc('nume,fel,diametru,turatie,avans,plonjare,nota\r\nA,plata,6,18000,98,4250,300,\r\n'
+    + 'B,plata,6,18000,98.4250,300,ok\r\n'));
+  assert.ok(cuNota.ok);
+  if (!cuNota.ok) return;
+  assert.equal(cuNota.celuleMulte, 1);
+  assert.deepEqual(cuNota.freze.map((f) => [f.nume, f.avans, f.plonjare, f.nota]), [['B', 98.425, 300, 'ok']]);
+  const golLaCapat = citesteFisierFreze(enc('nume,fel,diametru,turatie,avans,plonjare\r\nA,plata,6,18000,98,4250,\r\n'
+    + 'B,plata,6,18000,1,500,\r\nC,plata,6,18000,1.5,\r\n'));
+  assert.ok(golLaCapat.ok);
+  if (!golLaCapat.ok) return;
+  assert.equal(golLaCapat.celuleMulte, 2);
+  assert.deepEqual(golLaCapat.freze.map((f) => [f.nume, f.avans, f.plonjare]), [['C', 1.5, 300]]);
+  // (3) Separatorul la capătul fiecărui rând, și în antet: coloana de după el n-are nume. „300” ar fi căzut sub ea (7 celule
+  // pline, câte 6 coloane cu nume): se sare. Rândul cu celula de sub ea goală, cât antetul, e bun. (Limita, în ADR 0291: un
+  // număr rupt urmat de ultima valoare lipsă are exact celulele unui rând bun, deci nu se poate deosebi după celule.)
+  // Același rând fără separatorul de la capăt (D) are cât antetul, dar tot cu „300” sub coloana fără nume: se sare și el.
+  const capat = citesteFisierFreze(enc('nume,fel,diametru,turatie,avans,plonjare,\r\nA,plata,6,18000,98,4250,300,\r\n'
+    + 'C,plata,6,18000,1000,300,\r\nD,plata,6,18000,98,4250,300\r\n'));
+  assert.ok(capat.ok);
+  if (!capat.ok) return;
+  assert.equal(capat.celuleMulte, 2);
+  assert.deepEqual(capat.freze.map((f) => [f.nume, f.avans, f.plonjare]), [['C', 1000, 300]]);
   // Același avans cu punct, într-un CSV cu `;`: tot 98,425.
   const pv = citesteFisierFreze(enc(`${antet}A;plata;6;18000;98.4250;300\r\n`));
   assert.ok(pv.ok);

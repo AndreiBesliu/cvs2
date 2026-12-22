@@ -162,6 +162,9 @@ test.describe('în română', () => {
     await salveaza.click();
     await expect(turatie).toHaveAttribute('aria-invalid', 'true');
     await expect(f.locator('#freze-eroare-turatie')).toHaveText('Nu se știe dacă „18.000” înseamnă mii sau zecimale. Scrie 18000 sau 18, după cum ai vrut.');
+    // Fără nicio citire bună (28.9↑f-4): 150500 trece de plafon, iar 150,5 nu e o turație întreagă; motivul obișnuit, cu marginile.
+    await turatie.fill('150,500');
+    await expect(f.locator('#freze-eroare-turatie')).toHaveText('Peste 0 și cel mult 100000.');
     // O turație sub 1000 rot/min: bifa întâi, apoi „Salvează”.
     await turatie.fill('500');
     const mica = f.locator('[data-freze="turatie-mica"]');
@@ -220,11 +223,16 @@ test.describe('în română', () => {
     await avans.fill('98,425');
     await f.locator('[data-freze="salveaza"]').click();
     await expect(f.locator('#freze-eroare-avans')).toHaveText('Nu se știe dacă „98,425” înseamnă mii sau zecimale. Scrie 98425 sau 98,4250, după cum ai vrut.');
+    // Fără nicio citire bună (28.9↑f-4): „1.000.000” trece de plafon ca mii și nu e un număr zecimal; motivul cu marginile.
+    await avans.fill('1.000.000');
+    await expect(f.locator('#freze-eroare-avans')).toHaveText('Peste 0 și cel mult 100000.');
     await avans.fill('98,4250');
     // Și pe un set pe material.
     await f.locator('[data-freze="set-adauga"]').click();
     await f.locator('[data-freze-set="0"] [data-freze-set-camp="material"]').fill('MDF');
     const setAvans = f.locator('[data-freze-set="0"] [data-freze-set-camp="avans"]');
+    await setAvans.fill('1.000.000');
+    await expect(f.locator('#freze-eroare-materiale')).toHaveText('Setul 1, avansul: peste 0 și cel mult 100000.');
     await setAvans.fill('98,4250');
     await f.locator('[data-freze="salveaza"]').click();
     // Fișa arată ce se scrie (28.9↑f-3): „98,4250”, nu „98,425”, pe care editorul l-ar refuza.
@@ -252,8 +260,30 @@ test.describe('în română', () => {
     await writeFile(virgule, 'nume,fel,diametru,turatie,avans,plonjare\nE,plata,6,18000,98,4250,300\nF,plata,6,18000,98.4250,300\n');
     await f.locator('[data-freze="fisier"]').setInputFiles(virgule);
     await expect(imp).toContainText('Fișierul are o freză. O intrare nu e o freză bună și se sare.');
-    await expect(imp.locator('[data-freze="import-celule"]')).toHaveText('Una dintre ele are mai multe celule decât antetul: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.');
+    const celule = (n: string): string => `${n} mai multe celule decât antetul sau o valoare sub o coloană fără nume: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele; dacă rândurile se termină cu virgulă, pune una și la capătul antetului.`;
+    await expect(imp.locator('[data-freze="import-celule"]')).toHaveText(celule('Una dintre ele are'));
     await expect(imp.locator('[data-freze="import-mii"]')).toHaveCount(0);
+    // Rândurile rupte care se termină cu o celulă goală se sar și ele (28.9↑f-4): (1) cu nota în antet, „300” ar fi căzut în
+    // notă, iar plonjarea ar fi fost 4250; (2) plonjarea lăsată goală, la 98,4250 și la 1,500; (3) separatorul la capătul
+    // fiecărui rând și al antetului, cu „300” sub coloana fără nume.
+    const cazuri: ReadonlyArray<readonly [string, string, string]> = [
+      ['nota.csv', 'nume,fel,diametru,turatie,avans,plonjare,nota\nG,plata,6,18000,98,4250,300,\nH,plata,6,18000,98.4250,300,ok\n', 'Una dintre ele are'],
+      ['gol.csv', 'nume,fel,diametru,turatie,avans,plonjare\nI,plata,6,18000,98,4250,\nJ,plata,6,18000,1,500,\nK,plata,6,18000,1.5,\n', '2 dintre ele au'],
+      ['capat.csv', 'nume,fel,diametru,turatie,avans,plonjare,\nL,plata,6,18000,98,4250,300,\nN,plata,6,18000,1000,300,\n', 'Una dintre ele are'],
+    ];
+    for (const [nume, text, inceput] of cazuri) {
+      await imp.locator('[data-buton="renunta"]').click();
+      const fis = join(dosar, nume);
+      await writeFile(fis, text);
+      await f.locator('[data-freze="fisier"]').setInputFiles(fis);
+      await expect(imp).toContainText(inceput === '2 dintre ele au' ? 'Fișierul are o freză. 2 intrări nu sunt freze bune și se sar.'
+        : 'Fișierul are o freză. O intrare nu e o freză bună și se sare.');
+      await expect(imp.locator('[data-freze="import-celule"]')).toHaveText(celule(inceput));
+    }
+    // Freza bună din ultimul fișier intră cu plonjarea ei, 300, nu cu 4250.
+    await imp.locator('[data-freze="import-confirma"]').click();
+    await f.locator('.freze-rand-nume').getByText('N', { exact: true }).click();
+    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="plonjare"]')).toHaveText('300 mm/min');
   });
 });
 

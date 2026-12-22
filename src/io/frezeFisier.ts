@@ -111,6 +111,21 @@ function puncte(celula: string | undefined, virgula: boolean): Array<[number, nu
   });
 }
 
+/**
+ * Un rând cu celule pe care antetul nu le poate pune pe o coloană (28.9↑f-3, 28.9↑f-4): de obicei un număr cu virgulă într-un
+ * CSV cu virgule, rupt în două, deci celulele de după el sunt deplasate („98,4250” ar intra ca avans 98 și plonjare 4250).
+ * - Cu separatorul virgulă, orice rând mai lung decât antetul, și cel care se termină cu o celulă goală: „A,…,98,4250,” poate fi
+ *   un număr rupt urmat de plonjarea lăsată goală, nu un separator la capăt. Separatorul la capătul rândurilor e bun doar când
+ *   îl are și antetul (atunci rândurile au cât el).
+ * - Cu orice separator, o valoare sub o coloană fără nume: o celulă plină după antet, sau sub o celulă goală a antetului (de
+ *   exemplu cea de după separatorul de la capătul antetului).
+ * Cu `;` sau tab, un număr nu se rupe: celulele goale de la capăt, mai multe decât în antet, nu contează.
+ */
+function randRupt(r: readonly string[], antet: readonly string[], sep: string): boolean {
+  if (sep === ',' && r.length > antet.length) return true;
+  return r.some((c, i) => c.trim() !== '' && (antet[i] ?? '').trim() === '');
+}
+
 function dinCsv(text: string): CitireFreze {
   const sep = separatorGasit(text);
   const { randuri } = citesteCsv(text, sep);
@@ -127,8 +142,7 @@ function dinCsv(text: string): CitireFreze {
   const freze: Freza[] = [];
   let sarite = 0, vitezeMii = 0, celuleMulte = 0;
   for (const r of randuri.slice(1)) {
-    // Celule pline după ultima coloană a antetului (28.9↑f-3): un număr rupt de separator; restul celulelor ar fi deplasate.
-    if (r.slice(antet.length).some((c) => c.trim() !== '')) { sarite++; celuleMulte++; continue; }
+    if (randRupt(r, antet, sep)) { sarite++; celuleMulte++; continue; }
     const cel = (c: ColoanaCsv): string | undefined => { const i = loc.get(c); return i === undefined ? undefined : r[i]; };
     if (vitezaCuMii(cel('turatie')) || vitezaCuMii(cel('avans')) || vitezaCuMii(cel('plonjare'))) { sarite++; vitezeMii++; continue; }
     const nr = (c: ColoanaCsv): number | undefined => numar(cel(c), virgula);

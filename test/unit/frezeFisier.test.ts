@@ -83,6 +83,13 @@ test('CSV-ul: o coloană necesară lipsă (nume, fel, diametru) e refuzul; un r�
   assert.deepEqual(r.freze.map((f) => f.nume), ['A', 'E']);
   assert.equal(r.sarite, 3);
   assert.equal(r.celuleMulte, 1);
+  // Cu alt separator decât virgula, un număr nu se rupe: separatorul la capătul rândurilor (E) nu contează. O valoare sub o
+  // coloană fără nume se sare și aici (28.9↑f-4): nu se știe pe ce coloană ar fi trebuit să stea.
+  const fn = citesteFisierFreze(enc('nume;fel;;diametru\nA;plata;;6\nB;plata;x;6\n'));
+  assert.ok(fn.ok);
+  if (!fn.ok) return;
+  assert.deepEqual(fn.freze.map((f) => f.nume), ['A']);
+  assert.equal(fn.celuleMulte, 1);
   // „Plată” în Windows-1250: ă = 0xE3.
   const w = Uint8Array.from([...enc('nume;fel;diametru\nPlat'), 0xe3, ...enc(';plata;6\n')]);
   const rw = citesteFisierFreze(w);
