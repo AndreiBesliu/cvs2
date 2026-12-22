@@ -38,12 +38,6 @@ type Props = {
   readonly alegere: { readonly ales: CeModel; readonly onAlege: (r: CeModel) => void };
 };
 
-/**
- * Fereastra „Vectori din model” (ADR 0342, felia 3.Ct, cererea 1a): piesa 3D (un STL, ori plasa dublă trimisă din Easy
- * 3Draw) intră în foaie ca vectori: câte un contur pe fiecare treaptă (implicit), conturul văzut de sus sau secțiunea la o
- * înălțime. În stânga, așezarea (unitatea unui STL, fața de sus, rotirea, mărimea) și ce vectori; în dreapta, vectorii văzuți
- * de sus. Citirea și vectorii se fac în workerul modelului; „Importă” pune câte o piesă pe treaptă, aliniate, într-un pas.
- */
 // Butoanele radio cu valoarea scrisă ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
 function radioUnitate(u: 'mm' | 'inch' | 'cm' | 'm', ales: boolean, alege: () => void): ReactElement {
   return <label key={u}><input type="radio" name="vectori3d-unitate" checked={ales} data-camp={`vectori3d-unitate-${u}`} onChange={alege} />{u}</label>;
@@ -62,6 +56,12 @@ function radioFel(f: 'trepte' | 'umbra' | 'sectiune', ales: boolean, alege: () =
   );
 }
 
+/**
+ * Fereastra „Vectori din model” (ADR 0342, felia 3.Ct, cererea 1a): piesa 3D (un STL, ori plasa dublă trimisă din Easy
+ * 3Draw) intră în foaie ca vectori: câte un contur pe fiecare treaptă (implicit), conturul văzut de sus sau secțiunea la o
+ * înălțime. În stânga, așezarea (unitatea unui STL, fața de sus, rotirea, mărimea) și ce vectori; în dreapta, vectorii văzuți
+ * de sus. Citirea și vectorii se fac în workerul modelului; „Importă” pune câte o piesă pe treaptă, aliniate, într-un pas.
+ */
 export function FereastraVectori3D({ nume, octeti, stareImporta, importa, onImportat, onInchide, coada, onSari, de, jurnal, alegere }: Props) {
   const limba = useLimba();
   const nr = (x: number, z = 2): string => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: z }).format(x);

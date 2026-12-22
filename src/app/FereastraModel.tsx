@@ -48,12 +48,6 @@ type Props = {
   readonly alegere?: { readonly ales: CeModel; readonly onAlege: (r: CeModel) => void };
 };
 
-/**
- * Fereastra „Model 3D” (ADR 0350 §8, felia 20.1↑c): în stânga unitatea, fața de sus cu „Rotește 90°”, oglindirea, mărimea și
- * precizia (cu surplusul ei); în dreapta modelul văzut de sus, umbrit, din câmpul conservativ (cel care se taie); jos
- * triunghiurile și mărimea așezată. Citirea și câmpul se fac în workerul modelului. „Importă” păstrează întâi rețeaua în
- * baza modelelor, apoi adaugă piesa prin `document.importa`.
- */
 // Butoanele radio cu valoarea scrisă ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
 function radioUnitate(u: 'mm' | 'inch' | 'cm' | 'm', ales: boolean, alege: () => void): ReactElement {
   return <label key={u}><input type="radio" name="model-unitate" checked={ales} data-camp={`model-unitate-${u}`} onChange={alege} />{u}</label>;
@@ -63,6 +57,12 @@ function radioFata(f: 'sus' | 'jos' | 'fata' | 'spate' | 'stanga' | 'dreapta', a
   return <label key={f}><input type="radio" name="model-fata" checked={ales} data-camp={`model-fata-${f}`} onChange={alege} />{t(`import.model.fata.${f}`)}</label>;
 }
 
+/**
+ * Fereastra „Model 3D” (ADR 0350 §8, felia 20.1↑c): în stânga unitatea, fața de sus cu „Rotește 90°”, oglindirea, mărimea și
+ * precizia (cu surplusul ei); în dreapta modelul văzut de sus, umbrit, din câmpul conservativ (cel care se taie); jos
+ * triunghiurile și mărimea așezată. Citirea și câmpul se fac în workerul modelului. „Importă” păstrează întâi rețeaua în
+ * baza modelelor, apoi adaugă piesa prin `document.importa`.
+ */
 export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa, onImportat, onInchide, coada, onSari, de, jurnal, alegere }: Props) {
   const limba = useLimba();
   const nr = (x: number, z = 3): string => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: z }).format(x);

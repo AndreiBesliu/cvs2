@@ -622,3 +622,19 @@ Estimarea era 25–35 de excepții; au ieșit zece. Celelalte nu se pot citi fă
 și `referinta`; componentele generice; `DialogCsv`, ale cărui chei vin și din coloanele fișierului) sau stau în
 `Editare.tsx`, `App.tsx` și `Panza.tsx`, unde lucrează linia aranjamentelor (28.2↑-42). Acelea se reiau după unirea ei.
 
+## Felia 10.9↑f-2 (22.12.2026): trei mărunțișuri ale recenziei lui 10.9↑f
+
+Recenzia Opus 5.6 a lui 10.9↑f n-a găsit nimic important. Cele trei mărunțișuri sunt făcute:
+
+- **Oracolul formelor rescrise** le judeca fără `exact`, deci doar cuprinderea rulării, nu potrivirea pe care o spunea fraza
+  de mai sus. Acum le judecă exact.
+- **Fragmentul lui PanouConversie și PanouriTaiere** era o declarație `function` cu `data-camp`. Acum are forma din sursă:
+  o săgeată numită, pe `data-conversie` și `data-taiere`. Pentru asta, oracolul primește atributul urmărit, opțional
+  (implicit `data-camp`).
+- **Verificarea „fără excepție rămasă”** căuta doar `data-camp`, deci era goală pentru cele două panouri. Acum caută
+  atributul de nume al fiecărui fișier.
+- **Funcțiile `radio…`** intraseră între un comentariu de documentație și funcția lui (Raportari, FereastraModel,
+  FereastraVectori3D). Acum stau deasupra lui.
+
+Codul aplicației nu se schimbă, doar locul a trei funcții. Catalogul rămâne cel din 10.9↑f.
+

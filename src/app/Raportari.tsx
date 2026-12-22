@@ -28,7 +28,6 @@ import './raportari.css';
 /** Când a pornit sesiunea (ms): erorile de dinainte, din depozitul jurnalului, nu sunt ale ei. */
 const inceputSesiunii = (): number => Math.floor(performance.timeOrigin);
 
-/** Textul unei erori a raportării: plafonul zilnic și contul lipsă au mesajul lor, restul ca la panoul contului. */
 // Butoanele radio cu valoarea scrisă ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
 function radioFel(f: 'problema' | 'idee' | 'intrebare', ales: boolean, alege: () => void): ReactElement {
   return (
@@ -39,6 +38,7 @@ function radioFel(f: 'problema' | 'idee' | 'intrebare', ales: boolean, alege: ()
   );
 }
 
+/** Textul unei erori a raportării: plafonul zilnic și contul lipsă au mesajul lor, restul ca la panoul contului. */
 function textEroareRaportare(e: unknown): string {
   switch (codEroare(e)) {
     case 'functions/resource-exhausted':
