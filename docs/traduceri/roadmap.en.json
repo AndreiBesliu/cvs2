@@ -405,6 +405,10 @@
       "ro": "Scanările și pozele",
       "en": "Scans and photos"
     },
+    "0a84df7f7d124864": {
+      "ro": "**Clasicul: grila proprietăților** (ADR 0254, „Implementarea (28.2↑-31)”; la cuvântul sesiunii principale, după -33; felia împărțită: nodul ales trece în 28.2↑-34, textul pe grupuri în 28.2↑-35). În Clasic, panoul Proprietăți e o grilă: eticheta și valoarea pe același rând, cu linia dintre ele, aceeași coloană pe tot panoul, titlurile secțiunilor ca bare de grup; doar CSS, adus cu bucata panoului. Pornirea +0,014 kB (numele fișierului de stil în harta bucăților; cu ușa și cu Atelierul 124,421 / 125). **Proba întâi:** `clasic.grila.spec.ts`. **Otrăvurile:** 28.2-31, 7 / 7.",
+      "en": "**Classic: the property grid** (ADR 0254, “Implementation (28.2↑-31)”; at the main session's word, after -33; slice split: the selected node moves to 28.2↑-34, the text in groups to 28.2↑-35). In Classic, the Properties panel is a grid: label and value on the same row, with the line between them, the same column across the panel, section titles as group bars; CSS only, brought with the panel's chunk. Startup +0.014 kB (the style file's name in the chunk map; with the door and the Workshop 124.421 / 125). **Test first:** `clasic.grila.spec.ts`. **Poisons:** 28.2-31, 7 / 7."
+    },
     "0a85bfda7cc862e9": {
       "ro": "Frezele de rest",
       "en": "Rest bits"
@@ -5580,10 +5584,6 @@
     "9a439bde367ee53c": {
       "ro": "Erori și Diagnoza",
       "en": "Errors and Diagnostics"
-    },
-    "9a74128536896358": {
-      "ro": "**Clasicul: grila proprietăților** (ADR 0254, „Implementarea (28.2↑-31)”; la cuvântul sesiunii principale, după -33; felia împărțită: nodul ales trece în 28.2↑-34, textul pe grupuri în 28.2↑-35). În Clasic, panoul Proprietăți e o grilă: eticheta și valoarea pe același rând, cu linia dintre ele, aceeași coloană pe tot panoul, titlurile secțiunilor ca bare de grup; doar CSS, adus cu bucata panoului. Pornirea nu crește. **Proba întâi:** `clasic.grila.spec.ts`. **Otrăvurile:** 28.2-31.",
-      "en": "**Classic: the property grid** (ADR 0254, “Implementation (28.2↑-31)”; at the main session's word, after -33; slice split: the selected node moves to 28.2↑-34, the text in groups to 28.2↑-35). In Classic, the Properties panel is a grid: label and value on the same row, with the line between them, the same column across the panel, section titles as group bars; CSS only, brought with the panel's chunk. Startup doesn't grow. **Test first:** `clasic.grila.spec.ts`. **Poisons:** 28.2-31."
     },
     "9a7c39478acab1a1": {
       "ro": "**Curățarea rețelelor la pornire** (ADR 0350 §2): `App.tsx` cheamă `curataLaPornire` din `src/app/modelStocare.ts` la zece secunde după pornire, în fila care scrie, ca la imagini și reliefuri: o rețea pe care n-o folosește nici documentul, nici o versiune a vreunui proiect, pusă de cel puțin o zi, pleacă. Proba e2e în `test/e2e/model3d.spec.ts` (rețeaua altui proiect rămâne, cea nouă rămâne, cea veche nefolosită pleacă). Otrava F07 (legătura scoasă), prinsă. Pornirea +0, totalul +0.",

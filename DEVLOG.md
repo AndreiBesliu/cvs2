@@ -23191,7 +23191,7 @@ editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Ot
 
 **Completed:** 22.12. Felia împărțită: grila aici, nodul ales în 28.2↑-34, textul pe grupuri în 28.2↑-35. În Clasic, panoul
 Proprietăți e o grilă (eticheta și valoarea pe același rând, cu linia dintre ele, aceeași coloană); doar CSS, adus cu bucata
-panoului. Pornirea nu crește.
+panoului. Pornirea +0,014 kB.
 
 ## 2026-12-22 — Felia 28.2↑-33: reparațiile recenziei lui -15…-5 (Model: Claude Opus 5.5)
 
