@@ -4805,6 +4805,10 @@
       "ro": "DXF-urile de referință + fișierele tale deschise în programele tale",
       "en": "the reference DXFs + your files opened in your programs"
     },
+    "80b79e92b48ea697": {
+      "ro": "Catalogul controalelor: două mărunțișuri ale oracolului",
+      "en": "Controls catalogue: two nits in the oracle"
+    },
     "80dbf4e9d8b95734": {
       "ro": "Insulele buzunarului, aduse din etapa 5",
       "en": "Pocket islands, brought forward from stage 5"
@@ -5344,6 +5348,10 @@
     "90b2ec75015ed42f": {
       "ro": "„Salvează ca șablon”: construcțiile tale printre cele gata",
       "en": "\"Save as a template\": your own constructions among the ready-made ones"
+    },
+    "90b6fbd2fe9ed59c": {
+      "ro": "**Catalogul controalelor: două mărunțișuri ale oracolului** (fără mașină; ADR 0262, „Felia 10.9↑e-11”; recenzia Opus 5.6 a lui e-10). Varianta cu `f(…)` nu mai cheamă `f2`, nedefinit, care oprea fragmentul înaintea comparației; „o apariție citită trebuie să fi rulat” se cere și fără `exact`, cu o aserțiune care o prinde. Doar probe.",
+      "en": "**Controls catalogue: two nits in the oracle** (no machine; ADR 0262, „Slice 10.9↑e-11”; the Opus 5.6 review of e-10). The variant with `f(…)` no longer calls `f2`, undefined, which stopped the fragment before the comparison; „an occurrence with read values must have run” is required without `exact` too, with an assertion that catches it. Probes only."
     },
     "90caba311476d81b": {
       "ro": "**Proba instabilă `imprimanta.easy3draw.spec.ts:83` (din 3.Cu-2), reparată la cauză** (fără mașină; doar probe; la cererea sesiunii principale, 07.12, după ce linia „3D din modele” a văzut-o căzând de 1 din 8 ori pe `main`). Cauza: al doilea clic pe „Trimite la imprimantă”, dat chiar după ce fereastra extensiei reapare (fila), ajungea la pagina cvs2, pe elementul `iframe`, nu la cadru: până se desenează din nou cadrul reapărut (alt proces), Chrome dă clicul paginii (văzut cu ascultători pe pagină și în cadru; 2 din 12, local). Repo-ul avea deja ajutorul pentru cursa asta, `clicDupaReaparitie` (din 07.11), iar proba din 3.Cu-2 nu-l folosea. Acum îl folosește, iar ajutorul primește gestul care aduce fereastra (`reapare`), cu semnul clicului pus înaintea lui; proba forțează ordinea rea la fiecare rulare (un clic imediat după fila, pierdut în 79 din 80 de cazuri): proba de dinainte, cu el, cade 6 din 6; cea nouă trece 90 din 90. Otrăvurile: `3.Cu-4.py`, 3 / 3 (plus martorul, scăpat; una lăsată afară, cu motivul); E02 și E03 din `3.Cu-2.py`, rulate din nou pe proba schimbată, prinse. Aplicația și pachetul, neschimbate.",

@@ -117,7 +117,8 @@ export function judeca(fragment: string, exact = true): string[] {
     const cs = new Set(c);
     const lipsa = [...s].filter((v) => !cs.has(v));
     if (lipsa.length > 0) gresite.push(`apariția ${k}: la rulare și ${JSON.stringify(lipsa)}, citite ${JSON.stringify(c)}`);
-    if (exact && (s.size === 0 || [...cs].some((v) => !s.has(v)))) gresite.push(`apariția ${k}: citite ${JSON.stringify(c)}, la rulare ${JSON.stringify([...s])}`);
+    if (s.size === 0) { gresite.push(`apariția ${k}: citite ${JSON.stringify(c)}, dar n-a rulat`); return; }
+    if (exact && [...cs].some((v) => !s.has(v))) gresite.push(`apariția ${k}: citite ${JSON.stringify(c)}, la rulare ${JSON.stringify([...s])}`);
   });
   return gresite;
 }
