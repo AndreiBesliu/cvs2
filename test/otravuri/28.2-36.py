@@ -16,7 +16,8 @@ E2E = ['test/e2e/clasic.trasee.spec.ts', 'test/e2e/clasic.foi.spec.ts']
 
 o('E01', A, "          void calc.timpRespins().then((r) => { if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r }); });",
   "          setTimpTraseu(null);", 'e2e', 'respingerea estimării nu ajunge la `timpRespins`: fila rămâne pe „se calculează”')
-o('E02', A, "if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r }); });", "}); });", 'e2e',
-  'timpul lipsă calculat, dar nepus în stare')
+o('E02', A, "if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r }); });",
+  "if (!c.signal.aborted && r.ok) setTimpTraseu({ program: programTraseu, r }); });", 'e2e',
+  'timpul lipsă calculat, dar pus în stare doar când e un timp: fila rămâne pe „se calculează”')
 o('E03', B, "    if (meniu !== null) setMeniu(null);\n    p.onActiveaza(f.id);", "    p.onActiveaza(f.id);", 'e2e',
   'săgețile trec pe altă filă cu meniul foii vechi deschis')
