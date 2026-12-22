@@ -92,3 +92,32 @@ test('scriptul iese cu eroare la o expresie fără excepție, înaintea catalogu
   assert.match(spuse[0] ?? '', /^src\/app\/X\.tsx:7: data-camp=\{nou\}/);
   assert.equal(principal([]), 0, 'sursa de azi trece');
 });
+
+test('bara de context a Clasicului: câmpurile și lacătul au nume din catalog, deci clicul pe ele pleacă (recenzia lui -5)', () => {
+  const catalog = new Set(catalogDinSursa());
+  for (const n of ['camp.context-latime', 'camp.context-inaltime', 'camp.context-rotire', 'buton.context-lacat']) assert.ok(catalog.has(n), n);
+});
+
+test('`data-context` numește doar acțiuni din registru: în sursă, nicio valoare scrisă de mână care nu e un id al lui și nicio expresie (recenzia lui -5)', async () => {
+  const { readdirSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { catalogActiuni } = await import('../../scripts/catalogActiuni.ts');
+  const ids = new Set(catalogActiuni().actiuni.map((a) => a.id));
+  const fisiere: string[] = [];
+  const umbla = (d: string): void => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const c = join(d, e.name);
+      if (e.isDirectory()) umbla(c);
+      else if (/\.tsx?$/.test(e.name)) fisiere.push(c);
+    }
+  };
+  umbla('src');
+  for (const f of fisiere) {
+    const s = readFileSync(f, 'utf8');
+    for (const m of s.matchAll(/(?<![\w-])data-context=(?:"([^"]*)"|\{)/g)) {
+      assert.ok(m[1] !== undefined, `${f}: data-context scris ca expresie; e al registrului, deci doar App îl pune, prin \`buton\` și \`unealta\``);
+      assert.ok(ids.has(m[1]), `${f}: data-context="${m[1]}" nu e o acțiune din registru (numeControl îi dă prefixul „actiune”)`);
+    }
+  }
+  assert.ok(fisiere.length > 100, 'a citit sursa');
+});

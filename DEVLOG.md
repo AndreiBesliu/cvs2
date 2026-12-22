@@ -23183,6 +23183,50 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-22 — Felia 28.2↑-33: reparațiile recenziei lui -15…-5 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „recenzia lui -15 + -32 + -5 (50971095449, 1,88 $ […]) a găsit un lucru important și
+unul vechi. Nu unesc încă; ia-le într-o felie, 28.2↑-33, înaintea lui -31”.
+
+**Started:** 22.12, 04:40.
+
+**Completed:** 22.12. Câmpurile barei de context și lacătul, cu nume din catalog; proba că `data-context` e doar al
+registrului; fereastra extensiei sub bara de meniuri, cu proba în browser; motivul timpului lipsă, al nostru; „aceeași
+valoare” față de ce arată câmpul. Pornirea nu crește.
+
+## 2026-12-22 — Felia 28.2↑-32 (cerută ca -15b): reparațiile recenziei lui -15 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „recenzia lui -15 (50956612181, 1,30 $) a găsit **o problemă importantă** […]. Fă
+reparația ca 28.2↑-32, **înaintea lui -5**, cu proba întâi.”
+
+**Started:** 22.12, 03:20.
+
+**Completed:** 22.12. Filele foilor ascunse cât se vede Mașina, Imprimanta sau o extensie; Escape pe filă închide meniul;
+meniul ultimei file rămâne în locul filelor; `timpRespins`, cu proba. Probele, roșii pe codul de dinainte. Commit-ul
+vine după -5 (deja pe ramură), dar unirea le aduce împreună.
+
+## 2026-12-22 — Felia 28.2↑-5: bara de context a Transformării în Clasic (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „**-5 (grila proprietăților și bara de context):** pornește, după ADR 0254, acceptat
+cu 1a–5a. Adu întâi `main` […]. Orice adaugă -5 în pornire peste ~0,1 kB își face loc înainte de commit”.
+
+**Started:** 22.12, 03:00.
+
+**Completed:** 22.12. Felia împărțită: bara de context aici, grila proprietăților în 28.2↑-31. Lățimea, înălțimea, lacătul și
+rotirea scrise, față de ancoră, prin `document.transforma`; refuzurile cu motivul în zona „mesaj”. Pornirea +0,010 kB.
+
+## 2026-12-22 — Felia 28.2↑-15: filele foilor sub pânza Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Poți porni -15 (filele foilor sub pânză) peste `42c46f359`; dacă recenzia lui -29
+găsește ceva important, reparația trece înainte.”
+
+**Started:** 22.12, 01:00.
+
+**Completed:** 22.12. Filele foilor sub pânză, ca foile unui tabel: activarea, „+”, meniul foii la clic dreapta, săgețile;
+locul nou `foi`, doar sub coloana pânzei, deci zona liberă se oprește deasupra lui. Pornirea +0,020 kB.
+Apoi mărunțișurile recenziei lui -29 (50940044917): timpul lipsă în Trasee când estimarea cade, nume literale pe butoanele
+filelor, `etapa-03.md` numește ajutorul nou al echivalenței, proba numelui lung tăiat; pornirea încă +0,023 kB.
+
 ## 2026-12-21 — Felia 28.2↑-29: fila Trasee a Clasicului (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 21.12: „Poți începe -29 de acum, peste `62e42dc71`. Dacă recenzia găsește ceva important,

@@ -547,6 +547,17 @@ export function traseuPanza(doc: Document, semnal: AbortSignal, rev: number, c: 
 }
 
 /**
+ * Timpul traseului când estimarea cade (o promisiune respinsă, nu un refuz): ca un refuz, ca cipul și fila Trasee să spună
+ * că timpul lipsește, nu „se calculează” la nesfârșit (felia 28.2↑-15, recenzia lui -29). Motivul e al nostru, în limba
+ * omului: textul excepției e adesea al browserului, în engleză (28.2↑-33); excepția merge în jurnal. Mesajele traseului vin
+ * la cerere (date), nu în pornire.
+ */
+export async function timpRespins(): Promise<RezumatJob> {
+  await cereMesaje('traseu');
+  return { ok: false, sursa: 'program', linie: 0, motiv: t('traseu.timp.cazut') };
+}
+
+/**
  * Timpul jobului de lângă traseu (ADR 0046 §8), în workerul CAM: programul traseului prin același post și același contract
  * ca exportul, cu montajul stânga-jos și Z0 sus, apoi rezumatul (`timpProgram` din `src/jobs/rezumat.ts`). Programul și
  * mașina lui vin cu rezumatul: animația traseului (ADR 0099) pornește din cipul timpului.

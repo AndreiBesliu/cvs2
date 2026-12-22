@@ -62,3 +62,21 @@ test('starea filei, ca cipul traseului: ascuns, refuzul doar pentru documentul d
   assert.deepEqual(stareFilaTrasee({ ...baza, stare: 'refuz', motiv: 'se suprapun' }, null, 5), { stare: 'calcul' });
   assert.deepEqual(stareFilaTrasee({ ...baza, stare: 'refuz' }, null, 4), { stare: 'refuz', motiv: '' });
 });
+
+test('estimarea care cade dă timpul lipsă, cu motivul nostru, nu „se calculează” (recenzia lui -15)', async () => {
+  const { timpRespins } = await import('../../src/ui/actiuniExportCalcul.ts');
+  const program = {} as never;
+  // În Node nu se aduce `/mesaje/traseu.json`: fișierul vine din dicționarele modulelor, ca în build.
+  const { DICTIONARE_MODULE } = await import('../../scripts/mesaje.ts');
+  const fetchVechi = globalThis.fetch;
+  globalThis.fetch = (async () => ({ ok: true, status: 200, json: async () => DICTIONARE_MODULE.traseu })) as unknown as typeof fetch;
+  let r;
+  try { r = await timpRespins(); } finally { globalThis.fetch = fetchVechi; }
+  // Motivul e al nostru, din mesajele traseului, nu textul excepției (recenzia lui -32).
+  const { roTraseu } = await import('../../src/i18n/traseu.ro.ts');
+  const { enTraseu } = await import('../../src/i18n/traseu.en.ts');
+  assert.deepEqual(r, { ok: false, sursa: 'program', linie: 0, motiv: roTraseu['traseu.timp.cazut'] });
+  assert.match(roTraseu['traseu.timp.cazut'], /estimarea/);
+  assert.match(enTraseu['traseu.timp.cazut'], /estimate/);
+  assert.deepEqual(stareFilaTrasee({ arata: true, rev: 4, program, motiv: null, stare: 'gata' }, { program, r }, 4), { stare: 'gata', r });
+});

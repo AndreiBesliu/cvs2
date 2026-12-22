@@ -17,6 +17,7 @@ import { areArce, documentTransformat, formeScalate, matriceInclinare, transform
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
 import type { ProgramOcolit, RezumatJob } from '../ui/actiuniExportTipuri.ts';
 import type { StareTraseu } from '../ui/actiuniExportCalcul.ts';
+import type { ActiuniFoi, FoaieLista } from '../ui/ListaVectori.tsx';
 import type { Program } from '../ir/ir.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
@@ -76,7 +77,7 @@ import { FELURI_ARC, type FelArc } from './arcCalcul.ts';
 import { Arc } from './UnealtaArc.tsx';
 import { conturNoduri, drumSvg, formaNoduri, inversa, laturaLovita, nodLovit, noduriPeEcran } from './noduriCalcul.ts';
 import { aplica, IDENTITATE } from '../geom/matrice.ts';
-import { citesteNumar, textNumar } from '../ui/numar.ts';
+import { citesteNumar, textNumar, valoareDerivata } from '../ui/numar.ts';
 import { tastaActiunii } from '../ui/scurtaturi.ts';
 import { tineAlegerea, type AlegereGrupare } from '../ui/grupareSurori.ts';
 import { ascultaSurori, intrebareaSurori, raspundeSurori } from '../ui/intrebareSurori.ts';
@@ -209,7 +210,9 @@ function instantaLa(doc: Document, x: number, y: number, toleranta: number, inde
 /** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
 const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
 const FileStanga = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileStanga }), () => ({ default: () => null })));
+const FileFoi = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileFoi }), () => ({ default: () => null })));
 const ZoomLista = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.ZoomLista }), () => ({ default: () => null })));
+const BaraContext = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraContext }), () => ({ default: () => null })));
 /**
  * Vederea 3D (ADR 0057): o bucată la cerere a modulului ăstuia, cu WebGL-ul și calculul ei; adusă abia la primul clic pe
  * „3D”. Dacă nu vine (rețea, o versiune nouă publicată între timp), se spune, în locul plăcii.
@@ -466,6 +469,8 @@ export type ProprietatiEditare = {
     readonly scara: Semnal<number | null>; readonly zoomLa: (factor: number) => void;
     /** Traseul și timpul lui, pentru fila Trasee a Clasicului (felia 28.2↑-29), ca în cipul din bara de jos. */
     readonly traseu?: StareTraseu | null; readonly timp?: { readonly program: Program; readonly r: RezumatJob } | null;
+    /** Foile proiectului, pentru filele de sub pânză ale Clasicului (felia 28.2↑-15): ca în listă, cu meniul foii; null: doar citit. */
+    readonly foi?: readonly FoaieLista[]; readonly activeazaFoaia?: (id: string) => void; readonly actiuniFoi?: ActiuniFoi | null;
   };
 };
 
@@ -932,6 +937,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locMeniuri, setLocMeniuri] = useState<HTMLElement | null>(null);
   // Locul barei de stare a Clasicului (felia 28.2↑-4): zoomul ca listă, la capătul ei.
   const [locStare, setLocStare] = useState<HTMLElement | null>(null);
+  // Locul filelor foilor, sub pânză (felia 28.2↑-15), dacă aranjamentul îl are.
+  const [locFoi, setLocFoi] = useState<HTMLElement | null>(null);
+  // Locul barei de context a Clasicului (felia 28.2↑-5): câmpurile Transformării.
+  const [locContext, setLocContext] = useState<HTMLElement | null>(null);
   // Panoul listei, unde pune Clasicul filele docului din stânga (felia 28.2↑-14); doar cât aranjamentul are bara de meniuri.
   const [locFile, setLocFile] = useState<HTMLElement | null>(null);
   // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14): felurile alese de om; pânza și
@@ -971,6 +980,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setLocBaraTraseu(document.getElementById('loc-bara-traseu'));
     setLocMeniuri(document.getElementById('loc-meniuri'));
     setLocStare(document.getElementById('loc-stare'));
+    setLocFoi(document.getElementById('loc-foi'));
+    setLocContext(document.getElementById('loc-context'));
   });
   // Tastele ținute acum, pentru rândul tastelor (ADR 0240 §E.25): evidențiate cât se țin.
   const [tinute, setTinute] = useState<Taste>(FARA_TASTE);
@@ -1346,6 +1357,22 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
   };
   const oglindesteRef = useRef(oglindeste);
+  // Bara de context a Clasicului (felia 28.2↑-5): lățimea, înălțimea și rotirea scrise, față de ancoră, ca mânerele.
+  const dinContext = (r: { readonly fel: 'scalare'; readonly sx: number; readonly sy: number } | { readonly fel: 'rotire'; readonly unghi: number }): string | null => {
+    if (!cutie || !ancora || selectie.length === 0 || p.doarCitire) return null;
+    const tr: Transformare = r.fel === 'rotire'
+      ? { fel: 'rotire', unghi: r.unghi, centru: ancora }
+      : { fel: 'scalare', sx: r.sx, sy: r.sy, ancora, ...(colturi ? { colturi } : {}) };
+    const v = transforma(doc, indexFoaie, selectie, tr);
+    if (!v.ok) {
+      const motiv = t(`editare.transformare.${v.motiv}`);
+      spuneRefuz(motiv);
+      return motiv;
+    }
+    spuneRefuz(null);
+    if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;
+    return null;
+  };
   oglindesteRef.current = oglindeste;
   // Bara traseului (ADR 0183 §1, felia 10.5↑b): comenzile de azi, din locul traseului. Din felia 28.1↑k, motivul stă în zona
   // „mesaj” (un refuz), iar „Unit” e mesajul acțiunii, cu „Anulează”.
@@ -1963,6 +1990,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             manual={() => { setMeniuCont(null); setManual({ usa: usaDeAcum(unealtaRef.current, vedere3dRef.current, activRef.current, acoperitaRef.current) }); }} />
         </Suspense>
       ) : null}
+      {locFoi && p.meniuri?.foi && p.meniuri.activeazaFoaia ? (
+        <Suspense fallback={null}>
+          <FileFoi tinta={locFoi} foi={p.meniuri.foi} onActiveaza={p.meniuri.activeazaFoaia} actiuni={p.meniuri.actiuniFoi ?? null} />
+        </Suspense>
+      ) : null}
       {locFile ? (
         <Suspense fallback={null}>
           <FileStanga tinta={locFile} straturi={straturiFoaie.map((s) => ({ id: s.id, n: s.instante.length }))}
@@ -1975,6 +2007,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       {locStare && p.meniuri ? (
         <Suspense fallback={null}>
           <ZoomLista tinta={locStare} scara={p.meniuri.scara} zoomLa={p.meniuri.zoomLa} executa={p.meniuri.executa} />
+        </Suspense>
+      ) : null}
+      {locContext && unealta === 'transformare' && cutie && selectie.length > 0 && activ && !vedere3d && !p.doarCitire ? (
+        <Suspense fallback={null}>
+          <BaraContext tinta={locContext} latime={valoareDerivata(cutie.maxX - cutie.minX)} inaltime={valoareDerivata(cutie.maxY - cutie.minY)}
+            aplica={dinContext} refuza={spuneRefuz} />
         </Suspense>
       ) : null}
       {/* Bara traseului (ADR 0183 §1, felia 10.5↑b): sub bara selecției, cât traseul e arătat; comenzile de azi pe piesa aleasă. */}

@@ -115,9 +115,21 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   (the same as the time next to the toolpath) and the bits, each with its time. Without a toolpath, the **Show toolpath**
   button calculates it (like the T key); after a change to the drawing, the tab says "Calculating…", and a toolpath that
   cannot be made gives its reason. A click on an operation's name selects its piece, and **Animate** starts the toolpath
-  animation.
+  animation. A shape on a hidden or locked layer can't be selected from the tree either: it stays unselected, and the
+  message at the bottom says why.
+- **The sheet tabs**, under the canvas, like the sheets of a spreadsheet: one tab per sheet, with its name (the size, the
+  material and the pieces in the tooltip). A click makes the sheet active, **+** adds a sheet, and a right-click on a tab (or
+  the Menu key) gives the sheet's menu: the properties, "Arrange on sheets…", the copy, moving it in the list and deleting.
+  The left and right arrows, Home and End move between the tabs. With many sheets, the row scrolls, keeping the active tab
+  in view.
 
-The sheet tabs under the canvas, the property grid and the command line come in the next slices.
+- **The context bar**, under the top bar, with the **Transform** tool and something selected: the width and height of the
+  selection's box, the proportion lock and **Rotate by (°)**. Type a value and press Enter: the selection scales or rotates
+  about the anchor (the box centre, unless you moved it), like the handles, in a single undo step. With the lock closed,
+  width and height change together; open, only the side you typed. A positive angle rotates counterclockwise. Escape puts
+  the value back, and text that isn't a number is refused, with the reason at the bottom. The lock stays as you left it.
+
+The property grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza

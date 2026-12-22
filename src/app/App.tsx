@@ -1233,7 +1233,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         }, (e: unknown) => {
           if (c.signal.aborted || e instanceof calc.CalculAnulat) return;
           jurnal.adauga('promisiune', e);
-          setTimpTraseu(null);
+          // Ca un refuz al estimării: cipul și fila Trasee spun că timpul lipsește, nu „se calculează” la nesfârșit.
+          void calc.timpRespins().then((r) => { if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r }); });
         });
       });
       ac.signal.addEventListener('abort', () => { stop(); calcul?.abort(); });
@@ -1941,7 +1942,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
                   ruleaza={(id, extra) => ruleazaDocument(id, context(extra))} {...(traseuLa ? { traseuLa } : {})} onLipeste={setLipesteStabil} onDesen={setDesenStabil}
                   onRefuz={setRefuzEditare} registru={registru} onLegare={setLegareEditare} actiuneScrisa={actiuneScrisa} numeActiune={numeActiune} reface={stareActiune('istoric.reface').ok} onAseaza={() => { if (!dialogDeschis.current) setDialogAsezare(true); }} onAspect={() => { contextVedere.aspect(); }} onFreze={() => { contextVedere.freze(); }} onAbonament={deschideAbonamentul} onSetari={() => { contextVedere.setari(); }} onProiecte={() => { contextVedere.proiecte(); }} toateFoile={toateFoile}
                   {...(exportOcolit && exportOcolit.doc === doc && exportOcolit.foaie === idActiva ? { programOcolit: exportOcolit.program } : {})}
-                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa, scara, traseu, timp: timpTraseu, zoomLa: (factor) => { setZoomCerut((z) => ({ n: z.n + 1, factor })); } }}
+                  sugestie={config.ok && config.config.instanta !== 'live'} config={config.ok ? config.config : null} jurnal={jurnal} meniuri={{ elemente: elementeRegistre, executa, scara, traseu, timp: timpTraseu, foi: foiLista, activeazaFoaia: (id) => { if (!dialogDeschis.current) activeazaFoaie(id); }, actiuniFoi: doarCiteste(mod) ? null : actiuniFoi, zoomLa: (factor) => { setZoomCerut((z) => ({ n: z.n + 1, factor })); } }}
                   {...(config.ok && config.config.instanta !== 'live' && new URLSearchParams(location.search).has('test')
                     ? { test: { versiune: versiuneDin(document), instanta: config.config.instanta } } : {})} />
                 {/* Urechile alese (ADR 0211): modul lor, peste editor; altfel, semnele lor cu „Arată traseul” (4a). */}
@@ -2027,6 +2028,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         {/* Fereastra extensiei deschise (ADR 0160 §A), ca Mașina: sub meniu, peste Proiectare; cadrul îl pune modulul extensiilor. */}
         <section className="fereastra-extensie" id="loc-spatiu-extensie" aria-label={extensie?.nume} data-f6="fereastra"
           hidden={fereastra !== FEREASTRA_EXTENSIE || extensie === null} />
+        {loc('foi')}
         {/* Locul rândului tastelor (ADR 0240 §E.25), umplut de `Editare` cât unealta aleasă are taste. */}
         {loc('stare')}
         <footer className="jos" data-f6="jos">{grupuri('jos')}<div className="loc-taste" id="loc-taste" /></footer>

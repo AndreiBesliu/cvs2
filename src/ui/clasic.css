@@ -19,6 +19,7 @@
       'sus sus sus' auto
       'context context context' auto
       'stanga centru dreapta' minmax(0, 1fr)
+      'stanga foi dreapta' auto
       'stare stare stare' auto
       'jos jos jos' auto / auto minmax(0, 1fr) auto;
   }
@@ -48,10 +49,21 @@
     border-bottom: 1px solid var(--l-margine);
   }
 
-  /* Fereastra Mașina și Imprimanta încep sub bara de meniuri: meniurile rămân ale aplicației în orice fereastră (28.2↑-3). */
-  :root .aplicatie[data-aranjament='clasic'] > :is(.fereastra-masina, .fereastra-imprimanta) {
+  /*
+   * Fereastra Mașina, Imprimanta și a unei extensii încep sub bara de meniuri: meniurile rămân ale aplicației în orice
+   * fereastră (28.2↑-3; extensia, din 28.2↑-33).
+   */
+  :root .aplicatie[data-aranjament='clasic'] > :is(.fereastra-masina, .fereastra-imprimanta, .fereastra-extensie) {
     grid-row: 3 / -2;
     margin-top: 0;
+  }
+
+  /*
+   * Cât e deschisă Mașina, Imprimanta sau o extensie, filele foilor nu se văd (felia 28.2↑-32): rândul lor e în intervalul
+   * ferestrei și vin după ea în pagină, deci altfel ar sta peste capătul ei. Rândul își ține locul: pânza ascunsă nu se mișcă.
+   */
+  :root .aplicatie[data-aranjament='clasic'] > :is(.fereastra-masina, .fereastra-imprimanta, .fereastra-extensie):not([hidden]) ~ [data-loc='foi'] {
+    visibility: hidden;
   }
 
   /* Bara de context: câmpurile uneltei alese (lățimea, înălțimea, rotirea), cât o țintă și marginile ei. */
@@ -59,6 +71,23 @@
     grid-area: context;
     height: calc(var(--tinta) + 8px);
     border-block: 1px solid var(--l-margine);
+  }
+
+  /*
+   * Filele foilor (felia 28.2↑-15): sub pânză, doar între docuri, ca foile unui tabel, o insulă ca docurile de lângă ele;
+   * zona liberă (`centru`) se oprește deasupra lor, deci foaia potrivită nu intră sub ele. Meniul unei file iese în sus,
+   * peste pânză: locul nu taie ce iese.
+   */
+  :root .aplicatie[data-aranjament='clasic'] > [data-loc='foi'] {
+    grid-area: foi;
+    height: 1.75rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid var(--l-margine);
+    border-radius: var(--r-3);
+    box-shadow: var(--umbra-1);
+    font-size: 0.8125rem;
   }
 
   /* Bara de stare: o linie de text, cu comutatoarele mici. */

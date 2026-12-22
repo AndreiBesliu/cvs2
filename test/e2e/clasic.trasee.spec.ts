@@ -108,7 +108,17 @@ for (const limba of ['ro', 'en'] as const) {
     expect(sus).toHaveLength(3);
     expect(new Set(sus).size).toBe(1);
     // Un nume lung se taie cu „…”, cu numele întreg ca sfat.
-    await expect(panou(page).locator('tr[data-trasee-rand] .trasee-alege').first()).toHaveAttribute('title', /.+/);
+    // Numele formelor de probă („dreptunghi … la X …, Y …”) trec de lățimea coloanei la 1024 px.
+    const alege = panou(page).locator('tr[data-trasee-rand] .trasee-alege').first();
+    const t = await alege.evaluate((e) => {
+      const s = getComputedStyle(e);
+      return { ov: s.textOverflow, ws: s.whiteSpace, taiat: e.scrollWidth > e.clientWidth, text: e.textContent ?? '', sfat: e.getAttribute('title') ?? '' };
+    });
+    expect(t.ov).toBe('ellipsis');
+    expect(t.ws).toBe('nowrap');
+    expect(t.taiat).toBe(true);
+    expect(t.sfat.length).toBeGreaterThan(0);
+    expect(t.text.startsWith(t.sfat.slice(0, 5))).toBe(true);
     const p = await lista(page).boundingBox();
     expect(p).not.toBeNull();
     for (const el of await panou(page).locator('tr, li, [data-trasee-animeaza]').all()) {

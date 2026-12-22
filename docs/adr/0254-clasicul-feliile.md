@@ -61,7 +61,8 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 | 28.2↑-2 | **Acțiunile care lipsesc din registru.** Cele 23 de butoane devin acțiuni, cu eticheta, starea, motivul și tasta lor, înregistrate de modulul editării. Butoanele de azi trec prin ele, iar paleta le primește. | +2,0 | 0 |
 | 28.2↑-3 | **Bara de meniuri:** Fișier, Editare, Vectori (cu submeniurile Aliniere, Copiere, Booleanul), Trasee, Mașina, Extensii (cu „Trimite selecția la …”), Ajutor. Are literele Alt, F10 și săgețile. Confirmările apar ca dialog clasic, cu Renunță ca buton implicit. | +4,0 | 0 |
 | 28.2↑-4 | **Docurile cu file și bara de stare.** În stânga, filele Proiect, Vectori și Trasee, cu straturile ascunse sau blocate doar pe ecran. Filele foilor stau sub planșă. Bara de stare are comutatoarele Lipire, Grilă și Ghidaje, pasul grilei, zoomul ca listă și timpul jobului. **De aici, Clasicul se poate alege în Aspectul.** | +3,5 | 0 |
-| 28.2↑-5 | **Grila proprietăților și bara de context.** Grila e doar în Clasic: aceleași date ca panoul, alt randament. Textul e pe grupuri, cu X / Y ale nodului și ale mânerelor și cu „Scoate nodul”. Bara de context a Transformării are lățimea, înălțimea, lacătul și rotirea scrise; ancora și înclinarea stau în fila Unealta. | +3,5 | 0 |
+| 28.2↑-5 | **Bara de context** a Transformării: lățimea, înălțimea, lacătul și rotirea scrise (împărțită pe 22.12: grila trece în 28.2↑-31). | +1,0 | 0 |
+| 28.2↑-31 | **Grila proprietăților.** Grila e doar în Clasic: aceleași date ca panoul, alt randament. Textul e pe grupuri, cu X / Y ale nodului și ale mânerelor și cu „Scoate nodul”. Ancora și înclinarea stau în fila Unealta. | +2,5 | 0 |
 | 28.2↑-6 | **Panourile de jos și dialogurile:** animația cu banda operațiilor, verificarea ca tabel (dublu clic duce la loc), „Rolurile mele”, dialogul Exportă vectori al Clasicului și pagina de start ca filă de document. | +4,0 | 0 |
 | 28.3↑ | **Linia de comandă** (ADR 0251), cu comenzile ideilor acceptate: `extensie`, `conecteaza`, `roteste 15`, `pen`, `zoom`, `offset 10 ext`, `exportvectori dxf`, `rol "…"`. Pe tabletă apare doar cu o tastatură legată. | +4,0 | 0 |
 
@@ -377,7 +378,7 @@ doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑
 
 Docurile cu file, partea din stânga (cerută de sesiunea principală pe 21.12, la „ok, continua cu recomandarile liniilor” al
 owner-ului; schița e planșa „B · Panourile Proiect și Vectori” de pe canvas). **Fila Trasee** (ordinea tăierii cu timpul
-fiecărei operații) vine în **28.2↑-29**; filele foilor sub planșă rămân în 28.2↑-15.
+fiecărei operații) vine în **28.2↑-29**; filele foilor sub planșă vin în 28.2↑-15.
 
 - **Filele** le pune modulul editării, cât aranjamentul are bara de meniuri, în panoul listei din docul din stânga
   (`FileStanga`, în bucata barei de meniuri): **Proiect** e arborele de azi, **Vectori** straturile foii active. Fila aleasă
@@ -418,6 +419,94 @@ Reparațiile recenziei lui 28.2↑-14 (50891359178):
 - Comentariile rămase pe funcția greșită (`Editare.tsx`, `actiuniDocumentCalcul.ts`), puse la locul lor.
 
 Pornirea, neschimbată.
+
+## Implementarea (28.2↑-32, cerută ca -15b)
+
+Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 22.12, înaintea lui -5:
+
+- **Important: filele foilor peste ferestre.** Ferestrele Mașina, Imprimanta și a extensiei ocupă rândurile 3 … −2 ale
+  grilei Clasicului, deci și rândul filelor, iar locul `foi` vine după ele în pagină, la același `z-index`: fâșia filelor
+  stătea peste capătul ferestrei. Acum, cât una dintre ele se vede, locul filelor e ascuns (`visibility: hidden`, în
+  `clasic.css`, deci fără cost în pornire), iar rândul își ține locul: pânza ascunsă nu se mișcă, iar la întoarcere filele
+  stau unde erau. Proba: Mașina și Imprimanta deschise, cu `elementFromPoint` unde stăteau filele, derulate la capăt;
+  fereastra extensiei folosește aceeași regulă, cu proba ei din 28.2↑-33 (extensia de probă, instalată în probă).
+- **Escape pe filă:** meniul deschis de la tastatură lasă focusul pe filă; Escape îl închide și de acolo. Proba nu mai
+  mută singură focusul în meniu.
+- **Meniul ultimei file** nu mai iese din locul filelor la dreapta: se mută spre stânga cât e de lat (lățimea, venită după
+  încărcarea meniului, o urmărește un `ResizeObserver`).
+- **Timpul lipsă** are o funcție pură (`timpRespins`, în calculul la cerere), cu proba ei. Pornirea scade: 117,101 kB.
+- **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
+  meniul foii înainte, deci el are lățimea la prima așezare.
+
+## Implementarea (28.2↑-33)
+
+Reparațiile recenziei lui -15, -32 și -5 (50971095449), cerute de sesiunea principală pe 22.12, înaintea lui -31:
+
+- **Important: numele câmpurilor barei de context.** Câmpurile purtau `data-context`, atributul acțiunilor din registru
+  (`numeControl.ts` îi dă prefixul `actiune`, din `DIN_COD`), deci un clic în Lățimea devenea `actiune.latime`, o acțiune
+  care nu există, iar utilizarea (ADR 0262) arunca orice clic cu prefix din cod: clicurile pe Lățimea, Înălțimea și
+  „Rotește cu” nu ajungeau nicăieri, iar lacătul n-avea niciun nume. Acum câmpurile au `data-camp="context-latime"`,
+  `"context-inaltime"`, `"context-rotire"`, scrise literal pe fiecare ramură, iar lacătul `data-buton="context-lacat"`: toate
+  în catalogul controalelor. **Ca clasa să nu mai scape**, o probă (`utilizare.catalog.test.ts`) cere ca orice `data-context`
+  din sursă să fie scris literal și să fie un id din registru; App îl pune doar prin `buton` și `unealta`, din id-ul acțiunii.
+- **Fereastra extensiei sub bara de meniuri.** În Clasic, ea stătea pe rândurile 2 … −2, deci acoperea bara de meniuri (același
+  `z-index`, după ea în pagină), contra regulii din -3. Acum începe pe rândul 3, ca Mașina și Imprimanta. Proba în browser
+  instalează extensia de probă (`extensii/salut`), o deschide și cere ca fereastra să înceapă sub bară, fiecare titlu de meniu
+  să fie al barei (`elementFromPoint`), un meniu să se deschidă peste extensie, iar filele foilor să fie ascunse (regula din -32).
+- **Motivul timpului lipsă** e al nostru, în limba omului (`traseu.timp.cazut`, în mesajele traseului, aduse la cerere de
+  `timpRespins`), nu textul excepției, adesea al browserului, în engleză; excepția rămâne în jurnal. Cheia stă în mesajele
+  traseului, nu în dicționarul de bază, ca pornirea să nu crească.
+- **„Aceeași valoare”** se judecă față de ce arată câmpul (două zecimale, `aratata`, comună câmpului și calculului): 100,004 se
+  vede „100”, deci „100” scris nu mai scalează cu 0,99996.
+- `timpRespins` nu mai stă între JSDoc-ul lui `timpTraseu` și funcție.
+- Pornirea 117,098 kB (cu ușa și cu Atelierul 124,406 / 125): nu crește.
+- **Otrăvurile 28.2-33:** 9 / 9 (7 unitare, 2 în browser); U01 din 28.2-32, mutată pe codul nou, prinsă.
+
+## Implementarea (28.2↑-5)
+
+Bara de context a Transformării (pornită de sesiunea principală pe 22.12, după -15). **Felia s-a împărțit:** bara de context
+aici, grila proprietăților în 28.2↑-31, fiecare de ~½ zi.
+
+- **Ce arată:** cu unealta Transformare și ceva ales (nu în vederea 3D, nu într-o filă care doar citește), locul `context`
+  al Clasicului primește „Transformarea”: **Lățimea (mm)** și **Înălțimea (mm)** cutiei selecției, lacătul proporției și
+  **Rotește cu (°)**. Altfel locul rămâne gol, la mărimea lui din schelet (nimic nu se mută).
+- **Cum se aplică:** Enter (sau ieșirea din câmp cu altă valoare) dă o transformare față de ancoră, cea a mânerelor (centrul
+  cutiei, implicit): lățimea sau înălțimea scrisă devine o scalare (cu lacătul închis, sx = sy; deschis, doar axa scrisă),
+  cu felul colțurilor ales în bara de sus; rotirea scrisă, o rotire cu unghiul ei (pozitiv: sens trigonometric, ca rotirea
+  din panou), adusă sub o tură. Trece prin `document.transforma`, cu aceleași refuzuri ca mânerele, într-un pas de anulare.
+  Escape pune valoarea la loc. Un text care nu e număr, o mărime sub 0,001 mm, o axă plată (o linie dreaptă) sau aceeași
+  valoare se refuză, cu motivul în zona „mesaj”. Calculul e pur, în `src/app/contextClasic.ts`.
+- **Lacătul** se ține în browser (`cncvs2.context-lacat`), închis implicit.
+- **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-31).
+- **Pornirea:** bara vine în bucata barei de meniuri; modulul editării are încă un `lazy` și un loc: pornirea 117,115 kB
+  (+0,010; cu ușa și cu Atelierul 124,424 / 125). Totalul +0,9 kB.
+- **Otrăvurile 28.2-5:** 13 / 14; E09 (bara care se rupe pe două rânduri) e practic echivalentă azi: la 1024 px, cu fontul
+  lat, bara încape oricum pe un rând.
+
+## Implementarea (28.2↑-15)
+
+Filele foilor sub pânză (cerute de sesiunea principală pe 22.12, după -29; schița „Planșele” de pe canvas: „Sub planșă, ca
+foile unui tabel; clic dreapta pe filă dă meniul foii”):
+
+- **Ce arată:** o filă pe foaie, cu numele ei (al omului sau „Foaia N”), iar în sfat mărimea, materialul și câte piese are,
+  ca rândul foii din arbore. Fila activă e marcată (fondul ales și o linie sus) și e singura în ordinea Tab-ului. Un clic o
+  face activă (ca rândul din arbore: nu cu un dialog deschis); **+** e „Foaie nouă” (`foaie.adauga`); clic dreapta, tasta
+  Meniu sau Shift+F10 dau meniul foii, chiar `MeniuFoaie` din arbore și de sub foaia de pe pânză, ieșit în sus, deasupra
+  filei. Săgețile stânga și dreapta (de la capăt la capăt), Home și End trec între file și le fac active, ca filele docului
+  din stânga. Într-o filă care doar citește rămân doar filele, fără „+” și fără meniu.
+- **Unde:** un loc nou al Clasicului, `foi` (în `LOCURI`), pe un rând al grilei doar sub coloana pânzei (`'stanga foi
+  dreapta'`), deci docurile coboară până la marginea lui de jos, iar zona liberă (`centru`) se oprește deasupra lui: foaia
+  potrivită nu intră sub file. Locul e o insulă, ca docurile de lângă el; cu multe foi, rândul se derulează orizontal, cu
+  fila activă adusă la vedere (fără `scrollIntoView`, care ar putea derula și grila aplicației).
+- **Cipul foii din bara de jos** („Foaia 2 · 2 din 3”) rămâne: e cel din schiță („Foaia 1 din 3”).
+- **Pornirea:** aplicația dă editării lista foilor, activarea și acțiunile foilor prin obiectul `meniuri` (trei câmpuri), iar
+  filele vin în bucata barei de meniuri: +0,020 kB în pornire, +0,033 kB cu ușa (123,895 → 123,927; cu ușa și cu Atelierul
+  124,358 → 124,391 / 125). Încercat și lăsat: aceleași funcții ținute în constante (mai mare după gzip, 117,093); mutarea
+  lui „Adaugă dreptunghi / cerc” în calculul la cerere (probele unitare și primele clicuri ar aștepta calculul).
+- **Mărunțișurile recenziei lui -29, în aceeași felie:** când estimarea timpului cade, fila Trasee spune „timpul lipsă”
+  (aplicația ține un rezultat `ok: false`, cu motivul), nu mai rămâne pe „Se calculează”; butoanele filelor (Proiect,
+  Vectori, Trasee, foile) au nume literale (`data-buton`) în catalogul controalelor; proba numelui lung din Trasee cere
+  tăierea cu „…” și sfatul. Pornirea, încă +0,023 kB (117,105; cu ușa și cu Atelierul 124,414 / 125).
 
 ## Implementarea (28.2↑-29)
 

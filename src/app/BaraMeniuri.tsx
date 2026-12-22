@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
 import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
@@ -15,6 +15,8 @@ import type { Document } from '../model/document.ts';
 import { durata } from '../ui/durata.ts';
 import '../i18n/traseu.ts';
 import { randuriTrasee, type TraseuFila } from './traseeFila.ts';
+import { incarcaMeniuFoaie, type ActiuniFoi, type FoaieLista } from '../ui/ListaVectori.tsx';
+import { aratata, rotireDinText, scalareDinMarime, type DinContext } from './contextClasic.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
 
@@ -483,16 +485,18 @@ export function FileStanga(p: {
     setFila(urm);
     e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-fila-stanga="${urm}"]`)?.focus();
   };
+  const propsFila = (f: (typeof file)[number]) => ({
+    type: 'button' as const, role: 'tab', 'data-fila-stanga': f, 'aria-selected': fila === f,
+    'aria-controls': f === 'proiect' ? undefined : `panou-${f}`, tabIndex: fila === f ? 0 : -1,
+    onClick: () => { setFila(f); }, onKeyDown: tasta,
+  });
   return createPortal(
     <>
       <div className="file-stanga" role="tablist" aria-label={t('clasic.file')}>
-        {file.map((f) => (
-          <button key={f} type="button" role="tab" data-fila-stanga={f} aria-selected={fila === f}
-            aria-controls={f === 'proiect' ? undefined : `panou-${f}`} tabIndex={fila === f ? 0 : -1}
-            onClick={() => { setFila(f); }} onKeyDown={tasta}>
-            {t(`clasic.fila.${f}`)}
-          </button>
-        ))}
+        {/* Numele fiecărei file e scris literal (`data-buton`), ca utilizarea să numească clicul (recenzia lui -29). */}
+        <button {...propsFila('proiect')} data-buton="fila-proiect">{t('clasic.fila.proiect')}</button>
+        <button {...propsFila('vectori')} data-buton="fila-vectori">{t('clasic.fila.vectori')}</button>
+        <button {...propsFila('trasee')} data-buton="fila-trasee">{t('clasic.fila.trasee')}</button>
       </div>
       {fila === 'vectori' ? (
         <section className="straturi-ecran" id="panou-vectori" role="tabpanel" aria-label={t('clasic.fila.vectori')} data-testid="straturi-ecran">
@@ -586,6 +590,185 @@ export function FileStanga(p: {
         </section>
       ) : null}
     </>,
+    p.tinta,
+  );
+}
+
+/** Meniul unei foi (ADR 0210 §1), același ca în listă și sub foaia de pe pânză: la cerere, la primul clic dreapta pe o filă. */
+const MeniuFoaie = lazy(() => incarcaMeniuFoaie().then((m) => ({ default: m.MeniuFoaie }), () => ({ default: () => null })));
+
+/**
+ * Filele foilor ale Clasicului (ADR 0254, felia 28.2↑-15), sub pânză, ca foile unui tabel: o filă pe foaie, cu numele ei (și
+ * mărimea, materialul și piesele în sfat); clicul face foaia activă; clic dreapta (sau tasta Meniu, Shift+F10) dă meniul foii,
+ * cu aceleași rânduri ca în listă; „+” adaugă o foaie. Săgețile, Home și End trec între file, ca în orice listă de file. Într-o
+ * filă care doar citește (`actiuni` null) rămân doar filele. Prea multe pentru lățime: rândul se derulează, cu fila activă la vedere.
+ */
+export function FileFoi(p: {
+  readonly tinta: HTMLElement; readonly foi: readonly FoaieLista[]; readonly onActiveaza: (id: string) => void; readonly actiuni: ActiuniFoi | null;
+}): ReactNode {
+  useLimba();
+  const rand = useRef<HTMLDivElement>(null);
+  const cutieMeniu = useRef<HTMLDivElement>(null);
+  // Meniul deschis: foaia lui și locul filei (stânga ei în locul filelor), ca meniul să iasă deasupra ei.
+  const [meniu, setMeniu] = useState<{ readonly id: string; readonly x: number } | null>(null);
+  const activa = p.foi.find((f) => f.activa)?.id ?? null;
+  // Fila activă rămâne la vedere când rândul se derulează (fără `scrollIntoView`: ar putea derula și grila aplicației).
+  useEffect(() => {
+    const r = rand.current;
+    const b = activa === null ? null : r?.querySelector<HTMLElement>(`[data-fila-foaie="${CSS.escape(activa)}"]`);
+    if (!r || !b) return;
+    if (b.offsetLeft < r.scrollLeft) r.scrollLeft = b.offsetLeft;
+    else if (b.offsetLeft + b.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = b.offsetLeft + b.offsetWidth - r.clientWidth;
+  }, [activa, p.foi.length]);
+  // Meniul nu iese din locul filelor nici la dreapta (felia 28.2↑-32): la o filă spre capăt, se mută spre stânga cât e lat.
+  // Meniul vine la cerere, deci lățimea lui sosește după prima așezare: o urmărește un ResizeObserver.
+  useLayoutEffect(() => {
+    const el = cutieMeniu.current;
+    if (!el || meniu === null) return undefined;
+    const aseaza = (): void => { el.style.left = `${Math.max(0, Math.min(meniu.x, p.tinta.clientWidth - el.offsetWidth))}px`; };
+    aseaza();
+    const ro = new ResizeObserver(aseaza);
+    ro.observe(el);
+    return () => { ro.disconnect(); };
+  }, [meniu, p.tinta]);
+  // Cu foaia meniului ștearsă (din alt loc), meniul pleacă.
+  const meniuFoaie = meniu === null ? null : p.foi.find((f) => f.id === meniu.id) ?? null;
+  const deschideMeniul = (id: string, b: HTMLElement): void => {
+    setMeniu({ id, x: b.getBoundingClientRect().left - p.tinta.getBoundingClientRect().left });
+  };
+  const tasta = (e: TastaReact<HTMLButtonElement>, k: number): void => {
+    // Meniul deschis de la tastatură (tasta Meniu, Shift+F10) lasă focusul pe filă: Escape îl închide și de aici (28.2↑-32).
+    if (e.key === 'Escape' && meniu !== null) {
+      e.preventDefault();
+      e.stopPropagation();
+      setMeniu(null);
+      return;
+    }
+    const n = p.foi.length;
+    const j = e.key === 'ArrowRight' ? (k + 1) % n : e.key === 'ArrowLeft' ? (k - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    const f = p.foi[j];
+    if (!f) return;
+    e.preventDefault();
+    p.onActiveaza(f.id);
+    rand.current?.querySelector<HTMLButtonElement>(`[data-fila-foaie="${CSS.escape(f.id)}"]`)?.focus();
+  };
+  return createPortal(
+    <>
+      <div ref={rand} className="file-foi" role="tablist" aria-label={t('clasic.foi')} data-testid="file-foi">
+        {p.foi.map((f, k) => (
+          <button key={f.id} type="button" role="tab" className="fila-foaie" data-fila-foaie={f.id} data-buton="fila-foaie" aria-selected={f.activa}
+            tabIndex={f.activa || (activa === null && k === 0) ? 0 : -1} title={[f.eticheta, ...f.detalii].join(' · ')}
+            aria-haspopup={p.actiuni ? 'menu' : undefined} aria-expanded={p.actiuni ? meniuFoaie?.id === f.id : undefined}
+            onClick={() => { p.onActiveaza(f.id); }} onKeyDown={(e) => { tasta(e, k); }}
+            onContextMenu={p.actiuni ? (e) => { e.preventDefault(); deschideMeniul(f.id, e.currentTarget); } : undefined}>
+            {f.eticheta}
+          </button>
+        ))}
+        {p.actiuni && (
+          <button type="button" className="fila-foaie-noua" data-actiune="foaie.adauga" aria-label={t('actiune.foaie-adauga')}
+            title={t('actiune.foaie-adauga')} onClick={p.actiuni.adauga}>+</button>
+        )}
+      </div>
+      {p.actiuni && meniu && meniuFoaie && (
+        <div ref={cutieMeniu} className="file-foi-meniu" style={{ left: Math.max(0, meniu.x) }}>
+          <Suspense fallback={null}>
+            <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} />
+          </Suspense>
+        </div>
+      )}
+    </>,
+    p.tinta,
+  );
+}
+
+/** Lacătul proporției din bara de context (felia 28.2↑-5), ținut în browser: rămâne cum l-a lăsat omul. */
+const CHEIE_LACAT = 'cncvs2.context-lacat';
+const citesteLacat = (): boolean => {
+  try { return localStorage.getItem(CHEIE_LACAT) !== '0'; } catch { return true; }
+};
+
+/** O mărime a cutiei, ca text în câmp: două zecimale, cu virgula în română (cum o scrie omul înapoi). */
+const textMarime = (x: number): string => {
+  const r = String(aratata(x));
+  return limba() === 'ro' ? r.replace('.', ',') : r;
+};
+
+/**
+ * Un câmp al barei de context: arată valoarea de acum, iar ce scrie omul se aplică la Enter (ori la ieșirea din câmp cu
+ * altă valoare); Escape pune valoarea la loc. Un refuz rămâne în câmp, cu motivul în zona „mesaj” a aplicației.
+ */
+function CampContext(p: {
+  readonly camp: 'latime' | 'inaltime' | 'rotire'; readonly eticheta: string; readonly titlu: string; readonly valoare: string;
+  readonly aplica: (text: string) => boolean;
+}): ReactNode {
+  const [text, setText] = useState(p.valoare);
+  const [scris, setScris] = useState(false);
+  useEffect(() => { setText(p.valoare); setScris(false); }, [p.valoare]);
+  const trimite = (): void => {
+    if (!scris) return;
+    // Aplicat: câmpul ia valoarea de acum (a cutiei noi, când sosește; rotirea se golește).
+    if (p.aplica(text)) { setText(p.valoare); setScris(false); }
+  };
+  // Numele câmpului, scris literal pe fiecare ramură: așa intră în catalogul controalelor, deci clicul pe el pleacă în
+  // utilizare (ADR 0262). `data-context` e al registrului de acțiuni (felia 28.2↑-33, recenzia lui -5).
+  const camp = {
+    type: 'text', inputMode: 'decimal', value: text, 'aria-label': p.eticheta, size: 7,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => { setText(e.target.value); setScris(true); },
+    onKeyDown: (e: TastaReact<HTMLInputElement>) => {
+      if (e.key === 'Enter') { e.preventDefault(); trimite(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setText(p.valoare); setScris(false); }
+    },
+    onBlur: trimite,
+  } as const;
+  return (
+    <label className="context-camp" title={p.titlu}>
+      <span>{p.eticheta}</span>
+      {p.camp === 'latime' ? <input data-camp="context-latime" {...camp} />
+        : p.camp === 'inaltime' ? <input data-camp="context-inaltime" {...camp} />
+        : <input data-camp="context-rotire" {...camp} />}
+    </label>
+  );
+}
+
+/**
+ * Bara de context a Transformării în Clasic (ADR 0254 §2, felia 28.2↑-5), pusă de modulul editării în locul `context` cât
+ * e aleasă unealta Transformare și ceva e ales: lățimea și înălțimea cutiei selecției, scrise; lacătul proporției; rotirea
+ * scrisă. Fiecare se aplică față de ancoră, prin aceeași acțiune ca mânerele (`aplica` întoarce motivul unui refuz, sau null).
+ */
+export function BaraContext(p: {
+  readonly tinta: HTMLElement; readonly latime: number; readonly inaltime: number;
+  readonly aplica: (r: DinContext & { readonly ok: true }) => string | null;
+  readonly refuza: (motiv: string) => void;
+}): ReactNode {
+  useLimba();
+  const [lacat, setLacat] = useState(citesteLacat);
+  const cutie = { latime: p.latime, inaltime: p.inaltime };
+  const pune = (r: DinContext): boolean => {
+    if (!r.ok) { p.refuza(t(r.motiv)); return false; }
+    const motiv = p.aplica(r);
+    return motiv === null;
+  };
+  return createPortal(
+    <div className="bara-context" role="toolbar" aria-label={t('clasic.context')} title={t('clasic.context.titlu')} data-clasic="context">
+      <span className="context-nume">{t('clasic.context')}</span>
+      <CampContext camp="latime" eticheta={t('clasic.context.latime')} titlu={t('clasic.context.titlu')} valoare={textMarime(p.latime)}
+        aplica={(s) => pune(scalareDinMarime(cutie, 'latime', s, lacat))} />
+      <button type="button" className="context-lacat" aria-pressed={lacat} aria-label={t('clasic.context.lacat')} title={t('clasic.context.lacat.titlu')}
+        data-clasic="context-lacat" data-buton="context-lacat" onClick={() => {
+          const v = !lacat;
+          setLacat(v);
+          try { localStorage.setItem(CHEIE_LACAT, v ? '1' : '0'); } catch { /* fără stocare: rămâne doar în fereastră */ }
+        }}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d={lacat ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0'} fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
+      <CampContext camp="inaltime" eticheta={t('clasic.context.inaltime')} titlu={t('clasic.context.titlu')} valoare={textMarime(p.inaltime)}
+        aplica={(s) => pune(scalareDinMarime(cutie, 'inaltime', s, lacat))} />
+      <CampContext camp="rotire" eticheta={t('clasic.context.rotire')} titlu={t('clasic.context.rotire.titlu')} valoare=""
+        aplica={(s) => s.trim() === '' || pune(rotireDinText(s))} />
+    </div>,
     p.tinta,
   );
 }
