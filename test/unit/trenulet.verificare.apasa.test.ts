@@ -35,7 +35,7 @@ type Transf = { m: number[]; t: number[] };
 type DeVerificat = { T: Transf; tri: readonly Tri[]; prinderi: readonly Prindere[]; cheie?: string };
 type Sarcina = { v: number; p: readonly number[] };
 type Judecata = { g: number; sus: readonly Sarcina[]; lat: readonly { v: number; de: number }[] };
-type Stare = { prinsa: number[]; staPe: number[]; pluteste: boolean; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean };
+type Stare = { prinsa: number[]; staPe: number[]; pluteste: boolean; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean; trasa?: boolean };
 const Lm = L as unknown as {
   verificaModel(piese: readonly DeVerificat[], memo?: undefined, memoPe?: undefined, memoSprijin?: undefined, memoMasa?: undefined, jurnal?: (j: Judecata) => void): { piese: Stare[]; bucati: number };
 };
@@ -152,8 +152,9 @@ function socoteste(desene: readonly Desen[], out: readonly Stare[]) {
   const membri = new Map<number, number[]>();
   desene.forEach((_, i) => { const l = membri.get(rad(i)); if (l) l.push(i); else membri.set(rad(i), [i]); });
   const peMasa = (g: number) => membri.get(g)!.some(i => Math.min(...desene[i]!.cutii.map(c => c[0][2])) <= 1e-9);
-  // a căzut la prima judecată (singur sau cu sarcinile): nu-și dă greutatea mai departe
-  const cazut = (g: number) => membri.get(g)!.some(i => { const o = out[i]!; return (o.cade || o.rastoarna) && !o.sprijinita && !o.vecinaCade; });
+  // a căzut la prima judecată (singur sau cu sarcinile): nu-și dă greutatea mai departe. Una care cade abia după altele
+  // (`trasa`, 3.Cg-16, ADR 0415) a stat la prima judecată și și-a dat greutatea
+  const cazut = (g: number) => membri.get(g)!.some(i => { const o = out[i]!; return (o.cade || o.rastoarna) && !o.sprijinita && !o.vecinaCade && !o.trasa; });
   const sta = (g: number) => !membri.get(g)!.some(i => out[i]!.pluteste);
   // pe ce piese stă fiecare grup care stă pe piese, și cine stă pe fiecare grup
   const pe = new Map<number, { i: number; j: number }[]>(), peste = new Map<number, Set<number>>();

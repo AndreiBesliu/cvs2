@@ -166,9 +166,10 @@ test('se răstoarnă ține seama și de piesele pe care se mai sprijină bucata:
   // stâlpul de 10: brațul nu-l atinge, iar până la el s-ar înclina atan(10 / 35) = 15,9°: se răstoarnă (înclinarea se
   // socotește doar până la masă; și peste stâlp, ar trece de 15°)
   assert.deepEqual(verifica([L50, pusa(cutie([0, 0, 0], [5, 10, 10]), mutare(45, 0, 0), 'stalp-scund')]), [stare({ rastoarna: true }), stare()]);
-  // ce stă deasupra nu ține: un cub pus peste picior nu oprește răsturnarea (bucata e judecată fără ce stă pe ea)
+  // ce stă deasupra nu ține: un cub pus peste picior nu oprește răsturnarea (bucata e judecată fără ce stă pe ea); din 3.Cg-16 (ADR 0415),
+  // cubul cade odată cu ea
   const cub = pusa(cutie([0, 0, 0], [10, 10, 10]), mutare(0, 0, 22), 'cub');
-  assert.deepEqual(verifica([L50, cub]), [stare({ rastoarna: true }), stare({ staPe: [0] })]);
+  assert.deepEqual(verifica([L50, cub]), [stare({ rastoarna: true }), stare({ staPe: [0], cade: true })]);
 });
 
 test('se răstoarnă ține minte locul de pe masă al fiecărei piese (memoMasa), față de locul ei, și dă același răspuns', () => {

@@ -47,8 +47,9 @@ const CONSOLA = pusa([-10, 0, 20], [20, 10, 22]);
 test('greutatea de deasupra: o cutie grea pe capătul consolei o face să cadă; mai ușoară, sau spre stâlp, nu', () => {
   // cutia de 6 × 10 × 10 (600 mm³), cu centrul la x = 17, pe capătul consolei (x 14 … 20): centrul comun la
   // (600 · 5 + 600 · 17) / 1 200 = 11, în afara stâlpului (0 … 10): consola ar cădea, sub greutatea cutiei; cutia stă
-  // (centrul ei e deasupra contactului, 14 … 20), iar stâlpul nu primește nimic de la o consolă care cade
-  assert.deepEqual(verifica([STALP, CONSOLA, pusa([14, 0, 22], [20, 10, 32])]), [bine(), cade(true), bine()]);
+  // (centrul ei e deasupra contactului, 14 … 20), iar stâlpul nu primește nimic de la o consolă care cade; din 3.Cg-16 (ADR 0415),
+  // cutia cade odată cu consola
+  assert.deepEqual(verifica([STALP, CONSOLA, pusa([14, 0, 22], [20, 10, 32])]), [bine(), cade(true), cade()]);
   // cutia de 6 × 10 × 6 (360 mm³): centrul comun la (3 000 + 6 120) / 960 = 9,5, deasupra stâlpului: stă
   assert.deepEqual(verifica([STALP, CONSOLA, pusa([14, 0, 22], [20, 10, 28])]), [bine(), bine(), bine()]);
   // aceeași cutie grea, spre stâlp (centrul la x = 3): centrul comun la (3 000 + 1 800) / 1 200 = 4: stă
@@ -65,13 +66,13 @@ test('greutatea de deasupra: o sarcină care cade ea însăși nu apasă (averti
 
 test('greutatea de deasupra: se adună din aproape în aproape, de sus în jos', () => {
   // două cutii de 6 × 10 × 5 (câte 300 mm³), una peste alta pe capătul consolei: consola primește 600 la x = 17, deci ar
-  // cădea, sub greutatea lor; cele două stau
+  // cădea, sub greutatea lor; cele două stau pe ea, deci, din 3.Cg-16 (ADR 0415), cad odată cu ea
   const jos = pusa([14, 0, 22], [20, 10, 27]), sus = pusa([14, 0, 27], [20, 10, 32]);
-  assert.deepEqual(verifica([STALP, CONSOLA, jos, sus]), [bine(), cade(true), bine(), bine()]);
+  assert.deepEqual(verifica([STALP, CONSOLA, jos, sus]), [bine(), cade(true), cade(), cade()]);
   // martorul: doar cea de jos (300 la 17): centrul comun la (3 000 + 5 100) / 900 = 9: stă
   assert.deepEqual(verifica([STALP, CONSOLA, jos]), [bine(), bine(), bine()]);
   // în altă ordine a listei, la fel
-  assert.deepEqual(verifica([sus, jos, CONSOLA, STALP]), [bine(), bine(), cade(true), bine()]);
+  assert.deepEqual(verifica([sus, jos, CONSOLA, STALP]), [cade(), cade(), cade(true), bine()]);
 });
 
 test('greutatea de deasupra: pe masă, o sarcină pe capătul brațului răstoarnă piesa', () => {
@@ -80,7 +81,8 @@ test('greutatea de deasupra: pe masă, o sarcină pe capătul brațului răstoar
   // (19 000 + 16 200) / 3 200 = 11, iar capătul brațului ar atinge masa abia după atan(22 / 20) = 47,7°: se răstoarnă,
   // sub greutatea cutiei
   const inL: DeVerificat = { T: mutare(0, 0, 0), tri: [...cutie([0, 0, 0], [10, 10, 20]), ...cutie([0, 0, 20], [30, 10, 22])], prinderi: [], cheie: 'L30' };
-  assert.deepEqual(verifica([inL, pusa([24, 0, 22], [30, 10, 32])]), [rastoarna(true), bine()]);
+  // (din 3.Cg-16 (ADR 0415): cutia cade odată cu piesa în L)
+  assert.deepEqual(verifica([inL, pusa([24, 0, 22], [30, 10, 32])]), [rastoarna(true), cade()]);
   assert.deepEqual(verifica([inL]), [bine()]);
   // o cutie de 120 mm³ (6 × 10 × 2) pe capăt: (19 000 + 3 240) / 2 720 = 8,18: stă
   assert.deepEqual(verifica([inL, pusa([24, 0, 22], [30, 10, 24])]), [bine(), bine()]);
@@ -104,7 +106,8 @@ test('greutatea de deasupra: o punte pe două suporturi se împarte ca o pârghi
   // 29,15) / 35 = 1 628 la 17,5: (14 000 + 28 483) / 4 028 = 10,55, se răstoarnă. Cu părți egale ar primi 1 220:
   // (14 000 + 21 350) / 3 620 = 9,77, ar sta
   assert.ok((14000 + 1220 * 17.5) / 3620 < 9.9 && (14000 + 1627.6 * 17.5) / 4027.6 > 10.1);
-  assert.deepEqual(verifica([inL, stalp, puntea, pusa([15, 0, 26], [21, 10, 40])]), [rastoarna(true), bine(), bine(), bine()]);
+  // (din 3.Cg-16 (ADR 0415): fără piesa în L, puntea rămâne doar pe stâlp, cu centrul departe de el, și cade, iar cutia odată cu ea)
+  assert.deepEqual(verifica([inL, stalp, puntea, pusa([15, 0, 26], [21, 10, 40])]), [rastoarna(true), bine(), cade(), cade()]);
 });
 
 /** O prismă dreaptă, de la z0 la z1, peste un poligon convex dat în sens trigonometric, cu fețele spre afară. */
@@ -137,7 +140,8 @@ test('greutatea de deasupra: o sarcină împărțită se înclină de la înăl�
   // (~25): ar sta
   const banca: DeVerificat = { T: mutare(0, 0, 0), tri: [...cutie([0, 0, 0], [4, 10, 20]), ...cutie([0, 0, 20], [30, 10, 22]), ...cutie([26, 0, 4], [30, 10, 20])], prinderi: [], cheie: 'banca' };
   const stalp = pusa([70, 0, 0], [80, 10, 22]);
-  assert.deepEqual(verifica([banca, stalp, pusa([24, 0, 22], [75, 10, 82])]), [rastoarna(true), bine(), bine()]);
+  // (din 3.Cg-16 (ADR 0415): fără bancă, puntea rămâne doar pe stâlp și cade)
+  assert.deepEqual(verifica([banca, stalp, pusa([24, 0, 22], [75, 10, 82])]), [rastoarna(true), bine(), cade()]);
   // martorii: banca singură stă (se apleacă și se sprijină pe piciorul scurt), iar cu o punte joasă (20) stă și ea
   assert.deepEqual(verifica([banca]), [bine()]);
   assert.deepEqual(verifica([banca, stalp, pusa([24, 0, 22], [75, 10, 42])]), [bine(), bine(), bine()]);
@@ -169,7 +173,7 @@ test('împărțirea sarcinii: normă minimă, echilibrul în centru, fără păr
 test('greutatea de deasupra: ținerea de minte nu schimbă nimic, iar construcțiile fără sarcini rămân cum erau', () => {
   const memoPe = new Map<string, boolean>(), memoSprijin = new Map<string, number[]>(), memoMasa = new Map<string, number[]>();
   const model = [STALP, CONSOLA, pusa([14, 0, 22], [20, 10, 32])];
-  for (let k = 0; k < 2; k++) assert.deepEqual(verifica(model, memoPe, memoSprijin, memoMasa), [bine(), cade(true), bine()], `trecerea ${k + 1}`);
+  for (let k = 0; k < 2; k++) assert.deepEqual(verifica(model, memoPe, memoSprijin, memoMasa), [bine(), cade(true), cade()], `trecerea ${k + 1}`);
   // o piesă care plutește nu apasă și nu e judecată
   assert.deepEqual(verifica([STALP, CONSOLA, pusa([14, 0, 40], [20, 10, 50])]).map(s => s.greutate), [false, false, false]);
 });

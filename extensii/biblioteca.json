@@ -18,6 +18,18 @@
       ],
       "noutati": [
         {
+          "versiune": "18.89.0",
+          "data": "2026-12-21",
+          "ro": "În „Modelul”, o piesă sprijinită de o vecină doar judecată singură, adusă înapoi pe sprijin de piesele de deasupra, spune și ea cu ce vecină cade.",
+          "en": "In “The model”, a piece that leans on a neighbour only when judged alone, and is brought back onto its support by the pieces on top, now also says which neighbour it falls with."
+        },
+        {
+          "versiune": "18.88.0",
+          "data": "2026-12-21",
+          "ro": "În „Modelul”, o piesă care stă pe una care cade, sau se sprijină de ea, cade și ea, iar rândul ei spune cu care.",
+          "en": "In “The model”, a piece that rests on one that falls, or leans on it, now falls too, and its row says which one it falls with."
+        },
+        {
           "versiune": "18.87.0",
           "data": "2026-12-21",
           "ro": "În „Modelul”, piesa de sub o bucată sprijinită de ea, care îi poartă doar o parte din greutate (de pildă printr-o cărămidă care stă și pe un bloc), primește și restul părții, ca orice vecină.",
@@ -472,8 +484,8 @@
           }
         }
       ],
-      "versiune": "18.87.0",
-      "continut": "27584f3f4a848a98aba03d76d118004615207e5388a1b6b3b9075bcfee4e1b1e"
+      "versiune": "18.89.0",
+      "continut": "300aec289ae8e1add7d2ad0cceeb8766f719a43a9d6c68789cbeb6f120f2ab27"
     }
   ]
 }
