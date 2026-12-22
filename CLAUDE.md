@@ -3216,6 +3216,15 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 22.12.2026, dimineața (unirea 324 din cloud): **proba căderilor în lanț pe numărători, nu pe timp (3.Cg-19, ADR 0415;
+  Easy 3Draw rămâne 18.90.0), unită în `main`** (linia atelierului, `8a34d4f4`, mărunțișul recenziei lui 3.Cg-18): proba
+  numără trecerile prin plase (un Proxy pe `tri`), deci același număr pe orice mașină (dominoul de 9 niveluri: 39 228 de
+  treceri când cade, 29 664 când stă; marginea 3×). Arborele unirii diferă de commit-ul liniei doar prin registru, deci a
+  intrat pe porțile ei (completul 50958723427 pe același cod, rapidele pe `8a34d4f4`, verzi). Recenzia 50976725811 (0,50 $):
+  nimic de raportat; un mărunțiș (titlul și numele fișierului probei spun încă „timp”). Tot dimineața, **două felii
+  întoarse la linii după recenzie:** 10.9↑e…e-3 (tăierea, a treia rundă pe catalogul controalelor: cerută ca 10.9↑e-4, cu
+  regula „necunoscut din principiu” și un oracol care execută fragmentele) și 28.2↑-15, -32, -5 (aranjamentele:
+  `data-context` pe câmpurile barei de context; fereastra extensiei peste bara de meniuri; cerute ca 28.2↑-33).
 - 22.12.2026, dimineața (felia 3.Bl, a sesiunii principale): **pașii de o singură dată ai rapidului, într-un job al lor, în
   `main`** (`5c84dc12`, adus direct, peste unirea 321). După unirea 321, felia 1 a rapidului a fost oprită la limita de 15
   minute de trei ori din patru (rulările 50949612344, 50956466079 și reluarea ei), cu probele trecute, deci publicarea

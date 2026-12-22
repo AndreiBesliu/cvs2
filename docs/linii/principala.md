@@ -163,6 +163,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după unirea 324)
+
+- **`main` = unirea 324** (atelierul, 3.Cg-19: proba pe numărători), peste `540c9a79` (pe test). Doar probe și documente:
+  pleacă pe test cu felia următoare de cod.
+- **La linii:** 10.9↑e-4 (tăierea); 28.2↑-33 (aranjamentele), apoi -31; atelierul, fără felie (mărunțișul titlului
+  probei, la felia următoare).
+- **La owner:** feliile auditului; 3.Bm; ADR 0415, 0188, 0296.
+
 ## Starea pe 22.12.2026, dimineața (după publicare)
 
 - **Pe test:** `540c9a79` (unirea 321 și 3.Bl), din 04:5x; proba de fum bună.
