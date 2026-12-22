@@ -80,3 +80,8 @@
     margin-inline: var(--sp-2);
   }
 }
+
+/* Locul nodului ales (felia 28.2↑-34): nu e o cutie a lui, secțiunea din el stă în panou ca celelalte. */
+.loc-prop-nod {
+  display: contents;
+}

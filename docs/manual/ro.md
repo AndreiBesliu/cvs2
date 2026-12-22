@@ -126,8 +126,11 @@ ecran îngust (telefonul), arată ca Insulele.
 
 - **Panoul Proprietăți ca grilă:** aceleași câmpuri ca în Insule, pe rânduri cu eticheta în stânga și valoarea în dreapta,
   cu linia dintre ele și aceeași coloană pe tot panoul; titlul fiecărei secțiuni e o bară de grup.
+- **Nodul ales, în grilă:** cu unealta Noduri, nodul ales are secțiunea lui, „Nodul ales”: X și Y ale nodului, în
+  coordonatele foii, și ale mânerelor lui, unde are. O valoare scrisă (Enter) mută nodul sau mânerul, cu un pas de anulare;
+  „Scoate nodul” face ce face Delete.
 
-Grila proprietăților și linia de comandă vin în feliile următoare.
+Linia de comandă vine într-o felie următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza

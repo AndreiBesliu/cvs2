@@ -440,6 +440,23 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-34)
+
+Nodul ales al unealtei Noduri, în grila proprietăților din Clasic (cerut de sesiunea principală pe 22.12, peste `9ea73ebe6`):
+
+- **Locul îl pune panoul, secțiunea o pune unealta.** Cu o singură formă aleasă, panoul are un loc gol
+  (`#loc-prop-nod`, `display: contents`), iar unealta Noduri pune în el secțiunea „Nodul ales”, printr-un portal, cum își pune
+  tipurile nodului în bara de sus. Locul se caută cât unealta e deschisă (panoul vine la cerere și se reface), iar unealta îl
+  folosește doar în Clasic: acolo e locul barei de context (`#loc-context`), care pe telefon lipsește, fiindcă acolo Clasicul
+  e Insulele. În Insule panoul rămâne cum era.
+- **Rândurile:** X și Y ale nodului, în coordonatele foii (prin matricea elementului, ca pe pânză), apoi, unde are, X și Y ale
+  mânerelor reale (`manereNod`; tangenta unui arc nu e un mâner), cu câmpul numeric al panoului. O valoare scrisă trece prin
+  inversa matricei și mută nodul (`mutaNod`) sau mânerul (`mutaManer`, ca tragerea fără Alt: pe un nod neted, celălalt mâner
+  se rotește cu el), cu `document.forma`, deci un pas de anulare.
+- **„Scoate nodul”** face ce face Delete (`stergeNod`), cu refuzul în zona „mesaj”.
+- **Mărimea:** pornirea +0,003 kB (numele bucății comune a câmpului numeric, acum și în modulul editării); totalul +0,6 kB.
+- **Otrăvurile 28.2-34.**
+
 ## Implementarea (28.2↑-36)
 
 Mărunțișurile recenziei lotului -15…-33 (50986373766, fără nimic important), cerute de sesiunea principală pe 22.12:

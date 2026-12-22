@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactElement, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { CampNumeric } from '../ui/CampNumeric.tsx';
 import { Rigle, GROSIME_RIGLA, type Zona } from '../canvas/Rigle.tsx';
 import type { GestDesen, LinieGhid, Lipeste, Vedere } from '../canvas/protocol.ts';
 import type { Cutie } from '../geom/cutie.ts';
@@ -3282,6 +3283,80 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   };
   const manere = caleAleasa && ales && tipAles !== null ? manereAfisate(caleAleasa, ales.i) : null;
   const total = vizibile.reduce((n, c) => n + c.varfuri.length, 0);
+  // Nodul ales în grila proprietăților (felia 28.2↑-34): doar în Clasic (are locul barei de context; pe telefon, Clasicul e
+  // Insulele), în locul pus de panou. Panoul vine la cerere și se reface, deci locul se caută cât unealta e deschisă.
+  const [locProp, setLocProp] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const cauta = (): void => {
+      const loc = document.getElementById('loc-context') ? document.getElementById('loc-prop-nod') : null;
+      setLocProp((v) => (v === loc ? v : loc));
+    };
+    cauta();
+    const o = new MutationObserver(cauta);
+    o.observe(document.body, { childList: true, subtree: true });
+    return () => { o.disconnect(); };
+  }, []);
+  // Scoate nodul ales (butonul din grilă), ca Delete: refuzul în zona „mesaj”.
+  const scoateAles = (): void => {
+    const c = ales ? cai[ales.e] : undefined;
+    if (!ales || !c || doarCitire) return;
+    const r = stergeNod(c, ales.i);
+    if (typeof r === 'string') {
+      setMotiv(t(`editare.noduri.${r}`));
+      return;
+    }
+    aplicaForma(r, elemente[ales.e]!.nod);
+    setAles(null);
+    setMotiv(null);
+  };
+  // Un punct al nodului ales (nodul sau un mâner real) dus la valoarea scrisă, pe o axă, în coordonatele foii.
+  const cuValoare = (parte: 'nod' | ParteNod, axa: 'x' | 'y', v: number): RezultatActiune => {
+    const c = ales ? cai[ales.e] : undefined;
+    const m = ales ? elemente[ales.e]?.matrice : undefined;
+    const inv = m ? inversa(m) : null;
+    const local = c && ales ? (parte === 'nod' ? c.varfuri[ales.i]?.p : manereNod(c, ales.i)[parte]) : null;
+    if (!ales || !c || !m || !inv || !local || doarCitire) return { ok: true };
+    const w = aplica(m, local);
+    const la = aplica(inv, axa === 'x' ? { x: v, y: w.y } : { x: w.x, y: v });
+    aplicaForma(parte === 'nod' ? mutaNod(c, ales.i, la) : mutaManer(c, ales.i, parte, la, false), elemente[ales.e]!.nod);
+    return { ok: true };
+  };
+  const nodProp = ((): ReactNode => {
+    const c = ales ? cai[ales.e] : undefined;
+    const m = ales ? elemente[ales.e]?.matrice : undefined;
+    const v = c && ales ? c.varfuri[ales.i] : undefined;
+    if (!locProp || !ales || !c || !m || !v) return null;
+    const reale = manereNod(c, ales.i);
+    const p = aplica(m, v.p);
+    const rot = (x: number): number => Math.round(x * 1000) / 1000;
+    const rand = (eticheta: string, numeCamp: string, valoare: number, parte: 'nod' | ParteNod, axa: 'x' | 'y'): ReactNode => (
+      <div className="prop-rand" key={numeCamp}><dt>{eticheta}</dt><dd>
+        <CampNumeric key={`${ales.e}/${ales.i}/${numeCamp}`} eticheta={eticheta} camp={numeCamp} valoare={rot(valoare)} unitate="mm" semn
+          dezactivat={doarCitire} onAplica={(x) => cuValoare(parte, axa, x)} />
+      </dd></div>
+    );
+    const manerRanduri = (['inapoi', 'inainte'] as const).map((k) => {
+      const q = reale[k];
+      if (!q) return null;
+      const w = aplica(m, q);
+      return [
+        rand(t(`editare.noduri.prop.${k}-x`), `maner-${k}-x`, w.x, k, 'x'),
+        rand(t(`editare.noduri.prop.${k}-y`), `maner-${k}-y`, w.y, k, 'y'),
+      ];
+    });
+    return createPortal(
+      <section data-testid="prop-nod">
+        <h3>{t('editare.noduri.prop.titlu')}</h3>
+        <dl>
+          {rand('X', 'nod-x', p.x, 'nod', 'x')}
+          {rand('Y', 'nod-y', p.y, 'nod', 'y')}
+          {manerRanduri}
+        </dl>
+        <div className="prop-butoane">
+          <button type="button" data-buton="scoate-nod" disabled={doarCitire} onClick={scoateAles}>{t('editare.noduri.prop.scoate')}</button>
+        </div>
+      </section>, locProp);
+  })();
   return (
     <div className="noduri" ref={radacina} data-testid="noduri" data-noduri={total} data-contururi={vizibile.length} data-ales={ales?.i ?? undefined}
       data-contur={ales?.e ?? undefined} data-tip={tipAles ?? undefined}>
@@ -3336,6 +3411,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
             </svg>
           </button>
         </span>, locBara) : null}
+      {nodProp}
     </div>
   );
 }
