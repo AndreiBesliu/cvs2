@@ -163,6 +163,18 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după publicare)
+
+- **Pe test:** `540c9a79` (unirea 321 și 3.Bl), din 04:5x; proba de fum bună.
+- **Înapoi la linii, după recenzie:**
+  - 10.9↑e + e-2 + e-3 (tăierea): recenzia 50966019539 (0,74 $) a găsit două lucruri importante latente (metodele
+    obiectelor literale nu-și leagă parametrii; atribuirea sau mutarea legării citite nu e văzută). E a treia rundă pe
+    aceeași funcție, deci cerută ca 10.9↑e-4 cu regula „necunoscut din principiu” și un oracol care execută fragmentele.
+  - 28.2↑-15 + -32 + -5 (aranjamentele): recenzia 50971095449 (1,88 $) a găsit un lucru important (`data-context` pe
+    câmpurile barei de context, deci clicurile lor nu ajung în utilizare) și unul vechi (fereastra extensiei acoperă bara
+    de meniuri în Clasic); cerute ca 28.2↑-33, cu cele trei mărunțișuri.
+- **La owner:** feliile auditului; 3.Bm; ADR 0415, 0188, 0296.
+
 ## Starea pe 22.12.2026, dimineața (după 3.Bl)
 
 - **`main` = 3.Bl** (`5c84dc12`: pașii de o singură dată ai rapidului, în jobul `verificari`), peste unirea 321;
