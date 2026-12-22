@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { TIPURI_CUNOSCUTE } from '../../scripts/catalog-valori.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
@@ -169,6 +170,72 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   assert.equal(expresiiDin("// <input data-camp={y} />\n{(['a'] as const).map((k) => <input data-camp={k} />)}", 'f.tsx').find((x) => x.expresie === 'y')?.valori ?? null, null);
   // Lista însăși, pusă în atribut, nu e un șir: necunoscută.
   assert.equal(camp("const FEL = ['a', 'b'] as const;\nconst c = <input data-camp={FEL} />;"), null);
+  // Recenzia lui 10.9↑e-3, 1: metoda și setterul unui obiect literal își leagă parametrii (orice nod cu parametri e domeniu).
+  assert.equal(camp("{(['a', 'b'] as const).map((k) => <Lista rand={{ face(k: string) { return <input data-camp={k} />; } }} />)}"), null);
+  assert.equal(camp("{(['a', 'b'] as const).map((k) => <Lista rand={{ set face(k) { <input data-camp={k} />; } }} />)}"), null);
+  // Fiecare fel de legare din swc, peste parametrul unui `.map` pe o listă scrisă: valorile, necunoscute.
+  const peste = (corp: string): readonly string[] | null => camp(`{(['a', 'b'] as const).map((k) => { ${corp} })}`);
+  for (const corp of [
+    'function f(k) { return <input data-camp={k} />; }',
+    'const f = function (k) { return <input data-camp={k} />; };',
+    'const f = function k() { return <input data-camp={k} />; };',
+    'function k() { return 1; } return <input data-camp={k} />;',
+    'const f = (k) => <input data-camp={k} />;',
+    'const f = k => <input data-camp={k} />;',
+    'const o = { m(k) { return <input data-camp={k} />; } };',
+    'const o = { get m() { const k = f(); return <input data-camp={k} />; } };',
+    'const o = { set m(k) { <input data-camp={k} />; } };',
+    'class C { m(k) { return <input data-camp={k} />; } }',
+    'class C { #m(k) { return <input data-camp={k} />; } }',
+    'class C { constructor(k) { <input data-camp={k} />; } }',
+    'class C { constructor(private k: string) { <input data-camp={k} />; } }',
+    'class C { static { const k = f(); <input data-camp={k} />; } }',
+    'class k {} return <input data-camp={k} />;',
+    'const C = class k { m() { return <input data-camp={k} />; } };',
+    'try { f(); } catch (k) { return <input data-camp={k} />; }',
+    'try { f(); } catch ({ k }) { return <input data-camp={k} />; }',
+    'for (const k of w) { return <input data-camp={k} />; }',
+    'for (const k in w) { return <input data-camp={k} />; }',
+    'for (let k = 0; k < 2; k++) { return <input data-camp={k} />; }',
+    '{ const k = 1; return <input data-camp={k} />; }',
+    '{ let [k] = w; return <input data-camp={k} />; }',
+    'switch (x) { case 1: const k = f(); return <input data-camp={k} />; }',
+    'if (x) { var k = f(); } return <input data-camp={k} />;',
+    'enum k { A } return <input data-camp={k} />;',
+  ]) assert.equal(peste(corp), null, corp);
+  // O etichetă nu leagă un nume: valorile rămân.
+  assert.deepEqual(peste('k: for (;;) { break k; } return <input data-camp={k} />;'), ['a', 'b']);
+  // Un tip de nod pe care cititorul nu-l cunoaște face tot fișierul necunoscut (aici, eticheta scoasă din listă, pe probă).
+  const cunoscute = TIPURI_CUNOSCUTE as Set<string>;
+  cunoscute.delete('LabeledStatement');
+  try {
+    assert.equal(peste('k: for (;;) { break k; } return <input data-camp={k} />;'), null);
+  } finally {
+    cunoscute.add('LabeledStatement');
+  }
+  // Un import nu e o listă scrisă; un tip TypeScript cu cod (`namespace`) face tot fișierul necunoscut.
+  assert.equal(camp("import { FEL } from './x';\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("namespace N { export const z = 1; }\n{(['a'] as const).map((k) => <input data-camp={k} />)}"), null);
+  // Recenzia lui 10.9↑e-3, 2: o legare atinsă altfel decât la declarare și la citire dă valori necunoscute.
+  for (const corp of [
+    'k = `p-${k}`; return <input data-camp={k} />;',
+    'k += "x"; return <input data-camp={k} />;',
+    'k++; return <input data-camp={k} />;',
+    '({ k } = o); return <input data-camp={k} />;',
+    '[k] = w; return <input data-camp={k} />;',
+    'for (k of w) {} return <input data-camp={k} />;',
+    'const f = () => { k = "z"; }; return <input data-camp={k} />;',
+    'return <input data-camp={k} onClick={() => { k = "z"; }} />;',
+  ]) assert.equal(peste(corp), null, corp);
+  const fel = (atingere: string): readonly string[] | null => camp(`const FEL = ['a', 'b'] as const;\n${atingere}\n{FEL.map((v) => <input data-camp={v} />)}`);
+  for (const atingere of [
+    "FEL.push('c');", "(FEL as string[]).push('c');", 'FEL?.push("c");', "FEL[0] = 'c';", 'FEL.length = 0;', 'delete FEL[0];',
+    'FEL.sort();', 'f(FEL);', 'const g = FEL;', 'const o = { FEL };', 'const o = { f: FEL };', 'export { FEL };', 'FEL[i];',
+  ]) assert.equal(fel(atingere), null, atingere);
+  // Metodele care nu schimbă lista o lasă citită.
+  for (const atingere of ['FEL.includes(x);', '(FEL as readonly unknown[]).includes(x);', 'FEL.length;', 'FEL.join(",");', 'FEL.forEach(f);']) {
+    assert.deepEqual(fel(atingere), ['a', 'b'], atingere);
+  }
   // Ce rămâne citit: tipul închis (și cu valoare implicită), lista scrisă, `const`-ul de modul (și exportat), din orice loc.
   assert.deepEqual(camp(`${LISTA}const c = (k: 'x' | 'y') => <input data-camp={k} />;`), ['x', 'y']);
   assert.deepEqual(camp(`${LISTA}const c = (n: number, k: 'x' | 'y' = 'x') => <input data-camp={k} />;`), ['x', 'y']);

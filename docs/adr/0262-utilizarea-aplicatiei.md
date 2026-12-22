@@ -410,3 +410,36 @@ scenele celor trei recenzii, toate roșii pe cititorul pe text, și cazurile car
 Limita știută: citirea e prudentă, nu completă. O listă venită altfel decât scrisă direct sau dintr-un `const` de modul
 (un import, o listă locală, `Object.keys(...)`) cere excepția, chiar dacă valorile se văd la o privire; o regulă nouă de
 citire vine cu cazul ei în `utilizare.catalog.test.ts`.
+
+## Felia 10.9↑e-4 (22.12.2026): „necunoscut din principiu”, cu oracolul care rulează fragmentele
+
+A treia recenzie pe aceeași funcție (pe e + e-2 + e-3) a găsit încă două lucruri importante, tot latente: metodele și
+setterii unui obiect literal (`{ m(k) { … } }`, `{ set m(k) { … } }`) nu-și legau parametrii, iar o legare atinsă după
+declarare (`k = \`p-${k}\``, `FEL.push('b')`) își păstra valorile. Fiecare rundă găsise un caz nou de felul acesta, deci
+regula s-a schimbat din „ce recunosc, leg” în **„necunoscut din principiu”**, și a primit un oracol care judecă clasa, nu
+cazul:
+
+- **Orice nod cu parametri e un domeniu de funcție** (și obiectele fără `type` ale swc, ca funcția unei metode, a unui
+  getter sau setter), iar orice tip de nod pe care cititorul nu-l cunoaște (`TIPURI_CUNOSCUTE`, cele din sursa editorului
+  plus câteva înrudite) face **tot fișierul** necunoscut; tipurile TypeScript sunt sărite, afară de cele care țin cod
+  (`namespace`, `import x =`, `export =`), care fac și ele fișierul necunoscut. O probă enumeră felurile swc care leagă
+  nume (funcțiile, săgețile, metodele de obiect și de clasă, private, constructorul și parametrii lui, getterul, setterul,
+  blocul static, clasa și numele ei, `catch`, `for`, blocul, `switch`, `var`, `enum`) și cere fiecăruia necunoscut.
+- **O legare atinsă altfel decât la declarare și la citire dă valori necunoscute:** ținta unei atribuiri (și compuse, și
+  destructurate), `++` / `--`, ținta unui `for … of` / `for … in` fără declarație, `delete`, și oricare dintre ele dintr-o
+  funcție dinăuntru. Evaluarea se face după parcurgerea întregului fișier, deci și o atingere scrisă mai jos contează.
+  **Numele listei de modul, oriunde apare altfel decât ca obiect al unei metode care nu schimbă lista** (`NESCHIMBATOARE`:
+  `map`, `forEach`, `filter`, `includes`, `slice`, `length` …), face lista necunoscută: `push`, `sort`, o scriere prin
+  index, dată unei funcții, pusă într-un obiect, exportată sau copiată într-un alt nume.
+- **Oracolul** (`test/unit/ajutor-catalog-oracol.ts`, proba `utilizare.catalog.oracol.test.ts`): fiecare fragment se
+  rulează de fapt (transformat de swc, într-un `with` peste câteva nume libere, cu `x` adevărat și fals pe rând), cu un JSX
+  care adună valorile fiecărei apariții `data-camp`. Pe fiecare apariție, cititorul dă fie „necunoscut”, fie **exact**
+  mulțimea de la rulare (o apariție cu valori citite trebuie să fi rulat); pentru valorile venite din tipul unui
+  parametru, o mulțime care le cuprinde pe cele de la rulare (tipul e mai larg decât apelurile din fragment). Corpusul:
+  scenele celor patru recenzii și 400 de variante din sămânță (umbre, atingeri, liste de modul atinse sau nu, expresii
+  cu condiții și șabloane), cu cel puțin 80 citite și 150 necunoscute, ca o regulă care dă mereu „necunoscut” să nu treacă
+  gol. Pe cititorul din 10.9↑e-3, oracolul cade în ambele părți.
+
+Acum fraza din antetul cititorului e adevărată: o citire greșită nu mai dă un clic fără nume, iar ce scapă de reguli
+cere o excepție. Sursa de azi nu se schimbă: catalogul rămâne cu aceleași 951 de nume, iar excepțiile, aceleași 117.
+Otrăvurile sunt în `test/otravuri/10.9e4.py`; lista `10.9e3` a rămas fără cod de prins și e goală, cu nota ei.
