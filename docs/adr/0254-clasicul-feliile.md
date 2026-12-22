@@ -61,7 +61,8 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 | 28.2↑-2 | **Acțiunile care lipsesc din registru.** Cele 23 de butoane devin acțiuni, cu eticheta, starea, motivul și tasta lor, înregistrate de modulul editării. Butoanele de azi trec prin ele, iar paleta le primește. | +2,0 | 0 |
 | 28.2↑-3 | **Bara de meniuri:** Fișier, Editare, Vectori (cu submeniurile Aliniere, Copiere, Booleanul), Trasee, Mașina, Extensii (cu „Trimite selecția la …”), Ajutor. Are literele Alt, F10 și săgețile. Confirmările apar ca dialog clasic, cu Renunță ca buton implicit. | +4,0 | 0 |
 | 28.2↑-4 | **Docurile cu file și bara de stare.** În stânga, filele Proiect, Vectori și Trasee, cu straturile ascunse sau blocate doar pe ecran. Filele foilor stau sub planșă. Bara de stare are comutatoarele Lipire, Grilă și Ghidaje, pasul grilei, zoomul ca listă și timpul jobului. **De aici, Clasicul se poate alege în Aspectul.** | +3,5 | 0 |
-| 28.2↑-5 | **Grila proprietăților și bara de context.** Grila e doar în Clasic: aceleași date ca panoul, alt randament. Textul e pe grupuri, cu X / Y ale nodului și ale mânerelor și cu „Scoate nodul”. Bara de context a Transformării are lățimea, înălțimea, lacătul și rotirea scrise; ancora și înclinarea stau în fila Unealta. | +3,5 | 0 |
+| 28.2↑-5 | **Bara de context** a Transformării: lățimea, înălțimea, lacătul și rotirea scrise (împărțită pe 22.12: grila trece în 28.2↑-31). | +1,0 | 0 |
+| 28.2↑-31 | **Grila proprietăților.** Grila e doar în Clasic: aceleași date ca panoul, alt randament. Textul e pe grupuri, cu X / Y ale nodului și ale mânerelor și cu „Scoate nodul”. Ancora și înclinarea stau în fila Unealta. | +2,5 | 0 |
 | 28.2↑-6 | **Panourile de jos și dialogurile:** animația cu banda operațiilor, verificarea ca tabel (dublu clic duce la loc), „Rolurile mele”, dialogul Exportă vectori al Clasicului și pagina de start ca filă de document. | +4,0 | 0 |
 | 28.3↑ | **Linia de comandă** (ADR 0251), cu comenzile ideilor acceptate: `extensie`, `conecteaza`, `roteste 15`, `pen`, `zoom`, `offset 10 ext`, `exportvectori dxf`, `rol "…"`. Pe tabletă apare doar cu o tastatură legată. | +4,0 | 0 |
 
@@ -418,6 +419,25 @@ Reparațiile recenziei lui 28.2↑-14 (50891359178):
 - Comentariile rămase pe funcția greșită (`Editare.tsx`, `actiuniDocumentCalcul.ts`), puse la locul lor.
 
 Pornirea, neschimbată.
+
+## Implementarea (28.2↑-5)
+
+Bara de context a Transformării (pornită de sesiunea principală pe 22.12, după -15). **Felia s-a împărțit:** bara de context
+aici, grila proprietăților în 28.2↑-31, fiecare de ~½ zi.
+
+- **Ce arată:** cu unealta Transformare și ceva ales (nu în vederea 3D, nu într-o filă care doar citește), locul `context`
+  al Clasicului primește „Transformarea”: **Lățimea (mm)** și **Înălțimea (mm)** cutiei selecției, lacătul proporției și
+  **Rotește cu (°)**. Altfel locul rămâne gol, la mărimea lui din schelet (nimic nu se mută).
+- **Cum se aplică:** Enter (sau ieșirea din câmp cu altă valoare) dă o transformare față de ancoră, cea a mânerelor (centrul
+  cutiei, implicit): lățimea sau înălțimea scrisă devine o scalare (cu lacătul închis, sx = sy; deschis, doar axa scrisă),
+  cu felul colțurilor ales în bara de sus; rotirea scrisă, o rotire cu unghiul ei (pozitiv: sens trigonometric, ca rotirea
+  din panou), adusă sub o tură. Trece prin `document.transforma`, cu aceleași refuzuri ca mânerele, într-un pas de anulare.
+  Escape pune valoarea la loc. Un text care nu e număr, o mărime sub 0,001 mm, o axă plată (o linie dreaptă) sau aceeași
+  valoare se refuză, cu motivul în zona „mesaj”. Calculul e pur, în `src/app/contextClasic.ts`.
+- **Lacătul** se ține în browser (`cncvs2.context-lacat`), închis implicit.
+- **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-31).
+- **Pornirea:** bara vine în bucata barei de meniuri; modulul editării are încă un `lazy` și un loc: pornirea 117,115 kB
+  (+0,010; cu ușa și cu Atelierul 124,424 / 125). Totalul +0,9 kB.
 
 ## Implementarea (28.2↑-15)
 

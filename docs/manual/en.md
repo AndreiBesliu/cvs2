@@ -123,6 +123,12 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   The left and right arrows, Home and End move between the tabs. With many sheets, the row scrolls, keeping the active tab
   in view.
 
+- **The context bar**, under the top bar, with the **Transform** tool and something selected: the width and height of the
+  selection's box, the proportion lock and **Rotate by (°)**. Type a value and press Enter: the selection scales or rotates
+  about the anchor (the box centre, unless you moved it), like the handles, in a single undo step. With the lock closed,
+  width and height change together; open, only the side you typed. A positive angle rotates counterclockwise. Escape puts
+  the value back, and text that isn't a number is refused, with the reason at the bottom. The lock stays as you left it.
+
 The property grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid

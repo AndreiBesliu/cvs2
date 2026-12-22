@@ -16,6 +16,7 @@ import { durata } from '../ui/durata.ts';
 import '../i18n/traseu.ts';
 import { randuriTrasee, type TraseuFila } from './traseeFila.ts';
 import { incarcaMeniuFoaie, type ActiuniFoi, type FoaieLista } from '../ui/ListaVectori.tsx';
+import { rotireDinText, scalareDinMarime, type DinContext } from './contextClasic.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
 
@@ -657,6 +658,91 @@ export function FileFoi(p: {
         </div>
       )}
     </>,
+    p.tinta,
+  );
+}
+
+/** Lacătul proporției din bara de context (felia 28.2↑-5), ținut în browser: rămâne cum l-a lăsat omul. */
+const CHEIE_LACAT = 'cncvs2.context-lacat';
+const citesteLacat = (): boolean => {
+  try { return localStorage.getItem(CHEIE_LACAT) !== '0'; } catch { return true; }
+};
+
+/** O mărime a cutiei, ca text în câmp: două zecimale, cu virgula în română (cum o scrie omul înapoi). */
+const textMarime = (x: number): string => {
+  const r = String(Math.round(x * 100) / 100);
+  return limba() === 'ro' ? r.replace('.', ',') : r;
+};
+
+/**
+ * Un câmp al barei de context: arată valoarea de acum, iar ce scrie omul se aplică la Enter (ori la ieșirea din câmp cu
+ * altă valoare); Escape pune valoarea la loc. Un refuz rămâne în câmp, cu motivul în zona „mesaj” a aplicației.
+ */
+function CampContext(p: {
+  readonly camp: 'latime' | 'inaltime' | 'rotire'; readonly eticheta: string; readonly titlu: string; readonly valoare: string;
+  readonly aplica: (text: string) => boolean;
+}): ReactNode {
+  const [text, setText] = useState(p.valoare);
+  const [scris, setScris] = useState(false);
+  useEffect(() => { setText(p.valoare); setScris(false); }, [p.valoare]);
+  const trimite = (): void => {
+    if (!scris) return;
+    // Aplicat: câmpul ia valoarea de acum (a cutiei noi, când sosește; rotirea se golește).
+    if (p.aplica(text)) { setText(p.valoare); setScris(false); }
+  };
+  return (
+    <label className="context-camp" title={p.titlu}>
+      <span>{p.eticheta}</span>
+      <input type="text" inputMode="decimal" value={text} data-context={p.camp} aria-label={p.eticheta} size={7}
+        onChange={(e) => { setText(e.target.value); setScris(true); }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') { e.preventDefault(); trimite(); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setText(p.valoare); setScris(false); }
+        }}
+        onBlur={trimite} />
+    </label>
+  );
+}
+
+/**
+ * Bara de context a Transformării în Clasic (ADR 0254 §2, felia 28.2↑-5), pusă de modulul editării în locul `context` cât
+ * e aleasă unealta Transformare și ceva e ales: lățimea și înălțimea cutiei selecției, scrise; lacătul proporției; rotirea
+ * scrisă. Fiecare se aplică față de ancoră, prin aceeași acțiune ca mânerele (`aplica` întoarce motivul unui refuz, sau null).
+ */
+export function BaraContext(p: {
+  readonly tinta: HTMLElement; readonly latime: number; readonly inaltime: number;
+  readonly aplica: (r: DinContext & { readonly ok: true }) => string | null;
+  readonly refuza: (motiv: string) => void;
+}): ReactNode {
+  useLimba();
+  const [lacat, setLacat] = useState(citesteLacat);
+  const cutie = { latime: p.latime, inaltime: p.inaltime };
+  const pune = (r: DinContext): boolean => {
+    if (!r.ok) { p.refuza(t(r.motiv)); return false; }
+    const motiv = p.aplica(r);
+    return motiv === null;
+  };
+  return createPortal(
+    <div className="bara-context" role="toolbar" aria-label={t('clasic.context')} title={t('clasic.context.titlu')} data-clasic="context">
+      <span className="context-nume">{t('clasic.context')}</span>
+      <CampContext camp="latime" eticheta={t('clasic.context.latime')} titlu={t('clasic.context.titlu')} valoare={textMarime(p.latime)}
+        aplica={(s) => pune(scalareDinMarime(cutie, 'latime', s, lacat))} />
+      <button type="button" className="context-lacat" aria-pressed={lacat} aria-label={t('clasic.context.lacat')} title={t('clasic.context.lacat.titlu')}
+        data-clasic="context-lacat" onClick={() => {
+          const v = !lacat;
+          setLacat(v);
+          try { localStorage.setItem(CHEIE_LACAT, v ? '1' : '0'); } catch { /* fără stocare: rămâne doar în fereastră */ }
+        }}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d={lacat ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0'} fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
+      <CampContext camp="inaltime" eticheta={t('clasic.context.inaltime')} titlu={t('clasic.context.titlu')} valoare={textMarime(p.inaltime)}
+        aplica={(s) => pune(scalareDinMarime(cutie, 'inaltime', s, lacat))} />
+      <CampContext camp="rotire" eticheta={t('clasic.context.rotire')} titlu={t('clasic.context.rotire.titlu')} valoare=""
+        aplica={(s) => s.trim() === '' || pune(rotireDinText(s))} />
+    </div>,
     p.tinta,
   );
 }

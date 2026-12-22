@@ -402,3 +402,34 @@
   color: var(--t-slab);
   cursor: default;
 }
+
+/* Bara de context a Transformării (felia 28.2↑-5): câmpurile pe un rând, cât locul ei din schelet. */
+.bara-context {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 100%;
+  padding-inline: 0.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: 0.8125rem;
+}
+.bara-context .context-nume {
+  font-weight: 600;
+  color: var(--t-slab);
+}
+.bara-context .context-camp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.bara-context .context-camp input {
+  width: 5.5em;
+  min-height: calc(var(--tinta) - 8px);
+}
+.bara-context .context-lacat {
+  min-width: calc(var(--tinta) - 8px);
+  min-height: calc(var(--tinta) - 8px);
+  display: inline-grid;
+  place-items: center;
+}

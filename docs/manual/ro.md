@@ -118,6 +118,12 @@ ecran îngust (telefonul), arată ca Insulele.
   proprietățile, „Așază pe foi…”, copia, mutarea în listă și ștergerea. Săgețile stânga și dreapta, Home și End trec între
   file. Cu multe foi, rândul se derulează, cu fila activă la vedere.
 
+- **Bara de context**, sub bara de sus, cu unealta **Transformare** și ceva ales: lățimea și înălțimea cutiei selecției,
+  lacătul proporției și **Rotește cu (°)**. Scrii valoarea și apeși Enter: selecția se scalează sau se rotește față de
+  ancoră (centrul cutiei, dacă n-ai mutat-o), ca mânerele, într-un singur pas de anulare. Cu lacătul închis, lățimea și
+  înălțimea se schimbă împreună; deschis, doar latura scrisă. Un unghi pozitiv rotește în sens trigonometric. Escape pune
+  valoarea la loc, iar un text care nu e număr e refuzat, cu motivul jos. Lacătul rămâne cum l-ai lăsat.
+
 Grila proprietăților și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă

@@ -23183,6 +23183,16 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-22 — Felia 28.2↑-5: bara de context a Transformării în Clasic (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „**-5 (grila proprietăților și bara de context):** pornește, după ADR 0254, acceptat
+cu 1a–5a. Adu întâi `main` […]. Orice adaugă -5 în pornire peste ~0,1 kB își face loc înainte de commit”.
+
+**Started:** 22.12, 03:00.
+
+**Completed:** 22.12. Felia împărțită: bara de context aici, grila proprietăților în 28.2↑-31. Lățimea, înălțimea, lacătul și
+rotirea scrise, față de ancoră, prin `document.transforma`; refuzurile cu motivul în zona „mesaj”. Pornirea +0,010 kB.
+
 ## 2026-12-22 — Felia 28.2↑-15: filele foilor sub pânza Clasicului (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 22.12: „Poți porni -15 (filele foilor sub pânză) peste `42c46f359`; dacă recenzia lui -29
