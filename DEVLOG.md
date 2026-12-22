@@ -23753,6 +23753,11 @@ două mărunțișuri) și a lui 3.Bo-4 cu Opus 5.6 (51054774147: aceeași greșe
 - **Textele:** comentariul lui `refuzStart` („faza nu trece singură”) și cel din panou, ADR 0151 (completarea a treia: motivul
   procedurii ia locul lui „fără Idle”) și rândul lui 3.Bo-4 din fișă (fără program, rândul „Pornește” din meniu spune motivul;
   butonul rămâne fără text).
+- **Proba senderului prin extensie** (`extensii.masina.spec.ts:84`) a căzut în completul unirii 333 (51057227128): apăsa
+  Oprește în mers (programul de probă ține ~30 s la viteza 10), deci mașina simulată intra în ALARM:3, iar Pornește aștepta
+  pe drept deblocarea. Repararea din 3.Bn-3 (așteaptă Pornește) nu trecuse niciodată prin CI: completul ei fusese oprit ca
+  suprapus. Reprodusă local, în Edge (indicatorul: „Alarmă ALARM:3”); acum proba pune pauză, așteaptă Hold:0, apoi oprește,
+  ca un GRBL care nu pierde poziția: fișierul întreg, de trei ori, 12 / 12.
 - Celelalte cinci otrăvuri VOID din `3.Xc.py` (P02, K01, E01, E07, E08) sunt dinainte, aceleași pe `main`.
 
-**Completed:** 22.12, 15:26; porțile în CI.
+**Completed:** 22.12, 15:32; porțile în CI.
