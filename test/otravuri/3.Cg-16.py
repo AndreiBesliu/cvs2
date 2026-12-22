@@ -23,7 +23,8 @@ o('T00', LG, '    if (!runda && cazute.size && piese.some((_, i) => statea(i))) 
 o('T01', LG, '    if (!runda && cazute.size && piese.some((_, i) => statea(i))) {\n', '    if (false && cazute.size && piese.some((_, i) => statea(i))) {\n',
   'trasa', 'fără runde: nimic nu cade după altele (cum era la 3.Cg-15)')
 # din 3.Cg-18 (rundele o dată pe rundă): cele rămase fără sprijin se scot odată cu cele care cad, deci acestea sunt judecate
-# cu ele încă în scenă
+# cu ele încă în scenă. Scapă, practic echivalentă: o piesă care plutește nu apasă și nu e judecată, deci cu ea în scenă cad
+# cel mult aceleași piese, cu aceleași semne, iar cele pe care le ține ea cad la runda următoare
 o('T02', LG, '        const runda = plutesc.length ? plutesc : ramase.filter((i, k) => statea(i) && (R[k]!.cade || R[k]!.rastoarna));\n',
   '        const runda = [...plutesc, ...ramase.filter((i, k) => statea(i) && (R[k]!.cade || R[k]!.rastoarna))];\n',
   'trasa', 'fără bucla celor rămase fără sprijin: ele dau încă contacte')

@@ -172,6 +172,7 @@ test('suportul atins de bucata aplecată, pe alte piese: nici el nu primește gr
   // turn primită a doua oară, S ar fi căzut de pe bloc
   const sub = piesa('sub-L', [[-10, 0, 0], [10, 10, 5]]);
   assert.deepEqual(verifica([sub, suportL(5), peL(3, 5)]), [bine(), bine(), bine()]);
+  // (din 3.Cg-16 (ADR 0415): B cade odată cu S)
   assert.deepEqual(verifica([sub, suportL(5), peL(6, 5)]), [bine(), { ...cade(), greutate: true }, cade()]);
 });
 
@@ -213,6 +214,7 @@ test('suportul indirect, pe trei niveluri: nici suportul de pe un bloc nu prime�
   const sub = piesa('sub-L-inalt', [[-12, 0, 0], [10, 10, 5]]);
   assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(4, 5)]), [bine(), bine(), bine(), bine()]);
   assert.deepEqual(verifica([sub, suportLInalt(5)]), [bine(), bine()]);
+  // (din 3.Cg-16 (ADR 0415): cărămida și B cad odată cu S)
   assert.deepEqual(verifica([sub, suportLInalt(5), caramida(5), peCaramida(6, 5)]), [bine(), { ...cade(), greutate: true }, cade(), cade()]);
 });
 

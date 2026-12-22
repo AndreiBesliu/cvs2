@@ -23455,3 +23455,23 @@ lui -17.”
   mutate. Easy 3Draw 18.89.0; aplicația, neschimbată.
 
 **Completed:** 22.12, 00:40; porțile în CI.
+
+## 2026-12-22 — Felia 3.Cg-18: căderile în lanț, o judecată pe rundă (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, ~02:16), după unirea 319 (3.Cg-16 și 3.Cg-17, `72b07c0d`) și recenzia lor
+împreună (50932294517): „Prima e pe firul principal, deci merită o felie (3.Cg-18, Easy 3Draw 18.90.0): o probă de timp pe un
+turn de 8–10 niveluri (roșie azi, dacă se poate) și judecata făcută o singură dată pe nivel, de exemplu cu o ținere de minte
+după setul pieselor rămase. Pune și a doua în ea. Pornește-o, e recomandarea ta din motorul tău; raportează-mi commit-ul cu
+porțile verzi.” Cuvântul owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei”.
+**Started:** 22.12, 02:18.
+
+- **Costul, confirmat:** pe un domino cu câte o sarcină pe fiecare nivel, 6, 18, 42, 90 … 3 066 de citiri ale contactelor
+  pe 1 … 9 niveluri; 9 niveluri, 44 s.
+- **Motorul:** rundele le face doar judecata de sus, câte o judecată pe rundă (`runda`); ciocnirile bucăților aplecate se țin
+  minte pe toată verificarea, cu asezarea scrisă întreagă. Verdictele, aceleași (3 005 scene, comparate cu motorul de
+  dinainte); dominoul de 9 niveluri, 0,7 s.
+- Proba întâi, roșie pe motorul de dinainte (`trenulet.verificare.trasa.timp.test.ts`). Otrăvurile `3.Cg-18`: 10 / 10;
+  ancorele vechi mutate. ADR 0415: probele vechi schimbate de 3.Cg-16, numărate corect (18), patru etichete puse. Easy 3Draw
+  18.90.0; aplicația, neschimbată.
+
+**Completed:** 22.12, 03:10; porțile în CI.

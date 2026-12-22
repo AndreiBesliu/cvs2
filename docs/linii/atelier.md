@@ -1963,6 +1963,46 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-18, gata (22.12, în cloud): căderile în lanț, o judecată pe rundă (ADR 0415)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (22.12, ~00:16 UTC), după unirea lui 3.Cg-16 și 3.Cg-17 (319,
+  `72b07c0d`): recenzia lor împreună (50932294517, 1,43 $) n-a găsit nimic important, doar două mărunțișuri, iar primul e
+  pe firul principal al atelierului. Judecata din nou a scenei fără ce a căzut își făcea singură rundele, iar una cu o piesă
+  care plutea se arunca și se relua, cu toate rundele ei: pe fiecare nivel cu o piesă căzută, o sarcină pe ea și o piesă
+  sprijinită de ea, munca se dubla. Pe dominoul probei, 6, 18, 42, 90 … 3 066 de citiri ale contactelor pe 1 … 9 niveluri;
+  9 niveluri, 44 s. Al doilea: ADR 0415 număra greșit probele vechi schimbate.
+- **Ce face:** rundele le face doar judecata de sus, câte o judecată a scenei pe rundă (`runda`, al optulea argument al
+  lui `verificaModel`, doar al motorului): cele care plutesc se scot întâi, singure, și runda se reia; altfel se scot cele
+  care cad. Ciocnirile bucăților aplecate (`atinge`, în `seAsaza`) se țin minte pe toată verificarea, după cheile pieselor
+  și asezarea scrisă întreagă: o aplecare repetată de la o rundă la alta e exact aceeași, deci se socotește o dată.
+  Verdictele, aceleași: 3 005 scene din sămânță (1 962 cu căderi trase), cu și fără ținerile de minte ale atelierului, plus
+  dominoul, comparate cu motorul de dinainte, fără nicio diferență. Dominoul de 9 niveluri: 0,7 s (326 de citiri).
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): `trenulet.verificare.trasa.timp.test.ts`, cu dominoul pe
+  hârtie (N2, D0 = K din 3.Cg-17, Dk mai înalte spre stânga, câte o sarcină Hk pe brațul fiecăreia); munca pe 4 și pe 8
+  niveluri (cel mult de 6 ori: azi de ~4, înainte de 17); timpul dominoului de 9 niveluri față de același domino care stă
+  (cel mult de 4 ori: azi ~1,9, fără ciocnirile ținute minte ~10, înainte ~120). Toate probele verificării, 112 / 112;
+  toate ale lui Easy 3Draw, 602 / 602.
+- **ADR 0415, „Probele vechi schimbate”:** 18 așteptări unitare (nu 16), `apasa` fără nicio așteptare schimbată (doar
+  ajutorul `cazut`); patru așteptări au primit eticheta „din 3.Cg-16 (ADR 0415)” abia acum.
+- **Otrăvurile:** `3.Cg-18.py`, 10 / 10 prinse, martorul scăpat. O ciocnire ținută minte citită greșit nu schimbă
+  verdictele (căutarea unghiului se îndreaptă singură): citită mereu „da”, o prinde proba de timp; pe dos, scapă. Ancorele
+  lui `3.Cg-16` (T00–T03) și `3.Cg-17` (U07), mutate pe codul nou: T01, T03, U07 prinse; T02 scapă acum, practic echivalentă
+  (o piesă care plutește nu apasă și nu e judecată); T08 scoasă (judecata din nou nu mai are runde).
+- **Easy 3Draw 18.90.0.** Versiunea următoare a pachetului: 18.91.0; următorul ADR al liniei: 0416.
+
+### Reguli și capcane (3.Cg-18)
+
+- **O judecată care se reia nu-și face singură rundele:** cine are runde (aici, judecata de sus) le face pe toate, câte o
+  judecată pe rundă. O judecată aruncată și reluată, cu tot ce a făcut sub ea, se dublează pe fiecare nivel.
+- **O ținere de minte între runde se face cu cheia scrisă întreagă:** aceeași aplecare, de la o rundă la alta, dă exact
+  aceleași numere. Rotunjită, cheia ar da unei aplecări răspunsul uneia apropiate (la înjumătățirea unghiului de contact, cu
+  alt verdict). Ținerile de minte ale atelierului se golesc la 4 000 de intrări: una care crește la fiecare pas al aplecării
+  stă în verificare, nu în ele.
+- **O probă de timp se compară cu o măsură a aceluiași calculator:** aici, același domino care stă (o singură judecată).
+  Măsura muncii (citirile contactelor ținute minte) e proba sigură; cea de timp prinde ce nu se numără (ciocnirile).
+- **Un domino prinde dublarea doar dacă piesa care plutește nu ține piesa de deasupra:** cu sarcina lângă talpă, brațul
+  piesei de deasupra se oprea pe ea, runda nu mai avea căderi, iar munca era doar pătratică.
+
 ## 3.Cg-17, gata (21.12, în cloud): cu cine cade o piesă sprijinită de o vecină doar judecată singură (ADR 0415)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (21.12, ~22:14 UTC): recenzia lui 3.Cg-16 (50907026231, 1,00 $) a

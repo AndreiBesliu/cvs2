@@ -92,9 +92,13 @@ Easy 3Draw 18.88.0, doar pachetul extensiei; aplicația, documentul și serverul
   de probă, pas cu pas, dă aceleași verdicte, același fel, aceleași semne și aceeași cauză); cauza (orice piesă trasă are o
   cauză a ei sau `odataCu`, iar fiecare piesă din `odataCu` a căzut, e lângă ea și nu stă pe ea). Pe ultima rulare: 476 de
   piese trase, 56 prin sprijin, 202 în lanț.
-- **Probele vechi schimbate**, 16 așteptări, toate piese care stăteau pe o piesă care cade sau se sprijineau de ea (fiecare
-  cu „din 3.Cg-16 (ADR 0415)” lângă ea): `aplecare`, `cade`, `greutate`, `rastoarna`, `sprijinite`, `apasa` și două probe
-  din browser (`trenulet.verificare.spec.ts`); construcțiile gata ies neschimbate.
+- **Probele vechi schimbate**, 18 așteptări unitare, toate piese care stăteau pe o piesă care cade sau se sprijineau de ea:
+  `aplecare` 3, `cade` 2, `greutate` 7, `rastoarna` 1, `sprijinite` 5. Fiecare are acum „din 3.Cg-16 (ADR 0415)” lângă ea;
+  patru (`greutate`, ordinea inversă și proba cu ținerea de minte; `sprijinite`, `[sub, suportL(5), peL(6, 5)]` și varianta
+  pe trei niveluri) au primit eticheta abia la 3.Cg-18, după recenzie. În `apasa` nu s-a schimbat nicio așteptare, doar
+  ajutorul `cazut` (o piesă trasă a stat la prima judecată și și-a dat greutatea). În browser, două scene din
+  `trenulet.verificare.spec.ts` și textul ajutorului din editor, în română (acolo) și în engleză (`trenulet.spec.ts`);
+  construcțiile gata ies neschimbate.
 - **Otrăvurile** (`test/otravuri/3.Cg-16.py`): rundele, bucla celor rămase fără sprijin, aceeași masă, felul, semnele
   cauzei, cauza doar de la judecata din nou, cele de care se ținea, cele pe care stătea, sarcinile drept cauză, filtrul
   celor căzute, ce stătea, rândul din atelier: 15 / 15 în motor, 2 / 2 în atelier, plus martorul, scăpat. La prima rulare
@@ -126,3 +130,40 @@ sprijinit judecat singur se pierdea. Când vecina cade, grupul cade și el la ju
   Varianta de pe piese (U01) o prinde doar proba pe hârtie: piesa aplecată din generator stă pe masă, deci proba pe
   proprietate prinde varianta de pe masă (U02). Ancorele lui `3.Cg-12` (M01, M02) și `3.Cg-16` (T13–T15), mutate pe liniile
   noi, rulate din nou: prinse toate.
+
+## Implementarea (3.Cg-18, din recenzia lui 3.Cg-16 și 3.Cg-17)
+
+Recenzia lor împreună (50932294517) n-a găsit nimic important, dar a semnalat un cost: judecata din nou a scenei fără ce a
+căzut își făcea singură rundele, iar când în ea plutea o piesă, rezultatul se arunca și chemarea se relua, cu toate rundele
+ei. Pe un nivel cu o piesă căzută, o sarcină pe ea și o piesă sprijinită de ea, munca se dubla, deci ~2ᵏ judecăți pe k
+niveluri, în atelier, la fiecare mutare, pe firul principal.
+
+- **Motorul:** rundele le face doar judecata de sus, câte o judecată a scenei pe rundă: judecata din nou primește `runda`
+  (al optulea argument al lui `verificaModel`, doar al motorului) și nu-și mai face rundele ei. Dacă în rundă plutesc piese
+  care stăteau, se scot doar ele și runda se reia; altfel se scot cele care cad, cu verdictul lor din rundă. Aceeași ordine
+  ca înainte, deci aceleași verdicte. Ciocnirile bucăților aplecate cu vecinele (`atinge`, în `seAsaza`) se țin minte pe
+  toată verificarea, și la judecățile rundelor, după cheile celor două piese și asezarea uneia față de cealaltă, scrisă
+  întreagă: aceeași aplecare, la runda următoare, dă exact aceleași numere, iar alta nu ia răspunsul ei. Lista stă în
+  verificare, nu în ținerile de minte ale atelierului (acelea se golesc la 4 000 de intrări).
+- **Aceleași verdicte:** 3 005 scene din sămânță (generatorul probei pe proprietate, cu și fără ancoră, 1 962 cu căderi
+  trase), cu și fără ținerile de minte ale atelierului, plus dominoul de 1 … 5 niveluri, comparate cu motorul de dinainte:
+  nicio diferență. Toate probele verificării, 112 / 112; toate ale lui Easy 3Draw, 602 / 602.
+- **Proba, scrisă întâi și văzută căzând** (`trenulet.verificare.trasa.timp.test.ts`): un domino pe hârtie (N2 se
+  răstoarnă singur; D0 se apleacă pe consola lui; fiecare Dk, mai înaltă, pe Dk₋₁; câte o sarcină Hk pe brațul fiecăreia),
+  cu cauza fiecărei căderi; munca, numărată în citirile contactelor ținute minte, pe 4 și pe 8 niveluri (cel mult de 6 ori:
+  azi de ~4, înainte de 17); timpul dominoului de 9 niveluri față de același domino care stă, o singură judecată (cel mult
+  de 4 ori: azi ~1,9, fără ciocnirile aplecărilor ținute minte ~10, înainte ~120). Pe calculatorul liniei, 9 niveluri: 44 s
+  înainte, 0,7 s acum.
+- **Otrăvurile** (`test/otravuri/3.Cg-18.py`): cine își face rundele (judecata din nou, iar și cu aceeași listă), lista
+  aplecărilor (a fiecărei judecăți, cheia rotunjită, cheia fără vecină, punctele trunchiate, o ciocnire citită mereu „da”),
+  alegerea rundei (cele care plutesc rămân, verdictul altei piese), măsura muncii în probă: 10 / 10 prinse, martorul scăpat.
+  O ciocnire ținută minte citită greșit nu schimbă verdictele (căutarea unghiului de contact se îndreaptă singură, pe
+  unghiuri noi și cu punctele cerute la capăt): citită mereu „da”, o prinde proba de timp (de ~8 ori); citită pe dos, scapă.
+  Ancorele lui `3.Cg-16` (T00–T03) și `3.Cg-17` (U07), mutate pe codul nou și rulate din nou: T01, T03 și U07 prinse; T02
+  (cele care plutesc se scot odată cu cele care cad) scapă acum, practic echivalentă (o piesă care plutește nu apasă și nu e
+  judecată, deci cu ea în scenă cad cel mult aceleași piese, iar cele pe care le ține cad la runda următoare). T08, scoasă:
+  judecata din nou nu mai are runde, deci acolo nicio piesă nu iese trasă.
+- **Ce rămâne:** fiecare rundă judecă din nou toată scena, deci munca e pătratică în numărul nivelurilor care cad unul după
+  altul (12 niveluri: ~1,4 s). O judecată doar a grupurilor atinse de ce s-a scos ar coborî-o, cu altă regulă de cache; nu
+  e necesară azi.
+

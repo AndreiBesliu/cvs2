@@ -36,7 +36,10 @@ o('R05', LG, CHEIE, CHEIE.replace('${B.cheie}|', ''), 'verificare',
   'cheia fără vecină: o aplecare ia răspunsul ciocnirii cu altă vecină')
 o('R06', LG, '        if (k) aplecari.set(k, pt);\n', '        if (k) aplecari.set(k, pt.slice(0, 3));\n', 'verificare',
   'din punctele unei ciocniri se ține minte doar primul')
-o('R07', LG, '        if (typeof da === "boolean") return da;\n', '        if (typeof da === "boolean") return true;\n', 'verificare',
+# o ciocnire ținută minte citită greșit nu schimbă verdictele (căutarea unghiului de contact se îndreaptă singură: o
+# înjumătățire pe unghiuri noi și punctele cerute la capăt), dar adaugă pași: o prinde proba de timp; citită pe dos, scapă
+# (practic echivalentă pentru verdicte, în ADR 0415)
+o('R07', LG, '        if (typeof da === "boolean") return da;\n', '        if (typeof da === "boolean") return true;\n', 'timp',
   'o ciocnire ținută minte e citită mereu „da”')
 # --- alegerea unei runde
 o('R08', LG, RUNDA, RUNDA.replace('plutesc.length ? plutesc : ', ''), 'verificare',
