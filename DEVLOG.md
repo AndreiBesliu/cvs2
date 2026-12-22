@@ -23492,6 +23492,24 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-3: reparațiile recenziei lui 28.9↑f-2 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 13:36 UTC): „recenziile lui 28.9↑f-2 […]: Opus 5.5 (51060430415), două
+mărunțișuri; Opus 5.6 (51060435326), un lucru important la probe și trei care ating valorile trimise mașinii. Nu unesc f-2
+singură; fă 28.9↑f-3 peste ea și le unesc împreună […]”
+**Started:** 22.12, 13:37.
+
+- Proba bifei pe altă freză: B și „Freză nouă” au exact aceeași listă sub prag ca A, deci fără golire cade la pasul A → B.
+- Sfatul pentru CSV e „98.4250”, cu punct (cu virgulă se rupea într-un CSV cu virgule și intra cu plonjarea 4250).
+- Un rând CSV cu celule pline în plus se sare, numărat separat, cu motivul în fereastra importului.
+- `vitezaCuMii` prinde și semnul („+18.000” dădea 18 rot/min).
+- Fișa frezei arată vitezele cu `textViteza` („98,4250 mm/min”).
+- `citiriMii` dă doar citirile bune: cea cu mii până la plafon, cu mesajul nou „doar zecimale”.
+- Probele întâi (pe codul lui 28.9↑f-2 cad trei unitare și două din browser); otrăvurile `28.9f-3.py` 11 / 11, iar cele mutate,
+  prinse din nou.
+
+**Completed:** 22.12, 13:55; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-2: reparațiile recenziei turației scrise cu punct (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 11:06 UTC): „28.9↑f (`68214efc8`) nu intră în `main` încă. Recenziile

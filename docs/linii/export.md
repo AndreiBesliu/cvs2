@@ -229,6 +229,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **21.12: 24.1↑c gata** (mărunțișurile recenziei 50885759891): textele despre marginile comune ale dalelor și toleranța 0, locul scriitorilor în ADR, proba din browser care cere perimetrul plasei deschise. Codul, neschimbat.
 - **22.12: 28.9↑f gata** (constatarea 1 din auditul din 21.12, pornită la „Pornește 1, 2 și 3” al owner-ului; mișcă mașina): turația, avansul și plonjarea refuză forma cu separator de mii („18.000”, „18,000”), în ambele limbi, cu forma bună în motiv; valorile sugerate fără gruparea miilor; sub o zecime din `$30` (altfel 1000 rot/min), o bifă înainte de Exportă și în „Frezele mele”. Câmpurile de milimetri, neschimbate. ADR 0291, „Implementarea 28.9↑f”. Proba pe mașină, întâi în aer, e a owner-ului.
 - **22.12: 28.9↑f-2 gata** (recenziile lui 28.9↑f, 51039029648 și 51039059561, aduse de sesiunea principală): o viteză din document sau din bibliotecă cu trei zecimale se arată „98,4250” și, neatinsă, rămâne bună; motivul spune ambele citiri; bifa turației mici e a frezei din editor; CSV-ul frezelor, sub aceeași regulă. ADR 0291, „Implementarea 28.9↑f-2”.
+- **22.12: 28.9↑f-3 gata** (recenziile lui 28.9↑f-2, 51060430415 și 51060435326; sesiunea principală le unește împreună): proba bifei pe altă freză, cu aceeași listă de turații; sfatul CSV „98.4250”, cu punct; rândurile CSV cu celule în plus, sărite cu motiv; semnul prins; fișa frezei cu „98,4250”; citirile motivului doar până la plafon. ADR 0291, „Implementarea 28.9↑f-3”.
 
 ## Ce s-a găsit (23.11)
 
