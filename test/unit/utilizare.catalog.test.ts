@@ -1,7 +1,11 @@
 import { test } from 'node:test';
+import { TIPURI_CUNOSCUTE } from '../../scripts/catalog-valori.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog } from '../../scripts/catalog-controale.ts';
+import {
+  catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog,
+  valoriLiterale,
+} from '../../scripts/catalog-controale.ts';
 import { EXCEPTII, MOTIVE } from '../../scripts/catalog-exceptii.ts';
 import { DIN_COD, numeControl, numeDin } from '../../src/app/numeControl.ts';
 
@@ -57,7 +61,8 @@ test('orice atribut de nume scris ca expresie e în excepții, cu motivul, și o
   assert.ok(gasite.length > 100, `a găsit ${gasite.length} expresii: scanarea merge`);
   assert.deepEqual(refuzuriExpresii(judecaExpresii(gasite)), []);
   for (const [f, a, e, m] of EXCEPTII) assert.ok(m in MOTIVE, `${f} ${a}={${e}}: motivul ${m}`);
-  const chei = EXCEPTII.map(([f, a, e]) => `${f}\t${a}\t${e}`);
+  // Cheia cu spațiile strânse, ca în scriptul care le judecă (recenzia lui 10.9↑d).
+  const chei = EXCEPTII.map(([f, a, e]) => `${f}\t${a}\t${e.replace(/\s+/g, ' ').trim()}`);
   assert.equal(new Set(chei).size, chei.length, 'fiecare excepție o singură dată');
 });
 
@@ -74,9 +79,11 @@ test('expresiile: pe controale, peste șabloane și acolade, cu rândul; refuzat
   const toate = judecaExpresii(g, []);
   assert.equal(toate.neiertate.length, 3);
   assert.match(refuzuriExpresii(toate)[0] ?? '', /^f\.tsx:3: data-camp=/);
+  // Refuzul dă rândul gata de lipit în EXCEPTII (felia 10.9↑e).
+  assert.ok((refuzuriExpresii(toate)[1] ?? '').includes('["f.tsx","id","idul","cod"]'), refuzuriExpresii(toate)[1] ?? '');
   const j = judecaExpresii(g, [['f.tsx', 'id', '  idul ', 'cod'], ['f.tsx', 'data-text', '{ a: 1 }.a', 'cod'], ['f.tsx', 'data-camp', 'altceva', 'cod']]);
   assert.deepEqual(j.neiertate.map((x) => x.linie), [3]);
-  assert.deepEqual(j.ramase, ['f.tsx data-camp={altceva}']);
+  assert.deepEqual(j.ramase, ['f.tsx data-camp={altceva} nu mai e în sursă']);
   assert.match(refuzuriExpresii(j)[1] ?? '', /nu mai e în sursă/);
 });
 
@@ -91,4 +98,159 @@ test('scriptul iese cu eroare la o expresie fără excepție, înaintea catalogu
   }
   assert.match(spuse[0] ?? '', /^src\/app\/X\.tsx:7: data-camp=\{nou\}/);
   assert.equal(principal([]), 0, 'sursa de azi trece');
+});
+
+// Felia 10.9↑e: valorile unei condiții între șiruri, ale unei liste scrise parcurse și ale unui șablon din ele se citesc din
+// sursă și intră în catalog, fără excepție; restul își cer excepția.
+test('valorile citite din sursă: condiții, liste parcurse, constante, parametri cu tipul din șiruri, șabloane', () => {
+  assert.deepEqual(valoriLiterale("'a'"), ['a']);
+  assert.deepEqual(valoriLiterale("x ? 'a' : \"b\""), ['a', 'b']);
+  assert.deepEqual(valoriLiterale("x ? y ? 'a' : 'b' : z === '?' ? 'c' : 'd'"), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(valoriLiterale("f(x ? 1 : 2) ? 'a' : 'b'"), ['a', 'b']);
+  assert.equal(valoriLiterale("x ? id : 'b'"), null);
+  assert.equal(valoriLiterale('x ?? y'), null);
+  assert.equal(valoriLiterale('x?.y'), null);
+  assert.deepEqual(valoriLiterale("x?.y ? 'a' : 'b'"), ['a', 'b']);
+  assert.deepEqual(valoriLiterale("(x ?? y) === 2 ? 'a' : 'b'"), ['a', 'b']);
+  assert.deepEqual(valoriLiterale("x ?? y ? 'a' : 'b'"), ['a', 'b']);
+  const text = [
+    "const FELURI = ['unu', 'doi'] as const;",
+    "const camp = (k: 'x' | 'y', nume: string) => <input data-camp={`c-${k}`} />;",
+    "{(['p', 'q'] as const).map((r) => <input data-camp={`a-${r}-${x ? 'm' : 'n'}`} />)}",
+    '{FELURI.map((f) => <button data-testid={f} />)}',
+    "{lista.map((f) => <button data-testid={f} />)}",
+    '<input data-camp={`${pre}-z`} />',
+    "{['s', t].map((v) => <input data-camp={v} />)}",
+  ].join('\n');
+  const g = expresiiDin(text, 'f.tsx');
+  assert.deepEqual(g.map((x) => x.valori ?? null), [
+    ['c-x', 'c-y'],
+    ['a-p-m', 'a-p-n', 'a-q-m', 'a-q-n'],
+    ['unu', 'doi'],
+    null, // `lista` nu e scrisă în fișier
+    null, // `pre` nu se vede
+    null, // un element al listei nu e un șir
+  ]);
+  // Legarea se caută după domeniu, pe arborele sintactic (felia 10.9↑e-3); se citesc doar parametrul lui `.map(` pe o
+  // listă scrisă sau pe un `const` de modul cu o listă scrisă, și un parametru cu tipul o uniune de șiruri. Orice altceva
+  // lasă valorile necunoscute (deci excepția e cerută): scenele celor trei recenzii, fiecare roșie pe cititorul pe text.
+  const camp = (t: string): readonly string[] | null => expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null;
+  const LISTA = "{(['a', 'b'] as const).map((k) => <option key={k} />)}\n";
+  // Recenzia lui 10.9↑e: o legare mai apropiată, nevăzută de cititorul pe text, lăsa să câștige lista de mai sus.
+  assert.equal(camp(`${LISTA}const c = (k: string) => <input data-camp={k} />;`), null);
+  assert.equal(camp(`${LISTA}function c(k) { return <input data-camp={k} />; }`), null);
+  assert.equal(camp(`${LISTA}const c = ({ k }) => <input data-camp={k} />;`), null);
+  assert.equal(camp(`${LISTA}const c = (x, [k]) => <input data-camp={k} />;`), null);
+  assert.equal(camp(`${LISTA}const c = k => <input data-camp={k} />;`), null);
+  assert.equal(camp(`${LISTA}class C { c(k) { return <input data-camp={k} />; } }`), null);
+  assert.equal(camp(`${LISTA}{lista.forEach((k) => <input data-camp={k} />)}`), null);
+  assert.equal(camp(`${LISTA}{lista.filter((k, i) => <input data-camp={k} />)}`), null);
+  assert.equal(camp(`${LISTA}function F(p) { const { k } = p; return <input data-camp={k} />; }`), null);
+  assert.equal(camp(`${LISTA}const c = (k: 'a' | 'b' | string) => <input data-camp={k} />;`), null);
+  // O legare din alt domeniu nu ajunge la atribut: `k` nu e legat aici, deci necunoscut (nu lista de mai sus).
+  assert.equal(camp(`${LISTA}const c = (x: string) => <input data-camp={k} />;`), null);
+  // Recenzia lui 10.9↑e-2, 1: legarea din afară, cu lista mai jos, într-un domeniu închis.
+  assert.equal(camp("function P({ k }: Q) { return <>{(['a', 'b'] as const).map((k) => <option key={k} />)}<input data-camp={k} /></>; }"), null);
+  assert.equal(camp("function P() { const k = f(); return <>{(['a', 'b'] as const).map((k) => <option key={k} />)}<input data-camp={k} /></>; }"), null);
+  // 2: ce înconjoară lista: alt apel, o listă prelucrată, un `const` local sau umbrit.
+  assert.equal(camp("const BAZA = ['x'];\n{BAZA.concat(['extra']).map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("{cuPrefix(['a', 'b']).map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("const FELURI = ['a', 'b'].map((x) => `p-${x}`);\n{FELURI.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("function A() { const FEL = ['a', 'b']; }\nfunction B() { return FEL.map((v) => <input data-camp={v} />); }"), null);
+  assert.equal(camp("function B() { const FEL = ['a', 'b']; return FEL.map((v) => <input data-camp={v} />); }"), null);
+  assert.equal(camp("const FEL = ['a'];\nfunction B(FEL: string[]) { return FEL.map((v) => <input data-camp={v} />); }"), null);
+  assert.equal(camp("{(['a'] as const).map((k) => { if (x) { var k = 2; } return <input data-camp={k} />; })}"), null);
+  // Alte legări din interiorul funcției lui `.map(`: al doilea parametru, `catch`, `for … of`, un bloc, altă parcurgere.
+  assert.equal(camp("{(['a'] as const).map((k, i) => <input data-camp={i} />)}"), null);
+  assert.equal(camp("{(['a'] as const).map((k) => { try { f(); } catch (k) { return <input data-camp={k} />; } })}"), null);
+  assert.equal(camp("{(['a'] as const).map((k) => { for (const k of w) { return <input data-camp={k} />; } })}"), null);
+  assert.equal(camp("{(['a'] as const).map((k) => { { const k = 1; return <input data-camp={k} />; } })}"), null);
+  assert.equal(camp("{(['a', 'b'] as const).forEach((k) => <input data-camp={k} />)}"), null);
+  // O apariție din text pe care arborele n-o are (un comentariu) nu mută valorile pe alt atribut.
+  assert.equal(expresiiDin("// <input data-camp={y} />\n{(['a'] as const).map((k) => <input data-camp={k} />)}", 'f.tsx').find((x) => x.expresie === 'y')?.valori ?? null, null);
+  // Lista însăși, pusă în atribut, nu e un șir: necunoscută.
+  assert.equal(camp("const FEL = ['a', 'b'] as const;\nconst c = <input data-camp={FEL} />;"), null);
+  // Recenzia lui 10.9↑e-3, 1: metoda și setterul unui obiect literal își leagă parametrii (orice nod cu parametri e domeniu).
+  assert.equal(camp("{(['a', 'b'] as const).map((k) => <Lista rand={{ face(k: string) { return <input data-camp={k} />; } }} />)}"), null);
+  assert.equal(camp("{(['a', 'b'] as const).map((k) => <Lista rand={{ set face(k) { <input data-camp={k} />; } }} />)}"), null);
+  // Fiecare fel de legare din swc, peste parametrul unui `.map` pe o listă scrisă: valorile, necunoscute.
+  const peste = (corp: string): readonly string[] | null => camp(`{(['a', 'b'] as const).map((k) => { ${corp} })}`);
+  for (const corp of [
+    'function f(k) { return <input data-camp={k} />; }',
+    'const f = function (k) { return <input data-camp={k} />; };',
+    'const f = function k() { return <input data-camp={k} />; };',
+    'function k() { return 1; } return <input data-camp={k} />;',
+    'const f = (k) => <input data-camp={k} />;',
+    'const f = k => <input data-camp={k} />;',
+    'const o = { m(k) { return <input data-camp={k} />; } };',
+    'const o = { get m() { const k = f(); return <input data-camp={k} />; } };',
+    'const o = { set m(k) { <input data-camp={k} />; } };',
+    'class C { m(k) { return <input data-camp={k} />; } }',
+    'class C { #m(k) { return <input data-camp={k} />; } }',
+    'class C { constructor(k) { <input data-camp={k} />; } }',
+    'class C { constructor(private k: string) { <input data-camp={k} />; } }',
+    'class C { static { const k = f(); <input data-camp={k} />; } }',
+    'class k {} return <input data-camp={k} />;',
+    'const C = class k { m() { return <input data-camp={k} />; } };',
+    'try { f(); } catch (k) { return <input data-camp={k} />; }',
+    'try { f(); } catch ({ k }) { return <input data-camp={k} />; }',
+    'for (const k of w) { return <input data-camp={k} />; }',
+    'for (const k in w) { return <input data-camp={k} />; }',
+    'for (let k = 0; k < 2; k++) { return <input data-camp={k} />; }',
+    '{ const k = 1; return <input data-camp={k} />; }',
+    '{ let [k] = w; return <input data-camp={k} />; }',
+    'switch (x) { case 1: const k = f(); return <input data-camp={k} />; }',
+    'if (x) { var k = f(); } return <input data-camp={k} />;',
+    'enum k { A } return <input data-camp={k} />;',
+  ]) assert.equal(peste(corp), null, corp);
+  // O etichetă nu leagă un nume: valorile rămân.
+  assert.deepEqual(peste('k: for (;;) { break k; } return <input data-camp={k} />;'), ['a', 'b']);
+  // Un tip de nod pe care cititorul nu-l cunoaște face tot fișierul necunoscut (aici, eticheta scoasă din listă, pe probă).
+  const cunoscute = TIPURI_CUNOSCUTE as Set<string>;
+  cunoscute.delete('LabeledStatement');
+  try {
+    assert.equal(peste('k: for (;;) { break k; } return <input data-camp={k} />;'), null);
+  } finally {
+    cunoscute.add('LabeledStatement');
+  }
+  // Un import nu e o listă scrisă; un tip TypeScript cu cod (`namespace`) face tot fișierul necunoscut.
+  assert.equal(camp("import { FEL } from './x';\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("namespace N { export const z = 1; }\n{(['a'] as const).map((k) => <input data-camp={k} />)}"), null);
+  // Recenzia lui 10.9↑e-3, 2: o legare atinsă altfel decât la declarare și la citire dă valori necunoscute.
+  for (const corp of [
+    'k = `p-${k}`; return <input data-camp={k} />;',
+    'k += "x"; return <input data-camp={k} />;',
+    'k++; return <input data-camp={k} />;',
+    '({ k } = o); return <input data-camp={k} />;',
+    '[k] = w; return <input data-camp={k} />;',
+    'for (k of w) {} return <input data-camp={k} />;',
+    'const f = () => { k = "z"; }; return <input data-camp={k} />;',
+    'return <input data-camp={k} onClick={() => { k = "z"; }} />;',
+  ]) assert.equal(peste(corp), null, corp);
+  const fel = (atingere: string): readonly string[] | null => camp(`const FEL = ['a', 'b'] as const;\n${atingere}\n{FEL.map((v) => <input data-camp={v} />)}`);
+  for (const atingere of [
+    "FEL.push('c');", "(FEL as string[]).push('c');", 'FEL?.push("c");', "FEL[0] = 'c';", 'FEL.length = 0;', 'delete FEL[0];', 'delete FEL.length;',
+    'FEL.sort();', 'f(FEL);', 'const g = FEL;', 'const o = { FEL };', 'const o = { f: FEL };', 'export { FEL };', 'FEL[i];',
+  ]) assert.equal(fel(atingere), null, atingere);
+  // Metodele care nu schimbă lista o lasă citită.
+  for (const atingere of ['FEL.includes(x);', '(FEL as readonly unknown[]).includes(x);', 'FEL.length;', 'FEL.join(",");', 'FEL.forEach(f);']) {
+    assert.deepEqual(fel(atingere), ['a', 'b'], atingere);
+  }
+  // Ce rămâne citit: tipul închis (și cu valoare implicită), lista scrisă, `const`-ul de modul (și exportat), din orice loc.
+  assert.deepEqual(camp(`${LISTA}const c = (k: 'x' | 'y') => <input data-camp={k} />;`), ['x', 'y']);
+  assert.deepEqual(camp(`${LISTA}const c = (n: number, k: 'x' | 'y' = 'x') => <input data-camp={k} />;`), ['x', 'y']);
+  assert.deepEqual(camp("{(['c'] as const).map((k, i) => <input data-camp={k} />)}"), ['c']);
+  assert.deepEqual(camp("export function B() { return FEL.map((v) => <input data-camp={`f-${v}`} />); }\nexport const FEL = ['a', 'b'] as const;"), ['f-a', 'f-b']);
+  assert.deepEqual(camp("function P({ k }: Q) { return <>{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}</>; }"), ['a', 'b']);
+  // Un fișier care nu se poate citi: valori necunoscute.
+  assert.equal(camp("{(['a'] as const).map((k) => <input data-camp={k} />"), null);
+  // Ce se citește nu cere excepție; o excepție rămasă pentru ea oprește scriptul.
+  const j = judecaExpresii(g, [['f.tsx', 'data-camp', '`c-${k}`', 'cod'], ['f.tsx', 'data-testid', 'f', 'cod']]);
+  assert.deepEqual(j.neiertate.map((x) => x.expresie), ['`${pre}-z`', 'v']);
+  assert.deepEqual(j.ramase, ['f.tsx data-camp={`c-${k}`} se citește din sursă']);
+  // Valorile citite din sursa de azi sunt în catalog, cu prefixul atributului.
+  const catalog = new Set(catalogDinSursa());
+  for (const n of ['camp.import-model-ce-vectori', 'text.pe-curba', 'buton.adancime-plus', 'testid.cote-fel-lant', 'retea.coloane']) {
+    assert.ok(catalog.has(n), n);
+  }
 });
