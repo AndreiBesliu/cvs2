@@ -15,11 +15,11 @@ def o(id, fis, vechi, nou, set, ce):
 C = 'scripts/agent/recenzie-calcul.ts'
 W = '.github/workflows/agent.yml'
 
-o('P01', C, "export const MODELE_RECENZIE = ['claude-opus-5-5', 'claude-opus-5-6'] as const;",
-  "export const MODELE_RECENZIE = ['claude-opus-5-5', 'claude-opus-5-6', 'claude-fable-5-2'] as const;", 'unit',
+o('P01', C, "export const MODELE_RECENZIE = ['claude-opus-5-6', 'claude-opus-5-5'] as const;",
+  "export const MODELE_RECENZIE = ['claude-opus-5-6', 'claude-opus-5-5', 'claude-fable-5-2'] as const;", 'unit',
   'un model mai scump intră în listă fără decizia owner-ului')
 o('P02', C, "export const MODEL_RECENZIE: ModelRecenzie = MODELE_RECENZIE[0];",
-  "export const MODEL_RECENZIE: ModelRecenzie = MODELE_RECENZIE[1];", 'unit', 'implicitul trece pe Opus 5.6 înaintea probei')
+  "export const MODEL_RECENZIE: ModelRecenzie = MODELE_RECENZIE[1];", 'unit', 'implicitul nu mai e primul din listă (din 3.Bq, Opus 5.6)')
 o('P03', C, "  if (model === undefined) throw new Error(`MODEL:", "  if (model === null) throw new Error(`MODEL:", 'unit',
   'un nume din afara listei trece mai departe (fără model)')
 o('P04', C, "  const m = env['MODEL'] ?? '';", "  const m = (env['MODEL'] ?? '').trim();", 'unit',
@@ -42,8 +42,9 @@ o('P11', C, "  if (folosite.length && !folosite.includes(i.model)) {", "  if (!f
 o('P12', C, "const intreg = (x: number): string => Math.round(x).toString().replace(/\\B(?=(\\d{3})+(?!\\d))/g, ' ');",
   "const intreg = (x: number): string => Math.round(x).toString();", 'unit', 'miile nu se mai despart')
 o('P13', W, "          MODEL: ${{ inputs.model }}\n", "", 'unit', 'workflow-ul nu dă modelul scriptului (care ia implicitul)')
-o('P14', W, "          - claude-opus-5-6\n", "          - claude-fable-5-2\n", 'unit', 'workflow-ul oferă alt model decât lista scriptului')
-o('P15', W, "        default: claude-opus-5-5\n", "        default: claude-opus-5-6\n", 'unit', 'implicitul workflow-ului diferă de al scriptului')
+o('P14', W, "          - claude-opus-5-5\n", "          - claude-fable-5-2\n", 'unit', 'workflow-ul oferă alt model decât lista scriptului')
+o('P15', W, "        default: claude-opus-5-6\n", "        default: claude-opus-5-5\n", 'unit', 'implicitul workflow-ului diferă de al scriptului')
 
+# Ancorele P01, P14, P15 mutate pe codul din felia 3.Bq (Opus 5.6 implicit, primul în listă).
 SETURI = {'unit': ['test/unit/agent.recenzie.test.ts']}
 E2E = []

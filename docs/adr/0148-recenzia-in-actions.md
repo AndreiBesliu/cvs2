@@ -103,7 +103,20 @@ nou de Opus 5.6, iar cele două rapoarte comparate înainte de a schimba modelul
   ghicit.
 - **Modelul cerut trebuie să fi răspuns:** dacă nu apare printre modelele din `modelUsage`, raportul o spune. Legătura
   scriptului cu SDK-ul, care nu se poate proba fără cheie, se probează așa la fiecare rulare.
-- Implicitul rămâne Opus 5.5 până la decizia owner-ului, după probă.
+- Implicitul a rămas Opus 5.5 până la decizia owner-ului, după probă (luată în aceeași zi, mai jos).
+
+## Completarea din 22.12.2026: Opus 5.6 implicit, două recenzii pe mașină (felia 3.Bq)
+
+Proba din 22.12 a pus amândouă modelele pe aceleași patru felii. Pe cele trei care mișcă mașina (3.Bn, 3.Bo, 28.9↑f), Opus
+5.6 a găsit cinci lucruri importante, iar Opus 5.5 unul singur; două puneau mașina în pericol (freza care cobora după Oprește,
+un Z0 scris greșit după octeți pierduți). Pe cititorul catalogului controalelor (10.9↑e-7), Opus 5.5 a găsit trei găuri
+latente, iar Opus 5.6 niciuna. La întrebarea sesiunii principale, owner-ul a răspuns „Ambele, pe mașină (Recommended)”:
+
+- **implicitul e Opus 5.6** (`MODELE_RECENZIE`, primul; intrarea `model` a workflow-ului);
+- **pe feliile care mișcă mașina** (CAM, G-code, sender), sesiunea principală pornește două recenzii, câte una pe fiecare model
+  (`-f model=claude-opus-5-5` și `-f model=claude-opus-5-6`), și unește doar după amândouă. Costul: cam un dolar în plus pe
+  o asemenea felie;
+- pe restul, o singură recenzie, cu Opus 5.6.
 
 ## Mai târziu
 

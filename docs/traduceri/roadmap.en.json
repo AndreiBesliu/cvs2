@@ -2261,6 +2261,10 @@
       "ro": "Ascunsul pe aceleași benzi",
       "en": "The hidden map on the same bands"
     },
+    "3be61e03da837a00": {
+      "ro": "**Recenzia implicită cu Opus 5.6, două recenzii pe feliile care mișcă mașina** (fără mașină; în sesiunea principală, pe `wip/3.Bq-recenzie-5-6`; ADR 0148, completarea din 22.12, după proba lui 3.Bp și răspunsul owner-ului „Ambele, pe mașină (Recommended)”): `MODELE_RECENZIE` și intrarea `model` a workflow-ului `agent` pun Opus 5.6 primul; pe CAM, G-code și sender, sesiunea principală pornește și Opus 5.5 și unește doar după amândouă recenziile (regula, și în CLAUDE.md). Probele întâi (`agent.recenzie.test.ts`, 16)",
+      "en": "**The default review on Opus 5.6, two reviews on the slices that move the machine** (no machine; in the main session, on `wip/3.Bq-recenzie-5-6`; ADR 0148, the completion of 22.12, after the 3.Bp test and the owner's answer “Both, on the machine (Recommended)”): `MODELE_RECENZIE` and the `model` input of the `agent` workflow put Opus 5.6 first; on CAM, G-code and the sender, the main session also starts Opus 5.5 and merges only after both reviews (the rule, also in CLAUDE.md). Tests first (`agent.recenzie.test.ts`, 16)"
+    },
     "3be87cc59b9c8705": {
       "ro": "**Guilloche: decuparea la o regiune** (ADR 0188 §4). Bucățile dinăuntrul unei forme închise (par-impar), ca forme deschise, tăiate exact în trecerile găsite la cel mult 0,05 mm și înjumătățite; tăietura și când partea se schimbă doar într-un vârf. Otrăvurile 10.9b 7 / 7 (D06 echivalentă). Fără interfață; pornirea neschimbată.",
       "en": "**Guilloche: clipping to a region** (ADR 0188 §4). The pieces inside a closed shape (even-odd), as open shapes, cut exactly at the crossings found at most 0.05 mm apart and bisected; also cut when the side changes only at a vertex. Poisons 10.9b 7 / 7 (D06 equivalent). No interface; startup unchanged."
@@ -2744,6 +2748,10 @@
     "49dfa3b57f05bf0e": {
       "ro": "Bifează „Sugestii: scrie” pe rolurile adminilor care scriu sugestii (și „Sugestii: citește toate”, dacă vrei să vadă și sugestiile celorlalți), în fila Personal din `/admin`",
       "en": "Tick “Suggestions: write” on the roles of the admins who write suggestions (and “Suggestions: read all” if you want them to see the others’ suggestions too), in the Staff tab of `/admin`"
+    },
+    "49e66381b998eec5": {
+      "ro": "Recenzia implicită cu Opus 5.6, două recenzii pe feliile care mișcă mașina",
+      "en": "The default review on Opus 5.6, two reviews on the slices that move the machine"
     },
     "4a1a5161bfa63d5b": {
       "ro": "Reparațiile recenziei lui 29.A↑f-1 + f-2",

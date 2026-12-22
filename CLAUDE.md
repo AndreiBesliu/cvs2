@@ -2672,7 +2672,9 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   Read, Grep și Glob, fiecare cerere judecată de `decizieUnealta` (doar în depozit, fără `.git`); raportul, fără cheie,
   în rezumatul jobului și ca artefact. **La fiecare unire, sesiunea principală pornește recenzia pe commit-ul raportat**
   (`gh workflow run agent.yml --ref main -f cap=<sha> -f felia=<felia> -f adr="<numerele>"`), fără să mai întrebe;
-  oracolele, doar cu „da”-ul owner-ului pe fiecare. **Agent SDK nu intră în aplicație:** configurarea TypeScript a
+  oracolele, doar cu „da”-ul owner-ului pe fiecare. **Din 22.12 (felia 3.Bq), implicit Opus 5.6; pe feliile care mișcă
+  mașina (CAM, G-code, sender), două recenzii, cu `-f model=claude-opus-5-5` și `-f model=claude-opus-5-6`, iar unirea le
+  așteaptă pe amândouă** („Ambele, pe mașină (Recommended)”, decizia owner-ului). **Agent SDK nu intră în aplicație:** configurarea TypeScript a
   rădăcinii exclude `scripts/agent/sdk/`, iar regulile de import exclud orice `node_modules`. Aplicația, documentul și
   serverul, neatinse. Porțile: completul 46731847127, verde (unit 11 888 / 0, e2e 1 214 / 1 214, funcțiile pe emulatoare
   146 / 146, paginile 64 / 64); pornirea și totalul, neschimbate (114,3 kB; 1 071,2 / 1 200).
