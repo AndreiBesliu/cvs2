@@ -23492,6 +23492,26 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-5: proba pe proprietate a CSV-ului frezelor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 16:38 UTC): „recenziile lui f-4 sunt gata. […] E a treia rundă în care un
+rând rupt găsește o cale să intre deplasat, deci fă 28.9↑f-5 peste `407e942bf` cu o probă pe proprietate, nu încă un caz.
+[…]”
+**Started:** 22.12, 16:40.
+
+- Proba pe proprietate (`frezeFisier.proprietate.test.ts`, 12 480 de rânduri): un rând cu virgule zecimale se sare cu motiv
+  numărat sau intră exact, niciodată deplasat; separatorul, capătul antetului și al rândului (independent), ordinea coloanelor,
+  plonjarea, nota, apoi fiecare sfat din mesaje (punct, ghilimele). Pe codul lui f-4 cade (ghilimelele, apoi un rând deplasat).
+- Cu virgula ca separator, un rând are cel mult câte coloane cu nume are antetul: separatorul de la capătul antetului nu-l mai
+  lărgește. Sfatul despre virgula de la capăt a ieșit din mesaj și din manual.
+- Virgula zecimală se citește cu orice separator (cu virgula ca separator, doar între ghilimele): „pune-le între ghilimele”
+  chiar merge.
+- Mărunțișurile: ADR 0291 (f-4 „se primea”), comentariul lui `CitireFreze`.
+- Otrăvurile `28.9f-5.py` 7 / 7; ancorele mutate în `28.9f-4.py`, `28.9f-3.py`, `16.A-a.py` (F01), `16.A-f5.py` (D20, D22),
+  prinse din nou.
+
+**Completed:** 22.12, 16:55; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-4: reparațiile recenziei lui 28.9↑f-3 (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 15:30 UTC): „am primit 28.9↑f-3 (`79d30781a`). Am rulat ambele recenzii

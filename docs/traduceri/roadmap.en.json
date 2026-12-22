@@ -1397,6 +1397,10 @@
       "ro": "Teșirea cu profil, lucrarea pură",
       "en": "The profiled chamfer, the pure toolpath"
     },
+    "250b2668bf5d8ea2": {
+      "ro": "**Proba pe proprietate a CSV-ului frezelor** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-5”; recenziile 51108828504 și 51108835147, aduse de sesiunea principală, care unește f-2…f-5 împreună). Proba pe 12 480 de rânduri cu virgule zecimale (separatorul, capetele antetului și ale rândului, ordinea coloanelor, plonjarea, nota, apoi fiecare sfat din mesaje): fiecare se sare cu motiv numărat sau intră exact, niciodată deplasat. Cu virgula ca separator, separatorul de la capătul antetului nu mai lărgește rândul; sfatul despre el a ieșit; numerele cu virgulă între ghilimele se citesc. Otrăvurile `28.9f-5.py` 7 / 7, iar ancorele mutate, prinse din nou. Fără schemă. Completed",
+      "en": "**The property test of the bits CSV** (moves the machine; ADR 0291, “Implementation of 28.9↑f-5”; reviews 51108828504 and 51108835147, brought by the principal session, which merges f-2…f-5 together). The test runs 12,480 rows with decimal commas (the separator, the ends of the header and of the row, the column order, the plunge, the note, then each advice in the messages): each is skipped with a counted reason or comes in exactly, never shifted. With the comma separator, a separator at the end of the header no longer widens the row; the advice about it is gone; numbers with a comma inside quotes are read. Poisons `28.9f-5.py` 7 / 7, and the moved anchors caught again. No schema change. Completed"
+    },
     "2544a7715b5d127c": {
       "ro": "**Numele pluginului: Easy 3Draw** (fără mașină; ADR 0167; în worktree-ul `wip/trenulet`; „o sa vreau ca plugin-ul sa se numeasca Easy 3Draw”). Numele afișat, același în română și în engleză, netradus: în manifest (instalarea, meniul, fereastra, „Trimite la”, „Propus de”, originea lucrării) și în planificator (titlul paginii, antetele README-urilor, sfatul filei „Din cvs2”). Id-ul `trenulet` rămâne: 18.7.0 instalat peste 18.6.0 îi ia locul, cu circuitele lui. Rămân și numele tehnice și antetul G-code-ului (amprentele v18). Pachetul 18.7.0.",
       "en": "**The plugin’s name: Easy 3Draw** (no machine; ADR 0167; in the `wip/trenulet` worktree; “o sa vreau ca plugin-ul sa se numeasca Easy 3Draw”). The displayed name, the same in Romanian and in English, untranslated: in the manifest (the installation, the menu, the window, “Send to”, “Proposed by”, the job’s origin) and in the planner (the page title, the README headers, the hint of the “From cvs2” tab). The `trenulet` id stays: 18.7.0 installed over 18.6.0 takes its place, with its layouts. The technical names and the G-code header stay too (the v18 fingerprints). Package 18.7.0."
@@ -1780,6 +1784,10 @@
     "3067df77df682a38": {
       "ro": "Anvelopa pe normală",
       "en": "The envelope along the normal"
+    },
+    "306d54dd99708c0d": {
+      "ro": "Proba pe proprietate a CSV-ului frezelor",
+      "en": "The property test of the bits CSV"
     },
     "308132da95207c7c": {
       "ro": "Easy 3Draw 18.24.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Legături → **Conector perpendicular**. Printează crucea 1 × 2 și colțul pe trei axe (din „Repede”), culcate, fără suport; treci un știft și un ax prin fiecare gaură (în sus, de-a latul, în lung) și leagă două grinzi care nu stau în același plan. Spune dacă găurile țin ca la grindă și dacă gaura de-a latul iese curată",
