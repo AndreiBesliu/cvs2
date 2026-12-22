@@ -3082,10 +3082,17 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   oprește după ce mașina termină mișcările (la sculă, cu axul oprit); muți, palpezi, faci zero, apoi **Continuă**. La o schimbare
   de freză, lucrarea spune ce freză se montează (de exemplu „montează T2 freza plata D3.000”); ridică freza cu jog înainte de
   palpare: la Z sigur e sub fața plăcii.
+- **Pornește**, **Continuă** și **Reia după eroare** se aprind abia când mașina s-a oprit (după un jog, o clipă mai târziu): până
+  atunci, GRBL ar refuza programul. O pauză din program (`M0`, `M1`) venită cu axul pornit oprește lucrarea cu axul pornit: jog-ul,
+  palparea și zero-ul Z așteaptă **Continuă**. Un program adus cu **Fișier…** în care o pauză (`M0`, `M1`) stă pe aceeași linie cu
+  alte comenzi e refuzat, cu linia: pune pauza singură pe linia ei.
 - **Oprește** e repornirea mașinii (Ctrl-X): se oprește pe loc, iar lucrarea nu se mai poate relua (se pornește din nou de la
-  început). La fel după o alarmă sau dacă se pierde cablul. **Deblochează ($X)** apare când mașina e în alarmă.
+  început). Comenzile care așteptau nu mai pleacă. La fel după o alarmă sau dacă se pierde cablul. **Deblochează ($X)** apare
+  când mașina e în alarmă.
 - **Comanda** trimite o linie la mașină (de exemplu `$G`, `$#`, `G0 X10`), doar când nu merge o lucrare; răspunsul apare în
-  **jurnal**. Citirile `$` pleacă doar când mașina stă (altfel GRBL le refuză).
+  **jurnal**. Citirile `$` pleacă doar când mașina stă (altfel GRBL le refuză), și în alarmă. Cât lucrarea e oprită la mijloc
+  (la o pauză sau după o eroare), comanda primește doar citirile (și jog-ul, la o oprire cu axul oprit): o mutare de zero sau
+  `G91` ar strica restul programului.
 
 Lucrarea e „gata” abia după ultimul răspuns al mașinii și după ce raportează Idle: o pauză nu o încheie.
 

@@ -215,6 +215,12 @@ test('sesiunea prin rețea: jurnalul spune WiFi; legătura căzută în timpul p
   assert.ok(prog.ok);
   if (!prog.ok) return;
   s.eveniment({ tip: 'incarca', program: prog.program });
+  // Pornirea cere un Idle venit după ultimul răspuns (regula 12): primul Idle aduce citirea WCS-ului sesiunii (`$G`), al
+  // doilea vine după răspunsul ei.
+  ws?.onmessage?.({ data: '<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n' });
+  await ceas.avanseaza(0);
+  ws?.onmessage?.({ data: '[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]\r\nok\r\n' });
+  ws?.onmessage?.({ data: '<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n' });
   s.eveniment({ tip: 'start' });
   await ceas.avanseaza(0);
   assert.equal(s.stare().flux.faza, 'trimite');

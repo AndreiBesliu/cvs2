@@ -152,7 +152,7 @@ test('inch pe emulator: 300 de arce aleatoare (raze 0,5–400 mm), zero error:33
     assert.ok(inc.ok);
     if (!inc.ok) return;
     const emu = new EmulatorGrbl();
-    const rul = ruleaza(emu, pas(fluxNou(), { tip: 'incarca', program: inc.program }).stare, { evenimente: [{ la: 0, e: { tip: 'start' } }], tic: 200, pasMs: 20 });
+    const rul = ruleaza(emu, pas(fluxNou(), { tip: 'incarca', program: inc.program }).stare, { evenimente: [{ la: 1, e: { tip: 'start' } }], tic: 200, pasMs: 20 });
     assert.equal(rul.stare.faza, 'terminat', unitati);
     assert.deepEqual(rul.stare.erori, [], unitati);
     capete.push(emu.pozitie);

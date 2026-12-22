@@ -7,6 +7,8 @@
  * - o linie de peste 70 de octeți (regula 1; GRBL păstrează cel mult 79 de caractere, fără spații și comentarii);
  * - lipsa unui WCS (`G54`–`G59`) înaintea primei mișcări (regula 11: nu se presupune `G54`);
  * - `M6` într-un program străin (blocul de după schimbarea sculei îl scrie doar postul nostru);
+ * - o linie cu `M0` / `M1` și alte cuvinte (felia 3.Bn, ADR 0151): bariera nu pleacă la controler, deci nici restul liniei
+ *   (retragerea, `M5`) n-ar pleca; numărul liniei (`N…`) și comentariile nu contează;
  * - ultima linie fără `\n` (GRBL n-ar executa-o niciodată);
  * - o amprentă care nu se potrivește cu cea a exportului.
  * Liniile cu `M0`, `M1` sau `M6` sunt bariere (regula 6): nu pleacă la controler; cele vecine (cu linii goale sau doar comentarii
@@ -30,10 +32,15 @@ export type ProgramIncarcat = {
   readonly inceputuri: Uint32Array | Float64Array;
   /** Barierele, doar pe liniile care le au. */
   readonly bariere: ReadonlyMap<number, readonly Bariera[]>;
+  /**
+   * Liniile cu o barieră înaintea căreia programul a lăsat axul pornit (`M3` / `M4` fără `M5`, `M2` sau `M30` după el; felia
+   * 3.Bn, ADR 0151): la o oprire `M0` / `M1` acolo, senderul nu socotește axul oprit.
+   */
+  readonly axPornit: ReadonlySet<number>;
   /** WCS-ul declarat de program înaintea primei mișcări. */
   readonly wcs: string;
 };
-export type CodRefuzProgram = 'gol' | 'non-ascii' | 'cr' | 'fara-final' | 'linie-lunga' | 'fara-wcs' | 'm6-strain' | 'hash';
+export type CodRefuzProgram = 'gol' | 'non-ascii' | 'cr' | 'fara-final' | 'linie-lunga' | 'fara-wcs' | 'm6-strain' | 'bariera-amestecata' | 'hash';
 export type RezultatIncarcare =
   | { readonly ok: true; readonly program: ProgramIncarcat }
   | { readonly ok: false; readonly cod: CodRefuzProgram; readonly linie: number | null };
@@ -92,7 +99,9 @@ export async function incarcaProgram(
   if (octeti[octeti.length - 1] !== 10) return { ok: false, cod: 'fara-final', linie: numar };
   const inceputuri = octeti.length <= 0xffffffff ? new Uint32Array(numar + 1) : new Float64Array(numar + 1);
   const bariere = new Map<number, readonly Bariera[]>();
+  const axPornit = new Set<number>();
   let wcs: string | null = null;
+  let ax = false;
   let a = 0;
   for (let i = 0; i < numar; i++) {
     inceputuri[i] = a;
@@ -113,7 +122,17 @@ export async function incarcaProgram(
       const c = linieCurata(l);
       const br = bariereLinie(c);
       if (br.includes('M6') && opt.sursa === 'fisier') return { ok: false, cod: 'm6-strain', linie: i };
-      if (br.length > 0) bariere.set(i, br);
+      if ((br.includes('M0') || br.includes('M1')) && c.replace(/^N\d+/, '').replace(/M0*[01](?![\d.])/g, '') !== '') {
+        return { ok: false, cod: 'bariera-amestecata', linie: i };
+      }
+      if (br.length > 0) {
+        bariere.set(i, br);
+        // La o schimbare de sculă, senderul oprește el axul (`M5`, regula 6): oprirea aceea nu e „cu axul pornit”, nici cele de după.
+        if (br.includes('M6')) ax = false;
+        else if (ax) axPornit.add(i);
+      }
+      // Axul, după cuvintele liniei, în ordine: `M3` / `M4` îl pornesc, `M5`, `M2` și `M30` îl opresc.
+      for (const mm of c.matchAll(/M0*(3|4|5|2|30)(?![\d.])/g)) ax = mm[1] === '3' || mm[1] === '4';
       const w = /G5([4-9])(?![\d.])/.exec(c);
       if (w && wcs === null) wcs = `G5${w[1] ?? ''}`;
       // O mișcare (G0–G3 sau un cuvânt de axă) înaintea oricărui WCS: regula 11.
@@ -125,7 +144,7 @@ export async function incarcaProgram(
   if (wcs === null) return { ok: false, cod: 'fara-wcs', linie: null };
   const amprenta = await sha256(octeti);
   if (opt.sha256 !== undefined && opt.sha256 !== amprenta) return { ok: false, cod: 'hash', linie: null };
-  return { ok: true, program: { octeti, sha256: amprenta, numar, inceputuri, bariere, wcs } };
+  return { ok: true, program: { octeti, sha256: amprenta, numar, inceputuri, bariere, axPornit, wcs } };
 }
 
 /**

@@ -20,7 +20,7 @@ async function program(text: string, sursa: 'export' | 'fisier' = 'export'): Pro
   return r.program;
 }
 const incarcat = (p: ProgramIncarcat): StareFlux => pas(fluxNou(), { tip: 'incarca', program: p }).stare;
-const START = [{ la: 0, e: { tip: 'start' } }] as const;
+const START = [{ la: 1, e: { tip: 'start' } }] as const;
 const raspunsuri = (a: readonly Actiune[]) => a.filter((x): x is Extract<Actiune, { tip: 'raspuns' }> => x.tip === 'raspuns');
 
 const MODEL = ['X.1', 'X-.1', 'G1X0.1', 'G1 X-0.100', '', '(a)', 'Y.05', 'Y-.05', 'G1Z.01', 'G1Z-.01'];
@@ -79,7 +79,7 @@ test('regula 3: error:N în flux → hold și suspendat; ce era în zbor primeș
   assert.match(emu.stare, /^Hold/);
   const urm = r1.stare.urm;
   assert.ok(urm > 13 && urm < 60, `prima linie netrimisă: ${urm}`);
-  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 0, e: { tip: 'reia' } }] });
+  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 300, e: { tip: 'reia' } }] });
   assert.equal(r2.stare.faza, 'terminat');
   assert.equal(primitiFaraTimpReal(emu), text, 'fiecare linie a plecat o singură dată');
   assert.equal(emu.pozitie.x, 0);
@@ -108,7 +108,8 @@ test('regula 3: eroarea pe ultima linie, cu linii încă în buffer: suspendat; 
   const r1 = ruleaza(emu, incarcat(await program(text)), { evenimente: START, pana: (s) => s.faza === 'suspendat' });
   assert.deepEqual(r1.stare.erori, [{ linie: 10, cod: 20 }]);
   assert.ok(emu.planificatorOcupat > 0, 'mișcările încă în planificator');
-  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 0, e: { tip: 'reia' } }] });
+  // Reluarea, după frânare (un raport Hold:0 proaspăt, regula 12).
+  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 300, e: { tip: 'reia' } }] });
   assert.equal(r2.stare.faza, 'terminat');
 });
 
@@ -121,7 +122,11 @@ test('regula 4: alarma în flux pierde punctul de reluare; reia e refuzat, start
   assert.ok(r.actiuni.some((a) => a.tip === 'alarma' && a.cod === 5));
   assert.deepEqual(r.stare.inZbor, []);
   assert.deepEqual(pas(r.stare, { tip: 'reia' }).actiuni, [{ tip: 'refuz', eveniment: 'reia', cod: 'punct-pierdut' }]);
-  assert.ok(!pas(r.stare, { tip: 'start' }).actiuni.some((a) => a.tip === 'refuz'));
+  // Startul de la capăt: în Alarm nu (GRBL ar refuza G-code-ul, regula 12); după deblocare, pe un Idle proaspăt, da.
+  const inAlarma = pas(r.stare, { tip: 'primit', linie: '<Alarm|MPos:0.000,0.000,0.000|FS:0,0>' }).stare;
+  assert.deepEqual(pas(inAlarma, { tip: 'start' }).actiuni, [{ tip: 'refuz', eveniment: 'start', cod: 'fara-idle' }]);
+  const deblocat = pas(inAlarma, { tip: 'primit', linie: '<Idle|MPos:0.000,0.000,0.000|FS:0,0>' }).stare;
+  assert.ok(!pas(deblocat, { tip: 'start' }).actiuni.some((a) => a.tip === 'refuz'));
 });
 
 test('regula 4: „oprește” trimite Ctrl-X: pierdut, din mâna omului; ALARM:3 și bannerul care urmează nu schimbă motivul', async () => {
@@ -163,7 +168,7 @@ test('regula 6: M6 nu pleacă; fluxul golește, așteaptă Idle, trimite M5, se 
   assert.equal(rasp.length, 1);
   assert.equal(rasp[0]?.rezultat, 'ok');
   assert.ok(rasp[0]?.date.includes('[G54:0.000,0.000,0.000]'));
-  const r2 = ruleaza(emu, m.stare, { evenimente: [{ la: 0, e: { tip: 'continua' } }] });
+  const r2 = ruleaza(emu, m.stare, { evenimente: [{ la: 100, e: { tip: 'continua' } }] });
   assert.equal(r2.stare.faza, 'terminat');
   assert.ok(!primitiFaraTimpReal(emu).includes('T2'), 'nici cuvântul T al barierei');
   assert.equal(emu.ax, 0);
@@ -174,7 +179,7 @@ test('regula 6: „M0, (comentariu), T5 M6, M3 S…” e o singură oprire, cu a
   const emu = new EmulatorGrbl();
   const r1 = ruleaza(emu, incarcat(await program(text)), { evenimente: START, pana: (s) => s.faza === 'bariera' });
   assert.deepEqual(r1.stare.bariera, { linie: 3, ultima: 6, m6: true, ax: 'oprit' });
-  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 0, e: { tip: 'continua' } }] });
+  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 100, e: { tip: 'continua' } }] });
   assert.equal(r2.stare.faza, 'terminat');
   assert.ok(!r2.faze.slice(1).includes('bariera'), `o singură oprire: ${r2.faze.join(' → ')}`);
   const primit = primitiFaraTimpReal(emu);
@@ -245,9 +250,9 @@ test('regulile 3 și 6: o eroare chiar în fața unei bariere: suspendat; după 
   const emu = new EmulatorGrbl();
   const r1 = ruleaza(emu, incarcat(await program(`${ANTET}G1 X1 F300\nG1 Q5\nM0\nG0 X0\n`)), { evenimente: START, pana: (s) => s.faza === 'suspendat' });
   assert.deepEqual(r1.stare.erori, [{ linie: 3, cod: 20 }]);
-  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 0, e: { tip: 'reia' } }], pana: (s) => s.faza === 'bariera' });
+  const r2 = ruleaza(emu, r1.stare, { evenimente: [{ la: 300, e: { tip: 'reia' } }], pana: (s) => s.faza === 'bariera' });
   assert.deepEqual(r2.stare.bariera, { linie: 4, ultima: 4, m6: false, ax: 'oprit' });
-  const r3 = ruleaza(emu, r2.stare, { evenimente: [{ la: 0, e: { tip: 'continua' } }] });
+  const r3 = ruleaza(emu, r2.stare, { evenimente: [{ la: 100, e: { tip: 'continua' } }] });
   assert.equal(r3.stare.faza, 'terminat');
   assert.equal(emu.pozitie.x, 0);
 });

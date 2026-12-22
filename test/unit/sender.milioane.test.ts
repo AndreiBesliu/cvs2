@@ -47,7 +47,7 @@ async function proba(n: number): Promise<void> {
     primit.update(b.filter((x) => !TIMP_REAL.has(x)));
     scrie(d);
   };
-  const s = ruleaza(emu, pas(fluxNou(), { tip: 'incarca', program: p }).stare, { evenimente: [{ la: 0, e: { tip: 'start' } }], pasMs: 50, timpMaxim: 10 * n + 60_000 });
+  const s = ruleaza(emu, pas(fluxNou(), { tip: 'incarca', program: p }).stare, { evenimente: [{ la: 1, e: { tip: 'start' } }], pasMs: 50, timpMaxim: 10 * n + 60_000 });
   assert.equal(s.stare.faza, 'terminat');
   assert.deepEqual(s.stare.erori, []);
   assert.equal(emu.contoare.pierduti, 0);

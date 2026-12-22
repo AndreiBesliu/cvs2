@@ -287,6 +287,8 @@ export class EmulatorGrbl {
       case 0x18: this.reseteaza(); return true;
       case 0x3f: this.trimite(this.raport()); return true;
       case 0x21:
+        // Pauza în timpul unui jog îl anulează (GRBL 1.1: jog cancel), fără Hold; în rest, frânarea până la Hold:0.
+        if (this.plan[0]?.jog && !this.hold) return this.timpReal(0x85);
         if (!this.alarmat && !this.hold) { this.hold = this.plan.length > 0 ? 'Hold:1' : 'Hold:0'; this.franareRamasa = this.contract.franare; }
         return true;
       case 0x7e:

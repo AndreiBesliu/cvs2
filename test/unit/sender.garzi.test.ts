@@ -1,0 +1,266 @@
+/**
+ * Gărzile senderului după auditul din 21.12 (felia 3.Bn, ADR 0151; `docs/linii/audit-21-12.md`, constatările 3–6 și citirile în
+ * Alarm):
+ * - pornirea, continuarea și reluarea pleacă doar pe un raport proaspăt cu mașina oprită (Idle; la reluare și `Hold:0`): cât ține
+ *   un jog, GRBL refuză G-code-ul (`error:9`) și s-ar pierde antetul, WCS-ul și axul;
+ * - o linie cu `M0` / `M1` și alte cuvinte se refuză la încărcare (altfel retragerea și `M5` de pe ea n-ar pleca); la o oprire
+ *   `M0` / `M1` cu axul pornit de program, fluxul nu-l socotește oprit: jog-ul, palparea, zero-ul și consola se refuză;
+ * - cât lucrarea are punct de reluare, consola primește doar citiri (și jog-ul, la o oprire cu axul oprit);
+ * - Oprește (și o alarmă) golește coada comenzilor omului, iar după Oprește nu pleacă nimic înaintea bannerului;
+ * - citirile pleacă și pe un raport Alarm proaspăt (GRBL le primește), deci `$X` nu mai așteaptă în spatele lor.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EmulatorGrbl } from '../../src/machine/emulator.ts';
+import { fluxNou, pas, refuzContinua, refuzReia, refuzStart, type Actiune, type Eveniment, type StareFlux } from '../../src/machine/flux.ts';
+import { incarcaProgram, type ProgramIncarcat } from '../../src/machine/program.ts';
+import { motivMiscare } from '../../src/machine/proceduri.ts';
+import { octeti, primitiFaraTimpReal, ruleaza } from './ajutor-sender.ts';
+
+const ANTET = 'G90 G17 G21 G94\nG54\n';
+async function program(text: string, sursa: 'export' | 'fisier' = 'export'): Promise<ProgramIncarcat> {
+  const r = await incarcaProgram(octeti(text), { sursa });
+  if (!r.ok) assert.fail(`${r.cod} la linia ${r.linie}`);
+  return r.program;
+}
+const incarcat = (p: ProgramIncarcat): StareFlux => pas(fluxNou(), { tip: 'incarca', program: p }).stare;
+const raport = (stare: string): string => `<${stare}|MPos:0.000,0.000,0.000|FS:0,0>`;
+const dupa = (s: StareFlux, ...linii: string[]): StareFlux => linii.reduce((x, linie) => pas(x, { tip: 'primit', linie }).stare, s);
+const refuzuri = (a: readonly Actiune[]) => a.filter((x) => x.tip === 'refuz');
+const scris = (a: readonly Actiune[]): string =>
+  a.filter((x): x is Extract<Actiune, { tip: 'scrie' }> => x.tip === 'scrie').map((x) => String.fromCharCode(...x.octeti)).join('');
+const pierdute = (a: readonly Actiune[]): string[] =>
+  a.filter((x): x is Extract<Actiune, { tip: 'raspuns' }> => x.tip === 'raspuns' && x.rezultat === 'pierdut').map((x) => x.id);
+const manual = (s: StareFlux, id: string, text: string) => pas(s, { tip: 'manual', id, text });
+
+// ——— Pornirea, continuarea, reluarea ———
+
+test('start: doar pe un raport Idle venit după ultimul răspuns; fără raport, în Jog, Run sau Alarm se refuză (fara-idle)', async () => {
+  const s0 = incarcat(await program(`${ANTET}G0 X1\n`));
+  const refuz = { tip: 'refuz', eveniment: 'start', cod: 'fara-idle' };
+  assert.deepEqual(pas(s0, { tip: 'start' }).actiuni, [refuz], 'fără niciun raport');
+  for (const st of ['Jog', 'Run', 'Alarm', 'Hold:0', 'Door:0']) {
+    assert.deepEqual(pas(dupa(s0, raport(st)), { tip: 'start' }).actiuni, [refuz], st);
+    assert.equal(refuzStart(dupa(s0, raport(st))), 'fara-idle', st);
+  }
+  const idle = dupa(s0, raport('Idle'));
+  assert.equal(refuzStart(idle), null);
+  assert.deepEqual(refuzuri(pas(idle, { tip: 'start' }).actiuni), []);
+  // Un jog trimis după Idle: după `ok`-ul lui, Idle-ul de dinainte nu mai dovedește nimic.
+  const dupaJog = dupa(manual(idle, 'j', '$J=G91 G21 X100 F300').stare, 'ok');
+  assert.deepEqual(dupaJog.inZbor, []);
+  assert.equal(refuzStart(dupaJog), 'fara-idle');
+  assert.equal(refuzStart(dupa(dupaJog, raport('Jog'))), 'fara-idle');
+  assert.equal(refuzStart(dupa(dupaJog, raport('Jog'), raport('Idle'))), null);
+  // Programul lipsă și faza rămân primele motive.
+  assert.equal(refuzStart(dupa(fluxNou(), raport('Idle'))), 'fara-program');
+});
+
+test('continuă: la o oprire de sculă, cât ține jog-ul se refuză; după Idle, programul merge mai departe cu axul pornit, fără erori', async () => {
+  const text = `${ANTET}M3 S9000\nG0 X5\nM5\nT2 M6\nG90 G21\nG54\nG0 Z5\nM3 S12000\nG4 P0.1\nG1 Z-1 F200\nG0 Z5\nM5\nM30\n`;
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(text)), { evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'bariera' });
+  assert.equal(r1.stare.faza, 'bariera');
+  // Omul ridică freza cu un jog lung și apasă imediat Continuă.
+  const r2 = ruleaza(emu, r1.stare, {
+    evenimente: [
+      { la: 0, e: { tip: 'manual', id: '#J1', text: '$J=G91 G21 Z30 F120' } },
+      { la: 300, e: { tip: 'continua' } },
+    ],
+    pana: (s) => s.raport?.stare === 'Idle' && s.proaspat && s.inZbor.length === 0,
+  });
+  assert.deepEqual(refuzuri(r2.actiuni), [{ tip: 'refuz', eveniment: 'continua', cod: 'fara-idle' }]);
+  assert.equal(r2.stare.faza, 'bariera', 'a rămas la oprire');
+  assert.equal(refuzContinua(r2.stare), null, 'după Idle, Continuă e permisă');
+  const r3 = ruleaza(emu, r2.stare, { evenimente: [{ la: 0, e: { tip: 'continua' } }] });
+  assert.equal(r3.stare.faza, 'terminat');
+  assert.deepEqual(r3.stare.erori, [], 'niciun error:9: antetul, WCS-ul și M3 au ajuns');
+  assert.ok(/^M3 S12000$/m.test(primitiFaraTimpReal(emu)), 'M3 de după schimbarea sculei a plecat');
+});
+
+test('reia: după o eroare, doar pe un raport proaspăt Hold:0 sau Idle; în Hold:1, Run sau Jog se refuză (fara-idle)', async () => {
+  const emu = new EmulatorGrbl();
+  // G5 nu e cunoscut de GRBL 1.1: error:20 suspendă fluxul.
+  const r1 = ruleaza(emu, incarcat(await program(`${ANTET}G0 X5\nG5 X1\nG0 X0\n`)), {
+    evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'suspendat',
+  });
+  assert.equal(r1.stare.faza, 'suspendat');
+  for (const st of ['Hold:1', 'Run', 'Jog']) assert.equal(refuzReia(dupa(r1.stare, raport(st))), 'fara-idle', st);
+  for (const st of ['Hold:0', 'Idle']) assert.equal(refuzReia(dupa(r1.stare, raport(st))), null, st);
+  assert.deepEqual(pas(dupa(r1.stare, raport('Hold:1')), { tip: 'reia' }).actiuni, [{ tip: 'refuz', eveniment: 'reia', cod: 'fara-idle' }]);
+  assert.deepEqual(refuzuri(pas(dupa(r1.stare, raport('Hold:0')), { tip: 'reia' }).actiuni), []);
+});
+
+// ——— M0 / M1 cu alte cuvinte, axul la o oprire străină ———
+
+test('încărcarea: o linie cu M0 / M1 și alte cuvinte se refuză cu linia ei (bariera-amestecata), în orice program', async () => {
+  for (const sursa of ['fisier', 'export'] as const) {
+    for (const l of ['G0 Z30 M5 M0', 'M0 G0 Z30', 'M1 M5', 'G1 X1 M01']) {
+      const r = await incarcaProgram(octeti(`${ANTET}G0 X1\n${l}\nG0 X0\n`), { sursa });
+      assert.deepEqual(r.ok ? null : { cod: r.cod, linie: r.linie }, { cod: 'bariera-amestecata', linie: 3 }, `${sursa}: ${l}`);
+    }
+    // Singure (cu numărul liniei sau un comentariu), opririle rămân bariere.
+    for (const l of ['M0', 'M00', 'N10 M0', 'M1 (verifica)', 'm0 ; pauza']) {
+      const r = await incarcaProgram(octeti(`${ANTET}G0 X1\n${l}\nG0 X0\n`), { sursa });
+      assert.ok(r.ok, `${sursa}: ${l}`);
+      assert.deepEqual(r.program.bariere.get(3)?.length, 1, `${sursa}: ${l}`);
+    }
+  }
+  // M6 cu T pe aceeași linie rămâne al postului nostru (un program exportat).
+  assert.ok((await incarcaProgram(octeti(`${ANTET}M5\nT2 M6\nG0 X0\n`), { sursa: 'export' })).ok);
+});
+
+test('o oprire M0 cu axul pornit de program: senderul nu-l socotește oprit; jog-ul, palparea, zero-ul și consola se refuză, Continuă nu', async () => {
+  const text = `${ANTET}M3 S10000\nG0 X1\nM0\nG0 X0\nM5\nM30\n`;
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(text, 'fisier')), { evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'bariera' });
+  assert.deepEqual(r1.stare.bariera, { linie: 4, ultima: 4, m6: false, ax: 'pornit' });
+  assert.ok(!/^M5$/m.test(primitiFaraTimpReal(emu)), 'senderul nu oprește axul la un M0 (programul nu l-a cerut)');
+  assert.equal(emu.ax, 10000, 'axul se învârte');
+  const s = dupa(r1.stare, raport('Idle'));
+  for (const fel of ['jog', 'palpare', 'zero-z'] as const) {
+    assert.equal(motivMiscare({ conectat: true, procedura: false, faza: s.faza, stare: 'Idle', ax: s.bariera?.ax ?? null }, fel), 'ax-pornit', fel);
+  }
+  assert.deepEqual(refuzuri(manual(s, 'c', '$J=G91 G21 Z5 F300').actiuni), [{ tip: 'refuz', eveniment: 'manual', cod: 'manual-lucrare' }]);
+  assert.deepEqual(refuzuri(manual(s, 'c', '$G').actiuni), [], 'o citire rămâne permisă');
+  assert.equal(refuzContinua(s), null);
+  const r2 = ruleaza(emu, s, { evenimente: [{ la: 0, e: { tip: 'continua' } }] });
+  assert.equal(r2.stare.faza, 'terminat');
+  assert.deepEqual(r2.stare.erori, []);
+});
+
+test('o oprire M0 după M5 (ca a postului nostru) are axul oprit: jog-ul și palparea sunt permise', async () => {
+  const text = `${ANTET}M3 S10000\nG0 X1\nM5\nM0\nG0 X0\nM30\n`;
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(text, 'fisier')), { evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'bariera' });
+  assert.deepEqual(r1.stare.bariera, { linie: 5, ultima: 5, m6: false, ax: 'oprit' });
+  assert.equal(motivMiscare({ conectat: true, procedura: false, faza: 'bariera', stare: 'Idle', ax: 'oprit' }, 'jog'), null);
+  assert.equal(motivMiscare({ conectat: true, procedura: false, faza: 'bariera', stare: 'Idle', ax: 'oprit' }, 'palpare'), null);
+});
+
+// ——— Consola cât lucrarea are punct de reluare ———
+
+test('consola la o oprire de sculă: G10 / G92 / G91 / G0 se refuză (manual-lucrare), citirile și jog-ul trec; procedurile trec', async () => {
+  const text = `${ANTET}G0 X5\nM5\nT2 M6\nG90 G21\nG54\nG0 X0\nM30\n`;
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(text)), { evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'bariera' });
+  const s = dupa(r1.stare, raport('Idle'));
+  const refuz = [{ tip: 'refuz', eveniment: 'manual', cod: 'manual-lucrare' }];
+  for (const t of ['G10 L20 P1 X0 Y0', 'G92 X0 Y0', 'G91', 'G0 X-40', 'G10 L2 P1 Z-5', 'M3 S1000', '$H', '$X', 'G38.2 Z-10 F50']) {
+    assert.deepEqual(refuzuri(manual(s, 'c', t).actiuni), refuz, t);
+  }
+  for (const t of ['$G', '$#', '$$', '$I', '$N', '$J=G91 G21 Z5 F300']) assert.deepEqual(refuzuri(manual(s, 'c', t).actiuni), [], t);
+  // Procedurile (id-uri cu #) au gărzile lor (`motivMiscare`): zero-ul Z la oprire e al butonului.
+  assert.deepEqual(refuzuri(manual(s, '#P1', 'G10 L20 P1 Z0').actiuni), []);
+});
+
+test('consola după o eroare (suspendat): G91 și G0 se refuză, ca jog-ul; după Reia, programul nu rulează în relativ', async () => {
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(`${ANTET}G0 X5\nG5 X1\nG0 X39\n`)), {
+    evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'suspendat',
+  });
+  const s = dupa(r1.stare, raport('Hold:0'));
+  for (const t of ['G91', 'G0 X-40', '$J=G91 G21 X-40 F500', 'G20']) {
+    assert.deepEqual(refuzuri(manual(s, 'c', t).actiuni), [{ tip: 'refuz', eveniment: 'manual', cod: 'manual-lucrare' }], t);
+  }
+  assert.deepEqual(refuzuri(manual(s, 'c', '$G').actiuni), [], 'o citire trece');
+  const r2 = ruleaza(emu, s, {
+    evenimente: [{ la: 0, e: { tip: 'manual', id: 'c', text: 'G91' } }, { la: 0, e: { tip: 'manual', id: 'd', text: 'G0 X-40' } }, { la: 300, e: { tip: 'reia' } }],
+  });
+  assert.equal(r2.stare.faza, 'terminat');
+  assert.ok(Math.abs(emu.pozitie.x - 39) < 1e-6, `X ${emu.pozitie.x}`);
+});
+
+test('fără punct de reluare (un program încărcat, netrimis), consola primește orice comandă ca până acum', async () => {
+  const s = dupa(incarcat(await program(`${ANTET}G0 X1\n`)), raport('Idle'));
+  for (const t of ['G91', 'G10 L20 P1 X0 Y0', 'G0 X-40', '$H']) assert.deepEqual(refuzuri(manual(s, 'c', t).actiuni), [], t);
+});
+
+// ——— Oprește, alarma, bannerul ———
+
+test('Oprește golește coada omului: după Ctrl-X nu pleacă jog-ul din coadă; o comandă nouă pleacă abia după banner', () => {
+  let s = dupa(fluxNou(), raport('Idle'));
+  s = manual(s, 'a', 'G4 P10').stare; // în zbor
+  s = manual(s, 'b', '$J=G91 G21 X100 F500').stare; // în coadă, după G4
+  assert.equal(s.coada.length, 1);
+  const o = pas(s, { tip: 'opreste' });
+  assert.equal(scris(o.actiuni), '\x18', 'doar resetul');
+  assert.deepEqual(pierdute(o.actiuni).sort(), ['a', 'b']);
+  assert.deepEqual(o.stare.coada, []);
+  // Omul scrie o comandă înaintea bannerului: așteaptă.
+  const m = manual(o.stare, 'c', 'G0 X1');
+  assert.equal(scris(m.actiuni), '', 'nimic înaintea bannerului');
+  const b = pas(m.stare, { tip: 'primit', linie: "Grbl 1.1h ['$' for help]" });
+  assert.equal(scris(b.actiuni), 'G0 X1\n', 'după banner pleacă');
+  assert.deepEqual(pierdute(b.actiuni), [], 'comanda de după Oprește nu se pierde la bannerul așteptat');
+});
+
+test('Oprește în lucru: nimic din program și nimic din coadă după reset; bannerul neașteptat golește coada', async () => {
+  const emu = new EmulatorGrbl();
+  const r1 = ruleaza(emu, incarcat(await program(`${ANTET}G1 X50 F100\nG1 X0\n`)), {
+    evenimente: [{ la: 1, e: { tip: 'start' } }], pana: (s) => s.faza === 'terminare' || s.raport?.stare === 'Run',
+  });
+  const o = pas(r1.stare, { tip: 'opreste' });
+  assert.equal(scris(o.actiuni), '\x18');
+  assert.equal(o.stare.faza, 'pierdut');
+  // Un banner fără Oprește (controlerul a repornit): comenzile din coadă nu mai sunt pentru el.
+  let s = dupa(fluxNou(), raport('Idle'));
+  s = manual(s, 'a', 'G4 P10').stare;
+  s = manual(s, 'b', 'G0 X1').stare;
+  const b = pas(s, { tip: 'primit', linie: "Grbl 1.1h ['$' for help]" });
+  assert.deepEqual(pierdute(b.actiuni).sort(), ['a', 'b']);
+  assert.equal(scris(b.actiuni), '');
+});
+
+test('o alarmă golește coada omului; comanda scrisă după alarmă pleacă', () => {
+  let s = dupa(fluxNou(), raport('Idle'));
+  s = manual(s, 'a', 'G4 P10').stare;
+  s = manual(s, 'b', '$J=G91 G21 X100 F500').stare;
+  const al = pas(s, { tip: 'primit', linie: 'ALARM:1' });
+  assert.deepEqual(pierdute(al.actiuni).sort(), ['a', 'b']);
+  assert.equal(scris(al.actiuni), '', 'jog-ul din coadă nu pleacă');
+  const x = manual(dupa(al.stare, raport('Alarm')), 'x', '$X');
+  assert.equal(scris(x.actiuni), '$X\n');
+});
+
+// ——— Citirile în Alarm ———
+
+test('în Alarm, o citire pleacă pe un raport Alarm proaspăt, iar $X scris după ea nu rămâne blocat', () => {
+  let s = dupa(fluxNou(), raport('Alarm'));
+  const c = manual(s, 'r', '$$');
+  assert.equal(scris(c.actiuni), '$$\n', 'citirea pleacă în Alarm');
+  s = manual(c.stare, 'x', '$X').stare; // în coadă, după citire
+  assert.equal(s.coada.length, 1);
+  s = dupa(s, '$0=10');
+  const t = pas(s, { tip: 'primit', linie: 'ok' });
+  assert.equal(scris(t.actiuni), '$X\n', '$X pleacă imediat după răspunsul citirii');
+  // O citire în Hold sau Run tot așteaptă (GRBL ar da error:8).
+  for (const st of ['Hold:0', 'Run', 'Jog']) assert.equal(scris(manual(dupa(fluxNou(), raport(st)), 'r', '$#').actiuni), '', st);
+});
+
+// ——— Emulatorul ———
+
+test('emulatorul: Pauza (!) în timpul unui jog îl anulează, ca GRBL 1.1 (fără Hold)', () => {
+  const emu = new EmulatorGrbl();
+  emu.scrie(octeti('$J=G91 G21 X100 F300\n'));
+  emu.timp(100);
+  assert.equal(emu.stare, 'Jog');
+  emu.scrie(Uint8Array.of(0x21));
+  emu.timp(200);
+  assert.equal(emu.stare, 'Idle');
+  const x = emu.pozitie.x;
+  emu.timp(1000);
+  assert.equal(emu.pozitie.x, x, 'nu se mai mișcă');
+});
+
+// Evenimentele folosite de probe au tipul lor (un nume greșit cade la compilare).
+const _e: readonly Eveniment['tip'][] = ['start', 'continua', 'reia', 'opreste', 'manual'];
+void _e;
+
+test('axul la fiecare oprire, din program: M3 / M4 îl pornesc; M5, M2, M30 și schimbarea sculei (M6, unde senderul trimite M5) îl opresc', async () => {
+  const p = await incarcaProgram(octeti('G54\nM3 S1000\nM0\nM5\nM0\nM03 S9000\nT2 M6\nM0\nM4 S1000\nM1\nM30\n'), { sursa: 'export' });
+  assert.ok(p.ok);
+  if (!p.ok) return;
+  // Opririle 2 (după M3) și 9 (după M4) au axul pornit; 4 (după M5) și 7 (după M6) nu; oprirea pentru sculă nu e „pornită”.
+  assert.deepEqual([...p.program.axPornit].sort((a, b) => a - b), [2, 9]);
+});
