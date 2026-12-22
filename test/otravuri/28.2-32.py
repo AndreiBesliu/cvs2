@@ -17,8 +17,8 @@ SETURI = {
 }
 E2E = ['test/e2e/clasic.foi.spec.ts']
 
-o('U01', X, "  return { ok: false, sursa: 'program', linie: 0, motiv: e instanceof Error ? e.message : String(e) };",
-  "  return { ok: false, sursa: 'program', linie: 0, motiv: '' };", 'trasee', 'timpul lipsă pierde motivul erorii')
+# U01, mutată pe codul lui 28.2↑-33 (motivul din mesajele traseului).
+o('U01', X, "motiv: t('traseu.timp.cazut') };", "motiv: '' };", 'trasee', 'timpul lipsă pierde motivul erorii')
 o('E01', CL, "  :root .aplicatie[data-aranjament='clasic'] > :is(.fereastra-masina, .fereastra-imprimanta, .fereastra-extensie):not([hidden]) ~ [data-loc='foi'] {\n    visibility: hidden;\n  }\n",
   "", 'e2e', 'filele foilor rămân peste fereastra Mașina și Imprimanta')
 o('E02', CL, ":is(.fereastra-masina, .fereastra-imprimanta, .fereastra-extensie):not([hidden]) ~ [data-loc='foi']",

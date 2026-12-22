@@ -1234,7 +1234,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
           if (c.signal.aborted || e instanceof calc.CalculAnulat) return;
           jurnal.adauga('promisiune', e);
           // Ca un refuz al estimării: cipul și fila Trasee spun că timpul lipsește, nu „se calculează” la nesfârșit.
-          setTimpTraseu({ program: programTraseu, r: calc.timpRespins(e) });
+          void calc.timpRespins().then((r) => { if (!c.signal.aborted) setTimpTraseu({ program: programTraseu, r }); });
         });
       });
       ac.signal.addEventListener('abort', () => { stop(); calcul?.abort(); });

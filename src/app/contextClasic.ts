@@ -17,6 +17,9 @@ export type DinContext =
 /** Mărimea cea mai mică scrisă, în mm: sub ea, o formă ar dispărea (ca la mânere, care nu scalează sub 0,001 mm). */
 export const MARIME_MINIMA = 0.001;
 
+/** Mărimea cum o arată câmpul: rotunjită la două zecimale (felia 28.2↑-33, recenzia lui -5). */
+export const aratata = (x: number): number => Math.round(x * 100) / 100;
+
 /**
  * Scalarea din lățimea sau înălțimea scrisă (`camp`). Cu lacătul închis, cealaltă latură urmează în aceeași proporție
  * (sx = sy); deschis, doar latura scrisă se schimbă. O latură plată a cutiei (o linie dreaptă, orizontală sau verticală)
@@ -28,6 +31,8 @@ export function scalareDinMarime(cutie: MarimeCutie, camp: 'latime' | 'inaltime'
   if (v < MARIME_MINIMA) return { ok: false, motiv: 'context.zero' };
   const vechi = camp === 'latime' ? cutie.latime : cutie.inaltime;
   if (!(vechi >= MARIME_MINIMA)) return { ok: false, motiv: 'context.plata' };
+  // „Aceeași valoare” e cea arătată în câmp (două zecimale, `textMarime`): 100,004 se vede „100”, deci „100” nu schimbă nimic.
+  if (v === aratata(vechi)) return { ok: false, motiv: 'context.nimic' };
   const f = v / vechi;
   if (f === 1) return { ok: false, motiv: 'context.nimic' };
   if (lacat) return { ok: true, fel: 'scalare', sx: f, sy: f };

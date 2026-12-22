@@ -21,7 +21,7 @@ async function cuAranjament(page: Page, aranjament: 'clasic' | 'modern', lat = f
 
 const randuri = (page: Page) => page.getByTestId('lista-vectori').locator('button[data-instanta]');
 const bara = (page: Page) => page.locator('[data-loc="context"] [data-clasic="context"]');
-const camp = (page: Page, c: 'latime' | 'inaltime' | 'rotire') => bara(page).locator(`[data-context="${c}"]`);
+const camp = (page: Page, c: 'latime' | 'inaltime' | 'rotire') => bara(page).locator(`[data-camp="context-${c}"]`);
 
 async function dreptunghiTransformat(page: Page): Promise<void> {
   await expect(page.getByTestId('bara-editare')).toBeVisible();

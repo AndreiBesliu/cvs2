@@ -429,7 +429,7 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
   stătea peste capătul ferestrei. Acum, cât una dintre ele se vede, locul filelor e ascuns (`visibility: hidden`, în
   `clasic.css`, deci fără cost în pornire), iar rândul își ține locul: pânza ascunsă nu se mișcă, iar la întoarcere filele
   stau unde erau. Proba: Mașina și Imprimanta deschise, cu `elementFromPoint` unde stăteau filele, derulate la capăt;
-  fereastra extensiei folosește aceeași regulă, fără probă în browser (ar cere o extensie instalată în probă).
+  fereastra extensiei folosește aceeași regulă, cu proba ei din 28.2↑-33 (extensia de probă, instalată în probă).
 - **Escape pe filă:** meniul deschis de la tastatură lasă focusul pe filă; Escape îl închide și de acolo. Proba nu mai
   mută singură focusul în meniu.
 - **Meniul ultimei file** nu mai iese din locul filelor la dreapta: se mută spre stânga cât e de lat (lățimea, venită după
@@ -437,6 +437,29 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Timpul lipsă** are o funcție pură (`timpRespins`, în calculul la cerere), cu proba ei. Pornirea scade: 117,101 kB.
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
+
+## Implementarea (28.2↑-33)
+
+Reparațiile recenziei lui -15, -32 și -5 (50971095449), cerute de sesiunea principală pe 22.12, înaintea lui -31:
+
+- **Important: numele câmpurilor barei de context.** Câmpurile purtau `data-context`, atributul acțiunilor din registru
+  (`numeControl.ts` îi dă prefixul `actiune`, din `DIN_COD`), deci un clic în Lățimea devenea `actiune.latime`, o acțiune
+  care nu există, iar utilizarea (ADR 0262) arunca orice clic cu prefix din cod: clicurile pe Lățimea, Înălțimea și
+  „Rotește cu” nu ajungeau nicăieri, iar lacătul n-avea niciun nume. Acum câmpurile au `data-camp="context-latime"`,
+  `"context-inaltime"`, `"context-rotire"`, scrise literal pe fiecare ramură, iar lacătul `data-buton="context-lacat"`: toate
+  în catalogul controalelor. **Ca clasa să nu mai scape**, o probă (`utilizare.catalog.test.ts`) cere ca orice `data-context`
+  din sursă să fie scris literal și să fie un id din registru; App îl pune doar prin `buton` și `unealta`, din id-ul acțiunii.
+- **Fereastra extensiei sub bara de meniuri.** În Clasic, ea stătea pe rândurile 2 … −2, deci acoperea bara de meniuri (același
+  `z-index`, după ea în pagină), contra regulii din -3. Acum începe pe rândul 3, ca Mașina și Imprimanta. Proba în browser
+  instalează extensia de probă (`extensii/salut`), o deschide și cere ca fereastra să înceapă sub bară, fiecare titlu de meniu
+  să fie al barei (`elementFromPoint`), un meniu să se deschidă peste extensie, iar filele foilor să fie ascunse (regula din -32).
+- **Motivul timpului lipsă** e al nostru, în limba omului (`traseu.timp.cazut`, în mesajele traseului, aduse la cerere de
+  `timpRespins`), nu textul excepției, adesea al browserului, în engleză; excepția rămâne în jurnal. Cheia stă în mesajele
+  traseului, nu în dicționarul de bază, ca pornirea să nu crească.
+- **„Aceeași valoare”** se judecă față de ce arată câmpul (două zecimale, `aratata`, comună câmpului și calculului): 100,004 se
+  vede „100”, deci „100” scris nu mai scalează cu 0,99996.
+- `timpRespins` nu mai stă între JSDoc-ul lui `timpTraseu` și funcție.
+- Pornirea 117,098 kB (cu ușa și cu Atelierul 124,406 / 125): nu crește.
 
 ## Implementarea (28.2↑-5)
 

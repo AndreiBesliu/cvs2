@@ -39,3 +39,13 @@ test('rotirea scrisă: cu semn, sub o tură, zero e nimic', () => {
   assert.deepEqual(rotireDinText('720'), { ok: false, motiv: 'context.nimic' });
   assert.deepEqual(rotireDinText('x'), { ok: false, motiv: 'context.numar' });
 });
+
+test('„aceeași valoare” se judecă față de ce arată câmpul (două zecimale), nu la 1e-9 (recenzia lui -5)', () => {
+  // 100,004 se arată „100”: scris „100”, nu scalează cu 0,99996.
+  assert.deepEqual(scalareDinMarime({ latime: 100.004, inaltime: 50 }, 'latime', '100', true), { ok: false, motiv: 'context.nimic' });
+  assert.deepEqual(scalareDinMarime({ latime: 40, inaltime: 33.3349 }, 'inaltime', '33,33', false), { ok: false, motiv: 'context.nimic' });
+  // Altă valoare decât cea arătată: scalarea e față de mărimea adevărată.
+  const r = scalareDinMarime({ latime: 100.004, inaltime: 50 }, 'latime', '100,01', false);
+  assert.ok(r.ok && r.fel === 'scalare');
+  assert.ok(Math.abs(r.sx - 100.01 / 100.004) < 1e-12 && r.sy === 1);
+});

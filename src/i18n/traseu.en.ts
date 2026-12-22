@@ -16,6 +16,7 @@ export const enTraseu = {
   'traseu.timp': 'Job time: {timp}',
   'traseu.timp.implicit': 'Estimated for {nume} with its factory settings. For your machine’s own times, paste its $$ reply in the export dialog.',
   'traseu.timp.setari': 'Estimated for {nume} with the pasted $$ settings.',
+  'traseu.timp.cazut': 'the estimate stopped before it finished; change something or reload the page',
   'traseu.timp.fara': 'No job time: {motiv}',
   'traseu.timp.fara-setari': 'No job time: the pasted $$ settings, line {linie}: {motiv}',
   'traseu.timp.fara-setari-tot': 'No job time: the pasted $$ settings: {motiv}',

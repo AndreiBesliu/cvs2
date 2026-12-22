@@ -23183,6 +23183,17 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-22 — Felia 28.2↑-33: reparațiile recenziei lui -15…-5 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „recenzia lui -15 + -32 + -5 (50971095449, 1,88 $ […]) a găsit un lucru important și
+unul vechi. Nu unesc încă; ia-le într-o felie, 28.2↑-33, înaintea lui -31”.
+
+**Started:** 22.12, 04:40.
+
+**Completed:** 22.12. Câmpurile barei de context și lacătul, cu nume din catalog; proba că `data-context` e doar al
+registrului; fereastra extensiei sub bara de meniuri, cu proba în browser; motivul timpului lipsă, al nostru; „aceeași
+valoare” față de ce arată câmpul. Pornirea nu crește.
+
 ## 2026-12-22 — Felia 28.2↑-32 (cerută ca -15b): reparațiile recenziei lui -15 (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 22.12: „recenzia lui -15 (50956612181, 1,30 $) a găsit **o problemă importantă** […]. Fă

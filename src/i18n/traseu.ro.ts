@@ -12,6 +12,7 @@ export const roTraseu = {
   'traseu.timp': 'Timpul jobului: {timp}',
   'traseu.timp.implicit': 'Estimat pentru {nume} cu setările din fabrică. Pentru timpii mașinii tale, lipește răspunsul ei la $$ în dialogul exportului.',
   'traseu.timp.setari': 'Estimat pentru {nume} cu setările $$ lipite.',
+  'traseu.timp.cazut': 'estimarea s-a oprit înainte de capăt; schimbă ceva sau reîncarcă pagina',
   'traseu.timp.fara': 'Fără timpul jobului: {motiv}',
   'traseu.timp.fara-setari': 'Fără timpul jobului: setările $$ lipite, linia {linie}: {motiv}',
   'traseu.timp.fara-setari-tot': 'Fără timpul jobului: setările $$ lipite: {motiv}',

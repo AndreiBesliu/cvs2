@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ChangeEvent, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
 import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
@@ -16,7 +16,7 @@ import { durata } from '../ui/durata.ts';
 import '../i18n/traseu.ts';
 import { randuriTrasee, type TraseuFila } from './traseeFila.ts';
 import { incarcaMeniuFoaie, type ActiuniFoi, type FoaieLista } from '../ui/ListaVectori.tsx';
-import { rotireDinText, scalareDinMarime, type DinContext } from './contextClasic.ts';
+import { aratata, rotireDinText, scalareDinMarime, type DinContext } from './contextClasic.ts';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
 
@@ -689,7 +689,7 @@ const citesteLacat = (): boolean => {
 
 /** O mărime a cutiei, ca text în câmp: două zecimale, cu virgula în română (cum o scrie omul înapoi). */
 const textMarime = (x: number): string => {
-  const r = String(Math.round(x * 100) / 100);
+  const r = String(aratata(x));
   return limba() === 'ro' ? r.replace('.', ',') : r;
 };
 
@@ -709,16 +709,23 @@ function CampContext(p: {
     // Aplicat: câmpul ia valoarea de acum (a cutiei noi, când sosește; rotirea se golește).
     if (p.aplica(text)) { setText(p.valoare); setScris(false); }
   };
+  // Numele câmpului, scris literal pe fiecare ramură: așa intră în catalogul controalelor, deci clicul pe el pleacă în
+  // utilizare (ADR 0262). `data-context` e al registrului de acțiuni (felia 28.2↑-33, recenzia lui -5).
+  const camp = {
+    type: 'text', inputMode: 'decimal', value: text, 'aria-label': p.eticheta, size: 7,
+    onChange: (e: ChangeEvent<HTMLInputElement>) => { setText(e.target.value); setScris(true); },
+    onKeyDown: (e: TastaReact<HTMLInputElement>) => {
+      if (e.key === 'Enter') { e.preventDefault(); trimite(); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setText(p.valoare); setScris(false); }
+    },
+    onBlur: trimite,
+  } as const;
   return (
     <label className="context-camp" title={p.titlu}>
       <span>{p.eticheta}</span>
-      <input type="text" inputMode="decimal" value={text} data-context={p.camp} aria-label={p.eticheta} size={7}
-        onChange={(e) => { setText(e.target.value); setScris(true); }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') { e.preventDefault(); trimite(); }
-          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setText(p.valoare); setScris(false); }
-        }}
-        onBlur={trimite} />
+      {p.camp === 'latime' ? <input data-camp="context-latime" {...camp} />
+        : p.camp === 'inaltime' ? <input data-camp="context-inaltime" {...camp} />
+        : <input data-camp="context-rotire" {...camp} />}
     </label>
   );
 }
@@ -747,7 +754,7 @@ export function BaraContext(p: {
       <CampContext camp="latime" eticheta={t('clasic.context.latime')} titlu={t('clasic.context.titlu')} valoare={textMarime(p.latime)}
         aplica={(s) => pune(scalareDinMarime(cutie, 'latime', s, lacat))} />
       <button type="button" className="context-lacat" aria-pressed={lacat} aria-label={t('clasic.context.lacat')} title={t('clasic.context.lacat.titlu')}
-        data-clasic="context-lacat" onClick={() => {
+        data-clasic="context-lacat" data-buton="context-lacat" onClick={() => {
           const v = !lacat;
           setLacat(v);
           try { localStorage.setItem(CHEIE_LACAT, v ? '1' : '0'); } catch { /* fără stocare: rămâne doar în fereastră */ }
