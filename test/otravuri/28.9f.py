@@ -1,6 +1,6 @@
 # Lista de otrăvuri a feliei 28.9↑f (turația scrisă cu punct, constatarea 1 din auditul din 21.12.2026), aleasă de autor:
 # cititorul vitezelor (`pareMii`, `citesteViteza`), câmpurile frezei scrise de mână (`campuriRegimGresite`), valorile sugerate
-# (`sugestieRegim` și fișa operației), `$30` și pragul (`turatieMaximaDin`, `pragTuratieMica`), turațiile sub prag
+# (`textViteza` și fișa operației; `sugestieRegim` a ieșit în 28.9↑f-2, iar ancorele U05, E01, E02, E07, E12 s-au mutat atunci), `$30` și pragul (`turatieMaximaDin`, `pragTuratieMica`), turațiile sub prag
 # (`turatiiSubPrag`), bifa din fereastra exportului și cea din „Frezele mele” (cu seturile pe material).
 # Se rulează cu `scripts/otravuri.py`, dintr-o clonă a ramurii, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -28,9 +28,8 @@ o('U03', N, "  return /^\\s*[1-9]\\d{0,2}(?:[.,]\\d{3})+\\s*$/.test(s);", "  ret
 o('U04', R, "  const t = citesteViteza(r.turatie), a = citesteViteza(r.avans), p = citesteViteza(r.plonjare);",
   "  const t = citesteNumar(r.turatie), a = citesteViteza(r.avans), p = citesteViteza(r.plonjare);", 'unit',
   'turația scrisă de mână e citită ca un număr oarecare: „18.000” trece, ca 18')
-o('U05', R, "  return { turatie: textNumar(TURATIE_IMPLICITA, virgula), avans: textNumar(AVANS_IMPLICIT, virgula), plonjare: textNumar(PLONJARE_IMPLICITA, virgula) };",
-  "  return { turatie: TURATIE_IMPLICITA.toLocaleString(virgula ? 'ro-RO' : 'en-GB'), avans: textNumar(AVANS_IMPLICIT, virgula), plonjare: textNumar(PLONJARE_IMPLICITA, virgula) };", 'unit',
-  'turația sugerată se scrie cu gruparea miilor: scrisă cum se vede, e refuzată')
+o('U05', N, "  return faraAmbiguitate(textNumar(x, virgula));", "  return x.toLocaleString(virgula ? 'ro-RO' : 'en-GB');", 'unit',
+  'viteza sugerată se scrie cu gruparea miilor: scrisă cum se vede, e refuzată')
 o('U06', M, "  return scrise === 1 && gasita !== null", "  return scrise >= 1 && gasita !== null", 'unit',
   '`$30` scris de două ori: se ia ultimul, deși nu se știe care e bun')
 o('U07', M, "  return turatieMaxima !== null && turatieMaxima > 0 ? turatieMaxima * PARTE_TURATIE_MICA : PRAG_TURATIE_FARA_SETARI;",
@@ -46,11 +45,11 @@ o('U10', M, "    const m = /^\\s*\\$30\\s*=\\s*(\\d+(?:\\.\\d+)?)\\s*(?:\\(.*\\)
   "    const m = /^\\s*\\$30\\s*=\\s*(\\d+(?:\\.\\d+)?)\\s*$/.exec(linie);", 'unit',
   '`$30` în formatul vechi, cu comentariul în paranteze, nu se mai citește')
 
-o('E01', FO, "              placeholder={text(TURATIE_IMPLICITA)} aria-invalid={regimRau.includes('turatie')}",
+o('E01', FO, "              placeholder={viteza(TURATIE_IMPLICITA)} aria-invalid={regimRau.includes('turatie')}",
   "              placeholder={fmtFreza.format(TURATIE_IMPLICITA)} aria-invalid={regimRau.includes('turatie')}", 'e2e',
   'câmpul gol al turației arată iar „18.000”')
-o('E02', FO, "      turatie: text(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: text(regimFolosit?.avans ?? AVANS_IMPLICIT),",
-  "      turatie: fmtFreza.format(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: text(regimFolosit?.avans ?? AVANS_IMPLICIT),", 'e2e',
+o('E02', FO, "      turatie: viteza(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: viteza(regimFolosit?.avans ?? AVANS_IMPLICIT),",
+  "      turatie: fmtFreza.format(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: viteza(regimFolosit?.avans ?? AVANS_IMPLICIT),", 'e2e',
   'rezumatul scrie iar turația cu gruparea miilor')
 o('E04', DE, "placuteOprite || turatieOprita}\n            data-buton=\"exporta\"", "placuteOprite}\n            data-buton=\"exporta\"", 'e2e',
   'Exportă nu mai așteaptă bifa turației mici')
@@ -59,8 +58,7 @@ o('E05', DE, "  const cheieTuratii = turatiiMici.length > 0 ? JSON.stringify([pr
   'bifa rămâne după o turație nouă')
 o('E06', DE, "  const pragTuratie = pragTuratieMica(turatieMaxima);", "  const pragTuratie = pragTuratieMica(null);", 'e2e',
   'pragul nu mai ține seama de `$30` lipit: pe o scară 0–1000, S600 cere bifă')
-o('E07', DE, "          ? t(`motiv.camp.${c}-mii`, { mii: faraMii(p.regimMana[c]) }) : t(",
-  "          ? t(`motiv.camp.${c}`, { max: fmtMargine.format(MARGINI_OPERATIE.regimFreza) }) : t(", 'e2e',
+o('E07', DE, "(m) => (m === null\n          ? t(`motiv.camp.${c}`,", "(m) => (true\n          ? t(`motiv.camp.${c}`,", 'e2e',
   'o viteză scrisă cu punct între mii primește motivul obișnuit, fără forma bună')
 o('E08', FM, "    const citeste = VITEZE.has(k) ? citesteViteza : citesteNumar;", "    const citeste = citesteNumar;", 'e2e',
   '„Frezele mele” primesc „18.000” la turație, ca 18')
@@ -71,7 +69,7 @@ o('E10', MF, "    ...Object.fromEntries(CAMPURI_SET.map((c) => [c, (eViteza(c) ?
   'un set pe material primește „20.000” la turație, ca 20')
 o('E11', FM, "    ...(freza.materiale ?? []).filter((m) => mica(m.turatie)).map((m) => ({ unde: m.material, turatie: m.turatie })),\n", "", 'e2e',
   'turația mică a unui set pe material nu cere bifă')
-o('E12', FM, "        if (VITEZE.has(k) && pareMii(text)) return t('freze.motiv.mii', { mii: faraMii(text) });\n", "", 'e2e',
+o('E12', FM, "          if (m) return m.zecimale === null ?", "          if (false) return m.zecimale === null ?", 'e2e',
   'în „Frezele mele”, „18.000” primește motivul obișnuit („Scrie un număr.”), fără forma bună')
 
 SETURI = {'unit': ['test/unit/export.turatiePunct.test.ts', 'test/unit/export.regimMana.test.ts']}

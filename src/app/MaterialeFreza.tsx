@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import { calculeazaAvans, MARGINI_FZ, MARGINI_VC, type MotivAvans } from '../model/calculatorAvans.ts';
 import { CAMPURI_SET, MARGINI_FREZA, type CampSet, type MotivFreza, type SetMaterial } from '../model/freza.ts';
-import { citesteNumar, citesteViteza, textNumar } from '../ui/numar.ts';
+import { citesteNumar, citesteViteza, textNumar, textViteza } from '../ui/numar.ts';
 
 /** Un set, ca text scris de om; `brut` e setul citit (cu câmpurile lui necunoscute), null pentru unul nou. */
 export type SetText = { readonly material: string } & { readonly [C in CampSet]: string } & { readonly brut: Readonly<Record<string, unknown>> | null };
@@ -19,12 +19,14 @@ const numar = (s: string): number => citesteNumar(s.trim()) ?? Number.NaN;
 /** O viteză (turația, avansul, plonjarea): „18.000” arată a separator de mii, deci e greșit, nu 18 (felia 28.9↑f). */
 const viteza = (s: string): number => citesteViteza(s.trim()) ?? Number.NaN;
 const eViteza = (c: CampSet): boolean => c === 'turatie' || c === 'avans' || c === 'plonjare';
+/** Un câmp al setului ca text: vitezele fără forma care arată a mii („98,4250”, felia 28.9↑f-2), deci se citesc înapoi. */
+const textCamp = (c: CampSet, x: number, ro: boolean): string => (eViteza(c) ? textViteza : textNumar)(x, ro);
 
 /** Seturile ca text (pentru editor), din freză. */
 export function seturiText(seturi: readonly SetMaterial[] | undefined, ro: boolean): SetText[] {
   return (seturi ?? []).map((s) => ({
     material: s.material, brut: s,
-    ...Object.fromEntries(CAMPURI_SET.map((c) => [c, Number.isFinite(s[c]) ? textNumar(s[c], ro) : ''])) as { [C in CampSet]: string },
+    ...Object.fromEntries(CAMPURI_SET.map((c) => [c, Number.isFinite(s[c]) ? textCamp(c, s[c], ro) : ''])) as { [C in CampSet]: string },
   }));
 }
 
@@ -94,8 +96,8 @@ export function CalculatorAvans({ unde, diametru, taisuri, turatie, dezactivat, 
   const calculeaza = (): void => {
     const r = calculeazaAvans({ diametru, taisuri, fz: numar(fz), vc: vc.trim() === '' ? null : numar(vc), turatie: viteza(turatie) });
     if (!r.ok) { setRezultat({ ok: false, text: textMotivAvans(r.motiv, ro) }); return; }
-    onScrie(textNumar(r.turatie, ro), textNumar(r.avans, ro));
-    setRezultat({ ok: true, text: t('freze.calculator.scrise', { turatie: textNumar(r.turatie, ro), avans: textNumar(r.avans, ro) }) });
+    onScrie(textViteza(r.turatie, ro), textViteza(r.avans, ro));
+    setRezultat({ ok: true, text: t('freze.calculator.scrise', { turatie: textViteza(r.turatie, ro), avans: textViteza(r.avans, ro) }) });
   };
   return (
     <details className="freze-calculator" data-freze="calculator" data-unde={unde}>
@@ -236,7 +238,7 @@ export function MaterialeFisa({ seturi, ro }: { readonly seturi: readonly SetMat
             {seturi.map((s, i) => (
               <tr key={i} data-freze-fisa-set={i}>
                 <td>{s.material}</td>
-                {CAMPURI_SET.map((c) => <td key={c}>{textNumar(s[c], ro)}</td>)}
+                {CAMPURI_SET.map((c) => <td key={c}>{textCamp(c, s[c], ro)}</td>)}
               </tr>
             ))}
           </tbody>

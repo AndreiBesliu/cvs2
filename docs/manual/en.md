@@ -2133,7 +2133,9 @@ Points are kept to 0.0001 mm. The details of a drawn bit show the diameter, the 
 - **Group**: left empty, the bit sits under its kind; the list under the field has your groups.
 
 The profile on the right is to scale. Numbers take a comma or a point; the spindle speed, feed and plunge, no dot or comma
-between thousands (“18,000” is a mistake on the field: write 18000). A spindle speed below a tenth of `$30` (from the settings
+between thousands: “18,000” is a mistake on the field, and the message gives both readings (“write 18000 or 18, whichever you
+meant”). A value with exactly three decimals (98.425 mm/min, a feed from inches) is written “98.4250”, and the window shows it
+so. A spindle speed below a tenth of `$30` (from the settings
 kept in **Settings › My machine**), or below 1000 rpm without them, asks for the **This spindle speed is what I want** tick
 before **Save**. **Save** keeps the bit, and **Discard changes** puts
 back what was there (in **List**, it also closes the editor). If you pick another bit or close the window with unsaved changes, they are saved on their own when they
@@ -2166,6 +2168,9 @@ computer. **Import…** also reads a CSV (saved from Excel, for example) with a 
 `pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` and `coada`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
 the T is 1, the spindle speed 18,000, the feed 1,000, the plunge 300, the step-down half the diameter (for a flat bit) or
 1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; with `;`, numbers may use a decimal comma.
+The spindle speed, feed and plunge are written without a dot or comma between thousands: a row with “18,000” or “1,000” is
+skipped (it does not become 18 rpm or 1 mm/min), and the window says how many were skipped so; a feed with exactly three
+decimals is written “98.4250”.
 Before importing, you choose what happens to a name that already exists: **Keep both** (the default; the new one gets
 “(2)”), **Replace** or **Skip**. Rows that are wrong are skipped and counted. The values per material travel only in the JSON
 file: a CSV does not have them, and imported over a bit with sets, it leaves them.
@@ -2843,8 +2848,10 @@ speed, feed and plunge it cuts with (for example “Spindle speed, feed and plun
 mm/min)”). Expanded with a click, it has the **Spindle speed** (rpm, a whole number), **Feed** and **Plunge** (mm/min) fields. An
 empty field takes the value used by any bit without its own values (18000 rpm, 1000 and 300 mm/min), shown in it without a
 thousands separator, so you can type it as you see it; with all three empty, the program is the same as before. Speeds are
-written without a dot or comma between thousands: “18,000” or “18.000” is a mistake on the field (“Spindle speed: write
-18000, …”), because a dot or a comma means decimals (“1.5” or “1,5” stay 1.5). A spindle speed below a tenth of the
+written without a dot or comma between thousands: “18,000” or “18.000” is a mistake on the field, with both readings in the
+message (“Spindle speed: “18,000” could mean thousands or decimals. Write 18000 or 18, whichever you meant.”); “1.5” or “1,5”
+stay 1.5. A value with exactly three decimals, from the project or the library (98.425 mm/min, a feed from inches), is shown
+“98.4250”: untouched, it stays valid. A spindle speed below a tenth of the
 machine's maximum speed (`$30` in the settings pasted under **Machine settings**), or below 1000 rpm without them, asks for
 the **This spindle speed is what I want** tick next to **Export**: a bit that spins too slowly can break in the wood, but on a
 controller that takes the speed as a scale (`$30=1000`) a small value is right. With one filled in, **Export** writes all three into the project, on the

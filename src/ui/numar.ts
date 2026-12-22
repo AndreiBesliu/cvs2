@@ -36,6 +36,33 @@ export function faraMii(s: string): string {
 }
 
 /**
+ * Un text de viteză care nu arată a separator de mii (felia 28.9↑f-2): o valoare cu exact trei zecimale și o parte întreagă de
+ * 1–3 cifre („98,425” mm/min, un avans venit din inch: 3,875 in/min) ar ieși din `textNumar` ca o grupare a miilor, iar
+ * `citesteViteza` ar refuza-o, deși omul n-a schimbat nimic. Cu un zero la capăt („98,4250”) se citește înapoi la exact
+ * aceeași valoare și nu mai arată a mii.
+ */
+export function faraAmbiguitate(s: string): string {
+  return pareMii(s) ? `${s.trim()}0` : s;
+}
+
+/** O viteză din document sau din bibliotecă, ca text de editat: `textNumar`, fără forma care arată a mii (`faraAmbiguitate`). */
+export function textViteza(x: number, virgula = false): string {
+  return faraAmbiguitate(textNumar(x, virgula));
+}
+
+/**
+ * Cele două citiri ale unei viteze care arată a mii, pentru motiv (felia 28.9↑f-2): cu mii (doar cifrele) și cu zecimale (în
+ * forma care nu mai arată a mii, în limba de acum). A doua lipsește când nu e o valoare bună a câmpului: cu mai multe grupe
+ * („1.000.000”), sau la turație, care e întreagă, cu zecimale („98,425” rot/min). Altfel motivul n-ar propune decât mii, deși
+ * „98,425” poate fi chiar avansul dorit.
+ */
+export function citiriMii(s: string, virgula: boolean, intreg: boolean): { readonly mii: string; readonly zecimale: string | null } | null {
+  if (!pareMii(s)) return null;
+  const z = citesteNumar(s);
+  return { mii: faraMii(s), zecimale: z === null || (intreg && !Number.isInteger(z)) ? null : textViteza(z, virgula) };
+}
+
+/**
  * O valoare din document, ca text de editat: cel mai scurt text care se citește înapoi la exact aceeași valoare (al lui
  * `String`), dar fără exponent, pe care `citesteNumar` nu-l primește (`1e-7` devine `0.0000001`). Altfel un Exportă fără
  * nicio schimbare ar rescrie valoarea rotunjită, ca o comandă ascunsă. Cu `virgula`, separatorul zecimal e virgula (în

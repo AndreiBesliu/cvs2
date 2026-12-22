@@ -8,8 +8,13 @@
  *   (`citesteNumar("1.250")` rămâne 1,25: acolo o zecimală cu trei cifre e obișnuită);
  * - **câmpurile frezei scrise de mână** (`campuriRegimGresite`, `regimDinRand`): o viteză care arată a mii e greșită, deci
  *   Exportă e oprit, nu scrie `M3 S18`;
- * - **valorile sugerate** (`sugestieRegim`): fără gruparea miilor, în ambele limbi; scrise cum se văd, dau exact valorile
- *   lucrării, deci programul de azi, octet cu octet;
+ * - **valorile sugerate și cele din document** (`textViteza`, chemat de fișa operației, de fereastră și de „Frezele mele”): fără
+ *   gruparea miilor, în ambele limbi, și fără forma care arată a mii: o viteză cu exact trei zecimale („98,425” mm/min, un avans
+ *   din inch) se arată „98,4250”, deci, neatinsă, rămâne bună (28.9↑f-2); scrise cum se văd, dau exact aceleași valori, deci
+ *   programul, octet cu octet;
+ * - **motivul** (`citiriMii`): spune ambele citiri când amândouă sunt valori bune ale câmpului, nu doar ×1000 (28.9↑f-2);
+ * - **CSV-ul frezelor** (`vitezaCuMii`, `citesteFisierFreze`): aceeași regulă; rândul cu „18.000” sau „1.000” se sare, numărat
+ *   separat, nu se citește 18 rot/min sau 1 mm/min (28.9↑f-2);
  * - **turația mică** (`turatieMaximaDin`, `pragTuratieMica`, `turatiiSubPrag`): pragul e o zecime din `$30` (din `$$`-ul ținut),
  *   altfel 1000 rot/min; sub el, fereastra cere o confirmare (nu refuză: pe `$30=1000`, S e o scară, iar S500 e bun).
  */
@@ -21,8 +26,9 @@ import { incarca } from '../../src/model/incarcare.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
 import { AVANS_IMPLICIT, PLONJARE_IMPLICITA, TURATIE_IMPLICITA } from '../../src/cam/regimExport.ts';
 import { pragTuratieMica, turatieMaximaDin } from '../../src/ir/masina.ts';
-import { citesteNumar, citesteViteza, faraMii, pareMii } from '../../src/ui/numar.ts';
-import { campuriRegimGresite, regimDinRand, sugestieRegim, turatiiSubPrag, type RegimRand } from '../../src/ui/exportRand.ts';
+import { citesteNumar, citesteViteza, citiriMii, faraAmbiguitate, faraMii, pareMii, textNumar, textViteza } from '../../src/ui/numar.ts';
+import { campuriRegimGresite, regimDinRand, turatiiSubPrag, type RegimRand } from '../../src/ui/exportRand.ts';
+import { citesteFisierFreze, vitezaCuMii } from '../../src/io/frezeFisier.ts';
 import { docDin, ID } from './ajutor-document.ts';
 import { textProgram } from '../../src/post/octeti.ts';
 
@@ -61,13 +67,79 @@ test('câmpurile frezei scrise de mână: „18.000” și „18,000” sunt gre
   assert.deepEqual(regimDinRand(R('16000', '800,5', '1.5')), { turatie: 16_000, avans: 800.5, plonjare: 1.5 });
 });
 
+/** Valorile sugerate, cum le arată fișa operației (`faraAmbiguitate` peste textul ei, ca `textViteza`). */
+const sugestie = (virgula: boolean): RegimRand => R(textViteza(TURATIE_IMPLICITA, virgula), textViteza(AVANS_IMPLICIT, virgula), textViteza(PLONJARE_IMPLICITA, virgula));
+
 test('valorile sugerate: fără gruparea miilor; scrise cum se văd, dau valorile lucrării', () => {
   for (const virgula of [true, false]) {
-    const s = sugestieRegim(virgula);
+    const s = sugestie(virgula);
     assert.deepEqual(s, R(String(TURATIE_IMPLICITA), String(AVANS_IMPLICIT), String(PLONJARE_IMPLICITA)));
     for (const v of [s.turatie, s.avans, s.plonjare]) assert.equal(pareMii(v), false, v);
     assert.deepEqual(regimDinRand(s), { turatie: TURATIE_IMPLICITA, avans: AVANS_IMPLICIT, plonjare: PLONJARE_IMPLICITA });
   }
+});
+
+test('o viteză din document cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250” și, neatinsă, rămâne bună', () => {
+  // 3,875 in/min = 98,425 mm/min: `textNumar` o scrie ca o grupare a miilor, pe care `citesteViteza` o refuză.
+  assert.equal(textNumar(98.425, true), '98,425');
+  assert.equal(citesteViteza('98,425'), null);
+  assert.equal(textViteza(98.425, true), '98,4250');
+  assert.equal(textViteza(98.425, false), '98.4250');
+  for (const virgula of [true, false]) {
+    for (const x of [98.425, 1.875, 999.999, 100.125, 18_000, 1000, 300, 0.125, 12.5, 1234.567, 0.001, 1e-7, 50_000, 1.1]) {
+      const s = textViteza(x, virgula);
+      assert.equal(pareMii(s), false, s);
+      assert.equal(citesteViteza(s), x, s);
+    }
+    // Rândul frezei scrise de mână, cum îl umple fereastra din document: bun, cu exact valorile documentului.
+    const r = R(textViteza(16_000, virgula), textViteza(98.425, virgula), textViteza(1.875, virgula));
+    assert.deepEqual(campuriRegimGresite(r), []);
+    assert.deepEqual(regimDinRand(r), { turatie: 16_000, avans: 98.425, plonjare: 1.875 });
+  }
+  // `faraAmbiguitate` atinge doar forma care arată a mii.
+  for (const s of ['18000', '98,42', '0,125', '1.25', '12.5']) assert.equal(faraAmbiguitate(s), s);
+  assert.equal(faraAmbiguitate('100.125'), '100.1250');
+});
+
+test('motivul unei viteze care arată a mii: ambele citiri, când amândouă sunt valori bune ale câmpului', () => {
+  assert.deepEqual(citiriMii('98,425', true, false), { mii: '98425', zecimale: '98,4250' });
+  assert.deepEqual(citiriMii('98,425', false, false), { mii: '98425', zecimale: '98.4250' });
+  assert.deepEqual(citiriMii(' 1,500 ', true, false), { mii: '1500', zecimale: '1,5' });
+  assert.deepEqual(citiriMii('1.000', true, false), { mii: '1000', zecimale: '1' });
+  // Turația e întreagă: „18.000” poate fi 18000 sau 18; „98,425” rot/min nu e o turație, deci doar mii.
+  assert.deepEqual(citiriMii('18.000', true, true), { mii: '18000', zecimale: '18' });
+  assert.deepEqual(citiriMii('98,425', true, true), { mii: '98425', zecimale: null });
+  // Cu mai multe grupe nu e o zecimală.
+  assert.deepEqual(citiriMii('1.000.000', true, false), { mii: '1000000', zecimale: null });
+  for (const s of ['18000', '98,4250', '1,5', '']) assert.equal(citiriMii(s, true, false), null, s);
+});
+
+test('CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separat; aceeași regulă ca în câmpuri', () => {
+  for (const s of ['18.000', '18,000', '1.000', '1,000', '100.000', '1.000.000', ' 18.000 ', '24,000', '18000', '1,5', '1.25', '0.250', '98,4250', '', '-500', '12.5']) {
+    assert.equal(vitezaCuMii(s), pareMii(s), s);
+  }
+  const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
+  const antet = 'nume;fel;diametru;turatie;avans;plonjare\r\n';
+  const r = citesteFisierFreze(enc(`${antet}A;plata;6;18.000;1000;300\r\nB;plata;6;18000;1.000;300\r\nC;plata;6;18000;1000;1,500\r\n`
+    + 'D;plata;6;18000;98,4250;300\r\nE;plata;6;16000;800,5;1,5\r\nF;plata;0;18000;1000;300\r\n'));
+  assert.ok(r.ok);
+  if (!r.ok) return;
+  // A, B, C au o viteză cu mii; F e o freză greșită (diametrul 0): patru sărite, trei pentru viteze.
+  assert.equal(r.sarite, 4);
+  assert.equal(r.vitezeMii, 3);
+  assert.deepEqual(r.freze.map((f) => [f.nume, f.turatie, f.avans, f.plonjare]), [['D', 18_000, 98.425, 300], ['E', 16_000, 800.5, 1.5]]);
+  // Cu `,` ca separator, „18,000” e între ghilimele; tot cu mii.
+  const v = citesteFisierFreze(enc('nume,fel,diametru,turatie\r\nA,plata,6,"18,000"\r\nB,plata,6,18.000\r\nC,plata,6,18000\r\n'));
+  assert.ok(v.ok);
+  if (!v.ok) return;
+  assert.equal(v.vitezeMii, 2);
+  assert.deepEqual(v.freze.map((f) => f.nume), ['C']);
+  // JSON-ul n-are separatoare: niciun rând sărit pentru viteze.
+  const j = citesteFisierFreze(enc(JSON.stringify({ format: 'cncvs2-freze', v: 1, freze: [{ nume: 'X', fel: 'plata', diametru: 6, numar: 1, turatie: 18000, avans: 98.425, plonjare: 300, pas: 3, pasLateral: 40 }] })));
+  assert.ok(j.ok);
+  if (!j.ok) return;
+  assert.equal(j.vitezeMii, 0);
+  assert.equal(j.freze[0]?.avans, 98.425);
 });
 
 const OP: Operatie = {
@@ -91,9 +163,27 @@ test('programul: cu valorile sugerate scrise cum se văd, programul câmpurilor 
   const azi = textProgram(gol.fisiere[0]!);
   assert.match(azi, /^M3 S18000$/m);
   for (const virgula of [true, false]) {
-    const regim = regimDinRand(sugestieRegim(virgula));
+    const regim = regimDinRand(sugestie(virgula));
     assert.ok(regim);
     const r = await calculeazaExport(document(operatieDinDialog(OP, undefined, { numar: 1, diametru: 6, origine: null, regim })), { origine: 'stanga-jos', z0: 'sus' });
+    assert.ok(r.ok);
+    if (!r.ok) return;
+    assert.equal(textProgram(r.fisiere[0]!), azi);
+  }
+});
+
+test('programul: un avans din document de 98,425, arătat și citit înapoi neatins, dă același program', async () => {
+  const regim = { turatie: 16_000, avans: 98.425, plonjare: 1.875 };
+  const direct = await calculeazaExport(document(operatieDinDialog(OP, undefined, { numar: 1, diametru: 6, origine: null, regim })), { origine: 'stanga-jos', z0: 'sus' });
+  assert.ok(direct.ok);
+  if (!direct.ok) return;
+  const azi = textProgram(direct.fisiere[0]!);
+  // Postul scrie avansul cu o zecimală (F98.4); valoarea ținută rămâne exactă, deci programul e același.
+  assert.match(azi, / F98\.4$/m);
+  for (const virgula of [true, false]) {
+    const inapoi = regimDinRand(R(textViteza(regim.turatie, virgula), textViteza(regim.avans, virgula), textViteza(regim.plonjare, virgula)));
+    assert.deepEqual(inapoi, regim);
+    const r = await calculeazaExport(document(operatieDinDialog(OP, undefined, { numar: 1, diametru: 6, origine: null, regim: inapoi! })), { origine: 'stanga-jos', z0: 'sus' });
     assert.ok(r.ok);
     if (!r.ok) return;
     assert.equal(textProgram(r.fisiere[0]!), azi);

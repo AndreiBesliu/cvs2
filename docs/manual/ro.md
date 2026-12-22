@@ -2057,7 +2057,8 @@ Punctele se țin la 0,0001 mm. Fișa unei freze desenate arată diametrul, **În
 - **Grupul**: gol, freza stă pe felul ei; lista de sub câmp are grupurile tale.
 
 Silueta din dreapta e la scară. Numerele se scriu cu virgulă sau cu punct; turația, avansul și plonjarea, fără punct sau virgulă
-între mii („18.000” e o greșeală pe câmp: scrie 18000). O turație sub o zecime din `$30` (din setările ținute în **Setări ›
+între mii: „18.000” e o greșeală pe câmp, iar motivul spune ambele citiri („scrie 18000 sau 18, după cum ai vrut”). O valoare
+cu exact trei zecimale („98,425” mm/min, un avans din inch) se scrie „98,4250” și așa o arată și fereastra. O turație sub o zecime din `$30` (din setările ținute în **Setări ›
 Mașina mea**), sau sub 1000 rot/min fără ele, cere bifa **Turația e cea pe care o vreau** înainte de **Salvează**. **Salvează** păstrează freza, iar **Renunță la
 schimbări** pune la loc ce era (în **Listă**, și închide editorul). Dacă alegi altă freză sau închizi fereastra cu schimbări nesalvate, ele se salvează singure
 când sunt bune; altfel fereastra rămâne și arată câmpurile de reparat. **Duplică** face o copie a frezei, iar **Șterge…**
@@ -2087,7 +2088,9 @@ calculator. **Importă…** citește și un CSV (salvat, de exemplu, din Excel),
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` sau `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (T-ul), `turatie`, `avans`, `plonjare`, `pas`,
 `pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` și `coada`, în orice ordine (`raza` la toroidală, conică și profiluri, `treapta` la ogee-ul roman, `varf` la gravare și panou). O freză desenată (`fel` `desenata`) își are punctele în `puncte`, perechi r și h despărțite de „|” (de exemplu `0 0 | 2 0 | 3 1,5 | 6 4`); diametrul ei, lipsă, vine din ultimul punct. Doar `nume`, `fel` și `diametru` sunt necesare; fără celelalte,
 T-ul e 1, turația 18 000, avansul 1 000, plonjarea 300, pasul cât raza (la freza plată) sau 1 mm, iar pasul lateral 40 %.
-Separatorul (`;`, `,` sau tab) se găsește singur; cu `;`, numerele pot avea virgula zecimală. Înainte de import alegi ce se
+Separatorul (`;`, `,` sau tab) se găsește singur; cu `;`, numerele pot avea virgula zecimală. Turația, avansul și plonjarea
+se scriu fără punct sau virgulă între mii: un rând cu „18.000” sau „1.000” se sare (nu devine 18 rot/min sau 1 mm/min), iar
+fereastra spune câte s-au sărit așa; un avans cu exact trei zecimale se scrie „98,4250”. Înainte de import alegi ce se
 întâmplă cu un nume care există deja: **Păstrează-le pe amândouă** (implicit; cea nouă primește „(2)”), **Înlocuiește** sau
 **Sari**. Rândurile greșite se sar și se numără. Seturile pe material merg doar în fișierul JSON: un CSV nu le are, iar importat peste o freză cu
 seturi, i le lasă.
@@ -2734,8 +2737,9 @@ avans și plonjare taie (de pildă „Turația, avansul și plonjarea: ale lucr�
 un clic, are câmpurile **Turația** (rot/min, un număr întreg), **Avansul** și **Plonjarea** (mm/min). Un câmp gol ia valoarea cu
 care taie orice freză fără valorile ei (18000 rot/min, 1000 și 300 mm/min), arătată în el fără punct între mii, deci o poți
 scrie cum o vezi; cu toate trei goale, programul e cel de dinainte. Vitezele se scriu fără punct sau virgulă între mii:
-„18.000” sau „18,000” e o greșeală pe câmp („Turația: scrie 18000, …”), fiindcă un punct sau o virgulă înseamnă zecimale
-(„1,5” sau „1.5” rămân 1,5). O turație sub o zecime din turația maximă a mașinii (`$30` din setările lipite sub **Setările
+„18.000” sau „18,000” e o greșeală pe câmp, cu ambele citiri în motiv („Turația: nu se știe dacă „18.000” înseamnă mii sau
+zecimale. Scrie 18000 sau 18, după cum ai vrut.”); „1,5” sau „1.5” rămân 1,5. O valoare cu exact trei zecimale, venită din
+proiect sau din bibliotecă („98,425” mm/min, un avans din inch), se arată „98,4250”: neatinsă, rămâne bună. O turație sub o zecime din turația maximă a mașinii (`$30` din setările lipite sub **Setările
 mașinii**), sau sub 1000 rot/min fără ele, cere bifa **Turația e cea pe care o vreau** lângă **Exportă**: o freză care se
 învârte prea încet se poate rupe în lemn, dar pe un controler cu turația ca scară (`$30=1000`) o valoare mică e bună. Cu una scrisă, **Exportă** le scrie pe toate trei în proiect, pe freza operației, și
 programul taie cu ele: axul pornește cu turația ei, iar tăieturile și coborârile merg cu avansul și plonjarea ei. O freză

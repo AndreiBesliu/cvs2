@@ -32,7 +32,7 @@ import { FELURI_PROFIL, profilFreza } from '../model/profilFreza.ts';
 import { PLAFON, UNGHI_V_IMPLICIT } from '../model/document.ts';
 import { cuFrezeleBrowserului, deAdusDinBrowser, type Alegere } from '../model/frezeSincron.ts';
 import { pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
-import { citesteNumar, citesteViteza, faraMii, pareMii, textNumar } from '../ui/numar.ts';
+import { citesteNumar, citesteViteza, citiriMii, textNumar, textViteza } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
@@ -68,6 +68,8 @@ const MAXIM: Readonly<Partial<Record<CampFreza, number>>> = {
 };
 
 const fara = (x: number | undefined, ro: boolean): string => (x === undefined || !Number.isFinite(x) ? '' : textNumar(x, ro));
+/** O viteză ca text: fără forma care arată a mii („98,4250”, felia 28.9↑f-2), ca `citesteViteza` s-o primească înapoi neatinsă. */
+const faraV = (x: number | undefined, ro: boolean): string => (x === undefined || !Number.isFinite(x) ? '' : textViteza(x, ro));
 
 /** O freză a catalogului, cu numele propus în limba de acum și nota țolilor. */
 type CatalogCuNume = { readonly c: FrezaCatalog; readonly nume: string; readonly tol: string | undefined };
@@ -110,8 +112,8 @@ function ciornaDin(f: Freza, ro: boolean, numeGol = false): Ciorna {
     diametru: fara(f.diametru, ro), unghi: fara(f.unghi ?? UNGHI_V_IMPLICIT, ro), varf: fara(f.varf, ro), raza: fara(f.raza, ro),
     treapta: fara(f.treapta, ro), tais: fara(f.tais, ro),
     lungimeLibera: fara(f.lungimeLibera, ro), coada: fara(f.coada, ro),
-    taisuri: fara(f.taisuri, ro), numar: fara(f.numar, ro), turatie: fara(f.turatie, ro), avans: fara(f.avans, ro),
-    plonjare: fara(f.plonjare, ro), pas: fara(f.pas, ro), pasLateral: fara(f.pasLateral, ro),
+    taisuri: fara(f.taisuri, ro), numar: fara(f.numar, ro), turatie: faraV(f.turatie, ro), avans: faraV(f.avans, ro),
+    plonjare: faraV(f.plonjare, ro), pas: fara(f.pas, ro), pasLateral: fara(f.pasLateral, ro),
     puncte: (f.puncte ?? []).map(([r, h]): PunctText => [fara(r, ro), fara(h, ro)]),
     materiale: seturiText(f.materiale, ro),
   };
@@ -323,7 +325,7 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
   const [aleasaCatalog, setAleasaCatalog] = useState<string | null>(null);
   const [mesaj, setMesaj] = useState('');
   const [stergere, setStergere] = useState(false);
-  const [importat, setImportat] = useState<{ readonly freze: readonly Freza[]; readonly sarite: number; readonly politica: PoliticaImport } | null>(null);
+  const [importat, setImportat] = useState<{ readonly freze: readonly Freza[]; readonly sarite: number; readonly vitezeMii: number; readonly politica: PoliticaImport } | null>(null);
   const refCauta = useRef<HTMLInputElement>(null);
   const refFisier = useRef<HTMLInputElement>(null);
   const refEditor = useRef<HTMLFormElement>(null);
@@ -389,6 +391,8 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
 
   /** Deschide freza (fișa ei, sau editorul cu `editor`; în vederea „Configurator”, mereu editorul). */
   const deschide = (id: string | 'nou' | null, c: Ciorna | null, editor = false): void => {
+    // Bifa turației mici e a frezei din editor (felia 28.9↑f-2): altă freză, sau una nouă, cere bifa ei, chiar cu aceeași turație.
+    setTuratiiVazute(null);
     setAleasa(id);
     setCiorna(c);
     setInitiala(c);
@@ -592,7 +596,7 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     void fisier.arrayBuffer().then((b) => {
       const r = citesteFisierFreze(new Uint8Array(b));
       if (!r.ok) { setImportat(null); setMesaj(MOTIV_IMPORT[r.motiv]()); return; }
-      setImportat({ freze: r.freze, sarite: r.sarite, politica: 'amandoua' });
+      setImportat({ freze: r.freze, sarite: r.sarite, vitezeMii: r.vitezeMii, politica: 'amandoua' });
       setMesaj('');
     }, () => { setMesaj(t('freze.import.motiv.citire')); });
   };
@@ -663,7 +667,11 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     const text = scris ?? (ciorna !== null && k !== 'puncte' && k !== 'materiale' ? ciorna[k] : '');
     switch (m) {
       case 'lipsa':
-        if (VITEZE.has(k) && pareMii(text)) return t('freze.motiv.mii', { mii: faraMii(text) });
+        if (VITEZE.has(k)) {
+          // Ambele citiri, când amândouă sunt bune (felia 28.9↑f-2): „98,425” poate fi chiar avansul dorit.
+          const m = citiriMii(text, ro, k === 'turatie');
+          if (m) return m.zecimale === null ? t('freze.motiv.mii', { mii: m.mii }) : t('freze.motiv.mii-sau', { scris: text.trim(), mii: m.mii, zecimale: m.zecimale });
+        }
         return k === 'puncte' ? t('freze.motiv.puncte.lipsa') : t('freze.motiv.lipsa');
       case 'intreg': return t('freze.motiv.intreg');
       case 'varf': return t('freze.motiv.varf');
@@ -980,6 +988,8 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
           <div className="freze-import" role="group" aria-labelledby="freze-import-titlu" data-freze="import">
             <h3 id="freze-import-titlu">{t('freze.import.titlu')}</h3>
             <p>{t('freze.import.cate', { n: importat.freze.length })}{importat.sarite > 0 ? ` ${t('freze.import.sarite', { n: importat.sarite })}` : ''}</p>
+            {/* Vitezele scrise cu punct sau virgulă între mii (felia 28.9↑f-2): rândul se sare, nu se citește 18 rot/min. */}
+            {importat.vitezeMii > 0 ? <p data-freze="import-mii">{t('freze.import.viteze-mii', { n: importat.vitezeMii })}</p> : null}
             <fieldset>
               <legend>{t('freze.import.politica')}</legend>
               {(['amandoua', 'inlocuieste', 'sari'] as const).map((x) => (

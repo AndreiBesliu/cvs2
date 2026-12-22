@@ -555,3 +555,40 @@ ambele limbi, deci și „18,000” (engleza) dădea 18. **Mișcă mașina:** pr
 - **Otrăvurile:** `28.9f.py`, 21 (10 unitare, 11 din browser).
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (codul stă în fereastra exportului
   și în „Frezele mele”, aduse la cerere).
+
+## Implementarea 28.9↑f-2 (22.12): reparațiile recenziei lui 28.9↑f
+
+Recenziile lui 28.9↑f (51039029648 și 51039059561, cerute de sesiunea principală cu ambele modele) au găsit două lucruri
+importante, un al treilea dinainte de felie și un mărunțiș; toate făcute aici, cu proba întâi. **Mișcă mașina** (aceeași
+regulă ca 28.9↑f): proba pe mașină, întâi în aer, e a owner-ului.
+
+- **O viteză salvată cu exact trei zecimale se citește înapoi neatinsă** (`textViteza`, `faraAmbiguitate`, în
+  `src/ui/numar.ts`). Fereastra exportului umplea câmpul din document cu `textNumar`, iar un avans de 98,425 mm/min (3,875
+  in/min, un avans din inch) ieșea „98,425”, pe care `citesteViteza` îl refuza: câmpul roșu și Exportă oprit, fără nicio
+  schimbare a omului. La fel în „Frezele mele” (valorile de lucru și seturile pe material). Acum o viteză se arată fără forma
+  care arată a mii: cu un zero la capăt („98,4250”), deci se citește înapoi la exact aceeași valoare și dă același program,
+  octet cu octet. Aceeași formă în rezumatul și sugestiile fișei operației, în calculatorul avansului și în tabelul seturilor.
+  Ales față de „ține minte textul din document”: textul arătat se citește mereu cum arată, oricine l-ar fi scris.
+- **Motivul spune ambele citiri** (`citiriMii`): „Avansul: nu se știe dacă „98,425” înseamnă mii sau zecimale. Scrie 98425
+  sau 98,4250, după cum ai vrut.”, nu doar ×1000. Citirea cu zecimale lipsește doar când nu e o valoare bună a câmpului: cu mai
+  multe grupe („1.000.000”), sau la turație, care e întreagă, cu zecimale („16,500” rot/min: „scrie 16500”). „18.000” la
+  turație are și citirea 18 (întreagă).
+- **Bifa turației mici e a frezei din editor** („Frezele mele”): cheia bifei nu avea freza, iar bifa nu se golea la altă
+  freză, deci o freză B cu aceeași turație ca A, bifată, trecea fără bifă. `deschide` (altă freză, „Freză nouă”, catalogul) o
+  golește acum. Ales față de id-ul frezei în cheie: freza nouă își schimbă id-ul la salvare, iar bifa s-ar fi pierdut.
+- **CSV-ul frezelor, sub aceeași regulă** (`vitezaCuMii`, `src/io/frezeFisier.ts`): o celulă de turație, avans sau plonjare
+  care arată a mii („18.000”, „1.000”, „18,000” între ghilimele) sare rândul, numărat separat (`vitezeMii`), iar fereastra
+  importului spune de ce. Înainte, „18.000” se citea 18 rot/min, iar avansul „1.000” 1 mm/min, fără niciun semn (dinainte de
+  felie). Regula e copiată, nu importată (ușile nu importă interfața, `io-doar-model-geom`); proba le ține la fel. **Limita:**
+  un avans adevărat cu exact trei zecimale („98,425”) se sare și el; în fișier se scrie „98,4250”, cum spun fereastra și
+  manualul. JSON-ul nu se schimbă (numerele n-au separatoare). Aplicația nu scrie CSV, deci niciun fișier al ei nu se strică.
+- **Mărunțișul:** `sugestieRegim` nu era chemată de aplicație, doar de probă și de otrava U05; a ieșit, iar proba judecă
+  `textViteza`, pe care fișa o cheamă (prin `faraAmbiguitate` peste textul ei).
+- **Proba** (scrisă întâi; pe codul lui 28.9↑f cad cinci din cele șase probe din browser): `test/unit/export.turatiePunct.test.ts`
+  (98,425 citit înapoi, în ambele limbi, și programul neschimbat; ambele citiri; CSV-ul, cu regula ținută la fel cu
+  `pareMii`), `test/e2e/export.turatie.spec.ts` (fereastra redeschisă cu avansul 98,4250 din document, bună și cu același
+  program; „Frezele mele” cu avansul și un set salvate, redeschise bune; bifa pe altă freză și pe „Freză nouă”; importul CSV
+  cu motivul).
+- **Otrăvurile:** `28.9f-2.py`, 16 (9 unitare, 7 din browser); în `28.9f.py`, ancorele U05, E01, E02, E07 și E12, mutate pe
+  codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.

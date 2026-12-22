@@ -7,7 +7,7 @@ import {
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
   type ParametriCanelura, type Coliziune, type LocOcolit,
 } from './actiuniExportTipuri.ts';
-import { citesteNumar, citesteViteza, textNumar } from './numar.ts';
+import { citesteNumar, citesteViteza } from './numar.ts';
 
 /*
  * Rândul unei operații în fereastra exportului și ajutoarele lui pure (ADR 0290, felia 28.8↑f-3): tipurile, implicitele,
@@ -1616,14 +1616,6 @@ export function campuriRegimGresite(r: RegimRand): ReadonlyArray<'turatie' | 'av
   if (!gol(r.avans) && !(a !== null && a > 0 && a <= max)) rez.push('avans');
   if (!gol(r.plonjare) && !(p !== null && p > 0 && p <= max)) rez.push('plonjare');
   return rez;
-}
-
-/**
- * Valorile sugerate în câmpurile goale (felia 28.9↑f): cele ale lucrării, fără gruparea miilor, în ambele limbi (în română,
- * „18.000” se citea 18). Scrise cum se văd, dau exact valorile lucrării.
- */
-export function sugestieRegim(virgula: boolean): RegimRand {
-  return { turatie: textNumar(TURATIE_IMPLICITA, virgula), avans: textNumar(AVANS_IMPLICIT, virgula), plonjare: textNumar(PLONJARE_IMPLICITA, virgula) };
 }
 
 /**

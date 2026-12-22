@@ -14,7 +14,7 @@ import {
 import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
-import { citesteNumar, faraMii, pareMii, textNumar } from './numar.ts';
+import { citesteNumar, citiriMii, textNumar, textViteza } from './numar.ts';
 import { legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
 import { useLimba } from './useLimba.ts';
@@ -474,6 +474,8 @@ export function DialogExport(
   const cheiVazute = new Set(operatii.map((o) => o.cheie));
   // În română, numerele se arată cu virgulă; se citesc cu oricare separator.
   const text = (x: number): string => textNumar(x, limba === 'ro');
+  // O viteză ca text: fără forma care arată a mii („98,425” se arată „98,4250”), ca s-o primească înapoi `citesteViteza` (28.9↑f-2).
+  const viteza = (x: number): string => textViteza(x, limba === 'ro');
   // Alegerile mașinii (ADR 0295): pornesc din „Mașina mea”; fiecare schimbare ajunge și acolo.
   const [origine, setOrigineAici] = useState<(typeof ORIGINI)[number]>(alegeri?.origine ?? 'stanga-jos');
   const [z0, setZ0Aici] = useState<'sus' | 'jos'>(alegeri?.z0 ?? 'sus');
@@ -545,7 +547,7 @@ export function DialogExport(
     return [o.cheie, {
       numarScula: text(o.valori.scula?.numar ?? 1), diametruScula: text(o.valori.scula?.diametru ?? 6), origineScula: o.valori.scula?.origine ?? null,
       // Valorile scrise de mână (felia 28.8↑p): doar pe o freză fără origine; pe una din bibliotecă, câmpurile pornesc goale.
-      regimMana: ((r) => (r && !o.valori.scula?.origine ? { turatie: text(r.turatie), avans: text(r.avans), plonjare: text(r.plonjare) } : REGIM_GOL))(o.valori.scula?.regim),
+      regimMana: ((r) => (r && !o.valori.scula?.origine ? { turatie: viteza(r.turatie), avans: viteza(r.avans), plonjare: viteza(r.plonjare) } : REGIM_GOL))(o.valori.scula?.regim),
       // Forma frezei (ADR 0303, felia 16.A↑e-4): și bila și toroidala; câmpurile celorlalte forme pornesc cu implicitele lor.
       ...((f) => ({
         formaScula: f?.tip ?? 'plata', unghiV: text(f?.tip === 'v' ? f.unghi : UNGHI_V_IMPLICIT), varfV: text(f?.tip === 'v' ? f.varf ?? 0 : 0),
@@ -1735,8 +1737,11 @@ export function DialogExport(
               : t('motiv.camp.unghi-v', { min: fmtMargine.format(MARGINI_OPERATIE.unghiVMinim), max: fmtMargine.format(MARGINI_OPERATIE.unghiV) }))),
         // Turația, avansul și plonjarea scrise de mână (felia 28.8↑p): fiecare câmp greșit, cu marginile lui.
         // Una scrisă cu punct sau cu virgulă între mii (felia 28.9↑f) își spune forma bună, doar cifrele.
-        ...(p.origineScula === null ? campuriRegimGresite(p.regimMana) : []).map((c) => (pareMii(p.regimMana[c])
-          ? t(`motiv.camp.${c}-mii`, { mii: faraMii(p.regimMana[c]) }) : t(`motiv.camp.${c}`, { max: fmtMargine.format(MARGINI_OPERATIE.regimFreza) }))),
+        // O viteză care arată a mii își spune ambele citiri, când amândouă sunt bune (felia 28.9↑f-2): „98,425” poate fi avansul dorit.
+        ...(p.origineScula === null ? campuriRegimGresite(p.regimMana) : []).map((c) => ((m) => (m === null
+          ? t(`motiv.camp.${c}`, { max: fmtMargine.format(MARGINI_OPERATIE.regimFreza) })
+          : m.zecimale === null ? t(`motiv.camp.${c}-mii`, { mii: m.mii })
+            : t(`motiv.camp.${c}-mii-sau`, { scris: p.regimMana[c].trim(), mii: m.mii, zecimale: m.zecimale })))(citiriMii(p.regimMana[c], limba === 'ro', c === 'turatie'))),
       ];
       case 'adancime': return t('motiv.camp.adancime', { max: fmtMargine.format(MARGINI_OPERATIE.adancime) });
       case 'pas': return t('motiv.camp.pas', { max: fmtMargine.format(MARGINI_OPERATIE.adancime) });
