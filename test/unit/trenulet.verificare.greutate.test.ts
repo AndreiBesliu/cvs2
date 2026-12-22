@@ -71,7 +71,7 @@ test('greutatea de deasupra: se adună din aproape în aproape, de sus în jos',
   assert.deepEqual(verifica([STALP, CONSOLA, jos, sus]), [bine(), cade(true), cade(), cade()]);
   // martorul: doar cea de jos (300 la 17): centrul comun la (3 000 + 5 100) / 900 = 9: stă
   assert.deepEqual(verifica([STALP, CONSOLA, jos]), [bine(), bine(), bine()]);
-  // în altă ordine a listei, la fel
+  // în altă ordine a listei, la fel (din 3.Cg-16 (ADR 0415): cele două cad odată cu consola)
   assert.deepEqual(verifica([sus, jos, CONSOLA, STALP]), [cade(), cade(), cade(true), bine()]);
 });
 
@@ -173,6 +173,7 @@ test('împărțirea sarcinii: normă minimă, echilibrul în centru, fără păr
 test('greutatea de deasupra: ținerea de minte nu schimbă nimic, iar construcțiile fără sarcini rămân cum erau', () => {
   const memoPe = new Map<string, boolean>(), memoSprijin = new Map<string, number[]>(), memoMasa = new Map<string, number[]>();
   const model = [STALP, CONSOLA, pusa([14, 0, 22], [20, 10, 32])];
+  // (din 3.Cg-16 (ADR 0415): cutia cade odată cu consola, la ambele treceri)
   for (let k = 0; k < 2; k++) assert.deepEqual(verifica(model, memoPe, memoSprijin, memoMasa), [bine(), cade(true), cade()], `trecerea ${k + 1}`);
   // o piesă care plutește nu apasă și nu e judecată
   assert.deepEqual(verifica([STALP, CONSOLA, pusa([14, 0, 40], [20, 10, 50])]).map(s => s.greutate), [false, false, false]);

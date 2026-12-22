@@ -4545,9 +4545,10 @@ var Lego = (function (glob: typeof globalThis) {
    * lui. Din 3.Cg-5 (ADR 0348), cu greutatea grupurilor care stau pe el (fara prindere, din aproape in aproape, de sus in jos):
    * cand ar sta singur, dar nu cu ele, are si `greutate`. O piesa fara plasa sau cu asezarea stricata nu e judecata. `memo` tine minte
    * ciocnirile judecate, iar `memoPe` contactele si `memoSprijin` sprijinul (invelitoarea contactului, fata de locul primei
-   * piese), dupa cheile celor doua piese si asezarea lor.
+   * piese), dupa cheile celor doua piese si asezarea lor. `runda` e doar a motorului (3.Cg-18): judecata din nou a scenei
+   * fara ce a cazut, fara rundele ei, cu ciocnirile aplecarilor tinute minte de judecata de sus.
    */
-  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>, jurnal?: (j: { g: number; sus: readonly { v: number }[]; lat: readonly { v: number; de: number }[] }) => void, podea?: number): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean; trasa: boolean; odataCu: number[] }[]; bucati: number } {
+  function verificaModel(piese: readonly DeVerificat[], memo?: Map<string, boolean>, memoPe?: Map<string, boolean>, memoSprijin?: Map<string, number[]>, memoMasa?: Map<string, number[]>, jurnal?: (j: { g: number; sus: readonly { v: number }[]; lat: readonly { v: number; de: number }[] }) => void, podea?: number, runda?: Map<string, boolean | number[]>): { piese: { prinsa: number[]; intra: number[]; pluteste: boolean; staPe: number[]; cade: boolean; rastoarna: boolean; greutate: boolean; sprijinita: boolean; vecinaCade: boolean; trasa: boolean; odataCu: number[] }[]; bucati: number } {
     const out = piese.map(() => ({ prinsa: [] as number[], intra: [] as number[], pluteste: false, staPe: [] as number[], cade: false, rastoarna: false, greutate: false, sprijinita: false, vecinaCade: false, trasa: false, odataCu: [] as number[] }));
     const cutii = piese.map(p => (p.tri.length && transfBuna(p.T) ? cutieDusa(p.T, cutiePlasa(p.tri)) : null));
     // grupurile de piese prinse intre ele
@@ -4570,6 +4571,9 @@ var Lego = (function (glob: typeof globalThis) {
     const jos = new Map<number, number>();
     cutii.forEach((c, i) => { if (c) jos.set(radacina(i), Math.min(jos.get(radacina(i)) ?? Infinity, c[0][2])); });
     const masa = podea ?? Math.max(0, Math.min(...jos.values()));
+    // din 3.Cg-18: o judecata a unei runde (`runda`) nu-si face rundele ei si tine minte ciocnirile aplecarilor in aceeasi
+    // lista ca judecata de sus, deci o aplecare care se repeta de la o runda la alta se socoteste o data
+    const aplecari = runda ?? new Map<string, boolean | number[]>();
     // grupurile care stau jos; o piesa a unui grup care nu sta jos poate sta pe alta, fara prindere (ADR 0346 §3)
     const stau = new Set([...jos].filter(([, z]) => z <= masa + PE_MASA).map(([g]) => g)), peMasa = new Set(stau);
     // contactul tine de asezarea uneia fata de cealalta si de verticala (in sistemul primei piese)
@@ -4716,16 +4720,37 @@ var Lego = (function (glob: typeof globalThis) {
         const t = roteste(mt, [T.t[0]!, T.t[1]!, T.t[2]!]);
         return { m: mt, t: [-t[0], -t[1], -t[2]] };
       };
+      // din 3.Cg-18: ciocnirea bucatii aplecate cu vecina, tinuta minte pe toata verificarea (`aplecari`, si la judecatile din
+      // nou ale rundelor) dupa cheile lor si asezarea uneia fata de cealalta, scrisa intreaga: aceeasi aplecare, la judecata
+      // din nou a scenei fara ce a cazut, da exact aceleasi numere, iar alta nu ia raspunsul ei. Cu puncte, mijloacele
+      // patratelor de lemn comun, in coordonatele vecinei (o lista goala: fara lemn comun). Fara chei, se socoteste de fiecare data
+      const cheieAplecata = (B: DeVerificat, A: DeVerificat, rel: Transf, cuPuncte: boolean) => B.cheie !== undefined && A.cheie !== undefined ? `${cuPuncte ? "p" : "c"}|${B.cheie}|${A.cheie}|${[...rel.m, ...rel.t].join(",")}` : null;
+      const seCiocnescAplecat = (B: DeVerificat, A: DeVerificat, rel: Transf): boolean => {
+        const k = cheieAplecata(B, A, rel, false), da = k ? aplecari.get(k) : undefined;
+        if (typeof da === "boolean") return da;
+        const r = seCiocnesc(B.tri, A.tri, rel);
+        if (k) aplecari.set(k, r);
+        return r;
+      };
+      const puncteAplecat = (B: DeVerificat, A: DeVerificat, rel: Transf): readonly number[] => {
+        const k = cheieAplecata(B, A, rel, true), tinute = k ? aplecari.get(k) : undefined;
+        if (Array.isArray(tinute)) return tinute;
+        const pt: number[] = [];
+        seCiocnesc(B.tri, A.tri, rel, pt);
+        if (k) aplecari.set(k, pt);
+        return pt;
+      };
       const atinge = (R: Transf, j: number, puncte?: number[]): boolean => {
         const B = piese[j]!, cb = cutii[j]!, Bi = inversa(B.T);
         let da = false;
         for (const i of membri) {
           const A = piese[i]!, Ti = compuneTransf(R, A.T), ca = cutieDusa(Ti, cutiePlasa(A.tri));
           if ([0, 1, 2].some(k => ca[0][k]! > cb[1][k]! || cb[0][k]! > ca[1][k]!)) continue;
-          const pt: number[] = [];
-          if (!seCiocnesc(B.tri, A.tri, compuneTransf(Bi, Ti), puncte ? pt : undefined)) continue;
+          const rel = compuneTransf(Bi, Ti);
+          if (!puncte) { if (seCiocnescAplecat(B, A, rel)) return true; continue; }
+          const pt = puncteAplecat(B, A, rel);
+          if (!pt.length) continue;
           da = true;
-          if (!puncte) return true;
           for (let k = 0; k < pt.length; k += 3) { const q = aplicaTransf(B.T, [pt[k]!, pt[k + 1]!, pt[k + 2]!]); puncte.push(q[0], q[1], q[2] - nivel); }
         }
         return da;
@@ -5117,20 +5142,23 @@ var Lego = (function (glob: typeof globalThis) {
     // o sarcina doar il poate face sa cada
     // O piesa ramasa fara sprijin spre masa pluteste la judecata din nou, dar tot ar da contacte si opriri celor de langa ea:
     // se scoate si ea, iar restul se judeca din nou, pana nu mai ramane niciuna asa
+    // Din 3.Cg-18 (recenzia lui 3.Cg-16 si 3.Cg-17): rundele le face doar judecata de sus, cate o judecata a scenei pe runda
+    // (`runda` la judecata din nou): cand plutesc piese, se scot doar ele si runda se reia; altfel se scot cele care cad.
+    // Inainte, judecata din nou isi facea singura rundele, iar una cu o piesa care plutea se arunca si se relua, cu toate
+    // rundele ei: pe un domino cu cate o sarcina pe fiecare nivel, ~2^k judecati pe k niveluri, pe firul principal
     const cazute = new Set(out.flatMap((o, i) => (cutii[i] && (o.cade || o.rastoarna) ? [i] : [])));
     const statea = (i: number) => !!cutii[i] && !out[i]!.cade && !out[i]!.rastoarna && !out[i]!.pluteste;
-    if (cazute.size && piese.some((_, i) => statea(i))) {
+    if (!runda && cazute.size && piese.some((_, i) => statea(i))) {
       type Verdict = ReturnType<typeof verificaModel>["piese"][number];
       const scos = new Set(cazute), vazut = new Map<number, Verdict>();
-      let ramase: number[], R: Verdict[];
       for (;;) {
-        ramase = piese.map((_, i) => i).filter(i => !scos.has(i));
-        R = verificaModel(ramase.map(i => piese[i]!), memo, memoPe, memoSprijin, memoMasa, undefined, masa).piese;
+        const ramase = piese.map((_, i) => i).filter(i => !scos.has(i));
+        const R = verificaModel(ramase.map(i => piese[i]!), memo, memoPe, memoSprijin, memoMasa, undefined, masa, aplecari).piese;
         const plutesc = ramase.filter((i, k) => statea(i) && R[k]!.pluteste);
-        plutesc.forEach(i => { vazut.set(i, R[ramase.indexOf(i)]!); scos.add(i); });
-        if (!plutesc.length) break;
+        const runda = plutesc.length ? plutesc : ramase.filter((i, k) => statea(i) && (R[k]!.cade || R[k]!.rastoarna));
+        if (!runda.length) break;
+        for (const i of runda) { vazut.set(i, R[ramase.indexOf(i)]!); scos.add(i); }
       }
-      ramase.forEach((i, k) => { if (statea(i) && (R[k]!.cade || R[k]!.rastoarna)) vazut.set(i, R[k]!); });
       const noi = new Set(vazut.keys());
       for (const [i, q] of vazut) {
         const o = out[i]!, g = radacina(i);
