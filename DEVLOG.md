@@ -23492,6 +23492,24 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-2: reparațiile recenziei turației scrise cu punct (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 11:06 UTC): „28.9↑f (`68214efc8`) nu intră în `main` încă. Recenziile
+(51039029648, Opus 5.5; 51039059561, Opus 5.6) au găsit două lucruri importante. Fă-le ca 28.9↑f-2, cu proba întâi […]”
+**Started:** 22.12, 11:07.
+
+- O viteză din document sau din bibliotecă cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250”
+  (`textViteza`, `faraAmbiguitate`): neatinsă, rămâne bună și dă același program. În fereastra exportului, în fișa operației,
+  în „Frezele mele”, în seturile pe material și în calculatorul avansului.
+- Motivul spune ambele citiri (`citiriMii`): „Scrie 98425 sau 98,4250, după cum ai vrut.”; la turație, doar cele întregi.
+- Bifa turației mici din „Frezele mele” se golește la altă freză și la „Freză nouă”.
+- CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separat, cu motivul în fereastra importului.
+- `sugestieRegim` a ieșit; proba judecă `textViteza`, pe care fișa o cheamă.
+- Probele întâi (pe codul lui 28.9↑f cad cinci din cele șase probe din browser); otrăvurile 16 / 16, iar cele 5 mutate din
+  `28.9f.py`, prinse din nou.
+
+**Completed:** 22.12, 11:40; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f: turația scrisă cu punct nu mai ajunge `M3 S18` (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 08:50 UTC): „owner-ul a zis „Pornește 1, 2 și 3” (22.12, la prânz) la feliile

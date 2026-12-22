@@ -965,6 +965,10 @@
       "ro": "Relieful 4: două fețe, bas-relieful, conturul",
       "en": "Relief 4: two sides, bas-relief, the contour"
     },
+    "19e5d0becd0f5e8c": {
+      "ro": "Reparațiile recenziei turației scrise cu punct",
+      "en": "Fixes from the review of the spindle speed written with a dot"
+    },
     "19f556445bf38239": {
       "ro": "Butonul Admin în meniul global, doar pentru personal",
       "en": "The Admin button in the global menu, staff only"
@@ -1276,6 +1280,10 @@
     "226978451494448c": {
       "ro": "„Leagă” în unealta Noduri",
       "en": "“Join” in the Nodes tool"
+    },
+    "2273ec1be626778c": {
+      "ro": "**Reparațiile recenziei turației scrise cu punct** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-2”; recenziile 51039029648 și 51039059561, aduse de sesiunea principală). O viteză din document sau din bibliotecă cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250”, deci, neatinsă, rămâne bună și dă același program (în fereastra exportului, în fișa operației, în „Frezele mele”, în seturile pe material, în calculatorul avansului); motivul spune ambele citiri („Scrie 98425 sau 98,4250, după cum ai vrut.”; la turație, doar cele întregi); bifa turației mici din „Frezele mele” se golește la altă freză; CSV-ul frezelor sare rândul cu o viteză care arată a mii, numărat separat, cu motivul. `sugestieRegim` a ieșit. Probele întâi; otrăvurile `28.9f-2.py` 16 / 16, iar cele 5 mutate din `28.9f.py`, prinse din nou. Fără schemă; pornirea neschimbată (117,1 kB), totalul 1 241,7 / 1 400. Completed",
+      "en": "**Fixes from the review of the spindle speed written with a dot** (moves the machine; ADR 0291, “Implementation 28.9↑f-2”; reviews 51039029648 and 51039059561, brought by the main session). A speed from the document or the library with exactly three decimals (98.425 mm/min, a feed from inches) is shown “98.4250”, so, untouched, it stays valid and gives the same program (in the export window, the operation sheet, “My bits”, the per-material sets and the feed calculator); the message gives both readings (“Write 98425 or 98.4250, whichever you meant.”; for the spindle speed, only whole ones); the low-speed tick in “My bits” is cleared for another bit; the bits CSV skips a row with a speed that looks like thousands, counted separately, with the reason. `sugestieRegim` is gone. Tests first; poisons `28.9f-2.py` 16 / 16, and the 5 moved in `28.9f.py` caught again. No schema; startup unchanged (117.1 kB), total 1,241.7 / 1,400. Completed"
     },
     "2293e8db16be36bd": {
       "ro": "**Gata pe 08.11.** Grosimea verticală sub pereții treptelor (ADR 0191, „Felia 3.6n”): opțiunea OrcaSlicer `ensure_vertical_shell_thickness` în „Avansat” (toată, implicit ca în profilele K1C; moderată; doar ce e critic; fără), cu plinul sub pereții de deasupra unei trepte",
