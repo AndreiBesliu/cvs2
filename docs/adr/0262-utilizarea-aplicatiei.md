@@ -350,6 +350,27 @@ Refuzul unei expresii care nu se citește spune ce se poate face și dă rândul
 (`["fișier","atribut","expresie","cod"]`, cu motivul de schimbat dacă nu e `cod`). Proba duplicatelor din
 `utilizare.catalog.test.ts` compară cheile cu spațiile strânse, ca scriptul (recenzia lui 10.9↑d).
 
-Limita știută: citirea e după text, nu după tipuri; o umbră a numelui între declarație și atribut, fără `.map((v` sau
-`const v`, nu se vede, iar valorile ar fi ale declarației de mai sus (nume în plus în catalog, nu un clic fără nume).
+Limita știută: citirea e după text, nu după tipuri. ~~O umbră a numelui […] (nume în plus în catalog, nu un clic fără
+nume).~~ Îndreptat în 10.9↑e-2: o citire greșită nu dă doar nume în plus, ci un clic fără nume, fără refuz.
 
+## Felia 10.9↑e-2 (22.12.2026): o legare a numelui fără listă lasă valorile necunoscute
+
+Recenzia lui 10.9↑e (un lucru important, latent: niciun caz greșit în sursa de azi) a arătat că limita era spusă greșit.
+Dacă o legare mai apropiată a numelui nu se vede, câștigă o listă scrisă mai sus, chiar dintr-un alt domeniu: expresia
+primește valorile ei, nu mai cere excepție, în catalog intră nume care nu sunt ale clicului, iar clicul real pleacă fără
+nume. Scena recenzentului: `{(['a','b'] as const).map((k) => …)}`, apoi `const camp = (k: string) => <input
+data-camp={k} />` chemat cu `camp('x')`: se citeau `a` și `b`, clicul era `camp.x`.
+
+Acum orice legare a lui `v` care nu e o listă de văzut, dacă e cea mai apropiată, lasă valorile necunoscute (deci excepția
+e cerută): parametrii unei funcții săgeată, ai unei metode (`m(v) {`) sau `function` (și destructurările din ei: `({ v
+})`, `(x, [v])`), parametrul
+unic fără paranteze (`v =>`), orice parcurgere (`.forEach((v`, `.filter((v, i)`), `const` / `let` / `var v` și
+destructurarea lor (`const { v } = …`). Parametrii lui `.map(` de după o listă văzută sunt chiar legarea ei și nu o ascund.
+Tipul din șiruri al unui parametru se citește doar încheiat (după ultimul șir vine `,`, `)` sau `=`): la `v: 'a' | 'b' |
+string` valorile sunt necunoscute.
+
+Regula metodei prinde și `if (v) {` sau `while (v) {`: acolo ar fi o citire mai puțin (excepția cerută), niciodată una
+greșită. Sursa de azi nu se schimbă: catalogul rămâne cu aceleași 951 de nume, iar excepțiile, aceleași 117. Limita
+rămasă: o legare pe care niciuna dintre aceste forme n-o prinde (de exemplu parametrii unei funcții cu
+paranteze în tipuri, `(f: (x: T) => U, v)`) tot nu se vede; o regulă nouă de citire vine cu cazul ei în
+`utilizare.catalog.test.ts`.

@@ -133,6 +133,27 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   // Cea mai apropiată declarație câștigă (o variabilă cu același nume, mai sus, nu încurcă).
   const umbra = "{(['vechi'] as const).map((r) => r)}\n{(['nou'] as const).map((r) => <input data-camp={r} />)}";
   assert.deepEqual(valoriExpresie(umbra, umbra.indexOf('data-camp'), 'r'), ['nou']);
+  // Orice altă legare a numelui, fără o listă de văzut, lasă valorile necunoscute (recenzia lui 10.9↑e): altfel lista de
+  // mai sus, dintr-un domeniu închis, ar da nume greșite, iar clicul real ar pleca fără nume.
+  const scena = (decl: string): string[] | null => {
+    const t = `{(['a', 'b'] as const).map((k) => <option key={k} />)}\n${decl} <input data-camp={k} />;`;
+    return valoriExpresie(t, t.indexOf('data-camp'), 'k');
+  };
+  assert.equal(scena('const camp = (k: string) =>'), null);
+  assert.equal(scena('function camp(k) { return'), null);
+  assert.equal(scena('const camp = ({ k }) =>'), null);
+  assert.equal(scena('const camp = (x, [k]) =>'), null);
+  assert.equal(scena('const camp = k =>'), null);
+  assert.equal(scena('class C { camp(k) { return'), null);
+  assert.equal(scena('const o = { camp(k: string): JSX.Element { return'), null);
+  assert.equal(scena('{lista.forEach((k) =>'), null);
+  assert.equal(scena('{lista.filter((k, i) =>'), null);
+  assert.equal(scena('const { k } = props; return'), null);
+  assert.equal(scena('const camp = (k: \'a\' | \'b\' | string) =>'), null);
+  assert.deepEqual(scena('const camp = (k: \'x\' | \'y\') =>'), ['x', 'y']);
+  assert.deepEqual(scena('const camp = (n: number, k: \'x\' | \'y\' = \'x\') =>'), ['x', 'y']);
+  assert.deepEqual(scena("{(['c'] as const).map((k, i) =>"), ['c']);
+  assert.deepEqual(scena('const camp = (x: string) =>'), ['a', 'b']); // altă legare, alt nume: lista rămâne
   // Ce se citește nu cere excepție; o excepție rămasă pentru ea oprește scriptul.
   const j = judecaExpresii(g, [['f.tsx', 'data-camp', '`c-${k}`', 'cod'], ['f.tsx', 'data-testid', 'f', 'cod']]);
   assert.deepEqual(j.neiertate.map((x) => x.expresie), ['`${pre}-z`', 'v']);

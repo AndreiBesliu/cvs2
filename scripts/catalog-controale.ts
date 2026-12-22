@@ -133,7 +133,9 @@ function lista(text: string): string[] | null {
 /**
  * Pură: valorile unei variabile `v` folosite la `poz`, după cea mai apropiată declarație de dinainte, în același fișier:
  * o listă scrisă parcursă cu `.map((v`, o constantă din fișier cu o listă scrisă parcursă la fel, sau un parametru
- * `v: 'a' | 'b'`. Null dacă nu se vede niciuna (aproximativ: o umbră a numelui nu se vede).
+ * `v: 'a' | 'b'` (tipul doar din șiruri, încheiat cu `,`, `)` sau `=`). Orice altă legare a numelui (un parametru,
+ * o destructurare, altă parcurgere, `const`), dacă e cea mai apropiată, lasă valorile necunoscute: atunci expresia
+ * își cere excepția, în loc să ia o listă de mai sus, dintr-un alt domeniu.
  */
 function valoriVariabila(text: string, poz: number, v: string): string[] | null {
   const inainte = text.slice(Math.max(0, poz - 4000), poz);
@@ -146,13 +148,25 @@ function valoriVariabila(text: string, poz: number, v: string): string[] | null 
     const d = new RegExp(`\\bconst\\s+${escapa(m[1]!)}\\b[^=]*=\\s*(\\[[^\\[\\]]*\\])`).exec(text);
     candidati.push({ poz: m.index + m[0].indexOf('.map('), valori: d ? lista(d[1]!) : null });
   }
-  for (const m of inainte.matchAll(new RegExp(`[(,]\\s*${n}\\s*:\\s*((?:'[^']*'|"[^"]*")(?:\\s*\\|\\s*(?:'[^']*'|"[^"]*"))+)`, 'g'))) {
+  for (const m of inainte.matchAll(new RegExp(`[(,]\\s*${n}\\s*:\\s*((?:'[^']*'|"[^"]*")(?:\\s*\\|\\s*(?:'[^']*'|"[^"]*"))+)\\s*[,)=]`, 'g'))) {
     candidati.push({ poz: m.index, valori: lista(m[1]!.replace(/\|/g, ',')) });
   }
-  // Orice altă parcurgere sau declarație a numelui, fără listă de văzut: dacă e cea mai apropiată, valorile nu se știu.
-  for (const m of inainte.matchAll(new RegExp(`\\.map\\(\\(${n}\\s*[,):]|\\b(?:const|let|var)\\s+${n}\\b`, 'g'))) {
-    candidati.push({ poz: m.index, valori: null });
+  // Orice altă legare a numelui, fără listă de văzut: dacă e cea mai apropiată, valorile nu se știu. Lista parcursă
+  // chiar acolo (`[…].map((v`) are poziția la `.map(`, deci câștigă peste legarea ei din parametri.
+  const legari: number[] = [];
+  const cuNumele = (t: string): boolean => new RegExp(`(?<![\\w$.])${n}(?![\\w$])`).test(t);
+  // Parametrii unei funcții săgeată, ai unei metode (`m(v) {`) sau `function` (și destructurările din ei), parametrul
+  // unic fără paranteze. Prinde și `if (v) {`: o citire mai puțin, niciodată una greșită.
+  for (const m of inainte.matchAll(/\(([^()]*)\)\s*(?::[^=;{}()]*)?(?:=>|\{)|\bfunction\b[^(]*\(([^()]*)\)/g)) {
+    // Parametrii lui `.map(` după o listă văzută sunt chiar legarea ei: nu o ascund.
+    const dupaLista = candidati.some((c) => c.valori && c.poz + '.map('.length === m.index);
+    if (!dupaLista && cuNumele(m[1] ?? m[2] ?? '')) legari.push(m.index);
   }
+  for (const m of inainte.matchAll(new RegExp(`(?<![\\w$.])${n}\\s*=>|\\b(?:const|let|var)\\s+(?:${n}\\b|[{[][^=;]*[}\\]]\\s*=)`, 'g'))) {
+    if (!m[0].startsWith('const') && !m[0].startsWith('let') && !m[0].startsWith('var')) legari.push(m.index);
+    else if (cuNumele(m[0].replace(/^(const|let|var)/, ''))) legari.push(m.index);
+  }
+  for (const p of legari) candidati.push({ poz: p, valori: null });
   const cel = (c: { poz: number; valori: string[] | null }): number => c.poz + (c.valori ? 0.5 : 0);
   return candidati.sort((a, b) => cel(b) - cel(a))[0]?.valori ?? null;
 }

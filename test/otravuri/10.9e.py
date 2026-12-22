@@ -16,7 +16,7 @@ o('V04', C, "    } else if (adanc === 0 && c === semn) return j;", "    } else i
 o('V05', C, "  while (q >= 0 && (e[q + 1] === '?' || e[q + 1] === '.' || e[q - 1] === '?')) q", "  while (q >= 0 && false) q", 'ca', '?? și ?. luate drept condiție')
 o('V06', C, "  return valori.length > 0 && valori.every((v) => v !== null) ? (valori as string[]) : null;", "  return valori.filter((v) => v !== null) as string[];", 'ca', 'o listă cu un element care nu e șir')
 o('V07', C, "    candidati.push({ poz: m.index + m[0].indexOf('.map('), valori: lista(m[1]!) });", "    candidati.push({ poz: m.index, valori: lista(m[1]!) });", 'ca', 'lista scrisă pierde la parcurgerea de la același loc')
-o('V08', C, "    candidati.push({ poz: m.index, valori: null });", "    void m;", 'ca', 'o parcurgere fără listă nu mai ascunde una de mai sus')
+o('V08', C, "  for (const p of legari) candidati.push({ poz: p, valori: null });", "  void legari;", 'ca', 'o parcurgere fără listă nu mai ascunde una de mai sus')
 o('V09', C, "  return candidati.sort((a, b) => cel(b) - cel(a))[0]?.valori ?? null;", "  return candidati.sort((a, b) => cel(a) - cel(b))[0]?.valori ?? null;", 'ca', 'cea mai depărtată declarație câștigă')
 o('V10', C, "    rezultat = rezultat.flatMap((r) => parte.map((x) => r + x));", "    rezultat = rezultat.map((r) => r + parte[0]);", 'ca', 'doar prima valoare a unei părți din șablon')
 o('V11', C, "  if (/^[A-Za-z_$][\\w$]*$/.test(e)) return valoriVariabila(text, poz, e);", "", 'ca', 'variabilele nu se mai citesc')
