@@ -13,11 +13,11 @@ def o(id, fis, vechi, nou, set, ce):
 
 GR = 'src/ui/exportGrupuri.ts'
 DLG = 'src/ui/DialogExport.tsx'
+FO = 'src/ui/FisaOperatie.tsx'
 
 # ---- Grupurile (pe hârtie) ----
-o('G01', GR, "  if (f.tip === 'profil') return f.deschis ? comune : [...comune, 'rampa', 'intrari', 'colturi', 'urechi'];",
-  "  if (f.tip === 'profil') return [...comune, 'rampa', 'intrari', 'colturi', 'urechi'];", 'grupuri',
-  'pe o cale deschisă apar rampa, intrările, colțurile și urechile')
+# G01 reorientată la 28.9↑f-8 (22.12): profilul are acum capetele canelurii și încrucișările (16.B↑b, 16.B↑c)
+o('G01', GR, "    return f.deschis ? [...comune, ...(f.capete === true ? ['capete' as const] : []), ...inc] : [...comune, ...inc, 'rampa', 'intrari', 'colturi', 'urechi'];", "    return [...comune, ...inc, 'rampa', 'intrari', 'colturi', 'urechi'];", 'grupuri', 'pe o cale deschisă apar rampa, intrările, colțurile și urechile')
 o('G02', GR, "  if (f.tip === 'gaurire') return [...comune, 'gaurire'];", "  if (f.tip === 'gaurire') return comune;", 'grupuri',
   'găurirea fără grupul ei')
 o('G03', GR, "...(f.inele ? ['coborare' as const] : [])", "'coborare' as const", 'grupuri',
@@ -40,10 +40,10 @@ o('E02', DLG, '    if (gasit !== null && gasit !== curent) setCurent(gasit);', '
 # Din 28.8↑b, explicația ține și câmpul activ (pentru cota din desen): rândul de mai jos e al ei.
 o('E03', DLG, "    if (activ?.loc !== loc || activ.text !== text || activ.camp !== numeCamp) setActiv({ loc, text, camp: numeCamp });",
   "    if (false) setActiv({ loc, text, camp: numeCamp });", 'e2e', 'explicația câmpului activ nu apare')
-o('E04', DLG, "    for (const [k, g] of verdicteGresite(randBun(p))) pune(motivVerdict(k, p), k === 'rest' && p.tip === 'vcarve' ? 'fund' : g);",
-  "    for (const [k, g] of verdicteGresite(randBun(p))) void [k, g];", 'e2e', 'greșelile nu se spun în grupul câmpului')
-o('E05', DLG, "  const primaGresita: string | null = !supracursaBuna ? 'foaia' : ordine.find((k) => greseliRand(k).length > 0) ?? null;",
-  "  const primaGresita: string | null = null;", 'e2e', 'fără „du-mă acolo”')
+# E04 reorientată la 28.9↑f-8 (22.12): un verdict poate avea mai multe motive (o listă), puse pe rând
+o('E04', DLG, "      for (const x of typeof m === 'string' ? [m] : m) pune(x, k === 'rest' && p.tip === 'vcarve' ? 'fund' : g);", '      void [m, g];', 'e2e', 'greșelile nu se spun în grupul câmpului')
+# E05 reorientată la 28.9↑f-8 (22.12): prima greșeală are acum și numele fișierului și Z-ul sigur (28.8↑n, 28.8↑p)
+o('E05', DLG, "  const primaGresita: string | null = !supracursaBuna ? 'foaia' : !numeBun || !aerBun ? 'masina' : ordine.find((k) => greseliRand(k).length > 0) ?? null;", '  const primaGresita: string | null = null;', 'e2e', 'fără „du-mă acolo”')
 o('E06', DLG, "data-gresit={gresit ? '' : undefined}", 'data-gresit={undefined}', 'e2e', 'fără punctul roșu în listă')
 # Din 28.8↑b, trecerile se socotesc o dată, pentru fereastră și pentru desen (`exportDeseneCalcul.ts`).
 o('E07', 'src/cam/treceri.ts', '  const n = Math.max(1, Math.ceil(adancime / pas - 1e-9));', '  const n = Math.max(1, Math.floor(adancime / pas));', 'e2e',
@@ -51,12 +51,10 @@ o('E07', 'src/cam/treceri.ts', '  const n = Math.max(1, Math.ceil(adancime / pas
 o('E08', DLG, "    if (cuRezultat && !cuRezultatInainte.current) du('rezultatul');\n    cuRezultatInainte.current = cuRezultat;\n  }, [cuRezultat]);",
   "    if (stare?.ok) du('rezultatul');\n    cuRezultatInainte.current = cuRezultat;\n  }, [stare]);", 'e2e',
   'Rezultatul adus la fiecare schimbare a stării (și când sosește simularea)')
-o('E09', DLG, "                    {/* Despărțirea foii (ADR 0037 §8): doar pe un rând cu căi deschise; o marchează omul, aplicația n-o ghicește. */}\n                    {deschis && (",
-  "                    {/* Despărțirea foii (ADR 0037 §8): doar pe un rând cu căi deschise; o marchează omul, aplicația n-o ghicește. */}\n                    {true && (",
-  'e2e', 'despărțirea apare și pe contururi închise')
-o('E10', DLG, "          {stare && !stare.ok && !cere && <p role=\"status\" className=\"avertisment\" data-testid=\"export-stare\">",
-  "          {false && stare && !stare.ok && !cere && <p role=\"status\" className=\"avertisment\" data-testid=\"export-stare\">", 'e2e',
-  'refuzul exportului nu se mai spune')
+# E09 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), cu 12 spații mai puțin
+o('E09', FO, '        {/* Despărțirea foii (ADR 0037 §8): doar pe un rând cu căi deschise; o marchează omul, aplicația n-o ghicește. */}\n        {deschis && (', '        {/* Despărțirea foii (ADR 0037 §8): doar pe un rând cu căi deschise; o marchează omul, aplicația n-o ghicește. */}\n        {true && (', 'e2e', 'despărțirea apare și pe contururi închise')
+# E10 reorientată la 28.9↑f-8 (22.12): refuzul are acum „Du-mă la …” (28.8↑j) și lasă locul coliziunilor (21.A↑c-1)
+o('E10', DLG, '          {stare && !stare.ok && !cere && !coliziuni && ((m) => (', '          {false && stare && !stare.ok && !cere && !coliziuni && ((m) => (', 'e2e', 'refuzul exportului nu se mai spune')
 
 SETURI = {
     'grupuri': ['test/unit/export.grupuri.test.ts'],

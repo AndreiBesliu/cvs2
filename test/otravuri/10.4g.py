@@ -58,8 +58,8 @@ o('C04', C, "const versiuneBuna = (x: unknown): x is number => typeof x === 'num
   "const versiuneBuna = (x: unknown): x is number => typeof x === 'number';", 'server', 'o versiune negativă sau fracționară primită')
 o('C05', F, "    if (vazuta !== acolo.versiune) return { ok: true, stare: 'conflict', ...acolo };", "", 'server', 'scrie peste o versiune nevăzută')
 o('C06', F, "    if (!(await poateScrie(tx, db, uid, acum.getTime()))) {", "    if (false) {", 'server', 'scrie fără `cloud`')
-o('C07', F, "    return { ok: true, ...inCont((await tx.get(ref(db, uid, cheie))).data()), poateScrie: scrie };",
-  "    return { ok: true, ...inCont((await tx.get(ref(db, uid, cheie))).data()), poateScrie: true };", 'server', 'citirea spune mereu că poate scrie')
+# C07 reorientată la 28.9↑f-8 (22.12): citirea întoarce și setările aplicației (`aplicatie`, 10.4↑l)
+o('C07', F, 'poateScrie: scrie, aplicatie };', 'poateScrie: true, aplicatie };', 'server', 'citirea spune mereu că poate scrie')
 o('C08', F, "  return versiune > 0 && typeof json === 'string' ? { versiune, json } : { versiune: 0, json: null };",
   "  return { versiune, json: typeof json === 'string' ? json : null };", 'server', 'un document stricat citit cu versiunea lui')
 o('C09', F, "    tx.set(r, { versiune, json, schimbatLa: Timestamp.fromDate(acum) });", "    tx.set(r, { versiune, json });", 'server',

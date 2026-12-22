@@ -32,8 +32,8 @@ o('U04', HA, "  const t = adancime !== null && i.pas !== null ? adancimiTreceri(
 o('U05', HA, "r !== null && Number.isInteger(r) && r >= 1 &&", "r !== null && r >= 0 &&", 'hartie', 'ciocănirea și cu o ieșire greșită (0, 1,5)')
 o('U06', HA, "cercuri.some((c) => c.fel === 'ciocanire') ? pasiCiocanire(treceri, r) : null;", "true ? pasiCiocanire(treceri, r) : null;", 'hartie',
   'pașii ciocănirii și pe un cerc găurit în elice')
-o('U07', HA, "fel: D === null ? 'gresit' as const : felGaurire(d, D)", "fel: D === null ? 'gresit' as const : felGaurire(d, 2 * D)", 'hartie',
-  'felul socotit cu altă freză decât cea scrisă')
+# U07 reorientată la 28.9↑f-8 (22.12): felul găuririi primește și burghiul (17.C↑a)
+o('U07', HA, "fel: D === null ? 'gresit' as const : felGaurire(d, D, i.forma?.tip === 'v')", "fel: D === null ? 'gresit' as const : felGaurire(d, 2 * D, i.forma?.tip === 'v')", 'hartie', 'felul socotit cu altă freză decât cea scrisă')
 o('U08', GF, "  if (Dc > 2 * D) return 'mare';", "  if (Dc > 2 * D + 1) return 'mare';", 'hartie', 'cercul cu puțin peste două diametre trece')
 o('U09', GF, "  return Dc - D <= TOLERANTA_GAURA ? 'ciocanire' : 'elice';", "  return Dc - D <= 2 * TOLERANTA_GAURA ? 'ciocanire' : 'elice';", 'hartie',
   'toleranța găurii cât freza, dublă')
@@ -41,13 +41,13 @@ o('U10', GF, "      if (k % retragere === 0) {", "      if (k % retragere === 1)
 o('U11', GF, "        m.push({ z: -fund + RETRAGERE_PARTIALA, taie: false });", "        m.push({ z: -fund - RETRAGERE_PARTIALA, taie: false });", 'hartie',
   'ridicarea dintre pași coboară')
 # U12 mutată pe codul din 18.1↑d (26.11): `catFoaia` lasă și degroșarea reliefului cum e scrisă (`o.tip !== 'degrosare'`); aceeași greșeală.
-o('U12', PF, "  o.tip !== 'vcarve' && o.tip !== 'finisare' && o.tip !== 'degrosare' && o.incrustatie === 'fara' && Math.abs",
-  "  o.tip !== 'vcarve' && o.tip !== 'degrosare' && o.incrustatie === 'fara' && Math.abs", 'hartie', 'finisarea cât foaia (18.1↑c) primește supracursa, în lucrare și pe hârtie')
+# U12 reorientată la 28.9↑f-8 (22.12): `catFoaia` lasă și teșirea și textura cum sunt scrise (16.B↑d, 17.A↑a); aceeași greșeală
+o('U12', PF, "  o.tip !== 'vcarve' && o.tip !== 'tesire' && o.tip !== 'textura' && o.tip !== 'finisare' && o.tip !== 'degrosare' && o.incrustatie === 'fara' && Math.abs", "  o.tip !== 'vcarve' && o.tip !== 'tesire' && o.tip !== 'textura' && o.tip !== 'degrosare' && o.incrustatie === 'fara' && Math.abs", 'hartie', 'finisarea cât foaia (18.1↑c) primește supracursa, în lucrare și pe hârtie')
 
 # Fereastra (e2e).
 o('E01', DE, "prinFoaie: cuSupracursa && prinFoaie,", "prinFoaie: false,", 'e2e', 'rândul nu vede bifa „și tăieturile cât foaia”')
-o('E02', DE, "grosime: grosimeFoaie, supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0,", "grosime: grosimeFoaie, supracursa: 0,",
-  'e2e', 'rândul nu vede supracursa')
+# E02 reorientată la 28.9↑f-8 (22.12): grosimea e a foii rândului (28.8↑q)
+o('E02', DE, 'grosime: grosimeRand.get(cheie) ?? grosimeFoaie, supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0,', 'grosime: grosimeRand.get(cheie) ?? grosimeFoaie, supracursa: 0,', 'e2e', 'rândul nu vede supracursa')
 o('E03', FO, "<DesenAdancime c={c} adancime={h.adancime} treceri={h.treceri}", "<DesenAdancime c={c} adancime={adancimeRand} treceri={h.treceri}",
   'e2e', 'cota adâncimii spune adâncimea scrisă')
 o('E04', FO, "<span className=\"nota-camp\" data-treceri>{h.adancime === adancimeRand", "<span className=\"nota-camp\" data-treceri>{true",
@@ -56,7 +56,8 @@ o('E05', DS, "  const ciocanire = g?.ciocanire ?? null, elice = feluri.has('elic
   'e2e', 'elicea nu se desenează')
 o('E06', FO, "  const cuCiocanire = !h.gaurire || !h.gaurire.cercuri.every((c) => c.fel === 'elice') ||",
   "  const cuCiocanire = !h.gaurire || true ||", 'e2e', 'câmpul ieșirii și pe elice')
-o('E07', DE, "    && supracursaBuna && numeBun && gauriBune;", "    && supracursaBuna && numeBun;", 'e2e', 'Exportă pornit cu un cerc care nu se găurește')
+# E07 reorientată la 28.9↑f-8 (22.12): Exportă cere și Z-ul sigur și relieful (28.8↑p, 18.1↑d-4)
+o('E07', DE, 'aerBun && gauriBune && reliefBun;', 'aerBun && reliefBun;', 'e2e', 'Exportă pornit cu un cerc care nu se găurește')
 o('E08', DE, "    for (const m of motiveGaura(cheie, p)) pune(m, 'freza');", "    for (const m of motiveGaura(cheie, p)) pune(m, 'gaurire');", 'e2e',
   'greșeala cercului nu stă lângă freză')
 o('E09', DE, "minim: fmtFreza.format(mare / 2)", "minim: fmtFreza.format(mare)", 'e2e', 'freza cea mai mică spusă greșit')
@@ -69,8 +70,8 @@ o('E12', DE, "      if (a - d < v.top + m) d = a - (v.top + m);", "      if (a -
 o('E13', DE, "    const [a, b] = intinderi.find(([x, y]) => Number.isFinite(x) && Number.isFinite(y) && y - x <= loc) ?? intinderi[2] ?? [NaN, NaN];",
   "    const [a, b] = intinderi[0] ?? [NaN, NaN];", 'e2e', 'mereu tot grupul, și când nu încape')
 o('E14', DE, "    camp?.focus({ preventScroll: true });\n  };", "  };", 'e2e', 'focusul nu trece pe câmpul greșit')
-o('E15', FO, "aria-invalid={!b.scula || conflict !== undefined || gauraRea}", "aria-invalid={!b.scula || conflict !== undefined}", 'e2e',
-  'diametrul frezei nu e marcat greșit când un cerc nu se găurește')
+# E15 reorientată la 28.9↑f-8 (22.12): diametrul e marcat greșit pe câmp și la ciocnire (28.8↑j)
+o('E15', FO, 'ciocnit(p.numarScula) || gauraRea}', 'ciocnit(p.numarScula)}', 'e2e', 'diametrul frezei nu e marcat greșit când un cerc nu se găurește')
 o('E16', DE, "    const g = [...f.querySelectorAll<HTMLElement>('[data-grup]')].find((x) => x.querySelector(`[data-greseala], ${RAU}`) !== null);",
   "    const g = [...f.querySelectorAll<HTMLElement>('[data-grup]')].find((x) => x.querySelector('[data-greseala]') === null);", 'e2e',
   'alt grup decât cel al primei greșeli')

@@ -14,6 +14,7 @@ def o(id, fis, vechi, nou, set, ce):
 CAL = 'src/ui/exportDeseneCalcul.ts'
 DES = 'src/ui/exportDesene.tsx'
 DLG = 'src/ui/DialogExport.tsx'
+FO = 'src/ui/FisaOperatie.tsx'
 
 o('V01', CAL, 'return { t, perete: adancime * t, prag: 2 * adancime * t };', 'return { t, perete: adancime / t, prag: 2 * adancime * t };', 'desene',
   'peretele împărțit la tangentă, nu înmulțit')
@@ -25,19 +26,18 @@ o('V05', CAL, 'contact: S * v.t,', 'contact: adancime * v.t,', 'desene', 'contac
 o('V06', CAL, 'grosimeMinima: S + H + SUB_FATA_DOPULUI,', 'grosimeMinima: S + H,', 'desene', 'placa fără lemnul de sub fața dopului')
 o('V07', CAL, '|| joc >= adancime ||', '|| joc > adancime ||', 'desene', 'jocul cât adâncimea, desenat')
 
-o('W01', DLG, "                  case 'fund': return (c) => <DesenFund", "                  case 'fund-x': return (c) => <DesenFund", 'e2e',
-  'grupul fundului fără desen')
+# W01 reorientată la 28.9↑f-8 (22.12): grupul fundului desenează și peretele teșirii (16.B↑d), în `FisaOperatie.tsx`
+o('W01', FO, "      case 'fund': return tes ?", "      case 'fund-x': return tes ?", 'e2e', 'grupul fundului fără desen')
 o('W02', DES, "  const fel = fundPlat ? 'plat' : incrustatie ? 'v' : 'lemn';", "  const fel = fundPlat ? 'plat' : 'lemn';", 'e2e',
   'incrustația fără freză dreaptă desenată cu lemn între pereți')
-o('W03', DLG, 'unghi={citesteNumar(p.unghiV)} fundPlat={p.fundPlat}', 'unghi={citesteNumar(p.unghiV)} fundPlat={false}', 'e2e',
-  'bifa fundului plat ignorată de desen')
+# W03 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('W03', FO, 'unghi={citesteNumar(p.unghiV)} fundPlat={p.fundPlat}', 'unghi={citesteNumar(p.unghiV)} fundPlat={false}', 'e2e', 'bifa fundului plat ignorată de desen')
 o('W04', DES, "t('export.desen.incrustatie.intra', { s: c.f(v.S), c: c.f(v.contact) })", "t('export.desen.incrustatie.intra', { s: c.f(v.fata), c: c.f(v.contact) })",
   'e2e', 'cât intră dopul scris cu fața coborâtă')
-o('W05', DLG, 'fierastrau={citesteNumar(p.acelasiSpatiu ? p.jocInc : p.fierastrauInc)}', 'fierastrau={citesteNumar(p.fierastrauInc)}', 'e2e',
-  '„Același spațiu” ignorat de desen')
-o('W06', DLG, "oprit={doarCitire} titlu={t('export.banda.jur.titlu')} onAlege={(v) => { schimba(o.cheie, { jurDop: v }); }}",
-  "oprit={doarCitire} titlu={t('export.banda.jur.titlu')} onAlege={() => { schimba(o.cheie, { jurDop: 'fata' }); }}", 'e2e',
-  'cartonașul benzii nu alege nimic')
+# W05 reorientată la 28.9↑f-8 (22.12): în `FisaOperatie.tsx`, cu desenul benzii care are același text: ancora ține și vecinii incrustației
+o('W05', FO, 'joc={citesteNumar(p.jocInc)} fierastrau={citesteNumar(p.acelasiSpatiu ? p.jocInc : p.fierastrauInc)} margine=', 'joc={citesteNumar(p.jocInc)} fierastrau={citesteNumar(p.fierastrauInc)} margine=', 'e2e', '„Același spațiu” ignorat de desen')
+# W06 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('W06', FO, "oprit={doarCitire} titlu={t('export.banda.jur.titlu')} onAlege={(v) => { schimba(o.cheie, { jurDop: v }); }}", "oprit={doarCitire} titlu={t('export.banda.jur.titlu')} onAlege={() => { schimba(o.cheie, { jurDop: 'fata' }); }}", 'e2e', 'cartonașul benzii nu alege nimic')
 o('W07', DLG, 'fz: (x) => fmtFreza.format(x),', 'fz: (x) => fmtTrecere.format(x),', 'e2e', 'freza la sutime în desene (3,18)')
 o('W08', DES, '<path className="ua" data-contact d=', '<path className="ua" d=', 'e2e', 'contactul pereților nemarcat')
 

@@ -34,8 +34,8 @@ o('R08', IN, '    linii.push(l);\n', '    if (l !== \'\') linii.push(l);\n', 'in
 # Calculul exportului.
 o('R09', AC, '    ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente:',
   '    ...numit, inceput: inceputuri([...numit.fisiere], p), avertismente:', 'inceput', 'dopurile fără început')
-o('R10', AC, '      if (activa) aleActivei.push({ nume: intrare.nume, text: x.text });',
-  '      aleActivei.push({ nume: intrare.nume, text: x.text });', 'inceput', 'cu „Toate foile”, începutul tuturor foilor')
+# R10 reorientată la 28.9↑f-8 (22.12): începutul se socotește din octeți (`inceputuri`)
+o('R10', AC, '      if (activa) aleActivei.push({ nume: intrare.nume, octeti: x.octeti, linii: x.linii });', '      aleActivei.push({ nume: intrare.nume, octeti: x.octeti, linii: x.linii });', 'inceput', 'cu „Toate foile”, începutul tuturor foilor')
 o('R11', AC, '    ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente:',
   '    ...numit, inceput: inceputuri([...rest.fisiere, ...rest.dopuri.flatMap((d) => d.fisiere)], p), avertismente:', 'inceput',
   'numele ales de om nu e și al începutului')

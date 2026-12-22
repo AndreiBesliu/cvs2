@@ -14,6 +14,7 @@ def o(id, fis, vechi, nou, set, ce):
 CAL = 'src/ui/exportDeseneCalcul.ts'
 DES = 'src/ui/exportDesene.tsx'
 DLG = 'src/ui/DialogExport.tsx'
+FO = 'src/ui/FisaOperatie.tsx'
 
 # Formula dopului, față de valorile pe hârtie (proba unitară).
 o('F01', CAL, ": [D - d - g, d + H];", ": [D - d, d + H];", 'desene', 'pe umăr, tija fără jocul de sub ea')
@@ -29,13 +30,14 @@ o('F07', CAL, "if (!pozitiv(d) || d >= D || !pozitiv(i.treapta.s)) return null;"
   'desene', 'umărul cât adâncimea, desenat')
 
 # Desenele din fereastră (e2e).
-o('E01', DLG, "                  case 'locas': return (c) => <DesenLocasDrept", "                  case 'locas-x': return (c) => <DesenLocasDrept",
-  'e2e', 'grupul locașului fără desen')
-o('E02', DLG, "gaura={p.locasInc === 'gaura'} lateral=", "gaura={false} lateral=", 'e2e', 'locașul prin foaie desenat cu fund')
-o('E03', DLG, "treapta={p.treaptaInc}\n                    d={citesteNumar(p.adancimeTreapta)} s={citesteNumar(p.latimeTreapta)} />;",
-  "treapta=\"interior\"\n                    d={citesteNumar(p.adancimeTreapta)} s={citesteNumar(p.latimeTreapta)} />;", 'e2e',
-  'treapta desenată mereu spre interior')
-o('E04', DLG, "dop={p.dopInc} sprijin={p.sprijinInc}", "dop={p.dopInc} sprijin=\"umar\"", 'e2e', 'dopul desenat mereu pe umăr')
+# E01 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), cu 12 spații mai puțin
+o('E01', FO, "      case 'locas': return (c) => <DesenLocasDrept", "      case 'locas-x': return (c) => <DesenLocasDrept", 'e2e', 'grupul locașului fără desen')
+# E02 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('E02', FO, "gaura={p.locasInc === 'gaura'} lateral=", 'gaura={false} lateral=', 'e2e', 'locașul prin foaie desenat cu fund')
+# E03 reorientată la 28.9↑f-8 (22.12): desenul treptei primește și gaura (12.1↑f-2), în `FisaOperatie.tsx`
+o('E03', FO, "gaura={p.locasInc === 'gaura'} treapta={p.treaptaInc}", 'gaura={p.locasInc === \'gaura\'} treapta="interior"', 'e2e', 'treapta desenată mereu spre interior')
+# E04 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('E04', FO, 'dop={p.dopInc} sprijin={p.sprijinInc}', 'dop={p.dopInc} sprijin="umar"', 'e2e', 'dopul desenat mereu pe umăr')
 o('E05', DES, "const desenY = tr === 'exterior' ? L.yd : ys,", "const desenY = ys,", 'e2e', 'la exterior, desenul tras pe față, nu pe umăr')
 o('E06', DES, '<path className="ua" data-sprijin={sprijin} d={contact} />', '<path className="ua" data-sprijin="fund" d={contact} />', 'e2e',
   'sprijinul marcat mereu pe fund')

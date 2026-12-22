@@ -25,11 +25,9 @@ o('E04', CSS, ".dx-nume {\n  font-size: var(--fs-3);\n  font-weight: 600;\n  ove
 o('E05', CSS, ".dx-card > span {\n  font-size: var(--fs-2);\n  font-weight: 600;",
   ".dx-card > span {\n  font-size: var(--fs-2);\n  white-space: nowrap;\n  overflow: hidden;\n  font-weight: 600;", 'e2e',
   'textul cartonașelor tăiat, pe un rând')
-o('E06', CSS, ":root[data-densitate='mare'] .dialog-export input[type='text'],\n:root[data-densitate='mare'] .dialog-export select,",
-  ":root[data-densitate='mare'] .dialog-export input[type='text']:not(*),\n:root[data-densitate='mare'] .dialog-export select:not(*),",
-  'e2e', 'în densitatea mare, câmpurile de 32 px (cum era)')
-o('E07', CSS, ":root[data-densitate='mare'] .dialog-export .dx-lista button {", ":root[data-densitate='mare'] .dialog-export .dx-lista button:not(*) {",
-  'e2e', 'în densitatea mare, butoanele listei de 44 px (cum era)')
+# E06 reorientată la 28.9↑f-8 (22.12): selectul e ultimul din grup
+o('E06', CSS, ":root[data-densitate='mare'] .dialog-export input[type='text'],\n:root[data-densitate='mare'] .dialog-export select {", ":root[data-densitate='mare'] .dialog-export input[type='text']:not(*),\n:root[data-densitate='mare'] .dialog-export select:not(*) {", 'e2e', 'în densitatea mare, câmpurile de 32 px (cum era)')
+# E07 retrasă la 28.9↑f-8 (22.12): regula butoanelor listei e azi comună tuturor densităților (28.8↑x), iar 28.8x X01 și X02 o strică exact
 o('E08', CSS, ":root[data-densitate='mare'] .dialog-export label:has(> input[type='checkbox']),\n:root[data-densitate='mare'] .dialog-export label.alegere {",
   ":root[data-densitate='mare'] .dialog-export label:has(> input[type='checkbox']):not(*),\n:root[data-densitate='mare'] .dialog-export label.alegere:not(*) {",
   'e2e', 'în densitatea mare, bifele de 24 px (cum era)')
