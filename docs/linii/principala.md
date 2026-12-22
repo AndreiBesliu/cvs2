@@ -163,6 +163,20 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, la prânz (după unirea 328)
+
+- **Pe test: `a949a641`** (unirile 324, 326, 327), proba de fum bună. Prima publicare s-a oprit la un push al registrului făcut cât rula (scriptul pornește completul doar pe vârful lui `main`). **Nimic nu se împinge în `main` cât rulează o publicare.**
+- **Unirea 328: 28.2↑-31 și -36 (aranjamentele), în `main`.**
+  - Grila proprietăților în Clasic: eticheta și valoarea pe un rând, cu linia dintre ele, coloana la 42 %, titlurile ca bare de grup. Doar CSS, adus cu panoul; pornirea +0,014 kB (124,421 / 125).
+  - Mărunțișurile lui -15…-33: proba timpului lipsă atinge ramura din App; săgețile din filele foilor închid meniul foii vechi; documentele.
+  - Pe porțile liniei: completul 50999801593 și rapidul 50999804773, verzi pe `9ea73ebe`. Arborele unirii diferă doar prin registru.
+  - Recenzia 51007172552 (0,53 $): nimic important. Trei mărunțișuri, pentru -34:
+    - fraza rămasă în manual;
+    - comentariul despre pornire;
+    - titlul unei probe din Insule.
+- **Tăierea, 10.9↑e-6 înapoi ca e-7.** Recenzia 51010727848 (1,16 $) a confirmat regula comună a funcției. A găsit alt fel de gaură, latentă: `expresiiDin` potrivește aparițiile din text cu cele din arbore după număr și ordine. Un comentariu care conține atributul plus o formă cu spații (`data-camp ={…}`) pot da valorile altui atribut, pe tăcute. Cerut: potrivirea după poziție (octeții UTF-8 ai lui swc față de indicii UTF-16) și forma cu spații prinsă.
+- **La owner:** feliile 1, 2 și 3 din audit (recomandarea, dată la întrebarea lui „ce recomanzi în urma auditului?”).
+
 ## Starea pe 22.12.2026, dimineața (după recenzia lui 10.9↑e-5)
 
 - **10.9↑e-5 (tăierea), înapoi ca 10.9↑e-6.** Linia a trimis `0f3c1c3c`: lista albă de forme pentru listele de modul, doar parametrii obligatorii, `export const` necunoscută, `export` scos de pe `FELURI_UNEALTA` (neimportată). Rapidul 50987104891 și completul 50986073544, verzi.
