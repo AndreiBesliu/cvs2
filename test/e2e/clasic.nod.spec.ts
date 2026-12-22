@@ -105,6 +105,106 @@ test('un nod cu curbă își arată mânerele; un mâner scris se mută, iar nod
   await expect(sectiune(page).locator('[data-camp="nod-y"]')).toHaveValue('80');
 });
 
+async function trage(page: Page, a: P, b: P): Promise<void> {
+  const la = await ecran(page, await vedere(page));
+  const [x, y] = [la(a.x, a.y), la(b.x, b.y)];
+  await page.mouse.move(x.x, x.y);
+  await page.mouse.down();
+  await page.mouse.move(y.x, y.y, { steps: 6 });
+  await page.mouse.up();
+}
+
+// Recenzia lui 28.2↑-34 (51028113664): unealta își ascultă apăsarea înaintea câmpului, deci ținea calea dinaintea valorii
+// scrise, iar eliberarea scria peste ea.
+test('o valoare scrisă și neconfirmată rămâne când tragi alt nod al aceleiași căi', async ({ page }) => {
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await colt(page);
+  await sectiune(page).locator('[data-camp="nod-x"]').fill('140');
+  await trage(page, { x: 20, y: 20 }, { x: 10, y: 10 });
+  // Colțul (120, 80) e la X 140, iar (20, 20) a ajuns în (10, 10): cutia 130 × 70.
+  await expect(randuri(page).first()).toContainText('cale 130,00 × 70,00');
+});
+
+test('o valoare refuzată de document rămâne în câmp, cu motivul; forma nu se schimbă', async ({ page }) => {
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await colt(page);
+  await scrie(page, 'nod-x', '20000000');
+  await expect(sectiune(page).locator('[data-motiv="nod-x"]')).toBeVisible();
+  await expect(sectiune(page).locator('[data-camp="nod-x"]')).toHaveValue('20000000');
+  await expect(randuri(page).first()).toContainText('dreptunghi 100,00 × 60,00');
+});
+
+test('cât tragi un mâner de pe arc, grila arată tot nodul ales; după, același nod, din calea cu curbe', async ({ page }) => {
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await page.locator('[data-editare="lipire"]').click();
+  await adauga(page, 'cerc');
+  await page.locator('[data-unealta="noduri"]').click();
+  // Nodul din stânga: pe calea cu curbe are alt indice decât pe cerc.
+  await clic(page, { x: 55, y: 50 });
+  await expect(sectiune(page).locator('[data-camp="nod-x"]')).toHaveValue('55');
+  const maner = (await noduri(page).locator('circle[data-maner="inainte"]').boundingBox())!;
+  const spre = (await ecran(page, await vedere(page)))(45, 35);
+  await page.mouse.move(maner.x + maner.width / 2, maner.y + maner.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(spre.x, spre.y, { steps: 6 });
+  await expect(sectiune(page).locator('[data-camp="nod-x"]')).toHaveValue('55');
+  await expect(sectiune(page).locator('[data-camp="nod-y"]')).toHaveValue('50');
+  await page.mouse.up();
+  await expect(noduri(page)).toHaveAttribute('data-noduri', '6');
+  await expect(sectiune(page).locator('[data-camp="nod-x"]')).toHaveValue('55');
+  await expect(sectiune(page).locator('[data-camp="nod-y"]')).toHaveValue('50');
+});
+
+// Felia 28.2↑-40 (recenzia 51057399355): pe calea cu curbe, nodul din stânga are alt indice decât pe cerc. Cât tragi
+// mânerul lui, pânza evidențiază tot el (nu nodul cu indicele vechi, de pe semicercul de sus), iar mânerul tras stă sub cursor.
+for (const aranjament of ['clasic', 'modern'] as const) {
+  test(`${aranjament}: cât tragi un mâner de pe arc, pânza arată nodul ales și mânerul sub cursor`, async ({ page }) => {
+    await cuAranjament(page, aranjament);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await expect(page.getByTestId('bara-editare')).toBeVisible();
+    await page.locator('[data-editare="lipire"]').click();
+    await adauga(page, 'cerc');
+    await page.locator('[data-unealta="noduri"]').click();
+    await clic(page, { x: 55, y: 50 });
+    const la = await ecran(page, await vedere(page));
+    const stanga = la(55, 50);
+    const centru = async (sel: string): Promise<P> => {
+      const b = (await noduri(page).locator(sel).boundingBox())!;
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const ales0 = await centru('.nod-ales');
+    expect(Math.hypot(ales0.x - stanga.x, ales0.y - stanga.y)).toBeLessThan(1.5);
+    const maner = await centru('circle[data-maner="inainte"]');
+    const spre = la(45, 35);
+    await page.mouse.move(maner.x, maner.y);
+    await page.mouse.down();
+    await page.mouse.move(spre.x, spre.y, { steps: 6 });
+    await expect(noduri(page).locator('.nod')).toHaveCount(6);
+    const ales = await centru('.nod-ales');
+    expect(Math.hypot(ales.x - stanga.x, ales.y - stanga.y), 'nodul evidențiat e cel din stânga').toBeLessThan(1.5);
+    const tras = await centru('circle[data-maner="inainte"]');
+    expect(Math.hypot(tras.x - spre.x, tras.y - spre.y), 'mânerul tras stă sub cursor').toBeLessThan(3);
+    await page.mouse.up();
+    await expect(noduri(page)).toHaveAttribute('data-noduri', '6');
+  });
+}
+
+test('X și Y ale nodului, cu toate zecimalele lui: o valoare cu patru zecimale se scrie și se arată întreagă', async ({ page }) => {
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await colt(page);
+  await scrie(page, 'nod-x', '120,3456');
+  await expect(sectiune(page).locator('[data-camp="nod-x"]')).toHaveValue('120,3456');
+  await scrie(page, 'nod-x', '120,346');
+  await expect(sectiune(page).locator('[data-camp="nod-x"]')).toHaveValue('120,346');
+});
+
 test('în Insule, panoul nu are nodul ales: nodul se editează pe pânză', async ({ page }) => {
   await cuAranjament(page, 'modern');
   await page.setViewportSize({ width: 1280, height: 720 });

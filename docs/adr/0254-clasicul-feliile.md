@@ -64,7 +64,8 @@ Fiecare felie are proba întâi, otrăvurile, capitolul din manual în ambele li
 | 28.2↑-5 | **Bara de context** a Transformării: lățimea, înălțimea, lacătul și rotirea scrise (împărțită pe 22.12: grila trece în 28.2↑-31). | +1,0 | 0 |
 | 28.2↑-31 | **Grila proprietăților.** Grila e doar în Clasic: aceleași date ca panoul, alt randament (împărțită pe 22.12: nodurile trec în 28.2↑-34, textul pe grupuri în 28.2↑-35). | +0,5 | 0 |
 | 28.2↑-34 | **Nodul ales în grilă:** X / Y ale nodului și ale mânerelor, „Scoate nodul” ca buton. | +1,0 | 0 |
-| 28.2↑-35 | **Textul în grilă, pe grupuri** (Textul, Forma literelor, Așezarea). Ancora și înclinarea stau în fila Unealta, cu ea. | +1,0 | 0 |
+| 28.2↑-35 | **Textul în grilă, pe grupuri** (Textul, Forma literelor, Așezarea) (împărțită pe 22.12: fila Unealta, cu ancora și înclinarea, trece în 28.2↑-38). | +0,5 | 0 |
+| 28.2↑-38 | **Fila Unealta** în docul din dreapta: ancora și înclinarea Transformării (și, după ea, opțiunile altor unelte). | +1,0 | 0 |
 | 28.2↑-6 | **Panourile de jos și dialogurile:** animația cu banda operațiilor, verificarea ca tabel (dublu clic duce la loc), „Rolurile mele”, dialogul Exportă vectori al Clasicului și pagina de start ca filă de document. | +4,0 | 0 |
 | 28.3↑ | **Linia de comandă** (ADR 0251), cu comenzile ideilor acceptate: `extensie`, `conecteaza`, `roteste 15`, `pen`, `zoom`, `offset 10 ext`, `exportvectori dxf`, `rol "…"`. Pe tabletă apare doar cu o tastatură legată. | +4,0 | 0 |
 
@@ -440,6 +441,119 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-42)
+
+Recenzia lui -41 (51108822043): a treia rundă pe locul barei selecției (-39 o pusese peste mânerul de rotire, -40 a lăsat
+32 px, -41 a limitat-o la zona liberă și a pus-o iar peste mâner, la formele de ~173–197 mm cu Y = 0). În locul încă unui
+prag, o regulă (`src/canvas/locBara.ts`, pură):
+
+- **Locurile, în ordine:** sub formă (12 px sub latura de jos, deci sub mânerele de jos), deasupra ei (10 px peste latura
+  de sus; cu Transformarea, peste eticheta gestului, care stă peste mânerul de rotire). Bara ia primul loc care stă tot în
+  zona liberă (plus 8 px). Prin construcție, niciunul nu atinge un mâner al Transformării (cele opt de scalare, cel de
+  rotire, eticheta gestului), iar proba unitară o cere pe 2 000 de cutii. Fără Transformare nu e niciun mâner.
+- **Eticheta gestului** nu stă mereu deasupra: când acolo ar intra sub bare, `susEticheta` o pune sub cutie, iar când nici
+  acolo nu încape, chiar sub barele de sus. Cu Transformarea, locul „sub formă” începe deci sub locul etichetei de sub cutie
+  (16 + 34 + 4 px), iar locul de rezervă, sub cel de lângă barele de sus. Fără asta, completul lui -42 a căzut la proba DXF
+  din `import.spec.ts` (piesa trasă până sub bare: bara peste etichetă).
+- **Fără niciun loc liber,** bara stă în formă, sub mânerele de sus, nu peste ele (ținută în zonă: atunci mânerele de sus
+  ies din ea).
+- **Înălțimea barei** e măsurată, cu bara traseului de sub ea; zona liberă e cea a potrivirii foii (fără ea, 72 px sus și
+  66 px jos, ca înainte).
+- **Proba, pe proprietate:** `bara.selectie.zona.spec.ts`: Insule și Clasic, 1280 și 1024 px, Selecția și Transformarea, un
+  dreptunghi lat cât foaia la Y = 0, cu înălțimea de la 10 la 200 mm (și 173, 185, 197); la fiecare, bara nu atinge niciun
+  mâner și nicio insulă de sus. Pe codul lui -41 cade (Insule, 1280 px, Transformarea, 180 mm: bara peste mânerul de rotire).
+  `locBara.test.ts`: cazurile pe hârtie și 2 000 de cutii la întâmplare. Cu „Arată traseul”, același dreptunghi mutat în
+  sus de la marginea foii: bara traseului nu iese din zonă și nu e acoperită.
+- **Regula, fără ce nu contează:** prima formă judeca și mânerele în fiecare loc și avea un al treilea loc, „în formă”.
+  Otrăvurile au arătat că ambele erau echivalente (sub și deasupra nu ating mânerele prin construcție, iar „în formă” era
+  chiar locul de rezervă), deci au ieșit; otrăvurile `28.2-42.py`, 9 / 9 prinse.
+- **Regula vine la cerere,** la prima selecție (`import('./locBara.ts')` în pânză): în pornire ar fi adus 0,4 kB. Până
+  sosește, bara stă ascunsă (o selecție nouă o arată oricum abia după 0,3 s). Pornirea, cu ușa și cu Atelierul: 124,637 / 125
+  kB (+0,092 față de -41).
+- **Otrava R07** din `28.2-40.py`, fără țintă după regulă, mutată pe `locBara.ts`.
+
+## Implementarea (28.2↑-41)
+
+Reparațiile recenziei lui -39 și -40 (51088697021), cerute de sesiunea principală pe 22.12:
+
+- **Bara selecției rămâne în zona liberă.** Cei 32 px lăsați mânerului de rotire (-40) se scădeau cu orice unealtă, iar
+  limita de sus rămânea 72 px: cu o formă cât foaia, bara urca sub bara de sus și extensia ei, cu Duplică, Șterge și
+  Proprietăți de neapăsat. Acum limita de sus e marginea zonei libere (`zona`, aceeași cu a potrivirii foii), plus 8 px, iar
+  cei 32 px se scad doar cât mânerele Transformării sunt pe pânză (editarea o spune aplicației, `onRotire`; pânza primește
+  `cuRotire`). O formă cât zona primește bara peste latura ei de sus, în zonă: vizibilă, chiar dacă acoperă forma.
+- **Extensia, judecată:** `verificaAranjament` spune o acțiune necunoscută, o dublură sau un aspect necunoscut din
+  `extensie`.
+- **Două otrăvuri vechi fără țintă, mutate:** N02 din `28.1m.py` (Delete refuzat, după -40) și E06 din `13.A.py` (filtrul
+  barei de jos, rupt pe două rânduri în -39).
+- **Manualul:** virgula după „bottom right” / „dreapta-jos”, rândurile reflowed.
+- **Proba întâi:** `bara.selectie.zona.spec.ts` (8: Insule și Clasic, 1280 și 1024 px, cu și fără Transformare), roșie în
+  Insule la 1280 px; `aranjament.test.ts` (+1).
+
+## Implementarea (28.2↑-40)
+
+Reparațiile recenziei lui 28.2↑-35 și -37 (51057399355), cerute de sesiunea principală pe 22.12, peste -39:
+
+- **Cât tragi un mâner de pe arc, pânza arată nodul ales.** -37 lăsase nodul ales pe indicele documentului până la eliberare,
+  dar pânza desenează calea trasă (convertită, cu alt indice): evidenția nodul cu indicele vechi, cu mânerele lui, iar mânerul
+  tras fugea de sub cursor. Tragerea ține acum și indicele ei (`tras.nod`); pânza (nodul ales, mânerele, tipul) îl citește pe
+  calea afișată, iar grila rămâne pe documentul de acum. Și în Insule.
+- **Delete pe un nod refuzat de document** spune motivul în zona „mesaj” și lasă nodul ales, ca „Scoate nodul”; al doilea
+  Delete e tot al nodului, nu ajunge la ștergerea selecției. Proba: literele șablonului unor plăcuțe (fontul cu o singură
+  linie, deci un colț pe care unealta l-ar putea scoate); motivul arătat e al documentului.
+- **În Clasic, rândul de butoane al textului** (Adaugă, Aplică, Relief din text, Închide) se rupe pe mai multe rânduri în
+  coloana îngustă, iar textul unui buton nu se mai strânge sub lățimea lui; proba trece prin editare, cu fontul lat.
+- **Bara selecției nu mai acoperă mânerul de rotire.** La porțile lui -39 (extensia barei mai lată, foaia încadrată cu câțiva
+  pixeli mai jos), bara a trecut deasupra dreptunghiului din colț, peste mânerul de rotire al Transformării, iar un clic pe
+  mâner apăsa „Șterge”. Deasupra cutiei, bara urcă acum cu încă 32 px, cât mânerul (`Panza.tsx`).
+- **F6 în Insule:** fără „Arată traseul”, bara de jos n-are butoane, deci F6 o sare (regula zonelor din 28.1↑g).
+- **Otrava E08** din `28.2-34.py`, VOID după -37, mutată pe codul de azi.
+- **Proba întâi:** `clasic.nod.spec.ts` (+2), `noduri.refuz.spec.ts` (1), `bara.selectie.rotire.spec.ts` (2), `clasic.text.spec.ts`
+  (proba încadrării, prin editare), roșii pe codul de dinainte.
+
+## Implementarea (28.2↑-37)
+
+Reparațiile recenziilor lui 28.2↑-34 (51028097729, 51028113664), cerute de sesiunea principală pe 22.12, înaintea lui -35, ca
+„28.2↑-34b” (numerotate -37: id-urile feliilor au doar cifre după cratimă; fila Unealta trece pe -38):
+
+- **O valoare scrisă și neconfirmată nu se mai pierde la o tragere.** Unealta Noduri își ascultă apăsarea pe fereastră, la
+  captură, înaintea câmpului; alegerea altui nod redesena panoul, iar câmpul se demonta înainte să aplice valoarea. Acum, la
+  apăsare, unealta scoate din focus un câmp deschis al nodului ales (ieșirea din câmp îl aplică), iar tragerea își ia calea din
+  documentul de acum la prima mișcare și la eliberare (`rebazeaza`; la un mâner de pe arc, conversia se reface pe calea nouă).
+- **Refuzul documentului ajunge la câmp.** `aplica` al uneltei întoarce rezultatul lui `document.forma`, deci un câmp refuzat
+  ține valoarea scrisă și arată motivul (contractul lui `CampNumeric`, ADR 0038 §5); „Scoate nodul” spune refuzul în zona
+  „mesaj” și lasă nodul ales. Tragerea pe pânză rămâne fără motiv la un refuz, ca înainte.
+- **Mânerul de pe arc:** cât îl tragi, grila arată tot nodul ales din documentul de acum; indicele din calea cu curbe îl
+  primește abia când documentul o ține (la un refuz, nodul de dinainte).
+- **Zecimalele:** valorile nodului vin prin `valoareDerivata`, ca restul panoului: 120,3456 se arată și se scrie întreg.
+- **Fișa etapei:** rândul lui -34 are „8 / 8” la otrăvuri și mărunțișurile lui -31 și -36.
+- **Proba întâi:** `clasic.nod.spec.ts` (+4: valoarea neconfirmată și tragerea, refuzul, mânerul de pe arc, zecimalele), roșie pe
+  codul de dinainte (4 din 4). Refuzul lui „Scoate nodul” n-are probă în browser: un refuz al documentului la ștergerea unui nod
+  cere un document anume (șablonul unor plăcuțe).
+- **Otrăvurile 28.2-37:** 6 / 6.
+
+## Implementarea (28.2↑-35)
+
+Textul în grila proprietăților, pe grupuri (pornită de sesiunea principală pe 22.12, după -34). **Felia s-a împărțit**, ca -31:
+textul aici, fila Unealta (ancora și înclinarea Transformării) în 28.2↑-38, fiecare de ~½ zi.
+
+- **Locul îl pune panoul, conținutul îl pune unealta,** ca la nodul ales: panoul Proprietăți are mereu un loc gol
+  (`#loc-prop-text`, `display: contents`), oricâte forme ar fi alese, iar panoul textului se pune în el printr-un portal, doar
+  în Clasic (locul barei de context). Căutarea locului e acum comună (`useLocClasic`, `src/app/locClasic.ts`), folosită și de
+  unealta Noduri. Fără loc (Insule, telefon, panoul strâns), panoul rămâne insula plutitoare de azi.
+- **Grupurile:** **Textul** (textul, spațierea literelor alese, fontul, „Adaugă fonturi…”), **Forma literelor** (aldin cu
+  îngroșarea, cursiv cu unghiul, mărimea cu unitatea, proporțiile, crenarea) și **Așezarea** (vertical, caseta, anvelopa,
+  curba, spațierea, interlinia, alinierea). Previzualizarea, mesajele și butoanele (Adaugă, Aplică, „Relief din text”,
+  Închide) stau sub grupuri. Câmpurile sunt aceleași elemente ca în insulă (aceleași `data-text`), deci aceleași reguli;
+  în insulă ordinea rămâne cea de azi.
+- **Rândurile grilei:** un câmp e eticheta în coloana etichetelor (42 %), cu linia dintre ea și valoare, și valoarea
+  alături; bifele au rândul lor; textul, notele, alinierea și curba au marginea panoului. Doar CSS, în
+  `grilaProprietati.css` (adus cu panoul).
+- **Escape** închide unealta și din grilă.
+- **Mărimea:** pornirea neschimbată (117,115 kB; cu ușa și cu Atelierul 124,424 / 125); totalul +0,3 kB.
+- **Proba întâi:** `clasic.text.spec.ts` (7: grupurile și rândurile, adăugarea și editarea din grilă cu Escape, Insulele,
+  1280 și 1024 px cu fontul lat în ambele limbi), roșie pe codul de dinainte (6 din 7; a șaptea spune că Insulele n-au grila).
+- **Otrăvurile 28.2-35:** 10 / 10; E02 din 28.2-34 urmează căutarea locului, mutată în `locClasic.ts` (prinsă din nou).
+
 ## Implementarea (28.2↑-34)
 
 Nodul ales al unealtei Noduri, în grila proprietăților din Clasic (cerut de sesiunea principală pe 22.12, peste `9ea73ebe6`):
@@ -530,7 +644,7 @@ aici, grila proprietăților în 28.2↑-31, fiecare de ~½ zi.
   Escape pune valoarea la loc. Un text care nu e număr, o mărime sub 0,001 mm, o axă plată (o linie dreaptă) sau aceeași
   valoare se refuză, cu motivul în zona „mesaj”. Calculul e pur, în `src/app/contextClasic.ts`.
 - **Lacătul** se ține în browser (`cncvs2.context-lacat`), închis implicit.
-- **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-31).
+- **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-38).
 - **Pornirea:** bara vine în bucata barei de meniuri; modulul editării are încă un `lazy` și un loc: pornirea 117,115 kB
   (+0,010; cu ușa și cu Atelierul 124,424 / 125). Totalul +0,9 kB.
 - **Otrăvurile 28.2-5:** 13 / 14; E09 (bara care se rupe pe două rânduri) e practic echivalentă azi: la 1024 px, cu fontul

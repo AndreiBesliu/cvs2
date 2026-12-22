@@ -68,7 +68,8 @@ export function CampNumeric({ eticheta, valoare, unitate, semn = false, camp, de
   };
   // Un clic în afara câmpului (pe pânză, de pildă) poate schimba selecția înainte de blur, iar câmpul, legat de selecție,
   // se demonta fără să aplice: valoarea scrisă se pierdea (recenzia 2.8e, F1). Faza de captură a ferestrei vine înaintea
-  // oricărui alt ascultător, deci valoarea ajunge pe forma de atunci; blur-ul de după nu mai are ce aplica.
+  // ascultătorilor din pagină, deci valoarea ajunge pe forma de atunci; blur-ul de după nu mai are ce aplica. Un ascultător
+  // tot pe fereastră, înscris înainte (unealta Noduri), rulează primul: acela confirmă singur câmpul (28.2↑-37).
   const camp_ = useRef<HTMLInputElement>(null);
   const aplicaAcum = useRef(aplica);
   aplicaAcum.current = aplica;

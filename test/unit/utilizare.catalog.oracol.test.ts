@@ -217,3 +217,23 @@ test('oracolul: 400 de variante cu tipul din șiruri pe parametru (funcții numi
   assert.ok(citite >= 40, `citite ${citite}`);
   assert.ok(necunoscute >= 150, `necunoscute ${necunoscute}`);
 });
+
+// Felia 10.9↑f: formele în care s-au rescris fișierele, ca să le citească regula de azi. Fiecare fragment are forma unui
+// fișier atins (funcția de modul cu tipul din șiruri, chemată din `.map`; `camp` ca funcție săgeată numită), iar oracolul
+// arată că valorile citite apar la rulare.
+const RESCRISE_10_9F: readonly string[] = [
+  // FereastraModel, FereastraVectori3D, Raportari: butonul radio, funcție de modul.
+  "function radioFata(f: 'sus' | 'jos', ales: boolean, alege: () => void): ReactElement {\n  return <label key={f}><input type=\"radio\" checked={ales} data-camp={`model-fata-${f}`} onChange={alege} /></label>;\n}\nconst FETE = ['sus', 'jos'] as const;\n{FETE.map((f) => radioFata(f, false, () => {}))}",
+  "function radioFel(f: 'problema' | 'idee' | 'intrebare', ales: boolean, alege: () => void): ReactElement {\n  return <label><input type=\"radio\" value={f} data-camp={`raport-fel-${f}`} onChange={alege} /></label>;\n}\nconst FELURI = ['problema', 'idee', 'intrebare'] as const;\n{FELURI.map((f) => radioFel(f, f === 'idee', () => {}))}",
+  // DialogAsezare, EstompareRelief: `camp` ca funcție săgeată numită, chemată cu fiecare cheie.
+  "const camp = (c: 'margineX' | 'margineY', eticheta: string, dezactivat = false): ReactNode => <input data-camp={`aseaza-${c}`} />;\ncamp('margineX', 'X'); camp('margineY', 'Y', true);",
+  // PanouConversie, PanouriTaiere: cheia, ca parametru al unei funcții numite.
+  "function camp(cheie: 'latime' | 'inaltime', v: number) { return <input data-camp={cheie} />; }\ncamp('latime', 1); camp('inaltime', 2);",
+];
+
+test('oracolul: formele rescrise în felia 10.9↑f se citesc și se potrivesc cu rularea', () => {
+  for (const s of RESCRISE_10_9F) {
+    assert.deepEqual(judeca(s, false), [], s);
+    assert.ok(laCititor(s).every((c) => c !== null), `necitit: ${s}`);
+  }
+});

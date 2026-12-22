@@ -23920,3 +23920,67 @@ două mărunțișuri) și a lui 3.Bo-4 cu Opus 5.6 (51054774147: aceeași greșe
   manuală cât alta e în drum) și M01 (`28.2-7.py`, Pornește cere întâi legătura), mutate pe codul de azi și rulate din nou.
 
 **Completed:** 22.12, 15:39; otrăvurile D03, D04 și M01 prinse; recenzia Opus 5.6 (51072243911): nimic important (orele rândului, îndreptate).
+
+## 2026-12-22 — Felia 28.2↑-35: textul în grila proprietăților din Clasic, pe grupuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Pornește 28.2↑-35 (textul pe grupuri), după ADR 0254, ca până acum.”
+
+**Started:** 22.12, 09:45.
+
+**Completed:** 22.12. Felia împărțită: textul aici, fila Unealta (ancora și înclinarea) în 28.2↑-38. În Clasic, panoul
+unealtei Text stă în Proprietăți, pe grupurile Textul, Forma literelor și Așezarea, cu rândurile grilei; în Insule, insula
+de azi. Căutarea locului, comună cu unealta Noduri (`locClasic.ts`). Pornirea neschimbată, totalul +0,3 kB. Otrăvurile
+28.2-35: 10 / 10.
+
+## 2026-12-22 — Felia 28.2↑-37: reparațiile recenziei nodului ales în grila Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă-le întâi, ca 28.2↑-34b, înaintea lui -35” (recenziile 51028097729 și 51028113664).
+
+**Started:** 22.12, 10:10.
+
+**Completed:** 22.12. Numerotată -37 (după cratimă, doar cifre; fila Unealta trece pe -38). Valoarea scrisă și neconfirmată
+rămâne la o tragere; refuzul documentului ajunge la câmp și la „Scoate nodul”; mânerul de pe arc nu mai schimbă nodul din
+grilă cât tragi; zecimalele nodului întregi; rândul lui -34 din fișă la zi.
+
+## 2026-12-22 — Felia 28.2↑-39: „Verifică vectorii”, „Arată traseul” și 3D împreună, în Insule (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12, cu cererea owner-ului și captura Insulelor: „astea 3 ar trebui sa stea impreuna”.
+
+**Started:** 22.12, 13:20.
+
+**Completed:** 22.12. În Insule, peste telefon, „Arată traseul” stă în extensia barei de sus, între „Verifică vectorii” și 3D
+(lista `extensie` a aranjamentului, scoasă din bara de jos); grupurile lor, lipite, fiecare cu culoarea lui. Clasicul,
+Atelierul și telefonul, neschimbate. ADR 0053 (completarea din 22.12) și ADR 0038 §2.
+
+## 2026-12-22 — Felia 28.2↑-40: reparațiile recenziei lui 28.2↑-35 și -37 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă-l ca 28.2↑-40, peste -39, ca să le unesc pe toate patru deodată” (recenzia
+51057399355).
+
+**Started:** 22.12, 13:30.
+
+**Completed:** 22.12. Nodul ales pe pânză, cât tragi un mâner de pe arc; Delete la un refuz al documentului, ca „Scoate
+nodul”; rândul de butoane al textului din Clasic, rupt; E08 mutată. De la completul lui -39: bara selecției nu mai acoperă
+mânerul de rotire, iar proba F6 știe că bara de jos a Insulelor n-are butoane.
+
+## 2026-12-22 — Felia 28.2↑-41: bara selecției în zona liberă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă 28.2↑-41 peste `b7b8f0ed`; unesc -35…-41 împreună după recenzia lui -41”
+(recenzia 51088697021).
+
+**Started:** 22.12, 15:10.
+
+**Completed:** 22.12. Bara selecției nu mai urcă sub barele de sus (limita: zona liberă); locul mânerului de rotire, doar cu
+Transformarea; extensia judecată; N02 și E06 mutate; virgula din manual.
+
+## 2026-12-22 — Felia 28.2↑-42: locul barei selecției, o regulă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă 28.2↑-42 peste `17d789cad`, cu o regulă, nu cu încă un prag” (recenzia
+51108822043).
+
+**Started:** 22.12, 16:40.
+
+**Completed:** 22.12. `locBara.ts`: sub formă, deasupra ei, în ea; primul loc în zona liberă, fără niciun mâner atins; altfel
+în formă, sub mânerele de sus. Proba pe proprietate (23 de înălțimi, ambele aranjamente, ambele lățimi, ambele unelte), roșie
+pe -41; R07 mutată.
+

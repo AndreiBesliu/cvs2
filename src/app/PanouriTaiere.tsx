@@ -164,7 +164,7 @@ export function PanouriTaiere({ doc, indexFoaie = 0, selectie, activ, onActiv, o
     }, cade);
   };
 
-  const camp = (valoare: string, cheie: string, eticheta: CheieSimpla, scrie: (v: string) => void, f: 'marime' | 'numar'): ReactElement => (
+  const camp = (valoare: string, cheie: 'panouri-latime' | 'panouri-inaltime' | 'panouri-coloane' | 'panouri-randuri', eticheta: CheieSimpla, scrie: (v: string) => void, f: 'marime' | 'numar'): ReactElement => (
     <input className="camp-taiere" value={valoare} inputMode={f === 'marime' ? 'decimal' : 'numeric'} data-taiere={cheie} aria-label={t(eticheta)}
       onFocus={() => { setFel(f); }} onChange={(e) => { scrie(e.target.value); }} />
   );
