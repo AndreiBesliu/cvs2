@@ -23522,3 +23522,18 @@ unirea 321, felia 1 a rapidului oprită la limita de 15 minute de două ori la r
   cere dependențele funcțiilor. Publicarea și completul citesc rezultatul întregului workflow.
 
 **Completed:** 22.12, 03:25; porțile în CI.
+
+## 2026-12-22 — Felia 3.Cg-20: numele probei dominoului, la zi (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, ~07:02), după unirea 324 (3.Cg-19, `67be6f49`) și recenzia ei (50976725811):
+„Un mărunțiș, pentru felia ta următoare: titlul probei (`trasa.timp.test.ts:107`, „3.Cg-18: …”) și numele fișierului
+(`.timp.`) spun încă „timp”, deși proba numără acum treceri; redenumește-le cu lista de otrăvuri care le numește.” Cuvântul
+owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei”.
+**Started:** 22.12, 07:03.
+
+- Fișierul probei: `trenulet.verificare.trasa.munca.test.ts` (era `….timp.test.ts`); proba rescrisă în 3.Cg-19, „3.Cg-19: …”.
+- Listele `3.Cg-18.py` și `3.Cg-19.py` arată spre numele nou; setul `timp` din `3.Cg-18.py` se numește `munca`.
+- ADR 0415 („Numele, la zi”), nota liniei, registrul otrăvurilor, fișa etapei 3. DEVLOG-ul și rândurile vechi ale fișei
+  rămân cum au fost scrise. Doar probe și documente; motorul, neschimbat (Easy 3Draw 18.90.0).
+
+**Completed:** 22.12, 07:25; porțile în CI.
