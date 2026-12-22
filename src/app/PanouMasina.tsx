@@ -26,7 +26,7 @@ import type { ActiuneCod } from '../../shared/coduri.ts';
 import '../i18n/masina.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { refuzContinua, refuzReia, refuzStart } from '../machine/flux.ts';
-import { PALPARE_IMPLICITA, WCS, esteWcs, type AxaJog, type FelMiscare, type Wcs } from '../machine/proceduri.ts';
+import { PALPARE_IMPLICITA, WCS, esteWcs, refuzLucrare, type AxaJog, type FelMiscare, type Wcs } from '../machine/proceduri.ts';
 import { lucrareInceputa } from '../machine/indicator.ts';
 import { incarcaProgram, montajDeclarat, sculaLaOprire, type RezultatIncarcare } from '../machine/program.ts';
 import { pozitieDeLucru, pozitieInMm } from '../machine/raspunsuri.ts';
@@ -324,8 +324,10 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const inHold = r?.stare === 'Hold';
   // Pornirea, reluarea după o eroare și continuarea de la o oprire: doar cu mașina oprită, după un raport venit după ultimul
   // răspuns (regula 12 a fluxului, 3.Bn); cât lipsește, butonul e oprit și spune de ce.
-  // Continuă, ca pornirea în sesiune, așteaptă și capătul unei proceduri (între pașii ei, Idle-ul pare proaspăt).
-  const rStart = refuzStart(f), rReia = refuzReia(f), rContinua = refuzContinua(f) ?? (inCurs(st.procedura) ? 'procedura' : null);
+  // Pornește și Continuă, ca în sesiune, așteaptă capătul unei proceduri (între pașii ei, Idle-ul pare proaspăt); motivul ei
+  // se judecă primul, altfel fluxul ar spune mereu „fără Idle”.
+  const procedura = inCurs(st.procedura);
+  const rStart = refuzLucrare(procedura, refuzStart(f)), rReia = refuzReia(f), rContinua = refuzLucrare(procedura, refuzContinua(f));
   const asteapta = (cod: string | null): { readonly title?: string } =>
     (cod === 'fara-idle' ? { title: t('masina.asteapta-idle') } : cod === 'procedura' ? { title: t('masina.asteapta-procedura') } : {});
   // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): ce fac butonul lor și când se pot rula; fiecare rulare

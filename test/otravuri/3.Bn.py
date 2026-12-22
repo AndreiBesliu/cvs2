@@ -106,6 +106,14 @@ o('B29', FL, "  if (s.inZbor.length > 0 || s.coada.length > 0 || !idleProaspat(s
   "  if (s.inZbor.length > 0 || !idleProaspat(s)) return 'fara-idle';", 'garzi',
   'Continuă pleacă cu o comandă a omului încă în coadă')
 
+# După recenzia Opus 5.6 a lui 3.Bn-2 (51045249767), felia 3.Bn-3: nicio procedură nouă între Oprește și banner; motivul
+# procedurii judecat înaintea lui `fara-idle` la butoanele lucrării.
+o('B30', SE, "    const stare = f.asteaptaBanner ? null : f.raport?.stare ?? null;",
+  "    const stare = f.raport?.stare ?? null;", 'garzi',
+  'un zero apăsat între Oprește și banner (după un Idle venit înainte) intră în coadă: G10 pleacă după banner, deși zero-ul e „pierdut”')
+o('B31', PC, "  return procedura ? 'procedura' : refuz;", "  return refuz ?? (procedura ? 'procedura' : null);", 'garzi',
+  'Continuă, la o oprire M6 cu palparea în curs, spune „aștept oprirea mașinii”, nu capătul procedurii')
+
 SETURI = {
   'garzi': ['test/unit/sender.garzi.test.ts', 'test/unit/sender.flux.test.ts'],
   'proceduri': ['test/unit/sender.proceduri.test.ts'],

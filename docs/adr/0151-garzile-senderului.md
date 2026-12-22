@@ -90,3 +90,19 @@ oprită înaintea căutării, zero-ul oprit după un jog), văzute căzând pe c
 cozii la Continuă judecă acum chiar ramura cozii. Otrăvurile B27–B29. Tot din recenzie: butonul Continuă oprit de o procedură
 spune motivul ei, nu „aștept să se oprească mașina”. Textul `fara-idle` din planificatorul Easy 3Draw (`REFUZ_MASINA`) îl face
 linia atelierului, care ține pachetul extensiei.
+
+## A treia completare după recenzie (22.12.2026, felia 3.Bn-3)
+
+Recenziile lui 3.Bn-2 (Opus 5.5, 51045240798; Opus 5.6, 51045249767) au găsit două lucruri:
+
+- **o procedură pornită între Oprește și banner scăpa de gardă.** Dacă un raport Idle aflat deja pe drum venea înaintea
+  bannerului, `motiv()` lăsa un zero, o alegere a WCS-ului sau un jog, iar comanda intra direct în coadă și pleca după banner.
+  Un `G10 L20` scria Z0 în controler, deși zero-ul era arătat „pierdut”. Acum, cât sesiunea așteaptă bannerul, raportul de
+  dinainte nu se mai citește (`fara-raport`): orice mișcare și orice procedură se refuză până la banner și la Idle-ul proaspăt
+  de după el. Fraza din completarea a doua („până la banner, sesiunea nu pune nimic intern în coadă”) e acum adevărată și pe
+  drumul omului;
+- **butoanele lucrării nu arătau motivul procedurii.** Cât ține o procedură, fluxul spune mereu `fara-idle`, deci Continuă (și
+  Pornește) arăta „aștept să se oprească mașina”. Motivul procedurii se judecă acum întâi (`refuzLucrare`, în `proceduri.ts`),
+  la amândouă butoanele.
+
+Probele: două în `sender.garzi.test.ts` (23), văzute căzând pe codul de dinainte; otrăvurile B30, B31.

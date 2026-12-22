@@ -230,7 +230,10 @@ export class SesiuneMasina {
   /** De ce nu se poate face acum `fel` (null: se poate); panoul dezactivează butonul și arată motivul. */
   motiv(fel: FelMiscare): MotivMiscare | null {
     const f = this.s.flux;
-    return motivMiscare({ conectat: this.transport !== null, procedura: inCurs(this.s.procedura), faza: f.faza, stare: f.raport?.stare ?? null, ax: f.bariera?.ax ?? null }, fel);
+    // Între Oprește și banner controlerul repornește: un raport venit înainte nu mai spune nimic, iar o comandă pusă acum în
+    // coadă ar pleca singură după banner (un G10 al unui zero arătat „pierdut” ar scrie totuși Z0).
+    const stare = f.asteaptaBanner ? null : f.raport?.stare ?? null;
+    return motivMiscare({ conectat: this.transport !== null, procedura: inCurs(this.s.procedura), faza: f.faza, stare, ax: f.bariera?.ax ?? null }, fel);
   }
 
   /** Un pas de jog (`$J=`), pe una sau mai multe axe deodată. Refuzat (în jurnal, cu motivul): false. */

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { EmulatorGrbl } from '../../src/machine/emulator.ts';
 import { fluxNou, pas, refuzContinua, refuzReia, refuzStart, type Actiune, type Eveniment, type StareFlux } from '../../src/machine/flux.ts';
 import { incarcaProgram, type ProgramIncarcat } from '../../src/machine/program.ts';
-import { motivMiscare, PALPARE_IMPLICITA } from '../../src/machine/proceduri.ts';
+import { motivMiscare, PALPARE_IMPLICITA, refuzLucrare } from '../../src/machine/proceduri.ts';
 import { SesiuneMasina, type Transport } from '../../src/machine/sesiune.ts';
 import { CeasFals, octeti, primitiFaraTimpReal, ruleaza } from './ajutor-sender.ts';
 
@@ -418,4 +418,40 @@ test('Oprește cât un zero așteaptă Idle-ul, cu un Idle venit înaintea banne
   await opresteCuRaportInainteaBannerului(s, f);
   assert.ok(!f.scrise.some((l) => l.startsWith('G10')), f.scrise.join(' | '));
   assert.deepEqual(s.stare().procedura, { fel: 'zero', axe: ['Z'], wcs: 'G54', rezultat: 'pierdut' });
+});
+
+test('între Oprește și banner, cu un Idle venit înainte: zero-ul, WCS-ul, palparea și jog-ul se refuză (nimic nu pleacă după banner)', async () => {
+  const { s, f } = await sesiuneFalsa();
+  s.eveniment({ tip: 'opreste' });
+  await clipa();
+  f.spune(IDLE);
+  await clipa();
+  assert.equal(s.motiv('zero-z'), 'fara-raport', 'controlerul repornește: raportul de dinaintea bannerului nu mai spune nimic');
+  assert.equal(s.zero(['Z'], 'G54'), false);
+  assert.equal(s.alegeWcs('G55'), false);
+  assert.equal(s.palpeaza({ ...PALPARE_IMPLICITA, wcs: 'G54' }), false);
+  assert.equal(s.jog({ Z: 0.1 }, 1000), false);
+  assert.equal(s.stare().procedura, null);
+  assert.deepEqual(s.stare().flux.coada, []);
+  const scriseInainte = f.scrise.length;
+  f.spune("Grbl 1.1h ['$' for help]");
+  await clipa();
+  f.spune(IDLE);
+  await clipa();
+  f.spune(IDLE);
+  await clipa();
+  assert.ok(!f.scrise.slice(scriseInainte).some((l) => /^(G10|G5[4-9]|\$J=|G38)/.test(l)), f.scrise.slice(scriseInainte).join(' | '));
+  // După banner (și citirea WCS-ului de după el), zero-ul merge din nou.
+  if (f.scrise.at(-1) === '$G') { f.spune(GC); f.spune('ok'); f.spune(IDLE); await clipa(); }
+  assert.equal(s.motiv('zero-z'), null);
+  assert.equal(s.zero(['Z'], 'G54'), true);
+  await clipa();
+  assert.equal(f.scrise.at(-1), 'G10 L20 P1 Z0');
+});
+
+test('Pornește și Continuă arată întâi motivul procedurii în curs, nu „fără Idle” (regula 12)', () => {
+  assert.equal(refuzLucrare(true, 'fara-idle'), 'procedura');
+  assert.equal(refuzLucrare(true, null), 'procedura');
+  assert.equal(refuzLucrare(false, 'fara-idle'), 'fara-idle');
+  assert.equal(refuzLucrare(false, null), null);
 });

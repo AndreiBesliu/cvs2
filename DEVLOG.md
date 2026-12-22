@@ -23665,7 +23665,7 @@ putea pleca singur după banner; în sesiunea principală, pe `wip/3.Bn-sender`.
 
 **Prompt:** recenziile feliei 3.Bo (51038638745, Opus 5.5; 51038651965, Opus 5.6); în sesiunea principală, pe
 `wip/3.Bo-inch-serial`, peste 3.Bn-2.
-**Started:** 22.12, 13:35.
+**Started:** 22.12, 12:55.
 
 - **FluidNC:** cititorul răspunsurilor ia ca date și setările cu nume (`$Report/Inches=Off`, `$/axes/x/…=`, `$N0=…`). Înainte,
   palparea la un FluidNC fără `$13` în `$$` primea un răspuns gol și se oprea mereu cu `unitati`; acum merge mai departe cu `$#`.
@@ -23676,4 +23676,19 @@ putea pleca singur după banner; în sesiunea principală, pe `wip/3.Bn-sender`.
 - Probele întâi, văzute căzând (linia lipită dădea Z −2,010). Proba lui 3.Bn-2 are aici și pasul `$$` al palpării.
   ADR 0152 (completarea, precizia corectată), lista `3.Bo.py` (31; U28, aruncarea cozii, scăpată, cu codul scos).
 
-**Completed:** 22.12, 14:20; porțile în CI.
+**Completed:** 22.12, 13:30; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bn-3: nicio procedură nouă între Oprește și banner (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bn-2 (Opus 5.5, 51045240798; Opus 5.6, 51045249767): o procedură pornită între Oprește și banner
+scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principală, pe `wip/3.Bn-sender`.
+**Started:** 22.12, 13:35.
+
+- **Gardă până la banner:** cât sesiunea așteaptă bannerul de după Oprește, raportul venit înainte nu se mai citește
+  (`fara-raport`), deci zero-ul, WCS-ul, palparea și jog-ul se refuză; înainte, un `G10 L20` intra în coadă și scria Z0 după
+  banner, cu zero-ul arătat „pierdut”.
+- **Motivul procedurii întâi:** Pornește și Continuă îl arată înaintea lui `fara-idle` (`refuzLucrare`, în `proceduri.ts`).
+- **Probele întâi:** două în `sender.garzi.test.ts` (23), văzute căzând pe codul de dinainte.
+- ADR 0151 (a treia completare), lista `3.Bn.py` (31).
+
+**Completed:** 22.12, 14:00; porțile în CI.
