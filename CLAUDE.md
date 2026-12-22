@@ -3216,6 +3216,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
 
 ## Decizii luate
 
+- 22.12.2026, dimineața (unirea 327 din cloud): **numele probei dominoului la zi în Easy 3Draw (3.Cg-20, ADR 0415; Easy 3Draw rămâne 18.90.0), unit în `main`** (linia atelierului, `bf8acb70`, pe porțile ei: rapidele 50978514252 și 50978556003 și completul 50978511485, verzi; arborele unirii diferă de el doar prin registru). Mărunțișul recenziei lui 3.Cg-19: fișierul probei e `trenulet.verificare.trasa.munca.test.ts`, titlul spune 3.Cg-19, iar listele de otrăvuri 3.Cg-18 și 3.Cg-19 îl numesc. Doar probe și documente. Recenzia 50986079510 (0,42 $): nimic de raportat. Tot atunci, **lotul tăierii 10.9↑e…e-4 s-a întors la linie ca 10.9↑e-5**: recenzia 50983967486 a găsit trei găuri latente confirmate (lista atinsă prin al treilea parametru al funcției date lui `forEach`, parametrul opțional, `export const` citită); i s-a cerut o listă albă de forme, iar o a cincea rundă cu o gaură de același fel ar micșora ținta, cu owner-ul.
 - 22.12.2026, dimineața (unirea 324 din cloud): **proba căderilor în lanț pe numărători, nu pe timp (3.Cg-19, ADR 0415;
   Easy 3Draw rămâne 18.90.0), unită în `main`** (linia atelierului, `8a34d4f4`, mărunțișul recenziei lui 3.Cg-18): proba
   numără trecerile prin plase (un Proxy pe `tri`), deci același număr pe orice mașină (dominoul de 9 niveluri: 39 228 de

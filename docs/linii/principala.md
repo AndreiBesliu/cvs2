@@ -163,6 +163,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, dimineața (după unirea 327)
+
+- **Unirea 327: 3.Cg-20 (atelierul), în `main`.** Numele probei dominoului e la zi (`trenulet.verificare.trasa.munca.test.ts`; titlul „3.Cg-19: …”), iar listele de otrăvuri 3.Cg-18 și 3.Cg-19 arată spre el. Doar probe și documente; motorul e neschimbat (Easy 3Draw 18.90.0). A intrat pe porțile liniei: rapidele 50978514252 și 50978556003, completul 50978511485, verzi pe `bf8acb70`. Arborele unirii diferă de el doar prin registru. Recenzia 50986079510 (0,42 $): nimic de raportat. Pleacă pe test cu felia următoare de cod.
+- **28.2↑-33 (aranjamentele)** a trimis `1892aaed`. Recenzia lotului -15…-33 (50986373766) rulează; unirea se reface peste 327.
+
 ## Starea pe 22.12.2026, dimineața (după recenzia lui 10.9↑e-4)
 
 - **10.9↑e…e-4 (tăierea), înapoi la linie ca 10.9↑e-5.** Linia a trimis `579b4f30` (rapidul 50970462093 și completul 50970501233, verzi; otrăvurile 30 / 30). Unirea peste `main` (`unire-1222h`) ieșise curată, cu rapidul 50982442450 verde; completul ei, oprit. Prima pornire a recenziei (50982297991) a căzut la nume: numele feliei nu primește spații (`FELIA` din `scripts/agent/recenzie-calcul.ts`).
