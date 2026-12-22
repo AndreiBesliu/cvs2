@@ -2135,7 +2135,10 @@ Points are kept to 0.0001 mm. The details of a drawn bit show the diameter, the 
 - **Note**: the maker, the code, where it came from;
 - **Group**: left empty, the bit sits under its kind; the list under the field has your groups.
 
-The profile on the right is to scale. Numbers take a comma or a point. **Save** keeps the bit, and **Discard changes** puts
+The profile on the right is to scale. Numbers take a comma or a point; the spindle speed, feed and plunge, no dot or comma
+between thousands (“18,000” is a mistake on the field: write 18000). A spindle speed below a tenth of `$30` (from the settings
+kept in **Settings › My machine**), or below 1000 rpm without them, asks for the **This spindle speed is what I want** tick
+before **Save**. **Save** keeps the bit, and **Discard changes** puts
 back what was there (in **List**, it also closes the editor). If you pick another bit or close the window with unsaved changes, they are saved on their own when they
 are valid; otherwise the window stays and shows the fields to fix. **Duplicate** makes a copy of the bit, and **Delete…** asks
 first; projects that use it keep their copy.
@@ -2839,10 +2842,15 @@ material changed after the choice does not change the bit by itself: the “chan
 with **Take the new values**.
 
 A bit **Entered by hand** has, in the Bit group, right under the **From my bits** list, a collapsed row that says the spindle
-speed, feed and plunge it cuts with (for example “Spindle speed, feed and plunge: the defaults (18,000 rpm, 1,000 and 300
+speed, feed and plunge it cuts with (for example “Spindle speed, feed and plunge: the defaults (18000 rpm, 1000 and 300
 mm/min)”). Expanded with a click, it has the **Spindle speed** (rpm, a whole number), **Feed** and **Plunge** (mm/min) fields. An
-empty field takes the value used by any bit without its own values (18,000 rpm, 1,000 and 300 mm/min), shown in it; with all
-three empty, the program is the same as before. With one filled in, **Export** writes all three into the project, on the
+empty field takes the value used by any bit without its own values (18000 rpm, 1000 and 300 mm/min), shown in it without a
+thousands separator, so you can type it as you see it; with all three empty, the program is the same as before. Speeds are
+written without a dot or comma between thousands: “18,000” or “18.000” is a mistake on the field (“Spindle speed: write
+18000, …”), because a dot or a comma means decimals (“1.5” or “1,5” stay 1.5). A spindle speed below a tenth of the
+machine's maximum speed (`$30` in the settings pasted under **Machine settings**), or below 1000 rpm without them, asks for
+the **This spindle speed is what I want** tick next to **Export**: a bit that spins too slowly can break in the wood, but on a
+controller that takes the speed as a scale (`$30=1000`) a small value is right. With one filled in, **Export** writes all three into the project, on the
 operation's bit, and the program cuts with them: the spindle starts at its speed, and the cuts and descents run at its feed and
 plunge. A mounted bit (one T) has a single spindle speed: two operations with the same T and different speeds are refused. A
 library bit has its own values, so the fields appear only after **Entered by hand**. With values entered, the list says

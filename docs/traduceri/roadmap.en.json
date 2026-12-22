@@ -725,6 +725,10 @@
       "ro": "Rolul de tăiere din panoul de proprietăți și traseul la zi",
       "en": "The cutting role in the properties panel and the up-to-date toolpath"
     },
+    "1311cdf7e48aabe9": {
+      "ro": "Turația scrisă cu punct",
+      "en": "Spindle speed written with a dot"
+    },
     "131928b79f52e978": {
       "ro": "Chenarul vectorial, partea pură",
       "en": "The vector border, the pure part"
@@ -1912,6 +1916,10 @@
     "32f0a11f4126f979": {
       "ro": "12.1↑ pe test și fișa plăcii 12",
       "en": "12.1↑ on test and the sheet of plate 12"
+    },
+    "33082240ea87171c": {
+      "ro": "**Turația scrisă cu punct** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f”; constatarea 1 din auditul din 21.12, pornită de owner, „Pornește 1, 2 și 3”, adus de sesiunea principală). În română, câmpul gol al turației arăta „18.000”, iar cine scria ce vedea primea `M3 S18`; în engleză, „18,000” dădea tot 18. Valorile sugerate (câmpurile goale, rezumatul, sfatul etichetei) se scriu acum fără gruparea miilor, în ambele limbi, și, scrise cum se văd, dau programul câmpurilor goale, octet cu octet. Turația, avansul și plonjarea refuză forma care arată a separator de mii („18.000”, „18,000”, „1.000.000”, în ambele limbi), cu motivul pe câmp („scrie 18000”); câmpurile de milimetri, neschimbate. Sub o zecime din `$30` (din `$$`-ul lipit), altfel sub 1000 rot/min, o bifă înainte de Exportă, și în „Frezele mele” înainte de „Salvează” (și pe seturile pe material): o confirmare, nu un refuz. Numele probei de toleranță 0 a reliefului, ca în manual (mărunțișul recenziei lui 24.1↑c). Probele întâi, văzute căzând; otrăvurile 21 / 21 (10 unitare, 11 din browser). Pornirea neschimbată (cu ușa și cu Atelierul 124,4 / 125); fără schemă nouă; serverul nu se schimbă.",
+      "en": "**Spindle speed written with a dot** (moves the machine; ADR 0291, “Implementation 28.9↑f”; finding 1 of the 21.12 audit, started by the owner, “Start 1, 2 and 3”, relayed by the main session). In Romanian, the empty spindle speed field showed “18.000”, and whoever typed what they saw got `M3 S18`; in English, “18,000” also gave 18. The suggested values (the empty fields, the summary, the label's tip) are now written without thousands grouping, in both languages, and, typed as they look, give the program of the empty fields, byte for byte. The spindle speed, feed and plunge refuse the form that looks like a thousands separator (“18.000”, “18,000”, “1.000.000”, in both languages), with the reason on the field (“write 18000”); the millimetre fields are unchanged. Below a tenth of `$30` (from the pasted `$$`), otherwise below 1000 rpm, a tick before Export, and in “My bits” before “Save” (also on the material sets): a confirmation, not a refusal. The name of the relief's tolerance-0 test, as in the manual (the nit from the review of 24.1↑c). Tests first, seen failing; poisons 21 / 21 (10 unit, 11 in the browser). Startup unchanged (with the door and the Workshop 124.4 / 125); no new schema; the server does not change."
     },
     "3310865a1203140b": {
       "ro": "Probele cu praguri de timp se măsoară singure",

@@ -260,12 +260,13 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   const rotundaAici = p.tip === 'profil' || p.tip === 'buzunar' || p.tip === 'tesire' || p.tip === 'textura';
   // Turația, avansul și plonjarea, doar pe o freză scrisă de mână (ADR 0291 §3, felia 28.8↑p); goale, cele implicite.
   const regimRau = p.origineScula === null ? campuriRegimGresite(p.regimMana) : [];
-  // Rezumatul lor, pe rândul strâns: valorile cu care taie freza (cele scrise, cu golurile luate din lucrare).
+  // Rezumatul lor, pe rândul strâns: valorile cu care taie freza (cele scrise, cu golurile luate din lucrare). Fără gruparea
+  // miilor (felia 28.9↑f): în română, „18.000” se citea 18, iar omul scrie ce vede.
   const regimFolosit = regimDinRand(p.regimMana);
   const rezumatRegim = regimFolosit === undefined ? t('export.regim.rezumat.gresit')
     : t(regimFolosit === null ? 'export.regim.rezumat.implicit' : 'export.regim.rezumat', {
-      turatie: fmtFreza.format(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: fmtFreza.format(regimFolosit?.avans ?? AVANS_IMPLICIT),
-      plonjare: fmtFreza.format(regimFolosit?.plonjare ?? PLONJARE_IMPLICITA),
+      turatie: text(regimFolosit?.turatie ?? TURATIE_IMPLICITA), avans: text(regimFolosit?.avans ?? AVANS_IMPLICIT),
+      plonjare: text(regimFolosit?.plonjare ?? PLONJARE_IMPLICITA),
     });
   const grupuri = grupuriOperatie({
     tip: p.tip, deschis, inele: p.strategie === 'inele', incrustatie: vc && p.incrustatie, banda: vc && p.incrustatie && p.jurDop === 'banda',
@@ -408,22 +409,22 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
         <details className="dx-regim" data-regim>
           <summary>{rezumatRegim}</summary>
           <div className="dx-rand">
-          <label title={t('export.regim.turatie.titlu', { n: fmtFreza.format(TURATIE_IMPLICITA) })}>
+          <label title={t('export.regim.turatie.titlu', { n: text(TURATIE_IMPLICITA) })}>
             {t('export.regim.turatie')}
             <input type="text" inputMode="numeric" value={p.regimMana.turatie} data-camp="turatie" disabled={doarCitire} className="regim"
-              placeholder={fmtFreza.format(TURATIE_IMPLICITA)} aria-invalid={regimRau.includes('turatie')}
+              placeholder={text(TURATIE_IMPLICITA)} aria-invalid={regimRau.includes('turatie')}
               onChange={(ev) => { schimba(o.cheie, { regimMana: { ...p.regimMana, turatie: ev.target.value } }); }} />
           </label>
-          <label title={t('export.regim.avans.titlu', { n: fmtFreza.format(AVANS_IMPLICIT) })}>
+          <label title={t('export.regim.avans.titlu', { n: text(AVANS_IMPLICIT) })}>
             {t('export.regim.avans')}
             <input type="text" inputMode="decimal" value={p.regimMana.avans} data-camp="avans" disabled={doarCitire} className="regim"
-              placeholder={fmtFreza.format(AVANS_IMPLICIT)} aria-invalid={regimRau.includes('avans')}
+              placeholder={text(AVANS_IMPLICIT)} aria-invalid={regimRau.includes('avans')}
               onChange={(ev) => { schimba(o.cheie, { regimMana: { ...p.regimMana, avans: ev.target.value } }); }} />
           </label>
-          <label title={t('export.regim.plonjare.titlu', { n: fmtFreza.format(PLONJARE_IMPLICITA) })}>
+          <label title={t('export.regim.plonjare.titlu', { n: text(PLONJARE_IMPLICITA) })}>
             {t('export.regim.plonjare')}
             <input type="text" inputMode="decimal" value={p.regimMana.plonjare} data-camp="plonjare" disabled={doarCitire} className="regim"
-              placeholder={fmtFreza.format(PLONJARE_IMPLICITA)} aria-invalid={regimRau.includes('plonjare')}
+              placeholder={text(PLONJARE_IMPLICITA)} aria-invalid={regimRau.includes('plonjare')}
               onChange={(ev) => { schimba(o.cheie, { regimMana: { ...p.regimMana, plonjare: ev.target.value } }); }} />
           </label>
           </div>
