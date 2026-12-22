@@ -25,7 +25,9 @@ o('E02', CL, ":is(.fereastra-masina, .fereastra-imprimanta, .fereastra-extensie)
   ":is(.fereastra-masina, .fereastra-extensie):not([hidden]) ~ [data-loc='foi']", 'e2e', 'filele rămân peste Imprimanta')
 o('E04', B, "    if (e.key === 'Escape' && meniu !== null) {", "    if (e.key === 'Escape' && meniu === undefined) {", 'e2e',
   'Escape cu focusul pe filă nu închide meniul')
-o('E05', B, "    el.style.left = `${Math.max(0, Math.min(meniu.x, p.tinta.clientWidth - el.offsetWidth))}px`;",
-  "    el.style.left = `${Math.max(0, meniu.x)}px`;", 'e2e', 'meniul ultimei file iese din locul filelor la dreapta')
+o('E05', B, "el.style.left = `${Math.max(0, Math.min(meniu.x, p.tinta.clientWidth - el.offsetWidth))}px`;",
+  "el.style.left = `${Math.max(0, meniu.x)}px`;", 'e2e', 'meniul ultimei file iese din locul filelor la dreapta')
+# E06, practic echivalentă în probă: meniul foii e deja adus (îl aduce arborele), deci are lățimea la prima așezare;
+# observatorul păzește o rețea lentă.
 o('E06', B, "    const ro = new ResizeObserver(aseaza);\n    ro.observe(el);\n", "    const ro = new ResizeObserver(aseaza);\n",
   'e2e', 'meniul venit la cerere nu se mai așază după ce își primește lățimea')
