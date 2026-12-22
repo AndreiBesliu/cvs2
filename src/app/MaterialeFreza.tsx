@@ -10,12 +10,15 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import { calculeazaAvans, MARGINI_FZ, MARGINI_VC, type MotivAvans } from '../model/calculatorAvans.ts';
 import { CAMPURI_SET, MARGINI_FREZA, type CampSet, type MotivFreza, type SetMaterial } from '../model/freza.ts';
-import { citesteNumar, textNumar } from '../ui/numar.ts';
+import { citesteNumar, citesteViteza, textNumar } from '../ui/numar.ts';
 
 /** Un set, ca text scris de om; `brut` e setul citit (cu câmpurile lui necunoscute), null pentru unul nou. */
 export type SetText = { readonly material: string } & { readonly [C in CampSet]: string } & { readonly brut: Readonly<Record<string, unknown>> | null };
 
 const numar = (s: string): number => citesteNumar(s.trim()) ?? Number.NaN;
+/** O viteză (turația, avansul, plonjarea): „18.000” arată a separator de mii, deci e greșit, nu 18 (felia 28.9↑f). */
+const viteza = (s: string): number => citesteViteza(s.trim()) ?? Number.NaN;
+const eViteza = (c: CampSet): boolean => c === 'turatie' || c === 'avans' || c === 'plonjare';
 
 /** Seturile ca text (pentru editor), din freză. */
 export function seturiText(seturi: readonly SetMaterial[] | undefined, ro: boolean): SetText[] {
@@ -29,7 +32,7 @@ export function seturiText(seturi: readonly SetMaterial[] | undefined, ro: boole
 export function seturiNumere(seturi: readonly SetText[]): SetMaterial[] {
   return seturi.map((s) => ({
     ...(s.brut ?? {}), material: s.material,
-    ...Object.fromEntries(CAMPURI_SET.map((c) => [c, numar(s[c])])) as { [C in CampSet]: number },
+    ...Object.fromEntries(CAMPURI_SET.map((c) => [c, (eViteza(c) ? viteza : numar)(s[c])])) as { [C in CampSet]: number },
   }));
 }
 
@@ -89,7 +92,7 @@ export function CalculatorAvans({ unde, diametru, taisuri, turatie, dezactivat, 
   const [vc, setVc] = useState('');
   const [rezultat, setRezultat] = useState<{ readonly ok: boolean; readonly text: string } | null>(null);
   const calculeaza = (): void => {
-    const r = calculeazaAvans({ diametru, taisuri, fz: numar(fz), vc: vc.trim() === '' ? null : numar(vc), turatie: numar(turatie) });
+    const r = calculeazaAvans({ diametru, taisuri, fz: numar(fz), vc: vc.trim() === '' ? null : numar(vc), turatie: viteza(turatie) });
     if (!r.ok) { setRezultat({ ok: false, text: textMotivAvans(r.motiv, ro) }); return; }
     onScrie(textNumar(r.turatie, ro), textNumar(r.avans, ro));
     setRezultat({ ok: true, text: t('freze.calculator.scrise', { turatie: textNumar(r.turatie, ro), avans: textNumar(r.avans, ro) }) });

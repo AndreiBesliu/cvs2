@@ -7,7 +7,7 @@ import {
   type ParametriExport, type RezumatFoi, type RezumatJob, type SimulareExport, type CapeteCanelura, type FormaRampa, type NodCanelura,
   type ParametriCanelura, type Coliziune, type LocOcolit,
 } from './actiuniExportTipuri.ts';
-import { citesteNumar } from './numar.ts';
+import { citesteNumar, citesteViteza, textNumar } from './numar.ts';
 
 /*
  * Rândul unei operații în fereastra exportului și ajutoarele lui pure (ADR 0290, felia 28.8↑f-3): tipurile, implicitele,
@@ -1606,14 +1606,38 @@ const gol = (s: string): boolean => s.trim() === '';
 
 /**
  * Câmpurile greșite ale valorilor de lucru scrise de mână, ca la ușa documentului (v27): turația un întreg între 1 și plafon,
- * avansul și plonjarea peste 0, cel mult plafonul. Un câmp gol nu e greșit: ia valoarea implicită a lucrării.
+ * avansul și plonjarea peste 0, cel mult plafonul. Un câmp gol nu e greșit: ia valoarea implicită a lucrării. O viteză scrisă
+ * cu punct sau cu virgulă între mii („18.000”) e greșită (`citesteViteza`, felia 28.9↑f): altfel ar fi 18 rot/min.
  */
 export function campuriRegimGresite(r: RegimRand): ReadonlyArray<'turatie' | 'avans' | 'plonjare'> {
   const max = MARGINI_OPERATIE.regimFreza, rez: Array<'turatie' | 'avans' | 'plonjare'> = [];
-  if (!gol(r.turatie) && !intregInMargini(r.turatie, max)) rez.push('turatie');
-  if (!gol(r.avans) && !inMargini(r.avans, max)) rez.push('avans');
-  if (!gol(r.plonjare) && !inMargini(r.plonjare, max)) rez.push('plonjare');
+  const t = citesteViteza(r.turatie), a = citesteViteza(r.avans), p = citesteViteza(r.plonjare);
+  if (!gol(r.turatie) && !(t !== null && Number.isInteger(t) && t >= 1 && t <= max)) rez.push('turatie');
+  if (!gol(r.avans) && !(a !== null && a > 0 && a <= max)) rez.push('avans');
+  if (!gol(r.plonjare) && !(p !== null && p > 0 && p <= max)) rez.push('plonjare');
   return rez;
+}
+
+/**
+ * Valorile sugerate în câmpurile goale (felia 28.9↑f): cele ale lucrării, fără gruparea miilor, în ambele limbi (în română,
+ * „18.000” se citea 18). Scrise cum se văd, dau exact valorile lucrării.
+ */
+export function sugestieRegim(virgula: boolean): RegimRand {
+  return { turatie: textNumar(TURATIE_IMPLICITA, virgula), avans: textNumar(AVANS_IMPLICIT, virgula), plonjare: textNumar(PLONJARE_IMPLICITA, virgula) };
+}
+
+/**
+ * Frezele cu turația știută sub prag (felia 28.9↑f), o dată fiecare, după T, apoi după turație: fereastra le spune și cere o
+ * bifă înainte de Exportă. Turația necunoscută e a lucrării (18 000 rot/min), deci nu e sub prag.
+ */
+export function turatiiSubPrag(
+  scule: ReadonlyMap<number, ReadonlyMap<string, { readonly turatie: number | undefined }>>, prag: number,
+): ReadonlyArray<{ readonly numar: number; readonly turatie: number }> {
+  const rez: Array<{ readonly numar: number; readonly turatie: number }> = [];
+  for (const [numar, m] of scule) {
+    for (const turatie of new Set([...m.values()].map((x) => x.turatie))) if (turatie !== undefined && turatie < prag) rez.push({ numar, turatie });
+  }
+  return rez.sort((a, b) => a.numar - b.numar || a.turatie - b.turatie);
 }
 
 /**
@@ -1623,7 +1647,7 @@ export function campuriRegimGresite(r: RegimRand): ReadonlyArray<'turatie' | 'av
 export function regimDinRand(r: RegimRand): ValoriLucru | null | undefined {
   if (gol(r.turatie) && gol(r.avans) && gol(r.plonjare)) return null;
   if (campuriRegimGresite(r).length > 0) return undefined;
-  const x = (s: string, implicit: number): number => (gol(s) ? implicit : citesteNumar(s) ?? implicit);
+  const x = (s: string, implicit: number): number => (gol(s) ? implicit : citesteViteza(s) ?? implicit);
   return { turatie: x(r.turatie, TURATIE_IMPLICITA), avans: x(r.avans, AVANS_IMPLICIT), plonjare: x(r.plonjare, PLONJARE_IMPLICITA) };
 }
 

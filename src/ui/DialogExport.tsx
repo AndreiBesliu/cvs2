@@ -7,14 +7,14 @@ import { t, type CheieSimpla } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import {
   bazaFisier, INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA, LUNGIME_NUME, MARGINI_OPERATIE, motivNume,
-  PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, propunereNume, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
+  PARCARE_MAXIMA, pasLateralImplicit, POSTURI_EXPORT, pragTuratieMica, propunereNume, turatieMaximaDin, Z_SIGUR_MAXIM, Z_SIGUR_MINIM,
   PUNTI_DOP_DREPT, SUPRACURSA_MAXIMA, TURATIE_IMPLICITA, UNGHI_V_IMPLICIT, type Coborare, type IdContract, type IesireFoaie, type InceputFisier, type ParametriExport,
   type Coliziune, type RezumatFoi, type RezumatJob, type StrategieScula, type TimpPortiune, type Unitati,
 } from './actiuniExportTipuri.ts';
 import { durata } from './durata.ts';
 import { motivPeInteles } from './motivCalcul.ts';
 import { propuneriLungime } from './propuneriColiziune.ts';
-import { citesteNumar, textNumar } from './numar.ts';
+import { citesteNumar, faraMii, pareMii, textNumar } from './numar.ts';
 import { legaturi, muta, ordineAutomata, ordineDinRanguri, ordineDinRanguriPeFoi, peFoi, riscuri, type RandOrdine } from './ordineExport.ts';
 import { PrevizualizareSimulare } from './PrevizualizareSimulare.tsx';
 import { useLimba } from './useLimba.ts';
@@ -42,7 +42,7 @@ import {
   AER_IMPLICIT, campuriAerGresite, parametriAer, type SetariAer,
   type CopieRand, type ParametriIncrucisariRand, type RezultatInapoi, type UndeFreza, campuriRegimGresite, campuriSculaGresite, cheieFreza, cheieFrezaT, regimDinRand, REGIM_GOL, cuNumarT, numarDupaConflict, type FrezaT, type LocFreza,
   campuriPerete, campuriPereteGresite, campuriPerna, campuriPernaGresite, pernaDinRand, sectiuneDinRand, UNGHI_PERETE_IMPLICIT,
-  campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand,
+  campuriTextura, campuriTexturaGresite, pasLateralTexturaBun, texturaDinRand, turatiiSubPrag,
   type ValoriOperatie, type HartieRand, type IntrareHartie, type RandBanca, type PlanBancaRand, formaDinRand, UNGHI_BURGHIU_RAND, inaltimeProfilRand, motivProfilRand, profilPermis, RAZA_COLT_IMPLICITA, razaColtRand, rotundaPermisa, decalareDinRand, motivDecalareRand, caneluraDinRand, motivCaneluraRand, LUNGIME_CANELURA_IMPLICITA, incrucisariDinRand, motivIncrucisariRand, JOC_INCRUCISARI_IMPLICIT, LUNGIME_INCRUCISARI_IMPLICITA, fundProfilRand, limitaDeseuRand, siluetaTinuta,
 } from './exportRand.ts';
 
@@ -663,6 +663,8 @@ export function DialogExport(
   const foaieDe = new Map((dateToate?.foi ?? []).flatMap((f, k) => f.chei.map((c) => [c, k] as const)));
   // Bifa ordinii riscante: se șterge la orice mutare (ordinea nouă e alta decât cea văzută).
   const [riscAcceptat, setRiscAcceptat] = useState(false);
+  // Lista turațiilor mici bifată (felia 28.9↑f): o turație nouă sau alt prag cere o bifă nouă.
+  const [turatiiVazute, setTuratiiVazute] = useState<string | null>(null);
   // Rândul tras cu mânerul, cât ține tragerea.
   const [tras, setTras] = useState<string | null>(null);
   const cere = stare && !stare.ok ? stare.cereConfirmare : undefined;
@@ -1019,6 +1021,15 @@ export function DialogExport(
       ? `${x.eticheta} ${t('export.freza.turatie-scurt', { n: fmtMargine.format(x.turatie ?? TURATIE_IMPLICITA) })}` : x.eticheta]))] as const;
   }));
   const conflict = [...scule].find(([, ds]) => ds.size > 1);
+  /**
+   * Turația mică (felia 28.9↑f): frezele cu turația știută sub o zecime din `$30` (din `$$`-ul lipit), altfel sub 1000 rot/min.
+   * Nu e un refuz (pe `$30=1000`, S e o scară, iar S500 e bun), ci o bifă înainte de Exportă, ținută pe lista văzută.
+   */
+  const turatieMaxima = turatieMaximaDin(setariMasina);
+  const pragTuratie = pragTuratieMica(turatieMaxima);
+  const turatiiMici = turatiiSubPrag(sculeBrut, pragTuratie);
+  const cheieTuratii = turatiiMici.length > 0 ? JSON.stringify([pragTuratie, turatiiMici]) : null;
+  const turatieOprita = cheieTuratii !== null && turatiiVazute !== cheieTuratii;
   /** O freză pe numărul ciocnit (felia 28.8↑j): doar câmpurile ei se înroșesc. */
   const ciocnitT = (x: string): boolean => conflict !== undefined && citesteNumar(x) === conflict[0];
   /** Grupul fișei în care stă freza unui loc (cel în care se spune conflictul ei). */
@@ -1723,7 +1734,9 @@ export function DialogExport(
             : c === 'raza' ? t('motiv.camp.raza-colt', { max: ((d) => (d !== null ? fmtMargine.format(d / 2) : '–'))(citesteNumar(p.diametruScula)) })
               : t('motiv.camp.unghi-v', { min: fmtMargine.format(MARGINI_OPERATIE.unghiVMinim), max: fmtMargine.format(MARGINI_OPERATIE.unghiV) }))),
         // Turația, avansul și plonjarea scrise de mână (felia 28.8↑p): fiecare câmp greșit, cu marginile lui.
-        ...(p.origineScula === null ? campuriRegimGresite(p.regimMana) : []).map((c) => t(`motiv.camp.${c}`, { max: fmtMargine.format(MARGINI_OPERATIE.regimFreza) })),
+        // Una scrisă cu punct sau cu virgulă între mii (felia 28.9↑f) își spune forma bună, doar cifrele.
+        ...(p.origineScula === null ? campuriRegimGresite(p.regimMana) : []).map((c) => (pareMii(p.regimMana[c])
+          ? t(`motiv.camp.${c}-mii`, { mii: faraMii(p.regimMana[c]) }) : t(`motiv.camp.${c}`, { max: fmtMargine.format(MARGINI_OPERATIE.regimFreza) }))),
       ];
       case 'adancime': return t('motiv.camp.adancime', { max: fmtMargine.format(MARGINI_OPERATIE.adancime) });
       case 'pas': return t('motiv.camp.pas', { max: fmtMargine.format(MARGINI_OPERATIE.adancime) });
@@ -2536,9 +2549,9 @@ export function DialogExport(
             {ocolibile && (
               <div className="butoane">
                 <button type="button" data-buton="ocoleste" title={t('export.coliziune.ocoleste.titlu')}
-                  disabled={!valid || (cere !== undefined && !bifat) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite}
+                  disabled={!valid || (cere !== undefined && !bifat) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}
                   onClick={() => {
-                    if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite) return;
+                    if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita) return;
                     setOcolireCeruta(coliziuni);
                     onExporta(cerereFereastra({ ocolire: coliziuni }));
                   }}>
@@ -2558,6 +2571,21 @@ export function DialogExport(
             </label>
           </div>
         ) : <p role="status" className="avertisment" data-testid="placute-iesire">{textPlacute}</p>)}
+        {cheieTuratii !== null && (
+          <div className="confirmare-iesire" data-testid="turatie-mica">
+            <div role="alert">
+              {turatiiMici.map((x) => (
+                <p key={`${x.numar}-${x.turatie}`}>{t('export.turatie.mica', { n: x.numar, turatie: fmtMargine.format(x.turatie), prag: fmtMargine.format(pragTuratie) })}</p>
+              ))}
+              <p>{turatieMaxima !== null ? t('export.turatie.mica.setari', { max: fmtMargine.format(turatieMaxima) }) : t('export.turatie.mica.implicit')}</p>
+            </div>
+            <label>
+              <input type="checkbox" checked={!turatieOprita} data-camp="confirma-turatie"
+                onChange={(e) => { setTuratiiVazute(e.target.checked ? cheieTuratii : null); }} />
+              {t('export.turatie.confirma')}
+            </label>
+          </div>
+        )}
         {riscuriOrdine.length > 0 && (
           <div className="confirmare-iesire" data-testid="risc-ordine">
             <div role="alert">
@@ -2575,10 +2603,10 @@ export function DialogExport(
             <p role="status" className="nota" data-nota="unde-tine-puse">{t('export.urechi.undeTine.puse', { n: undeTinePuse })}</p>
           )}
         <div className="butoane">
-          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite}
+          <button type="button" disabled={!valid || (cere !== undefined && !bifat) || (coliziuni !== undefined && !coliziuniBifate) || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}
             data-buton="exporta" data-trimite={trimiteAcum || undefined} title={valid ? undefined : motivInvalid}
             onClick={() => {
-              if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite) return;
+              if (!valid || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita) return;
               onExporta(cerereFereastra({
                 ...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),
                 // După ocolire (ADR 0395), atingerile 2D rămase se confirmă cu ocolirea tot cerută, pe aceeași listă.

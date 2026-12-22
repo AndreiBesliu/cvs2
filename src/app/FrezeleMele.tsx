@@ -31,11 +31,13 @@ import { aceeasiGeometrie } from '../model/dinCatalog.ts';
 import { FELURI_PROFIL, profilFreza } from '../model/profilFreza.ts';
 import { PLAFON, UNGHI_V_IMPLICIT } from '../model/document.ts';
 import { cuFrezeleBrowserului, deAdusDinBrowser, type Alegere } from '../model/frezeSincron.ts';
-import { citesteNumar, textNumar } from '../ui/numar.ts';
+import { pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
+import { citesteNumar, citesteViteza, faraMii, pareMii, textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import type { Config } from './config.ts';
 import { useContTinut } from './dreptCont.ts';
 import { CHEIE_LOCALA, cheieCont, frezeMele, useFrezeMele, type ProblemeLista } from './frezeMele.ts';
+import { useMasinaMea } from './masinaMea.ts';
 import { useSincronizare } from './frezeSincronizare.ts';
 import { cuFrezeleStandard, frezeleStandard, numePropus } from './frezeStandard.ts';
 import { EditorPuncte, PuncteFisa, type PunctText, type SursaSilueta } from './SiluetaDesenata.tsx';
@@ -55,6 +57,8 @@ const CAMPURI_NUMERE: readonly Exclude<CampFreza, CampText | 'puncte' | 'materia
   'lungimeLibera', 'coada',
 ];
 const OPTIONALE: ReadonlySet<CampFreza> = new Set(['tais', 'taisuri', 'raza', 'treapta', 'lungimeLibera', 'coada']);
+/** Vitezele (turația, avansul, plonjarea): citite cu `citesteViteza`, deci „18.000” e greșit (felia 28.9↑f). */
+const VITEZE: ReadonlySet<CampFreza> = new Set(['turatie', 'avans', 'plonjare']);
 /** Cel mai mare număr al fiecărui câmp, pentru mesajul marginilor. */
 const MAXIM: Readonly<Partial<Record<CampFreza, number>>> = {
   diametru: MARGINI_FREZA.diametru, tais: MARGINI_FREZA.tais, taisuri: MARGINI_FREZA.taisuri, numar: MARGINI_FREZA.numar,
@@ -120,7 +124,9 @@ function frezaDin(c: Ciorna, ro: boolean): Freza {
   };
   for (const k of CAMPURI_NUMERE) {
     const s = c[k].trim();
-    v[k] = s === '' ? (OPTIONALE.has(k) ? undefined : Number.NaN) : (citesteNumar(s) ?? Number.NaN);
+    // Vitezele: „18.000” arată a separator de mii, deci e greșit, nu 18 rot/min (felia 28.9↑f).
+    const citeste = VITEZE.has(k) ? citesteViteza : citesteNumar;
+    v[k] = s === '' ? (OPTIONALE.has(k) ? undefined : Number.NaN) : (citeste(s) ?? Number.NaN);
   }
   if (!areUnghi(c.fel)) v['unghi'] = undefined;
   if (!areVarf(c.fel)) v['varf'] = undefined;
@@ -355,6 +361,22 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
   const idEditor = aleasa === 'nou' ? null : aleasa;
   const probleme: ProblemeFreza = freza ? problemeFreza(freza, stare.freze, idEditor) : {};
   const schimbata = ciorna !== null && initiala !== null && JSON.stringify(ciorna) !== JSON.stringify(initiala);
+  /*
+    Turația mică (felia 28.9↑f): fiecare turație a frezei (cea de lucru și a fiecărui set pe material) sub o zecime din `$30` (din
+    `$$`-ul ținut în „Mașina mea”), altfel sub 1000 rot/min, cere o bifă înainte de „Salvează”. Nu e un refuz: pe un controler
+    cu `$30=1000`, S e o scară, iar S500 e bun. Bifa ține lista văzută: o turație nouă sau alt prag cere o bifă nouă.
+  */
+  const masina = useMasinaMea();
+  const turatieMaxima = turatieMaximaDin(masina.setari);
+  const pragTuratie = pragTuratieMica(turatieMaxima);
+  const mica = (x: number): boolean => Number.isFinite(x) && x > 0 && x < pragTuratie;
+  const turatiiMici = freza ? [
+    ...(mica(freza.turatie) ? [{ unde: t('freze.turatie'), turatie: freza.turatie }] : []),
+    ...(freza.materiale ?? []).filter((m) => mica(m.turatie)).map((m) => ({ unde: m.material, turatie: m.turatie })),
+  ] : [];
+  const cheieTuratii = turatiiMici.length > 0 ? JSON.stringify([pragTuratie, turatiiMici]) : null;
+  const [turatiiVazute, setTuratiiVazute] = useState<string | null>(null);
+  const turatieOprita = cheieTuratii !== null && turatiiVazute !== cheieTuratii;
 
   // O schimbare venită din cont (sau din altă filă) pe freza din editor, nesalvată aici: editorul o arată; ștearsă, se închide.
   useEffect(() => {
@@ -397,6 +419,11 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
       setToateProblemele(true);
       setMesaj(t('freze.motiv.campuri'));
       refEditor.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return null;
+    }
+    if (turatieOprita) {
+      setMesaj(t('freze.turatie.confirma-intai'));
+      refEditor.current?.querySelector<HTMLElement>('[data-freze-camp="confirma-turatie"]')?.focus();
       return null;
     }
     const r = await biblioteca.salveaza(idEditor, freza);
@@ -631,9 +658,13 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
   };
   const vizibila = (k: CampFreza): boolean => !!probleme[k] && (toateProblemele
     || (ciorna !== null && initiala !== null && JSON.stringify(ciorna[k]) !== JSON.stringify(initiala[k])));
-  const textMotiv = (k: CampFreza, m: MotivFreza): string => {
+  const textMotiv = (k: CampFreza, m: MotivFreza, scris?: string): string => {
+    // Textul câmpului: o viteză scrisă cu punct sau cu virgulă între mii își spune forma bună (felia 28.9↑f).
+    const text = scris ?? (ciorna !== null && k !== 'puncte' && k !== 'materiale' ? ciorna[k] : '');
     switch (m) {
-      case 'lipsa': return k === 'puncte' ? t('freze.motiv.puncte.lipsa') : t('freze.motiv.lipsa');
+      case 'lipsa':
+        if (VITEZE.has(k) && pareMii(text)) return t('freze.motiv.mii', { mii: faraMii(text) });
+        return k === 'puncte' ? t('freze.motiv.puncte.lipsa') : t('freze.motiv.lipsa');
       case 'intreg': return t('freze.motiv.intreg');
       case 'varf': return t('freze.motiv.varf');
       case 'con': return t(freza!.fel === 'v' || freza!.fel === 'gravare' ? 'freze.motiv.con' : 'freze.motiv.capat', { con: textNumar(Math.ceil(inaltimeCon(freza!) * 1000) / 1000, ro) });
@@ -763,7 +794,7 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     let text: string;
     if (c === null || c === 'material') text = textMotiv('materiale', motiv);
     else if (motiv === 'margini') text = t('freze.motiv.margini', { max: textNumar(MARGINI_FREZA[c], ro) });
-    else text = textMotiv(c, motiv);
+    else text = textMotiv(c, motiv, ciorna?.materiale[set]?.[c]);
     return c === null || c === 'material' ? t('freze.motiv.set', { n: set + 1, text: mic(text) })
       : t('freze.motiv.set.camp', { n: set + 1, camp: mic(etichetaSet(c)), text: mic(text) });
   })();
@@ -1170,6 +1201,19 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
                     <button type="button" data-freze="sterge-da" className="pericol" onClick={sterge}>{t('freze.sterge.da')}</button>
                     <button type="button" data-buton="renunta" onClick={() => { setStergere(false); }}>{t('freze.sterge.nu')}</button>
                   </div>
+                </div>
+              ) : null}
+              {cheieTuratii !== null ? (
+                <div className="confirmare-iesire" data-freze="turatie-mica">
+                  <div role="alert">
+                    {turatiiMici.map((x) => <p key={`${x.unde}-${x.turatie}`}>{t('freze.turatie.mica', { unde: x.unde, turatie: nr(x.turatie), prag: nr(pragTuratie) })}</p>)}
+                    <p>{turatieMaxima !== null ? t('freze.turatie.mica.setari', { max: nr(turatieMaxima) }) : t('freze.turatie.mica.implicit')}</p>
+                  </div>
+                  <label>
+                    <input type="checkbox" data-freze-camp="confirma-turatie" checked={!turatieOprita} disabled={doarCitire}
+                      onChange={(e) => { setTuratiiVazute(e.currentTarget.checked ? cheieTuratii : null); setMesaj(''); }} />
+                    {t('freze.turatie.confirma')}
+                  </label>
                 </div>
               ) : null}
               <div className="butoane freze-butoane">
