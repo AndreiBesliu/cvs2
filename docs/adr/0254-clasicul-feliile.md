@@ -377,7 +377,7 @@ doar din stocare, deci cu o reîncărcare; alegerea din Aspectul e a lui 28.2↑
 
 Docurile cu file, partea din stânga (cerută de sesiunea principală pe 21.12, la „ok, continua cu recomandarile liniilor” al
 owner-ului; schița e planșa „B · Panourile Proiect și Vectori” de pe canvas). **Fila Trasee** (ordinea tăierii cu timpul
-fiecărei operații) vine în **28.2↑-29**; filele foilor sub planșă rămân în 28.2↑-15.
+fiecărei operații) vine în **28.2↑-29**; filele foilor sub planșă vin în 28.2↑-15.
 
 - **Filele** le pune modulul editării, cât aranjamentul are bara de meniuri, în panoul listei din docul din stânga
   (`FileStanga`, în bucata barei de meniuri): **Proiect** e arborele de azi, **Vectori** straturile foii active. Fila aleasă
@@ -418,6 +418,27 @@ Reparațiile recenziei lui 28.2↑-14 (50891359178):
 - Comentariile rămase pe funcția greșită (`Editare.tsx`, `actiuniDocumentCalcul.ts`), puse la locul lor.
 
 Pornirea, neschimbată.
+
+## Implementarea (28.2↑-15)
+
+Filele foilor sub pânză (cerute de sesiunea principală pe 22.12, după -29; schița „Planșele” de pe canvas: „Sub planșă, ca
+foile unui tabel; clic dreapta pe filă dă meniul foii”):
+
+- **Ce arată:** o filă pe foaie, cu numele ei (al omului sau „Foaia N”), iar în sfat mărimea, materialul și câte piese are,
+  ca rândul foii din arbore. Fila activă e marcată (fondul ales și o linie sus) și e singura în ordinea Tab-ului. Un clic o
+  face activă (ca rândul din arbore: nu cu un dialog deschis); **+** e „Foaie nouă” (`foaie.adauga`); clic dreapta, tasta
+  Meniu sau Shift+F10 dau meniul foii, chiar `MeniuFoaie` din arbore și de sub foaia de pe pânză, ieșit în sus, deasupra
+  filei. Săgețile stânga și dreapta (de la capăt la capăt), Home și End trec între file și le fac active, ca filele docului
+  din stânga. Într-o filă care doar citește rămân doar filele, fără „+” și fără meniu.
+- **Unde:** un loc nou al Clasicului, `foi` (în `LOCURI`), pe un rând al grilei doar sub coloana pânzei (`'stanga foi
+  dreapta'`), deci docurile coboară până la marginea lui de jos, iar zona liberă (`centru`) se oprește deasupra lui: foaia
+  potrivită nu intră sub file. Locul e o insulă, ca docurile de lângă el; cu multe foi, rândul se derulează orizontal, cu
+  fila activă adusă la vedere (fără `scrollIntoView`, care ar putea derula și grila aplicației).
+- **Cipul foii din bara de jos** („Foaia 2 · 2 din 3”) rămâne: e cel din schiță („Foaia 1 din 3”).
+- **Pornirea:** aplicația dă editării lista foilor, activarea și acțiunile foilor prin obiectul `meniuri` (trei câmpuri), iar
+  filele vin în bucata barei de meniuri: +0,020 kB în pornire, +0,033 kB cu ușa (123,895 → 123,927; cu ușa și cu Atelierul
+  124,358 → 124,391 / 125). Încercat și lăsat: aceleași funcții ținute în constante (mai mare după gzip, 117,093); mutarea
+  lui „Adaugă dreptunghi / cerc” în calculul la cerere (probele unitare și primele clicuri ar aștepta calculul).
 
 ## Implementarea (28.2↑-29)
 

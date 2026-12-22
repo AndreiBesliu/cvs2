@@ -17,6 +17,7 @@ import { areArce, documentTransformat, formeScalate, matriceInclinare, transform
 import type { ContextDocument } from '../ui/actiuniDocument.ts';
 import type { ProgramOcolit, RezumatJob } from '../ui/actiuniExportTipuri.ts';
 import type { StareTraseu } from '../ui/actiuniExportCalcul.ts';
+import type { ActiuniFoi, FoaieLista } from '../ui/ListaVectori.tsx';
 import type { Program } from '../ir/ir.ts';
 import {
   adaugaLaSelectie, aleseInCadru, ancoraLipita, ancoraLovita, citesteRetea, comutaInSelectie, cutieFormelor, cutiiAlese, FARA_TASTE, felCadru, fixulLuiAlt,
@@ -209,6 +210,7 @@ function instantaLa(doc: Document, x: number, y: number, toleranta: number, inde
 /** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
 const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
 const FileStanga = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileStanga }), () => ({ default: () => null })));
+const FileFoi = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileFoi }), () => ({ default: () => null })));
 const ZoomLista = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.ZoomLista }), () => ({ default: () => null })));
 /**
  * Vederea 3D (ADR 0057): o bucată la cerere a modulului ăstuia, cu WebGL-ul și calculul ei; adusă abia la primul clic pe
@@ -466,6 +468,8 @@ export type ProprietatiEditare = {
     readonly scara: Semnal<number | null>; readonly zoomLa: (factor: number) => void;
     /** Traseul și timpul lui, pentru fila Trasee a Clasicului (felia 28.2↑-29), ca în cipul din bara de jos. */
     readonly traseu?: StareTraseu | null; readonly timp?: { readonly program: Program; readonly r: RezumatJob } | null;
+    /** Foile proiectului, pentru filele de sub pânză ale Clasicului (felia 28.2↑-15): ca în listă, cu meniul foii; null: doar citit. */
+    readonly foi?: readonly FoaieLista[]; readonly activeazaFoaia?: (id: string) => void; readonly actiuniFoi?: ActiuniFoi | null;
   };
 };
 
@@ -932,6 +936,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locMeniuri, setLocMeniuri] = useState<HTMLElement | null>(null);
   // Locul barei de stare a Clasicului (felia 28.2↑-4): zoomul ca listă, la capătul ei.
   const [locStare, setLocStare] = useState<HTMLElement | null>(null);
+  // Locul filelor foilor, sub pânză (felia 28.2↑-15), dacă aranjamentul îl are.
+  const [locFoi, setLocFoi] = useState<HTMLElement | null>(null);
   // Panoul listei, unde pune Clasicul filele docului din stânga (felia 28.2↑-14); doar cât aranjamentul are bara de meniuri.
   const [locFile, setLocFile] = useState<HTMLElement | null>(null);
   // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14): felurile alese de om; pânza și
@@ -971,6 +977,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     setLocBaraTraseu(document.getElementById('loc-bara-traseu'));
     setLocMeniuri(document.getElementById('loc-meniuri'));
     setLocStare(document.getElementById('loc-stare'));
+    setLocFoi(document.getElementById('loc-foi'));
   });
   // Tastele ținute acum, pentru rândul tastelor (ADR 0240 §E.25): evidențiate cât se țin.
   const [tinute, setTinute] = useState<Taste>(FARA_TASTE);
@@ -1961,6 +1968,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
         <Suspense fallback={null}>
           <BaraMeniuri tinta={locMeniuri} elemente={p.meniuri.elemente} executa={p.meniuri.executa}
             manual={() => { setMeniuCont(null); setManual({ usa: usaDeAcum(unealtaRef.current, vedere3dRef.current, activRef.current, acoperitaRef.current) }); }} />
+        </Suspense>
+      ) : null}
+      {locFoi && p.meniuri?.foi && p.meniuri.activeazaFoaia ? (
+        <Suspense fallback={null}>
+          <FileFoi tinta={locFoi} foi={p.meniuri.foi} onActiveaza={p.meniuri.activeazaFoaia} actiuni={p.meniuri.actiuniFoi ?? null} />
         </Suspense>
       ) : null}
       {locFile ? (

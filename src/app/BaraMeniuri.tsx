@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as TastaReact, type ReactNode } from 'react';
 import { seteazaManerMeniu } from '../ui/tasteMeniu.ts';
 import { createPortal } from 'react-dom';
 import '../i18n/carcasa.ts';
@@ -15,6 +15,7 @@ import type { Document } from '../model/document.ts';
 import { durata } from '../ui/durata.ts';
 import '../i18n/traseu.ts';
 import { randuriTrasee, type TraseuFila } from './traseeFila.ts';
+import { incarcaMeniuFoaie, type ActiuniFoi, type FoaieLista } from '../ui/ListaVectori.tsx';
 import { CONTINUT_MENIURI, LIPSA, LITERE_MENIURI, RAND_MANUAL, type RandMeniu } from './meniuriClasic.ts';
 import './baraMeniuri.css';
 
@@ -585,6 +586,74 @@ export function FileStanga(p: {
                 )}
         </section>
       ) : null}
+    </>,
+    p.tinta,
+  );
+}
+
+/** Meniul unei foi (ADR 0210 §1), același ca în listă și sub foaia de pe pânză: la cerere, la primul clic dreapta pe o filă. */
+const MeniuFoaie = lazy(() => incarcaMeniuFoaie().then((m) => ({ default: m.MeniuFoaie }), () => ({ default: () => null })));
+
+/**
+ * Filele foilor ale Clasicului (ADR 0254, felia 28.2↑-15), sub pânză, ca foile unui tabel: o filă pe foaie, cu numele ei (și
+ * mărimea, materialul și piesele în sfat); clicul face foaia activă; clic dreapta (sau tasta Meniu, Shift+F10) dă meniul foii,
+ * cu aceleași rânduri ca în listă; „+” adaugă o foaie. Săgețile, Home și End trec între file, ca în orice listă de file. Într-o
+ * filă care doar citește (`actiuni` null) rămân doar filele. Prea multe pentru lățime: rândul se derulează, cu fila activă la vedere.
+ */
+export function FileFoi(p: {
+  readonly tinta: HTMLElement; readonly foi: readonly FoaieLista[]; readonly onActiveaza: (id: string) => void; readonly actiuni: ActiuniFoi | null;
+}): ReactNode {
+  useLimba();
+  const rand = useRef<HTMLDivElement>(null);
+  // Meniul deschis: foaia lui și locul filei (stânga ei în locul filelor), ca meniul să iasă deasupra ei.
+  const [meniu, setMeniu] = useState<{ readonly id: string; readonly x: number } | null>(null);
+  const activa = p.foi.find((f) => f.activa)?.id ?? null;
+  // Fila activă rămâne la vedere când rândul se derulează (fără `scrollIntoView`: ar putea derula și grila aplicației).
+  useEffect(() => {
+    const r = rand.current;
+    const b = activa === null ? null : r?.querySelector<HTMLElement>(`[data-fila-foaie="${CSS.escape(activa)}"]`);
+    if (!r || !b) return;
+    if (b.offsetLeft < r.scrollLeft) r.scrollLeft = b.offsetLeft;
+    else if (b.offsetLeft + b.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = b.offsetLeft + b.offsetWidth - r.clientWidth;
+  }, [activa, p.foi.length]);
+  // Cu foaia meniului ștearsă (din alt loc), meniul pleacă.
+  const meniuFoaie = meniu === null ? null : p.foi.find((f) => f.id === meniu.id) ?? null;
+  const deschideMeniul = (id: string, b: HTMLElement): void => {
+    setMeniu({ id, x: b.getBoundingClientRect().left - p.tinta.getBoundingClientRect().left });
+  };
+  const tasta = (e: TastaReact<HTMLButtonElement>, k: number): void => {
+    const n = p.foi.length;
+    const j = e.key === 'ArrowRight' ? (k + 1) % n : e.key === 'ArrowLeft' ? (k - 1 + n) % n : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : -1;
+    const f = p.foi[j];
+    if (!f) return;
+    e.preventDefault();
+    p.onActiveaza(f.id);
+    rand.current?.querySelector<HTMLButtonElement>(`[data-fila-foaie="${CSS.escape(f.id)}"]`)?.focus();
+  };
+  return createPortal(
+    <>
+      <div ref={rand} className="file-foi" role="tablist" aria-label={t('clasic.foi')} data-testid="file-foi">
+        {p.foi.map((f, k) => (
+          <button key={f.id} type="button" role="tab" className="fila-foaie" data-fila-foaie={f.id} aria-selected={f.activa}
+            tabIndex={f.activa || (activa === null && k === 0) ? 0 : -1} title={[f.eticheta, ...f.detalii].join(' · ')}
+            aria-haspopup={p.actiuni ? 'menu' : undefined} aria-expanded={p.actiuni ? meniuFoaie?.id === f.id : undefined}
+            onClick={() => { p.onActiveaza(f.id); }} onKeyDown={(e) => { tasta(e, k); }}
+            onContextMenu={p.actiuni ? (e) => { e.preventDefault(); deschideMeniul(f.id, e.currentTarget); } : undefined}>
+            {f.eticheta}
+          </button>
+        ))}
+        {p.actiuni && (
+          <button type="button" className="fila-foaie-noua" data-actiune="foaie.adauga" aria-label={t('actiune.foaie-adauga')}
+            title={t('actiune.foaie-adauga')} onClick={p.actiuni.adauga}>+</button>
+        )}
+      </div>
+      {p.actiuni && meniu && meniuFoaie && (
+        <div className="file-foi-meniu" style={{ left: Math.max(0, meniu.x) }}>
+          <Suspense fallback={null}>
+            <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} />
+          </Suspense>
+        </div>
+      )}
     </>,
     p.tinta,
   );

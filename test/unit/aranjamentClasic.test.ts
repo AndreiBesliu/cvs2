@@ -24,9 +24,11 @@ test('Clasicul trece de verificare, cu locurile lui', () => {
   assert.deepEqual(verificaAranjament(ARANJAMENT_CLASIC, REGISTRU), []);
 });
 
-test('locurile Clasicului: bara de meniuri, de context și de stare; linia de comandă vine în 28.3↑', () => {
-  assert.deepEqual([...LOCURI], ['meniuri', 'context', 'stare', 'comanda']);
-  assert.deepEqual(Object.keys(ARANJAMENT_CLASIC.locuri ?? {}), ['meniuri', 'context', 'stare']);
+test('locurile Clasicului: bara de meniuri, de context, filele foilor (28.2↑-15) și bara de stare; linia de comandă vine în 28.3↑', () => {
+  assert.deepEqual([...LOCURI], ['meniuri', 'context', 'foi', 'stare', 'comanda']);
+  assert.deepEqual(Object.keys(ARANJAMENT_CLASIC.locuri ?? {}), ['meniuri', 'context', 'foi', 'stare']);
+  // Filele foilor n-au titluri: le pune bucata barei de meniuri, cu numele foilor documentului.
+  assert.deepEqual(ARANJAMENT_CLASIC.locuri?.foi, []);
   assert.deepEqual(ARANJAMENT_CLASIC.locuri?.meniuri, MENIURI_CLASIC);
   // Insulele n-au niciun loc: carcasa nu randează nimic în plus pentru ele.
   assert.equal(ARANJAMENT_MODERN.locuri, undefined);

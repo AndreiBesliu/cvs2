@@ -1095,6 +1095,7 @@ export const enCarcasa = {
   'clasic.file': 'Left panel',
   'clasic.fila.proiect': 'Project',
   'clasic.fila.vectori': 'Vectors',
+  'clasic.foi': 'Sheets',
   'clasic.fila.trasee': 'Toolpaths',
   'clasic.trasee.titlu': 'Cutting order',
   'clasic.trasee.ascuns': 'Show the toolpath to see the order in which the operations are cut and how long each takes.',

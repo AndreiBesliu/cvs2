@@ -111,9 +111,14 @@ ecran îngust (telefonul), arată ca Insulele.
 - **Fila Trasee** arată ordinea în care se taie operațiile foii active, cu timpul fiecăreia, totalul (același cu timpul de
   lângă traseu) și frezele, fiecare cu timpul ei. Fără traseu, butonul **Arată traseul** îl calculează (ca tasta T); după o
   schimbare a desenului, fila spune „Se calculează…”, iar un traseu care nu se poate face își spune motivul. Un clic pe
-  numele unei operații alege piesa ei, iar **Animează** pornește animația traseului.
+  numele unei operații alege piesa ei, iar **Animează** pornește animația traseului. Un strat ascuns sau blocat nu se
+  poate alege nici din arbore: forma rămâne nealeasă, iar mesajul de jos spune de ce.
+- **Filele foilor**, sub planșă, ca foile unui tabel: o filă pe foaie, cu numele ei (mărimea, materialul și piesele, în
+  sfat). Un clic face foaia activă, **+** adaugă o foaie, iar clic dreapta pe o filă (sau tasta Meniu) dă meniul foii:
+  proprietățile, „Așază pe foi…”, copia, mutarea în listă și ștergerea. Săgețile stânga și dreapta, Home și End trec între
+  file. Cu multe foi, rândul se derulează, cu fila activă la vedere.
 
-Filele foilor sub planșă, grila proprietăților și linia de comandă vin în feliile următoare.
+Grila proprietăților și linia de comandă vin în feliile următoare.
 
 ## Pânza: zoom, deplasare, rigle și grilă
 %% capitol: panza

@@ -84,12 +84,13 @@ export type IdZona = (typeof ZONE)[number];
 
 /**
  * Locurile Clasicului (ADR 0254 §1, felia 28.2↑-0): rânduri ale grilei pe care Insulele nu le au. `meniuri` e bara de meniuri
- * (sub meniul global), `context` bara de context (sub bara de sus), `stare` bara de stare (deasupra rândului de jos),
+ * (sub meniul global), `context` bara de context (sub bara de sus), `foi` filele foilor (sub pânză, între docuri; felia
+ * 28.2↑-15), `stare` bara de stare (deasupra rândului de jos),
  * `comanda` linia de comandă (jos de tot, ADR 0251). Carcasa randează doar locul, gol (cu titlurile lui, dacă are); mărimea
  * lui vine din CSS-ul aranjamentului, adus înaintea primei randări, iar conținutul îl pune bucata de după randare, fără ca
  * locul să-și schimbe mărimea.
  */
-export const LOCURI = ['meniuri', 'context', 'stare', 'comanda'] as const;
+export const LOCURI = ['meniuri', 'context', 'foi', 'stare', 'comanda'] as const;
 export type IdLoc = (typeof LOCURI)[number];
 
 /** Docurile panourilor: stânga și dreapta pânzei, de sus în jos. */
