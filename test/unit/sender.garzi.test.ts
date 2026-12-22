@@ -242,6 +242,20 @@ test('Oprește în mișcare: ALARM:3 de după reset nu pierde comanda scrisă du
   assert.equal(scris(b.actiuni), '$X\n', 'după banner, $X pleacă');
 });
 
+test('după Oprește, Pornește așteaptă bannerul: un raport Idle venit înaintea lui nu lasă programul să plece în reset', async () => {
+  const s0 = dupa(incarcat(await program(`${ANTET}G0 X1\nM30\n`)), raport('Idle'));
+  const o = pas(s0, { tip: 'opreste' });
+  // Un raport Idle aflat deja pe drum ajunge după Ctrl-X, înaintea bannerului.
+  const s1 = dupa(o.stare, raport('Idle'));
+  assert.equal(s1.proaspat, true);
+  assert.equal(refuzStart(s1), 'fara-idle', 'înaintea bannerului, pornirea așteaptă');
+  const st = pas(s1, { tip: 'start' });
+  assert.deepEqual(refuzuri(st.actiuni), [{ tip: 'refuz', eveniment: 'start', cod: 'fara-idle' }]);
+  assert.equal(scris(st.actiuni), '', 'nimic din program înaintea bannerului');
+  const s2 = dupa(s1, "Grbl 1.1h ['$' for help]", raport('Idle'));
+  assert.equal(refuzStart(s2), null, 'după banner și un Idle, pornirea e permisă');
+});
+
 test('o alarmă golește coada omului; comanda scrisă după alarmă pleacă', () => {
   let s = dupa(fluxNou(), raport('Idle'));
   s = manual(s, 'a', 'G4 P10').stare;

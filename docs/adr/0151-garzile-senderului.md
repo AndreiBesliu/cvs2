@@ -17,7 +17,7 @@
 
 ## Decizia
 
-**1. Mașina oprită înaintea G-code-ului unei lucrări (regulile 12–14 ale fluxului).** Pornirea și continuarea de la o oprire cer
+**1. Mașina oprită înaintea G-code-ului unei lucrări (regula 12 a fluxului).** Pornirea și continuarea de la o oprire cer
 un raport Idle venit după ultimul răspuns (`proaspat`, același semn ca la procedurile din ADR 0082 §3); reluarea după o eroare
 cere Idle sau `Hold:0` (hold-ul trimis de sender la eroare, frânat). Judecățile sunt pure: `refuzStart`, `refuzContinua`,
 `refuzReia` (`src/machine/flux.ts`), cu codul nou `fara-idle`. Panoul Mașina, rândul „Pornește” din registru și senderul
@@ -52,7 +52,7 @@ singur) și o alarmă golesc și ele coada. **În Alarm, citirile pleacă** pe u
 
 ## Probele
 
-`test/unit/sender.garzi.test.ts` (18), pe emulator: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
+`test/unit/sender.garzi.test.ts` (19), pe emulator: pornirea refuzată în Jog, Run, Alarm, Hold, Door și după un Idle de dinaintea
 răspunsului unui jog; Continuă refuzată cât un jog lung merge, apoi programul întreg cu `M3`; Reia refuzată în `Hold:1`, Run, Jog;
 liniile amestecate refuzate, cele curate primite; oprirea străină după `M3` (axul pornit, `M5` netrimis, jog-ul și palparea
 refuzate, consola cu `$J=` refuzată, `$G` primită); consola la o barieră și în pauză; Oprește; alarma; citirile în Alarm; jog-ul
@@ -66,6 +66,9 @@ Recenzia Opus 5.5 a feliei (51030645903) a găsit Continuă deschis cât un jog 
 - `refuzContinua` cere, ca procedurile din ADR 0082 §3, și nimic în drum și nimic în coadă;
 - sesiunea refuză Continuă cât ține o procedură, ca pornirea, cu motivul `procedura`; butonul o arată oprită;
 - după Oprește, alarma resetului (`ALARM:3`) nu mai pierde comenzile scrise între Oprește și banner;
-- coada recunoaște o citire la fel ca consola, fără spații și comentarii (`$ g`, `$G (x)`).
+- coada recunoaște o citire la fel ca consola, fără spații și comentarii (`$ g`, `$G (x)`);
+- după Oprește, Pornește așteaptă bannerul (recenzia Opus 5.6, 51030662210): un raport Idle aflat deja pe drum ar fi lăsat
+  programul să plece în resetul controlerului.
 
-Probele: încă trei în `sender.garzi.test.ts` și una în `sender.proceduri.test.ts`, văzute căzând pe codul de dinainte; otrăvurile B22–B25.
+Probele: încă patru în `sender.garzi.test.ts` și una în `sender.proceduri.test.ts`, văzute căzând pe codul de dinainte; otrăvurile
+B22–B26.

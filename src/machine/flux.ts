@@ -15,13 +15,15 @@
  * 9. octeții de timp real (`?`, `!`, `~`, Ctrl-X, 0x85 anularea jog-ului) ocolesc bufferul și nu intră în socoteală;
  * 11. WCS-ul e obligatoriu (îl cere încărcarea, `program.ts`).
  * Gărzile din felia 3.Bn (ADR 0151, auditul din 21.12):
- * 12. pornirea, continuarea și reluarea cer un raport venit după ultimul răspuns, cu mașina oprită (Idle; la reluare și `Hold:0`):
- *     cât ține un jog, GRBL refuză G-code-ul (`error:9`) și s-ar pierde antetul, WCS-ul și axul;
+ * 12. pornirea, continuarea și reluarea cer un raport venit după ultimul răspuns, cu mașina oprită (Idle; la reluare și `Hold:0`),
+ *     iar pornirea și continuarea, nimic în drum și nimic în coadă: cât ține un jog, GRBL refuză G-code-ul (`error:9`) și s-ar
+ *     pierde antetul, WCS-ul și axul;
  * 13. la o oprire `M0` / `M1` cu axul lăsat pornit de program, axul nu e socotit oprit: comenzile omului se refuză, în afara
  *     citirilor;
  * 14. cât lucrarea are punct de reluare, consola (comenzile omului, fără `#`) primește doar citiri și jog-ul la o oprire cu axul
  *     oprit; restul ar muta programul (`G10`, `G92`) sau i-ar schimba modul (`G91`, `G20`);
- * 15. Oprește și o alarmă golesc coada omului; după Oprește nu pleacă nimic până la banner; un banner neașteptat golește coada;
+ * 15. Oprește și o alarmă golesc coada omului; după Oprește nu pleacă nimic până la banner (nici programul, nici coada, pe care
+ *     alarma resetului nu o mai golește); un banner neașteptat golește coada;
  * 16. citirile pleacă pe un Idle sau pe un Alarm proaspăt (GRBL le primește în ambele).
  * Faza spune un singur lucru (în ediția întâi, `streaming` avea două înțelesuri, `LECTII.md` §2.2).
  */
@@ -128,7 +130,8 @@ export const cuPunctDeReluare = (f: Faza): boolean => CU_PUNCT.has(f);
 export function refuzStart(s: StareFlux): 'fara-program' | 'faza' | 'fara-idle' | null {
   if (!s.program) return 'fara-program';
   if (!['pregatit', 'terminat', 'pierdut'].includes(s.faza) || s.inZbor.length > 0 || s.coada.length > 0) return 'faza';
-  if (!idleProaspat(s)) return 'fara-idle';
+  // După Oprește, nimic până la banner (regula 15): un raport Idle venit înaintea lui e încă al controlerului de dinainte.
+  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';
   return null;
 }
 

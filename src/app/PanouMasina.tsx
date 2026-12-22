@@ -322,7 +322,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     : f.faza === 'pierdut' ? t('masina.faza.pierdut', { motiv: textPierdut(f.motiv ?? '', dict, st) }) : t(`masina.faza.${f.faza}` as CheieSimpla);
   const inHold = r?.stare === 'Hold';
   // Pornirea, reluarea după o eroare și continuarea de la o oprire: doar cu mașina oprită, după un raport venit după ultimul
-  // răspuns (regulile 12–14 ale fluxului, 3.Bn); cât lipsește, butonul e oprit și spune de ce.
+  // răspuns (regula 12 a fluxului, 3.Bn); cât lipsește, butonul e oprit și spune de ce.
   // Continuă, ca pornirea în sesiune, așteaptă și capătul unei proceduri (între pașii ei, Idle-ul pare proaspăt).
   const rStart = refuzStart(f), rReia = refuzReia(f), rContinua = refuzContinua(f) ?? (inCurs(st.procedura) ? 'fara-idle' : null);
   const asteapta = (cod: string | null): { readonly title?: string } => (cod === 'fara-idle' ? { title: t('masina.asteapta-idle') } : {});

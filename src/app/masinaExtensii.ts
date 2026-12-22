@@ -32,7 +32,7 @@ export function refuzPornire(st: StareSesiune, permis: boolean): string | null {
 
 /**
  * Ce face „reia” acum: din Hold, eliberarea (ca Reia din indicator); după o eroare, reluarea de la prima linie netrimisă,
- * doar cu mașina oprită (un Idle sau Hold:0 venit după ultimul răspuns, regula 14 a fluxului: altfel „fara-idle”).
+ * doar cu mașina oprită (un Idle sau Hold:0 venit după ultimul răspuns, regula 12 a fluxului: altfel „fara-idle”).
  * O barieră (M0, M1, M6) se continuă din fereastra Mașina, după pasul făcut la mașină; alarma cere deblocarea, tot acolo.
  */
 export function reluarea(st: StareSesiune):
