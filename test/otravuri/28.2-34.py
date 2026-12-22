@@ -27,6 +27,6 @@ o('E06', E, "    const q = reale[k];\n      if (!q) return null;", "    const q 
   'mânerul de după nu se arată')
 o('E07', E, "parte === 'nod' ? mutaNod(c, ales.i, la) : mutaManer(c, ales.i, parte, la, false)", "mutaNod(c, ales.i, la)", 'e2e',
   'un mâner scris mută nodul în locul mânerului')
-o('E08', E, "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') {\n      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }\n    aplicaForma(r, elemente[ales.e]!.nod);\n    setAles(null);",
-  "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') return;\n    aplicaForma(r, elemente[ales.e]!.nod);\n    setAles(null);", 'e2e',
+o('E08', E, "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') {\n      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }",
+  "    const r = stergeNod(c, ales.i);\n    if (typeof r === 'string') return;", 'e2e',
   '„Scoate nodul” tace la refuz')

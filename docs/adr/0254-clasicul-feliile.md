@@ -441,6 +441,27 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-40)
+
+Reparațiile recenziei lui 28.2↑-35 și -37 (51057399355), cerute de sesiunea principală pe 22.12, peste -39:
+
+- **Cât tragi un mâner de pe arc, pânza arată nodul ales.** -37 lăsase nodul ales pe indicele documentului până la eliberare,
+  dar pânza desenează calea trasă (convertită, cu alt indice): evidenția nodul cu indicele vechi, cu mânerele lui, iar mânerul
+  tras fugea de sub cursor. Tragerea ține acum și indicele ei (`tras.nod`); pânza (nodul ales, mânerele, tipul) îl citește pe
+  calea afișată, iar grila rămâne pe documentul de acum. Și în Insule.
+- **Delete pe un nod refuzat de document** spune motivul în zona „mesaj” și lasă nodul ales, ca „Scoate nodul”; al doilea
+  Delete e tot al nodului, nu ajunge la ștergerea selecției. Proba: literele șablonului unor plăcuțe (fontul cu o singură
+  linie, deci un colț pe care unealta l-ar putea scoate); motivul arătat e al documentului.
+- **În Clasic, rândul de butoane al textului** (Adaugă, Aplică, Relief din text, Închide) se rupe pe mai multe rânduri în
+  coloana îngustă, iar textul unui buton nu se mai strânge sub lățimea lui; proba trece prin editare, cu fontul lat.
+- **Bara selecției nu mai acoperă mânerul de rotire.** La porțile lui -39 (extensia barei mai lată, foaia încadrată cu câțiva
+  pixeli mai jos), bara a trecut deasupra dreptunghiului din colț, peste mânerul de rotire al Transformării, iar un clic pe
+  mâner apăsa „Șterge”. Deasupra cutiei, bara urcă acum cu încă 32 px, cât mânerul (`Panza.tsx`).
+- **F6 în Insule:** fără „Arată traseul”, bara de jos n-are butoane, deci F6 o sare (regula zonelor din 28.1↑g).
+- **Otrava E08** din `28.2-34.py`, VOID după -37, mutată pe codul de azi.
+- **Proba întâi:** `clasic.nod.spec.ts` (+2), `noduri.refuz.spec.ts` (1), `bara.selectie.rotire.spec.ts` (2), `clasic.text.spec.ts`
+  (proba încadrării, prin editare), roșii pe codul de dinainte.
+
 ## Implementarea (28.2↑-37)
 
 Reparațiile recenziilor lui 28.2↑-34 (51028097729, 51028113664), cerute de sesiunea principală pe 22.12, înaintea lui -35, ca

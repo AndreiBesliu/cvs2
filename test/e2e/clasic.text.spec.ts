@@ -101,12 +101,24 @@ for (const [limba, latime] of [['ro', 1280], ['ro', 1024], ['en', 1280], ['en', 
     await deschide(page);
     await panou(page).locator('[data-text="aldin"]').check();
     await panou(page).locator('[data-text="cursiv"]').check();
+    // În editare (felia 28.2↑-40), rândul de jos are toate butoanele: Adaugă, Aplică, Relief din text, Închide.
+    await panou(page).locator('[data-text="continut"]').fill('LEMN');
+    const a = (await ecran(page, await vedere(page)))(60, 60);
+    await page.mouse.click(a.x, a.y);
+    await panou(page).locator('[data-text="adauga"]').click();
+    await expect(panou(page).locator('[data-text="aplica"]')).toBeVisible();
+    await expect(panou(page).locator('[data-text="relief"]')).toBeVisible();
     const p = (await page.locator('.proprietati').boundingBox())!;
     for (const el of await panou(page).locator('.camp-retea > *, .bifa-retea, h3, .continut-text, button').all()) {
       if (!(await el.isVisible())) continue;
       const b = (await el.boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(p.x - 1);
       expect(b.x + b.width).toBeLessThanOrEqual(p.x + p.width + 1);
+    }
+    // Textul fiecărui buton încape în butonul lui (nu doar cutia butonului în panou).
+    for (const el of await panou(page).locator('.butoane-retea button').all()) {
+      const [sw, cw] = await el.evaluate((x) => [x.scrollWidth, x.clientWidth]);
+      expect(sw, await el.textContent() ?? '').toBeLessThanOrEqual(cw + 1);
     }
     // Nicio etichetă nu iese din celula ei.
     for (const e of await panou(page).locator('.camp-retea > :first-child').all()) {

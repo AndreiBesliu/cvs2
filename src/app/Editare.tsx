@@ -3055,7 +3055,8 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   const cai = elemente.map((e) => caleDinForma(e.forma));
   // Nodul ales: conturul (`e`) și nodul din el (`i`); conturul tras, cât se trage.
   const [ales, setAles] = useState<{ readonly e: number; readonly i: number } | null>(null);
-  const [tras, setTras] = useState<{ readonly e: number; readonly cale: FormaCale } | null>(null);
+  // `nod`: indicele nodului ales pe calea trasă (la un mâner de pe arc, calea convertită îl are altul decât documentul).
+  const [tras, setTras] = useState<{ readonly e: number; readonly cale: FormaCale; readonly nod: number } | null>(null);
   // Altă formă aleasă: nodul ales și refuzul se lasă (o schimbare a formei de acum le păstrează).
   useEffect(() => { setAles(null); setMotiv(null); }, [selectie.join(' '), typeof f === 'string' ? f : f.instanta]);
   const radacina = useRef<HTMLDivElement | null>(null);
@@ -3172,12 +3173,12 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
       rebazeaza(g);
       if (g.parte) {
         const la = locManer(g.e, e);
-        if (la) setTras({ e: g.e, cale: mutaManer(g.baza, g.i, g.parte, la, e.altKey) });
+        if (la) setTras({ e: g.e, cale: mutaManer(g.baza, g.i, g.parte, la, e.altKey), nod: g.i });
         return;
       }
       const r = tinta(g.e, e);
       if (!r) return;
-      setTras({ e: g.e, cale: mutaNod(g.baza, g.i, r.la) });
+      setTras({ e: g.e, cale: mutaNod(g.baza, g.i, r.la), nod: g.i });
       s.onLinii(r.linii);
     };
     const elibereaza = (e: PointerEvent): void => {
@@ -3239,7 +3240,13 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
         setMotiv(t(`editare.noduri.${r}`));
         return;
       }
-      s.aplicaForma(r, s.elemente[a.e]!.nod);
+      // Ca „Scoate nodul” (felia 28.2↑-40): un refuz al documentului (de pildă literele șablonului unor plăcuțe) se spune, iar
+      // nodul rămâne ales; așa, al doilea Delete e tot al nodului, nu ajunge la ștergerea selecției.
+      const rez = s.aplicaForma(r, s.elemente[a.e]!.nod);
+      if (!rez.ok) {
+        setMotiv(t(rez.motiv));
+        return;
+      }
       setAles(null);
       setMotiv(null);
     };
@@ -3264,7 +3271,10 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
   const sfat = typeof f === 'string' ? t(`editare.noduri.${f}`) : t('editare.noduri.sfat');
   const vizibile = cai.map((c, k) => (tras && tras.e === k ? tras.cale : c));
   const caleAleasa = ales ? vizibile[ales.e] : undefined;
-  const tipAles = caleAleasa && ales && ales.i < caleAleasa.varfuri.length ? tipNod(caleAleasa, ales.i) : null;
+  // Pe pânză, nodul ales se citește pe calea afișată: cât tragi un mâner de pe arc, ea e calea convertită, cu indicele ei
+  // (felia 28.2↑-40); grila rămâne pe documentul de acum, cu `ales.i`.
+  const iAfisat = ales ? (tras && tras.e === ales.e ? tras.nod : ales.i) : -1;
+  const tipAles = caleAleasa && ales && iAfisat < caleAleasa.varfuri.length ? tipNod(caleAleasa, iAfisat) : null;
   // Tipul nodului ales (ADR 0063): colț, curbă pe ambele părți, curbă pe o parte; arcele vecine devin întâi curbe (ADR 0068);
   // refuzul (capătul unei căi deschise) se spune în zona „mesaj”. O cerere care nu schimbă nimic nu face un pas de anulare.
   const schimba = (tip: TipCerut): void => {
@@ -3309,7 +3319,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
       if (!m) setAles(null);
     });
   };
-  const manere = caleAleasa && ales && tipAles !== null ? manereAfisate(caleAleasa, ales.i) : null;
+  const manere = caleAleasa && ales && tipAles !== null ? manereAfisate(caleAleasa, iAfisat) : null;
   const total = vizibile.reduce((n, c) => n + c.varfuri.length, 0);
   // Nodul ales în grila proprietăților (felia 28.2↑-34): doar în Clasic (are locul barei de context; pe telefon, Clasicul e
   // Insulele), în locul pus de panou. Panoul vine la cerere și se reface, deci locul se caută cât unealta e deschisă.
@@ -3388,7 +3398,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
           {manere && ales && caleAleasa ? (['inapoi', 'inainte'] as const).map((k) => {
             const q = manere[k];
             if (!q) return null;
-            const [n, m] = noduriPeEcran([caleAleasa.varfuri[ales.i]!, { p: q }], elemente[ales.e]!.matrice, vedere);
+            const [n, m] = noduriPeEcran([caleAleasa.varfuri[iAfisat]!, { p: q }], elemente[ales.e]!.matrice, vedere);
             return (
               <g key={k}>
                 <line className="maner-linie" x1={n!.x} y1={n!.y} x2={m!.x} y2={m!.y} />
@@ -3397,7 +3407,7 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
             );
           }) : null}
           {vizibile.map((c, e) => noduriPeEcran(c.varfuri, elemente[e]!.matrice, vedere).map((q, k) => {
-            const cls = ales && ales.e === e && ales.i === k ? 'nod nod-ales' : 'nod';
+            const cls = ales && ales.e === e && iAfisat === k ? 'nod nod-ales' : 'nod';
             // Colțurile, pătrate; nodurile cu curbă (și cele de pe arce), rotunde.
             return tipNod(c, k) === 'colt'
               ? <rect key={`${e}-${k}`} className={cls} x={q.x - 4} y={q.y - 4} width={8} height={8} data-nod={k} data-contur={e} />

@@ -23643,3 +23643,14 @@ grilă cât tragi; zecimalele nodului întregi; rândul lui -34 din fișă la zi
 (lista `extensie` a aranjamentului, scoasă din bara de jos); grupurile lor, lipite, fiecare cu culoarea lui. Clasicul,
 Atelierul și telefonul, neschimbate. ADR 0053 (completarea din 22.12) și ADR 0038 §2.
 
+## 2026-12-22 — Felia 28.2↑-40: reparațiile recenziei lui 28.2↑-35 și -37 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă-l ca 28.2↑-40, peste -39, ca să le unesc pe toate patru deodată” (recenzia
+51057399355).
+
+**Started:** 22.12, 13:30.
+
+**Completed:** 22.12. Nodul ales pe pânză, cât tragi un mâner de pe arc; Delete la un refuz al documentului, ca „Scoate
+nodul”; rândul de butoane al textului din Clasic, rupt; E08 mutată. De la completul lui -39: bara selecției nu mai acoperă
+mânerul de rotire, iar proba F6 știe că bara de jos a Insulelor n-are butoane.
+

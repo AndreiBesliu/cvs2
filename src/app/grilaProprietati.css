@@ -139,6 +139,15 @@
     margin-right: var(--sp-2);
   }
 
+  /* Rândul de butoane (Adaugă, Aplică, Relief din text, Închide) se rupe pe mai multe rânduri în coloana îngustă
+     (felia 28.2↑-40), iar textul unui buton nu se strânge sub lățimea lui. */
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-text .butoane-retea {
+    flex-wrap: wrap;
+  }
+  :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-text .butoane-retea > button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
   :root .aplicatie[data-aranjament='clasic'] .proprietati .prop-text .bifa-retea {
     padding: 0 var(--sp-2);
   }

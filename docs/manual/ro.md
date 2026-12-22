@@ -830,7 +830,8 @@ Unealta **Noduri** (`N`) arată nodurile (vârfurile) formei alese și le schimb
   curbelor vecine se mută odată cu el;
 - **dublu clic pe o latură** adaugă un nod acolo, fără să schimbe forma (o linie, un arc sau o curbă se împart exact);
 - un **clic pe un nod** îl alege; **Delete** (sau Backspace) îl scoate, `Esc` îl lasă. Deocamdată se scot doar nodurile dintre
-  două linii; o formă închisă păstrează cel puțin trei noduri.
+  două linii; o formă închisă păstrează cel puțin trei noduri. Un refuz (de pildă literele șablonului unor plăcuțe) se spune
+  jos, iar nodul rămâne ales.
 
 **Tipul nodului.** Un nod e un colț (pătrat pe pânză) sau face curbă (rotund), pe ambele părți sau doar pe o parte, ca în
 unealta [Pen](#pen). Nodul ales își arată mânerele; butoanele din bara de sus, de lângă unelte, îi schimbă tipul:

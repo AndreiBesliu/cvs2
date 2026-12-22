@@ -859,7 +859,8 @@ The **Nodes** tool (`N`) shows the nodes (vertices) of the chosen shape and chan
   neighbouring curves move with it;
 - **double-click on a side** to add a node there, without changing the shape (a line, an arc or a curve is split exactly);
 - a **click on a node** chooses it; **Delete** (or Backspace) removes it, `Esc` lets it go. For now only the nodes between two
-  lines can be removed; a closed shape keeps at least three nodes.
+  lines can be removed; a closed shape keeps at least three nodes. A refusal (for instance the letters of a plate template) is
+  shown at the bottom, and the node stays chosen.
 
 **The node type.** A node is a corner (square on the canvas) or makes a curve (round), on both sides or on one side only, as in
 the [Pen](#pen) tool. The chosen node shows its handles; the buttons in the top bar, next to the tools, change its type:

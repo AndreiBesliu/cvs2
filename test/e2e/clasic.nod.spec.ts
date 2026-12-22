@@ -160,6 +160,41 @@ test('cât tragi un mâner de pe arc, grila arată tot nodul ales; după, acela�
   await expect(sectiune(page).locator('[data-camp="nod-y"]')).toHaveValue('50');
 });
 
+// Felia 28.2↑-40 (recenzia 51057399355): pe calea cu curbe, nodul din stânga are alt indice decât pe cerc. Cât tragi
+// mânerul lui, pânza evidențiază tot el (nu nodul cu indicele vechi, de pe semicercul de sus), iar mânerul tras stă sub cursor.
+for (const aranjament of ['clasic', 'modern'] as const) {
+  test(`${aranjament}: cât tragi un mâner de pe arc, pânza arată nodul ales și mânerul sub cursor`, async ({ page }) => {
+    await cuAranjament(page, aranjament);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await expect(page.getByTestId('bara-editare')).toBeVisible();
+    await page.locator('[data-editare="lipire"]').click();
+    await adauga(page, 'cerc');
+    await page.locator('[data-unealta="noduri"]').click();
+    await clic(page, { x: 55, y: 50 });
+    const la = await ecran(page, await vedere(page));
+    const stanga = la(55, 50);
+    const centru = async (sel: string): Promise<P> => {
+      const b = (await noduri(page).locator(sel).boundingBox())!;
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const ales0 = await centru('.nod-ales');
+    expect(Math.hypot(ales0.x - stanga.x, ales0.y - stanga.y)).toBeLessThan(1.5);
+    const maner = await centru('circle[data-maner="inainte"]');
+    const spre = la(45, 35);
+    await page.mouse.move(maner.x, maner.y);
+    await page.mouse.down();
+    await page.mouse.move(spre.x, spre.y, { steps: 6 });
+    await expect(noduri(page).locator('.nod')).toHaveCount(6);
+    const ales = await centru('.nod-ales');
+    expect(Math.hypot(ales.x - stanga.x, ales.y - stanga.y), 'nodul evidențiat e cel din stânga').toBeLessThan(1.5);
+    const tras = await centru('circle[data-maner="inainte"]');
+    expect(Math.hypot(tras.x - spre.x, tras.y - spre.y), 'mânerul tras stă sub cursor').toBeLessThan(3);
+    await page.mouse.up();
+    await expect(noduri(page)).toHaveAttribute('data-noduri', '6');
+  });
+}
+
 test('X și Y ale nodului, cu toate zecimalele lui: o valoare cu patru zecimale se scrie și se arată întreagă', async ({ page }) => {
   await cuAranjament(page, 'clasic');
   await page.setViewportSize({ width: 1280, height: 720 });

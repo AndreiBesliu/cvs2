@@ -460,7 +460,9 @@ export function Panza({
       // Bara traseului de sub bara selecției (ADR 0183 §1): atât urcă locul barei, ca bara de jos să n-o acopere.
       const peste = inaltimeTraseu;
       const sub = vedere.ty - cutie.minY * vedere.scara + 12;
-      const top = sub < marime.inaltime - 112 - peste ? sub : vedere.ty - cutie.maxY * vedere.scara - 56 - peste;
+      // Deasupra cutiei, bara lasă loc și mânerului de rotire al Transformării (cercul stă la ~30 px peste latura de sus):
+      // altfel îl acoperă, iar un clic pe el apasă un buton al barei (felia 28.2↑-39).
+      const top = sub < marime.inaltime - 112 - peste ? sub : vedere.ty - cutie.maxY * vedere.scara - 56 - 32 - peste;
       const left = vedere.tx + ((cutie.minX + cutie.maxX) / 2) * vedere.scara;
       return (
         <div ref={refBara} className="bara-selectie" style={{ left: Math.min(Math.max(left, jumatateBara), marime.latime - jumatateBara), top: Math.min(Math.max(top, 72), marime.inaltime - 104 - peste) }}>
