@@ -96,7 +96,7 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
 **3.Cg-18 (căderile în lanț, o judecată pe rundă; 18.90.0), ADR 0415, din recenzia lor; unită în `main` (unirea 321).**
 **3.Cg-19 (proba dominoului numără, nu cronometrează; fără cod nou în pachet), ADR 0415, din recenzia lui 3.Cg-18, la
 același cuvânt al owner-ului; unită în `main` (unirea 324).** **3.Cg-20 (numele probei dominoului, la zi: `….munca.test.ts`;
-doar probe și documente), din recenzia lui 3.Cg-19.** Versiunea următoare a pachetului: 18.91.0._
+doar probe și documente), din recenzia lui 3.Cg-19; unită în `main` (unirea 327).** Versiunea următoare a pachetului: 18.91.0. **De luat în ea (cerut de sesiunea principală pe 22.12, după recenzia lui 3.Bn, 51038105002; nu se pornește o versiune doar pentru el):** `REFUZ_MASINA` din `extensii/trenulet/sursa/planificator/app.ts` n-are text pentru codul `fara-idle` (Reia cât mașina încă frânează, Pornește în timpul unui jog), deci omul vede „cvs2 a refuzat cererea (fara-idle).”; un text ca „Mașina încă se mișcă: încearcă din nou peste o clipă.”, în ambele limbi (cheia în `texte.en.json`), cu rândul de „ce e nou”._
 
 ## Numerele liniei
 

@@ -163,6 +163,22 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, seara (după unirile 331–336)
+
+- **În `main`:** 331 (10.9↑e-7, `92889715a`), 332 (3.Bq, `04538ce3e`), 333 (senderul 3.Bn…3.Bn-3, 3.Bo…3.Bo-6,
+  `0b99e566c`), 334 (10.9↑e-8, e-9, `f80f1d927`), 335 (3.Bo-7, `24b86cb38`), 336 (10.9↑e-10, `83a7342a8`). Completele
+  51054178632, 51070705150, 51071494372; 335 și 336 pe rapid (comentarii, documente, probe).
+- **Primul complet al lui 333 a căzut** la proba senderului prin extensie (`extensii.masina.spec.ts:84`): oprirea venea
+  în mers, emulatorul dădea `ALARM:3`, iar Pornește aștepta deblocarea. Proba oprește acum din pauză (3.Bo-6). Reparația
+  din 3.Bn-3 nu rulase în CI: completul ei fusese anulat ca suprapus.
+- **Recenziile senderului, pe ambele modele:** 3.Bo-4 (Opus 5.5) a găsit motivul lui Pornește gol cu o procedură în drum
+  (3.Bo-5); 3.Bo-5 (Opus 5.6), otrăvurile B01, B26, P09 fără țintă (3.Bo-6); 3.Bo-6 și 3.Bo-7, nimic important.
+- **28.2↑-35…-40 nu sunt în `main`:** recenzia lui -39/-40 (51088697021) a găsit bara selecției sub barele de sus cu o
+  formă cât foaia (`Panza.tsx:465`) și două otrăvuri fără țintă (N02, E06). Cerute ca 28.2↑-41.
+- **28.9↑f-2** așteaptă 28.9↑f-3 (CSV-ul cu virgulă, turația `+18.000`, cardul cu `textNumar`).
+- **La owner:** proba pe mașină, întâi în aer (gărzile senderului, palparea în inch, portul serial, turația din 28.9↑f);
+  Easy 3Draw arată codul brut „fara-idle” într-un caz în plus (textul e notat de linia atelierului pentru 18.91.0).
+
 ## Starea pe 22.12.2026, la prânz (proba Opus 5.6, rezultatele)
 
 | Felia | Opus 5.5 | Opus 5.6 |
