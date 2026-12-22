@@ -87,6 +87,24 @@ unirii).
   cere tokenul OIDC al workflow-ului (`id-token: write`) și o regulă de încredere în Console, plus proba că accesul nu
   expiră la mijlocul unei recenzii. O felie a ei.
 
+## Completarea din 22.12.2026: modelul, la alegere (felia 3.Bp)
+
+La „Fă proba”, răspunsul owner-ului la propunerea sesiunii principale (o felie deja recenzată de Opus 5.5, recenzată din
+nou de Opus 5.6, iar cele două rapoarte comparate înainte de a schimba modelul):
+
+- **Intrarea `model`** în `agent.yml` (o listă, implicit `claude-opus-5-5`), dată scriptului prin `env:` (`MODEL`).
+  Scriptul o judecă în `citesteIntrari`, înaintea oricărui cost, după lista albă `MODELE_RECENZIE` (azi Opus 5.5 și Opus
+  5.6): un alt nume, unul scris altfel (cu majuscule, cu spațiu) sau un model mai scump (Fable) se refuză. Lista se
+  lărgește doar cu decizia owner-ului.
+- **Pachetul agentului, 0.3.354** (era 0.3.333): 0.3.333 nu cunoaște Opus 5.6, deci n-ar fi avut prețul lui, iar
+  plafonul (`maxBudgetUsd`) nu s-ar fi ținut. Prima versiune care îl cunoaște e 0.3.354 (21.12).
+- **Jetoanele fiecărui model** intră în raport (`randuriFolosire`, din `modelUsage` al SDK-ului): intrarea, cache-ul,
+  ieșirea și costul. Un preț pe care SDK-ul nu-l știe (`costBasis: 'unknown'`) se spune, fiindcă atunci și plafonul e
+  ghicit.
+- **Modelul cerut trebuie să fi răspuns:** dacă nu apare printre modelele din `modelUsage`, raportul o spune. Legătura
+  scriptului cu SDK-ul, care nu se poate proba fără cheie, se probează așa la fiecare rulare.
+- Implicitul rămâne Opus 5.5 până la decizia owner-ului, după probă.
+
 ## Mai târziu
 
 Owner-ul a spus că, la final, creditele vor merge în aplicație („pe la final, le vom folosi in aplicatie”): funcțiile

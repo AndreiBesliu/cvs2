@@ -23601,3 +23601,19 @@ owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei�
   rămân cum au fost scrise. Doar probe și documente; motorul, neschimbat (Easy 3Draw 18.90.0).
 
 **Completed:** 22.12, 07:25; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bp: modelul recenziei, la alegere (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Fă proba” (owner-ul, 22.12, ~09:30), la întrebarea „Fac o probă: aceeași felie recenzată din nou cu Opus 5.6,
+ca să compar?”.
+**Started:** 22.12, 09:40.
+
+- Pachetul agentului fixat (Agent SDK 0.3.333) nu cunoaște Opus 5.6: fără prețul lui, plafonul de 3 $ nu s-ar fi ținut.
+  Prima versiune care îl cunoaște e 0.3.354 (21.12); pachetul trece pe ea.
+- `agent.yml`: intrarea `model` (Opus 5.5 implicit, Opus 5.6), dată prin `env:`; scriptul o judecă după lista albă
+  `MODELE_RECENZIE`, înaintea oricărui cost.
+- Raportul: jetoanele fiecărui model, un preț pe care SDK-ul nu-l știe, și dacă modelul cerut chiar a răspuns.
+- Probele întâi (16 în `agent.recenzie.test.ts`), văzute căzând; otrăvurile `test/otravuri/3.Bp.py`; ancora `A10` din
+  `3.Bg.py` mutată pe lista albă. Rularea la uscat dă modelul ales și refuză Fable.
+
+**Completed:** 22.12, 10:20; porțile în CI.
