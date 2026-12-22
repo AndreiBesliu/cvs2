@@ -73,6 +73,10 @@ test('Insulele păstrează panoul de până acum: fără linia dintre etichetă 
   await page.goto('/');
   await cuForma(page);
   for (const r of await randuri(page)) expect(r.linie).toBe(0);
+  // Valorile stau la dreapta rândului, ca până acum (în Clasic, grila le pune la stânga, în celula lor).
+  const aliniere = await panou(page).locator('.prop-rand > dd').evaluateAll((ds) => ds.map((d) => getComputedStyle(d).textAlign));
+  expect(aliniere.length).toBeGreaterThan(0);
+  for (const a of aliniere) expect(a).toBe('right');
 });
 
 test('pe telefon, Clasicul e Insulele: panoul fără grilă', async ({ page }) => {

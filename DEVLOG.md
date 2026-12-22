@@ -23601,3 +23601,13 @@ owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei�
   rămân cum au fost scrise. Doar probe și documente; motorul, neschimbat (Easy 3Draw 18.90.0).
 
 **Completed:** 22.12, 07:25; porțile în CI.
+
+## 2026-12-22 — Felia 28.2↑-34: nodul ales în grila proprietăților din Clasic (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „28.2↑-34 poate porni pe ramura ta, peste `9ea73ebe6`.”
+
+**Started:** 22.12, 07:40.
+
+**Completed:** 22.12. Secțiunea „Nodul ales” în grilă (X / Y ale nodului și ale mânerelor, în coordonatele foii; „Scoate
+nodul”), doar în Clasic; manualul în ambele limbi; pornirea +0,003 kB. Cu ele, cele trei mărunțișuri ale recenziei 51007172552 (manualul,
+comentariul grilei, proba Insulelor). Otrăvurile 28.2-34: 8 / 8.

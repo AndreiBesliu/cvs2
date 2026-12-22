@@ -131,8 +131,11 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
 
 - **The Properties panel as a grid:** the same fields as in Islands, in rows with the label on the left and the value on
   the right, with the line between them and the same column across the whole panel; each section's title is a group bar.
+- **The chosen node, in the grid:** with the Nodes tool, the chosen node has its own section, "Chosen node": X and Y of the
+  node, in sheet coordinates, and of its handles, where it has them. A typed value (Enter) moves the node or the handle, with
+  one undo step; "Remove the node" does what Delete does.
 
-The property grid and the command line come in the next slices.
+The text in groups in the grid and the command line come in the next slices.
 
 ## The canvas: zoom, panning, rulers and grid
 %% capitol: panza

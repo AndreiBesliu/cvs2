@@ -775,6 +775,8 @@ export function PanouProprietati({
           )}
         </section>
       )}
+      {/* Locul nodului ales (felia 28.2↑-34): îl umple unealta Noduri, doar în Clasic; altfel rămâne gol și nu ocupă nimic. */}
+      {alese.length === 1 && <div id="loc-prop-nod" className="loc-prop-nod" />}
       {instanta && piesa && (
         <section data-testid="prop-piesa" className={pusa > 1 ? 'prop-piesa legata' : 'prop-piesa'}>
           <h3>{t('prop.piesa')}</h3>

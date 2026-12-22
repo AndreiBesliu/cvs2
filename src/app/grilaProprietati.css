@@ -2,7 +2,7 @@
  * Grila proprietăților în Clasic (ADR 0254 §2, felia 28.2↑-31): aceleași date ca panoul din Insule, alt randament. Fiecare
  * rând e o celulă de etichetă și una de valoare, cu linia dintre ele; coloana etichetelor e aceeași pe tot panoul; titlurile
  * secțiunilor sunt bare de grup, cât panoul. Vine cu bucata panoului (la cerere): grila sosește odată cu el, deci nimic nu se
- * mută, iar pornirea nu crește. Pe telefon, Clasicul e Insulele (felia 28.2↑-21), deci și panoul lor.
+ * mută; în pornire intră doar numele fișierului, în harta bucăților (+0,014 kB). Pe telefon, Clasicul e Insulele (felia 28.2↑-21), deci și panoul lor.
  */
 @media not (max-width: 40rem) {
   :root .aplicatie[data-aranjament='clasic'] .proprietati {
@@ -79,4 +79,9 @@
   :root .aplicatie[data-aranjament='clasic'] .proprietati section > :not(h3, dl, .prop-grup) {
     margin-inline: var(--sp-2);
   }
+}
+
+/* Locul nodului ales (felia 28.2↑-34): nu e o cutie a lui, secțiunea din el stă în panou ca celelalte. */
+.loc-prop-nod {
+  display: contents;
 }
