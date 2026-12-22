@@ -62,6 +62,13 @@ function domino(n: number): DeVerificat[] {
   }
   return p;
 }
+/** Câte triunghiuri ale plaselor citește verificarea (măsura muncii cu plasele: ciocnirile, fețele, cutiile), oricum le-ar
+ *  citi (`for … of` sau cu indice): `numarate` dă fiecărei piese plasa printr-un Proxy care le numără. */
+let treceri = 0;
+const numarate = (piese: readonly DeVerificat[]): DeVerificat[] => piese.map(p => ({
+  ...p,
+  tri: new Proxy(p.tri as Tri[], { get(t, k, r) { if (typeof k === 'string' && /^\d+$/.test(k)) treceri++; return Reflect.get(t, k, r); } }),
+}));
 /** Verificarea, cu ținerile de minte noi, și câte citiri face în contactele ținute minte (măsura muncii). */
 function verifica(piese: readonly DeVerificat[]) {
   let citiri = 0;
@@ -97,18 +104,24 @@ test('3.Cg-18: pe un domino de 8 niveluri, munca crește cu pătratul nivelurilo
   assert.ok(c8 <= 6 * c4, `citiri: 4 niveluri ${c4}, 8 niveluri ${c8} (${(c8 / c4).toFixed(1)} ori)`);
 });
 
-test('3.Cg-18: dominoul de 9 niveluri care cade se verifică în cel mult de 4 ori timpul aceluiași domino care stă', () => {
-  // același domino, cu N2 un bloc plin: nu cade nimic, deci e o singură judecată a scenei (măsura calculatorului)
+test('3.Cg-18: dominoul de 9 niveluri care cade face cel mult de 3 ori munca aceluiași domino care stă (trecerile prin plase)', () => {
+  // din 3.Cg-19 (recenzia 50949579659): proba numără, nu cronometrează. Până la 3.Cg-18 cădea pe timp (cel mult de 4 ori),
+  // cu cea mai bună din trei rulări, alături de celelalte probe: o rezervă de ~2× pe care un calculator încărcat exact atunci
+  // o putea consuma. Trecerile prin plase (triunghiurile citite, oricum ar fi citite) nu depind de calculator, deci proba
+  // dă la fiecare rulare același număr.
+  // același domino, cu N2 un bloc plin: nu cade nimic, deci e o singură judecată a scenei (măsura scenei)
   const sta = domino(9);
   sta[0] = bloc(54, 0, 64, 16);
-  assert.ok(verifica(sta).piese.every(v => !v.cade && !v.rastoarna && !v.pluteste), 'cu N2 plin, tot dominoul stă');
-  const cel = (piese: readonly DeVerificat[]) => {
-    let t = Infinity;
-    for (let k = 0; k < 3; k++) { const t0 = performance.now(); verifica(piese); t = Math.min(t, performance.now() - t0); }
-    return t;
-  };
-  const tCade = cel(domino(9)), tSta = cel(sta);
-  // pe calculatorul liniei: înaintea lui 3.Cg-18, 44 s (de ~120 de ori); cu rundele o dată pe rundă, dar fără ciocnirile
-  // aplecărilor ținute minte de la o rundă la alta, de ~10 ori; cu amândouă, 0,7 s, de ~1,9 ori
-  assert.ok(tCade <= 4 * tSta, `cade ${tCade.toFixed(0)} ms, stă ${tSta.toFixed(0)} ms (de ${(tCade / tSta).toFixed(1)} ori)`);
+  const cade = numarate(domino(9)), statea = numarate(sta);
+  treceri = 0;
+  assert.ok(verifica(statea).piese.every(v => !v.cade && !v.rastoarna && !v.pluteste), 'cu N2 plin, tot dominoul stă');
+  const tSta = treceri;
+  treceri = 0;
+  verifica(cade);
+  const tCade = treceri;
+  assert.ok(tSta > 0, 'verificarea citește plasele pieselor');
+  // pe codul de azi: 39 228 față de 29 664 (de 1,3 ori). Fără ciocnirile aplecărilor ținute minte de la o rundă la alta,
+  // de ~8 ori (241 980); citite mereu „da”, tot de ~8 ori; cu rundele refăcute de fiecare judecată din nou (înaintea lui
+  // 3.Cg-18), de ~53 de ori (1 579 908)
+  assert.ok(tCade <= 3 * tSta, `treceri: cade ${tCade}, stă ${tSta} (de ${(tCade / tSta).toFixed(1)} ori)`);
 });
