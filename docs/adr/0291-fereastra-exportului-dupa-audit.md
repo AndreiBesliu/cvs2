@@ -521,3 +521,37 @@ octet: se schimbă doar mărimea și așezarea țintelor din listă.
 - **Otrăvurile:** `28.8x.py`, 4 / 4, toate prinse de proba nouă (ținta pierdută sau scurtată cu 4 px, care pică și probele
   Atelierului cu densitate mare; coloana ordinii mele una sub alta; rândul cu mâner neîntins).
 - **Mărimea:** doar CSS, în bucata de stil a aplicației; programul, documentul și serverul: neschimbate.
+
+## Implementarea 28.9↑f (22.12): turația scrisă cu punct
+
+Constatarea 1 din auditul din 21.12 (`docs/linii/audit-21-12.md`); pornită la „Pornește 1, 2 și 3” al owner-ului (22.12), adus
+de sesiunea principală. În română, câmpul gol al turației arăta „18.000”, iar rezumatul „18.000 rot/min, 1.000 mm/min”; cine
+scria ce vedea primea 18 rot/min și avansul 1 mm/min, deci `M3 S18`. Cititorul primește punctul și virgula ca zecimală în
+ambele limbi, deci și „18,000” (engleza) dădea 18. **Mișcă mașina:** proba pe mașină, întâi în aer, e a owner-ului.
+
+- **Valorile sugerate, fără gruparea miilor** (`sugestieRegim`; în fișă, `text`): câmpurile goale, rezumatul și sfatul
+  etichetei arată „18000”, „1000”, „300”, în ambele limbi. Scrise cum se văd, dau exact valorile lucrării, deci programul
+  câmpurilor goale, octet cu octet (proba unitară și cea din browser). Nota „s-a schimbat în bibliotecă” rămâne cu gruparea
+  limbii: nu e o valoare de scris (o aplică „Ia valorile noi”).
+- **Refuzul, doar pe viteze** (`citesteViteza`, `pareMii`, în `src/ui/numar.ts`): turația, avansul și plonjarea refuză forma
+  care arată a separator de mii, o grupă de 1–3 cifre care nu începe cu 0, apoi grupe de câte trei cifre despărțite de punct
+  **sau** de virgulă, **în ambele limbi** („18.000”, „18,000”, „1.000.000”), cu motivul pe câmp și forma bună („Turația: scrie
+  18000, fără punct sau virgulă între mii”). Mai larg decât cererea (doar punctul în română, doar virgula în engleză), fiindcă
+  cititorul primește oricum ambele separatoare ca zecimală: „18,000” scris în română era tot 18. „0.250”, „1.25”, „1,5” se
+  citesc ca până acum. **Câmpurile de milimetri nu se schimbă** (`citesteNumar("1.250")` rămâne 1,25): acolo trei zecimale
+  sunt obișnuite, iar un refuz ar opri valori bune. Aceeași citire în „Frezele mele” (valorile de lucru, seturile pe material,
+  turația calculatorului avansului).
+- **Turația mică, o confirmare, nu un refuz** (`turatieMaximaDin`, `pragTuratieMica` în `src/ir/masina.ts`; `turatiiSubPrag`):
+  pragul e o zecime din `$30` (din `$$`-ul lipit în fereastră sau ținut în „Mașina mea”), altfel 1000 rot/min. Sub el, fereastra
+  exportului spune frezele (T-ul și turația) și cere bifa „Turația e cea pe care o vreau” înainte de Exportă (și de „Ocolește”);
+  „Frezele mele” cer aceeași bifă înainte de „Salvează”, pentru turația de lucru și pentru fiecare set pe material. Bifa ține
+  lista văzută: o turație nouă sau alt prag cere o bifă nouă. Nu un prag fix de 1000: pe un controler cu `$30=1000`, S e o
+  scară 0–1000, iar S500 e bun. `$30` lipsă, zero, de necitit sau scris de două ori înseamnă necunoscut. O turație peste `$30`
+  (pe care GRBL o taie la `$30`) nu se judecă aici.
+- **Proba** (scrisă întâi, văzută căzând pe codul de dinainte: câmpul gol arăta „18.000” și „18,000”, iar „18.000” trecea în
+  „Frezele mele”): `test/unit/export.turatiePunct.test.ts` (cititorul, câmpurile, sugestiile, programul octet cu octet, `$30`,
+  pragul, turațiile sub prag) și `test/e2e/export.turatie.spec.ts` (în română, în engleză, bifa cu și fără `$30`, „Frezele
+  mele” cu un set pe material).
+- **Otrăvurile:** `28.9f.py`, 21 (10 unitare, 11 din browser).
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (codul stă în fereastra exportului
+  și în „Frezele mele”, aduse la cerere).

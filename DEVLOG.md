@@ -23492,6 +23492,23 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f: turația scrisă cu punct nu mai ajunge `M3 S18` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 08:50 UTC): „owner-ul a zis „Pornește 1, 2 și 3” (22.12, la prânz) la feliile
+auditului din 21.12 […]. **Felia 1 e a ta: turația scrisă cu punct.** E prima, fiindcă mișcă mașina.”
+**Started:** 22.12, 08:50.
+
+- Valorile sugerate (câmpurile goale, rezumatul, sfatul etichetei), fără gruparea miilor; scrise cum se văd, programul
+  câmpurilor goale, octet cu octet.
+- `citesteViteza`: turația, avansul și plonjarea refuză „18.000”, „18,000”, „1.000.000” (în ambele limbi: cititorul primește
+  oricum ambele separatoare ca zecimală), cu forma bună în motiv; câmpurile de milimetri, neschimbate. La fel în „Frezele mele”,
+  în seturile pe material și în calculatorul avansului.
+- Turația mică: sub o zecime din `$30` (din `$$`), altfel 1000 rot/min, o bifă înainte de Exportă și de „Salvează”.
+- Numele probei de toleranță 0 a reliefului, ca în manual (mărunțișul recenziei lui 24.1↑c).
+- Probele întâi, văzute căzând; otrăvurile 21 / 21.
+
+**Completed:** 22.12, 09:25; porțile în CI.
+
 ## 2026-12-21 — Felia 24.1↑c: mărunțișurile recenziei reliefului ca STL / OBJ (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (21.12, 20:08 UTC): „24.1↑a–b e în `main` (unirea 312 […]). Recenzia (50885759891,
