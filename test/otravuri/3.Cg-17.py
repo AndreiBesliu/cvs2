@@ -32,8 +32,9 @@ o('U06', LG, '      const singur = ies;\n      if (lui.length) jurnal?.({ g, sus
   '      const singur: Sprijin = {};\n      if (lui.length) jurnal?.({ g, sus: [...lui], lat: [] });\n      if (lui.length && !sta(centruGrup(membri, lui)!, lui, ies = {})) { for (const i of membri) { out[i]!.rastoarna = true;',
   'trasa', 'pe masă: judecata singură se pierde înainte de a doua')
 # --- nevoia (proprietatea 5): o piesă care stă, marcată „trasă”, e prinsă și doar cu ce stă sub ea
-o('U07', LG, '      ramase.forEach((i, k) => { if (statea(i) && (R[k]!.cade || R[k]!.rastoarna)) vazut.set(i, R[k]!); });\n',
-  '      ramase.forEach((i, k) => { if (statea(i) && (R[k]!.cade || R[k]!.rastoarna || (!!out[i]!.staPe.length && R[k]!.staPe.length < out[i]!.staPe.length))) vazut.set(i, R[k]!); });\n',
+# din 3.Cg-18 (rundele o dată pe rundă): ancora e alegerea celor care cad într-o rundă
+o('U07', LG, '        const runda = plutesc.length ? plutesc : ramase.filter((i, k) => statea(i) && (R[k]!.cade || R[k]!.rastoarna));\n',
+  '        const runda = plutesc.length ? plutesc : ramase.filter((i, k) => statea(i) && (R[k]!.cade || R[k]!.rastoarna || (!!out[i]!.staPe.length && R[k]!.staPe.length < out[i]!.staPe.length)));\n',
   'trasa', 'trasă și o piesă care doar a pierdut un sprijin, deși stă pe cele rămase')
 
 SETURI = {
