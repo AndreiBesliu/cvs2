@@ -150,6 +150,17 @@ test('două valori scrise care dau același nume opresc scriptul; sursa de azi n
   assert.deepEqual(ciocniriNume(nume).length, 1);
   assert.match(ciocniriNume(nume)[0]!, /^retea\.rguilloche vine din data-retea="RGuilloche", data-retea="rGuilloche"/);
   assert.equal(principal(['x'], expresiiDinSursa()), 0);
+  // O expresie citită cu două valori care diferă doar prin litere mari: scriptul iese cu eroare, cu numele.
+  const erori: string[] = [];
+  const eroare = console.error;
+  console.error = (...x: unknown[]) => { erori.push(x.join(' ')); };
+  try {
+    const cu = [...expresiiDinSursa(), { fisier: 'f.tsx', linie: 1, atribut: 'data-camp', expresie: "x ? 'Zeta' : 'zeta'", valori: ['Zeta', 'zeta'] }];
+    assert.equal(principal(['x'], cu), 1);
+  } finally {
+    console.error = eroare;
+  }
+  assert.ok(erori.some((e) => e.startsWith('camp.zeta vine din data-camp="Zeta", data-camp="zeta"')), erori.join('\n'));
   assert.ok(catalogDinSursa().includes('retea.razamareguilloche'));
   assert.ok(catalogDinSursa().includes('retea.rguilloche'));
 });
