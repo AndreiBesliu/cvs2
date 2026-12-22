@@ -51,7 +51,8 @@ o('M16', M, 'pasLateral: 50,', 'pasLateral: 100,', 'freza', 'pasul lateral trece
 o('M17', M, '  const { id: _i, rev: _r, schimbatLa: _s, ...f } = x;\n  void _i; void _r; void _s;',
   '  const { rev: _r, schimbatLa: _s, ...f } = x;\n  void _r; void _s;', 'freza', 'o freză din fișier își aduce id-ul')
 # Fișierul (unitare).
-o('F01', F, "const virgula = sep !== ',';", 'const virgula = false;', 'freza', 'CSV-ul din Excel în română: „3,175” nu se citește')
+# F01, mutată în 28.9↑f-5: virgula zecimală o citește acum `numar`, cu orice separator.
+o('F01', F, "  const t = c.replace(',', '.');", '  const t = c;', 'freza', 'CSV-ul din Excel în română: „3,175” nu se citește')
 o('F02', F, "if (!loc.has('nume') || !loc.has('fel') || !loc.has('diametru')) return", "if (!loc.has('nume')) return", 'freza',
   'un CSV fără fel și diametru nu e refuzat')
 o('F03', F, "motiv: x['v'] > VERSIUNE_FISIER_FREZE ? 'versiune' : 'format'", "motiv: 'format'", 'freza', 'versiunea nouă se spune „alt format”')

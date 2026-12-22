@@ -33,6 +33,10 @@ aceeași vedere ca vectorii):
   ADR 0015);
 - respins pentru acum: recalculul automat, la fiecare schimbare, cu întârziere de 300 ms. Pe un document mare ar îngheța
   pânza la fiecare tragere.
+- **locul butonului, din 22.12.2026** (felia 28.2↑-39; cererea owner-ului, „astea 3 ar trebui sa stea impreuna”): în
+  Insule, peste telefon, „Arată traseul” stă în extensia barei de sus, lângă „Verifică vectorii” și „3D” (ADR 0053,
+  completarea din 22.12). Coborâse în bara de jos fiindcă lățea insula uneltelor pe laptop; de la felia 3.Az, extensia se
+  rupe pe rânduri, iar la 1280 px încape tot pe unul. Pe telefon, în Atelier și în Clasic rămâne unde era.
 
 **3. Straturile** **(owner)**:
 - **implicit:** canvasul WebGL2 stă **deasupra** stratului de vectori, transparent, fără pointer-events: traseul se vede

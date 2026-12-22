@@ -136,6 +136,11 @@ export type Aranjament = {
    * id-ul Clasicului), fără locuri ascunse în care s-ar pierde Lipire, Grilă și vederea. Lipsă la Insule și la Atelier.
    */
   readonly telefon?: Aranjament;
+  /**
+   * Uneltele puse de carcasă în extensia barei de sus, în grupul vederii (felia 28.2↑-39), scoase din bara de jos peste
+   * telefon (pe telefon rămân jos). Lipsă la Clasic și la Atelier.
+   */
+  readonly extensie?: readonly Unealta[];
 };
 
 /** Acțiunea vederii care strânge și deschide fiecare panou (butonul din colțul lui). */
@@ -203,6 +208,10 @@ export const ARANJAMENT_MODERN: Aranjament = {
   docuri: { stanga: ['lista'], dreapta: ['proprietati'] },
   ferestre: ['proiectare', 'masina', 'imprimanta'],
   taierea: 'lista',
+  // „Arată traseul” lângă „Verifică vectorii” și „3D” (cererea owner-ului din 22.12: „astea 3 ar trebui sa stea impreuna”):
+  // în extensia barei de sus, care azi se rupe pe rânduri (felia 3.Az), deci nu mai lățește bara (ADR 0038 §2). Pe telefon
+  // rămâne jos.
+  extensie: [{ actiune: 'vedere.traseu' }],
   regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'],
 };
 
@@ -243,6 +252,14 @@ export function verificaAranjament(a: Aranjament, actiuni: ReadonlySet<string>):
         }
       }
     }
+  }
+  // Uneltele puse de carcasă în extensia barei (felia 28.2↑-39): acțiuni din registru, fiecare o dată.
+  const inExtensie = new Set<string>();
+  for (const u of a.extensie ?? []) {
+    if (inExtensie.has(u.actiune)) probleme.push(`extensia: acțiunea „${u.actiune}” apare de două ori`);
+    inExtensie.add(u.actiune);
+    if (!actiuni.has(u.actiune)) probleme.push(`extensia: acțiunea „${u.actiune}” nu e în registru`);
+    if (u.aspect !== undefined && !cunoscut(ASPECTE, u.aspect)) probleme.push(`extensia: aspectul „${u.aspect}” nu există`);
   }
   const puse = new Set<string>();
   for (const d of DOCURI) {

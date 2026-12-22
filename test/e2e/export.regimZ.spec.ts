@@ -77,12 +77,12 @@ test('turația, avansul și plonjarea pe o freză scrisă de mână: goale, cele
   const turatie = fisa.locator('[data-camp="turatie"]'), avans = fisa.locator('[data-camp="avans"]'), plonjare = fisa.locator('[data-camp="plonjare"]');
   // Scrisă de mână: un rând strâns, care spune valorile lucrării; desfăcut, câmpurile goale, cu valorile arătate în ele.
   const regim = fisa.locator('[data-regim]');
-  await expect(regim.locator('summary')).toHaveText('Turația, avansul și plonjarea: ale lucrării (18.000 rot/min, 1.000 și 300 mm/min)');
+  await expect(regim.locator('summary')).toHaveText('Turația, avansul și plonjarea: ale lucrării (18000 rot/min, 1000 și 300 mm/min)');
   await expect(turatie).toBeHidden();
   await regim.locator('summary').click();
   await expect(turatie).toHaveValue('');
-  await expect(turatie).toHaveAttribute('placeholder', '18.000');
-  await expect(avans).toHaveAttribute('placeholder', '1.000');
+  await expect(turatie).toHaveAttribute('placeholder', '18000');
+  await expect(avans).toHaveAttribute('placeholder', '1000');
   await expect(plonjare).toHaveAttribute('placeholder', '300');
   // O turație cu zecimale e greșită: pe câmp și în grupul Freza; Exportă oprit.
   await turatie.fill('16000,5');
@@ -99,7 +99,7 @@ test('turația, avansul și plonjarea pe o freză scrisă de mână: goale, cele
   await expect(turatie).toBeFocused();
   await turatie.fill('16000');
   await avans.fill('800');
-  await expect(regim.locator('summary')).toHaveText('Turația, avansul și plonjarea: 16.000 rot/min, 800 și 300 mm/min');
+  await expect(regim.locator('summary')).toHaveText('Turația, avansul și plonjarea: 16000 rot/min, 800 și 300 mm/min');
   const g = await exporta(page);
   expect(g).toMatch(/^M3 S16000$/m);
   expect(g).toMatch(/ F800\.0$/m);
@@ -111,7 +111,7 @@ test('turația, avansul și plonjarea pe o freză scrisă de mână: goale, cele
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   // Strâns din nou, rezumatul le spune; desfăcut, câmpurile le au.
-  await expect(din.locator('[data-regim] summary')).toHaveText('Turația, avansul și plonjarea: 16.000 rot/min, 800 și 300 mm/min');
+  await expect(din.locator('[data-regim] summary')).toHaveText('Turația, avansul și plonjarea: 16000 rot/min, 800 și 300 mm/min');
   await din.locator('[data-regim] summary').click();
   await expect(din.locator('[data-camp="turatie"]')).toHaveValue('16000');
   await expect(din.locator('[data-camp="avans"]')).toHaveValue('800');

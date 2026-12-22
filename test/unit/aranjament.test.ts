@@ -145,3 +145,13 @@ test('tăierea din panou (felia 28.1↑d): Insulele o au din listă; un fel necu
   const { taierea: _t, ...fara } = ARANJAMENT_MODERN;
   assert.match(verificaAranjament(fara as Aranjament, REGISTRU).join('\n'), /tăierea „undefined” nu există/);
 });
+
+test('uneltele puse în extensia barei (felia 28.2↑-39) se judecă: o acțiune necunoscută și o dublură se spun', () => {
+  const cuExtensie = (extensie: NonNullable<Aranjament['extensie']>): Aranjament => ({ ...ARANJAMENT_MODERN, extensie });
+  assert.deepEqual(verificaAranjament(cuExtensie([{ actiune: 'vedere.traseu' }]), REGISTRU), []);
+  assert.match(verificaAranjament(cuExtensie([{ actiune: 'vedere.nu-exista' }]), REGISTRU).join('\n'), /extensia: acțiunea „vedere\.nu-exista” nu e în registru/);
+  assert.match(verificaAranjament(cuExtensie([{ actiune: 'vedere.traseu' }, { actiune: 'vedere.traseu' }]), REGISTRU).join('\n'),
+    /extensia: acțiunea „vedere\.traseu” apare de două ori/);
+  assert.match(verificaAranjament(cuExtensie([{ actiune: 'vedere.traseu', aspect: 'nu-exista' as never }]), REGISTRU).join('\n'),
+    /extensia: aspectul „nu-exista” nu există/);
+});

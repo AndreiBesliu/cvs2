@@ -15,7 +15,7 @@ E2E = ['test/e2e/noduri.spec.ts', 'test/e2e/pen.spec.ts', 'test/e2e/noduri-arce.
 
 o('N01', ED, " leaga={leagaLaNod} spuneRefuz={spuneRefuz} />", " leaga={leagaLaNod} spuneRefuz={() => {}} />",
   'e2e', 'refuzurile Nodurilor tac')
-o('N02', ED, "        setMotiv(t(`editare.noduri.${r}`));\n        return;\n      }\n      s.aplicaForma(r, s.elemente[a.e]!.nod);",
-  "        return;\n      }\n      s.aplicaForma(r, s.elemente[a.e]!.nod);", 'e2e', 'scoaterea refuzată a unui nod tace')
+o('N02', ED, "        setMotiv(t(`editare.noduri.${r}`));\n        return;\n      }\n      // Ca „Scoate nodul”",
+  "        return;\n      }\n      // Ca „Scoate nodul”", 'e2e', 'scoaterea refuzată a unui nod tace')
 o('N03', ED, "      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }\n    setMotiv(null);\n    if (JSON.stringify",
   "      return;\n    }\n    setMotiv(null);\n    if (JSON.stringify", 'e2e', 'tipul refuzat al unui nod tace')

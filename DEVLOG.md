@@ -23492,6 +23492,98 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-5: proba pe proprietate a CSV-ului frezelor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 16:38 UTC): „recenziile lui f-4 sunt gata. […] E a treia rundă în care un
+rând rupt găsește o cale să intre deplasat, deci fă 28.9↑f-5 peste `407e942bf` cu o probă pe proprietate, nu încă un caz.
+[…]”
+**Started:** 22.12, 16:40.
+
+- Proba pe proprietate (`frezeFisier.proprietate.test.ts`, 12 480 de rânduri): un rând cu virgule zecimale se sare cu motiv
+  numărat sau intră exact, niciodată deplasat; separatorul, capătul antetului și al rândului (independent), ordinea coloanelor,
+  plonjarea, nota, apoi fiecare sfat din mesaje (punct, ghilimele). Pe codul lui f-4 cade (ghilimelele, apoi un rând deplasat).
+- Cu virgula ca separator, un rând are cel mult câte coloane cu nume are antetul: separatorul de la capătul antetului nu-l mai
+  lărgește. Sfatul despre virgula de la capăt a ieșit din mesaj și din manual.
+- Virgula zecimală se citește cu orice separator (cu virgula ca separator, doar între ghilimele): „pune-le între ghilimele”
+  chiar merge.
+- Mărunțișurile: ADR 0291 (f-4 „se primea”), comentariul lui `CitireFreze`.
+- Otrăvurile `28.9f-5.py` 7 / 7; ancorele mutate în `28.9f-4.py`, `28.9f-3.py`, `16.A-a.py` (F01), `16.A-f5.py` (D20, D22),
+  prinse din nou.
+
+**Completed:** 22.12, 16:55; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f-4: reparațiile recenziei lui 28.9↑f-3 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 15:30 UTC): „am primit 28.9↑f-3 (`79d30781a`). Am rulat ambele recenzii
+(Opus 5.5: 51093781969; Opus 5.6: 51093787618), și amândouă au găsit același lucru important. f-2 și f-3 nu intră încă; fă
+28.9↑f-4 peste `79d30781a`, iar eu unesc f-2…f-4 împreună după cele două recenzii ale lui f-4. […]”
+**Started:** 22.12, 15:31.
+
+- Rândul CSV rupt de virgulă care se termină cu o celulă goală se sare (`randRupt`): cu separatorul virgulă, orice rând mai
+  lung decât antetul (separatorul la capăt, doar când îl are și antetul); cu orice separator, o valoare sub o coloană fără nume.
+  Cele trei cazuri ale recenziei (cu nota, cu plonjarea lăsată goală, cu separatorul la capătul antetului), toate sărite.
+- Mesajul importului spune și coloana fără nume și separatorul de la capătul antetului; manualul, la zi.
+- „Frezele mele”: o viteză care arată a mii, fără nicio citire bună („1.000.000”, turația „150,500”, și pe un set), are motivul
+  cu marginile, nu „Scrie un număr.”.
+- Limita, scrisă în ADR 0291 și în probă: un număr rupt urmat de ultima valoare lipsă are exact celulele unui rând bun.
+- Probele întâi (pe codul lui 28.9↑f-3 cad două unitare și ambele probe din browser ale „Frezelor mele”; cu motivul reparat,
+  cea din browser cade la import); otrăvurile `28.9f-4.py` 8 / 8, iar U05–U07 din `28.9f-3.py`, mutate, prinse din nou.
+
+**Completed:** 22.12, 15:47; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f-3: reparațiile recenziei lui 28.9↑f-2 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 13:36 UTC): „recenziile lui 28.9↑f-2 […]: Opus 5.5 (51060430415), două
+mărunțișuri; Opus 5.6 (51060435326), un lucru important la probe și trei care ating valorile trimise mașinii. Nu unesc f-2
+singură; fă 28.9↑f-3 peste ea și le unesc împreună […]”
+**Started:** 22.12, 13:37.
+
+- Proba bifei pe altă freză: B și „Freză nouă” au exact aceeași listă sub prag ca A, deci fără golire cade la pasul A → B.
+- Sfatul pentru CSV e „98.4250”, cu punct (cu virgulă se rupea într-un CSV cu virgule și intra cu plonjarea 4250).
+- Un rând CSV cu celule pline în plus se sare, numărat separat, cu motivul în fereastra importului.
+- `vitezaCuMii` prinde și semnul („+18.000” dădea 18 rot/min).
+- Fișa frezei arată vitezele cu `textViteza` („98,4250 mm/min”).
+- `citiriMii` dă doar citirile bune: cea cu mii până la plafon, cu mesajul nou „doar zecimale”.
+- Probele întâi (pe codul lui 28.9↑f-2 cad trei unitare și două din browser); otrăvurile `28.9f-3.py` 11 / 11, iar cele mutate,
+  prinse din nou.
+
+**Completed:** 22.12, 13:55; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f-2: reparațiile recenziei turației scrise cu punct (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 11:06 UTC): „28.9↑f (`68214efc8`) nu intră în `main` încă. Recenziile
+(51039029648, Opus 5.5; 51039059561, Opus 5.6) au găsit două lucruri importante. Fă-le ca 28.9↑f-2, cu proba întâi […]”
+**Started:** 22.12, 11:07.
+
+- O viteză din document sau din bibliotecă cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250”
+  (`textViteza`, `faraAmbiguitate`): neatinsă, rămâne bună și dă același program. În fereastra exportului, în fișa operației,
+  în „Frezele mele”, în seturile pe material și în calculatorul avansului.
+- Motivul spune ambele citiri (`citiriMii`): „Scrie 98425 sau 98,4250, după cum ai vrut.”; la turație, doar cele întregi.
+- Bifa turației mici din „Frezele mele” se golește la altă freză și la „Freză nouă”.
+- CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separat, cu motivul în fereastra importului.
+- `sugestieRegim` a ieșit; proba judecă `textViteza`, pe care fișa o cheamă.
+- Probele întâi (pe codul lui 28.9↑f cad cinci din cele șase probe din browser); otrăvurile 16 / 16, iar cele 5 mutate din
+  `28.9f.py`, prinse din nou.
+
+**Completed:** 22.12, 11:40; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f: turația scrisă cu punct nu mai ajunge `M3 S18` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 08:50 UTC): „owner-ul a zis „Pornește 1, 2 și 3” (22.12, la prânz) la feliile
+auditului din 21.12 […]. **Felia 1 e a ta: turația scrisă cu punct.** E prima, fiindcă mișcă mașina.”
+**Started:** 22.12, 08:50.
+
+- Valorile sugerate (câmpurile goale, rezumatul, sfatul etichetei), fără gruparea miilor; scrise cum se văd, programul
+  câmpurilor goale, octet cu octet.
+- `citesteViteza`: turația, avansul și plonjarea refuză „18.000”, „18,000”, „1.000.000” (în ambele limbi: cititorul primește
+  oricum ambele separatoare ca zecimală), cu forma bună în motiv; câmpurile de milimetri, neschimbate. La fel în „Frezele mele”,
+  în seturile pe material și în calculatorul avansului.
+- Turația mică: sub o zecime din `$30` (din `$$`), altfel 1000 rot/min, o bifă înainte de Exportă și de „Salvează”.
+- Numele probei de toleranță 0 a reliefului, ca în manual (mărunțișul recenziei lui 24.1↑c).
+- Probele întâi, văzute căzând; otrăvurile 21 / 21.
+
+**Completed:** 22.12, 09:25; porțile în CI.
+
 ## 2026-12-21 — Felia 24.1↑c: mărunțișurile recenziei reliefului ca STL / OBJ (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (21.12, 20:08 UTC): „24.1↑a–b e în `main` (unirea 312 […]). Recenzia (50885759891,
@@ -23813,3 +23905,67 @@ două mărunțișuri) și a lui 3.Bo-4 cu Opus 5.6 (51054774147: aceeași greșe
   manuală cât alta e în drum) și M01 (`28.2-7.py`, Pornește cere întâi legătura), mutate pe codul de azi și rulate din nou.
 
 **Completed:** 22.12, 15:39; otrăvurile D03, D04 și M01 prinse; recenzia Opus 5.6 (51072243911): nimic important (orele rândului, îndreptate).
+
+## 2026-12-22 — Felia 28.2↑-35: textul în grila proprietăților din Clasic, pe grupuri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Pornește 28.2↑-35 (textul pe grupuri), după ADR 0254, ca până acum.”
+
+**Started:** 22.12, 09:45.
+
+**Completed:** 22.12. Felia împărțită: textul aici, fila Unealta (ancora și înclinarea) în 28.2↑-38. În Clasic, panoul
+unealtei Text stă în Proprietăți, pe grupurile Textul, Forma literelor și Așezarea, cu rândurile grilei; în Insule, insula
+de azi. Căutarea locului, comună cu unealta Noduri (`locClasic.ts`). Pornirea neschimbată, totalul +0,3 kB. Otrăvurile
+28.2-35: 10 / 10.
+
+## 2026-12-22 — Felia 28.2↑-37: reparațiile recenziei nodului ales în grila Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă-le întâi, ca 28.2↑-34b, înaintea lui -35” (recenziile 51028097729 și 51028113664).
+
+**Started:** 22.12, 10:10.
+
+**Completed:** 22.12. Numerotată -37 (după cratimă, doar cifre; fila Unealta trece pe -38). Valoarea scrisă și neconfirmată
+rămâne la o tragere; refuzul documentului ajunge la câmp și la „Scoate nodul”; mânerul de pe arc nu mai schimbă nodul din
+grilă cât tragi; zecimalele nodului întregi; rândul lui -34 din fișă la zi.
+
+## 2026-12-22 — Felia 28.2↑-39: „Verifică vectorii”, „Arată traseul” și 3D împreună, în Insule (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12, cu cererea owner-ului și captura Insulelor: „astea 3 ar trebui sa stea impreuna”.
+
+**Started:** 22.12, 13:20.
+
+**Completed:** 22.12. În Insule, peste telefon, „Arată traseul” stă în extensia barei de sus, între „Verifică vectorii” și 3D
+(lista `extensie` a aranjamentului, scoasă din bara de jos); grupurile lor, lipite, fiecare cu culoarea lui. Clasicul,
+Atelierul și telefonul, neschimbate. ADR 0053 (completarea din 22.12) și ADR 0038 §2.
+
+## 2026-12-22 — Felia 28.2↑-40: reparațiile recenziei lui 28.2↑-35 și -37 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă-l ca 28.2↑-40, peste -39, ca să le unesc pe toate patru deodată” (recenzia
+51057399355).
+
+**Started:** 22.12, 13:30.
+
+**Completed:** 22.12. Nodul ales pe pânză, cât tragi un mâner de pe arc; Delete la un refuz al documentului, ca „Scoate
+nodul”; rândul de butoane al textului din Clasic, rupt; E08 mutată. De la completul lui -39: bara selecției nu mai acoperă
+mânerul de rotire, iar proba F6 știe că bara de jos a Insulelor n-are butoane.
+
+## 2026-12-22 — Felia 28.2↑-41: bara selecției în zona liberă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă 28.2↑-41 peste `b7b8f0ed`; unesc -35…-41 împreună după recenzia lui -41”
+(recenzia 51088697021).
+
+**Started:** 22.12, 15:10.
+
+**Completed:** 22.12. Bara selecției nu mai urcă sub barele de sus (limita: zona liberă); locul mânerului de rotire, doar cu
+Transformarea; extensia judecată; N02 și E06 mutate; virgula din manual.
+
+## 2026-12-22 — Felia 28.2↑-42: locul barei selecției, o regulă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă 28.2↑-42 peste `17d789cad`, cu o regulă, nu cu încă un prag” (recenzia
+51108822043).
+
+**Started:** 22.12, 16:40.
+
+**Completed:** 22.12. `locBara.ts`: sub formă, deasupra ei, în ea; primul loc în zona liberă, fără niciun mâner atins; altfel
+în formă, sub mânerele de sus. Proba pe proprietate (23 de înălțimi, ambele aranjamente, ambele lățimi, ambele unelte), roșie
+pe -41; R07 mutată.
+

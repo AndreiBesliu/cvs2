@@ -521,3 +521,177 @@ octet: se schimbă doar mărimea și așezarea țintelor din listă.
 - **Otrăvurile:** `28.8x.py`, 4 / 4, toate prinse de proba nouă (ținta pierdută sau scurtată cu 4 px, care pică și probele
   Atelierului cu densitate mare; coloana ordinii mele una sub alta; rândul cu mâner neîntins).
 - **Mărimea:** doar CSS, în bucata de stil a aplicației; programul, documentul și serverul: neschimbate.
+
+## Implementarea 28.9↑f (22.12): turația scrisă cu punct
+
+Constatarea 1 din auditul din 21.12 (`docs/linii/audit-21-12.md`); pornită la „Pornește 1, 2 și 3” al owner-ului (22.12), adus
+de sesiunea principală. În română, câmpul gol al turației arăta „18.000”, iar rezumatul „18.000 rot/min, 1.000 mm/min”; cine
+scria ce vedea primea 18 rot/min și avansul 1 mm/min, deci `M3 S18`. Cititorul primește punctul și virgula ca zecimală în
+ambele limbi, deci și „18,000” (engleza) dădea 18. **Mișcă mașina:** proba pe mașină, întâi în aer, e a owner-ului.
+
+- **Valorile sugerate, fără gruparea miilor** (`sugestieRegim`; în fișă, `text`): câmpurile goale, rezumatul și sfatul
+  etichetei arată „18000”, „1000”, „300”, în ambele limbi. Scrise cum se văd, dau exact valorile lucrării, deci programul
+  câmpurilor goale, octet cu octet (proba unitară și cea din browser). Nota „s-a schimbat în bibliotecă” rămâne cu gruparea
+  limbii: nu e o valoare de scris (o aplică „Ia valorile noi”).
+- **Refuzul, doar pe viteze** (`citesteViteza`, `pareMii`, în `src/ui/numar.ts`): turația, avansul și plonjarea refuză forma
+  care arată a separator de mii, o grupă de 1–3 cifre care nu începe cu 0, apoi grupe de câte trei cifre despărțite de punct
+  **sau** de virgulă, **în ambele limbi** („18.000”, „18,000”, „1.000.000”), cu motivul pe câmp și forma bună („Turația: scrie
+  18000, fără punct sau virgulă între mii”). Mai larg decât cererea (doar punctul în română, doar virgula în engleză), fiindcă
+  cititorul primește oricum ambele separatoare ca zecimală: „18,000” scris în română era tot 18. „0.250”, „1.25”, „1,5” se
+  citesc ca până acum. **Câmpurile de milimetri nu se schimbă** (`citesteNumar("1.250")` rămâne 1,25): acolo trei zecimale
+  sunt obișnuite, iar un refuz ar opri valori bune. Aceeași citire în „Frezele mele” (valorile de lucru, seturile pe material,
+  turația calculatorului avansului).
+- **Turația mică, o confirmare, nu un refuz** (`turatieMaximaDin`, `pragTuratieMica` în `src/ir/masina.ts`; `turatiiSubPrag`):
+  pragul e o zecime din `$30` (din `$$`-ul lipit în fereastră sau ținut în „Mașina mea”), altfel 1000 rot/min. Sub el, fereastra
+  exportului spune frezele (T-ul și turația) și cere bifa „Turația e cea pe care o vreau” înainte de Exportă (și de „Ocolește”);
+  „Frezele mele” cer aceeași bifă înainte de „Salvează”, pentru turația de lucru și pentru fiecare set pe material. Bifa ține
+  lista văzută: o turație nouă sau alt prag cere o bifă nouă. Nu un prag fix de 1000: pe un controler cu `$30=1000`, S e o
+  scară 0–1000, iar S500 e bun. `$30` lipsă, zero, de necitit sau scris de două ori înseamnă necunoscut. O turație peste `$30`
+  (pe care GRBL o taie la `$30`) nu se judecă aici.
+- **Proba** (scrisă întâi, văzută căzând pe codul de dinainte: câmpul gol arăta „18.000” și „18,000”, iar „18.000” trecea în
+  „Frezele mele”): `test/unit/export.turatiePunct.test.ts` (cititorul, câmpurile, sugestiile, programul octet cu octet, `$30`,
+  pragul, turațiile sub prag) și `test/e2e/export.turatie.spec.ts` (în română, în engleză, bifa cu și fără `$30`, „Frezele
+  mele” cu un set pe material).
+- **Otrăvurile:** `28.9f.py`, 21 (10 unitare, 11 din browser).
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (codul stă în fereastra exportului
+  și în „Frezele mele”, aduse la cerere).
+
+## Implementarea 28.9↑f-2 (22.12): reparațiile recenziei lui 28.9↑f
+
+Recenziile lui 28.9↑f (51039029648 și 51039059561, cerute de sesiunea principală cu ambele modele) au găsit două lucruri
+importante, un al treilea dinainte de felie și un mărunțiș; toate făcute aici, cu proba întâi. **Mișcă mașina** (aceeași
+regulă ca 28.9↑f): proba pe mașină, întâi în aer, e a owner-ului.
+
+- **O viteză salvată cu exact trei zecimale se citește înapoi neatinsă** (`textViteza`, `faraAmbiguitate`, în
+  `src/ui/numar.ts`). Fereastra exportului umplea câmpul din document cu `textNumar`, iar un avans de 98,425 mm/min (3,875
+  in/min, un avans din inch) ieșea „98,425”, pe care `citesteViteza` îl refuza: câmpul roșu și Exportă oprit, fără nicio
+  schimbare a omului. La fel în „Frezele mele” (valorile de lucru și seturile pe material). Acum o viteză se arată fără forma
+  care arată a mii: cu un zero la capăt („98,4250”), deci se citește înapoi la exact aceeași valoare și dă același program,
+  octet cu octet. Aceeași formă în rezumatul și sugestiile fișei operației, în calculatorul avansului și în tabelul seturilor.
+  Ales față de „ține minte textul din document”: textul arătat se citește mereu cum arată, oricine l-ar fi scris.
+- **Motivul spune ambele citiri** (`citiriMii`): „Avansul: nu se știe dacă „98,425” înseamnă mii sau zecimale. Scrie 98425
+  sau 98,4250, după cum ai vrut.”, nu doar ×1000. Citirea cu zecimale lipsește doar când nu e o valoare bună a câmpului: cu mai
+  multe grupe („1.000.000”), sau la turație, care e întreagă, cu zecimale („16,500” rot/min: „scrie 16500”). „18.000” la
+  turație are și citirea 18 (întreagă).
+- **Bifa turației mici e a frezei din editor** („Frezele mele”): cheia bifei nu avea freza, iar bifa nu se golea la altă
+  freză, deci o freză B cu aceeași turație ca A, bifată, trecea fără bifă. `deschide` (altă freză, „Freză nouă”, catalogul) o
+  golește acum. Ales față de id-ul frezei în cheie: freza nouă își schimbă id-ul la salvare, iar bifa s-ar fi pierdut.
+- **CSV-ul frezelor, sub aceeași regulă** (`vitezaCuMii`, `src/io/frezeFisier.ts`): o celulă de turație, avans sau plonjare
+  care arată a mii („18.000”, „1.000”, „18,000” între ghilimele) sare rândul, numărat separat (`vitezeMii`), iar fereastra
+  importului spune de ce. Înainte, „18.000” se citea 18 rot/min, iar avansul „1.000” 1 mm/min, fără niciun semn (dinainte de
+  felie). Regula e copiată, nu importată (ușile nu importă interfața, `io-doar-model-geom`); proba le ține la fel. **Limita:**
+  un avans adevărat cu exact trei zecimale („98,425”) se sare și el; în fișier se scrie „98.4250”, cu punct (din 28.9↑f-3:
+  sfatul de atunci, „98,4250”, se rupea într-un CSV cu virgule), cum spun fereastra și manualul. JSON-ul nu se schimbă (numerele n-au separatoare). Aplicația nu scrie CSV, deci niciun fișier al ei nu se strică.
+- **Mărunțișul:** `sugestieRegim` nu era chemată de aplicație, doar de probă și de otrava U05; a ieșit, iar proba judecă
+  `textViteza`, pe care fișa o cheamă (prin `faraAmbiguitate` peste textul ei).
+- **Proba** (scrisă întâi; pe codul lui 28.9↑f cad cinci din cele șase probe din browser): `test/unit/export.turatiePunct.test.ts`
+  (98,425 citit înapoi, în ambele limbi, și programul neschimbat; ambele citiri; CSV-ul, cu regula ținută la fel cu
+  `pareMii`), `test/e2e/export.turatie.spec.ts` (fereastra redeschisă cu avansul 98,4250 din document, bună și cu același
+  program; „Frezele mele” cu avansul și un set salvate, redeschise bune; bifa pe altă freză și pe „Freză nouă”; importul CSV
+  cu motivul).
+- **Otrăvurile:** `28.9f-2.py`, 16 (9 unitare, 7 din browser); în `28.9f.py`, ancorele U05, E01, E02, E07 și E12, mutate pe
+  codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑f-3 (22.12): reparațiile recenziei lui 28.9↑f-2
+
+Recenziile lui 28.9↑f-2 (51060430415, Opus 5.5: două mărunțișuri; 51060435326, Opus 5.6: un lucru important la probe și trei
+care ating valorile trimise mașinii), aduse de sesiunea principală, care unește 28.9↑f-2 și 28.9↑f-3 împreună. Toate făcute,
+cu proba întâi. **Mișcă mașina** (turația și avansurile din CSV): proba pe mașină, întâi în aer, e a owner-ului.
+
+- **Proba bifei pe altă freză cade acum fără golire.** Pasul „altă freză, cu aceeași turație” trecea și fără reparație: A avea
+  un set MDF, B nu, deci cheile bifei difereau. Acum B (și „Freză nouă”) primesc exact aceeași listă sub prag ca A (turația
+  500 și setul MDF cu 800), iar fără golirea din `deschide` proba cade (otrava E03 din `28.9f-2.py`, rulată din nou).
+- **Sfatul pentru CSV e „98.4250”, cu punct.** „98,4250”, urmat într-un CSV cu virgule, se rupea: `A,plata,6,18000,98,4250,300`
+  intra cu avansul 98 și plonjarea 4250 mm/min. Punctul se citește bine cu orice separator (cu `;`, cititorul ia și virgula,
+  și punctul). Textul importului și manualul, la zi.
+- **Un rând CSV cu celule pline în plus se sare, cu motiv** (`celuleMulte`): de obicei un număr cu virgulă, rupt de separatorul
+  virgulă (și „18,000” fără ghilimele, care intra cu 18 rot/min); luat cum e, celulele de după ar intra pe coloana vecină.
+  Celulele goale la capăt (separatorul de la sfârșit, din Excel) nu contează. Un rând cu o celulă plină fără antet, primit
+  până acum cu celula lăsată deoparte, se sare și el: nu se știe pe ce coloană ar fi trebuit să stea.
+- **Semnul nu ocolește regula** (`vitezaCuMii`): celula CSV primește semnul, deci „+18.000” dădea 18 rot/min și „+1.000” un avans
+  de 1; acum sar rândul, ca fără semn. Câmpurile aplicației refuză oricum semnul.
+- **Fișa frezei din „Frezele mele” arată vitezele cu `textViteza`** („98,4250 mm/min”), ca editorul: omul scrie ce vede.
+- **Motivul dă doar citirile bune** (`citiriMii` cu plafonul câmpului, `MARGINI_OPERATIE.regimFreza` în fereastră,
+  `MARGINI_FREZA` în „Frezele mele”): citirea cu mii peste plafon nu se mai propune („150,500” la avans: „scrie 150,5”, cu
+  mesajul nou „doar zecimale”); fără nicio citire bună, motivul obișnuit, cu marginile.
+- **Proba** (scrisă întâi; pe codul lui 28.9↑f-2 cad trei probe unitare și două din browser): `test/unit/export.turatiePunct.test.ts`
+  (citirile cu plafonul; semnul; rândurile cu celule în plus, cu virgule; „98.4250” în ambele separatoare), `test/unit/frezeFisier.test.ts`
+  (rândul cu o celulă plină în plus, sărit; cu una goală, primit), `test/e2e/export.turatie.spec.ts` (bifa pe B și pe „Freză
+  nouă” cu aceeași listă; fișa cu textul exact; „150,500”; CSV-ul cu virgule și cu semn).
+- **Otrăvurile:** `28.9f-3.py`, 11 (7 unitare, 4 din browser); E03 din `28.9f-2.py`, rulată din nou pe proba bifei; ancorele
+  mutate (U03, U04, U05, U08, E04 în `28.9f-2.py`; E12 în `28.9f.py`), rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑f-4 (22.12): reparațiile recenziei lui 28.9↑f-3
+
+Recenziile lui 28.9↑f-3 (51093781969, Opus 5.5; 51093787618, Opus 5.6) au găsit amândouă același lucru important, plus un
+mărunțiș adus de f-3; sesiunea principală unește 28.9↑f-2…f-4 împreună. Toate făcute, cu proba întâi. **Mișcă mașina**
+(plonjarea și avansul din CSV): proba pe mașină, întâi în aer, e a owner-ului.
+
+- **Rândul rupt care se termină cu o celulă goală se sare** (`randRupt`, `src/io/frezeFisier.ts`). Regula din f-3 cerea o
+  celulă *plină* după antet, deci trei rânduri rupte treceau: (1) antetul cu `nota` și `A,plata,6,18000,98,4250,300,` intra cu
+  avansul 98, plonjarea 4250 și nota „300”; (2) cu plonjarea lăsată goală, `A,plata,6,18000,98,4250,` (și `…,1,500,`) intra cu
+  plonjarea 4250 (500); (3) cu separatorul la capătul fiecărui rând și al antetului, „300” cădea sub coloana fără nume. Regula
+  nouă, aleasă de linie:
+  - cu separatorul virgulă, **orice rând mai lung decât antetul se sare**, și cel care se termină cu o celulă goală; separatorul
+    la capătul rândurilor e bun doar când îl are și antetul (atunci rândurile au cât el);
+  - cu orice separator, **un rând cu o valoare sub o coloană fără nume se sare**: o celulă plină după antet, sau sub o celulă
+    goală a antetului (de exemplu cea de după separatorul de la capătul antetului, și când rândul n-are separatorul acela);
+  - cu `;` sau tab, un număr nu se rupe: celulele goale de la capăt, mai multe decât în antet, rămân bune.
+  **Schimbare de comportament:** un CSV cu virgule cu separatorul la capătul rândurilor, dar nu și al antetului, se primea
+  până acum; din 28.9↑f-4 se sare rând cu rând. (Sfatul pus atunci în mesaj, „dacă rândurile se termină cu virgulă, pune una
+  și la capătul antetului”, a ieșit în 28.9↑f-5: urmat, lăsa rândul rupt să intre deplasat.)
+  **Limita, scrisă și în probă:** un număr rupt urmat de ultima valoare lipsă cu totul (`A,plata,6,18000,98,4250` sub un antet
+  de 6 coloane, sau `…,98,4250,` sub unul cu separatorul la capăt) are exact celulele unui rând bun: nimic din fișier nu le
+  deosebește. Apără sfatul „98.4250”, cu punct (și ghilimelele), din mesaj și din manual.
+- **„Frezele mele”, fără nicio citire bună, dă motivul cu marginile** („Peste 0 și cel mult 100000.”), ca fereastra
+  exportului, în locul lui „Scrie un număr.”: avansul „1.000.000”, turația „150,500” (150500 trece de plafon, 150,5 nu e
+  întreg; se alege marginea, care spune ce nu merge la citirea cu mii) și pe un set pe material („Setul 1, avansul: …”).
+- **Proba** (scrisă întâi; pe codul lui 28.9↑f-3 cad două probe unitare, ambele probe din browser ale „Frezelor mele” la motiv,
+  iar cu motivul reparat, cea din browser la import): `test/unit/export.turatiePunct.test.ts` (cele trei cazuri, rândul cu
+  separatorul la capăt doar pe rând, rândul fără el sub antetul care îl are), `test/unit/frezeFisier.test.ts` (o valoare sub o
+  coloană fără nume, cu `;`), `test/e2e/export.turatie.spec.ts` (motivul la turație, la avans și pe un set; cele trei fișiere,
+  apoi freza bună a celui de-al treilea importată cu plonjarea 300).
+- **Otrăvurile:** `28.9f-4.py` (4 unitare, 4 din browser); ancorele U05, U06, U07 din `28.9f-3.py`, mutate pe `randRupt` și
+  rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑f-5 (22.12): proba pe proprietate a CSV-ului frezelor
+
+Recenziile lui 28.9↑f-4 (51108828504, Opus 5.5: un mărunțiș; 51108835147, Opus 5.6: un lucru important) au găsit a treia
+cale prin care un rând rupt intra deplasat: sfatul nou din mesaj („dacă rândurile se termină cu virgulă, pune una și la
+capătul antetului”), urmat, lăsa `I,plata,6,18000,98,4250,` să intre cu avansul 98 și plonjarea 4250. La a treia rundă,
+reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (avansul și plonjarea din CSV): proba pe mașină,
+întâi în aer, e a owner-ului.
+
+- **Proprietatea** (`test/unit/frezeFisier.proprietate.test.ts`, 12 480 de rânduri): un rând cu avansul și plonjarea scrise
+  cu virgulă zecimală ori se sare cu un motiv numărat (`celuleMulte` sau `vitezeMii`), ori intră cu valorile exacte (avansul
+  scris, plonjarea scrisă sau 300), niciodată deplasat. Combinațiile: separatorul virgulă sau `;`; antetul cu sau fără
+  separator la capăt și rândul cu sau fără el, independent unul de altul (ca după ce omul adaugă o virgulă doar la antet);
+  ordinile coloanelor (toate rotirile listei și ale listei întoarse, 8–12); plonjarea scrisă cu virgulă, întreagă, goală sau
+  fără coloană; nota lipsă, goală sau plină; apoi aceleași rânduri după fiecare sfat din mesaje (numerele cu punct, numerele
+  între ghilimele). Ca proba să nu treacă
+  sărind tot, rândurile fără nicio virgulă ruptă, fără trei zecimale și (cu virgula ca separator) fără separatorul la capătul
+  rândului trebuie să intre. Pe codul lui 28.9↑f-4 cade.
+- **Regula, mai strânsă** (`randRupt`, `coloaneCuNume`): cu virgula ca separator, un rând nu poate avea mai multe celule decât
+  **coloanele cu nume** ale antetului; separatorul de la capătul antetului (o coloană fără nume) nu mai lărgește rândul.
+  Motivul: un rând rupt cu ultima valoare goală (`…,98,4250,`) are exact celulele unui rând bun cu separatorul la capăt, deci
+  un antet cu separator la capăt nu poate să-l deosebească. Cu orice separator, o valoare sub o coloană fără nume se sare, ca
+  în f-4. Cu `;` sau tab, nimic nou.
+  **Schimbare de comportament:** un CSV cu virgule cu separatorul la capătul fiecărui rând și al antetului, primit în f-4, se
+  sare acum rând cu rând, cu motivul. Mesajul nu mai dă niciun sfat despre virgula de la capăt: orice sfat de felul acesta,
+  urmat pe un rând rupt cu ultima valoare goală, l-ar fi lăsat să intre deplasat.
+- **Ghilimelele chiar merg** (mai vechi, din f-3): cu virgula ca separator, `numar("98,4250")` dădea NaN, deci rândul urmând
+  sfatul „pune-le între ghilimele” se sărea fără motiv numărat (la fel `"6,35"`). Acum virgula zecimală merge cu orice
+  separator: cu virgula ca separator, o virgulă ajunge într-o celulă doar între ghilimele. „98,425” între ghilimele arată tot a
+  mii și se sare, cu motivul vitezelor.
+- **Mesajul importului**: „mai multe celule decât coloanele cu nume ale antetului sau o valoare sub o coloană fără nume […]
+  Scrie numerele cu punct sau pune-le între ghilimele.” Manualul, la zi.
+- **Limita** (rămâne cea din f-4, scrisă și în probă): proprietatea e pe rânduri cu o celulă pentru fiecare coloană a
+  antetului, cum le scrie orice program. Un rând scris de mână căruia îi lipsește o celulă și care are și un număr rupt are
+  exact celulele unui rând bun; niciun mesaj nu cere să scoți o celulă.
+- **Mărunțișurile:** propoziția din f-4 de mai sus („se sărea”) îndreptată; comentariul lui `CitireFreze` spune regula de azi.
+- **Otrăvurile:** `28.9f-5.py`; ancorele din `28.9f-4.py` (U01, U02, E03) și `28.9f-3.py` (U05, U06), mutate pe regula nouă și
+  rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.

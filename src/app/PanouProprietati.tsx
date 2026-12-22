@@ -731,6 +731,8 @@ export function PanouProprietati({
       <h2>{t('prop.titlu')}</h2>
       <p className="prop-nota">{t('prop.nota')}</p>
       {butoane && taiere}
+      {/* Locul unealtei Text (felia 28.2↑-35): îl umple panoul textului, doar în Clasic, cu orice selecție. */}
+      <div id="loc-prop-text" className="loc-prop-nod" />
       {alese.length === 0 && foaie && (
         <section>
           <h3>{t('prop.foaia')}</h3>

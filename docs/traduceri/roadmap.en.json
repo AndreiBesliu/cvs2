@@ -33,6 +33,10 @@
       "ro": "Setul pe material, pe foaia fiecărui rând, cu „Toate foile”",
       "en": "The material set, per each row’s sheet, with “All sheets”"
     },
+    "00e30227c9fad15b": {
+      "ro": "**Locul barei selecției, o regulă** (recenzia 51108822043 a lui -41, a treia rundă pe locul barei). Bara ia primul loc dintre sub formă, deasupra ei și în ea, care stă toată în zona liberă și nu atinge niciun mâner al Transformării (scalarea, rotirea, eticheta gestului); fără niciunul, rămâne în formă, sub mânerele de sus (`src/canvas/locBara.ts`). Otrava R07 din 28.2-40, mutată. **Proba întâi, pe proprietate:** `bara.selectie.zona.spec.ts` (Insule și Clasic, 1280 și 1024 px, Selecția și Transformarea, 23 de înălțimi), roșie pe codul lui -41; `locBara.test.ts` (2 000 de cutii la întâmplare). **Otrăvurile:** 28.2-42.",
+      "en": "**The selection bar's place, a rule** (review 51108822043 of -41, the third round on the bar's place). The bar takes the first place among below the shape, above it and inside it that lies wholly in the free zone and touches none of the Transform tool's handles (scaling, rotation, the gesture label); with none, it stays inside the shape, below the top handles (`src/canvas/locBara.ts`). Poison R07 of 28.2-40, moved. **Test first, on a property:** `bara.selectie.zona.spec.ts` (Islands and Classic, 1280 and 1024 px, Selection and Transform, 23 heights), red on the code of -41; `locBara.test.ts` (2,000 random boxes). **Poisons:** 28.2-42."
+    },
     "00f30124177851fd": {
       "ro": "Otrăvurile gărzilor, din nou pe rândul lor",
       "en": "The guard poisons, back on their line"
@@ -613,6 +617,10 @@
       "ro": "Încercarea rezultatului pe fiecare culoare (25.3↑e, ADR 0228) pe canalul `trasare` (<https://cncvectorstudio-test--trasare-icw58h57.web.app>; ramura `wip/25.1-trasare`): din „Importă…”, un desen colorat cu forme pline și linii (un logo, o schemă; o poză sau o scanare), cu **Sursa: Culorile**: în pastila fiecărei culori, **Contururi** pentru formele pline și **Linii mediane** pentru linii; **Importă** pune câte o piesă pe culoare, cu felul ei. Spune unde liniile și formele nu se potrivesc la margini (ADR 0228, „Se redeschide dacă”); desenul trimis intră în probe",
       "en": "Trying the result for each colour (25.3↑e, ADR 0228) on the `trasare` channel (<https://cncvectorstudio-test--trasare-icw58h57.web.app>; the `wip/25.1-trasare` branch): from “Import…”, a colour drawing with filled shapes and lines (a logo, a diagram; a photo or a scan), with **Source: Colours**: in each colour’s swatch, **Outlines** for the filled shapes and **Centre lines** for the lines; **Import** adds one piece per colour, each with its own kind. Tell where the lines and the shapes do not meet at the edges (ADR 0228, “Reopened if”); the drawing you send goes into the tests"
     },
+    "0f9d8834c863bacc": {
+      "ro": "Locul barei selecției, o regulă",
+      "en": "The selection bar's place, a rule"
+    },
     "0fbf67949aa1461c": {
       "ro": "Textura din freză, ghilotina (grila și așezarea aliniată), burghiele multiple, exportul pentru laser (LightBurn / RDWorks)",
       "en": "Texture from the bit, the guillotine (grid and aligned layout), multiple drills, export for laser (LightBurn / RDWorks)"
@@ -744,6 +752,10 @@
     "13106ad2691b6613": {
       "ro": "Rolul de tăiere din panoul de proprietăți și traseul la zi",
       "en": "The cutting role in the properties panel and the up-to-date toolpath"
+    },
+    "1311cdf7e48aabe9": {
+      "ro": "Turația scrisă cu punct",
+      "en": "Spindle speed written with a dot"
     },
     "131928b79f52e978": {
       "ro": "Chenarul vectorial, partea pură",
@@ -989,6 +1001,10 @@
       "ro": "Relieful 4: două fețe, bas-relieful, conturul",
       "en": "Relief 4: two sides, bas-relief, the contour"
     },
+    "19e5d0becd0f5e8c": {
+      "ro": "Reparațiile recenziei turației scrise cu punct",
+      "en": "Fixes from the review of the spindle speed written with a dot"
+    },
     "19f556445bf38239": {
       "ro": "Butonul Admin în meniul global, doar pentru personal",
       "en": "The Admin button in the global menu, staff only"
@@ -1124,6 +1140,10 @@
     "1ca1f40811fbe41c": {
       "ro": "Contractele atelierelor, aduse din etapa 4",
       "en": "The workshop contracts, brought forward from stage 4"
+    },
+    "1ca90c8dbed1d52a": {
+      "ro": "**Reparațiile recenziei lui 28.9↑f-3** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-4”; recenziile 51093781969 și 51093787618, aduse de sesiunea principală, care unește f-2…f-4 împreună). Un rând CSV rupt de virgulă care se termină cu o celulă goală se sare: cu separatorul virgulă, orice rând mai lung decât antetul (separatorul la capăt, doar când îl are și antetul); cu orice separator, o valoare sub o coloană fără nume; „Frezele mele”, fără nicio citire bună a unei viteze, dă motivul cu marginile. Probele întâi; otrăvurile `28.9f-4.py` 8 / 8, iar ancorele mutate din `28.9f-3.py`, prinse din nou. Fără schemă. Completed",
+      "en": "**Fixes from the review of 28.9↑f-3** (moves the machine; ADR 0291, “Implementation of 28.9↑f-4”; reviews 51093781969 and 51093787618, brought by the principal session, which merges f-2…f-4 together). A CSV row split by a comma that ends with an empty cell is skipped: with the comma separator, any row longer than the header (a trailing separator only when the header has one too); with any separator, a value under a column with no name; in “My bits”, a speed with no valid reading gets the reason with the limits. Tests first; poisons `28.9f-4.py` 8 / 8, and the anchors moved from `28.9f-3.py` caught again. No schema change. Completed"
     },
     "1cb3733c84ac712a": {
       "ro": "Reparațiile recenziei lui 28.9↑e",
@@ -1317,6 +1337,10 @@
       "ro": "„Leagă” în unealta Noduri",
       "en": "“Join” in the Nodes tool"
     },
+    "2273ec1be626778c": {
+      "ro": "**Reparațiile recenziei turației scrise cu punct** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-2”; recenziile 51039029648 și 51039059561, aduse de sesiunea principală). O viteză din document sau din bibliotecă cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250”, deci, neatinsă, rămâne bună și dă același program (în fereastra exportului, în fișa operației, în „Frezele mele”, în seturile pe material, în calculatorul avansului); motivul spune ambele citiri („Scrie 98425 sau 98,4250, după cum ai vrut.”; la turație, doar cele întregi); bifa turației mici din „Frezele mele” se golește la altă freză; CSV-ul frezelor sare rândul cu o viteză care arată a mii, numărat separat, cu motivul. `sugestieRegim` a ieșit. Probele întâi; otrăvurile `28.9f-2.py` 16 / 16, iar cele 5 mutate din `28.9f.py`, prinse din nou. Fără schemă; pornirea neschimbată (117,1 kB), totalul 1 241,7 / 1 400. Completed",
+      "en": "**Fixes from the review of the spindle speed written with a dot** (moves the machine; ADR 0291, “Implementation 28.9↑f-2”; reviews 51039029648 and 51039059561, brought by the main session). A speed from the document or the library with exactly three decimals (98.425 mm/min, a feed from inches) is shown “98.4250”, so, untouched, it stays valid and gives the same program (in the export window, the operation sheet, “My bits”, the per-material sets and the feed calculator); the message gives both readings (“Write 98425 or 98.4250, whichever you meant.”; for the spindle speed, only whole ones); the low-speed tick in “My bits” is cleared for another bit; the bits CSV skips a row with a speed that looks like thousands, counted separately, with the reason. `sugestieRegim` is gone. Tests first; poisons `28.9f-2.py` 16 / 16, and the 5 moved in `28.9f.py` caught again. No schema; startup unchanged (117.1 kB), total 1,241.7 / 1,400. Completed"
+    },
     "2293e8db16be36bd": {
       "ro": "**Gata pe 08.11.** Grosimea verticală sub pereții treptelor (ADR 0191, „Felia 3.6n”): opțiunea OrcaSlicer `ensure_vertical_shell_thickness` în „Avansat” (toată, implicit ca în profilele K1C; moderată; doar ce e critic; fără), cu plinul sub pereții de deasupra unei trepte",
       "en": "**Done on 08.11.** Vertical shell thickness under the walls of steps (ADR 0191, “Felia 3.6n”): the OrcaSlicer option `ensure_vertical_shell_thickness` in “Advanced” (all, the default as in the K1C profiles; moderate; critical only; none), with solid infill under the walls above a step"
@@ -1424,6 +1448,10 @@
     "24b6d10bfeea6071": {
       "ro": "Teșirea cu profil, lucrarea pură",
       "en": "The profiled chamfer, the pure toolpath"
+    },
+    "250b2668bf5d8ea2": {
+      "ro": "**Proba pe proprietate a CSV-ului frezelor** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-5”; recenziile 51108828504 și 51108835147, aduse de sesiunea principală, care unește f-2…f-5 împreună). Proba pe 12 480 de rânduri cu virgule zecimale (separatorul, capetele antetului și ale rândului, ordinea coloanelor, plonjarea, nota, apoi fiecare sfat din mesaje): fiecare se sare cu motiv numărat sau intră exact, niciodată deplasat. Cu virgula ca separator, separatorul de la capătul antetului nu mai lărgește rândul; sfatul despre el a ieșit; numerele cu virgulă între ghilimele se citesc. Otrăvurile `28.9f-5.py` 7 / 7, iar ancorele mutate, prinse din nou. Fără schemă. Completed",
+      "en": "**The property test of the bits CSV** (moves the machine; ADR 0291, “Implementation of 28.9↑f-5”; reviews 51108828504 and 51108835147, brought by the principal session, which merges f-2…f-5 together). The test runs 12,480 rows with decimal commas (the separator, the ends of the header and of the row, the column order, the plunge, the note, then each advice in the messages): each is skipped with a counted reason or comes in exactly, never shifted. With the comma separator, a separator at the end of the header no longer widens the row; the advice about it is gone; numbers with a comma inside quotes are read. Poisons `28.9f-5.py` 7 / 7, and the moved anchors caught again. No schema change. Completed"
     },
     "2544a7715b5d127c": {
       "ro": "**Numele pluginului: Easy 3Draw** (fără mașină; ADR 0167; în worktree-ul `wip/trenulet`; „o sa vreau ca plugin-ul sa se numeasca Easy 3Draw”). Numele afișat, același în română și în engleză, netradus: în manifest (instalarea, meniul, fereastra, „Trimite la”, „Propus de”, originea lucrării) și în planificator (titlul paginii, antetele README-urilor, sfatul filei „Din cvs2”). Id-ul `trenulet` rămâne: 18.7.0 instalat peste 18.6.0 îi ia locul, cu circuitele lui. Rămân și numele tehnice și antetul G-code-ului (amprentele v18). Pachetul 18.7.0.",
@@ -1821,6 +1849,10 @@
       "ro": "Anvelopa pe normală",
       "en": "The envelope along the normal"
     },
+    "306d54dd99708c0d": {
+      "ro": "Proba pe proprietate a CSV-ului frezelor",
+      "en": "The property test of the bits CSV"
+    },
     "308132da95207c7c": {
       "ro": "Easy 3Draw 18.24.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Legături → **Conector perpendicular**. Printează crucea 1 × 2 și colțul pe trei axe (din „Repede”), culcate, fără suport; treci un știft și un ax prin fiecare gaură (în sus, de-a latul, în lung) și leagă două grinzi care nu stau în același plan. Spune dacă găurile țin ca la grindă și dacă gaura de-a latul iese curată",
       "en": "Easy 3Draw 18.24.0 (from the Library, on the `biblioteca` channel or on the main test address, once published): the Joints tab → **Perpendicular connector**. Print the 1 × 2 cross and the three-axis corner (from “Quick”), lying flat, without supports; pass a pin and an axle through each hole (upwards, across, lengthwise) and join two beams that are not in the same plane. Say whether the holes hold like the beam's and whether the hole across comes out clean"
@@ -1940,6 +1972,10 @@
     "32f0a11f4126f979": {
       "ro": "12.1↑ pe test și fișa plăcii 12",
       "en": "12.1↑ on test and the sheet of plate 12"
+    },
+    "33082240ea87171c": {
+      "ro": "**Turația scrisă cu punct** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f”; constatarea 1 din auditul din 21.12, pornită de owner, „Pornește 1, 2 și 3”, adus de sesiunea principală). În română, câmpul gol al turației arăta „18.000”, iar cine scria ce vedea primea `M3 S18`; în engleză, „18,000” dădea tot 18. Valorile sugerate (câmpurile goale, rezumatul, sfatul etichetei) se scriu acum fără gruparea miilor, în ambele limbi, și, scrise cum se văd, dau programul câmpurilor goale, octet cu octet. Turația, avansul și plonjarea refuză forma care arată a separator de mii („18.000”, „18,000”, „1.000.000”, în ambele limbi), cu motivul pe câmp („scrie 18000”); câmpurile de milimetri, neschimbate. Sub o zecime din `$30` (din `$$`-ul lipit), altfel sub 1000 rot/min, o bifă înainte de Exportă, și în „Frezele mele” înainte de „Salvează” (și pe seturile pe material): o confirmare, nu un refuz. Numele probei de toleranță 0 a reliefului, ca în manual (mărunțișul recenziei lui 24.1↑c). Probele întâi, văzute căzând; otrăvurile 21 / 21 (10 unitare, 11 din browser). Pornirea neschimbată (cu ușa și cu Atelierul 124,4 / 125); fără schemă nouă; serverul nu se schimbă.",
+      "en": "**Spindle speed written with a dot** (moves the machine; ADR 0291, “Implementation 28.9↑f”; finding 1 of the 21.12 audit, started by the owner, “Start 1, 2 and 3”, relayed by the main session). In Romanian, the empty spindle speed field showed “18.000”, and whoever typed what they saw got `M3 S18`; in English, “18,000” also gave 18. The suggested values (the empty fields, the summary, the label's tip) are now written without thousands grouping, in both languages, and, typed as they look, give the program of the empty fields, byte for byte. The spindle speed, feed and plunge refuse the form that looks like a thousands separator (“18.000”, “18,000”, “1.000.000”, in both languages), with the reason on the field (“write 18000”); the millimetre fields are unchanged. Below a tenth of `$30` (from the pasted `$$`), otherwise below 1000 rpm, a tick before Export, and in “My bits” before “Save” (also on the material sets): a confirmation, not a refusal. The name of the relief's tolerance-0 test, as in the manual (the nit from the review of 24.1↑c). Tests first, seen failing; poisons 21 / 21 (10 unit, 11 in the browser). Startup unchanged (with the door and the Workshop 124.4 / 125); no new schema; the server does not change."
     },
     "3310865a1203140b": {
       "ro": "Probele cu praguri de timp se măsoară singure",
@@ -2385,6 +2421,10 @@
       "ro": "**Recenzia lui g-4: o piesă pe două foi și două turații pe același T** (ADR 0305). Cu „Toate foile”, nota unei piese puse și pe o foaie cu alt material îi propunea setul acelei foi, iar „Ia valorile noi” păstra T-ul: programul celeilalte foi ar fi avut un T cu două turații, refuzat abia la Exportă. Acum conflictul de T din fereastră ține și turația (`cheieFrezaT`, ca lucrarea): „T{n} are două freze”, cu „Dă-i T{n}”, înainte de clic. Plus proba materialului pe rândurile reliefului (nu era niciuna) și documentele (starea ADR-ului, §3, numărul T pe foi). Probele întâi: unitară pe cheie, două în browser; otrăvurile 5 / 5.",
       "en": "**The review of g-4: a part on two sheets and two spindle speeds on the same T** (ADR 0305). With “All sheets”, the note of a part also placed on a sheet of another material proposed that sheet's set, and “Take the new values” kept the T: the other sheet's program would have had one T with two spindle speeds, refused only at Export. Now the window's T conflict also holds the spindle speed (`cheieFrezaT`, as the job does): “T{n} has two bits”, with “Make it T{n}”, before the click. Plus the test for the material on the relief rows (there was none) and the documents (the ADR status, §3, the T number across sheets). Tests first: a unit test on the key, two in the browser; poisons 5 / 5."
     },
+    "3e3b57e329aa4aea": {
+      "ro": "**Clasicul: reparațiile recenziei nodului ales** (recenziile 51028097729 și 51028113664, cerute de sesiunea principală înaintea lui -35). O valoare scrisă și neconfirmată nu se mai pierde când tragi alt nod al căii (unealta confirmă întâi câmpul, iar tragerea își ia calea din documentul de acum); un refuz al documentului rămâne în câmp, cu motivul, iar „Scoate nodul” îl spune și păstrează nodul ales; cât tragi un mâner de pe arc, grila arată nodul ales; X și Y cu toate zecimalele (`valoareDerivata`). **Proba întâi:** `clasic.nod.spec.ts` (+4). **Otrăvurile:** 28.2-37, 6 / 6.",
+      "en": "**Classic: the fixes from the chosen-node review** (reviews 51028097729 and 51028113664, asked by the principal session before -35). A typed, unconfirmed value is no longer lost when you drag another node of the path (the tool confirms the field first, and the drag takes its path from the current document); a document refusal stays in the field, with the reason, and \"Remove the node\" says it and keeps the node chosen; while you drag a handle on an arc, the grid shows the chosen node; X and Y with all their decimals (`valoareDerivata`). **Test first:** `clasic.nod.spec.ts` (+4). **Poisons:** 28.2-37, 6 / 6."
+    },
     "3e46274cb0ba0363": {
       "ro": "Senderul prin WiFi (ADR 0119): transportul WebSocket lângă Web Serial, peste același flux; profilurile controlerelor (FluidNC, grblHAL, podul ESP3D); adresa (un IP privat sau un nume `.local`), cu permisiunea rețelei locale din Chrome și Edge 147; „Conectează” cu USB sau WiFi și avertismentul la cădere; proba pe emulator, în spatele unui WebSocket local",
       "en": "The sender over WiFi (ADR 0119): the WebSocket transport next to Web Serial, over the same stream; the controller profiles (FluidNC, grblHAL, the ESP3D bridge); the address (a private IP or a `.local` name), with the local network permission of Chrome and Edge 147; “Connect” with USB or WiFi and the warning about a drop; the probe on the emulator, behind a local WebSocket"
@@ -2697,6 +2737,10 @@
       "ro": "**Previzualizarea vie la scalare și rotire, cu cotele** (fără mașină; ADR 0330, „Implementarea (10.4↑j)”; în sesiunea principală, pe `wip/10.4-cote-j`, după 10.4↑i). Cât se trăgea de un mâner al uneltei Transformare, se vedea doar conturul cutiei. Acum formele alese se desenează cum ar ieși, iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, peste `transforma`), deci o cotă legată de formă își arată măsura de atunci; la eliberare transformarea intră în document, la Escape nu rămâne nimic. Comutatorul stă în Setări › Pânza (secțiune nouă), pornit implicit, ținut în browser. **Proba:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Otrăvurile:** `10.4j.py`, 17 / 17 (9 unitare, 8 în browser). Documentul și serverul, neatinse.",
       "en": "**Live preview while scaling and rotating, with the dimensions** (no machine; ADR 0330, “Implementation (10.4↑j)”; in the main session, on `wip/10.4-cote-j`, after 10.4↑i). While a handle of the Transform tool was dragged, only the outline of the box showed. Now the selected shapes are drawn as they would come out, and the sheet's dimensions are read from the gesture's provisional document (`documentTransformat`, over `transforma`), so a dimension linked to the shape shows its measure at that moment; on release the transformation enters the document, on Escape nothing remains. The switch is in Settings › Canvas (a new section), on by default, kept in the browser. **Proof:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Mutations:** `10.4j.py`, 17 / 17 (9 unit, 8 in the browser). The document and the server, untouched."
     },
+    "47000bb20df62215": {
+      "ro": "Reparațiile recenziei lui 28.9↑f-3",
+      "en": "Fixes from the review of 28.9↑f-3"
+    },
     "470b43073b428a4c": {
       "ro": "Fișa plăcii 2, cu programele de aur (`docs/etape/placa-02.md`, gata pe 16.10: exportul aplicației pe documentul plăcii, poarta cu regiunea, cotele pe hârtie)",
       "en": "The plate 2 file, with the golden programs (`docs/etape/placa-02.md`, done on 16.10: the app's export on the plate document, the gate with the region, dimensions on paper)"
@@ -2708,6 +2752,10 @@
     "471ea68eb577b931": {
       "ro": "Feliile înaintea tăierii",
       "en": "Slices before the cut"
+    },
+    "4739e0c3d5e4f573": {
+      "ro": "**Bara selecției în zona liberă** (recenzia 51088697021 a lui -39 și -40, cerută de sesiunea principală). Cu o formă cât foaia, bara selecției urca sub bara de sus și extensia ei, cu butoanele de neapăsat: acum nu urcă peste marginea zonei libere, iar locul mânerului de rotire se lasă doar cu Transformarea. `verificaAranjament` judecă și extensia. Otrăvurile N02 (28.1m) și E06 (13.A), mutate pe codul de azi. **Proba întâi:** `bara.selectie.zona.spec.ts` (8), `aranjament.test.ts` (+1). **Otrăvurile:** 28.2-41.",
+      "en": "**The selection bar in the free zone** (review 51088697021 of -39 and -40, asked by the principal session). With a shape as big as the sheet, the selection bar rose under the top bar and its extension, with its buttons out of reach: now it does not rise above the top edge of the free zone, and room for the rotation handle is left only with the Transform tool. `verificaAranjament` also judges the extension. Poisons N02 (28.1m) and E06 (13.A), moved onto today's code. **Test first:** `bara.selectie.zona.spec.ts` (8), `aranjament.test.ts` (+1). **Poisons:** 28.2-41."
     },
     "47695477882db5b1": {
       "ro": "**Centrarea pe foaie, adusă din etapa 6** (fără mașină; ADR 0110; „continua”, după pauză, cu notița owner-ului din 28.10: „Buton de centrare un plansa, nu doar centrare orizontala si apoi verticala.”). În secțiunea Aliniere, **Centrează pe foaie** pune centrul cutiei comune a formelor alese în centrul foii, pe ambele axe, într-un clic; mai multe forme se mută împreună, ca un bloc (așezarea dintre ele rămâne, nu se suprapun), într-un singur pas de anulare. Butonul are capitolul lui în manual (ro, en). Pornirea 97,4 (cu ușa 100,9 / 110) neschimbată; totalul 374,4 → 374,5 / 400 kB. **Treceri:** (1) probele întâi (valorile pe hârtie, e2e-ul cu o formă și cu două), apoi funcția și butonul. Mutațiile: 7 / 7 (5 pe probele unitare, 2 pe e2e, controlul verde înainte și după).",
@@ -3273,6 +3321,10 @@
       "ro": "**Câte găuri merg la banca de burghie și în câte coborâri, în fereastra exportului** (ADR 0309 §3, „Implementarea (17.C↑e)”; la „continua cu felia urmatoare din nota liniei” al owner-ului). Întâi gruparea (`planBanca`), măsurată: 400 de găuri cu 21 de burghie țineau ~11 s, 800 ~75 s, și la export; acum gaura de lângă un vârf se caută doar în celulele din jurul ei, iar o coborâre-candidat se refolosește cât niciuna dintre găurile ei n-a plecat: ~0,14 / ~0,18 s, cu exact planul de dinainte (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare). Apoi nota de lângă post: „10 găuri merg la bancă, în 2 coborâri.”, refăcută pe loc la freză, adâncime, pas, ieșire și supracursă, cu „Toate foile” pe toate foile (`src/app/bancaFereastra.ts`); coborârile nespuse doar la două găuri suprapuse cu alte valori (acolo le hotărăște ordinea tăierii); „Nicio gaură nu merge la bancă”; banca cu greșeli, ca avertisment. Probele întâi: `banca.plan.viteza.test.ts` (roșie pe timp), `banca.fereastra.test.ts` (pe 150 de documente la întâmplare, fereastra spune găurile și coborârile din IR-ul programului), `banca.plan.spec.ts` (programul descărcat, cu aceleași coborâri). Otrăvurile `17.C-e.py`, 18 / 18, plus martorul (E05, gaura la două burghie, scăpată la prima rulare, prinsă după proba cu două burghie la sub `EPS_LOC`). Documentul nu se schimbă; programul băncii, octet cu octet. Pornirea 115,1 kB (neschimbată), totalul 1 108,7 / 1 200 kB (+2,0). Cu ea, ADR 0309 e întreg.",
       "en": "**How many holes go to the drill bank and in how many plunges, in the export window** (ADR 0309 §3, “Implementation (17.C↑e)”; at the owner’s “continua cu felia urmatoare din nota liniei”). First the grouping (`planBanca`), measured: 400 holes with 21 drills took ~11 s, 800 ~75 s, at export too; now the hole next to a drill point is looked for only in the cells around it, and a candidate plunge is reused as long as none of its holes has left: ~0.14 / ~0.18 s, with exactly the plan of before (the test against the 17.C↑c algorithm, copied, on 600 random cases). Then the note next to the post: “10 holes go to the bank, in 2 plunges.”, updated on the spot with the cutter, depth, step, exit and overtravel, with “All sheets” over all sheets (`src/app/bancaFereastra.ts`); the plunges left unsaid only for two overlapping holes with other values (there the cutting order decides them); “No hole goes to the bank”; a bank with mistakes, as a warning. Tests first: `banca.plan.viteza.test.ts` (red on time), `banca.fereastra.test.ts` (on 150 random documents, the window gives the holes and plunges of the program’s IR), `banca.plan.spec.ts` (the downloaded program, with the same plunges). Poisons `17.C-e.py`, 18 / 18, plus the witness (E05, the hole given to two drills, escaped on the first run, caught after the test with two drills less than `EPS_LOC` apart). The document does not change; the bank program, byte for byte. Startup 115.1 kB (unchanged), total 1,108.7 / 1,200 kB (+2.0). With it, ADR 0309 is complete."
     },
+    "56475836e0ad8b5a": {
+      "ro": "**Reparațiile recenziei lui 28.9↑f-2** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-3”; recenziile 51060430415 și 51060435326, aduse de sesiunea principală, care unește f-2 și f-3 împreună). Proba bifei pe altă freză folosește aceeași listă de turații sub prag, deci cade fără golire; sfatul pentru CSV e „98.4250”, cu punct (cu virgulă, într-un CSV cu virgule, intra cu plonjarea 4250); un rând CSV cu celule pline în plus se sare, cu motivul; semnul nu mai ocolește regula („+18.000”); fișa frezei arată „98,4250 mm/min”; motivul dă doar citirile bune (cea cu mii până la plafon). Probele întâi; otrăvurile `28.9f-3.py` 11 / 11, iar cele mutate din `28.9f-2.py` și `28.9f.py`, prinse din nou. Fără schemă; pornirea neschimbată (117,1 kB), totalul 1 241,9 / 1 400. Completed",
+      "en": "**Fixes from the review of 28.9↑f-2** (moves the machine; ADR 0291, “Implementation 28.9↑f-3”; reviews 51060430415 and 51060435326, brought by the main session, which merges f-2 and f-3 together). The test of the tick on another bit uses the same list of speeds below the threshold, so it fails without the reset; the CSV advice is “98.4250”, with a point (with a comma, in a comma-separated CSV, it came in with a plunge of 4250); a CSV row with extra filled cells is skipped, with the reason; the sign no longer gets around the rule (“+18.000”); the bit sheet shows “98,4250 mm/min”; the message gives only the valid readings (the thousands one up to the limit). Tests first; poisons `28.9f-3.py` 11 / 11, and the moved ones in `28.9f-2.py` and `28.9f.py` caught again. No schema; startup unchanged (117.1 kB), total 1,241.9 / 1,400. Completed"
+    },
     "56508803d1b651ac": {
       "ro": "Pe test, în Easy 3Draw, partea 3D: fiecare piesă are un desen mic pe buton, înaintea numelui; treci prin Cărămizi, Legături și Roți și caută „roata”: piesele se recunosc după desen, în tema luminoasă și în cea întunecată, iar pe telefon butoanele încap",
       "en": "On test, in Easy 3Draw, the 3D part: every piece has a small drawing on its button, before the name; go through Bricks, Joints and Wheels and search for “roata” (wheel): the pieces are recognisable by their drawings, in the light theme and in the dark one, and on a phone the buttons fit"
@@ -3336,6 +3388,10 @@
     "574bd12123252da0": {
       "ro": "**Notele și găurile în raportul foilor** (ADR 0332, răspunsul 3a). Bifa „Cu notele operațiilor (N)” a raportului (implicitul în Setări › Cotele › Raportul foilor, oprit): pe desenul fiecărei foi, ce i se face fiecărei piese și găurile numărate, pe stratul cotelor, la mărimea cifrelor raportului. Fără bifă, desenul de dinainte, octet cu octet. Tot aici, reparată în 10.4↑z: „Înapoi la implicit” pe Comportament rămânea activ la implicite (ordinea cheilor). Manualul, în ambele limbi. **Probele:** `cote.raport.note.test.ts` (4), `cote.setari.test.ts` (+1), `cote.raport.note.spec.ts` (4). **Otrăvurile:** `test/otravuri/10.4z5.py`, 11 / 11. **Mărimea:** în bucata raportului și a cotelor; pornirea neatinsă.",
       "en": "**Notes and holes in the sheets report** (ADR 0332, answer 3a). The report's “With operation notes (N)” tick box (its default in Settings › Dimensions › Sheets report, off): on each sheet's drawing, what is done to each part and the numbered holes, on the dimension layer, at the report's number size. Without the tick, the drawing as before, byte for byte. Also here, fixed in 10.4↑z: “Back to default” on Behaviour stayed active at the defaults (key order). The manual, in both languages. **Tests:** `cote.raport.note.test.ts` (4), `cote.setari.test.ts` (+1), `cote.raport.note.spec.ts` (4). **Poisons:** `test/otravuri/10.4z5.py`, 11 / 11. **Size:** in the report and dimensions chunks; startup untouched."
+    },
+    "575203865bf7074d": {
+      "ro": "**Clasicul: nodul ales în grilă** (ADR 0254 §2, la cuvântul sesiunii principale). Cu unealta Noduri, nodul ales are în grila proprietăților secțiunea „Nodul ales”: X și Y ale nodului și ale mânerelor lui, în coordonatele foii, scrise cu un pas de anulare, și „Scoate nodul”, ca Delete; doar în Clasic (locul pus de panou, umplut de unealtă printr-un portal). **Proba întâi:** `clasic.nod.spec.ts`. Cu ea, mărunțișurile recenziei lui -31 și -36 (51007172552): manualul, comentariul grilei, proba Insulelor. **Otrăvurile:** 28.2-34, 8 / 8.",
+      "en": "**Classic: the chosen node in the grid** (ADR 0254 §2, at the principal session's word). With the Nodes tool, the chosen node has the \"Chosen node\" section in the properties grid: X and Y of the node and of its handles, in sheet coordinates, written with one undo step, and \"Remove the node\", like Delete; only in Classic (the place set by the panel, filled by the tool through a portal). With it, the small items of the review of -31 and -36 (51007172552): the manual, the grid comment, the Islands test. **Test first:** `clasic.nod.spec.ts`. **Poisons:** 28.2-34, 8 / 8."
     },
     "57bab25025688892": {
       "ro": "**Placa 17, partea ghilotinei** (fără mașină; ADR 0308, „Implementarea (17.B↑c)”). Pe aceeași foaie (MDF 18, 200 × 150), cu freza plată Ø6 (T1): D, patru dreptunghiuri (trei de 25 × 25, unul de 25 × 15) pe benzi la 6, tăiate pe dinafară prin foaie, trecute prin „Taie cu ghilotina” pe drumul acțiunii; al treilea fișier (`placa-17-3-T1.nc`, 113 linii): opt linii, de la ajustarea lui d4 la contur, câte trei treceri. Probele (`placa17.test.ts`): liniile pe hârtie, în ordine; pe oracolul simulării, fiecare dreptunghi tăiat pe margini prin toată foaia și neatins înăuntru; pasul pe material ≤ 6. Aurul: trei fișiere, octet cu octet (T2 și T3 neschimbate). Fișa: cotele, prinderea (bandă dublu adezivă: fără urechi), timpul (7 min 50 s). Otrăvurile `17.B-c.py`, 9 / 9, plus martorul. Tăierea e a owner-ului.",
@@ -3532,6 +3588,10 @@
     "5c0896b746ff22f1": {
       "ro": "Locașurile dedesubt pe forma din cvs2",
       "en": "Sockets underneath the shape from cvs2"
+    },
+    "5c1a4485a212ec75": {
+      "ro": "Bara selecției în zona liberă",
+      "en": "The selection bar in the free zone"
     },
     "5c3e88aee9c84896": {
       "ro": "Proba clicului dreapta din `atelier.potrivire.spec.ts`, după căderea din completul unirii…",
@@ -4549,6 +4609,10 @@
       "ro": "3.Cp (întinzătorul șenilei, ADR 0287)",
       "en": "3.Cp (the track tensioner, ADR 0287)"
     },
+    "7ab72191911da5ac": {
+      "ro": "**Insulele: „Verifică vectorii”, „Arată traseul” și 3D, împreună** (cererea owner-ului din 22.12, „astea 3 ar trebui sa stea impreuna”, transmisă de sesiunea principală). În Insule, peste telefon, „Arată traseul” trece din bara de jos în extensia barei de sus, între „Verifică vectorii” și 3D, iar grupurile lor stau lipite, fiecare cu culoarea categoriei lui (nicio culoare ținută nu se pierde); tasta T și rândul din paletă rămân; Clasicul, Atelierul și telefonul își păstrează locul. **Proba întâi:** `insule.traseu.spec.ts` (5), `bara.randuri.spec.ts` (+2: un rând la 1280 px cu fontul lat, în ambele limbi). **Otrăvurile:** 28.2-39.",
+      "en": "**Islands: “Check vectors”, “Show toolpath” and 3D, together** (the owner's request from 22.12, „astea 3 ar trebui sa stea impreuna” (these 3 should sit together), relayed by the principal session). In Islands, above phone width, “Show toolpath” moves from the bottom bar into the top bar's extension, between “Check vectors” and 3D, and their groups sit side by side, each in its category's colour (no stored colour is lost); the T key and the palette row stay; Classic, Atelier and the phone keep their place. **Test first:** `insule.traseu.spec.ts` (5), `bara.randuri.spec.ts` (+2: one row at 1280 px with the wide font, in both languages). **Poisons:** 28.2-39."
+    },
     "7abff74f22f5da8f": {
       "ro": "Importul VRML 2.0",
       "en": "VRML 2.0 import"
@@ -4908,6 +4972,10 @@
     "837e5ee55429ed79": {
       "ro": "Rolul de tăiere din panou și traseul la zi, adus din etapa 5",
       "en": "The cutting role in the panel and the up-to-date toolpath, brought forward from stage 5"
+    },
+    "839f2f4d74ec19b9": {
+      "ro": "Clasicul: reparațiile recenziei nodului ales",
+      "en": "Classic: the fixes from the chosen-node review"
     },
     "83d30376d38aad62": {
       "ro": "Clasicul: reparațiile recenziei clipboardului",
@@ -5321,10 +5389,6 @@
       "ro": "Gărzile offsetului",
       "en": "Offset guards"
     },
-    "8fa471ab843c310c": {
-      "ro": "**Clasicul: nodul ales în grilă** (ADR 0254 §2, la cuvântul sesiunii principale). Cu unealta Noduri, nodul ales are în grila proprietăților secțiunea „Nodul ales”: X și Y ale nodului și ale mânerelor lui, în coordonatele foii, scrise cu un pas de anulare, și „Scoate nodul”, ca Delete; doar în Clasic (locul pus de panou, umplut de unealtă printr-un portal). **Proba întâi:** `clasic.nod.spec.ts`. **Otrăvurile:** 28.2-34.",
-      "en": "**Classic: the chosen node in the grid** (ADR 0254 §2, at the principal session's word). With the Nodes tool, the chosen node has a \"Chosen node\" section in the property grid: X and Y of the node and of its handles, in sheet coordinates, written with one undo step, and \"Remove the node\", like Delete; only in Classic (the place set by the panel, filled by the tool through a portal). **Test first:** `clasic.nod.spec.ts`. **Poisons:** 28.2-34."
-    },
     "8fc854811b7683a5": {
       "ro": "**Utilizarea aplicației: fluxurile** (felia A.10 din ADR 0262; fără mașină; a treisprezecea felie a liniei adminului, `3.Am` în fișă; aceeași ramură, `wip/A.1-admin`, peste A.9b, încă neunită; lucrată într-o sesiune cloud). Jobul de noapte scrie acum și fluxurile zilei. **Secvențele:** ce acțiuni fac oamenii una după alta (câte 3 și câte 4 la rând, doar cele reușite, cu repetările lipite, fără selecție și navigare), în câte sesiuni apare fiecare; pe zi se păstrează cele mai dese 150. **Drumul principal, ca pâlnie:** deschiderea, desenul sau importul, rolul de tăiere, exportul G-code (cel reușit), lucrarea pornită pe mașină; o sesiune ajunge până la pasul cel mai departe pe care l-a făcut, deci una care exportă un proiect salvat trece și de desen și de rol. În fila Utilizare, secțiunea **Fluxurile**: pâlnia ca bare, cu sesiunile, oamenii și câte se opresc la fiecare pas, și secvențele cele mai dese, cu numele acțiunilor. Plus cifra care lipsea din A.9b, **durata unei sesiuni** (mediana); barele filei stau acum pe o grilă comună, ca lungimile să se poată compara. Fără reguli, permisiuni, indexuri sau funcții noi (la unire, jobul se publică odată cu A.9a). **Probele:** 3 unitare noi ale sumelor (ordinea după timp peste loturi, buclele, păstrarea celor mai dese, pâlnia), 1 a perioadei; 1 a jobului pe emulator (cheile cu puncte și „>” ajung întregi în Firestore); proba filei pe emulatoare are pâlnia, o secvență și durata. **Otrăvurile:** 23 / 23 (19 unitare, 4 pe emulatoare), fiecare pe aserțiunea ei. **Mărimea:** pornirea și totalul neschimbate (109,4 / 115; 799,6 / 900); `/admin` 133,2 → 133,7 / 200; fila 3,8 → 4,4 / 25 kB.",
       "en": "**App usage: the workflows** (slice A.10 of ADR 0262; no machine; the thirteenth slice of the admin line, `3.Am` in the sheet; same branch, `wip/A.1-admin`, on top of A.9b, not merged yet; worked in a cloud session). The nightly job now also writes the day's workflows. **Sequences:** which actions people do one after another (3 and 4 in a row, successful ones only, with repeats merged, without selection and navigation), in how many sessions each appears; the 150 most frequent are kept per day. **The main path, as a funnel:** opening, drawing or importing, the cutting role, the G-code export (a successful one), the job started on the machine; a session reaches the furthest step it took, so one that exports a saved project also passes drawing and role. In the Usage tab, the **Workflows** section: the funnel as bars, with the sessions, the people and how many stop at each step, and the most frequent sequences, with the action names. Plus the figure missing from A.9b, **the length of a session** (median); the tab's bars now sit on a shared grid, so their lengths can be compared. No new rules, permissions, indexes or functions (on merge, the job is published together with A.9a). **Tests:** 3 new unit tests of the sums (time order across batches, loops, keeping the most frequent, the funnel), 1 of the period; 1 of the job on the emulator (keys with dots and “>” reach Firestore intact); the tab test on the emulators has the funnel, a sequence and the length. **Poisons:** 23 / 23 (19 unit, 4 on the emulators), each on its own assertion. **Size:** startup and total unchanged (109.4 / 115; 799.6 / 900); `/admin` 133.2 → 133.7 / 200; the tab 3.8 → 4.4 / 25 kB."
@@ -5332,6 +5396,10 @@
     "8fd4b4638096790a": {
       "ro": "Profilul desenat",
       "en": "The drawn profile"
+    },
+    "900544296bab7c25": {
+      "ro": "**Clasicul: textul în grilă, pe grupuri** (ADR 0254 §2, la cuvântul sesiunii principale; felia împărțită: fila Unealta, cu ancora și înclinarea, trece în 28.2↑-38). Cu unealta Text, panoul textului stă în grila proprietăților, pe grupurile Textul, Forma literelor și Așezarea, cu aceleași câmpuri și butoane; doar în Clasic (locul pus de panou, umplut printr-un portal; căutarea locului, comună cu Nodurile). Pornirea neschimbată. **Proba întâi:** `clasic.text.spec.ts`. **Otrăvurile:** 28.2-35, 10 / 10.",
+      "en": "**Classic: the text in the grid, in groups** (ADR 0254 §2, at the principal session's word; slice split: the Tool tab, with the anchor and the skew, moves to 28.2↑-38). With the Text tool, the text panel sits in the properties grid, in the groups Text, Letter shape and Layout, with the same fields and buttons; only in Classic (the place set by the panel, filled through a portal; the place lookup is shared with the Nodes tool). Startup unchanged. **Test first:** `clasic.text.spec.ts`. **Poisons:** 28.2-35, 10 / 10."
     },
     "900af51f06697323": {
       "ro": "Relieful exportat ca STL sau OBJ",
@@ -5472,6 +5540,10 @@
     "9349481461342270": {
       "ro": "Offsetul formelor în desen, adus din etapa 6",
       "en": "Offsetting shapes in drawing, brought forward from stage 6"
+    },
+    "9356388fb38f1b62": {
+      "ro": "Clasicul: textul în grilă, pe grupuri",
+      "en": "Classic: the text in the grid, in groups"
     },
     "93603f6f0016b46b": {
       "ro": "cupola, rotunjitul, planul înclinat, greutatea",
@@ -5769,6 +5841,10 @@
       "ro": "Mărunțișurile recenziilor lui 3.Bn-3 și 3.Bo-3",
       "en": "The nits of the reviews of 3.Bn-3 and 3.Bo-3"
     },
+    "9b301d2761581ccb": {
+      "ro": "Reparațiile recenziei lui 28.9↑f-2",
+      "en": "Fixes from the review of 28.9↑f-2"
+    },
     "9b328586c71a37f0": {
       "ro": "**Dopul întors în locașul simulat** (fără mașină; ADR 0179, acceptat din ADR 0170 §5–§7, ADR 0178 §1 și planșele schiței, la alegerea owner-ului „12.1↑e-2, secțiunea”, cu potrivirea măsurată în aplicație de un calcul nou, verificat de oracolul probelor, și întâi incrustația în V; worktree-ul `incrustatii`, ramura `wip/12.1-incrustatii`, cu `main` `40487c43` unit în `ec14bc4a`). În vederea 3D, lângă „Foaia / Dopul N”, „Împreună (secțiunea)”, pornit doar pe un dop în V: dopul întors și coborât până la primul contact în locașul simulat (0,1 mm, în lucrătorul CAM), în secțiune pe orizontală prin mijlocul desenului, cu tabelul planșei (cât intră dopul, pereții în contact, jocul cu clei, spațiul dintre plăci), pe hârtie și în simulare; un rând care iese din toleranță e roșu, cu locul lui, iar secțiunea trece prin el. `potrivireaV` (`src/sim/potrivire.ts`): benzile contractului, cu distanța din desenul rasterizat și transformarea exactă a distanței. Proba, scrisă întâi (`incrustatie.potrivire3d.test.ts`): aplicația = oracolul pe toate cazurile în V (și fără freză dreaptă, și cu banda decupată), controlul negativ cu toate rândurile roșii, secțiunea pe hârtie. E2e: comutatorul, tabelul, desenul; la dopul drept, oprit. Porțile, pe unirea cu `main` (`ec14bc4a`): compilatoarele ×3, importurile, licențele, traducerile (877, 0 lipsă); unit 9 669 / 0 (8 sărite; cu proba refuzurilor, 9 670 / 0); build determinist (345 de fișiere; pornirea cu ușa 111,2 / 115; totalul 745,4 / 800); e2e 580 / 580 din prima. Otrăvurile: lista nouă `12.1e-2.py`, 38: 38 / 38 prinse (J02, scăpată ca echivalentă, mutată pe refuzul dopului drept, cu proba lui nouă; U08–U12, reluate după o previzualizare agățată); 12.1e D03, D06, D07 reorientate, prinse; niciun VOID nou. Mărimea: JavaScript +3 572 B gzip (lucrătorul CAM +1 922, vederea 3D +1 621), CSS +392 B; totalul 741,9 → 745,4 / 800; pornirea și ușa, neschimbate. Publicat pe canalul `incrustatii`, build-ul `a11d855e` (versiunea `a11d855e17f9`, până pe 22.12), verificat fără export (Playwright, în engleză): secțiunea și tabelul pe cercul în V, ca pe hârtie; 0 erori în consolă și în jurnal. Nu acum: pereții drepți și treptele (12.1↑e-3); bifa pe fiecare rând (v26).",
       "en": "**The plug flipped in the simulated pocket** (no machine; ADR 0179, accepted from ADR 0170 §5–§7, ADR 0178 §1 and the sketch's boards, at the owner's choice “12.1↑e-2, secțiunea”, with the fit measured in the app by a new calculation, checked by the tests' oracle, and the V inlay first; the `incrustatii` worktree, branch `wip/12.1-incrustatii`, with `main` `40487c43` merged in `ec14bc4a`). In the 3D view, next to “Sheet / Plug N”, “Together (section)”, on only for a V plug: the plug flipped and lowered to the first contact in the simulated pocket (0.1 mm, in the CAM worker), in a horizontal section through the middle of the drawing, with the board's table (how far the plug goes in, the walls in contact, the glue gap, the space between the boards), on paper and simulated; a row out of tolerance is red, with its place, and the section goes through it. `potrivireaV` (`src/sim/potrivire.ts`): the contract's bands, with the distance from the rasterised drawing and the exact distance transform. The proof, written first (`incrustatie.potrivire3d.test.ts`): the app = the oracle on every V case (also without a straight bit and with the cut-out band), the negative control with every row red, the section on paper. E2e: the toggle, the table, the drawing; on the straight plug, off. The gates, on the merge with `main` (`ec14bc4a`): the compilers ×3, the imports, the licences, the translations (877, 0 missing); unit 9,669 / 0 (8 skipped; with the refusals' proof, 9,670 / 0); the deterministic build (345 files; startup with the door 111.2 / 115; total 745.4 / 800); e2e 580 / 580 at the first run. The poisons: the new list `12.1e-2.py`, 38: 38 / 38 caught (J02, escaped as an equivalent mutant, moved onto the straight plug's refusal with its new proof; U08–U12, rerun after a hung preview); 12.1e D03, D06, D07 retargeted, caught; no new VOID. The size: JavaScript +3,572 B gzip (the CAM worker +1,922, the 3D view +1,621), CSS +392 B; total 741.9 → 745.4 / 800; startup and the door unchanged. Published on the `incrustatii` channel, the build `a11d855e` (version `a11d855e17f9`, until 22.12), checked without exporting (Playwright, in English): the section and the table on the V circle, as on paper; no errors in the console or the log. Not now: the straight walls and the steps (12.1↑e-3); the box on each row (v26)."
@@ -5812,6 +5888,10 @@
     "9c3bf9eb00f8f5b8": {
       "ro": "**Aldinul și cursivul sintetic, aduse din etapa 7** (fără mașină; ADR 0123; worktree-ul `wip/7.5-text`, la cererea owner-ului: „vreau sa deschidem worktrees pentru urmatoarele etape”, „porneste worktrees”). În panoul textului, bifele **Aldin** (îngroșarea pe fiecare parte, propusă 3 % din înălțime) și **Cursiv** (înclinarea, propusă 12°), pentru orice font. Cursivul înclină fiecare literă față de linia ei de bază, exact. Aldinul așază literele la înălțimea miezului, h − 2d, le îngroașă cu d prin fațada offsetului (`offsetFigura`, nouă: o figură par-impar, în ambele sensuri, prin `Shape` din cavalier, cu ieșirea verificată și fără bucăți pierdute) și le mută cu (d, d): H de 20 mm rămâne de 20 mm, avansul crește cu 2d, colțurile de afară se rotunjesc. Literele îngroșate se țin în memorie (fără ea, offsetul costa 0,4–0,5 s pe 70 de litere, la fiecare tastă). Blocul ține `aldin` și `cursiv` (câmpuri păstrate, nu schemă nouă); scalarea uniformă crește îngroșarea. Pornirea 98,5 → 98,6 (cu ușa 102,0 → 102,2 / 110 kB), totalul 441,2 → 444,6 / 500 (~1,3 kB din `Shape`, adusă acum și pe firul principal). **Probele:** oracolul fontTools (5 cazuri, 41 de litere, ~218 000 de puncte clasificate independent, în miez sau la cel mult d de el; cutiile exacte; 3 cazuri de cursiv, contur cu contur), pe hârtie (H de 20 mm cu 0,6: colțul dinăuntru ascuțit, cel de afară rotunjit; cursivul de 12°), fațada (pătratul cu gol, golul închis, unirea, insula), blocul, previzualizarea (arcele), e2e-ul panoului. **Otrăvurile** din `test/otravuri/7.5.py`: 38 / 38 prinse din prima (32 pe probele unitare, 6 de interfață, prin e2e, cu un harnaș local pe portul worktree-ului).",
       "en": "**Synthetic bold and italic, brought forward from stage 7** (no machine; ADR 0123; the `wip/7.5-text` worktree, at the owner's request: “I want us to open worktrees for the next stages”, “start the worktrees”). In the text panel, the **Bold** tick (the thickening on each side, suggested at 3 % of the height) and the **Italic** tick (the slant, suggested at 12°), for any font. Italic slants each letter about its own baseline, exactly. Bold lays the letters out at the core height, h − 2d, thickens them by d through the offset facade (`offsetFigura`, new: an even-odd figure, both ways, through cavalier's `Shape`, with the output checked and no lost pieces) and moves them by (d, d): a 20 mm H stays 20 mm, the advance grows by 2d, the outer corners are rounded. Thickened letters are kept in memory (without it, the offset cost 0.4–0.5 s for 70 letters, on every key). The block keeps `aldin` and `cursiv` (kept fields, not a new schema); uniform scaling grows the thickening. Startup 98.5 → 98.6 (with the door 102.0 → 102.2 / 110 kB), total 441.2 → 444.6 / 500 (~1.3 kB from `Shape`, now brought onto the main thread too). **Tests:** the fontTools oracle (5 cases, 41 letters, ~218,000 points classified independently, in the core or within d of it; the exact boxes; 3 italic cases, outline by outline), on paper (a 20 mm H with 0.6: the inner corner sharp, the outer one rounded; the 12° italic), the facade (the square with a hole, the hole closing, the merge, the island), the block, the preview (the arcs), the panel's e2e. **Mutations** from `test/otravuri/7.5.py`: 38 / 38 caught first time (32 on the unit tests, 6 in the interface, through e2e, with a local harness on the worktree's port)."
+    },
+    "9c3f5ac018fa7e0f": {
+      "ro": "**Clasicul și Nodurile: reparațiile recenziei lui -35 și -37** (51057399355, cerute de sesiunea principală, peste -39). Cât tragi un mâner de pe arc, pânza evidențiază nodul ales, cu mânerele lui, iar mânerul tras stă sub cursor (tragerea ține indicele căii convertite); Delete pe un nod refuzat de document spune motivul și lasă nodul ales, deci al doilea Delete nu șterge selecția; în Clasic, rândul de butoane al textului se rupe în coloana îngustă. De la porțile lui -39: bara selecției, deasupra formei, nu mai acoperă mânerul de rotire; F6 sare bara de jos fără butoane a Insulelor. Otrava E08 din 28.2-34, mutată. **Proba întâi:** `clasic.nod.spec.ts` (+2), `noduri.refuz.spec.ts` (1), `bara.selectie.rotire.spec.ts` (2), `clasic.text.spec.ts` (încadrarea, prin editare). **Otrăvurile:** 28.2-40.",
+      "en": "**Classic and Nodes: fixes from the review of -35 and -37** (51057399355, asked by the principal session, on top of -39). While you drag a handle on an arc, the canvas highlights the chosen node, with its handles, and the dragged handle stays under the cursor (the drag keeps the index of the converted path); Delete on a node the document refuses shows the reason and keeps the node chosen, so a second Delete does not delete the selection; in Classic, the text's button row wraps in the narrow column. From the gates of -39: the selection bar, above the shape, no longer covers the rotation handle; F6 skips the Islands bottom bar, which has no buttons. Poison E08 of 28.2-34, moved. **Test first:** `clasic.nod.spec.ts` (+2), `noduri.refuz.spec.ts` (1), `bara.selectie.rotire.spec.ts` (2), `clasic.text.spec.ts` (the fit, through editing). **Poisons:** 28.2-40."
     },
     "9c5c02377d24e7e8": {
       "ro": "Elicea în atelier",
@@ -7177,6 +7257,10 @@
       "ro": "Incrustațiile",
       "en": "Inlays"
     },
+    "c19ec1b610b23e96": {
+      "ro": "Insulele: „Verifică vectorii”, „Arată traseul” și 3D, împreună",
+      "en": "Islands: “Check vectors”, “Show toolpath” and 3D, together"
+    },
     "c1c67c8e9871a34e": {
       "ro": "Ieșirea din foaie (cerința owner-ului de la încercarea prototipului, `BRIEF.md` §16.3): avertismentul în bara de jos, niciodată pe pânză; exportul cere confirmare când discul frezei trece de marginea foii, iar confirmarea se scrie în antet; oracolul independent refuză tăierea în afara foii fără declarație",
       "en": "Leaving the sheet (the owner's requirement from trying the prototype, `BRIEF.md` §16.3): the warning in the bottom bar, never on the canvas; the export asks for confirmation when the cutter disc crosses the sheet edge, and the confirmation is written in the header; the independent oracle refuses cutting outside the sheet without a declaration"
@@ -8408,6 +8492,10 @@
     "e65ef4a7bc3194b3": {
       "ro": "Laserul ca export vectorial pentru LightBurn și RDWorks",
       "en": "Laser as a vector export for LightBurn and RDWorks"
+    },
+    "e66c2f03323d210f": {
+      "ro": "Clasicul și Nodurile: reparațiile recenziei lui -35 și -37",
+      "en": "Classic and Nodes: fixes from the review of -35 and -37"
     },
     "e67c5f12ec27eec7": {
       "ro": "Grupurile omului în „Frezele mele”",
