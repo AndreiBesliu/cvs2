@@ -23,18 +23,23 @@ AP = 'src/app/App.tsx'
 ED = 'src/app/Editare.tsx'
 MC = 'src/app/meniuCont.ts'
 MR = 'docs/manual/ro.md'
+PF = 'src/model/profilFreza.ts'
+FS = 'src/app/frezeStandard.ts'
 
 # Modelul (unitare).
 o('M01', M, "pune('diametru', interval(f.diametru, MARGINI_FREZA.diametru));", "pune('diametru', interval(f.diametru, 1000));", 'freza',
   'un diametru peste plafonul ușii trece')
 o('M02', M, "pune('numar', interval(f.numar, MARGINI_FREZA.numar, true));", "pune('numar', interval(f.numar, MARGINI_FREZA.numar));", 'freza',
   'T 1,5 trece')
-o('M03', M, 'else if (f.unghi < MARGINI_FREZA.unghiMinim || f.unghi > MARGINI_FREZA.unghiMaxim)', 'else if (f.unghi > MARGINI_FREZA.unghiMaxim)',
+# M03, mutată în 28.9↑f-7: plafonul unghiului e acum `max` (panoul ridicat are plafonul lui, 16.A↑h-5).
+o('M03', M, "else if (f.unghi < MARGINI_FREZA.unghiMinim || f.unghi > max) p.unghi = 'margini';", "else if (f.unghi > max) p.unghi = 'margini';",
   'freza', 'un unghi sub 1° trece')
 o('M04', M, "else if (!p.diametru && f.varf >= f.diametru) p.varf = 'varf';", "else if (!p.diametru && f.varf > f.diametru) p.varf = 'varf';",
   'freza', 'vârful cât diametrul trece')
 o('M05', M, "f.tais! < inaltimeCon(f) - 1e-9) p.tais = 'con';", "f.tais! < 0) p.tais = 'con';", 'freza', 'tăișul mai scurt decât conul trece')
-o('M06', M, 'return (f.diametru / 2 - a) / Math.tan', 'return (f.diametru / 2) / Math.tan', 'freza', 'conul gravării ignoră vârful plat')
+# M06, mutată în 28.9↑f-7: înălțimea conului stă în `profilFreza.ts` (16.A↑h-4).
+o('M06', PF, '      return (R - a) / Math.tan((f.unghi * Math.PI) / 360);', '      return R / Math.tan((f.unghi * Math.PI) / 360);', 'freza',
+  'conul gravării ignoră vârful plat')
 o('M07', M, ".replace(/\\s+/gu, ' ').toLocaleLowerCase('ro');", ".replace(/\\s+/gu, ' ');", 'freza', 'numele se deosebesc după majuscule')
 o('M08', M, "return nume.normalize('NFC').trim()", 'return nume.trim()', 'freza', 'ă compus și ă precompus sunt nume diferite')
 o('M09', M, '    ...(areUnghi(f.fel) ? { unghi: f.unghi } : {}),\n', '    unghi: f.unghi,\n', 'freza', 'freza plată ține unghiul')
@@ -62,15 +67,18 @@ o('F05', F, '    void _i; void _r; void _s;\n    return rest;', '    void _i; vo
 o('F06', F, "  if (lista.length > MARGINI_FREZA.freze) return { ok: false, motiv: 'prea-multe' };\n", '', 'freza',
   'un fișier cu 501 freze nu e refuzat')
 # Depozitul (unitare).
-o('S01', S, 'return { v: VERSIUNE_FREZE, freze: [...r.lista, ...c.brute] };', 'return { v: VERSIUNE_FREZE, freze: [...r.lista] };', 'freza',
-  'frezele necitite se pierd la scriere')
-o('S02', S, "          if (!c.scriere) throw new RefuzLista({ lista: 'versiune' });\n", '', 'freza', 'lista unei versiuni mai noi se rescrie')
+# S01, S02, S05, S06, mutate în 28.9↑f-7: scrierea trece prin `deScris`, iar citirea ține și `extra` (biblioteca în cont,
+# 16.A↑c); `schimba` e una din trei scrieri cu aceeași gardă, deci ancora ține și rândul de după.
+o('S01', S, 'freze: [...c.freze, ...c.brute] });', 'freze: [...c.freze] });', 'freza', 'frezele necitite se pierd la scriere')
+o('S02', S, "          if (!c.scriere) throw new RefuzLista({ lista: 'versiune' });\n          const r = f(c.freze, numeBrute(c.brute));",
+  '          const r = f(c.freze, numeBrute(c.brute));', 'freza', 'lista unei versiuni mai noi se rescrie')
 o('S03', S, 'const r = f(c.freze, numeBrute(c.brute));', 'const r = f(c.freze, []);', 'freza', 'numele frezelor necitite nu mai sunt luate')
 o('S04', S, 'pune({ ...stare, incarcata: true, freze: r.lista, pastrate: false });', 'pune({ ...stare, incarcata: true, freze: r.lista });',
   'freza', 'după o scriere căzută, starea spune că biblioteca e păstrată')
-o('S05', S, '          const c = citesteDate(acum);', '          const c: Citita = { freze: stare.freze, brute, scriere: stare.scriere };',
+o('S05', S, "          const c = citesteDate(acum);\n          if (!c.scriere) throw new RefuzLista({ lista: 'versiune' });\n          const r = f(",
+  "          const c: Citita = { freze: stare.freze, brute, scriere: stare.scriere, extra };\n          if (!c.scriere) throw new RefuzLista({ lista: 'versiune' });\n          const r = f(",
   'freza', 'schimbarea pornește de la lista văzută de filă, nu de la cea din depozit')
-o('S06', S, "return { freze, brute, scriere: x['v'] <= VERSIUNE_FREZE };", 'return { freze, brute, scriere: true };', 'freza',
+o('S06', S, "return { freze, brute, scriere: x['v'] <= VERSIUNE_FREZE, extra };", 'return { freze, brute, scriere: true, extra };', 'freza',
   'lista unei versiuni mai noi se poate scrie')
 # Rândul din meniu și ușa manualului (unitare).
 o('A01', MC, "    'freze',\n    'manual',\n", "    'manual',\n", 'meniu', 'rândul lipsește din meniul contului')
@@ -86,20 +94,24 @@ o('E05', FM, 'void salveaza().then((id) => { if (id !== null) apoi(); });', 'voi
   'plecarea cu un câmp greșit nu ține editorul pe loc')
 o('E06', FM, "return { ...f, nume: c.nume.trim() === '' ? numePropus(f, ro) : c.nume };", 'return { ...f, nume: c.nume };', 'e2e',
   'numele gol nu primește numele propus')
-o('E07', FM, 'onClick={() => { setStergere(true); }}', 'onClick={sterge}', 'e2e', 'ștergerea fără întrebare')
-o('E08', FM, '    if (stergere) setStergere(false);', '    if (stergere && !stergere) setStergere(false);', 'e2e',
+# E07, E08, mutate în 28.9↑f-7: „Șterge” e și în fișă, și în configurator (16.A↑h-1); proba îl apasă în fișă. Escape închide
+# stratul de sus care se vede (16.A↑b-7).
+o('E07', FM, "onClick={() => { setStergere(true); }}>{t('freze.sterge')}</button>\n          </div>",
+  "onClick={sterge}>{t('freze.sterge')}</button>\n          </div>", 'e2e', 'ștergerea fără întrebare')
+o('E08', FM, "    else if (stergere && vede('[data-freze=\"sterge-da\"]')) setStergere(false);", '    else if (stergere && !stergere) setStergere(false);', 'e2e',
   'Escape pe întrebarea ștergerii închide fereastra')
 # E09, mutată în 28.9↑f-6: importul ține și `vitezeMii` și `celuleMulte` (28.9↑f-2, f-3).
 o('E09', FM, "vitezeMii: r.vitezeMii, celuleMulte: r.celuleMulte, politica: 'amandoua' });",
   "vitezeMii: r.vitezeMii, celuleMulte: r.celuleMulte, politica: 'inlocuieste' });", 'e2e', 'importul înlocuiește implicit')
 o('E10', FM, 'sarite: r.sarite + importat.sarite', 'sarite: r.sarite', 'e2e', 'rândurile greșite ale fișierului nu se numără')
-o('E11', S, '    canal.onmessage = () => { void b.reincarca(); };', '    canal.onmessage = () => undefined;', 'e2e',
-  'cealaltă filă nu vede freza nouă')
+# E11, mutată în 28.9↑f-7: canalul e al tuturor bibliotecilor (fără cont și ale conturilor, 16.A↑c), cu cheia în mesaj.
+o('E11', S, '      void biblioteci.get(cheie)?.reincarca();', '      void cheie;', 'e2e', 'cealaltă filă nu vede freza nouă')
 o('E12', CSS, "  .freze-corp[data-pas='editor'] .freze-lista,\n", '', 'e2e', 'pe telefon, lista rămâne sub editor')
 o('E13', S, '            s.put(schimba(r.result), cheie);', '            schimba(r.result);', 'e2e', 'nimic nu rămâne după reîncărcare')
 o('E14', FM, "a.download = 'frezele-mele.cvs2freze.json';", "a.download = 'freze.json';", 'e2e', 'fișierul exportat are alt nume')
-o('E15', FM, 'const freze = FREZE_PORNIRE.map((f) => ({ ...f, nume: numePropus(f, ro) }));',
-  "const freze = FREZE_PORNIRE.map((f) => ({ ...f, nume: 'Freză' }));", 'e2e', 'frezele de pornire n-au numele propus')
+# E15, mutată în 28.9↑f-7: frezele de pornire le pune depozitul, cu id-urile fixe (16.A↑a-2, `frezeStandard.ts`).
+o('E15', FS, '  return FREZE_PORNIRE.map((f, k) => ({ ...f, id: ID_PORNIRE[k]!, nume: numePropus(f, ro) }));',
+  "  return FREZE_PORNIRE.map((f, k) => ({ ...f, id: ID_PORNIRE[k]!, nume: 'Freză' }));", 'e2e', 'frezele de pornire n-au numele propus')
 
 SETURI = {
     'freza': ['test/unit/freza.test.ts', 'test/unit/frezeFisier.test.ts', 'test/unit/frezeMele.test.ts'],

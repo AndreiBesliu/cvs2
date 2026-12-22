@@ -23492,6 +23492,28 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-7: otrăvurile fără țintă din `28.8p.py` și `16.A-a.py` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 20:47 UTC): „recenzia lui f-6 (51163409380, Opus 5.6) n-a găsit nimic
+important. Unesc f-6 acum (unirea 341 […]). Recenzia a mai găsit 14 otrăvuri mai vechi, fără țintă, în aceleași două
+liste. Fă-le ca 28.9↑f-7, doar probe, prioritate medie: […] Fiecare: mutată pe codul de azi și rulată din clonă, sau
+scoasă cu o notă dacă o alta face aceeași stricăciune. Rulează și `scripts/otravuri-void-noi.py` pe toate listele
+exportului, ca să vezi dacă mai sunt altele. Adu întâi `main` după unirea 341.”
+**Started:** 22.12, 20:48.
+
+- `28.8p.py`: P05, P06 (regimul scris pe mai multe rânduri de banca de burghie, `regimDopuri`), P18 (apelul lui `pune` pe un
+  rând), P23 (cererea exportului, mai puțin adâncă), P24 (`valid` cu decalările, canelurile și restul pe același rând), P29
+  (`formeEgale`): mutate pe codul de azi, prinse (4 unitare, 2 din browser).
+- `16.A-a.py`: cele 8 din mesaj și încă două găsite de `verifica` (M06, conul gravării, acum în `profilFreza.ts`; E15,
+  frezele de pornire, acum în `frezeStandard.ts`): M03, M06, S01, S02, S05, S06 unitare, E07, E08, E11, E15 din browser,
+  toate prinse. Unde ancora apărea de mai multe ori (S02, S05, E07), ține și rândul vecin; nicio otravă scoasă.
+- `verifica` pe toate cele 54 de liste ale exportului (28.8, 28.9, 24.1, 10.4↑g): după felie, 65 de otrăvuri fără țintă în
+  18 liste mai vechi (cele mai multe din fereastra refăcută, 28.8↑a–f, mutată apoi de 28.8↑h–l și q), spuse sesiunii
+  principale, cu lista pe fișiere.
+- `main` adus după unirea 341 (`6fc68ce10`).
+
+**Completed:** 22.12, 21:30; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-6: mărunțișurile recenziilor lui 28.9↑f…f-5 (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (22.12, 18:02 UTC): „am pornit două recenzii pe toată felia, 28.9↑f…f-5 […]. Niciuna

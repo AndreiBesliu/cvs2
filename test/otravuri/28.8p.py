@@ -28,9 +28,11 @@ o('P03', PO, 'adauga(`G0 X${n(u(optiuni.parcare.x))} Y${n(u(optiuni.parcare.y))}
 o('P04', PO, 'adauga(`G0 X${n(u(optiuni.parcare.x))} Y${n(u(optiuni.parcare.y))}`)',
   'adauga(`G0 X${n(optiuni.parcare.x)} Y${n(optiuni.parcare.y)}`)', 'aer', 'parcarea în mm într-un program în inch')
 # Calculul exportului.
-o('P05', CC, '  const regim: Regim = p.zSigur === undefined ? REGIM_IMPLICIT : { ...REGIM_IMPLICIT, zSigur: p.zSigur };',
-  '  const regim: Regim = REGIM_IMPLICIT;', 'aer', 'Z-ul sigur cerut nu ajunge în lucrare')
-o('P06', CC, '  const calculate = dopurileFoii(doc, p.supracursa ?? 0, regim);', '  const calculate = dopurileFoii(doc, p.supracursa ?? 0);', 'aer',
+# P05, P06, mutate în 28.9↑f-7: banca de burghie (17.C↑d) a scris regimul pe mai multe rânduri, iar dopurile îl primesc
+# fără bancă (`regimDopuri`).
+o('P05', CC, '    ...REGIM_IMPLICIT, ...(p.zSigur !== undefined ? { zSigur: p.zSigur } : {}),', '    ...REGIM_IMPLICIT,', 'aer',
+  'Z-ul sigur cerut nu ajunge în lucrare')
+o('P06', CC, '  const calculate = dopurileFoii(doc, p.supracursa ?? 0, regimDopuri);', '  const calculate = dopurileFoii(doc, p.supracursa ?? 0);', 'aer',
   'dopurile cu Z-ul sigur implicit')
 o('P07', CC, '      ...(iesireDop ? { iesireConfirmata: iesireDop.depasire } : {}), ...parcare,',
   '      ...(iesireDop ? { iesireConfirmata: iesireDop.depasire } : {}),', 'aer', 'dopurile fără parcare')
@@ -53,9 +55,12 @@ o('P16', ER, "  if (!gol(r.turatie) && !(t !== null && Number.isInteger(t) && t 
 o('P17', ER, 'return { turatie: x(r.turatie, TURATIE_IMPLICITA), avans: x(r.avans, AVANS_IMPLICIT), plonjare: x(r.plonjare, PLONJARE_IMPLICITA) };',
   'return { turatie: x(r.turatie, TURATIE_IMPLICITA), avans: x(r.avans, PLONJARE_IMPLICITA), plonjare: x(r.plonjare, PLONJARE_IMPLICITA) };', 'mana',
   'avansul gol ia plonjarea')
-o('P18', ER, '      regimDinRand(p.regimMana)?.turatie);', '      undefined);', 'mana', 'T-ul nu știe turația scrisă de mână')
+# P18, P29, mutate în 28.9↑f-7: apelul lui `pune` stă pe un rând (frezele în plus, 16.A↑b-5), iar formele se compară cu
+# `formeEgale` (profilul, 16.A↑f-3).
+o('P18', ER, 'formaDinRand(p) ?? undefined, regimDinRand(p.regimMana)?.turatie);', 'formaDinRand(p) ?? undefined, undefined);', 'mana',
+  'T-ul nu știe turația scrisă de mână')
 o('P19', ER, "  if (a.parcare === 'punct') {", "  if (a.parcare === 'nimic') {", 'mana', 'X și Y ale parcării nu se judecă')
-o('P29', ER, ' && aceeasiForma(loc.forma, x.scula.forma) && aceleasiValori(x.scula.origine.regim));', ' && aceeasiForma(loc.forma, x.scula.forma));',
+o('P29', ER, ' && formeEgale(loc.forma, x.scula.forma) && aceleasiValori(x.scula.origine.regim));', ' && formeEgale(loc.forma, x.scula.forma));',
   'mana', 'o freză cu valori scrise altfel e spusă „ca” cea din bibliotecă')
 o('P20', ER, "  const parcare = a.parcare === 'origine' ? { x: 0, y: 0 }", "  const parcare = a.parcare === 'nimic' ? { x: 0, y: 0 }", 'mana',
   'la XY0 nu pleacă nicio parcare')
@@ -63,9 +68,10 @@ o('P20', ER, "  const parcare = a.parcare === 'origine' ? { x: 0, y: 0 }", "  co
 o('P21', EC, '          ...(!o.scula.biblioteca && o.scula.regim\n', '          ...(false && o.scula.regim\n', 'e2e',
   'valorile scrise nu se mai arată la redeschidere')
 o('P22', DE, '      ...(p.origineScula === null ? { regim: regimDinRand(p.regimMana) ?? null } : {}),', '', 'e2e', 'Exportă nu scrie valorile de mână')
-o('P23', DE, '                ...(parametriAer(aer) ?? {}),\n', '', 'e2e', 'Exportă nu trimite Z-ul sigur și parcarea')
-# Mutată în 18.1↑d-4 (`valid` cere și rândurile reliefului).
-o('P24', DE, '    && supracursaBuna && numeBun && aerBun && gauriBune && reliefBun;', '    && supracursaBuna && numeBun && gauriBune && reliefBun;', 'e2e',
+# P23, P24, mutate în 28.9↑f-7: cererea exportului e scrisă mai puțin adânc, iar `valid` cere și decalările, canelurile,
+# încrucișările, pereții, pernele și texturile (16.B, 17.A), pe același rând.
+o('P23', DE, '    ...(parametriAer(aer) ?? {}),\n', '', 'e2e', 'Exportă nu trimite Z-ul sigur și parcarea')
+o('P24', DE, ' && numeBun && aerBun && gauriBune && reliefBun;', ' && numeBun && gauriBune && reliefBun;', 'e2e',
   'un Z sigur greșit nu oprește Exportă')
 o('P25', FO, '        {p.origineScula === null && (\n        <details className="dx-regim" data-regim>',
   '        {(\n        <details className="dx-regim" data-regim>', 'e2e', 'câmpurile apar și pe o freză din bibliotecă')
