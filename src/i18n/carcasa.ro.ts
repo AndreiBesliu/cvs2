@@ -1127,6 +1127,7 @@ export const roCarcasa = {
   'clasic.file': 'Panoul din stânga',
   'clasic.fila.proiect': 'Proiect',
   'clasic.fila.vectori': 'Vectori',
+  'clasic.foi': 'Foile',
   'clasic.fila.trasee': 'Trasee',
   'clasic.trasee.titlu': 'Ordinea tăierii',
   'clasic.trasee.ascuns': 'Arată traseul ca să vezi ordinea în care se taie operațiile și cât ține fiecare.',

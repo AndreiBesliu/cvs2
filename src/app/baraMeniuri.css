@@ -312,3 +312,93 @@
   min-height: var(--tinta, 32px);
   margin-top: var(--sp-2);
 }
+
+/*
+ * Filele foilor (felia 28.2↑-15), sub pânză: ca foile unui tabel, lipite de marginea de sus a rândului, fila activă cu
+ * fondul pânzei și un chenar sus. Prea multe pentru lățime: rândul se derulează orizontal, fără să crească.
+ */
+.file-foi {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  height: 100%;
+  min-width: 0;
+  padding: 0 var(--sp-2);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.file-foi > button {
+  flex: none;
+  max-width: 14rem;
+  padding: 0 var(--sp-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: inherit;
+  color: var(--t-slab);
+  background: none;
+  border: 1px solid transparent;
+  border-block: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.file-foi > button:hover {
+  color: var(--t);
+  background: var(--s-peste);
+}
+
+.file-foi > [aria-selected='true'] {
+  font-weight: 600;
+  color: var(--t);
+  background: var(--s-ales);
+  border-color: var(--l-margine);
+  box-shadow: inset 0 2px 0 var(--a);
+}
+
+.file-foi > .fila-foaie-noua {
+  min-width: 2rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Meniul foii iese în sus, deasupra filei, peste pânză. */
+.file-foi-meniu {
+  position: absolute;
+  bottom: 100%;
+  z-index: 6;
+  min-width: 12rem;
+}
+
+.file-foi-meniu .meniu-foaie {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 2px;
+  padding: var(--sp-1);
+  background: var(--s-panou);
+  border: 1px solid var(--l-margine);
+  border-radius: var(--r-1);
+  box-shadow: var(--umbra-1);
+}
+
+.file-foi-meniu .meniu-foaie button {
+  min-height: var(--tinta, 32px);
+  padding: 0 var(--sp-2);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.file-foi-meniu .meniu-foaie button:hover:not(:disabled) {
+  background: var(--s-peste);
+}
+
+.file-foi-meniu .meniu-foaie button:disabled {
+  color: var(--t-slab);
+  cursor: default;
+}

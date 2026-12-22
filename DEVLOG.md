@@ -23183,6 +23183,18 @@ dată pe codul de acum.”
 mergea la `refuzEditare`, încă gol. Carcasa ține acum ultimul refuz și îl spune la montarea editării. Proba ține bucata
 editării până după Ctrl+X: roșie pe codul de dinainte, de fiecare dată. Otrăvurile 28.2-20.
 
+## 2026-12-22 — Felia 28.2↑-15: filele foilor sub pânza Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Poți porni -15 (filele foilor sub pânză) peste `42c46f359`; dacă recenzia lui -29
+găsește ceva important, reparația trece înainte.”
+
+**Started:** 22.12, 01:00.
+
+**Completed:** 22.12. Filele foilor sub pânză, ca foile unui tabel: activarea, „+”, meniul foii la clic dreapta, săgețile;
+locul nou `foi`, doar sub coloana pânzei, deci zona liberă se oprește deasupra lui. Pornirea +0,020 kB.
+Apoi mărunțișurile recenziei lui -29 (50940044917): timpul lipsă în Trasee când estimarea cade, nume literale pe butoanele
+filelor, `etapa-03.md` numește ajutorul nou al echivalenței, proba numelui lung tăiat; pornirea încă +0,023 kB.
+
 ## 2026-12-21 — Felia 28.2↑-29: fila Trasee a Clasicului (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, 21.12: „Poți începe -29 de acum, peste `62e42dc71`. Dacă recenzia găsește ceva important,

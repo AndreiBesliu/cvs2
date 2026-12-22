@@ -19,6 +19,7 @@
       'sus sus sus' auto
       'context context context' auto
       'stanga centru dreapta' minmax(0, 1fr)
+      'stanga foi dreapta' auto
       'stare stare stare' auto
       'jos jos jos' auto / auto minmax(0, 1fr) auto;
   }
@@ -59,6 +60,23 @@
     grid-area: context;
     height: calc(var(--tinta) + 8px);
     border-block: 1px solid var(--l-margine);
+  }
+
+  /*
+   * Filele foilor (felia 28.2↑-15): sub pânză, doar între docuri, ca foile unui tabel, o insulă ca docurile de lângă ele;
+   * zona liberă (`centru`) se oprește deasupra lor, deci foaia potrivită nu intră sub ele. Meniul unei file iese în sus,
+   * peste pânză: locul nu taie ce iese.
+   */
+  :root .aplicatie[data-aranjament='clasic'] > [data-loc='foi'] {
+    grid-area: foi;
+    height: 1.75rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 1px solid var(--l-margine);
+    border-radius: var(--r-3);
+    box-shadow: var(--umbra-1);
+    font-size: 0.8125rem;
   }
 
   /* Bara de stare: o linie de text, cu comutatoarele mici. */

@@ -31,7 +31,8 @@ export const ARANJAMENT_CLASIC: Aranjament = {
     ],
   },
   // Linia de comandă (ADR 0251) își primește locul în 28.3↑, odată cu ea.
-  locuri: { meniuri: MENIURI_CLASIC, context: [], stare: [] },
+  // Filele foilor stau sub pânză, ca foile unui tabel (felia 28.2↑-15); le pune bucata barei de meniuri.
+  locuri: { meniuri: MENIURI_CLASIC, context: [], foi: [], stare: [] },
   // Lipire, Grilă, Ghidaje și pasul grilei le pune modulul editării în locul `ajutoare`; zoomul ca listă, bucata barei de
   // meniuri, peste cipul zoomului (felia 28.2↑-4).
   stare: [
