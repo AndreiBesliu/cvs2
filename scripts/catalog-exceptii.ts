@@ -5,11 +5,13 @@
  * `test/unit/utilizare.catalog.test.ts`), cu fișierul și rândul: ori se scrie literal (`data-camp="aseaza-x"`), ori intră
  * aici, cu motivul. O excepție fără expresia ei în sursă oprește și ea scriptul, deci lista rămâne exactă.
  *
- * Din felia 10.9↑e (pe arborele sintactic din 10.9↑e-3, `catalog-valori.ts`, cu regulile din e-4 … e-8), scriptul citește
- * singur valorile unei condiții între șiruri scrise (`c ? 'a' : 'b'`), ale unui nume legat, după domeniu, de parametrul întâi
- * al lui `.map(` pe o listă scrisă sau pe un `const` de modul neexportat cu o listă scrisă (cu o săgeată scrisă pe loc, cu cel
- * mult 2 parametri, fără rest), ori de un parametru obligatoriu `v: 'a' | 'b'`, și ale unui șablon făcut din ele: acelea
- * intră în catalog fără excepție, iar o excepție rămasă pentru ele oprește scriptul.
+ * Din felia 10.9↑e (pe arborele sintactic din 10.9↑e-3, `catalog-valori.ts`, cu regulile din e-4 … e-9), scriptul citește
+ * singur valorile unei condiții între șiruri scrise (`c ? 'a' : 'b'`), ale unui nume legat de parametrul întâi al lui `.map(`
+ * pe o listă scrisă sau pe un `const` de modul neexportat cu o listă scrisă (cu o săgeată scrisă pe loc, cu cel mult 2
+ * parametri, fără rest), ori de un parametru obligatoriu `v: 'a' | 'b'` al unei funcții numite, și ale unui șablon făcut din
+ * ele: acelea intră în catalog fără excepție, iar o excepție rămasă pentru ele oprește scriptul. Regula e prudentă, pe nume
+ * (felia 10.9↑e-9): o altă legare sau o scriere a numelui oriunde în funcția care îl leagă îl face necunoscut, deci o
+ * excepție.
  *
  * Cheia: fișierul, atributul și expresia, cu spațiile strânse (nu rândul, care se mută). Doar editorul (fără `src/admin/`).
  */

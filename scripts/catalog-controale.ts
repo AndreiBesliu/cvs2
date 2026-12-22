@@ -11,7 +11,8 @@
  *
  * Un atribut de nume scris ca expresie (`data-camp={…}`) intră în catalog doar dacă valorile lui se pot citi din sursă
  * (`catalog-valori.ts`, pe arborele sintactic: o condiție între șiruri, o listă scrisă parcursă cu `.map` și o săgeată scrisă
- * pe loc, un parametru obligatoriu cu tipul din șiruri, un șablon din ele; feliile 10.9↑e … e-8). Altfel controlul lui n-ar
+ * pe loc, un parametru obligatoriu cu tipul din șiruri al unei funcții numite, un șablon din ele, după regula prudentă pe
+ * nume din felia 10.9↑e-9; feliile 10.9↑e … e-9). Altfel controlul lui n-ar
  * pleca cu nume, iar scriptul îl refuză, cu fișierul și rândul, dacă nu e în excepții (`scripts/catalog-exceptii.ts`, cu
  * motivul); refuză și o excepție care nu mai e în sursă (felia 10.9↑d) și două valori scrise care dau același nume
  * (felia 10.9↑e-8).
@@ -180,7 +181,7 @@ export function refuzuriExpresii(j: ReturnType<typeof judecaExpresii>): string[]
   return [
     ...j.neiertate.map((g) => `${g.fisier}:${g.linie}: ${g.atribut}={${g.expresie}} e o expresie care nu se poate citi: scrie-l literal`
       + ` (sau o condiție între șiruri, o listă scrisă parcursă cu .map și o săgeată scrisă pe loc, cu cel mult 2 parametri, fără rest,`
-      + ` ori un parametru obligatoriu cu tipul din șiruri) sau adaugă în EXCEPTII din scripts/catalog-exceptii.ts rândul`
+      + ` ori un parametru obligatoriu cu tipul din șiruri al unei funcții numite, nelegat altfel și nescris în ea) sau adaugă în EXCEPTII din scripts/catalog-exceptii.ts rândul`
       + ` ${JSON.stringify([g.fisier, g.atribut, g.expresie, 'cod'])}, cu motivul potrivit în locul lui 'cod'`),
     ...j.ramase.map((r) => `scripts/catalog-exceptii.ts: ${r}: scoate excepția`),
   ];
