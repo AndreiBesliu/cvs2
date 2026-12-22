@@ -2088,9 +2088,12 @@ calculator. **Importă…** citește și un CSV (salvat, de exemplu, din Excel),
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` sau `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (T-ul), `turatie`, `avans`, `plonjare`, `pas`,
 `pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` și `coada`, în orice ordine (`raza` la toroidală, conică și profiluri, `treapta` la ogee-ul roman, `varf` la gravare și panou). O freză desenată (`fel` `desenata`) își are punctele în `puncte`, perechi r și h despărțite de „|” (de exemplu `0 0 | 2 0 | 3 1,5 | 6 4`); diametrul ei, lipsă, vine din ultimul punct. Doar `nume`, `fel` și `diametru` sunt necesare; fără celelalte,
 T-ul e 1, turația 18 000, avansul 1 000, plonjarea 300, pasul cât raza (la freza plată) sau 1 mm, iar pasul lateral 40 %.
-Separatorul (`;`, `,` sau tab) se găsește singur; cu `;`, numerele pot avea virgula zecimală. Turația, avansul și plonjarea
-se scriu fără punct sau virgulă între mii: un rând cu „18.000” sau „1.000” se sare (nu devine 18 rot/min sau 1 mm/min), iar
-fereastra spune câte s-au sărit așa; un avans cu exact trei zecimale se scrie „98,4250”. Înainte de import alegi ce se
+Separatorul (`;`, `,` sau tab) se găsește singur; cu `;`, numerele pot avea virgula zecimală. Cu `,`, un număr cu virgulă
+fără ghilimele se rupe în două celule: un rând cu mai multe celule pline decât antetul se sare (nu intră cu valorile mutate
+pe coloana vecină), iar fereastra spune câte s-au sărit așa. Turația, avansul și plonjarea se scriu fără punct sau virgulă
+între mii (și cu semn): un rând cu „18.000” sau „1.000” se sare (nu devine 18 rot/min sau 1 mm/min), iar fereastra spune
+câte s-au sărit așa; un avans cu exact trei zecimale se scrie „98.4250”, cu punct, care se citește bine cu orice separator.
+Înainte de import alegi ce se
 întâmplă cu un nume care există deja: **Păstrează-le pe amândouă** (implicit; cea nouă primește „(2)”), **Înlocuiește** sau
 **Sari**. Rândurile greșite se sar și se numără. Seturile pe material merg doar în fișierul JSON: un CSV nu le are, iar importat peste o freză cu
 seturi, i le lasă.

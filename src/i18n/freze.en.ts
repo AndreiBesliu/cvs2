@@ -211,6 +211,7 @@ export const enFreze = {
   'freze.motiv.lipsa': 'Type a number.',
   'freze.motiv.mii': 'Write {mii}, without a dot or comma between thousands.',
   'freze.motiv.mii-sau': '“{scris}” could mean thousands or decimals. Write {mii} or {zecimale}, whichever you meant.',
+  'freze.motiv.zecimale': 'Write {zecimale} (“{scris}” looks like thousands, but thousands would be over the limit).',
   'freze.turatie.mica': '{unde}: {turatie} rpm, below {prag} rpm.',
   'freze.turatie.mica.setari': 'The threshold is a tenth of the machine\'s maximum spindle speed ($30 = {max}, from “My machine”). A bit that spins too slowly can break in the wood: check the value.',
   'freze.turatie.mica.implicit': 'With no $30 in “My machine”, the threshold is 1000 rpm. A bit that spins too slowly can break in the wood: check the value. On a controller that takes the spindle speed as a scale (for example $30=1000), a small value can be right.',
@@ -241,8 +242,12 @@ export const enFreze = {
   'freze.import.cate': { one: 'The file has {n} bit.', other: 'The file has {n} bits.' },
   'freze.import.sarite': { one: '{n} entry is not a valid bit and will be skipped.', other: '{n} entries are not valid bits and will be skipped.' },
   'freze.import.viteze-mii': {
-    one: '{n} of them has the spindle speed, feed or plunge written with a dot or comma between thousands: in the file write 18000, not 18,000 (and 98.4250 for a feed with three decimals).',
-    other: '{n} of them have the spindle speed, feed or plunge written with a dot or comma between thousands: in the file write 18000, not 18,000 (and 98.4250 for a feed with three decimals).',
+    one: '{n} of them has the spindle speed, feed or plunge written with a dot or comma between thousands: in the file write 18000, not 18,000 (and 98.4250, with a point, for a feed with three decimals).',
+    other: '{n} of them have the spindle speed, feed or plunge written with a dot or comma between thousands: in the file write 18000, not 18,000 (and 98.4250, with a point, for a feed with three decimals).',
+  },
+  'freze.import.celule-multe': {
+    one: '{n} of them has more cells than the header: usually a number with a comma in a comma-separated CSV, split in two. Write numbers with a point or put them in quotes.',
+    other: '{n} of them have more cells than the header: usually a number with a comma in a comma-separated CSV, split in two. Write numbers with a point or put them in quotes.',
   },
   'freze.import.politica': 'When a name already exists',
   'freze.import.inlocuieste': 'Replace',

@@ -75,11 +75,14 @@ test('CSV-ul cu `,` și punctul zecimal; coloanele în altă ordine, cu majuscul
 
 test('CSV-ul: o coloană necesară lipsă (nume, fel, diametru) e refuzul; un rând greșit se sare; Windows-1250', () => {
   assert.deepEqual(citesteFisierFreze(enc('nume;diametru\nA;6\n')), { ok: false, motiv: 'coloane' });
-  assert.deepEqual(citesteFisierFreze(enc('nume;fel;diametru\n')), { ok: true, fel: 'csv', freze: [], sarite: 0, vitezeMii: 0 });
-  const r = citesteFisierFreze(enc('nume;fel;diametru\nA;plata;6\nB;necunoscut;6\nC;plata;abc\nD;plata;6;extra\n'));
+  assert.deepEqual(citesteFisierFreze(enc('nume;fel;diametru\n')), { ok: true, fel: 'csv', freze: [], sarite: 0, vitezeMii: 0, celuleMulte: 0 });
+  // D are o celulă plină după antet: nu se știe pe ce coloană ar fi trebuit să stea, deci se sare (28.9↑f-3); E, doar goală.
+  const r = citesteFisierFreze(enc('nume;fel;diametru\nA;plata;6\nB;necunoscut;6\nC;plata;abc\nD;plata;6;extra\nE;plata;6;;\n'));
   assert.ok(r.ok);
-  assert.deepEqual(r.freze.map((f) => f.nume), ['A', 'D']);
-  assert.equal(r.sarite, 2);
+  if (!r.ok) return;
+  assert.deepEqual(r.freze.map((f) => f.nume), ['A', 'E']);
+  assert.equal(r.sarite, 3);
+  assert.equal(r.celuleMulte, 1);
   // „Plată” în Windows-1250: ă = 0xE3.
   const w = Uint8Array.from([...enc('nume;fel;diametru\nPlat'), 0xe3, ...enc(';plata;6\n')]);
   const rw = citesteFisierFreze(w);

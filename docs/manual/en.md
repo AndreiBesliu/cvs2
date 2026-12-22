@@ -2168,9 +2168,11 @@ computer. **Import…** also reads a CSV (saved from Excel, for example) with a 
 `pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` and `coada`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
 the T is 1, the spindle speed 18,000, the feed 1,000, the plunge 300, the step-down half the diameter (for a flat bit) or
 1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; with `;`, numbers may use a decimal comma.
-The spindle speed, feed and plunge are written without a dot or comma between thousands: a row with “18,000” or “1,000” is
-skipped (it does not become 18 rpm or 1 mm/min), and the window says how many were skipped so; a feed with exactly three
-decimals is written “98.4250”.
+With `,`, a number with a comma and no quotes splits into two cells: a row with more filled cells than the header is skipped
+(it does not come in with its values moved to the next column), and the window says how many were skipped so. The spindle
+speed, feed and plunge are written without a dot or comma between thousands (signed too): a row with “18.000”, or with a
+quoted “18,000”, is skipped (it does not become 18 rpm or 1 mm/min), and the window says how many were skipped so; a feed
+with exactly three decimals is written “98.4250”, with a point, which reads right with any separator.
 Before importing, you choose what happens to a name that already exists: **Keep both** (the default; the new one gets
 “(2)”), **Replace** or **Skip**. Rows that are wrong are skipped and counted. The values per material travel only in the JSON
 file: a CSV does not have them, and imported over a bit with sets, it leaves them.

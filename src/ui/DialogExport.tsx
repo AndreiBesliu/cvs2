@@ -1738,10 +1738,13 @@ export function DialogExport(
         // Turația, avansul și plonjarea scrise de mână (felia 28.8↑p): fiecare câmp greșit, cu marginile lui.
         // Una scrisă cu punct sau cu virgulă între mii (felia 28.9↑f) își spune forma bună, doar cifrele.
         // O viteză care arată a mii își spune ambele citiri, când amândouă sunt bune (felia 28.9↑f-2): „98,425” poate fi avansul dorit.
+        // Doar citirile bune ale câmpului (28.9↑f-3): o citire cu mii peste plafon nu se propune.
         ...(p.origineScula === null ? campuriRegimGresite(p.regimMana) : []).map((c) => ((m) => (m === null
           ? t(`motiv.camp.${c}`, { max: fmtMargine.format(MARGINI_OPERATIE.regimFreza) })
-          : m.zecimale === null ? t(`motiv.camp.${c}-mii`, { mii: m.mii })
-            : t(`motiv.camp.${c}-mii-sau`, { scris: p.regimMana[c].trim(), mii: m.mii, zecimale: m.zecimale })))(citiriMii(p.regimMana[c], limba === 'ro', c === 'turatie'))),
+          : m.zecimale === null ? t(`motiv.camp.${c}-mii`, { mii: m.mii ?? '' })
+            : m.mii === null ? t(`motiv.camp.${c}-zecimale`, { scris: p.regimMana[c].trim(), zecimale: m.zecimale })
+              : t(`motiv.camp.${c}-mii-sau`, { scris: p.regimMana[c].trim(), mii: m.mii, zecimale: m.zecimale })))(
+          citiriMii(p.regimMana[c], limba === 'ro', c === 'turatie', MARGINI_OPERATIE.regimFreza))),
       ];
       case 'adancime': return t('motiv.camp.adancime', { max: fmtMargine.format(MARGINI_OPERATIE.adancime) });
       case 'pas': return t('motiv.camp.pas', { max: fmtMargine.format(MARGINI_OPERATIE.adancime) });

@@ -12,9 +12,11 @@
  *   gruparea miilor, în ambele limbi, și fără forma care arată a mii: o viteză cu exact trei zecimale („98,425” mm/min, un avans
  *   din inch) se arată „98,4250”, deci, neatinsă, rămâne bună (28.9↑f-2); scrise cum se văd, dau exact aceleași valori, deci
  *   programul, octet cu octet;
- * - **motivul** (`citiriMii`): spune ambele citiri când amândouă sunt valori bune ale câmpului, nu doar ×1000 (28.9↑f-2);
- * - **CSV-ul frezelor** (`vitezaCuMii`, `citesteFisierFreze`): aceeași regulă; rândul cu „18.000” sau „1.000” se sare, numărat
- *   separat, nu se citește 18 rot/min sau 1 mm/min (28.9↑f-2);
+ * - **motivul** (`citiriMii`): spune ambele citiri când amândouă sunt valori bune ale câmpului, nu doar ×1000 (28.9↑f-2), și
+ *   doar pe cele bune: o citire cu mii peste plafon nu se propune (28.9↑f-3);
+ * - **CSV-ul frezelor** (`vitezaCuMii`, `citesteFisierFreze`): aceeași regulă, și cu semn; rândul cu „18.000” sau „1.000” se
+ *   sare, numărat separat, nu se citește 18 rot/min sau 1 mm/min (28.9↑f-2); un rând cu celule pline în plus (un număr cu
+ *   virgulă, rupt) se sare, nu intră cu valorile deplasate pe coloana vecină (28.9↑f-3);
  * - **turația mică** (`turatieMaximaDin`, `pragTuratieMica`, `turatiiSubPrag`): pragul e o zecime din `$30` (din `$$`-ul ținut),
  *   altfel 1000 rot/min; sub el, fereastra cere o confirmare (nu refuză: pe `$30=1000`, S e o scară, iar S500 e bun).
  */
@@ -101,23 +103,32 @@ test('o viteză din document cu exact trei zecimale (98,425 mm/min, un avans din
   assert.equal(faraAmbiguitate('100.125'), '100.1250');
 });
 
-test('motivul unei viteze care arată a mii: ambele citiri, când amândouă sunt valori bune ale câmpului', () => {
-  assert.deepEqual(citiriMii('98,425', true, false), { mii: '98425', zecimale: '98,4250' });
-  assert.deepEqual(citiriMii('98,425', false, false), { mii: '98425', zecimale: '98.4250' });
-  assert.deepEqual(citiriMii(' 1,500 ', true, false), { mii: '1500', zecimale: '1,5' });
-  assert.deepEqual(citiriMii('1.000', true, false), { mii: '1000', zecimale: '1' });
+test('motivul unei viteze care arată a mii: doar citirile care sunt valori bune ale câmpului', () => {
+  const MAX = 100_000;
+  assert.deepEqual(citiriMii('98,425', true, false, MAX), { mii: '98425', zecimale: '98,4250' });
+  assert.deepEqual(citiriMii('98,425', false, false, MAX), { mii: '98425', zecimale: '98.4250' });
+  assert.deepEqual(citiriMii(' 1,500 ', true, false, MAX), { mii: '1500', zecimale: '1,5' });
+  assert.deepEqual(citiriMii('1.000', true, false, MAX), { mii: '1000', zecimale: '1' });
   // Turația e întreagă: „18.000” poate fi 18000 sau 18; „98,425” rot/min nu e o turație, deci doar mii.
-  assert.deepEqual(citiriMii('18.000', true, true), { mii: '18000', zecimale: '18' });
-  assert.deepEqual(citiriMii('98,425', true, true), { mii: '98425', zecimale: null });
-  // Cu mai multe grupe nu e o zecimală.
-  assert.deepEqual(citiriMii('1.000.000', true, false), { mii: '1000000', zecimale: null });
-  for (const s of ['18000', '98,4250', '1,5', '']) assert.equal(citiriMii(s, true, false), null, s);
+  assert.deepEqual(citiriMii('18.000', true, true, MAX), { mii: '18000', zecimale: '18' });
+  assert.deepEqual(citiriMii('98,425', true, true, MAX), { mii: '98425', zecimale: null });
+  // Citirea cu mii, doar până la plafon (28.9↑f-3): „150,500” la avans e 150,5, nu 150500.
+  assert.deepEqual(citiriMii('150,500', true, false, MAX), { mii: null, zecimale: '150,5' });
+  assert.deepEqual(citiriMii('100.000', true, false, MAX), { mii: '100000', zecimale: '100' });
+  assert.deepEqual(citiriMii('150.000', true, true, MAX), { mii: null, zecimale: '150' });
+  // Nicio citire bună: motivul obișnuit. Cu mai multe grupe nu e o zecimală, iar mii trec de plafon.
+  assert.equal(citiriMii('1.000.000', true, false, MAX), null);
+  assert.equal(citiriMii('150,500', true, true, MAX), null);
+  for (const s of ['18000', '98,4250', '1,5', '']) assert.equal(citiriMii(s, true, false, MAX), null, s);
 });
 
 test('CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separat; aceeași regulă ca în câmpuri', () => {
   for (const s of ['18.000', '18,000', '1.000', '1,000', '100.000', '1.000.000', ' 18.000 ', '24,000', '18000', '1,5', '1.25', '0.250', '98,4250', '', '-500', '12.5']) {
     assert.equal(vitezaCuMii(s), pareMii(s), s);
   }
+  // Cu semn (28.9↑f-3): celula CSV primește semnul, deci „+18.000” ar fi tot 18; câmpurile aplicației refuză oricum semnul.
+  for (const s of ['+18.000', '-1,000', ' +1.000 ']) assert.equal(vitezaCuMii(s), true, s);
+  assert.equal(citesteViteza('+18.000'), null);
   const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
   const antet = 'nume;fel;diametru;turatie;avans;plonjare\r\n';
   const r = citesteFisierFreze(enc(`${antet}A;plata;6;18.000;1000;300\r\nB;plata;6;18000;1.000;300\r\nC;plata;6;18000;1000;1,500\r\n`
@@ -134,11 +145,33 @@ test('CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separa
   if (!v.ok) return;
   assert.equal(v.vitezeMii, 2);
   assert.deepEqual(v.freze.map((f) => f.nume), ['C']);
+  // Semnul nu ocolește regula (28.9↑f-3): „+18.000” sare rândul.
+  const semn = citesteFisierFreze(enc(`${antet}A;plata;6;+18.000;1000;300\r\nB;plata;6;18000;+1.000;300\r\nC;plata;6;+18000;1000;300\r\n`));
+  assert.ok(semn.ok);
+  if (!semn.ok) return;
+  assert.equal(semn.vitezeMii, 2);
+  assert.deepEqual(semn.freze.map((f) => [f.nume, f.turatie]), [['C', 18_000]]);
+  // Un rând cu mai multe celule pline decât antetul (28.9↑f-3): un număr cu virgulă, rupt de separatorul virgulă; luat cum e,
+  // avansul „98,4250” ar fi intrat ca 98, iar plonjarea ca 4250. Se sare, numărat separat; cu punct, merge; o celulă goală
+  // la capăt (separatorul de la sfârșit, din Excel) nu contează.
+  const cel = citesteFisierFreze(enc('nume,fel,diametru,turatie,avans,plonjare\r\nA,plata,6,18000,98,4250,300\r\n'
+    + 'B,plata,6,18,000,1000,300\r\nC,plata,6,18000,98.4250,300\r\nD,plata,6,18000,1000,300,\r\n'));
+  assert.ok(cel.ok);
+  if (!cel.ok) return;
+  assert.equal(cel.celuleMulte, 2);
+  assert.equal(cel.sarite, 2);
+  assert.deepEqual(cel.freze.map((f) => [f.nume, f.turatie, f.avans, f.plonjare]), [['C', 18_000, 98.425, 300], ['D', 18_000, 1000, 300]]);
+  // Același avans cu punct, într-un CSV cu `;`: tot 98,425.
+  const pv = citesteFisierFreze(enc(`${antet}A;plata;6;18000;98.4250;300\r\n`));
+  assert.ok(pv.ok);
+  if (!pv.ok) return;
+  assert.equal(pv.freze[0]?.avans, 98.425);
   // JSON-ul n-are separatoare: niciun rând sărit pentru viteze.
   const j = citesteFisierFreze(enc(JSON.stringify({ format: 'cncvs2-freze', v: 1, freze: [{ nume: 'X', fel: 'plata', diametru: 6, numar: 1, turatie: 18000, avans: 98.425, plonjare: 300, pas: 3, pasLateral: 40 }] })));
   assert.ok(j.ok);
   if (!j.ok) return;
   assert.equal(j.vitezeMii, 0);
+  assert.equal(j.celuleMulte, 0);
   assert.equal(j.freze[0]?.avans, 98.425);
 });
 

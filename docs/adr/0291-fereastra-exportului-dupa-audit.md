@@ -580,8 +580,8 @@ regulă ca 28.9↑f): proba pe mașină, întâi în aer, e a owner-ului.
   care arată a mii („18.000”, „1.000”, „18,000” între ghilimele) sare rândul, numărat separat (`vitezeMii`), iar fereastra
   importului spune de ce. Înainte, „18.000” se citea 18 rot/min, iar avansul „1.000” 1 mm/min, fără niciun semn (dinainte de
   felie). Regula e copiată, nu importată (ușile nu importă interfața, `io-doar-model-geom`); proba le ține la fel. **Limita:**
-  un avans adevărat cu exact trei zecimale („98,425”) se sare și el; în fișier se scrie „98,4250”, cum spun fereastra și
-  manualul. JSON-ul nu se schimbă (numerele n-au separatoare). Aplicația nu scrie CSV, deci niciun fișier al ei nu se strică.
+  un avans adevărat cu exact trei zecimale („98,425”) se sare și el; în fișier se scrie „98.4250”, cu punct (din 28.9↑f-3:
+  sfatul de atunci, „98,4250”, se rupea într-un CSV cu virgule), cum spun fereastra și manualul. JSON-ul nu se schimbă (numerele n-au separatoare). Aplicația nu scrie CSV, deci niciun fișier al ei nu se strică.
 - **Mărunțișul:** `sugestieRegim` nu era chemată de aplicație, doar de probă și de otrava U05; a ieșit, iar proba judecă
   `textViteza`, pe care fișa o cheamă (prin `faraAmbiguitate` peste textul ei).
 - **Proba** (scrisă întâi; pe codul lui 28.9↑f cad cinci din cele șase probe din browser): `test/unit/export.turatiePunct.test.ts`
@@ -591,4 +591,34 @@ regulă ca 28.9↑f): proba pe mașină, întâi în aer, e a owner-ului.
   cu motivul).
 - **Otrăvurile:** `28.9f-2.py`, 16 (9 unitare, 7 din browser); în `28.9f.py`, ancorele U05, E01, E02, E07 și E12, mutate pe
   codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑f-3 (22.12): reparațiile recenziei lui 28.9↑f-2
+
+Recenziile lui 28.9↑f-2 (51060430415, Opus 5.5: două mărunțișuri; 51060435326, Opus 5.6: un lucru important la probe și trei
+care ating valorile trimise mașinii), aduse de sesiunea principală, care unește 28.9↑f-2 și 28.9↑f-3 împreună. Toate făcute,
+cu proba întâi. **Mișcă mașina** (turația și avansurile din CSV): proba pe mașină, întâi în aer, e a owner-ului.
+
+- **Proba bifei pe altă freză cade acum fără golire.** Pasul „altă freză, cu aceeași turație” trecea și fără reparație: A avea
+  un set MDF, B nu, deci cheile bifei difereau. Acum B (și „Freză nouă”) primesc exact aceeași listă sub prag ca A (turația
+  500 și setul MDF cu 800), iar fără golirea din `deschide` proba cade (otrava E03 din `28.9f-2.py`, rulată din nou).
+- **Sfatul pentru CSV e „98.4250”, cu punct.** „98,4250”, urmat într-un CSV cu virgule, se rupea: `A,plata,6,18000,98,4250,300`
+  intra cu avansul 98 și plonjarea 4250 mm/min. Punctul se citește bine cu orice separator (cu `;`, cititorul ia și virgula,
+  și punctul). Textul importului și manualul, la zi.
+- **Un rând CSV cu celule pline în plus se sare, cu motiv** (`celuleMulte`): de obicei un număr cu virgulă, rupt de separatorul
+  virgulă (și „18,000” fără ghilimele, care intra cu 18 rot/min); luat cum e, celulele de după ar intra pe coloana vecină.
+  Celulele goale la capăt (separatorul de la sfârșit, din Excel) nu contează. Un rând cu o celulă plină fără antet, primit
+  până acum cu celula lăsată deoparte, se sare și el: nu se știe pe ce coloană ar fi trebuit să stea.
+- **Semnul nu ocolește regula** (`vitezaCuMii`): celula CSV primește semnul, deci „+18.000” dădea 18 rot/min și „+1.000” un avans
+  de 1; acum sar rândul, ca fără semn. Câmpurile aplicației refuză oricum semnul.
+- **Fișa frezei din „Frezele mele” arată vitezele cu `textViteza`** („98,4250 mm/min”), ca editorul: omul scrie ce vede.
+- **Motivul dă doar citirile bune** (`citiriMii` cu plafonul câmpului, `MARGINI_OPERATIE.regimFreza` în fereastră,
+  `MARGINI_FREZA` în „Frezele mele”): citirea cu mii peste plafon nu se mai propune („150,500” la avans: „scrie 150,5”, cu
+  mesajul nou „doar zecimale”); fără nicio citire bună, motivul obișnuit, cu marginile.
+- **Proba** (scrisă întâi; pe codul lui 28.9↑f-2 cad trei probe unitare și două din browser): `test/unit/export.turatiePunct.test.ts`
+  (citirile cu plafonul; semnul; rândurile cu celule în plus, cu virgule; „98.4250” în ambele separatoare), `test/unit/frezeFisier.test.ts`
+  (rândul cu o celulă plină în plus, sărit; cu una goală, primit), `test/e2e/export.turatie.spec.ts` (bifa pe B și pe „Freză
+  nouă” cu aceeași listă; fișa cu textul exact; „150,500”; CSV-ul cu virgule și cu semn).
+- **Otrăvurile:** `28.9f-3.py`, 11 (7 unitare, 4 din browser); E03 din `28.9f-2.py`, rulată din nou pe proba bifei; ancorele
+  mutate (U03, U04, U05, U08, E04 în `28.9f-2.py`; E12 în `28.9f.py`), rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.

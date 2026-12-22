@@ -1,6 +1,6 @@
 # Lista de otrăvuri a feliei 28.9↑f (turația scrisă cu punct, constatarea 1 din auditul din 21.12.2026), aleasă de autor:
 # cititorul vitezelor (`pareMii`, `citesteViteza`), câmpurile frezei scrise de mână (`campuriRegimGresite`), valorile sugerate
-# (`textViteza` și fișa operației; `sugestieRegim` a ieșit în 28.9↑f-2, iar ancorele U05, E01, E02, E07, E12 s-au mutat atunci), `$30` și pragul (`turatieMaximaDin`, `pragTuratieMica`), turațiile sub prag
+# (`textViteza` și fișa operației; `sugestieRegim` a ieșit în 28.9↑f-2, iar ancorele U05, E01, E02, E07, E12 s-au mutat atunci; E12 din nou în 28.9↑f-3), `$30` și pragul (`turatieMaximaDin`, `pragTuratieMica`), turațiile sub prag
 # (`turatiiSubPrag`), bifa din fereastra exportului și cea din „Frezele mele” (cu seturile pe material).
 # Se rulează cu `scripts/otravuri.py`, dintr-o clonă a ramurii, după commit.
 # o(id, fis, vechi, nou, set, ce): `vechi` apare EXACT o dată în fișier; altfel VOID.
@@ -69,7 +69,7 @@ o('E10', MF, "    ...Object.fromEntries(CAMPURI_SET.map((c) => [c, (eViteza(c) ?
   'un set pe material primește „20.000” la turație, ca 20')
 o('E11', FM, "    ...(freza.materiale ?? []).filter((m) => mica(m.turatie)).map((m) => ({ unde: m.material, turatie: m.turatie })),\n", "", 'e2e',
   'turația mică a unui set pe material nu cere bifă')
-o('E12', FM, "          if (m) return m.zecimale === null ?", "          if (false) return m.zecimale === null ?", 'e2e',
+o('E12', FM, "          if (m) {\n            return m.zecimale === null ?", "          if (false) {\n            return m.zecimale === null ?", 'e2e',
   'în „Frezele mele”, „18.000” primește motivul obișnuit („Scrie un număr.”), fără forma bună')
 
 SETURI = {'unit': ['test/unit/export.turatiePunct.test.ts', 'test/unit/export.regimMana.test.ts']}

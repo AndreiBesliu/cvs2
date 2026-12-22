@@ -52,14 +52,19 @@ export function textViteza(x: number, virgula = false): string {
 
 /**
  * Cele două citiri ale unei viteze care arată a mii, pentru motiv (felia 28.9↑f-2): cu mii (doar cifrele) și cu zecimale (în
- * forma care nu mai arată a mii, în limba de acum). A doua lipsește când nu e o valoare bună a câmpului: cu mai multe grupe
- * („1.000.000”), sau la turație, care e întreagă, cu zecimale („98,425” rot/min). Altfel motivul n-ar propune decât mii, deși
- * „98,425” poate fi chiar avansul dorit.
+ * forma care nu mai arată a mii, în limba de acum). Se dau doar citirile care sunt valori bune ale câmpului (28.9↑f-3): cea cu
+ * mii, până la `max` („150,500” la avans ar fi 150500, peste plafon); cea cu zecimale, cu un singur separator („1.000.000” nu
+ * e o zecimală) și, la turație, care e întreagă, doar întreagă („98,425” rot/min nu e o turație). Altfel motivul ar propune o
+ * valoare pe care câmpul o refuză. null: nu arată a mii, sau nicio citire nu e bună (atunci motivul e cel obișnuit).
  */
-export function citiriMii(s: string, virgula: boolean, intreg: boolean): { readonly mii: string; readonly zecimale: string | null } | null {
+export function citiriMii(
+  s: string, virgula: boolean, intreg: boolean, max: number,
+): { readonly mii: string | null; readonly zecimale: string | null } | null {
   if (!pareMii(s)) return null;
-  const z = citesteNumar(s);
-  return { mii: faraMii(s), zecimale: z === null || (intreg && !Number.isInteger(z)) ? null : textViteza(z, virgula) };
+  const m = faraMii(s), z = citesteNumar(s);
+  const mii = Number(m) <= max ? m : null;
+  const zecimale = z === null || (intreg && !Number.isInteger(z)) ? null : textViteza(z, virgula);
+  return mii === null && zecimale === null ? null : { mii, zecimale };
 }
 
 /**

@@ -325,7 +325,7 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
   const [aleasaCatalog, setAleasaCatalog] = useState<string | null>(null);
   const [mesaj, setMesaj] = useState('');
   const [stergere, setStergere] = useState(false);
-  const [importat, setImportat] = useState<{ readonly freze: readonly Freza[]; readonly sarite: number; readonly vitezeMii: number; readonly politica: PoliticaImport } | null>(null);
+  const [importat, setImportat] = useState<{ readonly freze: readonly Freza[]; readonly sarite: number; readonly vitezeMii: number; readonly celuleMulte: number; readonly politica: PoliticaImport } | null>(null);
   const refCauta = useRef<HTMLInputElement>(null);
   const refFisier = useRef<HTMLInputElement>(null);
   const refEditor = useRef<HTMLFormElement>(null);
@@ -596,7 +596,7 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     void fisier.arrayBuffer().then((b) => {
       const r = citesteFisierFreze(new Uint8Array(b));
       if (!r.ok) { setImportat(null); setMesaj(MOTIV_IMPORT[r.motiv]()); return; }
-      setImportat({ freze: r.freze, sarite: r.sarite, vitezeMii: r.vitezeMii, politica: 'amandoua' });
+      setImportat({ freze: r.freze, sarite: r.sarite, vitezeMii: r.vitezeMii, celuleMulte: r.celuleMulte, politica: 'amandoua' });
       setMesaj('');
     }, () => { setMesaj(t('freze.import.motiv.citire')); });
   };
@@ -669,8 +669,12 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
       case 'lipsa':
         if (VITEZE.has(k)) {
           // Ambele citiri, când amândouă sunt bune (felia 28.9↑f-2): „98,425” poate fi chiar avansul dorit.
-          const m = citiriMii(text, ro, k === 'turatie');
-          if (m) return m.zecimale === null ? t('freze.motiv.mii', { mii: m.mii }) : t('freze.motiv.mii-sau', { scris: text.trim(), mii: m.mii, zecimale: m.zecimale });
+          const m = citiriMii(text, ro, k === 'turatie', MARGINI_FREZA[k as 'turatie' | 'avans' | 'plonjare']);
+          if (m) {
+            return m.zecimale === null ? t('freze.motiv.mii', { mii: m.mii ?? '' })
+              : m.mii === null ? t('freze.motiv.zecimale', { scris: text.trim(), zecimale: m.zecimale })
+                : t('freze.motiv.mii-sau', { scris: text.trim(), mii: m.mii, zecimale: m.zecimale });
+          }
         }
         return k === 'puncte' ? t('freze.motiv.puncte.lipsa') : t('freze.motiv.lipsa');
       case 'intreg': return t('freze.motiv.intreg');
@@ -836,10 +840,12 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
     if (f.lungimeLibera !== undefined) geometria.push(['lungimeLibera', t('freze.lungime-libera'), `${nr(f.lungimeLibera)} ${mm}`]);
     if (f.coada !== undefined) geometria.push(['coada', t('freze.coada'), `${nr(f.coada)} ${mm}`]);
     if (!dinCat) geometria.push(['numar', t('freze.numar'), `T${f.numar}`]);
+    // Vitezele, ca în editor (28.9↑f-3): „98,4250”, nu „98,425”, deci omul scrie ce vede.
+    const vit = (x: number): string => textViteza(x, ro);
     const lucru: readonly (readonly [string, string, string])[] = [
-      ['turatie', t('freze.turatie'), `${nr(f.turatie)} ${t('freze.unitate.rpm')}`],
-      ['avans', t('freze.avans'), `${nr(f.avans)} ${t('freze.unitate.mm-min')}`],
-      ['plonjare', t('freze.plonjare'), `${nr(f.plonjare)} ${t('freze.unitate.mm-min')}`],
+      ['turatie', t('freze.turatie'), `${vit(f.turatie)} ${t('freze.unitate.rpm')}`],
+      ['avans', t('freze.avans'), `${vit(f.avans)} ${t('freze.unitate.mm-min')}`],
+      ['plonjare', t('freze.plonjare'), `${vit(f.plonjare)} ${t('freze.unitate.mm-min')}`],
       ['pas', t('freze.pas'), `${nr(f.pas)} ${mm}`],
       ['pasLateral', t('freze.pas-lateral'), `${nr(f.pasLateral)} ${t('freze.unitate.procent')}`],
     ];
@@ -990,6 +996,8 @@ export function FrezeleMele({ onInchide, focusInapoi, config }: {
             <p>{t('freze.import.cate', { n: importat.freze.length })}{importat.sarite > 0 ? ` ${t('freze.import.sarite', { n: importat.sarite })}` : ''}</p>
             {/* Vitezele scrise cu punct sau virgulă între mii (felia 28.9↑f-2): rândul se sare, nu se citește 18 rot/min. */}
             {importat.vitezeMii > 0 ? <p data-freze="import-mii">{t('freze.import.viteze-mii', { n: importat.vitezeMii })}</p> : null}
+            {/* Rândurile cu celule în plus (28.9↑f-3): un număr cu virgulă într-un CSV cu virgule, rupt; nu intră deplasate. */}
+            {importat.celuleMulte > 0 ? <p data-freze="import-celule">{t('freze.import.celule-multe', { n: importat.celuleMulte })}</p> : null}
             <fieldset>
               <legend>{t('freze.import.politica')}</legend>
               {(['amandoua', 'inlocuieste', 'sari'] as const).map((x) => (

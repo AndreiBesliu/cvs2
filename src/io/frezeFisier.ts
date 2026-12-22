@@ -21,10 +21,15 @@ type ColoanaCsv = (typeof COLOANE_CSV)[number];
 export type MotivFisierFreze = 'gol' | 'json' | 'format' | 'versiune' | 'coloane' | 'prea-mare' | 'prea-multe';
 export type CitireFreze =
   /**
-   * `vitezeMii`: dintre cele sărite, rândurile CSV cu turația, avansul sau plonjarea scrise cu punct sau cu virgulă între mii
-   * (felia 28.9↑f-2); 0 la JSON, unde numerele n-au separatoare.
+   * Dintre cele sărite (0 la JSON): `vitezeMii`, rândurile CSV cu turația, avansul sau plonjarea scrise cu punct sau cu virgulă
+   * între mii (felia 28.9↑f-2); `celuleMulte`, rândurile cu mai multe celule pline decât antetul, de obicei un număr cu virgulă
+   * într-un CSV cu virgule, rupt în două (28.9↑f-3): luate cum sunt, celulele de după ar intra pe coloana vecină (avansul
+   * „98,4250” dădea avansul 98 și plonjarea 4250).
    */
-  | { readonly ok: true; readonly fel: 'json' | 'csv'; readonly freze: readonly Freza[]; readonly sarite: number; readonly vitezeMii: number }
+  | {
+    readonly ok: true; readonly fel: 'json' | 'csv'; readonly freze: readonly Freza[]; readonly sarite: number;
+    readonly vitezeMii: number; readonly celuleMulte: number;
+  }
   | { readonly ok: false; readonly motiv: MotivFisierFreze };
 
 /** Textul fișierului: frezele fără id, versiune și dată, cu restul câmpurilor (și cele necunoscute), indentat. */
@@ -58,7 +63,7 @@ function dinJson(text: string): CitireFreze {
     if (b) freze.push(b);
     else sarite++;
   }
-  return { ok: true, fel: 'json', freze, sarite, vitezeMii: 0 };
+  return { ok: true, fel: 'json', freze, sarite, vitezeMii: 0, celuleMulte: 0 };
 }
 
 /** Antetul unei coloane, fără majuscule, spații și liniuțe: „Pas lateral”, „pas_lateral” și „pasLateral” sunt aceeași. */
@@ -84,12 +89,13 @@ function numar(celula: string | undefined, virgula: boolean): number | undefined
 
 /**
  * O celulă de viteză care arată a separator de mii (felia 28.9↑f-2): „18.000” sau „18,000” (și „1.000.000”), aceeași regulă ca
- * `pareMii` din câmpurile aplicației (`src/ui/numar.ts`; ușile nu importă interfața, iar proba le ține la fel). Citită ca
- * zecimală, ar fi dat 18 rot/min (`M3 S18`) sau un avans de 1 mm/min; rândul se sare, cu motivul spus. Limita: un avans
- * adevărat cu exact trei zecimale („98,425”) se sare și el; în fișier se scrie „98,4250”.
+ * `pareMii` din câmpurile aplicației (`src/ui/numar.ts`; ușile nu importă interfața, iar proba le ține la fel), cu semn sau fără
+ * (`numar` primește semnul: „+18.000” dădea tot 18, 28.9↑f-3). Citită ca zecimală, ar fi dat 18 rot/min (`M3 S18`) sau un avans
+ * de 1 mm/min; rândul se sare, cu motivul spus. Limita: un avans adevărat cu exact trei zecimale („98,425”) se sare și el; în
+ * fișier se scrie „98.4250”, cu punct, care se citește bine cu orice separator (cu virgulă, într-un CSV cu virgule, s-ar rupe).
  */
 export function vitezaCuMii(celula: string | undefined): boolean {
-  return /^\s*[1-9]\d{0,2}(?:[.,]\d{3})+\s*$/u.test(celula ?? '');
+  return /^\s*[+-]?[1-9]\d{0,2}(?:[.,]\d{3})+\s*$/u.test(celula ?? '');
 }
 
 /**
@@ -119,8 +125,10 @@ function dinCsv(text: string): CitireFreze {
   if (randuri.length - 1 > MARGINI_FREZA.freze) return { ok: false, motiv: 'prea-multe' };
   const virgula = sep !== ',';
   const freze: Freza[] = [];
-  let sarite = 0, vitezeMii = 0;
+  let sarite = 0, vitezeMii = 0, celuleMulte = 0;
   for (const r of randuri.slice(1)) {
+    // Celule pline după ultima coloană a antetului (28.9↑f-3): un număr rupt de separator; restul celulelor ar fi deplasate.
+    if (r.slice(antet.length).some((c) => c.trim() !== '')) { sarite++; celuleMulte++; continue; }
     const cel = (c: ColoanaCsv): string | undefined => { const i = loc.get(c); return i === undefined ? undefined : r[i]; };
     if (vitezaCuMii(cel('turatie')) || vitezaCuMii(cel('avans')) || vitezaCuMii(cel('plonjare'))) { sarite++; vitezeMii++; continue; }
     const nr = (c: ColoanaCsv): number | undefined => numar(cel(c), virgula);
@@ -148,7 +156,7 @@ function dinCsv(text: string): CitireFreze {
     if (b) freze.push(b);
     else sarite++;
   }
-  return { ok: true, fel: 'csv', freze, sarite, vitezeMii };
+  return { ok: true, fel: 'csv', freze, sarite, vitezeMii, celuleMulte };
 }
 
 /** Frezele unui fișier ales de om: JSON-ul propriu (începe cu „{”) sau un CSV. */

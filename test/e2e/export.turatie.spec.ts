@@ -79,6 +79,11 @@ test.describe('în română', () => {
     await turatie.fill('16,500');
     await expect(greseli).toContainText('Turația: scrie 16500, fără punct sau virgulă între mii.');
     await turatie.fill('');
+    // Un avans care, cu mii, ar trece de plafon (100 000): doar citirea cu zecimale (28.9↑f-3).
+    await avans.fill('150,500');
+    await expect(greseli).toContainText('Avansul: scrie 150,5 („150,500” arată a mii, dar mii ar trece de plafon).');
+    await expect(greseli).not.toContainText('150500');
+    await avans.fill('1.000');
     await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
     // O zecimală adevărată merge ca până acum.
     await avans.fill('800,5');
@@ -176,12 +181,20 @@ test.describe('în română', () => {
     await f.locator('[data-freze-camp="confirma-turatie"]').check();
     await salveaza.click();
     await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="turatie"]')).toHaveText('500 rot/min');
-    // Bifa e a frezei din editor (28.9↑f-2): altă freză, cu aceeași turație, cere bifa ei.
+    // Bifa e a frezei din editor (28.9↑f-2): altă freză, cu exact aceeași listă de turații sub prag (500 și MDF 800, deci
+    // aceeași cheie a bifei, 28.9↑f-3), cere bifa ei.
+    const bifa = f.locator('[data-freze-camp="confirma-turatie"]');
+    const aceleasiTuratii = async (): Promise<void> => {
+      await turatie.fill('500');
+      await f.locator('[data-freze="set-adauga"]').click();
+      await f.locator('[data-freze-set="0"] [data-freze-set-camp="material"]').fill('MDF');
+      await f.locator('[data-freze-set="0"] [data-freze-set-camp="turatie"]').fill('800');
+      await expect(mica).toContainText('Turația: 500 rot/min, sub 1000 rot/min.');
+      await expect(mica).toContainText('MDF: 800 rot/min, sub 1000 rot/min.');
+    };
     await f.locator('.freze-rand-nume').getByText('Plată Ø12', { exact: true }).click();
     await f.locator('[data-freze="fisa"] [data-freze="editeaza"]').click();
-    await turatie.fill('500');
-    await expect(mica).toContainText('Turația: 500 rot/min, sub 1000 rot/min.');
-    const bifa = f.locator('[data-freze-camp="confirma-turatie"]');
+    await aceleasiTuratii();
     await expect(bifa).not.toBeChecked();
     await salveaza.click();
     await expect(f.locator('[data-freze="mesaj"]')).toHaveText('Bifează întâi că turația de sub prag e cea pe care o vrei.');
@@ -189,9 +202,10 @@ test.describe('în română', () => {
     // „Freză nouă”, la fel.
     await bifa.check();
     await salveaza.click();
+    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="turatie"]')).toHaveText('500 rot/min');
     await f.locator('[data-freze="noua"]').click();
     await f.locator('[data-freze-camp="nume"]').fill('Nouă');
-    await turatie.fill('500');
+    await aceleasiTuratii();
     await expect(bifa).not.toBeChecked();
   });
 
@@ -213,7 +227,8 @@ test.describe('în română', () => {
     const setAvans = f.locator('[data-freze-set="0"] [data-freze-set-camp="avans"]');
     await setAvans.fill('98,4250');
     await f.locator('[data-freze="salveaza"]').click();
-    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="avans"]')).toContainText('98,425');
+    // Fișa arată ce se scrie (28.9↑f-3): „98,4250”, nu „98,425”, pe care editorul l-ar refuza.
+    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="avans"]')).toHaveText('98,4250 mm/min');
     // Redeschisă, neatinsă: bună; cu alt câmp schimbat, „Salvează” trece, cu avansurile neatinse.
     await f.locator('[data-freze="fisa"] [data-freze="editeaza"]').click();
     await expect(avans).toHaveValue('98,4250');
@@ -222,15 +237,23 @@ test.describe('în română', () => {
     await f.locator('[data-freze-camp="plonjare"]').fill('250');
     await f.locator('[data-freze="salveaza"]').click();
     await expect(f.locator('[data-freze="mesaj"]')).toHaveText('Salvat');
-    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="avans"]')).toContainText('98,425');
-    // CSV-ul: „18.000” și „1.000” sar rândul (nu 18 rot/min, nu 1 mm/min), cu motivul; „98,4250” e un avans cu zecimale.
+    await expect(f.locator('[data-freze="fisa"] [data-freze-valoare="avans"]')).toHaveText('98,4250 mm/min');
+    // CSV-ul: „18.000”, „+18.000” și „1.000” sar rândul (nu 18 rot/min, nu 1 mm/min), cu motivul; „98.4250” e un avans cu zecimale.
     const dosar = await mkdtemp(join(tmpdir(), 'freze-mii-'));
     const csv = join(dosar, 'freze.csv');
-    await writeFile(csv, 'nume;fel;diametru;turatie;avans\nA;plata;6;18.000;1000\nB;plata;6;18000;1.000\nC;plata;6;18000;98,4250\n');
+    await writeFile(csv, 'nume;fel;diametru;turatie;avans\nA;plata;6;18.000;1000\nB;plata;6;18000;1.000\nC;plata;6;18000;98.4250\nD;plata;6;+18.000;1000\n');
     await f.locator('[data-freze="fisier"]').setInputFiles(csv);
     const imp = f.locator('[data-freze="import"]');
-    await expect(imp).toContainText('Fișierul are o freză. 2 intrări nu sunt freze bune și se sar.');
-    await expect(imp.locator('[data-freze="import-mii"]')).toHaveText('2 dintre ele au turația, avansul sau plonjarea scrise cu punct sau virgulă între mii: în fișier scrie 18000, nu 18.000 (și 98,4250 pentru un avans cu trei zecimale).');
+    await expect(imp).toContainText('Fișierul are o freză. 3 intrări nu sunt freze bune și se sar.');
+    await expect(imp.locator('[data-freze="import-mii"]')).toHaveText('3 dintre ele au turația, avansul sau plonjarea scrise cu punct sau virgulă între mii: în fișier scrie 18000, nu 18.000 (și 98.4250, cu punct, pentru un avans cu trei zecimale).');
+    await imp.locator('[data-buton="renunta"]').click();
+    // Cu virgula ca separator, „98,4250” fără ghilimele se rupe în două: rândul se sare, nu intră cu plonjarea 4250 (28.9↑f-3).
+    const virgule = join(dosar, 'virgule.csv');
+    await writeFile(virgule, 'nume,fel,diametru,turatie,avans,plonjare\nE,plata,6,18000,98,4250,300\nF,plata,6,18000,98.4250,300\n');
+    await f.locator('[data-freze="fisier"]').setInputFiles(virgule);
+    await expect(imp).toContainText('Fișierul are o freză. O intrare nu e o freză bună și se sare.');
+    await expect(imp.locator('[data-freze="import-celule"]')).toHaveText('Una dintre ele are mai multe celule decât antetul: de obicei un număr cu virgulă într-un CSV cu virgule, rupt în două. Scrie numerele cu punct sau pune-le între ghilimele.');
+    await expect(imp.locator('[data-freze="import-mii"]')).toHaveCount(0);
   });
 });
 
