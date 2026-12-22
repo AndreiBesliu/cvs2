@@ -18,10 +18,10 @@ o('D01', SE, "    if (this.transport && refuzManual(f0, '$$') === null && !pleac
   'sesiunea pune citirea în coadă: o alarmă venită apoi ține în spatele ei $X-ul deblocării')
 # Fără otravă pe `s.coada.length === 0` din `pleacaAcum`: după fiecare pas, `trimiteManuale` golește coada cât capul ei poate
 # pleca, deci o coadă rămasă are capul oprit de fază sau de un Idle neproaspăt, care opresc și `$$` (practic echivalentă azi).
-o('D03', FL, "  return !CITIRE.test(text.toUpperCase()) || (s.proaspat && s.raport?.stare === 'Idle');",
-  "  return !CITIRE.test(text.toUpperCase()) || s.raport?.stare === 'Idle';", 'citire',
+o('D03', FL, "  return !citire || (s.proaspat && (s.raport?.stare === 'Idle' || s.raport?.stare === 'Alarm'));",
+  "  return !citire || s.raport?.stare === 'Idle' || s.raport?.stare === 'Alarm';", 'citire',
   'regula 7 primește un Idle de dinaintea ultimului răspuns (și în sesiune, și la comenzile omului)')
-o('D04', FL, "  if (s.inZbor.length > 0 || !manualPermis(s)) return false;", "  if (!manualPermis(s)) return false;", 'flux',
+o('D04', FL, "  if (s.inZbor.length > 0 || s.asteaptaBanner) return false;", "  if (s.asteaptaBanner) return false;", 'flux',
   'o comandă manuală pleacă cât alta încă așteaptă răspunsul (scăpată întâi; prinsă de proba nouă din sender.flux)')
 o('D05', IN, "  if (f.raport === null || f.raport.stare !== 'Idle' || !f.proaspat) return 'ocupat';",
   "  if (f.raport !== null && f.raport.stare !== 'Idle') return 'ocupat';", 'citire',

@@ -66,7 +66,7 @@ o('P05', MEX, "  if (i?.fel === 'alarma') return { ok: false, cod: 'alarma' };\n
 o('P06', MEX, "  if (st.flux.faza === 'bariera') return { ok: false, cod: 'bariera' };\n", '', 'pure', 'bariera fără codul ei')
 o('P07', MEX, "if (i?.buton === 'reia') return { ok: true, eveniment: 'eliberare' };", "if (i?.buton === 'reia') return { ok: true, eveniment: 'reia' };", 'pure', 'din Hold, reluarea după eroare în loc de eliberare')
 o('P08', MEX, "return indicatorLucrare(st)?.buton === 'pauza' ? null : 'nimic';", "return indicatorLucrare(st) !== null ? null : 'nimic';", 'pure', 'pauză și când nu rulează')
-o('P09', FLX, '|| s.inZbor.length > 0 || s.coada.length > 0) return \'faza\';', '|| s.inZbor.length > 0) return \'faza\';', 'pure', 'pornirea cu o comandă manuală la coadă')
+o('P09', FLX, '  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBanner', '  if (s.inZbor.length > 0 || s.asteaptaBanner', 'pure', 'pornirea cu o comandă manuală la coadă (reancorată în 3.Bo-6, pe rândul lui „fără Idle”)')
 o('P10', MEX, "    if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }\n", '', 'pure', 'două întrebări odată')
 o('P11', MEX, "        if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea pornește alt program decât cel arătat')
 o('P12', MEX, "        if (r.eveniment !== eveniment) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea reia altfel decât s-a arătat')

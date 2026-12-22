@@ -120,7 +120,8 @@ export interface HostApi {
    *   răspunsul e mesajul `primit`.
    * Refuzurile: `masina:permisiune`, `:live`, `:fara-capabilitate`, `:neconectat`, `:fara-program`, `:faza`, `:in-lucru`,
    * `:nume`, `:date`, `:prea-mare`, `:program:<cod>[:<linia>]`, `:renuntat`, `:schimbat`, `:ocupat`, `:alarma`, `:bariera`,
-   * `:nimic`, `:lucrare`, `:indisponibila`.
+   * `:nimic`, `:lucrare`, `:indisponibila`, `:fara-idle` (mașina încă se mișcă sau frânează: lipsește un raport Idle, la
+   * reluare și Hold:0, venit după ultimul răspuns, sau o comandă e încă în drum; se încearcă din nou peste o clipă).
    */
   readonly masina: {
     stare(): Promise<StareMasina>;

@@ -68,7 +68,7 @@ import { useContTinut } from './dreptCont.ts';
 const REZERVA_SFAT = 48;
 
 /** Felurile din bara uneltei, în ordine. */
-export const FELURI_UNEALTA = ['automata', 'orizontala', 'verticala', 'aliniata', 'lant', 'baza', 'raza', 'diametru', 'unghi', 'pozitie', 'masoara'] as const;
+const FELURI_UNEALTA = ['automata', 'orizontala', 'verticala', 'aliniata', 'lant', 'baza', 'raza', 'diametru', 'unghi', 'pozitie', 'masoara'] as const;
 export type FelUnealta = (typeof FELURI_UNEALTA)[number];
 
 /** Ultimul fel folosit (setarea „Unealta pornește cu: ultimul fel folosit”), ținut în browser. */

@@ -25,12 +25,13 @@ import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, 
 import type { ActiuneCod } from '../../shared/coduri.ts';
 import '../i18n/masina.ts';
 import { t, type CheieSimpla } from '../i18n/t.ts';
-import { PALPARE_IMPLICITA, WCS, esteWcs, type AxaJog, type FelMiscare, type Wcs } from '../machine/proceduri.ts';
+import { refuzContinua, refuzReia, refuzStart } from '../machine/flux.ts';
+import { PALPARE_IMPLICITA, WCS, esteWcs, refuzLucrare, type AxaJog, type FelMiscare, type Wcs } from '../machine/proceduri.ts';
 import { lucrareInceputa } from '../machine/indicator.ts';
 import { incarcaProgram, montajDeclarat, sculaLaOprire, type RezultatIncarcare } from '../machine/program.ts';
-import { pozitieDeLucru } from '../machine/raspunsuri.ts';
+import { pozitieDeLucru, pozitieInMm } from '../machine/raspunsuri.ts';
 import { deschideSerial, serialDisponibil } from '../machine/serial.ts';
-import { SesiuneMasina, type Ceas, type LinieJurnal, type Procedura, type StareSesiune, type Transport } from '../machine/sesiune.ts';
+import { inCurs, SesiuneMasina, type Ceas, type LinieJurnal, type Procedura, type StareSesiune, type Transport } from '../machine/sesiune.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { ConfirmareMasina, type CerereConfirmare } from './ConfirmareMasina.tsx';
 import { contulPermite, useContTinut } from './dreptCont.ts';
@@ -94,7 +95,7 @@ const MOTIVE_RETEA: ReadonlySet<string> = new Set(['retea-nedeschis', 'retea-tim
 /** Motivul portului închis: gol (închis de dispozitiv) sau un cod al nostru se traduc; altfel, textul browserului. */
 const textMotiv = (m: string): string => {
   if (m === '') return t('masina.motiv.inchis');
-  if (m === 'fara-web-serial' || m === 'port-fara-scriere') return t(`masina.motiv.${m}`);
+  if (m === 'fara-web-serial' || m === 'port-fara-scriere' || m === 'date-pierdute') return t(`masina.motiv.${m}`);
   if (MOTIVE_RETEA.has(m)) return t(`masina.motiv.${m}` as CheieSimpla);
   const inchisa = /^retea-inchisa(?::(\d+))?$/.exec(m);
   return inchisa ? t('masina.motiv.retea-inchisa', { cod: inchisa[1] ?? '—' }) : m;
@@ -185,7 +186,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const conectat = st.conexiune === 'conectat';
   const r = f.raport;
   const lucru = r ? pozitieDeLucru(r, f.wco) : null;
-  const poz = lucru ?? r?.pozitie ?? null;
+  // În mm și când controlerul raportează în inch ($13=1), cât unitatea e știută (felia 3.Bo); altfel, cum vine.
+  const poz = pozitieInMm(lucru ?? r?.pozitie ?? null, st.unitatiRaport);
   const n = f.program?.numar ?? 0;
 
   const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string): Promise<void> => {
@@ -312,11 +314,22 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // La o oprire pentru schimbarea frezei (ADR 0084), ce freză se montează, din comentariul postului.
   const deMontat = f.faza === 'bariera' && f.bariera && f.program ? sculaLaOprire(f.program, f.bariera.linie, f.bariera.ultima) : null;
   const faza = f.faza === 'bariera' && f.bariera
-    ? deMontat !== null
+    ? f.bariera.ax === 'pornit'
+      // O oprire (M0 / M1) cu axul pornit: mișcările manuale și palparea așteaptă (3.Bn), deci nici montarea unei freze.
+      ? t('masina.faza.bariera.ax-pornit', { linie: f.bariera.linie + 1 })
+      : deMontat !== null
       ? t('masina.faza.bariera.montare', { linie: f.bariera.linie + 1, scula: deMontat })
       : t(f.bariera.m6 ? 'masina.faza.bariera.scula' : 'masina.faza.bariera', { linie: f.bariera.linie + 1 })
     : f.faza === 'pierdut' ? t('masina.faza.pierdut', { motiv: textPierdut(f.motiv ?? '', dict, st) }) : t(`masina.faza.${f.faza}` as CheieSimpla);
   const inHold = r?.stare === 'Hold';
+  // Pornirea, reluarea după o eroare și continuarea de la o oprire: doar cu mașina oprită, după un raport venit după ultimul
+  // răspuns (regula 12 a fluxului, 3.Bn); cât lipsește, butonul e oprit și spune de ce.
+  // Pornește și Continuă, ca în sesiune, așteaptă capătul unei proceduri (între pașii ei, Idle-ul pare proaspăt); motivul ei
+  // ia locul lui „fără Idle”, pe care fluxul îl spune pe tot drumul procedurii; alt motiv (fără program, faza) rămâne.
+  const procedura = inCurs(st.procedura);
+  const rStart = refuzLucrare(procedura, refuzStart(f)), rReia = refuzReia(f), rContinua = refuzLucrare(procedura, refuzContinua(f));
+  const asteapta = (cod: string | null): { readonly title?: string } =>
+    (cod === 'fara-idle' ? { title: t('masina.asteapta-idle') } : cod === 'procedura' ? { title: t('masina.asteapta-procedura') } : {});
   // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): ce fac butonul lor și când se pot rula; fiecare rulare
   // arată întâi fereastra Mașina (din paletă sau din meniu, omul vede ce pornește).
   useActiuniModul(ACTIUNI_MASINA, (id) => {
@@ -332,8 +345,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
         ruleaza: arata(() => { setWifi(true); }),
       };
       case 'masina.porneste': return {
-        activa: () => (!conectat ? 'motiv.masina-neconectata' : !f.program ? 'motiv.masina-fara-program'
-          : !['pregatit', 'terminat', 'pierdut'].includes(f.faza) || f.inZbor.length > 0 ? 'motiv.masina-ocupata' : true),
+        activa: () => (!conectat ? 'motiv.masina-neconectata' : rStart === 'fara-program' ? 'motiv.masina-fara-program'
+          : rStart !== null ? 'motiv.masina-ocupata' : true),
         ruleaza: arata(porneste),
       };
       case 'masina.pauza': return {
@@ -439,11 +452,13 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
             </p>
           ) : null}
           <div className="masina-butoane masina-butoane-lucrare">
-            <button type="button" className="principal" data-masina="start" {...(faraSender ? { title: t('motiv.fara-capabilitate') } : {})}
-              disabled={faraSender || !conectat || !f.program || !['pregatit', 'terminat', 'pierdut'].includes(f.faza) || f.inZbor.length > 0}
+            <button type="button" className="principal" data-masina="start" {...(faraSender ? { title: t('motiv.fara-capabilitate') } : conectat ? asteapta(rStart) : {})}
+              disabled={faraSender || !conectat || rStart !== null}
               onClick={porneste}>{t('masina.start')}</button>
-            {f.faza === 'suspendat' && <button type="button" className="principal" data-masina="reia" onClick={() => { s.eveniment({ tip: 'reia' }); }}>{t('masina.reia')}</button>}
-            {f.faza === 'bariera' && <button type="button" className="principal" data-masina="continua" onClick={() => { s.eveniment({ tip: 'continua' }); }}>{t('masina.continua')}</button>}
+            {f.faza === 'suspendat' && <button type="button" className="principal" data-masina="reia" disabled={rReia !== null} {...asteapta(rReia)}
+              onClick={() => { s.eveniment({ tip: 'reia' }); }}>{t('masina.reia')}</button>}
+            {f.faza === 'bariera' && <button type="button" className="principal" data-masina="continua" disabled={rContinua !== null} {...asteapta(rContinua)}
+              onClick={() => { s.eveniment({ tip: 'continua' }); }}>{t('masina.continua')}</button>}
             {conectat && f.faza !== 'suspendat' && (inHold
               ? <button type="button" data-masina="eliberare" onClick={() => { s.eveniment({ tip: 'eliberare' }); }}>{t('masina.eliberare')}</button>
               : <button type="button" data-masina="pauza" onClick={() => { s.eveniment({ tip: 'hold' }); }}>{t('masina.pauza')}</button>)}

@@ -153,13 +153,22 @@ test('senderul: încărcarea verificată; pornirea și reluarea confirmate de om
   await expect(rezultat(page, 'reia')).toHaveText('reia: null');
   await expect(stare(page)).toHaveAttribute('data-fel', 'ruleaza');
 
+  // Oprirea din pauză, cu frânarea încheiată (Hold:0): ca la GRBL, resetul nu pierde poziția, deci după banner mașina e
+  // Idle. Oprită în mers, ar intra în ALARM:3 și pornirea ar aștepta deblocarea din fereastra Mașina (programul de probă
+  // ține ~30 s la viteza 10, deci în mers ar fi mereu; 3.Bo-6).
+  await apasa(page, 'pauza');
+  await expect(page.getByTestId('masina-stare')).toHaveText('Hold:0');
   await apasa(page, 'opreste');
   await expect(rezultat(page, 'opreste')).toHaveText('opreste: null');
   await expect(stare(page)).toHaveAttribute('data-faza', 'pierdut');
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
 
   // O extensie care cere pornirea și se închide: confirmarea ei pleacă odată cu ea, iar nimic nu pornește.
   await apasa(page, 'incarca');
   await expect(stare(page)).toHaveAttribute('data-faza', 'pregatit');
+  // După Oprește, pornirea așteaptă bannerul resetului și un Idle proaspăt (ADR 0151, regula 12): butonul Pornește al
+  // ferestrei Mașina (montată, ascunsă) spune când se poate; altfel extensia primește „fara-idle”, fără nicio întrebare.
+  await expect(page.locator('[data-masina="start"]')).toBeEnabled({ timeout: 10_000 });
   await apasa(page, 'porneste-si-inchide');
   await expect(confirmare).toBeVisible();
   await expect(page.locator('iframe.cadru-extensie')).toHaveCount(0);

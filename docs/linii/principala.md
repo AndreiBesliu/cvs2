@@ -163,6 +163,69 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, noaptea (după unirile 338–340)
+
+- **În `main`:** 338 (28.9↑f…f-5, `5f74c2cf4`), 339 (28.2↑-35…-42, `3b9a3d5ba`), 340 (10.9↑f, `560b31dd5`). Completele
+  51130566895 (338) și 51153930427 (339–340). Pe test e `18652b61d` (338), cu proba de fum bună.
+- **Recenziile pe toată felia** după mai multe runde pe același loc (28.9↑f, 28.2↑-35…-42) n-au găsit nimic important;
+  liniile au trecut pe probe pe proprietate (12 480 de rânduri CSV; toate înălțimile formei pentru bara selecției).
+- **La linii:** 28.9↑f-6, 28.2↑-43, 10.9↑f-2 (mărunțișuri). 28.2↑-38, doar la cuvântul owner-ului.
+
+## Starea pe 22.12.2026, seara (după unirile 331–337)
+
+- **În `main`:** 331 (10.9↑e-7, `92889715a`), 332 (3.Bq, `04538ce3e`), 333 (senderul 3.Bn…3.Bn-3, 3.Bo…3.Bo-6,
+  `0b99e566c`), 334 (10.9↑e-8, e-9, `f80f1d927`), 335 (3.Bo-7, `24b86cb38`), 336 (10.9↑e-10, `83a7342a8`), 337 (10.9↑e-11, `3aea16d36`, doar probe). Completele
+  51054178632, 51070705150, 51071494372; 335 și 336 pe rapid (comentarii, documente, probe).
+- **Primul complet al lui 333 a căzut** la proba senderului prin extensie (`extensii.masina.spec.ts:84`): oprirea venea
+  în mers, emulatorul dădea `ALARM:3`, iar Pornește aștepta deblocarea. Proba oprește acum din pauză (3.Bo-6). Reparația
+  din 3.Bn-3 nu rulase în CI: completul ei fusese anulat ca suprapus.
+- **Recenziile senderului, pe ambele modele:** 3.Bo-4 (Opus 5.5) a găsit motivul lui Pornește gol cu o procedură în drum
+  (3.Bo-5); 3.Bo-5 (Opus 5.6), otrăvurile B01, B26, P09 fără țintă (3.Bo-6); 3.Bo-6 și 3.Bo-7, nimic important.
+- **28.2↑-35…-40 nu sunt în `main`:** recenzia lui -39/-40 (51088697021) a găsit bara selecției sub barele de sus cu o
+  formă cât foaia (`Panza.tsx:465`) și două otrăvuri fără țintă (N02, E06). Cerute ca 28.2↑-41.
+- **Unirea 338: 28.9↑f…f-5 în `main`** (`5f74c2cf4`), după recenziile pe toată felia, curate; completul 51130566895.
+  Mărunțișurile, cerute ca 28.9↑f-6. **10.9↑f** pornită pe linia tăierii. **28.2↑-41** a pus bara iar peste mânerul de rotire: cerută 28.2↑-42, cu o regulă
+  (mânerele și zona liberă) și o probă pe toate înălțimile.
+- **La owner:** proba pe mașină, întâi în aer (gărzile senderului, palparea în inch, portul serial, turația din 28.9↑f);
+  Easy 3Draw arată codul brut „fara-idle” într-un caz în plus (textul e notat de linia atelierului pentru 18.91.0).
+
+## Starea pe 22.12.2026, la prânz (proba Opus 5.6, rezultatele)
+
+| Felia | Opus 5.5 | Opus 5.6 |
+|---|---|---|
+| 10.9↑e-6 | rularea 1 (pachetul vechi, 51010727848): o greșeală importantă (potrivirea după număr) și un mărunțiș, 1,16 $; rularea 2 (pachetul nou, 51028093063): nimic important, trei mărunțișuri, 1,76 $ | 51028080447: nimic important, patru mărunțișuri (1, 2, 4 confirmate în cod, 3 plauzibil), 1,11 $ |
+| 28.2↑-34 | 51028097729: nimic important, două mărunțișuri (confirmate), 1,04 $ | 51028113664: două importante și un mărunțiș, toate confirmate în cod, 1,11 $ |
+| 3.Bp | 51028118548: nimic de raportat, 0,34 $ | — |
+
+- **Ce arată:** o recenzie rulată de mai multe ori găsește lucruri diferite. Greșeala importantă din 10.9↑e-6 a ieșit
+  într-o singură rulare din trei, iar pe 28.2↑-34 Opus 5.6 a găsit două greșeli reale pe care Opus 5.5 nu le-a văzut.
+  Costul e același (~1,1 $). Prețul lui Opus 5.6 e cunoscut de pachetul 0.3.354 (costul se potrivește la cent cu lista).
+- **Propunerea pentru owner:** implicitul recenziei, Opus 5.6; pe feliile care mișcă mașina sau schimbă schema, două
+  recenzii (una cu fiecare model). Până la răspuns, 3.Bn are două (51030645903 cu 5.5, 51030662210 cu 5.6).
+- **28.2↑-34b** cerut liniei aranjamentelor (cele două importante de la Opus 5.6, plus mărunțișurile), înaintea lui -35.
+  Mărunțișurile noi din 10.9↑e-6, trimise liniei tăierii, pentru după e-7 (verde pe `baada5e17`, neraportat încă).
+- **3.Bn** pe `wip/3.Bn-sender` (`bec0b053`): suita unitară întreagă verde local (13 445 / 0); rapidul și completul în CI;
+  otrăvurile (21) rulează dintr-o clonă.
+- **Publicarea vârfului** (`4eb83afb`, unirile 329–330) rulează; `432969a0` e pe test, cu proba de fum bună.
+
+## Starea pe 22.12.2026, înainte de prânz (după unirile 329 și 330)
+
+- **Unirea 329: 28.2↑-34 (aranjamentele), în `main`** (`3eb793ea0`, exact arborele lui `fa668429a`). Nodul ales în grila
+  Clasicului; porțile pe `7c6b9c14f` (completul 51011607417, rapidul 51011609928); otrăvurile 8 / 8. Linia pornește
+  28.2↑-35 (textul pe grupuri), cu pornirea la 124,424 / 125 kB.
+- **Unirea 330: 3.Bp (modelul recenziei), în `main`** (`85ab22bbc`). Rapidul ramurii, verde pe `a15f1d727` (51024682884);
+  restul arborelui, al lui `main`. Pachetul agentului 0.3.354, intrarea `model` (listă albă: Opus 5.5 implicit, Opus 5.6).
+- **Proba Opus 5.6** (owner: „Fă proba”): cinci recenzii, pornite la 12:02.
+  - 10.9↑e-6 (`9c2c8f06`, baza `113fbd1c`), unde Opus 5.5 a găsit o greșeală importantă (51010727848, 1,16 $, pe pachetul
+    vechi): 51028080447 (5.6) și 51028093063 (5.5, martor pe pachetul nou).
+  - 28.2↑-34 (`7c6b9c14f`, baza `9ea73ebe6`): 51028097729 (5.5) și 51028113664 (5.6). E și recenzia unirii 329.
+  - 3.Bp (`8bb8c073f`, baza `432969a09`): 51028118548 (5.5), recenzia unirii 330.
+- **Publicarea lui `432969a09`** (unirea 328) așteaptă completul 51015317412. Un push în `main` strică publicarea doar până
+  pornește completul ei; după aceea, merge pe sha-ul ei. Apoi o publicare nouă pentru vârful de acum.
+- **3.Bn** (gărzile senderului): codul, probele și documentele, gata necomise în `/home/user/cvs2-sender`; suita unitară
+  întreagă rulează. **La linia exportului:** felia 1 din audit (turația). **Tăierea:** 10.9↑e-7 raportat de linie
+  (`baada5e17`), de unit după porți și recenzie.
+
 ## Starea pe 22.12.2026, la prânz (după unirea 328)
 
 - **Pe test: `a949a641`** (unirile 324, 326, 327), proba de fum bună. Prima publicare s-a oprit la un push al registrului făcut cât rula (scriptul pornește completul doar pe vârful lui `main`). **Nimic nu se împinge în `main` cât rulează o publicare.**

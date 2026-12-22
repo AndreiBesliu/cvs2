@@ -4,8 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  MODEL_RECENZIE, PLAFON_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, caleInauntru, caleReala, citesteIntrari, codIesire, curataRaport,
-  decizieUnealta, plafonSdk, promptRecenzie, raportFinal, scoateLegaturile, stareDin,
+  MODELE_RECENZIE, MODEL_RECENZIE, PLAFON_RECENZIE, SISTEM_RECENZIE, UNELTE_RECENZIE, caleInauntru, caleReala, citesteIntrari, codIesire, curataRaport,
+  decizieUnealta, plafonSdk, promptRecenzie, randuriFolosire, raportFinal, scoateLegaturile, stareDin,
 } from '../../scripts/agent/recenzie-calcul.ts';
 
 /**
@@ -19,9 +19,15 @@ const BAZA = '4e5bfac90123456789abcdef0123456789abcdef';
 
 test('intrările bune: commit-ul recenzat, baza, felia, ADR-urile (fără dubluri), plafonul cu virgulă', () => {
   const i = citesteIntrari({ CAP, BAZA, FELIA: '3.Cu-1…3', ADR: '0342, 0191 0342', PLAFON: '2,5' });
-  assert.deepEqual(i, { cap: CAP, baza: BAZA, felia: '3.Cu-1…3', adr: ['0342', '0191'], plafon: 2.5 });
+  assert.deepEqual(i, { cap: CAP, baza: BAZA, felia: '3.Cu-1…3', adr: ['0342', '0191'], plafon: 2.5, model: 'claude-opus-5-6' });
   // Fără bază, fără felie, fără ADR-uri, fără plafon: baza se ia de workflow, plafonul e cel aprobat de owner.
-  assert.deepEqual(citesteIntrari({ CAP, BAZA: '', FELIA: '', ADR: '' }), { cap: CAP, baza: null, felia: '', adr: [], plafon: PLAFON_RECENZIE });
+  assert.deepEqual(citesteIntrari({ CAP, BAZA: '', FELIA: '', ADR: '' }), {
+    cap: CAP, baza: null, felia: '', adr: [], plafon: PLAFON_RECENZIE, model: MODEL_RECENZIE,
+  });
+  // Modelul (felia 3.Bp): implicit Opus 5.6 (felia 3.Bq, decizia owner-ului din 22.12); altul, doar din lista albă.
+  assert.equal(citesteIntrari({ CAP, MODEL: '' }).model, 'claude-opus-5-6');
+  assert.equal(citesteIntrari({ CAP, MODEL: 'claude-opus-5-6' }).model, 'claude-opus-5-6');
+  assert.equal(citesteIntrari({ CAP, MODEL: 'claude-opus-5-5' }).model, 'claude-opus-5-5');
   for (const felia of ['16.B↑e-5', '10.4↑m', '3.Bg', '28.8↑a–g']) assert.equal(citesteIntrari({ CAP, FELIA: felia }).felia, felia);
   // Bucățile goale dintre separatori nu sunt ADR-uri greșite (prima recenzie adevărată, 02.12: „0342, ” era refuzat).
   assert.deepEqual(citesteIntrari({ CAP, ADR: '0342, ' }).adr, ['0342']);
@@ -46,6 +52,11 @@ test('intrările greșite se refuză, cu motivul: commit-ul, baza, felia cu alte
   refuz({ CAP, PLAFON: '-1' }, /PLAFON/);
   refuz({ CAP, PLAFON: 'trei' }, /PLAFON/);
   refuz({ CAP, PLAFON: 'Infinity' }, /PLAFON/);
+  // Un model din afara listei albe (unul mai scump, unul mai slab, un nume scurt, o literă mare, un spațiu) se refuză
+  // înaintea oricărui cost.
+  for (const m of ['claude-fable-5-2', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'opus', 'CLAUDE-OPUS-5-6', 'claude-opus-5-6 ', 'claude-opus-5-6;x']) {
+    refuz({ CAP, MODEL: m }, /MODEL/);
+  }
 });
 
 test('plafonul aprobat de owner e 3 $ pe recenzie; SDK-ului i se dă mai puțin, fiindcă estimarea lui poate trece de plafon', () => {
@@ -53,7 +64,9 @@ test('plafonul aprobat de owner e 3 $ pe recenzie; SDK-ului i se dă mai puțin,
   assert.equal(plafonSdk(3), 2.4);
   assert.equal(plafonSdk(2.5), 2);
   assert.ok(plafonSdk(PLAFON_RECENZIE) < PLAFON_RECENZIE);
-  assert.equal(MODEL_RECENZIE, 'claude-opus-5-5');
+  assert.equal(MODEL_RECENZIE, 'claude-opus-5-6');
+  // Lista albă: doar Opus (recenzia caută greșeli; nu se economisește pe model), cel implicit primul.
+  assert.deepEqual([...MODELE_RECENZIE], ['claude-opus-5-6', 'claude-opus-5-5']);
 });
 
 test('o cale e înăuntrul depozitului doar sub rădăcina lui, fără `.git`; relativă sau absolută', () => {
@@ -185,6 +198,19 @@ test('scriptul agentului scoate legăturile și judecă pe calea reală, înaint
   assert.match(s, /decizieUnealta\(radacina, input\.tool_name, input\.tool_input, caleReala\)/);
 });
 
+test('workflow-ul oferă modelul doar din lista albă, cu cel implicit, și îl dă scriptului prin `env:`', () => {
+  const y = readFileSync('.github/workflows/agent.yml', 'utf8');
+  const intrare = y.slice(y.indexOf('      model:'), y.indexOf('permissions:'));
+  assert.match(intrare, /type: choice/);
+  assert.match(intrare, new RegExp(`default: ${MODEL_RECENZIE}`));
+  const optiuni = [...intrare.matchAll(/^ {10}- (\S+)$/gm)].map((m) => m[1]);
+  assert.deepEqual(optiuni, [...MODELE_RECENZIE]);
+  const pas = y.slice(y.indexOf('- name: Recenzia'), y.indexOf('- name: Raportul'));
+  assert.match(pas, /MODEL: \$\{\{ inputs\.model \}\}/);
+  // Intrarea nu ajunge direct în comandă.
+  assert.doesNotMatch(pas.slice(pas.indexOf('run:')), /inputs\./);
+});
+
 test('workflow-ul își face `.agent` din nou, curat: un `.agent` adus de commit (de pildă o legătură) nu primește diferența', () => {
   const y = readFileSync('.github/workflows/agent.yml', 'utf8');
   const pas = y.slice(y.indexOf('- name: Diferența'), y.indexOf('- uses: actions/setup-node'));
@@ -233,6 +259,49 @@ test('raportul: felia, commit-ul scurt, baza, costul în formatul românesc, sta
   assert.match(oprita, /Am apucat să văd/);
   assert.match(raportFinal(i, { stare: 'pasi', cost: 0.5, pasi: 80, text: '' }), /pași/);
   assert.match(raportFinal(citesteIntrari({ CAP }), { stare: 'eroare', cost: 0, pasi: 0, text: '' }), /^# Recenzia commit-ului f962bd5b0123/m);
+  // Raportul spune modelul ales, nu pe cel implicit (felia 3.Bp).
+  assert.match(gata, /modelul claude-opus-5-6/);
+  const cu55 = raportFinal(citesteIntrari({ CAP, MODEL: 'claude-opus-5-5' }), { stare: 'gata', cost: 1, pasi: 3, text: 'Nimic de raportat' });
+  assert.match(cu55, /modelul claude-opus-5-5/);
+  assert.doesNotMatch(cu55, /claude-opus-5-6/);
+});
+
+test('jetoanele fiecărui model ajung în raport, cu costul; un preț pe care SDK-ul nu-l știe se spune (atunci plafonul nu se ține)', () => {
+  const f = { inputTokens: 1200, outputTokens: 34567, cacheReadInputTokens: 890123, cacheCreationInputTokens: 45678, webSearchRequests: 0 };
+  const lista = randuriFolosire({ 'claude-opus-5-6': { ...f, costUSD: 1.2345, costBasis: 'list' } });
+  assert.equal(lista.length, 1);
+  assert.match(lista[0]!, /claude-opus-5-6/);
+  assert.match(lista[0]!, /intrare 1 200/);
+  assert.match(lista[0]!, /din cache 890 123/);
+  assert.match(lista[0]!, /scrise în cache 45 678/);
+  assert.match(lista[0]!, /ieșire 34 567/);
+  assert.match(lista[0]!, /1,23 \$/);
+  assert.doesNotMatch(lista[0]!, /nu-l știe/);
+  // Fără câmpul prețului (SDK-uri mai vechi), ca prețurile listei.
+  assert.doesNotMatch(randuriFolosire({ 'claude-opus-5-5': { ...f, costUSD: 1 } })[0]!, /nu-l știe/);
+  const necunoscut = randuriFolosire({ 'claude-opus-5-6': { ...f, costUSD: 0.4, costBasis: 'unknown' } });
+  assert.match(necunoscut[0]!, /prețul modelului nu-l știe SDK-ul/);
+  assert.match(necunoscut[0]!, /plafonul nu se ține/);
+  // Mai multe modele (de pildă un clasificator), în ordinea numelui; nimic, niciun rând.
+  assert.deepEqual(randuriFolosire({}), []);
+  const doua = randuriFolosire({ 'claude-opus-5-6': { ...f, costUSD: 1 }, 'claude-haiku-5-5': { ...f, costUSD: 0.01 } });
+  assert.match(doua[0]!, /claude-haiku-5-5/);
+  assert.match(doua[1]!, /claude-opus-5-6/);
+  // Raportul pune rândurile după cost.
+  const r = raportFinal(citesteIntrari({ CAP, MODEL: 'claude-opus-5-6' }), {
+    stare: 'gata', cost: 1.23, pasi: 3, text: 'Nimic de raportat', folosire: { 'claude-opus-5-6': { ...f, costUSD: 1.23, costBasis: 'unknown' } },
+  });
+  assert.ok(r.indexOf('Costul estimat') < r.indexOf('prețul modelului nu-l știe SDK-ul'));
+  assert.ok(r.indexOf('prețul modelului nu-l știe SDK-ul') < r.indexOf('Nimic de raportat'));
+  // Modelul cerut trebuie să fie printre cele care au răspuns: altfel scriptul nu l-a dat mai departe (legătura cu SDK-ul,
+  // care nu se poate proba fără cheie, se probează așa la fiecare rulare).
+  const cerut = citesteIntrari({ CAP, MODEL: 'claude-opus-5-6' });
+  const alt = raportFinal(cerut, { stare: 'gata', cost: 1, pasi: 3, text: 'x', folosire: { 'claude-opus-5-5': { ...f, costUSD: 1 } } });
+  assert.match(alt, /modelul cerut, claude-opus-5-6, nu apare printre modelele care au răspuns/);
+  const bun = raportFinal(cerut, { stare: 'gata', cost: 1, pasi: 3, text: 'x', folosire: { 'claude-opus-5-6': { ...f, costUSD: 1 } } });
+  assert.doesNotMatch(bun, /nu apare printre/);
+  // Fără nicio folosire (o cădere înaintea primei cereri), nimic de spus despre model.
+  assert.doesNotMatch(raportFinal(cerut, { stare: 'eroare', cost: 0, pasi: 0, text: '' }), /nu apare printre/);
 });
 
 test('cererea dată agentului: felia, fișierul diferenței, ADR-urile de citit, fișierele schimbate (cel mult 200, cu restul numărat)', () => {

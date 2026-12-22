@@ -29,6 +29,16 @@ import './raportari.css';
 const inceputSesiunii = (): number => Math.floor(performance.timeOrigin);
 
 /** Textul unei erori a raportării: plafonul zilnic și contul lipsă au mesajul lor, restul ca la panoul contului. */
+// Butoanele radio cu valoarea scrisă ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
+function radioFel(f: 'problema' | 'idee' | 'intrebare', ales: boolean, alege: () => void): ReactElement {
+  return (
+    <label key={f}>
+      <input type="radio" name="raport-fel" value={f} data-camp={`raport-fel-${f}`} checked={ales} onChange={alege} />
+      {t(`raport.fel.${f}`)}
+    </label>
+  );
+}
+
 function textEroareRaportare(e: unknown): string {
   switch (codEroare(e)) {
     case 'functions/resource-exhausted':
@@ -198,12 +208,7 @@ export function RaportareNoua({ config, intrari = () => [], proiect = () => null
       }}>
         <fieldset className="raport-fel">
           <legend>{t('raport.fel')}</legend>
-          {FELURI_TICHET.map((f) => (
-            <label key={f}>
-              <input type="radio" name="raport-fel" value={f} data-camp={`raport-fel-${f}`} checked={fel === f} onChange={() => { setFel(f); }} />
-              {t(`raport.fel.${f}`)}
-            </label>
-          ))}
+          {FELURI_TICHET.map((f) => radioFel(f, fel === f, () => { setFel(f); }))}
         </fieldset>
         <label>
           {t('raport.text')}

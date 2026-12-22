@@ -4,7 +4,7 @@
  * (`PanouMasina.tsx`) îl dă gazdei extensiilor: verificările lui „Fișier…”, confirmarea omului la pornire și la reluare,
  * legată de programul și de starea arătate, pauza și oprirea.
  */
-import { inFlux, refuzStart } from '../machine/flux.ts';
+import { inFlux, refuzReia, refuzStart } from '../machine/flux.ts';
 import { indicatorLucrare, lucrareInceputa } from '../machine/indicator.ts';
 import { incarcaProgram } from '../machine/program.ts';
 import { inCurs, type SesiuneMasina, type StareSesiune } from '../machine/sesiune.ts';
@@ -31,17 +31,18 @@ export function refuzPornire(st: StareSesiune, permis: boolean): string | null {
 }
 
 /**
- * Ce face „reia” acum: din Hold, eliberarea (ca Reia din indicator); după o eroare, reluarea de la prima linie netrimisă.
+ * Ce face „reia” acum: din Hold, eliberarea (ca Reia din indicator); după o eroare, reluarea de la prima linie netrimisă,
+ * doar cu mașina oprită (un Idle sau Hold:0 venit după ultimul răspuns, regula 12 a fluxului: altfel „fara-idle”).
  * O barieră (M0, M1, M6) se continuă din fereastra Mașina, după pasul făcut la mașină; alarma cere deblocarea, tot acolo.
  */
 export function reluarea(st: StareSesiune):
   | { readonly ok: true; readonly eveniment: 'eliberare' | 'reia' }
-  | { readonly ok: false; readonly cod: 'neconectat' | 'alarma' | 'bariera' | 'nimic' } {
+  | { readonly ok: false; readonly cod: 'neconectat' | 'alarma' | 'bariera' | 'nimic' | 'fara-idle' } {
   if (st.conexiune !== 'conectat') return { ok: false, cod: 'neconectat' };
   const i = indicatorLucrare(st);
   if (i?.fel === 'alarma') return { ok: false, cod: 'alarma' };
   if (i?.buton === 'reia') return { ok: true, eveniment: 'eliberare' };
-  if (i?.fel === 'suspendata') return { ok: true, eveniment: 'reia' };
+  if (i?.fel === 'suspendata') return refuzReia(st.flux) === 'fara-idle' ? { ok: false, cod: 'fara-idle' } : { ok: true, eveniment: 'reia' };
   if (st.flux.faza === 'bariera') return { ok: false, cod: 'bariera' };
   return { ok: false, cod: 'nimic' };
 }

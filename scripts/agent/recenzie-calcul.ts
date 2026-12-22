@@ -18,8 +18,16 @@ export const PLAFON_RECENZIE = 3;
  * `maxBudgetUsd`: „leave headroom”), deci plafonul real rămâne sub cel aprobat.
  */
 export const MARJA_PLAFON = 0.8;
-/** Modelul recenziei: cel mai bun Opus de azi (recenzia caută greșeli; nu se economisește pe model). */
-export const MODEL_RECENZIE = 'claude-opus-5-5';
+/**
+ * Modelele pe care le poate primi recenzia (felia 3.Bp): doar Opus, fiindcă recenzia caută greșeli și nu se economisește
+ * pe model; un model mai scump (Fable) cere întâi decizia owner-ului. Primul e cel implicit. Opus 5.6 e implicit din felia
+ * 3.Bq, după proba din 22.12 („Fă proba”) și răspunsul owner-ului, „Ambele, pe mașină (Recommended)”: pe feliile care mișcă
+ * mașina (CAM, G-code, sender) se pornesc amândouă, iar unirea le așteaptă pe amândouă (ADR 0148).
+ */
+export const MODELE_RECENZIE = ['claude-opus-5-6', 'claude-opus-5-5'] as const;
+export type ModelRecenzie = (typeof MODELE_RECENZIE)[number];
+/** Modelul implicit al recenziei. */
+export const MODEL_RECENZIE: ModelRecenzie = MODELE_RECENZIE[0];
 /** Uneltele agentului: doar citirea și căutarea în depozit. Fără comenzi, fără scriere, fără rețea. */
 export const UNELTE_RECENZIE = ['Read', 'Grep', 'Glob'] as const;
 /** Câte fișiere schimbate se scriu în cerere; restul se numără. */
@@ -36,6 +44,8 @@ export type IntrariRecenzie = {
   /** ADR-urile feliei, de citit întâi. */
   readonly adr: readonly string[];
   readonly plafon: number;
+  /** Modelul agentului, din lista albă (implicit `MODEL_RECENZIE`). */
+  readonly model: ModelRecenzie;
 };
 
 const SHA = /^[0-9a-f]{40}$/;
@@ -60,7 +70,11 @@ export function citesteIntrari(env: Readonly<Record<string, string | undefined>>
   const plafon = p === '' ? PLAFON_RECENZIE : Number(p.replace(',', '.'));
   // Scris așa, și NaN (un text care nu e număr) cade.
   if (!(plafon > 0 && plafon <= PLAFON_RECENZIE)) throw new Error(`PLAFON: peste 0 și cel mult ${PLAFON_RECENZIE} $`);
-  return { cap, baza: b === '' ? null : b, felia, adr, plafon };
+  // Fără `trim`: un nume cu un spațiu nu e în listă, deci se refuză, ca orice nume scris altfel.
+  const m = env['MODEL'] ?? '';
+  const model = m === '' ? MODEL_RECENZIE : MODELE_RECENZIE.find((x) => x === m);
+  if (model === undefined) throw new Error(`MODEL: unul dintre ${MODELE_RECENZIE.join(', ')}, sau gol (${MODEL_RECENZIE})`);
+  return { cap, baza: b === '' ? null : b, felia, adr, plafon, model };
 }
 
 /** Pură: plafonul dat SDK-ului (sub cel aprobat, cu marja), la cent. */
@@ -150,7 +164,28 @@ export function curataRaport(text: string, secrete: readonly (string | undefined
 }
 
 export type StareRecenzie = 'gata' | 'plafon' | 'pasi' | 'eroare';
-export type RezultatRecenzie = { readonly stare: StareRecenzie; readonly cost: number; readonly pasi: number; readonly text: string };
+/**
+ * Jetoanele și costul unui model, cum le dă SDK-ul la capăt (`modelUsage`); doar câmpurile citite aici. `costBasis`:
+ * `unknown` înseamnă că SDK-ul n-a avut prețul modelului și a ghicit costul după modelul lui implicit, deci nici plafonul
+ * (`maxBudgetUsd`) nu se ține; lipsa câmpului (SDK-uri mai vechi) se citește ca prețurile listei.
+ */
+export type FolosireModel = {
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+  readonly cacheReadInputTokens: number;
+  readonly cacheCreationInputTokens: number;
+  readonly costUSD: number;
+  readonly costBasis?: 'list' | 'managed' | 'unknown';
+};
+
+export type RezultatRecenzie = {
+  readonly stare: StareRecenzie;
+  readonly cost: number;
+  readonly pasi: number;
+  readonly text: string;
+  /** Jetoanele pe model; lipsă: nimic de spus (de pildă o cădere înaintea primei cereri). */
+  readonly folosire?: Readonly<Record<string, FolosireModel>>;
+};
 
 /** Pură: starea, din felul rezultatului SDK (`subtype`). */
 export function stareDin(subtype: string): StareRecenzie {
@@ -164,6 +199,18 @@ export function stareDin(subtype: string): StareRecenzie {
 export const codIesire = (stare: StareRecenzie): number => (stare === 'gata' ? 0 : 1);
 
 const dolari = (x: number): string => `${x.toFixed(2).replace('.', ',')} $`;
+/** Un număr întreg, cu spațiu între mii (în română). */
+const intreg = (x: number): string => Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+/** Pură: câte un rând de raport pe model (în ordinea numelui), cu jetoanele și costul; un preț necunoscut se spune. */
+export function randuriFolosire(f: Readonly<Record<string, FolosireModel>>): string[] {
+  return Object.keys(f).sort().map((nume) => {
+    const u = f[nume]!;
+    const pret = u.costBasis === 'unknown' ? ' **Atenție: prețul modelului nu-l știe SDK-ul, deci costul e ghicit și plafonul nu se ține.**' : '';
+    return `- Jetoanele, ${nume}: intrare ${intreg(u.inputTokens)}, din cache ${intreg(u.cacheReadInputTokens)}, scrise în cache ` +
+      `${intreg(u.cacheCreationInputTokens)}, ieșire ${intreg(u.outputTokens)} (${dolari(u.costUSD)}).${pret}`;
+  });
+}
 const STARI: Readonly<Record<StareRecenzie, string>> = {
   gata: 'terminată',
   plafon: 'oprită la plafon, fără concluzie: textul de mai jos e ce a apucat agentul',
@@ -178,8 +225,14 @@ export function raportFinal(i: IntrariRecenzie, r: RezultatRecenzie): string {
     `- Commit-ul: \`${i.cap.slice(0, 12)}\`${i.baza ? `, față de \`${i.baza.slice(0, 12)}\`` : ''}`,
     `- ADR-urile date: ${i.adr.length ? i.adr.join(', ') : 'niciunul'}`,
     `- Starea: ${STARI[r.stare]}`,
-    `- Costul estimat: ${dolari(r.cost)} (plafonul: ${dolari(i.plafon)}), ${r.pasi} pași, modelul ${MODEL_RECENZIE}`,
+    `- Costul estimat: ${dolari(r.cost)} (plafonul: ${dolari(i.plafon)}), ${r.pasi} pași, modelul ${i.model}`,
+    ...randuriFolosire(r.folosire ?? {}),
   ];
+  // Legătura scriptului cu SDK-ul nu se poate proba fără cheie: modelul cerut trebuie să apară printre cele care au răspuns.
+  const folosite = Object.keys(r.folosire ?? {});
+  if (folosite.length && !folosite.includes(i.model)) {
+    rand.push(`- **Atenție: modelul cerut, ${i.model}, nu apare printre modelele care au răspuns (${folosite.join(', ')}).**`);
+  }
   return `# ${titlu}\n\n${rand.join('\n')}\n\n${r.text.trim() || '(fără text)'}\n`;
 }
 

@@ -5,15 +5,22 @@
  * `test/unit/utilizare.catalog.test.ts`), cu fișierul și rândul: ori se scrie literal (`data-camp="aseaza-x"`), ori intră
  * aici, cu motivul. O excepție fără expresia ei în sursă oprește și ea scriptul, deci lista rămâne exactă.
  *
+ * Din felia 10.9↑e (pe arborele sintactic din 10.9↑e-3, `catalog-valori.ts`, cu regulile din e-4 … e-9), scriptul citește
+ * singur valorile unei condiții între șiruri scrise (`c ? 'a' : 'b'`), ale unui nume legat de parametrul întâi al lui `.map(`
+ * pe o listă scrisă sau pe un `const` de modul neexportat cu o listă scrisă (cu o săgeată scrisă pe loc, cu cel mult 2
+ * parametri, fără rest), ori de un parametru obligatoriu `v: 'a' | 'b'` al unei funcții numite, și ale unui șablon făcut din
+ * ele: acelea intră în catalog fără excepție, iar o excepție rămasă pentru ele oprește scriptul. Regula e prudentă, pe nume
+ * (felia 10.9↑e-9): o altă legare sau o scriere a numelui oriunde în funcția care îl leagă îl face necunoscut, deci o
+ * excepție.
+ *
  * Cheia: fișierul, atributul și expresia, cu spațiile strânse (nu rândul, care se mută). Doar editorul (fără `src/admin/`).
  */
 
 /** De ce un atribut de nume e o expresie. */
-export type MotivExceptie = 'conditie' | 'cod' | 'generat' | 'date' | 'referinta';
+export type MotivExceptie = 'cod' | 'generat' | 'date' | 'referinta';
 
 /** Ce înseamnă fiecare motiv (în raportul scriptului). */
 export const MOTIVE: Readonly<Record<MotivExceptie, string>> = {
-  conditie: 'o alegere între texte scrise: se poate scrie literal, pe fiecare ramură (felia următoare a catalogului)',
   cod: 'făcut din valorile codului (o listă, o cheie, o proprietate primită): nu din textul omului, dar nici scris de mână',
   generat: 'un id făcut de React (`useId`): se schimbă de la o randare la alta, deci n-ar numi nimic',
   date: 'din datele omului sau ale documentului (un font, o piesă, o ancoră din text): nu pleacă niciodată (ADR 0262)',
@@ -22,14 +29,11 @@ export const MOTIVE: Readonly<Record<MotivExceptie, string>> = {
 
 /** [fișierul, atributul, expresia, motivul]. */
 export const EXCEPTII: readonly (readonly [string, string, string, MotivExceptie])[] = [
-  ["src/app/AlegereModel.tsx", "data-camp", "`import-model-ce-${r}`", 'cod'],
   ["src/app/App.tsx", "data-icona", "id", 'cod'],
   ["src/app/Aspectul.tsx", "aria-labelledby", "e ? `aspect-nume-${id} aspect-eticheta-${id}` : `aspect-nume-${id}`", 'referinta'],
   ["src/app/CampuriFinisare.tsx", "data-camp", "numeCamp", 'cod'],
   ["src/app/CampuriTesire.tsx", "data-camp", "numeCamp", 'cod'],
   ["src/app/CampuriTextura.tsx", "data-camp", "numeCamp", 'cod'],
-  ["src/app/Cote.tsx", "data-testid", "`cote-fel-${f}`", 'cod'],
-  ["src/app/DialogAsezare.tsx", "data-camp", "`aseaza-${c}`", 'cod'],
   ["src/app/DialogCsv.tsx", "data-camp", "`csv-${cheie}`", 'cod'],
   ["src/app/DialogCsv.tsx", "data-camp", "`csv-sursa-${c}`", 'cod'],
   ["src/app/DialogCsv.tsx", "data-camp", "`csv-valoare-${c}`", 'cod'],
@@ -39,35 +43,12 @@ export const EXCEPTII: readonly (readonly [string, string, string, MotivExceptie
   ["src/app/DialogFonturi.tsx", "id", "f.id", 'date'],
   ["src/app/Editare.tsx", "data-editare", "id === 'manual' || id === 'sugestie' ? id : undefined", 'cod'],
   ["src/app/Editare.tsx", "data-meniu-cont", "id", 'cod'],
-  ["src/app/Editare.tsx", "data-retea", "k", 'cod'],
-  ["src/app/Editare.tsx", "data-traseu", "`oglindeste-${d}`", 'cod'],
-  ["src/app/EstompareRelief.tsx", "data-camp", "`relief-est-${k}`", 'cod'],
-  ["src/app/FereastraModel.tsx", "data-camp", "`model-unitate-${u}`", 'cod'],
-  ["src/app/FereastraModel.tsx", "data-camp", "`model-fata-${f}`", 'cod'],
-  ["src/app/FereastraRelief.tsx", "data-camp", "`relief-unde-${u}`", 'cod'],
-  ["src/app/FereastraRelief.tsx", "data-camp", "spate ? 'litofanie-spate' : 'litofanie-fata'", 'conditie'],
-  ["src/app/FereastraRelief.tsx", "data-camp", "alb ? 'relief-alb-sus' : 'relief-negru-sus'", 'conditie'],
-  ["src/app/FereastraVectori3D.tsx", "data-camp", "`vectori3d-fel-${f}`", 'cod'],
-  ["src/app/FereastraVectori3D.tsx", "data-camp", "`vectori3d-unitate-${u}`", 'cod'],
-  ["src/app/FereastraVectori3D.tsx", "data-camp", "`vectori3d-fata-${f}`", 'cod'],
-  ["src/app/OperatiiRelief.tsx", "data-camp", "`relief-op-${cheieCamp}`", 'cod'],
   ["src/app/OperatiiRelief.tsx", "data-camp", "`relief-op-p${i + 1}-${a}`", 'cod'],
-  ["src/app/PanouConversie.tsx", "data-conversie", "cheie", 'cod'],
   ["src/app/PanouImprimanta.tsx", "id", "inc", 'cod'],
   ["src/app/PanouImprimanta.tsx", "id", "id", 'cod'],
   ["src/app/PanouLegare.tsx", "data-legare", "`${nume}-${k}`", 'cod'],
-  ["src/app/PanouProprietati.tsx", "data-buton", "`${c}-${semn < 0 ? 'minus' : 'plus'}`", 'cod'],
-  ["src/app/PanouTaiere.tsx", "data-taiere", "`pastreaza-${x}`", 'cod'],
-  ["src/app/PanouTaiere.tsx", "data-taiere", "`trec-${x}`", 'cod'],
-  ["src/app/PanouText.tsx", "data-text", "c === 'casetaLatime' ? 'caseta-latime' : 'caseta-inaltime'", 'conditie'],
-  ["src/app/PanouText.tsx", "data-text", "c", 'cod'],
-  ["src/app/PanouText.tsx", "data-text", "curbaActiva ? 'drept' : 'pe-curba'", 'conditie'],
-  ["src/app/PanouText.tsx", "data-text", "c === 'latime' ? 'latime' : 'inaltime-litere'", 'conditie'],
   ["src/app/PanouText.tsx", "id", "idSpatiu", 'generat'],
-  ["src/app/PanouriTaiere.tsx", "data-taiere", "cheie", 'cod'],
-  ["src/app/PanouriTaiere.tsx", "data-taiere", "x ? 'panouri-colt' : 'panouri-egale'", 'conditie'],
   ["src/app/Raportari.tsx", "data-testid", "testid", 'cod'],
-  ["src/app/Raportari.tsx", "data-camp", "`raport-fel-${f}`", 'cod'],
   ["src/app/Raportari.tsx", "aria-labelledby", "id", 'referinta'],
   ["src/app/Setari.tsx", "id", "id", 'generat'],
   ["src/app/Setari.tsx", "id", "`${id}-${k}`", 'generat'],
@@ -138,7 +119,6 @@ export const EXCEPTII: readonly (readonly [string, string, string, MotivExceptie
   ["src/docs/Markdown.tsx", "id", "`${prefixAncora}${b.ancora}`", 'date'],
   ["src/extensii/parti.tsx", "data-testid", "test", 'cod'],
   ["src/extensii/parti.tsx", "aria-labelledby", "`${test}-titlu`", 'referinta'],
-  ["src/ui/AlegereRezultat.tsx", "data-camp", "`import-rezultat-${r}`", 'cod'],
   ["src/ui/CampNumeric.tsx", "data-camp", "camp", 'cod'],
   ["src/ui/CampText.tsx", "data-camp", "camp", 'cod'],
   ["src/ui/DialogExport.tsx", "data-camp", "`${pre}rest-biblioteca`", 'cod'],
@@ -147,9 +127,7 @@ export const EXCEPTII: readonly (readonly [string, string, string, MotivExceptie
   ["src/ui/DialogExport.tsx", "data-camp", "`${pre}rest-pas`", 'cod'],
   ["src/ui/DialogExport.tsx", "data-camp", "`${pre}rest-scoate`", 'cod'],
   ["src/ui/DialogExport.tsx", "data-camp", "`${pre}rest-adauga`", 'cod'],
-  ["src/ui/DialogImport.tsx", "data-buton", "ofera === 'imagine' ? 'trasare-pdf' : 'vectori-pdf'", 'conditie'],
   ["src/ui/FereastraTrasare.tsx", "data-buton", "`trasare-grup-${id}`", 'cod'],
-  ["src/ui/FereastraTrasare.tsx", "data-camp", "`trasare-vedere-${v}`", 'cod'],
   ["src/ui/FisaFinisare.tsx", "data-camp", "dc", 'cod'],
   ["src/ui/FisaOperatie.tsx", "data-camp", "props['data-camp']", 'cod'],
   ["src/ui/MeniuFoaie.tsx", "data-meniu-foaie-articol", "id", 'cod'],

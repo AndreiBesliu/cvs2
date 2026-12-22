@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { modelInBazin, ModelAnulat } from '../jobs/bazinModel.ts';
 import type { MotivCamp, RaspunsModel } from '../jobs/calculModel.ts';
@@ -54,6 +54,15 @@ type Props = {
  * triunghiurile și mărimea așezată. Citirea și câmpul se fac în workerul modelului. „Importă” păstrează întâi rețeaua în
  * baza modelelor, apoi adaugă piesa prin `document.importa`.
  */
+// Butoanele radio cu valoarea scrisă ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
+function radioUnitate(u: 'mm' | 'inch' | 'cm' | 'm', ales: boolean, alege: () => void): ReactElement {
+  return <label key={u}><input type="radio" name="model-unitate" checked={ales} data-camp={`model-unitate-${u}`} onChange={alege} />{u}</label>;
+}
+
+function radioFata(f: 'sus' | 'jos' | 'fata' | 'spate' | 'stanga' | 'dreapta', ales: boolean, alege: () => void): ReactElement {
+  return <label key={f}><input type="radio" name="model-fata" checked={ales} data-camp={`model-fata-${f}`} onChange={alege} />{t(`import.model.fata.${f}`)}</label>;
+}
+
 export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa, onImportat, onInchide, coada, onSari, de, jurnal, alegere }: Props) {
   const limba = useLimba();
   const nr = (x: number, z = 3): string => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: z }).format(x);
@@ -178,12 +187,7 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
               <fieldset disabled={!gata || lucru || (gata && citit.unitate !== undefined)}>
                 <legend>{t('import.model.unitate')}</legend>
                 <div className="segmentat" role="radiogroup" aria-label={t('import.model.unitate')}>
-                  {(Object.keys(UNITATI) as Unitate[]).map((u) => (
-                    <label key={u}>
-                      <input type="radio" name="model-unitate" checked={unitate === u} data-camp={`model-unitate-${u}`} onChange={() => { schimbaUnitate(u); }} />
-                      {u}
-                    </label>
-                  ))}
+                  {(Object.keys(UNITATI) as Unitate[]).map((u) => radioUnitate(u, unitate === u, () => { schimbaUnitate(u); }))}
                 </div>
                 <p className="mic" data-testid="model-unitate-sfat">
                   {gata && citit.unitate !== undefined ? t('import.model.unitate.fisier', { unitate: citit.unitate }) : t('import.model.unitate.sfat')}
@@ -192,12 +196,7 @@ export function FereastraModel({ nume, octeti, pregateste, stareImporta, importa
               <fieldset disabled={!gata || lucru}>
                 <legend>{t('import.model.fata')}</legend>
                 <div className="segmentat" role="radiogroup" aria-label={t('import.model.fata')}>
-                  {FETE.map((f) => (
-                    <label key={f}>
-                      <input type="radio" name="model-fata" checked={fata === f} data-camp={`model-fata-${f}`} onChange={() => { setFata(f); setCelulaScrisa(null); }} />
-                      {t(`import.model.fata.${f}`)}
-                    </label>
-                  ))}
+                  {FETE.map((f) => radioFata(f, fata === f, () => { setFata(f); setCelulaScrisa(null); }))}
                 </div>
                 <button type="button" data-buton="model-roteste" onClick={() => { setTura(((tura + 1) % 4) as 0 | 1 | 2 | 3); }}>{t('import.model.roteste')}</button>
                 <label className="rand">

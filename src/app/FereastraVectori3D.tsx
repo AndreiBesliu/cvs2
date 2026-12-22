@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { t, type CheieSimpla } from '../i18n/t.ts';
 import { modelInBazin, ModelAnulat } from '../jobs/bazinModel.ts';
 import type { RaspunsModel } from '../jobs/calculModel.ts';
@@ -44,6 +44,24 @@ type Props = {
  * înălțime. În stânga, așezarea (unitatea unui STL, fața de sus, rotirea, mărimea) și ce vectori; în dreapta, vectorii văzuți
  * de sus. Citirea și vectorii se fac în workerul modelului; „Importă” pune câte o piesă pe treaptă, aliniate, într-un pas.
  */
+// Butoanele radio cu valoarea scrisă ca uniune, ca numele lor să intre în catalogul controalelor (ADR 0262, felia 10.9↑f).
+function radioUnitate(u: 'mm' | 'inch' | 'cm' | 'm', ales: boolean, alege: () => void): ReactElement {
+  return <label key={u}><input type="radio" name="vectori3d-unitate" checked={ales} data-camp={`vectori3d-unitate-${u}`} onChange={alege} />{u}</label>;
+}
+
+function radioFata(f: 'sus' | 'jos' | 'fata' | 'spate' | 'stanga' | 'dreapta', ales: boolean, alege: () => void): ReactElement {
+  return <label key={f}><input type="radio" name="vectori3d-fata" checked={ales} data-camp={`vectori3d-fata-${f}`} onChange={alege} />{t(`import.model.fata.${f}`)}</label>;
+}
+
+function radioFel(f: 'trepte' | 'umbra' | 'sectiune', ales: boolean, alege: () => void): ReactElement {
+  return (
+    <label key={f} className="rand">
+      <input type="radio" name="vectori3d-fel" checked={ales} data-camp={`vectori3d-fel-${f}`} onChange={alege} />
+      {t(`import.vectori3d.fel.${f}`)}
+    </label>
+  );
+}
+
 export function FereastraVectori3D({ nume, octeti, stareImporta, importa, onImportat, onInchide, coada, onSari, de, jurnal, alegere }: Props) {
   const limba = useLimba();
   const nr = (x: number, z = 2): string => new Intl.NumberFormat(limba === 'ro' ? 'ro-RO' : 'en-GB', { maximumFractionDigits: z }).format(x);
@@ -169,12 +187,7 @@ export function FereastraVectori3D({ nume, octeti, stareImporta, importa, onImpo
               <fieldset disabled={!gata}>
                 <legend>{t('import.vectori3d.fel')}</legend>
                 <div role="radiogroup" aria-label={t('import.vectori3d.fel')}>
-                  {FELURI_VECTORI.map((f) => (
-                    <label key={f} className="rand">
-                      <input type="radio" name="vectori3d-fel" checked={fel === f} data-camp={`vectori3d-fel-${f}`} onChange={() => { setFel(f); }} />
-                      {t(`import.vectori3d.fel.${f}`)}
-                    </label>
-                  ))}
+                  {FELURI_VECTORI.map((f) => radioFel(f, fel === f, () => { setFel(f); }))}
                 </div>
                 {fel === 'trepte' && <p className="mic">{t('import.vectori3d.fel.trepte.sfat')}</p>}
               </fieldset>
@@ -197,24 +210,14 @@ export function FereastraVectori3D({ nume, octeti, stareImporta, importa, onImpo
                 <fieldset disabled={!gata}>
                   <legend>{t('import.model.unitate')}</legend>
                   <div className="segmentat" role="radiogroup" aria-label={t('import.model.unitate')}>
-                    {(Object.keys(UNITATI) as Unitate[]).map((u) => (
-                      <label key={u}>
-                        <input type="radio" name="vectori3d-unitate" checked={unitate === u} data-camp={`vectori3d-unitate-${u}`} onChange={() => { setUnitate(u); }} />
-                        {u}
-                      </label>
-                    ))}
+                    {(Object.keys(UNITATI) as Unitate[]).map((u) => radioUnitate(u, unitate === u, () => { setUnitate(u); }))}
                   </div>
                 </fieldset>
               )}
               <fieldset disabled={!gata}>
                 <legend>{t('import.model.fata')}</legend>
                 <div className="segmentat" role="radiogroup" aria-label={t('import.model.fata')}>
-                  {FETE.map((f) => (
-                    <label key={f}>
-                      <input type="radio" name="vectori3d-fata" checked={fata === f} data-camp={`vectori3d-fata-${f}`} onChange={() => { setFata(f); setZ(null); }} />
-                      {t(`import.model.fata.${f}`)}
-                    </label>
-                  ))}
+                  {FETE.map((f) => radioFata(f, fata === f, () => { setFata(f); setZ(null); }))}
                 </div>
                 <button type="button" data-buton="vectori3d-roteste" onClick={() => { setTura(((tura + 1) % 4) as 0 | 1 | 2 | 3); }}>{t('import.model.roteste')}</button>
               </fieldset>

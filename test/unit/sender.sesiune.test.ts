@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { deschideSimulata } from '../../src/machine/MasinaSimulata.ts';
 import { incarcaProgram } from '../../src/machine/program.ts';
 import { SesiuneMasina, type Transport } from '../../src/machine/sesiune.ts';
-import { CeasFals, octeti, primitiFaraTimpReal } from './ajutor-sender.ts';
+import { CeasFals, octeti, pornesteCandSePoate, primitiFaraTimpReal } from './ajutor-sender.ts';
 
 /** Un transport fals, condus de probă: ce scrie sesiunea se ține minte, iar proba trimite octeți sau închide portul. */
 function transportFals(opt: { readonly scrieCade?: boolean } = {}) {
@@ -52,12 +52,13 @@ test('programul plăcii 1 (A) pe mașina simulată, la 100×: terminat, exact oc
   assert.ok(p.ok);
   if (!p.ok) return;
   s.eveniment({ tip: 'incarca', program: p.program });
-  s.eveniment({ tip: 'start' });
+  await pornesteCandSePoate(s, ceas);
   for (let k = 0; k < 600 && s.stare().flux.faza !== 'terminat'; k++) await ceas.avanseaza(100);
   assert.equal(s.stare().flux.faza, 'terminat');
   assert.deepEqual(s.stare().flux.erori, []);
-  // Apoi, pe Idle, citirea proprie a sesiunii: WCS-ul de după program (`M30` îl readuce la G54).
-  assert.equal(primitiFaraTimpReal(sim.emulator), `${text}$G\n`);
+  // Întâi citirea WCS-ului de la legare (pornirea așteaptă un Idle venit după ea, ca butonul Pornește), apoi programul; la
+  // capăt, pe Idle, citirea proprie a sesiunii: WCS-ul de după program (`M30` îl readuce la G54).
+  assert.equal(primitiFaraTimpReal(sim.emulator), `$G\n${text}$G\n`);
   assert.equal(s.stare().wcsActiv, 'G54');
   assert.ok(publicari < ceas.t / 100 + 10, `${publicari} publicări în ${ceas.t} ms`);
 });
@@ -97,6 +98,13 @@ test('portul se închide în flux (cablul scos): deconectat, cu motivul; fluxul 
   assert.ok(p.ok);
   if (!p.ok) return;
   s.eveniment({ tip: 'incarca', program: p.program });
+  // Pornirea cere un Idle venit după ultimul răspuns (regula 12): primul Idle aduce citirea WCS-ului sesiunii (`$G`), al doilea
+  // vine după răspunsul ei.
+  f.trimite('<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n');
+  await ceas.avanseaza(0);
+  assert.equal(f.scrise.at(-1), '$G\n');
+  f.trimite('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]\r\nok\r\n');
+  f.trimite('<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n');
   s.eveniment({ tip: 'start' });
   await ceas.avanseaza(0);
   assert.equal(s.stare().flux.faza, 'trimite');

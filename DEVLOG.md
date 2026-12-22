@@ -23492,6 +23492,98 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-22 — Felia 28.9↑f-5: proba pe proprietate a CSV-ului frezelor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 16:38 UTC): „recenziile lui f-4 sunt gata. […] E a treia rundă în care un
+rând rupt găsește o cale să intre deplasat, deci fă 28.9↑f-5 peste `407e942bf` cu o probă pe proprietate, nu încă un caz.
+[…]”
+**Started:** 22.12, 16:40.
+
+- Proba pe proprietate (`frezeFisier.proprietate.test.ts`, 12 480 de rânduri): un rând cu virgule zecimale se sare cu motiv
+  numărat sau intră exact, niciodată deplasat; separatorul, capătul antetului și al rândului (independent), ordinea coloanelor,
+  plonjarea, nota, apoi fiecare sfat din mesaje (punct, ghilimele). Pe codul lui f-4 cade (ghilimelele, apoi un rând deplasat).
+- Cu virgula ca separator, un rând are cel mult câte coloane cu nume are antetul: separatorul de la capătul antetului nu-l mai
+  lărgește. Sfatul despre virgula de la capăt a ieșit din mesaj și din manual.
+- Virgula zecimală se citește cu orice separator (cu virgula ca separator, doar între ghilimele): „pune-le între ghilimele”
+  chiar merge.
+- Mărunțișurile: ADR 0291 (f-4 „se primea”), comentariul lui `CitireFreze`.
+- Otrăvurile `28.9f-5.py` 7 / 7; ancorele mutate în `28.9f-4.py`, `28.9f-3.py`, `16.A-a.py` (F01), `16.A-f5.py` (D20, D22),
+  prinse din nou.
+
+**Completed:** 22.12, 16:55; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f-4: reparațiile recenziei lui 28.9↑f-3 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 15:30 UTC): „am primit 28.9↑f-3 (`79d30781a`). Am rulat ambele recenzii
+(Opus 5.5: 51093781969; Opus 5.6: 51093787618), și amândouă au găsit același lucru important. f-2 și f-3 nu intră încă; fă
+28.9↑f-4 peste `79d30781a`, iar eu unesc f-2…f-4 împreună după cele două recenzii ale lui f-4. […]”
+**Started:** 22.12, 15:31.
+
+- Rândul CSV rupt de virgulă care se termină cu o celulă goală se sare (`randRupt`): cu separatorul virgulă, orice rând mai
+  lung decât antetul (separatorul la capăt, doar când îl are și antetul); cu orice separator, o valoare sub o coloană fără nume.
+  Cele trei cazuri ale recenziei (cu nota, cu plonjarea lăsată goală, cu separatorul la capătul antetului), toate sărite.
+- Mesajul importului spune și coloana fără nume și separatorul de la capătul antetului; manualul, la zi.
+- „Frezele mele”: o viteză care arată a mii, fără nicio citire bună („1.000.000”, turația „150,500”, și pe un set), are motivul
+  cu marginile, nu „Scrie un număr.”.
+- Limita, scrisă în ADR 0291 și în probă: un număr rupt urmat de ultima valoare lipsă are exact celulele unui rând bun.
+- Probele întâi (pe codul lui 28.9↑f-3 cad două unitare și ambele probe din browser ale „Frezelor mele”; cu motivul reparat,
+  cea din browser cade la import); otrăvurile `28.9f-4.py` 8 / 8, iar U05–U07 din `28.9f-3.py`, mutate, prinse din nou.
+
+**Completed:** 22.12, 15:47; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f-3: reparațiile recenziei lui 28.9↑f-2 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 13:36 UTC): „recenziile lui 28.9↑f-2 […]: Opus 5.5 (51060430415), două
+mărunțișuri; Opus 5.6 (51060435326), un lucru important la probe și trei care ating valorile trimise mașinii. Nu unesc f-2
+singură; fă 28.9↑f-3 peste ea și le unesc împreună […]”
+**Started:** 22.12, 13:37.
+
+- Proba bifei pe altă freză: B și „Freză nouă” au exact aceeași listă sub prag ca A, deci fără golire cade la pasul A → B.
+- Sfatul pentru CSV e „98.4250”, cu punct (cu virgulă se rupea într-un CSV cu virgule și intra cu plonjarea 4250).
+- Un rând CSV cu celule pline în plus se sare, numărat separat, cu motivul în fereastra importului.
+- `vitezaCuMii` prinde și semnul („+18.000” dădea 18 rot/min).
+- Fișa frezei arată vitezele cu `textViteza` („98,4250 mm/min”).
+- `citiriMii` dă doar citirile bune: cea cu mii până la plafon, cu mesajul nou „doar zecimale”.
+- Probele întâi (pe codul lui 28.9↑f-2 cad trei unitare și două din browser); otrăvurile `28.9f-3.py` 11 / 11, iar cele mutate,
+  prinse din nou.
+
+**Completed:** 22.12, 13:55; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f-2: reparațiile recenziei turației scrise cu punct (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 11:06 UTC): „28.9↑f (`68214efc8`) nu intră în `main` încă. Recenziile
+(51039029648, Opus 5.5; 51039059561, Opus 5.6) au găsit două lucruri importante. Fă-le ca 28.9↑f-2, cu proba întâi […]”
+**Started:** 22.12, 11:07.
+
+- O viteză din document sau din bibliotecă cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250”
+  (`textViteza`, `faraAmbiguitate`): neatinsă, rămâne bună și dă același program. În fereastra exportului, în fișa operației,
+  în „Frezele mele”, în seturile pe material și în calculatorul avansului.
+- Motivul spune ambele citiri (`citiriMii`): „Scrie 98425 sau 98,4250, după cum ai vrut.”; la turație, doar cele întregi.
+- Bifa turației mici din „Frezele mele” se golește la altă freză și la „Freză nouă”.
+- CSV-ul frezelor: o viteză care arată a mii sare rândul, numărat separat, cu motivul în fereastra importului.
+- `sugestieRegim` a ieșit; proba judecă `textViteza`, pe care fișa o cheamă.
+- Probele întâi (pe codul lui 28.9↑f cad cinci din cele șase probe din browser); otrăvurile 16 / 16, iar cele 5 mutate din
+  `28.9f.py`, prinse din nou.
+
+**Completed:** 22.12, 11:40; porțile în CI.
+
+## 2026-12-22 — Felia 28.9↑f: turația scrisă cu punct nu mai ajunge `M3 S18` (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (22.12, 08:50 UTC): „owner-ul a zis „Pornește 1, 2 și 3” (22.12, la prânz) la feliile
+auditului din 21.12 […]. **Felia 1 e a ta: turația scrisă cu punct.** E prima, fiindcă mișcă mașina.”
+**Started:** 22.12, 08:50.
+
+- Valorile sugerate (câmpurile goale, rezumatul, sfatul etichetei), fără gruparea miilor; scrise cum se văd, programul
+  câmpurilor goale, octet cu octet.
+- `citesteViteza`: turația, avansul și plonjarea refuză „18.000”, „18,000”, „1.000.000” (în ambele limbi: cititorul primește
+  oricum ambele separatoare ca zecimală), cu forma bună în motiv; câmpurile de milimetri, neschimbate. La fel în „Frezele mele”,
+  în seturile pe material și în calculatorul avansului.
+- Turația mică: sub o zecime din `$30` (din `$$`), altfel 1000 rot/min, o bifă înainte de Exportă și de „Salvează”.
+- Numele probei de toleranță 0 a reliefului, ca în manual (mărunțișul recenziei lui 24.1↑c).
+- Probele întâi, văzute căzând; otrăvurile 21 / 21.
+
+**Completed:** 22.12, 09:25; porțile în CI.
+
 ## 2026-12-21 — Felia 24.1↑c: mărunțișurile recenziei reliefului ca STL / OBJ (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (21.12, 20:08 UTC): „24.1↑a–b e în `main` (unirea 312 […]). Recenzia (50885759891,
@@ -23611,6 +23703,208 @@ owner-ului în sesiunea liniei: „continua cu felia urmatoare din nota liniei�
 **Completed:** 22.12. Secțiunea „Nodul ales” în grilă (X / Y ale nodului și ale mânerelor, în coordonatele foii; „Scoate
 nodul”), doar în Clasic; manualul în ambele limbi; pornirea +0,003 kB. Cu ele, cele trei mărunțișuri ale recenziei 51007172552 (manualul,
 comentariul grilei, proba Insulelor). Otrăvurile 28.2-34: 8 / 8.
+
+## 2026-12-22 — Felia 3.Bp: modelul recenziei, la alegere (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Fă proba” (owner-ul, 22.12, ~11:30), la întrebarea „Fac o probă: aceeași felie recenzată din nou cu Opus 5.6,
+ca să compar?”.
+**Started:** 22.12, 11:40.
+
+- Pachetul agentului fixat (Agent SDK 0.3.333) nu cunoaște Opus 5.6: fără prețul lui, plafonul de 3 $ nu s-ar fi ținut.
+  Prima versiune care îl cunoaște e 0.3.354 (21.12); pachetul trece pe ea.
+- `agent.yml`: intrarea `model` (Opus 5.5 implicit, Opus 5.6), dată prin `env:`; scriptul o judecă după lista albă
+  `MODELE_RECENZIE`, înaintea oricărui cost.
+- Raportul: jetoanele fiecărui model, un preț pe care SDK-ul nu-l știe, și dacă modelul cerut chiar a răspuns.
+- Probele întâi (16 în `agent.recenzie.test.ts`), văzute căzând; otrăvurile `test/otravuri/3.Bp.py`; ancora `A10` din
+  `3.Bg.py` mutată pe lista albă. Rularea la uscat dă modelul ales și refuză Fable.
+
+**Completed:** 22.12, 12:20; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bq: recenzia implicită cu Opus 5.6, două recenzii pe mașină (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Ambele, pe mașină (Recommended)”, răspunsul owner-ului la întrebarea despre recenzii, după proba cu Opus 5.6 (3.Bp).
+**Started:** 22.12, 13:50.
+
+- `MODELE_RECENZIE` începe cu `claude-opus-5-6` (implicitul), iar intrarea `model` a workflow-ului `agent` are implicitul și
+  ordinea la fel.
+- Regula, în ADR 0148 și în CLAUDE.md: pe feliile care mișcă mașina, două recenzii (Opus 5.5 și Opus 5.6), unirea după
+  amândouă; pe restul, una, cu Opus 5.6.
+- Probele întâi (`agent.recenzie.test.ts`, 16; trei căzute pe codul de dinainte).
+
+**Completed:** 22.12, 14:11; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bn: gărzile senderului (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește 1, 2 și 3”, la feliile propuse de auditul din 21.12 (`docs/linii/audit-21-12.md`); felia 2 e a sesiunii
+principale, pe `wip/3.Bn-sender`.
+**Started:** 22.12, 11:30.
+
+- **Mașina oprită (regulile 12–14 ale fluxului):** Pornește și Continuă cer un Idle venit după ultimul răspuns, Reia un Idle
+  sau Hold:0 (`refuzStart`, `refuzContinua`, `refuzReia`, codul `fara-idle`). Panoul Mașina oprește butoanele, cu motivul;
+  rândul „Pornește” din registru și senderul extensiilor citesc aceleași funcții.
+- **Oprirea singură pe linie:** o linie cu `M0` / `M1` lângă alte comenzi se refuză la încărcare (`bariera-amestecata`).
+  Încărcarea ține axul la fiecare oprire (`axPornit`); după `M3`, oprirea are axul pornit: fluxul nu trimite `M5`, jog-ul,
+  palparea și zero-ul Z se refuză (`ax-pornit`). După `M6`, unde senderul oprește axul, opririle nu mai sunt „pornite”.
+- **Consola**, cât lucrarea are un punct de reluare: doar citiri și, la o oprire cu axul oprit, jog-ul (`manual-lucrare`).
+- **Oprește** golește coada și ține comenzile până la banner; un banner neașteptat și o alarmă golesc coada; citirile pleacă
+  și pe un raport Alarm proaspăt. Emulatorul anulează jog-ul la `!`.
+- Probele întâi: `sender.garzi.test.ts` (15), `masina.texte.test.ts` (textele fiecărui refuz, în ambele limbi), învelișul
+  extensiilor; probele vechi pornesc după primul raport, cum o face omul. ADR 0151, manualul, lista `3.Bn.py` (21).
+- Suita unitară întreagă, local: 13 459 de probe, 13 445 trecute, 14 sărite, 0 căzute.
+
+**Completed:** 22.12, 12:20; porțile în CI.
+
+
+## 2026-12-22 — Felia 3.Bo: palparea cu raportarea în inch și portul serial (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** „Pornește 1, 2 și 3”, la feliile propuse de auditul din 21.12 (`docs/linii/audit-21-12.md`); felia 3 e a sesiunii
+principale, pe `wip/3.Bo-inch-serial`, peste 3.Bn.
+**Started:** 22.12, 12:25.
+
+- **Palparea:** citește `$$` după `$G` și ia `$13` (la FluidNC, dacă lipsește, `$Report/Inches`); atingerea, `G92 Z` și `TLO`
+  se înmulțesc cu 25,4 când raportarea e în inch, înaintea lui `G10 L2`. Cu unitatea neștiută, nu coboară și nu scrie
+  (`unitati`).
+- **Sesiunea** ține `unitatiRaport` fără comenzi în plus: din `$$` (om, Setări, palpare) și din `$13=` / `$Report/Inches=`
+  confirmat; uitată la repornire și la deconectare. Panoul arată poziția în mm cât unitatea e știută. O citire tăcută la
+  conectare, încercată întâi, ținea drumul ocupat și refuza Pornește și citirile omului: scoasă (abaterea, în ADR 0152).
+- **Emulatorul** raportează în inch cu `$13` nenul (`MPos`, `WPos`, `WCO`, `$#`, `PRB`; `FS` în inch/min).
+- **Portul serial:** erorile trecătoare continuă citirea; o eroare fatală sau capătul fluxului închid portul, apoi sesiunea
+  primește motivul; capătul fluxului oprește bucla (fără învârtire în gol).
+- Probele întâi: `sender.inch.test.ts` (10), `sender.serial.test.ts` (6); probele palpării de până acum cu pasul `$$`. ADR 0152,
+  manualul (paragraful palpării, în ambele limbi), lista `3.Bo.py` (24).
+
+**Completed:** 22.12, 13:10; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bn-2: pasul amânat al palpării nu mai pleacă după Oprește (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia Opus 5.6 a feliei 3.Bn (51038105002): după Oprește, un pas al palpării amânat până la un Idle proaspăt
+putea pleca singur după banner; în sesiunea principală, pe `wip/3.Bn-sender`.
+**Started:** 22.12, 13:00.
+
+- **Oprește încheie procedura:** sesiunea o încheie pe loc ca „pierdută” (palparea „întreruptă”), cu tot ce aștepta un Idle
+  proaspăt (`G91 G21 G38.2 Z-30.000 F100`, un `G10 L20` după un jog). Până la bannerul de după Oprește nu pune nimic intern în
+  coadă (comanda amânată, citirea WCS-ului, restaurarea de după palpare).
+- **Probele întâi:** două în `sender.garzi.test.ts`, cu un transport în care răspundem noi și un raport Idle între Oprește și
+  banner; pe codul de dinainte pleca `G38.2`, respectiv `G10`. Proba cozii la Continuă judecă acum chiar ramura cozii.
+- **Din recenzie:** butonul Continuă oprit de o procedură spune motivul ei; comentariul „regula 14” din proba extensiilor e
+  regula 12; rândul 3.Bn din fișă, la zi. Textul `fara-idle` din Easy 3Draw, la linia atelierului.
+- ADR 0151 (a doua completare), lista `3.Bn.py` (29).
+
+**Completed:** 22.12, 13:25; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-2: drumul FluidNC, linia ruptă după o eroare serială, WCO-ul după $13 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile feliei 3.Bo (51038638745, Opus 5.5; 51038651965, Opus 5.6); în sesiunea principală, pe
+`wip/3.Bo-inch-serial`, peste 3.Bn-2.
+**Started:** 22.12, 12:55.
+
+- **FluidNC:** cititorul răspunsurilor ia ca date și setările cu nume (`$Report/Inches=Off`, `$/axes/x/…=`, `$N0=…`). Înainte,
+  palparea la un FluidNC fără `$13` în `$$` primea un răspuns gol și se oprea mereu cu `unitati`; acum merge mai departe cu `$#`.
+- **Octeții pierduți:** portul serial anunță sesiunea după o eroare trecătoare (al treilea apel, opțional, al lui `porneste`).
+  Sesiunea aruncă bucata de linie începută (coada ei, singură, nu face o linie validă); cu ceva în drum (o comandă, o lucrare, o procedură) închide legătura cu
+  motivul `date-pierdute`, altfel citirea merge mai departe, cu un rând în jurnal.
+- **WCO-ul:** o unitate schimbată îl uită până vine unul nou; emulatorul îl retrimite după `$13`, ca GRBL.
+- Probele întâi, văzute căzând (linia lipită dădea Z −2,010). Proba lui 3.Bn-2 are aici și pasul `$$` al palpării.
+  ADR 0152 (completarea, precizia corectată), lista `3.Bo.py` (31; U28, aruncarea cozii, scăpată, cu codul scos).
+
+**Completed:** 22.12, 13:30; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bn-3: nicio procedură nouă între Oprește și banner (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bn-2 (Opus 5.5, 51045240798; Opus 5.6, 51045249767): o procedură pornită între Oprește și banner
+scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principală, pe `wip/3.Bn-sender`.
+**Started:** 22.12, 13:35.
+
+- **Gardă până la banner:** cât sesiunea așteaptă bannerul de după Oprește, raportul venit înainte nu se mai citește
+  (`fara-raport`), deci zero-ul, WCS-ul, palparea și jog-ul se refuză; înainte, un `G10 L20` intra în coadă și scria Z0 după
+  banner, cu zero-ul arătat „pierdut”.
+- **Motivul procedurii întâi:** Pornește și Continuă îl arată înaintea lui `fara-idle` (`refuzLucrare`, în `proceduri.ts`).
+- **Probele întâi:** două în `sender.garzi.test.ts` (23), văzute căzând pe codul de dinainte.
+- ADR 0151 (a treia completare), lista `3.Bn.py` (31).
+
+**Completed:** 22.12, 14:00; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-3: octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bo-2 (Opus 5.5, 51045708002; Opus 5.6, 51045712730); în sesiunea principală, pe
+`wip/3.Bo-inch-serial`, peste 3.Bn-3.
+**Started:** 22.12, 13:58.
+
+- **Legătura se închide** și cât lucrarea are un punct de reluare (`cuPunctDeReluare`, deci și la o oprire M0 / M6: bannerul
+  unei reporniri pierdut lăsa Continuă să trimită restul programului după o placă fără poziție), și cât se așteaptă bannerul de
+  după Oprește (pierdut chiar el, sesiunea îl aștepta la nesfârșit).
+- **Probele întâi:** trei în `sender.inch.test.ts`; două văzute căzând pe codul de dinainte, a treia păzește ramura `scrisa`.
+- **Completul vechi (51045702572)** a căzut la `extensii.masina.spec.ts:164`: proba pornea imediat după Oprește, iar din 3.Bn
+  pornirea așteaptă bannerul; proba așteaptă acum butonul Pornește (în 3.Bn-3).
+- ADR 0152 (a doua completare), lista `3.Bo.py` (34; U13, U14, U30 reancorate, U34–U36 noi).
+
+**Completed:** 22.12, 14:04; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-4: mărunțișurile recenziilor lui 3.Bn-3 și 3.Bo-3 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bn-3 și 3.Bo-3 (Opus 5.5, 51052971539; Opus 5.6, 51052989739): nimic important, patru mărunțișuri;
+în sesiunea principală, pe `wip/3.Bo-inch-serial`.
+**Started:** 22.12, 14:10.
+
+- `refuzLucrare` înlocuiește doar „fără Idle” (și lipsa unui motiv) cu motivul procedurii; „fără program” și „faza” rămân.
+- Motivul `date-pierdute`, în ambele limbi: și lucrarea pornită sau oprită la M0 / M6, și repornirea de după Oprește.
+- ADR 0151 (după banner, jog-ul poate pleca pe raportul de dinainte, până la primul raport nou) și ADR 0152 (fără lucrare, se
+  poate pierde și bannerul unei reporniri, fără urmări asupra lucrării), cu comentariul din `sesiune.ts`.
+- Proba întâi; otrava U37 în `3.Bo.py` (35); B31 reancorată în `3.Bn.py`.
+
+**Completed:** 22.12, 14:14; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-5: Pornește spune procedura pe tot drumul ei (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia lui 3.Bo-4 cu Opus 5.5 (51054759155): un lucru important, fără mișcare; în sesiunea principală, pe
+`wip/3.Bo-inch-serial`.
+**Started:** 22.12, 14:18.
+
+- **Cauza:** `refuzStart` spunea „faza” și cât o comandă era în drum sau în coadă (pasul unei proceduri), iar `refuzLucrare`
+  (3.Bo-4) înlocuiește doar „fără Idle”: cât cobora `G38.2`, Pornește era oprit fără motiv, iar mesajul apărea între pași.
+- **Reparația, la rădăcină:** „faza” e doar faza; o comandă în drum sau în coadă e „fără Idle”, ca la `refuzContinua`. Pornirea
+  rămâne refuzată exact ca înainte; se schimbă doar codul (și pentru extensii, la o comandă în coadă).
+- **Proba întâi** (`sender.garzi.test.ts`), văzută căzând pe codul de dinainte; proba extensiilor (`masina.extensii.test.ts`),
+  cu codul nou; setul senderului 213 / 0.
+- **Orele** lui 3.Bo-3 și 3.Bo-4, îndreptate după commit-uri (erau scrise înainte).
+- ADR 0151 (a patra completare), documentul API al extensiilor, lista `3.Bo.py` (36, U38).
+
+**Completed:** 22.12, 14:24; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-6: otrăvurile gărzilor, din nou pe rândul lor (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenziile lui 3.Bo-5 (Opus 5.5, 51057254575: nimic; Opus 5.6, 51057260859: un lucru important doar la probe și
+două mărunțișuri) și a lui 3.Bo-4 cu Opus 5.6 (51054774147: aceeași greșeală, deja reparată în 3.Bo-5, și două mărunțișuri);
+în sesiunea principală, pe `wip/3.Bo-inch-serial`.
+**Started:** 22.12, 15:15.
+
+- **Otrăvurile:** B01 și B26 (`3.Bn.py`, Idle-ul proaspăt și bannerul cerute la Pornește) și P09 (`3.Xc.py`, coada) citau
+  rândurile vechi din `refuzStart`, deci erau VOID; mutate pe rândul nou și rulate din nou. P09 cere o probă a gărzii pe coadă
+  cu un Idle proaspăt alături (`masina.extensii.test.ts`): fluxul nu ajunge singur acolo, dar garda se judecă direct.
+- **Textele:** comentariul lui `refuzStart` („faza nu trece singură”) și cel din panou, ADR 0151 (completarea a treia: motivul
+  procedurii ia locul lui „fără Idle”) și rândul lui 3.Bo-4 din fișă (fără program, rândul „Pornește” din meniu spune motivul;
+  butonul rămâne fără text).
+- **Proba senderului prin extensie** (`extensii.masina.spec.ts:84`) a căzut în completul unirii 333 (51057227128): apăsa
+  Oprește în mers (programul de probă ține ~30 s la viteza 10), deci mașina simulată intra în ALARM:3, iar Pornește aștepta
+  pe drept deblocarea. Repararea din 3.Bn-3 (așteaptă Pornește) nu trecuse niciodată prin CI: completul ei fusese oprit ca
+  suprapus. Reprodusă local, în Edge (indicatorul: „Alarmă ALARM:3”); acum proba pune pauză, așteaptă Hold:0, apoi oprește,
+  ca un GRBL care nu pierde poziția: fișierul întreg, de trei ori, 12 / 12.
+- Celelalte cinci otrăvuri VOID din `3.Xc.py` (P02, K01, E01, E07, E08) sunt dinainte, aceleași pe `main`.
+
+**Completed:** 22.12, 15:32; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-7: mărunțișurile recenziei lui 3.Bo-6 (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia lui 3.Bo-6 cu Opus 5.6 (51069282415): nimic important, două mărunțișuri; în sesiunea principală, pe
+`wip/3.Bo-inch-serial`.
+**Started:** 22.12, 15:33.
+
+- Comentariul lui `refuzStart` și ADR 0151 (completarea a patra): `faza` vine doar din fază; lucrarea în curs se termină
+  singură, cea oprită sau suspendată așteaptă omul (textul de dinainte spunea că nicio fază nu trece singură).
+- Otrăvurile rămase fără ancoră după mutările din 3.Bn: D03 și D04 (`28.9d-2.py`, citirea cu un Idle proaspăt, comanda
+  manuală cât alta e în drum) și M01 (`28.2-7.py`, Pornește cere întâi legătura), mutate pe codul de azi și rulate din nou.
+
+**Completed:** 22.12, 15:39; otrăvurile D03, D04 și M01 prinse; recenzia Opus 5.6 (51072243911): nimic important (orele rândului, îndreptate).
 
 ## 2026-12-22 — Felia 28.2↑-35: textul în grila proprietăților din Clasic, pe grupuri (Model: Claude Opus 5.5)
 

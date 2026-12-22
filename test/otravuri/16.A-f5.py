@@ -53,11 +53,12 @@ o('D17', ST, "  const rot = puncteRotunjite(linii);", "  const rot = linii;", 'm
 o('D18', ST, "    if (!ultim && !(r > rl)) continue;", "", 'm', '„Pornește de la…” păstrează punctele contopite (r egal)')
 # ── CSV-ul ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('D19', FF, "  desenata: 'desenata', 'desenată': 'desenata',", "  'desenată': 'desenata',", 'm', 'felul „desenata” necunoscut în CSV')
-o('D20', FF, "[numar(n[0], virgula) ?? Number.NaN, numar(n[1], virgula) ?? Number.NaN]", "[numar(n[0], false) ?? Number.NaN, numar(n[1], false) ?? Number.NaN]", 'm',
+# D20 și D22, mutate în 28.9↑f-5 (`numar` și `puncte` nu mai primesc `virgula`).
+o('D20', FF, "[numar(n[0]) ?? Number.NaN, numar(n[1]) ?? Number.NaN]", "[Number(n[0]), Number(n[1])]", 'm',
   'punctele fără virgula zecimală')
 o('D21', FF, "    const diametru = nr('diametru') ?? (pct ? 2 * pct[pct.length - 1]![0] : undefined);", "    const diametru = nr('diametru');", 'm',
   'diametrul nescris nu vine din ultimul punct')
-o('D22', FF, "    const pct = fel === 'desenata' ? puncte(cel('puncte'), virgula) : undefined;", "    const pct = puncte(cel('puncte'), virgula);", 'm',
+o('D22', FF, "    const pct = fel === 'desenata' ? puncte(cel('puncte')) : undefined;", "    const pct = puncte(cel('puncte'));", 'm',
   'punctele puse pe orice fel')
 # ── Editorul (e2e) ───────────────────────────────────────────────────────────────────────────────────────────────────
 o('D23', SD, "const lipit = (x: number): number => Math.round(x / PAS_TRAS) / 10;", "const lipit = (x: number): number => x;", 'e2e', 'tragerea fără lipire la 0,1 mm')
