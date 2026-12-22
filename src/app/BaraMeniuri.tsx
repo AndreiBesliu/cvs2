@@ -649,6 +649,8 @@ export function FileFoi(p: {
     const f = p.foi[j];
     if (!f) return;
     e.preventDefault();
+    // Meniul era al foii de până acum: se închide, ca „Duplică” sau „Șterge” să nu lucreze pe ea (recenzia lotului -15…-33).
+    if (meniu !== null) setMeniu(null);
     p.onActiveaza(f.id);
     rand.current?.querySelector<HTMLButtonElement>(`[data-fila-foaie="${CSS.escape(f.id)}"]`)?.focus();
   };

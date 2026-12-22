@@ -440,6 +440,18 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-36)
+
+Mărunțișurile recenziei lotului -15…-33 (50986373766, fără nimic important), cerute de sesiunea principală pe 22.12:
+
+- **Proba timpului lipsă atinge ramura din App.** Proba unitară chema doar `timpRespins`, deci `setTimpTraseu(null)` pus la
+  loc în App trecea, iar fila rămânea pe „Se calculează…”. Proba în browser (`clasic.trasee.spec.ts`) lasă workerul CAM să
+  pornească pentru traseu și îl oprește pentru estimarea timpului: promisiunea lui `timpTraseu` e respinsă, iar fila trebuie
+  să spună „Timpul nu se poate estima: estimarea s-a oprit…”. Pe ramura de dinainte (`setTimpTraseu(null)`), proba cade.
+- **Săgețile, Home și End în filele foilor** schimbau foaia activă cu meniul foii vechi încă deschis (`aria-expanded` pe fila
+  veche), deci „Duplică” sau „Șterge”, atinse cu Tab, lucrau pe foaia veche. Acum închid meniul, cu proba pe toate patru taste.
+- **Documentele:** rândurile lui -5, -32, -33 și -31 din fișa etapei stau în ordinea orei; starea liniei (`aranjamente.md`) e la zi.
+
 ## Implementarea (28.2↑-31)
 
 Grila proprietăților (pornită de sesiunea principală pe 22.12, după -33). **Felia s-a împărțit**, ca -5: grila aici, nodul

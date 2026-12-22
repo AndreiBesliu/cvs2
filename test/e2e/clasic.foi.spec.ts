@@ -84,6 +84,29 @@ test('clic dreapta pe o filă dă meniul foii: Duplică adaugă o filă; Escape 
   await expect(fila(page, 1)).toBeFocused();
 });
 
+test('cu meniul unei file deschis, săgețile, Home și End trec pe altă filă și închid meniul (recenzia lotului -15…-33)', async ({ page }) => {
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(file(page).getByRole('tab')).toHaveCount(1);
+  await file(page).getByRole('button', { name: 'Foaie nouă' }).click();
+  await file(page).getByRole('button', { name: 'Foaie nouă' }).click();
+  await expect(file(page).getByRole('tab')).toHaveCount(3);
+  const meniu = page.locator('.file-foi-meniu [role="menu"]');
+  for (const tasta of ['ArrowRight', 'ArrowLeft', 'Home', 'End'] as const) {
+    await fila(page, 1).click();
+    await fila(page, 1).click({ button: 'right' });
+    await expect(meniu).toBeVisible();
+    await expect(fila(page, 1)).toBeFocused();
+    await page.keyboard.press(tasta);
+    const k = tasta === 'ArrowRight' || tasta === 'End' ? 2 : 0;
+    await expect(fila(page, k)).toHaveAttribute('aria-selected', 'true');
+    // Meniul foii vechi s-a închis: nicio filă nu-l mai spune deschis, deci Duplică sau Șterge n-ar lucra pe foaia veche.
+    await expect(meniu).toHaveCount(0);
+    for (let j = 0; j < 3; j++) await expect(fila(page, j)).toHaveAttribute('aria-expanded', 'false');
+  }
+});
+
 for (const f of ['masina', 'imprimanta'] as const) {
   test(`cu fereastra ${f === 'masina' ? 'Mașina' : 'Imprimanta'} deschisă, filele foilor nu stau peste ea (felia 28.2↑-32)`, async ({ page }) => {
     await cuAranjament(page, 'clasic');

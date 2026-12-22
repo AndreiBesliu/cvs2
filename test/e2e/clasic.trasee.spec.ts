@@ -94,6 +94,20 @@ test('o schimbare a documentului: un refuz al traseului se spune în filă, iar 
   await expect(panou(page).locator('tr[data-trasee-rand]')).toHaveCount(2);
 });
 
+test('estimarea timpului care cade (workerul n-a pornit): fila spune că timpul lipsește, cu motivul nostru, nu „se calculează” (recenzia lotului -15…-33)', async ({ page }) => {
+  // Prima încărcare a workerului CAM e a traseului; de la a doua (timpul), workerul nu mai pornește: promisiunea e respinsă.
+  let cereri = 0;
+  await page.route(/lucratorCam-[^/]*\.js$/, (r) => { cereri++; return cereri === 1 ? r.continue() : r.abort(); });
+  await cuAranjament(page);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await douaForme(page);
+  await fila(page, 'Trasee').click();
+  await panou(page).locator('[data-trasee-arata]').click();
+  await expect(panou(page).locator('.trasee-refuz')).toHaveText(/^Timpul nu se poate estima: estimarea s-a oprit înainte de capăt/, { timeout: 15000 });
+  expect(cereri).toBeGreaterThanOrEqual(2);
+});
+
 for (const limba of ['ro', 'en'] as const) {
   test(`la 1024 px, cu fontul lat (${limba}): rândurile filei Trasee încap în panou`, async ({ page }) => {
     await cuAranjament(page, true, limba);
