@@ -163,6 +163,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 22.12.2026, noaptea (după unirile 338–340)
+
+- **În `main`:** 338 (28.9↑f…f-5, `5f74c2cf4`), 339 (28.2↑-35…-42, `3b9a3d5ba`), 340 (10.9↑f, `560b31dd5`). Completele
+  51130566895 (338) și 51153930427 (339–340). Pe test e `18652b61d` (338), cu proba de fum bună.
+- **Recenziile pe toată felia** după mai multe runde pe același loc (28.9↑f, 28.2↑-35…-42) n-au găsit nimic important;
+  liniile au trecut pe probe pe proprietate (12 480 de rânduri CSV; toate înălțimile formei pentru bara selecției).
+- **La linii:** 28.9↑f-6, 28.2↑-43, 10.9↑f-2 (mărunțișuri). 28.2↑-38, doar la cuvântul owner-ului.
+
 ## Starea pe 22.12.2026, seara (după unirile 331–337)
 
 - **În `main`:** 331 (10.9↑e-7, `92889715a`), 332 (3.Bq, `04538ce3e`), 333 (senderul 3.Bn…3.Bn-3, 3.Bo…3.Bo-6,
