@@ -438,6 +438,8 @@ aici, grila proprietăților în 28.2↑-31, fiecare de ~½ zi.
 - **Ancora, colțurile și „Ce ține fix Alt”** rămân în bara de sus, ca în Insule, până la fila Unealta (28.2↑-31).
 - **Pornirea:** bara vine în bucata barei de meniuri; modulul editării are încă un `lazy` și un loc: pornirea 117,115 kB
   (+0,010; cu ușa și cu Atelierul 124,424 / 125). Totalul +0,9 kB.
+- **Otrăvurile 28.2-5:** 13 / 14; E09 (bara care se rupe pe două rânduri) e practic echivalentă azi: la 1024 px, cu fontul
+  lat, bara încape oricum pe un rând.
 
 ## Implementarea (28.2↑-15)
 

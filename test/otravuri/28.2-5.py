@@ -40,5 +40,7 @@ o('E07', B, "          try { localStorage.setItem(CHEIE_LACAT, v ? '1' : '0'); }
   "", 'e2e', 'lacătul nu rămâne după reîncărcare')
 o('E08', B, "    if (p.aplica(text)) { setText(p.valoare); setScris(false); }", "    if (p.aplica(text)) { setScris(false); }", 'e2e',
   'rotirea aplicată rămâne în câmp')
+# E09, practic echivalentă azi: la 1024 px, cu fontul lat, în ambele limbi, bara încape pe un rând și fără `nowrap`;
+# rămâne în listă ca pază, dacă bara primește câmpuri noi.
 o('E09', C, "  white-space: nowrap;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.bara-context .context-nume",
   "  flex-wrap: wrap;\n  font-size: 0.8125rem;\n}\n.bara-context .context-nume", 'e2e', 'bara se rupe pe două rânduri, iese din locul ei')
