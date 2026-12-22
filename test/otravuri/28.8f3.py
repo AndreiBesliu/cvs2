@@ -14,12 +14,14 @@ DLG = 'src/ui/DialogExport.tsx'
 FIS = 'src/ui/FisaOperatie.tsx'
 
 # E01 reorientată la 28.9↑f-8 (22.12): `param` a devenit `param: paramVazut` (28.8↑i)
-o('E01', DLG, 'total: ordine.length, doarCitire,', 'total: operatii.length + 1, doarCitire,', 'e2e', 'totalul din „locul N din M”, altul decât al ordinii')
+# E01 reorientată la 28.9↑f-8 (22.12): totalul vine pe fiecare fișă (`total={poz.n}`, al foii cu „Toate foile”, 28.8↑q); cel din context rămâne doar rezervă
+o('E01', DLG, 'loc={poz.nr - 1} total={poz.n} c={contextFisa} />', 'loc={poz.nr - 1} total={poz.n + 1} c={contextFisa} />', 'e2e', 'totalul din „locul N din M”, altul decât al ordinii')
 o('E02', DLG, "doarCitire, schimba, randBun,", "doarCitire, schimba: () => undefined, randBun,", 'e2e', 'fișa nu mai schimbă nimic')
 # E03 reorientată la 28.9↑f-8 (22.12): contextul are `hartie` în locul lui `treceri` (28.8↑h)
 o('E03', DLG, 'greseliRand, conflict, hartie:', 'greseliRand, conflict: undefined, hartie:', 'e2e', 'conflictul frezelor nu ajunge în fișă')
 # E04 reorientată la 28.9↑f-8 (22.12): contextul e scris pe alte rânduri
-o('E04', DLG, 'grosimeFoaie, supracursaCitita, cuSupracursa,', 'grosimeFoaie: undefined, supracursaCitita, cuSupracursa,', 'e2e', 'fișa fără grosimea foii (gaura incrustației)')
+# E04 reorientată la 28.9↑f-8 (22.12): grosimea vine pe fiecare rând (`o.grosime`, 28.8↑q); cea din context rămâne doar rezervă
+o('E04', FIS, '  const grosimeFoaie = o.grosime ?? grosimeActiva;', '  const grosimeFoaie: number | undefined = undefined;', 'e2e', 'fișa fără grosimea foii (gaura incrustației)')
 o('E05', DLG, "supracursaCitita, cuSupracursa, onAlegeUrechi,", "supracursaCitita, cuSupracursa: false, onAlegeUrechi,", 'e2e',
   'desenul adâncimii fără supracursă')
 o('E06', FIS, "  const p = o ? param[o.cheie] : undefined;", "  const p = o ? param[[...dupaCheie.keys()][0] ?? o.cheie] : undefined;", 'e2e',

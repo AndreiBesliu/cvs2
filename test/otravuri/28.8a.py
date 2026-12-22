@@ -59,4 +59,7 @@ o('E10', DLG, '          {stare && !stare.ok && !cere && !coliziuni && ((m) => (
 SETURI = {
     'grupuri': ['test/unit/export.grupuri.test.ts'],
 }
-E2E = ['test/e2e/export.fisa.spec.ts', 'test/e2e/otravuri-23c.spec.ts', 'test/e2e/gaurire.spec.ts', 'test/e2e/supracursa.spec.ts']
+# `export.greseli.spec.ts`, adăugat la 28.9↑f-8 (22.12): de la 28.8↑h, un cerc care nu se găurește oprește Exportă înainte de
+# clic, deci `gaurire.spec.ts` nu mai ajunge la un refuz al calculului; E10 o prinde refuzul regiunii păstrate de acolo.
+E2E = ['test/e2e/export.fisa.spec.ts', 'test/e2e/otravuri-23c.spec.ts', 'test/e2e/gaurire.spec.ts', 'test/e2e/supracursa.spec.ts',
+       'test/e2e/export.greseli.spec.ts']
