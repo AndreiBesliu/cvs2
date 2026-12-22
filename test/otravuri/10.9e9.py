@@ -1,6 +1,8 @@
 # Lista de otrăvuri a feliei 10.9↑e-9 (catalogul controalelor: regula prudentă după nume, nu după domeniu; ADR 0262),
 # 22.12.2026, alese de autor. Înlocuiește lista 10.9e8: păstrează otrăvurile ei al căror cod a rămas (citirea valorilor,
-# lista albă, pozițiile, ciocnirile de nume, `enum`) și adaugă W01–W30 pe codul nou al cititorului. Se rulează cu
+# lista albă, pozițiile, ciocnirile de nume, `enum`) și adaugă W01–W33 pe codul nou al cititorului. W19 (`L[0] = …`
+# fără scrierea lui `L`) a fost scoasă, practic echivalentă: o proprietate a listei citită așa e o citire în afara listei albe,
+# care face lista necunoscută oricum. W28 a scăpat întâi și a cerut probele parametrului cu valoare implicită. Se rulează cu
 # `scripts/otravuri.py` (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
@@ -53,7 +55,6 @@ o('W15', V, "      const deLaMap = metoda === 'map' && permisa ? (scrisa", "    
 o('W16', V, "    else if (obiect) this.citire(obiect, permisa);", "    else if (obiect) this.citire(obiect, true);", 'ca', 'o formă nepermisă pe listă nu se numără')
 o('W17', V, "    const permisa = CU_FUNCTIE.has(metoda) ? functieAdmisa(cb, metoda) : true;", "    const permisa = CU_FUNCTIE.has(metoda) ? cb !== null : true;", 'ca', 'orice funcție scrisă pe loc e admisă')
 o('W18', V, "        if (p?.type === 'Identifier' && sir(p, 'value') === 'length' && o?.type === 'Identifier') this.citire(o, true);", "        if (p?.type === 'Identifier' && o?.type === 'Identifier') this.citire(o, true);", 'ca', 'orice proprietate a listei e în lista albă')
-o('W19', V, "          if (o?.type === 'Identifier') this.tipar(o, null);\n          else this.parcurge(x.object);", "          this.parcurge(x.object);", 'ca', 'L[0] = … nu e o scriere a lui L')
 o('W20', V, "      case 'AssignmentExpression':\n        this.tipar(x.left, null);", "      case 'AssignmentExpression':\n        this.parcurge(x.left);", 'ca', 'atribuirea nu scrie numele')
 o('W21', V, "      case 'UpdateExpression':\n        this.tipar(x.argument, null);", "      case 'UpdateExpression':\n        this.parcurge(x.argument);", 'ca', 'k++ nu scrie')
 o('W22', V, "        else this.tipar(st, null);", "        else this.parcurge(st);", 'ca', 'for (k of w) nu scrie')

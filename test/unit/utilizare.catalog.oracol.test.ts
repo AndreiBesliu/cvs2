@@ -49,6 +49,8 @@ const SCENE: readonly string[] = [
   "{['a', 'b'].flatMap((k: 'a' | 'b', i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; })}",
   "{['a', 'b'].reduceRight((s, k: 'a' | 'b', i, arr) => { if (i === 1) (arr as string[])[0] = 'z'; return <input data-camp={k} />; }, 0)}",
   "{['a', 'b'].map(((k: 'a' | 'b', i, arr) => { if (i === 0) (arr as string[])[1] = 'z'; return <input data-camp={k} />; }))}",
+  "{['a', 'b'].map((k) => { const f = (k = 'z') => <input data-camp={k} />; return f(); })}",
+  "{['a', 'b'].map((k) => { const [k = 'z'] = []; return <input data-camp={k} />; })}",
   "{['a', 'b'].findLast((k: 'a' | 'b', i, arr) => { if (i === 1) (arr as string[])[0] = 'z'; <input data-camp={k} />; return false; })}",
   // Citite, exact.
   "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}",

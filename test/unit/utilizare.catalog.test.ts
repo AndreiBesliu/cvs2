@@ -383,6 +383,8 @@ test('regula prudentă, după nume: o singură legare și nicio scriere în func
     "function P(k: 'x' | 'y') { function k() {} return <input data-camp={k} />; }",
     "function P(k: 'x' | 'y') { class k {} return <input data-camp={k} />; }",
     "function P(k: 'x' | 'y') { const f = (k) => k; return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { const f = (k = 'z') => k; return <input data-camp={k} />; }",
+    "function P(k: 'x' | 'y') { const [k = 'z'] = []; return <input data-camp={k} />; }",
   ]) assert.equal(camp(t), null, t);
   // O scriere a numelui oriunde în funcție, și dintr-o funcție dinăuntru.
   for (const t of [
