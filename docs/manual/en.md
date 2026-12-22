@@ -2169,7 +2169,7 @@ missing ones.
 computer. **Import…** also reads a CSV (saved from Excel, for example) with a header row and the columns `nume`, `fel`
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` or `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (the T), `turatie`, `avans`, `plonjare`, `pas`,
 `pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` and `coada`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
-the T is 1, the spindle speed 18,000, the feed 1,000, the plunge 300, the step-down half the diameter (for a flat bit) or
+the T is 1, the spindle speed 18000, the feed 1000, the plunge 300, the step-down half the diameter (for a flat bit) or
 1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; numbers may use a decimal comma, and with `,`
 as the separator only inside quotes (“"98,4250"”). With `,`, a number with a comma and no quotes splits into two cells: a row
 with more cells than the header has named columns is skipped, even when the extra cells are empty (a separator at the end of

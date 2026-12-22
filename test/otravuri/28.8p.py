@@ -47,8 +47,9 @@ o('P14', VO, '    const { regim: _r, ...fara } = x;\n    void _r;\n    return fa
 o('P15', VO, '  return { ...x, regim: { turatie: regim.turatie, avans: regim.avans, plonjare: regim.plonjare } };',
   '  return { regim: { turatie: regim.turatie, avans: regim.avans, plonjare: regim.plonjare }, ...x };', 'mana',
   'valorile vechi din document câștigă peste cele scrise')
-o('P16', ER, '  if (!gol(r.turatie) && !intregInMargini(r.turatie, max)) rez.push(\'turatie\');',
-  '  if (!gol(r.turatie) && !inMargini(r.turatie, max)) rez.push(\'turatie\');', 'mana', 'o turație cu zecimale trece')
+# P16, mutată în 28.9↑f-6: felia 28.9↑f a rescris `campuriRegimGresite` (vitezele citite cu `citesteViteza`).
+o('P16', ER, "  if (!gol(r.turatie) && !(t !== null && Number.isInteger(t) && t >= 1 && t <= max)) rez.push('turatie');",
+  "  if (!gol(r.turatie) && !(t !== null && t >= 1 && t <= max)) rez.push('turatie');", 'mana', 'o turație cu zecimale trece')
 o('P17', ER, 'return { turatie: x(r.turatie, TURATIE_IMPLICITA), avans: x(r.avans, AVANS_IMPLICIT), plonjare: x(r.plonjare, PLONJARE_IMPLICITA) };',
   'return { turatie: x(r.turatie, TURATIE_IMPLICITA), avans: x(r.avans, PLONJARE_IMPLICITA), plonjare: x(r.plonjare, PLONJARE_IMPLICITA) };', 'mana',
   'avansul gol ia plonjarea')

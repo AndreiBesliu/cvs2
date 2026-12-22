@@ -89,8 +89,9 @@ o('E06', FM, "return { ...f, nume: c.nume.trim() === '' ? numePropus(f, ro) : c.
 o('E07', FM, 'onClick={() => { setStergere(true); }}', 'onClick={sterge}', 'e2e', 'ștergerea fără întrebare')
 o('E08', FM, '    if (stergere) setStergere(false);', '    if (stergere && !stergere) setStergere(false);', 'e2e',
   'Escape pe întrebarea ștergerii închide fereastra')
-o('E09', FM, "setImportat({ freze: r.freze, sarite: r.sarite, politica: 'amandoua' });",
-  "setImportat({ freze: r.freze, sarite: r.sarite, politica: 'inlocuieste' });", 'e2e', 'importul înlocuiește implicit')
+# E09, mutată în 28.9↑f-6: importul ține și `vitezeMii` și `celuleMulte` (28.9↑f-2, f-3).
+o('E09', FM, "vitezeMii: r.vitezeMii, celuleMulte: r.celuleMulte, politica: 'amandoua' });",
+  "vitezeMii: r.vitezeMii, celuleMulte: r.celuleMulte, politica: 'inlocuieste' });", 'e2e', 'importul înlocuiește implicit')
 o('E10', FM, 'sarite: r.sarite + importat.sarite', 'sarite: r.sarite', 'e2e', 'rândurile greșite ale fișierului nu se numără')
 o('E11', S, '    canal.onmessage = () => { void b.reincarca(); };', '    canal.onmessage = () => undefined;', 'e2e',
   'cealaltă filă nu vede freza nouă')
