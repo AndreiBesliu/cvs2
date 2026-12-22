@@ -137,7 +137,7 @@ test('suprafața stă la cel mult toleranța de fiecare punct al grilei, pe o da
   }
 });
 
-test('toleranța 0 păstrează fiecare punct: abaterea e 0, iar un relief zgomotos are plasa întreagă', () => {
+test('la toleranța 0, suprafața trece prin fiecare punct: abaterea e 0, iar un relief zgomotos (fără puncte pe un plan cu vecinele) are plasa întreagă', () => {
   const nx = 60, ny = 45, r0 = aleator(9), z = grila(nx, ny, () => r0() * 3);
   const r = plasaRelief(z, nx, ny, 0.5, { toleranta: 0, baza: null });
   assert.ok(r.ok);

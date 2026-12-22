@@ -2135,7 +2135,12 @@ Points are kept to 0.0001 mm. The details of a drawn bit show the diameter, the 
 - **Note**: the maker, the code, where it came from;
 - **Group**: left empty, the bit sits under its kind; the list under the field has your groups.
 
-The profile on the right is to scale. Numbers take a comma or a point. **Save** keeps the bit, and **Discard changes** puts
+The profile on the right is to scale. Numbers take a comma or a point; the spindle speed, feed and plunge, no dot or comma
+between thousands: “18,000” is a mistake on the field, and the message gives both readings (“write 18000 or 18, whichever you
+meant”). A value with exactly three decimals (98.425 mm/min, a feed from inches) is written “98.4250”, and the window shows it
+so. A spindle speed below a tenth of `$30` (from the settings
+kept in **Settings › My machine**), or below 1000 rpm without them, asks for the **This spindle speed is what I want** tick
+before **Save**. **Save** keeps the bit, and **Discard changes** puts
 back what was there (in **List**, it also closes the editor). If you pick another bit or close the window with unsaved changes, they are saved on their own when they
 are valid; otherwise the window stays and shows the fields to fix. **Duplicate** makes a copy of the bit, and **Delete…** asks
 first; projects that use it keep their copy.
@@ -2165,7 +2170,14 @@ computer. **Import…** also reads a CSV (saved from Excel, for example) with a 
 (`plata`, `v`, `gravare`, `bila`, `toroidala`, `conica`, `burghiu`, `rotunjire`, `ogee`, `ogee-roman`, `panou` or `desenata`), `diametru`, `unghi`, `varf`, `raza`, `treapta`, `numar` (the T), `turatie`, `avans`, `plonjare`, `pas`,
 `pas_lateral`, `tais`, `taisuri`, `nota`, `grup`, `puncte`, `lungime_libera` and `coada`, in any order (`raza` for bull nose, tapered and profile bits, `treapta` for the Roman ogee, `varf` for engraving and raised panel bits). A drawn bit (`fel` `desenata`) has its points in `puncte`, r and h pairs separated by “|” (for example `0 0 | 2 0 | 3 1.5 | 6 4`); without a diameter, it comes from the last point. Only `nume`, `fel` and `diametru` are required; without the others,
 the T is 1, the spindle speed 18,000, the feed 1,000, the plunge 300, the step-down half the diameter (for a flat bit) or
-1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; with `;`, numbers may use a decimal comma.
+1 mm, and the stepover 40 %. The separator (`;`, `,` or tab) is found on its own; numbers may use a decimal comma, and with `,`
+as the separator only inside quotes (“"98,4250"”). With `,`, a number with a comma and no quotes splits into two cells: a row
+with more cells than the header has named columns is skipped, even when the extra cells are empty (a separator at the end of
+the row), however the header ends (it does not come in with its values moved to the next column). With any separator, a row with a value under a column
+with no name is skipped as well. The window says how many were skipped so. The spindle
+speed, feed and plunge are written without a dot or comma between thousands (signed too): a row with “18.000”, or with a
+quoted “18,000”, is skipped (it does not become 18 rpm or 1 mm/min), and the window says how many were skipped so; a feed
+with exactly three decimals is written “98.4250”, with a point, which reads right with any separator.
 Before importing, you choose what happens to a name that already exists: **Keep both** (the default; the new one gets
 “(2)”), **Replace** or **Skip**. Rows that are wrong are skipped and counted. The values per material travel only in the JSON
 file: a CSV does not have them, and imported over a bit with sets, it leaves them.
@@ -2839,10 +2851,17 @@ material changed after the choice does not change the bit by itself: the “chan
 with **Take the new values**.
 
 A bit **Entered by hand** has, in the Bit group, right under the **From my bits** list, a collapsed row that says the spindle
-speed, feed and plunge it cuts with (for example “Spindle speed, feed and plunge: the defaults (18,000 rpm, 1,000 and 300
+speed, feed and plunge it cuts with (for example “Spindle speed, feed and plunge: the defaults (18000 rpm, 1000 and 300
 mm/min)”). Expanded with a click, it has the **Spindle speed** (rpm, a whole number), **Feed** and **Plunge** (mm/min) fields. An
-empty field takes the value used by any bit without its own values (18,000 rpm, 1,000 and 300 mm/min), shown in it; with all
-three empty, the program is the same as before. With one filled in, **Export** writes all three into the project, on the
+empty field takes the value used by any bit without its own values (18000 rpm, 1000 and 300 mm/min), shown in it without a
+thousands separator, so you can type it as you see it; with all three empty, the program is the same as before. Speeds are
+written without a dot or comma between thousands: “18,000” or “18.000” is a mistake on the field, with both readings in the
+message (“Spindle speed: “18,000” could mean thousands or decimals. Write 18000 or 18, whichever you meant.”); “1.5” or “1,5”
+stay 1.5. A value with exactly three decimals, from the project or the library (98.425 mm/min, a feed from inches), is shown
+“98.4250”: untouched, it stays valid. A spindle speed below a tenth of the
+machine's maximum speed (`$30` in the settings pasted under **Machine settings**), or below 1000 rpm without them, asks for
+the **This spindle speed is what I want** tick next to **Export**: a bit that spins too slowly can break in the wood, but on a
+controller that takes the speed as a scale (`$30=1000`) a small value is right. With one filled in, **Export** writes all three into the project, on the
 operation's bit, and the program cuts with them: the spindle starts at its speed, and the cuts and descents run at its feed and
 plunge. A mounted bit (one T) has a single spindle speed: two operations with the same T and different speeds are refused. A
 library bit has its own values, so the fields appear only after **Entered by hand**. With values entered, the list says

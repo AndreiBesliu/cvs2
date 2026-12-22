@@ -25,6 +25,8 @@ export { SUPRACURSA_MAXIMA } from '../cam/supracursaMaxima.ts';
 export {
   AVANS_IMPLICIT, PARCARE_MAXIMA, parcareBuna, PLONJARE_IMPLICITA, TURATIE_IMPLICITA, Z_SIGUR_IMPLICIT, Z_SIGUR_MAXIM, Z_SIGUR_MINIM, zSigurBun,
 } from '../cam/regimExport.ts';
+// Turația mică (felia 28.9↑f): `$30` din `$$`-ul lipit și pragul confirmării, aceeași regulă ca în „Frezele mele”.
+export { pragTuratieMica, turatieMaximaDin } from '../ir/masina.ts';
 // Numele fișierului ales de om (ADR 0291 §5): aceeași regulă ca a exportului, nu o copie în fereastră.
 export { bazaFisier, LUNGIME_NUME, motivNume, propunereNume, type MotivNume } from '../post/numeFisier.ts';
 import type { StrategieScula } from '../post/contract.ts';

@@ -108,3 +108,28 @@ export function profilDinSetari(text: string, baza: ProfilMasina): RezultatSetar
 function esteSetareProfil(n: number): boolean {
   return n === 11 || n === 12 || SETARI_AXE.some(([baza]) => n >= baza && n < baza + AXE_SETARI.length);
 }
+
+/**
+ * Turația maximă a axului, `$30` din răspunsul la `$$` (GRBL 1.1, grblHAL), în rot/min: pe un controler cu `$30=1000`, S e o
+ * scară 0–1000, nu rotații pe minut. Lipsă, zero, de necitit sau scrisă de două ori: necunoscută (constatarea 1 din auditul din
+ * 21.12, felia 28.9↑f). Profilul mișcării (`profilDinSetari`) nu o citește: nu schimbă timpul.
+ */
+export function turatieMaximaDin(text: string): number | null {
+  let gasita: number | null = null, scrise = 0;
+  for (const linie of text.split(/\r?\n/)) {
+    const m = /^\s*\$30\s*=\s*(\d+(?:\.\d+)?)\s*(?:\(.*\))?\s*$/.exec(linie);
+    if (/^\s*\$30\s*=/.test(linie)) scrise++;
+    if (m?.[1] !== undefined) gasita = Number(m[1]);
+  }
+  return scrise === 1 && gasita !== null && Number.isFinite(gasita) && gasita > 0 ? gasita : null;
+}
+
+/** Cât din `$30` e „turația mică”: sub o zecime, fereastra exportului și „Frezele mele” cer o confirmare (nu refuză). */
+export const PARTE_TURATIE_MICA = 0.1;
+/** Pragul turației mici fără `$30` știut, în rot/min. */
+export const PRAG_TURATIE_FARA_SETARI = 1000;
+
+/** Pragul turației mici: o zecime din `$30` când e știut, altfel 1000 rot/min. */
+export function pragTuratieMica(turatieMaxima: number | null): number {
+  return turatieMaxima !== null && turatieMaxima > 0 ? turatieMaxima * PARTE_TURATIE_MICA : PRAG_TURATIE_FARA_SETARI;
+}

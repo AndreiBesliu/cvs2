@@ -741,6 +741,10 @@
       "ro": "Rolul de tăiere din panoul de proprietăți și traseul la zi",
       "en": "The cutting role in the properties panel and the up-to-date toolpath"
     },
+    "1311cdf7e48aabe9": {
+      "ro": "Turația scrisă cu punct",
+      "en": "Spindle speed written with a dot"
+    },
     "131928b79f52e978": {
       "ro": "Chenarul vectorial, partea pură",
       "en": "The vector border, the pure part"
@@ -985,6 +989,10 @@
       "ro": "Relieful 4: două fețe, bas-relieful, conturul",
       "en": "Relief 4: two sides, bas-relief, the contour"
     },
+    "19e5d0becd0f5e8c": {
+      "ro": "Reparațiile recenziei turației scrise cu punct",
+      "en": "Fixes from the review of the spindle speed written with a dot"
+    },
     "19f556445bf38239": {
       "ro": "Butonul Admin în meniul global, doar pentru personal",
       "en": "The Admin button in the global menu, staff only"
@@ -1120,6 +1128,10 @@
     "1ca1f40811fbe41c": {
       "ro": "Contractele atelierelor, aduse din etapa 4",
       "en": "The workshop contracts, brought forward from stage 4"
+    },
+    "1ca90c8dbed1d52a": {
+      "ro": "**Reparațiile recenziei lui 28.9↑f-3** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-4”; recenziile 51093781969 și 51093787618, aduse de sesiunea principală, care unește f-2…f-4 împreună). Un rând CSV rupt de virgulă care se termină cu o celulă goală se sare: cu separatorul virgulă, orice rând mai lung decât antetul (separatorul la capăt, doar când îl are și antetul); cu orice separator, o valoare sub o coloană fără nume; „Frezele mele”, fără nicio citire bună a unei viteze, dă motivul cu marginile. Probele întâi; otrăvurile `28.9f-4.py` 8 / 8, iar ancorele mutate din `28.9f-3.py`, prinse din nou. Fără schemă. Completed",
+      "en": "**Fixes from the review of 28.9↑f-3** (moves the machine; ADR 0291, “Implementation of 28.9↑f-4”; reviews 51093781969 and 51093787618, brought by the principal session, which merges f-2…f-4 together). A CSV row split by a comma that ends with an empty cell is skipped: with the comma separator, any row longer than the header (a trailing separator only when the header has one too); with any separator, a value under a column with no name; in “My bits”, a speed with no valid reading gets the reason with the limits. Tests first; poisons `28.9f-4.py` 8 / 8, and the anchors moved from `28.9f-3.py` caught again. No schema change. Completed"
     },
     "1cb3733c84ac712a": {
       "ro": "Reparațiile recenziei lui 28.9↑e",
@@ -1313,6 +1325,10 @@
       "ro": "„Leagă” în unealta Noduri",
       "en": "“Join” in the Nodes tool"
     },
+    "2273ec1be626778c": {
+      "ro": "**Reparațiile recenziei turației scrise cu punct** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-2”; recenziile 51039029648 și 51039059561, aduse de sesiunea principală). O viteză din document sau din bibliotecă cu exact trei zecimale (98,425 mm/min, un avans din inch) se arată „98,4250”, deci, neatinsă, rămâne bună și dă același program (în fereastra exportului, în fișa operației, în „Frezele mele”, în seturile pe material, în calculatorul avansului); motivul spune ambele citiri („Scrie 98425 sau 98,4250, după cum ai vrut.”; la turație, doar cele întregi); bifa turației mici din „Frezele mele” se golește la altă freză; CSV-ul frezelor sare rândul cu o viteză care arată a mii, numărat separat, cu motivul. `sugestieRegim` a ieșit. Probele întâi; otrăvurile `28.9f-2.py` 16 / 16, iar cele 5 mutate din `28.9f.py`, prinse din nou. Fără schemă; pornirea neschimbată (117,1 kB), totalul 1 241,7 / 1 400. Completed",
+      "en": "**Fixes from the review of the spindle speed written with a dot** (moves the machine; ADR 0291, “Implementation 28.9↑f-2”; reviews 51039029648 and 51039059561, brought by the main session). A speed from the document or the library with exactly three decimals (98.425 mm/min, a feed from inches) is shown “98.4250”, so, untouched, it stays valid and gives the same program (in the export window, the operation sheet, “My bits”, the per-material sets and the feed calculator); the message gives both readings (“Write 98425 or 98.4250, whichever you meant.”; for the spindle speed, only whole ones); the low-speed tick in “My bits” is cleared for another bit; the bits CSV skips a row with a speed that looks like thousands, counted separately, with the reason. `sugestieRegim` is gone. Tests first; poisons `28.9f-2.py` 16 / 16, and the 5 moved in `28.9f.py` caught again. No schema; startup unchanged (117.1 kB), total 1,241.7 / 1,400. Completed"
+    },
     "2293e8db16be36bd": {
       "ro": "**Gata pe 08.11.** Grosimea verticală sub pereții treptelor (ADR 0191, „Felia 3.6n”): opțiunea OrcaSlicer `ensure_vertical_shell_thickness` în „Avansat” (toată, implicit ca în profilele K1C; moderată; doar ce e critic; fără), cu plinul sub pereții de deasupra unei trepte",
       "en": "**Done on 08.11.** Vertical shell thickness under the walls of steps (ADR 0191, “Felia 3.6n”): the OrcaSlicer option `ensure_vertical_shell_thickness` in “Advanced” (all, the default as in the K1C profiles; moderate; critical only; none), with solid infill under the walls above a step"
@@ -1420,6 +1436,10 @@
     "24b6d10bfeea6071": {
       "ro": "Teșirea cu profil, lucrarea pură",
       "en": "The profiled chamfer, the pure toolpath"
+    },
+    "250b2668bf5d8ea2": {
+      "ro": "**Proba pe proprietate a CSV-ului frezelor** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-5”; recenziile 51108828504 și 51108835147, aduse de sesiunea principală, care unește f-2…f-5 împreună). Proba pe 12 480 de rânduri cu virgule zecimale (separatorul, capetele antetului și ale rândului, ordinea coloanelor, plonjarea, nota, apoi fiecare sfat din mesaje): fiecare se sare cu motiv numărat sau intră exact, niciodată deplasat. Cu virgula ca separator, separatorul de la capătul antetului nu mai lărgește rândul; sfatul despre el a ieșit; numerele cu virgulă între ghilimele se citesc. Otrăvurile `28.9f-5.py` 7 / 7, iar ancorele mutate, prinse din nou. Fără schemă. Completed",
+      "en": "**The property test of the bits CSV** (moves the machine; ADR 0291, “Implementation of 28.9↑f-5”; reviews 51108828504 and 51108835147, brought by the principal session, which merges f-2…f-5 together). The test runs 12,480 rows with decimal commas (the separator, the ends of the header and of the row, the column order, the plunge, the note, then each advice in the messages): each is skipped with a counted reason or comes in exactly, never shifted. With the comma separator, a separator at the end of the header no longer widens the row; the advice about it is gone; numbers with a comma inside quotes are read. Poisons `28.9f-5.py` 7 / 7, and the moved anchors caught again. No schema change. Completed"
     },
     "2544a7715b5d127c": {
       "ro": "**Numele pluginului: Easy 3Draw** (fără mașină; ADR 0167; în worktree-ul `wip/trenulet`; „o sa vreau ca plugin-ul sa se numeasca Easy 3Draw”). Numele afișat, același în română și în engleză, netradus: în manifest (instalarea, meniul, fereastra, „Trimite la”, „Propus de”, originea lucrării) și în planificator (titlul paginii, antetele README-urilor, sfatul filei „Din cvs2”). Id-ul `trenulet` rămâne: 18.7.0 instalat peste 18.6.0 îi ia locul, cu circuitele lui. Rămân și numele tehnice și antetul G-code-ului (amprentele v18). Pachetul 18.7.0.",
@@ -1817,6 +1837,10 @@
       "ro": "Anvelopa pe normală",
       "en": "The envelope along the normal"
     },
+    "306d54dd99708c0d": {
+      "ro": "Proba pe proprietate a CSV-ului frezelor",
+      "en": "The property test of the bits CSV"
+    },
     "308132da95207c7c": {
       "ro": "Easy 3Draw 18.24.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Legături → **Conector perpendicular**. Printează crucea 1 × 2 și colțul pe trei axe (din „Repede”), culcate, fără suport; treci un știft și un ax prin fiecare gaură (în sus, de-a latul, în lung) și leagă două grinzi care nu stau în același plan. Spune dacă găurile țin ca la grindă și dacă gaura de-a latul iese curată",
       "en": "Easy 3Draw 18.24.0 (from the Library, on the `biblioteca` channel or on the main test address, once published): the Joints tab → **Perpendicular connector**. Print the 1 × 2 cross and the three-axis corner (from “Quick”), lying flat, without supports; pass a pin and an axle through each hole (upwards, across, lengthwise) and join two beams that are not in the same plane. Say whether the holes hold like the beam's and whether the hole across comes out clean"
@@ -1936,6 +1960,10 @@
     "32f0a11f4126f979": {
       "ro": "12.1↑ pe test și fișa plăcii 12",
       "en": "12.1↑ on test and the sheet of plate 12"
+    },
+    "33082240ea87171c": {
+      "ro": "**Turația scrisă cu punct** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f”; constatarea 1 din auditul din 21.12, pornită de owner, „Pornește 1, 2 și 3”, adus de sesiunea principală). În română, câmpul gol al turației arăta „18.000”, iar cine scria ce vedea primea `M3 S18`; în engleză, „18,000” dădea tot 18. Valorile sugerate (câmpurile goale, rezumatul, sfatul etichetei) se scriu acum fără gruparea miilor, în ambele limbi, și, scrise cum se văd, dau programul câmpurilor goale, octet cu octet. Turația, avansul și plonjarea refuză forma care arată a separator de mii („18.000”, „18,000”, „1.000.000”, în ambele limbi), cu motivul pe câmp („scrie 18000”); câmpurile de milimetri, neschimbate. Sub o zecime din `$30` (din `$$`-ul lipit), altfel sub 1000 rot/min, o bifă înainte de Exportă, și în „Frezele mele” înainte de „Salvează” (și pe seturile pe material): o confirmare, nu un refuz. Numele probei de toleranță 0 a reliefului, ca în manual (mărunțișul recenziei lui 24.1↑c). Probele întâi, văzute căzând; otrăvurile 21 / 21 (10 unitare, 11 din browser). Pornirea neschimbată (cu ușa și cu Atelierul 124,4 / 125); fără schemă nouă; serverul nu se schimbă.",
+      "en": "**Spindle speed written with a dot** (moves the machine; ADR 0291, “Implementation 28.9↑f”; finding 1 of the 21.12 audit, started by the owner, “Start 1, 2 and 3”, relayed by the main session). In Romanian, the empty spindle speed field showed “18.000”, and whoever typed what they saw got `M3 S18`; in English, “18,000” also gave 18. The suggested values (the empty fields, the summary, the label's tip) are now written without thousands grouping, in both languages, and, typed as they look, give the program of the empty fields, byte for byte. The spindle speed, feed and plunge refuse the form that looks like a thousands separator (“18.000”, “18,000”, “1.000.000”, in both languages), with the reason on the field (“write 18000”); the millimetre fields are unchanged. Below a tenth of `$30` (from the pasted `$$`), otherwise below 1000 rpm, a tick before Export, and in “My bits” before “Save” (also on the material sets): a confirmation, not a refusal. The name of the relief's tolerance-0 test, as in the manual (the nit from the review of 24.1↑c). Tests first, seen failing; poisons 21 / 21 (10 unit, 11 in the browser). Startup unchanged (with the door and the Workshop 124.4 / 125); no new schema; the server does not change."
     },
     "3310865a1203140b": {
       "ro": "Probele cu praguri de timp se măsoară singure",
@@ -2693,6 +2721,10 @@
       "ro": "**Previzualizarea vie la scalare și rotire, cu cotele** (fără mașină; ADR 0330, „Implementarea (10.4↑j)”; în sesiunea principală, pe `wip/10.4-cote-j`, după 10.4↑i). Cât se trăgea de un mâner al uneltei Transformare, se vedea doar conturul cutiei. Acum formele alese se desenează cum ar ieși, iar cotele foii se citesc din documentul provizoriu al gestului (`documentTransformat`, peste `transforma`), deci o cotă legată de formă își arată măsura de atunci; la eliberare transformarea intră în document, la Escape nu rămâne nimic. Comutatorul stă în Setări › Pânza (secțiune nouă), pornit implicit, ținut în browser. **Proba:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Otrăvurile:** `10.4j.py`, 17 / 17 (9 unitare, 8 în browser). Documentul și serverul, neatinse.",
       "en": "**Live preview while scaling and rotating, with the dimensions** (no machine; ADR 0330, “Implementation (10.4↑j)”; in the main session, on `wip/10.4-cote-j`, after 10.4↑i). While a handle of the Transform tool was dragged, only the outline of the box showed. Now the selected shapes are drawn as they would come out, and the sheet's dimensions are read from the gesture's provisional document (`documentTransformat`, over `transforma`), so a dimension linked to the shape shows its measure at that moment; on release the transformation enters the document, on Escape nothing remains. The switch is in Settings › Canvas (a new section), on by default, kept in the browser. **Proof:** `transformare.previzualizare.test.ts` (3), `setari.panza.test.ts` (2), `transformare.previzualizare.spec.ts` (3). **Mutations:** `10.4j.py`, 17 / 17 (9 unit, 8 in the browser). The document and the server, untouched."
     },
+    "47000bb20df62215": {
+      "ro": "Reparațiile recenziei lui 28.9↑f-3",
+      "en": "Fixes from the review of 28.9↑f-3"
+    },
     "470b43073b428a4c": {
       "ro": "Fișa plăcii 2, cu programele de aur (`docs/etape/placa-02.md`, gata pe 16.10: exportul aplicației pe documentul plăcii, poarta cu regiunea, cotele pe hârtie)",
       "en": "The plate 2 file, with the golden programs (`docs/etape/placa-02.md`, done on 16.10: the app's export on the plate document, the gate with the region, dimensions on paper)"
@@ -3268,6 +3300,10 @@
     "561dd33518e140c6": {
       "ro": "**Câte găuri merg la banca de burghie și în câte coborâri, în fereastra exportului** (ADR 0309 §3, „Implementarea (17.C↑e)”; la „continua cu felia urmatoare din nota liniei” al owner-ului). Întâi gruparea (`planBanca`), măsurată: 400 de găuri cu 21 de burghie țineau ~11 s, 800 ~75 s, și la export; acum gaura de lângă un vârf se caută doar în celulele din jurul ei, iar o coborâre-candidat se refolosește cât niciuna dintre găurile ei n-a plecat: ~0,14 / ~0,18 s, cu exact planul de dinainte (proba față de algoritmul din 17.C↑c, copiat, pe 600 de cazuri la întâmplare). Apoi nota de lângă post: „10 găuri merg la bancă, în 2 coborâri.”, refăcută pe loc la freză, adâncime, pas, ieșire și supracursă, cu „Toate foile” pe toate foile (`src/app/bancaFereastra.ts`); coborârile nespuse doar la două găuri suprapuse cu alte valori (acolo le hotărăște ordinea tăierii); „Nicio gaură nu merge la bancă”; banca cu greșeli, ca avertisment. Probele întâi: `banca.plan.viteza.test.ts` (roșie pe timp), `banca.fereastra.test.ts` (pe 150 de documente la întâmplare, fereastra spune găurile și coborârile din IR-ul programului), `banca.plan.spec.ts` (programul descărcat, cu aceleași coborâri). Otrăvurile `17.C-e.py`, 18 / 18, plus martorul (E05, gaura la două burghie, scăpată la prima rulare, prinsă după proba cu două burghie la sub `EPS_LOC`). Documentul nu se schimbă; programul băncii, octet cu octet. Pornirea 115,1 kB (neschimbată), totalul 1 108,7 / 1 200 kB (+2,0). Cu ea, ADR 0309 e întreg.",
       "en": "**How many holes go to the drill bank and in how many plunges, in the export window** (ADR 0309 §3, “Implementation (17.C↑e)”; at the owner’s “continua cu felia urmatoare din nota liniei”). First the grouping (`planBanca`), measured: 400 holes with 21 drills took ~11 s, 800 ~75 s, at export too; now the hole next to a drill point is looked for only in the cells around it, and a candidate plunge is reused as long as none of its holes has left: ~0.14 / ~0.18 s, with exactly the plan of before (the test against the 17.C↑c algorithm, copied, on 600 random cases). Then the note next to the post: “10 holes go to the bank, in 2 plunges.”, updated on the spot with the cutter, depth, step, exit and overtravel, with “All sheets” over all sheets (`src/app/bancaFereastra.ts`); the plunges left unsaid only for two overlapping holes with other values (there the cutting order decides them); “No hole goes to the bank”; a bank with mistakes, as a warning. Tests first: `banca.plan.viteza.test.ts` (red on time), `banca.fereastra.test.ts` (on 150 random documents, the window gives the holes and plunges of the program’s IR), `banca.plan.spec.ts` (the downloaded program, with the same plunges). Poisons `17.C-e.py`, 18 / 18, plus the witness (E05, the hole given to two drills, escaped on the first run, caught after the test with two drills less than `EPS_LOC` apart). The document does not change; the bank program, byte for byte. Startup 115.1 kB (unchanged), total 1,108.7 / 1,200 kB (+2.0). With it, ADR 0309 is complete."
+    },
+    "56475836e0ad8b5a": {
+      "ro": "**Reparațiile recenziei lui 28.9↑f-2** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-3”; recenziile 51060430415 și 51060435326, aduse de sesiunea principală, care unește f-2 și f-3 împreună). Proba bifei pe altă freză folosește aceeași listă de turații sub prag, deci cade fără golire; sfatul pentru CSV e „98.4250”, cu punct (cu virgulă, într-un CSV cu virgule, intra cu plonjarea 4250); un rând CSV cu celule pline în plus se sare, cu motivul; semnul nu mai ocolește regula („+18.000”); fișa frezei arată „98,4250 mm/min”; motivul dă doar citirile bune (cea cu mii până la plafon). Probele întâi; otrăvurile `28.9f-3.py` 11 / 11, iar cele mutate din `28.9f-2.py` și `28.9f.py`, prinse din nou. Fără schemă; pornirea neschimbată (117,1 kB), totalul 1 241,9 / 1 400. Completed",
+      "en": "**Fixes from the review of 28.9↑f-2** (moves the machine; ADR 0291, “Implementation 28.9↑f-3”; reviews 51060430415 and 51060435326, brought by the main session, which merges f-2 and f-3 together). The test of the tick on another bit uses the same list of speeds below the threshold, so it fails without the reset; the CSV advice is “98.4250”, with a point (with a comma, in a comma-separated CSV, it came in with a plunge of 4250); a CSV row with extra filled cells is skipped, with the reason; the sign no longer gets around the rule (“+18.000”); the bit sheet shows “98,4250 mm/min”; the message gives only the valid readings (the thousands one up to the limit). Tests first; poisons `28.9f-3.py` 11 / 11, and the moved ones in `28.9f-2.py` and `28.9f.py` caught again. No schema; startup unchanged (117.1 kB), total 1,241.9 / 1,400. Completed"
     },
     "56508803d1b651ac": {
       "ro": "Pe test, în Easy 3Draw, partea 3D: fiecare piesă are un desen mic pe buton, înaintea numelui; treci prin Cărămizi, Legături și Roți și caută „roata”: piesele se recunosc după desen, în tema luminoasă și în cea întunecată, iar pe telefon butoanele încap",
@@ -5760,6 +5796,10 @@
     "9b24f38523dfc2e6": {
       "ro": "Mărunțișurile recenziilor lui 3.Bn-3 și 3.Bo-3",
       "en": "The nits of the reviews of 3.Bn-3 and 3.Bo-3"
+    },
+    "9b301d2761581ccb": {
+      "ro": "Reparațiile recenziei lui 28.9↑f-2",
+      "en": "Fixes from the review of 28.9↑f-2"
     },
     "9b328586c71a37f0": {
       "ro": "**Dopul întors în locașul simulat** (fără mașină; ADR 0179, acceptat din ADR 0170 §5–§7, ADR 0178 §1 și planșele schiței, la alegerea owner-ului „12.1↑e-2, secțiunea”, cu potrivirea măsurată în aplicație de un calcul nou, verificat de oracolul probelor, și întâi incrustația în V; worktree-ul `incrustatii`, ramura `wip/12.1-incrustatii`, cu `main` `40487c43` unit în `ec14bc4a`). În vederea 3D, lângă „Foaia / Dopul N”, „Împreună (secțiunea)”, pornit doar pe un dop în V: dopul întors și coborât până la primul contact în locașul simulat (0,1 mm, în lucrătorul CAM), în secțiune pe orizontală prin mijlocul desenului, cu tabelul planșei (cât intră dopul, pereții în contact, jocul cu clei, spațiul dintre plăci), pe hârtie și în simulare; un rând care iese din toleranță e roșu, cu locul lui, iar secțiunea trece prin el. `potrivireaV` (`src/sim/potrivire.ts`): benzile contractului, cu distanța din desenul rasterizat și transformarea exactă a distanței. Proba, scrisă întâi (`incrustatie.potrivire3d.test.ts`): aplicația = oracolul pe toate cazurile în V (și fără freză dreaptă, și cu banda decupată), controlul negativ cu toate rândurile roșii, secțiunea pe hârtie. E2e: comutatorul, tabelul, desenul; la dopul drept, oprit. Porțile, pe unirea cu `main` (`ec14bc4a`): compilatoarele ×3, importurile, licențele, traducerile (877, 0 lipsă); unit 9 669 / 0 (8 sărite; cu proba refuzurilor, 9 670 / 0); build determinist (345 de fișiere; pornirea cu ușa 111,2 / 115; totalul 745,4 / 800); e2e 580 / 580 din prima. Otrăvurile: lista nouă `12.1e-2.py`, 38: 38 / 38 prinse (J02, scăpată ca echivalentă, mutată pe refuzul dopului drept, cu proba lui nouă; U08–U12, reluate după o previzualizare agățată); 12.1e D03, D06, D07 reorientate, prinse; niciun VOID nou. Mărimea: JavaScript +3 572 B gzip (lucrătorul CAM +1 922, vederea 3D +1 621), CSS +392 B; totalul 741,9 → 745,4 / 800; pornirea și ușa, neschimbate. Publicat pe canalul `incrustatii`, build-ul `a11d855e` (versiunea `a11d855e17f9`, până pe 22.12), verificat fără export (Playwright, în engleză): secțiunea și tabelul pe cercul în V, ca pe hârtie; 0 erori în consolă și în jurnal. Nu acum: pereții drepți și treptele (12.1↑e-3); bifa pe fiecare rând (v26).",
