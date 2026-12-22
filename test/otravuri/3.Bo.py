@@ -16,6 +16,7 @@ RS = 'src/machine/raspunsuri.ts'
 SE = 'src/machine/sesiune.ts'
 EM = 'src/machine/emulator.ts'
 SR = 'src/machine/serial.ts'
+FX = 'src/machine/flux.ts'
 
 # Palparea: unitatea, înainte de căutare; conversia.
 o('U01', PC, "      return { stare: { ...s, pas: 'unitati', modal }, comanda: '$$' };",
@@ -121,6 +122,11 @@ o('U36', SE, "    const uita = scrisa || veche !== null;", "    const uita = vec
 o('U37', PC, "  return procedura && (refuz === null || refuz === 'fara-idle') ? 'procedura' : refuz;",
   "  return procedura ? 'procedura' : refuz;", 'garzi',
   'fără program, cât ține un zero, Pornește spune „aștept procedura”, apoi rămâne oprit fără să spună de ce')
+
+# După recenzia lui 3.Bo-4 (51054759155, Opus 5.5), felia 3.Bo-5: o comandă în drum sau în coadă e „fără Idle”, nu „faza”.
+o('U38', FX, "  if (!['pregatit', 'terminat', 'pierdut'].includes(s.faza)) return 'faza';",
+  "  if (!['pregatit', 'terminat', 'pierdut'].includes(s.faza) || s.inZbor.length > 0 || s.coada.length > 0) return 'faza';", 'garzi',
+  'cât coboară palparea (G38.2 în drum), Pornește e oprit fără motiv: mesajul procedurii apare doar între pași')
 
 SETURI = {
   'garzi': ['test/unit/sender.garzi.test.ts'],

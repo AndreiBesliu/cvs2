@@ -125,13 +125,14 @@ export const inFlux = (f: Faza): boolean => IN_FLUX.has(f);
 export const cuPunctDeReluare = (f: Faza): boolean => CU_PUNCT.has(f);
 /**
  * De ce nu pornește programul acum (null: pornește): judecata evenimentului `start`, citită și de senderul extensiilor
- * înainte să întrebe omul (ADR 0160 §B).
+ * înainte să întrebe omul (ADR 0160 §B). `faza` e doar faza (trece și după ce se termină ce e în drum); o comandă în drum
+ * sau în coadă, ca pasul unei proceduri, e o așteptare, ca la `refuzContinua`: `fara-idle` (3.Bo-5).
  */
 export function refuzStart(s: StareFlux): 'fara-program' | 'faza' | 'fara-idle' | null {
   if (!s.program) return 'fara-program';
-  if (!['pregatit', 'terminat', 'pierdut'].includes(s.faza) || s.inZbor.length > 0 || s.coada.length > 0) return 'faza';
+  if (!['pregatit', 'terminat', 'pierdut'].includes(s.faza)) return 'faza';
   // După Oprește, nimic până la banner (regula 15): un raport Idle venit înaintea lui e încă al controlerului de dinainte.
-  if (s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';
+  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBanner || !idleProaspat(s)) return 'fara-idle';
   return null;
 }
 

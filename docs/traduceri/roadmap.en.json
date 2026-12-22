@@ -177,6 +177,10 @@
       "ro": "**Desenele grupurilor din fișa reliefului** (fără mașină; ADR 0317, după ADR 0290, ADR 0291 și ADR 0315; ramura `wip/18.1-relief`; la cuvântul owner-ului, transmis de sesiunea principală). Fiecare grup al fișei reliefului are desenul lui, din valorile rândului: freza (desenul comun), liniile văzute de sus (prin centrele celulelor, la pasul folosit; nealiniate, cel mult pasul cerut), adaosul în secțiune, marginea și înălțimea (peretele sau trecerea, planul zero), podeaua cu trecerile pe Z (fundurile la câte un pas, ultima pe model, cel mult la podea, ridicată cu adaosul la degroșare); cota câmpului activ se aprinde. Ce spun desenele se socotește în `exportDeseneCalcul.ts` și se compară cu mișcările programului. Proba întâi: `export.desene.relief.test.ts`; e2e `relief.desene.spec.ts`, privirea. Otrăvurile: `18.1d-6.py`, 13 / 13 prinse (5 unitare, 8 e2e), martorul a scăpat.",
       "en": "**The drawings of the relief sheet's groups** (no machine; ADR 0317, after ADR 0290, ADR 0291 and ADR 0315; branch `wip/18.1-relief`; at the owner's word, passed on by the main session). Each group of the relief sheet has its drawing, made from the row's values: the bit (the common drawing), the lines seen from above (through the cell centres, at the stepover used; not aligned, at most the stepover asked), the allowance in section, the edge and the height (the wall or going past it, the zero plane), the floor with the passes in Z (the bottoms one step apart, the last on the model, at most at the floor, raised by the allowance when roughing); the dimension of the active field lights up. What the drawings say is computed in `exportDeseneCalcul.ts` and compared with the program's moves. Probe first: `export.desene.relief.test.ts`; e2e `relief.desene.spec.ts`, the look probe. Poisons: `18.1d-6.py`, 13 / 13 caught (5 unit, 8 e2e), the witness escaped."
     },
+    "04fb74fd0d775112": {
+      "ro": "**Pornește spune procedura pe tot drumul ei** (sesiunea principală, pe `wip/3.Bo-inch-serial`; recenzia lui 3.Bo-4 cu Opus 5.5, 51054759155, un lucru important): `refuzStart` dădea „faza” și cât o comandă era în drum sau în coadă, deci cât cobora palparea Pornește rămânea oprit fără motiv, iar mesajul procedurii apărea doar între pași. Acum „faza” e doar faza, iar o comandă în drum e o așteptare, „fără Idle”, ca la Continuă; panoul îl înlocuiește cu motivul procedurii. Același refuz, alt cod: senderul extensiilor primește „fara-idle” pentru o comandă în coadă (ADR 0160 §B, documentul API la zi). Proba întâi (`sender.garzi.test.ts`), otrava U38",
+      "en": "**Start names the procedure along its whole run** (main session, on `wip/3.Bo-inch-serial`; the Opus 5.5 review of 3.Bo-4, 51054759155, one important finding): `refuzStart` returned “faza” also while a command was in flight or queued, so while the probe was descending Start was disabled with no reason, and the procedure message showed only between steps. Now “faza” means only the phase, and a command in flight is a wait, “no Idle”, as for Continue; the panel replaces it with the procedure's reason. Same refusal, different code: the extension sender gets “fara-idle” for a queued command (ADR 0160 §B, the API document updated). Test first (`sender.garzi.test.ts`), poison U38"
+    },
     "050c54e7a7142b11": {
       "ro": "Găurirea cu burghiul",
       "en": "Drilling with a drill bit"
@@ -1624,6 +1628,10 @@
     "2b928c08e30352d6": {
       "ro": "Șabloane + lot; §10 Fișa de lucru; admin **P2+**",
       "en": "Templates + batch; §10 Job sheet; admin **P2+**"
+    },
+    "2ba7d03385bb1207": {
+      "ro": "Pornește spune procedura pe tot drumul ei",
+      "en": "Start names the procedure along its whole run"
     },
     "2bbd11b5d0ea9e06": {
       "ro": "Placa de contact pentru Z",

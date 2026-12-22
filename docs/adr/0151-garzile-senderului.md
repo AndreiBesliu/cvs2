@@ -108,3 +108,14 @@ Recenziile lui 3.Bn-2 (Opus 5.5, 51045240798; Opus 5.6, 51045249767) au găsit d
   la amândouă butoanele.
 
 Probele: două în `sender.garzi.test.ts` (23), văzute căzând pe codul de dinainte; otrăvurile B30, B31.
+
+## A patra completare după recenzie (22.12.2026, felia 3.Bo-5)
+
+Recenzia lui 3.Bo-4 (Opus 5.5, 51054759155) a găsit că `refuzStart` spunea `faza` și cât o comandă era în drum sau în coadă.
+Pasul unei proceduri stă în drum până la `ok` (la palpare, `G38.2` stă până la atingere), deci cât cobora palparea Pornește era
+oprit fără niciun motiv, iar „aștept capătul procedurii” apărea doar între pași. Acum `faza` înseamnă doar faza, care nu trece
+singură; o comandă în drum sau în coadă e o așteptare, `fara-idle`, ca la `refuzContinua`, iar panoul o înlocuiește cu motivul
+procedurii (`refuzLucrare`). Pornirea se refuză exact ca înainte; se schimbă doar codul refuzului. Senderul extensiilor primește
+la fel `fara-idle` pentru o comandă în coadă (ADR 0160 §B; documentul `HostApi` spune și cazul acesta).
+
+Proba: una în `sender.garzi.test.ts`, văzută căzând pe codul de dinainte; otrava U38 (lista `3.Bo.py`).

@@ -23697,7 +23697,7 @@ scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principal
 
 **Prompt:** recenziile lui 3.Bo-2 (Opus 5.5, 51045708002; Opus 5.6, 51045712730); în sesiunea principală, pe
 `wip/3.Bo-inch-serial`, peste 3.Bn-3.
-**Started:** 22.12, 14:00.
+**Started:** 22.12, 13:58.
 
 - **Legătura se închide** și cât lucrarea are un punct de reluare (`cuPunctDeReluare`, deci și la o oprire M0 / M6: bannerul
   unei reporniri pierdut lăsa Continuă să trimită restul programului după o placă fără poziție), și cât se așteaptă bannerul de
@@ -23707,13 +23707,13 @@ scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principal
   pornirea așteaptă bannerul; proba așteaptă acum butonul Pornește (în 3.Bn-3).
 - ADR 0152 (a doua completare), lista `3.Bo.py` (34; U13, U14, U30 reancorate, U34–U36 noi).
 
-**Completed:** 22.12, 14:20; porțile în CI.
+**Completed:** 22.12, 14:04; porțile în CI.
 
 ## 2026-12-22 — Felia 3.Bo-4: mărunțișurile recenziilor lui 3.Bn-3 și 3.Bo-3 (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** recenziile lui 3.Bn-3 și 3.Bo-3 (Opus 5.5, 51052971539; Opus 5.6, 51052989739): nimic important, patru mărunțișuri;
 în sesiunea principală, pe `wip/3.Bo-inch-serial`.
-**Started:** 22.12, 14:45.
+**Started:** 22.12, 14:10.
 
 - `refuzLucrare` înlocuiește doar „fără Idle” (și lipsa unui motiv) cu motivul procedurii; „fără program” și „faza” rămân.
 - Motivul `date-pierdute`, în ambele limbi: și lucrarea pornită sau oprită la M0 / M6, și repornirea de după Oprește.
@@ -23721,4 +23721,21 @@ scăpa de gardă; Continuă nu arăta motivul procedurii; în sesiunea principal
   poate pierde și bannerul unei reporniri, fără urmări asupra lucrării), cu comentariul din `sesiune.ts`.
 - Proba întâi; otrava U37 în `3.Bo.py` (35); B31 reancorată în `3.Bn.py`.
 
-**Completed:** 22.12, 15:00; porțile în CI.
+**Completed:** 22.12, 14:14; porțile în CI.
+
+## 2026-12-22 — Felia 3.Bo-5: Pornește spune procedura pe tot drumul ei (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** recenzia lui 3.Bo-4 cu Opus 5.5 (51054759155): un lucru important, fără mișcare; în sesiunea principală, pe
+`wip/3.Bo-inch-serial`.
+**Started:** 22.12, 14:18.
+
+- **Cauza:** `refuzStart` spunea „faza” și cât o comandă era în drum sau în coadă (pasul unei proceduri), iar `refuzLucrare`
+  (3.Bo-4) înlocuiește doar „fără Idle”: cât cobora `G38.2`, Pornește era oprit fără motiv, iar mesajul apărea între pași.
+- **Reparația, la rădăcină:** „faza” e doar faza; o comandă în drum sau în coadă e „fără Idle”, ca la `refuzContinua`. Pornirea
+  rămâne refuzată exact ca înainte; se schimbă doar codul (și pentru extensii, la o comandă în coadă).
+- **Proba întâi** (`sender.garzi.test.ts`), văzută căzând pe codul de dinainte; proba extensiilor (`masina.extensii.test.ts`),
+  cu codul nou; setul senderului 213 / 0.
+- **Orele** lui 3.Bo-3 și 3.Bo-4, îndreptate după commit-uri (erau scrise înainte).
+- ADR 0151 (a patra completare), documentul API al extensiilor, lista `3.Bo.py` (36, U38).
+
+**Completed:** 22.12, 14:24; porțile în CI.

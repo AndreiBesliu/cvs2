@@ -458,3 +458,23 @@ test('Pornește și Continuă arată întâi motivul procedurii în curs, nu „
   assert.equal(refuzLucrare(true, 'fara-program'), 'fara-program');
   assert.equal(refuzLucrare(true, 'faza'), 'faza');
 });
+
+test('start: o comandă în drum sau în coadă e „fără Idle”, nu „faza”; Pornește spune procedura și cât coboară palparea (3.Bo-5)', async () => {
+  const idle = dupa(incarcat(await program(`${ANTET}G0 X1\n`)), raport('Idle'));
+  assert.equal(refuzStart(idle), null);
+  // Pasul cel mai lung al palpării: G38.2 pleacă și stă în drum până la atingere (ADR 0082 §3).
+  const palpeaza = manual(idle, 'p', 'G38.2 Z-10 F100').stare;
+  assert.equal(palpeaza.inZbor.length, 1);
+  assert.equal(refuzStart(palpeaza), 'fara-idle', 'în drum');
+  // Pasul următor, pus cât primul e încă în drum, așteaptă în coadă.
+  const inCoada = manual(palpeaza, 'q', 'G91 G0 Z2').stare;
+  assert.ok(inCoada.coada.length > 0);
+  assert.equal(refuzStart(inCoada), 'fara-idle', 'în coadă');
+  // Panoul: cu procedura în curs, butonul spune procedura pe tot drumul ei, nu doar între pași.
+  for (const s of [palpeaza, inCoada, dupa(palpeaza, 'ok')]) assert.equal(refuzLucrare(true, refuzStart(s)), 'procedura');
+  // Faza rămâne primul motiv: cu lucrarea pornită, o comandă în drum nu schimbă refuzul.
+  const pornit = pas(idle, { tip: 'start' }).stare;
+  assert.ok(pornit.inZbor.length > 0);
+  assert.equal(refuzStart(pornit), 'faza');
+  assert.equal(refuzLucrare(true, refuzStart(pornit)), 'faza');
+});

@@ -60,7 +60,8 @@ test('pornirea: contul, legătura, programul și faza, ca evenimentul start din 
   for (const faza of ['trimite', 'golire', 'terminare', 'suspendat', 'bariera'] as const) {
     assert.equal(refuzPornire(sesiune({ faza, program: program(10) }), true), 'faza', faza);
   }
-  assert.equal(refuzPornire(sesiune({ faza: 'pregatit', program: program(10), coada: [{ id: 'om-1', text: '$G' }] }), true), 'faza');
+  // O comandă în coadă (ca pasul unei proceduri) e o așteptare, nu o fază: „fara-idle”, ca la Continuă (3.Bo-5).
+  assert.equal(refuzPornire(sesiune({ faza: 'pregatit', program: program(10), coada: [{ id: 'om-1', text: '$G' }] }), true), 'fara-idle');
   // Aceeași judecată ca fluxul: unde refuzStart spune null, evenimentul start nu e refuzat (și trimiterea pleacă).
   for (const s of [gata.flux, { ...gata.flux, proaspat: false }, sesiune({ faza: 'terminat', program: program(3), raport: raport('Idle'), proaspat: true }).flux, sesiune({ faza: 'bariera', program: program(3) }).flux]) {
     const r = pas(s, { tip: 'start' });
