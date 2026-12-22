@@ -441,6 +441,37 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-42)
+
+Recenzia lui -41 (51108822043): a treia rundă pe locul barei selecției (-39 o pusese peste mânerul de rotire, -40 a lăsat
+32 px, -41 a limitat-o la zona liberă și a pus-o iar peste mâner, la formele de ~173–197 mm cu Y = 0). În locul încă unui
+prag, o regulă (`src/canvas/locBara.ts`, pură):
+
+- **Locurile, în ordine:** sub formă (12 px sub latura de jos, deci sub mânerele de jos), deasupra ei (10 px peste latura
+  de sus; cu Transformarea, peste eticheta gestului, care stă peste mânerul de rotire). Bara ia primul loc care stă tot în
+  zona liberă (plus 8 px). Prin construcție, niciunul nu atinge un mâner al Transformării (cele opt de scalare, cel de
+  rotire, eticheta gestului), iar proba unitară o cere pe 2 000 de cutii. Fără Transformare nu e niciun mâner.
+- **Eticheta gestului** nu stă mereu deasupra: când acolo ar intra sub bare, `susEticheta` o pune sub cutie, iar când nici
+  acolo nu încape, chiar sub barele de sus. Cu Transformarea, locul „sub formă” începe deci sub locul etichetei de sub cutie
+  (16 + 34 + 4 px), iar locul de rezervă, sub cel de lângă barele de sus. Fără asta, completul lui -42 a căzut la proba DXF
+  din `import.spec.ts` (piesa trasă până sub bare: bara peste etichetă).
+- **Fără niciun loc liber,** bara stă în formă, sub mânerele de sus, nu peste ele (ținută în zonă: atunci mânerele de sus
+  ies din ea).
+- **Înălțimea barei** e măsurată, cu bara traseului de sub ea; zona liberă e cea a potrivirii foii (fără ea, 72 px sus și
+  66 px jos, ca înainte).
+- **Proba, pe proprietate:** `bara.selectie.zona.spec.ts`: Insule și Clasic, 1280 și 1024 px, Selecția și Transformarea, un
+  dreptunghi lat cât foaia la Y = 0, cu înălțimea de la 10 la 200 mm (și 173, 185, 197); la fiecare, bara nu atinge niciun
+  mâner și nicio insulă de sus. Pe codul lui -41 cade (Insule, 1280 px, Transformarea, 180 mm: bara peste mânerul de rotire).
+  `locBara.test.ts`: cazurile pe hârtie și 2 000 de cutii la întâmplare. Cu „Arată traseul”, același dreptunghi mutat în
+  sus de la marginea foii: bara traseului nu iese din zonă și nu e acoperită.
+- **Regula, fără ce nu contează:** prima formă judeca și mânerele în fiecare loc și avea un al treilea loc, „în formă”.
+  Otrăvurile au arătat că ambele erau echivalente (sub și deasupra nu ating mânerele prin construcție, iar „în formă” era
+  chiar locul de rezervă), deci au ieșit; otrăvurile `28.2-42.py`, 9 / 9 prinse.
+- **Regula vine la cerere,** la prima selecție (`import('./locBara.ts')` în pânză): în pornire ar fi adus 0,4 kB. Până
+  sosește, bara stă ascunsă (o selecție nouă o arată oricum abia după 0,3 s). Pornirea, cu ușa și cu Atelierul: 124,637 / 125
+  kB (+0,092 față de -41).
+- **Otrava R07** din `28.2-40.py`, fără țintă după regulă, mutată pe `locBara.ts`.
+
 ## Implementarea (28.2↑-41)
 
 Reparațiile recenziei lui -39 și -40 (51088697021), cerute de sesiunea principală pe 22.12:

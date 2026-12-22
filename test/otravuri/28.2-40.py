@@ -29,5 +29,6 @@ o('R05', E, "      const rez = s.aplicaForma(r, s.elemente[a.e]!.nod);\n      if
 o('R06', E, "      if (!rez.ok) {\n        setMotiv(t(rez.motiv));\n        return;\n      }\n      setAles(null);\n      setMotiv(null);\n    };",
   "      if (!rez.ok) {\n        setAles(null);\n        return;\n      }\n      setAles(null);\n      setMotiv(null);\n    };", 'e2e',
   'Delete lasă nodul neales la refuz (al doilea Delete ar ajunge la selecție)')
-o('R07', 'src/canvas/Panza.tsx', "vedere.ty - cutie.maxY * vedere.scara - 56 - 32 - peste", "vedere.ty - cutie.maxY * vedere.scara - 56 - peste", 'e2e',
+# R07 ținea cei 32 px din `Panza.tsx`; din 28.2↑-42, locul barei îl dă regula din `locBara.ts`: otrava, mutată acolo.
+o('R07', 'src/canvas/locBara.ts', "const deasupra = cuRotire ? c.y0 - ROTIRE_PX - ETICHETA_PX - 4 : c.y0 - 10;", "const deasupra = c.y0 - 10;", 'e2e',
   'bara selecției, deasupra formei, acoperă mânerul de rotire')

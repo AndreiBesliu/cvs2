@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import type { susBaraPeVedere } from './locBara.ts';
 import {
   type CerereDesen, type CerereFoi, type CerereImagini, type FoaieVecina, type FormaDesen, type GestDesen,
   type ImaginePeFoaie, type LinieGhid, type Lipeste, type RaspunsDesen, type Vedere,
@@ -116,17 +117,29 @@ export function Panza({
   const [inaltimeTraseu, setInaltimeTraseu] = useState(0);
   // Și jumătatea lățimii barei, cât trece de 96 px (bara traseului e mai lată): bara rămâne întreagă în pânză.
   const [jumatateBara, setJumatateBara] = useState(96);
+  // Înălțimea barei selecției, cu bara traseului de sub ea (locul ei îl caută `susBara`, felia 28.2↑-42).
+  const [inaltimeBara, setInaltimeBara] = useState(46);
+  // Regula locului barei (`locBara.ts`) vine la cerere, la prima selecție: pornirea n-o poartă (felia 28.2↑-42). Până sosește,
+  // bara stă ascunsă (oricum apare abia după 0,3 s la o selecție nouă, din stil).
+  const [regulaBara, setRegulaBara] = useState<typeof susBaraPeVedere | null>(null);
+  const areCutie = cutie !== null && cutie !== undefined;
+  useEffect(() => {
+    if (!areCutie || regulaBara) return;
+    void import('./locBara.ts').then((m) => { setRegulaBara(() => m.susBaraPeVedere); }, () => undefined);
+  }, [areCutie, regulaBara]);
   const observaBara = useRef<ResizeObserver | null>(null);
   const refBara = useCallback((el: HTMLDivElement | null) => {
     observaBara.current?.disconnect();
     observaBara.current = null;
     setInaltimeTraseu(0);
     setJumatateBara(96);
+    setInaltimeBara(46);
     if (!el || typeof ResizeObserver === 'undefined') return;
     const masoara = (): void => {
       const t = el.querySelector<HTMLElement>('#loc-bara-traseu');
       setInaltimeTraseu(t && t.offsetHeight > 0 ? t.offsetHeight + 4 : 0);
       setJumatateBara(Math.max(96, Math.ceil(el.offsetWidth / 2) + 8));
+      if (el.offsetHeight > 0) setInaltimeBara(el.offsetHeight);
     };
     const o = new ResizeObserver(masoara);
     o.observe(el);
@@ -457,21 +470,16 @@ export function Panza({
     {strat && vedere && marime.latime > 0 && strat(vedere, marime)}
     {suprapunere && vedere && marime.latime > 0 && suprapunere(vedere, marime, linii, deplasare)}
     {trage && textLasare && <div className="lasa-aici" data-testid="lasa-aici">{textLasare}</div>}
-    {/* Bara selecției: sub cutie dacă încape deasupra barei de jos, altfel deasupra cutiei; ascunsă cât se mută selecția. */}
+    {/* Bara selecției, după regula din `locBara.ts` (sub cutie, deasupra ei, în ea; fără să atingă un mâner al Transformării,
+        toată în zona liberă); ascunsă cât se mută selecția. */}
     {children && cutie && vedere && deplasare.dx === 0 && deplasare.dy === 0 && (() => {
-      // Bara traseului de sub bara selecției (ADR 0183 §1): atât urcă locul barei, ca bara de jos să n-o acopere.
-      const peste = inaltimeTraseu;
-      const sub = vedere.ty - cutie.minY * vedere.scara + 12;
-      // Deasupra cutiei, bara lasă loc și mânerului de rotire al Transformării, doar cât el e pe pânză (cercul stă la ~30 px
-      // peste latura de sus): altfel îl acoperă, iar un clic pe el apasă un buton al barei (feliile 28.2↑-39, -41).
-      const top = sub < marime.inaltime - 112 - peste ? sub : vedere.ty - cutie.maxY * vedere.scara - 56 - (cuRotire ? 32 : 0) - peste;
-      const left = vedere.tx + ((cutie.minX + cutie.maxX) / 2) * vedere.scara;
-      // Nu urcă peste marginea de sus a zonei libere (sub bara de sus, extensia ei și bara de meniuri a Clasicului), oricât de
-      // mare ar fi forma: acolo ar sta sub ele, cu butoanele de neapăsat (felia 28.2↑-41). Fără zonă, ca înainte, 72 px.
-      const z = zonaLibera();
-      const susMinim = z ? z.y + 8 : 72;
+      // Bara traseului de sub bara selecției (ADR 0183 §1) e în înălțimea măsurată a barei, ca bara de jos să n-o acopere.
+      const left = Math.min(Math.max(vedere.tx + ((cutie.minX + cutie.maxX) / 2) * vedere.scara, jumatateBara), marime.latime - jumatateBara);
+      // Zona liberă (sub bara de sus, extensia ei și bara de meniuri a Clasicului; deasupra barei de jos) și cutia pe ecran le
+      // socotește regula, în bucata ei; bara traseului de sub bara selecției e în înălțimea măsurată.
+      const top = regulaBara?.(vedere, cutie, zonaLibera(), marime, left, 2 * jumatateBara - 16, Math.max(inaltimeBara, 46 + inaltimeTraseu), cuRotire);
       return (
-        <div ref={refBara} className="bara-selectie" style={{ left: Math.min(Math.max(left, jumatateBara), marime.latime - jumatateBara), top: Math.min(Math.max(top, susMinim), marime.inaltime - 104 - peste) }}>
+        <div ref={refBara} className="bara-selectie" style={top === undefined ? { left, top: 0, visibility: 'hidden' } : { left, top }}>
           {children}
         </div>
       );

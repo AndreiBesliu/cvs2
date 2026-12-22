@@ -23664,3 +23664,14 @@ mânerul de rotire, iar proba F6 știe că bara de jos a Insulelor n-are butoane
 **Completed:** 22.12. Bara selecției nu mai urcă sub barele de sus (limita: zona liberă); locul mânerului de rotire, doar cu
 Transformarea; extensia judecată; N02 și E06 mutate; virgula din manual.
 
+## 2026-12-22 — Felia 28.2↑-42: locul barei selecției, o regulă (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: „Fă 28.2↑-42 peste `17d789cad`, cu o regulă, nu cu încă un prag” (recenzia
+51108822043).
+
+**Started:** 22.12, 16:40.
+
+**Completed:** 22.12. `locBara.ts`: sub formă, deasupra ei, în ea; primul loc în zona liberă, fără niciun mâner atins; altfel
+în formă, sub mânerele de sus. Proba pe proprietate (23 de înălțimi, ambele aranjamente, ambele lățimi, ambele unelte), roșie
+pe -41; R07 mutată.
+
