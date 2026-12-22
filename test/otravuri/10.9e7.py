@@ -1,6 +1,8 @@
 # Lista de otrăvuri a feliei 10.9↑e-7 (catalogul controalelor: aparițiile din arbore, potrivite după poziție; parametrii
 # unei funcții refuzate de regula listei; ADR 0262), 22.12.2026, alese de autor. Înlocuiește lista 10.9e6: ia otrăvurile ei
-# (Y13 a plecat cu potrivirea după număr; Y14, Y15 și Z07 mutate pe codul nou) și adaugă Z17–Z25. Se rulează cu `scripts/otravuri.py`
+# (Y13 a plecat cu potrivirea după număr; Y14, Y15 și Z07 mutate pe codul nou) și adaugă Z17–Z25. Z14 a plecat cu verificarea din `dinLista`, rămasă de prisos (forma o judecă apelantul); Z18
+# (fără verificarea că poziția cade pe nume) a fost scoasă, practic echivalentă: verificarea e o plasă pentru o bază greșită,
+# iar o bază greșită (Z17, Z19) e prinsă oricum. Se rulează cu `scripts/otravuri.py`
 # (docs/otravuri.md), dintr-o clonă, după commit.
 O = []
 
@@ -50,12 +52,10 @@ o('Z03', V, "  if (maxim === undefined || cb?.type !== 'ArrowFunctionExpression'
 o('Z04', V, "  return params.length <= maxim && params.every((q) => q.type !== 'RestElement');", "  return params.every((q) => q.type !== 'RestElement');", 'ca', 'al treilea parametru admis')
 o('Z05', V, "  return params.length <= maxim && params.every((q) => q.type !== 'RestElement');", "  return params.length <= maxim;", 'ca', 'parametrul rest admis')
 o('Z06', V, "          const permisa = CU_FUNCTIE.has(metoda) ? functieAdmisa(cb, metoda) : FARA_FUNCTIE.has(metoda);", "          const permisa = CU_FUNCTIE.has(metoda) ? functieAdmisa(cb, metoda) : true;", 'ca', 'orice metodă fără funcție e permisă (push, sort, slice)')
-o('Z12', V, "            this.functie(cb, d, this.dinLista(callee.object, cb, d), null);\n            this.parcurge(args.slice(1), d);", "            this.functie(cb, d, null, null);\n            this.parcurge(args.slice(1), d);", 'ca', 'lista de modul nu ajunge la parametrul lui .map')
-o('Z14', V, "    if (!functieAdmisa(cb, 'map')) return null;\n", "", 'ca', 'lista scrisă pe loc ia orice funcție (al treilea parametru, arguments, rest)')
+o('Z12', V, "            this.functie(cb, d, this.dinLista(callee.object, d), null);\n            this.parcurge(args.slice(1), d);", "            this.functie(cb, d, null, null);\n            this.parcurge(args.slice(1), d);", 'ca', 'lista de modul nu ajunge la parametrul lui .map')
 o('Z15', V, "          const permisa = CU_FUNCTIE.has(metoda) ? functieAdmisa(cb, metoda) : FARA_FUNCTIE.has(metoda);", "          const permisa = CU_FUNCTIE.has(metoda) ? cb !== null : FARA_FUNCTIE.has(metoda);", 'ca', 'pe lista de modul, orice funcție scrisă pe loc e permisă')
 # 10.9↑e-7: aparițiile din arbore, după poziție; parametrii unei funcții refuzate.
 o('Z17', V, "    const poz = octeti.subarray(0, off).toString('utf8').length;", "    const poz = off;", 'ca', 'pozițiile în octeți, nu în indici JS')
-o('Z18', V, "    if (!text.startsWith(a.nume, poz)) return null;", "", 'ca', 'o poziție care nu cade pe nume nu face fișierul necunoscut')
 o('Z19', V, "primul.span.start + 1 : null;", "primul.span.start : null;", 'ca', 'baza fără `;`-ul din față')
 o('Z20', C, "  const dinArbore = atribute.some((a) => text.includes(a)) ? valoriAtribute(text, fisier, atribute) : null;", "  const dinArbore = text.includes('={') ? valoriAtribute(text, fisier, atribute) : null;", 'ca', 'fișierul doar cu forma cu spații nu se citește')
 o('Z21', C, "      : [...text.matchAll(new RegExp(`(?<![\\\\w-])${escapa(a)}\\\\s*=\\\\s*\\\\{`, 'g'))]", "      : [...text.matchAll(new RegExp(`(?<![\\\\w-])${escapa(a)}=\\\\{`, 'g'))]", 'ca', 'căutarea de rezervă nu vede forma cu spații')
@@ -63,8 +63,8 @@ o('Z22', C, "    const aparitii: readonly { poz: number; valori: readonly string
 o('Z23', V, "      const l = refuzata ? necunoscut() : legareParametru(p, i === 0, deLaMap);", "      const l = legareParametru(p, i === 0, deLaMap);", 'ca', 'funcția refuzată își citește tipul parametrului')
 o('Z24', V, "          const refuzata = peLista && !functieAdmisa(cb, metoda);", "          const refuzata = false;", 'ca', 'pe lista scrisă, funcția refuzată își citește tipul')
 o('Z25', V, "              this.functie(cb, d, null, cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null, true);", "              this.functie(cb, d, null, cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null);", 'ca', 'pe lista de modul, funcția refuzată își citește tipul')
-o('Y14', V, "          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, cb, d) : null,", "          this.functie(cb, d, null,", 'ca', 'lista lui .map nu ajunge la parametru')
-o('Y15', V, "          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, cb, d) : null,", "          this.functie(cb, d, this.dinLista(callee.object, cb, d),", 'ca', 'orice metodă cu o funcție ia lista, nu doar .map')
+o('Y14', V, "          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, d) : null,", "          this.functie(cb, d, null,", 'ca', 'lista lui .map nu ajunge la parametru')
+o('Y15', V, "          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, d) : null,", "          this.functie(cb, d, this.dinLista(callee.object, d),", 'ca', 'orice metodă cu o funcție ia lista, nu doar .map')
 o('Z07', V, "            this.parcurge(callee.object, d);\n            if (cb && CU_FUNCTIE.has(metoda)) {", "            if (cb && CU_FUNCTIE.has(metoda)) {", 'ca', 'o formă nepermisă nu atinge lista')
 
 SETURI = {

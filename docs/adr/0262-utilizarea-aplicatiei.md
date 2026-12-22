@@ -508,6 +508,8 @@ același număr, deci un atribut scris corect, `data-camp={camp}`, lua pe tăcut
 - **Mărunțișul:** o funcție dată unei metode a unei liste (de modul sau scrisă pe loc), în afara formei admise, are
   parametrii necunoscuți, oricare le-ar fi tipul (`(k: 'a' | 'b', i, arr) => …` dădea `a`, `b` din tip). Pe un receptor
   care nu e listă, tipul parametrului rămâne.
+  Cu asta, `functieAdmisa` o cheamă cei doi apelanți ai lui `dinLista` (lista albă, pe lista de modul; `refuzata`, pe lista
+  scrisă), iar verificarea din `dinLista`, rămasă de prisos, a plecat (otrava ei scăpa).
 
 Fiecare scenă nouă (cea a recenziei, forma cu spații singură și pe mai multe rânduri, comentariul înaintea unui atribut
 adevărat, diacriticele, funcția refuzată cu tip) dă altceva pe cititorul din 10.9↑e-6. Sursa de azi nu se schimbă: 951 de

@@ -473,7 +473,7 @@ class Cititor {
             return;
           }
           if (metoda === 'map' && cb) {
-            this.functie(cb, d, this.dinLista(callee.object, cb, d), null);
+            this.functie(cb, d, this.dinLista(callee.object, d), null);
             this.parcurge(args.slice(1), d);
           } else {
             this.parcurge(args, d);
@@ -485,7 +485,7 @@ class Cititor {
         if (callee?.type === 'MemberExpression' && metoda && cb && (metoda === 'map' || (peLista && CU_FUNCTIE.has(metoda)))) {
           this.parcurge(callee, d);
           const refuzata = peLista && !functieAdmisa(cb, metoda);
-          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, cb, d) : null,
+          this.functie(cb, d, metoda === 'map' ? this.dinLista(callee.object, d) : null,
             cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null, refuzata);
           this.parcurge(args.slice(1), d);
           return;
@@ -532,11 +532,10 @@ class Cititor {
   }
 
   /**
-   * Lista parcursă de un `.map(`: scrisă chiar acolo, sau legarea unui `const` de modul cu o listă scrisă; doar dacă
-   * funcția dată e în forma admisă (`functieAdmisa`), altfel parametrul ei rămâne necunoscut.
+   * Lista parcursă de un `.map(`: scrisă chiar acolo, sau legarea unui `const` de modul cu o listă scrisă. Forma funcției
+   * o judecă apelantul (`functieAdmisa`): pe lista de modul, lista albă; pe lista scrisă, `refuzata` (felia 10.9↑e-7).
    */
-  dinLista(obiect: unknown, cb: Nod, d: Domeniu): Legare | null {
-    if (!functieAdmisa(cb, 'map')) return null;
+  dinLista(obiect: unknown, d: Domeniu): Legare | null {
     const scrisa = listaScrisa(obiect);
     if (scrisa) return { valori: scrisa, atinsa: false };
     const x = desfacut(obiect);
