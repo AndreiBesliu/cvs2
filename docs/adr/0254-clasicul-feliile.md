@@ -441,6 +441,22 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-43)
+
+Mărunțișurile recenziei lui -35…-42 (51150160226):
+
+- **Golul de sub formă, cu Transformarea, e 16 + 34 + 8 px** (era + 4). `Manere` îi lasă etichetei gestului banda până la
+  8 px deasupra barei selecției, iar `susEticheta` o pune sub cutie doar dacă încape acolo; cu 4 px mai puțin, nu încăpea
+  niciodată și sărea sub barele de sus, peste formă. `locBara.test.ts` vede acum locul etichetei, prin `susEticheta`, pe
+  2 000 de cutii.
+- **Dacă bucata regulii nu se încarcă,** bara nu mai rămâne ascunsă: stă sub formă (12 px, ținută între 72 px sus și 66 px
+  jos, ca înainte de -42), iar eroarea merge în jurnal (`reportError`).
+- **Nodurile:** dublul clic pe o latură și schimbarea tipului citesc rezultatul lui `aplicaForma`, ca Delete după -40: un
+  refuz al documentului (literele șablonului unor plăcuțe) se spune, iar nodul ales rămâne.
+- **Otrăvurile fără țintă după -42:** Z01–Z03 din `28.2-41.py` și P01 din `10.5b.py`, scoase cu o notă; le acoperă L01,
+  L04–L07 din `28.2-42.py` și R07 din `28.2-40.py`. L10, nouă: golul de 4 px.
+- **Pornirea**, cu ușa și cu Atelierul: 124,710 / 125 kB (+0,073 față de -42, din rezerva din pânză).
+
 ## Implementarea (28.2↑-42)
 
 Recenzia lui -41 (51108822043): a treia rundă pe locul barei selecției (-39 o pusese peste mânerul de rotire, -40 a lăsat

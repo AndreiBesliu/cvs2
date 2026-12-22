@@ -46,7 +46,8 @@ export function susBara(o: {
 }): number {
   const { cutie: c, zona: z, inaltime: h, cuRotire } = o;
   const deasupra = cuRotire ? c.y0 - ROTIRE_PX - ETICHETA_PX - 4 : c.y0 - 10;
-  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 4 : c.y1 + DISTANTA;
+  // Cu Transformarea, sub locul etichetei de sub cutie: `Manere` îi lasă banda până la 8 px deasupra barei (felia 28.2↑-43).
+  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1 + DISTANTA;
   const loc = [sub, deasupra - h].find((top) => top >= z.y0 + 8 && top + h <= z.y1 - 8);
   // Nicăieri afară: în formă, sub mânerele de sus; doar cât trebuie ca să rămână în zonă (atunci mânerele de sus îi ies din ea).
   // Cu Transformarea, eticheta gestului stă atunci chiar sub barele de sus (`susEticheta`): bara, sub ea.

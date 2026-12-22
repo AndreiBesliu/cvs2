@@ -15,10 +15,9 @@ U = 'src/ui/aranjament.ts'
 SETURI = {'aranjament': ['test/unit/aranjament.test.ts']}
 E2E = ['test/e2e/bara.selectie.zona.spec.ts', 'test/e2e/bara.selectie.rotire.spec.ts']
 
-o('Z01', P, "const susMinim = z ? z.y + 8 : 72;", "const susMinim = 72;", 'e2e', 'bara selecției urcă sub barele de sus')
-o('Z02', P, "- 56 - (cuRotire ? 32 : 0) - peste;", "- 56 - 32 - peste;", 'e2e',
-  'cei 32 px se scad și fără Transformare (bara urcă sub barele de sus)')
-o('Z03', P, "- 56 - (cuRotire ? 32 : 0) - peste;", "- 56 - peste;", 'e2e', 'bara acoperă mânerul de rotire')
+# Z01–Z03 (felia 28.2↑-43, recenzia 51150160226): țintele lor (limita de sus și cei 32 px din `Panza.tsx`) au plecat odată cu
+# regula din `locBara.ts` (28.2↑-42). Același lucru îl apără acum, în `28.2-42.py`: L07 și L01 (zona liberă, Z01), L05 (locul
+# mânerului lăsat și fără Transformare, Z02), L04 și R07 din `28.2-40.py` (bara peste mânerul de rotire și eticheta, Z03).
 o('Z04', E, "  useEffect(() => { onRotire?.(cuManere); }, [cuManere, onRotire]);", "", 'e2e',
   'aplicația nu află că mânerul de rotire e pe pânză')
 o('Z05', U, "    if (inExtensie.has(u.actiune)) probleme.push(`extensia: acțiunea „${u.actiune}” apare de două ori`);\n", "", 'aranjament',

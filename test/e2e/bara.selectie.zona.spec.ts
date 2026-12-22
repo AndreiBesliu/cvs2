@@ -104,3 +104,23 @@ test('cu bara traseului dedesubt, bara selecției și bara traseului stau amând
     expect(acoperita, `y ${y}: bara traseului, acoperită`).toBe(false);
   }
 });
+
+// Felia 28.2↑-43 (recenzia 51150160226): dacă bucata regulii (`locBara.ts`) nu se încarcă, bara selecției nu rămâne
+// ascunsă: stă sub formă, ca înainte de regulă, iar eroarea ajunge în jurnal.
+test('fără bucata regulii, bara selecției stă sub formă, iar eroarea ajunge în jurnal', async ({ page }) => {
+  await page.route(/\/assets\/locBara-[^/]+\.js$/, (r) => r.abort());
+  await cuAranjament(page, 'modern');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  const bara = page.locator('.bara-selectie .insula').first();
+  await expect(bara).toBeVisible();
+  await expect(page.locator('.bara-selectie')).not.toHaveCSS('visibility', 'hidden');
+  const unde = await page.evaluate(() => document.elementFromPoint(...(() => {
+    const r = document.querySelector('.bara-selectie .insula')!.getBoundingClientRect();
+    return [r.x + r.width / 2, r.y + r.height / 2] as [number, number];
+  })())?.closest('.bara-selectie') !== null);
+  expect(unde, 'bara selecției, acoperită').toBe(true);
+  await expect(page.getByTestId('jurnal')).toContainText('eroare');
+});

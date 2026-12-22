@@ -40,7 +40,8 @@ o('U07', U, "      if (despre.get(noua[i] as string)?.piesa === piesa) {", "    
   'o operație fără pereche trece înaintea operațiilor deja puse ale piesei (exteriorul înaintea găurii; recenzia 47672564311)')
 o('E01', E, "        ? instantaLa(s.doc, mx, my, tol, s.indexFoaie, true) ?? s.traseuLa(mx, my, tol) ?? instantaLa(s.doc, mx, my, tol, s.indexFoaie)",
   "        ? instantaLa(s.doc, mx, my, tol, s.indexFoaie)", 'e2e', 'clicul pe traseu pornește cadrul')
-o('P01', P, "      const peste = inaltimeTraseu;", "      const peste = 0;", 'e2e', 'bara traseului sub bara de jos')
+# P01 (felia 28.2↑-43, recenzia 51150160226): ținta ei (`peste = inaltimeTraseu` din `Panza.tsx`) a plecat cu regula din
+# `locBara.ts` (28.2↑-42); înălțimea barei traseului în locul barei selecției o apără L06 din `28.2-42.py`.
 
 SETURI = {
     'bara': ['test/unit/trasee.bara.test.ts'],

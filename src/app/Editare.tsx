@@ -3220,7 +3220,12 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
         if (!lat || lat.t <= 1e-6 || lat.t >= 1 - 1e-6) continue;
         e.preventDefault();
         e.stopPropagation();
-        s.aplicaForma(adaugaNod(c, lat.i, lat.t), s.elemente[k]!.nod);
+        // Ca Delete (felia 28.2↑-43): un refuz al documentului se spune, iar nodul ales rămâne cel de dinainte.
+        const rez = s.aplicaForma(adaugaNod(c, lat.i, lat.t), s.elemente[k]!.nod);
+        if (!rez.ok) {
+          setMotiv(t(rez.motiv));
+          return;
+        }
         setAles({ e: k, i: lat.i + 1 });
         setMotiv(null);
         return;
@@ -3292,8 +3297,15 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
       setMotiv(t(`editare.noduri.${r}`));
       return;
     }
+    if (JSON.stringify(r.cale.varfuri) !== JSON.stringify(c.varfuri)) {
+      // Un refuz al documentului (felia 28.2↑-43) se spune, iar nodul ales rămâne același.
+      const rez = aplicaForma(r.cale, elemente[ales.e]!.nod);
+      if (!rez.ok) {
+        setMotiv(t(rez.motiv));
+        return;
+      }
+    }
     setMotiv(null);
-    if (JSON.stringify(r.cale.varfuri) !== JSON.stringify(c.varfuri)) aplicaForma(r.cale, elemente[ales.e]!.nod);
     setAles({ e: ales.e, i: r.nod });
   };
   const fara = tipAles === null || doarCitire;
