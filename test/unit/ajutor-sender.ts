@@ -4,7 +4,7 @@
  * lor. Ce scrie senderul și ce primește emulatorul se numără separat (regula 10).
  */
 import { EmulatorGrbl } from '../../src/machine/emulator.ts';
-import { pas, type Actiune, type Eveniment, type Faza, type StareFlux } from '../../src/machine/flux.ts';
+import { pas, refuzStart, type Actiune, type Eveniment, type Faza, type StareFlux } from '../../src/machine/flux.ts';
 import type { Ceas } from '../../src/machine/sesiune.ts';
 import { barieraLinie, costLinie, textLinie, type Bariera, type ProgramIncarcat } from '../../src/machine/program.ts';
 
@@ -83,7 +83,7 @@ export function programDeLinii(n: number, sha256 = '0'.repeat(64)): ProgramIncar
   const octeti = new Uint8Array(6 * n);
   const inceputuri = new Uint32Array(n + 1);
   for (let i = 0; i < n; i++) { octeti.set([71, 49, 32, 88, 49, 10], 6 * i); inceputuri[i + 1] = 6 * (i + 1); }
-  return { octeti, sha256, numar: n, inceputuri, bariere: new Map(), wcs: 'G54' };
+  return { octeti, sha256, numar: n, inceputuri, bariere: new Map(), axPornit: new Set(), wcs: 'G54' };
 }
 
 /** Un ceas fals: timerele pornesc doar la `avanseaza`, iar între ele se golesc promisiunile (scrierile sesiunii). */
@@ -110,3 +110,19 @@ export class CeasFals implements Ceas {
   }
 }
 const golire = (): Promise<void> => new Promise((r) => { setImmediate(r); });
+
+/**
+ * Pornește programul ca omul, care apasă Pornește abia când butonul e activ: după un Idle venit după ultimul răspuns (regula 12
+ * a fluxului; o citire a sesiunii, ca `$G` după legare, îl face vechi). Doar „fara-idle” se așteaptă; alt refuz e o greșeală.
+ */
+export async function pornesteCandSePoate(
+  s: { stare(): { readonly flux: StareFlux }; eveniment(e: Eveniment): void }, ceas: CeasFals, pasMs = 50, maxim = 5000,
+): Promise<void> {
+  for (let t = 0; ; t += pasMs) {
+    const r = refuzStart(s.stare().flux);
+    if (r === null) break;
+    if (r !== 'fara-idle' || t >= maxim) throw new Error(`pornirea refuzată: ${r} (după ${t} ms)`);
+    await ceas.avanseaza(pasMs);
+  }
+  s.eveniment({ tip: 'start' });
+}

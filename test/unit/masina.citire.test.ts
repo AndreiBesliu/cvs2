@@ -207,7 +207,7 @@ const alarma = (cod: number): CodControler => ({ nr: 1, fel: 'alarma', cod, la: 
 function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {
   return {
     conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), raport: raport('Idle'), proaspat: true, ...flux }, jurnal: [], eroare: null,
-    wcsActiv: 'G54', procedura: null, familie: null, cod: null, alarma: null, repornire: false, ...alte,
+    wcsActiv: 'G54', procedura: null, familie: null, cod: null, alarma: null, repornire: false, unitatiRaport: null, ...alte,
   };
 }
 

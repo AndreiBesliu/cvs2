@@ -287,6 +287,8 @@ export class EmulatorGrbl {
       case 0x18: this.reseteaza(); return true;
       case 0x3f: this.trimite(this.raport()); return true;
       case 0x21:
+        // Pauza în timpul unui jog îl anulează (GRBL 1.1: jog cancel), fără Hold; în rest, frânarea până la Hold:0.
+        if (this.plan[0]?.jog && !this.hold) return this.timpReal(0x85);
         if (!this.alarmat && !this.hold) { this.hold = this.plan.length > 0 ? 'Hold:1' : 'Hold:0'; this.franareRamasa = this.contract.franare; }
         return true;
       case 0x7e:
@@ -319,14 +321,24 @@ export class EmulatorGrbl {
     }
   }
 
+  /** O coordonată cum o tipărește GRBL: în mm cu 3 zecimale, sau în inch cu 4, cu `$13=1` (`printFloat_CoordValue`). */
+  private c(v: number): string {
+    if (!this.setari.get(13)) return f3(v);
+    const i = v / 25.4;
+    return (Math.abs(i) < 0.00005 ? 0 : i).toFixed(4);
+  }
+  /** Un avans: în mm/min, sau în inch/min cu o zecimală, cu `$13=1` (`printFloat_RateValue`). */
+  private viteza0(v: number): string { return this.setari.get(13) ? (v / 25.4).toFixed(1) : String(Math.round(v)); }
+  private trei(v: Vec): string { return `${this.c(v.x)},${this.c(v.y)},${this.c(v.z)}`; }
+
   private raport(): string {
     const masca = this.setari.get(10) ?? 1;
     const p = this.pozitie;
     const wco = this.wco();
-    const poz = (masca & 1) ? `MPos:${f3(p.x)},${f3(p.y)},${f3(p.z)}` : `WPos:${f3(p.x - wco.x)},${f3(p.y - wco.y)},${f3(p.z - wco.z)}`;
+    const poz = (masca & 1) ? `MPos:${this.trei(p)}` : `WPos:${this.trei({ x: p.x - wco.x, y: p.y - wco.y, z: p.z - wco.z })}`;
     const bf = (masca & 2) ? `|Bf:${this.contract.planificator - this.plan.length},${this.contract.rx - this.rx.length}` : '';
     const b = this.plan[0];
-    const avans = this.stare === 'Run' && b ? Math.round(this.viteza(b)) : 0;
+    const avans = this.viteza0(this.stare === 'Run' && b ? this.viteza(b) : 0);
     const u = this.ultimulWco;
     if (u && (u.x !== wco.x || u.y !== wco.y || u.z !== wco.z)) this.contorWco = 0;
     let campWco = '';
@@ -335,7 +347,7 @@ export class EmulatorGrbl {
     } else {
       this.contorWco = (this.stare === 'Idle' || this.stare === 'Alarm' ? 10 : 30) - 1;
       this.ultimulWco = wco;
-      campWco = `|WCO:${f3(wco.x)},${f3(wco.y)},${f3(wco.z)}`;
+      campWco = `|WCO:${this.trei(wco)}`;
     }
     return `<${this.stare}|${poz}${bf}|FS:${avans},${Math.round(this.ax)}${campWco}>`;
   }
@@ -435,13 +447,14 @@ export class EmulatorGrbl {
     if (/^\$(C|N|SLP|RST=)/.test(text)) throw new Nemodelat(`comanda ${text}`);
     if (ocupat) { this.trimite('error:8'); return; }
     if (text === '$#') {
-      for (const [k, w] of this.wcs.entries()) this.trimite(`[G${54 + k}:${f3(w.x)},${f3(w.y)},${f3(w.z)}]`);
-      this.trimite('[G28:0.000,0.000,0.000]');
-      this.trimite('[G30:0.000,0.000,0.000]');
-      this.trimite(`[G92:${f3(this.g92.x)},${f3(this.g92.y)},${f3(this.g92.z)}]`);
-      this.trimite(`[TLO:${f3(this.tlo)}]`);
+      const zero = { x: 0, y: 0, z: 0 };
+      for (const [k, w] of this.wcs.entries()) this.trimite(`[G${54 + k}:${this.trei(w)}]`);
+      this.trimite(`[G28:${this.trei(zero)}]`);
+      this.trimite(`[G30:${this.trei(zero)}]`);
+      this.trimite(`[G92:${this.trei(this.g92)}]`);
+      this.trimite(`[TLO:${this.c(this.tlo)}]`);
       const s = this.ultimaSonda;
-      this.trimite(`[PRB:${f3(s.p.x)},${f3(s.p.y)},${f3(s.p.z)}:${s.reusita ? 1 : 0}]`);
+      this.trimite(`[PRB:${this.trei(s.p)}:${s.reusita ? 1 : 0}]`);
       this.trimite('ok');
       return;
     }
@@ -460,6 +473,8 @@ export class EmulatorGrbl {
     if (!this.setari.has(n)) { this.trimite('error:3'); return; }
     if (v < 0) { this.trimite('error:4'); return; }
     this.setari.set(n, v);
+    // GRBL 1.1 (`settings.c`, `$13`): `system_flag_wco_change()`, deci WCO vine în raportul următor, în unitatea nouă.
+    if (n === 13) this.contorWco = 0;
     this.trimite('ok');
   }
 
@@ -617,7 +632,7 @@ export class EmulatorGrbl {
     const p = { ...this.pozMasina };
     this.ultimaSonda = { p, reusita: s.contact };
     if (!s.contact && s.g === 38.2) { this.alarma(5); return; }
-    this.trimite(`[PRB:${f3(p.x)},${f3(p.y)},${f3(p.z)}:${s.contact ? 1 : 0}]`);
+    this.trimite(`[PRB:${this.trei(p)}:${s.contact ? 1 : 0}]`);
     this.trimite('ok');
   }
 

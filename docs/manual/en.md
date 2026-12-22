@@ -3212,10 +3212,17 @@ column, most urgent first.
   (`M0`), the job stops once the machine has finished its moves (at a tool change, with the spindle off); you jog, probe, set
   zero, then **Continue**. At a bit change, the job says which bit to mount (for example “mount T2 freza plata D3.000”); jog the
   bit up before probing: at safe Z it is below the top of the plate.
+- **Start**, **Continue** and **Resume after the error** light up only once the machine has stopped (after a jog, a moment
+  later): until then, GRBL would refuse the program. A pause in the program (`M0`, `M1`) that comes with the spindle on stops the
+  job with the spindle on: jogging, probing and Z zero wait for **Continue**. A program loaded with **File…** where a pause
+  (`M0`, `M1`) shares its line with other commands is refused, with the line: put the pause alone on its own line.
 - **Stop** is the machine’s reset (Ctrl-X): it stops at once, and the job cannot be resumed (it starts again from the
-  beginning). The same after an alarm or if the cable is lost. **Unlock ($X)** shows when the machine is in alarm.
+  beginning). Commands that were waiting no longer go. The same after an alarm or if the cable is lost. **Unlock ($X)** shows
+  when the machine is in alarm.
 - **Command** sends a line to the machine (for example `$G`, `$#`, `G0 X10`), only when no job is running; the reply shows in
-  the **log**. `$` reads go only while the machine is at rest (otherwise GRBL refuses them).
+  the **log**. `$` reads go only while the machine is at rest (otherwise GRBL refuses them), and in alarm. While the job is
+  stopped midway (at a pause or after an error), the command takes only reads (and jogging, at a stop with the spindle off): a
+  zero move or `G91` would spoil the rest of the program.
 
 The job is “done” only after the machine’s last reply and after it reports Idle: a pause does not end it.
 
@@ -3245,7 +3252,10 @@ hides the explanation until the next code; the error list and the log also show 
   attach the clip and press **Probe Z**. The bit lowers until it touches the plate (at most the **Search distance**, at the
   **Search feed**), backs off 2 mm, touches again slowly, writes Z0 (the touch minus the **Plate thickness**) and lifts 5 mm.
   After probing, the machine is back in its previous mode (usually G90, in mm). With no touch, the machine goes into alarm
-  (ALARM:5); if the bit was already touching the plate, ALARM:4: unlock ($X) and try again.
+  (ALARM:5); if the bit was already touching the plate, ALARM:4: unlock ($X) and try again. Before it lowers, probing reads
+  which units the controller reports in (`$13`, or `$Report/Inches` on FluidNC), so Z0 comes out the same when reports are
+  in inches; if it cannot tell, it writes nothing. The position on screen is shown in mm too, once the units are known (after
+  a probe, a `$$` read or a `$13=` you send).
 - What cannot be done now is disabled, with the reason next to it (“Not now: the machine is in alarm…”): in alarm, while a
   job or a procedure runs. Stopped at a tool change, jog, probing and Zero Z work, Zero XY does not.
 

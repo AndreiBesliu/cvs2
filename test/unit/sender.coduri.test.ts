@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { deschideSimulata } from '../../src/machine/MasinaSimulata.ts';
 import { incarcaProgram } from '../../src/machine/program.ts';
 import { SesiuneMasina, type Transport } from '../../src/machine/sesiune.ts';
-import { CeasFals, octeti } from './ajutor-sender.ts';
+import { CeasFals, octeti, pornesteCandSePoate } from './ajutor-sender.ts';
 
 function transportFals() {
   let primit: ((o: Uint8Array) => void) | null = null, inchis: ((m: string | null) => void) | null = null;
@@ -172,7 +172,7 @@ test('mașina simulată: Oprește în timpul unei mișcări dă ALARM:3, iar blo
   assert.ok(p.ok);
   if (!p.ok) return;
   s.eveniment({ tip: 'incarca', program: p.program });
-  s.eveniment({ tip: 'start' });
+  await pornesteCandSePoate(s, ceas);
   for (let k = 0; k < 50 && s.stare().flux.raport?.stare !== 'Run'; k++) await ceas.avanseaza(100);
   assert.equal(s.stare().flux.raport?.stare, 'Run');
   s.eveniment({ tip: 'opreste' });

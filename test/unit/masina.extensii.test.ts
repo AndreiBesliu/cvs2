@@ -24,11 +24,12 @@ const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: { c
 function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {
   return {
     conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), ...flux }, jurnal: [{ fel: 'trimis', text: 'G0 X1' }], eroare: null,
-    wcsActiv: 'G54', procedura: null, familie: null, cod: null, alarma: null, repornire: false, ...alte,
+    wcsActiv: 'G54', procedura: null, familie: null, cod: null, alarma: null, repornire: false, unitatiRaport: null, ...alte,
   };
 }
 const alarma = (cod: number): CodControler => ({ nr: 1, fel: 'alarma', cod, la: { tip: 'controler' } });
-const lucrare = (faza: Faza, stare: StareMasina = 'Run', urm = 30): Partial<StareFlux> => ({ faza, program: program(100), urm, raport: raport(stare) });
+/** O lucrare în faza dată, cu un raport proaspăt (venit după ultimul răspuns, regula 12 a fluxului). */
+const lucrare = (faza: Faza, stare: StareMasina = 'Run', urm = 30): Partial<StareFlux> => ({ faza, program: program(100), urm, raport: raport(stare), proaspat: true });
 
 test('starea pentru extensie: legătura, faza, indicatorul fără culoare și buton, programul cu numele; fără poziție și jurnal', () => {
   assert.deepEqual(stareMasina(sesiune({}, { conexiune: 'deconectat', transport: null }), null),
@@ -47,18 +48,24 @@ test('starea pentru extensie: legătura, faza, indicatorul fără culoare și bu
 });
 
 test('pornirea: contul, legătura, programul și faza, ca evenimentul start din flux', () => {
-  const gata = sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle') });
+  const gata = sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true });
   assert.equal(refuzPornire(gata, true), null);
+  // Fără un Idle venit după ultimul răspuns (mașina poate încă merge), ca evenimentul start (regula 12): „fara-idle”.
+  assert.equal(refuzPornire({ ...gata, flux: { ...gata.flux, proaspat: false } }, true), 'fara-idle');
+  assert.equal(refuzPornire(sesiune({ ...gata.flux, raport: raport('Alarm') }), true), 'fara-idle');
   assert.equal(refuzPornire(gata, false), 'fara-capabilitate');
   assert.equal(refuzPornire({ ...gata, conexiune: 'deconectat' }, true), 'neconectat');
   assert.equal(refuzPornire(sesiune({ faza: 'liber' }), true), 'fara-program');
-  for (const faza of ['terminat', 'pierdut'] as const) assert.equal(refuzPornire(sesiune({ faza, program: program(10) }), true), null, faza);
+  for (const faza of ['terminat', 'pierdut'] as const) assert.equal(refuzPornire(sesiune({ faza, program: program(10), raport: raport('Idle'), proaspat: true }), true), null, faza);
   for (const faza of ['trimite', 'golire', 'terminare', 'suspendat', 'bariera'] as const) {
     assert.equal(refuzPornire(sesiune({ faza, program: program(10) }), true), 'faza', faza);
   }
-  assert.equal(refuzPornire(sesiune({ faza: 'pregatit', program: program(10), coada: [{ id: 'om-1', text: '$G' }] }), true), 'faza');
+  // O comandă în coadă (ca pasul unei proceduri) e o așteptare, nu o fază: „fara-idle”, ca la Continuă (3.Bo-5); și cu un Idle
+  // proaspăt alături (o stare la care fluxul nu ajunge singur, dar garda pe coadă se judecă direct: otrava P09 din 3.Xc).
+  assert.equal(refuzPornire(sesiune({ faza: 'pregatit', program: program(10), coada: [{ id: 'om-1', text: '$G' }] }), true), 'fara-idle');
+  assert.equal(refuzPornire(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true, coada: [{ id: 'om-1', text: '$G' }] }), true), 'fara-idle');
   // Aceeași judecată ca fluxul: unde refuzStart spune null, evenimentul start nu e refuzat (și trimiterea pleacă).
-  for (const s of [gata.flux, sesiune({ faza: 'terminat', program: program(3) }).flux, sesiune({ faza: 'bariera', program: program(3) }).flux]) {
+  for (const s of [gata.flux, { ...gata.flux, proaspat: false }, sesiune({ faza: 'terminat', program: program(3), raport: raport('Idle'), proaspat: true }).flux, sesiune({ faza: 'bariera', program: program(3) }).flux]) {
     const r = pas(s, { tip: 'start' });
     assert.equal(!r.actiuni.some((a) => a.tip === 'refuz'), refuzStart(s) === null, s.faza);
     assert.equal(r.stare.faza !== s.faza, refuzStart(s) === null, s.faza);
@@ -68,6 +75,8 @@ test('pornirea: contul, legătura, programul și faza, ca evenimentul start din 
 test('reluarea: din Hold, eliberarea; după o eroare, reluarea; bariera și alarma rămân în fereastra Mașina', () => {
   assert.deepEqual(reluarea(sesiune(lucrare('trimite', 'Hold'))), { ok: true, eveniment: 'eliberare' });
   assert.deepEqual(reluarea(sesiune({ ...lucrare('suspendat', 'Idle') })), { ok: true, eveniment: 'reia' });
+  // Fără un raport venit după ultimul răspuns, mașina poate încă frâna: reluarea așteaptă (regula 12 a fluxului).
+  assert.deepEqual(reluarea(sesiune({ ...lucrare('suspendat', 'Idle'), proaspat: false })), { ok: false, cod: 'fara-idle' });
   assert.deepEqual(reluarea(sesiune({ ...lucrare('bariera', 'Idle'), bariera: { linie: 5, m6: true, ultima: 5, ax: 'oprit' } })), { ok: false, cod: 'bariera' });
   assert.deepEqual(reluarea(sesiune(lucrare('suspendat', 'Alarm'), { alarma: alarma(1) })), { ok: false, cod: 'alarma' });
   assert.deepEqual(reluarea(sesiune(lucrare('trimite'))), { ok: false, cod: 'nimic' });
@@ -117,7 +126,7 @@ const ultima = (f: { readonly confirmari: readonly (CerereConfirmare | null)[] }
 };
 
 test('învelișul: încărcarea ca „Fișier…”; refuzată cât o lucrare e pornită sau o confirmare așteaptă', async () => {
-  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle') }));
+  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle'), proaspat: true }));
   const { f, fi } = fereastraFalsa();
   const m = invelisMasina(s, fi);
   assert.deepEqual(await m.incarca('rau.nc', octeti('G0 X1\n'), 'Proba'), { ok: false, cod: 'program:fara-wcs:1' });
@@ -139,7 +148,7 @@ test('învelișul: încărcarea ca „Fișier…”; refuzată cât o lucrare e 
 });
 
 test('învelișul: pornirea întreabă omul; „Nu”, „Da”, alt program între timp, contul, WiFi, o singură întrebare', async () => {
-  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle') }));
+  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true }));
   const { f, fi } = fereastraFalsa();
   const m = invelisMasina(s, fi);
   // Judecățile butonului vin întâi: fără legătură, nicio întrebare.
@@ -192,9 +201,15 @@ test('învelișul: reluarea întreabă și ea; o stare schimbată între timp, r
 
   // Din pauză în eroare, cât aștepta: reluarea arătată nu mai e cea de acum.
   const schimbata = m.reia('Proba');
-  pune({ flux: { ...s.stare().flux, faza: 'suspendat', raport: raport('Idle') } });
+  pune({ flux: { ...s.stare().flux, faza: 'suspendat', raport: raport('Idle'), proaspat: true } });
   ultima(f).raspunde(true);
   assert.deepEqual(await schimbata, { ok: false, cod: 'schimbat' });
+  // Fără un raport proaspăt, nicio întrebare: mașina poate încă frâna.
+  pune({ flux: { ...s.stare().flux, proaspat: false } });
+  const n0 = f.confirmari.length;
+  assert.deepEqual(await peLoc(m.reia('Proba')), { ok: false, cod: 'fara-idle' });
+  assert.equal(f.confirmari.length, n0);
+  pune({ flux: { ...s.stare().flux, proaspat: true } });
   const eroare = m.reia('Proba');
   // Linia de la care continuă: prima netrimisă (eliberarea de mai sus a mai trimis linii, cât a încăput în buffer).
   assert.deepEqual([ultima(f).eveniment, ultima(f).linie], ['reia', s.stare().flux.urm + 1]);

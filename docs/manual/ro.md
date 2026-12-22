@@ -3085,10 +3085,17 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   oprește după ce mașina termină mișcările (la sculă, cu axul oprit); muți, palpezi, faci zero, apoi **Continuă**. La o schimbare
   de freză, lucrarea spune ce freză se montează (de exemplu „montează T2 freza plata D3.000”); ridică freza cu jog înainte de
   palpare: la Z sigur e sub fața plăcii.
+- **Pornește**, **Continuă** și **Reia după eroare** se aprind abia când mașina s-a oprit (după un jog, o clipă mai târziu): până
+  atunci, GRBL ar refuza programul. O pauză din program (`M0`, `M1`) venită cu axul pornit oprește lucrarea cu axul pornit: jog-ul,
+  palparea și zero-ul Z așteaptă **Continuă**. Un program adus cu **Fișier…** în care o pauză (`M0`, `M1`) stă pe aceeași linie cu
+  alte comenzi e refuzat, cu linia: pune pauza singură pe linia ei.
 - **Oprește** e repornirea mașinii (Ctrl-X): se oprește pe loc, iar lucrarea nu se mai poate relua (se pornește din nou de la
-  început). La fel după o alarmă sau dacă se pierde cablul. **Deblochează ($X)** apare când mașina e în alarmă.
+  început). Comenzile care așteptau nu mai pleacă. La fel după o alarmă sau dacă se pierde cablul. **Deblochează ($X)** apare
+  când mașina e în alarmă.
 - **Comanda** trimite o linie la mașină (de exemplu `$G`, `$#`, `G0 X10`), doar când nu merge o lucrare; răspunsul apare în
-  **jurnal**. Citirile `$` pleacă doar când mașina stă (altfel GRBL le refuză).
+  **jurnal**. Citirile `$` pleacă doar când mașina stă (altfel GRBL le refuză), și în alarmă. Cât lucrarea e oprită la mijloc
+  (la o pauză sau după o eroare), comanda primește doar citirile (și jog-ul, la o oprire cu axul oprit): o mutare de zero sau
+  `G91` ar strica restul programului.
 
 Lucrarea e „gata” abia după ultimul răspuns al mașinii și după ce raportează Idle: o pauză nu o încheie.
 
@@ -3117,7 +3124,9 @@ următor; lista erorilor și jurnalul arată și ele titlul fiecărui cod.
   **Palpează Z**. Freza coboară până atinge placa (cel mult **Distanța de căutare**, cu **Avansul căutării**), se ridică 2 mm,
   atinge din nou încet, scrie Z0 (atingerea minus **Grosimea plăcii**) și se ridică 5 mm. După palpare, mașina e în modul de
   dinainte (de obicei G90, în mm). Fără atingere, mașina intră în alarmă (ALARM:5); dacă freza atingea deja placa, ALARM:4:
-  deblochează ($X) și încearcă din nou.
+  deblochează ($X) și încearcă din nou. Înainte să coboare, palparea citește în ce unitate raportează controlerul (`$13`, sau
+  `$Report/Inches` la FluidNC), ca Z0 să iasă la fel și când rapoartele vin în inch; dacă nu poate afla, nu scrie nimic.
+  Poziția de pe ecran e tot în mm, cât unitatea e știută (după o palpare, un `$$` citit sau un `$13=` trimis de tine).
 - Ce nu se poate acum e dezactivat, cu motivul alături („Nu acum: mașina e în alarmă…”): în alarmă, cât merge o lucrare sau o
   procedură. Oprit la o schimbare de sculă, merg jog-ul, palparea și zero-ul Z, nu și zero-ul XY.
 

@@ -78,20 +78,24 @@ test('motivul refuzului: neconectat, procedura, lucrarea (la barieră doar zero-
 const P: ParametriPalpare = { wcs: 'G55', ...PALPARE_IMPLICITA };
 const ok = (...date: string[]) => ({ tip: 'raspuns', date, rezultat: 'ok' }) as const;
 
-/** Palparea până la căutare (modal citit, decalaj citit), cu starea modală dată. */
+/** Palparea până la căutare (modal citit, unitatea raportării citită, decalaj citit), cu starea modală dată. */
 function panaLaCautare(gc = '[GC:G1 G55 G17 G21 G90 G94 M5 M9 T0 F0 S0]', p: ParametriPalpare = P): StarePalpare {
   const a = pornestePalpare(p);
-  const b = pasPalpare(a.stare, ok(gc));
+  const b = pasPalpare(pasPalpare(a.stare, ok(gc)).stare, ok('$10=1', '$13=0', '$110=500'));
+  assert.equal(b.comanda, '$#');
   const c = pasPalpare(b.stare, ok('[G92:0.000,0.000,1.500]', '[TLO:0.500]'));
   assert.equal(c.comanda, `G91 G21 G38.2 Z-${p.distanta.toFixed(3)} F${p.avans}`);
   return c.stare;
 }
 
-test('palparea, pas cu pas (pe hârtie): $G, $#, căutarea, retragerea, atingerea fină, G10 L2 P2 Z = −25,010 − 20 − (1,5 + 0,5) = −47,010, ridicarea', () => {
+test('palparea, pas cu pas (pe hârtie): $G, $$, $#, căutarea, retragerea, atingerea fină, G10 L2 P2 Z = −25,010 − 20 − (1,5 + 0,5) = −47,010, ridicarea', () => {
   const a = pornestePalpare(P);
   assert.equal(a.comanda, '$G');
-  const b = pasPalpare(a.stare, ok('[GC:G1 G55 G17 G21 G90 G94 M5 M9 T0 F0 S0]'));
+  const u = pasPalpare(a.stare, ok('[GC:G1 G55 G17 G21 G90 G94 M5 M9 T0 F0 S0]'));
+  assert.equal(u.comanda, '$$');
+  const b = pasPalpare(u.stare, ok('$10=1', '$13=0', '$110=500'));
   assert.equal(b.comanda, '$#');
+  assert.equal(b.stare.unitati, 'mm');
   assert.equal(restaurarePalpare(b.stare), null, 'nimic schimbat încă');
   const c = pasPalpare(b.stare, ok('[G54:0.000,0.000,0.000]', '[G92:0.000,0.000,1.500]', '[TLO:0.500]'));
   assert.equal(c.comanda, 'G91 G21 G38.2 Z-30.000 F100');
@@ -145,7 +149,7 @@ test('palparea: alarma 4 (atinsă dinainte), 5 (fără contact), alta; o eroare;
   const faraGc = pasPalpare(modal, ok()).stare;
   assert.deepEqual([faraGc.pas, faraGc.motiv], ['esuat', 'citire']);
   assert.equal(restaurarePalpare(faraGc), null);
-  const offset = pasPalpare(modal, ok('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]')).stare;
+  const offset = pasPalpare(pasPalpare(modal, ok('[GC:G0 G54 G17 G21 G90 G94 M5 M9 T0 F0 S0]')).stare, ok('$13=0')).stare;
   const faraTlo = pasPalpare(offset, ok('[G92:0.000,0.000,0.000]')).stare;
   assert.deepEqual([faraTlo.pas, faraTlo.motiv], ['esuat', 'citire']);
   assert.equal(restaurarePalpare(faraTlo), null, 'nimic schimbat: căutarea n-a plecat');
@@ -258,11 +262,12 @@ test('palparea pe placa simulată (Z −25, grosimea 20) din Z 0: exact liniile,
   await pana(ceas, () => palparea(s)?.pas === 'gata');
   await pana(ceas, () => linii(emu).at(-1) === 'G0 G21 G90');
   assert.deepEqual(linii(emu).slice(start), [
-    '$G', '$#', 'G91 G21 G38.2 Z-30.000 F100', '$J=G91 G21 Z2.000 F500', 'G91 G21 G38.2 Z-3.000 F25', 'G10 L2 P1 Z-45.000',
+    '$G', '$$', '$#', 'G91 G21 G38.2 Z-30.000 F100', '$J=G91 G21 Z2.000 F500', 'G91 G21 G38.2 Z-3.000 F25', 'G10 L2 P1 Z-45.000',
     '$J=G91 G21 Z5.000 F500', 'G0 G21 G90',
   ]);
   const st = palparea(s);
-  assert.deepEqual([st?.zAtingere, st?.zScris, st?.motiv], [-25, -45, null]);
+  assert.deepEqual([st?.zAtingere, st?.zScris, st?.motiv, st?.unitati], [-25, -45, null, 'mm']);
+  assert.equal(s.stare().unitatiRaport, 'mm', 'palparea spune și sesiunii unitatea citită');
   await pana(ceas, () => emu.stare === 'Idle');
   assert.ok(Math.abs(emu.pozitie.z + 20) < 1e-9);
   await ceas.avanseaza(400);
@@ -290,6 +295,31 @@ test('palparea cu G92 Z10 activ și G20 G91 lăsate de om: Z0 tot pe material (l
   assert.ok(Math.abs(emu.pozitie.z + 20) < 1e-9);
   const gc = citeste(emu, '$G')[0] ?? '';
   assert.ok(gc.includes(' G20 G91 '), gc);
+});
+
+test('la o oprire de sculă, cât ține palparea (și între pașii ei, pe un Idle proaspăt), Continuă se refuză cu „procedura”', async () => {
+  const { ceas, s } = await conectata();
+  const r = await incarcaProgram(octeti('G90 G17 G21 G94\nG54\nM3 S9000\nG0 X5\nM5\nT2 M6\nG0 Z5\nM30\n'), { sursa: 'export' });
+  assert.ok(r.ok);
+  s.eveniment({ tip: 'incarca', program: r.program });
+  await pana(ceas, () => s.stare().flux.raport?.stare === 'Idle' && s.stare().flux.proaspat);
+  s.eveniment({ tip: 'start' });
+  await pana(ceas, () => s.stare().flux.faza === 'bariera' && s.stare().flux.raport?.stare === 'Idle' && s.stare().flux.proaspat);
+  assert.equal(s.palpeaza({ ...PALPARE_IMPLICITA, wcs: 'G54' }), true);
+  // Între pașii palpării: imediat după fiecare răspuns, înainte de comanda următoare.
+  let incercari = 0;
+  for (let t = 0; t < 20_000 && palparea(s)?.pas !== 'gata'; t += 50) {
+    if (s.stare().flux.inZbor.length === 0 && s.stare().flux.coada.length === 0) {
+      s.eveniment({ tip: 'continua' });
+      incercari++;
+    }
+    await ceas.avanseaza(50);
+  }
+  assert.ok(incercari > 0, 'am apăsat Continuă cu nimic în drum, în timpul palpării');
+  assert.equal(s.stare().flux.faza, 'bariera', 'programul n-a continuat în spatele palpării');
+  const refuzate = s.stare().jurnal.filter((l) => l.fel === 'refuz' && l.text === 'continua');
+  assert.ok(refuzate.length > 0 && refuzate.every((l) => l.motiv === 'procedura'), 'refuzat cu motivul procedurii');
+  assert.equal(palparea(s)?.motiv, null, 'palparea s-a terminat bine');
 });
 
 test('palparea fără placă: ALARM:5, eșuată „fără contact”; modul se pune la loc abia după $X, pe Idle', async () => {
