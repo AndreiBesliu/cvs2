@@ -8,7 +8,7 @@ import { transformSync } from '@swc/core';
 import { valoriAtribute } from '../../scripts/catalog-valori.ts';
 
 /** Numele libere pe care le poate folosi un fragment, cu valorile lor; `x` alternează între încercări. */
-const LIBERE = ['x', 'w', 'f', 'o', 'i', 'Lista', 'lista', 'cuPrefix'] as const;
+const LIBERE = ['x', 'w', 'f', 'o', 'i', 'Lista', 'lista', 'cuPrefix', 'strica'] as const;
 
 function mediu(incercare: number): Record<string, unknown> {
   return {
@@ -20,6 +20,8 @@ function mediu(incercare: number): Record<string, unknown> {
     Lista: () => null,
     lista: ['l1', 'l2'],
     cuPrefix: (a: string[]) => a.map((s) => `p${s}`),
+    // O funcție dată prin nume care schimbă lista primită ca al treilea argument (felia 10.9↑e-5).
+    strica: (_v: unknown, i: number, arr: unknown[]) => { if (i === 0) arr.push('c'); },
   };
 }
 

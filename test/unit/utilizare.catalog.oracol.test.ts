@@ -27,6 +27,12 @@ const SCENE: readonly string[] = [
   "{(['a', 'b'] as const).map((k) => { const o = { set face(k) { <input data-camp={k} />; } }; o.face = 'x'; })}",
   "{(['a', 'b'] as const).map((k) => { k = `p-${k}`; return <input data-camp={k} />; })}",
   "const FEL = ['a'];\nFEL.push('b');\n{FEL.map((v) => <input data-camp={v} />)}",
+  // 10.9↑e-5: al treilea parametru al funcției date unei metode, scris pe loc sau prin nume.
+  "const FEL = ['a', 'b'];\nFEL.forEach((k, i, arr) => { if (i === 0) arr.push('c'); });\n{FEL.map((v) => <input data-camp={v} />)}",
+  "const FEL = ['a', 'b'];\nFEL.forEach(strica);\n{FEL.map((v) => <input data-camp={v} />)}",
+  "const FEL = ['a', 'b'];\nFEL.forEach(function (k, i) { if (i === 0) arguments[2].push('c'); });\n{FEL.map((v) => <input data-camp={v} />)}",
+  "const FEL = ['a', 'b'];\nFEL.reduce((s, v, i, arr) => { if (i === 0) arr.push('c'); return s; }, 0);\n{FEL.map((v) => <input data-camp={v} />)}",
+  "const FEL = ['a', 'b'];\nFEL.filter((v, ...r) => { if (r[0] === 0) r[1].push('c'); return true; });\n{FEL.map((v) => <input data-camp={v} />)}",
   // Citite, exact.
   "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}",
   "const FEL = ['a', 'b'] as const;\n{FEL.map((v) => <input data-camp={`f-${v}`} />)}",
@@ -39,6 +45,11 @@ const SCENE: readonly string[] = [
 const TIPURI: readonly string[] = [
   "const c = (k: 'x' | 'y') => <input data-camp={k} />;\nc('x');",
   "const c = (n: number, k: 'x' | 'y' = 'x') => <input data-camp={`c-${k}`} />;\nc(1); c(2, 'y');",
+  // 10.9↑e-5: parametrul care poate lipsi la apel (opțional, cu valoare implicită, rest).
+  "const c = (k?: 'x' | 'y') => <input data-camp={`c-${k}`} />;\nc();",
+  "function c(k?: 'x' | 'y') { return <input data-camp={k} />; }\nc();",
+  "const c = (k: 'x' | 'y' = (f() as 'x')) => <input data-camp={`c-${k}`} />;\nc();",
+  "const c = { m(k?: 'x' | 'y') { return <input data-camp={`m-${k}`} />; } };\nc.m();",
 ];
 
 /** Generatorul determinist (mulberry32). */
@@ -71,8 +82,10 @@ const NEUTRE: readonly string[] = ['const z@ = 1;', 'e@: for (;;) { break e@; }'
 const ATINGERI_LISTA: readonly string[] = [
   "FEL.push('c');", "(FEL as string[]).push('c');", "FEL[0] = 'c';", 'FEL.length = 1;', 'FEL.sort();', 'const g2 = FEL; g2.push("c");',
   'const q2 = { FEL }; q2.FEL.push("c");', 'FEL.splice(0, 1);', 'FEL.reverse();',
+  // 10.9↑e-5: al treilea parametru, pe loc sau prin nume.
+  'FEL.forEach((v, j, arr) => { if (j === 0) arr.push("c"); });', 'FEL.forEach(strica);', 'FEL.some((v, ...r) => { r[1].push("c"); return true; });',
 ];
-const NEUTRE_LISTA: readonly string[] = ['FEL.includes(x);', 'FEL.length;', 'FEL.join(",");', 'FEL.forEach(f);', 'FEL.slice(0);'];
+const NEUTRE_LISTA: readonly string[] = ['FEL.includes(x);', 'FEL.length;', 'FEL.join(",");', 'FEL.forEach((v, j) => f(v, j));', 'FEL.reduce((s, v, j) => s + j, 0);'];
 const EXPRESII: readonly string[] = ['k', '`p-${k}`', "x ? k : 'z'", "`${x ? 'm' : 'n'}-${k}`"];
 
 function varianta(r: () => number): string {
@@ -97,8 +110,10 @@ test('oracolul: fragmentele scrise de mână, fiecare apariție necunoscută sau
   for (const s of SCENE) assert.deepEqual(judeca(s), [], s);
   for (const s of TIPURI) assert.deepEqual(judeca(s, false), [], s);
   // Oracolul nu trece gol: cazurile citite chiar rulează și au valori.
-  assert.deepEqual([...(laRulare(SCENE[17]!)?.[0] ?? [])].sort(), ['a', 'b']);
-  assert.deepEqual(laCititor(SCENE[17]!), [['a', 'b']]);
+  const citita = "{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}";
+  assert.ok(SCENE.includes(citita));
+  assert.deepEqual([...(laRulare(citita)?.[0] ?? [])].sort(), ['a', 'b']);
+  assert.deepEqual(laCititor(citita), [['a', 'b']]);
 });
 
 test('oracolul: 400 de variante din sămânță (umbre, atingeri, liste de modul atinse sau nu)', () => {

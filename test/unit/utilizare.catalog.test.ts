@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import { TIPURI_CUNOSCUTE } from '../../scripts/catalog-valori.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { parseSync } from '@swc/core';
 import {
   catalogDinSursa, expresiiDin, principal, expresiiDinSursa, FISIER_CATALOG, judecaExpresii, refuzuriExpresii, textCatalog,
   valoriLiterale,
@@ -102,6 +103,25 @@ test('scriptul iese cu eroare la o expresie fără excepție, înaintea catalogu
 
 // Felia 10.9↑e: valorile unei condiții între șiruri, ale unei liste scrise parcurse și ale unui șablon din ele se citesc din
 // sursă și intră în catalog, fără excepție; restul își cer excepția.
+test('forma arborelui swc pe care se sprijină cititorul: getterul, setterul și metoda unui obiect își au funcția', () => {
+  // Cititorul intră în corpul unui getter / setter prin câmpul `function`; o versiune de swc care l-ar muta ar lăsa corpul
+  // necitit pe tăcute (recenzia lui 10.9↑e-4). Proba fixează forma, iar a doua parte cere efectul.
+  const m = parseSync('const o = { get a() { return 1; }, set b(v) {}, c(k) {} };', { syntax: 'typescript' }) as unknown as {
+    body: { declarations: { init: { properties: Record<string, unknown>[] } }[] }[];
+  };
+  const [g, st, me] = m.body[0]!.declarations[0]!.init.properties;
+  assert.equal(g!.type, 'GetterProperty');
+  assert.ok(typeof g!.function === 'object' && g!.function !== null && 'body' in g!.function);
+  assert.equal(st!.type, 'SetterProperty');
+  assert.ok(typeof st!.function === 'object' && st!.function !== null && 'params' in st!.function);
+  assert.equal(me!.type, 'MethodProperty');
+  assert.ok(Array.isArray(me!.params));
+  for (const corp of ['get m() { (FEL as string[]).push("c"); return 1; }', 'set m(v) { (FEL as string[]).push("c"); }', 'm() { (FEL as string[]).push("c"); }']) {
+    const t = `const FEL = ['a', 'b'] as const;\nconst o = { ${corp} };\n{FEL.map((v) => <input data-camp={v} />)}`;
+    assert.equal(expresiiDin(t, 'f.tsx').find((x) => x.atribut === 'data-camp')?.valori ?? null, null, corp);
+  }
+});
+
 test('valorile citite din sursă: condiții, liste parcurse, constante, parametri cu tipul din șiruri, șabloane', () => {
   assert.deepEqual(valoriLiterale("'a'"), ['a']);
   assert.deepEqual(valoriLiterale("x ? 'a' : \"b\""), ['a', 'b']);
@@ -231,16 +251,31 @@ test('valorile citite din sursă: condiții, liste parcurse, constante, parametr
   for (const atingere of [
     "FEL.push('c');", "(FEL as string[]).push('c');", 'FEL?.push("c");', "FEL[0] = 'c';", 'FEL.length = 0;', 'delete FEL[0];', 'delete FEL.length;',
     'FEL.sort();', 'f(FEL);', 'const g = FEL;', 'const o = { FEL };', 'const o = { f: FEL };', 'export { FEL };', 'FEL[i];',
+    // 10.9↑e-5, lista albă: o funcție dată prin nume, cu al treilea parametru, cu rest, `function` (are `arguments`),
+    // o metodă din afara listei, o metodă luată fără apel.
+    'FEL.forEach(f);', 'FEL.forEach((v, j, arr) => f(arr));', 'FEL.map((v, j, arr) => f(arr));', 'FEL.filter((...r) => f(r));',
+    'FEL.forEach(function (v) { f(arguments); });', 'FEL.reduce((s, v, j, arr) => f(arr), 0);', 'FEL.slice(0);', 'FEL.concat([]);',
+    'const m = FEL.map;', 'FEL.map.call(w, f);', "FEL['map']((v) => v);",
   ]) assert.equal(fel(atingere), null, atingere);
-  // Metodele care nu schimbă lista o lasă citită.
-  for (const atingere of ['FEL.includes(x);', '(FEL as readonly unknown[]).includes(x);', 'FEL.length;', 'FEL.join(",");', 'FEL.forEach(f);']) {
-    assert.deepEqual(fel(atingere), ['a', 'b'], atingere);
+  // Formele din lista albă o lasă citită.
+  for (const atingere of [
+    'FEL.includes(x);', '(FEL as readonly unknown[]).includes(x);', 'FEL.length;', 'FEL.join(",");', 'FEL.indexOf(x);', 'FEL.at(0);',
+    'FEL.forEach((v, j) => f(v, j));', 'FEL.filter((v) => v);', 'FEL.some((v) => v);', 'FEL.every(() => true);', 'FEL.find((v) => v);',
+    'FEL.findIndex((v) => v);', 'FEL.reduce((s, v, j) => s + j, 0);', 'FEL.map((v) => f(v));',
+  ]) assert.deepEqual(fel(atingere), ['a', 'b'], atingere);
+  // O listă exportată (și `as const`) poate fi schimbată din alt modul: necunoscută.
+  assert.equal(camp("export const FEL = ['a', 'b'];\n{FEL.map((v) => <input data-camp={v} />)}"), null);
+  assert.equal(camp("export function B() { return FEL.map((v) => <input data-camp={`f-${v}`} />); }\nexport const FEL = ['a', 'b'] as const;"), null);
+  // Doar parametrii obligatorii: unul opțional, cu valoare implicită sau rest poate lipsi la apel.
+  for (const par of ["k?: 'x' | 'y'", "k: 'x' | 'y' = 'x'", "...k: 'x'[]"]) {
+    assert.equal(camp(`const c = (${par}) => <input data-camp={\`c-\${k}\`} />;`), null, par);
+    assert.equal(camp(`function c(${par}) { return <input data-camp={k} />; }`), null, par);
   }
-  // Ce rămâne citit: tipul închis (și cu valoare implicită), lista scrisă, `const`-ul de modul (și exportat), din orice loc.
+  assert.equal(camp("{(['a', 'b'] as const).map((k?: string) => <input data-camp={k} />)}"), null);
+  // Ce rămâne citit: tipul închis al unui parametru obligatoriu, lista scrisă, `const`-ul de modul neexportat, din orice loc.
   assert.deepEqual(camp(`${LISTA}const c = (k: 'x' | 'y') => <input data-camp={k} />;`), ['x', 'y']);
-  assert.deepEqual(camp(`${LISTA}const c = (n: number, k: 'x' | 'y' = 'x') => <input data-camp={k} />;`), ['x', 'y']);
   assert.deepEqual(camp("{(['c'] as const).map((k, i) => <input data-camp={k} />)}"), ['c']);
-  assert.deepEqual(camp("export function B() { return FEL.map((v) => <input data-camp={`f-${v}`} />); }\nexport const FEL = ['a', 'b'] as const;"), ['f-a', 'f-b']);
+  assert.deepEqual(camp("export function B() { return FEL.map((v) => <input data-camp={`f-${v}`} />); }\nconst FEL = ['a', 'b'] as const;"), ['f-a', 'f-b']);
   assert.deepEqual(camp("function P({ k }: Q) { return <>{(['a', 'b'] as const).map((k) => <input data-camp={k} />)}</>; }"), ['a', 'b']);
   // Un fișier care nu se poate citi: valori necunoscute.
   assert.equal(camp("{(['a'] as const).map((k) => <input data-camp={k} />"), null);

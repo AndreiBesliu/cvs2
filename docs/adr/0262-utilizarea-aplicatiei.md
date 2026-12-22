@@ -443,3 +443,33 @@ cazul:
 Acum fraza din antetul cititorului e adevărată: o citire greșită nu mai dă un clic fără nume, iar ce scapă de reguli
 cere o excepție. Sursa de azi nu se schimbă: catalogul rămâne cu aceleași 951 de nume, iar excepțiile, aceleași 117.
 Otrăvurile sunt în `test/otravuri/10.9e4.py`; lista `10.9e3` a rămas fără cod de prins și e goală, cu nota ei.
+
+## Felia 10.9↑e-5 (22.12.2026): lista albă a formelor, doar parametrii obligatorii
+
+A patra recenzie (pe e … e-4) a găsit trei lucruri importante, tot latente (sursa de azi rămâne la 951 de nume), pe
+aceeași regulă: (1) lista unui `const` de modul scăpa prin al treilea parametru al funcției date unei metode
+„neschimbătoare” (`FEL.forEach((k, i, arr) => arr.push('c'))`), și la fel printr-o funcție dată prin nume (`FEL.forEach(f)`),
+care poate primi lista ca al treilea argument; (2) un parametru opțional (`k?: 'x' | 'y'`), cu valoare implicită sau rest
+își dădea tipul, deși la apel poate lipsi (`c()` dă `c-undefined`); (3) o listă exportată (`export const FEL`) rămânea
+citită, deși alt modul îi poate face `push`. A patra observație (getterul și setterul de obiect) n-a stat în picioare:
+swc le dă câmpul `function`, iar cititorul le citea corpul; o probă fixează acum forma, ca o versiune nouă de swc să cadă
+acolo, nu pe tăcute.
+
+Fiind a patra rundă pe aceeași regulă, regula listelor s-a întors **pe o listă albă de forme**:
+
+- **O listă de modul e citită doar dacă** e `const` la nivelul modulului, **neexportată**, cu elemente literale, și
+  fiecare altă apariție a numelui ei e una dintre: `NUME.length` (citit), `NUME.includes(…)`, `indexOf`, `join`, `at`, sau
+  `NUME.map` / `forEach` / `filter` / `some` / `every` / `find` / `findIndex` cu o **funcție-săgeată scrisă pe loc**, cu cel
+  mult 2 parametri, fără rest (`reduce`: cel mult 3). Orice altă apariție o face necunoscută, inclusiv o funcție dată prin
+  nume, o `function` (are `arguments`), o metodă din afara listei (`slice`, `concat` …) sau metoda luată fără apel
+  (`const m = FEL.map`). `NESCHIMBATOARE` a plecat; locul ei îl țin `CU_FUNCTIE` și `FARA_FUNCTIE`.
+- **Parametrii:** se citesc doar cei obligatorii (un nume simplu, fără `?`, fără valoare implicită, fără rest); altfel,
+  necunoscut. Abaterea oracolului pentru tipul unui parametru (o mulțime care cuprinde rularea) rămâne.
+
+În sursa editorului, singura listă de modul citită care era exportată (`FELURI_UNEALTA`, în `src/app/Cote.tsx`) nu era
+importată de nimeni: `export` a plecat, iar catalogul a rămas cu aceleași 951 de nume. Oracolul are scenele noi (al
+treilea parametru scris pe loc, prin nume, printr-o `function` cu `arguments`, prin `reduce` cu 4 parametri și prin rest;
+parametrul opțional, cu valoare implicită și pe o metodă), iar variantele din sămânță au, printre atingerile listei,
+`forEach` cu al treilea parametru și cu o funcție dată prin nume care schimbă lista. Pe cititorul din 10.9↑e-4, oracolul
+și proba cititorului cad. Lista `export const` nu se poate rula într-un singur fragment (alt modul): o judecă proba
+cititorului. Otrăvurile sunt în `test/otravuri/10.9e5.py`.

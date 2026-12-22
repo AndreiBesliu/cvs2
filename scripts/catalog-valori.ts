@@ -1,19 +1,22 @@
 /**
  * Valorile atributelor de nume scrise ca expresie, citite pe arborele sintactic al fișierului (ADR 0262, feliile
- * 10.9↑e-3 și 10.9↑e-4).
+ * 10.9↑e-3 … 10.9↑e-5).
  *
  * Regula e „necunoscut din principiu”: pentru un identificator din atribut se caută legarea lui după domeniu (ca în JS,
  * nu după locul din text), iar valorile se citesc doar dacă legarea e:
- * - parametrul întâi (un nume simplu) al unei funcții date lui `.map(` chemat direct pe o listă scrisă doar din șiruri
- *   (`['a', 'b'].map((v) =>`, și cu `as const` sau între paranteze);
+ * - parametrul întâi (un nume simplu, obligatoriu) al unei funcții date lui `.map(` chemat direct pe o listă scrisă doar
+ *   din șiruri (`['a', 'b'].map((v) =>`, și cu `as const` sau între paranteze);
  * - parametrul întâi al unei funcții date lui `.map(` chemat pe un nume legat de un `const` de la nivelul modulului,
- *   inițializat direct cu o asemenea listă;
- * - un parametru cu tipul o uniune închisă de literali-șir (`v: 'a' | 'b'`, și cu o valoare implicită).
- * și doar dacă legarea nu e atinsă altfel decât la declarare și la citire (o atribuire, `++` / `--`, ținta unui
- * `for … of`); numele listei de modul, oriunde apare altfel decât ca obiect al unei metode care nu schimbă lista
- * (`.map`, `.includes`, `.length` …), face lista necunoscută. Orice nod cu parametri e un domeniu de funcție; un tip de
- * nod pe care cititorul nu-l cunoaște face tot fișierul necunoscut. Peste valori: un șir scris, o condiție între ele și
- * un șablon (toate combinațiile, cel mult 200). Un fișier care nu se poate citi dă valori necunoscute peste tot.
+ *   neexportat, inițializat direct cu o asemenea listă;
+ * - un parametru obligatoriu (fără `?`, fără valoare implicită, fără rest) cu tipul o uniune închisă de literali-șir.
+ * și doar dacă legarea nu e atinsă altfel decât la declarare și la citire (o atribuire, `++` / `--`, `delete`, ținta unui
+ * `for … of`). O listă de modul rămâne citită doar dacă fiecare altă apariție a numelui ei e o formă din lista albă
+ * (felia 10.9↑e-5): `NUME.length`, `NUME.includes(…)` și câteva înrudite, sau `NUME.map(…)` / `forEach` / `filter` /
+ * `some` … cu o funcție-săgeată scrisă pe loc, cu cel mult 2 parametri (`reduce`: 3), fără rest; orice altă apariție
+ * (o funcție dată prin nume, o metodă din afara listei, numele dat mai departe) o face necunoscută. Orice nod cu
+ * parametri e un domeniu de funcție; un tip de nod pe care cititorul nu-l cunoaște face tot fișierul necunoscut. Peste
+ * valori: un șir scris, o condiție între ele și un șablon (toate combinațiile, cel mult 200). Un fișier care nu se poate
+ * citi dă valori necunoscute peste tot.
  */
 import { parseSync } from '@swc/core';
 
@@ -93,12 +96,16 @@ const TS_EXPRESII = new Set(['TsAsExpression', 'TsConstAssertion', 'TsNonNullExp
 /** Tipurile TypeScript care țin cod sau leagă nume la rulare: cititorul nu le citește, deci fac fișierul necunoscut. */
 const TS_CU_COD = new Set(['TsModuleDeclaration', 'TsImportEqualsDeclaration', 'TsExportAssignment', 'TsNamespaceExportDeclaration']);
 
-/** Metodele și câmpurile unei liste care nu o schimbă: numele listei, obiect al lor, nu o face necunoscută. */
-const NESCHIMBATOARE = new Set([
-  'map', 'forEach', 'filter', 'includes', 'indexOf', 'lastIndexOf', 'join', 'slice', 'some', 'every', 'find', 'findIndex',
-  'findLast', 'findLastIndex', 'at', 'concat', 'flatMap', 'reduce', 'reduceRight', 'entries', 'keys', 'values', 'length',
-  'toString',
+/**
+ * Lista albă a formelor în care poate apărea numele unei liste de modul (felia 10.9↑e-5). Metodele care primesc o
+ * funcție: câți parametri poate avea funcția, scrisă pe loc ca funcție-săgeată, fără rest (al treilea parametru ar fi
+ * chiar lista, iar o funcție dată prin nume sau o `function` cu `arguments` ar putea s-o primească).
+ */
+const CU_FUNCTIE: ReadonlyMap<string, number> = new Map([
+  ['map', 2], ['forEach', 2], ['filter', 2], ['some', 2], ['every', 2], ['find', 2], ['findIndex', 2], ['reduce', 3],
 ]);
+/** Metodele chemate pe listă care nu primesc o funcție și n-o schimbă. */
+const FARA_FUNCTIE = new Set(['includes', 'indexOf', 'join', 'at']);
 
 /** Numele legate de un tipar (fără cheile obiectelor). */
 function legate(p: unknown, acc: string[] = []): string[] {
@@ -169,17 +176,11 @@ function valoriTip(t: unknown): string[] | null {
 /** Legarea unui parametru: lista lui `.map(` pentru primul (un nume simplu), tipul din șiruri, altfel necunoscut. */
 function legareParametru(p: Nod, primul: boolean, deLaMap: Legare | null): Legare {
   const pat = p.type === 'Parameter' ? nod(p.pat) : p;
-  if (pat?.type === 'Identifier') {
-    if (primul && deLaMap) return deLaMap;
-    const v = valoriTip(pat.typeAnnotation);
-    return v ? { valori: v, atinsa: false } : necunoscut();
-  }
-  if (pat?.type === 'AssignmentPattern') {
-    const stanga = nod(pat.left);
-    const v = stanga?.type === 'Identifier' ? valoriTip(stanga.typeAnnotation) : null;
-    return v ? { valori: v, atinsa: false } : necunoscut();
-  }
-  return necunoscut();
+  // Doar un parametru obligatoriu: unul opțional (`k?`), cu valoare implicită sau rest poate lipsi la apel.
+  if (pat?.type !== 'Identifier' || pat.optional === true) return necunoscut();
+  if (primul && deLaMap) return deLaMap;
+  const v = valoriTip(pat.typeAnnotation);
+  return v ? { valori: v, atinsa: false } : necunoscut();
 }
 
 const areParametri = (x: Obiect): boolean => Array.isArray(x.params);
@@ -196,11 +197,13 @@ function variabileVar(n: unknown, acc: string[] = []): string[] {
 /** Declarațiile directe dintr-o listă de instrucțiuni (fără `var`, ridicat separat). */
 function declaratii(stmts: readonly Nod[], d: Domeniu, modul: boolean): void {
   for (let s of stmts) {
-    if (s.type === 'ExportDeclaration') s = nod(s.declaration) ?? s;
+    // O listă exportată poate fi schimbată din alt modul: nu e citită.
+    const exportata = s.type === 'ExportDeclaration';
+    if (exportata) s = nod(s.declaration) ?? s;
     if (s.type === 'VariableDeclaration' && s.kind !== 'var') {
       for (const dc of noduri(s.declarations)) {
         const id = nod(dc.id);
-        const lista = modul && s.kind === 'const' && id?.type === 'Identifier' ? listaScrisa(dc.init) : null;
+        const lista = modul && !exportata && s.kind === 'const' && id?.type === 'Identifier' ? listaScrisa(dc.init) : null;
         if (lista && id) d.nume.set(sir(id, 'value') ?? '', { lista, atinsa: false });
         else for (const v of legate(id)) d.nume.set(v, necunoscut());
       }
@@ -425,20 +428,37 @@ class Cititor {
         else this.parcurge(x.argument, d);
         return;
       case 'MemberExpression': {
-        const o = desfacut(x.object);
+        // Numele unei liste de modul e lăsat neatins doar în `NUME.length` (citit); orice altă proprietate îl atinge.
         const p = nod(x.property);
-        const neschimbatoare = p?.type === 'Identifier' && NESCHIMBATOARE.has(sir(p, 'value') ?? '');
-        if (!(o?.type === 'Identifier' && neschimbatoare)) this.parcurge(x.object, d);
+        const lungime = p?.type === 'Identifier' && sir(p, 'value') === 'length';
+        if (!(lungime && this.listaDeModul(x.object, d))) this.parcurge(x.object, d);
         if (p?.type === 'Computed') this.parcurge(p.expression, d);
         return;
       }
       case 'CallExpression': {
         const callee = desfacut(x.callee);
         const prop = callee?.type === 'MemberExpression' ? nod(callee.property) : null;
+        const metoda = prop?.type === 'Identifier' ? sir(prop, 'value') : null;
         const args = Array.isArray(x.arguments) ? (x.arguments as unknown[]) : [];
         const a0 = eObiect(args[0]) && !args[0].spread ? nod(args[0].expression) : null;
         const cb = a0 && (a0.type === 'ArrowFunctionExpression' || a0.type === 'FunctionExpression') ? a0 : null;
-        if (callee && prop?.type === 'Identifier' && sir(prop, 'value') === 'map' && cb) {
+        // Lista albă: `NUME.metoda(…)` pe o listă de modul, în forma permisă, nu atinge lista.
+        if (callee?.type === 'MemberExpression' && metoda && this.listaDeModul(callee.object, d)) {
+          const maxim = CU_FUNCTIE.get(metoda);
+          const params = cb ? noduri(cb.params) : [];
+          const permisa = maxim === undefined
+            ? FARA_FUNCTIE.has(metoda)
+            : cb?.type === 'ArrowFunctionExpression' && params.length <= maxim && params.every((q) => q.type !== 'RestElement');
+          if (!permisa) { this.parcurge(callee.object, d); this.parcurge(args, d); return; }
+          if (metoda === 'map' && cb) {
+            this.functie(cb, d, this.dinLista(callee.object, d), null);
+            this.parcurge(args.slice(1), d);
+          } else {
+            this.parcurge(args, d);
+          }
+          return;
+        }
+        if (callee && metoda === 'map' && cb) {
           this.parcurge(callee, d);
           this.functie(cb, d, this.dinLista(callee.object, d), cb.type === 'FunctionExpression' ? sir(nod(cb.identifier), 'value') : null);
           this.parcurge(args.slice(1), d);
@@ -477,6 +497,12 @@ class Cititor {
         break;
     }
     for (const [k, v] of Object.entries(x)) if (k !== 'span') this.parcurge(v, d);
+  }
+
+  /** Expresia e numele unei liste de modul (după domeniu). */
+  listaDeModul(e: unknown, d: Domeniu): boolean {
+    const x = desfacut(e);
+    return x?.type === 'Identifier' && d.cauta(sir(x, 'value') ?? '')?.lista !== undefined;
   }
 
   /** Lista parcursă de un `.map(`: scrisă chiar acolo, sau legarea unui `const` de modul cu o listă scrisă. */
