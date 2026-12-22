@@ -62,7 +62,7 @@ o('B15', FL, "      const cod = refuzManual(s, e.text) ?? (e.id.startsWith('#') 
 # Regula 15: Oprește, bannerul, alarma.
 o('B16', FL, "      golesteCoada();\n      s.asteaptaBanner = true;", "      s.asteaptaBanner = true;", 'garzi',
   'după Oprește, comenzile din coadă rămân și pleacă după banner')
-o('B17', FL, "    if (s.asteaptaBanner) return;", "    if (s.asteaptaBanner && false) return;", 'garzi',
+o('B17', FL, "  if (s.inZbor.length > 0 || s.asteaptaBanner) return false;", "  if (s.inZbor.length > 0) return false;", 'garzi',
   'o comandă scrisă după Oprește pleacă înaintea bannerului, în resetul controlerului')
 o('B18', FL, "        if (s.asteaptaBanner) s.asteaptaBanner = false;\n        else golesteCoada();",
   "        if (s.asteaptaBanner) s.asteaptaBanner = false;", 'garzi',

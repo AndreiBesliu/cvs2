@@ -219,9 +219,8 @@ export function pas(s0: StareFlux, e: Eveniment): { readonly stare: StareFlux; r
     if (s.faza === 'terminare' && idle) s.faza = 'terminat';
   };
 
-  /** Regula 7: comenzile manuale, una câte una; citirile doar pe un Idle proaspăt. */
+  /** Regula 7: comenzile manuale, una câte una; citirile doar pe un Idle proaspăt (bannerul așteptat îl judecă `pleacaInCap`). */
   const trimiteManuale = (): void => {
-    if (s.asteaptaBanner) return;
     for (;;) {
       const c = s.coada[0];
       if (!c || !pleacaInCap(s, c.text)) return;
