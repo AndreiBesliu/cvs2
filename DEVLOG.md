@@ -23766,11 +23766,11 @@ două mărunțișuri) și a lui 3.Bo-4 cu Opus 5.6 (51054774147: aceeași greșe
 
 **Prompt:** recenzia lui 3.Bo-6 cu Opus 5.6 (51069282415): nimic important, două mărunțișuri; în sesiunea principală, pe
 `wip/3.Bo-inch-serial`.
-**Started:** 22.12, 15:45.
+**Started:** 22.12, 15:33.
 
 - Comentariul lui `refuzStart` și ADR 0151 (completarea a patra): `faza` vine doar din fază; lucrarea în curs se termină
   singură, cea oprită sau suspendată așteaptă omul (textul de dinainte spunea că nicio fază nu trece singură).
 - Otrăvurile rămase fără ancoră după mutările din 3.Bn: D03 și D04 (`28.9d-2.py`, citirea cu un Idle proaspăt, comanda
   manuală cât alta e în drum) și M01 (`28.2-7.py`, Pornește cere întâi legătura), mutate pe codul de azi și rulate din nou.
 
-**Completed:** 22.12, 15:38; porțile în CI.
+**Completed:** 22.12, 15:39; otrăvurile D03, D04 și M01 prinse; recenzia Opus 5.6 (51072243911): nimic important (orele rândului, îndreptate).
