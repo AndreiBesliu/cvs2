@@ -104,7 +104,7 @@ test('3.Cg-18: pe un domino de 8 niveluri, munca crește cu pătratul nivelurilo
   assert.ok(c8 <= 6 * c4, `citiri: 4 niveluri ${c4}, 8 niveluri ${c8} (${(c8 / c4).toFixed(1)} ori)`);
 });
 
-test('3.Cg-18: dominoul de 9 niveluri care cade face cel mult de 3 ori munca aceluiași domino care stă (trecerile prin plase)', () => {
+test('3.Cg-19: dominoul de 9 niveluri care cade face cel mult de 3 ori munca aceluiași domino care stă (trecerile prin plase)', () => {
   // din 3.Cg-19 (recenzia 50949579659): proba numără, nu cronometrează. Până la 3.Cg-18 cădea pe timp (cel mult de 4 ori),
   // cu cea mai bună din trei rulări, alături de celelalte probe: o rezervă de ~2× pe care un calculator încărcat exact atunci
   // o putea consuma. Trecerile prin plase (triunghiurile citite, oricum ar fi citite) nu depind de calculator, deci proba

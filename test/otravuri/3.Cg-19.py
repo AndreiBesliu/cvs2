@@ -12,7 +12,7 @@ def o(id, fis, vechi, nou, set, ce):
 
 
 LG = 'extensii/trenulet/sursa/lego/lego.ts'
-PR = 'test/unit/trenulet.verificare.trasa.timp.test.ts'
+PR = 'test/unit/trenulet.verificare.trasa.munca.test.ts'
 APEL = 'R = verificaModel(ramase.map(i => piese[i]!), memo, memoPe, memoSprijin, memoMasa, undefined, masa, aplecari).piese;'
 
 # martorul: aceeași judecată a probei, scrisă altfel, deci trebuie să scape
@@ -30,7 +30,7 @@ o('S04', PR, "if (typeof k === 'string' && /^\\d+$/.test(k)) treceri++; ", '', '
   'Proxy-ul nu numără triunghiurile citite (0 față de 0 trecea)')
 
 SETURI = {
-    'munca': ['test/unit/trenulet.verificare.trasa.timp.test.ts'],
+    'munca': ['test/unit/trenulet.verificare.trasa.munca.test.ts'],
 }
 for x in O:
     assert x['vechi'] != x['nou'], x['id']

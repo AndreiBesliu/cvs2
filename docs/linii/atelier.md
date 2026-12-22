@@ -95,7 +95,8 @@ ramurii fără rădăcină și plafonul de un sfert de tură, precizat; fără c
 18.88.0, 18.89.0), ADR 0415, la „continua cu felia urmatoare din nota liniei” al owner-ului; unite în `main` (unirea 319).**
 **3.Cg-18 (căderile în lanț, o judecată pe rundă; 18.90.0), ADR 0415, din recenzia lor; unită în `main` (unirea 321).**
 **3.Cg-19 (proba dominoului numără, nu cronometrează; fără cod nou în pachet), ADR 0415, din recenzia lui 3.Cg-18, la
-același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.91.0._
+același cuvânt al owner-ului; unită în `main` (unirea 324).** **3.Cg-20 (numele probei dominoului, la zi: `….munca.test.ts`;
+doar probe și documente), din recenzia lui 3.Cg-19.** Versiunea următoare a pachetului: 18.91.0._
 
 ## Numerele liniei
 
@@ -1968,6 +1969,18 @@ același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.91.0._
   versiunea înregistrată cu altă amprentă („continut-fara-versiune”). Cât versiunea nu e în `main`, se pune înapoi
   înregistrarea de dinainte și se scrie din nou.
 
+## 3.Cg-20, gata (22.12, în cloud): numele probei dominoului, la zi (ADR 0415)
+
+- **De ce felia aceasta:** mesajul sesiunii principale (22.12, ~05:02 UTC), după unirea lui 3.Cg-19 (324, `67be6f49`):
+  recenzia lui 3.Cg-19 (50976725811, 0,50 $) n-a găsit nimic de raportat, doar un mărunțiș: titlul probei („3.Cg-18: …”) și
+  numele fișierului (`.timp.`) spuneau încă „timp”, deși proba numără acum treceri. „Redenumește-le cu lista de otrăvuri
+  care le numește.” Cuvântul owner-ului: „continua cu felia urmatoare din nota liniei”.
+- **Ce face:** fișierul probei se numește `trenulet.verificare.trasa.munca.test.ts`, iar proba rescrisă în 3.Cg-19,
+  „3.Cg-19: dominoul de 9 niveluri care cade face cel mult de 3 ori munca…”. Listele `3.Cg-18.py` și `3.Cg-19.py` arată spre
+  numele nou, iar setul `timp` din `3.Cg-18.py` se numește `munca`. ADR 0415 și nota spun numele nou; DEVLOG-ul și rândurile
+  vechi ale fișei rămân cum au fost scrise. Motorul și probele, neschimbate: Easy 3Draw rămâne 18.90.0.
+- **Versiunea următoare a pachetului: 18.91.0; următorul ADR al liniei: 0416.**
+
 ## 3.Cg-19, gata (22.12, în cloud): proba dominoului numără, nu cronometrează (ADR 0415)
 
 - **De ce felia aceasta:** mesajul sesiunii principale (22.12, ~02:43 UTC), după unirea lui 3.Cg-18 (321, `346823c9`):
@@ -2004,7 +2017,8 @@ același cuvânt al owner-ului.** Versiunea următoare a pachetului: 18.91.0._
   și asezarea scrisă întreagă: o aplecare repetată de la o rundă la alta e exact aceeași, deci se socotește o dată.
   Verdictele, aceleași: 3 005 scene din sămânță (1 962 cu căderi trase), cu și fără ținerile de minte ale atelierului, plus
   dominoul, comparate cu motorul de dinainte, fără nicio diferență. Dominoul de 9 niveluri: 0,7 s (326 de citiri).
-- **Probele** (scrise întâi, roșii pe motorul de dinainte): `trenulet.verificare.trasa.timp.test.ts`, cu dominoul pe
+- **Probele** (scrise întâi, roșii pe motorul de dinainte): `trenulet.verificare.trasa.timp.test.ts` (din 3.Cg-20,
+  `….munca.test.ts`), cu dominoul pe
   hârtie (N2, D0 = K din 3.Cg-17, Dk mai înalte spre stânga, câte o sarcină Hk pe brațul fiecăreia); munca pe 4 și pe 8
   niveluri (cel mult de 6 ori: azi de ~4, înainte de 17); timpul dominoului de 9 niveluri față de același domino care stă
   (cel mult de 4 ori: azi ~1,9, fără ciocnirile ținute minte ~10, înainte ~120). Toate probele verificării, 112 / 112;
