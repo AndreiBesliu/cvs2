@@ -3429,6 +3429,10 @@
       "ro": "**Culoarul: toleranța opririi în fantă și banda din finisare** (ADR 0394; recenzia lui 21.C↑h-2 și 21.C↑h-3, două mărunțișuri și o observație). Înainte de ieșire, culoarul se oprește doar sub distanța de la ureche sau cu mai mult de un pas sub cea mai mare de până atunci (toleranța de 1e-9 se aduna: brațe aproape paralele îl opreau degeaba); comentariile și ADR-ul spun pragul cu banda, 2 · (raza + banda) + pas. Banda e raza frezelor finisării piesei, a degroșării doar fără finisare: cu degroșarea plată Ø10 și bila Ø6, culoarul trece pe lângă o insulă la 15,5 mm, iar marginea unui inel se taie ca fără urechi (măsurat cu simularea). Probele întâi; otrăvurile `21.C-h4.py` 8 / 8. Găsit la măsurătoare, rămas: discul urechii însuși poate atinge altă insulă (Ø10, inelul de la raza 26: 0,53 mm).",
       "en": "**The corridor: the stop tolerance in a slot and the band from the finishing** (ADR 0394; review of 21.C↑h-2 and 21.C↑h-3, two minor findings and one observation). Before it exits, the corridor now stops only below the distance at the tab or more than one step below the largest so far (the 1e-9 tolerance accumulated: nearly parallel arms stopped it for nothing); the comments and the ADR state the threshold with the band, 2 · (radius + band) + step. The band is the radius of the piece's finishing tools, the roughing tools' only without a finishing: with a 10 mm flat roughing and a 6 mm ball, the corridor passes an island 15.5 mm away, and the edge of a ring is cut as without tabs (measured with the simulation). Tests first; poisons `21.C-h4.py` 8 / 8. Found while measuring, left open: the tab's own disc can reach another island (10 mm, the ring at radius 26: 0.53 mm)."
     },
+    "57e0fa212af12f7b": {
+      "ro": "Fereastra exportului fără rezerva grosimii foii",
+      "en": "The export window without the sheet-thickness fallback"
+    },
     "57f5bb97210c67e5": {
       "ro": "PWA offline",
       "en": "Offline PWA"
@@ -3740,6 +3744,10 @@
     "5f06a637fd152da3": {
       "ro": "Fișierele lăsate pe planșă (cererea owner-ului, 13.10): unul sau mai multe SVG-uri trase pe pânză trec prin dialogul importului pe rând și cad cu centrul unde au fost lăsate",
       "en": "Files dropped on the board (the owner's request, 13.10): one or more SVGs dragged onto the canvas go through the import dialog one by one and land centred where they were dropped"
+    },
+    "5f1afc21b8156269": {
+      "ro": "**Fereastra exportului fără rezerva grosimii foii** (recenzia lui 28.9↑f-9, 51220532024; după unirea 346). Rândul pe hârtie și adâncimea treptei din fereastra exportului citesc doar grosimea rândului lor, nu pe a primei foi, ca un rând fără grosime să nu se deseneze cu grosimea altei foi. Două otrăvuri mutate pe codul nou și prinse; nota liniei, îndreptată. Cererea de la Exportă și programul, neschimbate. Completed",
+      "en": "**The export window without the sheet-thickness fallback** (review of 28.9↑f-9, 51220532024; after merge 346). The paper row and the step depth in the export window read only their own row's thickness, not the first sheet's, so a row without a thickness is never drawn with another sheet's thickness. Two poisons moved onto the new code and caught; the line note corrected. The Export request and the program are unchanged. Completed"
     },
     "5f2e3b216f1f4491": {
       "ro": "Planșele: raportul foilor și lista de tăiere",

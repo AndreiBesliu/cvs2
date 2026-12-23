@@ -23492,6 +23492,29 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-23 — Felia 28.9↑f-10: fereastra exportului fără rezerva grosimii foii (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (23.12, 01:56 UTC): „28.9↑f-9 e în main (unirea 346, `f8ba2222b`). Recenziile:
+Opus 5.5 (51220514611), nimic de raportat; Opus 5.6 (51220532024), un mărunțiș: `docs/linii/export.md:413-414` spune încă
+„grosimea pe rând (`grosime`) se citește cu `o.grosime ?? grosimeFoaie`” […] Felia propusă de tine, da, ca 28.9↑f-10: scoate
+și rezerva prop-ului `grosimeFoaie` din DialogExport (`:625`, `:1122`), cu aceleași condiții ca la f-9: un rând fără grosime
+să cadă la tipuri, nu să deseneze cu grosimea foii active; cererea trimisă la Exportă și programul, octet cu octet;
+otrăvurile ancorate pe acele linii, mutate și rulate din nou; îndreaptă în același commit nota de la `export.md:413-414`.”
+**Started:** 23.12, 01:58.
+
+- Prop-ul `grosimeFoaie` al lui `DialogExport` a plecat (și din `ExportConectat`, care dădea grosimea primei foi). Adâncimea
+  treptei citește `o.grosime`, iar rândul pe hârtie `grosimeRand.get(cheie)`, cu harta făcută din toate rândurile (fără
+  rezervă). `OperatieExport.grosime` și `IntrareHartie.grosime` erau deja obligatorii (`number | undefined`).
+- Cererea de la Exportă nu citea prop-ul, deci rămâne aceeași; programul, octet cu octet: probele unitare ale exportului,
+  ale hârtiei și aurul plăcilor și al atelierelor (274 / 274), corpusul CAM (47 / 47); e2e-ul ferestrei (hârtia, găurirea,
+  incrustația dreaptă, „Toate foile”, desenele, fișa), 48 / 48.
+- Otrăvurile: 12.1f H23 (fereastra fără grosimea foii) mutată pe `const grosime = doc.foi[0]?.stoc.grosime;` din
+  `randuriFoii`, singura sursă rămasă; 28.8h E02 pe ancora fără rezervă. Rulate din clonă, prinse
+  (`incrustatieDreapta.spec.ts:285`, `export.hartie.spec.ts:26`). `otravuri-void-noi.py`: 0 noi.
+- Nota din `docs/linii/export.md` despre grosimea pe rând, îndreptată.
+
+**Completed:** 23.12, 02:08; porțile în CI.
+
 ## 2026-12-23 — Felia 28.9↑f-9: totalul și grosimea pe fiecare fișă, fără rezervele din context (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (23.12, 00:22 UTC): „28.9↑f-8 e în main (unirea 344, `1c38b640e`) […] Recenzia

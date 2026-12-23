@@ -236,6 +236,7 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
 - **22.12: 28.9↑f-7 gata** (recenzia lui 28.9↑f-6, 51163409380, după unirea 341): șaisprezece otrăvuri fără țintă din `28.8p.py` (P05, P06, P18, P23, P24, P29) și `16.A-a.py` (M03, M06, S01, S02, S05, S06, E07, E08, E11, E15), mutate pe codul de azi și prinse din nou. `verifica` pe toate listele exportului mai arată 65 de otrăvuri fără țintă în 18 liste mai vechi (`28.8a` … `28.8v`, `10.4g`), cele mai multe ale ferestrei refăcute, mutate apoi de feliile ei; spuse sesiunii principale.
 - **22.12: 28.9↑f-8 gata** (după unirea 343): cele 65 de otrăvuri fără țintă din `10.4g.py` și `28.8a.py` … `28.8v.py`: 62 mutate pe codul de azi și prinse din nou (cele mai multe în `FisaOperatie.tsx`), 3 scoase cu motivul în listă (28.8c F08, F09; 28.8f1 E07, dublate de 28.8h U10, U05 și 28.8x X01, X02). `28.8a.py` are în plus `export.greseli.spec.ts`, singura probă a listei care mai ajunge la un refuz al calculului. Lecția: o otravă pe o valoare de rezervă (din contextul fișei, când fiecare fișă își primește valoarea ei) scapă; ancora stă pe locul din care vine valoarea azi.
 - **23.12: 28.9↑f-9 gata** (recenzia lui 28.9↑f-8, 51205250435, după unirea 344): `FisaOperatie` primește `total` obligatoriu, iar `OperatieExport.grosime` e obligatorie (`number | undefined`); `ctx.total` și `ctx.grosimeFoaie` au plecat. Otrăvurile 28.8f3 E04 și 28.8q Q05, mutate pe codul nou și prinse; comentariile dublate din 28.8f3, scoase. Programul, neschimbat. Rămâne o rezervă a ferestrei: prop-ul `grosimeFoaie`, pentru un rând fără grosime (rândul pe hârtie, adâncimea treptei).
+- **23.12: 28.9↑f-10 gata** (recenzia lui 28.9↑f-9, 51220532024, după unirea 346): prop-ul `grosimeFoaie` al lui `DialogExport` a plecat; rândul pe hârtie și adâncimea treptei citesc doar grosimea rândului. Otrăvurile 12.1f H23 și 28.8h E02, mutate și prinse. Cererea de la Exportă și programul, neschimbate.
 
 ## Ce s-a găsit (23.11)
 
@@ -410,8 +411,8 @@ vreau ca ficare setare sa fie insotita de o ilustratie sugestiva, ca sa ajute us
   `Object.values(param)`; altfel un rând ascuns al altei foi oprește „Foaia activă”. Ordinea e foaie după foaie: o mutare nouă
   trece prin `mutaRand`, iar numerele arătate vin din `pozitie` (pe foaie), nu din locul în ordinea întreagă.
 - **Rândurile altor foi le socotește getter-ul `toateFoile`** (din `ExportConectat.tsx`), doar la alegerea lui „Toate foile”: o
-  valoare nouă a rândului se pune în `randuriFoii`, ca să fie și a celorlalte foi, iar grosimea pe rând (`grosime`) se citește cu
-  `o.grosime ?? grosimeFoaie`.
+  valoare nouă a rândului se pune în `randuriFoii`, ca să fie și a celorlalte foi, iar grosimea pe rând (`grosime`) se citește doar
+  din `o.grosime` (obligatorie, din 28.9↑f-9; fără rezerva foii active, din 28.9↑f-10).
 - **Un refuz al calculului trece prin `motivPeInteles`** (`src/ui/motivCalcul.ts`) înaintea afișării: id-urile din lume devin
   nume, iar în română numerele lucrării primesc virgula. O probă care citește un refuz caută numele elementului, nu „e1/e1”, și
   „5,5 mm”, nu „5.5 mm”.

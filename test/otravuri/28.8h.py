@@ -46,8 +46,8 @@ o('U12', PF, "  o.tip !== 'vcarve' && o.tip !== 'tesire' && o.tip !== 'textura' 
 
 # Fereastra (e2e).
 o('E01', DE, "prinFoaie: cuSupracursa && prinFoaie,", "prinFoaie: false,", 'e2e', 'rândul nu vede bifa „și tăieturile cât foaia”')
-# E02 reorientată la 28.9↑f-8 (22.12): grosimea e a foii rândului (28.8↑q)
-o('E02', DE, 'grosime: grosimeRand.get(cheie) ?? grosimeFoaie, supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0,', 'grosime: grosimeRand.get(cheie) ?? grosimeFoaie, supracursa: 0,', 'e2e', 'rândul nu vede supracursa')
+# E02 reorientată la 28.9↑f-8 (22.12): grosimea e a foii rândului (28.8↑q); la 28.9↑f-10 (23.12), fără rezerva foii active
+o('E02', DE, 'grosime: grosimeRand.get(cheie), supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0,', 'grosime: grosimeRand.get(cheie), supracursa: 0,', 'e2e', 'rândul nu vede supracursa')
 o('E03', FO, "<DesenAdancime c={c} adancime={h.adancime} treceri={h.treceri}", "<DesenAdancime c={c} adancime={adancimeRand} treceri={h.treceri}",
   'e2e', 'cota adâncimii spune adâncimea scrisă')
 o('E04', FO, "<span className=\"nota-camp\" data-treceri>{h.adancime === adancimeRand", "<span className=\"nota-camp\" data-treceri>{true",
