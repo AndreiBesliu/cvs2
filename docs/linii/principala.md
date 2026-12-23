@@ -163,6 +163,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, dimineața (după unirea 348)
+
+- **În `main`:** unirea 348, 28.2↑-45…-47 (linia aranjamentelor, `fa31f9525`, în `553e5789b`): refuzul nodului și al mânerului tras se spune; bara selecției cere din nou regula după o cădere, ține rezerva în zona liberă cât se reîncearcă și scrie eroarea o singură dată pe sesiune; proba reîncercării cere exact 2 cereri unde browserul reîncearcă și locul dat de regulă după aceea (R01 prinsă). Completul unirii 51236345235 și rapidul 51236346347, verzi. Recenzia pe toată felia (51236151734, Opus 5.6, 0,84 $): un mărunțiș, T03 din `28.1n.py` VOID (rândul refuzului e acum și la nodul tras), cerut liniei ca 28.2↑-48. Pornirea, cu ușa și cu Atelierul, 124,775 / 125 kB (+0,049, din reparații; acceptat).
+- **Pe test:** `710c9d45e` (unirea 347), publicarea 51241920349, proba de fum bună. Unirea 348 pleacă după completul ei de pe main.
+
 ## Starea pe 23.12.2026, dimineața (după unirea 347)
 
 - **În `main`:** unirea 347, 28.9↑f-10 (linia exportului, `7a74a90f6`, în `2464b0288`): fereastra exportului nu mai are rezerva grosimii foii active; fiecare rând își poartă grosimea, iar un rând fără ea cade la tipuri. Completul liniei 51225137104 și rapidul unirii 51227994777, verzi. Recenziile: Opus 5.5 (51225911402), nimic; Opus 5.6 (51225915001), două mărunțișuri în otrăvuri (descrierea lui Q05 din `28.8q.py`; H19, H20, H21, H25 din `12.1f.py`, VOID dinainte), cerute liniei ca 28.9↑f-11.
