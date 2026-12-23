@@ -163,6 +163,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, dimineața (după unirea 347)
+
+- **În `main`:** unirea 347, 28.9↑f-10 (linia exportului, `7a74a90f6`, în `2464b0288`): fereastra exportului nu mai are rezerva grosimii foii active; fiecare rând își poartă grosimea, iar un rând fără ea cade la tipuri. Completul liniei 51225137104 și rapidul unirii 51227994777, verzi. Recenziile: Opus 5.5 (51225911402), nimic; Opus 5.6 (51225915001), două mărunțișuri în otrăvuri (descrierea lui Q05 din `28.8q.py`; H19, H20, H21, H25 din `12.1f.py`, VOID dinainte), cerute liniei ca 28.9↑f-11.
+- **Pe test:** `425a71dc4` (unirea 346), publicarea 51231260900, proba de fum bună. Publicarea a fost pornită din nou după repornirea containerului.
+- **La linii:** 28.2↑-45 și -46 (aranjamentele, `8d9553d9e`) nu intră: recenzia lor comună (51225907566, Opus 5.6) a găsit proba reîncercării barei fără putere (otrava R01 scapă: prima cerere, oprită, dă deja 1). Cerut 28.2↑-47: exact 2 cereri unde browserul reîncearcă, locul dat de regulă după reîncercare, R01 prinsă.
+
 ## Starea pe 23.12.2026, spre dimineață (după unirea 346)
 
 - **În `main`:** 346 (28.9↑f-9, `f8ba2222b`, rapidul 51220666117, completul liniei 51209484130): fișa operației nu mai
