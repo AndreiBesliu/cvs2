@@ -426,14 +426,6 @@ test('DXF cu un arc aproape drept (R ≈ 4 000 mm), mărit din colț: piesa cre�
   if (!m) throw new Error('eticheta n-are cutie');
   expect(m.y).toBeGreaterThanOrEqual(bare.y + bare.height);
   await expect(eticheta).toBeInViewport({ ratio: 1 });
-  // Cu bara selecției sub cutie, eticheta stă chiar sub cutie (16 px sub latura de jos), nu sărită sub barele de sus: și acolo
-  // ar fi „sub bare și pe ecran” (28.2↑-44). Aici cutia coboară până aproape de bara de jos, deci bara stă în ea.
-  const contur = await page.getByTestId('manere-contur').boundingBox();
-  const selectie = await page.locator('.bara-selectie').boundingBox();
-  if (!contur || !selectie) throw new Error('conturul gestului sau bara selecției n-au cutie');
-  if (selectie.y > contur.y + contur.height) {
-    expect(Math.abs(m.y - (contur.y + contur.height + 16)), `eticheta la ${m.y}, cutia până la ${contur.y + contur.height}`).toBeLessThanOrEqual(1);
-  }
   // Nici insula selecției (Duplică, Șterge, proprietățile), de deasupra barei de jos, nu o acoperă (verificarea lui 9.3↑b).
   const insula = await page.locator('.bara-selectie .insula').boundingBox();
   if (!insula) throw new Error('insula selecției n-are cutie');

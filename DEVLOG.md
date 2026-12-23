@@ -24055,3 +24055,12 @@ otrăvurile fără țintă Z01–Z03 și P01, scoase cu o notă.
 **Completed:** 22.12. Golul de sub formă, cu Transformarea, are 2 px de marjă peste banda etichetei (bara se măsoară în
 trepte de 1/64 px); probele: bara măsurată ca în Chromium pe 2 000 de cutii, eticheta chiar sub formă în browser, locul
 barei fără bucata regulii.
+
+## 2026-12-23 — Felia 28.2↑-45: refuzul nodului tras și rezerva barei (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51209132910, „ți le cer ca 28.2↑-45”.
+
+**Started:** 23.12, 00:50.
+
+**Completed:** 23.12. Refuzul unui nod sau mâner tras, spus în zona „mesaj”; rezerva barei, cerută din nou la selecția
+următoare și ținută în zona liberă, cu golurile regulii; verificarea moartă din proba DXF, scoasă.

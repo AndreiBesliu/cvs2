@@ -79,3 +79,22 @@ test('tipul unui nod al unui șablon de plăcuțe: motivul, tipul și nodul ales
   await expect(noduri).toHaveAttribute('data-ales', '1');
   await expect(noduri).toHaveAttribute('data-tip', 'colt');
 });
+
+// Felia 28.2↑-45 (recenzia 51209132910): un nod tras, refuzat de document, spune motivul, ca Delete, dublul clic și tipul
+// (înainte, rezultatul nu era citit: nodul sărea înapoi fără niciun mesaj).
+test('un nod tras al unui șablon de plăcuțe: motivul, nodul rămâne pe loc', async ({ page }) => {
+  await sablon(page);
+  const noduri = page.getByTestId('noduri');
+  const total = await noduri.getAttribute('data-noduri');
+  const nod = noduri.locator('rect.nod[data-contur="0"][data-nod="1"]');
+  const b = (await nod.boundingBox())!;
+  const x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 20, y + 15, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('mesaj-unealta').getByTestId('mesaj-text')).toContainText(REFUZ);
+  await expect(noduri).toHaveAttribute('data-noduri', total!);
+  const d = (await nod.boundingBox())!;
+  expect(Math.abs(d.x - b.x) + Math.abs(d.y - b.y), 'nodul s-a mutat').toBeLessThan(1);
+});

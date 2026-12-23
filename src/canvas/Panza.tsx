@@ -93,6 +93,13 @@ function culori(): CerereDesen['culori'] {
   };
 }
 
+// Rezerva locului barei, cât bucata regulii (`locBara.ts`) n-a venit: sub formă, în zona liberă (fără ea, 72 px sus, 66 jos);
+// cu Transformarea, sub locul etichetei gestului de sub formă, ca regula (felia 28.2↑-45).
+const rezerva: typeof susBaraPeVedere = (v, c, zona, m, _l, _w, h, rotire) => {
+  const z = zona ?? { y: 64, h: m.inaltime - 122 };
+  return Math.max(z.y + 8, Math.min(v.ty - c.minY * v.scara + (rotire ? 60 : 12), z.y + z.h - 8 - h));
+};
+
 /**
  * Pânza v0: vectorii exacți desenați de worker (`lucrator.ts`), afișați pe o pânză `bitmaprenderer`. Pânza nu știe de
  * document: primește formele gata descrise și trimite înapoi gesturile (clic, mutare), pe care aplicația le rulează
@@ -122,13 +129,18 @@ export function Panza({
   // Regula locului barei (`locBara.ts`) vine la cerere, la prima selecție: pornirea n-o poartă (felia 28.2↑-42). Până sosește,
   // bara stă ascunsă (oricum apare abia după 0,3 s la o selecție nouă, din stil). Dacă bucata nu se încarcă, bara stă sub
   // formă, ca înainte de regulă, iar eroarea merge în jurnal (felia 28.2↑-43).
-  const [regulaBara, setRegulaBara] = useState<typeof susBaraPeVedere | 'cazuta' | null>(null);
+  const [regulaBara, setRegulaBara] = useState<typeof susBaraPeVedere | null>(null);
   const areCutie = cutie !== null && cutie !== undefined;
+  // Căzută, bucata se cere din nou la selecția următoare, ca înainte de regulă (felia 28.2↑-45).
   useEffect(() => {
-    if (!areCutie || regulaBara) return;
+    if (!areCutie) {
+      if (regulaBara === rezerva) setRegulaBara(null);
+      return;
+    }
+    if (regulaBara) return;
     void import('./locBara.ts').then((m) => { setRegulaBara(() => m.susBaraPeVedere); }, (e: unknown) => {
-      setRegulaBara('cazuta');
-      reportError(e instanceof Error ? e : new Error(`bara selecției: ${String(e)}`));
+      setRegulaBara(() => rezerva);
+      reportError(e); // un import căzut e mereu un TypeError
     });
   }, [areCutie, regulaBara]);
   const observaBara = useRef<ResizeObserver | null>(null);
@@ -138,7 +150,7 @@ export function Panza({
     setInaltimeTraseu(0);
     setJumatateBara(96);
     setInaltimeBara(46);
-    if (!el || typeof ResizeObserver === 'undefined') return;
+    if (!el) return; // ResizeObserver: și mărimea pânzei îl cere, fără gardă
     const masoara = (): void => {
       const t = el.querySelector<HTMLElement>('#loc-bara-traseu');
       setInaltimeTraseu(t && t.offsetHeight > 0 ? t.offsetHeight + 4 : 0);
@@ -482,9 +494,7 @@ export function Panza({
       // Zona liberă (sub bara de sus, extensia ei și bara de meniuri a Clasicului; deasupra barei de jos) și cutia pe ecran le
       // socotește regula, în bucata ei; bara traseului de sub bara selecției e în înălțimea măsurată.
       const inaltime = Math.max(inaltimeBara, 46 + inaltimeTraseu);
-      const top = regulaBara === 'cazuta'
-        ? Math.max(72, Math.min(vedere.ty - cutie.minY * vedere.scara + 12, marime.inaltime - 66 - inaltime))
-        : regulaBara?.(vedere, cutie, zonaLibera(), marime, left, 2 * jumatateBara - 16, inaltime, cuRotire);
+      const top = regulaBara?.(vedere, cutie, zonaLibera(), marime, left, 2 * jumatateBara - 16, inaltime, cuRotire);
       return (
         <div ref={refBara} className="bara-selectie" style={top === undefined ? { left, top: 0, visibility: 'hidden' } : { left, top }}>
           {children}

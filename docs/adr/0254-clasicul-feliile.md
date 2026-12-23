@@ -441,6 +441,26 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-45)
+
+Recenzia lui -43 și -44 (51209132910):
+
+- **Nodul tras:** la eliberarea unui nod sau a unui mâner în unealta Noduri, rezultatul lui `aplicaForma` se citește; un
+  refuz al documentului (literele șablonului unor plăcuțe) se spune în zona „mesaj”, ca la Delete, dublul clic și tipul.
+  Înainte, nodul sărea înapoi fără niciun mesaj.
+- **Rezerva barei nu mai e definitivă:** dacă bucata regulii (`locBara.ts`) n-a venit, se cere din nou la selecția
+  următoare (după ce selecția s-a golit). Rezerva e acum o funcție cu semnătura regulii (`rezerva`, în pânză): limitele din
+  zona liberă (`zonaLibera()`, ca regula; 72 / 66 px doar fără zonă) și, cu Transformarea, golul regulii sub formă
+  (16 + 34 + 10 px), deci nici pe rezervă eticheta gestului nu sare peste formă din cauza barei. Sus, lângă barele de sus,
+  rezerva nu mai lasă loc etichetei (doar regula o face): un caz rar, cu forma deasupra vederii și bucata căzută.
+- **Proba DXF:** verificarea „eticheta chiar sub cutie” din `import.spec.ts`, pusă în -44 sub o condiție falsă acolo (bara
+  stă în formă), n-a rulat niciodată: scoasă. Locul sub formă îl dovedește `bara.selectie.zona.spec.ts`.
+- **Probele întâi:** `noduri.refuz.spec.ts` (+1, nodul tras), `bara.selectie.zona.spec.ts` (+2: bucata cerută din nou, rezerva
+  sub bara de meniuri a Clasicului; proba rezervei cere golul de 60 px), roșii pe codul de dinainte.
+- **Otrăvurile:** 28.2-45; M02 din 28.2-44, mutată pe rezerva nouă.
+- **Pornirea**, cu ușa și cu Atelierul: 124,750 / 125 kB (+0,024 față de -44: reîncercarea și golul rezervei; garda
+  `typeof ResizeObserver` din `refBara`, de prisos fiindcă mărimea pânzei îl folosește fără gardă, scoasă).
+
 ## Implementarea (28.2↑-44)
 
 Recenzia lui -43 (51180487419):
@@ -453,8 +473,8 @@ Recenzia lui -43 (51180487419):
   funcție pură de ce măsoară `Manere`, iar regula barei e singurul loc care știe că eticheta trebuie să încapă sub cutie.
 - **Probele:** `locBara.test.ts` măsoară bara cum o măsoară Chromium (tăiată la 1/64) pe cele 2 000 de cutii fracționare:
   pe codul lui -43 cade din prima cutie. În browser, `bara.selectie.zona.spec.ts` cere eticheta chiar sub formă (16 px sub
-  latura de jos) pe nouă locuri fracționare, iar proba DXF din `import.spec.ts` o cere chiar sub cutie când bara stă sub
-  ea (azi bara stă în formă acolo, deci proba DXF n-o mai poate trece cu eticheta sărită).
+  latura de jos) pe nouă locuri fracționare. (Verificarea pusă atunci și în proba DXF din `import.spec.ts` n-a rulat
+  niciodată: acolo bara stă în formă; scoasă în 28.2↑-45.)
 - **Fără bucata regulii,** proba cere bara la 12 px sub latura de jos a formei, nu doar „neacoperită”.
 - **Otrăvurile:** 28.2-44 (M01 și M03: marja de 8 px, în proba unitară și în browser; M02: ramura `'cazuta'` cu alt gol); `sub` mutat în 28.2-42. Locurile probei din browser se socotesc din scara măsurată pe ecran: pe Linux, cu alte fonturi, locurile fixe în mm nu dădeau nicio bară sub formă.
 - **Pornirea**, cu ușa și cu Atelierul: 124,726 / 125 kB (neschimbată: `locBara.ts` vine la cerere, iar `Panza.tsx` nu s-a schimbat).

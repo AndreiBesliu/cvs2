@@ -3201,14 +3201,20 @@ function Noduri({ doc, indexFoaie, selectie, vedere, marime, zona, doarCitire, l
         return;
       }
       rebazeaza(x);
+      // Un refuz al documentului se spune, ca la Delete, dublul clic și tip (felia 28.2↑-45).
       if (x.parte) {
         const la = locManer(x.e, e);
+        if (!la) return;
         // Pe calea convertită (un mâner de pe arc), nodul ales primește indicele ei doar dacă documentul a ținut-o.
-        if (la && s.aplicaForma(mutaManer(x.baza, x.i, x.parte, la, e.altKey), nod).ok) setAles({ e: x.e, i: x.i });
+        const rez = s.aplicaForma(mutaManer(x.baza, x.i, x.parte, la, e.altKey), nod);
+        if (rez.ok) setAles({ e: x.e, i: x.i });
+        else setMotiv(t(rez.motiv));
         return;
       }
       const r = tinta(x.e, e);
-      if (r) s.aplicaForma(mutaNod(x.baza, x.i, r.la), nod);
+      if (!r) return;
+      const rez = s.aplicaForma(mutaNod(x.baza, x.i, r.la), nod);
+      if (!rez.ok) setMotiv(t(rez.motiv));
     };
     const dublu = (e: MouseEvent): void => {
       const s = acum.current;
