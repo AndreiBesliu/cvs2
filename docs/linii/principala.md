@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, noaptea (după unirile 344–345)
+
+- **În `main`:** 344 (28.9↑f-8, `1c38b640e`, rapidul 51205342546; 62 de otrăvuri mutate, 3 scoase cu motiv) și 345
+  (28.2↑-43 și -44, `904355c26`, rapidul 51209308704, completul liniei 51201359458). Recenziile, fără nimic important:
+  51205250435 (două comentarii dublate) și 51209132910 (un refuz mut la tragerea unui nod, două mărunțișuri).
+- **Pe test:** `36ee55700` (unirile 342–343), cu proba de fum bună; 344–345 pleacă acum.
+- **La linii:** 28.9↑f-9 (rezervele `ctx.total` și `ctx.grosimeFoaie` scoase), 28.2↑-45 (refuzul mut din Noduri,
+  rezerva `'cazuta'` care nu se reîncearcă, fraza din ADR 0254).
+
 ## Starea pe 23.12.2026, după miezul nopții (după unirile 342–343)
 
 - **În `main`:** 342 (10.9↑f-2, `fc8b8465e`, rapidul 51183768966) și 343 (28.9↑f-7, `8442fc2ec`, rapidul 51186901105),
