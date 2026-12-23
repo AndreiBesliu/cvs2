@@ -23492,6 +23492,27 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-23 — Felia 28.9↑f-11: otrăvurile grosimii pe rând și ale gaurii, pe codul de azi (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajele sesiunii principale (23.12, 02:24 și 02:56 UTC): „ambele recenzii pe 28.9↑f-10 (`7a74a90f6`) sunt curate
+[…] Două mărunțișuri ale lui 5.6, pentru o felie mică, 28.9↑f-11, dacă vrei să o faci (doar otrăvuri și documente): 1.
+`test/otravuri/28.8q.py:29-31` (Q05): descrierea spune „rândul altei foi se socotește pe hârtie cu grosimea foii active”,
+adevărat doar prin rezerva scoasă acum. […] Ori o otravă care pune chiar grosimea foii active pe rândul altei foi (de pildă în
+`DialogExport.tsx:1117`), ori măcar descrierea îndreptată. 2. `test/otravuri/12.1f.py:69, 72, 74, 81` (H19, H20, H21, H25),
+dinainte: ținta lor nu mai e în `DialogExport.tsx` […] Mutate și rulate din nou.” și „28.9↑f-10 e în main (unirea 347,
+`2464b0288`; registrul `710c9d45e`). 28.9↑f-11 […] pornește din `710c9d45e`”.
+**Started:** 23.12, 02:57.
+
+- 28.8q Q05: pune chiar grosimea foii active (`operatiiFoaie[0]?.grosime`) pe toate rândurile, în harta grosimilor din
+  `DialogExport`; forma de dinainte (scoaterea grosimii de pe rând) era aceeași greșeală ca 12.1f H23. Prinsă de proba ei,
+  `export.toateFoile.spec.ts:201`.
+- 12.1f: H19, H20, H21, H25 (ziși de recenzie) și H24 (aceeași cauză, doar indentarea din `ExportConectat`) mutate pe codul
+  de azi: fișa în `FisaOperatie.tsx` (28.8↑f-3), sprijinul ca cartonașe (28.8↑b-2; „pe fund” lipsește din variante la gaură),
+  `jocFolosit` în `exportRand.ts`. Toate cinci prinse (`incrustatieDreapta.spec.ts:285`).
+- Rulate din clonă; `verifica` curat pe ambele liste; `otravuri-void-noi.py`: 0 noi. Codul aplicației, neatins.
+
+**Completed:** 23.12, 03:03; porțile în CI.
+
 ## 2026-12-23 — Felia 28.9↑f-10: fereastra exportului fără rezerva grosimii foii (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajul sesiunii principale (23.12, 01:56 UTC): „28.9↑f-9 e în main (unirea 346, `f8ba2222b`). Recenziile:

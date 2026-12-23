@@ -25,6 +25,8 @@ SCR = 'src/app/valoriOperatii.ts'
 CON = 'src/app/ExportConectat.tsx'
 DLG = 'src/ui/DialogExport.tsx'
 PAN = 'src/app/PanouProprietati.tsx'
+FIS = 'src/ui/FisaOperatie.tsx'
+RND = 'src/ui/exportRand.ts'
 
 # ---- Ușa: migrarea v24 → v25 și schema ----
 o('H01', MIG, "      for (const camp of ['locas', 'treapta']) {", '      for (const camp of [] as string[]) {', 'doc', 'fără ciocnirea `locas` / `treapta`')
@@ -66,20 +68,22 @@ o('H17', SCR, '  const { frezeDop: _vechi, punti: puntiVechi, locas: _locas, tre
 # ---- Fereastra și panoul ----
 o('H18', DLG, "          ...(prinFoaie ? { locas: 'gaura' as const } : {}), ...(treapta ? { treapta } : {}),\n", "          ...(treapta ? { treapta } : {}),\n", 'e2e',
   'Exportă nu scrie gaura')
-o('H19', DLG, '                  <td><input type="text" inputMode="decimal" value={grosimeFoaie !== undefined ? text(grosimeFoaie) : p.adancime} data-camp="adancime" disabled\n',
-  '                  <td><input type="text" inputMode="decimal" value={grosimeFoaie !== undefined ? text(grosimeFoaie) : p.adancime} data-camp="adancime"\n',
+# H19, H20, H21, H24, H25 reorientate la 28.9↑f-11 (23.12): fișa operației s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), alegerile au
+# devenit cartonașe (28.8↑b-2), `jocFolosit` stă în `exportRand.ts`, iar rândul din `ExportConectat` și-a schimbat indentarea;
+# aceeași greșeală, pe codul de azi.
+o('H19', FIS, '      <input type="text" inputMode="decimal" value={grosimeFoaie !== undefined ? text(grosimeFoaie) : p.adancime} data-camp="adancime" disabled\n',
+  '      <input type="text" inputMode="decimal" value={grosimeFoaie !== undefined ? text(grosimeFoaie) : p.adancime} data-camp="adancime"\n',
   'e2e', 'adâncimea gaurii editabilă')
-o('H20', DLG, "                            schimba(o.cheie, { locasInc, ...(locasInc === 'gaura' && p.sprijinInc === 'fund' ? { sprijinInc: p.treaptaInc === 'fara' ? 'fata' : 'umar' } : {}) });",
-  '                            schimba(o.cheie, { locasInc });', 'e2e', 'gaura lasă sprijinul pe fund')
-o('H21', DLG, "                          {p.locasInc !== 'gaura' && <option value=\"fund\">{t('export.incrustatie-drept.sprijin.fund')}</option>}",
-  "                          <option value=\"fund\">{t('export.incrustatie-drept.sprijin.fund')}</option>", 'e2e', '„pe fund” oferit la gaură')
+o('H20', FIS, "              schimba(o.cheie, { locasInc, ...(locasInc === 'gaura' && p.sprijinInc === 'fund' ? { sprijinInc: p.treaptaInc === 'fara' ? 'fata' : 'umar' } : {}) });",
+  '              schimba(o.cheie, { locasInc });', 'e2e', 'gaura lasă sprijinul pe fund')
+o('H21', FIS, "              ...(p.locasInc !== 'gaura' ? [{ v: 'fund' as const,", "              ...(true ? [{ v: 'fund' as const,", 'e2e', '„pe fund” oferit la gaură')
 o('H22', DLG, "locasInc: dr?.locas === 'gaura' ? 'gaura' : 'buzunar',", "locasInc: 'buzunar',", 'e2e', 'rândul nu citește gaura din proiect')
 # H23 reorientată la 28.9↑f-10 (23.12): fereastra nu mai primește grosimea foii ca rezervă; grosimea vine doar pe fiecare rând,
 # din `randuriFoii`, deci aceeași greșeală e acolo.
 o('H23', CON, '  const grosime = doc.foi[0]?.stoc.grosime;\n', '  const grosime: number | undefined = undefined;\n', 'e2e', 'fereastra fără grosimea foii')
-o('H24', CON, "              ...(o.incrustatie.locas === 'gaura' ? { locas: 'gaura' as const } : {}),\n", '', 'e2e', 'fereastra nu primește gaura din proiect')
-o('H25', DLG, "const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && (p.treaptaInc !== 'fara' || sprijinitPeFata(p));",
-  "const jocFolosit = (p: RandSprijin): boolean => (p.treaptaInc !== 'fara' || sprijinitPeFata(p));", 'e2e',
+o('H24', CON, "            ...(o.incrustatie.locas === 'gaura' ? { locas: 'gaura' as const } : {}),\n", '', 'e2e', 'fereastra nu primește gaura din proiect')
+o('H25', RND, "export const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && (p.treaptaInc !== 'fara' || sprijinitPeFata(p));",
+  "export const jocFolosit = (p: RandSprijin): boolean => (p.treaptaInc !== 'fara' || sprijinitPeFata(p));", 'e2e',
   'jocul de sub dop arătat la gaură')
 # H26 și H27 reorientate la 12.1↑e (19.11): 28.1↑d a scos 4 spații de indentare din panou, iar Tăierea are acum și drumul
 # Atelierului (`butoane`); H27 ține drumul obișnuit.

@@ -26,8 +26,10 @@ o('Q02', GF, 'goala: vazute.size === 0,', 'goala: proprii.length === 0,', 'grupe
 o('Q03', EC, '    const deScris = c.toateFoile\n', '    const deScris = false\n', 'e2e',
   'Exportă scrie doar piesele foii active: o schimbare pe altă foaie se pierde')
 o('Q04', EC, 'operatii: c.piese.reduce((n, id) => n + cuRand(id), 0)', 'operatii: 0', 'e2e', 'foaia cu piese comune nu le spune')
-# Q05 reorientată la 28.9↑f-9 (23.12): grosimea e dată pe fiecare rând (`grosime,`), obligatorie la tipuri; otrava o scoate tot.
-o('Q05', EC, '      grosime,\n', '', 'e2e',
+# Q05 reorientată la 28.9↑f-9 (23.12) pe `grosime,`, apoi la 28.9↑f-11 (23.12): fără rezerva ferestrei (28.9↑f-10), un rând fără
+# grosime nu mai ia grosimea foii active, deci scoaterea ei era H23 (12.1f). Acum pune chiar grosimea foii active pe toate rândurile.
+o('Q05', DE, '  const grosimeRand = new Map(operatii.map((o) => [o.cheie, o.grosime] as const));',
+  '  const grosimeRand = new Map(operatii.map((o) => [o.cheie, operatiiFoaie[0]?.grosime ?? o.grosime] as const));', 'e2e',
   'rândul altei foi se socotește pe hârtie cu grosimea foii active')
 # Fereastra: setul văzut, rândurile aduse la alegere.
 o('Q06', DE, '  const operatii = dateToate?.operatii ?? operatiiFoaie;', '  const operatii = toateFoile?.().operatii ?? operatiiFoaie;', 'e2e',
