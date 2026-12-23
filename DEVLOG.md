@@ -24161,3 +24161,12 @@ deasupra formei); R01, prinsă.
 
 **Completed:** 23.12. Ancora T03 din `28.1n.py` ține și rândul `const rez = ap(tr);`; T03 rulată din nou, prinsă;
 `otravuri-void-noi.py`: 0 VOID noi.
+
+## 2026-12-23 — Felia 3.Br: poarta otrăvurilor fără țintă (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, 23.12, la întrebarea despre cele 978 de otrăvuri VOID: „Poartă + toate acum”.
+
+**Started:** 23.12, 19:55.
+
+**Completed:** 23.12. `scripts/otravuri-poarta.py` și `test/otravuri/void-cunoscute.txt` (978); proba
+`otravuri.poarta.test.ts` (9, roșie fără script, verde cu el); otrăvurile `3.Br` 9 / 9.

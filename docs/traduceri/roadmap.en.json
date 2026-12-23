@@ -5593,6 +5593,10 @@
       "ro": "Macaraua pe șenile și scobiturile pinionului ca prinderi",
       "en": "The crawler crane, and the sprocket's notches as fittings"
     },
+    "92e66d8aa18865c3": {
+      "ro": "Poarta otrăvurilor fără țintă",
+      "en": "The gate for poisons without a target"
+    },
     "930a66cc69face6b": {
       "ro": "Imprimanta 3D pe imprimanta owner-ului, după ghid (`docs/masina/imprimanta-k1c.md`): starea, pauza și reluarea pe o imprimare scurtă, trimiterea unui fișier; transcrierea cadrelor, rejucată pe imprimanta falsă",
       "en": "The 3D printer on the owner’s printer, following the guide (`docs/masina/imprimanta-k1c.md`): the status, pausing and resuming a short print, sending a file; the transcript of the frames, replayed on the fake printer"
@@ -9128,6 +9132,10 @@
     "f4de93397ebdd7a4": {
       "ro": "Ghilotina, așezarea pe benzi",
       "en": "The guillotine, arranging in strips"
+    },
+    "f53ab605426a084b": {
+      "ro": "**Poarta otrăvurilor fără țintă** (fără mașină; în sesiunea principală, pe `wip/3.Br-poarta-otravuri`; răspunsul owner-ului „Poartă + toate acum”, 23.12): pe 23.12, 978 de otrăvuri din 250 de liste erau VOID (ancora lor nu mai apărea exact o dată), 111 pe codul care mișcă mașina, și nimic nu le număra. `scripts/otravuri-poarta.py` citește toate listele (VOID-ul din `otravuri.py`, deci și CRLF) și le compară cu `test/otravuri/void-cunoscute.txt` (cele 978): o otravă nou VOID, un rând care nu mai e VOID și o listă care nu se citește opresc poarta, deci lista doar scade. Rulează din `test/unit/otravuri.poarta.test.ts` (rapid și complet, ~7 s). Probele întâi (9, roșii fără script); otrăvurile `3.Br` 9 / 9. Repararea celor 978 vine în 3.Bs",
+      "en": "**The gate for poisons without a target** (no machine; in the main session, on `wip/3.Br-poarta-otravuri`; the owner's answer „Poartă + toate acum” (gate + all of them now), 23.12): on 23.12, 978 poisons from 250 lists were VOID (their anchor no longer appeared exactly once), 111 of them on code that moves the machine, and nothing counted them. `scripts/otravuri-poarta.py` reads every list (with the VOID rule of `otravuri.py`, CRLF included) and compares them with `test/otravuri/void-cunoscute.txt` (the 978): a newly VOID poison, a line that is no longer VOID and a list that cannot be read stop the gate, so the list only shrinks. It runs from `test/unit/otravuri.poarta.test.ts` (fast and full CI, ~7 s). Tests first (9, red without the script); the `3.Br` poisons 9 / 9. Repairing the 978 comes in 3.Bs"
     },
     "f549b06387f33488": {
       "ro": "„Ia-l în catalog”",

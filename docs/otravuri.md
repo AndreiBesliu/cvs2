@@ -65,6 +65,10 @@ acolo, pe aserțiunea care a căzut.
 - **După o felie care mută cod**, otrăvurile vechi ale acelui cod rămân fără țintă (VOID). `python3 -B -X utf8
   scripts/otravuri-void-noi.py [BAZA]` (implicit `origin/main`) le arată pe cele stricate de felie, din toate listele, fără să
   ruleze nimic. Fiecare se mută pe codul nou, cu o notă în listă, sau se scoate împreună cu codul echivalent.
+- **Poarta (din 23.12, felia 3.Br):** `test/unit/otravuri.poarta.test.ts` rulează `scripts/otravuri-poarta.py` pe repo, deci
+  rapidul și completul cad la o otravă nou VOID. Cele VOID de dinainte stau în `test/otravuri/void-cunoscute.txt` și se
+  repară una câte una; un rând a cărui otravă nu mai e VOID oprește și el poarta (se scoate odată cu reparația), deci lista
+  doar scade. Nu se adaugă rânduri: o felie care strică o otravă o mută pe codul ei.
 
 ## Listele
 
