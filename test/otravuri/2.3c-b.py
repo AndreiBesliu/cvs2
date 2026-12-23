@@ -17,11 +17,11 @@ o('S01', SVG,
   "  if (varfuri.every((v) => v.s.tip === 'L') && peODreapta(varfuri)) return linie();",
   "  if (false && varfuri.every((v) => v.s.tip === 'L') && peODreapta(varfuri)) return linie();",
   'svg', 'pasul (2) scos: coliniarul exact închis nu mai e linie înaintea prafului')
-o('S02', SVG,
+o('S02', 'src/io/caleImport.ts',
   "(inchidere ? deschisa(varfuri.slice(0, -1), cur) : deschisa(varfuri, start))",
   "(inchidere ? deschisa(varfuri.slice(0, -1), cur) : deschisa(varfuri.slice(0, -1), cur))",
   'svg', 'închisă de autor: linia fără drumul înapoi până în start')
-o('S03', SVG,
+o('S03', 'src/io/caleImport.ts',
   "(inchidere ? deschisa(varfuri.slice(0, -1), cur) : deschisa(varfuri, start))",
   "(inchidere ? deschisa(varfuri, start) : deschisa(varfuri, start))",
   'svg', 'închisă de ușă / umplere: linia păstrează linia de închidere (dus-întors)')
@@ -29,7 +29,7 @@ o('S04', SVG,
   "peODreapta(varfuri, REZOLUTIE / 2)) return linie();",
   "peODreapta(varfuri, REZOLUTIE)) return linie();",
   'svg', 'pasul (4): toleranța dreptei REZOLUTIE în loc de REZOLUTIE / 2')
-o('S05', SVG,
+o('S05', 'src/io/caleImport.ts',
   "  if (praf(varfuri)) return 'praf';\n"
   "  // (4) După praf: fără arce, toate punctele, cu mânerele, la cel mult REZOLUTIE / 2 de o dreaptă (o linie scrisă cu C / Q,\n"
   "  // cu zgomotul rotunjirii): tot o linie (recenzia A: umplută, era închisă și dispărea la normalizare).\n"
@@ -37,15 +37,15 @@ o('S05', SVG,
   "  if (varfuri.every((v) => v.s.tip !== 'A') && peODreapta(varfuri, REZOLUTIE / 2)) return linie();\n"
   "  if (praf(varfuri)) return 'praf';\n",
   'svg', 'ordinea: pasul (4) înaintea prafului (aproape-coliniarul sub rezoluție devine linie, nu praf)')
-o('S06', SVG,
+o('S06', 'src/io/caleImport.ts',
   "const puncte = v.flatMap((x) => (x.s.tip === 'C' ? [x.p, x.s.c1, x.s.c2] : [x.p]));",
   "const puncte = v.flatMap((x) => [x.p]);",
   'svg', 'peODreapta fără mânerele cubicelor (o lentilă cu vârfurile pe o dreaptă devine linie)')
-o('S07', SVG,
+o('S07', 'src/io/caleImport.ts',
   "const a = toleranta > 0 ? departe(a0) : a0;",
   "const a = a0;",
   'svg', 'peODreapta: dreapta prin primul punct, nu prin cele mai depărtate două')
-o('S08', SVG,
+o('S08', 'src/io/caleImport.ts',
   "const c = cutieContur({ inchis: true, varfuri });",
   "const c = cutieContur({ inchis: true, varfuri: varfuri.map((v) => ({ p: v.p, s: LINIE })) });",
   'svg', 'praful pe cutia vârfurilor, nu pe cutia exactă (arcele fără extreme)')
@@ -61,11 +61,11 @@ o('S11', SVG,
   "if (!umplut && gol > REZOLUTIE) return deschisa(varfuri, cur);",
   "if (gol > REZOLUTIE) return deschisa(varfuri, cur);",
   'svg', 'umplerea ignorată: o formă umplută fără Z rămâne deschisă')
-o('S12', SVG,
+o('S12', 'src/io/caleImport.ts',
   "  if (v.length > PLAFON.varfuriCale) return 'prea-mare';\n  const p0 = capat;",
   "  if (varfuri.length > PLAFON.varfuriCale) return 'prea-mare';\n  const p0 = capat;",
   'svg', 'plafonul căii deschise fără vârful final')
-o('S13', SVG,
+o('S13', 'src/io/caleImport.ts',
   "    } else l += lungimeCubica(a.p, a.s.c1, a.s.c2, b, REZOLUTIE - l, 0);",
   "    } else l += coarda;",
   'svg', 'lungimea cubicei pe coardă, nu pe curbă (degenerata judecată greșit)')
@@ -73,13 +73,13 @@ o('S14', SVG,
   "departe = cai.some((c) => c.varfuri.some((v) => [v.p, ...(v.s.tip === 'C' ? [v.s.c1, v.s.c2] : [])]",
   "departe = cai.some((c) => c.varfuri.some((v) => [v.p]",
   'svg', '`departe` pe coordonatele piesei fără mânerele cubicelor')
-o('S15', SVG,
-  "        if (r.cai.length === 0) n.degenerate++;\n",
-  "        // golită: nenumărată\n",
+o('S15', 'src/io/caleImport.ts',
+  "  if (r.cai.length === 0) n.degenerate++;\n  ",
+  "  // golită: nenumărată\n",
   'svg', 'forma nonzero golită de normalizare nu mai e numărată la degenerate')
-o('S16', SVG,
-  "          if (!praf(v)) return true;",
-  "          return true;",
+o('S16', 'src/io/caleImport.ts',
+  "    if (!praf(v)) return true;",
+  "    return true;",
   'svg', 'praful pe ieșirea normalizării nonzero păstrat')
 o('S17', SVG,
   "        if (v === 'degenerata') {\n          n.degenerate++;",
@@ -101,7 +101,7 @@ o('S21', 'src/io/piesa.ts',
   "      tip: 'cale',\n      inchis: caleInchisa(c),",
   "      tip: 'cale',\n      inchis: true,",
   'svg', 'piesa importului scrie inchis: true pe orice cale')
-o('S22', 'src/io/piesa.ts',
+o('S22', 'src/io/adancime.ts',
   "return grosime === undefined ? 1 : Math.min(1, grosime / 2);",
   "return grosime === undefined ? 1 : Math.min(1, grosime);",
   'svg', 'adâncimea căilor deschise min(1, grosimea) în loc de min(1, grosimea / 2)')
@@ -122,23 +122,23 @@ o('M03', DOC,
   "  despartire: v.optional(v.boolean()),",
   "  despartire: v.optional(v.unknown()),",
   'doc', '`despartire` de orice tip trece de ușă')
-o('M04', INC,
+o('M04', 'src/model/migrari.ts',
   "(forma as Brut)['tip'] === 'cale' && (forma as Brut)['inchis'] !== true) {",
   "(forma as Brut)['tip'] === 'cale' && false) {",
   'doc', 'migrarea v9 → v10 primește o cale deschisă')
-o('M05', INC,
+o('M05', 'src/model/migrari.ts',
   "(forma as Brut)['tip'] === 'cale' && (forma as Brut)['inchis'] !== true) {",
   "(forma as Brut)['tip'] === 'cale' && (forma as Brut)['inchis'] === false) {",
   'doc', 'migrarea v9 → v10 refuză doar inchis === false (nu și lipsa / altă valoare)')
-o('M06', INC,
+o('M06', 'src/model/migrari.ts',
   "if (op['latura'] === 'stanga' || op['latura'] === 'dreapta') {",
   "if (op['latura'] === 'stanga') {",
   'doc', 'migrarea v9 → v10 primește latura dreapta')
-o('M07', INC,
+o('M07', 'src/model/migrari.ts',
   "if (Object.hasOwn(op, 'despartire')) {",
   "if (op['despartire'] === true) {",
   'doc', 'migrarea v9 → v10 primește despartire: false')
-o('M08', INC,
+o('M08', 'src/model/migrari.ts',
   "      if (n['tip'] === 'grup' && Array.isArray(n['copii'])) for (const c of n['copii']) stiva.push(c);\n    }\n    for (const o of",
   "    }\n    for (const o of",
   'doc', 'migrarea v9 → v10 nu coboară în grupuri (calea deschisă dintr-un grup trece)')
@@ -198,11 +198,11 @@ o('E03', APP,
   "if (!fisiere[0]) return;",
   'e2e', 'garda doar-citire scoasă din pornesteImport (lăsarea pe planșă deschide dialogul)')
 o('E04', EXP,
-  "        noduri: o.noduri.length,\n",
-  "        noduri: 1,\n",
+  '      noduri: o.noduri.length,\n      ',
+  '      noduri: 1,\n',
   'e2e', 'rândul dialogului crede că are un singur nod: stânga / dreapta oferite pe mai multe căi')
 o('E05', EXP,
-  "          ...(o.despartire ? { despartire: true } : {}),\n",
+  '        ...(o.despartire ? { despartire: true } : {}),\n        ',
   "",
   'e2e', 'marcajul despărțirii din document nu ajunge în dialog (Exportă îl scoate)')
 o('E06', 'src/ui/DialogExport.tsx',
@@ -247,3 +247,4 @@ SETURI = {'svg': SVG, 'svg2': SVG2, 'doc': DOC, 'doc2': DOC2, 'lume': LUME, 'lum
           'json': JSON_, 'json2': JSON2, 'app': APP, 'app2': APP2, 'desen': DESEN, 'desen2': sorted(set(DESEN + SVG2))}
 E2E = ['test/e2e/recenzia-a.spec.ts', 'test/e2e/import.spec.ts', 'test/e2e/proiect.spec.ts', 'test/e2e/export.spec.ts',
        'test/e2e/otravuri-23c.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S02, S03, S05, S06, S07, S08, S12, S13, S15, S16, E04, E05, M04, M05, M06, M07, M08, S22.

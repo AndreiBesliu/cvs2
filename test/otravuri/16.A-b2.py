@@ -55,7 +55,7 @@ o('R03', R, '      rez.push(...(o.rest ?? []).map((r) => r.scula));\n', '', 'mod
 # Rândul din panou (Edge: `frezeTaiere.spec.ts`).
 o('E01', P, "        {operatiiAlese.length > 0 && biblioteca.freze.length > 0 && rand(t('prop.freza'), (",
   "        {false && rand(t('prop.freza'), (", 'e2e', 'rândul nu apare')
-o('E02', P, '    if (!b.stare().incarcata) void b.incarca();\n', '', 'e2e', 'panoul nu citește biblioteca după reîncărcare')
+o('E02', 'src/app/bibliotecaProiect.ts', '    if (!b.stare().incarcata) void b.incarca();\n', '', 'e2e', 'panoul nu citește biblioteca după reîncărcare')
 o('E03', P, '      {frezaAleasa && numarAles !== undefined && numarAles !== frezaAleasa.numar && (', '      {false && (', 'e2e', 'nota T-ului nu apare')
 o('E04', P, '  const frezeOferite = frezePotrivite(biblioteca.freze, operatiiAlese);', '  const frezeOferite = biblioteca.freze;', 'e2e',
   'toată biblioteca, și frezele care nu merg')
@@ -65,3 +65,4 @@ SETURI = {
     'model2': ['test/unit/alegereFreza.test.ts', 'test/unit/rol.test.ts', 'test/unit/rolPersonal.test.ts'],
 }
 E2E = ['test/e2e/frezeTaiere.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02.

@@ -71,11 +71,11 @@ o('S02', CX, '  for (const c of conexiuni) if (c.ultimIp) adauga(c.ultimIp, ince
 o('S03', CX, '      if (ip === null || !esteIpv4(ip) || ip === IP_RETEA_PROPRIE) continue;', '      if (ip === null || !esteIpv4(ip)) continue;', 'pur',
   'rețeaua proprie a podului ține locul rețelelor obișnuite')
 o('S04', CX, 'Array.from({ length: 254 },', 'Array.from({ length: 253 },', 'pur', 'ultima gazdă a rețelei (.254) nu se caută')
-o('S05', CX, '    for (let k = 0; k < Math.max(1, opt.concurenta) && k < n; k++) porneste();',
+o('S05', 'src/machine/reteaLocala.ts', '    for (let k = 0; k < Math.max(1, opt.concurenta) && k < n; k++) porneste();',
   '    for (let k = 0; k <= Math.max(1, opt.concurenta) && k < n; k++) porneste();', 'pur', 'o încercare în plus deodată')
-o('S06', CX, '      oprire.abort();\n      rezolva(r);', '      rezolva(r);', 'pur', 'găsită o mașină, celelalte încercări nu se opresc')
-o('S07', CX, '.then((r) => r, () => null).then((r) => {', '.then((r) => {', 'pur', 'o încercare care aruncă oprește șirul')
-o('S08', CX, '        opt.laProgres?.(terminate);\n', '', 'pur', 'progresul nu se mai spune')
+o('S06', 'src/machine/reteaLocala.ts', '      oprire.abort();\n      rezolva(r);', '      rezolva(r);', 'pur', 'găsită o mașină, celelalte încercări nu se opresc')
+o('S07', 'src/machine/reteaLocala.ts', '.then((r) => r, () => null).then((r) => {', '.then((r) => {', 'pur', 'o încercare care aruncă oprește șirul')
+o('S08', 'src/machine/reteaLocala.ts', '        opt.laProgres?.(terminate);\n', '', 'pur', 'progresul nu se mai spune')
 # Probele.
 o('D01', SD, '      await l.cere(Uint8Array.of(0x3f),', "      await l.cere(new TextEncoder().encode('?\\n'),", 'sonde',
   'un controler primește „?” cu capăt de linie (o linie, nu timpul real)')
@@ -112,3 +112,4 @@ SETURI = {
     'sonde2': ['test/unit/sonde.test.ts', 'test/unit/conexiuni.test.ts', 'test/unit/websocket.test.ts'],
 }
 E2E = ['test/e2e/masina-wifi-pod.spec.ts', 'test/e2e/masina-wifi.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S05, S06, S07, S08.

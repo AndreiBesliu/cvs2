@@ -22,7 +22,7 @@ A = 'src/app/ExportConectat.tsx'
 
 o('R01', R, '  if (peNumar.every((a) => aceeasiFrezaRand(a, f))) return f.numar;', '  if (peNumar.length === 0) return f.numar;', 'model',
   'T-ul al unei freze identice nu mai e al frezei alese')
-o('R02', R, '  if (identica) return identica.numar;\n', '', 'model', 'fără T-ul frezei identice')
+o('R02', R, '  const identica = alte.find((a) => aceeasiFrezaRand(a, f));\n  if (identica) return identica.numar;\n', '  const identica = alte.find((a) => aceeasiFrezaRand(a, f));\n', 'model', 'fără T-ul frezei identice')
 o('R03', R, '(a.turatie === undefined || b.turatie === undefined || a.turatie === b.turatie)', 'true', 'model', 'turația nu contează')
 o('R04', R, '  return formaEgala && egal(a.diametru, b.diametru)', '  return egal(a.diametru, b.diametru)', 'model', 'forma nu contează')
 o('S01', V, '    ...x, nume: origine.nume, biblioteca:', '    ...x, biblioteca:', 'model', 'numele frezei din bibliotecă nu se scrie')
@@ -36,9 +36,10 @@ o('W03', R, '      pas: text(f.pas), ', '      ', 'e2e', 'pasul frezei nu trece 
 o('W04', R, 'if (fara && fara.cheie === cheie && acelasiLoc(fara.unde, unde)) return;', 'if (false) return;', 'e2e', 'freza veche a rândului ocupă T-ul')
 o('W05', D, '      origine: p.origineScula,\n', '', 'e2e', 'Exportă nu primește originea rândului')
 o('W06', D, 'origineScula: o.valori.scula?.origine ?? null,', 'origineScula: null,', 'e2e', 'rândul nu citește originea din document')
-o('A01', A, '            origine: origineDin(o.scula),', '            origine: null,', 'e2e', 'aplicația nu dă rândului originea din document')
+o('A01', A, '          origine: origineDin(o.scula),', '          origine: null,', 'e2e', 'aplicația nu dă rândului originea din document')
 o('A02', A, 'frezePotrivite(biblioteca.freze, [{ tip: r.tip, latura: r.latura }])', "frezePotrivite(biblioteca.freze, [{ tip: 'profil', latura: 'exterior' }])",
   'e2e', 'frezele oferite nu urmează tăietura rândului')
 
 SETURI = {'model': ['test/unit/exportFreze.test.ts']}
 E2E = ['test/e2e/exportFreze.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A01, R02.

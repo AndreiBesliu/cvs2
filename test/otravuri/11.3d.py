@@ -99,7 +99,7 @@ o('A06', VO, "  if (dialog.mod !== 'alese') delete imbinate['locuri'];\n  if (di
 o('A07', VO, '  const { alese: _alese, ...dialog } = v;\n  void _alese;\n', '  const dialog = v;\n', 'ui', 'numărul arătat intră în document')
 # Interfața (e2e).
 o('E01', 'src/app/ExportConectat.tsx', "alese: numarUrechiAlese(o) }", 'alese: 0 }', 'e2e', 'fereastra arată mereu 0 urechi alese')
-o('E02', 'src/ui/DialogExport.tsx', 'data-camp="urechi-numar" disabled={doarCitire || faraNumar(p.modUrechi)}', 'data-camp="urechi-numar" disabled={doarCitire}',
+o('E02', 'src/ui/FisaOperatie.tsx', 'data-camp="urechi-numar" disabled={doarCitire || faraNumar(p.modUrechi)}', 'data-camp="urechi-numar" disabled={doarCitire}',
   'e2e', 'numărul rămâne de scris cu „alese pe desen”')
 o('E03', 'src/app/ModUrechi.tsx', '      if (!g.mutata) {', '      if (false) {', 'e2e', 'un clic pe ureche n-o scoate')
 
@@ -110,3 +110,4 @@ SETURI = {
     'ui': ['test/unit/urechiAleseCalcul.test.ts', 'test/unit/urechi.dialog.test.ts'],
 }
 E2E = ['test/e2e/urechi-alese.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02.

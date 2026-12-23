@@ -83,8 +83,8 @@ o('V27', EC, "if (!lipire) return { punct: { x: rot(p.x), y: rot(p.y) }, linii: 
 o('V28', EC, "<= LOVIRE_PX + 1;", "<= 1;", 'manere', 'ținta ancorei aproape imposibil de apucat')
 o('V29', ED, "else if (tr.fel === 'rotire' || taste.alt) onTine(a);", "else if (taste.alt) onTine(a);", 'e2e',
   'ancora nepusă la loc după rotire')
-o('V30', ED, "if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;",
-  "ruleaza('document.transforma', { transformare: () => tr });", 'e2e', 'ancora nepusă la loc după oglindire')
+o('V30', ED, "if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;\n  };\n  const oglindesteRef = useRef(oglindeste);",
+  "ruleaza('document.transforma', { transformare: () => tr });\n  };\n  const oglindesteRef = useRef(oglindeste);", 'e2e', 'ancora nepusă la loc după oglindire')
 o('V31', ED, "useEffect(() => { setAncoraLibera(null); }, [cheieSelectie]);", "", 'e2e', 'o selecție nouă nu întoarce ancora')
 o('V32', ED, "centru: ancora ?? { x: (cutie.minX + cutie.maxX) / 2, y: (cutie.minY + cutie.maxY) / 2 },",
   "centru: { x: (cutie.minX + cutie.maxX) / 2, y: (cutie.minY + cutie.maxY) / 2 },", 'e2e',
@@ -139,3 +139,4 @@ SETURI = {
                       'test/unit/actiuni.editare.test.ts', 'test/unit/text.proportii.test.ts'],
 }
 E2E = ['test/e2e/ancore.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): V30.

@@ -23,7 +23,7 @@ o('D03', FZ, '  const K = dmax >= pas / 2 ? Math.floor(dmax / pas + 0.5) : 0;', 
 o('D04', FZ, '    const prag = (k - 0.5) * pas;', '    const prag = k * pas;', 'u', 'pragul la capătul pasului, nu la jumătate')
 o('D05', FZ, '  const inn = (i: number, j: number): boolean => d[j * W + i]! >= prag;', '  const inn = (i: number, j: number): boolean => d[j * W + i]! > prag;', 'u',
   'pragul exclus (un platou chiar la prag nu mai intră în felie)')
-o('D06', FZ, '  const W = nx + 2, H = ny + 2;', '  const W = nx + 1, H = ny + 1;', 'u', 'fără inelul de afară: contururi deschise sau greșite')
+o('D06', FZ, '  // Adâncimile, cu inelul de afară: (nx + 2) × (ny + 2), indicele (i + 1, j + 1).\n  const W = nx + 2, H = ny + 2;', '  // Adâncimile, cu inelul de afară: (nx + 2) × (ny + 2), indicele (i + 1, j + 1).\n  const W = nx + 1, H = ny + 1;', 'u', 'fără inelul de afară: contururi deschise sau greșite')
 o('D07', FZ, '          leaga(laturi[e]!, laturi[centru ? (e + 1) % 4 : (e + 3) % 4]!);', '          leaga(laturi[e]!, laturi[centru ? (e + 3) % 4 : (e + 1) % 4]!);', 'u',
   'șaua întoarsă (unite peste medie, despărțite sub ea)')
 o('D08', FZ, '    const t = (prag - a) / (b - a);', '    const t = 0.5;', 'u', 'vârful la mijlocul laturii, nu la interpolarea pragului')
@@ -43,3 +43,4 @@ o('D15', FZ, "  if (!(pas > 0) || !Number.isFinite(pas)) throw new RangeError(`p
 SETURI = {
     'u': ['test/unit/feliiZ.test.ts'],
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): D06.

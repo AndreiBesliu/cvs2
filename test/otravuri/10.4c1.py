@@ -95,12 +95,12 @@ o('S05', S, "'lipire', 'masurare', 'export', 'raport'] as const",
   "'lipire', 'masurare', 'raport'] as const", 'setari',
   'grupul Exportul lipsă din fereastră și din „Înapoi la implicit”')
 # Panoul și fereastra Setări (e2e).
-o('E01', 'src/app/Editare.tsx', '      setCuCote((x) => x ?? s.cuCote);', '      setCuCote((x) => x ?? false);', 'e2e', 'bifa nu pornește după Setări')
-o('E02', 'src/app/Editare.tsx', '    const cote = nCote > 0 && cuCote === true;', '    const cote = nCote > 0;', 'e2e', 'cotele exportate și fără bifă')
+o('E01', 'src/app/FisaVectori.tsx', '      setCuCote((x) => x ?? s.cuCote);', '      setCuCote((x) => x ?? false);', 'e2e', 'bifa nu pornește după Setări')
+o('E02', 'src/app/FisaVectori.tsx', '    const cote = nCote > 0 && cuCote === true;', '    const cote = nCote > 0;', 'e2e', 'cotele exportate și fără bifă')
 o('E03', 'src/app/Editare.tsx', "        return { stil: sc.stilCote(s), format: sc.formatCote(s, limba() === 'ro'), cifre: tx.cifreDinFont(f.font), strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime } };",
   "        return { stil: sc.stilCote(s), format: sc.formatCote(s, limba() === 'ro'), cifre: tx.cifreDinFont(f.font), strat: { nume: 'COTE', culoare: s.export.culoare, grosime: s.export.grosime } };",
   'e2e', 'numele stratului din Setări neaplicat la export')
-o('E04', 'src/app/Editare.tsx', '      {nCote > 0 ? (\n        <>', '      {nCote > 1 ? (\n        <>', 'e2e', 'bifa doar de la două cote')
+o('E04', 'src/app/FisaVectori.tsx', '        {nCote > 0 ? (\n          <>', '        {nCote > 1 ? (\n          <>', 'e2e', 'bifa doar de la două cote')
 o('E05', 'src/app/Setari.tsx', '        onChange={(e) => { const v = e.currentTarget.value; setText(v); if (numeStratBun(v) && v !== valoare) la(v); }}',
   '        onChange={(e) => { const v = e.currentTarget.value; setText(v); if (v !== valoare) la(v); }}', 'e2e',
   'numele rezervat trimis setărilor (citit înapoi ca implicit)')
@@ -113,3 +113,4 @@ SETURI = {
     'setari': ['test/unit/cote.setari.test.ts'],
 }
 E2E = ['test/e2e/cote.export.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E01, E02, E04.

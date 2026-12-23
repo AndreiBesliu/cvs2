@@ -76,10 +76,11 @@ o('E21', 'src/app/Editare.tsx', "    } else if (id === 'proiecte') {\n      refB
   'rândul din meniul contului nu deschide nimic')
 o('E22', 'src/ui/scurtaturi.ts', "  ['Ctrl+O', 'vedere.proiecte'],\n", "", 'e2e', 'Ctrl+O nu mai deschide fereastra')
 o('E23', 'src/app/Editare.tsx', "            {id === 'proiecte' ? <kbd>Ctrl+O</kbd> : null}\n", "", 'e2e', 'rândul din meniu nu-și mai arată tasta')
-o('E24', 'src/app/proiecte.css', "  overflow-wrap: anywhere;\n", "  white-space: nowrap;\n", 'e2e', 'un nume lung iese din fereastră pe telefon')
+o('E24', 'src/app/proiecte.css', '  min-width: 0;\n  font-size: var(--fs-3);\n  overflow-wrap: anywhere;\n', '  min-width: 0;\n  font-size: var(--fs-3);\n  white-space: nowrap;\n', 'e2e', 'un nume lung iese din fereastră pe telefon')
 
 SETURI = {
     'unit': ['test/unit/proiecte.lista.test.ts'],
     'unit2': ['test/unit/proiecte.lista.test.ts', 'test/unit/proiect.fila.test.ts', 'test/unit/meniuCont.test.ts', 'test/unit/manual.test.ts'],
 }
 E2E = ['test/e2e/proiecte.spec.ts', 'test/e2e/cont.spec.ts:29']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E24.

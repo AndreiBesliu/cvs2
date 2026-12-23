@@ -48,7 +48,7 @@ o('E10', AF, "    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.lat
   'Tăierea oferă bila pe un buzunar cu freze de rest (lucrarea ar refuza abia la export)')
 o('E11', ER, "  return p.tip === 'buzunar' && p.rest.length === 0 && !p.incrustatieDreapta;",
   "  return p.tip === 'buzunar';", 'm', 'fereastra lasă bila pe un buzunar cu freze de rest')
-o('E12', HE, "    const rotunda = f?.tip === 'bila' || f?.tip === 'toroidala';", "    const rotunda = true;", 'm',
+o('E12', HE, "    const f = i.forma, D = i.diametruScula, s = i.pasLateral ?? null;\n    const rotunda = f?.tip === 'bila' || f?.tip === 'toroidala';", '    const f = i.forma, D = i.diametruScula, s = i.pasLateral ?? null;\n    const rotunda = true;', 'm',
   'creasta spusă și pentru freza plată')
 # ── Oracolul buzunarului ─────────────────────────────────────────────────────────────────────────────────────────────
 o('E13', OB, "  if (s.forma?.tip === 'bila') so = { tip: 'bila', diametru: D };\n", '', 'o',
@@ -70,3 +70,4 @@ SETURI = {
 }
 
 E2E = ['test/e2e/export.rotunda.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E12.

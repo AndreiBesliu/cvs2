@@ -81,7 +81,7 @@ o('E09', AP, '      k.set(i.id, c);', '      k.set(i.id, 1);', 'e2e', 'lista spu
 o('E10', AP, '    legata: (surori.n.get(i.piesa) ?? 0) > 1 ?', '    legata: (surori.n.get(i.piesa) ?? 0) > 0 ?', 'e2e',
   'și piesele puse o dată au „(1 din 1)”')
 o('E11', LV, "      {r.legata ? <>{' '}<span className=\"legata\">{r.legata}</span></> : null}", '      {null}', 'e2e', 'lista nu arată „(k din N)”')
-o('E12', MF, "  ['foaie.duplica-legat', 'actiune.foaie-duplica-legat'],\n", '', 'e2e', 'meniul foii n-are „Duplică foaia cu aceleași piese”')
+o('E12', 'src/ui/controaleFoiCalcul.ts', "  ['foaie.duplica-legat', 'actiune.foaie-duplica-legat'],\n", '', 'e2e', 'meniul foii n-are „Duplică foaia cu aceleași piese”')
 
 SETURI = {
     'legate': ['test/unit/pieseLegate.test.ts', 'test/unit/pieseLegate.actiuni.test.ts', 'test/unit/grupare.test.ts'],
@@ -89,3 +89,4 @@ SETURI = {
     'transf': ['test/unit/transformare.test.ts', 'test/unit/inclinare.test.ts'],
 }
 E2E = ['test/e2e/piese-legate.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E12.

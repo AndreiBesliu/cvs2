@@ -25,7 +25,7 @@ o('H05', G, "(b.centru.y > a.centru.y + 1e-9 || (Math.abs(b.centru.y - a.centru.
   'la aceeași înălțime, nu cel mai din stânga')
 o('H06', G, "(b.centru.y > a.centru.y + 1e-9 ||", "(b.centru.y < a.centru.y - 1e-9 ||", 'unit',
   'cel mai de jos, nu cel mai de sus')
-o('H07', C, "const n = g.cercuri.length > 1 ?", "const n = g.cercuri.length > 0 ?", 'e2e',
+o('H07', 'src/app/textNote.ts', "const n = g.cercuri.length > 1 ?", "const n = g.cercuri.length > 0 ?", 'e2e',
   'în browser: „1×” la un singur cerc')
 o('H08', C, "const c = g.ales.centru, r = g.ales.raza, u = Math.SQRT1_2, h = stil.inaltime;",
   "const c = g.ales.centru, r = 0, u = Math.SQRT1_2, h = stil.inaltime;", 'e2e',
@@ -35,3 +35,4 @@ o('H09', S, "note: false, gauri: false },", "note: false, gauri: true },", 'e2e'
 
 SETURI = {'unit': ['test/unit/gauri.numarate.test.ts']}
 E2E = ['test/e2e/gauri.numarate.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): H07.

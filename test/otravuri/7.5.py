@@ -36,7 +36,7 @@ o('A07', ASE, 'coborare: inMm(font.coborare) } };', 'coborare: (font.coborare * 
   'coborârea înălțimii cerute, nu a miezului')
 o('A08', ASE, 'const ox = d > 0 ? 0 : x0, oy = d > 0 ? 0 : baza;', 'const ox = x0, oy = baza;', 'text', 'litera îngroșată desenată pe loc și mutată încă o dată')
 o('A09', ASE, 'const cheie = `${d}|${JSON.stringify(cai)}`;', 'const cheie = JSON.stringify(cai);', 'text', 'memoria nu ține cont de îngroșare')
-o('A10', ASE, "        raport['aldin-esuat']++;\n", '', 'text', 'litera refuzată nu se numără')
+o('A10', ASE, "      raport['aldin-esuat']++;\n      ", '', 'text', 'litera refuzată nu se numără')
 o('A11', ASE, 'if (d === 0) {', 'if (d < 0.5) {', 'text', 'aldinul sub 0,5 mm nu se aplică')
 o('A12', ASE, 'const r = offsetFigura(contururi, d);', 'const r = offsetFigura(contururi, -d);', 'text', 'aldinul subțiază literele')
 
@@ -83,3 +83,4 @@ SETURI = {
     'figura2': ['test/unit/geom.offset.figura.test.ts', 'test/unit/text.aldin.test.ts', 'test/unit/geom.offset.regiune.test.ts'],
 }
 E2E = ['test/e2e/text.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A10.

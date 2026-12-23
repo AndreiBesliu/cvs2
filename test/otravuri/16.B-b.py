@@ -47,10 +47,10 @@ o('B10', JB, "        if (o.rampa) return `${unde}: canelura cu capetele în ram
   'rampa intrării lăsată peste capetele în rampă')
 o('B11', JB, "        if (o.despartire === true) return `${unde}: canelura cu capetele în rampă nu merge cu despărțirea foii`;\n", '', 'm',
   'despărțirea foii lăsată cu capete care nu trec toată adâncimea')
-o('B12', JB, "f === 'v' || f === 'profil' ? cuCoarde(cale) : cale", "cale", 'm', 'freza în V pe arc, cu Z schimbat pe arc: o elice pe care simularea nu o judecă')
+o('B12', JB, "      const f = t.scula.forma?.tip;\n      tr = traseuCanelura(f === 'v' || f === 'profil' ? cuCoarde(cale) : cale", '      const f = t.scula.forma?.tip;\n      tr = traseuCanelura(cale', 'm', 'freza în V pe arc, cu Z schimbat pe arc: o elice pe care simularea nu o judecă')
 o('B13', CN, "    const pas = raza > tol ? 2 * Math.acos(1 - tol / raza) : Math.PI;", "    const pas = raza > tol ? 4 * Math.acos(1 - tol / raza) : Math.PI;", 'm',
   'coardele arcelor cu săgeata peste toleranță')
-o('B14', JB, "    if (can !== undefined && can.capete !== 'drept' && latura === 'pe-linie') {", "    if (can !== undefined && latura === 'pe-linie') {", 'm',
+o('B14', JB, " if (can !== undefined && can.capete !== 'drept' && latura === 'pe-linie') {", " if (can !== undefined && latura === 'pe-linie') {", 'm',
   'capetele drepte trec prin drumul canelurii: alt program decât cel de azi')
 o('B15', LU, "          ...(o.canelura !== undefined ? { canelura: o.canelura } : {}),\n", '', 'm', 'capetele nu ajung la tăietură: canelura dreaptă')
 # ── Documentul (v34) ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -66,13 +66,13 @@ o('C01', ER, "  return p.tip === 'profil' && p.latura === 'pe-linie' && p.caiDes
   'capetele oferite și pe o buclă închisă')
 o('C02', ER, "  if (capete !== 'fus' && !inMargini(p.lungimeCanelura ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';\n", '', 'm',
   'lungimea rampei de necitit sau zero, lăsată')
-o('C03', ER, "  if (p.despartire) return 'despartire';\n", '', 'm', 'fereastra lasă despărțirea foii cu capete în rampă')
+o('C03', ER, "  if (capete !== 'fus' && !inMargini(p.lungimeCanelura ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';\n  if (p.despartire) return 'despartire';\n", "  if (capete !== 'fus' && !inMargini(p.lungimeCanelura ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';\n", 'm', 'fereastra lasă despărțirea foii cu capete în rampă')
 o('C04', ER, "motivCanelura(c, p.lungimeCale, false) !== null) return 'cale';", "motivCanelura(c, p.lungimeCale * 2, false) !== null) return 'cale';", 'm',
   'rampele judecate pe o cale de două ori mai lungă')
 o('C05', ER, "  const L = capete === 'fus' ? null : citesteNumar((p.lungimeCanelura ?? '').trim());", "  const L = citesteNumar((p.lungimeCanelura ?? '').trim());", 'm',
   'la fus, Exportă scrie o lungime nefolosită')
 o('C06', ER, "...(p.formaCanelura === 'lin' ? { forma: 'lin' as const } : {})", "...{}", 'm', 'forma lină nu se scrie: rampa iese liniară')
-o('C07', VO, "  if (nou.forma === undefined && vechi?.forma !== 'liniar') delete r['forma'];", "  if (nou.forma === undefined) delete r['forma'];", 'm',
+o('C07', VO, "  if (nou.lungimeRampa === undefined) delete r['lungimeRampa'];\n  if (nou.forma === undefined && vechi?.forma !== 'liniar') delete r['forma'];", "  if (nou.lungimeRampa === undefined) delete r['lungimeRampa'];\n  if (nou.forma === undefined) delete r['forma'];", 'm',
   'un Exportă fără schimbare șterge forma liniară scrisă în document')
 o('C08', VO, "caneluraScrisa(o.canelura, v.canelura)", "o.canelura", 'm', 'Exportă nu scrie capetele din fereastră')
 o('C09', HE, "  const P = lungime ?? Math.max(100, 4 * (c.lungimeRampa ?? 0));", "  const P = Math.max(100, 4 * (c.lungimeRampa ?? 0));", 'm',
@@ -95,3 +95,4 @@ SETURI = {
     'm': ['test/unit/canelura.rampa.test.ts', 'test/unit/export.canelura.test.ts', 'test/unit/export.grupuri.test.ts'],
 }
 E2E = ['test/e2e/export.canelura.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): B12, B14, C03, C07.

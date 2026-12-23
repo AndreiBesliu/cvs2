@@ -34,7 +34,7 @@ o('M07', R, "    if (!Number.isFinite(v)) return null;", "", 'unit', 'un NaN în
 o('M08', R, "  const d = new DataView(o.buffer, o.byteOffset, o.byteLength), n = d.getUint32(4, true);",
   "  const d = new DataView(o.buffer), n = d.getUint32(4, true);", 'unit', 'vederea cu deplasare citită de la începutul bufferului')
 o('M09', PI, "|tiff?|stl|obj|3mf)$/i", "|tiff?)$/i", 'unit', 'numele piesei cu extensia `.stl`')
-o('M10', K, " pregateste={pregatitModel}", "", 'e2e', '„Importă” rămâne oprit')
+o('M10', K, '      ? <FereastraVectori3D key={`${k}:${f.nume}:vectori`} {...comune} />\n      : <FereastraModel key={`${k}:${f.nume}`} pregateste={pregatitModel}', '      ? <FereastraVectori3D key={`${k}:${f.nume}:vectori`} {...comune} />\n      : <FereastraModel key={`${k}:${f.nume}`}', 'e2e', '„Importă” rămâne oprit')
 o('M11', FO, "  return n.tip === 'grup' ? n.copii.some(areReliefSauModel) : faraContur(n.forma);",
   "  return n.tip === 'grup' ? n.copii.some(areReliefSauModel) : n.forma.tip === 'relief';", 'e2e',
   'desenul modelelor nu se aduce pe o foaie doar cu un model')
@@ -56,3 +56,4 @@ SETURI = {
     'e2e': [],
 }
 E2E = ['test/e2e/model3d.spec.ts', 'test/e2e/proiecte.fisier.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): M10.

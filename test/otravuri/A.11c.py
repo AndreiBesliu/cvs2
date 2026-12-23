@@ -20,9 +20,9 @@ o('S01', S, "    if (!drepturi.permisiuni.has('utilizare.sesiuni')) throw new Ht
   'server', 'oricine citește cronologia oricui')
 o('S02', S, "drepturi.permisiuni.has('utilizare.sesiuni')", "drepturi.permisiuni.has('utilizare.citeste')", 'server',
   'cronologia o dă permisiunea sumelor, nu a sesiunilor')
-o('S03', S, "  if (typeof tinta !== 'string' || !RE_UID.test(tinta)) throw argument('contul');", "  if (typeof tinta !== 'string') throw argument('contul');",
+o('S03', S, "  if (typeof tinta !== 'string' || !RE_UID.test(tinta)) throw argument('contul');\n  const pana = d['pana'];", "  if (typeof tinta !== 'string') throw argument('contul');\n  const pana = d['pana'];",
   'server', 'un cont cu altă formă (o cale) trece')
-o('S04', S, "db.collection(COLECTIE_UTILIZARE).where('uid', '==', tinta)", "db.collection(COLECTIE_UTILIZARE).where('personal', '==', false)", 'server',
+o('S04', S, "    if (!drepturi.permisiuni.has('utilizare.sesiuni')) throw new HttpsError('permission-denied', 'cronologia cere „Utilizare: sesiuni”');\n    let q = db.collection(COLECTIE_UTILIZARE).where('uid', '==', tinta)", "    if (!drepturi.permisiuni.has('utilizare.sesiuni')) throw new HttpsError('permission-denied', 'cronologia cere „Utilizare: sesiuni”');\n    let q = db.collection(COLECTIE_UTILIZARE).where('personal', '==', false)", 'server',
   'cronologia unui om aduce loturile tuturor')
 o('S05', S, "    if (pana !== undefined) q = q.where('primit', '<', Timestamp.fromMillis(pana));\n", '', 'server', 'pagina următoare e tot prima')
 o('S06', S, "orderBy('primit', 'desc')", "orderBy('primit', 'asc')", 'server', 'cele mai vechi întâi')
@@ -55,3 +55,4 @@ SETURI = {
 }
 E2E = ['test/e2e-emulator/utilizatori.emulator.spec.ts']
 GREP = {k: 'activitatea unui om' for k in ['E01', 'E02', 'E03', 'E04']}
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S03, S04.

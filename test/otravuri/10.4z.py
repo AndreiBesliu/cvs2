@@ -31,7 +31,7 @@ o('N07', N, "const grosime = foaie.stoc.grosime;", "const grosime = 1000;", 'uni
   'grosimea foii ignorată')
 o('N08', C, "y={sy(n.cutie.maxY + stil.inaltime * 0.6)}", "y={sy(n.cutie.minY - stil.inaltime * 0.6)}", 'e2e',
   'în browser: nota sub piesă')
-o('N09', C, "return n.prin ? t('editare.cote.nota.prin', { fel }) : t('editare.cote.nota.adanc', { fel, adancime: scrieCifra(n.adancime, u) });",
+o('N09', 'src/app/textNote.ts', "return n.prin ? t('editare.cote.nota.prin', { fel }) : t('editare.cote.nota.adanc', { fel, adancime: scrieCifra(n.adancime, u) });",
   "return t('editare.cote.nota.adanc', { fel, adancime: scrieCifra(n.adancime, format) });", 'e2e',
   'în browser: adâncimea fără unitate')
 o('N10', E, "(noteOperatii && foaie.instante.length > 0) ||", "", 'e2e',
@@ -41,3 +41,4 @@ o('N11', S, "pragCifre: 6, culoare: null, note: false },", "pragCifre: 6, culoar
 
 SETURI = {'unit': ['test/unit/note.operatii.test.ts']}
 E2E = ['test/e2e/note.operatii.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): N09.

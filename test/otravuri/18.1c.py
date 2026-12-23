@@ -93,9 +93,9 @@ o('C15', RF, '    if (d <= R) { const v = F0.v[p.ultima]! - urcare(f, d); if (v 
 # ── Legarea în lucrare ───────────────────────────────────────────────────────────────────────────────────────────
 # J01 și J02 mutate pe 15.12: grila elementului s-a mutat din `job.ts` în `reliefElement.ts` (17.D↑d, comună cu feliile laserului).
 RE = 'src/cam/reliefElement.ts'
-o('J01', RE, "  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);",
-  "  const dz = planZero !== undefined ? -planZero : (Number.isFinite(max) ? max : 0);", 'program', 'vârful compusului deasupra feței')
-o('J02', RE, '    r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z,', '    r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula, z,', 'program',
+o('J01', RE, '  for (const v of c.valori) if (v < min) min = v;\n  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);',
+  '  for (const v of c.valori) if (v < min) min = v;\n  const dz = planZero !== undefined ? -planZero : (Number.isFinite(max) ? max : 0);', 'program', 'vârful compusului deasupra feței')
+o('J02', RE, '    ok: true, dz, gol,\n    r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula * s, z,', '    ok: true, dz, gol,\n    r: { nx: r.forma.nx, ny: r.forma.ny, celula: r.forma.celula, z,', 'program',
   'celula nescalată de matrice')
 o('J03', JB, "  ...(s.forma?.tip === 'bila' ? { forma: { tip: 'bila' as const } } : {}),\n", '', 'program', 'bila pierdută în IR (simulată plată)')
 o('J04', JB, "    ...finisari.map((f) => ({ idLume: f.reliefuri[0]?.idLume ?? `${f.instanta}/${f.operatie.id}`, scule: [f.operatie.scula] })),\n", '', 'program',
@@ -152,3 +152,4 @@ SETURI = {
 }
 
 E2E = ['test/e2e/finisare.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): J01, J02.

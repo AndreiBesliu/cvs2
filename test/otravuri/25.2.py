@@ -107,7 +107,7 @@ o('D07', DC, '      tip: \'adauga\', foaie: foaie.id, instanta: { id, piesa: id,
 o('D08', DC, '  const dx = la ? la.x - (x0 + x1) / 2 : 0, dy = la ? la.y - (y0 + y1) / 2 : 0;', '  const dx = la ? la.x - x0 : 0, dy = la ? la.y - y0 : 0;', 'usa',
   'lăsate pe planșă: colțul, nu centrul, în punct')
 o('D09', DC, '    const id = idNou(doc, ocupate);\n    ocupate.add(id);\n', '    const id = idNou(doc, ocupate);\n', 'usa', 'același id pentru toate piesele')
-o('D10', DC, '      ctx.selecteaza([...r.ids]);', '      ctx.selecteaza(r.ids.slice(0, 1));', 'usa', 'doar prima piesă selectată')
+o('D10', DC, '      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza([...r.ids]);', '      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza(r.ids.slice(0, 1));', 'usa', 'doar prima piesă selectată')
 
 # ---- Interfața (e2e) ----
 o('E01', FE, "            <option value=\"culori\">{t('import.trasare.sursa.culori')}</option>\n", '', 'e2e', 'sursa „Culorile” lipsește')
@@ -135,3 +135,4 @@ SETURI = {
     'usa2': ['test/unit/import.imagine.test.ts', 'test/unit/import.actiuni.test.ts', 'test/unit/trasare.culori.test.ts'],
 }
 E2E = ['test/e2e/trasare-culori.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): D10.

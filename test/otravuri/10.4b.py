@@ -64,8 +64,8 @@ o('S06', S, "export const GRUPURI_COTE = ['cifre', 'linii', 'raza', 'comportamen
   "export const GRUPURI_COTE = ['cifre', 'linii', 'comportament', 'lipire', 'masurare'] as const", 'setari', 'grupul fără „Înapoi la implicit”')
 o('S07', S, "      linia: unul(ra['linia'], LINII_RAZEI, I.raza.linia),", '      linia: I.raza.linia,', 'setari', 'linia razei nu se citește')
 # Unealta, panoul, Setările (e2e).
-o('E01', U, "          setPuse({ ...NIMIC, fix: sub.intreg ? 'diametru' : 'raza', cerc: sub.cerc });",
-  "          setPuse({ ...NIMIC, fix: 'raza', cerc: sub.cerc });", 'e2e', 'Automată pe cerc dă raza')
+o('E01', U, "        if (sub?.fel === 'arc' && s.fel === 'automata') {\n          setPuse({ ...NIMIC, fix: sub.intreg ? 'diametru' : 'raza', cerc: sub.cerc });",
+  "        if (sub?.fel === 'arc' && s.fel === 'automata') {\n          setPuse({ ...NIMIC, fix: 'raza', cerc: sub.cerc });", 'e2e', 'Automată pe cerc dă raza')
 o('E02', U, '  return Math.abs(total - 2 * Math.PI) < 1e-6;', '  return false;', 'e2e', 'niciun contur nu e cerc')
 o('E03', U, '    if (!cel || d < cel.d - 1e-12) cel = { q, d };', '    if (!cel) cel = { q, d };', 'e2e', 'primul punct de pe cerc, nu cel mai apropiat')
 o('E04', U, "        else if (sub) setMotiv(t('editare.cote.motiv.arc'));", '        else if (sub) setMotiv(null);', 'e2e', 'raza pe o latură, fără motiv')
@@ -100,3 +100,4 @@ SETURI = {
     'setari': ['test/unit/cote.setari.test.ts'],
 }
 E2E = ['test/e2e/cote.cerc.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E01.

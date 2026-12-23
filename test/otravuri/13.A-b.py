@@ -14,10 +14,11 @@ APP = 'src/app/App.tsx'
 o('P01', APP, '      void incarcaMasina().catch(() => undefined);\n', '', 'e2e', 'Mașina nu mai e adusă în fundal: primul clic o cere')
 o('P02', APP, "<Suspense fallback={<p className=\"fereastra-mesaj\" role=\"status\" data-testid=\"masina-incarca\">{t('fereastra.masina.incarca')}</p>}>",
   '<Suspense fallback={null}>', 'e2e', 'fereastra stă goală cât vine bucata')
-o('P03', APP, '() => ({ default: MasinaNeincarcata })));', '() => ({ default: () => null })));', 'e2e',
+o('P03', APP, "const incarcaMasina = () => import('./PanouMasina.tsx').then(cuMesaje).then((m) => { masinaGata = m.PanouMasina; return m; });\nconst PanouMasina = lazy(() => incarcaMasina().then((m) => ({ default: m.PanouMasina }), () => ({ default: MasinaNeincarcata })));", "const incarcaMasina = () => import('./PanouMasina.tsx').then(cuMesaje).then((m) => { masinaGata = m.PanouMasina; return m; });\nconst PanouMasina = lazy(() => incarcaMasina().then((m) => ({ default: m.PanouMasina }), () => ({ default: () => null })));", 'e2e',
   'bucata care nu vine lasă fereastra goală, fără motiv și fără Reîncarcă')
 o('P04', APP, '.then((m) => { masinaGata = m.PanouMasina; return m; });', '.then((m) => m);', 'e2e',
   'bucata adusă trece tot prin Suspense: mesajul de încărcare clipește ~300 ms la primul clic')
 
 SETURI = {}
 E2E = ['test/e2e/fereastra.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): P03.

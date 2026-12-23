@@ -189,7 +189,7 @@ o('E41', A, 'camp("#at-ve-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at
 o('E42', A, 'camp("#at-ve-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-ve-lat", 0, 15, 61, v => { p.latime = v; });', 'e2e', 'lățimea peste 60 %')
 o('E43', A, 'camp("#at-ve-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-ve-lat", 0, 14, 60, v => { p.latime = v; });', 'e2e', 'lățimea sub 15 %')
 o('E44', A, 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.joc = v; });', 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.pas = v; });', 'e2e', 'câmpul jocului schimbă pasul')
-o('E45', A, 'value="${p.joc}"></label>', 'value="${p.pas}"></label>', 'e2e', 'câmpul jocului arată pasul')
+o('E45', A, '          <label for="at-ve-diam">Diametrul în carcasă (mm)<input id="at-ve-diam" type="number" min="24" max="120" step="0.1" value="${p.diametru}"></label>\n          <label for="at-ve-joc">Jocul la vârf (mm)<input id="at-ve-joc" type="number" min="0.3" max="2" step="0.1" value="${p.joc}"></label>', '          <label for="at-ve-diam">Diametrul în carcasă (mm)<input id="at-ve-diam" type="number" min="24" max="120" step="0.1" value="${p.diametru}"></label>\n          <label for="at-ve-joc">Jocul la vârf (mm)<input id="at-ve-joc" type="number" min="0.3" max="2" step="0.1" value="${p.pas}"></label>', 'e2e', 'câmpul jocului arată pasul')
 o('E46', A, '$("#at-ve-fa").onclick = adaugaVentilator;', '$("#at-ve-fa").onclick = adaugaInLista;', 'e2e', '„Fă ventilatorul” pune doar piesa din editor')
 o('E47', A, 'pune(defVentilator("carcasa"), n);', 'pune({ ...defVentilator("carcasa"), urechi: 2 }, n);', 'e2e', '„Fă ventilatorul” pune carcasa cu 2 urechi')
 o('E48', A, 'pune(defVentilator("rotor"), n);', 'pune({ ...defVentilator("rotor"), inel: "nu" }, n);', 'e2e', '„Fă ventilatorul” pune rotorul fără inel')
@@ -212,3 +212,4 @@ E2E_BUILD = False
 
 for x in O:
     assert x['vechi'] != x['nou'], x['id']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E45.

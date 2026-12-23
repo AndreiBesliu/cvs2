@@ -71,7 +71,7 @@ o('E03', EC, '        const { rang: _rang, ...faraRang } = operatieDinDialog(o, 
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
 o('E04', EC, 'automata: [...new Set(ordinePasi(faraRanguri(doc), 0).map(cheiePas))],', 'automata: [],', 'e2e',
   'ordinea automată arătată e cea a listei, nu a lucrării')
-o('E05', EC, '        ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),\n', '', 'e2e', 'cuprinderea nu ajunge în fereastră')
+o('E05', EC, '      ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),\n      ', '', 'e2e', 'cuprinderea nu ajunge în fereastră')
 o('E06', DE, '    setRiscAcceptat(false);\n    setOrdineMea(muta(ordineMea, de, la));', '    setOrdineMea(muta(ordineMea, de, la));', 'e2e',
   'mutarea nu șterge bifa riscului')
 o('E07', DE, ' || (riscuriOrdine.length > 0 && !riscAcceptat)} data-buton="exporta"', '} data-buton="exporta"', 'e2e',
@@ -92,3 +92,4 @@ SETURI = {
     'document2': ['test/unit/document.v19.oracol.test.ts', 'test/unit/documente.aur.test.ts', 'test/unit/document.oracol.test.ts'],
 }
 E2E = ['test/e2e/export.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E05.

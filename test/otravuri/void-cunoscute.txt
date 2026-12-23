@@ -15,7 +15,6 @@ test/otravuri/10.3b.py	X02	# src/model/taiere.ts: vechi apare de 0 ori
 test/otravuri/10.3c.py	D12	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
 test/otravuri/10.3c.py	U01	# src/app/PanouTaiere.tsx: vechi apare de 0 ori
 test/otravuri/10.3d.py	U04	# src/app/PanouConversie.tsx: vechi apare de 0 ori
-test/otravuri/10.3d.py	V14	# src/model/conversie.ts: vechi apare de 0 ori
 test/otravuri/10.3f.py	E05	# src/app/UnealtaCutit.tsx: vechi apare de 0 ori
 test/otravuri/10.3f.py	E06	# src/app/UnealtaCutit.tsx: vechi apare de 0 ori
 test/otravuri/10.3f.py	F07	# src/model/taiere.ts: vechi apare de 0 ori
@@ -41,19 +40,14 @@ test/otravuri/10.3q.py	Q06	# src/model/legareCai.ts: vechi apare de 0 ori
 test/otravuri/10.4a2.py	D09	# src/model/desenCota.ts: vechi apare de 0 ori
 test/otravuri/10.4a3.py	A01	# src/model/desenCota.ts: vechi apare de 0 ori
 test/otravuri/10.4a3.py	A04	# src/model/desenCota.ts: vechi apare de 0 ori
-test/otravuri/10.4a3.py	A09	# src/model/desenCota.ts: vechi apare de 2 ori
 test/otravuri/10.4a3.py	E07	# src/app/Setari.tsx: vechi apare de 0 ori
 test/otravuri/10.4a3.py	E11	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/10.4a3.py	E12	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/10.4a4.py	E08	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4a4.py	E10	# src/app/Cote.tsx: vechi apare de 0 ori
-test/otravuri/10.4b.py	E01	# src/app/Cote.tsx: vechi apare de 2 ori
 test/otravuri/10.4b.py	E14	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4b.py	S06	# src/app/setariCote.ts: vechi apare de 0 ori
-test/otravuri/10.4c1.py	E01	# src/app/Editare.tsx: vechi apare de 0 ori
-test/otravuri/10.4c1.py	E02	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/10.4c1.py	E03	# src/app/Editare.tsx: vechi apare de 0 ori
-test/otravuri/10.4c1.py	E04	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/10.4c1.py	S01	# src/app/setariCote.ts: vechi apare de 0 ori
 test/otravuri/10.4c1.py	V01	# src/io/exportVectori.ts: vechi apare de 0 ori
 test/otravuri/10.4c1.py	V02	# src/io/exportVectori.ts: vechi apare de 0 ori
@@ -74,7 +68,6 @@ test/otravuri/10.4d3.py	S01	# src/app/setariCote.ts: vechi apare de 0 ori
 test/otravuri/10.4d3.py	S02	# src/app/setariCote.ts: vechi apare de 0 ori
 test/otravuri/10.4e1.py	T05	# src/model/desenCota.ts: vechi apare de 0 ori
 test/otravuri/10.4e1.py	X01	# src/io/coteExport.ts: vechi apare de 0 ori
-test/otravuri/10.4e1.py	X02	# src/io/coteExport.ts: vechi apare de 0 ori
 test/otravuri/10.4e2.py	E06	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4e2.py	X01	# src/io/coteExport.ts: vechi apare de 0 ori
 test/otravuri/10.4h.py	E01	# src/app/Cote.tsx: vechi apare de 0 ori
@@ -86,10 +79,7 @@ test/otravuri/10.4j.py	E02	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/10.4k.py	E15	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4k.py	E16	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4p.py	P05	# src/app/Cote.tsx: vechi apare de 0 ori
-test/otravuri/10.4r.py	R08	# src/model/coteConducere.ts: vechi apare de 2 ori
-test/otravuri/10.4z.py	N09	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4z.py	N11	# src/app/setariCote.ts: vechi apare de 0 ori
-test/otravuri/10.4z2.py	H07	# src/app/Cote.tsx: vechi apare de 0 ori
 test/otravuri/10.4z2.py	H09	# src/app/setariCote.ts: vechi apare de 0 ori
 test/otravuri/10.4z5.py	L09	# src/app/DialogRaportFoi.tsx: vechi apare de 0 ori
 test/otravuri/10.4z6.py	M09	# src/app/setariCote.ts: vechi apare de 0 ori
@@ -104,18 +94,14 @@ test/otravuri/11.1b.py	A05	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/11.1b.py	P01	# src/canvas/potrivire.ts: vechi apare de 0 ori
 test/otravuri/11.1b.py	P02	# src/canvas/potrivire.ts: vechi apare de 0 ori
 test/otravuri/11.1c.py	E17	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/11.2.py	E12	# src/ui/MeniuFoaie.tsx: vechi apare de 0 ori
 test/otravuri/11.2.py	L03	# src/model/pieseLegate.ts: vechi apare de 0 ori
 test/otravuri/11.2.py	L09	# src/model/pieseLegate.ts: vechi apare de 0 ori
-test/otravuri/11.3.py	A02	# src/model/asezare.ts: vechi apare de 0 ori
-test/otravuri/11.3.py	A07	# src/model/asezare.ts: vechi apare de 2 ori
 test/otravuri/11.3.py	A09	# src/model/asezare.ts: vechi apare de 0 ori
 test/otravuri/11.3.py	A10	# src/model/asezare.ts: vechi apare de 0 ori
 test/otravuri/11.3.py	E07	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/11.3.py	T02	# src/app/asezareTinuta.ts: vechi apare de 0 ori
 test/otravuri/11.3c.py	E01	# src/ui/actiuniExportCalcul.ts: vechi apare de 0 ori
 test/otravuri/11.3c.py	U05	# src/ui/actiuniExportCalcul.ts: vechi apare de 0 ori
-test/otravuri/11.3d.py	E02	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/11.3d.py	M05	# src/model/degrupare.ts: vechi apare de 0 ori
 test/otravuri/11.3d.py	M06	# src/model/grupare.ts: vechi apare de 0 ori
 test/otravuri/11.3e.py	E03	# src/app/App.tsx: vechi apare de 0 ori
@@ -124,12 +110,8 @@ test/otravuri/11.3e.py	T02	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/11.3e.py	T03	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/11.3e.py	T04	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/11.3e.py	T05	# src/jobs/calculCam.ts: vechi apare de 0 ori
-test/otravuri/11.3f.py	E01	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/11.3f.py	E02	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/11.3f.py	E03	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/11.3f.py	E04	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/11.3f.py	E05	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/11.4.py	C01	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 2 ori
 test/otravuri/11.4.py	C03	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
 test/otravuri/11.4.py	E06	# src/app/PanouText.tsx: vechi apare de 0 ori
 test/otravuri/11.4.py	E09	# src/app/Editare.tsx: vechi apare de 0 ori
@@ -147,38 +129,15 @@ test/otravuri/11.6.py	R09	# src/model/raportFoi.ts: vechi apare de 0 ori
 test/otravuri/11.6.py	U08	# src/app/stil.css: vechi apare de 0 ori
 test/otravuri/11.6.py	U09	# src/app/DialogRaportFoi.tsx: vechi apare de 0 ori
 test/otravuri/11.7.py	R01	# test/placi/placa-11/genereaza.ts: vechi apare de 0 ori
-test/otravuri/12.1.py	E01	# src/app/ExportConectat.tsx: vechi apare de 0 ori
 test/otravuri/12.1.py	E02	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/12.1.py	E05	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1.py	E06	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1.py	L03	# src/model/rol.ts: vechi apare de 0 ori
-test/otravuri/12.1b-2.py	B19	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/12.1b-2.py	B23	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1b-2.py	B25	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1b.py	E02	# src/app/valoriOperatii.ts: vechi apare de 0 ori
-test/otravuri/12.1b.py	E04	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/12.1b.py	E06	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1b.py	E08	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1b.py	E09	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1b.py	E10	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1b.py	E11	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E01	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E02	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E03	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E04	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E05	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1c.py	E07	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E09	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E10	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1c.py	E11	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	E12	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1c.py	E13	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	N01	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/12.1c.py	N02	# src/app/ExportConectat.tsx: vechi apare de 0 ori
 test/otravuri/12.1c.py	N04	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/12.1d.py	F21	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1d.py	F22	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1d.py	F23	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1e.py	D02	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/12.1e.py	D08	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/12.1e.py	D09	# src/jobs/bazinCam.ts: vechi apare de 0 ori
@@ -188,9 +147,6 @@ test/otravuri/12.1f-2.py	T38	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1f-2.py	T39	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1f-2.py	T40	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/12.1f-2.py	T41	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1f-2.py	T44	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1f-2.py	T47	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/12.1f-2.py	T48	# src/app/ExportConectat.tsx: vechi apare de 0 ori
 test/otravuri/12.1f-3.py	S09	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/12.1f-3.py	S10	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/12.1f-3.py	S14	# src/ui/DialogExport.tsx: vechi apare de 0 ori
@@ -203,13 +159,10 @@ test/otravuri/12.1f-4.py	F01	# src/cam/prinFoaie.ts: vechi apare de 0 ori
 test/otravuri/12.1f-4.py	F02	# src/cam/prinFoaie.ts: vechi apare de 0 ori
 test/otravuri/12.1f-4.py	F08	# src/jobs/calculCam.ts: vechi apare de 0 ori
 test/otravuri/12.1f-4.py	F09	# src/jobs/calculCam.ts: vechi apare de 0 ori
-test/otravuri/13.A-b.py	P03	# src/app/App.tsx: vechi apare de 2 ori
 test/otravuri/13.A.py	E03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/13.A.py	E10	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/13.A.py	E11	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/14.C-c.py	E05	# src/app/Editare.tsx: vechi apare de 0 ori
-test/otravuri/15.B-a.py	S01	# functions/src/tichete/actiuni.ts: vechi apare de 0 ori
-test/otravuri/15.B-a.py	S02	# functions/src/tichete/actiuni.ts: vechi apare de 0 ori
 test/otravuri/15.B-a.py	S03	# functions/src/tichete/actiuni.ts: vechi apare de 0 ori
 test/otravuri/15.B-a.py	S13	# functions/src/tichete/actiuni.ts: vechi apare de 0 ori
 test/otravuri/15.C-b1.py	C13	# src/app/fisierCvs2.ts: vechi apare de 0 ori
@@ -231,7 +184,6 @@ test/otravuri/15.Ca2.py	E08	# src/app/Proiectele.tsx: vechi apare de 0 ori
 test/otravuri/15.Ca2.py	E12	# src/app/proiecteBaza.ts: vechi apare de 0 ori
 test/otravuri/15.Ca2.py	E19	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/15.Ca2.py	E20	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/15.Ca2.py	E24	# src/app/proiecte.css: vechi apare de 5 ori
 test/otravuri/15.Ca3.py	E03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/15.Ca3.py	E13	# src/app/proiecteBaza.ts: vechi apare de 0 ori
 test/otravuri/15.Ca4.py	E17	# src/app/Proiectele.tsx: vechi apare de 0 ori
@@ -244,11 +196,8 @@ test/otravuri/16.A-a2.py	E03	# src/app/PanouProprietati.tsx: vechi apare de 0 or
 test/otravuri/16.A-b1.py	C12	# src/cam/job.ts: vechi apare de 0 ori
 test/otravuri/16.A-b2.py	A04	# src/model/alegereFreza.ts: vechi apare de 0 ori
 test/otravuri/16.A-b2.py	E01	# src/app/PanouProprietati.tsx: vechi apare de 0 ori
-test/otravuri/16.A-b2.py	E02	# src/app/PanouProprietati.tsx: vechi apare de 0 ori
 test/otravuri/16.A-b2.py	E04	# src/app/PanouProprietati.tsx: vechi apare de 0 ori
-test/otravuri/16.A-b3a.py	A01	# src/app/ExportConectat.tsx: vechi apare de 0 ori
 test/otravuri/16.A-b3a.py	A02	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/16.A-b3a.py	R02	# src/ui/exportRand.ts: vechi apare de 2 ori
 test/otravuri/16.A-b3a.py	R04	# src/ui/exportRand.ts: vechi apare de 0 ori
 test/otravuri/16.A-b3a.py	S02	# src/app/valoriOperatii.ts: vechi apare de 0 ori
 test/otravuri/16.A-b4.py	A01	# src/app/ExportConectat.tsx: vechi apare de 0 ori
@@ -280,7 +229,6 @@ test/otravuri/16.A-e4.py	F14	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-e4.py	F18	# src/ui/FisaOperatie.tsx: vechi apare de 0 ori
 test/otravuri/16.A-e4.py	F19	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/16.A-e5.py	E10	# src/model/alegereFreza.ts: vechi apare de 0 ori
-test/otravuri/16.A-e5.py	E12	# src/app/hartieExport.ts: vechi apare de 2 ori
 test/otravuri/16.A-e5.py	E17	# src/ui/FisaOperatie.tsx: vechi apare de 0 ori
 test/otravuri/16.A-e6.py	E13	# src/ui/FisaOperatie.tsx: vechi apare de 0 ori
 test/otravuri/16.A-f1.py	F17	# src/model/formaFrezei.ts: vechi apare de 0 ori
@@ -289,7 +237,6 @@ test/otravuri/16.A-f3.py	H04	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-f4.py	G07	# src/cam/job.ts: vechi apare de 0 ori
 test/otravuri/16.A-f4.py	G15	# src/app/hartieExport.ts: vechi apare de 0 ori
 test/otravuri/16.A-g5.py	K05	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/16.A-h1.py	H10	# src/app/FrezeleMele.tsx: vechi apare de 0 ori
 test/otravuri/16.A-h2.py	C02	# src/io/frezeFisier.ts: vechi apare de 0 ori
 test/otravuri/16.A-h2.py	E05	# src/app/FrezeleMele.tsx: vechi apare de 0 ori
 test/otravuri/16.A-h2.py	G04	# src/model/freza.ts: vechi apare de 0 ori
@@ -297,22 +244,13 @@ test/otravuri/16.A-h4.py	D01	# src/model/dinCatalog.ts: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	K01	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	K02	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	K03	# src/model/freza.ts: vechi apare de 0 ori
-test/otravuri/16.A-h4.py	K04	# src/model/freza.ts: vechi apare de 0 ori
-test/otravuri/16.A-h4.py	K05	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	K08	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	P03	# src/model/profilFreza.ts: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	W01	# src/app/FrezeleMele.tsx: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	W02	# src/app/FrezeleMele.tsx: vechi apare de 0 ori
 test/otravuri/16.A-h4.py	W07	# src/app/FrezeleMele.tsx: vechi apare de 0 ori
-test/otravuri/16.A-h5.py	F06	# src/model/freza.ts: vechi apare de 0 ori
-test/otravuri/16.A-h5.py	F07	# src/model/freza.ts: vechi apare de 0 ori
-test/otravuri/16.A-h5.py	F08	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.A-h5.py	F11	# src/model/freza.ts: vechi apare de 0 ori
 test/otravuri/16.B-a.py	A21	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/16.B-b.py	B12	# src/cam/job.ts: vechi apare de 2 ori
-test/otravuri/16.B-b.py	B14	# src/cam/job.ts: vechi apare de 0 ori
-test/otravuri/16.B-b.py	C03	# src/ui/exportRand.ts: vechi apare de 2 ori
-test/otravuri/16.B-b.py	C07	# src/app/valoriOperatii.ts: vechi apare de 2 ori
 test/otravuri/16.B-b.py	C11	# src/ui/exportGrupuri.ts: vechi apare de 0 ori
 test/otravuri/16.B-b.py	E02	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/16.B-c.py	E01	# src/ui/DialogExport.tsx: vechi apare de 0 ori
@@ -338,10 +276,6 @@ test/otravuri/16.B-e6.py	D02	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/17.A-a.py	T20	# src/cam/textura.ts: vechi apare de 0 ori
 test/otravuri/17.A-b.py	F02	# src/model/formaFrezei.ts: vechi apare de 0 ori
 test/otravuri/17.C-bc.py	K13	# src/app/Setari.tsx: vechi apare de 0 ori
-test/otravuri/17.C-bc.py	K16	# src/cam/bancaPlan.ts: vechi apare de 0 ori
-test/otravuri/17.C-bc.py	K17	# src/cam/bancaPlan.ts: vechi apare de 0 ori
-test/otravuri/17.C-bc.py	K21	# src/cam/bancaPlan.ts: vechi apare de 0 ori
-test/otravuri/17.C-bc.py	K22	# src/cam/bancaPlan.ts: vechi apare de 0 ori
 test/otravuri/17.C-d.py	D10	# src/sim/program.ts: vechi apare de 0 ori
 test/otravuri/17.C-d.py	D11	# src/sim/program.ts: vechi apare de 0 ori
 test/otravuri/17.C-d.py	D23	# src/app/ExportConectat.tsx: vechi apare de 0 ori
@@ -350,9 +284,7 @@ test/otravuri/17.D-b.py	B08	# src/io/laser.ts: vechi apare de 0 ori
 test/otravuri/17.D-b.py	E03	# src/app/FisaLaser.tsx: vechi apare de 0 ori
 test/otravuri/17.D-b.py	E04	# src/app/FisaLaser.tsx: vechi apare de 0 ori
 test/otravuri/17.D-c.py	F02	# src/io/laser.ts: vechi apare de 0 ori
-test/otravuri/17.D-d1.py	D06	# src/io/feliiZ.ts: vechi apare de 2 ori
 test/otravuri/17.D-d1.py	D08	# src/io/feliiZ.ts: vechi apare de 0 ori
-test/otravuri/17.D-d3.py	P03	# src/cam/reliefElement.ts: vechi apare de 2 ori
 test/otravuri/17.D-f.py	E01	# src/app/FisaLaser.tsx: vechi apare de 0 ori
 test/otravuri/17.D-f.py	E02	# src/app/FisaLaser.tsx: vechi apare de 0 ori
 test/otravuri/17.D-f.py	F13	# src/io/laser.ts: vechi apare de 0 ori
@@ -363,58 +295,32 @@ test/otravuri/17.D-f.py	F23	# src/io/pdfExport.ts: vechi apare de 0 ori
 test/otravuri/17.D-f.py	F25	# src/io/dxfExport.ts: vechi apare de 0 ori
 test/otravuri/17.D-f.py	F29	# src/io/pdfExport.ts: vechi apare de 0 ori
 test/otravuri/18.1a.py	N06	# src/relief/dala.ts: vechi apare de 0 ori
-test/otravuri/18.1c.py	J01	# src/cam/reliefElement.ts: vechi apare de 2 ori
-test/otravuri/18.1c.py	J02	# src/cam/reliefElement.ts: vechi apare de 2 ori
-test/otravuri/19.1c-2.py	V04	# src/model/migrari.ts: vechi apare de 2 ori
 test/otravuri/19.1d.py	D09	# src/model/straturiRelief.ts: vechi apare de 0 ori
-test/otravuri/19.1m-2.py	N05	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 3 ori
 test/otravuri/2.3c-a.py	J04	# src/cam/job.ts: vechi apare de 0 ori
 test/otravuri/2.3c-a.py	J05	# src/cam/job.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	A02	# src/app/valoriOperatii.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	E03	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	E04	# src/app/ExportConectat.tsx: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	E05	# src/app/ExportConectat.tsx: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	E06	# src/ui/DialogExport.tsx: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	M04	# src/model/incarcare.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	M05	# src/model/incarcare.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	M06	# src/model/incarcare.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	M07	# src/model/incarcare.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	M08	# src/model/incarcare.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S01	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S02	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S03	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S04	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S05	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S06	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S07	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S08	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S09	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S10	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S11	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S12	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S13	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S14	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S15	# src/io/svg.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S16	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S19	# src/io/svg.ts: vechi apare de 0 ori
 test/otravuri/2.3c-b.py	S20	# src/io/imbricare.ts: vechi apare de 0 ori
-test/otravuri/2.3c-b.py	S22	# src/io/piesa.ts: vechi apare de 0 ori
-test/otravuri/20.1b.py	C14	# src/model3d/camp.ts: vechi apare de 2 ori
 test/otravuri/20.1b.py	W01	# src/jobs/calculModel.ts: vechi apare de 0 ori
 test/otravuri/20.1b.py	W02	# src/jobs/calculModel.ts: vechi apare de 0 ori
 test/otravuri/20.1c-5.py	W03	# src/model/document.ts: vechi apare de 0 ori
 test/otravuri/20.1c-7.py	M09	# src/io/piesa.ts: vechi apare de 0 ori
-test/otravuri/20.1c-7.py	M10	# src/app/ImportConectat.tsx: vechi apare de 2 ori
 test/otravuri/20.1c-7.py	M12	# src/app/ReliefuriFoii.tsx: vechi apare de 0 ori
 test/otravuri/20.1c.py	F03	# src/app/FereastraModel.tsx: vechi apare de 0 ori
 test/otravuri/20.1c.py	U01	# src/io/formatImport.ts: vechi apare de 0 ori
 test/otravuri/20.1c.py	U02	# src/io/formatImport.ts: vechi apare de 0 ori
 test/otravuri/20.1c.py	U03	# src/io/formatImport.ts: vechi apare de 0 ori
 test/otravuri/20.1d-1.py	D10	# src/cam/job.ts: vechi apare de 0 ori
-test/otravuri/20.1d-1.py	D11	# src/cam/job.ts: vechi apare de 0 ori
 test/otravuri/20.1d-2.py	E02	# src/app/campuriModel.ts: vechi apare de 0 ori
 test/otravuri/20.1d-2.py	E10	# src/app/campuriModel.ts: vechi apare de 0 ori
-test/otravuri/20.1d-2.py	E14	# src/cam/job.ts: vechi apare de 0 ori
 test/otravuri/20.1d-3.py	M17	# src/app/campuriModel.ts: vechi apare de 0 ori
 test/otravuri/20.1e.py	F16	# src/app/citireModel.ts: vechi apare de 0 ori
 test/otravuri/20.1e.py	F17	# src/io/formatImport.ts: vechi apare de 0 ori
@@ -452,7 +358,6 @@ test/otravuri/25.1.py	S02	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
 test/otravuri/25.1.py	S03	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
 test/otravuri/25.1.py	S05	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
 test/otravuri/25.2.py	D07	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
-test/otravuri/25.2.py	D10	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 2 ori
 test/otravuri/25.2.py	E05	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.2.py	E07	# src/ui/DialogImport.tsx: vechi apare de 0 ori
 test/otravuri/25.3.py	F01	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
@@ -466,12 +371,9 @@ test/otravuri/25.3b.py	F01	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
 test/otravuri/25.3b.py	F03	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.3c.py	A04	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
 test/otravuri/25.3c.py	J01	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
-test/otravuri/25.4.py	A02	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
-test/otravuri/25.4.py	A03	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
 test/otravuri/25.4.py	A04	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
 test/otravuri/25.4.py	F02	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.4.py	F03	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
-test/otravuri/25.4.py	F04	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.4.py	F07	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.4.py	Z02	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
 test/otravuri/25.4.py	Z03	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
@@ -480,8 +382,6 @@ test/otravuri/25.4c.py	F06	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.5.py	E01	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.5.py	E10	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
 test/otravuri/25.5.py	E15	# src/ui/FereastraTrasare.tsx: vechi apare de 0 ori
-test/otravuri/25.6.py	T08	# src/trasare/tiff.ts: vechi apare de 2 ori
-test/otravuri/25.6.py	T15	# src/trasare/tiff.ts: vechi apare de 2 ori
 test/otravuri/25.6.py	U07	# src/jobs/calculTrasare.ts: vechi apare de 0 ori
 test/otravuri/25.6.py	W02	# src/ui/DialogImport.tsx: vechi apare de 0 ori
 test/otravuri/25.7.py	D07	# src/ui/actiuniImportCalcul.ts: vechi apare de 0 ori
@@ -492,7 +392,6 @@ test/otravuri/25.8b.py	A03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/26.A.py	E03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/26.A.py	F05	# src/io/piesa.ts: vechi apare de 0 ori
 test/otravuri/28.1c.py	E02	# src/app/main.tsx: vechi apare de 0 ori
-test/otravuri/28.1d.py	E03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/28.1e.py	A02	# src/ui/aranjamentAtelier.ts: vechi apare de 0 ori
 test/otravuri/28.1f.py	E05	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/28.1g.py	A01	# src/ui/aranjament.ts: vechi apare de 0 ori
@@ -507,27 +406,18 @@ test/otravuri/28.1i.py	R05	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/28.1i.py	R06	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/28.1i.py	R09	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/28.1m.py	N03	# src/app/Editare.tsx: vechi apare de 0 ori
-test/otravuri/28.1o.py	O01	# src/app/Editare.tsx: vechi apare de 2 ori
 test/otravuri/28.1t.py	T05	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/28.1t.py	T06	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/28.2-0.py	C02	# src/ui/aranjamentClasic.ts: vechi apare de 0 ori
 test/otravuri/28.2-0.py	C06	# src/ui/incarcaAranjament.ts: vechi apare de 0 ori
 test/otravuri/28.2-0.py	S05	# src/ui/clasic.css: vechi apare de 0 ori
-test/otravuri/28.2-1.py	L04	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
 test/otravuri/28.2-1.py	L05	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
 test/otravuri/28.2-20.py	R01	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/28.2-20.py	R02	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/28.2-21.py	T04	# src/ui/incarcaAranjament.ts: vechi apare de 0 ori
-test/otravuri/28.2-31.py	E02	# src/app/grilaProprietati.css: vechi apare de 2 ori
-test/otravuri/28.2-31.py	E03	# src/app/grilaProprietati.css: vechi apare de 2 ori
-test/otravuri/28.2-31.py	E05	# src/app/grilaProprietati.css: vechi apare de 2 ori
-test/otravuri/28.2-31.py	E07	# src/app/grilaProprietati.css: vechi apare de 2 ori
-test/otravuri/28.2-5.py	E05	# src/app/BaraMeniuri.tsx: vechi apare de 0 ori
 test/otravuri/28.2-8.py	T03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/28.2-9.py	U01	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/29.A-a.py	A21	# shared/abonamente.ts: vechi apare de 0 ori
-test/otravuri/29.A-b2.py	C11	# functions/src/abonamente/actiuni.ts: vechi apare de 2 ori
-test/otravuri/29.A-b2r.py	R01	# shared/abonamente.ts: vechi apare de 0 ori
 test/otravuri/29.A-c1.py	W07	# functions/src/abonamente/webhook.ts: vechi apare de 0 ori
 test/otravuri/29.A-c1.py	W08	# functions/src/abonamente/webhook.ts: vechi apare de 0 ori
 test/otravuri/29.A-c1.py	W09	# functions/src/abonamente/webhook.ts: vechi apare de 0 ori
@@ -535,31 +425,20 @@ test/otravuri/29.A-c1.py	W11	# functions/src/abonamente/webhook.ts: vechi apare 
 test/otravuri/29.A-c1.py	W16	# functions/src/abonamente/webhook.ts: vechi apare de 0 ori
 test/otravuri/29.A-d.py	D06	# src/admin/abonamente/formular.ts: vechi apare de 0 ori
 test/otravuri/29.A-d.py	D12	# src/admin/abonamente/formular.ts: vechi apare de 0 ori
-test/otravuri/29.A-f1.py	F15	# firestore.rules: vechi apare de 2 ori
-test/otravuri/29.A-f1.py	F16	# firestore.rules: vechi apare de 2 ori
 test/otravuri/3.2.py	N09	# src/cloud/raportor.ts: vechi apare de 0 ori
-test/otravuri/3.6f.py	S05	# src/machine/conexiuni.ts: vechi apare de 0 ori
-test/otravuri/3.6f.py	S06	# src/machine/conexiuni.ts: vechi apare de 0 ori
-test/otravuri/3.6f.py	S07	# src/machine/conexiuni.ts: vechi apare de 0 ori
-test/otravuri/3.6f.py	S08	# src/machine/conexiuni.ts: vechi apare de 0 ori
 test/otravuri/3.6g.py	C02	# src/machine/imprimanta/creality.ts: vechi apare de 0 ori
 test/otravuri/3.6g.py	T04	# src/machine/imprimanta/tinute.ts: vechi apare de 0 ori
 test/otravuri/3.6g.py	T05	# src/machine/imprimanta/tinute.ts: vechi apare de 0 ori
 test/otravuri/3.6h.py	W05	# src/app/PanouImprimanta.tsx: vechi apare de 0 ori
 test/otravuri/3.6h.py	W06	# src/app/PanouImprimanta.tsx: vechi apare de 0 ori
 test/otravuri/3.6h.py	W07	# src/app/PanouImprimanta.tsx: vechi apare de 0 ori
-test/otravuri/3.6j.py	F03	# src/cam/feliere/gcode.ts: vechi apare de 0 ori
 test/otravuri/3.6j.py	F04	# src/cam/feliere/gcode.ts: vechi apare de 0 ori
 test/otravuri/3.6j.py	F05	# src/cam/feliere/gcode.ts: vechi apare de 0 ori
 test/otravuri/3.6j.py	F07	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
 test/otravuri/3.6j.py	F08	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
 test/otravuri/3.6j.py	R04	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
 test/otravuri/3.6j.py	R05	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
-test/otravuri/3.6j.py	R17	# src/app/PanouImprimanta.tsx: vechi apare de 2 ori
-test/otravuri/3.6j.py	W05	# src/app/PanouImprimanta.tsx: vechi apare de 2 ori
 test/otravuri/3.6k.py	I05	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
-test/otravuri/3.6k.py	M02	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
-test/otravuri/3.6k.py	M06	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
 test/otravuri/3.6k.py	M09	# src/cam/feliere/straturi.ts: vechi apare de 0 ori
 test/otravuri/3.6l.py	E07	# src/app/PanouImprimanta.tsx: vechi apare de 0 ori
 test/otravuri/3.6l.py	E08	# src/app/DialogDinDesen.tsx: vechi apare de 0 ori
@@ -578,10 +457,6 @@ test/otravuri/3.Ay.py	Y09	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/3.Az.py	E05	# src/app/stil.css: vechi apare de 0 ori
 test/otravuri/3.Bf.py	S04	# src/app/stil.css: vechi apare de 0 ori
 test/otravuri/3.Bg.py	A10	# scripts/agent/recenzie-calcul.ts: vechi apare de 0 ori
-test/otravuri/3.Cf-1.py	A68	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
-test/otravuri/3.Cf-1.py	A69	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
-test/otravuri/3.Cf-1.py	A70	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
-test/otravuri/3.Cf-1.py	A71	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
 test/otravuri/3.Cg-2.py	N01	# extensii/trenulet/sursa/planificator/texte.en.json: vechi apare de 0 ori
 test/otravuri/3.Cg-3.py	A03	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
 test/otravuri/3.Cg-3.py	H01	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
@@ -609,7 +484,6 @@ test/otravuri/3.Cg.py	C09	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de
 test/otravuri/3.Cg.py	C10	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 0 ori
 test/otravuri/3.Ci.py	M01	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 0 ori
 test/otravuri/3.Cm-4.py	A08	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
-test/otravuri/3.Cm-4.py	C12	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 2 ori
 test/otravuri/3.Cm-4.py	C16	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 0 ori
 test/otravuri/3.Co.py	A01	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
 test/otravuri/3.Co.py	A09	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
@@ -617,7 +491,6 @@ test/otravuri/3.Ct.py	E01	# src/io/formatImport.ts: vechi apare de 0 ori
 test/otravuri/3.Ct.py	E03	# src/app/FereastraModel.tsx: vechi apare de 0 ori
 test/otravuri/3.Ct.py	E06	# src/app/FereastraVectori3D.tsx: vechi apare de 0 ori
 test/otravuri/3.S.py	E03	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/3.S.py	E04	# src/app/DialogLucrare.tsx: vechi apare de 0 ori
 test/otravuri/3.S.py	E05	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/3.S.py	E08	# src/app/DialogLucrare.tsx: vechi apare de 0 ori
 test/otravuri/3.Ta.py	A06	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
@@ -628,27 +501,12 @@ test/otravuri/3.Ta.py	E06	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
 test/otravuri/3.Ta.py	E07	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
 test/otravuri/3.Ta.py	E08	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
 test/otravuri/3.Ta.py	K01	# src/extensii/pachet.ts: vechi apare de 0 ori
-test/otravuri/3.Tb.py	C02	# extensii/trenulet/sursa/planificator/atelier.js: fișierul lipsește
-test/otravuri/3.Tb.py	C03	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
 test/otravuri/3.Tb.py	E01	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
-test/otravuri/3.Tb.py	E02	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E03	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
 test/otravuri/3.Tb.py	E04	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
 test/otravuri/3.Tb.py	E05	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E06	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E07	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E08	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E09	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E10	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E11	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E12	# extensii/trenulet/sursa/planificator/app.js: fișierul lipsește
-test/otravuri/3.Tb.py	E13	# extensii/trenulet/sursa/planificator/atelier.js: fișierul lipsește
 test/otravuri/3.Tb.py	E14	# extensii/trenulet/sursa/planificator/atelier.js: fișierul lipsește
 test/otravuri/3.Tb.py	E15	# extensii/trenulet/sursa/planificator/atelier.js: fișierul lipsește
 test/otravuri/3.Tb.py	G01	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
-test/otravuri/3.Tb.py	G03	# extensii/trenulet/intrare.ts: vechi apare de 2 ori
-test/otravuri/3.Tb.py	R01	# extensii/trenulet/sursa/planificator/gcode.js: fișierul lipsește
-test/otravuri/3.Tb.py	R02	# extensii/trenulet/sursa/lego/lego.js: fișierul lipsește
 test/otravuri/3.Tc.py	T04	# tsconfig.json: vechi apare de 0 ori
 test/otravuri/3.Td.py	D04	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
 test/otravuri/3.Td.py	D07	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
@@ -818,7 +676,6 @@ test/otravuri/3.Ts.py	E41	# extensii/trenulet/sursa/planificator/atelier.ts: vec
 test/otravuri/3.Ts.py	E42	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
 test/otravuri/3.Ts.py	E43	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
 test/otravuri/3.Ts.py	E44	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 0 ori
-test/otravuri/3.Ts.py	E45	# extensii/trenulet/sursa/planificator/atelier.ts: vechi apare de 3 ori
 test/otravuri/3.Ts.py	K01	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 0 ori
 test/otravuri/3.Ts.py	K02	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 0 ori
 test/otravuri/3.Ts.py	K03	# extensii/trenulet/sursa/lego/lego.ts: vechi apare de 0 ori
@@ -843,7 +700,6 @@ test/otravuri/3.Xa.py	E03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/3.Xa.py	E04	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/3.Xa.py	E05	# src/extensii/Extensii.tsx: vechi apare de 0 ori
 test/otravuri/3.Xa.py	E06	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/3.Xa.py	E07	# src/extensii/Extensii.tsx: vechi apare de 3 ori
 test/otravuri/3.Xb.py	K01	# src/extensii/pachet.ts: vechi apare de 0 ori
 test/otravuri/3.Xc.py	E01	# extensii/trenulet/intrare.ts: vechi apare de 0 ori
 test/otravuri/3.Xc.py	E07	# src/app/App.tsx: vechi apare de 0 ori
@@ -865,7 +721,6 @@ test/otravuri/3.Xh-3.py	L03	# src/extensii/Biblioteca.tsx: vechi apare de 0 ori
 test/otravuri/3.Xh-3.py	L05	# src/extensii/Biblioteca.tsx: vechi apare de 0 ori
 test/otravuri/3.Xh-3.py	M02	# src/extensii/Extensii.tsx: vechi apare de 0 ori
 test/otravuri/3.Xh-3.py	P01	# src/app/App.tsx: vechi apare de 0 ori
-test/otravuri/3.Xh-3.py	S05	# src/extensii/Biblioteca.tsx: vechi apare de 2 ori
 test/otravuri/3.Xh-3.py	T01	# src/extensii/extensii.css: vechi apare de 0 ori
 test/otravuri/3.Xh-3.py	T04	# src/extensii/extensii.css: vechi apare de 0 ori
 test/otravuri/3.Xh-3.py	T05	# src/extensii/extensii.css: vechi apare de 0 ori
@@ -877,11 +732,9 @@ test/otravuri/3.Xi-2.py	F05	# src/extensii/Biblioteca.tsx: vechi apare de 0 ori
 test/otravuri/3.Xi-2.py	U01	# src/extensii/pachet.ts: vechi apare de 0 ori
 test/otravuri/3.Xi-2.py	U06	# src/extensii/pachet.ts: vechi apare de 0 ori
 test/otravuri/3.Xi-3.py	C02	# src/extensii/Biblioteca.tsx: vechi apare de 0 ori
-test/otravuri/3.Xi-3.py	P06	# src/extensii/descoperire.ts: vechi apare de 0 ori
 test/otravuri/4.6a.py	A01	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/4.6a.py	A03	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/4.A.py	B04	# src/jobs/bazinCam.ts: vechi apare de 0 ori
-test/otravuri/5.9.py	E05	# src/app/ExportConectat.tsx: vechi apare de 0 ori
 test/otravuri/5.9.py	E07	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/5.9.py	E10	# src/ui/DialogExport.tsx: vechi apare de 0 ori
 test/otravuri/5.9.py	E12	# src/ui/DialogExport.tsx: vechi apare de 0 ori
@@ -894,14 +747,8 @@ test/otravuri/6.T.py	E04	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/6.T.py	E05	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
 test/otravuri/6.T.py	G05	# src/model/grupare.ts: vechi apare de 0 ori
 test/otravuri/6.T.py	G07	# src/model/grupare.ts: vechi apare de 0 ori
-test/otravuri/6.T.py	J01	# src/model/jurnal.ts: vechi apare de 0 ori
-test/otravuri/6.T.py	J02	# src/model/jurnal.ts: vechi apare de 0 ori
-test/otravuri/6.T.py	J03	# src/model/jurnal.ts: vechi apare de 0 ori
-test/otravuri/6.T.py	J04	# src/model/jurnal.ts: vechi apare de 0 ori
-test/otravuri/6.T.py	J05	# src/model/jurnal.ts: vechi apare de 0 ori
 test/otravuri/6.V.py	V10	# src/app/Editare.tsx: vechi apare de 0 ori
 test/otravuri/6.V.py	V29	# src/app/Editare.tsx: vechi apare de 0 ori
-test/otravuri/6.V.py	V30	# src/app/Editare.tsx: vechi apare de 3 ori
 test/otravuri/6.V.py	V41	# src/model/transformare.ts: vechi apare de 0 ori
 test/otravuri/6.V.py	V42	# src/model/transformare.ts: vechi apare de 0 ori
 test/otravuri/6.V.py	V45	# src/model/blocText.ts: vechi apare de 0 ori
@@ -911,7 +758,6 @@ test/otravuri/7.5.py	A03	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	A06	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	A07	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	A08	# src/text/asezare.ts: vechi apare de 0 ori
-test/otravuri/7.5.py	A10	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	A11	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	B02	# src/model/blocText.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	B07	# src/model/blocText.ts: vechi apare de 0 ori
@@ -921,7 +767,6 @@ test/otravuri/7.5.py	C04	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.5.py	P01	# src/app/PanouText.tsx: vechi apare de 0 ori
 test/otravuri/7.5.py	P02	# src/app/PanouText.tsx: vechi apare de 0 ori
 test/otravuri/7.6.py	D01	# src/ui/actiuniDocumentCalcul.ts: vechi apare de 0 ori
-test/otravuri/7.6.py	E01	# src/text/asezare.ts: vechi apare de 2 ori
 test/otravuri/7.6.py	E06	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.7.py	P01	# src/app/PanouText.tsx: vechi apare de 0 ori
 test/otravuri/7.7.py	V01	# src/text/asezare.ts: vechi apare de 0 ori
@@ -936,18 +781,12 @@ test/otravuri/7.8.py	P03	# src/app/PanouText.tsx: vechi apare de 0 ori
 test/otravuri/7.8.py	P05	# src/app/PanouText.tsx: vechi apare de 0 ori
 test/otravuri/7.9.py	A07	# src/text/asezare.ts: vechi apare de 0 ori
 test/otravuri/7.9.py	B05	# src/model/blocText.ts: vechi apare de 0 ori
-test/otravuri/9.5.py	F04	# src/ui/actiuniImportCalcul.ts: vechi apare de 2 ori
 test/otravuri/9.5.py	F06	# src/io/piesa.ts: vechi apare de 0 ori
-test/otravuri/A.1.py	E02	# src/admin/PaginaAdmin.tsx: vechi apare de 2 ori
 test/otravuri/A.1.py	E16	# src/admin/admin.css: vechi apare de 0 ori
 test/otravuri/A.11a.py	E01	# src/admin/erori/FilaErori.tsx: vechi apare de 0 ori
-test/otravuri/A.11a.py	E02	# src/admin/erori/FilaErori.tsx: vechi apare de 0 ori
-test/otravuri/A.11a.py	E03	# src/admin/erori/FilaErori.tsx: vechi apare de 0 ori
 test/otravuri/A.11a.py	R06	# src/app/utilizareLot.ts: vechi apare de 0 ori
 test/otravuri/A.11c.py	E03	# src/admin/PaginaAdmin.tsx: vechi apare de 0 ori
 test/otravuri/A.11c.py	E04	# src/admin/utilizatori/Activitatea.tsx: vechi apare de 0 ori
-test/otravuri/A.11c.py	S03	# functions/src/utilizare/actiuni.ts: vechi apare de 2 ori
-test/otravuri/A.11c.py	S04	# functions/src/utilizare/actiuni.ts: vechi apare de 2 ori
 test/otravuri/A.3.py	E11	# src/admin/PaginaAdmin.tsx: vechi apare de 0 ori
 test/otravuri/A.5.py	E19	# src/admin/utilizatori/FilaUtilizatori.tsx: vechi apare de 0 ori
 test/otravuri/A.5.py	U01	# src/admin/utilizatori/vedere.ts: vechi apare de 0 ori
@@ -956,7 +795,6 @@ test/otravuri/A.6.py	U02	# src/admin/setari/istoric.ts: vechi apare de 0 ori
 test/otravuri/A.8a.py	F02	# functions/src/utilizare/actiuni.ts: vechi apare de 0 ori
 test/otravuri/A.8a.py	F03	# functions/src/utilizare/actiuni.ts: vechi apare de 0 ori
 test/otravuri/A.8a.py	R01	# firestore.rules: vechi apare de 0 ori
-test/otravuri/A.8a.py	U05	# shared/utilizare.ts: vechi apare de 2 ori
 test/otravuri/A.8b.py	E03	# src/app/App.tsx: vechi apare de 0 ori
 test/otravuri/A.8b.py	V01	# src/app/utilizareLot.ts: vechi apare de 0 ori
 test/otravuri/A.8b.py	V02	# src/app/utilizareLot.ts: vechi apare de 0 ori
@@ -966,7 +804,6 @@ test/otravuri/simulare.py	E02	# src/ui/actiuniExportCalcul.ts: vechi apare de 0 
 test/otravuri/simulare.py	E03	# src/ui/actiuniExportCalcul.ts: vechi apare de 0 ori
 test/otravuri/simulare.py	E04	# src/ui/actiuniExportCalcul.ts: vechi apare de 2 ori
 test/otravuri/simulare.py	N05	# src/sim/nucleu.ts: vechi apare de 0 ori
-test/otravuri/simulare.py	N09	# src/sim/nucleu.ts: vechi apare de 2 ori
 test/otravuri/simulare.py	P05	# src/sim/program.ts: vechi apare de 0 ori
 test/otravuri/simulare.py	P07	# src/sim/program.ts: vechi apare de 0 ori
 test/otravuri/simulare.py	P09	# src/sim/program.ts: vechi apare de 0 ori

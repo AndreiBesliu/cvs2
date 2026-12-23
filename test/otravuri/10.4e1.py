@@ -49,8 +49,8 @@ o('J02', J, "    if (!obiect(t) || !abatere(t['sus']) || !abatere(t['jos'])) ret
 o('X01', X, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));\n  const dc",
   "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format).split(' ')[0] ?? '');\n  const dc",
   'toleranta', 'desenul cotei fără toleranță')
-o('X02', X, "    const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));",
-  "    const text = valoare === null ? '' : textCota(c, String(valoare));", 'toleranta', 'exportul fără toleranță')
+o('X02', X, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));",
+  "  const text = valoare === null ? '' : textCota(c, String(valoare));", 'toleranta', 'exportul fără toleranță')
 # Panoul (e2e).
 o('E01', U, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, format));",
   "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta({ ...c, toleranta: null }, valoare, format));", 'e2e',
@@ -71,3 +71,4 @@ SETURI = {
     'toleranta': ['test/unit/cote.toleranta.test.ts'],
 }
 E2E = ['test/e2e/cote.toleranta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): X02.

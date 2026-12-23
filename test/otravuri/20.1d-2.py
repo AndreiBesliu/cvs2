@@ -44,7 +44,7 @@ o('E12', CM, "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.cam
   "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.camp.v.byteLength);", 'unit', 'un motiv rămâne în memorie (nu se mai încearcă)')
 o('E13', CM, "        x.anulare.abort();\n        if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);", "        x.anulare.abort();", 'unit',
   'un calcul anulat rămâne în memorie')
-o('E14', J, "      if (x && 'motivCamp' in x) return", "      if (x && 'motivCampX' in x) return", 'unit', 'lucrarea nu spune motivul câmpului')
+o('E14', 'src/cam/reliefElement.ts', "    if (x && 'motivCamp' in x) return", "    if (x && 'motivCampX' in x) return", 'unit', 'lucrarea nu spune motivul câmpului')
 # E15 și E16 au plecat cu felia 20.1↑g (12.12): pe un model, rolul se numește tot „Relief 3D”, deci codul lor nu mai există.
 o('E17', AE, "    if (semnal?.aborted || (e instanceof Error && e.name === 'ModelAnulat')) throw new CalculAnulat();", "    if (false) throw new CalculAnulat();",
   'unit', 'anularea câmpului nu devine `CalculAnulat`')
@@ -55,3 +55,4 @@ SETURI = {
     'unit': ['test/unit/model3d.campuri.test.ts', 'test/unit/model3d.program.test.ts'],
 }
 E2E = ['--project=edge', '--trace', 'off', 'test/e2e/model3d.spec.ts', '-g', 'se taie']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E14.

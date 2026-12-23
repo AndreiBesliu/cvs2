@@ -49,9 +49,9 @@ o('F13', J, "expiraLa: Timestamp.fromMillis(acum.getTime() + ZILE_PASTRARE_VENIT
   "expiraLa: Timestamp.fromMillis(acum.getTime() + 90 * ZI_MS),", 'e', 'sumele șterse după 90 de zile, nu după doi ani')
 o('F14', J, "      const a = abonamentDinDocument(x);", "      const a = abonamentDinDocument({ ...(x as object), stare: 'active' });", 'e',
   'starea abonamentului ignorată (toate active)')
-o('F15', 'firestore.rules', "      allow read: if are('venituri.citeste');", "      allow read: if are('utilizare.citeste') || are('venituri.citeste');", 'r',
+o('F15', 'firestore.rules', "    match /venituriZi/{zi} {\n      allow read: if are('venituri.citeste');", "    match /venituriZi/{zi} {\n      allow read: if are('utilizare.citeste') || are('venituri.citeste');", 'r',
   'veniturile citite cu permisiunea utilizării')
-o('F16', 'firestore.rules', "      allow read: if are('venituri.citeste');", "      allow read: if are('venituri.citeste');\n      allow write: if are('venituri.citeste');", 'r',
+o('F16', 'firestore.rules', "    match /venituriZi/{zi} {\n      allow read: if are('venituri.citeste');", "    match /venituriZi/{zi} {\n      allow read: if are('venituri.citeste');\n      allow write: if are('venituri.citeste');", 'r',
   'veniturile scrise din client')
 o('F17', 'shared/joburi.ts', "  { nume: 'agregaVenituri', programare: '45 2 * * *',", "  { nume: 'agregaVenituri', programare: '45 3 * * *',", 'u',
   'jobul mutat la 03:45, peste backup')
@@ -61,3 +61,4 @@ SETURI = {
     'e': ['functions/test/venituri.emulator.test.ts'],
     'r': ['functions/test/reguli.emulator.test.ts'],
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): F15, F16.

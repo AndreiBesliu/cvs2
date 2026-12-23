@@ -26,8 +26,8 @@ o('K02', F, "export const areRaza = (fel: FelFreza): boolean => fel === 'toroida
   "export const areRaza = (fel: FelFreza): boolean => fel === 'toroidala';", 'model', 'conica fără raza vârfului')
 o('K03', F, " || (!p.diametru && !(f.raza < f.diametru / 2))) p.raza = 'margini';", ") p.raza = 'margini';", 'model',
   'o rază de Ø / 2 (sau mai mare) trece')
-o('K04', F, "    case 'bila': return R;", "    case 'bila': return R / 2;", 'model', 'capătul bilei, jumătate')
-o('K05', F, '      return f.raza * (1 - Math.sin(a)) + (R - f.raza * Math.cos(a)) / Math.tan(a);', '      return (R - f.raza * Math.cos(a)) / Math.tan(a);',
+o('K04', 'src/model/profilFreza.ts', "    case 'bila': return R;", "    case 'bila': return R / 2;", 'model', 'capătul bilei, jumătate')
+o('K05', 'src/model/profilFreza.ts', '      return f.raza * (1 - Math.sin(a)) + (R - f.raza * Math.cos(a)) / Math.tan(a);', '      return (R - f.raza * Math.cos(a)) / Math.tan(a);',
   'model', 'capătul conicei fără arcul vârfului')
 o('K06', F, '    ...(areRaza(f.fel) ? { raza: f.raza } : {}),', '    raza: f.raza,', 'model', 'raza rămâne pe o bilă')
 o('K07', F, "  if (!areCam(f.fel)) throw new Error(`felul ${f.fel} n-are încă CAM: nu se copiază în proiect`);\n", '', 'model',
@@ -65,3 +65,4 @@ SETURI = {
     'fisier': ['test/unit/frezeFisier.test.ts'],
 }
 E2E = ['test/e2e/freze.spec.ts', 'test/e2e/frezeTaiere.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): K04, K05.

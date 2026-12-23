@@ -123,18 +123,18 @@ o('E02', VAL, 'incrustatie: _inc, incrustatieDreapta: _incDreapta, ...rest', 'in
   'cheia rândului (`incrustatieDreapta`) scrisă în document')
 o('E03', VAL, '...(strategie ? { strategie } : {}), ...(incrustatie ? { incrustatie } : {}),', '...(strategie ? { strategie } : {}),', 'e2e',
   'Exportă scoate incrustația dreaptă din proiect')
-o('E04', CON, "            incrustatieDreapta: o.incrustatie?.fel === 'drept' ? {", "            incrustatieDreapta: o.incrustatie?.fel === 'nimic' ? {", 'e2e',
+o('E04', CON, "          incrustatieDreapta: o.incrustatie?.fel === 'drept' ? {", "          incrustatieDreapta: o.incrustatie?.fel === 'nimic' ? {", 'e2e',
   'rândul ferestrei nu primește incrustația dreaptă din document')
 o('E05', DLG, "      incrustatieDreapta: inchise && o.valori.tip === 'buzunar' && dr != null,", '      incrustatieDreapta: false,', 'e2e',
   'rândul nu-și pornește rolul din document')
-o('E06', DLG, "                          : v === 'incrustatie-drept' ? { ...fara, tip: 'buzunar', incrustatieDreapta: true }",
-  "                          : v === 'incrustatie-drept' ? { ...fara, tip: 'buzunar' }", 'e2e', 'rolul ales în fereastră rămâne un buzunar obișnuit')
+o('E06', 'src/ui/FisaOperatie.tsx', "              : v === 'incrustatie-drept' ? { ...fara, tip: 'buzunar', incrustatieDreapta: true }",
+  "              : v === 'incrustatie-drept' ? { ...fara, tip: 'buzunar' }", 'e2e', 'rolul ales în fereastră rămâne un buzunar obișnuit')
 o('E07', DLG, "...(coborare ? { coborare } : {}), rest, ...strategie, incrustatieDreapta,", '...(coborare ? { coborare } : {}), rest, ...strategie,', 'e2e',
   'fereastra nu scrie incrustația dreaptă')
 # E08 reorientată la 12.1↑f-2 (17.11): cu treaptă, sprijinul se arată și la dopul decupat; otrava îl arată și fără treaptă.
-o('E08', DLG, "                      {(p.dopInc === 'ridicat' || p.treaptaInc !== 'fara') && (",
-  "                      {(p.dopInc === 'ridicat' || p.dopInc === 'decupat' || p.treaptaInc !== 'fara') && (", 'e2e', 'sprijinul arătat și la dopul decupat')
-o('E09', DLG, "{t(p.dopInc === 'decupat' ? 'export.incrustatie-drept.peste' : 'export.incrustatie.fierastrau')}", "{t('export.incrustatie.fierastrau')}",
+o('E08', 'src/ui/FisaOperatie.tsx', "          {(p.dopInc === 'ridicat' || p.treaptaInc !== 'fara') && (",
+  "          {(p.dopInc === 'ridicat' || p.dopInc === 'decupat' || p.treaptaInc !== 'fara') && (", 'e2e', 'sprijinul arătat și la dopul decupat')
+o('E09', 'src/ui/FisaOperatie.tsx', "{t(p.dopInc === 'decupat' ? 'export.incrustatie-drept.peste' : 'export.incrustatie.fierastrau')}", "{t('export.incrustatie.fierastrau')}",
   'e2e', 'spațiul de deasupra al dopului decupat numit „pentru fierăstrău”')
 o('E10', DLG, '    if (nd !== null && dd !== null) adaugaFreza(nd, dd, null);', '', 'e2e', 'freza dopului în afara verificării T-urilor')
 o('E11', DLG, '          frezeDop = [{ numar, diametru, pasLateral: pasLateralDop }, ...restDop];', '', 'e2e', 'freza dopului bifată, dar nescrisă')
@@ -164,3 +164,4 @@ SETURI = {
     'dialog2': ['test/unit/incrustatieDreapta.scriere.test.ts', 'test/unit/actiuni.test.ts'],
 }
 E2E = ['test/e2e/incrustatieDreapta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E04, E06, E08, E09.

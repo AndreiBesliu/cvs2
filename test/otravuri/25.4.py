@@ -92,10 +92,10 @@ o('Z07', CT, '  const intreg = { latime: img.latime, inaltime: img.inaltime };',
 # ---- Ușa ----
 o('A01', CA, '    intreg: { latimePx: r.intreg.latime, inaltimePx: r.intreg.inaltime }, zona: r.zona,', '    intreg: { latimePx: t.latime, inaltimePx: t.inaltime }, zona: r.zona,', 'usa',
   'raportul ferestrei ia zona drept imaginea întreagă')
-o('A02', CA, "        ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
-  "        ...(a.margine ? { margine: true } : {}),", 'e2e', 'lumina aleasă nu ajunge la worker')
-o('A03', CA, "        ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
-  "        ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}),", 'e2e', 'marginea aleasă nu ajunge la worker')
+o('A02', CA, "      ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
+  '      ...(a.margine ? { margine: true } : {}),', 'e2e', 'lumina aleasă nu ajunge la worker')
+o('A03', CA, "      ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
+  "      ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}),", 'e2e', 'marginea aleasă nu ajunge la worker')
 o('A04', CA, ', dpi: dpiImagine(f.octeti), ...(a.zona ? { zona: a.zona } : {}),', ', dpi: dpiImagine(f.octeti),', 'e2e', 'zona nu ajunge la worker')
 
 # ---- Fereastra (e2e) ----
@@ -103,7 +103,7 @@ o('F01', FE, '    g.translate(zx, zy);\n', '', 'e2e', 'vectorii zonei desenați 
 o('F02', FE, "        {!peCulori && (raport ? raport.sursa === 'lum' : alegeri.sursa === 'lum') && (", '        {!peCulori && (', 'e2e',
   'Lumina și pe transparență')
 o('F03', FE, '              onClick={() => { setModZona(!modZona); }}>', '              onClick={() => { setModZona(false); }}>', 'e2e', 'butonul Zona nu se apasă')
-o('F04', FE, '            if (modZona || e.shiftKey) {', '            if (modZona) {', 'e2e', 'Shift nu desenează zona')
+o('F04', FE, ' if (modZona || e.shiftKey) {', ' if (modZona) {', 'e2e', 'Shift nu desenează zona')
 o('F05', FE, '            if (z && z.w >= 4 && z.h >= 4) onSchimba({ zona: rotunjita(z) });', '            if (z) onSchimba({ zona: rotunjita(z) });', 'e2e',
   'un clic face o zonă goală')
 o('F06', FE, '              onClick={() => { setZonaCiorna(null); onSchimba({ zona: null }); }}>', '              onClick={() => { setZonaCiorna(null); }}>', 'e2e',
@@ -126,3 +126,4 @@ SETURI = {
     'usa': ['test/unit/import.imagine.test.ts'],
 }
 E2E = ['test/e2e/trasare-scanari.spec.ts', 'test/e2e/trasare.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A02, A03, F04.

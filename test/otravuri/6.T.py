@@ -59,13 +59,13 @@ o('G11', GR, ': { ...r, matrice: compune(matriceInstanta(instanta), r.matrice) }
   'grupare', 'locul instanței compus în ordinea greșită')
 
 # ---- Jurnalul ----
-o('J01', JU, "  if (cuLocuri > 0 && c.tip === 'degrupeaza') {", "  if (cuLocuri < 0 && c.tip === 'degrupeaza') {", 'grupare',
+o('J01', 'src/model/jurnalDegrupare.ts', "  if (cuLocuri > 0 && c.tip === 'degrupeaza') {", "  if (cuLocuri < 0 && c.tip === 'degrupeaza') {", 'grupare',
   'degruparea cu locuri pune părțile una după alta (anularea pierde ordinea)')
-o('J02', JU, '    for (const [k, x] of locInstante) if (foaie.instante[k]?.id !== x.id)', '    for (const [k, x] of locInstante) if (false)', 'grupare',
+o('J02', 'src/model/jurnalDegrupare.ts', '    for (const [k, x] of locInstante) if (foaie.instante[k]?.id !== x.id)', '    for (const [k, x] of locInstante) if (false)', 'grupare',
   'regruparea nu mai cere partea la locul scris')
-o('J03', JU, '        if (locInstante.has(li)) throw', '        if (false) throw', 'grupare', 'un loc repetat trece')
-o('J04', JU, '  if (cuLocuri > 0 && cuLocuri < c.degrupate.length) throw', '  if (false) throw', 'grupare', 'locurile doar la unele instanțe trec')
-o('J05', JU, '!(Number.isInteger(k) && k >= 0 && k < n)', '!(Number.isInteger(k) && k >= 0 && k <= n)', 'grupare', 'un loc chiar după capătul listei trece')
+o('J03', 'src/model/jurnalDegrupare.ts', '        if (locInstante.has(li)) throw', '        if (false) throw', 'grupare', 'un loc repetat trece')
+o('J04', 'src/model/jurnalDegrupare.ts', '  if (cuLocuri > 0 && cuLocuri < c.degrupate.length) throw', '  if (false) throw', 'grupare', 'locurile doar la unele instanțe trec')
+o('J05', 'src/model/jurnalDegrupare.ts', '!(Number.isInteger(k) && k >= 0 && k < n)', '!(Number.isInteger(k) && k >= 0 && k <= n)', 'grupare', 'un loc chiar după capătul listei trece')
 
 # ---- Calculul acțiunii și registrul ----
 o('A01', CA, '  for (const [k, i] of foaie.instante.entries()) {\n    const x = alese.has(i.id) ? piese.get(i.piesa) : undefined;',
@@ -110,3 +110,4 @@ SETURI = {
     'grupare2': u('grupare', 'degrupare', 'actiuni.calcul', 'actiuni.calcul.paritate', 'text.piesa', 'manual', 'documente.aur'),
 }
 E2E = ['test/e2e/import.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): J01, J02, J03, J04, J05.

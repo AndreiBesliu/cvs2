@@ -30,7 +30,7 @@ o('L05', LIN, '  return { puncte: c, inchis: true };\n}', '  return { puncte: c,
 o('N01', FNT, 'font: { ...font, linie: cuOLinie(font) }', 'font: { ...font, linie: false }', 'linie', 'cititorul nu mai recunoaște fontul')
 
 # ---- Așezarea ----
-o('E01', ASE, 'const d = font.linie ? 0 : p.aldin ?? 0;', 'const d = p.aldin ?? 0;', 'linie', 'aldinul se aplică și trăsăturilor')
+o('E01', ASE, '  // Un font cu o singură linie n-are figură de îngroșat (ADR 0140): aldinul nu i se aplică.\n  const d = font.linie ? 0 : p.aldin ?? 0;', '  // Un font cu o singură linie n-are figură de îngroșat (ADR 0140): aldinul nu i se aplică.\n  const d = p.aldin ?? 0;', 'linie', 'aldinul se aplică și trăsăturilor')
 o('E02', ASE, 'const t = font.linie ? traseu(c) : { puncte: c, inchis: true };', 'const t = { puncte: c, inchis: true };', 'linie',
   'trăsăturile citite ca figuri închise')
 o('E03', ASE, 'const r = incheieSubcalea(v.varfuri, v.capat, v.start, false, false);', 'const r = incheieSubcalea(v.varfuri, v.capat, v.start, false, true);',
@@ -68,3 +68,4 @@ SETURI = {
                'test/unit/text.actiune.test.ts', 'test/unit/text.curba.test.ts', 'test/unit/text.font.test.ts'],
 }
 E2E = ['test/e2e/text.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E01.

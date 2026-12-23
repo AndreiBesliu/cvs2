@@ -23,7 +23,7 @@ PA = 'src/app/PanouImprimanta.tsx'
 o('F01', PR, 'h * (w - h * (1 - Math.PI / 4))', 'h * w', 'feliere', 'secțiunea liniei ca dreptunghi: prea mult filament')
 o('F02', PR, 'export const pas = (w: number, h: number): number => w - h * (1 - Math.PI / 4);',
   'export const pas = (w: number, h: number): number => w;', 'feliere', 'liniile alăturate la lățimea lor, nu la pas: goluri')
-o('F03', GC, 'Math.round((H - s.strat1) / s.strat + 1e-9) + 1', 'Math.round((H - s.strat1) / s.strat + 1e-9)', 'feliere',
+o('F03', 'src/cam/feliere/fel.ts', 'Math.round((H - s.strat1) / s.strat + 1e-9) + 1', 'Math.round((H - s.strat1) / s.strat + 1e-9)', 'feliere',
   'un strat lipsă: piesa iese mai joasă')
 o('F04', GC, 'const sus = Math.max(s.sus, Math.ceil(s.susMinim / s.strat - 1e-9));', 'const sus = s.sus;', 'feliere',
   'grosimea minimă de sus uitată (la straturi subțiri, fața de sus nu se închide)')
@@ -74,7 +74,7 @@ o('W02', DD, 'alesStrat === 0 ? Math.ceil(n / 2)', 'alesStrat === 0 ? 1', 'e2e',
 o('W03', DD, 'setS((x) => cuMaterial(x, id))', 'setS((x) => setariValide({ ...x, material: id }))', 'e2e',
   'schimbarea materialului nu-i aduce temperaturile (PETG la 220 °C)')
 o('W04', PA, '        {dinDesen !== null && (', '        {false && (', 'e2e', 'fără „Din desen…” când imprimanta nu e legată')
-o('W05', PA, 'trimite={sePoateTrimite ? (f) =>', 'trimite={false ? (f) =>', 'e2e', 'fișierul feliat nu se mai poate trimite')
+o('W05', PA, 'trimite={sePoateTrimite ? (f) => { setDinDesen(false); setDeTrimis((x) => ({ f, k: (x?.k ?? 0) + 1 })); } : null} />\n        </Suspense>', 'trimite={false ? (f) => { setDinDesen(false); setDeTrimis((x) => ({ f, k: (x?.k ?? 0) + 1 })); } : null} />\n        </Suspense>', 'e2e', 'fișierul feliat nu se mai poate trimite')
 
 CA = 'src/cam/feliere/campuri.ts'
 
@@ -106,9 +106,10 @@ o('R13', CA, '...preia(setariImplicite(id, s.calitate), DIN_MATERIAL), material:
 o('R14', PI, '`#${toateInst.indexOf(inst) + 1}`', '`#1`', 'feliere', 'numerotarea pieselor fără nume, alta decât în listă')
 o('R15', DD, 'setDesen(sursa());', '', 'e2e', 'desenul schimbat în Proiectare nu ajunge în fereastra deschisă')
 o('R16', DD, 'ref={cutie} tabIndex={-1}', 'ref={cutie}', 'e2e', 'Escape nu mai închide fereastra după un clic în ea')
-o('R17', PA, 'disabled={trimitere}', '', 'e2e', '„Din desen…” oprește o trimitere în curs')
+o('R17', PA, '        {/* Cât o trimitere e deschisă (sau în curs), „Din desen…” așteaptă: nu o oprește pe aceea. */}\n        {dinDesen !== null && <button type="button" data-imprimanta="din-desen" disabled={trimitere}', '        {/* Cât o trimitere e deschisă (sau în curs), „Din desen…” așteaptă: nu o oprește pe aceea. */}\n        {dinDesen !== null && <button type="button" data-imprimanta="din-desen" ', 'e2e', '„Din desen…” oprește o trimitere în curs')
 
 SETURI = {
     'feliere': ['test/unit/imprimanta.feliere.test.ts', 'test/unit/imprimanta.feliere.recenzie.test.ts'],
 }
 E2E = ['test/e2e/imprimanta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): F03, R17, W05.

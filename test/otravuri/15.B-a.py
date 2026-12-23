@@ -29,8 +29,8 @@ PC = 'src/app/PanouCont.tsx'
 ED = 'src/app/Editare.tsx'
 
 # ---- Callable-ul `tichete` ----
-o('S01', AC, '    if (!cont.exists && !staff.exists) throw', '    if (false) throw', 'server', 'raportează și cine n-are contul deschis')
-o('S02', AC, '    if (azi >= TICHETE_PE_ZI) throw', '    if (azi > TICHETE_PE_ZI) throw', 'server', 'o raportare peste plafonul zilnic')
+o('S01', AC, '  if (!cont.exists && !staff.exists) throw', '  if (false) throw', 'server', 'raportează și cine n-are contul deschis')
+o('S02', AC, '  if (azi >= TICHETE_PE_ZI) throw', '  if (azi > TICHETE_PE_ZI) throw', 'server', 'o raportare peste plafonul zilnic')
 o('S03', AC, "    const azi = l.get('zi') === zi ? numar(l.get('numar')) : 0;", "    const azi = numar(l.get('numar'));", 'server',
   'contorul nu se reia a doua zi')
 o('S04', AC, """    const drepturi = await drepturiIn(tx, db, uid);
@@ -131,3 +131,4 @@ SETURI = {
     'client2': u('raportare', 'meniuCont', 'manual', 'tichete', 'raportor', 'erori.contract'),
 }
 E2E = ['test/e2e-emulator/tichete.emulator.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S01, S02.

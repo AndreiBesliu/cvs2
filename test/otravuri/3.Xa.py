@@ -65,6 +65,7 @@ o('E03', APP, '    if (dialogDeschis.current || spatiuDeschis.current) return { 
 o('E04', APP, '    if (spatiuDeschis.current && !registruVedere.actiuni.has(id)) return;\n', '', 'e2e', 'exportul se deschide sub spațiu')
 o('E05', EXT, 'useEffect(() => { onModal(cerere !== null); }, [cerere, onModal]);', 'useEffect(() => { onModal(false); }, [cerere, onModal]);', 'e2e', 'aplicația nu e inertă sub fereastra instalării')
 o('E06', APP, '\n        data-extensie={spatiuExtensie ?? undefined}>', '>', 'e2e', 'pânza rămâne sub spațiu')
-o('E07', EXT, '      history.replaceState(history.state, \'\', `${location.pathname}${location.search}`);\n', '', 'e2e', 'ancora linkului rămâne în adresă')
+o('E07', EXT, "      }\n      history.replaceState(history.state, '', `${location.pathname}${location.search}`);\n", '      }\n', 'e2e', 'ancora linkului rămâne în adresă')
 o('E08', EXT, "    window.addEventListener('hashchange', dinAncora);\n", '', 'e2e', 'linkul lipit în fila deschisă e ignorat')
 o('E09', EXT, "attributeFilter: ['data-tema']", "attributeFilter: ['data-tema-alta']", 'e2e', 'tema nouă nu ajunge în cadru')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E07.

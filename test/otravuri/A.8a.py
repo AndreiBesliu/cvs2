@@ -30,7 +30,7 @@ o('U03', S, 'const RE_ID = /^[a-z][a-z0-9-]{0,39}(?:\\.[a-z0-9-]{1,40}){0,3}$/;'
   'un id cu majuscule (altceva decât un id din cod) trece')
 o('U04', S, 'const RE_REZULTAT = /^(?:ok|motiv\\.[a-z0-9-]{1,60}(?:\\.[a-z0-9-]{1,40}){0,2})$/;', 'const RE_REZULTAT = /^.{1,200}$/;', 'contract',
   'rezultatul unei acțiuni poate fi orice text')
-o('U05', S, 'return intreg(n, 1, REPETARI_MAX) ?', 'return intreg(n, 1, Number.MAX_SAFE_INTEGER) ?', 'contract', 'repetările n-au plafon')
+o('U05', S, "      if (n === undefined) return { fel: 'actiune', t, id: i, de, rez };\n      return intreg(n, 1, REPETARI_MAX) ?", "      if (n === undefined) return { fel: 'actiune', t, id: i, de, rez };\n      return intreg(n, 1, Number.MAX_SAFE_INTEGER) ?", 'contract', 'repetările n-au plafon')
 o('U06', S, "  if (!o || !intreg(o['t'], 0, acum)) return null;", "  if (!o || !intreg(o['t'], 0, SESIUNE_MAX_MS)) return null;", 'contract',
   'un eveniment de după trimiterea lotului (din viitor) trece')
 o('U07', S, 'evenimente.length > EVENIMENTE_PE_LOT) return null;', 'evenimente.length > 10 * EVENIMENTE_PE_LOT) return null;', 'contract',
@@ -133,3 +133,4 @@ SETURI = {
 E2E = ['test/e2e-emulator/utilizatori.emulator.spec.ts']
 SU1 = (E2E[0], 'setările utilizării')
 GREP = {k: SU1 for k in ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09']}
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): U05.

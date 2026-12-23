@@ -106,7 +106,7 @@ o('S03', BI, "{catalog.fel === 'ok' ? ` · ${randuri.length}` : ''}", "{` · ${r
   'cât vine catalogul, fila spune „Toate · 0”')
 o('S04', BI, "<p role=\"alert\">{catalog.fel === 'retea' ? t('extensii.biblioteca.fara-retea') : t('extensii.biblioteca.eroare')}</p>", "<p role=\"alert\">{t('extensii.biblioteca.fara-retea')}</p>", 'e2e',
   'un catalog stricat e spus ca lipsa internetului')
-o('S05', BI, 'data-extensii="biblioteca-reincearca" onClick={onReincearca}', 'data-extensii="biblioteca-reincearca" onClick={() => {}}', 'e2e',
+o('S05', BI, '          <p role="alert">{catalog.fel === \'retea\' ? t(\'extensii.biblioteca.fara-retea\') : t(\'extensii.biblioteca.eroare\')}</p>\n          <button type="button" data-extensii="biblioteca-reincearca" onClick={onReincearca}', '          <p role="alert">{catalog.fel === \'retea\' ? t(\'extensii.biblioteca.fara-retea\') : t(\'extensii.biblioteca.eroare\')}</p>\n          <button type="button" data-extensii="biblioteca-reincearca" onClick={() => {}}', 'e2e',
   '„Reîncearcă” nu mai cere catalogul')
 
 # Meniul
@@ -156,3 +156,4 @@ SETURI = {
     'manual': ['test/unit/manual.test.ts'],
 }
 E2E = ['test/e2e/biblioteca.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/extensii.tinte.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S05.

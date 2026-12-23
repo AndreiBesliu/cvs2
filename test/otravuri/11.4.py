@@ -59,7 +59,7 @@ o('P15', PL, '      if (!i.texte) continue;\n      const c = placutaCoapta(p, i,
 o('P16', PL, '    const c = placutaCoapta(p, i, nid);', '    const c = placutaCoapta(p, { ...i, texte: undefined }, nid);', 'placute',
   'plăcuța desprinsă își pierde literele (primește textul șablonului)')
 # Acțiunea textului, rolul, gruparea (unitare).
-o('C01', AC, "    if (p !== c.piesa) return { ok: false, motiv: 'motiv.placute' };\n", '', 'placute',
+o('C01', AC, "    if (!inst || !p) return { ok: false, motiv: 'motiv.nimic-ales' };\n    if (p !== c.piesa) return { ok: false, motiv: 'motiv.placute' };\n", "    if (!inst || !p) return { ok: false, motiv: 'motiv.nimic-ales' };\n", 'placute',
   'literele făcute pe o piesă schimbată între timp trec')
 o('C02', AC, "  return judecaTexte(brut) === null ? null : 'motiv.placute';", '  return null;', 'placute',
   'acțiunile nu mai cer judecata plăcuțelor (o schimbare care le strică literele trece)')
@@ -112,3 +112,4 @@ SETURI = {
                  'test/unit/transformare.test.ts', 'test/unit/text.actiune.test.ts', 'test/unit/grupare.test.ts', 'test/unit/degrupare.test.ts'],
 }
 E2E = ['test/e2e/placute.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): C01.

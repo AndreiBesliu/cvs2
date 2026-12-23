@@ -45,7 +45,7 @@ o('U08', MR, '%% capitol: atelier\n%% acopera: export.trimite\n', '%% capitol: a
 o('E01', AP, '              taierea={aranjament.taierea}\n', "              taierea=\"butoane\"\n", 'e2e', 'și Insulele primesc butoanele')
 o('E02', AP, '        if (trimiteLaMasina.current && r.sender) {\n          duInMasina();\n          return;\n        }\n', '', 'e2e',
   '„Trimite la mașină” se oprește în fereastra exportului')
-o('E03', AP, "      trimiteLaMasina.current = id === 'export.trimite';\n", '      trimiteLaMasina.current = true;\n', 'e2e',
+o('E03', AP, "    trimiteLaMasina.current = id === 'export.trimite';\n    ", '    trimiteLaMasina.current = true;\n', 'e2e',
   '„Exportă G-code” trimite și el, după o trimitere')
 o('E04', DE, '  const trimiteAcum = trimite && postAles?.sender !== false;\n', '  const trimiteAcum = trimite;\n', 'e2e',
   'butonul spune „Trimite la mașină” și pentru NcStudio')
@@ -72,3 +72,4 @@ SETURI = {
     'manual': ['test/unit/manual.test.ts'],
 }
 E2E = ['test/e2e/atelier.taiere.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E03.

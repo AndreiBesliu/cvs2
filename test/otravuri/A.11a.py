@@ -76,8 +76,8 @@ o('A02', AD, '  if (ms >= 60_000) return', '  if (ms >= 600_000) return', 'admin
 
 # Pagina Erori (pe emulatoare).
 o('E01', F, '      {a.pasi.length > 0 ? <PasiDinainte pasi={a.pasi} nume={nume} /> : null}', '', 'e2e', 'pașii nu se arată')
-o('E02', F, "(p.fel === 'actiune' || p.fel === 'unealta') && nume.has(p.id)", 'false', 'e2e', 'pașii arată id-urile, nu numele acțiunilor')
-o('E03', F, "p.rez !== undefined && p.rez !== 'ok'", 'p.rez !== undefined', 'e2e', '„ok” se scrie la fiecare acțiune reușită')
+o('E02', 'src/admin/pasi/Pasi.tsx', "(p.fel === 'actiune' || p.fel === 'unealta') && nume.has(p.id)", 'false', 'e2e', 'pașii arată id-urile, nu numele acțiunilor')
+o('E03', 'src/admin/pasi/Pasi.tsx', "p.rez !== undefined && p.rez !== 'ok'", 'p.rez !== undefined', 'e2e', '„ok” se scrie la fiecare acțiune reușită')
 o('E04', 'src/admin/PaginaAdmin.tsx', ' tinta={tintaErori} aducator={aducator} />', ' tinta={tintaErori} />', 'e2e',
   'fila Erori nu primește catalogul: niciun nume')
 
@@ -91,3 +91,4 @@ E2E = ['test/e2e-emulator/erori.emulator.spec.ts', 'test/e2e-emulator/raportor.e
 ERORI = (E2E[0], 'Erori: lista în stânga')
 RAPORT = (E2E[1], 'pașii dinaintea erorii')
 GREP = {'E01': ERORI, 'E02': ERORI, 'E03': ERORI, 'E04': ERORI, 'R06': RAPORT, 'R07': RAPORT}
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02, E03.

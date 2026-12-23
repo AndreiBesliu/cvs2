@@ -100,14 +100,14 @@ o('L03', ROL, "  const fundPlat = rol !== 'incrustatie' ? undefined : fundVechi 
   'rol', 'fundul plat de dinainte ignorat la rolul ales din nou')
 
 # ---- Fereastra exportului, panoul, arborele (e2e) ----
-o('E01', CON, "            incrustatie: o.incrustatie?.fel === 'v' ? {\n", "            incrustatie: null && o.incrustatie?.fel === 'v' ? {\n", 'e2e', 'rândul ferestrei nu primește incrustația din document')
+o('E01', CON, "          incrustatie: o.incrustatie?.fel === 'v' ? {\n            ", "          incrustatie: null && o.incrustatie?.fel === 'v' ? {\n", 'e2e', 'rândul ferestrei nu primește incrustația din document')
 o('E02', APP, '        for (const d of dopuri) descarca(d.octeti, d.nume);', '', 'e2e', 'fișierul dopului nedescărcat')
 o('E03', VAL, '      ...(incrustatie ? { incrustatie } : {}),', '', 'e2e', 'Exportă scoate incrustația din proiect')
 o('E04', VAL, "  const vechi: Record<string, unknown> = { ...(o?.fel === 'v' ? o : {}) };", '  const vechi: Record<string, unknown> = {};', 'dialog',
   'un câmp necunoscut al incrustației pierdut la Exportă')
-o('E05', DLG, '  const joc = citesteNumar(p.jocInc), fierastrau = p.acelasiSpatiu ? joc : citesteNumar(p.fierastrauInc),',
+o('E05', 'src/ui/exportRand.ts', '  const joc = citesteNumar(p.jocInc), fierastrau = p.acelasiSpatiu ? joc : citesteNumar(p.fierastrauInc),',
   '  const joc = citesteNumar(p.jocInc), fierastrau = citesteNumar(p.fierastrauInc),', 'e2e', '„Același spațiu” bifat nu scrie jocul ca fierăstrău (după unire, în `incrustatieVRand`)')
-o('E06', DLG, "v === 'incrustatie' ? { ...fara, tip: 'vcarve', incrustatie: true, fundPlat: true }", "v === 'incrustatie' ? { ...fara, tip: 'vcarve', incrustatie: true }",
+o('E06', 'src/ui/FisaOperatie.tsx', "v === 'incrustatie' ? { ...fara, tip: 'vcarve', incrustatie: true, fundPlat: true }", "v === 'incrustatie' ? { ...fara, tip: 'vcarve', incrustatie: true }",
   'e2e', 'incrustația aleasă în fereastră fără fundul plat')
 o('E07', PAN, '(o.incrustatie ? { ...o, incrustatie: { ...o.incrustatie, ...v } } : o)', '(o)', 'e2e', 'panoul nu scrie jocurile')
 o('E08', ARB, "              {o.tip === 'vcarve' && o.incrustatie?.fel === 'v'\n                && t(o.incrustatie.jurDop === 'banda' ? 'arbore.vcarve.incrustatie-banda' : 'arbore.vcarve.incrustatie', { joc: n(o.incrustatie.joc) })}", '', 'e2e',
@@ -125,3 +125,4 @@ SETURI = {
     'dialog2': ['test/unit/actiuni.test.ts', 'test/unit/incrustatie.potrivire.test.ts'],
 }
 E2E = ['test/e2e/incrustatie.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E01, E05, E06.

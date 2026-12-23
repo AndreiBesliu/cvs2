@@ -37,7 +37,7 @@ o('C08', PC, "    if (!idRed.has(r.id) && r.stripeCod !== null && r.activa) pasi
 o('C09', PC, "catalog: { versiune: (vechi?.versiune ?? 0) + 1, niveluri, reduceri }", "catalog: { versiune: (vechi?.versiune ?? 0), niveluri, reduceri }",
   'u', 'versiunea nu crește')
 o('C10', PC, "    if (vechi.activa !== cerut.activa) pasi.push(", "    if (false) pasi.push(", 'u', 'o reducere oprită rămâne activă în Stripe')
-o('C11', AC, "    if (!eu.permisiuni.has('abonamente.administreaza')) throw", "    if (false) throw", 'e',
+o('C11', AC, "    if (!eu.permisiuni.has('abonamente.administreaza')) throw new HttpsError('permission-denied', 'rolul tău nu administrează abonamentele');\n    const k = await tx.get(refCatalog(db));", "    if (false) throw new HttpsError('permission-denied', 'rolul tău nu administrează abonamentele');\n    const k = await tx.get(refCatalog(db));", 'e',
   'oricine din personal (sau orice cont) scrie catalogul')
 o('C12', AC, "  if (vazuta !== versiune) throw new HttpsError('aborted', 'catalogul s-a schimbat de când l-ai deschis; reîncarcă-l');\n",
   '', 'e', 'versiunea văzută nejudecată (o scriere peste alta)')
@@ -58,3 +58,4 @@ SETURI = {
     'u': ['test/unit/abonamente.catalog.test.ts'],
     'e': ['functions/test/abonamente.emulator.test.ts'],
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): C11.

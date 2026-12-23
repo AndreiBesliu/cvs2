@@ -30,7 +30,7 @@ o('A06', D, '    const r = { x: (w.x - w.y) / Math.SQRT2, y: (w.x + w.y) / Math.
 o('A07', D, "    capete = [fa, fb].map((f): CapatDesen => ({ fel: 'punct', centru: f, raza: s.capat / 4 }));",
   "    capete = [fa, fb].map((f): CapatDesen => ({ fel: 'punct', centru: f, raza: s.capat / 2 }));", 'desen', 'punctul de două ori mai mare')
 o('A08', D, "    const plina = s.capete === 'plina';", '    const plina = true;', 'desen', 'săgeata deschisă iese plină')
-o('A09', D, '  if (s.extensii) {', '  if (true) {', 'desen', 'extensiile ascunse se desenează')
+o('A09', D, '  if (s.extensii) {\n    for (const p of [a, b]) {', '  if (true) {\n    for (const p of [a, b]) {', 'desen', 'extensiile ascunse se desenează')
 o('A10', D, '    const jum = latimeText(text, h) / 2 + gol;', '    const jum = latimeText(text, h) / 2;', 'desen', 'linia întreruptă fără gol')
 o('A11', D, '    pText = plus(m, sus, -h / 2);', '    pText = plus(m, sus, gol);', 'desen', 'cifra „în linie” stă deasupra')
 o('A12', D, '    const nn = n.y > 1e-12 || (Math.abs(n.y) <= 1e-12 && n.x < 0) ? n : { x: -n.x, y: -n.y };', '    const nn = n;', 'desen',
@@ -77,3 +77,4 @@ SETURI = {
     'setari': ['test/unit/cote.setari.test.ts'],
 }
 E2E = ['test/e2e/setari.spec.ts', 'test/e2e/cote.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A09.

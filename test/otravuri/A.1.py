@@ -68,7 +68,7 @@ o('U24', 'src/admin/diagnoza/verificari.ts', '  if (f !== undefined) {', '  if (
 # Pagina pe emulatoare (`azi.emulator.spec.ts`).
 o('E01', PA, "?? { fila: 'azi', document: null, ancora: null });", "?? { fila: 'erori', document: null, ancora: null });", 'e2e',
   'pagina se deschide pe Erori, nu pe Azi')
-o('E02', PA, '{n ? <span className="admin-numar" data-numar="">{n}</span> : null}', '{null}', 'e2e', 'bara fără numere')
+o('E02', PA, '                      <span className="admin-bara-nume">{t(`admin.fila.${f}`)}</span>\n                      {n ? <span className="admin-numar" data-numar="">{n}</span> : null}', '                      <span className="admin-bara-nume">{t(`admin.fila.${f}`)}</span>\n                      {null}', 'e2e', 'bara fără numere')
 o('E03', PA, 'const punct = punctDiagnoza(sumar?.diagnoza ?? null);', 'const punct = punctDiagnoza(null);', 'e2e', 'fără punctul Diagnozei')
 o('E04', SU, "parti.has('erori') ? numara(", "true ? numara(", 'e2e', 'rezumatul citește erorile și pentru un rol fără ele')
 o('E05', SU, "where('stare', '==', 'nou')", "where('stare', '==', 'rezolvat')", 'e2e', 'tichetele „noi” numără altă stare')
@@ -102,3 +102,4 @@ GREP = {
     'E01': T1, 'E02': T1, 'E03': T1, 'E04': T2, 'E05': T1, 'E06': T3, 'E07': T1, 'E08': T2, 'E09': T4, 'E10': T4, 'E11': T4,
     'E12': T5, 'E13': T1, 'E14': T1, 'E15': T1, 'E16': T1,
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02.

@@ -15,7 +15,7 @@ PP = 'src/app/PanouriTaiere.tsx'
 SETURI = {}
 E2E = ['test/e2e/taiere.spec.ts', 'test/e2e/surori.spec.ts']
 
-o('O01', ED, "                      textActiune.current = text;\n", "", 'e2e', 'reușita tăierii arată doar numele acțiunii')
+o('O01', ED, '                    onLinie={setLinieTaiere} onTaie={(r, text) => {\n                      textActiune.current = text;\n', '                    onLinie={setLinieTaiere} onTaie={(r, text) => {\n', 'e2e', 'reușita tăierii arată doar numele acțiunii')
 o('O02', PT, "    const refuz = (text: string): void => { setStare(null); spuneRefuz(text); };",
   "    const refuz = (text: string): void => { setStare(null); void text; };", 'e2e', 'refuzul tăierii tace')
 o('O03', PT, "onTaie={onTaie} spuneRefuz={spuneRefuz}\n", "onTaie={(r) => onTaie(r, '')} spuneRefuz={spuneRefuz}\n",
@@ -23,3 +23,4 @@ o('O03', PT, "onTaie={onTaie} spuneRefuz={spuneRefuz}\n", "onTaie={(r) => onTaie
 o('O04', PP, "    const refuz = (text: string): void => { setStare(null); spuneRefuz(text); };",
   "    const refuz = (text: string): void => { setStare(null); void text; };", 'e2e', 'refuzul tăierii în panouri tace')
 o('O05', PT, "    setStare({ fel: 'calcul' });\n    const refuz", "    const refuz", 'e2e', 'panoul nu mai arată că lucrează')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): O01.

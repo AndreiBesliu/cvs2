@@ -71,8 +71,8 @@ o('N05', NUC, 'else sv = perp2 > 0 ? (-m * Math.sqrt(perp2)) / Math.sqrt(k2 - m2
 o('N06', NUC, 'let sv = mBila * srho;', 'let sv = 0;', 'sim', 'bila pe rampă: punctul de minim luat în dreptul proiecției')
 o('N07', NUC, '  const Re = raza(T, top - zlo) * (1 + 1e-12) + 1e-9, Re2 = Re * Re;', '  const Re = raza(T, top - zlo) * 0.9, Re2 = Re * Re;', 'sim',
   'raza efectivă a liniei prea mică (căutarea taie marginea șanțului)')
-o('N09', NUC, 'const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) : -1;',
-  'const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) + 3 * cell : -1;', 'sim', 'elicea sare și celulele de pe peretele interior al inelului')
+o('N09', NUC, '    // Inelul, nu tot discul: pe un cerc mare, interiorul (ρ < r − R) nu e atins (recenzia 19.10: 80 ms → câțiva ms la r = 500).\n    const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) : -1;',
+  '    // Inelul, nu tot discul: pe un cerc mare, interiorul (ρ < r − R) nu e atins (recenzia 19.10: 80 ms → câțiva ms la r = 500).\n    const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) + 3 * cell : -1;', 'sim', 'elicea sare și celulele de pe peretele interior al inelului')
 o('N08', NUC, '    if (bn > 1 && (j >> SH) % bn !== bw) continue;\n    const py = F.y0 + (j + 0.5) * cell, ey = py - cy;',
   '    const py = F.y0 + (j + 0.5) * cell, ey = py - cy;', 'sim', 'arcul scrie și în rândurile altor benzi')
 
@@ -166,3 +166,4 @@ o('D05', APP, '          onInchide={() => { cerereExport.current++; exportInCurs
   '          onInchide={() => { exportInCurs.current = false; setDialogExport(false); }}', 'e2e',
   'dialogul închis nu oprește simularea (workerele ei lucrează degeaba)')
 o('D03', PRE, '  if (-z >= grosime) return 0;', '  if (-z > grosime * 2) return 0;', 'e2e', 'tăietura prin foaie nu mai e neagră pe hartă')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): N09.

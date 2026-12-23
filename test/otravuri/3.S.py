@@ -53,8 +53,9 @@ o('P20', PRI, 'refuzate.push({ nume: f.nume, cod: rez.cod, linie: rez.linie })',
 o('E01', APP, "if (oprire || location.hash !== '#primeste-lucrare' || !window.opener) return;", "if (oprire || location.hash !== '#primeste-lucrare') return;", 'e2e', 'ancora fără fereastra care a deschis fila încarcă primirea')
 o('E02', APP, "const primireActiva = config.ok && config.config.instanta !== 'live';", 'const primireActiva = config.ok;', 'e2e', 'primirea pornită și pe live')
 o('E03', APP, ' || cerereLucrare !== null;', ';', 'e2e', 'aplicația nu e inertă sub dialogul primirii')
-o('E04', DIA, '    if (curenta) curenta.raspunde(primit(curenta.lucrare.id, null));\n', '', 'e2e', 'lucrarea înlocuită rămâne fără răspuns')
+o('E04', DIA, '  if (curenta) curenta.raspunde(primit(curenta.lucrare.id, null));\n  ', '', 'e2e', 'lucrarea înlocuită rămâne fără răspuns')
 o('E05', APP, ' setPanouri((s) => ({ ...s, masina: true }));', '', 'e2e', 'panoul mașinii nu se deschide după „Primește”')
 o('E06', PAN, "x.cod === 'hash' ? t('masina.refuz.hash-primit') : textRefuz(x)", 'textRefuz(x)', 'e2e', 'amprenta greșită spune „exportă din nou”')
 o('E07', PAN, 'const x = lucrarePrimita.acceptate[primitAles];', 'const x = lucrarePrimita.acceptate[0];', 'e2e', 'alegerea fișierului ignorată')
 o('E08', DIA, "if (e.key !== 'Escape' || verific) return;", "if (e.key !== 'Esc' || verific) return;", 'e2e', 'Escape nu mai renunță')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E04.
