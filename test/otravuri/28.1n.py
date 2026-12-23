@@ -17,5 +17,5 @@ o('T01', ED, "setDocPreviz : null} spuneRefuz={spuneRefuz} />", "setDocPreviz : 
   'e2e', 'refuzurile Transformării tac')
 o('T02', ED, "        setMotiv(t(`editare.transformare.${r.motiv}`));\n        return;\n      }\n      // Și refuzul ușii",
   "        return;\n      }\n      // Și refuzul ușii", 'e2e', 'scalarea refuzată tace')
-o('T03', ED, "      if (!rez.ok) setMotiv(t(rez.motiv));", "      if (!rez.ok) { void rez.motiv; }",
+o('T03', ED, "      const rez = ap(tr);\n      if (!rez.ok) setMotiv(t(rez.motiv));", "      const rez = ap(tr);\n      if (!rez.ok) { void rez.motiv; }",
   'e2e', 'refuzul ușii documentului tace')
