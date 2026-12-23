@@ -72,7 +72,7 @@ acolo, pe aserțiunea care a căzut.
   otravă o mută pe codul ei. Cât unealta aplică o otravă, le spune testelor care (`OTRAVURI_APLICATA`), iar proba pe repo se
   sare: altfel ancora lipsă a otrăvii ar face-o să cadă și orice otravă ar ieși „prinsă”, și la `plin`. Lista are exact
   `PLAFON` rânduri: o reparație îl coboară în aceeași felie. Rapidul nu pornește pe commit-urile doar cu `.md`: o listă care
-  otrăvește manualul (`3.Xi-1`, `3.Xi-2`) cade abia la completul de noapte, deci cine schimbă manualul rulează poarta local
+  otrăvește manualul (`3.Xi-1`, `3.Xi-2`, `16.A-a`, `28.1b`, `28.1d`, `28.1e`, prin variabilele `MR` / `ME`) cade abia la completul de noapte, deci cine schimbă manualul rulează poarta local
   (`python3 -B -X utf8 scripts/otravuri-poarta.py`).
 
 ## Listele
