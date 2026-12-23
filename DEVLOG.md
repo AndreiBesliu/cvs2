@@ -24152,3 +24152,12 @@ mânerului tras refuzat; ADR 0254 spune că pe Edge din Windows rezerva rămâne
 
 **Completed:** 23.12. Proba reîncercării cere 2 cereri în afară de Windows și, după reîncercare, locul dat de regulă (bara
 deasupra formei); R01, prinsă.
+
+## 2026-12-23 — Felia 28.2↑-48: ancora T03 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51236151734, „Mărunțișul, pentru 28.2↑-48 (doar otrăvuri)”.
+
+**Started:** 23.12, 03:25.
+
+**Completed:** 23.12. Ancora T03 din `28.1n.py` ține și rândul `const rez = ap(tr);`; T03 rulată din nou, prinsă;
+`otravuri-void-noi.py`: 0 VOID noi.
