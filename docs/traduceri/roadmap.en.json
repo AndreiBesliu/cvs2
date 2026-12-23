@@ -5605,6 +5605,10 @@
       "ro": "Clasicul: textul în grilă, pe grupuri",
       "en": "Classic: the text in the grid, in groups"
     },
+    "93597973004e267c": {
+      "ro": "Otrăvurile grosimii pe rând și ale gaurii, pe codul de azi",
+      "en": "The thickness-per-row and hole poisons, on today's code"
+    },
     "93603f6f0016b46b": {
       "ro": "cupola, rotunjitul, planul înclinat, greutatea",
       "en": "the dome, the rounding, the inclined plane, the weight"
@@ -8836,6 +8840,10 @@
     "ec0eceba1baef4df": {
       "ro": "Curățenia vizuală a ferestrei exportului",
       "en": "Visual clean-up of the export window"
+    },
+    "ec52fec4a9810694": {
+      "ro": "**Otrăvurile grosimii pe rând și ale gaurii, pe codul de azi** (a doua recenzie a lui 28.9↑f-10, 51225915001; după unirea 347). Doar probe și documente: otrava care pune grosimea foii active pe rândul altei foi verifică acum chiar greșeala aceea, iar cinci otrăvuri ale gaurii incrustației, rămase fără țintă după mutarea fișei operației, sunt mutate pe codul de azi. Toate prinse. Completed",
+      "en": "**The thickness-per-row and hole poisons, on today's code** (second review of 28.9↑f-10, 51225915001; after merge 347). Probes and documents only: the poison that puts the active sheet's thickness on another sheet's row now checks exactly that mistake, and five poisons of the inlay hole, left without a target after the operation sheet moved, are moved onto today's code. All caught. Completed"
     },
     "ec543304db307e9c": {
       "ro": "**„Fă relief din model”, exact, cu câmpul `conservativ`** (fără mașină pe programele de azi; documentul v47; ADR 0350, „Implementarea (20.1↑k-2)”; la „Exact, cu câmp nou (v47)” al owner-ului, prima felie a liniei 3D, lucrată de sesiunea principală): stratul făcut din model ține `conservativ: true`, dalele lui se rotunjesc în sus, iar CAM-ul îl citește pe celulă, ca modelul (`citireRelief`, o singură decizie, în lucrare și în panou); cu straturi fără câmp, cu alt mod decât „Adună” sau cu două straturi conservative, finisarea, degroșarea și feliile laserului se refuză, cu motivul în panou. Migrarea v46 → v47, oracolul documentului, corpusul de aur. Un relief fără câmp, octet cu octet ca azi. Probele întâi; otrăvurile 15 / 15, apoi M07, prinsă după proba amestecului cu două straturi conservative.",
