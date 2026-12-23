@@ -31,8 +31,8 @@ o('K04', CSS, '.dialog .campuri-fund > .freza-biblioteca {\n  flex-basis: 100%;'
 o('K05', DE, '          {cuSupracursa && (\n          <label className="alegere bifa-supracursa"',
   '          {supracursaBuna && (\n          <label className="alegere bifa-supracursa"', 'e2e', 'bifa arătată și la supracursa 0')
 o('K06', DS, '      {gaura && <>\n', '      {true && <>\n', 'e2e', 'golul incrustației desenat și fără incrustație')
-o('K07', DE, "p.incrustatieDreapta && p.locasInc === 'gaura');", 'p.incrustatieDreapta);', 'e2e',
-  'golul incrustației desenat și la un locaș-buzunar')
+# K07 reorientată la 28.9↑f-8 (22.12): golul se socotește o dată pe fereastră (`gauraIncrustatie`)
+o('K07', DE, "p.incrustatieDreapta && p.locasInc === 'gaura')(param[o.cheie]));", 'p.incrustatieDreapta)(param[o.cheie]));', 'e2e', 'golul incrustației desenat și la un locaș-buzunar')
 o('K08', DS, '      {prinFoaie && sp > 0 && <>\n', '      {sp > 0 && <>\n', 'e2e', 'tăietura cât foaia desenată și fără bifă')
 o('K09', DS, '  const xc = !gaura && prinFoaie && sp > 0 ? 186 : 140;', '  const xc = 140;', 'e2e',
   'cota supracursei rămâne lângă golul incrustației, chiar când acela nu se desenează')

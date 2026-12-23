@@ -27,12 +27,12 @@ o('V03', AE, "    id: 'export.program',\n    eticheta: 'actiune.exporta-gcode',\
   "    id: 'export.program',\n    eticheta: 'actiune.exporta-gcode',\n    capabilitate: 'export-vectori',", 'act',
   'programul G-code scris pe un plan fără G-code')
 # Aplicația, fereastra, bara.
-o('E01', AP, "      setFormatExport(id === 'export.gcode' ? formatTinut.current : 'gcode');", "      setFormatExport(formatTinut.current);", 'e2e',
-  'paleta „Exportă G-code” deschide pe vectori')
+# E01 reorientată la 28.9↑f-8 (22.12): paleta are și „Exportă vectori” (pe DXF)
+o('E01', AP, "    setFormatExport(id === 'export.gcode' ? formatTinut.current : id === 'export.vectori' ? 'dxf' : 'gcode');", '    setFormatExport(formatTinut.current);', 'e2e', 'paleta „Exportă G-code” deschide pe vectori')
 o('E02', AP, "onFormat={(f: FormatExport) => { formatTinut.current = f; setFormatExport(f); }}", "onFormat={(f: FormatExport) => { setFormatExport(f); }}", 'e2e',
   'formatul ales nu rămâne la redeschidere')
-o('E03', AP, "    const r = ruleaza(registruExport, 'export.program', contextExport({", "    const r = ruleaza(registruExport, 'export.gcode', contextExport({", 'e2e',
-  'Exportă-ul ferestrei nu mai scrie programul')
+# E03 reorientată la 28.9↑f-8 (22.12): parametrii exportului sunt într-o variabilă (`parametri`)
+o('E03', AP, "ruleaza(registruExport, 'export.program', contextExport(parametri,", "ruleaza(registruExport, 'export.gcode', contextExport(parametri,", 'e2e', 'Exportă-ul ferestrei nu mai scrie programul')
 o('E04', AP, "t(id === 'import.svg' ? 'actiune.importa.scurt' : 'actiune.exporta.scurt')", "t(eticheta(id))", 'e2e',
   'pe butoane, numele întregi în locul cuvintelor')
 o('E05', AP, "setDialogExport(false); contextVedere.setari(); }}", "contextVedere.setari(); }}", 'e2e',
@@ -41,8 +41,8 @@ o('E06', DE, ") : gcodeOprit !== undefined ? (", ") : false ? (", 'e2e', 'G-code
 o('E07', DE, "{formatVectori !== null && vectori ? vectori(formatVectori)", "{false && vectori ? vectori(formatVectori)", 'e2e',
   'un format de vectori arată tot G-code-ul')
 o('E08', FV, "  useEffect(() => { setStare(null); }, [format]);\n", '', 'e2e', 'starea formatului de dinainte rămâne')
-o('E09', FV, "m.exportaVectori(doc, indexFoaie, format, cuFoaia, c)", "m.exportaVectori(doc, indexFoaie, 'dxf', cuFoaia, c)", 'e2e',
-  'orice format scrie DXF')
+# E09 reorientată la 28.9↑f-8 (22.12): exportul primește și setările cotelor (`nc`)
+o('E09', FV, 'm.exportaVectori(doc, indexFoaie, format, cuFoaia, c, nc)', "m.exportaVectori(doc, indexFoaie, 'dxf', cuFoaia, c, nc)", 'e2e', 'orice format scrie DXF')
 o('E10', EC, "<FisaVectori doc={toate} indexFoaie={indexFoaie}", "<FisaVectori doc={toate} indexFoaie={0}", 'e2e',
   'vectorii foii 1, oricare ar fi foaia activă')
 o('E11', AR, "{ id: 'fisier', intrari: [{ actiune: 'import.svg', aspect: 'eticheta' },", "{ id: 'fisier', intrari: [{ actiune: 'import.svg' },", 'e2e',

@@ -17,6 +17,7 @@ TRE = 'src/cam/treceri.ts'
 DES = 'src/ui/exportDesene.tsx'
 DLG = 'src/ui/DialogExport.tsx'
 CSS = 'src/app/stil.css'
+FO = 'src/ui/FisaOperatie.tsx'
 
 # ---- Pe hârtie, față de lucrare ----
 o('D01', TRE, '  const n = Math.max(1, Math.ceil(adancime / pas - 1e-9));', '  const n = Math.max(1, Math.ceil(adancime / pas));', 'desene',
@@ -47,8 +48,8 @@ o('E06', DES, '      : centreUrechiDesen(mod as LocuriUrechiDesen, N, [w, h, w, 
 o('E07', DES, '    <Desen eticheta={t(\'export.desen.z0\')} data-z0={z0}>', '    <Desen eticheta={t(\'export.desen.z0\')} data-z0="sus">', 'e2e',
   'Z0 pe masă desenat tot pe fața de sus')
 o('E08', DLG, 'supracursa={supracursaBuna ? supracursaCitita : null}', 'supracursa={null}', 'e2e', 'supracursa lipsă din desen')
-o('E09', DLG, 'adancime={adancimeRand} pas={citesteNumar(p.pas)} grosime={grosimeFoaie}', 'adancime={adancimeRand} pas={adancimeRand} grosime={grosimeFoaie}', 'e2e',
-  'desenul adâncimii cu pasul greșit (o singură trecere)')
+# E09 reorientată la 28.9↑f-8 (22.12): desenul adâncimii primește trecerile lucrării (28.8↑h), în `FisaOperatie.tsx`
+o('E09', FO, 'adancime={h.adancime} treceri={h.treceri} grosime={grosimeFoaie}', 'adancime={h.adancime} treceri={h.treceri?.slice(-1) ?? null} grosime={grosimeFoaie}', 'e2e', 'desenul adâncimii cu pasul greșit (o singură trecere)')
 o('E10', DES, '  const locuri = !urechi ? [] :', '  const locuri = false ? [] :', 'e2e', 'urechile desenate și fără bifă')
 o('E11', CSS, '.dx-ilu .l { fill: var(--lemn);', '.dx-ilu .l { fill: var(--s-panou);', 'e2e', 'lemnul de culoarea panoului (nu se vede)')
 

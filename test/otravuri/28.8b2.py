@@ -13,21 +13,23 @@ def o(id, fis, vechi, nou, set, ce):
 POZE = 'src/ui/exportPoze.tsx'
 DLG = 'src/ui/DialogExport.tsx'
 CSS = 'src/app/stil.css'
+FO = 'src/ui/FisaOperatie.tsx'
 
-o('G01', DLG, '<Cartonase data-camp="colturi"', '<Cartonase data-camp="colturi2"', 'grupuri', 'un câmp al cartonașelor fără grup (scanarea sursei îl găsește)')
+# G01 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('G01', FO, '<Cartonase data-camp="colturi"', '<Cartonase data-camp="colturi2"', 'grupuri', 'un câmp al cartonașelor fără grup (scanarea sursei îl găsește)')
 o('C01', POZE, 'ales={x.v === valoare}', 'ales={false}', 'e2e', 'varianta aleasă nu e bifată')
 o('C02', POZE, "onChange={() => { onAlege(x.v); }}", 'onChange={() => {}}', 'e2e', 'clicul pe cartonaș nu alege')
 o('C03', POZE, 'disabled={oprit || x.motiv !== undefined}', 'disabled={oprit}', 'e2e', 'o variantă cu motiv rămâne de ales („unde ține” pe linie)')
 o('C04', POZE, ' data-camp={camp}\n', '\n', 'e2e', 'inputurile cartonașelor fără numele lor (locurile urechilor, colțurile)')
-o('C05', DLG, "oprit={doarCitire || deschis || nuProfil || p.latura === 'pe-linie'} onAlege={(v) => { schimba(o.cheie, { colturi: v }); }}",
-  'oprit={doarCitire || deschis || nuProfil} onAlege={(v) => { schimba(o.cheie, { colturi: v }); }}', 'e2e', 'colțurile de ales și pe linie')
+# C05 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('C05', FO, "oprit={doarCitire || deschis || nuProfil || p.latura === 'pe-linie'} onAlege={(v) => { schimba(o.cheie, { colturi: v }); }}", 'oprit={doarCitire || deschis || nuProfil} onAlege={(v) => { schimba(o.cheie, { colturi: v }); }}', 'e2e', 'colțurile de ales și pe linie')
 o('C06', CSS, '.dx-ilu {\n  --lemn: #ecdcbf;', '.dx-desen {\n  --lemn: #ecdcbf;', 'e2e', 'tokenurile lemnului doar în desene: pozele ies negre')
 o('C07', DLG, "...(postAles?.inch !== false ? [{ v: 'inch' as const", "...(true ? [{ v: 'inch' as const", 'e2e', 'inch oferit și unde postul nu-l scrie')
 o('C08', DLG, 'onAlege={(v) => { schimbat(); setStrategie(v); }}', 'onAlege={() => { schimbat(); }}', 'e2e', 'schimbarea frezei nu se alege')
-o('C09', DLG, "onAlege={(v) => { schimba(o.cheie, { directie: v }); }}", "onAlege={() => { schimba(o.cheie, { directie: '' }); }}", 'e2e',
-  'direcția pe linie rămâne „ca desenul”')
-o('C10', DLG, "{ v: 'dog-bone', text: t('export.colturi.dog-bone')", "{ v: 't-bone', text: t('export.colturi.dog-bone')", 'e2e',
-  'cartonașul dog-bone alege T-bone')
+# C09 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('C09', FO, 'onAlege={(v) => { schimba(o.cheie, { directie: v }); }}', "onAlege={() => { schimba(o.cheie, { directie: '' }); }}", 'e2e', 'direcția pe linie rămâne „ca desenul”')
+# C10 reorientată la 28.9↑f-8 (22.12): codul fișei unei operații s-a mutat în `FisaOperatie.tsx` (28.8↑f-3), neschimbat
+o('C10', FO, "{ v: 'dog-bone', text: t('export.colturi.dog-bone')", "{ v: 't-bone', text: t('export.colturi.dog-bone')", 'e2e', 'cartonașul dog-bone alege T-bone')
 
 SETURI = {
     'grupuri': ['test/unit/export.grupuri.test.ts'],
