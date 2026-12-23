@@ -23492,6 +23492,32 @@ recomandarile liniilor”): „felia următoare din nota liniei, cea pe care o r
 
 **Completed:** 21.12, 21:47; porțile în CI.
 
+## 2026-12-23 — Felia 28.9↑f-9: totalul și grosimea pe fiecare fișă, fără rezervele din context (Model: Claude Opus 5.5, cloud)
+
+**Prompt:** mesajul sesiunii principale (23.12, 00:22 UTC): „28.9↑f-8 e în main (unirea 344, `1c38b640e`) […] Recenzia
+(51205250435, Opus 5.6, 1,36 $) n-a găsit nimic important. A găsit un singur mărunțiș: în `test/otravuri/28.8f3.py`, E01 și
+E04 au câte două comentarii „reorientată la 28.9↑f-8”, unul peste altul. […] Rezervele `ctx.total` și `ctx.grosimeFoaie` din
+`FisaOperatie`: da, scoate-le ca 28.9↑f-9, împreună cu cele două comentarii. Condiții: `total` și `grosime` devin
+obligatorii acolo unde fiecare fișă și fiecare rând le primesc deja, ca un apelant fără ele să cadă la tipuri, nu să
+deseneze greșit; programul nu se schimbă (corpusul CAM, octet cu octet); otrăvurile care stăteau pe rezerve […] le muți pe
+codul nou și le rulezi.”
+**Started:** 23.12, 00:23.
+
+- `FisaOperatie` primește `total` obligatoriu (îl dă deja fiecare apel, `total={poz.n}`), iar `OperatieExport.grosime` e
+  obligatorie (`number | undefined`, scrisă pe fiecare rând de `randuriFoii`); `ctx.total` și `ctx.grosimeFoaie` au plecat
+  din `ContextFisa` și din contextul ferestrei. Un apelant care le uită cade acum la tipuri.
+- Otrăvurile: 28.8f3 E04 (fișa fără grosime) mutată pe `const grosimeFoaie = o.grosime;`, 28.8q Q05 (rândul fără grosimea
+  foii lui) pe `grosime,`; 28.8f3 E01 rămâne pe `total={poz.n}`. Rulate din clonă, toate trei prinse. Comentariile vechi ale
+  lui E01 și E04 (din încercarea de dinainte a lui 28.9↑f-8), scoase. `otravuri-void-noi.py`: 0 noi.
+- Programul, neschimbat: probele unitare ale exportului, cele pe corpusul CAM (`cam.bazin` și celelalte) și aurul plăcilor
+  și al atelierelor, verzi (320 / 320); e2e-ul ferestrei (fișa, desenele, „Toate foile”, hârtia, incrustația dreaptă,
+  exportul), 64 / 64.
+- Rămâne, neatins: prop-ul `grosimeFoaie` al ferestrei e tot o rezervă pentru rândul pe hârtie (`grosimeRand.get(cheie) ??
+  grosimeFoaie`) și pentru adâncimea treptei, folosit doar când un rând n-ar avea grosime.
+- `main` adus după unirea 344 (`1c38b640e`).
+
+**Completed:** 23.12, 00:33; porțile în CI.
+
 ## 2026-12-22 — Felia 28.9↑f-8: otrăvurile fără țintă din celelalte 18 liste ale exportului (Model: Claude Opus 5.5, cloud)
 
 **Prompt:** mesajele sesiunii principale (22.12, 22:29 și 22:45 UTC): „Pentru 28.9↑f-8 (cele 65 de otrăvuri fără țintă din

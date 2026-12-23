@@ -1477,6 +1477,10 @@
       "ro": "3.Cm-5 (grosimea paletelor la elicele mari, ADR 0340)",
       "en": "3.Cm-5 (blade thickness on large propellers, ADR 0340)"
     },
+    "26102e294c1f747e": {
+      "ro": "**Totalul și grosimea pe fiecare fișă, fără rezervele din context** (recenzia lui 28.9↑f-8, 51205250435; după unirea 344). Fișa unei operații primește locul din câte și grosimea foii doar pe fiecare fișă și pe fiecare rând, obligatorii la tipuri, ca o fereastră viitoare (Clasic, Pas cu pas) să nu poată desena cu valoarea altei foi. Două otrăvuri mutate pe codul nou și prinse; comentariile dublate din 28.8f3, scoase. Programul, neschimbat. Completed",
+      "en": "**Total and thickness on each sheet, without the fallbacks from the context** (review of 28.9↑f-8, 51205250435; after merge 344). The operation sheet gets its position out of how many and the sheet thickness only on each sheet and each row, required by the types, so a future window (Classic, Step by step) cannot draw with another sheet's value. Two poisons moved onto the new code and caught; the duplicated comments in 28.8f3 removed. The program is unchanged. Completed"
+    },
     "26194bebe11a9068": {
       "ro": "Proiectele în cont și fluxul telefonului",
       "en": "Projects in the account and the phone flow"
@@ -8492,6 +8496,10 @@
     "e52e7a353bd48966": {
       "ro": "**Căutarea peste toate filele atelierului** (3.Tp↑a din ADR 0281, fără întrebare; worktree-ul `galeria`, ramura `wip/3.Tp-galeria-pe-file`; „da si vreau sa pornesti si restul worktrees”). „Caută o piesă”, lângă file (pe telefon, pe un rând al lui): la fiecare literă, galeria arată piesele găsite din toate familiile, în ordinea filelor; fiecare cuvânt căutat începe un cuvânt din numele de pe ecran, fără diacritice și fără majuscule („con”: Rotund / con, Bucșă / conector, Roată conică, Conică dublă). Alegerea deschide piesa cu fila ei, iar rezultatele rămân; Enter alege prima, Escape sau o filă întorc galeria familiei. Pachetul 18.17.0 (3.To, cu 18.16.0, adusă în ramură înaintea unirii). E2e 4, otrăvuri 21 / 21. Urmează 3.Tp↑b (pictogramele).",
       "en": "**The search across all the workshop tabs** (3.Tp↑a in ADR 0281, without a question; the `galeria` worktree, branch `wip/3.Tp-galeria-pe-file`; “da si vreau sa pornesti si restul worktrees”). “Find a piece”, next to the tabs (on a phone, on a row of its own): with every letter, the gallery shows the pieces found in all the families, in the order of the tabs; every word searched starts a word of the name on screen, without diacritics and without capitals (in Romanian, “con” finds Rotund / con, Bucșă / conector, Roată conică, Conică dublă). Picking one opens the piece with its tab, and the results stay; Enter picks the first, Escape or a tab brings back the family’s gallery. Package 18.17.0 (3.To, with 18.16.0, brought into the branch before the merge). E2e 4, poisons 21 / 21. Next: 3.Tp↑b (the icons)."
+    },
+    "e56711489a3e26d8": {
+      "ro": "Totalul și grosimea pe fiecare fișă, fără rezervele din context",
+      "en": "Total and thickness on each sheet, without the fallbacks from the context"
     },
     "e6087eadf6b55447": {
       "ro": "**Formele între cvs2 și plugin** (fără mașină; ADR 0166; în worktree-ul `wip/trenulet`; „B, schimbul de forme”, apoi „Da, fă-o” la schiță). Permisiunea nouă `forme`. Din desen spre extensie, doar ce trimite omul: „Trimite la <extensie>”, în bara selecției și în paletă, cât e deschisă o extensie care primește forme; contururile instanțelor alese, în mm ai foii, cu arcele și curbele la cel mult 0,02 mm. Din extensie spre desen, prin fereastra Importă, „Propus de <extensie>”: nimic nu intră fără „Importă”. Planificatorul: fila „Din cvs2” a atelierului 3D (forma ridicată la o grosime, cu găurile ei) și „În desenul cvs2” la fiecare placă a exportului CNC. Pachetul 18.6.0.",
