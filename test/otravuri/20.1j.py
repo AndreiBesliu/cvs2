@@ -26,10 +26,13 @@ o('J05', C, "    if (Math.max(0, prima(xmin, c)) > Math.min(nx - 1, ultima(xmax,
   "    if (Math.max(0, prima(xmin, c)) >= Math.min(nx - 1, ultima(xmax, c))) continue;", 'unit', 'triunghiurile de o singură coloană scăpate')
 o('J06', C, "    for (let b = b0; b <= bb[t]!; b++) { benzi[b]!.set(T.subarray(o, o + 9), loc[b]!); loc[b] = loc[b]! + 9; }",
   "    for (let b = b0; b <= bb[t]!; b++) { benzi[b]!.set(T.subarray(o, o + 9), loc[b]!); }", 'unit', 'triunghiurile unei benzi scrise unul peste altul')
-o('J07', J, "  const p = pregateste(c.asezare), cutie = c.tip === 'camp' && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);",
-  "  const p = pregateste(c.asezare), cutie = cutieAsezata(c.retea, p);", 'unit', 'banda ia cutia bucății ei, nu a rețelei întregi')
-o('J08', J, "  if (c.tip === 'camp' && c.cutie !== undefined && !cutieBuna(c.cutie)) return",
-  "  if (false && c.tip === 'camp' && c.cutie !== undefined && !cutieBuna(c.cutie)) return", 'unit', 'o cutie cu NaN primită')
+# 3.Bs (23.12): J07 și J08 mutate pe codul de azi (1cdf858bc, 20.1↑j-2: cutia trimisă se citește și la cererea `ascunse`);
+# J07 lasă cutia doar ascunsului, deci banda câmpului ia iar cutia bucății ei.
+o('J07', J, "  const p = pregateste(c.asezare), cutie = (c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);",
+  "  const p = pregateste(c.asezare), cutie = c.tip === 'ascunse' && c.cutie !== undefined ? c.cutie : cutieAsezata(c.retea, p);", 'unit',
+  'banda câmpului ia cutia bucății ei, nu a rețelei întregi')
+o('J08', J, "  if ((c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined && !cutieBuna(c.cutie)) return",
+  "  if (false && (c.tip === 'camp' || c.tip === 'ascunse') && c.cutie !== undefined && !cutieBuna(c.cutie)) return", 'unit', 'o cutie cu NaN primită')
 o('J09', J, "    if (!(Number.isInteger(c.banda) && c.banda >= 1)) return", "    if (!(c.banda >= 0)) return", 'unit', 'o bandă de 0 rânduri primită')
 o('J10', A, "  if (impartita.nx !== nx || impartita.ny !== ny || impartita.benzi.length !== benzi.length) {",
   "  if (impartita.nx !== nx || impartita.ny !== ny) {", 'unit', 'o împărțire cu o bandă lipsă primită')

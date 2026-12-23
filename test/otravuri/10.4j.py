@@ -32,8 +32,9 @@ o('U08', P, "typeof o['previzualizare'] === 'boolean' ? o['previzualizare'] : SE
   'un câmp lipsă sau de alt fel nu ia implicitul')
 o('U09', P, "JSON.stringify({ v: 1, ...s });", "JSON.stringify({ ...s });", 'unit', 'textul ținut n-are versiune')
 
-o('E01', E, "onPrevizualizare={previzualizareVie ? setDocPreviz : null} />", "onPrevizualizare={setDocPreviz} />", 'e2e', 'setarea oprită nu oprește previzualizarea')
-o('E02', E, "onPrevizualizare={previzualizareVie ? setDocPreviz : null} />", "onPrevizualizare={null} />", 'e2e', 'previzualizarea nu pornește niciodată')
+# 3.Bs (23.12): E01 și E02 mutate pe codul de azi (6fe775d1b: după `onPrevizualizare` vine acum `spuneRefuz`, nu `/>`).
+o('E01', E, "onPrevizualizare={previzualizareVie ? setDocPreviz : null} spuneRefuz", "onPrevizualizare={setDocPreviz} spuneRefuz", 'e2e', 'setarea oprită nu oprește previzualizarea')
+o('E02', E, "onPrevizualizare={previzualizareVie ? setDocPreviz : null} spuneRefuz", "onPrevizualizare={null} spuneRefuz", 'e2e', 'previzualizarea nu pornește niciodată')
 o('E03', E, "<StratCote doc={docPreviz ?? doc} indexFoaie", "<StratCote doc={doc} indexFoaie", 'e2e', 'cotele nu urmează gestul')
 o('E04', E, "    if (!gest) {\n      onPrevizualizare(null);\n      return undefined;\n    }", "    if (!gest) return undefined;", 'e2e',
   'previzualizarea rămâne după Escape și după eliberare')

@@ -119,7 +119,12 @@ o('L05', 'src/model/rolPersonal.ts', "    ...(inc?.fel === 'drept' && inc.frezeD
 
 # ---- Scrierea înapoi, fereastra exportului, panoul, arborele ----
 o('E01', VAL, "  const vechi = o?.fel === 'drept' ? o : undefined;", '  const vechi = undefined;', 'dialog', 'un câmp necunoscut al incrustației pierdut la Exportă')
-o('E02', VAL, 'incrustatie: _inc, incrustatieDreapta: _incDreapta, ...rest', 'incrustatie: _inc, ...rest', 'dialog',
+# 3.Bs (23.12): mutată pe codul de azi (36ffa406c, apoi textura: `tesire` și `textura` scoase tot acolo). Cheia rămâne în `rest`,
+# iar `_incDreapta` se declară după destructurare, ca `void _incDreapta;` să nu arunce (altfel otrava ar fi prinsă de excepție).
+o('E02', VAL, '    incrustatie: _inc, incrustatieDreapta: _incDreapta, tesire: _tes, textura: _tx, ...rest\n  } = {\n'
+  '    ...o, ...(v ?? {}), urechi, rampa, intrari, colturi, scula: sculaScrisa(o.scula, scula),\n  };\n',
+  '    incrustatie: _inc, tesire: _tes, textura: _tx, ...rest\n  } = {\n'
+  '    ...o, ...(v ?? {}), urechi, rampa, intrari, colturi, scula: sculaScrisa(o.scula, scula),\n  };\n  const _incDreapta = 0;\n', 'dialog',
   'cheia rândului (`incrustatieDreapta`) scrisă în document')
 o('E03', VAL, '...(strategie ? { strategie } : {}), ...(incrustatie ? { incrustatie } : {}),', '...(strategie ? { strategie } : {}),', 'e2e',
   'Exportă scoate incrustația dreaptă din proiect')
@@ -136,8 +141,12 @@ o('E08', 'src/ui/FisaOperatie.tsx', "          {(p.dopInc === 'ridicat' || p.tre
   "          {(p.dopInc === 'ridicat' || p.dopInc === 'decupat' || p.treaptaInc !== 'fara') && (", 'e2e', 'sprijinul arătat și la dopul decupat')
 o('E09', 'src/ui/FisaOperatie.tsx', "{t(p.dopInc === 'decupat' ? 'export.incrustatie-drept.peste' : 'export.incrustatie.fierastrau')}", "{t('export.incrustatie.fierastrau')}",
   'e2e', 'spațiul de deasupra al dopului decupat numit „pentru fierăstrău”')
-o('E10', DLG, '    if (nd !== null && dd !== null) adaugaFreza(nd, dd, null);', '', 'e2e', 'freza dopului în afara verificării T-urilor')
-o('E11', DLG, '          frezeDop = [{ numar, diametru, pasLateral: pasLateralDop }, ...restDop];', '', 'e2e', 'freza dopului bifată, dar nescrisă')
+# 3.Bs (23.12): mutată pe codul de azi (e61995ed3 și după: `adaugaFreza` primește și locul frezei, forma și turația originii).
+o('E10', DLG, "    if (nd !== null && dd !== null) adaugaFreza(nd, dd, null, null, false, loc('dop'), null, null, p?.origineDop?.regim?.turatie);", '',
+  'e2e', 'freza dopului în afara verificării T-urilor')
+# 3.Bs (23.12): mutată pe codul de azi (df4457e78: prima freză a dopului poartă și originea din „Frezele mele”).
+o('E11', DLG, '          frezeDop = [{ numar, diametru, pasLateral: pasLateralDop, origine: p.origineDop }, ...restDop];', '', 'e2e',
+  'freza dopului bifată, dar nescrisă')
 o('E12', DLG, "{t(d.exacta ? 'export.gata.dop-decupat' : 'export.gata.dop', {", "{t('export.gata.dop', {", 'e2e',
   'placa dopului decupat arătată „cel puțin”')
 # E13 reorientată la 12.1↑e (19.11): o altă linie a scos o treaptă de indentare a secțiunii (venită cu `main` `4b7539a7`).

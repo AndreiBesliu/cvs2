@@ -10,9 +10,10 @@ def o(id, fis, vechi, nou, set, ce):
 
 
 ESC = 'src/ui/escapeFereastra.ts'
-DACA = "      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;"
+# 3.Bs (23.12): W01 mutată pe codul de azi (3e97b9219: condiția are și cutia ferestrei, `!seVede(eu)`).
+DACA = "      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !seVede(eu)) return;"
 
-o('W01', ESC, DACA, "      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || e.target === document.body) return;", 'e2e',
+o('W01', ESC, DACA, "      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !seVede(eu) || e.target === document.body) return;", 'e2e',
   'tasta de pe `body` nu mai închide nimic (ascultarea doar pe fereastră)')
 o('W02', 'src/app/DialogAsezare.tsx', '  useEscapeFereastra(onInchide);', '  useEscapeFereastra(onInchide, false);', 'e2e',
   '„Așază pe foi” nu mai ascultă Escape pe pagină')

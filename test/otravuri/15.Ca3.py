@@ -25,7 +25,8 @@ o('U04', F, "    stocare?.setItem(cheieFoaie(proiect), id);", "    stocare?.setI
 o('E01', A, "useState<string | null>(() => foaiaTinuta(undefined, idProiect));", "useState<string | null>(() => foaiaTinuta());", 'e2e',
   'aplicația citește foaia activă a proiectului de până acum, oricare ar fi proiectul filei')
 o('E02', A, "    tineFoaia(id, undefined, idProiect);\n", "    tineFoaia(id);\n", 'e2e', 'aplicația scrie foaia activă la proiectul de până acum')
-o('E03', A, "    void import('./proiecteBaza.ts').then((m) => m.puneTitlulProiectului(idProiect, t('proiecte.prefix'))).catch(() => undefined);\n", "", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (a05d7c991: titlul se pune într-un `Promise.all`, cu legătura contului pe telefon)
+o('E03', A, "      m.puneTitlulProiectului(idProiect, t('proiecte.prefix')),\n", "", 'e2e',
   'titlul filei nu mai poartă numele proiectului')
 o('E04', P, "      if (id === idProiect) titluProiect(l.find((p) => p.id === id)?.nume ?? null);\n", "", 'e2e', 'după redenumire, titlul filei rămâne cu numele vechi')
 o('E05', P, "      if (id === idProiect) titluProiect(l.find((p) => p.id === id)?.nume ?? null);", "      titluProiect(l.find((p) => p.id === id)?.nume ?? null);", 'e2e',
@@ -41,7 +42,8 @@ o('E10', P, "        {lucrare ? <p className=\"proiecte-lucrare\" data-testid=\"
 o('E11', P, "title={aici ? undefined : oprit}", "title={undefined}", 'e2e', 'butonul oprit nu-și spune motivul')
 o('E12', A, "<Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea", "<Proiectele idProiect={idProiect} lucrare={false} asteaptaSalvarea", 'e2e',
   'fereastra nu află de lucrarea pornită')
-o('E13', B, "  titluProiect((await citesteLista(prefix, id, idb)).find((p) => p.id === id)?.nume ?? null);", "  titluProiect((await citesteLista(prefix, null, idb)).find((p) => p.id === id)?.nume ?? null);", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (ef58d68b3: lista citită întâi, ca un proiect șters să se întoarcă în ea)
+o('E13', B, "  const lista = await citesteLista(prefix, id, idb);\n  const p = lista.find((x) => x.id === id);\n  titluProiect(", "  const lista = await citesteLista(prefix, null, idb);\n  const p = lista.find((x) => x.id === id);\n  titluProiect(", 'e2e',
   'un proiect încă nesalvat n-are nume în titlu')
 o('E14', P, "const oprit = lucrare ? t('proiecte.lucrare') : undefined;", "const oprit = t('proiecte.lucrare');", 'e2e', 'motivul lucrării, și fără lucrare')
 

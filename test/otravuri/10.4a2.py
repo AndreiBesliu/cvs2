@@ -49,7 +49,8 @@ o('D06', D, '  if (unghi > 90 + 1e-9) unghi -= 180;\n', '', 'desen', 'cifra cu c
 o('D07', D, "  return ey >= ex ? 'orizontala' : 'verticala';", "  return ey > ex ? 'orizontala' : 'verticala';", 'desen',
   'Automată în colț, la egalitate')
 o('D08', D, "  if (ex === 0 && ey === 0) return 'aliniata';\n", '', 'desen', 'Automată înăuntru: orizontala')
-o('D09', D, "  if (f.zerouri === 'taiate' && s.includes('.')) s = s.replace(/0+$/, '').replace(/\\.$/, '');", "  if (f.zerouri === 'taiate') s = s.replace(/0+$/, '').replace(/\\.$/, '');", 'desen',
+# 3.Bs (23.12): mutată pe codul de azi (59c11642f: zecimalele stau în `cuZecimale`, cu `zerouri` ca parametru)
+o('D09', D, "  if (zerouri === 'taiate' && s.includes('.')) s = s.replace(/0+$/, '').replace(/\\.$/, '');", "  if (zerouri === 'taiate') s = s.replace(/0+$/, '').replace(/\\.$/, '');", 'desen',
   'zerourile întregului tăiate')
 o('D10', D, '  if (v < 0 && r !== 0) s = `-${s}`;', '  if (v < 0) s = `-${s}`;', 'desen', '„-0”')
 o('D11', D, '  const ex = Math.max(0, Math.abs(lx) - hw), ey = Math.max(0, -ly, ly - dc.text.inaltime);',

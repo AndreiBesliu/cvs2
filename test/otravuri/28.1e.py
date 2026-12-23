@@ -45,7 +45,9 @@ o('U08', DD, "e.pointerType === 'touch' && !anulate.has(e)", "e.pointerType === 
 # Datele aranjamentului, registrul și manualul (unitare).
 o('A01', AT, "      { id: 'zoom', intrari: [{ actiune: 'vedere.mareste' }, { actiune: 'vedere.micsoreaza' }, { actiune: 'vedere.potriveste', aspect: 'principal' }] },\n",
   '', 'aranjament', 'Atelierul pierde zoomul de pe planșă (și „Arată toată foaia”)')
-o('A02', AT, "      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }] },\n", '', 'aranjament', 'Lipire și Grilă nu mai au loc pe planșă')
+# 3.Bs (23.12): mutată pe codul de azi (0b6ae76cf: grupul Lipire / Grilă de pe planșă are `ocolit: true`, ocolit de foaia
+# potrivită).
+o('A02', AT, "      { id: 'ajutoare', intrari: [{ control: 'ajutoare' }], ocolit: true },\n", '', 'aranjament', 'Lipire și Grilă nu mai au loc pe planșă')
 o('A03', AT, "ARANJAMENT_MODERN.zone.jos.map((g) => ({ ...g, intrari: g.intrari.filter((x) => !('actiune' in x && x.actiune === 'vedere.potriveste')) }))",
   'ARANJAMENT_MODERN.zone.jos', 'aranjament', '„Arată toată foaia” de două ori pe pagină (jos și pe planșă)')
 o('A04', AR, "export const ZONE = ['meniu', 'sus', 'unelte', 'selectie', 'jos', 'panza'] as const;",

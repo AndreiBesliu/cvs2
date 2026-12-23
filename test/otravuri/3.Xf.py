@@ -15,8 +15,14 @@ o('X01', 'extensii/trenulet/intrare.ts', '      return (async () => {\n        c
   'intrarea planificatorului nu-și mai întoarce pagina: „pornit” pleacă înaintea ei')
 o('X02', 'src/extensii/Extensii.tsx', '  if (stareaCui.deschisa !== deschisa || stareaCui.pornire !== pornire) {', '  if (false) {', 'e2e',
   'fereastra redeschisă arată, un cadru, „pornit” al celei de dinainte')
-o('X03', 'extensii/trenulet/extensie.json', '"versiune": "18.7.1",', '"versiune": "18.7.0",', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (933be9cfc: trenulet.spec.ts ia versiunea din manifest, deci n-o mai judecă; garda
+# „conținut nou ⇒ versiune nouă” e a bibliotecii, 2f01a8213, în biblioteca.constructie.test.ts): un fișier al pachetului se
+# schimbă, iar versiunea din manifest rămâne cea înregistrată. Ancora nu ține de numărul versiunii, deci nu se pierde la
+# fiecare versiune nouă a pachetului.
+o('X03', 'extensii/trenulet/intrare.ts', ' * Intrarea Easy 3Draw (fostul Planificator Trenuleț, ADR 0167)',
+  ' * Intrarea lui Easy 3Draw (fostul Planificator Trenuleț, ADR 0167)', 'biblioteca',
   'pachetul schimbat păstrează versiunea veche')
 
-SETURI = {}
+# 3.Bs (23.12): setul `biblioteca`, pentru X03 (garda versiunilor s-a mutat din e2e în proba construcției bibliotecii).
+SETURI = {'biblioteca': ['test/unit/biblioteca.constructie.test.ts']}
 E2E = ['test/e2e/trenulet.spec.ts']

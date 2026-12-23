@@ -67,7 +67,8 @@ o('E14', P, "disabled={aici} title={aici ? t('proiecte.sterge.aici') : undefined
 o('E15', P, "    sterge(p.id, prefix, Date.now(), idProiect).then((r) => {\n      if (r === 'deschis') {\n        setEroare(t('proiecte.sterge.deschis', { nume: p.nume }));\n",
   "    sterge(p.id, prefix, Date.now(), idProiect).then((r) => {\n      if (r === 'deschis') {\n", 'e2e', 'refuzul ștergerii nu-și spune motivul')
 o('E16', P, "if (r === 'ok') setStare(t('proiecte.stare.sters', { nume: p.nume, zile: ZILE_COS }));", "if (r === 'ok') setStare('');", 'e2e', 'ștergerea nu spune unde a ajuns proiectul')
-o('E17', P, "const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); };", "const curata = (): void => { setStare(''); setIntrebare(null); };", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (be9f5404c: `curata` golește și panoul fișierului, versiunile, schimbarea, conflictul)
+o('E17', P, "const curata = (): void => { setEroare(''); setStare('');", "const curata = (): void => { setStare('');", 'e2e',
   'refuzul vechi rămâne scris după o ștergere reușită')
 o('E18', P, "      cutie.current.querySelector<HTMLElement>('[data-buton=\"deschide\"], [data-buton=\"inchide\"]')?.focus();\n", "", 'e2e',
   'după ștergere, focusul cade pe pagină')

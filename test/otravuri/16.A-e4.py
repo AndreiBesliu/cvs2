@@ -22,8 +22,9 @@ FO = 'src/ui/FisaOperatie.tsx'
 # ── Modelul ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('F01', FF, "  return forma === undefined || forma.tip === 'v' || forma.tip === 'bila' || forma.tip === 'toroidala';",
   "  return forma === undefined || forma.tip === 'v';", 'm', 'rândul nu mai poartă formele rotunde: canelura cu bilă rămâne fără rând')
-o('F02', FF, " && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala'))", '', 'm',
-  'o bilă de rest are rând: Exportă ar face din ea o plată')
+# 3.Bs (23.12): mutată pe codul de azi (4984a5165, 16.A↑f-3: frezele în plus sunt judecate și pentru profil, pe rândul lor)
+o('F02', FF, "\n      && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil'))", '', 'm',
+  'o bilă (sau o toroidală) de rest are rând: Exportă ar face din ea o plată')
 o('F03', ER, "  if (a.tip === 'toroidala') return b.tip === 'toroidala' && egal(a.raza, b.raza);",
   "  if (a.tip === 'toroidala') return b.tip === 'toroidala';", 'm', 'toroidale cu raze diferite: aceeași freză sub același T')
 o('F04', ER, "  return b.tip === 'bila';\n}", "  return true;\n}", 'm', 'bila egală cu orice formă: aceeași freză ca o toroidală')
@@ -43,8 +44,8 @@ o('F12', VO, "    const forma = f.tip === 'bila' ? { ...(acelasiFel ?? {}), tip:
   "    const forma = f.tip === 'bila' ? { tip: 'bila' as const } : { tip: 'toroidala' as const, raza: f.raza };", 'm',
   'Exportă pierde câmpurile necunoscute ale formei rotunde (o comandă la fiecare Exportă)')
 o('F13', FZ, "  const fel: FelFreza = rotunda ?? (", "  const fel: FelFreza = (", 'm', 'o bilă readusă în bibliotecă devine plată')
-o('F14', FZ, "export const FELURI_CU_CAM = ['plata', 'v', 'gravare', 'bila', 'toroidala'] as const;",
-  "export const FELURI_CU_CAM = ['plata', 'v', 'gravare', 'bila'] as const;", 'm', 'toroidala rămâne „în curând” în bibliotecă')
+# 3.Bs (23.12): mutată pe codul de azi (4984a5165, bcd9306ff: lista are acum și burghiul și profilurile)
+o('F14', FZ, "'bila', 'toroidala', 'burghiu'", "'bila', 'burghiu'", 'm', 'toroidala rămâne „în curând” în bibliotecă')
 o('F15', FZ, "  if (f.fel === 'toroidala') return { ...baza, forma: { tip: 'toroidala', raza: f.raza ?? 0 } };",
   "  if (f.fel === 'toroidala') return { ...baza, forma: { tip: 'toroidala', raza: 1 } };", 'm', 'copia toroidalei din bibliotecă cu altă rază')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -53,10 +54,16 @@ o('F16', EC, "  if (f?.tip === 'toroidala') return { forma: { tip: 'toroidala', 
 o('F17', DE, "      numar: numarScula, diametru: diametruScula, ...(forma ? { forma } : {}),",
   "      numar: numarScula, diametru: diametruScula, ...(forma?.tip === 'v' ? { forma } : {}),", 'e2e',
   'Exportă scrie doar V-ul: bila și toroidala aleasă pe rând devin plate')
-o('F18', FO, "  const peLinieRotunda = p.tip === 'profil' && p.latura === 'pe-linie';", "  const peLinieRotunda = true;", 'e2e',
-  'bila și toroidala oferite și pe exterior')
-o('F19', DE, "    rotunda: p !== undefined && ((p.formaScula !== 'bila' && p.formaScula !== 'toroidala') || (p.tip === 'profil' && p.latura === 'pe-linie')),",
-  "    rotunda: p !== undefined,", 'e2e', 'bila pe exterior nu oprește exportul (lucrarea ar refuza abia la calcul)')
+# 3.Bs (23.12): mutată pe codul de azi (ce407b13f, 16.A↑e-6, și 36ffa406c: lista formei oferă bila și toroidala pe orice profil,
+# în buzunar, la teșire și la textură, prin `rotundaAici`; greșeala le oferă oriunde, și pe V-carve și la găurire)
+o('F18', FO, "  const rotundaAici = p.tip === 'profil' || p.tip === 'buzunar' || p.tip === 'tesire' || p.tip === 'textura';",
+  "  const rotundaAici = true;", 'e2e',
+  'bila și toroidala oferite și pe V-carve și la găurire, unde lucrarea le refuză')
+# 3.Bs (23.12): mutată pe codul de azi (cf67e8580, 4984a5165: rândul judecă forma rotundă cu `rotundaPermisa` și profilul cu `profilPermis`;
+# greșeala uită judecata formei rotunde)
+o('F19', DE, "    rotunda: p !== undefined && rotundaPermisa(p) && profilPermis(p),",
+  "    rotunda: p !== undefined && profilPermis(p),", 'e2e',
+  'bila pe exterior sub raza colțului nu oprește exportul (lucrarea ar refuza abia la calcul)')
 
 SETURI = {
     'm': ['test/unit/export.rotunda.test.ts', 'test/unit/toroidala.lucrare.test.ts', 'test/unit/exportFreze.bila.test.ts', 'test/unit/freza.test.ts'],

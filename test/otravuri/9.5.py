@@ -104,7 +104,8 @@ o('F03', CAL, "(formatDupaAntet(f.octeti) ?? format) === 'eps'", "format === 'ep
 o('F04', CAL, "export async function previzualizare(f: FisierImport, o: OptiuniPrevizualizare): Promise<PrevizualizareImport> {\n  const format = formatImport(f.nume, '') ?? formatDupaAntet(f.octeti);", "export async function previzualizare(f: FisierImport, o: OptiuniPrevizualizare): Promise<PrevizualizareImport> {\n  const format = formatImport(f.nume, '');",
   'eps', 'fișierul fără extensie cunoscută, refuzat deși antetul e PostScript')
 o('F05', FMT, r"if (/\.eps[fi]?$/i.test(nume)) return 'eps';", r"if (/\.eps$/i.test(nume)) return 'eps';", 'eps', '.epsf și .epsi nu mai sunt EPS')
-o('F06', PIE, r"replace(/\.(svg|dxf|pdf|ai|eps[fi]?)$/i, '')", r"replace(/\.(svg|dxf|pdf|ai)$/i, '')", 'eps', 'numele piesei păstrează .eps')
+# 3.Bs (23.12): mutată pe codul de azi (257793a93 și după: lista extensiilor scoase din nume a crescut cu WMF, imaginile, modelele)
+o('F06', PIE, 'ai|eps[fi]?|wmf', 'ai|wmf', 'eps', 'numele piesei păstrează .eps')
 o('F07', CAL, "  const c = comune(f, cai, null, 'fisier');\n  if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'eps'",
   "  const c = comune(f, cai, null);\n  if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'eps'", 'eps', 'piesa EPS pusă în origine, nu unde e în fișier')
 

@@ -51,16 +51,20 @@ o('X06', EXT, "      if (!h.nesalvat()) { dupa(); return; }\n", "      if (!h.ne
   'ce rămâne nesalvat se închide fără întrebare')
 o('X07', EXT, "      if (!pornit.current?.nesalvat()) return;\n", "      if (!pornit.current?.nesalvat() || true) return;\n", 'e2e',
   'reîncărcarea paginii nu mai întreabă de lucrul nesalvat')
-o('X08', EXT, "        ramai();\n", "", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (7dd7b9a8b: Escape trece prin `useEscapeFereastra`, oriunde ar fi focusul).
+o('X08', EXT, "  useEscapeFereastra(ramai, intrebare && deschisa !== null);\n", "  useEscapeFereastra(ramai, false);\n", 'e2e',
   'Escape nu mai închide întrebarea')
-o('X09', EXT, "    setTimeout(() => { butonInchide.current?.focus(); }, 0);\n", "", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (a5edd9ba8: cu meniul deschis, focusul rămâne în el; altfel tot la ×).
+o('X09', EXT, "    setTimeout(() => { if (!refMeniu.current) butonInchide.current?.focus(); }, 0);\n", "", 'e2e',
   'după „Rămân”, focusul nu se mai întoarce la ×')
 o('X10', EXT, "    if (deschisa?.id === x.id) { onFereastra(); return; }\n", "", 'e2e',
   'extensia deschisă, aleasă din meniu, nu-și mai arată fereastra')
 o('X11', EXT, "    inchideCuGrija(() => { setDeschisa(x); });\n", "    setDeschisa(x);\n", 'e2e',
   'altă extensie o înlocuiește pe cea nesalvată fără întrebare')
-o('X12', EXT, "              if (id !== null && deschisa?.id === id) inchideCuGrija();\n",
-  "              if (id !== null && deschisa?.id === id) setDeschisa(null);\n", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (db4e0871b, ADR 0232 §A.2: întrebarea vine înaintea instalării, în
+# `inainteDeInlocuire`, iar „Închide oricum” e ținut în `aprobata`): versiunea nouă trece ca după „Închide oricum”.
+o('X12', EXT, "      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return true; }\n",
+  "      if (!h.nesalvat() || true) { aprobata.current = { id, oricum: true }; return true; }\n", 'e2e',
   'o versiune nouă închide extensia nesalvată fără întrebare')
 # contul
 o('X13', EXT, "  useEffect(() => aboneazaCont(() => { trimiteContext.current?.(); }), []);\n",
@@ -76,8 +80,9 @@ o('X16', CONT, "  return permisiuni.includes('cont') ? { limba, tema, cont: cont
   'contul ajunge și la extensia fără permisiunea `cont`')
 o('X17', CONT, "nume: c.nume.slice(0, NUME_MAX)", "nume: c.nume", 'cont',
   'numele contului trece întreg, oricât de lung')
-o('X18', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont'];",
-  "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina'];", 'pachet',
+# 3.Bs (23.12): mutată pe codul de azi (6817b175c, 13e57466d: catalogul a crescut cu `forme` și `imprimanta`).
+o('X18', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme', 'imprimanta'];",
+  "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'forme', 'imprimanta'];", 'pachet',
   'permisiunea `cont` nu mai există: planificatorul nu se mai instalează')
 # intrarea planificatorului
 o('X19', INT, "  if (typeof host.laInchidere === 'function') host.laInchidere(() => lucru.goleste());\n", "", 'adaptoare',

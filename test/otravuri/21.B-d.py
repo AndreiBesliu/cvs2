@@ -36,8 +36,9 @@ o('D08', MR, "  for (const s of f.straturi) {\n    if (!s.vizibil) continue;\n  
   'u', 'straturile ascunse intră în grila de lucru')
 # D09 (dalele lipsă din bază, trimise oricum workerului) a scăpat și e echivalentă: workerul le refuză cu `dale-lipsa`, iar
 # `maximRelief` dă tot „lipsa” (doar un drum în plus). Scoasă.
-o('D10', M, "  const cheie = `neajuns:${cheieRelief(f)}:${c}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);",
-  "  const cheie = `neajuns:${cheieRelief(f)}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);", 'u', 'cheia restului fără celula de pe foaie')
+# 3.Bs (23.12): mutată pe codul de azi (11e33ef56, 21.C↑c-4: cheia restului ține și felia, `cheieCuFelie(cheieRelief(f), f)`)
+o('D10', M, "  const cheie = `neajuns:${cheieCuFelie(cheieRelief(f), f)}:${c}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);",
+  "  const cheie = `neajuns:${cheieCuFelie(cheieRelief(f), f)}:${JSON.stringify(freze)}`, tinut = MEMORIE.get(cheie);", 'u', 'cheia restului fără celula de pe foaie')
 o('D11', M, "  const R = Math.max(...freze.map((x) => x.raza)), q = factorLucru(f.nx, f.ny, c, R), nx = Math.ceil(f.nx / q)",
   "  const R = Math.max(...freze.map((x) => x.raza)), q = factorLucru(f.nx, f.ny, f.celula, R), nx = Math.ceil(f.nx / q)", 'u',
   'grila de lucru după celula reliefului, nu după cea de pe foaie')

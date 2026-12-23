@@ -32,8 +32,9 @@ o('C04', IN, 'return f ? f() : Promise.reject(', 'return f ? f() : Promise.resol
   'un aranjament lipsă dă Insule în loc să fie refuzat')
 # Bucata, pornirea și fereastra (e2e, `atelier.spec.ts`).
 o('E01', BU, "import './atelier.css';\n", '', 'e2e', 'bucata vine fără CSS-ul ei')
-o('E02', MA, '  const [proiect, aranjament] = await Promise.all([deschideProiect(), aranjamentGata]);\n',
-  '  const proiect = await deschideProiect();\n  const aranjament = ARANJAMENT_MODERN;\n  void aranjamentGata;\n', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (66ea018a3: proiectul deschis e al filei, `deschideProiect(idProiect)`).
+o('E02', MA, '  const [proiect, aranjament] = await Promise.all([deschideProiect(idProiect), aranjamentGata]);\n',
+  '  const proiect = await deschideProiect(idProiect);\n  const aranjament = ARANJAMENT_MODERN;\n  void aranjamentGata;\n', 'e2e',
   'pornirea nu așteaptă aranjamentul ales')
 o('E03', MA, "  document.documentElement.dataset['aranjament'] = ARANJAMENT_MODERN.id;\n  return ARANJAMENT_MODERN;\n", '  return ARANJAMENT_MODERN;\n', 'e2e',
   'fără bucată, `<html>` spune tot Atelier')

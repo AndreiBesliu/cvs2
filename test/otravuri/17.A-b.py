@@ -82,10 +82,14 @@ o('G01', RG, "    return `${PREFIX_REGIUNE} ${ce} lui ${idLume} intră în piesa
   'motivul spune banda pernei, nu textura')
 o('F01', FF, "  if (tip === 'textura') return forma?.tip === 'profil' ? 'profil' : null;\n", "", 'p',
   'textura cade pe regula implicită a formei (bila refuzată)')
-o('F02', FF, "  return o.tip !== 'finisare' && o.tip !== 'degrosare' && o.tip !== 'textura'", "  return o.tip !== 'finisare' && o.tip !== 'degrosare'", 'p',
-  'textura capătă rând în fereastra exportului (rândul ar scrie-o înapoi greșit)')
+# 3.Bs (23.12): mutată pe codul de azi (0a514bd1a: textura are acum rândul ei, dar doar cu o freză pe care rândul o poartă,
+# afară de profilul desenat). Echivalentul: textura cu profilul desenat capătă rând, iar Exportă ar scrie-o înapoi greșit.
+o('F02', FF, "  if (o.tip === 'textura') return formaPeRand(o.scula.forma) && o.scula.forma?.tip !== 'profil';",
+  "  if (o.tip === 'textura') return formaPeRand(o.scula.forma);", 'p',
+  'textura cu profilul desenat capătă rând în fereastra exportului (rândul ar scrie-o înapoi greșit)')
 
 SETURI = {
     'd': ['test/unit/document.v41.oracol.test.ts'],
-    'p': ['test/unit/textura.program.test.ts'],
+    # 3.Bs (23.12): și `export.textura.test.ts`, care judecă rândul texturii (F02, mutată pe `operatieCuRand` de azi).
+    'p': ['test/unit/textura.program.test.ts', 'test/unit/export.textura.test.ts'],
 }

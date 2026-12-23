@@ -39,8 +39,9 @@ o('N03', IM, '      if ((rgba[p + 3] ?? 0) < 128) { out[rand + x] = NaN; continu
 o('N04', IM, '        if (u !== u) continue;\n', '        if (u !== u) { sw += w[k] ?? 0; continue; }\n', 'nucleu', 'netezirea numără golurile (le umple cu 0)')
 o('N05', IM, '    out[k] = v !== v ? NaN : o.albSus ? o.baza + v * o.inaltime : o.baza + (1 - v) * o.inaltime;',
   '    out[k] = v !== v ? NaN : o.albSus ? o.baza + v * o.inaltime : o.baza + v * o.inaltime;', 'nucleu', 'negru = sus ignorat')
-o('N06', DA, 'Math.min(CODURI, Math.max(0, Math.round((v - m) / p)))', 'Math.min(CODURI, Math.max(0, Math.floor((v - m) / p)))', 'nucleu',
-  'floor în locul lui round la cod')
+# 3.Bs (23.12): mutată pe codul de azi (8c0dcbce7: dalele „în sus” rotunjesc cu ceil; implicit, tot round)
+o('N06', DA, '(sus ? Math.ceil : Math.round)((v - m) / p)', '(sus ? Math.ceil : Math.floor)((v - m) / p)', 'nucleu',
+  'floor în locul lui round la cod (dalele obișnuite, nu cele „în sus”)')
 o('N07', DA, '  if (goale === 0 && m === M) return { fel: \'constanta\', m };', '  if (m === M) return { fel: \'constanta\', m };', 'nucleu',
   'o dală cu goluri și o singură valoare, făcută constantă (golurile se pierd)')
 o('N08', DA, '    coduri[k] = v !== v ? COD_GOL : p === 0', '    coduri[k] = v !== v ? 0 : p === 0', 'nucleu', 'golul codat 0')

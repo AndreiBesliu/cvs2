@@ -68,8 +68,9 @@ o('J20', T, "  return c.inchis && kw.some((k) => {", "  return false && kw.some(
   'o parte care se strânge, dar rămâne (insula din „O”), se socotește mâncată')
 o('J21', T, "    const rest = g.rest.filter((x) => laturaPunctelor(K, x.proba) === s).map((x) => x.e);",
   "    const rest: ElementNou[] = [];", 'spatiu', 'restul cuțitului deschis (o insulă din fâșie) nu se mai verifică')
-o('J22', T, "    for (const y of x.rest) rest.set(y.e.surse[0]?.nod ?? `#${rest.size}`, y.e);",
-  "    for (const y of x.rest) rest.set(`#${rest.size}`, y.e);", 'spatiu', 'restul păstrat de ambele părți intră de două ori')
+# 3.Bs (23.12): mutată pe codul de azi (29bfeb2f7: cheia restului, scoasă într-o variabilă pentru gruparea îmbinării)
+o('J22', T, "      const cheie = y.e.surse[0]?.nod ?? `#${rest.size}`;",
+  "      const cheie = `#${rest.size}`;", 'spatiu', 'restul păstrat de ambele părți intră de două ori')
 # Partea pură a uneltei.
 o('K01', C, "  const h = latime / 2;\n  const normala", "  const h = latime;\n  const normala", 'unealta', 'fâșia arătată, cu toată lățimea de fiecare parte')
 o('K02', C, "    const n = l > 1e-9 ? { x: s.x / l, y: s.y / l } : ((n1 ?? n0) as P);",
@@ -78,12 +79,16 @@ o('K02', C, "    const n = l > 1e-9 ? { x: s.x / l, y: s.y / l } : ((n1 ?? n0) a
 o('K03', S, "  return o.inchide && o.intre !== 'nimic' ? { fel: o.intre, latime: o.latime } : undefined;",
   "  return o.intre !== 'nimic' ? { fel: o.intre, latime: o.latime } : undefined;", 'unealta', 'spațiul cerut și fără închidere')
 # Interfața (e2e).
-o('H01', U, "...(intreCerut ? { intre: intreCerut } : {}) };", "};", 'e2e', 'unealta nu trimite spațiul')
+# 3.Bs (23.12): mutată pe codul de azi (03a23ff3e: cererea are și îmbinarea, pe rândul următor)
+o('H01', U, " ...(intreCerut ? { intre: intreCerut } : {}),", "", 'e2e', 'unealta nu trimite spațiul')
 o('H02', P, "      ...(intre ? { intre } : {}),\n", '', 'e2e', 'panoul nu trimite spațiul')
 o('H03', G, "checked={o.intre === x} disabled={!o.inchide}", "checked={o.intre === x}", 'e2e', '„Între bucăți” nu se stinge fără închidere')
-o('H04', G, "          if (v !== null && latimeBuna(v)) schimbaOptiuniTaiere({ latime: v });\n", '', 'e2e', 'lățimea scrisă nu ajunge în opțiuni')
-o('H05', P, "  const fasie = intre ? { fasie: intre.latime } : {};", "  const fasie = {};", 'e2e', 'fâșia nu se arată în jurul liniei din panou')
-o('H06', U, "    const fasie = latimeFasie > 0 ? fasieAproximativa(cale, latimeFasie) : null;", "    const fasie = null;", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (03a23ff3e: lățimea e un CampMm, cu `bun={latimeBuna}` și `scrie`)
+o('H04', G, "scrie={(latime) => { schimbaOptiuniTaiere({ latime }); }}", "scrie={() => {}}", 'e2e', 'lățimea scrisă nu ajunge în opțiuni')
+# 3.Bs (23.12): mutată pe codul de azi (03a23ff3e: fâșia stă în `desprel`, alături de dinții îmbinării)
+o('H05', P, " : intre ? { fasie: intre.latime } : {};", " : {};", 'e2e', 'fâșia nu se arată în jurul liniei din panou')
+# 3.Bs (23.12): mutată pe codul de azi (03a23ff3e: fâșia se arată doar fără îmbinare; ancora, pe lățimea ei)
+o('H06', U, "const latimeFasie = intre?.latime ?? 0;", "const latimeFasie = 0;", 'e2e',
   'fâșia nu se arată cât tragi')
 o('H07', U, "  if (cuOptiuni && intre) activeOptiuni.push(", "  if (false && intre) activeOptiuni.push(", 'e2e', 'sfatul nu spune spațiul')
 o('H08', U, "        const b = capatConstrans('linie', a0, q, m);", "        const b = capatConstrans('linie', a0, q, { ...m, shift: false });", 'e2e',

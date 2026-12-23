@@ -27,7 +27,8 @@ o('E01', A, "        setMod((x) => (x === 'scriitor' ? 'telefon-cont' : x));\n",
 o('E02', A, " || mod === 'necitita' || mod === 'telefon-cont';", " || mod === 'necitita';", 'e2e', 'mesajul se arată, dar fila scrie')
 o('E03', A, 'gol: planseGoale(curenta.current.istoric.doc) })) {', 'gol: true })) {', 'e2e', 'fereastra se deschide și peste o planșă plină')
 o('E04', A, 'proiecteleLaPornire({ telefon: peTelefon(),', 'proiecteleLaPornire({ telefon: false,', 'e2e', 'telefonul pornește pe planșa goală')
-o('E05', A, '      if (!peTelefon()) return undefined;\n', '      if (peTelefon()) return undefined;\n', 'e2e', 'modul doar de citit pe calculator, nu pe telefon')
+# 3.Bs (23.12): mutată pe codul de azi (a05d7c991: legătura cu contul se citește într-un `Promise.all`, doar pe telefon)
+o('E05', A, '      peTelefon() ? m.legaturaContului(idProiect)', '      !peTelefon() ? m.legaturaContului(idProiect)', 'e2e', 'modul doar de citit pe calculator, nu pe telefon')
 o('E06', A, "trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />",
   "trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.gcode'); } : null} />", 'e2e', 'exportul obișnuit în locul lui „Trimite la mașină”')
 o('E07', W, '                          {aici && trimite && peTelefon() ? (', '                          {aici && trimite ? (', 'e2e', '„Trimite la mașină” și pe calculator')

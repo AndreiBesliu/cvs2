@@ -27,44 +27,70 @@ E = 'extensii/trenulet/sursa/lego/lego.ts'
 A = 'extensii/trenulet/sursa/planificator/atelier.ts'
 T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 K = '  const ELICE = { butucR: 4, butucH: 8, tRad: 1.2, tVarf: 0.8, sageata: 0.04, radacina: 0.6, umplere: 0.85, statii: 28, perSuprafata: 12, con: 1.3 };'
+# 3.Bs (23.12): rândurile de azi ale câmpurilor din `eliceCote` (7b6a82ede: fiecare câmp trece prin `campElice(avert, v, a, b,
+# implicit, text, rot)`, cu textul marginii lângă el), întoarcerea cotelor (609d1e5ab: și grosimile) și apelul secțiunii paletei
+# în `elice` (769112743: coarda strânsă de `sectiunePaleta`, comună cu elicea de barcă și cu rotorul)
+ZL = 'const z = campElice(avert, d.palete, 2, 8, 3, x => tr`O elice are între 2 și 8 palete: am făcut-o cu ${x}.`, Math.round);'
+DL = 'const D = campElice(avert, d.diametru, 20, 200, 72, x => tr`Diametrul unei elice e între 20 și 200 mm: am făcut-o de ${x} mm.`), R = D / 2;'
+PL = 'const pd = campElice(avert, d.pas, 0.3, 1.5, 0.7, x => tr`Pasul unei elice e între 0,3 și 1,5 × diametrul: am făcut-o cu ${x}.`), P = pd * D;'
+LL = 'const lat = campElice(avert, d.latime, 15, 60, 30, x => tr`Lățimea paletei unei elice e între 15 și 60 % din rază: am făcut-o de ${x} %.`);'
+CR = 'bRad: beta(ELICE.butucR), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)), tRad, tVarf, avert };'
+SP = 'const sec = sectiunePaleta(cc => sectiuneElice(cc, t, profil), b, Math.max(x >= 0.5 ? 2.5 * t : t, cmax * g), ELICE.umplere * 2 * Math.PI * r / z, t, 8);'
 
 # Cotele din parametri: `eliceCote` (unitare).
-o('C01', E, 'const z = Math.round(Math.min(8, Math.max(2, nr(d.palete, 3))));', 'const z = Math.round(Math.min(8, Math.max(2, nr(d.palete, 4))));', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C01', E, ZL, ZL.replace('d.palete, 2, 8, 3, x', 'd.palete, 2, 8, 4, x'), 'elice',
   'elicea implicită cu 4 palete')
-o('C02', E, 'const z = Math.round(Math.min(8, Math.max(2, nr(d.palete, 3))));', 'const z = Math.round(Math.min(9, Math.max(2, nr(d.palete, 3))));', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C02', E, ZL, ZL.replace('d.palete, 2, 8, 3, x', 'd.palete, 2, 9, 3, x'), 'elice',
   '9 palete (pe butucul Ø8 nu mai au loc)')
-o('C03', E, 'const z = Math.round(Math.min(8, Math.max(2, nr(d.palete, 3))));', 'const z = Math.round(Math.min(8, Math.max(1, nr(d.palete, 3))));', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C03', E, ZL, ZL.replace('d.palete, 2, 8, 3, x', 'd.palete, 1, 8, 3, x'), 'elice',
   'o singură paletă (neechilibrată)')
-o('C04', E, 'const z = Math.round(Math.min(8, Math.max(2, nr(d.palete, 3))));', 'const z = Math.floor(Math.min(8, Math.max(2, nr(d.palete, 3))));', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C04', E, ZL, ZL.replace('Math.round);', 'Math.floor);'), 'elice',
   'paletele tăiate la întreg, nu rotunjite')
-o('C05', E, 'const D = Math.min(200, Math.max(20, nr(d.diametru, 72))), R = D / 2;', 'const D = Math.min(200, Math.max(20, nr(d.diametru, 64))), R = D / 2;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C05', E, DL, DL.replace('d.diametru, 20, 200, 72,', 'd.diametru, 20, 200, 64,'), 'elice',
   'diametrul implicit, 64')
-o('C06', E, 'const D = Math.min(200, Math.max(20, nr(d.diametru, 72))), R = D / 2;', 'const D = Math.min(220, Math.max(20, nr(d.diametru, 72))), R = D / 2;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C06', E, DL, DL.replace('d.diametru, 20, 200, 72,', 'd.diametru, 20, 220, 72,'), 'elice',
   'diametrul până la 220 (cât masa imprimantei)')
-o('C07', E, 'const D = Math.min(200, Math.max(20, nr(d.diametru, 72))), R = D / 2;', 'const D = Math.min(200, Math.max(10, nr(d.diametru, 72))), R = D / 2;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C07', E, DL, DL.replace('d.diametru, 20, 200, 72,', 'd.diametru, 10, 200, 72,'), 'elice',
   'diametrul de la 10 (palete de 1 mm pe butucul Ø8)')
-o('C08', E, 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.7))), P = pd * D;', 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.8))), P = pd * D;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C08', E, PL, PL.replace('d.pas, 0.3, 1.5, 0.7,', 'd.pas, 0.3, 1.5, 0.8,'), 'elice',
   'pasul implicit, 0,8')
-o('C09', E, 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.7))), P = pd * D;', 'const pd = Math.min(2, Math.max(0.3, nr(d.pas, 0.7))), P = pd * D;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C09', E, PL, PL.replace('d.pas, 0.3, 1.5, 0.7,', 'd.pas, 0.3, 2, 0.7,'), 'elice',
   'pasul până la 2')
-o('C10', E, 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.7))), P = pd * D;', 'const pd = Math.min(1.5, Math.max(0.2, nr(d.pas, 0.7))), P = pd * D;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C10', E, PL, PL.replace('d.pas, 0.3, 1.5, 0.7,', 'd.pas, 0.2, 1.5, 0.7,'), 'elice',
   'pasul de la 0,2 (paleta culcată, consola de 3 mm pe strat)')
-o('C11', E, 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.7))), P = pd * D;', 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.7))), P = pd * R;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C11', E, PL, PL.replace('P = pd * D;', 'P = pd * R;'), 'elice',
   'pasul față de rază, nu față de diametru')
-o('C12', E, 'const lat = Math.min(60, Math.max(15, nr(d.latime, 30)));', 'const lat = Math.min(60, Math.max(15, nr(d.latime, 35)));', 'elice', 'lățimea implicită, 35 %')
-o('C13', E, 'const lat = Math.min(60, Math.max(15, nr(d.latime, 30)));', 'const lat = Math.min(70, Math.max(15, nr(d.latime, 30)));', 'elice', 'lățimea până la 70 %')
-o('C14', E, 'const lat = Math.min(60, Math.max(15, nr(d.latime, 30)));', 'const lat = Math.min(60, Math.max(10, nr(d.latime, 30)));', 'elice', 'lățimea de la 10 %')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C12', E, LL, LL.replace('d.latime, 15, 60, 30,', 'd.latime, 15, 60, 35,'), 'elice', 'lățimea implicită, 35 %')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C13', E, LL, LL.replace('d.latime, 15, 60, 30,', 'd.latime, 15, 70, 30,'), 'elice', 'lățimea până la 70 %')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei trec prin `campElice`, cu plaja și implicitul ca argumente)
+o('C14', E, LL, LL.replace('d.latime, 15, 60, 30,', 'd.latime, 10, 60, 30,'), 'elice', 'lățimea de la 10 %')
 o('C15', E, 'const plata = d.paleta === "plata", b70 = Math.atan(P / (2 * Math.PI * 0.7 * R));',
   'const plata = d.paleta !== "plata", b70 = Math.atan(P / (2 * Math.PI * 0.7 * R));', 'elice', 'paleta plată și cea răsucită, pe dos')
 o('C16', E, 'const plata = d.paleta === "plata", b70 = Math.atan(P / (2 * Math.PI * 0.7 * R));',
   'const plata = d.paleta === "plata", b70 = Math.atan(P / (2 * Math.PI * 0.75 * R));', 'elice', 'paleta plată, cu unghiul de la 75 % din rază')
 o('C17', E, 'const beta = (r: number) => (plata ? b70 : Math.atan(P / (2 * Math.PI * r)));', 'const beta = (r: number) => (plata ? b70 : Math.atan(P / (Math.PI * r)));', 'elice',
   'unghiul paletei răsucite, cu pasul dublu')
-o('C18', E, 'bRad: beta(ELICE.butucR), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)) };', 'bRad: beta(R), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)) };', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: cotele întorc și grosimile paletei, `tRad, tVarf`, înaintea textelor)
+o('C18', E, CR, CR.replace('bRad: beta(ELICE.butucR),', 'bRad: beta(R),'), 'elice',
   'unghiul de lângă butuc, cel de la vârf')
-o('C19', E, 'bRad: beta(ELICE.butucR), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)) };', 'bRad: beta(ELICE.butucR), bVarf: beta(R), consola: 0.2 * Math.tan(beta(R)) };', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: cotele întorc și grosimile paletei, `tRad, tVarf`, înaintea textelor)
+o('C19', E, CR, CR.replace('consola: 0.2 / Math.tan', 'consola: 0.2 * Math.tan'), 'elice',
   'consola la vârf, pe dos (0,2 · tan β)')
-o('C20', E, 'bRad: beta(ELICE.butucR), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)) };', 'bRad: beta(ELICE.butucR), bVarf: beta(R), consola: 0.3 / Math.tan(beta(R)) };', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: cotele întorc și grosimile paletei, `tRad, tVarf`, înaintea textelor)
+o('C20', E, CR, CR.replace('consola: 0.2 / Math.tan', 'consola: 0.3 / Math.tan'), 'elice',
   'consola pe strat de 0,3')
 
 # Secțiunea: `sectiuneElice` (unitare).
@@ -100,20 +126,26 @@ o('P08', E, 'let g = forma === "drept" ? 1 :', 'let g = forma !== "drept" ? 1 :'
 o('P09', E, K, K.replace('radacina: 0.6,', 'radacina: 0.8,'), 'elice', 'rădăcina, 80 % din coardă')
 o('P10', E, 'g *= ELICE.radacina + (1 - ELICE.radacina) * Math.min(1, x / 0.25);', 'g *= ELICE.radacina + (1 - ELICE.radacina) * Math.min(1, x / 0.5);', 'elice',
   'rădăcina se lărgește pe jumătate din paletă')
-o('P11', E, 'const t = ELICE.tRad - (ELICE.tRad - ELICE.tVarf) * x;', 'const t = ELICE.tRad - (ELICE.tRad - ELICE.tVarf) * x * x;', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: grosimile paletei vin din cote, `q.tRad`, `q.tVarf`, îngroșate peste Ø80)
+o('P11', E, 'const t = q.tRad - (q.tRad - q.tVarf) * x;', 'const t = q.tRad - (q.tRad - q.tVarf) * x * x;', 'elice',
   'grosimea scade pătratic spre vârf')
-o('P12', E, 'let c = Math.max(x >= 0.5 ? 2.5 * t : t, cmax * g), sec = roteste(c);\n      for (let k = 0; k < 8; k++) {', 'let c = Math.max(x >= 0.5 ? 1.5 * t : t, cmax * g), sec = roteste(c);\n      for (let k = 0; k < 8; k++) {', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (769112743: coarda strânsă de `sectiunePaleta`, cu coarda de pornire, pasul dintre palete și numărul pașilor ca argumente)
+o('P12', E, SP, SP.replace('x >= 0.5 ? 2.5 * t : t', 'x >= 0.5 ? 1.5 * t : t'), 'elice',
   'vârful rotunjitei, strâns la 1,5 grosimi')
-o('P13', E, 'let c = Math.max(x >= 0.5 ? 2.5 * t : t, cmax * g), sec = roteste(c);\n      for (let k = 0; k < 8; k++) {', 'let c = Math.max(x >= 0.5 ? 2.5 * t : t, cmax), sec = roteste(c);\n      for (let k = 0; k < 8; k++) {', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (769112743: coarda strânsă de `sectiunePaleta`, cu coarda de pornire, pasul dintre palete și numărul pașilor ca argumente)
+o('P13', E, SP, SP.replace('cmax * g),', 'cmax),'), 'elice',
   'coarda fără formă (toate paletele drepte, cu rădăcina lată)')
 o('P14', E, K, K.replace('umplere: 0.85,', 'umplere: 1.0,'), 'elice', 'paletele umplu tot pasul (se ating la butuc)')
-o('P15', E, 'const U = ELICE.umplere * 2 * Math.PI * r / z,', 'const U = ELICE.umplere * 2 * Math.PI * r / (z - 1),', 'elice', 'pasul dintre palete, socotit cu o paletă mai puțin')
-o('P16', E, '        if (lat <= U) break;\n        c = Math.max(t, c * U / lat * 0.995); sec = roteste(c);', '        if (c * Math.cos(b) <= U) break;\n        c = Math.max(t, c * U / lat * 0.995); sec = roteste(c);', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (769112743: coarda strânsă de `sectiunePaleta`, cu coarda de pornire, pasul dintre palete și numărul pașilor ca argumente)
+o('P15', E, SP, SP.replace('Math.PI * r / z, t, 8);', 'Math.PI * r / (z - 1), t, 8);'), 'elice', 'pasul dintre palete, socotit cu o paletă mai puțin')
+# 3.Bs (23.12): mutată pe codul de azi (769112743: bucla care strânge coarda e în `sectiunePaleta`, comună cu elicea de barcă și cu rotorul; condiția ei, pe lățimea pe cerc)
+o('P16', E, 'for (let k = 0; k < pasi && latimePeCerc(sec) > U; k++)', 'for (let k = 0; k < pasi && c * Math.cos(b) > U; k++)', 'elice',
   'limita corzii, doar pe coarda proiectată (fără grosimea secțiunii)')
-o('P17', E, '      for (let k = 0; k < 8; k++) {\n        const lat = Math.max(...sec.map(p => p[0])) - Math.min(...sec.map(p => p[0]));',
-  '      for (let k = 0; k < 0; k++) {\n        const lat = Math.max(...sec.map(p => p[0])) - Math.min(...sec.map(p => p[0]));', 'elice', 'coarda nelimitată (paletele late se întrepătrund)')
-o('P18', E, 'sectiuneElice(cc, t, profil)\n        .map(([u, v]): P2 => [(u - cc / 2) * Math.cos(b) - v * Math.sin(b), (u - cc / 2) * Math.sin(b) + v * Math.cos(b)]);',
-  'sectiuneElice(cc, t, profil)\n        .map(([u, v]): P2 => [(u - cc / 2) * Math.cos(b) + v * Math.sin(b), (u - cc / 2) * Math.sin(b) + v * Math.cos(b)]);', 'elice', 'secțiunea forfecată, nu rotită (grosimea se strică)')
+# 3.Bs (23.12): mutată pe codul de azi (769112743: numărul pașilor care strâng coarda e argumentul `pasi` al lui `sectiunePaleta`, 8 la elice)
+o('P17', E, SP, SP.replace('Math.PI * r / z, t, 8);', 'Math.PI * r / z, t, 0);'), 'elice', 'coarda nelimitată (paletele late se întrepătrund)')
+# 3.Bs (23.12): mutată pe codul de azi (769112743: rotirea secțiunii cu β e în `sectiunePaleta`, comună cu elicea de barcă și cu rotorul)
+o('P18', E, '[(u - cc / 2) * Math.cos(b) - v * Math.sin(b), (u - cc / 2) * Math.sin(b) + v * Math.cos(b)]);',
+  '[(u - cc / 2) * Math.cos(b) + v * Math.sin(b), (u - cc / 2) * Math.sin(b) + v * Math.cos(b)]);', 'elice', 'secțiunea forfecată, nu rotită (grosimea se strică)')
 o('P19', E, 'return { r, sec: sec.map(([s, h]): P2 => [s, h - zmin]) };\n    });\n    const hRad', 'return { r, sec: sec.map(([s, h]): P2 => [s, h]) };\n    });\n    const hRad', 'elice',
   'secțiunile rămân centrate pe coardă (jumătate din paletă sub masă)')
 o('P20', E, 'const zmin = Math.min(...sec.map(p => p[1]));\n      return { r, sec: sec.map(([s, h]): P2 => [s, h - zmin]) };', 'const zmin = Math.min(...sec.map(p => p[1])) - 0.3;\n      return { r, sec: sec.map(([s, h]): P2 => [s, h - zmin]) };', 'elice', 'paleta la 0,3 mm deasupra mesei (în aer)')
@@ -156,13 +188,17 @@ o('X02', E, '(x <= 0.55 ? 1 : Math.sqrt(Math.max(0, 1 - ((x - 0.55) / 0.45) ** 2
   'rotunjita, fără garda radicalului (la vârf, un rest de rotunjire negativ ar da NaN)')
 
 # Avertismentele (unitare).
-o('V01', E, 'if (Number.isFinite(+(d.palete as number)) && q.z !== +(d.palete as number)) avert.push(tr`O elice are', 'if (Number.isFinite(+(d.palete as number)) && q.z === +(d.palete as number)) avert.push(tr`O elice are', 'elice',
-  'paletele în afara plajei, nespuse (și spuse când sunt în plajă)')
-o('V02', E, 'if (Number.isFinite(+(d.diametru as number)) && q.D !== +(d.diametru as number)) avert.push(tr`Diametrul unei elice e', 'if (false) avert.push(tr`Diametrul unei elice e', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: avertismentele nu se mai scriu în `elice` după cote: le pune `campElice` în `avert`, cu textul fiecărui câmp lângă el)
+o('V01', E, ZL, ZL.replace('campElice(avert, d.palete', 'campElice([], d.palete'), 'elice',
+  'paletele în afara plajei, nespuse')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: avertismentele nu se mai scriu în `elice` după cote: le pune `campElice` în `avert`, cu textul fiecărui câmp lângă el)
+o('V02', E, DL, DL.replace('campElice(avert, d.diametru', 'campElice([], d.diametru'), 'elice',
   'diametrul în afara plajei, nespus')
-o('V03', E, 'avert.push(tr`O elice are între 2 și 8 palete: am făcut-o cu ${q.z}.`);', 'avert.push(tr`O elice are între 2 și 8 palete: am făcut-o cu ${d.palete}.`);', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: textul paletelor primește valoarea făcută, `x`, de la `campElice`)
+o('V03', E, ZL, ZL.replace('am făcut-o cu ${x}.`', 'am făcut-o cu ${d.palete}.`'), 'elice',
   'avertismentul spune paletele cerute, nu cele făcute')
-o('V04', E, 'avert.push(tr`Diametrul unei elice e între 20 și 200 mm: am făcut-o de ${q.D} mm.`);', 'avert.push(tr`Diametrul unei elice e între 20 și 200 mm: am făcut-o de ${q.R} mm.`);', 'elice',
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: textul diametrului primește valoarea făcută, `x`, de la `campElice`)
+o('V04', E, DL, DL.replace('am făcut-o de ${x} mm.`', 'am făcut-o de ${+x / 2} mm.`'), 'elice',
   'avertismentul spune raza')
 o('V05', E, 'conicaDubla, senila, elice, eliceBarca, ventilator, roataPalete,', 'conicaDubla, senila, eliceBarca, ventilator, roataPalete,', 'elice', 'elicea scoasă din tipurile motorului')
 
@@ -191,11 +227,13 @@ o('E13', A, 'const paleta = c.plata ? tr`Paleta plată, la ${g(c.bVarf)}° de la
   'textul elicei: plata și răsucita, pe dos')
 o('E14', A, 'tr`Paleta răsucită: ${g(c.bRad)}° lângă butuc, ${g(c.bVarf)}° la vârf.`;', 'tr`Paleta răsucită: ${g(c.bVarf)}° lângă butuc, ${g(c.bRad)}° la vârf.`;', 'e2e',
   'textul elicei: unghiurile de la butuc și de la vârf, inversate')
-o('E15', A, 'return tr`Pasul ${fmt(c.P, 0)} mm (${fmt(c.pd, 2)} × diametrul).` + " " + paleta;',
-  'return tr`Pasul ${fmt(c.D, 0)} mm (${fmt(c.pd, 2)} × diametrul).` + " " + paleta;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: textul elicei spune la urmă și grosimea paletei peste Ø80, `textGrosime(c)`)
+o('E15', A, 'return tr`Pasul ${fmt(c.P, 0)} mm (${fmt(c.pd, 2)} × diametrul).` + " " + paleta + textGrosime(c);',
+  'return tr`Pasul ${fmt(c.D, 0)} mm (${fmt(c.pd, 2)} × diametrul).` + " " + paleta + textGrosime(c);', 'e2e',
   'textul elicei: diametrul în locul pasului')
 # E16 (consola la milimetru) a plecat cu textul consolei, în paragraful tipăririi (felia 3.Cm-2; otrăvurile lui, în 3.Cm-2.py)
-o('E16', A, '× diametrul).` + " " + paleta;', '× diametrul).`;', 'e2e', 'textul elicei fără paleta (unghiurile)')
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: textul elicei spune la urmă și grosimea paletei peste Ø80, `textGrosime(c)`)
+o('E16', A, '× diametrul).` + " " + paleta + textGrosime(c);', '× diametrul).` + textGrosime(c);', 'e2e', 'textul elicei fără paleta (unghiurile)')
 L1 = '    "6041": { palete: 3, diametru: 27.4, pas: 0.93, latime: 60, forma: "drept", paleta: "plata", sens: "stanga", gaura: "x" },'
 L2 = '    "92842": { palete: 3, diametru: 43.1, pas: 0.59, latime: 29, forma: "drept", paleta: "plata", sens: "dreapta", gaura: "r" },'
 L3 = '    "15790": { palete: 3, diametru: 73.9, pas: 0.59, latime: 25, forma: "drept", paleta: "plata", sens: "dreapta", gaura: "r" },'
@@ -226,19 +264,32 @@ o('F03', A, 'alege("#at-el-profil", v => { p.profil = v; });', 'alege("#at-el-pr
 o('F04', A, 'alege("#at-el-sens", v => { p.sens = v; });', 'alege("#at-el-sens", v => { p.sens = "dreapta"; });', 'e2e', 'sensul: stânga nu se poate alege')
 o('F05', A, 'alege("#at-el-gaura", v => { p.gaura = v; });', 'alege("#at-el-gaura", v => { p.gaura = v === "b" ? "r" : v; });', 'e2e', 'gaura: bara devine rotundă')
 o('F06', A, 'alege("#at-el-con", v => { p.con = v; });', 'alege("#at-el-con", v => { p.con = "nu"; });', 'e2e', 'conul nu se poate alege')
-o('F07', A, 'camp("#at-el-palete", 0, 2, 8, v => { p.palete = v; });', 'camp("#at-el-palete", 0, 2, 9, v => { p.palete = v; });', 'e2e', 'câmpul paletelor primește 9')
-o('F08', A, 'camp("#at-el-palete", 0, 2, 8, v => { p.palete = v; });', 'camp("#at-el-palete", 0, 1, 8, v => { p.palete = v; });', 'e2e', 'câmpul paletelor primește 1')
-o('F09', A, 'camp("#at-el-palete", 0, 2, 8, v => { p.palete = v; });', 'camp("#at-el-palete", 1, 2, 8, v => { p.palete = v; });', 'e2e', 'paletele cu zecimală (4,4 palete)')
-o('F10', A, 'camp("#at-el-diam", 1, 20, 200, v => { p.diametru = v; });', 'camp("#at-el-diam", 1, 20, 201, v => { p.diametru = v; });', 'e2e', 'câmpul diametrului primește 200,1')
-o('F11', A, 'camp("#at-el-diam", 1, 20, 200, v => { p.diametru = v; });', 'camp("#at-el-diam", 1, 19, 200, v => { p.diametru = v; });', 'e2e', 'câmpul diametrului primește 19,9')
-o('F12', A, 'camp("#at-el-diam", 1, 20, 200, v => { p.diametru = v; });', 'camp("#at-el-diam", 0, 20, 200, v => { p.diametru = v; });', 'e2e', 'diametrul rotunjit la milimetru')
-o('F13', A, 'camp("#at-el-pas", 2, 0.3, 1.5, v => { p.pas = v; });', 'camp("#at-el-pas", 2, 0.3, 1.6, v => { p.pas = v; });', 'e2e', 'câmpul pasului primește 1,51')
-o('F14', A, 'camp("#at-el-pas", 2, 0.3, 1.5, v => { p.pas = v; });', 'camp("#at-el-pas", 2, 0.2, 1.5, v => { p.pas = v; });', 'e2e', 'câmpul pasului primește 0,29')
-o('F15', A, 'camp("#at-el-pas", 2, 0.3, 1.5, v => { p.pas = v; });', 'camp("#at-el-pas", 3, 0.3, 1.5, v => { p.pas = v; });', 'e2e', 'pasul la miime (1,204)')
-o('F16', A, 'camp("#at-el-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-el-lat", 0, 15, 61, v => { p.latime = v; });', 'e2e', 'câmpul lățimii primește 61')
-o('F17', A, 'camp("#at-el-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-el-lat", 0, 14, 60, v => { p.latime = v; });', 'e2e', 'câmpul lățimii primește 14')
-o('F18', A, 'camp("#at-el-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-el-lat", 1, 15, 60, v => { p.latime = v; });', 'e2e', 'lățimea cu zecimală (44,6)')
-o('F19', A, 'camp("#at-el-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-el-lat", 0, 15, 60, v => { p.pas = 0.7; });', 'e2e', 'câmpul lățimii nu ajunge în piesă')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F07', A, 'campElice("#at-el-palete", p, "palete", 0, 2, 8, cote);', 'campElice("#at-el-palete", p, "palete", 0, 2, 9, cote);', 'e2e', 'câmpul paletelor primește 9')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F08', A, 'campElice("#at-el-palete", p, "palete", 0, 2, 8, cote);', 'campElice("#at-el-palete", p, "palete", 0, 1, 8, cote);', 'e2e', 'câmpul paletelor primește 1')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F09', A, 'campElice("#at-el-palete", p, "palete", 0, 2, 8, cote);', 'campElice("#at-el-palete", p, "palete", 1, 2, 8, cote);', 'e2e', 'paletele cu zecimală (4,4 palete)')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F10', A, 'campElice("#at-el-diam", p, "diametru", 1, 20, 200, cote);', 'campElice("#at-el-diam", p, "diametru", 1, 20, 201, cote);', 'e2e', 'câmpul diametrului primește 200,1')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F11', A, 'campElice("#at-el-diam", p, "diametru", 1, 20, 200, cote);', 'campElice("#at-el-diam", p, "diametru", 1, 19, 200, cote);', 'e2e', 'câmpul diametrului primește 19,9')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F12', A, 'campElice("#at-el-diam", p, "diametru", 1, 20, 200, cote);', 'campElice("#at-el-diam", p, "diametru", 0, 20, 200, cote);', 'e2e', 'diametrul rotunjit la milimetru')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F13', A, 'campElice("#at-el-pas", p, "pas", 2, 0.3, 1.5, cote);', 'campElice("#at-el-pas", p, "pas", 2, 0.3, 1.6, cote);', 'e2e', 'câmpul pasului primește 1,51')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F14', A, 'campElice("#at-el-pas", p, "pas", 2, 0.3, 1.5, cote);', 'campElice("#at-el-pas", p, "pas", 2, 0.2, 1.5, cote);', 'e2e', 'câmpul pasului primește 0,29')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F15', A, 'campElice("#at-el-pas", p, "pas", 2, 0.3, 1.5, cote);', 'campElice("#at-el-pas", p, "pas", 3, 0.3, 1.5, cote);', 'e2e', 'pasul la miime (1,204)')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F16', A, 'campElice("#at-el-lat", p, "latime", 0, 15, 60, cote);', 'campElice("#at-el-lat", p, "latime", 0, 15, 61, cote);', 'e2e', 'câmpul lățimii primește 61')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F17', A, 'campElice("#at-el-lat", p, "latime", 0, 15, 60, cote);', 'campElice("#at-el-lat", p, "latime", 0, 14, 60, cote);', 'e2e', 'câmpul lățimii primește 14')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F18', A, 'campElice("#at-el-lat", p, "latime", 0, 15, 60, cote);', 'campElice("#at-el-lat", p, "latime", 1, 15, 60, cote);', 'e2e', 'lățimea cu zecimală (44,6)')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile elicei din editor trec prin `campElice(id, p, cheie, zec, a, b, cote)`, care aduce valoarea în plajă și o spune)
+o('F19', A, 'campElice("#at-el-lat", p, "latime", 0, 15, 60, cote);', 'campElice("#at-el-lat", p, "lat", 0, 15, 60, cote);', 'e2e', 'câmpul lățimii nu ajunge în piesă (scris pe altă cheie)')
 o('R01', A, '    pune({ ...d, sens: "stanga" }, n);\n    salveaza(); randeazaLista();\n    toast(tr`${n} × perechea de elice',
   '    pune({ ...d, sens: "dreapta" }, n);\n    salveaza(); randeazaLista();\n    toast(tr`${n} × perechea de elice', 'e2e', '„Fă perechea” pune două elice pe dreapta')
 o('R02', A, '    pune({ ...d, sens: "dreapta" }, n);\n    pune({ ...d, sens: "stanga" }, n);', '    pune({ ...d }, n);\n    pune({ ...d, sens: "stanga" }, n);', 'e2e',

@@ -159,9 +159,13 @@ o('L06', ME, '      if (start) P.push(start[0], start[1]);', '', 'nuc', 'calea n
 o('L07', ME, '      if (!inchisa) { const fin = loc(mu[alt]); if (fin) P.push(fin[0], fin[1]); }', '', 'nuc', 'calea nu ajunge în joncțiune')
 
 # ---- Punctele, plafonul, ieșirea ----
-o('X01', ME, '    if (!mu.a && !mu.b && lungimeXY(mu.P) < 0.5) { puncte++; continue; }', '    if (!mu.a && !mu.b && lungimeXY(mu.P) < 0) { puncte++; continue; }', 'nuc',
+# 3.Bs (23.12): mutată pe codul de azi (dbc743190, 25.3↑d: punctele le numără pasul pe bucățile de cerneală, `bucati`; o bucată
+# mai scurtă decât grosimea ei e punct, fără căile ei; altfel îi rămâne dreapta axei, aici de lungime aproape zero)
+o('X01', ME, '    if (scurta && !varf) {', '    if (false) {', 'nuc',
   'un disc retras la un punct dă o cale de lungime zero')
-o('X02', ME, '  for (const p of schelet) if (grad[p] === 0) puncte++;', '', 'nuc', 'pixelul izolat nu se numără')
+# 3.Bs (23.12): mutată pe codul de azi (dbc743190, 25.3↑d: pixelul izolat e o bucată scurtă, numărată în `bucati` cu celelalte
+# puncte; căile lui se scot oricum, deci fără numărare punctul se pierde de tot)
+o('X02', ME, '      puncte++;\n', '', 'nuc', 'pixelul izolat nu se numără')
 o('X03', ME, "  if (nCai > PLAFON_TRASARE.contururi) return { ok: false, cod: 'prea-multe', raport: raport(0, 0) };", '', 'nuc', 'fără plafon')
 o('X04', ME, '      deschisa[k] = 1;', '', 'nuc', 'căile deschise ies închise')
 o('X05', ME, '      bucati = [...r.bucati, { tip: 0, x: r.sfarsit[0], y: r.sfarsit[1], c1x: 0, c1y: 0, c2x: 0, c2y: 0, de: 0, la: 0 }];',
@@ -169,8 +173,8 @@ o('X05', ME, '      bucati = [...r.bucati, { tip: 0, x: r.sfarsit[0], y: r.sfars
 
 # ---- Calculul, ușa ----
 o('U01', CT, "  if (c.rezultat === 'mediane') {", '  if (false) {', 'usa', 'cererea liniilor mediane dă contururi')
-o('U02', CT, '      transfer: deTransferat([r.cai.inceput, r.cai.tip, r.cai.xy, r.cai.exterior, r.cai.deschisa, r.cai.peLinie, ...late]),',
-  '      transfer: deTransferat([r.cai.inceput, r.cai.tip, r.cai.xy, r.cai.exterior, r.cai.peLinie, ...late]),', 'usa', '`deschisa` copiat, nu transferat')
+# 3.Bs (23.12): mutată pe codul de azi (906b5187a: transferul ia și tablourile foii, `...deFoaie`)
+o('U02', CT, 'r.cai.exterior, r.cai.deschisa, r.cai.peLinie, ...late', 'r.cai.exterior, r.cai.peLinie, ...late', 'usa', '`deschisa` copiat, nu transferat')
 o('U03', CA, "      cai.push({ varfuri, inchis: c.deschisa[k] !== 1 });", "      cai.push({ varfuri, inchis: true });", 'usa', 'liniile deschise ajung închise')
 o('U04', CA, "      laturi.push(c.deschisa[k] === 1 || c.peLinie?.[k] !== 0 ? 'pe-linie' : c.exterior[k] === 1 ? 'exterior' : 'interior');\n      continue;",
   "      laturi.push('exterior');\n      continue;", 'usa', 'liniile mediane tăiate pe exterior')
@@ -181,23 +185,34 @@ o('U06', CA, "    deschise: cai.filter((c, k) => !caleInchisa(c) || laturi[k] ==
 o('U07', CA, '      mediane: { grosimePx: grosime, bucle, jonctiuni, puncte, ...(parti ? { parti } : {}) },\n', '', 'usa', 'raportul fără grosime și puncte')
 
 # ---- Fereastra, dialogul (e2e) ----
-o('F01', CA, "      ...(peCulori ? { culori: a.culori } : a.rezultat === 'mediane' ? { rezultat: 'mediane', mediane: a.mediane } : {}),",
-  "      ...(peCulori ? { culori: a.culori } : {}),", 'e2e', '„Linii mediane” nu ajunge la worker')
-o('F02', FE, "  const fel = freza === undefined ? null : Math.abs(freza - grosimeMm) <= Math.max(0.05, 0.1 * grosimeMm) ? 'potrivita' : freza > grosimeMm ? 'lata' : 'ingusta';",
-  "  const fel = freza === undefined ? null : Math.abs(freza - grosimeMm) <= Math.max(0.05, 0.1 * grosimeMm) ? 'potrivita' : freza > grosimeMm ? 'ingusta' : 'lata';", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c4b2abc81, 25.3↑e: `rezultat` și opțiunile liniei mediane se cer separat, ca să meargă
+# și pe culori)
+o('F01', CA, "...(peCulori ? { culori: a.culori } : {}), ...(a.rezultat === 'mediane' ? { rezultat: 'mediane' } : {}),",
+  "...(peCulori ? { culori: a.culori } : {}),", 'e2e', '„Linii mediane” nu ajunge la worker')
+# 3.Bs (23.12): mutată pe codul de azi (405c2d1aa: felul frezei e acum funcția `felFreza`, cu aceeași regulă)
+o('F02', FE, "? 'potrivita' : freza > grosimeMm ? 'lata' : 'ingusta';", "? 'potrivita' : freza > grosimeMm ? 'ingusta' : 'lata';", 'e2e',
   'freza lată spusă îngustă')
 o('F03', AP, '          {...(frezaImport === undefined ? {} : { freza: frezaImport })}\n', '', 'e2e', 'freza foii nu ajunge la fereastră')
 o('F04', DI, "      {ok.deschise > 0 && (ok.format === 'imagine' && ok.trasare.mediane ? (", "      {ok.deschise > 0 && (false ? (", 'e2e',
   'dialogul spune „căi deschise” și nota grosimii liniei din fișier')
 o('F05', FE, '      g.globalAlpha = 0.3;\n      g.lineWidth = mediane.grosimePx;', '      g.globalAlpha = 0;\n      g.lineWidth = mediane.grosimePx;', 'e2e',
   'banda grosimii nu se vede')
-o('F06', DI, "  if (cod === 'gol' && format === 'imagine') return t(culori ? 'import.imagine.gol-culori' : puncte > 0 ? 'import.imagine.gol-mediane' : 'import.imagine.gol');",
-  "  if (cod === 'gol' && format === 'imagine') return t(culori ? 'import.imagine.gol-culori' : 'import.imagine.gol');", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (405c2d1aa: punctele liniei mediane se judecă întâi, și pe culori)
+o('F06', DI, "t(puncte > 0 ? 'import.imagine.gol-mediane' : culori", "t(culori", 'e2e',
   'un disc plin, refuzat cu textul pragului')
 o('F07', FE, "            {mediane && mediane.puncte > 0 && (\n              <p>\n                <span data-testid=\"trasare-puncte\">", "            {false && (\n              <p>\n                <span data-testid=\"trasare-puncte\">", 'e2e',
   'punctele nu se spun')
-o('F08', FE, "        {!peCulori && (\n          <label>\n            {t('import.trasare.rezultat')}", "        {false && (\n          <label>\n            {t('import.trasare.rezultat')}", 'e2e',
-  '„Rezultatul” lipsește')
+# 3.Bs (23.12): mutată pe codul de azi (405c2d1aa, 25.3↑c: „Rezultatul” se arată și pe culori, fără condiție în jurul lui)
+REZULTAT = (
+    "          <label>\n"
+    "            {t('import.trasare.rezultat')}\n"
+    "            <select value={alegeri.rezultat} data-camp=\"trasare-rezultat\" onChange={(e) => { onSchimba({ rezultat: e.target.value === 'mediane' ? 'mediane' : 'contururi' }); }}>\n"
+    "              <option value=\"contururi\">{t('import.trasare.rezultat.contururi')}</option>\n"
+    "              <option value=\"mediane\">{t('import.trasare.rezultat.mediane')}</option>\n"
+    "            </select>\n"
+    "          </label>\n"
+)
+o('F08', FE, REZULTAT, '          {false && (\n' + REZULTAT + '          )}\n', 'e2e', '„Rezultatul” lipsește')
 
 SETURI = {
     'nuc': ['test/unit/trasare.mediana.test.ts', 'test/unit/trasare.mediana.corpus.test.ts'],

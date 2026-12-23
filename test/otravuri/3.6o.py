@@ -26,7 +26,8 @@ o('D01', DR, '  : { ...i, ...s, ventilatoare: { ...i.ventilatoare, ...s.ventilat
 o('D02', DR, "export const sePoateRegla = (s: StareLucrare): boolean => s === 'imprima' || s === 'pauza';",
   "export const sePoateRegla = (s: StareLucrare): boolean => s === 'imprima';", 'driver', 'viteza și debitul refuzate în pauză')
 o('D03', DR, "  if (c.fel === 'homing') return esteLibera(s);", "  if (c.fel === 'homing') return true;", 'driver', 'homing-ul și cât imprimă')
-o('D04', DR, "  if (c.fel === 'viteza' || c.fel === 'debit') return sePoateRegla(s);", "  if (c.fel === 'viteza') return sePoateRegla(s);", 'driver',
+# 3.Bs (23.12): mutată pe codul de azi (6ec755afb: anularea unei piese a intrat în aceeași condiție).
+o('D04', DR, "  if (c.fel === 'viteza' || c.fel === 'debit' || c.fel === 'anuleazaPiesa')", "  if (c.fel === 'viteza' || c.fel === 'anuleazaPiesa')", 'driver',
   'debitul și fără lucrare')
 o('D05', DR, 'Number.isInteger(v) && v >= iv.min && v <= iv.max', 'v >= iv.min && v <= iv.max', 'driver', 'un număr cu zecimale trece drept întreg')
 o('D06', DR, "(inc === 'duza' ? i.duzaTinta : i.patTinta)", 'i.duzaTinta', 'sesiune', 'ținta patului citită din a duzei (răcirea singură)')
@@ -54,8 +55,8 @@ o('K14', CR, '      { gata: (x) => x.ocupata !== true, minMs: HOMING_MIN_MS, max
   '      { gata: () => true, minMs: HOMING_MIN_MS, maxMs: HOMING_MAX_MS },', 'driver', 'Z pleacă și cât imprimanta e ocupată')
 o('K15', CR, 'export const HOMING_MIN_MS = 1000;', 'export const HOMING_MIN_MS = 100;', 'driver', 'prea puțin de așteptat înaintea lui Z')
 o('K16', CR, "c.fel === 'viteza' ? { setFeedratePct: p } : { setFlowratePct: p }", '{ setFeedratePct: p }', 'driver', 'debitul trimis ca viteză')
-o('K17', CR, '    return { recunoscut: esteCreality(c), stare: c.stare, fisiere: c.fisiere, raspuns: c.inima ? RASPUNS_INIMA : null };',
-  '    return { recunoscut: esteCreality(c), stare: c.stare, fisiere: c.fisiere, raspuns: null };', 'driver', 'driverul nu răspunde la bătaia inimii')
+# 3.Bs (23.12): mutată pe codul de azi (9fc89cf51: răspunsul driverului poartă și istoricul și filmele).
+o('K17', CR, 'raspuns: c.inima ? RASPUNS_INIMA : null };', 'raspuns: null };', 'driver', 'driverul nu răspunde la bătaia inimii')
 o('K18', CR, "{ incalzitor: 'pat', max: maxim(i.patMax, MAX_PAT_K1) }", "{ incalzitor: 'pat', max: maxim(i.duzaMax, MAX_PAT_K1) }", 'driver',
   'maximul patului luat de la duză')
 o('K19', CR, '  lucrare: stareLucrare,', "  lucrare: () => 'libera',", 'sesiune', 'driverul spune mereu „liberă”')

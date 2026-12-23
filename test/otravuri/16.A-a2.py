@@ -17,6 +17,7 @@ S = 'src/app/frezeSincronizare.ts'
 ST = 'src/app/frezeStandard.ts'
 W = 'src/app/FrezeleMele.tsx'
 P = 'src/app/PanouProprietati.tsx'
+BP = 'src/app/bibliotecaProiect.ts'
 
 # Modelul (unitare: `freza.test.ts`).
 o('F01', F, '    if (rez.some((f) => f.id === s.id)) continue;\n', '', 'model', 'o freză standard care e deja se pune din nou')
@@ -48,7 +49,9 @@ o('S02', S, "    if (standard && !b.stare().standard && poateScrie) await b.pune
 o('E01', ST, "    await b.puneStandard(frezeleStandard(limba() === 'ro'), true);", "    await b.puneStandard(frezeleStandard(true), true);", 'e2e',
   'numele frezelor standard mereu în română')
 o('E02', W, '    void cuFrezeleStandard();\n', '', 'e2e', 'fereastra nu pune setul (doar panoul)')
-o('E03', P, '    void cuFrezeleStandard();\n', '', 'e2e', 'panoul nu pune setul: fără fereastră, rândul „Freza” lipsește')
+# 3.Bs (23.12): mutată pe codul de azi (5b875a266: biblioteca panoului, comună cu fereastra exportului, stă în
+# `bibliotecaProiect.ts`; acolo se pune și setul)
+o('E03', BP, '    void cuFrezeleStandard();\n', '', 'e2e', 'panoul nu pune setul: fără fereastră, rândul „Freza” lipsește')
 o('E04', W, '    void biblioteca.puneStandard(frezeleStandard(ro), false).then((r) => {', '    void biblioteca.puneStandard(frezeleStandard(ro), true).then((r) => {', 'e2e',
   'butonul unei biblioteci golite nu mai pune nimic')
 

@@ -36,7 +36,9 @@ o('N09', 'src/app/textNote.ts', "return n.prin ? t('editare.cote.nota.prin', { f
   'în browser: adâncimea fără unitate')
 o('N10', E, "(noteOperatii && foaie.instante.length > 0) ||", "", 'e2e',
   'în browser: pe o foaie fără cote, notele nu apar')
-o('N11', S, "pragCifre: 6, culoare: null, note: false },", "pragCifre: 6, culoare: null, note: true },", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (18bffcf88 și 46325e152: după `note` urmează acum `gauri` și `alege` în implicitele
+# comportamentului).
+o('N11', S, "pragCifre: 6, culoare: null, note: false, gauri", "pragCifre: 6, culoare: null, note: true, gauri", 'e2e',
   'în browser: notele pornite implicit')
 
 SETURI = {'unit': ['test/unit/note.operatii.test.ts']}

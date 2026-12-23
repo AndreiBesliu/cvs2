@@ -23,9 +23,11 @@ A = 'src/app/ExportConectat.tsx'
 o('S01', V, "f.origine, 'freza dreapta')", "undefined, 'freza dreapta')", 'model', 'fundul plat nu primește originea aleasă')
 o('S02', V, 'r.origine, nume)', 'undefined, nume)', 'model', 'frezele de rest (și ale dopului) nu primesc originea')
 o('S03', V, "b.freza.origine, 'freza dreapta')", "undefined, 'freza dreapta')", 'model', 'freza decupării benzii nu primește originea')
-o('S04', V, '    return { ...fara, nume: numeMana };', '    return { ...x, nume: numeMana };', 'model',
+# 3.Bs (23.12): mutată pe codul de azi (719ee7f08: freza scrisă de mână trece și prin valorile ei de lucru, `cuRegimMana`)
+o('S04', V, '    return cuRegimMana({ ...fara, nume: numeMana }, regimMana);', '    return cuRegimMana({ ...x, nume: numeMana }, regimMana);', 'model',
   '„scrisă de mână” lasă originea pe freza în plus')
-o('S05', V, '    if (!vechi?.biblioteca) return x;', '    if (!vechi?.biblioteca) return { ...x, nume: numeMana };', 'model',
+# 3.Bs (23.12): mutată pe codul de azi (719ee7f08: freza scrisă de mână trece și prin valorile ei de lucru, `cuRegimMana`)
+o('S05', V, '    if (!vechi?.biblioteca) return cuRegimMana(x, regimMana);', '    if (!vechi?.biblioteca) return cuRegimMana({ ...x, nume: numeMana }, regimMana);', 'model',
   'scrisă de mână peste o freză scrisă de mână îi schimbă numele')
 o('S06', V, "  if (origine.tais === undefined) delete c['tais'];", '', 'model', 'tăișul frezei de dinainte rămâne pe fundul plat')
 
@@ -33,7 +35,9 @@ o('S06', V, "  if (origine.tais === undefined) delete c['tais'];", '', 'model', 
 o('T01', R, 'if (fara && fara.cheie === cheie && acelasiLoc(fara.unde, unde)) return;', 'if (false) return;', 'model',
   'freza înlocuită ocupă încă T-ul')
 o('T02', R, 'a.rest === b.rest && a.k === b.k', 'a.rest === b.rest', 'model', 'toate frezele de rest ale listei ies, nu doar cea înlocuită')
-o('T03', R, 'turatie = origine?.regim?.turatie;', 'turatie = undefined as number | undefined;', 'model',
+# 3.Bs (23.12): mutată pe codul de azi (719ee7f08: fără origine, freza operației își spune turația scrisă de mână; otrava ia
+# turația originii, ca înainte)
+o('T03', R, 'turatie = origine?.regim?.turatie ?? (origine ? undefined : mana);', 'turatie = origine ? undefined : mana;', 'model',
   'frezele în plus nu-și spun turația (identitatea)')
 o('T04', R, "    if (fund) pune('fund', p.numarSculaFund, p.diametruSculaFund, p.origineFund);\n", '', 'model',
   'freza fundului plat nu se numără printre frezele ferestrei')
@@ -55,7 +59,9 @@ o('W04', F, 'diametruSculaBanda: ev.target.value, origineBanda: null', 'diametru
   'Ø-ul decupării schimbat de mână păstrează originea')
 o('W05', F, 'diametruSculaDop: ev.target.value, origineDop: null', 'diametruSculaDop: ev.target.value', 'e2e',
   'Ø-ul dopului schimbat de mână păstrează originea')
-o('W06', D, ', origine: p.origineFund } : null;', ' } : null;', 'e2e', 'Exportă nu primește originea fundului')
+# 3.Bs (23.12): mutată pe codul de azi (36ffa406c: și teșirea are fund plat cu origine; otrava rămâne pe V-carve)
+o('W06', D, "{ rest: restFund } : {}), origine: p.origineFund } : null;", "{ rest: restFund } : {}) } : null;", 'e2e',
+  'Exportă nu primește originea fundului')
 o('W07', D, 'pasLateral: pasLateralDop, origine: p.origineDop }', 'pasLateral: pasLateralDop }', 'e2e', 'Exportă nu primește originea dopului')
 o('W08', R, 'freza: { numar: fn, diametru: fd, origine: p.origineBanda }', 'freza: { numar: fn, diametru: fd }', 'e2e',
   'Exportă nu primește originea decupării benzii')
@@ -76,7 +82,9 @@ o('W17', D, "const cuBiblioteca = lista.some((r, k) => (oferiteRand[k]?.length ?
   'e2e', 'coloana listei apare și fără nimic de ales')
 
 # Aplicația.
-o('A01', A, 'pasLateral: o.fundPlat.pasLateral, origine: origineDin(o.fundPlat.scula),', 'pasLateral: o.fundPlat.pasLateral, origine: null,', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (36ffa406c: și teșirea are fund plat cu origine; otrava rămâne pe V-carve, cu frezele
+# de rest ale fundului)
+o('A01', A, 'origine: origineDin(o.fundPlat.scula),\n            ...(o.fundPlat.rest ?', 'origine: null,\n            ...(o.fundPlat.rest ?', 'e2e',
   'aplicația nu dă rândului originea fundului din document')
 o('A02', A, 'pasLateral: r.pasLateral, origine: origineDin(r.scula) });', 'pasLateral: r.pasLateral, origine: null });', 'e2e',
   'aplicația nu dă originea frezelor de rest (și ale dopului) din document')

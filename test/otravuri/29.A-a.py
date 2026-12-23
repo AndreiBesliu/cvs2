@@ -54,8 +54,9 @@ o('A19', AB, "  const coduri = reduceri.map((r) => (obiect(r) && typeof r['cod']
   "  const coduri = reduceri.map((r) => (obiect(r) ? r['id'] : null));", 'u', 'două reduceri cu același cod')
 o('A20', AB, "  if (!Array.isArray(n) || !n.every((x) => typeof x === 'string' && niveluri.has(x)) || new Set(n).size !== n.length) p.add('reducere-niveluri');",
   "  if (!Array.isArray(n)) p.add('reducere-niveluri');", 'u', 'o reducere pe un nivel care nu există')
-o('A21', AB, '  return problemeCatalog(x).length === 0 ? (x as Catalog) : null;', '  return x as Catalog;', 'u',
-  'un catalog stricat e citit')
+# 3.Bs (23.12): mutată pe codul de azi (f44983ada: catalogul bun trece și prin lista albă, `catalogCurat`)
+o('A21', AB, '  return problemeCatalog(x).length === 0 ? catalogCurat(x as Catalog) : null;', '  return x as Catalog;', 'u',
+  'un catalog stricat e citit (fără judecată)')
 o('A22', AB, "const PRO: readonly Capabilitate[] = [...HOBBY, 'cloud', '3d', 'planse', 'posturi-atelier'];",
   "const PRO: readonly Capabilitate[] = [...HOBBY, 'cloud', '3d', 'planse'];", 'u', 'Pro fără posturile atelierelor')
 o('A23', AB, 'preturi: pret(1999, 19900)', 'preturi: pret(1999, 19990)', 'u', 'prețul anual al lui Pro, greșit')

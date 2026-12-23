@@ -40,7 +40,8 @@ o('A05', AT, '      else if (!st.prinsa.length && !st.intra.length && !st.plutes
 o('A06', AT, ': st.staPe.length ? tr("Plutește: stă pe piese care nu ajung la masă.") : tr(', ': tr(', 'e2e', 'plutirea pe o piesă care plutește, spusă ca plutirea în gol')
 o('A07', AT, '` <span class="semn neutru">stă pe alta</span>`', '` <span class="semn">stă pe alta</span>`', 'e2e', 'semnul „stă pe”, cu culoarea atenției')
 o('H01', HD, '.model-lista .semn.neutru { background: var(--panou-2);', '.model-lista .semn.neutru { background: var(--atentie-moale);', 'e2e', 'semnul neutru, pe fundalul atenției')
-o('N01', T, 'which one rests on another without a connection, which one would fall off it (its centre of gravity is outside what it rests on), which one tips over', 'which one would fall off it (its centre of gravity is outside what it rests on), which one tips over', 'e2e', 'textul de ajutor, în engleză, fără starea nouă')
+# 3.Bs (23.12): mutată pe codul de azi (34e1a4f61: textul spune acum și aplecarea de cel mult 15° după „rests on”).
+o('N01', T, 'which one rests on another without a connection, which one would fall off it (its centre of gravity is outside what it rests on', 'which one would fall off it (its centre of gravity is outside what it rests on', 'e2e', 'textul de ajutor, în engleză, fără starea nouă')
 
 SETURI = {
     'stape': ['test/unit/trenulet.verificare.stape.test.ts'],

@@ -20,7 +20,8 @@ o('V04', DES, "celula: inLimba((f.celula * s).toFixed(3))", 'celula: (f.celula *
   'celula reliefului scapă de conversie')
 o('V05', DES, 'n, x: nr(c.minX), y: nr(c.minY) });', 'n, x: doua(c.minX), y: nr(c.minY) });', 'u',
   'locul căii scapă de conversie')
-o('V06', DES, 'const nr = (x: number): string => inLimba(doua(x));', 'const nr = (x: number): string => doua(x);', 'u',
+# 3.Bs (23.12): mutată pe codul de azi (7459ba9cf: conversia s-a mutat în `numarDescriere`, exportată; `nr` e un alias).
+o('V06', DES, 'export const numarDescriere = (x: number): string => inLimba(doua(x));', 'export const numarDescriere = (x: number): string => doua(x);', 'u',
   'conversia nu se mai aplică deloc')
 
 SETURI = {'u': ['test/unit/descriereElement.test.ts']}

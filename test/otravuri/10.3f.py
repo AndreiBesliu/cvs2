@@ -28,8 +28,9 @@ o('F05', T, "  if (libere.length > 0 && K.proprii.some(inR)) return 'cutit';\n",
   'un cuțit închis care se încrucișează în placă nu se refuză')
 o('F06', T, '  if (locuri.length === 0 && libere.length === 0) return null;', '  if (locuri.length === 0) return null;', 'cutit',
   'fără niciun loc comun, buclele libere nu taie')
-o('F07', T, '  return { noi, intregi, libere, taiate: Math.max(taiate, libere.length > 0 ? 1 : 0) };',
-  '  return { noi, intregi, libere, taiate };', 'cutit', 'placa tăiată doar de bucle nu se numără')
+# 3.Bs (23.12): mutată pe codul de azi (3bcd6f8ea: rezultatul ține și contururile atinse, `atinse`).
+o('F07', T, '  return { noi, intregi, libere, taiate: Math.max(taiate, libere.length > 0 ? 1 : 0), atinse };',
+  '  return { noi, intregi, libere, taiate, atinse };', 'cutit', 'placa tăiată doar de bucle nu se numără')
 o('F08', T, '        forma: ek ? ek.forma : {', '        forma: ek && false ? ek.forma : {', 'cutit',
   'bucla dintr-un cerc devine cale (cercul nu mai rămâne cerc)')
 o('F09', T, '        matrice: ek ? compune(mi1, ek.matrice) : IDENTITATE,', '        matrice: ek ? ek.matrice : IDENTITATE,', 'cutit',
@@ -58,10 +59,12 @@ o('E02', U, '      if (m.shift) {', '      if (m.shift && false) {', 'e2e', 'Shi
 o('E03', U, "      {mod === 'pen' ? pen({ termina: (f) => { const c = caleDinPen(f); if (c) taie({ fel: 'cale', cale: c }, []); }, sfat }) : (",
   "      {mod === 'pen' ? pen({ termina: () => undefined, sfat }) : (", 'e2e', 'Pen-ul cuțitului termină fără să taie')
 o('E04', D, " n: 'noduri', k: 'cutit', b: 'pen',", " n: 'noduri', b: 'pen',", 'e2e', 'tasta K nu alege Cuțitul')
-o('E05', U, "  const locuri = useMemo(() => (urma && tinte ? locuriAproximative(urma.fel === 'linie' ? [urma.a, urma.b] : urma.puncte, tinte) : []), [urma, tinte]);",
+# 3.Bs (23.12): mutată pe codul de azi (bd44d176b: locurile vin din ce se arată cât tragi, `arata`, cu capetele prelungite).
+o('E05', U, '  const locuri = arata?.locuri ?? [];',
   '  const locuri: Array<{ x: number; y: number }> = [];', 'e2e', 'locurile unde taie nu se mai arată cât tragi')
-o('E06', U, '      calc.taieVectorii(laCerere, { cutit, alese, inchide }, s.signal).then((r) => {',
-  '      calc.taieVectorii(laCerere, { cutit, alese, inchide: false }, s.signal).then((r) => {', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (bd44d176b, 5006177b7: cererea ține toate opțiunile tăierii, într-un obiect `cerere`).
+o('E06', U, '      const cerere = { cutit, alese, inchide: o.inchide, prelungeste',
+  '      const cerere = { cutit, alese, inchide: false, prelungeste', 'e2e',
   'bifa „Închide bucățile” nu ajunge la tăiere (textul nu mai decupează placa)')
 
 SETURI = {

@@ -61,8 +61,9 @@ o('H01', U, '        s.taie({ fel: s.mod, id, punct: { x, y }, toleranta: TOLERA
   'clicul foarfecii și al retezatului nu taie')
 o('H02', U, '        setMarcaj(b ? subPolilinie(r.forme[b.i] as ConturAproximat, b.de, b.pana) : null);', '        setMarcaj(null);', 'e2e',
   'bucata de sub maus nu se mai arată')
-o('H03', U, '        const v = onTaie({ doc: laCerere, degrupate: r.degrupate, ids: selectieDupa(alegerea, r.degrupate, r.sterse), sterse: r.sterse });',
-  '        const v = onTaie({ doc: laCerere, degrupate: r.degrupate, ids: r.ids, sterse: r.sterse });', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (fa8843591: tăierea trimite și surorile, deci ancora e doar selecția de după).
+o('H03', U, 'ids: selectieDupa(alegerea, r.degrupate, r.sterse),',
+  'ids: r.ids,', 'e2e',
   'după tăiere sunt alese bucățile noi (selecția nu mai rămâne)')
 o('H04', E, '            aria-label={t(\'editare.noduri.desparte\')} data-editare="nod-desparte" onClick={desparteLaNod}>',
   '            aria-label={t(\'editare.noduri.desparte\')} data-editare="nod-desparte" onClick={() => undefined}>', 'e2e', 'Desparte nu face nimic')

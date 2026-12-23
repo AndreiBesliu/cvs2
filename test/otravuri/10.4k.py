@@ -70,8 +70,9 @@ o('Z04', Z, "  return { dx, dy: dx !== 0 && dy !== 0 && r.top + deasupra >= zona
 o('Z05', Z, "  const deasupra = -(r.bottom - r.top + 2 * decalaj);", "  const deasupra = -(r.bottom - r.top);", 'zona', 'săritura deasupra, fără decalaj (cipul atinge punctul)')
 o('Z06', Z, "  return { dx, dy: dx !== 0 && dy !== 0 && r.top + deasupra >= zona.top + m ? deasupra : dy };", "  return { dx, dy: dx !== 0 && dy !== 0 ? deasupra : dy };", 'zona',
   'săritura deasupra și fără loc (iese pe sus)')
-o('E15', C, "  useInZona(cipMasura);\n", "", 'e2e', 'cipul măsurii ajunge din nou sub panoul din dreapta')
-o('E16', C, "  useInZona(cipColt);\n", "", 'e2e', 'cipul colțului iese din zona liberă')
+# 3.Bs (23.12): E15 și E16 mutate pe codul de azi (b488f3b66: useInZona primește acum și rezerva sfatului, REZERVA_SFAT).
+o('E15', C, "  useInZona(cipMasura, REZERVA_SFAT);\n", "", 'e2e', 'cipul măsurii ajunge din nou sub panoul din dreapta')
+o('E16', C, "  useInZona(cipColt, REZERVA_SFAT);\n", "", 'e2e', 'cipul colțului iese din zona liberă')
 o('E17', Z, "    if (dx !== 0 || dy !== 0) el.style.transform = `translate(${dx}px, ${dy}px)`;", "    if (dy !== 0) el.style.transform = `translate(0px, ${dy}px)`;", 'e2e',
   'cipul nu se mai mută pe orizontală')
 o('E18', Z, "  return { dx, dy: dx !== 0 && dy !== 0 && r.top + deasupra >= zona.top + m ? deasupra : dy };", "  return { dx, dy };", 'e2e',

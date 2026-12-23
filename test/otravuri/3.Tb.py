@@ -17,12 +17,13 @@ def o(id, fis, vechi, nou, set, ce):
 
 
 INT = 'extensii/trenulet/intrare.ts'
-APP = 'extensii/trenulet/sursa/planificator/app.js'
-ATE = 'extensii/trenulet/sursa/planificator/atelier.js'
+# 3.Bs (23.12): sursele sunt TypeScript din b64bd7c65 (felia 3.Tc, ADR 0162): `.js` → `.ts`.
+APP = 'extensii/trenulet/sursa/planificator/app.ts'
+ATE = 'extensii/trenulet/sursa/planificator/atelier.ts'
 CAP = 'extensii/trenulet/sursa/planificator/head.html'
 COR = 'extensii/trenulet/sursa/planificator/body.html'
-GC = 'extensii/trenulet/sursa/planificator/gcode.js'
-LEGO = 'extensii/trenulet/sursa/lego/lego.js'
+GC = 'extensii/trenulet/sursa/planificator/gcode.ts'
+LEGO = 'extensii/trenulet/sursa/lego/lego.ts'
 
 E2E = ['test/e2e/trenulet.spec.ts']
 
@@ -33,7 +34,8 @@ SETURI = {
 }
 
 # ---- gazda (unitar) ----
-o('G01', INT, "Object.freeze({ gazda: 'cvs2', masina: cuMasina ? host.masina : null })", "({ gazda: 'cvs2', masina: cuMasina ? host.masina : null })", 'adaptoare', 'window.cvs2 neînghețată')
+# 3.Bs (23.12): mutată pe codul de azi (7d333487e: obiectul `cvs2` se construiește întâi, înghețat la `defineProperty`)
+o('G01', INT, "value: Object.freeze(cvs2)", "value: cvs2", 'adaptoare', 'window.cvs2 neînghețată')
 o('G02', INT, "masina: cuMasina ? host.masina : null", "masina: host.masina", 'adaptoare', 'senderul dat paginii și fără permisiune')
 o('G03', INT, 'configurable: false, writable: false });\n}\n\nfunction scriptClasic(b: Blob, nume: string): Promise<void> {', 'configurable: true, writable: true });\n}\n\nfunction scriptClasic(b: Blob, nume: string): Promise<void> {', 'adaptoare', 'window.cvs2 se poate înlocui din pagină')
 
@@ -47,11 +49,14 @@ o('R01', 'extensii/trenulet/sursa/planificator/gcode.ts', '    const t = v.toFix
 o('R02', 'extensii/trenulet/sursa/lego/lego.ts', '  const N_CERC = 48;\n', '  const N_CERC = 47;\n', 'referinte', 'cercurile pieselor LEGO cu alt număr de laturi')
 
 # ---- legarea în pagină (e2e) ----
-o('E01', INT, '  gazdaPeste(host, cuMasina);\n', '', 'e2e', 'pagina nu știe că e în cvs2')
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5: `gazdaPeste` primește și fereastra și salvările amânate)
+o('E01', INT, '  gazdaPeste(host, cuMasina, window, lucru);\n', '', 'e2e', 'pagina nu știe că e în cvs2')
 o('E02', 'extensii/trenulet/sursa/planificator/app.ts', '  $("#circ-unde").textContent = window.cvs2\n', '  $("#circ-unde").textContent = false\n', 'e2e', 'în cvs2, textul sincronizării de pe claude.ai')
 o('E03', 'extensii/trenulet/sursa/planificator/app.ts', '<button class="btn${conf ? " pericol" : ""}" type="button" data-sterge-c="${c.id}">', '<button class="btn" type="button" data-sterge-c="${c.id}">', 'e2e', 'confirmarea ștergerii fără culoarea ei')
-o('E04', APP, '  $("#e-cvs2").disabled = !ok; $("#e-gcode").disabled = !ok;\n  randeazaMasina();\n}', '  $("#e-cvs2").disabled = !ok; $("#e-gcode").disabled = !ok;\n}', 'e2e', 'lista fișierelor nu urmează exportul')
-o('E05', APP, '  $("#m-pauza").disabled = z || !(i && i.fel === "ruleaza");\n', '  $("#m-pauza").disabled = z;\n', 'e2e', 'pauza activă și când nu rulează')
+# 3.Bs (23.12): mutată pe codul de azi (b64bd7c65: app.ts, cu tipurile elementelor)
+o('E04', APP, '  $<HTMLInputElement>("#e-cvs2").disabled = !ok; $<HTMLInputElement>("#e-gcode").disabled = !ok;\n  randeazaMasina();\n}', '  $<HTMLInputElement>("#e-cvs2").disabled = !ok; $<HTMLInputElement>("#e-gcode").disabled = !ok;\n}', 'e2e', 'lista fișierelor nu urmează exportul')
+# 3.Bs (23.12): mutată pe codul de azi (b64bd7c65: app.ts, cu tipurile elementelor)
+o('E05', APP, '  $<HTMLInputElement>("#m-pauza").disabled = z || !(i && i.fel === "ruleaza");\n', '  $<HTMLInputElement>("#m-pauza").disabled = z;\n', 'e2e', 'pauza activă și când nu rulează')
 o('E06', 'extensii/trenulet/sursa/planificator/app.ts', '  renuntat: "Ai ales să nu pornești.",\n', '  renuntat: "Renunțat.",\n', 'e2e', 'refuzul „renuntat” cu alt text')
 o('E07', 'extensii/trenulet/sursa/planificator/app.ts', '  $("#masina-raspuns").textContent = "";\n  randeazaMasina();\n  try { await f(); }', '  randeazaMasina();\n  try { await f(); }', 'e2e', 'un refuz vechi rămâne sub butoane')
 o('E08', 'extensii/trenulet/sursa/planificator/app.ts', 'function initMasina() {\n  if (!MASINA) return;\n', 'function initMasina() {\n', 'e2e', 'secțiunea mașinii și fără cvs2')
@@ -60,8 +65,10 @@ o('E10', 'extensii/trenulet/sursa/planificator/app.ts', 'ruleaza: "rulează",', 
 o('E11', 'extensii/trenulet/sursa/planificator/app.ts', '  $("#m-reia").onclick = () => { void cereMasina(() => MASINA.reia()); };\n', '  $("#m-reia").onclick = () => { void cereMasina(() => MASINA.porneste()); };\n', 'e2e', 'Reia cere pornirea')
 o('E12', 'extensii/trenulet/sursa/planificator/app.ts', '  MASINA.laStare(s => { stareMasina = s; randeazaMasina(); });\n', '  MASINA.laStare(() => {});\n', 'e2e', 'starea mașinii nu urmează schimbările')
 o('E13', 'extensii/trenulet/sursa/planificator/atelier.ts', '    fundaluri($("#at-culori"));\n', '', 'e2e', 'mostrele atelierului fără culoare')
-o('E14', ATE, '    fundaluri(e);\n    if (m) {', '    if (m) {', 'e2e', 'mostrele modelului fără culoare')
-o('E15', ATE, '    if (window.cvs2) {\n      $("#at-vedere-lipsa").textContent', '    if (false) {\n      $("#at-vedere-lipsa").textContent', 'e2e', 'în cvs2, three.js cerut de pe cdnjs')
+# 3.Bs (23.12): mutată pe codul de azi (b64bd7c65: atelier.ts; după `fundaluri(e)` vin acum legările construcției, nu `if (m)`)
+o('E14', ATE, '    fundaluri(e);\n', '', 'e2e', 'mostrele modelului fără culoare')
+# 3.Bs (23.12): mutată pe codul de azi (7d333487e: în cvs2, three.js vine din pachet, prin `window.cvs2.three()`)
+o('E15', ATE, '    if (window.cvs2) {\n      if (!promisiuneThree) promisiuneThree = window.cvs2.three()', '    if (false) {\n      if (!promisiuneThree) promisiuneThree = window.cvs2.three()', 'e2e', 'în cvs2, three.js cerut de pe cdnjs')
 o('E16', CAP, '.coloana { display: flex; flex-direction: column; gap: 8px; }', '.coloana { gap: 8px; }', 'e2e', 'lista circuitelor fără coloană')
 o('E17', CAP, '.btn.pericol { color: var(--pericol); border-color: var(--pericol); }', '.btn.pericol { border-color: var(--pericol); }', 'e2e', 'confirmarea ștergerii fără culoarea textului')
 o('E18', CAP, '.at-rand.intre { justify-content: space-between; }\n', '', 'e2e', 'capetele rândului lipite')

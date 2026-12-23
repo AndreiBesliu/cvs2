@@ -20,8 +20,11 @@ o('M00', LG, '          const PAS = Math.PI / 180;', '          const PAS = (Mat
 # --- motorul: căutarea și vecinele
 o('M01', LG, '        if (vecine.length && pana > 0) {', '        if (false) {', 'vecine', 'nicio căutare a vecinelor (3.Cg-4, doar masa)')
 o('M02', LG, '!membri.some(i => out[i]!.intra.includes(j)));', '!membri.some(i => out[i]!.intra.includes(j) || stePeJ(i, j)));', 'vecine', 'vecine nu sunt piesele pe care stă (regula dintâi a deciziei 2)')
-o('M03', LG, 'radacina(j) !== g && !membri.some(i => out[i]!.intra.includes(j)));', 'radacina(j) !== g);', 'vecine', 'vecine sunt și piesele în care intră')
-o('M04', LG, 'filter(j => cutii[j] && radacina(j) !== g && !membri', 'filter(j => cutii[j] && !membri', 'vecine', 'vecine sunt și piesele propriului grup')
+# 3.Bs (23.12): mutată pe codul de azi (34e1a4f61: între grupul propriu și piesele în care intră stă filtrul `poarta`, al
+# grupurilor care stau pe el)
+o('M03', LG, '!poarta.has(radacina(j)) && !membri.some(i => out[i]!.intra.includes(j)));', '!poarta.has(radacina(j)));', 'vecine', 'vecine sunt și piesele în care intră')
+# 3.Bs (23.12): mutată pe codul de azi (34e1a4f61: după grupul propriu vine filtrul `poarta`, al grupurilor care stau pe el)
+o('M04', LG, 'filter(j => cutii[j] && radacina(j) !== g && !poarta', 'filter(j => cutii[j] && !poarta', 'vecine', 'vecine sunt și piesele propriului grup')
 # --- motorul: decizia 4 și locul nou
 o('M05', LG, '        if (peVecina) peVecine = true;', '        if (peVecina) return true;', 'vecine', 'oprită pe o vecină, stă oricum (fără decizia 4)')
 o('M06', LG, '          for (let k = 0; k < pt.length; k += 3) sprijin(pt[k]!, pt[k + 1]!, pt[k + 2]!, j);', '', 'vecine', 'locul nou fără punctele de contact cu vecina')

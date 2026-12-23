@@ -15,13 +15,19 @@ M = 'src/model/migrari.ts'
 
 o('B00', R, "import { fereastraFelie } from './felii.ts';", "import { fereastraFelie } from './felii.ts';\nconst NEFOLOSIT_B = 1;", 'u',
   'martorul (trebuie să scape)')
-o('B01', R, '    return { ok: true, r: reliefDinModel(f ? { nx: camp.nx, ny: camp.ny, v: fereastraFelie(camp.v, f) } : camp, r.forma.celula, r.matrice, planZero) };',
-  '    return { ok: true, r: reliefDinModel(camp, r.forma.celula, r.matrice, planZero) };', 'u', 'modelul tăiat întreg, fără fereastra feliei')
+# 3.Bs (23.12): mutată pe codul de azi (4cc18ada6, 19.1↑l: rezultatul lui `reliefDinModel` se desface în `{ dz, ...rm }`)
+o('B01', R, 'reliefDinModel(f ? { nx: camp.nx, ny: camp.ny, v: fereastraFelie(camp.v, f) } : camp, r.forma.celula, r.matrice, planZero);',
+  'reliefDinModel(camp, r.forma.celula, r.matrice, planZero);', 'u', 'modelul tăiat întreg, fără fereastra feliei')
 o('B02', R, '  const valori = r.forma.felie ? fereastraFelie(c.valori, r.forma.felie) : c.valori;', '  const valori = c.valori;', 'u',
   'relieful tăiat întreg, fără fereastra feliei')
-o('B03', R, '  for (const v of valori) if (v > max) max = v;', '  for (const v of c.valori) if (v > max) max = v;', 'u',
+# 3.Bs (23.12): mutată pe codul de azi (b1f83cc4c, 20.1↑k: ramura stratului conservativ are aceeași linie, deci ancora ia și
+# declarația lui `max` și `min`, a ramurii compusului)
+o('B03', R, '  let max = -Infinity, min = Infinity;\n  for (const v of valori) if (v > max) max = v;',
+  '  let max = -Infinity, min = Infinity;\n  for (const v of c.valori) if (v > max) max = v;', 'u',
   'fără planul zero, vârful luat din câmpul întreg, nu din fereastră')
-o('B04', R, '  for (let k = 0; k < z.length; k++) z[k] = valori[k]! + dz;', '  for (let k = 0; k < z.length; k++) z[k] = c.valori[k]! + dz;', 'u',
+# 3.Bs (23.12): mutată pe codul de azi (fc25ec14c, unirea zonelor: în ramura compusului, bucla ține și golul; ancora veche
+# nimerea, de la b1f83cc4c, ramura stratului conservativ, unde `c` nu e încă declarat)
+o('B04', R, '{ z[k] = valori[k]! + dz; if (!(c.valori[k]! > min)) gol[k] = 1; }', '{ z[k] = c.valori[k]! + dz; if (!(c.valori[k]! > min)) gol[k] = 1; }', 'u',
   'grila reliefului din câmpul întreg, cu planul zero al ferestrei')
 o('B05', S, "  v.check((f) => f.jos < f.sus, 'felia are jos peste sus (sau egal)'),", "  v.check((f) => f.jos <= f.sus, 'felia are jos peste sus (sau egal)'),",
   'u', 'o felie fără grosime primită de ușă')

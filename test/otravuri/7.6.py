@@ -40,7 +40,8 @@ o('E04', ASE, 'if (b && !a.peCurba && !b.peCurba) extinse.push(', 'if (b && !a.p
 o('E05', ASE, "        varfuri.push({ p: harta(cur), s: { tip: 'C', c1: harta(q), c2: harta(c2) } });\n      }\n      cur = capat;\n      k += 3;\n    }\n    return { varfuri, start: harta(start), capat: harta(cur) };",
   "        varfuri.push({ p: harta(cur), s: { tip: 'C', c1: harta(c2), c2: harta(q) } });\n      }\n      cur = capat;\n      k += 3;\n    }\n    return { varfuri, start: harta(start), capat: harta(cur) };",
   'linie', 'cubicele unei trăsături CFF cu punctele de control inversate')
-o('E06', ASE, 'const normalizate = font.linie ? cai : normalizeazaForma(cai, true, buget, raport);', 'const normalizate = normalizeazaForma(cai, true, buget, raport);',
+# 3.Bs (23.12): mutată pe codul de azi (4a7be2c16: normalizarea s-a mutat la capătul lui contururiLitera, în `return`)
+o('E06', ASE, 'return font.linie ? cai : normalizeazaForma(cai, true, buget, raport);', 'return normalizeazaForma(cai, true, buget, raport);',
   'linie', 'trăsăturile normalizate ca figuri')
 
 # ---- Piesa ----
@@ -59,7 +60,8 @@ o('K02', CAL, 'v.slice(0, c.inchis ? v.length : v.length - 1)', 'v.slice(0, v.le
 o('P01', PAN, 'const linieFont = rezFont?.ok === true && rezFont.font.linie;', 'const linieFont = false;', 'e2e', 'Aldin rămâne pornit pe un font cu o linie')
 o('P02', PAN, 'const gros = f.aldin && !linie;', 'const gros = f.aldin;', 'e2e', 'blocul unui text cu o linie primește aldinul')
 o('P03', PAN, 'checked={form.aldin && !linieFont}', 'checked={form.aldin}', 'e2e', 'bifa Aldin rămâne bifată, deși oprită')
-o('D01', DOC, 'const r = c.piesa(id, sculaFoii(doc), foaie.stoc.grosime);', 'const r = c.piesa(id, sculaFoii(doc));', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (87a75379d: scula se ia de pe foaia activă, sculaFoii(doc, idFoaie))
+o('D01', DOC, 'const r = c.piesa(id, sculaFoii(doc, idFoaie), foaie.stoc.grosime);', 'const r = c.piesa(id, sculaFoii(doc, idFoaie));', 'e2e',
   'grosimea foii nu ajunge la piesă')
 
 SETURI = {

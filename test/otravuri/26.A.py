@@ -117,7 +117,9 @@ o('F01', FMT, "  if (b[0] === 0xd7 && b[1] === 0xcd && b[2] === 0xc6 && b[3] ===
 o('F02', FMT, "  if ((b[0] === 1 || b[0] === 2) && b[1] === 0 && b[2] === 9 && b[3] === 0) return 'wmf';\n", '', 'wmf', 'antetul standard nu e recunoscut după antet')
 o('F03', FMT, r"  if (/\.(wmf|apm|emf)$/i.test(nume)) return 'wmf';", r"  if (/\.wmf$/i.test(nume)) return 'wmf';", 'wmf', '.apm și .emf refuzate ca alt tip')
 o('F04', CAL, '  const c = comune(f, r.cai, r.cadru);', '  const c = comune(f, r.cai, null);', 'wmf', 'piesa WMF pusă în colțul foii, nu unde e în cadru')
-o('F05', PIE, r"replace(/\.(svg|dxf|pdf|ai|eps[fi]?|wmf|apm|emf)$/i, '')", r"replace(/\.(svg|dxf|pdf|ai|eps[fi]?)$/i, '')", 'wmf', 'numele piesei păstrează .wmf')
+# 3.Bs (23.12): mutată pe codul de azi (e13a1791b și următoarele: extensiile imaginilor și ale modelelor 3D au intrat în
+# aceeași expresie, după cele WMF).
+o('F05', PIE, r"eps[fi]?|wmf|apm|emf|png", r"eps[fi]?|png", 'wmf', 'numele piesei păstrează .wmf')
 o('F06', CAL, "  if (format === 'wmf') return previzualizareWmf(f, o.unitateWmf);", "  if (format === 'wmf') return previzualizareWmf(f);",
   'wmf', 'unitatea aleasă nu ajunge la ușă')
 
@@ -126,7 +128,8 @@ o('E01', CON, '      onUnitateWmf={(u) => { recitesteCu({ unitateWmf: u }); }}',
   'e2e', 'alegerea unității WMF schimbă unitatea DXF')
 o('E02', DLG, "      {ok.format === 'wmf' && (ok.unitati.sursa === 'aleasa' ? (", "      {ok.format === 'wmf' && (ok.unitati.sursa === 'antet' ? (",
   'e2e', 'alegerea unității arătată la un fișier cu antet, unitățile lui ascunse')
-o('E03', APP, 'application/postscript,.wmf" multiple', 'application/postscript" multiple', 'e2e', '.wmf lipsește din fereastra de fișiere')
+# 3.Bs (23.12): mutată pe codul de azi (e13a1791b și următoarele: după .wmf, fereastra de fișiere cere și imaginile și modelele 3D).
+o('E03', APP, 'application/postscript,.wmf,.png', 'application/postscript,.png', 'e2e', '.wmf lipsește din fereastra de fișiere')
 
 
 # ---- Seturile ----

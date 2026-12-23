@@ -12,8 +12,9 @@ def o(id, fis, vechi, nou, set, ce):
 F = 'src/app/fisierCvs2.ts'
 
 # Scrierea.
-o('S01', F, "`resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}.json` : `resurse/relief/dale/${amprenta}`",
-  "`resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}` : `resurse/relief/dale/${amprenta}`", 'unit', 'harta, fără „.json”')
+# 3.Bs (23.12): mutată pe codul de azi (3c7fe6431: `caleResursa` are și felul `model`, pe două rânduri)
+o('S01', F, "`resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}.json`",
+  "`resurse/imagini/${amprenta}` : fel === 'harta' ? `resurse/relief/harti/${amprenta}`", 'unit', 'harta, fără „.json”')
 o('S02', F, "  for (const r of c.faraResurse ? [] : c.resurse) {", "  for (const r of c.resurse) {", 'unit', '„Fără imagini și reliefuri” scrie totuși resursele')
 o('S03', F, "    if (!x) return { ok: false, motiv: 'resursa' };\n", "    if (!x) continue;\n", 'unit', 'o resursă stricată e sărită pe tăcute')
 o('S04', F, "  const resurse = [...dupaCale.values()].sort((a, b) => (a.rand.cale < b.rand.cale ? -1 : 1));", "  const resurse = [...dupaCale.values()];", 'unit',
@@ -48,7 +49,8 @@ o('C11', F, "  if (typeof amprenta !== 'string' || !AMPRENTA.test(amprenta) || d
   "  if (typeof amprenta !== 'string' || !AMPRENTA.test(amprenta) || typeof d['cale'] !== 'string') return null;", 'unit', 'calea din manifest, luată de bună')
 o('C12', F, "  if (typeof amprenta !== 'string' || !AMPRENTA.test(amprenta) || d['cale'] !== caleResursa(fel, amprenta)) return null;",
   "  if (typeof amprenta !== 'string' || d['cale'] !== caleResursa(fel, amprenta)) return null;", 'unit', 'o amprentă stricată în manifest trece')
-o('C13', F, "  if (fel !== 'imagine' && fel !== 'harta' && fel !== 'dala') return null;", "  if (typeof fel !== 'string') return null;", 'unit', 'un fel necunoscut trece')
+# 3.Bs (23.12): mutată pe codul de azi (3c7fe6431: felul `model` primit în manifest)
+o('C13', F, "  if (fel !== 'imagine' && fel !== 'harta' && fel !== 'dala' && fel !== 'model') return null;", "  if (typeof fel !== 'string') return null;", 'unit', 'un fel necunoscut trece')
 o('C14', F, "  if (typeof marime !== 'number' || !Number.isSafeInteger(marime) || marime < 0) return null;", "  if (typeof marime !== 'number') return null;", 'unit',
   'o mărime negativă trece')
 o('C15', F, "  if (typeof tip !== 'string' || tip === '' || !intregPozitiv(latimePx) || !intregPozitiv(inaltimePx)) return null;", "  if (typeof tip !== 'string') return null;", 'unit',

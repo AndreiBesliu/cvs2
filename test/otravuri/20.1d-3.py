@@ -39,7 +39,8 @@ o('M15', CM, "  const opreste = (m: string): void => { if (motiv === null) motiv
   "  const opreste = (m: string): void => { if (motiv === null) motiv = m; };", 'unit', 'după o bandă căzută, cele pornite nu se opresc')
 o('M16', CM, "    while (!oprire.signal.aborted && urmatoarea < benzi.length) {", "    while (urmatoarea < benzi.length) {", 'unit',
   'după o bandă căzută, celelalte benzi se cer mai departe')
-o('M17', CM, "celula: f.celula, j0, j1 }, { semnal: oprire.signal });", "celula: f.celula, j0, j1 }, { semnal });", 'unit',
+# 3.Bs (23.12): mutată pe codul de azi (9b89b9836: cererea benzii e pe două rânduri, cu bucata transferată, `transfera: true`)
+o('M17', CM, "{ semnal: oprire.signal, transfera: true },", "{ semnal, transfera: true },", 'unit',
   'benzile pornite nu primesc oprirea calculului, doar anularea apelantului')
 o('M18', CM, "  if (semnal.aborted) throw new ModelAnulat();\n  if (motiv !== null) return { motivCamp: motiv };",
   "  if (motiv !== null) return { motivCamp: motiv };", 'unit', 'o anulare a apelantului nu e respinsă cu `ModelAnulat`')

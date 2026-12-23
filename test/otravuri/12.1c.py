@@ -104,17 +104,21 @@ o('E04', 'src/ui/exportRand.ts', '&& (v?.minima == null || (citesteNumar(p.latim
 o('E05', 'src/ui/exportRand.ts', '&& (placaScrisa === null || v?.placaMinima == null || placaScrisa >= v.placaMinima - 1e-9));', '&& true);', 'e2e',
   'placa sub punți primită de fereastră')
 o('E06', DLG, "p.jurDop !== 'banda' || Object.values(bandaBuna(p)).every(Boolean)),", "p.jurDop !== 'banda' || true),", 'e2e', 'Exportă pornit cu banda greșită')
-o('E07', DLG, '    if (nb !== null && db !== null) adaugaFreza(nb, db, null);', '', 'e2e', 'freza decupării în afara verificării T-urilor')
+# 3.Bs (23.12): mutată pe codul de azi (e61995ed3 și după: `adaugaFreza` primește și locul frezei, forma și turația originii).
+o('E07', DLG, "    if (nb !== null && db !== null) adaugaFreza(nb, db, null, null, false, loc('banda'), null, null, p?.origineBanda?.regim?.turatie);", '',
+  'e2e', 'freza decupării în afara verificării T-urilor')
 o('E08', DLG, 'decupareBanda: banda?.decupare ?? true,', 'decupareBanda: banda?.decupare ?? false,', 'e2e', 'decuparea implicită scoasă')
 o('E09', 'src/ui/exportRand.ts', '  return { joc, fierastrau, margine, jurDop: p.jurDop, ...(banda ? { banda } : {}) };', '  return { joc, fierastrau, margine, jurDop: p.jurDop };', 'e2e',
   'fereastra nu scrie banda (după unire, în `incrustatieVRand`)')
 o('E10', 'src/ui/exportRand.ts', "const placa = p.placaBanda.trim() === '' || !ok.placa ? v?.placaImplicita ?? null : citesteNumar(p.placaBanda);",
   "const placa = p.placaBanda.trim() === '' || !ok.placa ? 6 : citesteNumar(p.placaBanda);", 'e2e', 'placa goală scrisă altfel decât S + H + 1')
-o('E11', DLG, "schimba(o.cheie, { jurDop: ev.target.value === 'banda' ? 'banda' : 'fata' });", "schimba(o.cheie, { jurDop: 'fata' });", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (64fb8eb16: lemnul din jurul dopului se alege pe cartonașe, în fișa operației).
+o('E11', 'src/ui/FisaOperatie.tsx', "onAlege={(v) => { schimba(o.cheie, { jurDop: v }); }}", "onAlege={() => { schimba(o.cheie, { jurDop: 'fata' }); }}", 'e2e',
   'banda nu se poate alege')
 o('E12', 'src/ui/FisaOperatie.tsx', 'data-camp="banda-placa" disabled={doarCitire || !p.decupareBanda}', 'data-camp="banda-placa" disabled={doarCitire}', 'e2e',
   'placa pornită și fără decupare')
-o('E13', DLG, "p.jurDop === 'banda' ? (p.fundPlat ? 'export.banda.nota' : 'export.banda.nota-v') : ", "false ? (p.fundPlat ? 'export.banda.nota' : 'export.banda.nota-v') : ", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (a80b4a6a2: fișa operației în `FisaOperatie.tsx`; 2beaa0f78: nota prin `TextScurt`, pe două rânduri).
+o('E13', 'src/ui/FisaOperatie.tsx', "t(p.jurDop === 'banda' ? (p.fundPlat ? 'export.banda.nota'", "t(false ? (p.fundPlat ? 'export.banda.nota'", 'e2e',
   'nota feței coborâte și pe bandă')
 o('E14', DLG, 'numarSculaBanda: text(banda?.freza?.numar ?? Math.min(MARGINI_OPERATIE.numarScula, tMaxim + 1)),',
   'numarSculaBanda: text(banda?.freza?.numar ?? (fund?.numar ?? 1) + 1),', 'e2e',
@@ -134,7 +138,8 @@ o('N01', CON, '            ...(o.incrustatie.banda ? { banda: {', '            .
 o('N02', CON, '              ...(o.incrustatie.banda.latime !== undefined ? { latime: o.incrustatie.banda.latime } : {}),', '', 'e2e',
   'lățimea din proiect necitită')
 o('N03', CON, 'punti: { numar: o.incrustatie.banda.punti.numar,', 'punti: { numar: 4,', 'e2e', 'numărul punților din proiect necitit')
-o('N04', CON, '                ...(o.incrustatie.banda.freza ? { freza:', '                ...(false ? { freza:', 'e2e', 'freza decupării din proiect necitită')
+# 3.Bs (23.12): mutată pe codul de azi (df4457e78: freza decupării poartă și originea, pe rândul următor).
+o('N04', CON, '              ...(o.incrustatie.banda.freza ? {\n', '              ...(false ? {\n', 'e2e', 'freza decupării din proiect necitită')
 o('N05', PAN, '&& o.fundPlat?.scula.diametru === primaInc.fundPlat?.scula.diametru) ? valoriBanda(primaInc) : null;',
   '&& o.fundPlat?.scula.diametru === primaInc.fundPlat?.scula.diametru) ? null : null;', 'e2e', 'banda lipsă din secțiunea pe hârtie')
 o('N06', PAN, "{rand(t('prop.inc.semifabricat'), hartieBanda?.decupare", "{rand(t('prop.inc.semifabricat'), false", 'e2e',

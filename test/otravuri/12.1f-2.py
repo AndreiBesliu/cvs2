@@ -23,6 +23,7 @@ SCR = 'src/app/valoriOperatii.ts'
 CON = 'src/app/ExportConectat.tsx'
 DLG = 'src/ui/DialogExport.tsx'
 PAN = 'src/app/PanouProprietati.tsx'
+FIS = 'src/ui/FisaOperatie.tsx'
 
 # ---- Valorile pe hârtie ----
 o('T01', MOD, "i.sprijin === 'fund' ? [D - d + g, d - g + H] : [D - d - g, d + H];", "i.sprijin === 'fund' ? [D - d + g, d - g + H] : [D - d, d + H];", 'trepte',
@@ -99,13 +100,15 @@ o('T36', SCR, '    const { spre: _spre, ...baza } = treaptaVeche ?? {};\n    voi
 o('T37', SCR, ', ...(treapta ? { treapta } : {}) };\n}', ' };\n}', 'scriere', 'treapta rândului, nescrisă')
 
 # ---- Fereastra și panoul ----
-o('T38', DLG, "                              : (p.treaptaInc === 'fara' || p.sprijinInc === 'fata' ? 'umar' : p.sprijinInc);",
-  '                              : p.sprijinInc;', 'e2e', 'treapta aleasă lasă sprijinul pe fund')
-o('T39', DLG, "                              ? (p.sprijinInc === 'umar' ? (p.locasInc === 'gaura' ? 'fata' : 'fund') : p.sprijinInc)",
-  '                              ? p.sprijinInc', 'e2e', 'fără treaptă, sprijinul rămâne pe umăr')
-o('T40', DLG, "                          {p.treaptaInc === 'fara' && <option value=\"fata\">", "                          {<option value=\"fata\">", 'e2e',
+# 3.Bs (23.12): T38–T41 mutate pe codul de azi (a80b4a6a2: fișa operației a ieșit din fereastră în `FisaOperatie.tsx`, iar
+# listele `<select>` ale sprijinului au devenit cartonașe, cu variantele puse după treaptă).
+o('T38', FIS, "                : (p.treaptaInc === 'fara' || p.sprijinInc === 'fata' ? 'umar' : p.sprijinInc);",
+  '                : p.sprijinInc;', 'e2e', 'treapta aleasă lasă sprijinul pe fund')
+o('T39', FIS, "                ? (p.sprijinInc === 'umar' ? (p.locasInc === 'gaura' ? 'fata' : 'fund') : p.sprijinInc)",
+  '                ? p.sprijinInc', 'e2e', 'fără treaptă, sprijinul rămâne pe umăr')
+o('T40', FIS, "              ...(p.treaptaInc === 'fara' ? [{ v: 'fata' as const,", "              ...(true ? [{ v: 'fata' as const,", 'e2e',
   '„pe față” oferit la treaptă')
-o('T41', DLG, "                          {p.treaptaInc !== 'fara' && <option value=\"umar\">", "                          {false && <option value=\"umar\">", 'e2e',
+o('T41', FIS, "              ...(p.treaptaInc !== 'fara' ? [{ v: 'umar' as const,", "              ...(false ? [{ v: 'umar' as const,", 'e2e',
   '„pe umăr” lipsă la treaptă')
 o('T42', DLG, "          ...(prinFoaie ? { locas: 'gaura' as const } : {}), ...(treapta ? { treapta } : {}),", "          ...(prinFoaie ? { locas: 'gaura' as const } : {}),",
   'e2e', 'Exportă nu scrie treapta')

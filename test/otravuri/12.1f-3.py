@@ -22,6 +22,7 @@ MAX = 'src/cam/supracursaMaxima.ts'
 DLG = 'src/ui/DialogExport.tsx'
 CON = 'src/app/ExportConectat.tsx'
 APP = 'src/app/App.tsx'
+MAS = 'src/app/masinaMea.ts'
 
 # ---- Dopurile ----
 o('S01', DOP, 'const d = decupareCuPunti(t.idLume, exterioare, goluri, op, inc, m, grosime + supracursa);',
@@ -46,9 +47,10 @@ o('S08', JOB, '      const varf = grosime - g;', '      const varf = t.adancime 
 
 # ---- Calculul exportului ----
 # S09 și S10 reorientate la 12.1↑e (19.11): dopurile sunt acum în `dopurileFoii`, care primește supracursa exportului.
-o('S09', CALC, '  const inV = programeDopuri(doc, REGIM_IMPLICIT, supracursa);', '  const inV = programeDopuri(doc, REGIM_IMPLICIT);', 'dopuri',
+# 3.Bs (23.12): S09 și S10 mutate pe codul de azi (719ee7f08: `dopurileFoii` primește regimul exportului, nu `REGIM_IMPLICIT`)
+o('S09', CALC, '  const inV = programeDopuri(doc, regim, supracursa);', '  const inV = programeDopuri(doc, regim);', 'dopuri',
   'dopurile în V nu primesc supracursa exportului')
-o('S10', CALC, '  const drepte = programeDopuriDrepte(doc, REGIM_IMPLICIT, supracursa);', '  const drepte = programeDopuriDrepte(doc, REGIM_IMPLICIT);',
+o('S10', CALC, '  const drepte = programeDopuriDrepte(doc, regim, supracursa);', '  const drepte = programeDopuriDrepte(doc, regim);',
   'dopuri', 'dopurile drepte nu primesc supracursa exportului')
 
 # ---- Marginea, fereastra, aplicația ----
@@ -57,7 +59,9 @@ o('S12', DLG, '&& supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA
   'e2e', '0 (implicitul) marcat greșit')
 o('S13', DLG, '&& supracursaCitita >= 0 && supracursaCitita <= SUPRACURSA_MAXIMA;', '&& supracursaCitita >= 0;', 'e2e',
   'fără marginea de sus: 2,5 primit')
-o('S14', DLG, '    && supracursaBuna;\n', '    && true;\n', 'e2e', 'Exportă pornit cu o supracursă greșită')
+# 3.Bs (23.12): mutată pe codul de azi (bb82eea23 și următoarele: condiția lui Exportă e acum un singur rând, cu numele
+# fișierului, Z-ul sigur, găurile și relieful după supracursă)
+o('S14', DLG, '&& supracursaBuna && numeBun && aerBun', '&& numeBun && aerBun', 'e2e', 'Exportă pornit cu o supracursă greșită')
 o('S15', DLG, "    ...(supracursaBuna ? [] : [t('motiv.supracursa-invalida',", "    ...(true ? [] : [t('motiv.supracursa-invalida',", 'e2e',
   'fără motivul supracursei greșite')
 o('S16', DLG, 'data-camp="supracursa" aria-invalid={!supracursaBuna}', 'data-camp="supracursa" aria-invalid={false}', 'e2e',
@@ -69,9 +73,12 @@ o('S18', DLG, '...(cuSupracursa && supracursaCitita !== null ? { supracursa: sup
   '...(false && supracursaCitita !== null ? { supracursa: supracursaCitita, ...(prinFoaie ? { prinFoaie: true } : {}) } : {}),', 'e2e',
   'supracursa nu ajunge la export')
 o('S19', CON, '      supracursa={supracursa}\n', '      supracursa="0"\n', 'e2e', 'fereastra nu primește supracursa aplicației')
-o('S20', APP, "  const [supracursa, setSupracursa] = useState('0');", "  const [supracursa, setSupracursa] = useState('');", 'e2e',
+# 3.Bs (23.12): S20 și S21 mutate pe codul de azi (2fa7c4eae: supracursa a ieșit din `App.tsx` în „Mașina mea”: implicitul în
+# `MASINA_IMPLICITA`, starea și schimbarea în `ExportConectat.tsx`)
+o('S20', MAS, "supracursa: '0', prinFoaie: true,", "supracursa: '', prinFoaie: true,", 'e2e',
   'implicitul gol (marcat greșit), nu 0')
-o('S21', APP, '          onSupracursa={setSupracursa}\n', '          onSupracursa={() => {}}\n', 'e2e', 'câmpul nu se poate schimba')
+o('S21', CON, '      onSupracursa={(text: string) => { setSupracursa(text); schimbaMasinaMea({ supracursa: text }); }}',
+  '      onSupracursa={() => {}}', 'e2e', 'câmpul nu se poate schimba')
 
 SETURI = {
     'dopuri': ['test/unit/incrustatieDreapta.punti.test.ts', 'test/unit/incrustatieDreapta.gaura.test.ts', 'test/unit/incrustatieDreapta.trepte.test.ts',

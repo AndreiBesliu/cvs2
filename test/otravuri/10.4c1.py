@@ -40,12 +40,18 @@ o('X06', X, "  if (c.plina) return { e: [{ fel: 'plin', strat: 'COTE', element: 
 o('X07', X, '    for (const [a, b] of dc.extensii) pune(linie(a, b));', '', 'export', 'fără extensii')
 o('X08', X, '    for (const [a, b] of dc.bucati) pune(linie(a, b));', '    pune(linie(dc.linie[0], dc.linie[1]));', 'export',
   'linia întreagă, și peste golul cifrei în linie')
-o('X09', X, '    if (!felCunoscut(c.fel) || !Array.isArray(c.puncte)) continue;', '    if (!Array.isArray(c.puncte)) continue;', 'export',
+# 3.Bs (23.12): mutată pe codul de azi (81c0dd553: cotele foii se citesc o dată, în `coteCitite`, care filtrează felul și
+# punctele înaintea buclei).
+o('X09', X, '.filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte))', '.filter((c) => Array.isArray(c.puncte))', 'export',
   'un fel necunoscut numărat')
-o('X10', X, '    const p = c.puncte.map((a) => punctAncora(a, lume).p);', '    const p = c.puncte.map((a) => ({ x: a.x, y: a.y }));', 'export',
+# 3.Bs (23.12): mutată pe codul de azi (cd5d7b13b: punctele cotei se citesc în `cotaCitita`, ca `pc`, din care vin și
+# valoarea, și desenul).
+o('X10', X, '  const pc = (c.puncte ?? []).map((a) => punctAncora(a, lume));',
+  "  const pc = (c.puncte ?? []).map((a) => ({ p: { x: a.x, y: a.y }, stare: 'libera' as const }));", 'export',
   'cota legată, din ultimul loc văzut, nu de pe formă')
-o('X11', X, "  return { entitati, cutie: cote > 0 ? cutie : null, cote, lipsa: [...lipsa] };", "  return { entitati, cutie: cote > 0 ? cutie : null, cote, lipsa: [] };",
-  'export', 'semnele lipsă nespuse')
+# 3.Bs (23.12): mutată pe codul de azi (3263aa0fa: rezultatul are și `definitii`).
+o('X11', X, "  return { entitati, cutie: cote > 0 ? cutie : null, cote, lipsa: [...lipsa], definitii };",
+  "  return { entitati, cutie: cote > 0 ? cutie : null, cote, lipsa: [], definitii };", 'export', 'semnele lipsă nespuse')
 o('X12', X, '      cutie: { minX: x - r, minY: y - r, maxX: x + r, maxY: y + r },', '      cutie: { minX: x - r / 2, minY: y - r / 2, maxX: x + r / 2, maxY: y + r / 2 },',
   'export', 'cutia discului fără lățimea lui')
 o('X13', C, "    const t = aseazaText(font, { continut: text, inaltime, spatiere: 0, interlinie: 1, aliniere: 'centru' });",
@@ -57,33 +63,41 @@ o('W02', DX, '  if (d < 48) return [max < 96 || max >= 232 ? 7 : max < 168 ? 8 :
   'griul primește o nuanță')
 o('W03', DX, '          g(2, n); g(70, \'0\'); g(62, String(aci)); g(420, String(exacta)); g(6, \'Continuous\'); g(370, \'-3\');',
   '          g(2, n); g(70, \'0\'); g(62, String(aci)); g(6, \'Continuous\'); g(370, \'-3\');', 'export', 'fără culoarea exactă (420)')
-o('W04', DX, "  const nume = (s: Strat): string => (s === 'COTE' ? v.stratCote?.nume ?? 'COTE' : s);", "  const nume = (s: Strat): string => s;", 'export',
+# 3.Bs (23.12): mutată pe codul de azi (6331a4a19: `nume` alege și numele straturilor laserului și al feliilor; ramura
+# cotelor a rămas aceeași).
+o('W04', DX, "(s === 'COTE' ? v.stratCote?.nume ?? 'COTE' : laser(s)", "(s === 'COTE' ? 'COTE' : laser(s)", 'export',
   'numele stratului din setări ignorat')
 o('W05', DX, "    g(90, String(e.varfuri.length)); g(70, e.inchis ? '1' : '0'); g(43, e.latime ?? 0);",
   "    g(90, String(e.varfuri.length)); g(70, e.inchis ? '1' : '0'); g(43, 0);", 'export', 'discul DXF fără lățime')
-o('W06', SV, "    linii.push(`<g id=\"${nume}\" inkscape:groupmode=\"layer\" inkscape:label=\"${nume}\" fill=\"none\" stroke=\"${culoare}\" stroke-width=\"${nr(cote?.grosime ?? grosime)}\">`);",
-  "    linii.push(`<g id=\"${nume}\" inkscape:groupmode=\"layer\" inkscape:label=\"${nume}\" fill=\"none\" stroke=\"${culoare}\" stroke-width=\"${nr(grosime)}\">`);",
-  'export', 'SVG: grosimea cotelor ignorată')
+# 3.Bs (23.12): mutată pe codul de azi (6331a4a19: grosimea grupului ia și grosimea stilului laserului, după a cotelor).
+o('W06', SV, 'stroke-width="${nr(cote?.grosime ?? stil?.grosime ?? grosime)}">`);',
+  'stroke-width="${nr(stil?.grosime ?? grosime)}">`);', 'export', 'SVG: grosimea cotelor ignorată')
 o('W07', SV, "        : e.fel === 'plin' ? `<path d=\"${cale(e, H)}\" fill=\"${culoare}\" stroke=\"none\"/>`",
   "        : e.fel === 'plin' ? `<path d=\"${cale(e, H)}\"/>`", 'export', 'SVG: săgeata plină neumplută')
 o('W08', PD, "    if (cote) continut.push('q', `${culoare} rg`, `${nr(cote.grosime)} w`);", "    if (cote) continut.push('q', `${culoare} rg`);", 'export',
   'PDF: grosimea cotelor ignorată')
-o('W09', PD, "    ...folosite.map((s) => `<< /Type /OCG /Name (${s === 'COTE' ? v.stratCote?.nume ?? s : s}) >>`),",
-  "    ...folosite.map((s) => `<< /Type /OCG /Name (${s}) >>`),", 'export', 'PDF: stratul OCG cu numele implicit')
+# 3.Bs (23.12): mutată pe codul de azi (6331a4a19: numele grupului opțional îl dă `numeStrat`, cu ramurile laserului și
+# ale feliilor; ramura cotelor a rămas aceeași).
+o('W09', PD, "    : s === 'COTE' ? v.stratCote?.nume ?? s : laser(s)", "    : s === 'COTE' ? s : laser(s)", 'export',
+  'PDF: stratul OCG cu numele implicit')
 o('W10', EP, "    if (cote) linii.push('gsave', `${nr(cote.grosime)} setlinewidth`);", "    if (cote) linii.push('gsave');", 'export',
   'EPS: grosimea cotelor ignorată')
 o('W11', DR, "    return [{ op: 'm', x: p0!.x, y: p0!.y }, ...rest.map((p) => ({ op: 'l' as const, x: p.x, y: p.y })), { op: 'h' }];",
   "    return [{ op: 'm', x: p0!.x, y: p0!.y }, ...rest.map((p) => ({ op: 'l' as const, x: p.x, y: p.y }))];", 'export',
   'PDF / EPS: triunghiul neînchis')
 # Intrarea exportului.
-o('V01', EV, '  if (cote && ec?.cutie) v = { ...v, entitati: [...v.entitati, ...ec.entitati], cutie: uneste(v.cutie, ec.cutie), stratCote: cote.strat };',
-  '  if (cote && ec?.cutie) v = { ...v, entitati: [...v.entitati, ...ec.entitati], stratCote: cote.strat };', 'export',
+# 3.Bs (23.12): mutată pe codul de azi (3263aa0fa: ramura cotelor e un bloc, cu definițiile DIMENSION și semnele fără
+# Helvetica).
+o('V01', EV, '    v = { ...v, entitati: [...v.entitati, ...ec.entitati], cutie: uneste(v.cutie, ec.cutie), stratCote: cote.strat };',
+  '    v = { ...v, entitati: [...v.entitati, ...ec.entitati], stratCote: cote.strat };', 'export',
   'pagina nu se lărgește cât ies cotele')
-o('V02', EV, '  if (cote && ec?.cutie) v = { ...v, entitati: [...v.entitati, ...ec.entitati], cutie: uneste(v.cutie, ec.cutie), stratCote: cote.strat };',
-  '  if (cote) v = { ...v, entitati: [...v.entitati, ...(ec?.entitati ?? [])], cutie: uneste(v.cutie, ec?.cutie ?? v.cutie), stratCote: cote.strat };',
+# 3.Bs (23.12): mutată pe codul de azi (3263aa0fa: ramura cotelor e un bloc; V01 își ia linia din el, aici stratul se pune
+# și când foaia n-are cote, înaintea blocului).
+o('V02', EV, '  if (cote && ec?.cutie) {', '  if (cote) v = { ...v, stratCote: cote.strat };\n  if (cote && ec?.cutie) {',
   'export', 'foaia fără cote, cu bifa: fișierul se schimbă (stratCote pus degeaba)')
 # Setările.
-o('S01', S, "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1 },", "  export: { cuCote: true, strat: 'COTE', culoare: '#006d8f', grosime: 0.1 },",
+# 3.Bs (23.12): mutată pe codul de azi (3263aa0fa, 462547c42: implicitul exportului are și `dxf`, `cifre`, `cuNote`, `note`).
+o('S01', S, "  export: { cuCote: false, strat: 'COTE',", "  export: { cuCote: true, strat: 'COTE',",
   'setari', 'bifa pornită implicit')
 o('S02', S, "  grosime: [0.05, 1],", "  grosime: [0.01, 1],", 'setari', 'grosimea sub 0,05 mm')
 o('S03', S, '  new RegExp(`^[A-Za-z0-9_-]{1,${STRAT_MAXIM}}$`).test(n) && !(STRATURI_REZERVATE as readonly string[]).includes(n.toUpperCase());',
@@ -97,8 +111,10 @@ o('S05', S, "'lipire', 'masurare', 'export', 'raport'] as const",
 # Panoul și fereastra Setări (e2e).
 o('E01', 'src/app/FisaVectori.tsx', '      setCuCote((x) => x ?? s.cuCote);', '      setCuCote((x) => x ?? false);', 'e2e', 'bifa nu pornește după Setări')
 o('E02', 'src/app/FisaVectori.tsx', '    const cote = nCote > 0 && cuCote === true;', '    const cote = nCote > 0;', 'e2e', 'cotele exportate și fără bifă')
-o('E03', 'src/app/Editare.tsx', "        return { stil: sc.stilCote(s), format: sc.formatCote(s, limba() === 'ro'), cifre: tx.cifreDinFont(f.font), strat: { nume: s.export.strat, culoare: s.export.culoare, grosime: s.export.grosime } };",
-  "        return { stil: sc.stilCote(s), format: sc.formatCote(s, limba() === 'ro'), cifre: tx.cifreDinFont(f.font), strat: { nume: 'COTE', culoare: s.export.culoare, grosime: s.export.grosime } };",
+# 3.Bs (23.12): mutată pe codul de azi (60eebd949, 28.8↑v: cotele cerute la export se fac în fereastra exportului,
+# `FisaVectori.tsx`, nu în `Editare.tsx`).
+o('E03', 'src/app/FisaVectori.tsx', "format: sc.formatCote(s, limba() === 'ro'), strat: { nume: s.export.strat,",
+  "format: sc.formatCote(s, limba() === 'ro'), strat: { nume: 'COTE',",
   'e2e', 'numele stratului din Setări neaplicat la export')
 o('E04', 'src/app/FisaVectori.tsx', '        {nCote > 0 ? (\n          <>', '        {nCote > 1 ? (\n          <>', 'e2e', 'bifa doar de la două cote')
 o('E05', 'src/app/Setari.tsx', '        onChange={(e) => { const v = e.currentTarget.value; setText(v); if (numeStratBun(v) && v !== valoare) la(v); }}',

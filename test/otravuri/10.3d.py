@@ -71,7 +71,9 @@ o('U02', P, "    if (r.abatereMinima !== null) parti.push(t('editare.conversie.a
 o('U03', P, "  const cerereArce: CerereConversie | null = ta === null ? null : { fel: 'arce', alese, toleranta: ta, linii };",
   "  const cerereArce: CerereConversie | null = ta === null ? null : { fel: 'arce', alese, toleranta: ta, linii: false };", 'e2e',
   'bifa „și liniile scurte” nu ajunge la calcul')
-o('U04', P, '        const v = onConverteste({ doc: laCerere, piese: r.piese });', '        const v: RezultatActiune = { ok: true };', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (fa8843591, a3b483b1c: conversia trimite și surorile, anvelopa și textul rezultatului).
+o('U04', P, '        const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}), ...(anvelopa ? { anvelopa } : {}) }, text);',
+  '        const v: RezultatActiune = { ok: true };', 'e2e',
   'panoul spune conversia, dar n-o aplică')
 o('U05', P, "  useEffect(() => { if (stare) randStare.current?.scrollIntoView({ block: 'nearest' }); }, [stare]);\n", '', 'e2e',
   'rezultatul conversiei rămâne sub marginea panoului (verificarea pe canal)')

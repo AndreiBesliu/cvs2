@@ -23,7 +23,8 @@ o('D01', MI, "      if (ob(o) && Object.hasOwn(o, 'perna')) {", "      if (ob(o)
   'un v38 cu `perna` migrat pe tăcute la v39')
 o('D02', SD, "    inaltime: v.picklist(['latime', 'distanta']),", "    inaltime: v.optional(v.picklist(['latime', 'distanta'])),", 'd',
   'înălțimea pernei lipsă primită la ușă')
-o('D03', SD, "    margine: v.optional(pozitiv(PLAFON.latura)),\n  })),\n  // ADR 0069", "    margine: v.optional(v.number()),\n  })),\n  // ADR 0069", 'd',
+# 3.Bs (23.12): mutată pe codul de azi (31eca6b8d: textura, v41, intră în schemă după perna, înaintea comentariului ADR 0069)
+o('D03', SD, "    margine: v.optional(pozitiv(PLAFON.latura)),\n  })),\n  // ADR 0307 (v41)", "    margine: v.optional(v.number()),\n  })),\n  // ADR 0307 (v41)", 'd',
   'marginea 0, negativă sau peste plafon primită la ușă')
 o('J01', JB, "      if (o.perna !== undefined && o.tip !== 'tesire') return `${unde}: perna e doar a unei teșiri`;", "", 'p',
   'perna pe un profil, primită pe tăcute')
@@ -59,8 +60,10 @@ o('V02', VO, "  const { perna: _pernaProfil, ...restProfil } = rest;", "  const 
 o('R01', RL, "    ...structuredClone(necunoscute), id: x.id,",
   "    ...structuredClone({ ...necunoscute, ...(pernaVeche ? { perna: pernaVeche } : {}) }), id: x.id,", 'r',
   'perna trece la alt rol')
-o('R02', RL, "    ...(tipVechi === 'tesire' && pernaVeche ? { perna: pernaVeche } : {}),", "", 'r',
-  'teșirea refăcută își pierde perna')
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: rolul „pernă” ține perna de dinainte; rolul „teșire” o scoate, ca toate
+# celelalte). Echivalentul: perna refăcută (rolul „pernă” peste o teșire cu pernă) își pierde valorile, primind-o pe cea implicită.
+o('R02', RL, "perna: tipVechi === 'tesire' && pernaVeche ? pernaVeche : pernaImplicita(scula.diametru)", "perna: pernaImplicita(scula.diametru)", 'r',
+  'perna refăcută își pierde valorile (ia perna implicită)')
 
 SETURI = {
     'd': ['test/unit/document.v39.oracol.test.ts'],

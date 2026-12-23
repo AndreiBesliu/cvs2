@@ -26,8 +26,9 @@ o('C07', M, '  return problemeMandrina(s).length === 0 ? s : null;', '  return s
 o('C08', T, 'export const textMandrina = (s: SetariMandrina): string => JSON.stringify({ v: 1, ...s });',
   'export const textMandrina = (s: SetariMandrina): string => JSON.stringify({ ...s });', 'u', 'fără versiune în text')
 o('C09', T, '    localStorage.setItem(CHEIE_MANDRINA, textMandrina(acum));', '    void textMandrina;', 'e2e', 'nu se ține în browser')
-o('C10', S, "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca', 'mandrina'] as const;",
-  "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca'] as const;", 'e2e', 'secțiunea lipsește din listă')
+# 3.Bs (23.12): mutată pe codul de azi (fb24b590f, 28.9↑b-2: lista secțiunilor are și „masina”, între „bara” și „banca”)
+o('C10', S, "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'masina', 'banca', 'mandrina'] as const;",
+  "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'masina', 'banca'] as const;", 'e2e', 'secțiunea lipsește din listă')
 o('C11', S, "        {s.fel === 'con' ? nr('jos', D, t('setari.mandrina.jos.nota')) : null}", "        {nr('jos', D, t('setari.mandrina.jos.nota'))}", 'e2e',
   'diametrul de jos și la cilindru')
 o('C12', S, "<button type=\"button\" className=\"setari-implicit\" data-setari-implicit=\"mandrina\" disabled={eMandrinaImplicita(s)}",

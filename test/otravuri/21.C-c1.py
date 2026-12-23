@@ -30,9 +30,11 @@ o('C07', F, "adancime: t - piele, [camp]:", "adancime: t, [camp]:", 'u', 'degro�
 o('C08', F, "planZero: t, margine: 'trece' }", "planZero: t - piele, margine: 'trece' }", 'u', 'planul zero la piele, nu la fundul feliei')
 o('C09', F, "planZero: t, margine: 'trece' }", "planZero: t }", 'u',
   'marginea modelului lăsată „peretele rămâne”: fața plăcii ține freza sus lângă dreptunghiul modelului')
-o('C10', F, "        urechi: g.latura === 'exterior' ? { numar: 4, latime: 8, grosime: Math.min(2, t / 2) } : null,",
-  "        urechi: null,", 'u', 'conturul fără urechi (felia cade la desprindere)')
-o('C11', F, "grosime: Math.min(2, t / 2) } : null,", "grosime: 2 } : null,", 'u', 'urechi de 2 mm pe o felie mai subțire de 4 mm')
+# 3.Bs (23.12): C10 și C11 mutate pe codul de azi (ac21cb8b1, 21.C↑e: urechile la locuri alese, cu `URECHI_FELIE`, lățimea W
+# și `mod: 'alese'`; a769a3529, 21.C↑l: urechi și pe goluri, deci condiția e exterior sau interior)
+o('C10', F, "urechi: g.latura === 'exterior' || g.latura === 'interior'", "urechi: false", 'u',
+  'conturul fără urechi (felia cade la desprindere)')
+o('C11', F, "grosime: Math.min(2, t / 2), mod: 'alese',", "grosime: 2, mod: 'alese',", 'u', 'urechi de 2 mm pe o felie mai subțire de 4 mm')
 o('C12', F, "        latura: g.latura, sens: 'urcare', adancime: t,", "        latura: 'exterior', sens: 'urcare', adancime: t,", 'u',
   'golul urmei tăiat pe dinafară (mănâncă lemnul feliei)')
 o('C13', F, "        latura: g.latura, sens: 'urcare', adancime: t,", "        latura: g.latura, sens: 'urcare', adancime: t - piele,", 'u',

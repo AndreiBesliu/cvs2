@@ -43,12 +43,13 @@ o('G02', GR, 'i.x === p0.x && i.y === p0.y && i.rotire === p0.rotire);', 'i.x ==
 o('G03', GR, '  const acelasiLoc = parti.every(', '  const acelasiLoc = false && parti.every(', 'grupare',
   'grupul stă mereu în origine (degrupare → grupare nu mai dă piesa de dinainte)')
 o('G04', GR, '  for (let n = 2; folosite.has(nou); n++) {', '  for (let n = 2; false; n++) {', 'grupare', 'id-urile care s-ar repeta nu se mai schimbă')
-o('G05', GR, 'noduri: o.noduri.map((n) => redenumite.get(n) ?? n) });', 'noduri: o.noduri });', 'grupare',
+# 3.Bs (23.12): mutată pe codul de azi (63a1eca07: nodurile operației trec prin `cuNoduri`, ca locurile urechilor să le urmeze).
+o('G05', GR, 'o.noduri.map((n) => redenumite.get(n) ?? n), redenumite)', 'o.noduri, redenumite)', 'grupare',
   'operațiile nu-și urmează nodurile redenumite')
 o('G06', GR, "  return blocText(n) ? { ...nou, text: { ...(n['text'] as Record<string, unknown>), amprenta: amprentaContururi(copii) } } : nou;",
   '  return nou;', 'grupare', 'blocul textului păstrează amprenta veche')
-o('G07', GR, 'operatii.push({ ...o, id: idLiber(o.id, idOperatii),', 'operatii.push({ ...o, id: o.id,', 'grupare',
-  'id-urile operațiilor nu se mai schimbă')
+# 3.Bs (23.12): mutată pe codul de azi (63a1eca07 și 20.1↑f: operația trece prin `cuNoduri` și prin `operatiePrin`, ca `m`).
+o('G07', GR, '{ ...m, id: idLiber(o.id, idOperatii) }', '{ ...m, id: o.id }', 'grupare', 'id-urile operațiilor nu se mai schimbă')
 o('G08', GR, '    copii.push(cuIdLiber(radacina, noduri, redenumite));', '    copii.unshift(cuIdLiber(radacina, noduri, redenumite));', 'grupare',
   'copiii în ordinea inversă a foii')
 o('G09', GR, '  const comun = parti.every((x) => x.piesa.nume === nume) ? nume : undefined;', '  const comun = nume;', 'grupare',
@@ -71,12 +72,15 @@ o('J05', 'src/model/jurnalDegrupare.ts', '!(Number.isInteger(k) && k >= 0 && k <
 o('A01', CA, '  for (const [k, i] of foaie.instante.entries()) {\n    const x = alese.has(i.id) ? piese.get(i.piesa) : undefined;',
   '  for (const [k, i] of [...foaie.instante].reverse().entries()) {\n    const x = alese.has(i.id) ? piese.get(i.piesa) : undefined;', 'grupare',
   'părțile în ordinea inversă a foii')
-o('A02', CA, '  if (parti.some((x) => (folosiri.get(x.piesa.id) ?? 0) > 1))', '  if (parti.some((x) => (folosiri.get(x.piesa.id) ?? 0) > 2))', 'grupare',
-  'piesa folosită de două instanțe nu mai e refuzată')
+# 3.Bs (23.12): mutată pe codul de azi (cb7efecd8: piesa pusă de mai multe ori nu se mai refuză, ci întreabă, prin `cuSurori`).
+o('A02', CA, '  const cuSurori = parti.filter((x) => (folosiri.get(x.piesa.id) ?? 0) > 1);',
+  '  const cuSurori = parti.filter((x) => (folosiri.get(x.piesa.id) ?? 0) > 2);', 'grupare',
+  'piesa folosită de două instanțe nu mai e tratată ca împărțită (fără întrebare)')
 o('A03', CA, "  if (parti.length < 2) return { ok: false, motiv: 'motiv.grupare-doua' };\n  const folosiri",
   '  const folosiri', 'grupare', 'o singură formă împărțită își spune întâi împărțirea')
-o('A04', CA, "  const comanda: Comanda = { tip: 'regrupeaza', foaie: foaie.id, degrupate: [{ ...g, parti, locuri }] };\n  const dupa = executa(istoricDin(doc), comanda).doc;\n  return is(",
-  "  const comanda: Comanda = { tip: 'regrupeaza', foaie: foaie.id, degrupate: [{ ...g, parti, locuri }] };\n  const dupa = executa(istoricDin(doc), comanda).doc;\n  return true || is(",
+# 3.Bs (23.12): mutată pe codul de azi (c2784f29e: schema documentului de după se judecă în `motivDupa`).
+o('A04', CA, "  const comanda: Comanda = { tip: 'regrupeaza', foaie: foaie.id, degrupate: [{ ...g, parti, locuri }] };\n  const dupa = executa(istoricDin(doc), comanda).doc;\n  const motiv = motivDupa(dupa, 'motiv.plafon');",
+  "  const comanda: Comanda = { tip: 'regrupeaza', foaie: foaie.id, degrupate: [{ ...g, parti, locuri }] };\n  const dupa = executa(istoricDin(doc), comanda).doc;\n  const motiv = null;",
   'grupare', 'documentul de după nu mai trece prin schemă (nivelurile)')
 o('R01', AD, "    : ctx.selectie().length < 2 ? 'motiv.grupare-doua' : calcul === null", "    : calcul === null", 'grupare',
   'garda din registru nu mai cere două forme')
@@ -85,18 +89,23 @@ o('L01', LU, '    scula: { numar: o.scula.numar, diametru: o.scula.diametru, for
   'cheia V-carve-ului fără adâncime')
 
 # ---- Interfața (e2e) ----
-o('E01', ED, "activ: selectie.length >= 2 && poate, ruleaza: () => { facut(grupeaza()); } },", "activ: selectie.length >= 1 && poate, ruleaza: () => { facut(grupeaza()); } },",
+# 3.Bs (23.12): mutată pe codul de azi (cb7efecd8: rândul Grupează stă în lista `grupare`, cu rândurile surorilor alături).
+o('E01', ED, "activ: selectie.length >= 2 && poate, ruleaza: () => { facut(grupeaza()); } }]", "activ: selectie.length >= 1 && poate, ruleaza: () => { facut(grupeaza()); } }]",
   'e2e', 'rândul Grupează activ cu o singură formă')
 o('E02', ED, 'disabled={selectie.length < 2 || p.doarCitire} title={t(\'editare.grupeaza\')}', 'disabled={selectie.length < 1 || p.doarCitire} title={t(\'editare.grupeaza\')}',
   'e2e', 'butonul Grupează activ cu o singură formă')
 o('E03', SC, "  ['Ctrl+G', 'document.grupeaza'],", "  ['Ctrl+Alt+G', 'document.grupeaza'],", 'e2e', 'Ctrl+G nu mai grupează')
-o('E04', ED, """      { id: 'grupeaza', eticheta: t('actiune.grupeaza'), tasta: tastaActiunii('document.grupeaza'), activ: selectie.length >= 2 && poate, ruleaza: () => { facut(grupeaza()); } },
-      { id: 'degrupeaza', eticheta: t('actiune.degrupeaza'), tasta: tastaActiunii('document.degrupeaza'), activ: grupAles && poate, ruleaza: () => { facut(degrupeaza()); } },""",
+# 3.Bs (23.12): mutată pe codul de azi (cb7efecd8: rândul Grupează vine din lista `grupare`, pusă înaintea lui Degrupează).
+o('E04', ED, """      ...grupare,
+      { id: 'degrupeaza', eticheta: t('actiune.degrupeaza'), tasta: tastaActiunii('document.degrupeaza'), activ: grupAles && poate, ruleaza: () => { facut(degrupeaza()); } },
+""",
   """      { id: 'degrupeaza', eticheta: t('actiune.degrupeaza'), tasta: tastaActiunii('document.degrupeaza'), activ: grupAles && poate, ruleaza: () => { facut(degrupeaza()); } },
-      { id: 'grupeaza', eticheta: t('actiune.grupeaza'), tasta: tastaActiunii('document.grupeaza'), activ: selectie.length >= 2 && poate, ruleaza: () => { facut(grupeaza()); } },""",
+      ...grupare,
+""",
   'e2e', 'Grupează după Degrupează în meniu')
-o('E05', CA, '      const r = comandaGrupare(h.doc, ctx.selectie());\n      if (!r.ok) return;\n      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza([r.id]);',
-  '      const r = comandaGrupare(h.doc, ctx.selectie());\n      if (!r.ok) return;\n      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza([]);', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (87a75379d, cb7efecd8: comanda primește foaia activă și alegerea surorilor).
+o('E05', CA, '      const r = comandaGrupare(h.doc, ctx.selectie(), ctx.foaie?.(), ctx.grupareSurori?.() ?? alegereTinuta());\n      if (!r.ok) return;\n      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza([r.id]);',
+  '      const r = comandaGrupare(h.doc, ctx.selectie(), ctx.foaie?.(), ctx.grupareSurori?.() ?? alegereTinuta());\n      if (!r.ok) return;\n      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza([]);', 'e2e',
   'după grupare, nimic ales')
 
 

@@ -15,14 +15,22 @@ JB = 'src/cam/job.ts'
 AF = 'src/model/alegereFreza.ts'
 RF = 'src/model/raportFoi.ts'
 
-o('C01', FF, "  if ((forma?.tip === 'bila' || forma?.tip === 'toroidala') && tip === 'profil' && latura === 'pe-linie') return null;\n", '',
+# 3.Bs (23.12): mutată pe codul de azi (cf67e8580: condiția formelor rotunde e acum `rotunda`, una pentru toată funcția)
+o('C01', FF, "  if (rotunda && tip === 'profil' && latura === 'pe-linie') return null;\n", '',
   'can', 'canelura cu bila și cu toroidala refuzată mai departe')
-o('C02', FF, "  if ((forma?.tip === 'bila' || forma?.tip === 'toroidala') && tip === 'profil' && latura === 'pe-linie') return null;",
-  "  if ((forma?.tip === 'bila' || forma?.tip === 'toroidala') && tip === 'profil') return null;", 'can',
-  'formele rotunde primite pe o parte: peretele n-ar ieși unde e desenat')
-o('C03', JB, "      const canelura = o.tip === 'profil' && o.latura === 'pe-linie';", "      const canelura = o.tip === 'profil';", 'can',
-  'lucrarea taie toroidala și bila pe un profil exterior sau interior')
-o('C04', JB, "          if (scula.forma?.tip === 'bila' && !(canelura && cale === 'scula')) {", "          if (scula.forma?.tip === 'bila') {", 'can',
+# 3.Bs (23.12): mutată pe codul de azi (cf67e8580: aceeași condiție, scrisă cu `rotunda`; pe o parte se cere acum adâncimea ρ,
+# deci greșeala primește bila și toroidala pe o parte oricât de puțin adânc)
+o('C02', FF, "  if (rotunda && tip === 'profil' && latura === 'pe-linie') return null;",
+  "  if (rotunda && tip === 'profil') return null;", 'can',
+  'formele rotunde primite pe o parte sub raza colțului: peretele n-ar ieși unde e desenat')
+# 3.Bs (23.12): mutată pe codul de azi (cf67e8580: lucrarea nu mai are `canelura` a ei, ia motivul formei din
+# motivFormaPeOperatie; greșeala o vede pe orice profil ca pe linie). Refuzul sub ρ îl probează profil.rotunda.test.ts, pus în
+# setul `can`.
+o('C03', JB, "motivFormaPeOperatie(o.tip, o.latura, o.scula.forma, o, o.scula.diametru)",
+  "motivFormaPeOperatie(o.tip, 'pe-linie', o.scula.forma, o, o.scula.diametru)", 'can',
+  'lucrarea taie toroidala și bila pe un profil exterior sau interior (și sub raza colțului)')
+# 3.Bs (23.12): mutată pe codul de azi (cf67e8580: bila e refuzată doar ca freză în plus sau cu un motiv al formei)
+o('C04', JB, "          if (scula.forma?.tip === 'bila' && !(cale === 'scula' && motivRotunda === null)) {", "          if (scula.forma?.tip === 'bila') {", 'can',
   'canelura cu bila refuzată de lucrare')
 o('C05', JB, "  ...(s.forma?.tip === 'toroidala' ? { forma: { tip: 'toroidala' as const, raza: s.forma.raza } } : {}),\n", '', 'can',
   'toroidala pierde forma în IR: simularea și raportul o văd plată')
@@ -33,14 +41,16 @@ o('C07', JB, "    : s.forma?.tip === 'toroidala' ? `toroidală cu raza colțului
 o('C08', AF, "    return formaPeRand(forma) && randuri.some((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);",
   "    return randuri.some((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);", 'lista',
   'bila pe rândurile exportului: copia ferestrei ar face din ea o plată')
-o('C09', AF, "    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null && (!cuRand(o) || formaPeRand(forma)));",
-  "    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);", 'lista',
-  'Tăierea oferă bila pe o canelură: operația ar rămâne fără rând în fereastra exportului')
+# C09 scoasă în 3.Bs (23.12): garda rândului din frezePotrivite (`!cuRand(o) || formaPeRand(forma)`) nu mai poate refuza nimic:
+# din 91009cf6d (16.A↑e-4) rândul poartă bila și toroidala, iar din 16.A↑f-3 profilul, deci orice freză cu CAM (FELURI_CU_CAM,
+# prin sculaDinFreza) trece de formaPeRand; fără gardă, aceleași freze (otrava ar fi echivalentă).
 o('C10', RF, "      ...(o.scula.forma?.tip === 'toroidala' ? { toroidala: o.scula.forma.raza } : {}),\n", '', 'can',
   'raportul foilor numește toroidala ca pe o plată de același Ø')
 
 SETURI = {
-    'can': ['test/unit/canelura.rotunda.test.ts', 'test/unit/toroidala.lucrare.test.ts', 'test/unit/finisare.bila.test.ts'],
+    # 3.Bs (23.12): profil.rotunda.test.ts, pentru C03 (refuzul lucrării pe o parte sub raza colțului).
+    'can': ['test/unit/canelura.rotunda.test.ts', 'test/unit/toroidala.lucrare.test.ts', 'test/unit/finisare.bila.test.ts',
+            'test/unit/profil.rotunda.test.ts'],
     'lista': ['test/unit/alegereFreza.test.ts', 'test/unit/exportFreze.bila.test.ts'],
 }
 

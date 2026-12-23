@@ -19,7 +19,9 @@ o('P03', COTE, "  if (fel === 'automata' && peCadran) return 'editare.cote.sfat.
   'în browser: pe cadran, sfatul nu spune Shift + clic')
 o('P04', COTE, "if (s.fel === 'automata' && e.shiftKey && tl?.fel === 'cadran') {", "if (s.fel === 'automata' && e.shiftKey && tl?.fel === 'centru') {", 'e2e',
   'în browser: Shift + clic pe cadran nu ia cercul')
-o('P05', COTE, "tinta?.fel === 'cadran'));", "tinta !== null));", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (3ba9446db și 939c3da04: sfatCote se cheamă acum în obiectul cu numele felului și
+# primește după cadran și zero-ul ales, `zeroPoz !== null`).
+o('P05', COTE, "tinta?.fel === 'cadran', zeroPoz !== null))", "tinta !== null, zeroPoz !== null))", 'e2e',
   'în browser: sfatul cadranului apare pe orice punct, și departe de cerc')
 o('P06', COTE, "return varf ? 'editare.cote.sfat.al-doilea-varf' : 'editare.cote.sfat.al-doilea';", "return varf ? 'editare.cote.sfat.al-doilea' : 'editare.cote.sfat.al-doilea';", 'e2e',
   'în browser: după un vârf, sfatul nu pomenește latura')

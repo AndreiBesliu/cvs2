@@ -35,7 +35,9 @@ o('A09', M, "  if (!(m < 60) || !(sec < 60)) return null;\n", "", 'unit',
   'minutele sau secundele peste 60 primite')
 o('A10', M, "  if (c.fel === 'unghi') return conducereUnghi(c, puncte, v);\n", "", 'unit',
   'unghiul refuzat ca înainte („fel”)')
-o('A11', COTE, "  || (d.cota.fel === 'unghi' && (d.puncte.length === 3 || d.puncte.length === 4)))", "  || false)", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (d5c8306d7: după rândul unghiului urmează acum cel al lungimii, deci rândul nu mai
+# închide paranteza; otrava scoate rândul unghiului întreg).
+o('A11', COTE, "  || (d.cota.fel === 'unghi' && (d.puncte.length === 3 || d.puncte.length === 4))\n", "", 'e2e',
   'în browser: „Schimbă valoarea…” rămâne oprit pe un unghi legat')
 o('A12', COTE, "const v = d.cota.fel === 'unghi' ? valoareGrade(camp.text) : valoareScrisa(camp.text, s.setari.cifre.unitate);",
   "const v = valoareScrisa(camp.text, s.setari.cifre.unitate);", 'e2e',

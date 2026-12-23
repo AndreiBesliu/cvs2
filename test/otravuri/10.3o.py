@@ -30,7 +30,8 @@ o('L06', L, ": kStanga < kDreapta ? stanga : dreapta);", ": kStanga > kDreapta ?
 o('L07', L, "    ? { x: (stanga.x + dreapta.x) / 2, y: (stanga.y + dreapta.y) / 2 }", "    ? stanga", 'legare', 'la mijloc, tot capătul din stânga')
 o('L08', L, "      const s = q0.s.tip === 'C' ? { ...q0.s, c1: mutat(q0.s.c1, dQ) } : q0.s;", "      const s = q0.s;", 'legare', 'mânerul cubicei nu vine cu capătul')
 o('L09', L, "      if (best.a === a0) intoarce(A);\n", "", 'legare', 'primul lanț nu se întoarce spre gol')
-o('L10', L, "  } else if (c.fel !== 'toate' && deschise.length === 1 && alese.length === 1) {", "  } else if (c.fel !== 'toate' && deschise.length === 1) {",
+# 3.Bs (23.12): mutată pe codul de azi (0ca1b5cd9: condiția golurilor e `goluri`, cu felul `capete` al unealtei Noduri)
+o('L10', L, "  } else if (goluri && deschise.length === 1 && alese.length === 1) {", "  } else if (goluri && deschise.length === 1) {",
   'legare', 'o cale rămasă singură (alta, dintr-o piesă pusă de două ori) se închide')
 o('L11', L, "    if (limita > 0) multe = true;", "    if (limita > 0) multe = false;", 'legare', 'trei lanțuri cu goluri: fără „multe”')
 o('L12', L, "  if ((L.cai[p] as { inv: boolean }).inv) { intoarce(L); p = L.cai.length - 1 - p; }\n", "", 'legare', 'calea legată nu ia sensul primei')
@@ -46,8 +47,9 @@ o('L19', L, "        const de = refuz(cai[a >> 1] as Cale, cai[b >> 1] as Cale);
 o('L20', L, "      if (best.b === b1) intoarce(B);\n", "", 'legare', 'al doilea lanț nu se întoarce spre gol')
 # Interfața (e2e).
 o('U01', S, "  ['Ctrl+J', 'document.leaga-caile'],\n", "", 'e2e', 'Ctrl+J nu leagă')
-o('U02', E, "    if (pastreazaStareLegare.current) { pastreazaStareLegare.current = false; return; }\n", "", 'e2e',
-  'rezultatul legării pleacă odată cu alegerea făcută de ea')
+# U02 scoasă în 3.Bs (23.12): 450ff71cc (28.1↑j) a scos starea proprie a legării și ținerea ei peste selecția schimbată de
+# legare; rezultatul e acum mesajul acțiunii din zona „mesaj”, pe care selecția nu-l scoate (R07 din 28.1i.py; textul
+# legării, L02 și L05 din 28.1j.py).
 o('U03', P, "    localStorage.setItem(CHEIE, JSON.stringify(acum));\n", "", 'e2e', 'opțiunile legării nu se țin')
 o('U04', V, "                      {capete > 0 ? (\n", "                      {capete > 1 ? (\n", 'e2e', '„Leagă toate căile” lipsește cu un singur rând')
 o('U05', 'src/app/App.tsx', "    ...(legareEditare.current ? { legaCaile: legareEditare.current } : {}),\n", "", 'e2e', 'tasta și paleta nu ajung la legare')

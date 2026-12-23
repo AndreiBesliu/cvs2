@@ -13,7 +13,8 @@ def o(id, fis, vechi, nou, set, ce):
 SVG = 'src/io/svg.ts'
 
 # ---- S: ușa SVG ----
-o('S01', SVG,
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: închiderea subcăii, `incheieSubcalea`, mutată din ușa SVG în caleImport.ts)
+o('S01', 'src/io/caleImport.ts',
   "  if (varfuri.every((v) => v.s.tip === 'L') && peODreapta(varfuri)) return linie();",
   "  if (false && varfuri.every((v) => v.s.tip === 'L') && peODreapta(varfuri)) return linie();",
   'svg', 'pasul (2) scos: coliniarul exact închis nu mai e linie înaintea prafului')
@@ -25,7 +26,8 @@ o('S03', 'src/io/caleImport.ts',
   "(inchidere ? deschisa(varfuri.slice(0, -1), cur) : deschisa(varfuri, start))",
   "(inchidere ? deschisa(varfuri, start) : deschisa(varfuri, start))",
   'svg', 'închisă de ușă / umplere: linia păstrează linia de închidere (dus-întors)')
-o('S04', SVG,
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: pasul (4) al închiderii, mutat din ușa SVG în caleImport.ts)
+o('S04', 'src/io/caleImport.ts',
   "peODreapta(varfuri, REZOLUTIE / 2)) return linie();",
   "peODreapta(varfuri, REZOLUTIE)) return linie();",
   'svg', 'pasul (4): toleranța dreptei REZOLUTIE în loc de REZOLUTIE / 2')
@@ -49,17 +51,21 @@ o('S08', 'src/io/caleImport.ts',
   "const c = cutieContur({ inchis: true, varfuri });",
   "const c = cutieContur({ inchis: true, varfuri: varfuri.map((v) => ({ p: v.p, s: LINIE })) });",
   'svg', 'praful pe cutia vârfurilor, nu pe cutia exactă (arcele fără extreme)')
-o('S09', SVG,
-  "if (!umplut && gol > REZOLUTIE) return deschisa(varfuri, cur);",
-  "if (!umplut && gol > 0.1) return deschisa(varfuri, cur);",
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: închiderea subcăii mutată în caleImport.ts, cu calea în `fara(...)`)
+o('S09', 'src/io/caleImport.ts',
+  "if (!umplut && gol > REZOLUTIE) return fara(deschisa(varfuri, cur));",
+  "if (!umplut && gol > 0.1) return fara(deschisa(varfuri, cur));",
   'svg', 'pragul golului închis la ușă: 0,1 mm în loc de 0,01')
-o('S10', SVG,
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: pasul (4) mutat în caleImport.ts; numărătoarea o face ușa SVG după
+# `inchidere`-ul întors, deci linia de la pasul (4) se întoarce cu inchidere 'umplere' și ușa o numără)
+o('S10', 'src/io/caleImport.ts',
   "peODreapta(varfuri, REZOLUTIE / 2)) return linie();",
-  "peODreapta(varfuri, REZOLUTIE / 2)) { if (inchidere === 'umplere') n['inchise-de-umplere']++; return linie(); }",
+  "peODreapta(varfuri, REZOLUTIE / 2)) { const l = linie(); return typeof l === 'string' || inchidere !== 'umplere' ? l : { ...l, inchidere }; }",
   'svg', 'linia de la pasul (4) numărată și la inchise-de-umplere')
-o('S11', SVG,
-  "if (!umplut && gol > REZOLUTIE) return deschisa(varfuri, cur);",
-  "if (gol > REZOLUTIE) return deschisa(varfuri, cur);",
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: închiderea subcăii mutată în caleImport.ts, cu calea în `fara(...)`)
+o('S11', 'src/io/caleImport.ts',
+  "if (!umplut && gol > REZOLUTIE) return fara(deschisa(varfuri, cur));",
+  "if (gol > REZOLUTIE) return fara(deschisa(varfuri, cur));",
   'svg', 'umplerea ignorată: o formă umplută fără Z rămâne deschisă')
 o('S12', 'src/io/caleImport.ts',
   "  if (v.length > PLAFON.varfuriCale) return 'prea-mare';\n  const p0 = capat;",
@@ -69,9 +75,10 @@ o('S13', 'src/io/caleImport.ts',
   "    } else l += lungimeCubica(a.p, a.s.c1, a.s.c2, b, REZOLUTIE - l, 0);",
   "    } else l += coarda;",
   'svg', 'lungimea cubicei pe coardă, nu pe curbă (degenerata judecată greșit)')
-o('S14', SVG,
-  "departe = cai.some((c) => c.varfuri.some((v) => [v.p, ...(v.s.tip === 'C' ? [v.s.c1, v.s.c2] : [])]",
-  "departe = cai.some((c) => c.varfuri.some((v) => [v.p]",
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: `departe` devine `preaDeparte`, în caleImport.ts, comună ușilor)
+o('S14', 'src/io/caleImport.ts',
+  "return cai.some((c) => c.varfuri.some((v) => [v.p, ...(v.s.tip === 'C' ? [v.s.c1, v.s.c2] : [])]",
+  "return cai.some((c) => c.varfuri.some((v) => [v.p]",
   'svg', '`departe` pe coordonatele piesei fără mânerele cubicelor')
 o('S15', 'src/io/caleImport.ts',
   "  if (r.cai.length === 0) n.degenerate++;\n  ",
@@ -89,12 +96,15 @@ o('S18', SVG,
   "  if (cai.length === 0) return { ok: false, cod: 'gol', avertismente: n };",
   "  if (!cai.some((c) => c.inchis)) return { ok: false, cod: 'gol', avertismente: n };",
   'svg', '`gol` = nicio cale ÎNCHISĂ (un fișier doar din linii refuzat)')
-o('S19', SVG,
-  "finale = [...iesire.map((varfuri) => ({ varfuri, inchis: true })), ...f.cai.filter((c) => !c.inchis)];",
-  "finale = iesire.map((varfuri) => ({ varfuri, inchis: true }));",
+# 3.Bs (23.12): mutată pe codul de azi (40d2cb042: normalizarea formei, `normalizeazaForma`, mutată în caleImport.ts)
+o('S19', 'src/io/caleImport.ts',
+  "return [...iesire.map((varfuri) => ({ varfuri, inchis: true })), ...cai.filter((c) => !c.inchis)];",
+  "return iesire.map((varfuri) => ({ varfuri, inchis: true }));",
   'svg', 'forma nonzero schimbată pierde căile ei deschise')
-o('S20', 'src/io/imbricare.ts',
-  "      if (!c.inchis) return 'pe-linie';\n",
+# 3.Bs (23.12): mutată pe codul de azi (4307ea0de: judecata imbricării, comună cu rolul, în src/geom/imbricare.ts; calea
+# deschisă primește acolo adâncimea -1, „pe linie” la import)
+o('S20', 'src/geom/imbricare.ts',
+  "      if (!c.inchis) return -1;\n",
   "",
   'svg', 'imbricarea dă exterior / interior și căilor deschise')
 o('S21', 'src/io/piesa.ts',
@@ -161,9 +171,11 @@ o('A01', VO,
   "const despartire = v?.despartire ?? o.despartire;",
   "const despartire = v?.despartire || o.despartire;",
   'app', 'despărțirea debifată în dialog nu scoate marcajul din document')
+# 3.Bs (23.12): mutată pe codul de azi (07d8bca02 și următoarele: destructurarea scoate acum multe câmpuri, iar despărțirea
+# se scrie la capăt, doar bifată; otrava scrie și valoarea false)
 o('A02', VO,
-  "const { despartire: _vechi, ...rest } = {",
-  "const _vechi = undefined, rest = {",
+  "...(despartire ? { despartire: true } : {})",
+  "...(despartire !== undefined ? { despartire } : {})",
   'app', 'despărțirea nebifată rămâne ca despartire: false (câmpul nu pleacă)')
 o('A03', 'src/app/config.ts',
   "{ cache: 'no-store', signal: AbortSignal.timeout(TERMEN_CONFIG_MS) }",
@@ -193,9 +205,10 @@ o('E02', PL,
   "        try {\n          const v = await citeste(db, id);\n          const r = await documentDin(v, usaLaCerere);\n          return r.ok ? { ok: true, v, doc: r.doc } : r;\n        } catch (e) {",
   "        try {\n          const v = await citeste(db, id);\n          const r = await documentDin(v, usaLaCerere);\n          return r.ok ? { ok: true, v, doc: r.doc } : r;\n        } finally { /* fără prindere */ }\n        try { /* */ } catch (e) {",
   'e2e', '`reciteste` nu mai prinde eroarea ușii (fila care citește tace)')
+# 3.Bs (23.12): mutată pe codul de azi (4455cdd58: garda doar-citire coborâtă după fișierul de proiect, pe rândul ei)
 o('E03', APP,
-  "if (!fisiere[0] || doarCiteste(mod)) return;",
-  "if (!fisiere[0]) return;",
+  "    if (doarCiteste(mod)) return;\n    setCoadaImport({ fisiere, punct,",
+  "    setCoadaImport({ fisiere, punct,",
   'e2e', 'garda doar-citire scoasă din pornesteImport (lăsarea pe planșă deschide dialogul)')
 o('E04', EXP,
   '      noduri: o.noduri.length,\n      ',
@@ -205,9 +218,11 @@ o('E05', EXP,
   '        ...(o.despartire ? { despartire: true } : {}),\n        ',
   "",
   'e2e', 'marcajul despărțirii din document nu ajunge în dialog (Exportă îl scoate)')
-o('E06', 'src/ui/DialogExport.tsx',
-  "data-camp=\"despartire\" disabled={doarCitire || !deschis}",
-  "data-camp=\"despartire\" disabled={doarCitire}",
+# 3.Bs (23.12): mutată pe codul de azi (89e14d3a2: fișa operației, src/ui/FisaOperatie.tsx; bifa nu mai e oprită pe un rând
+# închis, ci lipsește: otrava o arată, activă, și acolo)
+o('E06', 'src/ui/FisaOperatie.tsx',
+  "{deschis && (\n        <label className=\"alegere cu-poza\" title={t('export.despartire.titlu')}>",
+  "{(true || deschis) && (\n        <label className=\"alegere cu-poza\" title={t('export.despartire.titlu')}>",
   'e2e', 'bifa despărțirii activă și pe rândurile închise')
 o('E07', 'src/ui/DialogImport.tsx',
   "onClick={(e) => { if (e.detail <= 1) onImporta(); }}",

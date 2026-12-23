@@ -26,7 +26,9 @@ o('D05', FZ, '  const inn = (i: number, j: number): boolean => d[j * W + i]! >= 
 o('D06', FZ, '  // Adâncimile, cu inelul de afară: (nx + 2) × (ny + 2), indicele (i + 1, j + 1).\n  const W = nx + 2, H = ny + 2;', '  // Adâncimile, cu inelul de afară: (nx + 2) × (ny + 2), indicele (i + 1, j + 1).\n  const W = nx + 1, H = ny + 1;', 'u', 'fără inelul de afară: contururi deschise sau greșite')
 o('D07', FZ, '          leaga(laturi[e]!, laturi[centru ? (e + 1) % 4 : (e + 3) % 4]!);', '          leaga(laturi[e]!, laturi[centru ? (e + 3) % 4 : (e + 1) % 4]!);', 'u',
   'șaua întoarsă (unite peste medie, despărțite sub ea)')
-o('D08', FZ, '    const t = (prag - a) / (b - a);', '    const t = 0.5;', 'u', 'vârful la mijlocul laturii, nu la interpolarea pragului')
+# 3.Bs (23.12): mutată pe codul de azi (fbf646370: `izolinii` ia și centrele fără valoare, −∞, cu vârful la mijloc; restul, interpolat)
+o('D08', FZ, '    const t = a === -Infinity || b === -Infinity ? 0.5 : (prag - a) / (b - a);', '    const t = 0.5;', 'u',
+  'vârful la mijlocul laturii, nu la interpolarea pragului')
 o('D09', FZ, '    return vert ? { x: (i - 0.5) * s, y: (j - 0.5 + t) * s } : { x: (i - 0.5 + t) * s, y: (j - 0.5) * s };',
   '    return vert ? { x: (i - 0.5) * s, y: (j - 0.5 + t) * s } : { x: (i + 0.5 - t) * s, y: (j - 0.5) * s };', 'u',
   'interpolarea pe orizontală măsurată de la celălalt capăt')

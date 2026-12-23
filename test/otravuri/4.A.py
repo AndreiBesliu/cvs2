@@ -60,7 +60,8 @@ o('B01', BAZ, '      w.terminate();\n    }\n    function cade', '    }\n    func
 o('B02', BAZ, "    semnal?.addEventListener('abort', anuleaza);\n", '', 'cam', 'anularea nu oprește workerul')
 o('B03', BAZ, '      if (e.data.ok) rezolva(e.data.raspuns);\n      else respinge(new Error(e.data.motiv));', '      rezolva(e.data.raspuns);', 'cam',
   'o excepție a calculului trece drept răspuns')
-o('B04', BAZ, "    w.onerror = (e) => { e.preventDefault(); cade(new LucratorCazut(`workerul CAM a căzut: ${e.message || 'fără mesaj'}`)); };",
+# 3.Bs (23.12): mutată pe codul de azi (5c29822c9: căderea spune și dacă workerul primise cererea, `primit ? 'calcul' : 'cazut'`)
+o('B04', BAZ, "    w.onerror = (e) => { e.preventDefault(); cade(new LucratorCazut(`workerul CAM a căzut: ${e.message || 'fără mesaj'}`, primit ? 'calcul' : 'cazut')); };",
   "    w.onerror = (e) => { e.preventDefault(); cade(new CalculAnulat()); };", 'cam', 'workerul căzut trece drept anulare (nu ajunge în jurnal)')
 # B05 și B06, mutate la 15.12.2026 pe `calculeaza` de acum (utilizarea aplicației, A.8d: ramura e un ternar); aceleași greșeli.
 o('B05', BAZ, "    const r = typeof __CNCVS2_CONSTRUIT__ === 'undefined' && typeof Worker === 'undefined'\n",

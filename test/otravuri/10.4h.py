@@ -61,13 +61,15 @@ o('U24', S, "  ecran: [8, 32],\n", "  ecran: [7, 32],\n", 'unit', '7 px trece')
 o('U25', S, "      ecran: numar(ci['ecran'], MARGINI.ecran, I.cifre.ecran),\n", "      ecran: I.cifre.ecran,\n", 'unit', 'setarea nu se citește înapoi')
 
 # Stratul cotelor
-o('E01', C, "useMemo(() => stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, PRAG_ZOOM_COTE), [stilHartie, setari.cifre.ecran, vedere.scara]);",
-  "useMemo(() => stilHartie, [stilHartie, setari.cifre.ecran, vedere.scara]);", 'e2e', 'pânza desenează iar cu înălțimea în mm')
-o('E02', C, "stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, PRAG_ZOOM_COTE)", "stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, 0)", 'e2e',
+# 3.Bs (23.12): E01–E04 mutate pe codul de azi (5bae9153d: pragul nu mai e constanta PRAG_ZOOM_COTE, ci `pragZoom`, venit din
+# cont prin usePragZoomCote, și intră și în dependențele lui useMemo).
+o('E01', C, "useMemo(() => stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, pragZoom), [stilHartie, setari.cifre.ecran, vedere.scara, pragZoom]);",
+  "useMemo(() => stilHartie, [stilHartie, setari.cifre.ecran, vedere.scara, pragZoom]);", 'e2e', 'pânza desenează iar cu înălțimea în mm')
+o('E02', C, "stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, pragZoom)", "stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, 0)", 'e2e',
   'fără prag: cifrele nu se micșorează niciodată')
-o('E03', C, "stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, PRAG_ZOOM_COTE)", "stilPeEcran(stilHartie, 12, vedere.scara, PRAG_ZOOM_COTE)", 'e2e',
+o('E03', C, "stilPeEcran(stilHartie, setari.cifre.ecran, vedere.scara, pragZoom)", "stilPeEcran(stilHartie, 12, vedere.scara, pragZoom)", 'e2e',
   'setarea „Înălțimea pe ecran” nu ajunge pe pânză')
-o('E04', C, "[stilHartie, setari.cifre.ecran, vedere.scara]);", "[stilHartie, setari.cifre.ecran]);", 'e2e', 'stilul nu se reface la zoom')
+o('E04', C, "[stilHartie, setari.cifre.ecran, vedere.scara, pragZoom]);", "[stilHartie, setari.cifre.ecran, pragZoom]);", 'e2e', 'stilul nu se reface la zoom')
 o('E05', C, "{ stil: s.stilHartie, format: s.format,", "{ stil: s.stil, format: s.format,", 'e2e', '„Fă desen din cotă” ia mărimea de pe ecran, nu pe cea de pe hârtie')
 o('E06', C, "const noi = coteSelectie(doc, indexFoaie, selectie, distanta, cote,", "const noi = coteSelectie(doc, indexFoaie, selectie, setari.linii.distanta, cote,", 'e2e',
   '„Cotează selecția” pune linia la distanța în mm')

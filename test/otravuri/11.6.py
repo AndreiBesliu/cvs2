@@ -38,7 +38,9 @@ o('R07', RF, '  const elemente = elementeInstanta(p.radacina, i, IDENTITATE);', 
   'mărimea în axele foii (rotirea o schimbă)')
 # Operațiile (unitare).
 o('R08', RF, 'Math.max(1, Math.ceil(o.adancime / o.pas - 1e-9))', 'Math.max(1, Math.floor(o.adancime / o.pas))', 'raport', 'trecerile rotunjite în jos')
-o('R09', RF, 'urechi: o.urechi?.numar ?? 0,', 'urechi: 0,', 'raport', 'fără urechi')
+# 3.Bs (23.12): mutată pe codul de azi (2ff0e0acc: urechile alese, numărate din locuri; „la mijloc”, fără număr).
+o('R09', RF, "urechi: o.urechi ? (o.urechi.mod === 'alese' ? numarUrechiAlese(o) : o.urechi.mod === 'mijloc' ? 0 : o.urechi.numar) : 0,",
+  'urechi: 0,', 'raport', 'fără urechi')
 o('R10', RF, "unghi: o.scula.forma?.tip === 'v' ? o.scula.forma.unghi : null", 'unghi: null', 'raport', 'freza în V fără unghi')
 o('R11', RF, '    despartire: o.despartire === true,', '    despartire: false,', 'raport', 'despărțirea nu se spune')
 # Foile identice (unitare).
@@ -90,8 +92,11 @@ o('U04', DR, "f.identice.length > 0 ? t('export.foi.identice'", "false ? t('expo
 o('U05', DR, '{f.operatii.length > 0 && <p', '{false && <p', 'e2e', 'fără rândul operațiilor')
 o('U06', DR, "n.format(o.adancime), n: o.treceri })", "n.format(o.adancime), n: 1 })", 'e2e', 'trecerile spuse mereu una')
 o('U07', DR, 'onClick={() => { window.print(); }}', 'onClick={() => undefined}', 'e2e', 'Tipărește nu tipărește')
-o('U08', ST, '  body > :not(.raport-foi-tipar) {', '  body > :not(.raport-foi-tipar):not(#root) {', 'e2e', 'la tipar rămâne și aplicația')
-o('U09', DR, "    if (e.key !== 'Escape') return;", '    return;', 'e2e', 'Escape nu închide raportul')
+# 3.Bs (23.12): mutată pe codul de azi (0aee9485b: la tipar rămâne și fișa de lucru, `.fisa-lucru-tipar`).
+o('U08', ST, '  body > :not(.raport-foi-tipar, .fisa-lucru-tipar) {', '  body > :not(.raport-foi-tipar, .fisa-lucru-tipar):not(#root) {', 'e2e',
+  'la tipar rămâne și aplicația')
+# 3.Bs (23.12): mutată pe codul de azi (7dd7b9a8b: Escape prin `useEscapeFereastra`, pe `document`).
+o('U09', DR, '  useEscapeFereastra(onInchide);', '  useEscapeFereastra(() => undefined);', 'e2e', 'Escape nu închide raportul')
 o('U10', AP, "    else if (id === 'export.raport') setRaport({ origine: 'stanga-jos', z0: 'sus' });", '', 'e2e', 'paleta nu deschide raportul')
 o('U11', AP, '      : registruExport.actiuni.has(id) ? stare(registruExport, id, contextExport())',
   "      : id === 'export.gcode' ? stare(registruExport, id, contextExport())", 'e2e', 'raportul nu are starea lui (refuzat ca necunoscut)')

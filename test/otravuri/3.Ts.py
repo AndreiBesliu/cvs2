@@ -26,34 +26,40 @@ def o(id, fis, vechi, nou, set, ce):
 E = 'extensii/trenulet/sursa/lego/lego.ts'
 A = 'extensii/trenulet/sursa/planificator/atelier.ts'
 T = 'extensii/trenulet/sursa/planificator/texte.en.json'
-K = '  const VENT = { butucMin: 4, butucRap: 0.25, butucH: 8, tRad: 1.2, tVarf: 0.8, radacina: 0.6, plin: 0.25, umplere: 0.85, statii: 28, perete: 2, inelGros: 1.2, inelIn: 0.4, inelH: 2, peste: 4, rest: 0.8, sageata: 0.02 };'
+# 3.Bs (23.12): mutată pe codul de azi (769112743: `sageata` a ieșit din VENT, cercurile fine sunt acum `laturiFine`); ancora
+# lui C24, C25, C28, C31–C34, C36, C43–C45, C48, C51, K01
+K = '  const VENT = { butucMin: 4, butucRap: 0.25, butucH: 8, tRad: 1.2, tVarf: 0.8, radacina: 0.6, plin: 0.25, umplere: 0.85, statii: 28, perete: 2, inelGros: 1.2, inelIn: 0.4, inelH: 2, peste: 4, rest: 0.8 };'
 
 # Cotele din parametri: `ventilatorCote` (unitare).
-Z = 'const z = Math.round(Math.min(12, Math.max(3, nr(d.palete, 7))));'
-o('C01', E, Z, Z.replace('nr(d.palete, 7)', 'nr(d.palete, 6)'), 'vent', 'ventilatorul implicit cu 6 palete')
-o('C02', E, Z, Z.replace('Math.min(12,', 'Math.min(14,'), 'vent', '14 palete')
-o('C03', E, Z, Z.replace('Math.max(3,', 'Math.max(2,'), 'vent', '2 palete')
-o('C04', E, Z, Z.replace('Math.round(', 'Math.floor('), 'vent', 'paletele tăiate la întreg, nu rotunjite')
-D = 'const D = Math.min(120, Math.max(24, nr(d.diametru, 40))), Ri = D / 2;'
-o('C05', E, D, D.replace('nr(d.diametru, 40)', 'nr(d.diametru, 48)'), 'vent', 'diametrul implicit, 48')
-o('C06', E, D, D.replace('Math.min(120,', 'Math.min(150,'), 'vent', 'diametrul până la 150')
-o('C07', E, D, D.replace('Math.max(24,', 'Math.max(16,'), 'vent', 'diametrul de la 16')
-J = 'const joc = Math.min(2, Math.max(0.3, nr(d.joc, 0.8))), Rt = Ri - joc;'
-o('C08', E, J, J.replace('nr(d.joc, 0.8)', 'nr(d.joc, 0.5)'), 'vent', 'jocul implicit, 0,5')
-o('C09', E, J, J.replace('Math.min(2,', 'Math.min(3,'), 'vent', 'jocul până la 3')
-o('C10', E, J, J.replace('Math.max(0.3,', 'Math.max(0.1,'), 'vent', 'jocul de la 0,1 (paletele ating carcasa)')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile trec prin `campElice(avert, v, a, b, implicit, ce, rot)`, care
+# aduce valoarea în plajă și spune marginea): C01–C04, C05–C07, C08–C11, C12–C15, C16–C20, R01, R02
+Z = 'const z = campElice(avert, d.palete, 3, 12, 7, x => tr`Un ventilator are între 3 și 12 palete: l-am făcut cu ${x}.`, Math.round);'
+o('C01', E, Z, Z.replace('d.palete, 3, 12, 7,', 'd.palete, 3, 12, 6,'), 'vent', 'ventilatorul implicit cu 6 palete')
+o('C02', E, Z, Z.replace('d.palete, 3, 12, 7,', 'd.palete, 3, 14, 7,'), 'vent', '14 palete')
+o('C03', E, Z, Z.replace('d.palete, 3, 12, 7,', 'd.palete, 2, 12, 7,'), 'vent', '2 palete')
+o('C04', E, Z, Z.replace(', Math.round);', ', Math.floor);'), 'vent', 'paletele tăiate la întreg, nu rotunjite')
+D = 'const D = campElice(avert, d.diametru, 24, 120, 40, x => tr`Carcasa unui ventilator are între 24 și 120 mm în interior: am făcut-o de ${x} mm.`), Ri = D / 2;'
+o('C05', E, D, D.replace('d.diametru, 24, 120, 40,', 'd.diametru, 24, 120, 48,'), 'vent', 'diametrul implicit, 48')
+o('C06', E, D, D.replace('d.diametru, 24, 120, 40,', 'd.diametru, 24, 150, 40,'), 'vent', 'diametrul până la 150')
+o('C07', E, D, D.replace('d.diametru, 24, 120, 40,', 'd.diametru, 16, 120, 40,'), 'vent', 'diametrul de la 16')
+J = 'const joc = campElice(avert, d.joc, 0.3, 2, 0.8, x => tr`Jocul de la vârful paletelor e între 0,3 și 2 mm: l-am făcut de ${x} mm.`), Rt = Ri - joc;'
+o('C08', E, J, J.replace('d.joc, 0.3, 2, 0.8,', 'd.joc, 0.3, 2, 0.5,'), 'vent', 'jocul implicit, 0,5')
+o('C09', E, J, J.replace('d.joc, 0.3, 2, 0.8,', 'd.joc, 0.3, 3, 0.8,'), 'vent', 'jocul până la 3')
+o('C10', E, J, J.replace('d.joc, 0.3, 2, 0.8,', 'd.joc, 0.1, 2, 0.8,'), 'vent', 'jocul de la 0,1 (paletele ating carcasa)')
 o('C11', E, J, J.replace('Rt = Ri - joc;', 'Rt = Ri - joc / 2;'), 'vent', 'vârful la jumătate de joc de carcasă')
-PD = 'const pd = Math.min(1.5, Math.max(0.3, nr(d.pas, 0.8))), pasM = pd * D;'
-o('C12', E, PD, PD.replace('nr(d.pas, 0.8)', 'nr(d.pas, 0.7)'), 'vent', 'pasul implicit, 0,7')
-o('C13', E, PD, PD.replace('Math.min(1.5,', 'Math.min(2,'), 'vent', 'pasul până la 2')
-o('C14', E, PD, PD.replace('Math.max(0.3,', 'Math.max(0.2,'), 'vent', 'pasul de la 0,2')
+PD = 'const pd = campElice(avert, d.pas, 0.3, 1.5, 0.8, x => tr`Pasul unui ventilator e între 0,3 și 1,5 × diametrul: l-am făcut cu ${x}.`), pasM = pd * D;'
+o('C12', E, PD, PD.replace('d.pas, 0.3, 1.5, 0.8,', 'd.pas, 0.3, 1.5, 0.7,'), 'vent', 'pasul implicit, 0,7')
+o('C13', E, PD, PD.replace('d.pas, 0.3, 1.5, 0.8,', 'd.pas, 0.3, 2, 0.8,'), 'vent', 'pasul până la 2')
+o('C14', E, PD, PD.replace('d.pas, 0.3, 1.5, 0.8,', 'd.pas, 0.2, 1.5, 0.8,'), 'vent', 'pasul de la 0,2')
 o('C15', E, PD, PD.replace('pasM = pd * D;', 'pasM = pd * Ri;'), 'vent', 'pasul față de rază, nu față de diametru')
-LU = 'const lat = Math.min(60, Math.max(15, nr(d.latime, 45))), urechi = +(d.urechi as number) === 4 ? 4 : 2;'
-o('C16', E, LU, LU.replace('nr(d.latime, 45)', 'nr(d.latime, 40)'), 'vent', 'lățimea implicită, 40 %')
-o('C17', E, LU, LU.replace('Math.min(60,', 'Math.min(80,'), 'vent', 'lățimea până la 80 %')
-o('C18', E, LU, LU.replace('Math.max(15,', 'Math.max(10,'), 'vent', 'lățimea de la 10 %')
-o('C19', E, LU, LU.replace('=== 4 ? 4 : 2;', '>= 3 ? 4 : 2;'), 'vent', '3 urechi devin 4')
-o('C20', E, LU, LU.replace('=== 4 ? 4 : 2;', '=== 4 ? 4 : 3;'), 'vent', 'implicit 3 urechi')
+# lățimea și urechile, acum pe două rânduri (7b6a82ede, 609d1e5ab: urechile stau lângă grosimea paletelor peste Ø80)
+LA = 'const lat = campElice(avert, d.latime, 15, 60, 45, x => tr`Lățimea paletei unui ventilator e între 15 și 60 % din rază: l-am făcut de ${x} %.`);'
+LU = 'const urechi = +(d.urechi as number) === 4 ? 4 : 2, tRad = VENT.tRad * grosK(D), tVarf = VENT.tVarf * grosK(D);'
+o('C16', E, LA, LA.replace('d.latime, 15, 60, 45,', 'd.latime, 15, 60, 40,'), 'vent', 'lățimea implicită, 40 %')
+o('C17', E, LA, LA.replace('d.latime, 15, 60, 45,', 'd.latime, 15, 80, 45,'), 'vent', 'lățimea până la 80 %')
+o('C18', E, LA, LA.replace('d.latime, 15, 60, 45,', 'd.latime, 10, 60, 45,'), 'vent', 'lățimea de la 10 %')
+o('C19', E, LU, LU.replace('=== 4 ? 4 : 2,', '>= 3 ? 4 : 2,'), 'vent', '3 urechi devin 4')
+o('C20', E, LU, LU.replace('=== 4 ? 4 : 2,', '=== 4 ? 4 : 3,'), 'vent', 'implicit 3 urechi')
 RH = 'const rh = Math.max(VENT.butucMin, Math.round(VENT.butucRap * Rt * 10) / 10), cmax = lat / 100 * Rt;'
 o('C21', E, RH, RH.replace('Math.round(VENT.butucRap * Rt * 10) / 10', 'VENT.butucRap * Rt'), 'vent', 'raza butucului, nerotunjită la zecime')
 o('C22', E, RH, RH.replace('VENT.butucRap * Rt * 10', 'VENT.butucRap * Ri * 10'), 'vent', 'butucul din raza carcasei, nu a vârfului')
@@ -66,19 +72,21 @@ o('C27', E, 'const N = VENT.statii, r0 = rh - 0.4;', 'const N = VENT.statii, r0 
 o('C28', E, K, K.replace('statii: 28,', 'statii: 24,'), 'vent', '25 de stații, nu 29')
 X = 'const r = r0 + (Rb - r0) * i / N, x = Math.max(0, (r - rh) / (Rb - rh)), b = beta(r);'
 o('C29', E, X, X.replace('(r - rh) / (Rb - rh)', '(r - r0) / (Rb - r0)'), 'vent', 'locul pe paletă, de la rădăcina din butuc')
-G = 'const g = VENT.radacina + (1 - VENT.radacina) * Math.min(1, x / VENT.plin), t = VENT.tRad - (VENT.tRad - VENT.tVarf) * x;'
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: grosimea vine din `tRad` și `tVarf`, înmulțite cu k peste Ø80): C30, C35
+G = 'const g = VENT.radacina + (1 - VENT.radacina) * Math.min(1, x / VENT.plin), t = tRad - (tRad - tVarf) * x;'
 o('C30', E, G, G.replace('Math.min(1, x / VENT.plin)', 'x'), 'vent', 'coarda crește până la vârf, nu doar pe primul sfert')
 o('C31', E, K, K.replace('radacina: 0.6,', 'radacina: 0.8,'), 'vent', 'rădăcina, 80 % din lățime')
 o('C32', E, K, K.replace('plin: 0.25,', 'plin: 0.5,'), 'vent', 'toată lățimea abia la jumătatea paletei')
 o('C33', E, K, K.replace('tVarf: 0.8,', 'tVarf: 1,'), 'vent', 'vârful gros de 1')
 o('C34', E, K, K.replace('tRad: 1.2,', 'tRad: 1.6,'), 'vent', 'rădăcina groasă de 1,6')
-o('C35', E, G, G.replace('t = VENT.tRad - (VENT.tRad - VENT.tVarf) * x;', 't = VENT.tRad;'), 'vent', 'grosimea, aceeași până la vârf')
+o('C35', E, G, G.replace('t = tRad - (tRad - tVarf) * x;', 't = tRad;'), 'vent', 'grosimea, aceeași până la vârf')
 o('C36', E, K, K.replace('umplere: 0.85,', 'umplere: 0.95,'), 'vent', 'paletele, până la 95 % din pasul dintre ele')
-U = 'const U = VENT.umplere * 2 * Math.PI * r / z;\n        let c = Math.max(t, cmax * g)'
-o('C37', E, U, U.replace('2 * Math.PI * r / z', '2 * Math.PI * Rb / z'), 'vent', 'limita din pasul de la vârf, nu de pe fiecare rază')
-o('C38', E, 'for (let k = 0; k < 40 && latime(sec) > U; k++) { c = Math.max(t, c * U / latime(sec) * 0.995); sec = roteste(c); }\n        const zmin = Math.min(...sec.map(p => p[1]));\n        hb = Math.max(hb,',
-  'for (let k = 0; k < 0 && latime(sec) > U; k++) { c = Math.max(t, c * U / latime(sec) * 0.995); sec = roteste(c); }\n        const zmin = Math.min(...sec.map(p => p[1]));\n        hb = Math.max(hb,', 'vent', 'fără limita de 85 %: paletele se ating lângă butuc')
-o('C39', E, 'let c = Math.max(t, cmax * g), sec = roteste(c);\n        for (let k = 0; k < 40', 'let c = Math.max(t, cmax), sec = roteste(c);\n        for (let k = 0; k < 40', 'vent', 'coarda fără rădăcina de 60 %')
+# 3.Bs (23.12): mutată pe codul de azi (769112743: coarda strânsă se face în `sectiunePaleta(profil, b, c0, U, cMin, pasi)`,
+# comună elicelor; la ventilator, cu U din 85 % din pasul dintre palete și 40 de pași): C37, C38, C39
+SP = 'const sec = sectiunePaleta(cc => sectiuneElice(cc, t, "placa"), b, Math.max(t, cmax * g), VENT.umplere * 2 * Math.PI * r / z, t, 40);'
+o('C37', E, SP, SP.replace('VENT.umplere * 2 * Math.PI * r / z', 'VENT.umplere * 2 * Math.PI * Rb / z'), 'vent', 'limita din pasul de la vârf, nu de pe fiecare rază')
+o('C38', E, SP, SP.replace(', t, 40);', ', t, 0);'), 'vent', 'fără limita de 85 %: paletele se ating lângă butuc')
+o('C39', E, SP, SP.replace('b, Math.max(t, cmax * g),', 'b, Math.max(t, cmax),'), 'vent', 'coarda fără rădăcina de 60 %')
 o('C40', E, 'return { r, sec: sec.map(([s, h]): P2 => [s, h - zmin]) };\n      });\n      return { statii, hb };', 'return { r, sec: sec.map(([s, h]): P2 => [s, h - zmin + 0.2]) };\n      });\n      return { statii, hb };', 'vent', 'secțiunile ridicate cu 0,2 de pe masă')
 o('C41', E, 'hb = Math.max(hb, Math.max(...sec.map(p => p[1])) - zmin);', 'hb = Math.max(hb, Math.max(...sec.map(p => p[1])));', 'vent', 'cea mai înaltă secțiune, fără să scadă jos-ul ei')
 I = 'const inel = d.inel === "da", fara = sectiuni(Rt), cu = inel ? sectiuni(Rt - VENT.inelGros + VENT.inelIn) : fara;'
@@ -93,22 +101,26 @@ o('C48', E, K, K.replace('peste: 4,', 'peste: 2,'), 'vent', 'carcasa doar cu 2 m
 o('C49', E, HC, HC.replace('Math.max(VENT.butucH,', 'Math.max(6,'), 'vent', 'carcasa de cel puțin 6')
 KK = 'const k = Math.ceil((Ri + VENT.rest + ef().lamajD / 2) / P.pas - 1e-9);'
 o('C50', E, KK, KK.replace('Math.ceil(', 'Math.round('), 'vent', 'găurile urechilor la cel mai apropiat știft (lamajul intră în tub)')
-o('C51', E, K, K.replace('rest: 0.8,', 'rest: 2,'), 'vent', 'găurile cu lamajul în afara tubului')
+# 3.Bs (23.12): `rest` e acum ultima cheie din VENT (769112743)
+o('C51', E, K, K.replace('rest: 0.8 };', 'rest: 2 };'), 'vent', 'găurile cu lamajul în afara tubului')
 o('C52', E, KK, KK.replace('ef().lamajD / 2', 'ef().gauraD / 2'), 'vent', 'locul găurilor după gaură, nu după lamaj')
 HR = 'Hh: Math.max(VENT.butucH, zecime(cu.hb)), Hinel: Math.max(VENT.inelH, zecime(cu.hb)), Hc, k,'
 o('C53', E, HR, HR.replace('Hh: Math.max(VENT.butucH, zecime(cu.hb))', 'Hh: VENT.butucH'), 'vent', 'butucul de 8, oricât de înalte ar fi paletele')
 o('C54', E, HR, HR.replace('Hinel: Math.max(VENT.inelH, zecime(cu.hb))', 'Hinel: Math.max(VENT.inelH, zecime(fara.hb))'), 'vent', 'inelul cât paletele fără inel')
-o('C55', E, 'bRad: beta(rh), bVarf: beta(Rt), consola: 0.2 / Math.tan(beta(Rt)) };',
-  'bRad: beta(rh - 0.4), bVarf: beta(Rt), consola: 0.2 / Math.tan(beta(Rt)) };', 'vent', 'unghiul de la butuc, la rădăcina din el')
-o('C56', E, 'bRad: beta(rh), bVarf: beta(Rt), consola: 0.2 / Math.tan(beta(Rt)) };',
-  'bRad: beta(rh), bVarf: beta(Rt), consola: 0.2 * Math.tan(beta(Rt)) };', 'vent', 'consola cu tangenta, nu cu cotangenta')
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: după consolă, cotele dau și `tRad`, `tVarf`): C55, C56
+CO = 'bRad: beta(rh), bVarf: beta(Rt), consola: 0.2 / Math.tan(beta(Rt)), tRad, tVarf, avert };'
+o('C55', E, CO, CO.replace('bRad: beta(rh),', 'bRad: beta(rh - 0.4),'), 'vent', 'unghiul de la butuc, la rădăcina din el')
+o('C56', E, CO, CO.replace('consola: 0.2 / Math.tan(beta(Rt))', 'consola: 0.2 * Math.tan(beta(Rt))'), 'vent', 'consola cu tangenta, nu cu cotangenta')
 
 # Carcasa: `carcasaVentilator` (unitare).
 o('K01', E, K, K.replace('perete: 2,', 'perete: 1.6,'), 'vent', 'peretele carcasei de 1,6')
-o('K02', E, K, K.replace('sageata: 0.02 };', 'sageata: 0.2 };'), 'vent', 'cercurile cu laturi mai lungi (săgeata 0,2)')
-o('K03', E, 'const laturiCerc = (R: number) => Math.max(N_CERC, 8 * Math.ceil(Math.PI / Math.acos(1 - VENT.sageata / R) / 8));',
-  'const laturiCerc = (R: number) => Math.max(N_CERC, 6 * Math.ceil(Math.PI / Math.acos(1 - VENT.sageata / R) / 6));', 'vent', 'laturile cercului, multiplu de 6 (urechile nu mai cad pe vârfuri)')
-CV = 'const e = ef(), R2 = q.Ri + VENT.perete, n = laturiCerc(R2), w = P.grinda_lat / 2, g = P.grinda_groasa, h = P.lamaj_h, rl = e.lamajD / 2;'
+# 3.Bs (23.12): mutată pe codul de azi (769112743: `laturiCerc` cu `VENT.sageata` a devenit `laturiFine`, aceeași formulă cu
+# săgeata 0,02, comună pieselor rotunde; carcasa și inelul ventilatorului o cheamă cum o chemau pe cea veche): K02, K03
+LF = 'const laturiFine = (R: number): number => Math.max(N_CERC, 8 * Math.ceil(Math.PI / Math.acos(1 - 0.02 / R) / 8));'
+o('K02', E, LF, LF.replace('1 - 0.02 / R', '1 - 0.2 / R'), 'vent', 'cercurile cu laturi mai lungi (săgeata 0,2)')
+o('K03', E, LF, LF.replace('8 * Math.ceil(', '6 * Math.ceil(').replace(' / 8));', ' / 6));'), 'vent', 'laturile cercului, multiplu de 6 (urechile nu mai cad pe vârfuri)')
+# 3.Bs (23.12): mutată pe codul de azi (769112743: `laturiCerc(R2)` a devenit `laturiFine(R2)`): K04–K07
+CV = 'const e = ef(), R2 = q.Ri + VENT.perete, n = laturiFine(R2), w = P.grinda_lat / 2, g = P.grinda_groasa, h = P.lamaj_h, rl = e.lamajD / 2;'
 o('K04', E, CV, CV.replace('w = P.grinda_lat / 2,', 'w = P.grinda_lat / 2 + 0.4,'), 'vent', 'urechea mai lată decât grinda')
 o('K05', E, CV, CV.replace('g = P.grinda_groasa,', 'g = P.grinda_groasa + 0.2,'), 'vent', 'urechea mai groasă decât grinda (știftul nu se prinde)')
 o('K06', E, CV, CV.replace('h = P.lamaj_h,', 'h = P.lamaj_h / 2,'), 'vent', 'lamajul de 0,4')
@@ -130,13 +142,16 @@ o('K17', E, '...prismaGauri(ext, gauri(e.lamajD), g - h, g), ...prismaGauri(tub,
 o('K18', E, 'const gol = cerc(0, 0, q.Ri, n), gauri', 'const gol = cerc(0, 0, q.Ri + 0.2, n), gauri', 'vent', 'golul carcasei mai larg decât diametrul cerut')
 
 # Rotorul și avertismentele: `ventilator` (unitare).
-o('R01', E, 'if (dat(d.palete) && q.z !== +(d.palete as number)) avert.push(', 'if (false && dat(d.palete) && q.z !== +(d.palete as number)) avert.push(', 'vent', 'paletele din afara plajei, nespuse')
-o('R02', E, 'if (dat(d.diametru) && q.D !== +(d.diametru as number)) avert.push(', 'if (false && dat(d.diametru) && q.D !== +(d.diametru as number)) avert.push(', 'vent', 'diametrul din afara plajei, nespus')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: avertismentele paletelor și diametrului le dă `campElice` din
+# `ventilatorCote`, în lista `avert` primită; dată o listă aruncată, nu se mai spun): R01, R02
+o('R01', E, Z, Z.replace('campElice(avert, d.palete,', 'campElice([], d.palete,'), 'vent', 'paletele din afara plajei, nespuse')
+o('R02', E, D, D.replace('campElice(avert, d.diametru,', 'campElice([], d.diametru,'), 'vent', 'diametrul din afara plajei, nespus')
 o('R03', E, 'return { tri: carcasaVentilator(q), avert, prinderi:', 'return { tri: carcasaVentilator(q), avert: [], prinderi:', 'vent', 'carcasa nu spune diametrul ieșit din plajă')
 o('R04', E, 'const tri = paleteElice(q.statii, q.z, d.sens === "stanga" ? -1 : 1, true), butuc = butucElice(q.rh, q.Hh, d.gaura);', 'const tri = paleteElice(q.statii, q.z, 1, true), butuc = butucElice(q.rh, q.Hh, d.gaura);', 'vent', '„stânga” la fel ca „dreapta”')
 o('R05', E, 'butuc = butucElice(q.rh, q.Hh, d.gaura);', 'butuc = butucElice(q.rh, q.Hh, "x");', 'vent', 'gaura rotorului, mereu pentru ax')
 o('R06', E, 'tri.push(...prismaGauri(cerc(0, 0, q.Rt, n), [cerc(0, 0, q.Rt - VENT.inelGros, n)], 0, q.Hinel)); }', 'tri.push(...prismaGauri(cerc(0, 0, q.Rt, n), [cerc(0, 0, q.Rt - VENT.inelGros, n)], 0, q.Hh)); }', 'vent', 'inelul cât butucul')
-o('R07', E, 'if (q.inel) { const n = laturiCerc(q.Rt);', 'if (q.inel) { const n = 24;', 'vent', 'inelul cu 24 de laturi (paletele ies din el printre colțuri)')
+# 3.Bs (23.12): mutată pe codul de azi (769112743: `laturiCerc(q.Rt)` a devenit `laturiFine(q.Rt)`)
+o('R07', E, 'if (q.inel) { const n = laturiFine(q.Rt);', 'if (q.inel) { const n = 24;', 'vent', 'inelul cu 24 de laturi (paletele ies din el printre colțuri)')
 o('R08', E, 'senila, elice, eliceBarca, ventilator, roataPalete,', 'senila, elice, eliceBarca, roataPalete,', 'vent', 'ventilatorul nu e un tip al motorului')
 
 # Atelierul (e2e, pe pagina de sine stătătoare).
@@ -173,22 +188,29 @@ o('E25', A, 'alege("#at-ve-sens", v => { p.sens = v; });', 'alege("#at-ve-sens",
 o('E26', A, 'alege("#at-ve-gaura", v => { p.gaura = v; });', 'alege("#at-ve-gaura", () => {});', 'e2e', 'gaura nu ajunge în piesă')
 o('E27', A, 'alege("#at-ve-inel", v => { p.inel = v; });', 'alege("#at-ve-inel", () => {});', 'e2e', 'inelul nu ajunge în piesă')
 o('E28', A, 'alege("#at-ve-urechi", v => { p.urechi = +v; });', 'alege("#at-ve-urechi", () => {});', 'e2e', 'urechile nu ajung în piesă')
-o('E29', A, 'camp("#at-ve-palete", 0, 3, 12, v => { p.palete = v; });', 'camp("#at-ve-palete", 0, 3, 13, v => { p.palete = v; });', 'e2e', 'câmpul paletelor primește 13')
-o('E30', A, 'camp("#at-ve-palete", 0, 3, 12, v => { p.palete = v; });', 'camp("#at-ve-palete", 0, 2, 12, v => { p.palete = v; });', 'e2e', 'câmpul paletelor primește 2')
-o('E31', A, 'camp("#at-ve-palete", 0, 3, 12, v => { p.palete = v; });', 'camp("#at-ve-palete", 1, 3, 12, v => { p.palete = v; });', 'e2e', 'paletele cu zecimi')
-o('E32', A, 'camp("#at-ve-diam", 1, 24, 120, v => { p.diametru = v; });', 'camp("#at-ve-diam", 0, 24, 120, v => { p.diametru = v; });', 'e2e', 'diametrul la milimetru')
-o('E33', A, 'camp("#at-ve-diam", 1, 24, 120, v => { p.diametru = v; });', 'camp("#at-ve-diam", 1, 24, 121, v => { p.diametru = v; });', 'e2e', 'diametrul peste 120')
-o('E34', A, 'camp("#at-ve-diam", 1, 24, 120, v => { p.diametru = v; });', 'camp("#at-ve-diam", 1, 23, 120, v => { p.diametru = v; });', 'e2e', 'diametrul sub 24')
-o('E35', A, 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.joc = v; });', 'camp("#at-ve-joc", 2, 0.3, 2, v => { p.joc = v; });', 'e2e', 'jocul la sutime')
-o('E36', A, 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.joc = v; });', 'camp("#at-ve-joc", 1, 0.3, 2.5, v => { p.joc = v; });', 'e2e', 'jocul peste 2')
-o('E37', A, 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.joc = v; });', 'camp("#at-ve-joc", 1, 0.2, 2, v => { p.joc = v; });', 'e2e', 'jocul sub 0,3')
-o('E38', A, 'camp("#at-ve-pas", 2, 0.3, 1.5, v => { p.pas = v; });', 'camp("#at-ve-pas", 1, 0.3, 1.5, v => { p.pas = v; });', 'e2e', 'pasul la zecime')
-o('E39', A, 'camp("#at-ve-pas", 2, 0.3, 1.5, v => { p.pas = v; });', 'camp("#at-ve-pas", 2, 0.3, 1.6, v => { p.pas = v; });', 'e2e', 'pasul peste 1,5')
-o('E40', A, 'camp("#at-ve-pas", 2, 0.3, 1.5, v => { p.pas = v; });', 'camp("#at-ve-pas", 2, 0.2, 1.5, v => { p.pas = v; });', 'e2e', 'pasul sub 0,3')
-o('E41', A, 'camp("#at-ve-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-ve-lat", 1, 15, 60, v => { p.latime = v; });', 'e2e', 'lățimea cu zecimi')
-o('E42', A, 'camp("#at-ve-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-ve-lat", 0, 15, 61, v => { p.latime = v; });', 'e2e', 'lățimea peste 60 %')
-o('E43', A, 'camp("#at-ve-lat", 0, 15, 60, v => { p.latime = v; });', 'camp("#at-ve-lat", 0, 14, 60, v => { p.latime = v; });', 'e2e', 'lățimea sub 15 %')
-o('E44', A, 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.joc = v; });', 'camp("#at-ve-joc", 1, 0.3, 2, v => { p.pas = v; });', 'e2e', 'câmpul jocului schimbă pasul')
+# 3.Bs (23.12): mutată pe codul de azi (7b6a82ede: câmpurile editorului trec prin `campElice(id, p, cheie, zec, a, b, cote)`, cu
+# zecimalele, plaja și cheia piesei ca înainte în `camp`): E29–E44
+CP = 'campElice("#at-ve-palete", p, "palete", 0, 3, 12, cote);'
+CD = 'campElice("#at-ve-diam", p, "diametru", 1, 24, 120, cote);'
+CJ = 'campElice("#at-ve-joc", p, "joc", 1, 0.3, 2, cote);'
+CPS = 'campElice("#at-ve-pas", p, "pas", 2, 0.3, 1.5, cote);'
+CL = 'campElice("#at-ve-lat", p, "latime", 0, 15, 60, cote);'
+o('E29', A, CP, CP.replace('0, 3, 12, cote', '0, 3, 13, cote'), 'e2e', 'câmpul paletelor primește 13')
+o('E30', A, CP, CP.replace('0, 3, 12, cote', '0, 2, 12, cote'), 'e2e', 'câmpul paletelor primește 2')
+o('E31', A, CP, CP.replace('0, 3, 12, cote', '1, 3, 12, cote'), 'e2e', 'paletele cu zecimi')
+o('E32', A, CD, CD.replace('1, 24, 120, cote', '0, 24, 120, cote'), 'e2e', 'diametrul la milimetru')
+o('E33', A, CD, CD.replace('1, 24, 120, cote', '1, 24, 121, cote'), 'e2e', 'diametrul peste 120')
+o('E34', A, CD, CD.replace('1, 24, 120, cote', '1, 23, 120, cote'), 'e2e', 'diametrul sub 24')
+o('E35', A, CJ, CJ.replace('1, 0.3, 2, cote', '2, 0.3, 2, cote'), 'e2e', 'jocul la sutime')
+o('E36', A, CJ, CJ.replace('1, 0.3, 2, cote', '1, 0.3, 2.5, cote'), 'e2e', 'jocul peste 2')
+o('E37', A, CJ, CJ.replace('1, 0.3, 2, cote', '1, 0.2, 2, cote'), 'e2e', 'jocul sub 0,3')
+o('E38', A, CPS, CPS.replace('2, 0.3, 1.5, cote', '1, 0.3, 1.5, cote'), 'e2e', 'pasul la zecime')
+o('E39', A, CPS, CPS.replace('2, 0.3, 1.5, cote', '2, 0.3, 1.6, cote'), 'e2e', 'pasul peste 1,5')
+o('E40', A, CPS, CPS.replace('2, 0.3, 1.5, cote', '2, 0.2, 1.5, cote'), 'e2e', 'pasul sub 0,3')
+o('E41', A, CL, CL.replace('0, 15, 60, cote', '1, 15, 60, cote'), 'e2e', 'lățimea cu zecimi')
+o('E42', A, CL, CL.replace('0, 15, 60, cote', '0, 15, 61, cote'), 'e2e', 'lățimea peste 60 %')
+o('E43', A, CL, CL.replace('0, 15, 60, cote', '0, 14, 60, cote'), 'e2e', 'lățimea sub 15 %')
+o('E44', A, CJ, CJ.replace('p, "joc", 1,', 'p, "pas", 1,'), 'e2e', 'câmpul jocului schimbă pasul')
 o('E45', A, '          <label for="at-ve-diam">Diametrul în carcasă (mm)<input id="at-ve-diam" type="number" min="24" max="120" step="0.1" value="${p.diametru}"></label>\n          <label for="at-ve-joc">Jocul la vârf (mm)<input id="at-ve-joc" type="number" min="0.3" max="2" step="0.1" value="${p.joc}"></label>', '          <label for="at-ve-diam">Diametrul în carcasă (mm)<input id="at-ve-diam" type="number" min="24" max="120" step="0.1" value="${p.diametru}"></label>\n          <label for="at-ve-joc">Jocul la vârf (mm)<input id="at-ve-joc" type="number" min="0.3" max="2" step="0.1" value="${p.pas}"></label>', 'e2e', 'câmpul jocului arată pasul')
 o('E46', A, '$("#at-ve-fa").onclick = adaugaVentilator;', '$("#at-ve-fa").onclick = adaugaInLista;', 'e2e', '„Fă ventilatorul” pune doar piesa din editor')
 o('E47', A, 'pune(defVentilator("carcasa"), n);', 'pune({ ...defVentilator("carcasa"), urechi: 2 }, n);', 'e2e', '„Fă ventilatorul” pune carcasa cu 2 urechi')

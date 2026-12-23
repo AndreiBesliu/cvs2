@@ -54,8 +54,13 @@ o('F14', SD, "v.array(v.strictTuple([intre0(PLAFON.diametruScula), intre0(PLAFON
 o('F16', MG, "        if (ob(s) && ob(s['forma']) && s['forma']['tip'] === 'profil') {", "        if (false) {", 'd',
   'migrarea face pe tăcute v32 dintr-un v31 cu un profil desenat')
 # ── Regula și lucrarea ───────────────────────────────────────────────────────────────────────────────────────────────
-o('F17', FF, "  if (forma?.tip === 'profil') return 'profil';\n", '', 'w', 'profilul trece de regula formei (ca o freză plată)')
-o('F18', JB, "        if (scula.forma?.tip === 'profil') {", "        if (false) {", 'w', 'lucrarea taie cu un profil ca și cum ar fi o plată')
+# 3.Bs (23.12): mutată pe codul de azi (794f06da2, cbbd9cd17: profilul merge acum pe profil, pe linie și pe o parte; regula îl
+# refuză doar pe celelalte operații, iar greșeala îl lasă să treacă și acolo, ca o freză plată)
+o('F17', FF, "    if (tip !== 'profil') return 'profil';", "    if (tip !== 'profil') return null;", 'w',
+  'profilul trece de regula formei (ca o freză plată) pe buzunar, găurire, V-carve și relief')
+# 3.Bs (23.12): mutată pe codul de azi (794f06da2: refuzul lucrării ține cont de calea frezei și de motivul formei)
+o('F18', JB, "        if (scula.forma?.tip === 'profil' && !(cale === 'scula' && motivRotunda === null)) {", "        if (false) {", 'w',
+  'lucrarea taie cu un profil ca și cum ar fi o plată (în buzunar, pe frezele în plus)')
 o('F19', FF, "forma.tip === 'profil' ? 'profilată' : 'în V';", "'în V';", 'w', 'motivele numesc profilul „în V”')
 # ── Oracolul documentului ────────────────────────────────────────────────────────────────────────────────────────────
 o('F20', OD, "  if (Q[0]![0] !== 0 || Q[0]![1] !== 0) rez.push(`.puncte[0] = ${arata(Q[0])} nu e [0, 0]`);\n", '', 'd',

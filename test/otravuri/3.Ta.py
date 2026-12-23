@@ -48,7 +48,8 @@ o('D17', DES, '  salveaza(nume, date);\n', '', 'descarcari', 'răspunsul bun fă
 o('D18', DES, 'return { ok: true, rezultat: nume };', 'return { ok: true, rezultat: argumente[0] };', 'descarcari', 'răspunsul dă numele necurățat')
 
 # ---- catalogul (unitar) ----
-o('K01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari'];", "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare'];", 'trenulet', 'descărcările scoase din catalog')
+# 3.Bs (23.12): mutată pe codul de azi (2517e2936 și următoarele: catalogul are acum și masina, cont, forme, imprimanta)
+o('K01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina',", "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'masina',", 'trenulet', 'descărcările scoase din catalog')
 
 # ---- construcția (unitar) ----
 o('B01', CON, 'if (exp < -4 || exp >= 16) {', 'if (exp < -5 || exp >= 16) {', 'trenulet', '1e-05 scris lung')
@@ -67,19 +68,27 @@ o('A02', INT, "code: x.message === 'stocare:plin' ? 'quota_exceeded' : x.message
 o('A03', INT, 'if (activ && nr === ultima) cb(', 'if (activ) cb(', 'adaptoare', 'o citire veche ajunge după una nouă')
 o('A04', INT, "docs.sort((a, b) => (val(a) === val(b) ? 0 : (val(a) < val(b) ? -1 : 1) * (dir === 'desc' ? -1 : 1)));", "docs.sort((a, b) => (val(a) === val(b) ? 0 : (val(a) < val(b) ? -1 : 1)));", 'adaptoare', 'ordinea descrescătoare ignorată')
 o('A05', INT, 'return () => { activ = false; set.delete(f); };', 'return () => { set.delete(f); };', 'adaptoare', 'o citire pornită înainte de dezabonare ajunge după ea')
-o('A06', INT, "removeItem: (k: string): void => { m.delete(String(k)); scrie(host.stocare.sterge(LS + String(k))); },", "removeItem: (k: string): void => { m.delete(String(k)); },", 'adaptoare', 'ștergerea din localStorage nu ajunge în stocare')
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5: ștergerea trece acum prin `scriere(lucru, …)`, ca salvările să fie văzute la închidere)
+o('A06', INT, "removeItem: (k: string): void => { m.delete(String(k)); scrie(scriere(lucru, LS + String(k), () => host.stocare.sterge(LS + String(k)))); },", "removeItem: (k: string): void => { m.delete(String(k)); },", 'adaptoare', 'ștergerea din localStorage nu ajunge în stocare')
 o('A07', INT, '.filter((x) => x.startsWith(LS))', '', 'adaptoare', 'localStorage citește și cheile documentelor')
 o('A08', INT, "await host.cere('descarcari.salveaza', filename, data)", "await host.cere('descarcari.salveaza', filename, String(data))", 'adaptoare', 'datele descărcării ajung ca text')
 o('A09', INT, "const prefix = `${DB}${col}/`;", "const prefix = DB;", 'adaptoare', 'lista amestecă colecțiile')
 
 # ---- legarea (e2e) ----
-o('E01', INT, '  stiluriDinAtribute();\n', '', 'e2e', 'atributele style nu se aplică')
-o('E02', INT, '  claudePeste(host);\n', '', 'e2e', 'pagina fără window.claude: circuitele doar „pe acest dispozitiv”')
-o('E03', INT, '  await localStoragePeste(host);\n', '', 'e2e', 'fără localStorage: modul 3D uitat')
+# 3.Bs (23.12): mutată pe codul de azi (1abd44abc, 3.Tb: adaptorul atributelor style a plecat; culorile din date se pun prin
+# CSSOM, cu `fundaluri` din atelier.ts; apelurile lui sunt E13 și E14 din 3.Tb, aici e chiar definiția)
+o('E01', 'extensii/trenulet/sursa/planificator/atelier.ts', 'e.style.background = e.dataset.fundal!; };', 'void e; };', 'e2e', 'culorile din date (data-fundal) nu se aplică: mostrele fără culoare')
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5: adaptoarele primesc acum și lucrul amânat al paginii)
+o('E02', INT, '  claudePeste(host, lucru);\n', '', 'e2e', 'pagina fără window.claude: circuitele doar „pe acest dispozitiv”')
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5: adaptoarele primesc acum și lucrul amânat al paginii)
+o('E03', INT, '  await localStoragePeste(host, lucru);\n', '', 'e2e', 'fără localStorage: modul 3D uitat')
 o('E04', INT, '          f();\n', '', 'e2e', 'abonarea nu dă lista de la început')
 o('E05', INT, "throw cuCod(e); });\n        anunta(col);\n      },\n      async get()", "throw cuCod(e); });\n      },\n      async get()", 'e2e', 'o scriere nu reanunță lista')
-o('E06', INT, "await host.stocare.sterge(DB + cale).catch((e: unknown) => { throw cuCod(e); });\n        anunta(col);\n", "await host.stocare.sterge(DB + cale).catch((e: unknown) => { throw cuCod(e); });\n", 'e2e', 'o ștergere nu reanunță lista')
-o('E07', INT, 'if (a !== null && s && s.cssText !== a) s.cssText = a;', 'if (a !== null && s) s.cssText = a;', 'e2e', 'bucla stilurilor: cssText pus din nou la fiecare mutație')
-o('E08', INT, '      else for (const n of x.addedNodes) toate(n);\n', '', 'e2e', 'atributele din marcajul adăugat de scripturi nu se aplică')
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5: ștergerea trece acum prin `scriere(lucru, …)`)
+o('E06', INT, "() => host.stocare.sterge(DB + cale)).catch((e: unknown) => { throw cuCod(e); });\n        anunta(col);\n", "() => host.stocare.sterge(DB + cale)).catch((e: unknown) => { throw cuCod(e); });\n", 'e2e', 'o ștergere nu reanunță lista')
+# E07 scoasă în 3.Bs (23.12): adaptorul atributelor style (observatorul mutațiilor, cu bucla lui) a plecat în 1abd44abc (3.Tb);
+# culorile se pun acum o dată, prin CSSOM, fără observator, deci nu mai e nicio buclă de stricat
+# E08 scoasă în 3.Bs (23.12): observatorul care urmărea marcajul adăugat de scripturi a plecat în 1abd44abc (3.Tb); echivalentul
+# (`fundaluri` după fiecare redesenare) e definiția, ținta lui E01, iar apelurile, E13 și E14 din 3.Tb
 o('E09', GAZ, "serviciu === 'descarcari'", "serviciu === 'descarcare'", 'e2e', 'cererea descărcării nu ajunge la serviciu')
 o('E10', GAZ, '  a.download = nume;\n', '', 'e2e', 'descărcarea fără numele dat')

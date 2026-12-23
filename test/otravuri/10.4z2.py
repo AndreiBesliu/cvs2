@@ -30,7 +30,8 @@ o('H07', 'src/app/textNote.ts', "const n = g.cercuri.length > 1 ?", "const n = g
 o('H08', C, "const c = g.ales.centru, r = g.ales.raza, u = Math.SQRT1_2, h = stil.inaltime;",
   "const c = g.ales.centru, r = 0, u = Math.SQRT1_2, h = stil.inaltime;", 'e2e',
   'în browser: săgeata pleacă din centru, nu din cerc')
-o('H09', S, "note: false, gauri: false },", "note: false, gauri: true },", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (46325e152: după `gauri` urmează acum `alege` în implicitele comportamentului).
+o('H09', S, "note: false, gauri: false, alege", "note: false, gauri: true, alege", 'e2e',
   'în browser: găurile numărate pornite implicit')
 
 SETURI = {'unit': ['test/unit/gauri.numarate.test.ts']}

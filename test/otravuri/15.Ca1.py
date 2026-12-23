@@ -67,7 +67,8 @@ o('L08', L, "      const r = db.transaction(VERSIUNI, 'readonly').objectStore(VE
 o('L09', L, "        c.continue();\n      };\n      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };\n    });\n  } finally {",
   "        ok();\n      };\n      r.onerror = () => { eroare(r.error ?? new Error('IndexedDB')); };\n    });\n  } finally {", 'e2e',
   'curățarea se oprește la primul text')
-o('L10', 'src/app/main.tsx', "deschideProiect(proiectulFileiAcum())", "deschideProiect()", 'e2e', 'pornirea nu mai citește proiectul filei')
+# 3.Bs (23.12): mutată pe codul de azi (6c93f1c2d: id-ul filei, citit o dată în `idProiect`, merge și la aplicație)
+o('L10', 'src/app/main.tsx', "deschideProiect(idProiect), aranjamentGata", "deschideProiect(), aranjamentGata", 'e2e', 'pornirea nu mai citește proiectul filei')
 o('L11', 'src/app/imaginiFoaie.ts', "  await citesteVersiunile((text) => { for (const s of surseDinTexte([text])) folosite.add(s); }, idb);\n", "", 'e2e',
   'curățarea imaginilor nu mai citește versiunile păstrate')
 o('L12', 'src/app/reliefStocare.ts', "  await citesteVersiunile((text) => { for (const h of hartiDinTexte([text])) folosite.add(h); }, idb);\n", "", 'e2e',

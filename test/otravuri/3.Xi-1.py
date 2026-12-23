@@ -47,7 +47,8 @@ o('U11', 'docs/manual/en.md', "**See in the library** opens its page", "then it 
   'un control nou al stării „n-a pornit” lipsește din manualul în engleză')
 
 # --- e2e: extensia ținută minte ---
-o('E01', EX, "{ setStare({ fel: 'pornit' }); tineExtensia(deschisa.id); }", "{ setStare({ fel: 'pornit' }); }", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (50010a327: ramura „pornit” s-a desfăcut pe rânduri, cu cererea imprimantei după ea)
+o('E01', EX, "          setStare({ fel: 'pornit' });\n          tineExtensia(deschisa.id);\n", "          setStare({ fel: 'pornit' });\n", 'e2e',
   'extensia pornită nu se ține minte')
 o('E02', EX, "const inchide = (): void => { uitaExtensia(); setDeschisa(null); };", "const inchide = (): void => { setDeschisa(null); };", 'e2e',
   'o extensie închisă de om se redeschide la reîncărcare')

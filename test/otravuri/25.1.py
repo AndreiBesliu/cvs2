@@ -48,10 +48,12 @@ o('P04', TR, "  const T = automat ? (sursa === 'alfa' ? 0.5 : pragAutomat(f, h))
   'pe transparență, pragul din Otsu în loc de jumătatea acoperirii')
 
 # ---- Curățarea ----
-o('K01', TR, '    const sterse = arie.map((a) => a < petePx);', '    const sterse = arie.map((a) => a < petePx / 2);', 'nuc', 'petele șterse doar sub jumătatea pragului')
+# 3.Bs (23.12): mutată pe codul de azi (fe21e5607: `sterse` judecă întâi marginea, apoi pata pe rândul ei, cu numărătoarea)
+o('K01', TR, '      if (a < petePx) { pete++; return true; }', '      if (a < petePx / 2) { pete++; return true; }', 'nuc', 'petele șterse doar sub jumătatea pragului')
 o('K02', TR, '    const umplute = arie.map((a, c) => a < gauriPx && !margine[c]);', '    const umplute = arie.map((a, c) => a < gauriPx);', 'nuc',
   'golul lipit de marginea imaginii, umplut')
-o('K03', TR, '    const { et, arie } = componente(m, W, H, 1, true);', '    const { et, arie } = componente(m, W, H, 1, false);', 'nuc',
+# 3.Bs (23.12): mutată pe codul de azi (fe21e5607: componentele cernelii întorc și `margine`, numită `atinge`)
+o('K03', TR, '    const { et, arie, margine: atinge } = componente(m, W, H, 1, true);', '    const { et, arie, margine: atinge } = componente(m, W, H, 1, false);', 'nuc',
   'cerneala în 4-vecinătate la curățare (contrazice conturul)')
 o('K04', TR, '    if (gauri > 0) for (let p = 0; p < m.length; p++) { const c = et[p] ?? -1; if (c >= 0 && umplute[c]) f[p] = 1; }',
   '    if (gauri > 0) for (let p = 0; p < m.length; p++) { const c = et[p] ?? -1; if (c >= 0 && umplute[c]) f[p] = 0.4; }', 'nuc', 'golurile umplute sub prag')
@@ -109,14 +111,19 @@ o('D03', TR, '    for (let c = 0; c < 2; c++) r[2 * k + c] = (v(k - 2, c) + 2 * 
 o('L01', TR, '  if (bucle.length > PLAFON_TRASARE.contururi) {', '  if (bucle.length > 10 * PLAFON_TRASARE.contururi) {', 'nuc', 'plafonul contururilor de 10 ori')
 
 # ---- Scara și curățarea în mm ----
-o('S01', CT, '  const latimeMm = c.latimeMm ?? (latimeFisier / (c.dpi ?? DPI_PRESUPUS)) * 25.4;', '  const latimeMm = c.latimeMm ?? (latimeFisier / (c.dpi ?? DPI_PRESUPUS)) * 25;',
-  'usa', 'țolul de 25 mm')
-o('S02', CT, "  const scara = c.latimeMm !== null ? 'latime' : c.dpi !== null ? 'fisier' : 'presupus';", "  const scara = c.latimeMm !== null ? 'latime' : c.dpi !== null ? 'presupus' : 'fisier';",
-  'usa', 'de unde vine scara, inversat')
-o('S03', CT, '  const dpi = (latimeFisier / latimeMm) * 25.4;', '  const dpi = (img.latime / latimeMm) * 25.4;', 'e2e', 'DPI-ul imaginii reduse, nu al fișierului')
+# 3.Bs (23.12): mutată pe codul de azi (fe21e5607: fără lățime, pixelul vine direct din DPI, 25,4 / DPI · `pxFisier`; apoi foaia și
+# imaginea de pe foaie, 906b5187a, 36e2cc24d)
+o('S01', CT, 'mmFoaie ?? (25.4 / (dpiFisier', 'mmFoaie ?? (25 / (dpiFisier', 'usa', 'țolul de 25 mm')
+# 3.Bs (23.12): mutată pe codul de azi (fe21e5607, 906b5187a, 36e2cc24d: scara are și „foaie” și „imagine”, iar DPI-ul fișierului
+# e `dpiFisier`, al paginii unui TIFF sau PDF)
+o('S02', CT, "dpiFisier !== null ? 'fisier' : 'presupus';", "dpiFisier !== null ? 'presupus' : 'fisier';", 'usa', 'de unde vine scara, inversat')
+# 3.Bs (23.12): mutată pe codul de azi (fe21e5607: DPI-ul din pixelul trasat și `pxFisier`, pixelii fișierului pe un pixel decodat)
+o('S03', CT, '  const dpi = (25.4 * pxFisier) / mmPePx;', '  const dpi = 25.4 / mmPePx;', 'e2e', 'DPI-ul imaginii reduse, nu al fișierului')
 o('S04', CT, '  return Math.max(4, (Math.PI * (dMm / 2) ** 2) / (mmPePx * mmPePx));', '  return Math.max(4, (Math.PI * (dMm / 2) ** 2) / mmPePx);', 'usa',
   'aria pragului împărțită la pixel, nu la pătratul lui')
-o('S05', CT, '  const mmPePx = latimeMm / img.latime;', '  const mmPePx = latimeMm / (redusDin?.latime ?? img.latime);', 'e2e', 'pixelul imaginii reduse socotit ca al fișierului')
+# 3.Bs (23.12): mutată pe codul de azi (fe21e5607: pixelul din DPI se înmulțește cu `pxFisier`; fără el, pixelul imaginii reduse
+# ar avea mărimea unui pixel al fișierului)
+o('S05', CT, 'DPI_PRESUPUS)) * pxFisier;', 'DPI_PRESUPUS));', 'e2e', 'pixelul imaginii reduse socotit ca al fișierului')
 
 # ---- Ușa ----
 o('I01', IM, "        if (tip === 'pHYs' && n >= 9) return b[i + 16] === 1 ? plauzibil(v.getUint32(i + 8) * 0.0254) : null;",
@@ -140,8 +147,9 @@ o('A03', CA, '    const varfuriPeste = Math.hypot(x1 - x0, y1 - y0) * mmPePx >= 
 o('A04', CA, '    if (varfuri.length < 2 || (!varfuriPeste && praf(varfuri))) { sub++; continue; }', '    if (varfuri.length < 2 || !varfuriPeste) { sub++; continue; }', 'usa',
   'praful judecat doar pe vârfuri (bucla cu mânerele lungi sărită)')
 o('A05', CA, "    if (b - a > PLAFON.varfuriCale) { mari++; continue; }", "    if (b - a > 2 * PLAFON.varfuriCale) { mari++; continue; }", 'usa', 'plafonul unei căi dublat')
-o('A06', CA, "  if (felImagine(f.octeti) === 'tiff' || (/\\.tiff?$/i.test(f.nume) && !felImagine(f.octeti))) return { ok: false, cod: 'tiff', format: 'imagine' };",
-  "  if (felImagine(f.octeti) === 'tiff') return { ok: false, cod: 'tiff', format: 'imagine' };", 'usa', 'un .tif fără semnătură nu mai e refuzat ca TIFF')
+# A06 scoasă în 3.Bs (23.12): 9a6d6b56e (25.6↑, ADR 0229) a scos refuzul TIFF de la ușă: TIFF-ul se citește cu cititorul propriu,
+# după antet, iar un .tif fără semnătură ajunge la decodarea browserului (refuzul „imagine-citire”); recunoașterea după nume
+# rămâne ținta lui I10.
 
 # ---- Interfața (e2e) ----
 o('E01', IC, '    return () => { cerere.current++; opresteCitirea(); };', '    return () => { cerere.current++; };', 'e2e',
@@ -149,8 +157,8 @@ o('E01', IC, '    return () => { cerere.current++; opresteCitirea(); };', '    r
 o('E02', IC, '    opresteCitirea();\n    const ac = new AbortController();', '    const ac = new AbortController();', 'e2e',
   'o citire nouă nu o oprește pe cea veche')
 o('E03', BZ, "    semnal?.addEventListener('abort', anuleaza);", '', 'e2e', 'bazinul nu ascultă oprirea')
-o('E04', FE, "              {stare !== 'citire' && stare.ok && <p data-testid=\"trasare-abatere\">", '              {raport && <p data-testid="trasare-abatere">', 'e2e',
-  'abaterea arătată și la un refuz')
+# 3.Bs (23.12): mutată pe codul de azi (a4048ddc2: rândul abaterii stă sub `raport && (…)`, cu condiția lui pe un rând separat)
+o('E04', FE, "{stare !== 'citire' && stare.ok && (", '{raport && (', 'e2e', 'abaterea arătată și la un refuz')
 o('E05', FE, "  const aleasa = raport && raport.sursa !== 'culori' ? t(raport.sursa === 'alfa' ? 'import.trasare.aleasa.alfa' : 'import.trasare.aleasa.lum') : '';",
   "  const aleasa = raport && raport.sursa !== 'culori' ? t(raport.sursa === 'lum' ? 'import.trasare.aleasa.alfa' : 'import.trasare.aleasa.lum') : '';", 'e2e', 'sursa aleasă spusă invers')
 o('E06', DI, "{t(ok.format === 'imagine' ? 'import.cai-trasate' : 'import.cai',", "{t('import.cai',", 'e2e', 'contururile trasate spuse „din imbricare”')

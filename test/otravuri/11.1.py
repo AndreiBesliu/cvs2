@@ -79,13 +79,15 @@ o('D01', AD, '  const instanta: Instanta = { id, piesa: id, x, y, rotire: 0 };\n
   '  const instanta: Instanta = { id, piesa: id, x, y, rotire: 0 };\n  const foaie = h.doc.foi[0]!;', 'calcul', 'ce se adaugă merge pe prima foaie')
 o('D02', AD, '  const f = doc.foi[indexFoaieActiva(doc, id)];', '  const f = doc.foi[0];', 'calcul', 'acțiunile lucrează pe prima foaie')
 # Tastele și foaia ținută.
-o('K01', SC, "  if (CU_MODIFICATORI.has(e.key)) return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key}`;\n", '', 'taste',
+# 3.Bs (23.12): mutată pe codul de azi (a8eef3d40: numele tastei cu modificatori cuprinde acum și `Alt+`).
+o('K01', SC, "  if (CU_MODIFICATORI.has(e.key)) return `${e.ctrlKey || e.metaKey ? 'Ctrl+' : ''}${e.altKey ? 'Alt+' : ''}${e.shiftKey ? 'Shift+' : ''}${e.key}`;\n", '', 'taste',
   'Ctrl + PgUp / PgDn schimbă foaia (și iau tasta browserului)')
 o('P01', FA, '/^[A-Za-z0-9_-]{1,64}$/', '/^.{0,64}$/', 'foi', 'foaia ținută primește orice text, și golul')
 # Interfața (e2e).
 o('U01', AP, '    document: () => doarFoaia(curenta.current.istoric.doc, curenta.current.foaie),', '    document: () => curenta.current.istoric.doc,', 'e2e',
   'exportul scrie prima foaie, nu pe cea activă')
-o('U02', AP, '    tineFoaia(id);\n', '', 'e2e', 'foaia activă nu se ține: după reîncărcare, prima')
+# 3.Bs (23.12): mutată pe codul de azi (6445cdadd: foaia activă se ține pe proiect, `tineFoaia(id, undefined, idProiect)`).
+o('U02', AP, '    tineFoaia(id, undefined, idProiect);\n', '', 'e2e', 'foaia activă nu se ține: după reîncărcare, prima')
 o('U03', AP, "    'foaia-anterioara': () => { foaiaVecina(-1); },", "    'foaia-anterioara': () => { foaiaVecina(1); },", 'e2e', 'PgUp merge înainte')
 o('U04', MF, "if (id === 'foaie.sterge' && piese > 0) {", "if (id === 'foaie.sterge' && piese > 99) {", 'e2e', 'foaia cu piese se șterge fără confirmare')
 o('U05', LV, '      actiuni.muta(instanta, id);\n', '', 'e2e', 'rândul tras peste altă foaie nu se mută')

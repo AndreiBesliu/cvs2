@@ -18,15 +18,17 @@ X = 'src/ui/DialogExport.tsx'
 F = 'src/ui/FisaOperatie.tsx'
 
 # Freza din copie și lista cu ea.
-o('P01', M, "  const fel: FelFreza = !forma ? 'plata' : forma.varf !== undefined && forma.varf > 0 ? 'gravare' : 'v';",
-  "  const fel: FelFreza = !forma ? 'plata' : 'v';", 'model', 'freza de gravare pusă înapoi ca V')
+# 3.Bs (23.12): mutată pe codul de azi (91009cf6d: bila, toroidala și profilul își păstrează felul, `rotunda ?? (…)`)
+o('P01', M, "(!forma ? 'plata' : forma.varf !== undefined && forma.varf > 0 ? 'gravare' : 'v')",
+  "(!forma ? 'plata' : 'v')", 'model', 'freza de gravare pusă înapoi ca V')
 o('P02', M, 'Math.round((c.pasLateral / c.diametru) * 1000) / 10', 'Math.round(c.pasLateral * 10) / 10', 'model',
   'pasul lateral rămâne în mm, nu în procente')
 o('P03', M, '    ? Math.min(MARGINI_FREZA.pasLateral, Math.round(', '    ? (Math.round(', 'model', 'pasul lateral trece de 50 %')
 o('P04', M, '  const regim = c.regim ?? { turatie: LUCRU.turatie, avans: LUCRU.avans, plonjare: LUCRU.plonjare };',
   '  const regim = { turatie: LUCRU.turatie, avans: LUCRU.avans, plonjare: LUCRU.plonjare };', 'model', 'valorile de lucru ale copiei se pierd')
 o('P05', M, '  const pas = c.pas !== null && c.pas > 0 ? c.pas :', '  const pas = c.pas !== null ? c.pas :', 'model', 'un pas zero trece')
-o('P06', M, '    ...(c.tais !== undefined ? { tais: c.tais } : {}),\n    numar: c.numar,', '    numar: c.numar,', 'model', 'tăișul se pierde')
+# 3.Bs (23.12): mutată pe codul de azi (98584672a: după tăiș vin lungimea liberă și coada)
+o('P06', M, '    ...(c.tais !== undefined ? { tais: c.tais } : {}),\n    ...(c.lungimeLibera', '    ...(c.lungimeLibera', 'model', 'tăișul se pierde')
 o('P07', M, "  if (lista.some((x) => x.id === id)) return { ok: false, probleme: { id: 'exista' } };\n", '', 'model',
   'freza pusă înapoi între timp e suprascrisă sau dublată')
 o('P08', M, '  const r = cuFreza(lista, null, { ...f, nume: numeLiber(f.nume, lista, rezervate) }, () => id, acum, rezervate);',

@@ -18,7 +18,8 @@ UI = 'src/app/PanouImprimanta.tsx'
 
 # Protocolul (pur).
 o('C01', CR, "/^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$/.test(v)", "/^-?\\d+(?:\\.\\d+)?$/.test(v)", 'creality', '„007” trece drept număr')
-o('C02', CR, "=== 'printer sw ver'", "=== 'printer hw ver'", 'creality', 'firmware-ul e luat din versiunea plăcii')
+# 3.Bs (23.12): mutată pe codul de azi (16adf8d2a: `modelVersion` citit ca perechi în `firmwareDin`, cu rezerva DWIN)
+o('C02', CR, "v['printer sw ver']", "v['printer hw ver']", 'creality', 'firmware-ul e luat din versiunea plăcii')
 o('C03', CR, "inima: r['ModeCode'] === 'heart_beat'", "inima: r['ModeCode'] === 'heartbeat'", 'creality', 'bătaia inimii nu se mai recunoaște')
 o('C04', CR, "if (typeof v === 'string') stare[camp] = v.trim() === '' ? null : v;", "if (typeof v === 'string') stare[camp] = v;", 'creality',
   'un nume de fișier gol trece drept lucrare')
@@ -71,9 +72,11 @@ o('T01', TI, "  if (typeof o !== 'object' || o === null || (o as { v?: unknown }
   'tinute', 'o listă de altă versiune se citește')
 o('T02', TI, '    if (!adresaRetea(adresa, port).ok) continue;\n', '', 'tinute', 'o adresă publică rămâne ținută')
 o('T03', TI, '    if (out.some((y) => y.id === id)) continue;\n', '', 'tinute', 'aceeași imprimantă de două ori în listă')
-o('T04', TI, '    id, adresa: c.adresa.trim(), port: c.port, model: c.model ?? veche?.model ?? null, nume: c.nume ?? veche?.nume ?? null,',
-  '    id, adresa: c.adresa.trim(), port: c.port, model: c.model, nume: c.nume,', 'tinute', 'numele știut se pierde la o legare fără el')
-o('T05', TI, '  return [noua, ...l.filter((x) => x.id !== id)].slice(0, MAX_IMPRIMANTE);', '  return [noua, ...l.filter((x) => x.id !== id)].slice(0, MAX_IMPRIMANTE + 1);',
+# 3.Bs (23.12): mutată pe codul de azi (b01f12147: numele se socotește întâi, pentru IP-ul schimbat, apoi intră în intrare)
+o('T04', TI, '  const nume = c.nume ?? veche?.nume ?? null;', '  const nume = c.nume;', 'tinute', 'numele știut se pierde la o legare fără el')
+# 3.Bs (23.12): mutată pe codul de azi (b01f12147: filtrul scoate și intrarea veche cu același nume)
+o('T05', TI, '  return [noua, ...l.filter((x) => x.id !== id && (nume === null || x.nume !== nume))].slice(0, MAX_IMPRIMANTE);',
+  '  return [noua, ...l.filter((x) => x.id !== id && (nume === null || x.nume !== nume))].slice(0, MAX_IMPRIMANTE + 1);',
   'tinute', 'plafonul lasă o imprimantă în plus')
 o('T06', TI, '    folosita: Math.max(acum, ...l.map((x) => x.folosita + 1)),', '    folosita: acum,', 'tinute', 'la aceeași oră, cea nouă nu urcă prima')
 o('T07', TI, '      if (c.raspuns !== null) ws.send(c.raspuns);\n', '', 'tinute', 'proba nu răspunde la bătaia inimii')

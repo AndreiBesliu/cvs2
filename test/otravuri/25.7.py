@@ -81,14 +81,17 @@ o('D04', CA, '    peteMm: a.peteMm, gauriMm: a.gauriMm, latimeMm: a.latimeMm, dp
 o('D05', CA, '    ...(pdf ? { orientare: pdf.orientare } : {}),\n', '', 'scan', 'orientarea așezării nu ajunge la calcul')
 o('D06', CA, "  if (p.cod === 'tiff' || p.cod === 'tiff-stricat') {", "  if (p.cod === 'tiff') {", 'scan',
   'un G4 stricat spus „TIFF stricat”')
-o('D07', CA, "      : previzualizarePdf(f, o.pagina, { imagine: o.imaginePdf === true, trasare: o.trasare, semnal: o.semnal });",
-  "      : previzualizarePdf(f, o.pagina, { trasare: o.trasare, semnal: o.semnal });", 'e2e', 'cererea imaginii nu ajunge la ușă')
+# 3.Bs (23.12): mutată pe codul de azi (072569b40: opțiunile ușii PDF au primit și `leaga`, la capătul lor).
+o('D07', CA, "{ imagine: o.imaginePdf === true, trasare: o.trasare, semnal: o.semnal,", "{ trasare: o.trasare, semnal: o.semnal,", 'e2e',
+  'cererea imaginii nu ajunge la ușă')
 o('U01', DI, "    : !imaginePdf && stare.format === 'pdf' && (stare.imagini ?? 0) > 0 ? 'imagine'",
   "    : !imaginePdf && stare.format === 'pdf' && (stare.imagini ?? 0) > 1 ? 'imagine'", 'e2e', 'fără butonul „Trasează imaginea paginii”')
 o('U02', DI, "      : imaginePdf && 'vectoriPdf' in stare && stare.vectoriPdf === true ? 'vectori' : null;", '      : null;', 'e2e',
   'fără butonul „Vectorii paginii”')
-o('U03', IC, '      trasare: dialog.trasare ?? TRASARE_IMPLICITA, ...(dialog.imaginePdf ? { imaginePdf: true } : {}), ...schimbare,',
-  '      trasare: dialog.trasare ?? TRASARE_IMPLICITA, ...schimbare,', 'e2e', 'o alegere a trasării uită imaginea paginii')
+# 3.Bs (23.12): mutată pe codul de azi (072569b40: recitirea ține și alegerea „Leagă capetele”, între imaginea paginii și
+# schimbare).
+o('U03', IC, '      trasare: dialog.trasare ?? TRASARE_IMPLICITA, ...(dialog.imaginePdf ? { imaginePdf: true } : {}),',
+  '      trasare: dialog.trasare ?? TRASARE_IMPLICITA,', 'e2e', 'o alegere a trasării uită imaginea paginii')
 o('U04', AP, '    imaginePdf: () => a.imaginePdf === true,\n', '', 'e2e', 'contextul ușii fără alegerea imaginii')
 o('U05', AI, '        ...(unitate ? { unitate } : {}), ...(pagina ? { pagina } : {}), ...(imaginePdf ? { imaginePdf } : {}),',
   '        ...(unitate ? { unitate } : {}), ...(pagina ? { pagina } : {}),', 'e2e', 'acțiunea nu trece alegerea imaginii')

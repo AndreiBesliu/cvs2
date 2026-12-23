@@ -57,9 +57,13 @@ o('E16', NU, "              const ps = d1 === dL ? pL : acosD((A - d1 * d1) / B)
 o('E17', NU, "        if (zCapat + H(T, dmin) >= cur) continue;", "        if (z0 + H(T, dmin) >= cur) continue;", 'el',
   'marginea de jos cu Z-ul startului: a doua tură nu mai coboară celulele tăiate de prima')
 # ── Programul ────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('E18', PR, "      if (z !== nz && forma.tip === 'v' && !inAer) {", "      if (false && z !== nz && forma.tip === 'v' && !inAer) {", 'pr',
+# 3.Bs (23.12): mutată pe codul de azi (66f12ba70, 16.A↑f-1: refuzul elicei cuprinde și profilul desenat; greșeala lasă V-ul
+# să treacă, profilul rămâne refuzat)
+o('E18', PR, "(forma.tip === 'v' || forma.tip === 'profil') && !inAer", "(forma.tip === 'profil') && !inAer", 'pr',
   'elicea cu V-ul trece de program (nucleul ar arunca la mijlocul jobului)')
-o('E19', PR, "      if (z !== nz && forma.tip === 'v' && !inAer) {", "      if (z !== nz && forma.tip !== 'plata' && !inAer) {", 'pr',
+# 3.Bs (23.12): mutată pe codul de azi (66f12ba70: aceeași condiție, cu profilul)
+o('E19', PR, "      if (z !== nz && (forma.tip === 'v' || forma.tip === 'profil') && !inAer) {",
+  "      if (z !== nz && forma.tip !== 'plata' && !inAer) {", 'pr',
   'elicea cu bila și cu toroidala refuzată mai departe')
 
 SETURI = {

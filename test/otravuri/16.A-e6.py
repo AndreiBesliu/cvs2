@@ -47,8 +47,9 @@ o('E11', ER, "  return p.formaScula === 'bila' ? n / 2 : n;", "  return n;", 'm'
 o('E12', HE, "    const perete = rotunda && i.peOParte === true && D !== null && adancime !== null",
   "    const perete = rotunda && D !== null && adancime !== null", 'm', 'peretele spus și pe linie (canelura)')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
-o('E13', FO, "  const rotundaAici = p.tip === 'profil' || p.tip === 'buzunar';",
-  "  const rotundaAici = (p.tip === 'profil' && p.latura === 'pe-linie') || p.tip === 'buzunar';", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (36ffa406c, 0a514bd1a: lista formei cuprinde acum și teșirea și textura)
+o('E13', FO, "  const rotundaAici = p.tip === 'profil' ||",
+  "  const rotundaAici = (p.tip === 'profil' && p.latura === 'pe-linie') ||", 'e2e',
   'bila și toroidala lipsesc din lista formei pe o parte')
 o('E14', FO, "        {h.perete && (", "        {false && h.perete && (", 'e2e', 'nota peretelui nu se arată')
 o('E15', DE, "    ...(p.tip === 'profil' ? { forma: formaDinRand(p), peOParte: p.latura !== 'pe-linie' } : {}),\n", '', 'e2e',

@@ -101,8 +101,9 @@ o('D04', CA, '    pregatit: rest.length > 0 ? { ...prima.pregatit, impreuna: res
 o('D05', CA, '  const pagina = { latime: trasare.latimeMm, inaltime: trasare.inaltimeMm };', '  const pagina = null;', 'usa', 'piesele fără pagina imaginii (nealiniate)')
 o('D06', CA, "  if (!prima) return { ok: false, cod: 'gol', format: 'imagine', avertismente, trasare };",
   "  if (!prima) return { ok: false, cod: 'gol', format: 'imagine', avertismente };", 'usa', 'refuzul fără paletă (pastilele dispar)')
-o('D07', DC, '      tip: \'adauga\', foaie: foaie.id, instanta: { id, piesa: id, x: pus.x + dx, y: pus.y + dy, rotire: 0 }, pozitie: foaie.instante.length + i,',
-  '      tip: \'adauga\', foaie: foaie.id, instanta: { id, piesa: id, x: pus.x, y: pus.y, rotire: 0 }, pozitie: foaie.instante.length + i,', 'usa',
+# 3.Bs (23.12): mutată pe codul de azi (36e2cc24d: locul instanței îl dă `loc`, cu deplasarea punctului lăsat; peste imaginea de
+# pe foaie, pagina rotită)
+o('D07', DC, '    if (!pe) return { x: x + dx, y: y + dy, rotire: 0 };', '    if (!pe) return { x, y, rotire: 0 };', 'usa',
   'lăsate pe planșă, rămân în locul din pagină')
 o('D08', DC, '  const dx = la ? la.x - (x0 + x1) / 2 : 0, dy = la ? la.y - (y0 + y1) / 2 : 0;', '  const dx = la ? la.x - x0 : 0, dy = la ? la.y - y0 : 0;', 'usa',
   'lăsate pe planșă: colțul, nu centrul, în punct')
@@ -116,12 +117,13 @@ o('E03', FE, '<input type="checkbox" checked={c.bifate ? c.bifate[k] === true : 
   'bifa urmează raportul, nu clicul')
 o('E04', FE, '                if (Number.isInteger(a) && a !== k && a !== p) leaga(a, p);', '                if (Number.isInteger(a) && a !== k && a !== p) leaga(p, a);', 'e2e',
   'pastila trasă: legătura în sens invers')
-o('E05', FE, "    const id = setTimeout(() => { onSchimba({ culori: { numar, legaturi: [], bifate: null } }); }, 250);",
+# 3.Bs (23.12): mutată pe codul de azi (c4b2abc81: numărul nou șterge și `rezultate`, felul fiecărei culori)
+o('E05', FE, "    const id = setTimeout(() => { onSchimba({ culori: { numar, legaturi: [], bifate: null, rezultate: null } }); }, 250);",
   "    const id = setTimeout(() => { onSchimba({ culori: { ...c, numar } }); }, 250);", 'e2e', 'alt număr păstrează legăturile și bifele vechi')
 o('E06', DI, "        <p data-testid=\"import-piese\">{t('import.trasare.piese', { n: 1 + (ok.pregatit.impreuna?.length ?? 0) })}</p>",
   "        <p data-testid=\"import-piese\">{t('import.trasare.piese', { n: 1 })}</p>", 'e2e', 'numărul pieselor spus greșit')
-o('E07', DI, "  if (cod === 'gol' && format === 'imagine') return t(culori ? 'import.imagine.gol-culori' : 'import.imagine.gol');",
-  "  if (cod === 'gol' && format === 'imagine') return t('import.imagine.gol');", 'e2e', 'refuzul pe culori spune de prag')
+# 3.Bs (23.12): mutată pe codul de azi (405c2d1aa: întâi refuzul punctelor liniei mediane, apoi al culorilor, pe același rând)
+o('E07', DI, ": culori ? 'import.imagine.gol-culori' : 'import.imagine.gol');", ": 'import.imagine.gol');", 'e2e', 'refuzul pe culori spune de prag')
 o('E08', FE, '                  <button type="button" data-buton="trasare-dezleaga" onClick={() => { leaga(k, -1); }}>',
   '                  <button type="button" data-buton="trasare-dezleaga" onClick={() => undefined}>', 'e2e', '„Dezleagă” nu face nimic')
 o('E09', FE, "              onDragStart={(e) => { e.dataTransfer.setData(TRAGERE_CULOARE, String(k)); e.dataTransfer.effectAllowed = 'link'; }}",

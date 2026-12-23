@@ -65,13 +65,17 @@ o('U25', E, 'r1 * (Math.PI - 2 * al) + r2 * (Math.PI + 2 * al)', 'r1 * (Math.PI 
 o('E01', A, '["roata", "Roată cu anvelopă"], ["senila", "Șenilă"]]]', '["roata", "Roată cu anvelopă"]]]', 'e2e', 'șenila lipsește din fila Roți')
 o('E02', A, 'return d.gauriStift === "nu" ? tr("Zală de șenilă, fără găuri") : tr("Zală de șenilă");',
   'return d.gauriStift === "da" ? tr("Zală de șenilă, fără găuri") : tr("Zală de șenilă");', 'e2e', 'numele zalei cu găurile întoarse')
-o('E03', A, 'if (t === "senila") { delete p.pereche; delete p.distanta;', 'if (t === "senila") {', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (93289f431, ebdd528b6: lanțul și placa de întindere; perechea și distanța se scot acum în
+# ramura zalei, a lanțului și a pinionului, cu strângerea)
+o('E03', A, '        delete p.pereche; delete p.distanta; delete p.strangere;\n', '        delete p.strangere;\n', 'e2e',
   'montajul intră în piesă (zala din editor e alt rând decât cele de la „Fă șenila”)')
 o('E04', A, 'const cuDe = (n: number) => n % 100 >= 20 ||', 'const cuDe = (n: number) => n % 100 >= 10 ||', 'e2e', '„10 de știfturi”')
-o('E05', A, 'gauriStift: p.gauriStift === "nu" ? "nu" : "da" }, n * m.zale);', 'gauriStift: p.gauriStift === "nu" ? "nu" : "da" }, n);', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (93289f431: „Fă șenila” ia `gauriStift` dintr-o variabilă, comună cu lanțul)
+o('E05', A, 'pune({ tip: "senila", piesa: "zala", gauriStift }, n * m.zale);', 'pune({ tip: "senila", piesa: "zala", gauriStift }, n);', 'e2e',
   '„Fă șenila” pune o singură zală')
 o('E06', A, 'alege("#at-sn-repede", v => { p.dinti = +v; });', 'alege("#at-sn-repede", v => { p.dinti = 10; });', 'e2e', 'pinionul repede nu schimbă nimic')
-o('E07', A, 'if (v >= 2 && v <= 60) { p.distanta = v; editor(); } };', 'if (v >= 2 && v <= 60) { p.distanta = 8; editor(); } };', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (ebdd528b6: câmpul distanței reface doar montajul, `montajul()`, nu tot editorul)
+o('E07', A, 'if (v >= 2 && v <= 60) { p.distanta = v; montajul(); } };', 'if (v >= 2 && v <= 60) { p.distanta = 8; montajul(); } };', 'e2e',
   'distanța dintre axe: câmpul nu schimbă montajul')
 o('E08', A, 'if (m.aproape) return tr`Pinioanele de ${m.z1} și ${m.z2} s-ar atinge cu axele la',
   'if (false) return tr`Pinioanele de ${m.z1} și ${m.z2} s-ar atinge cu axele la', 'e2e', 'pinioanele care s-ar atinge, nespuse')

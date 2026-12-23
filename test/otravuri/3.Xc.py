@@ -59,7 +59,8 @@ o('S13', MAS, "eroare: `masina:${cod}`", "eroare: cod", 'serviciu', 'refuzurile 
 
 # ---- partea pură a ferestrei Mașina (unitar) ----
 o('P01', MEX, 'indicator: i ? { fel: i.fel, procent: i.procent, linie: i.linie, cod: i.cod } : null,', 'indicator: i,', 'pure', 'indicatorul întreg (culoarea, butonul) ajunge la extensie')
-o('P02', MEX, 'program: p ? { nume, sha256: p.sha256, linii: p.linii.length } : null,', 'program: p ? { nume: null, sha256: p.sha256, linii: p.linii.length } : null,', 'pure', 'programul fără nume')
+# 3.Bs (23.12): mutată pe codul de azi (986d4d13b: programul ține numărul liniilor, `p.numar`, nu textul lor).
+o('P02', MEX, 'program: p ? { nume, sha256: p.sha256, linii: p.numar } : null,', 'program: p ? { nume: null, sha256: p.sha256, linii: p.numar } : null,', 'pure', 'programul fără nume')
 o('P03', MEX, "  if (!permis) return 'fara-capabilitate';\n", '', 'pure', 'pornirea fără capabilitatea contului')
 o('P04', MEX, "  if (st.conexiune !== 'conectat') return 'neconectat';\n  return refuzStart(st.flux);", '  return refuzStart(st.flux);', 'pure', 'pornirea întrebată fără legătură')
 o('P05', MEX, "  if (i?.fel === 'alarma') return { ok: false, cod: 'alarma' };\n", '', 'pure', 'reluarea în alarmă')
@@ -91,17 +92,22 @@ o('I06', INT, '            host.raporteaza(new Error(`Trimite la cvs2: ${e insta
 o('I07', INT, 'source: imitata })', 'source: null })', 'adaptoare', 'mesajul nu vine de la fereastra imitată')
 
 # ---- catalogul (unitar) ----
-o('K01', PAC, "['stocare', 'descarcari', 'masina']", "['stocare', 'descarcari']", 'pachet', 'senderul scos din catalog')
+# 3.Bs (23.12): mutată pe codul de azi (13e57466d și feliile dinainte: catalogul a crescut până la `imprimanta`).
+o('K01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme', 'imprimanta'];",
+  "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'cont', 'forme', 'imprimanta'];", 'pachet', 'senderul scos din catalog')
 
 # ---- legarea în pagină (e2e) ----
-o('E01', INT, "  if (await host.cere('masina.stare').then(() => true, () => false)) deschiderePeste(host);\n", '', 'e2e', '„Trimite la cvs2” fără fereastra imitată')
+# 3.Bs (23.12): mutată pe codul de azi (1abd44abc: răspunsul lui `masina.stare` e ținut în `cuMasina`, folosit și de gazdă).
+o('E01', INT, "  if (cuMasina) deschiderePeste(host);\n", '', 'e2e', '„Trimite la cvs2” fără fereastra imitată')
 o('E02', GAZ, "          : serviciu === 'masina'\n", "          : serviciu === 'mașina'\n", 'e2e', 'cererile senderului nu ajung la serviciu')
 o('E03', GAZ, "  if (gazda.activ && ext.manifest.permisiuni.includes('masina')) {", '  if (false) {', 'e2e', 'starea nu se trimite cadrului')
 o('E04', GAZ, '      masinaPentruExtensii.citeste()?.anuleaza(ext.manifest.nume);\n', '', 'e2e', 'confirmarea unei extensii oprite rămâne deschisă')
 o('E05', APP, "    if (x !== null) deschideFereastra(FEREASTRA_EXTENSIE);\n", "    if (x !== null) void 0;\n", 'e2e', 'extensia deschisă nu-și arată fereastra')
 o('E06', APP, "    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra('proiectare');\n", '', 'e2e', 'după ×, fereastra rămâne goală')
-o('E07', APP, ' || modalExtensii || modalMasina;', ' || modalExtensii;', 'e2e', 'aplicația nu e inertă sub confirmare')
-o('E08', APP, "usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : 'vedere.masina'}", "usaAcoperita={'vedere.masina'}", 'e2e', 'F1 în fereastra extensiei deschide capitolul mașinii')
+# 3.Bs (23.12): mutată pe codul de azi (ab854770b și feliile de după: alte dialoguri s-au adăugat după `modalMasina`).
+o('E07', APP, ' || modalExtensii || modalMasina || dialogAsezare', ' || modalExtensii || dialogAsezare', 'e2e', 'aplicația nu e inertă sub confirmare')
+# 3.Bs (23.12): mutată pe codul de azi (18d254c7b: fereastra Imprimanta are și ea capitolul ei).
+o('E08', APP, "usaAcoperita={fereastra === FEREASTRA_EXTENSIE ? 'extensii.buton' : fereastra === 'imprimanta'", "usaAcoperita={fereastra === 'imprimanta'", 'e2e', 'F1 în fereastra extensiei deschide capitolul mașinii')
 o('E09', APP, ' onModal={setModalMasina} />', ' />', 'e2e', 'confirmarea nu ajunge la carcasă')
 o('E10', EXT, "{...(fereastra ? { 'aria-current': 'page' as const } : {})}", '', 'e2e', 'fila extensiei niciodată apăsată')
 o('E11', CON, '  const [activ, setActiv] = useState(false);', '  const [activ, setActiv] = useState(true);', 'e2e', '„Pornește” activ de la început')

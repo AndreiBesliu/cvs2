@@ -45,9 +45,12 @@ o('E05', 'src/app/Editare.tsx', ' || (p.toateFoile === true && doc.foi.some((f) 
 o('E06', 'src/app/Editare.tsx', "  useEffect(() => laCerereaListei(() => { if (!p.doarCitire) pornesteCoteRef.current('d'); }), [p.doarCitire]);",
   '  useEffect(() => laCerereaListei(() => undefined), [p.doarCitire]);', 'e2e', 'lista nu trece la unealta Cote')
 o('E07', 'src/app/PanouProprietati.tsx', '  if (cotaPanou && foaie && cotaPanou.foaie === foaie.id) {', '  if (cotaPanou && foaie && false) {', 'e2e', 'panoul nu arată cota')
-o('E08', U, '        dezleaga: () => scrie((c) => cotaDezlegata(c, d.puncte)),', '        dezleaga: () => scrie((c) => c),', 'e2e', '„Dezleagă” nu face nimic')
+# 3.Bs (23.12): mutată pe codul de azi (cd5d7b13b: cota se citește întâi la lumea de acum, cu `cotaVazuta`)
+o('E08', U, '        dezleaga: () => scrie((c) => cotaDezlegata(cotaVazuta(c, indexLume(acum.current.doc, acum.current.indexFoaie)), d.puncte)),',
+  '        dezleaga: () => scrie((c) => c),', 'e2e', '„Dezleagă” nu face nimic')
 o('E09', U, '        text: (t) => scrie((c) => cotaCuText(c, t)),', '        text: () => scrie((c) => c),', 'e2e', 'textul din panou nu se scrie')
-o('E10', U, '        distanta: (x) => scrie((c) => cotaCuDistanta(c, x)),', '        distanta: (x) => scrie((c) => cotaCuDistanta(c, -x)),', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (59c11642f: cota unghiului își ține distanța pozitivă; celelalte, semnul întors)
+o('E10', U, "cotaCuDistanta(c, c.fel === 'unghi' ? Math.max(0.1, Math.abs(x)) : x))", "cotaCuDistanta(c, c.fel === 'unghi' ? Math.max(0.1, Math.abs(x)) : -x))", 'e2e',
   'distanța cu semnul întors')
 o('E11', 'src/ui/ListaCote.tsx', '                title={t(\'editare.cote.lista.alege\')} onClick={() => { cereCota(foaie, r.id); }}>',
   '                title={t(\'editare.cote.lista.alege\')} onClick={() => undefined}>', 'e2e', 'rândul listei nu alege cota')

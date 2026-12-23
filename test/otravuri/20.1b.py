@@ -100,8 +100,10 @@ o('C16', CA, '      const i0 = Math.max(ia, prima(sx, c)), i1 = Math.min(ib, ult
   '      const i0 = Math.max(ia, prima(sx, c)), i1 = Math.min(ib, ultima(dx, c)), rand = j * nx;', 'nucleu', 'rândul benzii socotit de la 0')
 
 # ── Calculul workerului ─────────────────────────────────────────────────────────────────────────────────────────────
-o('W01', CM, "  if (rauA !== null) return { raspuns: { tip: 'camp', ok: false, motiv: rauA }, transfer: [] };\n", '', 'nucleu', 'așezarea nevalidată în worker')
-o('W02', CM, "  if (rauG !== null) return { raspuns: { tip: 'camp', ok: false, motiv: rauG }, transfer: [] };\n", '', 'nucleu', 'grila nevalidată în worker')
+# 3.Bs (23.12): mutată pe codul de azi (ad8c96bb3: refuzul workerului poartă felul cererii, `tip: c.tip`, nu doar 'camp')
+o('W01', CM, "  if (rauA !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauA }, transfer: [] };\n", '', 'nucleu', 'așezarea nevalidată în worker')
+# 3.Bs (23.12): mutată pe codul de azi (ad8c96bb3: refuzul workerului poartă felul cererii, `tip: c.tip`, nu doar 'camp')
+o('W02', CM, "  if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };\n", '', 'nucleu', 'grila nevalidată în worker')
 o('W03', CM, 'c.j0 < c.j1 && c.j1 <= g.ny)', 'c.j0 < c.j1)', 'nucleu', 'banda peste capătul grilei')
 o('W04', CM, '      cutie: cutieRetea(r.T),', '      cutie: { min: [0, 0, 0], max: [0, 0, 0] },', 'nucleu', 'cutia rețelei netrimisă')
 o('W05', CM, 'scoase: r.scoase, fel: r.fel,', 'scoase: 0, fel: r.fel,', 'nucleu', 'triunghiurile scoase nenumărate')

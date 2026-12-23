@@ -23,8 +23,10 @@ AP = 'src/app/App.tsx'
 # Rândul, încadrarea, comutatorul ținut (unitare).
 o('R01', FO, '    x += f.stoc.latime + SPATIU_FOI;', '    x += f.stoc.latime;', 'panza', 'foile se lipesc una de alta')
 o('R02', FO, 'export const SPATIU_FOI = 100;', 'export const SPATIU_FOI = 50;', 'panza', 'distanța dintre foi e 50 mm')
-o('P01', PO, '/ 2 - x * scara, ty:', '/ 2 + x * scara, ty:', 'panza', 'colțul cutiei pe X se încadrează pe dos')
-o('P02', PO, '/ 2 + y * scara };', '/ 2 - y * scara };', 'panza', 'colțul cutiei pe Y se încadrează pe dos')
+# 3.Bs (23.12): P01 și P02 mutate pe codul de azi (0b6ae76cf: vederea se scrie acum pe rânduri, din zona aleasă, cu `tx:` și
+# `ty:` pe câte un rând, deci ancorele se termină în virgulă).
+o('P01', PO, '/ 2 - x * scara,', '/ 2 + x * scara,', 'panza', 'colțul cutiei pe X se încadrează pe dos')
+o('P02', PO, '/ 2 + y * scara,', '/ 2 - y * scara,', 'panza', 'colțul cutiei pe Y se încadrează pe dos')
 o('T01', FA, "    return stocare?.getItem(CHEIE_TOATE_FOILE) !== '0';", "    return stocare?.getItem(CHEIE_TOATE_FOILE) === '1';", 'panza',
   'implicit, doar foaia activă')
 o('T02', FA, "    stocare?.setItem(CHEIE_TOATE_FOILE, da ? '1' : '0');", "    stocare?.setItem(CHEIE_TOATE_FOILE, '1');", 'panza',
@@ -47,7 +49,8 @@ o('A02', AP, '      tineToateFoile(da);\n', '', 'e2e', 'comutatorul nu se ține 
 o('A03', AP, '      setCadruPotrivire(da ? {', '      setCadruPotrivire(false ? {', 'e2e', 'pornit, comutatorul încadrează doar foaia activă')
 o('A04', AP, "    if (id === 'vedere.toate-foile') return doc.foi.length < 2 ? null : buton(", "    if (id === 'vedere.toate-foile') return buton(", 'e2e',
   'comutatorul apare și cu o singură foaie')
-o('A05', AP, '    if (!toateFoile || doc.foi.length < 2) return [];', '    if (doc.foi.length < 2) return [];', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (0f12bab4a: fără vecine, rândul întoarce constanta NICIO_VECINA, nu un `[]` nou).
+o('A05', AP, '    if (!toateFoile || doc.foi.length < 2) return NICIO_VECINA;', '    if (doc.foi.length < 2) return NICIO_VECINA;', 'e2e',
   'oprit, comutatorul nu ascunde nimic')
 
 SETURI = {

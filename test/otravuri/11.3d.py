@@ -43,9 +43,14 @@ o('M03', UL, '    if (ale.has(n)) Object.defineProperty(locuri, n, { value: (vec
   '    if (ale.has(n)) (locuri as Record<string, LocUreche[]>)[n] = (vechi as Record<string, LocUreche[]>)[k] as LocUreche[];', 'model',
   'cheia „__proto__” atribuită, nu pusă: schimbă prototipul')
 o('M04', UL, "  return mod === undefined || mod === 'alese' ? rest : { ...rest, mod };", '  return rest;', 'model', 'rolul salvat pierde și modurile-reguli')
-o('M05', 'src/model/degrupare.ts', '[cuNoduri(o, noduri)]', '[{ ...o, noduri }]', 'model', 'degruparea lasă locurile celorlalte părți')
-o('M06', 'src/model/grupare.ts', 'operatii.push(cuNoduri({ ...o, id: idLiber(o.id, idOperatii) }, o.noduri.map((n) => redenumite.get(n) ?? n), redenumite));',
-  'operatii.push({ ...o, id: idLiber(o.id, idOperatii), noduri: o.noduri.map((n) => redenumite.get(n) ?? n) });', 'model',
+# 3.Bs (23.12): mutată pe codul de azi (73d824d34: degruparea trece întâi operația prin matricea copilului, `x`, apoi o
+# împinge cu `cuNoduri`; otrava pune nodurile fără să curețe locurile, ca înainte).
+o('M05', 'src/model/degrupare.ts', 'operatii.push(cuNoduri(x, noduri));', 'operatii.push({ ...x, noduri });', 'model',
+  'degruparea lasă locurile celorlalte părți')
+# 3.Bs (23.12): mutată pe codul de azi (73d824d34: gruparea trece întâi operația prin matricea rădăcinii, `m`, apoi
+# `cuNoduri` cu redenumirile; otrava pune nodurile redenumite fără locurile redenumite, ca înainte).
+o('M06', 'src/model/grupare.ts', 'operatii.push(cuNoduri({ ...m, id: idLiber(o.id, idOperatii) }, o.noduri.map((n) => redenumite.get(n) ?? n), redenumite));',
+  'operatii.push({ ...m, id: idLiber(o.id, idOperatii), noduri: o.noduri.map((n) => redenumite.get(n) ?? n) });', 'model',
   'gruparea nu redenumește locurile')
 o('M07', 'src/model/taiere.ts', '        return cuNoduri({ ...structuredClone(baza), id: x.id, tip: x.tip, latura: x.latura }, [...x.noduri]);',
   '        return { ...structuredClone(baza), id: x.id, tip: x.tip, latura: x.latura, noduri: [...x.noduri] };', 'model',

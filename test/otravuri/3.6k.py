@@ -40,8 +40,9 @@ o('M07', MO, 'const dA = Math.max(1e-6, d * 2.44);', 'const dA = Math.max(1e-6, 
 o('M08', MO, 'const inaltime = 3 * latura, scurt = (distanta * Math.sqrt(3)) / 3, dx = sp / 2, dy = (dx * Math.sqrt(3)) / 3;',
   'const inaltime = 3 * latura, scurt = distanta / 2, dx = sp / 2, dy = (dx * Math.sqrt(3)) / 3;', 'feliere',
   'fagurele cu hexagoane strâmbe (latura scurtă greșită)')
-o('M09', ST, "case 'concentric': return concentrice(pr, i, pr.adanc[i]! + sp / 2 - suprapunere * w, sp / d, rol, w);",
-  "case 'concentric': return concentrice(pr, i, pr.adanc[i]! + sp / 2 - suprapunere * w, sp, rol, w);", 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: concentricul unei insule vine prin `conc`, dat lui `umpleInsula`)
+o('M09', ST, "const conc: Concentric = (sp, d, sup, wc, rc) => concentrice(b, pr, i, pr.adanc[i]! + sp / 2 - sup * wc, sp / d, rc, wc);",
+  "const conc: Concentric = (sp, d, sup, wc, rc) => concentrice(b, pr, i, pr.adanc[i]! + sp / 2 - sup * wc, sp, rc, wc);", 'feliere',
   'concentricul ignoră densitatea')
 o('M10', MO, '  const dist = sp / d;\n', '  const dist = sp;\n', 'feliere', 'curbele (Hilbert, Arhimede, octograma) ignoră densitatea')
 o('M11', MO, 'r = 1 + theta / (2 * Math.PI);', 'r = 1 + theta / Math.PI;', 'feliere', 'spirala lui Arhimede cu pasul dublu')
@@ -87,7 +88,8 @@ o('I02', ST, 'const inset = s.margineCalcare > 0 ? s.margineCalcare : 0.5 * K1C.
 o('I03', ST, 'const ua = u + s.unghiCalcare;', 'const ua = u;', 'feliere', 'călcarea pe direcția feței, fără unghiul ei')
 o('I04', ST, "s.calcare === 'plin' && tip !== 'rar'", "s.calcare === 'plin' && tip !== 'rar' && tip !== 'prim'", 'feliere',
   '„toate straturile pline” sare peste primul')
-o('I05', ST, 'const r = regiuniLa(inset + j * s.pasCalcare);', 'const r = regiuniLa(inset + j * 2 * s.pasCalcare);', 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: regiunile se iau pe banda b a treptelor)
+o('I05', ST, 'const r = regiuniLa(b, inset + j * s.pasCalcare);', 'const r = regiuniLa(b, inset + j * 2 * s.pasCalcare);', 'feliere',
   'călcarea concentrică la pasul dublu')
 o('I06', GC, "if (r === 'calcare') return { v: s.vCalcare, a: prim ? s.aPrim : s.aSus };", "if (r === 'calcare') return { v: s.vSus, a: prim ? s.aPrim : s.aSus };",
   'feliere', 'călcarea cu viteza suprafeței de sus')

@@ -78,11 +78,13 @@ o('C08', VO, "caneluraScrisa(o.canelura, v.canelura)", "o.canelura", 'm', 'Expor
 o('C09', HE, "  const P = lungime ?? Math.max(100, 4 * (c.lungimeRampa ?? 0));", "  const P = Math.max(100, 4 * (c.lungimeRampa ?? 0));", 'm',
   'desenul pe o cale de schiță, nu pe a rândului')
 o('C10', EG, "decalare: 'adancime', canelura: 'capete',", "decalare: 'adancime', canelura: 'adancime',", 'm', 'greșeala capetelor în grupul adâncimii, departe de câmp')
-o('C11', EG, "(f.capete === true ? [...comune, 'capete'] : comune)", "comune", 'm', 'grupul capetelor nu apare')
+# 3.Bs (23.12): mutată pe codul de azi (5c3c8b1c2: grupul capetelor stă acum între cele comune și încrucișări)
+o('C11', EG, "[...comune, ...(f.capete === true ? ['capete' as const] : []), ...inc]", "[...comune, ...inc]", 'm', 'grupul capetelor nu apare')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
 o('E01', FO, "        {(p.capete ?? 'drept') !== 'drept' && p.capete !== 'fus' && (", "        {false && p.capete !== 'fus' && (", 'e2e',
   'fișa n-are câmpul lungimii rampei')
-o('E02', DE, "    && decalariBune && canelurileBune && supracursaBuna", "    && decalariBune && supracursaBuna", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (5c3c8b1c2 și după: între caneluri și supracursă au intrat încrucișările și restul)
+o('E02', DE, "&& canelurileBune && incrucisarileBune", "&& incrucisarileBune", 'e2e',
   'exportul pornește cu rampe care nu încap')
 o('E03', DE, "    const canelura = can !== undefined ? { canelura: can } : {};", "    const canelura = {};", 'e2e',
   'Exportă nu duce capetele în valorile operației')

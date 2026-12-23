@@ -26,8 +26,9 @@ o('D03', FO, "  return c === 0 ? String(e) : `${e}${limba === 'ro' ? ',' : '.'}$
 o('D04', FO, "  if (!Number.isFinite(ms) || ziDin(ms) !== text.trim()) return null;", "  if (!Number.isFinite(ms)) return null;", 'u',
   'o zi care nu există (30 februarie) trece')
 o('D05', FO, "  return ms + ZI_MS - 1;", "  return ms;", 'u', 'reducerea se termină la începutul zilei, nu la sfârșitul ei')
-o('D06', FO, "    return { ...n.nivel, preturi: { luna: { ...n.nivel.preturi.luna, suma: luna ?? 0 }, an: { ...n.nivel.preturi.an, suma: an ?? 0 } } };",
-  "    return { ...n.nivel, preturi: { luna: { suma: luna ?? 0, stripe: null }, an: { suma: an ?? 0, stripe: null } } };", 'u',
+# 3.Bs (23.12): mutată pe codul de azi (0e429174f: rândul nivelului poartă și ordinea scrisă în câmpuri)
+o('D06', FO, "preturi: { luna: { ...n.nivel.preturi.luna, suma: luna ?? 0 }, an: { ...n.nivel.preturi.an, suma: an ?? 0 } } };",
+  "preturi: { luna: { suma: luna ?? 0, stripe: null }, an: { suma: an ?? 0, stripe: null } } };", 'u',
   'formularul pierde id-urile Stripe ale prețurilor')
 o('D07', FO, "    if (luna === null) greseala(n.cheie, 'luna');\n", '', 'u', 'un preț de neînțeles nu e greșeala câmpului lui')
 o('D08', FO, "  const probleme = problemeCatalog(catalog);", "  const probleme: ProblemaCatalog[] = [];", 'u',
@@ -39,8 +40,10 @@ o('D10', FO, "  for (let i = 1; ; i++) if (!folosite.has(`${baza}-${i}`)) return
 o('D11', FO, "  ...n, capabilitati: CAPABILITATI.filter((x) => (x === c ? are : n.capabilitati.includes(x))),",
   "  ...n, capabilitati: are ? [...n.capabilitati, c] : n.capabilitati.filter((x) => x !== c),", 'u',
   'capabilitățile în ordinea bifării, nu a catalogului')
-o('D12', FO, "    return { ...r.reducere, cod: r.reducere.cod.trim().toUpperCase(), valoare: valoare ?? 0, pana, maxFolosiri };",
-  "    return { ...r.reducere, cod: r.reducere.cod.trim(), valoare: valoare ?? 0, pana, maxFolosiri };", 'u', 'codul promoțional rămâne cu litere mici')
+# 3.Bs (23.12): mutată pe codul de azi (0e429174f: reducerea poartă și durata citită din câmpuri)
+o('D12', FO, "    return { ...r.reducere, cod: r.reducere.cod.trim().toUpperCase(), valoare: valoare ?? 0, durata, pana, maxFolosiri };",
+  "    return { ...r.reducere, cod: r.reducere.cod.trim(), valoare: valoare ?? 0, durata, pana, maxFolosiri };", 'u',
+  'codul promoțional rămâne cu litere mici')
 o('D13', PD, "  abonamente: ['abonamente.administreaza'],", "  abonamente: 'owner',", 'u', 'fila nu se vede cu „Abonamente: administrează”')
 o('D14', AC, "  const q = await refCatalog(db).collection('istoric').orderBy('catalog.versiune', 'desc').limit(VERSIUNI_ARATATE).get();",
   "  const q = await refCatalog(db).collection('istoric').orderBy('cand', 'desc').limit(VERSIUNI_ARATATE).get();", 'e',

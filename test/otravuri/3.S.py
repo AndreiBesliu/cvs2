@@ -52,10 +52,13 @@ o('P20', PRI, 'refuzate.push({ nume: f.nume, cod: rez.cod, linie: rez.linie })',
 # ---- legarea în aplicație (e2e) ----
 o('E01', APP, "if (oprire || location.hash !== '#primeste-lucrare' || !window.opener) return;", "if (oprire || location.hash !== '#primeste-lucrare') return;", 'e2e', 'ancora fără fereastra care a deschis fila încarcă primirea')
 o('E02', APP, "const primireActiva = config.ok && config.config.instanta !== 'live';", 'const primireActiva = config.ok;', 'e2e', 'primirea pornită și pe live')
-o('E03', APP, ' || cerereLucrare !== null;', ';', 'e2e', 'aplicația nu e inertă sub dialogul primirii')
+# 3.Bs (23.12): mutată pe codul de azi (5b7434438 și următoarele: dialogul primirii e unul din `altDialog`, cu celelalte ferestre)
+o('E03', APP, 'const altDialog = coadaImport !== null || cerereLucrare !== null || modalExtensii', 'const altDialog = coadaImport !== null || modalExtensii', 'e2e', 'aplicația nu e inertă sub dialogul primirii')
 o('E04', DIA, '  if (curenta) curenta.raspunde(primit(curenta.lucrare.id, null));\n  ', '', 'e2e', 'lucrarea înlocuită rămâne fără răspuns')
-o('E05', APP, ' setPanouri((s) => ({ ...s, masina: true }));', '', 'e2e', 'panoul mașinii nu se deschide după „Primește”')
+# 3.Bs (23.12): mutată pe codul de azi (f6150ff1b, unirea cu 13.A↑: „Primește” deschide fereastra Mașina, nu panoul din doc)
+o('E05', APP, " setLucrarePrimita(l); deschideFereastra('masina'); }}", ' setLucrarePrimita(l); }}', 'e2e', 'fereastra Mașina nu se deschide după „Primește”')
 o('E06', PAN, "x.cod === 'hash' ? t('masina.refuz.hash-primit') : textRefuz(x)", 'textRefuz(x)', 'e2e', 'amprenta greșită spune „exportă din nou”')
 o('E07', PAN, 'const x = lucrarePrimita.acceptate[primitAles];', 'const x = lucrarePrimita.acceptate[0];', 'e2e', 'alegerea fișierului ignorată')
-o('E08', DIA, "if (e.key !== 'Escape' || verific) return;", "if (e.key !== 'Esc' || verific) return;", 'e2e', 'Escape nu mai renunță')
+# 3.Bs (23.12): mutată pe codul de azi (7dd7b9a8b, 3.Aw: Escape trece prin `useEscapeFereastra`)
+o('E08', DIA, '  useEscapeFereastra(nu, !verific);', '  useEscapeFereastra(nu, false);', 'e2e', 'Escape nu mai renunță')
 # 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E04.

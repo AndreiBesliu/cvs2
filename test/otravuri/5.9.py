@@ -28,14 +28,18 @@ o('R02', LU, 'const loc = (t: Taietura): number => t.rang ?? Number.POSITIVE_INF
   'ordine', 'operațiile fără rang vin întâi, nu la capăt')
 o('R03', LU, '.sort((a, b) => (loc(a.t) === loc(b.t) ? a.i - b.i :', '.sort((a, b) => (loc(a.t) === loc(b.t) ? b.i - a.i :', 'ordine',
   'pe ranguri egale, ordinea automată inversată')
-o('R04', LU, '          ...(o.rang !== undefined ? { rang: o.rang } : {}),\n', '', 'ordine', 'tăietura nu primește rangul operației')
+# 3.Bs (23.12): mutată pe codul de azi (d40ad48d8: decalarea a intrat pe același rând, după rang).
+o('R04', LU, '...(o.rang !== undefined ? { rang: o.rang } : {}), ', '', 'ordine', 'tăietura nu primește rangul operației')
 # Locul piesei la rol (ADR 0133 §4) și rolul personalizat.
 o('R05', OR, 'const minim = ranguri.reduce((a, b) => Math.min(a, b));', 'const minim = ranguri.reduce((a, b) => Math.max(a, b));', 'ordine',
   'operația nouă primește cel mai mare rang al piesei')
 o('R06', OR, 'rang: dupaId.get(o.id) ?? minim', 'rang: minim', 'ordine', 'operația cu același id nu-și păstrează rangul')
 o('R07', OR, 'if (ranguri.length === 0) return [...noi];', 'if (ranguri.length === 0) return noi.map((o) => ({ ...o, rang: 0 }));', 'ordine',
   'piesa fără rang primește ranguri (foaia trece pe ordinea de mână)')
-o('R08', RP, '  const { despartire: _d, rang: _r, ...v } = o;', '  const { despartire: _d, ...v } = o;', 'ordine', 'rolul personalizat ține rangul')
+# 3.Bs (23.12): mutată pe codul de azi (73d824d34: și zona se scoate din operația-model, lângă rang); cu `void _r` scos odată
+# cu el, ca mutația să țină rangul, nu să cadă pe un nume nedeclarat.
+o('R08', RP, '  const { despartire: _d, rang: _r, zona: _z, ...v } = o;\n  void _d; void _r; void _z;',
+  '  const { despartire: _d, zona: _z, ...v } = o;\n  void _d; void _z;', 'ordine', 'rolul personalizat ține rangul')
 # Ușa v19 și migrarea (ADR 0133 §1).
 o('D01', MG, "if (typeof o === 'object' && o !== null && Object.hasOwn(o, 'rang')) {", 'if (false) {', 'document',
   'un v18 cu `rang` propriu trece de migrare')
@@ -74,22 +78,28 @@ o('E04', EC, 'automata: [...new Set(ordinePasi(faraRanguri(doc), 0).map(cheiePas
 o('E05', EC, '      ...(cuprinseOp ? { inauntru: cuprinseOp } : {}),\n      ', '', 'e2e', 'cuprinderea nu ajunge în fereastră')
 o('E06', DE, '    setRiscAcceptat(false);\n    setOrdineMea(muta(ordineMea, de, la));', '    setOrdineMea(muta(ordineMea, de, la));', 'e2e',
   'mutarea nu șterge bifa riscului')
-o('E07', DE, ' || (riscuriOrdine.length > 0 && !riscAcceptat)} data-buton="exporta"', '} data-buton="exporta"', 'e2e',
-  'Exportă nu cere bifa riscului')
+# 3.Bs (23.12): mutată pe codul de azi (9d9b67733 și următoarele: plăcuțele, coliziunile și turația s-au adăugat în condiția
+# butonului, iar `data-buton` a trecut pe rândul următor); tot doar condiția `disabled`, garda din clic rămâne.
+o('E07', DE, ' || (riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite || turatieOprita}\n            data-buton="exporta"',
+  ' || placuteOprite || turatieOprita}\n            data-buton="exporta"', 'e2e', 'Exportă nu cere bifa riscului')
 o('E08', DE, "latura: profil ? p.latura : 'interior'", 'latura: p.latura', 'e2e', 'V-carve-ul pe un rând de exterior rămâne exterior')
 o('E09', DE, 'mutaRand(ordine.indexOf(tras), loc); setTras(null);', 'setTras(null);', 'e2e', 'lăsarea rândului tras nu mută nimic')
-o('E10', DE, 'const [ordineMea, setOrdineMea] = useState<string[] | null>(dinRanguri);', 'const [ordineMea, setOrdineMea] = useState<string[] | null>(null);',
-  'e2e', 'fereastra redeschisă nu arată ordinea scrisă')
+# 3.Bs (23.12): mutată pe codul de azi (d1acd1827: cu „Toate foile”, ordinea foii active stă în `ordineFoaie`).
+o('E10', DE, 'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(dinRanguri);',
+  'const [ordineFoaie, setOrdineFoaie] = useState<string[] | null>(null);', 'e2e', 'fereastra redeschisă nu arată ordinea scrisă')
 o('E11', DE, 'setOrdineMea(aMea ? [...automata] : null);', 'setOrdineMea(aMea ? [...automata].reverse() : null);', 'e2e',
   '„A mea” nu pornește din ordinea automată')
-o('E12', DE, 'const legate = legaturi(ordine, randuriOrdine);', 'const legate = new Map<string, number>();', 'e2e', '„cu N” lipsește')
+# 3.Bs (23.12): mutată pe codul de azi (d1acd1827: rândurile legate se socotesc pe fiecare foaie, `grupe`).
+o('E12', DE, 'const legate = new Map(grupe.flatMap((g) => [...legaturi(g, randuriOrdine)]));', 'const legate = new Map<string, number>();',
+  'e2e', '„cu N” lipsește')
 
 
 SETURI = {
     'ordine': ['test/unit/ordine.test.ts', 'test/unit/ordineExport.test.ts'],
     'ordine2': ['test/unit/ordine.test.ts', 'test/unit/ordineExport.test.ts', 'test/unit/rol.test.ts', 'test/unit/rolPersonal.test.ts'],
-    'document': ['test/unit/document.v19.oracol.test.ts'],
-    'document2': ['test/unit/document.v19.oracol.test.ts', 'test/unit/documente.aur.test.ts', 'test/unit/document.oracol.test.ts'],
+    # 3.Bs (23.12): proba v19 a urcat cu schema, până la `document.v22.oracol.test.ts` (c527bc309 și următoarele), cu rangul în ea.
+    'document': ['test/unit/document.v22.oracol.test.ts'],
+    'document2': ['test/unit/document.v22.oracol.test.ts', 'test/unit/documente.aur.test.ts', 'test/unit/document.oracol.test.ts'],
 }
 E2E = ['test/e2e/export.spec.ts']
 # 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E05.

@@ -96,12 +96,15 @@ o('L01', ROL, '  const joc = Math.min(i.joc, Math.max(JOC_INCRUSTATIE_MINIM, Mat
   'rol', 'jocul nestrâns pe un locaș mai puțin adânc decât dublul lui')
 o('L02', ROL, '  return { ...i, joc, fierastrau: loc > 0 ? Math.min(i.fierastrau, loc) : i.fierastrau };', '  return { ...i, joc, fierastrau: i.fierastrau };',
   'rol', 'fierăstrăul nestrâns la ce lasă conul')
-o('L03', ROL, "  const fundPlat = rol !== 'incrustatie' ? undefined : fundVechi ?? {", "  const fundPlat = rol !== 'incrustatie' ? undefined : {",
+# 3.Bs (23.12): mutată pe codul de azi (9549f6fab: la teșire, fundul plat vine întâi din `fundTesire`; ramura incrustației, aceeași).
+o('L03', ROL, ": rol !== 'incrustatie' ? undefined : fundVechi ?? {", ": rol !== 'incrustatie' ? undefined : {",
   'rol', 'fundul plat de dinainte ignorat la rolul ales din nou')
 
 # ---- Fereastra exportului, panoul, arborele (e2e) ----
 o('E01', CON, "          incrustatie: o.incrustatie?.fel === 'v' ? {\n            ", "          incrustatie: null && o.incrustatie?.fel === 'v' ? {\n", 'e2e', 'rândul ferestrei nu primește incrustația din document')
-o('E02', APP, '        for (const d of dopuri) descarca(d.octeti, d.nume);', '', 'e2e', 'fișierul dopului nedescărcat')
+# 3.Bs (23.12): mutată pe codul de azi (918cc1b96: fiecare fișier al dopului se descarcă în `flatMap`, lângă rândul fișei de lucru).
+o('E02', APP, '          descarca(f.octeti, f.nume);\n          return { ...d.semifabricat', '          return { ...d.semifabricat', 'e2e',
+  'fișierul dopului nedescărcat')
 o('E03', VAL, '      ...(incrustatie ? { incrustatie } : {}),', '', 'e2e', 'Exportă scoate incrustația din proiect')
 o('E04', VAL, "  const vechi: Record<string, unknown> = { ...(o?.fel === 'v' ? o : {}) };", '  const vechi: Record<string, unknown> = {};', 'dialog',
   'un câmp necunoscut al incrustației pierdut la Exportă')

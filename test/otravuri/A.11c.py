@@ -45,9 +45,12 @@ o('E01', 'src/admin/PaginaAdmin.tsx', "poateActivitate={p.permisiuni.has('utiliz
   'activitatea apare oricui citește conturile')
 o('E02', F, "<span className=\"admin-slab\">{textClipa(e.t)}</span>{' '}<DescrierePas p={p} nume={nume} />",
   "<span className=\"admin-slab\">{textClipa(e.t)}</span>{' '}<code>{p.id}</code>", 'e2e', 'pașii arată id-urile, fără nume, fel și rezultat')
-o('E03', 'src/admin/PaginaAdmin.tsx', " poateActivitate={p.permisiuni.has('utilizare.sesiuni')} aducator={aducator} tinta={tintaConturi} />",
-  " poateActivitate={p.permisiuni.has('utilizare.sesiuni')} tinta={tintaConturi} />", 'e2e', 'fila Utilizatori nu primește catalogul: niciun nume')
-o('E04', F, 'cronologiaContului(con, uid, inainte.at(-1)?.primit)', 'cronologiaContului(con, uid)', 'e2e', '„Mai vechi” aduce din nou prima pagină')
+# 3.Bs (23.12): mutată pe codul de azi (810b943aa: între `poateActivitate` și `aducator` a intrat `poateReduceri`)
+o('E03', 'src/admin/PaginaAdmin.tsx', " poateReduceri={p.permisiuni.has('abonamente.administreaza')} aducator={aducator} tinta={tintaConturi} />",
+  " poateReduceri={p.permisiuni.has('abonamente.administreaza')} tinta={tintaConturi} />", 'e2e', 'fila Utilizatori nu primește catalogul: niciun nume')
+# 3.Bs (23.12): mutată pe codul de azi (1ae86894a: cererea primește și sesiunea, după „până la”)
+o('E04', F, 'cronologiaContului(con, uid, inainte.at(-1)?.primit, sesiune)', 'cronologiaContului(con, uid, undefined, sesiune)', 'e2e',
+  '„Mai vechi” aduce din nou prima pagină')
 
 SETURI = {
     'activitate': ['test/unit/admin.activitate.test.ts'],

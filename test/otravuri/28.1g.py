@@ -36,8 +36,9 @@ o('V03', AR, '  for (const d of DOCURI) if (a.docuri[d].length > 0) cerute.push(
 o('V04', AR, "  if (a.ferestre.length > 1) cerute.push('fereastra');", '',
   'f6', 'fereastra poate lipsi de pe drum')
 # Ordinea din aranjamente.
-o('A01', AR, "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'selectie', 'stanga', 'dreapta', 'jos'],",
-  "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'selectie', 'dreapta', 'stanga', 'jos'],",
+# 3.Bs (23.12): mutată pe codul de azi (5fd4ee244: Insulele au și regiunea `panza`, zoomul pe planșă)
+o('A01', AR, "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'stanga', 'dreapta', 'jos'],",
+  "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'desen', 'panza', 'selectie', 'dreapta', 'stanga', 'jos'],",
   'e2e', 'Insulele: panourile în altă ordine decât pe ecran')
 o('A02', AT, "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'panza', 'selectie', 'dreapta', 'stanga', 'jos'],",
   "  regiuni: ['meniu', 'fereastra', 'sus', 'extensie', 'unelte', 'desen', 'selectie', 'panza', 'dreapta', 'stanga', 'jos'],",

@@ -32,15 +32,17 @@ o('D02', CON, "    ['licente/three.txt', octeti(citeste('vendor', 'three.LICENSE
   'licența MIT nu mai stă lângă three.js')
 o('D03', THREE, ' * @license\n', ' * @licence\n', 'constructie',
   'three.js nu mai e octet cu octet cel de pe cdnjs')
-o('D04', INT, "const SCRIPTURI = ['cavalier.js', 'cnc.js', 'gcode.js', 'earcut.js', 'lego.js', 'profiluri.js', 'atelier.js', 'app.js'];",
-  "const SCRIPTURI = ['cavalier.js', 'cnc.js', 'gcode.js', 'earcut.js', 'lego.js', 'profiluri.js', 'atelier.js', 'app.js', 'three.js'];", 'constructie',
+# 3.Bs (23.12): mutată pe codul de azi (afd2be8ee: lista scripturilor începe cu `limba.js`)
+o('D04', INT, "const SCRIPTURI = ['limba.js', 'cavalier.js', 'cnc.js', 'gcode.js', 'earcut.js', 'lego.js', 'profiluri.js', 'atelier.js', 'app.js'];",
+  "const SCRIPTURI = ['limba.js', 'cavalier.js', 'cnc.js', 'gcode.js', 'earcut.js', 'lego.js', 'profiluri.js', 'atelier.js', 'app.js', 'three.js'];", 'constructie',
   'three.js se încarcă odată cu pagina, nu la prima intrare în 3D')
 o('D05', INT, '  return () => (gata ??= (async () => {', '  return () => ((async () => {', 'adaptoare',
   'fiecare cerere aduce three.js din nou')
 o('D06', INT, "    const f = host.fisier('js/three.js');", "    const f = host.fisier('three.js');", 'adaptoare',
   'intrarea caută three.js în alt loc din pachet')
-o('D07', INT, "  const cvs2 = { gazda: 'cvs2', masina: cuMasina ? host.masina : null, three: threePeste(host, w) };",
-  "  const cvs2 = { gazda: 'cvs2', masina: cuMasina ? host.masina : null };", 'adaptoare',
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5: obiectul `cvs2` e scris pe mai multe rânduri, câte un câmp pe rând)
+o('D07', INT, "    three: threePeste(host, w),\n",
+  "", 'adaptoare',
   'pagina nu primește `three` de la gazdă')
 o('D08', ATE, '      if (!promisiuneThree) promisiuneThree = window.cvs2.three().then(T => {',
   '      if (!promisiuneThree) promisiuneThree = Promise.resolve(null).then(T => {', 'e2e',

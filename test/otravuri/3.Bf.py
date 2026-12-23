@@ -21,7 +21,8 @@ o('S02', C, ":root:not([data-densitate='mare']) .extensie {\n    max-width: min(
 o('S03', C, ":root[data-densitate='mare'] .extensie {\n    max-width: min(100% - var(--r-3), 54rem);",
   ":root[data-densitate='mare'] .extensie {\n    max-width: none;", 'e2e',
   'cu densitatea mare, insula rămâne cât fereastra')
-o('S04', C, "@media (min-width: 40.0625rem) and (max-width: 73rem) {", "@media (min-width: 40.0625rem) and (max-width: 60rem) {",
+# 3.Bs (23.12): mutată pe codul de azi (75d771af9: „peste telefon” e negația interogării telefonului, `(not (max-width: 40rem))`).
+o('S04', C, "@media (not (max-width: 40rem)) and (max-width: 73rem) {", "@media (not (max-width: 40rem)) and (max-width: 60rem) {",
   'e2e', 'pragul de sus coborât: la 1100 px insula nu se mai strânge')
 o('S05', T, "  max-width: min(100%, 40rem);\n}", "  max-width: 100%;\n}", 'e2e',
   'în Atelier, insula extensiei rămâne cât toată coloana')

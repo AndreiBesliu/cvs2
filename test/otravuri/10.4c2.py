@@ -42,7 +42,8 @@ o('K10', X, "    return s === 1 ? [q0, q1] : [q1, q0];", "    return [q0, q1];",
 o('K11', X, "  const masura = (valoare * Math.PI) / 180;", "  const masura = valoare;", 'export', 'unghiul în grade la 42')
 o('K12', X, "  const mijloc = plus(dc.text.p, sus(dc.text.unghi), dc.text.inaltime / 2);", "  const mijloc = dc.text.p;", 'export',
   'mijlocul textului pe bază')
-o('K13', X, "  if (valoare === null || text.trim() === '') return null;", "  if (valoare === null) return null;", 'export',
+# 3.Bs (23.12): mutată pe codul de azi (cd5d7b13b: lungimea nu se scrie ca DIMENSION, în aceeași condiție).
+o('K13', X, "  if (valoare === null || text.trim() === '' || c.fel === 'lungime') return null;", "  if (valoare === null || c.fel === 'lungime') return null;", 'export',
   'o cotă fără text scrisă ca DIMENSION (textul gol ar fi măsurat)')
 o('K14', X, "      cutie = uneste(cutie, cutieText(dc.text, text));\n", "", 'export', 'cutia fără textul cifrei')
 o('K15', X, "  const colturi = [f({ x: -w / 2, y: -h / 4 }), f({ x: w / 2, y: -h / 4 }), f({ x: w / 2, y: h }), f({ x: -w / 2, y: h })];",
@@ -77,8 +78,9 @@ o('D07', DX, "  g(271, String(f.unitate === 'fractii' ? Math.round(Math.log2(f.f
 o('D08', DX, "  if (d.tip === 3 || d.tip === 4) g(40, d.lider ?? 0);\n", "", 'export', 'liderul razei nescris')
 o('D09', DX, "    g(10, e.p.x - (s * e.inaltime) / 2); g(20, e.p.y + (c * e.inaltime) / 2); g(30, 0); g(40, e.inaltime); g(41, 0);",
   "    g(10, e.p.x); g(20, e.p.y); g(30, 0); g(40, e.inaltime); g(41, 0);", 'export', 'MTEXT-ul pe bază, agățat de mijloc')
-o('D10', DX, "    for (const { e, h } of entitati) if (blocul(e) === undefined) scrieEntitate(g, e, h, H.brModel, nume(e.strat));",
-  "    for (const { e, h } of entitati) scrieEntitate(g, e, h, H.brModel, nume(e.strat));", 'export', 'desenul cotei și în ENTITIES, de două ori')
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: stratul entității îl dă `numeEntitate`, cu feliile pe Z).
+o('D10', DX, "    for (const { e, h } of entitati) if (blocul(e) === undefined) scrieEntitate(g, e, h, H.brModel, numeEntitate(e));",
+  "    for (const { e, h } of entitati) scrieEntitate(g, e, h, H.brModel, numeEntitate(e));", 'export', 'desenul cotei și în ENTITIES, de două ori')
 o('D11', DX, "  if (d.tip === 0) { g(50, d.unghi ?? 0); g(100, 'AcDbRotatedDimension'); }", "  if (d.tip === 0) g(100, 'AcDbRotatedDimension');", 'export',
   'unghiul rotitei nescris (verticala măsurată pe X)')
 o('V01', SV, "  const rot = e.unghi === 0 ? '' : ` transform=\"rotate(${nr(-e.unghi)} ${x} ${y})\"`;", "  const rot = e.unghi === 0 ? '' : ` transform=\"rotate(${nr(e.unghi)} ${x} ${y})\"`;",
@@ -95,8 +97,9 @@ o('V07', EV, "    if (format === 'dxf' && cote.dxf === 'dimension' && ec.definit
 o('V08', EV, "    if (format === 'pdf' || format === 'eps') for (const e of ec.entitati) if (e.fel === 'text') for (const x of inHelvetica(e.text).lipsa) lipsa.add(x);\n",
   "", 'export', 'semnele fără Helvetica nespuse')
 # Setările.
-o('S01', S, "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false },",
-  "  export: { cuCote: false, strat: 'COTE', culoare: '#006d8f', grosime: 0.1, dxf: 'linii', cifre: 'trasaturi', cuNote: false },", 'setari',
+# 3.Bs (23.12): mutată pe codul de azi (462547c42: implicitul exportului are și `note`).
+o('S01', S, "grosime: 0.1, dxf: 'dimension', cifre: 'trasaturi', cuNote: false, note: 'text' },",
+  "grosime: 0.1, dxf: 'linii', cifre: 'trasaturi', cuNote: false, note: 'text' },", 'setari',
   'implicit „Linii și cifre”, nu cotele (răspunsul 5a)')
 o('S02', S, "      cifre: unul(ex['cifre'], ['trasaturi', 'text'], I.export.cifre),", "      cifre: I.export.cifre,", 'setari', 'cifrele ca text necitite')
 # Oracolul Python, pe corpusul scris din nou.

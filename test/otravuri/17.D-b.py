@@ -36,16 +36,19 @@ o('B06', LA, '''  const grosime = doc.foi[indexFoaie]?.stoc.grosime ?? 0;
   const n = new Map<FelLaser, number>();''', 'u', 'rezumatul cu altă grosime decât a foii')
 o('B07', LA, '  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime, schimbari);',
   '  const strat = (o: Operatie | undefined): StratLaser | null => stratLaser(o, grosime);', 'u', 'vectorii fără schimbări')
-o('B08', LA, '  const v: VectoriFoaie = { ...vectoriLaser(doc, indexFoaie, schimbari), stilLaser: stilDinProfil(p) };',
-  '  const v: VectoriFoaie = { ...vectoriLaser(doc, indexFoaie), stilLaser: stilDinProfil(p) };', 'u',
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: `exportaLaser` trece vectorii prin `cuFelii`, cu stilul profilului)
+o('B08', LA, '  const v: VectoriFoaie = cuFelii({ ...vectoriLaser(doc, indexFoaie, schimbari), stilLaser: stil }, felii, stil);',
+  '  const v: VectoriFoaie = cuFelii({ ...vectoriLaser(doc, indexFoaie), stilLaser: stil }, felii, stil);', 'u',
   'fișierul fără schimbări')
 o('E01', PT, "(id !== 'personalizat' || personalizat !== null) ? id : 'lightburn', personalizat };",
   "(id !== 'personalizat' || personalizat !== null) ? id : 'rdworks', personalizat };", 'e2e',
   'programul implicit e RDWorks (DXF), nu LightBurn (din 17.D↑f, alegerea stă în `profilLaserTinut.ts`)')
 o('E02', FL, '    setSchimbari(rest);\n', '', 'e2e', 'schimbarea unui fel nu se ține')
-o('E03', FL, '    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari);', '    const f = m.exportaLaser(doc, indexFoaie, profil);', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (915079f99: `exportaLaser` primește și feliile; schimbările, înlocuite cu {})
+o('E03', FL, 'indexFoaie, profil, schimbari, feliiGata);', 'indexFoaie, profil, {}, feliiGata);', 'e2e',
   'fișierul descărcat fără schimbări')
-o('E04', FL, '    const f = m.exportaLaser(doc, indexFoaie, profil, schimbari);', "    const f = m.exportaLaser(doc, indexFoaie, 'svg', schimbari);", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (6331a4a19, 915079f99: al treilea argument e profilul ales, nu formatul; mereu primul profil, LightBurn)
+o('E04', FL, '    const f = m.exportaLaser(doc, indexFoaie, profil,', '    const f = m.exportaLaser(doc, indexFoaie, PROFILURI_LASER[0]!,', 'e2e',
   'mereu SVG (LightBurn), oricare program e ales')
 o('E05', FL, "onClick={() => { setSchimbari({}); setStare(null); }}>", "onClick={() => { setStare(null); }}>", 'e2e',
   '„Înapoi la straturile implicite” nu le pune la loc')

@@ -80,12 +80,16 @@ o('U01', E, "  useEffect(() => { raspundeSurori(null); }, [selectie]);\n", "", '
 o('U02', B, "      {intrebare.piesa ? (", "      {true ? (", 'e2e', '«Taie piesa» arătată și unde nu are sens')
 o('U03', B, "        onClick={() => { raspundeSurori('desprinde', tine); }}>", "        onClick={() => { raspundeSurori('piesa', tine); }}>", 'e2e',
   '«Desprinde și taie» face «Taie piesa»')
-o('U04', P, "sterse: r.sterse, ...(r.surori ? { surori: r.surori } : {}) });", "sterse: r.sterse });", 'e2e', 'panoul Taie nu dă alegerea acțiunii')
+# 3.Bs (23.12): mutată pe codul de azi (680e5991b: `onTaie` primește și textul rezultatului, pentru zona „mesaj”)
+o('U04', P, "sterse: r.sterse, ...(r.surori ? { surori: r.surori } : {}) }, text + sters);", "sterse: r.sterse }, text + sters);", 'e2e',
+  'panoul Taie nu dă alegerea acțiunii')
 o('U05', K, "sterse: r.sterse, ...(r.surori ? { surori: r.surori } : {}) });", "sterse: r.sterse });", 'e2e', 'Cuțitul nu dă alegerea acțiunii')
 o('U06', N, "...(rez.surori ? { surori: rez.surori } : {}),", "", 'e2e', 'panourile nu dau alegerea acțiunii')
-o('U07', V, "const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}) });", "const v = onConverteste({ doc: laCerere, piese: r.piese });",
+# 3.Bs (23.12): mutată pe codul de azi (a3b483b1c: conversia trimite și anvelopa, iar `onConverteste` primește textul)
+o('U07', V, "piese: r.piese, ...(r.surori ? { surori: r.surori } : {}), ...(anvelopa", "piese: r.piese, ...(anvelopa",
   'e2e', 'conversia nu dă alegerea acțiunii')
-o('U08', P, "s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'gata', text: t('editare.surori.astept'), rau: false }); }).then((r) => {",
+# 3.Bs (23.12): mutată pe codul de azi (680e5991b: așteptarea întrebării e starea `astept`, textul stă în panou)
+o('U08', P, "s.signal, indexFoaie, () => { if (!s.signal.aborted) setStare({ fel: 'astept' }); }).then((r) => {",
   "s.signal, indexFoaie).then((r) => {", 'e2e', 'panoul Taie nu spune să alegi sus')
 o('U09', G, "      <RandSurori date={date} />\n", "", 'e2e', 'opțiunile tăierii fără rândul alegerii')
 

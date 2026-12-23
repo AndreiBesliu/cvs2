@@ -21,7 +21,8 @@ o('G01', F, "  return [...g.normalize('NFC').trim()].length > MARGINI_FREZA.grup
 o('G02', F, "  if (/[\\u0000-\\u001f\\u007f-\\u009f]/u.test(g)) return 'grup-caractere';\n", '', 'model', 'un grup cu caractere de control trece')
 o('G03', F, "    grup: typeof f.grup === 'string' && f.grup.trim() !== '' ? f.grup.normalize('NFC').trim() : undefined,",
   '    grup: f.grup,', 'model', 'grupul nu se curăță la capete; unul gol rămâne')
-o('G04', F, "\n    && (x['grup'] === undefined || typeof x['grup'] === 'string');", ';', 'model', 'un grup care nu e text se citește')
+# 3.Bs (23.12): mutată pe codul de azi (80556d1f1: după grup s-au adăugat punctele, apoi materialele; condiția nu mai e ultima)
+o('G04', F, "    && (x['grup'] === undefined || typeof x['grup'] === 'string')\n", '', 'model', 'un grup care nu e text se citește')
 o('G05', F, ".sort((a, b) => a.nume.localeCompare(b.nume, 'ro', { sensitivity: 'base' }))", '', 'model',
   'grupurile omului nu stau după nume')
 o('G06', F, '      const k = cheieNume(f.grup);', '      const k = f.grup;', 'model', '„Lemn” și „LEMN” sunt două grupuri')
@@ -32,7 +33,8 @@ o('G09', F, '(ale(f) ? curata({ ...f, grup, rev: f.rev + 1, schimbatLa: acum }) 
   'model', 'redenumirea nu crește versiunea (contul n-o vede)')
 o('G10', F, "  if (!lista.some(ale)) return { ok: false, motiv: 'lipsa' };\n", '', 'model', 'un grup care nu e se „redenumește” fără refuz')
 o('C01', C, "      ...(grup === '' ? {} : { grup }),", '      grup,', 'fisier', 'o celulă goală dă un grup gol')
-o('C02', C, "'tais', 'taisuri', 'nota', 'grup'] as const;", "'tais', 'taisuri', 'nota'] as const;", 'fisier', 'coloana `grup` nu se citește')
+# 3.Bs (23.12): mutată pe codul de azi (64bc57694: după `grup` au venit coloanele noi, `raza`, `treapta` și celelalte)
+o('C02', C, "'nota', 'grup', 'raza'", "'nota', 'raza'", 'fisier', 'coloana `grup` nu se citește')
 o('D01', M, "      return { ok: false, probleme: r.motiv === 'lipsa' ? { id: 'lipsa' } : { grup: r.motiv } };",
   "      return { ok: false, probleme: { id: 'lipsa' } };", 'depozit', 'refuzul numelui se spune ca „lipsă”')
 o('E01', W, '                    {g.grup !== null && !scrie ? (', '                    {false && !scrie ? (', 'e2e', 'fără „✎” pe titlul grupului')
@@ -42,7 +44,9 @@ o('E03', W, "if (v === NOU) { setGrupNou(''); setMesaj(''); deFocus.current = '[
   "if (v === NOU) { setGrupNou(''); setMesaj(''); }", 'e2e', '„Grup nou…”: focusul nu ajunge în câmpul numelui')
 o('E04', W, "setMesaj(''); deFocus.current = '[data-freze=\"grup-nume-nou\"]'; }}>", "setMesaj(''); }}>", 'e2e',
   '„✎”: focusul nu ajunge în câmpul numelui')
-o('E05', W, '    if (redenumit) setRedenumit(null);\n    else ', '    ', 'e2e', 'Escape la redenumire închide fereastra')
+# 3.Bs (23.12): mutată pe codul de azi (ffe196181: Escape ascultat pe pagină, stratul de sus judecat după ce se vede)
+o('E05', W, "    if (redenumit && vede('[data-freze=\"grup-nume-nou\"]')) renuntaRedenumire();\n    else if (grupNou", '    if (grupNou', 'e2e',
+  'Escape la redenumire închide fereastra')
 o('E06', W, """      setRedenumit(null);
       setMesaj(t('freze.stare.salvat'));""", """      setMesaj(t('freze.stare.salvat'));""", 'e2e', 'redenumit, câmpul rămâne deschis (titlul nu se vede)')
 o('E07', W, "    fel: c.fel, nota: c.nota.trim() === '' ? undefined : c.nota.trim(), grup: c.grup.trim() === '' ? undefined : c.grup.trim(),",

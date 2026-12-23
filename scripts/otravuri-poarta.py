@@ -25,7 +25,7 @@ from otravuri import incarca_lista, pregateste  # noqa: E402
 
 CUNOSCUTE = os.path.join('test', 'otravuri', 'void-cunoscute.txt')
 # Câte rânduri poate avea `void-cunoscute.txt`: 978 pe 23.12; coboară cu fiecare lot de otrăvuri reparate (3.Bs-a: 815).
-PLAFON = 815
+PLAFON = 0  # 3.Bs-b: toate cele 978 reparate sau scoase
 
 
 def cale(p):

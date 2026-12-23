@@ -62,8 +62,10 @@ o('E15', AP, "inaltime: f.stoc.inaltime, piese: f.instante.length, activa: k ===
   'prima foaie e socotită mereu cea activă')
 o('E16', AP, "inaltime: f.stoc.inaltime, piese: f.instante.length, activa: k === indexActiva,", "inaltime: f.stoc.inaltime, piese: 0, activa: k === indexActiva,", 'e2e',
   'rândul nu știe că foaia are piese (ștergere fără întrebare)')
-o('E17', AP, '{!doarCiteste(mod) && !acoperita && !urechiAlese && !modImagine ? (\n                  <Suspense fallback={null}><ControaleFoi',
-  '{!doarCiteste(mod) && !urechiAlese && !modImagine ? (\n                  <Suspense fallback={null}><ControaleFoi', 'e2e', 'rândurile rămân și sub fereastra Mașina')
+# 3.Bs (23.12): mutată pe codul de azi (787f051c8: modul urechilor alese a devenit `modDinExport`, urechile sau
+# încrucișările).
+o('E17', AP, '{!doarCiteste(mod) && !acoperita && !modDinExport && !modImagine ? (\n                  <Suspense fallback={null}><ControaleFoi',
+  '{!doarCiteste(mod) && !modDinExport && !modImagine ? (\n                  <Suspense fallback={null}><ControaleFoi', 'e2e', 'rândurile rămân și sub fereastra Mașina')
 o('E18', CS, ".controale-foaie[data-vizibil='da'],\n.controale-foaie:hover,", '.controale-foaie:hover,', 'e2e', 'rândul la vedere rămâne transparent')
 o('E19', CS, "  pointer-events: auto;\n  opacity: 0;\n  transition: opacity 0.12s;", "  pointer-events: auto;\n  opacity: 1;\n  transition: opacity 0.12s;", 'e2e',
   'rândul unei foi vecine se vede și fără maus')

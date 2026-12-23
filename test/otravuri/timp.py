@@ -87,16 +87,24 @@ o('P01', TIM, 'if (curat.length > 79)', 'if (curat.length > 80)', 'timp', 'linia
 o('P02', TIM, "    if (valoare < 0 && 'FNPST'.includes(litera))", '    if (false)', 'timp', 'valorile negative trec')
 o('P03', TIM, " || c === '/') continue;", ') continue;', 'timp', '`/` refuzat, nu ignorat')
 o('P04', TIM, 'if (blocuri > plafonBlocuri) {', 'if (blocuri > plafonBlocuri + 1) {', 'timp', 'plafonul cu un bloc mai mare')
-o('R07', REZ, "    if (!s.ok) return { ok: false, sursa: 'setari',", "    if (!s.ok) return { ok: false, sursa: 'program',", 'timp', 'greșeala din `$$` atribuită programului')
+# 3.Bs (23.12): mutată pe codul de azi (a56ee45e1: `$$` se citește în `profilMasina`, comun cu animația; rezumatul întoarce `pm`).
+o('R07', REZ, "  if (!pm.ok) return { ok: false, sursa: 'setari',", "  if (!pm.ok) return { ok: false, sursa: 'program',", 'timp', 'greșeala din `$$` atribuită programului')
 # ---- timpul lângă traseu (ADR 0046 §8, 19.10) ----
-o('V01', REZ, "  const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' }, GRBL_11,",
-  "  const r = posteaza(program, { foaie, origine: 'dreapta-sus', z0: 'sus' }, GRBL_11,", 'timp', 'traseul estimat pe alt montaj decât implicitul exportului')
+# 3.Bs (23.12): mutată pe codul de azi (871f36b04: contractul e `contractTimp(program)`, grblHAL cu banca; același apel stă și
+# în `secundePeMiscare`, al animației, deci ancora ține de semnătura lui `rezumatTraseu`, timpul de lângă traseu).
+o('V01', REZ, "Montaj['foaie'], setari: string | undefined): RezumatJob {\n  const r = posteaza(program, { foaie, origine: 'stanga-jos', z0: 'sus' },",
+  "Montaj['foaie'], setari: string | undefined): RezumatJob {\n  const r = posteaza(program, { foaie, origine: 'dreapta-sus', z0: 'sus' },", 'timp',
+  'traseul estimat pe alt montaj decât implicitul exportului')
 o('V02', DUR, '  if (s < 59.95) {', '  if (s < 60) {', 'timp', 'pragul secundelor: „60,0 s”')
 o('V03', DUR, '  if (sec < 3600) return', '  if (sec <= 3600) return', 'timp', 'pragul orelor: „60 min 00 s”')
 o('V04', APP, "        const timp = traseu.stare !== 'gata' || traseuVechi || !tt", "        const timp = traseu.stare !== 'gata' || !tt",
   'e2e', 'timpul rămâne lângă un traseu vechi')
-o('V05', APP, '  }, [programTraseu, foaieStoc, setariMasina]);', '  }, [programTraseu, foaieStoc]);', 'e2e', '`$$` schimbat nu reface timpul traseului')
-o('V06', APP, "      ...(setariMasina.trim() !== '' ? { setariMasina } : {}),\n", '', 'e2e', 'exportul nu mai primește `$$`-ul aplicației')
+# 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae: `$$` stă în „Mașina mea”; efectul ascultă `cuSetariMasina`, nu mai depinde de
+# `setariMasina`): o schimbare de după prima citire e ignorată, timpul vechi rămâne.
+o('V05', APP, '        if (!prima) setTimpTraseu(null);', '        if (!prima) return;', 'e2e', '`$$` schimbat nu reface timpul traseului')
+# 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae: `$$`-ul lipit îl pune fereastra exportului în cerere, în `ExportConectat.tsx`).
+o('V06', 'src/app/ExportConectat.tsx', "    const cuSetari = setariMasina.trim() !== '' ? { ...c, setariMasina } : c;", '    const cuSetari = c;', 'e2e',
+  'exportul nu mai primește `$$`-ul aplicației')
 o('V07', CIP, "  const cheie = r.sursa === 'program' ? 'traseu.timp.fara' : r.linie > 0", "  const cheie = r.sursa === 'program' ? 'traseu.timp.fara' : r.linie > 99",
   'e2e', 'cipul nu mai spune linia din `$$`')
 # ---- `$$` ----
@@ -106,9 +114,12 @@ o('M02', MAS, "    if (valori.has(numarSetare)) return { ok: false, motiv: `$${n
 o('M03', MAS, '    if (!existenta && scrise.some(Boolean) && !scrise.every(Boolean)) {', '    if (false) {', 'timp', 'axa A pe jumătate trece')
 o('M04', MAS, "  return n === 11 || n === 12 || SETARI_AXE.some(", "  return n === 11 || SETARI_AXE.some(", 'timp', '$12 din $$ ignorat')
 # ---- secțiunile și rezumatul ----
-o('R01', POS, '            linie: linii.length, ...(mv.element', '            linie: linii.length + 1, ...(mv.element', 'timp', 'secțiunea începe o linie mai jos')
-o('R02', POS, '  sectiuni.push({ linie: linii.length });\n', '', 'timp', 'fără secțiunea finalului (retragerea intră în ultima operație)')
-o('R03', REZ, '    const p = e.portiuni[k + 1];', '    const p = e.portiuni[k];', 'timp', 'porțiunile decalate cu una')
-o('R04', REZ, '  adauga(restul, e.portiuni[0]);\n', '', 'timp', 'pornirea (Z sigur, pauza axului) pierdută din rest')
+# R01, R02: 3.Bs (23.12): mutate pe codul de azi (17ded08b0: postul scrie pe octeți, liniile le numără `scriitor.linii`).
+o('R01', POS, '            linie: scriitor.linii, ...(mv.element', '            linie: scriitor.linii + 1, ...(mv.element', 'timp', 'secțiunea începe o linie mai jos')
+o('R02', POS, '  sectiuni.push({ linie: scriitor.linii });\n', '', 'timp', 'fără secțiunea finalului (retragerea intră în ultima operație)')
+# R03, R04: 3.Bs (23.12): mutate pe codul de azi (e2ea3b24a: porțiunile sunt câmpuri în Float64Array, citite cu `portiune`).
+o('R03', REZ, '    const p = portiune(e.portiuni, k + 1);', '    const p = portiune(e.portiuni, k);', 'timp', 'porțiunile decalate cu una')
+o('R04', REZ, '  adauga(restul, portiune(e.portiuni, 0));\n', '', 'timp', 'pornirea (Z sigur, pauza axului) pierdută din rest')
 o('R05', JOB, "element: t.idLume, operatie: `${t.piesa}/${t.operatie}`,", 'element: t.idLume,', 'timp', 'eticheta fără operație')
-o('R06', REZ, '    profil = s.profil;', '', 'timp', '`$$` citit, dar neaplicat')
+# 3.Bs (23.12): mutată pe codul de azi (a56ee45e1: profilul din `$$` îl întoarce `profilMasina`, comun cu animația).
+o('R06', REZ, '  return s.ok ? { ok: true, profil: s.profil } :', '  return s.ok ? { ok: true, profil: PROFIL_GRBL_11H } :', 'timp', '`$$` citit, dar neaplicat')

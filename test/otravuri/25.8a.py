@@ -85,9 +85,12 @@ o('P04', PZ, '    if (imaginiTrimise.current !== imagini) {', '    if (imaginiTr
 
 # ── Fereastra importului ────────────────────────────────────────────────────────────────────────────────────────────
 o('U01', IC, 'let pastreazaImaginea = false;', 'let pastreazaImaginea = true;', 'e2e', 'bifa pornită implicit')
-o('U02', IC, 'onPastreaza: (b) => { pastreazaImaginea = b; setPastreazaBifat(b); },', 'onPastreaza: (b) => { setPastreazaBifat(b); },', 'e2e',
-  'bifa nu se ține minte')
-o('U03', IC, "        if (pastreazaBifat && ok.format === 'imagine') {", "        if (pastreazaBifat && ok.format === 'svg') {", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (36e2cc24d: parametrul are tipul scris, `(b: boolean)`, iar bifa stă în `imagineFoaie`,
+# lipsă pe imaginea de pe foaie).
+o('U02', IC, 'onPastreaza: (b: boolean) => { pastreazaImaginea = b; setPastreazaBifat(b); },', 'onPastreaza: (b: boolean) => { setPastreazaBifat(b); },',
+  'e2e', 'bifa nu se ține minte')
+# 3.Bs (23.12): mutată pe codul de azi (36e2cc24d: bifa nu se folosește pe imaginea de pe foaie, `&& !dinFoaie`).
+o('U03', IC, "        if (pastreazaBifat && ok.format === 'imagine' && !dinFoaie) {", "        if (pastreazaBifat && ok.format === 'svg' && !dinFoaie) {", 'e2e',
   '„Importă” nu ține seama de bifă')
 o('U04', DI, "(stare.ok ? stare.format === 'imagine' : stare.trasare !== undefined)", "(stare.ok ? stare.format === 'imagine' : false)", 'e2e',
   '„Doar imaginea” lipsește după un refuz al trasării')

@@ -87,12 +87,16 @@ o('U06', CA, '    lumina: r.raport.lumina, inegala: r.raport.inegala, ...(r.pagi
   '    lumina: r.raport.lumina, inegala: r.raport.inegala,', 'usa', 'raportul fără numărul paginilor')
 o('W01', DI, "    ? (stare.format === 'pdf' ? stare.pagini : stare.format === 'imagine' ? stare.trasare.pagini ?? 0 : 0)",
   "    ? (stare.format === 'pdf' ? stare.pagini : 0)", 'e2e', 'fără alegerea paginii la TIFF')
-o('W02', DI, "  if (cod === 'tiff' || cod === 'tiff-stricat') return t(REFUZ[cod], { ce: detaliu ?? '?' });\n", '', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (af14b7629: rândul numelui tehnic e comun TIFF-ului și imaginii unei pagini PDF; otrava
+# scoate din el doar codurile TIFF-ului, care ajung la textul refuzului fără nume).
+o('W02', DI, "  if (cod === 'tiff' || cod === 'tiff-stricat' || cod === 'pdf-imagine'", "  if (cod === 'pdf-imagine'", 'e2e',
   'refuzul TIFF fără numele a ce nu citește')
 o('W03', CA, "  if (format === 'imagine') return previzualizareImagine(f, o.trasare, o.semnal, o.pagina);",
   "  if (format === 'imagine') return previzualizareImagine(f, o.trasare, o.semnal);", 'e2e', 'pagina aleasă nu ajunge la calcul')
 FE = 'src/ui/FereastraTrasare.tsx'
-o('U07', CT, '      poza = reduceImaginea(t.img);\n', '', 'usa', 'răspunsul fără imaginea TIFF-ului pentru previzualizare')
+# 3.Bs (23.12): mutată pe codul de azi (af14b7629: ramura TIFF-ului doar ține imaginea, `poza = img`; reducerea vine mai jos,
+# comună și imaginii unei pagini PDF întoarse).
+o('U07', CT, '      poza = img;\n', '', 'usa', 'răspunsul fără imaginea TIFF-ului pentru previzualizare')
 o('U08', CA, '    ...(r.poza ? { poza: r.poza } : {}),\n', '', 'usa', 'raportul fără imaginea TIFF-ului')
 o('W04', FE, '  const poza = bmp ?? pozaTiff;', '  const poza = bmp;', 'e2e', 'previzualizarea TIFF-ului fără imagine sub vectori')
 

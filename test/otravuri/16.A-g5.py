@@ -25,7 +25,8 @@ o('K03', D, "const turatie = p?.origineScula ? p.origineScula.regim?.turatie : (
   'turația frezei operației nu ajunge în conflict')
 o('K04', D, "etichete.filter((e) => e === x.eticheta).length > 1", 'false', 'e2e',
   'motivul fără turație pentru două freze scrise la fel')
-o('K05', C, '      ...(ascunse > 0 ? { ascunse } : {}),\n      ...cuMaterial,\n', '      ...(ascunse > 0 ? { ascunse } : {}),\n', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c79ebe551: între ascunse și material a intrat zona reliefului)
+o('K05', C, '      ...(o.zona ? { zona: o.zona.fel } : {}),\n      ...cuMaterial,\n', '      ...(o.zona ? { zona: o.zona.fel } : {}),\n', 'e2e',
   'rândurile reliefului fără materialul foii (și pe „Foaia activă”)')
 
 SETURI = {

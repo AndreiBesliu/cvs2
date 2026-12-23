@@ -22,11 +22,9 @@ o('M00', LG, '      const grupuri = new Set(locuri.map(l => l.g)), parti', '    
 # --- motorul: sarcinile
 o('M01', LG, "        sarcinaPe(locuri[0]!.g, { v: V, p: C });\n        if (!judecat.has(locuri[0]!.g))",
   "        if (!judecat.has(locuri[0]!.g))", 'greutate', 'pe un singur suport, sarcina nu se dă mai jos')
-o('M02', LG, """      if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) { for (const i of membri) out[i]!.cade = true; continue; }
-      const cu = lui.length ? centruGrup(membri, lui)! : c;
-      if (inafaraInvelitoare(puncte, cu[0], cu[1]) > PE_MASA)""", """      if (inafaraInvelitoare(puncte, c[0], c[1]) > PE_MASA) for (const i of membri) out[i]!.cade = true;
-      const cu = lui.length ? centruGrup(membri, lui)! : c;
-      if (lui.length && inafaraInvelitoare(puncte, cu[0], cu[1]) > PE_MASA)""", 'greutate', 'o sarcină care cade apasă totuși pe ce o ține')
+# 3.Bs (23.12): mutată pe codul de azi (34e1a4f61, ac37e9e0f: judecata bucății singure e `sta(c, [], ies)`, iar a doua,
+# cu sarcinile, cere deja `lui.length`): fără `continue`, bucata care cade își dă mai departe greutatea
+o('M02', LG, '      if (!sta(c, [], ies)) { for (const i of membri) out[i]!.cade = true; continue; }', '      if (!sta(c, [], ies)) for (const i of membri) out[i]!.cade = true;', 'greutate', 'o sarcină care cade apasă totuși pe ce o ține')
 o('M03', LG, '{ for (const i of membri) { out[i]!.cade = true; out[i]!.greutate = true; } continue; }', '{ for (const i of membri) out[i]!.cade = true; continue; }', 'greutate', '„ar cădea” fără semnul greutății')
 o('M04', LG, '      const w = imparteSarcina([C[0], C[1]], locuri.map(l => l.p));', '      const w = locuri.map(() => 1 / locuri.length);', 'greutate', 'părți egale (alternativa c)')
 o('M05', LG, 'sarcinaPe(l.g, { v: V * w[k]!, p: [l.p[0], l.p[1], C[2]] });', 'sarcinaPe(l.g, { v: V, p: [l.p[0], l.p[1], C[2]] });', 'greutate', 'toată greutatea pe fiecare loc (alternativa b)')

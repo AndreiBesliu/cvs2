@@ -135,7 +135,8 @@ o('Z06', IC, "cod: /\\.zip$/i.test(f.name) ? 'zip' : 'tip' } };", "cod: 'tip' } 
 # --- e2e: captura mărită ---
 o('C01', BI, "{marire ? <button type=\"button\" data-extensii=\"captura\" title={t('extensii.captura.mareste')} onClick={() => { setMarita(i); }}>{img}</button> : img}", "{img}", 'e2e',
   'capturile nu se mai măresc')
-o('C02', BI, "const marire = !matchMedia('(max-width: 40rem)').matches;", "const marire = true;", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: interogarea ecranului îngust a trecut în `ingust()`, comună cu rafturile)
+o('C02', BI, "  const marire = !ingust();", "  const marire = true;", 'e2e',
   'pe telefon, capturile devin butoane de mărit')
 o('C03', BI, "onClick={() => { setMarita(i); }}>{img}</button>", "onClick={() => { setMarita(0); }}>{img}</button>", 'e2e',
   'orice captură o deschide pe prima')

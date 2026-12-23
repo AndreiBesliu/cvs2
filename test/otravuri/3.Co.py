@@ -44,7 +44,8 @@ o('P04', LG, 'Math.floor((l - LANT_CAP + 1e-6) / (SENILA.pas - joc)) + 1', 'Math
 o('P05', LG, 'Math.floor(n / k) + (i < n % k ? 1 : 0)', 'Math.ceil(n / k)', 'lant', 'bucățile toate rotunjite în sus (o zală în plus)')
 o('P06', LG, 'k = Math.ceil(n / max);', 'k = Math.ceil(n / max) + (n > max ? 1 : 0);', 'lant', 'o bucată în plus')
 # --- atelierul
-o('A01', AT, '[["zala", "Zala"], ["lant", "Lanțul"], ["pinion", "Pinionul"]]', '[["zala", "Zala"], ["pinion", "Pinionul"]]', 'e2e', 'piesa „Lanțul” lipsește')
+# 3.Bs (23.12): mutată pe codul de azi (ebdd528b6: piesele au acum și „Placa de întindere”, după pinion)
+o('A01', AT, '[["zala", "Zala"], ["lant", "Lanțul"], ["pinion", "Pinionul"], ["intindere", "Placa de întindere"]]', '[["zala", "Zala"], ["pinion", "Pinionul"], ["intindere", "Placa de întindere"]]', 'e2e', 'piesa „Lanțul” lipsește')
 o('A02', AT, '      if (d.piesa === "lant") return tr`Lanț de șenilă, ${zaleText(+(d.zale ?? 10))}, jocul ${fmt(+(d.joc ?? 0.4))} mm${d.gauriStift === "nu" ? tr(", fără găuri") : ""}`;\n', '', 'e2e', 'lanțul numit „Zală de șenilă”')
 o('A03', AT, 'if (p.piesa !== "lant") { delete p.zale; delete p.joc; }', '{ delete p.zale; delete p.joc; }', 'e2e', 'zalele și jocul scoase din lanț (lanțul implicit)')
 o('A04', AT, 'p.joc = Math.round(v * 10) / 10; editor(); schimbat();', 'p.joc = Math.round(v * 10) / 10; editor();', 'e2e', 'jocul nu reface piesa')
@@ -52,7 +53,8 @@ o('A05', AT, 'p.zale = v; editor(); schimbat();', 'p.zale = v; editor();', 'e2e'
 o('A06', AT, '      for (const k of b.bucati) pune({ tip: "senila", piesa: "lant", gauriStift, zale: k, joc: b.joc }, n);', '      pune({ tip: "senila", piesa: "lant", gauriStift, zale: m.zale, joc: b.joc }, n);', 'e2e', 'lanțul întreg, nu pe bucăți')
 o('A07', AT, '    if (p.zalele === "lant") {\n      // în lanț', '    if (p.zalele === "nimic") {\n      // în lanț', 'e2e', '„În lanț” pune tot zalele una câte una')
 o('A08', AT, '    const b = p.zalele === "lant" ? Lego.senilaLant(m.zale, p.joc) : null;', '    const b = null as ReturnType<typeof Lego.senilaLant> | null;', 'e2e', 'textul montajului fără bucăți')
-o('A09', AT, 'zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: "una" },', 'zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: "lant" },', 'e2e', 'implicit „În lanț” (lista de azi s-ar schimba)')
+# 3.Bs (23.12): mutată pe codul de azi (ebdd528b6: starea șenilei are acum și strângerea și întinderea, după „zalele”)
+o('A09', AT, 'zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: "una", strangere: 0,', 'zale: 10, joc: 0.4, pereche: 10, distanta: 8, zalele: "lant", strangere: 0,', 'e2e', 'implicit „În lanț” (lista de azi s-ar schimba)')
 o('A10', AT, '      $("#at-sn-zalele").onclick = ev => { const b = (ev.target as Element).closest<HTMLElement>("[data-v]"); if (!b) return; p.zalele = b.dataset.v!; editor(); };\n', '', 'e2e', 'butoanele „Zalele” nu fac nimic')
 
 SETURI = {

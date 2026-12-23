@@ -68,7 +68,8 @@ o('E09', TF, "[a, d.exists() ? randDin(d.id, d.data()) : null] as const", '[a, r
   'o eroare care nu mai e în jurnal apare cu legătură, fără mesaj')
 o('E10', ER, 'const randuri = cuTinta(citite, adus, filtru', 'const randuri = cuTinta(citite, null, filtru', 'e2e',
   'grupul vechi din tichet nu se aduce: fila Erori alege altul')
-o('E11', PA, ' permisiuni={p.permisiuni} tinta={tintaTichete} />', ' permisiuni={p.permisiuni} />', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (60025fb7a: după `tinta`, fila primește și `aducator`)
+o('E11', PA, ' permisiuni={p.permisiuni} tinta={tintaTichete} aducator={aducator} />', ' permisiuni={p.permisiuni} aducator={aducator} />', 'e2e',
   'tichetul găsit de căutare nu vine ales')
 o('E12', TF, "const poateRaspunde = owner || permisiuni.has('tichete.raspunde');",
   "const poateRaspunde = owner || permisiuni.has('tichete.raspunde') || permisiuni.has('tichete.citeste');", 'e2e',

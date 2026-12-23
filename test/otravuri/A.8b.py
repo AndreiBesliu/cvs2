@@ -25,9 +25,11 @@ ED = 'src/app/Editare.tsx'
 PC = 'src/app/PanouCont.tsx'
 
 # Înregistratorul (unitare).
-o('V01', L, 'acum - u.cand <= PAUZA_REPETARE_MS', 'acum - u.ev.t <= PAUZA_REPETARE_MS', 'inreg',
+# 3.Bs (23.12): mutată pe codul de azi (27bbd8785: pauza vine din cheia repetării, `r.pauza`, ca și derularea și zoom-ul)
+o('V01', L, 'acum - u.cand <= r.pauza', 'acum - u.ev.t <= r.pauza', 'inreg',
   'pauza repetărilor se numără de la prima, nu de la ultima: un clic ținut des se rupe în bucăți')
-o('V02', L, "u.ev.id === ev.id && u.ev.de === ev.de && u.ev.rez === ev.rez", "u.ev.id === ev.id && u.ev.rez === ev.rez", 'inreg',
+# 3.Bs (23.12): mutată pe codul de azi (27bbd8785: repetarea se judecă pe o cheie, id-ul, sursa și rezultatul acțiunii)
+o('V02', L, "cheie: `a ${ev.id} ${ev.de} ${ev.rez}`", "cheie: `a ${ev.id} ${ev.rez}`", 'inreg',
   'aceeași acțiune din altă sursă (tasta după bară) se numără în aceeași')
 o('V03', L, '  function inchideLotul(): void {\n    ultima = null;\n', '  function inchideLotul(): void {\n', 'inreg',
   'o repetare după închiderea lotului se numără în lotul plecat: se pierde')
@@ -68,7 +70,9 @@ o('V21', P, "  if (tasta && !e.closest('input, textarea, select, [contenteditabl
 o('V22', P, "  if (e.closest('.meniu-context, .meniu-cont, .meniu-foaie, [role=\"menu\"]')) return 'meniu';\n", '', 'inreg',
   'meniul de clic dreapta nu e o sursă: acțiunile lui apar „altceva”')
 o('V23', P, '  for (const e of tampon.splice(0)) f(e);\n', '', 'inreg', 'evenimentele de dinaintea înregistratorului se pierd')
-o('V24', A, '  const s = stare(r, id, ctx);\n  observator?.(id, s);\n  if (!s.ok) return s;', '  const s = stare(r, id, ctx);\n  if (!s.ok) return s;\n  observator?.(id, s);', 'inreg',
+# 3.Bs (23.12): mutată pe codul de azi (9d86c7f0e, 97da946a7: rulările se strâng în `rulari` și se spun la capăt; aceeași
+# greșeală: un refuz din `stare` nu intră în listă)
+o('V24', A, '  rulari.push(loc);\n  try {', '  if (rez.ok) rulari.push(loc);\n  try {', 'inreg',
   'registrul nu spune refuzurile')
 
 # Trimiterea cozii (unitare).
@@ -91,7 +95,9 @@ o('F02', AU, '(l.evenimente.length === 0 && aruncate === 0)', 'l.evenimente.leng
 # Cap-coadă, pe emulatoare.
 o('E01', M, "  observaRularile((id, r) => { utilizarea.actiune(id, r.ok ? 'ok' : r.motiv); });\n", '', 'e2e', 'acțiunile registrului nu se înregistrează')
 o('E02', AP, '    if (f !== fereastraRef.current) utilizarea.fereastra(f);\n', '', 'e2e', 'ferestrele nu se înregistrează')
-o('E03', AP, '      utilizarea.actiune(id, s.motiv);\n      refuzEditare', '      refuzEditare', 'e2e', 'refuzurile din bară și din taste nu se înregistrează')
+# 3.Bs (23.12): mutată pe codul de azi (9ece141d5: refuzul trece prin `spuneRefuzul`, nu direct prin `refuzEditare`)
+o('E03', AP, '      utilizarea.actiune(id, s.motiv);\n      spuneRefuzul(id, s.motiv);', '      spuneRefuzul(id, s.motiv);', 'e2e',
+  'refuzurile din bară și din taste nu se înregistrează')
 o('E04', ED, '    else utilizarea.unealta(unealta);', '    else void unealta;', 'e2e', 'unealta aleasă nu se înregistrează')
 o('E05', ED, "    seteazaTrimiterea((c, ins) => import('./PanouCont.tsx').then((m) => m.trimiteUtilizarea(c, ins)));\n", '', 'e2e',
   'editarea nu pune trimiterea: nimic nu pleacă')

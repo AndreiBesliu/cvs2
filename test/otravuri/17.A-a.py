@@ -33,7 +33,9 @@ o('T16', T, "m.push({ tip: 'taiere', la: { Z: 0 }, avans: p.avansPlonjare });", 
 o('T17', T, 'const invers = k % 2 === 1;', 'const invers = false;', 'textura', 'fără zigzag')
 o('T18', T, 'if (p.adancime > p.pas + EPS) {', 'if (p.adancime > 2 * p.pas + EPS) {', 'textura', 'adâncimea până la de două ori pasul')
 o('T19', T, "      m.push({ tip: 'rapida', la: { Z: p.zSigur } });\n      z = p.zSigur;\n", '      z = RIDICARE;\n', 'textura', 'fără urcarea la Z sigur după interval')
-o('T20', T, '        if (rel <= Math.abs(k.baleiaj)) out.push(x);', '        out.push(x);', 'textura', 'arcul taie dreapta și în afara lui')
+# 3.Bs (23.12): mutată pe codul de azi (3c9afbd0a: arcul se taie pe bucăți monotone pe Y, cu vârful și fundul cercului puși doar
+# dacă sunt pe arc). Fără limita baleiajului, bucățile trec de capătul arcului: dreapta e tăiată și în afara lui.
+o('T20', T, '        if (r > 0 && r < tot) pct.push(', '        if (r > 0) pct.push(', 'textura', 'arcul taie dreapta și în afara lui')
 o('T21', T, 'const lume = (x: number, y: number): Punct => ({ x: x * cs - y * sn, y: x * sn + y * cs });', 'const lume = (x: number, y: number): Punct => ({ x: x * cs - y * sn, y: -x * sn + y * cs });', 'textura', 'rotirea înapoi greșită')
 o('T22', T, 'taie(lume((x0 + x1) / 2, r.y), -d);', 'taie(lume((x0 + x1) / 2, r.y), -d / 2);', 'textura', 'V-ul la jumătate de adâncime')
 o('T23', T, 'const N = 2 * Math.ceil(Math.sqrt(d / ABATERE) / 2);', 'const N = Math.ceil(Math.sqrt(d / ABATERE));', 'textura', 'N impar: mijlocul nu e atins')

@@ -26,7 +26,8 @@ RR = 'src/admin/setari/RaspunsuriRapide.tsx'
 # Partea pură (unitare): istoricul setărilor.
 o('U01', I, '? SETARI_IMPLICITE : setariDin(inainte);', '? setariDin(dupa) : setariDin(inainte);', 'setari',
   'prima salvare nu pornește de la implicite: pare că n-a schimbat nimic')
-o('U02', I, "[['zileOffline', 'offline'], ['zilePastrareTichete', 'tichete']]", "[['zilePastrareTichete', 'tichete'], ['zileOffline', 'offline']]", 'setari',
+# 3.Bs (23.12): mutată pe codul de azi (c55cc421d: lista câmpurilor are și spațiul proiectelor, după păstrarea tichetelor)
+o('U02', I, "['zileOffline', 'offline'], ['zilePastrareTichete', 'tichete'],", "['zilePastrareTichete', 'tichete'], ['zileOffline', 'offline'],", 'setari',
   'păstrarea tichetelor vine înaintea zilelor offline')
 o('U03', I, 'CAMPURI.filter(([k]) => a[k] !== b[k])', 'CAMPURI.filter(() => true)', 'setari', 'și câmpurile neschimbate apar, „90 → 90”')
 o('U04', I, "return s.length === 0 && (inainte === null || inainte === undefined) ? [{ fel: 'implicite' }] : s;", 'return s;', 'setari',

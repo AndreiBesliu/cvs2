@@ -43,8 +43,9 @@ SETURI = {
 }
 
 # permisiunea și serviciul
-o('E01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme'];",
-  "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont'];", 'pachet',
+# 3.Bs (23.12): mutată pe codul de azi (13e57466d: catalogul a crescut cu `imprimanta`).
+o('E01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme', 'imprimanta'];",
+  "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'imprimanta'];", 'pachet',
   'permisiunea `forme` nu mai e în catalog: planificatorul nu se mai instalează')
 o('E02', FOR, "  if (!permisiuni.includes('forme')) return refuz('permisiune');\n", '', 'forme',
   'o extensie fără permisiune propune forme pentru desen')
@@ -100,7 +101,8 @@ o('E24', PLA, '  const f = (rezCNC.fisiere || []).find(x => x.nume === b.dataset
   '„În desenul cvs2” trimite alt DXF decât al plăcii alese')
 o('E25', INT, "    forme: typeof host.forme === 'object' && host.forme !== null ? Object.freeze({", '    forme: false ? Object.freeze({', 'adaptoare',
   'pagina nu mai vede formele lui cvs2')
-o('E26', MAN, '"permisiuni": ["stocare", "descarcari", "masina", "cont", "forme"]', '"permisiuni": ["stocare", "descarcari", "masina", "cont"]', 'pachet',
+# 3.Bs (23.12): mutată pe codul de azi (50010a327: manifestul cere și `imprimanta`).
+o('E26', MAN, '"permisiuni": ["stocare", "descarcari", "masina", "cont", "forme", "imprimanta"]', '"permisiuni": ["stocare", "descarcari", "masina", "cont", "imprimanta"]', 'pachet',
   'planificatorul nu mai cere permisiunea `forme`')
 o('E27', PLA, '  if (!window.cvs2 || !window.cvs2.forme) return "";\n', '', 'e2e',
   '„În desenul cvs2” apare și pe pagina de sine stătătoare, fără cvs2')

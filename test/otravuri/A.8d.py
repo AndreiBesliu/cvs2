@@ -50,8 +50,9 @@ o('R01', L, '...(ev.forme === undefined ? {} : { forme: treaptaMarime(ev.forme) 
   'formele pleacă exacte, nu în trepte')
 o('R02', L, '&& ev.cod >= 0 && ev.cod <= COD_MAX)', '&& ev.cod >= 0)', 'disp', 'un cod uriaș rămâne: serverul aruncă tot evenimentul')
 o('B01', B, "    spune(e instanceof CalculAnulat ? 'anulat' : 'eroare');", "    spune('eroare');", 'disp', 'un calcul anulat e numărat ca eroare')
-o('B02', B, '    spuneCalculul({ fel: cerere.fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });',
-  '    spuneCalculul({ fel: cerere.fel, ms: performance.now() - pornit, rez });', 'disp', 'formele documentului nu se spun')
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: felul calculului e scos întâi într-un `fel`, ca unele feluri să nu se spună)
+o('B02', B, '    spuneCalculul({ fel, ms: performance.now() - pornit, rez, ...(forme === undefined ? {} : { forme }) });',
+  '    spuneCalculul({ fel, ms: performance.now() - pornit, rez });', 'disp', 'formele documentului nu se spun')
 o('B03', B, '  try {\n    return numara(d).elementeLume;\n  } catch {\n    return undefined;\n  }', '  return numara(d).elementeLume;', 'disp',
   'un document stricat oprește calculul în numărare, înaintea workerului')
 o('B04', B, "    spune('ok');\n    return r;", '    return r;', 'disp', 'un calcul reușit nu se spune')

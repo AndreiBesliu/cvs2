@@ -36,7 +36,8 @@ o('C02', C, "  const alese = new Set(deSchimbat(c));", "  const alese = new Set(
 # 10.6↑a-2: ce a găsit recenzia independentă a lui 10.6↑a.
 o('R01', A, "      sy += ((p.y + prev.y) / 2) * ds;", "      sy += p.y * ds;", 'anv', 'media lui y din capătul fiecărei bucăți, nu din trapez')
 o('R02', A, "      sy += ((p.y + prev.y) / 2) * ds;", "      sy += (p.y + prev.y) / 2;", 'anv', 'media lui y nu e pe lungime (fiecare punct al tabelului cântărește la fel)')
-o('R03', A, "    if (us.some((u) => !pj.la(u) || !ps.la(u))) return null;", "", 'anv', 'pe X, un ghid vertical la marginea formelor nu se refuză')
+# 3.Bs (23.12): mutată pe codul de azi (f878384c5: hartaGhiduri întoarce acum motivul refuzului, 'ghid-x', nu null).
+o('R03', A, "    if (us.some((u) => !pj.la(u) || !ps.la(u))) return 'ghid-x';", "", 'anv', 'pe X, un ghid vertical la marginea formelor nu se refuză')
 o('R04', A, "    const us = [...Array.from({ length: 65 }, (_, i) => i / 64), ...pj.rupturi, ...ps.rupturi];", "    const us = [0.5];", 'anv', 'ghidul vertical căutat doar la mijloc')
 o('R05', C, "  return c.fel === 'anvelopa' ? c.alese.slice(0, -2) : c.alese;", "  return c.alese;", 'anv', 'deSchimbat ține și ghidurile')
 o('R06', 'src/ui/actiuniExportCalcul.ts', "  const s = await surori(doc, cerere.fel === 'anvelopa' ? cerere.alese.slice(0, -2) : cerere.alese, indexFoaie", "  const s = await surori(doc, cerere.alese, indexFoaie", 'anv', 'la «Desprinde și convertește», ghidul pus de mai multe ori se desprinde și el')

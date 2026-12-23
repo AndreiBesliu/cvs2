@@ -50,15 +50,19 @@ o('C05', MC, 'grosime: r.raport.grosime, legaturi: leg });', 'grosime: r.raport.
 o('C06', MC, "etichete: et, ...(cauta ? { late: uneste(late) } : {}) };", 'etichete: et };', 'nuc', 'fără contururile părților late')
 
 # ---- Calculul și ușa ----
-o('J01', CT, "    const rm = c.rezultat === 'mediane' ? traseazaCuloriMediane(", "    const rm = false ? traseazaCuloriMediane(", 'usa',
-  'pe culori, Rezultatul ignorat')
+# 3.Bs (23.12): mutată pe codul de azi (c4b2abc81: Rezultatul trece prin `peLiniiDin`, culoare cu culoare; nucleul liniilor
+# mediane se cheamă cât măcar o culoare e pe linii).
+o('J01', CT, "    const rm = linii.includes(true) ? traseazaCuloriMediane(", "    const rm = false ? traseazaCuloriMediane(", 'usa',
+  'pe culori, Rezultatul ignorat (nicio culoare pe linii mediane)')
 o('J02', CT, 'leaga: m?.leaga !== false', 'leaga: false', 'usa', 'legarea nu ajunge la calcul')
 o('A01', CA, '...(p.grosime !== undefined ? { grosimePx: p.grosime } : {})', '...{}', 'usa', 'grosimea fiecărei culori pierdută în ușă')
 o('A02', CA, '      if (deschisa) deschisa[k + j] = c.deschisa?.[j] ?? 0;', '      if (deschisa) deschisa[k + j] = 0;', 'usa',
   'previzualizarea închide căile deschise')
 o('A03', CA, '    deschise: piese.reduce((s, p) => s + p.deschise, 0),', '    deschise: 0,', 'e2e', 'liniile nenumărate în fereastra importului')
-o('A04', CA, "    ...(peCulori ? { culori: a.culori } : {}), ...(a.rezultat === 'mediane' ? { rezultat: 'mediane', mediane: a.mediane } : {}),",
-  "    ...(peCulori ? { culori: a.culori } : a.rezultat === 'mediane' ? { rezultat: 'mediane', mediane: a.mediane } : {}),", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c4b2abc81: opțiunile liniilor mediane au trecut pe rândul lor, `peLinii`; Rezultatul
+# rămâne singur în spread).
+o('A04', CA, "    ...(peCulori ? { culori: a.culori } : {}), ...(a.rezultat === 'mediane' ? { rezultat: 'mediane' } : {}),",
+  "    ...(peCulori ? { culori: a.culori } : a.rezultat === 'mediane' ? { rezultat: 'mediane' } : {}),", 'e2e',
   'cererea pe culori fără Rezultat')
 
 # ---- Fereastra (e2e) ----

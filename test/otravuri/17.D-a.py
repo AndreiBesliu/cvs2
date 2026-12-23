@@ -35,8 +35,9 @@ o('L06', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '  
   'tăierea în ordinea documentului, nu dinăuntru în afară')
 o('L07', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => y.r - x.r || x.k - y.k).map((x) => x.e);', 'u',
   'tăierea din afară înăuntru')
-o('L08', LA, "  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere] };",
-  "  return { ...v, entitati: [...pe('MARCARE'), ...pe('GRAVARE'), ...taiere] };", 'u', 'marcarea înaintea gravării')
+# 3.Bs (23.12): mutată pe codul de azi (e39e91687: vectorii laserului poartă și grupele de umplere, pe operație)
+o('L08', LA, "  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere], grupeUmplere };",
+  "  return { ...v, entitati: [...pe('MARCARE'), ...pe('GRAVARE'), ...taiere], grupeUmplere };", 'u', 'marcarea înaintea gravării')
 o('L09', VE, '    if (strat === null) continue;\n', '', 'u', 'formele fără strat al laserului ies totuși')
 o('L11', SV, "GRAVARE: '#000000', MARCARE: '#0000ff', TAIERE: '#ff0000',", "GRAVARE: '#000000', MARCARE: '#0000ff', TAIERE: '#ee0000',", 'u',
   'tăierea nu e roșul pur')

@@ -74,22 +74,28 @@ o('D10', DC, 'trepte.push({ contururi: c, inaltime: H - d });', 'trepte.push({ c
   'adâncimile măsurate de la foaie, nu de sus (la altă înălțime)')
 # Șablonul pe benzi.
 o('S01', ST, "    if (b1 !== b) parti.push({ rol: 'sus',", "    if (false) parti.push({ rol: 'sus',", 'trepte', 'fața treptei lipsește')
-o('S02', ST, "cheie: `s${b1}`, termeni: [{ c: R(b1) }] });", 'cheie: `s${b1}`, termeni: [] });', 'trepte', 'fața treptei peste tot stratul')
-o('S03', ST, 'termeni: [{ c: R(b1), compl: true }, ...(bs >= 0 ? [{ c: R(bs) }] : [])],', 'termeni: [{ c: R(b1), compl: true }],', 'trepte',
-  'plinul de sub fața treptei peste toată banda')
-o('S04', ST, "cheie: `r${bs}`, termeni: [{ c: R(bs), compl: true }] });", 'cheie: `r${bs}`, termeni: [] });', 'trepte', 'umplerea rară și în treaptă')
+# 3.Bs (23.12): mutată pe codul de azi (c227afde2: termenii unei părți sunt o funcție, `termeni: () => …`).
+o('S02', ST, "cheie: `s${b1}`, termeni: () => [{ c: R(b1) }] });", 'cheie: `s${b1}`, termeni: () => [] });', 'trepte', 'fața treptei peste tot stratul')
+# 3.Bs (23.12): mutată pe codul de azi (c227afde2: plinul cu rar alături e `plinInsula`, internul minus ce rămâne rar; ramura
+# veche, fără `cuS`, are mereu bs < 0, deci banda bs nu se mai scade acolo).
+o('S03', ST, '      const S0 = combina([{ c: I, compl: true }, { c: X }]);', '      const S0 = I;', 'trepte',
+  'plinul de sub fața treptei peste toată banda (rarul nu se mai scade din el)')
+# 3.Bs (23.12): mutată pe codul de azi (c227afde2: termenii rarului fără plin lucrat, `() => [...]`).
+o('S04', ST, '          : () => [{ c: R(bs), compl: true }],', '          : () => [],', 'trepte', 'umplerea rară și în treaptă')
 o('S05', ST, '    const { b, b1, bs } = t;\n    const pr = pereti(b, h, false);', '    const { b, b1, bs } = t;\n    const pr = pereti(0, h, false);', 'trepte',
   'un strat amestecat de sus, cu pereții primei benzi')
 o('S06', ST, '      const r = regiuniLa(b, pr.adanc[i]! - suprapunere * w);', '      const r = regiuniLa(0, pr.adanc[i]! - suprapunere * w);', 'trepte',
   'umplerea unei benzi de sus, cu regiunea primei benzi')
 o('S07', ST, 'const k = `${b}:${d.toFixed(6)}`;', 'const k = `${d.toFixed(6)}`;', 'trepte', 'regiunile benzilor amestecate în memorie')
 o('S08', ST, 'const k = `${b}:${prim}`;', 'const k = `${prim}`;', 'trepte', 'pereții benzilor amestecați în memorie')
-o('S09', ST, "if (s.calcare === 'sus') return t.b1 !== t.b ? t.b1 : null;", "if (s.calcare === 'sus') return t.b1 !== t.b ? -1 : null;", 'trepte',
-  'călcarea feței treptei peste tot stratul')
-o('S10', ST, "if (s.calcare === 'ultima') return t.b1 === -1 ? -1 : null;", "if (s.calcare === 'ultima') return t.b1 !== t.b ? -1 : null;", 'trepte',
-  '„doar cea mai de sus” calcă și treptele')
-o('S11', ST, "if (s.calcare === 'plin') return t.bs === -1 ? -1 : t.bs !== t.b ? t.bs : null;", "if (s.calcare === 'plin') return t.bs === -1 ? -1 : null;",
-  'trepte', '„toate straturile pline” uită plinul de sub o treaptă')
+# 3.Bs (23.12): S09–S11 mutate pe codul de azi (c227afde2: `deCalcat` întoarce figura de scăzut, null pentru toată fața și
+# undefined pentru nimic, nu numărul benzii).
+o('S09', ST, "if (s.calcare === 'sus') return t.b1 !== t.b ? (t.b1 >= 0 ? R(t.b1) : null) : undefined;",
+  "if (s.calcare === 'sus') return t.b1 !== t.b ? null : undefined;", 'trepte', 'călcarea feței treptei peste tot stratul')
+o('S10', ST, "if (s.calcare === 'ultima') return t.b1 === -1 ? null : undefined;", "if (s.calcare === 'ultima') return t.b1 !== t.b ? null : undefined;",
+  'trepte', '„doar cea mai de sus” calcă și treptele')
+o('S11', ST, '      if (t.bs === t.b) return undefined;', '      if (true) return undefined;', 'trepte',
+  '„toate straturile pline” uită plinul de sub o treaptă')
 o('S12', ST, '  benzi.forEach((bc, b) => {\n    const total', '  benzi.slice(0, 1).forEach((bc, b) => {\n    const total', 'trepte',
   'ce nu iese, judecat doar pe prima bandă')
 o('S13', ST, 'concentriceFigura(gc, sp / 2, sp / d, rc, wc);', 'concentriceFigura(gc, 0, sp / d, rc, wc);', 'trepte',
@@ -119,9 +125,11 @@ o('E04', DD, '  useEffect(() => { scrieAlegeri(alegeri); }, [alegeri]);\n', '', 
 o('E05', DD, '...(tr && tr.uSus !== null ? [textSus(tr.uSus)] : []),', '...([]),', 'e2e', 'stratul cu treaptă nu-și spune fața')
 o('E06', AP, 'const scrieInaltimiImprimanta = doarCiteste(mod) ? null :', 'const scrieInaltimiImprimanta = true ? null :', 'e2e',
   'înălțimea nu se poate scrie niciodată')
-o('E07', PA, '            scrieInaltimi={scrieInaltimi ?? null}', '            scrieInaltimi={null}', 'e2e', 'fereastra nu dă scrierea dialogului')
-o('E08', DD, "const hCerut = alegeri.inaltimi === 'piese' && alese.piese.length > 0 ? Math.max(...alese.piese.map((p) => p.inaltime)) : inaltime;",
-  'const hCerut = inaltime;', 'e2e', 'nota „Piesa iese de … mm” față de înălțimea pentru toate')
+# 3.Bs (23.12): mutată pe codul de azi (a8eef3d40: fereastra face comanda, `scrieInaltimi ? (m) => … : null`).
+o('E07', PA, 'scrieInaltimi={scrieInaltimi ? (m) =>', 'scrieInaltimi={null ? (m) =>', 'e2e', 'fereastra nu dă scrierea dialogului')
+# 3.Bs (23.12): mutată pe codul de azi (13e57466d: piesele din Easy 3Draw își au și ele înălțimea; otrava atinge doar „Din desen…”).
+o('E08', DD, "(easy3draw !== null || alegeri.inaltimi === 'piese') && alese.piese.length > 0", '(easy3draw !== null) && alese.piese.length > 0', 'e2e',
+  'nota „Piesa iese de … mm” față de înălțimea pentru toate')
 
 SETURI = {
     'trepte': ['test/unit/imprimanta.feliere.trepte.test.ts'],

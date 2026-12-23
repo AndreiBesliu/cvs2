@@ -32,13 +32,15 @@ o('M07', HV, "  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 556], 'î': [
   'unit', 'â fără loc în Helvetica')
 o('M08', HV, "  'Ș': [0x83, 667, 'Scommaaccent'],", "  'Ș': [0x83, 667, 'Scedilla'],", 'unit', 'Ș scris cu sedilă (ancora mutată în 10.4↑z-7)')
 # Setarea.
-o('M09', S, "dxf: 'dimension', cifre: 'trasaturi', cuNote: false },", "dxf: 'dimension', cifre: 'trasaturi', cuNote: true },", 'unit', 'pornită implicit')
+# 3.Bs (23.12): mutată pe codul de azi (462547c42: după `cuNote` urmează acum `note: 'text'` în implicitele exportului).
+o('M09', S, "dxf: 'dimension', cifre: 'trasaturi', cuNote: false, note", "dxf: 'dimension', cifre: 'trasaturi', cuNote: true, note", 'unit', 'pornită implicit')
 o('M10', S, "      cuNote: bif(ex['cuNote'], I.export.cuNote),", "      cuNote: I.export.cuNote,", 'unit', 'setarea ținută nu se citește')
 # Oracolul Python, pe corpusul scris din nou.
 o('O01', HV, "  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 556], 'î': [0xee, 278],", "  'Â': [0xc2, 667], 'Î': [0xce, 278], 'â': [0xe2, 500], 'î': [0xee, 278],",
   'oracol', 'lățimea lui â greșită: textul găurilor mutat')
-o('O02', EV, "  const en = note && note.note.length > 0 ? entitatiNote(note.note, note.inaltime) : null;",
-  "  const en = note && note.note.length > 0 ? entitatiNote(note.note, note.inaltime * 1.1) : null;", 'oracol', 'notele mai înalte decât cifrele')
+# 3.Bs (23.12): mutată pe codul de azi (462547c42: entitatiNote primește acum și trăsăturile fontului, `note.trasaturi`).
+o('O02', EV, "  const en = note && note.note.length > 0 ? entitatiNote(note.note, note.inaltime, note.trasaturi) : null;",
+  "  const en = note && note.note.length > 0 ? entitatiNote(note.note, note.inaltime * 1.1, note.trasaturi) : null;", 'oracol', 'notele mai înalte decât cifrele')
 # Fereastra exportului și Setările.
 o('E01', 'src/app/textNote.ts', "noteFoaie(doc, k).length + gauriFoaie(doc, k).length;",
   "noteFoaie(doc, k).length;", 'e2e', 'în browser: numărul fără găuri')

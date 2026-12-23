@@ -41,10 +41,11 @@ o('D08', EX, "  if (banca) return `${baza}-${index + 1}-banca.${contract.extensi
 # ── IR-ul împachetat și simularea ──────────────────────────────────────────────────────────────────────────────────────
 o('D09', IM, "      case 'banca': masti[i] = m.pornita ? PORNITA : 0; break;", "      case 'banca': masti[i] = PORNITA; break;", 'program',
   'împachetarea pierde oprirea băncii')
-o('D10', SP, "        b.out.push(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);",
-  "        b.out.push(LINIE, x - b.dx, y - b.dy, z + b.dz, nx - b.dx, ny - b.dy, nz + b.dz, 0, 0, 0);", 'sim', 'simularea pune burghiul cu decalajul invers')
-o('D11', SP, "        b.out.push(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);",
-  "        b.out.push(LINIE, x + b.dx, y + b.dy, z, nx + b.dx, ny + b.dy, nz, 0, 0, 0);", 'sim', 'simularea uită dz-ul burghiului')
+# 3.Bs (23.12): D10 și D11 mutate pe codul de azi (10037ed46: mutările se scriu în blocuri, cu `pune` în loc de `push`)
+o('D10', SP, "        b.out.pune(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);",
+  "        b.out.pune(LINIE, x - b.dx, y - b.dy, z + b.dz, nx - b.dx, ny - b.dy, nz + b.dz, 0, 0, 0);", 'sim', 'simularea pune burghiul cu decalajul invers')
+o('D11', SP, "        b.out.pune(LINIE, x + b.dx, y + b.dy, z + b.dz, nx + b.dx, ny + b.dy, nz + b.dz, 0, 0, 0);",
+  "        b.out.pune(LINIE, x + b.dx, y + b.dy, z, nx + b.dx, ny + b.dy, nz, 0, 0, 0);", 'sim', 'simularea uită dz-ul burghiului')
 o('D12', SP, "      jos = [];\n      for (const n of m.jos) {", "      for (const n of m.jos) {", 'sim', 'burghiele ridicate taie mai departe')
 # ── Estimarea ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('D13', RZ, "  return [...b.burghie.flatMap((u) => [u.coboara, u.ridica]), b.pornire, b.oprire].filter((c) => c !== '');",
@@ -64,7 +65,9 @@ o('D20', JB, "    if (problemeBanca(banca).length > 0) return { ok: false, motiv
 o('D21', JB, "    ...(bancaIR ? { banca: bancaIR } : {}),\n", '', 'program', 'programul uită banca (postul și simularea n-o mai văd)')
 # ── Exportul și fereastra ──────────────────────────────────────────────────────────────────────────────────────────────
 o('D22', CC, "    ...(p.banca?.pornita ? { banca: p.banca } : {}),", "    ...{},", 'e2e', 'exportul ignoră banca din Setări')
-o('D23', EC, "    onExporta(noi, banca.pornita ? { ...c, banca } : c);", "    onExporta(noi, c);", 'e2e', 'fereastra nu trimite banca')
+# 3.Bs (23.12): mutată pe codul de azi (86a8e1eb4: cererea poartă și setările și mașina judecată, cu sau fără bancă)
+o('D23', EC, "    onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });",
+  "    onExporta(noi, { ...cuSetari, masina: masinaJudecata });", 'e2e', 'fereastra nu trimite banca')
 o('D24', DX, "        {banca !== undefined && postAles && (postAles.banca", "        {banca !== undefined && postAles && (!postAles.banca", 'e2e',
   'nota și avertismentul inversate')
 

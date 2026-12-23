@@ -17,7 +17,8 @@ o('K01', BI, "    [...(posibile ?? [])].find((x) => x.offsetParent !== null)?.fo
   'la deschidere, focusul nu intră în bibliotecă')
 o('K02', BI, "'[data-extensii=\"inapoi-lista\"], [role=\"tab\"][aria-selected=\"true\"], [data-extensii=\"inchide-biblioteca\"]'", "'[data-extensii=\"inchide-biblioteca\"]'", 'e2e',
   'la deschidere, focusul stă pe ×, nu pe fila aleasă')
-o('K03', BI, "    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;\n    e.preventDefault();\n    const f: Fila = fila === 'toate' ? 'instalate' : 'toate';\n    setFila(f);",
+# 3.Bs (23.12): mutată pe codul de azi (8ab8dfb1d: fila se schimbă acum prin `alegeFila`, care ține minte și alegerea omului)
+o('K03', BI, "    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;\n    e.preventDefault();\n    const f: Fila = fila === 'toate' ? 'instalate' : 'toate';\n    alegeFila(f);",
   "    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;\n    e.preventDefault();\n    const f: Fila = fila === 'toate' ? 'instalate' : 'toate';", 'e2e',
   'săgețile mută focusul între file, dar fila nu se schimbă')
 o('K04', BI, "    radacina.current?.querySelector<HTMLButtonElement>(`[data-extensii=\"fila-${f}\"]`)?.focus();", "", 'e2e',

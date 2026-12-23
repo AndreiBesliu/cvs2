@@ -49,10 +49,12 @@ o('M03', T, "if (c.fel === 'forma' || c.fel === 'forme' || (c.fel === 'cale'", "
   'cuțitul-formă din panou primește îmbinarea')
 o('M04', T, " || (c.fel === 'cale' && c.netezire !== undefined)) return { ok: false, motiv: 'imbinare-dreapta' };",
   ") return { ok: false, motiv: 'imbinare-dreapta' };", 'imbinare', 'mâna liberă primește îmbinarea')
-o('M05', T, "  if (imbinare && dinti === 0) return { ok: false, motiv: 'imbinare' };\n", '', 'imbinare',
+# 3.Bs (23.12): mutată pe codul de azi (d18c37e97: refuzul ține cont și de despărțirea în panouri)
+o('M05', T, "  if (imbinare && dinti === 0 && (forme > 0 || cerere.desparte !== true)) return { ok: false, motiv: 'imbinare' };\n", '', 'imbinare',
   'o tăietură în care nu încape niciun dinte se face dreaptă, fără refuz')
 # Drumul.
-o('M06', T, "    if (a <= de || b >= pana) continue;\n", '', 'imbinare', 'și coardele care nu stau toate pe calea trasă primesc dinți')
+# 3.Bs (23.12): mutată pe codul de azi (7a54a869b: capetele coardei sunt a0 / b0, împărțite apoi la opriri)
+o('M06', T, "    if (a0 <= de || b0 >= pana) continue;\n", '', 'imbinare', 'și coardele care nu stau toate pe calea trasă primesc dinți')
 o('M07', T, "    if (d === 'imbinare-raza') return d;", "    if (d === 'imbinare-raza') continue;", 'imbinare',
   'modelul care nu iese cu raza dată lasă coarda dreaptă')
 o('M08', T, "intalniri(D, C).puncte.length > 0) return 'imbinare-margine';", "intalniri(D, C).puncte.length > 1e9) return 'imbinare-margine';",
@@ -61,8 +63,9 @@ o('M09', T, "const dinti0 = d.slice(1, -1).map(", "const dinti0 = d.map(", 'imbi
 # Părțile.
 o('M10', T, "(x.latura === -1 ? drp : st)", "(x.latura === 1 ? drp : st)", 'imbinare', 'fețele puse de partea greșită a liniei')
 o('M11', T, "grupat === -1 ? [st, drp] : [drp, st]", "grupat === -1 ? [drp, st] : [st, drp]", 'imbinare', 'partea B întâi (ordinea părților)')
-o('M12', T, "const dr: Dreapta = { A: { x: L.n.x * L.v, y: L.n.y * L.v }, u: L.u };",
-  "const dr: Dreapta = { A: { x: L.n.x * L.v, y: L.n.y * L.v }, u: { x: -L.u.x, y: -L.u.y } };", 'imbinare',
+# 3.Bs (23.12): mutată pe codul de azi (7a54a869b: dreapta liniei poartă și opririle)
+o('M12', T, "y: L.n.y * L.v }, u: L.u, ...(cerere.opriri",
+  "y: L.n.y * L.v }, u: { x: -L.u.x, y: -L.u.y }, ...(cerere.opriri", 'imbinare',
   'drumul liniei, în sens invers (latura părții A se întoarce)')
 o('M13', T, "taieCuImbinare(inst, p, dr, imbinare, pastreaza, intre, stangaLiniei(L), numara)",
   "taieCuImbinare(inst, p, dr, imbinare, pastreaza, intre, null, numara)", 'imbinare', 'linia din panou nu mai grupează fețele pe laturi')

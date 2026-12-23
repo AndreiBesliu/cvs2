@@ -32,7 +32,10 @@ o('A05', AS, '(p.crenare === false ? 0 : inMmX(font.crenare(anterioara, glifa)))
   'crenarea oprită e ignorată')
 o('A06', AS, '(p.crenare === false ? 0 : inMmX(font.crenare(anterioara, glifa)))', '(p.crenare === false ? 0 : inMm(font.crenare(anterioara, glifa)))',
   'text', 'crenarea nu primește lățimea literelor')
-o('A07', AS, 'p.spatiere;\n        const avans = inMmX(font.avans(glifa)) + 2 * d;', 'p.spatiere;\n        const avans = inMm(font.avans(glifa)) + 2 * d;',
+# 3.Bs (23.12): mutată pe codul de azi (28c1761a6: între spațiere și avans a intrat spațiul literelor alese; ancora e acum
+# avansul urmat de `litere.push`, al rândurilor, nu al coloanelor)
+o('A07', AS, 'const avans = inMmX(font.avans(glifa)) + 2 * d;\n        litere.push({ caracter, glifa, x, avans });',
+  'const avans = inMm(font.avans(glifa)) + 2 * d;\n        litere.push({ caracter, glifa, x, avans });',
   'text', 'avansurile rândurilor nu primesc lățimea')
 o('A08', AS, '  const inaltimeRand = (linieFont * majuscula) / font.majuscula * p.interlinie;',
   '  const inaltimeRand = (linieFont * p.inaltime) / font.majuscula * p.interlinie;', 'text', 'rândurile nu urmează înălțimea literelor')
@@ -52,7 +55,9 @@ o('B02', BT, '  const latime = pr.latime * r;', '  const latime = pr.latime / r;
 o('B03', BT, 'spatiere: b.spatiere * (b.vertical ? ly : lx),', 'spatiere: b.spatiere * lx,', 'bloc',
   'mânerele: spațierea textului vertical crește cu lățimea')
 o('B04', BT, 'Math.tan(b.cursiv * (Math.PI / 180)) * r)', 'Math.tan(b.cursiv * (Math.PI / 180)))', 'bloc', 'mânerele: cursivul își păstrează unghiul')
-o('B05', BT, '  if (b.curba || (b.aldin ?? 0) > 0) return fara;', '  if ((b.aldin ?? 0) > 0) return fara;', 'bloc',
+# 3.Bs (23.12): mutată pe codul de azi (4b82bdb36: condiția a trecut în predicatul `textNeuniformPosibil`, folosit de
+# scalarea neuniformă și de eticheta mânerelor)
+o('B05', BT, 'boolean => !b.curba && !b.anvelopa', 'boolean => !b.anvelopa', 'bloc',
   'mânerele: un text pe curbă rămâne text')
 o('B06', BT, '    : { ...b.caseta, latime: b.caseta.latime * lx, inaltime: b.caseta.inaltime * ly });',
   '    : { ...b.caseta, latime: b.caseta.latime * ly, inaltime: b.caseta.inaltime * lx });', 'bloc', 'mânerele: caseta scalată pe axele întoarse')

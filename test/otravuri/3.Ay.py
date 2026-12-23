@@ -30,7 +30,10 @@ o('Y07', 'src/app/ConfirmareMasina.tsx', '  useEscapeFereastra(() => { c.raspund
   'confirmarea senderului pentru extensii nu mai ascultă Escape pe pagină')
 o('Y08', 'src/extensii/CapturaMarita.tsx', '  useEscapeFereastra(onInchide);', '  useEscapeFereastra(onInchide, false);', 'e2e',
   'captura mărită nu mai ascultă Escape pe pagină (biblioteca de dedesubt îl ia)')
-o('Y09', 'src/app/App.tsx', '  useEscapeFereastra(onInchide);\n  return (', '  useEscapeFereastra(onInchide, false);\n  return (', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (3f57d21cf: dialogul de rezervă are ascultătorul lui pe `document`, fără `useEscapeFereastra`,
+# scos din pornire).
+o('Y09', 'src/app/App.tsx', "    document.addEventListener('keydown', asculta);\n    return () => { document.removeEventListener('keydown', asculta); };\n  }, [onInchide]);",
+  "    return () => { document.removeEventListener('keydown', asculta); };\n  }, [onInchide]);", 'e2e',
   'dialogul care nu s-a putut încărca n-are Escape')
 o('Y10', 'src/app/PanouText.tsx', '  useEscapeFereastra(onInchide);', '  useEscapeFereastra(onInchide, false);', 'e2e',
   'fereastra fonturilor fără modul n-are Escape (Escape-ul trece la unealta Text și o închide)')

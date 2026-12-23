@@ -33,12 +33,14 @@ o('M06', R, "  if (n > TRIUNGHIURI_MAXIME || o.length !== 8 + 36 * n) return nul
 o('M07', R, "    if (!Number.isFinite(v)) return null;", "", 'unit', 'un NaN în rețea citit')
 o('M08', R, "  const d = new DataView(o.buffer, o.byteOffset, o.byteLength), n = d.getUint32(4, true);",
   "  const d = new DataView(o.buffer), n = d.getUint32(4, true);", 'unit', 'vederea cu deplasare citită de la începutul bufferului')
-o('M09', PI, "|tiff?|stl|obj|3mf)$/i", "|tiff?)$/i", 'unit', 'numele piesei cu extensia `.stl`')
+# 3.Bs (23.12): mutată pe codul de azi (757be427d: extensiile modelelor au primit `.cvd`, între `stl` și `obj`)
+o('M09', PI, "|tiff?|stl|cvd|obj|3mf)$/i", "|tiff?)$/i", 'unit', 'numele piesei cu extensia `.stl`')
 o('M10', K, '      ? <FereastraVectori3D key={`${k}:${f.nume}:vectori`} {...comune} />\n      : <FereastraModel key={`${k}:${f.nume}`} pregateste={pregatitModel}', '      ? <FereastraVectori3D key={`${k}:${f.nume}:vectori`} {...comune} />\n      : <FereastraModel key={`${k}:${f.nume}`}', 'e2e', '„Importă” rămâne oprit')
 o('M11', FO, "  return n.tip === 'grup' ? n.copii.some(areReliefSauModel) : faraContur(n.forma);",
   "  return n.tip === 'grup' ? n.copii.some(areReliefSauModel) : n.forma.tip === 'relief';", 'e2e',
   'desenul modelelor nu se aduce pe o foaie doar cu un model')
-o('M12', F, "    onImagini(m.length === 0 ? r : [...r, ...m]);", "    onImagini(r);", 'e2e', 'modelul nu ajunge pe pânză')
+# 3.Bs (23.12): mutată pe codul de azi (601ed12e9: lângă modele vin și măștile „Unde nu ajunge freza”; otrava scoate doar modelele)
+o('M12', F, "    onImagini(m.length === 0 && x.length === 0 ? r : [...r, ...m, ...x]);", "    onImagini(x.length === 0 ? r : [...r, ...x]);", 'e2e', 'modelul nu ajunge pe pânză')
 o('M13', D, "    const loc = u && d ? asezareDreptunghi(u.latime * d.celula, u.inaltime * d.celula, m.matrice)",
   "    const loc = u && d ? asezareDreptunghi(u.latime * d.celula, u.inaltime * d.celula, { ...m.matrice, e: m.matrice.e + 30 })", 'e2e',
   'desenul mutat față de element')

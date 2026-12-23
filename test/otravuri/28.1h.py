@@ -17,12 +17,14 @@ SETURI = {}
 E2E = ['test/e2e/mesaj.zona.spec.ts', 'test/e2e/escape.spec.ts']
 
 # Alegerea mesajului.
-o('S01', ED, "    const nume = id === null || id.startsWith('istoric.') ? null : (p.numeActiune?.(id) ?? null);",
-  "    const nume = id === null ? null : (p.numeActiune?.(id) ?? null);", 'e2e', 'anularea și refacerea scriu mesaj')
-o('S03', ED, "    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1 }));",
-  "    setMesaj((m) => (nume === null ? m : { text: nume, n: (m?.n ?? 0) + 1 }));", 'e2e', 'anularea lasă mesajul vechi')
-o('S04', ED, "    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1 }));",
-  "    setMesaj((m) => (nume === null ? null : (m ?? { text: nume, n: 1 })));", 'e2e', 'mesajul nou nu-l înlocuiește pe cel vechi')
+# 3.Bs (23.12): mutată pe codul de azi (450ff71cc: textul propriu al unei unelte, `propriu`, înaintea numelui acțiunii)
+o('S01', ED, "    const nume = id === null || id.startsWith('istoric.') ? null : (propriu ?? p.numeActiune?.(id) ?? null);",
+  "    const nume = id === null ? null : (propriu ?? p.numeActiune?.(id) ?? null);", 'e2e', 'anularea și refacerea scriu mesaj')
+# 3.Bs (23.12): S03 și S04 mutate pe codul de azi (e177ee9f9: mesajul are și felul, `fel: 'actiune'`, lângă refuz)
+o('S03', ED, "    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));",
+  "    setMesaj((m) => (nume === null ? m : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));", 'e2e', 'anularea lasă mesajul vechi')
+o('S04', ED, "    setMesaj((m) => (nume === null ? null : { text: nume, n: (m?.n ?? 0) + 1, fel: 'actiune' }));",
+  "    setMesaj((m) => (nume === null ? null : (m ?? { text: nume, n: 1, fel: 'actiune' })));", 'e2e', 'mesajul nou nu-l înlocuiește pe cel vechi')
 o('S05', APP, 'actiuneScrisa={actiuneScrisa} numeActiune={numeActiune}', 'numeActiune={numeActiune}',
   'e2e', 'aplicația nu-i dă editării acțiunea scrisă')
 # Ceasul.
@@ -34,9 +36,10 @@ o('C03', ED, "    return () => { clearTimeout(ceas); window.removeEventListener(
   "    return () => { window.removeEventListener('pointerdown', apasare, true); };",
   'e2e', 'ceasul mesajului vechi îl scoate pe cel nou')
 # Locul și butonul.
-o('L01', ED, 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}', 'data-testid="mesaj-unealta" style={{ left: zona.x + 8, top: zona.y + zona.h - 8 }}',
+# 3.Bs (23.12): L01 și L02 mutate pe codul de azi (e177ee9f9: între `data-testid` și `style` a intrat `data-fel`)
+o('L01', ED, 'data-fel={mesaj.fel} style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}', 'data-fel={mesaj.fel} style={{ left: zona.x + 8, top: zona.y + zona.h - 8 }}',
   'e2e', 'mesajul nu stă la mijlocul zonei')
-o('L02', ED, 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}', 'data-testid="mesaj-unealta" style={{ left: zona.x + zona.w / 2, top: zona.y + 8 }}',
+o('L02', ED, 'data-fel={mesaj.fel} style={{ left: zona.x + zona.w / 2, top: zona.y + zona.h - 8 }}', 'data-fel={mesaj.fel} style={{ left: zona.x + zona.w / 2, top: zona.y + 8 }}',
   'e2e', 'mesajul stă sus, nu jos')
 o('L03', CSS, '  z-index: 3;\n  translate: -50% -100%;\n  display: flex;', '  z-index: 3;\n  display: flex;', 'e2e', 'mesajul iese din zonă (jos și în dreapta)')
 o('L05', ED, "            onClick={() => { ruleaza('istoric.anuleaza', {}); }}>{t('actiune.anuleaza')}</button>",
@@ -47,7 +50,8 @@ o('L07', ED, '        <div className="mesaj-unealta" role="status"', '        <d
   'e2e', 'mesajul nu e anunțat cititorului de ecran')
 o('L08', CSS, '  max-width: calc(100% - 16px);\n', '  min-width: 1400px;\n', 'e2e', 'mesajul lat iese din zona liberă')
 # Gesturile pânzei trec pe sub mesaj (completul de pe b5510f68: selecția, anvelopa și cotele, apăsate sub mesaj).
-o('G01', CSS, '  white-space: nowrap;\n  pointer-events: none;\n}\n.mesaj-unealta > span {', '  white-space: nowrap;\n  pointer-events: auto;\n}\n.mesaj-unealta > span {',
+# 3.Bs (23.12): mutată pe codul de azi (e177ee9f9: după regula mesajului vin acum cele ale refuzului)
+o('G01', CSS, '  white-space: nowrap;\n  pointer-events: none;\n}\n/* Un refuz (felia 28.1↑i)', '  white-space: nowrap;\n  pointer-events: auto;\n}\n/* Un refuz (felia 28.1↑i)',
   'e2e', 'mesajul prinde apăsarea în locul pânzei')
 o('G02', ED, "      if (e.target instanceof Element && e.target.closest('[data-testid=\"mesaj-anuleaza\"]') !== null) return;\n      setMesaj(null);",
   "      if (e.target instanceof Element && e.target.closest('[data-testid=\"mesaj-anuleaza\"]') !== null) return;",

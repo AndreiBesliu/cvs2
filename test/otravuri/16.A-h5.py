@@ -37,7 +37,8 @@ o('F08', 'src/model/profilFreza.ts', 'return r * (1 - Math.cos(b)) + (R - a - r 
 o('F09', F, '    ...(areTreapta(f.fel) ? { treapta: f.treapta } : {}),', '    treapta: f.treapta,', 'model', 'treapta rămâne pe orice fel')
 o('F10', F, "export const areVarf = (fel: FelFreza): boolean => fel === 'gravare' || fel === 'panou';",
   "export const areVarf = (fel: FelFreza): boolean => fel === 'gravare';", 'model', 'panoul fără fundul plat')
-o('F11', F, "['unghi', 'varf', 'raza', 'treapta', 'tais', 'taisuri']", "['unghi', 'varf', 'raza', 'tais', 'taisuri']", 'model',
+# 3.Bs (23.12): mutată pe codul de azi (98584672a: între tăiș și tăișuri au intrat lungimea liberă și coada)
+o('F11', F, "['unghi', 'varf', 'raza', 'treapta', 'tais', 'lungimeLibera'", "['unghi', 'varf', 'raza', 'tais', 'lungimeLibera'", 'model',
   'o treaptă care nu e număr trece la citire')
 o('P01', P, 'exact(arc(R, 0, r, Math.PI, Math.PI / 2), [R - r, 0], [R, r])', 'exact(arc(R, 0, r, Math.PI, Math.PI / 3), [R - r, 0], [R, r])',
   'model', 'arcul rotunjirii oprit mai devreme')

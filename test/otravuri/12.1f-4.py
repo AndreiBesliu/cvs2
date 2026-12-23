@@ -19,14 +19,16 @@ CALC = 'src/jobs/calculCam.ts'
 DLG = 'src/ui/DialogExport.tsx'
 CON = 'src/app/ExportConectat.tsx'
 APP = 'src/app/App.tsx'
+MAS = 'src/app/masinaMea.ts'
 
 # ---- Ce taie lucrarea ----
 # Mutată pe `catFoaia` (28.8↑h) cu finisarea din 18.1↑c; aceeași greșeală.
 # F01, F02 mutate pe codul din 18.1↑d (26.11): `catFoaia` lasă și degroșarea reliefului cum e scrisă (`o.tip !== 'degrosare'`); aceeași greșeală.
-o('F01', PRIN, "  o.tip !== 'vcarve' && o.tip !== 'finisare' && o.tip !== 'degrosare' && o.incrustatie === 'fara' &&",
-  "  o.tip !== 'finisare' && o.tip !== 'degrosare' && o.incrustatie === 'fara' &&", 'prin', 'V-carve-ul cât foaia coboară și el')
-o('F02', PRIN, "o.tip !== 'vcarve' && o.tip !== 'finisare' && o.tip !== 'degrosare' && o.incrustatie === 'fara' && Math.abs",
-  "o.tip !== 'vcarve' && o.tip !== 'finisare' && o.tip !== 'degrosare' && Math.abs", 'prin', 'incrustația cât foaia coboară și ea')
+# 3.Bs (23.12): F01 și F02 mutate pe codul de azi (f36429045 și 31eca6b8d: `catFoaia` lasă și teșirea și textura cum sunt
+# scrise, iar condiția e acum pe un singur rând); aceeași greșeală.
+o('F01', PRIN, "  o.tip !== 'vcarve' && o.tip !== 'tesire'", "  o.tip !== 'tesire'", 'prin', 'V-carve-ul cât foaia coboară și el')
+o('F02', PRIN, "o.tip !== 'degrosare' && o.incrustatie === 'fara' && Math.abs", "o.tip !== 'degrosare' && Math.abs", 'prin',
+  'incrustația cât foaia coboară și ea')
 o('F03', PRIN, 'Math.abs(o.adancime - grosime) <= EPS_FOAIE;', 'o.adancime >= grosime - EPS_FOAIE;', 'prin',
   'și adâncimile deja peste foaie (voia) se schimbă')
 o('F04', PRIN, 'Math.abs(o.adancime - grosime) <= EPS_FOAIE;', 'Math.abs(o.adancime - grosime) <= 3;', 'prin',
@@ -37,13 +39,17 @@ o('F06', JOB, '  if (prinFoaie) doc = cuTaieturiPrinFoaie(doc, supracursa);', ' 
 o('F07', JOB, '  if (prinFoaie) doc = cuTaieturiPrinFoaie(doc, supracursa);', '  if (true) doc = cuTaieturiPrinFoaie(doc, supracursa);', 'prin',
   'tăieturile cât foaia coboară și fără bifă')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('F08', CALC, 'p.supracursa ?? 0, p.prinFoaie === true, reliefuri);', 'p.supracursa ?? 0, false, reliefuri);', 'prin',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` primește și cotele reliefului, `cote`)
+o('F08', CALC, 'p.supracursa ?? 0, p.prinFoaie === true, reliefuri, cote);', 'p.supracursa ?? 0, false, reliefuri, cote);', 'prin',
   'calculul exportului pierde bifa')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('F09', CALC, 'p.supracursa ?? 0, p.prinFoaie === true, reliefuri);', 'p.supracursa ?? 0, true, reliefuri);', 'prin',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` primește și cotele reliefului, `cote`)
+o('F09', CALC, 'p.supracursa ?? 0, p.prinFoaie === true, reliefuri, cote);', 'p.supracursa ?? 0, true, reliefuri, cote);', 'prin',
   'calculul exportului pune bifa mereu')
 # ---- Fereastra și aplicația ----
-o('B01', APP, '  const [prinFoaie, setPrinFoaie] = useState(true);', '  const [prinFoaie, setPrinFoaie] = useState(false);', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae: bifa a ieșit din `App.tsx` în „Mașina mea”, cu implicitul în
+# `MASINA_IMPLICITA`)
+o('B01', MAS, "prinFoaie: true, setari: ''", "prinFoaie: false, setari: ''", 'e2e',
   'bifa implicit scoasă')
 # Mutată pe codul din 28.8↑k (26.11: fără supracursă, bifa nu se mai arată, în loc de oprită); aceeași greșeală.
 o('B02', DLG, '          {cuSupracursa && (\n          <label className="alegere bifa-supracursa"',
@@ -58,8 +64,11 @@ o('B06', DLG, '              onChange={(e) => { schimbat(); onPrinFoaie(e.target
   '              onChange={(e) => { onPrinFoaie(e.target.checked); }} />', 'e2e', 'altă bifă lasă rezultatul vechi al exportului')
 o('B07', DLG, '<input type="checkbox" checked={prinFoaie} data-camp="supracursa-prin-foaie"',
   '<input type="checkbox" checked={true} data-camp="supracursa-prin-foaie"', 'e2e', 'bifa nu se poate scoate')
-o('B08', CON, '      prinFoaie={prinFoaie}\n', '      prinFoaie={true}\n', 'e2e', 'fereastra nu primește bifa aplicației')
-o('B09', APP, '          onPrinFoaie={setPrinFoaie}\n', '          onPrinFoaie={() => {}}\n', 'e2e', 'aplicația nu ține bifa')
+# 3.Bs (23.12): B08 și B09 mutate pe codul de azi (2fa7c4eae: bifa stă în „Mașina mea”, citită și scrisă de
+# `ExportConectat.tsx`, nu de `App.tsx`)
+o('B08', CON, '      prinFoaie={masina.prinFoaie}\n', '      prinFoaie={true}\n', 'e2e', 'fereastra nu primește bifa aplicației')
+o('B09', CON, '      onPrinFoaie={(bifata: boolean) => { schimbaMasinaMea({ prinFoaie: bifata }); }}', '      onPrinFoaie={() => {}}', 'e2e',
+  'aplicația nu ține bifa')
 
 SETURI = {
     'prin': ['test/unit/supracursa.prinFoaie.test.ts'],

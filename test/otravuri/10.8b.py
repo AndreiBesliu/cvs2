@@ -24,9 +24,13 @@ o('T08', S, "  const ids = selectie.filter((id, i) => selectie.indexOf(id) === i
 # `motiv.nimic-ales` înaintea calculului, deci otrava nu se vede din registru. Echivalentă.
 o('T10', C, "  if (f.numarChenar === 'ales' && !(Number.isInteger(nAles) && nAles >= 1 && nAles <= 1000)) return 'numar';", "", 'e2e', 'numărul ales greșit nu se mai spune în panou')
 o('T11', C, "    numar: f.numarChenar === 'ales' ? { fel: 'ales', n: nAles } : { fel: f.numarChenar },", "    numar: { fel: 'intins' },", 'e2e', 'alegerea numărului pe latură nu ajunge la calcul')
-o('T12', E, "                  onFa: (forme) => { ruleaza('foaie.chenar', { formeNoi: () => forme }); setPanou(null); },", "                  onFa: () => { setPanou(null); },", 'e2e', '„Fă chenarul” nu pune nimic')
+# 3.Bs (23.12): mutată pe codul de azi (9b374cca7: același buton pune și guilloche-ul, după `eGuilloche`; otrava oprește doar
+# chenarul, iar ancora diferă de H11 din 10.9c.py).
+o('T12', E, "ruleaza(eGuilloche ? 'foaie.guilloche' : 'foaie.chenar', { formeNoi: () => forme });", "if (eGuilloche) ruleaza('foaie.guilloche', { formeNoi: () => forme });", 'e2e', '„Fă chenarul” nu pune nimic')
 o('T13', E, "          <button type=\"button\" className=\"principal\" data-retea=\"chenar\" disabled={motiv !== null || formeChenar === null}", "          <button type=\"button\" className=\"principal\" data-retea=\"chenar\" disabled={formeChenar === null}", 'e2e', 'butonul rămâne activ cu un motiv în panou')
-o('T14', E, "    if (!panouChenar || typeof optiuniChenar === 'string' || selectie.length < 2 || selectie.length > 3) { setStareChenar({ fel: 'calcul' }); return undefined; }", "    if (!panouChenar || typeof optiuniChenar === 'string' || selectie.length < 2 || selectie.length > 3) return undefined;", 'e2e', 'un câmp greșit lasă rezultatul vechi în panou')
+# 3.Bs (23.12): mutată pe codul de azi (481eb08c2 și 9b374cca7: starea de calcul e constanta `inCalcul`, iar condiția cuprinde
+# și guilloche-ul, cu opțiunile alese după fel).
+o('T14', E, "(!eGuilloche && (selectie.length < 2 || selectie.length > 3))) { setStareChenar(inCalcul); return undefined; }", "(!eGuilloche && (selectie.length < 2 || selectie.length > 3))) return undefined;", 'e2e', 'un câmp greșit lasă rezultatul vechi în panou')
 o('T15', E, "        if (!s.signal.aborted) setStareChenar({ fel: 'gata', doc: laCerere, rez });", "        if (!s.signal.aborted) setStareChenar({ fel: 'gata', doc: laCerere, rez: { ok: false, motiv: 'motiv' } });", 'e2e', 'rezultatul workerului se pierde')
 
 SETURI = {

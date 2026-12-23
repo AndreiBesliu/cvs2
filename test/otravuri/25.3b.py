@@ -68,9 +68,13 @@ o('U04', CA, '      mediane: { grosimePx: grosime, bucle, jonctiuni, puncte, ...
 o('U05', CA, ", ...(r.fel === 'mediane' && r.late ? { late: r.late } : {}) };", ' };', 'usa', 'previzualizarea fără contururile părților late')
 
 # ---- Fereastra (e2e) ----
-o('F01', CA, "{ rezultat: 'mediane', mediane: a.mediane }", "{ rezultat: 'mediane' }", 'e2e', 'opțiunile nu ajung la worker')
+# 3.Bs (23.12): mutată pe codul de azi (c4b2abc81, 25.3↑e: opțiunile liniei mediane se cer separat de `rezultat`, cât e ceva pe
+# linii, `peLinii`: „Linii mediane” sau măcar o culoare pe linii)
+o('F01', CA, '    ...(peLinii ? { mediane: a.mediane } : {}),\n', '', 'e2e', 'opțiunile nu ajung la worker')
 o('F02', IM, 'pragLatMm: null, semnaleaza: true, bucle', 'pragLatMm: null, semnaleaza: false, bucle', 'e2e', 'semnalarea oprită implicit')
-o('F03', FE, "        {!peCulori && alegeri.rezultat === 'mediane' && (\n          <OptiuniMediane", "        {false && (\n          <OptiuniMediane", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c4b2abc81, 25.3↑e: grupul opțiunilor se arată cât e ceva pe linii, `peLinii`, și pe
+# culori)
+o('F03', FE, "            {peLinii && (\n              <OptiuniMediane", "            {false && (\n              <OptiuniMediane", 'e2e',
   'grupul opțiunilor lipsește')
 o('F04', FE, "      g.fill(caleLate, 'evenodd');", '', 'e2e', 'părțile late nu se colorează')
 o('F05', FE, '              {mediane?.parti && (', '              {false && (', 'e2e', 'raportul nu numără părțile late')

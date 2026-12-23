@@ -43,12 +43,17 @@ o('P06', PT, "    const continut = cuValori(t.bloc.continut, campuri) ?? '';", '
 o('P08', PT, "  if (drept.raport['caseta-prea-mica'] > 0) return 'caseta';\n", '', 'placute', 'un text care nu încape în casetă trece')
 o('P09', PT, '  if (!c) return drept;', '  if (!c || c) return drept;', 'placute', 'șablonul pe curbă dă plăcuțe cu textul drept')
 # Șablonul și coacerea (unitare).
-o('P10', PM, '    if (bloc && campuri.length > 0) {', '    if (bloc) {', 'placute', 'un text fără câmpuri e luat drept șablon')
+# 3.Bs (23.12): mutată pe codul de azi (4bd0c40db: «Din CSV…» a despărțit `blocuriPiesei`, toate textele piesei, de
+# `textePiesei`, doar cele cu câmpuri; otrava scoate filtrul câmpurilor).
+o('P10', PM, '  return blocuriPiesei(p).filter((t) => t.campuri.length > 0);', '  return blocuriPiesei(p);', 'placute',
+  'un text fără câmpuri e luat drept șablon')
 o('P11', PM, "  for (const c of campuriPiesei(p)) if (!Object.hasOwn(rez, c)) Object.defineProperty(", "  for (const c of []) if (!Object.hasOwn(rez, c)) Object.defineProperty(",
   'placute', 'un câmp fără valoare nu primește textul gol')
 o('P17', PM, "Object.defineProperty(rez, c, { value: '', enumerable: true, writable: true, configurable: true });", "rez[c] = '';", 'placute',
   'un câmp numit `__proto__` fără valoare nu primește textul gol (atribuirea nu creează proprietatea)')
-o('P12', PM, '    return n.length > 0 ? [{ ...structuredClone(o), noduri: [...n] }] : [];', '    return [{ ...structuredClone(o), noduri: [...n] }];', 'placute',
+# 3.Bs (23.12): mutată pe codul de azi (63a1eca07: nodurile operației coapte se pun cu `cuNoduri`, care curăță și locurile
+# urechilor).
+o('P12', PM, '    return n.length > 0 ? [cuNoduri(structuredClone(o), [...n])] : [];', '    return [cuNoduri(structuredClone(o), [...n])];', 'placute',
   'coacerea lasă operațiile fără nimic de tăiat')
 o('P13', PM, '    return { ...grup, copii: t.copii, ...(bloc ? { text: bloc } : {}) };', '    return { ...grup, copii: t.copii };', 'placute',
   'textul copt nu mai are bloc (devine doar vectori)')
@@ -63,7 +68,9 @@ o('C01', AC, "    if (!inst || !p) return { ok: false, motiv: 'motiv.nimic-ales'
   'literele făcute pe o piesă schimbată între timp trec')
 o('C02', AC, "  return judecaTexte(brut) === null ? null : 'motiv.placute';", '  return null;', 'placute',
   'acțiunile nu mai cer judecata plăcuțelor (o schimbare care le strică literele trece)')
-o('C03', AC, '      if (!x.instanta.texte) continue;\n      if (!c.texte)', '      if (!c.texte)', 'placute',
+# 3.Bs (23.12): mutată pe codul de azi (4bd0c40db: refacerea plăcuțelor a ieșit din `judecaTextul` în `cuPlacuteleRefacute`,
+# care primește funcția literelor ca `texte`).
+o('C03', AC, "    if (!x.instanta.texte) continue;\n    if (!texte) return 'motiv.placute';", "    if (!texte) return 'motiv.placute';", 'placute',
   'editarea șablonului face plăcuță și din instanța fără valori')
 o('C04', AC, "  return { ...rest, ...(Object.keys(campuri).length > 0 ? { campuri: { ...campuri } } : {}), ...(texte ? { texte: structuredClone(texte) } : {}) };",
   "  return { ...rest, ...(Object.keys(campuri).length > 0 ? { campuri: { ...campuri } } : {}) };", 'placute', 'plăcuța nu primește literele')
@@ -98,13 +105,16 @@ o('E03', PP, '            {(pusa > 1 || !!instanta.texte) && (', '            {(
 o('E04', AP, "    const nume = new Map((foaie?.instante ?? []).map((i) => [i.id, (i.texte && Object.values(i.texte)[0]?.continut.split('\\n')[0]?.trim()) || piese.get(i.piesa)?.nume]));",
   '    const nume = new Map((foaie?.instante ?? []).map((i) => [i.id, piese.get(i.piesa)?.nume]));', 'e2e', 'lista numește plăcuțele după șablon')
 o('E05', AP, "              onPlacuta={(c) => aplicaDinPanou('document.text', { textNou: () => c })}\n", '', 'e2e', 'panoul n-are acțiunea plăcuței (câmpul oprit)')
-o('E06', PX, '      texte: (nou, valori) => modul.textePlacutei(nou, valori, (id) => (id === form.font ? font : null)),\n', '', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (9d9b67733: literele plăcuțelor caută și fonturile altor texte ale șablonului,
+# `altele`).
+o('E06', PX, '      texte: (nou, valori) => modul.textePlacutei(nou, valori, (id) => (id === form.font ? font : altele?.(id) ?? null)),\n', '', 'e2e',
   'panoul textului nu reface plăcuțele (editarea șablonului e refuzată)')
 o('E07', ED, "      {surori && unealta !== 'text' ? (", '      {surori ? (', 'e2e', 'banda acoperă butoanele panoului textului')
 o('E08', PX, "        {editat?.placute ? <p className=\"nota-retea\" data-testid=\"text-placute\">", "        {false ? <p className=\"nota-retea\" data-testid=\"text-placute\">", 'e2e',
   'panoul textului nu spune câte plăcuțe reface')
-o('E09', ED, '    return inst && bloc ? { instanta: inst.id, bloc, pusa: ale.length, placute: ale.filter((i) => i.texte).length } : null;',
-  '    return inst && bloc ? { instanta: inst.id, bloc, pusa: ale.length, placute: 0 } : null;', 'e2e', 'plăcuțele nu se numără pentru panoul textului')
+# 3.Bs (23.12): mutată pe codul de azi (9d9b67733: textul editat poartă și grupul șablonului și piesa, înaintea numărătorii).
+o('E09', ED, 'placute: ale.filter((i) => i.texte).length } : null;',
+  'placute: 0 } : null;', 'e2e', 'plăcuțele nu se numără pentru panoul textului')
 
 SETURI = {
     'placute': ['test/unit/placute.test.ts'],

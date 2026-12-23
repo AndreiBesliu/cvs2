@@ -36,11 +36,15 @@ o('U04', BI, 'data-extensii="pagina-scoate" disabled={lucreaza}', 'data-extensii
 # Lista și pagina
 o('L01', BI, "  const elemente: readonly Element[] = fila === 'toate'", "  const elemente: readonly Element[] = fila !== 'toate'", 'e2e',
   'filele își schimbă listele între ele')
-o('L02', BI, '  const aratat = alesul ?? (lipsa ? undefined : elemente[0]);', '  const aratat = alesul ?? elemente[0];', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: căutarea a adus `vizibile`, prima extensie e acum vizibile[0])
+o('L02', BI, '  const aratat = alesul ?? (lipsa ? undefined : vizibile[0]);', '  const aratat = alesul ?? vizibile[0];', 'e2e',
   'linkul spre o extensie care lipsește arată alta în locul ei')
-o('L03', BI, "  const lipsa = cerere.dinLink && ales !== null && ales === cerere.id && fila === 'toate' && catalog.fel === 'ok' && !alesul;", '  const lipsa = false;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: `lipsa` se judecă acum pe toate elementele, nu pe `alesul` filtrat)
+o('L03', BI, "  const lipsa = cerere.dinLink && ales !== null && ales === cerere.id && fila === 'toate' && catalog.fel === 'ok' && !elemente.some((e) => e.id === ales);", '  const lipsa = false;', 'e2e',
   'linkul spre o extensie care lipsește nu spune nimic')
-o('L05', BI, "(n) => s.fel !== 'actualizeaza' || comparaVersiuni(n.versiune, s.de) === 1", "() => true", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (690f4daff: filtrul a plecat în `noutatiDupa`; pagina îi dă versiunea omului doar
+# la o actualizare). Otrava îi dă pagina mereu null, deci arată toate versiunile, ca filtrul vechi scos.
+o('L05', BI, "noutatiDupa(rand?.noutati, s.fel === 'actualizeaza' ? s.de : null)", "noutatiDupa(rand?.noutati, null)", 'e2e',
   '„ce e nou” la o actualizare arată și versiunile pe care omul le are deja')
 o('L06', BI, "{typeof octeti === 'number' && <> · {t('extensii.gestionare.date'", "{false && <> · {t('extensii.gestionare.date'", 'e2e',
   'pagina unei extensii instalate nu arată cât ocupă datele ei')
@@ -70,9 +74,11 @@ o('G04', BI, "onClick={() => { onActualizeaza(rand, noi.length > 0); }}", "onCli
   'din pagină, o actualizare fără nimic nou trece totuși prin confirmare')
 o('G05', IN, "onDeschide={(e) => { onGata(e.id, e); }}", "onDeschide={(e) => { onGata(e.id); }}", 'e2e',
   '„Deschide” închide biblioteca, dar nu deschide extensia')
-o('G06', BI, "      if (r.defect) onDefect(new Error(`biblioteca: ${rand.id} ${rand.versiune}: ${r.motiv}${r.detaliu ? ` (${r.detaliu})` : ''}`));\n      const text = t('extensii.instalare.refuz'", "      const text = t('extensii.instalare.refuz'", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (db4e0871b: textul refuzului vine acum din `motivText`)
+o('G06', BI, "      if (r.defect) onDefect(new Error(`biblioteca: ${rand.id} ${rand.versiune}: ${r.motiv}${r.detaliu ? ` (${r.detaliu})` : ''}`));\n      const text = motivText(r.motiv, r.detaliu);", "      const text = motivText(r.motiv, r.detaliu);", 'e2e',
   'un pachet schimbat pe drum nu mai ajunge în jurnal')
-o('G07', BI, "        {...(ales !== null ? { 'data-ales': '' } : {})} {...(acoperita || deScos ? { inert: true } : {})} onKeyDown={tasta}>", "        {...(ales !== null ? { 'data-ales': '' } : {})} onKeyDown={tasta}>", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (8ab8dfb1d: rădăcina a primit `onFocus` pe rândul de dedesubt; `>` nu mai e după `onKeyDown`)
+o('G07', BI, " {...(acoperita || deScos ? { inert: true } : {})} onKeyDown={tasta}", " onKeyDown={tasta}", 'e2e',
   'biblioteca de sub o confirmare rămâne activă')
 o('G08', BI, "      {deScos && (\n        <IntrebareScoatere", "      {false && deScos && (\n        <IntrebareScoatere", 'e2e',
   'întrebarea de la „Scoate” nu mai apare')
@@ -112,7 +118,9 @@ o('S05', BI, '          <p role="alert">{catalog.fel === \'retea\' ? t(\'extensi
 # Meniul
 o('M01', EX, "                    if (noua.cere) alege(() => {", "                    if (true) alege(() => {", 'e2e',
   'din meniu, o actualizare fără nimic nou trece totuși prin fereastră')
-o('M02', EX, "              : noua ? t('extensii.meniu.noua', { veche: x.manifest.versiune, noua: noua.rand.versiune }) : x.manifest.versiune;", "              : x.manifest.versiune;", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (8ab8dfb1d: rândul are încă o treaptă, extensia deschisă; ramura versiunii noi e
+# acum un rând al ternarului, scos întreg)
+o('M02', EX, "              : noua ? t('extensii.meniu.noua', { veche: x.manifest.versiune, noua: noua.rand.versiune })\n", "", 'e2e',
   'rândul extensiei instalate nu mai spune că are o versiune nouă')
 o('M03', CS, "  width: min(21rem, calc(100vw - 0.5rem));\n  box-sizing: border-box;", "  min-width: 15rem;\n  max-width: 24rem;", 'e2e',
   'meniul își schimbă lățimea când vine catalogul')
@@ -128,7 +136,9 @@ o('M07', CS, ".meniu-extensii [role='menuitem'].rand-extensie {\n  flex-directio
   'rândul unei extensii instalate stă la mijlocul meniului')
 
 # Paleta
-o('P01', AP, "'vedere.aspect', 'extensii.biblioteca', ...Object.values(DESCHIDE_FEREASTRA)", "'vedere.aspect', ...Object.values(DESCHIDE_FEREASTRA)", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (bb8c0a8f2…c03286167: ORIUNDE a primit frezele, setările, proiectele și salvarea în
+# fișier, între 'vedere.aspect' și 'extensii.biblioteca')
+o('P01', AP, "'vedere.salveaza-fisier', 'extensii.biblioteca', ...Object.values(DESCHIDE_FEREASTRA)", "'vedere.salveaza-fisier', ...Object.values(DESCHIDE_FEREASTRA)", 'e2e',
   '„Biblioteca extensiilor” din paletă mută omul la Proiectare')
 o('P02', PL, "  ['paleta.grup.extensii', ['extensii']],\n", "", 'e2e',
   'acțiunile extensiilor nu apar în paletă')
@@ -138,15 +148,19 @@ o('P04', EX, "              setTimeout(() => { buton.current?.focus(); }, 0);", 
   'după închiderea bibliotecii, focusul nu se întoarce la piesa de puzzle')
 
 # Telefonul și țintele
-o('T01', CS, "  .dialog-biblioteca[data-ales] .bib-lista,\n  .dialog-biblioteca[data-ales] .bib-file {\n    display: none;\n  }", "", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: regula ascunde acum și bara căutării, `.bib-filtre`)
+o('T01', CS, "  .dialog-biblioteca[data-ales] .bib-lista,\n  .dialog-biblioteca[data-ales] .bib-file,\n  .dialog-biblioteca[data-ales] .bib-filtre {\n    display: none;\n  }", "", 'e2e',
   'pe telefon, lista rămâne peste pagina extensiei')
 o('T02', BI, "              onClick={() => { setAles(null); }}>", "              onClick={() => {}}>", 'e2e',
   '„Înapoi la listă” nu face nimic')
 o('T03', CS, "  line-height: 1.45;\n  overflow-wrap: anywhere;\n}", "  line-height: 1.45;\n}", 'e2e',
   'un nume lung de fișier împinge pagina extensiei în lateral')
-o('T04', CS, "  .meniu-extensii .biblioteca-buton[role='menuitem'],\n  .dialog-biblioteca .bib-file [role='tab'] {\n    min-height: var(--tinta);\n  }\n}", "  .meniu-extensii .biblioteca-buton[role='menuitem'] {\n    min-height: var(--tinta);\n  }\n}", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: blocul atingerii a primit rafturile și etichetele după file; fila iese
+# doar din blocul `pointer: coarse`, cel cu două spații în față)
+o('T04', CS, "  .dialog-biblioteca .bib-file [role='tab'],\n  .dialog-biblioteca .bib-categorii button,", "  .dialog-biblioteca .bib-categorii button,", 'e2e',
   'la atingere, filele bibliotecii rămân mici')
-o('T05', CS, "@media (pointer: coarse) {\n  .meniu-extensii [role='menuitem'],", "@media (pointer: fine) {\n  .meniu-extensii [role='menuitem'],", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (8ab8dfb1d: blocul atingerii începe acum cu × al filei, `.fila-inchide`)
+o('T05', CS, "@media (pointer: coarse) {\n  .fila-inchide {", "@media (pointer: fine) {\n  .fila-inchide {", 'e2e',
   'la atingere, rândurile meniului rămân de 30 px')
 o('T06', CS, ":root[data-densitate='mare'] .meniu-extensii [role='menuitem'],\n", ":root[data-densitate='mica'] .meniu-extensii [role='menuitem'],\n", 'e2e',
   'la densitatea mare, meniul rămâne strâns')

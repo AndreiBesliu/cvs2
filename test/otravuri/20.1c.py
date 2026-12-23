@@ -29,11 +29,13 @@ o('B06', MS, '  for (const r of pastrate) if (r.la < pana && !folosite.has(r.amp
   '  for (const r of pastrate) if (r.la < pana) s.push(r.amprenta);', 'stocare', 'se șterg și rețelele folosite')
 
 # ── Ușa modelelor ───────────────────────────────────────────────────────────────────────────────────────────────────
-o('U01', FI, "  return /\\.stl$/i.test(nume) || MIME_STL.includes(tip);", "  return /\\.stl/i.test(nume) || MIME_STL.includes(tip);", 'stocare',
+# 3.Bs (23.12): U01–U03 mutate pe codul de azi (757be427d, cf63ecb5e, f73802a56, d1c8b599d: o singură expresie pentru toate
+# extensiile modelelor, plus MIME_ALTE); ancorele lasă lista extensiilor afară, ca un format nou să nu le golească
+o('U01', FI, ")$/i.test(nume) || MIME_STL", ")/i.test(nume) || MIME_STL", 'stocare',
   '„.stl” oriunde în nume')
-o('U02', FI, "  return /\\.stl$/i.test(nume) || MIME_STL.includes(tip);", "  return /\\.stl$/.test(nume) || MIME_STL.includes(tip);", 'stocare',
+o('U02', FI, ")$/i.test(nume) || MIME_STL", ")$/.test(nume) || MIME_STL", 'stocare',
   '„.STL” cu majuscule nu e model')
-o('U03', FI, "  return /\\.stl$/i.test(nume) || MIME_STL.includes(tip);", "  return /\\.stl$/i.test(nume);", 'stocare', 'tipul MIME nu contează')
+o('U03', FI, "test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);", "test(nume);", 'stocare', 'tipul MIME nu contează')
 
 # ── Celula aleasă singură ───────────────────────────────────────────────────────────────────────────────────────────
 o('A01', CA, '  const x = Math.max(marime[0], marime[1]) / 4000;', '  const x = Math.max(marime[0], marime[1], marime[2]) / 4000;', 'celula',
@@ -60,7 +62,8 @@ o('P04', CM, "  if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, mo
 # ── Fereastra „Model 3D” (e2e) ──────────────────────────────────────────────────────────────────────────────────────
 o('F01', FM, '    const u = UNITATI[unitate] * s,', '    const u = UNITATI[unitate],', 'e2e', 'precizia automată ignoră mărimea')
 o('F02', FM, "    unitate, fata, tura, ...(oglX ? { oglX } : {}),", "    unitate, fata, ...(oglX ? { oglX } : {}),", 'e2e', '„Rotește 90°” nu rotește')
-o('F03', FM, "      setCitit(r.ok ? r : { ok: false, motiv: REFUZ_CITIRE[r.motiv], ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });",
+# 3.Bs (23.12): mutată pe codul de azi (cf63ecb5e: cheia refuzului vine din `cheieRefuzCitire`, după formatul fișierului)
+o('F03', FM, "      setCitit(r.ok ? r : { ok: false, motiv: cheieRefuzCitire(format, r.motiv, r.triunghiuri), ...(r.triunghiuri === undefined ? {} : { n: r.triunghiuri }) });",
   "      setCitit(r.ok ? r : { ok: false, motiv: 'import.model.refuz.altul' });", 'e2e', 'refuzul fără motivul lui')
 o('F04', FM, "                  {citit.scoase > 0 && <p className=\"mic\" data-testid=\"model-scoase\">", "                  {citit.scoase > 9 && <p className=\"mic\" data-testid=\"model-scoase\">",
   'e2e', 'triunghiurile scoase nespuse')
