@@ -605,6 +605,10 @@
       "ro": "`t()` en / ro: compilatorul refuză cheia lipsă, cheia în plus și pluralul românesc fără `few` (controale `@ts-expect-error`, probate și invers). ErrorBoundary + jurnalul local (50 de intrări, depozitul care aruncă trece în memorie) + „Copiază raportul”. Configul de la gazdă (`/config.json`, valibot). CSP fără `unsafe-eval` / `unsafe-inline`, doar în build: Edge refuză `eval` sub el, iar martorul fără CSP îl execută. 19 teste unitare, 7 e2e. A doua trecere: tipul importului CSS.",
       "en": "`t()` en / ro: the compiler rejects a missing key, an extra key and a Romanian plural without `few` (`@ts-expect-error` controls, tested both ways). ErrorBoundary + local log (50 entries; a storage that throws falls back to memory) + “Copy report”. Config from the host (`/config.json`, valibot). CSP without `unsafe-eval` / `unsafe-inline`, build only: Edge refuses `eval` under it, while the control without CSP runs it. 19 unit tests, 7 e2e. Second pass: the CSS import type."
     },
+    "0f394bf218253a32": {
+      "ro": "**Cele șase contestate, îndreptate** (commit-ul „3.Bs-c”; fără mașină): C09 (`16.A-e3`) și F05 (`3.Xi-2`), scoase deși codul există încă, mutate înapoi pe garda de azi, cu nota echivalenței; E02 (`3.Xa`) pe ramura serviciului necunoscut, iar mutarea mai largă a agentului păstrată ca E02b; setul e2e al lui `16.A-b4` primește `exportFrezeInapoi.spec.ts`; notele lui L05 și F18.",
+      "en": "**The six contested poisons, fixed** (commit „3.Bs-c”; no machine): C09 (`16.A-e3`) and F05 (`3.Xi-2`), removed although their code still exists, moved back onto today's guard, with the equivalence note; E02 (`3.Xa`) onto the unknown-service branch, with the agent's broader move kept as E02b; the e2e set of `16.A-b4` gets `exportFrezeInapoi.spec.ts`; notes for L05 and F18."
+    },
     "0f82a1df3ad8d4e9": {
       "ro": "Cotele: fereastra Setări, cu secțiunea Cotele",
       "en": "Dimensions: the Settings window, with the Dimensions section"
@@ -829,6 +833,10 @@
       "ro": "Fereastra exportului „pe hârtie”",
       "en": "The export window \"on paper\""
     },
+    "14708a84e11414ed": {
+      "ro": "Otrăvurile fără țintă mutate automat",
+      "en": "Untargeted poisons moved automatically"
+    },
     "147973612cc55fc8": {
       "ro": "Conturile clienților: contul în aplicație, adus din etapa 14",
       "en": "Customer accounts: the account in the app, brought forward from stage 14"
@@ -892,6 +900,10 @@
     "165ed8a43e5b7b6e": {
       "ro": "Profilurile programelor de laser",
       "en": "Laser software profiles"
+    },
+    "166e4a0147118427": {
+      "ro": "**Restul de 815, mutate de agenți** (commit-ul „3.Bs-b”; fără mașină; „Cu agenți (Recommended)”: 34 de agenți, ~29 min, ~23,8 M de tokeni): câte un agent pe lot de liste a mutat fiecare otravă pe codul care a înlocuit-o, cu nota commit-ului, sau a scos-o, cu motivul: 809 mutate, 9 scoase. Doi verificatori au judecat cele 51 nesigure sau scoase: 45 bune, 4 îndoielnice, 2 greșite. Lista cunoscutelor, goală; `PLAFON` 0.",
+      "en": "**The remaining 815, moved by agents** (commit „3.Bs-b”; no machine; „With agents (Recommended)”: 34 agents, ~29 min, ~23.8 M tokens): one agent per batch of lists moved each poison onto the code that replaced it, with a note naming the commit, or removed it, with the reason: 809 moved, 9 removed. Two checkers judged the 51 uncertain or removed ones: 45 good, 4 doubtful, 2 wrong. The known list is empty; `PLAFON` 0."
     },
     "167efdf9d2d97663": {
       "ro": "Profilul pe orice contur: și pe cele deschise, pe o parte (stânga / dreapta), la nivelul CAM, pentru importul SVG (din 09.10, lângă 2.7: n-are contururi deschise până la import)",
@@ -3089,6 +3101,10 @@
       "ro": "așezarea pe rânduri, vărsarea pe foaia 2, plăcuțele din CSV",
       "en": "row layout, spilling onto sheet 2, name plates from a CSV"
     },
+    "4e706a7825a58e05": {
+      "ro": "**Probele otrăvurilor scăpate la rulare** (commit-ul „3.Bs-e”; fără mașină): P09 (`simulare.py`): proba „prin aer” cere acum și V-ul și profilul, nu doar bila; C13 (`15.C-b1`): un rând de manifest cu un fel necunoscut pe calea modelelor, refuzat după fel. Fiecare probă trece pe codul de azi și prinde otrava ei.",
+      "en": "**Tests for the poisons that escaped the run** (commit „3.Bs-e”; no machine): P09 (`simulare.py`): the „through the air” test now also asks for the V and the profile, not only the ball; C13 (`15.C-b1`): a manifest row with an unknown kind on the models' path, refused by kind. Each test passes on today's code and catches its poison."
+    },
     "4e7c5753dc6f15c1": {
       "ro": "**Progresul etapelor viitoare în cronologie** (ADR 0077; „si tot nu vad in acest timeline ce progres avem deja facut”, cu captura cronologiei: etapele 5, 6 și 14 gri, doar cu ↑N). O etapă fără fișă își umple bara din rândurile de prag pe care le închide (coloana „Închide” din plan, cu starea din `ACOPERIRE-ARTCAM-DESKPROTO.md`: făcut întreg, în lucru pe jumătate), în verdele stins al lucrului făcut înainte, cu mostra lui în legendă; textul spune câte rânduri sunt făcute și câte puncte n-au rând în prag. Etapa 6 (editorul de vectori) apare plină, etapa 5 la o optime (buzunarul în lucru); etapa 14 rămâne cu ↑2 (adminul n-are rânduri de prag). **Treceri:** (1) legătura punct → rând (numele care începe cu punctul, altfel singurul cu toate cuvintele lui; ambiguu = nemăsurat), poarta pe starea rândurilor, probele pe fixtură, pe arborele real și pe emulatoare (umplerea vizibilă, cu înălțimea ei); mutațiile 7 / 7 prinse, una echivalentă (o verificare de prisos, scoasă din cod).",
       "en": "**The progress of future stages on the timeline** (ADR 0077; the owner’s note that the timeline still did not show the progress already made, with a screenshot of it: stages 5, 6 and 14 grey, only with ↑N). A stage without a sheet fills its bar from the threshold rows it closes (the “Closes” column of the plan, with the state from `ACOPERIRE-ARTCAM-DESKPROTO.md`: done counts whole, in progress counts half), in the muted green of work done early, with its swatch in the legend; the text says how many rows are done and how many items have no threshold row. Stage 6 (the vector editor) shows full, stage 5 at one eighth (the pocket in progress); stage 14 keeps ↑2 (the admin has no threshold rows). **Passes:** (1) the item → row link (the name that starts with the item, otherwise the only one with all its words; ambiguous = unmeasured), the gate on the state of the rows, the checks on the fixture, on the real tree and on the emulators (the fill visible, with its height); mutations 7 / 7 caught, one equivalent (a redundant check, removed from the code)."
@@ -3800,6 +3816,10 @@
     "5fd7dd989b9b86db": {
       "ro": "Rampa (ADR 0029, documentul v6): bucla tăiată continuu, intrarea rotită, compusă cu urechile (portată, `docs/PORTARE.md` §3.2)",
       "en": "Ramp (ADR 0029, document v6): the loop cut continuously, the rotated entry, combined with tabs (ported, `docs/PORTARE.md` §3.2)"
+    },
+    "5fd8e66706054f38": {
+      "ro": "Probele otrăvurilor scăpate la rulare",
+      "en": "Tests for the poisons that escaped the run"
     },
     "5fe5a4a2184ea2db": {
       "ro": "Alinierea ca bloc",
@@ -5221,6 +5241,10 @@
       "ro": "**Greutatea pieselor de deasupra în verificarea din „Modelul”** (fără mașină; ADR 0348, acceptat cu recomandările liniei la cuvântul owner-ului din 14.12, „mergem cu recomandarile tale”, dat mai departe de sesiunea principală: „Greutatea de deasupra: după pinion. Întâi ADR-ul nou […] Apoi codul, cu recomandările aplicate, fără să aștepți răspunsurile.”; schimbă decizia 2 din ADR 0347; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`). O bucată care stă pe alte piese, fără prindere, își dă greutatea, cu ce poartă, celor de dedesubt, de sus în jos: pe un singur suport toată, în centrul ei; pe mai multe locuri de contact, împărțită ca o pârghie (norma minimă, fără părți negative). O sarcină care cade ea însăși nu apasă. Bucata de dedesubt ar cădea sau se răstoarnă „sub greutatea pieselor de deasupra”, cu semnul galben de până acum. Probele întâi: unitare, pe hârtie (`trenulet.verificare.greutate.test.ts`, nouă, cu împărțirea pe nouă cazuri), proba lui 3.Cg-3 adusă la regula nouă, cu martorul; în browser, +2 (`trenulet.verificare.spec.ts`); textul de ajutor în ambele limbi. Otrăvurile `3.Cg-5.py`: 21 / 21, plus martorul; M04, M09 și M14 prinse abia după trei probe noi (cutia de pe punte, consola-trapez, banca cu piciorul scurt); M15, echivalentă, scoasă cu paza ei. Easy 3Draw 18.78.0.",
       "en": "**The weight of the pieces on top in the check of “The model”** (no machine; ADR 0348, accepted with the line’s recommendations at the owner’s word of 14.12, “mergem cu recomandarile tale” (“we go with your recommendations”), passed on by the main session: “The weight on top: after the sprocket. First the new ADR […] Then the code, with the recommendations applied, without waiting for the answers.”; changes decision 2 of ADR 0347; in the line’s cloud session, on `wip/3.Xh-biblioteca-ui`). A chunk resting on other pieces, with no connection, passes its weight, with what it carries, to the ones below, from the top down: on a single support all of it, at its centre; on several contact places, split like a lever (minimum norm, no negative parts). A load that falls itself does not press. The chunk below would fall or tips over “under the weight of the pieces on top”, with the yellow sign so far. Probes first: unit, on paper (`trenulet.verificare.greutate.test.ts`, nine, with the split on nine cases), the 3.Cg-3 probe brought to the new rule, with the witness; in the browser, +2 (`trenulet.verificare.spec.ts`); the help text in both languages. Poisons `3.Cg-5.py`: 21 / 21, plus the witness; M04, M09 and M14 caught only after three new probes (the box on the deck, the trapezoid console, the bench with the short leg); M15, equivalent, removed with its guard. Easy 3Draw 18.78.0."
     },
+    "89010a5205ce1243": {
+      "ro": "**Comanda „id” a uneltei de otrăvuri** (commit-ul „3.Bs-0”; fără mașină): `scripts/otravuri.py LISTA id ID [ID ...]` rulează otrăvurile alese, fiecare pe setul ei, în ordinea dată; un id greșit oprește comanda înaintea oricărei otrăvi. Pentru rularea otrăvurilor reparate, una câte una („lot” merge după poziție, „tinte” pe un singur fișier). Proba întâi; otrăvurile `3.Bs` 5 / 5.",
+      "en": "**The „id” command of the poison tool** (commit „3.Bs-0”; no machine): `scripts/otravuri.py LISTA id ID [ID ...]` runs the chosen poisons, each on its own set, in the given order; a wrong id stops the command before any poison. For running the repaired poisons one by one („lot” goes by position, „tinte” on a single file). Test first; the `3.Bs` poisons 5 / 5."
+    },
     "8914fd243842346f": {
       "ro": "Zonele inaccesibile ale unui model 3D",
       "en": "The inaccessible zones of a 3D model"
@@ -6637,6 +6661,10 @@
       "ro": "Desenele fișei reliefului în fereastra exportului",
       "en": "The relief sheet's drawings in the export window"
     },
+    "aeb5ed0d58f50fa4": {
+      "ro": "Verificarea adversarială a tuturor celor 935",
+      "en": "Adversarial check of all 935"
+    },
     "af2f5cd6c3409f38": {
       "ro": "Desenele și pozele buzunarului și ale găuririi",
       "en": "Drawings and pictures for the pocket and for drilling"
@@ -7053,6 +7081,10 @@
       "ro": "**Fonturile SVG cu o singură linie, aduse din etapa 7** (fără mașină; ADR 0140 §7; „Da, continuă”, la „Continui cu fonturile SVG cu o singură linie (felia 7.6↑b) sau trec întâi la textul vertical?”). Fonturile de gravură în formatul SVG (Hershey, EMS, fontul SVG al lui Relief) se încarcă în Fonturile mele: fișierul se recunoaște după conținut (un `<font>` într-un XML; un desen SVG nu e un font) și trece prin aceeași ușă ca un TTF, cu o singură față. Cititorul (`src/text/fontSvg.ts`): garda entităților importului SVG, mărimile după SVG 1.1 (majuscula e vârful lui H), căile citite cu parserul importului (o subcale fără Z e o trăsătură deschisă, una cu Z o buclă), crenarea `hkern` (pe caractere, intervale și nume); o glifă cu un arc se sare, numărată. Recunoașterea cu o singură linie e cea din 7.6↑; un font SVG plin e un font obișnuit. Regula buclei își păstrează acum punctul final (cubica de închidere a unui O). Bucata textului 16,8 → 18,2 kB gzip; pornirea neschimbată (98,6, cu ușa 102,2 / 110 kB), totalul 445,6 → 447,2 / 500. **Treceri:** (1) cititorul, ușa și oracolul; găsite pe drum: un ciclu de importuri între cele două cititoare (tipurile fontului, mutate în `tipFont.ts`) și ușa SVG întreagă trasă în bucata textului de garda entităților (mutată, neschimbată, în `entitatiXml.ts`); (2) probele care lipseau: parserul ca în browser (documentul parțial cu `<parsererror>`), garda înaintea parserului, mărimile implicite, dublurile, intervalele cu „?”, fereastra fișierelor. **Probele:** oracolul (`fonturi_svg`: xml.etree și `parse_path` din fontTools; 5 cazuri: fontul SVG al lui Relief, unul de probă cu toate comenzile, unul plin), pe hârtie (majusculele; H-ul lui Relief SVG e H-ul TTF-ului; pozițiile și crenarea fontului de probă; trăsătura de după Z), refuzurile, e2e-ul (Relief SVG încărcat, gravat pe linie, editat după reîncărcare). **Otrăvurile** din `test/otravuri/7.6b.py`: 27; 25 prinse din prima (24 unitare, F01 prin e2e), două scăpate: U05, o probă lipsă (un desen cu `<font-face>`, fără `<font>`), adăugată; R05, echivalentă (parserul pune singur M-ul după Z), cu ramura moartă scoasă din cititor.",
       "en": "**Single-line SVG fonts, brought forward from stage 7** (no machine; ADR 0140 §7; “Yes, go on”, to “Shall I go on with the single-line SVG fonts (slice 7.6↑b) or do the vertical text first?”). Engraving fonts in the SVG format (Hershey, EMS, the SVG font of Relief) load into My fonts: the file is recognised by its content (a `<font>` in an XML; an SVG drawing is not a font) and goes through the same door as a TTF, with a single face. The reader (`src/text/fontSvg.ts`): the SVG import's entity guard, the sizes by SVG 1.1 (the capital height is the top of H), the paths read with the import's parser (a subpath without Z is an open stroke, one with Z a loop), `hkern` kerning (by characters, ranges and names); a glyph with an arc is skipped, and counted. The single-line recognition is the one from 7.6↑; a filled SVG font is an ordinary font. The loop rule now keeps its final point (the closing cubic of an O). The text chunk 16.8 → 18.2 kB gzip; startup unchanged (98.6, with the door 102.2 / 110 kB), total 445.6 → 447.2 / 500. **Passes:** (1) the reader, the door and the oracle; found on the way: an import cycle between the two readers (the font types, moved to `tipFont.ts`) and the whole SVG door pulled into the text chunk by the entity guard (moved, unchanged, to `entitatiXml.ts`); (2) the missing tests: the parser as in the browser (the partial document with `<parsererror>`), the guard before the parser, the default sizes, the duplicates, the ranges with “?”, the file window. **Tests:** the oracle (`fonturi_svg`: xml.etree and fontTools' `parse_path`; 5 cases: Relief's SVG font, a test font with every command, a filled one), on paper (the capital heights; the H of Relief SVG is the H of the TTF; the positions and kerning of the test font; the stroke after Z), the refusals, the e2e (Relief SVG loaded, engraved on the line, edited after a reload). **Mutations** from `test/otravuri/7.6b.py`: 27; 25 caught first time (24 unit, F01 through e2e), two escaped: U05, a missing test (a drawing with `<font-face>` and no `<font>`), added; R05, equivalent (the parser itself puts the M after Z), with the dead branch removed from the reader."
     },
+    "b9a04b0656b466fd": {
+      "ro": "Comanda „id” a uneltei de otrăvuri",
+      "en": "The „id” command of the poison tool"
+    },
     "ba2407364fdb89e0": {
       "ro": "Refuzurile din extensia barei, în zona „mesaj”",
       "en": "The tool bar refusals, in the “message” zone"
@@ -7121,6 +7153,10 @@
       "ro": "„Trimite la imprimantă” din Easy 3Draw și „Din Easy 3Draw…” la imprimantă",
       "en": "“Send to printer” from Easy 3Draw and “From Easy 3Draw…” at the printer"
     },
+    "bbceb2e225773791": {
+      "ro": "Cele șase contestate, îndreptate",
+      "en": "The six contested poisons, fixed"
+    },
     "bbd04b3d00d93505": {
       "ro": "3.Xj (căutarea și categoriile, ADR 0233, acceptat)",
       "en": "3.Xj (search and categories, ADR 0233, accepted)"
@@ -7164,6 +7200,10 @@
     "bc36e9cc1802d0e3": {
       "ro": "Spațiul și suprapunerea dintre bucăți",
       "en": "The gap and the overlap between pieces"
+    },
+    "bc37410850019ee9": {
+      "ro": "**Verificarea adversarială a tuturor celor 935** (commit-ul „3.Bs-d”; fără mașină; „Verifică toate acum”, owner-ul: 31 de agenți, ~16 min, ~21,1 M de tokeni): 26 de verificatori, câte unul pe lot, au încercat să respingă fiecare otravă mutată: 917 bune, 14 îndoielnice (echivalente cunoscute sau nevăzute de setul lor), 4 greșite, îndreptate: V14 (`10.3d`) pe conversie, nu pe tăiere; E01 (`15.Ca2`) pe `citesteLista`; D11 (`20.1d-1`), unde ancora nouă ar fi fost o eroare de sintaxă, pe bucla din `job.ts`; C12 (`3.Cm-4`) pe ventilator, nu pe duza Kort. Setul `svg` al lui `2.3c-b` primește `otravuri.23c.test.ts` (S13).",
+      "en": "**Adversarial check of all 935** (commit „3.Bs-d”; no machine; „Check them all now”, the owner: 31 agents, ~16 min, ~21.1 M tokens): 26 checkers, one per batch, tried to refute every moved poison: 917 good, 14 doubtful (known equivalents or not exercised by their set), 4 wrong, fixed: V14 (`10.3d`) onto conversion, not cutting; E01 (`15.Ca2`) onto `citesteLista`; D11 (`20.1d-1`), where the new anchor would have been a syntax error, onto the loop in `job.ts`; C12 (`3.Cm-4`) onto the fan, not the Kort nozzle. The `svg` set of `2.3c-b` gets `otravuri.23c.test.ts` (S13)."
     },
     "bc63de1321a9150e": {
       "ro": "Conturile clienților și raportările lor",
@@ -7948,6 +7988,10 @@
     "d4ae1d95c08d4f07": {
       "ro": "da; **proba închisă pornește în săptămâna 15**",
       "en": "yes; **the closed trial starts in week 15**"
+    },
+    "d4ae9596bb5db755": {
+      "ro": "Restul de 815, mutate de agenți",
+      "en": "The remaining 815, moved by agents"
     },
     "d4d00339903ec776": {
       "ro": "Tasta fiecărei unelte, pe butonul ei",
@@ -9204,6 +9248,10 @@
     "f6a65f9554963a48": {
       "ro": "Biarcele (ADR 0033): cubica devine arce sub toleranța proiectului (0,001 mm), cu abaterea în ambele sensuri, eșecuri explicite, bugetul de toleranță într-un singur loc; doar geometria, cu oracolul",
       "en": "Biarcs (ADR 0033): the cubic becomes arcs within the project tolerance (0.001 mm), with the deviation in both directions, explicit failures, the tolerance budget in a single place; geometry only, with the oracle"
+    },
+    "f6b5697dd1d57297": {
+      "ro": "**Otrăvurile fără țintă mutate automat** (commit-ul „3.Bs-a”; fără mașină; în sesiunea principală, pe `wip/3.Bs-otravuri`; „Poartă + toate acum”): din cele 978, triajul pe istoria git a găsit 163 care se pot muta fără judecată: indentarea schimbată, codul mutat în alt fișier (cu redenumirile `.js` → `.ts` din 3.Tb), ancorele dublate lungite cu context. Fiecare listă atinsă are la capăt nota id-urilor mutate. Lista cunoscutelor: 978 → 815.",
+      "en": "**Untargeted poisons moved automatically** (commit „3.Bs-a”; no machine; in the main session, on `wip/3.Bs-otravuri`; „Gate + all now”): of the 978, triage over the git history found 163 that can be moved without judgement: changed indentation, code moved to another file (with the `.js` → `.ts` renames of 3.Tb), duplicated anchors lengthened with context. Each list touched ends with a note of the moved ids. The known list: 978 → 815."
     },
     "f6bb259ae5e8b83b": {
       "ro": "Raportorul din client (P0, partea 1b): erorile jurnalului local pleacă spre `logClientError`, cu SDK-ul adus la prima eroare; App Check cu cheia instanței citită de la gazdă; CSP-ul; măsurat pe test: 200 cu token, 401 fără",

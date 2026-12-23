@@ -24187,3 +24187,58 @@ listei în `docs/otravuri.md`. Probele întâi; otrăvurile `3.Br` 12 / 12, cu v
 **Started:** 23.12, 22:05.
 
 **Completed:** 23.12. Plafonul exact, excepția `.md` scrisă, titlul probei îndreptat; otrăvurile `3.Br` 13 / 13.
+
+## 2026-12-23 — Felia 3.Bs-1: otrăvurile fără țintă mutate automat (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, 23.12, la întrebarea despre cele 978 de otrăvuri VOID: „Poartă + toate acum”.
+
+**Started:** 23.12, 20:15.
+
+**Completed:** 23.12. Triajul pe istoria git: 163 mutate fără judecată (indentarea, codul mutat, ancorele dublate lungite),
+pe `wip/3.Bs-otravuri` (commit-ul „3.Bs-a”); lista cunoscutelor 978 → 815.
+
+## 2026-12-23 — Felia 3.Bs-2: comanda „id” a uneltei de otrăvuri (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bs (rularea otrăvurilor reparate, una câte una).
+
+**Started:** 23.12, 21:10.
+
+**Completed:** 23.12. `scripts/otravuri.py LISTA id ID [ID ...]` (commit-ul „3.Bs-0”); proba întâi, otrăvurile `3.Bs` 5 / 5.
+
+## 2026-12-23 — Felia 3.Bs-3: restul de 815, mutate de agenți (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, la „Fac asta în paralel cu agenți sau singur?”: „Cu agenți (Recommended)”.
+
+**Started:** 23.12, 21:04.
+
+**Completed:** 23.12. 34 de agenți (~29 min, ~23,8 M de tokeni): 809 mutate, 9 scoase; cele 51 nesigure, judecate de doi
+verificatori (45 bune, 4 îndoielnice, 2 greșite). Lista cunoscutelor, goală; `PLAFON` 0 (commit-ul „3.Bs-b”).
+
+## 2026-12-23 — Felia 3.Bs-4: cele șase contestate, îndreptate (Model: Claude Opus 5.5)
+
+**Prompt:** verdictele verificatorilor din 3.Bs-3.
+
+**Started:** 23.12, 21:34.
+
+**Completed:** 23.12. C09 și F05 mutate înapoi, E02 pe ramura serviciului necunoscut (plus E02b), setul lui A01 lărgit,
+notele lui L05 și F18 (commit-ul „3.Bs-c”).
+
+## 2026-12-23 — Felia 3.Bs-5: verificarea adversarială a tuturor celor 935 (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, la „Verific cu agenți toate cele 928 de mutări acum, sau doar otrăvurile care scapă la rulare?”:
+„Verifică toate acum”. Prima pornire a workflow-ului fusese oprită de auto mode; a doua, după răspuns.
+
+**Started:** 23.12, 21:58.
+
+**Completed:** 23.12. 31 de agenți (~16 min, ~21,1 M de tokeni): 917 bune, 14 îndoielnice, 4 greșite (V14, E01, D11, C12),
+îndreptate, plus setul lui S13 (commit-ul „3.Bs-d”; în mesajul lui, cuvântul `continue`, scris între apostroafe inverse,
+a fost executat de shell și lipsește din text).
+
+## 2026-12-23 — Felia 3.Bs-6: probele otrăvurilor scăpate la rulare (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „ok, continua”, cât rulează otrăvurile reparate.
+
+**Started:** 23.12, 22:16.
+
+**Completed:** 23.12. P09 (`simulare.program.test.ts`: V-ul și profilul prin aer) și C13 (`fisierCvs2.test.ts`: felul
+necunoscut pe calea modelelor), fiecare prinsă de proba ei (commit-ul „3.Bs-e”).
