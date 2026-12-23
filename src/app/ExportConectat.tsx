@@ -219,7 +219,7 @@ function randuriFoii(
       samanta: samantaDin(piesa.id),
       // Rândul din listă (felia 28.8↑s): numele piesei dat de om sau forma, apoi locul, pe rândul de dedesubt.
       lista: randLista(e, piesa, o.noduri.length),
-      ...(grosime !== undefined ? { grosime } : {}),
+      grosime,
       ...cuMaterial,
       // Câte căi deschise taie operația (ADR 0037 §12): dialogul nu oferă ce refuză exportul pe ele.
       deschise: o.noduri.filter((n) => {
