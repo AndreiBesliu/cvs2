@@ -208,6 +208,11 @@ test('bucata regulii căzută se cere din nou la selecția următoare, cu bara l
   await adauga(page, 'dreptunghi');
   await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
   await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
+  // Locul pe rezervă, cu Transformarea: forma stă jos pe foaie, deci sub ea (16 + 34 + 10 px) nu încape bara; rezerva o ține
+  // la marginea zonei, peste formă, iar regula o pune deasupra.
+  await page.locator('[data-unealta="transformare"]').click();
+  await expect(page.locator('[data-maner="rotire"]')).toHaveCount(1);
+  const peRezerva = (await page.locator('.bara-selectie').boundingBox())!;
   // Nimic ales (forma ștearsă), apoi o selecție nouă: bara se vede din prima randare (rezerva ține cât se reîncearcă).
   await page.keyboard.press('Delete');
   await expect(page.locator('.bara-selectie')).toHaveCount(0);
@@ -220,12 +225,15 @@ test('bucata regulii căzută se cere din nou la selecția următoare, cu bara l
   });
   await adauga(page, 'dreptunghi');
   await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
+  await page.locator('[data-unealta="transformare"]').click();
   // Doar Edge din Windows ține eșecul (o cerere); în rest, reîncercarea chiar cere bucata din nou.
   if (process.platform === 'win32') {
     await expect.poll(() => cereri).toBeGreaterThanOrEqual(1);
     expect(cereri).toBeLessThanOrEqual(2);
   } else {
     await expect.poll(() => cereri).toBe(2);
+    // După reîncercare, locul îl dă regula: deasupra formei, departe de locul de pe rezervă.
+    await expect.poll(async () => (await page.locator('.bara-selectie').boundingBox())!.y).toBeLessThan(peRezerva.y - 100);
   }
   expect(await page.evaluate(() => (window as unknown as { ascunsa: boolean }).ascunsa), 'bara, ascunsă cât se reîncearcă').toBe(false);
   await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);

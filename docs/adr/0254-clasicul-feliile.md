@@ -441,6 +441,18 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-47)
+
+Recenzia lui -45 și -46 (51225907566): proba reîncercării accepta 1 sau 2 cereri, iar prima cerere, cea oprită, dădea deja
+1, deci proba trecea și fără nicio reîncercare (otrava R01 scăpa).
+
+- **Proba dovedește reîncercarea:** unde browserul reîncearcă (orice în afară de Windows, deci și CI-ul), cere exact 2
+  cereri și, după reîncercare, locul dat de regulă: cu Transformarea, forma de jos de pe foaie nu lasă loc barei dedesubt,
+  deci rezerva o ține la marginea zonei, iar regula o pune deasupra formei (proba cere bara cu peste 100 px mai sus). Pe
+  Windows, unde Edge ține eșecul, rămâne comportamentul de rezervă din -46 (1 sau 2 cereri, bara la vedere, o eroare).
+- **R01, rulată din nou: prinsă.** Ancorele listelor 28.2-42, -44, -45, neschimbate.
+- **Pornirea**, cu ușa și cu Atelierul: 124,775 / 125 kB, neschimbată față de -46 (doar proba).
+
 ## Implementarea (28.2↑-46)
 
 Recenzia lui -45 (51223283971):
@@ -455,7 +467,7 @@ Recenzia lui -45 (51223283971):
 - **Probele întâi:** `bara.selectie.zona.spec.ts`: reîncercarea acceptă pe Windows 1 sau 2 cereri, ca `la-cerere.spec.ts` (în rest cere 2), dar cere
   bara la vedere în timpul reîncercării și o singură eroare; cu bucata căzută la fiecare cerere, trei selecții dau tot o
   eroare. `noduri.refuz.spec.ts` (+1, mânerul). Roșii pe codul lui -45 (bara ascunsă, „3 erori”).
-- **Otrăvurile:** 28.2-45 (N02, R04, R05; R01 mutată), C02 din 28.2-42 mutată.
+- **Otrăvurile:** 28.2-45 (N02, R04, R05), C02 din 28.2-42 mutată; R01, mutată, prinsă abia în -47.
 - **Pornirea**, cu ușa și cu Atelierul: 124,775 / 125 kB (+0,049 față de -44, cu -45; din care -46, +0,025: rezerva ținută
   și eroarea o dată).
 

@@ -24073,3 +24073,12 @@ următoare și ținută în zona liberă, cu golurile regulii; verificarea moart
 
 **Completed:** 23.12. Eroarea bucății regulii căzute, o singură dată pe sesiune; rezerva ținută cât se reîncearcă; proba
 mânerului tras refuzat; ADR 0254 spune că pe Edge din Windows rezerva rămâne până la reîncărcare.
+
+## 2026-12-23 — Felia 28.2↑-47: proba reîncercării bucății regulii (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51225907566, „Fă 28.2↑-47”.
+
+**Started:** 23.12, 02:35.
+
+**Completed:** 23.12. Proba reîncercării cere 2 cereri în afară de Windows și, după reîncercare, locul dat de regulă (bara
+deasupra formei); R01, prinsă.
