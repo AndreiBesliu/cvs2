@@ -92,9 +92,13 @@ test('elicea cu bilă sau cu V prin aer (deasupra feței) nu e refuzată: nu tai
     { tip: 'rapida', la: { Z: 5 } }, { tip: 'rapida', la: { X: 30, Y: 20 } },
     { tip: 'arc', la: { X: 30, Y: 20, Z: 1 }, centru: { x: 20, y: 20 }, sens: 'trigonometric', avans: 1000 },
   ];
-  const r = pregatesteProgram(program(m, { ...PLATA6, forma: { tip: 'bila' } }), 0);
-  assert.ok(r.ok, JSON.stringify(r));
-  assert.equal(r.mutari.length, 0);
+  // V-ul și profilul, refuzate în material, trec prin aer: nu taie nimic (otrava P09 din simulare.py, scăpată în 3.Bs).
+  const forme = [{ tip: 'bila' }, { tip: 'v', unghi: 60 }, { tip: 'profil', puncte: [[0, 0], [3, 3]] }] as const;
+  for (const forma of forme) {
+    const r = pregatesteProgram(program(m, { ...PLATA6, forma }), 0);
+    assert.ok(r.ok, `${forma.tip}: ${JSON.stringify(r)}`);
+    assert.equal(r.mutari.length, 0, forma.tip);
+  }
 });
 
 test('scula și numerele invalide sunt refuzate, cu motiv', () => {
