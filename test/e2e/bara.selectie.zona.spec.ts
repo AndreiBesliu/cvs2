@@ -195,7 +195,10 @@ test('fără bucata regulii, bara selecției stă sub formă, iar eroarea ajunge
 });
 
 // Felia 28.2↑-45 (recenzia 51209132910): rezerva nu e definitivă: bucata regulii se cere din nou la selecția următoare.
-test('bucata regulii căzută se cere din nou la selecția următoare', async ({ page }) => {
+// Felia 28.2↑-46 (recenzia 51223283971): Edge din Windows ține eșecul unui `import()` până la reîncărcare (ADR 0042), deci
+// pe Windows proba acceptă 1 sau 2 cereri, ca `la-cerere.spec.ts` (în rest cere 2); cere însă bara la vedere pe rezervă, și în timpul reîncercării, și
+// o singură eroare în jurnal.
+test('bucata regulii căzută se cere din nou la selecția următoare, cu bara la vedere și o singură eroare', async ({ page }) => {
   let cereri = 0;
   await page.route(/\/assets\/locBara-[^/]+\.js$/, (r) => { cereri++; return cereri === 1 ? r.abort() : r.continue(); });
   await cuAranjament(page, 'modern');
@@ -204,13 +207,46 @@ test('bucata regulii căzută se cere din nou la selecția următoare', async ({
   await expect(page.getByTestId('bara-editare')).toBeVisible();
   await adauga(page, 'dreptunghi');
   await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
-  await expect.poll(() => cereri).toBe(1);
-  // Nimic ales (forma ștearsă), apoi o selecție nouă.
+  await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
+  // Nimic ales (forma ștearsă), apoi o selecție nouă: bara se vede din prima randare (rezerva ține cât se reîncearcă).
   await page.keyboard.press('Delete');
   await expect(page.locator('.bara-selectie')).toHaveCount(0);
+  await page.evaluate(() => {
+    (window as unknown as { ascunsa: boolean }).ascunsa = false;
+    new MutationObserver(() => {
+      const b = document.querySelector<HTMLElement>('.bara-selectie');
+      if (b && b.style.visibility === 'hidden') (window as unknown as { ascunsa: boolean }).ascunsa = true;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+  });
   await adauga(page, 'dreptunghi');
   await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
-  await expect.poll(() => cereri).toBe(2);
+  // Doar Edge din Windows ține eșecul (o cerere); în rest, reîncercarea chiar cere bucata din nou.
+  if (process.platform === 'win32') {
+    await expect.poll(() => cereri).toBeGreaterThanOrEqual(1);
+    expect(cereri).toBeLessThanOrEqual(2);
+  } else {
+    await expect.poll(() => cereri).toBe(2);
+  }
+  expect(await page.evaluate(() => (window as unknown as { ascunsa: boolean }).ascunsa), 'bara, ascunsă cât se reîncearcă').toBe(false);
+  await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
+});
+
+// Cu bucata căzută la fiecare cerere (ca pe Edge, unde eșecul rămâne până la reîncărcare): bara rămâne pe rezervă, iar
+// jurnalul are tot o singură eroare, oricâte selecții.
+test('bucata regulii căzută mereu: bara rămâne pe rezervă, iar jurnalul are o singură eroare', async ({ page }) => {
+  await page.route(/\/assets\/locBara-[^/]+\.js$/, (r) => r.abort());
+  await cuAranjament(page, 'modern');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  for (let k = 0; k < 3; k++) {
+    await adauga(page, 'dreptunghi');
+    await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
+    await expect(page.locator('.bara-selectie')).not.toHaveCSS('visibility', 'hidden');
+    await page.keyboard.press('Delete');
+    await expect(page.locator('.bara-selectie')).toHaveCount(0);
+  }
+  await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
 });
 
 // Pe rezervă, sus, bara stă în zona liberă (sub bara de meniuri a Clasicului), nu la 72 px fix.

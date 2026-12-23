@@ -24064,3 +24064,12 @@ barei fără bucata regulii.
 
 **Completed:** 23.12. Refuzul unui nod sau mâner tras, spus în zona „mesaj”; rezerva barei, cerută din nou la selecția
 următoare și ținută în zona liberă, cu golurile regulii; verificarea moartă din proba DXF, scoasă.
+
+## 2026-12-23 — Felia 28.2↑-46: rezerva barei pe Edge și mânerul tras (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51223283971, „Repară-l pe aceeași ramură, ca 28.2↑-46, cu proba întâi”.
+
+**Started:** 23.12, 02:05.
+
+**Completed:** 23.12. Eroarea bucății regulii căzute, o singură dată pe sesiune; rezerva ținută cât se reîncearcă; proba
+mânerului tras refuzat; ADR 0254 spune că pe Edge din Windows rezerva rămâne până la reîncărcare.

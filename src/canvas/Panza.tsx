@@ -93,6 +93,8 @@ function culori(): CerereDesen['culori'] {
   };
 }
 
+// Eroarea bucății regulii căzute, scrisă deja în jurnal în această sesiune (felia 28.2↑-46).
+let eroareRegula = false;
 // Rezerva locului barei, cât bucata regulii (`locBara.ts`) n-a venit: sub formă, în zona liberă (fără ea, 72 px sus, 66 jos);
 // cu Transformarea, sub locul etichetei gestului de sub formă, ca regula (felia 28.2↑-45).
 const rezerva: typeof susBaraPeVedere = (v, c, zona, m, _l, _w, h, rotire) => {
@@ -131,16 +133,21 @@ export function Panza({
   // formă, ca înainte de regulă, iar eroarea merge în jurnal (felia 28.2↑-43).
   const [regulaBara, setRegulaBara] = useState<typeof susBaraPeVedere | null>(null);
   const areCutie = cutie !== null && cutie !== undefined;
-  // Căzută, bucata se cere din nou la selecția următoare, ca înainte de regulă (felia 28.2↑-45).
+  // Căzută, bucata se cere din nou la selecția următoare, iar rezerva ține cât se reîncearcă (felia 28.2↑-45). Edge din
+  // Windows ține eșecul unui `import()` până la reîncărcare (ADR 0042): acolo rezerva rămâne toată sesiunea, deci eroarea
+  // se scrie în jurnal o singură dată (28.2↑-46).
+  const reincearca = useRef(false);
   useEffect(() => {
     if (!areCutie) {
-      if (regulaBara === rezerva) setRegulaBara(null);
+      reincearca.current = regulaBara === rezerva;
       return;
     }
-    if (regulaBara) return;
+    if (regulaBara && !reincearca.current) return;
+    reincearca.current = false;
     void import('./locBara.ts').then((m) => { setRegulaBara(() => m.susBaraPeVedere); }, (e: unknown) => {
       setRegulaBara(() => rezerva);
-      reportError(e); // un import căzut e mereu un TypeError
+      if (!eroareRegula) reportError(e); // un import căzut e mereu un TypeError
+      eroareRegula = true;
     });
   }, [areCutie, regulaBara]);
   const observaBara = useRef<ResizeObserver | null>(null);

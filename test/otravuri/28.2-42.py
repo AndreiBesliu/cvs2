@@ -39,7 +39,7 @@ o('L10', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DIST
 E = 'src/app/Editare.tsx'
 E2E += ['test/e2e/noduri.refuz.spec.ts']
 o('C01', P, "      setRegulaBara(() => rezerva);\n", "", 'e2e', 'fără bucata regulii, bara rămâne ascunsă')
-o('C02', P, "      reportError(e); // un import căzut e mereu un TypeError\n", "", 'e2e',
+o('C02', P, "      if (!eroareRegula) reportError(e); // un import căzut e mereu un TypeError\n", "", 'e2e',
   'fără bucata regulii, eroarea nu ajunge în jurnal')
 o('N01', E, """        if (!rez.ok) {
           setMotiv(t(rez.motiv));

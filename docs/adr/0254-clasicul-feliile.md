@@ -441,6 +441,24 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-46)
+
+Recenzia lui -45 (51223283971):
+
+- **Eroarea bucății căzute, o singură dată pe sesiune.** Pe Edge din Windows, reîncercarea lui -45 cere același
+  `import('./locBara.ts')`, iar Edge îi întoarce eșecul ținut (ADR 0042, `la-cerere.spec.ts` acceptă 1 sau 3 cereri): bara
+  rămâne pe rezervă până la reîncărcare, iar fiecare selecție după golire ar fi scris încă o eroare. Acum eroarea se scrie
+  în jurnal doar la prima cădere (`eroareRegula`, la nivelul modulului).
+- **Rezerva ține cât se reîncearcă:** la golirea selecției, starea nu mai trece prin `null`; reîncercarea pornește la
+  selecția următoare cu bara pe rezervă, deci bara se vede din prima randare.
+- **Mânerul tras:** proba lui (litera O a unui șablon de plăcuțe), cu otrava N02.
+- **Probele întâi:** `bara.selectie.zona.spec.ts`: reîncercarea acceptă pe Windows 1 sau 2 cereri, ca `la-cerere.spec.ts` (în rest cere 2), dar cere
+  bara la vedere în timpul reîncercării și o singură eroare; cu bucata căzută la fiecare cerere, trei selecții dau tot o
+  eroare. `noduri.refuz.spec.ts` (+1, mânerul). Roșii pe codul lui -45 (bara ascunsă, „3 erori”).
+- **Otrăvurile:** 28.2-45 (N02, R04, R05; R01 mutată), C02 din 28.2-42 mutată.
+- **Pornirea**, cu ușa și cu Atelierul: 124,775 / 125 kB (+0,049 față de -44, cu -45; din care -46, +0,025: rezerva ținută
+  și eroarea o dată).
+
 ## Implementarea (28.2↑-45)
 
 Recenzia lui -43 și -44 (51209132910):
@@ -449,7 +467,8 @@ Recenzia lui -43 și -44 (51209132910):
   refuz al documentului (literele șablonului unor plăcuțe) se spune în zona „mesaj”, ca la Delete, dublul clic și tipul.
   Înainte, nodul sărea înapoi fără niciun mesaj.
 - **Rezerva barei nu mai e definitivă:** dacă bucata regulii (`locBara.ts`) n-a venit, se cere din nou la selecția
-  următoare (după ce selecția s-a golit). Rezerva e acum o funcție cu semnătura regulii (`rezerva`, în pânză): limitele din
+  următoare (după ce selecția s-a golit). Pe Edge din Windows reîncercarea nu aduce bucata: Edge ține eșecul unui
+  `import()` până la reîncărcare (ADR 0042), deci acolo rezerva rămâne până la reîncărcare (precizat în 28.2↑-46). Rezerva e acum o funcție cu semnătura regulii (`rezerva`, în pânză): limitele din
   zona liberă (`zonaLibera()`, ca regula; 72 / 66 px doar fără zonă) și, cu Transformarea, golul regulii sub formă
   (16 + 34 + 10 px), deci nici pe rezervă eticheta gestului nu sare peste formă din cauza barei. Sus, lângă barele de sus,
   rezerva nu mai lasă loc etichetei (doar regula o face): un caz rar, cu forma deasupra vederii și bucata căzută.
