@@ -202,3 +202,42 @@ test('proba porții pe repo se sare cât o otravă e aplicată: altfel orice otr
   assert.match(r.stdout, /# skipped 1/);
   assert.match(r.stdout, /# pass 0/);
 });
+
+test('unealta rulează otrăvurile alese după id, fiecare pe setul ei, în ordinea dată (comanda „id”, felia 3.Bs)', () => {
+  const git = (d: string, ...a: string[]) => {
+    const r = spawnSync('git', ['-c', 'user.email=p@p', '-c', 'user.name=p', ...a], { cwd: d, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const proba = (fis: string, ancora: string) => "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\n"
+    + `import { readFileSync } from 'node:fs';\ntest('ancora', () => assert.ok(readFileSync('${fis}', 'utf8').includes('${ancora}')));\n`;
+  const f = {
+    'src/a.ts': 'const a = 1;\n',
+    'src/b.ts': 'const b = 1;\n',
+    'test/otravuri/l.py': "SETURI = {'u': ['test/unit/u.test.mjs'], 'v': ['test/unit/v.test.mjs']}\nO = [\n"
+      + "    dict(id='A1', fis='src/a.ts', vechi='a = 1', nou='a = 2', set='u', ce='x'),\n"
+      + "    dict(id='B1', fis='src/b.ts', vechi='b = 1', nou='b = 2', set='v', ce='x'),\n"
+      + "    dict(id='C1', fis='src/a.ts', vechi='const', nou='let', set='u', ce='x'),\n]\n",
+    // Fiecare set prinde doar otrava fișierului lui: pe setul greșit, otrava ar ieși „SCĂPATĂ”.
+    'test/unit/u.test.mjs': proba('src/a.ts', 'a = 1'),
+    'test/unit/v.test.mjs': proba('src/b.ts', 'b = 1'),
+  };
+  cu(f, (d) => {
+    git(d, 'init', '-q');
+    git(d, 'add', 'src', 'test');
+    git(d, 'commit', '-q', '-m', 'x');
+    const rul = (...a: string[]) => {
+      const r = spawnSync(PY, ['-B', '-X', 'utf8', join(RAD, 'scripts', 'otravuri.py'), 'test/otravuri/l.py', ...a],
+        { cwd: d, encoding: 'utf8', env: mediu({ PYTHONIOENCODING: 'utf-8' }) });
+      return { cod: r.status, iesire: `${r.stdout}${r.stderr}` };
+    };
+    const r = rul('id', 'B1', 'A1');
+    assert.equal(r.cod, 0, r.iesire);
+    const verdicte = r.iesire.split('\n').filter((l) => l.startsWith('id\t')).map((l) => l.split('\t').slice(1, 4).join(' '));
+    assert.deepEqual(verdicte, ['B1 src/b.ts PRINSĂ', 'A1 src/a.ts PRINSĂ']);
+    // Un id greșit oprește comanda înaintea oricărei otrăvi, și a celor bune de dinaintea lui.
+    const n = rul('id', 'A1', 'Z9');
+    assert.notEqual(n.cod, 0, n.iesire);
+    assert.match(n.iesire, /otravă necunoscută: Z9/);
+    assert.doesNotMatch(n.iesire, /^id\t/m);
+  });
+});
