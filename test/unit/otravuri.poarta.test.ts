@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,8 +17,16 @@ import { PY } from './ajutor-python.ts';
 const RAD = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SCRIPT = join(RAD, 'scripts', 'otravuri-poarta.py');
 
+/** Rândurile din `void-cunoscute.txt` al arborelui: plafonul implicit al probelor (poarta îl cere egal). */
+function randuri(cwd: string): number {
+  const f = join(cwd, 'test', 'otravuri', 'void-cunoscute.txt');
+  if (!existsSync(f)) return 0;
+  return readFileSync(f, 'utf8').split('\n').filter((l) => l.split('#')[0]!.trim()).length;
+}
+
 function ruleaza(cwd: string, ...arg: string[]) {
-  const r = spawnSync(PY, ['-B', '-X', 'utf8', SCRIPT, ...arg], { cwd, encoding: 'utf8' });
+  const plafon = arg.includes('--plafon') ? [] : ['--plafon', String(randuri(cwd))];
+  const r = spawnSync(PY, ['-B', '-X', 'utf8', SCRIPT, ...arg, ...plafon], { cwd, encoding: 'utf8' });
   return { cod: r.status, iesire: `${r.stdout}${r.stderr}` };
 }
 
@@ -148,7 +156,7 @@ test('o listă care nu se poate citi oprește poarta și se numește', () => {
   });
 });
 
-test('lista cunoscutelor nu poate crește peste plafon: o creștere cere plafonul schimbat în script, la vedere', () => {
+test('lista cunoscutelor are exact plafonul: peste, a crescut; sub, plafonul trebuie coborât odată cu reparația', () => {
   const f = {
     'src/a.ts': 'const b = 1;\n',
     'test/otravuri/l.py': lista(otrava('A1', 'src/a.ts', 'a = 1') + otrava('A2', 'src/a.ts', 'c = 2')),
@@ -159,10 +167,13 @@ test('lista cunoscutelor nu poate crește peste plafon: o creștere cere plafonu
     const r = ruleaza(d, '--plafon', '1');
     assert.equal(r.cod, 1, r.iesire);
     assert.match(r.iesire, /LISTA A CRESCUT\t2 rânduri, plafonul 1/);
+    const s = ruleaza(d, '--plafon', '3');
+    assert.equal(s.cod, 1, s.iesire);
+    assert.match(s.iesire, /PLAFONUL E PREA SUS\t2 rânduri, plafonul 3/);
   });
 });
 
-test('unealta otrăvurilor spune testelor ce otravă e aplicată (OTRAVURI_APLICATA), apoi o scoate', () => {
+test('unealta otrăvurilor spune testelor ce otravă e aplicată (OTRAVURI_APLICATA)', () => {
   const git = (d: string, ...a: string[]) => {
     const r = spawnSync('git', ['-c', 'user.email=p@p', '-c', 'user.name=p', ...a], { cwd: d, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);

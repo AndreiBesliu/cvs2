@@ -8,8 +8,9 @@ Poarta citește toate listele din `test/otravuri/` și le compară cu `test/otra
   - o otravă e VOID și nu e în listă (VOID NOU: mut-o pe codul de azi sau scoate-o, cu motivul, din lista ei);
   - un rând al listei nu mai e VOID sau nu mai există (NU MAI E VOID: scoate rândul, lista doar scade);
   - o listă nu se poate citi (NU SE CITEȘTE);
-  - lista are mai multe rânduri decât `PLAFON` (LISTA A CRESCUT): plafonul coboară odată cu reparațiile, deci o creștere
-    cere schimbat plafonul de aici, la vedere în diferență.
+  - lista nu are exact `PLAFON` rânduri: peste el a crescut (LISTA A CRESCUT), sub el plafonul trebuie coborât în aceeași
+    felie (PLAFONUL E PREA SUS). Deci o reparație îl coboară, iar o creștere cere schimbat plafonul de aici, la vedere în
+    diferență; o otravă reparată și una nou stricată schimbate între ele în listă se văd doar în diferența listei.
 VOID-ul e cel din `scripts/otravuri.py` (`pregateste`): aceeași ancoră, cu `\\n` potrivit și pe CRLF.
 
 Rulează din rădăcina repo-ului (doar citește): python3 -B -X utf8 scripts/otravuri-poarta.py [--plafon N]
@@ -67,6 +68,8 @@ def main():
     stiute = cunoscute()
     if len(stiute) > plafon:
         greseli.append(f'LISTA A CRESCUT\t{len(stiute)} rânduri, plafonul {plafon}: nu se adaugă rânduri în {cale(CUNOSCUTE)}')
+    elif len(stiute) < plafon:
+        greseli.append(f'PLAFONUL E PREA SUS\t{len(stiute)} rânduri, plafonul {plafon}: coboară PLAFON la {len(stiute)}')
     for cheie in stiute:
         if cheie not in void:
             greseli.append(f'NU MAI E VOID\t{cheie[0]}\t{cheie[1]}\tscoate rândul din {cale(CUNOSCUTE)}')

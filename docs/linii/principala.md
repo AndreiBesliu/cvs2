@@ -163,6 +163,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, la prânz (după unirea 351)
+
+- `main` = `1e468e23f`: poarta otrăvurilor (3.Br…3.Br-3). Rapidul cade de acum la o otravă nou VOID: o felie care mută sau rescrie cod își mută și otrăvurile în același commit. `test/otravuri/void-cunoscute.txt` doar scade, cu `PLAFON` din `scripts/otravuri-poarta.py` egal cu rândurile.
+- Repararea celor 978 („Poartă + toate acum”, „Cu agenți (Recommended)”): 163 automat, pe `wip/3.Bs-otravuri` (`69c172bae`, neîmpins); 815 la workflow-ul `wp59hh3n9` (run `wf_a860f9d5-ec2`), în `/home/user/cvs2`. După el: verdictele verificatorilor, poarta cu lista scăzută, unirea lui 3.Br-3 în ramură, apoi rularea fiecărei otrăvi reparate, una câte una, în fundal.
+- Liniile, anunțate de poartă.
+
 ## Starea pe 23.12.2026, dimineața (după unirile 349–350)
 
 - **În `main`:** unirea 349, 28.9↑f-11 (linia exportului, `08161e48d`, în `3885ad8b3`): Q05 din `28.8q` pune chiar grosimea foii active pe rândurile altei foi; H19, H20, H21, H24, H25 din `12.1f` mutate pe codul de azi. Unirea 350, 28.2↑-48 (linia aranjamentelor, `45e6f8d05`, în `58b44bfc1`): ancora lui T03 din `28.1n`, din nou unică. Doar otrăvuri și documente; rapidul unirii 51244451238, verde. Recenziile (Opus 5.6): f-11 (51244334851), nimic adus de felie, dar 7 otrăvuri VOID dinainte în `12.1f-2.py` (T38–T41, T44, T47, T48); -48 (51244338406), nimic.
