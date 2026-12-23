@@ -74,7 +74,9 @@ o('H20', DLG, "                            schimba(o.cheie, { locasInc, ...(loca
 o('H21', DLG, "                          {p.locasInc !== 'gaura' && <option value=\"fund\">{t('export.incrustatie-drept.sprijin.fund')}</option>}",
   "                          <option value=\"fund\">{t('export.incrustatie-drept.sprijin.fund')}</option>", 'e2e', '„pe fund” oferit la gaură')
 o('H22', DLG, "locasInc: dr?.locas === 'gaura' ? 'gaura' : 'buzunar',", "locasInc: 'buzunar',", 'e2e', 'rândul nu citește gaura din proiect')
-o('H23', CON, '      {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}\n', '', 'e2e', 'fereastra fără grosimea foii')
+# H23 reorientată la 28.9↑f-10 (23.12): fereastra nu mai primește grosimea foii ca rezervă; grosimea vine doar pe fiecare rând,
+# din `randuriFoii`, deci aceeași greșeală e acolo.
+o('H23', CON, '  const grosime = doc.foi[0]?.stoc.grosime;\n', '  const grosime: number | undefined = undefined;\n', 'e2e', 'fereastra fără grosimea foii')
 o('H24', CON, "              ...(o.incrustatie.locas === 'gaura' ? { locas: 'gaura' as const } : {}),\n", '', 'e2e', 'fereastra nu primește gaura din proiect')
 o('H25', DLG, "const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && (p.treaptaInc !== 'fara' || sprijinitPeFata(p));",
   "const jocFolosit = (p: RandSprijin): boolean => (p.treaptaInc !== 'fara' || sprijinitPeFata(p));", 'e2e',

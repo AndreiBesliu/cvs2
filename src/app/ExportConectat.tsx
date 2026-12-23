@@ -642,7 +642,6 @@ export function ExportConectat({
         : <FisaVectori doc={toate} indexFoaie={indexFoaie} format={f} onInchide={onInchide} {...(onSetari ? { onSetari } : {})} />}
       {...(foaie === undefined ? {} : { foaie })}
       {...(numeFoaie === undefined ? {} : { numeFoaie })}
-      {...(doc.foi[0] ? { grosimeFoaie: doc.foi[0].stoc.grosime } : {})}
       {...(doc.foi[0] ? { foaieTipar: (id?: string) => foaieTipar(id === undefined ? doc : doarFoaia(toate, id)) } : {})}
       hartie={hartieRand}
       operatii={exportFoaie.randuri}

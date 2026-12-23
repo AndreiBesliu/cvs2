@@ -129,8 +129,6 @@ type Props = {
   readonly foaie?: string;
   /** Numele scris de om al foii active (fără „Foaia N”): propunerea numelui fișierului pornește din el (ADR 0291 §5). */
   readonly numeFoaie?: string;
-  /** Grosimea foii exportate (mm): adâncimea unei găuri (ADR 0175), arătată pe rândul ei. */
-  readonly grosimeFoaie?: number;
   /**
    * Rândul „pe hârtie” (ADR 0291, felia 28.8↑h): adâncimea tăiată, trecerile, felul găuririi, socotite de aplicație cu funcțiile
    * lucrării (`src/app/hartieExport.ts`); desenele, notele și greșelile găuririi le citesc de aici.
@@ -454,7 +452,7 @@ export function DialogExport(
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
     onInchide, onReseteaza, stare, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri, masinaInCont = false,
     onDeschideInMasina, trimite = false,
-    foaie, numeFoaie, placute, foi, placuteToate, onRaport, grosimeFoaie, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
+    foaie, numeFoaie, placute, foi, placuteToate, onRaport, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
     format = 'gcode', onFormat, vectori, gcodeOprit, onAbonament, banca, planBanca,
   }: Props,
@@ -622,7 +620,7 @@ export function DialogExport(
       sprijinInc: dr?.locas === 'gaura' && dr.sprijin === 'fund' ? (dr.treapta ? 'umar' : 'fata') : dr?.sprijin ?? INCRUSTATIE_DREAPTA_IMPLICITA.sprijin,
       // Treapta (ADR 0175 §5): a proiectului; fără ea, umărul pornește de la jumătatea locașului (la gaură, a foii), lat de 3 mm.
       treaptaInc: dr?.treapta ? (dr.treapta.spre === 'exterior' ? 'exterior' : 'interior') : 'fara',
-      adancimeTreapta: text(dr?.treapta?.adancime ?? ((g) => Math.round((dr?.locas === 'gaura' && g !== undefined ? g : o.valori.adancime) * 5) / 10)(o.grosime ?? grosimeFoaie)),
+      adancimeTreapta: text(dr?.treapta?.adancime ?? ((g) => Math.round((dr?.locas === 'gaura' && g !== undefined ? g : o.valori.adancime) * 5) / 10)(o.grosime)),
       latimeTreapta: text(dr?.treapta?.latime ?? LATIME_UMAR_IMPLICITA),
       frezaDop: dop0 !== undefined, numarSculaDop: text(dop0?.numar ?? Math.min(MARGINI_OPERATIE.numarScula, tMaxim + 1)), diametruSculaDop: text(diametruDop),
       pasLateralDop: text(dop0?.pasLateral ?? pasLateralImplicit(diametruDop)), origineDop: dop0?.origine ?? null,
@@ -1115,11 +1113,12 @@ export function DialogExport(
    * pozitivă și bună, bifa doar cu ea (ca cererea de la Exportă), diametrele cercurilor rândului.
    */
   const diametreRand = new Map(operatii.map((o) => [o.cheie, o.diametre ?? []]));
-  const grosimeRand = new Map(operatii.flatMap((o) => (o.grosime !== undefined ? [[o.cheie, o.grosime] as const] : [])));
+  // Grosimea foii fiecărui rând (felia 28.9↑f-10): doar a rândului, fără rezerva foii active.
+  const grosimeRand = new Map(operatii.map((o) => [o.cheie, o.grosime] as const));
   const hartieRandului = (cheie: string, p: Rand): HartieRand => hartie({
     tip: p.tip, adancime: citesteNumar(p.adancime), pas: citesteNumar(p.pas),
     incrustatie: p.tip === 'buzunar' && p.incrustatieDreapta ? (p.locasInc === 'gaura' ? 'gaura' : 'alta') : p.tip === 'vcarve' && p.incrustatie ? 'alta' : 'fara',
-    grosime: grosimeRand.get(cheie) ?? grosimeFoaie, supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0, prinFoaie: cuSupracursa && prinFoaie,
+    grosime: grosimeRand.get(cheie), supracursa: cuSupracursa && supracursaCitita !== null ? supracursaCitita : 0, prinFoaie: cuSupracursa && prinFoaie,
     diametruScula: citesteNumar(p.diametruScula), retragere: citesteNumar(p.retragereCompleta), diametre: diametreRand.get(cheie) ?? [],
     ...(p.tip === 'buzunar' ? { forma: formaDinRand(p), pasLateral: citesteNumar(p.pasLateral) } : {}),
     // Găurirea cu burghiul (ADR 0309 §1): forma spune dacă cercurile mai mari decât freza merg în elice sau se refuză.
