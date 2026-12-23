@@ -17,8 +17,7 @@ E2E = ['test/e2e/bara.selectie.zona.spec.ts']
 o('M01', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DISTANTA;",
   "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1 + DISTANTA;", 'loc',
   'marja zero (codul lui -43): pe o latură fracționară, eticheta sare sub barele de sus')
-o('M02', P, "Math.min(vedere.ty - cutie.minY * vedere.scara + 12, marime.inaltime - 66 - inaltime)",
-  "Math.min(vedere.ty - cutie.minY * vedere.scara + 40, marime.inaltime - 66 - inaltime)", 'e2e',
+o('M02', P, "(rotire ? 60 : 12)", "(rotire ? 40 : 12)", 'e2e',
   'fără bucata regulii, bara nu mai stă chiar sub formă')
 o('M03', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DISTANTA;",
   "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 8 : c.y1 + DISTANTA;", 'e2e',

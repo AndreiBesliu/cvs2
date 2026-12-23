@@ -38,8 +38,8 @@ o('L10', L, "  const sub = cuRotire ? c.y1 + 16 + ETICHETA_PX + 10 : c.y1 + DIST
   'loc', 'eticheta nu mai încape sub cutie, cu 4 px, și sare sub barele de sus, peste formă')
 E = 'src/app/Editare.tsx'
 E2E += ['test/e2e/noduri.refuz.spec.ts']
-o('C01', P, "      setRegulaBara('cazuta');\n", "", 'e2e', 'fără bucata regulii, bara rămâne ascunsă')
-o('C02', P, "      reportError(e instanceof Error ? e : new Error(`bara selecției: ${String(e)}`));\n", "", 'e2e',
+o('C01', P, "      setRegulaBara(() => rezerva);\n", "", 'e2e', 'fără bucata regulii, bara rămâne ascunsă')
+o('C02', P, "      if (!eroareRegula) reportError(e); // un import căzut e mereu un TypeError\n", "", 'e2e',
   'fără bucata regulii, eroarea nu ajunge în jurnal')
 o('N01', E, """        if (!rez.ok) {
           setMotiv(t(rez.motiv));

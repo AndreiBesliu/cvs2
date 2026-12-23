@@ -24104,3 +24104,30 @@ otrăvurile fără țintă Z01–Z03 și P01, scoase cu o notă.
 **Completed:** 22.12. Golul de sub formă, cu Transformarea, are 2 px de marjă peste banda etichetei (bara se măsoară în
 trepte de 1/64 px); probele: bara măsurată ca în Chromium pe 2 000 de cutii, eticheta chiar sub formă în browser, locul
 barei fără bucata regulii.
+
+## 2026-12-23 — Felia 28.2↑-45: refuzul nodului tras și rezerva barei (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51209132910, „ți le cer ca 28.2↑-45”.
+
+**Started:** 23.12, 00:50.
+
+**Completed:** 23.12. Refuzul unui nod sau mâner tras, spus în zona „mesaj”; rezerva barei, cerută din nou la selecția
+următoare și ținută în zona liberă, cu golurile regulii; verificarea moartă din proba DXF, scoasă.
+
+## 2026-12-23 — Felia 28.2↑-46: rezerva barei pe Edge și mânerul tras (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51223283971, „Repară-l pe aceeași ramură, ca 28.2↑-46, cu proba întâi”.
+
+**Started:** 23.12, 02:05.
+
+**Completed:** 23.12. Eroarea bucății regulii căzute, o singură dată pe sesiune; rezerva ținută cât se reîncearcă; proba
+mânerului tras refuzat; ADR 0254 spune că pe Edge din Windows rezerva rămâne până la reîncărcare.
+
+## 2026-12-23 — Felia 28.2↑-47: proba reîncercării bucății regulii (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 23.12: recenzia 51225907566, „Fă 28.2↑-47”.
+
+**Started:** 23.12, 02:35.
+
+**Completed:** 23.12. Proba reîncercării cere 2 cereri în afară de Windows și, după reîncercare, locul dat de regulă (bara
+deasupra formei); R01, prinsă.

@@ -441,6 +441,57 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-47)
+
+Recenzia lui -45 și -46 (51225907566): proba reîncercării accepta 1 sau 2 cereri, iar prima cerere, cea oprită, dădea deja
+1, deci proba trecea și fără nicio reîncercare (otrava R01 scăpa).
+
+- **Proba dovedește reîncercarea:** unde browserul reîncearcă (orice în afară de Windows, deci și CI-ul), cere exact 2
+  cereri și, după reîncercare, locul dat de regulă: cu Transformarea, forma de jos de pe foaie nu lasă loc barei dedesubt,
+  deci rezerva o ține la marginea zonei, iar regula o pune deasupra formei (proba cere bara cu peste 100 px mai sus). Pe
+  Windows, unde Edge ține eșecul, rămâne comportamentul de rezervă din -46 (1 sau 2 cereri, bara la vedere, o eroare).
+- **R01, rulată din nou: prinsă.** Ancorele listelor 28.2-42, -44, -45, neschimbate.
+- **Pornirea**, cu ușa și cu Atelierul: 124,775 / 125 kB, neschimbată față de -46 (doar proba).
+
+## Implementarea (28.2↑-46)
+
+Recenzia lui -45 (51223283971):
+
+- **Eroarea bucății căzute, o singură dată pe sesiune.** Pe Edge din Windows, reîncercarea lui -45 cere același
+  `import('./locBara.ts')`, iar Edge îi întoarce eșecul ținut (ADR 0042, `la-cerere.spec.ts` acceptă 1 sau 3 cereri): bara
+  rămâne pe rezervă până la reîncărcare, iar fiecare selecție după golire ar fi scris încă o eroare. Acum eroarea se scrie
+  în jurnal doar la prima cădere (`eroareRegula`, la nivelul modulului).
+- **Rezerva ține cât se reîncearcă:** la golirea selecției, starea nu mai trece prin `null`; reîncercarea pornește la
+  selecția următoare cu bara pe rezervă, deci bara se vede din prima randare.
+- **Mânerul tras:** proba lui (litera O a unui șablon de plăcuțe), cu otrava N02.
+- **Probele întâi:** `bara.selectie.zona.spec.ts`: reîncercarea acceptă pe Windows 1 sau 2 cereri, ca `la-cerere.spec.ts` (în rest cere 2), dar cere
+  bara la vedere în timpul reîncercării și o singură eroare; cu bucata căzută la fiecare cerere, trei selecții dau tot o
+  eroare. `noduri.refuz.spec.ts` (+1, mânerul). Roșii pe codul lui -45 (bara ascunsă, „3 erori”).
+- **Otrăvurile:** 28.2-45 (N02, R04, R05), C02 din 28.2-42 mutată; R01, mutată, prinsă abia în -47.
+- **Pornirea**, cu ușa și cu Atelierul: 124,775 / 125 kB (+0,049 față de -44, cu -45; din care -46, +0,025: rezerva ținută
+  și eroarea o dată).
+
+## Implementarea (28.2↑-45)
+
+Recenzia lui -43 și -44 (51209132910):
+
+- **Nodul tras:** la eliberarea unui nod sau a unui mâner în unealta Noduri, rezultatul lui `aplicaForma` se citește; un
+  refuz al documentului (literele șablonului unor plăcuțe) se spune în zona „mesaj”, ca la Delete, dublul clic și tipul.
+  Înainte, nodul sărea înapoi fără niciun mesaj.
+- **Rezerva barei nu mai e definitivă:** dacă bucata regulii (`locBara.ts`) n-a venit, se cere din nou la selecția
+  următoare (după ce selecția s-a golit). Pe Edge din Windows reîncercarea nu aduce bucata: Edge ține eșecul unui
+  `import()` până la reîncărcare (ADR 0042), deci acolo rezerva rămâne până la reîncărcare (precizat în 28.2↑-46). Rezerva e acum o funcție cu semnătura regulii (`rezerva`, în pânză): limitele din
+  zona liberă (`zonaLibera()`, ca regula; 72 / 66 px doar fără zonă) și, cu Transformarea, golul regulii sub formă
+  (16 + 34 + 10 px), deci nici pe rezervă eticheta gestului nu sare peste formă din cauza barei. Sus, lângă barele de sus,
+  rezerva nu mai lasă loc etichetei (doar regula o face): un caz rar, cu forma deasupra vederii și bucata căzută.
+- **Proba DXF:** verificarea „eticheta chiar sub cutie” din `import.spec.ts`, pusă în -44 sub o condiție falsă acolo (bara
+  stă în formă), n-a rulat niciodată: scoasă. Locul sub formă îl dovedește `bara.selectie.zona.spec.ts`.
+- **Probele întâi:** `noduri.refuz.spec.ts` (+1, nodul tras), `bara.selectie.zona.spec.ts` (+2: bucata cerută din nou, rezerva
+  sub bara de meniuri a Clasicului; proba rezervei cere golul de 60 px), roșii pe codul de dinainte.
+- **Otrăvurile:** 28.2-45; M02 din 28.2-44, mutată pe rezerva nouă.
+- **Pornirea**, cu ușa și cu Atelierul: 124,750 / 125 kB (+0,024 față de -44: reîncercarea și golul rezervei; garda
+  `typeof ResizeObserver` din `refBara`, de prisos fiindcă mărimea pânzei îl folosește fără gardă, scoasă).
+
 ## Implementarea (28.2↑-44)
 
 Recenzia lui -43 (51180487419):
@@ -453,8 +504,8 @@ Recenzia lui -43 (51180487419):
   funcție pură de ce măsoară `Manere`, iar regula barei e singurul loc care știe că eticheta trebuie să încapă sub cutie.
 - **Probele:** `locBara.test.ts` măsoară bara cum o măsoară Chromium (tăiată la 1/64) pe cele 2 000 de cutii fracționare:
   pe codul lui -43 cade din prima cutie. În browser, `bara.selectie.zona.spec.ts` cere eticheta chiar sub formă (16 px sub
-  latura de jos) pe nouă locuri fracționare, iar proba DXF din `import.spec.ts` o cere chiar sub cutie când bara stă sub
-  ea (azi bara stă în formă acolo, deci proba DXF n-o mai poate trece cu eticheta sărită).
+  latura de jos) pe nouă locuri fracționare. (Verificarea pusă atunci și în proba DXF din `import.spec.ts` n-a rulat
+  niciodată: acolo bara stă în formă; scoasă în 28.2↑-45.)
 - **Fără bucata regulii,** proba cere bara la 12 px sub latura de jos a formei, nu doar „neacoperită”.
 - **Otrăvurile:** 28.2-44 (M01 și M03: marja de 8 px, în proba unitară și în browser; M02: ramura `'cazuta'` cu alt gol); `sub` mutat în 28.2-42. Locurile probei din browser se socotesc din scara măsurată pe ecran: pe Linux, cu alte fonturi, locurile fixe în mm nu dădeau nicio bară sub formă.
 - **Pornirea**, cu ușa și cu Atelierul: 124,726 / 125 kB (neschimbată: `locBara.ts` vine la cerere, iar `Panza.tsx` nu s-a schimbat).

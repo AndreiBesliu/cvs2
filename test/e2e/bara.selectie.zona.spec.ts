@@ -181,7 +181,8 @@ test('fără bucata regulii, bara selecției stă sub formă, iar eroarea ajunge
     return [r.x + r.width / 2, r.y + r.height / 2] as [number, number];
   })())?.closest('.bara-selectie') !== null);
   expect(unde, 'bara selecției, acoperită').toBe(true);
-  // Sub formă: 12 px sub latura ei de jos (centrul mânerului de colț, cu Transformarea), ca înainte de regulă (28.2↑-44).
+  // Sub formă, cu Transformarea: sub locul etichetei gestului (16 + 34 + 10 px sub latura de jos, centrul mânerului de colț),
+  // ca regula (28.2↑-44, -45).
   // Forma, urcată de la marginea foii: jos, bara ar fi ținută deasupra barei de jos și n-ar mai spune regula ramurii.
   await scrie(page, 'pozitie-y', '80');
   await page.keyboard.press('Home');
@@ -189,6 +190,94 @@ test('fără bucata regulii, bara selecției stă sub formă, iar eroarea ajunge
   await expect.poll(async () => (await page.locator('.bara-selectie').boundingBox())!.y).toBeLessThan(720 - 66 - 46 - 20);
   const se = (await page.locator('[data-maner="se"]').boundingBox())!;
   const b = (await page.locator('.bara-selectie').boundingBox())!;
-  expect(Math.abs(b.y - (se.y + se.height / 2 + 12)), `bara la ${b.y}, latura de jos la ${se.y + se.height / 2}`).toBeLessThanOrEqual(1);
+  expect(Math.abs(b.y - (se.y + se.height / 2 + 60)), `bara la ${b.y}, latura de jos la ${se.y + se.height / 2}`).toBeLessThanOrEqual(1);
   await expect(page.getByTestId('jurnal')).toContainText('eroare');
 });
+
+// Felia 28.2↑-45 (recenzia 51209132910): rezerva nu e definitivă: bucata regulii se cere din nou la selecția următoare.
+// Felia 28.2↑-46 (recenzia 51223283971): Edge din Windows ține eșecul unui `import()` până la reîncărcare (ADR 0042), deci
+// pe Windows proba acceptă 1 sau 2 cereri, ca `la-cerere.spec.ts` (în rest cere 2); cere însă bara la vedere pe rezervă, și în timpul reîncercării, și
+// o singură eroare în jurnal.
+test('bucata regulii căzută se cere din nou la selecția următoare, cu bara la vedere și o singură eroare', async ({ page }) => {
+  let cereri = 0;
+  await page.route(/\/assets\/locBara-[^/]+\.js$/, (r) => { cereri++; return cereri === 1 ? r.abort() : r.continue(); });
+  await cuAranjament(page, 'modern');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
+  await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
+  // Locul pe rezervă, cu Transformarea: forma stă jos pe foaie, deci sub ea (16 + 34 + 10 px) nu încape bara; rezerva o ține
+  // la marginea zonei, peste formă, iar regula o pune deasupra.
+  await page.locator('[data-unealta="transformare"]').click();
+  await expect(page.locator('[data-maner="rotire"]')).toHaveCount(1);
+  const peRezerva = (await page.locator('.bara-selectie').boundingBox())!;
+  // Nimic ales (forma ștearsă), apoi o selecție nouă: bara se vede din prima randare (rezerva ține cât se reîncearcă).
+  await page.keyboard.press('Delete');
+  await expect(page.locator('.bara-selectie')).toHaveCount(0);
+  await page.evaluate(() => {
+    (window as unknown as { ascunsa: boolean }).ascunsa = false;
+    new MutationObserver(() => {
+      const b = document.querySelector<HTMLElement>('.bara-selectie');
+      if (b && b.style.visibility === 'hidden') (window as unknown as { ascunsa: boolean }).ascunsa = true;
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
+  });
+  await adauga(page, 'dreptunghi');
+  await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
+  await page.locator('[data-unealta="transformare"]').click();
+  // Doar Edge din Windows ține eșecul (o cerere); în rest, reîncercarea chiar cere bucata din nou.
+  if (process.platform === 'win32') {
+    await expect.poll(() => cereri).toBeGreaterThanOrEqual(1);
+    expect(cereri).toBeLessThanOrEqual(2);
+  } else {
+    await expect.poll(() => cereri).toBe(2);
+    // După reîncercare, locul îl dă regula: deasupra formei, departe de locul de pe rezervă.
+    await expect.poll(async () => (await page.locator('.bara-selectie').boundingBox())!.y).toBeLessThan(peRezerva.y - 100);
+  }
+  expect(await page.evaluate(() => (window as unknown as { ascunsa: boolean }).ascunsa), 'bara, ascunsă cât se reîncearcă').toBe(false);
+  await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
+});
+
+// Cu bucata căzută la fiecare cerere (ca pe Edge, unde eșecul rămâne până la reîncărcare): bara rămâne pe rezervă, iar
+// jurnalul are tot o singură eroare, oricâte selecții.
+test('bucata regulii căzută mereu: bara rămâne pe rezervă, iar jurnalul are o singură eroare', async ({ page }) => {
+  await page.route(/\/assets\/locBara-[^/]+\.js$/, (r) => r.abort());
+  await cuAranjament(page, 'modern');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  for (let k = 0; k < 3; k++) {
+    await adauga(page, 'dreptunghi');
+    await expect(page.locator('.bara-selectie .insula').first()).toBeVisible();
+    await expect(page.locator('.bara-selectie')).not.toHaveCSS('visibility', 'hidden');
+    await page.keyboard.press('Delete');
+    await expect(page.locator('.bara-selectie')).toHaveCount(0);
+  }
+  await expect(page.getByTestId('jurnal')).toHaveText(/^1 /);
+});
+
+// Pe rezervă, sus, bara stă în zona liberă (sub bara de meniuri a Clasicului), nu la 72 px fix.
+test('pe rezervă, cu forma deasupra zonei libere, bara stă sub barele de sus', async ({ page }) => {
+  await page.route(/\/assets\/locBara-[^/]+\.js$/, (r) => r.abort());
+  await cuAranjament(page, 'clasic');
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-unealta="transformare"]').click();
+  // Forma, dusă mult deasupra vederii (fără Home): latura ei de jos iese din ecran, sus.
+  await scrie(page, 'pozitie-y', '2000');
+  const bara = page.locator('.bara-selectie');
+  await expect(bara).toBeVisible();
+  let jos = 0;
+  for (const sel of ['.insula.bara', '.insula.extensie', '.bara-meniuri']) {
+    for (const el of await page.locator(sel).all()) {
+      const r = await el.boundingBox();
+      if (r) jos = Math.max(jos, r.y + r.height);
+    }
+  }
+  const b = (await bara.boundingBox())!;
+  expect(b.y, `bara la ${b.y}, barele de sus până la ${jos}`).toBeGreaterThanOrEqual(jos + 8 - 1);
+});
+
