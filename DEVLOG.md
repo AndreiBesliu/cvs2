@@ -24170,3 +24170,12 @@ deasupra formei); R01, prinsă.
 
 **Completed:** 23.12. `scripts/otravuri-poarta.py` și `test/otravuri/void-cunoscute.txt` (978); proba
 `otravuri.poarta.test.ts` (9, roșie fără script, verde cu el); otrăvurile `3.Br` 9 / 9.
+
+## 2026-12-23 — Felia 3.Br-2: reparațiile recenziei lui 3.Br (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia 51401741515 a lui 3.Br (două lucruri importante, două mărunțișuri), făcute înaintea unirii.
+
+**Started:** 23.12, 21:15.
+
+**Completed:** 23.12. Proba pe repo, separată și sărită sub o otravă aplicată (`OTRAVURI_APLICATA`); `PLAFON` 978; rândul
+listei în `docs/otravuri.md`. Probele întâi; otrăvurile `3.Br` 12 / 12, cu verdicte adevărate.

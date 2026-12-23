@@ -3162,7 +3162,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   - Bancul vizual (2.9, `PLAN.md` §4.5): `npm run build && npm run banc` scrie `dist/banc/` (poza, cifra, martorul);
     publicat odată cu aplicația, la `/banc/` pe instanța de test. Otrăvurile: `scripts/otravuri.py`, `docs/otravuri.md`.
 - **O felie care mută sau rescrie cod își mută și otrăvurile** (din 23.12, felia 3.Br): poarta (`scripts/otravuri-poarta.py`,
-  rulată de `test/unit/otravuri.poarta.test.ts`, deci în rapid) cade la o otravă nou VOID; cele vechi stau în
+  rulată de `test/unit/otravuri.poarta.repo.test.ts`, deci în rapid) cade la o otravă nou VOID; cele vechi stau în
   `test/otravuri/void-cunoscute.txt`, care doar scade.
 - **Cârligul `.claude/hooks/fara-add-all.ts`** refuză `git add -A` / `--all` / `-u` / `.` și `git commit -a` în
   sesiunile deschise în `cncvs2`. O sesiune deschisă din `Apps` nu-l încarcă, deci acolo regula rămâne disciplină.

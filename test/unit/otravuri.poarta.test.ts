@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PY } from './ajutor-python.ts';
 
 /**
  * Poarta otrăvurilor fără țintă (felia 3.Br, `docs/otravuri.md`): o otravă e VOID când ancora ei (`vechi`) nu mai apare exact o
@@ -16,17 +17,8 @@ import { fileURLToPath } from 'node:url';
 const RAD = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SCRIPT = join(RAD, 'scripts', 'otravuri-poarta.py');
 
-/** Interpretorul Python: `python3` pe Linux, `python` pe Windows. */
-function python(): string {
-  for (const p of ['python3', 'python']) {
-    if (spawnSync(p, ['--version'], { encoding: 'utf8' }).status === 0) return p;
-  }
-  throw new Error('poarta otrăvurilor cere Python 3 (python3 sau python)');
-}
-const PY = python();
-
-function ruleaza(cwd: string) {
-  const r = spawnSync(PY, ['-B', '-X', 'utf8', SCRIPT], { cwd, encoding: 'utf8' });
+function ruleaza(cwd: string, ...arg: string[]) {
+  const r = spawnSync(PY, ['-B', '-X', 'utf8', SCRIPT, ...arg], { cwd, encoding: 'utf8' });
   return { cod: r.status, iesire: `${r.stdout}${r.stderr}` };
 }
 
@@ -39,6 +31,16 @@ function arbore(fisiere: Record<string, string>): string {
     writeFileSync(join(d, cale), text);
   }
   return d;
+}
+
+/**
+ * Mediul pentru un `node --test` pornit din probă: fără `NODE_TEST_CONTEXT`, pe care Node îl dă copiilor unui test. Cu el,
+ * `node --test` se crede copilul unui alt test, raportează altfel și iese cu 0 și când un test cade (măsurat aici, pe 23.12).
+ */
+function mediu(extra: Record<string, string>): NodeJS.ProcessEnv {
+  const e: NodeJS.ProcessEnv = { ...process.env, ...extra };
+  delete e['NODE_TEST_CONTEXT'];
+  return e;
 }
 
 const lista = (otravuri: string) => `SETURI = {'u': ['test/unit/x.test.ts']}\nO = [\n${otravuri}]\n`;
@@ -146,7 +148,46 @@ test('o listă care nu se poate citi oprește poarta și se numește', () => {
   });
 });
 
-test('poarta trece pe listele repo-ului: nicio otravă nou stricată, niciun rând rămas în urmă', () => {
-  const r = ruleaza(RAD);
-  assert.equal(r.cod, 0, r.iesire);
+test('lista cunoscutelor nu poate crește peste plafon: o creștere cere plafonul schimbat în script, la vedere', () => {
+  const f = {
+    'src/a.ts': 'const b = 1;\n',
+    'test/otravuri/l.py': lista(otrava('A1', 'src/a.ts', 'a = 1') + otrava('A2', 'src/a.ts', 'c = 2')),
+    'test/otravuri/void-cunoscute.txt': 'test/otravuri/l.py\tA1\ntest/otravuri/l.py\tA2\n',
+  };
+  cu(f, (d) => {
+    assert.equal(ruleaza(d, '--plafon', '2').cod, 0);
+    const r = ruleaza(d, '--plafon', '1');
+    assert.equal(r.cod, 1, r.iesire);
+    assert.match(r.iesire, /LISTA A CRESCUT\t2 rânduri, plafonul 1/);
+  });
+});
+
+test('unealta otrăvurilor spune testelor ce otravă e aplicată (OTRAVURI_APLICATA), apoi o scoate', () => {
+  const git = (d: string, ...a: string[]) => {
+    const r = spawnSync('git', ['-c', 'user.email=p@p', '-c', 'user.name=p', ...a], { cwd: d, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const f = {
+    'src/a.ts': 'const a = 1;\n',
+    'test/otravuri/l.py': lista(otrava('A1', 'src/a.ts', 'a = 1')),
+    'test/unit/x.test.mjs': "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\n"
+      + "test('otrava e spusă', () => assert.equal(process.env.OTRAVURI_APLICATA, 'A1'));\n",
+  };
+  cu(f, (d) => {
+    git(d, 'init', '-q');
+    git(d, 'add', '.');
+    git(d, 'commit', '-q', '-m', 'x');
+    const r = spawnSync(PY, ['-B', '-X', 'utf8', join(RAD, 'scripts', 'otravuri.py'), 'test/otravuri/l.py', 'tinte', 'test/unit/x.test.mjs', 'A1'],
+      { cwd: d, encoding: 'utf8', env: mediu({ PYTHONIOENCODING: 'utf-8', OTRAVURI_APLICATA: '' }) });
+    // Testul trece doar cu variabila pusă: verdictul „SCĂPATĂ” e dovada că a primit-o.
+    assert.match(`${r.stdout}${r.stderr}`, /tinte\tA1\tsrc\/a\.ts\tSCĂPATĂ/);
+  });
+});
+
+test('proba porții pe repo se sare cât o otravă e aplicată: altfel orice otravă ar ieși „prinsă” de ea', () => {
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', join(RAD, 'test', 'unit', 'otravuri.poarta.repo.test.ts')],
+    { cwd: RAD, encoding: 'utf8', env: mediu({ OTRAVURI_APLICATA: 'X01' }) });
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /# skipped 1/);
+  assert.match(r.stdout, /# pass 0/);
 });

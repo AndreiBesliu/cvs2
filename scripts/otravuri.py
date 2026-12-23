@@ -120,8 +120,12 @@ def cu_otrava(x, ruleaza, eticheta):
     try:
         with open(x['fis'], 'wb') as f:
             f.write(otravit)
+        # Testele află ce otravă e aplicată: proba porții pe repo (`otravuri.poarta.repo.test.ts`) se sare atunci, altfel
+        # ancora lipsă a otrăvii ar face-o să cadă și orice otravă ar ieși „prinsă” (recenzia lui 3.Br).
+        os.environ['OTRAVURI_APLICATA'] = x['id']
         r = ruleaza()
     finally:
+        os.environ.pop('OTRAVURI_APLICATA', None)
         for _ in range(5):
             with open(x['fis'], 'wb') as f:
                 f.write(orig)

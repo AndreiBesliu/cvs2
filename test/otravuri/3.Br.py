@@ -22,4 +22,11 @@ O = [
          set='poarta', ce='fișierul lipsă nu mai e socotit VOID'),
     dict(id='P09', fis='scripts/otravuri.py', vechi="    if '\\r\\n' in text:\n", nou="    if False:\n", set='poarta',
          ce='ancora cu \\n nu se mai potrivește pe CRLF (unealta și poarta, deodată)'),
+    # 3.Br, după recenzie (51401741515): proba pe repo stă în alt fișier, în afara setului; unealta spune otrava aplicată.
+    dict(id='P10', fis='scripts/otravuri.py', vechi="        os.environ['OTRAVURI_APLICATA'] = x['id']\n", nou='', set='poarta',
+         ce='testele nu mai află ce otravă e aplicată, deci proba pe repo nu se mai sare'),
+    dict(id='P11', fis='test/unit/otravuri.poarta.repo.test.ts', vechi="{ skip: aplicata ? `otrava ${aplicata} e aplicată` : false }",
+         nou='{ skip: false }', set='poarta', ce='proba pe repo rulează și cu o otravă aplicată (orice otravă ar ieși prinsă)'),
+    dict(id='P12', fis=F, vechi="    if len(stiute) > plafon:\n", nou="    if False:\n", set='poarta',
+         ce='lista cunoscutelor poate crește fără să schimbe plafonul'),
 ]

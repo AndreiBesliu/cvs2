@@ -2,7 +2,7 @@
 # exact o dată în fișier, deci nu mai probează nimic. Lista din 23.12.2026: 978, din 250 de liste, rămase în urma codului
 # mutat sau rescris. Se repară una câte una (mutate pe codul de azi sau scoase, cu motivul, din lista lor), iar rândul
 # pleacă odată cu reparația. Lista doar scade: nu se adaugă rânduri, o otravă nou stricată se repară în felia care a
-# stricat-o. Rândurile: lista<TAB>id<TAB># fișierul: motivul.
+# stricat-o; `PLAFON` din `scripts/otravuri-poarta.py` coboară cu fiecare lot. Rândurile: lista<TAB>id<TAB># fișierul: motivul.
 test/otravuri/10.3.py	L01	# src/model/taiere.ts: vechi apare de 0 ori
 test/otravuri/10.3.py	L02	# src/model/taiere.ts: vechi apare de 0 ori
 test/otravuri/10.3.py	L04	# src/model/taiere.ts: vechi apare de 0 ori
