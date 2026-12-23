@@ -1015,10 +1015,10 @@ export type OperatieExport = {
   /** Rândurile altor piese din interiorul formelor ei (ADR 0133 §3, `cuprinse`): riscul unui exterior tăiat înaintea lor. */
   readonly inauntru?: readonly string[];
   /**
-   * Grosimea foii rândului (lipsă: a foii active): cu „Toate foile” (ADR 0291, 7a), rândul unei alte foi se socotește pe hârtie
-   * cu grosimea ei.
+   * Grosimea foii rândului: cu „Toate foile” (ADR 0291, 7a), rândul unei alte foi se socotește pe hârtie cu grosimea ei. Dată
+   * pe fiecare rând (felia 28.9↑f-9), ca un apelant care o uită să cadă la tipuri, nu să deseneze cu grosimea altei foi.
    */
-  readonly grosime?: number;
+  readonly grosime: number | undefined;
   /**
    * Eticheta de material a foii rândului (ADR 0305 §3, felia 16.A↑g-4; lipsă: foaia fără etichetă): frezele din bibliotecă se
    * oferă rândului cu setul ei. Cu „Toate foile”, a foii lui, nu a foii active.

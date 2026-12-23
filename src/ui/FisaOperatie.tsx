@@ -126,8 +126,6 @@ export interface ContextFisa {
   /** Operația fiecărei chei și rândul ei de câmpuri (textele scrise de om). */
   readonly dupaCheie: ReadonlyMap<string, OperatieExport>;
   readonly param: Readonly<Record<string, Rand>>;
-  /** Câte operații sunt în ordinea tăierii („a N-a din M”). */
-  readonly total: number;
   readonly doarCitire: boolean;
   readonly schimba: (id: string, p: Partial<Rand>) => void;
   readonly randBun: (p: Rand | undefined) => BunRand;
@@ -147,7 +145,6 @@ export interface ContextFisa {
   readonly text: (x: number) => string;
   readonly fmtFreza: Intl.NumberFormat;
   readonly fmtTrecere: Intl.NumberFormat;
-  readonly grosimeFoaie: number | undefined;
   readonly supracursaCitita: number | null;
   readonly cuSupracursa: boolean;
   readonly onAlegeUrechi: ((cheie: string, urechi: { readonly numar: number; readonly latime: number; readonly grosime: number }) => void) | undefined;
@@ -190,20 +187,20 @@ export type ReparatieT = { readonly numar: number; readonly fa: () => void };
 /** O greșeală a unui grup, cu butonul care o repară, dacă are unul (felia 28.8↑j). */
 export type Greseala = { readonly text: string; readonly buton?: ReactNode };
 
-export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
-  /** `loc`: locul în ordinea tăierii (de la 0), din `total` (lipsă: al ferestrei; cu „Toate foile”, al foii, 28.8↑q). */
-  readonly cheie: string; readonly loc: number; readonly total?: number; readonly c: ContextFisa;
+export function FisaOperatie({ cheie, loc, total, c: ctx }: {
+  /** `loc`: locul în ordinea tăierii (de la 0), din `total` (al ferestrei; cu „Toate foile”, al foii, 28.8↑q). */
+  readonly cheie: string; readonly loc: number; readonly total: number; readonly c: ContextFisa;
 }): ReactNode {
   const {
-    dupaCheie, param, total, doarCitire, schimba, randBun, greseliRand, conflict, hartie, taieturaRand, text, fmtFreza, fmtTrecere,
-    grosimeFoaie: grosimeActiva, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza, bibliotecaToata,
+    dupaCheie, param, doarCitire, schimba, randBun, greseliRand, conflict, hartie, taieturaRand, text, fmtFreza, fmtTrecere,
+    supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza, bibliotecaToata,
     iaValorileNoi, iaValorileNoiPeToate, inapoi, peToate,
   } = ctx;
   const o = dupaCheie.get(cheie);
   const p = o ? param[o.cheie] : undefined;
   if (!o || !p) return null;
   // Grosimea foii rândului (cu „Toate foile”, a foii lui, 28.8↑q).
-  const grosimeFoaie = o.grosime ?? grosimeActiva;
+  const grosimeFoaie = o.grosime;
   const b = randBun(p);
   // Rândul are căi deschise (ADR 0037 §12): doar pe linie, fără urechi, rampă, intrări și degajări, cu motivul în titlu.
   const deschis = o.deschise > 0;
@@ -1181,7 +1178,7 @@ export function FisaOperatie({ cheie, loc, total: totalFisa, c: ctx }: {
   return (
     <section className="dx-fisa" data-fisa="op" data-operatie={o.cheie} key={o.cheie}>
       <h3 tabIndex={-1}>{o.descriere}</h3>
-      <p className="dx-loc" data-locul="">{t('export.fisa.loc', { n: loc + 1, total: totalFisa ?? total })}</p>
+      <p className="dx-loc" data-locul="">{t('export.fisa.loc', { n: loc + 1, total })}</p>
       {grupuri.map((g) => { const c = corp(g); return c === null ? null : grup(g, o.cheie, c, aici(g), desen(g)); })}
       {/* O greșeală al cărei grup nu e pe fișă (o bifă rămasă de la alt fel de tăiere) se spune la capăt, nu se pierde. */}
       {greseli.filter(([, g]) => !grupuri.includes(g)).map(([m]) => <p className="dx-greseala" data-greseala key={m}>{m}</p>)}

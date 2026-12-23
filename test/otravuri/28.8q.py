@@ -26,7 +26,8 @@ o('Q02', GF, 'goala: vazute.size === 0,', 'goala: proprii.length === 0,', 'grupe
 o('Q03', EC, '    const deScris = c.toateFoile\n', '    const deScris = false\n', 'e2e',
   'Exportă scrie doar piesele foii active: o schimbare pe altă foaie se pierde')
 o('Q04', EC, 'operatii: c.piese.reduce((n, id) => n + cuRand(id), 0)', 'operatii: 0', 'e2e', 'foaia cu piese comune nu le spune')
-o('Q05', EC, '      ...(grosime !== undefined ? { grosime } : {}),\n', '', 'e2e',
+# Q05 reorientată la 28.9↑f-9 (23.12): grosimea e dată pe fiecare rând (`grosime,`), obligatorie la tipuri; otrava o scoate tot.
+o('Q05', EC, '      grosime,\n', '', 'e2e',
   'rândul altei foi se socotește pe hârtie cu grosimea foii active')
 # Fereastra: setul văzut, rândurile aduse la alegere.
 o('Q06', DE, '  const operatii = dateToate?.operatii ?? operatiiFoaie;', '  const operatii = toateFoile?.().operatii ?? operatiiFoaie;', 'e2e',

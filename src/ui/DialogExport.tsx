@@ -2057,8 +2057,8 @@ export function DialogExport(
     iaToate: iaValorileNoiPeToate, peToate: peToateLa, inapoi: inapoiRelief,
   };
   const contextFisa: ContextFisa = {
-    dupaCheie, param: paramVazut, total: ordine.length, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
-    text, fmtFreza, fmtTrecere, grosimeFoaie, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
+    dupaCheie, param: paramVazut, doarCitire, schimba, randBun, greseliRand, conflict, hartie: hartieRandului, taieturaRand,
+    text, fmtFreza, fmtTrecere, supracursaCitita, cuSupracursa, onAlegeUrechi, onAlegeIncrucisari, frezeRest, grup, frezeOferite, alegeFreza,
     bibliotecaToata, iaValorileNoi, iaValorileNoiPeToate, inapoi: inapoiLa, peToate: peToateLa,
   };
   // Fișa de lucru (ADR 0293, felia 28.8↑u): ce spune fereastra despre fiecare rând (numele, freza, adâncimea pe care o taie
