@@ -46,7 +46,10 @@ o('V12', T, '  const mijloc = { x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) /
   'conversie', 'centrul cutiei, greșit pe y')
 # Ce se sare.
 o('V13', T, '  if (!w.inchis || w.varfuri.length < 2) {', '  if (w.varfuri.length < 2) {', 'conversie', 'căile deschise devin cercuri și dreptunghiuri')
-o('V14', 'src/model/taiere.ts', '    if ((folosiri.get(p.id) ?? 0) > 1) {', '    if ((folosiri.get(p.id) ?? 0) > 2) {', 'conversie', 'o piesă pusă de două ori se convertește')
+# 3.Bs (23.12): mutată în conversie.ts (fa8843591: refuzul piesei puse de mai multe ori e acum `impartita`); ancora din taiere.ts
+# nu era atinsă de setul conversiei.
+o('V14', T, '    const impartita = (folosiri.get(p.id) ?? 0) > 1;', '    const impartita = (folosiri.get(p.id) ?? 0) > 2;', 'conversie',
+  'o piesă pusă de două ori se convertește')
 o('V15', T, '    if (!esteSimilitudine(e.matrice)) {', '    if (false) {', 'conversie', 'elementele întinse neuniform primesc arce')
 # Toleranța în lume.
 o('V16', T, '    const varfuri = arceCale(nod.forma, c.toleranta / scara, c.linii, st, scara);',
@@ -86,4 +89,3 @@ SETURI = {
                    'test/unit/actiuni.calcul.paritate.test.ts', 'test/unit/taiere.test.ts', 'test/unit/manual.test.ts'],
 }
 E2E = ['test/e2e/conversie.spec.ts', 'test/e2e/taiere.spec.ts']
-# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): V14.

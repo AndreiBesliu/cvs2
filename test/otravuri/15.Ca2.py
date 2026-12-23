@@ -42,8 +42,10 @@ o('U24', L, "tb === null ? -1 : tb - ta;", "tb === null ? -1 : ta - tb;", 'unit'
 o('U25', L, "if (ta !== tb) return ta === null ? 1 : tb === null ? -1 :", "if (ta !== tb) return ta === null ? -1 : tb === null ? 1 :", 'unit', 'cele fără dată întâi')
 o('U26', L, "    return ka < kb ? -1 : ka > kb ? 1 : 0;", "    return 0;", 'unit', 'cele fără dată nu mai stau după nume')
 
-# 3.Bs (23.12): mutată pe codul de azi (cc751baa1: lista se citește după miniatura proiectului filei, alături de legături)
-o('E01', P, "      .then(() => Promise.all([citesteLista(prefix, idProiect), citesteLegate()]))", "      .then(() => Promise.all([citesteLista(prefix), citesteLegate()]))", 'e2e',
+# 3.Bs (23.12): mutată în `citesteLista` (cc751baa1: înaintea citirii ferestrei, `tineMiniatura` cheamă `citesteLista(prefix,
+# id)` și pune proiectul filei în listă, deci otrava din `Proiectele.tsx` nu mai schimba nimic); `deschis` ignorat e singurul
+# drum prin care proiectul nesalvat intră în listă (E16 lovește același rând, cu altă mutație)
+o('E01', B, "  const cuVersiuni = [...await idCuVersiuni(idb), ...(deschis === null ? [] : [deschis])];", "  const cuVersiuni = [...await idCuVersiuni(idb)];", 'e2e',
   'proiectul filei, încă nesalvat, lipsește din listă')
 o('E02', P, "    void asteaptaSalvarea().catch(() => undefined).then(() => { treciPeProiect(id); });", "    void asteaptaSalvarea().catch(() => undefined).then(() => { onInchide(); });", 'e2e',
   '„Deschide” doar închide fereastra')

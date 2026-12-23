@@ -238,7 +238,8 @@ def u(*nume):
     return ['test/unit/%s.test.ts' % n for n in nume]
 
 # Seturile segmentului 2b (zona: ușa SVG, documentul v10, aplicația, desenul). „X2” = a doua șansă, mai largă.
-SVG = u('svg', 'svg.oracol', 'svg.constatari.oracol', 'import.deschise', 'import.actiuni')
+# 3.Bs (23.12): `otravuri.23c` în setul `svg`, pentru S13: singura probă care o prinde e cubica „ac” de acolo (S13).
+SVG = u('svg', 'svg.oracol', 'svg.constatari.oracol', 'import.deschise', 'import.actiuni', 'otravuri.23c')
 SVG2 = sorted(set(SVG + u('svg.aleator.oracol', 'svg.buget.oracol', 'svg.mari.oracol', 'svg.reale.oracol', 'nonzero.oracol',
                           'geom.nonzero', 'document.v10', 'document.v10.oracol', 'deschise.aplicatie.oracol')))
 # Proba căilor netede din `cale.recenzie` stă din 24.11.2026 în patru fișiere (`cale.recenzie.cubice.<n>`): merg cu ea.

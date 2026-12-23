@@ -28,7 +28,8 @@ o('C08', LG, '    const pupa = campElice(avert, d.pupa, 0, BARCA.pupaMax, 0,', '
 o('C09', LG, '    const joc = campElice(avert, d.joc, 0.3, 2, 0.8,', '    const joc = campElice([], d.joc, 0.3, 2, 0.8,', 'claritate', 'jocul ventilatorului, strâns în tăcere')
 o('C10', LG, '    const lat = campElice(avert, d.latime, 15, 60, 45,', '    const lat = campElice(avert, d.latime, 15, 60, 30,', 'ventilator', 'implicitul lățimii ventilatorului, al elicei (30): îl cere proba ventilatorului (3.Ts)')
 o('C11', LG, ' && urechi !== +(d.urechi as number)) avert.push(tr("Carcasa unui ventilator are 2 sau 4 urechi: am făcut-o cu 2."));', ') avert.push(tr("Carcasa unui ventilator are 2 sau 4 urechi: am făcut-o cu 2."));', 'claritate', 'urechile spuse și la 2 sau 4')
-o('C12', LG, '    const urechi = +(d.urechi as number) === 4 ? 4 : 2;\n    if (d.urechi !== null && d.urechi !== undefined && d.urechi !== "" && Number.isFinite(+(d.urechi as number)) && urechi', '    const urechi = +(d.urechi as number) === 4 ? 4 : 2;\n    if (d.urechi !== null && d.urechi !== undefined && urechi', 'claritate', 'urechile „x” spuse')
+# 3.Bs (23.12): ancora automată cădea la duza Kort (duzaCote, 3.Cm-7), pe care setul n-o atinge; mutată pe ventilatorCote, unde 3.Cm-4 spune urechile (prinsă de trenulet.claritate.test.ts, ['urechi','x',null])
+o('C12', LG, '    if (d.urechi !== null && d.urechi !== undefined && d.urechi !== "" && Number.isFinite(+(d.urechi as number)) && urechi !== +(d.urechi as number)) avert.push(tr("Carcasa unui ventilator', '    if (d.urechi !== null && d.urechi !== undefined && urechi !== +(d.urechi as number)) avert.push(tr("Carcasa unui ventilator', 'claritate', 'urechile „x” spuse')
 # --- motorul: textele ajung în piesă și în API
 o('C13', LG, '    const q = eliceCote(d), avert = [...q.avert], { z, R } = q, rh = ELICE.butucR;', '    const q = eliceCote(d), avert: string[] = [], { z, R } = q, rh = ELICE.butucR;', 'claritate', 'piesa elicei nu mai spune nimic')
 o('C14', LG, '    const q = eliceBarcaCote(d), avert = [...q.avert], { rh, Hh } = q;', '    const q = eliceBarcaCote(d), avert: string[] = [], { rh, Hh } = q;', 'claritate', 'piesa elicei de barcă nu mai spune nimic')
@@ -71,4 +72,3 @@ E2E = ['test/e2e/trenulet.elice.spec.ts', 'test/e2e/trenulet.barca.spec.ts', 'te
 E2E_BUILD = False
 for x in O:
     assert x['vechi'] != x['nou'], x['id']
-# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): C12.

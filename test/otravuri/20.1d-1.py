@@ -41,7 +41,10 @@ o('D09', MC, "    m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f
 # planul zero al operației dat de job.ts; 422f48bed: și cu fereastra feliei)
 o('D10', 'src/cam/reliefElement.ts', "r.forma.celula, r.matrice, planZero);",
   "r.forma.celula, r.matrice);", 'cam', 'planul zero al operației ignorat pe model')
-o('D11', 'src/cam/reliefElement.ts', '    if (!camp) return { ok: false, motiv:', '    if (!camp) continue;\n    if (!camp) return { ok: false, motiv:', 'cam',
+# 3.Bs (23.12): mutată în bucla elementelor din job.ts (parametriRelief): în reliefElement.ts nu e nicio buclă, deci un
+# `continue` acolo ar fi o eroare de sintaxă; acum modelul fără rețea e sărit pe tăcute, ca vechiul `if (!camp) continue;`.
+o('D11', J, '    if (!g.ok) return g;',
+  "    if (!g.ok && r.forma.tip === 'model' && /nu e în acest browser/.test(g.motiv)) continue;\n    if (!g.ok) return g;", 'cam',
   'câmpul lipsă trecut pe tăcute (modelul nu se taie)')
 o('D12', FI, "        if (e && (e.forma.tip === 'relief' || e.forma.tip === 'model')) reliefuri.push",
   "        if (e && e.forma.tip === 'relief') reliefuri.push", 'cam', 'modelul lipsește din operațiile reliefului')
@@ -62,4 +65,3 @@ SETURI = {
     'cam': ['test/unit/model3d.finisare.test.ts', 'test/unit/model3d.program.test.ts'],
     'doc': ['test/unit/document.v40.oracol.test.ts'],
 }
-# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): D11.
