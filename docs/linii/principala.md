@@ -163,6 +163,15 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, spre dimineață (după unirea 346)
+
+- **În `main`:** 346 (28.9↑f-9, `f8ba2222b`, rapidul 51220666117, completul liniei 51209484130): fișa operației nu mai
+  ia totalul și grosimea din context, ci din rândul ei. Două recenzii (atinge fereastra exportului): Opus 5.5
+  (51220514611), nimic; Opus 5.6 (51220532024), un mărunțiș în nota liniei.
+- **Pe test:** `e9d27b811` (unirile 344–345), cu proba de fum bună (publicarea 51222033226); 346 pleacă acum.
+- **La linii:** 28.9↑f-10 (rezerva `grosimeFoaie` din DialogExport, cu nota liniei îndreptată), pornită; 28.2↑-45 gata
+  (`10cd5dcc7`), cu recenzia (51223283971) și completul în lucru.
+
 ## Starea pe 23.12.2026, noaptea (după unirile 344–345)
 
 - **În `main`:** 344 (28.9↑f-8, `1c38b640e`, rapidul 51205342546; 62 de otrăvuri mutate, 3 scoase cu motiv) și 345
