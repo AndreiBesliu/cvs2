@@ -81,7 +81,8 @@ o('L04', JB, "      for (const { cale, scula } of frezeleOperatiei(o)) {\n      
   "      for (const { cale, scula } of frezeleOperatiei(o).filter(() => o.tip !== 'buzunar')) {\n        if (scula.forma?.tip === 'toroidala'",
   'toro', 'buzunarul cu o toroidală de rest sau a dopului se taie pe tăcute ca o plată')
 # 3.Bs (23.12): mutată pe codul de azi (91009cf6d, 16.A↑e-4: rândul poartă acum bila și toroidala; greșeala rămâne lista neagră
-# în locul celei albe: o formă necunoscută primește rând)
+# în locul celei albe: o formă necunoscută primește rând). În aplicație e practic echivalentă: ușa nu lasă altă formă, iar
+# sculaDinFreza nu dă alta; o prinde doar aserțiunea pe contract cu „conica” (toroidala.lucrare.test.ts:108).
 o('L05', FF, "  return forma === undefined || forma.tip === 'v' || forma.tip === 'bila' || forma.tip === 'toroidala' || forma.tip === 'profil';",
   "  return true;", 'toro',
   'fereastra exportului face rând unei forme pe care copia rândului n-o poartă: Exportă ar scrie o plată în locul ei')

@@ -57,4 +57,5 @@ o('A01', A, '  }, [biblioteca.incarcata, peMaterial]);', '  }, [biblioteca.incar
   'e2e', 'biblioteca dată ferestrei nu urmează schimbările ei')
 
 SETURI = {'model': ['test/unit/exportFreze.nota.test.ts']}
-E2E = ['test/e2e/exportFrezeNota.spec.ts', 'test/e2e/exportFreze.spec.ts']
+# 3.Bs (23.12): exportFrezeInapoi.spec.ts schimbă biblioteca cu fereastra deschisă (b-6), deci exercită A01.
+E2E = ['test/e2e/exportFrezeNota.spec.ts', 'test/e2e/exportFreze.spec.ts', 'test/e2e/exportFrezeInapoi.spec.ts']

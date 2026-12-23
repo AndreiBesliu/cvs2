@@ -94,9 +94,11 @@ o('F03', BI, "['.pagina-actiuni .principal:not(:disabled)', '[role=\"tab\"][aria
 # `tasta` din fereastră mai prinde Escape, deci cu focusul pe pagină nu se mai închide nimic)
 o('F04', BI, "  useEscapeFereastra(onInchide, !acoperita && !deScos);", "  useEscapeFereastra(onInchide, false);", 'e2e',
   'cu focusul pe pagină, Escape nu mai închide biblioteca')
-# F05 scoasă în 3.Bs (23.12): echivalentă de la 3e97b9219 (3.Ay). Escape trece prin `useEscapeFereastra`, a cărui stivă
-# dă tasta doar ferestrei de deasupra (adresa, confirmarea, „Scoate” se deschid după bibliotecă); garda `!acoperita &&
-# !deScos` a rămas a doua pază, deci nicio mutație de un singur loc nu mai lasă biblioteca de dedesubt să ia tasta.
+# 3.Bs (23.12): mutată pe codul de azi (3e97b9219, 3.Ay: garda a trecut în `useEscapeFereastra`). Posibil echivalentă: stiva
+# dă Escape doar ferestrei de deasupra, deschise după bibliotecă; fără `!acoperita`, biblioteca ia totuși tasta peste o fereastră
+# deschisă înaintea ei (o cerere de instalare), deci rămâne.
+o('F05', BI, "  useEscapeFereastra(onInchide, !acoperita && !deScos);", "  useEscapeFereastra(onInchide, !deScos);", 'e2e',
+  'cu o fereastră deasupra, Escape de pe pagină închide biblioteca de dedesubt')
 
 # --- e2e: meniul ---
 o('M01', EX, ": eDeschisa ? t('extensii.meniu.deschisa', { versiune: x.manifest.versiune }) : x.manifest.versiune;", ": x.manifest.versiune;", 'e2e',

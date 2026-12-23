@@ -41,9 +41,11 @@ o('C07', JB, "    : s.forma?.tip === 'toroidala' ? `toroidală cu raza colțului
 o('C08', AF, "    return formaPeRand(forma) && randuri.some((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);",
   "    return randuri.some((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);", 'lista',
   'bila pe rândurile exportului: copia ferestrei ar face din ea o plată')
-# C09 scoasă în 3.Bs (23.12): garda rândului din frezePotrivite (`!cuRand(o) || formaPeRand(forma)`) nu mai poate refuza nimic:
-# din 91009cf6d (16.A↑e-4) rândul poartă bila și toroidala, iar din 16.A↑f-3 profilul, deci orice freză cu CAM (FELURI_CU_CAM,
-# prin sculaDinFreza) trece de formaPeRand; fără gardă, aceleași freze (otrava ar fi echivalentă).
+# 3.Bs (23.12): mutată pe codul de azi (frezePotrivite primește și operația și diametrul; garda rândului e aceeași). Practic
+# echivalentă: din 91009cf6d (16.A↑e-4) și 16.A↑f-3 orice freză cu CAM (FELURI_CU_CAM, prin sculaDinFreza) trece de
+# formaPeRand; rămâne, ca C08 (aceeași gardă, rândul 44), până la o formă pe care rândul n-o poartă.
+o('C09', AF, " && (!cuRand(o) || formaPeRand(forma)));", ");", 'lista',
+  'Tăierea oferă bila pe o canelură: operația ar rămâne fără rând în fereastra exportului')
 o('C10', RF, "      ...(o.scula.forma?.tip === 'toroidala' ? { toroidala: o.scula.forma.raza } : {}),\n", '', 'can',
   'raportul foilor numește toroidala ca pe o plată de același Ø')
 
