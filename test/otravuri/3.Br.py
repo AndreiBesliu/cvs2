@@ -29,4 +29,7 @@ O = [
          nou='{ skip: false }', set='poarta', ce='proba pe repo rulează și cu o otravă aplicată (orice otravă ar ieși prinsă)'),
     dict(id='P12', fis=F, vechi="    if len(stiute) > plafon:\n", nou="    if False:\n", set='poarta',
          ce='lista cunoscutelor poate crește fără să schimbe plafonul'),
+    # 3.Br-3 (recenzia 51412035805): plafonul e exact, deci coboară odată cu reparațiile.
+    dict(id='P13', fis=F, vechi="    elif len(stiute) < plafon:\n", nou="    elif False:\n", set='poarta',
+         ce='un plafon rămas mai sus decât lista nu mai oprește poarta'),
 ]
