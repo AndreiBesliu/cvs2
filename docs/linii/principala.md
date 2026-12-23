@@ -163,6 +163,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 23.12.2026, dimineața (după unirile 349–350)
+
+- **În `main`:** unirea 349, 28.9↑f-11 (linia exportului, `08161e48d`, în `3885ad8b3`): Q05 din `28.8q` pune chiar grosimea foii active pe rândurile altei foi; H19, H20, H21, H24, H25 din `12.1f` mutate pe codul de azi. Unirea 350, 28.2↑-48 (linia aranjamentelor, `45e6f8d05`, în `58b44bfc1`): ancora lui T03 din `28.1n`, din nou unică. Doar otrăvuri și documente; rapidul unirii 51244451238, verde. Recenziile (Opus 5.6): f-11 (51244334851), nimic adus de felie, dar 7 otrăvuri VOID dinainte în `12.1f-2.py` (T38–T41, T44, T47, T48); -48 (51244338406), nimic.
+- **Otrăvurile fără țintă, pe tot repo-ul:** la `58b44bfc1`, 978 de otrăvuri din 250 de liste (din 725 și ~15 900 de otrăvuri) nu se mai aplică. Triajul (`verifica` pe fiecare listă, plus căutarea textului `vechi` în surse): 783 cu codul rescris, 82 + 13 mutate în alt fișier, 31 doar cu altă indentare, 51 cu ancora acum de mai multe ori, 18 cu fișierul șters. Pe zone: extensii 254 (mai ales elicele, 3.Tq / 3.Tr / 3.Ts), `src/app` 226, `src/ui` 126, `src/model` 97, `src/io` 57, iar cod care mișcă mașina 111 (`src/cam` 48, `src/jobs` 39, `src/sim` 13, `src/machine` 9, `src/post` 2; listele `simulare`, `timp`, `3.6j`, `3.6l`, `11.3e`, `12.1f-4`, `16.A-e1`, `17.C-bc` …). `scripts/otravuri-void-noi.py` le prinde doar pe cele nou stricate, iar nimic din CI nu-l rulează. Decizia (o poartă în rapid și curățarea), la owner.
+- **Pe test:** `710c9d45e` (unirea 347), proba de fum bună. Unirile 348–350 pleacă după completul de pe main.
+
 ## Starea pe 23.12.2026, dimineața (după unirea 348)
 
 - **În `main`:** unirea 348, 28.2↑-45…-47 (linia aranjamentelor, `fa31f9525`, în `553e5789b`): refuzul nodului și al mânerului tras se spune; bara selecției cere din nou regula după o cădere, ține rezerva în zona liberă cât se reîncearcă și scrie eroarea o singură dată pe sesiune; proba reîncercării cere exact 2 cereri unde browserul reîncearcă și locul dat de regulă după aceea (R01 prinsă). Completul unirii 51236345235 și rapidul 51236346347, verzi. Recenzia pe toată felia (51236151734, Opus 5.6, 0,84 $): un mărunțiș, T03 din `28.1n.py` VOID (rândul refuzului e acum și la nodul tras), cerut liniei ca 28.2↑-48. Pornirea, cu ușa și cu Atelierul, 124,775 / 125 kB (+0,049, din reparații; acceptat).
