@@ -24036,3 +24036,22 @@ Transformarea; extensia judecată; N02 și E06 mutate; virgula din manual.
 în formă, sub mânerele de sus. Proba pe proprietate (23 de înălțimi, ambele aranjamente, ambele lățimi, ambele unelte), roșie
 pe -41; R07 mutată.
 
+## 2026-12-22 — Felia 28.2↑-43: mărunțișurile recenziei lui -35…-42 (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: recenzia 51150160226, „Mărunțișurile, pentru 28.2↑-43, după unire”.
+
+**Started:** 22.12, 21:00.
+
+**Completed:** 22.12. Golul de sub formă aliniat cu banda etichetei gestului (58 px), bara sub formă dacă `locBara.ts` nu se
+încarcă (cu eroarea în jurnal), refuzul documentului spus la dublul clic pe o latură și la schimbarea tipului nodului;
+otrăvurile fără țintă Z01–Z03 și P01, scoase cu o notă.
+
+## 2026-12-22 — Felia 28.2↑-44: marja de sub eticheta gestului (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, 22.12: recenzia 51180487419, „Nu unesc -43 încă; fă 28.2↑-44 peste `f59a9d41a`”.
+
+**Started:** 22.12, 22:15.
+
+**Completed:** 22.12. Golul de sub formă, cu Transformarea, are 2 px de marjă peste banda etichetei (bara se măsoară în
+trepte de 1/64 px); probele: bara măsurată ca în Chromium pe 2 000 de cutii, eticheta chiar sub formă în browser, locul
+barei fără bucata regulii.

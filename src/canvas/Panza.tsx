@@ -120,12 +120,16 @@ export function Panza({
   // Înălțimea barei selecției, cu bara traseului de sub ea (locul ei îl caută `susBara`, felia 28.2↑-42).
   const [inaltimeBara, setInaltimeBara] = useState(46);
   // Regula locului barei (`locBara.ts`) vine la cerere, la prima selecție: pornirea n-o poartă (felia 28.2↑-42). Până sosește,
-  // bara stă ascunsă (oricum apare abia după 0,3 s la o selecție nouă, din stil).
-  const [regulaBara, setRegulaBara] = useState<typeof susBaraPeVedere | null>(null);
+  // bara stă ascunsă (oricum apare abia după 0,3 s la o selecție nouă, din stil). Dacă bucata nu se încarcă, bara stă sub
+  // formă, ca înainte de regulă, iar eroarea merge în jurnal (felia 28.2↑-43).
+  const [regulaBara, setRegulaBara] = useState<typeof susBaraPeVedere | 'cazuta' | null>(null);
   const areCutie = cutie !== null && cutie !== undefined;
   useEffect(() => {
     if (!areCutie || regulaBara) return;
-    void import('./locBara.ts').then((m) => { setRegulaBara(() => m.susBaraPeVedere); }, () => undefined);
+    void import('./locBara.ts').then((m) => { setRegulaBara(() => m.susBaraPeVedere); }, (e: unknown) => {
+      setRegulaBara('cazuta');
+      reportError(e instanceof Error ? e : new Error(`bara selecției: ${String(e)}`));
+    });
   }, [areCutie, regulaBara]);
   const observaBara = useRef<ResizeObserver | null>(null);
   const refBara = useCallback((el: HTMLDivElement | null) => {
@@ -477,7 +481,10 @@ export function Panza({
       const left = Math.min(Math.max(vedere.tx + ((cutie.minX + cutie.maxX) / 2) * vedere.scara, jumatateBara), marime.latime - jumatateBara);
       // Zona liberă (sub bara de sus, extensia ei și bara de meniuri a Clasicului; deasupra barei de jos) și cutia pe ecran le
       // socotește regula, în bucata ei; bara traseului de sub bara selecției e în înălțimea măsurată.
-      const top = regulaBara?.(vedere, cutie, zonaLibera(), marime, left, 2 * jumatateBara - 16, Math.max(inaltimeBara, 46 + inaltimeTraseu), cuRotire);
+      const inaltime = Math.max(inaltimeBara, 46 + inaltimeTraseu);
+      const top = regulaBara === 'cazuta'
+        ? Math.max(72, Math.min(vedere.ty - cutie.minY * vedere.scara + 12, marime.inaltime - 66 - inaltime))
+        : regulaBara?.(vedere, cutie, zonaLibera(), marime, left, 2 * jumatateBara - 16, inaltime, cuRotire);
       return (
         <div ref={refBara} className="bara-selectie" style={top === undefined ? { left, top: 0, visibility: 'hidden' } : { left, top }}>
           {children}

@@ -441,6 +441,40 @@ Reparațiile recenziei lui -15 (50956612181), cerute de sesiunea principală pe 
 - **Otrăvurile 28.2-32:** 5 / 6; E06 (observatorul lățimii meniului scos) e practic echivalentă în probă: arborele aduce
   meniul foii înainte, deci el are lățimea la prima așezare.
 
+## Implementarea (28.2↑-44)
+
+Recenzia lui -43 (51180487419):
+
+- **Marja de sub eticheta gestului: golul e 16 + 34 + 10 px** (era + 8). `Manere` ia marginea de jos a etichetei din
+  top-ul barei selecției, măsurat de browser (`getBoundingClientRect()`) minus 8, iar Chromium ține pozițiile în trepte de
+  1/64 px și taie restul: la o latură fracționară (pe ecran, `ty − minY · scara` e de obicei fracționară), bara se măsura
+  puțin mai sus decât `top`, `susEticheta` nu mai vedea loc și eticheta sărea sub barele de sus, peste formă. Am ales
+  marja în regulă (încă 2 px, mai mult decât orice tăiere de 1/64), nu o toleranță în `susEticheta`: eticheta rămâne o
+  funcție pură de ce măsoară `Manere`, iar regula barei e singurul loc care știe că eticheta trebuie să încapă sub cutie.
+- **Probele:** `locBara.test.ts` măsoară bara cum o măsoară Chromium (tăiată la 1/64) pe cele 2 000 de cutii fracționare:
+  pe codul lui -43 cade din prima cutie. În browser, `bara.selectie.zona.spec.ts` cere eticheta chiar sub formă (16 px sub
+  latura de jos) pe nouă locuri fracționare, iar proba DXF din `import.spec.ts` o cere chiar sub cutie când bara stă sub
+  ea (azi bara stă în formă acolo, deci proba DXF n-o mai poate trece cu eticheta sărită).
+- **Fără bucata regulii,** proba cere bara la 12 px sub latura de jos a formei, nu doar „neacoperită”.
+- **Otrăvurile:** 28.2-44 (M01 și M03: marja de 8 px, în proba unitară și în browser; M02: ramura `'cazuta'` cu alt gol); `sub` mutat în 28.2-42. Locurile probei din browser se socotesc din scara măsurată pe ecran: pe Linux, cu alte fonturi, locurile fixe în mm nu dădeau nicio bară sub formă.
+- **Pornirea**, cu ușa și cu Atelierul: 124,726 / 125 kB (neschimbată: `locBara.ts` vine la cerere, iar `Panza.tsx` nu s-a schimbat).
+
+## Implementarea (28.2↑-43)
+
+Mărunțișurile recenziei lui -35…-42 (51150160226):
+
+- **Golul de sub formă, cu Transformarea, e 16 + 34 + 8 px** (era + 4). `Manere` îi lasă etichetei gestului banda până la
+  8 px deasupra barei selecției, iar `susEticheta` o pune sub cutie doar dacă încape acolo; cu 4 px mai puțin, nu încăpea
+  niciodată și sărea sub barele de sus, peste formă. `locBara.test.ts` vede acum locul etichetei, prin `susEticheta`, pe
+  2 000 de cutii.
+- **Dacă bucata regulii nu se încarcă,** bara nu mai rămâne ascunsă: stă sub formă (12 px, ținută între 72 px sus și 66 px
+  jos, ca înainte de -42), iar eroarea merge în jurnal (`reportError`).
+- **Nodurile:** dublul clic pe o latură și schimbarea tipului citesc rezultatul lui `aplicaForma`, ca Delete după -40: un
+  refuz al documentului (literele șablonului unor plăcuțe) se spune, iar nodul ales rămâne.
+- **Otrăvurile fără țintă după -42:** Z01–Z03 din `28.2-41.py` și P01 din `10.5b.py`, scoase cu o notă; le acoperă L01,
+  L04–L07 din `28.2-42.py` și R07 din `28.2-40.py`. L10, nouă: golul de 4 px.
+- **Pornirea**, cu ușa și cu Atelierul: 124,710 / 125 kB (+0,073 față de -42, din rezerva din pânză).
+
 ## Implementarea (28.2↑-42)
 
 Recenzia lui -41 (51108822043): a treia rundă pe locul barei selecției (-39 o pusese peste mânerul de rotire, -40 a lăsat
