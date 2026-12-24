@@ -1017,3 +1017,25 @@ Aspectul spun ce urmează. Oferta din Aspectul fără docurile cu file s-a abăt
   1024 px cu fontul lat, în engleză); `aranjamentClasic.test.ts` (vederea mutată, oferta, verificarea barei de stare).
   **Otrăvurile:** `test/otravuri/28.2-4.py`.
 
+
+## Implementarea (28.2↑-38)
+
+Fila Unealta în docul din dreapta (pornită de owner pe 24.12, „Da, acum”, la întrebarea sesiunii principale). Ancora și
+înclinarea Transformării pleacă din bara de sus a Clasicului (cum spunea -5).
+
+- **Filele:** docul din dreapta are **Proprietăți** (grila de azi) și **Unealta**, puse de modulul editării în panoul
+  proprietăților, ca filele docului din stânga (`FileDreapta`, în bucata barei de meniuri). Fila aleasă e a editării, ca o
+  acțiune (înclinarea) s-o poată aduce; stă pe panou (`data-fila`), iar CSS-ul ascunde grila cât e aleasă Unealta.
+  Săgețile stânga și dreapta trec între file. Strâns, panoul nu-și arată filele. Insulele și telefonul n-au filele.
+- **Cu Transformarea:** fila are ancora (cele 9 puncte), colțurile rotunjite la scalare și „Ce ține fix Alt”: aceleași
+  elemente ca în bara de sus (`optiuniTransformare`), deci aceleași chei ținute în browser; în Clasic, din bara de sus pleacă.
+  **Înclină…** deschide înclinarea chiar în filă (panoul de azi, `PanouInclinare`, așezat în filă, nu plutitor); „Înclină”
+  din meniul Vectori aduce fila Unealta, cu panoul deschis. X / Y ale ancorei rămân în grila proprietăților.
+- **Cu altă unealtă:** fila spune că unealta n-are opțiuni aici. Opțiunile celorlalte unelte (cercul, arcul) rămân în bara
+  de sus, pentru o felie a lor.
+- **Mărimea:** pornirea neschimbată (cu ușa și cu Atelierul 124,775 / 125): filele stau în bucata barei de meniuri.
+- **Proba întâi:** `clasic.unealta.spec.ts` (8: opțiunile în filă și plecate din bara de sus, ancora aplicată la lățimea
+  scrisă, „Ce ține fix Alt” după reîncărcare, înclinarea în filă și din meniu, nota celorlalte unelte și săgețile, Insulele,
+  1280 și 1024 px cu fontul lat în ambele limbi), roșie pe codul de dinainte (7 din 8; a opta spune că Insulele n-au filele).
+- **Otrăvurile 28.2-38:** 11 / 11 (U10, panoul înclinării plutitor, prinsă după ce proba a cerut panoul în șirul filei, sub
+  butonul lui). E11 (28.2-14) și E07 (28.2-29), fără țintă după felie, mutate pe codul nou, prinse.

@@ -450,6 +450,50 @@ const CULOARE_STRAT: { readonly [S in IdStrat]: string } = {
 };
 
 /**
+ * Filele docului din dreapta ale Clasicului (ADR 0254, felia 28.2↑-38), puse de modulul editării în panoul proprietăților:
+ * Proprietăți (grila de azi) și Unealta (opțiunile uneltei alese, date de editare ca `unealta`). Fila aleasă e a editării
+ * (o acțiune ca înclinarea o poate deschide) și stă pe panou (`data-fila`), iar CSS-ul ascunde grila cât e aleasă Unealta.
+ */
+export function FileDreapta(p: {
+  readonly tinta: HTMLElement;
+  readonly fila: 'proprietati' | 'unealta';
+  readonly onFila: (f: 'proprietati' | 'unealta') => void;
+  readonly unealta: ReactNode;
+}): ReactNode {
+  useLimba();
+  useEffect(() => {
+    p.tinta.dataset['fila'] = p.fila;
+    return () => { delete p.tinta.dataset['fila']; };
+  }, [p.tinta, p.fila]);
+  const tasta = (e: TastaReact<HTMLButtonElement>): void => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const urm = p.fila === 'proprietati' ? 'unealta' : 'proprietati';
+    p.onFila(urm);
+    e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-fila-dreapta="${urm}"]`)?.focus();
+  };
+  const propsFila = (f: 'proprietati' | 'unealta') => ({
+    type: 'button' as const, role: 'tab', 'data-fila-dreapta': f, 'aria-selected': p.fila === f,
+    'aria-controls': f === 'unealta' ? 'panou-unealta' : undefined, tabIndex: p.fila === f ? 0 : -1,
+    onClick: () => { p.onFila(f); }, onKeyDown: tasta,
+  });
+  return createPortal(
+    <>
+      <div className="file-stanga file-dreapta" role="tablist" aria-label={t('clasic.file-dreapta')}>
+        <button {...propsFila('proprietati')} data-buton="fila-proprietati">{t('clasic.fila.proprietati')}</button>
+        <button {...propsFila('unealta')} data-buton="fila-unealta">{t('clasic.fila.unealta')}</button>
+      </div>
+      {p.fila === 'unealta' ? (
+        <section className="straturi-ecran fila-unealta" id="panou-unealta" role="tabpanel" aria-label={t('clasic.fila.unealta')} data-testid="fila-unealta">
+          {p.unealta}
+        </section>
+      ) : null}
+    </>,
+    p.tinta,
+  );
+}
+
+/**
  * Filele docului din stânga ale Clasicului (ADR 0254 §2, felia 28.2↑-14), puse de modulul editării în panoul listei:
  * Proiect (arborele de azi) și Vectori (straturile foii active după rol, cu ochiul și lacătul doar pe ecran). Fila aleasă
  * stă pe panou (`data-fila`), iar CSS-ul ascunde arborele cât e aleasă Vectori. Strâns, panoul nu-și arată filele.

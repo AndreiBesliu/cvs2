@@ -122,6 +122,10 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   the Menu key) gives the sheet's menu: the properties, "Arrange on sheets…", the copy, moving it in the list and deleting.
   The left and right arrows, Home and End move between the tabs. With many sheets, the row scrolls, keeping the active tab
   in view.
+- **The right panel** has two tabs: **Properties** (the grid) and **Tool**, with the options of the chosen tool. With the
+  **Transform** tool, the Tool tab holds the anchor (one of the 9 points of the box), the rounded corners when scaling, "What
+  Alt holds fixed" and **Skew…**, which opens the skew right in the tab; in Classic, they are no longer in the top bar. With
+  another tool, the tab says the tool has no options here. The left and right arrows move between the tabs.
 
 - **The context bar**, under the top bar, with the **Transform** tool and something selected: the width and height of the
   selection's box, the proportion lock and **Rotate by (°)**. Type a value and press Enter: the selection scales or rotates

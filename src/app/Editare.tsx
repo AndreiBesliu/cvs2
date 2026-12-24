@@ -212,6 +212,7 @@ function instantaLa(doc: Document, x: number, y: number, toleranta: number, inde
 /** Bara de meniuri a Clasicului (felia 28.2↑-3): adusă doar când aranjamentul are locul ei. */
 const BaraMeniuri = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraMeniuri }), () => ({ default: () => null })));
 const FileStanga = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileStanga }), () => ({ default: () => null })));
+const FileDreapta = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileDreapta }), () => ({ default: () => null })));
 const FileFoi = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.FileFoi }), () => ({ default: () => null })));
 const ZoomLista = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.ZoomLista }), () => ({ default: () => null })));
 const BaraContext = lazy(() => import('./BaraMeniuri.tsx').then(cuMesaje).then((m) => ({ default: m.BaraContext }), () => ({ default: () => null })));
@@ -949,6 +950,12 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   const [locContext, setLocContext] = useState<HTMLElement | null>(null);
   // Panoul listei, unde pune Clasicul filele docului din stânga (felia 28.2↑-14); doar cât aranjamentul are bara de meniuri.
   const [locFile, setLocFile] = useState<HTMLElement | null>(null);
+  // Panoul proprietăților, unde pune Clasicul filele docului din dreapta (felia 28.2↑-38): Proprietăți și Unealta, cu
+  // opțiunile Transformării (ancora, colțurile, „Ce ține fix Alt”, înclinarea), scoase atunci din bara de sus.
+  const [locFileDreapta, setLocFileDreapta] = useState<HTMLElement | null>(null);
+  const locFileDreaptaRef = useRef<HTMLElement | null>(null);
+  locFileDreaptaRef.current = locFileDreapta;
+  const [filaDreapta, setFilaDreapta] = useState<'proprietati' | 'unealta'>('proprietati');
   // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14): felurile alese de om; pânza și
   // alegerea le citesc ca instanțe ale foii active (`straturiEcran`), doar cât filele se văd.
   const [straturiAscunse, setStraturiAscunse] = useState<ReadonlySet<IdStrat>>(() => new Set());
@@ -977,6 +984,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   };
   useLayoutEffect(() => {
     setLocFile(document.getElementById('loc-meniuri') ? document.querySelector<HTMLElement>('.doc-stanga [data-panou="lista"]') : null);
+    setLocFileDreapta(document.getElementById('loc-meniuri') ? document.querySelector<HTMLElement>('.doc-dreapta [data-panou="proprietati"]') : null);
     setLoc(document.getElementById('loc-unelte'));
     setLocExtensie(document.getElementById('loc-extensie'));
     setLocCont(document.getElementById('loc-cont'));
@@ -1900,7 +1908,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     switch (id) {
       case 'vectori.oglindeste-orizontal': return oglinda('orizontal');
       case 'vectori.oglindeste-vertical': return oglinda('vertical');
-      case 'vectori.inclinare': return mereu(() => { setPanou(panou === 'inclinare' ? null : 'inclinare'); setArceInCurbe(false); });
+      case 'vectori.inclinare': return mereu(() => {
+        const deschide = panou !== 'inclinare';
+        setPanou(deschide ? 'inclinare' : null);
+        setArceInCurbe(false);
+        // În Clasic, înclinarea stă în fila Unealta a docului din dreapta (felia 28.2↑-38).
+        if (deschide && locFileDreaptaRef.current) setFilaDreapta('unealta');
+      });
       case 'vectori.offset': return mereu(() => { setPanou(panou === 'offset' ? null : 'offset'); });
       case 'vectori.boolean-uneste': return boolean('reuniune');
       case 'vectori.boolean-scade': return boolean('diferenta');
@@ -1945,6 +1959,69 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     }
     return () => { for (const d of [...ACTIUNI_EDITARE, ...ACTIUNI_FISIERE]) m.delete(d.id); };
   }, [registru]);
+
+  // Opțiunile Transformării (ADR 0240): în bara de sus, sau în fila Unealta a docului din dreapta al Clasicului (felia
+  // 28.2↑-38), aceleași elemente, deci aceleași reguli și aceleași chei ținute în browser.
+  const optiuniTransformare = (
+    <>
+      {/* Selectorul ancorei (ADR 0240 §A.2): unul din cele 9 puncte ale cutiei, de unde pornește ancora. */}
+      <span className="selector-ancora" role="group" aria-label={t('editare.ancora')} title={t('editare.ancora')} data-editare="ancora">
+        {PUNCTE_CUTIE.map((k) => (
+          <button key={k} type="button" aria-pressed={startAncora === k} aria-label={t(`editare.ancora.${k}`)} title={t(`editare.ancora.${k}`)}
+            data-ancora={k} onClick={() => { alegeStartAncora(k); }} />
+        ))}
+      </span>
+      {/* Colțurile rotunjite la scalare (ADR 0240 §F.28): trei feluri, ținute în browser. */}
+      <select className="laturi felul-colturi" value={colturi} aria-label={t('editare.colturi')} title={t('editare.colturi.titlu')} data-editare="colturi"
+        onChange={(e) => {
+          const k = FELURI_COLTURI.find((x) => x === e.target.value) ?? '';
+          setColturi(k);
+          scrieLocal(CHEIE_COLTURI, k);
+        }}>
+        {FELURI_COLTURI.map((k) => <option key={k} value={k}>{t(`editare.colturi.${k || 'intindere'}`)}</option>)}
+      </select>
+      {/* Ce ține fix Alt (ADR 0240 §B.17): ancora sau centrul cutiei (și la rotire), ținut în browser. */}
+      <select className="laturi felul-colturi" value={altFix} aria-label={t('editare.alt-fix')} title={t('editare.alt-fix.titlu')} data-editare="alt-fix"
+        onChange={(e) => {
+          const k: AltFix = e.target.value === 'centru' ? 'centru' : 'ancora';
+          setAltFix(k);
+          scrieLocal(CHEIE_ALT_FIX, k);
+        }}>
+        <option value="ancora">{t('editare.alt-fix.ancora')}</option>
+        <option value="centru">{t('editare.alt-fix.centru')}</option>
+      </select>
+    </>
+  );
+  // Panoul înclinării (ADR 0065): în extensia barei, sau în fila Unealta a Clasicului.
+  const panouInclinareEl = panouInclinare ? (
+    <PanouInclinare form={formInclinare} onForm={scrieInclinare} arce={cuArce ? arceInCurbe : null} onArce={setArceInCurbe}
+      motiv={selectie.length === 0 || !cutie ? t('editare.inclinare.nicio-selectie') : p.doarCitire ? t('motiv.doar-citire')
+        : inclinare === 'unghi' ? t('editare.inclinare.motiv.unghi') : inclinare === 'zero' ? t('editare.inclinare.motiv.zero')
+          : inclinare === null ? null : (() => { const r = transforma(doc, indexFoaie, selectie, inclinare); return r.ok ? null : t(`editare.transformare.${r.motiv}`); })()}
+      onAplica={() => {
+        if (inclinare !== null && typeof inclinare !== 'string' && ruleaza('document.transforma', { transformare: () => inclinare }).ok && inclinare.fel === 'inclinare') {
+          ancoraDeTinut.current = inclinare.centru;
+        }
+        setPanou(null);
+      }}
+      onInchide={() => { setPanou(null); }} />
+  ) : null;
+  // Conținutul filei Unealta (felia 28.2↑-38): cu Transformarea, opțiunile ei pe rânduri și înclinarea; altfel, nota.
+  const filaUnealta = (
+    <>
+      {unealta === 'transformare' ? (
+        <>
+          <h2>{t('editare.fila-unealta.transformare')}</h2>
+          <div className="optiune-unealta"><span>{t('editare.fila-unealta.ancora')}</span>{optiuniTransformare}</div>
+          <div className="optiune-unealta"><span>{t('editare.fila-unealta.inclinare')}</span>
+            <button type="button" className="buton-unealta" aria-expanded={panouInclinare} aria-controls="panou-inclinare" title={t('editare.inclinare')}
+              data-editare="inclinare" onClick={() => { ruleaza('vectori.inclinare', {}); }}>{t('editare.fila-unealta.inclina')}</button>
+          </div>
+        </>
+      ) : <p className="straturi-gol">{t('editare.fila-unealta.fara')}</p>}
+      {panouInclinareEl}
+    </>
+  );
 
   return (
     <div className="editare" ref={radacina}>
@@ -2013,6 +2090,11 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             onAscunde={(id) => { comutaStrat(id, 'ascunse'); }} onBlocheaza={(id) => { comutaStrat(id, 'blocate'); }}
             doc={doc} indexFoaie={indexFoaie} traseu={stareFilaTrasee(p.meniuri?.traseu, p.meniuri?.timp, doc.rev)} onActiune={(id) => { p.meniuri?.executa(id); }}
             onAlege={(i) => { ruleaza('selectie.din-lista', { alese: () => [i] }); }} />
+        </Suspense>
+      ) : null}
+      {locFileDreapta ? (
+        <Suspense fallback={null}>
+          <FileDreapta tinta={locFileDreapta} fila={filaDreapta} onFila={setFilaDreapta} unealta={filaUnealta} />
         </Suspense>
       ) : null}
       {locStare && p.meniuri ? (
@@ -2354,19 +2436,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
               aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { din('vectori.inclinare'); }}>
               <IconaInclinare />
             </button>
-            {panouInclinare ? (
-              <PanouInclinare form={formInclinare} onForm={scrieInclinare} arce={cuArce ? arceInCurbe : null} onArce={setArceInCurbe}
-                motiv={selectie.length === 0 || !cutie ? t('editare.inclinare.nicio-selectie') : p.doarCitire ? t('motiv.doar-citire')
-                  : inclinare === 'unghi' ? t('editare.inclinare.motiv.unghi') : inclinare === 'zero' ? t('editare.inclinare.motiv.zero')
-                    : inclinare === null ? null : (() => { const r = transforma(doc, indexFoaie, selectie, inclinare); return r.ok ? null : t(`editare.transformare.${r.motiv}`); })()}
-                onAplica={() => {
-                  if (inclinare !== null && typeof inclinare !== 'string' && ruleaza('document.transforma', { transformare: () => inclinare }).ok && inclinare.fel === 'inclinare') {
-                    ancoraDeTinut.current = inclinare.centru;
-                  }
-                  setPanou(null);
-                }}
-                onInchide={() => { setPanou(null); }} />
-            ) : null}
+            {locFileDreapta ? null : panouInclinareEl}
           </span>
         );
         const copiereSectiune = (
@@ -2691,36 +2761,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 {FELURI_ARC.map((k) => <option key={k} value={k}>{t(k === 'trei' ? 'editare.arc-fel.trei' : 'editare.arc-fel.centru')}</option>)}
               </select>
             ) : null}
-            {unealta === 'transformare' ? (
-              <>
-                {/* Selectorul ancorei (ADR 0240 §A.2): unul din cele 9 puncte ale cutiei, de unde pornește ancora. */}
-                <span className="selector-ancora" role="group" aria-label={t('editare.ancora')} title={t('editare.ancora')} data-editare="ancora">
-                  {PUNCTE_CUTIE.map((k) => (
-                    <button key={k} type="button" aria-pressed={startAncora === k} aria-label={t(`editare.ancora.${k}`)} title={t(`editare.ancora.${k}`)}
-                      data-ancora={k} onClick={() => { alegeStartAncora(k); }} />
-                  ))}
-                </span>
-                {/* Colțurile rotunjite la scalare (ADR 0240 §F.28): trei feluri, ținute în browser. */}
-                <select className="laturi felul-colturi" value={colturi} aria-label={t('editare.colturi')} title={t('editare.colturi.titlu')} data-editare="colturi"
-                  onChange={(e) => {
-                    const k = FELURI_COLTURI.find((x) => x === e.target.value) ?? '';
-                    setColturi(k);
-                    scrieLocal(CHEIE_COLTURI, k);
-                  }}>
-                  {FELURI_COLTURI.map((k) => <option key={k} value={k}>{t(`editare.colturi.${k || 'intindere'}`)}</option>)}
-                </select>
-                {/* Ce ține fix Alt (ADR 0240 §B.17): ancora sau centrul cutiei (și la rotire), ținut în browser. */}
-                <select className="laturi felul-colturi" value={altFix} aria-label={t('editare.alt-fix')} title={t('editare.alt-fix.titlu')} data-editare="alt-fix"
-                  onChange={(e) => {
-                    const k: AltFix = e.target.value === 'centru' ? 'centru' : 'ancora';
-                    setAltFix(k);
-                    scrieLocal(CHEIE_ALT_FIX, k);
-                  }}>
-                  <option value="ancora">{t('editare.alt-fix.ancora')}</option>
-                  <option value="centru">{t('editare.alt-fix.centru')}</option>
-                </select>
-              </>
-            ) : null}
+            {unealta === 'transformare' && !locFileDreapta ? optiuniTransformare : null}
             {locAjutoare ? null : <span className="separator" aria-hidden="true" />}
             {locAjutoare ? null : ajutoare}
             {locExtensie ? null : sectiuni}

@@ -24273,3 +24273,14 @@ emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 
 lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` (al comenzii `doua`) pe oracolul de azi; baza unui set cu un fișier lipsă, roșie (recenzia
 reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele din
 3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).
+
+## 2026-12-24 — Felia 28.2↑-38: fila Unealta în docul din dreapta al Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, acum” la „28.2↑-38 (în Clasic, fila Unealta: ancora și
+înclinarea transformării)… O pornesc?”.
+
+**Started:** 24.12, 08:25.
+
+**Completed:** 24.12. Docul din dreapta are filele Proprietăți și Unealta; cu Transformarea, fila ține ancora, colțurile, „Ce
+ține fix Alt” și înclinarea, plecate din bara de sus a Clasicului. Pornirea neschimbată (124,775 / 125). Proba întâi:
+`clasic.unealta.spec.ts` (8). Otrăvurile: `test/otravuri/28.2-38.py`.

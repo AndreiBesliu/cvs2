@@ -116,6 +116,10 @@ ecran îngust (telefonul), arată ca Insulele.
   sfat). Un clic face foaia activă, **+** adaugă o foaie, iar clic dreapta pe o filă (sau tasta Meniu) dă meniul foii:
   proprietățile, „Așază pe foi…”, copia, mutarea în listă și ștergerea. Săgețile stânga și dreapta, Home și End trec între
   file. Cu multe foi, rândul se derulează, cu fila activă la vedere.
+- **Docul din dreapta** are două file: **Proprietăți** (grila de azi) și **Unealta**, cu opțiunile uneltei alese. Cu unealta
+  **Transformare**, fila Unealta ține ancora (unul din cele 9 puncte ale cutiei), colțurile rotunjite la scalare, „Ce ține fix
+  Alt” și **Înclină…**, care deschide înclinarea chiar în filă; în Clasic, ele nu mai stau în bara de sus. Cu altă unealtă,
+  fila spune că unealta n-are opțiuni aici. Săgețile stânga și dreapta trec între file.
 
 - **Bara de context**, sub bara de sus, cu unealta **Transformare** și ceva ales: lățimea și înălțimea cutiei selecției,
   lacătul proporției și **Rotește cu (°)**. Scrii valoarea și apeși Enter: selecția se scalează sau se rotește față de
