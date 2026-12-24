@@ -166,6 +166,11 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 24.12.2026, seara (după unirea 357)
+
+- **În `main`:** 3.Bt…3.Bt-6 (ADR 0153, mișcă mașina; proba owner-ului în aer). Unirea 356 (10.9↑g-3…g-5) în drum spre test.
+- **La agenți și linii:** 3.Bt-7 (mărunțișurile lui 3.Bt-6 și propunerea pentru canalul cât freza); 3.Bu-7 (recenzia lui 3.Bu-6: `intreaba` cu bariera, motivul „Deschide în Mașina”, cererea uitată a imprimantei; 3.Bu-6 + 3.Bu-7 se unesc împreună); 10.9↑g-6; 28.2↑-50 și 28.1↑v-5.
+
 ## Starea pe 24.12.2026, seara (după unirea 356)
 
 - **În `main`:** 10.9↑g-3…g-5 (probele filtrului pe cutii; programul neschimbat). Unirea 355 (3.Bu-5) pe test din 15:20 (`26bf3f962703`).
