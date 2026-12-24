@@ -58,13 +58,14 @@ o('X02', PM, "onClick={() => { avertizatWifi = true; setAvertismentWifi(false); 
   '„Pornește oricum” pornește direct programul schimbat de extensie, fără verificare (cum era)')
 o('X03', MX, '      if (curent === null || al?.id === id) return pune();', '      if (curent === null || al?.extensie === extensie) return pune();', 'm',
   'o extensie cu același nume ca alta îi înlocuiește programul fără întrebare')
-o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.id)', 'await m.incarca(nume, octeti, ext.nume)', 'm',
+o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.id)', 'await m.incarca(nume, octeti, ext.nume)', 'em',
   'serviciul nu mai dă id-ul extensiei: „aceeași extensie” se judecă iar după nume')
 o('X05', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();", '          f.avertizat();', 'm',
   'avertismentul WiFi socotit văzut și pe cablu, unde fereastra nu l-a arătat')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],
+    'em': ['test/unit/extensii.masina.test.ts'],
     'st': ['test/unit/extensii.stocare.test.ts'],
     'tx': ['test/unit/extensii.texte.test.ts'],
 }
