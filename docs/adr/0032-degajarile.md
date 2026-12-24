@@ -161,13 +161,19 @@ Avertismentele (degajarea omisă) se arată sub rezultat, ca la intrări.
 - **Timpul.** Distanțele de la §5 a se socotesc exact doar unde cutiile nu le despart deja (cutia e o margine de jos):
   1600 de găuri cu dog-bone, 1,3 s în loc de 13 s. Un index spațial vine cu foile mari (etapa 12).
 
-**Precizarea din 24.12.2026** (felia 10.9↑g-6, recenzia lui 10.9↑g-4; pre-existent, ca la ADR 0030 §3 c). Pragul a era
+**Precizarea din 24.12.2026** (felia 10.9↑g-7, recenzia lui 10.9↑g-4; pre-existent, ca la ADR 0030 §3 c). Pragul a era
 D + 1, cu D freza degajării, deci „măcar 1 mm de material” ținea doar cu freze egale: o degajare Ø3 lângă o buclă Ø12
 își intra crestătura în fanta ei. Acum, față de traseul altei bucle și față de drumul candidat al unei degajări a altei
 bucle, pragul e (D + D_celeilalte) / 2 + 1. Între degajările aceleiași bucle (condiția e, ADR 0134 §3) freza e aceeași,
-deci pragul rămâne D + 1. Cu freze egale, (D + D) / 2 e chiar D, deci programele de azi rămân octet cu octet. Oracolul
-degajărilor (`judecaFoaia`) are încă un singur D pe foaie: programele cu freze amestecate le judecă doar probele pe hârtie
-(`cam.degajari.freze.test.ts`).
+deci pragul rămâne D + 1. Cu freze egale, (D + D) / 2 e chiar D, deci programele de azi rămân octet cu octet.
+
+Felia 10.9↑g-7 (recenzia lui g-6, pe siguranța mașinii): cazul în care regula veche tăia peretele piesei. O gaură Ø3 cu
+dog-bone, la 0,3 mm de marginea unei piese tăiate pe exterior cu Ø12: discul degajării ajungea la 0,139 mm dincolo de
+margine, iar crestătura străpungea peretele (condiția d vede doar pereții aceluiași element). Cu pragul nou, degajarea
+stă la cel puțin 1 mm de fanta piesei, deci de marginea ei: peretele trebuie să aibă măcar 1,439 mm, oricare ar fi freza
+piesei. Oracolul degajărilor (`judecaFoaia`) judecă acum fiecare tăietură cu raza frezei ei (colțurile, drumul, pragul
+față de bucle și de candidații altor bucle), din `TaieturaDoc.diametre`. Măsurarea degajărilor din program (după
+judecată) rămâne cu raza dată porții.
 
 ## Ce am respins
 

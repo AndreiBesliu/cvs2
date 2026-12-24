@@ -24295,19 +24295,6 @@ octet.
 probă (vecinii sub prag se măsoară, intrarea pătratului din mijloc rămâne omisă, deci H01 cade și aici); cifra de după din
 fișă îndreptată (4 pe piesă); precizarea în ADR 0030. Otrăvurile 10.9g 6 / 6; programul, octet cu octet.
 
-## 2026-12-24 — Felia 10.9↑g-6: intrările și degajările lângă o buclă tăiată cu altă freză (Model: Claude Opus 5.5)
-
-**Prompt:** sesiunea principală, recenzia lui 10.9↑g-4: pragul condiției c (ADR 0030 §3 c) nu ține promisiunea de 1 mm de
-material între fante când frezele diferă; apoi „da, degajările intră în aceeași felie”, cu corpusul octet cu octet, oracolul
-vechi care refuză și cel nou care primește, și o otravă pe fiecare jumătate a pragului.
-
-**Started:** 24.12, 15:55.
-
-**Completed:** 24.12, 17:30. `pragIntre` în `job.ts` (intrările, degajările față de buclele vecine și de degajările altor
-bucle); `Lumea` din oracolul intrărilor cu diametrul fiecărei bucle; `cam.intrari.freze.test.ts` și
-`cam.degajari.freze.test.ts`; ADR 0030 și ADR 0032, precizările. Corpusul și plăcile: 26 de programe, niciunul schimbat.
-Otrăvurile 10.9g6 8 / 8.
-
 ## 2026-12-24 — Felia 3.Bu: extensia și programul omului (Model: Claude Opus 5.5)
 
 **Prompt:** owner-ul, „4 și 5 (Recommended)” (felia 5 din auditul din 21.12), la „ok, continua”.
@@ -24490,3 +24477,17 @@ capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe prim
 izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
 otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
 H07, H10, H11 mutate pe codul nou.
+
+## 2026-12-24 — Felia 10.9↑g-7: degajările lângă o buclă tăiată cu altă freză, oracolele cu diametrul fiecărei tăieturi (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, „Pornește 10.9↑g-7 (degajările, ADR 0032 §5 a)”, apoi cele două recenzii ale lui g-6:
+degajările care taie peretele piesei (cu prioritate), oracolul porții care nu judecă regula pe programe reale, sensul în
+care pragul scade (8,4 / 8,6), cifra și rândul lung din ADR 0030, comentariul pragului și rezerva `?? D` din `job.ts`.
+
+**Started:** 24.12, 18:25.
+
+**Completed:** 24.12, 19:06. `pragIntre` și pe degajări (față de buclele vecine și de degajările altor bucle), fără
+rezerva `?? 0` (`diametruDe` aruncă); `TaieturaDoc.diametre` în oracolul regiunii, din care `lumea()` (intrările) și
+`judecaFoaia` (degajările) iau traseul, raza și pragul fiecărei tăieturi; corpusul nou `intrari.freze.oracol.test.ts`;
+probele peretelui străpuns, ale oracolului degajărilor și ale intrării de pe Ø12 lângă Ø3; ADR 0030 și ADR 0032, precizările.
+Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`. Otrăvurile 10.9g7 8 / 8, 10.9g6 8 / 8.

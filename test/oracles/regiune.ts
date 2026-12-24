@@ -705,6 +705,11 @@ export type TaieturaDoc = {
   /** ADR 0032: degajările fiecărei operații (`null` = fără), în aceeași ordine; lipsă (regiune construită de mână) = fără. */
   readonly colturi?: ReadonlyMap<LaturaV10O, ReadonlyArray<ColturiO | null>>;
   /**
+   * Felia 10.9↑g-7 (ADR 0030 §3 c, ADR 0032 §5 a): diametrul frezei fiecărei operații, în aceeași ordine; lipsă (regiune
+   * construită de mână) = diametrul tăieturii judecate. Din el, traseul buclei cu urechi și pragul dintre fante.
+   */
+  readonly diametre?: ReadonlyMap<LaturaV10O, readonly number[]>;
+  /**
    * ADR 0030 §3 c (precizarea din 10.10): conturul exact al elementului, și pentru cele doar `pe-linie` (care nu sunt
    * inele), ca traseul buclelor cu urechi să poată fi socotit; lipsă dacă forma nu se poate contura.
    */
@@ -927,6 +932,7 @@ function construiesteRegiuneVeche(doc: DocV3O | DocV4O | DocV5O | DocV6O | DocV7
 type TaieturaRegiune = {
   readonly idLume: string; readonly forma: unknown; readonly matrice: MatriceO; readonly latura: LaturaV10O; readonly adancime: number;
   readonly sens: SensO; readonly urechi: UrechiO | null; readonly rampa: RampaO | null; readonly intrari: IntrariO | null; readonly colturi: ColturiO | null;
+  readonly scula?: { readonly diametru: number };
 };
 
 /**
@@ -938,7 +944,7 @@ function construiesteRegiune(taieturiFoaie: Iterable<TaieturaRegiune>, grosime: 
   type Acum = {
     forma: FormaO; matrice: MatriceO; laturi: Map<LaturaV10O, number[]>; sensuri: Map<LaturaV10O, SensO[]>;
     urechi: Map<LaturaV10O, Array<UrechiO | null>>; rampe: Map<LaturaV10O, Array<RampaO | null>>; intrari: Map<LaturaV10O, Array<IntrariO | null>>;
-    colturi: Map<LaturaV10O, Array<ColturiO | null>>;
+    colturi: Map<LaturaV10O, Array<ColturiO | null>>; diametre: Map<LaturaV10O, number[]>;
   };
   const pe = new Map<string, Acum>();
   for (const t of taieturiFoaie) {
@@ -946,10 +952,13 @@ function construiesteRegiune(taieturiFoaie: Iterable<TaieturaRegiune>, grosime: 
     if (!x) {
       x = {
         forma: t.forma as FormaO, matrice: t.matrice, laturi: new Map(), sensuri: new Map(), urechi: new Map(), rampe: new Map(), intrari: new Map(),
-        colturi: new Map(),
+        colturi: new Map(), diametre: new Map(),
       };
       pe.set(t.idLume, x);
     }
+    const dd = x.diametre.get(t.latura) ?? [];
+    dd.push(t.scula?.diametru ?? NaN);
+    x.diametre.set(t.latura, dd);
     const cc = x.colturi.get(t.latura) ?? [];
     cc.push(t.colturi);
     x.colturi.set(t.latura, cc);
@@ -979,6 +988,7 @@ function construiesteRegiune(taieturiFoaie: Iterable<TaieturaRegiune>, grosime: 
     const deschisa = deschise && esteDeschisaO(x.forma);
     taieturi.set(idLume, {
       tip: x.forma.tip, laturi: x.laturi, sensuri: x.sensuri, urechi: x.urechi, rampe: x.rampe, intrari: x.intrari, colturi: x.colturi,
+      ...([...x.diametre.values()].every((v) => v.every(Number.isFinite)) ? { diametre: x.diametre } : {}),
       ...(c ? { contur: c } : {}), ...(deschise ? { inchis: !deschisa } : {}),
     });
     // ADR 0037 §10 (felia 2.3c-5): o cale deschisă cu o operație pe o parte dă un perete (cu partea în lume, §3). Fără

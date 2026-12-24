@@ -59,7 +59,8 @@ frezei.
     rezoluție 0,0005 mm). Pe o buclă care stă în foaie, intrarea stă și ea în foaie;
   - **c. urechile altor bucle:** traseul semicercului stă la cel puțin (D + D_buclei) / 2 + 1 mm (`MARJA_SCHELET`) de
     traseul oricărei alte bucle cu urechi de pe foaie, unde D_buclei e freza care taie bucla aceea (cu freze egale,
-    D + 1; precizarea din 24.12.2026, felia 10.9↑g-6). Asta înseamnă buclele altor tăieturi și celelalte bucle ale aceleiași tăieturi.
+    D + 1; precizarea din 24.12.2026, felia 10.9↑g-6). Asta înseamnă buclele altor tăieturi și celelalte bucle ale
+    aceleiași tăieturi.
     Între cele două fante rămâne măcar 1 mm de material, deci intrarea nu taie legătura unei urechi vecine.
 - **Niciunul:** bucla se taie fără intrări, ca azi (plonjare în vârful 0). Exportul întoarce un avertisment, „intrarea
   omisă pe <idLume> (bucla j)”, pe care dialogul îl arată. Avertismentul pomenește raza jumătate doar dacă a fost
@@ -173,11 +174,18 @@ iar schimbarea lui ar putea muta octeții programelor.
 **Precizarea din 24.12.2026** (felia 10.9↑g-6, recenzia lui 10.9↑g-4; pre-existent). Pragul condiției c era D + 1, cu D
 freza intrării. Promisiunea, „măcar 1 mm de material între cele două fante”, ține doar cu freze egale: fanta intrării e
 lată cât D, a buclei vecine cât freza ei, deci materialul rămas era 1 + R − R_buclei și ieșea negativ lângă o vecină mai
-groasă (o intrare Ø3 lângă o buclă Ø12: fantele se suprapuneau cu 2 mm). Acum pragul e (D + D_buclei) / 2 + 1, cu
-D_buclei diametrul frezei tăieturii buclei. Cu freze egale, (D + D) / 2 e chiar D în virgulă mobilă, deci programele de
-azi rămân octet cu octet; se schimbă doar intrările de lângă o buclă cu altă freză. Degajările (ADR 0032 §5 a) fac
-aceeași promisiune cu același prag: în aceeași felie, pragul lor e la fel. Oracolul intrărilor primește diametrul fiecărei
-bucle cu urechi (`Lumea.urechite[].D`); poarta îl folosește tot cu un singur D pe foaie.
+groasă: fantele se puteau suprapune până la (D_buclei − D) / 2 − 1 mm, adică 3,5 mm la o intrare Ø3 lângă o buclă Ø12
+(2 mm în cazul probei). Acum pragul e (D + D_buclei) / 2 + 1, cu D_buclei diametrul frezei tăieturii buclei. Cu freze
+egale, (D + D) / 2 e chiar D în virgulă mobilă, deci programele de azi rămân octet cu octet; se schimbă doar intrările de
+lângă o buclă cu altă freză. În sensul celălalt, pragul scade: o intrare de pe Ø12 se apropie de o buclă Ø3 până la 8,5
+mm, nu până la 13, cu tot 1 mm de material între fante. Degajările (ADR 0032 §5 a) fac aceeași promisiune cu același prag.
+
+Felia 10.9↑g-7 (recenzia lui g-6): oracolul ia diametrul fiecărei tăieturi din document (`TaieturaDoc.diametre`), deci
+`lumea()` pune pe fiecare buclă cu urechi traseul frezei ei (raza ei, nu a tăieturii judecate) și `D`-ul ei. Poarta și
+corpusurile judecă astfel regula pe programe reale; corpusul pe două freze (`intrari.freze.oracol.test.ts`: Ø3, Ø6, Ø12 în
+toate perechile, golul de o parte și de alta a pragului) o judecă în ambele sensuri. `scula.diametru` e mereu lățimea
+cea mai mare a fantei (la V pe linie, la bilă, la toroidală, la un profil), deci pragul nu lasă niciodată mai puțin de 1
+mm.
 
 ## Ce am respins
 

@@ -561,7 +561,17 @@ export function legarileDegajarilor(etichete: readonly EtichetaActiva[], reg: Re
 }
 
 /** O buclă a foii (pentru §5 a): tăietura (elementul, latura, indicele operației) și traseul ei exact. */
-type BuclaFoaie = { readonly id: string; readonly latura: LaturaO; readonly k: number; readonly drum: readonly Primitiva[]; readonly program: boolean };
+type BuclaFoaie = {
+  readonly id: string; readonly latura: LaturaO; readonly k: number; readonly drum: readonly Primitiva[]; readonly program: boolean;
+  /** Felia 10.9↑g-7: diametrul frezei care taie bucla (din `TaieturaDoc.diametre`; lipsă = al tăieturii judecate). */
+  readonly D: number;
+};
+
+/** Felia 10.9↑g-7: raza frezei operației k a tăieturii (din `TaieturaDoc.diametre`); lipsă = `R` dat. */
+export function razaOperatiei(reg: Regiune, id: string, latura: LaturaO, k: number, R: number): number {
+  const d = reg.taieturi.get(id)?.diametre?.get(latura)?.[k];
+  return d === undefined ? R : d / 2;
+}
 
 /** Banda verdictelor când una dintre măsuri vine din program (cotele rotunjite la 3 zecimale: ±0,0007, plus arcele). */
 export const BANDA_PROGRAM = 0.003;
@@ -578,12 +588,14 @@ export function bucleleFoii(reg: Regiune, R: number, dinProgram: ReadonlyMap<str
     for (const [latura, adancimi] of t.laturi) {
       // ADR 0037 §9 (felia 2.3c-5): o tăietură pe o parte nu e buclă (iar degajările pe ea sunt refuzate, `deschise.ts`).
       if (peOParte(latura)) continue;
-      const exact = latura === 'pe-linie' ? t.contur.primitive : t.contur.drumIdeal(R, latura);
       for (let k = 0; k < adancimi.length; k++) {
+        // Felia 10.9↑g-7: traseul cu raza frezei ei, nu a tăieturii judecate.
+        const Rk = razaOperatiei(reg, id, latura, k, R);
+        const exact = latura === 'pe-linie' ? t.contur.primitive : t.contur.drumIdeal(Rk, latura);
         const drum = exact ?? dinProgram.get(`${id}|${latura}|${k}`) ?? null;
         if (!drum || drum.length === 0) continue;
         const fara = drum.filter((q) => q.tip !== 'punct');
-        rez.push({ id, latura, k, drum: fara.length ? fara : drum, program: !exact });
+        rez.push({ id, latura, k, drum: fara.length ? fara : drum, program: !exact, D: 2 * Rk });
       }
     }
   }
@@ -877,9 +889,12 @@ export function judecaFoaia(
   reg: Regiune, R: number, foaie: { readonly latime: number; readonly inaltime: number } | null, pornire: ReadonlyMap<string, P2>,
   dinProgram: ReadonlyMap<string, readonly Primitiva[]> = new Map(),
 ): JudecataFoii {
-  const D = 2 * R;
   const bucle = bucleleFoii(reg, R, dinProgram);
-  type Brut = { readonly cheie: string; readonly id: string; readonly latura: 'exterior' | 'interior'; readonly k: number; readonly c: ColtDegajat; readonly sens: SensO; readonly urechi: UrechiO | null; readonly drum: Primitiva };
+  // Felia 10.9↑g-7 (ADR 0032 §5 a): fiecare tăietură cu raza frezei ei (`R` = cea de rezervă, fără diametre).
+  type Brut = {
+    readonly cheie: string; readonly id: string; readonly latura: 'exterior' | 'interior'; readonly k: number; readonly c: ColtDegajat;
+    readonly sens: SensO; readonly urechi: UrechiO | null; readonly drum: Primitiva; readonly R: number;
+  };
   const toate: Brut[] = [];
   const arce: Array<{ id: string; cheie: string; r: number }> = [];
   const curbe: AvertismentCerut[] = [];
@@ -891,25 +906,28 @@ export function judecaFoaia(
         const col = t.colturi?.get(latura)?.[k] ?? null, sens = t.sensuri.get(latura)?.[k];
         if (!col || !sens) continue;
         const cheie = `${id}|${latura}|${k}`;
-        const gasite = colturiDeDegajat(t.contur, latura, sens, R, col.tip);
+        const Rk = razaOperatiei(reg, id, latura, k, R);
+        const gasite = colturiDeDegajat(t.contur, latura, sens, Rk, col.tip);
         for (const c of gasite) {
-          toate.push({ cheie, id, latura, k, c, sens, urechi: (t.urechi?.get(latura)?.[k] ?? null) as UrechiO | null, drum: segmentP(c.Q, c.E) });
+          toate.push({ cheie, id, latura, k, c, sens, urechi: (t.urechi?.get(latura)?.[k] ?? null) as UrechiO | null, drum: segmentP(c.Q, c.E), R: Rk });
         }
-        for (const r of arceSubRaza(t.contur, latura, R)) arce.push({ id, cheie, r });
-        if (t.contur.tip === 'cale') curbe.push(...avertismenteleCaii(id, t.contur, latura, R, dinProgram.get(cheie), gasite.map((g) => g.V)));
+        for (const r of arceSubRaza(t.contur, latura, Rk)) arce.push({ id, cheie, r });
+        if (t.contur.tip === 'cale') curbe.push(...avertismenteleCaii(id, t.contur, latura, Rk, dinProgram.get(cheie), gasite.map((g) => g.V)));
       }
     }
   }
-  // a, traseul: față de toate celelalte bucle (nu și de bucla însăși).
+  // a, traseul: față de toate celelalte bucle (nu și de bucla însăși). Felia 10.9↑g-7: pragul e (D + D_buclei) / 2 + 1.
   const a = toate.map((x) => ceaMaiRea(bucle.filter((b) => !(b.id === x.id && b.latura === x.latura && b.k === x.k)).map((b) => {
     const d = distantaListe([x.drum], b.drum);
-    return proba(d, D + MARJA_SCHELET, `a (drumul e la ${mm(d)} mm de bucla ${b.id} ${b.latura}, sub D + 1 = ${mm(D + MARJA_SCHELET)})`, b.program ? BANDA_PROGRAM : BANDA_CONDITII);
+    const P = (2 * x.R + b.D) / 2 + MARJA_SCHELET;
+    return proba(d, P, `a (drumul e la ${mm(d)} mm de bucla ${b.id} ${b.latura}, sub (D + D_buclei) / 2 + 1 = ${mm(P)})`, b.program ? BANDA_PROGRAM : BANDA_CONDITII);
   })));
   // a, candidații: ai altor bucle, care trec partea „traseu” (în bandă: candidați poate, deci verdictul lor e în bandă).
   const cand = toate.map((x, i) => ceaMaiRea(toate.flatMap((y, j) => {
     if (y.cheie === x.cheie || a[j]!.v === 'nu') return [];
     const d = distantaListe([x.drum], [y.drum]);
-    const p = proba(d, D + MARJA_SCHELET, `a (drumul e la ${mm(d)} mm de drumul candidat al colțului (${mm(y.c.V.x)}, ${mm(y.c.V.y)}) al lui ${y.id}, sub D + 1)`);
+    const P = x.R + y.R + MARJA_SCHELET;
+    const p = proba(d, P, `a (drumul e la ${mm(d)} mm de drumul candidat al colțului (${mm(y.c.V.x)}, ${mm(y.c.V.y)}) al lui ${y.id}, sub (D + D_buclei) / 2 + 1)`);
     return [a[j]!.v === 'banda' && p.v === 'nu' ? { ...p, v: 'banda' as const } : p];
   })));
   // b, coloanele urechilor proprii (pornirea buclei din program).
@@ -919,46 +937,46 @@ export function judecaFoaia(
     let cols = coloane.get(x.cheie);
     if (!cols) {
       const i = reg.inele.findIndex((q) => q.idLume === x.id);
-      const analitica = i >= 0 ? buclaAnalitica(reg, i, x.latura, R, x.sens) : null;
+      const analitica = i >= 0 ? buclaAnalitica(reg, i, x.latura, x.R, x.sens) : null;
       // Felia 2.7b: la o cale, bucla din program (pornită chiar din p₀, în sensul de mers).
       const bucla = analitica ?? (dinProgram.get(x.cheie) as Primitiva[] | undefined) ?? null;
       const p0 = pornire.get(x.cheie);
-      cols = bucla && p0 ? coloaneleUrechilor(bucla, p0, x.urechi, D) : [];
+      cols = bucla && p0 ? coloaneleUrechilor(bucla, p0, x.urechi, 2 * x.R) : [];
       coloane.set(x.cheie, cols);
     }
     const banda = dinProgram.has(x.cheie) && reg.taieturi.get(x.id)?.contur?.tip === 'cale' ? BANDA_PROGRAM : BANDA_CONDITII;
     return ceaMaiRea(cols.map((col, k) => {
       const d = distantaListe([x.drum], col);
-      return proba(d, D, `b (drumul e la ${mm(d)} mm de coloana urechii ${k}, sub D = ${mm(D)})`, banda);
+      return proba(d, 2 * x.R, `b (drumul e la ${mm(d)} mm de coloana urechii ${k}, sub D = ${mm(2 * x.R)})`, banda);
     }));
   });
   // c, foaia: golul cutiei discului drumului ≥ min(1, golul cutiei discului buclei), pe fiecare latură.
   const c = toate.map((x) => {
     if (!foaie) return { v: 'da' as const, m: '' };
     const t = reg.taieturi.get(x.id)!;
-    const exact = t.contur!.drumIdeal(R, x.latura);
+    const exact = t.contur!.drumIdeal(x.R, x.latura);
     const drumBucla = exact ?? dinProgram.get(x.cheie) ?? [];
     // Fără nicio buclă cunoscută, golul ei nu se știe: verdictul e în bandă (oricare). ADR 0134 §7: cerința e
     // min(1, golul buclei) ≤ 1, deci un disc de drum la cel puțin 1 mm de fiecare latură a foii trece oricum.
     if (drumBucla.length === 0) {
-      const gD = golurile(cutiaDrumului([x.drum]), R, foaie.latime, foaie.inaltime);
+      const gD = golurile(cutiaDrumului([x.drum]), x.R, foaie.latime, foaie.inaltime);
       if (gD.every((g) => g >= MARJA_FOAIE + BANDA_CONDITII)) return { v: 'da' as const, m: '' };
       return { v: 'banda' as const, m: 'c (bucla nu se cunoaște)' };
     }
     const banda = exact ? BANDA_CONDITII : BANDA_PROGRAM;
-    const gB = golurile(cutiaDrumului(drumBucla), R, foaie.latime, foaie.inaltime);
-    const gD = golurile(cutiaDrumului([x.drum]), R, foaie.latime, foaie.inaltime);
+    const gB = golurile(cutiaDrumului(drumBucla), x.R, foaie.latime, foaie.inaltime);
+    const gD = golurile(cutiaDrumului([x.drum]), x.R, foaie.latime, foaie.inaltime);
     return ceaMaiRea(gD.map((g, k) => proba(g, Math.min(MARJA_FOAIE, gB[k]!), `c (discul drumului e la ${mm(g)} mm de latura ${LATURI_FOII[k]} a foii; bucla, la ${mm(gB[k]!)})`, banda)));
   });
   // d (ADR 0134 §2): pereții elementului care nu trec prin V, fiecare judecat singur; K e partea păstrată a elementului.
   const dP = toate.map((x) => {
     const ct = reg.taieturi.get(x.id)!.contur!;
-    return ceaMaiRea(peretiDinAfaraLuiV(ct, x.c).map((s) => probaPerete(x.c, s, ct, x.latura, R)));
+    return ceaMaiRea(peretiDinAfaraLuiV(ct, x.c).map((s) => probaPerete(x.c, s, ct, x.latura, x.R)));
   });
   // e (ADR 0134 §3): candidații aceleiași tăieturi (a, traseul), doi câte doi; în bandă, ca la candidații altor bucle.
   const eC = toate.map((x, i) => ceaMaiRea(toate.flatMap((y, j) => {
     if (j === i || y.cheie !== x.cheie || a[j]!.v === 'nu') return [];
-    const p = probaColt(x.c, y.c, reg.taieturi.get(x.id)!.contur!, x.latura, D);
+    const p = probaColt(x.c, y.c, reg.taieturi.get(x.id)!.contur!, x.latura, 2 * x.R);
     return [a[j]!.v === 'banda' && p.v === 'nu' ? { ...p, v: 'banda' as const } : p];
   })));
   const colturi = new Map<string, ColtJudecat[]>();

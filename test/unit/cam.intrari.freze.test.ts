@@ -117,8 +117,15 @@ test('felia 10.9↑g-6: alegerea oracolului intrărilor: cel vechi (un singur D 
   const sens = doc.piese.find((p) => p.id === 'A')?.operatii[0]?.sens ?? 'urcare';
   const b = buclaAnalitica(reg, iA, 'exterior', 1.5, sens);
   assert.ok(iA >= 0 && drumB && b);
-  const vechi = lumea(reg, { latime: 120, inaltime: 100 }, 3);
-  const nou: Lumea = { ...vechi, urechite: vechi.urechite.map((u) => (u.id === 'B/B' ? { ...u, drum: drumB, D: 12 } : u)) };
+  // Felia 10.9↑g-7: `lumea()` ia acum diametrul fiecărei bucle din regiune. Lumea veche e cea fără diametre (o regiune
+  // construită de mână, ca înainte): bucla lui B socotită cu raza lui A și fără D.
+  const faraDiametre = { ...reg, taieturi: new Map([...reg.taieturi].map(([k, t]) => { const { diametre: _d, ...r } = t; return [k, r]; })) };
+  const vechi = lumea(faraDiametre, { latime: 120, inaltime: 100 }, 3);
+  const nou = lumea(reg, { latime: 120, inaltime: 100 }, 3);
+  const uB = nou.urechite.find((u) => u.id === 'B/B');
+  assert.ok(uB && uB.D === 12, 'lumea nouă: D = 12 pe bucla lui B');
+  assert.deepEqual(uB.drum, drumB.filter((q) => q.tip !== 'punct'), 'lumea nouă: bucla lui B cu raza ei (6)');
+  assert.ok(vechi.urechite.every((u) => u.D === 3), 'lumea veche: bucla lui B cu D-ul tăieturii judecate');
   // A are urechi: bucla ei se sare o dată, iar coloanele urechilor ei proprii se judecă (ADR 0031, precizarea din 10.10).
   const proprii = { numar: 2, latime: 8, grosime: 2 };
   const alege = (l: Lumea) => alegerileAcceptate((a) => incapeTot(reg, iA, a, 1.5, l, b, 'A/A', 'exterior', true, proprii).verdict, 3, parteDeseu(sens), candidatii(b));
@@ -127,4 +134,45 @@ test('felia 10.9↑g-6: alegerea oracolului intrărilor: cel vechi (un singur D 
   assert.equal(an.length, 1);
   assert.deepEqual(av[0] && [av[0].p0.x, av[0].p0.y, av[0].rho], [33.5, 50, 3], 'oracolul vechi: intrarea din dreapta, deci refuză programul');
   assert.deepEqual(an[0] && [an[0].p0.x, an[0].p0.y, an[0].rho], [17, 81.5, 3], 'oracolul nou: latura de sus, ca programul');
+});
+
+/**
+ * Felia 10.9↑g-7 (a doua recenzie a lui g-6): sensul în care pragul scade. C, 30 × 60 la (40; 40), exterior, cu Ø12,
+ * urechi și intrări (raza 3); D, 30 × 15 la (30; fD), exterior, cu Ø3 și urechi, dedesubt. Intrarea lui C pornește din
+ * p₀ = (40; 34), pe latura de jos, cu tangenta (−1; 0): semicercul, cu centrul în (43; 34), coboară până la y = 31.
+ * Traseul lui D trece sus la y = fD + 15 + 1,5, deci semicercul e la 31 − fD − 16,5 = 14,5 − fD mm de el.
+ */
+function documentCD(fD: number): Document {
+  const d = docDin({ latime: 120, inaltime: 110, grosime: 12 },
+    { id: 'C', forma: { tip: 'dreptunghi', latime: 30, inaltime: 60, razaColt: 0 }, matrice: { ...ID, e: 40, f: 40 } },
+    { id: 'D', forma: { tip: 'dreptunghi', latime: 30, inaltime: 15, razaColt: 0 }, matrice: { ...ID, e: 30, f: fD } });
+  return {
+    ...d,
+    piese: d.piese.map((p) => ({
+      ...p,
+      operatii: p.operatii.map((o) => p.id === 'C'
+        ? { ...o, latura: 'exterior' as const, adancime: 12, pas: 6, scula: { ...o.scula, diametru: 12, numar: 1 }, urechi: { numar: 2, latime: 16, grosime: 2 }, intrari: { raza: 3 } }
+        : { ...o, latura: 'exterior' as const, adancime: 12, pas: 6, scula: { ...o.scula, diametru: 3, numar: 2 }, urechi: { numar: 2, latime: 8, grosime: 2 } }),
+    })),
+  };
+}
+
+function rapidaC(fD: number): [number, number] {
+  const j = programDinDocument(documentCD(fD));
+  assert.ok(j.ok, j.ok ? '' : j.motiv);
+  if (!j.ok) return [NaN, NaN];
+  const m = j.program.miscari;
+  const i = m.findIndex((x) => x.tip === 'eticheta' && x.element === 'C/C');
+  const r = m.slice(i).find((x) => x.tip === 'rapida' && 'la' in x && x.la.X !== undefined);
+  assert.ok(r && 'la' in r);
+  return [r.la.X!, r.la.Y!];
+}
+
+test('felia 10.9↑g-7: și intrarea de pe freza groasă se apropie de o vecină subțire: pragul (12 + 3) / 2 + 1 = 8,5, nu 13', () => {
+  // fD = 5,9: semicercul e la 14,5 − 5,9 = 8,6 mm de traseul lui D, peste 8,5: intrarea rămâne în p₀ = (40; 34), iar
+  // rapida merge în capătul semicercului, (43; 31). Cu pragul vechi (D + 1 = 13), cu „D + D_buclei / 2 + 1” (13,5) sau cu
+  // max(D + 1, …), s-ar muta.
+  assert.deepEqual(rapidaC(5.9), [43, 31]);
+  // fD = 6,1: la 8,4 mm, sub 8,5: intrarea se mută pe latura din stânga (p₀ = (34; 70), rapida în (31; 67)).
+  assert.deepEqual(rapidaC(6.1), [31, 67]);
 });

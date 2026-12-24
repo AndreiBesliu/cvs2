@@ -845,15 +845,21 @@ export function programDinDocument(
   const bucleToate: readonly (readonly Contur[])[] = profile.map((p) => (p.ok ? (p.treceri[0]?.contururi ?? []) : []));
   const bucleCuUrechi: readonly (readonly Contur[])[] = taieturi.map((u, i) => (u.urechi ? (bucleToate[i] ?? []) : []));
   const cutiiBucle: readonly (readonly Cutie[])[] = bucleToate.map((bs) => bs.map(cutieContur));
-  /** Pragul degajărilor și al intrărilor unei tăieturi: diametrul sculei ei plus 1 mm (ADR 0032 §5 a). */
-  const pragDe = (iu: number): number => (taieturi[iu]?.scula.diametru ?? 0) + MARJA_SCHELET;
+  /** Diametrul frezei tăieturii i; indicii vin din `taieturi`, deci o tăietură lipsă e o greșeală a codului, nu D = 0. */
+  const diametruDe = (i: number): number => {
+    const u = taieturi[i];
+    if (!u) throw new Error(`job: tăietura ${i} nu există (pragul degajărilor și al intrărilor)`);
+    return u.scula.diametru;
+  };
+  /** Pragul dintre două degajări ale aceleiași tăieturi (ADR 0134 §3, condiția e): diametrul frezei ei plus 1 mm. */
+  const pragDe = (iu: number): number => diametruDe(iu) + MARJA_SCHELET;
   /**
-   * Pragul dintre o fantă a tăieturii iu și o buclă (sau degajare) a tăieturii ib: între ele rămâne 1 mm de material, deci
-   * (D_iu + D_ib) / 2 + 1 (ADR 0030 §3 c, ADR 0032 §5 a, felia 10.9↑g-6). Cu freze egale, exact `pragDe(iu)`: (D + D) / 2
-   * e chiar D în virgulă mobilă.
+   * Pragul dintre o fantă a tăieturii iu (o degajare sau semicercul unei intrări) și o buclă (sau degajare candidată) a
+   * tăieturii ib: între ele rămâne 1 mm de material, deci (D_iu + D_ib) / 2 + 1 (ADR 0030 §3 c, ADR 0032 §5 a, feliile
+   * 10.9↑g-6 și g-7). Cu freze egale, exact D + 1: (D + D) / 2 e chiar D în virgulă mobilă. Pragul scade când vecina are
+   * freza mai subțire (o intrare de pe Ø12 se apropie de o buclă Ø3 până la 8,5, nu 13).
    */
-  const pragIntre = (iu: number, ib: number): number =>
-    ((taieturi[iu]?.scula.diametru ?? 0) + (taieturi[ib]?.scula.diametru ?? 0)) / 2 + MARJA_SCHELET;
+  const pragIntre = (iu: number, ib: number): number => (diametruDe(iu) + diametruDe(ib)) / 2 + MARJA_SCHELET;
   /**
    * Distanța de la x la bucla jb a tăieturii iu e cel puțin `prag`; cutiile sunt o margine de jos, deci o sar pe cele
    * departe. `strict`: cu marja din `departeCutii`, ca o pereche sărită să primească exact răspunsul măsurat (intrările,
