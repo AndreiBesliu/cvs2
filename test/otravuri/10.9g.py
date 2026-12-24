@@ -1,0 +1,25 @@
+# Lista de otrăvuri a feliei 10.9↑g (auditul din 21.12, „Îmbunătățiri”, primul punct: filtrul pe cutii la verificarea
+# intrărilor, ADR 0030 §3 c), 24.12.2026, alese de autor. Se rulează cu `scripts/otravuri.py` (docs/otravuri.md), dintr-o
+# clonă, după commit.
+O = []
+
+
+def o(id, fis, vechi, nou, set, ce):
+    O.append(dict(id=id, fis=fis, vechi=vechi, nou=nou, set=set, ce=ce))
+
+
+J = 'src/cam/job.ts'
+G = 'src/geom/apropiere.ts'
+V = "            || departeDeBucla(semicerc, cs, iu, jb, D + MARJA_SCHELET)));"
+
+o('H01', J, V, "            || true));", 'in', 'filtrul lasă afară orice pereche reală: intrarea taie legătura altei bucle cu urechi')
+o('H02', J, V, "            || departeDeBucla(semicerc, cs, iu, jb, MARJA_SCHELET)));", 'in', 'pragul fără diametrul frezei')
+o('H03', J, "          const cs = cutieContur(semicerc);", "          const cs = cutieContur(c);", 'in', 'cutia buclei în locul cutiei semicercului')
+o('H04', J, V, "            || apropiereContururi(semicerc, bucleToate[iu]?.[jb] ?? semicerc, D + MARJA_SCHELET).distanta >= D + MARJA_SCHELET));", 'pe', 'fără filtru: perechile cresc iar cu pătratul pieselor')
+o('H05', G, "  contorApropieri.n++;\n", "", 'pe', 'contorul nu mai numără')
+
+SETURI = {
+    'in': ['test/unit/cam.intrari.perechi.test.ts', 'test/unit/cam.intrari.test.ts', 'test/unit/cam.intrari-rampa.test.ts', 'test/unit/intrari.oracol.test.ts'],
+    'pe': ['test/unit/cam.intrari.perechi.test.ts'],
+}
+E2E = []

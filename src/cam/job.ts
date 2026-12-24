@@ -1490,8 +1490,11 @@ export function programDinDocument(
           const d = iese(semicerc, R);
           if (d.stanga > dBucla.stanga || d.dreapta > dBucla.dreapta || d.jos > dBucla.jos || d.sus > dBucla.sus) return false;
           if (!departeDeUrechi(semicerc, c, s, gu, R, D, fixe)) return false;
-          return bucleCuUrechi.every((bs, iu) => bs.every((b, jb) => (iu === it && jb === j)
-            || apropiereContururi(semicerc, b, D + MARJA_SCHELET).distanta >= D + MARJA_SCHELET));
+          // Cutiile sunt o margine de jos a distanței: o buclă cu cutia departe nu se mai măsoară (felia 10.9↑g; înainte,
+          // perechile creșteau cu pătratul pieselor). `bucleCuUrechi[iu]` e chiar `bucleToate[iu]`, deci același răspuns.
+          const cs = cutieContur(semicerc);
+          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)
+            || departeDeBucla(semicerc, cs, iu, jb, D + MARJA_SCHELET)));
         };
         let sAles = 0;
         const ales = alegeIntrarea(c, t.sens, raza, (semicerc, s) => {

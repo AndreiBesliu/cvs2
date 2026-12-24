@@ -165,7 +165,14 @@ export function segmenteCuCutii(c: Contur): ReadonlyArray<{ readonly s: SegmentC
  * măsoară doar cele mai apropiate de min(cea mai bună distanță, prag), în ordinea lor, ca perechea aleasă la egalitate să
  * fie aceeași (recenzia 2.7b: n·m perechi țineau exportul minute întregi).
  */
+/**
+ * Câte perechi de contururi a măsurat `apropiereContururi` de la pornire. Doar pentru probe (felia 10.9↑g): o probă pe
+ * numărători, nu pe timp, vede câte perechi judecă exportul.
+ */
+export const contorApropieri = { n: 0 };
+
 export function apropiereContururi(c1: Contur, c2: Contur, prag = Infinity): Apropiere {
+  contorApropieri.n++;
   const s1 = segmenteCuCutii(c1), s2 = segmenteCuCutii(c2);
   let cea: Apropiere = { distanta: Infinity, p: c1.varfuri[0]?.p ?? { x: 0, y: 0 }, q: c2.varfuri[0]?.p ?? { x: 0, y: 0 } };
   const index = indexCutii(s2.map((y) => y.cutie));
