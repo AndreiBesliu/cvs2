@@ -862,7 +862,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     import('./PanouCont.tsx').then((m) => m.iesiDinCont(c)).catch(() => { setContDeschis(true); });
   };
   // Un rând al meniului contului: meniul se închide întâi. Sugestia își deschide fila chiar în clic (altfel browserul o
-  // blochează); după rândurile care nu deschid o fereastră, focusul se întoarce la butonul Cont.
+  // blochează); după rândurile care nu deschid o fereastră, focusul se întoarce la butonul Cont. O fereastră își ia focusul,
+  // iar la închidere `focusInapoi` îl dă înapoi butonului Cont doar dacă meniul a fost deschis din tastatură (felia 28.1↑v-5).
   const alegeDinMeniuCont = (id: IdMeniuCont): void => {
     setMeniuCont(null);
     if (id === 'cont' || id === 'intra') {
@@ -870,20 +871,14 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     } else if (id === 'manual') {
       setManual({ usa: null });
     } else if (id === 'aspect') {
-      // Focusul pe butonul Cont: fereastra îl ține minte și i-l întoarce la închidere.
-      refButonCont.current?.focus();
       p.onAspect?.();
     } else if (id === 'freze') {
-      refButonCont.current?.focus();
       p.onFreze?.();
     } else if (id === 'abonament') {
-      refButonCont.current?.focus();
       p.onAbonament?.();
     } else if (id === 'setari') {
-      refButonCont.current?.focus();
       p.onSetari?.();
     } else if (id === 'proiecte') {
-      refButonCont.current?.focus();
       p.onProiecte?.();
     } else if (id === 'raporteaza') {
       setRaportare(true);

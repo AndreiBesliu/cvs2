@@ -16,7 +16,8 @@ A = 'src/app/AnalizaRelief.tsx'
 C = 'src/app/ConturReliefPanou.tsx'
 SETURI = {'rol': ['test/unit/rolPersonal.test.ts']}
 E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/relief.masura.spec.ts', 'test/e2e/relief.analiza.spec.ts',
-       'test/e2e/relief.contur.spec.ts']
+       'test/e2e/relief.contur.spec.ts', 'test/e2e/tastatura.ferestre.spec.ts', 'test/e2e/carcasa.spec.ts',
+       'test/e2e/setari.spec.ts']
 
 o('W01', F, "    if (inFereastra(a) || document.querySelector('[aria-modal=\"true\"], dialog[open]') !== null) return;",
   "    if (inFereastra(a)) return;", 'e2e',
@@ -36,3 +37,28 @@ o('W06', C, "const tolerantaImplicita = (): string => (limba() === 'ro' ? '0,5' 
   'toleranța implicită a baghetei, cu punct în română')
 # Fără otravă: valoarea densității ținute arătată cu `textNumar(scrisa, ro)`. Densitățile din probe sunt întregi; o densitate
 # fracționară scrisă de om se arată acum cu virgulă, dar nicio probă nu reîncarcă una.
+
+# Ferestrele meniului contului și paleta, „ca celelalte” (decizia owner-ului din 24.12): o fereastră care își întoarce singură
+# focusul pe Cont (sau pe ce era focusat la deschidere) îl întoarce și după un clic cu mausul.
+CONT = "const f = document.querySelector<HTMLElement>('[data-editare=\"cont\"]'); "
+o('W07', 'src/app/Setari.tsx', "  useEffect(() => { prima.current?.focus(); }, []);",
+  "  useEffect(() => { " + CONT + "prima.current?.focus(); return () => { f?.focus(); }; }, []);", 'e2e',
+  'Setări întorc singure focusul pe Cont și după o deschidere cu mausul')
+o('W08', 'src/ui/Paleta.tsx', "  useEffect(() => { camp.current?.focus(); }, []);",
+  "  useEffect(() => { const f = document.activeElement; camp.current?.focus(); return () => { if (f instanceof HTMLElement) f.focus(); }; }, []);",
+  'e2e', 'paleta întoarce singură focusul pe ce era focusat la deschidere, și pe butonul apăsat cu mausul')
+o('W09', 'src/app/Aspectul.tsx', "  useEffect(() => { ales.current?.focus(); }, []);",
+  "  useEffect(() => { " + CONT + "ales.current?.focus(); return () => { f?.focus(); }; }, []);", 'e2e',
+  'Aspectul întoarce singur focusul pe Cont și după o deschidere cu mausul')
+o('W10', 'src/app/FrezeleMele.tsx', "  useEffect(() => { refCauta.current?.focus(); }, []);",
+  "  useEffect(() => { " + CONT + "refCauta.current?.focus(); return () => { f?.focus(); }; }, []);", 'e2e',
+  '„Frezele mele” întorc singure focusul pe Cont și după o deschidere cu mausul')
+o('W11', 'src/app/PanouAbonament.tsx',
+  "  useEffect(() => { cutie.current?.querySelector<HTMLElement>('[data-abonament=\"inchide\"]')?.focus(); }, []);",
+  "  useEffect(() => { " + CONT + "cutie.current?.querySelector<HTMLElement>('[data-abonament=\"inchide\"]')?.focus(); return () => { f?.focus(); }; }, []);",
+  'e2e', 'Abonamentul întoarce singur focusul pe Cont și după o deschidere cu mausul')
+o('W12', 'src/app/Proiectele.tsx', "  const primit = useRef(false);",
+  "  const primit = useRef(false);\n  useEffect(() => { " + CONT + "return () => { f?.focus(); }; }, []);", 'e2e',
+  '„Proiectele” întorc singure focusul pe Cont și după o deschidere cu mausul')
+o('W13', F, "    incearca(2);", "    incearca(0);", 'e2e',
+  'fără așteptarea scoaterii lui `inert`: paleta închisă din tastatură nu mai întoarce focusul pe butonul barei')

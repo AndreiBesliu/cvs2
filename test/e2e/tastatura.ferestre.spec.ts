@@ -1,0 +1,108 @@
+/**
+ * Felia 28.1↑v-5 (decizia owner-ului din 24.12, „Ca celelalte”): ferestrele din meniul contului (Setări, Aspectul,
+ * Proiectele, Frezele mele, Abonamentul) și paleta urmează regula celorlalte ferestre. Deschise cu mausul, lasă la închidere
+ * focusul pe pagină: R alege dreptunghiul, iar Spațiul nu redeschide meniul. Deschise din tastatură, întorc focusul pe Cont,
+ * respectiv pe butonul paletei. Până acum, ferestrele întorceau singure focusul pe butonul ales și cu mausul.
+ * Probat în Insule, Atelier și Clasic.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import { adauga } from './ajutor-panza.ts';
+import { CAPABILITATI } from '../../shared/capabilitati.ts';
+
+test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
+
+const ARANJAMENTE = ['modern', 'atelier', 'clasic'] as const;
+const FERESTRE = [
+  { rand: 'setari', dialog: 'dialog-setari' },
+  { rand: 'aspect', dialog: 'dialog-aspect' },
+  { rand: 'proiecte', dialog: 'dialog-proiecte' },
+  { rand: 'freze', dialog: 'dialog-freze' },
+  { rand: 'abonament', dialog: 'dialog-abonament' },
+] as const;
+
+async function pregateste(page: Page, aranjament: string): Promise<void> {
+  await page.addInitScript(([a, capabilitati]) => {
+    localStorage.setItem('cncvs2.aranjament', JSON.stringify({ v: 1, aranjament: a, densitate: 'normala' }));
+    // Un cont în probă: „Abonamentul…” apare în meniu doar cu contul deschis.
+    localStorage.setItem('cncvs2.cont', JSON.stringify({
+      uid: 'u1', email: 'ana@exemplu.ro', nume: 'Ana',
+      drept: { plan: 'proba', capabilitati, pana: Date.now() + 86_400_000, calculatLa: Date.now(), zileOffline: 7 },
+    }));
+  }, [aranjament, [...CAPABILITATI]] as const);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-aranjament', aranjament);
+  await expect(page.locator('[data-unealta="selectie"]').first()).toBeVisible();
+}
+
+/** Focusul pe pagină: Spațiul nu redeschide nimic, R alege dreptunghiul, V întoarce selecția. */
+async function tastaturaPePagina(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(300);
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+  await expect(page.getByTestId('meniu-cont')).toHaveCount(0);
+  await page.keyboard.press('r');
+  await expect(page.locator('[data-unealta="dreptunghi"]').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('v');
+  await expect(page.locator('[data-unealta="selectie"]').first()).toHaveAttribute('aria-pressed', 'true');
+}
+
+for (const aranjament of ARANJAMENTE) {
+  test(`${aranjament}: ferestrele meniului contului, cu mausul și din tastatură`, async ({ page }) => {
+    test.setTimeout(60_000); // zece deschideri de ferestre aduse la cerere, în CI peste 15 s
+    await pregateste(page, aranjament);
+    const cont = page.locator('[data-editare="cont"]');
+    for (const f of FERESTRE) {
+      // Cu mausul: clic pe Cont, clic pe rând, Escape.
+      await cont.click();
+      await page.getByTestId('meniu-cont').locator(`[data-meniu-cont="${f.rand}"]`).click();
+      await expect(page.getByTestId(f.dialog)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId(f.dialog)).toHaveCount(0);
+      await tastaturaPePagina(page);
+      // Din tastatură: Enter pe Cont, rândul ales cu tastatura, Escape: focusul înapoi pe Cont.
+      await cont.focus();
+      await page.keyboard.press('Enter');
+      const rand = page.getByTestId('meniu-cont').locator(`[data-meniu-cont="${f.rand}"]`);
+      await rand.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId(f.dialog)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId(f.dialog)).toHaveCount(0);
+      await expect(cont).toBeFocused();
+      await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+    }
+  });
+
+  test(`${aranjament}: paleta, cu mausul și din tastatură`, async ({ page }) => {
+    await pregateste(page, aranjament);
+    const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+    await buton.click();
+    await expect(page.locator('.paleta[role="dialog"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.paleta[role="dialog"]')).toHaveCount(0);
+    await tastaturaPePagina(page);
+    await buton.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.paleta[role="dialog"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.paleta[role="dialog"]')).toHaveCount(0);
+    await expect(buton).toBeFocused();
+  });
+}
+
+test('modern (Insule): după Setări deschise cu mausul, săgeata mută piesa aleasă', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await adauga(page, 'dreptunghi');
+  const randuri = page.getByTestId('lista-vectori').locator('button[data-instanta]');
+  await randuri.first().click();
+  await page.locator('[data-editare="cont"]').click();
+  await page.getByTestId('meniu-cont').locator('[data-meniu-cont="setari"]').click();
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  const inainte = await randuri.first().textContent();
+  await page.keyboard.press('ArrowRight');
+  await expect(randuri.first()).not.toHaveText(inainte ?? '');
+});

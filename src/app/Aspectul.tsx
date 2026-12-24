@@ -29,7 +29,7 @@ function aplicaDensitatea(d: Densitate): void {
   document.documentElement.dataset['densitate'] = d;
 }
 
-export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }: {
+export function Aspectul({ tema, onTema, onAranjament, onInchide }: {
   /** Tema de acum a aplicației. */
   readonly tema: Tema;
   /** Schimbă tema aplicației, pe loc (și o ține, ca butonul din bară). */
@@ -37,8 +37,6 @@ export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }:
   /** Aduce aranjamentul `id` și îl pune pe loc; `false` dacă bucata lui n-a venit (aplicația rămâne cum era). */
   readonly onAranjament: (id: IdAranjament) => Promise<boolean>;
   readonly onInchide: () => void;
-  /** Unde era focusul înainte: acolo se întoarce la închidere. */
-  readonly focusInapoi: Element | null;
 }): ReactNode {
   useLimba();
   const [inainte] = useState(() => ({ ...alegereaDeAcum(document.documentElement.dataset), tema }));
@@ -46,11 +44,8 @@ export function Aspectul({ tema, onTema, onAranjament, onInchide, focusInapoi }:
   const ales = useRef<HTMLInputElement>(null);
   /** De ce n-a venit aranjamentul ales (gol cât merge). */
   const [mesaj, setMesaj] = useState('');
-  // Focusul pe aranjamentul ales; la închidere (curățarea rulează după ce aplicația nu mai e inertă) se întoarce unde era.
-  useEffect(() => {
-    ales.current?.focus();
-    return () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); };
-  }, [focusInapoi]);
+  // Focusul pe aranjamentul ales. La închidere, focusul îl întoarce `focusInapoi` doar unei ferestre deschise din tastatură (felia 28.1↑v-5).
+  useEffect(() => { ales.current?.focus(); }, []);
 
   const schimba = (a: Alegere): void => {
     aplicaDensitatea(a.densitate);

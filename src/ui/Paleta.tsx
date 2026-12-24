@@ -39,11 +39,6 @@ type Props = {
   /** O acțiune activă, aleasă: paleta se închide, iar aplicația o rulează prin registru. */
   readonly onAlege: (id: string) => void;
   readonly onInchide: () => void;
-  /**
-   * Unde era focusul când s-a cerut paleta, citit de aplicație chiar atunci: la prima randare a paletei (care vine la
-   * cerere) aplicația e deja inertă, iar browserul poate să fi mutat focusul pe pagină.
-   */
-  readonly focusInapoi: Element | null;
 };
 
 /**
@@ -84,7 +79,7 @@ const simplu = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').
  * motivul. Se încarcă la cerere, ca dialogurile. Doar o acțiune activă se poate alege; aplicația o rulează tot prin
  * registru, deci starea și motivul sunt aceleași ca în bară.
  */
-export function Paleta({ elemente, tasta, onAlege, onInchide, focusInapoi }: Props) {
+export function Paleta({ elemente, tasta, onAlege, onInchide }: Props) {
   useLimba();
   const [text, setText] = useState('');
   const [activ, setActiv] = useState(0);
@@ -95,11 +90,8 @@ export function Paleta({ elemente, tasta, onAlege, onInchide, focusInapoi }: Pro
     window.dispatchEvent(new CustomEvent(EVENIMENT_EXTENSII, { detail: d }));
     return (d.instalate ?? []).map((x) => ({ id: `${DESCHIDE_EXTENSIA}${x.id}`, eticheta: 'paleta.deschide-extensie', nume: x.nume, stare: { ok: true } }));
   });
-  // Focusul intră în câmp; la închidere (curățarea rulează după ce aplicația nu mai e inertă) se întoarce unde era.
-  useEffect(() => {
-    camp.current?.focus();
-    return () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); };
-  }, [focusInapoi]);
+  // Focusul intră în câmp. La închidere, focusul îl întoarce `focusInapoi` doar unei ferestre deschise din tastatură (felia 28.1↑v-5).
+  useEffect(() => { camp.current?.focus(); }, []);
 
   const q = simplu(text.trim());
   const grupuri = GRUPURI.map(([cheie, prefixe]) => ({

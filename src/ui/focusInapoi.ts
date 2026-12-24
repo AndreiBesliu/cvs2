@@ -41,9 +41,14 @@ export function instaleazaFocusInapoi(): void {
     if (ultim === null) return;
     const plecat = schimbari.some((s) => [...s.removedNodes].some((n) => n instanceof Element && (n.matches('[aria-modal="true"]') || n.querySelector('[aria-modal="true"]') !== null)));
     if (!plecat) return;
-    if (document.querySelector('[aria-modal="true"]') !== null) return;
-    const a = document.activeElement;
-    if (a !== null && a !== document.body) return;
-    if (poate(ultim)) ultim.focus({ preventScroll: true });
+    // Restul aplicației poate fi încă inert în clipa aceea (paleta scoate `inert` după ce pleacă): încă două cadre de așteptare.
+    const incearca = (ramase: number): void => {
+      if (ultim === null || document.querySelector('[aria-modal="true"]') !== null) return;
+      const a = document.activeElement;
+      if (a !== null && a !== document.body) return;
+      if (poate(ultim)) ultim.focus({ preventScroll: true });
+      else if (ramase > 0 && ultim.isConnected && ultim.closest('[inert]') !== null) requestAnimationFrame(() => { incearca(ramase - 1); });
+    };
+    incearca(2);
   }).observe(document.body, { childList: true, subtree: true });
 }

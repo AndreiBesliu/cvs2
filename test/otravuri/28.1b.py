@@ -31,7 +31,7 @@ o('E02', AS, 'localStorage.setItem(CHEIE_ARANJAMENT, scrieAlegerea(alegere));', 
 o('E03', AS, 'disabled={!poate}', 'disabled={false}', 'e2e', 'Clasic se poate alege')
 o('E04', AP, "'vedere.tema', 'vedere.aspect', ", "'vedere.tema', ", 'e2e', 'din paletă, fereastra Mașina se închide')
 o('E05', AS, '    if (tema !== inainte.tema) onTema(inainte.tema);\n', '', 'e2e', 'Renunță nu pune la loc tema')
-o('E06', AS, '    return () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); };\n', '', 'e2e', 'focusul nu se întoarce')
+# 28.1↑v-5 (24.12): scoasă; fereastra nu mai întoarce singură focusul (îl întoarce `focusInapoi`, doar din tastatură; otrava W09 din 28.1v-5).
 o('E07', AS, '    aplicaDensitatea(a.densitate);\n    setAlegere(a);', '    setAlegere(a);', 'e2e', 'densitatea se vede doar după Păstrează')
 o('E08', AP, 'onTema={schimbaTema}', 'onTema={alegeTema}', 'e2e', 'tema din fereastră ocolește aplicația (bara nu o arată)')
 o('E09', ED, "  if (document.querySelector('[aria-labelledby=\"aspect-titlu\"]')) return 'vedere.aspect';\n", '', 'e2e',
