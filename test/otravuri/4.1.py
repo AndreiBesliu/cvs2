@@ -37,5 +37,5 @@ o('U01', UC, '  return typeof s === \'number\' && Number.isInteger(s) && s >= 1 
 # ---- Seturile ----
 SETURI = {
     'aur': ['test/unit/documente.aur.test.ts'],
-    'aur2': ['test/unit/documente.aur.test.ts', 'test/unit/document.v18.oracol.test.ts', 'test/unit/usaCurenta.test.ts'],
+    'aur2': ['test/unit/documente.aur.test.ts', 'test/unit/document.v22.oracol.test.ts', 'test/unit/usaCurenta.test.ts'],
 }

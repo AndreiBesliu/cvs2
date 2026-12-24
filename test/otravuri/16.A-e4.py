@@ -20,8 +20,10 @@ DE = 'src/ui/DialogExport.tsx'
 FO = 'src/ui/FisaOperatie.tsx'
 
 # ── Modelul ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('F01', FF, "  return forma === undefined || forma.tip === 'v' || forma.tip === 'bila' || forma.tip === 'toroidala';",
-  "  return forma === undefined || forma.tip === 'v';", 'm', 'rândul nu mai poartă formele rotunde: canelura cu bilă rămâne fără rând')
+# 3.Bs (24.12, recenzia): ancora veche cădea pe `formaPeRandRelief` (rândul reliefului), nu pe `formaPeRand`; mutată pe
+# funcția rândului exportului, care azi poartă și profilul.
+o('F01', FF, "  return forma === undefined || forma.tip === 'v' || forma.tip === 'bila' || forma.tip === 'toroidala' || forma.tip === 'profil';",
+  "  return forma === undefined || forma.tip === 'v' || forma.tip === 'profil';", 'm', 'rândul nu mai poartă formele rotunde: canelura cu bilă rămâne fără rând')
 # 3.Bs (23.12): mutată pe codul de azi (4984a5165, 16.A↑f-3: frezele în plus sunt judecate și pentru profil, pe rândul lor)
 o('F02', FF, "\n      && (f.cale === 'scula' || (f.scula.forma?.tip !== 'bila' && f.scula.forma?.tip !== 'toroidala' && f.scula.forma?.tip !== 'profil'))", '', 'm',
   'o bilă (sau o toroidală) de rest are rând: Exportă ar face din ea o plată')

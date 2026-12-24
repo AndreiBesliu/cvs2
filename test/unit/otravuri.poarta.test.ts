@@ -241,3 +241,28 @@ test('unealta rulează otrăvurile alese după id, fiecare pe setul ei, în ordi
     assert.doesNotMatch(n.iesire, /^id\t/m);
   });
 });
+
+test('un set care numește un fișier de probă lipsă dă NEVALIDĂ, nu „PRINSĂ” (recenzia lui 3.Bs)', () => {
+  const git = (d: string, ...a: string[]) => {
+    const r = spawnSync('git', ['-c', 'user.email=p@p', '-c', 'user.name=p', ...a], { cwd: d, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  const f = {
+    'src/a.ts': 'const a = 1;\n',
+    // `node --test` pe un fișier lipsă iese cu cod nenul fără să ruleze nimic: otrava nu e prinsă de nicio probă.
+    'test/otravuri/l.py': "SETURI = {'u': ['test/unit/u.test.mjs', 'test/unit/lipsa.test.mjs']}\nO = [\n"
+      + "    dict(id='A1', fis='src/a.ts', vechi='a = 1', nou='a = 2', set='u', ce='x'),\n]\n",
+    'test/unit/u.test.mjs': "import { test } from 'node:test';\ntest('trece mereu', () => {});\n",
+  };
+  cu(f, (d) => {
+    git(d, 'init', '-q');
+    git(d, 'add', 'src', 'test');
+    git(d, 'commit', '-q', '-m', 'x');
+    const r = spawnSync(PY, ['-B', '-X', 'utf8', join(RAD, 'scripts', 'otravuri.py'), 'test/otravuri/l.py', 'id', 'A1'],
+      { cwd: d, encoding: 'utf8', env: mediu({ PYTHONIOENCODING: 'utf-8' }) });
+    const iesire = `${r.stdout}${r.stderr}`;
+    const verdicte = iesire.split('\n').filter((l) => l.startsWith('id\t')).map((l) => l.split('\t').slice(1, 4).join(' '));
+    assert.deepEqual(verdicte, ['A1 src/a.ts NEVALIDĂ'], iesire);
+    assert.match(iesire, /test\/unit\/lipsa\.test\.mjs/);
+  });
+});

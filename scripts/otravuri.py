@@ -81,6 +81,11 @@ def sh(cmd, termen):
 
 
 def ruleaza_unitare(fisiere, termen):
+    # Un fișier al setului care lipsește nu se rulează: `node --test` îl sare fără eroare, deci setul ar judeca otrava cu o
+    # probă mai puțin, pe tăcute. Otrava e NEVALIDĂ până se îndreaptă setul (recenzia lui 3.Bs).
+    lipsa = [f for f in fisiere if not any(c in f for c in '*?[') and not os.path.exists(f)]
+    if lipsa:
+        return dict(rc=0, rez='fișiere lipsă din set: %s' % ' '.join(lipsa), dt=0.0, expirat=False, rosii=[], nevalida=True)
     rc, out, dt, expirat = sh(['node', '--test', *fisiere], termen)
     m_f, m_p = re.search(r'ℹ fail (\d+)', out), re.search(r'ℹ pass (\d+)', out)
     rosii = []

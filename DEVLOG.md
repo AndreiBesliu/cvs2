@@ -24211,7 +24211,7 @@ pe `wip/3.Bs-otravuri` (commit-ul „3.Bs-a”); lista cunoscutelor 978 → 815.
 
 **Started:** 23.12, 21:04.
 
-**Completed:** 23.12. 34 de agenți (~29 min, ~23,8 M de tokeni): 809 mutate, 9 scoase; cele 51 nesigure, judecate de doi
+**Completed:** 23.12. 34 de agenți (~29 min, ~23,8 M de tokeni): 806 mutate, 9 scoase (agenții raportaseră 809; îndreptat după recenzia unirii); cele 51 nesigure, judecate de doi
 verificatori (45 bune, 4 îndoielnice, 2 greșite). Lista cunoscutelor, goală; `PLAFON` 0 (commit-ul „3.Bs-b”).
 
 ## 2026-12-23 — Felia 3.Bs-4: cele șase contestate, îndreptate (Model: Claude Opus 5.5)
@@ -24249,7 +24249,7 @@ necunoscut pe calea modelelor), fiecare prinsă de proba ei (commit-ul „3.Bs-e
 
 **Started:** 24.12, 02:30.
 
-**Completed:** 24.12. Din 16 scăpate: cinci probe noi, fiecare văzută prinzându-și otrava (E02 și E02b din `3.Xa`, L05 din
+**Completed:** 24.12. Din 16 scăpate: cinci probe noi, fiecare văzută prinzându-și otrava (E02 din `3.Xa`, care o prinde și pe E02b, L05 din
 `3.Xh-3`, F18 din `16.A-e4`, E02 din `16.A-b2`, S05 din `28.2-0`); nouă note de echivalență; doi martori (commit-urile
 „3.Bs-f” și „3.Bs-g”).
 
@@ -24262,3 +24262,13 @@ necunoscut pe calea modelelor), fiecare prinsă de proba ei (commit-ul „3.Bs-e
 **Completed:** 24.12. 555 în container, 387 pe 16 mașini în GitHub Actions (ramura de unică folosință `ci-otravuri-3Bs`), 19 pe
 emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 prinsă la termen, 16 scăpate (triate în
 3.Bs-7). Poarta, la zero.
+
+## 2026-12-24 — Felia 3.Bs-9: reparațiile recenziilor celor 973 (Model: Claude Opus 5.5)
+
+**Prompt:** recenziile 51486816583 (Opus 5.5) și 51486820148 (Opus 5.6) ale ramurii, la „ok, continua” al owner-ului.
+
+**Started:** 24.12, 04:15.
+
+**Completed:** 24.12. F01 (`16.A-e4`) mutată pe `formaPeRand`, prinsă; unealta dă NEVALIDĂ pentru un set cu un fișier de probă
+lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` pe oracolul de azi; nota lui P03 și numerele din
+3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).
