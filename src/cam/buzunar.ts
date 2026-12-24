@@ -7,7 +7,7 @@ import type { Miscare } from '../ir/ir.ts';
 import { COBORARE_MINIME, type Coborare } from '../model/document.ts';
 import { incepeLa, lungimeBucla, punctLa } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
-import { intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, refuzCoborare, type Intrare } from './coborare.ts';
+import { intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, rampeZigzag, refuzCoborare, type Intrare } from './coborare.ts';
 import { taieBucla, type ParametriTraseu } from './traseu.ts';
 
 /**
@@ -33,6 +33,11 @@ export const EPS_LEGATURA = 0.005;
  * de linii); coborârea se face pe primul inel destul de lung, iar bucla scurtă se taie după, la adâncime, legată de el.
  */
 export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;
+/**
+ * Cel mult atâtea mutări pe coborârea pe o buclă scurtă la care nu se ajunge de pe niciun inel lung (ADR 0153 §2, completarea
+ * din recenzie): acolo coborârea se face pe ea, ca înainte de 3.Bt. Peste plafon (bucla aproape punct: mii de ture), refuzul.
+ */
+export const MISCARI_COBORARE_SCURTA = 20000;
 /** Semnul lui `intra`: bucla e prea scurtă pentru coborâre, deci se taie după, de pe un inel mai lung (ADR 0153 §2). */
 const SCURTA = Symbol('bucla scurtă');
 
@@ -265,9 +270,10 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
   const centre = new Map<InelBuzunar, Punct | null>();
   /**
    * Intrarea pe bucla b (pornită din punctul ei de intrare) a bucății `inel`, la trecerea de la −dp la −d: unde rămâne freza.
-   * `SCURTA`: rampa sau zigzagul (și elicea care nu încape) ar coborî pe o buclă mai scurtă decât `BUCLA_COBORARE_MINIMA`.
+   * `SCURTA`: rampa sau zigzagul (și elicea care nu încape) ar coborî pe o buclă mai scurtă decât `BUCLA_COBORARE_MINIMA`;
+   * cu `peScurta`, coborârea se face și pe ea (bucla la care nu se ajunge altfel).
    */
-  const intra = (b: Contur, inel: InelBuzunar, d: number, dp: number): Punct | string | typeof SCURTA => {
+  const intra = (b: Contur, inel: InelBuzunar, d: number, dp: number, peScurta = false): Punct | string | typeof SCURTA => {
     const pun = (r: Intrare | string): Punct | string => {
       if (typeof r === 'string') return r;
       for (const x of r.miscari) m.push(x);
@@ -278,7 +284,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       if (typeof la === 'string') return la;
       return taieBucla(m, b, d, p, undefined) ?? la;
     }
-    const scurta = lungimeBucla(b) < BUCLA_COBORARE_MINIMA;
+    const scurta = !peScurta && lungimeBucla(b) < BUCLA_COBORARE_MINIMA;
     if (cob.fel === 'zigzag') return scurta ? SCURTA : pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p));
     if (cob.fel === 'elice') {
       if (!centre.has(inel)) centre.set(inel, centruElice(inel, p.raza, cob.raza));
@@ -359,6 +365,27 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       }
       const e = taieAmanate();
       if (e) return { ok: false, motiv: e };
+    }
+    // O buclă scurtă la care nu se ajunge de pe niciun inel lung: coborârea se face pe ea, ca înainte de 3.Bt, cât are cel mult
+    // MISCARI_COBORARE_SCURTA mutări (rampa sau zigzagul pe toată bucla, `rampeZigzag` ture, apoi tura plină); apoi, de pe ea,
+    // se încearcă din nou celelalte.
+    if (cob.fel !== 'plonjare') {
+      const ture = (b: Contur): number => rampeZigzag(d - dp, lungimeBucla(b), cob.unghi);
+      const mica = (x: { readonly b: Contur }): boolean => (ture(x.b) + 1) * numarSegmente(x.b) <= MISCARI_COBORARE_SCURTA;
+      for (let k = amanate.findIndex(mica); k >= 0; k = amanate.findIndex(mica)) {
+        const x = amanate.splice(k, 1)[0]!;
+        const r = intra(x.b, x.inel, d, dp, true);
+        // Nu se întâmplă (`peScurta`); dacă s-ar întâmpla, bucla rămâne netăiată, deci refuzul de mai jos, nu o buclă sărită.
+        if (r === SCURTA) { amanate.unshift(x); break; }
+        if (typeof r === 'string') return { ok: false, motiv: r };
+        la = r;
+        const n = ture(x.b);
+        avertismente.add(`bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
+          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm, iar de pe un inel mai lung nu se ajunge la ea: coborârea se face pe ea, în `
+          + `${n % 100 === 0 || n % 100 >= 20 ? `${n} de ture` : `${n} ture`}`);
+        const e = taieAmanate();
+        if (e) return { ok: false, motiv: e };
+      }
     }
     const ramasa = amanate[0];
     if (ramasa) {

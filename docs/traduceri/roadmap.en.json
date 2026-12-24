@@ -2005,6 +2005,10 @@
       "ro": "Freza din bibliotecă în secțiunea Tăierea",
       "en": "The library bit in the Cutting section"
     },
+    "32a833c6140d3604": {
+      "ro": "**Recenziile lui 3.Bt** (Opus 5.5, 51532500809, 1,41 $: nimic important, două mărunțișuri; Opus 5.6, 51532505166, 1,27 $: un lucru important, două mărunțișuri; amândouă pe `30945a019`). Prima formă refuza orice buclă scurtă amânată la care nu se ajunge legat, deci și buzunare care pe `main` mergeau: canalul în L cu capetele rotunde al recenziei, iar la cercetare, 2 din 200 de stele la întâmplare. Acum bucla la care nu se ajunge primește coborârea pe ea, ca înainte, cât are cel mult 20 000 de mutări (`MISCARI_COBORARE_SCURTA`), cu avertisment; doar bucla aproape punct (buzunarul cât freza) se refuză. Din 1 200 de programe (400 de stele, cu rampa, zigzagul și elicea), niciunul refuzat. Probele întâi (steaua, canalul în L, ganterele, elicea care încape), căzute pe prima formă; ADR 0153 și manualul (ambele limbi) la zi; otrăvurile C11–C16. **Treceri:** (1) reîncercarea buclelor sărite (mărunțișul lui Opus 5.5) n-a schimbat niciunul din cele 1 200 de programe, deci n-a intrat; (2) un plafon de 2 000, apoi 5 000 de mutări ar fi refuzat un cap rotund desenat din multe laturi.",
+      "en": "**The reviews of 3.Bt** (Opus 5.5, 51532500809, $1.41: nothing important, two nits; Opus 5.6, 51532505166, $1.27: one important finding, two nits; both on `30945a019`). The first form refused every deferred short loop that could not be reached by a link, so it also refused pockets that worked on `main`: the review's L-shaped channel with round ends, and, when searched, 2 out of 200 random stars. Now a loop that cannot be reached gets the descent on it, as before, as long as it has at most 20,000 moves (`MISCARI_COBORARE_SCURTA`), with a warning; only a loop that is almost a point (a pocket the size of the cutter) is refused. Out of 1,200 programs (400 stars, with the ramp, the zigzag and the helix), none refused. The tests first (the star, the L channel, the dumbbell, the helix that fits), failing on the first form; ADR 0153 and the manual (both languages) up to date; poisons C11–C16. **Passes:** (1) retrying the skipped loops (Opus 5.5's nit) changed none of the 1,200 programs, so it did not go in; (2) a cap of 2,000, then 5,000 moves would have refused a round end drawn with many sides."
+    },
     "32d7e6d3d94127a5": {
       "ro": "Camera imprimantei prin WebRTC",
       "en": "The printer camera over WebRTC"
@@ -4572,6 +4576,10 @@
     "76f1efa4e16054e8": {
       "ro": "Clasicul: acțiunile editării în registru",
       "en": "Classic: the editor actions in the registry"
+    },
+    "77201c2be4f9b7c8": {
+      "ro": "Recenziile lui 3.Bt",
+      "en": "The reviews of 3.Bt"
     },
     "77463cd87505b4ad": {
       "ro": "Utilizarea aplicației: fila Utilizare din admin",

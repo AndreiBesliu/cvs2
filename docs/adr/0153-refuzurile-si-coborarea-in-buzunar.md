@@ -33,13 +33,30 @@ se pun pe ele”). Fereastra exportului îl judecă tot fără desen (`motivIncr
 **2. Coborârea nu se face pe o buclă mai scurtă decât π mm.** Pragul este circumferința elicei celei mai mici pe care o primește
 documentul: `BUCLA_COBORARE_MINIMA = 2π · COBORARE_MINIME.raza` = π mm (cu `raza` minimă 0,5 mm). Pe fiecare trecere:
 
-- o buclă care cere o intrare (prima, sau una la care nu se ajunge legat) și e mai scurtă decât pragul nu primește rampă, zigzag
-  sau elice: se amână;
+- o buclă care cere o intrare (prima, sau una la care nu se ajunge legat) și e mai scurtă decât pragul nu primește rampă sau
+  zigzag și nici elicea care nu încape (cea care încape coboară pe elice, ca până acum: nu are nevoie de lungimea buclei): se
+  amână;
 - coborârea se face pe primul inel destul de lung (dinăuntru în afară), cu metoda cerută, ca până acum;
 - buclele amânate se taie imediat după acel inel, la adâncime, printr-o legătură liberă (`legaturaLibera`, aceeași judecată ca
   între inele: drumul frezei nu iese din regiune). Avertismentul spune bucla, lungimea ei și inelul pe care s-a coborât;
-- o buclă amânată la care nu se ajunge liber până la capătul trecerii (un lob închis după un canal îngust, buzunarul cât freza)
-  oprește programul, cu motivul spus și cu ce se poate face („alege plonjarea sau o freză mai mică”).
+- o buclă amânată la care nu se ajunge liber până la capătul trecerii (un vârf de stea, un cap rotund după colțul unui canal în
+  L, un lob închis după un canal îngust) primește coborârea pe ea, ca înainte de 3.Bt, cât coborârea are cel mult
+  `MISCARI_COBORARE_SCURTA` = 20 000 de mutări (`rampeZigzag` ture, plus tura plină, înmulțite cu segmentele buclei: 20 000 de
+  linii trec prin sender fără grijă, iar un cap rotund desenat din multe laturi dă o buclă scurtă cu multe segmente). Avertismentul
+  spune bucla, lungimea ei și câte ture face („… nu se ajunge la ea: coborârea se face pe ea, în N ture”); de pe ea se încearcă
+  din nou celelalte amânate;
+- doar bucla aproape punct (mii de ture: buzunarul cât freza, R 3,0005, cu bucla de 0,003 mm și ~19 000 de ture) oprește
+  programul, cu motivul spus și cu ce se poate face („alege plonjarea sau o freză mai mică”).
+
+**Completarea din recenzii (24.12).** Prima formă refuza orice buclă amânată la care nu se ajunge legat. Recenzia cu Opus 5.6 a
+arătat un buzunar care pe `main` mergea și pe care prima formă îl refuza: un canal în L, lat de 8 mm, cu un cap rotund de R 5,5
+la fiecare capăt (două bucle de 0,680 mm; de pe inelul lung se ajunge drept la una singură). Cercetarea de după a găsit și stele
+refuzate: din 200 de stele la întâmplare (Ø6, pasul 2,4, rampa), două, una cu o buclă de 1,101 mm (pe `main`, 645 de mutări pe tot
+programul). Cu coborârea pe ea până la plafon, din 1 200 de programe (400 de stele, cu rampa, zigzagul și elicea) niciunul nu e
+refuzat. Recenzia cu Opus 5.5 observase că `taieAmanate` nu încearcă din nou buclele sărite după ce taie una; reîncercarea n-a
+schimbat niciunul din cele 1 200 de programe, iar o buclă rămasă primește acum coborârea pe ea, deci n-a intrat. Ce ar fi mai
+bine, și n-a intrat: freza să meargă pe inelul tăiat deja până lângă bucla amânată și s-o lege de acolo, în loc să coboare pe ea
+(o felie a ei, cu oracolul întâi).
 
 Plonjarea nu are nevoie de lungime: rămâne neschimbată. **Un program fără bucle de sub π mm care să ceară intrare iese octet cu
 octet ca înainte** (suita unitară: aurul plăcilor, corpusul CAM, corpusurile oracolelor). Pragul nu atinge un inel care e doar
@@ -58,14 +75,19 @@ al oricărui buzunar.
 - `test/unit/buzunar.inelMic.test.ts`: cercurile R 12,601 și R 12,6001 cu rampa și zigzagul (sub 1 000 de mișcări, coborârea pe
   inelul de 2,401, bucla scurtă tăiată la −3 și −6, avertismentul întreg); R 3,0005 refuzat cu rampa, zigzagul și elicea, iar cu
   plonjarea merge; R 10,8 neschimbat; elicea care nu încape lângă amânare (cele două avertismente, fiecare pe inelul lui);
-  „ganterele” (un lob de 6,002 mm, un canal de 2 mm, un lob de 40 × 40) refuzat cu rampa, cu plonjarea bun; R 12,9 (bucla de
-  0,3 mm, 1,885 mm) trecut prin oracolul buzunarului și prin oracolul simulării, fără nicio problemă. Cinci din șase, căzute pe
-  codul de dinainte; a șasea (R 10,8) păzește pragul.
+  „ganterele” (un lob de 6,002 mm, un canal de 2 mm, un lob de 40 × 40): bucla de 0,351 mm din lobul mic primește coborârea pe
+  ea (164 de ture), iar oracolul buzunarului vede peretele dintre lobi neatins; steaua cu bucla de 1,101 mm (rampa: coborârea pe
+  ea, 52 de ture; zigzagul: legată, fără avertisment), prin oracolul buzunarului; canalul în L cu capetele rotunde (o buclă
+  legată, pe cealaltă coborârea, 85 de ture, cu rampa, zigzagul și elicea de rază 3), prin oracolul buzunarului; elicea care
+  încape (raza 2, R 12,601) coboară în centru, fără amânare; R 12,9 (bucla de 0,3 mm, 1,885 mm) trecut prin oracolul buzunarului
+  și prin oracolul simulării, fără nicio problemă. Steaua, ganterele și canalul în L, căzute pe prima formă (refuzul).
 - `test/unit/incrustatieDreapta.refuzuri.test.ts`: buzunarul incrustației, cu fiecare câmp al profilului și cu latura exterioară,
   refuzat cu mesajul buzunarului. Căzută pe codul de dinainte. Lângă un buzunar obișnuit de aceeași adâncime, lipit de el,
   buzunarul incrustației nu intră în par-impar (programul iese); proba scrisă după otrava D02, care scăpase.
 - Suita unitară întreagă, verde: nimic altceva nu s-a schimbat.
-- Otrăvurile: `test/otravuri/3.Bt.py`, 16 / 16 (D02 prinsă abia după proba de mai sus); ancora F04 din `16.B-c.py`, mutată pe codul nou.
+- Otrăvurile: `test/otravuri/3.Bt.py` (D02 prinsă abia după proba de mai sus; C11–C16, ale completării); ancora F04 din
+  `16.B-c.py`, mutată pe codul nou.
+- Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile.
 
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
@@ -74,5 +96,6 @@ poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba 
 
 - Proba pe mașina owner-ului, întâi în aer: un buzunar circular de R 12,6 cu Ø6 și pasul 2,4, cu rampa.
 - Urechile pe trecerile încrucișărilor, dacă owner-ul le vrea.
+- Legarea unei bucle amânate de pe inelul tăiat deja (freza merge pe el până lângă buclă), în locul coborârii pe ea.
 - Pragul de π mm e al documentului (raza minimă a elicei). Dacă o mașină are nevoie de altă lungime minimă de coborâre, devine
   un câmp al coborârii, cu document nou.

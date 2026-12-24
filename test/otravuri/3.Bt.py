@@ -46,6 +46,18 @@ o('C09', BZ, '      const e = taieAmanate();\n      if (e) return { ok: false, m
   'buclele amânate nu se mai taie: orice buzunar cu o buclă scurtă e refuzat')
 o('C10', BZ, '    const ramasa = amanate[0];', '    const ramasa = undefined as typeof amanate[0] | undefined;', 'b',
   'o buclă la care nu se ajunge e lăsată netăiată, fără refuz (buzunarul cât freza, lobul de după canal)')
+# ── Coborârea pe o buclă scurtă la care nu se ajunge (completarea din recenzie) ──────────────────────────────────────────
+o('C11', BZ, "    if (cob.fel !== 'plonjare') {\n      const ture", "    if (false) {\n      const ture", 'b',
+  'fără coborârea pe bucla la care nu se ajunge: steaua și ganterele, refuzate (cum era în prima formă a lui 3.Bt)')
+o('C12', BZ, ' <= MISCARI_COBORARE_SCURTA;', ' <= Infinity;', 'b',
+  'fără plafon: rampa se înfășoară de ~19 000 de ori pe bucla de 0,003 mm a buzunarului cât freza (auditul, constatarea 9)')
+o('C13', BZ, 'export const MISCARI_COBORARE_SCURTA = 20000;', 'export const MISCARI_COBORARE_SCURTA = 100;', 'b',
+  'plafonul prea jos: steaua și ganterele, refuzate deși pe main mergeau')
+o('C14', BZ, '    const scurta = !peScurta && lungimeBucla(b)', '    const scurta = lungimeBucla(b)', 'b',
+  'coborârea forțată pe bucla scurtă nu se face (intra o amână din nou): refuzul')
+o('C15', BZ, "n % 100 === 0 || n % 100 >= 20 ? ", "false ? ", 'b', 'avertismentul scrie „52 ture”, fără „de”')
+o('C16', BZ, '      if (c) {\n        // Punctul buclei cel mai apropiat de centru', '      if (c && !scurta) {\n        // Punctul buclei cel mai apropiat de centru', 'b',
+  'elicea care încape e refuzată pe bucla scurtă: amânată, deși n-are nevoie de lungimea buclei')
 # ── Incrustația cu pereți drepți ─────────────────────────────────────────────────────────────────────────────────────
 o('D01', JB, "    if (t.tip !== 'buzunar') continue;\n", "    if (t.tip !== 'buzunar' || aparte(t)) continue;\n", 'i',
   'buzunarul incrustației iar ignoră pe tăcute urechile, rampa, intrările, degajările, despărțirea și latura')

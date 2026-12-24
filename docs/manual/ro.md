@@ -2253,6 +2253,12 @@ cere numărul ei (T); programul o schimbă după cea dinainte. Ele coboară drep
   încape; după elice, un cerc plin la adâncime, apoi inelul. Unde elicea nu încape, freza coboară pe inel, cu același unghi,
   iar rezumatul exportului spune asta.
 
+Rampa și zigzagul (și elicea care nu încape) nu coboară pe un inel mai scurt de π mm (de pildă cel din mijlocul unui buzunar
+care abia îl cuprinde pe al frezei): coborârea se face pe primul inel destul de lung, iar inelul scurt se taie după, la adâncime,
+legat de el. Unde de pe un inel lung nu se ajunge la el în linie dreaptă, coborârea se face pe el, ca înainte, cu un avertisment
+care spune câte ture face. Doar un inel aproape punct (mii de ture, de pildă un buzunar rotund cât freza) oprește exportul, cu
+motivul: alege plonjarea sau o freză mai mică.
+
 Fiecare coboară întâi, cu avansul de plonjare, până la fundul trecerii de dinainte (acolo materialul e deja scos), apoi taie
 în pantă cu un avans ales așa încât freza să nu coboare mai repede decât la plonjare. Drumurile coborârii stau în buzunar:
 pe inel sau pe cercul elicei, în bucata lui.
@@ -2725,7 +2731,8 @@ iar cealaltă nu taie lângă ea. Pe fiecare cale, încrucișările alternează 
 **Lungimea rampei (mm)**, **Liniară** sau **Lină**; fiecare trecere taie cel mult pasul sub cea de dinainte. Încrucișările se
 găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: căile care doar se ating, cele care se taie sub 10°,
 un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
-deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
+deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării, cu despărțirea foii și nici cu urechile: cu urechile bifate, grupul „Încrucișările”
+arată greșeala, iar Exportă rămâne oprit.
 
 **Inversează pe desen…**, sub forma rampei, ascunde fereastra și arată căile operației pe pânză, ca o împletitură: la fiecare
 încrucișare, calea de dedesubt e întreruptă, iar cea de deasupra trece peste gol. Un clic pe o încrucișare o întoarce (calea de

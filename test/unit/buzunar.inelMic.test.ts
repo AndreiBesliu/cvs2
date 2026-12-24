@@ -6,7 +6,8 @@
  * Pe hârtie: inelele la 3, 5,4, 7,8, 10,2 și 12,6 mm de margine, cu razele 9,601, 7,201, 4,801, 2,401 și 0,001. O buclă
  * mai scurtă decât π mm (cercul celei mai mici elice primite, 2π · 0,5) nu poartă coborârea: aceasta se face pe primul inel
  * destul de lung (cel de rază 2,401, la 10,2 mm), iar bucla scurtă se taie după, la adâncime, legată de el. Unde nu se poate
- * ajunge la bucla scurtă de pe un inel lung (buzunarul cât freza), lucrarea refuză, cu motivul.
+ * ajunge la bucla scurtă de pe un inel lung, coborârea se face pe ea, ca înainte, cât are cel mult MISCARI_COBORARE_SCURTA
+ * mutări; bucla aproape punct (buzunarul cât freza: mii de ture) se refuză, cu motivul.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -149,19 +150,97 @@ test('elicea de rază 9,7 pe cercul de 12,601: nu încape nici pe bucla scurtă,
   assert.ok(j.program.miscari.length < 1000, `${j.program.miscari.length} mutări`);
 });
 
-test('doi lobi legați printr-un canal mai îngust decât freza: bucla scurtă din lobul mic nu se leagă prin perete, deci rampa se refuză', () => {
-  // Lobul mic, 6,002 × 6,002 (Ø6 abia încape: bucla lui are sub 1 mm); canalul de 2 mm (freza nu trece); lobul mare, 40 × 40. Un
-  // drum drept de pe inelele lobului mare până la bucla mică ar trece prin perete: legătura nu e liberă, deci bucla rămâne
-  // amânată și lucrarea refuză (altfel freza ar tăia peretele dintre lobi).
+test('doi lobi legați printr-un canal mai îngust decât freza: bucla scurtă din lobul mic nu se leagă prin perete, deci coborârea se face în lobul mic, pe ea', async () => {
+  // Lobul mic, 6,002 × 6,002 (Ø6 abia încape: bucla lui are 0,351 mm); canalul de 2 mm (freza nu trece); lobul mare, 40 × 40. Un
+  // drum drept de pe inelele lobului mare până la bucla mică ar trece prin perete: legătura nu e liberă. Coborârea se face pe
+  // bucla mică (3 mm la 3° pe 0,351 mm: 164 de ture, sub MISCARI_COBORARE_SCURTA), ca înainte de 3.Bt; oracolul buzunarului
+  // vede că peretele dintre lobi rămâne neatins.
   const v = [[0, 0], [6.002, 0], [6.002, 2.001], [16, 2.001], [16, -17], [56, -17], [56, 23], [16, 23], [16, 4.001], [6.002, 4.001], [6.002, 6.002], [0, 6.002]];
   const forma = { tip: 'cale', inchis: true, varfuri: v.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' } })) };
   const d = doc(10, RAMPA) as { piese: Array<{ radacina: Liber }> };
   d.piese[0]!.radacina = { tip: 'element', id: 'e', matrice: { ...I, e: 10, f: 40 }, forma };
-  const r = programDinDocument(deschis(d as unknown as Liber));
-  assert.equal(r.ok, false);
-  if (!r.ok) assert.match(r.motiv, /^i\/e: bucla de la 3\.000 mm de contur are 0\.\d{3} mm, mai puțin de 3\.142 mm: coborârea nu se poate face pe ea, iar de pe un inel mai lung nu se ajunge la ea/);
-  // Cu plonjarea, merge.
-  const d2 = structuredClone(d) as unknown as { piese: Array<{ operatii: Liber[] }> };
-  d2.piese[0]!.operatii[0]!['coborare'] = { fel: 'plonjare' };
-  assert.ok(programDinDocument(deschis(d2 as unknown as Liber)).ok);
+  const j = program(d as unknown as Liber);
+  assert.ok(j.avertismente.some((a) => /^i\/e: bucla de la 3\.000 mm de contur are 0\.351 mm, mai puțin de 3\.142 mm, iar de pe un inel mai lung nu se ajunge la ea: coborârea se face pe ea, în 164 de ture$/.test(a)),
+    JSON.stringify(j.avertismente));
+  const dd = deschis(d as unknown as Liber);
+  const r = await calculeazaExportul(dd, { origine: 'stanga-jos', z0: 'sus' });
+  if (!r.ok) assert.fail(r.motiv);
+  const o = judecaBuzunarele({ document: dd as unknown as DocumentOracol, program: textProgram(r.program), montaj: { origine: 'stanga-jos', z0: 'sus' } });
+  assert.deepEqual(o.refuz, []);
+  assert.deepEqual(o.probleme.map((p) => `${p.fel} ${p.buzunar}: ${p.mesaj}`), []);
+});
+
+// Recenzia lui 3.Bt, la cercetarea ei: pe un buzunar stelat cu 7 colțuri (găsit printre 200 de stele la întâmplare; două erau
+// refuzate), bucla de 1,101 mm de la 10,2 mm de contur nu se vede în linie dreaptă de pe niciun inel lung. Pe `main`, rampa se
+// înfășura pe ea (645 de mutări pe tot programul); cu 3.Bt, lucrarea refuza. Coborârea pe o buclă scurtă la care nu se ajunge e
+// tot cea de dinainte, cât rămâne mică: cel mult MISCARI_COBORARE_SCURTA mutări (aici, 3 mm la 3° pe 1,101 mm: 52 de ture).
+const STEA = [[174.9577, 100], [121.3497, 110.2815], [148.9861, 161.4266], [101.8786, 108.2305], [83.1458, 173.8431], [88.1169, 114.9009],
+  [30.9001, 133.2768], [85.6113, 100], [29.5882, 66.0915], [85.8382, 82.2416], [82.5027, 23.3393], [101.846, 91.9121], [135.4707, 55.5212],
+  [122.4701, 89.179]];
+function stea(cob: Liber): Liber {
+  const d = doc(10, cob) as { piese: Array<{ radacina: Liber }>; foi: Array<{ stoc: Liber }> };
+  const forma = { tip: 'cale', inchis: true, varfuri: STEA.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' } })) };
+  d.piese[0]!.radacina = { tip: 'element', id: 'e', matrice: I, forma };
+  d.foi[0]!.stoc = { latime: 200, inaltime: 200, grosime: 18 };
+  return d as unknown as Liber;
+}
+// Cu zigzagul, freza rămâne în alt loc după intrare, iar bucla se vede de acolo: programul iese fără avertisment.
+for (const [nume, cob] of [['rampa', RAMPA], ['zigzagul', ZIGZAG]] as const) {
+  test(`steaua cu bucla de 1,101 mm (${nume}): nu se refuză, ca înainte de 3.Bt; cu rampa, coborârea pe ea, cu avertisment; oracolul, curat`, async () => {
+    const j = program(stea(cob));
+    assert.ok(j.program.miscari.length < 2000, `${j.program.miscari.length} mutări`);
+    const a = j.avertismente.filter((x) => /nu se ajunge la ea/.test(x));
+    if (cob === RAMPA) {
+      assert.deepEqual(a, ['i/e: bucla de la 10.200 mm de contur are 1.101 mm, mai puțin de 3.142 mm, iar de pe un inel mai lung nu se ajunge '
+        + 'la ea: coborârea se face pe ea, în 52 de ture'], JSON.stringify(j.avertismente));
+    }
+    const d = deschis(stea(cob));
+    const r = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' });
+    if (!r.ok) assert.fail(r.motiv);
+    const v = judecaBuzunarele({ document: d as unknown as DocumentOracol, program: textProgram(r.program), montaj: { origine: 'stanga-jos', z0: 'sus' } });
+    assert.deepEqual(v.refuz, []);
+    assert.deepEqual(v.probleme.map((p) => `${p.fel} ${p.buzunar}: ${p.mesaj}`), []);
+  });
+}
+
+// Recenzia lui 3.Bt (Opus 5.6): un canal în L, lat de 8 mm, cu brațe de ~60 mm și câte un cap rotund de R 5,5 la fiecare capăt.
+// La 5,4 mm de contur ies două bucle de 0,680 mm, câte una în fiecare cap; de pe inelul lung (la 3 mm) se ajunge drept la una
+// singură, iar de la ea la cealaltă dreapta trece prin colțul L-ului. Prima formă a lui 3.Bt refuza buzunarul; acum una se taie
+// legată, iar pe cealaltă coboară freza (85 de ture), ca înainte, cu rampa, cu zigzagul și cu elicea care nu încape (raza 3).
+const AL = Math.sqrt(5.5 ** 2 - 16);
+const BULGE_L = -Math.tan(((360 - (2 * Math.atan2(4, AL) * 180) / Math.PI) / 4) * (Math.PI / 180));
+function canalL(cob: Liber): Liber {
+  const L = { tip: 'L' }, A = { tip: 'A', bulge: BULGE_L };
+  const v = [[AL, 4, L], [56, 4, L], [56, 60 - AL, A], [64, 60 - AL, L], [64, -4, L], [AL, -4, A]] as const;
+  const d = doc(10, cob) as { piese: Array<{ radacina: Liber }> };
+  d.piese[0]!.radacina = { tip: 'element', id: 'e', matrice: { ...I, e: 20, f: 20 }, forma: { tip: 'cale', inchis: true, varfuri: v.map(([x, y, s]) => ({ p: { x, y }, s })) } };
+  return d as unknown as Liber;
+}
+for (const [nume, cob] of [['rampa', RAMPA], ['zigzagul', ZIGZAG], ['elicea de rază 3', { fel: 'elice', unghi: 3, raza: 3 }]] as const) {
+  test(`canalul în L cu capetele rotunde (${nume}): o buclă legată, pe cealaltă coboară freza; oracolul buzunarului, curat`, async () => {
+    const j = program(canalL(cob));
+    const scurte = j.avertismente.filter((a) => /^i\/e: bucla de la 5\.400 mm de contur are 0\.680 mm/.test(a));
+    assert.deepEqual(scurte, [
+      'i/e: bucla de la 5.400 mm de contur are 0.680 mm, mai puțin de 3.142 mm: coborârea se face pe inelul de la 3.000 mm, iar bucla se taie după, la adâncime',
+      'i/e: bucla de la 5.400 mm de contur are 0.680 mm, mai puțin de 3.142 mm, iar de pe un inel mai lung nu se ajunge la ea: coborârea se face pe ea, în 85 de ture',
+    ], JSON.stringify(j.avertismente));
+    const d = deschis(canalL(cob));
+    const r = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' });
+    if (!r.ok) assert.fail(r.motiv);
+    const o = judecaBuzunarele({ document: d as unknown as DocumentOracol, program: textProgram(r.program), montaj: { origine: 'stanga-jos', z0: 'sus' } });
+    assert.deepEqual(o.refuz, []);
+    assert.deepEqual(o.probleme.map((p) => `${p.fel} ${p.buzunar}: ${p.mesaj}`), []);
+  });
+}
+
+test('elicea care încape (raza 2, pe cercul de 12,601) coboară în centru, pe bucla scurtă, fără amânare: n-are nevoie de lungimea buclei', () => {
+  // Recenzia lui 3.Bt (Opus 5.6): nicio probă nu păzea elicea care încape pe o buclă sub π mm. Pe hârtie: în bucata de la 12,6 mm
+  // (raza ei, 0,001), locul elicei e ~9,6 mm; raza 2 încape, deci coborârea e elicea din centru, iar bucla se taie apoi din ea.
+  const j = program(doc(12.601, { fel: 'elice', unghi: 3, raza: 2 }));
+  assert.deepEqual(j.avertismente, []);
+  const c = capete(j.program.miscari);
+  const coboara = c.filter((x) => x.tip !== 'rapida' && x.b.z < x.a.z - 1e-9 && Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y) > 1e-9);
+  assert.ok(coboara.length > 0, 'are coborâri');
+  for (const x of coboara) for (const q of [x.a, x.b]) assert.ok(raza(q) < 2 + 1e-6, `coboară la raza ${raza(q)}, în afara elicei de 2`);
+  assert.ok(j.program.miscari.length < 1000, `${j.program.miscari.length} mutări`);
 });

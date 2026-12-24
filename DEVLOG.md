@@ -24285,3 +24285,13 @@ dispăreau pe tăcute); o buclă mai scurtă decât π mm nu mai primește ramp�
 destul de lung, iar bucla se taie după, la adâncime, printr-o legătură liberă, altfel refuz (pe `main`, R 12,601 cu rampa:
 36 491 de mișcări; acum sub 1 000); buzunarul incrustației drepte, verificat ca orice buzunar. Probele întâi, văzute căzând;
 suita unitară întreagă, verde; otrăvurile în `test/otravuri/3.Bt.py`; F04 din `16.B-c.py`, mutată.
+
+## 2026-12-24 — Felia 3.Bt-2: recenziile lui 3.Bt (Model: Claude Opus 5.5)
+
+**Prompt:** recenziile 51532500809 (Opus 5.5) și 51532505166 (Opus 5.6) ale lui 3.Bt, la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:20.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge legat primește coborârea pe ea, ca înainte de 3.Bt, cât are cel mult
+20 000 de mutări; doar bucla aproape punct se refuză. Probele (steaua, canalul în L, ganterele, elicea care încape), ADR 0153,
+manualul în ambele limbi, otrăvurile C11–C16.
