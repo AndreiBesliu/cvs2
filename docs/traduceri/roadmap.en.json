@@ -5837,6 +5837,10 @@
       "ro": "Fila Utilizatori cu abonamentele",
       "en": "The Users tab with subscriptions"
     },
+    "9761ab0d60f20ffd": {
+      "ro": "**Probele filtrului pe cutii, pe fiecare ramură** (fără mașină; recenzia de rezervă a lui 10.9↑g și g-2: trei recenzenți, fiecare cu un sceptic; doar probe și documente). Patru probe noi, fiecare cu otrava ei: documentul la ulp găsit de recenzie (cutiile la exact 7 mm, distanța 6,999999999999972: prima mișcare e cea de pe codul de dinainte de filtru); grila la 44 mm (cutiile buclelor peste prag, ale semicercurilor sub el: intrarea pătratului din mijloc rămâne omisă); haltera tăiată pe interior, cu două bucle cu urechi, și o insulă cu intrări în lobul ei (amprenta blocului insulei, cea de pe `00dfee48b`). Comentariile probei îndreptate (cele 4 perechi pe piesă: marginea atinsă și urechile buclei înseși, fără degajări; linia stă deasupra cutiei), iar orele lui 10.9↑g în UTC. Programul, neschimbat. Otrăvurile 9 / 9. Pornirea neschimbată.",
+      "en": "**The box filter tests, on every branch** (no machine; the fallback review of 10.9↑g and g-2: three reviewers, each with a sceptic; tests and documents only). Four new tests, each with its poison: the ulp document found by the review (boxes at exactly 7 mm, distance 6.999999999999972: the first move is the one from the code before the filter); the grid at 44 mm (the loops’ boxes above the threshold, the semicircles’ below it: the middle square’s lead-in stays omitted); the dumbbell cut on the inside, with two loops with tabs, and an island with lead-ins in its lobe (the island block’s fingerprint, the one from `00dfee48b`). The test comments corrected (the 4 pairs per piece: the touched edge and the loop’s own tabs, no reliefs; the line sits above the box), and the 10.9↑g times in UTC. The program, unchanged. Poisons 9 / 9. Startup unchanged."
+    },
     "97782b935c8ff9d0": {
       "ro": "Importul WMF, cu cititor propriu",
       "en": "WMF import, with our own reader"
@@ -6948,6 +6952,10 @@
     "b596de418750edb4": {
       "ro": "Easy 3Draw 18.50.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): în fila **Elice**, la **elicea de barcă**, alege „Piesa: **Duza Kort**” și apasă „Fă elicea cu duza”. Dacă le tipărești: duza cu gura (partea largă) pe masă, fără suport; montaj ca la ventilator: grinda de 9 sub urechi, cu știfturi, axul prin gaura din mijloc, o jumătate de bucșă pe grindă, elicea pe ea. Spune: stă elicea în duză fără să atingă peretele (jocul 0,8)? ajunge lungimea? îți convin alegerile liniei (duza ca a doua piesă a elicei de barcă; profilul simplificat, fără suport; montajul pe grindă)?",
       "en": "Easy 3Draw 18.50.0 (from the Library, on the `biblioteca` channel or on the main test address, after publishing): in the **Propellers** tab, on the **boat propeller**, pick “Piece: **Kort nozzle**” and press “Make the propeller with the nozzle”. If you print them: the nozzle with its mouth (the wide end) on the bed, without supports; mount it as the fan: the beam of 9 under the lugs, with pins, the axle through the middle hole, a half bush on the beam, the propeller on it. Tell me: does the propeller sit in the nozzle without touching the wall (clearance 0.8)? is the length enough? are you happy with the line’s choices (the nozzle as the boat propeller’s second piece; the simplified profile, without supports; mounting on a beam)?"
+    },
+    "b5b7ab6e81358ffa": {
+      "ro": "Probele filtrului pe cutii, pe fiecare ramură",
+      "en": "The box filter tests, on every branch"
     },
     "b5fdb759869a8a8a": {
       "ro": "3.Cj-4 (șurubul melc, ADR 0284)",

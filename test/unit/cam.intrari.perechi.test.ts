@@ -11,8 +11,10 @@ import { programDinDocument } from '../../src/cam/job.ts';
 import { apropiereContururi, contorApropieri, departeCutii, distantaCutii } from '../../src/geom/apropiere.ts';
 import { arc, LINIE } from '../../src/geom/contur.ts';
 import { cutieContur } from '../../src/geom/cutie.ts';
+import { createHash } from 'node:crypto';
+import type { Miscare } from '../../src/ir/ir.ts';
 import type { Document } from '../../src/model/document.ts';
-import { docDin, ID } from './ajutor-document.ts';
+import { cuOperatie, docDin, ID } from './ajutor-document.ts';
 
 /** O grilă n × n de pătrate de 30 mm, la `pas` mm una de alta, fiecare tăiată pe exterior cu urechi și cu intrări. */
 function grila(n: number, pas = 50): Document {
@@ -36,8 +38,9 @@ function perechi(n: number, pas = 50): { perechi: number; avertismente: readonly
 
 test('felia 10.9↑g: perechile măsurate de verificarea intrărilor cresc liniar cu piesele, nu cu pătratul lor', () => {
   // La 50 mm, buclele vecinilor stau la 14 mm, deci cutia oricărui semicerc (cel mult 2ρ = 6 mm în afară) rămâne la cel
-  // puțin 8 mm de ele, peste pragul de 7: nicio buclă străină nu se măsoară. Perechile pe piesă (4, ale buclei înseși și
-  // ale degajărilor) rămân aceleași, oricâte piese ar fi; înainte de filtru: 19 la 16 piese, 259 la 256.
+  // puțin 8 mm de ele, peste pragul de 7: nicio buclă străină nu se măsoară. Perechile pe piesă (4: două ale marginii
+  // atinse, două ale urechilor buclei înseși; grila n-are degajări) rămân aceleași, oricâte piese ar fi; înainte de
+  // filtru: 19 la 16 piese, 259 la 256.
   const p4 = perechi(4).perechi, p16 = perechi(16).perechi;
   assert.ok(p4 > 0, 'proba măsoară ceva');
   assert.ok(p16 / 256 <= 2 * (p4 / 16), `perechi pe piesă: ${p4 / 16} la 16 piese, ${p16 / 256} la 256`);
@@ -55,7 +58,7 @@ test('felia 10.9↑g-2: vecinii mai aproape decât pragul se măsoară, iar intr
 });
 
 test('felia 10.9↑g-2: cutia unui arc poate ieși cu câțiva ulp peste distanța măsurată; `departeCutii` nu sare perechea', () => {
-  // Semicercul de rază 3 și o linie la exact 7 mm sub cutia lui (găsite prin căutare): cutiile dau 7, măsurarea
+  // Semicercul de rază 3 și o linie la exact 7 mm deasupra cutiei lui (găsite prin căutare): cutiile dau 7, măsurarea
   // 6,999999999999998. Un filtru fără marjă ar spune „departe”, deși intrarea trebuie refuzată.
   const a = { x: 7.67, y: 1.34 }, b = { x: 2.458472907618604, y: 4.313211288384112 }, yl = 12.826605644192055;
   const semi = { inchis: false, varfuri: [{ p: a, s: arc(1) }, { p: b, s: LINIE }] };
@@ -66,4 +69,59 @@ test('felia 10.9↑g-2: cutia unui arc poate ieși cu câțiva ulp peste distan�
   assert.ok(apropiereContururi(semi, lin, 7).distanta < 7, 'măsurarea dă puțin sub prag');
   assert.equal(departeCutii(cs, cl, 7), false);
   assert.equal(departeCutii(cs, cl, 7 - 1e-3), true, 'la un prag mai mic, cutiile sunt departe');
+});
+
+test('felia 10.9↑g-3: la 44 mm, cutia măsurată e a semicercului, nu a buclei', () => {
+  // Buclele stau la 8 mm: cutiile buclelor sunt peste prag, dar ale semicercurilor (cel mult 6 mm în afară) ajung sub el.
+  // Pătratul din mijloc tot n-are unde pune intrarea; un filtru care ar judeca după cutia buclei i-ar sări vecinii.
+  const { avertismente } = perechi(3, 44);
+  assert.deepEqual(avertismente.filter((a) => a.includes('intrarea')).map((a) => a.split(':')[0]), ['p1x1/p1x1']);
+});
+
+/** Amprenta blocului insulei din haltera de mai jos, pe codul de dinainte de filtru (`00dfee48b`). */
+const AMPRENTA_INSULA = '9c40f67de177';
+
+/** Mișcările de după eticheta lui `id`, până la următoarea etichetă, cu coordonatele rotunjite la 1e-6 mm. */
+function amprentaBloc(d: Document, id: string): string {
+  const j = programDinDocument(d);
+  assert.ok(j.ok, j.ok ? '' : j.motiv);
+  if (!j.ok) return '';
+  const m = j.program.miscari;
+  const i = m.findIndex((x) => x.tip === 'eticheta' && x.element === id);
+  const e = m.findIndex((x, k) => k > i && x.tip === 'eticheta');
+  const bloc: readonly Miscare[] = m.slice(i, e < 0 ? undefined : e);
+  const txt = JSON.stringify(bloc, (_, v) => (typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v));
+  return createHash('sha256').update(txt).digest('hex').slice(0, 12);
+}
+
+test('felia 10.9↑g-3: o tăietură cu două bucle cu urechi; fiecare buclă își are cutia ei', () => {
+  // Haltera tăiată pe interior: gâtul de 4 mm e sub D = 6, deci profilul are două bucle, ambele cu urechi. Insula din
+  // lobul de la origine are intrări, la 8 mm de pereți: semicercurile de lângă colțul ei ar trece sub D + 1 mm de bucla
+  // lobului, deci intrarea se mută. Amprenta blocului insulei e cea de pe codul de dinainte de filtru (`00dfee48b`).
+  const L = { tip: 'L' as const };
+  const pts = [[0, 0], [60, 0], [60, 28], [70, 28], [70, 0], [130, 0], [130, 60], [70, 60], [70, 32], [60, 32], [60, 60], [0, 60]] as const;
+  const halt = { id: 'h', forma: { tip: 'cale' as const, inchis: true, varfuri: pts.map(([x, y]) => ({ p: { x, y }, s: L })) }, matrice: { ...ID, e: 20, f: 20 } };
+  const ins = { id: 'i', forma: { tip: 'dreptunghi' as const, latime: 12, inaltime: 12, razaColt: 0 }, matrice: { ...ID, e: 28, f: 28 } };
+  let d = docDin({ latime: 180, inaltime: 100, grosime: 12 }, halt, ins);
+  d = cuOperatie(d, 'h', { latura: 'interior', adancime: 12, pas: 6, urechi: { numar: 2, latime: 8, grosime: 2 } });
+  d = cuOperatie(d, 'i', { adancime: 12, pas: 6, intrari: { raza: 3 } });
+  assert.equal(amprentaBloc(d, 'i/i'), AMPRENTA_INSULA);
+});
+
+test('felia 10.9↑g-3: semicercul la exact D + 1 mm pe cutii, cu 6,999999999999972 măsurat, e refuzat ca înainte de filtru', () => {
+  // Documentul găsit de recenzia lui 10.9↑g-2 (4 din ~2 700 de așezări cu două piese). P e rotit pur, deci ordinea
+  // vârfurilor buclei iese din matrice. Primul candidat al lui P (A în 155,0696; 153,1036) stă pe cutii la exact 7 mm de
+  // bucla cu urechi a lui N, dar măsurat la 6,999999999999972: un filtru fără marjă l-ar primi; cel strict îl măsoară și
+  // îl refuză, ca `00dfee48b`. Nestrict, prima mișcare ar fi chiar acel A.
+  const urechi = { numar: 2, latime: 8, grosime: 2 };
+  const d = docDin({ latime: 400, inaltime: 400, grosime: 12 },
+    { id: 'P', forma: { tip: 'dreptunghi', latime: 30, inaltime: 30, razaColt: 0 }, matrice: { a: -0.12851068979899222, b: 0.9917081236973847, c: -0.9917081236973847, d: -0.12851068979899222, e: 150, f: 150 } },
+    { id: 'N', forma: { tip: 'dreptunghi', latime: 30, inaltime: 30, razaColt: 0 }, matrice: { ...ID, e: 139.32411791184722, f: 108.270944480998 } });
+  const doc: Document = { ...d, piese: d.piese.map((p) => ({ ...p, operatii: p.operatii.map((o) => ({ ...o, adancime: 12, pas: 6, urechi, intrari: { raza: 2.4264067999999988 } })) })) };
+  const j = programDinDocument(doc);
+  assert.ok(j.ok, j.ok ? '' : j.motiv);
+  if (!j.ok) return;
+  const m = j.program.miscari[2];
+  assert.ok(m && 'la' in m);
+  assert.deepEqual(m.la, { X: 113.25150344764782, Y: 157.9166625455385 });
 });
