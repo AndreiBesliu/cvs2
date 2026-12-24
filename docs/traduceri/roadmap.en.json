@@ -97,6 +97,10 @@
       "ro": "Pagina `/admin` reproiectată",
       "en": "The redesigned `/admin` page"
     },
+    "02db117ba2f3ea12": {
+      "ro": "Extensia și programul omului",
+      "en": "The extension and the operator's program"
+    },
     "02dfe18536360c3e": {
       "ro": "Printează o conică dublă de 12 și prinde-o la 90° de o conică dublă LEGO de 12 (32270), cu axele întâlnite și planul de mijloc al fiecăreia la 8 mm (1 pas) de axul celeilalte; apoi pe axe paralele (12 mm, jumătate de pas) și o pereche printată de 12 cu 36, cu „Fă perechea” (la 90°, planul celei de 12 la 20 mm de axul celei de 36, al celei de 36 la 8 mm de axul celei de 12)",
       "en": "Print a 12-tooth double bevel gear and mesh it at 90° with a LEGO 12-tooth double bevel gear (32270), with the axles meeting and the middle plane of each 8 mm (1 step) from the other’s axle; then on parallel axles (12 mm, half a step) and a printed pair of 12 with 36, with “Make the pair” (at 90°, the middle plane of the 12-tooth one 20 mm from the axle of the 36-tooth one, that of the 36-tooth one 8 mm from the axle of the 12-tooth one)"
@@ -8545,6 +8549,10 @@
       "ro": "**Fila Venituri din `/admin`** (fără mașină; ADR 0400 §E 13). În grupul Clienți, între Utilizatori și Abonamente, cu „Venituri: citește”: din sumele scrise de jobul de noapte (`venituriZi`, ultimele 62 de zile), ziua cea mai nouă dă MRR, ARPU, plătitorii, proba, plata eșuată, cele anulate la capăt și cele încheiate, cu diferența MRR-ului și a plătitorilor față de acum 30 de zile; abonamentele pe niveluri, cu numele din catalog (jobul le scrie acum în `numeNiveluri`); „MOD DE TEST”, data calculului, linkul spre panoul Stripe. Un document stricat e numărat, nu socotit 0. Nimic din conturi, nicio cerere spre Stripe. Abonamente vizibilă cu „Venituri: citește” (§G 25) cere o citire pe server: nu e aici. Otrăvurile `29.A-f2` 14 / 14, plus martorul.",
       "en": "**The Revenue tab in `/admin`** (no machine; ADR 0400 §E 13). In the Customers group, between Users and Subscriptions, with “Revenue: read”: from the sums written by the nightly job (`venituriZi`, the last 62 days), the newest day gives MRR, ARPU, the payers, the trials, the failed payments, those cancelled at period end and the ended ones, with the change in MRR and in payers against 30 days ago; the subscriptions per tier, with the names from the catalog (the job now writes them in `numeNiveluri`); “TEST MODE”, the time of the calculation, the link to the Stripe dashboard. A broken document is counted, not taken as 0. Nothing from the accounts, no request to Stripe. Subscriptions visible with “Revenue: read” (§G 25) needs a read on the server: it is not here. The `29.A-f2` poisons, 14 / 14, plus the control."
     },
+    "e2fd8b4926f3d51b": {
+      "ro": "Extensia și programul verificat de om",
+      "en": "The extension and the program the operator checked"
+    },
     "e3092a68fc9456c9": {
       "ro": "Limita de 15° a căutării vecinelor, socotită exact, în verificarea din „Modelul”",
       "en": "The 15° limit of the neighbour search, computed exactly, in the check in “The model”"
@@ -9212,6 +9220,10 @@
     "f4cbb038026386c1": {
       "ro": "**Problemele verificării ca carduri, în Atelier** (ADR 0250, ideea 64). Fiecare problemă e un card cu „Arată” și reparațiile ca butoane de cel puțin 64 px; în celelalte aranjamente, lista rămâne cum era. Stilul stă în bucata panoului, deci pornirea nu crește (123,9 / 125). **Proba întâi:** cardurile la 1280 și 1024 px, cu fontul lat, în ambele limbi, plus Insulele neschimbate. Manualul. **Otrăvurile:** 28.1s, 4 / 5 (S05, textul care ar ieși din buton, practic echivalentă: niciun text de azi nu e atât de lung).",
       "en": "**The check’s problems as cards, in Atelier** (ADR 0250, idea 64). Each problem is a card with “Show” and its repairs as buttons of at least 64 px; in the other layouts the list stays as it was. The styles sit in the panel’s chunk, so startup doesn’t grow (123.9 / 125). **Test first:** the cards at 1280 and 1024 px, with the wide font, in both languages, plus Islands unchanged. The manual. **Poisons:** 28.1s, 4 / 5 (S05, text spilling out of a button, practically equivalent: no current text is that long)."
+    },
+    "f4ce48061af6f844": {
+      "ro": "**Extensia și programul omului** (ADR 0154; a cincea felie din auditul din 21.12, „4 și 5 (Recommended)”, owner-ul): `host.masina.incarca` peste un program adus de om (sau de altă extensie) arată fereastra de confirmare a lui cvs2, cu programul de acum și cel nou, numele, liniile și amprenta (`fel: 'incarca'`; „Înlocuiește” după o secundă, Escape = „Nu”; `renuntat`, `schimbat`, `in-lucru`); Pornește din fereastra Mașina, pe un program adus de o extensie și neconfirmat, trece întâi prin aceeași fereastră (`verificaPornire`, `fel: 'verifica'`); plafonul stocării judecat în tranzacția scrierii (`DepozitDate.scrie` cu `incape`): 20 de scrieri de 1 MB trimise deodată dau 15 scrise și 5 `plin` (înainte, 20 / 20); textul instalării spune limita WebRTC, cu sonda în extensia de probă. **Treceri:** (1) proba nouă a înlocuirii aștepta confirmarea cu `setTimeout 0`, dar încărcarea e asincronă (SHA-256): acum o așteaptă; (2) patru otrăvuri vechi rămase fără țintă (`3.Xb` S09, `3.Xc` P14, P15, P21), mutate pe codul nou. Otrăvurile `3.Bu`: 16.",
+      "en": "**The extension and the operator's program** (ADR 0154; the fifth slice from the 21.12 audit, “4 și 5 (Recommended)”, the owner): `host.masina.incarca` over a program the operator loaded (or another extension did) shows cvs2's confirmation window, with the current and the new program, their names, lines and fingerprint (`fel: 'incarca'`; “Replace” after one second, Escape = “No”; `renuntat`, `schimbat`, `in-lucru`); Start in the Machine window, on a program an extension loaded and nobody confirmed, first goes through the same window (`verificaPornire`, `fel: 'verifica'`); the storage cap judged inside the write's transaction (`DepozitDate.scrie` with `incape`): 20 writes of 1 MB sent at once give 15 written and 5 `plin` (before, 20 / 20); the install text states the WebRTC limit, with the probe in the test extension. **Passes:** (1) the new replacement test waited for the confirmation with `setTimeout 0`, but loading is asynchronous (SHA-256): it now waits for it; (2) four old poisons left without a target (`3.Xb` S09, `3.Xc` P14, P15, P21), moved onto the new code. The `3.Bu` poisons: 16."
     },
     "f4de93397ebdd7a4": {
       "ro": "Ghilotina, așezarea pe benzi",

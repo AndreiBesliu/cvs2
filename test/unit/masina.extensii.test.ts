@@ -246,3 +246,109 @@ test('învelișul: pauza doar cât rulează, oprirea cât e conectată, direct',
   assert.deepEqual(m.opreste(), { ok: false, cod: 'neconectat' });
   assert.deepEqual(evenimente, ['hold', 'opreste']);
 });
+
+/** Așteaptă o întrebare nouă (încărcarea citește întâi programul, deci întrebarea vine după câteva ture ale buclei). */
+async function intrebare(f: { readonly confirmari: readonly (CerereConfirmare | null)[] }): Promise<void> {
+  const n = f.confirmari.length;
+  for (let i = 0; i < 200 && !(f.confirmari.length > n && f.confirmari.at(-1)); i++) await new Promise((r) => { setTimeout(r, 1); });
+}
+
+test('învelișul: peste programul omului, extensia cere confirmarea („Nu”, „Da”, altul între timp); peste al ei, nu; peste al alteia, da (auditul din 21.12, constatarea 10; felia 3.Bu)', async () => {
+  // Programul de acum e al omului: încărcat din fereastră, nu prin înveliș.
+  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  const al_omului = s.stare().flux.program;
+  const nu = m.incarca('alt.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Proba');
+  await intrebare(f);
+  const c = ultima(f);
+  assert.deepEqual([c.fel, c.extensie, c.nume, c.program.numar, c.inlocuit?.program === al_omului, c.inlocuit?.nume, c.inlocuit?.deLa],
+    ['incarca', 'Proba', 'alt.nc', 4, true, 'a.nc', null]);
+  // Cât așteaptă omul, extensia nu mai poate cere altceva.
+  assert.deepEqual(await peLoc(m.porneste('Proba')), { ok: false, cod: 'ocupat' });
+  c.raspunde(false);
+  assert.deepEqual(await nu, { ok: false, cod: 'renuntat' });
+  assert.deepEqual([evenimente, f.incarcate, s.stare().flux.program === al_omului, f.confirmari.at(-1)], [[], [], true, null]);
+
+  const da = m.incarca('alt.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Proba');
+  await intrebare(f);
+  ultima(f).raspunde(true);
+  const r = await da;
+  assert.ok(r.ok);
+  assert.deepEqual([evenimente, f.incarcate, s.stare().flux.program?.numar], [['incarca'], [['alt.nc', 'Proba']], 4]);
+
+  // Peste propriul program, fără întrebare.
+  const n = f.confirmari.length;
+  assert.ok((await peLoc(m.incarca('al3lea.nc', octeti('G21\nG54\nG0 X2\nM2\n'), 'Proba'))).ok);
+  assert.equal(f.confirmari.length, n);
+  // Peste programul altei extensii, cu întrebare, care spune de la cine vine cel de acum.
+  const alta = m.incarca('alta.nc', octeti('G21\nG54\nG0 X3\nM2\n'), 'Alta');
+  await intrebare(f);
+  assert.deepEqual([ultima(f).extensie, ultima(f).inlocuit?.deLa, ultima(f).inlocuit?.nume], ['Alta', 'Proba', 'al3lea.nc']);
+  // Omul încarcă alt program cât așteaptă întrebarea: confirmarea nu-l mai înlocuiește pe acela.
+  pune({ flux: { ...s.stare().flux, program: program(7) } });
+  ultima(f).raspunde(true);
+  assert.deepEqual(await alta, { ok: false, cod: 'schimbat' });
+  assert.equal(s.stare().flux.program?.numar, 7);
+});
+
+test('învelișul: Pornește din fereastră pe un program de la o extensie întreabă prima dată, cu numele ei și amprenta; după, nu (felia 3.Bu)', async () => {
+  const { s, pune } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  let pornit = 0;
+  const apoi = (): void => { pornit += 1; };
+  // Fără program, sau cu al omului: nimic de întrebat.
+  m.verificaPornire(apoi);
+  pune({ flux: { ...s.stare().flux, faza: 'pregatit', program: program(10) } });
+  m.verificaPornire(apoi);
+  assert.deepEqual([pornit, f.confirmari], [2, []]);
+
+  // Programul de la extensie (peste al omului: întâi confirmarea înlocuirii).
+  const inc = m.incarca('ext.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Proba');
+  await intrebare(f);
+  ultima(f).raspunde(true);
+  assert.ok((await inc).ok);
+  const p = s.stare().flux.program;
+  m.verificaPornire(apoi);
+  const c = ultima(f);
+  assert.deepEqual([c.fel, c.extensie, c.nume, c.program === p, c.eveniment, pornit], ['verifica', 'Proba', 'ext.nc', true, 'start', 2]);
+  // O a doua apăsare cât e deschisă nu deschide altă întrebare.
+  const n = f.confirmari.length;
+  m.verificaPornire(apoi);
+  assert.equal(f.confirmari.length, n);
+  // Întrebarea e a omului: extensia care se oprește n-o închide (doar demontarea ferestrei, fără nume).
+  m.anuleaza('Proba');
+  assert.equal(f.confirmari.at(-1), c);
+  c.raspunde(false);
+  assert.equal(pornit, 2);
+  // Din nou: iar întrebarea (n-a fost confirmat); „Da” pornește.
+  m.verificaPornire(apoi);
+  ultima(f).raspunde(true);
+  assert.equal(pornit, 3);
+  // Confirmat o dată: Pornește din nou, fără întrebare.
+  const n2 = f.confirmari.length;
+  m.verificaPornire(apoi);
+  assert.deepEqual([pornit, f.confirmari.length], [4, n2]);
+
+  // Un program nou de la extensie: iar o întrebare; un alt program între întrebare și răspuns nu pornește.
+  assert.ok((await peLoc(m.incarca('ext2.nc', octeti('G21\nG54\nG0 X2\nM2\n'), 'Proba'))).ok);
+  m.verificaPornire(apoi);
+  pune({ flux: { ...s.stare().flux, program: program(7) } });
+  ultima(f).raspunde(true);
+  assert.equal(pornit, 4);
+
+  // Pornirea confirmată la cererea extensiei ține loc de verificare: același om a văzut numele și amprenta.
+  const inc3 = m.incarca('ext3.nc', octeti('G21\nG54\nG0 X3\nM2\n'), 'Proba');
+  await intrebare(f);
+  assert.equal(ultima(f).fel, 'incarca');
+  ultima(f).raspunde(true);
+  assert.ok((await inc3).ok);
+  const pe = m.porneste('Proba');
+  assert.equal(ultima(f).fel, 'porneste');
+  ultima(f).raspunde(true);
+  assert.deepEqual(await pe, { ok: true, rezultat: null });
+  const n3 = f.confirmari.length;
+  m.verificaPornire(apoi);
+  assert.deepEqual([pornit, f.confirmari.length], [5, n3]);
+});

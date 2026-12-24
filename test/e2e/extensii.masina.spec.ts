@@ -177,6 +177,54 @@ test('senderul: încărcarea verificată; pornirea și reluarea confirmate de om
   await faraEroriInJurnal(page);
 });
 
+test('peste programul omului, extensia cere confirmarea; primul Pornește din fereastră pe programul ei întreabă, cu numele și amprenta (felia 3.Bu)', async ({ page }) => {
+  await instaleaza(page);
+  await deschide(page);
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="viteza"]').selectOption('10');
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  // Omul încarcă programul lui, din „Fișier…”.
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'al-meu.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG0 X1\n', 'ascii') });
+  await expect(page.getByTestId('masina-program')).toContainText('al-meu.nc · 3 linii');
+  await page.locator('[data-extensii="fila"]').click();
+
+  // Extensia vrea să-l înlocuiască: fereastra lui cvs2 arată programul de acum și pe cel nou; Escape e „Nu”.
+  await clicDupaReaparitie(page, '[data-proba-masina="incarca"]');
+  const confirmare = page.getByTestId('confirmare-masina');
+  await expect(confirmare).toHaveAttribute('data-fel', 'incarca');
+  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('„Proba senderului” vrea să înlocuiască programul pe care l-ai încărcat.');
+  await expect(page.getByTestId('confirmare-masina-inlocuit')).toContainText('Acum: al-meu.nc · 3 linii');
+  await expect(page.getByTestId('confirmare-masina-program')).toContainText('proba.nc · 48 de linii');
+  await expect(page.locator('[data-masina="confirma"]')).toHaveText('Înlocuiește');
+  await expect(page.locator('[data-masina="confirma-renunta"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(confirmare).toHaveCount(0);
+  await expect(rezultat(page, 'incarca')).toHaveText('incarca: masina:renuntat');
+  await expect(stare(page)).toHaveText('conectată · pregatit · conectata · al-meu.nc');
+  await apasa(page, 'incarca');
+  await expect(page.locator('[data-masina="confirma"]')).toBeEnabled();
+  await page.locator('[data-masina="confirma"]').click();
+  await expect(rezultat(page, 'incarca')).toHaveText('incarca: ["proba.nc",48]');
+  await expect(stare(page)).toHaveText('conectată · pregatit · conectata · proba.nc');
+
+  // Pornește din fereastra Mașina, pe programul venit de la extensie: întâi confirmarea, cu numele ei și amprenta.
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="start"]').click();
+  await expect(confirmare).toHaveAttribute('data-fel', 'verifica');
+  await expect(page.getByTestId('confirmare-masina-cere')).toHaveText('Programul de mai jos a venit de la „Proba senderului”. Verifică-l înainte de prima pornire.');
+  await expect(page.getByTestId('confirmare-masina-program')).toContainText('proba.nc · 48 de linii');
+  await expect(page.getByTestId('confirmare-masina-program').locator('[data-sha]')).toHaveAttribute('data-sha', /^[0-9a-f]{64}$/);
+  await page.keyboard.press('Escape');
+  await expect(confirmare).toHaveCount(0);
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'pregatit');
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.locator('[data-masina="confirma"]')).toBeEnabled();
+  await page.locator('[data-masina="confirma"]').click();
+  await expect(page.getByTestId('indicator-lucrare')).toHaveAttribute('data-fel', 'ruleaza');
+  await faraEroriInJurnal(page);
+});
+
 test('lucrarea trimisă: dialogul primirii, cu originea extensiei; apoi „Lucrarea primită” în fereastra Mașina', async ({ page }) => {
   await instaleaza(page);
   await deschide(page);

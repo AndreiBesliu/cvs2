@@ -24273,3 +24273,13 @@ emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 
 lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` (al comenzii `doua`) pe oracolul de azi; baza unui set cu un fișier lipsă, roșie (recenzia
 reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele din
 3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).
+
+## 2026-12-24 — Felia 3.Bu: extensia și programul omului (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „4 și 5 (Recommended)” (felia 5 din auditul din 21.12), la „ok, continua”.
+
+**Started:** 24.12, 06:30.
+
+**Completed:** 24.12. Confirmarea înlocuirii unui program adus de om, prima pornire din fereastră după un program de la o extensie,
+plafonul stocării judecat în tranzacția scrierii, limita WebRTC spusă la instalare (ADR 0154); patru otrăvuri vechi, mutate
+pe codul nou; otrăvurile `3.Bu`.

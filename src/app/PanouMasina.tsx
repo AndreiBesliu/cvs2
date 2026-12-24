@@ -38,7 +38,7 @@ import { contulPermite, useContTinut } from './dreptCont.ts';
 import { IndicatorLucrare } from './IndicatorLucrare.tsx';
 import { lucrarePornita, masinaPentruExtensii } from './lucrare.ts';
 import { ACTIUNI_MASINA, useActiuniModul } from './actiuniModule.ts';
-import { invelisMasina } from './masinaExtensii.ts';
+import { invelisMasina, type InvelisMasina } from './masinaExtensii.ts';
 import { CardCod, ConfirmareDeblocare, cuTitlu, deblocareCuConfirmare, titluCod, useDictionarCoduri, type StareDictionar } from './PanouCod.tsx';
 import { ConectareWifi } from './ConectareWifi.tsx';
 import type { LucrarePrimita } from './primireLucrare.ts';
@@ -177,6 +177,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // Extensiile (ADR 0160 §B): cine a încărcat programul de acum, și pornirea sau reluarea care așteaptă omul.
   const [deLa, setDeLa] = useState<string | null>(null);
   const [cerereExtensie, setCerereExtensie] = useState<CerereConfirmare | null>(null);
+  const invelis = useRef<InvelisMasina | null>(null);
   const numeRef = useRef(nume);
   numeRef.current = nume;
   const nrAlarma = st.alarma?.nr ?? null;
@@ -213,9 +214,17 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     setWifi(false);
   };
   /** Pornirea: prima dată prin WiFi, în pagina asta, întâi avertismentul căderii legăturii. */
-  const porneste = (): void => {
-    if (st.transport === 'retea' && !avertizatWifi) { setAvertismentWifi(true); return; }
+  const pornesteVerificat = (): void => {
+    if (s.stare().transport === 'retea' && !avertizatWifi) { setAvertismentWifi(true); return; }
     s.eveniment({ tip: 'start' });
+  };
+  /**
+   * Pornește din fereastră (butonul, paleta): pe un program venit de la o extensie, prima dată, întâi confirmarea cu numele ei și
+   * amprenta (auditul din 21.12, constatarea 10; felia 3.Bu), apoi pornirea de mai sus.
+   */
+  const porneste = (): void => {
+    const m = invelis.current;
+    if (m) m.verificaPornire(pornesteVerificat); else pornesteVerificat();
   };
   const conecteazaSimulata = async (): Promise<void> => {
     const m = await import('../machine/MasinaSimulata.ts');
@@ -267,8 +276,10 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       },
       avertizat: () => { avertizatWifi = true; },
     });
+    invelis.current = m;
     masinaPentruExtensii.scrie(m);
     return () => {
+      invelis.current = null;
       masinaPentruExtensii.scrie(null);
       m.anuleaza();
     };

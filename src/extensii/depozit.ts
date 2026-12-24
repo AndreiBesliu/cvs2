@@ -113,11 +113,19 @@ export const depozitDate: DepozitDate = {
     const r = await cere(t.objectStore(DATE).get([id, cheie]) as IDBRequest<{ readonly valoare: unknown } | undefined>);
     return r?.valoare;
   },
-  async scrie(id, cheie, valoare, octeti) {
+  async scrie(id, cheie, valoare, octeti, incape) {
+    // Mărimile se citesc în tranzacția scrierii (felia 3.Bu): o altă scriere a aceleiași extensii, și din altă filă, așteaptă
+    // tranzacția asta, deci plafonul ține și la scrieri trimise deodată. Continuarea de după `cere` rulează cât tranzacția e
+    // încă activă (microtask-ul răspunsului), deci scrierile intră în ea.
     const { t, gata } = await tranzactie([DATE, MARIMI], 'readwrite');
-    t.objectStore(DATE).put({ id, cheie, valoare });
-    t.objectStore(MARIMI).put({ id, cheie, octeti });
+    const toate = await cere(t.objectStore(MARIMI).getAll(aleExtensiei(id)) as IDBRequest<{ readonly cheie: string; readonly octeti: number }[]>);
+    const da = incape(new Map(toate.map((r) => [r.cheie, r.octeti])));
+    if (da) {
+      t.objectStore(DATE).put({ id, cheie, valoare });
+      t.objectStore(MARIMI).put({ id, cheie, octeti });
+    }
     await gata;
+    return da;
   },
   async sterge(id, cheie) {
     const { t, gata } = await tranzactie([DATE, MARIMI], 'readwrite');
