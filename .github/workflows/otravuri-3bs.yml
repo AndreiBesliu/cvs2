@@ -8,6 +8,8 @@ name: otravuri-3bs
 on:
   push:
     branches: [ci-otravuri-3Bs]
+    # Doar lista ei îl repornește (o rulare a otrăvurilor de pe emulatoare, din `otravuri-3bs-emu`, nu).
+    paths: ['.github/otravuri-3bs/de-rulat.tsv']
 
 permissions:
   contents: read

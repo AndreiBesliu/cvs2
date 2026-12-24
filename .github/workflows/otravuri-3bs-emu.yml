@@ -1,0 +1,61 @@
+# Otrăvurile reparate de felia 3.Bs care cer emulatoarele Firebase (seturile „server”, „reguli”, „e”, „r”: probele din
+# `functions/test/*.emulator.test.ts`, care importă direct codul serverului și citesc `firestore.rules`) sau oracolul Python
+# (setul „oracol”, cu venv-ul oracolelor și Ghostscript). În container, baza lor nu pornește. Doar pe ramura
+# `ci-otravuri-3Bs`, care NU se unește; rezultatele, rândurile `REZ` din jurnal.
+name: otravuri-3bs-emu
+
+on:
+  push:
+    branches: [ci-otravuri-3Bs]
+    paths: ['.github/otravuri-3bs/emu.tsv']
+
+permissions:
+  contents: read
+
+jobs:
+  emulatoare:
+    name: Otrăvurile 3.Bs pe emulatoare și pe oracolul Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Dependențele funcțiilor, compilate
+        run: |
+          npm --prefix functions ci
+          npm --prefix functions run compileaza
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Firebase CLI, fixat
+        run: npm install -g firebase-tools@15.18.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Ghostscript și venv-ul oracolelor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ghostscript > /dev/null
+          python -m venv .tmp/venv-export2d
+          .tmp/venv-export2d/bin/pip install --quiet -r test/oracles-py/requirements.txt
+      - name: Otrăvurile, în emulators:exec
+        run: |
+          mkdir -p "$RUNNER_TEMP/emu"
+          TMP="$RUNNER_TEMP/emu" TEMP="$RUNNER_TEMP/emu" TMPDIR="$RUNNER_TEMP/emu" \
+            firebase emulators:exec --only auth,firestore,functions,storage --project demo-cncvs2 \
+            "python -B -X utf8 .github/otravuri-3bs/ruleaza.py .github/otravuri-3bs/emu.tsv rezultate.tsv"
+        env:
+          CI: ''
+          FUNCTIONS_DISCOVERY_TIMEOUT: '30'
+          FELII: '1'
+          LOT: '2'
+      - name: Rezultatele, în jurnal
+        if: always()
+        run: |
+          test -f rezultate.tsv && sed 's/^/REZ\t/' rezultate.tsv || echo 'REZ-LIPSA'
+          git status --short
