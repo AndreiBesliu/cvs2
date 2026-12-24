@@ -7665,10 +7665,6 @@
       "ro": "Biblioteca extensiilor, refăcută: fereastra de confirmare și „Scoate” cu întrebarea",
       "en": "The extension library, redone: the confirmation window and “Remove” asking first"
     },
-    "c907a938c644a154": {
-      "ro": "**Rolurile salvate înainte nu se mai pierd** (ADR 0250, recenzia lui 28.2↑-50 și 28.1↑v-5): la citire, numele se compară ca înainte; fără separator, doar un nume nou. Escape într-un câmp al înclinării duce focusul pe fila aleasă; densitatea își spune citirile bune; decide gestul care a ales fereastra; Manualul urmează regula; din Insule în Clasic, fila urmează Transformarea. Pornirea neschimbată. **Proba întâi:** `rolPersonal.test.ts`, `tastatura.ferestre.spec.ts`, `clasic.unealta.recenzie2.spec.ts`, două probe ale reliefului. **Otrăvurile:** 28.1v-6, N / N. Lăsat așa (mai vechi): clicul pe fundalul unei ferestre deschise din tastatură.",
-      "en": "**Roles saved earlier are no longer lost** (ADR 0250, the review of 28.2↑-50 and 28.1↑v-5): on reading, names are compared as before; without the separator, only a new name. Escape in a skew field brings focus to the chosen tab; the density states its good readings; the gesture that chose the window decides; the Manual follows the rule; from Islands to Classic, the tab follows the Transform tool. Startup unchanged. **Test first:** `rolPersonal.test.ts`, `tastatura.ferestre.spec.ts`, `clasic.unealta.recenzie2.spec.ts`, two relief tests. **Poisons:** 28.1v-6, N / N. Left as is (older): a click on the backdrop of a window opened from the keyboard."
-    },
     "c91bf52003a8439c": {
       "ro": "V-carve",
       "en": "V-carve"
@@ -9232,6 +9228,10 @@
     "f3aa0138149f58a7": {
       "ro": "Cama în atelierul Easy 3Draw",
       "en": "The cam in the Easy 3Draw workshop"
+    },
+    "f3c1796605b32f5d": {
+      "ro": "**Rolurile salvate înainte nu se mai pierd** (ADR 0250, recenzia lui 28.2↑-50 și 28.1↑v-5): la citire, numele se compară ca înainte; fără separator, doar un nume nou. Escape într-un câmp al înclinării duce focusul pe fila aleasă; densitatea își spune citirile bune; decide gestul care a ales fereastra; Manualul urmează regula; din Insule în Clasic, fila urmează Transformarea. Pornirea neschimbată. **Proba întâi:** `rolPersonal.test.ts`, `tastatura.ferestre.spec.ts`, `clasic.unealta.recenzie2.spec.ts`, două probe ale reliefului. **Otrăvurile:** 28.1v-6, 9 / 9. Lăsat așa (mai vechi): clicul pe fundalul unei ferestre deschise din tastatură.",
+      "en": "**Roles saved earlier are no longer lost** (ADR 0250, the review of 28.2↑-50 and 28.1↑v-5): on reading, names are compared as before; without the separator, only a new name. Escape in a skew field brings focus to the chosen tab; the density states its good readings; the gesture that chose the window decides; the Manual follows the rule; from Islands to Classic, the tab follows the Transform tool. Startup unchanged. **Test first:** `rolPersonal.test.ts`, `tastatura.ferestre.spec.ts`, `clasic.unealta.recenzie2.spec.ts`, two relief tests. **Poisons:** 28.1v-6, 9 / 9. Left as is (older): a click on the backdrop of a window opened from the keyboard."
     },
     "f3c947e953d5bc7b": {
       "ro": "Fișa plăcii 1 (`docs/etape/placa-01.md`) și programele A (stânga-jos) și B (dreapta-sus), ca fișiere de aur în `test/placi/placa-01/`, cu SHA-256. Testul cere bytes identici cu ce generează postul acum, hash-urile în fișă și poarta trecută pe ambele. Hosting-ul pe test (restul feliei 1.9) așteaptă exportul Firestore confirmat de owner.",

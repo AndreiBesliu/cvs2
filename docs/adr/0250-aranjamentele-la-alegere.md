@@ -866,5 +866,5 @@ Celelalte:
 Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba întâi: `rolPersonal.test.ts` (roșie pe
 `12e60288f`), `clasic.unealta.recenzie2.spec.ts` (Escape în câmpul înclinării, Insule → Clasic cu Transformarea),
 `relief.contur.spec.ts` (în engleză), `relief.masura.spec.ts` (citirile), `tastatura.ferestre.spec.ts` (gesturile amestecate,
-Manualul). **Otrăvurile:** `test/otravuri/28.1v-6.py`, N / N; R02 (28.1v-3), U10 (28.1v-4), W01 și W03 (28.1v-5), mutate;
+Manualul). **Otrăvurile:** `test/otravuri/28.1v-6.py`, 9 / 9; R02 (28.1v-3), U10 (28.1v-4), W01 și W03 (28.1v-5), mutate, și W08 (paleta), rulată din nou, prinse;
 R05 (28.1v-3) și W02 (28.1v-5), scoase cu nota lor.
