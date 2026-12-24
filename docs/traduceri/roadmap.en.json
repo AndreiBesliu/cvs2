@@ -8381,6 +8381,10 @@
       "ro": "Straturile reliefului, editabile",
       "en": "The relief layers, editable"
     },
+    "db37bb8cc4bc52ca": {
+      "ro": "Canalul lat exact cât freza, din nou loc de legătură",
+      "en": "A channel exactly as wide as the cutter, a place to link again"
+    },
     "db398db7d9cd13df": {
       "ro": "Cotele: lanțul, linia de bază, „Cotează selecția”",
       "en": "Dimensions: chain, baseline, “Dimension selection”"
@@ -8464,6 +8468,10 @@
     "ddbb8031bb3c42cd": {
       "ro": "Refuzul unui gest al Transformării, în zona „mesaj”",
       "en": "A refused Transform gesture, in the “message” zone"
+    },
+    "ddf59223ec05a287": {
+      "ro": "**Canalul lat exact cât freza, din nou loc de legătură** (mișcă mașina; ADR 0153, „A șaptea recenzie”; recenzia lui 3.Bt-7 pe siguranța mașinii, cu Opus: nicio mișcare nesigură, o regresie). Offsetul la R desparte în două rădăcini un canal de 6,000 mm cu Ø6 (și de 6,000005), deși freza încape, iar 3.Bt-7 refuza lobul de după el cu un motiv fals („freza nu ajunge la ea”), unde `main` îl lega prin canal. Acum rădăcinile se aleg la R − δ (δ = 0,0001 mm, sub rotunjirea G-code-ului): canalul cât freza e o singură rădăcină, iar gâturile mai înguste decât freza cu mai mult de 0,0002 mm rămân despărțite (pragul măsurat: 5,9998 mm despărțit, 5,99985 mm unit). La 6,000 mm, traseele ies ca pe 3.Bt-6, iar prin oracol ca pe `main`; legătura prin canal intră în perete 0,005 mm, toleranța oricărei legături. ADR-ul spune acum cât de grav era gâtul pe `main` (calitate: un șanț plin cu un perete în opoziție, nu o tăiere în lemnul păstrat) și „între rădăcini”; cutiile candidaților legării de sus se țin din nou; manualul, la zi. Corpusul lui 3.Bt-5, matricea cazurilor și corpusul CAM, identice cu 3.Bt-7. Probele întâi (1 440 de programe, toate refuzate pe 80ad7d01f); otrăvurile K14–K17.",
+      "en": "**A channel exactly as wide as the cutter, a place to link again** (moves the machine; ADR 0153, “The seventh review”; the review of 3.Bt-7 on machine safety, with Opus: no unsafe move, one regression). The offset at R splits a 6.000 mm channel with Ø6 (and a 6.000005 mm one) into two roots, although the cutter fits, and 3.Bt-7 refused the lobe beyond it with a false reason (“the cutter cannot reach it”), where `main` linked it through the channel. Now the roots are chosen at R − δ (δ = 0.0001 mm, below the G-code rounding): the cutter-wide channel is a single root, while necks narrower than the cutter by more than 0.0002 mm stay separate (the measured threshold: 5.9998 mm separate, 5.99985 mm joined). At 6.000 mm, the paths come out as on 3.Bt-6, and through the oracle as on `main`; the link through the channel goes 0.005 mm into the wall, the tolerance of every link. The ADR now says how serious the neck was on `main` (quality: a full slot with one wall in opposition, not a cut into the kept wood) and “between roots”; the boxes of the candidates of the link from above are kept again; the manual, up to date. The corpus of 3.Bt-5, the case matrix and the CAM corpus, identical to 3.Bt-7. The probes first (1 440 programs, all refused on 80ad7d01f); poisons K14–K17."
     },
     "de028def87133e95": {
       "ro": "Modelul 3D în vederea 3D, „Modelul / Tăiat”",

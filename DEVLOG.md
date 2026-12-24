@@ -24482,3 +24482,20 @@ laturi: 243 s → 6,5 s). Refuzul: lobul cel mai din stânga cu toleranța de 10
 (`puncteDeCautare`, `cautaLegareaDeSus`). Corpusul lui 3.Bt-5, octet cu octet ca în 3.Bt-6; matricea cazurilor, diferită doar pe
 lobii de 5,995 mm. Probele întâi (`buzunar.legareTrecere.test.ts`, `buzunar.numaratori.test.ts`, `buzunar.inelMic.test.ts`);
 manualul în ambele limbi; otrăvurile K01–K13, iar C07, H08, H09, I01–I03, J05, J06, J10 mutate pe codul nou.
+
+## 2026-12-24 — Felia 3.Bt-8: canalul lat exact cât freza, din nou loc de legătură (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-8, pe `wip/audit-4-cam`, peste 80ad7d01f: recenzia lui 3.Bt-7 pe siguranța mașinii (Opus) a găsit o
+regresie, un canal lat exact cât freza refuzat cu un mesaj fals; reparația aleasă, rădăcinile la R − δ, cu δ = 1e-4 mm; ADR-ul
+îndreptat despre `main`; mărunțișurile recenziei generale (§2 „între rădăcini”, cutiile din `cautaLegareaDeSus`, manualul).
+
+**Started:** 24.12, 18:59.
+
+**Completed:** 24.12, 19:30. ADR 0153 („A șaptea recenzie”). Rădăcinile între care se poate lega se aleg la R − δ
+(`DELTA_RADACINA`, `grupeRadacini`): canalul de 6,000 mm cu Ø6 (și 6,000001, 6,000005), despărțit de offsetul la R, e o singură
+rădăcină, iar lobul de după el se leagă prin canal, ca pe `main` (la 6,000 mm, traseele ca pe 3.Bt-6, oracolul ca pe `main`);
+gâturile mai înguste decât freza cu mai mult de 2δ rămân despărțite (pragul măsurat între 5,9998 și 5,99985 mm). Legătura prin
+canal intră în perete 0,005 mm (ε, toleranța oricărei legături). Cutiile candidaților legării de sus, ținute (`cutiaBuclei`).
+ADR-ul: cât de grav era gâtul pe `main`, „între rădăcini”. Manualul în ambele limbi. Corpusul lui 3.Bt-5, matricea cazurilor și
+corpusul CAM (818 programe), identice cu 3.Bt-7. Probele întâi (`buzunar.legareTrecere.test.ts`: 1 440 de programe, toate
+refuzate pe 80ad7d01f; oracolul; cutiile); otrăvurile K14–K17.

@@ -159,6 +159,16 @@ o('K13', BZ, "        m.push({ tip: 'taiere', la: { Z: -d }, avans: p.avansPlonj
   'coborârea în Q se oprește la fundul trecerii de dinainte: legătura și bucla scurtă coboară apoi în lemn')
 o('K11', PR, 'if (dd < d && legaturaLibera(unde!, capat, margine, p.raza))', 'if (dd < d && legaturaLibera(unde!, capat, marginea(contur, insule), p.raza))', 'b',
   'marginea liniilor paralele făcută din nou la fiecare capăt candidat: mii de citiri pe insulă (8 × 8 insule)')
+# 3.Bt-8 (ADR 0153 §2, a șaptea recenzie): rădăcinile la R − δ și cutiile candidaților legării de sus.
+o('K14', BZ, 'export const DELTA_RADACINA = 1e-4;', 'export const DELTA_RADACINA = 0;', 'b',
+  'rădăcinile la R, nu la R − δ: canalul lat exact cât freza (6,000 mm) desparte iar gaura de cheie, iar lobul se refuză')
+o('K15', BZ, '    r = grupe.get(r) ?? r;\n', '', 'b',
+  'rădăcinile din aceeași bucată de la R − δ nu se unesc: lobul de după canalul cât freza, refuzat cu „freza nu ajunge la ea”')
+o('K16', BZ, 'export const DELTA_RADACINA = 1e-4;', 'export const DELTA_RADACINA = 1e-2;', 'b',
+  'δ prea mare (0,01 mm, peste ε): gâturile de 5,991…5,999 mm se unesc, iar lobul de după ele se leagă prin gât, din noroc')
+o('K17', BZ, '  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(cutiaBuclei(c), cx) }))',
+  '  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(cutieContur(c), cx) }))', 'b',
+  'cutiile candidaților legării de sus socotite din nou la fiecare căutare (ca în 3.Bt-7)')
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],

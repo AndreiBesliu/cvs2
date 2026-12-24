@@ -16,7 +16,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programDinDocument } from '../../src/cam/job.ts';
 import {
-  cautaLegareaDeSus, ineleBuzunar, legaturaInBuzunar, marginea, ordineInele, pozitiaCeaMaiApropiata, puncteDeCautare, traseuBuzunar,
+  cautaLegareaDeSus, grupeRadacini, ineleBuzunar, legaturaInBuzunar, marginea, ordineInele, pozitiaCeaMaiApropiata, puncteDeCautare, traseuBuzunar,
 } from '../../src/cam/buzunar.ts';
 import { bucataBuclei, capatBucata, lungimeBucla } from '../../src/cam/parcurgere.ts';
 import type { Contur, Punct } from '../../src/geom/contur.ts';
@@ -288,7 +288,7 @@ test('capatBucata dă, bit cu bit, capătul lui bucataBuclei, și pe arce, și l
 });
 
 // Gâtul mai îngust decât freza cu mai puțin de 2ε (felia 3.Bt-7, ADR 0153 §2, a șasea recenzie): o cameră de 40,37 × 38,9 cu
-// doi lobi de R 3,15, fiecare după un canal de 10 mm lat de w (5,991…5,999 mm, deci 2(R − ε) ≤ w < 2R), cu bucla lobului de
+// doi lobi de R 3,15, fiecare după un canal de 10 mm lat de w (5,991…5,999 mm, deci 2(R − ε) ≤ w < 2(R − δ)), cu bucla lobului de
 // 2,124…2,317 mm, sub π mm. La R, lobii sunt rădăcini separate; o legătură liberă prin canal ar sta pe un culoar de
 // w − 2R + 2ε ≤ 0,01 mm, ca o canelură care taie ambii pereți. Pe 3.Bt-6 se găsea din noroc, după vârful de pornire și
 // coborâre: pe w 5,995, din cele 48 de programe de mai jos, 19 legau lobii, 14 îl refuzau pe cel de sus, 15 pe cel din dreapta.
@@ -355,21 +355,17 @@ test('o cameră cu bucla ei legată mergând pe inel: lobul de după gâtul mai 
   }
 });
 
-// Și legătura directă dintre inele, din punctul în care a rămas freza, doar din aceeași rădăcină (felia 3.Bt-7): camera
+// Și legătura directă dintre inele, din punctul în care a rămas freza, doar din aceeași rădăcină (felia 3.Bt-7; din 3.Bt-8,
+// și martorul de 5,9997 mm, cu 0,0001 mm sub pragul de 2(R − δ) = 5,9998 mm: tot despărțit): camera
 // [20; 60] × [0; 40] cu un lob de R 3,15 în stânga, după un gât de 10 mm lat de w de la y yd. Cu plonjarea, bucla lobului nu se
 // amână (plonjarea n-are nevoie de lungime), deci lobul e o intrare: freza coboară în el. Nicio mutare la adâncime nu trece prin
 // gât (dreapta x = 15). Dacă legătura directă ar sări peste rădăcină (otrava K08), bucla lobului s-ar lega prin gât pe unele
 // rotiri (24 din cele 96 de programe ale fiecărui w, cu plonjarea). Cu rampa și cu zigzagul, lobul se refuză, la fel pe toate.
 test('lobul din stânga, după un gât mai îngust decât freza: cu plonjarea, freza coboară în el, fără să treacă prin gât; altfel, refuzul', () => {
-  const lob = (w: number, yd: number): Varfuri => {
-    const rl = 3.15, L = { tip: 'L' };
-    const al = Math.atan2(w / 2, Math.sqrt(rl ** 2 - (w / 2) ** 2)), A = { tip: 'A', bulge: Math.tan((2 * Math.PI - 2 * al) / 4) };
-    return [[20, 0, L], [60, 0, L], [60, 40, L], [20, 40, L], [20, yd + w / 2, L], [10, yd + w / 2, A], [10, yd - w / 2, L], [20, yd - w / 2, L]];
-  };
   const prin: string[] = [], motive = new Map<string, Set<string>>();
-  for (const w of [5.991, 5.995, 5.999]) {
+  for (const w of [5.991, 5.995, 5.999, 5.9997]) {
     for (const yd of [10, 20, 30]) {
-      const v = lob(w, yd);
+      const v = lobStanga(w, yd);
       for (let k = 0; k < v.length; k++) {
         const c = contur(roteste(v, k));
         const ib = ineleBuzunar(c, 3, 2.4, []);
@@ -401,6 +397,85 @@ test('lobul din stânga, după un gât mai îngust decât freza: cu plonjarea, f
     assert.equal(m.size, 1, `w, y ${cheie}: ${[...m].join(' | ')}`);
     assert.match([...m][0]!, /^bucla de la 3\.000 mm de contur, lângă \(9\.\d{3}; \d+\.000\), are \d\.\d{3} mm, mai puțin de 3\.142 mm/, `w, y ${cheie}`);
   }
+});
+
+/** Lobul din stânga al probelor de mai sus și de mai jos: camera [20; 60] × [0; 40], gâtul de 10 mm lat de w de la y yd. */
+function lobStanga(w: number, yd: number): Varfuri {
+  const rl = 3.15, L = { tip: 'L' };
+  const al = Math.atan2(w / 2, Math.sqrt(rl ** 2 - (w / 2) ** 2)), A = { tip: 'A', bulge: Math.tan((2 * Math.PI - 2 * al) / 4) };
+  return [[20, 0, L], [60, 0, L], [60, 40, L], [20, 40, L], [20, yd + w / 2, L], [10, yd + w / 2, A], [10, yd - w / 2, L], [20, yd - w / 2, L]];
+}
+
+// Canalul lat exact cât freza (felia 3.Bt-8, ADR 0153 §2, a șaptea recenzie): offsetul la R desparte gaura de cheie (camera, canalul
+// de 10 mm lat de 6,000, 6,000001 sau 6,000005 mm, lobul de R 3,15) în două rădăcini, deși freza încape. Pe 3.Bt-7, cu rampa,
+// zigzagul sau elicea, bucla lobului se refuza („freza nu ajunge la ea de pe niciun inel tăiat”). La R − δ, canalul e o singură
+// bucată (`grupeRadacini`), deci lobul se leagă prin canal, pe fiecare trecere, din orice vârf, cu orice coborâre, în urcare și în
+// opoziție, iar fiecare coborâre în Q e pe drumul tăiat. Martorul de 5,9997 mm rămâne despărțit (proba lobului din stânga).
+test('canalul lat exact cât freza: o singură rădăcină la R − δ, iar lobul de după el se leagă prin canal din orice vârf', () => {
+  const cobs = [{ fel: 'rampa', unghi: 3 }, { fel: 'zigzag', unghi: 0.5, lungime: 20 }, { fel: 'zigzag', unghi: 3, lungime: 1 }, { fel: 'elice', unghi: 3, raza: 3 }, { fel: 'elice', unghi: 0.5, raza: 3 }];
+  const rele: string[] = [];
+  let n = 0;
+  for (const w of [6, 6.000001, 6.000005]) {
+    for (const yd of [10, 20, 30]) {
+      const v = lobStanga(w, yd);
+      for (let k = 0; k < v.length; k++) {
+        const c = contur(roteste(v, k));
+        const ib = ineleBuzunar(c, 3, 2.4, []);
+        if (!ib.ok) assert.fail(ib.motiv);
+        const g = grupeRadacini(c, [], 3, ib.radacini);
+        assert.equal(new Set(ib.radacini.map((x) => g.get(x))).size, 1, `w ${w}, y ${yd}, k ${k}: o singură rădăcină la R − δ (la R: ${ib.radacini.length})`);
+        const ord = ordineInele(ib.radacini);
+        const bucle = ord.flatMap((x) => x.bucle);
+        for (const cob of cobs) {
+          for (const adancimi of [[3, 6], [3, 6, 8]]) {
+            for (const sens of ['urcare', 'opozitie'] as const) {
+              const cine = `w ${w}, y ${yd}, k ${k}, ${JSON.stringify(cob)} ${adancimi} ${sens}`;
+              const t = traseuBuzunar(c, ord, { zSigur: 5, avans: 1000, avansPlonjare: 300, sens, raza: 3, adancimi, coborare: cob as never });
+              n++;
+              if (!t.ok) { rele.push(`${cine}: ${t.motiv}`); continue; }
+              const prin = new Set(mutari(t).filter((m) => m.tip !== 'rapida' && m.a.z < 0 && Math.abs(m.b.z - m.a.z) < 1e-9
+                && Math.min(m.a.x, m.b.x) < 15 && Math.max(m.a.x, m.b.x) > 15).map((m) => m.a.z));
+              for (const d of adancimi) if (!prin.has(-d)) rele.push(`${cine}: la −${d}, nicio mutare prin canal`);
+              rele.push(...coborariInMaterial(t, bucle, adancimi).map((r) => `${cine}: ${r}`));
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.equal(n, 1440);
+  assert.deepEqual(rele, []);
+});
+
+// Aceeași gaură de cheie, exportată și judecată de oracolul buzunarului pe G-code (felia 3.Bt-8): cu zigzagul de 20 mm la 3°, din
+// patru vârfuri, pe cele trei lățimi, nicio problemă (pe 3.Bt-7, refuzate).
+test('canalul lat exact cât freza, prin oracol: lobul legat prin canal, nicio problemă pe G-code', async () => {
+  for (const w of [6, 6.000001, 6.000005]) {
+    const caz: Caz = { nume: `gaura de cheie ${w}`, varfuri: lobStanga(w, 10), insule: [], cercuri: [], e: 20, f: 20, foaie: [120, 100], elice: 3 };
+    for (const k of [0, 2, 4, 6]) await programCurat(caz, k, { fel: 'zigzag', unghi: 3, lungime: 20 });
+  }
+});
+
+// Cutiile candidaților legării de sus, ținute (felia 3.Bt-8, recenzia lui 3.Bt-7): a doua căutare pe aceleași bucle nu le mai
+// citește vârfurile (punctele vin gata; legătura citește doar bucla amânată și marginea).
+test('cautaLegareaDeSus ține cutiile candidaților: a doua căutare nu le mai citește vârfurile', () => {
+  const caz: Caz = { nume: 'T cu camera', varfuri: teuCamera(5.5), insule: [], cercuri: [], e: 20, f: 20, foaie: [170, 120], elice: 3 };
+  const { contur: c } = geometrieCaz(caz, 5);
+  const ib = ineleBuzunar(c, 3, 2.4, []);
+  if (!ib.ok) assert.fail(ib.motiv);
+  const bucle = ordineInele(ib.radacini).flatMap((x) => x.bucle);
+  const scurte = bucle.filter((b) => lungimeBucla(b) < Math.PI), lungi = bucle.filter((b) => lungimeBucla(b) >= Math.PI);
+  let citiri = 0;
+  const h: ProxyHandler<Contur['varfuri']> = { get(t, k, r) { if (typeof k === 'string' && /^\d+$/.test(k)) citiri++; return Reflect.get(t, k, r); } };
+  const prox: Contur[] = lungi.map((b) => ({ inchis: b.inchis, varfuri: new Proxy(b.varfuri, h) }));
+  const pts = new Map(prox.map((b, i) => [b, puncteDeCautare(lungi[i]!)] as const));
+  const m = marginea(c, []);
+  const unu = cautaLegareaDeSus(scurte[0]!, prox, (b) => pts.get(b)!, m, 3);
+  const prima = citiri;
+  const doi = cautaLegareaDeSus(scurte[0]!, prox, (b) => pts.get(b)!, m, 3);
+  assert.ok(prima > 0, `prima căutare citește cutiile (${prima})`);
+  assert.equal(citiri - prima, 0, 'a doua căutare nu mai citește vârfurile candidaților');
+  assert.deepEqual(doi, unu);
 });
 
 // Departajarea refuzului cu toleranță (felia 3.Bt-7): doi lobi pătrați de 6,002 mm, la x 0, unul la y 0 și altul la y 20, legați
