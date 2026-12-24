@@ -217,7 +217,7 @@ test('plafonul stocării ține și la scrieri trimise deodată: din 20 de valori
   await (await meniul(page)).locator('[data-extensii="deschide"][data-id="salut"]').click();
   await expect(cadru(page).locator('[data-salut="deschideri"]')).toHaveText('Deschideri: 1');
   await cadru(page).locator('[data-salut="deodata"]').click();
-  await expect(cadru(page).locator('[data-proba="deodata"]')).toHaveText('deodata: 15/20', { timeout: 20_000 });
+  await expect(cadru(page).locator('[data-proba="deodata"]')).toHaveText('deodata: 15/20, ținute 15', { timeout: 20_000 });
 });
 
 test('fără permisiunea stocării, extensia nu-și poate ține datele; fereastra instalării spune că nu cere nimic', async ({ page }) => {

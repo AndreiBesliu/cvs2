@@ -140,11 +140,12 @@ export function activeaza(host: HostApi): Spatiu {
         );
       });
       // 20 de valori de 1 MB cerute deodată (felia 3.Bu): plafonul de 16 MB se judecă în tranzacția fiecărei scrieri, deci
-      // încap 15, oricât de repede ar sosi cererile.
+      // încap 15, oricât de repede ar sosi cererile. Cheile ținute se numără după aceea: un refuz nu lasă valoarea scrisă.
       b('deodata', () => {
         const v = 'x'.repeat(1024 * 1024);
-        void Promise.allSettled(Array.from({ length: 20 }, (_, i) => host.stocare.scrie(`d${String(i)}`, v))).then((r) => {
-          rand('deodata', `deodata: ${String(r.filter((x) => x.status === 'fulfilled').length)}/20`);
+        void Promise.allSettled(Array.from({ length: 20 }, (_, i) => host.stocare.scrie(`d${String(i)}`, v))).then(async (r) => {
+          const tinute = (await host.stocare.chei()).filter((c) => /^d\d+$/.test(c)).length;
+          rand('deodata', `deodata: ${String(r.filter((x) => x.status === 'fulfilled').length)}/20, ținute ${String(tinute)}`);
         });
       });
       const inchide = b('inchide', () => { host.inchide(); });
