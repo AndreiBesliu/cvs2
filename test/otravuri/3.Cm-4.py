@@ -28,12 +28,14 @@ o('C08', LG, '    const pupa = campElice(avert, d.pupa, 0, BARCA.pupaMax, 0,', '
 o('C09', LG, '    const joc = campElice(avert, d.joc, 0.3, 2, 0.8,', '    const joc = campElice([], d.joc, 0.3, 2, 0.8,', 'claritate', 'jocul ventilatorului, strâns în tăcere')
 o('C10', LG, '    const lat = campElice(avert, d.latime, 15, 60, 45,', '    const lat = campElice(avert, d.latime, 15, 60, 30,', 'ventilator', 'implicitul lățimii ventilatorului, al elicei (30): îl cere proba ventilatorului (3.Ts)')
 o('C11', LG, ' && urechi !== +(d.urechi as number)) avert.push(tr("Carcasa unui ventilator are 2 sau 4 urechi: am făcut-o cu 2."));', ') avert.push(tr("Carcasa unui ventilator are 2 sau 4 urechi: am făcut-o cu 2."));', 'claritate', 'urechile spuse și la 2 sau 4')
-o('C12', LG, '    if (d.urechi !== null && d.urechi !== undefined && d.urechi !== "" && Number.isFinite(+(d.urechi as number)) && urechi', '    if (d.urechi !== null && d.urechi !== undefined && urechi', 'claritate', 'urechile „x” spuse')
+# 3.Bs (23.12): ancora automată cădea la duza Kort (duzaCote, 3.Cm-7), pe care setul n-o atinge; mutată pe ventilatorCote, unde 3.Cm-4 spune urechile (prinsă de trenulet.claritate.test.ts, ['urechi','x',null])
+o('C12', LG, '    if (d.urechi !== null && d.urechi !== undefined && d.urechi !== "" && Number.isFinite(+(d.urechi as number)) && urechi !== +(d.urechi as number)) avert.push(tr("Carcasa unui ventilator', '    if (d.urechi !== null && d.urechi !== undefined && urechi !== +(d.urechi as number)) avert.push(tr("Carcasa unui ventilator', 'claritate', 'urechile „x” spuse')
 # --- motorul: textele ajung în piesă și în API
 o('C13', LG, '    const q = eliceCote(d), avert = [...q.avert], { z, R } = q, rh = ELICE.butucR;', '    const q = eliceCote(d), avert: string[] = [], { z, R } = q, rh = ELICE.butucR;', 'claritate', 'piesa elicei nu mai spune nimic')
 o('C14', LG, '    const q = eliceBarcaCote(d), avert = [...q.avert], { rh, Hh } = q;', '    const q = eliceBarcaCote(d), avert: string[] = [], { rh, Hh } = q;', 'claritate', 'piesa elicei de barcă nu mai spune nimic')
 o('C15', LG, '    const q = ventilatorCote(d), avert = [...q.avert];', '    const q = ventilatorCote(d), avert: string[] = [];', 'claritate', 'ventilatorul nu mai spune nimic')
-o('C16', LG, 'bRad: q.bRad, bVarf: q.bVarf, consola: q.consola, avert: q.avert }; },\n    // elicea de barcă', 'bRad: q.bRad, bVarf: q.bVarf, consola: q.consola }; },\n    // elicea de barcă', 'claritate', 'cotele elicei fără texte (editorul n-are ce spune)')
+# 3.Bs (23.12): mutată pe codul de azi (609d1e5ab: cotele elicei au acum și tRad, tVarf înaintea textelor)
+o('C16', LG, 'tRad: q.tRad, tVarf: q.tVarf, avert: q.avert }; },\n    // elicea de barcă', 'tRad: q.tRad, tVarf: q.tVarf }; },\n    // elicea de barcă', 'claritate', 'cotele elicei fără texte (editorul n-are ce spune)')
 # --- motorul: sensul rotorului, pe care stă fraza din editor
 o('C17', LG, '    const tri = paleteElice(q.statii, q.z, d.sens === "stanga" ? -1 : 1, true), butuc = butucElice(q.rh, q.Hh, d.gaura);', '    const tri = paleteElice(q.statii, q.z, d.sens === "stanga" ? 1 : -1, true), butuc = butucElice(q.rh, q.Hh, d.gaura);', 'claritate', 'rotorul „dreapta” întors (fraza ar minți)')
 
@@ -45,7 +47,8 @@ o('A04', AT, '      plaja = x === v ? null : { tip: stare.tip, text: cote({ [che
 o('A05', AT, '    if (plaja && plaja.tip !== t) plaja = null;\n', '', 'e2e', 'mesajul rămâne după altă piesă')
 o('A06', AT, '; if (!b) return; plaja = null; f2(b.dataset.v!); editor(); schimbat(); }; };\n      alege("#at-el-grila"', '; if (!b) return; f2(b.dataset.v!); editor(); schimbat(); }; };\n      alege("#at-el-grila"', 'e2e', 'la elice, o alegere nu scoate mesajul')
 o('A07', AT, '; if (!b) return; plaja = null; f2(b.dataset.v!); editor(); schimbat(); }; };\n      alege("#at-ve-piesa"', '; if (!b) return; f2(b.dataset.v!); editor(); schimbat(); }; };\n      alege("#at-ve-piesa"', 'e2e', 'la ventilator, o alegere nu scoate mesajul')
-o('A08', AT, '      const cote = (d: Record<string, unknown>) => Lego.eliceBarcaCote(d);', '      const cote = (d: Record<string, unknown>) => Lego.eliceCote(d);', 'e2e', 'elicea de barcă spune textul elicei')
+# 3.Bs (23.12): mutată pe codul de azi (5190e662b: elicea de barcă alege acum între cotele duzei și ale elicei)
+o('A08', AT, '      const cote = (d: Record<string, unknown>) => (duza ? Lego.duzaCote(d) : Lego.eliceBarcaCote(d));', '      const cote = (d: Record<string, unknown>) => (duza ? Lego.duzaCote(d) : Lego.eliceCote(d));', 'e2e', 'elicea de barcă spune textul elicei')
 o('A09', AT, '      campElice("#at-el-pas", p, "pas", 2, 0.3, 1.5, cote);', '      campElice("#at-el-pas", p, "pas", 2, 0.3, 1.6, cote);', 'e2e', 'pasul elicei până la 1,6 în editor')
 o('A10', AT, '      campElice("#at-ve-joc", p, "joc", 1, 0.3, 2, cote);', '      campElice("#at-ve-joc", p, "joc", 0, 0.3, 2, cote);', 'e2e', 'jocul la întreg (2,1 → 2: fără mesaj)')
 o('A11', AT, '      campElice("#at-eb-pupa", p, "pupa", 0, 0, 15, cote);', '      campElice("#at-eb-pupa", p, "pupa", 0, 0, 16, cote);', 'e2e', 'înclinarea spre pupa până la 16 în editor')

@@ -26,8 +26,9 @@ o('C01', RM, '  if (felie) aplicaFelie(c, felie);\n', '', 'r', 'dalele modelului
 o('C02', CR, 'c.k, t, c.felie));', 'c.k, t));', 'r', 'cererea `model` nu duce felia la dală')
 o('C03', CR, '  if (!(compus instanceof Float32Array)) return compus;\n  if (c.felie) aplicaFelie(compus, c.felie);\n  const k = factorReducere',
   '  if (!(compus instanceof Float32Array)) return compus;\n  const k = factorReducere', 'a', 'desenul reliefului, pe compusul întreg')
-o('C04', CR, '  const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);\n  if (c.felie) aplicaFelie(compus, c.felie);\n',
-  '  const n = c.nx * c.ny, compus = compune(n, straturi), acoperire = new Uint8Array(n);\n', 'a', 'numerele analizei, pe compusul întreg')
+# 3.Bs (23.12): mutată pe codul de azi (786f26c93, 19.1↑j: acoperirea straturilor se socotește o dată, în `acoperireStraturi`)
+o('C04', CR, '  const n = c.nx * c.ny, compus = compune(n, straturi);\n  if (c.felie) aplicaFelie(compus, c.felie);\n',
+  '  const n = c.nx * c.ny, compus = compune(n, straturi);\n', 'a', 'numerele analizei, pe compusul întreg')
 o('C05', MR, '    chei.push(JSON.stringify(felie ? [parti, [felie.jos, felie.sus]] : parti));', '    chei.push(JSON.stringify(parti));', 'r',
   'cheile dalelor fără felie (o altă felie nu reface nimic)')
 o('C06', MR, "    tip: 'model', nx: f.nx, ny: f.ny, k, dale, ...(f.felie ? { felie: { jos: f.felie.jos, sus: f.felie.sus } } : {}),",

@@ -27,8 +27,9 @@ o('A07', C, "if (!(plafon > 0 && plafon <= PLAFON_RECENZIE))", "if (plafon <= 0 
 o('A08', C, "export const MARJA_PLAFON = 0.8;", "export const MARJA_PLAFON = 1;", 'unit', 'SDK-ul primește tot plafonul, fără marjă')
 o('A09', C, "export const PLAFON_RECENZIE = 3;", "export const PLAFON_RECENZIE = 5;", 'unit', 'plafonul aprobat, schimbat fără owner')
 # A10, mutată în 3.Bp (lista albă a modelelor): cel implicit, schimbat.
-o('A10', C, "export const MODELE_RECENZIE = ['claude-opus-5-5', 'claude-opus-5-6'] as const;",
-  "export const MODELE_RECENZIE = ['claude-sonnet-5-5', 'claude-opus-5-6'] as const;", 'unit', 'alt model decât cel ales')
+# 3.Bs (23.12): mutată pe codul de azi (74f319f5a: implicitul, primul din listă, e Opus 5.6).
+o('A10', C, "export const MODELE_RECENZIE = ['claude-opus-5-6', 'claude-opus-5-5'] as const;",
+  "export const MODELE_RECENZIE = ['claude-sonnet-5-6', 'claude-opus-5-5'] as const;", 'unit', 'alt model decât cel ales')
 o('A11', C, "  if (cale.startsWith('~')) return false;\n", "", 'unit', 'o cale cu `~` (casa runner-ului) trece')
 o('A12', C, "if (r === '..' || r.startsWith(`..${sep}`) || isAbsolute(r)) return false;", "if (r === '..' || isAbsolute(r)) return false;",
   'unit', 'o cale cu `../` iese din depozit')

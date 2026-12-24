@@ -24187,3 +24187,89 @@ listei în `docs/otravuri.md`. Probele întâi; otrăvurile `3.Br` 12 / 12, cu v
 **Started:** 23.12, 22:05.
 
 **Completed:** 23.12. Plafonul exact, excepția `.md` scrisă, titlul probei îndreptat; otrăvurile `3.Br` 13 / 13.
+
+## 2026-12-23 — Felia 3.Bs-1: otrăvurile fără țintă mutate automat (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, 23.12, la întrebarea despre cele 978 de otrăvuri VOID: „Poartă + toate acum”.
+
+**Started:** 23.12, 20:15.
+
+**Completed:** 23.12. Triajul pe istoria git: 163 mutate fără judecată (indentarea, codul mutat, ancorele dublate lungite),
+pe `wip/3.Bs-otravuri` (commit-ul „3.Bs-a”); lista cunoscutelor 978 → 815.
+
+## 2026-12-23 — Felia 3.Bs-2: comanda „id” a uneltei de otrăvuri (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bs (rularea otrăvurilor reparate, una câte una).
+
+**Started:** 23.12, 21:10.
+
+**Completed:** 23.12. `scripts/otravuri.py LISTA id ID [ID ...]` (commit-ul „3.Bs-0”); proba întâi, otrăvurile `3.Bs` 5 / 5.
+
+## 2026-12-23 — Felia 3.Bs-3: restul de 815, mutate de agenți (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, la „Fac asta în paralel cu agenți sau singur?”: „Cu agenți (Recommended)”.
+
+**Started:** 23.12, 21:04.
+
+**Completed:** 23.12. 34 de agenți (~29 min, ~23,8 M de tokeni): 806 mutate, 9 scoase (agenții raportaseră 809; îndreptat după recenzia unirii); cele 51 nesigure, judecate de doi
+verificatori (45 bune, 4 îndoielnice, 2 greșite). Lista cunoscutelor, goală; `PLAFON` 0 (commit-ul „3.Bs-b”).
+
+## 2026-12-23 — Felia 3.Bs-4: cele șase contestate, îndreptate (Model: Claude Opus 5.5)
+
+**Prompt:** verdictele verificatorilor din 3.Bs-3.
+
+**Started:** 23.12, 21:34.
+
+**Completed:** 23.12. C09 și F05 mutate înapoi, E02 pe ramura serviciului necunoscut (plus E02b), setul lui A01 lărgit,
+notele lui L05 și F18 (commit-ul „3.Bs-c”).
+
+## 2026-12-23 — Felia 3.Bs-5: verificarea adversarială a tuturor celor 935 (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, la „Verific cu agenți toate cele 928 de mutări acum, sau doar otrăvurile care scapă la rulare?”:
+„Verifică toate acum”. Prima pornire a workflow-ului fusese oprită de auto mode; a doua, după răspuns.
+
+**Started:** 23.12, 21:58.
+
+**Completed:** 23.12. 31 de agenți (~16 min, ~21,1 M de tokeni): 917 bune, 14 îndoielnice, 4 greșite (V14, E01, D11, C12),
+îndreptate, plus setul lui S13 (commit-ul „3.Bs-d”; în mesajul lui, cuvântul `continue`, scris între apostroafe inverse,
+a fost executat de shell și lipsește din text).
+
+## 2026-12-23 — Felia 3.Bs-6: probele otrăvurilor scăpate la rulare (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „ok, continua”, cât rulează otrăvurile reparate.
+
+**Started:** 23.12, 22:16.
+
+**Completed:** 23.12. P09 (`simulare.program.test.ts`: V-ul și profilul prin aer) și C13 (`fisierCvs2.test.ts`: felul
+necunoscut pe calea modelelor), fiecare prinsă de proba ei (commit-ul „3.Bs-e”).
+
+## 2026-12-24 — Felia 3.Bs-7: triajul otrăvurilor scăpate (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „ok, continua”, după verificarea celor 935.
+
+**Started:** 24.12, 02:30.
+
+**Completed:** 24.12. Din 16 scăpate: cinci probe noi, fiecare văzută prinzându-și otrava (E02 din `3.Xa`, care o prinde și pe E02b, L05 din
+`3.Xh-3`, F18 din `16.A-e4`, E02 din `16.A-b2`, S05 din `28.2-0`); nouă note de echivalență; doi martori (commit-urile
+„3.Bs-f” și „3.Bs-g”).
+
+## 2026-12-24 — Felia 3.Bs-8: rularea celor 973 de otrăvuri reparate (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „Poartă + toate acum”, apoi „ok, continua”.
+
+**Started:** 23.12, 22:20.
+
+**Completed:** 24.12. 555 în container, 387 pe 16 mașini în GitHub Actions (ramura de unică folosință `ci-otravuri-3Bs`), 19 pe
+emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 prinsă la termen, 16 scăpate (triate în
+3.Bs-7). Poarta, la zero.
+
+## 2026-12-24 — Felia 3.Bs-9: reparațiile recenziilor celor 973 (Model: Claude Opus 5.5)
+
+**Prompt:** recenziile 51486816583 (Opus 5.5) și 51486820148 (Opus 5.6) ale ramurii, la „ok, continua” al owner-ului.
+
+**Started:** 24.12, 04:15.
+
+**Completed:** 24.12. F01 (`16.A-e4`) mutată pe `formaPeRand`, prinsă; unealta dă NEVALIDĂ pentru un set cu un fișier de probă
+lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` (al comenzii `doua`) pe oracolul de azi; baza unui set cu un fișier lipsă, roșie (recenzia
+reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele din
+3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).

@@ -33,8 +33,10 @@ o('I04', T, "      const unghi = Math.atan2(L.n.y * d + L.u.y * semn * h, L.n.x 
 # Păstrează (§2).
 o('I05', T, "    const ramase = pePart.get(pastreaza === 'stanga' ? stangaLiniei(L) : -stangaLiniei(L)) as ElementNou[];",
   "    const ramase = pePart.get(stangaLiniei(L)) as ElementNou[];", 'optiuni', 'la linie, se păstrează mereu stânga')
-o('I06', T, "    const ramase = pastreaza === 'ambele' ? doua : [doua[pastreaza === 'stanga' ? 0 : 1]];",
-  "    const ramase = pastreaza === 'ambele' ? doua : [doua[pastreaza === 'stanga' ? 1 : 0]];", 'optiuni',
+# 3.Bs (23.12): mutată pe codul de azi (3bcd6f8ea: părțile cuțitului închis primesc latura în `grupare`, înăuntru 1, afară −1,
+# iar „Păstrează” le alege în `pastrate`, comun cu cuțitul deschis); laturile întoarse doar la cel închis.
+o('I06', T, "    return { parti: [{ elemente: doua[0], latura: 1 }, { elemente: doua[1], latura: -1 }], rest: [] };",
+  "    return { parti: [{ elemente: doua[0], latura: -1 }, { elemente: doua[1], latura: 1 }], rest: [] };", 'optiuni',
   'la cuțitul închis, stânga ține afara')
 o('I07', T, "    const latura: Latura = drum.every((x) => !x.inapoi) ? 1 : drum.every((x) => x.inapoi) ? -1 : 0;",
   "    const latura: Latura = drum.every((x) => x.inapoi) ? 1 : drum.every((x) => !x.inapoi) ? -1 : 0;", 'optiuni',
@@ -66,14 +68,17 @@ o('I17', C, "        s += urm + 1e-3;", "        s += urm;", 'unealta', 'prelung
 o('I18', C, "    const q = (capat === 0 ? p[k] : p[n - 1 - k]) as P;", "    const q = p[k] as P;", 'unealta',
   'direcția capătului de sfârșit, luată de la început')
 # Interfața (e2e).
-o('H01', U, "      calc.taieVectorii(laCerere, { cutit, alese, inchide: o.inchide, prelungeste: o.prelungeste, pastreaza: o.pastreaza, stergeCutitul: o.stergeCutitul }, s.signal).then((r) => {",
-  "      calc.taieVectorii(laCerere, { cutit, alese, inchide: o.inchide, prelungeste: o.prelungeste, stergeCutitul: o.stergeCutitul }, s.signal).then((r) => {", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (5006177b7: opțiunile stau în obiectul `cerere`, cu „Între bucăți” și îmbinarea).
+o('H01', U, "prelungeste: o.prelungeste, pastreaza: o.pastreaza, stergeCutitul",
+  "prelungeste: o.prelungeste, stergeCutitul", 'e2e',
   'unealta nu trimite „Păstrează”')
-o('H02', U, "      calc.taieVectorii(laCerere, { cutit, alese, inchide: o.inchide, prelungeste: o.prelungeste, pastreaza: o.pastreaza, stergeCutitul: o.stergeCutitul }, s.signal).then((r) => {",
-  "      calc.taieVectorii(laCerere, { cutit, alese, inchide: o.inchide, pastreaza: o.pastreaza, stergeCutitul: o.stergeCutitul }, s.signal).then((r) => {", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (5006177b7: opțiunile stau în obiectul `cerere`, cu „Între bucăți” și îmbinarea).
+o('H02', U, "inchide: o.inchide, prelungeste: o.prelungeste, pastreaza",
+  "inchide: o.inchide, pastreaza", 'e2e',
   'unealta nu trimite „Prelungește”')
-o('H03', U, "      calc.taieVectorii(laCerere, { cutit, alese, inchide: o.inchide, prelungeste: o.prelungeste, pastreaza: o.pastreaza, stergeCutitul: o.stergeCutitul }, s.signal).then((r) => {",
-  "      calc.taieVectorii(laCerere, { cutit, alese, inchide: o.inchide, prelungeste: o.prelungeste, pastreaza: o.pastreaza }, s.signal).then((r) => {", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (5006177b7: opțiunile stau în obiectul `cerere`, cu „Între bucăți” și îmbinarea).
+o('H03', U, "pastreaza: o.pastreaza, stergeCutitul: o.stergeCutitul, ...(intreCerut",
+  "pastreaza: o.pastreaza, ...(intreCerut", 'e2e',
   'unealta nu trimite „Șterge cuțitul”')
 o('H04', P, "      inchide, pastreaza: optiuni.pastreaza, prelungeste: cuCapete ? optiuni.prelungeste : 'nu', stergeCutitul: fel === 'forma' && optiuni.stergeCutitul,",
   "      inchide, pastreaza: optiuni.pastreaza, prelungeste: 'nu', stergeCutitul: fel === 'forma' && optiuni.stergeCutitul,", 'e2e',

@@ -235,11 +235,11 @@ o('A66', AT, 'if (as && a && as.fel !== "grila") {', 'if (as && a && as.fel === 
 # --- atelierul: tastele și modelul ținut
 o('A67', AT, '{ ev.preventDefault(); scoateM(alesM); dupaModel(); }', '{ ev.preventDefault(); model = model.filter(x => x.id !== alesM); alegeM(null); dupaModel(); }', 'e2e', 'tasta Delete scoate baza fără să lase piesele ei pe loc')
 IN = 'm.prins = { de: q.de, a: q.a!, b: q.b!, unghi: Number.isFinite(q.unghi) ? ((q.unghi! % 360) + 360) % 360 : 0,'
-o('A68', AT, IN, IN.replace('a: q.a!, b: q.b!', 'a: q.b!, b: q.a!'), 'e2e', 'legătura ținută e citită cu prinderile schimbate între ele')
-o('A69', AT, IN, IN.replace('((q.unghi! % 360) + 360) % 360', 'q.unghi!'), 'e2e', 'unghiul ținut nu e adus într-o tură')
-o('A70', AT, IN, IN.replace('Number.isFinite(q.unghi) ? ((q.unghi! % 360) + 360) % 360 : 0', '0'), 'e2e', 'unghiul ținut se pierde la redeschidere')
+o('A68', 'extensii/trenulet/sursa/lego/lego.ts', IN, IN.replace('a: q.a!, b: q.b!', 'a: q.b!, b: q.a!'), 'e2e', 'legătura ținută e citită cu prinderile schimbate între ele')
+o('A69', 'extensii/trenulet/sursa/lego/lego.ts', IN, IN.replace('((q.unghi! % 360) + 360) % 360', 'q.unghi!'), 'e2e', 'unghiul ținut nu e adus într-o tură')
+o('A70', 'extensii/trenulet/sursa/lego/lego.ts', IN, IN.replace('Number.isFinite(q.unghi) ? ((q.unghi! % 360) + 360) % 360 : 0', '0'), 'e2e', 'unghiul ținut se pierde la redeschidere')
 IV = 'if (q && typeof q === "object" && typeof q.de === "string" && Number.isInteger(q.a) && q.a! >= 0 && Number.isInteger(q.b) && q.b! >= 0)'
-o('A71', AT, IV, 'if (q && !q)', 'e2e', 'legăturile ținute nu se mai citesc')
+o('A71', 'extensii/trenulet/sursa/lego/lego.ts', IV, 'if (q && !q)', 'e2e', 'legăturile ținute nu se mai citesc')
 
 # --- textele
 T1 = 'Prinderile ei. Alege una, apoi pune piesa următoare: se alipește acolo.'
@@ -257,3 +257,4 @@ E2E = ['test/e2e/trenulet.alipire.spec.ts']
 E2E_BUILD = False
 for x in O:
     assert x['vechi'] != x['nou'], x['id']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A68, A69, A70, A71.

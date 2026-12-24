@@ -37,10 +37,14 @@ o('U12', L, "semne(nume).slice(0, Math.max(0, NUME_MAXIM - semne(sufix).length))
 o('U13', L, "semne(nume).slice(0, Math.max(0, NUME_MAXIM - semne(sufix).length)).join('').trimEnd() + sufix;",
   "nume.slice(0, Math.max(0, NUME_MAXIM - sufix.length)).trimEnd() + sufix;", 'unit', 'numele se taie pe unități UTF-16')
 o('U14', L, "la: note.get(r)?.la ?? null, actiune", "la: null, actiune", 'unit', 'clipa din notă nu ajunge pe rând')
-o('U15', R, "  } finally {\n    inCurs = afara;\n  }", "  } finally {\n    inCurs = null;\n  }", 'unit', 'după acțiunea dinăuntru, cea de afară nu mai e „în curs”')
-o('U16', R, "    r.actiuni.get(id)?.ruleaza(ctx);\n  } finally {\n    inCurs = afara;\n  }", "    r.actiuni.get(id)?.ruleaza(ctx);\n    inCurs = afara;\n  } finally {\n    // nimic\n  }", 'unit',
+# 3.Bs (23.12): mutată pe codul de azi (97da946a7: blocul `finally` spune și rulările observatorului, după `inCurs = afara`)
+o('U15', R, "  } finally {\n    inCurs = afara;", "  } finally {\n    inCurs = null;", 'unit', 'după acțiunea dinăuntru, cea de afară nu mai e „în curs”')
+# 3.Bs (23.12): mutată pe codul de azi (97da946a7: rularea stă într-un `if (rez.ok)` din `try`, cu rezultatul în `loc`)
+o('U16', R, "      loc[1] = rez;\n    }\n  } finally {\n    inCurs = afara;\n", "      loc[1] = rez;\n    }\n    inCurs = afara;\n  } finally {\n", 'unit',
   'o acțiune care aruncă rămâne „în curs”')
-o('U17', R, "  if (!s.ok) return s;\n  const afara = inCurs;\n  inCurs = id;", "  const afara = inCurs;\n  inCurs = id;\n  if (!s.ok) return s;", 'unit', 'o acțiune refuzată rămâne „în curs”')
+# 3.Bs (23.12): mutată pe codul de azi (97da946a7: refuzul nu mai iese devreme, trece prin același `try` / `finally`); otrava
+# pune la loc ieșirea devreme a refuzului, după `inCurs = id`, ca în vechea mutație
+o('U17', R, "  const afara = inCurs;\n  // Locul ei e luat", "  const afara = inCurs;\n  inCurs = id;\n  if (!rez.ok) return rez;\n  // Locul ei e luat", 'unit', 'o acțiune refuzată rămâne „în curs”')
 o('U18', R, "  inCurs = id;\n", "", 'unit', 'nicio acțiune nu e „în curs”')
 
 o('E01', B, "      note.put(notaVersiune(acum, versiune.actiune), [id, versiune.rev]);\n", "", 'e2e', 'nota versiunii nu se scrie')
@@ -66,7 +70,8 @@ o('E13', P, "    deschideVersiunea(idProiect, rev, numeIncaput(din, ` ${t('proie
   'proiectul nou n-are versiunea în nume')
 o('E14', P, "      return reciteste().then(() => { setStare(t('proiecte.versiuni.adusa', { rev, nume: r.proiect.nume, din })); });",
   "      return Promise.resolve().then(() => { setStare(t('proiecte.versiuni.adusa', { rev, nume: r.proiect.nume, din })); });", 'e2e', 'lista nu se recitește după deschiderea unei versiuni')
-o('E15', P, "setIntrebare(null); setFisier(null); setVersiuni(null); };", "setIntrebare(null); setFisier(null); };", 'e2e', 'panoul versiunilor nu se mai închide')
+# 3.Bs (23.12): mutată pe codul de azi (c03286167: `curata` golește și starea fișierului schimbat pe disc și ciocnirea)
+o('E15', P, "setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null);", "setIntrebare(null); setFisier(null); setSchimbat(null);", 'e2e', 'panoul versiunilor nu se mai închide')
 o('E16', P, "                              {v.la === null ? null : <time dateTime={new Date(v.la).toISOString()}>{candVersiune.format(v.la)}</time>}",
   "                              {v.la === null ? null : <time dateTime={new Date().toISOString()}>{candVersiune.format(v.la)}</time>}", 'e2e', 'clipa din pagină e a deschiderii ferestrei')
 o('E17', P, "                {versiuni.length === 0 ? <p data-versiuni-gol=\"\">{t('proiecte.versiuni.gol')}</p> : (", "                {false ? <p data-versiuni-gol=\"\">{t('proiecte.versiuni.gol')}</p> : (", 'e2e',

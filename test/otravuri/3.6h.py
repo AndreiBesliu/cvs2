@@ -83,12 +83,16 @@ o('W02', UI, 'if (e !== null) {\n      avert.push(t(e.valoare', 'if (false) {\n 
 o('W03', UI, "{pas.fel === 'gata' && (avert.length === 0", "{pas.fel === 'gata' && (true", 'e2e', 'cu avertismente, tot „Trimite”, nu „Trimite oricum”')
 o('W04', UI, 'numeDeTrimis(fisier.name, (st.fisiere ?? []).map((x) => x.nume))', 'numeDeTrimis(fisier.name, [])', 'e2e',
   'numele nu ține seama de lista imprimantei')
-o('W05', UI, "onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); renunta(); } }}",
-  "onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); } }}", 'e2e', 'Escape nu închide dialogul')
-o('W06', UI, "porneste={(f) => { setAles(null); setConfirmare({ fel: 'pornire', fisier: f }); }}", 'porneste={() => { setAles(null); }}', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (3e97b9219: Escape-ul dialogului trece prin `useEscapeFereastra`, oriunde ar fi focusul)
+o('W05', UI, "  // Escape oriunde ar fi focusul, doar cât fereastra Imprimanta se vede (felia 3.Ay).\n  useEscapeFereastra(renunta, true, cutie);",
+  "  // Escape oriunde ar fi focusul, doar cât fereastra Imprimanta se vede (felia 3.Ay).\n  useEscapeFereastra(() => undefined, true, cutie);",
+  'e2e', 'Escape nu închide dialogul')
+# 3.Bs (23.12): mutată pe codul de azi (5b6eb5e7b: pornirea poartă și pauzele alese în „Din desen…”)
+o('W06', UI, "porneste={(f, pauze) => { setAles(null); setConfirmare({ fel: 'pornire', fisier: f, pauze }); }}", 'porneste={() => { setAles(null); }}', 'e2e',
   '„Pornește imprimarea…” nu deschide confirmarea')
-o('W07', UI, "setPas(r.ok ? { fel: 'ajuns', f: r.fisier } : { fel: 'esec', a, motiv: r.motiv })",
-  "setPas(r.ok ? { fel: 'ajuns', f: r.fisier } : { fel: 'gata', a })", 'e2e', 'un eșec nu spune de ce')
+# 3.Bs (23.12): mutată pe codul de azi (5b6eb5e7b: pasul „ajuns” ține și verificarea fișierului)
+o('W07', UI, "setPas(r.ok ? { fel: 'ajuns', f: r.fisier, a } : { fel: 'esec', a, motiv: r.motiv })",
+  "setPas(r.ok ? { fel: 'ajuns', f: r.fisier, a } : { fel: 'gata', a })", 'e2e', 'un eșec nu spune de ce')
 o('W08', UI, '{a.iesire === null && a.miscari > 0 && <p', '{a.miscari > 0 && <p', 'e2e', '„încap în pat” și când o mișcare iese')
 o('W09', UI, "{avert.length === 0 ? '✓ ' : ''}", "{'✓ '}", 'e2e', 'bifa și lângă avertismente')
 o('W10', UI, "(nume === null || pas.fel === 'gata'", "(pas.fel === 'gata'", 'e2e', 'după un refuz, fără „Alt fișier…”')

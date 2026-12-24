@@ -102,7 +102,9 @@ o('U04', CA, '    ...(a.foaie.indreapta ? { foaie: { colturi: a.foaie.colturi, f
 o('U05', CA, 'dpi: r.dpi, foaie: r.foaie,', 'dpi: r.dpi, foaie: null,', 'usa', 'raportul imaginii fără foaie')
 
 # ---- Fereastra (e2e) ----
-o('E01', FE, '        {raport && !raport.transparenta && (', '        {raport && (', 'e2e', 'grupul Foaia și pe transparență')
+# 3.Bs (23.12): mutată pe codul de azi (95b4eb4ee, 36e2cc24d: grupul Foaia stă în grupul Imaginea și lipsește și pe imaginea
+# de pe foaie, `&& !dinFoaie`).
+o('E01', FE, '{raport && !raport.transparenta && !dinFoaie && (', '{raport && !dinFoaie && (', 'e2e', 'grupul Foaia și pe transparență')
 o('E02', FE, '                onSchimba({ foaie: { ...alegeri.foaie, indreapta: e.target.checked }, zona: null });',
   '                onSchimba({ zona: null });', 'e2e', 'bifa „Îndreaptă foaia” nu se trimite')
 o('E03', FE, '                  onSchimba({ foaie: { ...alegeri.foaie, format }, zona: null });', '                  onSchimba({ zona: null });', 'e2e',
@@ -118,15 +120,18 @@ o('E08', FE, '                onClick={() => { onSchimba({ foaie: { ...alegeri.f
   '                onClick={() => undefined}>', 'e2e', '„Găsește singur” nu face nimic')
 o('E09', FE, '                if (modColturi) { setModColturi(false); setVizor({ k: 1, cx: null, cy: null }); }\n', '', 'e2e',
   'Zona nu scoate Colțurile')
-o('E10', FE, '  const sugestieFoaie = foaie !== null && !foaie.indreptata && foaie.sugestie;', '  const sugestieFoaie = foaie !== null && !foaie.indreptata && false;', 'e2e',
-  'sugestia foii nu apare')
+# 3.Bs (23.12): mutată pe codul de azi (36e2cc24d: sugestia nu se arată pe imaginea de pe foaie, `!dinFoaie &&` în față).
+o('E10', FE, '  const sugestieFoaie = !dinFoaie && foaie !== null && !foaie.indreptata && foaie.sugestie;',
+  '  const sugestieFoaie = !dinFoaie && foaie !== null && !foaie.indreptata && false;', 'e2e', 'sugestia foii nu apare')
 o('E11', FE, "            {foaie?.indreptata && foaie.sursa === 'implicite' && <p", '            {false && <p', 'e2e', 'foaia negăsită nu se spune')
 o('E12', FE, '            {foaie?.indreptata && foaie.sursa !== \'implicite\' && foaie.potrivit === false && foaie.format && (',
   '            {false && foaie?.format && (', 'e2e', 'proporțiile nepotrivite nu se spun')
 o('E13', FE, '            {foaie?.indreptata && !foaie.format && foaie.proportii.nesigure && (', '            {false && foaie && (', 'e2e',
   'proporțiile nesigure nu se spun')
 o('E14', FE, '        s.foaie = { ...a.foaie, alt: { w: altL, h: altI } };\n', '', 'e2e', 'lățimea și înălțimea „Altui format” nu se trimit')
-o('E15', FE, '  const baza = indreptata && !peColturi ? foaieImg : bmp;', '  const baza = bmp;', 'e2e', 'sub vectori, poza în locul foii îndreptate')
+# 3.Bs (23.12): mutată pe codul de azi (8dfa31905, ffed319bd: sub vectori stă întâi scanarea îndreptată, `rotireImg`, apoi foaia
+# îndreptată; poza e `bmp ?? pozaTiff`).
+o('E15', FE, 'rotireImg ?? (indreptata ? foaieImg : poza);', 'rotireImg ?? poza;', 'e2e', 'sub vectori, poza în locul foii îndreptate')
 o('E16', FE, '    if (peColturi) {\n      // Colțurile (ADR 0225): poza', '    if (false) {\n      // Colțurile (ADR 0225): poza', 'e2e',
   'cu Colțurile, mânerele nu se desenează')
 o('E17', FE, '    const k = Math.max(peColturi ? 0.5 : 1, Math.min(64, vizor.k * f)), ns = incadrare * k;',

@@ -16,7 +16,8 @@ LG = 'extensii/trenulet/sursa/lego/lego.ts'
 AT = 'extensii/trenulet/sursa/planificator/atelier.ts'
 
 # --- motorul: felurile, marginile, avertismentele
-o('M01', LG, 'const SABLOANE = ["sasiu", "angrenaje", "macara", "barca"] as const;', 'const SABLOANE = ["sasiu", "macara", "angrenaje", "barca"] as const;', 'sabloane', 'felurile, în altă ordine')
+# 3.Bs (23.12): mutată pe codul de azi (43777349d și următoarele: lista are acum și ventilatorul, podul și senilele)
+o('M01', LG, 'const SABLOANE = ["sasiu", "angrenaje", "macara", "barca", "ventilator", "pod", "senile"] as const;', 'const SABLOANE = ["sasiu", "macara", "angrenaje", "barca", "ventilator", "pod", "senile"] as const;', 'sabloane', 'felurile, în altă ordine')
 o('M02', LG, '    if (!(SABLOANE as readonly string[]).includes(fel)) throw new Error(tr`Nu știu construcția „${fel}”.`);\n', '', 'sabloane', 'un fel necunoscut nu mai e refuzat (iese o barcă)')
 o('M03', LG, '    if (Number.isFinite(c) && x !== c) avert.push(ce(x));', '    if (x !== c) avert.push(ce(x));', 'sabloane', 'valorile lipsă (implicitele) dau avertismente')
 # M04: a scăpat la prima rulare (nicio probă nu cerea un număr cu zecimale); proba cere acum 7,6 → 8, cu avertismentul

@@ -68,7 +68,7 @@ o('U24', 'src/admin/diagnoza/verificari.ts', '  if (f !== undefined) {', '  if (
 # Pagina pe emulatoare (`azi.emulator.spec.ts`).
 o('E01', PA, "?? { fila: 'azi', document: null, ancora: null });", "?? { fila: 'erori', document: null, ancora: null });", 'e2e',
   'pagina se deschide pe Erori, nu pe Azi')
-o('E02', PA, '{n ? <span className="admin-numar" data-numar="">{n}</span> : null}', '{null}', 'e2e', 'bara fără numere')
+o('E02', PA, '                      <span className="admin-bara-nume">{t(`admin.fila.${f}`)}</span>\n                      {n ? <span className="admin-numar" data-numar="">{n}</span> : null}', '                      <span className="admin-bara-nume">{t(`admin.fila.${f}`)}</span>\n                      {null}', 'e2e', 'bara fără numere')
 o('E03', PA, 'const punct = punctDiagnoza(sumar?.diagnoza ?? null);', 'const punct = punctDiagnoza(null);', 'e2e', 'fără punctul Diagnozei')
 o('E04', SU, "parti.has('erori') ? numara(", "true ? numara(", 'e2e', 'rezumatul citește erorile și pentru un rol fără ele')
 o('E05', SU, "where('stare', '==', 'nou')", "where('stare', '==', 'rezolvat')", 'e2e', 'tichetele „noi” numără altă stare')
@@ -87,18 +87,24 @@ o('E13', PA, '<LegaturaFila fila="cont" data-admin="meniu-contul-meu"', '<Legatu
 o('E14', SU, 'masoaraDiagnoza(con, d.instanta, d.build, d.rol, false)', 'masoaraDiagnoza(con, d.instanta, d.build, d.rol, true)', 'e2e',
   'rezumatul de la intrare face sonda funcțiilor (401 în consolă la fiecare intrare)')
 o('E15', PA, 'data-grup-bara={g.grup}', 'data-grup={g.grup}', 'e2e', 'titlurile barei poartă atributul rândurilor din fila Erori')
-o('E16', 'src/admin/admin.css', '    flex-direction: row;\n    flex-wrap: wrap;\n    gap: 2px var(--sp-1);', '    flex-direction: row;\n    gap: 2px var(--sp-1);',
-  'e2e', 'pe telefon, bara iese din ecran în dreapta')
+# 3.Bs (23.12): mutată pe codul de azi (ee526edf3, A.7: pe telefon bara nu mai stă deasupra, pe rânduri, ci e un sertar
+# deschis de ☰; aceeași greșeală, filele pe un rând fără rupere, în sertarul deschis; o prinde proba telefonului din A.7)
+o('E16', 'src/admin/admin.css', "  .admin-bara[data-deschis='true'] {\n    display: flex;\n  }",
+  "  .admin-bara[data-deschis='true'] {\n    display: flex;\n    flex-direction: row;\n  }",
+  'e2e', 'pe telefon, bara (sertarul deschis) iese din ecran în dreapta')
 
 SETURI = {
     'carcasa': ['test/unit/admin.carcasa.test.ts', 'test/unit/admin.personal.test.ts'],
     'tichete': ['test/unit/tichete.test.ts'],
     'diagnoza': ['test/unit/admin.test.ts'],
 }
-E2E = ['test/e2e-emulator/azi.emulator.spec.ts']
+# 3.Bs (23.12): și proba telefonului din A.7 (conversatia.emulator.spec.ts), pentru E16 mutată pe sertarul de după ee526edf3.
+E2E = ['test/e2e-emulator/azi.emulator.spec.ts', 'test/e2e-emulator/conversatia.emulator.spec.ts']
 # Proba fiecărei otrăvi de emulatoare (`--grep` pe titlul ei), pentru `scripts/otravuri-emulatoare.py`.
 T1, T2, T3, T4, T5 = 'owner: Azi întâi', 'un rol cu o singură permisiune', 'căutarea din antet', 'lista goală are semnul', 'intrarea și'
 GREP = {
     'E01': T1, 'E02': T1, 'E03': T1, 'E04': T2, 'E05': T1, 'E06': T3, 'E07': T1, 'E08': T2, 'E09': T4, 'E10': T4, 'E11': T4,
-    'E12': T5, 'E13': T1, 'E14': T1, 'E15': T1, 'E16': T1,
+    'E12': T5, 'E13': T1, 'E14': T1, 'E15': T1,
+    'E16': ('test/e2e-emulator/conversatia.emulator.spec.ts', 'bara de jos cu Azi, Erori, Tichete'),
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02.

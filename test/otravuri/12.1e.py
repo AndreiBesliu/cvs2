@@ -24,7 +24,8 @@ DES = 'src/app/descriereElement.ts'
 # ---- Dopurile foii și simularea ----
 o('D01', CALC, '  return { ok: true, dopuri: [...inV.dopuri, ...drepte.dopuri] };', '  return { ok: true, dopuri: [...drepte.dopuri, ...inV.dopuri] };',
   'dop3d', 'dopurile drepte înaintea celor în V (și în export)')
-o('D02', CALC, '  const calculate = dopurileFoii(doc, p.supracursa ?? 0);', '  const calculate = dopurileFoii(doc, 0);', 'supracursa',
+# 3.Bs (23.12): mutată pe codul de azi (871f36b04: `dopurileFoii` primește și regimul dopurilor, fără bancă)
+o('D02', CALC, '  const calculate = dopurileFoii(doc, p.supracursa ?? 0, regimDopuri);', '  const calculate = dopurileFoii(doc, 0, regimDopuri);', 'supracursa',
   'exportul nu mai dă dopurilor supracursa')
 # D03 și D06 reorientate la 12.1↑e-2 (21.11): `calculeazaPotrivirea` (ADR 0179) caută dopul la fel; ancora ține acum și rândul
 # care urmează în `calculeazaSimularea`. D07: lista dopurilor are acum și `inV` (din 22.11, `sectiune`, felia 12.1↑e-3).
@@ -41,13 +42,16 @@ o('D07', CALC, '    ? { dopuri: d.dopuri.map((x) => ({ element: x.element, semif
   '    ? { dopuri: d.dopuri.map((x) => ({ element: x.element, semifabricat: { ...x.semifabricat, latime: x.semifabricat.inaltime } })) }',
   'dop3d', 'lista dopurilor cu semifabricatul greșit')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('D08', CALC, '      const r = calculeazaSimularea(c.document, c.dop, c.reliefuri);', '      const r = calculeazaSimularea(c.document, undefined, c.reliefuri);', 'dop3d',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: cererea primește și cotele, `c.cote`)
+o('D08', CALC, '      const r = calculeazaSimularea(c.document, c.dop, c.reliefuri, c.cote);', '      const r = calculeazaSimularea(c.document, undefined, c.reliefuri, c.cote);', 'dop3d',
   'lucrătorul ignoră dopul cerut')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('D09', BAZ, "  return calculeaza({ fel: 'simulare', document, ...(dop !== undefined ? { dop } : {}), ...(reliefuri ? { reliefuri } : {}) }, [], o) as Promise<RaspunsSimulare>;", "  return calculeaza({ fel: 'simulare', document, ...(reliefuri ? { reliefuri } : {}) }, [], o) as Promise<RaspunsSimulare>;", 'dop3d',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: cererea trece prin `cuCote`, care adaugă cotele reliefului)
+o('D09', BAZ, "  return cuCote({ fel: 'simulare', document, ...(dop !== undefined ? { dop } : {}), ...(reliefuri ? { reliefuri } : {}) }, o) as Promise<RaspunsSimulare>;", "  return cuCote({ fel: 'simulare', document, ...(reliefuri ? { reliefuri } : {}) }, o) as Promise<RaspunsSimulare>;", 'dop3d',
   'bazinul pierde dopul cerut')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('D10', EXP, '  const r = await simulareInBazin(doc, semnal ? { semnal } : {}, dop, await resurse(doc));', '  const r = await simulareInBazin(doc, semnal ? { semnal } : {}, undefined, await resurse(doc));', 'dop3d',
+# 3.Bs (23.12): mutată pe codul de azi (91da28235: `resurse` primește și semnalul)
+o('D10', EXP, '  const r = await simulareInBazin(doc, semnal ? { semnal } : {}, dop, await resurse(doc, semnal));', '  const r = await simulareInBazin(doc, semnal ? { semnal } : {}, undefined, await resurse(doc, semnal));', 'dop3d',
   'calculul interfeței pierde dopul cerut')
 o('D11', EXP, '  return { ok: true, foaie: r.foaie, date, dopuri: r.dopuri, ...(r.motivDopuri !== undefined ? { motivDopuri: r.motivDopuri } : {}) };',
   '  return { ok: true, foaie: r.foaie, date, dopuri: [], ...(r.motivDopuri !== undefined ? { motivDopuri: r.motivDopuri } : {}) };', 'dop3d',
@@ -62,7 +66,8 @@ o('V03', V3D, '        setDopuri({ lista: p.dopuri, ...(p.motivDopuri !== undefi
   '        setDopuri({ lista: [], ...(p.motivDopuri !== undefined ? { motiv: p.motivDopuri } : {}) });', 'e2e', 'vederea nu ține lista dopurilor')
 o('V04', V3D, '      calc.programSimulare(d, ctl.signal, ce === \'foaie\' ? undefined : ce).then(cuProgram,',
   '      calc.programSimulare(d, ctl.signal).then(cuProgram,', 'e2e', 'dopul ales se simulează ca foaia')
-o('V05', V3D, '        {dopuri.lista.length > 0 || dop !== null ? (', '        {dop !== null ? (', 'e2e', 'butoanele nu apar cu dopuri pe foaie')
+# 3.Bs (23.12): mutată pe codul de azi (2c155f93b: butoanele apar doar pe „Tăiat”, `taiat && (...)`)
+o('V05', V3D, '        {taiat && (dopuri.lista.length > 0 || dop !== null) ? (', '        {taiat && dop !== null ? (', 'e2e', 'butoanele nu apar cu dopuri pe foaie')
 o('V06', V3D, '                aria-pressed={alegere === k}', '                aria-pressed={false}', 'e2e', 'dopul ales nu se arată apăsat')
 o('V07', V3D, '                : dop !== null && s.program && s.placa ? t(\'editare.3d.gata-dop\', {', '                : false && s.program && s.placa ? t(\'editare.3d.gata-dop\', {',
   'e2e', 'starea spune „placa” la dop')

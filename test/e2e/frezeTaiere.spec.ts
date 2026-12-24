@@ -63,6 +63,40 @@ test('de la prima pornire, frezele standard: doar cele plate pe un profil; aleas
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 
+/**
+ * Felia 3.Bs (E02 din `16.A-b2.py`): cu contul ținut, panoul își citește singur, după reîncărcare, biblioteca contului
+ * (`cont:<uid>`), nu pe cea fără cont. Fără citirea ei, rândul ar arăta frezele bibliotecii locale. Contul e scris în browser
+ * înaintea pornirii (ca după o logare, ca în proba butonului Admin); biblioteca lui, direct în IndexedDB.
+ */
+test('cu contul ținut, după reîncărcare, rândul arată frezele bibliotecii contului, nu pe cele fără cont', async ({ page }) => {
+  await page.addInitScript(() => {
+    const acum = Date.now();
+    localStorage.setItem('cncvs2.cont', JSON.stringify({
+      uid: 'u1', email: 'ana@exemplu.ro', nume: 'Ana',
+      drept: { plan: 'proba', capabilitati: ['desen', 'cam', 'export-gcode', 'export-vectori', 'masina'], pana: acum + 5 * 86_400_000, calculatLa: acum, zileOffline: 7 },
+    }));
+  });
+  await page.goto('/');
+  await page.evaluate(() => new Promise<void>((rezolva, respinge) => {
+    const r = indexedDB.open('cncvs2-freze', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('biblioteci'); };
+    r.onerror = () => { respinge(r.error ?? new Error('IndexedDB')); };
+    r.onsuccess = () => {
+      const db = r.result;
+      const tx = db.transaction('biblioteci', 'readwrite');
+      tx.objectStore('biblioteci').put({ v: 1, standard: true, freze: [{
+        id: 'cont-1', rev: 1, schimbatLa: Date.now(), nume: 'Plată Ø5 din cont', fel: 'plata', diametru: 5, tais: 15, taisuri: 2,
+        numar: 7, pas: 2, turatie: 18000, avans: 1000, plonjare: 300, pasLateral: 40,
+      }] }, 'cont:u1');
+      tx.oncomplete = () => { db.close(); rezolva(); };
+      tx.onerror = () => { respinge(tx.error ?? new Error('IndexedDB')); };
+    };
+  }));
+  await page.reload();
+  await adauga(page, 'dreptunghi');
+  await expect(oferite(page)).toHaveText(['Plată Ø5 din cont']);
+});
+
 test('bila și toroidala se oferă pe linie (canelura, ADR 0303, 16.A↑e-4) și pe o parte de la adâncimea razei colțului (16.A↑e-6); profilurile pe linie (16.A↑f-3) și pe o parte până la înălțimea lor (16.A↑f-4); burghiul, nu (doar pe găurire, 17.C↑a)', async ({ page }) => {
   await page.goto('/');
   // Din catalogul ferestrei „Frezele mele”: bilele, toroidalele, burghiele și rotunjirile, în bibliotecă.

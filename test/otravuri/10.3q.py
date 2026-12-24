@@ -22,7 +22,8 @@ o('Q02', L, "  return c && s.tip === 'A' ? rotit(c, -2 * Math.atan(s.bulge)) : c
 o('Q03', L, "    const k = dist(P, Q) / 3;", "    const k = dist(P, Q) / 2;", 'legatura', 'mânerele curbei la jumătate')
 o('Q04', L, "c2: { x: Q.x - tB.x * k, y: Q.y - tB.y * k } } };", "c2: { x: Q.x + tB.x * k, y: Q.y + tB.y * k } } };", 'legatura', 'mânerul de la capul curbei, întors')
 o('Q05', L, "  if (a < -ACELASI || b < -ACELASI) return 'nu-se-intalnesc';\n", "", 'legatura', 'capetele se întâlnesc și în spate')
-o('Q06', L, "  if (Math.abs(det) < 1e-12) return 'nu-se-intalnesc';\n", "", 'legatura', 'paralelele: împărțire la zero')
+# 3.Bs (23.12): mutată pe codul de azi (911c3ecdb: paralelele au un bloc al lor, cu refuzul „coliniare”)
+o('Q06', L, "  if (Math.abs(det) < 1e-12) {", "  if (false) {", 'legatura', 'paralelele: împărțire la zero')
 o('Q07', L, "  if (d > a + ACELASI || d > b + ACELASI) return 'nu-incape';\n", "", 'legatura', 'racordarea mai mare decât capetele')
 o('Q08', L, "  const scara = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));", "  const scara = 1;", 'legatura', 'raza în coordonatele primei căi, fără scară')
 o('Q09', L, "  if (o.legatura !== 'prelungire' && !esteSimilitudine(m, TOLERANTA_SIMILITUDINE_LUME)) return 'transformare';\n", "", 'legatura',

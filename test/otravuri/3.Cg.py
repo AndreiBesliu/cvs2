@@ -52,9 +52,11 @@ o('C05', LG, 'l = nw > 0 ? ies : intr;', 'l = nw > 0 ? intr : ies;', 'verificare
 UV = 'const u0 = r0[u]! + 0.6372 * s, v0 = r0[v]! + 0.6372 * s, M = new Float64Array(15);'
 o('C06', LG, UV, UV.replace('u0 = r0[u]! + 0.6372 * s', 'u0 = r0[u]! + 1.6372 * s'), 'verificare', 'primul rând de raze cade în afara părții comune')
 o('C07', LG, UV, UV.replace('v0 = r0[v]! + 0.6372 * s', 'v0 = r0[v]! + 1.6372 * s'), 'verificare', 'prima coloană de raze cade în afara părții comune')
+# 3.Bs (23.12): C08–C10 mutate pe codul de azi (e6c52bf5b: din 3.Cg-6, bucata comună a celor patru raze se ține în `x`, ca
+# ciocnirea să poată da și punctele; fără ele, tot la primul pătrat găsit se oprește)
 PV = '''      if (!comun[c] || !comun[c + 1] || !comun[c + nv] || !comun[c + nv + 1]) continue;
-      if (bucatiComune(bucatiComune(comun[c]!, comun[c + 1]!, s), bucatiComune(comun[c + nv]!, comun[c + nv + 1]!, s), s).length) return true;'''
-o('C08', LG, PV, '      if (comun[c]) return true;', 'verificare', 'o singură rază cu lemn comun e ciocnire (o felie subțire de-a latul razelor)')
+      const x = bucatiComune(bucatiComune(comun[c]!, comun[c + 1]!, s), bucatiComune(comun[c + nv]!, comun[c + nv + 1]!, s), s);'''
+o('C08', LG, PV, '      if (!comun[c]) continue;\n      const x = comun[c]!;', 'verificare', 'o singură rază cu lemn comun e ciocnire (o felie subțire de-a latul razelor)')
 o('C09', LG, PV, PV.replace('|| !comun[c + nv] || !comun[c + nv + 1]) continue;', ') continue;').replace('bucatiComune(bucatiComune(comun[c]!, comun[c + 1]!, s), bucatiComune(comun[c + nv]!, comun[c + nv + 1]!, s), s)', 'bucatiComune(comun[c]!, comun[c + 1]!, s)'),
   'verificare', 'două raze vecine pe o singură axă ajung (o felie subțire pe cealaltă)')
 o('C10', LG, PV, PV.replace('|| !comun[c + 1] ', '').replace('bucatiComune(bucatiComune(comun[c]!, comun[c + 1]!, s), bucatiComune(comun[c + nv]!, comun[c + nv + 1]!, s), s)', 'bucatiComune(comun[c]!, comun[c + nv]!, s)').replace(' || !comun[c + nv + 1]', ''),
@@ -113,7 +115,9 @@ o('V20', LG, PL, 'out[i]!.pluteste = c[0][2] > masa + PE_MASA;', 'verificare', '
 SM = 'const semnM = (st: StareM | undefined) => (!st ? "" : st.intra.length ? "intra" : st.pluteste ? "pluteste" : st.cade ? "cade" : st.rastoarna ? "rastoarna" : st.staPe.length ? "stape" : "");'
 o('A01', AT, SM, 'const semnM = (st: StareM | undefined) => (!st ? "" : st.pluteste ? "pluteste" : st.intra.length ? "intra" : st.cade ? "cade" : st.rastoarna ? "rastoarna" : st.staPe.length ? "stape" : "");', 'e2e', 'plutirea trece înaintea ciocnirii')
 o('A02', AT, '    const cheie = JSON.stringify([model, paramMotor()]);\n    if (verificat && verificat.cheie === cheie) return verificat;', '    const cheie = "x";\n    if (verificat && verificat.cheie === cheie) return verificat;', 'e2e', 'verificarea nu se mai reface când modelul se schimbă')
-VM = 'verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id), cade: v.piese[i]!.cade, rastoarna: v.piese[i]!.rastoarna }])), bucati: v.bucati };'
+# 3.Bs (23.12): A03 și A04 mutate pe codul de azi (2cb4a5817, 58c97ed60: starea din atelier are și greutatea, sprijinul,
+# vecina care cade, căderea trasă și piesele cu care cade)
+VM = 'verificat = { cheie, piese: new Map(piese.map((x, i) => [x.id, { prinsa: v.piese[i]!.prinsa.map(id), intra: v.piese[i]!.intra.map(id), pluteste: v.piese[i]!.pluteste, staPe: v.piese[i]!.staPe.map(id), cade: v.piese[i]!.cade, rastoarna: v.piese[i]!.rastoarna, greutate: v.piese[i]!.greutate, sprijinita: v.piese[i]!.sprijinita, vecinaCade: v.piese[i]!.vecinaCade, trasa: v.piese[i]!.trasa, odataCu: v.piese[i]!.odataCu.map(id) }])), bucati: v.bucati };'
 o('A03', AT, VM, VM.replace('intra: v.piese[i]!.intra.map(id)', 'intra: v.piese[i]!.prinsa.map(id)'), 'e2e', 'piesele de care e prinsă sunt spuse drept cele în care intră')
 o('A04', AT, VM, VM.replace('pluteste: v.piese[i]!.pluteste', 'pluteste: false'), 'e2e', 'nicio piesă nu mai plutește')
 o('A05', AT, '<li data-avert="${semnM(V.piese.get(x.id))}">', '<li data-avert="">', 'e2e', 'rândurile listei nu-și mai spun semnul')

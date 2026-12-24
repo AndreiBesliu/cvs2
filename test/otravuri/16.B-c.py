@@ -97,8 +97,9 @@ o('D04', 'src/model/migrari.ts', "      if (ob(o) && Object.hasOwn(o, 'incrucisa
 o('D05', 'src/model/migrari.ts', "  34: v34v35,\n", '', 'd', 'fără migrarea v34 → v35: documentele de ieri nu se mai deschid')
 # ── Fereastra (partea pură) ──────────────────────────────────────────────────────────────────────────────────────────
 o('F01', ER, "  return p.tip === 'profil' && p.latura === 'pe-linie';\n}", "  return p.tip === 'profil';\n}", 'm', 'încrucișările oferite și pe o parte')
-o('F02', ER, "  if (joc === null || !Number.isFinite(joc) || joc < 0 || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';",
-  "  if (joc === null || !Number.isFinite(joc) || joc < 0) return 'joc';", 'm', 'un joc peste 50 mm lăsat')
+# 3.Bs (23.12): mutată pe codul de azi (743aafdaa: fără semn, un joc negativ nu se citește; rămâne doar marginea de sus)
+o('F02', ER, "  if (joc === null || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';",
+  "  if (joc === null) return 'joc';", 'm', 'un joc peste 50 mm lăsat')
 # F03 (un joc negativ lăsat) era practic echivalentă: `citesteNumar` fără semn nu citește un număr negativ; scoasă cu codul ei.
 o('F04', ER, "  if (p.rampa) return 'rampa';\n  if (p.despartire) return 'despartire';\n  return null;\n}\n\n/** Încrucișările pe care",
   "  if (p.despartire) return 'despartire';\n  return null;\n}\n\n/** Încrucișările pe care", 'm', 'fereastra lasă rampa intrării cu încrucișări')
@@ -111,7 +112,8 @@ o('F07', EG, "    const inc: GrupExport[] = f.incrucisari === true ? ['incrucisa
 o('F08', EG, "canelura: 'capete', incrucisari: 'incrucisari',", "canelura: 'capete', incrucisari: 'adancime',", 'm',
   'greșeala încrucișărilor în grupul adâncimii, departe de câmp')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
-o('E01', DE, "    && decalariBune && canelurileBune && incrucisarileBune && supracursaBuna", "    && decalariBune && canelurileBune && supracursaBuna", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (36ffa406c: între încrucișări și supracursă au intrat pereții și restul)
+o('E01', DE, "&& incrucisarileBune && peretiiBuni", "&& peretiiBuni", 'e2e',
   'exportul pornește cu un joc greșit')
 o('E02', DE, "      incrucisari: o.valori.incrucisari !== undefined, jocIncrucisari:", "      incrucisari: false, jocIncrucisari:", 'e2e',
   'fereastra redeschisă nu citește încrucișările din document')

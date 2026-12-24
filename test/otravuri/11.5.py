@@ -66,25 +66,33 @@ o('K04', EC, 'const activ = facute.find((x) => doc.foi[x.k]?.id === activa) ?? f
   'Mașina primește prima foaie, nu pe cea activă')
 o('K05', EC, "  if (!activ) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };", "  if (false) return { ok: false, motiv: 'nicio foaie n-are ce tăia' };",
   'foi', 'toate foile goale: aruncă în loc de refuz')
-o('K06', EC, 'new TextEncoder().encode(faraComentarii(x.text))', 'new TextEncoder().encode(x.text)', 'foi',
+# 3.Bs (23.12): mutată pe codul de azi (17ded08b0: exportul fără text, semnătura pe octeți, `faraComentariiOcteti`).
+o('K06', EC, 'sha256Hex(faraComentariiOcteti(x.octeti))', 'sha256Hex(x.octeti)', 'foi',
   'semnătura cu comentarii: copia legată nu mai e identică')
 o('K07', EC, 'numeInArhiva(x.nume, prim.k + 1, g.length,', 'numeInArhiva(x.nume, prim.k, g.length,', 'foi', 'foile numerotate de la 0')
 o('K08', EC, 'prim.k + 1, g.length, p.origine', 'prim.k + 1, 1, p.origine', 'foi', 'fără ×N în nume')
 o('K09', EC, '      linii += x.linii;', '      linii += 0;', 'foi', 'rândurile arhivei: 0')
 o('K10', EC, 'const identice = g.slice(1).flatMap', 'const identice = g.slice(0).flatMap', 'foi', 'foaia e identică cu ea însăși')
-o('K11', EC, 'secunde: prim.r.rezumat.ok ? prim.r.rezumat.total.secunde : null }', 'secunde: null }', 'foi', 'fără timpul foii')
+# 3.Bs (23.12): mutată pe codul de azi (d1acd1827: foaia poartă și rezumatul, id-ul și dopurile după `secunde`).
+o('K11', EC, 'secunde: prim.r.rezumat.ok ? prim.r.rezumat.total.secunde : null, rezumat: prim.r.rezumat,',
+  'secunde: null, rezumat: prim.r.rezumat,', 'foi', 'fără timpul foii')
 o('K12', EC, '(f.secunde ?? 0) * (1 + f.identice.length)', '(f.secunde ?? 0)', 'foi', 'timpul tuturor numără foile identice o dată')
 o('K13', EC, "contract.numeScurt ? 'CNCVS2.ZIP' :", "false ? 'CNCVS2.ZIP' :", 'foi', 'arhiva cu nume lung pe un controler cu nume scurte')
 o('K14', EC, 'const d = doarFoaia(doc, f.id), nume', 'const d = doc, nume', 'foi', 'fiecare foaie exportă documentul întreg (prima foaie)')
 o('K15', EC, 'if (p.toateFoile && toate) return', 'if (toate) return', 'foi', 'documentul întreg dat = „Toate foile”, fără alegere')
 o('K16', EC, "const contract = CONTRACTE[p.post ?? 'grbl-11'];", "const contract = CONTRACTE['grbl-11'];", 'foi', 'contractul postului ales ignorat')
-o('K17', EC, '...(sender ? { masina: fisiere } : {})', '...({})', 'foi', 'Mașina nu primește programul foii active')
+# 3.Bs (23.12): mutată pe codul de azi (bb82eea23: fișierele Mașinii poartă numele ales, `cuBaza`).
+o('K17', EC, '...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(f.nume, p.origine, p.numeFisier) })) } : {})', '...({})', 'foi',
+  'Mașina nu primește programul foii active')
 # Interfața (e2e).
 o('E01', DE, '{(foi ?? 0) > 1 && (', '{(foi ?? 0) > 0 && (', 'e2e', 'alegerea și cu o singură foaie')
-o('E02', DE, 'onClick={() => { setToate(true); }}', 'onClick={() => { setToate(false); }}', 'e2e', '„Toate foile” nu se poate alege')
+# 3.Bs (23.12): mutată pe codul de azi (d1acd1827: cartonașul cheamă `alegeToate`, care aduce și operațiile celorlalte foi).
+o('E02', DE, 'onClick={() => { alegeToate(true); }}', 'onClick={() => { alegeToate(false); }}', 'e2e', '„Toate foile” nu se poate alege')
 o('E03', DE, '...(toate ? { toateFoile: true } : {})', '...({})', 'e2e', 'cererea nu spune „Toate foile”')
 o('E04', DE, '{stare?.ok && stare.foi && <ListaFoi', '{false && <ListaFoi', 'e2e', 'fără lista foilor')
-o('E05', DE, "{f.identice.length > 0 ? t('export.foi.identice'", "{false ? t('export.foi.identice'", 'e2e', 'lista nu spune foile identice')
+# 3.Bs (23.12): mutată pe codul de azi (d1acd1827: același text și în rezumatul pe foi; ancora e rândul din lista foilor).
+o('E05', DE, "<th scope=\"row\">{f.identice.length > 0 ? t('export.foi.identice'", "<th scope=\"row\">{false ? t('export.foi.identice'", 'e2e',
+  'lista nu spune foile identice')
 o('E06', DE, 'const n = r.foi.reduce((s, f) => s + 1 + f.identice.length, 0);', 'const n = r.foi.length;', 'e2e',
   'arhiva numără foile identice o dată')
 o('E07', DE, '{r.secunde !== null && <p data-foi="timp">', '{false && <p data-foi="timp">', 'e2e', 'fără timpul tuturor')

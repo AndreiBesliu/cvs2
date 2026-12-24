@@ -72,7 +72,8 @@ o('U02', A, "    if (!d) throw new HttpsError('not-found', 'un fișier cerut nu 
 o('U03', A, "    if (c.n >= partiFisier(marime)) throw new HttpsError('invalid-argument', 'partea cerută nu e a fișierului');\n", '', 'server',
   'o parte în afara fișierului se cere')
 o('U04', A, '    if (parti.length > 0 && octeti + m > CERERE_OCTETI) break;', '', 'server', 'coborârea nu se oprește la plafonul răspunsului')
-o('U05', A, '    tx.delete(ru);\n    return { ok: true, stare: \'pusa\'', "    return { ok: true, stare: 'pusa'", 'server',
+# 3.Bs (23.12): mutată pe codul de azi (90be93fcd: între ștergerea urcării și răspuns, cererea curățării de noapte)
+o('U05', A, '    tx.delete(ru);\n    if (scoase > 0) curata();', '    if (scoase > 0) curata();', 'server',
   'urcarea încheiată rămâne și se mai poate folosi')
 
 SETURI = {

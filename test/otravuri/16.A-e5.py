@@ -43,12 +43,13 @@ o('E08', CR, "  if (!(pasLateral > 0 && pasLateral <= s.diametru / 2)) return nu
 o('E09', FN, "  return inaltimeFreza(s, pasLateral / 2);", "  return inaltimeFreza(s, pasLateral);", 'm',
   'creasta pe plan a reliefului socotită la pasul întreg')
 # ── Listele și fereastra ─────────────────────────────────────────────────────────────────────────────────────────────
-o('E10', AF, "    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma, o) === null && (!cuRand(o) || formaPeRand(forma)));",
-  "    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null && (!cuRand(o) || formaPeRand(forma)));", 'm',
+# 3.Bs (23.12): mutată pe codul de azi (ce407b13f, 16.A↑e-6: frezePotrivite dă și diametrul; greșeala uită tot restul
+# operației: frezele de rest și incrustația, ca atunci, și adâncimea)
+o('E10', AF, "motivFormaPeOperatie(o.tip, o.latura, forma, o, diametru)", "motivFormaPeOperatie(o.tip, o.latura, forma, undefined, diametru)", 'm',
   'Tăierea oferă bila pe un buzunar cu freze de rest (lucrarea ar refuza abia la export)')
 o('E11', ER, "  return p.tip === 'buzunar' && p.rest.length === 0 && !p.incrustatieDreapta;",
   "  return p.tip === 'buzunar';", 'm', 'fereastra lasă bila pe un buzunar cu freze de rest')
-o('E12', HE, "    const rotunda = f?.tip === 'bila' || f?.tip === 'toroidala';", "    const rotunda = true;", 'm',
+o('E12', HE, "    const f = i.forma, D = i.diametruScula, s = i.pasLateral ?? null;\n    const rotunda = f?.tip === 'bila' || f?.tip === 'toroidala';", '    const f = i.forma, D = i.diametruScula, s = i.pasLateral ?? null;\n    const rotunda = true;', 'm',
   'creasta spusă și pentru freza plată')
 # ── Oracolul buzunarului ─────────────────────────────────────────────────────────────────────────────────────────────
 o('E13', OB, "  if (s.forma?.tip === 'bila') so = { tip: 'bila', diametru: D };\n", '', 'o',
@@ -60,8 +61,10 @@ o('E15', OB, "          if (dq <= R) creasta = Math.max(creasta, ps.h(dq));", " 
 o('E16', OB, "  if (rotunda && creasta > creastaLimita + TOL.rotunjire) raport(", "  if (false) raport(", 'o',
   'oracolul nu mai judecă fundul')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
-o('E17', FO, "  const peLinieRotunda = (p.tip === 'profil' && p.latura === 'pe-linie') || p.tip === 'buzunar';",
-  "  const peLinieRotunda = p.tip === 'profil' && p.latura === 'pe-linie';", 'e2e', 'bila și toroidala lipsesc din lista formei pe buzunar')
+# 3.Bs (23.12): mutată pe codul de azi (ce407b13f, 36ffa406c, 0a514bd1a: `peLinieRotunda` a devenit `rotundaAici`, cu orice profil,
+# teșirea și textura; greșeala scoate buzunarul)
+o('E17', FO, "p.tip === 'profil' || p.tip === 'buzunar' || p.tip === 'tesire'", "p.tip === 'profil' || p.tip === 'tesire'", 'e2e',
+  'bila și toroidala lipsesc din lista formei pe buzunar')
 
 SETURI = {
     'm': ['test/unit/buzunar.rotunda.test.ts', 'test/unit/alegereFreza.test.ts', 'test/unit/canelura.rotunda.test.ts',
@@ -70,3 +73,4 @@ SETURI = {
 }
 
 E2E = ['test/e2e/export.rotunda.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E12.

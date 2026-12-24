@@ -53,7 +53,7 @@ o('T06', TI, '      } else { const v = opt(es[s] ?? 0); r = gg = b = foto === 0 
 o('T07', TI, '      else if (foto === 3 && harta) { const i = es[s] ?? 0, n = max + 1; r = harta[i] ?? 0; gg = harta[n + i] ?? 0; b = harta[2 * n + i] ?? 0; }',
   '      else if (foto === 3 && harta) { const i = es[s] ?? 0, n = max + 1; r = harta[i] ?? 0; gg = harta[i] ?? 0; b = harta[2 * n + i] ?? 0; }',
   'nuc', 'paleta: verdele din roșii')
-o('T08', TI, '        if (extra === 1) {', '        if (extra === 2) {', 'nuc', 'alfa neasociat împărțit, cel asociat nu')
+o('T08', TI, '        a = opt(es[s + alfa] ?? 0);\n        if (extra === 1) {', '        a = opt(es[s + alfa] ?? 0);\n        if (extra === 2) {', 'nuc', 'alfa neasociat împărțit, cel asociat nu')
 o('T09', TI, "        const c = opt(es[s] ?? 0), m = opt(es[s + 1] ?? 0), yy = opt(es[s + 2] ?? 0), kk = 255 - opt(es[s + 3] ?? 0);",
   "        const c = opt(es[s] ?? 0), m = opt(es[s + 1] ?? 0), yy = opt(es[s + 2] ?? 0), kk = 255;", 'nuc', 'CMYK fără negru (K)')
 o('T10', TI, '    if (fill === 2) d = d.map((b) => INVERS[b] ?? 0);\n', '', 'nuc', 'FillOrder 2 ignorat')
@@ -65,7 +65,7 @@ o('T12', TI, '      for (let tx = 0; tx < peRand; tx++) linie.push(await desface
 o('T13', TI, '    for (let j = 0; j < 4 * w; j++) { this.date[o + j] = Math.round((s[j] ?? 0) / kk); s[j] = 0; }',
   '    for (let j = 0; j < 4 * w; j++) { this.date[o + j] = Math.round((s[j] ?? 0) / k); s[j] = 0; }', 'nuc', 'reducerea: suma împărțită la k, nu la k²')
 o('T14', TI, '        case 6: X = H - 1 - y; Y = x; break;', '        case 6: X = y; Y = W - 1 - x; break;', 'nuc', 'orientarea 6 întoarsă ca 8')
-o('T15', TI, '    const p = Math.min(pagini, Math.max(1, Math.round(o.pagina ?? 1)));', '    const p = 1;', 'nuc', 'mereu prima pagină')
+o('T15', TI, '    const p = Math.min(pagini, Math.max(1, Math.round(o.pagina ?? 1)));\n    const r = await pagina(octeti, citesteIfd(v, le, lista[p - 1] ?? 0).e, le, o.maxPixeli ?? MAX_IMPLICIT);', '    const p = 1;\n    const r = await pagina(octeti, citesteIfd(v, le, lista[p - 1] ?? 0).e, le, o.maxPixeli ?? MAX_IMPLICIT);', 'nuc', 'mereu prima pagină')
 o('T16', TI, '    if ((nst & 1) === 0 && st !== 2) p.push(o);', '    p.push(o);', 'nuc', 'miniaturile numărate ca pagini')
 o('T17', TI, '  const dpi = unitate === 1 || !(rez > 0) ? null : unitate === 3 ? rez * 2.54 : rez;',
   '  const dpi = unitate === 1 || !(rez > 0) ? null : rez;', 'nuc', 'rezoluția în cm luată ca în țol')
@@ -87,12 +87,16 @@ o('U06', CA, '    lumina: r.raport.lumina, inegala: r.raport.inegala, ...(r.pagi
   '    lumina: r.raport.lumina, inegala: r.raport.inegala,', 'usa', 'raportul fără numărul paginilor')
 o('W01', DI, "    ? (stare.format === 'pdf' ? stare.pagini : stare.format === 'imagine' ? stare.trasare.pagini ?? 0 : 0)",
   "    ? (stare.format === 'pdf' ? stare.pagini : 0)", 'e2e', 'fără alegerea paginii la TIFF')
-o('W02', DI, "  if (cod === 'tiff' || cod === 'tiff-stricat') return t(REFUZ[cod], { ce: detaliu ?? '?' });\n", '', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (af14b7629: rândul numelui tehnic e comun TIFF-ului și imaginii unei pagini PDF; otrava
+# scoate din el doar codurile TIFF-ului, care ajung la textul refuzului fără nume).
+o('W02', DI, "  if (cod === 'tiff' || cod === 'tiff-stricat' || cod === 'pdf-imagine'", "  if (cod === 'pdf-imagine'", 'e2e',
   'refuzul TIFF fără numele a ce nu citește')
 o('W03', CA, "  if (format === 'imagine') return previzualizareImagine(f, o.trasare, o.semnal, o.pagina);",
   "  if (format === 'imagine') return previzualizareImagine(f, o.trasare, o.semnal);", 'e2e', 'pagina aleasă nu ajunge la calcul')
 FE = 'src/ui/FereastraTrasare.tsx'
-o('U07', CT, '      poza = reduceImaginea(t.img);\n', '', 'usa', 'răspunsul fără imaginea TIFF-ului pentru previzualizare')
+# 3.Bs (23.12): mutată pe codul de azi (af14b7629: ramura TIFF-ului doar ține imaginea, `poza = img`; reducerea vine mai jos,
+# comună și imaginii unei pagini PDF întoarse).
+o('U07', CT, '      poza = img;\n', '', 'usa', 'răspunsul fără imaginea TIFF-ului pentru previzualizare')
 o('U08', CA, '    ...(r.poza ? { poza: r.poza } : {}),\n', '', 'usa', 'raportul fără imaginea TIFF-ului')
 o('W04', FE, '  const poza = bmp ?? pozaTiff;', '  const poza = bmp;', 'e2e', 'previzualizarea TIFF-ului fără imagine sub vectori')
 
@@ -101,3 +105,4 @@ SETURI = {
     'usa': ['test/unit/import.imagine.test.ts'],
 }
 E2E = ['test/e2e/trasare.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): T08, T15.

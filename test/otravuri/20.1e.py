@@ -41,12 +41,15 @@ o('F14', TM, "  return v.length === 12 && v.every((x) => Number.isFinite(x)) ? F
   "  return v.length >= 12 ? Float64Array.from(v) : undefined;", 'unit', 'o transformare cu 11 numere trece (sau una cu NaN)')
 o('F15', CR, "      if (tinta !== undefined && /\\/3dmodel$/i.test(tip)) { cale = caleParte(tinta); break; }", "", 'unit',
   'relația din _rels/.rels nu se citește')
-o('F16', CR, "  return format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';",
-  "  return 'import.model.refuz.format';", 'unit', 'refuzul spune „STL” la orice format')
-o('F17', FI, "  return /\\.(stl|cvd|obj|3mf)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);",
-  "  return /\\.(stl|cvd)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);", 'unit', 'un .obj sau .3mf nu ajunge la fereastra modelului')
-o('F18', CM, "    const r = c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);",
-  "    const r = c.format === 'obj' ? citesteObj(c.fisier) : citesteStl(c.fisier);", 'e2e', 'workerul citește un 3MF ca STL')
+# 3.Bs (23.12): mutată pe codul de azi (f73802a56 și urmașele 20.1↑i: refuzul are și ramurile 3DS, VRML, DXF în fața lui OBJ / 3MF)
+o('F16', CR, "format === 'obj' ? 'import.model.refuz.format-obj' : format === '3mf' ? 'import.model.refuz.format-3mf' : 'import.model.refuz.format';",
+  "'import.model.refuz.format';", 'unit', 'refuzul spune „STL” la un OBJ sau 3MF')
+# 3.Bs (23.12): mutată pe codul de azi (f73802a56 și urmașele 20.1↑i: lista extensiilor are și 3ds, wrl, wrz, vrml)
+o('F17', FI, "  return /\\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);",
+  "  return /\\.(stl|cvd|3ds|wrl|wrz|vrml)$/i.test(nume) || MIME_STL.includes(tip) || MIME_ALTE.includes(tip);", 'unit', 'un .obj sau .3mf nu ajunge la fereastra modelului')
+# 3.Bs (23.12): mutată pe codul de azi (f73802a56 și urmașele 20.1↑i: citirea din worker are întâi ramurile 3DS, VRML, DXF)
+o('F18', CM, "c.format === 'obj' ? citesteObj(c.fisier) : c.format === '3mf' ? citeste3mf(c.fisier, {}, c.parti, c.cale) : citesteStl(c.fisier);",
+  "c.format === 'obj' ? citesteObj(c.fisier) : citesteStl(c.fisier);", 'e2e', 'workerul citește un 3MF ca STL')
 o('F19', FM, "      if (r.ok && r.unitate !== undefined) setUnitate('mm');", "", 'e2e', 'unitatea aleasă rămâne peste cea din 3MF')
 o('F20', FM, "              <fieldset disabled={!gata || lucru || (gata && citit.unitate !== undefined)}>", "              <fieldset disabled={!gata || lucru}>", 'e2e',
   'unitatea unui 3MF se poate schimba (și l-ar scala încă o dată)')

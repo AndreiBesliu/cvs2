@@ -56,7 +56,9 @@ o('S06', VO, "  for (const k of STRAINE_TESIRII) delete r[k];\n", "", 'u', 'câm
 o('S07', VO, "    ...o, ...(v ?? {}), scula: sculaScrisa(o.scula, scula), tip: 'tesire', latura: 'interior', urechi: null, rampa: null, intrari: null,",
   "    ...(v ?? {}), ...o, scula: sculaScrisa(o.scula, scula), tip: 'tesire', latura: 'interior', urechi: null, rampa: null, intrari: null,", 'u',
   'valorile rândului peste document ignorate (ordinea întoarsă)')
-o('S08', VO, "    incrustatie: _inc, incrustatieDreapta: _incDreapta, tesire: _tes, ...rest", "    incrustatie: _inc, incrustatieDreapta: _incDreapta, ...rest", 'u',
+# 3.Bs (23.12): mutată pe codul de azi (0a514bd1a: `textura: _tx` scoasă și ea). Cheia `tesire` nu mai e scoasă din
+# destructurare (rămâne în `rest`), iar `_tes` rămâne declarat (scurt, din cheia lipsă), ca `void _tes` de mai jos să nu arunce.
+o('S08', VO, "incrustatieDreapta: _incDreapta, tesire: _tes, textura: _tx, ...rest", "incrustatieDreapta: _incDreapta, _tes, textura: _tx, ...rest", 'u',
   '`tesire` rămâne pe un V-carve sau pe un buzunar')
 o('S09', VO, "  const fundPlat = v === undefined ? o.fundPlat : v.fundPlat ? fundScris(o.fundPlat, v.fundPlat) : undefined;\n  const pasLateral = v?.pasLateral",
   "  const fundPlat = o.fundPlat;\n  const pasLateral = v?.pasLateral", 'u', 'fundul plat al rândului nescris')
@@ -70,16 +72,20 @@ o('D03', DC, "    if (D > r) puncte.push([r, D]);", "", 'u', 'peretele vertical 
 o('D04', DC, "      const w = zb > za ? da + ((db - da) * (D - za)) / (zb - za) : da;", "      const w = db;", 'u', 'linia frântă tăiată la capătul bucății, nu la D')
 o('D05', DC, "    if (!pozitiv(s.unghi) || s.unghi >= 180) return null;", "    if (!pozitiv(s.unghi)) return null;", 'u', 'V-ul de 180° desenat')
 # ── Grupurile ────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('G01', EG, "  if (f.tip === 'tesire') return [...comune, 'perete', 'fund'];", "  if (f.tip === 'tesire') return [...comune, 'fund'];", 'u', 'fără grupul peretelui')
-o('G02', EG, "  if (f.tip === 'tesire') return [...comune, 'perete', 'fund'];", "", 'u', 'teșirea cu grupurile buzunarului')
+# 3.Bs (23.12): G01 și G02 mutate pe codul de azi (18f156df6: grupul „Perna” intră înaintea peretelui)
+o('G01', EG, "  if (f.tip === 'tesire') return [...comune, 'perna', 'perete', 'fund'];", "  if (f.tip === 'tesire') return [...comune, 'perna', 'fund'];", 'u', 'fără grupul peretelui')
+o('G02', EG, "  if (f.tip === 'tesire') return [...comune, 'perna', 'perete', 'fund'];", "", 'u', 'teșirea cu grupurile buzunarului')
 # ── Fereastra (e2e) ──────────────────────────────────────────────────────────────────────────────────────────────────
-o('E01', DE, "        : inchise && o.valori.tip === 'tesire' ? 'tesire' : o.cercuri === true", "        : inchise && o.valori.tip === 'tesire-nu' ? 'tesire' : o.cercuri === true", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (0a514bd1a: textura deschisă după teșire, pe același rând)
+o('E01', DE, "        : inchise && o.valori.tip === 'tesire' ? 'tesire' : inchise && o.valori.tip === 'textura' ? 'textura'",
+  "        : inchise && o.valori.tip === 'tesire-nu' ? 'tesire' : inchise && o.valori.tip === 'textura' ? 'textura'", 'e2e',
   'teșirea din document deschisă ca profil')
 o('E02', DE, "  const peretiiBuni = randuri.every((b) => b.perete);", "  const peretiiBuni = true;", 'e2e', 'un perete greșit nu oprește Exportă')
 o('E03', DE, "    perete: p !== undefined && (p.tip !== 'tesire' || (campuriPereteGresite(p).length === 0", "    perete: p !== undefined && (p.tip !== 'tesire' || (true", 'e2e',
   'raza 0 nespusă greșită')
-o('E04', DE, "      const sectiune = sectiuneDinRand(p), pasLateral = citesteNumar(p.pasLateral);",
-  "      const sectiune = { fel: 'v' as const, unghi: 90 }, pasLateral = citesteNumar(p.pasLateral);", 'e2e', 'peretele din fișă nescris la Exportă')
+# 3.Bs (23.12): mutată pe codul de azi (18f156df6: perna citită pe același rând)
+o('E04', DE, "      const sectiune = sectiuneDinRand(p), pasLateral = citesteNumar(p.pasLateral), perna = pernaDinRand(p);",
+  "      const sectiune = { fel: 'v' as const, unghi: 90 }, pasLateral = citesteNumar(p.pasLateral), perna = pernaDinRand(p);", 'e2e', 'peretele din fișă nescris la Exportă')
 o('E05', FO, "                : v === 'tesire' ? (p.tip === 'tesire' ? {} : { ...fara, tip: 'tesire', pasLateral: text(Math.round(citesteNumar(p.diametruScula) ?? 6) / 10) })",
   "                : v === 'tesire' ? (p.tip === 'tesire' ? {} : { ...fara, tip: 'tesire' })", 'e2e', 'pasul lateral al buzunarului (40 %) pe teșirea nouă')
 o('E06', FO, "        {(p.perete === 'convex' || p.perete === 'concav') && (", "        {p.perete === 'concav' && (", 'e2e', 'raza lipsă la rotunjit')

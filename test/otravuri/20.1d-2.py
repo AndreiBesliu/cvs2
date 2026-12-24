@@ -18,7 +18,9 @@ PP = 'src/app/PanouProprietati.tsx'
 
 o('E00', CM, "    if (!retea) return null;", "    if (!retea)  return null;", 'unit', 'martorul: un spațiu (trebuie să scape)')
 o('E01', CM, "      v.set(r.v, nx * j0);", "      v.set(r.v.subarray(nx), nx * j0);", 'unit', 'câmpul pierde un rând din fiecare bandă')
-o('E02', CM, "asezare: f.asezare, celula: f.celula, j0, j1 }", "asezare: {}, celula: f.celula, j0, j1 }", 'unit',
+# 3.Bs (23.12): mutată pe codul de azi (9b89b9836: rețeaua se împarte întâi pe benzi, cu triunghiurile neașezate; cererea
+# câmpului unei benzi poartă așezarea, cu cutia rețelei întregi)
+o('E02', CM, "retea: bucati[k]!, asezare: f.asezare,", "retea: bucati[k]!, asezare: {},", 'unit',
   'câmpul fără așezarea modelului')
 o('E03', CM, "    const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? reteaDinOcteti(octeti) : null;",
   "    const octeti = await citeste(f.retea).catch(() => null), retea = octeti ? new Float32Array(octeti.buffer.slice(8)) : null;", 'unit',
@@ -37,14 +39,15 @@ o('E08', CM, "      if (r.nx !== nx || r.ny !== ny || r.j0 !== j0 || r.j1 !== j1
 o('E09', CM, "  const cheie = cheieCampModel(f), tinuta = MEMORIE.get(cheie);", "  const cheie = cheieCampModel(f), tinuta = undefined as Intrare | undefined;", 'unit',
   'fără memorie')
 # E10 și E11, mutate pe codul lui 20.1↑d-3 (semnalul benzilor e `oprire.signal`; motivul unei benzi căzute, prin `opreste`).
-o('E10', CM, "celula: f.celula, j0, j1 }, { semnal: oprire.signal });",
-  "celula: f.celula, j0, j1 }, {});", 'unit', 'semnalul nu ajunge la worker')
+# 3.Bs (23.12): E10 mutată din nou (9b89b9836: cererea benzii e pe două rânduri, cu bucata transferată, `transfera: true`)
+o('E10', CM, "{ semnal: oprire.signal, transfera: true },",
+  "{ transfera: true },", 'unit', 'semnalul nu ajunge la worker')
 o('E11', CM, "opreste(eroareInMotiv(e));", "oprire.abort();", 'unit', 'workerul căzut lasă un câmp gol, fără motiv')
 o('E12', CM, "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.camp.v.byteLength);\n    else if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);",
   "    if (r !== null && 'camp' in r) pastreazaInMemorie(cheie, r.camp.v.byteLength);", 'unit', 'un motiv rămâne în memorie (nu se mai încearcă)')
 o('E13', CM, "        x.anulare.abort();\n        if (MEMORIE.get(cheie) === x) MEMORIE.delete(cheie);", "        x.anulare.abort();", 'unit',
   'un calcul anulat rămâne în memorie')
-o('E14', J, "      if (x && 'motivCamp' in x) return", "      if (x && 'motivCampX' in x) return", 'unit', 'lucrarea nu spune motivul câmpului')
+o('E14', 'src/cam/reliefElement.ts', "    if (x && 'motivCamp' in x) return", "    if (x && 'motivCampX' in x) return", 'unit', 'lucrarea nu spune motivul câmpului')
 # E15 și E16 au plecat cu felia 20.1↑g (12.12): pe un model, rolul se numește tot „Relief 3D”, deci codul lor nu mai există.
 o('E17', AE, "    if (semnal?.aborted || (e instanceof Error && e.name === 'ModelAnulat')) throw new CalculAnulat();", "    if (false) throw new CalculAnulat();",
   'unit', 'anularea câmpului nu devine `CalculAnulat`')
@@ -55,3 +58,4 @@ SETURI = {
     'unit': ['test/unit/model3d.campuri.test.ts', 'test/unit/model3d.program.test.ts'],
 }
 E2E = ['--project=edge', '--trace', 'off', 'test/e2e/model3d.spec.ts', '-g', 'se taie']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E14.

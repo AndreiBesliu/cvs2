@@ -23,10 +23,12 @@ A = 'extensii/trenulet/sursa/planificator/atelier.ts'
 # Cotele din parametri: `eliceBarcaCote` (unitare).
 K = 'perSuprafata: 12, capac: 1.2, inele: 6, pupaMax: 15 };'
 o('M01', E, K, K.replace('pupaMax: 15', 'pupaMax: 20'), 'pupa', 'înclinarea spre pupa până la 20°')
-P = 'const pupa = Math.min(BARCA.pupaMax, Math.max(0, nr(d.pupa, 0)));'
-o('M02', E, P, P.replace('nr(d.pupa, 0)', 'nr(d.pupa, 5)'), 'pupa', 'implicit înclinată spre pupa cu 5°')
-o('M03', E, P, P.replace('Math.max(0,', 'Math.max(-15,'), 'pupa', 'înclinarea spre prova (negativă) primită')
-o('M04', E, P, P.replace('Math.min(BARCA.pupaMax,', 'Math.min(BARCA.pupaMax * 2,'), 'pupa', 'plaja dublă')
+# 3.Bs (23.12): M02–M04 mutate pe codul de azi (7b6a82ede, 3.Cm-4: plaja și implicitul trec prin `campElice(avert, v, a, b,
+# implicit, ...)`, care spune și valoarea adusă în plajă)
+P = 'const pupa = campElice(avert, d.pupa, 0, BARCA.pupaMax, 0,'
+o('M02', E, P, P.replace('BARCA.pupaMax, 0,', 'BARCA.pupaMax, 5,'), 'pupa', 'implicit înclinată spre pupa cu 5°')
+o('M03', E, P, P.replace('d.pupa, 0,', 'd.pupa, -15,'), 'pupa', 'înclinarea spre prova (negativă) primită')
+o('M04', E, P, P.replace('BARCA.pupaMax,', 'BARCA.pupaMax * 2,'), 'pupa', 'plaja dublă')
 U = 'const urca = (r: number) => (pupa > 0 ? Math.max(0, r - rh) * Math.tan(pupa * Math.PI / 180) : 0);'
 o('M05', E, U, U.replace('pupa > 0 ?', 'pupa > 1 ?'), 'pupa', 'sub 1° nu se ridică nimic')
 o('M06', E, U, U.replace('Math.max(0, r - rh)', 'Math.max(0, r - r0)'), 'pupa', 'ridicată de la rădăcina din butuc, nu de la butuc')
@@ -45,7 +47,9 @@ o('M16', E, 'inc: q.inc, pupa: q.pupa, urca: q.urca,', 'inc: q.inc, pupa: q.inc,
 o('M17', E, 'inc: q.inc, pupa: q.pupa, urca: q.urca,', 'inc: q.inc, pupa: q.pupa, urca: q.Hh,', 'pupa', 'API-ul întoarce butucul drept cât urcă vârful')
 
 # Atelierul (e2e, pe pagina de sine stătătoare).
-o('E01', A, 'inclinare: 20, pupa: 0, sens: "dreapta", gaura: "x", capac: "nu" },', 'inclinare: 20, pupa: 5, sens: "dreapta", gaura: "x", capac: "nu" },', 'e2e', 'editorul pornește înclinat spre pupa')
+# 3.Bs (23.12): mutată pe codul de azi (5190e662b, 3.Cm-7: starea editorului elicei de barcă are și duza: piesa, jocul, lungimea,
+# urechile)
+o('E01', A, 'inclinare: 20, pupa: 0, sens: "dreapta", gaura: "x", capac: "nu", piesa: "elice",', 'inclinare: 20, pupa: 5, sens: "dreapta", gaura: "x", capac: "nu", piesa: "elice",', 'e2e', 'editorul pornește înclinat spre pupa')
 o('E02', A, 'if (t === "eliceBarca" && !p.pupa) delete p.pupa;', 'if (t === "eliceBarca" && p.pupa === undefined) delete p.pupa;', 'e2e', 'piesa din listă ține `pupa: 0` (nu se mai adună cu una veche)')
 o('E03', A, 'if (t === "eliceBarca" && !p.pupa) delete p.pupa;', 'if (t === "eliceBarca") delete p.pupa;', 'e2e', 'înclinarea spre pupa nu ajunge în piesă')
 NU = 'const pu = (d.pupa ?? 0) > 0 ? tr`, spre pupa ${d.pupa}°` : "";'
@@ -57,12 +61,14 @@ o('E08', A, '    return c.pupa > 0 ? baza + " "', '    return c.pupa > 10 ? baza
 o('E09', A, 'urcă de pe masă până la ${fmt(c.urca, 1)} mm la vârf', 'urcă de pe masă până la ${fmt(c.urca, 0)} mm la vârf', 'e2e', 'cât urcă vârful, la întreg')
 o('E10', A, 'urcă de pe masă până la ${fmt(c.urca, 1)} mm la vârf', 'urcă de pe masă până la ${fmt(c.Hh - 8, 1)} mm la vârf', 'e2e', 'cât urcă vârful, din butuc')
 o('E11', A, 'Înclinată spre pupa cu ${fmt(c.pupa, 0)}°', 'Înclinată spre pupa cu ${fmt(c.inc, 0)}°', 'e2e', 'textul spune înclinarea înapoi')
-C = 'camp("#at-eb-pupa", 0, 0, 15, v => { p.pupa = v; });'
+# 3.Bs (23.12): E12–E16 mutate pe codul de azi (7b6a82ede, 3.Cm-4: câmpurile elicelor trec prin `campElice(id, p, cheie, zec, a, b,
+# cote)`, care scrie cheia și spune plaja)
+C = 'campElice("#at-eb-pupa", p, "pupa", 0, 0, 15, cote);'
 o('E12', A, C, C.replace('0, 0, 15', '0, 0, 16'), 'e2e', 'câmpul primește 16°')
 o('E13', A, C, C.replace('0, 0, 15', '0, -1, 15'), 'e2e', 'câmpul primește −1°')
-o('E14', A, C, C.replace('camp("#at-eb-pupa", 0,', 'camp("#at-eb-pupa", 1,'), 'e2e', 'câmpul cu zecimi')
-o('E15', A, C, C.replace('p.pupa = v;', 'p.inclinare = v;'), 'e2e', 'câmpul schimbă înclinarea înapoi')
-o('E16', A, C, C.replace('camp("#at-eb-pupa",', 'camp("#at-eb-inc",'), 'e2e', 'câmpul fără legătură (al înclinării înapoi, a doua oară)')
+o('E14', A, C, C.replace('"pupa", 0,', '"pupa", 1,'), 'e2e', 'câmpul cu zecimi')
+o('E15', A, C, C.replace('p, "pupa",', 'p, "inclinare",'), 'e2e', 'câmpul schimbă înclinarea înapoi')
+o('E16', A, C, C.replace('campElice("#at-eb-pupa",', 'campElice("#at-eb-inc",'), 'e2e', 'câmpul fără legătură (al înclinării înapoi, a doua oară)')
 o('E17', A, 'max="15" step="1" value="${p.pupa}"></label>', 'max="15" step="1" value="${p.inclinare}"></label>', 'e2e', 'câmpul arată înclinarea înapoi')
 o('E18', A, '<label for="at-eb-pupa">Înclinarea spre pupa (°)<input', '<label for="at-eb-pupa">Înclinarea spre prova (°)<input', 'e2e', 'eticheta câmpului greșită')
 

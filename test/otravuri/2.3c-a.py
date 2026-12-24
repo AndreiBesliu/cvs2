@@ -91,8 +91,12 @@ o('R06', REG, "const prag = Math.max(raza - EPS_REGIUNE, EPS_ATINGERE_INELE);\n 
 # ── job.ts ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('J01', JOB, "if ((u.latura === 'stanga' || u.latura === 'dreapta') && !pereti.some(", "if (false && !pereti.some(", 'cam', 'peretii nu se mai aduna')
 # SCOASA: o('J03', JOB, "n.lungime > scula.diametru + NEATINS_PESTE_D", "n.lungime > 0", 'cam', 'avertismentul peretelui neatins si pe colturile concave')
-o('J04', JOB, "n.lungime > scula.diametru + NEATINS_PESTE_D", "n.lungime > 2 * scula.diametru", 'cam', 'avertismentul peretelui neatins doar peste 2D')
-o('J05', JOB, "latura, pr.treceri[0]?.contururi ?? [], scula.diametru / 2, pereti);", "latura, pr.treceri[0]?.contururi ?? [], scula.diametru / 2, pereti.filter((p) => p.idLume !== t.idLume));", 'cam', 'propriul perete exclus')
+# 3.Bs (23.12): mutată pe codul de azi (6137acffe: diametrul frezei tăieturii e `D`, nu `scula.diametru`)
+o('J04', JOB, "n.lungime > D + NEATINS_PESTE_D", "n.lungime > 2 * D", 'cam', 'avertismentul peretelui neatins doar peste 2D')
+# 3.Bs (23.12): mutată pe codul de azi (6137acffe, cbbd9cd17: raza drumului e `razaTraseu(t)`, nu D / 2)
+# Echivalentă (știută din 2.3c, vezi antetul): pereteAtins nu se plânge de propriul perete, aflat la exact R. A scăpat și la
+# rularea 3.Bs (24.12), cum se aștepta.
+o('J05', JOB, "latura, pr.treceri[0]?.contururi ?? [], razaTraseu(t), pereti);", "latura, pr.treceri[0]?.contururi ?? [], razaTraseu(t), pereti.filter((p) => p.idLume !== t.idLume));", 'cam', 'propriul perete exclus')
 o('J06', JOB, "if (esteCaleDeschisa(t.forma)) {\n      const j = judecaDeschisa(", "if (false) {\n      const j = judecaDeschisa(", 'cam', 'judecata caii deschise (despartirea, marginea, avertismentele) sarita')
 o('J07', JOB, "judecaDeschisa(t, conturDe(t), pr.treceri[0]?.contururi ?? [], regiune.regiune", "judecaDeschisa(t, conturDe(t), [conturDe(t)], regiune.regiune", 'cam', 'judecata deschisa pe cale, nu pe bucatile offsetului')
 

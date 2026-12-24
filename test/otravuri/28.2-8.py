@@ -33,5 +33,6 @@ o('C06', CALC, "schema > VERSIUNE_SCHEMA) return { ok: false, motiv: 'motiv.clip
   "schema > VERSIUNE_SCHEMA + 99) return { ok: false, motiv: 'motiv.clipboard-mai-noua' };", 'clip', 'un plic mai nou spune „stricat”')
 o('T01', TAS, "    if (!g.ruleaza(id)) return;\n", "    g.ruleaza(id);\n", 'e2e', 'marcajul intră în clipboardul sistemului și după un refuz')
 o('T02', ED, " || CLIPBOARD.has(id)) spuneRefuz(t(motiv));", ") spuneRefuz(t(motiv));", 'e2e', 'refuzul clipboardului din tastatură nu se spune')
-o('T03', APP, "      if (!r.ok) refuzEditare.current?.(id, r.motiv);\n      return r.ok;\n", "      if (!r.ok) refuzEditare.current?.(id, r.motiv);\n      return true;\n",
+# 3.Bs (23.12): mutată pe codul de azi (9ece141d5, 95bd09833: refuzul trece prin `spuneRefuzul`, o reușită golește refuzurile ținute)
+o('T03', APP, "      else refuzuriAsteptate.current = [];\n      return r.ok;\n", "      else refuzuriAsteptate.current = [];\n      return true;\n",
   'e2e', 'carcasa spune „a mers” și pentru un refuz al acțiunii')

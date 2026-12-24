@@ -42,7 +42,8 @@ SETURI = {
 # ---- cele 7 otrăvuri din s4, pe nucleul aplicației ----
 o('S01', NUC, 'if (!mare) return c0 >= 0 && c1 >= 0;', 'if (!mare) return c0 >= 0 || c1 >= 0;', 'sim',
   's4 „arc-baleiaj-sau”: testul de baleiaj al arcului cu „sau” în loc de „și”')
-o('S02', NUC, 'k: 1 / tanD((f.unghi * Math.PI) / 360) }', 'k: tanD((f.unghi * Math.PI) / 360) }', 'sim',
+# 3.Bs (23.12): mutată pe codul de azi (5c6d14330: silueta V-ului primește după k și vârful plat, `a`).
+o('S02', NUC, 'k: 1 / tanD((f.unghi * Math.PI) / 360), a:', 'k: tanD((f.unghi * Math.PI) / 360), a:', 'sim',
   's4 „v-tan-in-loc-de-cot”: V-ul cu tan în loc de 1/tan')
 o('S03', NUC, 'zs = az + dz * (dz > 0 ? ta : tb);', 'zs = az + dz * (dz > 0 ? tb : ta);', 'sim',
   's4 „rampa-capat-gresit”: rampa plată ia capătul greșit al intervalului')
@@ -66,13 +67,14 @@ o('N03', NUC, "  if (!trig) { let t = ax; ax = bx; bx = t; t = ay; ay = by; by =
   'arcul orar fără schimbarea capetelor (taie complementul)')
 o('N04', NUC, '        if (cur <= zlo) continue;', '        if (cur <= zlo + 0.01) continue;', 'sim',
   'sărirea celulei „deja mai adâncă” cu 0,01 mm prea devreme (lasă material)')
-o('N05', NUC, 'else sv = perp2 > 0 ? (-m * Math.sqrt(perp2)) / Math.sqrt(k2 - m2) : 0;', 'else sv = 0;', 'sim',
+# 3.Bs (23.12): mutată pe codul de azi (5c6d14330: ramura „else” a minimului V-ului e acum un bloc, cu vârful plat după ea).
+o('N05', NUC, '            sv = perp2 > 0 ? (-m * Math.sqrt(perp2)) / Math.sqrt(k2 - m2) : 0;', '            sv = 0;', 'sim',
   'V-ul pe rampă: punctul de minim luat în dreptul proiecției, nu la optimul convex')
 o('N06', NUC, 'let sv = mBila * srho;', 'let sv = 0;', 'sim', 'bila pe rampă: punctul de minim luat în dreptul proiecției')
 o('N07', NUC, '  const Re = raza(T, top - zlo) * (1 + 1e-12) + 1e-9, Re2 = Re * Re;', '  const Re = raza(T, top - zlo) * 0.9, Re2 = Re * Re;', 'sim',
   'raza efectivă a liniei prea mică (căutarea taie marginea șanțului)')
-o('N09', NUC, 'const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) : -1;',
-  'const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) + 3 * cell : -1;', 'sim', 'elicea sare și celulele de pe peretele interior al inelului')
+o('N09', NUC, '    // Inelul, nu tot discul: pe un cerc mare, interiorul (ρ < r − R) nu e atins (recenzia 19.10: 80 ms → câțiva ms la r = 500).\n    const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) : -1;',
+  '    // Inelul, nu tot discul: pe un cerc mare, interiorul (ρ < r − R) nu e atins (recenzia 19.10: 80 ms → câțiva ms la r = 500).\n    const xi = ri > 0 && wy * wy < ri * ri ? Math.sqrt(ri * ri - wy * wy) + 3 * cell : -1;', 'sim', 'elicea sare și celulele de pe peretele interior al inelului')
 o('N08', NUC, '    if (bn > 1 && (j >> SH) % bn !== bw) continue;\n    const py = F.y0 + (j + 0.5) * cell, ey = py - cy;',
   '    const py = F.y0 + (j + 0.5) * cell, ey = py - cy;', 'sim', 'arcul scrie și în rândurile altor benzi')
 
@@ -124,23 +126,27 @@ o('P02', PRG, "      if (nz !== undefined && nz < sus) return refuz('mișcarea c
   'coborârea în material dintr-o poziție necunoscută, sărită în tăcere')
 o('P03', PRG, '    } else if (!inAer) {', "    } else if (!inAer && m.tip === 'taiere') {", 'sim', 'rapidele prin material nu mai taie în simulare')
 o('P04', PRG, "    if (la.A !== undefined) return refuz('axa A nu se simulează în v1 (doar X, Y, Z)', q);\n", '', 'sim', 'axa A dintr-o mutare ignorată')
-o('P05', PRG, "      if (z !== nz && forma.tip !== 'plata' && !inAer) return refuz(", "      if (false && z !== nz && forma.tip !== 'plata' && !inAer) return refuz(", 'sim',
-  'elicea cu bilă / V nerefuzată (nucleul ar arunca la mijlocul jobului)')
+# 3.Bs (23.12): mutată pe codul de azi (fb3f0f2e1: bila și toroidala se simulează pe elice; refuzate rămân V-ul și profilul).
+o('P05', PRG, "      if (z !== nz && (forma.tip === 'v'", "      if (false && z !== nz && (forma.tip === 'v'", 'sim',
+  'elicea cu V / profil nerefuzată (nucleul aruncă la mijlocul jobului)')
 o('P06', PRG, 'const TOLERANTA_RAZA = 1e-9;', 'const TOLERANTA_RAZA = 1e-6;', 'sim',
   'arcul cu capetele pe raze diferite acceptat până la 1 µm (nucleul desenează un singur cerc)')
 o('P08', PRG, "  if (d < BALEIAJ_AMBIGUU) return 'arcul are capetele aproape în același punct, dar nu în el: nu se știe dacă e un cerc întreg';\n", '', 'sim',
   'arcul ambiguu (capetele la sub 1e-9 rad) acceptat ca arc mic')
-o('P09', PRG, "if (z !== nz && forma.tip !== 'plata' && !inAer) return refuz(", "if (z !== nz && forma.tip !== 'plata') return refuz(", 'sim',
-  'elicea cu bilă / V refuzată și prin aer')
+# 3.Bs (23.12): mutată pe codul de azi (fb3f0f2e1: condiția cere acum V-ul sau profilul, nu „nu plată”).
+o('P09', PRG, "|| forma.tip === 'profil') && !inAer) {", "|| forma.tip === 'profil')) {", 'sim',
+  'elicea cu V / profil refuzată și prin aer')
 o('P10', PRG, "  if (m.sens === 'trigonometric') { if (b < 0) b += DOI_PI; } else if (b > 0) b -= DOI_PI;", "  if (m.sens === 'trigonometric') { if (b < 0) b += DOI_PI; }", 'sim',
   'arcul orar cu baleiajul greșit')
-o('P07', PRG, "const forma = p.scula.forma ?? { tip: 'plata' as const };", "const forma = { tip: 'plata' as const };", 'sim',
+# 3.Bs (23.12): mutată pe codul de azi (6137acffe: `forma` e `let`, schimbată la fiecare schimbare de sculă).
+o('P07', PRG, "let forma = p.scula.forma ?? { tip: 'plata' as const };", "let forma: DateScula['forma'] = { tip: 'plata' as const };", 'sim',
   'forma sculei din IR ignorată (bila și V-ul simulate ca freză plată)')
 
 # ---- bazinul, exportul, dialogul ----
 o('Z01', BAZ, '  return Math.min(FIRE_MAXIME, Math.floor(nuclee) - 1);', '  return Math.min(FIRE_MAXIME, Math.floor(nuclee));', 'sim',
   'bazinul ia toate nucleele (niciunul pentru interfață)')
-o('Z02', BAZ, 'mutari: mutariPentruBanda(c.mutari, c.scula, c.camp, banda) });', 'mutari: c.mutari });', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (fde0a055a: cererea benzii are și relieful și grupurile `apoi`, pe rânduri separate).
+o('Z02', BAZ, 'mutari: mutariPentruBanda(c.mutari, c.scula, c.camp, banda),', 'mutari: c.mutari,', 'e2e',
   'toate benzile primesc același tablou: primul transfer îl detașează pentru celelalte')
 o('Z03', BAZ, '        raspunsuri[k] = e.data.raspuns;', '        raspunsuri[k] = { ...e.data.raspuns, randuri: e.data.raspuns.randuri.slice(1) };', 'sim',
   'răspunsul workerului pierde un rând la unire (proba cu workerul fals)')
@@ -149,14 +155,20 @@ o('Z05', BAZ, '    if (semnal?.aborted) { anuleaza(); return; }', '', 'sim', 'un
 o('Z06', BAZ, '    if (--ramase > 0) return;', '    if (--ramase > 1) return;', 'sim', 'jobul se termină înainte de ultima bandă')
 o('E01', EXP, '  const camp = campPentruFoaie(foaie), d = dimensiuni(camp.celula, camp.latime, camp.inaltime);',
   '  const camp = campPentruFoaie(foaie, 0.5), d = dimensiuni(camp.celula, camp.latime, camp.inaltime);', 'sim', 'exportul simulează la 0,5 mm')
-o('E02', EXP, 'scula: p.scula, mutari: p.mutari, fund: -foaie.grosime }', 'scula: p.scula, mutari: p.mutari, fund: foaie.grosime }', 'sim',
+# 3.Bs (23.12): mutată pe codul de azi (6137acffe: cererea simulării poartă și frezele următoare, `apoi`, înaintea fundului).
+o('E02', EXP, '...(p.apoi ? { apoi: p.apoi } : {}), fund: -foaie.grosime }', '...(p.apoi ? { apoi: p.apoi } : {}), fund: foaie.grosime }', 'sim',
   'fața de jos a foii cu semnul greșit')
 # E03, D05: rândurile lor s-au schimbat cu workerul CAM (ADR 0109, 30.10): mutările vin gata din worker, iar dialogul închis
 # oprește și calculul exportului.
-o('E03', EXP, '  return { ...rest, simulare: (s) => simuleazaExport(simulare, foaie, s) };', "  return { ...rest, simulare: async () => ({ ok: false, motiv: 'oprită', eroare: false }) };", 'sim',
+# 3.Bs (23.12): mutată pe codul de azi (632106c14: exportul întoarce și avertismentele cu piesele desprinse; bd6a970ac:
+# și ocolirea; „Toate foile” are și ea `simulare:`, deci ancora ține și de `ocolit`, al exportului unei foi).
+o('E03', EXP, '    simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),',
+  "    simulare: async () => ({ ok: false, motiv: 'oprită', eroare: false }), ...(ocolit ? { ocolit } : {}),", 'sim',
   'exportul fără simulare')
-o('E04', EXP, '    return e instanceof SimulareAnulata ? { ok: false, motiv, eroare: false, anulata: true } : { ok: false, motiv, eroare: true };',
-  '    return { ok: false, motiv, eroare: false };', 'e2e', 'un worker căzut nu mai e o eroare (nu intră în jurnal)')
+# 3.Bs (23.12): mutată pe codul de azi (fde0a055a: `simuleazaRelief`, vederea 3D, are același `catch`; ancora ține și de
+# rezultatul simulării exportului, `previzualizare`, deci rămâne pe simularea din dialogul exportului).
+o('E04', EXP, 'z: r.previzualizare.z },\n    };\n  } catch (e) {\n    const motiv = e instanceof Error ? e.message : String(e);\n    return e instanceof SimulareAnulata ? { ok: false, motiv, eroare: false, anulata: true } : { ok: false, motiv, eroare: true };',
+  'z: r.previzualizare.z },\n    };\n  } catch (e) {\n    const motiv = e instanceof Error ? e.message : String(e);\n    return { ok: false, motiv, eroare: false };', 'e2e', 'un worker căzut nu mai e o eroare (nu intră în jurnal)')
 o('D01', PRE, '      const rand = (H - 1 - py) * W;', '      const rand = py * W;', 'e2e', 'harta întoarsă sus-jos')
 o('D02', APP, "          setStareExport((v) => (v?.ok && v.simulare === 'calcul' ? { ...v, simulare: s } : v));", '', 'e2e',
   'rezultatul simulării nu ajunge în dialog (rămâne „se simulează”)')
@@ -166,3 +178,4 @@ o('D05', APP, '          onInchide={() => { cerereExport.current++; exportInCurs
   '          onInchide={() => { exportInCurs.current = false; setDialogExport(false); }}', 'e2e',
   'dialogul închis nu oprește simularea (workerele ei lucrează degeaba)')
 o('D03', PRE, '  if (-z >= grosime) return 0;', '  if (-z > grosime * 2) return 0;', 'e2e', 'tăietura prin foaie nu mai e neagră pe hartă')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): N09.

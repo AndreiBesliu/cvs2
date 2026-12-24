@@ -28,9 +28,9 @@ o('D05', AS, '    const aer = aerColoana(zs, ss, m, 1, felie) ?? aerColoana(zs, 
 o('D06', AS, '  return { ...g, v: ascunseBanda(T, p, cutie.min, c, g.nx, 0, g.ny, felie) };',
   '  return { ...g, v: ascunseBanda(T, p, cutie.min, c, g.nx, 0, g.ny) };', 'a', 'ascunsul întreg ignoră felia')
 o('D07', CM, 'c.j0, c.j1, c.felie);', 'c.j0, c.j1);', 'a', 'cererea `ascunse` nu duce felia la bandă')
-o('D08', IM, "    const r = await modelInBazin({ tip: 'ascunse', retea: retea.slice(), asezare: f.asezare, celula: f.celula, j0, j1, ...felie },",
-  "    const r = await modelInBazin({ tip: 'ascunse', retea: retea.slice(), asezare: f.asezare, celula: f.celula, j0, j1 },", 'm',
-  'ascunsul locului nu cere fereastra feliei')
+# 3.Bs (23.12): mutată pe codul de azi (efc48d055, unirea cu 20.1↑j-2: ascunsul se cere pe benzi, cu bucata rețelei și cutia
+# ei întreagă, apoi `...felie`)
+o('D08', IM, "cutie: cutieIntreaga, ...felie },", "cutie: cutieIntreaga },", 'm', 'ascunsul locului nu cere fereastra feliei')
 o('D09', IM, "  const cheie = `ascunse:${cheieCuFelie(cheieCampModel(f), f)}`, tinut = MEMORIE.get(cheie);",
   "  const cheie = `ascunse:${cheieCampModel(f)}`, tinut = MEMORIE.get(cheie);", 'm',
   'ascunsul ținut fără felie (întregul și feliile se încurcă)')

@@ -46,7 +46,10 @@ o('V12', T, '  const mijloc = { x: (k.minX + k.maxX) / 2, y: (k.minY + k.maxY) /
   'conversie', 'centrul cutiei, greșit pe y')
 # Ce se sare.
 o('V13', T, '  if (!w.inchis || w.varfuri.length < 2) {', '  if (w.varfuri.length < 2) {', 'conversie', 'căile deschise devin cercuri și dreptunghiuri')
-o('V14', T, '    if ((folosiri.get(p.id) ?? 0) > 1) {', '    if ((folosiri.get(p.id) ?? 0) > 2) {', 'conversie', 'o piesă pusă de două ori se convertește')
+# 3.Bs (23.12): mutată în conversie.ts (fa8843591: refuzul piesei puse de mai multe ori e acum `impartita`); ancora din taiere.ts
+# nu era atinsă de setul conversiei.
+o('V14', T, '    const impartita = (folosiri.get(p.id) ?? 0) > 1;', '    const impartita = (folosiri.get(p.id) ?? 0) > 2;', 'conversie',
+  'o piesă pusă de două ori se convertește')
 o('V15', T, '    if (!esteSimilitudine(e.matrice)) {', '    if (false) {', 'conversie', 'elementele întinse neuniform primesc arce')
 # Toleranța în lume.
 o('V16', T, '    const varfuri = arceCale(nod.forma, c.toleranta / scara, c.linii, st, scara);',
@@ -71,7 +74,9 @@ o('U02', P, "    if (r.abatereMinima !== null) parti.push(t('editare.conversie.a
 o('U03', P, "  const cerereArce: CerereConversie | null = ta === null ? null : { fel: 'arce', alese, toleranta: ta, linii };",
   "  const cerereArce: CerereConversie | null = ta === null ? null : { fel: 'arce', alese, toleranta: ta, linii: false };", 'e2e',
   'bifa „și liniile scurte” nu ajunge la calcul')
-o('U04', P, '        const v = onConverteste({ doc: laCerere, piese: r.piese });', '        const v: RezultatActiune = { ok: true };', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (fa8843591, a3b483b1c: conversia trimite și surorile, anvelopa și textul rezultatului).
+o('U04', P, '        const v = onConverteste({ doc: laCerere, piese: r.piese, ...(r.surori ? { surori: r.surori } : {}), ...(anvelopa ? { anvelopa } : {}) }, text);',
+  '        const v: RezultatActiune = { ok: true };', 'e2e',
   'panoul spune conversia, dar n-o aplică')
 o('U05', P, "  useEffect(() => { if (stare) randStare.current?.scrollIntoView({ block: 'nearest' }); }, [stare]);\n", '', 'e2e',
   'rezultatul conversiei rămâne sub marginea panoului (verificarea pe canal)')

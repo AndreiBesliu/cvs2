@@ -13,9 +13,11 @@ APP = 'src/app/App.tsx'
 SETURI = {}
 E2E = ['test/e2e/clipboard.spec.ts']
 
-o('R01', APP, "    else refuzAsteptat.current = { id, motiv };\n", "", 'e2e',
+# 3.Bs (23.12): R01 și R02 mutate pe codul de azi (95bd09833: carcasa ține o listă de refuzuri, `refuzuriAsteptate`, spusă de
+# la cel mai nou la montare, nu unul singur)
+o('R01', APP, "    else refuzuriAsteptate.current = [...refuzuriAsteptate.current.slice(-15), { id, motiv }];\n", "", 'e2e',
   'refuzul cerut înaintea editării se pierde (ca înainte): Ctrl+X doar citind nu spune nimic')
-o('R02', APP, "    if (f && r) { refuzAsteptat.current = null; f(r.id, r.motiv); }", "    if (f && r) { refuzAsteptat.current = null; }", 'e2e',
+o('R02', APP, "    for (let i = r.length - 1; i >= 0; i--) if (f(r[i]!.id, r[i]!.motiv)) break;", "    void r;", 'e2e',
   'refuzul ținut nu se spune la montarea editării')
 o('R03', APP, "      spuneRefuzul(id, s.motiv);", "      refuzEditare.current?.(id, s.motiv);", 'e2e',
   'refuzul din starea acțiunii ocolește ținerea (calea de până acum)')

@@ -51,17 +51,19 @@ o('K10', T, '      if (x.arie < 0) intregi.push({ e: x.e, proba });', '      if 
   'marginea dinăuntru devine o formă a ei (plină), nu gaura regiunii')
 o('K11', T, '  for (const x of xs) (inauntru(x.proba) ? A : B).push(x.e);',
   '  for (const x of xs) (inauntru(x.proba) ? B : A).push(x.e);', 'forma', 'părțile cuțitului închis, întoarse')
-o('K12', T, '  return { contururi, inchis: contururi.every((c) => c.c.inchis), proprii,', '  return { contururi, inchis: false, proprii,', 'forma',
+# 3.Bs (23.12): mutată pe codul de azi (c0fd1b7ce: cuțitul își ține și sursele, `surse`, lângă contururi).
+o('K12', T, '  return { contururi, surse, inchis: contururi.every((c) => c.c.inchis), proprii,', '  return { contururi, surse, inchis: false, proprii,', 'forma',
   'cuțitul închis lucrează ca unul deschis: fiecare față, o formă')
-o('K13', T, "    // Cuțitul rămâne neschimbat: nu e printre formele de tăiat.\n    alese.delete(c.id);\n",
-  "    // Cuțitul rămâne neschimbat: nu e printre formele de tăiat.\n", 'forma', 'cuțitul se taie și pe el')
+# 3.Bs (23.12): mutată pe codul de azi (c0fd1b7ce: cuțitul-formă poate avea mai multe forme, scoase din alese pe rând).
+o('K13', T, "    for (const id of ids) alese.delete(id);\n", '', 'forma', 'cuțitul se taie și pe el')
 o('K14', T, "      return { e: { forma, matrice: inElement ? prima.er.matrice : IDENTITATE, surse, fel: 'inchis', exteriorDreapta: null }, arie };",
   "      return { e: { forma, matrice: IDENTITATE, surse, fel: 'inchis', exteriorDreapta: null }, arie };", 'forma',
   'fața, în coordonatele elementului, dar fără matricea lui (mutată)')
 # Intersecțiile.
 o('X01', T, '    index.vizita(f.a.cutie, (j) => { if (j > i) altele.push(j); });', '    index.vizita(f.a.cutie, (j) => { if (j >= i) altele.push(j); });',
   'forma', 'un contur cercetat și cu el însuși (buclele lui)')
-o('X02', T, '    if (!w || tr.length < (w.inchis ? 2 : 1)) {', '    if (!w || tr.length < 1) {', 'forma',
+# 3.Bs (23.12): mutată pe codul de azi (761d95f5d: foarfeca deschide un contur închis cu un loc, `deschide`).
+o('X02', T, '    if (!w || tr.length < (w.inchis && !deschide ? 2 : 1)) {', '    if (!w || tr.length < 1) {', 'forma',
   'un contur închis cu un singur loc se deschide')
 o('X03', T, '  if (rest.length > 0) parti.push({ elemente: rest });\n  return { parti, taiate };\n}\n',
   '  if (rest.length > 0) parti.unshift({ elemente: rest });\n  return { parti, taiate };\n}\n', 'forma',
@@ -71,7 +73,8 @@ o('X04', T, "    if (perechi > PLAFON_PERECHI) return 'prea-multe';", "    if (p
 # Panoul și meniul de clic dreapta (e2e).
 o('U01', P, '  const forma = selectie.length >= 2 ? (selectie[selectie.length - 1] ?? null) : null;', '  const forma = selectie[0] ?? null;', 'e2e',
   'cuțitul e prima formă aleasă, nu ultima')
-o('U02', P, "  const intersectii = (): void => { ruleaza({ fel: 'intersectii' }, false); };", '  const intersectii = (): void => { taie(); };', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (bd44d176b: `ruleaza` primește opțiunile ca obiect, `{ inchide: false }`).
+o('U02', P, "  const intersectii = (): void => { ruleaza({ fel: 'intersectii' }, { inchide: false }); };", '  const intersectii = (): void => { taie(); };', 'e2e',
   '„Taie la intersecții” taie cu linia')
 o('U03', E, "      { id: 'taie-intersectii', eticheta: numeScurt(t('editare.taiere.intersectii.taie')), activ: douaContururi && poate,",
   "      { id: 'taie-intersectii', eticheta: numeScurt(t('editare.taiere.intersectii.taie')), activ: false,", 'e2e',

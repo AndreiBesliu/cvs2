@@ -18,10 +18,13 @@ P = 'src/app/PanouTaiere.tsx'
 E = 'src/app/Editare.tsx'
 
 # Locurile de tăiere.
-o('L01', T, "(L.axa === 'x' ? p.x : p.y) - L.v;", "(L.axa === 'x' ? p.y : p.x) - L.v;", 'taiere', 'partea față de linie, pe axa greșită')
-o('L02', T, "(L.axa === 'x' ? p.y : p.x);", "(L.axa === 'x' ? p.x : p.y);", 'taiere', 'poziția de-a lungul liniei, pe axa greșită (corzile)')
+# 3.Bs (23.12): mutată pe codul de azi (040271742: linia are normala și direcția ei, `Linie = { n, u, v }`, nu axa).
+o('L01', T, 'L.n.x * p.x + L.n.y * p.y - L.v;', 'L.n.y * p.x + L.n.x * p.y - L.v;', 'taiere', 'partea față de linie, pe axa greșită')
+# 3.Bs (23.12): mutată pe codul de azi (040271742: poziția de-a lungul liniei e produsul cu direcția u, nu axa).
+o('L02', T, 'L.u.x * p.x + L.u.y * p.y;', 'L.u.y * p.x + L.u.x * p.y;', 'taiere', 'poziția de-a lungul liniei, pe axa greșită (corzile)')
 o('L03', T, '[fa / (fa - fb)]', '[fb / (fb - fa)]', 'taiere', 'linia: parametrul de la celălalt capăt')
-o('L04', T, 'Math.atan2(semn * h, d)', 'Math.atan2(semn * h, -d)', 'taiere', 'arcul: unghiul trecerii, oglindit')
+# 3.Bs (23.12): mutată pe codul de azi (040271742: unghiul trecerii, din normala și direcția liniei); la verticală, ca înainte.
+o('L04', T, 'L.n.x * d + L.u.x * semn * h)', '-L.n.x * d + L.u.x * semn * h)', 'taiere', 'arcul: unghiul trecerii, oglindit (verticala)')
 o('L05', T, '      const t = rel / Math.abs(baleiaj);', '      const t = rel / baleiaj;', 'taiere', 'arcul orar: parametrul negativ, trecerea pierdută')
 o('L06', T, 'if ((fm < 0) === (flo < 0)) { lo = m; flo = fm; } else hi = m;', 'if ((fm < 0) === (flo < 0)) hi = m; else { lo = m; flo = fm; }',
   'taiere', 'cubica: înjumătățirea pe partea greșită')
@@ -59,11 +62,13 @@ o('O05', T, "      } else if (e.fel === 'deschis' && o.tip !== 'profil') {\n    
 o('O06', T, "        if (o.tip !== 'profil') { scoase++; continue; }", "        if (o.tip !== 'profil') { continue; }", 'taiere',
   'operațiile scoase nu se numără')
 # Refuzurile și acțiunea.
-o('R01', T, "    if ((folosiri.get(p.id) ?? 0) > 1) return { ok: false, motiv: 'impartita' };", "    if ((folosiri.get(p.id) ?? 0) > 2) return { ok: false, motiv: 'impartita' };",
+# 3.Bs (23.12): mutată pe codul de azi (fa8843591: refuzul `impartita` stă într-un bloc, cu «Taie piesa» și plăcuțele).
+o('R01', T, '    if ((folosiri.get(p.id) ?? 0) > 1) {', '    if ((folosiri.get(p.id) ?? 0) > 2) {',
   'taiere', 'o piesă pusă de două ori se taie')
 o('R02', C, "  if (t.doc !== h.doc) return { ok: false, motiv: 'editare.taiere.motiv.veche' };\n", '', 'taiere', 'o tăiere calculată pe un desen vechi se aplică')
 # Panoul (e2e).
-o('U01', P, "    return localStorage.getItem(CHEIE_INCHIDE) !== '0';", '    return true;', 'e2e', '„Închide bucățile” nu se ține după reîncărcare')
+# 3.Bs (23.12): mutată pe codul de azi (c0fd1b7ce: „Închide bucățile” se citește din depozitul comun, `src/app/optiuniTaiere.ts`).
+o('U01', 'src/app/optiuniTaiere.ts', "    inchide: ia(CHEI.inchide) !== '0',", '    inchide: true,', 'e2e', '„Închide bucățile” nu se ține după reîncărcare')
 o('U02', E, '      {panouTaiere && linieTaiere && !vedere3d ? (', '      {false && linieTaiere && !vedere3d ? (', 'e2e', 'linia nu se vede pe pânză')
 o('U03', E, '                    centru={p.cutie ? { x: (p.cutie.minX + p.cutie.maxX) / 2, y: (p.cutie.minY + p.cutie.maxY) / 2 } : null}',
   '                    centru={null}', 'e2e', 'X nu pornește din mijlocul formelor alese')

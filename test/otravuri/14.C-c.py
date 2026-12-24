@@ -58,8 +58,9 @@ o('E03', ED, "    if (randuri && randuri.length > 0) randuri[focus === 'ultimul'
 o('E04', ED, """      } else if (e.key === 'Tab') {
         setTimeout(inchide, 0);
       }""", """      }""", 'e2e', 'Tab lasă meniul deschis')
-o('E05', ED, '            aria-label={t(\'editare.cont\')} data-editare="cont" aria-haspopup="menu" aria-expanded={meniuContDeschis}',
-  '            aria-label={t(\'editare.cont\')} data-editare="cont" aria-haspopup="menu" aria-expanded={false}', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (423f4b953: eticheta butonului e acum `titluCont`, cu semnul răspunsurilor noi)
+o('E05', ED, '            aria-label={titluCont} data-editare="cont" aria-haspopup="menu" aria-expanded={meniuContDeschis}',
+  '            aria-label={titluCont} data-editare="cont" aria-haspopup="menu" aria-expanded={false}', 'e2e',
   '`aria-expanded` nu spune că meniul e deschis')
 o('E06', ED, '        <MeniuCont refMeniu={refMeniuCont} buton={refButonCont} focus={meniuCont} cont={contul} sugestie={p.sugestie === true}',
   '        <MeniuCont refMeniu={refMeniuCont} buton={refButonCont} focus={meniuCont} cont={contul} sugestie',

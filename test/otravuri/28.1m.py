@@ -17,5 +17,6 @@ o('N01', ED, " leaga={leagaLaNod} spuneRefuz={spuneRefuz} />", " leaga={leagaLaN
   'e2e', 'refuzurile Nodurilor tac')
 o('N02', ED, "        setMotiv(t(`editare.noduri.${r}`));\n        return;\n      }\n      // Ca „Scoate nodul”",
   "        return;\n      }\n      // Ca „Scoate nodul”", 'e2e', 'scoaterea refuzată a unui nod tace')
-o('N03', ED, "      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }\n    setMotiv(null);\n    if (JSON.stringify",
-  "      return;\n    }\n    setMotiv(null);\n    if (JSON.stringify", 'e2e', 'tipul refuzat al unui nod tace')
+# 3.Bs (23.12): mutată pe codul de azi (cead503a3: după refuzul tipului vine întâi refuzul documentului, apoi `setMotiv(null)`)
+o('N03', ED, "      setMotiv(t(`editare.noduri.${r}`));\n      return;\n    }\n    if (JSON.stringify",
+  "      return;\n    }\n    if (JSON.stringify", 'e2e', 'tipul refuzat al unui nod tace')

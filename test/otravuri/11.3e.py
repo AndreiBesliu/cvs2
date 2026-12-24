@@ -72,20 +72,30 @@ o('J07', JB, '          const q = punctLa(bucle[j] as Contur, s)?.p;\n          
 # J08 („unde ține” refuzat ca o felie următoare) a ieșit în 11.3↑f: refuzul „felie următoare” a plecat, toate modurile se taie.
 # Cele două treceri (unitare).
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('T01', CC, '  if (!cuUrechiLemn(doc)) return programDinDocument(doc, regim, supracursa, prinFoaie, undefined, reliefuri);', '  return programDinDocument(doc, regim, supracursa, prinFoaie, undefined, reliefuri);', 'lemn',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` și `programDinDocument` primesc și `cote`, ale bazinului
+# cotelor reliefului); aceeași greșeală.
+o('T01', CC, '  if (!cuUrechiLemn(doc)) return programDinDocument(doc, regim, supracursa, prinFoaie, undefined, reliefuri, cote);', '  return programDinDocument(doc, regim, supracursa, prinFoaie, undefined, reliefuri, cote);', 'lemn',
   'o singură trecere (refuzul fără fund)')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('T02', CC, '  return programDinDocument(doc, regim, supracursa, prinFoaie, fund, reliefuri);', "  return programDinDocument(doc, regim, supracursa, prinFoaie, 'fara', reliefuri);", 'lemn',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` și `programDinDocument` primesc și `cote`, ale bazinului
+# cotelor reliefului); aceeași greșeală.
+o('T02', CC, '  return programDinDocument(doc, regim, supracursa, prinFoaie, fund, reliefuri, cote);', "  return programDinDocument(doc, regim, supracursa, prinFoaie, 'fara', reliefuri, cote);", 'lemn',
   'a doua trecere tot fără urechi')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('T03', CC, '    const job = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri);', '    const job = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, reliefuri);', 'lemn',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` și `programDinDocument` primesc și `cote`, ale bazinului
+# cotelor reliefului); aceeași greșeală.
+o('T03', CC, '    const job = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri, cote);', '    const job = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, reliefuri, cote);', 'lemn',
   'vederea 3D fără cele două treceri')
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('T04', CC, '  const r = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri);\n  return r.ok ? { ok: true, program: impacheteaza(r.program)', '  const r = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, reliefuri);\n  return r.ok ? { ok: true, program: impacheteaza(r.program)', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` și `programDinDocument` primesc și `cote`, ale bazinului
+# cotelor reliefului); aceeași greșeală.
+o('T04', CC, '  const r = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri, cote);\n  return r.ok ? { ok: true, program: impacheteaza(r.program)', '  const r = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, reliefuri, cote);\n  return r.ok ? { ok: true, program: impacheteaza(r.program)', 'e2e',
   'traseul fără cele două treceri')
 # Potrivirea dopului în V (ADR 0179, venită din main la unirea din 23.11) ia locașul din programul foii.
 # Mutată pe codul din 18.1↑c (25.11: argumentul `reliefuri`, ordinea cu finisările, bila); aceeași greșeală.
-o('T05', CC, '  const job = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri);\n  if (!job.ok) return { ok: false, motiv: job.motiv };\n  const locas', '  const job = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, reliefuri);\n  if (!job.ok) return { ok: false, motiv: job.motiv };\n  const locas', 'lemn',
+# 3.Bs (23.12): mutată pe codul de azi (a20f20504: `programFoii` și `programDinDocument` primesc și `cote`, ale bazinului
+# cotelor reliefului); aceeași greșeală.
+o('T05', CC, '  const job = programFoii(doc, REGIM_IMPLICIT, 0, false, reliefuri, cote);\n  if (!job.ok) return { ok: false, motiv: job.motiv };\n  const locas', '  const job = programDinDocument(doc, REGIM_IMPLICIT, 0, false, undefined, reliefuri, cote);\n  if (!job.ok) return { ok: false, motiv: job.motiv };\n  const locas', 'lemn',
   'potrivirea dopului fără cele două treceri')
 # Piesa desprinsă și butonul (unitare).
 o('B01', PU, 'operatie: `${t.piesa}/${t.operatie}`', 'operatie: t.operatie', 'lemn', 'operația fără piesă (rândul nu se găsește)')
@@ -99,7 +109,8 @@ o('V02', VO, "o.mod !== undefined && o.mod !== 'egale') delete imbinate['mod'];"
 # Interfața (e2e).
 o('E01', DE, "...(p.modUrechi !== 'egale' ? { mod: p.modUrechi } : {}) } : null;", "...(p.modUrechi === 'alese' ? { mod: p.modUrechi } : {}) } : null;", 'e2e', 'fereastra nu scrie „unde ține”')
 o('E02', DE, "modUrechi: o.valori.urechi?.mod ?? 'egale',", "modUrechi: o.valori.urechi?.mod === 'alese' ? 'alese' : 'egale',", 'e2e', 'fereastra redeschisă arată „la distanțe egale”')
-o('E03', 'src/app/App.tsx', "          ...(r.undeTine ? { undeTine: r.undeTine } : {}),\n", '', 'e2e', 'fără butonul „Pune urechile unde țin”')
+# 3.Bs (23.12): mutată pe codul de azi (75daf491f: `undeTine` stă acum pe același rând cu `inceput`).
+o('E03', 'src/app/App.tsx', "...(r.undeTine ? { undeTine: r.undeTine } : {}), ", '', 'e2e', 'fără butonul „Pune urechile unde țin”')
 o('E04', 'src/app/App.tsx', 'lemn={traseu.urechiLemn}', 'lemn={undefined}', 'e2e', 'traseul fără semnele urechilor „unde ține”')
 o('E05', DE, "        if (r) nou[k] = { ...r, modUrechi: 'lemn' };", "        if (r) nou[k] = { ...r };", 'e2e', 'butonul nu trece rândul')
 

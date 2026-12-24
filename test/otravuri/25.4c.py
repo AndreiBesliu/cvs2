@@ -105,7 +105,9 @@ o('F04', FT, '        s.rotire = { ...a.rotire, unghi };\n        s.zona = null;
   'un unghi scris nu scoate zona')
 o('F05', FT, '  const decodata = rotire?.previzualizare ? rotire.inainte : {', '  const decodata = {', 'e2e',
   'raportul spune pânza rotită ca imagine')
-o('F06', FT, '  const sugestieRotire = rotire !== null && rotire.sugestie && rotire.gasit !== null;', '  const sugestieRotire = rotire !== null && rotire.gasit !== null;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (36e2cc24d: sugestia nu se arată pe imaginea de pe foaie, `!dinFoaie &&` în față).
+o('F06', FT, '  const sugestieRotire = !dinFoaie && rotire !== null && rotire.sugestie && rotire.gasit !== null;',
+  '  const sugestieRotire = !dinFoaie && rotire !== null && rotire.gasit !== null;', 'e2e',
   'sugestia rămâne și cu îndreptarea bifată')
 o('F07', FT, '            {rotire?.ceruta && rotire.aplicat === null && <p', '            {rotire?.ceruta && rotire.gasit === null && <p', 'e2e',
   'avertismentul rămâne și cu unghiul scris')

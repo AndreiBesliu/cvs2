@@ -32,8 +32,8 @@ o('E03', E, "      ? { fel: 'rotire', unghi: r.unghi, centru: ancora }", "      
 o('E04', E, "      : { fel: 'scalare', sx: r.sx, sy: r.sy, ancora, ...(colturi ? { colturi } : {}) };",
   "      : { fel: 'scalare', sx: r.sx, sy: r.sy, ancora: { x: cutie.minX, y: cutie.minY }, ...(colturi ? { colturi } : {}) };", 'e2e',
   'scalarea pornește din colț, nu din ancoră')
-o('E05', B, "          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setText(p.valoare); setScris(false); }",
-  "          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }", 'e2e', 'Escape nu pune valoarea la loc')
+o('E05', B, "      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setText(p.valoare); setScris(false); }",
+  "      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }", 'e2e', 'Escape nu pune valoarea la loc')
 o('E06', B, "    if (!r.ok) { p.refuza(t(r.motiv)); return false; }", "    if (!r.ok) { return false; }", 'e2e',
   'un text greșit e refuzat fără motiv')
 o('E07', B, "          try { localStorage.setItem(CHEIE_LACAT, v ? '1' : '0'); } catch { /* fără stocare: rămâne doar în fereastră */ }\n",
@@ -44,3 +44,4 @@ o('E08', B, "    if (p.aplica(text)) { setText(p.valoare); setScris(false); }", 
 # rămâne în listă ca pază, dacă bara primește câmpuri noi.
 o('E09', C, "  white-space: nowrap;\n  overflow: hidden;\n  font-size: 0.8125rem;\n}\n.bara-context .context-nume",
   "  flex-wrap: wrap;\n  font-size: 0.8125rem;\n}\n.bara-context .context-nume", 'e2e', 'bara se rupe pe două rânduri, iese din locul ei')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E05.

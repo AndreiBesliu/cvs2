@@ -101,10 +101,11 @@ o('AI10', EPS, "      case 'To':\n        if (!this.ascuns()) this.n['sarit-text
 o('F01', FMT, 'const n = Math.min(b.length, 1024);', 'const n = b.length;', 'eps', '%PDF- căutat în tot fișierul')
 o('F02', FMT, "  if (b[0] === 0xc5 && b[1] === 0xd0 && b[2] === 0xd3 && b[3] === 0xc6) return 'eps';\n", '', 'eps', 'EPS-ul binar DOS nu e recunoscut după antet')
 o('F03', CAL, "(formatDupaAntet(f.octeti) ?? format) === 'eps'", "format === 'eps'", 'eps', 'un .ai PostScript dat ușii PDF')
-o('F04', CAL, "const format = formatImport(f.nume, '') ?? formatDupaAntet(f.octeti);", "const format = formatImport(f.nume, '');",
+o('F04', CAL, "export async function previzualizare(f: FisierImport, o: OptiuniPrevizualizare): Promise<PrevizualizareImport> {\n  const format = formatImport(f.nume, '') ?? formatDupaAntet(f.octeti);", "export async function previzualizare(f: FisierImport, o: OptiuniPrevizualizare): Promise<PrevizualizareImport> {\n  const format = formatImport(f.nume, '');",
   'eps', 'fișierul fără extensie cunoscută, refuzat deși antetul e PostScript')
 o('F05', FMT, r"if (/\.eps[fi]?$/i.test(nume)) return 'eps';", r"if (/\.eps$/i.test(nume)) return 'eps';", 'eps', '.epsf și .epsi nu mai sunt EPS')
-o('F06', PIE, r"replace(/\.(svg|dxf|pdf|ai|eps[fi]?)$/i, '')", r"replace(/\.(svg|dxf|pdf|ai)$/i, '')", 'eps', 'numele piesei păstrează .eps')
+# 3.Bs (23.12): mutată pe codul de azi (257793a93 și după: lista extensiilor scoase din nume a crescut cu WMF, imaginile, modelele)
+o('F06', PIE, 'ai|eps[fi]?|wmf', 'ai|wmf', 'eps', 'numele piesei păstrează .eps')
 o('F07', CAL, "  const c = comune(f, cai, null, 'fisier');\n  if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'eps'",
   "  const c = comune(f, cai, null);\n  if (!c) return { ok: false, cod: 'plafon', detaliu: 'includeri', format: 'eps'", 'eps', 'piesa EPS pusă în origine, nu unde e în fișier')
 
@@ -119,3 +120,4 @@ SETURI = {
     'eps2': u('eps', 'eps.corpus', 'import.eps', 'import.pdf', 'pdf.obiecte', 'pdf.corpus', 'manual'),
 }
 E2E = ['test/e2e/import.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): F04.

@@ -25,8 +25,8 @@ o('V02', M, "      if (Array.isArray(n['copii'])) stiva.push(...(n['copii'] as u
   'ciocnirea se caută doar pe rădăcină: un relief dintr-un grup scapă')
 o('V03', M, "  return { ok: true, doc: { ...doc, schema: 37 } };", "  return { ok: true, doc: { ...doc, schema: 37, rev: 0 } };", 'unit',
   'migrarea schimbă și altceva decât numărul (revizia)')
-o('V04', M, "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi'])) {",
-  "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi']) && f['straturi'].length > 1) {", 'unit',
+o('V04', M, "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi'])) {\n        for (const st of f['straturi'] as unknown[]) {\n          if (ob(st) && Object.hasOwn(st, 'reteta')) {",
+  "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'relief' && Array.isArray(f['straturi']) && f['straturi'].length > 1) {\n        for (const st of f['straturi'] as unknown[]) {\n          if (ob(st) && Object.hasOwn(st, 'reteta')) {", 'unit',
   'ciocnirea se caută doar pe reliefurile cu mai multe straturi')
 # V05 (aplicația rămasă pe v36) a rămas fără țintă la v38 (felia 20.1↑c-5, 30.11): versiunea aplicației o păzește acum W03 din
 # `test/otravuri/20.1c-5.py`, cu aceeași probă (un document al versiunii curente, „mai nou” pentru aplicația rămasă în urmă).
@@ -47,3 +47,4 @@ SETURI = {
     'unit': ['test/unit/document.v37.oracol.test.ts', 'test/unit/document.v36.oracol.test.ts', 'test/unit/documente.aur.test.ts'],
 }
 E2E = []
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): V04.

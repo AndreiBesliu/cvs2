@@ -37,9 +37,14 @@ o('D08', MC, "    z[k] = (v === v ? v * s : 0) + dz;", "    z[k] = (v === v ? v 
   'celulele fără rețea coborâte sub baza modelului')
 o('D09', MC, "    m: { a: m.a / s, b: m.b / s, c: m.c / s, d: m.d / s, e: m.e, f: m.f },", "    m: { a: m.a / s, b: m.c / s, c: m.b / s, d: m.d / s, e: m.e, f: m.f },", 'cam',
   'rotirea elementului transpusă (modelul rotit invers)')
-o('D10', J, "      reliefuri.push(reliefDinModel(camp, r.forma.celula, r.matrice, fin.planZero));",
-  "      reliefuri.push(reliefDinModel(camp, r.forma.celula, r.matrice));", 'cam', 'planul zero al operației ignorat pe model')
-o('D11', J, "      if (!camp) return { ok: false, motiv:", "      if (!camp) continue;\n      if (!camp) return { ok: false, motiv:", 'cam',
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: grila CAM-ului unui model, scoasă din job.ts în reliefElement.ts, cu
+# planul zero al operației dat de job.ts; 422f48bed: și cu fereastra feliei)
+o('D10', 'src/cam/reliefElement.ts', "r.forma.celula, r.matrice, planZero);",
+  "r.forma.celula, r.matrice);", 'cam', 'planul zero al operației ignorat pe model')
+# 3.Bs (23.12): mutată în bucla elementelor din job.ts (parametriRelief): în reliefElement.ts nu e nicio buclă, deci un
+# `continue` acolo ar fi o eroare de sintaxă; acum modelul fără rețea e sărit pe tăcute, ca vechiul `if (!camp) continue;`.
+o('D11', J, '    if (!g.ok) return g;',
+  "    if (!g.ok && r.forma.tip === 'model' && /nu e în acest browser/.test(g.motiv)) continue;\n    if (!g.ok) return g;", 'cam',
   'câmpul lipsă trecut pe tăcute (modelul nu se taie)')
 o('D12', FI, "        if (e && (e.forma.tip === 'relief' || e.forma.tip === 'model')) reliefuri.push",
   "        if (e && e.forma.tip === 'relief') reliefuri.push", 'cam', 'modelul lipsește din operațiile reliefului')

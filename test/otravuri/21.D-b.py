@@ -31,7 +31,8 @@ o('B11', S, 'fereastraPeFoaie(c.foaie, bx0, by0, bx1, by1, ext + 2)', 'fereastra
   'fereastra fără raza ansamblului: lemnul din jur nu e în câmp')
 o('B12', S, '    l.lungime += lungime;', '    l.lungime += 2 * lungime;', 's', 'lungimea ridicată, de două ori')
 o('B13', S, 'parte: atins.L > 0 ? atins.parte : null };', 'parte: null };', 's', 'locul nu spune partea care atingea')
-o('B14', S, '  if (!schimbat) return { ok: true, program: p, locuri: [], fereastra: w };', '', 's',
+# 3.Bs (23.12): mutată pe codul de azi (eafadcf8a: `p` e acum programul desfăcut, iar ieșirea neschimbată întoarce `c.program`)
+o('B14', S, '  if (!schimbat) return { ok: true, program: c.program, locuri: [], fereastra: w };', '', 's',
   'un program neschimbat iese ca obiect nou (nu mai e același)')
 o('B15', S, '      if (orig !== null) out.push(orig);', "      if (orig !== null) out.push(orig.tip === 'taiere' ? { ...orig } : orig);", 's',
   'mutarea neridicată nu mai e cea de azi')

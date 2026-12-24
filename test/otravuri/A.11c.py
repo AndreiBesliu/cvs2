@@ -20,9 +20,9 @@ o('S01', S, "    if (!drepturi.permisiuni.has('utilizare.sesiuni')) throw new Ht
   'server', 'oricine citește cronologia oricui')
 o('S02', S, "drepturi.permisiuni.has('utilizare.sesiuni')", "drepturi.permisiuni.has('utilizare.citeste')", 'server',
   'cronologia o dă permisiunea sumelor, nu a sesiunilor')
-o('S03', S, "  if (typeof tinta !== 'string' || !RE_UID.test(tinta)) throw argument('contul');", "  if (typeof tinta !== 'string') throw argument('contul');",
+o('S03', S, "  if (typeof tinta !== 'string' || !RE_UID.test(tinta)) throw argument('contul');\n  const pana = d['pana'];", "  if (typeof tinta !== 'string') throw argument('contul');\n  const pana = d['pana'];",
   'server', 'un cont cu altă formă (o cale) trece')
-o('S04', S, "db.collection(COLECTIE_UTILIZARE).where('uid', '==', tinta)", "db.collection(COLECTIE_UTILIZARE).where('personal', '==', false)", 'server',
+o('S04', S, "    if (!drepturi.permisiuni.has('utilizare.sesiuni')) throw new HttpsError('permission-denied', 'cronologia cere „Utilizare: sesiuni”');\n    let q = db.collection(COLECTIE_UTILIZARE).where('uid', '==', tinta)", "    if (!drepturi.permisiuni.has('utilizare.sesiuni')) throw new HttpsError('permission-denied', 'cronologia cere „Utilizare: sesiuni”');\n    let q = db.collection(COLECTIE_UTILIZARE).where('personal', '==', false)", 'server',
   'cronologia unui om aduce loturile tuturor')
 o('S05', S, "    if (pana !== undefined) q = q.where('primit', '<', Timestamp.fromMillis(pana));\n", '', 'server', 'pagina următoare e tot prima')
 o('S06', S, "orderBy('primit', 'desc')", "orderBy('primit', 'asc')", 'server', 'cele mai vechi întâi')
@@ -45,9 +45,12 @@ o('E01', 'src/admin/PaginaAdmin.tsx', "poateActivitate={p.permisiuni.has('utiliz
   'activitatea apare oricui citește conturile')
 o('E02', F, "<span className=\"admin-slab\">{textClipa(e.t)}</span>{' '}<DescrierePas p={p} nume={nume} />",
   "<span className=\"admin-slab\">{textClipa(e.t)}</span>{' '}<code>{p.id}</code>", 'e2e', 'pașii arată id-urile, fără nume, fel și rezultat')
-o('E03', 'src/admin/PaginaAdmin.tsx', " poateActivitate={p.permisiuni.has('utilizare.sesiuni')} aducator={aducator} tinta={tintaConturi} />",
-  " poateActivitate={p.permisiuni.has('utilizare.sesiuni')} tinta={tintaConturi} />", 'e2e', 'fila Utilizatori nu primește catalogul: niciun nume')
-o('E04', F, 'cronologiaContului(con, uid, inainte.at(-1)?.primit)', 'cronologiaContului(con, uid)', 'e2e', '„Mai vechi” aduce din nou prima pagină')
+# 3.Bs (23.12): mutată pe codul de azi (810b943aa: între `poateActivitate` și `aducator` a intrat `poateReduceri`)
+o('E03', 'src/admin/PaginaAdmin.tsx', " poateReduceri={p.permisiuni.has('abonamente.administreaza')} aducator={aducator} tinta={tintaConturi} />",
+  " poateReduceri={p.permisiuni.has('abonamente.administreaza')} tinta={tintaConturi} />", 'e2e', 'fila Utilizatori nu primește catalogul: niciun nume')
+# 3.Bs (23.12): mutată pe codul de azi (1ae86894a: cererea primește și sesiunea, după „până la”)
+o('E04', F, 'cronologiaContului(con, uid, inainte.at(-1)?.primit, sesiune)', 'cronologiaContului(con, uid, undefined, sesiune)', 'e2e',
+  '„Mai vechi” aduce din nou prima pagină')
 
 SETURI = {
     'activitate': ['test/unit/admin.activitate.test.ts'],
@@ -55,3 +58,4 @@ SETURI = {
 }
 E2E = ['test/e2e-emulator/utilizatori.emulator.spec.ts']
 GREP = {k: 'activitatea unui om' for k in ['E01', 'E02', 'E03', 'E04']}
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S03, S04.

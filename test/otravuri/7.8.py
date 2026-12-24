@@ -22,7 +22,8 @@ o('C01', ASE, 'return x1 - x0 <= caseta.latime && y1 - y0 <= caseta.inaltime;', 
   'înălțimea casetei ignorată')
 o('C02', ASE, 'y0 = Math.min(y0, c.minY + (e.minY - c.minY) * u);', 'y0 = Math.min(y0, c.minY);', 'cas',
   'marginea de jos luată de la prima măsurare (rândurile nu cresc)')
-o('C03', ASE, 'let jos = Math.max(LIMITE_TEXT.inaltimeMinima, d / LIMITE_TEXT.aldinRaport), sus = sus0;',
+# 3.Bs (23.12): mutată pe codul de azi (43ae76849: marginea de jos a căutării se împarte și la înălțimea literelor, `/ sy`)
+o('C03', ASE, 'let jos = Math.max(LIMITE_TEXT.inaltimeMinima, d / LIMITE_TEXT.aldinRaport / sy), sus = sus0;',
   'let jos = LIMITE_TEXT.inaltimeMinima, sus = sus0;', 'cas', 'aldinul nu ridică marginea de jos a căutării')
 # C04 (fără scurtătura „cea cerută încape: ea”) a scăpat: echivalentă în practică, fiindcă înjumătățirea, cu toate mijloacele
 # încăpând, ajunge chiar la înălțimea cerută; scurtătura rămâne (o sută de așezări mai puțin), fără mutație.
@@ -49,9 +50,11 @@ o('B03', BLO, 'if (caseta && !v.safeParse(SchemaCasetaText, caseta).success) ret
 o('P01', PAN, "const curbaActiva = drept || form.textVertical || form.caseta !== 'fara' ? null : curbaPosibila;",
   'const curbaActiva = drept || form.textVertical ? null : curbaPosibila;', 'e2e', 'textul în casetă pus pe curbă')
 o('P02', PAN, '...(caseta ? { caseta } : {}),', '...({}),', 'e2e', 'blocul nu primește caseta')
-o('P03', PAN, "{c === 'inaltime' && form.caseta === 'scala'\n", "{false\n", 'e2e', 'scalat la casetă, câmpul înălțimii rămâne de scris')
+# 3.Bs (23.12): mutată pe codul de azi (43ae76849: câmpul înălțimii stă în rândul mărimii, cu unitatea, nu în bucla câmpurilor)
+o('P03', PAN, "{form.caseta === 'scala'\n", "{false\n", 'e2e', 'scalat la casetă, câmpul înălțimii rămâne de scris')
 o('P04', PAN, '(q.caseta ? { ...q, inaltime: a.inaltime } : q)', '(q)', 'e2e', 'blocul ține înălțimea scrisă, nu pe cea care a încăput')
-o('P05', PAN, "...(b.caseta?.fel === 'limita' ? { inaltime: textNumar(b.caseta.ceruta) } : {}),", '', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (43ae76849: înălțimea cerută intră în `mm`, apoi în textul mărimii, în unitatea ei)
+o('P05', PAN, "const mm = b.caseta?.fel === 'limita' ? b.caseta.ceruta : b.inaltime;", 'const mm = b.inaltime;', 'e2e',
   'textul ales limitat arată înălțimea care a încăput, nu pe cea cerută')
 o('P06', PAN, "p.caseta.fel === 'limita' && asezat.inaltime < p.caseta.ceruta ? 'editare.text.caseta.micsorat'", "false ? 'editare.text.caseta.micsorat'",
   'e2e', 'panoul nu spune că textul a fost micșorat')

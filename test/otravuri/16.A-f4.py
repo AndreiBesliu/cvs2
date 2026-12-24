@@ -33,7 +33,8 @@ o('G05', FF, "o.adancime <= inaltimeProfil(forma.puncte) + 1e-9 ? null : 'profil
 o('G06', FF, "    if (tip !== 'profil') return 'profil';\n    if (latura === 'pe-linie') return null;",
   "    if (tip !== 'profil') return 'profil';\n    if (latura !== 'pe-linie') return 'profil';", 'm', 'marginea profilată refuzată, ca înainte de felie')
 # ── Lucrarea ─────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('G07', JB, "t.latura !== 'pe-linie' ? fundProfil(t.scula.forma.puncte) : t.scula.diametru / 2);", "t.latura !== 'pe-linie' ? t.scula.diametru / 2 : t.scula.diametru / 2);", 'm',
+# 3.Bs (23.12): mutată pe codul de azi (d40ad48d8: raza drumului primește și decalarea, `+ (t.decalare ?? 0)`)
+o('G07', JB, "t.latura !== 'pe-linie' ? fundProfil(t.scula.forma.puncte) + (t.decalare ?? 0)", "t.latura !== 'pe-linie' ? t.scula.diametru / 2 + (t.decalare ?? 0)", 'm',
   'drumul marginii cu raza frezei întregi (intră în piesă)')
 o('G08', JB, "diametruScula: 2 * razaTraseu(u),", "diametruScula: u.scula.diametru,", 'm', 'profilul tăieturii cu diametrul frezei, nu cu fundul plat')
 # G09: o rază mai mică în verificare doar o slăbește (cu un drum bun nu se vede; a încercat-o autorul: scapă); otrava e raza
@@ -50,7 +51,8 @@ o('G12', ER, "  if (d !== null && d > inaltimeProfilRand(puncte) + 1e-9) return 
 o('G13', ER, "  if (!(fundProfilRand(puncte) > 0)) return 'fund';\n", '', 'm', 'fereastra lasă o siluetă fără fund plat pe o parte')
 o('G14', ER, "  if (p.urechi || p.colturi !== '' || p.intrari || p.despartire) return 'optiuni';", "  if (p.urechi) return 'optiuni';", 'm',
   'fereastra lasă degajările, intrările și despărțirea pe marginea profilată')
-o('G15', HE, "? { retragere: retragereMuchie(f.puncte, adancime) } : null;", "? { retragere: retragereMuchie(f.puncte, 0) } : null;", 'm',
+# 3.Bs (23.12): mutată pe codul de azi (974a6dccb: retragerea scade decalarea și nota spune umărul)
+o('G15', HE, "? { retragere: retragereMuchie(f.puncte, adancime) - dec", "? { retragere: retragereMuchie(f.puncte, 0) - dec", 'm',
   'rândul „pe hârtie” spune retragerea de la fața plăcii, nu de la adâncime')
 o('G16', HE, "    const margine = f?.tip === 'profil' && i.peOParte === true && adancime !== null && adancime > 0",
   "    const margine = f?.tip === 'profil' && adancime !== null && adancime > 0", 'm', 'nota marginii și pe canelură')

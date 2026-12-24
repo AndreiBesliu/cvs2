@@ -65,7 +65,9 @@ o('C10', J, "ordineInele(inele.radacini), { ...regimFrezei(t.scula, regim), sens
   'inelele buzunarului taie cu regimul lucrării')
 o('C11', J, "bucati: b.bucati })), regimFrezei(r.scula, regim));", "bucati: b.bucati })), regimFrezei(t.scula, regim));", 'cam',
   'freza de rest taie cu valorile frezei buzunarului')
-o('C12', J, "    const tr = traseuProfil(treceri, regimFrezei(t.scula, regim), urechi,", "    const tr = traseuProfil(treceri, regim, urechi,", 'cam',
+# 3.Bs (23.12): mutată pe codul de azi (86e77f3b6: `tr` se alege între încrucișări, canelura în rampă și profilul obișnuit;
+# otrava lovește ramura profilului obișnuit)
+o('C12', J, "      tr = traseuProfil(treceri, regimFrezei(t.scula, regim), urechi,", "      tr = traseuProfil(treceri, regim, urechi,", 'cam',
   'profilul taie cu regimul lucrării')
 o('C13', J, "      if (ts !== tu) {\n", "      if (ts !== tu && false) {\n", 'cam', 'același T cu două turații trece')
 o('C14', J, "  if (peste) return { ok: false, motiv: peste };\n  return { ok: true, program", "  return { ok: true, program", 'cam',

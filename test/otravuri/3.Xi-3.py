@@ -113,7 +113,7 @@ o('P03', PL, "      // O extensie: paleta se închide, iar gazda extensiilor o d
   'paleta rămâne deschisă peste extensia aleasă')
 o('P05', PL, "const numeleLui = (e: ElementPaleta): string => (e.nume === undefined ? t(e.eticheta) : t(e.eticheta, { nume: e.nume }));", "const numeleLui = (e: ElementPaleta): string => t(e.eticheta);", 'e2e',
   'rândul din paletă nu spune numele extensiei')
-o('P06', DE, "      if (x) acum.current.deschide(x);", "      if (x) acum.current.deschide(acum.current.lista[0] ?? x);", 'e2e',
+o('P06', DE, ' if (x) acum.current.deschide(x);', ' if (x) acum.current.deschide(acum.current.lista[0] ?? x);', 'e2e',
   'paleta deschide altă extensie decât cea aleasă')
 o('P07', EN, "'paleta.deschide-extensie': 'Open {nume}',", "'paleta.deschide-extensie': 'Deschide {nume}',", 'e2e',
   'în engleză, rândul din paletă e în română')
@@ -135,7 +135,8 @@ o('Z06', IC, "cod: /\\.zip$/i.test(f.name) ? 'zip' : 'tip' } };", "cod: 'tip' } 
 # --- e2e: captura mărită ---
 o('C01', BI, "{marire ? <button type=\"button\" data-extensii=\"captura\" title={t('extensii.captura.mareste')} onClick={() => { setMarita(i); }}>{img}</button> : img}", "{img}", 'e2e',
   'capturile nu se mai măresc')
-o('C02', BI, "const marire = !matchMedia('(max-width: 40rem)').matches;", "const marire = true;", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: interogarea ecranului îngust a trecut în `ingust()`, comună cu rafturile)
+o('C02', BI, "  const marire = !ingust();", "  const marire = true;", 'e2e',
   'pe telefon, capturile devin butoane de mărit')
 o('C03', BI, "onClick={() => { setMarita(i); }}>{img}</button>", "onClick={() => { setMarita(0); }}>{img}</button>", 'e2e',
   'orice captură o deschide pe prima')
@@ -169,3 +170,4 @@ SETURI = {
     'constructie': ['test/unit/biblioteca.constructie.test.ts'],
 }
 E2E = ['test/e2e/extensii.descoperire.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): P06.

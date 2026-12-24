@@ -68,18 +68,18 @@ o('B17', SCR, ' && p.grosime === PUNTI_DOP_DREPT.grosime;', ';', 'scriere', 'gro
 o('B18', SCR, 'p.numar === PUNTI_DOP_DREPT.numar && ', '', 'scriere', 'numărul nu contează la „implicite”')
 
 # ---- Fereastra și panoul ----
-o('B19', CON, '              ...(o.incrustatie.punti ? { punti: { numar: o.incrustatie.punti.numar, latime: o.incrustatie.punti.latime, grosime: o.incrustatie.punti.grosime } } : {}),\n',
+o('B19', CON, '            ...(o.incrustatie.punti ? { punti: { numar: o.incrustatie.punti.numar, latime: o.incrustatie.punti.latime, grosime: o.incrustatie.punti.grosime } } : {}),\n            ',
   '', 'e2e', 'fereastra nu primește punțile din proiect')
 o('B20', DLG, "    puntiDop: p !== undefined && (p.tip !== 'buzunar' || !p.incrustatieDreapta || p.dopInc !== 'decupat' || puntiBune(p)),",
   "    puntiDop: true,", 'e2e', 'punțile dopului nejudecate în fereastră')
 o('B21', DLG, "    ...(puntiDopBune ? [] : [t('motiv.punti-dop-invalide', { n: MARGINI_OPERATIE.urechi })]),\n", '', 'e2e', 'fără motivul punților')
 o('B22', DLG, "        if (p.dopInc === 'decupat') {\n          const numar = citesteNumar(p.numarPunti)", "        if (false) {\n          const numar = citesteNumar(p.numarPunti)",
   'e2e', 'Exportă nu scrie punțile alese')
-o('B23', DLG, "                      {p.dopInc === 'decupat' && (<>\n                      <label title={t('export.banda.punti.numar.titlu')}>",
-  "                      {(<>\n                      <label title={t('export.banda.punti.numar.titlu')}>", 'e2e', 'punțile arătate și pe dopul ridicat')
+o('B23', 'src/ui/FisaOperatie.tsx', "          {p.dopInc === 'decupat' && (<>\n          <label title={t('export.banda.punti.numar.titlu')}>",
+  "          {(<>\n          <label title={t('export.banda.punti.numar.titlu')}>", 'e2e', 'punțile arătate și pe dopul ridicat')
 o('B24', DLG, '    const puntiRand = banda?.punti ?? dr?.punti ?? PUNTI_DOP_DREPT;', '    const puntiRand = banda?.punti ?? PUNTI_DOP_DREPT;', 'e2e',
   'rândul nu citește punțile dopului din proiect')
-o('B25', DLG, 'value={p.grosimePunti} data-camp="dop-punti-grosime"', 'value={p.latimePunti} data-camp="dop-punti-grosime"', 'e2e',
+o('B25', 'src/ui/FisaOperatie.tsx', 'value={p.grosimePunti} data-camp="dop-punti-grosime"', 'value={p.latimePunti} data-camp="dop-punti-grosime"', 'e2e',
   'câmpul grosimii arată lățimea')
 # B26 reorientată la 12.1↑e (19.11): 28.1↑d a scos 4 spații de indentare din panou.
 o('B26', PAN, "            {incDreapta.dop === 'decupat' && ((p) => rand(", "            {false && ((p) => rand(", 'e2e', 'panoul fără punțile dopului')
@@ -95,3 +95,4 @@ SETURI = {
     'scriere2': ['test/unit/incrustatieDreapta.scriere.test.ts', 'test/unit/incrustatie.scriere.test.ts', 'test/unit/incrustatie.banda.scriere.test.ts'],
 }
 E2E = ['test/e2e/incrustatieDreapta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): B19, B23, B25.

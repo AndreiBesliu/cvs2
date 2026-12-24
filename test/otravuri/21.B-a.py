@@ -21,12 +21,14 @@ o('A03', A, '  return dy < 0 || (dy === 0 && dx > 0);', '  return dy < 0;', 'u',
   'regula marginii nu ia nicio muchie orizontală (un centru pe ea nu se trece deloc)')
 o('A05', A, "    if (s < 0) { const tx = bx, ty = by, tz = bz; bx = cx; by = cy; bz = cz; cx = tx; cy = ty; cz = tz; }", '', 'u',
   'triunghiurile în sens orar nu se întorc înaintea testului (cele cu normala în jos nu se mai trec)')
-o('A06', A, '    if (k > 0 && w === 0) aer += z[k - 1]! - z[k]!;', '    if (k > 0 && w % 2 === 0) aer += z[k - 1]! - z[k]!;', 'u',
+# 3.Bs (23.12): A06, A07 și A10 mutate pe codul de azi (11e33ef56, 21.C↑c-4: aerul se măsoară cu `lungime(…, f)`, în fereastra
+# unei felii, iar `aerColoana` primește și felia)
+o('A06', A, '    if (k > 0 && w === 0) aer += lungime(z[k]!, z[k - 1]!, f);', '    if (k > 0 && w % 2 === 0) aer += lungime(z[k]!, z[k - 1]!, f);', 'u',
   'paritatea în locul înfășurării (suprapunerea a două corpuri devine aer)')
-o('A07', A, '  return aer + Math.max(0, z[n - 1]!);', '  return aer;', 'u', 'aerul de sub ultima trecere, până la bază, nu se numără (sub masă)')
+o('A07', A, '  return aer + (z[n - 1]! > 0 ? lungime(0, z[n - 1]!, f) : 0);', '  return aer;', 'u', 'aerul de sub ultima trecere, până la bază, nu se numără (sub masă)')
 o('A08', A, '    if (w < 0) return null;', '', 'u', 'înfășurarea negativă e primită (o rețea întoarsă nu se mai întoarce)')
 o('A09', A, '  if (w !== 0) return null;', '', 'u', 'o coloană care nu se închide e primită (foaia deschisă nu mai e nejudecată)')
-o('A10', A, '    const aer = aerColoana(zs, ss, m, 1) ?? aerColoana(zs, ss, m, -1);', '    const aer = aerColoana(zs, ss, m, 1);', 'u',
+o('A10', A, '    const aer = aerColoana(zs, ss, m, 1, felie) ?? aerColoana(zs, ss, m, -1, felie);', '    const aer = aerColoana(zs, ss, m, 1, felie);', 'u',
   'fără încercarea cu semnele întoarse (rețeaua cu normalele înăuntru devine nejudecată)')
 o('A12', A, '        tr.pune((j - j0) * nx + i, az + wb * (bz - az) + wc * (cz - az), s);', '        tr.pune((j - j0) * nx + i, az, s);', 'u',
   'cota trecerii e a primului vârf, nu cea din centru (octaedrul pierde |dx| + |dy|)')

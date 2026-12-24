@@ -38,11 +38,13 @@ o('D10', T, "    if ('sterge' in r) { sterse.push(inst.id); continue; }", "    i
   'formele de șters nu ajung în rezultat')
 o('D11', T, "  if (degrupate.length === 0 && sterse.length === 0) return { ok: false, motiv: 'nimic-taiat' };",
   "  if (degrupate.length === 0) return { ok: false, motiv: 'nimic-taiat' };", 'decupare', 'o decupare doar cu ștergeri e refuzată')
-o('D12', C, '    if (sterse.length > 0) comenzi.push(...comenziStergere(h.doc, new Set(sterse)).comenzi);\n', '', 'decupare',
+# 3.Bs (23.12): mutată pe codul de azi (f24ec107e: ștergerile se fac pe foaia activă, `idFoaie`).
+o('D12', C, '    if (sterse.length > 0) comenzi.push(...comenziStergere(h.doc, new Set(sterse), idFoaie).comenzi);\n', '', 'decupare',
   'acțiunea nu șterge nimic')
 # Panoul (e2e).
-o('U01', P, "  const decupeaza = (): void => { if (forma) ruleaza({ fel: 'decupare', id: forma, pastreaza, trec }, inchide); };",
-  "  const decupeaza = (): void => { if (forma) ruleaza({ fel: 'decupare', id: forma, pastreaza, trec: 'taie' }, inchide); };", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (bd44d176b: `ruleaza` primește opțiunile ca obiect, `{ inchide }`).
+o('U01', P, "  const decupeaza = (): void => { if (forma) ruleaza({ fel: 'decupare', id: forma, pastreaza, trec }, { inchide }); };",
+  "  const decupeaza = (): void => { if (forma) ruleaza({ fel: 'decupare', id: forma, pastreaza, trec: 'taie' }, { inchide }); };", 'e2e',
   'alegerea pentru formele care trec granița nu ajunge la calcul')
 o('U02', P, "onChange={() => { setTrec(x); }}", "onChange={() => undefined}", 'e2e', 'butoanele „Formele care trec granița” nu schimbă nimic')
 o('U03', P, "t('editare.taiere.decupat', { n: String(r.degrupate.length), s: String(r.sterse.length), parti })",

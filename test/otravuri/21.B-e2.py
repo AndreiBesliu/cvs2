@@ -28,10 +28,11 @@ o('G03', C, "  if (b.lipsaRelief) parti.push({ fel: 'lipsa-relief' });", "  if (
   'straturile reliefului lipsă, spuse ca rețeaua unui model')
 o('G04', C, "  if (b.lipsaRetea) parti.push({ fel: 'lipsa-retea' });\n", '', 'u', 'rețeaua lipsă nespusă')
 o('G05', C, "  if (b.pas !== null) parti.push({ fel: 'pas', pas: b.pas });\n", '', 'u', 'pasul lipsă de pe bandă')
-o('G06', P, "  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.fel === 'model' ? cheieModel(l.forma) : cheieRelief(l.forma)]));",
+# 3.Bs (23.12): G06 și G07 mutate pe codul de azi (11e33ef56, 21.C↑c-4: cheia reliefului ține și felia, `cheieCuFelie`)
+o('G06', P, "  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.fel === 'model' ? cheieModel(l.forma) : cheieCuFelie(cheieRelief(l.forma), l.forma)]));",
   '  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.forma]));', 'u', 'semnul cu toată forma (rețeta serializată)')
-o('G07', P, "  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.fel === 'model' ? cheieModel(l.forma) : cheieRelief(l.forma)]));",
-  "  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.fel === 'model' ? cheieModel(l.forma) : cheieRelief(l.forma)]));", 'u',
+o('G07', P, "  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.matrice, l.fel === 'model' ? cheieModel(l.forma) : cheieCuFelie(cheieRelief(l.forma), l.forma)]));",
+  "  return JSON.stringify(locuri.map((l) => [l.id, l.slot, l.fel === 'model' ? cheieModel(l.forma) : cheieCuFelie(cheieRelief(l.forma), l.forma)]));", 'u',
   'semnul fără matrice (o mutare nu mută harta)')
 o('G08', R, '  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod, x.dale]] : []))])}`;',
   '  return `relief:${JSON.stringify([f.nx, f.ny, f.celula, f.straturi.flatMap((x) => (x.vizibil ? [[x.mod]] : []))])}`;', 'u',

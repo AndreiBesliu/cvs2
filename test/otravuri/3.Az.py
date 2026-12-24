@@ -24,7 +24,8 @@ o('E02', C, RUPE, RUPE.replace("  .sus > .bara,\n", ""), 'e2e', 'bara de sus nu 
 # element al grilei nealiniat „stretch” se strânge singur la locul lui): scoase din cod, cu otrăvurile lor. E12 (lățimea
 # maximă a extensiei sub 75rem) ținea de o regulă de dinaintea feliei, rămasă neatinsă.
 o('E04', C, RUPE, RUPE.replace("  .sus > .bara .bara-sus,\n", ""), 'e2e', 'uneltele și opțiunile lor nu se mai rup pe rânduri')
-o('E05', C, "@media (min-width: 40.0625rem) {\n  .sus > .bara,", "@media (min-width: 0) {\n  .sus > .bara,", 'e2e', 'și pe telefon bara se rupe pe rânduri (acolo se derulează)')
+# 3.Bs (23.12): mutată pe codul de azi (75d771af9: „peste telefon” e negația interogării telefonului, `not (max-width: 40rem)`).
+o('E05', C, "@media not (max-width: 40rem) {\n  .sus > .bara,", "@media (min-width: 0) {\n  .sus > .bara,", 'e2e', 'și pe telefon bara se rupe pe rânduri (acolo se derulează)')
 o('E06', C, """  .sus:not(:has(> .unelte)) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'bara' 'extensie';

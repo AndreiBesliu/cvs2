@@ -25,18 +25,23 @@ MF = 'src/ui/MeniuFoaie.tsx'
 
 # Modelul (unitare, pe hârtie).
 o('A01', AS, "  colt: 'stanga-sus', margineX: 10, margineY: 10,", "  colt: 'stanga-sus', margineX: 5, margineY: 10,", 'asezare', 'marginea implicită pe X e 5')
-o('A02', AS, '        const X = stanga ? u : f.W - u - b.w,', '        const X = stanga ? u : f.W - u,', 'asezare', 'din dreapta, piesa iese peste marginea foii')
+o('A02', AS, '      const X = stanga ? u : f.W - u - b.w,', '      const X = stanga ? u : f.W - u,', 'asezare', 'din dreapta, piesa iese peste marginea foii')
 o('A03', AS, ' Y = sus ? f.H - v - b.h : v;', ' Y = sus ? f.H - v : v;', 'asezare', 'de sus, piesa iese peste marginea foii')
 o('A04', AS, 'gx: Math.max(dx, d), gy: Math.max(dy, d),', 'gx: dx, gy: dy,', 'asezare', 'freza piesei rămase nu mărește distanța de ea')
 # A05 era „u = o.u1” (fără distanță): piesa rămânea prea aproape, saltul nu mai înainta, bucla nu se termina (PRINSĂ prin
 # termen, la prima rulare, `ab85477`). Rescrisă cu un milimetru în plus, care cade repede.
 o('A05', AS, '          u = o.u1 + o.gx;', '          u = o.u1 + o.gx + 1;', 'asezare', 'după piesa rămasă, cu un milimetru în plus')
 o('A06', AS, '          if (rand > 0) v += rand + dy;', '          if (rand > 0) v += rand;', 'asezare', 'rândurile se lipesc unul de altul')
-o('A07', AS, '      if (!f || f.instante.length > 0) break;', '      if (!f) break;', 'asezare', 'și o foaie următoare cu piese primește')
+o('A07', AS, '    for (let j = kTinta + 1; j < doc.foi.length && k < coada.length; j++) {\n      const f = doc.foi[j];\n      if (!f || f.instante.length > 0) break;', '    for (let j = kTinta + 1; j < doc.foi.length && k < coada.length; j++) {\n      const f = doc.foi[j];\n      if (!f) break;', 'asezare', 'și o foaie următoare cu piese primește')
 o('A08', AS, '      else preaMari.push(i.id);\n', '      else void 0;\n', 'asezare', 'piesele prea mari nu se spun')
-o('A09', AS, '  return k >= 0 && (a[k] ?? 0) < (b[k] ?? 0) ? cu : fara;', '  return cu;', 'asezare',
+# 3.Bs (23.12): mutată pe codul de azi (e080a5ac8: comparația a trecut în `maiBuna`, folosită de `cu.reduce(…, fara)` peste
+# variantele rotite; otrava o face să spună mereu „mai bună”, deci varianta rotită se ia mereu).
+o('A09', AS, '    return k >= 0 && (x[k] ?? 0) < (y[k] ?? 0);', '    return true;', 'asezare',
   'cu rotirea „90”, varianta rotită se ia mereu, chiar când încap mai puține')
-o('A10', AS, '(b0.h > b0.w + EPS ? b90 : b0)', '(b0)', 'asezare', 'cu rotirea „90”, piesele în picioare nu se culcă')
+# 3.Bs (23.12): mutată pe codul de azi (e080a5ac8: alegerea culcării are și ramura `verticale`, a benzilor; pe așezarea
+# liberă, ca înainte, `b0.h > b0.w + EPS`).
+o('A10', AS, '((verticale ? b0.w > b0.h + EPS : b0.h > b0.w + EPS) ? b90 : b0)', '(b0)', 'asezare',
+  'cu rotirea „90”, piesele în picioare nu se culcă')
 o('A11', AS, "    if (opt.ordinea === 'mari') coada.sort(", '    if (false) coada.sort(', 'asezare', '„cele mari întâi” lasă ordinea listei')
 o('A12', AS, "  if (Math.min(dx, dy) < distantaMinima(doc, ids, din) - EPS) return { ok: false, motiv: 'distanta' };\n", '', 'asezare',
   'distanța sub freză trece')
@@ -65,7 +70,8 @@ o('C05', AC, '      ctx.scrie(executa(ctx.istoric(), r.comanda));\n      ctx.sel
 # Alegerile ținute (unitare).
 o('T01', AT, '    return COLTURI_ASEZARE.includes(curat.colt) && optiuniValide(curat) ? curat : ASEZARE_IMPLICITA;', '    return curat;', 'asezare',
   'alegerile ținute nevalide trec')
-o('T02', AT, '    const curat: OptiuniAsezare = {\n      colt: o.colt, margineX: o.margineX, margineY: o.margineY, distantaX: o.distantaX, distantaY: o.distantaY,\n      ordinea: o.ordinea, rotirea: o.rotirea,\n    };',
+# 3.Bs (23.12): mutată pe codul de azi (e080a5ac8: alegerile ținute au și `asezarea`, pe rândul al doilea al copiei curate).
+o('T02', AT, '    const curat: OptiuniAsezare = {\n      colt: o.colt, margineX: o.margineX, margineY: o.margineY, distantaX: o.distantaX, distantaY: o.distantaY,\n      ordinea: o.ordinea, rotirea: o.rotirea, asezarea: o.asezarea,\n    };',
   '    const curat = o as OptiuniAsezare;', 'asezare', 'un câmp străin ținut ajunge în alegeri')
 # Interfața (e2e).
 o('E01', DA, '    return { ...o, distantaX: Math.max(o.distantaX, d), distantaY: Math.max(o.distantaY, d) };', '    return o;', 'e2e',
@@ -77,8 +83,10 @@ o('E04', AP, '      setDialogAsezare(true);\n    },\n    // Un rând tras pe alt
 o('E05', ED, "      ...(p.onAseaza ? [{ id: 'aseaza'", "      ...(false ? [{ id: 'aseaza'", 'e2e', 'meniul de clic dreapta n-are „Așază pe foi…”')
 o('E06', ED, '        activ: selectie.length > 0 && poate, ruleaza: () => { mutaSiAseaza(f.id); },',
   '        activ: selectie.length > 0 && poate, ruleaza: () => { mutaPe(f.id); },', 'e2e', '„Mută și așază la capăt” doar mută, fără așezare')
-o('E07', AP, "          aseaza={(c) => ruleaza(registru, 'foaie.aseaza', context({ asezare: () => c }))}",
-  "          aseaza={(c) => ruleazaDocument('foaie.aseaza', context({ asezare: () => c }))}", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (9bfb3463f: scrierea dialogului întâi refuză sub modul urechilor, apoi tot pe lângă
+# garda dialogului, cu `ruleaza(registru, …)`).
+o('E07', AP, "ruleaza(registru, 'foaie.aseaza', context({ asezare: () => c })))}",
+  "ruleazaDocument('foaie.aseaza', context({ asezare: () => c })))}", 'e2e',
   'Așază trece prin garda „dialog deschis”: refuzat de propriul dialog')
 o('E08', MF, '          <button type="button" role="menuitem" data-meniu-foaie-articol="aseaza"', '          <button type="button" role="menuitem" data-meniu-foaie-articol="aseaza-nu"', 'e2e',
   'meniul foii n-are „Așază pe foi…”')
@@ -87,3 +95,4 @@ SETURI = {
     'asezare': ['test/unit/asezare.test.ts', 'test/unit/asezare.actiuni.test.ts'],
 }
 E2E = ['test/e2e/asezare.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A02, A07.

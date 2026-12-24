@@ -31,27 +31,31 @@ T = 'extensii/trenulet/sursa/planificator/texte.en.json'
 K = '  const BARCA = { butucMin: 4, butucRap: 0.09, butucH: 8, tRap: 0.04, tMin: 1.6, tMax: 3, tVarf: 0.8, muchie: 0.6, plin: 0.6, radacina: 0.6, umplere: 0.85, statii: 28, perSuprafata: 12, capac: 1.2, inele: 6, pupaMax: 15 };'
 
 # Cotele din parametri: `eliceBarcaCote` (unitare).
-Z = 'const z = Math.round(Math.min(5, Math.max(3, nr(d.palete, 3))));'
-o('C01', E, Z, Z.replace('nr(d.palete, 3)', 'nr(d.palete, 4)'), 'barca', 'elicea de barcă implicită cu 4 palete')
-o('C02', E, Z, Z.replace('Math.min(5,', 'Math.min(6,'), 'barca', '6 palete')
-o('C03', E, Z, Z.replace('Math.max(3,', 'Math.max(2,'), 'barca', '2 palete')
-o('C04', E, Z, Z.replace('Math.round(', 'Math.floor('), 'barca', 'paletele tăiate la întreg, nu rotunjite')
-D = 'const D = Math.min(120, Math.max(20, nr(d.diametru, 40))), R = D / 2;'
-o('C05', E, D, D.replace('nr(d.diametru, 40)', 'nr(d.diametru, 48)'), 'barca', 'diametrul implicit, 48')
-o('C06', E, D, D.replace('Math.min(120,', 'Math.min(150,'), 'barca', 'diametrul până la 150')
-o('C07', E, D, D.replace('Math.max(20,', 'Math.max(10,'), 'barca', 'diametrul de la 10 (palete de 1 mm pe butucul Ø8)')
-P = 'const pd = Math.min(1.6, Math.max(0.5, nr(d.pas, 1))), P = pd * D;'
-o('C08', E, P, P.replace('nr(d.pas, 1)', 'nr(d.pas, 0.9)'), 'barca', 'pasul implicit, 0,9')
-o('C09', E, P, P.replace('Math.min(1.6,', 'Math.min(2,'), 'barca', 'pasul până la 2')
-o('C10', E, P, P.replace('Math.max(0.5,', 'Math.max(0.3,'), 'barca', 'pasul de la 0,3 (paleta culcată)')
+# 3.Bs (23.12): C01–C17 mutate pe codul de azi (7b6a82ede, 3.Cm-4: fiecare câmp trece prin `campElice(avert, v, a, b,
+# implicit, ce, rot)`, nu prin `Math.min(b, Math.max(a, nr(v, implicit)))`; lățimea și înclinarea, pe câte un rând): aceeași
+# margine, același implicit, aceeași rotunjire, schimbate în argumentele apelului
+Z = 'const z = campElice(avert, d.palete, 3, 5, 3, x => tr`O elice de barcă are între 3 și 5 palete: am făcut-o cu ${x}.`, Math.round);'
+o('C01', E, Z, Z.replace('d.palete, 3, 5, 3,', 'd.palete, 3, 5, 4,'), 'barca', 'elicea de barcă implicită cu 4 palete')
+o('C02', E, Z, Z.replace('d.palete, 3, 5, 3,', 'd.palete, 3, 6, 3,'), 'barca', '6 palete')
+o('C03', E, Z, Z.replace('d.palete, 3, 5, 3,', 'd.palete, 2, 5, 3,'), 'barca', '2 palete')
+o('C04', E, Z, Z.replace(', Math.round);', ', Math.floor);'), 'barca', 'paletele tăiate la întreg, nu rotunjite')
+D = 'const D = campElice(avert, d.diametru, 20, 120, 40, x => tr`Diametrul unei elice de barcă e între 20 și 120 mm: am făcut-o de ${x} mm.`), R = D / 2;'
+o('C05', E, D, D.replace('d.diametru, 20, 120, 40,', 'd.diametru, 20, 120, 48,'), 'barca', 'diametrul implicit, 48')
+o('C06', E, D, D.replace('d.diametru, 20, 120, 40,', 'd.diametru, 20, 150, 40,'), 'barca', 'diametrul până la 150')
+o('C07', E, D, D.replace('d.diametru, 20, 120, 40,', 'd.diametru, 10, 120, 40,'), 'barca', 'diametrul de la 10 (palete de 1 mm pe butucul Ø8)')
+P = 'const pd = campElice(avert, d.pas, 0.5, 1.6, 1, x => tr`Pasul unei elice de barcă e între 0,5 și 1,6 × diametrul: am făcut-o cu ${x}.`), P = pd * D;'
+o('C08', E, P, P.replace('d.pas, 0.5, 1.6, 1,', 'd.pas, 0.5, 1.6, 0.9,'), 'barca', 'pasul implicit, 0,9')
+o('C09', E, P, P.replace('d.pas, 0.5, 1.6, 1,', 'd.pas, 0.5, 2, 1,'), 'barca', 'pasul până la 2')
+o('C10', E, P, P.replace('d.pas, 0.5, 1.6, 1,', 'd.pas, 0.3, 1.6, 1,'), 'barca', 'pasul de la 0,3 (paleta culcată)')
 o('C11', E, P, P.replace('P = pd * D;', 'P = pd * R;'), 'barca', 'pasul față de rază, nu față de diametru')
-LI = 'const lat = Math.min(150, Math.max(40, nr(d.latime, 100))), inc = Math.min(40, Math.max(0, nr(d.inclinare, 20)));'
-o('C12', E, LI, LI.replace('nr(d.latime, 100)', 'nr(d.latime, 85)'), 'barca', 'lățimea implicită, 85 %')
-o('C13', E, LI, LI.replace('Math.min(150,', 'Math.min(200,'), 'barca', 'lățimea până la 200 %')
-o('C14', E, LI, LI.replace('Math.max(40,', 'Math.max(20,'), 'barca', 'lățimea de la 20 %')
-o('C15', E, LI, LI.replace('nr(d.inclinare, 20)', 'nr(d.inclinare, 15)'), 'barca', 'înclinarea implicită, 15°')
-o('C16', E, LI, LI.replace('inc = Math.min(40,', 'inc = Math.min(60,'), 'barca', 'înclinarea până la 60°')
-o('C17', E, LI, LI.replace('Math.max(0, nr(d.inclinare', 'Math.max(-10, nr(d.inclinare'), 'barca', 'înclinarea și înainte (negativă)')
+LI = 'const lat = campElice(avert, d.latime, 40, 150, 100, x => tr`Lățimea paletei unei elice de barcă e între 40 și 150 % din rază: am făcut-o de ${x} %.`);'
+o('C12', E, LI, LI.replace('d.latime, 40, 150, 100,', 'd.latime, 40, 150, 85,'), 'barca', 'lățimea implicită, 85 %')
+o('C13', E, LI, LI.replace('d.latime, 40, 150, 100,', 'd.latime, 40, 200, 100,'), 'barca', 'lățimea până la 200 %')
+o('C14', E, LI, LI.replace('d.latime, 40, 150, 100,', 'd.latime, 20, 150, 100,'), 'barca', 'lățimea de la 20 %')
+IC = 'const inc = campElice(avert, d.inclinare, 0, 40, 20, x => tr`Înclinarea înapoi a unei elice de barcă e între 0 și 40°: am făcut-o de ${x}°.`);'
+o('C15', E, IC, IC.replace('d.inclinare, 0, 40, 20,', 'd.inclinare, 0, 40, 15,'), 'barca', 'înclinarea implicită, 15°')
+o('C16', E, IC, IC.replace('d.inclinare, 0, 40, 20,', 'd.inclinare, 0, 60, 20,'), 'barca', 'înclinarea până la 60°')
+o('C17', E, IC, IC.replace('d.inclinare, 0, 40, 20,', 'd.inclinare, -10, 40, 20,'), 'barca', 'înclinarea și înainte (negativă)')
 RH = 'const rh = Math.max(BARCA.butucMin, Math.round(BARCA.butucRap * D * 10) / 10), r0 = rh - 0.4;'
 o('C18', E, RH, RH.replace('Math.round(BARCA.butucRap * D * 10) / 10', 'BARCA.butucRap * D'), 'barca', 'raza butucului, nerotunjită la zecime')
 o('C19', E, K, K.replace('butucRap: 0.09,', 'butucRap: 0.1,'), 'barca', 'butucul, 20 % din diametru')
@@ -62,7 +66,8 @@ o('C23', E, K, K.replace('tMin: 1.6,', 'tMin: 1.2,'), 'barca', 'rădăcina cea m
 o('C24', E, K, K.replace('tMax: 3,', 'tMax: 4,'), 'barca', 'rădăcina cea mai groasă, 4')
 B = 'const beta = (r: number) => Math.atan(P / (2 * Math.PI * r));'
 o('C25', E, B, B.replace('(2 * Math.PI * r)', '(Math.PI * r)'), 'barca', 'unghiul paletei din pasul pe jumătate de tură')
-CO = 'bRad: beta(rh), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)), acoperire: z * arie / (Math.PI * R * R) };'
+# 3.Bs (23.12): C26–C29, A04, A05 mutate pe codul de azi (7b6a82ede, 3.Cm-4: cotele întorc și `avert`, după acoperire)
+CO = 'bRad: beta(rh), bVarf: beta(R), consola: 0.2 / Math.tan(beta(R)), acoperire: z * arie / (Math.PI * R * R), avert };'
 o('C26', E, CO, CO.replace('consola: 0.2 /', 'consola: 0.3 /'), 'barca', 'consola, pe strat de 0,3')
 o('C27', E, CO, CO.replace('bRad: beta(rh),', 'bRad: beta(r0),'), 'barca', 'unghiul de la butuc, luat la rădăcina din butuc')
 o('C28', E, CO, CO.replace('bVarf: beta(R),', 'bVarf: beta(0.7 * R),'), 'barca', 'unghiul „de la vârf”, luat la 70 % din rază')
@@ -90,26 +95,33 @@ o('P05', E, G1, 'BARCA.radacina + (1 - BARCA.radacina) * x / BARCA.plin', 'barca
 G2 = 'Math.sqrt(Math.max(0, 1 - ((x - BARCA.plin) / (1 - BARCA.plin)) ** 2));\n      const t = tRad'
 o('P06', E, G2, G2.replace('Math.sqrt(Math.max(0, 1 - ((x - BARCA.plin) / (1 - BARCA.plin)) ** 2));', 'Math.max(0, 1 - ((x - BARCA.plin) / (1 - BARCA.plin)) ** 2);'), 'barca', 'conturul spre vârf, parabolic (nu eliptic)')
 o('P07', E, G2, G2.replace('Math.sqrt(Math.max(0, 1 - ((x - BARCA.plin) / (1 - BARCA.plin)) ** 2));', 'Math.sqrt(1 - ((x - BARCA.plin) / (1 - BARCA.plin)) ** 2);'), 'barca', 'conturul spre vârf, fără garda radicalului')
-TT = 'const t = tRad - (tRad - BARCA.tVarf) * x;\n      const roteste = (cc: number) => sectiuneBarca'
-o('P08', E, TT, TT.replace('const t = tRad - (tRad - BARCA.tVarf) * x;', 'const t = tRad;'), 'barca', 'paleta la fel de groasă până la vârf')
+# 3.Bs (23.12): mutată pe codul de azi (769112743, 3.Cm-6: după grosime nu mai vine `roteste`, ci comentariul corzii;
+# rândul grosimii e unic singur)
+TT = 'const t = tRad - (tRad - BARCA.tVarf) * x;'
+o('P08', E, TT, 'const t = tRad;', 'barca', 'paleta la fel de groasă până la vârf')
 o('P09', E, K, K.replace('tVarf: 0.8,', 'tVarf: 1,'), 'barca', 'vârful gros de 1')
 o('P10', E, 'cmax = lat / 100 * R, N = BARCA.statii;', 'cmax = lat / 100 * D, N = BARCA.statii;', 'barca', 'lățimea, față de diametru')
-CC = 'let c = Math.max(x >= 0.5 ? 2.5 * t : t, cmax * g), sec = roteste(c);\n      for (let k = 0; k < 40'
+# 3.Bs (23.12): P11, P12, P14–P16 mutate pe codul de azi (769112743, 3.Cm-6: coarda, pasul dintre palete și strângerea
+# ei stau în apelul `sectiunePaleta(profil, b, c0, U, cMin, pasi)`, comun cu elicea și rotorul; otrăvurile schimbă argumentele
+# apelului elicei de barcă, deci doar ea)
+CC = 'const sec = sectiunePaleta(cc => sectiuneBarca(cc, t), b, Math.max(x >= 0.5 ? 2.5 * t : t, cmax * g), BARCA.umplere * 2 * Math.PI * r / z, t, 40);'
 o('P11', E, CC, CC.replace('2.5 * t : t', '1.5 * t : t'), 'barca', 'vârful, strâns la 1,5 grosimi')
 o('P12', E, CC, CC.replace('cmax * g)', 'cmax)'), 'barca', 'coarda fără contur (paleta dreaptă, cu rădăcina lată)')
 o('P13', E, K, K.replace('umplere: 0.85,', 'umplere: 1,'), 'barca', 'paletele umplu tot pasul (se ating)')
-U = 'const U = BARCA.umplere * 2 * Math.PI * r / z;'
-o('P14', E, U, U.replace('/ z;', '/ (z - 1);'), 'barca', 'pasul dintre palete, ca la o paletă mai puțin')
-o('P15', E, 'for (let k = 0; k < 40 && latime(sec) > U; k++) { c = Math.max(t, c * U / latime(sec) * 0.995); sec = roteste(c); }\n      // punctul cel mai de jos', 'for (let k = 0; k < 0 && latime(sec) > U; k++) { c = Math.max(t, c * U / latime(sec) * 0.995); sec = roteste(c); }\n      // punctul cel mai de jos', 'barca', 'coarda nu se mai strânge la limită')
-o('P16', E, 'for (let k = 0; k < 40 && latime(sec) > U; k++) { c = Math.max(t, c * U / latime(sec) * 0.995); sec = roteste(c); }\n      // punctul cel mai de jos', 'for (let k = 0; k < 1 && latime(sec) > U; k++) { c = Math.max(t, c * U / latime(sec) * 0.995); sec = roteste(c); }\n      // punctul cel mai de jos', 'barca', 'coarda se strânge o singură dată (rămâne peste limită)')
+o('P14', E, CC, CC.replace('Math.PI * r / z, t, 40);', 'Math.PI * r / (z - 1), t, 40);'), 'barca', 'pasul dintre palete, ca la o paletă mai puțin')
+o('P15', E, CC, CC.replace(', t, 40);', ', t, 0);'), 'barca', 'coarda nu se mai strânge la limită')
+o('P16', E, CC, CC.replace(', t, 40);', ', t, 1);'), 'barca', 'coarda se strânge o singură dată (rămâne peste limită)')
 ZM = 'const zmin = Math.min(...sec.map(p => p[1])), u = urca(r);\n      return { r, sec: sec.map(([s, h]): P2 => [s, u > 0 ? h - zmin + u : h - zmin]), rot:'
 o('P17', E, ZM, ZM.replace('const zmin = Math.min(...sec.map(p => p[1])), u', 'const zmin = Math.min(...sec.map(p => p[1])) - 0.3, u'), 'barca', 'paleta la 0,3 mm deasupra mesei (în aer)')
-RO = 'rot: inc * Math.PI / 180 * x * x, lat: latime(sec),'
+# 3.Bs (23.12): P18–P21 mutate pe codul de azi (769112743, 3.Cm-6: `latime` a devenit `latimePeCerc`, comună)
+RO = 'rot: inc * Math.PI / 180 * x * x, lat: latimePeCerc(sec),'
 o('P18', E, RO, RO.replace('* x * x,', '* x,'), 'barca', 'înclinarea, liniară pe paletă')
 o('P19', E, RO, RO.replace('rot: inc *', 'rot: -inc *'), 'barca', 'paletele înclinate înainte')
 o('P20', E, RO, RO.replace('rot: inc * Math.PI / 180 * x * x,', 'rot: 0,'), 'barca', 'fără înclinare')
 o('P21', E, RO, RO.replace('Math.PI / 180', 'Math.PI / 200'), 'barca', 'înclinarea în grade centezimale')
-RT = 'const roteste = (cc: number) => sectiuneBarca(cc, t).map(([u, v]): P2 => [(u - cc / 2) * Math.cos(b) - v * Math.sin(b), (u - cc / 2) * Math.sin(b) + v * Math.cos(b)]);'
+# 3.Bs (23.12): P22, P23 mutate pe codul de azi (769112743, 3.Cm-6: rotirea secțiunii cu β, în jurul mijlocului corzii, e acum
+# o singură funcție, `sectiunePaleta`, comună cu elicea și rotorul: otrava le atinge și pe ele, setul o judecă pe cea de barcă)
+RT = 'const roteste = (cc: number) => profil(cc).map(([u, v]): P2 => [(u - cc / 2) * Math.cos(b) - v * Math.sin(b), (u - cc / 2) * Math.sin(b) + v * Math.cos(b)]);'
 o('P22', E, RT, RT.replace('(u - cc / 2) * Math.cos(b) - v * Math.sin(b)', '(u - cc / 2) * Math.cos(b) + v * Math.sin(b)'), 'barca', 'secțiunea forfecată, nu rotită')
 o('P23', E, RT, RT.replace('(u - cc / 2) * Math.cos(b) - v', 'u * Math.cos(b) - v'), 'barca', 'secțiunea rotită în jurul muchiei, nu al mijlocului corzii (înclinarea se mută)')
 
@@ -149,19 +161,20 @@ FA = 'Array.from({ length: n / 2 - 1 }, (_, j): [number, number, number][] => [[
 o('M04', E, FA, FA.replace('length: n / 2 - 1 }', 'length: n / 2 - 2 }'), 'barca', 'fâșia capătului, cu un pătrat lipsă (corp deschis)')
 o('M05', E, 'const f = st.rot ? th + semn * (s / st.r + st.rot) : th + semn * s / st.r;', 'const f = st.rot ? th + semn * s / st.r + st.rot : th + semn * s / st.r;', 'barca',
   'înclinarea nu urmează sensul (stânga nu mai e oglinda dreptei)')
-o('V01', E, 'if (Number.isFinite(+(d.palete as number)) && q.z !== +(d.palete as number)) avert.push(tr`O elice de barcă are',
-  'if (Number.isFinite(+(d.palete as number)) && q.z === +(d.palete as number)) avert.push(tr`O elice de barcă are', 'barca', 'paletele în afara plajei, nespuse (și spuse când sunt în plajă)')
-o('V02', E, 'if (Number.isFinite(+(d.diametru as number)) && q.D !== +(d.diametru as number)) avert.push(tr`Diametrul unei elice de barcă',
-  'if (false) avert.push(tr`Diametrul unei elice de barcă', 'barca', 'diametrul în afara plajei, nespus')
-o('V03', E, 'avert.push(tr`O elice de barcă are între 3 și 5 palete: am făcut-o cu ${q.z}.`);', 'avert.push(tr`O elice de barcă are între 3 și 5 palete: am făcut-o cu ${d.palete}.`);', 'barca',
-  'avertismentul spune paletele cerute, nu cele făcute')
+# 3.Bs (23.12): V01–V03 mutate pe codul de azi (7b6a82ede, 3.Cm-4: avertismentul unui câmp în afara plajei îl pune `campElice`,
+# comună tuturor elicelor, din textul dat de apelant; otrăvurile lovesc doar apelurile paletelor și diametrului elicei de barcă)
+o('V01', E, Z, Z.replace('campElice(avert, d.palete,', 'campElice([], d.palete,'), 'barca', 'paletele în afara plajei, nespuse')
+o('V02', E, D, D.replace('campElice(avert, d.diametru,', 'campElice([], d.diametru,'), 'barca', 'diametrul în afara plajei, nespus')
+o('V03', E, Z, Z.replace('am făcut-o cu ${x}.`', 'am făcut-o cu ${d.palete}.`'), 'barca', 'avertismentul spune paletele cerute, nu cele făcute')
 o('V04', E, 'conicaDubla, senila, elice, eliceBarca, ventilator, roataPalete,', 'conicaDubla, senila, elice, ventilator, roataPalete,', 'barca', 'elicea de barcă scoasă din tipurile motorului')
 
 # Atelierul (e2e).
 F = '    ["propulsie", "Elice", [["elice", "Elice"], ["eliceBarca", "Elice de barcă"], ["ventilator", "Ventilator cu carcasă"], ["roataPalete", "Roată cu palete"]]],'
 o('E01', A, F, F.replace(', ["eliceBarca", "Elice de barcă"]', ''), 'e2e', 'elicea de barcă lipsește din galeria filei Elice')
 o('E02', A, F, F.replace('[["elice", "Elice"], ["eliceBarca", "Elice de barcă"],', '[["eliceBarca", "Elice de barcă"], ["elice", "Elice"],'), 'e2e', 'elicea de barcă, prima în galerie')
-ST = '    eliceBarca: { palete: 3, diametru: 40, pas: 1, latime: 100, inclinare: 20, pupa: 0, sens: "dreapta", gaura: "x", capac: "nu" },'
+# 3.Bs (23.12): E03–E10 mutate pe codul de azi (5190e662b, 3.Cm-7: starea editorului are și piesa, jocul, lungimea și urechile
+# duzei Kort)
+ST = '    eliceBarca: { palete: 3, diametru: 40, pas: 1, latime: 100, inclinare: 20, pupa: 0, sens: "dreapta", gaura: "x", capac: "nu", piesa: "elice", joc: 0.8, lungime: 0.5, urechi: 2 },'
 o('E03', A, ST, ST.replace('palete: 3,', 'palete: 4,'), 'e2e', 'editorul pornește cu 4 palete')
 o('E04', A, ST, ST.replace('diametru: 40,', 'diametru: 48,'), 'e2e', 'editorul pornește cu Ø48')
 o('E05', A, ST, ST.replace('pas: 1,', 'pas: 0.9,'), 'e2e', 'editorul pornește cu pasul 0,9')
@@ -169,7 +182,7 @@ o('E06', A, ST, ST.replace('latime: 100,', 'latime: 90,'), 'e2e', 'editorul porn
 o('E07', A, ST, ST.replace('inclinare: 20,', 'inclinare: 15,'), 'e2e', 'editorul pornește cu înclinarea 15°')
 o('E08', A, ST, ST.replace('sens: "dreapta",', 'sens: "stanga",'), 'e2e', 'editorul pornește pe stânga')
 o('E09', A, ST, ST.replace('gaura: "x",', 'gaura: "r",'), 'e2e', 'editorul pornește cu gaura rotundă')
-o('E10', A, ST, ST.replace('capac: "nu" }', 'capac: "da" }'), 'e2e', 'editorul pornește cu capac')
+o('E10', A, ST, ST.replace('capac: "nu",', 'capac: "da",'), 'e2e', 'editorul pornește cu capac')
 NL = 'const l = (d.latime ?? 100) !== 100 ? tr`, lățimea ${d.latime} %` : "", i = (d.inclinare ?? 20) !== 20 ? tr`, înclinarea ${d.inclinare}°` : "";'
 o('E11', A, NL, NL.replace('(d.latime ?? 100) !== 100', '(d.latime ?? 100) !== 85'), 'e2e', 'numele spune lățimea obișnuită')
 o('E12', A, NL, NL.replace('(d.inclinare ?? 20) !== 20', '(d.inclinare ?? 20) !== 0'), 'e2e', 'numele spune înclinarea obișnuită (și o tace pe cea de 0°)')
@@ -200,22 +213,29 @@ o('E30', A, 'alege("#at-eb-repede", v => { p.diametru = +v; });', 'alege("#at-eb
 o('E31', A, 'alege("#at-eb-sens", v => { p.sens = v; });', 'alege("#at-eb-sens", () => {});', 'e2e', 'sensul nu ajunge în piesă')
 o('E32', A, 'alege("#at-eb-gaura", v => { p.gaura = v; });', 'alege("#at-eb-gaura", () => {});', 'e2e', 'gaura nu ajunge în piesă')
 o('E33', A, 'alege("#at-eb-capac", v => { p.capac = v; });', 'alege("#at-eb-capac", () => {});', 'e2e', 'capacul nu ajunge în piesă')
-o('E34', A, 'camp("#at-eb-palete", 0, 3, 5, v => { p.palete = v; });', 'camp("#at-eb-palete", 0, 3, 6, v => { p.palete = v; });', 'e2e', 'câmpul paletelor primește 6')
-o('E35', A, 'camp("#at-eb-palete", 0, 3, 5, v => { p.palete = v; });', 'camp("#at-eb-palete", 0, 2, 5, v => { p.palete = v; });', 'e2e', 'câmpul paletelor primește 2')
-o('E36', A, 'camp("#at-eb-palete", 0, 3, 5, v => { p.palete = v; });', 'camp("#at-eb-palete", 1, 3, 5, v => { p.palete = v; });', 'e2e', 'paletele cu zecimi')
-o('E37', A, 'camp("#at-eb-diam", 1, 20, 120, v => { p.diametru = v; });', 'camp("#at-eb-diam", 0, 20, 120, v => { p.diametru = v; });', 'e2e', 'diametrul la milimetru')
-o('E38', A, 'camp("#at-eb-diam", 1, 20, 120, v => { p.diametru = v; });', 'camp("#at-eb-diam", 1, 20, 121, v => { p.diametru = v; });', 'e2e', 'diametrul peste 120')
-o('E39', A, 'camp("#at-eb-diam", 1, 20, 120, v => { p.diametru = v; });', 'camp("#at-eb-diam", 1, 19, 120, v => { p.diametru = v; });', 'e2e', 'diametrul sub 20')
-o('E40', A, 'camp("#at-eb-pas", 2, 0.5, 1.6, v => { p.pas = v; });', 'camp("#at-eb-pas", 1, 0.5, 1.6, v => { p.pas = v; });', 'e2e', 'pasul la zecime')
-o('E41', A, 'camp("#at-eb-pas", 2, 0.5, 1.6, v => { p.pas = v; });', 'camp("#at-eb-pas", 2, 0.5, 1.7, v => { p.pas = v; });', 'e2e', 'pasul peste 1,6')
-o('E42', A, 'camp("#at-eb-pas", 2, 0.5, 1.6, v => { p.pas = v; });', 'camp("#at-eb-pas", 2, 0.4, 1.6, v => { p.pas = v; });', 'e2e', 'pasul sub 0,5')
-o('E43', A, 'camp("#at-eb-lat", 0, 40, 150, v => { p.latime = v; });', 'camp("#at-eb-lat", 1, 40, 150, v => { p.latime = v; });', 'e2e', 'lățimea cu zecimi')
-o('E44', A, 'camp("#at-eb-lat", 0, 40, 150, v => { p.latime = v; });', 'camp("#at-eb-lat", 0, 40, 151, v => { p.latime = v; });', 'e2e', 'lățimea peste 150 %')
-o('E45', A, 'camp("#at-eb-lat", 0, 40, 150, v => { p.latime = v; });', 'camp("#at-eb-lat", 0, 39, 150, v => { p.latime = v; });', 'e2e', 'lățimea sub 40 %')
-o('E46', A, 'camp("#at-eb-inc", 0, 0, 40, v => { p.inclinare = v; });', 'camp("#at-eb-inc", 1, 0, 40, v => { p.inclinare = v; });', 'e2e', 'înclinarea cu zecimi')
-o('E47', A, 'camp("#at-eb-inc", 0, 0, 40, v => { p.inclinare = v; });', 'camp("#at-eb-inc", 0, 0, 41, v => { p.inclinare = v; });', 'e2e', 'înclinarea peste 40°')
-o('E48', A, 'camp("#at-eb-inc", 0, 0, 40, v => { p.inclinare = v; });', 'camp("#at-eb-inc", 0, -1, 40, v => { p.inclinare = v; });', 'e2e', 'înclinarea sub 0°')
-o('E49', A, 'camp("#at-eb-lat", 0, 40, 150, v => { p.latime = v; });', 'camp("#at-eb-lat", 0, 40, 150, v => { p.inclinare = v; });', 'e2e', 'câmpul lățimii schimbă înclinarea')
+# 3.Bs (23.12): E34–E49 mutate pe codul de azi (7b6a82ede, 3.Cm-4: câmpurile trec prin `campElice(id, p, cheie, zecimale, a, b,
+# cote)`, care rotunjește la zecimalele câmpului și aduce valoarea în plajă, cu mesajul motorului; nu mai prin `camp(id, a, b, f)`)
+FP = 'campElice("#at-eb-palete", p, "palete", 0, 3, 5, cote);'
+FD = 'campElice("#at-eb-diam", p, "diametru", 1, 20, 120, cote);'
+FS = 'campElice("#at-eb-pas", p, "pas", 2, 0.5, 1.6, cote);'
+FL = 'campElice("#at-eb-lat", p, "latime", 0, 40, 150, cote);'
+FI = 'campElice("#at-eb-inc", p, "inclinare", 0, 0, 40, cote);'
+o('E34', A, FP, FP.replace('0, 3, 5, cote', '0, 3, 6, cote'), 'e2e', 'câmpul paletelor primește 6')
+o('E35', A, FP, FP.replace('0, 3, 5, cote', '0, 2, 5, cote'), 'e2e', 'câmpul paletelor primește 2')
+o('E36', A, FP, FP.replace('0, 3, 5, cote', '1, 3, 5, cote'), 'e2e', 'paletele cu zecimi')
+o('E37', A, FD, FD.replace('1, 20, 120, cote', '0, 20, 120, cote'), 'e2e', 'diametrul la milimetru')
+o('E38', A, FD, FD.replace('1, 20, 120, cote', '1, 20, 121, cote'), 'e2e', 'diametrul peste 120')
+o('E39', A, FD, FD.replace('1, 20, 120, cote', '1, 19, 120, cote'), 'e2e', 'diametrul sub 20')
+o('E40', A, FS, FS.replace('2, 0.5, 1.6, cote', '1, 0.5, 1.6, cote'), 'e2e', 'pasul la zecime')
+o('E41', A, FS, FS.replace('2, 0.5, 1.6, cote', '2, 0.5, 1.7, cote'), 'e2e', 'pasul peste 1,6')
+o('E42', A, FS, FS.replace('2, 0.5, 1.6, cote', '2, 0.4, 1.6, cote'), 'e2e', 'pasul sub 0,5')
+o('E43', A, FL, FL.replace('0, 40, 150, cote', '1, 40, 150, cote'), 'e2e', 'lățimea cu zecimi')
+o('E44', A, FL, FL.replace('0, 40, 150, cote', '0, 40, 151, cote'), 'e2e', 'lățimea peste 150 %')
+o('E45', A, FL, FL.replace('0, 40, 150, cote', '0, 39, 150, cote'), 'e2e', 'lățimea sub 40 %')
+o('E46', A, FI, FI.replace('0, 0, 40, cote', '1, 0, 40, cote'), 'e2e', 'înclinarea cu zecimi')
+o('E47', A, FI, FI.replace('0, 0, 40, cote', '0, 0, 41, cote'), 'e2e', 'înclinarea peste 40°')
+o('E48', A, FI, FI.replace('0, 0, 40, cote', '0, -1, 40, cote'), 'e2e', 'înclinarea sub 0°')
+o('E49', A, FL, FL.replace('p, "latime",', 'p, "inclinare",'), 'e2e', 'câmpul lățimii schimbă înclinarea')
 o('E50', A, '$("#at-eb-pereche").onclick = adaugaPerecheElice;', '$("#at-eb-pereche").onclick = adaugaInLista;', 'e2e', '„Fă perechea” pune o singură elice')
 o('E51', A, 'value="${p.inclinare}"></label>', 'value="${p.latime}"></label>', 'e2e', 'câmpul înclinării arată lățimea')
 GB = 'const g = d.gaura === "r" ? tr(", gaură rotundă") : d.gaura === "b" ? tr(", pentru bară") : d.gaura === "nu" ? tr(", fără gaură") : "";\n      const l = (d.latime'

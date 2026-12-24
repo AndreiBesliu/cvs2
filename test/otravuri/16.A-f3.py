@@ -27,8 +27,9 @@ o('H02', PF, "    rez.push([r0 > rl ? r0 : rl + PAS_TREAPTA, h]);", "    rez.pus
 o('H03', PF, "export const FELURI_PROFIL = ['rotunjire', 'ogee', 'ogee-roman', 'panou'] as const;",
   "export const FELURI_PROFIL = ['rotunjire', 'ogee', 'ogee-roman'] as const;", 'm', 'panoul ridicat fără puncte')
 # Din 16.A↑f-5, lista are și 'desenata' (ancora adusă la zi în 16.A↑f-6).
-o('H04', FZ, "export const FELURI_CU_CAM = ['plata', 'v', 'gravare', 'bila', 'toroidala', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata'] as const;",
-  "export const FELURI_CU_CAM = ['plata', 'v', 'gravare', 'bila', 'toroidala', 'desenata'] as const;", 'm', 'profilurile rămân „în curând”')
+# 3.Bs (23.12): mutată pe codul de azi (bcd9306ff, 17.C↑a: lista are acum și burghiul, înaintea profilurilor)
+o('H04', FZ, "'toroidala', 'burghiu', 'rotunjire', 'ogee', 'ogee-roman', 'panou', 'desenata'] as const;",
+  "'toroidala', 'burghiu', 'desenata'] as const;", 'm', 'profilurile rămân „în curând”')
 o('H05', FZ, "  if (puncte !== null) return { ...baza, forma: { tip: 'profil', puncte } };\n", '', 'm',
   'copia unui profil pentru document fără siluetă (o plată)')
 # ── Fereastra (partea pură) ──────────────────────────────────────────────────────────────────────────────────────────

@@ -48,17 +48,22 @@ o('F12', PL, "  if (x.format !== 'svg' && x.format !== 'dxf' && x.format !== 'pd
   "  if (x.format !== 'svg' && x.format !== 'dxf' && x.format !== 'pdf' && x.format !== 'ai') return null;", 'u',
   'un format necunoscut e citit ca profil')
 # Arhiva pe strat (§6).
-o('F13', LA, "    nume: `${k + 1}-${p.nume[s]}.${p.format}`,", "    nume: `${k}-${p.nume[s]}.${p.format}`,", 'u',
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e, 22ce3d0cb: arhiva vine din `straturiScrise`, cu `numeStrat` și `doar`; numele pe un singur rând)
+o('F13', LA, "nume: `${k + 1}-${numeStrat(x)}.${p.format}`", "nume: `${k}-${numeStrat(x)}.${p.format}`", 'u',
   'fișierele arhivei numerotate de la 0')
-o('F14', LA, '  const fisiere = STRATURI_LASER.filter((s) => v.entitati.some((e) => e.strat === s)).map((s, k) => ({',
-  '  const fisiere = STRATURI_LASER.map((s, k) => ({', 'u', 'un fișier și pentru stratul fără forme')
-o('F15', LA, "text: scrie({ ...v, entitati: v.entitati.filter((e) => e.strat === s) }),", 'text: scrie(v),', 'u',
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e, 22ce3d0cb: arhiva vine din `straturiScrise`, cu `numeStrat` și `doar`; straturile fără forme, adăugate la capăt, goale)
+o('F14', LA, '  const fisiere = scrise.map((x, k) => ({',
+  '  const fisiere = [...scrise, ...STRATURI_LASER.filter((s) => !scrise.some((x) => x.strat === s)).map((s) => ({ strat: s, entitati: [] }))].map((x, k) => ({',
+  'u', 'un fișier și pentru stratul fără forme')
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e, 22ce3d0cb: arhiva vine din `straturiScrise`, cu `numeStrat` și `doar`; fișierul stratului vine din `doar(x)`)
+o('F15', LA, 'text: scrie(doar(x)) }));', 'text: scrie(v) }));', 'u',
   'fiecare fișier al arhivei cu toate straturile')
 # Scriitorii (§4, §5).
 o('F16', SV, 'fill-rule="evenodd" stroke="none"/>', 'fill-rule="nonzero" stroke="none"/>', 'u',
   'gravarea umplută cu regula nonzero (insula se umple)')
-o('F17', SV, "    const nume = cote?.nume ?? (stil ? stil.nume[sl] : s), culoare",
-  "    const nume = cote?.nume ?? s, culoare", 'u', 'numele stratului din profil ignorat în SVG')
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: numele și culoarea pe rânduri separate, cu felia pe Z întâi)
+o('F17', SV, "    const nume = fz?.nume ?? cote?.nume ?? (stil ? stil.nume[sl] : s);",
+  "    const nume = fz?.nume ?? cote?.nume ?? s;", 'u', 'numele stratului din profil ignorat în SVG')
 o('F18', SV, 'stroke-width="${nr(cote?.grosime ?? stil?.grosime ?? grosime)}">', 'stroke-width="${nr(cote?.grosime ?? grosime)}">', 'u',
   'grosimea profilului ignorată în SVG')
 o('F19', SV, '    if (c === null || !ultim || ultim.element !== e.element || ultimCapete === null || !acelasiPunct(ultimCapete[1], c[0])) gata();',
@@ -72,14 +77,21 @@ o('F21', PD, "...inchise.map((g) => cale(subcalePdf(g, true))), 'f*');", "...inc
   'umplerea PDF nonzero (f în loc de f*)')
 o('F22', PD, "      continut.push('q', `${nr(stil.grosime)} w`);", "      continut.push('q', '0.1 w');", 'u',
   'grosimea profilului ignorată în PDF (fără hairline)')
-o('F23', PD, ' : laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s}) >>`),', ' : s}) >>`),', 'u',
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: numele grupului opțional vine din `numeStrat`, cu felia pe Z întâi)
+o('F23', PD, "    : s === 'COTE' ? v.stratCote?.nume ?? s : laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s);",
+  "    : s === 'COTE' ? v.stratCote?.nume ?? s : s);", 'u',
   'numele straturilor PDF din profil ignorate')
 o('F24', DX, "laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s);", 's);', 'u', 'numele stratului din profil ignorat în DXF')
-o('F25', DX, ": v.stilLaser?.culori[s] ?? CULORI_SVG[s]);", ': CULORI_SVG[s]);', 'u', 'culoarea din profil ignorată în DXF')
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: culoarea feliei pe Z întâi, deci încă o paranteză)
+o('F25', DX, ": v.stilLaser?.culori[s] ?? CULORI_SVG[s]));", ': CULORI_SVG[s]));', 'u', 'culoarea din profil ignorată în DXF')
 # Fereastra.
-o('E01', FL, '    if (!m || probleme.length > 0) return;', '    if (!m) return;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (915079f99: Exportă se oprește și cât feliile pe Z nu sunt gata, `feliiOpresc`)
+# Practic echivalentă: butonul Exportă are aceeași condiție în `disabled` (FisaLaser.tsx), iar `exporta` se cheamă doar din
+# clicul lui, deci cu probleme handlerul nu se atinge. A scăpat la rularea 3.Bs (24.12), cum se aștepta.
+o('E01', FL, '    if (!m || probleme.length > 0 || feliiOpresc) return;', '    if (!m || feliiOpresc) return;', 'e2e',
   'un profil cu probleme se exportă (dacă butonul n-ar fi oprit)')
-o('E02', FL, 'data-laser="exporta" disabled={m === null || probleme.length > 0}', 'data-laser="exporta" disabled={m === null}', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (915079f99: butonul se oprește și cât feliile pe Z nu sunt gata, `feliiOpresc`)
+o('E02', FL, 'data-laser="exporta" disabled={m === null || probleme.length > 0 || feliiOpresc}', 'data-laser="exporta" disabled={m === null || feliiOpresc}', 'e2e',
   'Exportă nu se oprește la o problemă')
 o('E03', FL, " regleaza({ format: f, ...(f === 'dxf' ? { gravare: 'linie' } : {}) }); }}>", ' regleaza({ format: f }); }}>', 'e2e',
   'DXF-ul păstrează gravarea umplută')
@@ -101,8 +113,9 @@ o('F27', 'src/io/laser.ts', "    if (o) grupeUmplere[e.idLume] = `${e.instanta}/
   'toate operațiile instanței într-o singură umplere (două operații suprapuse se anulează)')
 o('F28', 'src/io/vectori.ts', '    const k = v.grupeUmplere?.[e.element] ?? e.element;', '    const k = e.element;', 'u',
   'câte o umplere pe element: insula buzunarului se gravează')
-o('F29', PD, "        for (const grupa of peGrupeUmplere(v, v.entitati.filter((e) => e.strat === s))) {",
-  "        for (const grupa of [v.entitati.filter((e) => e.strat === s)]) {", 'u', 'PDF-ul umple tot stratul într-o singură umplere')
+# 3.Bs (23.12): mutată pe codul de azi (6803dc58e: entitățile stratului vin din `straturiScrise`, ca `din`)
+o('F29', PD, "        for (const grupa of peGrupeUmplere(v, din)) {",
+  "        for (const grupa of [din]) {", 'u', 'PDF-ul umple tot stratul într-o singură umplere')
 o('F30', PL, "  if (!culori || !nume || (typeof x.grosime !== 'number' && x.grosime !== null)) return null;",
   "  if (!culori || !nume || typeof x.grosime !== 'number') return null;", 'u', 'grosimea golită pierde tot Personalizatul')
 o('E10', FL, "  const grosime = !Number.isFinite(profil.grosime) ? '—' : limba()", "  const grosime = limba()", 'e2e',

@@ -33,7 +33,8 @@ o('W02', VO, "  if (v?.perna === null) delete r['perna'];", "  if (v?.perna === 
 # W03 (ramura care punea perna documentului înapoi, fără valori din dialog) era echivalentă: `{ ...o }` o aduce deja; scoasă
 # din cod, odată cu otrava.
 o('D01', DE, "        tesire: { sectiune }, perna, fundPlat,", "        tesire: { sectiune }, fundPlat,", 'e2e', 'perna rândului nu ajunge în Exportă')
-o('D02', DE, "&& incrucisarileBune && peretiiBuni && perneleBune && supracursaBuna", "&& incrucisarileBune && peretiiBuni && supracursaBuna", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (0a514bd1a: `texturileBune` intră între perne și supracursă)
+o('D02', DE, "&& incrucisarileBune && peretiiBuni && perneleBune && texturileBune && supracursaBuna", "&& incrucisarileBune && peretiiBuni && texturileBune && supracursaBuna", 'e2e',
   'o bandă greșită nu oprește Exportă')
 o('D03', DE, "    perna: p !== undefined && (p.tip !== 'tesire' || campuriPernaGresite(p).length === 0),", "    perna: true,", 'e2e',
   'verdictul pernei mereu bun: motivul lipsește din grup')

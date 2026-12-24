@@ -30,7 +30,7 @@ o('U03', S, 'const RE_ID = /^[a-z][a-z0-9-]{0,39}(?:\\.[a-z0-9-]{1,40}){0,3}$/;'
   'un id cu majuscule (altceva decât un id din cod) trece')
 o('U04', S, 'const RE_REZULTAT = /^(?:ok|motiv\\.[a-z0-9-]{1,60}(?:\\.[a-z0-9-]{1,40}){0,2})$/;', 'const RE_REZULTAT = /^.{1,200}$/;', 'contract',
   'rezultatul unei acțiuni poate fi orice text')
-o('U05', S, 'return intreg(n, 1, REPETARI_MAX) ?', 'return intreg(n, 1, Number.MAX_SAFE_INTEGER) ?', 'contract', 'repetările n-au plafon')
+o('U05', S, "      if (n === undefined) return { fel: 'actiune', t, id: i, de, rez };\n      return intreg(n, 1, REPETARI_MAX) ?", "      if (n === undefined) return { fel: 'actiune', t, id: i, de, rez };\n      return intreg(n, 1, Number.MAX_SAFE_INTEGER) ?", 'contract', 'repetările n-au plafon')
 o('U06', S, "  if (!o || !intreg(o['t'], 0, acum)) return null;", "  if (!o || !intreg(o['t'], 0, SESIUNE_MAX_MS)) return null;", 'contract',
   'un eveniment de după trimiterea lotului (din viitor) trece')
 o('U07', S, 'evenimente.length > EVENIMENTE_PE_LOT) return null;', 'evenimente.length > 10 * EVENIMENTE_PE_LOT) return null;', 'contract',
@@ -76,9 +76,13 @@ o('U23', I, "  ['lotMinute', 'lot'], ['zileEvenimente', 'evenimente'], ['zileSum
 # Serverul (`functions/test/utilizare.emulator.test.ts`), pe emulatoare.
 o('F01', AU, "    if (!cont.exists && !staff.exists) throw new HttpsError('permission-denied',", "    if (false) throw new HttpsError('permission-denied',", 'server',
   'un om logat fără cont deschis trimite loturi')
-o('F02', AU, '    if (!setari.colectare || existent.exists) return { ...raspuns, scris: false };', '    if (existent.exists) return { ...raspuns, scris: false };',
+# 3.Bs (23.12): mutată pe codul de azi (63b5d444f: lotul fără evenimente și fără aruncate nu se scrie, în aceeași condiție)
+o('F02', AU, '    if (!setari.colectare || existent.exists || (l.evenimente.length === 0 && aruncate === 0)) return { ...raspuns, scris: false };',
+  '    if (existent.exists || (l.evenimente.length === 0 && aruncate === 0)) return { ...raspuns, scris: false };',
   'server', 'colectarea oprită din Setări nu oprește nimic')
-o('F03', AU, '    if (!setari.colectare || existent.exists) return { ...raspuns, scris: false };', '    if (!setari.colectare) return { ...raspuns, scris: false };',
+# 3.Bs (23.12): mutată pe codul de azi (63b5d444f: lotul fără evenimente și fără aruncate nu se scrie, în aceeași condiție)
+o('F03', AU, '    if (!setari.colectare || existent.exists || (l.evenimente.length === 0 && aruncate === 0)) return { ...raspuns, scris: false };',
+  '    if (!setari.colectare || (l.evenimente.length === 0 && aruncate === 0)) return { ...raspuns, scris: false };',
   'server', 'o reîncercare a aceluiași lot cade pe documentul existent cu o eroare')
 o('F04', AU, '    if (pana >= LOTURI_PE_ORA) throw', '    if (pana > LOTURI_PE_ORA) throw', 'server', 'plafonul lasă un lot în plus pe oră')
 o('F05', AU, '.doc(`${uid}_${ora}`);', '.doc(uid);', 'server', 'contorul nu se schimbă cu ora: după un ceas plin, contul rămâne oprit')
@@ -100,7 +104,9 @@ o('F14', AU, "  const cerute = setariUtilizareCerute(d['setari']);", "  const ce
   'setările greșite sunt înlocuite tăcut cu implicitele, în loc să fie refuzate')
 
 # Regulile (`functions/test/reguli.emulator.test.ts`), pe emulator.
-o('R01', FR, "allow get: if ((id == 'conturi' || id == 'utilizare') && eOwner())", "allow get: if (id == 'conturi' && eOwner()) || (id == 'utilizare' && request.auth != null)",
+# 3.Bs (23.12): mutată pe codul de azi (8043c9e18: owner-ul citește și setările aplicației, `aplicatie`, în aceeași regulă)
+o('R01', FR, "allow get: if ((id == 'conturi' || id == 'utilizare' || id == 'aplicatie') && eOwner())",
+  "allow get: if ((id == 'conturi' || id == 'aplicatie') && eOwner()) || (id == 'utilizare' && request.auth != null)",
   'reguli', 'setările utilizării le citește oricine e logat')
 o('R02', FR, '    // Loturile utilizării (ADR 0262) și contoarele lor pe oră', '    match /utilizare/{id} {\n      allow read: if eOwner();\n    }\n    // Loturile utilizării (ADR 0262) și contoarele lor pe oră',
   'reguli', 'owner-ul citește loturile din client (adminul ar trebui să vadă doar sumele zilei)')
@@ -133,3 +139,4 @@ SETURI = {
 E2E = ['test/e2e-emulator/utilizatori.emulator.spec.ts']
 SU1 = (E2E[0], 'setările utilizării')
 GREP = {k: SU1 for k in ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09']}
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): U05.

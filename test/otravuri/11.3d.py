@@ -43,9 +43,14 @@ o('M03', UL, '    if (ale.has(n)) Object.defineProperty(locuri, n, { value: (vec
   '    if (ale.has(n)) (locuri as Record<string, LocUreche[]>)[n] = (vechi as Record<string, LocUreche[]>)[k] as LocUreche[];', 'model',
   'cheia „__proto__” atribuită, nu pusă: schimbă prototipul')
 o('M04', UL, "  return mod === undefined || mod === 'alese' ? rest : { ...rest, mod };", '  return rest;', 'model', 'rolul salvat pierde și modurile-reguli')
-o('M05', 'src/model/degrupare.ts', '[cuNoduri(o, noduri)]', '[{ ...o, noduri }]', 'model', 'degruparea lasă locurile celorlalte părți')
-o('M06', 'src/model/grupare.ts', 'operatii.push(cuNoduri({ ...o, id: idLiber(o.id, idOperatii) }, o.noduri.map((n) => redenumite.get(n) ?? n), redenumite));',
-  'operatii.push({ ...o, id: idLiber(o.id, idOperatii), noduri: o.noduri.map((n) => redenumite.get(n) ?? n) });', 'model',
+# 3.Bs (23.12): mutată pe codul de azi (73d824d34: degruparea trece întâi operația prin matricea copilului, `x`, apoi o
+# împinge cu `cuNoduri`; otrava pune nodurile fără să curețe locurile, ca înainte).
+o('M05', 'src/model/degrupare.ts', 'operatii.push(cuNoduri(x, noduri));', 'operatii.push({ ...x, noduri });', 'model',
+  'degruparea lasă locurile celorlalte părți')
+# 3.Bs (23.12): mutată pe codul de azi (73d824d34: gruparea trece întâi operația prin matricea rădăcinii, `m`, apoi
+# `cuNoduri` cu redenumirile; otrava pune nodurile redenumite fără locurile redenumite, ca înainte).
+o('M06', 'src/model/grupare.ts', 'operatii.push(cuNoduri({ ...m, id: idLiber(o.id, idOperatii) }, o.noduri.map((n) => redenumite.get(n) ?? n), redenumite));',
+  'operatii.push({ ...m, id: idLiber(o.id, idOperatii), noduri: o.noduri.map((n) => redenumite.get(n) ?? n) });', 'model',
   'gruparea nu redenumește locurile')
 o('M07', 'src/model/taiere.ts', '        return cuNoduri({ ...structuredClone(baza), id: x.id, tip: x.tip, latura: x.latura }, [...x.noduri]);',
   '        return { ...structuredClone(baza), id: x.id, tip: x.tip, latura: x.latura, noduri: [...x.noduri] };', 'model',
@@ -99,7 +104,7 @@ o('A06', VO, "  if (dialog.mod !== 'alese') delete imbinate['locuri'];\n  if (di
 o('A07', VO, '  const { alese: _alese, ...dialog } = v;\n  void _alese;\n', '  const dialog = v;\n', 'ui', 'numărul arătat intră în document')
 # Interfața (e2e).
 o('E01', 'src/app/ExportConectat.tsx', "alese: numarUrechiAlese(o) }", 'alese: 0 }', 'e2e', 'fereastra arată mereu 0 urechi alese')
-o('E02', 'src/ui/DialogExport.tsx', 'data-camp="urechi-numar" disabled={doarCitire || faraNumar(p.modUrechi)}', 'data-camp="urechi-numar" disabled={doarCitire}',
+o('E02', 'src/ui/FisaOperatie.tsx', 'data-camp="urechi-numar" disabled={doarCitire || faraNumar(p.modUrechi)}', 'data-camp="urechi-numar" disabled={doarCitire}',
   'e2e', 'numărul rămâne de scris cu „alese pe desen”')
 o('E03', 'src/app/ModUrechi.tsx', '      if (!g.mutata) {', '      if (false) {', 'e2e', 'un clic pe ureche n-o scoate')
 
@@ -110,3 +115,4 @@ SETURI = {
     'ui': ['test/unit/urechiAleseCalcul.test.ts', 'test/unit/urechi.dialog.test.ts'],
 }
 E2E = ['test/e2e/urechi-alese.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02.

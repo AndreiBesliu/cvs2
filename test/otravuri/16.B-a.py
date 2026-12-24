@@ -60,7 +60,8 @@ o('A18', HE, "retragere: retragereMuchie(f.puncte, adancime) - dec,", "retragere
 o('A19', FO, "        {decalareAplicabila(p) && (", "        {false && decalareAplicabila(p) && (", 'e2e', 'fișa n-are câmpul decalării')
 o('A20', DE, "    const decalare = dec !== undefined ? { decalare: dec } : {};", "    const decalare = {};", 'e2e',
   'Exportă nu duce decalarea în valorile operației')
-o('A21', DE, "    && decalariBune && supracursaBuna", "    && supracursaBuna", 'e2e', 'exportul pornește cu o decalare în afara limitelor')
+# 3.Bs (23.12): mutată pe codul de azi (8fbf38ba3 și după: între decalări și supracursă au intrat canelurile, încrucișările și restul)
+o('A21', DE, "    && decalariBune && canelurileBune", "    && canelurileBune", 'e2e', 'exportul pornește cu o decalare în afara limitelor')
 o('A22', DE, "      decalare: text(o.valori.decalare ?? 0),", "      decalare: '0',", 'e2e', 'fereastra redeschisă nu citește decalarea din document')
 o('A23', EC, "        ...(o.tip === 'profil' && o.decalare !== undefined ? { decalare: o.decalare } : {}),", '', 'e2e',
   'rândul din document fără decalare: un Exportă fără schimbare ar șterge-o')

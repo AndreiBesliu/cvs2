@@ -95,13 +95,15 @@ o('C09', CA, '        for (let k = 1; k < m; k++) if (E[3 * k + 2]! > z) z = E[3
 o('C10', CA, '        if (!(v[rand + i]! >= z)) v[rand + i] = susFloat32(z);', '        v[rand + i] = susFloat32(z);', 'nucleu', 'ultimul triunghi câștigă, nu cel mai înalt')
 o('C11', CA, '        let z = E[2]!;', '        let z = (C[2]! + C[5]! + C[8]!) / 3;', 'nucleu', 'cota din fâșia rândului, nu din celulă')
 o('C13', CA, '  const v = new Float32Array(nx * (j1 - j0)).fill(NaN), ox', '  const v = new Float32Array(nx * (j1 - j0)), ox', 'nucleu', 'golul e 0, nu NaN')
-o('C14', CA, 'A[3 * q + 2] = A[3 * q + 2]! - oz + 0;', 'A[3 * q + 2] = A[3 * q + 2]! + 0;', 'nucleu', 'câmpul nu scade baza cutiei')
+o('C14', CA, '  for (let o = 0; o < T.length; o += 9) {\n    for (let q = 0; q < 3; q++) {\n      punctAsezat(p, T[o + 3 * q]!, T[o + 3 * q + 1]!, T[o + 3 * q + 2]!, A, 3 * q);\n      A[3 * q] = A[3 * q]! - ox + 0; A[3 * q + 1] = A[3 * q + 1]! - oy + 0; A[3 * q + 2] = A[3 * q + 2]! - oz + 0;', '  for (let o = 0; o < T.length; o += 9) {\n    for (let q = 0; q < 3; q++) {\n      punctAsezat(p, T[o + 3 * q]!, T[o + 3 * q + 1]!, T[o + 3 * q + 2]!, A, 3 * q);\n      A[3 * q] = A[3 * q]! - ox + 0; A[3 * q + 1] = A[3 * q + 1]! - oy + 0; A[3 * q + 2] = A[3 * q + 2]! + 0;', 'nucleu', 'câmpul nu scade baza cutiei')
 o('C16', CA, '      const i0 = Math.max(ia, prima(sx, c)), i1 = Math.min(ib, ultima(dx, c)), rand = (j - j0) * nx;',
   '      const i0 = Math.max(ia, prima(sx, c)), i1 = Math.min(ib, ultima(dx, c)), rand = j * nx;', 'nucleu', 'rândul benzii socotit de la 0')
 
 # ── Calculul workerului ─────────────────────────────────────────────────────────────────────────────────────────────
-o('W01', CM, "  if (rauA !== null) return { raspuns: { tip: 'camp', ok: false, motiv: rauA }, transfer: [] };\n", '', 'nucleu', 'așezarea nevalidată în worker')
-o('W02', CM, "  if (rauG !== null) return { raspuns: { tip: 'camp', ok: false, motiv: rauG }, transfer: [] };\n", '', 'nucleu', 'grila nevalidată în worker')
+# 3.Bs (23.12): mutată pe codul de azi (ad8c96bb3: refuzul workerului poartă felul cererii, `tip: c.tip`, nu doar 'camp')
+o('W01', CM, "  if (rauA !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauA }, transfer: [] };\n", '', 'nucleu', 'așezarea nevalidată în worker')
+# 3.Bs (23.12): mutată pe codul de azi (ad8c96bb3: refuzul workerului poartă felul cererii, `tip: c.tip`, nu doar 'camp')
+o('W02', CM, "  if (rauG !== null) return { raspuns: { tip: c.tip, ok: false, motiv: rauG }, transfer: [] };\n", '', 'nucleu', 'grila nevalidată în worker')
 o('W03', CM, 'c.j0 < c.j1 && c.j1 <= g.ny)', 'c.j0 < c.j1)', 'nucleu', 'banda peste capătul grilei')
 o('W04', CM, '      cutie: cutieRetea(r.T),', '      cutie: { min: [0, 0, 0], max: [0, 0, 0] },', 'nucleu', 'cutia rețelei netrimisă')
 o('W05', CM, 'scoase: r.scoase, fel: r.fel,', 'scoase: 0, fel: r.fel,', 'nucleu', 'triunghiurile scoase nenumărate')
@@ -109,3 +111,4 @@ o('W05', CM, 'scoase: r.scoase, fel: r.fel,', 'scoase: 0, fel: r.fel,', 'nucleu'
 SETURI = {
     'nucleu': ['test/unit/model3d.nucleu.test.ts', 'test/unit/model3d.corpus.test.ts'],
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): C14.

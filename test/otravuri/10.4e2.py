@@ -65,8 +65,9 @@ o('J04', J, "    if (!obiect(m) || !inPlafon(m['l']) || (m['l'] as number) < 0 |
 o('P01', P, "    ...(pe === 'contur' ? { pe: 'contur' } : {}),\n", "", 'lungime', 'conturul pus ca latură')
 o('P02', P, "      if (d <= tol && (!cel || d < cel.d)) cel = { e, k, n, d };", "      if (!cel || d < cel.d) cel = { e, k, n, d };", 'lungime',
   'pusă și departe de orice contur')
-o('X01', X, "  return { p, valoare, text, dc: desenCota(c, p, o.stil, text, lungimeCota(c, lume)?.curba ?? false) };",
-  "  return { p, valoare, text, dc: desenCota(c, p, o.stil, text) };", 'lungime', 'exportul fără simbolul arcului')
+# 3.Bs (23.12): mutată pe codul de azi (81c0dd553: desenul primește și mutarea cifrei pe linia ei).
+o('X01', X, "dc: desenCota(c, p, o.stil, text, lungimeCota(c, lume)?.curba ?? false, mutare) };",
+  "dc: desenCota(c, p, o.stil, text, false, mutare) };", 'lungime', 'exportul fără simbolul arcului')
 # Meniul și unealta (e2e).
 o('E01', E, "if (laMeniu) pornesteCote('l', laMeniu); } },", "if (laMeniu) pornesteCote('c', laMeniu); } },", 'e2e', 'latura cerută dă conturul')
 o('E02', U, "    if (r.ok) setAleasa(c.id);\n  };", "  };", 'e2e', 'cota nouă nu e aleasă')
@@ -74,8 +75,9 @@ o('E03', U, "  if (fel === 'lungime') return a ? linieLungimeDin(a, w, veche) : 
 o('E04', U, "dezleaga: () => scrie((c) => cotaDezlegata(cotaVazuta(c, indexLume(acum.current.doc, acum.current.indexFoaie)), d.puncte)),",
   "dezleaga: () => scrie((c) => cotaDezlegata(c, d.puncte)),", 'e2e', '„Dezleagă” rămâne la lungimea de la punere')
 o('E05', U, "      setMotiv(t('editare.cote.motiv.latura'));\n      return;", "      return;", 'e2e', 'departe de contur, fără motiv')
-o('E06', U, "  lungimea.current = (p, tol, pe): void => {\n    const c = cotaLungimeLa(doc, indexFoaie, p, tol, pe, idCotaNou(cote));",
-  "  lungimea.current = (p, tol, pe): void => {\n    const c = cotaLungimeLa(doc, indexFoaie, p, tol / 100, pe, idCotaNou(cote));", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (e0330f57b: cota găsită e `c0`, din care se face cea pusă).
+o('E06', U, "    const c0 = cotaLungimeLa(doc, indexFoaie, p, tol, pe, idCotaNou(cote));",
+  "    const c0 = cotaLungimeLa(doc, indexFoaie, p, tol / 100, pe, idCotaNou(cote));", 'e2e',
   'toleranța clicului dreapta prea mică')
 
 SETURI = {

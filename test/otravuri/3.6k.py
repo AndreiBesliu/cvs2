@@ -25,7 +25,7 @@ DD = 'src/app/DialogDinDesen.tsx'
 o('M01', ST, "case 'grid': return drepte(pol, [{ u, faza: 0.5 }, { u: u + 90, faza: 0.5 }], (2 * sp) / d, rol, w);",
   "case 'grid': return drepte(pol, [{ u, faza: 0.5 }, { u: u + 90, faza: 0.5 }], (2 * w) / d, rol, w);", 'feliere',
   'grila la lățimea liniei, nu la pasul ei (mai rară decât în OrcaSlicer)')
-o('M02', ST, "new Set(['monotonic', 'monotonicline', 'rectilinear', 'line', 'honeycomb'])", "new Set(['monotonic', 'monotonicline', 'line', 'honeycomb'])",
+o('M02', 'src/cam/feliere/fel.ts', "new Set(['monotonic', 'monotonicline', 'rectilinear', 'line', 'honeycomb'])", "new Set(['monotonic', 'monotonicline', 'line', 'honeycomb'])",
   'feliere', 'umplerea dreptunghiulară nu se mai întoarce de la un strat la altul')
 o('M03', ST, "case 'triangles': return drepte(pol, [{ u, faza: 0 }, { u: u + 60, faza: 0 }, { u: u + 120, faza: 0 }]",
   "case 'triangles': return drepte(pol, [{ u, faza: 0 }, { u: u + 60, faza: 0.5 }, { u: u + 120, faza: 0 }]", 'feliere',
@@ -34,14 +34,15 @@ o('M04', ST, "case 'tri-hexagon': return drepte(pol, [{ u, faza: 0 }, { u: u + 6
   "case 'tri-hexagon': return drepte(pol, [{ u, faza: 0 }, { u: u + 60, faza: 0 }, { u: u + 120, faza: 0 }]", 'feliere',
   'tri-hexagonul devine triunghiuri (fără decalarea familiei a treia)')
 o('M05', ST, "{ u: u + 60, faza: fr(-f) }", "{ u: u + 60, faza: fr(f) }", 'feliere', 'familiile cubicului se mută toate în același sens')
-o('M06', ST, "new Set(['cubic', 'crosshatch', 'gyroid'])", "new Set(['cubic', 'crosshatch'])", 'feliere',
+o('M06', 'src/cam/feliere/fel.ts', "new Set(['cubic', 'crosshatch', 'gyroid'])", "new Set(['cubic', 'crosshatch'])", 'feliere',
   'giroidul fără Z în cheia stratului: același șablon pe toate straturile')
 o('M07', MO, 'const dA = Math.max(1e-6, d * 2.44);', 'const dA = Math.max(1e-6, d);', 'feliere', 'giroidul fără factorul densității (2,44)')
 o('M08', MO, 'const inaltime = 3 * latura, scurt = (distanta * Math.sqrt(3)) / 3, dx = sp / 2, dy = (dx * Math.sqrt(3)) / 3;',
   'const inaltime = 3 * latura, scurt = distanta / 2, dx = sp / 2, dy = (dx * Math.sqrt(3)) / 3;', 'feliere',
   'fagurele cu hexagoane strâmbe (latura scurtă greșită)')
-o('M09', ST, "case 'concentric': return concentrice(pr, i, pr.adanc[i]! + sp / 2 - suprapunere * w, sp / d, rol, w);",
-  "case 'concentric': return concentrice(pr, i, pr.adanc[i]! + sp / 2 - suprapunere * w, sp, rol, w);", 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: concentricul unei insule vine prin `conc`, dat lui `umpleInsula`)
+o('M09', ST, "const conc: Concentric = (sp, d, sup, wc, rc) => concentrice(b, pr, i, pr.adanc[i]! + sp / 2 - sup * wc, sp / d, rc, wc);",
+  "const conc: Concentric = (sp, d, sup, wc, rc) => concentrice(b, pr, i, pr.adanc[i]! + sp / 2 - sup * wc, sp, rc, wc);", 'feliere',
   'concentricul ignoră densitatea')
 o('M10', MO, '  const dist = sp / d;\n', '  const dist = sp;\n', 'feliere', 'curbele (Hilbert, Arhimede, octograma) ignoră densitatea')
 o('M11', MO, 'r = 1 + theta / (2 * Math.PI);', 'r = 1 + theta / Math.PI;', 'feliere', 'spirala lui Arhimede cu pasul dublu')
@@ -87,7 +88,8 @@ o('I02', ST, 'const inset = s.margineCalcare > 0 ? s.margineCalcare : 0.5 * K1C.
 o('I03', ST, 'const ua = u + s.unghiCalcare;', 'const ua = u;', 'feliere', 'călcarea pe direcția feței, fără unghiul ei')
 o('I04', ST, "s.calcare === 'plin' && tip !== 'rar'", "s.calcare === 'plin' && tip !== 'rar' && tip !== 'prim'", 'feliere',
   '„toate straturile pline” sare peste primul')
-o('I05', ST, 'const r = regiuniLa(inset + j * s.pasCalcare);', 'const r = regiuniLa(inset + j * 2 * s.pasCalcare);', 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: regiunile se iau pe banda b a treptelor)
+o('I05', ST, 'const r = regiuniLa(b, inset + j * s.pasCalcare);', 'const r = regiuniLa(b, inset + j * 2 * s.pasCalcare);', 'feliere',
   'călcarea concentrică la pasul dublu')
 o('I06', GC, "if (r === 'calcare') return { v: s.vCalcare, a: prim ? s.aPrim : s.aSus };", "if (r === 'calcare') return { v: s.vSus, a: prim ? s.aPrim : s.aSus };",
   'feliere', 'călcarea cu viteza suprafeței de sus')
@@ -138,3 +140,4 @@ SETURI = {
     'feliere': ['test/unit/imprimanta.feliere.modele.test.ts', 'test/unit/imprimanta.feliere.test.ts', 'test/unit/imprimanta.feliere.recenzie.test.ts'],
 }
 E2E = ['test/e2e/imprimanta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): M02, M06.

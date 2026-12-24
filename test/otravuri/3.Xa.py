@@ -21,6 +21,7 @@ CAD = 'shared/cadruExtensie.ts'
 GAZ = 'src/extensii/cadru.ts'
 EXT = 'src/extensii/Extensii.tsx'
 APP = 'src/app/App.tsx'
+CSS_EXT = 'src/extensii/extensii.css'
 
 E2E = ['test/e2e/extensii.spec.ts']
 
@@ -60,11 +61,27 @@ o('C03', CAD, "d.tip !== 'cvs2-extensie-porneste'", "d.tip !== 'cvs2-extensie-po
 
 # ---- cadrul și legarea în aplicație (e2e) ----
 o('E01', GAZ, "f.setAttribute('sandbox', 'allow-scripts');", "f.setAttribute('sandbox', 'allow-scripts allow-same-origin');", 'e2e', 'cadrul cu originea aplicației')
-o('E02', GAZ, "port.postMessage({ tip: 'raspuns', id: m.id, ok: false, eroare: `serviciu-necunoscut:${text(m.serviciu, 40)}` });", "port.postMessage({ tip: 'raspuns', id: m.id, ok: true, rezultat: null });", 'e2e', 'serviciul cerut acceptat')
-o('E03', APP, '    if (dialogDeschis.current || spatiuDeschis.current) return { ok: false, motiv: \'motiv.nimic-ales\' };\n    return ruleaza(registru, id, ctx);', '    if (dialogDeschis.current) return { ok: false, motiv: \'motiv.nimic-ales\' };\n    return ruleaza(registru, id, ctx);', 'e2e', 'acțiunile documentului rulează sub spațiu')
-o('E04', APP, '    if (spatiuDeschis.current && !registruVedere.actiuni.has(id)) return;\n', '', 'e2e', 'exportul se deschide sub spațiu')
-o('E05', EXT, 'useEffect(() => { onModal(cerere !== null); }, [cerere, onModal]);', 'useEffect(() => { onModal(false); }, [cerere, onModal]);', 'e2e', 'aplicația nu e inertă sub fereastra instalării')
-o('E06', APP, '\n        data-extensie={spatiuExtensie ?? undefined}>', '>', 'e2e', 'pânza rămâne sub spațiu')
-o('E07', EXT, '      history.replaceState(history.state, \'\', `${location.pathname}${location.search}`);\n', '', 'e2e', 'ancora linkului rămâne în adresă')
+# 3.Bs (23.12): mutată pe codul de azi (2517e2936: răspunsul gazdei se trimite dintr-un singur loc, după serviciu). Proba
+# „serviciu” din e2e cere acum senderul fără permisiune, nu un serviciu necunoscut, deci ramura poate scăpa: atunci, proba ei.
+# 3.Bs (24.12): o prinde acum proba din extensii.spec.ts, cu butonul „necunoscut” al extensiei de probă `salut`, care cere
+# un serviciu pe care gazda nu-l are (nimic.x) și așteaptă refuzul cu numele lui.
+o('E02', GAZ, ": { ok: false, eroare: `serviciu-necunoscut:${text(m.serviciu, 40)}` });", ": { ok: true, rezultat: null });", 'e2e', 'serviciul cerut acceptat')
+# E02b (3.Bs, 23.12): orice refuz al gazdei ajunge la extensie ca reușită (răspunsul pleacă dintr-un singur loc).
+# 3.Bs (24.12): o prinde aceeași probă (refuzul serviciului necunoscut ajunge la extensie ca reușită).
+o('E02b', GAZ, "{ tip: 'raspuns', id, ok: false, eroare: r.eroare }", "{ tip: 'raspuns', id, ok: true, rezultat: null }", 'e2e', 'serviciul refuzat de gazdă ajunge la extensie ca reușită')
+# 3.Bs (23.12): mutată pe codul de azi (2517e2936: garda spațiului a plecat; Proiectarea acoperită de fereastra extensiei
+# are docurile inerte, deci lista vectorilor nu mai ajunge la acțiunile documentului).
+o('E03', APP, '<div className="doc doc-stanga" inert={acoperita}', '<div className="doc doc-stanga" inert={false}', 'e2e', 'acțiunile documentului rulează sub fereastra extensiei (lista vectorilor nu mai e inertă)')
+# 3.Bs (23.12): mutată pe codul de azi (2517e2936: garda spațiului din `executa` a plecat; o comandă a desenului întoarce
+# întâi la Proiectare, ca din Mașina): garda uită fereastra extensiei.
+o('E04', APP, "    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id) && !id.startsWith('masina.')) deschideFereastra('proiectare');",
+  "    if (fereastraRef.current === 'masina' && !ORIUNDE.has(id) && !id.startsWith('masina.')) deschideFereastra('proiectare');", 'e2e',
+  'comenzile desenului (și exportul) rulează sub fereastra extensiei, fără întoarcerea la Proiectare')
+# 3.Bs (23.12): mutată pe codul de azi (66edbd2a5, 583121817: modalul ține și biblioteca și întrebarea închiderii).
+o('E05', EXT, 'useEffect(() => { onModal(cerere !== null || bib !== null || intrebare); }', 'useEffect(() => { onModal(bib !== null || intrebare); }', 'e2e', 'aplicația nu e inertă sub fereastra instalării')
+# 3.Bs (23.12): mutată pe codul de azi (2517e2936: `data-extensie` a plecat; pânza o ascunde regula fereastrei extensiei).
+o('E06', CSS_EXT, ".aplicatie[data-fereastra='extensie'] > .lucru {", ".aplicatie[data-fereastra='extensia'] > .lucru {", 'e2e', 'pânza rămâne sub fereastra extensiei')
+o('E07', EXT, "      }\n      history.replaceState(history.state, '', `${location.pathname}${location.search}`);\n", '      }\n', 'e2e', 'ancora linkului rămâne în adresă')
 o('E08', EXT, "    window.addEventListener('hashchange', dinAncora);\n", '', 'e2e', 'linkul lipit în fila deschisă e ignorat')
 o('E09', EXT, "attributeFilter: ['data-tema']", "attributeFilter: ['data-tema-alta']", 'e2e', 'tema nouă nu ajunge în cadru')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E07.

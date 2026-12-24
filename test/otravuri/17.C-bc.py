@@ -45,7 +45,9 @@ o('K10', SB, "    numar, dx: ultim ? ultim.dx + 32 : 0, dy: ultim ? ultim.dy : 0
 o('K11', SB, "    coboara: `M64 P${numar}`, ridica: `M65 P${numar}`,", "    coboara: `M64 P${numar}`, ridica: `M64 P${numar}`,", 'e2e', 'ridicarea cu codul coborârii')
 # ── Secțiunea din Setări ───────────────────────────────────────────────────────────────────────────────────────────────
 o('K12', ST, "  const gresit = !(gol && valoare === '') && !codBancaBun(valoare);", "  const gresit = valoare === '';", 'e2e', 'un cod greșit nu e spus')
-o('K13', ST, "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'banca'] as const;", "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara'] as const;", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b16fb6638, c01a386ba: „masina” și „mandrina” intră în lista secțiunilor)
+o('K13', ST, "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'masina', 'banca', 'mandrina'] as const;",
+  "export const SECTIUNI_SETARI = ['cote', 'panza', 'bara', 'masina', 'mandrina'] as const;", 'e2e',
   'secțiunea lipsește din Setări')
 # ── Planul ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('K14', BP, "const potrivit = (b: Burghiu, g: GauraBanca): boolean => Math.abs(b.diametru - g.diametru) <= TOLERANTA_GAURA && -g.adancime - b.dz >= 0;",
@@ -54,15 +56,18 @@ o('K14', BP, "const potrivit = (b: Burghiu, g: GauraBanca): boolean => Math.abs(
 o('K15', BP, "const potrivit = (b: Burghiu, g: GauraBanca): boolean => Math.abs(b.diametru - g.diametru) <= TOLERANTA_GAURA && -g.adancime - b.dz >= 0;",
   "const potrivit = (b: Burghiu, g: GauraBanca): boolean => Math.abs(b.diametru - g.diametru) <= 1 && -g.adancime - b.dz >= 0;", 'plan',
   'un burghiu de alt diametru pe gaură')
-o('K16', BP, "          if (u.dz !== b.dz) continue;\n", '', 'plan', 'burghie cu dz diferit coboară împreună')
-o('K17', BP, "        const x = g.x - b.dx, y = g.y - b.dy;", "        const x = g.x + b.dx, y = g.y + b.dy;", 'plan', 'poziția axului cu decalajul cu semnul greșit')
+o('K16', BP, '      if (u.dz !== b.dz) continue;\n      ', '', 'plan', 'burghie cu dz diferit coboară împreună')
+o('K17', BP, '    const x = g.x - b.dx, y = g.y - b.dy;', '    const x = g.x + b.dx, y = g.y + b.dy;', 'plan', 'poziția axului cu decalajul cu semnul greșit')
 o('K18', BP, "  if (a.perechi.length !== b.perechi.length) return a.perechi.length > b.perechi.length;",
   "  if (a.perechi.length !== b.perechi.length) return a.perechi.length < b.perechi.length;", 'plan', 'cele mai puține găuri întâi')
 o('K19', BP, "    if (x !== y) return x < y;", "    if (x !== y) return x > y;", 'plan', 'la egalitate, burghiele cu numerele mari')
 o('K20', BP, "  return a.y !== b.y ? a.y < b.y : a.x < b.x;", "  return a.x !== b.x ? a.x < b.x : a.y < b.y;", 'plan', 'la egalitate, întâi pe X')
-o('K21', BP, "          const h = deFacut.find((q) => q.adancime === g.adancime && q.pas === g.pas && q.retragere === g.retragere",
-  "          const h = deFacut.find((q) => q.adancime === g.adancime && q.pas === g.pas", 'plan', 'găuri cu altă retragere împreună')
-o('K22', BP, "    deFacut = deFacut.filter((g) => !facute.has(g.id));", "    deFacut = deFacut.filter((g) => g.id !== cea!.perechi[0]!.gaura);", 'plan',
+# 3.Bs (23.12): K21 și K22 mutate pe codul de azi (430d04fbe: planBanca caută găurile într-un index de celule, iar algoritmul
+# vechi stă doar ca martor copiat în `banca.plan.viteza.test.ts`; triajul le mutase acolo, pe copia probei, nu pe cod).
+o('K21', BP, "q.adancime === g.adancime && q.pas === g.pas && q.retragere === g.retragere",
+  "q.adancime === g.adancime && q.pas === g.pas", 'plan', 'găuri cu altă retragere împreună')
+o('K22', BP, "      for (const i of indiciDupaId.get(p.gaura) ?? []) vie[i] = false;",
+  "      if (p === cea.perechi[0]) for (const i of indiciDupaId.get(p.gaura) ?? []) vie[i] = false;", 'plan',
   'doar prima gaură a coborârii pleacă: celelalte găurite de două ori')
 
 SETURI = {
@@ -71,3 +76,5 @@ SETURI = {
 }
 # Setul „e2e” e lista `E2E` (scripts/otravuri.py): fără ea, Playwright ar rula toată suita, pe un lucrător.
 E2E = ['test/e2e/banca.setari.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): K16, K17
+# (K21 și K22, mutate din nou de mână, pe `src/cam/bancaPlan.ts`).

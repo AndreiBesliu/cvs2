@@ -16,7 +16,8 @@ PG = 'test/placi/placa-11/genereaza.ts'
 
 o('R00', PG, 'export const DISTANTA = 10;', 'export const DISTANTA = 10;\nconst NEFOLOSIT = 1;', 'placa11',
   'martorul: o constantă nefolosită (trebuie să scape)')
-o('R01', PG, 'distantaX: DISTANTA, distantaY: DISTANTA };', 'distantaX: DISTANTA, distantaY: 5 };', 'placa11',
+# 3.Bs (23.12): mutată pe codul de azi (632106c14: distanța e parametrul `distanta` al documentului, implicit DISTANTA).
+o('R01', PG, 'distantaX: distanta, distantaY: distanta };', 'distantaX: distanta, distantaY: 5 };', 'placa11',
   'distanța implicită de 5 pe Y: rândurile se strâng, urechile dintre ele nu mai țin')
 o('R02', PG, 'export const FOAIA = { latime: 300, inaltime: 220, grosime: 12 } as const;',
   'export const FOAIA = { latime: 300, inaltime: 200, grosime: 12 } as const;', 'placa11',

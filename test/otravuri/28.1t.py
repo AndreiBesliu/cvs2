@@ -23,7 +23,9 @@ o('T03', ED, "onNou={(axa, poz) => { arataGhidajele(true); scrieGhidaje(", "onNo
 o('T04', ED, "            {ghidaje.length > 0 ? (\n              <button type=\"button\" className=\"aliniaza\" aria-pressed={!ghidajeAscunsePe}",
   "            {ghidaje.length >= 0 ? (\n              <button type=\"button\" className=\"aliniaza\" aria-pressed={!ghidajeAscunsePe}", 'e2e',
   'butonul apare și fără ghidaje')
-o('T05', ED, "  const tinte = useMemo(() => tinteFoaie(doc, alese, !ghidajeAscunsePe, indexFoaie)",
-  "  const tinte = useMemo(() => tinteFoaie(doc, alese, true, indexFoaie)", 'e2e', 'formele se lipesc de ghidajele ascunse')
-o('T06', ED, "  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), !ghidajeAscunsePe, indexFoaie)",
-  "  const tinteToate = useMemo(() => tinteFoaie(doc, new Set(), true, indexFoaie)", 'e2e', 'desenul se lipește de ghidajele ascunse')
+# 3.Bs (23.12): T05 și T06 mutate pe codul de azi (e56281946: țintele lipirii sar și formele de pe straturile ascunse,
+# `faraLipire` și `ascunsePeEcran`, în locul lui `alese` și `new Set()`)
+o('T05', ED, "  const tinte = useMemo(() => tinteFoaie(doc, faraLipire, !ghidajeAscunsePe, indexFoaie)",
+  "  const tinte = useMemo(() => tinteFoaie(doc, faraLipire, true, indexFoaie)", 'e2e', 'formele se lipesc de ghidajele ascunse')
+o('T06', ED, "  const tinteToate = useMemo(() => tinteFoaie(doc, ascunsePeEcran, !ghidajeAscunsePe, indexFoaie)",
+  "  const tinteToate = useMemo(() => tinteFoaie(doc, ascunsePeEcran, true, indexFoaie)", 'e2e', 'desenul se lipește de ghidajele ascunse')

@@ -39,7 +39,8 @@ o('V08', EC, "return { proportie, fix: ancora.x === ctr.x && ancora.y === ctr.y 
   "return { proportie, fix: 'centru', peLinie };", 'manere', 'eticheta spune centrul și cu ancora mutată')
 o('V09', ED, "if (!g || !['Shift', 'Control', 'Meta', 'Alt'].includes(e.key)) return;", "if (true) return;", 'e2e',
   'mânerele: tasta apăsată cu mausul pe loc nu se citește')
-o('V10', ED, "acum.current.lipire(false), acum.current.ancora);", "acum.current.lipire(taste.alt), acum.current.ancora);", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (95556bcb8: mânerele primesc punctul fix al lui Alt, `fixAlt`, în locul ancorei).
+o('V10', ED, "acum.current.lipire(false), acum.current.fixAlt);", "acum.current.lipire(taste.alt), acum.current.fixAlt);", 'e2e',
   'mânerele: Alt încă inversează lipirea')
 
 # 6.V↑: tastele la desen și lipirea.
@@ -81,10 +82,11 @@ o('V26', EC, "return { u: w > 0 ? (p.x - c.minX) / w : 0.5, v: h > 0 ? (p.y - c.
 o('V27', EC, "if (!lipire) return { punct: { x: rot(p.x), y: rot(p.y) }, linii: [] };", "if (!lipire) return { punct: p, linii: [] };",
   'manere', 'ancora fără lipire nerotunjită (pixelii mausului în geometrie)')
 o('V28', EC, "<= LOVIRE_PX + 1;", "<= 1;", 'manere', 'ținta ancorei aproape imposibil de apucat')
-o('V29', ED, "else if (tr.fel === 'rotire' || taste.alt) onTine(a);", "else if (taste.alt) onTine(a);", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (95556bcb8: ancora se pune la loc doar când punctul fix e ancora, nu centrul cutiei).
+o('V29', ED, "(tr.fel === 'rotire' || taste.alt) && f.x === a.x", "taste.alt && f.x === a.x", 'e2e',
   'ancora nepusă la loc după rotire')
-o('V30', ED, "if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;",
-  "ruleaza('document.transforma', { transformare: () => tr });", 'e2e', 'ancora nepusă la loc după oglindire')
+o('V30', ED, "if (ruleaza('document.transforma', { transformare: () => tr }).ok) ancoraDeTinut.current = ancora;\n  };\n  const oglindesteRef = useRef(oglindeste);",
+  "ruleaza('document.transforma', { transformare: () => tr });\n  };\n  const oglindesteRef = useRef(oglindeste);", 'e2e', 'ancora nepusă la loc după oglindire')
 o('V31', ED, "useEffect(() => { setAncoraLibera(null); }, [cheieSelectie]);", "", 'e2e', 'o selecție nouă nu întoarce ancora')
 o('V32', ED, "centru: ancora ?? { x: (cutie.minX + cutie.maxX) / 2, y: (cutie.minY + cutie.maxY) / 2 },",
   "centru: { x: (cutie.minX + cutie.maxX) / 2, y: (cutie.minY + cutie.maxY) / 2 },", 'e2e',
@@ -108,17 +110,21 @@ o('V39', TR, "if (!u && colturi === 'scaleaza') return scaleazaForma(", "if (fal
   'felul „se scalează mereu” ignorat')
 o('V40', TR, "if (razaColt > Math.min(latime, inaltime) / 2) return 'colturi-nu-incap';", "", 'transformare',
   'colțul care nu mai încape trece')
-o('V41', TR, "const scalata = scaleazaNod(piesa.radacina, lx, ly, t.colturi);",
-  "const scalata = scaleazaNod(piesa.radacina, lx, ly, undefined);", 'transformare', 'felul colțurilor pierdut în model')
-o('V42', TR, "if (b && !textNeuniformPosibil(b)) r.text = true;", "if (false) r.text = true;", 'transformare',
+# 3.Bs (23.12): mutată pe codul de azi (95556bcb8: o piesă rotită oblic trece prin înclinare, `q === null ? 'oblic' : …`).
+o('V41', TR, ": scaleazaNod(piesa.radacina, lx, ly, t.colturi);",
+  ": scaleazaNod(piesa.radacina, lx, ly, undefined);", 'transformare', 'felul colțurilor pierdut în model')
+# 3.Bs (23.12): mutată pe codul de azi (95556bcb8: și textul unei piese rotite oblic devine vectori); doar partea textului
+# care nu se poate scala neuniform (aldinul) se pierde, ca înainte.
+o('V42', TR, "if (b && (rotita || !textNeuniformPosibil(b))) r.text = true;", "if (b && rotita) r.text = true;", 'transformare',
   'eticheta nu spune că textul devine vectori')
 o('V43', TR, "return v !== undefined && v.s.tip === 'A' && v.s.bulge !== 0 && (c.inchis || k < c.varfuri.length - 1);",
   "return v !== undefined && v.s.tip === 'A' && v.s.bulge !== 0;", 'transformare',
   'arcul nedesenat al unei căi deschise numărat')
 o('V44', TR, "else if (f.tip === 'dreptunghi') r.colturi ||= f.razaColt > 0;", "else if (f.tip === 'dreptunghi') r.colturi = true;",
   'transformare', 'colțurile drepte numărate ca rotunjite')
-o('V45', BT, "export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !((b.aldin ?? 0) > 0);",
-  "export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba;", 'transformare',
+# 3.Bs (23.12): mutată pe codul de azi (a3b483b1c: și un text în anvelopă devine vectori, `!b.anvelopa`).
+o('V45', BT, "export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !b.anvelopa && !((b.aldin ?? 0) > 0);",
+  "export const textNeuniformPosibil = (b: BlocText): boolean => !b.curba && !b.anvelopa;", 'transformare',
   'textul aldin rămâne text la scalarea pe o axă')
 o('V46', ED, "const tr: Transformare = tm.fel === 'scalare' && fc ? { ...tm, colturi: fc } : tm;", "const tr: Transformare = tm;", 'e2e',
   'felul colțurilor netrimis transformării')
@@ -139,3 +145,4 @@ SETURI = {
                       'test/unit/actiuni.editare.test.ts', 'test/unit/text.proportii.test.ts'],
 }
 E2E = ['test/e2e/ancore.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): V30.

@@ -12,8 +12,9 @@ CM = 'src/jobs/calculModel.ts'
 
 o('K00', IM, "  const bucati = imp.benzi, cutieIntreaga = { min: imp.min, marime: imp.marime };",
   "  const bucati = imp.benzi,  cutieIntreaga = { min: imp.min, marime: imp.marime };", 'unit', 'martorul: un spațiu (trebuie să scape)')
-o('K01', IM, "retea: bucati[j0 / RANDURI_ASCUNSE]!, asezare: f.asezare, celula: f.celula, j0, j1, cutie: cutieIntreaga },",
-  "retea: bucati[j0 / RANDURI_ASCUNSE]!, asezare: f.asezare, celula: f.celula, j0, j1 },", 'unit', 'banda fără cutia rețelei întregi')
+# 3.Bs (23.12): mutată pe codul de azi (efc48d055, unirea cu 21.C↑c-4: cererea benzii are și `...felie` după cutie)
+o('K01', IM, "celula: f.celula, j0, j1, cutie: cutieIntreaga, ...felie },",
+  "celula: f.celula, j0, j1, ...felie },", 'unit', 'banda fără cutia rețelei întregi')
 o('K02', IM, "retea: bucati[j0 / RANDURI_ASCUNSE]!,", "retea: bucati[0]!,", 'unit', 'toate benzile primesc bucata primei')
 o('K03', IM, "  if (imp.nx !== nx || imp.ny !== ny || imp.benzi.length !== nb) {", "  if (imp.nx !== nx || imp.ny !== ny) {", 'unit', 'benzile lipsă nu se văd')
 o('K04', IM, "  if (!imp.ok) throw new Error(`workerul a refuzat împărțirea (${imp.motiv})`);", "  if (!imp.ok) return null;", 'unit', 'refuzul împărțirii, tăcut')

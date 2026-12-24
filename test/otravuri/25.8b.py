@@ -95,7 +95,9 @@ o('U08', MO, "        {zonaTrasa && <polygon className=\"zona-imagine\" data-tes
 # ── Legăturile din aplicație și editorul oprit ───────────────────────────────────────────────────────────────────────
 o('A01', AP, "(i.id === modImagine.id ? { ...i, ...a } : i)", "(i.id === modImagine.id ? { ...i } : i)", 'e2e', 'calibrarea nescrisă')
 o('A02', AP, "dinFoaie: { imagine: im, zona: z }", "dinFoaie: { imagine: im, zona: null }", 'e2e', 'zona trasă pe foaie, pierdută')
-o('A03', AP, "activ={!acoperita && urechiAlese === null && modImagine === null}", "activ={!acoperita && urechiAlese === null}", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (787f051c8: modul urechilor și al încrucișărilor din export e `modDinExport`, în locul lui
+# `urechiAlese === null`).
+o('A03', AP, "activ={!acoperita && !modDinExport && modImagine === null}", "activ={!acoperita && !modDinExport}", 'e2e',
   'editorul activ cât ține modul (cadrul ia clicurile)')
 o('A04', ED, "e.defaultPrevented || s.vedere3d || !s.activ || (s.unealta !== 'selectie'", "e.defaultPrevented || s.vedere3d || (s.unealta !== 'selectie'", 'e2e',
   'cadrul selecției ia clicurile modului')

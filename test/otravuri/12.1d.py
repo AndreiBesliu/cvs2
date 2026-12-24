@@ -61,11 +61,11 @@ o('F20', INC, '    for (const s of op.fundPlat ? [op.fundPlat.scula, ...(op.fund
   'ciocnirea T-urilor judecată și fără fund plat')
 
 # ---- Fereastra și panoul ----
-o('F21', DLG, '    && inMargini(p.diametruSculaBanda, MARGINI_OPERATIE.diametru) : p.fundPlat);', '    && inMargini(p.diametruSculaBanda, MARGINI_OPERATIE.diametru) : true);',
+o('F21', 'src/ui/exportRand.ts', '    && inMargini(p.diametruSculaBanda, MARGINI_OPERATIE.diametru) : p.fundPlat);', '    && inMargini(p.diametruSculaBanda, MARGINI_OPERATIE.diametru) : true);',
   'e2e', 'banda fără freză dreaptă, decuparea fără freza ei primită în fereastră')
-o('F22', DLG, "(p.fundPlat ? 'export.incrustatie.nota' : 'export.incrustatie.nota-v')", "'export.incrustatie.nota'", 'e2e',
+o('F22', 'src/ui/FisaOperatie.tsx', "(p.fundPlat ? 'export.incrustatie.nota' : 'export.incrustatie.nota-v')", "'export.incrustatie.nota'", 'e2e',
   'nota fără fundul doar cu V')
-o('F23', DLG, '  const fund = p.fundPlat ? citesteNumar(p.diametruSculaFund) : 0;', '  const fund = p.fundPlat ? citesteNumar(p.diametruSculaFund) : null;', 'e2e',
+o('F23', 'src/ui/exportRand.ts', '  const fund = p.fundPlat ? citesteNumar(p.diametruSculaFund) : 0;', '  const fund = p.fundPlat ? citesteNumar(p.diametruSculaFund) : null;', 'e2e',
   'banda fără freza fundului: fără lățimea cea mai mică')
 o('F24', PAN, '  const fundV = hartie && operatiiAlese.every((o) => !o.fundPlat);', '  const fundV = false;', 'e2e', 'panoul fără fundul doar cu V')
 o('F25', PAN, 'locas: mm(2 * hartie.creastaLocas * hartie.t)', 'locas: mm(hartie.creastaLocas * hartie.t)', 'e2e', 'inelele locașului arătate la jumătate')
@@ -79,3 +79,4 @@ SETURI = {
                'test/unit/incrustatie.banda.scriere.test.ts'],
 }
 E2E = ['test/e2e/incrustatie.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): F21, F22, F23.

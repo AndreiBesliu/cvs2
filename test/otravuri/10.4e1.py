@@ -25,8 +25,9 @@ o('T03', D, "    return /[1-9]/.test(s) ? `${x < 0 ? '-' : '+'}${s}` : s;", "   
   'toleranta', 'semnele pe dos')
 o('T04', D, "  const g: FormatCifre = { ...f, pas: null, cuUnitate: false };", "  const g: FormatCifre = { ...f, cuUnitate: false };",
   'toleranta', 'toleranța rotunjită cu pasul cifrei')
-o('T05', D, "  return cifraCota(c.fel, valoare, { ...f, cuUnitate: false }) + scrieToleranta(c.fel, t, f) + unitate;",
-  "  return cifraCota(c.fel, valoare, f) + scrieToleranta(c.fel, t, f);", 'toleranta', 'unitatea înaintea toleranței')
+# 3.Bs (23.12): mutată pe codul de azi (cd5d7b13b: cifra are în față prefixul „L ” al lungimii conturului).
+o('T05', D, "  return prefix + cifraCota(c.fel, valoare, { ...f, cuUnitate: false }) + scrieToleranta(c.fel, t, f) + unitate;",
+  "  return prefix + cifraCota(c.fel, valoare, f) + scrieToleranta(c.fel, t, f);", 'toleranta', 'unitatea înaintea toleranței')
 o('T06', D, "  const abs = (x: number): string => (fel === 'unghi' ? scrieUnghi(Math.abs(x), g) : scrieCifra(Math.abs(x), g));",
   "  const abs = (x: number): string => scrieCifra(Math.abs(x), g);", 'toleranta', 'la unghi, toleranța în mm')
 o('T07', D, "  if (!abatereBuna(sus) || !abatereBuna(jos) || sus < jos || (sus === 0 && jos === 0)) return null;",
@@ -46,11 +47,13 @@ o('J01', J, "    if ((t['sus'] as number) < (t['jos'] as number)) return 'tolera
 o('J02', J, "    if (!obiect(t) || !abatere(t['sus']) || !abatere(t['jos'])) return", "    if (!obiect(t)) return", 'toleranta',
   'ușa nu judecă abaterile')
 # Exportul.
-o('X01', X, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));\n  const dc",
-  "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format).split(' ')[0] ?? '');\n  const dc",
+# 3.Bs (23.12): mutată pe codul de azi (cd5d7b13b, 81c0dd553: textul cotei se scrie o dată, în `cotaCitita`, comun cu
+# exportul, unde e ținta lui X02; „Fă desen din cotă”, `geometrieCota`, desenează cu fontul doar cifra, fără toleranță).
+o('X01', X, "      const t = o.cifre(textPentruFont(text), dc.text.inaltime);",
+  "      const t = o.cifre(textPentruFont(text.split(' ')[0] ?? ''), dc.text.inaltime);",
   'toleranta', 'desenul cotei fără toleranță')
-o('X02', X, "    const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));",
-  "    const text = valoare === null ? '' : textCota(c, String(valoare));", 'toleranta', 'exportul fără toleranță')
+o('X02', X, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, o.format));",
+  "  const text = valoare === null ? '' : textCota(c, String(valoare));", 'toleranta', 'exportul fără toleranță')
 # Panoul (e2e).
 o('E01', U, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, format));",
   "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta({ ...c, toleranta: null }, valoare, format));", 'e2e',
@@ -71,3 +74,4 @@ SETURI = {
     'toleranta': ['test/unit/cote.toleranta.test.ts'],
 }
 E2E = ['test/e2e/cote.toleranta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): X02.

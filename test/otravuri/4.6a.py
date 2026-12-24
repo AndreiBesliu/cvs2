@@ -42,12 +42,14 @@ o('P13', K + 'mach3.ts', "    schimbare: ['T{n}', 'M6'], pornire: [], compensare
   'Mach3 cu T și M6 pe aceeași linie')
 o('P14', K + 'richauto.ts', '  elice: false,', '  elice: true,', 'posturi', 'RichAuto scrie elicea (nicio sursă n-o pomenește)')
 o('P15', EX, '  if (contract.numeScurt) {', '  if (!contract.numeScurt) {', 'posturi', 'numele scurte pe toate posturile, cele lungi pe RichAuto')
-o('A01', 'src/app/App.tsx', '        setUltimulExport(r.sender ? fisiere.map(({ octeti, sha256, nume }) => ({ octeti, sha256, nume })) : null);',
-  '        setUltimulExport(fisiere.map(({ octeti, sha256, nume }) => ({ octeti, sha256, nume })));', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c8b9358d2: panoul mașinii primește `r.masina ?? fisiere`, cu „Toate foile”)
+o('A01', 'src/app/App.tsx', '        setUltimulExport(r.sender ? (r.masina ?? fisiere).map(({ octeti, sha256, nume }) => ({ octeti, sha256, nume })) : null);',
+  '        setUltimulExport((r.masina ?? fisiere).map(({ octeti, sha256, nume }) => ({ octeti, sha256, nume })));', 'e2e',
   'exportul NcStudio ajunge în panoul mașinii')
 o('A02', 'src/jobs/calculCam.ts', 'sender: contract.senderAplicatie,', 'sender: true,', 'e2e', 'workerul spune „sender” pe orice post')
-o('A03', 'src/ui/DialogExport.tsx', "              {postAles?.inch !== false && <option value=\"inch\">{t('export.unitati.inch')}</option>}",
-  "              <option value=\"inch\">{t('export.unitati.inch')}</option>", 'e2e', 'inch oferit pe RichAuto')
+# 3.Bs (23.12): mutată pe codul de azi (28c838d87: unitățile sunt cartonașe, `variante`, nu `<option>`)
+o('A03', 'src/ui/DialogExport.tsx', "...(postAles?.inch !== false ? [{ v: 'inch' as const, text: t('export.unitati.inch') }] : [])",
+  "{ v: 'inch' as const, text: t('export.unitati.inch') }", 'e2e', 'inch oferit pe RichAuto')
 
 
 # ---- Seturile ----

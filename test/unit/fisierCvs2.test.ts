@@ -170,6 +170,9 @@ test('manifestul nu poate trimite în afara dosarului resurselor: calea e cea a 
     { cale: '../document.json', fel: 'dala', amprenta: a, marime: 7 },
     { cale: caleResursa('imagine', a), fel: 'dala', amprenta: a, marime: 7 },
     { cale: caleResursa('dala', a), fel: 'altceva', amprenta: a, marime: 7 },
+    // Un fel necunoscut, cu calea pe care caleResursa i-o dă (cea a modelelor): refuzat după fel, nu după cale (otrava C13
+    // din 15.C-b1.py, scăpată în 3.Bs).
+    { cale: `resurse/modele/${a}.cvm`, fel: 'altceva', amprenta: a, marime: 7 },
     { cale: caleResursa('dala', 'abc'), fel: 'dala', amprenta: 'abc', marime: 7 },
     { cale: caleResursa('dala', a), fel: 'dala', amprenta: a, marime: -1 },
     { cale: caleResursa('imagine', a), fel: 'imagine', amprenta: a, marime: 7 },

@@ -25,8 +25,10 @@ o('L05', R, "const cutii = [ec?.cutie, en?.cutie].filter((c): c is Cutie => !!c)
 o('L06', S, "raport: { cuCote: false, cuNote: false },", "raport: { cuCote: false, cuNote: true },", 'unit', 'pornită implicit')
 o('L07', S, "cuNote: bif(rp['cuNote'], I.raport.cuNote) },", "cuNote: I.raport.cuNote },", 'unit', 'setarea ținută nu se citește')
 o('L08', D, "        if (!note || !x) return [];\n", "        if (!x) return [];\n", 'e2e', 'în browser: notele pe desen și cu bifa oprită')
-o('L09', D, "          ...x.gauri.map((g) => ({ fel: 'gauri' as const, centru: g.ales.centru, raza: g.ales.raza, text: textGauri(g, format, s.raza.prefixD) })),\n",
-  "", 'e2e', 'în browser: găurile lipsesc din raport')
+# 3.Bs (23.12): mutată pe codul de azi (059eeb07c: notele și găurile scrise s-au mutat în `noteScrise`, în textNote.ts, comună
+# cu exportul vectorilor; fereastra raportului îi dă găurile foii). Otrava le scoate doar din raport.
+o('L09', D, "        return noteScrise(x.note, x.gauri, format, s.raza.prefixD);",
+  "        return noteScrise(x.note, [], format, s.raza.prefixD);", 'e2e', 'în browser: găurile lipsesc din raport')
 o('L10', D, "      setCuNote((x) => x ?? m.setariCote().raport.cuNote);", "      setCuNote((x) => x ?? false);", 'e2e',
   'în browser: bifa nu pornește din setări')
 o('L11', D, "  const nNote = useMemo(() => [...noteFoi.values()].reduce((n, x) => n + x.note.length + x.gauri.length, 0), [noteFoi]);",

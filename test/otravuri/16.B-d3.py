@@ -19,13 +19,16 @@ CT = 'src/app/CampuriTesire.tsx'
 o('R01', RL, "    tesire: inchise && forme.length <= PLAFON.noduriOperatie,", "    tesire: forme.length <= PLAFON.noduriOperatie,", 'r',
   'teșirea oferită și pe o cale deschisă')
 o('R02', RL, "    tesire: inchise && forme.length <= PLAFON.noduriOperatie,", "    tesire: false,", 'r', 'teșirea nu se oferă')
-o('R03', RL, "  'exterior', 'interior', 'pe-linie', 'stanga', 'dreapta', 'buzunar', 'gaurire', 'vcarve', 'tesire', 'incrustatie', 'incrustatie-drept', 'finisare',",
-  "  'exterior', 'interior', 'pe-linie', 'stanga', 'dreapta', 'buzunar', 'gaurire', 'vcarve', 'incrustatie', 'incrustatie-drept', 'tesire', 'finisare',", 'r',
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: „perna” și, apoi, „textura” intră în ROLURI după teșire)
+o('R03', RL, "'vcarve', 'tesire', 'perna', 'textura', 'incrustatie', 'incrustatie-drept',",
+  "'vcarve', 'perna', 'textura', 'incrustatie', 'incrustatie-drept', 'tesire',", 'r',
   'teșirea în altă ordine în listă')
-o('R04', RL, "    case 'vcarve':\n    case 'tesire':\n      return bucati(rol, rol, 'interior', toate);",
-  "    case 'vcarve':\n      return bucati(rol, rol, 'interior', toate);\n    case 'tesire':\n      return bucati(rol, 'vcarve', 'interior', toate);", 'r',
+# 3.Bs (23.12): mutată pe codul de azi (0642e6bd1: `case 'textura'` intră în același grup cu teșirea)
+o('R04', RL, "    case 'vcarve':\n    case 'tesire':\n    case 'textura':\n      return bucati(rol, rol, 'interior', toate);",
+  "    case 'vcarve':\n    case 'textura':\n      return bucati(rol, rol, 'interior', toate);\n    case 'tesire':\n      return bucati(rol, 'vcarve', 'interior', toate);", 'r',
   'rolul teșirii face un V-carve')
-o('R05', RL, "  if (rol === 'tesire') return s;\n", "", 'r', 'bila sau V-ul schimbate în plată la teșire')
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: perna păstrează și ea freza, în aceeași condiție)
+o('R05', RL, "  if (rol === 'tesire' || rol === 'perna') return s;\n", "  if (rol === 'perna') return s;\n", 'r', 'bila sau V-ul schimbate în plată la teșire')
 o('R06', RL, "      : { sectiune: scula.forma?.tip === 'v' ? { fel: 'v' as const, unghi: scula.forma.unghi } : { fel: 'v' as const, unghi: 90 } },",
   "      : { sectiune: { fel: 'v' as const, unghi: 90 } },", 'r', 'cu o freză în V, peretele tot la 90°, nu cu unghiul frezei')
 o('R07', RL, "      : { sectiune: scula.forma?.tip === 'v' ? { fel: 'v' as const, unghi: scula.forma.unghi } : { fel: 'v' as const, unghi: 90 } },",
@@ -38,17 +41,22 @@ o('R09', RL, "    pasLateral: tipVechi === 'tesire' && pasVechi !== undefined &&
 o('R10', RL, "    pasLateral: tipVechi === 'tesire' && pasVechi !== undefined && pasVechi <= scula.diametru / 2 ? pasVechi : pasLateralFinisare(scula.diametru),",
   "    pasLateral: tipVechi === 'tesire' && pasVechi !== undefined && pasVechi <= scula.diametru / 2 ? pasVechi : pasLateralImplicit(scula.diametru),", 'r',
   'pasul lateral implicit 40 % în loc de 10 %')
-o('R11', RL, "  const v = rol === 'vcarve' || rol === 'incrustatie' || rol === 'tesire';", "  const v = rol === 'vcarve' || rol === 'incrustatie';", 'r',
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: teșirea și perna, în `teș`)
+o('R11', RL, "  const v = rol === 'vcarve' || rol === 'incrustatie' || teș;", "  const v = rol === 'vcarve' || rol === 'incrustatie' || rol === 'perna';", 'r',
   'adâncimea teșirii peste conul frezei în V')
-o('R12', RL, "    : rol === 'tesire' && scula.forma?.tip === 'profil' ? inaltimeProfil(scula.forma.puncte) : Infinity;", "    : Infinity;", 'r',
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: teșirea și perna, în `teș`)
+o('R12', RL, "    : teș && scula.forma?.tip === 'profil' ? inaltimeProfil(scula.forma.puncte) : Infinity;", "    : Infinity;", 'r',
   'adâncimea teșirii peste înălțimea profilului')
-o('R13', RL, "  const fundTesire = rol === 'tesire' && fundVechi && (tipVechi === 'vcarve' || tipVechi === 'tesire') ? (() => {",
-  "  const fundTesire = rol === 'tesire' && fundVechi ? (() => {", 'r', 'fundul plat al unui profil trece pe teșire')
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: teșirea și perna, în `teș`)
+o('R13', RL, "  const fundTesire = teș && fundVechi && (tipVechi === 'vcarve' || tipVechi === 'tesire') ? (() => {",
+  "  const fundTesire = teș && fundVechi ? (() => {", 'r', 'fundul plat al unui profil trece pe teșire')
 o('R14', RL, "    const { rest: _rest2, ...f } = fundVechi;\n    void _rest2;\n    return f;", "    return fundVechi;", 'r',
   'frezele de rest ale fundului plat trec pe teșire (lucrarea le refuză)')
-o('R15', RL, "  const fundPlat = rol === 'tesire' ? fundTesire : rol !== 'incrustatie'", "  const fundPlat = rol === 'tesire' ? undefined : rol !== 'incrustatie'", 'r',
+# 3.Bs (23.12): mutată pe codul de azi (fe04e4ddd: teșirea și perna, în `teș`)
+o('R15', RL, "  const fundPlat = teș ? fundTesire : rol !== 'incrustatie'", "  const fundPlat = teș ? undefined : rol !== 'incrustatie'", 'r',
   'fundul plat al unui V-carve pierdut la teșire')
-o('R16', RL, "incrustatie: incVechi, finisare: finVechi, degrosare: _deg, tesire: tesVechi, ...necunoscute", "incrustatie: incVechi, finisare: finVechi, degrosare: _deg, ...necunoscute", 'r',
+# 3.Bs (23.12): mutată pe codul de azi (c788fa3f4, 0642e6bd1: `perna` și `textura` scoase și ele din destructurare)
+o('R16', RL, "degrosare: _deg, tesire: tesVechi, perna: pernaVeche, textura: texVechi, ...necunoscute", "degrosare: _deg, perna: pernaVeche, textura: texVechi, ...necunoscute", 'r',
   'secțiunea teșirii rămâne pe un profil sau pe un V-carve (lucrarea le refuză)')
 o('R17', RL, "...(fin ? structuredClone(fin) : {}), ...(tes ? structuredClone(tes) : {}),", "...(fin ? structuredClone(fin) : {}),", 'r',
   'teșirea fără secțiune și fără pas lateral')

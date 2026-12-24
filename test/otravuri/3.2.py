@@ -64,7 +64,8 @@ o('N06', POR, "if (rez === 'retea' && faza === 'pornit')", "if ((rez === 'retea'
 o('N07', POR, "if (!(await t.pregateste().catch(() => false)))", "if (!(await t.pregateste().catch(() => true)))",
   'raportor', 'o pregătire care respinge trece drept reușită')
 o('N08', POR, "    if (i.doarLocala) {\n      n.locale++;\n      return;\n    }\n", '', 'raportor', 'intrările „doar locale” pleacă')
-o('N09', TRI, 'taie(mesaj.trim() ? mesaj : MESAJ_GOL, PLAFON_MESAJ)', 'taie(mesaj, PLAFON_MESAJ)', 'raportor', 'mesajul gol pleacă gol (serverul îl refuză)')
+# 3.Bs (23.12): mutată pe codul de azi (423f4b953: mesajul trece întâi prin curățare, în `mesajRaportat`)
+o('N09', TRI, 'taie(m.trim() ? m : MESAJ_GOL, PLAFON_MESAJ)', 'taie(m, PLAFON_MESAJ)', 'raportor', 'mesajul gol pleacă gol (serverul îl refuză)')
 o('N10', JUR, "...(context.raportorul === undefined ? [] : [`raportorul: ${context.raportorul}`]),", '',
   'raportor', 'starea raportorului lipsește din „Copiază raportul”')
 o('N11', CON, 'isTokenAutoRefreshEnabled: false });', 'isTokenAutoRefreshEnabled: true });', 'conex', 'reîmprospătarea tokenului în fundal (reCAPTCHA periodic)')

@@ -96,16 +96,20 @@ o('V01', VO, "  if (dialog.mod === undefined && o.mod !== undefined && o.mod !==
 o('U01', RF, "o.urechi.mod === 'mijloc' ? 0 : o.urechi.numar) : 0,", 'o.urechi.numar) : 0,', 'ui', 'raportul numără urechile de la mijlocul laturilor pe buclă')
 o('U02', RF, "    ...(o.urechi?.mod === 'mijloc' ? { urechiLa: 'mijloc' as const } : {}),\n", '', 'ui', 'raportul nu spune „la mijlocul laturilor”')
 # Interfața (e2e).
-o('E01', DE, "const faraNumar = (mod: ModLocuriUrechi | 'egale'): boolean => mod === 'alese' || mod === 'mijloc';",
+o('E01', 'src/ui/exportRand.ts', "const faraNumar = (mod: ModLocuriUrechi | 'egale'): boolean => mod === 'alese' || mod === 'mijloc';",
   "const faraNumar = (mod: ModLocuriUrechi | 'egale'): boolean => mod === 'alese';", 'e2e', 'numărul rămâne de scris la mijlocul laturilor')
-o('E02', DE, "                        {(['lungi', 'scurte', 'mijloc'] as const).map((regula) => (", "                        {(['lungi', 'scurte'] as const).map((regula) => (", 'e2e',
-  'fereastra n-are „la mijlocul laturilor”')
-o('E03', DE, "{(p.modUrechi === 'lungi' || p.modUrechi === 'scurte') && <span className=\"nota\" data-nota=\"urechi-laturi\">",
+# 3.Bs (23.12): mutată pe codul de azi (28c838d87: alegerile ferestrei sunt cartonașe, câte unul pe regulă, iar fișa operației
+# a trecut în FisaOperatie.tsx; otrava scoate cartonașul „la mijlocul laturilor”).
+o('E02', 'src/ui/FisaOperatie.tsx', "              <Card data-camp=\"urechi-mijloc\" poze=\"urechi\" nume={`urechi-locuri-${o.cheie}`} oprit={doarCitire} ales={p.modUrechi === 'mijloc'}\n                x={{ v: 'mijloc' as const, text: t('export.urechi.locuri.mijloc'), titlu: t('export.urechi.locuri.laturi.titlu') }}\n                onAlege={(v) => { schimba(o.cheie, { modUrechi: v }); }} />\n",
+  '', 'e2e', 'fereastra n-are „la mijlocul laturilor”')
+o('E03', 'src/ui/FisaOperatie.tsx', "{(p.modUrechi === 'lungi' || p.modUrechi === 'scurte') && <span className=\"nota\" data-nota=\"urechi-laturi\">",
   "{p.modUrechi === 'lungi' && <span className=\"nota\" data-nota=\"urechi-laturi\">", 'e2e', 'nota regulii lipsește la laturile scurte')
-o('E04', DE, "{p.modUrechi === 'mijloc' && <span className=\"nota\" data-nota=\"urechi-mijloc\">", "{false && <span className=\"nota\" data-nota=\"urechi-mijloc\">", 'e2e',
+o('E04', 'src/ui/FisaOperatie.tsx', "{p.modUrechi === 'mijloc' && <span className=\"nota\" data-nota=\"urechi-mijloc\">", "{false && <span className=\"nota\" data-nota=\"urechi-mijloc\">", 'e2e',
   'nota de la mijlocul laturilor lipsește')
-o('E05', DE, "onChange={() => { schimba(o.cheie, { modUrechi: regula }); }} />", "onChange={() => { schimba(o.cheie, { modUrechi: 'lungi' }); }} />", 'e2e',
-  'orice regulă alege „pe laturile lungi”')
+# 3.Bs (23.12): mutată pe codul de azi (28c838d87: un cartonaș pe regulă, fiecare cu valoarea lui, în FisaOperatie.tsx;
+# otrava face cartonașul „pe laturile scurte” să aleagă „pe laturile lungi”, primul pe care îl alege proba).
+o('E05', 'src/ui/FisaOperatie.tsx', "x={{ v: 'scurte' as const, text: t('export.urechi.locuri.scurte')", "x={{ v: 'lungi' as const, text: t('export.urechi.locuri.scurte')", 'e2e',
+  'orice regulă alege „pe laturile lungi” (aici, „pe laturile scurte” scrie „lungi”)')
 o('E06', 'src/app/ExportConectat.tsx', "o.urechi.mod !== undefined && o.urechi.mod !== 'egale' ? { mod: o.urechi.mod } : {}),", "o.urechi.mod === 'lemn' ? { mod: o.urechi.mod } : {}),", 'e2e',
   'fereastra redeschisă nu arată regula din document')
 o('E07', 'src/app/PanouProprietati.tsx', "t(o.urechi.mod === undefined || o.urechi.mod === 'egale' ? 'prop.urechi.valoare' : `prop.urechi.${o.urechi.mod}`, {",
@@ -122,3 +126,4 @@ SETURI = {
     'ui': ['test/unit/urechi.dialog.test.ts', 'test/unit/urechiLocuri.test.ts'],
 }
 E2E = ['test/e2e/urechi-laturi.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E01, E03, E04.

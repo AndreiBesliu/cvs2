@@ -26,13 +26,18 @@ E2E = ['test/e2e/trenulet.spec.ts']
 
 SETURI = {
     'engleza': ['test/unit/trenulet.engleza.test.ts'],
+    # 3.Bs (23.12): versiunea pachetului o apără azi biblioteca (versiunea și amprenta înregistrate, ADR 0230), nu e2e-ul, care
+    # citește versiunea din manifest din 3.Ct (F02)
+    'biblioteca': ['test/unit/biblioteca.constructie.test.ts'],
 }
 
 # manifestul: ce arată cvs2
 o('F01', MAN, '"nume": "Easy 3Draw",', '"nume": "Planificator Trenuleț",', 'e2e',
   'cvs2 arată numele vechi: la instalare, în meniu, în fereastră, la „Trimite la” și „Propus de”')
-o('F02', MAN, '"versiune": "18.7.0",', '"versiune": "18.6.0",', 'e2e',
-  'pachetul cu numele nou poartă versiunea veche')
+# 3.Bs (23.12): mutată pe codul de azi (versiunea a urcat la fiecare pachet, azi 18.90.0; din 3.Ct, e2e-ul ia versiunea din
+# manifest, deci o apără `biblioteca.constructie.test.ts`): ancora e doar majora, ca să nu rămână în urmă la pachetul următor
+o('F02', MAN, '"versiune": "18.', '"versiune": "17.', 'biblioteca',
+  'pachetul cu numele nou poartă o versiune veche (mai mică decât cea înregistrată în bibliotecă)')
 o('F03', MAN, '"id": "trenulet",', '"id": "easy-3draw",', 'e2e',
   'id-ul se schimbă cu numele: peste 18.6.0, extensia nouă stă alături, fără circuitele de dinainte')
 o('F11', INS, '      await scrieExtensia({\n', '      await scoateExtensia(p.manifest.id);\n      await scrieExtensia({\n', 'e2e',

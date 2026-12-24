@@ -24,10 +24,12 @@ CP = 'src/admin/personal/personal.css'
 RO = 'src/i18n/admin.ro.ts'
 
 # Partea pură (unitare).
-o('U01', V, "['toate', ...PLANURI.filter(", "[...PLANURI.filter(", 'utilizatori', '„Toate” lipsește din filtre (mutată pe filtrul fără abonament, 29.A↑a)')
+# 3.Bs (23.12): mutată pe codul de azi (ba89cc921: după „toate” vine „abonament”, apoi restul planurilor)
+o('U01', V, "['toate', 'abonament', ...PLANURI.filter(", "['abonament', ...PLANURI.filter(", 'utilizatori', '„Toate” lipsește din filtre (mutată pe filtrul fără abonament, 29.A↑a)')
 o('U02', V, "f === 'toate' || planAfisat(c, acum) === f", "f === 'toate' || c.plan === f", 'utilizatori',
   'filtrul merge pe planul ținut: o probă trecută rămâne la „Probă”, personalul la planul lui ținut')
-o('U03', V, '{ toate: conturi.length, proba: 0,', '{ toate: 0, proba: 0,', 'utilizatori', '„Toate” arată mereu 0')
+# 3.Bs (23.12): mutată pe codul de azi (ba89cc921: numerele au și „abonament”, după „toate”)
+o('U03', V, '{ toate: conturi.length, abonament: 0,', '{ toate: 0, abonament: 0,', 'utilizatori', '„Toate” arată mereu 0')
 o('U04', V, 'for (const c of conturi) n[planAfisat(c, acum)] += 1;', 'for (const c of conturi) n[planAfisat(c, 0)] += 1;', 'utilizatori',
   'numerele se socotesc ca la ora 0: nicio probă nu apare expirată')
 o('U05', V, 'const c = simplu(q.trim());', 'const c = q.trim().toLowerCase();', 'utilizatori', 'căutarea cu diacritice nu găsește numele')
@@ -83,7 +85,8 @@ o('E16', FU, "{' · '}<span className=\"admin-slab\">{t(p.creare ? 'admin.azi.ev
 o('E17', PA, "poateIstoric={p.permisiuni.has('audit.citeste')}", 'poateIstoric={true}', 'e2e', 'istoricul se arată oricui vede fila')
 o('E18', CU, '@media (max-width: 1100px) {\n  .util .admin-erori-corp {', '@media (max-width: 100px) {\n  .util .admin-erori-corp {', 'e2e',
   'între 800 și 1 100 px, panoul rămâne lângă tabel (adresele se rup pe trei rânduri)')
-o('E19', FU, "{d === null ? '—' : d.fel === 'nelimitat' ? t('admin.util.drept.nelimitat')", "{d === null ? '' : d.fel === 'nelimitat' ? t('admin.util.drept.nelimitat')", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (ba89cc921: dreptul pe scurt trece prin `textDrept`, cu un `switch` pe fel)
+o('E19', FU, "  if (d === null) return '—';", "  if (d === null) return '';", 'e2e',
   'un cont fără termen de arătat are celula goală')
 
 # Paginile pe emulatoare: Personal.

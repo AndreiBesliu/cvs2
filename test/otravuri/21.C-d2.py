@@ -47,11 +47,12 @@ o('P10', FP, 'planZero: t, margine', 'planZero: t - 1, margine', 'placa21',
 o('P11', FP, 'gauri = [{ x: x0 - a, y: y0 - a }, { x: x1 + a, y: y1 + a }];',
   'gauri = [{ x: x0 - a, y: y0 - a }, { x: x1 + a, y: y0 - a }];', 'placa21',
   'a doua gaură de centrare în colțul dreapta-jos, nu pe diagonală')
-o('P12', FP, 'urechi: g.latura === \'exterior\' ? { numar: 4, latime: 8, grosime: Math.min(2, t / 2) } : null',
-  'urechi: g.latura === \'exterior\' ? { numar: 3, latime: 8, grosime: Math.min(2, t / 2) } : null', 'placa21',
-  'trei urechi în loc de patru')
-o('P13', FP, 'urechi: g.latura === \'exterior\' ? { numar: 4, latime: 8, grosime: Math.min(2, t / 2) } : null',
-  'urechi: g.latura === \'exterior\' ? { numar: 4, latime: 8, grosime: 0.4 } : null', 'placa21',
+# 3.Bs (23.12): mutată pe codul de azi (ac21cb8b1: numărul urechilor e constanta URECHI_FELIE, citită și de locurile alese
+# ale urechilor, `urechiCareIncap`, și de operația conturului)
+o('P12', FP, 'const URECHI_FELIE = 4;', 'const URECHI_FELIE = 3;', 'placa21',
+  'trei urechi în loc de patru, pe fiecare contur exterior al feliei')
+# 3.Bs (23.12): mutată pe codul de azi (ac21cb8b1: urechile au locuri alese, `mod: 'alese'`, cu grosimea pe același rând)
+o('P13', FP, 'grosime: Math.min(2, t / 2), mod: \'alese\'', 'grosime: 0.4, mod: \'alese\'', 'placa21',
   'urechile de 0,4: mai subțiri decât pielea (azi au cât ea)')
 
 SETURI = {

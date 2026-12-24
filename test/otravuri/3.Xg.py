@@ -92,7 +92,9 @@ o('E07', IN, '      <p className="avertisment" data-testid="extensii-din-afara">
   'un pachet din fișier nu mai spune că vine din afara bibliotecii')
 o('E08', IN, "onClick={() => { onGata(e.id, e); }}>{t('extensii.instalare.deschide')}", "onClick={() => { onGata(e.id); }}>{t('extensii.instalare.deschide')}", 'e2e',
   '„Deschide” doar închide fereastra')
-o('E09', EX, "    setProgres((p) => ({ ...p, [rand.id]: { fel: 'gata', versiune: rand.versiune } }));\n    reincarca();",
+# 3.Bs (23.12): mutată pe codul de azi (db4e0871b, ADR 0232 §A.2: lista se citește din nou în `dupaInlocuire`, care
+# redeschide și extensia deschisă la versiunea nouă).
+o('E09', EX, "    setProgres((p) => ({ ...p, [rand.id]: { fel: 'gata', versiune: rand.versiune } }));\n    dupaInlocuire(rand.id);",
   "    setProgres((p) => ({ ...p, [rand.id]: { fel: 'gata', versiune: rand.versiune } }));", 'e2e',
   'după actualizarea din meniu, lista arată versiunea veche')
 o('E11', IN, '      if (r.defect) onDefect(new Error(', '      if (false) onDefect(new Error(', 'e2e',

@@ -55,14 +55,17 @@ o('U02', EC, "    return valori !== '' ? valori : (i ? piese.get(i.piesa)?.nume?
 o('U03', EC, "    const loc = t('export.urechi.loc', { x: String(Math.round(d.x)), y: String(Math.round(d.y)) });",
   "    const loc = t('export.urechi.loc', { x: String(Math.round(d.y)), y: String(Math.round(d.x)) });", 'urechi', 'X și Y schimbate')
 o('U04', EC, "  await cereMesaje('export');\n", '', 'urechi', 'mesajele exportului nu se cer: fără ele, exportul cade')
-o('U05', EC, '    ...rest, avertismente: await cuDesprinse(doc, rest.avertismente, desprinse),',
-  '    ...rest, avertismente: rest.avertismente,', 'urechi', 'exportul unei foi nu spune piesele desprinse')
+# 3.Bs (23.12): mutată pe codul de azi (bb82eea23: rezultatul exportului pleacă din `numit`, cu numele fișierului, iar
+# avertismentele sunt pe același rând cu `inceput`).
+o('U05', EC, 'avertismente: await cuDesprinse(doc, rest.avertismente, desprinse),',
+  'avertismente: rest.avertismente,', 'urechi', 'exportul unei foi nu spune piesele desprinse')
 o('U06', EC, '(await cuDesprinse(d, r.avertismente, r.desprinse)).map(', 'r.avertismente.map(', 'urechi',
   '„Toate foile” nu spune piesele desprinse')
 o('U07', EC, '  const rest = desprinse.length - numite.length;', '  const rest = 0;', 'urechi', 'fără „și încă N”')
 # Interfața (e2e).
-o('E01', EC, '    ...rest, avertismente: await cuDesprinse(doc, rest.avertismente, desprinse),',
-  '    ...rest, avertismente: rest.avertismente,', 'e2e', 'fereastra exportului nu spune piesa desprinsă')
+# 3.Bs (23.12): mutată pe codul de azi (bb82eea23), ca U05: aceeași mutație, judecată în browser (pereche voită, ca înainte).
+o('E01', EC, 'avertismente: await cuDesprinse(doc, rest.avertismente, desprinse),',
+  'avertismente: rest.avertismente,', 'e2e', 'fereastra exportului nu spune piesa desprinsă')
 o('E02', ER, "    one: 'o piesă se desprinde de foaie cât freza încă taie lângă ea,", "    one: 'o piesă se desprinde de foaie,", 'e2e',
   'singularul avertismentului, alt text')
 

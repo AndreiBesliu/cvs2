@@ -69,10 +69,14 @@ o('E04', AP, "    if (arePlacute && !placuteGata) import('../model/placuteIesire
 o('E05', AP, ": t('avertisment.text-iese-din-placuta', { nume: numePiesa(a.id) ?? a.id })", ": t('avertisment.text-iese-din-placuta', { nume: a.id })", 'e2e',
   'avertismentul arată id-ul plăcuței, nu numele ei')
 o('E06', AP, "[doc, indexActiva, placuteGata]);", '[doc, indexActiva]);', 'e2e', 'avertismentele nu se refac după ce vine judecata')
-o('E07', DE, "  const placuteOprite = placute?.confirmare === true && placuteVazute !== placute;", '  const placuteOprite = false;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c8b9358d2: `placute` a devenit `pl`, al foii active sau al tuturor foilor).
+o('E07', DE, "  const placuteOprite = pl?.confirmare === true && placuteVazute !== pl;", '  const placuteOprite = false;', 'e2e',
   'exportul pornește fără bifă')
 o('E08', EC, "confirmare: iesireTextTinuta() === 'confirmare' }", 'confirmare: false }', 'e2e', 'confirmarea aleasă nu ajunge la export')
-o('E09', DE, "(riscuriOrdine.length > 0 && !riscAcceptat) || placuteOprite}", '(riscuriOrdine.length > 0 && !riscAcceptat)}', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (72988b74b: butonul „Ocolește” are aceeași condiție; 4b2a2df09: `turatieOprita` după
+# `placuteOprite`); ancora e doar a lui Exportă.
+o('E09', DE, "!riscAcceptat) || placuteOprite || turatieOprita}\n            data-buton=\"exporta\"",
+  "!riscAcceptat) || turatieOprita}\n            data-buton=\"exporta\"", 'e2e',
   'butonul Exportă nu așteaptă bifa plăcuțelor')
 o('E10', PP, "{piesa && instanta.texte && textIese(piesa, instanta.texte) && <p", '{false && <p', 'e2e', 'panoul nu spune că textul iese')
 o('E11', ED, "      if (lovita && lovit) {", '      if (false) {', 'e2e', 'clicul pe literele unui text grupat nu-l alege')

@@ -27,7 +27,7 @@ o('R06', M, "if (!peX && !peY) return refuz('oblica');", "", 'unit',
   'aliniata oblică pe aceeași formă: întinsă pe Y, fără refuz')
 o('R07', M, "if (elemente.length !== 1 || elemente[0]?.forma.tip !== 'cerc') return refuz('cerc');", "", 'unit',
   'raza pe un pătrat: scalarea lui, fără refuz')
-o('R08', M, "if (!Number.isFinite(v) || v <= 0) return refuz('valoare');", "if (!Number.isFinite(v)) return refuz('valoare');", 'unit',
+o('R08', M, "  if (!liniara && c.fel !== 'raza' && c.fel !== 'diametru') return refuz('fel');\n  if (!Number.isFinite(v) || v <= 0) return refuz('valoare');", "  if (!liniara && c.fel !== 'raza' && c.fel !== 'diametru') return refuz('fel');\n  if (!Number.isFinite(v)) return refuz('valoare');", 'unit',
   'valoarea zero sau negativă: trece mai departe')
 o('R09', M, "return ((intreg * jos + sus) * MM[unitate]) / jos;", "return ((intreg + sus) * MM[unitate]) / jos;", 'unit',
   'fracțiile inch citite greșit')
@@ -45,3 +45,4 @@ o('R15', COTE, "conducatoare: conducatoare(d),", "conducatoare: true,", 'e2e',
 
 SETURI = {'unit': ['test/unit/cote.conducere.test.ts']}
 E2E = ['test/e2e/cote.conducere.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): R08.

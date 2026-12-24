@@ -60,12 +60,13 @@ o('S02', S, "      fractie: (FRACTII_COTE as readonly unknown[]).includes(ci['fr
 o('S03', S, '  zecimaleUnghi: [0, 4],', '  zecimaleUnghi: [0, 5],', 'setari', 'cinci zecimale la unghi')
 o('S04', S, '  prefixD: s.raza.prefixD,', '  prefixD: s.raza.prefixR,', 'setari', 'diametrul cu prefixul razei')
 o('S05', S, '  raza: s.raza.linia,', "  raza: 'loc',", 'setari', 'linia razei aleasă nu ajunge în desen')
-o('S06', S, "export const GRUPURI_COTE = ['cifre', 'linii', 'raza', 'comportament', 'lipire', 'masurare'] as const",
-  "export const GRUPURI_COTE = ['cifre', 'linii', 'comportament', 'lipire', 'masurare'] as const", 'setari', 'grupul fără „Înapoi la implicit”')
+# 3.Bs (23.12): mutată pe codul de azi (4523b017c, 3b3ff7677: grupurile exportului și ale raportului foilor, la capăt)
+o('S06', S, "export const GRUPURI_COTE = ['cifre', 'linii', 'raza', 'comportament', 'lipire', 'masurare', 'export', 'raport'] as const",
+  "export const GRUPURI_COTE = ['cifre', 'linii', 'comportament', 'lipire', 'masurare', 'export', 'raport'] as const", 'setari', 'grupul fără „Înapoi la implicit”')
 o('S07', S, "      linia: unul(ra['linia'], LINII_RAZEI, I.raza.linia),", '      linia: I.raza.linia,', 'setari', 'linia razei nu se citește')
 # Unealta, panoul, Setările (e2e).
-o('E01', U, "          setPuse({ ...NIMIC, fix: sub.intreg ? 'diametru' : 'raza', cerc: sub.cerc });",
-  "          setPuse({ ...NIMIC, fix: 'raza', cerc: sub.cerc });", 'e2e', 'Automată pe cerc dă raza')
+o('E01', U, "        if (sub?.fel === 'arc' && s.fel === 'automata') {\n          setPuse({ ...NIMIC, fix: sub.intreg ? 'diametru' : 'raza', cerc: sub.cerc });",
+  "        if (sub?.fel === 'arc' && s.fel === 'automata') {\n          setPuse({ ...NIMIC, fix: 'raza', cerc: sub.cerc });", 'e2e', 'Automată pe cerc dă raza')
 o('E02', U, '  return Math.abs(total - 2 * Math.PI) < 1e-6;', '  return false;', 'e2e', 'niciun contur nu e cerc')
 o('E03', U, '    if (!cel || d < cel.d - 1e-12) cel = { q, d };', '    if (!cel) cel = { q, d };', 'e2e', 'primul punct de pe cerc, nu cel mai apropiat')
 o('E04', U, "        else if (sub) setMotiv(t('editare.cote.motiv.arc'));", '        else if (sub) setMotiv(null);', 'e2e', 'raza pe o latură, fără motiv')
@@ -84,7 +85,8 @@ o('E11', 'src/app/PanouCota.tsx', "  const eDistanta = t(cota.fel === 'unghi' ? 
 o('E12', U, '      } else dd = (dir[0] + dir[1]) * k;', '      } else dd = 0;', 'e2e', 'săgețile nu mută arcul')
 o('E13', 'src/app/Setari.tsx', '        {fractii ? (\n          <Alegere id={`${id}-fractie`}', '        {false ? (\n          <Alegere id={`${id}-fractie`}', 'e2e',
   'fracția cea mai mică nu se poate alege')
-o('E14', U, "  const text = valoare === null ? '' : textCota(c, cifraCota(c.fel, valoare, format));",
+# 3.Bs (23.12): mutată pe codul de azi (4fee0a819: cifra trece prin `cifraCuToleranta`, cu toleranța și prefixul „L ”)
+o('E14', U, "  const text = valoare === null ? '' : textCota(c, cifraCuToleranta(c, valoare, format));",
   "  const text = valoare === null ? '' : textCota(c, scrieCifra(valoare, format));", 'e2e', 'cifra pe pânză fără prefix și fără °')
 o('E15', U, '        if (sub?.fel !== \'latura\' || !a || !b || (sub.id === s.puse.latura.id && sub.k === s.puse.latura.k)) return;',
   "        if (sub?.fel !== 'latura' || !a || !b) return;", 'e2e', 'aceeași latură, a doua oară: paralelă cu ea însăși')
@@ -100,3 +102,4 @@ SETURI = {
     'setari': ['test/unit/cote.setari.test.ts'],
 }
 E2E = ['test/e2e/cote.cerc.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E01.

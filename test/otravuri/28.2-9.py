@@ -14,7 +14,8 @@ PM = 'src/app/PanouMasina.tsx'
 SETURI = {}
 E2E = ['test/e2e/urechi-alese.spec.ts', 'test/e2e/actiuniModule.spec.ts']
 
-o('U01', APP, "    if (dialogDeschis.current && !modDinExport) return { ok: false, motiv: 'motiv.nimic-ales' };",
+# 3.Bs (23.12): mutată pe codul de azi (97da946a7: în modul din export trec doar Lipire, Grilă și uneltele, `permisaInMod`)
+o('U01', APP, "    if (dialogDeschis.current && !(doarExportInMod.current && permisaInMod(id))) return { ok: false, motiv: 'motiv.nimic-ales' };",
   "    if (dialogDeschis.current) return { ok: false, motiv: 'motiv.nimic-ales' };", 'e2e',
   'în modul urechilor, butoanele barei editării nu fac nimic')
 o('O01', PM, "ruleaza: arata(() => { s.eveniment({ tip: 'opreste' }); }) };", "ruleaza: arata(() => undefined) };", 'e2e',

@@ -52,7 +52,8 @@ o('N04', NO, "if (x.lucrare === 'gata' && x.gataNevazut)", "if (x.lucrare === 'g
 o('N05', NO, 'pierduta: true, primulStrat: false },', 'pierduta: true, primulStrat: true },', 'notif', 'primul strat pornit implicit')
 o('N06', NO, '{ maximumFractionDigits: mm < 1000 ? 2 : 1 }', '{ maximumFractionDigits: 1 }', 'notif', '„0 m de filament” pe o lucrare scurtă')
 # Titlul filei.
-o('T01', TF, "const ORDINE = ['masina', 'imprimanta'] as const;", "const ORDINE = ['imprimanta', 'masina'] as const;", 'notif',
+# 3.Bs (23.12): mutată pe codul de azi (6445cdadd: titlul filei are și numele proiectului, la urmă).
+o('T01', TF, "const ORDINE = ['masina', 'imprimanta', 'proiect'] as const;", "const ORDINE = ['imprimanta', 'masina', 'proiect'] as const;", 'notif',
   'imprimanta înaintea mașinii în titlu')
 o('T02', TF, "  if (text === null || text === '') delete parti[sursa];", '  if (text === null) delete parti[sursa];', 'notif',
   'o parte goală rămâne în titlu')

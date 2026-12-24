@@ -18,7 +18,7 @@ PC = 'shared/abonamenteCatalog.ts'
 AC = 'functions/src/abonamente/actiuni.ts'
 
 o('R00', PC, "const sirSauNull = ", "const NEFOLOSIT_R = 1;\nconst sirSauNull = ", 'u', 'martorul (trebuie să scape)')
-o('R01', AB, "  return a.stare !== 'canceled' && a.stare !== 'incomplete_expired';", "  return a.stare === 'active' || a.stare === 'trialing';", 'u',
+o('R01', 'shared/abonamentStare.ts', "  return a.stare !== 'canceled' && a.stare !== 'incomplete_expired';", "  return a.stare === 'active' || a.stare === 'trialing';", 'u',
   'doar abonamentele active sunt numărate (plata eșuată scapă)')
 o('R02', AB, "      capabilitati: [...n.capabilitati].sort((a, b) => ORDINE_CAP.get(a)! - ORDINE_CAP.get(b)!), ordine: n.ordine, vizibil: n.vizibil,",
   "      capabilitati: [...n.capabilitati], ordine: n.ordine, vizibil: n.vizibil,", 'u', 'capabilitățile în altă ordine fac alt catalog')
@@ -46,3 +46,4 @@ SETURI = {
     'u': ['test/unit/abonamente.catalog.test.ts', 'test/unit/abonamente.test.ts'],
     'e': ['functions/test/abonamente.emulator.test.ts'],
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): R01.

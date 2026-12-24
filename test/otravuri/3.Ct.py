@@ -70,15 +70,19 @@ o('L01', L, "for (const v of q) { dv.setFloat64(o, v, true); o += 8; }", "for (c
   'plugin-ul scrie numerele big-endian')
 o('L02', L, "dv.setUint32(4, tri.length, true);\n    let o = 8;", "dv.setUint32(4, tri.length * 9, true);\n    let o = 8;", 'unit',
   'plugin-ul scrie numărul numerelor, nu al triunghiurilor')
-o('E01', FI, "  return /\\.(stl|cvd)$/i.test(nume) || MIME_STL.includes(tip);", "  return /\\.stl$/i.test(nume) || MIME_STL.includes(tip);", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (cf63ecb5e, f73802a56, d1c8b599d: lista extensiilor are acum și obj, 3mf, 3ds, vrml)
+o('E01', FI, "  return /\\.(stl|cvd|obj|3mf|3ds|wrl|wrz|vrml)$/i.test(nume) || MIME_STL.includes(tip)", "  return /\\.(stl|obj|3mf|3ds|wrl|wrz|vrml)$/i.test(nume) || MIME_STL.includes(tip)", 'e2e',
   '.cvd neluat drept model (ușa vectorilor îl refuză)')
 o('E02', IC, ": /\\.cvd$/i.test(f.nume) ? 'vectori' : 'model';", ": 'model';", 'e2e', '.cvd deschis pe „Model 3D”, nu pe „Vectori”')
-o('E03', M, "format: /\\.cvd$/i.test(nume) ? 'cvd' : 'stl'", "format: 'stl'", 'e2e', '.cvd citit ca STL pe „Model 3D”')
+# 3.Bs (23.12): mutată pe codul de azi (cf63ecb5e: „Model 3D” ia formatul din `formatModel`, în citireModel.ts; fereastra
+# vectorilor își judecă singură `.cvd`-ul, deci otrava atinge doar „Model 3D”)
+o('E03', 'src/app/citireModel.ts', "  if (dupaNume === 'cvd' || !octeti) return dupaNume;", "  if (dupaNume === 'cvd') return 'stl';\n  if (!octeti) return dupaNume;", 'e2e', '.cvd citit ca STL pe „Model 3D”')
 o('E04', W, "const plasa = gata ? citit.plasa ?? citit.retea : null;", "const plasa = gata ? citit.retea : null;", 'e2e',
   'vectorii din rețeaua Float32 (plasa dublă ignorată)')
 o('E05', W, "fel === 'trepte' ? t('import.vectori3d.nume.trepte', { nume: baza, z0: nr(g.z0), z1: nr(g.z1) })",
   "fel === 'trepte' ? t('import.vectori3d.nume.trepte', { nume: baza, z0: nr(g.z0), z1: nr(g.z0) })", 'e2e', 'numele treptei fără înălțimea de sus')
-o('E06', W, "{!cvd && (\n                <fieldset disabled={!gata}>", "{(\n                <fieldset disabled={!gata}>", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (cf63ecb5e: unitatea se ascunde acum și când fișierul și-o scrie, 3MF)
+o('E06', W, "{!cvd && !(gata && citit.unitate !== undefined) && (", "{!(gata && citit.unitate !== undefined) && (", 'e2e',
   'unitatea de ales și la plasa .cvd (care e în mm)')
 o('E07', A, '    $("#at-in-desen").hidden = !cuForme;\n', "", 'e2e', 'butonul ascuns și în cvs2')
 o('E08', A, 'forme.propune(p.nume + ".cvd", Lego.cvd(p.tri))', 'forme.propune(p.nume + ".stl", Lego.stl(p.tri).date)', 'e2e',

@@ -14,6 +14,7 @@ cu PYTHONIOENCODING=utf-8:
   python scripts/otravuri.py LISTA verifica               # VOID-urile, fără să ruleze nimic
   python scripts/otravuri.py LISTA baza SET [SET ...]     # seturile fără otravă: trebuie să fie verzi întâi
   python scripts/otravuri.py LISTA lot START END          # otrăvurile [START, END), fiecare pe setul ei
+  python scripts/otravuri.py LISTA id ID [ID ...]         # otrăvurile alese, fiecare pe setul ei, în ordinea dată
   python scripts/otravuri.py LISTA doua ID [ID ...]       # a doua șansă: setul ei „2”
   python scripts/otravuri.py LISTA plin ID [ID ...]       # toată suita unitară (lent: ~11 min pe otravă)
   python scripts/otravuri.py LISTA tinte FISIER ID [...]  # un singur fișier de test (testele noi pentru cele scăpate)
@@ -80,6 +81,12 @@ def sh(cmd, termen):
 
 
 def ruleaza_unitare(fisiere, termen):
+    # Un fișier al setului care lipsește nu se rulează: `node --test` îl sare fără eroare, deci setul ar judeca otrava cu o
+    # probă mai puțin, pe tăcute. Otrava e NEVALIDĂ până se îndreaptă setul (recenzia lui 3.Bs).
+    lipsa = [f for f in fisiere if not any(c in f for c in '*?[') and not os.path.exists(f)]
+    if lipsa:
+        # rc=1: și baza („Baza întâi”) iese roșie, nu verde fără nicio probă rulată.
+        return dict(rc=1, rez='fișiere lipsă din set: %s' % ' '.join(lipsa), dt=0.0, expirat=False, rosii=[], nevalida=True)
     rc, out, dt, expirat = sh(['node', '--test', *fisiere], termen)
     m_f, m_p = re.search(r'ℹ fail (\d+)', out), re.search(r'ℹ pass (\d+)', out)
     rosii = []
@@ -162,9 +169,14 @@ def main():
     lista = incarca_lista(sys.argv[1])
     cmd, arg = sys.argv[2], sys.argv[3:]
     O, SETURI = lista.O, getattr(lista, 'SETURI', {})
-    gaseste = lambda id: next(y for y in O if y['id'] == id)  # noqa: E731
+    def gaseste(id):
+        x = next((y for y in O if y['id'] == id), None)
+        if x is None:
+            raise SystemExit('otravă necunoscută: %s' % id)
+        return x
     unitare = lambda fisiere, termen: (lambda: ruleaza_unitare(fisiere, termen))  # noqa: E731
     e2e = lambda: ruleaza_e2e(getattr(lista, 'E2E', []), 1800, getattr(lista, 'E2E_BUILD', True))  # noqa: E731
+    pe_set = lambda x: e2e if x['set'] == 'e2e' else unitare(SETURI[x['set']], 300)  # noqa: E731
     if cmd == 'verifica':
         for i, x in enumerate(O):
             _, ot = pregateste(x)
@@ -176,8 +188,11 @@ def main():
             jurnal('baza\t%s\tfără otravă\t%s rc=%s %.0fs\t%s' % (nume, r['rez'], r['rc'], r['dt'], ' | '.join(r['rosii'][:6])))
     elif cmd == 'lot':
         for i in range(int(arg[0]), min(int(arg[1]), len(O))):
-            x = O[i]
-            cu_otrava(x, e2e if x['set'] == 'e2e' else unitare(SETURI[x['set']], 300), 'lot[%d]' % i)
+            cu_otrava(O[i], pe_set(O[i]), 'lot[%d]' % i)
+    elif cmd == 'id':
+        # Toate se caută întâi: un id greșit oprește comanda înaintea oricărei otrăvi (felia 3.Bs).
+        for x in [gaseste(id) for id in arg]:
+            cu_otrava(x, pe_set(x), 'id')
     elif cmd == 'doua':
         for id in arg:
             x = gaseste(id)

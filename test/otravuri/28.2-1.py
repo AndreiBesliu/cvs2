@@ -38,10 +38,11 @@ o('L01', CA, "  if (r === null) return { ok: false, motiv: 'motiv.clipboard-vers
 o('L02', CA, "  if (!r.ok) return { ok: false, motiv: 'motiv.clipboard-stricat' };", "  if (!r.ok) return { ok: true } as never;",
   'cb', 'un fragment stricat trece de ușă')
 o('L03', CA, "peLoc ? { dx: 0, dy: 0 } : DECALAJ_COPIE);", "DECALAJ_COPIE);", 'cb', 'Lipește pe loc mută și el')
-o('L04', CA, "      const c = pas(cote ? [...comenzi, cote] : comenzi);\n      if (c) ctx.scrie(executa(h, c));",
-  "      let h2 = h;\n      for (const c of comenzi) h2 = executa(h2, c);\n      ctx.scrie(h2);", 'cb',
+o('L04', CA, '  const c = pas(cote ? [...comenzi, cote] : comenzi);\n  if (c) ctx.scrie(executa(h, c));',
+  '  let h2 = h;\n  for (const c of comenzi) h2 = executa(h2, c);\n  ctx.scrie(h2);', 'cb',
   'Decupează nu e un singur pas de anulare')
-o('L05', CA, "      if (!copiaza(ctx)) return;\n      const h = ctx.istoric();", "      const h = ctx.istoric();", 'cb',
+# 3.Bs (23.12): mutată pe codul de azi (9d86c7f0e: Copiază dă un rezultat cu motivul, Decupează îl întoarce și șterge prin `stergeAlese`)
+o('L05', CA, "      const r = copiaza(ctx);\n      if (!r.ok) return r;\n      stergeAlese(ctx);", "      const r = copiaza(ctx);\n      stergeAlese(ctx);", 'cb',
   'Decupează șterge și când n-a ținut nimic')
 o('L06', CA, "      ctx.scrie(executa(ctx.istoric(), r.comanda));\n      ctx.selecteaza([...r.ids]);", "      ctx.scrie(executa(ctx.istoric(), r.comanda));", 'e2e', 'piesele lipite nu sunt alese')
 # Tastele și meniul, în browser.
@@ -57,3 +58,4 @@ o('T06', TI, "export const CHEIE_CLIPBOARD = 'cncvs2.clipboard';", "export const
   'e2e', 'clipboardul nu se vede din altă filă')
 o('M01', ED, "      { id: 'lipeste', eticheta: t('actiune.lipeste'), tasta: tastaActiunii('document.lipeste'), activ: poate, ruleaza: () => { din('document.lipeste'); } },\n",
   '', 'e2e', 'meniul de clic dreapta fără Lipește')
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): L04.

@@ -92,8 +92,9 @@ o('J06', JB, "      if (o.tesire !== undefined && o.tip !== 'tesire') return", "
 o('J07', JB, "      if (fp && r.fund.length > 0) {\n        monteaza(fp.scula);", "      if (false) {\n        monteaza(fp.scula);", 'j',
   'fundul plat nu mai e tăiat: programul are o singură freză')
 o('J08', JB, "      if (tesiriFacute.has(cheie)) continue;", "", 'j', 'aceeași teșire tăiată de câte ori are contururi')
-o('J09', JB, "        contururi: ale.map(conturDe), sectiune: sec, adancime: t.adancime, pas: t.pas, pasLateral,",
-  "        contururi: ale.map(conturDe), sectiune: sec, adancime: t.adancime, pas: t.adancime, pasLateral,", 'j',
+# 3.Bs (23.12): mutată pe codul de azi (c788fa3f4: contururile într-o variabilă, parametrii comuni teșirii și pernei)
+o('J09', JB, "        contururi: contururiT, sectiune: sec, adancime: t.adancime, pas: t.pas, pasLateral,",
+  "        contururi: contururiT, sectiune: sec, adancime: t.adancime, pas: t.adancime, pasLateral,", 'j',
   'pasul pe trecere ignorat: o singură trecere până la fund')
 # ── Regulile comune ──────────────────────────────────────────────────────────────────────────────────────────────────
 o('X01', 'src/model/formaFrezei.ts', "  if (tip === 'tesire') return null;", "", 'j', 'bila refuzată ca freză a teșirii')
@@ -112,7 +113,8 @@ o('U06', SD, "  v.forward(v.check((o) => o.tip !== 'tesire' || o.tesire !== unde
   'o teșire fără secțiune primită de ușă')
 o('U07', SD, "  v.forward(v.check((o) => o.tip !== 'tesire' || o.pasLateral !== undefined, 'e cerut pe o teșire'), ['pasLateral']),", "", 'd',
   'o teșire fără pasul lateral primită de ușă')
-o('U08', SD, "'finisare', 'degrosare', 'tesire']),", "'finisare', 'degrosare']),", 'd', 'ușa nu mai cunoaște felul `tesire`')
+# 3.Bs (23.12): mutată pe codul de azi (31eca6b8d: după teșire a intrat felul `textura`)
+o('U08', SD, "'finisare', 'degrosare', 'tesire', 'textura']),", "'finisare', 'degrosare', 'textura']),", 'd', 'ușa nu mai cunoaște felul `tesire`')
 o('M01', MG, "      if (o['tip'] === 'tesire') return { ok: false, motiv:", "      if (false) return { ok: false, motiv:", 'd',
   'o teșire într-un v35 migrată pe tăcute la v36')
 o('M02', MG, "      if (Object.hasOwn(o, 'tesire')) return { ok: false, motiv:", "      if (false) return { ok: false, motiv:", 'd',

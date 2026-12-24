@@ -60,8 +60,9 @@ o('E06', U, "    if (cerere.mod !== 's' || CERERI_FACUTE.has(cerere)) return;", 
   '„Cotează selecția” cerut, dar nefăcut')
 o('E07', E, "activ: selectiePeFoaie && poate, ruleaza: () => { facut(null); pornesteCote('s'); } },",
   "activ: poate, ruleaza: () => { facut(null); pornesteCote('s'); } },", 'e2e', 'rândul activ și fără piese alese')
-o('E08', U, "  const f: FelCota = p.fix ?? (fel === 'automata' || esteSerie(fel) ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel);",
-  "  const f: FelCota = p.fix ?? (fel === 'automata' ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel as FelCota);", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (ada6998a5, 10.4↑n-2: felul fix e `fix`, raza care cedează la Shift).
+o('E08', U, "  const f: FelCota = fix ?? (fel === 'automata' || esteSerie(fel) ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel);",
+  "  const f: FelCota = fix ?? (fel === 'automata' ? (shift ? 'aliniata' : felAutomat(a.p, b.p, w)) : fel as FelCota);", 'e2e',
   'prima cotă a seriei cu felul „lant”')
 
 SETURI = {

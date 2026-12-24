@@ -20,8 +20,8 @@ G = 'test/placi/placa-17/felii.ts'
 o('P00', G, 'export const PAS_FELII = 0.25;', 'const NEFOLOSIT_P = 1;\nexport const PAS_FELII = 0.25;', 'u', 'martorul (trebuie să scape)')
 o('P01', FZ, '    const prag = (k - 0.5) * pas;', '    const prag = k * pas;', 'u', 'pragul la capătul pasului')
 o('P02', FZ, '    const t = a === -Infinity || b === -Infinity ? 0.5 : (prag - a) / (b - a);', '    const t = 0.5;', 'u', 'vârful la mijlocul laturii')
-o('P03', RE, '  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);',
-  '  const dz = planZero !== undefined ? -planZero : 0;', 'u', 'fără planul zero, vârful reliefului nu mai e la față')
+o('P03', RE, '  const dz = planZero !== undefined ? -planZero : -(Number.isFinite(max) ? max : 0);\n  const m = r.matrice, s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));',
+  '  const dz = planZero !== undefined ? -planZero : 0;\n  const m = r.matrice, s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));', 'u', 'fără planul zero, vârful reliefului nu mai e la față')
 o('P04', V, "    if (s === 'GRAVARE') rez.push(...felii);", "    if (s === 'TAIERE') rez.push(...felii);", 'u', 'feliile după tăiere')
 o('P05', L, '  return PALETA_FELII.filter((c) => !ale.has(c.toLowerCase()));', "  return ['#ff0000', ...PALETA_FELII];", 'u',
   'prima felie, roșie (culoarea tăierii)')
@@ -32,3 +32,4 @@ o('P07', G, 'export const PAS_FELII = 0.25;', 'export const PAS_FELII = 0.3;', '
 SETURI = {
     'u': ['test/unit/placa17.felii.test.ts'],
 }
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): P03.

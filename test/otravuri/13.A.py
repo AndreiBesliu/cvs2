@@ -59,8 +59,9 @@ o('A03', AR, "new Set<IdCip>(['proiect', 'config', 'actualizare', 'jurnal'])", "
 # ---- Interfața (e2e) ----
 o('E01', APP, "      if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)) return;\n", '', 'e2e', 'Delete și Ctrl+Z ating desenul acoperit')
 o('E02', ED, '      if (!activRef.current) return;\n', '', 'e2e', 'uneltele, săgețile și oglindirea ating desenul acoperit')
-o('E03', APP, "    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id)) deschideFereastra('proiectare');\n", '', 'e2e',
-  'o comandă a desenului din paletă rulează nevăzută, din Mașina')
+# 3.Bs (23.12): mutată pe codul de azi (3661f7379: rândurile Mașinii, `masina.*`, nu mai trec prin Proiectare)
+o('E03', APP, "    if (fereastraRef.current !== 'proiectare' && !ORIUNDE.has(id) && !id.startsWith('masina.')) deschideFereastra('proiectare');\n", '',
+  'e2e', 'o comandă a desenului din paletă rulează nevăzută, din Mașina')
 o('E04', PM, "    window.addEventListener('beforeunload', intreabaLaIesire);\n", '', 'e2e', 'pagina se închide fără întrebare în timpul lucrării')
 o('E05', APP, '            {lucrare\n', '            {false\n', 'e2e', '„Reîncarcă” taie lucrarea')
 o('E06', APP, "    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari.filter((x) => 'cip' in x && CIPURI_GLOBALE.has(x.cip))\n      : zona === 'jos' ?",
@@ -70,8 +71,13 @@ o('E07', PM, '      <IndicatorLucrare s={s} st={st} onDeschide={onDeschide} />',
 o('E08', PM, "    setFisierAles(0);\n    void incarca(x.octeti, 'export', x.nume, x.sha256);\n", '    setFisierAles(0);\n', 'e2e',
   '„Deschide în Mașina” nu încarcă programul')
 o('E09', PM, "    if (e.key !== 'Escape') return;", "    if (e.key !== 'Esc') return;", 'e2e', 'Escape nu închide formularul WiFi')
-o('E10', ED, "  if (!activ) return 'vedere.masina';\n", '', 'e2e', 'F1 în Mașina deschide capitolul uneltei')
-o('E11', DE, '        {stare?.ok && onDeschideInMasina && (', '        {onDeschideInMasina && (', 'e2e', '„Deschide în Mașina” înaintea exportului')
+# 3.Bs (23.12): mutată pe codul de azi (2517e2936: ușa ferestrei care acoperă Proiectarea vine din `usaAcoperita`, Mașina sau
+# o extensie, nu scrisă „vedere.masina”)
+o('E10', ED, '  if (!activ) return acoperita;\n', '', 'e2e', 'F1 în Mașina deschide capitolul uneltei')
+# 3.Bs (23.12): mutată pe codul de azi (0aee9485b: butonul stă acum cu „Tipărește fișa de lucru”, sub o condiție comună).
+# Rămâne echivalentă, ca la 13.A↑: aplicația dă `onDeschideInMasina` doar cu exportul reușit (`stareExport?.ok`).
+o('E11', DE, '                  {stare?.ok && (onDeschideInMasina || stare.rezumat.ok) && (',
+  '                  {(onDeschideInMasina || (stare?.ok && stare.rezumat.ok)) && (', 'e2e', '„Deschide în Mașina” înaintea exportului')
 
 
 # ---- Seturile ----

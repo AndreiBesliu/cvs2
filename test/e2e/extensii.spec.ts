@@ -94,6 +94,9 @@ test('din fișier: confirmarea, meniul, fereastra izolată peste Proiectare, ×,
   await c.locator('[data-salut="serviciu"]').click();
   // Senderul există (ADR 0160), dar „Salut” nu i-a cerut permisiunea.
   await expect(c.locator('[data-proba="serviciu"]')).toHaveText('masina: masina:permisiune');
+  // Un serviciu pe care gazda nu-l are: refuzul ajunge la extensie (felia 3.Bs: E02 și E02b din `3.Xa.py` trec fără el).
+  await c.locator('[data-salut="necunoscut"]').click();
+  await expect(c.locator('[data-proba="necunoscut"]')).toHaveText('nimic.x: serviciu-necunoscut:nimic.x');
   await c.locator('[data-salut="descarca"]').click();
   await expect(c.locator('[data-proba="descarcari"]')).toHaveText('descarcari: descarcari:permisiune');
   const sandbox = await page.locator('iframe.cadru-extensie').getAttribute('sandbox');

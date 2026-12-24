@@ -25,9 +25,8 @@ o('T02', 'src/ui/aranjamentClasic.ts', "  telefon: { ...ARANJAMENT_MODERN, id: '
   'pe telefon, varianta păstrează bara de stare (ascunsă): Lipire și Grilă se mută acolo și nu se văd')
 o('T03', PT, "  m.addEventListener('change', f);\n", "", 'e2e',
   'lățirea ferestrei peste telefon nu e urmată: bara de stare a Clasicului nu vine înapoi')
-o('T04', INC, "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE.filter((i) => i !== 'clasic');",
-  "export const ARANJAMENTE_OFERITE: readonly IdAranjament[] = ARANJAMENTE_DISPONIBILE;", 'e2e',
-  'Aspectul oferă Clasicul înaintea răspunsului owner-ului')
+# T04 scoasă în 3.Bs (23.12): Aspectul oferă Clasicul din 95bd09833 (28.2↑-23, răspunsul owner-ului din 20.12,
+# „Oferă-l acum”), deci mutația ei e chiar codul de azi; otrava inversă (Aspectul nu-l mai oferă) e F01 din `28.2-23.py`.
 o('T05', BM, "value={treapta === undefined ? 'acum' : String(treapta)}", "value={treapta === undefined ? String(intreg) : String(treapta)}", 'e2e',
   'la 99,6 %, lista arată „100 %” ales, deci treapta nu se poate alege')
 o('T06', BM, "  const peTreapta = (TREPTE_ZOOM as readonly number[]).includes(intreg);\n", "  const peTreapta = false;\n", 'e2e',

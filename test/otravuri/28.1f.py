@@ -39,8 +39,9 @@ o('E03', PZ, '    const v = vedereaPotrivita(marime.latime, marime.inaltime, cut
   '    const v = vedereaPotrivita(marime.latime, marime.inaltime, cutie, zonaLibera());', 'e2e', 'Panza nu dă grupurile potrivirii')
 o('E04', PZ, '    for (const g of grupuri) o.observe(g);\n', '', 'e2e',
   'grupul venit după prima vedere (modulul editării) nu repotrivește foaia: prima vedere rămâne sub Lipire și Grilă')
-o('E05', ED, '      {meniu ? createPortal(<MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} motiv={motivMeniu} />, document.body) : null}',
-  '      {meniu ? <MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} motiv={motivMeniu} /> : null}', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (bac8fa645: meniul nu mai primește `motiv`, refuzul stă în zona „mesaj”)
+o('E05', ED, '      {meniu ? createPortal(<MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} />, document.body) : null}',
+  '      {meniu ? <MeniuContext refMeniu={refMeniu} la={{ x: meniu.ex, y: meniu.ey }} articole={articoleMeniu()} /> : null}', 'e2e',
   'meniul rămâne în stratul pânzei: panourile îl acoperă')
 o('E06', RC, '  max-height: calc(100dvh - 8px);', '  max-height: min(70vh, 32rem);', 'e2e', 'meniul cere iar derulare la 1280 × 720')
 o('E07', ED, '      y: Math.max(4, Math.min(la.y, window.innerHeight - el.offsetHeight - 4)),', '      y: la.y,', 'e2e',

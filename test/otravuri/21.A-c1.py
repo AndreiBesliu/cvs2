@@ -29,17 +29,20 @@ o('K06', F, "if (o.tip === 'finisare' || o.tip === 'degrosare') rez.add", "if (o
 o('K07', C, '  if (!masina) return nejudecat;\n  const freze', '  if (!masina) return nejudecat;\n  if (masina.marja >= 0) return nejudecat;\n  const freze', 'u', 'nicio judecată')
 o('K08', C, '  return { judecata: true, atingeri: r.atingeri.map((a) => ({ ...a, treiD: a.operatie !== undefined && treiD.has(a.operatie) })) };',
   '  return { judecata: true, atingeri: r.atingeri.map((a) => ({ ...a, treiD: false })) };', 'u', 'reliefurile se pot confirma')
-o('K09', C, '    const confirmabil = coliziuni.every((c) => !c.treiD);', '    const confirmabil = true;', 'u', 'confirmabil și pe relief')
-o('K10', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {', '    if (!confirmabil || p.confirmareColiziuni === undefined) {', 'u',
+# 3.Bs (23.12): K09–K11 mutate pe codul de azi (72988b74b, 21.D↑c-1: după „Ocolește”, confirmarea judecă lista `ramase`,
+# care e chiar `coliziuni` fără ocolire)
+o('K09', C, '    const confirmabil = ramase.every((c) => !c.treiD);', '    const confirmabil = true;', 'u', 'confirmabil și pe relief')
+o('K10', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, ramase)) {', '    if (!confirmabil || p.confirmareColiziuni === undefined) {', 'u',
   'orice listă confirmă')
-o('K11', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {', '    if (!aceleasiColiziuni(p.confirmareColiziuni, coliziuni)) {', 'u',
+o('K11', C, '    if (!confirmabil || !aceleasiColiziuni(p.confirmareColiziuni, ramase)) {', '    if (!aceleasiColiziuni(p.confirmareColiziuni, ramase)) {', 'u',
   'pe relief, confirmarea trece')
 o('K12', C, '  const { judecata, atingeri: coliziuni } = coliziuniFoii(doc, job.program, foaie.stoc, p.masina);',
   '  const judecata = false, coliziuni: Coliziune[] = [];', 'u', 'judecata nu se face la export')
 o('K13', A, "          : 'coliziuni' in r ? `${nume}: coada, mandrina sau motorul ar atinge lemnul; exportă foaia singură, ca să vezi unde`\n",
   '', 'u', '„Toate foile” cu motivul brut')
-o('K14', X, "    onExporta(noi, banca.pornita ? { ...c, banca, masina } : { ...c, masina });", "    onExporta(noi, banca.pornita ? { ...c, banca } : c);", 'e2e',
-  'fereastra nu trimite mașina')
+# 3.Bs (23.12): mutată pe codul de azi (2fa7c4eae, 28.9↑a: cererea pleacă din `cuSetari`, cu mașina în `masinaJudecata`)
+o('K14', X, "    onExporta(noi, banca.pornita ? { ...cuSetari, banca, masina: masinaJudecata } : { ...cuSetari, masina: masinaJudecata });",
+  "    onExporta(noi, banca.pornita ? { ...cuSetari, banca } : cuSetari);", 'e2e', 'fereastra nu trimite mașina')
 o('K15', D, "(coliziuni !== undefined && !coliziuniBifate) || ", '', 'e2e', 'Exportă activ fără bifă')
 o('K16', D, "...(coliziuni && coliziuniBifate ? { confirmareColiziuni: coliziuni } : {}),", '', 'e2e', 'bifa nu trimite lista')
 # K17 (bifa „Exportă oricum” și pe relief) se judecă în 21.A↑c-2, cu proba e2e pe relief; în c-1, workerul refuză oricum (K11).

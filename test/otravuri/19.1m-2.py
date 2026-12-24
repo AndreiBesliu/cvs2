@@ -25,8 +25,8 @@ o('N03', F, "      s: v.s.tip === 'C' ? { tip: 'C', c1: aplica(m, v.s.c1), c2: a
 o('N04', A, "      const r = comandaDesenCota(h.doc, forme, null, ctx.foaie?.());\n      if (!r.ok) return;\n      ctx.scrie(executa(h, r.comanda));\n      ctx.selecteaza([r.id]);\n    },\n  },\n  // Imaginile foii",
   "      const r = comandaDesenCota(h.doc, forme, null, ctx.foaie?.());\n      if (!r.ok) return;\n      ctx.scrie(executa(h, r.comanda));\n    },\n  },\n  // Imaginile foii", 'p',
   'piesa nouă nu e aleasă după')
-o('N05', A, "      const r = comandaDesenCota(ctx.istoric().doc, forme, null, ctx.foaie?.());\n      return r.ok ? true : r.motiv;",
-  "      return true;", 'p', 'activă și fără forme de pus (un relief fără niciun contur)')
+o('N05', A, "  'foaie.contur-relief': {\n    activa: (ctx) => {\n      const forme = ctx.formeNoi?.();\n      if (!forme) return 'motiv.nimic-ales';\n      const s = scrie(ctx);\n      if (s !== true) return s;\n      const r = comandaDesenCota(ctx.istoric().doc, forme, null, ctx.foaie?.());\n      return r.ok ? true : r.motiv;",
+  "  'foaie.contur-relief': {\n    activa: (ctx) => {\n      const forme = ctx.formeNoi?.();\n      if (!forme) return 'motiv.nimic-ales';\n      const s = scrie(ctx);\n      if (s !== true) return s;\n      return true;", 'p', 'activă și fără forme de pus (un relief fără niciun contur)')
 o('N06', C, "  return { ok: true, forme: formeContur(r.contururi, m), abatere: r.abatere * scara };",
   "  return { ok: true, forme: formeContur(r.contururi, { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }), abatere: r.abatere * scara };", 'e2e',
   'calculul din aplicație uită matricea elementului: conturul rămâne în colțul foii')
@@ -42,3 +42,4 @@ SETURI = {
     'p': ['test/unit/conturRelief.piesa.test.ts'],
 }
 E2E = ['test/e2e/relief.contur.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): N05.

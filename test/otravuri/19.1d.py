@@ -33,7 +33,9 @@ o('D07', C, "  if (c.unde === 'inauntru' && !m.includes(1)) return { ok: false, 
 o('D08', C, "Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };\n  const h = hartaDinText(c.strat.harta);\n  if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };",
   "Number.isFinite(c.celulaFoaie))) return { ok: false, cod: 'celula' };\n  const h = hartaDinText(c.strat.harta);\n  if (!h) return { ok: false, cod: 'dale-lipsa' };", 'unit',
   'o hartă greșită, cu alt cod (ancora cu rândul de dinainte: cererea `operatie` are același cod)')
-o('D09', M, "  if (!s || s.dale === dale) return null;\n  const { reteta: _r, ...rest } = s;", "  if (!s) return null;\n  const { reteta: _r, ...rest } = s;", 'unit',
+# 3.Bs (23.12): mutată pe codul de azi (b1f83cc4c, 20.1↑k: stratul copt își pierde și `conservativ`, v47)
+o('D09', M, "  if (!s || s.dale === dale) return null;\n  const { reteta: _r, conservativ: _c, ...rest } = s;",
+  "  if (!s) return null;\n  const { reteta: _r, conservativ: _c, ...rest } = s;", 'unit',
   'aceeași hartă tot coace stratul')
 o('D10', M, "  straturi[k] = { ...rest, dale };\n  return { ...f, straturi };\n}\n\n", "  straturi[k] = { ...s, dale };\n  return { ...f, straturi };\n}\n\n", 'unit',
   'stratul copt își păstrează rețeta')

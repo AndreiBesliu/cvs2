@@ -26,7 +26,9 @@ MF = 'src/ui/MeniuFoaie.tsx'
 # Unde ajung copiile (unitare, pe hârtie).
 o('L01', PL, 'export const MARGINE_COPII = 10;', 'export const MARGINE_COPII = 5;', 'legate', 'marginea foii e 5 mm')
 o('L02', PL, 'export const DISTANTA_COPII = 5;', 'export const DISTANTA_COPII = 3;', 'legate', 'distanța minimă dintre copii e 3 mm')
-o('L03', PL, "  for (const o of piesa.operatii) if (o.tip === 'profil' && o.latura === 'exterior') d = Math.max(d, o.scula.diametru);\n", '',
+# 3.Bs (23.12): mutată pe codul de azi (0a9ab92de: freza profilelor exterioare a trecut în `frezaExterioara`, din
+# distantaPiese.ts, chemată de `distantaCopii`; otrava o scoate doar din distanța copiilor, nu și din așezare).
+o('L03', PL, 'distantaCuUrechi(frezaExterioara(piesa), cuUrechi(piesa))', 'distantaCuUrechi(0, cuUrechi(piesa))',
   'legate', 'freza profilelor exterioare nu mărește distanța')
 o('L04', PL, '    let x = dupa ? dupa.maxX + d : m;', '    let x = dupa ? dupa.maxX : m;', 'legate', 'prima copie se lipește de piesă')
 o('L05', PL, '      y -= h + d;', '      y += h + d;', 'legate', 'rândurile urcă în loc să coboare')
@@ -36,7 +38,9 @@ o('L07', PL, '    if (!f || f.instante.length > 0 || !incape(f)) break;', '    i
   'copiile intră și pe o foaie următoare care nu e goală')
 o('L08', PL, '  if (!incape(sursa)) return { ok: false, motiv: \'prea-mare\' };\n', '', 'legate',
   'o piesă care nu încape între margini cere foi noi fără sfârșit')
-o('L09', PL, '    if (!ids.has(i.id) || !p || cate < 2) continue;', '    if (!ids.has(i.id) || !p) continue;', 'legate',
+# 3.Bs (23.12): mutată pe codul de azi (c2784f29e: „ultima păstrează piesa” e acum un bloc `if (cate < 2) { … }`, care coace
+# o plăcuță singură în piesa ei; otrava lasă și ultima instanță să treacă la desprindere).
+o('L09', PL, '    if (cate < 2) {', '    if (cate < 1) {', 'legate',
   'și ultima instanță își face o piesă nouă (piesa veche rămâne fără instanțe)')
 o('L10', PL, '    return { ...structuredClone(i), id: nid };', '    return { ...structuredClone(i), id: nid, x: i.x + 1 };', 'legate',
   'copia legată a foii mută instanțele')
@@ -81,7 +85,7 @@ o('E09', AP, '      k.set(i.id, c);', '      k.set(i.id, 1);', 'e2e', 'lista spu
 o('E10', AP, '    legata: (surori.n.get(i.piesa) ?? 0) > 1 ?', '    legata: (surori.n.get(i.piesa) ?? 0) > 0 ?', 'e2e',
   'și piesele puse o dată au „(1 din 1)”')
 o('E11', LV, "      {r.legata ? <>{' '}<span className=\"legata\">{r.legata}</span></> : null}", '      {null}', 'e2e', 'lista nu arată „(k din N)”')
-o('E12', MF, "  ['foaie.duplica-legat', 'actiune.foaie-duplica-legat'],\n", '', 'e2e', 'meniul foii n-are „Duplică foaia cu aceleași piese”')
+o('E12', 'src/ui/controaleFoiCalcul.ts', "  ['foaie.duplica-legat', 'actiune.foaie-duplica-legat'],\n", '', 'e2e', 'meniul foii n-are „Duplică foaia cu aceleași piese”')
 
 SETURI = {
     'legate': ['test/unit/pieseLegate.test.ts', 'test/unit/pieseLegate.actiuni.test.ts', 'test/unit/grupare.test.ts'],
@@ -89,3 +93,4 @@ SETURI = {
     'transf': ['test/unit/transformare.test.ts', 'test/unit/inclinare.test.ts'],
 }
 E2E = ['test/e2e/piese-legate.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E12.

@@ -23,6 +23,7 @@ SCR = 'src/app/valoriOperatii.ts'
 CON = 'src/app/ExportConectat.tsx'
 DLG = 'src/ui/DialogExport.tsx'
 PAN = 'src/app/PanouProprietati.tsx'
+FIS = 'src/ui/FisaOperatie.tsx'
 
 # ---- Valorile pe hârtie ----
 o('T01', MOD, "i.sprijin === 'fund' ? [D - d + g, d - g + H] : [D - d - g, d + H];", "i.sprijin === 'fund' ? [D - d + g, d - g + H] : [D - d, d + H];", 'trepte',
@@ -99,27 +100,29 @@ o('T36', SCR, '    const { spre: _spre, ...baza } = treaptaVeche ?? {};\n    voi
 o('T37', SCR, ', ...(treapta ? { treapta } : {}) };\n}', ' };\n}', 'scriere', 'treapta rândului, nescrisă')
 
 # ---- Fereastra și panoul ----
-o('T38', DLG, "                              : (p.treaptaInc === 'fara' || p.sprijinInc === 'fata' ? 'umar' : p.sprijinInc);",
-  '                              : p.sprijinInc;', 'e2e', 'treapta aleasă lasă sprijinul pe fund')
-o('T39', DLG, "                              ? (p.sprijinInc === 'umar' ? (p.locasInc === 'gaura' ? 'fata' : 'fund') : p.sprijinInc)",
-  '                              ? p.sprijinInc', 'e2e', 'fără treaptă, sprijinul rămâne pe umăr')
-o('T40', DLG, "                          {p.treaptaInc === 'fara' && <option value=\"fata\">", "                          {<option value=\"fata\">", 'e2e',
+# 3.Bs (23.12): T38–T41 mutate pe codul de azi (a80b4a6a2: fișa operației a ieșit din fereastră în `FisaOperatie.tsx`, iar
+# listele `<select>` ale sprijinului au devenit cartonașe, cu variantele puse după treaptă).
+o('T38', FIS, "                : (p.treaptaInc === 'fara' || p.sprijinInc === 'fata' ? 'umar' : p.sprijinInc);",
+  '                : p.sprijinInc;', 'e2e', 'treapta aleasă lasă sprijinul pe fund')
+o('T39', FIS, "                ? (p.sprijinInc === 'umar' ? (p.locasInc === 'gaura' ? 'fata' : 'fund') : p.sprijinInc)",
+  '                ? p.sprijinInc', 'e2e', 'fără treaptă, sprijinul rămâne pe umăr')
+o('T40', FIS, "              ...(p.treaptaInc === 'fara' ? [{ v: 'fata' as const,", "              ...(true ? [{ v: 'fata' as const,", 'e2e',
   '„pe față” oferit la treaptă')
-o('T41', DLG, "                          {p.treaptaInc !== 'fara' && <option value=\"umar\">", "                          {false && <option value=\"umar\">", 'e2e',
+o('T41', FIS, "              ...(p.treaptaInc !== 'fara' ? [{ v: 'umar' as const,", "              ...(false ? [{ v: 'umar' as const,", 'e2e',
   '„pe umăr” lipsă la treaptă')
 o('T42', DLG, "          ...(prinFoaie ? { locas: 'gaura' as const } : {}), ...(treapta ? { treapta } : {}),", "          ...(prinFoaie ? { locas: 'gaura' as const } : {}),",
   'e2e', 'Exportă nu scrie treapta')
 o('T43', DLG, "          treapta = { adancime: adancimeUmar, latime: latimeUmar, ...(p.treaptaInc === 'exterior' ? { spre: 'exterior' as const } : {}) };",
   '          treapta = { adancime: adancimeUmar, latime: latimeUmar };', 'e2e', 'Exportă scrie mereu spre interior')
-o('T44', DLG, "const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && (p.treaptaInc !== 'fara' || sprijinitPeFata(p));",
+o('T44', 'src/ui/exportRand.ts', "const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && (p.treaptaInc !== 'fara' || sprijinitPeFata(p));",
   "const jocFolosit = (p: RandSprijin): boolean => p.locasInc !== 'gaura' && sprijinitPeFata(p);", 'e2e', 'jocul de sub tijă ascuns la treaptă')
 o('T45', DLG, "      && (p.treaptaInc === 'fara' || (inMargini(p.adancimeTreapta, MARGINI_OPERATIE.adancime) && inMargini(p.latimeTreapta, MARGINI_OPERATIE.latimeUmar)))\n",
   '', 'e2e', 'umărul greșit nu oprește exportul')
 o('T46', DLG, "      treaptaInc: dr?.treapta ? (dr.treapta.spre === 'exterior' ? 'exterior' : 'interior') : 'fara',", "      treaptaInc: 'fara',", 'e2e',
   'rândul nu citește treapta din proiect')
-o('T47', DLG, "? { sprijinInc: p.treaptaInc === 'fara' ? 'fata' : 'umar' } : {}) });", "? { sprijinInc: 'fata' } : {}) });", 'e2e',
+o('T47', 'src/ui/FisaOperatie.tsx', "? { sprijinInc: p.treaptaInc === 'fara' ? 'fata' : 'umar' } : {}) });", "? { sprijinInc: 'fata' } : {}) });", 'e2e',
   'gaura în trepte mută sprijinul pe față')
-o('T48', CON, "              ...(o.incrustatie.treapta ? {\n", "              ...(false ? {\n", 'e2e', 'fereastra nu primește treapta din proiect')
+o('T48', CON, '            ...(o.incrustatie.treapta ? {\n              ', '            ...(false ? {\n', 'e2e', 'fereastra nu primește treapta din proiect')
 # T49 reorientată la 12.1↑e (19.11): 28.1↑d a scos 4 spații de indentare din panou.
 o('T49', PAN, '            {hartieDreapta.treapta ? (<>', '            {false ? (<>', 'e2e', 'panoul fără treaptă, pe hârtie')
 o('T50', PAN, "        {o.tip === 'buzunar' && o.incrustatie?.fel === 'drept' && o.incrustatie.treapta && rand(t('prop.inc.treapta'),",
@@ -135,3 +138,4 @@ SETURI = {
     'scriere2': ['test/unit/incrustatieDreapta.scriere.test.ts', 'test/unit/incrustatie.scriere.test.ts'],
 }
 E2E = ['test/e2e/incrustatieDreapta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): T44, T47, T48.

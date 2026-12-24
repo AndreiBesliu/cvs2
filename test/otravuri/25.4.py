@@ -77,39 +77,52 @@ o('C02', CU, '    const laFundal = fundal >= 0 ? prima[fundal] ?? fundal : trans
 
 # ---- Calculul: zona ----
 o('Z01', CT, '  if (zona) img = decupeaza(img, zona);', '', 'usa', 'zona nu se decupează')
-o('Z02', CT, '  const mmPePx = c.latimeMm !== null ? c.latimeMm / img.latime :', '  const mmPePx = c.latimeMm !== null ? c.latimeMm / intreg.latime :', 'usa',
+# 3.Bs (23.12): mutată pe codul de azi (36e2cc24d: scara imaginii de pe foaie, `peFoaie`, a trecut înaintea lățimii scrise,
+# pe rândul de sus al lui `mmPePx`).
+o('Z02', CT, '    : c.latimeMm !== null ? c.latimeMm / img.latime :', '    : c.latimeMm !== null ? c.latimeMm / intreg.latime :', 'usa',
   'lățimea scrisă luată ca a imaginii întregi')
-o('Z03', CT, '  const pxFisier = (redusDin?.latime ?? intreg.latime) / intreg.latime;', '  const pxFisier = 1;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (906b5187a, ffed319bd: `pxFisier` se socotește înaintea foii și a rotirii, pe imaginea
+# decodată, și e `let`, împărțit apoi la reducerea rotirii).
+o('Z03', CT, '  let pxFisier = (redusDin?.latime ?? img.latime) / img.latime;', '  let pxFisier = 1;', 'e2e',
   'scara din DPI uită reducerea imaginii (17 Mpx)')
 o('Z04', CT, '  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;', '  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };', 'usa',
   'o zonă din afara imaginii nu devine „toată imaginea”')
 o('Z05', CT, '    const a = ((z.y + y) * img.latime + z.x) * 4, o = y * z.w * 4;', '    const a = (z.y + y) * img.latime * 4, o = y * z.w * 4;', 'usa',
   'decupajul ia rândurile zonei din stânga imaginii')
-o('Z06', CT, ', ...(c.optiuni.margine === true ? { margine: true } : {}) });', ' });', 'usa', 'pe culori, marginea nu ajunge la nucleu')
+# 3.Bs (23.12): mutată pe codul de azi (e6550b2b8: opțiunile culorilor, `oc`, primesc și lumina; marginea a rămas pe rândul
+# lor, înaintea ei).
+o('Z06', CT, 'petePx, gauriPx, ...(c.optiuni.margine === true ? { margine: true } : {}),', 'petePx, gauriPx,', 'usa',
+  'pe culori, marginea nu ajunge la nucleu')
 o('Z07', CT, '  const intreg = { latime: img.latime, inaltime: img.inaltime };', '  const intreg = { latime: img.latime, inaltime: img.latime };', 'usa',
   'imaginea întreagă cu înălțimea greșită')
 
 # ---- Ușa ----
 o('A01', CA, '    intreg: { latimePx: r.intreg.latime, inaltimePx: r.intreg.inaltime }, zona: r.zona,', '    intreg: { latimePx: t.latime, inaltimePx: t.inaltime }, zona: r.zona,', 'usa',
   'raportul ferestrei ia zona drept imaginea întreagă')
-o('A02', CA, "        ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
-  "        ...(a.margine ? { margine: true } : {}),", 'e2e', 'lumina aleasă nu ajunge la worker')
-o('A03', CA, "        ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
-  "        ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}),", 'e2e', 'marginea aleasă nu ajunge la worker')
-o('A04', CA, ', dpi: dpiImagine(f.octeti), ...(a.zona ? { zona: a.zona } : {}),', ', dpi: dpiImagine(f.octeti),', 'e2e', 'zona nu ajunge la worker')
+o('A02', CA, "      ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
+  '      ...(a.margine ? { margine: true } : {}),', 'e2e', 'lumina aleasă nu ajunge la worker')
+o('A03', CA, "      ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}), ...(a.margine ? { margine: true } : {}),",
+  "      ...(a.lumina !== 'uniforma' ? { lumina: a.lumina } : {}),", 'e2e', 'marginea aleasă nu ajunge la worker')
+# 3.Bs (23.12): mutată pe codul de azi (af14b7629: DPI-ul vine și din așezarea unei pagini PDF, `pdf ? pdf.dpi : …`).
+o('A04', CA, ', dpi: pdf ? pdf.dpi : dpiImagine(f.octeti), ...(a.zona ? { zona: a.zona } : {}),', ', dpi: pdf ? pdf.dpi : dpiImagine(f.octeti),', 'e2e',
+  'zona nu ajunge la worker')
 
 # ---- Fereastra (e2e) ----
 o('F01', FE, '    g.translate(zx, zy);\n', '', 'e2e', 'vectorii zonei desenați în colțul imaginii, nu la locul ei')
-o('F02', FE, "        {!peCulori && (raport ? raport.sursa === 'lum' : alegeri.sursa === 'lum') && (", '        {!peCulori && (', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (e6550b2b8, 95b4eb4ee: comenzile Luminii au trecut în `panouLumina`, pus în grupul
+# Imaginea, o dată pe culori și o dată în rest).
+o('F02', FE, "{!peCulori && (raport ? raport.sursa === 'lum' : alegeri.sursa === 'lum') && panouLumina}", '{!peCulori && panouLumina}', 'e2e',
   'Lumina și pe transparență')
-o('F03', FE, '              onClick={() => { setModZona(!modZona); }}>', '              onClick={() => { setModZona(false); }}>', 'e2e', 'butonul Zona nu se apasă')
-o('F04', FE, '            if (modZona || e.shiftKey) {', '            if (modZona) {', 'e2e', 'Shift nu desenează zona')
+# 3.Bs (23.12): mutată pe codul de azi (906b5187a: butonul Zona închide și modul Colțurilor, deci clicul lui are două rânduri).
+o('F03', FE, '                  setModZona(!modZona);\n', '                  setModZona(false);\n', 'e2e', 'butonul Zona nu se apasă')
+o('F04', FE, ' if (modZona || e.shiftKey) {', ' if (modZona) {', 'e2e', 'Shift nu desenează zona')
 o('F05', FE, '            if (z && z.w >= 4 && z.h >= 4) onSchimba({ zona: rotunjita(z) });', '            if (z) onSchimba({ zona: rotunjita(z) });', 'e2e',
   'un clic face o zonă goală')
 o('F06', FE, '              onClick={() => { setZonaCiorna(null); onSchimba({ zona: null }); }}>', '              onClick={() => { setZonaCiorna(null); }}>', 'e2e',
   '„Toată imaginea” nu scoate zona')
-o('F07', FE, '              {raport.sursa === \'lum\' && raport.lumina === \'uniforma\' && raport.inegala !== null && raport.inegala > SUGESTIE_INEGALA && (',
-  '              {raport.sursa === \'lum\' && raport.lumina === \'uniforma\' && raport.inegala !== null && raport.inegala > 0.99 && (', 'e2e', 'sugestia nu apare')
+# 3.Bs (23.12): mutată pe codul de azi (95b4eb4ee: sugestia Luminii e `sugestieLumina`, socotită o dată, pentru rândul ei din
+# raport și pentru semnul de pe titlul grupului Imaginea).
+o('F07', FE, 'raport.inegala !== null && raport.inegala > SUGESTIE_INEGALA;', 'raport.inegala !== null && raport.inegala > 0.99;', 'e2e', 'sugestia nu apare')
 o('F08', FE, "onChange={(e) => { onSchimba({ margine: e.target.checked }); }} />", "onChange={() => { onSchimba({}); }} />", 'e2e', 'bifa marginii nu se trimite')
 o('F09', FE, "  return d === 'n' || d === 's' || d === 'e' || d === 'v' || d === 'ne' || d === 'nv' || d === 'se' || d === 'sv' ? d : 'muta';",
   "  return d === 'n' || d === 's' || d === 'e' || d === 'v' || d === 'ne' || d === 'nv' || d === 'se' || d === 'sv' ? d : 'noua';", 'e2e',
@@ -126,3 +139,4 @@ SETURI = {
     'usa': ['test/unit/import.imagine.test.ts'],
 }
 E2E = ['test/e2e/trasare-scanari.spec.ts', 'test/e2e/trasare.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): A02, A03, F04.

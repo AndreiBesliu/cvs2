@@ -20,13 +20,15 @@ A = 'src/app/ExportConectat.tsx'
 o('M01', R, "  pune('nume', o?.nume ?? null, r.nume);\n", '', 'model', 'numele schimbat în bibliotecă nu se spune')
 o('M02', R, "  pune('avans', o?.regim?.avans ?? null, r.regim?.avans ?? null);\n", '', 'model', 'avansul schimbat nu se spune')
 o('M03', R, "  pune('tais', o?.tais ?? null, r.tais ?? null);\n", '', 'model', 'tăișul scos din bibliotecă nu se spune')
-o('M04', R, "  pune('varf', loc.forma ? loc.forma.varf ?? 0 : null, s.forma ? s.forma.varf ?? 0 : null);\n", '', 'model', 'vârful nu se compară')
+# 3.Bs (23.12): mutată pe codul de azi (91009cf6d: vârful se compară doar între două V-uri, `inV`)
+o('M04', R, "    pune('varf', a ? a.varf ?? 0 : null, b ? b.varf ?? 0 : null);\n", '', 'model', 'vârful nu se compară')
 o('M05', R, '  if (biblioteca === null) return null;', '  if (biblioteca === null) return { fel: \'stearsa\' };', 'model',
   'biblioteca necitită spune „nu mai e în bibliotecă”')
 o('M06', R, "    if (!f) return { fel: 'stearsa' };", "    if (!f) return { fel: 'la-zi' };", 'model', 'freza ștearsă trece drept la zi')
 o('M07', R, "    return diferente.length === 0 ? { fel: 'la-zi' } : { fel: 'schimbata', freza: f, diferente };",
   "    return { fel: 'schimbata', freza: f, diferente };", 'model', 'o versiune nouă fără valori schimbate dă notă')
-o('M08', R, 'Math.abs(x.scula.diametru - d) < 1e-9 && aceeasiForma(loc.forma, x.scula.forma)', 'Math.abs(x.scula.diametru - d) < 1e-9', 'model',
+# 3.Bs (23.12): mutată pe codul de azi (91009cf6d: forma se compară cu `formeEgale`, și pe bilă și toroidală)
+o('M08', R, 'Math.abs(x.scula.diametru - d) < 1e-9 && formeEgale(loc.forma, x.scula.forma)', 'Math.abs(x.scula.diametru - d) < 1e-9', 'model',
   'recunoașterea nu ține forma')
 o('M09', R, "  if (fund) rez.push({ unde: 'fund', origine: p.origineFund, diametru: p.diametruSculaFund });\n", '', 'model',
   'fundul plat nu e un loc al rândului')
@@ -49,9 +51,11 @@ o('W06', D, "{(stari[k]?.fel === 'schimbata' || stari[k]?.fel === 'stearsa') && 
 o('W07', F, "  if (stare?.fel === 'stearsa' && origine) {", '  if (false) {', 'e2e', 'freza ștearsă nu se spune')
 # A01: practic echivalentă (fereastra exportului se montează din nou la fiecare deschidere, deci biblioteca e citită proaspăt).
 # A01 mutată pe codul din 18.1↑c (25.11): lista bibliotecii vine din `frezePeRanduri` (fără bile); aceeași greșeală.
-o('A01', A, '  const bibliotecaToata = useMemo(() => (biblioteca.incarcata ? frezePeRanduri(biblioteca.freze).map(oferita) : null), [biblioteca]);',
-  '  const bibliotecaToata = useMemo(() => (biblioteca.incarcata ? frezePeRanduri(biblioteca.freze).map(oferita) : null), [biblioteca.incarcata]);',
+# 3.Bs (23.12): mutată pe codul de azi (162958d23: biblioteca dată ferestrei e pe materialul foii, din `peMaterial`, care
+# urmează frezele bibliotecii; fără el în dependențe, ea nu le mai urmează)
+o('A01', A, '  }, [biblioteca.incarcata, peMaterial]);', '  }, [biblioteca.incarcata]);',
   'e2e', 'biblioteca dată ferestrei nu urmează schimbările ei')
 
 SETURI = {'model': ['test/unit/exportFreze.nota.test.ts']}
-E2E = ['test/e2e/exportFrezeNota.spec.ts', 'test/e2e/exportFreze.spec.ts']
+# 3.Bs (23.12): exportFrezeInapoi.spec.ts schimbă biblioteca cu fereastra deschisă (b-6), deci exercită A01.
+E2E = ['test/e2e/exportFrezeNota.spec.ts', 'test/e2e/exportFreze.spec.ts', 'test/e2e/exportFrezeInapoi.spec.ts']

@@ -29,15 +29,16 @@ o('F04', F, "const max = f.fel === 'panou' ? MARGINI_FREZA.unghiPanou : MARGINI_
   'teșitura panoului până la 179°')
 o('F05', F, 'f.raza * Math.sin((f.unghi! * Math.PI) / 180) < R', 'f.raza * Math.cos((f.unghi! * Math.PI) / 180) < R', 'model',
   'scobitura judecată cu cosinusul')
-o('F06', F, "    case 'ogee': return finit(f.raza) ? 2 * f.raza : 0;", "    case 'ogee': return finit(f.raza) ? f.raza : 0;", 'model',
+o('F06', 'src/model/profilFreza.ts', "    case 'ogee': return finit(f.raza) ? 2 * f.raza : 0;", "    case 'ogee': return finit(f.raza) ? f.raza : 0;", 'model',
   'capătul ogee-ului, un singur arc')
-o('F07', F, '2 * f.raza + f.treapta : 0;', '2 * f.raza : 0;', 'model', 'capătul ogee-ului roman fără treaptă')
-o('F08', F, 'return r * (1 - Math.cos(b)) + (R - a - r * Math.sin(b)) * Math.tan(b);', 'return r * (1 - Math.cos(b)) + (R - a) * Math.tan(b);',
+o('F07', 'src/model/profilFreza.ts', '2 * f.raza + f.treapta : 0;', '2 * f.raza : 0;', 'model', 'capătul ogee-ului roman fără treaptă')
+o('F08', 'src/model/profilFreza.ts', 'return r * (1 - Math.cos(b)) + (R - a - r * Math.sin(b)) * Math.tan(b);', 'return r * (1 - Math.cos(b)) + (R - a) * Math.tan(b);',
   'model', 'capătul panoului cu scobitură, fără bucata arcului')
 o('F09', F, '    ...(areTreapta(f.fel) ? { treapta: f.treapta } : {}),', '    treapta: f.treapta,', 'model', 'treapta rămâne pe orice fel')
 o('F10', F, "export const areVarf = (fel: FelFreza): boolean => fel === 'gravare' || fel === 'panou';",
   "export const areVarf = (fel: FelFreza): boolean => fel === 'gravare';", 'model', 'panoul fără fundul plat')
-o('F11', F, "['unghi', 'varf', 'raza', 'treapta', 'tais', 'taisuri']", "['unghi', 'varf', 'raza', 'tais', 'taisuri']", 'model',
+# 3.Bs (23.12): mutată pe codul de azi (98584672a: între tăiș și tăișuri au intrat lungimea liberă și coada)
+o('F11', F, "['unghi', 'varf', 'raza', 'treapta', 'tais', 'lungimeLibera'", "['unghi', 'varf', 'raza', 'tais', 'lungimeLibera'", 'model',
   'o treaptă care nu e număr trece la citire')
 o('P01', P, 'exact(arc(R, 0, r, Math.PI, Math.PI / 2), [R - r, 0], [R, r])', 'exact(arc(R, 0, r, Math.PI, Math.PI / 3), [R - r, 0], [R, r])',
   'model', 'arcul rotunjirii oprit mai devreme')
@@ -72,3 +73,4 @@ SETURI = {
     'fisier': ['test/unit/frezeFisier.test.ts'],
 }
 E2E = ['test/e2e/freze.spec.ts', 'test/e2e/frezeTaiere.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): F06, F07, F08.

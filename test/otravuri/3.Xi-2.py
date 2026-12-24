@@ -21,7 +21,8 @@ RO = 'src/i18n/carcasa.ro.ts'
 EN = 'src/i18n/carcasa.en.ts'
 
 # --- unitare: ordinea permisiunilor, textele, manualul ---
-o('U01', PA, "['masina', 'forme', 'cont', 'descarcari', 'stocare'];", "['forme', 'masina', 'cont', 'descarcari', 'stocare'];", 'permisiuni',
+# 3.Bs (23.12): mutată pe codul de azi (13e57466d: ordinea a primit `imprimanta`, după forme)
+o('U01', PA, "['masina', 'forme', 'imprimanta', 'cont', 'descarcari', 'stocare'];", "['forme', 'masina', 'imprimanta', 'cont', 'descarcari', 'stocare'];", 'permisiuni',
   'formele trec înaintea mașinii')
 o('U02', PA, "return i < 0 ? ORDINE_SENSIBILITATE.length : i;", "return i < 0 ? -1 : i;", 'permisiuni',
   'o permisiune necunoscută urcă prima')
@@ -31,7 +32,8 @@ o('U04', PA, "return permisiuni.map((p, i) => ({ p, i })).sort(", "return (permi
   'o permisiune necunoscută dispare din listă')
 o('U05', PA, "new Set(['masina']);", "new Set(['masina', 'forme']);", 'permisiuni',
   'și formele sunt marcate ca sensibile')
-o('U06', PA, "['masina', 'forme', 'cont', 'descarcari', 'stocare'];", "['masina', 'forme', 'cont', 'descarcari'];", 'permisiuni',
+# 3.Bs (23.12): mutată pe codul de azi (13e57466d: ordinea a primit `imprimanta`, după forme)
+o('U06', PA, "['masina', 'forme', 'imprimanta', 'cont', 'descarcari', 'stocare'];", "['masina', 'forme', 'imprimanta', 'cont', 'descarcari'];", 'permisiuni',
   'o permisiune din catalog n-are loc în ordine')
 o('U07', RO, "poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola", "nu vede desenul, proiectele, contul sau portul mașinii; adresa sau parola", 'texte',
   'fraza izolării contrazice iar permisiunile')
@@ -69,7 +71,8 @@ o('B07', BI, "<p role=\"status\">{catalog.fel === 'retea' ? t('extensii.bibliote
   'un catalog stricat e spus ca lipsă de internet')
 o('B08', BI, "<button type=\"button\" data-extensii=\"biblioteca-reincearca\" onClick={onReincearca}>{t('extensii.biblioteca.reincearca')}</button>\n        </div>\n      )}\n      {fila === 'instalate' && elemente.length === 0", "<button type=\"button\" data-extensii=\"biblioteca-reincearca\">{t('extensii.biblioteca.reincearca')}</button>\n        </div>\n      )}\n      {fila === 'instalate' && elemente.length === 0", 'e2e',
   '„Reîncearcă” din bandă nu face nimic')
-o('B09', BI, "{!aratat && !lipsa && catalog.fel !== 'incarca' && (", "{!aratat && !lipsa && catalog.fel === 'ok' && (", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (b3f044590: pagina goală mai cere și să nu fie o căutare cu rezultate)
+o('B09', BI, "{!aratat && !lipsa && catalog.fel !== 'incarca' && !(filtrat", "{!aratat && !lipsa && catalog.fel === 'ok' && !(filtrat", 'e2e',
   'fără internet și fără extensii, pagina rămâne goală')
 o('B10', BI, "data-extensii=\"pagina-din-fisier\" onClick={() => { onCere('fisier'); }}", "data-extensii=\"pagina-din-fisier\"", 'e2e',
   '„Instalează din fișier” din pagina goală nu face nimic')
@@ -87,9 +90,16 @@ o('F02', BI, "['.pagina-actiuni .principal:not(:disabled)', '[role=\"tab\"][aria
   'după „Instalează”, focusul nu ajunge pe „Deschide”')
 o('F03', BI, "['.pagina-actiuni .principal:not(:disabled)', '[role=\"tab\"][aria-selected=\"true\"]', '[data-extensii=\"inchide-biblioteca\"]']", "['.pagina-actiuni .principal:not(:disabled)', '[data-extensii=\"inchide-biblioteca\"]']", 'e2e',
   'după „Reîncearcă”, focusul nu ajunge pe fila aleasă')
-o('F04', BI, "if (e.key !== 'Escape' || e.target !== document.body || e.defaultPrevented) return;\n      e.preventDefault();\n      laInchidere.current();", "if (e.key !== 'Escape' || e.target !== document.body || e.defaultPrevented) return;\n      e.preventDefault();", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (3e97b9219: ascultătorul de pe `document` a trecut în `useEscapeFereastra`; oprit, doar
+# `tasta` din fereastră mai prinde Escape, deci cu focusul pe pagină nu se mai închide nimic)
+o('F04', BI, "  useEscapeFereastra(onInchide, !acoperita && !deScos);", "  useEscapeFereastra(onInchide, false);", 'e2e',
   'cu focusul pe pagină, Escape nu mai închide biblioteca')
-o('F05', BI, "    if (acoperita || deScos) return undefined;\n    const pePagina", "    const pePagina", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (3e97b9219, 3.Ay: garda a trecut în `useEscapeFereastra`). Posibil echivalentă: stiva
+# dă Escape doar ferestrei de deasupra, deschise după bibliotecă; fără `!acoperita`, biblioteca ia totuși tasta peste o fereastră
+# deschisă înaintea ei (o cerere de instalare), deci rămâne.
+# Practic echivalentă (3.Bs, 24.12, după rulare): fereastra de deasupra se deschide mereu după bibliotecă (meniul e inert sub un
+# dialog, iar o cerere de instalare nu poate sta deschisă înaintea ei), deci stiva îi dă ei Escape și fără gardă. A scăpat.
+o('F05', BI, "  useEscapeFereastra(onInchide, !acoperita && !deScos);", "  useEscapeFereastra(onInchide, !deScos);", 'e2e',
   'cu o fereastră deasupra, Escape de pe pagină închide biblioteca de dedesubt')
 
 # --- e2e: meniul ---

@@ -39,9 +39,12 @@ o('U12', M, "  const peCutii = scrie([...cutii, ...foaie]);", "  const peCutii =
 o('U13', M, "  return peCutii.length <= maxim ? peCutii : scrie(foaie);", "  return peCutii.length <= maxim ? peCutii : scrie([]);", 'unit', 'peste plafon, nici foaia')
 o('U14', M, "  if (!doc.foi[indexFoaie]) return null;\n", "", 'unit', 'o foaie care nu există aruncă, în loc de „fără desen”')
 o('U15', M, "  if (intreg.length <= maxim) return intreg;", "  if (intreg.length <= MINIATURA_MAXIMA) return intreg;", 'unit', 'plafonul cerut nu e luat în seamă')
-o('U16', L, "o['miniatura'].length <= MINIATURA_MAXIMA));", "o['miniatura'].length < MINIATURA_MAXIMA));", 'unit', 'o miniatură exact la plafon nu e o înregistrare')
+# 3.Bs (23.12): mutată pe codul de azi (ffe5e1c3c: după miniatură vine și legătura cu contul, `cont`)
+o('U16', L, "o['miniatura'].length <= MINIATURA_MAXIMA))\n    && (o['cont']", "o['miniatura'].length < MINIATURA_MAXIMA))\n    && (o['cont']", 'unit',
+  'o miniatură exact la plafon nu e o înregistrare')
 o('U17', L, "(typeof o['miniatura'] === 'string' && o['miniatura'] !== '' && ", "(typeof o['miniatura'] === 'string' && ", 'unit', 'o miniatură goală trece')
-o('U18', L, "&& o['miniatura'].length <= MINIATURA_MAXIMA));", "));", 'unit', 'o miniatură oricât de mare trece')
+# 3.Bs (23.12): mutată pe codul de azi (ffe5e1c3c: după miniatură vine și legătura cu contul, `cont`)
+o('U18', L, "o['miniatura'] !== '' && o['miniatura'].length <= MINIATURA_MAXIMA)", "o['miniatura'] !== '')", 'unit', 'o miniatură oricât de mare trece')
 o('U19', L, "    && (o['foaie'] === undefined || esteFoaiePeScurt(o['foaie']))\n", "", 'unit', 'orice `foaie` trece drept înregistrare')
 o('U20', L, "pozitiv(o['grosime']) && numar(o['piese'], 0) && numar(o['foi'], 1);", "pozitiv(o['grosime']) && numar(o['piese'], 1) && numar(o['foi'], 1);", 'unit',
   'o foaie fără piese nu e o înregistrare')
@@ -54,10 +57,11 @@ o('U25', L, "  return typeof o['id'] === 'string' && (o['nume'] === undefined", 
 o('U26', L, "typeof o['nume'] === 'string') && numar(o['index'], 0)\n", "typeof o['nume'] === 'string')\n", 'unit', 'locul foii, de orice fel')
 
 # Desenul ținut după salvare și la deschiderea ferestrei
-o('E01', A, "m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva)", "m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'))", 'e2e',
-  'după salvare nu se mai ține desenul')
-o('E02', A, "m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva)", "m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, 0)", 'e2e',
-  'desenul de după salvare e mereu al primei foi')
+# 3.Bs (23.12): mutată pe codul de azi (8df537916: `dupaSalvare` primește și acțiunea, iar nota versiunii se ține tot)
+o('E01', A, "m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)",
+  "m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'), { rev: doc.rev, actiune })", 'e2e', 'după salvare nu se mai ține desenul')
+# 3.Bs (23.12): mutată pe codul de azi (8df537916: `dupaSalvare` primește și acțiunea)
+o('E02', A, "doc, indexActiva, actiune)", "doc, 0, actiune)", 'e2e', 'desenul de după salvare e mereu al primei foi')
 o('E03', A, "desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}", "desen={null}", 'e2e', 'fereastra nu primește desenul de acum')
 o('E04', A, "desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}", "desen={mod === 'scriitor' ? { doc, indexFoaie: 0 } : null}", 'e2e',
   'desenul din fereastră e mereu al primei foi')
@@ -71,7 +75,8 @@ o('E08', B, "  // Proiectul filei intră în listă și înaintea primei lui sal
 o('E09', B, "const PAUZA_MINIATURA_MS = 3000;", "const PAUZA_MINIATURA_MS = 3_000_000;", 'e2e', 'desenul de după salvare nu mai vine')
 o('E10', B, "  ceasMiniatura = setTimeout(() => { void tineMiniatura(id, doc, indexFoaie, prefix).catch(() => undefined); }, PAUZA_MINIATURA_MS);\n", "", 'e2e',
   'după salvare se ține doar clipa, fără desen')
-o('E11', B, "  return noteazaSalvarea(id, acum, prefix);\n}\n\n/** Cheile versiunilor", "  return Promise.resolve();\n}\n\n/** Cheile versiunilor", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (8df537916: clipa se ține cu nota versiunii scrise)
+o('E11', B, "  return noteazaSalvarea(id, acum, prefix, { rev: doc.rev, actiune });", "  return Promise.resolve();", 'e2e',
   'după salvare se ține doar desenul, fără clipă')
 
 # Copia și readucerea

@@ -43,7 +43,10 @@ o('S11', STO, "return { ok: true, rezultat: [...(await d.marimi(id)).keys()].sor
 o('S12', STO, '  if (v instanceof Uint8Array) return v.byteLength;\n', '', 'stocare', 'octeții Uint8Array refuzați')
 
 # ---- catalogul și încărcătorul (unitar) ----
-o('K01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare'];", 'export const CATALOG_PERMISIUNI: readonly string[] = [];', 'pachet', 'stocarea scoasă din catalog')
+# 3.Bs (23.12): mutată pe codul de azi (13e57466d și feliile dinainte: catalogul a crescut până la `imprimanta`); pachetul de
+# probă „Salut” cere `stocare`, deci nu se mai citește.
+o('K01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 'descarcari', 'masina', 'cont', 'forme', 'imprimanta'];",
+  "export const CATALOG_PERMISIUNI: readonly string[] = ['descarcari', 'masina', 'cont', 'forme', 'imprimanta'];", 'pachet', 'stocarea scoasă din catalog')
 o('L01', CAD, "scrie: (cheie, valoare) => cere('stocare.scrie', cheie, valoare),", "scrie: (cheie, valoare) => cere('stocare.scrie', cheie),", 'csp', 'încărcătorul schimbat fără amprenta nouă')
 
 # ---- legarea (e2e) ----

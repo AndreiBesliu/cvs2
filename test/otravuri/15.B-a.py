@@ -29,9 +29,10 @@ PC = 'src/app/PanouCont.tsx'
 ED = 'src/app/Editare.tsx'
 
 # ---- Callable-ul `tichete` ----
-o('S01', AC, '    if (!cont.exists && !staff.exists) throw', '    if (false) throw', 'server', 'raportează și cine n-are contul deschis')
-o('S02', AC, '    if (azi >= TICHETE_PE_ZI) throw', '    if (azi > TICHETE_PE_ZI) throw', 'server', 'o raportare peste plafonul zilnic')
-o('S03', AC, "    const azi = l.get('zi') === zi ? numar(l.get('numar')) : 0;", "    const azi = numar(l.get('numar'));", 'server',
+o('S01', AC, '  if (!cont.exists && !staff.exists) throw', '  if (false) throw', 'server', 'raportează și cine n-are contul deschis')
+o('S02', AC, '  if (azi >= TICHETE_PE_ZI) throw', '  if (azi > TICHETE_PE_ZI) throw', 'server', 'o raportare peste plafonul zilnic')
+# 3.Bs (23.12): mutată pe codul de azi (d2b5974d6: judecata zilei s-a mutat în `raportariAzi`, pe `limita`)
+o('S03', AC, "  const azi = limita.get('zi') === zi ? numar(limita.get('numar')) : 0;", "  const azi = numar(limita.get('numar'));", 'server',
   'contorul nu se reia a doua zi')
 o('S04', AC, """    const drepturi = await drepturiIn(tx, db, uid);
     if (!drepturi.permisiuni.has('tichete.raspunde')) throw new HttpsError('permission-denied', FARA_RASPUNS);
@@ -61,8 +62,9 @@ o('S11', AC, "    if (t.get('autor') !== uid) throw new HttpsError('permission-d
   "    if (false) throw new HttpsError('permission-denied', 'doar autorul", 'server', 'altcineva notează citite răspunsurile autorului')
 o('S12', AC, '  const toate = q.docs.map(raportareaDin).sort((a, b) => b.creatLa - a.creatLa);',
   '  const toate = q.docs.map(raportareaDin).sort((a, b) => a.creatLa - b.creatLa);', 'server', 'raportările mele, cele vechi întâi')
-o('S13', AC, "      dupa: { fel, caractere: [...text].length, amprente: amprente.length, poza: meta },",
-  "      dupa: { fel, text, amprente: amprente.length, poza: meta },", 'server', 'textul raportării în audit')
+# 3.Bs (23.12): mutată pe codul de azi (60025fb7a, d2b5974d6: `dupa` din audit are și pașii, proiectul, pe rânduri)
+o('S13', AC, "          fel, caractere: [...text].length, amprente: amprente.length, pasi: pasi.length, poza: meta,",
+  "          fel, text, amprente: amprente.length, pasi: pasi.length, poza: meta,", 'server', 'textul raportării în audit')
 o('S14', AC, "  return q.docs.filter((s) => numar(s.get('necititeAutor')) > 0).length;", '  return q.docs.length;', 'server',
   'semnul numără toate raportările, nu doar pe cele cu răspuns nou')
 
@@ -131,3 +133,4 @@ SETURI = {
     'client2': u('raportare', 'meniuCont', 'manual', 'tichete', 'raportor', 'erori.contract'),
 }
 E2E = ['test/e2e-emulator/tichete.emulator.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): S01, S02.

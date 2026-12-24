@@ -19,8 +19,9 @@ LT = 'test/unit/laser.test.ts'
 o('F00', LA, 'const EPS_T = 1e-12;', 'const EPS_T = 1e-12;\nconst NEFOLOSIT_F = 1;', 'u', 'martorul (trebuie să scape)')
 o('F01', LA, '    .sort((x, y) => x.r - y.r || x.k - y.k).map((x) => x.e);', '    .sort((x, y) => y.r - x.r || x.k - y.k).map((x) => x.e);', 'u',
   'conturul piesei tăiat înaintea găurii și a fantei')
-o('F02', LA, "  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere] };",
-  "  return { ...v, entitati: [...taiere, ...pe('GRAVARE'), ...pe('MARCARE')] };", 'u', 'tăierea înaintea gravării și a marcării')
+# 3.Bs (23.12): mutată pe codul de azi (e39e91687: `vectoriLaser` întoarce și `grupeUmplere`, gravarea umplută pe operație)
+o('F02', LA, "  return { ...v, entitati: [...pe('GRAVARE'), ...pe('MARCARE'), ...taiere], grupeUmplere };",
+  "  return { ...v, entitati: [...taiere, ...pe('GRAVARE'), ...pe('MARCARE')], grupeUmplere };", 'u', 'tăierea înaintea gravării și a marcării')
 o('F03', LA, "  'profil-prin': 'TAIERE', profil: 'MARCARE', 'buzunar-prin': 'TAIERE', buzunar: 'GRAVARE',",
   "  'profil-prin': 'TAIERE', profil: 'TAIERE', 'buzunar-prin': 'TAIERE', buzunar: 'GRAVARE',", 'u', 'marcajul pe stratul tăierii')
 o('F04', SV, "MARCARE: '#0000ff', TAIERE: '#ff0000',", "MARCARE: '#0000fe', TAIERE: '#ff0000',", 'u',

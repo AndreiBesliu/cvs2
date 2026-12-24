@@ -29,7 +29,7 @@ o('H08', W, "onClick={() => { setPas('lista'); setStergere(false); }}>← {t('fr
   "onClick={() => { setStergere(false); }}>← {t('freze.inapoi')}</button>", 'e2e', '„←” din fișă nu întoarce la listă (telefon)')
 o('H09', W, '  const editeazaFisa = (): void => {\n    setEditeaza(true);', '  const editeazaFisa = (): void => {\n    setEditeaza(false);',
   'e2e', '„Editează” nu deschide editorul')
-o('H10', W, "    geometria.push(['numar', t('freze.numar'), `T${f.numar}`]);", "    geometria.push(['numar', t('freze.numar'), `${f.numar}`]);",
+o('H10', W, " geometria.push(['numar', t('freze.numar'), `T${f.numar}`]);", " geometria.push(['numar', t('freze.numar'), `${f.numar}`]);",
   'e2e', 'T-ul fără „T” în fișă')
 o('H11', W, "    if (f.tais !== undefined) geometria.push(['tais', t('freze.tais'), `${nr(f.tais)} ${mm}`]);",
   "    geometria.push(['tais', t('freze.tais'), `${nr(f.tais ?? 0)} ${mm}`]);", 'e2e', 'tăișul necunoscut apare ca 0 mm')
@@ -45,3 +45,4 @@ o('H16', W, "    if (v === 'lista' && aleasa !== 'nou') pleaca(aplica);\n    els
 SETURI = {}
 E2E = ['test/e2e/freze.spec.ts']
 # Proba pe emulatoare (`freze.emulator.spec.ts`) trece prin fișă la fiecare schimbare; nu are otrăvuri proprii aici.
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): H10.

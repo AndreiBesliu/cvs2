@@ -39,7 +39,8 @@ o('T02', CON, "  const app = faraTipuri('planificator', 'app.ts').replace(",
 o('T03', HAM, "  const sursa = f => stripTypeScriptTypes(citeste(f), { mode: 'strip' });",
   "  const sursa = f => citeste(f);", 'referinte',
   'ham-ul referințelor rulează sursele cu tipuri')
-o('T04', RAD, '  "exclude": ["extensii/trenulet/sursa"],\n', '  "exclude": [],\n', 'tipuri',
+# 3.Bs (23.12): mutată pe codul de azi (0bcdb9e6b: excluderea are și `scripts/agent/sdk`, Agent SDK-ul recenziei)
+o('T04', RAD, '  "exclude": ["extensii/trenulet/sursa", "scripts/agent/sdk"],\n', '  "exclude": ["scripts/agent/sdk"],\n', 'tipuri',
   'proiectul aplicației vede numele globale ale planificatorului')
 o('T05', PLAN, '"include": ["planificator/*.ts", "lego/*.ts", "*.d.ts"]', '"include": ["planificator/*.ts", "*.d.ts"]', 'tipuri',
   'motorul LEGO iese din proiectul de tipuri (nu-l mai verifică nimeni)')

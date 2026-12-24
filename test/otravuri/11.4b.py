@@ -54,8 +54,9 @@ o('V08', VC, "  if (n === '' || a === b) return null;", "  if (n === '') return 
 # Literele și textul șablonului (unitare).
 o('T01', PT, "    if (t.bloc.caseta?.fel === 'limita') micsorat = Math.min(micsorat, asezat.inaltime / t.bloc.caseta.ceruta);\n", '', 'csv',
   'micșorarea în casetă nu se spune')
-o('T02', PT, "  const { amprenta: _a, spatieri: _s, ...rest } = bloc;\n  const blocNou = { ...rest, continut, ...(bloc.caseta ? { inaltime: asezat.inaltime } : {}) };",
-  "  const { amprenta: _a, ...rest } = bloc;\n  const blocNou = { ...rest, continut, ...(bloc.caseta ? { inaltime: asezat.inaltime } : {}) };", 'csv',
+# 3.Bs (23.12): mutată pe codul de azi (9d9b67733: blocul nou se dă direct lui `sablonCuAsezat`, comun cu unealta Text).
+o('T02', PT, "  const { amprenta: _a, spatieri: _s, ...rest } = bloc;\n  return sablonCuAsezat(",
+  "  const { amprenta: _a, ...rest } = bloc;\n  return sablonCuAsezat(", 'csv',
   'textul nou păstrează spațierile literelor alese ale celui vechi')
 o('T03', PT, "    for (let k = 2; folosite.has(n); k++) n = `${id}_${k}`;", '    for (let k = 2; false; k++) n = `${id}_${k}`;', 'csv',
   'literele textului grupat se ciocnesc cu id-urile ramei')

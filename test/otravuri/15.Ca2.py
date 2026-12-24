@@ -42,7 +42,10 @@ o('U24', L, "tb === null ? -1 : tb - ta;", "tb === null ? -1 : ta - tb;", 'unit'
 o('U25', L, "if (ta !== tb) return ta === null ? 1 : tb === null ? -1 :", "if (ta !== tb) return ta === null ? -1 : tb === null ? 1 :", 'unit', 'cele fără dată întâi')
 o('U26', L, "    return ka < kb ? -1 : ka > kb ? 1 : 0;", "    return 0;", 'unit', 'cele fără dată nu mai stau după nume')
 
-o('E01', P, "    citesteLista(prefix, idProiect).then((l) => { if (viu) setLista(ordonate(l)); }", "    citesteLista(prefix).then((l) => { if (viu) setLista(ordonate(l)); }", 'e2e',
+# 3.Bs (23.12): mutată în `citesteLista` (cc751baa1: înaintea citirii ferestrei, `tineMiniatura` cheamă `citesteLista(prefix,
+# id)` și pune proiectul filei în listă, deci otrava din `Proiectele.tsx` nu mai schimba nimic); `deschis` ignorat e singurul
+# drum prin care proiectul nesalvat intră în listă (E16 lovește același rând, cu altă mutație)
+o('E01', B, "  const cuVersiuni = [...await idCuVersiuni(idb), ...(deschis === null ? [] : [deschis])];", "  const cuVersiuni = [...await idCuVersiuni(idb)];", 'e2e',
   'proiectul filei, încă nesalvat, lipsește din listă')
 o('E02', P, "    void asteaptaSalvarea().catch(() => undefined).then(() => { treciPeProiect(id); });", "    void asteaptaSalvarea().catch(() => undefined).then(() => { onInchide(); });", 'e2e',
   '„Deschide” doar închide fereastra')
@@ -53,12 +56,14 @@ o('E06', P, "    if (numeCurat(redenumit.text) === null) {\n      setRedenumit({
   'un nume greșit nu mai e spus')
 o('E07', P, "    ev.preventDefault();\n    ev.stopPropagation();\n    focusDupa.current = redenumit?.id ?? null;", "    focusDupa.current = redenumit?.id ?? null;", 'e2e',
   'Escape în câmpul numelui închide și fereastra')
-o('E08', P, "      focusDupa.current = id;\n      setRedenumit(null);\n      setLista(ordonate(l));", "      setRedenumit(null);\n      setLista(ordonate(l));", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (cc751baa1: lista se pune cu `setToate`, ordonată la randare)
+o('E08', P, "      focusDupa.current = id;\n      setRedenumit(null);\n      setToate(l);", "      setRedenumit(null);\n      setToate(l);", 'e2e',
   'după redenumire, focusul se pierde')
 o('E09', P, "{aici ? <span className=\"proiect-deschis\" data-deschis=\"\">{t('proiecte.deschis')}</span> : null}", "{null}", 'e2e', 'proiectul deschis nu mai e marcat')
 o('E10', P, "  useEscapeFereastra(onInchide);", "  useEscapeFereastra(onInchide, false);", 'e2e', 'Escape nu mai închide fereastra')
 o('E11', P, "  useEffect(() => () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); }, [focusInapoi]);\n", "", 'e2e', 'la închidere, focusul nu se întoarce')
-o('E12', B, "{ ...p, nume: numeLiber(curat, lista.filter((x) => x.id !== id).map((x) => x.nume)) }", "{ ...p, nume: numeLiber(curat, lista.map((x) => x.nume)) }", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (cc751baa1: numele se judecă doar printre proiectele active, `active(lista)`)
+o('E12', B, "{ ...p, nume: numeLiber(curat, active(lista).filter((x) => x.id !== id).map((x) => x.nume)) }", "{ ...p, nume: numeLiber(curat, active(lista).map((x) => x.nume)) }", 'e2e',
   'un proiect își ocupă singur numele')
 o('E13', B, "curat === null ? numeNou(nume_, prefix) : numeLiber(curat, nume_), creat: acum", "curat === null ? numeNou(nume_, prefix) : curat, creat: acum", 'e2e',
   'două proiecte cu același nume')
@@ -68,18 +73,22 @@ o('E16', B, "  const cuVersiuni = [...await idCuVersiuni(idb), ...(deschis === n
   'lista nu se mai reface din versiunile păstrate')
 o('E17', B, "    if (esteProiectListat(p)) m.put({ ...p, schimbat: acum } satisfies ProiectListat);\n", "", 'e2e', 'salvarea nu mai e ținută minte în listă')
 o('E18', B, "  location.hash = `#proiect=${id}`;\n", "", 'e2e', 'adresa nu urmează proiectul: o filă cu ancoră se întoarce pe proiectul vechi')
-o('E19', 'src/app/App.tsx', "        void import('./proiecteBaza.ts').then((m) => m.noteazaSalvarea(idProiect, Date.now(), t('proiecte.prefix'))).catch(() => undefined);\n", "", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (93307a213: aplicația cheamă `dupaSalvare`, care ține miniatura și abia apoi spune
+# listei salvarea, prin `noteazaSalvarea`); otrava taie doar vestea către listă
+o('E19', B, "  return noteazaSalvarea(id, acum, prefix, { rev: doc.rev, actiune });", "  return Promise.resolve();", 'e2e',
   'aplicația nu mai spune listei când s-a salvat proiectul')
-o('E20', 'src/app/App.tsx', "'vedere.aspect', 'vedere.freze', 'vedere.setari', 'vedere.proiecte', 'extensii.biblioteca',", "'vedere.aspect', 'vedere.freze', 'vedere.setari', 'extensii.biblioteca',", 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (c03286167: în `ORIUNDE` a intrat și `vedere.salveaza-fisier`, după `vedere.proiecte`)
+o('E20', 'src/app/App.tsx', "'vedere.setari', 'vedere.proiecte', 'vedere.salveaza-fisier',", "'vedere.setari', 'vedere.salveaza-fisier',", 'e2e',
   'din fereastra Mașina, Ctrl+O nu mai deschide Proiectele')
 o('E21', 'src/app/Editare.tsx', "    } else if (id === 'proiecte') {\n      refButonCont.current?.focus();\n      p.onProiecte?.();\n", "    } else if (id === 'proiecte') {\n      refButonCont.current?.focus();\n", 'e2e',
   'rândul din meniul contului nu deschide nimic')
 o('E22', 'src/ui/scurtaturi.ts', "  ['Ctrl+O', 'vedere.proiecte'],\n", "", 'e2e', 'Ctrl+O nu mai deschide fereastra')
 o('E23', 'src/app/Editare.tsx', "            {id === 'proiecte' ? <kbd>Ctrl+O</kbd> : null}\n", "", 'e2e', 'rândul din meniu nu-și mai arată tasta')
-o('E24', 'src/app/proiecte.css', "  overflow-wrap: anywhere;\n", "  white-space: nowrap;\n", 'e2e', 'un nume lung iese din fereastră pe telefon')
+o('E24', 'src/app/proiecte.css', '  min-width: 0;\n  font-size: var(--fs-3);\n  overflow-wrap: anywhere;\n', '  min-width: 0;\n  font-size: var(--fs-3);\n  white-space: nowrap;\n', 'e2e', 'un nume lung iese din fereastră pe telefon')
 
 SETURI = {
     'unit': ['test/unit/proiecte.lista.test.ts'],
     'unit2': ['test/unit/proiecte.lista.test.ts', 'test/unit/proiect.fila.test.ts', 'test/unit/meniuCont.test.ts', 'test/unit/manual.test.ts'],
 }
 E2E = ['test/e2e/proiecte.spec.ts', 'test/e2e/cont.spec.ts:29']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E24.

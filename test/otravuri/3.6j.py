@@ -23,16 +23,22 @@ PA = 'src/app/PanouImprimanta.tsx'
 o('F01', PR, 'h * (w - h * (1 - Math.PI / 4))', 'h * w', 'feliere', 'secțiunea liniei ca dreptunghi: prea mult filament')
 o('F02', PR, 'export const pas = (w: number, h: number): number => w - h * (1 - Math.PI / 4);',
   'export const pas = (w: number, h: number): number => w;', 'feliere', 'liniile alăturate la lățimea lor, nu la pas: goluri')
-o('F03', GC, 'Math.round((H - s.strat1) / s.strat + 1e-9) + 1', 'Math.round((H - s.strat1) / s.strat + 1e-9)', 'feliere',
+o('F03', 'src/cam/feliere/fel.ts', 'Math.round((H - s.strat1) / s.strat + 1e-9) + 1', 'Math.round((H - s.strat1) / s.strat + 1e-9)', 'feliere',
   'un strat lipsă: piesa iese mai joasă')
-o('F04', GC, 'const sus = Math.max(s.sus, Math.ceil(s.susMinim / s.strat - 1e-9));', 'const sus = s.sus;', 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: felul stratului s-a mutat în `fel.ts`, cu `straturiSus` comun și treptelor)
+o('F04', 'src/cam/feliere/fel.ts', 'const straturiSus = (s: SetariFeliere): number => Math.max(s.sus, Math.ceil(s.susMinim / s.strat - 1e-9));',
+  'const straturiSus = (s: SetariFeliere): number => s.sus;', 'feliere',
   'grosimea minimă de sus uitată (la straturi subțiri, fața de sus nu se închide)')
-o('F05', GC, 'if (k <= s.jos || k > n - sus', 'if (k < s.jos || k > n - sus', 'feliere', 'un strat plin de jos lipsă')
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: felul stratului s-a mutat în `fel.ts`, `felStrat`)
+o('F05', 'src/cam/feliere/fel.ts', 'if (k <= s.jos || k > n - straturiSus(s)', 'if (k < s.jos || k > n - straturiSus(s)', 'feliere',
+  'un strat plin de jos lipsă')
 o('F06', ST, 'if (k === 1) d += (pas(wE, h) + pas(wI, h)) / 2;', 'if (k === 1) d += wI;', 'feliere',
   'al doilea perete prea departe: gol între pereți')
-o('F07', ST, 'const r = pereti1(h, s.wPrim, s.wPrim, s.piciorElefant);', 'const r = pereti1(h, s.wPrim, s.wPrim, 0);', 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: pereții se socotesc pe banda b a treptelor)
+o('F07', ST, 'const r = pereti1(b, h, s.wPrim, s.wPrim, s.piciorElefant);', 'const r = pereti1(b, h, s.wPrim, s.wPrim, 0);', 'feliere',
   'fără compensarea piciorului de elefant')
-o('F08', ST, 'regiuniLa(pr.adanc[i]! - suprapunere * w)', 'regiuniLa(pr.adanc[i]!)', 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: regiunile se iau pe banda b a treptelor); același rând ca R05, altă greșeală
+o('F08', ST, 'regiuniLa(b, pr.adanc[i]! - suprapunere * w)', 'regiuniLa(b, pr.adanc[i]!)', 'feliere',
   'umplerea nu se suprapune peste pereți: nu se leagă de ei')
 o('F09', ST, '(Math.abs(pen - bp) <= 1e-9 && (dy > 1e-9 || (Math.abs(dy) <= 1e-9 && p[2 * i]! < p[2 * best]!)))', 'false', 'feliere',
   'cusătura nealiniată: la colțuri la fel, bucla nu mai începe în spate')
@@ -74,7 +80,7 @@ o('W02', DD, 'alesStrat === 0 ? Math.ceil(n / 2)', 'alesStrat === 0 ? 1', 'e2e',
 o('W03', DD, 'setS((x) => cuMaterial(x, id))', 'setS((x) => setariValide({ ...x, material: id }))', 'e2e',
   'schimbarea materialului nu-i aduce temperaturile (PETG la 220 °C)')
 o('W04', PA, '        {dinDesen !== null && (', '        {false && (', 'e2e', 'fără „Din desen…” când imprimanta nu e legată')
-o('W05', PA, 'trimite={sePoateTrimite ? (f) =>', 'trimite={false ? (f) =>', 'e2e', 'fișierul feliat nu se mai poate trimite')
+o('W05', PA, 'trimite={sePoateTrimite ? (f) => { setDinDesen(false); setDeTrimis((x) => ({ f, k: (x?.k ?? 0) + 1 })); } : null} />\n        </Suspense>', 'trimite={false ? (f) => { setDinDesen(false); setDeTrimis((x) => ({ f, k: (x?.k ?? 0) + 1 })); } : null} />\n        </Suspense>', 'e2e', 'fișierul feliat nu se mai poate trimite')
 
 CA = 'src/cam/feliere/campuri.ts'
 
@@ -83,9 +89,11 @@ o('R01', IX, '  caiBrim.forEach(intinde);\n', '', 'feliere', 'brim-ul nu intră 
 o('R02', IX, 'if (zSus > K1C.pat[2] + 1e-9)', 'if (false)', 'feliere', 'ultimul strat, peste înălțimea patului')
 o('R03', GC, 'const hop = Math.min(this.s.ridicare, K1C.pat[2] - zStrat);', 'const hop = this.s.ridicare;', 'feliere',
   'ridicarea de lângă vârf trece de 250 mm')
-o('R04', ST, 'return pierdute ? pereti1(h, s.wExterior, s.wPrim, 0) : r;', 'return r;', 'feliere',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: pereții se socotesc pe banda b a treptelor)
+o('R04', ST, 'return pierdute ? pereti1(b, h, s.wExterior, s.wPrim, 0) : r;', 'return r;', 'feliere',
   'compensarea primului strat șterge trăsăturile înguste, imprimate apoi în aer')
-o('R05', ST, 'const r = regiuniLa(pr.adanc[i]! - suprapunere * w);', 'const r = regiuniLa(Math.max(...pr.adanc) - suprapunere * w);',
+# 3.Bs (23.12): mutată pe codul de azi (f2a9a5480: regiunile se iau pe banda b a treptelor); același rând ca F08, altă greșeală
+o('R05', ST, 'const r = regiuniLa(b, pr.adanc[i]! - suprapunere * w);', 'const r = regiuniLa(b, Math.max(...pr.adanc) - suprapunere * w);',
   'feliere', 'umplerea tuturor insulelor de la adâncimea celei mai late: o fâșie îngustă rămâne cu o fantă')
 o('R06', ST, 'return ins.findIndex((x) => inRegiune(x.ext.varfuri[0]!.p, cont));', 'return -1;', 'feliere',
   'cu suprapunerea mare, umplerea lărgită peste perete se pierde')
@@ -106,9 +114,10 @@ o('R13', CA, '...preia(setariImplicite(id, s.calitate), DIN_MATERIAL), material:
 o('R14', PI, '`#${toateInst.indexOf(inst) + 1}`', '`#1`', 'feliere', 'numerotarea pieselor fără nume, alta decât în listă')
 o('R15', DD, 'setDesen(sursa());', '', 'e2e', 'desenul schimbat în Proiectare nu ajunge în fereastra deschisă')
 o('R16', DD, 'ref={cutie} tabIndex={-1}', 'ref={cutie}', 'e2e', 'Escape nu mai închide fereastra după un clic în ea')
-o('R17', PA, 'disabled={trimitere}', '', 'e2e', '„Din desen…” oprește o trimitere în curs')
+o('R17', PA, '        {/* Cât o trimitere e deschisă (sau în curs), „Din desen…” așteaptă: nu o oprește pe aceea. */}\n        {dinDesen !== null && <button type="button" data-imprimanta="din-desen" disabled={trimitere}', '        {/* Cât o trimitere e deschisă (sau în curs), „Din desen…” așteaptă: nu o oprește pe aceea. */}\n        {dinDesen !== null && <button type="button" data-imprimanta="din-desen" ', 'e2e', '„Din desen…” oprește o trimitere în curs')
 
 SETURI = {
     'feliere': ['test/unit/imprimanta.feliere.test.ts', 'test/unit/imprimanta.feliere.recenzie.test.ts'],
 }
 E2E = ['test/e2e/imprimanta.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): F03, R17, W05.

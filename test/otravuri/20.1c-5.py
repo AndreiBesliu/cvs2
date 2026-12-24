@@ -24,7 +24,9 @@ o('W01', M, "      if (n['tip'] === 'element' && ob(f) && f['tip'] === 'model') 
   'un v37 cu forma `model` e migrat pe tăcute')
 o('W02', M, "  return { ok: true, doc: { ...doc, schema: 38 } };", "  return { ok: true, doc: { ...doc, schema: 38, rev: 0 } };", 'unit',
   'migrarea schimbă și altceva decât numărul (revizia)')
-o('W03', D, "export const VERSIUNE_SCHEMA = 38;", "export const VERSIUNE_SCHEMA = 37;", 'unit',
+# 3.Bs (23.12): mutată pe codul de azi (268ebac15 și următoarele: versiunea a urcat la v39 … v47); ancora e doar declarația,
+# fără număr, ca o versiune nouă să n-o mai golească: `37 || N` dă tot 37
+o('W03', D, "export const VERSIUNE_SCHEMA = ", "export const VERSIUNE_SCHEMA = 37 || ", 'unit',
   'aplicația rămâne pe v37 (un v38 e „mai nou”)')
 o('W04', S, "    triunghiuri: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(TRIUNGHIURI_MODEL_MAXIM)),",
   "    triunghiuri: v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(TRIUNGHIURI_MODEL_MAXIM)),", 'unit',

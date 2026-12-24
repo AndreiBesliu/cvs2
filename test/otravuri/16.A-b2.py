@@ -26,8 +26,10 @@ o('A01', AF, '    biblioteca: { id: f.id, rev: f.rev },', '    biblioteca: { id:
 o('A02', AF, '    regim: { turatie: f.turatie, avans: f.avans, plonjare: f.plonjare },', '    regim: { turatie: f.turatie, avans: f.avans, plonjare: f.avans },',
   'model', 'plonjarea copiată din avans')
 o('A03', AF, '    ...(f.tais !== undefined && Number.isFinite(f.tais) ? { tais: f.tais } : {}),\n', '', 'model', 'tăișul nu se copiază')
-o('A04', AF, '    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);',
-  '    return operatii.some((o) => motivFormaPeOperatie(o.tip, o.latura, forma) === null);', 'model', 'o freză bună pentru o singură operație se oferă')
+# 3.Bs (23.12): mutată pe codul de azi (aea57b7c3: judecata formei primește și operația și diametrul, iar rândul ferestrei
+# cere o formă pe care o poartă)
+o('A04', AF, '    return operatii.every((o) => motivFormaPeOperatie(o.tip, o.latura, forma, o, diametru)',
+  '    return operatii.some((o) => motivFormaPeOperatie(o.tip, o.latura, forma, o, diametru)', 'model', 'o freză bună pentru o singură operație se oferă')
 o('A05', AF, '  if (operatii.length === 0) return [];\n', '', 'model', 'fără operații, toată biblioteca')
 o('A06', AF, '  return id !== undefined && operatii.every((o) => o.scula.biblioteca?.id === id) ? id : null;',
   '  return id !== undefined ? id : null;', 'model', 'freza comună: doar a primei operații')
@@ -53,11 +55,15 @@ o('R02', R, '  if (luate.every((x) => x.numar !== s.numar || aceeasiFreza(x, s))
 o('R03', R, '      rez.push(...(o.rest ?? []).map((r) => r.scula));\n', '', 'model', 'frezele de rest nu se numără')
 
 # Rândul din panou (Edge: `frezeTaiere.spec.ts`).
-o('E01', P, "        {operatiiAlese.length > 0 && biblioteca.freze.length > 0 && rand(t('prop.freza'), (",
-  "        {false && rand(t('prop.freza'), (", 'e2e', 'rândul nu apare')
-o('E02', P, '    if (!b.stare().incarcata) void b.incarca();\n', '', 'e2e', 'panoul nu citește biblioteca după reîncărcare')
+# 3.Bs (23.12): mutată pe codul de azi (4d92690ca: în Atelier, rândul nu apare, deci condiția începe cu `!butoane`)
+o('E01', P, "operatiiAlese.length > 0 && biblioteca.freze.length > 0 && rand(t('prop.freza'), (",
+  "false && rand(t('prop.freza'), (", 'e2e', 'rândul nu apare')
+# 3.Bs (24.12): fără cont, scoaterea citirii era echivalentă (frezele standard o citeau oricum); cu contul ținut, panoul
+# ar fi arătat biblioteca fără cont. O prinde acum proba „cu contul ținut, după reîncărcare…” (frezeTaiere.spec.ts).
+o('E02', 'src/app/bibliotecaProiect.ts', '    if (!b.stare().incarcata) void b.incarca();\n', '', 'e2e', 'panoul nu citește biblioteca după reîncărcare')
 o('E03', P, '      {frezaAleasa && numarAles !== undefined && numarAles !== frezaAleasa.numar && (', '      {false && (', 'e2e', 'nota T-ului nu apare')
-o('E04', P, '  const frezeOferite = frezePotrivite(biblioteca.freze, operatiiAlese);', '  const frezeOferite = biblioteca.freze;', 'e2e',
+# 3.Bs (23.12): mutată pe codul de azi (162958d23: frezele oferite poartă valorile setului materialului foii)
+o('E04', P, '  const frezeOferite = frezePotrivite(peMaterial.map((x) => x.freza), operatiiAlese);', '  const frezeOferite = peMaterial.map((x) => x.freza);', 'e2e',
   'toată biblioteca, și frezele care nu merg')
 
 SETURI = {
@@ -65,3 +71,4 @@ SETURI = {
     'model2': ['test/unit/alegereFreza.test.ts', 'test/unit/rol.test.ts', 'test/unit/rolPersonal.test.ts'],
 }
 E2E = ['test/e2e/frezeTaiere.spec.ts']
+# 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E02.
