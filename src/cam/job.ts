@@ -1500,12 +1500,14 @@ export function programDinDocument(
           const d = iese(semicerc, R);
           if (d.stanga > dBucla.stanga || d.dreapta > dBucla.dreapta || d.jos > dBucla.jos || d.sus > dBucla.sus) return false;
           if (!departeDeUrechi(semicerc, c, s, gu, R, D, fixe)) return false;
+          // Pragul (ADR 0030 §3 c, felia 10.9↑g-6): între fanta intrării, lată cât D, și fanta buclei, lată cât freza ei,
+          // rămâne cel puțin 1 mm, deci (D + D_buclei) / 2 + 1; cu freze egale, D + 1, exact ca înainte.
           // Cutiile sunt o margine de jos a distanței: o buclă cu cutia departe nu se mai măsoară (felia 10.9↑g; înainte,
           // perechile creșteau cu pătratul pieselor). `bucleCuUrechi[iu]` e chiar `bucleToate[iu]`, iar filtrul e strict
           // (marja din `departeCutii`, felia 10.9↑g-2), deci exact răspunsul măsurării.
           const cs = cutieContur(semicerc);
           return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)
-            || departeDeBucla(semicerc, cs, iu, jb, D + MARJA_SCHELET, true)));
+            || departeDeBucla(semicerc, cs, iu, jb, (D + (taieturi[iu]?.scula.diametru ?? D)) / 2 + MARJA_SCHELET, true)));
         };
         let sAles = 0;
         const ales = alegeIntrarea(c, t.sens, raza, (semicerc, s) => {

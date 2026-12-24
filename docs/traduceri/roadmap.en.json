@@ -1969,6 +1969,10 @@
       "ro": "Zoomul pe planșă, Lipire și Grilă cu nume, gesturile cu două degete",
       "en": "Zoom on the sheet, Snap and Grid with names, two-finger gestures"
     },
+    "3199ade7285fa598": {
+      "ro": "Intrările lângă o buclă tăiată cu altă freză",
+      "en": "Lead-ins next to a loop cut with another bit"
+    },
     "319b2eab9f275712": {
       "ro": "Buzunarul",
       "en": "The pocket"
@@ -9016,6 +9020,10 @@
     "eb6c07717df496b3": {
       "ro": "Piesele puse de mai multe ori, la tăiere și la conversie",
       "en": "Parts placed more than once, when cutting and converting"
+    },
+    "eb7dd204162f84ff": {
+      "ro": "**Intrările lângă o buclă tăiată cu altă freză** (**mișcă mașina**; recenzia lui 10.9↑g-4, pre-existent; ADR 0030 §3 c, precizarea din 24.12). Pragul condiției c era D + 1, cu D freza intrării, deci „1 mm de material între fante” ținea doar cu freze egale: o intrare Ø3 lângă o buclă Ø12 își suprapunea fanta cu 2 mm peste a ei. Acum pragul e (D + D_buclei) / 2 + 1. Cu freze egale, (D + D) / 2 e chiar D, deci programele de azi rămân octet cu octet (corpusul, aurul plăcilor); se mută doar intrările de lângă o buclă cu altă freză. Oracolul intrărilor primește diametrul fiecărei bucle cu urechi; probele, pe hârtie prin el: intrarea lui A trece din dreapta pe latura de sus, iar cu B la 10 mm rămâne în dreapta (pragul nu e mai strict decât trebuie). Degajările (ADR 0032 §5 a), aceeași promisiune: felia 10.9↑g-7. Otrăvurile 5 / 5 (G03 prinsă după al patrulea caz, B la 8 mm). Pornirea neschimbată.",
+      "en": "**Lead-ins next to a loop cut with another bit** (**moves the machine**; the review of 10.9↑g-4, pre-existing; ADR 0030 §3 c, the clarification of 24.12). Condition c’s threshold was D + 1, with D the lead-in’s bit, so “1 mm of material between the slots” held only with equal bits: a Ø3 lead-in next to a Ø12 loop overlapped its slot by 2 mm. Now the threshold is (D + D_loop) / 2 + 1. With equal bits, (D + D) / 2 is exactly D, so today’s programs stay byte for byte (the corpus, the plates’ gold files); only the lead-ins next to a loop cut with another bit move. The lead-in oracle gets the diameter of each loop with tabs; the tests, on paper through it: A’s lead-in moves from the right side to the top side, and with B 10 mm away it stays on the right (the threshold is not stricter than needed). The reliefs (ADR 0032 §5 a), the same promise: slice 10.9↑g-7. Poisons 5 / 5 (G03 caught after the fourth case, B at 8 mm). Startup unchanged."
     },
     "eb7e5288b3ad74b8": {
       "ro": "Încrucișările cu urechi",
