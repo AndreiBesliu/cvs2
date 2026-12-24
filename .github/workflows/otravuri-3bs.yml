@@ -1,0 +1,49 @@
+# Rularea otrăvurilor reparate de felia 3.Bs (978 fără țintă după rescrieri; `docs/otravuri.md`), împărțită pe 16 mașini.
+# Doar pe ramura `ci-otravuri-3Bs`, care NU se unește: în container, o otravă e2e ține 1–2 minute și rulează câte una
+# (cele ~400 rămase, ~11 ore), iar containerul se suspendă când sesiunea stă. Aici, fiecare felie ia o parte din liste
+# (`.github/otravuri-3bs/ruleaza.py`, după costul estimat), cu unealta din repo (`scripts/otravuri.py baza` / `id`).
+# Rezultatele se citesc din jurnalul joburilor: rândurile care încep cu `REZ`.
+name: otravuri-3bs
+
+on:
+  push:
+    branches: [ci-otravuri-3Bs]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: otravuri-3bs
+  cancel-in-progress: false
+
+jobs:
+  rulare:
+    name: Otrăvurile 3.Bs (felia ${{ matrix.felia }} din 16)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        felia: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Edge, pentru e2e
+        run: npx playwright install --with-deps msedge
+      - name: Otrăvurile feliei
+        # Fără CI: configul Playwright ar păstra urmele și capturile fiecărei probe căzute, iar aici aproape toate cad.
+        run: python3 -B -X utf8 .github/otravuri-3bs/ruleaza.py .github/otravuri-3bs/de-rulat.tsv rezultate.tsv
+        env:
+          CI: ''
+          FELII: '16'
+          FELIA: ${{ matrix.felia }}
+          LOT: '2'
+      - name: Rezultatele, în jurnal
+        if: always()
+        run: |
+          test -f rezultate.tsv && sed 's/^/REZ\t/' rezultate.tsv || echo 'REZ-LIPSA'
+          git status --short
