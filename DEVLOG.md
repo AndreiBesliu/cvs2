@@ -24242,3 +24242,23 @@ a fost executat de shell și lipsește din text).
 
 **Completed:** 23.12. P09 (`simulare.program.test.ts`: V-ul și profilul prin aer) și C13 (`fisierCvs2.test.ts`: felul
 necunoscut pe calea modelelor), fiecare prinsă de proba ei (commit-ul „3.Bs-e”).
+
+## 2026-12-24 — Felia 3.Bs-7: triajul otrăvurilor scăpate (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „ok, continua”, după verificarea celor 935.
+
+**Started:** 24.12, 02:30.
+
+**Completed:** 24.12. Din 16 scăpate: cinci probe noi, fiecare văzută prinzându-și otrava (E02 și E02b din `3.Xa`, L05 din
+`3.Xh-3`, F18 din `16.A-e4`, E02 din `16.A-b2`, S05 din `28.2-0`); nouă note de echivalență; doi martori (commit-urile
+„3.Bs-f” și „3.Bs-g”).
+
+## 2026-12-24 — Felia 3.Bs-8: rularea celor 973 de otrăvuri reparate (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „Poartă + toate acum”, apoi „ok, continua”.
+
+**Started:** 23.12, 22:20.
+
+**Completed:** 24.12. 555 în container, 387 pe 16 mașini în GitHub Actions (ramura de unică folosință `ci-otravuri-3Bs`), 19 pe
+emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 prinsă la termen, 16 scăpate (triate în
+3.Bs-7). Poarta, la zero.
