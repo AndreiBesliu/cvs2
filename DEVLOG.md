@@ -24367,6 +24367,17 @@ probele celor două mutații care scăpau. Probele întâi (două noi și trei s
 („A patra recenzie”, șapte în browser la 3.Bu-4, „Ce nu s-a făcut”), manualul, comentariile din `src/app/lucrare.ts`, ora
 lui 3.Bu-2, otrăvurile V01–V13 (13 / 13; cele mutate, E11, X02, Z04 și `29.A-e2b` L03, prinse).
 
+## 2026-12-24 — Felia 10.9↑g-6: intrările lângă o buclă tăiată cu altă freză (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-4: pragul condiției c (ADR 0030 §3 c) nu ține promisiunea de 1 mm de
+material între fante când frezele diferă; felie separată, care mișcă mașina, cu probele întâi.
+
+**Started:** 24.12, 15:55.
+
+**Completed:** 24.12, 16:26. Pragul (D + D_buclei) / 2 + 1 în `job.ts`; `Lumea` din oracolul intrărilor cu diametrul fiecărei
+bucle; `cam.intrari.freze.test.ts` (cazul A / B pe hârtie, prin oracol; freze egale neschimbate; pragul nu e mai strict);
+ADR 0030, precizarea. Otrăvurile 10.9g6 5 / 5.
+
 ## 2026-12-24 — Felia 10.9↑g-5: buclele tăieturii proprii, la ambele bucle (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui 10.9↑g-4 (două lentile, fiecare cu un sceptic): proba buclelor tăieturii
