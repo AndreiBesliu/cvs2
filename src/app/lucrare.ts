@@ -21,12 +21,15 @@ export type RezultatMasina = { readonly ok: true; readonly rezultat: unknown } |
 export interface MasinaPentruExtensii {
   stare(): StareMasinaExtensie;
   aboneaza(f: () => void): () => void;
-  incarca(nume: string, octeti: Uint8Array, extensie: string): Promise<RezultatMasina>;
-  porneste(extensie: string): Promise<RezultatMasina>;
-  reia(extensie: string): Promise<RezultatMasina>;
+  /** `extensie`: numele, de arătat; `id`: identitatea ei (implicit numele), după care se judecă „aceeași extensie”. */
+  incarca(nume: string, octeti: Uint8Array, extensie: string, id?: string): Promise<RezultatMasina>;
+  /** `extensie`: numele, de arătat; `id`: identitatea ei (implicit numele), după care se judecă anularea cererii. */
+  porneste(extensie: string, id?: string): Promise<RezultatMasina>;
+  reia(extensie: string, id?: string): Promise<RezultatMasina>;
   pauza(): RezultatMasina;
   opreste(): RezultatMasina;
-  anuleaza(extensie?: string): void;
+  /** Închide, ca „Nu”, cererea extensiei cu `id` (oprită); fără `id`, oricare (fereastra Mașina se demontează). */
+  anuleaza(id?: string): void;
   /** De ce nu se pot citi acum setările controlerului (null: se pot). */
   motivCitire(): string | null;
   /** Citește `$$` de la controler: rezultatul e textul liniilor `$N=…`, un rând pe setare; doar citire. */

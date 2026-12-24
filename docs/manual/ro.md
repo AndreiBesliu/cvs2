@@ -3086,6 +3086,9 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   octeți, nu alege un sistem de coordonate (`G54`–`G59`) înaintea primei mișcări, schimbă scula (`M6`) fără să fie exportat de
   aici sau n-are capăt de linie la sfârșit. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
   export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească.
+  Cât o lucrare e pornită și neterminată (rulează, stă oprită pe o eroare sau la o oprire din program), **Ultimul export**,
+  **Fișier…** și **Încarcă lucrarea** (mai jos) sunt oprite, iar motivul stă scris sub butoane: alt program se încarcă după ce
+  lucrarea se termină sau după **Oprește**.
 - **Lucrarea primită**: o aplicație care trimite lucrări (de exemplu Easy 3Draw, cu „Trimite la cvs2”) deschide
   cvs2 într-o filă nouă. Dialogul **Lucrare primită** spune cine trimite, de unde (o adresă, sau o pagină deschisă din fișier,
   de pe calculatorul tău) și ce fișiere, cu placa, freza și timpul. **Primește** verifică fiecare fișier la fel ca unul adus
@@ -3095,9 +3098,16 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   nou). Pe instanța live, primirea e oprită deocamdată.
 - **De la o extensie** (capitolul Extensiile): un program încărcat de o extensie are lângă nume „de la” ea. O pornire sau o
   reluare cerută de o extensie te întreabă întâi, într-o fereastră a aplicației: **Pornește** (sau **Reia**) se poate apăsa
-  după o secundă, iar **Nu** și Escape nu trimit nimic.
+  după o secundă, iar **Nu** și Escape nu trimit nimic. Peste un program încărcat de tine (sau de altă extensie), extensia îți
+  cere întâi voie: fereastra arată programul de acum și pe cel nou, **Înlocuiește** se poate apăsa după o secundă, iar **Nu** și
+  Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
+  cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după **Pornește**, același program
+  nu te mai întreabă. O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră și nu mai
+  pune un program.
 - Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
   panoul abonamentului.
+  Dacă planul expiră cu fereastra Mașina deschisă, **Pornește** dintr-o confirmare și **Pornește oricum** din avertismentul
+  WiFi nu mai pornesc nimic, iar fereastra Mașina spune de ce.
 - **Pornește** trimite programul linie cu linie, cât încape în memoria mașinii. Lucrarea arată faza și linia. **Pauză** oprește
   mișcarea (Hold), **Reia** o continuă. O eroare a mașinii pe o linie oprește lucrarea în pauză și o arată în listă; **Reia după
   eroare** continuă de la prima linie netrimisă. La o schimbare de sculă (`M6`) sau o pauză din program (`M0`), lucrarea se
@@ -3639,7 +3649,9 @@ tu, iar interfața aplicației rămâne aceeași.
   înlocuiește. Sub **Ce poate face**
   stă câte un rând pentru fiecare lucru pe care îl cere extensia (de exemplu, **Datele în browser**: își ține datele în
   browserul acesta). La o versiune nouă care cere ceva în plus, lista **Versiunea nouă poate și** stă prima, evidențiată.
-  **Instalează** o pune în browserul acesta (merge și offline); **Renunță** nu schimbă nimic.
+  **Instalează** o pune în browserul acesta (merge și offline); **Renunță** nu schimbă nimic. Fereastra spune și ce nu poate
+  opri browserul: legăturile directe între browsere (WebRTC) ale extensiei; de aceea, instalează doar extensii în care ai
+  încredere.
 - Un pachet stricat sau greșit se refuză într-o fereastră a lui, „Pachetul nu se poate instala”, cu numele fișierului (sau
   adresa) și motivul, pe înțeles. **Alege alt fișier…** deschide din nou alegerea fișierului, **Altă adresă…** te întoarce
   la adresă, iar **Închide** nu schimbă nimic. Când un pachet din bibliotecă nu s-a putut descărca, **Încearcă din nou** îl

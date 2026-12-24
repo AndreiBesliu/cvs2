@@ -56,11 +56,16 @@ export function activeaza(host: HostApi): Spatiu {
         const text = PROGRAM;
         const r = await host.masina.trimite({
           protocol: 'cvs2-lucrare', versiune: 1, tip: 'lucrare', id: `p${Date.now().toString(36)}`, titlu: 'Placa de probă',
-          de_la: { aplicatie: 'Proba senderului' }, fisiere: [{ nume: 'proba_T1.nc', text, sha256: await sha256(text) }],
+          de_la: { aplicatie: 'Planificatorul de probă' }, fisiere: [{ nume: 'proba_T1.nc', text, sha256: await sha256(text) }],
         }) as { readonly acceptate?: readonly string[]; readonly renuntat?: boolean };
         return r.renuntat ? 'renuntat' : r.acceptate;
       });
       b('trimite-rau', () => host.masina.trimite({ protocol: 'cvs2-lucrare', tip: 'altceva' }));
+      // O încărcare încă pe drum când extensia se închide (felia 3.Bu-4): cererea pleacă întâi, închiderea după 300 ms.
+      b('incarca-si-inchide', async () => {
+        setTimeout(() => { host.inchide(); }, 300);
+        return host.masina.incarca('proba.nc', PROGRAM);
+      });
       b('porneste-si-inchide', async () => {
         setTimeout(() => { host.inchide(); }, 300);
         return host.masina.porneste();

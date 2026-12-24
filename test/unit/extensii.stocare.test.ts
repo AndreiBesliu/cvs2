@@ -7,15 +7,27 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cheieBuna, LIMITE_STOCARE, masoaraValoare, servesteStocarea, type DepozitDate } from '../../src/extensii/stocare.ts';
 
+/**
+ * Depozitul în memorie, ca cel din browser: fiecare cerere așteaptă o tură (ca o tranzacție IndexedDB), iar scrierea judecă
+ * plafonul (`incape`) pe mărimile citite chiar atunci, fără nicio așteptare între ele, ca într-o singură tranzacție.
+ */
 function depozit(): DepozitDate & { readonly date: Map<string, { valoare: unknown; octeti: number }> } {
   const date = new Map<string, { valoare: unknown; octeti: number }>();
   const k = (id: string, cheie: string): string => `${id}\u0000${cheie}`;
+  const tura = (): Promise<void> => new Promise((r) => { setTimeout(r, 0); });
+  const marimiAcum = (id: string): Map<string, number> =>
+    new Map([...date].filter(([c]) => c.startsWith(`${id}\u0000`)).map(([c, v]) => [c.slice(id.length + 1), v.octeti]));
   return {
     date,
-    citeste: async (id, cheie) => date.get(k(id, cheie))?.valoare,
-    scrie: async (id, cheie, valoare, octeti) => { date.set(k(id, cheie), { valoare, octeti }); },
-    sterge: async (id, cheie) => { date.delete(k(id, cheie)); },
-    marimi: async (id) => new Map([...date].filter(([c]) => c.startsWith(`${id}\u0000`)).map(([c, v]) => [c.slice(id.length + 1), v.octeti])),
+    citeste: async (id, cheie) => { await tura(); return date.get(k(id, cheie))?.valoare; },
+    scrie: async (id, cheie, valoare, octeti, incape) => {
+      await tura();
+      if (incape !== undefined && !incape(marimiAcum(id))) return false;
+      date.set(k(id, cheie), { valoare, octeti });
+      return true;
+    },
+    sterge: async (id, cheie) => { await tura(); date.delete(k(id, cheie)); },
+    marimi: async (id) => { await tura(); return marimiAcum(id); },
   };
 }
 const CU = ['stocare'];
@@ -82,4 +94,20 @@ test('plafoanele: o valoare de 4 MB, 16 MB pe extensie (o valoare înlocuită nu
   for (let i = 0; i < LIMITE_STOCARE.chei; i++) assert.equal((await servesteStocarea('s', CU, 'scrie', [`k${i}`, 1], c)).ok, true);
   assert.deepEqual(await servesteStocarea('s', CU, 'scrie', ['k-noua', 1], c), { ok: false, eroare: 'stocare:plin' });
   assert.equal((await servesteStocarea('s', CU, 'scrie', ['k0', 2], c)).ok, true);
+});
+
+test('plafonul ține și la scrieri trimise deodată: din 20 de valori de 1 MB, încap 15 în 16 MB (auditul din 21.12; felia 3.Bu)', async () => {
+  const d = depozit();
+  const megaoctet = 'x'.repeat(1024 * 1024); // cu ghilimelele JSON-ului: 1 048 578 de octeți; 15 încap, 16 nu
+  const r = await Promise.all(Array.from({ length: 20 }, (_, i) => servesteStocarea('s', CU, 'scrie', [`d${i}`, megaoctet], d)));
+  assert.deepEqual([r.filter((x) => x.ok).length, r.filter((x) => !x.ok && x.eroare === 'stocare:plin').length], [15, 5]);
+  let total = 0;
+  for (const v of d.date.values()) total += v.octeti;
+  assert.ok(total <= LIMITE_STOCARE.extensie, `${total}`);
+  // Și cheile: 1 000 cerute deodată peste 999 existente, doar una încape.
+  const c = depozit();
+  for (let i = 0; i < LIMITE_STOCARE.chei - 1; i++) assert.equal((await servesteStocarea('s', CU, 'scrie', [`k${i}`, 1], c)).ok, true);
+  const noi = await Promise.all(Array.from({ length: 5 }, (_, i) => servesteStocarea('s', CU, 'scrie', [`n${i}`, 1], c)));
+  assert.equal(noi.filter((x) => x.ok).length, 1);
+  assert.equal(c.date.size, LIMITE_STOCARE.chei);
 });

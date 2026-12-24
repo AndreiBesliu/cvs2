@@ -45,7 +45,7 @@ async function deschide(page: Page, id: string): Promise<void> {
   await (await deschideMeniul(page)).locator(`[data-extensii="deschide"][data-id="${id}"]`).click();
   await expect(spatiu(page)).toHaveAttribute('data-stare', 'pornit');
 }
-const IZOLARE = 'Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină.';
+const IZOLARE = 'Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină. Browserul nu-i poate opri însă legăturile directe între browsere (WebRTC), deci instalează doar extensii în care ai încredere.';
 
 test('„Ce poate face”: mașina prima și marcată, oricum ar înșira-o manifestul; fraza izolării nu contrazice lista', async ({ page }) => {
   await page.goto('/');

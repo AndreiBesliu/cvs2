@@ -111,6 +111,15 @@ export function activeaza(host: HostApi): Spatiu {
             ['indexedDB', () => new Promise((rez, resp) => { const c = indexedDB.open('cncvs2-proiecte'); c.onsuccess = rez; c.onerror = () => resp(c.error); })],
             ['retea', () => fetch('https://cncvectorstudio-test.web.app/config.json')],
             ['serial', () => (navigator as Navigator & { serial?: { getPorts(): Promise<unknown[]> } }).serial?.getPorts() ?? Promise.reject(new Error('fără'))],
+            // WebRTC (felia 3.Bu): CSP-ul nu-l oprește, iar Chromium nu știe `webrtc 'block'`. Doar oferta locală, fără niciun
+            // server STUN: proba arată că se poate, fără să trimită ceva în afară. Instalarea o spune omului.
+            ['webrtc', async () => {
+              const pc = new RTCPeerConnection();
+              try {
+                pc.createDataChannel('proba');
+                await pc.setLocalDescription(await pc.createOffer());
+              } finally { pc.close(); }
+            }],
           ];
           rezultate.replaceChildren();
           for (const [id, f] of probe) rand(id, `${id}: ${(await incearca(f)) ? t.permis : t.refuzat}`);
@@ -129,6 +138,15 @@ export function activeaza(host: HostApi): Spatiu {
           () => { rand('stocare', 'stocare: PERMIS'); },
           (e: unknown) => { rand('stocare', `stocare: ${String((e as Error).message)}`); },
         );
+      });
+      // 20 de valori de 1 MB cerute deodată (felia 3.Bu): plafonul de 16 MB se judecă în tranzacția fiecărei scrieri, deci
+      // încap 15, oricât de repede ar sosi cererile. Cheile ținute se numără după aceea: un refuz nu lasă valoarea scrisă.
+      b('deodata', () => {
+        const v = 'x'.repeat(1024 * 1024);
+        void Promise.allSettled(Array.from({ length: 20 }, (_, i) => host.stocare.scrie(`d${String(i)}`, v))).then(async (r) => {
+          const tinute = (await host.stocare.chei()).filter((c) => /^d\d+$/.test(c)).length;
+          rand('deodata', `deodata: ${String(r.filter((x) => x.status === 'fulfilled').length)}/20, ținute ${String(tinute)}`);
+        });
       });
       const inchide = b('inchide', () => { host.inchide(); });
       // Învelișul descărcărilor (ADR 0129, în încărcător din 3.Xc): cererea ajunge la cvs2, care o refuză fără permisiune.

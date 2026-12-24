@@ -37,7 +37,7 @@ o('S05', STO, 'nivel >= LIMITE_STOCARE.adancime', 'nivel > LIMITE_STOCARE.adanci
 o('S06', STO, '  if (p !== Object.prototype && p !== null) return false;\n', '', 'stocare', 'obiectele cu prototip (Date, Map) trec')
 o('S07', STO, "      if (octeti > LIMITE_STOCARE.valoare) return refuz('plin');\n", '', 'stocare', 'valoarea peste 4 MB trece')
 o('S08', STO, 'let total = octeti - (veche ?? 0);', 'let total = octeti;', 'stocare', 'valoarea înlocuită se numără de două ori')
-o('S09', STO, '(veche === undefined && marimi.size >= LIMITE_STOCARE.chei)', '(marimi.size >= LIMITE_STOCARE.chei)', 'stocare', 'o cheie înlocuită la plafonul cheilor, refuzată')
+o('S09', STO, '(veche !== undefined || marimi.size < LIMITE_STOCARE.chei)', '(marimi.size < LIMITE_STOCARE.chei)', 'stocare', 'o cheie înlocuită la plafonul cheilor, refuzată')
 o('S10', STO, 'rezultat: v === undefined ? null : v', 'rezultat: v', 'stocare', 'cheia lipsă nu se citește null')
 o('S11', STO, "return { ok: true, rezultat: [...(await d.marimi(id)).keys()].sort() };", "return { ok: true, rezultat: [...(await d.marimi(id)).keys()] };", 'stocare', 'cheile nesortate')
 o('S12', STO, '  if (v instanceof Uint8Array) return v.byteLength;\n', '', 'stocare', 'octeții Uint8Array refuzați')

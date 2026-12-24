@@ -166,6 +166,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 24.12.2026, după-amiaza (după unirea 354)
+
+- **În `main`:** 3.Bu…3.Bu-4 (extensia și programul omului, ADR 0154), după a patra recenzie, fără nimic important. Unirea 353 (10.9↑g, g-2) pe test din 11:34.
+- **La agenți și linii:** 3.Bt-6 (agentul `a525aa5dc752effe9`: legarea de pe orice buclă tăiată a trecerii, nu doar de pe ultima ancoră; recenzia lui 3.Bt-5 a găsit refuzuri false pe buzunare cu mai multe bucăți sau cu insule); 3.Bu-5 (mărunțișurile); 10.9↑g-4 (linia tăierii, probele halterei pe ambii lobi); 28.2↑-50 (linia aranjamentelor: resetarea filei la schimbarea uneltei și câmpurile acoperite ale panourilor extensiei în Clasic); 28.1↑v-3 (în lucru).
+- **Incidentul de la 11:54:** `.git`-ul din `/home/user/cvs2` a fost șters de un agent de recenzie (`cd X && …; rm -rf .git`, cu `cd`-ul căzut). Refăcut dintr-o clonă (`git clone --no-checkout`, `.git` mutat, `git reset`), worktree-urile legate la loc cu dosarele de administrare scrise de mână; o copie a noului `.git` în scratchpad. **Lecția:** în prompturile agenților, `rm` doar pe o cale absolută sau după un `cd` legat cu `&&`; agenții au shell-ul în `/home/user/cvs2`, deci o comandă cu `cd` căzut lovește depozitul.
+
 ## Starea pe 24.12.2026, la prânz (după unirea 353)
 
 - `main` = `27e1db83e`: 10.9↑g și 10.9↑g-2 (filtrul pe cutii la intrări, cu marja). Linia tăierii face 10.9↑g-3 (doar probe și comentarii, din recenzia w602n2raa); nu pornește altceva fără cuvântul owner-ului.

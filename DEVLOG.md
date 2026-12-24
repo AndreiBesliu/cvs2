@@ -24294,3 +24294,48 @@ octet.
 (`departeCutii`, marja 1e-5 mm), cu cazul găsit prin căutare (cutiile la 7, distanța 6,999999999999998); grila strânsă în
 probă (vecinii sub prag se măsoară, intrarea pătratului din mijloc rămâne omisă, deci H01 cade și aici); cifra de după din
 fișă îndreptată (4 pe piesă); precizarea în ADR 0030. Otrăvurile 10.9g 6 / 6; programul, octet cu octet.
+
+## 2026-12-24 — Felia 3.Bu: extensia și programul omului (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „4 și 5 (Recommended)” (felia 5 din auditul din 21.12), la „ok, continua”.
+
+**Started:** 24.12, 06:30.
+
+**Completed:** 24.12. Confirmarea înlocuirii unui program adus de om, prima pornire din fereastră după un program de la o extensie,
+plafonul stocării judecat în tranzacția scrierii, limita WebRTC spusă la instalare (ADR 0154); patru otrăvuri vechi, mutate
+pe codul nou; otrăvurile `3.Bu`.
+
+## 2026-12-24 — Felia 3.Bu-2: recenzia de rezervă a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bu (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 10:05.
+
+**Completed:** 24.12. „Pornește oricum”, prin WiFi, trece din nou prin verificarea programului; „Da” la verificare prin WiFi
+ține loc de avertisment; extensia se recunoaște după id. Probele întâi (două în browser, prin WiFi, două unitare), ADR 0154,
+manualul, `extensii/api.ts`, otrăvurile X01–X05.
+
+## 2026-12-24 — Felia 3.Bu-3: a doua recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** „Repară cele patru lucruri lăsate de recenzia de rezervă a lui 3.Bu-2 (felia 3.Bu-3)”, scris de sesiunea principală.
+
+**Started:** 24.12, 10:15.
+
+**Completed:** 24.12. Avertismentul WiFi socotit văzut se închide; anularea cererii unei extensii, după id; încărcarea unui
+program oprită, cu motivul, cât lucrarea e pornită și neterminată, iar numele de pe ecran urmează programul din flux; „Da” la
+verificare judecă din nou contul. Probele întâi (trei în browser, trei unitare), ADR 0154, manualul, otrăvurile Y01–Y15
+(15 / 15; cele mutate, E10, E11 și `3.Xc` S10, E04, P21, prinse).
+
+## 2026-12-24 — Felia 3.Bu-4: a treia recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bu-3 (patru recenzenți, fiecare cu un sceptic, cu experimente în browser), trimisă de
+sesiunea principală: „…un gol de același fel cu punctul 4, pe care îl închizi acum ca **3.Bu-4**”.
+
+**Started:** 24.12, 12:33.
+
+**Completed:** 24.12. Orice Pornește din fereastră (și „Pornește oricum”) judecă întâi contul, iar fereastra spune de ce, și la
+„Da” al unei porniri cerute de extensie; avertismentul WiFi pleacă odată cu legătura; o încărcare a unei extensii închise,
+încă pe drum, se termină refuzată (serviciul și fereastra); motivul butoanelor de încărcare oprite, la vedere; „Lucrarea
+primită” cu numele instalat al extensiei; nota greșită despre paleta, scoasă; orele din jurnalul lui 3.Bu-2 și 3.Bu-3, din
+`git log`. Probele întâi (șase în browser, trei unitare), ADR 0154, manualul, otrăvurile Z01–Z12
+(12 / 12; cele mutate, Y14, Y15, E11 și `3.Xc` P13, prinse).
