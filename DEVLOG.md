@@ -24302,7 +24302,7 @@ proprii judeca doar a doua buclă, plus trei mărunțișuri, doar în probe și 
 
 **Started:** 24.12, 14:58.
 
-**Completed:** 24.12, 15:02. Haltera simetrică (H12, sora sărită doar la prima buclă; H13, doar la a doua), în
+**Completed:** 24.12, 15:00. Haltera simetrică (H12, sora sărită doar la prima buclă; H13, doar la a doua), în
 `cam.intrari.perechi.test.ts`; nota marjei îndreptată, golul cutiei semicercului notat; orele de sfârșit ale lui 10.9↑g … g-4,
 ale commit-urilor. Otrăvurile 10.9g 12 / 12.
 
