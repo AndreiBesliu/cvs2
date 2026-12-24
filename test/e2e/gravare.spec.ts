@@ -59,7 +59,7 @@ test('gravarea pe linie cu freza de gravare: V pe exterior refuzat; pe linie, cu
   await page.getByRole('button', { name: 'Închide' }).click();
   const panou = page.locator('[data-panou="proprietati"]');
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
-  await expect(panou).toContainText('T1, V 30° cu vârful de 0.25 mm, Ø3.175 mm');
+  await expect(panou).toContainText('T1, V 30° cu vârful de 0,25 mm, Ø3,175 mm');
   await expect(panou).toContainText('invers');
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');

@@ -236,7 +236,7 @@ test('Retează: bucata de sub maus se vede; opt clicuri pe capetele unui „#”
   // Aleasă din listă, forma are cutia pătratului din mijloc.
   await page.locator('[data-unealta="selectie"]').click();
   await randuri(page).first().click();
-  await expect(page.locator('#root, body').getByText('60.00 × 60.00 mm')).toBeVisible();
+  await expect(page.locator('#root, body').getByText('60,00 × 60,00 mm')).toBeVisible();
 });
 
 test('Retează cu o formă aleasă: bucata unei forme nealese se vede sub maus și pleacă până la cea aleasă; alegerea rămâne', async ({ page }) => {
@@ -265,7 +265,7 @@ test('Retează cu o formă aleasă: bucata unei forme nealese se vede sub maus �
   // Din verticală a rămas bucata de sub orizontală: 0 × 20 mm.
   await page.locator('[data-unealta="selectie"]').click();
   await randuri(page).filter({ hasText: 'verticala' }).click();
-  await expect(page.locator('#root, body').getByText('0.00 × 20.00 mm')).toBeVisible();
+  await expect(page.locator('#root, body').getByText('0,00 × 20,00 mm')).toBeVisible();
 });
 
 test('Noduri, Desparte: dreptunghiul se deschide chiar în colțul ales (o cale cu cinci noduri, tot o formă)', async ({ page }) => {
@@ -308,7 +308,7 @@ test('Păstrează stânga: cât tragi Linia, partea care pleacă e estompată; r
   // Ce a rămas: de la latura tăiată, (0; 70/3), în sus: 100 × 76,67 mm.
   await page.locator('[data-unealta="selectie"]').click();
   await randuri(page).first().click();
-  await expect(page.locator('#root, body').getByText('100.00 × 76.67 mm')).toBeVisible();
+  await expect(page.locator('#root, body').getByText('100,00 × 76,67 mm')).toBeVisible();
   // Aceeași alegere în panoul Taie.
   await page.locator('[data-editare="taiere"]').click();
   await expect(page.locator('[data-taiere="parte-stanga"]')).toBeChecked();
@@ -368,7 +368,7 @@ test('Formă, cu „Șterge cuțitul”: un cerc pus pe placă o decupează și 
 /** Cutia (în proprietăți) a formei de pe rândul k al listei, aleasă cu Selecția; `alta`: cutia dinainte, de așteptat schimbată. */
 async function cutia(page: Page, k: number, alta?: string): Promise<string> {
   await page.locator('[data-unealta="selectie"]').click();
-  const cutie = page.locator('#root, body').getByText(/^100\.00 × \d+\.\d\d mm$/);
+  const cutie = page.locator('#root, body').getByText(/^100,00 × \d+,\d\d mm$/);
   await randuri(page).nth(k).click();
   await expect(cutie).toBeVisible();
   if (alta !== undefined) await expect(cutie).not.toHaveText(alta);
@@ -393,8 +393,8 @@ test('Între bucăți, din opțiunile Cuțitului: cu suprapunerea 2, cât tragi 
   await page.mouse.up();
   await expect(page.getByTestId('cutit-sfat')).toHaveText(GATA);
   await expect(randuri(page)).toHaveCount(2);
-  expect(await cutia(page, 0)).toBe('100.00 × 51.00 mm');
-  expect(await cutia(page, 1)).toBe('100.00 × 51.00 mm');
+  expect(await cutia(page, 0)).toBe('100,00 × 51,00 mm');
+  expect(await cutia(page, 1)).toBe('100,00 × 51,00 mm');
   // Aceeași alegere în panoul Taie.
   await page.locator('[data-editare="taiere"]').click();
   await expect(page.locator('[data-taiere="intre-suprapunere"]')).toBeChecked();
@@ -415,7 +415,7 @@ test('Linie, cu Shift: tăietura ține pașii de 15° (trasă de la y = 48 spre 
   await expect(randuri(page)).toHaveCount(2);
   const prima = await cutia(page, 0);
   const aDoua = await cutia(page, 1, prima);
-  expect([prima, aDoua].sort()).toEqual(['100.00 × 48.00 mm', '100.00 × 52.00 mm']);
+  expect([prima, aDoua].sort()).toEqual(['100,00 × 48,00 mm', '100,00 × 52,00 mm']);
 });
 
 test('Îmbinarea, din opțiunile Cuțitului: stinsă la Liber; la Linie, zigzagul cu spațiul 0,2 se vede cât tragi (dinții, nu fâșia), iar placa devine două forme de 100 × 54,86 mm; la Liber, urma taie fără dinți', async ({ page }) => {
@@ -448,8 +448,8 @@ test('Îmbinarea, din opțiunile Cuțitului: stinsă la Liber; la Linie, zigzagu
   await expect(page.getByTestId('cutit-sfat')).toHaveText(GATA);
   await expect(randuri(page)).toHaveCount(2);
   // Vârfurile dinților (±5), coborâte cu 0,1 · √2 de drumul mutat (colțul de 90°): 55 − 0,141 = 54,86.
-  expect(await cutia(page, 0)).toBe('100.00 × 54.86 mm');
-  expect(await cutia(page, 1)).toBe('100.00 × 54.86 mm');
+  expect(await cutia(page, 0)).toBe('100,00 × 54,86 mm');
+  expect(await cutia(page, 1)).toBe('100,00 × 54,86 mm');
   // Aceeași alegere în panoul Taie.
   await page.locator('[data-editare="taiere"]').click();
   await expect(page.locator('[data-taiere="imbinare"]')).toHaveValue('zigzag');

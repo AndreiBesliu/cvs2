@@ -118,3 +118,17 @@ test('«Din CSV…» dintr-un fișier Windows-1250 cu ; (Excel în română): co
   await expect(dialog(page)).toHaveCount(0);
   await salvat(page, (x) => texte(x).join('|') === 'Masa 7|Masa 8');
 });
+
+test('cu manualul deschis peste «Din CSV…» (F1), Escape închide doar manualul (felia 28.1↑v-3)', async ({ page }) => {
+  await page.goto('/');
+  await text(page, 'Ana Popescu');
+  await page.getByTestId('prop-piesa').locator('[data-buton="din-csv"]').click();
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('F1');
+  await expect(page.getByTestId('manual-capitol')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('manual-capitol')).toHaveCount(0);
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toHaveCount(0);
+});

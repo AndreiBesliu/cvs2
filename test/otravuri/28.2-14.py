@@ -61,6 +61,7 @@ o('E09', C, ".panou[data-deschis='false'] > .file-stanga,", ".panou[data-deschis
   'panoul strâns își arată filele')
 o('E10', C, "  margin: 0 calc(var(--tinta, 32px) + var(--sp-5)) var(--sp-2) 0;", "  margin: 0 0 var(--sp-2) 0;", 'e2e',
   'filele intră sub butonul care strânge panoul')
-o('E11', B, "    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;", "    return;", 'e2e', 'săgețile nu mai trec între file')
+o('E11', B, "    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;\n    e.preventDefault();\n    const urm = file[",
+  "    return;\n    e.preventDefault();\n    const urm = file[", 'e2e', 'săgețile nu mai trec între file')
 o('E12', B, "    p.tinta.dataset['fila'] = fila;", "    p.tinta.dataset['fila'] = 'proiect';", 'e2e',
   'fila aleasă nu ajunge pe panou: arborele nu se ascunde pe Vectori')

@@ -24477,3 +24477,106 @@ capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe prim
 izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
 otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
 H07, H10, H11 mutate pe codul nou.
+
+## 2026-12-24 — Felia 28.2↑-38: fila Unealta în docul din dreapta al Clasicului (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, acum” la „28.2↑-38 (în Clasic, fila Unealta: ancora și
+înclinarea transformării)… O pornesc?”.
+
+**Started:** 24.12, 08:25.
+
+**Completed:** 24.12. Docul din dreapta are filele Proprietăți și Unealta; cu Transformarea, fila ține ancora, colțurile, „Ce
+ține fix Alt” și înclinarea, plecate din bara de sus a Clasicului. Pornirea neschimbată (124,775 / 125). Proba întâi:
+`clasic.unealta.spec.ts` (8). Otrăvurile: `test/otravuri/28.2-38.py`.
+
+## 2026-12-24 — Felia 28.1↑v: tastatura și focusul, felia 11 din auditul din 21.12 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, amândouă (Recommended)”: după 28.2↑-38, felia 11 din
+`docs/linii/audit-21-12.md`, fiecare problemă reprodusă întâi pe `main`, cu proba roșie.
+
+**Started:** 24.12, 10:30.
+
+**Completed:** 24.12. Câmpul ghidajului, Escape în import și în relief, focusul întors, meniul foii, densitatea de pixeli,
+Spațiul la Alt+Tab. Proba întâi: `tastatura.focus.spec.ts` (6). Numerele după limbă rămân la sesiunea principală. Pornirea
++18 B (124,794 / 125). Otrăvurile: `test/otravuri/28.1v.py`, 13 / 13.
+
+## 2026-12-24 — Felia 28.1↑v-2: numerele din panoul Proprietăți, după limbă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „desparte-l într-o felie a lui, 11-2, după 1–6, pe aceeași linie”, cu probele altor
+linii aduse la virgulă.
+
+**Started:** 24.12, 11:20.
+
+**Completed:** 24.12. Virgula în română, punctul în engleză, în textul de citit al panoului; câmpurile de scris citeau deja
+ambele forme. 25 de fișiere de probă ale altor linii, aduse la virgulă. Proba întâi: `panou.limba.spec.ts`. Pornirea neschimbată.
+Otrăvurile: `test/otravuri/28.1v-2.py`, 4 / 4.
+
+## 2026-12-24 — Felia 28.2↑-49: reparațiile recenziei filei Unealta (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „28.2↑-49 rămâne prima ta treabă după 11-2”, cu cele trei lucruri importante și trei
+mărunțișuri ale recenziei de rezervă a lui 28.2↑-38, fiecare cu proba întâi, roșie pe `ce5b4b171`.
+
+**Started:** 24.12, 13:00.
+
+**Completed:** 24.12. Fila Unealta nu mai ascunde panourile Proprietăților; docul strâns pune opțiunile înapoi în bara de sus;
+„Înclină” arată panoul ascuns; Escape în filă; iconița plecată din extensie; eticheta „Ancora și scalarea”. Pornirea
+neschimbată. Proba întâi: `clasic.unealta.recenzie.spec.ts` (5). Otrăvurile: `test/otravuri/28.2-49.py`.
+
+## 2026-12-24 — Felia 28.1↑v-3: reparațiile recenziei tastaturii și focusului (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v: două lucruri importante (focusul întors și pe
+ferestrele deschise cu mausul; titlul meniului din Clasic), câmpul ghidajului, mărunțișurile și punctul 11 al auditului, după
+28.2↑-49.
+
+**Started:** 24.12, 14:30.
+
+**Completed:** 24.12. Focusul ținut doar din tastatură; câmpul ghidajului fără schimbare; meniul foii; Escape în fonturi și
+în «Din CSV…»; Spațiul în modul imaginii; probele care lipseau. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-3.py`.
+
+## 2026-12-24 — Felia 28.1↑v-4: numerele rămase cu punct și densitatea cu separator de mii (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v-2: unghiurile și numerele rămase cu punct în panou și în
+arbore, celula reliefului fără probă, motivul greșit din ADR și densitatea „1.190” citită ca 1,19 kg/m³ („Dacă ai comis deja
+v-3, fă din ele un v-4”).
+
+**Started:** 24.12, 16:00.
+
+**Completed:** 24.12. Unghiurile, analiza, abaterea conturului, planul zero, numele propus al rolului și arborele piesei, cu
+zecimala limbii; densitatea cu separator de mii refuzată, cu motivul ei. Pornirea neschimbată. Otrăvurile:
+`test/otravuri/28.1v-4.py` și L05 în `28.1v-2.py`.
+
+## 2026-12-24 — Felia 28.2↑-50: în Clasic, fila din dreapta urmează unealta (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.2↑-49: efectul necondiționat pe unealtă (înclinarea
+deschisă, dar ascunsă; fila Unealta aleasă de om sărea la Transformare), plus patru mărunțișuri și panourile extensiei sub
+rândul contextului.
+
+**Started:** 24.12, 17:00.
+
+**Completed:** 24.12. Fila urmează unealta, înclinarea se închide la o unealtă fără opțiuni; focusul pe fila aleasă după
+Escape; panourile extensiei peste rândul contextului. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.2-50.py`.
+
+## 2026-12-24 — Felia 28.1↑v-5: focusul ținut cât e deschisă o fereastră (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v-3 și v-4: regresia focusului după un clic într-o
+fereastră deschisă din tastatură, plus patru mărunțișuri (comentariul probei, densitatea cu `citiriMii`, numele rolului,
+câmpurile reliefului).
+
+**Started:** 24.12, 18:00.
+
+Apoi, tot de la sesiunea principală, decizia owner-ului la întrebarea focusului (24.12): „Ca celelalte (Recommended)”.
+
+**Completed:** 24.12. Elementul ținut nu se schimbă cât e deschisă o fereastră; ferestrele meniului contului și paleta nu-și
+mai întorc singure focusul (deschise cu mausul, focusul rămâne pe pagină; din tastatură, se întoarce pe Cont sau pe butonul
+paletei); mărunțișurile. Pornirea 117,355 kB (−0,13). Otrăvurile: `test/otravuri/28.1v-5.py`, 12 / 12.
+
+## 2026-12-24 — Felia 28.1↑v-6: rolurile salvate înainte nu se mai pierd (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`): un lucru important (rolurile
+personalizate pierdute la citire) și șapte puncte (Escape în înclinare, toleranța în engleză, densitatea „785,500”, gesturile
+amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentele).
+
+**Started:** 24.12, 19:40.
+
+**Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
+

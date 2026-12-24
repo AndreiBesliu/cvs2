@@ -61,7 +61,7 @@ o('E08', P, "      focusDupa.current = id;\n      setRedenumit(null);\n      set
   'după redenumire, focusul se pierde')
 o('E09', P, "{aici ? <span className=\"proiect-deschis\" data-deschis=\"\">{t('proiecte.deschis')}</span> : null}", "{null}", 'e2e', 'proiectul deschis nu mai e marcat')
 o('E10', P, "  useEscapeFereastra(onInchide);", "  useEscapeFereastra(onInchide, false);", 'e2e', 'Escape nu mai închide fereastra')
-o('E11', P, "  useEffect(() => () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); }, [focusInapoi]);\n", "", 'e2e', 'la închidere, focusul nu se întoarce')
+# 28.1↑v-5 (24.12): scoasă; fereastra nu mai întoarce singură focusul (îl întoarce `focusInapoi`, doar din tastatură; otrava W12 din 28.1v-5).
 # 3.Bs (23.12): mutată pe codul de azi (cc751baa1: numele se judecă doar printre proiectele active, `active(lista)`)
 o('E12', B, "{ ...p, nume: numeLiber(curat, active(lista).filter((x) => x.id !== id).map((x) => x.nume)) }", "{ ...p, nume: numeLiber(curat, active(lista).map((x) => x.nume)) }", 'e2e',
   'un proiect își ocupă singur numele')
@@ -80,7 +80,8 @@ o('E19', B, "  return noteazaSalvarea(id, acum, prefix, { rev: doc.rev, actiune 
 # 3.Bs (23.12): mutată pe codul de azi (c03286167: în `ORIUNDE` a intrat și `vedere.salveaza-fisier`, după `vedere.proiecte`)
 o('E20', 'src/app/App.tsx', "'vedere.setari', 'vedere.proiecte', 'vedere.salveaza-fisier',", "'vedere.setari', 'vedere.salveaza-fisier',", 'e2e',
   'din fereastra Mașina, Ctrl+O nu mai deschide Proiectele')
-o('E21', 'src/app/Editare.tsx', "    } else if (id === 'proiecte') {\n      refButonCont.current?.focus();\n      p.onProiecte?.();\n", "    } else if (id === 'proiecte') {\n      refButonCont.current?.focus();\n", 'e2e',
+# 28.1↑v-5 (24.12): mutată (rândul nu mai pune focusul pe Cont înaintea ferestrei).
+o('E21', 'src/app/Editare.tsx', "    } else if (id === 'proiecte') {\n      p.onProiecte?.();\n", "    } else if (id === 'proiecte') {\n", 'e2e',
   'rândul din meniul contului nu deschide nimic')
 o('E22', 'src/ui/scurtaturi.ts', "  ['Ctrl+O', 'vedere.proiecte'],\n", "", 'e2e', 'Ctrl+O nu mai deschide fereastra')
 o('E23', 'src/app/Editare.tsx', "            {id === 'proiecte' ? <kbd>Ctrl+O</kbd> : null}\n", "", 'e2e', 'rândul din meniu nu-și mai arată tasta')

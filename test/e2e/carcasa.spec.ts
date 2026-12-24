@@ -49,6 +49,8 @@ function aproape(a: string, b: string): boolean {
 
 test('paleta de comenzi (Ctrl+K): se deschide, filtrează fără diacritice, rulează o acțiune, Esc o închide, focusul se întoarce', async ({ page }) => {
   await page.goto('/');
+  // Focusul îl întoarce `focusInapoi`, pus de modulul editării (felia 28.1↑v-5): întâi modulul.
+  await expect(page.locator('.insula.bara [data-editare="lipire"]')).toBeVisible();
   // Focusul pe un buton al barei de sus (Importă SVG; „Adaugă” e doar în paletă din ADR 0052): paleta i-l întoarce.
   const dreptunghi = page.locator('[data-actiune="import.svg"]');
   await dreptunghi.focus();
@@ -66,8 +68,9 @@ test('paleta de comenzi (Ctrl+K): se deschide, filtrează fără diacritice, rul
   await expect(optiuni).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
   await expect(paleta).toBeVisible();
-  // „cerc”: Adaugă cerc, aleasă, rulată cu Enter prin registru. Paleta se închide, iar focusul se întoarce pe buton.
-  await camp.fill('cerc');
+  // „adauga cerc”: Adaugă cerc (fără unealta Cerc, pe care „cerc” o găsește din 28.2↑-2), aleasă, rulată cu Enter prin
+  // registru. Paleta se închide, iar focusul se întoarce pe buton.
+  await camp.fill('adauga cerc');
   await expect(optiuni).toHaveCount(1);
   await expect(optiuni).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Enter');
@@ -85,14 +88,14 @@ test('paleta de comenzi (Ctrl+K): se deschide, filtrează fără diacritice, rul
   await expect(paleta).toHaveCount(0);
   await expect(dreptunghi).toBeFocused();
   await expect(randuri(page)).toHaveCount(1);
-  // „Caută o comandă” (sus în dreapta) o deschide și el; după Escape, focusul e înapoi pe el.
+  // „Caută o comandă” (sus în dreapta) o deschide și el; deschisă cu mausul, după Escape focusul e pe pagină (28.1↑v-5).
   const cauta = page.locator('[data-actiune="vedere.paleta"]');
   await cauta.click();
   await expect(paleta).toBeVisible();
   await expect(camp).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(paleta).toHaveCount(0);
-  await expect(cauta).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
 });
 
 test.describe('tema', () => {

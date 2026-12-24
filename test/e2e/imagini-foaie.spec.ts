@@ -513,3 +513,24 @@ test('„Trasează…” cu o zonă trasă pe foaie peste imagine: doar discul d
   await page.locator('[id="paleta-export.raport"]').click();
   await expect(page.getByTestId('dialog-raport').locator('[data-raport="imagini"]')).toHaveText('Imaginile foii (ajutoare de desen, nu se taie): schita.png');
 });
+
+test('modul imaginii uită Spațiul când fereastra pierde focusul (felia 28.1↑v-3)', async ({ page }) => {
+  await doarImaginea(page);
+  const rand = page.locator('[data-testid="prop-imagini"] [data-imagine="im1"]');
+  await rand.locator('[data-buton="imagine-calibreaza"]').click();
+  await expect(page.getByTestId('banda-imagine')).toContainText('Calibrează: schita.png');
+  const mod = page.getByTestId('mod-imagine');
+  const e = await ecran(page, await vedere(page));
+  // Spațiul ținut, apoi fereastra pierde focusul (Alt+Tab): ridicarea tastei nu vine, deci clicul pune primul capăt.
+  await page.keyboard.down(' ');
+  await page.evaluate(() => { window.dispatchEvent(new Event('blur')); });
+  const p1 = e(px(100, 80).x, px(100, 80).y);
+  await page.mouse.click(p1.x, p1.y);
+  await expect(mod.locator('circle[data-capat="1"]')).toHaveCount(1);
+  // La fel când fila trece în fundal.
+  await page.keyboard.down(' ');
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  const p2 = e(px(700, 80).x, px(700, 80).y);
+  await page.mouse.click(p2.x, p2.y);
+  await expect(mod.locator('circle[data-capat="2"]')).toHaveCount(1);
+});

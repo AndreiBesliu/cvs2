@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ACTIUNI_ROL, useActiuniModul } from './actiuniModule.ts';
-import { t } from '../i18n/t.ts';
+import { limba, t } from '../i18n/t.ts';
 import type { Piesa } from '../model/document.ts';
 import { PLAFON_ROLURI, sablonDinPiese, type MotivRol } from '../model/rolPersonal.ts';
 import { roluriMele, useRoluriMele, type RezultatRol } from './roluriMele.ts';
@@ -10,8 +10,11 @@ type Deschis =
   | { readonly fel: 'nou'; readonly cheie: string }
   | { readonly fel: 'redenumeste' | 'sterge'; readonly id: string; readonly cheie: string };
 
-/** O valoare în numele propus: fără zerourile de la coadă (Ø6, 6.5 mm). */
-const scurt = (x: number): string => String(Number(x.toFixed(3)));
+/**
+ * O valoare în numele propus: fără zerourile de la coadă, cu zecimala limbii (Ø6, 6,5 mm; felia 28.1↑v-4). Numele e doar text:
+ * se ține și se compară, nu se citește înapoi ca număr, deci un rol salvat înainte, cu punct, rămâne cum e.
+ */
+const scurt = (x: number): string => { const s = String(Number(x.toFixed(3))); return limba() === 'ro' ? s.replace('.', ',') : s; };
 
 /** Textul unui refuz (ADR 0114 §2), cu plafonul lui sau cu numele rolului care are deja aceleași valori. */
 function motiv(r: { readonly motiv: MotivRol; readonly nume?: string }): string {

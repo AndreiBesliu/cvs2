@@ -67,7 +67,7 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, focusInapoi, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
   /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
   readonly config?: Config | null;
   /** Ce se cere la deschidere (Ctrl+S): panoul „Salvează ca fișier…” al proiectului filei, ori întrebarea fișierului schimbat pe disc. */
@@ -90,8 +90,6 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   /** Ultima salvare pornită a proiectului filei, cu nota ei din listă: fila nu pleacă pe alt proiect înaintea ei. */
   readonly asteaptaSalvarea: () => Promise<unknown>;
   readonly onInchide: () => void;
-  /** Unde era focusul înainte: acolo se întoarce la închidere. */
-  readonly focusInapoi: Element | null;
 }): ReactNode {
   useLimba();
   const prefix = t('proiecte.prefix');
@@ -199,8 +197,6 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, fo
   useEffect(() => { if (conflict) cutie.current?.querySelector<HTMLElement>('[data-buton="conflict-renunta"]')?.focus(); }, [conflict]);
   // Întrebarea fișierului schimbat pe disc: focusul pe „Renunță”, răspunsul care nu pierde nimic.
   useEffect(() => { if (schimbat) cutie.current?.querySelector<HTMLElement>('[data-buton="schimbat-renunta"]')?.focus(); }, [schimbat]);
-  // La închidere (curățarea rulează după ce aplicația nu mai e inertă), focusul se întoarce unde era.
-  useEffect(() => () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); }, [focusInapoi]);
   // Focusul pe proiectul deschis aici, de îndată ce lista a venit; după o redenumire, pe butonul ei.
   const primit = useRef(false);
   useEffect(() => {

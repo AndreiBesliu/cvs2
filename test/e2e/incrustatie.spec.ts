@@ -48,18 +48,18 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   await scrie(page, 'adancime', '3');
   await scrie(page, 'inc-fierastrau', '2');
   const hartie = page.getByTestId('prop-incrustatie-hartie');
-  await expect(hartie).toContainText('Dopul intră2.50 mm în locaș (adâncimea − jocul)');
-  await expect(hartie).toContainText('Pereții lipițipe 1.44 mm de la contur');
-  await expect(hartie).toContainText('Sub dop, pentru clei0.50 mm');
-  await expect(hartie).toContainText('Între plăci2.00 mm');
-  await expect(hartie).toContainText('Conul frezei4.50 din 5.20 mm');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5.50 mm');
+  await expect(hartie).toContainText('Dopul intră2,50 mm în locaș (adâncimea − jocul)');
+  await expect(hartie).toContainText('Pereții lipițipe 1,44 mm de la contur');
+  await expect(hartie).toContainText('Sub dop, pentru clei0,50 mm');
+  await expect(hartie).toContainText('Între plăci2,00 mm');
+  await expect(hartie).toContainText('Conul frezei4,50 din 5,20 mm');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5,50 mm');
   // Operația, în panou și în arbore.
   await expect(page.locator('.prop-operatie')).toContainText('incrustație în V');
-  await expect(page.locator('.prop-operatie')).toContainText('jocul pentru clei 0.50 mm, spațiul pentru fierăstrău 2.00 mm, marginea dopului 5.00 mm');
+  await expect(page.locator('.prop-operatie')).toContainText('jocul pentru clei 0,50 mm, spațiul pentru fierăstrău 2,00 mm, marginea dopului 5,00 mm');
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0.5 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0,5 mm)');
 
   // Fereastra exportului: rândul incrustației, cu freza în V, fundul plat și valorile din panou.
   await page.locator('[data-actiune="export.gcode"]').click();
@@ -117,8 +117,8 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   // Jocul schimbat din panou: secțiunea pe hârtie și arborele îl urmează.
   await page.getByRole('button', { name: 'Închide' }).click();
   await scrie(page, 'inc-joc', '0,4');
-  await expect(hartie).toContainText('Dopul intră2.60 mm în locaș');
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0.4 mm)');
+  await expect(hartie).toContainText('Dopul intră2,60 mm în locaș');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0,4 mm)');
 });
 
 /**
@@ -150,7 +150,7 @@ test('incrustația din fereastra exportului: fundul plat bifat singur; „Acela�
   // În proiect: jocul și fierăstrăul sunt amândouă 0,6 (panoul le arată), iar pe hârtie dopul intră 3 − 0,6 = 2,4.
   await expect(taierea(page).locator('[data-camp="inc-joc"]')).toHaveValue('0,6');
   await expect(taierea(page).locator('[data-camp="inc-fierastrau"]')).toHaveValue('0,6');
-  await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Dopul intră2.40 mm în locaș');
+  await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Dopul intră2,40 mm în locaș');
 });
 
 /**
@@ -225,5 +225,5 @@ test('fundul doar cu freza V: fără bifa Fund plat, nota, decuparea benzii cu f
 
   // În proiect: fără fund plat; panoul arată inelele pe hârtie.
   await page.getByRole('button', { name: 'Închide' }).click();
-  await expect(hartie).toContainText('Fundul, doar cu freza Vinele la 0.29 mm în locaș (creasta cel mult 0.25 mm) și la 1.15 mm pe dop (creasta cel mult 1.00 mm)');
+  await expect(hartie).toContainText('Fundul, doar cu freza Vinele la 0,29 mm în locaș (creasta cel mult 0,25 mm) și la 1,15 mm pe dop (creasta cel mult 1,00 mm)');
 });

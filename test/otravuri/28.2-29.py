@@ -45,7 +45,7 @@ o('E05', B, "p.onActiune('vedere.traseu'); }}>{t('clasic.trasee.arata')}", "p.on
   '„Arată traseul” din filă nu-l arată')
 o('E06', B, "(file.indexOf(fila) + (e.key === 'ArrowRight' ? 1 : file.length - 1)) % file.length", "Math.min(file.length - 1, Math.max(0, file.indexOf(fila) + (e.key === 'ArrowRight' ? 1 : -1)))", 'e2e',
   'săgețile nu mai ocolesc filele (din Proiect, stânga nu duce pe Trasee)')
-o('E07', C, ".panou[data-fila='trasee'] > .lista-vectori {", ".panou[data-fila='trasee-x'] > .lista-vectori {", 'e2e',
+o('E07', C, ".panou[data-fila='trasee'] > .lista-vectori,", ".panou[data-fila='trasee-x'] > .lista-vectori,", 'e2e',
   'pe fila Trasee, arborele rămâne la vedere')
 o('E08', C, "  padding: 0;\n  font: inherit;\n  font-size: 0.92em;\n", "  padding: 0 var(--sp-2);\n  font: inherit;\n", 'e2e',
   'filele trec pe două rânduri la 1024 px cu fontul lat')

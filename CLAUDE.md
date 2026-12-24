@@ -1844,7 +1844,7 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   barei de jos, listei, avertismentelor, fereastrei exportului și titlului dopului, scrie în română cu virgula zecimală,
   în engleză cu punct, după limba de acum. **O probă e2e care citește numele unui element îl scrie cu virgulă**
   („dreptunghi 100,00 × 60,00 la X 20,00, Y 20,00”; un parser al rândului ia `[\d,]+` și schimbă virgula în punct
-  înaintea lui `Number`). Cotele din panou își păstrează punctul. **Escape închide fereastra oriunde ar fi focusul, în
+  înaintea lui `Number`). Din 28.1↑v (24.12), și textul de citit din panoul Proprietăți scrie numerele în formatul limbii, deci o probă care citește panoul citește virgula. **Escape închide fereastra oriunde ar fi focusul, în
   celelalte șase ferestre (felia 3.Aw)** gata pe 26.11, tot la „Ok, fa-le”: „Așază pe foi”, Setări, raportul foilor,
   lucrarea primită, Aspectul, ferestrele extensiilor și întrebarea de la închiderea unei extensii trec prin
   `useEscapeFereastra` (`src/ui/escapeFereastra.ts`: pe `document`, pe urcare, cu `defaultPrevented`, apoi oprit).
@@ -5634,8 +5634,8 @@ haotic. Ținta nu e o aplicație mai simplă, ci una mai bună, făcută corect 
   20:16), pe ramura `wip/3.Av-virgula-escape`, `2d5b9303`, PR-ul `AndreiBesliu/cvs2#66`, unite în `3e1683f8`.
   **3.Av** (constatarea 14 a auditului exportului): numele unui element (bara de jos, lista, avertismentele, fereastra
   exportului, titlul dopului) scrie numerele în română cu virgula zecimală, în engleză cu punct; proba unitară întâi,
-  probele e2e care citeau numele aduse la virgulă (127 de rânduri, în 19 fișiere); otrăvurile 6 / 6. Cotele din panou
-  își păstrează punctul; partea din listă a constatării (numele dat de om, locul pe al doilea rând) rămâne a liniei
+  probele e2e care citeau numele aduse la virgulă (127 de rânduri, în 19 fișiere); otrăvurile 6 / 6 (din 28.1↑v,
+  și textul panoului Proprietăți ia formatul limbii); partea din listă a constatării (numele dat de om, locul pe al doilea rând) rămâne a liniei
   exportului. **3.Aw** (tiparul găsit la 16.A↑b-7): „Așază pe foi”, Setări, raportul foilor, lucrarea primită,
   Aspectul, ferestrele extensiilor și întrebarea de la închiderea unei extensii închid acum la Escape și cu focusul
   căzut pe pagină, prin ascultătorul comun `useEscapeFereastra`; șapte probe noi, roșii pe aplicația dinainte;

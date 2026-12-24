@@ -223,8 +223,14 @@ export function rolPersonalPiesei(p: Piesa, roluri: readonly RolPersonal[]): Rol
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** Numele așa cum se ține: fără spațiile de la capete, în forma compusă (NFC). */
 export const numeCurat = (s: string): string => s.normalize('NFC').trim();
-/** Numele pentru comparație, fără deosebire de majuscule. */
-const pliat = (s: string): string => numeCurat(s).toLocaleLowerCase('ro');
+/** Numele pentru comparație la citirea listei, fără deosebire de majuscule. */
+const literal = (s: string): string => numeCurat(s).toLocaleLowerCase('ro');
+/**
+ * Forma de comparat a unui nume nou (salvat sau redenumit): fără majuscule, iar un punct sau o virgulă între cifre e același
+ * separator (felia 28.1↑v-5): numele propus are zecimala limbii, deci un rol salvat cu „6.5 mm” oprește unul nou cu „6,5 mm”.
+ * La citire nu se aplică (felia 28.1↑v-6): două roluri salvate înainte, care diferă doar prin separator, rămân amândouă.
+ */
+const pliat = (s: string): string => literal(s).replace(/(\d)[.,](?=\d)/g, '$1.');
 
 function modelBun(o: unknown, tip: TipOperatie, latura: Latura): boolean {
   return operatieInMargini(o) && (o as Operatie).tip === tip && (o as Operatie).latura === latura;
@@ -264,9 +270,9 @@ export function citesteRoluri(text: string | null): { readonly roluri: readonly 
   const nume = new Set<string>();
   for (const r of lista.roluri as unknown[]) {
     if (roluri.length >= PLAFON_ROLURI.roluri) break;
-    if (!rolPersonalBun(r) || ids.has(r.id) || nume.has(pliat(r.nume))) continue;
+    if (!rolPersonalBun(r) || ids.has(r.id) || nume.has(literal(r.nume))) continue;
     ids.add(r.id);
-    nume.add(pliat(r.nume));
+    nume.add(literal(r.nume));
     roluri.push(r);
   }
   return { roluri, scriere: true };
