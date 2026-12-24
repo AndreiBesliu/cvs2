@@ -24294,3 +24294,12 @@ pe codul nou; otrăvurile `3.Bu`.
 ține loc de avertisment; extensia se recunoaște după id. Probele întâi (două în browser, prin WiFi, două unitare), ADR 0154,
 manualul, `extensii/api.ts`, otrăvurile X01–X05.
 
+## 2026-12-24 — Felia 3.Bu-3: a doua recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** „Repară cele patru lucruri lăsate de recenzia de rezervă a lui 3.Bu-2 (felia 3.Bu-3)”, scris de sesiunea principală.
+
+**Started:** 24.12, 10:15.
+
+**Completed:** 24.12. Avertismentul WiFi socotit văzut se închide; anularea cererii unei extensii, după id; încărcarea unui
+program oprită, cu motivul, cât lucrarea e pornită și neterminată, iar numele de pe ecran urmează programul din flux; „Da” la
+verificare judecă din nou contul. Probele întâi (trei în browser, trei unitare), ADR 0154, manualul, otrăvurile Y01–Y15.

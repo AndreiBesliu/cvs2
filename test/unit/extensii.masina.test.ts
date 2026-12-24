@@ -22,8 +22,8 @@ function masina(raspuns: RezultatMasina = { ok: true, rezultat: null }) {
     stare: () => STARE,
     aboneaza: () => () => {},
     incarca: async (nume, octeti, extensie, id) => { cereri.push(['incarca', nume, [...octeti], extensie, id]); return raspuns; },
-    porneste: async (extensie) => { cereri.push(['porneste', extensie]); return raspuns; },
-    reia: async (extensie) => { cereri.push(['reia', extensie]); return raspuns; },
+    porneste: async (extensie, id) => { cereri.push(['porneste', extensie, id]); return raspuns; },
+    reia: async (extensie, id) => { cereri.push(['reia', extensie, id]); return raspuns; },
     pauza: () => { cereri.push(['pauza']); return raspuns; },
     opreste: () => { cereri.push(['opreste']); return raspuns; },
     anuleaza: () => {},
@@ -92,10 +92,11 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
   assert.deepEqual(await cere('incarca', ['a.nc', 'G0 X1\n'], servicii(rau.m)), { ok: false, eroare: 'masina:program:fara-wcs:3' });
 });
 
-test('pornirea, reluarea, pauza și oprirea trec la fereastra Mașina, cu numele extensiei; fără ea, nicio legătură', async () => {
+test('pornirea, reluarea, pauza și oprirea trec la fereastra Mașina, cu numele extensiei și id-ul ei; fără ea, nicio legătură', async () => {
   const { m, cereri } = masina();
   for (const metoda of ['porneste', 'reia', 'pauza', 'opreste']) assert.deepEqual(await cere(metoda, [], servicii(m)), { ok: true, rezultat: null });
-  assert.deepEqual(cereri, [['porneste', 'Planificator Trenuleț'], ['reia', 'Planificator Trenuleț'], ['pauza'], ['opreste']]);
+  // Id-ul (unic la instalare) e cel după care fereastra judecă anularea cererii, când extensia se oprește (felia 3.Bu-3).
+  assert.deepEqual(cereri, [['porneste', 'Planificator Trenuleț', 'trenulet'], ['reia', 'Planificator Trenuleț', 'trenulet'], ['pauza'], ['opreste']]);
   const refuz = masina({ ok: false, cod: 'renuntat' });
   assert.deepEqual(await cere('porneste', [], servicii(refuz.m)), { ok: false, eroare: 'masina:renuntat' });
   for (const metoda of ['porneste', 'reia', 'pauza', 'opreste']) {

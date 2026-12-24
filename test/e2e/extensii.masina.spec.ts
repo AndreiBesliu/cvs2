@@ -3,6 +3,7 @@ import { impacheteaza } from '../../scripts/impacheteaza-extensie.ts';
 import { clicDupaReaparitie } from './ajutor-extensii.ts';
 import { pornesteControler, type ControlerWebSocket } from './controlerWebSocket.ts';
 import { faraEroriInJurnal } from './ajutor-jurnal.ts';
+import { adauga } from './ajutor-panza.ts';
 
 /**
  * Fereastra extensiei și senderul prin `HostApi` (ADR 0160, felia 3.Xc), în Edge, cu extensia de probă `extensii/proba-masina`:
@@ -23,6 +24,13 @@ const cadru = (page: Page) => page.frameLocator('iframe.cadru-extensie');
 const apasa = (page: Page, id: string) => cadru(page).locator(`[data-proba-masina="${id}"]`).click();
 const rezultat = (page: Page, id: string) => cadru(page).locator(`[data-rezultat="${id}"]`).last();
 const stare = (page: Page) => cadru(page).locator('[data-proba="stare"]');
+/**
+ * Un program care se oprește pe o eroare: G7 nu e un cod GRBL, deci controlerul răspunde `error:20` pe linia 4, iar lucrarea
+ * stă suspendată (pornită, neterminată), cu punctul de reluare ținut.
+ */
+const EROARE = 'G90\nG54\nG0 X1\nG7\nG0 X2\n';
+/** Motivul butoanelor care încarcă un program, cât lucrarea e pornită și neterminată (felia 3.Bu-3). */
+const LUCRARE_PORNITA = 'O lucrare e pornită și neterminată: alt program se încarcă după ce se termină sau după Oprește.';
 
 async function instaleaza(page: Page): Promise<void> {
   await page.goto('/');
@@ -247,6 +255,16 @@ test('lucrarea trimisă: dialogul primirii, cu originea extensiei; apoi „Lucra
   await expect(page.getByTestId('masina-primita')).toContainText('Lucrarea primită: „Placa de probă”, de la Proba senderului');
   await expect(page.locator('[data-masina="primit-fisier"] option')).toHaveText(['proba_T1.nc']);
   await expect(page.locator('[data-extensii="fila"]')).toHaveText('Proba senderului');
+  // Cât o lucrare stă oprită pe o eroare, „Încarcă lucrarea” e oprit, cu motivul (felia 3.Bu-3): fluxul n-ar primi programul.
+  await page.locator('[data-masina="viteza"]').selectOption('100');
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  await expect(page.locator('[data-masina="primit"]')).toBeEnabled();
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'eroare.nc', mimeType: 'text/plain', buffer: Buffer.from(EROARE, 'ascii') });
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'suspendat', { timeout: 30_000 });
+  await expect(page.locator('[data-masina="primit"]')).toBeDisabled();
+  await expect(page.locator('[data-masina="primit"]')).toHaveAttribute('title', LUCRARE_PORNITA);
   await faraEroriInJurnal(page);
 });
 
@@ -332,3 +350,81 @@ test('prin WiFi: „Pornește oricum” verifică din nou programul; unul schimb
   await expect(page.getByTestId('indicator-lucrare')).toHaveAttribute('data-fel', 'ruleaza');
 });
 
+
+test('prin WiFi: după „Da” la verificarea programului venit de la extensie, avertismentul ferestrei Mașina nu rămâne pe ecran cât rulează lucrarea (felia 3.Bu-3)', async ({ page }) => {
+  await instaleaza(page);
+  await deschide(page);
+  const c = await conecteazaWifi(page);
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'al-meu.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG0 X1\n', 'ascii') });
+  await expect(page.getByTestId('masina-program')).toContainText('al-meu.nc · 3 linii');
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('masina-avertisment-wifi')).toBeVisible();
+  // Cât stă deschis avertismentul, extensia înlocuiește programul (omul confirmă înlocuirea).
+  await page.locator('[data-extensii="fila"]').click();
+  await clicDupaReaparitie(page, '[data-proba-masina="incarca"]');
+  const confirmare = page.getByTestId('confirmare-masina');
+  await expect(confirmare).toHaveAttribute('data-fel', 'incarca');
+  await expect(page.locator('[data-masina="confirma"]')).toBeEnabled();
+  await page.locator('[data-masina="confirma"]').click();
+  await expect(rezultat(page, 'incarca')).toHaveText('incarca: ["proba.nc",48]');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  // Omul apasă butonul principal Pornește (nu „Pornește oricum”): verificarea, cu avertismentul WiFi în ea; „Da” pornește.
+  await page.locator('[data-masina="start"]').click();
+  await expect(confirmare).toHaveAttribute('data-fel', 'verifica');
+  await expect(page.locator('[data-masina="confirma"]')).toBeEnabled();
+  await page.locator('[data-masina="confirma"]').click();
+  await expect(page.getByTestId('indicator-lucrare')).toHaveAttribute('data-fel', 'ruleaza');
+  await expect.poll(() => c.program().length).toBeGreaterThan(0);
+  // Avertismentul, socotit văzut, se închide: „Pornește oricum” nu mai stă pe ecran cât rulează lucrarea (nici după ea).
+  await expect(page.getByTestId('masina-avertisment-wifi')).toHaveCount(0);
+});
+
+test('o lucrare oprită pe o eroare: încărcarea unui program e oprită, cu motivul; un fișier ales oricum nu schimbă numele programului de pe ecran (felia 3.Bu-3)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const descarcare = page.waitForEvent('download');
+  await page.locator('[data-buton="exporta"]').click();
+  await descarcare;
+  await page.getByRole('button', { name: 'Închide' }).click();
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="viteza"]').selectOption('100');
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  const fisier = page.locator('[data-masina="fisier-ales"]');
+  await fisier.setInputFiles({ name: 'eroare.nc', mimeType: 'text/plain', buffer: Buffer.from(EROARE, 'ascii') });
+  await expect(page.getByTestId('masina-program')).toContainText('eroare.nc · 5 linii');
+  const sha = await page.locator('.masina-sha').getAttribute('data-sha');
+  expect(sha).toMatch(/^[0-9a-f]{64}$/);
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'suspendat', { timeout: 30_000 });
+
+  // Fluxul n-ar primi alt program acum: „Fișier…”, „Ultimul export” și rândul din paletă sunt oprite, cu motivul.
+  for (const b of ['fisier', 'export']) {
+    await expect(page.locator(`[data-masina="${b}"]`)).toBeDisabled();
+    await expect(page.locator(`[data-masina="${b}"]`)).toHaveAttribute('title', LUCRARE_PORNITA);
+  }
+  await page.keyboard.press('Control+k');
+  const rand = page.locator('[id="paleta-masina.deschide-program"]');
+  await expect(rand).toHaveAttribute('aria-disabled', 'true');
+  await expect(rand).toContainText(LUCRARE_PORNITA);
+  await page.keyboard.press('Escape');
+  await expect(rand).toHaveCount(0);
+
+  // Un fișier ales oricum (fereastra de alegere deschisă înainte): fluxul îl refuză, deci pe ecran rămâne programul care stă
+  // în flux, cu numele și amprenta lui. Altfel, după Oprește, Pornește ar rula programul vechi sub numele celui nou.
+  await fisier.setInputFiles({ name: 'al-meu.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG0 X3\n', 'ascii') });
+  await expect(page.getByTestId('masina-refuz')).toHaveText(LUCRARE_PORNITA);
+  await expect(page.getByTestId('masina-program')).toContainText('eroare.nc · 5 linii');
+  await expect(page.locator('.masina-sha')).toHaveAttribute('data-sha', sha ?? '');
+
+  // Oprește încheie lucrarea (întreruptă): programul nou se poate încărca, cu numele lui.
+  await page.locator('[data-masina="opreste"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'pierdut');
+  await expect(page.locator('[data-masina="fisier"]')).toBeEnabled();
+  await expect(page.locator('[data-masina="export"]')).toBeEnabled();
+  await fisier.setInputFiles({ name: 'al-meu.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG0 X3\n', 'ascii') });
+  await expect(page.getByTestId('masina-program')).toContainText('al-meu.nc · 3 linii');
+  await expect(page.getByTestId('masina-refuz')).toHaveCount(0);
+  await faraEroriInJurnal(page);
+});

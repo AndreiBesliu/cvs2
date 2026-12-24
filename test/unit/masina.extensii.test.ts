@@ -16,6 +16,7 @@ import { programDeLinii } from './ajutor-sender.ts';
 import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
 import type { CodControler, StareSesiune } from '../../src/machine/sesiune.ts';
 import type { CerereConfirmare } from '../../src/app/ConfirmareMasina.tsx';
+import { lucrareInceputa } from '../../src/machine/indicator.ts';
 import { invelisMasina, pauzaPosibila, refuzPornire, reluarea, stareMasina, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
 
 const program = (n: number): ProgramIncarcat => programDeLinii(n, 'ab'.repeat(32));
@@ -395,3 +396,73 @@ test('recenzia lui 3.Bu: „aceeași extensie” se judecă după id, nu după n
   assert.equal(s.stare().flux.program, b);
 });
 
+
+test('a doua recenzie a lui 3.Bu: anularea unei cereri se judecă după id-ul extensiei, nu după nume; alta cu același nume care se oprește n-o închide (felia 3.Bu-3)', async () => {
+  const { s, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  // Pornirea cerută de „trenulet” (Easy 3Draw); se oprește „falsa”, cu același nume: cererea rămâne. Numele singur nu e o
+  // identitate: nu închide nimic.
+  const p = m.porneste('Easy 3Draw', 'trenulet');
+  const c = ultima(f);
+  m.anuleaza('falsa');
+  m.anuleaza('Easy 3Draw');
+  assert.equal(f.confirmari.at(-1), c);
+  m.anuleaza('trenulet');
+  assert.deepEqual(await peLoc(p), { ok: false, cod: 'renuntat' });
+  // La fel reluarea…
+  pune({ flux: { ...s.stare().flux, faza: 'trimite', raport: raport('Hold') } });
+  const r = m.reia('Easy 3Draw', 'trenulet');
+  m.anuleaza('falsa');
+  assert.notEqual(f.confirmari.at(-1), null);
+  m.anuleaza('trenulet');
+  assert.deepEqual(await peLoc(r), { ok: false, cod: 'renuntat' });
+  // … și înlocuirea programului omului.
+  pune({ flux: { ...s.stare().flux, faza: 'pregatit', raport: raport('Idle') } });
+  const inc = m.incarca('alt.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Easy 3Draw', 'falsa');
+  await intrebare(f);
+  assert.equal(ultima(f).fel, 'incarca');
+  m.anuleaza('trenulet');
+  assert.notEqual(f.confirmari.at(-1), null);
+  m.anuleaza('falsa');
+  assert.deepEqual(await peLoc(inc), { ok: false, cod: 'renuntat' });
+});
+
+test('a doua recenzie a lui 3.Bu: „Da” la verificarea pornirii judecă din nou contul; un plan expirat între timp nu pornește, ci spune motivul (felia 3.Bu-3)', async () => {
+  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  const inc = m.incarca('ext.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Proba');
+  await intrebare(f);
+  ultima(f).raspunde(true);
+  assert.ok((await inc).ok);
+  pune({ transport: 'retea' });
+  let pornit = 0;
+  const refuzuri: string[] = [];
+  const apoi = (): void => { pornit += 1; };
+  const refuz = (cod: string): void => { refuzuri.push(cod); };
+  m.verificaPornire(apoi, refuz);
+  assert.equal(ultima(f).fel, 'verifica');
+  f.permis = false;
+  ultima(f).raspunde(true);
+  // Nimic pornit, nimic socotit văzut (nici programul, nici avertismentul WiFi), iar omul află de ce.
+  assert.deepEqual([pornit, refuzuri, f.avertizat, evenimente], [0, ['fara-capabilitate'], 0, ['incarca']]);
+  f.permis = true;
+  const n = f.confirmari.length;
+  m.verificaPornire(apoi, refuz);
+  assert.equal(f.confirmari.length, n + 1);
+  ultima(f).raspunde(true);
+  assert.deepEqual([pornit, refuzuri, f.avertizat], [1, ['fara-capabilitate'], 1]);
+});
+
+test('felia 3.Bu-3: fluxul refuză încărcarea exact cât lucrarea e pornită și neterminată, deci fereastra oprește butoanele încărcării după aceeași regulă', async () => {
+  const faze: readonly Faza[] = ['liber', 'pregatit', 'trimite', 'suspendat', 'golire', 'bariera', 'terminare', 'terminat', 'pierdut'];
+  for (const faza of faze) {
+    const s0: StareFlux = { ...fluxNou(), faza, program: faza === 'liber' ? null : program(10) };
+    const nou = program(5);
+    const r = pas(s0, { tip: 'incarca', program: nou });
+    const refuzat = r.actiuni.some((a) => a.tip === 'refuz' && a.eveniment === 'incarca');
+    assert.equal(refuzat, lucrareInceputa(faza), faza);
+    assert.equal(r.stare.program === nou, !lucrareInceputa(faza), faza);
+  }
+});

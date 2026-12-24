@@ -34,10 +34,12 @@ o('E08', MX, '          if (!da || s.stare().flux.program !== p) return;', '    
   '„Da” pornește și alt program, încărcat între întrebare și răspuns')
 o('E09', MX, '    return p !== null && incarcatDe?.program === p ? incarcatDe : null;', '    return p !== null && incarcatDe !== null ? incarcatDe : null;', 'm',
   'un program al omului, încărcat după unul al extensiei, e luat drept al ei')
-o('E10', MX, "      if (cerere && (extensie === undefined || (cerere.fel !== 'verifica' && cerere.extensie === extensie))) cerere.raspunde(false);",
-  "      if (cerere && (extensie === undefined || cerere.extensie === extensie)) cerere.raspunde(false);", 'm',
+# E10, mutată în 3.Bu-3: anularea se judecă după id (verificarea ține id-ul extensiei de la care a venit programul).
+o('E10', MX, "      if (cerere && (id === undefined || (cerere.fel !== 'verifica' && cerere.id === id))) cerere.raspunde(false);",
+  "      if (cerere && (id === undefined || cerere.id === id)) cerere.raspunde(false);", 'm',
   'extensia care se oprește închide și verificarea omului')
-o('E11', PM, '    if (m) m.verificaPornire(pornesteVerificat); else pornesteVerificat();', '    pornesteVerificat();', 'e2e',
+# E11, mutată în 3.Bu-3: `verificaPornire` primește și refuzul contului.
+o('E11', PM, "    if (m) m.verificaPornire(pornesteVerificat, () => { setRefuz(t('masina.fara-plan')); }); else pornesteVerificat();", '    pornesteVerificat();', 'e2e',
   'butonul Pornește al ferestrei ocolește verificarea')
 # ── Plafonul stocării ────────────────────────────────────────────────────────────────────────────────────────────────
 o('S01', ST, '(m) => incape(m, cheie, octeti)', '() => true', 'st', 'plafonul nu se mai judecă: orice scriere trece')
@@ -62,6 +64,39 @@ o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.
   'serviciul nu mai dă id-ul extensiei: „aceeași extensie” se judecă iar după nume')
 o('X05', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();", '          f.avertizat();', 'm',
   'avertismentul WiFi socotit văzut și pe cablu, unde fereastra nu l-a arătat')
+
+# ── 3.Bu-3: a doua recenzie (avertismentul WiFi, anularea după id, încărcarea cât lucrarea e pornită, contul la „Da”) ───────
+CA = 'src/extensii/cadru.ts'
+o('Y01', PM, 'avertizat: () => { avertizatWifi = true; setAvertismentWifi(false); },', 'avertizat: () => { avertizatWifi = true; },', 'e2e',
+  'avertismentul WiFi socotit văzut rămâne pe ecran, cu „Pornește oricum”, cât rulează lucrarea (cum era)')
+o('Y02', MX, "(cerere.fel !== 'verifica' && cerere.id === id)", "(cerere.fel !== 'verifica' && cerere.extensie === id)", 'm',
+  'anularea se judecă iar după nume: alta cu același nume închide cererea celei care a cerut')
+o('Y03', CA, 'masinaPentruExtensii.citeste()?.anuleaza(ext.id);', 'masinaPentruExtensii.citeste()?.anuleaza(ext.manifest.nume);', 'e2e',
+  'cadrul cere anularea după nume: cererea extensiei închise rămâne deschisă (fereastra o judecă după id)')
+o('Y04', 'src/extensii/masina.ts', 'm[metoda](ext.nume, ext.id)', 'm[metoda](ext.nume)', 'em',
+  'serviciul nu mai dă id-ul la pornire și reluare: cererea se ține după nume')
+o('Y05', MX, "porneste: (extensie, id = extensie) => intreaba('porneste', extensie, id)", "porneste: (extensie, id = extensie) => intreaba('porneste', extensie, extensie)", 'm',
+  'pornirea cerută ține numele în locul id-ului: anularea după id n-o mai găsește')
+o('Y06', MX, "reia: (extensie, id = extensie) => intreaba('reia', extensie, id)", "reia: (extensie, id = extensie) => intreaba('reia', extensie, extensie)", 'm',
+  'reluarea cerută ține numele în locul id-ului: anularea după id n-o mai găsește')
+o('Y07', MX, "nr: ++nrConfirmare, fel: 'incarca', extensie, id, program", "nr: ++nrConfirmare, fel: 'incarca', extensie, program", 'm',
+  'înlocuirea cerută nu ține id-ul: extensia oprită nu-și mai închide cererea')
+o('Y08', PM, "    if (s.stare().flux.program !== rez.program) { setRefuz(t('motiv.masina-lucrare-pornita')); return; }\n", '', 'e2e',
+  'numele de pe ecran se schimbă și când fluxul refuză programul: după Oprește, Pornește rulează programul vechi sub numele nou')
+o('Y09', PM, 'const incarcareOprita = lucrareInceputa(f.faza);', "const incarcareOprita = f.faza === 'trimite' || f.faza === 'golire' || f.faza === 'terminare';", 'e2e',
+  'încărcarea e oprită doar cât programul pleacă (cum era): oprită pe o eroare sau la M0 / M6, butoanele încarcă, iar fluxul refuză')
+o('Y10', PM, 'data-masina="fisier" disabled={incarcareOprita}', 'data-masina="fisier" disabled={false}', 'e2e',
+  '„Fișier…” activ cât lucrarea e pornită și neterminată')
+o('Y11', PM, 'disabled={!exportAles || incarcareOprita}', 'disabled={!exportAles}', 'e2e',
+  '„Ultimul export” activ cât lucrarea e pornită și neterminată')
+o('Y12', PM, 'data-masina="primit" disabled={incarcareOprita}', 'data-masina="primit" disabled={false}', 'e2e',
+  '„Încarcă lucrarea” activ cât lucrarea e pornită și neterminată')
+o('Y13', PM, "incarcareOprita ? 'motiv.masina-lucrare-pornita' : true", 'true', 'e2e',
+  'rândul „Deschide programul în Mașina” din paletă, activ cât lucrarea e pornită și neterminată')
+o('Y14', MX, "          if (!f.permis()) { refuz?.('fara-capabilitate'); return; }\n", '', 'm',
+  '„Da” la verificare pornește și cu planul expirat între timp (cum era)')
+o('Y15', MX, "{ refuz?.('fara-capabilitate'); return; }", '{ return; }', 'm',
+  'planul expirat oprește pornirea fără să spună de ce')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],

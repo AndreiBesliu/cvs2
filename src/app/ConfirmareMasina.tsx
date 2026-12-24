@@ -22,6 +22,11 @@ export type CerereConfirmare = {
   readonly fel: 'porneste' | 'reia' | 'incarca' | 'verifica';
   /** Numele extensiei care cere (din manifestul ei). */
   readonly extensie: string;
+  /**
+   * Identitatea ei (unică la instalare), după care se judecă anularea cererii când extensia se oprește (felia 3.Bu-3); la
+   * `verifica`, a extensiei de la care a venit programul.
+   */
+  readonly id?: string;
   /** Programul arătat: confirmarea e a lui, nu a celui încărcat între timp. */
   readonly program: ProgramIncarcat;
   readonly nume: string | null;

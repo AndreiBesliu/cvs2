@@ -228,8 +228,9 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
     }),
     opreste: () => {
       opresteStarea();
-      // O confirmare cerută de extensia oprită nu mai are cui răspunde: se închide, ca „Nu”.
-      masinaPentruExtensii.citeste()?.anuleaza(ext.manifest.nume);
+      // O confirmare cerută de extensia oprită nu mai are cui răspunde: se închide, ca „Nu”. După id, nu după nume (felia 3.Bu-3):
+      // alta cu același nume nu închide cererea celei care a cerut.
+      masinaPentruExtensii.citeste()?.anuleaza(ext.id);
       port.close();
       f.remove();
     },

@@ -352,4 +352,5 @@ export const roMasina = {
   'motiv.masina-fara-program': 'Încarcă întâi un program.',
   'motiv.masina-ocupata': 'Mașina lucrează sau nu e gata de pornire.',
   'motiv.masina-fara-pauza': 'Nu e nimic de pus pe pauză acum.',
+  'motiv.masina-lucrare-pornita': 'O lucrare e pornită și neterminată: alt program se încarcă după ce se termină sau după Oprește.',
 } as const satisfies DictionarRoPentru<typeof enMasina>;

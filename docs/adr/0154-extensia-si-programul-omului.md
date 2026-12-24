@@ -61,6 +61,31 @@ Probele: două în browser, prin WiFi, cu controlerul simulat (căzute pe codul 
 id-ul. Manualul spune confirmarea înlocuirii, verificarea la primul Pornește și limita WebRTC; `extensii/api.ts`, că `incarca`
 poate aștepta omul.
 
+**A doua recenzie (24.12, felia 3.Bu-3).** O recenzie independentă a lui 3.Bu-2 (tot de rezervă) n-a găsit niciun ocol al
+verificării, dar a lăsat patru lucruri, făcute acum:
+
+- **Avertismentul WiFi rămânea pe ecran după pornire.** Omul apăsa Pornește pe programul lui, prin WiFi, iar avertismentul se
+  deschidea; extensia îi înlocuia programul („Înlocuiește”), iar omul apăsa din nou Pornește (nu „Pornește oricum”): „Da” la
+  verificare socotea avertismentul văzut și pornea, dar caseta, cu „Pornește oricum”, rămânea deschisă cât rula lucrarea și
+  după ea. Acum avertismentul socotit văzut (`avertizat`) se și închide.
+- **Anularea judeca încă după nume.** Când o extensie se oprește, cadrul cerea anularea cererii ei după nume, deci o extensie
+  cu numele alteia, oprită, ar fi închis cererea aceleia. Acum cererea ține id-ul extensiei (`CerereConfirmare.id`; la
+  `verifica`, al extensiei de la care a venit programul), `porneste` și `reia` îl primesc, ca `incarca`, iar cadrul cere
+  anularea după id. Numele rămâne doar de arătat.
+- **Numele de pe ecran se schimba, programul nu.** „Fișier…”, „Ultimul export”, „Încarcă lucrarea” și rândul „Deschide
+  programul în Mașina” rămâneau active cât lucrarea stătea oprită pe o eroare sau la o oprire din program, deși fluxul refuză
+  atunci încărcarea. Eticheta arăta numele programului ales, fără „de la”, iar în flux rămânea cel vechi; după Oprește,
+  Pornește rula programul vechi de la prima linie, sub numele nou (și, la un program venit de la o extensie, deja confirmat,
+  fără nicio întrebare). Acum numele și „de la” se schimbă doar după ce fluxul a primit programul (altfel, motivul), iar cele
+  patru intrări sunt oprite, cu motivul, cât lucrarea e pornită și neterminată (`lucrareInceputa`). E aceeași regulă ca a
+  evenimentului `incarca` din flux, iar o probă unitară le ține la fel pe toate fazele; fluxul nu s-a schimbat.
+- **„Da” la verificare nu judeca din nou contul.** Ca la pornirea cerută de extensie: un plan expirat cât stătea deschisă
+  fereastra nu mai pornește, nimic nu se socotește văzut, iar fereastra spune de ce.
+
+Probele întâi, căzute pe codul de dinainte: trei în browser (avertismentul prin WiFi; lucrarea oprită pe o eroare, cu un `G7`
+pe mașina simulată, cu „Fișier…”, „Ultimul export” și rândul din paletă; „Încarcă lucrarea”) și trei unitare (anularea după id,
+contul la „Da”, serviciul care dă id-ul și la `porneste` / `reia`), plus regula încărcării pe toate fazele.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -68,6 +93,9 @@ poate aștepta omul.
 - Easy 3Draw scrie „Ai ales să nu pornești.” și când omul refuză înlocuirea programului (`incarca` întoarce tot
   `masina:renuntat`): textul se îndreaptă cu o versiune nouă a pachetului, pe linia atelierului.
 - Proba manualului nu citește fereastra confirmării (`ConfirmareMasina.tsx`), doar butoanele ferestrei Mașina.
+- Rândul „Pornește” din paletă (și din meniurile Clasicului) nu judecă contul, cum face butonul (oprit, cu „Abonamentul…”):
+  cu planul expirat, pornește programul omului (unul venit de la o extensie e oprit la „Da”, din 3.Bu-3). Rămâne pentru o felie
+  a lui, cu proba pe un cont expirat.
 
 ## Se redeschide dacă
 

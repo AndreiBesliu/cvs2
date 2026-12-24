@@ -58,7 +58,7 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
     case 'reia': {
       // Fără fereastra Mașina nu există sesiune, deci nici legătură: nimic de pornit sau de reluat.
       const m = s.masina();
-      return m ? din(await m[metoda](ext.nume)) : refuz('neconectat');
+      return m ? din(await m[metoda](ext.nume, ext.id)) : refuz('neconectat');
     }
     case 'pauza':
     case 'opreste': {

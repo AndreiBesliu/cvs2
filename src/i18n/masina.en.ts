@@ -348,4 +348,5 @@ export const enMasina = {
   'motiv.masina-fara-program': 'Load a program first.',
   'motiv.masina-ocupata': 'The machine is working or not ready to start.',
   'motiv.masina-fara-pauza': 'There is nothing to pause right now.',
+  'motiv.masina-lucrare-pornita': 'A job is started and not finished: another program loads once it ends or after Stop.',
 } as const;
