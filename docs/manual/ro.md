@@ -3077,7 +3077,9 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
      pasul 1**, sau caută-l în toată rețeaua.
 - **Prin WiFi, legătura poate cădea.** Atunci mașina termină ce are în memorie și se oprește, iar panoul nu mai poate trimite
   Pauză sau Oprește, ca la un cablu scos. De aceea, la prima pornire a unui program prin WiFi, panoul spune asta întâi:
-  **Pornește oricum** sau **Renunță**. Oprirea de urgență a mașinii rămâne cea fizică.
+  **Pornește oricum** sau **Renunță**. Avertismentul revine până pornește o lucrare: un **Pornește oricum** care n-a pornit
+  nimic (planul, o confirmare refuzată) îl arată din nou la **Pornește**-ul următor. Oprirea de urgență a mașinii rămâne cea
+  fizică.
 - **Starea** vine din rapoartele mașinii (de 5 ori pe secundă): Idle, Run, Hold:0 (oprită), Hold:1 (încă frânează), Alarm, și
   poziția (de lucru, când se știe; altfel a mașinii).
 - **Programul**: **Ultimul export** încarcă exact fișierul ultimului Exportă G-code (amprenta SHA-256 e aceeași cu cea din
@@ -3102,12 +3104,12 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   cere întâi voie: fereastra arată programul de acum și pe cel nou, **Înlocuiește** se poate apăsa după o secundă, iar **Nu** și
   Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
   cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după **Pornește**, același program
-  nu te mai întreabă. O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră și nu mai
-  pune un program.
+  nu te mai întreabă. O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră (nici dialogul
+  **Lucrare primită**) și nu mai pune un program.
 - Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
   panoul abonamentului.
   Dacă planul expiră cu fereastra Mașina deschisă, **Pornește** dintr-o confirmare și **Pornește oricum** din avertismentul
-  WiFi nu mai pornesc nimic, iar fereastra Mașina spune de ce.
+  WiFi nu mai pornesc nimic, iar nota de deasupra lui **Pornește** spune de ce. Când planul revine, nota pleacă.
 - **Pornește** trimite programul linie cu linie, cât încape în memoria mașinii. Lucrarea arată faza și linia. **Pauză** oprește
   mișcarea (Hold), **Reia** o continuă. O eroare a mașinii pe o linie oprește lucrarea în pauză și o arată în listă; **Reia după
   eroare** continuă de la prima linie netrimisă. La o schimbare de sculă (`M6`) sau o pauză din program (`M0`), lucrarea se

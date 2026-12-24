@@ -109,10 +109,34 @@ experimente în browser) a confirmat reparațiile, dar a găsit goluri de acela�
 
 Tot recenzia a arătat că nota de aici despre rândul „Pornește” din paletă era greșită: rândul judecă și el contul
 (`capabilitate: 'masina'`, în registrul creat cu `contulPermite`), deci nota a plecat. Probele întâi, căzute pe codul de
-dinainte: șase în browser (planul expirat la „Pornește oricum” și la „Da” al unei porniri cerute de extensie, avertismentul
-după Deconectează, motivul la vedere pe o eroare și pe o pauză `M0`, numele extensiei la „Lucrarea primită”) și trei unitare
-(contul pe orice drum, încărcarea anulată pe drum, serviciul unei extensii oprite); regula încărcării pe faze are acum fazele
-scrise toate, pe hârtie (`satisfies Record<Faza, boolean>`). Fluxul nu s-a schimbat.
+dinainte: șapte în browser (cinci noi: planul expirat la „Pornește oricum” și la „Da” al unei porniri cerute de extensie,
+avertismentul după Deconectează, pauza `M0` cu motivul la vedere, încărcarea încă pe drum când extensia se închide, cu bucata
+ferestrei Mașina ținută la poartă; două schimbate: motivul la vedere pe o eroare, numele extensiei la „Lucrarea primită”) și
+trei unitare (contul pe orice drum, încărcarea anulată pe drum, serviciul unei extensii oprite); regula încărcării pe faze are
+acum fazele scrise toate, pe hârtie (`satisfies Record<Faza, boolean>`). Fluxul nu s-a schimbat.
+
+**A patra recenzie (24.12, felia 3.Bu-5).** Recenzia lui 3.Bu-4 (două recenzii întregi și două lentile, cu scepticii lor) n-a
+găsit niciun drum pe care un program să pornească fără dreptul contului, fără confirmarea omului, peste o lucrare pornită sau
+după ce extensia s-a oprit. A lăsat mărunțișuri, făcute acum:
+
+- **Refuzul planului rămânea pe ecran** după ce planul revenea și cât rula lucrarea pornită apoi, iar cu planul expirat se
+  vedea de două ori (nota „fără plan” și încă o dată sub butoane). Acum motivul stă o singură dată, în notă (cu
+  „Abonamentul…”), care se anunță (alertă) la fiecare refuz; nota pleacă odată cu planul expirat, iar o pornire primită de
+  flux ia de pe ecran orice motiv rămas de dinainte.
+- **„Pornește oricum” socotea avertismentul WiFi văzut și când pornirea era refuzată** (de plan, de verificare), deci primul
+  Pornește de după nu-l mai arăta. Acum avertismentul e socotit văzut doar când pornirea a plecat (fluxul a primit-o), ca la
+  „Da” în verificare.
+- **O lucrare trimisă (`masina.trimite`) încă pe drum la închiderea extensiei deschidea totuși dialogul primirii**, după
+  închidere (cererea așteaptă bucata dialogului). Acum serviciul nu mai cere dialogul pentru o extensie oprită, iar carcasa
+  întreabă din nou (`oprita`) după ce bucata a venit: dialogul nu se mai deschide, iar răspunsul e „renunțat”.
+- Două mutații scăpau: un refuz la „Da” pentru alt motiv decât planul (legătura, faza) spunea „fără plan”; verificarea
+  extensiei oprite mutată înaintea citirii datelor nu era prinsă. Au probele lor.
+
+Probele întâi, căzute pe codul de dinainte: două noi în browser (după un „Pornește oricum” refuzat de plan, planul revine:
+avertismentul vine din nou, apoi lucrarea pornește și motivul pleacă; o lucrare trimisă pe drum, cu bucata dialogului ținută
+la poartă) și trei schimbate (motivul o singură dată, în notă, la „Pornește oricum” și la „Da”; motivul vechi luat de pe
+ecran la pornirea după pauza `M0`), plus trei unitare (refuzul altui motiv fără „fără plan”, extensia oprită cât se citesc
+datele, `trimite` al unei extensii oprite). Fluxul nu s-a schimbat.
 
 ## Ce nu s-a făcut
 
@@ -121,8 +145,11 @@ scrise toate, pe hârtie (`satisfies Record<Faza, boolean>`). Fluxul nu s-a schi
 - Easy 3Draw scrie „Ai ales să nu pornești.” și când omul refuză înlocuirea programului (`incarca` întoarce tot
   `masina:renuntat`): textul se îndreaptă cu o versiune nouă a pachetului, pe linia atelierului.
 - Proba manualului nu citește fereastra confirmării (`ConfirmareMasina.tsx`), doar butoanele ferestrei Mașina.
-- Dialogul primirii unei lucrări trimise de o extensie (`masina.trimite`) rămâne deschis după ce extensia se închide: lucrarea
-  ajunge doar la „Lucrarea primită”, iar nimic nu se încarcă și nu pornește singur.
+- Dialogul primirii unei lucrări trimise de o extensie (`masina.trimite`), deschis deja când extensia se închide, rămâne
+  deschis: lucrarea ajunge doar la „Lucrarea primită”, iar nimic nu se încarcă și nu pornește singur. O cerere încă pe drum
+  nu-l mai deschide (felia 3.Bu-5).
+- Reia și Continuă din fereastra Mașina, și `reia` cerut de o extensie, nu judecă planul contului: după ADR 0116 („La sender
+  se oprește doar pornirea”), o lucrare pornită cu planul în vigoare se poate duce la capăt.
 
 ## Se redeschide dacă
 

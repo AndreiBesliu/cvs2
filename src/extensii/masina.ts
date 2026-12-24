@@ -28,8 +28,12 @@ export type ServiciiMasina = {
    * 3.Bu-4).
    */
   readonly oprita: () => boolean;
-  /** Lucrarea, prin dialogul primirii: mesajul `primit` (și „renuntat”), sau null pentru o lucrare fără forma protocolului. */
-  readonly trimite: (lucrare: unknown, ext: ExtensieMasina) => Promise<unknown>;
+  /**
+   * Lucrarea, prin dialogul primirii: mesajul `primit` (și „renuntat”), sau null pentru o lucrare fără forma protocolului ori
+   * pentru o extensie oprită între timp (`oprita`, întrebată după ce bucata dialogului a venit: dialogul nu se mai deschide;
+   * felia 3.Bu-5).
+   */
+  readonly trimite: (lucrare: unknown, ext: ExtensieMasina, oprita: () => boolean) => Promise<unknown>;
 };
 
 const refuz = (cod: string): RaspunsServiciu => ({ ok: false, eroare: `masina:${cod}` });
@@ -75,7 +79,11 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       return m ? din(m[metoda]()) : refuz('neconectat');
     }
     case 'trimite': {
-      const r = await s.trimite(argumente[0], ext);
+      // Extensia oprită: cererea nu mai deschide dialogul primirii, nici înainte, nici după ce bucata lui a venit (a patra
+      // recenzie a lui 3.Bu, felia 3.Bu-5).
+      if (s.oprita()) return refuz('renuntat');
+      const r = await s.trimite(argumente[0], ext, s.oprita);
+      if (s.oprita()) return refuz('renuntat');
       return r === null ? refuz('lucrare') : { ok: true, rezultat: r };
     }
     default:

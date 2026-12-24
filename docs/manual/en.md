@@ -3209,7 +3209,8 @@ column, most urgent first.
      (with the new password): **Start again from step 1**, or search the whole network for it.
 - **Over WiFi, the connection can drop.** Then the machine finishes what it has in memory and stops, and the panel can no longer
   send Pause or Stop, as with an unplugged cable. So, at the first start of a program over WiFi, the panel says this first:
-  **Start anyway** or **Cancel**. The machine’s emergency stop stays the physical one.
+  **Start anyway** or **Cancel**. The warning comes back until a job starts: a **Start anyway** that started nothing (the
+  plan, a refused confirmation) shows it again at the next **Start**. The machine’s emergency stop stays the physical one.
 - **State** comes from the machine’s reports (5 times a second): Idle, Run, Hold:0 (stopped), Hold:1 (still braking), Alarm,
   and the position (the work position when known; otherwise the machine’s).
 - **Program**: **Last export** loads exactly the file of the last Export G-code (the SHA-256 fingerprint matches the one in
@@ -3234,12 +3235,12 @@ column, most urgent first.
   you first: the window shows the current program and the new one, **Replace** can be pressed after a second, and **No** and
   Escape keep yours. The first time you press **Start** on a program that came from an extension, the window shows where it
   came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); after **Start**,
-  the same program doesn’t ask again. A closed extension takes its requests with it: none still on its way opens a window or
-  loads a program.
+  the same program doesn’t ask again. A closed extension takes its requests with it: none still on its way opens a window (not
+  even the **Incoming job** dialog) or loads a program.
 - If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
   the subscription panel.
   If the plan expires with the Machine window open, **Start** in a confirmation and **Start anyway** in the WiFi warning no
-  longer start anything, and the Machine window says why.
+  longer start anything, and the note above **Start** says why. When the plan comes back, the note goes away.
 - **Start** sends the program line by line, as much as fits in the machine’s memory. The job shows its phase and line.
   **Pause** stops the motion (Hold), **Resume** continues it. A machine error on a line stops the job on hold and lists it;
   **Resume after the error** continues from the first line not yet sent. At a tool change (`M6`) or a pause in the program

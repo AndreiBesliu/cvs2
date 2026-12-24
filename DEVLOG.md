@@ -24339,3 +24339,17 @@ sesiunea principală: „…un gol de același fel cu punctul 4, pe care îl în
 primită” cu numele instalat al extensiei; nota greșită despre paleta, scoasă; orele din jurnalul lui 3.Bu-2 și 3.Bu-3, din
 `git log`. Probele întâi (șase în browser, trei unitare), ADR 0154, manualul, otrăvurile Z01–Z12
 (12 / 12; cele mutate, Y14, Y15, E11 și `3.Xc` P13, prinse).
+
+## 2026-12-24 — Felia 3.Bu-5: a patra recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia lui 3.Bu-4 (două recenzii întregi și două lentile, cu scepticii lor: nimic important), trimisă de
+sesiunea principală: „3.Bu-5: mărunțișurile din recenzia lui 3.Bu-4 (`8eb0147d3`).”
+
+**Started:** 24.12, 14:35.
+
+**Completed:** 24.12. Refuzul planului stă o singură dată, în nota „fără plan”, anunțată la fiecare refuz, și pleacă odată cu
+planul expirat; o pornire primită de flux ia de pe ecran orice motiv rămas; „Pornește oricum” socotește avertismentul WiFi
+văzut doar când pornirea a plecat; o lucrare trimisă încă pe drum la închiderea extensiei nu mai deschide dialogul primirii;
+probele celor două mutații care scăpau. Probele întâi (două noi și trei schimbate în browser, trei unitare), ADR 0154
+(„A patra recenzie”, șapte în browser la 3.Bu-4, „Ce nu s-a făcut”), manualul, comentariile din `src/app/lucrare.ts`, ora
+lui 3.Bu-2, otrăvurile V01–V13 (13 / 13; cele mutate, E11, X02, Z04 și `29.A-e2b` L03, prinse).
