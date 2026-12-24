@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { impacheteaza, scrieZip } from '../../scripts/impacheteaza-extensie.ts';
 import { citesteZip } from '../../src/extensii/zip.ts';
-import { clicDupaReaparitie } from './ajutor-extensii.ts';
+import { clicCareInchideCadrul, clicDupaReaparitie } from './ajutor-extensii.ts';
 import { eroriJurnal } from './ajutor-jurnal.ts';
 
 /**
@@ -10,7 +10,8 @@ import { eroriJurnal } from './ajutor-jurnal.ts';
  * - „Trimite la imprimantă” din extensie (un turn pe bază, de două ori, și același turn întors) duce cvs2 în fereastra
  *   Imprimanta, cu dialogul „Din Easy 3Draw” deschis: turnul e în trepte și se feliază (două bucăți, 30 de straturi pe
  *   6 mm, la 0,2), iar cel întors are o consolă la 4,1 mm și „Descarcă STL”, care descarcă plasa lui ca STL binar;
- * - fără permisiune, cvs2 refuză trimiterea și nu deschide nimic.
+ * - fără permisiune, cvs2 refuză trimiterea și nu deschide nimic;
+ * - piese trimise încă pe drum când extensia se închide nu mai deschid fereastra Imprimanta (felia 3.Bu-6).
  * Valorile, pe hârtie: baza 20 × 20 × 2, turnul 10 × 10 până la 6; întors, turnul de jos până la 4,1 și baza de la 4 la 6,
  * deci primul strat care iese e [4; 4,2], cu mijlocul la 4,1.
  */
@@ -119,4 +120,27 @@ test('fără permisiunea `imprimanta`, cvs2 refuză trimiterea și nu deschide n
   await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText('imprimanta: imprimanta:permisiune');
   await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
   await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
+});
+
+test('piese trimise încă pe drum când extensia se închide (plasele se citesc abia după): fereastra Imprimanta nu se mai deschide (felia 3.Bu-6)', async ({ page }) => {
+  await instaleazaSiDeschide(page, ['stocare', 'imprimanta'], [
+    'Piesele la imprimantă trimite piese la imprimanta 3D din cvs2; tu le vezi, le alegi setările și le trimiți (nu vede imprimanta și ce e în ea)',
+    STOCARE,
+  ]);
+  // Citirea plaselor (`Blob.arrayBuffer`, în pagina cvs2) stă la poartă până o lasă proba: cererea e pe drum cât extensia se
+  // închide, ca o citire lentă.
+  await page.evaluate(() => {
+    const w = window as unknown as { lasaPlasele?: () => void };
+    const poarta = new Promise<void>((r) => { w.lasaPlasele = r; });
+    const citeste = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function (this: Blob) { return poarta.then(() => citeste.call(this)); };
+  });
+  await clicCareInchideCadrul(page, '[data-salut="imprimanta-si-inchide"]');
+  await expect(page.locator('.aplicatie')).not.toHaveAttribute('data-fereastra', 'extensie');
+  await page.evaluate(() => { (window as unknown as { lasaPlasele: () => void }).lasaPlasele(); });
+  // Cât ar fi apărut fereastra, dacă cererea ar fi trecut (plasa e mică: citirea și verificarea ei sunt de câteva milisecunde).
+  await page.waitForTimeout(500);
+  await expect(page.locator('.aplicatie')).not.toHaveAttribute('data-fereastra', 'imprimanta');
+  await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  expect(await eroriJurnal(page)).toEqual([]);
 });

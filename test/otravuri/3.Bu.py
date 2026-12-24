@@ -27,9 +27,10 @@ o('E03', MX, "            if (s.stare().flux.program !== curent) { rezolva({ ok:
   'confirmarea înlocuiește și programul încărcat de om între întrebare și răspuns')
 o('E04', CM, '        {c.inlocuit && (\n', '        {false && (\n', 'e2e', 'fereastra nu mai arată programul înlocuit')
 # ── Verificarea la primul Pornește ───────────────────────────────────────────────────────────────────────────────────
-o('E05', MX, '      if (p === null || al === null || confirmat === p) { apoi(); return; }', '      apoi(); return;', 'm',
+# E05, E06, E11, X01, X05, Y01 și Y08, mutate în 3.Bu-6: `apoi` primește avertismentul, confirmarea vine după pornire, motivul e un obiect.
+o('E05', MX, '      if (p === null || al === null || confirmat === p) { apoi(false); return; }', '      apoi(false); return;', 'm',
   'Pornește din fereastră pe programul unei extensii, fără întrebare (cum era)')
-o('E06', MX, '          confirmat = p;\n          apoi();', '          apoi();', 'm', 'confirmat o dată, întreabă iar la fiecare Pornește')
+o('E06', MX, '          if (lucrareInceputa(s.stare().flux.faza)) confirmat = p;\n', '', 'm', 'confirmat o dată, întreabă iar la fiecare Pornește')
 o('E07', MX, '          confirmat = program;\n', '', 'm', 'pornirea confirmată la cererea extensiei nu ține loc de verificare')
 o('E08', MX, '          if (!da || s.stare().flux.program !== p) return;', '          if (!da) return;', 'm',
   '„Da” pornește și alt program, încărcat între întrebare și răspuns')
@@ -41,7 +42,7 @@ o('E10', MX, "      if (cerere && (id === undefined || (cerere.fel !== 'verifica
   'extensia care se oprește închide și verificarea omului')
 # E11, mutată în 3.Bu-3 și în 3.Bu-4: `verificaPornire` judecă și contul; fără înveliș, nimic.
 # E11, X02 și Z04, mutate în 3.Bu-5: pornirea primește `oricum`, iar refuzul planului stă în nota „fără plan”.
-o('E11', PM, '    invelis.current?.verificaPornire(() => { pornesteVerificat(false); });', '    pornesteVerificat(false);', 'e2e',
+o('E11', PM, '    invelis.current?.verificaPornire((avertizat) => { pornesteVerificat(avertizat); });', '    pornesteVerificat(false);', 'e2e',
   'butonul Pornește al ferestrei ocolește verificarea')
 # ── Plafonul stocării ────────────────────────────────────────────────────────────────────────────────────────────────
 o('S01', ST, '(m) => incape(m, cheie, octeti)', '() => true', 'st', 'plafonul nu se mai judecă: orice scriere trece')
@@ -56,7 +57,7 @@ o('W01', TX, ' Browserul nu-i poate opri însă legăturile directe între brows
   'instalarea nu mai spune limita WebRTC')
 
 # ── 3.Bu-2: recenzia de rezervă (Pornește prin WiFi, extensia după id) ─────────────────────────────────────────────────
-o('X01', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();\n", '', 'm',
+o('X01', MX, "          apoi(c.wifi && s.stare().transport === 'retea');", '          apoi(false);', 'm',
   'prin WiFi, după „Da” la verificare vine al doilea avertisment, iar cât stă deschis extensia poate schimba programul')
 o('X02', PM, '    invelis.current?.verificaPornire(() => { pornesteVerificat(true); });', '    pornesteVerificat(true);', 'e2e',
   '„Pornește oricum” pornește direct programul schimbat de extensie, fără verificare (cum era)')
@@ -64,12 +65,12 @@ o('X03', MX, '      if (curent === null || al?.id === id) return pune();', '    
   'o extensie cu același nume ca alta îi înlocuiește programul fără întrebare')
 o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.id)', 'await m.incarca(nume, octeti, ext.nume)', 'em',
   'serviciul nu mai dă id-ul extensiei: „aceeași extensie” se judecă iar după nume')
-o('X05', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();", '          f.avertizat();', 'm',
-  'avertismentul WiFi socotit văzut și pe cablu, unde fereastra nu l-a arătat')
+o('X05', MX, "          apoi(c.wifi && s.stare().transport === 'retea');", '          apoi(true);', 'm',
+  'învelișul spune că avertismentul WiFi a fost arătat și pe cablu, unde confirmarea nu l-a arătat')
 
 # ── 3.Bu-3: a doua recenzie (avertismentul WiFi, anularea după id, încărcarea cât lucrarea e pornită, contul la „Da”) ───────
 CA = 'src/extensii/cadru.ts'
-o('Y01', PM, 'avertizat: () => { avertizatWifi = true; setAvertismentWifi(false); },', 'avertizat: () => { avertizatWifi = true; },', 'e2e',
+o('Y01', PM, '    if (retea) avertizatWifi = true;\n    setAvertismentWifi(false);\n', '    if (retea) avertizatWifi = true;\n', 'e2e',
   'avertismentul WiFi socotit văzut rămâne pe ecran, cu „Pornește oricum”, cât rulează lucrarea (cum era)')
 o('Y02', MX, "(cerere.fel !== 'verifica' && cerere.id === id)", "(cerere.fel !== 'verifica' && cerere.extensie === id)", 'm',
   'anularea se judecă iar după nume: alta cu același nume închide cererea celei care a cerut')
@@ -83,7 +84,7 @@ o('Y06', MX, "reia: (extensie, id = extensie) => intreaba('reia', extensie, id)"
   'reluarea cerută ține numele în locul id-ului: anularea după id n-o mai găsește')
 o('Y07', MX, "nr: ++nrConfirmare, fel: 'incarca', extensie, id, program", "nr: ++nrConfirmare, fel: 'incarca', extensie, program", 'm',
   'înlocuirea cerută nu ține id-ul: extensia oprită nu-și mai închide cererea')
-o('Y08', PM, "    if (s.stare().flux.program !== rez.program) { setRefuz(t('motiv.masina-lucrare-pornita')); return; }\n", '', 'e2e',
+o('Y08', PM, "    if (s.stare().flux.program !== rez.program) { spune(t('motiv.masina-lucrare-pornita'), true); return; }\n", '', 'e2e',
   'numele de pe ecran se schimbă și când fluxul refuză programul: după Oprește, Pornește rulează programul vechi sub numele nou')
 o('Y09', PM, 'const incarcareOprita = lucrareInceputa(f.faza);', "const incarcareOprita = f.faza === 'trimite' || f.faza === 'golire' || f.faza === 'terminare';", 'e2e',
   'încărcarea e oprită doar cât programul pleacă (cum era): oprită pe o eroare sau la M0 / M6, butoanele încarcă, iar fluxul refuză')
@@ -155,10 +156,37 @@ o('V12', MX, "          if (cod === 'fara-capabilitate') f.faraPlan();", '      
 o('V13', MAS, "      const octeti = new Uint8Array(await date.arrayBuffer());\n      // Extensia oprită cât se citeau datele sau cât se monta fereastra Mașina (până la 10 s): anularea n-a avut încă ce închide,\n      // deci cererea se oprește aici, fără fereastra de înlocuire și fără program pus pe tăcute (a treia recenzie a lui 3.Bu).\n      if (s.oprita()) return refuz('renuntat');\n      const m = await s.asteapta();", "      if (s.oprita()) return refuz('renuntat');\n      const octeti = new Uint8Array(await date.arrayBuffer());\n      const m = await s.asteapta();", 'em',
   'verificarea extensiei oprite stă înaintea citirii datelor: una oprită cât se citesc montează încă fereastra Mașina')
 
+# ── 3.Bu-6: a cincea recenzie (avertismentul și programul socotite văzute doar după pornire, motivul, cursa imprimantei) ──
+IMP = 'src/extensii/imprimanta.ts'
+o('V14', PM, '    invelis.current?.verificaPornire((avertizat) => { pornesteVerificat(avertizat); });',
+  '    invelis.current?.verificaPornire((avertizat) => { if (avertizat) avertizatWifi = true; pornesteVerificat(avertizat); });', 'e2e',
+  'avertismentul WiFi socotit văzut la „Da”, înainte ca fluxul să primească pornirea (cum era): după un refuz, Pornește fără casetă')
+o('V15', MX, '          if (lucrareInceputa(s.stare().flux.faza)) confirmat = p;', '          confirmat = p;', 'm',
+  'programul confirmat la „Da” și când fluxul refuză pornirea (cum era): Pornește-ul de după nu mai întreabă')
+o('V16', MX, "          if (!inFlux(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'faza' }); return; }\n          confirmat = program;\n          f.pornita(c.wifi && acum.transport === 'retea');\n",
+  "          f.pornita(c.wifi && acum.transport === 'retea');\n          if (!inFlux(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'faza' }); return; }\n          confirmat = program;\n", 'm',
+  'fereastra află pornirea cerută de extensie (avertismentul văzut) și când sesiunea o refuză')
+o('V17', MX, "          if (!inFlux(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'faza' }); return; }\n          confirmat = program;\n",
+  "          confirmat = program;\n          if (!inFlux(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'faza' }); return; }\n", 'm',
+  'programul confirmat la „Da” al pornirii cerute de extensie și când sesiunea o refuză')
+o('V18', PM, 'pornita: (avertizat) => { if (avertizat) avertizatWifi = true; setAvertismentWifi(false); setRefuz(null); },',
+  'pornita: (avertizat) => { if (avertizat) avertizatWifi = true; setAvertismentWifi(false); },', 'e2e',
+  'o pornire cerută de extensie lasă sub butoane motivul vechi (cum era)')
+o('V19', PM, '  useEffect(() => { if (!inceputa) setRefuz((x) => (x?.lucrare ? null : x)); }, [inceputa]);\n', '', 'e2e',
+  'motivul „o lucrare e pornită” rămâne după capătul lucrării (cum era)')
+o('V20', IMP, "  if (oprita()) return refuz('renuntat');\n  const r = trimite(piese, numeExtensie);", '  const r = trimite(piese, numeExtensie);', 'imp',
+  'piesele unei extensii oprite cât se citeau plasele ajung la aplicație: fereastra Imprimanta se deschide după închidere (cum era)')
+o('V21', IMP, "  if (oprita()) return refuz('renuntat');\n  const piese: PiesaTrimisa[] = [];", '  const piese: PiesaTrimisa[] = [];', 'imp',
+  'plasele unei extensii oprite înaintea cererii se mai citesc')
+o('V22', 'src/extensii/cadru.ts', 'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite, () => oprita)',
+  'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite)', 'e2e',
+  'cadrul nu-și spune oprirea serviciului imprimantei: piesele pe drum deschid fereastra după închidere')
+
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],
     'em': ['test/unit/extensii.masina.test.ts'],
     'st': ['test/unit/extensii.stocare.test.ts'],
     'tx': ['test/unit/extensii.texte.test.ts'],
+    'imp': ['test/unit/extensii.imprimanta.test.ts'],
 }
-E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts']
+E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/imprimanta.easy3draw.spec.ts']

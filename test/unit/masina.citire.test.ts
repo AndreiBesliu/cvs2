@@ -244,7 +244,7 @@ function sesiuneFalsa(st: StareSesiune, raspuns: { rezultat: RezultatComanda; da
   };
   return { s, citiri: () => citiri };
 }
-const fereastra = (): FereastraInvelis => ({ nume: () => null, permis: () => true, confirmare: () => {}, incarcat: () => {}, avertizat: () => {}, faraPlan: () => {} });
+const fereastra = (): FereastraInvelis => ({ nume: () => null, permis: () => true, confirmare: () => {}, incarcat: () => {}, pornita: () => {}, faraPlan: () => {} });
 
 test('învelișul: Setările primesc doar liniile $N=… ale răspunsului; erorile, pierderea și golul ca motive', async () => {
   const date = ['$0=10', '[MSG:ceva]', '$110=500.000', 'Grbl ceva', '$130=200.000'];

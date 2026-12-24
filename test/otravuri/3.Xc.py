@@ -73,10 +73,11 @@ o('P10', MEX, "    if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; 
 o('P11', MEX, "        if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea pornește alt program decât cel arătat')
 o('P12', MEX, "        if (r.eveniment !== eveniment) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea reia altfel decât s-a arătat')
 # P13, mutată în 3.Bu-4 (24.12): între judecată și refuz, fereastra află planul expirat.
-o('P13', MEX, "          if (cod) { rezolva({ ok: false, cod }); return; }\n          if (acum.transport", "          if (acum.transport", 'pure', 'contul nejudecat din nou la confirmare')
+# P13 și P16, mutate în 3.Bu-6: pornirea pleacă întâi, avertismentul se spune ferestrei după ea (`pornita`).
+o('P13', MEX, "          if (cod) { rezolva({ ok: false, cod }); return; }\n          s.eveniment({ tip: 'start' });", "          s.eveniment({ tip: 'start' });", 'pure', 'contul nejudecat din nou la confirmare')
 o('P14', MEX, "raspunde: (da) => {\n        if (cerere !== c) return;\n", "raspunde: (da) => {\n", 'pure', 'un al doilea răspuns la aceeași întrebare contează')
 o('P15', MEX, "\n        if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n", '\n', 'pure', '„Nu” pornește')
-o('P16', MEX, "          if (acum.transport === 'retea') f.avertizat();\n", '', 'pure', 'avertismentul WiFi necontat la o pornire confirmată')
+o('P16', MEX, "          f.pornita(c.wifi && acum.transport === 'retea');\n", "          f.pornita(false);\n", 'pure', 'avertismentul WiFi necontat la o pornire confirmată')
 o('P17', MEX, "  const ocupat = (): RezultatMasina | null => (cerere\n", "  const ocupat = (): RezultatMasina | null => (false\n", 'pure', 'încărcarea cât așteaptă o confirmare')
 o('P18', MEX, ": lucrareInceputa(s.stare().flux.faza) ? { ok: false, cod: 'in-lucru' } : null);", ': null);', 'pure', 'încărcarea în timpul unei lucrări')
 o('P19', MEX, "`program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie + 1}`}`", "`program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie}`}`", 'pure', 'linia refuzului numărată de la 0')

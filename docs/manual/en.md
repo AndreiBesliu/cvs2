@@ -3209,19 +3209,20 @@ column, most urgent first.
      (with the new password): **Start again from step 1**, or search the whole network for it.
 - **Over WiFi, the connection can drop.** Then the machine finishes what it has in memory and stops, and the panel can no longer
   send Pause or Stop, as with an unplugged cable. So, at the first start of a program over WiFi, the panel says this first:
-  **Start anyway** or **Cancel**. The warning comes back until a job starts: a **Start anyway** that started nothing (the
-  plan, a refused confirmation) shows it again at the next **Start**. The machine’s emergency stop stays the physical one.
+  **Start anyway** or **Cancel**. The warning comes back until a job starts: a **Start anyway**, or a **Start** in a
+  confirmation, that started nothing (the plan, a refused confirmation, the machine put on hold or with its door open) shows it
+  again at the next **Start**. The machine’s emergency stop stays the physical one.
 - **State** comes from the machine’s reports (5 times a second): Idle, Run, Hold:0 (stopped), Hold:1 (still braking), Alarm,
   and the position (the work position when known; otherwise the machine’s).
 - **Program**: **Last export** loads exactly the file of the last Export G-code (the SHA-256 fingerprint matches the one in
   the export window); **File…** loads G-code from another program, checked first. A program is refused, with the line, if it
   has characters outside ASCII (on GRBL, “ș” and “ț” would change the spindle speed), Windows line endings (`\r`), lines over
   70 bytes, sets no work coordinate system (`G54`–`G59`) before its first move, changes the tool (`M6`) without being exported
-  from here, or has no line end at the end. With one file per bit, **File of the last export** picks which one loads. From the export window, after a successful
+  from here, or has no line end at the end; the reason stays under the buttons until the next load or start. With one file per bit, **File of the last export** picks which one loads. From the export window, after a successful
   export, **Open in Machine** brings the export's first file here, loaded, without starting it.
   While a job is started and not finished (running, stopped on an error or at a pause in the program), **Last export**,
   **File…** and **Load received file** (below) are disabled, and the reason is written under the buttons: another program loads
-  once the job ends or after **Stop**.
+  once the job ends or after **Stop**, when the reason goes away.
 - **Received job**: an app that sends jobs (for example Easy 3Draw, with “Send to cvs2”) opens cvs2 in a new tab.
   The **Incoming job** dialog says who sends it, from where (an address, or a page opened from a file on your computer) and
   which files, with the board, the bit and the time. **Accept** checks each file like one loaded with **File…** and opens the
@@ -3234,8 +3235,9 @@ column, most urgent first.
   second, and **No** and Escape send nothing. Over a program you loaded (or one from another extension), the extension asks
   you first: the window shows the current program and the new one, **Replace** can be pressed after a second, and **No** and
   Escape keep yours. The first time you press **Start** on a program that came from an extension, the window shows where it
-  came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); after **Start**,
-  the same program doesn’t ask again. A closed extension takes its requests with it: none still on its way opens a window (not
+  came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); once **Start** has
+  started it, the same program doesn’t ask again (if the machine didn’t take the start, for example it was on hold, it asks
+  again). A closed extension takes its requests with it: none still on its way opens a window (not
   even the **Incoming job** dialog) or loads a program.
 - If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
   the subscription panel.
@@ -3483,6 +3485,7 @@ printer works alongside the CNC, so the Machine window stays the CNC’s. `F1` o
   (each layer rests on the one below, sticking out by at most one and a half layers), or **an overhang at … mm** (a bridge,
   an arch, a blade in the air), with **Download STL**, so you slice it in OrcaSlicer, with supports. The parts in steps are
   laid out on the bed by themselves, in rows, with room between them for a brim. Nothing goes to the printer without you.
+  Parts sent by an extension that closes in the meantime no longer open the window.
 - **A lost connection does not stop the print:** the printer keeps going from its memory. The window says “Connection lost”
   and tries to reconnect by itself; while it is gone, the buttons are off. The emergency stop stays the printer screen. A
   printer silent for more than 20 s counts as lost (a connection can die without closing), and one that no longer answers at

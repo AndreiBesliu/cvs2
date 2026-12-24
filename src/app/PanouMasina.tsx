@@ -133,6 +133,12 @@ const ORIGINE_EXTENSIE = 'extensie:';
 const trimisaDe = (l: LucrarePrimita): string =>
   (l.origine.startsWith(ORIGINE_EXTENSIE) ? l.origine.slice(ORIGINE_EXTENSIE.length) : l.de_la.aplicatie);
 const numar = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text.replace(',', '.')));
+/**
+ * Motivul de sub butoane (`masina-refuz`): textul și dacă ține de lucrarea pornită („o lucrare e pornită…”). Unul de-al lucrării
+ * pleacă la capătul ei, când nu mai e adevărat; orice motiv pleacă la o pornire primită de flux, oricum ar fi venit (butonul,
+ * paleta, o extensie; a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
+ */
+type Motiv = { readonly text: string; readonly lucrare: boolean };
 const textRefuz = (r: Pick<Refuz, 'cod' | 'linie'>): string => {
   const cod = r.cod === 'fara-wcs' && r.linie !== null ? 'fara-wcs-linie' : r.cod;
   return t(`masina.refuz.${cod}` as CheieSimpla, { linie: (r.linie ?? 0) + 1 });
@@ -160,7 +166,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const s = sesiunea();
   const st = useSyncExternalStore((f) => s.aboneaza(f), () => s.stare());
   const [nume, setNume] = useState<string | null>(null);
-  const [refuz, setRefuz] = useState<string | null>(null);
+  const [refuz, setRefuz] = useState<Motiv | null>(null);
+  const spune = (text: string, lucrare = false): void => { setRefuz({ text, lucrare }); };
   // Câte porniri a refuzat planul contului de când nota „fără plan” e pe ecran: nota se anunță (alertă) la fiecare refuz, o
   // singură dată, fără al doilea mesaj la fel sub butoane (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
   const [refuzPlan, setRefuzPlan] = useState(0);
@@ -203,12 +210,12 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
 
   const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string): Promise<void> => {
     const rez = await incarcaProgram(octeti, { sursa, ...(sha256 ? { sha256 } : {}) });
-    if (!rez.ok) { setRefuz(textRefuz(rez)); return; }
+    if (!rez.ok) { spune(textRefuz(rez)); return; }
     s.eveniment({ tip: 'incarca', program: rez.program });
     // Numele și „de la” urmează programul din flux, nu cererea: cât lucrarea e pornită și neterminată, fluxul refuză încărcarea,
     // iar pe ecran rămâne programul care stă în el. Altfel, după Oprește, Pornește ar rula programul vechi sub numele celui nou
     // (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
-    if (s.stare().flux.program !== rez.program) { setRefuz(t('motiv.masina-lucrare-pornita')); return; }
+    if (s.stare().flux.program !== rez.program) { spune(t('motiv.masina-lucrare-pornita'), true); return; }
     setRefuz(null);
     numeRef.current = numeNou;
     setNume(numeNou);
@@ -219,7 +226,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       await s.conecteaza(await deschideSerial());
     } catch (e) {
       // Omul a închis fereastra de alegere: nimic de spus.
-      if (!(e instanceof DOMException && e.name === 'NotFoundError')) setRefuz(textMotiv(e instanceof Error ? e.message : String(e)));
+      if (!(e instanceof DOMException && e.name === 'NotFoundError')) spune(textMotiv(e instanceof Error ? e.message : String(e)));
     }
   };
   /** Legătura prin WiFi (ADR 0136): transportul vine deschis din alegere; sesiunea îl pornește, iar alegerea se închide. */
@@ -230,9 +237,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   };
   /**
    * Pornirea: prima dată prin WiFi, în pagina asta, întâi avertismentul căderii legăturii (`oricum`: omul l-a văzut, din
-   * „Pornește oricum”). Abia o pornire primită de flux îl socotește văzut și ia de pe ecran un motiv rămas de dinainte: un
-   * „Pornește oricum” refuzat (de plan, de verificare) lasă avertismentul pentru Pornește-ul următor (a patra recenzie a lui
-   * 3.Bu, felia 3.Bu-5).
+   * „Pornește oricum” sau din fereastra unei confirmări). Abia o pornire primită de flux îl socotește văzut și ia de pe ecran un
+   * motiv rămas de dinainte: un „Pornește oricum” refuzat (de plan, de verificare) lasă avertismentul pentru Pornește-ul
+   * următor (a patra recenzie a lui 3.Bu, felia 3.Bu-5), la fel un „Da” într-o confirmare, cu mașina în Hold (felia 3.Bu-6).
    */
   const pornesteVerificat = (oricum: boolean): void => {
     const retea = s.stare().transport === 'retea';
@@ -249,7 +256,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
    */
   const porneste = (): void => {
     // Învelișul e pus odată cu fereastra: fără el, nimic (contul și verificarea se judecă doar acolo, felia 3.Bu-4).
-    invelis.current?.verificaPornire(() => { pornesteVerificat(false); });
+    invelis.current?.verificaPornire((avertizat) => { pornesteVerificat(avertizat); });
   };
   /** „Pornește oricum”, din avertismentul WiFi: caseta se închide, iar pornirea trece prin aceleași judecăți. */
   const pornesteOricum = (): void => {
@@ -275,6 +282,10 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     window.addEventListener('beforeunload', intreabaLaIesire);
     return () => { window.removeEventListener('beforeunload', intreabaLaIesire); };
   }, [inceputa]);
+  // Capătul lucrării (terminată, întreruptă, după Oprește) ia de pe ecran motivul „o lucrare e pornită”, care nu mai e adevărat;
+  // începutul ei îl ia pe oricare, pe ambele drumuri ale pornirii (`pornesteVerificat`, `pornita`; a cincea recenzie a lui 3.Bu,
+  // felia 3.Bu-6).
+  useEffect(() => { if (!inceputa) setRefuz((x) => (x?.lucrare ? null : x)); }, [inceputa]);
   // „Deschide în Mașina” (ADR 0132 §7): fiecare cerere nouă încarcă primul fișier al exportului, ca „Ultimul export”, fără
   // pornire; cu o lucrare pornită, se refuză, cu motivul. Doar numărul cererii pornește efectul: exportul și sesiunea se
   // citesc la cerere, cum sunt atunci.
@@ -285,7 +296,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     const x = ultimulExport?.[0];
     if (!x) return;
     if (lucrareInceputa(s.stare().flux.faza)) {
-      setRefuz(t('masina.program.in-lucru'));
+      spune(t('masina.program.in-lucru'), true);
       return;
     }
     setFisierAles(0);
@@ -304,9 +315,10 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
         setNume(numeNou);
         setDeLa(extensie);
       },
-      // Socotit văzut, avertismentul ferestrei se închide: altfel, după „Da” la o confirmare care l-a arătat, „Pornește oricum”
-      // ar rămâne pe ecran cât rulează lucrarea (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
-      avertizat: () => { avertizatWifi = true; setAvertismentWifi(false); },
+      // O pornire cerută de extensie a plecat: avertismentul ferestrei se închide (altfel, după „Da” la o confirmare care l-a
+      // arătat, „Pornește oricum” ar rămâne pe ecran cât rulează lucrarea; felia 3.Bu-3), iar motivul vechi pleacă, ca la
+      // butonul Pornește. Văzut, avertismentul se socotește doar acum, după pornire (felia 3.Bu-6).
+      pornita: (avertizat) => { if (avertizat) avertizatWifi = true; setAvertismentWifi(false); setRefuz(null); },
       // Motivul stă o dată, în nota „fără plan” (cu „Abonamentul…”), anunțată acum; nu și sub butoane (felia 3.Bu-5).
       faraPlan: () => { setRefuz(null); setRefuzPlan((k) => k + 1); },
     });
@@ -587,7 +599,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
               </>}
             </div>
           )}
-          {refuz && <p className="masina-nota" role="alert" data-testid="masina-refuz">{refuz}</p>}
+          {refuz && <p className="masina-nota" role="alert" data-testid="masina-refuz">{refuz.text}</p>}
           <p className="masina-program" data-testid="masina-program">
             {f.program ? <>
               <strong>{nume ?? '—'}</strong>{' · '}{t('masina.program.linii', { n })}

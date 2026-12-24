@@ -145,7 +145,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
           : serviciu === 'forme'
           ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, forme.propune))
           : serviciu === 'imprimanta'
-          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite)
+          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite, () => oprita)
             .catch(() => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
           : Promise.resolve(serviciu === 'descarcari'
             ? servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, descarca)
@@ -170,10 +170,11 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
         nesalvat = m.da === true;
         return;
       case 'imprimanta-piese':
-        // Răspunsul la `cereImprimanta`: piesele trec prin aceeași ușă ca `imprimanta.trimite`; fără ele, extensia se arată.
-        void servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, 'trimite', [m.piese], imprimanta.trimite)
+        // Răspunsul la `cereImprimanta`: piesele trec prin aceeași ușă ca `imprimanta.trimite`; fără ele, extensia se arată. O
+        // extensie oprită între timp nu mai deschide nimic: nici fereastra Imprimanta, nici pe ea însăși (felia 3.Bu-6).
+        void servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, 'trimite', [m.piese], imprimanta.trimite, () => oprita)
           .catch((): RaspunsServiciu => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
-          .then((r) => { if (!r.ok) laEveniment({ tip: 'imprimanta-gol' }); });
+          .then((r) => { if (!r.ok && !oprita) laEveniment({ tip: 'imprimanta-gol' }); });
         return;
       case 'inchidere-gata': {
         const gata = typeof m.id === 'number' ? laInchidereGata.get(m.id) : undefined;
@@ -231,7 +232,8 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       opresteStarea();
       // O confirmare cerută de extensia oprită nu mai are cui răspunde: se închide, ca „Nu”. După id, nu după nume (felia 3.Bu-3):
       // alta cu același nume nu închide cererea celei care a cerut. O cerere încă în drum se termină refuzată: în serviciu
-      // (`oprita`, cât se citesc datele și se montează fereastra Mașina) și în fereastră (`anuleaza`, cât se citește programul).
+      // (`oprita`, cât se citesc datele și se montează fereastra Mașina; la imprimantă, cât se citesc plasele, felia 3.Bu-6) și
+      // în fereastră (`anuleaza`, cât se citește programul).
       oprita = true;
       masinaPentruExtensii.citeste()?.anuleaza(ext.id);
       port.close();

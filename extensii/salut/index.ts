@@ -187,6 +187,11 @@ export function activeaza(host: HostApi): Spatiu {
           (e: unknown) => { rand('imprimanta', `imprimanta: ${String((e as Error).message)}`); },
         );
       });
+      // Piesele trimise încă pe drum când extensia se închide (felia 3.Bu-6): cererea pleacă întâi, închiderea imediat după.
+      b('imprimanta-si-inchide', () => {
+        void host.imprimanta.trimite([{ nume: 'Turn', bucati: 1, date: cvd(cutie(0, 0, 0, 20, 20, 2)) }]).catch(() => undefined);
+        setTimeout(() => { host.inchide(); }, 0);
+      }).textContent = 'imprimanta-si-inchide';
       // Repornirea cerută de extensie (ADR 0165): cvs2 îi reface cadrul; deschiderile cresc cu una.
       const reporneste = b('reporneste', () => { host.reporneste(); });
       const context = (): ContextHost => ({ limba: host.limba, tema: host.tema });

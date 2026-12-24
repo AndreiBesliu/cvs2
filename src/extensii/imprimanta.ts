@@ -3,7 +3,8 @@
  * lui `HostApi`, cu permisiunea `imprimanta`. Fiecare piesă are numele de pe ecranul extensiei (cel mult 80 de caractere), câte
  * bucăți (1–50) și plasa ei `.cvd` (octeți sau `Blob`, ADR 0342: „CVD1”, numărul triunghiurilor, Float64 little-endian); cel
  * mult 50 de piese și 64 MB în total. Aplicația deschide fereastra Imprimanta, cu „Din Easy 3Draw” pe ele: extensia nu vede
- * imprimanta, iar nimic nu pleacă la imprimantă fără om.
+ * imprimanta, iar nimic nu pleacă la imprimantă fără om. O extensie oprită între timp (`oprita`, pus de cadru) nu mai deschide
+ * nimic: cererea se termină „renunțat”, înainte și după citirea plaselor (a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
  */
 import { citesteCvd } from '../model3d/cvd.ts';
 import { caBlob } from './descarcari.ts';
@@ -22,9 +23,12 @@ export const LIMITE_IMPRIMANTA = { piese: 50, bucati: 50, nume: 80, octeti: 64 *
 
 const refuz = (eroare: string): RaspunsServiciu => ({ ok: false, eroare: `imprimanta:${eroare}` });
 
-/** O cerere `imprimanta.<metoda>`, cu permisiunile extensiei și numele ei; la `trimite`, răspunsul e `deschis`. */
+/**
+ * O cerere `imprimanta.<metoda>`, cu permisiunile extensiei și numele ei; la `trimite`, răspunsul e `deschis`. `oprita` spune
+ * dacă extensia s-a oprit (cadrul scos) cât cererea era pe drum: atunci aplicația nu mai primește piesele.
+ */
 export async function servesteImprimanta(permisiuni: readonly string[], numeExtensie: string, metoda: string, argumente: readonly unknown[],
-  trimite: TrimiteImprimanta): Promise<RaspunsServiciu> {
+  trimite: TrimiteImprimanta, oprita: () => boolean = () => false): Promise<RaspunsServiciu> {
   if (!permisiuni.includes('imprimanta')) return refuz('permisiune');
   if (metoda !== 'trimite') return refuz('necunoscut');
   const lista = argumente[0];
@@ -44,12 +48,16 @@ export async function servesteImprimanta(permisiuni: readonly string[], numeExte
     if (octeti > LIMITE_IMPRIMANTA.octeti) return refuz('prea-mare');
     intrari.push({ nume: n, bucati, date: b });
   }
+  // Extensia oprită înaintea cererii sau cât se citeau plasele (fiecare citire așteaptă): fereastra Imprimanta nu se mai
+  // deschide după închiderea ei. Aplicația le primește sincron, deci după ultima verificare nu mai rămâne nicio așteptare.
+  if (oprita()) return refuz('renuntat');
   const piese: PiesaTrimisa[] = [];
   for (const x of intrari) {
     const c = citesteCvd(new Uint8Array(await x.date.arrayBuffer()));
     if (!c.ok) return refuz(c.motiv === 'prea-mare' ? 'prea-mare' : 'date');
     piese.push({ nume: x.nume, bucati: x.bucati, plasa: c.T });
   }
+  if (oprita()) return refuz('renuntat');
   const r = trimite(piese, numeExtensie);
   return r === null ? { ok: true, rezultat: 'deschis' } : refuz(r);
 }

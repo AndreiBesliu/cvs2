@@ -51,6 +51,11 @@ export interface ControlerWebSocket {
   alteCadre(): readonly string[];
   /** Legătura căzută: socket-ul se închide fără cadrul de închidere. */
   taie(): void;
+  /**
+   * Un octet de timp real dat controlerului ca de la butoanele mașinii, nu din browser (de pildă `!`, pauza, și `~`, reluarea),
+   * pe fiecare legătură deschisă: așa se schimbă starea cât aplicația e inertă, sub o fereastră de confirmare (felia 3.Bu-6).
+   */
+  timpReal(octet: number): void;
   inchide(): Promise<void>;
 }
 
@@ -70,6 +75,7 @@ function cadru(op: number, date: Uint8Array): Buffer {
 
 export function pornesteControler(opt: { readonly port?: number; readonly gazda?: string; readonly pod?: PodFals } = {}): Promise<ControlerWebSocket> {
   const socketuri = new Set<Socket>();
+  const emulatoare = new Set<EmulatorGrbl>();
   const primite: Uint8Array[] = [];
   const comenzi: string[] = [];
   const alte: string[] = [];
@@ -88,6 +94,7 @@ export function pornesteControler(opt: { readonly port?: number; readonly gazda?
     socketuri.add(socket);
     conexiuni++;
     const emu = new EmulatorGrbl(undefined, { laNemodelat: 'eroare' });
+    emulatoare.add(emu);
     const trimite = (o: Buffer): void => { if (!socket.destroyed) socket.write(o); };
     const binar = (s: string): void => { trimite(cadru(2, Buffer.from(s, 'utf8'))); };
     const iesirea = (): void => {
@@ -154,7 +161,7 @@ export function pornesteControler(opt: { readonly port?: number; readonly gazda?
         iesirea();
       }
     });
-    const gata = (): void => { clearInterval(ceas); socketuri.delete(socket); };
+    const gata = (): void => { clearInterval(ceas); socketuri.delete(socket); emulatoare.delete(emu); };
     socket.on('close', gata);
     socket.on('error', gata);
   });
@@ -177,6 +184,7 @@ export function pornesteControler(opt: { readonly port?: number; readonly gazda?
         comenziEsp: () => [...comenzi],
         alteCadre: () => [...alte],
         taie: () => { for (const s of socketuri) s.resetAndDestroy(); },
+        timpReal: (octet) => { for (const e of emulatoare) e.scrie(new Uint8Array([octet])); },
         inchide: () => new Promise<void>((gata) => {
           for (const s of socketuri) s.resetAndDestroy();
           server.close(() => { gata(); });

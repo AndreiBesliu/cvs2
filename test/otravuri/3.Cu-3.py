@@ -33,7 +33,8 @@ o('E01', L, "laCerere(f) { laImprimanta.add(f); return () => { laImprimanta.dele
   'e2e', 'încărcătorul nu ține cine răspunde la cerere')
 o('E02', L, "if (Array.isArray(r) && r.length) { piese = r; break; }", "if (Array.isArray(r) && r.length > 1) { piese = r; break; }", 'e2e',
   'o singură piesă luată drept listă goală')
-o('E03', C, "          .then((r) => { if (!r.ok) laEveniment({ tip: 'imprimanta-gol' }); });", "          .then(() => {});", 'e2e',
+# E03, mutată în 3.Bu-6: o extensie oprită între timp nu se mai arată.
+o('E03', C, "          .then((r) => { if (!r.ok && !oprita) laEveniment({ tip: 'imprimanta-gol' }); });", "          .then(() => {});", 'e2e',
   'cu lista goală, extensia nu se arată')
 o('E04', X, "      if (deschisa?.id === x.id && stare.fel === 'pornit' && pornit.current) { pornit.current.cereImprimanta(); return; }\n", '', 'e2e',
   'extensia deschisă e redeschisă, nu întrebată')

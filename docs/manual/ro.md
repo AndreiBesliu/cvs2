@@ -3077,20 +3077,20 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
      pasul 1**, sau caută-l în toată rețeaua.
 - **Prin WiFi, legătura poate cădea.** Atunci mașina termină ce are în memorie și se oprește, iar panoul nu mai poate trimite
   Pauză sau Oprește, ca la un cablu scos. De aceea, la prima pornire a unui program prin WiFi, panoul spune asta întâi:
-  **Pornește oricum** sau **Renunță**. Avertismentul revine până pornește o lucrare: un **Pornește oricum** care n-a pornit
-  nimic (planul, o confirmare refuzată) îl arată din nou la **Pornește**-ul următor. Oprirea de urgență a mașinii rămâne cea
-  fizică.
+  **Pornește oricum** sau **Renunță**. Avertismentul revine până pornește o lucrare: un **Pornește oricum**, sau un **Pornește**
+  dintr-o confirmare, care n-a pornit nimic (planul, o confirmare refuzată, mașina pusă în pauză sau cu ușa deschisă) îl arată
+  din nou la **Pornește**-ul următor. Oprirea de urgență a mașinii rămâne cea fizică.
 - **Starea** vine din rapoartele mașinii (de 5 ori pe secundă): Idle, Run, Hold:0 (oprită), Hold:1 (încă frânează), Alarm, și
   poziția (de lucru, când se știe; altfel a mașinii).
 - **Programul**: **Ultimul export** încarcă exact fișierul ultimului Exportă G-code (amprenta SHA-256 e aceeași cu cea din
   fereastra exportului); **Fișier…** încarcă un G-code din alt program, verificat întâi. Un program se refuză, cu linia, dacă are
   caractere în afara ASCII (la GRBL, „ș” și „ț” ar schimba turația axului), capete de linie Windows (`\r`), linii de peste 70 de
   octeți, nu alege un sistem de coordonate (`G54`–`G59`) înaintea primei mișcări, schimbă scula (`M6`) fără să fie exportat de
-  aici sau n-are capăt de linie la sfârșit. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
+  aici sau n-are capăt de linie la sfârșit; motivul stă sub butoane până la încărcarea sau pornirea următoare. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
   export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească.
   Cât o lucrare e pornită și neterminată (rulează, stă oprită pe o eroare sau la o oprire din program), **Ultimul export**,
   **Fișier…** și **Încarcă lucrarea** (mai jos) sunt oprite, iar motivul stă scris sub butoane: alt program se încarcă după ce
-  lucrarea se termină sau după **Oprește**.
+  lucrarea se termină sau după **Oprește**, când motivul pleacă.
 - **Lucrarea primită**: o aplicație care trimite lucrări (de exemplu Easy 3Draw, cu „Trimite la cvs2”) deschide
   cvs2 într-o filă nouă. Dialogul **Lucrare primită** spune cine trimite, de unde (o adresă, sau o pagină deschisă din fișier,
   de pe calculatorul tău) și ce fișiere, cu placa, freza și timpul. **Primește** verifică fiecare fișier la fel ca unul adus
@@ -3103,8 +3103,8 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   după o secundă, iar **Nu** și Escape nu trimit nimic. Peste un program încărcat de tine (sau de altă extensie), extensia îți
   cere întâi voie: fereastra arată programul de acum și pe cel nou, **Înlocuiește** se poate apăsa după o secundă, iar **Nu** și
   Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
-  cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după **Pornește**, același program
-  nu te mai întreabă. O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră (nici dialogul
+  cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după ce **Pornește** l-a pornit,
+  același program nu te mai întreabă (dacă mașina n-a primit pornirea, de pildă stătea în pauză, te întreabă din nou). O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră (nici dialogul
   **Lucrare primită**) și nu mai pune un program.
 - Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
   panoul abonamentului.
@@ -3347,7 +3347,8 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
   Sus stă lista pieselor, fiecare cu câte bucăți și verdictul ei: **în trepte: se feliază aici** (fiecare strat stă pe cel de
   dedesubt, cu cel mult un strat și jumătate în afară), sau **o consolă la … mm** (o punte, o boltă, o paletă în aer), cu
   **Descarcă STL**, ca s-o feliezi în OrcaSlicer, cu suport. Piesele în trepte se așază singure pe pat, în rânduri, cu loc
-  între ele pentru brim. Nimic nu pleacă la imprimantă fără tine.
+  între ele pentru brim. Nimic nu pleacă la imprimantă fără tine. Piesele trimise de o extensie care se închide între timp nu
+  mai deschid fereastra.
 - **O legătură căzută nu oprește imprimarea:** imprimanta merge mai departe din memoria ei. Fereastra spune „Legătura s-a
   pierdut” și încearcă singură s-o refacă; cât lipsește, butoanele sunt oprite. Oprirea de urgență rămâne ecranul imprimantei.
   O imprimantă care tace mai mult de 20 s e luată drept pierdută (legătura poate muri fără să se închidă), iar una care nu mai

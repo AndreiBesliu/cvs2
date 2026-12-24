@@ -84,8 +84,13 @@ export type FereastraInvelis = {
   readonly confirmare: (c: CerereConfirmare | null) => void;
   /** Un program încărcat de o extensie: fereastra îl arată cu numele lui, „de la” ea. */
   readonly incarcat: (nume: string, extensie: string) => void;
-  /** O pornire confirmată prin WiFi: omul a văzut avertismentul căderii legăturii. */
-  readonly avertizat: () => void;
+  /**
+   * O pornire cerută de o extensie, confirmată de om, a plecat: fluxul a primit-o. Fereastra ia de pe ecran motivul rămas de
+   * dinainte, închide avertismentul WiFi și, cu `avertizat` (fereastra confirmării l-a arătat, prin WiFi), îl socotește văzut.
+   * Nu vine pentru o pornire refuzată (mașina în Hold, la ușă, o procedură în curs): atunci nimic nu se socotește văzut (a cincea
+   * recenzie a lui 3.Bu, felia 3.Bu-6).
+   */
+  readonly pornita: (avertizat: boolean) => void;
   /**
    * Contul nu mai permite pornirea pe care omul a cerut-o (Pornește, „Pornește oricum”, „Da” la o confirmare): fereastra spune
    * de ce (felia 3.Bu-4).
@@ -103,8 +108,12 @@ export type InvelisMasina = MasinaPentruExtensii & {
    * prima dată, întâi confirmarea, cu numele extensiei și amprenta; apoi `apoi`. Pe programul omului, sau după o confirmare,
    * `apoi` pe loc. Contul (ADR 0116 §9) se judecă întâi, pe orice drum (felia 3.Bu-4), și din nou la „Da” (felia 3.Bu-3): dacă
    * nu permite pornirea, fereastra spune de ce (`faraPlan`), iar `apoi` nu vine.
+   *
+   * `apoi(avertizat)`: true după „Da” într-o confirmare care a arătat avertismentul WiFi (ține loc de cel al ferestrei Mașina);
+   * fereastra îl socotește văzut abia când fluxul primește pornirea. Tot atunci, și doar atunci, programul e confirmat (a cincea
+   * recenzie a lui 3.Bu, felia 3.Bu-6).
    */
-  verificaPornire(apoi: () => void): void;
+  verificaPornire(apoi: (avertizat: boolean) => void): void;
 };
 
 /** Învelișul senderului pentru extensii: o singură confirmare așteaptă odată. */
@@ -153,10 +162,13 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
           // Omul a apăsat „Da” și nu pornește nimic: un plan expirat între timp se spune și în fereastră, nu doar extensiei.
           if (cod === 'fara-capabilitate') f.faraPlan();
           if (cod) { rezolva({ ok: false, cod }); return; }
-          if (acum.transport === 'retea') f.avertizat();
-          confirmat = program;
           s.eveniment({ tip: 'start' });
-          rezolva(inFlux(s.stare().flux.faza) ? { ok: true, rezultat: null } : { ok: false, cod: 'faza' });
+          // Sesiunea o poate refuza și ea (cât ține o procedură): fără o pornire primită de flux, nimic nu se socotește văzut,
+          // nici programul, nici avertismentul WiFi arătat în fereastra confirmării (a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
+          if (!inFlux(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'faza' }); return; }
+          confirmat = program;
+          f.pornita(c.wifi && acum.transport === 'retea');
+          rezolva({ ok: true, rezultat: null });
           return;
         }
         const r = reluarea(acum);
@@ -241,7 +253,7 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
       if (!f.permis()) { f.faraPlan(); return; }
       const p = s.stare().flux.program;
       const al = deLaAcum();
-      if (p === null || al === null || confirmat === p) { apoi(); return; }
+      if (p === null || al === null || confirmat === p) { apoi(false); return; }
       if (cerere) return;
       const st = s.stare();
       const c: CerereConfirmare = {
@@ -257,9 +269,11 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
           if (!f.permis()) { f.faraPlan(); return; }
           // Prin WiFi, fereastra confirmării a arătat avertismentul căderii legăturii: ține loc de cel al ferestrei Mașina, ca
           // între „Da” și pornire să nu rămână o fereastră deschisă în care extensia să schimbe programul (recenzia lui 3.Bu).
-          if (c.wifi && s.stare().transport === 'retea') f.avertizat();
-          confirmat = p;
-          apoi();
+          // Fereastra îl socotește văzut abia dacă fluxul primește pornirea (a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
+          apoi(c.wifi && s.stare().transport === 'retea');
+          // Programul e confirmat tot doar de o pornire primită de flux: una refuzată (mașina în Hold, la ușă, după Oprește până
+          // la banner) îl lasă de verificat la Pornește-ul următor, ca avertismentul (felia 3.Bu-6).
+          if (lucrareInceputa(s.stare().flux.faza)) confirmat = p;
         },
       };
       cerere = c;

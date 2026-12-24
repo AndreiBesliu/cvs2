@@ -24353,3 +24353,19 @@ văzut doar când pornirea a plecat; o lucrare trimisă încă pe drum la închi
 probele celor două mutații care scăpau. Probele întâi (două noi și trei schimbate în browser, trei unitare), ADR 0154
 („A patra recenzie”, șapte în browser la 3.Bu-4, „Ce nu s-a făcut”), manualul, comentariile din `src/app/lucrare.ts`, ora
 lui 3.Bu-2, otrăvurile V01–V13 (13 / 13; cele mutate, E11, X02, Z04 și `29.A-e2b` L03, prinse).
+
+## 2026-12-24 — Felia 3.Bu-6: a cincea recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bu-6: mărunțișurile recenziei lui 3.Bu-5 (`cc5522c5c`) și cursa imprimantei.”, scris de sesiunea principală.
+
+**Started:** 24.12, 16:23.
+
+**Completed:** 24.12. La „Da” într-o confirmare a pornirii, avertismentul WiFi e socotit văzut, iar programul confirmat, doar
+după o pornire primită de flux (pe butonul Pornește, după „Pornește oricum” și la pornirea cerută de extensie, cu `pornita` în
+locul lui `avertizat`); decizia: după o pornire refuzată, programul rămâne de verificat. O lucrare pornită ia de pe ecran
+motivul vechi, și pe drumul extensiei; capătul ei ia motivul „o lucrare e pornită”. Pe ușa imprimantei, piese trimise încă pe
+drum la închiderea extensiei nu mai deschid fereastra. Probele întâi (șase în browser, trei unitare), ADR 0154 („A cincea
+recenzie”, textul despre probele lui 3.Bu-5, „Ce nu s-a făcut”), fișa, manualul, otrăvurile V14–V22 (9 / 9; cele mutate,
+E05, E06, E11, X01, X05, Y01, Y08, `3.Xc` P13, P16 și `3.Cu-3` E03, prinse). Intrarea lui 3.Bu-5 de mai sus spune „Probele
+întâi (…, trei unitare)”: dintre cele trei unitare, doar `trimite` al unei extensii oprite a căzut pe codul de dinainte;
+celelalte două sunt probele mutațiilor V12 și V13 (jurnalul e doar de adăugat, deci îndreptarea stă aici, în ADR și în fișă).

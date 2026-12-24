@@ -32,8 +32,8 @@ a pornit, `in-lucru`. Un program adus tot de ea se înlocuiește fără întreba
 **2. Primul Pornește după un program de la o extensie arată de unde vine.** Butonul Pornește din fereastra Mașina trece întâi
 prin `verificaPornire`: dacă programul de pe ecran l-a adus o extensie și omul nu l-a confirmat încă (nici prin pornirea cerută
 de extensie, nici aici), apare aceeași fereastră (`fel: 'verifica'`), cu numele extensiei și amprenta; la „Da”, pornirea merge
-pe drumul de azi (avertismentul WiFi, apoi startul). O dată confirmat, același program pornește direct, iar un program adus de
-om nu cere nimic.
+pe drumul de azi (avertismentul WiFi, apoi startul). O dată confirmat (de o pornire primită de flux după „Da”; felia 3.Bu-6),
+același program pornește direct, iar un program adus de om nu cere nimic.
 
 **3. Plafonul stocării se judecă în tranzacția scrierii.** `DepozitDate.scrie` primește o judecată (`incape`) și citește
 mărimile extensiei în aceeași tranzacție readwrite în care scrie; scrie doar dacă încape și spune dacă a scris. Regula e una
@@ -135,8 +135,45 @@ după ce extensia s-a oprit. A lăsat mărunțișuri, făcute acum:
 Probele întâi, căzute pe codul de dinainte: două noi în browser (după un „Pornește oricum” refuzat de plan, planul revine:
 avertismentul vine din nou, apoi lucrarea pornește și motivul pleacă; o lucrare trimisă pe drum, cu bucata dialogului ținută
 la poartă) și trei schimbate (motivul o singură dată, în notă, la „Pornește oricum” și la „Da”; motivul vechi luat de pe
-ecran la pornirea după pauza `M0`), plus trei unitare (refuzul altui motiv fără „fără plan”, extensia oprită cât se citesc
-datele, `trimite` al unei extensii oprite). Fluxul nu s-a schimbat.
+ecran la pornirea după pauza `M0`), plus una unitară (`trimite` al unei extensii oprite). Celelalte două unitare (refuzul
+altui motiv fără „fără plan”, extensia oprită cât se citesc datele) sunt probele mutațiilor care scăpau (V12, V13) și treceau
+și pe codul de dinainte: `masinaExtensii.ts` și ramura `incarca` a serviciului nu se schimbaseră (îndreptat în felia 3.Bu-6;
+scria că au căzut toate trei). Fluxul nu s-a schimbat.
+
+**A cincea recenzie (24.12, felia 3.Bu-6).** Recenzia de rezervă a lui 3.Bu-5 (nimic important; mărunțișurile, verificate de un
+sceptic, unul și în browser) a lăsat:
+
+- **Avertismentul WiFi și programul, socotite văzute înainte ca fluxul să primească pornirea.** La „Da” într-o verificare
+  (`verificaPornire`), învelișul socotea avertismentul văzut și programul confirmat, apoi cerea pornirea; dacă mașina o refuza
+  (Hold, ușa, Alarm, un Idle neproaspăt, o procedură în curs, după Oprește până la banner), Pornește-ul de după, cu mașina iar
+  Idle, pornea fără casetă și fără verificare. Acum învelișul doar îi spune ferestrei că avertismentul a fost arătat
+  (`apoi(avertizat)`), iar fereastra îl socotește văzut abia când fluxul primește pornirea, ca la „Pornește oricum” (3.Bu-5).
+  La pornirea cerută de extensie (`intreaba`), la fel: fereastra află pornirea (`pornita(avertizat)`, în locul lui
+  `avertizat`) doar după ce fluxul a primit-o (refuzul care venea înaintea ei, `refuzPornire`, rămâne; după el, sesiunea o mai
+  poate refuza cât ține o procedură).
+- **Programul rămâne neconfirmat după o pornire refuzată** (decizia cerută de recenzie). Ce a văzut omul într-o confirmare
+  (programul, cu numele extensiei și amprenta, și avertismentul WiFi) se socotește văzut doar de o pornire care a plecat:
+  aceeași regulă pentru amândouă și pentru orice refuz, cum era deja la planul expirat (3.Bu-3) și la refuzul de dinainte al
+  pornirii cerute de extensie. Costul e o întrebare în plus după un refuz rar (mașina oprită cât stătea deschisă confirmarea);
+  invers, ar rămâne o pornire fără nicio întrebare.
+- **Motivul vechi rămânea sub butoane după o pornire cerută de extensie**, iar motivul „O lucrare e pornită…” rămânea și după
+  capătul lucrării. Acum o lucrare pornită, oricum ar fi venit pornirea (butonul, paleta, o extensie), ia de pe ecran orice
+  motiv, iar capătul ei (terminată, întreruptă, după Oprește) ia motivele care țin de ea („o lucrare e pornită…”, și „O lucrare
+  e pornită: programul nou se încarcă din „Ultimul export”, după ea.”), care nu mai sunt adevărate; butoanele încărcării sunt
+  iar active.
+- **Aceeași cursă ca la `masina.trimite`, pe ușa imprimantei.** Piese trimise (`imprimanta.trimite`, și răspunsul la „Din Easy
+  3Draw…”) încă pe drum la închiderea extensiei deschideau fereastra Imprimanta, cu „Din Easy 3Draw”, după închidere (serviciul
+  așteaptă citirea fiecărei plase, apoi aplicația le primește sincron). Acum serviciul primește `oprita`, pus de cadru, și
+  întoarce „renunțat” înainte și după citirea plaselor, deci aplicația nu le mai primește; o extensie oprită nici nu se mai
+  arată pe ea însăși (`imprimanta-gol`). Nimic nu se tipărea fără om.
+
+Probele întâi, căzute pe codul de dinainte: șase în browser (prin WiFi, „Da” la verificare cu mașina pusă în Hold de pe ea, pe
+butonul Pornește și după „Pornește oricum”; motivul vechi după o pornire cerută de extensie; motivul lucrării după capătul ei,
+la `M0` și după Oprește, în două probe vechi; piesele pe drum, cu citirea plaselor ținută la poartă) și trei unitare (verificarea
+refuzată de flux, pornirea cerută de extensie refuzată de sesiune, imprimanta unei extensii oprite). Încă una în browser
+(pornirea cerută de extensie, refuzată la „Da” de mașina în Hold) trece și pe codul de dinainte: acolo refuzul venea deja
+înaintea avertismentului; ține regula pe amândouă drumurile. Controlerul fals din probe primește octeții de timp real ca de la
+butoanele mașinii (`timpReal`). Fluxul nu s-a schimbat.
 
 ## Ce nu s-a făcut
 
@@ -150,6 +187,11 @@ datele, `trimite` al unei extensii oprite). Fluxul nu s-a schimbat.
   nu-l mai deschide (felia 3.Bu-5).
 - Reia și Continuă din fereastra Mașina, și `reia` cerut de o extensie, nu judecă planul contului: după ADR 0116 („La sender
   se oprește doar pornirea”), o lucrare pornită cu planul în vigoare se poate duce la capăt.
+- Un „Da” refuzat de mașină (Hold, ușa) nu se spune în fereastra Mașina: refuzul stă în jurnal, iar Pornește rămâne oprit, cu
+  motivul lui, până mașina stă iar (felia 3.Bu-6).
+- `refuzPornire` nu judecă o procedură în curs (butonul Pornește o judecă, prin `refuzLucrare`): între pașii unei proceduri, cât
+  fluxul singur ar primi pornirea, omul ar fi întrebat, iar sesiunea ar refuza-o abia după „Da” (`faza`); nimic nu pornește și
+  nimic nu se socotește văzut (felia 3.Bu-6).
 
 ## Se redeschide dacă
 

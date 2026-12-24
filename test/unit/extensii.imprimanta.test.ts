@@ -77,6 +77,32 @@ test('trimite: peste plafonul octeților, „prea-mare”; refuzul aplicației a
     { ok: false, eroare: 'imprimanta:ocupat' });
 });
 
+test('trimite de la o extensie oprită între timp: aplicația nu mai primește piesele (fereastra Imprimanta nu se deschide), iar răspunsul e „renunțat” (felia 3.Bu-6)', async () => {
+  const bun = { nume: 'Rotiță', bucati: 1, date: cvd(PLASA) };
+  // Oprită înaintea cererii: nicio plasă citită, nimic dat aplicației.
+  const a = cu();
+  let citite = 0;
+  class BlobNumarat extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { citite += 1; return super.arrayBuffer(); }
+  }
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[{ ...bun, date: new BlobNumarat([cvd(PLASA)]) }]], a.trimite, () => true),
+    { ok: false, eroare: 'imprimanta:renuntat' });
+  assert.deepEqual([citite, a.primite.length], [0, 0]);
+  // Oprită cât se citesc plasele (fiecare citire așteaptă): după citire, aplicația nu le mai primește.
+  const b = cu();
+  let oprita = false;
+  class BlobOprit extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { oprita = true; return super.arrayBuffer(); }
+  }
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[bun, { ...bun, date: new BlobOprit([cvd(PLASA)]) }]], b.trimite, () => oprita),
+    { ok: false, eroare: 'imprimanta:renuntat' });
+  assert.equal(b.primite.length, 0);
+  // Pornită tot timpul: piesele ajung, ca înainte.
+  const c = cu();
+  assert.deepEqual(await servesteImprimanta(['imprimanta'], 'Salut', 'trimite', [[bun]], c.trimite, () => false), { ok: true, rezultat: 'deschis' });
+  assert.equal(c.primite.length, 1);
+});
+
 test('permisiunea `imprimanta` e în catalog, după `forme` (trimite piese, nu vede imprimanta)', () => {
   assert.ok(CATALOG_PERMISIUNI.includes('imprimanta'));
   assert.deepEqual(dupaSensibilitate(['stocare', 'imprimanta', 'forme', 'masina']), ['masina', 'forme', 'imprimanta', 'stocare']);
