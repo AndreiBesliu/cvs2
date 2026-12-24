@@ -24,6 +24,7 @@ o('R03', E, "  const clasicDreapta = locFileDreapta !== null && dreaptaDeschis;"
   'docul strâns nu mai contează')
 o('R04', E, "        const deschide = panou !== 'inclinare' || ascuns;", "        const deschide = panou !== 'inclinare';", 'e2e',
   '„Înclină” cu panoul în fila ascunsă îl închide')
+# R05 nu există: numerotarea a sărit-o la scrierea listei.
 o('R06', B, "    if (e.key !== 'Escape' || !p.onEscape || e.defaultPrevented) return;",
   "    if (e.key !== 'Esc' || !p.onEscape || e.defaultPrevented) return;", 'e2e',
   'Escape în filă nu închide panoul înclinării')
@@ -35,5 +36,4 @@ o('R08', E, "{unealta === 'transformare' && !clasicDreapta ? optiuniTransformare
   'cu docul strâns, ancora nu revine în bara de sus')
 o('R09', E, "            {clasicDreapta ? null : panouInclinareEl}", "            {locFileDreapta ? null : panouInclinareEl}", 'e2e',
   'cu docul strâns, panoul înclinării nu se vede nicăieri')
-o('R10', E, "  useEffect(() => { setFilaDreapta('proprietati'); }, [unealta]);", '', 'e2e',
-  'la schimbarea uneltei fila rămâne pe Unealta')
+# R10 (efectul necondiționat pe unealtă) a plecat în 28.2↑-50, odată cu efectul: regula nouă are otrăvurile ei, în 28.2-50.py.

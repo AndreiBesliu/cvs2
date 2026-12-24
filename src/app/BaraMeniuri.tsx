@@ -463,11 +463,22 @@ export function FileDreapta(p: {
   readonly onEscape?: (() => void) | undefined;
 }): ReactNode {
   useLimba();
+  // Escape din file sau din fila Unealta: dacă fila se schimbă după el (înclinarea închisă, o unealtă fără opțiuni), focusul
+  // trece pe fila aleasă, nu rămâne pe cea nealeasă (`tabindex=-1`) sau pe pagină (felia 28.2↑-50).
+  const dupaEscape = useRef(false);
   const escape = (e: TastaReact<HTMLElement>): void => {
     if (e.key !== 'Escape' || !p.onEscape || e.defaultPrevented) return;
     e.preventDefault();
+    dupaEscape.current = true;
     p.onEscape();
+    // Dacă fila nu se schimbă (Transformarea își păstrează fila), semnul nu rămâne pentru o schimbare de mai târziu.
+    requestAnimationFrame(() => { dupaEscape.current = false; });
   };
+  useEffect(() => {
+    if (!dupaEscape.current) return;
+    dupaEscape.current = false;
+    p.tinta.querySelector<HTMLElement>(`[data-fila-dreapta="${p.fila}"]`)?.focus();
+  }, [p.tinta, p.fila]);
   useEffect(() => {
     p.tinta.dataset['fila'] = p.fila;
     return () => { delete p.tinta.dataset['fila']; };

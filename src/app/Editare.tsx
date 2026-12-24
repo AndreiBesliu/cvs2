@@ -2026,11 +2026,19 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       }}
       onInchide={() => { setPanou(null); }} />
   ) : null;
-  // Fila Unealta nu rămâne aleasă după ce unealta se schimbă sau își pierde opțiunile (felia 28.2↑-49): altfel panourile
-  // Proprietăților (textul, nodul ales, cota) s-ar pune în grila ascunsă. Panoul înclinării deschis cât docul era strâns,
-  // sau venit din Insule, aduce fila Unealta.
+  // În Clasic, fila din dreapta urmează unealta, fără o stare „deschis, dar ascuns” (felia 28.2↑-50): Transformarea aduce fila
+  // Unealta; o unealtă fără opțiuni o duce pe Proprietăți (altfel panourile lor, textul, nodul ales, cota, s-ar pune în grila
+  // ascunsă), iar înclinarea deschisă se închide, ca la Escape (nimic nu s-a aplicat), și cu docul strâns. Panoul înclinării
+  // deschis cât docul era strâns, sau venit din Insule, aduce fila Unealta.
   const areOptiuniUnealta = unealta === 'transformare' || panouInclinare;
-  useEffect(() => { setFilaDreapta('proprietati'); }, [unealta]);
+  const clasicRef = useRef(false);
+  clasicRef.current = locFileDreapta !== null;
+  useEffect(() => {
+    if (!clasicRef.current) return;
+    if (unealta === 'transformare') { setFilaDreapta('unealta'); return; }
+    if (panouRef.current === 'inclinare') setPanou(null);
+    setFilaDreapta('proprietati');
+  }, [unealta]);
   useEffect(() => { if (!areOptiuniUnealta) setFilaDreapta('proprietati'); }, [areOptiuniUnealta]);
   useEffect(() => { if (clasicDreapta && panouInclinare) setFilaDreapta('unealta'); }, [clasicDreapta]);
   // Conținutul filei Unealta (felia 28.2↑-38): cu Transformarea, opțiunile ei pe rânduri și înclinarea; altfel, nota.

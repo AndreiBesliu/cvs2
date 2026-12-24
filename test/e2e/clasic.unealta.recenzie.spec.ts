@@ -109,4 +109,7 @@ test('cu înclinarea deschisă în fila Unealta, tasta X arată panoul textului 
   await page.keyboard.press('x');
   await expect(page.getByTestId('panou-text')).toBeVisible();
   await expect(fila(page, 'proprietati')).toHaveAttribute('aria-selected', 'true');
+  // Înclinarea s-a închis cu schimbarea uneltei (28.2↑-50): nici panoul ascuns, nici previzualizarea rămasă pe pânză.
+  await expect(page.getByTestId('panou-inclinare')).toHaveCount(0);
+  await expect(page.getByTestId('inclinare-previzualizare')).toHaveCount(0);
 });

@@ -1057,8 +1057,34 @@ pe 24.12, fiecare cu proba întâi, roșie pe `ce5b4b171`:
   deja asta); Escape pe file sau în fila Unealta închide panoul înclinării; eticheta rândului e „Ancora și scalarea”, fiindcă
   ține și colțurile și „Ce ține fix Alt”.
 - **Ce rămâne:** cu fila Unealta aleasă de mână și o unealtă fără opțiuni (de pildă Text), panoul textului e în grila
-  ascunsă până la clicul pe Proprietăți (fila spune că unealta n-are opțiuni aici). Ordinea Tab a filelor docului din
-  stânga (portalul la capătul panoului, așezat sus cu `order`) rămâne pentru o felie a ei.
+  ascunsă până la clicul pe Proprietăți (fila spune că unealta n-are opțiuni aici). Ordinea Tab a filelor, în docul din
+  stânga și în cel din dreapta (portalul la capătul panoului, așezat sus cu `order`: în dreapta, 15 apăsări de Tab până la
+  file), rămâne pentru o felie a ei.
 - **Mărimea:** pornirea neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125); totalul +0,2 kB.
 - **Proba întâi:** `clasic.unealta.recenzie.spec.ts` (5), roșie pe codul de dinainte (5 din 5).
 - **Otrăvurile 28.2-49:** 9 / 9; U01, U04 și U05 (28.2-38), mutate pe codul nou.
+
+## Implementarea (28.2↑-50)
+
+Recenzia de rezervă a lui 28.2↑-49 (trei recenzenți, fiecare cu un sceptic) a găsit un lucru important adus de felie: efectul
+care ducea fila pe Proprietăți la orice schimbare a uneltei. Cu înclinarea deschisă în fila Unealta, X lăsa înclinarea
+deschisă, dar ascunsă, cu „Aplică” nicăieri și cu paralelogramul punctat pe pânză; iar fila Unealta aleasă de om sărea pe
+Proprietăți chiar la trecerea pe Transformare. Regula de acum, în Clasic: **fila urmează unealta, fără o stare „deschis, dar
+ascuns”.**
+
+- Trecerea pe **Transformare** aduce fila Unealta.
+- O unealtă **fără opțiuni** în filă duce fila pe Proprietăți, iar **înclinarea deschisă se închide**, ca la Escape (nimic nu
+  s-a aplicat); și cu docul strâns, deci la redeschiderea lui panoul textului rămâne la vedere.
+- Redeschiderea docului, sau trecerea din Insule, cu înclinarea deschisă aduce fila Unealta (efectul exista din -49, acum
+  cu probă și otravă).
+- **Escape** pe file sau în fila Unealta duce focusul pe fila aleasă, nu îl lasă pe fila nealeasă (`tabindex=-1`).
+- **Panourile extensiei** (înclinarea, rețeaua, offsetul) și sfaturile barei trec peste rândul contextului: rândul, plin,
+  prindea clicul peste câmpurile lor la 1280, 1024 și 900 px (o greșeală mai veche, din 28.2↑-0; în Insule nu e).
+- Mărunțișurile: ordinea Tab, numită pentru ambele docuri; manualul spune că, cu docul strâns, înclinarea stă în extensia
+  barei; lista `28.2-49.py` spune de ce lipsește R05, iar R10 a plecat odată cu efectul.
+
+- **Mărimea:** pornirea neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125).
+- **Proba întâi:** `clasic.unealta.recenzie2.spec.ts` (9), roșie pe codul de dinainte la (a), (b), docul strâns cu X,
+  Escape și cele trei mărimi; redeschiderea docului și trecerea din Insule mergeau deja, iar acum au otrava lor; proba 5 din `clasic.unealta.recenzie.spec.ts` cere și panoul
+  închis și previzualizarea plecată.
+- **Otrăvurile 28.2-50:** 6 / 6; R10 (28.2-49), scoasă odată cu efectul ei.

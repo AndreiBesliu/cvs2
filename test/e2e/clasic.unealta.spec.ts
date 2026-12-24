@@ -37,14 +37,12 @@ test('fila Unealta ține ancora, colțurile și „Ce ține fix Alt” ale Trans
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto('/');
   await dreptunghiTransformat(page);
-  await expect(fila(page, 'proprietati')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('.proprietati')).toBeVisible();
+  // Transformarea aduce singură fila Unealta (28.2↑-50: fila urmează unealta).
+  await expect(fila(page, 'unealta')).toHaveAttribute('aria-selected', 'true');
   // Din bara de sus au plecat; în fila Unealta sunt.
   await expect(baraSus(page).locator('[data-editare="ancora"]')).toHaveCount(0);
   await expect(baraSus(page).locator('[data-editare="colturi"]')).toHaveCount(0);
   await expect(baraSus(page).locator('[data-editare="alt-fix"]')).toHaveCount(0);
-  await fila(page, 'unealta').click();
-  await expect(fila(page, 'unealta')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.proprietati')).toBeHidden();
   await expect(panouUnealta(page).locator('[data-editare="ancora"] [data-ancora]')).toHaveCount(9);
   await expect(panouUnealta(page).locator('[data-editare="colturi"]')).toBeVisible();
@@ -62,7 +60,7 @@ test('fila Unealta ține ancora, colțurile și „Ce ține fix Alt” ale Trans
   await expect(page.getByTestId('bara-editare')).toBeVisible();
   await randuri(page).first().click();
   await page.locator('[data-unealta="transformare"]').click();
-  await fila(page, 'unealta').click();
+  await expect(fila(page, 'unealta')).toHaveAttribute('aria-selected', 'true');
   await expect(panouUnealta(page).locator('[data-editare="alt-fix"]')).toHaveValue('centru');
 });
 

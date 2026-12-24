@@ -24340,3 +24340,14 @@ v-3, fă din ele un v-4”).
 **Completed:** 24.12. Unghiurile, analiza, abaterea conturului, planul zero, numele propus al rolului și arborele piesei, cu
 zecimala limbii; densitatea cu separator de mii refuzată, cu motivul ei. Pornirea neschimbată. Otrăvurile:
 `test/otravuri/28.1v-4.py` și L05 în `28.1v-2.py`.
+
+## 2026-12-24 — Felia 28.2↑-50: în Clasic, fila din dreapta urmează unealta (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.2↑-49: efectul necondiționat pe unealtă (înclinarea
+deschisă, dar ascunsă; fila Unealta aleasă de om sărea la Transformare), plus patru mărunțișuri și panourile extensiei sub
+rândul contextului.
+
+**Started:** 24.12, 17:00.
+
+**Completed:** 24.12. Fila urmează unealta, înclinarea se închide la o unealtă fără opțiuni; focusul pe fila aleasă după
+Escape; panourile extensiei peste rândul contextului. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.2-50.py`.

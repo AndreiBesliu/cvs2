@@ -120,7 +120,8 @@ ecran îngust (telefonul), arată ca Insulele.
   **Transformare**, fila Unealta ține ancora (unul din cele 9 puncte ale cutiei), colțurile rotunjite la scalare, „Ce ține fix
   Alt” și **Înclină…**, care deschide înclinarea chiar în filă; în Clasic, ele nu mai stau în bara de sus. Cu altă unealtă,
   fila spune că unealta n-are opțiuni aici. Săgețile stânga și dreapta trec între file, iar `Esc` închide înclinarea. Cu docul
-  strâns, opțiunile Transformării și înclinarea stau în bara de sus, ca în Insule.
+  strâns, opțiunile Transformării și înclinarea stau în bara de sus și în extensia ei, ca în Insule. O unealtă fără opțiuni
+  duce fila pe Proprietăți și închide înclinarea, fără s-o aplice.
 
 - **Bara de context**, sub bara de sus, cu unealta **Transformare** și ceva ales: lățimea și înălțimea cutiei selecției,
   lacătul proporției și **Rotește cu (°)**. Scrii valoarea și apeși Enter: selecția se scalează sau se rotește față de
