@@ -6,7 +6,9 @@
 (încrucișările împletite). **Documentul:** neschimbat. **Mișcă mașina:** da; probat pe oracolul buzunarului și pe oracolul
 simulării; proba pe mașină, întâi în aer, e a owner-ului. **Schimbat pe 24.12 (felia 3.Bt-5):** bucla scurtă la care nu se
 ajunge din punctul în care a rămas freza se leagă mergând pe bucla tăiată, iar una la care nu se ajunge legat deloc se refuză
-(decizia owner-ului, §2).
+(decizia owner-ului, §2). **Schimbat pe 24.12 (felia 3.Bt-6):** o buclă amânată pe care n-o leagă nici ancora se leagă de pe
+oricare buclă tăiată în trecere, cu freza ridicată și coborâtă pe drumul tăiat, deci rezultatul nu mai depinde de vârful de
+pornire; refuzul spune și locul buclei (§2, a cincea recenzie).
 
 **Problema.** Auditul a găsit trei locuri în care lucrarea trecea peste ce scria documentul fără să spună:
 
@@ -45,12 +47,26 @@ documentul: `BUCLA_COBORARE_MINIMA = 2π · COBORARE_MINIME.raza` = π mm (cu `r
 - una la care nu se ajunge așa până la capătul trecerii se leagă **mergând pe bucla tăiată** (`taieMergand`, felia 3.Bt-5):
   freza se întoarce pe legăturile pe care a venit până pe bucla-ancoră (ultima buclă pe care a coborât sau la care a ajuns
   legată de pe alta, nu amânată), merge pe ea în sensul tăierii până la primul punct de unde legătura spre bucla amânată e
-  liberă (puncte la cel mult 0,5 mm, între 16 și 1 000 pe buclă, apoi înjumătățirea până la 0,0001 mm) și o leagă de acolo.
-  Bucla-ancoră și legăturile sunt tăiate deja la adâncime: drumul pe ele nu scoate material nou. Avertismentul e același;
-- o buclă amânată la care nu se ajunge legat nici așa (o gaură izolată abia mai mare decât freza, lobul mic de după un canal
-  mai îngust decât freza) **oprește programul**, oricare ar fi pasul, adâncimea sau unghiul, cu motivul spus: „bucla de la X mm
-  de contur are Y mm, mai puțin de 3.142 mm (cât cea mai mică elice): pe ea, coborârea ar fi o plonjare, iar freza nu ajunge la
-  ea de pe un inel tăiat; alege plonjarea sau o freză mai mică”. E decizia owner-ului din 24.12 (la întrebarea ce facem cu o
+  liberă și o leagă de acolo. Căutarea: n = min(1 000, max(16, ⌈P / 0,5⌉)) puncte la distanțe egale pe ancoră, deci la
+  max(0,5 mm, P / 1 000) unul de altul, apoi înjumătățirea până la 0,0001 mm între ultimul punct de unde legătura nu e liberă
+  și primul de unde e. Bucla-ancoră și legăturile sunt tăiate deja la adâncime: drumul pe ele nu scoate material nou.
+  Avertismentul e același;
+- una pe care n-o leagă nici ancora se leagă, la capătul trecerii, **de pe oricare buclă tăiată în trecere** (`taieDeSus`,
+  felia 3.Bt-6): întâi buclele din aceeași rădăcină a inelelor (bucata de la R), apoi ale rădăcinilor din aceeași bucată a
+  regiunii de la R − ε de margine (`bucatiRadacini`; din alta, nicio legătură dreaptă nu poate fi liberă), fiecare grup de la
+  bucla cea mai apropiată (cutiile), iar pe fiecare buclă punctele la cel mult 0,5 mm, fără plafon, de la cel mai apropiat de
+  bucla amânată. De la primul punct Q de unde legătura e liberă: freza se ridică la Z-ul de siguranță, vine în rapidă deasupra
+  lui Q și coboară acolo până la adâncimea trecerii, cu avansul de plonjare (Q e pe drumul tăiat deja la −d, deci coborârea nu
+  atinge lemn, iar oracolul buzunarului o judecă așa: o coborâre e „în material” doar unde găsește lemn), apoi legătura și bucla.
+  De pe ea, celelalte, din punctul în care a rămas freza sau mergând pe bucla lui Q, care devine ancora. Avertismentul spune
+  inelul lui Q: „bucla de la X mm de contur are Y mm, mai puțin de 3.142 mm: se taie după, la adâncime, legată de pe inelul de
+  la Z mm, tăiat deja (freza se ridică și coboară pe drumul lui)”;
+- o buclă amânată la care nu se ajunge legat de pe nicio buclă tăiată (o gaură izolată abia mai mare decât freza, lobul mic de
+  după un canal mai îngust decât freza) **oprește programul**, oricare ar fi pasul, adâncimea, unghiul sau vârful de pornire al
+  conturului, cu motivul spus: „bucla de la X mm de contur, lângă (x, y), are Y mm, mai puțin de 3.142 mm (cât cea mai mică
+  elice): pe ea, coborârea ar fi o plonjare, iar freza nu ajunge la ea de pe niciun inel tăiat; alege plonjarea sau o freză mai
+  mică”. Locul e mijlocul cutiei buclei, în coordonatele foii (ca riglele), oricare ar fi originea XY0; dintre mai multe bucle
+  rămase, cea mai din stânga, apoi cea mai de jos. E decizia owner-ului din 24.12 (la întrebarea ce facem cu o
   buclă mai mică decât cea mai mică elice la care freza nu ajunge nici de pe inelul tăiat: „Refuz, ca elicea (Recommended)”):
   un singur prag, al elicei (raza de cel puțin 0,5 mm), fără un al doilea număr. Plonjarea aleasă de om rămâne: o face la
   vedere, cu avansul de plonjare.
@@ -67,7 +83,9 @@ pe ea (intrat în 3.Bt-5, mai jos).
 
 Plonjarea nu are nevoie de lungime: rămâne neschimbată. **Un program fără bucle de sub π mm care să ceară intrare iese octet cu
 octet ca înainte** (suita unitară: aurul plăcilor, corpusul CAM, corpusurile oracolelor); din 3.Bt-5, la fel unul ale cărui bucle
-scurte se leagă toate din punctul în care a rămas freza (amprentele din `buzunar.legare.test.ts`). Pragul nu atinge un inel care e doar
+scurte se leagă toate din punctul în care a rămas freza (amprentele din `buzunar.legare.test.ts`); din 3.Bt-6, la fel unul ale cărui
+bucle scurte se leagă din punctul în care a rămas freza sau mergând pe ancoră (cele 24 000 de programe primite ale corpusului de
+mai jos, octet cu octet ca în 3.Bt-5). Pragul nu atinge un inel care e doar
 mic (un cerc R 10,8 lasă inelul de 0,6 mm, adică 3,77 mm, peste prag: coborârea rămâne pe el).
 
 **3. Buzunarul incrustației drepte trece prin aceeași verificare ca orice buzunar.** În `buzunareSiInsule`, verificarea câmpurilor
@@ -76,49 +94,63 @@ al oricărui buzunar.
 
 ## Probele
 
+Starea de după 3.Bt-6. Probele pragurilor de ture și de mutări din 3.Bt-2…3.Bt-4 au plecat odată cu regula (3.Bt-5).
+
 - `test/unit/incrucisari.test.ts`: refuzul cu urechile, lângă celelalte refuzuri; profilul pe linie, prin foaie, cu urechi, are
   mișcări la palierul urechilor fără încrucișări, iar cu încrucișări e refuzat. Căzute pe codul de dinainte.
 - `test/unit/export.incrucisari.test.ts`: `motivIncrucisariRand` dă `urechi`; fără încrucișări, nimic; `motivLucrare` refuză.
 - `test/e2e/export.incrucisari.spec.ts`: cu urechile bifate, grupul arată greșeala și Exportă e oprit; fără ele, pornit.
 - `test/unit/buzunar.inelMic.test.ts`: cercurile R 12,601 și R 12,6001 cu rampa și zigzagul (sub 1 000 de mișcări, coborârea pe
-  inelul de 2,401, bucla scurtă tăiată la −3 și −6, avertismentul întreg); R 3,0005 refuzat cu rampa, zigzagul și elicea, iar cu
-  plonjarea merge; R 10,8 neschimbat; elicea care nu încape lângă amânare (cele două avertismente, fiecare pe inelul lui);
-  „ganterele” (un lob de 6,002 mm, un canal de 2 mm, un lob de 40 × 40): bucla de 0,351 mm din lobul mic primește coborârea pe
-  ea (164 de ture), iar oracolul buzunarului vede peretele dintre lobi neatins; steaua cu bucla de 1,101 mm (rampa: coborârea pe
-  ea, 52 de ture; zigzagul: legată, fără avertisment), prin oracolul buzunarului; canalul în L cu capetele rotunde (o buclă
-  legată, pe cealaltă coborârea, 85 de ture, cu rampa, zigzagul și elicea de rază 3), prin oracolul buzunarului; elicea care
-  încape (raza 2, R 12,601) coboară în centru, fără amânare; R 12,9 (bucla de 0,3 mm, 1,885 mm) trecut prin oracolul buzunarului
-  și prin oracolul simulării, fără nicio problemă. Steaua, ganterele și canalul în L, căzute pe prima formă (refuzul). Din
-  3.Bt-3: plafonul pe toată adâncimea (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5, cu rampa și cu zigzagul, refuzate; căzută
-  pe plafonul pe trecere, cu „în 9111 ture”), turele pe hârtie (rampa, zigzagul mai scurt decât bucla, elicea care nu încape,
-  totalul pe 2 și pe 6 treceri), acordul („1 tură”, „20 de ture”, „101 ture”), iar steaua cu zigzagul, fără avertisment. Din
-  3.Bt-4: bucla aproape punct refuzată după coborârea pe tură, cu pasul 3, 1 sau 0,5 mm și la 3 sau 6 mm (R 3,001, R 3,0005 și
-  R 3,002, care în 3.Bt-3 trecea), R 3,002 la 45° primită, pragul pe hârtie (R 3,0062 coboară 0,00204 mm pe tură și trece, R 3,0059
-  coboară 0,00194 și se refuză), coborarePeTura pe hârtie (și pe o buclă din 40 de segmente, aceeași), canalele cu capetele din 64
-  și din 128 de laturi la 6, 12 și 15 mm și cel cu capetele de R 5,8 cu zigzagul de 1 mm pe 18 mm (refuzate în 3.Bt-3), trecerile
-  inegale 12, 15, 18 cu un singur avertisment (507 ture), iar turele pe toată adâncimea în avertismentele de până acum. Căzute pe
-  3.Bt-3: 14.
-- Din 3.Bt-5 (`test/unit/buzunar.legare.test.ts`, nou, și `buzunar.inelMic.test.ts`, rescris): gaura de cheie cu zigzagul de
-  20 mm la 0,5°, legată de pe inelul de 3 mm, fără coborâre pe bucla din cot, prin oracolul buzunarului; pe traseu, freza merge
-  înainte pe inel după tura plină (în sensul tăierii, lungimea pe inel = tura + drumul până la Q), iar Q e primul punct, din 0,01
-  în 0,01 mm, de unde legătura e liberă; canalul în L cu capetele de R 5,43 (0,5°) și R 5,405 (3°), amândouă buclele legate (a
-  doua, după întoarcerea pe legătură), prin oracol, iar pe traseu întoarcerea e chiar legătura de dus, invers, urmată de drumul
-  înainte pe inel și de legătura liberă spre al doilea cap (proba scrisă după otrăvurile H05 și H06, care scăpaseră); amprentele G-code-ului de pe 25e40f604 pentru gaura de cheie cu rampa la 0,5°
-  și cu zigzagul la 1° (legate din punctul în care a rămas freza) și pentru cercurile R 10,8, R 12,601 (rampa, zigzagul, elicea
-  care încape) și R 12,9: octet cu octet. Refuzul: R 3,0005, 3,001, 3,002, 3,0062 și 3,4, cu pasul 3, 1 și 0,5 mm, la 3 și 6 mm,
-  cu rampa, zigzagul (de 20 și de 1 mm) și elicea care nu încape, la 3° și la 45°, cu textul întreg; plonjarea merge; ganterele
-  refuzate, iar cu plonjarea oracolul vede peretele dintre lobi neatins; steaua (rampa: legată mergând pe inel; zigzagul: neamânată),
-  canalul în L cu capetele de R 5,5, canalele cu capetele din 64 și 128 de laturi și trecerile inegale: legate, cu un singur
-  avertisment. Căzute pe 25e40f604: gaura de cheie (două), canalele de R 5,43 și R 5,405. Probele pragului pe tură (R 3,0062 /
-  R 3,0059, `coborarePeTura`, turele, acordul) au plecat odată cu regula.
+  inelul de 2,401, bucla scurtă tăiată la −3 și −6, avertismentul întreg); R 3,0005 refuzat cu rampa, zigzagul și elicea, cu
+  textul întreg și locul, iar cu plonjarea merge; găurile abia mai mari decât freza (R 3,0005…3,4, cu pasul 3, 1 și 0,5 mm, la 3
+  și 6 mm, la 3° și 45°) refuzate; R 10,8 neschimbat; elicea care nu încape lângă amânare (cele două avertismente, fiecare pe
+  inelul lui); elicea care încape coboară în centru, fără amânare; R 12,9 prin oracolul buzunarului și prin oracolul simulării;
+  „ganterele” (un lob de 6,002 mm, un canal de 2 mm, un lob de 40 × 40) refuzate, cu locul lobului, iar cu plonjarea oracolul
+  vede peretele dintre lobi neatins; steaua cu bucla de 1,101 mm (rampa și zigzagul) și canalul în L cu capetele rotunde (rampa,
+  zigzagul, elicea de rază 3), legate, prin oracolul buzunarului; canalele cu capetele din 64 și 128 de laturi și cel cu
+  capetele de R 5,8 cu zigzagul de 1 mm pe 18 mm, legate; trecerile inegale 12, 15, 18, cu un singur avertisment.
+- `test/unit/buzunar.legare.test.ts`: gaura de cheie cu zigzagul de 20 mm la 0,5°, legată de pe inelul de 3 mm, fără coborâre pe
+  bucla din cot, prin oracol; pe traseu, freza merge înainte pe inel după tura plină, iar Q e primul punct, din 0,01 în 0,01
+  mm, de unde legătura e liberă; canalul în L cu capetele de R 5,43 (0,5°) și R 5,405 (3°), amândouă buclele legate, prin
+  oracol, iar pe traseu întoarcerea e chiar legătura de dus, invers, urmată de drumul înainte pe inel și de legătura spre al
+  doilea cap; din 3.Bt-6, mai multe legări mergând într-o trecere: „T”-ul cu trei capete (R 5,5 și R 5,43, foaia 170 × 120,
+  zigzagul de 20 mm la 0,5°, din vârful 1 și din vârful 7) și „U”-ul cu capetele de R 5,43 (rampa la 0,5°), prin oracol, iar pe
+  traseu: nicio ridicare în trecere, 2·capete − 1 legături, fiecare întoarcere egală cu legătura de dus, invers, drumul dintre
+  ele pe inel, înainte, până la Q, iar Q primul punct liber; canalul cu capetele bulb (w 5,65, R 8,06, din corpusul lui 3.Bt-5),
+  unde primul cap se leagă de pe inelul de la 5,4 mm, iar al doilea mergând pe inelul de la 3 mm, la care freza a ajuns legată:
+  fiecare legătură a trecerii, liberă, prin oracol (proba scrisă după otrava I03, care scăpase); amprentele G-code-ului de pe
+  25e40f604 pentru gaura de cheie cu
+  rampa la 0,5° și cu zigzagul la 1° și pentru cercurile R 10,8, R 12,601 și R 12,9: octet cu octet.
+- `test/unit/buzunar.legareTrecere.test.ts` (3.Bt-6), pe cazurile recenziei lui 3.Bt-5 (`ajutor-buzunar-legare.ts`): (a) canalul
+  în L cu capetele de R 5,5 și R 5,43 și o cameră de 28 × 30 legată printr-un gât de 2 mm (două rădăcini); (b) patrulaterul cu
+  două insule; (c) doi L legați printr-un șanț de 2 mm și canalul în L unit cu dreptunghiuri, cu o insulă de R 4. Pe toate
+  rotirile vârfurilor, cu rampa, zigzagul de 20 și de 1 mm și elicea care nu încape, la 0,5°, 3° și 10°: niciun refuz. Pe
+  traseu, (a) din vârful 5 cu rampa la 3°: coborârea în Q cu avansul de plonjare, de la Z-ul de siguranță, după rapida deasupra
+  lui Q; Q pe o buclă lungă tăiată înainte în trecere; legătura liberă; apoi bucla scurtă; avertismentul cu inelul lui Q.
+  „T”-ul cu camera, din vârful 5: o singură ridicare pe trecere, apoi întoarcerea prin Q și drumul pe inelul lui Q la al
+  doilea cap, prin oracol. Lobul izolat, refuzat la fel pe toate cele 12 rotiri, cu locul „lângă (13.087, 43.001)”; doi lobi
+  izolați: refuzul numește pe cel din stânga, pe toate rotirile. `capatBucata` dă, bit cu bit, capătul lui `bucataBuclei` (peste
+  1 000 de puncte, și pe arce și lângă vârfuri). `bucatiRadacini`: un gât de 5,995 mm leagă două rădăcini la R − ε, unul de
+  5,98 sau 2 mm, nu.
+- `test/unit/buzunar.legareTrecere.oracol.{1…4}.test.ts`: 69 de programe ale cazurilor de mai sus (rotirile și cele 12 coborâri,
+  pe rând), exportate și judecate de oracolul buzunarului: nicio problemă.
+- Pe eddf164b1 (3.Bt-5): din cele 69 de programe ale oracolului, 51 sunt refuzate; cele trei refuzuri cu locul din
+  `buzunar.inelMic.test.ts` cad; `buzunar.legareTrecere.test.ts` nu se încarcă (`capatBucata` și `bucatiRadacini` nu existau),
+  iar matricea lui, pusă pe codul de atunci, refuză (a) R 5,5 și R 5,43 din vârfurile 5–10 cu toate coborârile, (c) pe toate
+  rotirile și (b) cu mai multe coborâri; „T”-ul și „U”-ul din `buzunar.legare.test.ts` trec și acolo (păzesc legările mergând,
+  neschimbate).
 - `test/unit/incrustatieDreapta.refuzuri.test.ts`: buzunarul incrustației, cu fiecare câmp al profilului și cu latura exterioară,
   refuzat cu mesajul buzunarului. Căzută pe codul de dinainte. Lângă un buzunar obișnuit de aceeași adâncime, lipit de el,
   buzunarul incrustației nu intră în par-impar (programul iese); proba scrisă după otrava D02, care scăpase.
-- Suita unitară întreagă, verde: nimic altceva nu s-a schimbat.
-- Otrăvurile: `test/otravuri/3.Bt.py` (D02 prinsă abia după proba de mai sus; C16, a completării; G06, a lui 3.Bt-4; H01–H12,
-  ale lui 3.Bt-5: drumul pe bucla tăiată, sensul lui, primul punct, judecata legăturii, întoarcerea pe legături, ancora, refuzul
-  și textul lui, pragul). C11–C15, C18, C20, C21 și G01–G05, G07, G08 (coborârea pe bucla scurtă, plafoanele, turele) au plecat odată
-  cu regula, în 3.Bt-5; ancora F04 din `16.B-c.py`, mutată pe codul nou în 3.Bt.
+- Suita unitară, verde.
+- Otrăvurile: `test/otravuri/3.Bt.py`: T01–T04 (urechile), C01–C10 și C16 (pragul, amânarea, legătura liberă, refuzul), D01–D02
+  (incrustația), G06, H01–H12 (3.Bt-5: drumul pe ancoră, sensul, primul punct, judecata legăturii, întoarcerea, ancora,
+  textul refuzului, pragul), I01–I05 (3.Bt-6, mai multe legări mergând într-o trecere: întoarcerea prin Q, ancora în Q,
+  `inapoi` golit după o legătură de pe alt inel, prinsă abia după proba canalului cu capetele bulb, o singură legare,
+  înjumătățirea pe bucla găsită) și J01–J12 (3.Bt-6: legarea de
+  sus, coborârea în Q și avansul ei, ridicarea, inelul de coborâre între buclele tăiate, ancora după legarea de sus, drumul
+  mergând după ea, `capatBucata`, indexul marginii, locul din refuz, bucățile la R − ε, inelul din avertisment). Ancora F04 din
+  `16.B-c.py`, mutată pe codul nou în 3.Bt.
 - Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile.
 
 **A doua recenzie (24.12, felia 3.Bt-3).** Recenzia de rezervă a lui 3.Bt-2 a arătat că plafonul se socotea pe o singură
@@ -174,17 +206,52 @@ nicio buclă de lângă un inel lung (capetele canalelor, vârfurile stelelor, c
 și cele pe care 3.Bt-4 le refuza (761 de programe) sau cobora pe ele (10 057). Refuzurile noi (7 172 de programe, toate pe
 găurile izolate de mai sus) erau în 3.Bt-4 coborâri pe buclă.
 
+**A cincea recenzie (24.12, felia 3.Bt-6).** Recenzia lui 3.Bt-5 a arătat că `taieMergand` căuta doar pe ultima ancoră a
+trecerii, deci o buclă amânată la care se ajunge de pe un inel tăiat mai devreme în trecere era refuzată, iar rezultatul depindea
+din nou de vârful de pornire al conturului: (a) un canal în L unit cu o cameră de 28 × 30 printr-un gât de 2 mm (două rădăcini;
+din vârfurile 5–10, ancora ajunge în cameră, de unde nu se vede niciun cap); (b) ultima buclă tăiată e în jurul unei insule
+(patrulaterul cu două insule); (c) doi L legați printr-un șanț de 2 mm și canalul în L unit cu dreptunghiuri. Reparația: la
+capătul trecerii, o buclă pe care n-o leagă nici ancora se leagă de pe oricare buclă tăiată în trecere (§2), cu freza ridicată și
+coborâtă pe drumul tăiat: un drum la adâncime până acolo, doar pe bucle și legături tăiate, ar cere căutarea lui prin toate
+legăturile trecerii, iar ridicarea e scurtă și nu atinge lemn. Refuzul rămâne doar pentru o buclă la care nu se ajunge de pe
+nicio buclă tăiată, iar textul lui spune locul. Cazurile (a), (b), (c) sunt primite pe toate rotirile, cu toate coborârile, prin
+oracol.
+
+Corpusul lui 3.Bt-5 (aceleași familii, benzi și cazuri), refăcut față de eddf164b1: din 31 280 de programe, cele 24 000 primite
+ies octet cu octet ca în 3.Bt-5 (23 177 cu bucle legate, 823 fără), iar cele 7 280 refuzate rămân refuzate (lobii mici de după
+canal, cercurile aproape punct, ganterele: găurile izolate), cu textul nou; niciun buzunar cu o buclă de lângă un inel lung nu e
+refuzat; niciunul n-a avut nevoie de legarea de sus. Timpul lui `traseuBuzunar` pe tot corpusul: 33,9 s, față de 52,8 s în
+3.Bt-5.
+
+Timpul (mărunțișul 3 al recenziei): pe un pieptene cu N dinți terminați cu capete bulb de R 5,5 (N + 2 bucle scurte), Ø6, pasul
+2,4, 6 mm în 2 treceri, rampa la 3°, doar `traseuBuzunar`, pe containerul de lucru (4 nuclee, cu alte sesiuni pornite):
+
+| N | 3.Bt-4 | 3.Bt-5 | 3.Bt-6 |
+|---|---|---|---|
+| 10 | 38 ms | 382 ms | 130 ms |
+| 25 | 84 ms | 1 241 ms | 223 ms |
+| 50 | 313 ms | 5 757 ms | 525 ms |
+| 100 | 1 917 ms | 23 016 ms | 1 709 ms |
+| 200 | 15 249 ms | 122 708 ms | 6 239 ms |
+
+În 3.Bt-4 programul avea mii de ture pe capete (176 292 de mutări la N = 200, față de 11 248). În 3.Bt-5, timpul venea din
+legătura judecată cu indexul conturului făcut din nou la fiecare chemare și din bucata de pe ancoră construită la fiecare punct
+al căutării. Acum marginea (conturul și insulele, cu cutiile și indexul segmentelor) se face o dată pe traseu, iar punctul de pe
+ancoră e `capatBucata` (sumele lungimilor și căutarea binară, bit cu bit capătul lui `bucataBuclei`), cu bucata construită o
+singură dată, în Q. Ce crește încă ~N²: la fiecare legare, căutarea judecă fiecare buclă rămasă în fiecare punct până la Q.
+
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
 
 ## Ce rămâne
 
 - Proba pe mașina owner-ului, întâi în aer: un buzunar circular de R 12,6 cu Ø6 și pasul 2,4, cu rampa; gaura de cheie cu
-  zigzagul la 0,5° (drumul pe inel până la Q, apoi legătura).
+  zigzagul la 0,5° (drumul pe inel până la Q, apoi legătura); canalul cu camera (freza se ridică, vine deasupra lui Q și coboară
+  pe drumul tăiat, apoi legătura).
 - Urechile pe trecerile încrucișărilor, dacă owner-ul le vrea.
 - Avertismentul unei bucle legate numește inelul ultimei coborâri pe un inel lung, nu bucla de pe care s-a legat (doar textul;
   G-code-ul e corect).
-- Legarea mergând pe orice buclă tăiată la adâncime: azi, doar pe bucla-ancoră (cu întoarcerea pe legăturile spre buclele
-  amânate). Pe corpusul măsurat nu s-a găsit niciun buzunar care să aibă nevoie de mai mult.
+- Timpul crește încă ~N² cu numărul buclelor scurte (pieptenele cu 200 de capete: ~6 s). Un index al buclelor amânate l-ar
+  scurta, dacă un desen adevărat o cere.
 - Pragul de π mm e al documentului (raza minimă a elicei). Dacă o mașină are nevoie de altă lungime minimă de coborâre, devine
   un câmp al coborârii, cu document nou.

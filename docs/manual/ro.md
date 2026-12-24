@@ -2256,9 +2256,11 @@ cere numărul ei (T); programul o schimbă după cea dinainte. Ele coboară drep
 Rampa și zigzagul (și elicea care nu încape) nu coboară pe un inel mai scurt de π mm (de pildă cel din mijlocul unui buzunar
 care abia îl cuprinde pe al frezei): coborârea se face pe primul inel destul de lung, iar inelul scurt se taie după, la adâncime,
 legat de el în linie dreaptă. Dacă din locul în care a rămas freza nu se ajunge la el, freza merge mai departe pe inelul tăiat
-deja (fără să scoată material nou) până la primul punct de unde se ajunge, și îl leagă de acolo. Un inel scurt la care nu se
-ajunge de pe niciun inel tăiat (o gaură izolată abia mai mare decât freza, un lob mic de după un canal mai îngust decât freza)
-oprește exportul, oricare ar fi unghiul: pe el, coborârea ar fi o plonjare. Motivul spune ce se poate face: alege plonjarea sau
+deja (fără să scoată material nou) până la primul punct de unde se ajunge, și îl leagă de acolo. Dacă nici de pe acel inel nu
+se ajunge, îl leagă de pe oricare alt inel tăiat în trecere: freza se ridică, vine deasupra lui și coboară pe drumul tăiat deja,
+cu avansul de plonjare, apoi merge drept la inelul scurt. Un inel scurt la care nu se ajunge de pe niciun inel tăiat (o gaură
+izolată abia mai mare decât freza, un lob mic de după un canal mai îngust decât freza) oprește exportul, oricare ar fi unghiul:
+pe el, coborârea ar fi o plonjare. Motivul spune unde e (X și Y pe foaie, ca pe rigle) și ce se poate face: alege plonjarea sau
 o freză mai mică.
 
 Fiecare coboară întâi, cu avansul de plonjare, până la fundul trecerii de dinainte (acolo materialul e deja scos), apoi taie

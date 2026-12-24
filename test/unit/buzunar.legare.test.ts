@@ -42,8 +42,8 @@ function varfuriCanal(rCap: number): Varfuri {
 }
 const contur = (v: Varfuri): Contur => ({ inchis: true, varfuri: v.map(([x, y, s]) => ({ p: { x, y }, s: s as never })) });
 
-/** Buzunarul pe conturul dat, mutat cu (20, 20), pe o foaie 120 × 120 × 18; Ø6, pasul lateral 2,4, 6 mm în 2 treceri. */
-function doc(v: Varfuri, coborare: Liber): Liber {
+/** Buzunarul pe conturul dat, mutat cu (20, 20), pe o foaie 120 × 120 × 18 (sau `foaie`); Ø6, pasul lateral 2,4, 6 mm în 2 treceri. */
+function doc(v: Varfuri, coborare: Liber, foaie: readonly [number, number] = [120, 120]): Liber {
   return {
     schema: VERSIUNE_SCHEMA, rev: 0,
     piese: [{
@@ -54,7 +54,7 @@ function doc(v: Varfuri, coborare: Liber): Liber {
         sens: 'urcare', adancime: 6, pas: 3, urechi: null, rampa: null, intrari: null, colturi: null, coborare,
       }],
     }],
-    foi: [{ id: 'f1', stoc: { latime: 120, inaltime: 120, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
+    foi: [{ id: 'f1', stoc: { latime: foaie[0], inaltime: foaie[1], grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
   };
 }
 function deschis(d: Liber) {
@@ -211,6 +211,141 @@ test('pe traseu, canalul de R 5,43: după primul cap, freza se întoarce pe leg�
       assert.ok((((sN - sPrec) % P) + P) % P < P / 2, `la Z ${z}: o mutare pe inel merge înapoi`);
       sPrec = sN;
     }
+  }
+});
+
+/** „T”-ul din canale late de 8 mm, cu trei capete de rază `rCap`: în (0, 0), (120, 0) și (60, 60). */
+function varfuriTeu(rCap: number): Varfuri {
+  const al = Math.sqrt(rCap ** 2 - 16);
+  const bulge = Math.tan(((360 - (2 * Math.atan2(4, al) * 180) / Math.PI) / 4) * (Math.PI / 180));
+  const L = { tip: 'L' }, A = { tip: 'A', bulge };
+  return [[al, -4, L], [120 - al, -4, A], [120 - al, 4, L], [64, 4, L], [64, 60 - al, A], [56, 60 - al, L], [56, 4, L], [al, 4, A]];
+}
+/** „U”-ul cu brațele late de 8 mm și capetele de rază `rCap` la înălțimea `E`, brațele la x = 0 și x = 40, bara de jos până la −H. */
+function varfuriU(rCap: number, E: number, H: number): Varfuri {
+  const al = Math.sqrt(rCap ** 2 - 16);
+  const bulge = -Math.tan(((360 - (2 * Math.atan2(4, al) * 180) / Math.PI) / 4) * (Math.PI / 180));
+  const L = { tip: 'L' }, A = { tip: 'A', bulge };
+  return [[-4, -H, L], [-4, E, A], [4, E, L], [4, 4, L], [36, 4, L], [36, E, A], [44, E, L], [44, -H, L]];
+}
+
+// Mai multe legări mergând pe aceeași trecere (a cincea recenzie, mărunțișul 1): pe „T” (trei capete), din vârfurile 1 și 7,
+// cu zigzagul de 20 mm la 0,5°, și pe „U”-ul cu capetele de R 5,43 (E 25, H 4), cu rampa la 0,5°, după primul cap freza se
+// întoarce prin Q pe legătura pe care a venit, merge înainte pe inel până la Q-ul următor (primul punct, din 0,01 în 0,01 mm,
+// de unde se vede o buclă rămasă), leagă capul de acolo, și tot așa, fără nicio ridicare în trecere.
+for (const [nume, v, cob, foaie, k] of [
+  ['„T”-ul cu capetele de R 5,5, din vârful 1', varfuriTeu(5.5), { fel: 'zigzag', unghi: 0.5, lungime: 20 }, [170, 120], 1],
+  ['„T”-ul cu capetele de R 5,5, din vârful 7', varfuriTeu(5.5), { fel: 'zigzag', unghi: 0.5, lungime: 20 }, [170, 120], 7],
+  ['„T”-ul cu capetele de R 5,43, din vârful 1', varfuriTeu(5.43), { fel: 'zigzag', unghi: 0.5, lungime: 20 }, [170, 120], 1],
+  ['„T”-ul cu capetele de R 5,43, din vârful 7', varfuriTeu(5.43), { fel: 'zigzag', unghi: 0.5, lungime: 20 }, [170, 120], 7],
+  ['„U”-ul cu capetele de R 5,43 (E 25, H 4)', varfuriU(5.43, 25, 4), { fel: 'rampa', unghi: 0.5 }, [120, 120], 0],
+] as const) {
+  test(`${nume}: capetele se leagă pe rând, mergând pe inel, cu întoarcerea prin Q; oracolul, curat`, async () => {
+    const vr = [...v.slice(k), ...v.slice(0, k)];
+    await gcodeCurat(doc(vr, cob, foaie));
+    const c = contur(vr);
+    const ib = ineleBuzunar(c, 3, 2.4, []);
+    if (!ib.ok) assert.fail(ib.motiv);
+    const ord = ordineInele(ib.radacini);
+    const inel = ord.find((x) => Math.abs(x.d - 3) < 1e-9)?.bucle[0];
+    const capeteS = ord.flatMap((x) => x.bucle).filter((b) => lungimeBucla(b) < Math.PI);
+    if (!inel) assert.fail('inelul de la 3 mm');
+    const t = traseuBuzunar(c, ord, { zSigur: 5, avans: 1000, avansPlonjare: 300, sens: 'urcare', raza: 3, adancimi: [3, 6], coborare: cob as never });
+    if (!t.ok) assert.fail(t.motiv);
+    const P = lungimeBucla(inel);
+    const pe = (q: Punct, b: Contur): boolean => distantaLaContur(q, b) < 1e-6;
+    const unde = (q: Punct): number => {
+      if (pe(q, inel)) return -1;
+      const i = capeteS.findIndex((b) => pe(q, b));
+      return i >= 0 ? i : -2;
+    };
+    const egal = (u: Punct, w: Punct): boolean => Math.hypot(u.x - w.x, u.y - w.y) < 1e-9;
+    const toateM = capete(t.miscari);
+    for (const z of [-3, -6]) {
+      // Nicio coborâre verticală până la adâncimea trecerii urmată de o mutare la ea (ridicarea și coborârea pe drumul tăiat);
+      // intrarea cu rampa sau cu zigzagul coboară vertical doar până la trecerea de dinainte, apoi pe rampă.
+      const peDrum = toateM.filter((x, i) => x.tip === 'taiere' && Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y) < 1e-9 && x.b.z < x.a.z && Math.abs(x.b.z - z) < 1e-9
+        && Math.abs((toateM[i + 1]?.b.z ?? 0) - z) < 1e-9);
+      assert.deepEqual(peDrum, [], `la Z ${z}: o ridicare în trecere`);
+      const toate = toateM.filter((x) => x.tip !== 'rapida' && Math.abs(x.a.z - z) < 1e-9 && Math.abs(x.b.z - z) < 1e-9 && Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y) > 1e-9);
+      const fel = toate.map((x, i) => ({ x, i, de: unde(x.a), la: unde(x.b) }));
+      assert.ok(fel.every((f) => f.de !== -2 && f.la !== -2 && (f.de === -1 || f.la === -1 || f.de === f.la)), `la Z ${z}: o mutare în afara inelului și a capetelor`);
+      const leg = fel.filter((f) => f.de !== f.la);
+      // Inel → cap, apoi (cap → inel, inel → cap) pentru fiecare cap următor.
+      assert.equal(leg.length, 2 * capeteS.length - 1, `la Z ${z}: ${leg.map((f) => `${f.de}→${f.la}`).join(' ')}`);
+      const taiate = new Set<number>();
+      for (let j = 0; j < leg.length; j += 2) {
+        const dus = leg[j]!;
+        assert.ok(dus.de === -1 && dus.la >= 0 && !taiate.has(dus.la), `la Z ${z}: legătura ${j} duce pe un cap netăiat`);
+        assert.ok(legaturaInBuzunar(dus.x.a, dus.x.b, c, 3), `la Z ${z}: legătura ${j}, liberă`);
+        taiate.add(dus.la);
+        const intors = leg[j + 1];
+        if (!intors) break;
+        // Întoarcerea: chiar legătura de dus, invers (prin Q, pe drumul tăiat).
+        assert.ok(intors.de === dus.la && intors.la === -1 && egal(intors.x.a, dus.x.b) && egal(intors.x.b, dus.x.a), `la Z ${z}: întoarcerea ${j} nu e prin Q`);
+        // Apoi doar pe inel, înainte, până la Q-ul următor, primul punct de unde se vede un cap rămas.
+        const urm = leg[j + 2]!;
+        const pePrim = fel.slice(intors.i + 1, urm.i);
+        assert.ok(pePrim.every((f) => f.de === -1 && f.la === -1), `la Z ${z}: între întoarcere și legătura următoare, doar inelul`);
+        let sPrec = pozitiaCeaMaiApropiata(inel, dus.x.a), lung = 0;
+        for (const f of pePrim) {
+          const sN = pozitiaCeaMaiApropiata(inel, f.x.b);
+          const pas = (((sN - sPrec) % P) + P) % P;
+          assert.ok(pas < P / 2, `la Z ${z}: o mutare pe inel merge înapoi`);
+          lung += pas;
+          sPrec = sN;
+        }
+        assert.ok(egal(pePrim.length ? pePrim[pePrim.length - 1]!.x.b : intors.x.b, urm.x.a), `la Z ${z}: drumul pe inel se oprește în Q-ul următor`);
+        const dinQ = incepeLa(inel, pozitiaCeaMaiApropiata(inel, dus.x.a));
+        const ramase = capeteS.filter((_, i) => !taiate.has(i));
+        for (let s = 0.01; s < lung - 0.01; s += 0.01) {
+          const p = punctLa(dinQ, s)!.p;
+          for (const b of ramase) {
+            const tinta: Punct = punctLa(b, pozitiaCeaMaiApropiata(b, p))!.p;
+            assert.ok(!legaturaInBuzunar(p, tinta, c, 3), `la Z ${z}: un cap rămas se vedea de la ${s.toFixed(2)} mm, înainte de Q (${lung.toFixed(2)} mm)`);
+          }
+        }
+      }
+      assert.equal(taiate.size, capeteS.length, `la Z ${z}: toate capetele`);
+    }
+  });
+}
+
+/** Un canal în L cu capetele bulb: brațele late de 2w, capetele de rază `rc`, lungimile `L1` și `L2` (ca gaura de cheie). */
+function varfuriBulb(w: number, rc: number, L1: number, L2: number): Varfuri {
+  const al = Math.sqrt(rc ** 2 - w ** 2);
+  const bulge = -Math.tan(((360 - (2 * Math.atan2(w, al) * 180) / Math.PI) / 4) * (Math.PI / 180));
+  const L = { tip: 'L' }, A = { tip: 'A', bulge };
+  return [[al, w, L], [L1, w, L], [L1, L2 - al, A], [L1 + 2 * w, L2 - al, L], [L1 + 2 * w, -w, L], [al, -w, A]];
+}
+
+// Din corpusul lui 3.Bt-5 (`canal-arc#84`, rotunjit): capetele bulb au bucle de 1,76 mm la 7,8 mm. Freza coboară pe inelul de la
+// 5,4 mm, leagă primul cap din punctul în care a rămas, apoi ajunge legată (fără coborâre) pe inelul de la 3 mm, care devine
+// ancora; al doilea cap se leagă mergând pe el. Legătura spre primul cap pleacă de pe inelul de la 5,4 mm: drumul înapoi pe
+// ancoră nu trece pe ea (otrava I03, care scăpase: freza ar fi mers 40 mm drept prin canal, la 2,2 mm de perete).
+test('canalul cu capetele bulb (w 5,65, R 8,06): după inelul de la 3 mm, legat de pe primul cap, freza se întoarce doar pe legăturile lui; oracolul, curat', async () => {
+  const v = varfuriBulb(5.65, 8.06, 21.89, 59.57);
+  await gcodeCurat(doc(v, { fel: 'rampa', unghi: 0.5 }, [100, 120]));
+  const c = contur(v);
+  const ib = ineleBuzunar(c, 3, 2.4, []);
+  if (!ib.ok) assert.fail(ib.motiv);
+  const ord = ordineInele(ib.radacini);
+  const bucle = ord.flatMap((x) => x.bucle);
+  const inel3 = ord.find((x) => Math.abs(x.d - 3) < 1e-9)?.bucle[0];
+  const capeteS = bucle.filter((b) => lungimeBucla(b) < Math.PI);
+  if (!inel3) assert.fail('inelul de la 3 mm');
+  assert.equal(capeteS.length, 2, 'două capete scurte');
+  const t = traseuBuzunar(c, ord, { zSigur: 5, avans: 1000, avansPlonjare: 300, sens: 'urcare', raza: 3, adancimi: [3, 6], coborare: { fel: 'rampa', unghi: 0.5 } });
+  if (!t.ok) assert.fail(t.motiv);
+  const pe = (q: Punct, b: Contur): boolean => distantaLaContur(q, b) < 1e-6;
+  for (const z of [-3, -6]) {
+    const drepte: ReturnType<typeof capete> = capete(t.miscari).filter((x) => x.tip === 'taiere' && Math.abs(x.a.z - z) < 1e-9 && Math.abs(x.b.z - z) < 1e-9
+      && Math.hypot(x.b.x - x.a.x, x.b.y - x.a.y) > 1e-9);
+    // Legăturile: mutările drepte care nu stau pe o singură buclă. Fiecare, liberă.
+    const leg: ReturnType<typeof capete> = drepte.filter((x) => !bucle.some((b) => pe(x.a, b) && pe(x.b, b) && pe({ x: (x.a.x + x.b.x) / 2, y: (x.a.y + x.b.y) / 2 }, b)));
+    for (const x of leg) assert.ok(legaturaInBuzunar(x.a, x.b, c, 3), `la Z ${z}: legătura (${x.a.x.toFixed(2)}, ${x.a.y.toFixed(2)}) → (${x.b.x.toFixed(2)}, ${x.b.y.toFixed(2)}), prin perete`);
+    // Cazul cerut: un cap se leagă de pe inelul de la 3 mm (mergând pe el).
+    assert.ok(leg.some((x) => pe(x.a, inel3) && capeteS.some((b) => pe(x.b, b))), `la Z ${z}: un cap legat de pe inelul de la 3 mm`);
   }
 });
 

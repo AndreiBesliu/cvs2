@@ -2344,9 +2344,11 @@ The ramp and the zigzag (and a helix that does not fit) do not go down on a ring
 middle of a pocket barely wider than the cutter): the cutter goes down on the first ring that is long enough, and the short ring
 is cut afterwards, at depth, linked from it in a straight line. If the short ring cannot be reached from where the cutter
 stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
-and links it from there. A short ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter,
-a small lobe beyond a channel narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge.
-The reason says what to do: choose plunging or a smaller cutter.
+and links it from there. If it cannot be reached from that ring either, it is linked from any other ring cut in the pass: the
+cutter lifts, moves above it and goes down on the path already cut, at the plunge feed, then straight to the short ring. A short
+ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter, a small lobe beyond a channel
+narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge. The reason says where it is
+(X and Y on the sheet, as on the rulers) and what to do: choose plunging or a smaller cutter.
 
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths

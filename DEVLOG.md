@@ -24333,3 +24333,23 @@ apoi leagă bucla. Una la care nu se ajunge nici așa se refuză; coborârea pe 
 `coborarePeTura` și turele au plecat. Corpusul recenziei, măsurat înaintea refuzului: se refuză doar găurile izolate. Probele
 întâi (`buzunar.legare.test.ts`, 4 căzute pe 25e40f604), `buzunar.inelMic.test.ts` rescris, amprentele programelor neschimbate;
 manualul în ambele limbi; otrăvurile H01–H12.
+
+## 2026-12-24 — Felia 3.Bt-6: o buclă scurtă se leagă de pe oricare buclă tăiată în trecere, iar refuzul spune unde e (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia lui 3.Bt-5, trimisă de coordonator: `taieMergand` căuta doar pe ultima ancoră a trecerii, deci o buclă
+amânată la care se ajunge de pe un inel tăiat mai devreme era refuzată (canalul cu camera, insulele, cei doi L); „o buclă
+amânată se leagă dacă există un Q liber pe oricare buclă tăiată la −d în trecere”, cu mărunțișurile: legările mergând, mai
+multe într-o trecere („T” și „U”, cinci otrăvuri), grila, timpul, probele ADR-ului, locul în refuz.
+
+**Started:** 24.12, 14:20.
+
+**Completed:** 24.12, 15:35. ADR 0153 („A cincea recenzie”). La capătul trecerii, o buclă amânată pe care n-o leagă nici ancora
+se leagă de pe oricare buclă tăiată în trecere (`taieDeSus`, `legareDeSus`): întâi buclele rădăcinii ei, apoi ale rădăcinilor din
+aceeași bucată de la R − ε (`bucatiRadacini`), punctele la cel mult 0,5 mm; freza se ridică, vine deasupra lui Q și coboară acolo,
+pe drumul tăiat, cu avansul de plonjare, apoi legătura, bucla și, de pe ea, celelalte. Refuzul spune locul buclei (mijlocul
+cutiei, pe foaie; dintre mai multe, cea mai din stânga). Legătura se judecă pe marginea făcută o dată pe traseu (cutiile și
+indexul segmentelor), iar punctul de pe ancoră e `capatBucata` (bit cu bit capătul lui `bucataBuclei`): pieptenele cu 200 de
+capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe primite, octet cu octet; refuzurile, doar pe găurile
+izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
+otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
+H07, H10, H11 mutate pe codul nou.
