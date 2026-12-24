@@ -3219,8 +3219,8 @@ column, most urgent first.
   from here, or has no line end at the end. With one file per bit, **File of the last export** picks which one loads. From the export window, after a successful
   export, **Open in Machine** brings the export's first file here, loaded, without starting it.
   While a job is started and not finished (running, stopped on an error or at a pause in the program), **Last export**,
-  **File…** and **Load received file** (below) are disabled, with the reason next to them: another program loads once the job
-  ends or after **Stop**.
+  **File…** and **Load received file** (below) are disabled, and the reason is written under the buttons: another program loads
+  once the job ends or after **Stop**.
 - **Received job**: an app that sends jobs (for example Easy 3Draw, with “Send to cvs2”) opens cvs2 in a new tab.
   The **Incoming job** dialog says who sends it, from where (an address, or a page opened from a file on your computer) and
   which files, with the board, the bit and the time. **Accept** checks each file like one loaded with **File…** and opens the
@@ -3234,10 +3234,12 @@ column, most urgent first.
   you first: the window shows the current program and the new one, **Replace** can be pressed after a second, and **No** and
   Escape keep yours. The first time you press **Start** on a program that came from an extension, the window shows where it
   came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); after **Start**,
-  the same program doesn’t ask again.
+  the same program doesn’t ask again. A closed extension takes its requests with it: none still on its way opens a window or
+  loads a program.
 - If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
   the subscription panel.
-  If the plan expires while a confirmation window is open, its **Start** no longer starts anything and says why.
+  If the plan expires with the Machine window open, **Start** in a confirmation and **Start anyway** in the WiFi warning no
+  longer start anything, and the Machine window says why.
 - **Start** sends the program line by line, as much as fits in the machine’s memory. The job shows its phase and line.
   **Pause** stops the motion (Hold), **Resume** continues it. A machine error on a line stops the job on hold and lists it;
   **Resume after the error** continues from the first line not yet sent. At a tool change (`M6`) or a pause in the program

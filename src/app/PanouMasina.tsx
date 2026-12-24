@@ -124,6 +124,14 @@ function textProcedura(p: Procedura): string {
   if (s.pas === 'esuat') return t(`masina.palpare.esuat.${s.motiv ?? 'intrerupt'}` as CheieSimpla, { cod: s.cod ?? '' });
   return t(`masina.palpare.pas.${s.pas}` as CheieSimpla);
 }
+/** Originea unei lucrări trimise de o extensie instalată, cum o scrie dialogul primirii (`ORIGINE_EXTENSIE`, `DialogLucrare.tsx`). */
+const ORIGINE_EXTENSIE = 'extensie:';
+/**
+ * Cine a trimis lucrarea primită, de arătat: la o extensie instalată, numele ei, cum îl știe cvs2 (din manifest, în originea
+ * pusă de dialogul primirii), nu `de_la.aplicatie`, scris chiar de ea; altfel, aplicația declarată (felia 3.Bu-4).
+ */
+const trimisaDe = (l: LucrarePrimita): string =>
+  (l.origine.startsWith(ORIGINE_EXTENSIE) ? l.origine.slice(ORIGINE_EXTENSIE.length) : l.de_la.aplicatie);
 const numar = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text.replace(',', '.')));
 const textRefuz = (r: Pick<Refuz, 'cod' | 'linie'>): string => {
   const cod = r.cod === 'fara-wcs' && r.linie !== null ? 'fara-wcs-linie' : r.cod;
@@ -227,8 +235,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
    * amprenta (auditul din 21.12, constatarea 10; felia 3.Bu), apoi pornirea de mai sus.
    */
   const porneste = (): void => {
-    const m = invelis.current;
-    if (m) m.verificaPornire(pornesteVerificat, () => { setRefuz(t('masina.fara-plan')); }); else pornesteVerificat();
+    // Învelișul e pus odată cu fereastra: fără el, nimic (contul și verificarea se judecă doar acolo, felia 3.Bu-4).
+    invelis.current?.verificaPornire(pornesteVerificat);
   };
   const conecteazaSimulata = async (): Promise<void> => {
     const m = await import('../machine/MasinaSimulata.ts');
@@ -281,6 +289,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       // Socotit văzut, avertismentul ferestrei se închide: altfel, după „Da” la o confirmare care l-a arătat, „Pornește oricum”
       // ar rămâne pe ecran cât rulează lucrarea (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
       avertizat: () => { avertizatWifi = true; setAvertismentWifi(false); },
+      faraPlan: () => { setRefuz(t('masina.fara-plan')); },
     });
     invelis.current = m;
     masinaPentruExtensii.scrie(m);
@@ -291,6 +300,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     };
   }, []);
   useEffect(() => { onModal(cerereExtensie !== null); }, [cerereExtensie]);
+  // Avertismentul căderii WiFi-ului e al legăturii de acum: deconectată (sau căzută), caseta pleacă, altfel ar reapărea singură,
+  // cu „Pornește oricum”, la legătura următoare, chiar spre altă mașină (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
+  useEffect(() => { if (!conectat) setAvertismentWifi(false); }, [conectat]);
   /** Escape închide doar ce e deschis în fereastră (ADR 0132 §8): formularul WiFi, o confirmare. Nu trimite nimic la mașină. */
   const tasta = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.key !== 'Escape') return;
@@ -526,9 +538,11 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
                 if (fis) void fis.arrayBuffer().then((b) => incarca(new Uint8Array(b), 'fisier', fis.name));
               }} />
           </div>
+          {/* Motivul butoanelor oprite, și la vedere: pe o tabletă, `title` nu se vede (a treia recenzie a lui 3.Bu, felia 3.Bu-4). */}
+          {incarcareOprita && <p className="masina-motiv" data-testid="masina-motiv-incarcare">{t('motiv.masina-lucrare-pornita')}</p>}
           {lucrarePrimita && (
             <div data-testid="masina-primita">
-              <p className="masina-nota">{t('masina.primit.titlu', { titlu: lucrarePrimita.titlu || '—', aplicatie: lucrarePrimita.de_la.aplicatie })}</p>
+              <p className="masina-nota">{t('masina.primit.titlu', { titlu: lucrarePrimita.titlu || '—', aplicatie: trimisaDe(lucrarePrimita) })}</p>
               {lucrarePrimita.acceptate.length > 0 && (
                 <div className="masina-butoane">
                   <select value={primitAles} data-masina="primit-fisier" aria-label={t('masina.primit.fisier')}

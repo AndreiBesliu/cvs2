@@ -39,6 +39,7 @@ function servicii(m: MasinaPentruExtensii | null, extra: Partial<ServiciiMasina>
     activ: true,
     masina: () => m,
     asteapta: async () => { s.asteptate += 1; return m; },
+    oprita: () => false,
     trimite: async (l: unknown, e: ExtensieMasina) => { s.trimise.push([l, e.id]); return { tip: 'primit' }; },
     ...extra,
   };
@@ -90,6 +91,20 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
   assert.deepEqual(await cere('incarca', ['a.nc', 'G54\n'], servicii(null)), { ok: false, eroare: 'masina:indisponibila' });
   const rau = masina({ ok: false, cod: 'program:fara-wcs:3' });
   assert.deepEqual(await cere('incarca', ['a.nc', 'G0 X1\n'], servicii(rau.m)), { ok: false, eroare: 'masina:program:fara-wcs:3' });
+});
+
+test('încărcarea unei extensii oprite între timp (cadrul scos): refuzată, fără fereastra Mașina montată și fără încărcare (felia 3.Bu-4)', async () => {
+  // Oprită înaintea citirii datelor: nici fereastra Mașina nu se mai montează.
+  const a = masina();
+  const sa = servicii(a.m, { oprita: () => true });
+  assert.deepEqual(await cere('incarca', ['a.nc', 'G54\n'], sa), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual([sa.asteptate, a.cereri], [0, []]);
+  // Oprită cât se montează fereastra Mașina (până la 10 s): programul nu mai ajunge la ea.
+  const b = masina();
+  let oprita = false;
+  const sb = servicii(b.m, { oprita: () => oprita, asteapta: async () => { oprita = true; return b.m; } });
+  assert.deepEqual(await cere('incarca', ['a.nc', 'G54\n'], sb), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual(b.cereri, []);
 });
 
 test('pornirea, reluarea, pauza și oprirea trec la fereastra Mașina, cu numele extensiei și id-ul ei; fără ea, nicio legătură', async () => {

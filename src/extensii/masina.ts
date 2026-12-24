@@ -23,6 +23,11 @@ export type ServiciiMasina = {
   readonly masina: () => MasinaPentruExtensii | null;
   /** Același, după ce fereastra Mașina se montează (ascunsă), dacă n-a fost deschisă; null dacă nu vine. */
   readonly asteapta: () => Promise<MasinaPentruExtensii | null>;
+  /**
+   * Extensia s-a oprit (cadrul scos): o cerere încă în drum nu mai ajunge la fereastra Mașina și n-o mai montează (felia
+   * 3.Bu-4).
+   */
+  readonly oprita: () => boolean;
   /** Lucrarea, prin dialogul primirii: mesajul `primit` (și „renuntat”), sau null pentru o lucrare fără forma protocolului. */
   readonly trimite: (lucrare: unknown, ext: ExtensieMasina) => Promise<unknown>;
 };
@@ -51,7 +56,11 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       if (date === null) return refuz('date');
       if (date.size > OCTETI_PROGRAM) return refuz('prea-mare');
       const octeti = new Uint8Array(await date.arrayBuffer());
+      // Extensia oprită cât se citeau datele sau cât se monta fereastra Mașina (până la 10 s): anularea n-a avut încă ce închide,
+      // deci cererea se oprește aici, fără fereastra de înlocuire și fără program pus pe tăcute (a treia recenzie a lui 3.Bu).
+      if (s.oprita()) return refuz('renuntat');
       const m = await s.asteapta();
+      if (s.oprita()) return refuz('renuntat');
       return m ? din(await m.incarca(nume, octeti, ext.nume, ext.id)) : refuz('indisponibila');
     }
     case 'porneste':

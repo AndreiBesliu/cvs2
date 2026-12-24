@@ -86,6 +86,11 @@ export type FereastraInvelis = {
   readonly incarcat: (nume: string, extensie: string) => void;
   /** O pornire confirmată prin WiFi: omul a văzut avertismentul căderii legăturii. */
   readonly avertizat: () => void;
+  /**
+   * Contul nu mai permite pornirea pe care omul a cerut-o (Pornește, „Pornește oricum”, „Da” la o confirmare): fereastra spune
+   * de ce (felia 3.Bu-4).
+   */
+  readonly faraPlan: () => void;
 };
 
 /** Numărul ultimei confirmări: fiecare își are fereastra ei (și întârzierea butonului). */
@@ -94,12 +99,12 @@ let nrConfirmare = 0;
 /** Învelișul, cu ce îi trebuie ferestrei Mașina în plus față de gazda extensiilor. */
 export type InvelisMasina = MasinaPentruExtensii & {
   /**
-   * Pornește cerut de om din fereastră (butonul, paleta; felia 3.Bu): pe un program venit de la o extensie, prima dată, întâi
-   * confirmarea, cu numele extensiei și amprenta; apoi `apoi`. Pe programul omului, sau după o confirmare, `apoi` pe loc.
-   * La „Da”, contul se judecă din nou (ADR 0116 §9, ca la pornirea cerută de extensie): dacă între timp nu mai permite
-   * pornirea, `refuz` primește motivul, iar `apoi` nu vine (felia 3.Bu-3).
+   * Pornește cerut de om din fereastră (butonul, paleta, „Pornește oricum”; felia 3.Bu): pe un program venit de la o extensie,
+   * prima dată, întâi confirmarea, cu numele extensiei și amprenta; apoi `apoi`. Pe programul omului, sau după o confirmare,
+   * `apoi` pe loc. Contul (ADR 0116 §9) se judecă întâi, pe orice drum (felia 3.Bu-4), și din nou la „Da” (felia 3.Bu-3): dacă
+   * nu permite pornirea, fereastra spune de ce (`faraPlan`), iar `apoi` nu vine.
    */
-  verificaPornire(apoi: () => void, refuz?: (cod: string) => void): void;
+  verificaPornire(apoi: () => void): void;
 };
 
 /** Învelișul senderului pentru extensii: o singură confirmare așteaptă odată. */
@@ -112,6 +117,9 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
   let incarcatDe: { readonly program: ProgramIncarcat; readonly extensie: string; readonly id: string } | null = null;
   // Programul de la o extensie pe care omul l-a văzut într-o confirmare de pornire (a extensiei sau a ferestrei).
   let confirmat: ProgramIncarcat | null = null;
+  // Anulările fiecărei extensii, după id: o încărcare începută înaintea anulării și încă în drum (citirea programului, SHA-256)
+  // se termină refuzată, fără fereastră și fără program pus (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
+  const anulari = new Map<string, number>();
   const deLaAcum = (): { readonly extensie: string; readonly id: string } | null => {
     const p = s.stare().flux.program;
     return p !== null && incarcatDe?.program === p ? incarcatDe : null;
@@ -142,6 +150,8 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
         if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }
         if (fel === 'porneste') {
           const cod = refuzPornire(acum, f.permis());
+          // Omul a apăsat „Da” și nu pornește nimic: un plan expirat între timp se spune și în fereastră, nu doar extensiei.
+          if (cod === 'fara-capabilitate') f.faraPlan();
           if (cod) { rezolva({ ok: false, cod }); return; }
           if (acum.transport === 'retea') f.avertizat();
           confirmat = program;
@@ -169,7 +179,9 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
     incarca: async (nume, octeti, extensie, id = extensie) => {
       const inainte = ocupat();
       if (inainte) return inainte;
+      const anulare = anulari.get(id) ?? 0;
       const rez = await incarcaProgram(octeti, { sursa: 'fisier' });
+      if ((anulari.get(id) ?? 0) !== anulare) return { ok: false, cod: 'renuntat' };
       if (!rez.ok) return { ok: false, cod: `program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie + 1}`}` };
       const dupa = ocupat();
       if (dupa) return dupa;
@@ -218,11 +230,15 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
       return { ok: true, rezultat: null };
     },
     anuleaza: (id) => {
+      if (id !== undefined) anulari.set(id, (anulari.get(id) ?? 0) + 1);
       // O verificare a pornirii e a omului, nu a extensiei: o extensie oprită n-o închide; demontarea ferestrei, da. Extensia se
       // judecă după id, ca la `incarca`: alta cu același nume, oprită, nu închide cererea celei care a cerut (felia 3.Bu-3).
       if (cerere && (id === undefined || (cerere.fel !== 'verifica' && cerere.id === id))) cerere.raspunde(false);
     },
-    verificaPornire: (apoi, refuz) => {
+    verificaPornire: (apoi) => {
+      // Contul, pe orice drum spre pornire din fereastră: și pe programul omului, și pe unul confirmat, și la „Pornește oricum”
+      // din avertismentul WiFi, care se vede și după ce planul a expirat (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
+      if (!f.permis()) { f.faraPlan(); return; }
       const p = s.stare().flux.program;
       const al = deLaAcum();
       if (p === null || al === null || confirmat === p) { apoi(); return; }
@@ -238,7 +254,7 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
           if (!da || s.stare().flux.program !== p) return;
           // Contul, judecat din nou, ca la pornirea cerută de extensie (`intreaba`): un plan expirat cât era deschisă fereastra nu
           // pornește, iar nimic nu se socotește văzut (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
-          if (!f.permis()) { refuz?.('fara-capabilitate'); return; }
+          if (!f.permis()) { f.faraPlan(); return; }
           // Prin WiFi, fereastra confirmării a arătat avertismentul căderii legăturii: ține loc de cel al ferestrei Mașina, ca
           // între „Da” și pornire să nu rămână o fereastră deschisă în care extensia să schimbe programul (recenzia lui 3.Bu).
           if (c.wifi && s.stare().transport === 'retea') f.avertizat();

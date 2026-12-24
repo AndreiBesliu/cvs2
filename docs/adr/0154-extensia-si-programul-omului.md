@@ -86,6 +86,34 @@ Probele întâi, căzute pe codul de dinainte: trei în browser (avertismentul p
 pe mașina simulată, cu „Fișier…”, „Ultimul export” și rândul din paletă; „Încarcă lucrarea”) și trei unitare (anularea după id,
 contul la „Da”, serviciul care dă id-ul și la `porneste` / `reia`), plus regula încărcării pe toate fazele.
 
+**A treia recenzie (24.12, felia 3.Bu-4).** Recenzia de rezervă a lui 3.Bu-3 (patru recenzenți, fiecare cu un sceptic, cu
+experimente în browser) a confirmat reparațiile, dar a găsit goluri de același fel:
+
+- **„Pornește oricum” nu judeca planul contului.** Caseta avertismentului WiFi se vede și după ce planul a expirat (fereastra
+  Mașina rămâne montată), iar pe programul omului sau pe unul deja confirmat drumul ei pornea fără să întrebe contul. Acum
+  `verificaPornire` judecă întâi contul, pe orice drum din fereastră (butonul, paleta, „Pornește oricum”), iar fereastra spune
+  de ce (`faraPlan`, „Planul contului tău nu include pornirea unei lucrări.”). La fel la „Da” într-o pornire cerută de o
+  extensie: înainte, refuzul pleca doar spre extensie.
+- **Avertismentul rămânea în stare după Deconectează** și reapărea singur, cu „Pornește oricum”, la legătura WiFi următoare,
+  chiar spre altă mașină. Acum pleacă odată cu legătura (deconectată sau căzută).
+- **Anularea nu prindea o încărcare încă pe drum.** Cererea `incarca` a unei extensii se face după citirea datelor, după
+  montarea ferestrei Mașina (până la 10 s) și după citirea programului (SHA-256): o extensie oprită între timp își vedea apoi
+  fereastra „vrea să înlocuiască programul”, iar fără program pe ecran programul ei se punea pe tăcute. Acum serviciul se
+  oprește după fiecare așteptare dacă extensia s-a oprit (`ServiciiMasina.oprita`, pus de cadru), iar fereastra ține o
+  generație a anulărilor pe id: o încărcare începută înaintea anulării se termină refuzată (`renuntat`), fără fereastră și
+  fără program pus.
+- **Motivele promise de manual:** motivul butoanelor de încărcare oprite stă acum și sub ele, la vedere (pe o tabletă, `title`
+  nu se vede).
+- **„Lucrarea primită”** spune extensia cum o știe cvs2 (numele ei instalat, din originea pusă de dialogul primirii), nu
+  `de_la.aplicatie`, scris de ea.
+
+Tot recenzia a arătat că nota de aici despre rândul „Pornește” din paletă era greșită: rândul judecă și el contul
+(`capabilitate: 'masina'`, în registrul creat cu `contulPermite`), deci nota a plecat. Probele întâi, căzute pe codul de
+dinainte: șase în browser (planul expirat la „Pornește oricum” și la „Da” al unei porniri cerute de extensie, avertismentul
+după Deconectează, motivul la vedere pe o eroare și pe o pauză `M0`, numele extensiei la „Lucrarea primită”) și trei unitare
+(contul pe orice drum, încărcarea anulată pe drum, serviciul unei extensii oprite); regula încărcării pe faze are acum fazele
+scrise toate, pe hârtie (`satisfies Record<Faza, boolean>`). Fluxul nu s-a schimbat.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -93,9 +121,8 @@ contul la „Da”, serviciul care dă id-ul și la `porneste` / `reia`), plus r
 - Easy 3Draw scrie „Ai ales să nu pornești.” și când omul refuză înlocuirea programului (`incarca` întoarce tot
   `masina:renuntat`): textul se îndreaptă cu o versiune nouă a pachetului, pe linia atelierului.
 - Proba manualului nu citește fereastra confirmării (`ConfirmareMasina.tsx`), doar butoanele ferestrei Mașina.
-- Rândul „Pornește” din paletă (și din meniurile Clasicului) nu judecă contul, cum face butonul (oprit, cu „Abonamentul…”):
-  cu planul expirat, pornește programul omului (unul venit de la o extensie e oprit la „Da”, din 3.Bu-3). Rămâne pentru o felie
-  a lui, cu proba pe un cont expirat.
+- Dialogul primirii unei lucrări trimise de o extensie (`masina.trimite`) rămâne deschis după ce extensia se închide: lucrarea
+  ajunge doar la „Lucrarea primită”, iar nimic nu se încarcă și nu pornește singur.
 
 ## Se redeschide dacă
 

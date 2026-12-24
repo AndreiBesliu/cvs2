@@ -72,7 +72,8 @@ o('P09', FLX, '  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBann
 o('P10', MEX, "    if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }\n", '', 'pure', 'două întrebări odată')
 o('P11', MEX, "        if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea pornește alt program decât cel arătat')
 o('P12', MEX, "        if (r.eveniment !== eveniment) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea reia altfel decât s-a arătat')
-o('P13', MEX, "          const cod = refuzPornire(acum, f.permis());\n          if (cod) { rezolva({ ok: false, cod }); return; }\n          if (acum.transport", "          if (acum.transport", 'pure', 'contul nejudecat din nou la confirmare')
+# P13, mutată în 3.Bu-4 (24.12): între judecată și refuz, fereastra află planul expirat.
+o('P13', MEX, "          if (cod) { rezolva({ ok: false, cod }); return; }\n          if (acum.transport", "          if (acum.transport", 'pure', 'contul nejudecat din nou la confirmare')
 o('P14', MEX, "raspunde: (da) => {\n        if (cerere !== c) return;\n", "raspunde: (da) => {\n", 'pure', 'un al doilea răspuns la aceeași întrebare contează')
 o('P15', MEX, "\n        if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n", '\n', 'pure', '„Nu” pornește')
 o('P16', MEX, "          if (acum.transport === 'retea') f.avertizat();\n", '', 'pure', 'avertismentul WiFi necontat la o pornire confirmată')

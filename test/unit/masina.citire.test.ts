@@ -244,7 +244,7 @@ function sesiuneFalsa(st: StareSesiune, raspuns: { rezultat: RezultatComanda; da
   };
   return { s, citiri: () => citiri };
 }
-const fereastra = (): FereastraInvelis => ({ nume: () => null, permis: () => true, confirmare: () => {}, incarcat: () => {}, avertizat: () => {} });
+const fereastra = (): FereastraInvelis => ({ nume: () => null, permis: () => true, confirmare: () => {}, incarcat: () => {}, avertizat: () => {}, faraPlan: () => {} });
 
 test('învelișul: Setările primesc doar liniile $N=… ale răspunsului; erorile, pierderea și golul ca motive', async () => {
   const date = ['$0=10', '[MSG:ceva]', '$110=500.000', 'Grbl ceva', '$130=200.000'];
@@ -286,7 +286,7 @@ test('extensiile nu primesc citirea: serviciul `masina` n-o știe', async () => 
   const f = sesiuneFalsa(sesiune({}), { rezultat: 'ok', date: ['$0=10'] });
   const m = invelisMasina(f.s, fereastra());
   const r = await servesteMasina({ id: 'x', nume: 'X', permisiuni: ['masina'] }, 'citesteSetari', [],
-    { activ: true, masina: () => m, asteapta: () => Promise.resolve(m), trimite: () => Promise.resolve(null) });
+    { activ: true, masina: () => m, asteapta: () => Promise.resolve(m), oprita: () => false, trimite: () => Promise.resolve(null) });
   assert.deepEqual(r, { ok: false, eroare: 'masina:necunoscut' });
   assert.equal(f.citiri(), 0);
 });
