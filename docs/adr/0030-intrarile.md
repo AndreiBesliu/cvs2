@@ -176,7 +176,8 @@ lată cât D, a buclei vecine cât freza ei, deci materialul rămas era 1 + R �
 groasă (o intrare Ø3 lângă o buclă Ø12: fantele se suprapuneau cu 2 mm). Acum pragul e (D + D_buclei) / 2 + 1, cu
 D_buclei diametrul frezei tăieturii buclei. Cu freze egale, (D + D) / 2 e chiar D în virgulă mobilă, deci programele de
 azi rămân octet cu octet; se schimbă doar intrările de lângă o buclă cu altă freză. Degajările (ADR 0032 §5 a) fac
-aceeași promisiune cu același prag: felia lor, 10.9↑g-7.
+aceeași promisiune cu același prag: în aceeași felie, pragul lor e la fel. Oracolul intrărilor primește diametrul fiecărei
+bucle cu urechi (`Lumea.urechite[].D`); poarta îl folosește tot cu un singur D pe foaie.
 
 ## Ce am respins
 

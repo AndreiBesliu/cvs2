@@ -24295,16 +24295,18 @@ octet.
 probă (vecinii sub prag se măsoară, intrarea pătratului din mijloc rămâne omisă, deci H01 cade și aici); cifra de după din
 fișă îndreptată (4 pe piesă); precizarea în ADR 0030. Otrăvurile 10.9g 6 / 6; programul, octet cu octet.
 
-## 2026-12-24 — Felia 10.9↑g-6: intrările lângă o buclă tăiată cu altă freză (Model: Claude Opus 5.5)
+## 2026-12-24 — Felia 10.9↑g-6: intrările și degajările lângă o buclă tăiată cu altă freză (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui 10.9↑g-4: pragul condiției c (ADR 0030 §3 c) nu ține promisiunea de 1 mm de
-material între fante când frezele diferă; felie separată, care mișcă mașina, cu probele întâi.
+material între fante când frezele diferă; apoi „da, degajările intră în aceeași felie”, cu corpusul octet cu octet, oracolul
+vechi care refuză și cel nou care primește, și o otravă pe fiecare jumătate a pragului.
 
 **Started:** 24.12, 15:55.
 
-**Completed:** 24.12, 16:26. Pragul (D + D_buclei) / 2 + 1 în `job.ts`; `Lumea` din oracolul intrărilor cu diametrul fiecărei
-bucle; `cam.intrari.freze.test.ts` (cazul A / B pe hârtie, prin oracol; freze egale neschimbate; pragul nu e mai strict);
-ADR 0030, precizarea. Otrăvurile 10.9g6 5 / 5.
+**Completed:** 24.12, 17:30. `pragIntre` în `job.ts` (intrările, degajările față de buclele vecine și de degajările altor
+bucle); `Lumea` din oracolul intrărilor cu diametrul fiecărei bucle; `cam.intrari.freze.test.ts` și
+`cam.degajari.freze.test.ts`; ADR 0030 și ADR 0032, precizările. Corpusul și plăcile: 26 de programe, niciunul schimbat.
+Otrăvurile 10.9g6 8 / 8.
 
 ## 2026-12-24 — Felia 3.Bu: extensia și programul omului (Model: Claude Opus 5.5)
 

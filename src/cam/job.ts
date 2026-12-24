@@ -848,6 +848,13 @@ export function programDinDocument(
   /** Pragul degajărilor și al intrărilor unei tăieturi: diametrul sculei ei plus 1 mm (ADR 0032 §5 a). */
   const pragDe = (iu: number): number => (taieturi[iu]?.scula.diametru ?? 0) + MARJA_SCHELET;
   /**
+   * Pragul dintre o fantă a tăieturii iu și o buclă (sau degajare) a tăieturii ib: între ele rămâne 1 mm de material, deci
+   * (D_iu + D_ib) / 2 + 1 (ADR 0030 §3 c, ADR 0032 §5 a, felia 10.9↑g-6). Cu freze egale, exact `pragDe(iu)`: (D + D) / 2
+   * e chiar D în virgulă mobilă.
+   */
+  const pragIntre = (iu: number, ib: number): number =>
+    ((taieturi[iu]?.scula.diametru ?? 0) + (taieturi[ib]?.scula.diametru ?? 0)) / 2 + MARJA_SCHELET;
+  /**
    * Distanța de la x la bucla jb a tăieturii iu e cel puțin `prag`; cutiile sunt o margine de jos, deci o sar pe cele
    * departe. `strict`: cu marja din `departeCutii`, ca o pereche sărită să primească exact răspunsul măsurat (intrările,
    * felia 10.9↑g-2); degajările păstrează filtrul de dinainte, cu aproximarea lui de câțiva ulp (ADR 0030 §3 c).
@@ -870,7 +877,7 @@ export function programDinDocument(
   const candidati: readonly (readonly Candidat[])[] = taieturi.map((u, iu) => {
     const bs = bucleToate[iu] ?? [];
     if (!u.colturi || (u.latura !== 'exterior' && u.latura !== 'interior') || bs.length === 0) return [];
-    const R = u.scula.diametru / 2, prag = pragDe(iu);
+    const R = u.scula.diametru / 2;
     const curat = curataIntrare(conturDe(u));
     const element = curat.ok ? curat.contur : conturDe(u);
     conturCurat[iu] = element;
@@ -882,7 +889,7 @@ export function programDinDocument(
       if (j < 0) continue;
       const drum: Contur = { inchis: false, varfuri: [{ p: d.q, s: LINIE }, { p: d.e, s: LINIE }] };
       const cutie = cutieContur(drum);
-      const departe = bucleToate.every((bb, ib) => bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, prag)));
+      const departe = bucleToate.every((bb, ib) => bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragIntre(iu, ib))));
       segmente ??= segmenteCuCutii(element);
       rez.push({ d, j, drum, cutie, departe, pereti: departeDePereti(element, u.latura, R, d, MARJA_SCHELET, segmente) });
     }
@@ -898,11 +905,13 @@ export function programDinDocument(
     const prag = pragDe(iu), latura = u.latura, R = u.scula.diametru / 2;
     return (candidati[iu] ?? []).every((y) => y === x || y.j !== x.j || !y.departe || !materialIntre(x.d, y.d, element, latura, prag, R));
   };
-  /** Drumul candidatului (iu, j) stă la cel puțin D + 1 mm de drumurile candidate ale celorlalte bucle. */
+  /** Drumul candidatului (iu, j) stă la cel puțin (D + D_ib) / 2 + 1 mm de drumurile candidate ale celorlalte bucle. */
   const departeDeDegajari = (x: Candidat, iu: number): boolean => {
-    const prag = pragDe(iu);
-    return candidati.every((cs, ib) => cs.every((y) => !y.departe
-      || (ib === iu && y.j === x.j) || distantaCutii(x.cutie, y.cutie) >= prag || apropiereContururi(x.drum, y.drum, prag).distanta >= prag));
+    return candidati.every((cs, ib) => {
+      const prag = pragIntre(iu, ib);
+      return cs.every((y) => !y.departe
+        || (ib === iu && y.j === x.j) || distantaCutii(x.cutie, y.cutie) >= prag || apropiereContururi(x.drum, y.drum, prag).distanta >= prag);
+    });
   };
   /** Cât trece discul frezei (raza R) de fiecare latură a foii, pe un traseu (măsura ieșirii din foaie). */
   const iese = (x: Contur, R: number): Depasire => depasire(largita(cutieContur(x), R), foaie.stoc.latime, foaie.stoc.inaltime, PRAG_REZOLUTIE);
@@ -1507,7 +1516,7 @@ export function programDinDocument(
           // (marja din `departeCutii`, felia 10.9↑g-2), deci exact răspunsul măsurării.
           const cs = cutieContur(semicerc);
           return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)
-            || departeDeBucla(semicerc, cs, iu, jb, (D + (taieturi[iu]?.scula.diametru ?? D)) / 2 + MARJA_SCHELET, true)));
+            || departeDeBucla(semicerc, cs, iu, jb, pragIntre(it, iu), true)));
         };
         let sAles = 0;
         const ales = alegeIntrarea(c, t.sens, raza, (semicerc, s) => {

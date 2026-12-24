@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programDinDocument } from '../../src/cam/job.ts';
 import type { Document } from '../../src/model/document.ts';
-import { incapeTot, parteDeseu, semicercul, type Lumea } from '../oracles/intrari.ts';
+import { alegerileAcceptate, buclaAnalitica, candidatii, incapeTot, lumea, parteDeseu, semicercul, type Lumea } from '../oracles/intrari.ts';
 import { regiuneDinDocument } from '../oracles/regiune.ts';
 import { docDin, ID } from './ajutor-document.ts';
 
@@ -105,4 +105,26 @@ test('felia 10.9↑g-6: la 8 mm de traseul vecinei, sub (3 + 12) / 2 + 1, intrar
   const rapid = m.slice(i).find((x) => x.tip === 'rapida' && 'la' in x && x.la.X !== undefined);
   assert.ok(rapid && 'la' in rapid);
   assert.deepEqual([rapid.la.X, rapid.la.Y], [14, 84.5]);
+});
+
+test('felia 10.9↑g-6: alegerea oracolului intrărilor: cel vechi (un singur D pe foaie) refuză programul, cel nou îl primește', () => {
+  // Oracolul vechi socotește bucla lui B cu raza lui A (1,5) și pragul D + 1 = 4: alege intrarea din dreapta. Cel nou ia
+  // bucla lui B cu raza ei (6) și pragul (3 + 12) / 2 + 1 = 8,5: alege latura de sus, ca programul.
+  const doc = documentAB();
+  const reg = regiuneDinDocument(doc as unknown as Parameters<typeof regiuneDinDocument>[0]);
+  const iA = reg.inele.findIndex((x) => x.idLume === 'A/A');
+  const drumB = reg.taieturi.get('B/B')?.contur?.drumIdeal(6, 'exterior');
+  const sens = doc.piese.find((p) => p.id === 'A')?.operatii[0]?.sens ?? 'urcare';
+  const b = buclaAnalitica(reg, iA, 'exterior', 1.5, sens);
+  assert.ok(iA >= 0 && drumB && b);
+  const vechi = lumea(reg, { latime: 120, inaltime: 100 }, 3);
+  const nou: Lumea = { ...vechi, urechite: vechi.urechite.map((u) => (u.id === 'B/B' ? { ...u, drum: drumB, D: 12 } : u)) };
+  // A are urechi: bucla ei se sare o dată, iar coloanele urechilor ei proprii se judecă (ADR 0031, precizarea din 10.10).
+  const proprii = { numar: 2, latime: 8, grosime: 2 };
+  const alege = (l: Lumea) => alegerileAcceptate((a) => incapeTot(reg, iA, a, 1.5, l, b, 'A/A', 'exterior', true, proprii).verdict, 3, parteDeseu(sens), candidatii(b));
+  const av = alege(vechi), an = alege(nou);
+  assert.equal(av.length, 1);
+  assert.equal(an.length, 1);
+  assert.deepEqual(av[0] && [av[0].p0.x, av[0].p0.y, av[0].rho], [33.5, 50, 3], 'oracolul vechi: intrarea din dreapta, deci refuză programul');
+  assert.deepEqual(an[0] && [an[0].p0.x, an[0].p0.y, an[0].rho], [17, 81.5, 3], 'oracolul nou: latura de sus, ca programul');
 });

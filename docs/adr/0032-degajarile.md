@@ -62,8 +62,9 @@ dreptunghiul cu colțuri rotunjite n-au colțuri de degajat.
 - **Cu intrări (ADR 0030, 0031):** dacă p₀ e un colț de degajat, drumul se face la sfârșitul buclei, înaintea ieșirii.
 
 **5. Condițiile.** O degajare se face doar dacă:
-- **a. buclele vecine:** drumul [Q, E] stă la cel puțin D + 1 mm (`MARJA_SCHELET`) de traseul oricărei **alte** bucle de
-  pe foaie (alte tăieturi și celelalte bucle ale aceleiași tăieturi). Între crestătură și fanta vecină rămâne măcar 1 mm
+- **a. buclele vecine:** drumul [Q, E] stă la cel puțin (D + D_buclei) / 2 + 1 mm (`MARJA_SCHELET`) de traseul oricărei
+  **alte** bucle de pe foaie (alte tăieturi și celelalte bucle ale aceleiași tăieturi), cu D_buclei freza care o taie (cu
+  freze egale, D + 1; precizarea din 24.12.2026). Între crestătură și fanta vecină rămâne măcar 1 mm
   de material;
 - **b. urechile buclei înseși:** drumul [Q, E] stă la cel puțin D de coloana fiecărei urechi a buclei, numărată de la
   pornirea buclei (ADR 0031, precizarea din 10.10).
@@ -159,6 +160,14 @@ Avertismentele (degajarea omisă) se arată sub rezultat, ca la intrări.
   profilului în Q.
 - **Timpul.** Distanțele de la §5 a se socotesc exact doar unde cutiile nu le despart deja (cutia e o margine de jos):
   1600 de găuri cu dog-bone, 1,3 s în loc de 13 s. Un index spațial vine cu foile mari (etapa 12).
+
+**Precizarea din 24.12.2026** (felia 10.9↑g-6, recenzia lui 10.9↑g-4; pre-existent, ca la ADR 0030 §3 c). Pragul a era
+D + 1, cu D freza degajării, deci „măcar 1 mm de material” ținea doar cu freze egale: o degajare Ø3 lângă o buclă Ø12
+își intra crestătura în fanta ei. Acum, față de traseul altei bucle și față de drumul candidat al unei degajări a altei
+bucle, pragul e (D + D_celeilalte) / 2 + 1. Între degajările aceleiași bucle (condiția e, ADR 0134 §3) freza e aceeași,
+deci pragul rămâne D + 1. Cu freze egale, (D + D) / 2 e chiar D, deci programele de azi rămân octet cu octet. Oracolul
+degajărilor (`judecaFoaia`) are încă un singur D pe foaie: programele cu freze amestecate le judecă doar probele pe hârtie
+(`cam.degajari.freze.test.ts`).
 
 ## Ce am respins
 

@@ -10,18 +10,18 @@ def o(id, fis, vechi, nou, set, ce):
 
 J = 'src/cam/job.ts'
 G = 'src/geom/apropiere.ts'
-V = "            || departeDeBucla(semicerc, cs, iu, jb, (D + (taieturi[iu]?.scula.diametru ?? D)) / 2 + MARJA_SCHELET, true)));"
+V = "            || departeDeBucla(semicerc, cs, iu, jb, pragIntre(it, iu), true)));"
 
 o('H01', J, V, "            || true));", 'pe', 'filtrul lasă afară orice pereche reală: intrarea taie legătura altei bucle cu urechi')
 o('H02', J, V, "            || departeDeBucla(semicerc, cs, iu, jb, MARJA_SCHELET, true)));", 'pe', 'pragul fără diametrul frezei')
 o('H03', J, "          const cs = cutieContur(semicerc);", "          const cs = cutieContur(c);", 'pe', 'cutia buclei în locul cutiei semicercului')
-o('H04', J, V, "            || apropiereContururi(semicerc, bucleToate[iu]?.[jb] ?? semicerc, (D + (taieturi[iu]?.scula.diametru ?? D)) / 2 + MARJA_SCHELET).distanta >= (D + (taieturi[iu]?.scula.diametru ?? D)) / 2 + MARJA_SCHELET));", 'pe', 'fără filtru: perechile cresc iar cu pătratul pieselor')
+o('H04', J, V, "            || apropiereContururi(semicerc, bucleToate[iu]?.[jb] ?? semicerc, pragIntre(it, iu)).distanta >= pragIntre(it, iu)));", 'pe', 'fără filtru: perechile cresc iar cu pătratul pieselor')
 o('H05', G, "  contorApropieri.n++;\n", "", 'pe', 'contorul nu mai numără')
 # Felia 10.9↑g-2 (recenzia de rezervă): marja filtrului strict.
 o('H06', G, "  return distantaCutii(a, b) >= prag + MARJA_CUTII;", "  return distantaCutii(a, b) >= prag;", 'pe', 'filtrul fără marjă: cutiile la prag sar o pereche aflată cu câțiva ulp sub el')
 
 # Felia 10.9↑g-3 (recenzia lui 10.9↑g-2): fiecare ramură atinsă de o probă a feliei.
-o('H07', J, V, "            || departeDeBucla(semicerc, cs, iu, jb, (D + (taieturi[iu]?.scula.diametru ?? D)) / 2 + MARJA_SCHELET)));", 'pe', 'intrările fără filtrul strict: documentul la ulp își primește intrarea')
+o('H07', J, V, "            || departeDeBucla(semicerc, cs, iu, jb, pragIntre(it, iu))));", 'pe', 'intrările fără filtrul strict: documentul la ulp își primește intrarea')
 # H08 era chiar H03 (aceeași ancoră, același înlocuitor): scoasă în felia 10.9↑g-4, iar H03 rulează acum pe setul „pe”.
 o('H09', J, "    const cb = cutiiBucle[iu]?.[jb];", "    const cb = cutiiBucle[iu]?.[0];", 'pe', 'cutia primei bucle pentru toate buclele tăieturii (haltera)')
 
