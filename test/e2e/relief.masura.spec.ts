@@ -90,6 +90,16 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   await expect(greutate).toHaveText('—');
   await densitate.fill('750');
   await expect(greutate).toHaveText('3,8 g');
+  // Cu separator de mii („1.190”, plexiglasul), refuzată cu motivul ei: citită ca zecimală ar fi 1,19 kg/m³, iar greutatea ar
+  // ieși de 1 000 de ori mai mică. Densitatea primită rămâne cea de dinainte (felia 28.1↑v-4).
+  await densitate.fill('1.190');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Fără puncte sau virgule pentru mii: scrie 1190.');
+  await expect(densitate).toHaveAttribute('aria-invalid', 'true');
+  await expect(greutate).toHaveText('3,8 g');
+  await densitate.fill('1190');
+  await expect(greutate).toHaveText('6,1 g');
+  await densitate.fill('750');
+  await expect(greutate).toHaveText('3,8 g');
 
   // Materialul foii „MDF alb 18”: densitatea din listă (750), câmpul gol (densitatea scrisă era a foii fără material).
   await material(page, 'MDF alb 18');
@@ -133,6 +143,12 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   await page.locator('[data-camp="fin-plan-zero"]').fill('8');
   await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
   await expect(page.locator('[data-camp="fin-plan-zero"]')).toHaveValue('8');
+  // Un plan zero fracționar se scrie cu virgula limbii (felia 28.1↑v-4), apoi înapoi la 8.
+  await page.locator('[data-camp="fin-plan-zero"]').fill('7,5');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
+  await expect(page.getByTestId('relief-masura-fata')).toContainText('la 7,5 mm deasupra lui');
+  await page.locator('[data-camp="fin-plan-zero"]').fill('8');
+  await page.locator('[data-camp="fin-plan-zero"]').press('Enter');
   await expect(page.getByTestId('relief-masura-fata')).toContainText('la 8 mm deasupra lui');
   await expect(page.getByTestId('relief-masura-volum')).toHaveText('6,14 cm³');
   await expect(page.getByTestId('relief-masura-scos')).toHaveText('10,24 cm³');

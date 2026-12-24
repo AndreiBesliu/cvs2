@@ -6,9 +6,11 @@
  */
 import { useEffect, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
+import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE, pragBun, type NumereAnaliza, type Rgb } from '../relief/analiza.ts';
 import { citesteNumar } from '../ui/numar.ts';
+import { useLimba } from '../ui/useLimba.ts';
 import { scrieAnalizaRelief, useAnalizaRelief, type HartaPlansa } from './analizaReliefTinuta.ts';
 import { cheieDesen, pragFinisare } from './reliefDesen.ts';
 
@@ -26,8 +28,13 @@ const HARTI: readonly HartaPlansa[] = ['umbrit', 'inaltimi', 'pante'];
 const FELURI_PRAG = ['freza', 'scris', 'fara'] as const;
 type FelPrag = (typeof FELURI_PRAG)[number];
 
-const mm = (x: number): string => x.toFixed(2);
-const grade = (x: number): string => x.toFixed(1);
+/** Numerele analizei, în formatul limbii (felia 28.1↑v-4): ca în Măsura de dedesubt, cu virgula și gruparea românei. */
+function numere(limba: Limba): { readonly mm: (x: number) => string; readonly grade: (x: number) => string } {
+  const loc = limba === 'ro' ? 'ro-RO' : 'en-GB';
+  const f1 = new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const f2 = new Intl.NumberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return { mm: (x) => f2.format(x), grade: (x) => f1.format(x) };
+}
 const css = (c: Rgb): string => `rgb(${c.map((x) => Math.round(255 * x)).join(', ')})`;
 /** Scara unei palete, ca degrade CSS de la stânga la dreapta. */
 const degrade = (p: readonly Rgb[]): string => `linear-gradient(to right, ${p.map((c, k) => `${css(c)} ${(100 * k) / (p.length - 1)}%`).join(', ')})`;
@@ -35,6 +42,7 @@ const degrade = (p: readonly Rgb[]): string => `linear-gradient(to right, ${p.ma
 type Stare = { readonly cheie: string; readonly numere: NumereAnaliza | null | 'eroare' };
 
 export function AnalizaRelief({ doc, piesa, nod, forma: f, z }: Props): ReactNode {
+  const { mm, grade } = numere(useLimba());
   const vedere = useAnalizaRelief();
   const felPrag: FelPrag = typeof vedere.prag === 'number' ? 'scris' : vedere.prag;
   const [scris, setScris] = useState(typeof vedere.prag === 'number' ? String(vedere.prag) : '');
@@ -130,7 +138,7 @@ export function AnalizaRelief({ doc, piesa, nod, forma: f, z }: Props): ReactNod
           {rand(t('prop.relief.analiza.panta'), t('prop.relief.analiza.grade', { grade: grade(n.pantaMaxima) }), 'relief-analiza-panta')}
           {rand(t('prop.relief.analiza.aria'), t('prop.relief.analiza.mm2', { mm2: mm(n.ariaPlina) }), 'relief-analiza-aria')}
           {prag !== null && rand(t('prop.relief.analiza.peste'), t('prop.relief.analiza.peste.valoare', {
-            mm2: mm(n.peste), procent: (n.ariaPlina > 0 ? (100 * n.peste) / n.ariaPlina : 0).toFixed(1),
+            mm2: mm(n.peste), procent: grade(n.ariaPlina > 0 ? (100 * n.peste) / n.ariaPlina : 0),
           }), 'relief-analiza-peste')}
         </dl>
       )}

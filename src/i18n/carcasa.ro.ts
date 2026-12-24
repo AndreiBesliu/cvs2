@@ -596,6 +596,7 @@ export const roCarcasa = {
   'prop.relief.masura.densitate.scrisa': 'Scrisă pentru materialul foii, ținută în acest browser.',
   'prop.relief.masura.densitate.necunoscut': 'Materialul foii nu e în listă: scrie densitatea, ca să vezi greutatea.',
   'prop.relief.masura.densitate.faraMaterial': 'Foaia n-are material: scrie densitatea (sau materialul foii, la Foaia), ca să vezi greutatea.',
+  'prop.relief.masura.densitate.mii': 'Fără puncte sau virgule pentru mii: scrie {cifre}.',
   'prop.relief.masura.densitate.motiv': 'Densitatea e un număr mai mare decât 0, cel mult 25 000 kg/m³.',
   'prop.relief.masura.calcul': 'Se calculează suprafața și volumul…',
   'prop.relief.masura.eroare': 'Suprafața și volumul n-au putut fi calculate.',

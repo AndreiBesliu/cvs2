@@ -6,7 +6,7 @@
  * înaintea calculului. Un relief schimbat între timp nu primește conturul celui de dinainte.
  */
 import { useState, type ReactNode } from 'react';
-import { t } from '../i18n/t.ts';
+import { limba, t } from '../i18n/t.ts';
 import type { Document, FormaDoc, FormaRelief } from '../model/document.ts';
 import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar } from '../ui/numar.ts';
@@ -61,7 +61,7 @@ export function ConturReliefPanou({ cheie, doc, idFoaie, instanta, nod, forma, d
     }, () => { setStare({ fel: 'eroare' }); });
   };
   const text = stare === null ? null
-    : stare.fel === 'ok' ? t('prop.relief.contur.ok', { n: stare.n, mm: stare.mm })
+    : stare.fel === 'ok' ? t('prop.relief.contur.ok', { n: stare.n, mm: limba() === 'ro' ? stare.mm.replace('.', ',') : stare.mm })
       : t(`prop.relief.contur.${stare.fel}`, { motiv: ('motiv' in stare ? stare.motiv : undefined) ?? '?' });
   return (
     <div className="prop-relief-contur" data-testid="prop-relief-contur">

@@ -8,11 +8,11 @@ test.use({ locale: 'ro-RO' });
 
 /**
  * Strategia paralelă a buzunarului (ADR 0094) din fereastra exportului, pe dreptunghiul 100 × 60 (20…120 × 20…80): buzunarul cu
- * Ø12 (pasul 4,8), 10 mm în două treceri, „linii paralele” la 30°: coborârea dispare (liniile coboară prin plonjare); un unghi
+ * Ø12 (pasul 4,8), 10 mm în două treceri, „linii paralele” la 22,5° (un unghi fracționar, scris cu virgula limbii în panou): coborârea dispare (liniile coboară prin plonjare); un unghi
  * de 180° oprește exportul, cu motivul. Programul descărcat, judecat de oracolul simulării: fundul la −10 în afara colțurilor R6,
  * nimic în afară. Panoul spune strategia; fereastra redeschisă o păstrează.
  */
-test('strategia paralelă din fereastra exportului: liniile la 30°, fundul plat pe oracol, peretele pe vector; în proiect', async ({ page }) => {
+test('strategia paralelă din fereastra exportului: liniile la 22,5°, fundul plat pe oracol, peretele pe vector; în proiect', async ({ page }) => {
   await page.goto('/');
   await adauga(page, 'dreptunghi');
   await page.locator('[data-actiune="export.gcode"]').click();
@@ -30,7 +30,8 @@ test('strategia paralelă din fereastra exportului: liniile la 30°, fundul plat
   await unghi.fill('180');
   await expect(page.locator('[data-buton="exporta"]')).toBeDisabled();
   await expect(page.getByTestId('export-invalid')).toContainText('Unghiul liniilor paralele');
-  await unghi.fill('30');
+  // Un unghi fracționar: panoul îl scrie cu virgula limbii (felia 28.1↑v-4).
+  await unghi.fill('22,5');
   const descarcare = page.waitForEvent('download');
   await page.locator('[data-buton="exporta"]').click();
   const text = readFileSync(await (await descarcare).path(), 'ascii');
@@ -51,8 +52,8 @@ test('strategia paralelă din fereastra exportului: liniile la 30°, fundul plat
   await page.getByRole('button', { name: 'Închide' }).click();
   const panou = page.locator('[data-panou="proprietati"]');
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
-  await expect(panou).toContainText('linii paralele la 30°');
+  await expect(panou).toContainText('linii paralele la 22,5°');
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(aleasa(page.locator('[data-fisa="op"][data-operatie="e1/e1"]'), 'strategie')).toHaveValue('paralel');
-  await expect(page.locator('[data-camp="unghi-paralel"]')).toHaveValue('30');
+  await expect(page.locator('[data-camp="unghi-paralel"]')).toHaveValue('22,5');
 });

@@ -59,7 +59,7 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   await expect(page.locator('.prop-operatie')).toContainText('jocul pentru clei 0,50 mm, spațiul pentru fierăstrău 2,00 mm, marginea dopului 5,00 mm');
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0.5 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0,5 mm)');
 
   // Fereastra exportului: rândul incrustației, cu freza în V, fundul plat și valorile din panou.
   await page.locator('[data-actiune="export.gcode"]').click();
@@ -118,7 +118,7 @@ test('incrustația în V: rolul din panou, valorile pe hârtie, exportul cu fiș
   await page.getByRole('button', { name: 'Închide' }).click();
   await scrie(page, 'inc-joc', '0,4');
   await expect(hartie).toContainText('Dopul intră2,60 mm în locaș');
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0.4 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0,4 mm)');
 });
 
 /**

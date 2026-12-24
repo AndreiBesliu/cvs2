@@ -317,7 +317,7 @@ async function tastaturaPePagina(page: Page): Promise<void> {
   await expect(page.locator('[data-unealta="selectie"]')).toHaveAttribute('aria-pressed', 'true');
 }
 
-test('o fereastră deschisă cu mausul lasă, la închidere, tastatura desenului pe pagină: Exportă, Importă', async ({ page }) => {
+test('o fereastră deschisă cu mausul lasă, la închidere, tastatura desenului pe pagină: Exportă, Importă, contul', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('bara-editare')).toBeVisible();
   await adauga(page, 'dreptunghi');
@@ -351,6 +351,16 @@ test('o fereastră deschisă cu mausul lasă, la închidere, tastatura desenului
   await expect(page.getByTestId('import-marime')).toHaveCount(0);
   await tastaturaPePagina(page);
   expect(cerut).toBe(false);
+  // Contul, cu mausul (felia 28.1↑v-4): fereastra contului nu-și ia focusul, deci focusul ar rămâne pe butonul Cont, iar
+  // Spațiul ar redeschide meniul. Ținut tot timpul cât a stat fereastra deschisă, focusul se ia la închidere.
+  await page.locator('[data-editare="cont"]').click();
+  await page.getByTestId('meniu-cont').locator('[data-meniu-cont="intra"]').click();
+  await expect(page.getByTestId('dialog-cont')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-cont')).toHaveCount(0);
+  await expect(page.getByTestId('meniu-cont')).toHaveCount(0);
+  await tastaturaPePagina(page);
+  await expect(page.getByTestId('meniu-cont')).toHaveCount(0);
 });
 
 test('Clasicul: după un rând ales cu mausul („Fișier” → „Exportă…”), focusul nu rămâne pe titlul meniului', async ({ page }) => {

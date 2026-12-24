@@ -12,7 +12,7 @@ import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
 import { densitateBuna, densitateDinMaterial, greutateGrame } from '../model/densitati.ts';
 import type { MasuraRelief } from '../relief/masura.ts';
-import { citesteNumar } from '../ui/numar.ts';
+import { citesteViteza, faraMii, pareMii } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { cheieDensitate, scrieDensitate, useDensitateScrisa } from './densitateTinuta.ts';
 import { cheieDesen, planZeroRelief } from './reliefDesen.ts';
@@ -69,12 +69,14 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
   const densitate = scrisa ?? dinLista?.kgM3 ?? null;
   const [text, setText] = useState<{ readonly cheie: string; readonly valoare: string } | null>(null);
   const valoareText = text?.cheie === cheieMat ? text.valoare : scrisa === null ? '' : String(scrisa);
-  const x = citesteNumar(valoareText);
+  // „1.190” arată a separator de mii (felia 28.1↑v-4): citit ca zecimală ar fi 1,19 kg/m³, deci se refuză, cu motivul lui.
+  const mii = pareMii(valoareText);
+  const x = citesteViteza(valoareText);
   const textRau = valoareText.trim() !== '' && (x === null || !densitateBuna(x));
   const scrie = (v: string): void => {
     setText({ cheie: cheieMat, valoare: v });
     if (v.trim() === '') { scrieDensitate(cheieMat, null); return; }
-    const n = citesteNumar(v);
+    const n = citesteViteza(v);
     if (n !== null && densitateBuna(n)) scrieDensitate(cheieMat, n);
   };
   const fmt = formate(limba);
@@ -111,7 +113,7 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
           placeholder={dinLista ? String(dinLista.kgM3) : ''} aria-invalid={textRau} onChange={(e) => { scrie(e.target.value); }} />
       </label>
       {textRau
-        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{t('prop.relief.masura.densitate.motiv')}</p>
+        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{mii ? t('prop.relief.masura.densitate.mii', { cifre: faraMii(valoareText) }) : t('prop.relief.masura.densitate.motiv')}</p>
         : <p className="prop-nota-piesa" data-testid="relief-densitate-nota">{notaDensitate}</p>}
       {r === undefined && !vechi && <p className="prop-nota-piesa" data-testid="relief-masura-calcul">{t('prop.relief.masura.calcul')}</p>}
       {r === null && <p className="camp-motiv" data-testid="relief-masura-lipsa">{t('prop.relief.z.lipsa')}</p>}
@@ -132,7 +134,7 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
       )}
       {m && (
         <p className="prop-nota-piesa" data-testid="relief-masura-fata">
-          {planZero === undefined ? t('prop.relief.masura.fata.varf') : t('prop.relief.masura.fata.plan', { mm: String(planZero) })}
+          {planZero === undefined ? t('prop.relief.masura.fata.varf') : t('prop.relief.masura.fata.plan', { mm: limba === 'ro' ? String(planZero).replace('.', ',') : String(planZero) })}
           {kAles >= 0 && ` ${t('prop.relief.masura.strat')}`}
         </p>
       )}

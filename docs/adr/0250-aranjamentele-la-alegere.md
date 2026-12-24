@@ -722,7 +722,7 @@ schimbă:** își arătau deja valoarea în formatul limbii și citesc și virgu
 scrisă cu punct nu se pierde și nu se înmulțește cu 1 000. Probele altor linii care citeau panoul (relieful, incrustațiile,
 modelele 3D, feliile, tăierea, frezele de rest, V-carve-ul, gravarea, buzunarul) citesc acum virgula: 25 de fișiere. Rândul din
 registru „Cotele din panou își păstrează punctul” (3.Av) nu mai e adevărat. Proba întâi: `panou.limba.spec.ts`, roșie pe
-codul de dinainte. Pornirea, neschimbată (panoul e în modulul editării). **Otrăvurile:** `test/otravuri/28.1v-2.py`, 4 / 4.
+codul de dinainte. Pornirea, neschimbată (panoul e o bucată a lui, adusă la cerere: `App.tsx`). **Otrăvurile:** `test/otravuri/28.1v-2.py`, 4 / 4 (cu L05, adăugată în 28.1↑v-4: 5 / 5).
 
 ## Implementarea (28.1↑v-3): reparațiile recenziei lui 28.1↑v
 
@@ -754,5 +754,34 @@ reparate aici, înaintea unirii, fiecare cu proba întâi:
 
 Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `tastatura.focus.spec.ts` (+6),
 `fonturi.spec.ts`, `placute-csv.spec.ts`, `imagini-foaie.spec.ts`, `relief.spec.ts`, `relief.contur.spec.ts`,
-`incrucisari-desen.spec.ts` (câte una) și `densitate.test.ts`. **Otrăvurile:** `test/otravuri/28.1v-3.py`, 18 / 18; V06,
+`incrucisari-desen.spec.ts` (câte una) și `densitate.test.ts`. **Otrăvurile:** `test/otravuri/28.1v-3.py`, 16 / 16 (R03 și R04, scoase în 28.1↑v-4 cu ramura lor); V06,
 V07, V09–V11 și V13 (28.1v) și E07 (11.1c), mutate pe codul nou.
+
+## Implementarea (28.1↑v-4): reparațiile recenziei lui 28.1↑v-2
+
+Recenzia de rezervă a lui 28.1↑v-2 n-a găsit nimic important; mărunțișurile ei, reparate aici:
+
+- **Unghiurile** din panou ajungeau la `t()` ca număr și se scriau cu punct, lângă mm-urile cu virgulă („Zigzag, 2.5° pe
+  12,50 mm”). Acum trec prin aceeași zecimală a limbii (`grade`): coborârea buzunarului, unghiul liniilor paralele, freza în V
+  și cartela frezei din Atelier.
+- **Relieful:** analiza (panta, aria, procentul, scara, pragul) scrie numerele ca Măsura de dedesubt, cu virgula și gruparea
+  limbii („12.800,00 mm²”); abaterea conturului și planul zero din Măsura, cu virgula (abaterea, fără probă: textul ei se
+  vede doar o clipă, fiindcă piesa nouă e aleasă și panoul reliefului pleacă).
+- **Numele propus** de „Salvează ca rol…”, cu virgula („exterior, Ø6, 6,5 mm”). Numele e doar text: se ține și se compară, nu se
+  citește înapoi ca număr, deci un rol salvat înainte, cu punct, rămâne cum e.
+- **Arborele piesei** scrie operațiile cu zecimala limbii, ca descrierile formelor din listă după 3.Av („(jocul 0,5 mm)”).
+- **Celula reliefului** are acum probă (2,5 mm, în `relief.forma.spec.ts`) și otravă (L05, în `28.1v-2.py`).
+- **Densitatea** din Măsura se citea cu `citesteNumar`, deci în română „1.190” (plexiglasul) devenea 1,19 kg/m³, primită fără
+  niciun motiv, iar greutatea ieșea de 1 000 de ori mai mică; blocul de deasupra scrie chiar el numerele grupate. Acum o formă
+  care arată a separator de mii (`pareMii`) e refuzată, cu motivul „Fără puncte sau virgule pentru mii: scrie 1190.”, ca la
+  viteze (28.9↑f). Câmpurile în mm rămân cum sunt (`numar.ts`: „3.175” e un diametru).
+- **Focusul ținut** (28.1↑v-3): ramura care lua, la închiderea unei ferestre deschise cu mausul, focusul rămas pe buton tot
+  timpul cât a stat fereastra deschisă a plecat. Otrava R03 a scăpat, iar sonda a arătat de ce: fiecare fereastră a aplicației
+  își ia focusul la deschidere (cutia ei, cu `tabindex="-1"`; și a importului, și a contului, cum credeam că nu), deci butonul
+  nu-l mai ține și ramura nu se atingea. Proba cu mausul primește și contul.
+- Motivul din „Implementarea (28.1↑v-2)” era greșit: panoul e o bucată a lui, adusă la cerere, nu în modulul editării.
+
+Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `relief.masura.spec.ts` (densitatea, roșie
+pe codul de dinainte; planul zero de 7,5 mm), `relief.forma.spec.ts` (celula), `paralel.spec.ts` (unghiul de 22,5°); `relief.analiza.spec.ts`, `rolPersonal.spec.ts`, `incrustatie*.spec.ts` și
+`vcarve.spec.ts` citesc acum virgula. **Otrăvurile:** `test/otravuri/28.1v-4.py`, 9 / 9; L05 (28.1v-2), 1 / 1; I35 (19.1i),
+mutată pe codul nou.

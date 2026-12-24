@@ -24328,3 +24328,15 @@ ferestrele deschise cu mausul; titlul meniului din Clasic), câmpul ghidajului, 
 
 **Completed:** 24.12. Focusul ținut doar din tastatură; câmpul ghidajului fără schimbare; meniul foii; Escape în fonturi și
 în «Din CSV…»; Spațiul în modul imaginii; probele care lipseau. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-3.py`.
+
+## 2026-12-24 — Felia 28.1↑v-4: numerele rămase cu punct și densitatea cu separator de mii (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v-2: unghiurile și numerele rămase cu punct în panou și în
+arbore, celula reliefului fără probă, motivul greșit din ADR și densitatea „1.190” citită ca 1,19 kg/m³ („Dacă ai comis deja
+v-3, fă din ele un v-4”).
+
+**Started:** 24.12, 16:00.
+
+**Completed:** 24.12. Unghiurile, analiza, abaterea conturului, planul zero, numele propus al rolului și arborele piesei, cu
+zecimala limbii; densitatea cu separator de mii refuzată, cu motivul ei. Pornirea neschimbată. Otrăvurile:
+`test/otravuri/28.1v-4.py` și L05 în `28.1v-2.py`.

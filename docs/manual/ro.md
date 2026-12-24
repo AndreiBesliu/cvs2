@@ -1377,7 +1377,8 @@ piesei** e lemnul de deasupra planului zero; **Lemnul scos** e cât scoate finis
 reliefului. Fața plăcii e la vârful reliefului, ori, dacă finisarea (sau degroșarea) are un plan zero, la atâția mm deasupra lui;
 ce trece de față se taie la ea, iar panoul o spune. **Greutatea** e volumul piesei înmulțit cu **Densitatea**: din materialul
 foii, după nume (MDF, PAL, pin, molid, tei, fag, stejar, nuc, plexi), sau scrisă de tine; o densitate scrisă rămâne în acest
-browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemnul real diferă de valorile din listă cu până la
+browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Densitatea se scrie fără separator de mii (1190, nu
+1.190): forma cu puncte sau virgule pentru mii e refuzată, cu motivul lângă câmp. Lemnul real diferă de valorile din listă cu până la
 15 %, deci greutatea e o estimare. Pe o felie (din **Taie în felii…**), se măsoară doar felia, cum o taie lucrarea: aria e a
 urmei ei, iar volumul și lemnul scos sunt cele dintre fundul și fața ei; panoul spune ce felie e. Nimic de aici nu schimbă
 proiectul sau ce se taie.

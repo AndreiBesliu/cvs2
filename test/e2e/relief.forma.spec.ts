@@ -34,6 +34,8 @@ test('relieful și cercul, aleși: cupola din cerc e un strat vizibil, „adună
   // Doar relieful ales: secțiunea spune cum se face un strat din formă.
   await expect(page.getByTestId('relief-forma-alege')).toBeVisible();
   await expect(page.getByTestId('prop-relief-forma')).toHaveCount(0);
+  // Celula fracționară, cu virgula limbii (felia 28.1↑v-4; în română, „2.5 mm” ar sta lângă mm-urile cu virgulă ale panoului).
+  await expect(page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Celula' }).locator('dd')).toHaveText('2,5 mm');
   await adauga(page, 'cerc');
   await randuri(page).first().click();
   await expect(page.locator('[data-editare="lipire"]')).toBeAttached();

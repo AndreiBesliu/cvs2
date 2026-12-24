@@ -273,7 +273,7 @@ test('lemnul din jurul dopului ales din panou: banda pe hârtie înainte de expo
   await expect(hartie).toContainText('Semifabricatul dopuluigros de 5,50 mm');
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop, cu banda îngustă (jocul 0.5 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop, cu banda îngustă (jocul 0,5 mm)');
   await page.locator('[data-actiune="export.gcode"]').click();
   const detalii = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('banda');
@@ -283,7 +283,7 @@ test('lemnul din jurul dopului ales din panou: banda pe hârtie înainte de expo
   await jur.selectOption('fata');
   await expect(hartie).not.toContainText('Banda');
   await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 5,50 mm');
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0.5 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu dop (jocul 0,5 mm)');
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(aleasa(detalii, 'inc-jur')).toHaveValue('fata');
 });

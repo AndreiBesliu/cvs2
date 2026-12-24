@@ -11,7 +11,7 @@ def o(id, fis, vechi, nou, set, ce):
 
 P = 'src/app/PanouProprietati.tsx'
 SETURI = {}
-E2E = ['test/e2e/panou.limba.spec.ts', 'test/e2e/vcarve.spec.ts', 'test/e2e/model3d.spec.ts']
+E2E = ['test/e2e/panou.limba.spec.ts', 'test/e2e/vcarve.spec.ts', 'test/e2e/model3d.spec.ts', 'test/e2e/relief.forma.spec.ts']
 
 o('L01', P, "const mm = (x: number): string => inLimba(x.toFixed(2));", "const mm = (x: number): string => x.toFixed(2);", 'e2e',
   'mm-urile din panou rămân cu punct și în română')
@@ -24,3 +24,7 @@ o('L03', P, "const mmFreza = (x: number): string => inLimba(x.toFixed(3).endsWit
 o('L04', P, "{rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: inLimba(String(Number(f.celula.toFixed(4)))) }))}",
   "{rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}", 'e2e',
   'celula modelului rămâne cu punct în română')
+# Adăugată în 28.1↑v-4 (recenzia lui v-2, punctul 4): celula reliefului n-avea probă, iar L04 ține doar celula modelului.
+o('L05', P, "{rand(t('prop.relief.celula'), t('prop.relief.celula.valoare', { mm: inLimba(String(Number(f.celula.toFixed(4)))) }))}",
+  "{rand(t('prop.relief.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}", 'e2e',
+  'celula reliefului rămâne cu punct în română')

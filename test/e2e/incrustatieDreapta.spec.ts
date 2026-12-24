@@ -86,7 +86,7 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
   await expect(page.locator('.prop-operatie')).toContainText('jocul lateral 0,10 mm, dopul ridicat, sprijinit pe fundul locașului, marginea dopului 5,00 mm');
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu pereți drepți (jocul lateral 0.1 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu pereți drepți (jocul lateral 0,1 mm)');
 
   // Fereastra exportului: rândul incrustației, cu valorile din panou.
   await page.locator('[data-actiune="export.gcode"]').click();
@@ -132,7 +132,7 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
   await page.getByRole('button', { name: 'Închide' }).click();
   await scrie(page, 'inc-lateral', '0,2');
   await expect(hartie).toContainText('Colțurile locașuluivârfurile R3,00 mm, unghiurile R2,80 mm');
-  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu pereți drepți (jocul lateral 0.2 mm)');
+  await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu pereți drepți (jocul lateral 0,2 mm)');
 });
 
 /**

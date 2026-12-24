@@ -15,17 +15,16 @@ M = 'src/ui/MeniuFoaie.tsx'
 SETURI = {'densitate': ['test/unit/densitate.test.ts']}
 E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/editare.spec.ts', 'test/e2e/fonturi.spec.ts',
        'test/e2e/placute-csv.spec.ts', 'test/e2e/imagini-foaie.spec.ts', 'test/e2e/relief.spec.ts',
-       'test/e2e/relief.contur.spec.ts', 'test/e2e/incrucisari-desen.spec.ts']
+       'test/e2e/relief.contur.spec.ts', 'test/e2e/incrucisari-desen.spec.ts',
+       'test/e2e/setari.spec.ts', 'test/e2e/carcasa.spec.ts']
 
 o('R01', F, "  document.addEventListener('keydown', (e) => {", "  document.addEventListener('focusin', (e) => {", 'e2e',
   'orice focus ține elementul (și clicul), ca în 28.1↑v: după Exportă cu mausul, R nu mai merge')
 o('R02', F, "    if (e.target instanceof Element && e.target.closest(DESCHIS) !== null) return;\n    ultim = null;",
   "    if (e.target instanceof Element && e.target.closest(DESCHIS) !== null) return;", 'e2e',
   'clicul nu uită elementul ținut din tastatură: fereastra deschisă cu mausul îi întoarce focusul')
-o('R03', F, "      if (tinut && a instanceof HTMLElement", "      if (false && a instanceof HTMLElement", 'e2e',
-  'focusul rămas pe „Importă” după alegerea fișierului nu se ia: Spațiul cere iar fișierul')
-o('R04', F, "    const tinut = !mutat && a === laDeschidere;", "    const tinut = a === laDeschidere || true;", 'e2e',
-  'focusul întors singur de o fereastră (Setări, paleta) e luat')
+# R03 și R04 (ramura care lua focusul ținut pe buton cât stătea fereastra deschisă) au plecat în 28.1↑v-4 odată cu ramura:
+# R03 a scăpat, fiindcă fiecare fereastră își ia focusul la deschidere, deci ramura nu se atingea din nicio fereastră de azi.
 o('R05', F, "const DESCHIS = '[aria-modal=\"true\"], dialog, [role=\"menu\"]';",
   "const DESCHIS = '[aria-modal=\"true\"], dialog, [role=\"menu\"], [role=\"menubar\"]';", 'e2e',
   'în Clasic, focusul rămâne pe titlul meniului după un rând ales cu mausul')
