@@ -22,6 +22,8 @@ o('G02', F, "  if (/[\\u0000-\\u001f\\u007f-\\u009f]/u.test(g)) return 'grup-car
 o('G03', F, "    grup: typeof f.grup === 'string' && f.grup.trim() !== '' ? f.grup.normalize('NFC').trim() : undefined,",
   '    grup: f.grup,', 'model', 'grupul nu se curăță la capete; unul gol rămâne')
 # 3.Bs (23.12): mutată pe codul de azi (80556d1f1: după grup s-au adăugat punctele, apoi materialele; condiția nu mai e ultima)
+# Echivalentă: frezaDinDate și frezaImportata trec apoi prin problemeFreza, care refuză orice grup care nu e text
+# (problemaGrup). A scăpat la rularea 3.Bs (24.12), cum se aștepta.
 o('G04', F, "    && (x['grup'] === undefined || typeof x['grup'] === 'string')\n", '', 'model', 'un grup care nu e text se citește')
 o('G05', F, ".sort((a, b) => a.nume.localeCompare(b.nume, 'ro', { sensitivity: 'base' }))", '', 'model',
   'grupurile omului nu stau după nume')

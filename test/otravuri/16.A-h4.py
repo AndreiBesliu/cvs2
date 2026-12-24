@@ -42,6 +42,8 @@ o('P01', P, "    case 'bila': return arc(0, R, R, -Math.PI / 2, 0)", "    case '
 o('P02', P, '      const varf = arc(0, rv, rv, -Math.PI / 2, -a)', '      const varf = arc(0, rv, rv, -Math.PI / 2, -a / 2)', 'model',
   'arcul conicei se oprește în alt loc decât tangenta')
 # 3.Bs (23.12): mutată pe codul de azi (4984a5165: pașii arcului pot depinde de rază, capătul e `t.length - 1`, nu `pasi`)
+# Practic echivalentă: primul punct al arcului e (R − rc + rc·cos(−π/2), rc + rc·sin(−π/2)), adică exact [R − rc, 0] și în
+# virgulă mobilă (cos(−π/2) · rc e sub ulp-ul lui R − rc). A scăpat la rularea 3.Bs (24.12), cum se aștepta.
 o('P03', P, "(i === 0 ? [R - rc, 0] : i === t.length - 1 ? [R, rc] : [r, h]))];", "(i === t.length - 1 ? [R, rc] : [r, h]))];", 'model',
   'toroidala fără fundul plat drept')
 o('C01', C, " ball: 'bila',", '', 'fisier', '„ball” nu se citește')

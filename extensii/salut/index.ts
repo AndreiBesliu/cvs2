@@ -119,6 +119,10 @@ export function activeaza(host: HostApi): Spatiu {
       const serviciu = b('serviciu', () => {
         void host.cere('masina').then(() => { rand('serviciu', 'masina: PERMIS'); }, (e: unknown) => { rand('serviciu', `masina: ${String((e as Error).message)}`); });
       });
+      // Un serviciu pe care gazda nu-l are (felia 3.Bs): refuzul ajunge la extensie, cu numele serviciului.
+      b('necunoscut', () => {
+        void host.cere('nimic.x').then(() => { rand('necunoscut', 'nimic.x: PERMIS'); }, (e: unknown) => { rand('necunoscut', `nimic.x: ${String((e as Error).message)}`); });
+      });
       const eroare = b('eroare', () => { setTimeout(() => { throw new Error('eroare de probă din extensie'); }); });
       const preaMult = b('prea-mult', () => {
         void host.stocare.scrie('mare', 'x'.repeat(4 * 1024 * 1024)).then(

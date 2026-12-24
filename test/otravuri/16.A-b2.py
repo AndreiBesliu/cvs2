@@ -58,6 +58,8 @@ o('R03', R, '      rez.push(...(o.rest ?? []).map((r) => r.scula));\n', '', 'mod
 # 3.Bs (23.12): mutată pe codul de azi (4d92690ca: în Atelier, rândul nu apare, deci condiția începe cu `!butoane`)
 o('E01', P, "operatiiAlese.length > 0 && biblioteca.freze.length > 0 && rand(t('prop.freza'), (",
   "false && rand(t('prop.freza'), (", 'e2e', 'rândul nu apare')
+# 3.Bs (24.12): fără cont, scoaterea citirii era echivalentă (frezele standard o citeau oricum); cu contul ținut, panoul
+# ar fi arătat biblioteca fără cont. O prinde acum proba „cu contul ținut, după reîncărcare…” (frezeTaiere.spec.ts).
 o('E02', 'src/app/bibliotecaProiect.ts', '    if (!b.stare().incarcata) void b.incarca();\n', '', 'e2e', 'panoul nu citește biblioteca după reîncărcare')
 o('E03', P, '      {frezaAleasa && numarAles !== undefined && numarAles !== frezaAleasa.numar && (', '      {false && (', 'e2e', 'nota T-ului nu apare')
 # 3.Bs (23.12): mutată pe codul de azi (162958d23: frezele oferite poartă valorile setului materialului foii)

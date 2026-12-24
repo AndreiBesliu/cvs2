@@ -160,3 +160,22 @@ test('profilul pe exterior cu bila: nota peretelui, nimic tăiat în piesă, per
   expect(fund).toBeLessThan(-4 + 0.01);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
+
+/**
+ * Felia 3.Bs: lista formei oferă bila și toroidala doar unde lucrarea le taie (`rotundaAici`: profilul, buzunarul, teșirea,
+ * textura). Pe V-carve și la găurire, doar plată și în V. Proba de sus cere lista doar pe profil și pe buzunar, deci otrava
+ * care o oferă oriunde (F18 din `16.A-e4.py`) trecea.
+ */
+test('pe V-carve și la găurire, lista formei are doar plată și în V', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await adauga(page, 'cerc');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const dreptunghi = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
+  await dreptunghi.locator('input[data-camp="latura"][value="vcarve"]').check();
+  await expect(dreptunghi.locator('[data-camp="forma-scula"] option')).toHaveText(['plată', 'în V']);
+  const cerc = page.locator('[data-fisa="op"][data-operatie="e2/e2"]');
+  await page.locator('[data-nav-op="e2/e2"] [data-nav]').click();
+  await cerc.locator('input[data-camp="latura"][value="gaurire"]').check();
+  await expect(cerc.locator('[data-camp="forma-scula"] option')).toHaveText(['plată', 'în V']);
+});

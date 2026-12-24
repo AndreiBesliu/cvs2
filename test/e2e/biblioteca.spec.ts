@@ -228,6 +228,23 @@ test('actualizarea din pagină: ce e nou de la versiunea ta, „Actualizează la
   await faraEroriInJurnal(page);
 });
 
+test('„ce e nou” la o actualizare arată doar versiunile de după a ta, nu și pe cele pe care le ai deja', async ({ page }) => {
+  // Felia 3.Bs: proba de mai sus instalează 18.17.0, mai veche decât toate rândurile din catalog (cel mult cinci, cele mai
+  // noi), deci filtrul n-are ce scoate și otrava care îl ocolește (L05 din `3.Xh-3.py`) trecea. Aici, o versiune din mijlocul
+  // rândurilor: cele de până la ea inclusiv nu se arată.
+  await page.goto('/');
+  const r = await randul(page);
+  expect(r.noutati.length).toBeGreaterThanOrEqual(3);
+  const a = r.noutati[2]?.versiune ?? '';
+  await instaleazaDinFisier(page, `trenulet-${a}.zip`, await pachetVechi(a));
+  const p = await paginaDinCatalog(page, 'trenulet');
+  await expect(p).toHaveAttribute('data-stare', 'actualizeaza');
+  await expect(p.getByTestId('pagina-stare')).toHaveText(`Ai ${a}. Datele ei rămân.`);
+  await expect(p.getByTestId('pagina-noutati').locator('li')).toHaveText(r.noutati.slice(0, 2).map((n) => randNou(n, 'ro')));
+  await inchideBiblioteca(page);
+  await faraEroriInJurnal(page);
+});
+
 test('actualizarea care cere ceva nou: pagina arată ce cere în plus, iar fereastra de confirmare întreabă întâi; din meniu, la fel', async ({ page }) => {
   await page.goto('/');
   const r = await randul(page);

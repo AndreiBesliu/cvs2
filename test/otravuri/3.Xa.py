@@ -63,8 +63,11 @@ o('C03', CAD, "d.tip !== 'cvs2-extensie-porneste'", "d.tip !== 'cvs2-extensie-po
 o('E01', GAZ, "f.setAttribute('sandbox', 'allow-scripts');", "f.setAttribute('sandbox', 'allow-scripts allow-same-origin');", 'e2e', 'cadrul cu originea aplicației')
 # 3.Bs (23.12): mutată pe codul de azi (2517e2936: răspunsul gazdei se trimite dintr-un singur loc, după serviciu). Proba
 # „serviciu” din e2e cere acum senderul fără permisiune, nu un serviciu necunoscut, deci ramura poate scăpa: atunci, proba ei.
+# 3.Bs (24.12): o prinde acum proba din extensii.spec.ts, cu butonul „necunoscut” al extensiei de probă `salut`, care cere
+# un serviciu pe care gazda nu-l are (nimic.x) și așteaptă refuzul cu numele lui.
 o('E02', GAZ, ": { ok: false, eroare: `serviciu-necunoscut:${text(m.serviciu, 40)}` });", ": { ok: true, rezultat: null });", 'e2e', 'serviciul cerut acceptat')
 # E02b (3.Bs, 23.12): orice refuz al gazdei ajunge la extensie ca reușită (răspunsul pleacă dintr-un singur loc).
+# 3.Bs (24.12): o prinde aceeași probă (refuzul serviciului necunoscut ajunge la extensie ca reușită).
 o('E02b', GAZ, "{ tip: 'raspuns', id, ok: false, eroare: r.eroare }", "{ tip: 'raspuns', id, ok: true, rezultat: null }", 'e2e', 'serviciul refuzat de gazdă ajunge la extensie ca reușită')
 # 3.Bs (23.12): mutată pe codul de azi (2517e2936: garda spațiului a plecat; Proiectarea acoperită de fereastra extensiei
 # are docurile inerte, deci lista vectorilor nu mai ajunge la acțiunile documentului).

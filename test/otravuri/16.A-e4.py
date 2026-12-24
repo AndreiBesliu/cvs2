@@ -57,6 +57,7 @@ o('F17', DE, "      numar: numarScula, diametru: diametruScula, ...(forma ? { fo
 # 3.Bs (23.12): mutată pe codul de azi (ce407b13f, 16.A↑e-6, și 36ffa406c: lista formei oferă bila și toroidala pe orice profil,
 # în buzunar, la teșire și la textură, prin `rotundaAici`; greșeala le oferă oriunde, și pe V-carve și la găurire). Probabil
 # scapă: export.rotunda.spec.ts cere lista formelor doar pe profil și pe buzunar; o prinde o probă pe un rând de V-carve.
+# 3.Bs (24.12): o prinde acum proba „pe V-carve și la găurire, lista formei are doar plată și în V” (export.rotunda.spec.ts).
 o('F18', FO, "  const rotundaAici = p.tip === 'profil' || p.tip === 'buzunar' || p.tip === 'tesire' || p.tip === 'textura';",
   "  const rotundaAici = true;", 'e2e',
   'bila și toroidala oferite și pe V-carve și la găurire, unde lucrarea le refuză')

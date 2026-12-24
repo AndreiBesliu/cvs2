@@ -44,6 +44,8 @@ o('L03', BI, "  const lipsa = cerere.dinLink && ales !== null && ales === cerere
   'linkul spre o extensie care lipsește nu spune nimic')
 # 3.Bs (23.12): mutată pe codul de azi (690f4daff: filtrul a plecat în `noutatiDupa`; pagina îi dă versiunea omului doar
 # la o actualizare). Otrava îi dă pagina mereu null, deci arată toate versiunile, ca filtrul vechi scos.
+# 3.Bs (24.12): o prinde acum proba care instalează o versiune din mijlocul rândurilor de „ce e nou” (biblioteca.spec.ts):
+# proba de dinainte instala 18.17.0, mai veche decât toate rândurile din catalog, deci filtrul n-avea ce scoate.
 o('L05', BI, "noutatiDupa(rand?.noutati, s.fel === 'actualizeaza' ? s.de : null)", "noutatiDupa(rand?.noutati, null)", 'e2e',
   '„ce e nou” la o actualizare arată și versiunile pe care omul le are deja')
 o('L06', BI, "{typeof octeti === 'number' && <> · {t('extensii.gestionare.date'", "{false && <> · {t('extensii.gestionare.date'", 'e2e',

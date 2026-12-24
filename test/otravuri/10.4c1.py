@@ -42,6 +42,8 @@ o('X08', X, '    for (const [a, b] of dc.bucati) pune(linie(a, b));', '    pune(
   'linia întreagă, și peste golul cifrei în linie')
 # 3.Bs (23.12): mutată pe codul de azi (81c0dd553: cotele foii se citesc o dată, în `coteCitite`, care filtrează felul și
 # punctele înaintea buclei).
+# Echivalentă: pentru un fel necunoscut, valoarea și desenul cotei sunt null, deci entitatiCote o sare (`if (!dc) continue`)
+# înaintea numărării. A scăpat la rularea 3.Bs (24.12), cum se aștepta.
 o('X09', X, '.filter((c) => felCunoscut(c.fel) && Array.isArray(c.puncte))', '.filter((c) => Array.isArray(c.puncte))', 'export',
   'un fel necunoscut numărat')
 # 3.Bs (23.12): mutată pe codul de azi (cd5d7b13b: punctele cotei se citesc în `cotaCitita`, ca `pc`, din care vin și
@@ -93,6 +95,9 @@ o('V01', EV, '    v = { ...v, entitati: [...v.entitati, ...ec.entitati], cutie: 
   'pagina nu se lărgește cât ies cotele')
 # 3.Bs (23.12): mutată pe codul de azi (3263aa0fa: ramura cotelor e un bloc; V01 își ia linia din el, aici stratul se pune
 # și când foaia n-are cote, înaintea blocului).
+# Echivalentă: stratul cotelor ajunge în fișier doar prin entitățile de pe stratul COTE (lista straturilor din DXF, culoarea
+# și numele din SVG, PDF și EPS vin din entități); fără cote pe foaie nu e niciuna, deci fișierul rămâne același. A scăpat
+# la rularea 3.Bs (24.12).
 o('V02', EV, '  if (cote && ec?.cutie) {', '  if (cote) v = { ...v, stratCote: cote.strat };\n  if (cote && ec?.cutie) {',
   'export', 'foaia fără cote, cu bifa: fișierul se schimbă (stratCote pus degeaba)')
 # Setările.
