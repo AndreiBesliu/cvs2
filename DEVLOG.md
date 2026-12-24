@@ -24302,4 +24302,5 @@ manualul, `extensii/api.ts`, otrăvurile X01–X05.
 
 **Completed:** 24.12. Avertismentul WiFi socotit văzut se închide; anularea cererii unei extensii, după id; încărcarea unui
 program oprită, cu motivul, cât lucrarea e pornită și neterminată, iar numele de pe ecran urmează programul din flux; „Da” la
-verificare judecă din nou contul. Probele întâi (trei în browser, trei unitare), ADR 0154, manualul, otrăvurile Y01–Y15.
+verificare judecă din nou contul. Probele întâi (trei în browser, trei unitare), ADR 0154, manualul, otrăvurile Y01–Y15
+(15 / 15; cele mutate, E10, E11 și `3.Xc` S10, E04, P21, prinse).
