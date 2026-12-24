@@ -24294,7 +24294,7 @@ reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele d
 
 **Completed:** 24.12. Câmpul ghidajului, Escape în import și în relief, focusul întors, meniul foii, densitatea de pixeli,
 Spațiul la Alt+Tab. Proba întâi: `tastatura.focus.spec.ts` (6). Numerele după limbă rămân la sesiunea principală. Pornirea
-+18 B (124,794 / 125). Otrăvurile: `test/otravuri/28.1v.py`.
++18 B (124,794 / 125). Otrăvurile: `test/otravuri/28.1v.py`, 13 / 13.
 
 ## 2026-12-24 — Felia 28.1↑v-2: numerele din panoul Proprietăți, după limbă (Model: Claude Opus 5.5)
 
@@ -24305,7 +24305,7 @@ linii aduse la virgulă.
 
 **Completed:** 24.12. Virgula în română, punctul în engleză, în textul de citit al panoului; câmpurile de scris citeau deja
 ambele forme. 25 de fișiere de probă ale altor linii, aduse la virgulă. Proba întâi: `panou.limba.spec.ts`. Pornirea neschimbată.
-Otrăvurile: `test/otravuri/28.1v-2.py`.
+Otrăvurile: `test/otravuri/28.1v-2.py`, 4 / 4.
 
 ## 2026-12-24 — Felia 28.2↑-49: reparațiile recenziei filei Unealta (Model: Claude Opus 5.5)
 
@@ -24317,3 +24317,14 @@ mărunțișuri ale recenziei de rezervă a lui 28.2↑-38, fiecare cu proba înt
 **Completed:** 24.12. Fila Unealta nu mai ascunde panourile Proprietăților; docul strâns pune opțiunile înapoi în bara de sus;
 „Înclină” arată panoul ascuns; Escape în filă; iconița plecată din extensie; eticheta „Ancora și scalarea”. Pornirea
 neschimbată. Proba întâi: `clasic.unealta.recenzie.spec.ts` (5). Otrăvurile: `test/otravuri/28.2-49.py`.
+
+## 2026-12-24 — Felia 28.1↑v-3: reparațiile recenziei tastaturii și focusului (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v: două lucruri importante (focusul întors și pe
+ferestrele deschise cu mausul; titlul meniului din Clasic), câmpul ghidajului, mărunțișurile și punctul 11 al auditului, după
+28.2↑-49.
+
+**Started:** 24.12, 14:30.
+
+**Completed:** 24.12. Focusul ținut doar din tastatură; câmpul ghidajului fără schimbare; meniul foii; Escape în fonturi și
+în «Din CSV…»; Spațiul în modul imaginii; probele care lipseau. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-3.py`.

@@ -54,8 +54,18 @@ export function Rigle(p: Props): ReactElement {
   const sy = (y: number): number => v.ty - y * v.scara;
   const radacina = useRef<HTMLDivElement | null>(null);
   const [tragere, setTragere] = useState<Tragere | null>(null);
-  const [editat, setEditat] = useState<{ readonly id: string; readonly text: string } | null>(null);
-  // Câmpul poziției deschis și încă neînchis (Enter, Escape sau ieșirea din câmp îl închid o singură dată).
+  // Câmpul poziției exacte al unui ghidaj: textul scris și cel de la deschidere (fără nicio schimbare, nimic nu se mută).
+  const [editat, setEditat] = useState<{ readonly id: string; readonly text: string; readonly inceput: string } | null>(null);
+  // Un clic oriunde în afara câmpului (și pe pânză sau pe riglă, care nu iau focusul) îl aplică (felia 28.1↑v-3).
+  const aplicaCamp = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!editat) return undefined;
+    const jos = (e: PointerEvent): void => {
+      if (!(e.target instanceof Element && e.target.closest('.ghidaj-camp'))) aplicaCamp.current?.();
+    };
+    window.addEventListener('pointerdown', jos, true);
+    return () => { window.removeEventListener('pointerdown', jos, true); };
+  }, [editat?.id]);
   // Riglele urmează foaia și pe sub bare și panouri (ADR 0060 §2): limita lor e pânza întreagă, nu zona liberă.
   const pana = { x: 0, y: 0, w: latime, h: inaltime };
   const poz = pozitiaRiglelor(v, pana, p.foaie, GROSIME_RIGLA);
@@ -211,7 +221,7 @@ export function Rigle(p: Props): ReactElement {
           <div key={g.id} className={`ghidaj-apuca ghidaj-apuca-${g.axa}`} style={stil} data-ghidaj={g.id} data-axa={g.axa} data-poz={g.poz}
             title={p.eticheta('poz', p.textPoz(g.poz))}
             onPointerDown={(e) => { incepe(e, g.id, g.axa); }} {...gest}
-            onDoubleClick={() => { if (!p.doarCitire) setEditat({ id: g.id, text: p.textPoz(g.poz) }); }} />
+            onDoubleClick={() => { if (!p.doarCitire) { const text = p.textPoz(g.poz); setEditat({ id: g.id, text, inceput: text }); } }} />
         );
       })}
 
@@ -272,12 +282,15 @@ export function Rigle(p: Props): ReactElement {
         const pozPx = g.axa === 'x' ? sx(g.poz) : sy(g.poz);
         const stil = g.axa === 'x' ? { left: pozPx + 6, top: (rs?.y ?? z.y) + GROSIME_RIGLA + 4 } : { top: pozPx + 6, left: (rl?.x ?? z.x) + GROSIME_RIGLA + 4 };
         // Enter și ieșirea din câmp aplică valoarea, ca orice câmp al aplicației (felia 28.1↑v); Escape o aruncă. Câmpul scos
-        // din pagină de Enter sau de Escape nu mai trimite `blur`, deci nu se aplică de două ori.
+        // din pagină de Enter sau de Escape nu mai trimite `blur`, deci nu se aplică de două ori. Textul neschimbat nu mută
+        // nimic: poziția unui ghidaj tras nu e rotunjită ca textul (felia 28.1↑v-3).
         const aplica = (): void => {
-          const n = p.citestePoz(editat.text);
           setEditat(null);
+          if (editat.text === editat.inceput) return;
+          const n = p.citestePoz(editat.text);
           if (n !== null && n !== g.poz) p.onMuta(g.id, n);
         };
+        aplicaCamp.current = aplica;
         return (
           <input className="ghidaj-camp" style={stil} autoFocus value={editat.text} aria-label={p.eticheta('poz', editat.text)} data-testid="ghidaj-camp"
             onChange={(e) => { setEditat({ ...editat, text: e.target.value }); }}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
+import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 import { citesteCsv, CODARI, decodeazaCsv, PLAFON_CSV, SEPARATOARE, separatorGasit, type Codare, type Separator } from '../io/csv.ts';
 import { ASEZARE_MAXIM, distantaPropusa, peFoi, planAsezare, urechiLibere, type OptiuniAsezare } from '../model/asezare.ts';
 import type { Document, Instanta, Piesa, TextePlacuta } from '../model/document.ts';
@@ -70,18 +71,9 @@ export function DialogCsv({ doc, indexFoaie, instanta, piesa, doarCitire, onCere
   const cutie = useRef<HTMLDivElement>(null);
   const fisier = useRef<HTMLInputElement>(null);
   useEffect(() => { cutie.current?.focus(); }, []);
-  // Escape închide fereastra oriunde ar fi focusul (nu și panoul de sub ea), cât nu se lucrează.
-  const inchide = useRef(onInchide);
-  inchide.current = stare?.fel === 'lucru' ? () => undefined : onInchide;
-  useEffect(() => {
-    const tasta = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      inchide.current();
-    };
-    document.addEventListener('keydown', tasta, true);
-    return () => { document.removeEventListener('keydown', tasta, true); };
-  }, []);
+  // Escape închide fereastra oriunde ar fi focusul (nu și panoul de sub ea), cât nu se lucrează; cu manualul deschis peste
+  // ea, Escape e al manualului (felia 28.1↑v-3, prin ascultătorul comun al ferestrelor).
+  useEscapeFereastra(stare?.fel === 'lucru' ? () => undefined : onInchide);
 
   // Tabelul: codarea (a fișierului), separatorul, rândurile; antetul, datele, câte coloane.
   const decodat = useMemo(() => (sursa?.octeti ? decodeazaCsv(sursa.octeti, codare ?? undefined) : null), [sursa, codare]);

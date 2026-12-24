@@ -163,7 +163,7 @@ you pan and zoom they move with the sheet, under the bars and panels too. If sha
 
 **Sheet guides** are made by dragging out of a ruler: the top one gives a
 horizontal guide, the left one a vertical guide. Drag a guide to move it and drop it back on the ruler to delete it;
-double-click it to type its exact position (Enter or a click elsewhere applies it, `Esc` cancels). Guides are saved with the project. **Guides** (the button next to Snap and Grid,
+double-click it to type its exact position (Enter, Tab or a click anywhere outside the field applies it, `Esc` cancels). Guides are saved with the project. **Guides** (the button next to Snap and Grid,
 while the sheet has guides) hides them on screen only: they stay in the project, but are no longer shown and nothing snaps to
 them. The choice is kept in the browser, per project; a new guide dragged out of a ruler shows them again.
 

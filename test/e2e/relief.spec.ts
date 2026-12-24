@@ -160,3 +160,27 @@ test('Renunță și Escape nu lasă nimic în document; o imagine toată transpa
   await page.locator('[data-buton="renunta"]').click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('Escape închide fereastra reliefului, cu focusul oriunde, fără nicio piesă nouă (felia 28.1↑v-3)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-camp="fisier-svg"]')).toBeAttached();
+  await page.evaluate(async () => {
+    const c = new OffscreenCanvas(32, 16), g = c.getContext('2d');
+    if (!g) throw new Error('fără 2D');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, 32, 16);
+    const b = await c.convertToBlob({ type: 'image/png' });
+    const dt = new DataTransfer();
+    dt.items.add(new File([b], 'negru.png', { type: 'image/png' }));
+    const intrare = document.querySelector<HTMLInputElement>('[data-camp="fisier-svg"]');
+    if (!intrare) throw new Error('fără fereastra de fișiere a importului');
+    intrare.files = dt.files;
+    intrare.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.getByTestId('import-rezultat').locator('label').filter({ has: page.locator('[data-camp="import-rezultat-relief"]') }).click();
+  await expect(page.getByTestId('relief-fereastra')).toBeVisible();
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('relief-fereastra')).toHaveCount(0);
+  await expect(page.getByTestId('lista-vectori').locator('button[data-instanta]')).toHaveCount(0);
+});

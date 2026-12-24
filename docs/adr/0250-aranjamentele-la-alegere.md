@@ -708,7 +708,7 @@ Cerută de sesiunea principală pe 24.12, cu cuvântul owner-ului („Da, amând
   probele altor linii, în 26 de fișiere; e la sesiunea principală.
 
 Pornirea: 117,467 → 117,485 kB (+18 B, ascultătorul `resize` al pânzei; restul stă în modulul editării); cu ușa și cu
-Atelierul, 124,775 → 124,794 / 125. **Otrăvurile:** `test/otravuri/28.1v.py`. Două au scăpat întâi și au arătat cod de
+Atelierul, 124,775 → 124,794 / 125. **Otrăvurile:** `test/otravuri/28.1v.py`, 13 / 13 (rulate și de recenzie). Două au scăpat întâi și au arătat cod de
 prisos, scos (garda câmpului ghidajului, amânarea întoarcerii focusului); Escape fără `stopPropagation` în ascultătorul
 comun scapă, practic echivalent (`preventDefault` oprește singur tastele desenului).
 
@@ -722,5 +722,37 @@ schimbă:** își arătau deja valoarea în formatul limbii și citesc și virgu
 scrisă cu punct nu se pierde și nu se înmulțește cu 1 000. Probele altor linii care citeau panoul (relieful, incrustațiile,
 modelele 3D, feliile, tăierea, frezele de rest, V-carve-ul, gravarea, buzunarul) citesc acum virgula: 25 de fișiere. Rândul din
 registru „Cotele din panou își păstrează punctul” (3.Av) nu mai e adevărat. Proba întâi: `panou.limba.spec.ts`, roșie pe
-codul de dinainte. Pornirea, neschimbată (panoul e în modulul editării). **Otrăvurile:** `test/otravuri/28.1v-2.py`.
+codul de dinainte. Pornirea, neschimbată (panoul e în modulul editării). **Otrăvurile:** `test/otravuri/28.1v-2.py`, 4 / 4.
 
+## Implementarea (28.1↑v-3): reparațiile recenziei lui 28.1↑v
+
+Recenzia de rezervă a lui 28.1↑v (trei recenzenți, fiecare cu un sceptic) a găsit două lucruri importante aduse de felie,
+reparate aici, înaintea unirii, fiecare cu proba întâi:
+
+- **Focusul se întorcea și pe ferestrele deschise cu mausul.** Clicul focusa butonul carcasei (Exportă, Importă, Cont), iar
+  la închidere focusul se întorcea acolo, unde tastele desenului nu ajung: R nu mai schimba unealta, săgețile nu mutau
+  piesa, iar Spațiul redeschidea fereastra. Acum elementul se ține doar la o tastă (`keydown`), iar un clic în afara unei
+  ferestre deschise îl uită. Dacă focusul a stat pe un buton tot timpul cât a fost deschisă fereastra (alegerea fișierului îl
+  întoarce pe „Importă”, iar dialogul importului nu-l ia), la închidere se ia de acolo. O fereastră care ia focusul și îl
+  întoarce singură pe butonul ei (Setări, paleta, cu probele lor mai vechi) rămâne cum era: **Setări deschise cu mausul din
+  meniul contului întorc mai departe focusul pe Cont** (alegerea, la owner). Proba din `editare.spec.ts` e pusă la loc, cum era.
+- **Clasicul (28.2↑-12, punctul 3):** după un rând ales cu mausul („Fișier” → „Exportă…”), focusul nu mai rămâne pe titlul
+  meniului. Un clic pe bara de meniuri e un clic cu mausul, ca oricare.
+- **Câmpul ghidajului**, deschis și părăsit fără nicio schimbare, nu mai mută ghidajul și nu mai pune un pas de anulare: se
+  compară textul cu cel de la deschidere, nu cu poziția brută. Un clic pe pânză sau pe riglă (care nu iau focusul) aplică
+  și el câmpul; manualul spune „Enter, Tab sau un clic oriunde în afara câmpului”.
+- **Meniul foii:** Escape întoarce focusul pe ce l-a deschis (⋯, numele foii apăsat cu clic dreapta, fila Clasicului, și cu
+  focusul intrat în meniu); „Renunță” din meniul listei duce focusul înapoi pe „Șterge foaia”; trecerea de la întrebarea
+  unei foi la a alteia nu mai fură focusul de pe „Renunță”.
+- **Din auditul din 21.12, punctul 11:** fereastra fonturilor și «Din CSV…» trec pe ascultătorul comun al ferestrelor, deci
+  Escape cu manualul deschis peste ele (F1) închide doar manualul; modul imaginii de pe foaie uită Spațiul la `blur` și la
+  `visibilitychange`, ca celelalte trei moduri.
+- **Probele care lipseau:** densitatea de pixeli are o probă unitară, cu un `matchMedia` fals; uitarea elementului la clic,
+  Escape în fereastra reliefului și Spațiul în modurile încrucișărilor și baghetei au probele și otrăvurile lor.
+- **Ce rămâne:** numele literale ale rândurilor meniului foii în catalogul controalelor (`meniu-foaie.foaie.sterge` a intrat
+  dintr-un selector; nu strică nimic).
+
+Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `tastatura.focus.spec.ts` (+6),
+`fonturi.spec.ts`, `placute-csv.spec.ts`, `imagini-foaie.spec.ts`, `relief.spec.ts`, `relief.contur.spec.ts`,
+`incrucisari-desen.spec.ts` (câte una) și `densitate.test.ts`. **Otrăvurile:** `test/otravuri/28.1v-3.py`, 18 / 18; V06,
+V07, V09–V11 și V13 (28.1v) și E07 (11.1c), mutate pe codul nou.

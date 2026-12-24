@@ -157,7 +157,7 @@ deplasare și la zoom se mută odată cu foaia, și pe sub bare și panouri. Dac
 
 **Ghidajele foii** se fac trăgând dintr-o riglă: din cea de sus iese un
 ghidaj orizontal, din cea din stânga unul vertical. Un ghidaj se mută trăgându-l și se șterge lăsându-l înapoi pe riglă;
-cu dublu clic pe el îi scrii poziția exactă (Enter sau un clic în altă parte o aplică, `Esc` renunță). Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
+cu dublu clic pe el îi scrii poziția exactă (Enter, Tab sau un clic oriunde în afara câmpului o aplică, `Esc` renunță). Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
 cât foaia are ghidaje) le ascunde doar pe ecran: rămân în proiect, dar nu se mai văd și nu se mai lipește nimic de ele.
 Alegerea se ține în browser, pe proiect; un ghidaj nou tras din riglă le arată din nou.
 

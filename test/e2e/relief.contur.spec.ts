@@ -112,3 +112,29 @@ test('bagheta: un clic pe jumătatea stângă dă 31,70 × 32,00 în colțul rel
   await page.keyboard.press('Control+z');
   await expect(piese(page)).toHaveCount(2);
 });
+
+test('modul baghetei uită Spațiul când fereastra pierde focusul (felia 28.1↑v-3)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  await alegeRelieful(page);
+  for (const [camp, v] of [['pozitie-x', '50'], ['pozitie-y', '40']] as const) {
+    const c = page.locator(`[data-camp="${camp}"]`);
+    await c.fill(v);
+    await c.press('Enter');
+    await expect(c).toHaveValue(v);
+  }
+  const bloc = page.getByTestId('prop-relief-contur');
+  await bloc.locator('[data-camp="relief-bagheta-toleranta"]').fill('1');
+  await bloc.locator('[data-buton="relief-bagheta"]').click();
+  await expect(page.getByTestId('banda-bagheta')).toBeVisible();
+  // Spațiul ținut, apoi fereastra pierde focusul: ridicarea nu vine, deci clicul pune piesa, nu mută vederea.
+  await page.keyboard.down(' ');
+  await page.evaluate(() => { window.dispatchEvent(new Event('blur')); });
+  await clic(page, 60, 50);
+  await expect(piese(page)).toHaveCount(2, { timeout: 30_000 });
+  await page.keyboard.down(' ');
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  await clic(page, 90, 50);
+  await expect(piese(page)).toHaveCount(3, { timeout: 30_000 });
+});

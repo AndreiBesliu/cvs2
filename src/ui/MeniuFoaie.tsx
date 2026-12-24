@@ -57,18 +57,29 @@ export function MeniuFoaie({ foaie, piese, actiuni, inchide, focus = true }: Pro
   // Focusul (felia 28.1↑v): la deschidere, pe primul rând activ; la întrebarea ștergerii, pe „Renunță” (rândul apăsat a
   // plecat, deci altfel focusul ar cădea pe pagină, unde Escape nu mai ajunge la meniu).
   const radacina = useRef<HTMLDivElement | null>(null);
+  // Ce avea focusul când s-a deschis meniul (⋯, numele foii apăsat cu clic dreapta, fila Clasicului): acolo se întoarce
+  // focusul la Escape (felia 28.1↑v-3).
+  const deschizator = useRef<Element | null>(null);
+  if (deschizator.current === null) deschizator.current = document.activeElement;
+  // „Renunță” întoarce focusul pe „Șterge foaia”, nu pe primul rând.
+  const aConfirmat = useRef(false);
   useEffect(() => {
     const r = radacina.current;
-    if (!r || (!confirma && !focus)) return;
+    const renuntat = aConfirmat.current && !confirma;
+    aConfirmat.current = confirma;
+    if (!r || (!confirma && !focus && !renuntat)) return;
     const tinta = confirma ? r.querySelector<HTMLElement>('[data-meniu-foaie-articol="sterge-nu"]')
-      : r.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)');
+      : renuntat ? r.querySelector<HTMLElement>('[data-meniu-foaie-articol="foaie.sterge"]')
+        : r.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)');
     tinta?.focus({ preventScroll: true });
   }, [confirma, focus]);
-  /** Escape închide meniul și întoarce focusul pe ⋯ al foii (dacă e la vedere). */
+  /** Escape închide meniul și întoarce focusul pe ce l-a deschis, altfel pe ⋯ al foii (dacă e la vedere). */
   const inchideCuFocus = (): void => {
-    const buton = focus ? document.querySelector<HTMLElement>(`[data-foaie-meniu="${CSS.escape(foaie)}"]`) : null;
+    const d = deschizator.current;
+    const buton = d instanceof HTMLElement && d !== document.body && !radacina.current?.contains(d) ? d
+      : focus ? document.querySelector<HTMLElement>(`[data-foaie-meniu="${CSS.escape(foaie)}"]`) : null;
     inchide();
-    if (buton?.checkVisibility()) buton.focus({ preventScroll: true });
+    if (buton?.isConnected && buton.checkVisibility()) buton.focus({ preventScroll: true });
   };
   useEffect(() => {
     // Butonul ⋯ își comută singur meniul: clicul pe el nu e „în afară”.
@@ -173,6 +184,9 @@ const RandFoaie = memo(function RandFoaie({ f, vedere, vizibil, fel, extins, int
   // Întrebarea ștergerii (felia 28.1↑v): butonul apăsat pleacă, deci focusul trece pe „Renunță”; Escape renunță și îl
   // întoarce pe ștergere.
   const dinIntrebare = useRef(false);
+  // Renunțarea din rândul acesta (Escape sau „Renunță”) întoarce focusul; trecerea la întrebarea altei foi nu i-l ia aceleia
+  // (felia 28.1↑v-3).
+  const renunta = useRef(false);
   useEffect(() => {
     if (intreaba) {
       if (rand.current?.contains(document.activeElement) || document.activeElement === document.body) {
@@ -181,8 +195,9 @@ const RandFoaie = memo(function RandFoaie({ f, vedere, vizibil, fel, extins, int
       }
     } else if (dinIntrebare.current) {
       dinIntrebare.current = false;
-      rand.current?.querySelector<HTMLButtonElement>('[data-meniu-foaie-articol="foaie.sterge"]')?.focus();
+      if (renunta.current) rand.current?.querySelector<HTMLButtonElement>('[data-meniu-foaie-articol="foaie.sterge"]')?.focus();
     }
+    renunta.current = false;
   }, [intreaba]);
   return (
     <div ref={rand} className="controale-foaie" role="toolbar" aria-label={t('panza.foaie-comenzi', { nume: f.nume })} data-controale-foaie={f.id}
@@ -190,7 +205,7 @@ const RandFoaie = memo(function RandFoaie({ f, vedere, vizibil, fel, extins, int
       style={{ left: stanga, top: loc.sus }}
       onWheel={roataLaPanza}
       onPointerLeave={extins ? () => { onExtinde(null); } : undefined}
-      onKeyDown={intreaba ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); onIntreaba(null); } }
+      onKeyDown={intreaba ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); renunta.current = true; onIntreaba(null); } }
         : extins ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); revine.current = true; onExtinde(null); } } : undefined}>
       {intreaba ? (
         <>
@@ -198,7 +213,7 @@ const RandFoaie = memo(function RandFoaie({ f, vedere, vizibil, fel, extins, int
           <button type="button" className="cu-text" data-meniu-foaie-articol="sterge-da" onClick={() => { onIntreaba(null); onExtinde(null); actiuni.ruleaza('foaie.sterge', f.id); }}>
             {t('actiune.foaie-sterge')}
           </button>
-          <button type="button" className="cu-text" data-meniu-foaie-articol="sterge-nu" onClick={() => { onIntreaba(null); }}>{t('lista.renunta')}</button>
+          <button type="button" className="cu-text" data-meniu-foaie-articol="sterge-nu" onClick={() => { renunta.current = true; onIntreaba(null); }}>{t('lista.renunta')}</button>
         </>
       ) : strans ? (
         <button type="button" data-icona="foaie.mai-mult" data-meniu-foaie-articol="mai-mult" aria-expanded={false} aria-label={t('panza.foaie-arata-comenzile')}

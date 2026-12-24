@@ -3,14 +3,15 @@
  * fost reprodus întâi pe `main`:
  * - câmpul poziției exacte a unui ghidaj aplică valoarea și la ieșirea din câmp (nu doar la Enter); Escape o aruncă;
  * - Escape închide dialogul importului fără să ajungă la desen (unealta și selecția rămân);
- * - focusul se întoarce pe butonul care a deschis o fereastră (exportul, contul), nu cade pe pagină;
+ * - focusul se întoarce pe butonul care a deschis o fereastră din tastatură (exportul, contul), nu cade pe pagină; o
+ *   fereastră deschisă cu mausul lasă focusul pe pagină, deci R și săgețile merg, iar Spațiul n-o redeschide (28.1↑v-3);
  * - meniul unei foi primește focusul la deschidere; Escape îl închide și întoarce focusul pe ⋯; întrebarea „Șterge foaia”
  *   ia focusul (pe „Renunță”), iar Escape o închide;
  * - pânza își reface mărimea când densitatea de pixeli se schimbă (fereastra mutată pe alt monitor), nu doar mărimea CSS;
  * - modul urechilor uită Spațiul când fereastra pierde focusul (Alt+Tab cu Spațiul ținut), ca pânza.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { adauga } from './ajutor-panza.ts';
+import { adauga, ecran, vedere } from './ajutor-panza.ts';
 
 test.use({ locale: 'ro-RO', viewport: { width: 1400, height: 950 } });
 
@@ -41,8 +42,8 @@ test('câmpul ghidajului aplică valoarea la ieșirea din câmp; Escape o arunc�
   await deschide();
   const camp = page.getByTestId('ghidaj-camp');
   await camp.fill('123,5');
-  // Ieșirea din câmp (un clic pe lista vectorilor) aplică valoarea, ca orice câmp al aplicației.
-  await camp.evaluate((e) => { (e as HTMLInputElement).blur(); });
+  // Ieșirea din câmp (Tab) aplică valoarea, ca orice câmp al aplicației.
+  await camp.press('Tab');
   await expect(camp).toHaveCount(0);
   await expect(ghidaj).toHaveAttribute('data-poz', '123.5');
   // Escape aruncă ce s-a scris; Enter aplică o singură dată (un pas de anulare).
@@ -60,6 +61,43 @@ test('câmpul ghidajului aplică valoarea la ieșirea din câmp; Escape o arunc�
   await expect(ghidaj).toHaveAttribute('data-poz', '140');
   await page.keyboard.press('Control+z');
   await expect(ghidaj).toHaveAttribute('data-poz', inainte2 ?? '');
+  // Un clic pe pânză (care nu ia focusul) aplică și el valoarea.
+  await deschide();
+  await camp.fill('150');
+  const panza = await page.getByTestId('panza').boundingBox();
+  if (!panza) throw new Error('pânza n-are cutie');
+  await page.mouse.click(panza.x + panza.width * 0.6, panza.y + panza.height * 0.7);
+  await expect(camp).toHaveCount(0);
+  await expect(ghidaj).toHaveAttribute('data-poz', '150');
+});
+
+test('câmpul ghidajului deschis și părăsit fără nicio schimbare nu mută un ghidaj tras', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('rigla-stanga')).toBeVisible();
+  const stanga = await centruRigla(page, 'rigla-stanga');
+  // Un ghidaj tras la o poziție care nu e rotundă la 0,001 mm.
+  await page.mouse.move(stanga.x, stanga.y);
+  await page.mouse.down();
+  await page.mouse.move(stanga.x + 137.3, stanga.y, { steps: 5 });
+  await page.mouse.move(stanga.x + 271.7, stanga.y, { steps: 7 });
+  await page.mouse.up();
+  const ghidaj = page.locator('[data-ghidaj]');
+  await expect(ghidaj).toHaveCount(1);
+  const b = await ghidaj.boundingBox();
+  if (!b) throw new Error('ghidajul n-are cutie');
+  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height * 0.6);
+  const camp = page.getByTestId('ghidaj-camp');
+  await expect(camp).toBeVisible();
+  const inainte = await ghidaj.getAttribute('data-poz');
+  expect(inainte).toMatch(/\.\d{4,}/);
+  await camp.press('Tab');
+  await expect(camp).toHaveCount(0);
+  await expect(ghidaj).toHaveAttribute('data-poz', inainte ?? '');
+  await page.mouse.dblclick(b.x + b.width / 2, b.y + b.height * 0.6);
+  await expect(camp).toBeVisible();
+  await camp.press('Enter');
+  await expect(camp).toHaveCount(0);
+  await expect(ghidaj).toHaveAttribute('data-poz', inainte ?? '');
 });
 
 test('Escape închide dialogul importului fără să atingă unealta și selecția', async ({ page }) => {
@@ -80,7 +118,7 @@ test('Escape închide dialogul importului fără să atingă unealta și selecț
   await expect(page.getByTestId('selectie')).toContainText('dreptunghi 100,00 × 60,00');
 });
 
-test('focusul se întoarce pe butonul care a deschis fereastra: exportul și contul', async ({ page }) => {
+test('focusul se întoarce pe butonul care a deschis fereastra din tastatură: exportul și contul', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('bara-editare')).toBeVisible();
   await adauga(page, 'dreptunghi');
@@ -92,10 +130,13 @@ test('focusul se întoarce pe butonul care a deschis fereastra: exportul și con
   await page.keyboard.press('Escape');
   await expect(fereastra).toHaveCount(0);
   await expect(exporta).toBeFocused();
-  // Contul: din meniul contului, „Intră în cont”; după Escape, focusul e pe butonul Cont.
+  // Contul, din tastatură: Enter pe Cont, apoi „Intră în cont”; după Escape, focusul e pe butonul Cont.
   const cont = page.locator('[data-editare="cont"]');
-  await cont.click();
-  await page.getByTestId('meniu-cont').locator('[data-meniu-cont="intra"]').click();
+  await cont.focus();
+  await page.keyboard.press('Enter');
+  const intra = page.getByTestId('meniu-cont').locator('[data-meniu-cont="intra"]');
+  await intra.focus();
+  await page.keyboard.press('Enter');
   const dialogCont = page.getByTestId('dialog-cont');
   await expect(dialogCont).toBeVisible();
   await page.keyboard.press('Escape');
@@ -138,6 +179,59 @@ test('meniul foii ia focusul, Escape îl închide și întoarce focusul; întreb
   await expect(rand.locator('.controale-foaie-intrebare')).toHaveCount(0);
   await expect(sterge).toBeFocused();
   await expect(page.locator('[data-foaie-meniu]')).toHaveCount(2);
+  // Felia 28.1↑v-3. În meniul din listă, „Renunță” duce focusul înapoi pe „Șterge foaia”, ca rândul de pe pânză.
+  await buton.click();
+  await meniu.locator('[data-meniu-foaie-articol="foaie.sterge"]').focus();
+  await page.keyboard.press('Enter');
+  await meniu.locator('[data-meniu-foaie-articol="sterge-nu"]').press('Enter');
+  await expect(meniu.locator('[data-meniu-foaie-articol="foaie.sterge"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(meniu).toHaveCount(0);
+  // Deschis cu clic dreapta pe numele foii: Escape întoarce focusul pe rândul apăsat, nu pe ⋯.
+  const nume = page.getByTestId('lista-vectori').locator('[data-foaie="f1"] [data-nod="foaie"]');
+  await nume.click({ button: 'right' });
+  await expect(meniu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(meniu).toHaveCount(0);
+  await expect(nume).toBeFocused();
+});
+
+test('trecerea de la întrebarea unei foi la a alteia nu fură focusul de pe „Renunță”', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  await page.getByTestId('lista-vectori').locator('[data-actiune="foaie.adauga"]').click();
+  await expect(page.locator('[data-foaie="f2"]')).toHaveAttribute('data-activa', 'da');
+  await adauga(page, 'dreptunghi');
+  const comutator = page.locator('[data-actiune="vedere.toate-foile"]');
+  await comutator.click();
+  await comutator.click();
+  await expect(comutator).toHaveAttribute('aria-pressed', 'true');
+  // Foaia 1 (vecină): mausul pe ea, apoi „Șterge foaia” din rândul ei; apoi „Șterge foaia” din rândul foii 2 (activă).
+  const peFoaie = (await ecran(page, await vedere(page)))(-250, 100);
+  await page.mouse.move(peFoaie.x, peFoaie.y);
+  const r1 = page.locator('[data-controale-foaie="f1"]');
+  const r2 = page.locator('[data-controale-foaie="f2"]');
+  await r1.locator('[data-meniu-foaie-articol="foaie.sterge"]').click();
+  await expect(r1.locator('[data-meniu-foaie-articol="sterge-nu"]')).toBeFocused();
+  await r2.locator('[data-meniu-foaie-articol="foaie.sterge"]').click();
+  await expect(r2.locator('.controale-foaie-intrebare')).toBeVisible();
+  await expect(r2.locator('[data-meniu-foaie-articol="sterge-nu"]')).toBeFocused();
+});
+
+test('Clasicul: meniul unei file de foaie, deschis cu clic dreapta, întoarce la Escape focusul pe filă și din meniu', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('cncvs2.aranjament', '{"v":1,"aranjament":"clasic","densitate":"normala"}'); });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  const fila = page.locator('[data-fila-foaie]').first();
+  await fila.click({ button: 'right' });
+  const meniu = page.locator('.meniu-foaie');
+  await expect(meniu).toBeVisible();
+  // Cu focusul intrat în meniu (Tab), Escape îl închide și întoarce focusul pe filă, nu pe pagină.
+  await meniu.locator('[role="menuitem"]').first().focus();
+  await page.keyboard.press('Escape');
+  await expect(meniu).toHaveCount(0);
+  await expect(fila).toBeFocused();
 });
 
 test('pânza își reface mărimea când densitatea de pixeli se schimbă', async ({ page }) => {
@@ -209,4 +303,65 @@ test('modul urechilor uită Spațiul când fereastra pierde focusul', async ({ p
   await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
   await page.mouse.click(b.x + b.width - 1, b.y + b.height / 2);
   await expect(mod.locator('circle.ureche-aleasa')).toHaveCount(2);
+});
+
+/** După o fereastră deschisă cu mausul și închisă: focusul e pe pagină, R alege dreptunghiul, Spațiul nu redeschide nimic. */
+async function tastaturaPePagina(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(300);
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+  await page.keyboard.press('r');
+  await expect(page.locator('[data-unealta="dreptunghi"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('v');
+  await expect(page.locator('[data-unealta="selectie"]')).toHaveAttribute('aria-pressed', 'true');
+}
+
+test('o fereastră deschisă cu mausul lasă, la închidere, tastatura desenului pe pagină: Exportă, Importă', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  // O tastă apăsată cu focusul pe un buton îl ține; clicul de după (pe Exportă) îl uită, deci nu primește focusul înapoi.
+  await page.locator('[data-unealta="selectie"]').focus();
+  await page.keyboard.press('F2');
+  // Exportă, cu un clic; închisă cu Escape, apoi cu „Închide”.
+  const exporta = page.locator('.insula.bara [data-actiune="export.gcode"]').first();
+  await exporta.click();
+  await expect(page.locator('.dialog-export')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dialog-export')).toHaveCount(0);
+  await tastaturaPePagina(page);
+  // Săgeata mută piesa aleasă.
+  await randuri(page).first().click();
+  await exporta.click();
+  await page.getByRole('button', { name: 'Închide' }).click();
+  await expect(page.locator('.dialog-export')).toHaveCount(0);
+  const inainte = await randuri(page).first().textContent();
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  await page.keyboard.press('ArrowRight');
+  await expect(randuri(page).first()).not.toHaveText(inainte ?? '');
+  // Importă, cu un clic: alegerea fișierului, dialogul, Escape; Spațiul nu cere din nou fișierul.
+  const alegere = page.waitForEvent('filechooser');
+  await page.locator('.insula.bara [data-actiune="import.svg"]').first().click();
+  await (await alegere).setFiles('test/placi/placa-02/logo-80mm.svg');
+  await expect(page.getByTestId('import-marime')).toBeVisible();
+  let cerut = false;
+  page.on('filechooser', () => { cerut = true; });
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('import-marime')).toHaveCount(0);
+  await tastaturaPePagina(page);
+  expect(cerut).toBe(false);
+});
+
+test('Clasicul: după un rând ales cu mausul („Fișier” → „Exportă…”), focusul nu rămâne pe titlul meniului', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('cncvs2.aranjament', '{"v":1,"aranjament":"clasic","densitate":"normala"}'); });
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-loc="meniuri"] [data-meniu="clasic.meniu.fisier"]').click();
+  await page.locator('.meniu-clasic [data-actiune="export.gcode"]').click();
+  await expect(page.locator('.dialog-export')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dialog-export')).toHaveCount(0);
+  await tastaturaPePagina(page);
 });
