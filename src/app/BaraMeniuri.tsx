@@ -459,8 +459,15 @@ export function FileDreapta(p: {
   readonly fila: 'proprietati' | 'unealta';
   readonly onFila: (f: 'proprietati' | 'unealta') => void;
   readonly unealta: ReactNode;
+  /** Escape pe file sau în fila Unealta: închide panoul deschis acolo (înclinarea), dacă e unul (felia 28.2↑-49). */
+  readonly onEscape?: (() => void) | undefined;
 }): ReactNode {
   useLimba();
+  const escape = (e: TastaReact<HTMLElement>): void => {
+    if (e.key !== 'Escape' || !p.onEscape || e.defaultPrevented) return;
+    e.preventDefault();
+    p.onEscape();
+  };
   useEffect(() => {
     p.tinta.dataset['fila'] = p.fila;
     return () => { delete p.tinta.dataset['fila']; };
@@ -479,12 +486,13 @@ export function FileDreapta(p: {
   });
   return createPortal(
     <>
-      <div className="file-stanga file-dreapta" role="tablist" aria-label={t('clasic.file-dreapta')}>
+      <div className="file-stanga file-dreapta" role="tablist" aria-label={t('clasic.file-dreapta')} onKeyDown={escape}>
         <button {...propsFila('proprietati')} data-buton="fila-proprietati">{t('clasic.fila.proprietati')}</button>
         <button {...propsFila('unealta')} data-buton="fila-unealta">{t('clasic.fila.unealta')}</button>
       </div>
       {p.fila === 'unealta' ? (
-        <section className="straturi-ecran fila-unealta" id="panou-unealta" role="tabpanel" aria-label={t('clasic.fila.unealta')} data-testid="fila-unealta">
+        <section className="straturi-ecran fila-unealta" id="panou-unealta" role="tabpanel" aria-label={t('clasic.fila.unealta')} data-testid="fila-unealta"
+          onKeyDown={escape}>
           {p.unealta}
         </section>
       ) : null}

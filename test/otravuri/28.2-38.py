@@ -15,7 +15,7 @@ C = 'src/app/baraMeniuri.css'
 SETURI = {}
 E2E = ['test/e2e/clasic.unealta.spec.ts']
 
-o('U01', E, "{unealta === 'transformare' && !locFileDreapta ? optiuniTransformare : null}",
+o('U01', E, "{unealta === 'transformare' && !clasicDreapta ? optiuniTransformare : null}",
   "{unealta === 'transformare' ? optiuniTransformare : null}", 'e2e',
   'în Clasic, opțiunile Transformării rămân și în bara de sus')
 o('U02', E, "    setLocFileDreapta(document.getElementById('loc-meniuri') ? document.querySelector<HTMLElement>('.doc-dreapta [data-panou=\"proprietati\"]') : null);",
@@ -24,9 +24,9 @@ o('U02', E, "    setLocFileDreapta(document.getElementById('loc-meniuri') ? docu
 o('U03', E, '<div className="optiune-unealta"><span>{t(\'editare.fila-unealta.ancora\')}</span>{optiuniTransformare}</div>',
   '<div className="optiune-unealta"><span>{t(\'editare.fila-unealta.ancora\')}</span></div>', 'e2e',
   'fila Unealta nu are ancora și celelalte opțiuni')
-o('U04', E, "        if (deschide && locFileDreaptaRef.current) setFilaDreapta('unealta');", '', 'e2e',
+o('U04', E, "        if (deschide && clasicDreaptaRef.current) setFilaDreapta('unealta');", '', 'e2e',
   '„Înclină” din meniul Vectori nu aduce fila Unealta')
-o('U05', E, "            {locFileDreapta ? null : panouInclinareEl}", "            {panouInclinareEl}", 'e2e',
+o('U05', E, "            {clasicDreapta ? null : panouInclinareEl}", "            {panouInclinareEl}", 'e2e',
   'panoul înclinării apare de două ori în Clasic (și în bara de sus)')
 o('U06', E, "      {panouInclinareEl}\n    </>\n  );", "    </>\n  );", 'e2e',
   'panoul înclinării nu se deschide în fila Unealta')

@@ -62,7 +62,7 @@ export const enEditare = {
   'editare.fila-unealta.transformare': 'Transform',
   'editare.fila-unealta.fara': 'The chosen tool has no options here. Transform keeps its anchor, corners and skew here.',
   'editare.fila-unealta.inclina': 'Skew…',
-  'editare.fila-unealta.ancora': 'Anchor',
+  'editare.fila-unealta.ancora': 'Anchor and scaling',
   'editare.fila-unealta.inclinare': 'Skew',
   'editare.alt-fix.titlu': 'On the handles, Alt scales about the anchor (default) or about the centre of the box, wherever the anchor is; with the centre, rotation is about the centre too',
   'editare.alt-fix.ancora': 'Alt: anchor',

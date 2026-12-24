@@ -63,7 +63,7 @@ export const roEditare = {
   'editare.fila-unealta.transformare': 'Transformarea',
   'editare.fila-unealta.fara': 'Unealta aleasă n-are opțiuni aici. Transformarea își ține aici ancora, colțurile și înclinarea.',
   'editare.fila-unealta.inclina': 'Înclină…',
-  'editare.fila-unealta.ancora': 'Ancora',
+  'editare.fila-unealta.ancora': 'Ancora și scalarea',
   'editare.fila-unealta.inclinare': 'Înclinarea',
   'editare.alt-fix.titlu': 'La mânere, Alt scalează față de ancoră (implicit) sau față de centrul cutiei, oriunde ar sta ancora; cu centrul, și rotirea e în jurul centrului',
   'editare.alt-fix.ancora': 'Alt: ancora',

@@ -4009,6 +4009,10 @@
       "ro": "CI rapid",
       "en": "Rapid CI"
     },
+    "671097efce2aee3b": {
+      "ro": "Clasicul: reparațiile recenziei filei Unealta",
+      "en": "Classic: fixes from the review of the Tool tab"
+    },
     "67485987c532738d": {
       "ro": "Mărunțișurile recenziei lui 20.1↑e-2",
       "en": "The small fixes from the review of 20.1↑e-2"
@@ -7588,6 +7592,10 @@
     "c719dec200621b98": {
       "ro": "Planșele: „Așază pe foi”",
       "en": "Sheets: “Arrange on sheets”"
+    },
+    "c72bef32812d790d": {
+      "ro": "**Clasicul: reparațiile recenziei filei Unealta** (ADR 0254, cerute de sesiunea principală). Fila Unealta se întoarce pe Proprietăți la schimbarea uneltei și când unealta își pierde opțiunile, deci panoul textului nu se mai pune în grila ascunsă; cu docul din dreapta strâns, opțiunile Transformării și înclinarea stau în bara de sus; „Înclină” cu panoul în fila ascunsă îl arată; Escape în filă închide înclinarea; iconița ei pleacă din extensie; eticheta „Ancora și scalarea”. Pornirea neschimbată. **Proba întâi:** `clasic.unealta.recenzie.spec.ts` (5). **Otrăvurile:** 28.2-49, 9 / 9; U01, U04, U05 (28.2-38), mutate.",
+      "en": "**Classic: fixes from the review of the Tool tab** (ADR 0254, asked by the main session). The Tool tab goes back to Properties when the tool changes and when the tool loses its options, so the text panel no longer lands in the hidden grid; with the right panel collapsed, the Transform options and the skew sit in the top bar; „Skew” with the panel in the hidden tab shows it; Escape in the tab closes the skew; its icon leaves the extension; the label „Anchor and scaling”. Startup unchanged. **Test first:** `clasic.unealta.recenzie.spec.ts` (5). **Poisons:** 28.2-49, 9 / 9; U01, U04, U05 (28.2-38), moved."
     },
     "c75aa24ca7f421ea": {
       "ro": "Căderea trage după ea ce se ține de piesa care cade",

@@ -955,9 +955,23 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   // Panoul proprietăților, unde pune Clasicul filele docului din dreapta (felia 28.2↑-38): Proprietăți și Unealta, cu
   // opțiunile Transformării (ancora, colțurile, „Ce ține fix Alt”, înclinarea), scoase atunci din bara de sus.
   const [locFileDreapta, setLocFileDreapta] = useState<HTMLElement | null>(null);
-  const locFileDreaptaRef = useRef<HTMLElement | null>(null);
-  locFileDreaptaRef.current = locFileDreapta;
   const [filaDreapta, setFilaDreapta] = useState<'proprietati' | 'unealta'>('proprietati');
+  const filaDreaptaRef = useRef(filaDreapta);
+  filaDreaptaRef.current = filaDreapta;
+  // Docul din dreapta strâns (felia 28.2↑-49): fila Unealta nu se vede, deci opțiunile Transformării și înclinarea stau ca în
+  // Insule (bara de sus și extensia). Panoul docului e al carcasei: îi citim `data-deschis`.
+  const [dreaptaDeschis, setDreaptaDeschis] = useState(true);
+  useEffect(() => {
+    if (!locFileDreapta) return undefined;
+    const citeste = (): void => { setDreaptaDeschis(locFileDreapta.dataset['deschis'] !== 'false'); };
+    citeste();
+    const mo = new MutationObserver(citeste);
+    mo.observe(locFileDreapta, { attributes: true, attributeFilter: ['data-deschis'] });
+    return () => { mo.disconnect(); };
+  }, [locFileDreapta]);
+  const clasicDreapta = locFileDreapta !== null && dreaptaDeschis;
+  const clasicDreaptaRef = useRef(clasicDreapta);
+  clasicDreaptaRef.current = clasicDreapta;
   // Straturile ascunse sau blocate doar pe ecran (fila Vectori a Clasicului, felia 28.2↑-14): felurile alese de om; pânza și
   // alegerea le citesc ca instanțe ale foii active (`straturiEcran`), doar cât filele se văd.
   const [straturiAscunse, setStraturiAscunse] = useState<ReadonlySet<IdStrat>>(() => new Set());
@@ -1913,11 +1927,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       case 'vectori.oglindeste-orizontal': return oglinda('orizontal');
       case 'vectori.oglindeste-vertical': return oglinda('vertical');
       case 'vectori.inclinare': return mereu(() => {
-        const deschide = panou !== 'inclinare';
+        // În Clasic, înclinarea stă în fila Unealta a docului din dreapta (felia 28.2↑-38). Deschisă într-o filă ascunsă, „Înclină”
+        // o arată, nu o închide (felia 28.2↑-49).
+        const ascuns = clasicDreaptaRef.current && filaDreaptaRef.current !== 'unealta';
+        const deschide = panou !== 'inclinare' || ascuns;
         setPanou(deschide ? 'inclinare' : null);
-        setArceInCurbe(false);
-        // În Clasic, înclinarea stă în fila Unealta a docului din dreapta (felia 28.2↑-38).
-        if (deschide && locFileDreaptaRef.current) setFilaDreapta('unealta');
+        if (panou !== 'inclinare') setArceInCurbe(false);
+        if (deschide && clasicDreaptaRef.current) setFilaDreapta('unealta');
       });
       case 'vectori.offset': return mereu(() => { setPanou(panou === 'offset' ? null : 'offset'); });
       case 'vectori.boolean-uneste': return boolean('reuniune');
@@ -2010,6 +2026,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
       }}
       onInchide={() => { setPanou(null); }} />
   ) : null;
+  // Fila Unealta nu rămâne aleasă după ce unealta se schimbă sau își pierde opțiunile (felia 28.2↑-49): altfel panourile
+  // Proprietăților (textul, nodul ales, cota) s-ar pune în grila ascunsă. Panoul înclinării deschis cât docul era strâns,
+  // sau venit din Insule, aduce fila Unealta.
+  const areOptiuniUnealta = unealta === 'transformare' || panouInclinare;
+  useEffect(() => { setFilaDreapta('proprietati'); }, [unealta]);
+  useEffect(() => { if (!areOptiuniUnealta) setFilaDreapta('proprietati'); }, [areOptiuniUnealta]);
+  useEffect(() => { if (clasicDreapta && panouInclinare) setFilaDreapta('unealta'); }, [clasicDreapta]);
   // Conținutul filei Unealta (felia 28.2↑-38): cu Transformarea, opțiunile ei pe rânduri și înclinarea; altfel, nota.
   const filaUnealta = (
     <>
@@ -2096,9 +2119,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
             onAlege={(i) => { ruleaza('selectie.din-lista', { alese: () => [i] }); }} />
         </Suspense>
       ) : null}
-      {locFileDreapta ? (
+      {clasicDreapta && locFileDreapta ? (
         <Suspense fallback={null}>
-          <FileDreapta tinta={locFileDreapta} fila={filaDreapta} onFila={setFilaDreapta} unealta={filaUnealta} />
+          <FileDreapta tinta={locFileDreapta} fila={filaDreapta} onFila={setFilaDreapta} unealta={filaUnealta}
+            onEscape={panouInclinare ? () => { setPanou(null); } : undefined} />
         </Suspense>
       ) : null}
       {locStare && p.meniuri ? (
@@ -2436,11 +2460,13 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 <IconaOglinda directie={d} />
               </button>
             ))}
-            <button type="button" className="aliniaza" aria-expanded={panouInclinare} aria-controls="panou-inclinare" title={t('editare.inclinare')}
-              aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { din('vectori.inclinare'); }}>
-              <IconaInclinare />
-            </button>
-            {locFileDreapta ? null : panouInclinareEl}
+            {clasicDreapta ? null : (
+              <button type="button" className="aliniaza" aria-expanded={panouInclinare} aria-controls="panou-inclinare" title={t('editare.inclinare')}
+                aria-label={t('editare.inclinare')} data-editare="inclinare" onClick={() => { din('vectori.inclinare'); }}>
+                <IconaInclinare />
+              </button>
+            )}
+            {clasicDreapta ? null : panouInclinareEl}
           </span>
         );
         const copiereSectiune = (
@@ -2765,7 +2791,7 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
                 {FELURI_ARC.map((k) => <option key={k} value={k}>{t(k === 'trei' ? 'editare.arc-fel.trei' : 'editare.arc-fel.centru')}</option>)}
               </select>
             ) : null}
-            {unealta === 'transformare' && !locFileDreapta ? optiuniTransformare : null}
+            {unealta === 'transformare' && !clasicDreapta ? optiuniTransformare : null}
             {locAjutoare ? null : <span className="separator" aria-hidden="true" />}
             {locAjutoare ? null : ajutoare}
             {locExtensie ? null : sectiuni}

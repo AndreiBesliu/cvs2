@@ -24306,3 +24306,14 @@ linii aduse la virgulă.
 **Completed:** 24.12. Virgula în română, punctul în engleză, în textul de citit al panoului; câmpurile de scris citeau deja
 ambele forme. 25 de fișiere de probă ale altor linii, aduse la virgulă. Proba întâi: `panou.limba.spec.ts`. Pornirea neschimbată.
 Otrăvurile: `test/otravuri/28.1v-2.py`.
+
+## 2026-12-24 — Felia 28.2↑-49: reparațiile recenziei filei Unealta (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „28.2↑-49 rămâne prima ta treabă după 11-2”, cu cele trei lucruri importante și trei
+mărunțișuri ale recenziei de rezervă a lui 28.2↑-38, fiecare cu proba întâi, roșie pe `ce5b4b171`.
+
+**Started:** 24.12, 13:00.
+
+**Completed:** 24.12. Fila Unealta nu mai ascunde panourile Proprietăților; docul strâns pune opțiunile înapoi în bara de sus;
+„Înclină” arată panoul ascuns; Escape în filă; iconița plecată din extensie; eticheta „Ancora și scalarea”. Pornirea
+neschimbată. Proba întâi: `clasic.unealta.recenzie.spec.ts` (5). Otrăvurile: `test/otravuri/28.2-49.py`.

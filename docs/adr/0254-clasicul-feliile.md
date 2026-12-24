@@ -1039,3 +1039,26 @@ Fila Unealta în docul din dreapta (pornită de owner pe 24.12, „Da, acum”, 
   1280 și 1024 px cu fontul lat în ambele limbi), roșie pe codul de dinainte (7 din 8; a opta spune că Insulele n-au filele).
 - **Otrăvurile 28.2-38:** 11 / 11 (U10, panoul înclinării plutitor, prinsă după ce proba a cerut panoul în șirul filei, sub
   butonul lui). E11 (28.2-14) și E07 (28.2-29), fără țintă după felie, mutate pe codul nou, prinse.
+
+## Implementarea (28.2↑-49)
+
+Reparațiile recenziei de rezervă a lui 28.2↑-38 (trei lucruri importante și trei mărunțișuri), cerute de sesiunea principală
+pe 24.12, fiecare cu proba întâi, roșie pe `ce5b4b171`:
+
+- **Fila Unealta nu ascunde panourile Proprietăților.** Fila se întoarce pe Proprietăți când unealta se schimbă și când
+  unealta își pierde opțiunile (după „Aplică” al înclinării), deci panoul textului, „Nodul ales” și cota nu se mai pun în
+  grila ascunsă. Probele: „Înclină” din meniul Vectori, „Aplică”, tasta X, apoi textul scris; înclinarea deschisă în
+  fila Unealta, apoi tasta X.
+- **Docul din dreapta strâns.** Editarea citește `data-deschis` al panoului (al carcasei); strâns, filele nu se pun, iar
+  opțiunile Transformării și înclinarea stau ca în Insule (bara de sus și extensia). Deschis din nou cu panoul înclinării
+  deschis, fila Unealta vine singură (la fel la trecerea din Insule în Clasic).
+- **„Înclină” cu panoul deschis într-o filă ascunsă** îl arată (aduce fila Unealta), nu îl închide.
+- **Mărunțișurile:** iconița înclinării pleacă din extensia Clasicului cât fila Unealta o ține (manualul și ADR-ul spuneau
+  deja asta); Escape pe file sau în fila Unealta închide panoul înclinării; eticheta rândului e „Ancora și scalarea”, fiindcă
+  ține și colțurile și „Ce ține fix Alt”.
+- **Ce rămâne:** cu fila Unealta aleasă de mână și o unealtă fără opțiuni (de pildă Text), panoul textului e în grila
+  ascunsă până la clicul pe Proprietăți (fila spune că unealta n-are opțiuni aici). Ordinea Tab a filelor docului din
+  stânga (portalul la capătul panoului, așezat sus cu `order`) rămâne pentru o felie a ei.
+- **Mărimea:** pornirea neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125); totalul +0,2 kB.
+- **Proba întâi:** `clasic.unealta.recenzie.spec.ts` (5), roșie pe codul de dinainte (5 din 5).
+- **Otrăvurile 28.2-49:** 9 / 9; U01, U04 și U05 (28.2-38), mutate pe codul nou.
