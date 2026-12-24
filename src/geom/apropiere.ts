@@ -157,6 +157,25 @@ export function segmenteCuCutii(c: Contur): ReadonlyArray<{ readonly s: SegmentC
 }
 
 /**
+ * Câte perechi de contururi a măsurat `apropiereContururi` de la pornire. Doar pentru probe (felia 10.9↑g): o probă pe
+ * numărători, nu pe timp, vede câte perechi judecă exportul.
+ */
+export const contorApropieri = { n: 0 };
+
+/** Cât de departe peste prag trebuie să stea cutiile ca `departeCutii` să sară perechea fără s-o măsoare (felia 10.9↑g-2). */
+export const MARJA_CUTII = 1e-5;
+
+/**
+ * Cutiile stau sigur la cel puțin `prag`, deci distanța contururilor e și ea cel puțin `prag`. Cutia unui arc ia raza din
+ * capete, iar `apropiereContururi` din coardă și baleiaj: cele două diferă cu câțiva ulp, deci cutiile pot ieși cu atât
+ * peste distanța măsurată (D = 6: cutiile la 7, distanța 6,999999999999998). Marja face filtrul strict conservator: o
+ * pereche sărită ar fi primit oricum același răspuns de la `apropiereContururi`.
+ */
+export function departeCutii(a: Cutie, b: Cutie, prag: number): boolean {
+  return distantaCutii(a, b) >= prag + MARJA_CUTII;
+}
+
+/**
  * Distanța exactă dintre două contururi (linii și arce), cu punctele care o dau. Perechile de segmente ale căror cutii
  * stau mai departe decât cea mai bună distanță găsită nu se mai măsoară.
  *
@@ -165,12 +184,6 @@ export function segmenteCuCutii(c: Contur): ReadonlyArray<{ readonly s: SegmentC
  * măsoară doar cele mai apropiate de min(cea mai bună distanță, prag), în ordinea lor, ca perechea aleasă la egalitate să
  * fie aceeași (recenzia 2.7b: n·m perechi țineau exportul minute întregi).
  */
-/**
- * Câte perechi de contururi a măsurat `apropiereContururi` de la pornire. Doar pentru probe (felia 10.9↑g): o probă pe
- * numărători, nu pe timp, vede câte perechi judecă exportul.
- */
-export const contorApropieri = { n: 0 };
-
 export function apropiereContururi(c1: Contur, c2: Contur, prag = Infinity): Apropiere {
   contorApropieri.n++;
   const s1 = segmenteCuCutii(c1), s2 = segmenteCuCutii(c2);
