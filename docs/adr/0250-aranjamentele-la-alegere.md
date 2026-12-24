@@ -889,4 +889,5 @@ Recenzia lui 28.1↑v-6 (`4fb06c224`) n-a găsit nimic important; trei mărunți
 
 Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba întâi: `clasic.meniuri.spec.ts` (titlul, cu patru
 ferestre), `rolPersonal.test.ts` (gemenii), `tastatura.ferestre.spec.ts` (paleta), toate roșii pe `4fb06c224`.
-**Otrăvurile:** `test/otravuri/28.1v-7.py`, N / N; K03 (28.2-18), mutată.
+**Otrăvurile:** `test/otravuri/28.1v-7.py`, 8 / 8 (Y05, scăpată la prima rulare, prinsă după proba redenumirii altui rol cu
+numele de virgulă); K03 (28.2-18), mutată, prinsă.
