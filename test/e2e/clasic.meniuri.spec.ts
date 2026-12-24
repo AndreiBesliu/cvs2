@@ -514,3 +514,29 @@ test('în Insule nu e nicio bară de meniuri; Alt + F rămâne al browserului', 
   await expect.poll(() => page.evaluate(() => (window as unknown as { oprite: string[] }).oprite)).toEqual([]);
   await expect(page.locator('.meniu-clasic')).toHaveCount(0);
 });
+
+test('un clic pe un titlu, apoi Enter pe un rând care deschide o fereastră: la Escape, focusul revine pe titlu (recenzia lui 28.1↑v-6)', async ({ page }) => {
+  test.setTimeout(60_000); // patru ferestre aduse la cerere
+  await deschide(page);
+  // Focusul revine doar cu modulul editării montat (`focusInapoi`).
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await adauga(page, 'cerc'); // „Exportă” cere forme pe foaie
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  const cazuri = [
+    { titlu: 'Fișier', rand: 'vedere.setari', fereastra: page.getByTestId('dialog-setari') },
+    { titlu: 'Fișier', rand: 'vedere.aspect', fereastra: page.getByTestId('dialog-aspect') },
+    { titlu: 'Fișier', rand: 'export.gcode', fereastra: page.locator('[aria-modal="true"]').first() },
+    { titlu: 'Ajutor', rand: 'ajutor.manual', fereastra: page.getByTestId('manual') },
+  ];
+  for (const c of cazuri) {
+    await titlu(page, c.titlu).click();
+    await expect(meniu(page)).toBeVisible();
+    await rand(page, c.rand).focus();
+    await page.keyboard.press('Enter');
+    await expect(c.fereastra).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(c.fereastra).toHaveCount(0);
+    await expect(titlu(page, c.titlu), c.rand).toBeFocused();
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  }
+});

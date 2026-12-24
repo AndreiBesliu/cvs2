@@ -20,7 +20,7 @@ o('K01', MA, "  pazesteTasteleMeniului();\n", "", 'e2e',
   'ascultătorul nu e pus la pornire: tastele cu meniul deschis ajung la unelte (săgețile mută selecția, Escape anulează arcul)')
 o('K02', TM, "    m(e);\n  }, true);", "    m(e);\n  });", 'e2e',
   'ascultătorul pus la bubble, nu la captură: uneltele, la captură, iau tastele înaintea lui')
-o('K03', BM, "    e.stopImmediatePropagation();\n    if (e.key === 'F10'", "    if (e.key === 'F10'", 'e2e',
+o('K03', BM, "    e.stopImmediatePropagation();\n    // Tasta nu mai ajunge", "    // Tasta nu mai ajunge", 'e2e',
   'tasta trece prin bară, dar merge mai departe la unelte')
 # K04 retrasă: focusul pe titlu de pe pagină nu schimba nimic din ce se vede (peBara primește indicele); linia a ieșit.
 o('K05', BM, "    seteazaManerMeniu((e) => { tastaDeschis.current(e); });\n", "", 'e2e',

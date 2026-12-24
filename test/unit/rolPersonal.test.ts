@@ -258,6 +258,15 @@ test('textul listei: dus-întors, stricat, altă versiune, intrări rele sau rep
   assert.ok(sters.ok);
   assert.deepEqual(citesteRoluri(textRoluri(sters.roluri)).roluri.map((r) => r.id), ['p1', 'p2']);
   assert.deepEqual(cuNumeNou(citite, 'a', 'profil 6.5 MM'), { ok: false, motiv: 'nume-folosit' });
+  // Redenumirea unuia dintre gemeni cu același nume (sau doar cu alte majuscule) merge (recenzia lui 28.1↑v-6); numele
+  // geamănului, scris literal, tot e folosit: altfel citirea l-ar pierde pe unul.
+  assert.ok(cuNumeNou(citite, 'p1', 'Profil 6.5 mm').ok);
+  assert.ok(cuNumeNou(citite, 'p1', 'PROFIL 6.5 MM').ok);
+  assert.ok(cuNumeNou(citite, 'p2', 'profil 6,5 mm').ok);
+  assert.deepEqual(cuNumeNou(citite, 'p1', 'profil 6,5 MM'), { ok: false, motiv: 'nume-folosit' });
+  const redenumit = cuNumeNou(citite, 'p1', 'PROFIL 6.5 MM');
+  assert.ok(redenumit.ok);
+  assert.deepEqual(citesteRoluri(textRoluri(redenumit.roluri)).roluri.map((r) => r.id), ['p1', 'p2', 'a']);
 });
 
 test('lista: numele (gol, lung, folosit cu alte majuscule), aceleași valori, plafonul, redenumirea, ștergerea', () => {

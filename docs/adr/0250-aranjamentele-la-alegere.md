@@ -868,3 +868,25 @@ Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba 
 `relief.contur.spec.ts` (în engleză), `relief.masura.spec.ts` (citirile), `tastatura.ferestre.spec.ts` (gesturile amestecate,
 Manualul). **Otrăvurile:** `test/otravuri/28.1v-6.py`, 9 / 9; R02 (28.1v-3), U10 (28.1v-4), W01 și W03 (28.1v-5), mutate, și W08 (paleta), rulată din nou, prinse;
 R05 (28.1v-3) și W02 (28.1v-5), scoase cu nota lor.
+
+## Implementarea (28.1↑v-7): mărunțișurile recenziei lui 28.1↑v-6
+
+Recenzia lui 28.1↑v-6 (`4fb06c224`) n-a găsit nimic important; trei mărunțișuri, reparate aici, cu proba întâi:
+
+- **Gestul care alege, din bara de meniuri a Clasicului** (mai vechi; completează regula din v-6). Un clic pe un titlu, apoi
+  Enter pe „Setări…”, „Aspectul…”, „Exportă” sau Manual, apoi Escape: focusul rămânea pe pagină, nu revenea pe titlu. Cât un
+  meniu e deschis, ascultătorul de la pornire (`tasteMeniu.ts`) îi dă barei tasta și o oprește, deci `focusInapoi` n-o vedea.
+  Acum bara trimite pe `document` evenimentul `cncvs2-tasta-meniu` la fiecare tastă a ei, iar `focusInapoi` socotește rândul
+  ales din tastatură. Un eveniment, nu un import: bara și modulul editării sunt bucăți separate, iar pornirea nu crește.
+- **Gemenii rolurilor redenumiți cu același nume** (adus de v-6). Cu „Profil 6.5 mm” și „Profil 6,5 mm”, redenumirea unuia cu
+  numele lui (sau doar cu alte majuscule) dădea „nume folosit”. Acum, când numele nou e același cu al rolului, fără separator,
+  celelalte nume se compară literal, cum le compară citirea: redenumirea merge, iar numele geamănului, scris literal, tot e
+  folosit (altfel citirea l-ar pierde pe unul).
+- **Paleta urmează regula „gestul care alege”** (mai vechi). Deși e o fereastră (`aria-modal`), alege alte ferestre, ca un
+  meniu: Enter pe un rând alege din tastatură, un clic pe un rând alege cu mausul; scrisul și Escape nu aleg nimic. Ctrl+K,
+  apoi un clic pe „Aspectul…”, apoi Escape lasă focusul pe pagină; un clic pe butonul paletei, apoi Enter pe rând, apoi
+  Escape îl întoarce pe buton.
+
+Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba întâi: `clasic.meniuri.spec.ts` (titlul, cu patru
+ferestre), `rolPersonal.test.ts` (gemenii), `tastatura.ferestre.spec.ts` (paleta), toate roșii pe `4fb06c224`.
+**Otrăvurile:** `test/otravuri/28.1v-7.py`, N / N; K03 (28.2-18), mutată.

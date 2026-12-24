@@ -155,3 +155,30 @@ test('Manualul din meniul contului urmează regula: din tastatură, focusul revi
   await expect(page.getByTestId('manual')).toHaveCount(0);
   await tastaturaPePagina(page);
 });
+
+test('paleta urmează regula „gestul care alege”: rândul ales cu mausul lasă focusul pe pagină, cu Enter îl întoarce (recenzia lui 28.1↑v-6)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  const randAspect = paleta.locator('[role="option"][data-icona="vedere.aspect"]');
+  // Ctrl+K de pe butonul paletei, apoi un clic pe „Aspectul…”: aleasă cu mausul, focusul rămâne pe pagină.
+  await buton.focus();
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('aspect');
+  await randAspect.click();
+  await expect(page.getByTestId('dialog-aspect')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-aspect')).toHaveCount(0);
+  await tastaturaPePagina(page);
+  // Un clic pe butonul paletei, apoi Enter pe „Aspectul…”: aleasă din tastatură, focusul revine pe buton.
+  await buton.click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('aspect');
+  await expect(randAspect).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('dialog-aspect')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-aspect')).toHaveCount(0);
+  await expect(buton).toBeFocused();
+});

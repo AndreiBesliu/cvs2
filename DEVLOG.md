@@ -24366,6 +24366,15 @@ Apoi, tot de la sesiunea principală, decizia owner-ului la întrebarea focusulu
 mai întorc singure focusul (deschise cu mausul, focusul rămâne pe pagină; din tastatură, se întoarce pe Cont sau pe butonul
 paletei); mărunțișurile. Pornirea 117,355 kB (−0,13). Otrăvurile: `test/otravuri/28.1v-5.py`, 12 / 12.
 
+## 2026-12-24 — Felia 28.1↑v-7: gestul care alege, din bara de meniuri și din paletă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-6 (`4fb06c224`), fără nimic important: trei mărunțișuri (bara de
+meniuri a Clasicului, gemenii rolurilor redenumiți, paleta), „la ritmul tău”, fără nimic în plus în pornire.
+
+**Started:** 24.12, 19:15.
+
+**Completed:** 24.12. Toate trei. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-7.py`.
+
 ## 2026-12-24 — Felia 28.1↑v-6: rolurile salvate înainte nu se mai pierd (Model: Claude Opus 5.5)
 
 **Prompt:** de la sesiunea principală, recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`): un lucru important (rolurile
