@@ -510,6 +510,26 @@ test('a treia recenzie a lui 3.Bu: orice Pornește din fereastră judecă întâ
   assert.deepEqual(evenimente, ['incarca']);
 });
 
+test('a patra recenzie a lui 3.Bu: un refuz la „Da” al pornirii cerute de extensie pentru alt motiv (legătura, faza) nu spune „fără plan” (felia 3.Bu-5)', async () => {
+  const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  // Legătura căzută între întrebare și „Da”: extensia primește „neconectat”, iar fereastra nu pomenește planul.
+  const legatura = m.porneste('Proba');
+  pune({ conexiune: 'deconectat' });
+  ultima(f).raspunde(true);
+  assert.deepEqual(await peLoc(legatura), { ok: false, cod: 'neconectat' });
+  pune({ conexiune: 'conectat' });
+  // Lucrarea pornită din fereastră între întrebare și „Da”: refuzul fazei, tot fără „fără plan”.
+  const faza = m.porneste('Proba');
+  pune({ flux: { ...s.stare().flux, faza: 'trimite' } });
+  ultima(f).raspunde(true);
+  const r = await peLoc(faza);
+  assert.equal(r.ok, false);
+  assert.notEqual(r.ok ? null : r.cod, 'fara-capabilitate');
+  assert.deepEqual([f.faraPlan, evenimente], [0, []]);
+});
+
 test('a treia recenzie a lui 3.Bu: o încărcare încă în drum (citirea programului) când extensia ei e anulată se termină refuzată, fără fereastră și fără program pus (felia 3.Bu-4)', async () => {
   // Fără program pe ecran: altfel programul extensiei oprite s-ar pune pe tăcute.
   const { s, evenimente, pune } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle'), proaspat: true }));

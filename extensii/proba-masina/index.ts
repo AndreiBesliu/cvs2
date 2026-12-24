@@ -66,6 +66,17 @@ export function activeaza(host: HostApi): Spatiu {
         setTimeout(() => { host.inchide(); }, 300);
         return host.masina.incarca('proba.nc', PROGRAM);
       });
+      // O lucrare trimisă încă pe drum când extensia se închide (felia 3.Bu-5): cererea pleacă întâi, închiderea imediat după.
+      b('trimite-si-inchide', async () => {
+        const text = PROGRAM;
+        const lucrare = {
+          protocol: 'cvs2-lucrare', versiune: 1, tip: 'lucrare', id: `p${Date.now().toString(36)}`, titlu: 'Placa de probă',
+          de_la: { aplicatie: 'Planificatorul de probă' }, fisiere: [{ nume: 'proba_T1.nc', text, sha256: await sha256(text) }],
+        };
+        const r = host.masina.trimite(lucrare);
+        setTimeout(() => { host.inchide(); }, 0);
+        return r;
+      });
       b('porneste-si-inchide', async () => {
         setTimeout(() => { host.inchide(); }, 300);
         return host.masina.porneste();

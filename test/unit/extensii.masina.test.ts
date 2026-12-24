@@ -5,7 +5,9 @@
  * - încărcarea: numele curățat, doar tipurile G-code, datele ca text, octeți sau `Blob` (copiate), plafonul, fereastra Mașina
  *   așteptată; refuzul programului, cu codul și linia;
  * - pornirea, reluarea, pauza, oprirea, cu numele extensiei; fără fereastra Mașina, nicio legătură;
- * - lucrarea trimisă spre „Lucrarea primită”: mesajul `primit`, sau refuzul unei lucrări fără forma protocolului.
+ * - lucrarea trimisă spre „Lucrarea primită”: mesajul `primit`, sau refuzul unei lucrări fără forma protocolului;
+ * - o extensie oprită între timp (cât se citesc datele, cât se montează fereastra Mașina, cât se aduce dialogul primirii): nicio
+ *   fereastră montată sau deschisă, niciun program pus, răspunsul „renunțat” (feliile 3.Bu-4, 3.Bu-5).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -94,11 +96,17 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
 });
 
 test('încărcarea unei extensii oprite între timp (cadrul scos): refuzată, fără fereastra Mașina montată și fără încărcare (felia 3.Bu-4)', async () => {
-  // Oprită înaintea citirii datelor: nici fereastra Mașina nu se mai montează.
+  // Oprită cât se citesc datele (un `Blob` mare se citește în timp): nici fereastra Mașina nu se mai montează. Verificarea stă
+  // după citire, nu înaintea ei (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
   const a = masina();
-  const sa = servicii(a.m, { oprita: () => true });
-  assert.deepEqual(await cere('incarca', ['a.nc', 'G54\n'], sa), { ok: false, eroare: 'masina:renuntat' });
-  assert.deepEqual([sa.asteptate, a.cereri], [0, []]);
+  let opritaA = false;
+  let citite = 0;
+  class BlobOprit extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { citite += 1; opritaA = true; return super.arrayBuffer(); }
+  }
+  const sa = servicii(a.m, { oprita: () => opritaA });
+  assert.deepEqual(await cere('incarca', ['a.nc', new BlobOprit(['G54\n'])], sa), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual([citite, sa.asteptate, a.cereri], [1, 0, []]);
   // Oprită cât se montează fereastra Mașina (până la 10 s): programul nu mai ajunge la ea.
   const b = masina();
   let oprita = false;
@@ -125,4 +133,21 @@ test('lucrarea spre „Lucrarea primită”: răspunsul dialogului; una fără f
   assert.deepEqual(await cere('trimite', [l], s), { ok: true, rezultat: { tip: 'primit' } });
   assert.deepEqual(s.trimise, [[l, 'trenulet']]);
   assert.deepEqual(await cere('trimite', [l], servicii(null, { trimite: async () => null })), { ok: false, eroare: 'masina:lucrare' });
+});
+
+test('lucrarea trimisă de o extensie oprită între timp: dialogul primirii nu se mai cere, iar răspunsul e „renunțat” (felia 3.Bu-5)', async () => {
+  const l = { protocol: 'cvs2-lucrare', tip: 'lucrare' };
+  // Oprită înaintea cererii: nimic nu ajunge la carcasă.
+  const a = servicii(null, { oprita: () => true });
+  assert.deepEqual(await cere('trimite', [l], a), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual(a.trimise, []);
+  // Oprită cât se aduce bucata dialogului: carcasa primește întrebarea (`oprita`), iar răspunsul ei nu mai e „primit”.
+  let oprita = false;
+  const intrebari: boolean[] = [];
+  const b = servicii(null, {
+    oprita: () => oprita,
+    trimite: async (_l, _e, opritaAcum) => { oprita = true; intrebari.push(opritaAcum()); return opritaAcum() ? null : { tip: 'primit' }; },
+  });
+  assert.deepEqual(await cere('trimite', [l], b), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual(intrebari, [true]);
 });

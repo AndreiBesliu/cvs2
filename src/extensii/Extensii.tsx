@@ -433,7 +433,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       }, {
         activ: masinaRef.current.activ,
         monteaza: () => { masinaRef.current.monteaza(); },
-        trimite: (l, ext) => masinaRef.current.trimite(l, ext),
+        trimite: (l, ext, oprita) => masinaRef.current.trimite(l, ext, oprita),
       }, { propune: (f, de) => formeRef.current.propune(f, de) }, { trimite: (p, de) => imprimantaRef.current.trimite(p, de) });
       oprire = h.opreste;
       pornit.current = h;

@@ -161,6 +161,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const st = useSyncExternalStore((f) => s.aboneaza(f), () => s.stare());
   const [nume, setNume] = useState<string | null>(null);
   const [refuz, setRefuz] = useState<string | null>(null);
+  // Câte porniri a refuzat planul contului de când nota „fără plan” e pe ecran: nota se anunță (alertă) la fiecare refuz, o
+  // singură dată, fără al doilea mesaj la fel sub butoane (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
+  const [refuzPlan, setRefuzPlan] = useState(0);
   const [viteza, setViteza] = useState<(typeof VITEZE)[number]>(10);
   const vitezaRef = useRef(viteza);
   vitezaRef.current = viteza;
@@ -225,10 +228,20 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     adresaConectata = adresa;
     setWifi(false);
   };
-  /** Pornirea: prima dată prin WiFi, în pagina asta, întâi avertismentul căderii legăturii. */
-  const pornesteVerificat = (): void => {
-    if (s.stare().transport === 'retea' && !avertizatWifi) { setAvertismentWifi(true); return; }
+  /**
+   * Pornirea: prima dată prin WiFi, în pagina asta, întâi avertismentul căderii legăturii (`oricum`: omul l-a văzut, din
+   * „Pornește oricum”). Abia o pornire primită de flux îl socotește văzut și ia de pe ecran un motiv rămas de dinainte: un
+   * „Pornește oricum” refuzat (de plan, de verificare) lasă avertismentul pentru Pornește-ul următor (a patra recenzie a lui
+   * 3.Bu, felia 3.Bu-5).
+   */
+  const pornesteVerificat = (oricum: boolean): void => {
+    const retea = s.stare().transport === 'retea';
+    if (retea && !avertizatWifi && !oricum) { setAvertismentWifi(true); return; }
     s.eveniment({ tip: 'start' });
+    if (!lucrareInceputa(s.stare().flux.faza)) return;
+    if (retea) avertizatWifi = true;
+    setAvertismentWifi(false);
+    setRefuz(null);
   };
   /**
    * Pornește din fereastră (butonul, paleta): pe un program venit de la o extensie, prima dată, întâi confirmarea cu numele ei și
@@ -236,7 +249,12 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
    */
   const porneste = (): void => {
     // Învelișul e pus odată cu fereastra: fără el, nimic (contul și verificarea se judecă doar acolo, felia 3.Bu-4).
-    invelis.current?.verificaPornire(pornesteVerificat);
+    invelis.current?.verificaPornire(() => { pornesteVerificat(false); });
+  };
+  /** „Pornește oricum”, din avertismentul WiFi: caseta se închide, iar pornirea trece prin aceleași judecăți. */
+  const pornesteOricum = (): void => {
+    setAvertismentWifi(false);
+    invelis.current?.verificaPornire(() => { pornesteVerificat(true); });
   };
   const conecteazaSimulata = async (): Promise<void> => {
     const m = await import('../machine/MasinaSimulata.ts');
@@ -289,7 +307,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       // Socotit văzut, avertismentul ferestrei se închide: altfel, după „Da” la o confirmare care l-a arătat, „Pornește oricum”
       // ar rămâne pe ecran cât rulează lucrarea (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
       avertizat: () => { avertizatWifi = true; setAvertismentWifi(false); },
-      faraPlan: () => { setRefuz(t('masina.fara-plan')); },
+      // Motivul stă o dată, în nota „fără plan” (cu „Abonamentul…”), anunțată acum; nu și sub butoane (felia 3.Bu-5).
+      faraPlan: () => { setRefuz(null); setRefuzPlan((k) => k + 1); },
     });
     invelis.current = m;
     masinaPentruExtensii.scrie(m);
@@ -303,6 +322,8 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // Avertismentul căderii WiFi-ului e al legăturii de acum: deconectată (sau căzută), caseta pleacă, altfel ar reapărea singură,
   // cu „Pornește oricum”, la legătura următoare, chiar spre altă mașină (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
   useEffect(() => { if (!conectat) setAvertismentWifi(false); }, [conectat]);
+  // Planul revenit: nota pleacă, iar refuzurile ei nu se mai socotesc (felia 3.Bu-5).
+  useEffect(() => { if (!faraSender) setRefuzPlan(0); }, [faraSender]);
   /** Escape închide doar ce e deschis în fereastră (ADR 0132 §8): formularul WiFi, o confirmare. Nu trimite nimic la mașină. */
   const tasta = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.key !== 'Escape') return;
@@ -479,7 +500,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
             </ul>
           )}
           {faraSender ? (
-            <p className="masina-fara-plan" data-masina="fara-plan">
+            <p key={refuzPlan} className="masina-fara-plan" data-masina="fara-plan" {...(refuzPlan > 0 ? { role: 'alert' } : {})}>
               {t('masina.fara-plan')}{' '}
               <button type="button" data-masina="abonament" onClick={cereAbonamentul}>{t('masina.abonament')}</button>
             </p>
@@ -505,7 +526,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
               <p>{t('masina.wifi.avertisment')}</p>
               <div className="masina-butoane">
                 <button type="button" className="principal" data-masina="start-wifi"
-                  onClick={() => { avertizatWifi = true; setAvertismentWifi(false); porneste(); }}>{t('masina.wifi.porneste-oricum')}</button>
+                  onClick={pornesteOricum}>{t('masina.wifi.porneste-oricum')}</button>
                 <button type="button" data-masina="start-wifi-renunta" onClick={() => { setAvertismentWifi(false); }}>{t('masina.wifi.renunta')}</button>
               </div>
             </div>

@@ -16,6 +16,7 @@ CM = 'src/app/ConfirmareMasina.tsx'
 ST = 'src/extensii/stocare.ts'
 DP = 'src/extensii/depozit.ts'
 TX = 'src/i18n/carcasa.ro.ts'
+MAS = 'src/extensii/masina.ts'
 
 # ── Înlocuirea programului ───────────────────────────────────────────────────────────────────────────────────────────
 o('E01', MX, '      if (curent === null || al?.id === id) return pune();', '      return pune();', 'm',
@@ -39,7 +40,8 @@ o('E10', MX, "      if (cerere && (id === undefined || (cerere.fel !== 'verifica
   "      if (cerere && (id === undefined || cerere.id === id)) cerere.raspunde(false);", 'm',
   'extensia care se oprește închide și verificarea omului')
 # E11, mutată în 3.Bu-3 și în 3.Bu-4: `verificaPornire` judecă și contul; fără înveliș, nimic.
-o('E11', PM, '    invelis.current?.verificaPornire(pornesteVerificat);', '    pornesteVerificat();', 'e2e',
+# E11, X02 și Z04, mutate în 3.Bu-5: pornirea primește `oricum`, iar refuzul planului stă în nota „fără plan”.
+o('E11', PM, '    invelis.current?.verificaPornire(() => { pornesteVerificat(false); });', '    pornesteVerificat(false);', 'e2e',
   'butonul Pornește al ferestrei ocolește verificarea')
 # ── Plafonul stocării ────────────────────────────────────────────────────────────────────────────────────────────────
 o('S01', ST, '(m) => incape(m, cheie, octeti)', '() => true', 'st', 'plafonul nu se mai judecă: orice scriere trece')
@@ -56,7 +58,7 @@ o('W01', TX, ' Browserul nu-i poate opri însă legăturile directe între brows
 # ── 3.Bu-2: recenzia de rezervă (Pornește prin WiFi, extensia după id) ─────────────────────────────────────────────────
 o('X01', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();\n", '', 'm',
   'prin WiFi, după „Da” la verificare vine al doilea avertisment, iar cât stă deschis extensia poate schimba programul')
-o('X02', PM, "onClick={() => { avertizatWifi = true; setAvertismentWifi(false); porneste(); }}", "onClick={() => { avertizatWifi = true; setAvertismentWifi(false); s.eveniment({ tip: 'start' }); }}", 'e2e',
+o('X02', PM, '    invelis.current?.verificaPornire(() => { pornesteVerificat(true); });', '    pornesteVerificat(true);', 'e2e',
   '„Pornește oricum” pornește direct programul schimbat de extensie, fără verificare (cum era)')
 o('X03', MX, '      if (curent === null || al?.id === id) return pune();', '      if (curent === null || al?.extensie === extensie) return pune();', 'm',
   'o extensie cu același nume ca alta îi înlocuiește programul fără întrebare')
@@ -106,7 +108,7 @@ o('Z02', MX, "      if (!f.permis()) { f.faraPlan(); return; }\n      const p = 
   'planul expirat oprește Pornește fără să spună de ce')
 o('Z03', MX, "          if (cod === 'fara-capabilitate') f.faraPlan();\n", '', 'm',
   'la „Da” al unei porniri cerute de extensie, planul expirat se spune doar extensiei (cum era)')
-o('Z04', PM, "faraPlan: () => { setRefuz(t('masina.fara-plan')); },", 'faraPlan: () => {},', 'e2e',
+o('Z04', PM, 'faraPlan: () => { setRefuz(null); setRefuzPlan((k) => k + 1); },', 'faraPlan: () => {},', 'e2e',
   'fereastra Mașina nu spune de ce n-a pornit nimic')
 o('Z05', PM, '  useEffect(() => { if (!conectat) setAvertismentWifi(false); }, [conectat]);\n', '', 'e2e',
   'avertismentul WiFi rămâne în stare după Deconectează și reapare singur la legătura următoare (cum era)')
@@ -124,6 +126,34 @@ o('Z11', PM, 'aplicatie: trimisaDe(lucrarePrimita)', 'aplicatie: lucrarePrimita.
   '„Lucrarea primită” spune numele scris de extensie, nu pe cel instalat (cum era)')
 o('Z12', PM, '{incarcareOprita && <p className="masina-motiv" data-testid="masina-motiv-incarcare">', '{false && <p className="masina-motiv" data-testid="masina-motiv-incarcare">', 'e2e',
   'motivul butoanelor de încărcare oprite stă doar în `title` (pe o tabletă, nevăzut)')
+
+# ── 3.Bu-5: a patra recenzie (refuzul planului, o dată și golit; avertismentul văzut doar la pornire; `trimite` pe drum) ──
+o('V01', PM, 'faraPlan: () => { setRefuz(null); setRefuzPlan((k) => k + 1); },', "faraPlan: () => { setRefuz(t('masina.fara-plan')); setRefuzPlan((k) => k + 1); },", 'e2e',
+  'refuzul planului apare de două ori (nota și sub butoane) și rămâne după ce planul revine (cum era)')
+o('V02', PM, "data-masina=\"fara-plan\" {...(refuzPlan > 0 ? { role: 'alert' } : {})}>", 'data-masina="fara-plan">', 'e2e',
+  'nota „fără plan” nu se anunță la un refuz: Pornește pare să nu facă nimic')
+o('V03', PM, '    setAvertismentWifi(false);\n    setRefuz(null);\n  };', '    setAvertismentWifi(false);\n  };', 'e2e',
+  'o pornire reușită lasă pe ecran motivul vechi cât rulează lucrarea (cum era)')
+o('V04', PM, '  const pornesteOricum = (): void => {\n    setAvertismentWifi(false);', '  const pornesteOricum = (): void => {\n    avertizatWifi = true;\n    setAvertismentWifi(false);', 'e2e',
+  '„Pornește oricum” socotește avertismentul văzut și când pornirea e refuzată (cum era)')
+o('V05', PM, '    if (retea) avertizatWifi = true;\n', '', 'e2e',
+  'o pornire plecată nu socotește avertismentul văzut: fiecare Pornește prin WiFi îl arată din nou')
+o('V06', PM, '  useEffect(() => { if (!faraSender) setRefuzPlan(0); }, [faraSender]);\n', '', 'e2e',
+  'refuzurile de dinainte se socotesc și după ce planul revine: nota se anunță singură la o expirare nouă')
+o('V07', 'src/app/App.tsx', 'incarcaPrimirea().then((m) => (oprita() ? null : m.cereDeLaExtensie(x, ext.nume, setCerereLucrare))));', 'incarcaPrimirea().then((m) => m.cereDeLaExtensie(x, ext.nume, setCerereLucrare)));', 'e2e',
+  'o lucrare trimisă pe drum deschide dialogul primirii după ce extensia s-a închis (cum era)')
+o('V08', 'src/extensii/Extensii.tsx', 'trimite: (l, ext, oprita) => masinaRef.current.trimite(l, ext, oprita),', 'trimite: (l, ext) => masinaRef.current.trimite(l, ext, () => false),', 'e2e',
+  'gazda extensiilor pierde întrebarea „oprită?” pe drum spre carcasă')
+o('V09', MAS, "      if (s.oprita()) return refuz('renuntat');\n      const r = await s.trimite(", '      const r = await s.trimite(', 'em',
+  'o extensie oprită înaintea cererii `trimite` ajunge totuși la dialogul primirii')
+o('V10', MAS, "      const r = await s.trimite(argumente[0], ext, s.oprita);\n      if (s.oprita()) return refuz('renuntat');\n", '      const r = await s.trimite(argumente[0], ext, s.oprita);\n', 'em',
+  'o extensie oprită cât se aducea dialogul primește alt răspuns decât „renunțat”')
+o('V11', MAS, 's.trimite(argumente[0], ext, s.oprita)', 's.trimite(argumente[0], ext, () => false)', 'em',
+  'carcasa nu poate afla că extensia s-a oprit: dialogul se deschide după închidere')
+o('V12', MX, "          if (cod === 'fara-capabilitate') f.faraPlan();", '          if (cod) f.faraPlan();', 'm',
+  'un refuz la „Da” pentru alt motiv (legătura, faza) spune „fără plan”')
+o('V13', MAS, "      const octeti = new Uint8Array(await date.arrayBuffer());\n      // Extensia oprită cât se citeau datele sau cât se monta fereastra Mașina (până la 10 s): anularea n-a avut încă ce închide,\n      // deci cererea se oprește aici, fără fereastra de înlocuire și fără program pus pe tăcute (a treia recenzie a lui 3.Bu).\n      if (s.oprita()) return refuz('renuntat');\n      const m = await s.asteapta();", "      if (s.oprita()) return refuz('renuntat');\n      const octeti = new Uint8Array(await date.arrayBuffer());\n      const m = await s.asteapta();", 'em',
+  'verificarea extensiei oprite stă înaintea citirii datelor: una oprită cât se citesc montează încă fereastra Mașina')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],

@@ -18,7 +18,7 @@ o('L01', FAPP, "s.motiv === 'motiv.fara-capabilitate' && contDeschis !== null", 
   'exportul oprit de plan n-are drum spre abonament')
 o('L02', FD, '<button type="button" data-testid="export-abonament" onClick={onAbonament}>', '<button type="button" data-testid="export-abonament">', 'e2e',
   'butonul exportului nu face nimic')
-o('L03', FM, "          {faraSender ? (\n            <p className=\"masina-fara-plan\"", "          {!faraSender ? (\n            <p className=\"masina-fara-plan\"", 'e2e',
+o('L03', FM, "          {faraSender ? (\n            <p key={refuzPlan} className=\"masina-fara-plan\"", "          {!faraSender ? (\n            <p key={refuzPlan} className=\"masina-fara-plan\"", 'e2e',
   'nota senderului apare pe planul care îl are, nu pe cel care nu')
 o('L04', FAPP, "    const cere = (): void => { if (contTinut() !== null) deschideAbonamentul(); };", "    const cere = (): void => undefined;", 'e2e',
   'cererea senderului nu e ascultată')
