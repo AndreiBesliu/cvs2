@@ -166,6 +166,12 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 24.12.2026, după-amiaza (după unirea 355)
+
+- **În `main`:** 3.Bu-5 (`cc5522c5c`, mărunțișurile recenziei lui 3.Bu-4). Unirea 354 pe test din 13:55 (`e41d102f091a`, verificat pe adresă).
+- **La agenți și linii:** 3.Bu-6 (agentul `ad97e7667f975d8e0`: avertismentul WiFi doar după pornire și pe „Da”, motivul vechi golit la o pornire cerută de extensie, textul probelor, cursa imprimantei); 3.Bt-6 (`2e7d2033c`, completul 51599977049 și recenzia dublă în lucru); 10.9↑g-4 (`da72b5d1f`, recenzia în lucru); 28.2↑-50 și 28.1↑v-5 (linia aranjamentelor: regresia `keydown` din `focusInapoi`, focusul ferestrelor contului după decizia owner-ului, mărunțișurile numerelor).
+- **Decizia owner-ului (≈14:40):** „Ca celelalte (Recommended)”: Setări, Aspectul, Proiectele, Frezele mele, Abonamentul și paleta, deschise cu mausul, lasă focusul pe pagină; din tastatură, îl întorc pe Cont (pe butonul paletei).
+
 ## Starea pe 24.12.2026, după-amiaza (după unirea 354)
 
 - **În `main`:** 3.Bu…3.Bu-4 (extensia și programul omului, ADR 0154), după a patra recenzie, fără nimic important. Unirea 353 (10.9↑g, g-2) pe test din 11:34.
