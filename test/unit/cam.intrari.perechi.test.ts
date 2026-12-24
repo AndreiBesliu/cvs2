@@ -121,23 +121,24 @@ test('felia 10.9↑g-3: o tăietură cu două bucle cu urechi; fiecare buclă î
   assert.equal(amprentaBloc(d, 'k/k'), AMPRENTA_INSULA_K);
 });
 
-/** Amprenta programului haltera cu peretele de 0,8 mm de mai jos, pe codul de dinainte de filtru (`00dfee48b`). */
-const AMPRENTA_HALTERA = '9aa335d52dd5';
+/** Amprenta programului halterei cu peretele de 0,8 mm de mai jos, pe codul de dinainte de filtru (`00dfee48b`). */
+const AMPRENTA_HALTERA = 'e023789ab358';
 
-test('felia 10.9↑g-4: intrarea unei bucle ocolește și cealaltă buclă cu urechi a aceleiași tăieturi', () => {
+test('felia 10.9↑g-4: intrarea fiecărei bucle ocolește și cealaltă buclă cu urechi a aceleiași tăieturi', () => {
   // ADR 0030 §3 c: lângă „celelalte bucle ale aceleiași tăieturi”, nu doar ale altora. Haltera, tăiată pe interior cu
   // urechi și cu intrări pe ea însăși, are între lobi un perete de 0,8 mm: buclele stau la 6,8 mm, sub D + 1 mm. Marginea
-  // de afară a lobului stâng e frântă în trei, ca latura dinspre celălalt lob să fie cea mai lungă, deci candidatul ei e
-  // încercat devreme: e refuzat, iar intrarea buclei din stânga pornește de pe latura de sus. Un filtru care ar sări toate
-  // buclele tăieturii proprii o pune pe latura din dreapta, la 6,8 mm de bucla celuilalt lob.
-  const pts = [[0, 0], [30, 0], [30, 28], [30.8, 28], [30.8, 0], [60.8, 0], [60.8, 60], [30.8, 60], [30.8, 32], [30, 32], [30, 60], [0, 60], [-0.4, 40], [-0.4, 20]] as const;
+  // de afară a fiecărui lob e frântă în trei, ca latura dinspre celălalt lob să fie cea mai lungă, deci candidatul ei e
+  // încercat devreme: e refuzat la ambele bucle, iar intrările pornesc de pe latura de jos a lobului drept și de pe
+  // latura de sus a celui stâng. Un filtru care ar sări buclele tăieturii proprii, la oricare dintre bucle (felia
+  // 10.9↑g-5: proba nu depinde de ordinea buclelor), mută una dintre intrări pe latura dinspre celălalt lob.
+  const pts = [[0, 0], [30, 0], [30, 28], [30.8, 28], [30.8, 0], [60.8, 0], [61.2, 20], [61.2, 40], [60.8, 60], [30.8, 60], [30.8, 32], [30, 32], [30, 60], [0, 60], [-0.4, 40], [-0.4, 20]] as const;
   const d = cuOperatie(docDin({ latime: 120, inaltime: 100, grosime: 12 }, { id: 'h', forma: caleInchisa(pts), matrice: { ...ID, e: 20, f: 20 } }), 'h',
     { latura: 'interior', adancime: 12, pas: 6, urechi: { numar: 2, latime: 8, grosime: 2 }, intrari: { raza: 3 } });
   const j = programDinDocument(d);
   assert.ok(j.ok, j.ok ? '' : j.motiv);
   if (!j.ok) return;
   const rapide = j.program.miscari.filter((x) => x.tip === 'rapida' && 'la' in x && x.la.X !== undefined).map((x) => 'la' in x ? [x.la.X, x.la.Y] : []);
-  assert.deepEqual(rapide.slice(0, 2), [[74.8, 47], [37.970299970005996, 74]]);
+  assert.deepEqual(rapide.slice(0, 2), [[62.829700029994, 26], [37.970299970005996, 74]]);
   assert.equal(amprentaBloc(d, 'h/h'), AMPRENTA_HALTERA);
 });
 
@@ -154,10 +155,15 @@ test('felia 10.9↑g-3: semicercul la exact D + 1 mm pe cutii, cu 6,999999999999
   // Gărzile (felia 10.9↑g-4): documentul stă încă pe muchie. Primul semicerc al lui P și bucla lui N, refăcute ca în
   // lucrare: cutiile dau exact 7, măsurarea sub 7. Dacă offsetul sau cutia arcului se mută cu câțiva ulp, gărzile cad,
   // în loc ca proba să rămână verde și să nu mai deosebească filtrul strict.
-  // Marja din `departeCutii` (1e-5) nu e probată sub ~3e-14: aici cutiile minus distanța măsurată fac ~2,8e-14, iar
-  // mutat cu câte un ulp, documentul trece cutiile peste 7 doar odată cu măsurarea la 7. Orice marjă mai mare decât
-  // rotunjirea dă exact răspunsul măsurării; una mai mare costă doar perechi măsurate în plus. Rotunjirea cutiei unui arc
-  // e de câțiva ulp ai coordonatelor (sub 1e-11 mm la 10 m), deci 1e-5 mm e departe peste ea și sub rezoluția G-code-ului.
+  // Marja din `departeCutii` (1e-5) e probată doar de jos: cutiile stau aici exact la prag, deci marja se compară cu 0,
+  // la jumătatea de ulp a lui 7 (~4,4e-16). Proba respinge doar o marjă mai mică; orice marjă de la ~1e-15 în sus trece
+  // (felia 10.9↑g-5). Mutat cu câte un ulp, documentul trece cutiile peste 7 doar odată cu măsurarea la 7, deci un
+  // document care să fixeze marja mai sus n-am găsit. Orice marjă peste rotunjire dă exact răspunsul măsurării; una mai
+  // mare costă doar perechi măsurate în plus. Rotunjirea cutiei unui arc e de câțiva ulp ai coordonatelor (sub 1e-11 mm
+  // la 10 m), deci 1e-5 mm e departe peste ea și sub rezoluția G-code-ului.
+  // Cutia semicercului e verificată fin doar pe latura de jos (minY), cea de pe muchie aici: o cutie micșorată pe minX,
+  // maxX sau maxY trece de probă. Documentul rotit cu 90° nu mai stă pe muchie (ordinea candidaților și rotunjirea se
+  // schimbă), deci nu l-am extins; golul rămâne, scris aici.
   const t = taieturiFoaie(doc);
   const bucla = (id: string): Contur => {
     const u = t.find((x) => x.idLume === `${id}/${id}`);

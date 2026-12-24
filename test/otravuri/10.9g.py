@@ -28,6 +28,9 @@ o('H09', J, "    const cb = cutiiBucle[iu]?.[jb];", "    const cb = cutiiBucle[i
 # Felia 10.9↑g-4 (recenzia lui 10.9↑g-3): H01–H03 trec pe setul „pe” (setul „in” ține ~300 s, la limita uneltei).
 o('H10', J, "    const cb = cutiiBucle[iu]?.[jb];", "    const cb = cutiiBucle[iu]?.[(cutiiBucle[iu]?.length ?? 1) - 1];", 'pe', 'cutia ultimei bucle pentru toate buclele tăieturii (a doua insulă a halterei)')
 o('H11', J, "          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)", "          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it)", 'pe', 'intrarea sare toate buclele tăieturii proprii (haltera cu peretele de 0,8 mm)')
+# Felia 10.9↑g-5 (recenzia lui 10.9↑g-4): sora sărită doar la una dintre bucle.
+o('H12', J, "          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)", "          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb >= j)", 'pe', 'sora sărită doar la prima buclă (haltera simetrică)')
+o('H13', J, "          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)", "          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb <= j)", 'pe', 'sora sărită doar la a doua buclă (haltera simetrică)')
 
 SETURI = {
     'in': ['test/unit/cam.intrari.perechi.test.ts', 'test/unit/cam.intrari.test.ts', 'test/unit/cam.intrari-rampa.test.ts', 'test/unit/intrari.oracol.test.ts'],

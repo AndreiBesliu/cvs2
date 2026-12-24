@@ -24295,6 +24295,17 @@ octet.
 probă (vecinii sub prag se măsoară, intrarea pătratului din mijloc rămâne omisă, deci H01 cade și aici); cifra de după din
 fișă îndreptată (4 pe piesă); precizarea în ADR 0030. Otrăvurile 10.9g 6 / 6; programul, octet cu octet.
 
+## 2026-12-24 — Felia 10.9↑g-5: buclele tăieturii proprii, la ambele bucle (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-4 (două lentile, fiecare cu un sceptic): proba buclelor tăieturii
+proprii judeca doar a doua buclă, plus trei mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 14:58.
+
+**Completed:** 24.12, 15:02. Haltera simetrică (H12, sora sărită doar la prima buclă; H13, doar la a doua), în
+`cam.intrari.perechi.test.ts`; nota marjei îndreptată, golul cutiei semicercului notat; orele de sfârșit ale lui 10.9↑g … g-4,
+ale commit-urilor. Otrăvurile 10.9g 12 / 12.
+
 ## 2026-12-24 — Felia 10.9↑g-4: probele filtrului pe cutii, fără goluri (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui 10.9↑g-3 (două lentile, fiecare cu un sceptic): un gol în probă (haltera
