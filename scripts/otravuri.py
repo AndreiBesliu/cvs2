@@ -85,7 +85,8 @@ def ruleaza_unitare(fisiere, termen):
     # probă mai puțin, pe tăcute. Otrava e NEVALIDĂ până se îndreaptă setul (recenzia lui 3.Bs).
     lipsa = [f for f in fisiere if not any(c in f for c in '*?[') and not os.path.exists(f)]
     if lipsa:
-        return dict(rc=0, rez='fișiere lipsă din set: %s' % ' '.join(lipsa), dt=0.0, expirat=False, rosii=[], nevalida=True)
+        # rc=1: și baza („Baza întâi”) iese roșie, nu verde fără nicio probă rulată.
+        return dict(rc=1, rez='fișiere lipsă din set: %s' % ' '.join(lipsa), dt=0.0, expirat=False, rosii=[], nevalida=True)
     rc, out, dt, expirat = sh(['node', '--test', *fisiere], termen)
     m_f, m_p = re.search(r'ℹ fail (\d+)', out), re.search(r'ℹ pass (\d+)', out)
     rosii = []

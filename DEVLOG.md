@@ -24270,5 +24270,6 @@ emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 
 **Started:** 24.12, 04:15.
 
 **Completed:** 24.12. F01 (`16.A-e4`) mutată pe `formaPeRand`, prinsă; unealta dă NEVALIDĂ pentru un set cu un fișier de probă
-lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` pe oracolul de azi; nota lui P03 și numerele din
+lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` (al comenzii `doua`) pe oracolul de azi; baza unui set cu un fișier lipsă, roșie (recenzia
+reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele din
 3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).
