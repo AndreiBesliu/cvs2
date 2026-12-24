@@ -134,11 +134,12 @@ const trimisaDe = (l: LucrarePrimita): string =>
   (l.origine.startsWith(ORIGINE_EXTENSIE) ? l.origine.slice(ORIGINE_EXTENSIE.length) : l.de_la.aplicatie);
 const numar = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text.replace(',', '.')));
 /**
- * Motivul de sub butoane (`masina-refuz`): textul și dacă ține de lucrarea pornită („o lucrare e pornită…”). Unul de-al lucrării
- * pleacă la capătul ei, când nu mai e adevărat; orice motiv pleacă la o pornire primită de flux, oricum ar fi venit (butonul,
- * paleta, o extensie; a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
+ * Motivul de sub butoane (`masina-refuz`): textul și de ce ține. Unul al lucrării pornite („o lucrare e pornită…”, la un
+ * „Fișier…”) pleacă la capătul ei, când nu mai e adevărat; orice motiv pleacă la o pornire primită de flux, oricum ar fi venit
+ * (butonul, paleta, o extensie; a cincea recenzie a lui 3.Bu, felia 3.Bu-6). Unul al cererii „Deschide în Mașina” refuzate
+ * rămâne și după capăt și la refuzul planului: e singurul semn că programul exportat nu s-a încărcat (felia 3.Bu-8).
  */
-type Motiv = { readonly text: string; readonly lucrare: boolean };
+type Motiv = { readonly text: string; readonly fel: 'lucrare' | 'cerere' | null };
 const textRefuz = (r: Pick<Refuz, 'cod' | 'linie'>): string => {
   const cod = r.cod === 'fara-wcs' && r.linie !== null ? 'fara-wcs-linie' : r.cod;
   return t(`masina.refuz.${cod}` as CheieSimpla, { linie: (r.linie ?? 0) + 1 });
@@ -167,7 +168,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const st = useSyncExternalStore((f) => s.aboneaza(f), () => s.stare());
   const [nume, setNume] = useState<string | null>(null);
   const [refuz, setRefuz] = useState<Motiv | null>(null);
-  const spune = (text: string, lucrare = false): void => { setRefuz({ text, lucrare }); };
+  const spune = (text: string, fel: Motiv['fel'] = null): void => { setRefuz({ text, fel }); };
   // Câte porniri a refuzat planul contului de când nota „fără plan” e pe ecran: nota se anunță (alertă) la fiecare refuz, o
   // singură dată, fără al doilea mesaj la fel sub butoane (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
   const [refuzPlan, setRefuzPlan] = useState(0);
@@ -208,14 +209,23 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const poz = pozitieInMm(lucru ?? r?.pozitie ?? null, st.unitatiRaport);
   const n = f.program?.numar ?? 0;
 
-  const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string): Promise<void> => {
+  /**
+   * `dinCerere`: încărcarea cerută de „Deschide în Mașina” (efectul cererii, mai jos). Refuzul fluxului, cu o lucrare pornită
+   * cât se citea programul, e atunci al cererii (`masina.program.in-lucru`), nu al lucrării: rămâne după capătul ei, ca pe
+   * drumul fără așteptare (a șaptea recenzie a lui 3.Bu, felia 3.Bu-8).
+   */
+  const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string, dinCerere = false): Promise<void> => {
     const rez = await incarcaProgram(octeti, { sursa, ...(sha256 ? { sha256 } : {}) });
     if (!rez.ok) { spune(textRefuz(rez)); return; }
     s.eveniment({ tip: 'incarca', program: rez.program });
     // Numele și „de la” urmează programul din flux, nu cererea: cât lucrarea e pornită și neterminată, fluxul refuză încărcarea,
     // iar pe ecran rămâne programul care stă în el. Altfel, după Oprește, Pornește ar rula programul vechi sub numele celui nou
     // (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
-    if (s.stare().flux.program !== rez.program) { spune(t('motiv.masina-lucrare-pornita'), true); return; }
+    if (s.stare().flux.program !== rez.program) {
+      if (dinCerere) spune(t('masina.program.in-lucru'), 'cerere');
+      else spune(t('motiv.masina-lucrare-pornita'), 'lucrare');
+      return;
+    }
     setRefuz(null);
     numeRef.current = numeNou;
     setNume(numeNou);
@@ -285,12 +295,13 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // Capătul lucrării (terminată, întreruptă, după Oprește) ia de pe ecran motivul „o lucrare e pornită” al unui „Fișier…”
   // refuzat, care nu mai e adevărat; începutul ei îl ia pe oricare, pe ambele drumuri ale pornirii (`pornesteVerificat`,
   // `pornita`; a cincea recenzie a lui 3.Bu, felia 3.Bu-6). Refuzul lui „Deschide în Mașina” rămâne după capăt (felia 3.Bu-7).
-  useEffect(() => { if (!inceputa) setRefuz((x) => (x?.lucrare ? null : x)); }, [inceputa]);
+  useEffect(() => { if (!inceputa) setRefuz((x) => (x?.fel === 'lucrare' ? null : x)); }, [inceputa]);
   // „Deschide în Mașina” (ADR 0132 §7): fiecare cerere nouă încarcă primul fișier al exportului, ca „Ultimul export”, fără
-  // pornire; cu o lucrare pornită, se refuză, cu motivul. Doar numărul cererii pornește efectul: exportul și sesiunea se
-  // citesc la cerere, cum sunt atunci. Refuzată, cererea nu se reia singură la capătul lucrării (un program se încarcă doar
-  // la cererea omului), deci motivul ei rămâne și după capăt, până la o încărcare reușită sau o pornire nouă: e singurul semn
-  // că programul din Mașina nu e cel exportat (a șasea recenzie a lui 3.Bu, felia 3.Bu-7).
+  // pornire; cu o lucrare pornită, se refuză, cu motivul, și când lucrarea pornește cât se citește programul (`dinCerere`, felia
+  // 3.Bu-8). Doar numărul cererii pornește efectul: exportul și sesiunea se citesc la cerere, cum sunt atunci. Refuzată,
+  // cererea nu se reia singură la capătul lucrării (un program se încarcă doar la cererea omului), deci motivul ei rămâne și
+  // după capăt, până la o încărcare reușită sau o pornire nouă: e singurul semn că programul din Mașina nu e cel exportat (a
+  // șasea recenzie a lui 3.Bu, felia 3.Bu-7).
   const cerereTratata = useRef(0);
   useEffect(() => {
     if (cerere === cerereTratata.current) return;
@@ -298,11 +309,11 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     const x = ultimulExport?.[0];
     if (!x) return;
     if (lucrareInceputa(s.stare().flux.faza)) {
-      spune(t('masina.program.in-lucru'));
+      spune(t('masina.program.in-lucru'), 'cerere');
       return;
     }
     setFisierAles(0);
-    void incarca(x.octeti, 'export', x.nume, x.sha256);
+    void incarca(x.octeti, 'export', x.nume, x.sha256, true);
   }, [cerere]);
   // Învelișul pentru extensii (ADR 0160 §B, §E): senderul paginii, cu verificările lui „Fișier…” și confirmarea omului la
   // pornire și la reluare (`masinaExtensii.ts`). Stă pus cât e montată fereastra; numele și contul se citesc la fiecare cerere.
@@ -321,8 +332,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       // arătat, „Pornește oricum” ar rămâne pe ecran cât rulează lucrarea; felia 3.Bu-3), iar motivul vechi pleacă, ca la
       // butonul Pornește. Văzut, avertismentul se socotește doar acum, după pornire (felia 3.Bu-6).
       pornita: (avertizat) => { if (avertizat) avertizatWifi = true; setAvertismentWifi(false); setRefuz(null); },
-      // Motivul stă o dată, în nota „fără plan” (cu „Abonamentul…”), anunțată acum; nu și sub butoane (felia 3.Bu-5).
-      faraPlan: () => { setRefuz(null); setRefuzPlan((k) => k + 1); },
+      // Motivul stă o dată, în nota „fără plan” (cu „Abonamentul…”), anunțată acum; nu și sub butoane (felia 3.Bu-5). Refuzul
+      // lui „Deschide în Mașina” rămâne: programul exportat tot nu s-a încărcat (felia 3.Bu-8).
+      faraPlan: () => { setRefuz((x) => (x?.fel === 'cerere' ? x : null)); setRefuzPlan((k) => k + 1); },
     });
     invelis.current = m;
     masinaPentruExtensii.scrie(m);

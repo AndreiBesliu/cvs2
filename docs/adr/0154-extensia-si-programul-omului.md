@@ -180,7 +180,7 @@ butoanele mașinii (`timpReal`). Fluxul nu s-a schimbat.
 **A șasea recenzie (24.12, felia 3.Bu-7).** Recenzia de rezervă a lui 3.Bu-6 (`c2f477598`) a găsit două lucruri importante și
 unul mai vechi:
 
-- **O pornire cerută de extensie pe un program care începe cu o oprire (`M0`, `M1`, `M6`) era luată drept refuzată.** `intreaba`
+- **O pornire cerută de extensie pe un program care începe cu o pauză (`M0`, `M1`) era luată drept refuzată.** `intreaba`
   socotea pornirea primită doar în fazele în care fluxul trimite (`inFlux`), dar un program cu oprirea pe prima linie trece, în
   chiar pasul pornirii, în barieră: lucrarea pornea, iar extensia primea `faza`, avertismentul WiFi nu se socotea văzut și
   programul nu se confirma (Pornește-ul de după întreba din nou). Acum o singură regulă, `pornireaPrimita` (lucrarea pornită și
@@ -208,6 +208,37 @@ cu extensia de probă `extensii/proba-e3d`, care are id-ul lui Easy 3Draw și po
 „pornit”) trece pe amândouă. Ce n-a cerut extensia se citește după un drum dus-întors pe portul ei: portul ține ordinea, deci
 o cerere trimisă la „pornit” ar fi ajuns înaintea răspunsului.
 
+**A șaptea recenzie (24.12, felia 3.Bu-8).** Recenzia lui 3.Bu-6 și 3.Bu-7 (`07b9881d6`), cu Opus, a găsit un lucru important
+și unul mai vechi; a doua recenzie, generală, doar mărunțișuri:
+
+- **Refuzul lui „Deschide în Mașina” pe drumul asincron era al lucrării** (adus de 3.Bu-6). Refuzul rămânea doar când lucrarea
+  era deja pornită la cerere; pornită cât se citea exportul (amprenta SHA-256), fluxul refuza încărcarea abia după, iar motivul
+  ieșea „al lucrării” și pleca la capăt: programul vechi rămânea în Mașina fără niciun semn, iar Pornește-ul următor îl tăia
+  iar. Acum felul refuzului urmează cererea, nu refuzul fluxului: încărcarea cerută de „Deschide în Mașina” (`dinCerere`) e
+  refuzată cu motivul cererii, pe ambele drumuri, același text. Motivul are acum un fel (`lucrare`, `cerere`).
+- **Textul motivului e adevărat și după capăt:** „Cât rula o lucrare, programul din „Ultimul export” nu s-a încărcat; apasă
+  din nou „Deschide în Mașina” după ea.” (cel din 3.Bu-7 spunea „O lucrare e pornită” și după capăt).
+- **Refuzul planului nu mai ia refuzul cererii** (`faraPlan`): programul exportat tot nu s-a încărcat.
+- **Piesele trimise la imprimantă cât rulează o lucrare CNC nu mai schimbă fereastra** (mai vechi, din 3.Cu-2; alegerea
+  sesiunii principale, de spus owner-ului). O extensie cu `imprimanta` putea chema `imprimanta.trimite` oricând, și dintr-un
+  temporizator: aplicația sărea în fereastra Imprimanta, iar Mașina, cu Oprește, dispărea de sub om. Acum, cât e o lucrare
+  pornită (`lucrarePornita`) și altă fereastră e în față, carcasa răspunde `in-lucru` (`TrimiteImprimantaCarcasa`); gazda
+  extensiilor ține piesele (ultima trimitere), pune un semn pe fila Imprimanta și o bandă în rândul benzilor imprimantei, „…
+  a trimis piese la imprimantă”, cu „Deschide Imprimanta”, care le trimite din nou, cu `oricum`. Extensia primește tot
+  `deschis` (piesele au ajuns la aplicație). Cu fereastra Imprimanta în față, sau fără lucrare, ca înainte. Banda și semnul
+  stau în bucata extensiilor, nu în pornire.
+- **O cerere „Din Easy 3Draw…” făcută cu Easy 3Draw deja eșuat nu se mai ține** (alegerea sesiunii principale): i se arată
+  starea, cu ieșirile ei, iar „Pornește din nou” nu mai cere piesele.
+- `M6` era pomenit greșit în 3.Bu-7 (cod, ADR, fișă): un `M6` adus de o extensie e refuzat la încărcare (`m6-strain`), iar
+  unul exportat trece întâi prin golire, deci doar `M0` și `M1` intră direct în barieră. Îndreptat.
+- Proba unitară care lega `pornireaPrimita` de `lucrareInceputa` (definiția funcției) e acum proba drumului ferestrei, cu un
+  program care începe cu `M0`, și spune presupunerea regulii: înaintea unui start, faza nu e o lucrare pornită.
+
+Probele întâi, căzute pe codul de dinainte: patru în browser (cursa forțată, cu amprenta SHA-256 ținută la o poartă până după
+„Deschide în Mașina”, iar refuzul cerut și după capăt; refuzul planului cu refuzul cererii pe ecran; piesele trimise de
+extensie cât rulează o lucrare, cu fereastra Mașina în față, apoi cu fereastra Imprimanta; cererea pe o extensie eșuată).
+Proba unitară a drumului ferestrei trece și pe codul de dinainte: ține regula comună.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -229,6 +260,9 @@ o cerere trimisă la „pornit” ar fi ajuns înaintea răspunsului.
   ea, „Pornește din nou” după o pornire grea): e tot a deschiderii pentru care a fost făcută. După o pornire eșuată se uită
   (felia 3.Bu-7).
 - „Deschide în Mașina” refuzat nu se reia singur la capătul lucrării: programul se încarcă doar la cererea omului (felia 3.Bu-7).
+- Piesele care așteaptă în bandă (felia 3.Bu-8) rămân și după capătul lucrării și după închiderea extensiei care le-a trimis:
+  au ajuns deja la aplicație. O trimitere nouă o înlocuiește pe cea veche. Răspunsul gol la „Din Easy 3Draw…” (lista goală)
+  arată extensia ca înainte și cât rulează o lucrare: e urmarea unei cereri a omului.
 
 ## Se redeschide dacă
 

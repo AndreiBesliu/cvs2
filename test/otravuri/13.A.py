@@ -68,7 +68,8 @@ o('E06', APP, "    const intrari = zona === 'jos' && fereastra !== 'proiectare' 
   "    const intrari = zona === 'jos' && fereastra !== 'proiectare' ? g.intrari\n      : zona === 'jos' ?", 'e2e', 'cipurile pânzei rămân în bara de jos a Mașinii')
 o('E07', PM, '      <IndicatorLucrare s={s} st={st} onDeschide={onDeschide} />', '      <IndicatorLucrare s={s} st={st} onDeschide={() => undefined} />', 'e2e',
   'clicul pe indicator nu deschide Mașina')
-o('E08', PM, "    setFisierAles(0);\n    void incarca(x.octeti, 'export', x.nume, x.sha256);\n", '    setFisierAles(0);\n', 'e2e',
+# E08, mutată în 3.Bu-8: „Deschide în Mașina” îi spune lui `incarca` că încărcarea e a cererii.
+o('E08', PM, "    setFisierAles(0);\n    void incarca(x.octeti, 'export', x.nume, x.sha256, true);\n", '    setFisierAles(0);\n', 'e2e',
   '„Deschide în Mașina” nu încarcă programul')
 o('E09', PM, "    if (e.key !== 'Escape') return;", "    if (e.key !== 'Esc') return;", 'e2e', 'Escape nu închide formularul WiFi')
 # 3.Bs (23.12): mutată pe codul de azi (2517e2936: ușa ferestrei care acoperă Proiectarea vine din `usaAcoperita`, Mașina sau

@@ -111,3 +111,22 @@ test('o pornire eșuată uită cererea: „Pornește din nou” nu mai cere pies
   await page.locator('[data-extensii="porneste-din-nou"]').click();
   await faraCerere(page);
 });
+
+test('o cerere făcută cu Easy 3Draw deja eșuat nu se ține: i se arată starea, iar „Pornește din nou” nu mai cere piesele (felia 3.Bu-8)', async ({ page }) => {
+  await page.goto('/');
+  await instaleaza(page, 'proba-e3d-1.0.0.zip', PROBA);
+  await deschideDinMeniu(page, 'trenulet');
+  await expect(spatiu(page)).toHaveAttribute('data-stare', 'pornit', { timeout: 15_000 });
+  const esueaza = cadru(page).locator('[data-proba-e3d="esueaza"]');
+  await esueaza.click();
+  await expect(esueaza).toHaveAttribute('data-gata', '1');
+  await page.locator('[data-extensii="inchide-fereastra"]').click();
+  await expect(spatiu(page)).toHaveCount(0);
+  await deschideDinMeniu(page, 'trenulet');
+  await expect(spatiu(page)).toHaveAttribute('data-stare', 'esuat', { timeout: 15_000 });
+  // „Din Easy 3Draw…” cu extensia eșuată: fereastra ei, cu ieșirile stării.
+  await cerePiesele(page);
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'extensie');
+  await page.locator('[data-extensii="porneste-din-nou"]').click();
+  await faraCerere(page);
+});

@@ -3088,8 +3088,8 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   octeți, nu alege un sistem de coordonate (`G54`–`G59`) înaintea primei mișcări, schimbă scula (`M6`) fără să fie exportat de
   aici sau n-are capăt de linie la sfârșit; motivul stă sub butoane până la încărcarea sau pornirea următoare. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
   export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească. Cu o lucrare
-  pornită, nu încarcă nimic: motivul rămâne sub butoane și după capătul lucrării, până apeși din nou **Deschide în Mașina** (sau
-  încarci ori pornești alt program).
+  pornită (și cu una pornită cât se citea exportul), nu încarcă nimic: motivul rămâne sub butoane și după capătul lucrării, și
+  când planul refuză o pornire, până apeși din nou **Deschide în Mașina** (sau încarci ori pornești alt program).
   Cât o lucrare e pornită și neterminată (rulează, stă oprită pe o eroare sau la o oprire din program), **Ultimul export**,
   **Fișier…** și **Încarcă lucrarea** (mai jos) sunt oprite, iar motivul stă scris sub butoane: alt program se încarcă după ce
   lucrarea se termină sau după **Oprește**, când motivul pleacă.
@@ -3351,7 +3351,11 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
   **Descarcă STL**, ca s-o feliezi în OrcaSlicer, cu suport. Piesele în trepte se așază singure pe pat, în rânduri, cu loc
   între ele pentru brim. Nimic nu pleacă la imprimantă fără tine. Piesele trimise de o extensie care se închide între timp nu
   mai deschid fereastra. O cerere **Din Easy 3Draw…** făcută cât Easy 3Draw pornește e doar a pornirii aceleia: dacă îl închizi,
-  deschizi altă extensie sau pornirea lui eșuează, cererea se uită, iar o deschidere de mai târziu nu-i mai cere piesele.
+  deschizi altă extensie sau pornirea lui eșuează, cererea se uită, iar o deschidere de mai târziu nu-i mai cere piesele. Cu
+  Easy 3Draw deja eșuat, **Din Easy 3Draw…** îți arată starea lui, fără să țină cererea. Cât rulează o lucrare pe mașină,
+  piesele trimise de o extensie nu schimbă fereastra (Mașina, cu **Oprește**, rămâne în față): sus apare o bandă, „… a trimis
+  piese la imprimantă”, cu **Deschide Imprimanta**, iar fila Imprimanta are un semn; cu fereastra Imprimanta în față, dialogul
+  se deschide pe loc, ca fără lucrare.
 - **O legătură căzută nu oprește imprimarea:** imprimanta merge mai departe din memoria ei. Fereastra spune „Legătura s-a
   pierdut” și încearcă singură s-o refacă; cât lipsește, butoanele sunt oprite. Oprirea de urgență rămâne ecranul imprimantei.
   O imprimantă care tace mai mult de 20 s e luată drept pierdută (legătura poate muri fără să se închidă), iar una care nu mai
@@ -3699,6 +3703,9 @@ tu, iar interfața aplicației rămâne aceeași.
   live, deocamdată, extensiile nu folosesc mașina.
 - O astfel de extensie poate trimite și o lucrare întreagă (de exemplu, „Trimite la cvs2” din Easy 3Draw): vine
   în dialogul **Lucrare primită**, ca de la o aplicație deschisă alături, cu extensia drept origine.
+- O extensie cu permisiunea **Piesele la imprimantă** trimite piese la imprimanta 3D (capitolul Imprimanta). Cât rulează o
+  lucrare pe mașină, ele nu schimbă fereastra: sus apare o bandă, „… a trimis piese la imprimantă”, cu **Deschide
+  Imprimanta**, iar fila Imprimanta are un semn.
 - O extensie care a cerut asta primește forme din desen și îți propune forme pentru desen. Alege forme pe planșă: în bara
   selecției apare **Trimite la extensie**, cu numele extensiei deschise (de exemplu, **Trimite la Easy 3Draw**;
   și în **Caută o comandă**). Contururile alese pleacă spre extensie, în mm, iar fereastra ei se deschide; Easy 3Draw le

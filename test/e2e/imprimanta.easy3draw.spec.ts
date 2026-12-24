@@ -144,3 +144,55 @@ test('piese trimise încă pe drum când extensia se închide (plasele se citesc
   await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
   expect(await eroriJurnal(page)).toEqual([]);
 });
+
+test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra: banda și semnul de pe fila Imprimanta, „Deschide Imprimanta”; din fereastra Imprimanta, dialogul pe loc (felia 3.Bu-8)', async ({ page }) => {
+  // O lucrare lungă pe mașina simulată, la 1×: două mișcări de 50 mm cu 30 mm/min.
+  await page.goto('/');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="viteza"]').selectOption('1');
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lung.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG1 X50 F30\nG1 X0 F30\n', 'ascii') });
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
+  // Extensia, cu permisiunea `imprimanta`.
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'salut-1.0.0.zip', mimeType: 'application/zip', buffer: await varianta({ permisiuni: ['stocare', 'imprimanta'] }) });
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await expect(page.getByTestId('extensii-instalare')).toHaveCount(0);
+  await page.locator('[data-extensii="buton"]').click();
+  await page.getByTestId('meniu-extensii').locator('[data-extensii="deschide"][data-id="salut"]').click();
+  await expect(page.getByTestId('spatiu-extensie')).toHaveAttribute('data-stare', 'pornit');
+  // Extensia trimite piese singură (un temporizator al ei), cât omul stă în fereastra Mașina.
+  const trimite = async (): Promise<void> => {
+    await cadru(page).locator('[data-salut="imprimanta"]').evaluate((b) => { setTimeout(() => { (b as HTMLButtonElement).click(); }, 300); });
+  };
+  await trimite();
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  const banda = page.getByTestId('extensii-piese-imprimanta');
+  await expect(banda).toHaveText(/^Salut a trimis piese la imprimantă\./);
+  await expect(page.getByTestId('extensii-semn-imprimanta')).toBeVisible();
+  // Fereastra Mașina rămâne în față, cu Oprește; extensia a primit răspunsul obișnuit.
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
+  await expect(page.locator('[data-masina="opreste"]')).toBeVisible();
+  await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText('imprimanta: deschis');
+  await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  // „Deschide Imprimanta”: fereastra și dialogul, cu piesele trimise; banda și semnul pleacă.
+  await banda.locator('[data-extensii="deschide-imprimanta"]').click();
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'imprimanta');
+  const d = page.getByTestId('imprimanta-felie');
+  await expect(d.locator('h3')).toHaveText('Din Easy 3Draw');
+  await expect(page.getByTestId('imprimanta-e3d').locator('li')).toHaveCount(2);
+  await expect(banda).toHaveCount(0);
+  await expect(page.getByTestId('extensii-semn-imprimanta')).toHaveCount(0);
+  await d.locator('[data-imprimanta="felie-renunta"]').click();
+  await expect(d).toHaveCount(0);
+  // Cu fereastra Imprimanta în față, o trimitere nouă deschide dialogul pe loc, ca fără lucrare.
+  await trimite();
+  await expect(d).toBeVisible();
+  await expect(banda).toHaveCount(0);
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
+  await d.locator('[data-imprimanta="felie-renunta"]').click();
+  // Lucrarea, oprită.
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="opreste"]').click();
+});

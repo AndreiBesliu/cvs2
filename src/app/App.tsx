@@ -28,7 +28,7 @@ import { ACTIUNI_VEDERE, type ContextVedere } from '../ui/actiuniVedere.ts';
 import { ACTIUNI_EXTENSII, type ContextExtensii } from '../ui/actiuniExtensii.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import type { PropuneForme } from '../extensii/forme.ts';
-import type { TrimiteImprimanta } from '../extensii/imprimanta.ts';
+import type { TrimiteImprimantaCarcasa } from '../extensii/imprimanta.ts';
 import type { DinEasy3Draw } from './PieseEasy3Draw.tsx';
 import { actiuneaTastei, tastaActiunii, tastaApasata, TASTE_CLIPBOARD } from '../ui/scurtaturi.ts';
 import { ACTIUNI_EXPORT, type ContextExport, type ParametriExport, type RezultatExport } from '../ui/actiuniExport.ts';
@@ -1537,16 +1537,18 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [gazdaForme] = useState(() => ({ propune: ((f, de) => propuneForme.current(f, de)) as PropuneForme }));
   /**
    * Piesele trimise de o extensie la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw” deschis
-   * pe ele; o trimitere nouă îl redeschide pe ea. Nimic nu pleacă la imprimantă fără om.
+   * pe ele; o trimitere nouă îl redeschide pe ea. Nimic nu pleacă la imprimantă fără om. Cât o lucrare CNC e pornită, fereastra
+   * de acum rămâne (Mașina, cu Oprește): `in-lucru`, iar gazda extensiilor arată banda, până la clicul omului (felia 3.Bu-8).
    */
   const [deImprimat, setDeImprimat] = useState<(DinEasy3Draw & { readonly k: number }) | null>(null);
-  const trimiteImprimanta = useRef<TrimiteImprimanta>(() => 'indisponibila');
-  trimiteImprimanta.current = (piese, de) => {
+  const trimiteImprimanta = useRef<TrimiteImprimantaCarcasa>(() => 'indisponibila');
+  trimiteImprimanta.current = (piese, de, oricum) => {
+    if (!oricum && lucrarePornita.citeste() && fereastra !== 'imprimanta') return 'in-lucru';
     deschideFereastra('imprimanta');
     setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));
     return null;
   };
-  const [gazdaImprimanta] = useState(() => ({ trimite: ((p, de) => trimiteImprimanta.current(p, de)) as TrimiteImprimanta }));
+  const [gazdaImprimanta] = useState(() => ({ trimite: ((p, de, o) => trimiteImprimanta.current(p, de, o)) as TrimiteImprimantaCarcasa }));
   const alesFisier = (lista: FileList | null): void => { pornesteImport(lista ? [...lista] : [], null); };
   const pornesteImportRef = useRef(pornesteImport);
   pornesteImportRef.current = pornesteImport;

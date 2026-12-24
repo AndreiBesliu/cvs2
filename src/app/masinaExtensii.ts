@@ -25,7 +25,8 @@ export function stareMasina(st: StareSesiune, nume: string | null): StareMasinaE
 
 /**
  * Fluxul a primit pornirea abia trimisă: lucrarea e pornită și neterminată după ea (`lucrareInceputa`). Și un program care începe
- * cu o oprire (M0, M1, M6) e pornit, deși trece direct în barieră, în pasul pornirii. O singură regulă, pentru pornirea cerută de
+ * cu o pauză (M0, M1) e pornit, deși trece direct în barieră, în pasul pornirii (un M6 pe prima linie trece întâi prin golire;
+ * unul adus de o extensie e refuzat la încărcare, `m6-strain`; felia 3.Bu-8). O singură regulă, pentru pornirea cerută de
  * extensie, pentru „Da” la verificare și pentru butonul ferestrei: abia după ea se socotește văzut avertismentul WiFi și
  * confirmat programul (a șasea recenzie a lui 3.Bu, felia 3.Bu-7).
  */
@@ -176,7 +177,7 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
           s.eveniment({ tip: 'start' });
           // Sesiunea o poate refuza și ea (cât ține o procedură): fără o pornire primită de flux, nimic nu se socotește văzut,
           // nici programul, nici avertismentul WiFi arătat în fereastra confirmării (a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
-          // Primită e și cea a unui program care începe cu M0, M1 sau M6, oprit pe loc în barieră (felia 3.Bu-7).
+          // Primită e și cea a unui program care începe cu M0 sau M1, oprit pe loc în barieră (felia 3.Bu-7).
           if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }
           confirmat = program;
           f.pornita(c.wifi && acum.transport === 'retea');

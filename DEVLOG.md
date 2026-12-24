@@ -24384,3 +24384,18 @@ până la o încărcare reușită sau o pornire nouă (decizia sesiunii principa
 pornea se uită la închidere, la altă extensie deschisă, la o pornire eșuată și la „Rămân”. Probele întâi (una unitară, cinci
 în browser, cu extensia de probă `extensii/proba-e3d`), ADR 0154 („A șasea recenzie”, decizia 2, „Ce nu s-a făcut”),
 manualul, fișa, otrăvurile V23–V29 (7 / 7; cele mutate, E06, V15, V16, V17, prinse).
+
+## 2026-12-24 — Felia 3.Bu-8: a șaptea recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** „Felia 3.Bu-8: recenzia cu Opus a lui 3.Bu-6/7 (07b9881d6) a găsit un lucru important și unul mai vechi.”, apoi
+„3.Bu-8, adăugiri din a doua recenzie a lui 3.Bu-6/7: nimic important, doar mărunțișuri.”, scrise de sesiunea principală.
+
+**Started:** 24.12, 19:06.
+
+**Completed:** 24.12, 21:09. Refuzul lui „Deschide în Mașina” urmează cererea și pe drumul asincron (lucrarea pornită cât se
+citea exportul), cu un singur text, adevărat și după capăt, iar refuzul planului nu-l mai ia. Cât rulează o lucrare CNC,
+piesele trimise de o extensie nu mai schimbă fereastra: banda cu „Deschide Imprimanta” și semnul de pe fila Imprimanta. O
+cerere „Din Easy 3Draw…” pe o extensie eșuată nu se mai ține. Probele întâi (patru în browser), ADR 0154 („A șaptea
+recenzie”, „Ce nu s-a făcut”), manualul, fișa, otrăvurile V30–V37 (8 / 8; cele mutate prinse). Intrarea lui 3.Bu-7 de mai
+sus are orele în UTC (16:06 și 16:43; pe ora României, ca restul jurnalului, 18:06 și 18:43) și pomenește greșit `M6` printre
+pauzele de pe prima linie (doar `M0` și `M1`): jurnalul e doar de adăugat, deci îndreptarea stă aici, în ADR și în fișă.

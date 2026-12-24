@@ -1275,3 +1275,44 @@
   top: var(--sp-2);
   right: var(--sp-2);
 }
+
+/*
+ * Piesele trimise la imprimantă cât o lucrare CNC e pornită (felia 3.Bu-8): semnul de pe fila Imprimanta și banda din rândul
+ * benzilor imprimantei (`#loc-anunt-imprimanta`, pus de carcasă), cu „Deschide Imprimanta”. Banda arată ca vestirile imprimantei.
+ */
+.semn-piese-imprimanta {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  color: var(--traseu-taiere);
+}
+
+.semn-piese-imprimanta i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.semn-piese-imprimanta span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.anunt-piese-imprimanta {
+  width: min(42rem, 100%);
+  margin-bottom: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid color-mix(in oklab, var(--traseu-taiere) 45%, var(--s-panou));
+  border-radius: var(--r-2);
+  background: color-mix(in oklab, var(--traseu-taiere) 12%, var(--s-panou));
+  color: var(--t);
+}

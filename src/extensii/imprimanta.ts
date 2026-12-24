@@ -19,6 +19,14 @@ export type PiesaTrimisa = { readonly nume: string; readonly bucati: number; rea
  */
 export type TrimiteImprimanta = (piese: readonly PiesaTrimisa[], de: string) => 'ocupat' | 'indisponibila' | null;
 
+/**
+ * Ce dă carcasa gazdei extensiilor (felia 3.Bu-8): ca `TrimiteImprimanta`, plus `in-lucru`, cât o lucrare CNC e pornită și
+ * altă fereastră e în față (Mașina, cu Oprește, nu dispare de sub om): carcasa nu schimbă fereastra, iar gazda ține piesele și
+ * le arată într-o bandă, până la „Deschide Imprimanta”, care le trimite din nou cu `oricum`. Extensia nu vede `in-lucru`:
+ * piesele au ajuns la aplicație, deci primește `deschis`.
+ */
+export type TrimiteImprimantaCarcasa = (piese: readonly PiesaTrimisa[], de: string, oricum?: boolean) => ReturnType<TrimiteImprimanta> | 'in-lucru';
+
 export const LIMITE_IMPRIMANTA = { piese: 50, bucati: 50, nume: 80, octeti: 64 * 1024 * 1024 } as const;
 
 const refuz = (eroare: string): RaspunsServiciu => ({ ok: false, eroare: `imprimanta:${eroare}` });

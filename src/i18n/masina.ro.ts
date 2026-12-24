@@ -324,7 +324,7 @@ export const roMasina = {
   'masina.indicator.alarma.cod': 'Alarmă ALARM:{cod}',
   'masina.indicator.intrerupta': 'Lucrare întreruptă',
   'masina.indicator.gata': 'Lucrare gata',
-  'masina.program.in-lucru': 'O lucrare e pornită: programul din „Ultimul export” nu s-a încărcat. Apasă din nou „Deschide în Mașina” după ea.',
+  'masina.program.in-lucru': 'Cât rula o lucrare, programul din „Ultimul export” nu s-a încărcat; apasă din nou „Deschide în Mașina” după ea.',
   // Senderul extensiilor (ADR 0160 §B): cine a încărcat programul, confirmarea pornirii și a reluării, lucrarea trimisă.
   'masina.program.de-la': 'de la {extensie}',
   'masina.confirmare.porneste.titlu': 'Pornești programul?',

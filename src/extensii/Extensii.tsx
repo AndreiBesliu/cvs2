@@ -43,10 +43,13 @@ import { useLimba } from '../ui/useLimba.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../../shared/biblioteca.ts';
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
-import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
+import type { CadruPornit, GazdaForme, GazdaMasina } from './cadru.ts';
+import type { PiesaTrimisa, TrimiteImprimanta, TrimiteImprimantaCarcasa } from './imprimanta.ts';
 
+/** Ce dă carcasa pieselor trimise la imprimantă: fereastra Imprimanta, sau `in-lucru` cât o lucrare CNC e pornită (3.Bu-8). */
+type GazdaImprimantaCarcasa = { readonly trimite: TrimiteImprimantaCarcasa };
 /** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
-const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
+const FARA_IMPRIMANTA: GazdaImprimantaCarcasa = { trimite: () => 'indisponibila' };
 import { contextPentruExtensie } from './cont.ts';
 import { FaraStocare, listaExtensii, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { usePaleta, useVeste, useZipLasat } from './descoperire.ts';
@@ -112,8 +115,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   readonly masina: GazdaMasina;
   /** Ce dă carcasa formelor propuse de extensie (ADR 0166 §C): fereastra Importă. */
   readonly forme: GazdaForme;
-  /** Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”. */
-  readonly imprimanta?: GazdaImprimanta;
+  /**
+   * Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”; cât o
+   * lucrare CNC e pornită și altă fereastră e în față, `in-lucru`: piesele așteaptă în bandă (felia 3.Bu-8).
+   */
+  readonly imprimanta?: GazdaImprimantaCarcasa;
 }): ReactNode {
   const limba = useLimba();
   const [loc] = useState(() => document.getElementById('loc-extensii'));
@@ -181,6 +187,19 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   formeRef.current = forme;
   const imprimantaRef = useRef(imprimanta);
   imprimantaRef.current = imprimanta;
+  // Piesele trimise cât o lucrare CNC e pornită (felia 3.Bu-8): fereastra Mașina, cu Oprește, rămâne în față; banda din meniu și
+  // semnul de pe fila Imprimanta le arată, iar „Deschide Imprimanta” le duce acolo. O trimitere nouă o înlocuiește pe cea veche.
+  const [pieseAsteapta, setPieseAsteapta] = useState<{ readonly piese: readonly PiesaTrimisa[]; readonly de: string } | null>(null);
+  const trimiteImprimanta = (piese: readonly PiesaTrimisa[], de: string): ReturnType<TrimiteImprimanta> => {
+    const r = imprimantaRef.current.trimite(piese, de);
+    if (r !== 'in-lucru') return r;
+    setPieseAsteapta({ piese, de });
+    return null;
+  };
+  const deschideImprimanta = (): void => {
+    const x = pieseAsteapta;
+    if (x && imprimantaRef.current.trimite(x.piese, x.de, true) === null) setPieseAsteapta(null);
+  };
 
   const reincarca = (): void => {
     void listaExtensii().then(setLista, (e: unknown) => {
@@ -372,7 +391,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
     cere: (x) => {
       setMeniu(null);
       if (deschisa?.id === x.id && stare.fel === 'pornit' && pornit.current) { pornit.current.cereImprimanta(); return; }
-      cerutaImprimanta.current = x.id;
+      // Pe o extensie eșuată, cererea nu se ține: i se arată starea, cu ieșirile ei, iar „Pornește din nou” n-o mai cere
+      // (felia 3.Bu-8).
+      if (deschisa?.id !== x.id || stare.fel !== 'esuat') cerutaImprimanta.current = x.id;
       deschideExtensia(x);
     },
     lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },
@@ -440,7 +461,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         activ: masinaRef.current.activ,
         monteaza: () => { masinaRef.current.monteaza(); },
         trimite: (l, ext, oprita) => masinaRef.current.trimite(l, ext, oprita),
-      }, { propune: (f, de) => formeRef.current.propune(f, de) }, { trimite: (p, de) => imprimantaRef.current.trimite(p, de) });
+      }, { propune: (f, de) => formeRef.current.propune(f, de) }, { trimite: trimiteImprimanta });
       oprire = h.opreste;
       pornit.current = h;
       trimiteContext.current = () => { h.context(contextul()); };
@@ -615,9 +636,24 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       </div>
     </div>
   );
+  // Locurile le pune carcasa în meniul global (rândul benzilor imprimantei, fila ei); citite cât piesele așteaptă.
+  const locAnuntImprimanta = pieseAsteapta ? document.getElementById('loc-anunt-imprimanta') : null;
+  const locSemnImprimanta = pieseAsteapta ? document.getElementById('loc-semn-imprimanta') : null;
+  const pieseImprimanta = pieseAsteapta && (
+    <div className="anunt-piese-imprimanta" role="status" data-testid="extensii-piese-imprimanta">
+      <span>{t('extensii.imprimanta.trimise', { nume: pieseAsteapta.de })}</span>
+      <button type="button" data-extensii="deschide-imprimanta" onClick={deschideImprimanta}>{t('extensii.imprimanta.deschide')}</button>
+    </div>
+  );
   return (
     <>
       {loc ? createPortal(butonul, loc) : null}
+      {locAnuntImprimanta && pieseImprimanta ? createPortal(pieseImprimanta, locAnuntImprimanta) : null}
+      {locSemnImprimanta ? createPortal(
+        <span className="semn-piese-imprimanta" data-testid="extensii-semn-imprimanta" title={t('extensii.imprimanta.semn')}>
+          <i aria-hidden="true" /><span>{t('extensii.imprimanta.semn')}</span>
+        </span>, locSemnImprimanta,
+      ) : null}
       {locFila && fila ? createPortal(fila, locFila) : null}
       {meniul ? createPortal(meniul, document.body) : null}
       {intrebarea ? createPortal(intrebarea, document.body) : null}

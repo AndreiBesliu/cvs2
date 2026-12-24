@@ -386,6 +386,8 @@ const CONTROALE_EXTENSII: Readonly<Record<string, string | null>> = {
   // fereastra refuzului unui pachet (ADR 0232 §A.4)
   'alt-fisier': 'extensii.refuz.alt-fisier', 'alta-adresa': 'extensii.refuz.alta-adresa', 'inchide-refuz': 'extensii.refuz.inchide',
   'instaleaza-din-nou': 'extensii.refuz.din-nou',
+  // banda pieselor trimise la imprimantă cât rulează o lucrare CNC (felia 3.Bu-8)
+  'deschide-imprimanta': 'extensii.imprimanta.deschide',
 };
 
 test('fiecare control al extensiilor (data-extensii) e numit în capitolul „extensii”, în ambele limbi', () => {

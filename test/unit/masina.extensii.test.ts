@@ -17,7 +17,7 @@ import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
 import type { CodControler, StareSesiune } from '../../src/machine/sesiune.ts';
 import type { CerereConfirmare } from '../../src/app/ConfirmareMasina.tsx';
 import { lucrareInceputa } from '../../src/machine/indicator.ts';
-import { invelisMasina, pauzaPosibila, pornireaPrimita, refuzPornire, reluarea, stareMasina, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
+import { invelisMasina, pauzaPosibila, refuzPornire, reluarea, stareMasina, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
 
 const program = (n: number): ProgramIncarcat => programDeLinii(n, 'ab'.repeat(32));
 const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: { cadru: 'masina', valori: [1, 2, 3] }, wco: null, buffer: null, avans: null, turatie: null, override: null });
@@ -660,8 +660,24 @@ test('a șasea recenzie a lui 3.Bu: o pornire cerută de extensie pe un program 
   }
 });
 
-test('felia 3.Bu-7: o pornire e primită de flux exact când lucrarea e pornită și neterminată după ea, aceeași regulă pentru pornirea din fereastră și pentru cea cerută de extensie', () => {
-  for (const faza of ['liber', 'pregatit', 'trimite', 'suspendat', 'golire', 'bariera', 'terminare', 'terminat', 'pierdut'] as const) {
-    assert.equal(pornireaPrimita(sesiune({ faza, program: program(3) })), lucrareInceputa(faza), faza);
-  }
+test('felia 3.Bu-8: și la verificarea din fereastră, un program de la o extensie care începe cu o pauză (M0) e confirmat de „Da” urmat de pornire, deși fluxul trece direct în barieră', async () => {
+  // Presupunerea pe care se sprijină regula comună (`pornireaPrimita`): înaintea unui start, faza nu e o lucrare pornită
+  // (pornirea se cere doar din `pregatit`, `terminat` sau `pierdut`: `refuzPornire`, `refuzStart`), deci o fază de lucrare
+  // pornită citită imediat după evenimentul `start` e chiar pornirea primită, nu o lucrare de dinainte.
+  for (const faza of ['pregatit', 'terminat', 'pierdut'] as const) assert.equal(lucrareInceputa(faza), false, faza);
+  const { s } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle'), proaspat: true }, { transport: 'retea' }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  assert.ok((await peLoc(m.incarca('oprire.nc', octeti('M0\nG21\nG54\nG0 X1\nM2\n'), 'Proba'))).ok);
+  // Fereastra, ca la butonul Pornește: trimite pornirea fluxului (cel adevărat), după verificare.
+  const arataLaPornire: boolean[] = [];
+  const apoi = (a: boolean): void => { arataLaPornire.push(a); s.eveniment({ tip: 'start' }); };
+  m.verificaPornire(apoi);
+  assert.deepEqual([ultima(f).fel, ultima(f).wifi], ['verifica', true]);
+  ultima(f).raspunde(true);
+  assert.equal(s.stare().flux.faza, 'bariera');
+  // Pornirea a fost primită: programul e confirmat, deci Pornește-ul următor nu mai întreabă.
+  const n = f.confirmari.length;
+  m.verificaPornire(apoi);
+  assert.deepEqual([f.confirmari.length, arataLaPornire], [n, [true, false]]);
 });
