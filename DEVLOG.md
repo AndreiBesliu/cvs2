@@ -24466,3 +24466,19 @@ capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe prim
 izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
 otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
 H07, H10, H11 mutate pe codul nou.
+
+## 2026-12-24 — Felia 3.Bt-7: o buclă scurtă se leagă doar din rădăcina ei; timpul, departajarea și textul refuzului (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bt-7: mărunțișurile recenziei lui 3.Bt-6 (`2e7d2033c`).”
+
+**Started:** 24.12, 15:55.
+
+**Completed:** 24.12, 17:45. ADR 0153 („A șasea recenzie”). Legarea de pe altă rădăcină din aceeași bucată de la R − ε a
+plecat, cu `bucatiRadacini` și `sePotVedea`: o buclă amânată se leagă doar de pe buclele rădăcinii ei (de unde e freza, mergând
+pe ancoră, de sus), iar legătura directă dintre inele cere și ea aceeași rădăcină; un gât mai îngust decât freza, oricât de
+puțin, nu e loc de legătură. Mersul pe ancoră judecă doar buclele rădăcinii ei, `paralel.ts` face marginea o dată
+(`marginea`, `legaturaLibera`), cu G-code-ul octet cu octet (80 de camere: 11,8 s → 0,55 s; 20 × 20 de insule din 64 de
+laturi: 243 s → 6,5 s). Refuzul: lobul cel mai din stânga cu toleranța de 10⁻⁶ mm, locul „(x; y)”. Grila spusă exact
+(`puncteDeCautare`, `cautaLegareaDeSus`). Corpusul lui 3.Bt-5, octet cu octet ca în 3.Bt-6; matricea cazurilor, diferită doar pe
+lobii de 5,995 mm. Probele întâi (`buzunar.legareTrecere.test.ts`, `buzunar.numaratori.test.ts`, `buzunar.inelMic.test.ts`);
+manualul în ambele limbi; otrăvurile K01–K13, iar C07, H08, H09, I01–I03, J05, J06, J10 mutate pe codul nou.
