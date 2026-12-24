@@ -52,7 +52,7 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       if (date.size > OCTETI_PROGRAM) return refuz('prea-mare');
       const octeti = new Uint8Array(await date.arrayBuffer());
       const m = await s.asteapta();
-      return m ? din(await m.incarca(nume, octeti, ext.nume)) : refuz('indisponibila');
+      return m ? din(await m.incarca(nume, octeti, ext.nume, ext.id)) : refuz('indisponibila');
     }
     case 'porneste':
     case 'reia': {

@@ -21,7 +21,8 @@ export type RezultatMasina = { readonly ok: true; readonly rezultat: unknown } |
 export interface MasinaPentruExtensii {
   stare(): StareMasinaExtensie;
   aboneaza(f: () => void): () => void;
-  incarca(nume: string, octeti: Uint8Array, extensie: string): Promise<RezultatMasina>;
+  /** `extensie`: numele, de arătat; `id`: identitatea ei (implicit numele), după care se judecă „aceeași extensie”. */
+  incarca(nume: string, octeti: Uint8Array, extensie: string, id?: string): Promise<RezultatMasina>;
   porneste(extensie: string): Promise<RezultatMasina>;
   reia(extensie: string): Promise<RezultatMasina>;
   pauza(): RezultatMasina;

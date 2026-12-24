@@ -3095,7 +3095,11 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   nou). Pe instanța live, primirea e oprită deocamdată.
 - **De la o extensie** (capitolul Extensiile): un program încărcat de o extensie are lângă nume „de la” ea. O pornire sau o
   reluare cerută de o extensie te întreabă întâi, într-o fereastră a aplicației: **Pornește** (sau **Reia**) se poate apăsa
-  după o secundă, iar **Nu** și Escape nu trimit nimic.
+  după o secundă, iar **Nu** și Escape nu trimit nimic. Peste un program încărcat de tine (sau de altă extensie), extensia îți
+  cere întâi voie: fereastra arată programul de acum și pe cel nou, **Înlocuiește** se poate apăsa după o secundă, iar **Nu** și
+  Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
+  cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după **Pornește**, același program
+  nu te mai întreabă.
 - Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
   panoul abonamentului.
 - **Pornește** trimite programul linie cu linie, cât încape în memoria mașinii. Lucrarea arată faza și linia. **Pauză** oprește
@@ -3639,7 +3643,9 @@ tu, iar interfața aplicației rămâne aceeași.
   înlocuiește. Sub **Ce poate face**
   stă câte un rând pentru fiecare lucru pe care îl cere extensia (de exemplu, **Datele în browser**: își ține datele în
   browserul acesta). La o versiune nouă care cere ceva în plus, lista **Versiunea nouă poate și** stă prima, evidențiată.
-  **Instalează** o pune în browserul acesta (merge și offline); **Renunță** nu schimbă nimic.
+  **Instalează** o pune în browserul acesta (merge și offline); **Renunță** nu schimbă nimic. Fereastra spune și ce nu poate
+  opri browserul: legăturile directe între browsere (WebRTC) ale extensiei; de aceea, instalează doar extensii în care ai
+  încredere.
 - Un pachet stricat sau greșit se refuză într-o fereastră a lui, „Pachetul nu se poate instala”, cu numele fișierului (sau
   adresa) și motivul, pe înțeles. **Alege alt fișier…** deschide din nou alegerea fișierului, **Altă adresă…** te întoarce
   la adresă, iar **Închide** nu schimbă nimic. Când un pachet din bibliotecă nu s-a putut descărca, **Încearcă din nou** îl

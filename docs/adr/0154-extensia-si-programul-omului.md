@@ -46,10 +46,28 @@ cadru: o extensie i-ar lua înapoi dintr-un `iframe` `about:blank` creat de ea, 
 Extensia de probă (`extensii/salut`) are sonda `webrtc`, iar proba din browser cere „PERMIS”: dacă un browser o va opri vreodată,
 proba cade și textul se schimbă.
 
+**Recenzia de rezervă (24.12, felia 3.Bu-2).** Recenzia lui 3.Bu (limita contului API atinsă, deci un recenzent de rezervă) a
+găsit un ocol al punctului 2 prin WiFi. La primul Pornește din pagină, fereastra Mașina arăta avertismentul căderii legăturii;
+cât stătea deschis, extensia putea schimba programul (fără întrebare, peste al ei; cu „Înlocuiește”, peste al omului), iar
+„Pornește oricum” trimitea pornirea direct, fără verificare. Acum:
+
+- „Pornește oricum” trece din nou prin `verificaPornire`: un program venit între timp de la o extensie cere întâi verificarea;
+- „Da” la verificarea unui program venit de la o extensie, prin WiFi, ține loc de avertisment: fereastra confirmării l-a arătat
+  deja, deci pornirea vine pe loc, fără al doilea avertisment și fără o fereastră deschisă între „Da” și pornire;
+- „aceeași extensie” se judecă după id-ul ei (unic la instalare), nu după nume: o extensie din afara bibliotecii cu numele
+  alteia nu-i mai înlocuiește programul fără întrebare. Numele rămâne doar de arătat.
+
+Probele: două în browser, prin WiFi, cu controlerul simulat (căzute pe codul de dinainte), două unitare, iar serviciul dă
+id-ul. Manualul spune confirmarea înlocuirii, verificarea la primul Pornește și limita WebRTC; `extensii/api.ts`, că `incarca`
+poate aștepta omul.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
 - Ștergerea programului adus de o extensie la închiderea ei: programul rămâne pe ecran, cu numele extensiei, ca până acum.
+- Easy 3Draw scrie „Ai ales să nu pornești.” și când omul refuză înlocuirea programului (`incarca` întoarce tot
+  `masina:renuntat`): textul se îndreaptă cu o versiune nouă a pachetului, pe linia atelierului.
+- Proba manualului nu citește fereastra confirmării (`ConfirmareMasina.tsx`), doar butoanele ferestrei Mașina.
 
 ## Se redeschide dacă
 

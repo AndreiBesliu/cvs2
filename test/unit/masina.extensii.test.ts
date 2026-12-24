@@ -352,3 +352,46 @@ test('învelișul: Pornește din fereastră pe un program de la o extensie într
   m.verificaPornire(apoi);
   assert.deepEqual([pornit, f.confirmari.length], [5, n3]);
 });
+
+test('recenzia lui 3.Bu: prin WiFi, „Da” la verificarea pornirii ține loc de avertismentul căderii legăturii (fereastra îl arată), deci pornirea vine pe loc', async () => {
+  const { s, pune } = sesiuneFalsa(sesiune({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  const inc = m.incarca('ext.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Proba');
+  await intrebare(f);
+  ultima(f).raspunde(true);
+  assert.ok((await inc).ok);
+  pune({ transport: 'retea' });
+  const avertizatLaPornire: number[] = [];
+  m.verificaPornire(() => { avertizatLaPornire.push(f.avertizat); });
+  assert.equal(ultima(f).wifi, true);
+  ultima(f).raspunde(true);
+  // Avertismentul e socotit văzut înaintea pornirii: fereastra nu-l mai arată a doua oară, deci între „Da” și pornire nu rămâne
+  // nicio fereastră deschisă în care extensia să schimbe programul.
+  assert.deepEqual(avertizatLaPornire, [1]);
+  // Pe cablu, nu.
+  pune({ transport: 'serial' });
+  assert.ok((await peLoc(m.incarca('ext2.nc', octeti('G21\nG54\nG0 X2\nM2\n'), 'Proba'))).ok);
+  m.verificaPornire(() => { avertizatLaPornire.push(f.avertizat); });
+  ultima(f).raspunde(true);
+  assert.deepEqual(avertizatLaPornire, [1, 1]);
+});
+
+test('recenzia lui 3.Bu: „aceeași extensie” se judecă după id, nu după nume: alta cu același nume cere confirmarea înlocuirii', async () => {
+  const { s } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle'), proaspat: true }));
+  const { f, fi } = fereastraFalsa();
+  const m = invelisMasina(s, fi);
+  assert.ok((await peLoc(m.incarca('a.nc', octeti('G21\nG54\nG0 X1\nM2\n'), 'Easy 3Draw', 'trenulet'))).ok);
+  // Aceeași extensie (același id): fără întrebare.
+  assert.ok((await peLoc(m.incarca('b.nc', octeti('G21\nG54\nG0 X2\nM2\n'), 'Easy 3Draw', 'trenulet'))).ok);
+  assert.deepEqual(f.confirmari, []);
+  const b = s.stare().flux.program;
+  // Alt id, același nume: întrebarea, cu programul de acum „de la” numele lui.
+  const alta = m.incarca('c.nc', octeti('G21\nG54\nG0 X3\nM2\n'), 'Easy 3Draw', 'falsa');
+  await intrebare(f);
+  assert.deepEqual([ultima(f).fel, ultima(f).inlocuit?.deLa], ['incarca', 'Easy 3Draw']);
+  ultima(f).raspunde(false);
+  assert.deepEqual(await alta, { ok: false, cod: 'renuntat' });
+  assert.equal(s.stare().flux.program, b);
+});
+

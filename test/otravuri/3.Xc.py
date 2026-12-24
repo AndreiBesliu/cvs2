@@ -51,7 +51,7 @@ o('S05', MAS, 'TIPURI_PROGRAM.includes(tip) ? n : null', 'n', 'serviciu', 'orice
 o('S06', MAS, "      if (date === null) return refuz('date');\n", "      if (date === null) return refuz('nume');\n", 'serviciu', 'datele greșite, cu alt cod')
 o('S07', MAS, 'if (date.size > OCTETI_PROGRAM)', 'if (date.size > OCTETI_PROGRAM + 1)', 'serviciu', 'un octet peste plafon trece')
 o('S08', MAS, '      const m = await s.asteapta();\n', '      const m = s.masina();\n', 'serviciu', 'încărcarea nu montează fereastra Mașina')
-o('S09', MAS, 'din(await m.incarca(nume, octeti, ext.nume))', 'din(await m.incarca(nume, octeti, ext.id))', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
+o('S09', MAS, 'din(await m.incarca(nume, octeti, ext.nume, ext.id))', 'din(await m.incarca(nume, octeti, ext.id, ext.id))', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
 o('S10', MAS, "return m ? din(await m[metoda](ext.nume)) : refuz('neconectat');", "return m ? din(await m[metoda](ext.nume)) : { ok: true, rezultat: null };", 'serviciu', 'pornirea fără fereastra Mașina „reușește”')
 o('S11', MAS, "return m ? din(m[metoda]()) : refuz('neconectat');", "return m ? din(m[metoda]()) : { ok: true, rezultat: null };", 'serviciu', 'oprirea fără fereastra Mașina „reușește”')
 o('S12', MAS, "return r === null ? refuz('lucrare') : { ok: true, rezultat: r };", "return { ok: true, rezultat: r };", 'serviciu', 'lucrarea fără forma protocolului „primită”')

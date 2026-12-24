@@ -21,7 +21,7 @@ function masina(raspuns: RezultatMasina = { ok: true, rezultat: null }) {
   const m: MasinaPentruExtensii = {
     stare: () => STARE,
     aboneaza: () => () => {},
-    incarca: async (nume, octeti, extensie) => { cereri.push(['incarca', nume, [...octeti], extensie]); return raspuns; },
+    incarca: async (nume, octeti, extensie, id) => { cereri.push(['incarca', nume, [...octeti], extensie, id]); return raspuns; },
     porneste: async (extensie) => { cereri.push(['porneste', extensie]); return raspuns; },
     reia: async (extensie) => { cereri.push(['reia', extensie]); return raspuns; },
     pauza: () => { cereri.push(['pauza']); return raspuns; },
@@ -75,10 +75,10 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
   await cere('incarca', ['c‮gnp.ngc', octeti.buffer], s);
   await cere('incarca', ['d.tap', new Blob(['M3\n'])], s);
   assert.deepEqual(cereri, [
-    ['incarca', 'placa_1_T1.nc', [71, 53, 52, 10], 'Planificator Trenuleț'],
-    ['incarca', 'b.GCODE', [71, 53, 52, 10], 'Planificator Trenuleț'],
-    ['incarca', 'cgnp.ngc', [0, 53, 52, 10], 'Planificator Trenuleț'],
-    ['incarca', 'd.tap', [77, 51, 10], 'Planificator Trenuleț'],
+    ['incarca', 'placa_1_T1.nc', [71, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'b.GCODE', [71, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'cgnp.ngc', [0, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'd.tap', [77, 51, 10], 'Planificator Trenuleț', 'trenulet'],
   ]);
   assert.equal(s.asteptate, 4);
   for (const nume of ['a.exe', 'a.svg', '', 12, null, '...', 'x'.repeat(130) + '.nc']) {

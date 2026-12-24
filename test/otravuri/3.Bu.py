@@ -18,9 +18,9 @@ DP = 'src/extensii/depozit.ts'
 TX = 'src/i18n/carcasa.ro.ts'
 
 # ── Înlocuirea programului ───────────────────────────────────────────────────────────────────────────────────────────
-o('E01', MX, '      if (curent === null || al === extensie) return pune();', '      return pune();', 'm',
+o('E01', MX, '      if (curent === null || al?.id === id) return pune();', '      return pune();', 'm',
   'o extensie înlocuiește programul omului fără nicio întrebare (cum era)')
-o('E02', MX, '      if (curent === null || al === extensie) return pune();', '      if (curent === null || al !== null) return pune();', 'm',
+o('E02', MX, '      if (curent === null || al?.id === id) return pune();', '      if (curent === null || al !== null) return pune();', 'm',
   'peste programul altei extensii, fără întrebare')
 o('E03', MX, "            if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'm',
   'confirmarea înlocuiește și programul încărcat de om între întrebare și răspuns')
@@ -32,7 +32,7 @@ o('E06', MX, '          confirmat = p;\n          apoi();', '          apoi();',
 o('E07', MX, '          confirmat = program;\n', '', 'm', 'pornirea confirmată la cererea extensiei nu ține loc de verificare')
 o('E08', MX, '          if (!da || s.stare().flux.program !== p) return;', '          if (!da) return;', 'm',
   '„Da” pornește și alt program, încărcat între întrebare și răspuns')
-o('E09', MX, '    return p !== null && incarcatDe?.program === p ? incarcatDe.extensie : null;', '    return p !== null && incarcatDe !== null ? incarcatDe.extensie : null;', 'm',
+o('E09', MX, '    return p !== null && incarcatDe?.program === p ? incarcatDe : null;', '    return p !== null && incarcatDe !== null ? incarcatDe : null;', 'm',
   'un program al omului, încărcat după unul al extensiei, e luat drept al ei')
 o('E10', MX, "      if (cerere && (extensie === undefined || (cerere.fel !== 'verifica' && cerere.extensie === extensie))) cerere.raspunde(false);",
   "      if (cerere && (extensie === undefined || cerere.extensie === extensie)) cerere.raspunde(false);", 'm',
@@ -50,6 +50,18 @@ o('S04', DP, '    if (da) {\n      t.objectStore(DATE).put', '    if (true) {\n 
 # ── Limita WebRTC, spusă ─────────────────────────────────────────────────────────────────────────────────────────────
 o('W01', TX, ' Browserul nu-i poate opri însă legăturile directe între browsere (WebRTC), deci instalează doar extensii în care ai încredere.', '', 'tx',
   'instalarea nu mai spune limita WebRTC')
+
+# ── 3.Bu-2: recenzia de rezervă (Pornește prin WiFi, extensia după id) ─────────────────────────────────────────────────
+o('X01', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();\n", '', 'm',
+  'prin WiFi, după „Da” la verificare vine al doilea avertisment, iar cât stă deschis extensia poate schimba programul')
+o('X02', PM, "onClick={() => { avertizatWifi = true; setAvertismentWifi(false); porneste(); }}", "onClick={() => { avertizatWifi = true; setAvertismentWifi(false); s.eveniment({ tip: 'start' }); }}", 'e2e',
+  '„Pornește oricum” pornește direct programul schimbat de extensie, fără verificare (cum era)')
+o('X03', MX, '      if (curent === null || al?.id === id) return pune();', '      if (curent === null || al?.extensie === extensie) return pune();', 'm',
+  'o extensie cu același nume ca alta îi înlocuiește programul fără întrebare')
+o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.id)', 'await m.incarca(nume, octeti, ext.nume)', 'm',
+  'serviciul nu mai dă id-ul extensiei: „aceeași extensie” se judecă iar după nume')
+o('X05', MX, "          if (c.wifi && s.stare().transport === 'retea') f.avertizat();", '          f.avertizat();', 'm',
+  'avertismentul WiFi socotit văzut și pe cablu, unde fereastra nu l-a arătat')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],

@@ -3227,7 +3227,11 @@ column, most urgent first.
   is off for now.
 - **From an extension** (the Extensions chapter): a program loaded by an extension shows “from” it next to its name. A start
   or a resume asked by an extension asks you first, in a window of the app: **Start** (or **Resume**) can be pressed after a
-  second, and **No** and Escape send nothing.
+  second, and **No** and Escape send nothing. Over a program you loaded (or one from another extension), the extension asks
+  you first: the window shows the current program and the new one, **Replace** can be pressed after a second, and **No** and
+  Escape keep yours. The first time you press **Start** on a program that came from an extension, the window shows where it
+  came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); after **Start**,
+  the same program doesn’t ask again.
 - If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
   the subscription panel.
 - **Start** sends the program line by line, as much as fits in the machine’s memory. The job shows its phase and line.
@@ -3781,7 +3785,9 @@ it, and the app’s interface stays the same.
   icon, the version, where the package comes from, its files and their size and, if there is one, the version it replaces. Under
   **What it can do** there is one row for each thing the extension asks for (for example, **Data in this browser**: it
   keeps its data in this browser). For a new version that asks for something more, the list **The new version can also**
-  comes first, highlighted. **Install** keeps it in this browser (it works offline too); **Cancel** changes nothing.
+  comes first, highlighted. **Install** keeps it in this browser (it works offline too); **Cancel** changes nothing. The
+  window also says what the browser can’t stop: the extension’s direct browser-to-browser connections (WebRTC); so install
+  only extensions you trust.
 - A damaged or wrong package is refused in a window of its own, “The package can’t be installed”, with the file name (or
   the address) and the reason, in plain words. **Choose another file…** opens the file picker again, **Another address…**
   takes you back to the address, and **Close** changes nothing. When a package from the library could not be downloaded,

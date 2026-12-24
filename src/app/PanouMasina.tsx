@@ -483,7 +483,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
               <p>{t('masina.wifi.avertisment')}</p>
               <div className="masina-butoane">
                 <button type="button" className="principal" data-masina="start-wifi"
-                  onClick={() => { avertizatWifi = true; setAvertismentWifi(false); s.eveniment({ tip: 'start' }); }}>{t('masina.wifi.porneste-oricum')}</button>
+                  onClick={() => { avertizatWifi = true; setAvertismentWifi(false); porneste(); }}>{t('masina.wifi.porneste-oricum')}</button>
                 <button type="button" data-masina="start-wifi-renunta" onClick={() => { setAvertismentWifi(false); }}>{t('masina.wifi.renunta')}</button>
               </div>
             </div>

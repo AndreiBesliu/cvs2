@@ -1493,6 +1493,10 @@
       "ro": "Teșirea cu profil, lucrarea pură",
       "en": "The profiled chamfer, the pure toolpath"
     },
+    "24ebe723f8172027": {
+      "ro": "Recenzia de rezervă a lui 3.Bu",
+      "en": "The backup review of 3.Bu"
+    },
     "250b2668bf5d8ea2": {
       "ro": "**Proba pe proprietate a CSV-ului frezelor** (mișcă mașina; ADR 0291, „Implementarea 28.9↑f-5”; recenziile 51108828504 și 51108835147, aduse de sesiunea principală, care unește f-2…f-5 împreună). Proba pe 12 480 de rânduri cu virgule zecimale (separatorul, capetele antetului și ale rândului, ordinea coloanelor, plonjarea, nota, apoi fiecare sfat din mesaje): fiecare se sare cu motiv numărat sau intră exact, niciodată deplasat. Cu virgula ca separator, separatorul de la capătul antetului nu mai lărgește rândul; sfatul despre el a ieșit; numerele cu virgulă între ghilimele se citesc. Otrăvurile `28.9f-5.py` 7 / 7, iar ancorele mutate, prinse din nou. Fără schemă. Completed",
       "en": "**The property test of the bits CSV** (moves the machine; ADR 0291, “Implementation of 28.9↑f-5”; reviews 51108828504 and 51108835147, brought by the principal session, which merges f-2…f-5 together). The test runs 12,480 rows with decimal commas (the separator, the ends of the header and of the row, the column order, the plunge, the note, then each advice in the messages): each is skipped with a counted reason or comes in exactly, never shifted. With the comma separator, a separator at the end of the header no longer widens the row; the advice about it is gone; numbers with a comma inside quotes are read. Poisons `28.9f-5.py` 7 / 7, and the moved anchors caught again. No schema change. Completed"
@@ -2616,6 +2620,10 @@
     "42137ce3917f7769": {
       "ro": "Cotele în exportul vectorilor: „Cu cotele”, stratul lor, cifrele ca trăsături",
       "en": "Dimensions in the vector export: “With dimensions”, their layer, the numbers as strokes"
+    },
+    "423d5ee2f91dc5ed": {
+      "ro": "**Recenzia de rezervă a lui 3.Bu** (fără mașină pe drumul CAM, dar pe pornirea senderului; ADR 0154, „Recenzia de rezervă”; limita contului API atinsă: un lucru important, trei mărunțișuri). Prin WiFi, cât stătea deschis avertismentul căderii legăturii, extensia putea schimba programul, iar „Pornește oricum” pornea fără verificare: acum trece din nou prin verificare, iar „Da” la verificare prin WiFi ține loc de avertisment, deci pornirea vine pe loc. „Aceeași extensie” se judecă după id, nu după nume. Manualul (înlocuirea, primul Pornește, WebRTC) și `extensii/api.ts`, la zi. Probele întâi: două în browser, prin WiFi, căzute pe codul de dinainte, și două unitare; otrăvurile X01–X05, cu ancorele E01, E02, E09 și S09 (3.Xc) mutate. Rămâne: textul lui Easy 3Draw la refuzul înlocuirii (o versiune nouă a pachetului).",
+      "en": "**The backup review of 3.Bu** (no machine on the CAM side, but on the sender’s start; ADR 0154, „Recenzia de rezervă”; the API account limit reached: one important finding, three nits). Over WiFi, while the connection-loss warning stayed open, the extension could change the program, and „Pornește oricum” started without the check: it now goes through the check again, and „Da” to the check over WiFi stands for the warning, so the start comes right away. „The same extension” is judged by id, not by name. The manual (the replacement, the first Start, WebRTC) and `extensii/api.ts`, up to date. Tests first: two in the browser, over WiFi, failing on the code before, and two unit tests; poisons X01–X05, with the anchors E01, E02, E09 and S09 (3.Xc) moved. Left: Easy 3Draw’s text when the replacement is refused (a new package version)."
     },
     "4249c58b0445ad60": {
       "ro": "Feliile pe Z ale laserului, partea pură",
