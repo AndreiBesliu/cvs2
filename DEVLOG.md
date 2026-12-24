@@ -24317,3 +24317,19 @@ manualul, otrăvurile C17–C22. Cele 1 200 de stele la întâmplare nu se refuz
 tură (`coborarePeTura`, `COBORARE_PE_TURA_MINIMA`), fără pas, adâncime sau segmente: canalele cu capetele din poligoane trec, R
 3,002 se refuză (la 45° trece). Avertismentul spune turele pe toată adâncimea, o dată; refuzul, coborârea pe tură și un unghi mai
 mare. Probele întâi (14 căzute pe 3.Bt-3), ADR 0153 („A treia recenzie”), manualul, otrăvurile G01–G08 (C12, C13, C18 mutate).
+
+## 2026-12-24 — Felia 3.Bt-5: bucla scurtă se leagă mergând pe bucla tăiată, iar una la care nu se ajunge se refuză (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 3.Bt-4 (refuzul fals pe gaura de cheie: legarea doar din punctul în care rămăsese
+freza), faza A, „link a deferred loop from the loop just cut”; apoi decizia owner-ului pentru faza B, „Refuz, ca elicea
+(Recommended)”: o buclă mai scurtă decât cea mai mică elice la care nu se ajunge legat se refuză.
+
+**Started:** 24.12, 11:00.
+
+**Completed:** 24.12. ADR 0153 („A patra recenzie”). O buclă amânată la care nu se ajunge din punctul în care a rămas freza se
+leagă mergând pe bucla tăiată (`taieMergand`, `legareDePeBucla`): freza se întoarce pe legăturile pe care a venit până pe
+bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde legătura e liberă (grila de 0,5 mm, apoi înjumătățirea),
+apoi leagă bucla. Una la care nu se ajunge nici așa se refuză; coborârea pe bucla scurtă, `COBORARE_PE_TURA_MINIMA`,
+`coborarePeTura` și turele au plecat. Corpusul recenziei, măsurat înaintea refuzului: se refuză doar găurile izolate. Probele
+întâi (`buzunar.legare.test.ts`, 4 căzute pe 25e40f604), `buzunar.inelMic.test.ts` rescris, amprentele programelor neschimbate;
+manualul în ambele limbi; otrăvurile H01–H12.

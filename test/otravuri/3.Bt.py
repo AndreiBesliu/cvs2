@@ -47,17 +47,9 @@ o('C09', BZ, '      const e = taieAmanate();\n      if (e) return { ok: false, m
   'buclele amânate nu se mai taie: orice buzunar cu o buclă scurtă e refuzat')
 o('C10', BZ, '    const ramasa = amanate[0];', '    const ramasa = undefined as typeof amanate[0] | undefined;', 'b',
   'o buclă la care nu se ajunge e lăsată netăiată, fără refuz (buzunarul cât freza, lobul de după canal)')
-# ── Coborârea pe o buclă scurtă la care nu se ajunge (completarea din recenzie) ──────────────────────────────────────────
-o('C11', BZ, "    if (cob.fel !== 'plonjare') {\n      const mica", "    if (false) {\n      const mica", 'b',
-  'fără coborârea pe bucla la care nu se ajunge: steaua și ganterele, refuzate (cum era în prima formă a lui 3.Bt)')
-# Din 3.Bt-4, pe regula nouă: freza coboară cel puțin COBORARE_PE_TURA_MINIMA la o tură (ancorele mutate).
-o('C12', BZ, ' >= COBORARE_PE_TURA_MINIMA;', ' >= 0;', 'b',
-  'fără prag: rampa se înfășoară de ~19 000 de ori pe bucla de 0,003 mm a buzunarului cât freza (auditul, constatarea 9)')
-o('C13', BZ, 'export const COBORARE_PE_TURA_MINIMA = 0.002;', 'export const COBORARE_PE_TURA_MINIMA = 0.02;', 'b',
-  'pragul prea sus: ganterele (0,0184 mm pe tură), refuzate deși pe main mergeau')
-o('C14', BZ, '    const scurta = !peScurta && lungimeBucla(b)', '    const scurta = lungimeBucla(b)', 'b',
-  'coborârea forțată pe bucla scurtă nu se face (intra o amână din nou): refuzul')
-o('C15', BZ, "n % 100 === 0 || n % 100 >= 20 ? ", "false ? ", 'b', 'avertismentul scrie „52 ture”, fără „de”')
+# ── Bucla scurtă la care nu se ajunge (completarea din recenzie) ──────────────────────────────────────────────────────────
+# C11–C15 (coborârea pe bucla la care nu se ajunge, pragul pe tură, `peScurta`, acordul turelor) au plecat odată cu regula, în
+# 3.Bt-5: o asemenea buclă se refuză (decizia owner-ului din 24.12); codul lor nu mai există.
 o('C16', BZ, '      if (c) {\n        // Punctul buclei cel mai apropiat de centru', '      if (c && !scurta) {\n        // Punctul buclei cel mai apropiat de centru', 'b',
   'elicea care încape e refuzată pe bucla scurtă: amânată, deși n-are nevoie de lungimea buclei')
 # ── Incrustația cu pereți drepți ─────────────────────────────────────────────────────────────────────────────────────
@@ -66,35 +58,42 @@ o('D01', JB, "    if (t.tip !== 'buzunar') continue;\n", "    if (t.tip !== 'buz
 o('D02', JB, "    if (aparte(t)) continue;\n    if (esteCaleDeschisa(t.forma))", "    if (esteCaleDeschisa(t.forma))", 'i',
   'buzunarul incrustației intră între buzunarele foii (insulele, par-impar), deși e regiunea lui')
 
-# 3.Bt-3: plafonul pe toată adâncimea (recenzia de rezervă a lui 3.Bt-2), zigzagul pe lungimea lui, acordul.
-# C17, C19 și C22 (plafonul pe mutări, tura plină numărată, avertismentul pe trecere) au plecat odată cu plafonul pe mutări
-# (3.Bt-4): funcțiile lor nu mai există; în locul lor, G01–G08, pe regula nouă.
-o('C18', BZ, "return rampeZigzag(dd, cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P, cob.unghi);", 'return rampeZigzag(dd, P, cob.unghi);', 'b',
-  'turele zigzagului socotite pe toată bucla, nu pe lungimea lui')
-o('C20', BZ, 'd - (k === 0 ? 0 : (adancimi[k - 1] ?? 0))', 'd', 'b', 'fiecare trecere socotită cu toată adâncimea de până la ea')
-o('C21', BZ, "n === 1 ? '1 tură' : ", '', 'b', 'o singură tură scrisă „1 ture”')
-
-# 3.Bt-4: bucla aproape punct se judecă după cât coboară freza la o tură (recenzia de rezervă a lui 3.Bt-3), nu după mutări.
-o('G01', BZ, 'coborarePeTura(x.b, cob) >= COBORARE_PE_TURA_MINIMA', 'coborarePeTura(x.b, cob) / numarSegmente(x.b) >= COBORARE_PE_TURA_MINIMA', 'b',
-  'pragul împărțit la segmentele buclei: canalul cu capetele din 64 de laturi, refuzat deși bucla nu e aproape punct')
-o('G02', BZ, "return coborarePeRampa(cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P, cob.unghi);", 'return coborarePeRampa(P, cob.unghi);', 'b',
-  'coborârea pe tură a zigzagului socotită pe toată bucla, nu pe lungimea lui')
-o('G03', BZ, 'export const COBORARE_PE_TURA_MINIMA = 0.002;', 'export const COBORARE_PE_TURA_MINIMA = 0.0019;', 'b',
-  'pragul mai jos: R 3,0059 (0,00194 mm pe tură) trece')
-o('G04', BZ, '`${textTure(tureCoborareTotale(x.b, cob, p.adancimi))} pe toată adâncimea`', '`${textTure(tureCoborareScurta(x.b, cob, d - dp))} pe toată adâncimea`', 'b',
-  'avertismentul spune turele trecerii: cu trecerile inegale, aceeași buclă iese de mai multe ori, cu alt număr')
-o('G05', BZ, '${coborarePeTura(ramasa.b, cob).toFixed(5)}', '${COBORARE_PE_TURA_MINIMA.toFixed(5)}', 'b',
-  'refuzul spune pragul în locul coborârii buclei pe tură')
+# 3.Bt-3 și 3.Bt-4: C18, C20, C21 (C17, C19 și C22 plecaseră în 3.Bt-4) și G01–G05, G07, G08 (plafonul pe mutări, apoi
+# coborârea pe tură, turele în avertisment) au plecat odată cu regula, în 3.Bt-5; rămâne G06, pe `coborarePeRampa`, folosită și
+# de zigzag (`rampeZigzag`).
 o('G06', CB, '  return lungime * tan(unghi);', '  return lungime * Math.sin((unghi * Math.PI) / 180);', 'b',
-  'coborârea pe rampă cu sinusul în loc de tangentă')
-o('G07', BZ, "  if (cob.fel === 'plonjare') return Infinity;", "  if (cob.fel === 'plonjare' || cob.fel === 'elice') return Infinity;", 'b',
-  'elicea care nu încape scapă de prag: buzunarul cât freza, cu elicea, trece')
-o('G08', BZ, '  for (const [k, d] of adancimi.entries()) n += tureCoborareScurta', '  for (const [k, d] of adancimi.entries()) if (k > 0) n += tureCoborareScurta', 'b',
-  'turele primei treceri lipsesc din total')
+  'coborârea pe rampă cu sinusul în loc de tangentă: zigzagul pe 30 mm la atan(0,1) face 2 rampe, nu 1')
+
+# 3.Bt-5: legarea buclei amânate mergând pe bucla tăiată (a patra recenzie) și refuzul buclei la care nu se ajunge legat
+# (decizia owner-ului din 24.12, „Refuz, ca elicea”).
+o('H01', BZ, '        let e = taieBucla(m, g.drum, d, p, undefined);\n        if (e) return e;\n', '        let e: string | null = null;\n', 'b',
+  'drumul pe bucla tăiată lipsește: freza sare din punctul în care a rămas drept la bucla amânată, prin perete')
+o('H02', BZ, '        const c0 = incepeLa(ancora.b, celMaiApropiat(ancora.b, ancora.p).s);', '        const c0 = inverseaza(incepeLa(ancora.b, celMaiApropiat(ancora.b, ancora.p).s));', 'b',
+  'freza merge pe bucla tăiată în sens invers, cu marginea în stânga mersului')
+o('H03', BZ, '        for (let i = 0; i < n && !gasit; i++) {', '        for (let i = n - 1; i >= 0 && !gasit; i--) {', 'b',
+  'Q e ultimul punct de pe bucla tăiată de unde se leagă, nu primul: freza merge aproape o tură în plus')
+o('H04', BZ, '  return start && legaturaLibera(q, start, margine, raza) ? { drum, q, b, start } : null;', '  return start ? { drum, q, b, start } : null;', 'b',
+  'legătura de pe bucla tăiată nu se mai judecă: bucla amânată se leagă prin perete, din punctul în care a rămas freza')
+o('H05', BZ, "          if (Math.hypot(u.x - aici.x, u.y - aici.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: u.x, Y: u.y }, avans: p.avans });\n", '', 'b',
+  'freza nu se mai întoarce pe legăturile pe care a venit: sare de pe bucla legată pe bucla tăiată, pe alt drum')
+o('H06', BZ, '        if (ancora) inapoi.push(la);\n', '', 'b',
+  'originea legăturii nu se ține minte: drumul înapoi pe bucla-ancoră lipsește după o buclă legată de unde a rămas freza')
+o('H07', BZ, '            for (let lo = (P * (i - 1)) / n, hi = (P * i) / n; i > 0 && hi - lo > EPS_PE_BUCLA;) {', '            for (let lo = (P * (i - 1)) / n, hi = (P * i) / n; false && hi - lo > EPS_PE_BUCLA;) {', 'b',
+  'fără înjumătățire: Q e punctul grilei de 0,5 mm, nu primul punct de unde legătura e liberă')
+o('H08', BZ, '        inelIntrare = inel;\n        ancora = { b, p: r };\n', '        inelIntrare = inel;\n', 'b',
+  'bucla pe care a coborât freza nu devine ancoră: gaura de cheie cu zigzagul la 0,5°, refuzată din nou')
+o('H09', BZ, '          la = start;\n          ancora = { b, p: start };\n', '          la = start;\n', 'b',
+  'inelul legat de pe alt inel nu devine ancoră: freza caută pe un inel dinăuntru, nu pe ultimul tăiat (steaua cu rampa)')
+o('H10', BZ, '    const em = taieMergand();\n    if (em) return { ok: false, motiv: em };\n', '', 'b',
+  'fără legarea mergând pe bucla tăiată: gaura de cheie și canalele cu capetele rotunde, refuzate ca în 3.Bt-4')
+o('H11', BZ, "          + 'la ea de pe un inel tăiat; alege plonjarea sau o freză mai mică',", "          + 'la ea de pe un inel tăiat; alege plonjarea, un unghi mai mare sau o freză mai mică',", 'b',
+  'refuzul propune iar un unghi mai mare, care nu ajută: pe o buclă sub π mm, orice unghi e o plonjare deghizată')
+o('H12', BZ, 'export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;', 'export const BUCLA_COBORARE_MINIMA = Math.PI * COBORARE_MINIME.raza;', 'b',
+  'pragul la jumătate: gaura de R 3,4 primește iar rampa pe bucla ei de 2,513 mm, o plonjare deghizată')
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],
-    'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts'],
+    'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts', 'test/unit/buzunar.legare.test.ts'],
     'i': ['test/unit/incrustatieDreapta.refuzuri.test.ts', 'test/unit/incrustatieDreapta.dop.test.ts', 'test/unit/incrustatieDreapta.potrivire.test.ts'],
 }
 E2E = ['test/e2e/export.incrucisari.spec.ts']

@@ -2342,12 +2342,11 @@ rings). The kind is chosen under **Descent**:
 
 The ramp and the zigzag (and a helix that does not fit) do not go down on a ring shorter than π mm (for example the one in the
 middle of a pocket barely wider than the cutter): the cutter goes down on the first ring that is long enough, and the short ring
-is cut afterwards, at depth, linked from it. Where the short ring cannot be reached from a long one in a straight line, the
-cutter goes down on it, as before, with a warning that says how many turns it makes over the whole depth. Only a ring that is
-almost a point, where the cutter would go down less than 0.002 mm per turn (for example a round pocket the size of the cutter),
-stops the export, whatever the depth per pass, the total depth or the number of sides of the ring, with the reason: choose
-plunging, a steeper angle or a smaller cutter. At a steep angle the cutter goes down faster on each turn, so even a ring a few
-hundredths of a millimetre long passes.
+is cut afterwards, at depth, linked from it in a straight line. If the short ring cannot be reached from where the cutter
+stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
+and links it from there. A short ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter,
+a small lobe beyond a channel narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge.
+The reason says what to do: choose plunging or a smaller cutter.
 
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths

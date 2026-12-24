@@ -5,9 +5,9 @@ import { distantaLaContur, inRegiune, peArc } from '../geom/distanta.ts';
 import { offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
 import { COBORARE_MINIME, type Coborare } from '../model/document.ts';
-import { incepeLa, lungimeBucla, punctLa } from './parcurgere.ts';
+import { bucataBuclei, incepeLa, lungimeBucla, punctLa } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
-import { coborarePeRampa, intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, rampeZigzag, refuzCoborare, type Intrare } from './coborare.ts';
+import { intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, refuzCoborare, type Intrare } from './coborare.ts';
 import { taieBucla, type ParametriTraseu } from './traseu.ts';
 
 /**
@@ -29,51 +29,21 @@ export const PLAFON_INELE = 20_000;
 export const EPS_LEGATURA = 0.005;
 /**
  * Cea mai scurtă buclă pe care coboară rampa sau zigzagul (auditul din 21.12, constatarea 9; ADR 0153 §2): cercul celei mai mici
- * elice primite, 2π · 0,5 mm. Pe o buclă mai scurtă, rampa s-ar înfășura de mii de ori pe loc (o plonjare lentă, cu sute de mii
- * de linii); coborârea se face pe primul inel destul de lung, iar bucla scurtă se taie după, la adâncime, legată de el.
+ * elice primite, 2π · 0,5 mm. Pe o buclă mai scurtă, rampa s-ar înfășura de mii de ori pe loc: o plonjare deghizată, cu sute de
+ * mii de linii. Coborârea se face pe primul inel destul de lung, iar bucla scurtă se taie după, la adâncime, legată de el (de
+ * unde a rămas freza sau mergând pe bucla tăiată, felia 3.Bt-5); una la care nu se ajunge legat oprește programul (decizia
+ * owner-ului din 24.12): pe ea, coborârea ar fi o plonjare.
  */
 export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;
-/**
- * Turele coborârii pe o buclă scurtă la o trecere de `dd` mm: rampa (și elicea care nu încape) merge pe toată bucla, zigzagul
- * pe lungimea lui, dacă e mai scurtă decât bucla (ca în `intrareRampa` și `intrareZigzag`).
- */
-export function tureCoborareScurta(b: Contur, cob: Coborare, dd: number): number {
-  if (cob.fel === 'plonjare') return 1;
-  const P = lungimeBucla(b);
-  return rampeZigzag(dd, cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P, cob.unghi);
-}
-
-/**
- * Cel puțin atât coboară freza la o tură pe o buclă scurtă pe care coboară (mm; ADR 0153 §2, a treia recenzie, felia 3.Bt-4),
- * adică cel mult 500 de ture pe milimetru de adâncime. Sub prag, bucla e aproape punct: rampa ar sta pe loc, coborând în mii de
- * ture mărunte, deci lucrarea refuză. Pragul nu depinde de pas, de adâncime sau de câte segmente are bucla, doar de lungimea
- * rampei și de unghi: la un unghi mare, chiar o buclă de câteva sutimi coboară destul de repede.
- */
-export const COBORARE_PE_TURA_MINIMA = 0.002;
-
-/**
- * Cât coboară freza la o tură pe o buclă scurtă (mm): lungimea rampei ori tan(unghi). Rampa și elicea care nu încape merg pe
- * toată bucla; zigzagul, pe lungimea lui, dacă e mai scurtă decât bucla. Plonjarea n-are ture: Infinity.
- */
-export function coborarePeTura(b: Contur, cob: Coborare): number {
-  if (cob.fel === 'plonjare') return Infinity;
-  const P = lungimeBucla(b);
-  return coborarePeRampa(cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P, cob.unghi);
-}
-
-/** Turele coborârii pe o buclă scurtă pe toată adâncimea: suma turelor fiecărei treceri (`tureCoborareScurta`). */
-export function tureCoborareTotale(b: Contur, cob: Coborare, adancimi: readonly number[]): number {
-  let n = 0;
-  for (const [k, d] of adancimi.entries()) n += tureCoborareScurta(b, cob, d - (k === 0 ? 0 : (adancimi[k - 1] ?? 0)));
-  return n;
-}
-
-/** „1 tură”, „5 ture”, „20 de ture”, cu acordul românesc. */
-export function textTure(n: number): string {
-  return n === 1 ? '1 tură' : n % 100 === 0 || n % 100 >= 20 ? `${n} de ture` : `${n} ture`;
-}
-/** Semnul lui `intra`: bucla e prea scurtă pentru coborâre, deci se taie după, de pe un inel mai lung (ADR 0153 §2). */
+/** Semnul lui `intra`: bucla e prea scurtă pentru coborâre, deci se taie după, legată de pe o buclă tăiată (ADR 0153 §2). */
 const SCURTA = Symbol('bucla scurtă');
+/**
+ * Căutarea punctului de pe bucla tăiată de unde se leagă o buclă amânată (felia 3.Bt-5, ADR 0153 §2, a patra recenzie): pe
+ * bucla tăiată, puncte la cel mult `PAS_PE_BUCLA` mm unul de altul (între `PUNCTE_PE_BUCLA_MINIM` și `PUNCTE_PE_BUCLA_MAXIM`
+ * pe buclă), apoi, între ultimul punct de unde legătura nu e liberă și primul de unde e, înjumătățirea până la
+ * `EPS_PE_BUCLA` mm: primul punct, în sensul tăierii, de unde freza leagă bucla.
+ */
+const PAS_PE_BUCLA = 0.5, PUNCTE_PE_BUCLA_MINIM = 16, PUNCTE_PE_BUCLA_MAXIM = 1000, EPS_PE_BUCLA = 1e-4;
 
 /**
  * Cât se apropie de contur un inel al cărui offset cade pe un prag de topologie (mm): inelul degenerat (d exact cât raza
@@ -233,6 +203,26 @@ function legaturaLibera(a: Punct, b: Punct, margine: Margine, raza: number): boo
   return margine.every((x) => distantaCutii(cd, x.cutie) >= prag || apropiereContururi(drum, x.c, prag).distanta >= prag);
 }
 
+/**
+ * O legătură a unei bucle amânate de pe bucla tăiată (felia 3.Bt-5): `drum`, bucata buclei tăiate de la punctul în care e
+ * freza până la Q (capătul ei), în sensul tăierii; bucla amânată, pornită din punctul ei cel mai apropiat de Q (`start`).
+ */
+type LegareDePeBucla = { readonly drum: Contur; readonly q: Punct; readonly b: Contur; readonly start: Punct };
+
+/**
+ * Freza merge `s` mm pe bucla `c0` (pornită din punctul în care e freza, tăiată deja la adâncime): de la capătul drumului, Q,
+ * legătura dreaptă până la punctul buclei `tinta` cel mai apropiat de Q e liberă (`legaturaLibera`, ca între inele)? Q e
+ * chiar capătul bucății tăiate, deci legătura judecată e cea scrisă.
+ */
+function legareDePeBucla(c0: Contur, s: number, tinta: Contur, margine: Margine, raza: number): LegareDePeBucla | null {
+  const drum = bucataBuclei(c0, 0, s);
+  const q = drum.varfuri[drum.varfuri.length - 1]?.p;
+  if (!q) return null;
+  const b = incepeLa(tinta, celMaiApropiat(tinta, q).s);
+  const start = b.varfuri[0]?.p;
+  return start && legaturaLibera(q, start, margine, raza) ? { drum, q, b, start } : null;
+}
+
 export type ParametriBuzunar = ParametriTraseu & {
   readonly sens: Sens;
   /** Raza frezei (mm). */
@@ -287,9 +277,10 @@ export function centruElice(inel: InelBuzunar, razaFrezei: number, razaElice: nu
  * adâncime, în linie dreaptă, dacă drumul rămâne în buzunar (departe de contur și de insule). Altfel (și la prima buclă a
  * trecerii) e o intrare: freza se ridică, vine deasupra și coboară cu `coborare` (ADR 0076; lipsă = plonjarea dreaptă, de la
  * vârful 0). Elicea care nu încape în bucata ei (sau nu se poate lega la buclă) coboară pe inel, cu același unghi, și spune
- * asta. Sensul (ADR 0027): buclele vin cu regiunea în stânga, deci cu materialul de scos (peretele, insula) în dreapta
- * mersului: urcarea le ia așa, opoziția le întoarce (și elicea merge la fel). După fiecare trecere, freza se ridică la Z-ul de
- * siguranță.
+ * asta. O buclă mai scurtă decât `BUCLA_COBORARE_MINIMA` nu poartă coborârea (ADR 0153 §2): se taie după, legată de pe o buclă
+ * tăiată (de unde a rămas freza sau mergând pe bucla-ancoră, `taieMergand`), iar fără legătură programul se refuză. Sensul
+ * (ADR 0027): buclele vin cu regiunea în stânga, deci cu materialul de scos (peretele, insula) în dreapta mersului: urcarea le
+ * ia așa, opoziția le întoarce (și elicea merge la fel). După fiecare trecere, freza se ridică la Z-ul de siguranță.
  */
 export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: ParametriBuzunar, insule: readonly Contur[] = []): RezultatBuzunar {
   if (!(p.zSigur > 0)) return { ok: false, motiv: `Z-ul de siguranță trebuie să fie deasupra materialului (${p.zSigur})` };
@@ -304,10 +295,9 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
   const centre = new Map<InelBuzunar, Punct | null>();
   /**
    * Intrarea pe bucla b (pornită din punctul ei de intrare) a bucății `inel`, la trecerea de la −dp la −d: unde rămâne freza.
-   * `SCURTA`: rampa sau zigzagul (și elicea care nu încape) ar coborî pe o buclă mai scurtă decât `BUCLA_COBORARE_MINIMA`;
-   * cu `peScurta`, coborârea se face și pe ea (bucla la care nu se ajunge altfel).
+   * `SCURTA`: rampa sau zigzagul (și elicea care nu încape) ar coborî pe o buclă mai scurtă decât `BUCLA_COBORARE_MINIMA`.
    */
-  const intra = (b: Contur, inel: InelBuzunar, d: number, dp: number, peScurta = false): Punct | string | typeof SCURTA => {
+  const intra = (b: Contur, inel: InelBuzunar, d: number, dp: number): Punct | string | typeof SCURTA => {
     const pun = (r: Intrare | string): Punct | string => {
       if (typeof r === 'string') return r;
       for (const x of r.miscari) m.push(x);
@@ -318,7 +308,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       if (typeof la === 'string') return la;
       return taieBucla(m, b, d, p, undefined) ?? la;
     }
-    const scurta = !peScurta && lungimeBucla(b) < BUCLA_COBORARE_MINIMA;
+    const scurta = lungimeBucla(b) < BUCLA_COBORARE_MINIMA;
     if (cob.fel === 'zigzag') return scurta ? SCURTA : pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p));
     if (cob.fel === 'elice') {
       if (!centre.has(inel)) centre.set(inel, centruElice(inel, p.raza, cob.raza));
@@ -346,6 +336,15 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
     // Buclele prea scurte pentru coborâre (ADR 0153 §2), cu bucata lor, și inelul pe care a coborât freza la trecerea asta.
     const amanate: Array<{ readonly b: Contur; readonly inel: InelBuzunar }> = [];
     let inelIntrare: InelBuzunar | null = null;
+    // Bucla-ancoră (felia 3.Bt-5): ultima buclă pe care freza a coborât sau la care a ajuns legată de pe alta, nu amânată,
+    // tăiată deja la adâncime, și punctul în care a lăsat-o. `inapoi`: originile legăturilor spre buclele amânate de după,
+    // în ordine; pe ele, în sens invers, freza se poate întoarce pe ancoră (sunt tăiate deja, la adâncime).
+    let ancora: { readonly b: Contur; readonly p: Punct } | null = null;
+    let inapoi: Punct[] = [];
+    const textLegata = (x: { readonly b: Contur; readonly inel: InelBuzunar }): string =>
+      `bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
+      + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea se face pe inelul de la ${(inelIntrare ?? x.inel).d.toFixed(3)} mm, `
+      + 'iar bucla se taie după, la adâncime';
     /** Buclele amânate la care se ajunge de unde e freza, la adâncime, în linie dreaptă prin buzunar: tăiate acum. */
     const taieAmanate = (): string | null => {
       for (let k = 0; k < amanate.length && la;) {
@@ -357,11 +356,60 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         if (Math.hypot(start.x - la.x, start.y - la.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: start.x, Y: start.y }, avans: p.avans });
         const e = taieBucla(m, b, d, p, undefined);
         if (e) return e;
-        avertismente.add(`bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
-          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea se face pe inelul de la ${(inelIntrare ?? x.inel).d.toFixed(3)} mm, `
-          + 'iar bucla se taie după, la adâncime');
+        avertismente.add(textLegata(x));
+        if (ancora) inapoi.push(la);
         la = start;
         amanate.splice(k, 1);
+      }
+      return null;
+    };
+    /**
+     * Buclele amânate rămase, la care nu se ajunge legat de unde e freza (felia 3.Bt-5, ADR 0153 §2): freza se întoarce pe
+     * legăturile pe care a venit până pe bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde legătura spre
+     * una dintre ele e liberă (`legareDePeBucla`) și o leagă de acolo; apoi, de pe ea, celelalte (`taieAmanate`). Bucla-ancoră
+     * și legăturile sunt tăiate deja la adâncime: drumul pe ele nu scoate material nou.
+     */
+    const taieMergand = (): string | null => {
+      while (amanate.length > 0 && ancora && la) {
+        const c0 = incepeLa(ancora.b, celMaiApropiat(ancora.b, ancora.p).s);
+        const P = lungimeBucla(c0);
+        const n = Math.min(PUNCTE_PE_BUCLA_MAXIM, Math.max(PUNCTE_PE_BUCLA_MINIM, Math.ceil(P / PAS_PE_BUCLA)));
+        let gasit: { readonly k: number; readonly g: LegareDePeBucla } | null = null;
+        for (let i = 0; i < n && !gasit; i++) {
+          for (const [k, x] of amanate.entries()) {
+            let g = legareDePeBucla(c0, (P * i) / n, x.b, margine, p.raza);
+            if (!g) continue;
+            // Între punctul de dinainte (de unde nu se leagă nicio buclă rămasă) și acesta, primul de unde se leagă.
+            for (let lo = (P * (i - 1)) / n, hi = (P * i) / n; i > 0 && hi - lo > EPS_PE_BUCLA;) {
+              const mij = (lo + hi) / 2, h = legareDePeBucla(c0, mij, x.b, margine, p.raza);
+              if (h) { g = h; hi = mij; } else lo = mij;
+            }
+            gasit = { k, g };
+            break;
+          }
+        }
+        if (!gasit) return null;
+        // Înapoi pe legături, până în punctul în care freza a lăsat bucla-ancoră; apoi pe ea, până în Q; apoi legătura.
+        let aici = la;
+        for (let j = inapoi.length - 1; j >= 0; j--) {
+          const u = inapoi[j]!;
+          if (Math.hypot(u.x - aici.x, u.y - aici.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: u.x, Y: u.y }, avans: p.avans });
+          aici = u;
+        }
+        const { k, g } = gasit;
+        const x = amanate[k]!;
+        let e = taieBucla(m, g.drum, d, p, undefined);
+        if (e) return e;
+        if (Math.hypot(g.start.x - g.q.x, g.start.y - g.q.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: g.start.x, Y: g.start.y }, avans: p.avans });
+        e = taieBucla(m, g.b, d, p, undefined);
+        if (e) return e;
+        avertismente.add(textLegata(x));
+        ancora = { b: ancora.b, p: g.q };
+        inapoi = [g.q];
+        la = g.start;
+        amanate.splice(k, 1);
+        e = taieAmanate();
+        if (e) return e;
       }
       return null;
     };
@@ -389,6 +437,8 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
           const e = taieBucla(m, b, d, p, undefined);
           if (e) return { ok: false, motiv: e };
           la = start;
+          ancora = { b, p: start };
+          inapoi = [];
           continue;
         }
         const r = intra(b, inel, d, dp);
@@ -396,36 +446,23 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         if (typeof r === 'string') return { ok: false, motiv: r };
         la = r;
         inelIntrare = inel;
+        ancora = { b, p: r };
+        inapoi = [];
       }
       const e = taieAmanate();
       if (e) return { ok: false, motiv: e };
     }
-    // O buclă scurtă la care nu se ajunge de pe niciun inel lung: coborârea se face pe ea, ca înainte de 3.Bt, cât freza coboară
-    // pe ea cel puțin COBORARE_PE_TURA_MINIMA la o tură (`coborarePeTura`: nu depinde de pas, de adâncime sau de segmentele
-    // buclei); apoi, de pe ea, se încearcă din nou celelalte.
-    if (cob.fel !== 'plonjare') {
-      const mica = (x: { readonly b: Contur }): boolean => coborarePeTura(x.b, cob) >= COBORARE_PE_TURA_MINIMA;
-      for (let k = amanate.findIndex(mica); k >= 0; k = amanate.findIndex(mica)) {
-        const x = amanate.splice(k, 1)[0]!;
-        const r = intra(x.b, x.inel, d, dp, true);
-        // Nu se întâmplă (`peScurta`); dacă s-ar întâmpla, bucla rămâne netăiată, deci refuzul de mai jos, nu o buclă sărită.
-        if (r === SCURTA) { amanate.unshift(x); break; }
-        if (typeof r === 'string') return { ok: false, motiv: r };
-        la = r;
-        avertismente.add(`bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
-          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm, iar de pe un inel mai lung nu se ajunge la ea: coborârea se face pe ea, în `
-          + `${textTure(tureCoborareTotale(x.b, cob, p.adancimi))} pe toată adâncimea`);
-        const e = taieAmanate();
-        if (e) return { ok: false, motiv: e };
-      }
-    }
+    // Ce n-a legat nimic de unde a rămas freza: mergând pe bucla tăiată (felia 3.Bt-5).
+    const em = taieMergand();
+    if (em) return { ok: false, motiv: em };
+    // O buclă scurtă la care nu se ajunge legat de pe nicio buclă tăiată oprește programul (decizia owner-ului din 24.12, ADR
+    // 0153 §2): coborârea pe ea ar fi o plonjare deghizată, oricât de mic ar fi unghiul.
     const ramasa = amanate[0];
     if (ramasa) {
       return {
         ok: false, motiv: `bucla de la ${ramasa.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(ramasa.b).toFixed(3)} mm, mai puțin de `
-          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea nu se poate face pe ea (freza ar coborî `
-          + `${coborarePeTura(ramasa.b, cob).toFixed(5)} mm pe tură, mai puțin de ${COBORARE_PE_TURA_MINIMA} mm), iar de pe un inel `
-          + 'mai lung nu se ajunge la ea; alege plonjarea, un unghi mai mare sau o freză mai mică',
+          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm (cât cea mai mică elice): pe ea, coborârea ar fi o plonjare, iar freza nu ajunge `
+          + 'la ea de pe un inel tăiat; alege plonjarea sau o freză mai mică',
       };
     }
     m.push({ tip: 'rapida', la: { Z: p.zSigur } });
