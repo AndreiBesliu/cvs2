@@ -24273,3 +24273,24 @@ emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 
 lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` (al comenzii `doua`) pe oracolul de azi; baza unui set cu un fișier lipsă, roșie (recenzia
 reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele din
 3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).
+
+## 2026-12-24 — Felia 10.9↑g: filtrul pe cutii la verificarea intrărilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, felia 10 din auditul din 21.12, pornită de owner („Da, amândouă (Recommended)”).
+
+**Started:** 24.12, 08:25.
+
+**Completed:** 24.12. Condiția c a intrărilor (ADR 0030 §3) trece prin `departeDeBucla`, cu cutia semicercului, ca la
+degajări. Contorul `contorApropieri` (doar pentru probe), proba pe numărători, otrăvurile 10.9g 5 / 5; programul, octet cu
+octet.
+
+## 2026-12-24 — Felia 10.9↑g-2: mărunțișurile recenziei lui 10.9↑g (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia de rezervă a lui 10.9↑g (8 agenți, cu verificare adversarială): patru mărunțișuri.
+
+**Started:** 24.12, 08:15.
+
+**Completed:** 24.12. JSDoc-ul lui `apropiereContururi` lipit din nou de funcție; filtrul strict al intrărilor
+(`departeCutii`, marja 1e-5 mm), cu cazul găsit prin căutare (cutiile la 7, distanța 6,999999999999998); grila strânsă în
+probă (vecinii sub prag se măsoară, intrarea pătratului din mijloc rămâne omisă, deci H01 cade și aici); cifra de după din
+fișă îndreptată (4 pe piesă); precizarea în ADR 0030. Otrăvurile 10.9g 6 / 6; programul, octet cu octet.

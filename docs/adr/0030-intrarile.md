@@ -162,6 +162,13 @@ Acum „încape” înseamnă și b (foaia) și c (urechile altor bucle). Tot de
 - lungimile egale pe hârtie nu se mai ordonează după zgomotul de rotunjire;
 - avertismentul nu mai pomenește o rază care n-a fost încercată.
 
+**Precizarea din 24.12.2026** (felia 10.9↑g-2, recenzia lui 10.9↑g). Condiția c se judecă întâi pe cutii: o buclă cu cutia
+la cel puțin D + 1 mm de cutia semicercului nu se mai măsoară. Cutia unui arc ia raza din capete, iar distanța din coardă
+și baleiaj, deci cutiile pot ieși cu câțiva ulp peste distanța măsurată (cutiile la 7, distanța 6,999999999999998).
+Intrările folosesc filtrul strict (`departeCutii`, cu o marjă de 1e-5 mm), deci o buclă sărită ar fi primit oricum același
+răspuns. Filtrul degajărilor (ADR 0032 §5 a) a rămas cel de dinainte, cu aproximarea lui de câțiva ulp: fizic fără urmări,
+iar schimbarea lui ar putea muta octeții programelor.
+
 ## Ce am respins
 
 - **Partea ghicită din geometrie (centroidul, ediția întâi):** pe găurile literelor și pe colțurile ascuțite mușca din

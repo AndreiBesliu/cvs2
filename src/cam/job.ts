@@ -41,7 +41,7 @@ import { memorieProfile, type ContorRefolosire } from './refolosire.ts';
 import { cuCoarde, motivCanelura, traseuCanelura } from './canelura.ts';
 import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } from './incrucisari.ts';
 import { perete, regiunePastrata, verificaBanda, verificaTaietura, type Perete } from './regiune.ts';
-import { apropiereContururi, distantaCutii, segmenteCuCutii } from '../geom/apropiere.ts';
+import { apropiereContururi, departeCutii, distantaCutii, segmenteCuCutii } from '../geom/apropiere.ts';
 import { arieCuSemn, inverseaza, LINIE, type Contur, type Punct } from '../geom/contur.ts';
 import { aplica } from '../geom/matrice.ts';
 import { cutieContur, depasire, largita, type Cutie, type Depasire } from '../geom/cutie.ts';
@@ -842,11 +842,16 @@ export function programDinDocument(
   const cutiiBucle: readonly (readonly Cutie[])[] = bucleToate.map((bs) => bs.map(cutieContur));
   /** Pragul degajărilor și al intrărilor unei tăieturi: diametrul sculei ei plus 1 mm (ADR 0032 §5 a). */
   const pragDe = (iu: number): number => (taieturi[iu]?.scula.diametru ?? 0) + MARJA_SCHELET;
-  /** Distanța de la x la bucla jb a tăieturii iu e cel puțin `prag`; cutiile sunt o margine de jos, deci o sar pe cele departe. */
-  const departeDeBucla = (x: Contur, cx: Cutie, iu: number, jb: number, prag: number): boolean => {
+  /**
+   * Distanța de la x la bucla jb a tăieturii iu e cel puțin `prag`; cutiile sunt o margine de jos, deci o sar pe cele
+   * departe. `strict`: cu marja din `departeCutii`, ca o pereche sărită să primească exact răspunsul măsurat (intrările,
+   * felia 10.9↑g-2); degajările păstrează filtrul de dinainte, cu aproximarea lui de câțiva ulp (ADR 0030 §3 c).
+   */
+  const departeDeBucla = (x: Contur, cx: Cutie, iu: number, jb: number, prag: number, strict = false): boolean => {
     const cb = cutiiBucle[iu]?.[jb];
     const b = bucleToate[iu]?.[jb];
-    return !cb || !b || distantaCutii(cx, cb) >= prag || apropiereContururi(x, b, prag).distanta >= prag;
+    return !cb || !b || (strict ? departeCutii(cx, cb, prag) : distantaCutii(cx, cb) >= prag)
+      || apropiereContururi(x, b, prag).distanta >= prag;
   };
   // Degajările candidate (ADR 0032 §5 a, precizarea din 11.10): colțurile fiecărei tăieturi cu degajări, pe conturul curățat
   // ca la offset, cu Q pe o buclă și cu drumul departe de traseele celorlalte bucle. Ele se judecă apoi și între ele: două
@@ -1490,8 +1495,12 @@ export function programDinDocument(
           const d = iese(semicerc, R);
           if (d.stanga > dBucla.stanga || d.dreapta > dBucla.dreapta || d.jos > dBucla.jos || d.sus > dBucla.sus) return false;
           if (!departeDeUrechi(semicerc, c, s, gu, R, D, fixe)) return false;
-          return bucleCuUrechi.every((bs, iu) => bs.every((b, jb) => (iu === it && jb === j)
-            || apropiereContururi(semicerc, b, D + MARJA_SCHELET).distanta >= D + MARJA_SCHELET));
+          // Cutiile sunt o margine de jos a distanței: o buclă cu cutia departe nu se mai măsoară (felia 10.9↑g; înainte,
+          // perechile creșteau cu pătratul pieselor). `bucleCuUrechi[iu]` e chiar `bucleToate[iu]`, iar filtrul e strict
+          // (marja din `departeCutii`, felia 10.9↑g-2), deci exact răspunsul măsurării.
+          const cs = cutieContur(semicerc);
+          return bucleCuUrechi.every((bs, iu) => bs.every((_, jb) => (iu === it && jb === j)
+            || departeDeBucla(semicerc, cs, iu, jb, D + MARJA_SCHELET, true)));
         };
         let sAles = 0;
         const ales = alegeIntrarea(c, t.sens, raza, (semicerc, s) => {
