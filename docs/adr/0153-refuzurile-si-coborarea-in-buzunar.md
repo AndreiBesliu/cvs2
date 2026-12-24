@@ -62,9 +62,10 @@ al oricărui buzunar.
   0,3 mm, 1,885 mm) trecut prin oracolul buzunarului și prin oracolul simulării, fără nicio problemă. Cinci din șase, căzute pe
   codul de dinainte; a șasea (R 10,8) păzește pragul.
 - `test/unit/incrustatieDreapta.refuzuri.test.ts`: buzunarul incrustației, cu fiecare câmp al profilului și cu latura exterioară,
-  refuzat cu mesajul buzunarului. Căzută pe codul de dinainte.
+  refuzat cu mesajul buzunarului. Căzută pe codul de dinainte. Lângă un buzunar obișnuit de aceeași adâncime, lipit de el,
+  buzunarul incrustației nu intră în par-impar (programul iese); proba scrisă după otrava D02, care scăpase.
 - Suita unitară întreagă, verde: nimic altceva nu s-a schimbat.
-- Otrăvurile: `test/otravuri/3.Bt.py`; ancora F04 din `16.B-c.py`, mutată pe codul nou.
+- Otrăvurile: `test/otravuri/3.Bt.py`, 16 / 16 (D02 prinsă abia după proba de mai sus); ancora F04 din `16.B-c.py`, mutată pe codul nou.
 
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
