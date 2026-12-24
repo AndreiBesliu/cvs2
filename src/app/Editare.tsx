@@ -2036,6 +2036,10 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
   }, [unealta]);
   useEffect(() => { if (!areOptiuniUnealta) setFilaDreapta('proprietati'); }, [areOptiuniUnealta]);
   useEffect(() => { if (clasicDreapta && panouInclinare) setFilaDreapta('unealta'); }, [clasicDreapta]);
+  // La intrarea în Clasic (din alt aranjament), fila urmează unealta de acum: cu Transformarea, Unealta, cu ancora la vedere
+  // (felia 28.1↑v-6). Înclinarea deschisă rămâne cum e (o duce pe Unealta rândul de deasupra).
+  const eClasic = locFileDreapta !== null;
+  useEffect(() => { if (eClasic && unealta === 'transformare') setFilaDreapta('unealta'); }, [eClasic]);
   // Conținutul filei Unealta (felia 28.2↑-38): cu Transformarea, opțiunile ei pe rânduri și înclinarea; altfel, nota.
   const filaUnealta = (
     <>
@@ -4133,7 +4137,10 @@ function PanouInclinare({ form, onForm, arce, onArce, motiv, onAplica, onInchide
         if (e.key !== 'Escape') return;
         e.preventDefault();
         e.stopPropagation();
+        // În Clasic, panoul stă în fila Unealta: după Escape, focusul trece pe fila aleasă, nu cade pe pagină (felia 28.1↑v-6).
+        const file = radacina.current?.closest<HTMLElement>('[data-fila]') ?? null;
         onInchide();
+        if (file) requestAnimationFrame(() => { file.querySelector<HTMLElement>('[data-fila-dreapta][aria-selected="true"]')?.focus(); });
       }}>
       <div className="campuri-retea">
         {camp('x', t('editare.inclinare.x'))}

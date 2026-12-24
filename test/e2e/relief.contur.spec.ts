@@ -140,3 +140,15 @@ test('modul baghetei uită Spațiul când fereastra pierde focusul (felia 28.1�
   await clic(page, 90, 50);
   await expect(piese(page)).toHaveCount(3, { timeout: 30_000 });
 });
+
+test.describe('în engleză', () => {
+  test.use({ locale: 'en-GB' });
+  test('toleranța implicită a baghetei, cu punct (felia 28.1↑v-6; până în v-5 era „0,5” și în engleză)', async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.addInitScript(() => { localStorage.setItem('cncvs2.limba', 'en'); });
+    await page.goto('/');
+    await importaRelief(page);
+    await alegeRelieful(page);
+    await expect(page.getByTestId('prop-relief-contur').locator('[data-camp="relief-bagheta-toleranta"]')).toHaveValue('0.5');
+  });
+});

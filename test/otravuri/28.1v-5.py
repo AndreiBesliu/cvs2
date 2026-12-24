@@ -19,13 +19,12 @@ E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/relief.masura.spec.ts', 'te
        'test/e2e/relief.contur.spec.ts', 'test/e2e/tastatura.ferestre.spec.ts', 'test/e2e/carcasa.spec.ts',
        'test/e2e/setari.spec.ts']
 
-o('W01', F, "    if (inFereastra(a) || document.querySelector('[aria-modal=\"true\"], dialog[open]') !== null) return;",
-  "    if (inFereastra(a)) return;", 'e2e',
+# 28.1↑v-6 (24.12): W01 și W03 mutate pe codul nou; W02 scoasă (citirile densității se judecă acum amândouă, `densitateBuna`,
+# deci plafonul din `citiriMii` nu mai schimbă nimic; otrăvurile X04 și X05 din 28.1v-6 o înlocuiesc).
+o('W01', F, "    if (in_(a, MODAL) || document.querySelector(DESCHISA) !== null) return;",
+  "    if (in_(a, MODAL)) return;", 'e2e',
   'un clic pe un text din fereastră, apoi Escape: focusul nu mai revine pe butonul care a deschis-o')
-o('W02', M, "  const mii = citiriMii(valoareText, limba === 'ro', false, DENSITATE_MAXIMA)?.mii ?? null;",
-  "  const mii = citiriMii(valoareText, limba === 'ro', false, Infinity)?.mii ?? null;", 'e2e',
-  '„30.000” primește „scrie 30000”, o densitate pe care câmpul o refuză')
-o('W03', R, ".toLocaleLowerCase('ro').replace(/(\\d)[.,](?=\\d)/g, '$1.');", ".toLocaleLowerCase('ro');", 'rol',
+o('W03', R, "const pliat = (s: string): string => literal(s).replace(/(\\d)[.,](?=\\d)/g, '$1.');", "const pliat = (s: string): string => literal(s);", 'rol',
   'un rol cu „6.5 mm” nu oprește numele „6,5 mm”: două nume care diferă doar prin separator')
 o('W04', R, ".replace(/(\\d)[.,](?=\\d)/g, '$1.');", ".replace(/[.,]/g, '');", 'rol',
   'orice punct sau virgulă se scoate: „exterior Ø6 6.5 mm” e luat drept „exterior, Ø6, 6.5 mm”')

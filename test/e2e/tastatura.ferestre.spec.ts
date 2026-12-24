@@ -76,6 +76,12 @@ for (const aranjament of ARANJAMENTE) {
 
   test(`${aranjament}: paleta, cu mausul și din tastatură`, async ({ page }) => {
     await pregateste(page, aranjament);
+    // Bucata paletei vine la cerere: adusă întâi, o paletă care și-ar ține singură focusul de la deschidere (W08) l-ar găsi
+    // încă pe butonul apăsat cu mausul, în orice aranjament (felia 28.1↑v-6).
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.paleta[role="dialog"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.paleta[role="dialog"]')).toHaveCount(0);
     const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
     await buton.click();
     await expect(page.locator('.paleta[role="dialog"]')).toBeVisible();
@@ -105,4 +111,47 @@ test('modern (Insule): după Setări deschise cu mausul, săgeata mută piesa al
   const inainte = await randuri.first().textContent();
   await page.keyboard.press('ArrowRight');
   await expect(randuri.first()).not.toHaveText(inainte ?? '');
+});
+
+test('gesturile amestecate: decide gestul care a ales fereastra (felia 28.1↑v-6)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  const cont = page.locator('[data-editare="cont"]');
+  const rand = page.getByTestId('meniu-cont').locator('[data-meniu-cont="setari"]');
+  // Enter pe Cont, apoi un clic pe „Setări…”: aleasă cu mausul, focusul rămâne pe pagină.
+  await cont.focus();
+  await page.keyboard.press('Enter');
+  await rand.click();
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await tastaturaPePagina(page);
+  // Un clic pe Cont, apoi Enter pe „Setări…”: aleasă din tastatură, focusul revine pe Cont.
+  await cont.click();
+  await rand.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await expect(cont).toBeFocused();
+});
+
+test('Manualul din meniul contului urmează regula: din tastatură, focusul revine pe Cont; cu mausul, rămâne pe pagină (felia 28.1↑v-6)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  const cont = page.locator('[data-editare="cont"]');
+  const rand = page.getByTestId('meniu-cont').locator('[data-meniu-cont="manual"]');
+  await cont.focus();
+  await page.keyboard.press('Enter');
+  await rand.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('manual')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('manual')).toHaveCount(0);
+  await expect(cont).toBeFocused();
+  await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+  await cont.click();
+  await rand.click();
+  await expect(page.getByTestId('manual')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('manual')).toHaveCount(0);
+  await tastaturaPePagina(page);
 });

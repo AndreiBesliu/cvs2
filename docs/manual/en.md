@@ -126,8 +126,9 @@ the state of the view in a bar at the bottom. It is chosen from the **Appearance
   **Transform** tool, the Tool tab holds the anchor (one of the 9 points of the box), the rounded corners when scaling, "What
   Alt holds fixed" and **Skew…**, which opens the skew right in the tab; in Classic, they are no longer in the top bar. With
   another tool, the tab says the tool has no options here. The left and right arrows move between the tabs, and `Esc` closes
-  the skew. With the panel collapsed, the Transform options and the skew sit in the top bar and its extension, as in Islands. A tool
-  without options takes the tab to Properties and closes the skew, without applying it.
+  the skew. With the panel collapsed, the Transform options and the skew sit in the top bar and its extension, as in Islands.
+  Choosing the Transform tool (and switching to Classic with it chosen) brings the Tool tab by itself; a tool without options
+  takes the tab to Properties and closes the skew, without applying it.
 
 - **The context bar**, under the top bar, with the **Transform** tool and something selected: the width and height of the
   selection's box, the proportion lock and **Rotate by (°)**. Type a value and press Enter: the selection scales or rotates

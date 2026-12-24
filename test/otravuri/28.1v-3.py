@@ -20,14 +20,14 @@ E2E = ['test/e2e/tastatura.focus.spec.ts', 'test/e2e/editare.spec.ts', 'test/e2e
 
 o('R01', F, "  document.addEventListener('keydown', (e) => {", "  document.addEventListener('focusin', (e) => {", 'e2e',
   'orice focus ține elementul (și clicul), ca în 28.1↑v: după Exportă cu mausul, R nu mai merge')
-o('R02', F, "    if (e.target instanceof Element && e.target.closest(DESCHIS) !== null) return;\n    ultim = null;",
-  "    if (e.target instanceof Element && e.target.closest(DESCHIS) !== null) return;", 'e2e',
+# 28.1↑v-6 (24.12): mutată (clicul spune acum gestul, `dinTastatura`, în loc să uite elementul).
+o('R02', F, "    if (in_(e.target, MODAL)) return;\n    dinTastatura = false;",
+  "    if (in_(e.target, MODAL)) return;", 'e2e',
   'clicul nu uită elementul ținut din tastatură: fereastra deschisă cu mausul îi întoarce focusul')
 # R03 și R04 (ramura care lua focusul ținut pe buton cât stătea fereastra deschisă) au plecat în 28.1↑v-4 odată cu ramura:
 # R03 a scăpat, fiindcă fiecare fereastră își ia focusul la deschidere, deci ramura nu se atingea din nicio fereastră de azi.
-o('R05', F, "const DESCHIS = '[aria-modal=\"true\"], dialog, [role=\"menu\"]';",
-  "const DESCHIS = '[aria-modal=\"true\"], dialog, [role=\"menu\"], [role=\"menubar\"]';", 'e2e',
-  'în Clasic, focusul rămâne pe titlul meniului după un rând ales cu mausul')
+# R05 (titlul meniului Clasicului ținut după un rând ales cu mausul) a plecat în 28.1↑v-6: rândul ales cu mausul spune gestul
+# (`dinTastatura`), deci focusul nu se mai întoarce, oricare ar fi elementul ținut; o mutație a selectorului e echivalentă.
 o('R06', R, "          if (editat.text === editat.inceput) return;\n", "", 'e2e',
   'câmpul ghidajului părăsit fără schimbare mută ghidajul (rotunjit)')
 o('R07', R, "      if (!(e.target instanceof Element && e.target.closest('.ghidaj-camp'))) aplicaCamp.current?.();", "", 'e2e',

@@ -24365,3 +24365,14 @@ Apoi, tot de la sesiunea principală, decizia owner-ului la întrebarea focusulu
 **Completed:** 24.12. Elementul ținut nu se schimbă cât e deschisă o fereastră; ferestrele meniului contului și paleta nu-și
 mai întorc singure focusul (deschise cu mausul, focusul rămâne pe pagină; din tastatură, se întoarce pe Cont sau pe butonul
 paletei); mărunțișurile. Pornirea 117,355 kB (−0,13). Otrăvurile: `test/otravuri/28.1v-5.py`, 12 / 12.
+
+## 2026-12-24 — Felia 28.1↑v-6: rolurile salvate înainte nu se mai pierd (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`): un lucru important (rolurile
+personalizate pierdute la citire) și șapte puncte (Escape în înclinare, toleranța în engleză, densitatea „785,500”, gesturile
+amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentele).
+
+**Started:** 24.12, 19:40.
+
+**Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
+

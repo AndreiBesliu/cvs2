@@ -38,6 +38,7 @@ o('U08', M, "  const x = citesteViteza(valoareText);", "  const x = pareMii(valo
   '„1.190” e citită ca 1,19 kg/m³ în câmp: nicio greșeală spusă')
 o('U09', M, "    const n = citesteViteza(v);", "    const n = pareMii(v) ? Number(faraMii(v)) / 1000 : citesteViteza(v);", 'e2e',
   '„1.190” e primită ca 1,19 kg/m³: greutatea iese de 1 000 de ori mai mică')
-o('U10', M, "{mii !== null ? t('prop.relief.masura.densitate.mii', { cifre: mii }) : t('prop.relief.masura.densitate.motiv')}",
+# 28.1↑v-6 (24.12): mutată pe motivul cu citirile (`motivMii`).
+o('U10', M, "{motivMii ?? t('prop.relief.masura.densitate.motiv')}",
   "{t('prop.relief.masura.densitate.motiv')}", 'e2e',
   'densitatea cu separator de mii primește motivul obișnuit, fără forma de scris')

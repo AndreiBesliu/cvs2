@@ -245,6 +245,19 @@ test('textul listei: dus-întors, stricat, altă versiune, intrări rele sau rep
   assert.deepEqual(citesteRoluri(text).roluri.map((r) => r.id), ['a', 'b']);
   const multe = Array.from({ length: PLAFON_ROLURI.roluri + 1 }, (_, k) => ({ ...a, id: `r${k}`, nume: `Rol ${k}` }));
   assert.equal(citesteRoluri(textRoluri(multe)).roluri.length, PLAFON_ROLURI.roluri);
+  // Două roluri salvate înainte, care diferă doar prin separator (felia 28.1↑v-6): la citire rămân amândouă, și după o schimbare
+  // a altui rol (lista se rescrie din ce s-a citit); doar un nume nou se compară fără separator.
+  const p1 = rol('Profil 6.5 mm', sablon([decupare()]), 'p1');
+  const p2 = rol('Profil 6,5 mm', sablon([simpla('g', DR(30, 20), { adancime: 1 })]), 'p2');
+  const citite = citesteRoluri(textRoluri([p1, p2, a])).roluri;
+  assert.deepEqual(citite.map((r) => r.id), ['p1', 'p2', 'a']);
+  const dupa = cuNumeNou(citite, 'a', 'Decupare nouă');
+  assert.ok(dupa.ok);
+  assert.deepEqual(citesteRoluri(textRoluri(dupa.roluri)).roluri.map((r) => r.id), ['p1', 'p2', 'a']);
+  const sters = faraRol(citite, 'a');
+  assert.ok(sters.ok);
+  assert.deepEqual(citesteRoluri(textRoluri(sters.roluri)).roluri.map((r) => r.id), ['p1', 'p2']);
+  assert.deepEqual(cuNumeNou(citite, 'a', 'profil 6.5 MM'), { ok: false, motiv: 'nume-folosit' });
 });
 
 test('lista: numele (gol, lung, folosit cu alte majuscule), aceleași valori, plafonul, redenumirea, ștergerea', () => {

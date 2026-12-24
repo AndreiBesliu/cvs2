@@ -579,6 +579,8 @@ export const enCarcasa = {
   'prop.relief.masura.densitate.necunoscut': 'The sheet material is not in the list: type the density to see the weight.',
   'prop.relief.masura.densitate.faraMaterial': 'The sheet has no material: type the density (or the sheet material, under Sheet) to see the weight.',
   'prop.relief.masura.densitate.mii': 'No dots or commas for thousands: write {cifre}.',
+  'prop.relief.masura.densitate.mii-sau': 'Density: “{scris}” could mean thousands or decimals. Write {mii} or {zecimale}, whichever you meant.',
+  'prop.relief.masura.densitate.zecimale': 'Density: write {zecimale} (“{scris}” looks like thousands, but thousands would be over the limit).',
   'prop.relief.masura.densitate.motiv': 'The density is a number greater than 0, at most 25,000 kg/m³.',
   'prop.relief.masura.calcul': 'Working out the surface and volume…',
   'prop.relief.masura.eroare': 'The surface and volume could not be worked out.',

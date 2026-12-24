@@ -93,14 +93,19 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   // Cu separator de mii („1.190”, plexiglasul), refuzată cu motivul ei: citită ca zecimală ar fi 1,19 kg/m³, iar greutatea ar
   // ieși de 1 000 de ori mai mică. Densitatea primită rămâne cea de dinainte (felia 28.1↑v-4).
   await densitate.fill('1.190');
-  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Fără puncte sau virgule pentru mii: scrie 1190.');
+  // Amândouă citirile sunt densități bune (1190 și 1,19 kg/m³): motivul spune ambiguitatea (felia 28.1↑v-6, ca la viteze).
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea: nu se știe dacă „1.190” înseamnă mii sau zecimale. Scrie 1190 sau 1,19, după cum ai vrut.');
   await expect(densitate).toHaveAttribute('aria-invalid', 'true');
   await expect(greutate).toHaveText('3,8 g');
-  // Motivul propune doar o densitate bună (felia 28.1↑v-5, ca la viteze): „30.000” ar fi peste 25 000 kg/m³, „785,500” la fel.
-  for (const v of ['30.000', '785,500']) {
-    await densitate.fill(v);
-    await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea e un număr mai mare decât 0, cel mult 25 000 kg/m³.');
-  }
+  // Motivul propune doar o densitate bună (felia 28.1↑v-6, ca la viteze): cu mii, „30.000” și „785,500” ar trece de 25 000
+  // kg/m³, deci rămâne citirea cu zecimale.
+  await densitate.fill('785,500');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea: scrie 785,5 („785,500” arată a mii, dar mii ar trece de plafon).');
+  await densitate.fill('30.000');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea: scrie 30 („30.000” arată a mii, dar mii ar trece de plafon).');
+  // Fără nicio citire bună (0,000: nici mii, nici zecimale nu e o densitate), motivul obișnuit.
+  await densitate.fill('0,000');
+  await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea e un număr mai mare decât 0, cel mult 25 000 kg/m³.');
   await densitate.fill('1190');
   await expect(greutate).toHaveText('6,1 g');
   await densitate.fill('750');

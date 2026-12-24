@@ -184,3 +184,31 @@ for (const latime of [1280, 1024, 900]) {
     }
   });
 }
+
+test('Escape într-un câmp al înclinării, în fila Unealta: focusul trece pe fila aleasă, nu cade pe pagină (felia 28.1↑v-6)', async ({ page }) => {
+  await deschide(page, 'clasic');
+  await inclinaInFila(page);
+  await page.getByTestId('panou-inclinare').locator('[data-inclinare="x"]').focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('panou-inclinare')).toHaveCount(0);
+  await expect(fila(page, 'unealta')).toHaveAttribute('aria-selected', 'true');
+  await expect(fila(page, 'unealta')).toBeFocused();
+});
+
+test('din Insule în Clasic, cu Transformarea aleasă: fila Unealta, cu ancora la vedere (felia 28.1↑v-6)', async ({ page }) => {
+  await deschide(page, 'insule');
+  await adauga(page, 'dreptunghi');
+  await randuri(page).first().click();
+  await page.locator('[data-unealta="transformare"]').click();
+  await page.keyboard.press('Control+k');
+  const paleta = page.getByRole('dialog', { name: 'Paleta de comenzi' });
+  await paleta.getByRole('combobox').fill('aspectul');
+  await page.locator('[id="paleta-vedere.aspect"]').click();
+  const f = page.getByRole('dialog', { name: 'Aspectul interfeței' });
+  await f.locator('[data-aspect="clasic"]').click();
+  await f.getByRole('button', { name: 'Păstrează' }).click();
+  await expect(f).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('data-aranjament', 'clasic');
+  await expect(fila(page, 'unealta')).toHaveAttribute('aria-selected', 'true');
+  await expect(panouUnealta(page)).toBeVisible();
+});

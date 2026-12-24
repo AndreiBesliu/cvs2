@@ -12,7 +12,7 @@ import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
 import { DENSITATE_MAXIMA, densitateBuna, densitateDinMaterial, greutateGrame } from '../model/densitati.ts';
 import type { MasuraRelief } from '../relief/masura.ts';
-import { citesteViteza, citiriMii, textNumar } from '../ui/numar.ts';
+import { citesteNumar, citesteViteza, citiriMii, textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { cheieDensitate, scrieDensitate, useDensitateScrisa } from './densitateTinuta.ts';
 import { cheieDesen, planZeroRelief } from './reliefDesen.ts';
@@ -70,10 +70,17 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
   const [text, setText] = useState<{ readonly cheie: string; readonly valoare: string } | null>(null);
   // Valoarea ținută, cu zecimala limbii (felia 28.1↑v-5; „0.5” în română, lângă textele cu virgulă).
   const valoareText = text?.cheie === cheieMat ? text.valoare : scrisa === null ? '' : textNumar(scrisa, limba === 'ro');
-  // „1.190” arată a separator de mii (felia 28.1↑v-4): citit ca zecimală ar fi 1,19 kg/m³, deci se refuză, cu motivul lui. Ce
-  // propune motivul trebuie să fie o densitate bună (28.1↑v-5, ca la viteze: `citiriMii`): „30.000” (peste plafon) sau
-  // „785,500” primesc motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc, deci tot motivul obișnuit.
-  const mii = citiriMii(valoareText, limba === 'ro', false, DENSITATE_MAXIMA)?.mii ?? null;
+  // „1.190” arată a separator de mii (felia 28.1↑v-4), deci se refuză, cu motivul lui. Ca la viteze (felia 28.1↑v-6), motivul
+  // propune doar citirile bune: amândouă („1.190”: 1190 sau 1,19 kg/m³) spun ambiguitatea, una singură o spune pe ea („785,500”:
+  // 785,5, fiindcă 785500 trece de plafon). Fără nicio citire bună, motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc.
+  const citiri = citiriMii(valoareText, limba === 'ro', false, DENSITATE_MAXIMA);
+  const mii = citiri?.mii !== null && citiri?.mii !== undefined && densitateBuna(Number(citiri.mii)) ? citiri.mii : null;
+  const zecimale = citiri?.zecimale !== null && citiri?.zecimale !== undefined && densitateBuna(citesteNumar(citiri.zecimale) ?? 0)
+    ? citiri.zecimale : null;
+  const motivMii = mii !== null && zecimale !== null
+    ? t('prop.relief.masura.densitate.mii-sau', { scris: valoareText.trim(), mii, zecimale })
+    : mii !== null ? t('prop.relief.masura.densitate.mii', { cifre: mii })
+      : zecimale !== null ? t('prop.relief.masura.densitate.zecimale', { scris: valoareText.trim(), zecimale }) : null;
   const x = citesteViteza(valoareText);
   const textRau = valoareText.trim() !== '' && (x === null || !densitateBuna(x));
   const scrie = (v: string): void => {
@@ -116,7 +123,7 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
           placeholder={dinLista ? String(dinLista.kgM3) : ''} aria-invalid={textRau} onChange={(e) => { scrie(e.target.value); }} />
       </label>
       {textRau
-        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{mii !== null ? t('prop.relief.masura.densitate.mii', { cifre: mii }) : t('prop.relief.masura.densitate.motiv')}</p>
+        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{motivMii ?? t('prop.relief.masura.densitate.motiv')}</p>
         : <p className="prop-nota-piesa" data-testid="relief-densitate-nota">{notaDensitate}</p>}
       {r === undefined && !vechi && <p className="prop-nota-piesa" data-testid="relief-masura-calcul">{t('prop.relief.masura.calcul')}</p>}
       {r === null && <p className="camp-motiv" data-testid="relief-masura-lipsa">{t('prop.relief.z.lipsa')}</p>}

@@ -734,8 +734,9 @@ reparate aici, înaintea unirii, fiecare cu proba întâi:
   piesa, iar Spațiul redeschidea fereastra. Acum elementul se ține doar la o tastă (`keydown`), iar un clic în afara unei
   ferestre deschise îl uită. Dacă focusul a stat pe un buton tot timpul cât a fost deschisă fereastra (alegerea fișierului îl
   întoarce pe „Importă”, iar dialogul importului nu-l ia), la închidere se ia de acolo. O fereastră care ia focusul și îl
-  întoarce singură pe butonul ei (Setări, paleta, cu probele lor mai vechi) rămâne cum era: **Setări deschise cu mausul din
-  meniul contului întorc mai departe focusul pe Cont** (schimbat în 28.1↑v-5, după decizia owner-ului: „ca celelalte”). Proba din `editare.spec.ts` e pusă la loc, cum era.
+  întoarce singură pe butonul ei (Setări, paleta, cu probele lor mai vechi) rămânea cum era. **Din 28.1↑v-5 (decizia
+  owner-ului, „ca celelalte”), nicio fereastră nu-și mai întoarce singură focusul: Setări deschise cu mausul din meniul
+  contului lasă focusul pe pagină.** Proba din `editare.spec.ts` e pusă la loc, cum era.
 - **Clasicul (28.2↑-12, punctul 3):** după un rând ales cu mausul („Fișier” → „Exportă…”), focusul nu mai rămâne pe titlul
   meniului. Un clic pe bara de meniuri e un clic cu mausul, ca oricare.
 - **Câmpul ghidajului**, deschis și părăsit fără nicio schimbare, nu mai mută ghidajul și nu mai pune un pas de anulare: se
@@ -803,8 +804,8 @@ Mărunțișurile:
   25 000 kg/m³, primesc motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc, deci tot motivul obișnuit (nu se citește
   greșit). Valoarea ținută se arată cu zecimala limbii.
 - **Numele rolului:** garda compară numerele fără separator (un punct sau o virgulă între cifre e același): un rol salvat cu
-  „6.5 mm” oprește numele „6,5 mm” pentru aceleași valori. La citirea listei, a doua dintre două nume care diferă doar prin
-  separator pleacă, ca orice nume dublat.
+  „6.5 mm” oprește numele „6,5 mm” pentru aceleași valori. (La citirea listei, a doua dintre două nume care diferă doar prin
+  separator pleca: rolurile salvate înainte se pierdeau. Îndreptat în 28.1↑v-6.)
 - **Câmpurile reliefului** cu zecimala limbii: pragul analizei (după reîncărcare era „37.5” lângă „peste 37,5°”), toleranța
   implicită a baghetei (era „0,5” și în engleză) și densitatea. Fraza din „Implementarea (28.1↑v-2)” („câmpurile de scris își
   arătau deja valoarea în formatul limbii”) nu era adevărată pentru ele; acum e.
@@ -829,3 +830,41 @@ raportului, din paletă, cu un clic pe titlu; roșie pe codul de dinainte), `rol
 U10 (28.1v-4) și E21 (15.Ca2), mutate pe codul nou; E06 (28.1b), E11 (15.Ca2) și E03 (16.A-a), scoase odată cu întoarcerea
 focusului din ferestre.
 
+## Implementarea (28.1↑v-6): reparațiile recenziei lui 28.2↑-50 și 28.1↑v-5
+
+Recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`) a găsit un lucru important adus de v-5, reparat aici, cu proba întâi:
+
+- **Rolurile personalizate se pierdeau.** Din v-5, la citirea listei, două roluri salvate înainte, care diferă doar prin
+  separator („Profil 6.5 mm” și „Profil 6,5 mm”, cu valori diferite; perechea apare firesc la trecerea RO / EN), se socoteau
+  același nume: al doilea dispărea fără niciun mesaj, iar la următoarea schimbare a oricărui rol lista se rescria fără el.
+  Acum citirea compară numele ca înainte (literal, fără majuscule); comparația fără separator se aplică doar unui nume nou
+  (salvat sau redenumit).
+
+Celelalte:
+
+- **Escape într-un câmp al înclinării**, în fila Unealta a Clasicului: îl lua panoul înclinării, deci focusul cădea pe pagină,
+  deși ADR 0254 promite fila aleasă. Acum panoul închis din Escape duce focusul pe fila aleasă.
+- **Toleranța baghetei în engleză:** proba cerea doar „0,5” în română, care trecea și pe codul de dinainte de v-5. Acum cere și
+  „0.5” în engleză.
+- **Densitatea cu citirile ei** (regula comună cu vitezele, din `citiriMii`): o densitate care arată a separator de mii se
+  refuză, iar motivul spune citirile bune. Amândouă („1.190”: 1190 sau 1,19 kg/m³), ambiguitatea („nu se știe dacă „1.190”
+  înseamnă mii sau zecimale”); una singură, pe ea („785,500”: scrie 785,5, fiindcă 785 500 trece de plafon). Fără nicio citire
+  bună, motivul obișnuit.
+- **Decide gestul care a ales fereastra**, nu cel care a deschis meniul: o tastă sau un clic pe un element din afara
+  ferestrelor ține elementul, iar o tastă sau un clic într-un meniu (rândul ales) spune doar cu ce s-a ales. Enter pe Cont și
+  un clic pe „Setări…” lasă focusul pe pagină; un clic pe Cont și Enter pe „Setări…” îl întorc pe Cont.
+- **Manualul**, un `<dialog>` nativ, urmează regula ca rândurile vecine: deschis din tastatură, la închidere focusul revine pe
+  Cont (observatorul urmărea doar `aria-modal`).
+- **Din Insule în Clasic, cu Transformarea aleasă:** fila rămânea Proprietăți, iar ancora nu se vedea până la clicul pe
+  Unealta. Acum, la intrarea în Clasic, fila urmează unealta de acum.
+- Proba paletei din `tastatura.ferestre.spec.ts` aduce întâi bucata paletei: altfel, în Atelier și Clasic, otrava W08 (paleta
+  care își ține singură focusul de la deschidere) nu se vedea, fiindcă bucata venea după ce focusul plecase de pe buton.
+- Aldinul de la 28.1↑v-3 spune decizia nouă; manualul, în ambele limbi, spune că Transformarea aduce singură fila Unealta.
+- **Lăsat așa (mai vechi):** un clic pe fundalul unei ferestre deschise din tastatură lasă focusul pe pagină la Proiectele,
+  Abonament și paletă, dar îl întoarce pe buton la Exportă.
+
+Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba întâi: `rolPersonal.test.ts` (roșie pe
+`12e60288f`), `clasic.unealta.recenzie2.spec.ts` (Escape în câmpul înclinării, Insule → Clasic cu Transformarea),
+`relief.contur.spec.ts` (în engleză), `relief.masura.spec.ts` (citirile), `tastatura.ferestre.spec.ts` (gesturile amestecate,
+Manualul). **Otrăvurile:** `test/otravuri/28.1v-6.py`, N / N; R02 (28.1v-3), U10 (28.1v-4), W01 și W03 (28.1v-5), mutate;
+R05 (28.1v-3) și W02 (28.1v-5), scoase cu nota lor.
