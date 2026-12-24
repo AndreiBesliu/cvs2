@@ -24302,7 +24302,7 @@ material între fante când frezele diferă; felie separată, care mișcă mași
 
 **Started:** 24.12, 15:55.
 
-**Completed:** 24.12, 16:29. Pragul (D + D_buclei) / 2 + 1 în `job.ts`; `Lumea` din oracolul intrărilor cu diametrul fiecărei
+**Completed:** 24.12, 16:26. Pragul (D + D_buclei) / 2 + 1 în `job.ts`; `Lumea` din oracolul intrărilor cu diametrul fiecărei
 bucle; `cam.intrari.freze.test.ts` (cazul A / B pe hârtie, prin oracol; freze egale neschimbate; pragul nu e mai strict);
 ADR 0030, precizarea. Otrăvurile 10.9g6 5 / 5.
 

@@ -93,3 +93,16 @@ test('felia 10.9↑g-6: pragul nu e mai strict decât cere 1 mm de material (nic
   assert.ok(rapid && 'la' in rapid);
   assert.deepEqual([rapid.la.X, rapid.la.Y], [36.5, 53]);
 });
+
+test('felia 10.9↑g-6: la 8 mm de traseul vecinei, sub (3 + 12) / 2 + 1, intrarea tot se mută: 1 mm de material, nu mai puțin', () => {
+  // B mutat cu 2,5 mm la dreapta: traseul lui e la x = 44,5, intrarea din dreapta a lui A la 8 mm de el. Între fante ar
+  // rămâne 8 − 1,5 − 6 = 0,5 mm, sub 1 mm, deci intrarea pornește de pe latura de sus. Fără 1 mm (pragul 7,5), ar rămâne.
+  const j = programDinDocument(documentAB(50.5));
+  assert.ok(j.ok, j.ok ? '' : j.motiv);
+  if (!j.ok) return;
+  const m = j.program.miscari;
+  const i = m.findIndex((x) => x.tip === 'eticheta' && x.element === 'A/A');
+  const rapid = m.slice(i).find((x) => x.tip === 'rapida' && 'la' in x && x.la.X !== undefined);
+  assert.ok(rapid && 'la' in rapid);
+  assert.deepEqual([rapid.la.X, rapid.la.Y], [14, 84.5]);
+});
