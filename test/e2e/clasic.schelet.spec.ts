@@ -140,6 +140,9 @@ test('pe telefon (390 px), Clasicul arată ce arată Insulele: Lipire, Grilă, c
   await clasic.goto('/');
   await expect(clasic.locator('.aplicatie')).toHaveAttribute('data-aranjament', 'clasic');
   expect(await vazute(clasic)).toEqual(insule);
+  // Și așezarea e a Insulelor: grila Clasicului (bara de meniuri, de context, de stare) nu se aplică pe telefon (felia 3.Bs).
+  const grila = (p: Page): Promise<string> => p.locator('.aplicatie').evaluate((e) => getComputedStyle(e).gridTemplateAreas);
+  expect(await grila(clasic)).toBe(await grila(page));
   // Fereastra lățită peste telefon: bara de stare a Clasicului vine înapoi, cu Lipire în ea.
   await clasic.setViewportSize({ width: 1024, height: 800 });
   await expect(clasic.locator('[data-loc="stare"] [data-editare="lipire"]')).toBeVisible();

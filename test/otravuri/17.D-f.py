@@ -86,6 +86,8 @@ o('F24', DX, "laser(s) && v.stilLaser ? v.stilLaser.nume[s] : s);", 's);', 'u', 
 o('F25', DX, ": v.stilLaser?.culori[s] ?? CULORI_SVG[s]));", ': CULORI_SVG[s]));', 'u', 'culoarea din profil ignorată în DXF')
 # Fereastra.
 # 3.Bs (23.12): mutată pe codul de azi (915079f99: Exportă se oprește și cât feliile pe Z nu sunt gata, `feliiOpresc`)
+# Practic echivalentă: butonul Exportă are aceeași condiție în `disabled` (FisaLaser.tsx), iar `exporta` se cheamă doar din
+# clicul lui, deci cu probleme handlerul nu se atinge. A scăpat la rularea 3.Bs (24.12), cum se aștepta.
 o('E01', FL, '    if (!m || probleme.length > 0 || feliiOpresc) return;', '    if (!m || feliiOpresc) return;', 'e2e',
   'un profil cu probleme se exportă (dacă butonul n-ar fi oprit)')
 # 3.Bs (23.12): mutată pe codul de azi (915079f99: butonul se oprește și cât feliile pe Z nu sunt gata, `feliiOpresc`)

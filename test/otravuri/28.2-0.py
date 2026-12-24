@@ -50,6 +50,8 @@ o('S03', CSS, "    height: calc(var(--tinta) + 8px);", "    height: auto;", 'e2e
 o('S04', CSS, "    height: 2rem;\n    margin-top: calc(-1 * var(--sp-3));",
   "    height: 2rem;\n    margin-top: calc(-1 * var(--sp-3));\n    display: none;", 'e2e', 'bara de meniuri ascunsă pe ecranul mare')
 # 3.Bs (23.12): mutată pe codul de azi (95bd09833: interogarea telefonului, aceeași în JS și în CSS, `not (max-width: 40rem)`)
+# A scăpat la rularea 3.Bs (24.12): pe telefon, locurile nu se randează, deci doar grila se schimba. O prinde acum
+# comparația grilei din „pe telefon (390 px), Clasicul arată ce arată Insulele” (clasic.schelet.spec.ts).
 o('S05', CSS, "@media not (max-width: 40rem) {", "@media not (max-width: 1rem) {", 'e2e', 'locurile se văd și pe telefon')
 o('S06', CSS, "      'stare stare stare' auto\n      'jos jos jos' auto",
   "      'jos jos jos' auto\n      'stare stare stare' auto", 'e2e', 'bara de stare sub rândul de jos')

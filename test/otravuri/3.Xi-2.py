@@ -97,6 +97,8 @@ o('F04', BI, "  useEscapeFereastra(onInchide, !acoperita && !deScos);", "  useEs
 # 3.Bs (23.12): mutată pe codul de azi (3e97b9219, 3.Ay: garda a trecut în `useEscapeFereastra`). Posibil echivalentă: stiva
 # dă Escape doar ferestrei de deasupra, deschise după bibliotecă; fără `!acoperita`, biblioteca ia totuși tasta peste o fereastră
 # deschisă înaintea ei (o cerere de instalare), deci rămâne.
+# Practic echivalentă (3.Bs, 24.12, după rulare): fereastra de deasupra se deschide mereu după bibliotecă (meniul e inert sub un
+# dialog, iar o cerere de instalare nu poate sta deschisă înaintea ei), deci stiva îi dă ei Escape și fără gardă. A scăpat.
 o('F05', BI, "  useEscapeFereastra(onInchide, !acoperita && !deScos);", "  useEscapeFereastra(onInchide, !deScos);", 'e2e',
   'cu o fereastră deasupra, Escape de pe pagină închide biblioteca de dedesubt')
 
