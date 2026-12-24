@@ -75,15 +75,15 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
   await expect(taierea(page).locator('[data-camp="inc-joc"]')).toHaveCount(0);
   await scrie(page, 'adancime', '6');
   const hartie = page.getByTestId('prop-incrustatie-hartie');
-  await expect(hartie).toContainText('Colțurile locașuluivârfurile R3.00 mm, unghiurile R2.90 mm');
-  await expect(hartie).toContainText('Colțurile dopuluivârfurile R2.90 mm, unghiurile R3.00 mm');
-  await expect(hartie).toContainText('Jocul pe contur0.10 mm');
-  await expect(hartie).toContainText('Înălțimea dopului8.00 mm');
-  await expect(hartie).toContainText('Între plăci2.00 mm');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 9.00 mm');
+  await expect(hartie).toContainText('Colțurile locașuluivârfurile R3,00 mm, unghiurile R2,90 mm');
+  await expect(hartie).toContainText('Colțurile dopuluivârfurile R2,90 mm, unghiurile R3,00 mm');
+  await expect(hartie).toContainText('Jocul pe contur0,10 mm');
+  await expect(hartie).toContainText('Înălțimea dopului8,00 mm');
+  await expect(hartie).toContainText('Între plăci2,00 mm');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de cel puțin 9,00 mm');
   // Operația, în panou și în arbore.
   await expect(page.locator('.prop-operatie')).toContainText('incrustație cu pereți drepți');
-  await expect(page.locator('.prop-operatie')).toContainText('jocul lateral 0.10 mm, dopul ridicat, sprijinit pe fundul locașului, marginea dopului 5.00 mm');
+  await expect(page.locator('.prop-operatie')).toContainText('jocul lateral 0,10 mm, dopul ridicat, sprijinit pe fundul locașului, marginea dopului 5,00 mm');
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
   await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu pereți drepți (jocul lateral 0.1 mm)');
@@ -131,7 +131,7 @@ test('incrustația cu pereți drepți: rolul din panou, valorile pe hârtie, exp
   // Jocul lateral schimbat din panou: secțiunea pe hârtie și arborele îl urmează.
   await page.getByRole('button', { name: 'Închide' }).click();
   await scrie(page, 'inc-lateral', '0,2');
-  await expect(hartie).toContainText('Colțurile locașuluivârfurile R3.00 mm, unghiurile R2.80 mm');
+  await expect(hartie).toContainText('Colțurile locașuluivârfurile R3,00 mm, unghiurile R2,80 mm');
   await expect(page.locator('[data-nod="operatie"]')).toContainText(', incrustație cu pereți drepți (jocul lateral 0.2 mm)');
 });
 
@@ -190,13 +190,13 @@ test('din fereastra exportului: sprijinul pe față, apoi dopul decupat cu freza
 
   // În proiect: dopul decupat, freza lui, colțurile pe hârtie.
   await page.getByRole('button', { name: 'Închide' }).click();
-  await expect(page.locator('.prop-operatie')).toContainText('jocul lateral 0.10 mm, dopul decupat prin placă, marginea dopului 5.00 mm');
-  await expect(page.locator('.prop-operatie')).toContainText('Frezele dopuluiT2, Ø3.00 mm, pasul lateral 1.20 mm');
+  await expect(page.locator('.prop-operatie')).toContainText('jocul lateral 0,10 mm, dopul decupat prin placă, marginea dopului 5,00 mm');
+  await expect(page.locator('.prop-operatie')).toContainText('Frezele dopuluiT2, Ø3,00 mm, pasul lateral 1,20 mm');
   const hartie = page.getByTestId('prop-incrustatie-hartie');
-  await expect(hartie).toContainText('Colțurile locașuluivârfurile R3.00 mm, unghiurile R1.40 mm');
-  await expect(hartie).toContainText('Colțurile dopuluivârfurile R2.90 mm, unghiurile R1.50 mm');
-  await expect(hartie).toContainText('Cât iese peste placă2.00 mm');
-  await expect(hartie).toContainText('Semifabricatul dopuluigros de 8.00 mm');
+  await expect(hartie).toContainText('Colțurile locașuluivârfurile R3,00 mm, unghiurile R1,40 mm');
+  await expect(hartie).toContainText('Colțurile dopuluivârfurile R2,90 mm, unghiurile R1,50 mm');
+  await expect(hartie).toContainText('Cât iese peste placă2,00 mm');
+  await expect(hartie).toContainText('Semifabricatul dopuluigros de 8,00 mm');
   await expect(taierea(page).locator('[data-camp="inc-fierastrau"]')).toHaveValue('2');
 });
 
@@ -264,7 +264,7 @@ test('punțile dopului decupat: alese în fereastră, judecate, scrise în proie
 
   // În proiect: panoul, pe hârtie, arată punțile.
   await page.getByRole('button', { name: 'Închide' }).click();
-  await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Punțile dopuluipe buclă: 2, de 6.00 × 1.50 mm');
+  await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Punțile dopuluipe buclă: 2, de 6,00 × 1,50 mm');
   // Înapoi în fereastră: valorile din proiect; pe dopul ridicat, ascunse.
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
@@ -322,7 +322,7 @@ test('gaura prin foaie: aleasă în fereastră, adâncimea din foaie, dopul decu
   // În proiect: gaura, adâncimea prin foaie; înapoi în fereastră, locașul citit din proiect.
   await page.getByRole('button', { name: 'Închide' }).click();
   await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Locașulgaură prin foaie');
-  await expect(taierea(page)).toContainText('prin foaie, 18.00 mm');
+  await expect(taierea(page)).toContainText('prin foaie, 18,00 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]').locator('[data-incrustatie][data-fel="drept"]');
   await expect(aleasa(din, 'inc-locas')).toHaveValue('gaura');
@@ -431,8 +431,8 @@ test('treapta: sprijinul trece pe umăr, Exportă scrie locașul în două nivel
   await expect.poll(() => descarcari.length).toBe(6);
   await page.getByRole('button', { name: 'Închide' }).click();
   const hartie = page.getByTestId('prop-incrustatie-hartie');
-  await expect(hartie).toContainText('Treaptaspre interior: umărul la 3.00 mm, lat de 5.00 mm');
-  await expect(hartie).toContainText('Dopul în treptetija 4.50 mm, flanșa 5.00 mm');
+  await expect(hartie).toContainText('Treaptaspre interior: umărul la 3,00 mm, lat de 5,00 mm');
+  await expect(hartie).toContainText('Dopul în treptetija 4,50 mm, flanșa 5,00 mm');
 });
 
 /**
@@ -463,9 +463,9 @@ test('treapta: câmpul greșit oprește exportul; spre exterior scrisă și citi
   await expect(page.getByTestId('export-dopuri')).toContainText('pe un semifabricat de 48 × 38 mm, gros de cel puțin 10');
   await expect.poll(() => descarcari.length).toBe(2);
   await page.getByRole('button', { name: 'Închide' }).click();
-  await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Treaptaspre exterior: umărul la 3.00 mm, lat de 4.00 mm');
+  await expect(page.getByTestId('prop-incrustatie-hartie')).toContainText('Treaptaspre exterior: umărul la 3,00 mm, lat de 4,00 mm');
   // Operația, în panou: treapta și sprijinul pe umăr.
-  await expect(page.locator('.prop-operatie')).toContainText('Treaptaspre exterior: umărul la 3.00 mm, lat de 4.00 mm');
+  await expect(page.locator('.prop-operatie')).toContainText('Treaptaspre exterior: umărul la 3,00 mm, lat de 4,00 mm');
   await expect(page.locator('.prop-operatie')).toContainText('dopul ridicat, sprijinit pe umăr');
 
   // Înapoi în fereastră: treapta citită din proiect.

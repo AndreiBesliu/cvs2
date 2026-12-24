@@ -712,3 +712,15 @@ Atelierul, 124,775 → 124,794 / 125. **Otrăvurile:** `test/otravuri/28.1v.py`.
 prisos, scos (garda câmpului ghidajului, amânarea întoarcerii focusului); Escape fără `stopPropagation` în ascultătorul
 comun scapă, practic echivalent (`preventDefault` oprește singur tastele desenului).
 
+## Implementarea (28.1↑v-2): numerele din panoul Proprietăți, după limbă
+
+Punctul 7 al feliei 11, despărțit de sesiunea principală într-o felie a lui (24.12), fiindcă schimbă textul citit de probele
+altor linii. Textul de citit din panoul Proprietăți (cutia, adâncimile, pașii, diametrele frezelor, valorile incrustațiilor
+pe hârtie, înălțimile și celula reliefului și a modelului, felia) scrie numerele în română cu virgula zecimală și în engleză
+cu punct, ca numele elementului din bara de jos și din listă (3.Av), și la limba schimbată pe loc. **Câmpurile de scris nu se
+schimbă:** își arătau deja valoarea în formatul limbii și citesc și virgula, și punctul (`citesteNumar`), deci o valoare
+scrisă cu punct nu se pierde și nu se înmulțește cu 1 000. Probele altor linii care citeau panoul (relieful, incrustațiile,
+modelele 3D, feliile, tăierea, frezele de rest, V-carve-ul, gravarea, buzunarul) citesc acum virgula: 25 de fișiere. Rândul din
+registru „Cotele din panou își păstrează punctul” (3.Av) nu mai e adevărat. Proba întâi: `panou.limba.spec.ts`, roșie pe
+codul de dinainte. Pornirea, neschimbată (panoul e în modulul editării). **Otrăvurile:** `test/otravuri/28.1v-2.py`.
+

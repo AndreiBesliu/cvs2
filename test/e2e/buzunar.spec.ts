@@ -115,7 +115,7 @@ test('coborârea în buzunar: zigzagul își arată rampele, elicea iese în pro
   await page.getByRole('button', { name: 'Închide' }).click();
   const panou = page.locator('[data-panou="proprietati"]');
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
-  await expect(panou).toContainText('Elice, 3°, raza 3.00 mm');
+  await expect(panou).toContainText('Elice, 3°, raza 3,00 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
   await expect(aleasa(page.locator('[data-fisa="op"][data-operatie="e1/e1"]'), 'coborare')).toHaveValue('elice');
   await expect(page.locator('[data-camp="raza-elice"]')).toHaveValue('3');

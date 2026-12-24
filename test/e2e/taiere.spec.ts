@@ -230,14 +230,14 @@ test('Linia prin X, Y la unghi: pătratul tăiat prin (20, 50) la 30°, în dou�
   await expect(randuri(page)).toHaveCount(2);
   await page.keyboard.press('Escape');
   // Cutia fiecărei forme: dedesubt, de la y = 0 la 50 + 80/√3; deasupra, de la 50 − 20/√3 la 100.
-  const cutie = page.locator('#root, body').getByText(/^100\.00 × (96\.19|61\.55) mm$/);
+  const cutie = page.locator('#root, body').getByText(/^100,00 × (96,19|61,55) mm$/);
   await randuri(page).nth(0).click();
   await expect(cutie).toBeVisible();
   const prima = (await cutie.textContent()) ?? '';
   await randuri(page).nth(1).click();
   await expect(cutie).not.toHaveText(prima);
   const aDoua = (await cutie.textContent()) ?? '';
-  expect([prima, aDoua].sort()).toEqual(['100.00 × 61.55 mm', '100.00 × 96.19 mm']);
+  expect([prima, aDoua].sort()).toEqual(['100,00 × 61,55 mm', '100,00 × 96,19 mm']);
 });
 
 test('Păstrează stânga, la X = 30: rămâne doar partea de 30 × 100 mm; la Y, părțile se cheamă deasupra și dedesubt; prelungirea e stinsă la linii', async ({ page }) => {
@@ -255,7 +255,7 @@ test('Păstrează stânga, la X = 30: rămâne doar partea de 30 × 100 mm; la Y
   await page.locator('[data-taiere="taie"]').click();
   await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 1, alese.');
   await expect(randuri(page)).toHaveCount(1);
-  await expect(page.locator('#root, body').getByText('30.00 × 100.00 mm')).toBeVisible();
+  await expect(page.locator('#root, body').getByText('30,00 × 100,00 mm')).toBeVisible();
 });
 
 test('Ultima formă aleasă, o linie scurtă înăuntrul pătratului: fără prelungire, refuzul; până ies din formă, două fețe, iar cuțitul, cu bifa, pleacă', async ({ page }) => {
@@ -303,7 +303,7 @@ test('Între bucăți: stinsă fără închidere; spațiul 6 la X = 50 lasă dou
   await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
-  await cutii(page, '47.00 × 100.00 mm');
+  await cutii(page, '47,00 × 100,00 mm');
 });
 
 test('Între bucăți: spațiul 6 la X = 98 ar mânca fâșia de 2 mm și e refuzat; suprapunerea 6 la X = 50 lasă două forme de 53 × 100 mm', async ({ page }) => {
@@ -321,7 +321,7 @@ test('Între bucăți: spațiul 6 la X = 98 ar mânca fâșia de 2 mm și e refu
   await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
-  await cutii(page, '53.00 × 100.00 mm');
+  await cutii(page, '53,00 × 100,00 mm');
 });
 
 test('Îmbinarea: stinsă fără închidere și la ultima formă aleasă; zigzagul (pasul 20, înălțimea 10, raza 0) la X = 50 lasă două forme de 55 × 100 mm, iar dinții se văd pe pânză', async ({ page }) => {
@@ -357,7 +357,7 @@ test('Îmbinarea: stinsă fără închidere și la ultima formă aleasă; zigzag
   await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
-  await cutii(page, '55.00 × 100.00 mm');
+  await cutii(page, '55,00 × 100,00 mm');
   // Alegerea rămâne după reîncărcare (ținută în browser), cu raza 0.
   await page.reload();
   await expect(randuri(page)).toHaveCount(2);
@@ -389,7 +389,7 @@ test('Îmbinarea refuzată, cu motiv: dinții drepți de 10 cu raza 3 și pasul 
   await rezultatTaiere(page, 'Forme tăiate: 1; forme noi: 2, alese.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(2);
-  await cutii(page, '100.00 × 60.00 mm');
+  await cutii(page, '100,00 × 60,00 mm');
 });
 
 // ——— Taie în panouri (felia 10.3↑k, ADR 0181 §7) ———
@@ -441,7 +441,7 @@ test('Taie în panouri: grila pe pânză; firma de 2 400 × 1 000, cu o literă,
   // Reface: din nou cele patru panouri, fiecare de 1 200 × 500.
   await page.locator('[data-actiune="istoric.reface"]').click();
   await expect(randuri(page)).toHaveText(['Panoul 1', 'Panoul 2', 'Panoul 3', 'Panoul 4']);
-  await cutii(page, '1200.00 × 500.00 mm');
+  await cutii(page, '1200,00 × 500,00 mm');
 });
 
 test('Taie în panouri, fără nimic ales: toate formele foii; din colț, două forme de 1 200 × 900 și două de 1 200 × 100', async ({ page }) => {
@@ -459,7 +459,7 @@ test('Taie în panouri, fără nimic ales: toate formele foii; din colț, două 
   await expect(page.locator('[data-testid=\"mesaj-unealta\"][data-fel=\"actiune\"]').getByTestId('mesaj-text')).toHaveText('Panouri: 4, alese („Panoul 1” … „Panoul 4”); forme tăiate: 3.');
   await page.keyboard.press('Escape');
   await expect(randuri(page)).toHaveCount(4);
-  for (const [k, text] of ['1200.00 × 900.00 mm', '1200.00 × 900.00 mm', '1200.00 × 100.00 mm', '1200.00 × 100.00 mm'].entries()) {
+  for (const [k, text] of ['1200,00 × 900,00 mm', '1200,00 × 900,00 mm', '1200,00 × 100,00 mm', '1200,00 × 100,00 mm'].entries()) {
     await randuri(page).nth(k).click();
     await expect(page.locator('#root, body').getByText(text)).toBeVisible();
   }

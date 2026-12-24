@@ -24295,3 +24295,14 @@ reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele d
 **Completed:** 24.12. Câmpul ghidajului, Escape în import și în relief, focusul întors, meniul foii, densitatea de pixeli,
 Spațiul la Alt+Tab. Proba întâi: `tastatura.focus.spec.ts` (6). Numerele după limbă rămân la sesiunea principală. Pornirea
 +18 B (124,794 / 125). Otrăvurile: `test/otravuri/28.1v.py`.
+
+## 2026-12-24 — Felia 28.1↑v-2: numerele din panoul Proprietăți, după limbă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „desparte-l într-o felie a lui, 11-2, după 1–6, pe aceeași linie”, cu probele altor
+linii aduse la virgulă.
+
+**Started:** 24.12, 11:20.
+
+**Completed:** 24.12. Virgula în română, punctul în engleză, în textul de citit al panoului; câmpurile de scris citeau deja
+ambele forme. 25 de fișiere de probă ale altor linii, aduse la virgulă. Proba întâi: `panou.limba.spec.ts`. Pornirea neschimbată.
+Otrăvurile: `test/otravuri/28.1v-2.py`.

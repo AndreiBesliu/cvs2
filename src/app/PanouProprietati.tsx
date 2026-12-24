@@ -7,7 +7,7 @@ import { scaraNod } from '../model3d/inRelief.ts';
 import '../i18n/carcasa.ts';
 import '../i18n/export.ts';
 import './grilaProprietati.css';
-import { t } from '../i18n/t.ts';
+import { limba as limbaDeAcum, t } from '../i18n/t.ts';
 import { inaltimeConV, PLAFON, type Document, type FormaDoc, type FormaModel, type FormaRelief, type ImagineFoaie, type Incrustatie, type Nod, type Operatie, type Piesa } from '../model/document.ts';
 import { esteGaura, PUNTI_DOP_DREPT, susLaMicron, valoriBanda, valoriIncrustatie, valoriIncrustatieDreapta } from '../model/incrustatie.ts';
 import { jsonCanonic } from '../model/jsonCanonic.ts';
@@ -149,9 +149,11 @@ function pieseAlese(doc: Document, alese: readonly string[], indexFoaie: number)
   return [...rez.values()];
 }
 
-const mm = (x: number): string => x.toFixed(2);
-/** Diametrul unei freze: cu a treia zecimală când o are (Ø3,175, 1/8″), altfel ca restul (Ø6.00). */
-const mmFreza = (x: number): string => (x.toFixed(3).endsWith('0') ? x.toFixed(2) : x.toFixed(3));
+/** Un număr scris, în formatul limbii de acum: în română cu virgula zecimală, în engleză cu punct (felia 28.1↑v-2). */
+const inLimba = (s: string): string => (limbaDeAcum() === 'ro' ? s.replace('.', ',') : s);
+const mm = (x: number): string => inLimba(x.toFixed(2));
+/** Diametrul unei freze: cu a treia zecimală când o are (Ø3,175, 1/8″), altfel ca restul (Ø6,00). */
+const mmFreza = (x: number): string => inLimba(x.toFixed(3).endsWith('0') ? x.toFixed(2) : x.toFixed(3));
 
 /** De ce literele plăcuței nu s-au putut face, în cuvinte (fontul, cu numele lui). */
 function motivPlacuta(r: Extract<RezultatPlacuta, { readonly ok: false }>): string {
@@ -862,7 +864,7 @@ export function PanouProprietati({
             {rand(t('prop.model.fisier'), <span translate="no">{f.fisier}</span>)}
             {rand(t('prop.model.triunghiuri'), String(f.triunghiuri))}
             {rand(t('prop.model.marime'), t('prop.model.marime.valoare', { x: mm(f.marime[0]), y: mm(f.marime[1]), z: mm(f.marime[2]) }))}
-            {rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}
+            {rand(t('prop.model.celula'), t('prop.relief.celula.valoare', { mm: inLimba(String(Number(f.celula.toFixed(4)))) }))}
           </dl>
           <p className="prop-nota-piesa">{t('prop.model.nota')}</p>
           <BifaInaccesibil />
@@ -901,7 +903,7 @@ export function PanouProprietati({
             <h3>{t('prop.relief')}</h3>
             <dl>
               {rand(t('prop.relief.marime'), t('prop.mm2', { latime: mm(f.nx * f.celula), inaltime: mm(f.ny * f.celula) }))}
-              {rand(t('prop.relief.celula'), t('prop.relief.celula.valoare', { mm: String(Number(f.celula.toFixed(4))) }))}
+              {rand(t('prop.relief.celula'), t('prop.relief.celula.valoare', { mm: inLimba(String(Number(f.celula.toFixed(4)))) }))}
               {rand(t('prop.relief.celule'), t('prop.relief.celule.valoare', { nx: f.nx, ny: f.ny }))}
               {rand(t('prop.relief.z'), d === undefined ? t('prop.relief.z.calcul') : d === null ? t('prop.relief.z.lipsa')
                 : d.z === null ? '—' : t('prop.relief.z.valoare', { min: mm(d.z.min), max: mm(d.z.max) }))}

@@ -41,7 +41,7 @@ const pline = (v: Float32Array): number => v.reduce((s, x) => (x === x ? s + 1 :
 const inaltimiText = (v: Float32Array, nx: number): string => {
   let jos = Infinity, sus = -Infinity;
   for (let k = 0; k < v.length; k++) { const x = v[k]!, z = (k % nx < nx / 2 ? 5 : 0) + (x === x ? x : 0); jos = Math.min(jos, z); sus = Math.max(sus, z); }
-  return `de la ${jos.toFixed(2)} la ${sus.toFixed(2)} mm`;
+  return `de la ${jos.toFixed(2)} la ${sus.toFixed(2)} mm`.replaceAll('.', ',');
 };
 
 type Operatie = { fel: 'netezire'; raza: number; ori: number; umple: boolean } | { fel: 'offset'; r: number } | { fel: 'panta'; unghi: number; umple: boolean };

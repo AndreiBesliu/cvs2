@@ -81,10 +81,10 @@ test('relieful și cercul, aleși: cupola din cerc e un strat vizibil, „adună
   // Doar relieful ales: vârful compusului e 5 + 6.
   await randuri(page).first().click();
   const z = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
-  await expect(z).toHaveText('de la 0.00 la 11.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 11,00 mm');
   await expect(page.getByTestId('prop-relief-straturi').locator('li')).toHaveCount(2);
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
   await expect(page.getByTestId('prop-relief-straturi').locator('li')).toHaveCount(1);
-  await expect(z).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 5,00 mm');
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
