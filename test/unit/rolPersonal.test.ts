@@ -267,6 +267,8 @@ test('textul listei: dus-întors, stricat, altă versiune, intrări rele sau rep
   const redenumit = cuNumeNou(citite, 'p1', 'PROFIL 6.5 MM');
   assert.ok(redenumit.ok);
   assert.deepEqual(citesteRoluri(textRoluri(redenumit.roluri)).roluri.map((r) => r.id), ['p1', 'p2', 'a']);
+  // Alt rol, redenumit cu numele de virgulă al unui rol cu punct: tot folosit (regula fără separator a unui nume nou).
+  assert.deepEqual(cuNumeNou([p1, a], 'a', 'Profil 6,5 mm'), { ok: false, motiv: 'nume-folosit' });
 });
 
 test('lista: numele (gol, lung, folosit cu alte majuscule), aceleași valori, plafonul, redenumirea, ștergerea', () => {
