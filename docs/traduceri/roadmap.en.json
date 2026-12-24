@@ -2825,6 +2825,10 @@
       "ro": "Reparațiile recenziei lui 28.9↑f-3",
       "en": "Fixes from the review of 28.9↑f-3"
     },
+    "4704d77ccbeb74de": {
+      "ro": "**A șasea recenzie a lui 3.Bu** (pe pornirea senderului; ADR 0154, „A șasea recenzie”; recenzia de rezervă a lui 3.Bu-6: două lucruri importante, unul mai vechi, două mărunțișuri; orele, în UTC, a doua cea a commit-ului). O pornire cerută de extensie pe un program care începe cu `M0`, `M1` sau `M6` (oprit pe loc în barieră) era luată drept refuzată: extensia primea `faza`, iar avertismentul și programul rămâneau nevăzute. Acum o singură regulă, `pornireaPrimita` (lucrarea pornită, cu bariera), judecă pornirea cerută de extensie, „Da” la verificare și butonul ferestrei. Refuzul lui „Deschide în Mașina” cât rulează o lucrare rămâne după capătul ei (decizia sesiunii principale: programul nu se încarcă singur), cu textul îndreptat în ambele limbi, și pleacă la o încărcare reușită sau o pornire nouă. Cererea „Din Easy 3Draw…” făcută cât Easy 3Draw pornea se uită la închidere, la altă extensie deschisă, la o pornire eșuată și la „Rămân”. Decizia 2 din ADR și comentariile lui `confirmat` și `verificaPornire`, la zi. Probele întâi: una unitară și cinci în browser, căzute pe codul de dinainte, cu extensia de probă `extensii/proba-e3d` (id-ul lui Easy 3Draw, pornirea în 2 s); martorul trece pe amândouă. Otrăvurile `3.Bu` V23–V29 7 / 7 (cinci în browser); cele mutate (E06, V15, V16, V17), rulate din nou, prinse.",
+      "en": "**Sixth review of 3.Bu** (on the sender's start; ADR 0154, “Sixth review”; the backup review of 3.Bu-6: two important things, one older, two nits; the times in UTC, the second being the commit's). A start asked by an extension on a program that begins with `M0`, `M1` or `M6` (stopped at once at the barrier) was taken as refused: the extension got `faza`, and the warning and the program stayed unseen. Now a single rule, `pornireaPrimita` (the job started, the barrier included), judges the start asked by an extension, “Yes” at the check and the window's button. The refusal of “Open in Machine” while a job runs stays after the job ends (the main session's decision: the program doesn't load by itself), with the text corrected in both languages, and goes away at a successful load or a new start. A “From Easy 3Draw…” request made while Easy 3Draw was starting is dropped on closing, on another extension opened, on a failed start and on “Stay”. Decision 2 in the ADR and the comments of `confirmat` and `verificaPornire`, up to date. Tests first: one unit test and five in the browser, failing on the code before, with the test extension `extensii/proba-e3d` (Easy 3Draw's id, the start in 2 s); the control passes on both. Poisons `3.Bu` V23–V29 7 / 7 (five in the browser); the moved ones (E06, V15, V16, V17), run again, caught."
+    },
     "470b43073b428a4c": {
       "ro": "Fișa plăcii 2, cu programele de aur (`docs/etape/placa-02.md`, gata pe 16.10: exportul aplicației pe documentul plăcii, poarta cu regiunea, cotele pe hârtie)",
       "en": "The plate 2 file, with the golden programs (`docs/etape/placa-02.md`, done on 16.10: the app's export on the plate document, the gate with the region, dimensions on paper)"
@@ -7520,6 +7524,10 @@
     "c37777c38354519d": {
       "ro": "25.7↑",
       "en": "25.7↑"
+    },
+    "c38d81d817f79c89": {
+      "ro": "A șasea recenzie a lui 3.Bu",
+      "en": "Sixth review of 3.Bu"
     },
     "c39db15ec2bd8789": {
       "ro": "**Zona pe planșă și în fișa exportului** (ADR 0350, „Forma în document (20.1↑f-3)”; la cuvântul sesiunii principale, pe aceeași ramură): cu piesa aleasă, dreptunghiul zonei (prin rădăcină și instanță, rotit în jurul colțului) și contururile ei se desenează punctat pe planșă, o singură dată pentru finisare și degroșare (`conturZonePeFoaie`, `src/model/zonaPanou.ts`); zona din jurul modelului nu se desenează. În fereastra exportului, fișa finisării și a degroșării spune felul zonei, care se schimbă din panou. Manualul, în ambele limbi. Otrăvurile `20.1f-5.py` 9 / 9 (V05, rotirea în jurul originii piesei, scăpase: proba are acum colțul în afara originii). Cu ea, zonele au toate feliile; intră în `main` după recenzie, cu schimbul v43 → v45 după frezele.",

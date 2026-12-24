@@ -145,7 +145,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   const trimiteContext = useRef<(() => void) | null>(null);
   // Cadrul pornit (lucrul nesalvat, închiderea cerută); întrebarea de la închidere și ce urmează după „Închide oricum”.
   const pornit = useRef<CadruPornit | null>(null);
-  // „Din Easy 3Draw…” cerut cât extensia pornea: cererea pleacă după „pornit” (ADR 0342, felia 3.Cu-3).
+  // „Din Easy 3Draw…” cerut cât extensia pornea: cererea pleacă după „pornit” (ADR 0342, felia 3.Cu-3). E doar a deschiderii
+  // pentru care a fost cerută: închiderea, o pornire eșuată, altă extensie deschisă sau „Rămân” o uită, ca o deschidere de mai
+  // târziu să nu mai ceară piesele (a șasea recenzie a lui 3.Bu, felia 3.Bu-7).
   const cerutaImprimanta = useRef<string | null>(null);
   const seInchide = useRef(false);
   const dupaInchidere = useRef<() => void>(() => {});
@@ -340,6 +342,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   };
   // „Rămân”: întrebarea pleacă și aplicația nu mai e inertă în aceeași randare (a clicului), apoi focusul înapoi la ×.
   const ramai = (): void => {
+    // Extensia cerută prin „Din Easy 3Draw…” nu se mai deschide: cererea pleacă odată cu deschiderea renunțată.
+    if (cerutaImprimanta.current !== deschisaRef.current?.id) cerutaImprimanta.current = null;
     const f = laRamas.current;
     laRamas.current = () => {};
     f();
@@ -406,6 +410,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   // Fereastra: cadrul pornește la deschidere și se oprește la închidere (× sau `host.inchide()`).
   useEffect(() => {
     const container = cadru.current;
+    // O cerere „Din Easy 3Draw…” e a extensiei care se deschide acum: pentru alta, sau cu fereastra închisă, se uită.
+    if (cerutaImprimanta.current !== deschisa?.id) cerutaImprimanta.current = null;
     if (!deschisa || !container) return;
     let oprit = false;
     let oprire: (() => void) | null = null;
@@ -428,7 +434,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         else if (e.tip === 'inchide') inchide();
         // Salvările le face extensia întâi; cvs2 repornește cel mult o dată la 2 s, cu cererile dese adunate.
         else if (e.tip === 'reporneste') repornire.cere();
-        else if (e.tip === 'esuat') { setStare({ fel: 'esuat', mesaj: e.mesaj }); uitaExtensia(); raporteaza(e.mesaj); }
+        else if (e.tip === 'esuat') { cerutaImprimanta.current = null; setStare({ fel: 'esuat', mesaj: e.mesaj }); uitaExtensia(); raporteaza(e.mesaj); }
         else raporteaza(e.mesaj, e.stiva);
       }, {
         activ: masinaRef.current.activ,
@@ -438,7 +444,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       oprire = h.opreste;
       pornit.current = h;
       trimiteContext.current = () => { h.context(contextul()); };
-    }, (e: unknown) => { setStare({ fel: 'esuat', mesaj: String(e) }); uitaExtensia(); });
+    }, (e: unknown) => { cerutaImprimanta.current = null; setStare({ fel: 'esuat', mesaj: String(e) }); uitaExtensia(); });
     return () => {
       oprit = true;
       repornire.opreste();

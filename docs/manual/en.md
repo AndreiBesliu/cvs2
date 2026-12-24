@@ -3219,7 +3219,9 @@ column, most urgent first.
   has characters outside ASCII (on GRBL, “ș” and “ț” would change the spindle speed), Windows line endings (`\r`), lines over
   70 bytes, sets no work coordinate system (`G54`–`G59`) before its first move, changes the tool (`M6`) without being exported
   from here, or has no line end at the end; the reason stays under the buttons until the next load or start. With one file per bit, **File of the last export** picks which one loads. From the export window, after a successful
-  export, **Open in Machine** brings the export's first file here, loaded, without starting it.
+  export, **Open in Machine** brings the export's first file here, loaded, without starting it. With a job started, it loads
+  nothing: the reason stays under the buttons even after the job ends, until you press **Open in Machine** again (or load or
+  start another program).
   While a job is started and not finished (running, stopped on an error or at a pause in the program), **Last export**,
   **File…** and **Load received file** (below) are disabled, and the reason is written under the buttons: another program loads
   once the job ends or after **Stop**, when the reason goes away.
@@ -3485,7 +3487,9 @@ printer works alongside the CNC, so the Machine window stays the CNC’s. `F1` o
   (each layer rests on the one below, sticking out by at most one and a half layers), or **an overhang at … mm** (a bridge,
   an arch, a blade in the air), with **Download STL**, so you slice it in OrcaSlicer, with supports. The parts in steps are
   laid out on the bed by themselves, in rows, with room between them for a brim. Nothing goes to the printer without you.
-  Parts sent by an extension that closes in the meantime no longer open the window.
+  Parts sent by an extension that closes in the meantime no longer open the window. A **From Easy 3Draw…** request made
+  while Easy 3Draw is starting belongs to that start only: if you close it, open another extension or its start fails, the
+  request is dropped, and a later opening no longer asks it for parts.
 - **A lost connection does not stop the print:** the printer keeps going from its memory. The window says “Connection lost”
   and tries to reconnect by itself; while it is gone, the buttons are off. The emergency stop stays the printer screen. A
   printer silent for more than 20 s counts as lost (a connection can die without closing), and one that no longer answers at

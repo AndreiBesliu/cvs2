@@ -24369,3 +24369,18 @@ recenzie”, textul despre probele lui 3.Bu-5, „Ce nu s-a făcut”), fișa, m
 E05, E06, E11, X01, X05, Y01, Y08, `3.Xc` P13, P16 și `3.Cu-3` E03, prinse). Intrarea lui 3.Bu-5 de mai sus spune „Probele
 întâi (…, trei unitare)”: dintre cele trei unitare, doar `trimite` al unei extensii oprite a căzut pe codul de dinainte;
 celelalte două sunt probele mutațiilor V12 și V13 (jurnalul e doar de adăugat, deci îndreptarea stă aici, în ADR și în fișă).
+
+## 2026-12-24 — Felia 3.Bu-7: a șasea recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bu-7: recenzia lui 3.Bu-6 (`c2f477598`).”, scris de sesiunea principală.
+
+**Started:** 24.12, 16:06 UTC.
+
+**Completed:** 24.12, 16:43 UTC. O pornire cerută de extensie pe un program care începe cu `M0`, `M1` sau `M6` e primită
+de flux, deși trece direct în barieră: extensia primește `ok`, avertismentul WiFi se socotește văzut, programul se confirmă;
+o singură regulă (`pornireaPrimita`) pentru pornirea cerută de extensie, „Da” la verificare și butonul ferestrei. Refuzul lui
+„Deschide în Mașina” cât rulează o lucrare rămâne după capătul ei, cu textul îndreptat („nu s-a încărcat; apasă din nou”),
+până la o încărcare reușită sau o pornire nouă (decizia sesiunii principale). Cererea „Din Easy 3Draw…” făcută cât Easy 3Draw
+pornea se uită la închidere, la altă extensie deschisă, la o pornire eșuată și la „Rămân”. Probele întâi (una unitară, cinci
+în browser, cu extensia de probă `extensii/proba-e3d`), ADR 0154 („A șasea recenzie”, decizia 2, „Ce nu s-a făcut”),
+manualul, fișa, otrăvurile V23–V29 (7 / 7; cele mutate, E06, V15, V16, V17, prinse).

@@ -3087,7 +3087,9 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   caractere în afara ASCII (la GRBL, „ș” și „ț” ar schimba turația axului), capete de linie Windows (`\r`), linii de peste 70 de
   octeți, nu alege un sistem de coordonate (`G54`–`G59`) înaintea primei mișcări, schimbă scula (`M6`) fără să fie exportat de
   aici sau n-are capăt de linie la sfârșit; motivul stă sub butoane până la încărcarea sau pornirea următoare. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
-  export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească.
+  export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească. Cu o lucrare
+  pornită, nu încarcă nimic: motivul rămâne sub butoane și după capătul lucrării, până apeși din nou **Deschide în Mașina** (sau
+  încarci ori pornești alt program).
   Cât o lucrare e pornită și neterminată (rulează, stă oprită pe o eroare sau la o oprire din program), **Ultimul export**,
   **Fișier…** și **Încarcă lucrarea** (mai jos) sunt oprite, iar motivul stă scris sub butoane: alt program se încarcă după ce
   lucrarea se termină sau după **Oprește**, când motivul pleacă.
@@ -3348,7 +3350,8 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
   dedesubt, cu cel mult un strat și jumătate în afară), sau **o consolă la … mm** (o punte, o boltă, o paletă în aer), cu
   **Descarcă STL**, ca s-o feliezi în OrcaSlicer, cu suport. Piesele în trepte se așază singure pe pat, în rânduri, cu loc
   între ele pentru brim. Nimic nu pleacă la imprimantă fără tine. Piesele trimise de o extensie care se închide între timp nu
-  mai deschid fereastra.
+  mai deschid fereastra. O cerere **Din Easy 3Draw…** făcută cât Easy 3Draw pornește e doar a pornirii aceleia: dacă îl închizi,
+  deschizi altă extensie sau pornirea lui eșuează, cererea se uită, iar o deschidere de mai târziu nu-i mai cere piesele.
 - **O legătură căzută nu oprește imprimarea:** imprimanta merge mai departe din memoria ei. Fereastra spune „Legătura s-a
   pierdut” și încearcă singură s-o refacă; cât lipsește, butoanele sunt oprite. Oprirea de urgență rămâne ecranul imprimantei.
   O imprimantă care tace mai mult de 20 s e luată drept pierdută (legătura poate muri fără să se închidă), iar una care nu mai

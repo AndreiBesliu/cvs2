@@ -17,7 +17,7 @@ import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
 import type { CodControler, StareSesiune } from '../../src/machine/sesiune.ts';
 import type { CerereConfirmare } from '../../src/app/ConfirmareMasina.tsx';
 import { lucrareInceputa } from '../../src/machine/indicator.ts';
-import { invelisMasina, pauzaPosibila, refuzPornire, reluarea, stareMasina, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
+import { invelisMasina, pauzaPosibila, pornireaPrimita, refuzPornire, reluarea, stareMasina, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
 
 const program = (n: number): ProgramIncarcat => programDeLinii(n, 'ab'.repeat(32));
 const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: { cadru: 'masina', valori: [1, 2, 3] }, wco: null, buffer: null, avans: null, turatie: null, override: null });
@@ -637,4 +637,31 @@ test('a cincea recenzie a lui 3.Bu: o pornire cerută de extensie, cu „Da”, 
   ultima(f).raspunde(true);
   assert.deepEqual(await peLoc(pornita), { ok: true, rezultat: null });
   assert.deepEqual([f.pornite, f.avertizat], [[true], 1]);
+});
+
+test('a șasea recenzie a lui 3.Bu: o pornire cerută de extensie pe un program care începe cu o oprire (M0, M1) e primită de flux, deși trece direct în barieră: extensia primește `ok`, avertismentul e socotit văzut, programul confirmat (felia 3.Bu-7)', async () => {
+  for (const oprire of ['M0', 'M1']) {
+    const { s, evenimente } = sesiuneFalsa(sesiune({ faza: 'liber', raport: raport('Idle'), proaspat: true }, { transport: 'retea' }));
+    const { f, fi } = fereastraFalsa();
+    const m = invelisMasina(s, fi);
+    assert.ok((await peLoc(m.incarca('oprire.nc', octeti(`${oprire}\nG21\nG54\nG0 X1\nM2\n`), 'Proba'))).ok, oprire);
+    const p = m.porneste('Proba');
+    assert.equal(ultima(f).wifi, true, oprire);
+    ultima(f).raspunde(true);
+    assert.deepEqual(await peLoc(p), { ok: true, rezultat: null }, oprire);
+    // Pornirea a plecat: fluxul a trecut, în același pas, la oprirea de pe prima linie.
+    assert.deepEqual([evenimente, s.stare().flux.faza], [['incarca', 'start'], 'bariera'], oprire);
+    assert.deepEqual([f.pornite, f.avertizat], [[true], 1], oprire);
+    // Programul e confirmat: Pornește din fereastră nu mai întreabă (fluxul l-ar refuza oricum, lucrarea e pornită).
+    const n = f.confirmari.length;
+    let apoi = 0;
+    m.verificaPornire(() => { apoi += 1; });
+    assert.deepEqual([f.confirmari.length, apoi], [n, 1], oprire);
+  }
+});
+
+test('felia 3.Bu-7: o pornire e primită de flux exact când lucrarea e pornită și neterminată după ea, aceeași regulă pentru pornirea din fereastră și pentru cea cerută de extensie', () => {
+  for (const faza of ['liber', 'pregatit', 'trimite', 'suspendat', 'golire', 'bariera', 'terminare', 'terminat', 'pierdut'] as const) {
+    assert.equal(pornireaPrimita(sesiune({ faza, program: program(3) })), lucrareInceputa(faza), faza);
+  }
 });

@@ -599,6 +599,50 @@ test('o lucrare oprită la o pauză din program (M0): încărcarea e oprită, cu
   await faraEroriInJurnal(page);
 });
 
+test('„Deschide în Mașina” refuzat cât e pornită o lucrare: motivul rămâne după capătul ei, cu programul vechi; apăsat din nou, încarcă exportul și ia motivul (felia 3.Bu-7)', async ({ page }) => {
+  const IN_LUCRU = 'O lucrare e pornită: programul din „Ultimul export” nu s-a încărcat. Apasă din nou „Deschide în Mașina” după ea.';
+  const exporta = async (): Promise<string> => {
+    await page.locator('[data-actiune="vedere.proiectare"]').click();
+    await page.locator('[data-actiune="export.gcode"]').click();
+    const descarcare = page.waitForEvent('download');
+    await page.locator('[data-buton="exporta"]').click();
+    await descarcare;
+    const sha = /[0-9a-f]{64}/.exec((await page.getByTestId('export-stare').textContent()) ?? '')?.[0];
+    expect(sha).toBeTruthy();
+    await page.locator('[data-buton="in-masina"]').click();
+    await expect(page.locator('[data-actiune="vedere.masina"]')).toHaveAttribute('aria-current', 'page');
+    return sha ?? '';
+  };
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="viteza"]').selectOption('100');
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'pauza.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG0 X1\nM0\nG0 X2\n', 'ascii') });
+  await expect(page.getByTestId('masina-program')).toContainText('pauza.nc · 5 linii');
+  const vechi = await page.locator('.masina-sha').getAttribute('data-sha');
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'bariera', { timeout: 30_000 });
+  // Cât lucrarea stă la M0: exportul din Proiectare și „Deschide în Mașina”, refuzat, cu motivul.
+  const sha = await exporta();
+  expect(sha).not.toBe(vechi);
+  await expect(page.getByTestId('masina-refuz')).toHaveText(IN_LUCRU);
+  await expect(page.locator('.masina-sha')).toHaveAttribute('data-sha', vechi ?? '');
+  await page.locator('[data-masina="continua"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'terminat', { timeout: 30_000 });
+  // Capătul lucrării: cererea nu s-a reluat singură, deci motivul rămâne, iar programul e cel vechi.
+  await expect(page.getByTestId('masina-refuz')).toHaveText(IN_LUCRU);
+  await expect(page.getByTestId('masina-program')).toContainText('pauza.nc · 5 linii');
+  await expect(page.locator('.masina-sha')).toHaveAttribute('data-sha', vechi ?? '');
+  // Din nou „Deschide în Mașina”: exportul se încarcă (aceeași amprentă), iar motivul pleacă.
+  expect(await exporta()).toBe(sha);
+  await expect(page.locator('.masina-sha')).toHaveAttribute('data-sha', sha);
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', 'pregatit');
+  await expect(page.getByTestId('masina-refuz')).toHaveCount(0);
+  await faraEroriInJurnal(page);
+});
+
 test('o încărcare încă pe drum când extensia se închide (fereastra Mașina se montează abia după): niciun program nu se pune pe tăcute (felia 3.Bu-4)', async ({ page }) => {
   // Bucata ferestrei Mașina stă la poartă până o lasă proba: cererea extensiei așteaptă montarea ei, iar extensia se închide
   // între timp (ca o montare lentă, de până la 10 s).

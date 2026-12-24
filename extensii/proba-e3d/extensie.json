@@ -1,0 +1,10 @@
+{
+  "format": "cvs2-extensie",
+  "api": 1,
+  "id": "trenulet",
+  "nume": "Easy 3Draw de probă",
+  "versiune": "1.0.0",
+  "intrare": "index.ts",
+  "stiluri": [],
+  "permisiuni": ["imprimanta", "stocare"]
+}

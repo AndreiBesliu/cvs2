@@ -38,7 +38,7 @@ import { contulPermite, useContTinut } from './dreptCont.ts';
 import { IndicatorLucrare } from './IndicatorLucrare.tsx';
 import { lucrarePornita, masinaPentruExtensii } from './lucrare.ts';
 import { ACTIUNI_MASINA, useActiuniModul } from './actiuniModule.ts';
-import { invelisMasina, type InvelisMasina } from './masinaExtensii.ts';
+import { invelisMasina, pornireaPrimita, type InvelisMasina } from './masinaExtensii.ts';
 import { CardCod, ConfirmareDeblocare, cuTitlu, deblocareCuConfirmare, titluCod, useDictionarCoduri, type StareDictionar } from './PanouCod.tsx';
 import { ConectareWifi } from './ConectareWifi.tsx';
 import type { LucrarePrimita } from './primireLucrare.ts';
@@ -245,7 +245,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     const retea = s.stare().transport === 'retea';
     if (retea && !avertizatWifi && !oricum) { setAvertismentWifi(true); return; }
     s.eveniment({ tip: 'start' });
-    if (!lucrareInceputa(s.stare().flux.faza)) return;
+    if (!pornireaPrimita(s.stare())) return;
     if (retea) avertizatWifi = true;
     setAvertismentWifi(false);
     setRefuz(null);
@@ -282,13 +282,15 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     window.addEventListener('beforeunload', intreabaLaIesire);
     return () => { window.removeEventListener('beforeunload', intreabaLaIesire); };
   }, [inceputa]);
-  // Capătul lucrării (terminată, întreruptă, după Oprește) ia de pe ecran motivul „o lucrare e pornită”, care nu mai e adevărat;
-  // începutul ei îl ia pe oricare, pe ambele drumuri ale pornirii (`pornesteVerificat`, `pornita`; a cincea recenzie a lui 3.Bu,
-  // felia 3.Bu-6).
+  // Capătul lucrării (terminată, întreruptă, după Oprește) ia de pe ecran motivul „o lucrare e pornită” al unui „Fișier…”
+  // refuzat, care nu mai e adevărat; începutul ei îl ia pe oricare, pe ambele drumuri ale pornirii (`pornesteVerificat`,
+  // `pornita`; a cincea recenzie a lui 3.Bu, felia 3.Bu-6). Refuzul lui „Deschide în Mașina” rămâne după capăt (felia 3.Bu-7).
   useEffect(() => { if (!inceputa) setRefuz((x) => (x?.lucrare ? null : x)); }, [inceputa]);
   // „Deschide în Mașina” (ADR 0132 §7): fiecare cerere nouă încarcă primul fișier al exportului, ca „Ultimul export”, fără
   // pornire; cu o lucrare pornită, se refuză, cu motivul. Doar numărul cererii pornește efectul: exportul și sesiunea se
-  // citesc la cerere, cum sunt atunci.
+  // citesc la cerere, cum sunt atunci. Refuzată, cererea nu se reia singură la capătul lucrării (un program se încarcă doar
+  // la cererea omului), deci motivul ei rămâne și după capăt, până la o încărcare reușită sau o pornire nouă: e singurul semn
+  // că programul din Mașina nu e cel exportat (a șasea recenzie a lui 3.Bu, felia 3.Bu-7).
   const cerereTratata = useRef(0);
   useEffect(() => {
     if (cerere === cerereTratata.current) return;
@@ -296,7 +298,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     const x = ultimulExport?.[0];
     if (!x) return;
     if (lucrareInceputa(s.stare().flux.faza)) {
-      spune(t('masina.program.in-lucru'), true);
+      spune(t('masina.program.in-lucru'));
       return;
     }
     setFisierAles(0);
