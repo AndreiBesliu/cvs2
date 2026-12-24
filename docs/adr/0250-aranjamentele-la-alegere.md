@@ -785,3 +785,36 @@ Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba 
 pe codul de dinainte; planul zero de 7,5 mm), `relief.forma.spec.ts` (celula), `paralel.spec.ts` (unghiul de 22,5°); `relief.analiza.spec.ts`, `rolPersonal.spec.ts`, `incrustatie*.spec.ts` și
 `vcarve.spec.ts` citesc acum virgula. **Otrăvurile:** `test/otravuri/28.1v-4.py`, 9 / 9; L05 (28.1v-2), 1 / 1; I35 (19.1i),
 mutată pe codul nou.
+
+## Implementarea (28.1↑v-5): reparațiile recenziei lui 28.1↑v-3 și v-4
+
+Recenzia de rezervă a lui 28.1↑v-3 și v-4 (trei lentile, fiecare cu un sceptic) a găsit un lucru important, reparat aici, cu
+proba întâi:
+
+- **Focusul ținut cât e deschisă o fereastră.** Din v-3, o tastă apăsată cu focusul pe `body` uita elementul ținut, chiar cu o
+  fereastră deschisă din tastatură: după un clic pe un text din ea (sau după un buton apăsat care pleacă din pagină), Escape
+  venea de pe `body`, iar la închidere focusul nu se mai întorcea pe butonul care a deschis-o. Acum, cât e deschisă o
+  fereastră, elementul ținut nu se schimbă, oriunde ar fi focusul (aceeași regulă ca la clic).
+
+Mărunțișurile:
+
+- Comentariul probei contului cu mausul descria ramura scoasă în v-4; îndreptat.
+- **Densitatea:** motivul „scrie {cifre}” propune doar o densitate bună (`citiriMii`, ca la viteze): „30.000” și „785,500”, peste
+  25 000 kg/m³, primesc motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc, deci tot motivul obișnuit (nu se citește
+  greșit). Valoarea ținută se arată cu zecimala limbii.
+- **Numele rolului:** garda compară numerele fără separator (un punct sau o virgulă între cifre e același): un rol salvat cu
+  „6.5 mm” oprește numele „6,5 mm” pentru aceleași valori. La citirea listei, a doua dintre două nume care diferă doar prin
+  separator pleacă, ca orice nume dublat.
+- **Câmpurile reliefului** cu zecimala limbii: pragul analizei (după reîncărcare era „37.5” lângă „peste 37,5°”), toleranța
+  implicită a baghetei (era „0,5” și în engleză) și densitatea. Fraza din „Implementarea (28.1↑v-2)” („câmpurile de scris își
+  arătau deja valoarea în formatul limbii”) nu era adevărată pentru ele; acum e.
+- **La owner (nu se schimbă până la răspuns):** Setări, Aspectul, Proiectele, Frezele mele și Abonamentul, deschise cu mausul
+  din meniul contului, întorc focusul pe Cont, iar paleta deschisă cu un clic pe „Caută o comandă”, pe butonul ei (alegerea din
+  v-3 nu e o decizie a owner-ului; întrebarea i-a pus-o sesiunea principală, cu recomandarea „ca celelalte ferestre”).
+- Notat, din înainte: dublul clic care deschide câmpul ghidajului îl mută sub cursor cu cel mult jumătate din banda de 9 px.
+
+Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `tastatura.focus.spec.ts` (fereastra
+raportului, din paletă, cu un clic pe titlu; roșie pe codul de dinainte), `rolPersonal.test.ts` (roșie), `relief.masura.spec.ts`
+(„30.000”, „785,500”), `relief.analiza.spec.ts` (pragul de 47,5°), `relief.contur.spec.ts` (toleranța). **Otrăvurile:**
+`test/otravuri/28.1v-5.py`, N / N; U10 (28.1v-4), mutată pe codul nou.
+

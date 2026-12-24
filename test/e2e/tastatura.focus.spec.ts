@@ -351,8 +351,8 @@ test('o fereastră deschisă cu mausul lasă, la închidere, tastatura desenului
   await expect(page.getByTestId('import-marime')).toHaveCount(0);
   await tastaturaPePagina(page);
   expect(cerut).toBe(false);
-  // Contul, cu mausul (felia 28.1↑v-4): fereastra contului nu-și ia focusul, deci focusul ar rămâne pe butonul Cont, iar
-  // Spațiul ar redeschide meniul. Ținut tot timpul cât a stat fereastra deschisă, focusul se ia la închidere.
+  // Contul, cu mausul (felia 28.1↑v-4): fereastra contului, deschisă din meniul lui, lasă la închidere tastele desenului pe
+  // pagină; Spațiul nu redeschide meniul contului.
   await page.locator('[data-editare="cont"]').click();
   await page.getByTestId('meniu-cont').locator('[data-meniu-cont="intra"]').click();
   await expect(page.getByTestId('dialog-cont')).toBeVisible();
@@ -375,3 +375,24 @@ test('Clasicul: după un rând ales cu mausul („Fișier” → „Exportă…�
   await expect(page.locator('.dialog-export')).toHaveCount(0);
   await tastaturaPePagina(page);
 });
+
+test('o fereastră deschisă din tastatură întoarce focusul și după un clic pe un text din ea (felia 28.1↑v-5)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('bara-editare')).toBeVisible();
+  await adauga(page, 'dreptunghi');
+  // „Importă” are focusul; paleta, „raportul”, Enter: fereastra raportului.
+  const importa = page.locator('.insula.bara [data-actiune="import.svg"]').first();
+  await importa.focus();
+  await page.keyboard.press('Control+k');
+  await page.getByRole('dialog', { name: 'Paleta de comenzi' }).getByRole('combobox').fill('raportul');
+  await page.keyboard.press('Enter');
+  const raport = page.getByTestId('dialog-raport');
+  await expect(raport).toBeVisible();
+  // Un clic pe titlu lasă focusul pe pagină; Escape, apoi focusul înapoi pe „Importă”.
+  await raport.locator('#raport-titlu').click();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(raport).toHaveCount(0);
+  await expect(importa).toBeFocused();
+});
+

@@ -96,6 +96,11 @@ test('aria, suprafața, volumul, lemnul scos și greutatea; densitatea din mater
   await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Fără puncte sau virgule pentru mii: scrie 1190.');
   await expect(densitate).toHaveAttribute('aria-invalid', 'true');
   await expect(greutate).toHaveText('3,8 g');
+  // Motivul propune doar o densitate bună (felia 28.1↑v-5, ca la viteze): „30.000” ar fi peste 25 000 kg/m³, „785,500” la fel.
+  for (const v of ['30.000', '785,500']) {
+    await densitate.fill(v);
+    await expect(page.getByTestId('relief-densitate-motiv')).toHaveText('Densitatea e un număr mai mare decât 0, cel mult 25 000 kg/m³.');
+  }
   await densitate.fill('1190');
   await expect(greutate).toHaveText('6,1 g');
   await densitate.fill('750');

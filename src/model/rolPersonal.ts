@@ -224,7 +224,11 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** Numele așa cum se ține: fără spațiile de la capete, în forma compusă (NFC). */
 export const numeCurat = (s: string): string => s.normalize('NFC').trim();
 /** Numele pentru comparație, fără deosebire de majuscule. */
-const pliat = (s: string): string => numeCurat(s).toLocaleLowerCase('ro');
+/**
+ * Forma de comparat a unui nume: fără majuscule, iar un punct sau o virgulă între cifre e același separator (felia 28.1↑v-5):
+ * numele propus are zecimala limbii, deci un rol salvat cu „6.5 mm” și unul nou cu „6,5 mm” sunt același nume.
+ */
+const pliat = (s: string): string => numeCurat(s).toLocaleLowerCase('ro').replace(/(\d)[.,](?=\d)/g, '$1.');
 
 function modelBun(o: unknown, tip: TipOperatie, latura: Latura): boolean {
   return operatieInMargini(o) && (o as Operatie).tip === tip && (o as Operatie).latura === latura;

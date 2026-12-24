@@ -9,7 +9,7 @@ import { t } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
 import { CULOARE_PESTE, OPRIRI_INALTIMI, OPRIRI_PANTE, pragBun, type NumereAnaliza, type Rgb } from '../relief/analiza.ts';
-import { citesteNumar } from '../ui/numar.ts';
+import { citesteNumar, textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { scrieAnalizaRelief, useAnalizaRelief, type HartaPlansa } from './analizaReliefTinuta.ts';
 import { cheieDesen, pragFinisare } from './reliefDesen.ts';
@@ -42,10 +42,13 @@ const degrade = (p: readonly Rgb[]): string => `linear-gradient(to right, ${p.ma
 type Stare = { readonly cheie: string; readonly numere: NumereAnaliza | null | 'eroare' };
 
 export function AnalizaRelief({ doc, piesa, nod, forma: f, z }: Props): ReactNode {
-  const { mm, grade } = numere(useLimba());
+  const limbaPrag = useLimba();
+  const { mm, grade } = numere(limbaPrag);
   const vedere = useAnalizaRelief();
   const felPrag: FelPrag = typeof vedere.prag === 'number' ? 'scris' : vedere.prag;
-  const [scris, setScris] = useState(typeof vedere.prag === 'number' ? String(vedere.prag) : '');
+  // Pragul scris, cu zecimala limbii (felia 28.1↑v-5; după reîncărcare era „37.5” lângă „peste 37,5°”).
+  const textPrag = (x: number): string => textNumar(x, limbaPrag === 'ro');
+  const [scris, setScris] = useState(typeof vedere.prag === 'number' ? textPrag(vedere.prag) : '');
   const [motivPrag, setMotivPrag] = useState(false);
   const dinFreza = pragFinisare(doc, piesa, nod);
   const prag = vedere.prag === 'freza' ? dinFreza : vedere.prag === 'fara' ? null : vedere.prag;
@@ -88,7 +91,7 @@ export function AnalizaRelief({ doc, piesa, nod, forma: f, z }: Props): ReactNod
           <select data-camp="relief-prag-fel" value={felPrag} onChange={(e) => {
             const v = e.target.value;
             if (v === 'freza' || v === 'fara') { setMotivPrag(false); scrieAnalizaRelief({ prag: v }); }
-            else if (v === 'scris') scriePrag(scris === '' ? String(dinFreza ?? 45) : scris);
+            else if (v === 'scris') scriePrag(scris === '' ? textPrag(dinFreza ?? 45) : scris);
           }}>
             {FELURI_PRAG.map((p) => <option key={p} value={p}>{t(`prop.relief.analiza.prag.${p}`)}</option>)}
           </select>

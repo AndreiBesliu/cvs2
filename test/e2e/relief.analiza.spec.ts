@@ -91,17 +91,18 @@ test('hărțile pe planșă, scara, numerele, pragul scris și cel al frezei V; 
   await camp.fill('95');
   await expect(page.getByTestId('relief-prag-motiv')).toBeVisible();
   await expect(page.getByTestId('relief-scara-peste')).toHaveText('peste 40,0°');
-  await camp.fill('50');
+  // Un prag fracționar, cu virgula: după reîncărcare, câmpul îl arată tot cu virgulă (felia 28.1↑v-5).
+  await camp.fill('47,5');
   await expect(page.getByTestId('relief-prag-motiv')).toHaveCount(0);
   await expect(page.getByTestId('relief-analiza-peste')).toHaveText('0,00 mm² (0,0 %)', { timeout: 30_000 });
-  // 45° sub 50°: treapta, culoarea pantei de 45° (la mijlocul paletei: între a doua și a treia oprire).
+  // 45° sub 47,5°: treapta, culoarea pantei de 45° (la mijlocul paletei: între a doua și a treia oprire).
   await expect.poll(() => culoareLa(page, treapta.x, treapta.y)).toEqual(rgb(culoarePaleta(OPRIRI_PANTE, 0.5)));
 
-  // Vederea e a browserului: după reîncărcare, tot pantele cu 50°.
+  // Vederea e a browserului: după reîncărcare, tot pantele cu 47,5°.
   await page.reload();
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
   await expect(page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-harta"]')).toHaveValue('pante');
-  await expect(page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-prag"]')).toHaveValue('50');
+  await expect(page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-prag"]')).toHaveValue('47,5');
 
   // Pragul după freza finisării: cu o freză V, 90° − α / 2.
   await page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-prag-fel"]').selectOption('freza');

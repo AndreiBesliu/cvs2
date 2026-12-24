@@ -257,6 +257,13 @@ test('lista: numele (gol, lung, folosit cu alte majuscule), aceleași valori, pl
   assert.equal(motiv(cuRolNou(lista, '   ', alt, 'b')), 'nume-gol');
   assert.equal(motiv(cuRolNou(lista, 'x'.repeat(PLAFON_ROLURI.nume + 1), alt, 'b')), 'nume-lung');
   assert.equal(motiv(cuRolNou(lista, 'decupare 18', alt, 'b')), 'nume-folosit');
+  // Numerele, fără separator (felia 28.1↑v-5): un rol salvat cu punct („6.5 mm”) oprește același nume cu virgulă, și invers;
+  // o virgulă care nu e între cifre („exterior, Ø6”) rămâne a numelui.
+  const cuPunct = [rol('exterior, Ø6, 6.5 mm', s, 'p')];
+  assert.equal(motiv(cuRolNou(cuPunct, 'exterior, Ø6, 6,5 mm', alt, 'b')), 'nume-folosit');
+  assert.equal(motiv(cuRolNou([rol('Ø3,175', s, 'q')], 'ø3.175', alt, 'b')), 'nume-folosit');
+  assert.equal(motiv(cuRolNou(cuPunct, 'exterior Ø6 6.5 mm', alt, 'b')), 'ok');
+  assert.equal(motiv(cuRolNou(cuPunct, 'exterior, Ø6, 65 mm', alt, 'b')), 'ok');
   assert.deepEqual(cuRolNou(lista, 'Alt nume', s, 'b'), { ok: false, motiv: 'aceleasi-valori', nume: 'Decupare 18' });
   const pline = Array.from({ length: PLAFON_ROLURI.roluri }, (_, k) => ({ ...a, id: `r${k}`, nume: `Rol ${k}` }));
   assert.equal(motiv(cuRolNou(pline, 'Încă unul', alt, 'b')), 'plafon');

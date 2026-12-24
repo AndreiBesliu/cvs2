@@ -78,6 +78,8 @@ test('bagheta: un clic pe jumătatea stângă dă 31,70 × 32,00 în colțul rel
     await expect(c).toHaveValue(v);
   }
   const bloc = page.getByTestId('prop-relief-contur');
+  // Toleranța implicită, cu zecimala limbii (felia 28.1↑v-5; era „0,5” și în engleză).
+  await expect(bloc.locator('[data-camp="relief-bagheta-toleranta"]')).toHaveValue('0,5');
   // O toleranță de necitit: spusă în panou, fără mod.
   await bloc.locator('[data-camp="relief-bagheta-toleranta"]').fill('x');
   await bloc.locator('[data-buton="relief-bagheta"]').click();

@@ -26,7 +26,9 @@ export function instaleazaFocusInapoi(): void {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
     const a = document.activeElement;
-    if (inFereastra(a)) return;
+    // Cât e deschisă o fereastră, elementul ținut nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5): un clic pe un text din
+    // ea, sau butonul apăsat care pleacă din pagină, lasă focusul pe `body`, iar Escape de acolo nu trebuie să-l uite.
+    if (inFereastra(a) || document.querySelector('[aria-modal="true"], dialog[open]') !== null) return;
     ultim = a instanceof HTMLElement && a !== document.body ? a : null;
   }, true);
   document.addEventListener('pointerdown', (e) => {

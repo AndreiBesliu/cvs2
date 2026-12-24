@@ -24351,3 +24351,14 @@ rândul contextului.
 
 **Completed:** 24.12. Fila urmează unealta, înclinarea se închide la o unealtă fără opțiuni; focusul pe fila aleasă după
 Escape; panourile extensiei peste rândul contextului. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.2-50.py`.
+
+## 2026-12-24 — Felia 28.1↑v-5: focusul ținut cât e deschisă o fereastră (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia de rezervă a lui 28.1↑v-3 și v-4: regresia focusului după un clic într-o
+fereastră deschisă din tastatură, plus patru mărunțișuri (comentariul probei, densitatea cu `citiriMii`, numele rolului,
+câmpurile reliefului).
+
+**Started:** 24.12, 18:00.
+
+**Completed:** 24.12. Elementul ținut nu se schimbă cât e deschisă o fereastră; mărunțișurile. Pornirea neschimbată.
+Otrăvurile: `test/otravuri/28.1v-5.py`.

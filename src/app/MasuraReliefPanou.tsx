@@ -10,9 +10,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
-import { densitateBuna, densitateDinMaterial, greutateGrame } from '../model/densitati.ts';
+import { DENSITATE_MAXIMA, densitateBuna, densitateDinMaterial, greutateGrame } from '../model/densitati.ts';
 import type { MasuraRelief } from '../relief/masura.ts';
-import { citesteViteza, faraMii, pareMii } from '../ui/numar.ts';
+import { citesteViteza, citiriMii, textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { cheieDensitate, scrieDensitate, useDensitateScrisa } from './densitateTinuta.ts';
 import { cheieDesen, planZeroRelief } from './reliefDesen.ts';
@@ -68,9 +68,12 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
   const dinLista = densitateDinMaterial(material);
   const densitate = scrisa ?? dinLista?.kgM3 ?? null;
   const [text, setText] = useState<{ readonly cheie: string; readonly valoare: string } | null>(null);
-  const valoareText = text?.cheie === cheieMat ? text.valoare : scrisa === null ? '' : String(scrisa);
-  // „1.190” arată a separator de mii (felia 28.1↑v-4): citit ca zecimală ar fi 1,19 kg/m³, deci se refuză, cu motivul lui.
-  const mii = pareMii(valoareText);
+  // Valoarea ținută, cu zecimala limbii (felia 28.1↑v-5; „0.5” în română, lângă textele cu virgulă).
+  const valoareText = text?.cheie === cheieMat ? text.valoare : scrisa === null ? '' : textNumar(scrisa, limba === 'ro');
+  // „1.190” arată a separator de mii (felia 28.1↑v-4): citit ca zecimală ar fi 1,19 kg/m³, deci se refuză, cu motivul lui. Ce
+  // propune motivul trebuie să fie o densitate bună (28.1↑v-5, ca la viteze: `citiriMii`): „30.000” (peste plafon) sau
+  // „785,500” primesc motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc, deci tot motivul obișnuit.
+  const mii = citiriMii(valoareText, limba === 'ro', false, DENSITATE_MAXIMA)?.mii ?? null;
   const x = citesteViteza(valoareText);
   const textRau = valoareText.trim() !== '' && (x === null || !densitateBuna(x));
   const scrie = (v: string): void => {
@@ -113,7 +116,7 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
           placeholder={dinLista ? String(dinLista.kgM3) : ''} aria-invalid={textRau} onChange={(e) => { scrie(e.target.value); }} />
       </label>
       {textRau
-        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{mii ? t('prop.relief.masura.densitate.mii', { cifre: faraMii(valoareText) }) : t('prop.relief.masura.densitate.motiv')}</p>
+        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{mii !== null ? t('prop.relief.masura.densitate.mii', { cifre: mii }) : t('prop.relief.masura.densitate.motiv')}</p>
         : <p className="prop-nota-piesa" data-testid="relief-densitate-nota">{notaDensitate}</p>}
       {r === undefined && !vechi && <p className="prop-nota-piesa" data-testid="relief-masura-calcul">{t('prop.relief.masura.calcul')}</p>}
       {r === null && <p className="camp-motiv" data-testid="relief-masura-lipsa">{t('prop.relief.z.lipsa')}</p>}
