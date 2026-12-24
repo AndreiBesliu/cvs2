@@ -24273,3 +24273,15 @@ emulatoare și pe oracolul Python, 12 probe e2e de pe emulatoare: 956 prinse, 1 
 lipsă (proba întâi, văzută căzând cu SCĂPATĂ); setul `aur2` din `4.1.py` (al comenzii `doua`) pe oracolul de azi; baza unui set cu un fișier lipsă, roșie (recenzia
 reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele din
 3.Bs-3 și 3.Bs-7, îndreptate (commit-ul „3.Bs-h”).
+
+## 2026-12-24 — Felia 3.Bt: încrucișările cu urechi, coborârea pe o buclă scurtă, buzunarul incrustației drepte (Model: Claude Opus 5.5)
+
+**Prompt:** „4 și 5 (Recommended)”, răspunsul owner-ului la feliile din auditul din 21.12; felia 4, întâi.
+
+**Started:** 24.12, 05:10.
+
+**Completed:** 24.12. ADR 0153. Încrucișările împletite cu urechi, refuzate în lucrare și în fereastra exportului (urechile
+dispăreau pe tăcute); o buclă mai scurtă decât π mm nu mai primește rampă, zigzag sau elice: coborârea se face pe primul inel
+destul de lung, iar bucla se taie după, la adâncime, printr-o legătură liberă, altfel refuz (pe `main`, R 12,601 cu rampa:
+36 491 de mișcări; acum sub 1 000); buzunarul incrustației drepte, verificat ca orice buzunar. Probele întâi, văzute căzând;
+suita unitară întreagă, verde; otrăvurile în `test/otravuri/3.Bt.py`; F04 din `16.B-c.py`, mutată.

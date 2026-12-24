@@ -108,3 +108,20 @@ test('într-un desen cu mai multe părți, una mai îngustă decât freza (2 mm,
   const bun = await exporta(documentCuMulte([[20, 20, 30, 20], [70, 20, 3.2, 30]], operatie()));
   assert.ok(bun.ok, bun.ok ? '' : bun.motiv);
 });
+
+test('ce e al profilului pe buzunarul incrustației (urechile, rampa, intrările, degajările, despărțirea, latura) e refuzat, ca la orice buzunar (auditul din 21.12; felia 3.Bt)', async () => {
+  // Până acum buzunarul incrustației le ignora pe tăcute: un buzunar obișnuit cu ele era refuzat, ea nu. Câmpurile ajung acolo doar
+  // dintr-un document adus din afară (fereastra exportului și rolurile nu le pun).
+  for (const [nume, camp] of [
+    ['urechile', { urechi: { numar: 3, latime: 4, grosime: 2 } }],
+    ['rampa', { rampa: { lungime: 10 } }],
+    ['intrările', { intrari: { raza: 3 } }],
+    ['degajările', { colturi: { tip: 'dog-bone' } }],
+    ['despărțirea', { despartire: true }],
+    ['latura', { latura: 'exterior' }],
+  ] as const) {
+    const r = await exporta(documentCu([20, 20, 30, 20], operatie(camp)));
+    assert.ok(!r.ok, nume);
+    assert.match(r.motiv, /un buzunar stă înăuntrul conturului, fără urechi, rampă, intrări, degajări sau despărțire/, nume);
+  }
+});

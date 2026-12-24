@@ -16,7 +16,8 @@ test.use({ locale: 'ro-RO' });
  *   pe ea, la 4 mm de încrucișare, adâncimea plină;
  * - proiectul salvat ține încrucișările, iar fereastra redeschisă le arată;
  * - un joc de 60 mm oprește exportul, cu motivul;
- * - pe un dreptunghi pe linie (o buclă închisă), grupul apare (un nod e adesea o singură cale închisă); pe exterior, nu.
+ * - pe un dreptunghi pe linie (o buclă închisă), grupul apare (un nod e adesea o singură cale închisă); pe exterior, nu;
+ * - cu urechile bifate, încrucișările opresc exportul, cu motivul în grup (auditul din 21.12, constatarea 8; felia 3.Bt).
  */
 async function importaLiniile(page: Page): Promise<void> {
   await page.goto('/');
@@ -107,4 +108,21 @@ test('pe o buclă închisă (dreptunghi pe linie), grupul încrucișărilor apar
   // Pe exterior, nu.
   await rand.locator('input[data-camp="latura"][value="exterior"]').check();
   await expect(rand.locator('[data-grup="incrucisari"]')).toHaveCount(0);
+});
+
+test('cu urechile bifate, încrucișările opresc exportul, cu motivul în grup (felia 3.Bt)', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-fisa="op"]').first();
+  const exporta = page.locator('[data-buton="exporta"]');
+  await rand.locator('input[data-camp="latura"][value="pe-linie"]').check();
+  const grup = rand.locator('[data-grup="incrucisari"]');
+  await grup.locator('input[data-camp="incrucisari"]').check();
+  await expect(exporta).toBeEnabled();
+  await rand.locator('input[data-camp="urechi"]').check();
+  await expect(exporta).toBeDisabled();
+  await expect(grup.locator('[data-greseala]')).toContainText(['Încrucișările împletite nu merg cu urechile']);
+  await rand.locator('input[data-camp="urechi"]').uncheck();
+  await expect(exporta).toBeEnabled();
 });

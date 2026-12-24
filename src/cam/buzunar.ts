@@ -4,8 +4,8 @@ import { cutieContur, type Cutie } from '../geom/cutie.ts';
 import { distantaLaContur, inRegiune, peArc } from '../geom/distanta.ts';
 import { offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
-import type { Coborare } from '../model/document.ts';
-import { incepeLa, punctLa } from './parcurgere.ts';
+import { COBORARE_MINIME, type Coborare } from '../model/document.ts';
+import { incepeLa, lungimeBucla, punctLa } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
 import { intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, refuzCoborare, type Intrare } from './coborare.ts';
 import { taieBucla, type ParametriTraseu } from './traseu.ts';
@@ -27,6 +27,14 @@ export const PLAFON_INELE = 20_000;
  * offsetului, ca la regiunea păstrată (`EPS_REGIUNE`, ADR 0026 §6). Mai aproape, freza se ridică.
  */
 export const EPS_LEGATURA = 0.005;
+/**
+ * Cea mai scurtă buclă pe care coboară rampa sau zigzagul (auditul din 21.12, constatarea 9; ADR 0153 §2): cercul celei mai mici
+ * elice primite, 2π · 0,5 mm. Pe o buclă mai scurtă, rampa s-ar înfășura de mii de ori pe loc (o plonjare lentă, cu sute de mii
+ * de linii); coborârea se face pe primul inel destul de lung, iar bucla scurtă se taie după, la adâncime, legată de el.
+ */
+export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;
+/** Semnul lui `intra`: bucla e prea scurtă pentru coborâre, deci se taie după, de pe un inel mai lung (ADR 0153 §2). */
+const SCURTA = Symbol('bucla scurtă');
 
 /**
  * Cât se apropie de contur un inel al cărui offset cade pe un prag de topologie (mm): inelul degenerat (d exact cât raza
@@ -255,8 +263,11 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
   const m: Miscare[] = [];
   const avertismente = new Set<string>();
   const centre = new Map<InelBuzunar, Punct | null>();
-  /** Intrarea pe bucla b (pornită din punctul ei de intrare) a bucății `inel`, la trecerea de la −dp la −d: unde rămâne freza. */
-  const intra = (b: Contur, inel: InelBuzunar, d: number, dp: number): Punct | string => {
+  /**
+   * Intrarea pe bucla b (pornită din punctul ei de intrare) a bucății `inel`, la trecerea de la −dp la −d: unde rămâne freza.
+   * `SCURTA`: rampa sau zigzagul (și elicea care nu încape) ar coborî pe o buclă mai scurtă decât `BUCLA_COBORARE_MINIMA`.
+   */
+  const intra = (b: Contur, inel: InelBuzunar, d: number, dp: number): Punct | string | typeof SCURTA => {
     const pun = (r: Intrare | string): Punct | string => {
       if (typeof r === 'string') return r;
       for (const x of r.miscari) m.push(x);
@@ -267,7 +278,8 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       if (typeof la === 'string') return la;
       return taieBucla(m, b, d, p, undefined) ?? la;
     }
-    if (cob.fel === 'zigzag') return pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p));
+    const scurta = lungimeBucla(b) < BUCLA_COBORARE_MINIMA;
+    if (cob.fel === 'zigzag') return scurta ? SCURTA : pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p));
     if (cob.fel === 'elice') {
       if (!centre.has(inel)) centre.set(inel, centruElice(inel, p.raza, cob.raza));
       const c = centre.get(inel);
@@ -282,13 +294,37 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
           return taieBucla(m, incepeLa(b, q.s), d, p, undefined) ?? qp;
         }
       }
+      if (scurta) return SCURTA;
       avertismente.add(`elicea de rază ${cob.raza} mm nu încape în bucata de la ${inel.d.toFixed(3)} mm de contur: acolo coboară pe inel, cu ${cob.unghi}°`);
     }
+    if (scurta) return SCURTA;
     return pun(intrareRampa(b, dp, d, cob.unghi, p));
   };
   for (const [kp, d] of p.adancimi.entries()) {
     const dp = kp === 0 ? 0 : (p.adancimi[kp - 1] ?? 0);
     let la: Punct | null = null;
+    // Buclele prea scurte pentru coborâre (ADR 0153 §2), cu bucata lor, și inelul pe care a coborât freza la trecerea asta.
+    const amanate: Array<{ readonly b: Contur; readonly inel: InelBuzunar }> = [];
+    let inelIntrare: InelBuzunar | null = null;
+    /** Buclele amânate la care se ajunge de unde e freza, la adâncime, în linie dreaptă prin buzunar: tăiate acum. */
+    const taieAmanate = (): string | null => {
+      for (let k = 0; k < amanate.length && la;) {
+        const x = amanate[k]!;
+        const q = celMaiApropiat(x.b, la);
+        const b = incepeLa(x.b, q.s);
+        const start = b.varfuri[0]?.p;
+        if (!start || !legaturaLibera(la, start, margine, p.raza)) { k++; continue; }
+        if (Math.hypot(start.x - la.x, start.y - la.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: start.x, Y: start.y }, avans: p.avans });
+        const e = taieBucla(m, b, d, p, undefined);
+        if (e) return e;
+        avertismente.add(`bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
+          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea se face pe inelul de la ${(inelIntrare ?? x.inel).d.toFixed(3)} mm, `
+          + 'iar bucla se taie după, la adâncime');
+        la = start;
+        amanate.splice(k, 1);
+      }
+      return null;
+    };
     for (const [ic, bucle] of componente.entries()) {
       const inel = inele[ic];
       if (!inel) continue;
@@ -316,9 +352,21 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
           continue;
         }
         const r = intra(b, inel, d, dp);
+        if (r === SCURTA) { amanate.push({ b: b0, inel }); continue; }
         if (typeof r === 'string') return { ok: false, motiv: r };
         la = r;
+        inelIntrare = inel;
       }
+      const e = taieAmanate();
+      if (e) return { ok: false, motiv: e };
+    }
+    const ramasa = amanate[0];
+    if (ramasa) {
+      return {
+        ok: false, motiv: `bucla de la ${ramasa.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(ramasa.b).toFixed(3)} mm, mai puțin de `
+          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea nu se poate face pe ea, iar de pe un inel mai lung nu se ajunge la ea; `
+          + 'alege plonjarea sau o freză mai mică',
+      };
     }
     m.push({ tip: 'rapida', la: { Z: p.zSigur } });
   }
