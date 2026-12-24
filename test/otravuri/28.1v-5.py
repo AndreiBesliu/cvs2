@@ -60,5 +60,5 @@ o('W11', 'src/app/PanouAbonament.tsx',
 o('W12', 'src/app/Proiectele.tsx', "  const primit = useRef(false);",
   "  const primit = useRef(false);\n  useEffect(() => { " + CONT + "return () => { f?.focus(); }; }, []);", 'e2e',
   '„Proiectele” întorc singure focusul pe Cont și după o deschidere cu mausul')
-o('W13', F, "    incearca(2);", "    incearca(0);", 'e2e',
-  'fără așteptarea scoaterii lui `inert`: paleta închisă din tastatură nu mai întoarce focusul pe butonul barei')
+# W13 (fără așteptarea scoaterii lui `inert`) a scăpat: așteptarea nu trebuia (proba paletei căzuse din cauza unei curse a
+# probei, nu a lui `inert`), deci a plecat odată cu codul ei.

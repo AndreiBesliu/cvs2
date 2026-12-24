@@ -7,8 +7,9 @@
  * meniurilor și a barei de meniuri, elementul acela se ține. Un clic în afara unei ferestre îl uită: o fereastră deschisă cu
  * mausul lasă focusul pe pagină, unde tastele desenului (R, săgețile) îl așteaptă, iar Spațiul nu o mai deschide din nou.
  * Fiecare fereastră a aplicației își ia focusul la deschidere (cutia ei are `tabindex="-1"`), deci butonul care a deschis-o
- * nu-l mai ține; o fereastră care îl întoarce singură pe butonul ei (Setări, paleta) rămâne cum e. (28.1↑v-3 lua și focusul
- * rămas pe buton cât stătea fereastra deschisă; nicio fereastră nu-l lasă acolo, deci ramura a plecat în 28.1↑v-4.)
+ * nu-l mai ține. Nicio fereastră nu-și mai întoarce singură focusul (felia 28.1↑v-5, decizia owner-ului: Setări, Aspectul,
+ * Proiectele, Frezele mele, Abonamentul și paleta, „ca celelalte”). (28.1↑v-3 lua și focusul rămas pe buton cât stătea
+ * fereastra deschisă; nicio fereastră nu-l lasă acolo, deci ramura a plecat în 28.1↑v-4.)
  * Când o fereastră pleacă, focusul a căzut pe pagină și nu mai e deschisă alta, elementul ținut primește focusul înapoi,
  * dacă e încă în pagină, vizibil, activ și nu e inert.
  */
@@ -41,14 +42,9 @@ export function instaleazaFocusInapoi(): void {
     if (ultim === null) return;
     const plecat = schimbari.some((s) => [...s.removedNodes].some((n) => n instanceof Element && (n.matches('[aria-modal="true"]') || n.querySelector('[aria-modal="true"]') !== null)));
     if (!plecat) return;
-    // Restul aplicației poate fi încă inert în clipa aceea (paleta scoate `inert` după ce pleacă): încă două cadre de așteptare.
-    const incearca = (ramase: number): void => {
-      if (ultim === null || document.querySelector('[aria-modal="true"]') !== null) return;
-      const a = document.activeElement;
-      if (a !== null && a !== document.body) return;
-      if (poate(ultim)) ultim.focus({ preventScroll: true });
-      else if (ramase > 0 && ultim.isConnected && ultim.closest('[inert]') !== null) requestAnimationFrame(() => { incearca(ramase - 1); });
-    };
-    incearca(2);
+    if (document.querySelector('[aria-modal="true"]') !== null) return;
+    const a = document.activeElement;
+    if (a !== null && a !== document.body) return;
+    if (poate(ultim)) ultim.focus({ preventScroll: true });
   }).observe(document.body, { childList: true, subtree: true });
 }

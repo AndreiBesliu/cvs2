@@ -735,7 +735,7 @@ reparate aici, înaintea unirii, fiecare cu proba întâi:
   ferestre deschise îl uită. Dacă focusul a stat pe un buton tot timpul cât a fost deschisă fereastra (alegerea fișierului îl
   întoarce pe „Importă”, iar dialogul importului nu-l ia), la închidere se ia de acolo. O fereastră care ia focusul și îl
   întoarce singură pe butonul ei (Setări, paleta, cu probele lor mai vechi) rămâne cum era: **Setări deschise cu mausul din
-  meniul contului întorc mai departe focusul pe Cont** (alegerea, la owner). Proba din `editare.spec.ts` e pusă la loc, cum era.
+  meniul contului întorc mai departe focusul pe Cont** (schimbat în 28.1↑v-5, după decizia owner-ului: „ca celelalte”). Proba din `editare.spec.ts` e pusă la loc, cum era.
 - **Clasicul (28.2↑-12, punctul 3):** după un rând ales cu mausul („Fișier” → „Exportă…”), focusul nu mai rămâne pe titlul
   meniului. Un clic pe bara de meniuri e un clic cu mausul, ca oricare.
 - **Câmpul ghidajului**, deschis și părăsit fără nicio schimbare, nu mai mută ghidajul și nu mai pune un pas de anulare: se
@@ -808,13 +808,24 @@ Mărunțișurile:
 - **Câmpurile reliefului** cu zecimala limbii: pragul analizei (după reîncărcare era „37.5” lângă „peste 37,5°”), toleranța
   implicită a baghetei (era „0,5” și în engleză) și densitatea. Fraza din „Implementarea (28.1↑v-2)” („câmpurile de scris își
   arătau deja valoarea în formatul limbii”) nu era adevărată pentru ele; acum e.
-- **La owner (nu se schimbă până la răspuns):** Setări, Aspectul, Proiectele, Frezele mele și Abonamentul, deschise cu mausul
-  din meniul contului, întorc focusul pe Cont, iar paleta deschisă cu un clic pe „Caută o comandă”, pe butonul ei (alegerea din
-  v-3 nu e o decizie a owner-ului; întrebarea i-a pus-o sesiunea principală, cu recomandarea „ca celelalte ferestre”).
+- **Ferestrele meniului contului și paleta, ca celelalte** (decizia owner-ului din 24.12.2026, „Ca celelalte (Recommended)”,
+  la întrebarea pusă de sesiunea principală). Setări, Aspectul, Proiectele, Frezele mele și Abonamentul, din meniul contului, și
+  paleta, deschise cu mausul, lasă la închidere focusul pe pagină: R și săgețile merg imediat, iar Spațiul nu redeschide
+  meniul. Deschise din tastatură, întorc focusul pe Cont, respectiv pe butonul paletei (sau pe ⚙ al uneltei Cote, pentru
+  Setări). Ferestrele nu-și mai întorc singure focusul: aplicația nu mai ține locul focusului de dinainte, iar rândurile
+  meniului contului nu mai pun focusul pe Cont înaintea ferestrei. Îl întoarce doar `focusInapoi`, după aceeași regulă ca la
+  celelalte ferestre (o tastă ține, un clic uită). `focusInapoi` se pune odată cu modulul editării, deci o fereastră
+  deschisă din tastatură în prima clipă după pornire, înainte să vină modulul, lasă focusul pe pagină. Proba paletei din
+  `carcasa.spec.ts` trecea doar fiindcă apăsa Ctrl+K înaintea modulului: cu el venit, „cerc” găsește și unealta Cerc (din
+  28.2↑-2), deci proba caută acum „adauga cerc” și așteaptă întâi modulul. Proba: `tastatura.ferestre.spec.ts`, fiecare
+  dintre cele cinci ferestre și paleta, cu mausul și din tastatură, în Insule, Atelier și Clasic (roșie pe codul de dinainte).
 - Notat, din înainte: dublul clic care deschide câmpul ghidajului îl mută sub cursor cu cel mult jumătate din banda de 9 px.
 
-Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `tastatura.focus.spec.ts` (fereastra
+Pornirea scade cu 0,13 kB (117,355; cu ușa și cu Atelierul 124,664 / 125): aplicația nu mai ține locul focusului fiecărei
+ferestre. Proba întâi: `tastatura.focus.spec.ts` (fereastra
 raportului, din paletă, cu un clic pe titlu; roșie pe codul de dinainte), `rolPersonal.test.ts` (roșie), `relief.masura.spec.ts`
 („30.000”, „785,500”), `relief.analiza.spec.ts` (pragul de 47,5°), `relief.contur.spec.ts` (toleranța). **Otrăvurile:**
-`test/otravuri/28.1v-5.py`, N / N; U10 (28.1v-4), mutată pe codul nou.
+`test/otravuri/28.1v-5.py`, 12 / 12 (W13, așteptarea a două cadre pentru `inert`, a scăpat: codul ei nu trebuia și a plecat);
+U10 (28.1v-4) și E21 (15.Ca2), mutate pe codul nou; E06 (28.1b), E11 (15.Ca2) și E03 (16.A-a), scoase odată cu întoarcerea
+focusului din ferestre.
 

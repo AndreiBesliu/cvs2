@@ -24360,5 +24360,8 @@ câmpurile reliefului).
 
 **Started:** 24.12, 18:00.
 
-**Completed:** 24.12. Elementul ținut nu se schimbă cât e deschisă o fereastră; mărunțișurile. Pornirea neschimbată.
-Otrăvurile: `test/otravuri/28.1v-5.py`.
+Apoi, tot de la sesiunea principală, decizia owner-ului la întrebarea focusului (24.12): „Ca celelalte (Recommended)”.
+
+**Completed:** 24.12. Elementul ținut nu se schimbă cât e deschisă o fereastră; ferestrele meniului contului și paleta nu-și
+mai întorc singure focusul (deschise cu mausul, focusul rămâne pe pagină; din tastatură, se întoarce pe Cont sau pe butonul
+paletei); mărunțișurile. Pornirea 117,355 kB (−0,13). Otrăvurile: `test/otravuri/28.1v-5.py`, 12 / 12.
