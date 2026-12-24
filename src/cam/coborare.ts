@@ -37,7 +37,12 @@ export function refuzCoborare(c: Coborare): string | null {
 
 /** Câte rampe face zigzagul pe o trecere de `pas` mm, pe o bucată de `lungime` mm, cu panta cel mult `unghi`. */
 export function rampeZigzag(pas: number, lungime: number, unghi: number): number {
-  return Math.max(1, Math.ceil(pas / (lungime * tan(unghi)) - 1e-9));
+  return Math.max(1, Math.ceil(pas / coborarePeRampa(lungime, unghi) - 1e-9));
+}
+
+/** Cât coboară o rampă de `lungime` mm la `unghi` grade (mm): lungimea ori tan(unghi), cu aceeași tangentă ca rampele. */
+export function coborarePeRampa(lungime: number, unghi: number): number {
+  return lungime * tan(unghi);
 }
 
 /** Rapid la Z-ul de siguranță, deasupra lui p, apoi coborârea cu avansul de plonjare până la −dp. */

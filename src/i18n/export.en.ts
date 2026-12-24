@@ -811,6 +811,7 @@ export const enExport = {
   'motiv.incrucisari-lungime': 'The crossings ramp length is a number of millimetres, above 0 and at most {max}.',
   'motiv.incrucisari-rampa': 'Woven crossings do not go with the lead-in ramp: the passes come down by themselves, in pieces. Remove the lead-in ramp or the crossings.',
   'motiv.incrucisari-despartire': 'Woven crossings do not go with the sheet split: a cut that splits the sheet goes through the whole depth. Remove the split or the crossings.',
+  'motiv.incrucisari-urechi': 'Woven crossings do not go with tabs: the passes are cut in pieces and the tabs are not placed on them, so the part could come loose. Remove the tabs or the crossings.',
   'motiv.decalare-numar': 'The offset is not a number: type the millimetres, with a minus towards the part (for example −1 for a 1 mm shoulder).',
   'motiv.pas-lateral-invalid': 'Pocket: the side step must be a number above 0 and at most half the cutter diameter ({max} mm).',
   'motiv.retragere-invalida': 'Drilling: the cutter leaves the hole every whole number of steps, between 1 and {max}.',

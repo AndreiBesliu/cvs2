@@ -24386,3 +24386,83 @@ mărunțișuri, doar în probe și documente.
 **Completed:** 24.12. Documentul la ulp al recenziei (H07, fără `, true`), grila la 44 mm (H08, cutia buclei) și haltera cu
 două bucle cu urechi (H09, cutia primei bucle), în `cam.intrari.perechi.test.ts`; comentariile probei și orele lui 10.9↑g
 (UTC), îndreptate. Otrăvurile 10.9g 9 / 9.
+
+## 2026-12-24 — Felia 3.Bt: încrucișările cu urechi, coborârea pe o buclă scurtă, buzunarul incrustației drepte (Model: Claude Opus 5.5)
+
+**Prompt:** „4 și 5 (Recommended)”, răspunsul owner-ului la feliile din auditul din 21.12; felia 4, întâi.
+
+**Started:** 24.12, 05:10.
+
+**Completed:** 24.12. ADR 0153. Încrucișările împletite cu urechi, refuzate în lucrare și în fereastra exportului (urechile
+dispăreau pe tăcute); o buclă mai scurtă decât π mm nu mai primește rampă, zigzag sau elice: coborârea se face pe primul inel
+destul de lung, iar bucla se taie după, la adâncime, printr-o legătură liberă, altfel refuz (pe `main`, R 12,601 cu rampa:
+36 491 de mișcări; acum sub 1 000); buzunarul incrustației drepte, verificat ca orice buzunar. Probele întâi, văzute căzând;
+suita unitară întreagă, verde; otrăvurile în `test/otravuri/3.Bt.py`; F04 din `16.B-c.py`, mutată.
+
+## 2026-12-24 — Felia 3.Bt-2: recenziile lui 3.Bt (Model: Claude Opus 5.5)
+
+**Prompt:** recenziile 51532500809 (Opus 5.5) și 51532505166 (Opus 5.6) ale lui 3.Bt, la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:20.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge legat primește coborârea pe ea, ca înainte de 3.Bt, cât are cel mult
+20 000 de mutări; doar bucla aproape punct se refuză. Probele (steaua, canalul în L, ganterele, elicea care încape), ADR 0153,
+manualul în ambele limbi, otrăvurile C11–C16.
+
+## 2026-12-24 — Felia 3.Bt-3: plafonul coborârii pe toată adâncimea (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-2 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:35.
+
+**Completed:** 24.12. Plafonul coborârii pe o buclă scurtă se socotește pe toată adâncimea operației (`mutariCoborareScurta`),
+nu pe o trecere: bucla aproape punct se refuză oricare ar fi pasul (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5). Zigzagul
+mai scurt decât bucla își numără turele pe lungimea lui; „1 tură”. Probele întâi (căzute pe plafonul pe trecere), ADR 0153,
+manualul, otrăvurile C17–C22. Cele 1 200 de stele la întâmplare nu se refuză.
+
+## 2026-12-24 — Felia 3.Bt-4: bucla aproape punct, după cât coboară freza la o tură (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-3 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 10:05.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge primește coborârea pe ea cât freza coboară cel puțin 0,002 mm la o
+tură (`coborarePeTura`, `COBORARE_PE_TURA_MINIMA`), fără pas, adâncime sau segmente: canalele cu capetele din poligoane trec, R
+3,002 se refuză (la 45° trece). Avertismentul spune turele pe toată adâncimea, o dată; refuzul, coborârea pe tură și un unghi mai
+mare. Probele întâi (14 căzute pe 3.Bt-3), ADR 0153 („A treia recenzie”), manualul, otrăvurile G01–G08 (C12, C13, C18 mutate).
+
+## 2026-12-24 — Felia 3.Bt-5: bucla scurtă se leagă mergând pe bucla tăiată, iar una la care nu se ajunge se refuză (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 3.Bt-4 (refuzul fals pe gaura de cheie: legarea doar din punctul în care rămăsese
+freza), faza A, „link a deferred loop from the loop just cut”; apoi decizia owner-ului pentru faza B, „Refuz, ca elicea
+(Recommended)”: o buclă mai scurtă decât cea mai mică elice la care nu se ajunge legat se refuză.
+
+**Started:** 24.12, 11:00.
+
+**Completed:** 24.12. ADR 0153 („A patra recenzie”). O buclă amânată la care nu se ajunge din punctul în care a rămas freza se
+leagă mergând pe bucla tăiată (`taieMergand`, `legareDePeBucla`): freza se întoarce pe legăturile pe care a venit până pe
+bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde legătura e liberă (grila de 0,5 mm, apoi înjumătățirea),
+apoi leagă bucla. Una la care nu se ajunge nici așa se refuză; coborârea pe bucla scurtă, `COBORARE_PE_TURA_MINIMA`,
+`coborarePeTura` și turele au plecat. Corpusul recenziei, măsurat înaintea refuzului: se refuză doar găurile izolate. Probele
+întâi (`buzunar.legare.test.ts`, 4 căzute pe 25e40f604), `buzunar.inelMic.test.ts` rescris, amprentele programelor neschimbate;
+manualul în ambele limbi; otrăvurile H01–H12.
+
+## 2026-12-24 — Felia 3.Bt-6: o buclă scurtă se leagă de pe oricare buclă tăiată în trecere, iar refuzul spune unde e (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia lui 3.Bt-5, trimisă de coordonator: `taieMergand` căuta doar pe ultima ancoră a trecerii, deci o buclă
+amânată la care se ajunge de pe un inel tăiat mai devreme era refuzată (canalul cu camera, insulele, cei doi L); „o buclă
+amânată se leagă dacă există un Q liber pe oricare buclă tăiată la −d în trecere”, cu mărunțișurile: legările mergând, mai
+multe într-o trecere („T” și „U”, cinci otrăvuri), grila, timpul, probele ADR-ului, locul în refuz.
+
+**Started:** 24.12, 14:20.
+
+**Completed:** 24.12, 15:35. ADR 0153 („A cincea recenzie”). La capătul trecerii, o buclă amânată pe care n-o leagă nici ancora
+se leagă de pe oricare buclă tăiată în trecere (`taieDeSus`, `legareDeSus`): întâi buclele rădăcinii ei, apoi ale rădăcinilor din
+aceeași bucată de la R − ε (`bucatiRadacini`), punctele la cel mult 0,5 mm; freza se ridică, vine deasupra lui Q și coboară acolo,
+pe drumul tăiat, cu avansul de plonjare, apoi legătura, bucla și, de pe ea, celelalte. Refuzul spune locul buclei (mijlocul
+cutiei, pe foaie; dintre mai multe, cea mai din stânga). Legătura se judecă pe marginea făcută o dată pe traseu (cutiile și
+indexul segmentelor), iar punctul de pe ancoră e `capatBucata` (bit cu bit capătul lui `bucataBuclei`): pieptenele cu 200 de
+capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe primite, octet cu octet; refuzurile, doar pe găurile
+izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
+otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
+H07, H10, H11 mutate pe codul nou.

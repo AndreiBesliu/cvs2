@@ -319,7 +319,7 @@ test('un cerc dedesubt: bucla închisă se taie dintr-o margine a intervalului o
   assert.equal(coborariL.length, 2, 'linia: două bucăți, oprită la x = 90');
 });
 
-test('refuzurile: tangenta, sub 10°, încrucișarea triplă, lângă capăt, prea aproape, altă latură, rampa intrării, despărțirea', () => {
+test('refuzurile: tangenta, sub 10°, încrucișarea triplă, lângă capăt, prea aproape, altă latură, rampa intrării, despărțirea, urechile', () => {
   const cazuri: ReadonlyArray<readonly [string, Liber, RegExp]> = [
     ['tangenta', doc(op({ incrucisari: INC }), [A, el('b', { tip: 'cerc', raza: 10 }, 60, 70)]), /se ating fără să se taie/],
     ['o bucată comună', doc(op({ incrucisari: INC }), [A, el('b', linie(50, 0), 30, 60)]), /se ating fără să se taie \(o bucată comună/],
@@ -330,8 +330,21 @@ test('refuzurile: tangenta, sub 10°, încrucișarea triplă, lângă capăt, pr
     ['pe exterior', doc(op({ latura: 'exterior', noduri: ['r'], incrucisari: INC }), [el('r', { tip: 'dreptunghi', latime: 40, inaltime: 30, razaColt: 0 }, 20, 20)]), /încrucișările împletite sunt doar ale profilului pe linie/],
     ['cu rampa intrării', doc(op({ rampa: { lungime: 10 }, incrucisari: INC })), /încrucișările împletite nu merg cu rampa intrării/],
     ['cu despărțirea foii', doc(op({ despartire: true, incrucisari: INC })), /încrucișările împletite nu merg cu despărțirea foii/],
+    // Auditul din 21.12, constatarea 8 (felia 3.Bt): urechile cerute dispăreau pe tăcute din program.
+    ['cu urechile', doc(op({ urechi: { numar: 3, latime: 4, grosime: 2 }, incrucisari: INC })), /încrucișările împletite nu merg cu urechile/],
   ];
   for (const [nume, d, re] of cazuri) assert.match(motiv(d), re, nume);
+});
+
+test('auditul din 21.12, constatarea 8: două cercuri care se taie, prin foaie, cu 3 urechi; fără încrucișări urechile sunt în program, cu ele se refuză', () => {
+  // Cercurile de rază 30, cu centrele la (45, 60) și (75, 60): se taie în (60, 60 ± √675). Foaia de 18, tăiată toată, urechile
+  // de 4 mm grosime: palierul lor, pe hârtie, la Z = −18 + 4 = −14.
+  const cercuri = [el('a', { tip: 'cerc', raza: 30 }, 45, 60), el('b', { tip: 'cerc', raza: 30 }, 75, 60)];
+  const urechi = { numar: 3, latime: 6, grosime: 4 };
+  const fara = program(doc(op({ adancime: 18, pas: 6, urechi }), cercuri));
+  const paliere = fara.miscari.filter((m) => (m.tip === 'taiere' || m.tip === 'arc') && m.la.Z !== undefined && Math.abs(m.la.Z + 14) < 1e-9);
+  assert.ok(paliere.length > 0, 'fără încrucișări, urechile sunt la Z −14');
+  assert.match(motiv(doc(op({ adancime: 18, pas: 6, urechi, incrucisari: INC }), cercuri)), /încrucișările împletite nu merg cu urechile/);
 });
 
 test('cu freza în V: lățimea din con la D; arcele căilor cu treceri de dedesubt devin coarde (sub 0,001 mm)', () => {

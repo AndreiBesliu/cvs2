@@ -2340,6 +2340,16 @@ rings). The kind is chosen under **Descent**:
   where it fits; after the helix, a full circle at depth, then the ring. Where the helix does not fit, the cutter goes down
   along the ring at the same angle, and the export summary says so.
 
+The ramp and the zigzag (and a helix that does not fit) do not go down on a ring shorter than π mm (for example the one in the
+middle of a pocket barely wider than the cutter): the cutter goes down on the first ring that is long enough, and the short ring
+is cut afterwards, at depth, linked from it in a straight line. If the short ring cannot be reached from where the cutter
+stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
+and links it from there. If it cannot be reached from that ring either, it is linked from any other ring cut in the pass: the
+cutter lifts, moves above it and goes down on the path already cut, at the plunge feed, then straight to the short ring. A short
+ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter, a small lobe beyond a channel
+narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge. The reason says where it is
+(X and Y on the sheet, as on the rulers) and what to do: choose plunging or a smaller cutter.
+
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths
 stay inside the pocket: on the ring, or on the helix's circle, in its piece.
@@ -2834,8 +2844,8 @@ operation. The path underneath stops at the **Gap (mm)** from the groove on top 
 **Ramp length (mm)**, **Linear** or **Smooth**; each pass cuts at most the step below the one before. The crossings are found
 exactly on the drawing; on Export, the toolpath refuses, with the reason and the place: paths that only touch, paths crossing
 at less than 10°, a point where three paths cross, a crossing next to the end of a path, and two crossings too close (the
-passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp or with splitting the
-sheet.
+passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp, with splitting the
+sheet or with tabs: with tabs ticked, the “Crossings” group shows the error and Export stays off.
 
 **Flip on the drawing…**, below the ramp shape, hides the window and shows the paths of the operation on the canvas, as a weave:
 at each crossing the path underneath is broken and the one on top runs over the gap. A click on a crossing flips it (the path

@@ -223,6 +223,40 @@ export function bucataBuclei(c: Contur, s: number, L: number): Contur {
 }
 
 /**
+ * Capătul bucății de la vârful 0 al buclei închise c, de lungime L (ultimul vârf al lui `bucataBuclei(c, 0, L)`), pentru multe L
+ * pe aceeași buclă (felia 3.Bt-6: căutarea punctului de unde se leagă o buclă amânată). Segmentele, lungimile și sumele lor se
+ * calculează o dată, cu aceleași operații ca în `bucataBuclei`, în aceeași ordine, deci punctul e același, bit cu bit; segmentul
+ * capătului se găsește prin înjumătățire.
+ */
+export function capatBucata(c: Contur): (L: number) => Punct {
+  if (!c.inchis) throw new RangeError('capătul bucății cere o buclă închisă');
+  const r = incepeLa(c, 0);
+  const start = r.varfuri[0]?.p ?? { x: 0, y: 0 };
+  const n = numarSegmente(r);
+  const seg = Array.from({ length: n }, (_, i) => {
+    const { a, b, s: sg } = segment(r, i);
+    return { a, b, Ls: lungimeSegment(a, b, sg), cerc: sg.tip === 'A' ? cerculArcului(a, b, sg.bulge) : undefined };
+  });
+  // s0[i]: suma lungimilor segmentelor dinaintea lui i, adunate în ordine, ca `s0 += Ls` din `bucataBuclei`.
+  const s0 = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) s0[i + 1] = s0[i]! + seg[i]!.Ls;
+  return (L: number): Punct => {
+    if (!(L > EPS_RUPTURA)) return start;
+    // Primul segment i cu s0[i] + Ls ≥ L − ε (în `bucataBuclei`, cele dinainte se iau întregi).
+    let lo = 0, hi = n;
+    while (lo < hi) {
+      const mij = (lo + hi) >> 1;
+      if (s0[mij + 1]! < L - EPS_RUPTURA) lo = mij + 1; else hi = mij;
+    }
+    const x = seg[lo];
+    if (!x) return start;
+    const f = x.Ls > 0 ? Math.min(1, (L - s0[lo]!) / x.Ls) : 1;
+    if (f * x.Ls <= EPS_RUPTURA) return x.a;
+    return punctPeSegment(x.a, x.b, x.cerc, f);
+  };
+}
+
+/**
  * Bucla închisă pornită din poziția s (ADR 0030 §4): un vârf la cel mult 1e-6 mm de s devine vârful 0; altfel segmentul
  * din s se taie acolo, o linie în două linii, un arc în două arce pe același cerc (baleiajele f·θ și (1 − f)·θ).
  */

@@ -108,3 +108,39 @@ test('într-un desen cu mai multe părți, una mai îngustă decât freza (2 mm,
   const bun = await exporta(documentCuMulte([[20, 20, 30, 20], [70, 20, 3.2, 30]], operatie()));
   assert.ok(bun.ok, bun.ok ? '' : bun.motiv);
 });
+
+test('ce e al profilului pe buzunarul incrustației (urechile, rampa, intrările, degajările, despărțirea, latura) e refuzat, ca la orice buzunar (auditul din 21.12; felia 3.Bt)', async () => {
+  // Până acum buzunarul incrustației le ignora pe tăcute: un buzunar obișnuit cu ele era refuzat, ea nu. Câmpurile ajung acolo doar
+  // dintr-un document adus din afară (fereastra exportului și rolurile nu le pun).
+  for (const [nume, camp] of [
+    ['urechile', { urechi: { numar: 3, latime: 4, grosime: 2 } }],
+    ['rampa', { rampa: { lungime: 10 } }],
+    ['intrările', { intrari: { raza: 3 } }],
+    ['degajările', { colturi: { tip: 'dog-bone' } }],
+    ['despărțirea', { despartire: true }],
+    ['latura', { latura: 'exterior' }],
+  ] as const) {
+    const r = await exporta(documentCu([20, 20, 30, 20], operatie(camp)));
+    assert.ok(!r.ok, nume);
+    assert.match(r.motiv, /un buzunar stă înăuntrul conturului, fără urechi, rampă, intrări, degajări sau despărțire/, nume);
+  }
+});
+
+test('buzunarul incrustației e regiunea lui: lângă un buzunar obișnuit de aceeași adâncime, lipit de el, nu intră în par-impar (felia 3.Bt, otrava D02)', async () => {
+  // Buzunarul obișnuit (20, 20, 60 × 40) și cel al incrustației (80, 20, 30 × 20) au latura x = 80 comună. Citite împreună,
+  // par-impar, s-ar atinge („unește-le întâi”); incrustația își are însă regiunea ei (ADR 0171), deci programul iese.
+  const obisnuit = { ...operatie({ id: 'o1', noduri: ['b'] }), incrustatie: undefined };
+  delete (obisnuit as Record<string, unknown>)['incrustatie'];
+  const r0 = incarca({
+    schema: 21, rev: 0,
+    piese: [
+      { id: 'p', radacina: { tip: 'element', id: 'a', matrice: { ...I, e: 80, f: 20 }, forma: { tip: 'dreptunghi', latime: 30, inaltime: 20, razaColt: 0 } }, operatii: [operatie()] },
+      { id: 'q', radacina: { tip: 'element', id: 'b', matrice: { ...I, e: 20, f: 20 }, forma: { tip: 'dreptunghi', latime: 60, inaltime: 40, razaColt: 0 } }, operatii: [obisnuit] },
+    ],
+    foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }, { id: 'j', piesa: 'q', x: 0, y: 0, rotire: 0 }] }],
+  });
+  if (!r0.ok) assert.fail(r0.motiv);
+  const r = await exporta(r0.doc);
+  assert.ok(r.ok, r.ok ? '' : r.motiv);
+  assert.equal(r.dopuri.length, 1);
+});

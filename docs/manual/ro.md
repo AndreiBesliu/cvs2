@@ -2253,6 +2253,16 @@ cere numărul ei (T); programul o schimbă după cea dinainte. Ele coboară drep
   încape; după elice, un cerc plin la adâncime, apoi inelul. Unde elicea nu încape, freza coboară pe inel, cu același unghi,
   iar rezumatul exportului spune asta.
 
+Rampa și zigzagul (și elicea care nu încape) nu coboară pe un inel mai scurt de π mm (de pildă cel din mijlocul unui buzunar
+care abia îl cuprinde pe al frezei): coborârea se face pe primul inel destul de lung, iar inelul scurt se taie după, la adâncime,
+legat de el în linie dreaptă. Dacă din locul în care a rămas freza nu se ajunge la el, freza merge mai departe pe inelul tăiat
+deja (fără să scoată material nou) până la primul punct de unde se ajunge, și îl leagă de acolo. Dacă nici de pe acel inel nu
+se ajunge, îl leagă de pe oricare alt inel tăiat în trecere: freza se ridică, vine deasupra lui și coboară pe drumul tăiat deja,
+cu avansul de plonjare, apoi merge drept la inelul scurt. Un inel scurt la care nu se ajunge de pe niciun inel tăiat (o gaură
+izolată abia mai mare decât freza, un lob mic de după un canal mai îngust decât freza) oprește exportul, oricare ar fi unghiul:
+pe el, coborârea ar fi o plonjare. Motivul spune unde e (X și Y pe foaie, ca pe rigle) și ce se poate face: alege plonjarea sau
+o freză mai mică.
+
 Fiecare coboară întâi, cu avansul de plonjare, până la fundul trecerii de dinainte (acolo materialul e deja scos), apoi taie
 în pantă cu un avans ales așa încât freza să nu coboare mai repede decât la plonjare. Drumurile coborârii stau în buzunar:
 pe inel sau pe cercul elicei, în bucata lui.
@@ -2725,7 +2735,8 @@ iar cealaltă nu taie lângă ea. Pe fiecare cale, încrucișările alternează 
 **Lungimea rampei (mm)**, **Liniară** sau **Lină**; fiecare trecere taie cel mult pasul sub cea de dinainte. Încrucișările se
 găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: căile care doar se ating, cele care se taie sub 10°,
 un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
-deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
+deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării, cu despărțirea foii și nici cu urechile: cu urechile bifate, grupul „Încrucișările”
+arată greșeala, iar Exportă rămâne oprit.
 
 **Inversează pe desen…**, sub forma rampei, ascunde fereastra și arată căile operației pe pânză, ca o împletitură: la fiecare
 încrucișare, calea de dedesubt e întreruptă, iar cea de deasupra trece peste gol. Un clic pe o încrucișare o întoarce (calea de
