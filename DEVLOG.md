@@ -24284,3 +24284,14 @@ reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele d
 **Completed:** 24.12. Docul din dreapta are filele Proprietăți și Unealta; cu Transformarea, fila ține ancora, colțurile, „Ce
 ține fix Alt” și înclinarea, plecate din bara de sus a Clasicului. Pornirea neschimbată (124,775 / 125). Proba întâi:
 `clasic.unealta.spec.ts` (8). Otrăvurile: `test/otravuri/28.2-38.py`.
+
+## 2026-12-24 — Felia 28.1↑v: tastatura și focusul, felia 11 din auditul din 21.12 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, amândouă (Recommended)”: după 28.2↑-38, felia 11 din
+`docs/linii/audit-21-12.md`, fiecare problemă reprodusă întâi pe `main`, cu proba roșie.
+
+**Started:** 24.12, 10:30.
+
+**Completed:** 24.12. Câmpul ghidajului, Escape în import și în relief, focusul întors, meniul foii, densitatea de pixeli,
+Spațiul la Alt+Tab. Proba întâi: `tastatura.focus.spec.ts` (6). Numerele după limbă rămân la sesiunea principală. Pornirea
++18 B (124,794 / 125). Otrăvurile: `test/otravuri/28.1v.py`.

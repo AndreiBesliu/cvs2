@@ -718,7 +718,7 @@ export function FileFoi(p: {
       {p.actiuni && meniu && meniuFoaie && (
         <div ref={cutieMeniu} className="file-foi-meniu" style={{ left: Math.max(0, meniu.x) }}>
           <Suspense fallback={null}>
-            <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} />
+            <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} focus={false} />
           </Suspense>
         </div>
       )}

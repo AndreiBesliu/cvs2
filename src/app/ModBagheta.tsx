@@ -109,11 +109,18 @@ export function ModBagheta({ cerere, doc, idFoaie, pePlansa, vedere: v, zona, ma
     cutie.addEventListener('pointerup', opreste as EventListener, true);
     window.addEventListener('keydown', tasta, true);
     window.addEventListener('keyup', tasta, true);
+    // Fereastra pierde focusul cu Spațiul ținut (Alt+Tab): ridicarea tastei ajunge în altă parte, deci Spațiul se uită aici, ca
+    // la pânză (felia 28.1↑v).
+    const uita = (): void => { spatiu = false; };
+    window.addEventListener('blur', uita);
+    document.addEventListener('visibilitychange', uita);
     return () => {
       cutie.removeEventListener('pointerdown', apasa as EventListener, true);
       cutie.removeEventListener('pointerup', opreste as EventListener, true);
       window.removeEventListener('keydown', tasta, true);
       window.removeEventListener('keyup', tasta, true);
+      window.removeEventListener('blur', uita);
+      document.removeEventListener('visibilitychange', uita);
     };
   }, []);
 

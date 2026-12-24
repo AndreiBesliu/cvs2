@@ -618,7 +618,9 @@ test('oglindirea (ADR 0054): butoanele din extensie și Shift+H / Shift+V; ce se
   expect(axa(b, 'Y')).toEqual(axa(a, 'Y'));
   expect(b).not.toEqual(a);
 
-  // Vertical, cu Shift+V (focusul pe butonul din extensie): Y-urile în oglindă.
+  // Vertical, cu Shift+V (focusul pe butonul din extensie): Y-urile în oglindă. După fereastra exportului, focusul se întoarce
+  // pe butonul ei din bara de sus (felia 28.1↑v), unde tastele desenului nu ajung; proba îl pune pe butonul din extensie.
+  await orizontal.focus();
   await page.keyboard.press('Shift+V');
   const c = await exportGcode(page);
   inOglinda(axa(b, 'Y'), axa(c, 'Y'));

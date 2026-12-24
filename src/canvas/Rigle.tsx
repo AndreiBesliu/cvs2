@@ -55,6 +55,7 @@ export function Rigle(p: Props): ReactElement {
   const radacina = useRef<HTMLDivElement | null>(null);
   const [tragere, setTragere] = useState<Tragere | null>(null);
   const [editat, setEditat] = useState<{ readonly id: string; readonly text: string } | null>(null);
+  // Câmpul poziției deschis și încă neînchis (Enter, Escape sau ieșirea din câmp îl închid o singură dată).
   // Riglele urmează foaia și pe sub bare și panouri (ADR 0060 §2): limita lor e pânza întreagă, nu zona liberă.
   const pana = { x: 0, y: 0, w: latime, h: inaltime };
   const poz = pozitiaRiglelor(v, pana, p.foaie, GROSIME_RIGLA);
@@ -270,10 +271,12 @@ export function Rigle(p: Props): ReactElement {
         if (!g) return null;
         const pozPx = g.axa === 'x' ? sx(g.poz) : sy(g.poz);
         const stil = g.axa === 'x' ? { left: pozPx + 6, top: (rs?.y ?? z.y) + GROSIME_RIGLA + 4 } : { top: pozPx + 6, left: (rl?.x ?? z.x) + GROSIME_RIGLA + 4 };
+        // Enter și ieșirea din câmp aplică valoarea, ca orice câmp al aplicației (felia 28.1↑v); Escape o aruncă. Câmpul scos
+        // din pagină de Enter sau de Escape nu mai trimite `blur`, deci nu se aplică de două ori.
         const aplica = (): void => {
           const n = p.citestePoz(editat.text);
           setEditat(null);
-          if (n !== null) p.onMuta(g.id, n);
+          if (n !== null && n !== g.poz) p.onMuta(g.id, n);
         };
         return (
           <input className="ghidaj-camp" style={stil} autoFocus value={editat.text} aria-label={p.eticheta('poz', editat.text)} data-testid="ghidaj-camp"
@@ -283,7 +286,7 @@ export function Rigle(p: Props): ReactElement {
               else if (e.key === 'Escape') setEditat(null);
               e.stopPropagation();
             }}
-            onBlur={() => { setEditat(null); }} />
+            onBlur={aplica} />
         );
       })() : null}
     </div>

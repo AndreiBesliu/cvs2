@@ -677,3 +677,38 @@ dreapta-jos al planșei. A răspuns: **„Da la amândouă”**, cu recomandări
   acopere ~2 % din colțul ei din dreapta-jos. **Owner-ul, pe 15.12: „Lasă neocolit”**: rămâne neocolit, ca în Atelier. Regiunea
   `panza` intră în drumul lui F6 și în Insule, după desen. Pornirea, la 0,1 kB, neschimbată (117,0; rândul din date, câteva
   zeci de octeți); cu Atelierul, 123,9 → 124,0 / 125 (regulile coloanei lui).
+
+## Implementarea (28.1↑v): tastatura și focusul (felia 11 din auditul din 21.12)
+
+Cerută de sesiunea principală pe 24.12, cu cuvântul owner-ului („Da, amândouă (Recommended)”), din
+`docs/linii/audit-21-12.md`, punctul 11. Fiecare problemă a fost reprodusă întâi pe `main`, cu proba roșie
+(`test/e2e/tastatura.focus.spec.ts`, 6 probe, toate căzute pe codul de dinainte):
+
+- **Câmpul ghidajului** (dublu clic pe ghidaj): ieșirea din câmp aplică valoarea, ca orice câmp al aplicației (înainte o
+  arunca); Escape renunță; Enter, apoi ieșirea, aplică o singură dată (un pas de anulare).
+- **Escape în dialogul importului și în fereastra reliefului** trece prin ascultătorul comun (`useEscapeFereastra`): închide
+  fereastra și nu mai ajunge la desen (înainte scotea și unealta Transformare).
+- **Focusul se întoarce pe butonul care a deschis fereastra** (exportul deschis din tastatură, contul): `src/ui/focusInapoi.ts`,
+  adus de modulul editării, ține ultimul element cu focus din afara ferestrelor și, când ultima fereastră (`aria-modal`)
+  pleacă și focusul a căzut pe pagină, îl pune înapoi, după randarea care scoate `inert` de pe aplicație. Un focus pierdut
+  fiindcă aplicația a devenit inertă nu se uită; un clic pe pânză (focusul plecat spre nimic) îl uită.
+- **Meniul foii** deschis din ⋯ ia focusul pe primul rând, iar Escape îl închide și întoarce focusul pe ⋯; întrebarea „Șterge
+  foaia” (în meniu și pe rândul foii de pe pânză) ia focusul pe „Renunță”, iar Escape renunță. Filele foilor din Clasic își
+  țin focusul pe filă (28.2↑-32: săgețile trec pe altă filă), deci acolo meniul nu-l mută (`focus={false}`).
+- **Densitatea de pixeli:** fereastra mutată pe un monitor cu altă densitate își păstrează mărimea în pagină, deci observatorul
+  pânzei tăcea, iar desenul rămânea neclar. `src/ui/densitate.ts` (în modulul editării) urmărește interogarea densității și
+  trimite `resize`, pe care pânza îl ascultă. **Proba trimite ea `resize`:** emularea din DevTools schimbă densitatea fără
+  niciun eveniment, deci ramura interogării nu se poate proba în browserul probelor.
+- **Spațiul la Alt+Tab:** modurile urechilor, încrucișărilor și baghetei uită Spațiul când fereastra pierde focusul sau fila
+  trece în fundal, ca pânza. Proba și otrăvurile sunt pe modul urechilor; celelalte două au același cod.
+- **Cu focusul întors pe butonul exportului din bara de sus, tastele desenului nu ajung la el** (cum era deja pentru orice
+  buton al barei de sus); o probă veche (`editare.spec.ts`, oglindirea) presupunea că focusul cade pe pagină după export: acum
+  pune focusul pe butonul din extensie, cum spunea comentariul ei.
+- **Nefăcut aici:** numerele cotelor din panoul Proprietăți scrise cu punct și în română (punctul 7): textul e citit de
+  probele altor linii, în 26 de fișiere; e la sesiunea principală.
+
+Pornirea: 117,467 → 117,485 kB (+18 B, ascultătorul `resize` al pânzei; restul stă în modulul editării); cu ușa și cu
+Atelierul, 124,775 → 124,794 / 125. **Otrăvurile:** `test/otravuri/28.1v.py`. Două au scăpat întâi și au arătat cod de
+prisos, scos (garda câmpului ghidajului, amânarea întoarcerii focusului); Escape fără `stopPropagation` în ascultătorul
+comun scapă, practic echivalent (`preventDefault` oprește singur tastele desenului).
+

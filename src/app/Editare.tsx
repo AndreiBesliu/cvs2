@@ -47,6 +47,8 @@ import {
 } from './desenCalcul.ts';
 import type { CerereCote } from './Cote.tsx';
 import { ancoraPanou } from './ancoraPanou.ts';
+import { instaleazaFocusInapoi } from '../ui/focusInapoi.ts';
+import { urmaresteDensitatea } from '../ui/densitate.ts';
 // Calculul acțiunilor `foaie.ghidaje` și `document.muta-instantele` se înregistrează odată cu modulul ăsta.
 import { comandaDesenCota, motivCopiereRetea, motivDesen } from '../ui/actiuniDocumentCalcul.ts';
 import type { FormaNoua } from '../ui/actiuniDocument.ts';
@@ -1030,6 +1032,8 @@ export function Editare(p: ProprietatiEditare): ReactElement | null {
     ancoraPanou.pune(ancoraInPanou ? { x: ancoraInPanou.x, y: ancoraInPanou.y, muta: mutaAncoraStabil } : null);
   }, [ancoraInPanou?.x, ancoraInPanou?.y, mutaAncoraStabil]);
   useEffect(() => () => { ancoraPanou.pune(null); }, []);
+  // Focusul înapoi pe ce a deschis o fereastră (felia 28.1↑v): o dată pe pagină.
+  useEffect(() => { instaleazaFocusInapoi(); urmaresteDensitatea(); }, []);
   const [liniiDesen, setLiniiDesen] = useState<readonly LinieGhid[]>([]);
   // Liniile de aliniere ale mânerului lipit (ADR 0055), cât se trage.
   const [liniiManere, setLiniiManere] = useState<readonly LinieGhid[]>([]);
