@@ -166,6 +166,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 24.12.2026, la prânz (după unirea 353)
+
+- `main` = `27e1db83e`: 10.9↑g și 10.9↑g-2 (filtrul pe cutii la intrări, cu marja). Linia tăierii face 10.9↑g-3 (doar probe și comentarii, din recenzia w602n2raa); nu pornește altceva fără cuvântul owner-ului.
+- **3.Bt-5** (`/home/user/cvs2-cam`, agentul Opus): legarea buclei amânate de pe inelul tocmai tăiat, apoi refuzul buclei sub π mm la care freza nu ajunge (owner-ul: „Refuz, ca elicea”), cu măsurarea pe corpusurile recenziei lui 3.Bt-4 (`rec-3Bt4-lucru`) înaintea commit-ului; dacă iese refuzat altceva decât o gaură izolată, agentul se oprește și raportează.
+- **3.Bu-4** (`/home/user/cvs2-ext`, același agent ca la 3.Bu-3): „Pornește oricum” din avertismentul WiFi judecă planul contului; avertismentul se golește la deconectare; un `incarca` al unei extensii oprite între timp nu mai deschide fereastra; motivele vizibile (nu doar în `title`); ADR 0154 îndreptat (paleta judecă contul, golul era caseta WiFi). Completul lui 3.Bu-3 (51560037523) rulează.
+- **Linia aranjamentelor:** 28.2↑-49 (reparațiile lui 28.2↑-38), apoi 28.1↑v-3 (recenzia lui 28.1↑v: focusul întors și după un clic de maus, contra ADR 0254 în Clasic; câmpul ghidajului care mută ghidajul fără nicio schimbare; Escape în fonturi și „Din CSV…”; Spațiul în modul imaginii). 28.1↑v-2 (numerele după limbă) așteaptă raportul și recenzia. Pornirea: +18 B acceptați (124,794 / 125).
+- **Recenziile:** `agent.yml` cade tot la limita contului API (până pe 01.01.2027): workflow-uri pe lentile, din sesiune. Numele feliei la `agent.yml` nu primește spații (doar litere, cifre, puncte, ↑, … și liniuțe).
+
 ## Starea pe 24.12.2026, dimineața (auditul: feliile 4 și 5, liniile tăierii și aranjamentelor)
 
 - Owner-ul, la „ok, continua”: „4 și 5 (Recommended)”, „Da, amândouă (Recommended)”, „Da, acum” (28.2↑-38).
