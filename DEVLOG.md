@@ -24278,7 +24278,7 @@ reparațiilor, 51489579081, commit-ul „3.Bs-i”); nota lui P03 și numerele d
 
 **Prompt:** sesiunea principală, felia 10 din auditul din 21.12, pornită de owner („Da, amândouă (Recommended)”).
 
-**Started:** 24.12, 08:25.
+**Started:** 24.12, 06:25.
 
 **Completed:** 24.12. Condiția c a intrărilor (ADR 0030 §3) trece prin `departeDeBucla`, cu cutia semicercului, ca la
 degajări. Contorul `contorApropieri` (doar pentru probe), proba pe numărători, otrăvurile 10.9g 5 / 5; programul, octet cu
@@ -24353,3 +24353,36 @@ văzut doar când pornirea a plecat; o lucrare trimisă încă pe drum la închi
 probele celor două mutații care scăpau. Probele întâi (două noi și trei schimbate în browser, trei unitare), ADR 0154
 („A patra recenzie”, șapte în browser la 3.Bu-4, „Ce nu s-a făcut”), manualul, comentariile din `src/app/lucrare.ts`, ora
 lui 3.Bu-2, otrăvurile V01–V13 (13 / 13; cele mutate, E11, X02, Z04 și `29.A-e2b` L03, prinse).
+
+## 2026-12-24 — Felia 10.9↑g-5: buclele tăieturii proprii, la ambele bucle (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-4 (două lentile, fiecare cu un sceptic): proba buclelor tăieturii
+proprii judeca doar a doua buclă, plus trei mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 14:58.
+
+**Completed:** 24.12, 15:00. Haltera simetrică (H12, sora sărită doar la prima buclă; H13, doar la a doua), în
+`cam.intrari.perechi.test.ts`; nota marjei îndreptată, golul cutiei semicercului notat; orele de sfârșit ale lui 10.9↑g … g-4,
+ale commit-urilor. Otrăvurile 10.9g 12 / 12.
+
+## 2026-12-24 — Felia 10.9↑g-4: probele filtrului pe cutii, fără goluri (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia lui 10.9↑g-3 (două lentile, fiecare cu un sceptic): un gol în probă (haltera
+deosebea doar cutia primei bucle) și cinci mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 12:25.
+
+**Completed:** 24.12. A doua insulă a halterei (H10, cutia ultimei bucle), gărzile documentului la ulp și nota marjei, haltera
+cu peretele de 0,8 mm (H11, buclele tăieturii proprii sărite), în `cam.intrari.perechi.test.ts`; H01–H03 pe setul „pe”, H08
+scoasă; fișa lui 10.9↑g-3 îndreptată (trei probe noi). Otrăvurile 10.9g 10 / 10.
+
+## 2026-12-24 — Felia 10.9↑g-3: probele filtrului pe cutii, pe fiecare ramură (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenzia de rezervă a lui 10.9↑g și g-2 (trei recenzenți, fiecare cu un sceptic): cinci
+mărunțișuri, doar în probe și documente.
+
+**Started:** 24.12, 10:35.
+
+**Completed:** 24.12. Documentul la ulp al recenziei (H07, fără `, true`), grila la 44 mm (H08, cutia buclei) și haltera cu
+două bucle cu urechi (H09, cutia primei bucle), în `cam.intrari.perechi.test.ts`; comentariile probei și orele lui 10.9↑g
+(UTC), îndreptate. Otrăvurile 10.9g 9 / 9.
