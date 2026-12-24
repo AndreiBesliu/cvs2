@@ -1088,3 +1088,5 @@ ascuns”.**
   Escape și cele trei mărimi; redeschiderea docului și trecerea din Insule mergeau deja, iar acum au otrava lor; proba 5 din `clasic.unealta.recenzie.spec.ts` cere și panoul
   închis și previzualizarea plecată.
 - **Otrăvurile 28.2-50:** 6 / 6; R10 (28.2-49), scoasă odată cu efectul ei.
+- **Găsit de completul feliei:** `bara.selectie.zona.spec.ts` scria în câmpurile formei după ce alegea Transformarea; în Clasic,
+  ele stau acum pe fila Proprietăți, deci proba trece întâi pe ea.
