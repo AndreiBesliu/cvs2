@@ -162,6 +162,19 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 - **Interfața:** convențională (meniul contului derulant, capul din starea locală); o schimbare de design trece întâi
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
+- **Modelele pe sarcini** (24.12, „o sa vreau sa asignezi task-uri folosind modelele adecvate pentru task”): ce mișcă mașina
+  (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
+  traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
+
+## Starea pe 24.12.2026, dimineața (auditul: feliile 4 și 5, liniile tăierii și aranjamentelor)
+
+- Owner-ul, la „ok, continua”: „4 și 5 (Recommended)”, „Da, amândouă (Recommended)”, „Da, acum” (28.2↑-38).
+- **3.Bt** (felia 4, CAM; ADR 0153): pe `wip/audit-4-cam` (`faef28090`), în worktree-ul `/home/user/cvs2-cam`; rapidul și completul
+  pornite, otrăvurile dintr-o clonă. Mișcă mașina, deci două recenzii (Opus 5.5 și 5.6) înaintea unirii.
+- **3.Bu** (felia 5, extensiile și mașina; ADR 0154): pe `wip/audit-5-extensii`, în `/home/user/cvs2-ext`, după 3.Bt.
+- **Linia tăierii:** felia 10 (filtrul pe cutii la intrări, `src/cam/job.ts`), programul octet cu octet; atinge `job.ts`, deci
+  două recenzii. **Linia aranjamentelor:** 28.2↑-38 (ancora și înclinarea în fila Unealta a Clasicului), apoi felia 11.
+- **Pe test:** `00dfee48b` (unirea 352), versiunea verificată pe adresă.
 
 ## Starea pe 24.12.2026, dimineața (după unirea 352)
 
