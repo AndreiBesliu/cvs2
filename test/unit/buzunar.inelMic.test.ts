@@ -12,6 +12,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { programDinDocument } from '../../src/cam/job.ts';
+import { mutariCoborareScurta, textTure, tureCoborareScurta } from '../../src/cam/buzunar.ts';
+import type { Contur } from '../../src/geom/contur.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
@@ -101,6 +103,50 @@ test('buzunarul cât freza (raza 3,0005: un singur inel, de 0,003 mm): rampa, zi
   }
   const p = program(doc(3.0005, { fel: 'plonjare' }));
   assert.ok(p.program.miscari.length < 100, `${p.program.miscari.length} mutări`);
+});
+
+/** Același document, cu alt pas pe trecere (adâncimea rămâne 6 mm). */
+function cuPas(d: Liber, pas: number): Liber {
+  const c = structuredClone(d) as { piese: Array<{ operatii: Array<Liber> }> };
+  c.piese[0]!.operatii[0]!.pas = pas;
+  return c as unknown as Liber;
+}
+
+// Recenzia lui 3.Bt-2: plafonul se socotea pe o singură trecere, deci bucla aproape punct trecea din nou cu mii de ture. Pe
+// hârtie: cercul de rază 3,001 are un singur inel, de rază 0,001 (P = 0,00628 mm): 3 mm la 3° fac ⌈3 / (P · tan 3°)⌉ = 9 111
+// ture pe trecere, (9 112) · 2 segmente = 18 224 ≤ 20 000; pe toată adâncimea, 2 · 18 224 > 20 000. Iar raza 3,0005 cu pasul
+// 1 mm (6 treceri) făcea 6 074 de ture pe trecere: plafonul pe trecere o lăsa, cel pe adâncime nu.
+test('plafonul coborârii pe o buclă scurtă e pe toată adâncimea, nu pe trecere: bucla aproape punct se refuză oricare ar fi pasul', () => {
+  for (const [r, pas, bucla] of [[3.001, 3, '0.006'], [3.0005, 1, '0.003'], [3.0005, 0.5, '0.003']] as const) {
+    for (const cob of [RAMPA, ZIGZAG]) {
+      const j = programDinDocument(deschis(cuPas(doc(r, cob), pas)));
+      assert.equal(j.ok, false, `raza ${r}, pasul ${pas}, ${JSON.stringify(cob)}: ${j.ok ? j.avertismente.join(' | ') : ''}`);
+      if (!j.ok) assert.match(j.motiv, new RegExp(`are ${bucla.replace('.', '\\.')} mm, .*coborârea nu se poate face pe ea`));
+    }
+  }
+});
+
+/** O buclă pătrată de latura `l` (perimetrul 4·l), 4 segmente. */
+const patrat = (l: number): Contur => ({
+  inchis: true, varfuri: [[0, 0], [l, 0], [l, l], [0, l]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: { tip: 'L' as const } })),
+});
+
+test('turele coborârii pe o buclă scurtă: rampa pe toată bucla, zigzagul pe lungimea lui, când e mai scurtă decât bucla', () => {
+  // Bucla de 2 mm, 3 mm la 3°: rampa ⌈3 / (2 · tan 3°)⌉ = 29; zigzagul de 1 mm ⌈3 / (1 · tan 3°)⌉ = 58; zigzagul de 20 mm merge
+  // pe toată bucla, deci tot 29.
+  assert.equal(tureCoborareScurta(patrat(0.5), RAMPA as never, 3), 29);
+  assert.equal(tureCoborareScurta(patrat(0.5), { fel: 'zigzag', unghi: 3, lungime: 1 }, 3), 58);
+  assert.equal(tureCoborareScurta(patrat(0.5), ZIGZAG as never, 3), 29);
+  assert.equal(tureCoborareScurta(patrat(0.5), { fel: 'elice', unghi: 3, raza: 3 }, 3), 29);
+  // Pe toată adâncimea: fiecare trecere, turele ei plus tura plină, înmulțite cu segmentele buclei. 6 mm în 2 treceri:
+  // 2 · (29 + 1) · 4 = 240; în 6 treceri de 1 mm (⌈1 / (2 · tan 3°)⌉ = 10): 6 · 11 · 4 = 264.
+  assert.equal(mutariCoborareScurta(patrat(0.5), RAMPA as never, [3, 6]), 240);
+  assert.equal(mutariCoborareScurta(patrat(0.5), RAMPA as never, [1, 2, 3, 4, 5, 6]), 264);
+});
+
+test('numărul turelor în avertisment, cu acordul românesc', () => {
+  assert.deepEqual([1, 2, 19, 20, 52, 100, 101, 119, 120, 164].map(textTure),
+    ['1 tură', '2 ture', '19 ture', '20 de ture', '52 de ture', '100 de ture', '101 ture', '119 ture', '120 de ture', '164 de ture']);
 });
 
 test('un inel scurt dar de cel puțin π mm (raza 0,6, la cercul de 12,6 − 2,4 + 0,6 = 3,6 + …) rămâne cum era: coborârea pe el', () => {
@@ -193,6 +239,8 @@ for (const [nume, cob] of [['rampa', RAMPA], ['zigzagul', ZIGZAG]] as const) {
     if (cob === RAMPA) {
       assert.deepEqual(a, ['i/e: bucla de la 10.200 mm de contur are 1.101 mm, mai puțin de 3.142 mm, iar de pe un inel mai lung nu se ajunge '
         + 'la ea: coborârea se face pe ea, în 52 de ture'], JSON.stringify(j.avertismente));
+    } else {
+      assert.deepEqual(a, [], JSON.stringify(j.avertismente));
     }
     const d = deschis(stea(cob));
     const r = await calculeazaExportul(d, { origine: 'stanga-jos', z0: 'sus' });

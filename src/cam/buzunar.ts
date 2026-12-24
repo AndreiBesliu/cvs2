@@ -38,6 +38,32 @@ export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;
  * din recenzie): acolo coborârea se face pe ea, ca înainte de 3.Bt. Peste plafon (bucla aproape punct: mii de ture), refuzul.
  */
 export const MISCARI_COBORARE_SCURTA = 20000;
+
+/**
+ * Turele coborârii pe o buclă scurtă la o trecere de `dd` mm: rampa (și elicea care nu încape) merge pe toată bucla, zigzagul
+ * pe lungimea lui, dacă e mai scurtă decât bucla (ca în `intrareRampa` și `intrareZigzag`).
+ */
+export function tureCoborareScurta(b: Contur, cob: Coborare, dd: number): number {
+  if (cob.fel === 'plonjare') return 1;
+  const P = lungimeBucla(b);
+  return rampeZigzag(dd, cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P, cob.unghi);
+}
+
+/**
+ * Mutările coborârii pe o buclă scurtă, pe toată adâncimea operației (recenzia lui 3.Bt-2): la fiecare trecere, turele ei plus
+ * tura plină, câte un segment pe tură. Pe adâncimea întreagă, nu pe trecere: altfel un pas mai mic lasă bucla aproape punct să
+ * treacă, cu mii de ture pe fiecare trecere.
+ */
+export function mutariCoborareScurta(b: Contur, cob: Coborare, adancimi: readonly number[]): number {
+  let n = 0;
+  for (const [k, d] of adancimi.entries()) n += tureCoborareScurta(b, cob, d - (k === 0 ? 0 : (adancimi[k - 1] ?? 0))) + 1;
+  return n * numarSegmente(b);
+}
+
+/** „1 tură”, „5 ture”, „20 de ture”, cu acordul românesc. */
+export function textTure(n: number): string {
+  return n === 1 ? '1 tură' : n % 100 === 0 || n % 100 >= 20 ? `${n} de ture` : `${n} ture`;
+}
 /** Semnul lui `intra`: bucla e prea scurtă pentru coborâre, deci se taie după, de pe un inel mai lung (ADR 0153 §2). */
 const SCURTA = Symbol('bucla scurtă');
 
@@ -367,11 +393,10 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       if (e) return { ok: false, motiv: e };
     }
     // O buclă scurtă la care nu se ajunge de pe niciun inel lung: coborârea se face pe ea, ca înainte de 3.Bt, cât are cel mult
-    // MISCARI_COBORARE_SCURTA mutări (rampa sau zigzagul pe toată bucla, `rampeZigzag` ture, apoi tura plină); apoi, de pe ea,
-    // se încearcă din nou celelalte.
+    // MISCARI_COBORARE_SCURTA mutări pe toată adâncimea operației (`mutariCoborareScurta`); apoi, de pe ea, se încearcă din nou
+    // celelalte.
     if (cob.fel !== 'plonjare') {
-      const ture = (b: Contur): number => rampeZigzag(d - dp, lungimeBucla(b), cob.unghi);
-      const mica = (x: { readonly b: Contur }): boolean => (ture(x.b) + 1) * numarSegmente(x.b) <= MISCARI_COBORARE_SCURTA;
+      const mica = (x: { readonly b: Contur }): boolean => mutariCoborareScurta(x.b, cob, p.adancimi) <= MISCARI_COBORARE_SCURTA;
       for (let k = amanate.findIndex(mica); k >= 0; k = amanate.findIndex(mica)) {
         const x = amanate.splice(k, 1)[0]!;
         const r = intra(x.b, x.inel, d, dp, true);
@@ -379,10 +404,9 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         if (r === SCURTA) { amanate.unshift(x); break; }
         if (typeof r === 'string') return { ok: false, motiv: r };
         la = r;
-        const n = ture(x.b);
         avertismente.add(`bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
           + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm, iar de pe un inel mai lung nu se ajunge la ea: coborârea se face pe ea, în `
-          + `${n % 100 === 0 || n % 100 >= 20 ? `${n} de ture` : `${n} ture`}`);
+          + textTure(tureCoborareScurta(x.b, cob, d - dp)));
         const e = taieAmanate();
         if (e) return { ok: false, motiv: e };
       }

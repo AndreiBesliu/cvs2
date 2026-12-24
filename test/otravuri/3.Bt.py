@@ -47,7 +47,7 @@ o('C09', BZ, '      const e = taieAmanate();\n      if (e) return { ok: false, m
 o('C10', BZ, '    const ramasa = amanate[0];', '    const ramasa = undefined as typeof amanate[0] | undefined;', 'b',
   'o buclă la care nu se ajunge e lăsată netăiată, fără refuz (buzunarul cât freza, lobul de după canal)')
 # ── Coborârea pe o buclă scurtă la care nu se ajunge (completarea din recenzie) ──────────────────────────────────────────
-o('C11', BZ, "    if (cob.fel !== 'plonjare') {\n      const ture", "    if (false) {\n      const ture", 'b',
+o('C11', BZ, "    if (cob.fel !== 'plonjare') {\n      const mica", "    if (false) {\n      const mica", 'b',
   'fără coborârea pe bucla la care nu se ajunge: steaua și ganterele, refuzate (cum era în prima formă a lui 3.Bt)')
 o('C12', BZ, ' <= MISCARI_COBORARE_SCURTA;', ' <= Infinity;', 'b',
   'fără plafon: rampa se înfășoară de ~19 000 de ori pe bucla de 0,003 mm a buzunarului cât freza (auditul, constatarea 9)')
@@ -63,6 +63,16 @@ o('D01', JB, "    if (t.tip !== 'buzunar') continue;\n", "    if (t.tip !== 'buz
   'buzunarul incrustației iar ignoră pe tăcute urechile, rampa, intrările, degajările, despărțirea și latura')
 o('D02', JB, "    if (aparte(t)) continue;\n    if (esteCaleDeschisa(t.forma))", "    if (esteCaleDeschisa(t.forma))", 'i',
   'buzunarul incrustației intră între buzunarele foii (insulele, par-impar), deși e regiunea lui')
+
+# 3.Bt-3: plafonul pe toată adâncimea (recenzia de rezervă a lui 3.Bt-2), zigzagul pe lungimea lui, acordul.
+o('C17', BZ, 'mutariCoborareScurta(x.b, cob, p.adancimi) <= MISCARI', '(tureCoborareScurta(x.b, cob, d - dp) + 1) * numarSegmente(x.b) <= MISCARI', 'b',
+  'plafonul înapoi pe o singură trecere: bucla de 0,006 mm trece cu 9 111 ture pe trecere')
+o('C18', BZ, "cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P", 'P', 'b', 'zigzagul socotit pe toată bucla, nu pe lungimea lui')
+o('C19', BZ, '(adancimi[k - 1] ?? 0))) + 1;', '(adancimi[k - 1] ?? 0)));', 'b', 'tura plină de la fiecare trecere nu se mai numără')
+o('C20', BZ, 'd - (k === 0 ? 0 : (adancimi[k - 1] ?? 0))', 'd', 'b', 'fiecare trecere socotită cu toată adâncimea de până la ea')
+o('C21', BZ, "n === 1 ? '1 tură' : ", '', 'b', 'o singură tură scrisă „1 ture”')
+o('C22', BZ, 'textTure(tureCoborareScurta(x.b, cob, d - dp))', 'textTure(tureCoborareScurta(x.b, cob, d))', 'b',
+  'avertismentul socotește turele cu adâncimea întreagă: la a doua trecere apare un al doilea avertisment, cu alt număr')
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],

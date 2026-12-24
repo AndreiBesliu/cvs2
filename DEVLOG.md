@@ -24295,3 +24295,14 @@ suita unitară întreagă, verde; otrăvurile în `test/otravuri/3.Bt.py`; F04 d
 **Completed:** 24.12. Bucla scurtă la care nu se ajunge legat primește coborârea pe ea, ca înainte de 3.Bt, cât are cel mult
 20 000 de mutări; doar bucla aproape punct se refuză. Probele (steaua, canalul în L, ganterele, elicea care încape), ADR 0153,
 manualul în ambele limbi, otrăvurile C11–C16.
+
+## 2026-12-24 — Felia 3.Bt-3: plafonul coborârii pe toată adâncimea (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-2 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:35.
+
+**Completed:** 24.12. Plafonul coborârii pe o buclă scurtă se socotește pe toată adâncimea operației (`mutariCoborareScurta`),
+nu pe o trecere: bucla aproape punct se refuză oricare ar fi pasul (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5). Zigzagul
+mai scurt decât bucla își numără turele pe lungimea lui; „1 tură”. Probele întâi (căzute pe plafonul pe trecere), ADR 0153,
+manualul, otrăvurile C17–C22. Cele 1 200 de stele la întâmplare nu se refuză.

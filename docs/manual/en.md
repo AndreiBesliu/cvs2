@@ -2344,8 +2344,8 @@ The ramp and the zigzag (and a helix that does not fit) do not go down on a ring
 middle of a pocket barely wider than the cutter): the cutter goes down on the first ring that is long enough, and the short ring
 is cut afterwards, at depth, linked from it. Where the short ring cannot be reached from a long one in a straight line, the
 cutter goes down on it, as before, with a warning that says how many turns it makes. Only a ring that is almost a point
-(thousands of turns, for example a round pocket the size of the cutter) stops the export, with the reason: choose plunging or a
-smaller cutter.
+(thousands of turns over the whole depth, for example a round pocket the size of the cutter) stops the export, whatever the depth
+per pass, with the reason: choose plunging or a smaller cutter.
 
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths
