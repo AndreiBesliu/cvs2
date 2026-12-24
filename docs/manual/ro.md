@@ -2253,6 +2253,16 @@ cere numărul ei (T); programul o schimbă după cea dinainte. Ele coboară drep
   încape; după elice, un cerc plin la adâncime, apoi inelul. Unde elicea nu încape, freza coboară pe inel, cu același unghi,
   iar rezumatul exportului spune asta.
 
+Rampa și zigzagul (și elicea care nu încape) nu coboară pe un inel mai scurt de π mm (de pildă cel din mijlocul unui buzunar
+care abia îl cuprinde pe al frezei): coborârea se face pe primul inel destul de lung, iar inelul scurt se taie după, la adâncime,
+legat de el în linie dreaptă. Dacă din locul în care a rămas freza nu se ajunge la el, freza merge mai departe pe inelul tăiat
+deja (fără să scoată material nou) până la primul punct de unde se ajunge, și îl leagă de acolo. Dacă nici de pe acel inel nu
+se ajunge, îl leagă de pe oricare alt inel tăiat în trecere: freza se ridică, vine deasupra lui și coboară pe drumul tăiat deja,
+cu avansul de plonjare, apoi merge drept la inelul scurt. Un inel scurt la care nu se ajunge de pe niciun inel tăiat (o gaură
+izolată abia mai mare decât freza, un lob mic de după un canal mai îngust decât freza) oprește exportul, oricare ar fi unghiul:
+pe el, coborârea ar fi o plonjare. Motivul spune unde e (X și Y pe foaie, ca pe rigle) și ce se poate face: alege plonjarea sau
+o freză mai mică.
+
 Fiecare coboară întâi, cu avansul de plonjare, până la fundul trecerii de dinainte (acolo materialul e deja scos), apoi taie
 în pantă cu un avans ales așa încât freza să nu coboare mai repede decât la plonjare. Drumurile coborârii stau în buzunar:
 pe inel sau pe cercul elicei, în bucata lui.
@@ -2725,7 +2735,8 @@ iar cealaltă nu taie lângă ea. Pe fiecare cale, încrucișările alternează 
 **Lungimea rampei (mm)**, **Liniară** sau **Lină**; fiecare trecere taie cel mult pasul sub cea de dinainte. Încrucișările se
 găsesc exact pe desen; la Exportă, lucrarea refuză, cu motivul și locul: căile care doar se ating, cele care se taie sub 10°,
 un punct prin care trec trei căi, o încrucișare lângă capătul unei căi și două încrucișări prea apropiate (trecerea de
-deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării și nici cu despărțirea foii.
+deasupra a uneia ar cădea pe rampa celeilalte). Încrucișările nu merg cu rampa intrării, cu despărțirea foii și nici cu urechile: cu urechile bifate, grupul „Încrucișările”
+arată greșeala, iar Exportă rămâne oprit.
 
 **Inversează pe desen…**, sub forma rampei, ascunde fereastra și arată căile operației pe pânză, ca o împletitură: la fiecare
 încrucișare, calea de dedesubt e întreruptă, iar cea de deasupra trece peste gol. Un clic pe o încrucișare o întoarce (calea de
@@ -3077,7 +3088,9 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
      pasul 1**, sau caută-l în toată rețeaua.
 - **Prin WiFi, legătura poate cădea.** Atunci mașina termină ce are în memorie și se oprește, iar panoul nu mai poate trimite
   Pauză sau Oprește, ca la un cablu scos. De aceea, la prima pornire a unui program prin WiFi, panoul spune asta întâi:
-  **Pornește oricum** sau **Renunță**. Oprirea de urgență a mașinii rămâne cea fizică.
+  **Pornește oricum** sau **Renunță**. Avertismentul revine până pornește o lucrare: un **Pornește oricum** care n-a pornit
+  nimic (planul, o confirmare refuzată) îl arată din nou la **Pornește**-ul următor. Oprirea de urgență a mașinii rămâne cea
+  fizică.
 - **Starea** vine din rapoartele mașinii (de 5 ori pe secundă): Idle, Run, Hold:0 (oprită), Hold:1 (încă frânează), Alarm, și
   poziția (de lucru, când se știe; altfel a mașinii).
 - **Programul**: **Ultimul export** încarcă exact fișierul ultimului Exportă G-code (amprenta SHA-256 e aceeași cu cea din
@@ -3086,6 +3099,9 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   octeți, nu alege un sistem de coordonate (`G54`–`G59`) înaintea primei mișcări, schimbă scula (`M6`) fără să fie exportat de
   aici sau n-are capăt de linie la sfârșit. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
   export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească.
+  Cât o lucrare e pornită și neterminată (rulează, stă oprită pe o eroare sau la o oprire din program), **Ultimul export**,
+  **Fișier…** și **Încarcă lucrarea** (mai jos) sunt oprite, iar motivul stă scris sub butoane: alt program se încarcă după ce
+  lucrarea se termină sau după **Oprește**.
 - **Lucrarea primită**: o aplicație care trimite lucrări (de exemplu Easy 3Draw, cu „Trimite la cvs2”) deschide
   cvs2 într-o filă nouă. Dialogul **Lucrare primită** spune cine trimite, de unde (o adresă, sau o pagină deschisă din fișier,
   de pe calculatorul tău) și ce fișiere, cu placa, freza și timpul. **Primește** verifică fiecare fișier la fel ca unul adus
@@ -3095,9 +3111,16 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   nou). Pe instanța live, primirea e oprită deocamdată.
 - **De la o extensie** (capitolul Extensiile): un program încărcat de o extensie are lângă nume „de la” ea. O pornire sau o
   reluare cerută de o extensie te întreabă întâi, într-o fereastră a aplicației: **Pornește** (sau **Reia**) se poate apăsa
-  după o secundă, iar **Nu** și Escape nu trimit nimic.
+  după o secundă, iar **Nu** și Escape nu trimit nimic. Peste un program încărcat de tine (sau de altă extensie), extensia îți
+  cere întâi voie: fereastra arată programul de acum și pe cel nou, **Înlocuiește** se poate apăsa după o secundă, iar **Nu** și
+  Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
+  cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după **Pornește**, același program
+  nu te mai întreabă. O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră (nici dialogul
+  **Lucrare primită**) și nu mai pune un program.
 - Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
   panoul abonamentului.
+  Dacă planul expiră cu fereastra Mașina deschisă, **Pornește** dintr-o confirmare și **Pornește oricum** din avertismentul
+  WiFi nu mai pornesc nimic, iar nota de deasupra lui **Pornește** spune de ce. Când planul revine, nota pleacă.
 - **Pornește** trimite programul linie cu linie, cât încape în memoria mașinii. Lucrarea arată faza și linia. **Pauză** oprește
   mișcarea (Hold), **Reia** o continuă. O eroare a mașinii pe o linie oprește lucrarea în pauză și o arată în listă; **Reia după
   eroare** continuă de la prima linie netrimisă. La o schimbare de sculă (`M6`) sau o pauză din program (`M0`), lucrarea se
@@ -3639,7 +3662,9 @@ tu, iar interfața aplicației rămâne aceeași.
   înlocuiește. Sub **Ce poate face**
   stă câte un rând pentru fiecare lucru pe care îl cere extensia (de exemplu, **Datele în browser**: își ține datele în
   browserul acesta). La o versiune nouă care cere ceva în plus, lista **Versiunea nouă poate și** stă prima, evidențiată.
-  **Instalează** o pune în browserul acesta (merge și offline); **Renunță** nu schimbă nimic.
+  **Instalează** o pune în browserul acesta (merge și offline); **Renunță** nu schimbă nimic. Fereastra spune și ce nu poate
+  opri browserul: legăturile directe între browsere (WebRTC) ale extensiei; de aceea, instalează doar extensii în care ai
+  încredere.
 - Un pachet stricat sau greșit se refuză într-o fereastră a lui, „Pachetul nu se poate instala”, cu numele fișierului (sau
   adresa) și motivul, pe înțeles. **Alege alt fișier…** deschide din nou alegerea fișierului, **Altă adresă…** te întoarce
   la adresă, iar **Închide** nu schimbă nimic. Când un pachet din bibliotecă nu s-a putut descărca, **Încearcă din nou** îl

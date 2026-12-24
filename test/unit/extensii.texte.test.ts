@@ -75,7 +75,7 @@ test('fiecare motiv de refuz e o propoziție întreagă, pe înțeles, în ambel
 test('fraza izolării nu contrazice permisiunile de deasupra ei; termenii de programator au plecat (ADR 0232 §B)', () => {
   const ro = DICTIONARE.ro, en = DICTIONARE.en;
   // „nu vede … contul sau portul mașinii” stătea sub „Contul: vede dacă ești conectat” și „Mașina: încarcă programe”.
-  assert.equal(ro['extensii.instalare.izolare'], 'Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină.');
+  assert.equal(ro['extensii.instalare.izolare'], 'Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină. Browserul nu-i poate opri însă legăturile directe între browsere (WebRTC), deci instalează doar extensii în care ai încredere.');
   assert.doesNotMatch(ro['extensii.instalare.izolare'] as string, /contul|portul/);
   assert.match(en['extensii.instalare.izolare'] as string, /only what is listed above/);
   assert.doesNotMatch(en['extensii.instalare.izolare'] as string, /your account|port/);

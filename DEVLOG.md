@@ -24306,6 +24306,65 @@ material între fante când frezele diferă; felie separată, care mișcă mași
 bucle; `cam.intrari.freze.test.ts` (cazul A / B pe hârtie, prin oracol; freze egale neschimbate; pragul nu e mai strict);
 ADR 0030, precizarea. Otrăvurile 10.9g6 5 / 5.
 
+## 2026-12-24 — Felia 3.Bu: extensia și programul omului (Model: Claude Opus 5.5)
+
+**Prompt:** owner-ul, „4 și 5 (Recommended)” (felia 5 din auditul din 21.12), la „ok, continua”.
+
+**Started:** 24.12, 06:30.
+
+**Completed:** 24.12. Confirmarea înlocuirii unui program adus de om, prima pornire din fereastră după un program de la o extensie,
+plafonul stocării judecat în tranzacția scrierii, limita WebRTC spusă la instalare (ADR 0154); patru otrăvuri vechi, mutate
+pe codul nou; otrăvurile `3.Bu`.
+
+## 2026-12-24 — Felia 3.Bu-2: recenzia de rezervă a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bu (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 10:05.
+
+**Completed:** 24.12. „Pornește oricum”, prin WiFi, trece din nou prin verificarea programului; „Da” la verificare prin WiFi
+ține loc de avertisment; extensia se recunoaște după id. Probele întâi (două în browser, prin WiFi, două unitare), ADR 0154,
+manualul, `extensii/api.ts`, otrăvurile X01–X05.
+
+## 2026-12-24 — Felia 3.Bu-3: a doua recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** „Repară cele patru lucruri lăsate de recenzia de rezervă a lui 3.Bu-2 (felia 3.Bu-3)”, scris de sesiunea principală.
+
+**Started:** 24.12, 10:15.
+
+**Completed:** 24.12. Avertismentul WiFi socotit văzut se închide; anularea cererii unei extensii, după id; încărcarea unui
+program oprită, cu motivul, cât lucrarea e pornită și neterminată, iar numele de pe ecran urmează programul din flux; „Da” la
+verificare judecă din nou contul. Probele întâi (trei în browser, trei unitare), ADR 0154, manualul, otrăvurile Y01–Y15
+(15 / 15; cele mutate, E10, E11 și `3.Xc` S10, E04, P21, prinse).
+
+## 2026-12-24 — Felia 3.Bu-4: a treia recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bu-3 (patru recenzenți, fiecare cu un sceptic, cu experimente în browser), trimisă de
+sesiunea principală: „…un gol de același fel cu punctul 4, pe care îl închizi acum ca **3.Bu-4**”.
+
+**Started:** 24.12, 12:33.
+
+**Completed:** 24.12. Orice Pornește din fereastră (și „Pornește oricum”) judecă întâi contul, iar fereastra spune de ce, și la
+„Da” al unei porniri cerute de extensie; avertismentul WiFi pleacă odată cu legătura; o încărcare a unei extensii închise,
+încă pe drum, se termină refuzată (serviciul și fereastra); motivul butoanelor de încărcare oprite, la vedere; „Lucrarea
+primită” cu numele instalat al extensiei; nota greșită despre paleta, scoasă; orele din jurnalul lui 3.Bu-2 și 3.Bu-3, din
+`git log`. Probele întâi (șase în browser, trei unitare), ADR 0154, manualul, otrăvurile Z01–Z12
+(12 / 12; cele mutate, Y14, Y15, E11 și `3.Xc` P13, prinse).
+
+## 2026-12-24 — Felia 3.Bu-5: a patra recenzie a lui 3.Bu (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia lui 3.Bu-4 (două recenzii întregi și două lentile, cu scepticii lor: nimic important), trimisă de
+sesiunea principală: „3.Bu-5: mărunțișurile din recenzia lui 3.Bu-4 (`8eb0147d3`).”
+
+**Started:** 24.12, 14:35.
+
+**Completed:** 24.12. Refuzul planului stă o singură dată, în nota „fără plan”, anunțată la fiecare refuz, și pleacă odată cu
+planul expirat; o pornire primită de flux ia de pe ecran orice motiv rămas; „Pornește oricum” socotește avertismentul WiFi
+văzut doar când pornirea a plecat; o lucrare trimisă încă pe drum la închiderea extensiei nu mai deschide dialogul primirii;
+probele celor două mutații care scăpau. Probele întâi (două noi și trei schimbate în browser, trei unitare), ADR 0154
+(„A patra recenzie”, șapte în browser la 3.Bu-4, „Ce nu s-a făcut”), manualul, comentariile din `src/app/lucrare.ts`, ora
+lui 3.Bu-2, otrăvurile V01–V13 (13 / 13; cele mutate, E11, X02, Z04 și `29.A-e2b` L03, prinse).
+
 ## 2026-12-24 — Felia 10.9↑g-5: buclele tăieturii proprii, la ambele bucle (Model: Claude Opus 5.5)
 
 **Prompt:** sesiunea principală, recenzia lui 10.9↑g-4 (două lentile, fiecare cu un sceptic): proba buclelor tăieturii
@@ -24338,3 +24397,83 @@ mărunțișuri, doar în probe și documente.
 **Completed:** 24.12. Documentul la ulp al recenziei (H07, fără `, true`), grila la 44 mm (H08, cutia buclei) și haltera cu
 două bucle cu urechi (H09, cutia primei bucle), în `cam.intrari.perechi.test.ts`; comentariile probei și orele lui 10.9↑g
 (UTC), îndreptate. Otrăvurile 10.9g 9 / 9.
+
+## 2026-12-24 — Felia 3.Bt: încrucișările cu urechi, coborârea pe o buclă scurtă, buzunarul incrustației drepte (Model: Claude Opus 5.5)
+
+**Prompt:** „4 și 5 (Recommended)”, răspunsul owner-ului la feliile din auditul din 21.12; felia 4, întâi.
+
+**Started:** 24.12, 05:10.
+
+**Completed:** 24.12. ADR 0153. Încrucișările împletite cu urechi, refuzate în lucrare și în fereastra exportului (urechile
+dispăreau pe tăcute); o buclă mai scurtă decât π mm nu mai primește rampă, zigzag sau elice: coborârea se face pe primul inel
+destul de lung, iar bucla se taie după, la adâncime, printr-o legătură liberă, altfel refuz (pe `main`, R 12,601 cu rampa:
+36 491 de mișcări; acum sub 1 000); buzunarul incrustației drepte, verificat ca orice buzunar. Probele întâi, văzute căzând;
+suita unitară întreagă, verde; otrăvurile în `test/otravuri/3.Bt.py`; F04 din `16.B-c.py`, mutată.
+
+## 2026-12-24 — Felia 3.Bt-2: recenziile lui 3.Bt (Model: Claude Opus 5.5)
+
+**Prompt:** recenziile 51532500809 (Opus 5.5) și 51532505166 (Opus 5.6) ale lui 3.Bt, la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:20.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge legat primește coborârea pe ea, ca înainte de 3.Bt, cât are cel mult
+20 000 de mutări; doar bucla aproape punct se refuză. Probele (steaua, canalul în L, ganterele, elicea care încape), ADR 0153,
+manualul în ambele limbi, otrăvurile C11–C16.
+
+## 2026-12-24 — Felia 3.Bt-3: plafonul coborârii pe toată adâncimea (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-2 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 09:35.
+
+**Completed:** 24.12. Plafonul coborârii pe o buclă scurtă se socotește pe toată adâncimea operației (`mutariCoborareScurta`),
+nu pe o trecere: bucla aproape punct se refuză oricare ar fi pasul (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5). Zigzagul
+mai scurt decât bucla își numără turele pe lungimea lui; „1 tură”. Probele întâi (căzute pe plafonul pe trecere), ADR 0153,
+manualul, otrăvurile C17–C22. Cele 1 200 de stele la întâmplare nu se refuză.
+
+## 2026-12-24 — Felia 3.Bt-4: bucla aproape punct, după cât coboară freza la o tură (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-3 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 10:05.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge primește coborârea pe ea cât freza coboară cel puțin 0,002 mm la o
+tură (`coborarePeTura`, `COBORARE_PE_TURA_MINIMA`), fără pas, adâncime sau segmente: canalele cu capetele din poligoane trec, R
+3,002 se refuză (la 45° trece). Avertismentul spune turele pe toată adâncimea, o dată; refuzul, coborârea pe tură și un unghi mai
+mare. Probele întâi (14 căzute pe 3.Bt-3), ADR 0153 („A treia recenzie”), manualul, otrăvurile G01–G08 (C12, C13, C18 mutate).
+
+## 2026-12-24 — Felia 3.Bt-5: bucla scurtă se leagă mergând pe bucla tăiată, iar una la care nu se ajunge se refuză (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia independentă a lui 3.Bt-4 (refuzul fals pe gaura de cheie: legarea doar din punctul în care rămăsese
+freza), faza A, „link a deferred loop from the loop just cut”; apoi decizia owner-ului pentru faza B, „Refuz, ca elicea
+(Recommended)”: o buclă mai scurtă decât cea mai mică elice la care nu se ajunge legat se refuză.
+
+**Started:** 24.12, 11:00.
+
+**Completed:** 24.12. ADR 0153 („A patra recenzie”). O buclă amânată la care nu se ajunge din punctul în care a rămas freza se
+leagă mergând pe bucla tăiată (`taieMergand`, `legareDePeBucla`): freza se întoarce pe legăturile pe care a venit până pe
+bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde legătura e liberă (grila de 0,5 mm, apoi înjumătățirea),
+apoi leagă bucla. Una la care nu se ajunge nici așa se refuză; coborârea pe bucla scurtă, `COBORARE_PE_TURA_MINIMA`,
+`coborarePeTura` și turele au plecat. Corpusul recenziei, măsurat înaintea refuzului: se refuză doar găurile izolate. Probele
+întâi (`buzunar.legare.test.ts`, 4 căzute pe 25e40f604), `buzunar.inelMic.test.ts` rescris, amprentele programelor neschimbate;
+manualul în ambele limbi; otrăvurile H01–H12.
+
+## 2026-12-24 — Felia 3.Bt-6: o buclă scurtă se leagă de pe oricare buclă tăiată în trecere, iar refuzul spune unde e (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia lui 3.Bt-5, trimisă de coordonator: `taieMergand` căuta doar pe ultima ancoră a trecerii, deci o buclă
+amânată la care se ajunge de pe un inel tăiat mai devreme era refuzată (canalul cu camera, insulele, cei doi L); „o buclă
+amânată se leagă dacă există un Q liber pe oricare buclă tăiată la −d în trecere”, cu mărunțișurile: legările mergând, mai
+multe într-o trecere („T” și „U”, cinci otrăvuri), grila, timpul, probele ADR-ului, locul în refuz.
+
+**Started:** 24.12, 14:20.
+
+**Completed:** 24.12, 15:35. ADR 0153 („A cincea recenzie”). La capătul trecerii, o buclă amânată pe care n-o leagă nici ancora
+se leagă de pe oricare buclă tăiată în trecere (`taieDeSus`, `legareDeSus`): întâi buclele rădăcinii ei, apoi ale rădăcinilor din
+aceeași bucată de la R − ε (`bucatiRadacini`), punctele la cel mult 0,5 mm; freza se ridică, vine deasupra lui Q și coboară acolo,
+pe drumul tăiat, cu avansul de plonjare, apoi legătura, bucla și, de pe ea, celelalte. Refuzul spune locul buclei (mijlocul
+cutiei, pe foaie; dintre mai multe, cea mai din stânga). Legătura se judecă pe marginea făcută o dată pe traseu (cutiile și
+indexul segmentelor), iar punctul de pe ancoră e `capatBucata` (bit cu bit capătul lui `bucataBuclei`): pieptenele cu 200 de
+capete, 6,2 s (3.Bt-5: 123 s). Corpusul lui 3.Bt-5: cele 24 000 de programe primite, octet cu octet; refuzurile, doar pe găurile
+izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” în `buzunar.legare.test.ts`); manualul în ambele limbi;
+otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
+H07, H10, H11 mutate pe codul nou.

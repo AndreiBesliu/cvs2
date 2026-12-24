@@ -941,7 +941,7 @@ export const roCarcasa = {
   'extensii.instalare.de-la-adresa': '{versiune} · de la {sursa} · {fisiere}',
   'extensii.instalare.fisiere': { one: 'un fișier, {marime}', few: '{n} fișiere, {marime}', other: '{n} de fișiere, {marime}' },
   'extensii.instalare.inlocuieste': 'Înlocuiește versiunea {versiune}, instalată acum.',
-  'extensii.instalare.izolare': 'Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină.',
+  'extensii.instalare.izolare': 'Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină. Browserul nu-i poate opri însă legăturile directe între browsere (WebRTC), deci instalează doar extensii în care ai încredere.',
   'extensii.instalare.fara-permisiuni': 'Nu cere nimic în plus: doar spațiul ei.',
   'extensii.poate.titlu': 'Ce poate face',
   'extensii.poate.nou': 'Versiunea nouă poate și',

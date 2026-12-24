@@ -472,12 +472,13 @@ export function incrucisariAplicabile(p: Pick<Rand, 'tip' | 'latura'>): boolean 
 /**
  * De ce nu merg încrucișările pe rând (felia 16.B↑c), ca refuzurile lucrării care se judecă fără desen: `joc` (nu se citește
  * sau iese din [0, 50] mm), `lungime` (rampa nu se citește, nu e pozitivă sau trece de plafonul laturii), `rampa` (cu rampa
- * intrării), `despartire` (cu despărțirea foii); null dacă merg, sau dacă rândul nu le are. Încrucișările pe desen (tangenta,
+ * intrării), `despartire` (cu despărțirea foii), `urechi` (cu urechile bifate: lucrarea le refuză, ADR 0153); null dacă merg, sau
+ * dacă rândul nu le are. Încrucișările pe desen (tangenta,
  * unghiul, cele prea apropiate) le judecă lucrarea, la Exportă.
  */
 export function motivIncrucisariRand(
-  p: Pick<Rand, 'tip' | 'latura' | 'incrucisari' | 'jocIncrucisari' | 'lungimeIncrucisari' | 'rampa' | 'despartire'>,
-): 'joc' | 'lungime' | 'rampa' | 'despartire' | null {
+  p: Pick<Rand, 'tip' | 'latura' | 'incrucisari' | 'jocIncrucisari' | 'lungimeIncrucisari' | 'rampa' | 'despartire' | 'urechi'>,
+): 'joc' | 'lungime' | 'rampa' | 'despartire' | 'urechi' | null {
   if (!incrucisariAplicabile(p) || p.incrucisari !== true) return null;
   const joc = citesteNumar((p.jocIncrucisari ?? '').trim());
   // Fără semn: un joc negativ nu se citește (null), iar unul prea lung pentru un număr finit trece de margine.
@@ -485,6 +486,7 @@ export function motivIncrucisariRand(
   if (!inMargini(p.lungimeIncrucisari ?? '', MARGINI_OPERATIE.lungimeRampa)) return 'lungime';
   if (p.rampa) return 'rampa';
   if (p.despartire) return 'despartire';
+  if (p.urechi) return 'urechi';
   return null;
 }
 

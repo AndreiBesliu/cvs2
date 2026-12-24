@@ -56,7 +56,7 @@ test('din fișier: confirmarea, meniul, fereastra izolată peste Proiectare, ×,
   await expect(page.getByTestId('extensii-din-afara')).toHaveText('Vine din afara bibliotecii cvs2: instaleaz-o doar dacă știi de unde e.');
   await expect(dialog.locator('h3')).toHaveText(['Ce poate face']);
   await expect(page.getByTestId('extensii-permisiuni').locator('li')).toHaveText(['Datele în browser își ține datele în browserul acesta (cel mult 16 MB)']);
-  await expect(page.getByTestId('extensii-izolare')).toHaveText('Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină.');
+  await expect(page.getByTestId('extensii-izolare')).toHaveText('Rulează izolată: poate doar ce scrie mai sus. Nu-ți vede desenul, proiectele, adresa sau parola și nu ajunge singură la mașină. Browserul nu-i poate opri însă legăturile directe între browsere (WebRTC), deci instalează doar extensii în care ai încredere.');
   // Fără semn în pachet, piesa de puzzle; întâi gestul, apoi Renunță.
   await expect(dialog.locator('.confirmare-cap [data-fara-semn]')).toBeVisible();
   await expect(dialog.locator('.butoane button')).toHaveText(['Instalează', 'Renunță']);
@@ -90,7 +90,9 @@ test('din fișier: confirmarea, meniul, fereastra izolată peste Proiectare, ×,
 
   // Izolarea, din cadru: nimic din cvs2 și nicio rețea.
   await c.locator('[data-salut="izolare"]').click();
-  await expect(c.locator('[data-proba]')).toHaveText(['pagina: refuzat', 'localStorage: refuzat', 'indexedDB: refuzat', 'retea: refuzat', 'serial: refuzat']);
+  // WebRTC trece de CSP (Chromium nu știe `webrtc 'block'`): limita e spusă la instalare (felia 3.Bu, ADR 0154). Dacă browserul
+  // începe să-l oprească, proba cade, iar fraza instalării se poate scurta.
+  await expect(c.locator('[data-proba]')).toHaveText(['pagina: refuzat', 'localStorage: refuzat', 'indexedDB: refuzat', 'retea: refuzat', 'serial: refuzat', 'webrtc: PERMIS']);
   await c.locator('[data-salut="serviciu"]').click();
   // Senderul există (ADR 0160), dar „Salut” nu i-a cerut permisiunea.
   await expect(c.locator('[data-proba="serviciu"]')).toHaveText('masina: masina:permisiune');
@@ -205,6 +207,17 @@ test('un clic care nu ajunge la butonul de închidere din cadru (primul, înghi�
   await expect(page.getByTestId('spatiu-extensie')).toHaveCount(0);
   await expect(page.locator('iframe.cadru-extensie')).toHaveCount(0);
   expect(await eroriJurnal(page)).toEqual([]);
+});
+
+test('plafonul stocării ține și la scrieri trimise deodată: din 20 de valori de 1 MB, încap 15 în 16 MB (felia 3.Bu)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('[data-extensii="buton"]')).toBeVisible();
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'salut-1.0.0.zip', mimeType: 'application/zip', buffer: Buffer.from(SALUT) });
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await (await meniul(page)).locator('[data-extensii="deschide"][data-id="salut"]').click();
+  await expect(cadru(page).locator('[data-salut="deschideri"]')).toHaveText('Deschideri: 1');
+  await cadru(page).locator('[data-salut="deodata"]').click();
+  await expect(cadru(page).locator('[data-proba="deodata"]')).toHaveText('deodata: 15/20, ținute 15', { timeout: 20_000 });
 });
 
 test('fără permisiunea stocării, extensia nu-și poate ține datele; fereastra instalării spune că nu cere nimic', async ({ page }) => {

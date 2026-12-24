@@ -335,6 +335,14 @@ export const roMasina = {
   'masina.confirmare.reia.eroare': 'Lucrarea s-a oprit pe o eroare: programul continuă de la linia {linie}.',
   'masina.confirmare.atentie': 'Mașina se mișcă imediat ce confirmi. Verifică zero-ul, freza și placa.',
   'masina.confirmare.nu': 'Nu',
+  'masina.confirmare.incarca.titlu': 'Înlocuiești programul?',
+  'masina.confirmare.incarca.cere': '„{extensie}” vrea să înlocuiască programul pe care l-ai încărcat.',
+  'masina.confirmare.incarca.cere-extensie': '„{extensie}” vrea să înlocuiască programul venit de la „{alta}”.',
+  'masina.confirmare.incarca.acum': 'Acum:',
+  'masina.confirmare.incarca.nou': 'Programul nou:',
+  'masina.confirmare.incarca.da': 'Înlocuiește',
+  'masina.confirmare.incarca.atentie': 'Mașina nu se mișcă acum. Programul nou se pornește separat, după ce îl verifici.',
+  'masina.confirmare.verifica.cere': 'Programul de mai jos a venit de la „{extensie}”. Verifică-l înainte de prima pornire.',
   'masina.lucrare.origine-extensie': 'extensia instalată „{nume}”',
   // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): de ce un rând nu se poate rula.
   'actiune.deschide-in-masina': 'Deschide programul în Mașina',
@@ -344,4 +352,5 @@ export const roMasina = {
   'motiv.masina-fara-program': 'Încarcă întâi un program.',
   'motiv.masina-ocupata': 'Mașina lucrează sau nu e gata de pornire.',
   'motiv.masina-fara-pauza': 'Nu e nimic de pus pe pauză acum.',
+  'motiv.masina-lucrare-pornita': 'O lucrare e pornită și neterminată: alt program se încarcă după ce se termină sau după Oprește.',
 } as const satisfies DictionarRoPentru<typeof enMasina>;

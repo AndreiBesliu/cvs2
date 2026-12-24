@@ -101,8 +101,8 @@ o('F01', ER, "  return p.tip === 'profil' && p.latura === 'pe-linie';\n}", "  re
 o('F02', ER, "  if (joc === null || joc > MARGINI_OPERATIE.jocIncrucisari) return 'joc';",
   "  if (joc === null) return 'joc';", 'm', 'un joc peste 50 mm lăsat')
 # F03 (un joc negativ lăsat) era practic echivalentă: `citesteNumar` fără semn nu citește un număr negativ; scoasă cu codul ei.
-o('F04', ER, "  if (p.rampa) return 'rampa';\n  if (p.despartire) return 'despartire';\n  return null;\n}\n\n/** Încrucișările pe care",
-  "  if (p.despartire) return 'despartire';\n  return null;\n}\n\n/** Încrucișările pe care", 'm', 'fereastra lasă rampa intrării cu încrucișări')
+o('F04', ER, "  if (p.rampa) return 'rampa';\n  if (p.despartire) return 'despartire';\n  if (p.urechi) return 'urechi';\n  return null;\n}\n\n/** Încrucișările pe care",
+  "  if (p.despartire) return 'despartire';\n  if (p.urechi) return 'urechi';\n  return null;\n}\n\n/** Încrucișările pe care", 'm', 'fereastra lasă rampa intrării cu încrucișări')
 o('F05', ER, "  return { joc, lungimeRampa: L, ...(p.formaIncrucisari === 'lin' ? { forma: 'lin' as const } : {}) };",
   "  return { joc, lungimeRampa: L };", 'm', 'forma lină nu se scrie: rampa iese liniară')
 o('F06', VO, "  const r = { ...(vechi ?? {}), ...nou } as Record<string, unknown>;\n  if (nou.forma === undefined && vechi?.forma !== 'liniar') delete r['forma'];\n  return r as IncrucisariDoc;",

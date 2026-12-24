@@ -112,7 +112,7 @@ export type CadruPornit = {
 /** Pornește extensia în `container`. */
 export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, context: ContextHost, laEveniment: (e: EvenimentCadru) => void,
   gazda: GazdaMasina, forme: GazdaForme = FARA_FORME, imprimanta: GazdaImprimanta = FARA_IMPRIMANTA): CadruPornit {
-  let nesalvat = false, nrInchidere = 0;
+  let nesalvat = false, nrInchidere = 0, oprita = false;
   const laInchidereGata = new Map<number, () => void>();
   const f = document.createElement('iframe');
   f.setAttribute('sandbox', 'allow-scripts');
@@ -127,6 +127,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
     activ: gazda.activ,
     masina: () => masinaPentruExtensii.citeste(),
     asteapta: () => asteaptaMasina(gazda.monteaza),
+    oprita: () => oprita,
     trimite: gazda.trimite,
   };
   port.onmessage = (e: MessageEvent) => {
@@ -228,8 +229,11 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
     }),
     opreste: () => {
       opresteStarea();
-      // O confirmare cerută de extensia oprită nu mai are cui răspunde: se închide, ca „Nu”.
-      masinaPentruExtensii.citeste()?.anuleaza(ext.manifest.nume);
+      // O confirmare cerută de extensia oprită nu mai are cui răspunde: se închide, ca „Nu”. După id, nu după nume (felia 3.Bu-3):
+      // alta cu același nume nu închide cererea celei care a cerut. O cerere încă în drum se termină refuzată: în serviciu
+      // (`oprita`, cât se citesc datele și se montează fereastra Mașina) și în fereastră (`anuleaza`, cât se citește programul).
+      oprita = true;
+      masinaPentruExtensii.citeste()?.anuleaza(ext.id);
       port.close();
       f.remove();
     },

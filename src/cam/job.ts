@@ -155,6 +155,9 @@ function refuzFinisareSiBila(doc: Document): string | null {
         if (!(o.tip === 'profil' && o.latura === 'pe-linie')) return `${unde}: încrucișările împletite sunt doar ale profilului pe linie`;
         if (o.rampa) return `${unde}: încrucișările împletite nu merg cu rampa intrării: trecerile coboară singure`;
         if (o.despartire === true) return `${unde}: încrucișările împletite nu merg cu despărțirea foii`;
+        // Auditul din 21.12, constatarea 8 (felia 3.Bt, ADR 0153): drumul încrucișărilor (`traseuIncrucisari`) nu pune urechile, deci
+        // fără refuz ele dispăreau pe tăcute din program, iar o piesă tăiată prin foaie se putea desprinde.
+        if (o.urechi) return `${unde}: încrucișările împletite nu merg cu urechile: trecerile se taie pe bucăți, iar urechile nu se pun pe ele`;
       }
       // Profilul desenat (ADR 0304 §3): ca freză a operației, pe linie (canelura, 16.A↑f-2) și pe o parte (16.A↑f-4); pe orice
       // freză în plus și pe celelalte operații, refuzat.
@@ -433,11 +436,13 @@ function buzunareSiInsule(
 ): Map<number, number[]> | string {
   const grupuri = new Map<number, number[]>();
   for (const [i, t] of taieturi.entries()) {
-    // Un buzunar cu incrustație cu pereți drepți (ADR 0171) e regiunea lui, cu figura lui: nu intră în buzunarele foii.
-    if (t.tip !== 'buzunar' || aparte(t)) continue;
+    if (t.tip !== 'buzunar') continue;
+    // Și pe buzunarul unei incrustații cu pereți drepți (auditul din 21.12; felia 3.Bt, ADR 0153 §3): drumul lui le ignora pe tăcute.
     if (t.latura !== 'interior' || t.urechi || t.rampa || t.intrari || t.colturi || t.despartire) {
       return `${t.idLume}: un buzunar stă înăuntrul conturului, fără urechi, rampă, intrări, degajări sau despărțire`;
     }
+    // Un buzunar cu incrustație cu pereți drepți (ADR 0171) e regiunea lui, cu figura lui: nu intră în buzunarele foii.
+    if (aparte(t)) continue;
     if (esteCaleDeschisa(t.forma)) return `${t.idLume}: un buzunar cere un contur închis, iar calea e deschisă`;
     grupuri.set(t.adancime, [...(grupuri.get(t.adancime) ?? []), i]);
   }

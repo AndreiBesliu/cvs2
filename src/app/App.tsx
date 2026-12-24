@@ -463,9 +463,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     addEventListener('hashchange', asculta);
     return () => { terminat = true; removeEventListener('hashchange', asculta); oprire?.(); };
   }, [primireActiva]);
-  /** Lucrarea trimisă de o extensie (`masina.trimite`, ADR 0160 §B): același dialog și aceeași listă ca prin protocol. */
-  const [trimiteLucrare] = useState(() => (x: unknown, ext: { readonly nume: string }): Promise<unknown> =>
-    incarcaPrimirea().then((m) => m.cereDeLaExtensie(x, ext.nume, setCerereLucrare)));
+  /**
+   * Lucrarea trimisă de o extensie (`masina.trimite`, ADR 0160 §B): același dialog și aceeași listă ca prin protocol. O extensie
+   * închisă cât se aducea bucata dialogului nu mai deschide dialogul (`oprita`, a patra recenzie a lui 3.Bu, felia 3.Bu-5).
+   */
+  const [trimiteLucrare] = useState(() => (x: unknown, ext: { readonly nume: string }, oprita: () => boolean): Promise<unknown> =>
+    incarcaPrimirea().then((m) => (oprita() ? null : m.cereDeLaExtensie(x, ext.nume, setCerereLucrare))));
   /**
    * Fereastra de acum (ADR 0132): Proiectarea (desenul) sau Mașina, ținută în browser și redeschisă la pornire, ori a extensiei
    * deschise (ADR 0160 §A), care nu se ține. Mașina se montează la prima deschidere și rămâne montată (sesiunea, numele

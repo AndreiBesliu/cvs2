@@ -909,7 +909,7 @@ export const enCarcasa = {
   'extensii.instalare.de-la-adresa': '{versiune} · from {sursa} · {fisiere}',
   'extensii.instalare.fisiere': { one: '{n} file, {marime}', other: '{n} files, {marime}' },
   'extensii.instalare.inlocuieste': 'It replaces version {versiune}, installed now.',
-  'extensii.instalare.izolare': 'It runs isolated: it can do only what is listed above. It doesn’t see your drawing, your projects, your email address or your password, and it can’t reach the machine on its own.',
+  'extensii.instalare.izolare': 'It runs isolated: it can do only what is listed above. It doesn’t see your drawing, your projects, your email address or your password, and it can’t reach the machine on its own. The browser can’t stop its direct browser-to-browser connections (WebRTC), though, so install only extensions you trust.',
   'extensii.instalare.fara-permisiuni': 'It asks for nothing else: only its workspace.',
   'extensii.poate.titlu': 'What it can do',
   'extensii.poate.nou': 'The new version can also',
