@@ -40,14 +40,16 @@ documentul: `BUCLA_COBORARE_MINIMA = 2π · COBORARE_MINIME.raza` = π mm (cu `r
 - buclele amânate se taie imediat după acel inel, la adâncime, printr-o legătură liberă (`legaturaLibera`, aceeași judecată ca
   între inele: drumul frezei nu iese din regiune). Avertismentul spune bucla, lungimea ei și inelul pe care s-a coborât;
 - o buclă amânată la care nu se ajunge liber până la capătul trecerii (un vârf de stea, un cap rotund după colțul unui canal în
-  L, un lob închis după un canal îngust) primește coborârea pe ea, ca înainte de 3.Bt, cât coborârea are cel mult
-  `MISCARI_COBORARE_SCURTA` = 20 000 de mutări **pe toată adâncimea operației** (`mutariCoborareScurta`: la fiecare trecere,
-  turele ei plus tura plină, înmulțite cu segmentele buclei; zigzagul pe lungimea lui, dacă e mai scurtă decât bucla. 20 000 de
-  linii trec prin sender fără grijă, iar un cap rotund desenat din multe laturi dă o buclă scurtă cu multe segmente).
-  Avertismentul spune bucla, lungimea ei și câte ture face la o trecere („… nu se ajunge la ea: coborârea se face pe ea, în N
-  ture”); de pe ea se încearcă din nou celelalte amânate;
-- doar bucla aproape punct (mii de ture: buzunarul cât freza, R 3,0005, cu bucla de 0,003 mm și ~19 000 de ture pe 3 mm) oprește
-  programul, oricare ar fi pasul pe trecere, cu motivul spus și cu ce se poate face („alege plonjarea sau o freză mai mică”).
+  L, un lob închis după un canal îngust) primește coborârea pe ea, ca înainte de 3.Bt, cât freza coboară pe ea **cel puțin
+  `COBORARE_PE_TURA_MINIMA` = 0,002 mm la o tură** (`coborarePeTura`: lungimea rampei ori tan(unghi); rampa și elicea care nu
+  încape merg pe toată bucla, zigzagul pe lungimea lui, dacă e mai scurtă decât bucla), adică cel mult 500 de ture pe milimetru
+  de adâncime. Pragul nu depinde de pasul pe trecere, de adâncime sau de câte segmente are bucla (felia 3.Bt-4, mai jos).
+  Avertismentul spune bucla, lungimea ei și câte ture face pe toată adâncimea („… nu se ajunge la ea: coborârea se face pe ea,
+  în N ture pe toată adâncimea”), o singură dată, și cu trecerile inegale; de pe ea se încearcă din nou celelalte amânate;
+- doar bucla aproape punct (buzunarul cât freza, R 3,0005, cu bucla de 0,003 mm: la 3°, freza ar coborî 0,00016 mm pe tură, adică
+  ~19 000 de ture pe 3 mm) oprește programul, oricare ar fi pasul sau adâncimea, cu motivul spus (cât ar coborî freza pe tură) și
+  cu ce se poate face („alege plonjarea, un unghi mai mare sau o freză mai mică”). La un unghi mare, chiar o buclă de câteva
+  sutimi coboară destul de repede: R 3,002 la 45° coboară 0,0126 mm pe tură, deci trece.
 
 **Completarea din recenzii (24.12).** Prima formă refuza orice buclă amânată la care nu se ajunge legat. Recenzia cu Opus 5.6 a
 arătat un buzunar care pe `main` mergea și pe care prima formă îl refuza: un canal în L, lat de 8 mm, cu un cap rotund de R 5,5
@@ -84,13 +86,19 @@ al oricărui buzunar.
   și prin oracolul simulării, fără nicio problemă. Steaua, ganterele și canalul în L, căzute pe prima formă (refuzul). Din
   3.Bt-3: plafonul pe toată adâncimea (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5, cu rampa și cu zigzagul, refuzate; căzută
   pe plafonul pe trecere, cu „în 9111 ture”), turele pe hârtie (rampa, zigzagul mai scurt decât bucla, elicea care nu încape,
-  totalul pe 2 și pe 6 treceri), acordul („1 tură”, „20 de ture”, „101 ture”), iar steaua cu zigzagul, fără avertisment.
+  totalul pe 2 și pe 6 treceri), acordul („1 tură”, „20 de ture”, „101 ture”), iar steaua cu zigzagul, fără avertisment. Din
+  3.Bt-4: bucla aproape punct refuzată după coborârea pe tură, cu pasul 3, 1 sau 0,5 mm și la 3 sau 6 mm (R 3,001, R 3,0005 și
+  R 3,002, care în 3.Bt-3 trecea), R 3,002 la 45° primită, pragul pe hârtie (R 3,0062 coboară 0,00204 mm pe tură și trece, R 3,0059
+  coboară 0,00194 și se refuză), coborarePeTura pe hârtie (și pe o buclă din 40 de segmente, aceeași), canalele cu capetele din 64
+  și din 128 de laturi la 6, 12 și 15 mm și cel cu capetele de R 5,8 cu zigzagul de 1 mm pe 18 mm (refuzate în 3.Bt-3), trecerile
+  inegale 12, 15, 18 cu un singur avertisment (507 ture), iar turele pe toată adâncimea în avertismentele de până acum. Căzute pe
+  3.Bt-3: 14.
 - `test/unit/incrustatieDreapta.refuzuri.test.ts`: buzunarul incrustației, cu fiecare câmp al profilului și cu latura exterioară,
   refuzat cu mesajul buzunarului. Căzută pe codul de dinainte. Lângă un buzunar obișnuit de aceeași adâncime, lipit de el,
   buzunarul incrustației nu intră în par-impar (programul iese); proba scrisă după otrava D02, care scăpase.
 - Suita unitară întreagă, verde: nimic altceva nu s-a schimbat.
-- Otrăvurile: `test/otravuri/3.Bt.py` (D02 prinsă abia după proba de mai sus; C11–C16, ale completării; C17–C22, ale lui
-  3.Bt-3); ancora F04 din
+- Otrăvurile: `test/otravuri/3.Bt.py` (D02 prinsă abia după proba de mai sus; C11–C16, ale completării; C18, C20, C21, ale lui
+  3.Bt-3, iar C12 și C13 mutate pe regula nouă; G01–G08, ale lui 3.Bt-4); ancora F04 din
   `16.B-c.py`, mutată pe codul nou.
 - Manualul (ambele limbi): coborârea pe un inel scurt și încrucișările cu urechile.
 
@@ -101,10 +109,31 @@ R 3,001 (bucla de 0,006 mm) trecea cu 9 111 ture pe trecere (2 · 9 112 segmente
 pasul 3, 1 sau 0,5 mm. Tot din recenzie: zigzagul mai scurt decât bucla face mai multe ture decât rampa (lungimea lui, nu a
 buclei), iar „1 tură” are acordul ei. Cele 1 200 de stele la întâmplare nu se refuză nici acum.
 
+**A treia recenzie (24.12, felia 3.Bt-4).** Recenzia de rezervă a lui 3.Bt-3 a arătat că plafonul pe mutări (ture ×
+segmentele buclei × treceri) nu măsura „aproape punct”: refuza bucle normale desenate din multe laturi sau doar mai adânci (canalul
+în L cu capetele din 64 de laturi, cu bucla de 0,661 mm, la 12 mm; cel din 128 de laturi la 6 mm; zigzagul de 1 mm pe capetele de
+R 5,8, socotit cu toate segmentele buclei), deși în 3.Bt-2 mergeau, și lăsa să treacă bucla de 0,013 mm a lui R 3,002 (9 112 ture
+pe 6 mm). Măsurat după aceea, pe 400 de stele la întâmplare, pe canale, pe gantere și pe cercuri aproape punct, la 0,5°, 1°, 3°,
+10° și 45°, cu rampa, zigzagul (de 20 și de 1 mm) și elicea care nu încape: nicio măsură în mutări nu desparte o buclă aproape
+punct de un canal din poligoane mai adânc (R 3,0005 pe 6 mm la 3° are 72 901 de mutări pe tot programul, canalul din 128 de laturi
+pe 18 mm, ~70 000). Ce le desparte e cât coboară freza la o tură: bucla aproape punct coboară sub 0,002 mm (0,00016 la R 3,0005),
+iar cea mai scurtă buclă normală din corpus, canalul cu capetele din 16 laturi, coboară 0,00265 mm chiar la 0,5°. Deci:
+- regula e `coborarePeTura(b, cob) >= COBORARE_PE_TURA_MINIMA` (0,002 mm), fără segmente, pas sau adâncime;
+- avertismentul spune turele pe toată adâncimea, o dată (cu trecerile inegale ieșea de mai multe ori, cu alt număr);
+- refuzul spune cât ar coborî freza pe tură și propune și un unghi mai mare.
+
+Pe corpusul de mai sus, regula nouă refuză doar cercurile aproape punct (R 3,0005…3,03, la unghiurile mici) și nimic din rest.
+Liniile programului nu le mai mărginește regula buclei: le mărginește plafonul programului (`PLAFON_LINII`, 2 000 000, ADR 0324),
+pe tot programul, oricâte bucle ar avea; un singur cap rotund cu sute de segmente mărunte coborât la 0,5° poate scrie sute de
+mii de linii, ca pe `main` înainte de 3.Bt.
+
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
 
 ## Ce rămâne
+
+- Avertismentul unei bucle legate după o coborâre pe o buclă scurtă poate numi alt inel decât cel de pe care s-a ajuns (doar
+  textul; recenzia lui 3.Bt-2).
 
 - Proba pe mașina owner-ului, întâi în aer: un buzunar circular de R 12,6 cu Ø6 și pasul 2,4, cu rampa.
 - Urechile pe trecerile încrucișărilor, dacă owner-ul le vrea.

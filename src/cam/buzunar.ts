@@ -7,7 +7,7 @@ import type { Miscare } from '../ir/ir.ts';
 import { COBORARE_MINIME, type Coborare } from '../model/document.ts';
 import { incepeLa, lungimeBucla, punctLa } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
-import { intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, rampeZigzag, refuzCoborare, type Intrare } from './coborare.ts';
+import { coborarePeRampa, intrareElice, intrarePlonjare, intrareRampa, intrareZigzag, rampeZigzag, refuzCoborare, type Intrare } from './coborare.ts';
 import { taieBucla, type ParametriTraseu } from './traseu.ts';
 
 /**
@@ -34,12 +34,6 @@ export const EPS_LEGATURA = 0.005;
  */
 export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;
 /**
- * Cel mult atâtea mutări pe coborârea pe o buclă scurtă la care nu se ajunge de pe niciun inel lung (ADR 0153 §2, completarea
- * din recenzie): acolo coborârea se face pe ea, ca înainte de 3.Bt. Peste plafon (bucla aproape punct: mii de ture), refuzul.
- */
-export const MISCARI_COBORARE_SCURTA = 20000;
-
-/**
  * Turele coborârii pe o buclă scurtă la o trecere de `dd` mm: rampa (și elicea care nu încape) merge pe toată bucla, zigzagul
  * pe lungimea lui, dacă e mai scurtă decât bucla (ca în `intrareRampa` și `intrareZigzag`).
  */
@@ -50,14 +44,28 @@ export function tureCoborareScurta(b: Contur, cob: Coborare, dd: number): number
 }
 
 /**
- * Mutările coborârii pe o buclă scurtă, pe toată adâncimea operației (recenzia lui 3.Bt-2): la fiecare trecere, turele ei plus
- * tura plină, câte un segment pe tură. Pe adâncimea întreagă, nu pe trecere: altfel un pas mai mic lasă bucla aproape punct să
- * treacă, cu mii de ture pe fiecare trecere.
+ * Cel puțin atât coboară freza la o tură pe o buclă scurtă pe care coboară (mm; ADR 0153 §2, a treia recenzie, felia 3.Bt-4),
+ * adică cel mult 500 de ture pe milimetru de adâncime. Sub prag, bucla e aproape punct: rampa ar sta pe loc, coborând în mii de
+ * ture mărunte, deci lucrarea refuză. Pragul nu depinde de pas, de adâncime sau de câte segmente are bucla, doar de lungimea
+ * rampei și de unghi: la un unghi mare, chiar o buclă de câteva sutimi coboară destul de repede.
  */
-export function mutariCoborareScurta(b: Contur, cob: Coborare, adancimi: readonly number[]): number {
+export const COBORARE_PE_TURA_MINIMA = 0.002;
+
+/**
+ * Cât coboară freza la o tură pe o buclă scurtă (mm): lungimea rampei ori tan(unghi). Rampa și elicea care nu încape merg pe
+ * toată bucla; zigzagul, pe lungimea lui, dacă e mai scurtă decât bucla. Plonjarea n-are ture: Infinity.
+ */
+export function coborarePeTura(b: Contur, cob: Coborare): number {
+  if (cob.fel === 'plonjare') return Infinity;
+  const P = lungimeBucla(b);
+  return coborarePeRampa(cob.fel === 'zigzag' ? Math.min(cob.lungime, P) : P, cob.unghi);
+}
+
+/** Turele coborârii pe o buclă scurtă pe toată adâncimea: suma turelor fiecărei treceri (`tureCoborareScurta`). */
+export function tureCoborareTotale(b: Contur, cob: Coborare, adancimi: readonly number[]): number {
   let n = 0;
-  for (const [k, d] of adancimi.entries()) n += tureCoborareScurta(b, cob, d - (k === 0 ? 0 : (adancimi[k - 1] ?? 0))) + 1;
-  return n * numarSegmente(b);
+  for (const [k, d] of adancimi.entries()) n += tureCoborareScurta(b, cob, d - (k === 0 ? 0 : (adancimi[k - 1] ?? 0)));
+  return n;
 }
 
 /** „1 tură”, „5 ture”, „20 de ture”, cu acordul românesc. */
@@ -392,11 +400,11 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       const e = taieAmanate();
       if (e) return { ok: false, motiv: e };
     }
-    // O buclă scurtă la care nu se ajunge de pe niciun inel lung: coborârea se face pe ea, ca înainte de 3.Bt, cât are cel mult
-    // MISCARI_COBORARE_SCURTA mutări pe toată adâncimea operației (`mutariCoborareScurta`); apoi, de pe ea, se încearcă din nou
-    // celelalte.
+    // O buclă scurtă la care nu se ajunge de pe niciun inel lung: coborârea se face pe ea, ca înainte de 3.Bt, cât freza coboară
+    // pe ea cel puțin COBORARE_PE_TURA_MINIMA la o tură (`coborarePeTura`: nu depinde de pas, de adâncime sau de segmentele
+    // buclei); apoi, de pe ea, se încearcă din nou celelalte.
     if (cob.fel !== 'plonjare') {
-      const mica = (x: { readonly b: Contur }): boolean => mutariCoborareScurta(x.b, cob, p.adancimi) <= MISCARI_COBORARE_SCURTA;
+      const mica = (x: { readonly b: Contur }): boolean => coborarePeTura(x.b, cob) >= COBORARE_PE_TURA_MINIMA;
       for (let k = amanate.findIndex(mica); k >= 0; k = amanate.findIndex(mica)) {
         const x = amanate.splice(k, 1)[0]!;
         const r = intra(x.b, x.inel, d, dp, true);
@@ -406,7 +414,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         la = r;
         avertismente.add(`bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
           + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm, iar de pe un inel mai lung nu se ajunge la ea: coborârea se face pe ea, în `
-          + textTure(tureCoborareScurta(x.b, cob, d - dp)));
+          + `${textTure(tureCoborareTotale(x.b, cob, p.adancimi))} pe toată adâncimea`);
         const e = taieAmanate();
         if (e) return { ok: false, motiv: e };
       }
@@ -415,8 +423,9 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
     if (ramasa) {
       return {
         ok: false, motiv: `bucla de la ${ramasa.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(ramasa.b).toFixed(3)} mm, mai puțin de `
-          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea nu se poate face pe ea, iar de pe un inel mai lung nu se ajunge la ea; `
-          + 'alege plonjarea sau o freză mai mică',
+          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea nu se poate face pe ea (freza ar coborî `
+          + `${coborarePeTura(ramasa.b, cob).toFixed(5)} mm pe tură, mai puțin de ${COBORARE_PE_TURA_MINIMA} mm), iar de pe un inel `
+          + 'mai lung nu se ajunge la ea; alege plonjarea, un unghi mai mare sau o freză mai mică',
       };
     }
     m.push({ tip: 'rapida', la: { Z: p.zSigur } });

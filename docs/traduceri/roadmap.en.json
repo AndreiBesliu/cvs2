@@ -6121,6 +6121,10 @@
       "ro": "Plafonul total al aplicației",
       "en": "The total budget of the app"
     },
+    "9ebcbbd1cd6d95ed": {
+      "ro": "**Bucla aproape punct, după cât coboară freza la o tură** (mișcă mașina; ADR 0153, „A treia recenzie”; recenzia de rezervă a lui 3.Bt-3: două lucruri importante, trei mărunțișuri). Plafonul pe mutări (ture × segmente × treceri) refuza bucle normale desenate din multe laturi sau doar mai adânci (canalul cu capetele din 64 de laturi la 12 mm, din 128 la 6 mm, zigzagul de 1 mm pe capetele de R 5,8) și lăsa să treacă R 3,002. Acum regula e `coborarePeTura` ≥ 0,002 mm (cel mult 500 de ture pe milimetru), fără pas, adâncime sau segmente; avertismentul spune turele pe toată adâncimea, o dată; refuzul spune cât ar coborî freza pe tură și propune un unghi mai mare. Pe 400 de stele, canale, gantere și cercuri, la 0,5°–45°, refuză doar cercurile aproape punct. Probele întâi (14 căzute pe 3.Bt-3); otrăvurile G01–G08, C12, C13 și C18 mutate pe regula nouă.",
+      "en": "**The near-point loop, judged by how far the cutter goes down per turn** (moves the machine; ADR 0153, “The third review”; backup review of 3.Bt-3: two important issues, three nits). The cap on moves (turns × segments × passes) refused normal loops drawn with many sides or only deeper (the channel with 64-sided ends at 12 mm, 128-sided at 6 mm, the 1 mm zigzag on R 5.8 ends) and let R 3.002 through. Now the rule is `coborarePeTura` ≥ 0.002 mm (at most 500 turns per millimetre), regardless of the pass, the depth or the segments; the warning gives the turns over the whole depth, once; the refusal gives how far the cutter would go down per turn and suggests a steeper angle. On 400 stars, channels, dumbbells and circles, at 0.5°–45°, it refuses only near-point circles. Tests first (14 failing on 3.Bt-3); poisons G01–G08, with C12, C13 and C18 moved onto the new rule."
+    },
     "9f0c4afdec6d50d0": {
       "ro": "Trasarea din imagine, alb-negru",
       "en": "Image tracing, black and white"
@@ -8184,6 +8188,10 @@
     "d8f67e692c3f803d": {
       "ro": "Alipirea la prinderi în vederea „Modelul” a atelierului Easy 3Draw",
       "en": "Attaching at connections in the Model view of the Easy 3Draw workshop"
+    },
+    "d900aee7b32f8057": {
+      "ro": "Bucla aproape punct, după cât coboară freza la o tură",
+      "en": "The near-point loop, judged by how far the cutter goes down per turn"
     },
     "d91325929d64bddd": {
       "ro": "Aldinul și cursivul sintetic",

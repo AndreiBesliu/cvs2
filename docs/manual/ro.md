@@ -2256,8 +2256,10 @@ cere numărul ei (T); programul o schimbă după cea dinainte. Ele coboară drep
 Rampa și zigzagul (și elicea care nu încape) nu coboară pe un inel mai scurt de π mm (de pildă cel din mijlocul unui buzunar
 care abia îl cuprinde pe al frezei): coborârea se face pe primul inel destul de lung, iar inelul scurt se taie după, la adâncime,
 legat de el. Unde de pe un inel lung nu se ajunge la el în linie dreaptă, coborârea se face pe el, ca înainte, cu un avertisment
-care spune câte ture face. Doar un inel aproape punct (mii de ture pe toată adâncimea, de pildă un buzunar rotund cât freza)
-oprește exportul, oricare ar fi pasul pe trecere, cu motivul: alege plonjarea sau o freză mai mică.
+care spune câte ture face pe toată adâncimea. Doar un inel aproape punct, pe care freza ar coborî mai puțin de 0,002 mm la o
+tură (de pildă un buzunar rotund cât freza), oprește exportul, oricare ar fi pasul, adâncimea sau câte laturi are inelul, cu
+motivul: alege plonjarea, un unghi mai mare sau o freză mai mică. La un unghi mare, freza coboară mai repede pe tură, deci chiar
+un inel de câteva sutimi de milimetru trece.
 
 Fiecare coboară întâi, cu avansul de plonjare, până la fundul trecerii de dinainte (acolo materialul e deja scos), apoi taie
 în pantă cu un avans ales așa încât freza să nu coboare mai repede decât la plonjare. Drumurile coborârii stau în buzunar:

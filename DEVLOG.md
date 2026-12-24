@@ -24306,3 +24306,14 @@ manualul în ambele limbi, otrăvurile C11–C16.
 nu pe o trecere: bucla aproape punct se refuză oricare ar fi pasul (R 3,001 cu pasul 3, R 3,0005 cu pasul 1 și 0,5). Zigzagul
 mai scurt decât bucla își numără turele pe lungimea lui; „1 tură”. Probele întâi (căzute pe plafonul pe trecere), ADR 0153,
 manualul, otrăvurile C17–C22. Cele 1 200 de stele la întâmplare nu se refuză.
+
+## 2026-12-24 — Felia 3.Bt-4: bucla aproape punct, după cât coboară freza la o tură (Model: Claude Opus 5.5)
+
+**Prompt:** recenzia de rezervă a lui 3.Bt-3 (limita contului API atinsă), la „4 și 5 (Recommended)” al owner-ului.
+
+**Started:** 24.12, 10:05.
+
+**Completed:** 24.12. Bucla scurtă la care nu se ajunge primește coborârea pe ea cât freza coboară cel puțin 0,002 mm la o
+tură (`coborarePeTura`, `COBORARE_PE_TURA_MINIMA`), fără pas, adâncime sau segmente: canalele cu capetele din poligoane trec, R
+3,002 se refuză (la 45° trece). Avertismentul spune turele pe toată adâncimea, o dată; refuzul, coborârea pe tură și un unghi mai
+mare. Probele întâi (14 căzute pe 3.Bt-3), ADR 0153 („A treia recenzie”), manualul, otrăvurile G01–G08 (C12, C13, C18 mutate).
