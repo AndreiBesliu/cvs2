@@ -163,6 +163,13 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
 
+## Starea pe 24.12.2026, dimineața (după unirea 352)
+
+- `main` = `f7a38f1f1`: repararea celor 978 de otrăvuri fără țintă (3.Bs-a…g). 163 mutate automat, 815 mutate de agenți (34 de agenți), toate 935 verificate adversarial (31 de agenți: 4 greșite, îndreptate), apoi fiecare din cele 973 rulată una câte una: 956 prinse, 1 prinsă la termen, 16 scăpate, triate (cinci probe noi, nouă note de echivalență, doi martori). Poarta, la zero: 15 889 de otrăvuri în 727 de liste, niciuna fără țintă; `void-cunoscute.txt` gol, `PLAFON` 0.
+- Rularea a mers în trei locuri: 555 în container, 387 pe 16 mașini în GitHub Actions, pe ramura de unică folosință `ci-otravuri-3Bs` (de șters de owner, nu se unește), 31 pe emulatoarele Firebase și pe oracolul Python. Lecția: containerul se suspendă când sesiunea stă și oprește procesele lăsate singure, deci o rulare lungă merge în bucăți cu termen sau în CI.
+- Recenziile: Opus 5.5 (51486816583, 1,81 $) și Opus 5.6 (51486820148, 2,23 $), nimic adus de felie; F01 (`16.A-e4`) stătea pe funcția reliefului (poarta vede doar că ancora e unică), iar unealta nu se apăra de un fișier de probă lipsă: reparate în 3.Bs-h; recenzia reparațiilor (51489579081, 0,73 $), trei mărunțișuri, făcute în 3.Bs-i.
+- **Pe test:** pleacă după completul de pe `main`.
+
 ## Starea pe 23.12.2026, la prânz (după unirea 351)
 
 - `main` = `1e468e23f`: poarta otrăvurilor (3.Br…3.Br-3). Rapidul cade de acum la o otravă nou VOID: o felie care mută sau rescrie cod își mută și otrăvurile în același commit. `test/otravuri/void-cunoscute.txt` doar scade, cu `PLAFON` din `scripts/otravuri-poarta.py` egal cu rândurile.
