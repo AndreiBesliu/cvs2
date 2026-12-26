@@ -1,0 +1,76 @@
+/**
+ * Plafoanele filtrelor PDF care pot crește mult (felia 3.Bx): LZW și RunLength se opresc la plafonul fluxului cât decodează,
+ * nu după ce au scris totul; sub plafon, aceeași ieșire.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { citestePdf } from '../../src/io/pdf.ts';
+import { lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
+import { flux, pdf } from './ajutor-pdf.ts';
+import { varfMemorie } from './ajutor-bombe.ts';
+
+/** Un flux LZW: un „a”, apoi codurile abia de definit (șiruri din ce în ce mai lungi), apoi ultimul, de `n` ori. */
+function lzwBomba(n: number): Uint8Array {
+  const out: number[] = [];
+  let acum = 0, biti = 0, latime = 9, urm = 258;
+  const scrie = (cod: number): void => {
+    acum = (acum << latime) | cod;
+    biti += latime;
+    while (biti >= 8) {
+      out.push((acum >>> (biti - 8)) & 0xff);
+      biti -= 8;
+    }
+    acum &= (1 << biti) - 1;
+  };
+  const dupa = (): void => {
+    if (urm < 4096) urm++;
+    if (urm + 1 >= 1 << latime && latime < 12) latime++;
+  };
+  scrie(256);
+  scrie(97);
+  for (let c = 258; c < 4096; c++) { scrie(c); dupa(); }
+  for (let k = 0; k < n; k++) scrie(4095);
+  scrie(257);
+  if (biti > 0) out.push((acum << (8 - biti)) & 0xff);
+  return Uint8Array.from(out);
+}
+
+test('LZW: la plafonul exact iese tot, sub el se refuză', () => {
+  const b = lzwBomba(3);
+  const tot = lzw(b);
+  assert.ok(tot.length > 7_000_000, String(tot.length));
+  assert.ok(tot.every((x) => x === 97));
+  assert.equal(lzw(b, 1, tot.length).length, tot.length);
+  assert.throws(() => lzw(b, 1, tot.length - 1), PdfPestePlafon);
+  assert.throws(() => lzw(b, 1, 1000), PdfPestePlafon);
+});
+
+test('RunLength: la plafonul exact iese tot, sub el se refuză', () => {
+  const b = Uint8Array.from([129, 7, 129, 7, 2, 1, 2, 3, 128]);
+  const tot = runLength(b);
+  assert.equal(tot.length, 128 + 128 + 3);
+  assert.deepEqual(runLength(b, tot.length), tot);
+  assert.throws(() => runLength(b, tot.length - 1), PdfPestePlafon);
+  assert.throws(() => runLength(b, 100), PdfPestePlafon);
+});
+
+/** O pagină al cărei conținut trece prin filtrul dat. */
+const cuContinut = (filtru: string, date: Uint8Array): Uint8Array => pdf([
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>',
+  flux(`/Filter /${filtru}`, date),
+]);
+
+test('PDF cu o bombă LZW sau RunLength de gigaocteți: refuz „plafon / decodare”, fără memoria lor', async () => {
+  const lzwMare = lzwBomba(200_000); // ~ 760 MB
+  const rl = new Uint8Array(8_000_000).fill(129); // perechi (129, 129): 128 de octeți din 2, ~ 512 MB
+  for (const [filtru, date] of [['LZWDecode', lzwMare], ['RunLengthDecode', rl]] as const) {
+    let r: Awaited<ReturnType<typeof citestePdf>> | undefined;
+    const t = performance.now();
+    const mb = await varfMemorie(async () => { r = await citestePdf(cuContinut(filtru, date)); });
+    assert.ok(r && !r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', `${filtru}: ${JSON.stringify(r && !r.ok ? r : 'citit')}`);
+    assert.ok(mb < 700, `${filtru}: vârful de memorie ${mb.toFixed(0)} MB`);
+    assert.ok(performance.now() - t < 20_000, filtru);
+  }
+});
