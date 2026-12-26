@@ -24646,6 +24646,13 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
 
+**Started:** 26.12, 12:10 UTC, 3.Bw-8 (Sonnet 5.6): „3.Bw-8 (de la sesiunea principală). […] contorul `scrieri` se poate
+bloca […] urcările în lucru nu se socotesc în spațiul din cont […] clientul renunță înaintea serverului la `incheie` […]
+mărunțișuri”.
+
+**Completed:** 26.12, 3.Bw-8. Marcaje de scriere cu expirare, cel mult 3 urcări deschise (cu părțile celor scoase), termenul
+încheierii 320 s, mărunțișurile. ADR 0156 la zi.
+
 ## 2026-12-26 — Verificarea roadmap-ului și a cozii owner-ului (agent, pe `wip/roadmap-la-zi`) (Model: Claude Sonnet 5.6)
 
 **Prompt:** cererea owner-ului din sesiunea principală: „Ah, si, sa verifici ce mai este de actualitate pentru testele din
@@ -24752,7 +24759,99 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
 
+## 2026-12-26 — Felia 3.Bx-3: a doua recenzie a plafoanelor de import (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.Bx-3. Recenzia lui 3.Bx-2 (`a6c9b33d9`) n-a găsit nimic important adus de felie:
+3.Bx-2 intră în `main` ca unirea 364. […] Recenzia a găsit lucruri mai vechi decât felia, în aceeași zonă. Fă-le cu proba
+întâi, câte un commit pe punct; fără mașină, fără schemă, pornirea neschimbată.” Cele șapte puncte: stiva marcată, `Do` și
+operatorii fără cost, `q` fără plafon, ASCII85 / ASCIIHex, `gsave` în EPS, bugetul DXF pe strat, mărunțișuri.
+
+**Started:** 26.12, 15:24.
+
+**Completed:** 26.12, 17:22. Cele șapte puncte (ADR 0157, la zi), cu `main` adus (unirea 364). Otrăvurile: cele 61 ale fișierelor
+atinse, din `3.Bx`, toate prinse (B14 scăpase la prima rulare, prinsă după ce proba decodează un flux de două ori).
+Pornirea 117,3 kB (neschimbată), totalul 1 251,1 / 1 400 kB.
+
+## 2026-12-24 — Felia 28.1↑v-7: gestul care alege, din bara de meniuri și din paletă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-6 (`4fb06c224`), fără nimic important: trei mărunțișuri (bara de
+meniuri a Clasicului, gemenii rolurilor redenumiți, paleta), „la ritmul tău”, fără nimic în plus în pornire.
+
+**Started:** 24.12, 19:15.
+
+**Completed:** 24.12. Toate trei. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-7.py`.
+
+## 2026-12-26 — Felia 28.1↑v-8: paleta deschisă cu mausul nu mai ia focusul tastaturii (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-7 (`b0efb82d6`): o regresie importantă adusă de v-7 (paleta
+deschisă cu mausul, Enter pe o comandă fără fereastră, focusul pe butonul paletei) și un mărunțiș (titlul din care s-a ales,
+în bara Clasicului); cu `main` adus (`cf559288b`).
+
+**Started:** 26.12, 09:10.
+
+**Completed:** 26.12. Amândouă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-8.py`.
+
+## 2026-12-26 — Felia 28.1↑v-9: alegerea din paletă nu trece la o fereastră deschisă fără gest (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-7 și v-8 (`f643dfb67`): alegerea rămasă în așteptare după un rând
+fără fereastră o lua o fereastră deschisă fără gest (un SVG lăsat pe planșă, o fereastră cerută de o extensie); „Fă 28.1↑v-9
+peste v-8; unesc v-7…v-9 împreună.”
+
+**Started:** 26.12, 11:05.
+
+**Completed:** 26.12. Tragerea unui fișier, un mesaj și focusul intrat în cadrul unei extensii șterg alegerea. Pornirea
+neschimbată. Otrăvurile: `test/otravuri/28.1v-9.py`.
+
+## 2026-12-26 — Felia 28.1↑v-10: regula focusului după paletă, de la rădăcină (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-9 (`db9deede5`): a treia rundă cu un drum nou al focusului după
+paletă; „în 28.1↑v-10 nu mai cârpim încă un ascultător: schimbăm regula de la rădăcină”, cu nouă puncte.
+
+**Started:** 26.12, 14:30.
+
+**Completed:** 26.12. Rândurile cu fereastră marcate, cadrul ca gest, biblioteca, instalarea și imprimanta după regulă.
+Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-10.py`.
+
+## 2026-12-26 — Felia 28.1↑v-11: gestul pleacă împreună cu acțiunea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-10 (`fc5eea646`): trei lucruri importante (Ctrl+S pe un proiect
+nelegat, nemarcat; Easy 3Draw instalată, marcată; cadrul ținut o singură dată) și două mărunțișuri (Tab după un clic în
+cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatură) pleacă împreună cu acțiunea … Fără
+`data-fereastra` și fără listă.”
+
+**Started:** 26.12, 16:40.
+
+**Completed:** 26.12. Gestul în `gest.acum` cât rulează acțiunea, cerut de deschizătorul ferestrei; întoarcerea în cadru
+nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
+`test/otravuri/28.1v-11.py`.
+
+## 2026-12-26 — 3.Bw-9: recenzia lui 3.Bw-8 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 14:35 UTC: „3.Bw-9: recenzia lui 3.Bw-8 (`d528e0241`) a găsit un lucru important adus de felie și două
+găuri mai vechi, care fac prea tare promisiunea din ADR 0156 §4. […]”.
+
+**Completed:** 26.12. Buget la ștergerea urcărilor scoase (restul la curățare), părțile în drum șterse de `trimite`, listele
+versiunilor în spațiu, ordinea scoaterii, reîncercarea lui `incepe`, marcajul cu clipa tranzacției, excepția de index.
+
+
+## 2026-12-26 — 3.Bw-10: recenzia lui 3.Bw-9 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 17:30 UTC: „3.Bw-10. Recenzia lui 3.Bw-9 (`59f5eb9a4`) n-a găsit nicio greșeală cu probabilitate reală în
+producție, dar a găsit una latentă, adusă de felie, cu o stare finală gravă […]”.
+
+**Completed:** 26.12. Lista unei versiuni nu se mai șterge prin `scoase`; o listă lipsă nu mai blochează curățarea; niturile.
+
+## 2026-12-26 — 3.Bz: proba notelor versiunilor, fără ceas (sesiunea principală) (Model: Claude Opus 5.5)
+
+**Started:** 26.12, 22:00 UTC, la completul roșu al unirii 369 (52004077610, `proiecte.versiuni.spec.ts:266`).
+
+**Completed:** 26.12. Cauza e comportamentul voit din 3.Bv (scrierile cerute între timp se strâng într-una), nu unirea 369;
+proba își așteaptă acum versiunea fiecărei acțiuni, iar cea care căzuse rulează pe un disc încetinit anume. Doar probe.
+
 ## 2026-12-26 — Felia 3.Za: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
+
+**Numele:** pe ramură, felia s-a numit 3.Bz (și cea de după, 3.Bz-2), până când `main` a luat 3.Bz pentru proba notelor
+versiunilor; redenumite în 3.Za și 3.Za-2 la unirea lui `main` (370), doar numele. Commit-urile de dinainte spun încă 3.Bz.
 
 **Prompt:** în engleză, în sesiunea principală: setările cotelor țin în memorie o copie citită o singură dată, fără evenimentul
 `storage`, deci a doua filă scrie peste prima și, din 10.4↑g, și în cont; „To do: the same for `setariCote.ts` (and check

@@ -164,3 +164,23 @@ test('Escape răspunde „renuntat” și cu focusul căzut pe pagină (felia 3.
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => primite(page)).toEqual([{ protocol: 'cvs2-lucrare', versiune: 1, tip: 'primit', id: 'p', renuntat: true, acceptate: [], refuzate: [] }]);
 });
+
+test('o comandă fără fereastră aleasă din paletă nu trece la fereastra unei lucrări primite (recenzia lui 28.1↑v-8)', async ({ page, baseURL }) => {
+  const cvs2 = await deschide(page, baseURL);
+  await expect(cvs2.locator('[data-editare="lipire"]').first()).toBeAttached();
+  // Paleta deschisă cu mausul, Enter pe „Grila”: nicio fereastră, focusul pe pagină.
+  const buton = cvs2.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = cvs2.locator('.paleta[role="dialog"]');
+  await buton.click();
+  await expect(paleta).toBeVisible();
+  await cvs2.keyboard.type('grila');
+  await cvs2.keyboard.press('Enter');
+  await expect(paleta).toHaveCount(0);
+  // Lucrarea primită își deschide fereastra fără niciun gest în fila aplicației: închisă cu Escape, focusul nu ajunge pe
+  // butonul paletei (alegerea rămasă din paletă îl ducea acolo).
+  await trimite(page, lucrare('l9', 'Paleta', [fisier('placa_1_T1.nc', prog(10))]));
+  await expect(cvs2.getByTestId('dialog-lucrare')).toBeVisible();
+  await cvs2.keyboard.press('Escape');
+  await expect(cvs2.getByTestId('dialog-lucrare')).toHaveCount(0);
+  await expect(buton).not.toBeFocused();
+});
