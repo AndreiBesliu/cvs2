@@ -393,3 +393,93 @@ test('o încheiere cât o parte încă se scrie e refuzată; după scriere, salv
   assert.equal(await versiuniInCont('ana'), 0);
   assert.equal((await incheie('ana', r.urcare)).stare, 'pusa', 'scrierea terminată, urcarea se încheie');
 });
+
+// Felia 3.Bw-8: o scriere în curs e un marcaj pe fiecare cerere, nu un contor: o tranzacție reîncercată de SDK după un
+// commit ambiguu, o funcție moartă sau o ștergere căzută nu lasă urcarea blocată pentru toată ziua.
+test('o tranzacție a lui trimite reîncercată nu lasă încheierea blocată', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const dublu = new Proxy(db, {
+    get: (t, k) => k === 'runTransaction'
+      ? async (fn: never, o?: never) => { await t.runTransaction(fn, o); return t.runTransaction(fn, o); }
+      : typeof Reflect.get(t, k) === 'function' ? (Reflect.get(t, k) as () => unknown).bind(t) : Reflect.get(t, k),
+  });
+  await trateazaProiectele(dublu, fisiere, 'ana', cereriTrimite(r.urcare, [sch])[0]!, new Date(ceas += 1000));
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+});
+
+test('o scriere rămasă marcată (funcția a murit) oprește încheierea doar cât ar putea încă rula', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const c = cereriTrimite(r.urcare, [sch])[0]!;
+  let laScriere = (): void => undefined;
+  const scrie = new Promise<void>((ok) => { laScriere = ok; });
+  const fI: typeof fisiere = { ...fisiere, scrie: () => { laScriere(); return new Promise<void>(() => undefined); } };
+  void trateazaProiectele(db, fI, 'ana', c, new Date(ceas += 1000));
+  await scrie;
+  await fa('ana', c);
+  assert.equal(await cod(incheie('ana', r.urcare)), 'aborted', 'o scriere poate fi încă pe drum');
+  ceas += 11 * 60 * 1000;
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+});
+
+test('o scriere care cade își scoate marcajul', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const c = cereriTrimite(r.urcare, [sch])[0]!;
+  const fI: typeof fisiere = { ...fisiere, scrie: async () => { throw new Error('Storage căzut'); } };
+  await assert.rejects(trateazaProiectele(db, fI, 'ana', c, new Date(ceas += 1000)), /n-a reușit/);
+  await fa('ana', c);
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+});
+
+// Felia 3.Bw-8: un cont are cel mult `deschise` urcări deodată. Una nouă peste plafon o scoate pe cea mai veche, cu părțile ei;
+// cele expirate pleacă la prima urcare nouă, oricare ar fi soarta curățării de noapte.
+const DOUA: LimiteProiecte = { proiecte: 200, versiuni: 10, urcariPeOra: 100, deschise: 2 };
+const parti = async (urcare: string): Promise<string[]> => (await bucket.getFiles({ prefix: `proiecte/ana/${urcare}/` }))[0].map((f) => f.name);
+const listaUrcare = async (urcare: string): Promise<boolean> => (await bucket.file(`proiecte/ana/liste/${urcare}.json`).exists())[0];
+
+async function urcata(sch: ReturnType<typeof schelet>, res: ReturnType<typeof fis>[]): Promise<string> {
+  const r = await incepe('ana', null, 0, sch, res, 'a', DOUA);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch, ...res])) await fa('ana', c);
+  return r.urcare;
+}
+
+test('peste plafonul urcărilor deschise, cea mai veche pleacă, cu părțile și lista ei', async () => {
+  const a = await urcata(schelet(1), [fis(11, 900)]);
+  const b = await urcata(schelet(2), [fis(12, 900)]);
+  const c = await urcata(schelet(3), [fis(13, 900)]);
+  assert.deepEqual(await parti(a), []);
+  assert.equal(await listaUrcare(a), false);
+  assert.equal(await cod(incheie('ana', a)), 'not-found');
+  assert.equal((await parti(b)).length, 2);
+  assert.equal((await incheie('ana', b)).stare, 'pusa');
+  assert.equal((await incheie('ana', c)).stare, 'pusa');
+});
+
+test('o urcare expirată pleacă la următoarea începere, cu părțile ei', async () => {
+  const a = await urcata(schelet(1), [fis(11, 900)]);
+  ceas += 25 * 60 * 60 * 1000;
+  await incepe('ana', null, 0, schelet(2), [], 'b', DOUA);
+  assert.deepEqual(await parti(a), []);
+  assert.equal(await listaUrcare(a), false);
+  assert.equal((await db.doc(`conturi/ana/urcariProiecte/${a}`).get()).exists, false);
+});
+
+test('o urcare scoasă care apucase să pună fișierele în cont își păstrează părțile lor', async () => {
+  const id = await (async () => { const { inceput } = await urca('ana', null, 0, schelet(9), [fis(90, 500)]); if (inceput.stare !== 'urca') throw new Error('conflict'); return inceput.proiect; })();
+  const nou = fis(91, 1500);
+  const r = await incepe('ana', id, 1, schelet(8), [nou], 'Raft', DOUA);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [schelet(8), nou])) await fa('ana', c);
+  await fa('ana', { actiune: 'sterge', proiect: id });
+  assert.equal(await cod(incheie('ana', r.urcare)), 'failed-precondition', 'fișierele sunt puse, versiunea nu (proiectul e în coș)');
+  await incepe('ana', null, 0, schelet(2), [], 'b', DOUA);
+  await incepe('ana', null, 0, schelet(3), [], 'c', DOUA);
+  assert.equal(await cod(incheie('ana', r.urcare)), 'not-found', 'scoasă');
+  assert.ok((await descarca('ana', nou.f)).equals(nou.octeti), 'fișierul pus în cont rămâne întreg');
+});

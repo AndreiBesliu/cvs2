@@ -39,10 +39,32 @@ o('N05', A, "      if (!(await tx.get(colUrcari(db, uid).doc(id))).exists) throw
   'o urcare expirată, scoasă de curățare, mai pune fișiere fără părți')
 o('N06', A, "    if (u.get('incheiere') === true) throw", "    if (false) throw", 'server', 'o parte se rescrie cât merge încheierea')
 o('N07', A, "    tx.update(ru, { incheiere: true });", "    void ru;", 'server', 'încheierea nu mai marchează urcarea')
-o('N08', A, "    if (intreg(ur.get('scrieri')) > 0) throw", "    if (false) throw", 'server', 'încheierea pornește cât o parte încă se scrie')
-o('N09', A, "trimis: trimis + octeti, scrieri: FieldValue.increment(1)", "trimis: trimis + octeti", 'server', 'scrierile în curs nu se mai numără')
-o('N10', A, "    await colUrcari(db, uid).doc(c.urcare).update({ scrieri: FieldValue.increment(-1) }).catch(() => undefined);\n", '', 'server',
-  'scrierea terminată nu se scade: urcarea nu se mai poate încheia')
+o('N08', A, "    if (Object.values(marcaje).some((t) => acum - intreg(t) < SCRIERE_MAX_MS)) throw", "    if (false) throw", 'server',
+  'încheierea pornește cât o parte încă se scrie')
+o('N09', A, "tx.update(ref, { trimis: trimis + octeti, [`scrieri.${scriere}`]: acum });", "tx.update(ref, { trimis: trimis + octeti });", 'server',
+  'scrierile în curs nu se mai marchează')
+o('N10', A, "    await colUrcari(db, uid).doc(c.urcare).update({ [`scrieri.${scriere}`]: FieldValue.delete() })", "    await Promise.resolve()", 'server',
+  'marcajul nu se scoate: urcarea nu se mai poate încheia')
+# ── 3.Bw-8: calea strâmtă, marcajul vechi, urcările deschise, termenul încheierii ─────────────────────────────────
+o('N11', A, "    await db.runTransaction(async (tx) => { creste(tx); });\n", '', 'curatare',
+  'aproape plin: numărul urcărilor nu crește, lotul curățării șterge fișierul tocmai verificat')
+o('N12', A, "some((t) => acum - intreg(t) < SCRIERE_MAX_MS)", "some(() => true)", 'server', 'un marcaj rămas blochează urcarea toată ziua')
+o('N13', A, "  const scriere = randomUUID();\n  await db.runTransaction(async (tx) => {\n", "  let scriere = '';\n  await db.runTransaction(async (tx) => {\n    scriere = randomUUID();\n",
+  'server', 'fiecare reîncercare a tranzacției pune alt marcaj, rămas sus')
+o('N14', A, "      for (const d of [...expirate, ...peste]) tx.delete(d.ref);\n", '', 'server', 'urcările scoase își păstrează documentul')
+o('N15', A, "    for (const id of scoase) await stergePartileUrcarii", "    for (const id of []) await stergePartileUrcarii", 'server',
+  'părțile urcărilor scoase rămân în Storage')
+o('N16', A, "if (!pastrate.has(x.nume.slice(0, x.nume.lastIndexOf('/')))) await f.sterge(x.nume);", "await f.sterge(x.nume);", 'server',
+  'se șterg și părțile fișierelor puse în cont din urcarea scoasă')
+o('N17', A, "- (l.deschise ?? URCARI_DESCHISE) + 1));", "- (l.deschise ?? URCARI_DESCHISE)));", 'server', 'plafonul urcărilor deschise lasă una în plus')
+o('N18', A, "const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum);", "const expirate: typeof vechi = [];", 'server',
+  'urcările expirate nu pleacă la începere')
+o('N19', 'functions/src/proiecte/curatare.ts', "    await stergePartileUrcarii(db, f, uid, u.id);\n", '', 'curatare',
+  'curățarea lasă părțile urcării expirate, iar oprirea pasului 4 le ține pentru totdeauna')
+o('T09', 'src/cloud/contEditor.ts', "cerere.actiune === 'incheie' ? 320_000 : 120_000", "cerere.actiune === 'incheie' ? 120_000 : 120_000", 'ui',
+  'clientul renunță la încheiere înaintea serverului')
+o('T10', 'src/app/PanouAbonament.tsx', "if (config === null) return Promise.reject(new Error(t('abonament.refuz.instanta')));", "if (config === null) return Promise.reject(new Error(t('abonament.offline')));", 'ui',
+  'instanța fără conturi se spune „fără internet”')
 
 # ── Partea unui fișier cerut ──────────────────────────────────────────────────────────────────────────────────────────
 o('S01', A, "    if (lipsa.get(p.sha256) !== p.marime) throw", "    if (false) throw", 'server', 'o parte trece cu orice mărime și pentru orice fișier')

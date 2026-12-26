@@ -55,7 +55,8 @@ export function PanouAbonament({ config, onInchide, intoarcere, mergi = (url) =>
   const cutie = useRef<HTMLDivElement>(null);
 
   const cheama = (cerere: CerereAbonament): Promise<RaspunsCatalogCont | RaspunsPlata> => {
-    if (config === null || cont === null) return Promise.reject(new Error(t('abonament.offline')));
+    if (config === null) return Promise.reject(new Error(t('abonament.refuz.instanta')));
+    if (cont === null) return Promise.reject(new Error(t('abonament.offline')));
     return import('./PanouCont.tsx').then((m) => m.cheamaAbonamentul(config, cont.uid, cerere));
   };
 

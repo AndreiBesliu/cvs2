@@ -2,13 +2,14 @@ import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore'
 import { COLECTIE_CURATARE_PROIECTE, PREFIX_STORAGE_PROIECTE, ZILE_COS_CONT, esteSha } from '../../../shared/proiecteCont.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import type { Fisiere } from '../fisiere.ts';
-import { caleLista, colFisiere, colProiecte, colUrcari, intreg, ms, refCuratare, refSincron, type ListaUrcare } from './actiuni.ts';
+import { caleLista, colFisiere, colProiecte, colUrcari, intreg, ms, refCuratare, refSincron, stergePartileUrcarii, type ListaUrcare } from './actiuni.ts';
 
 /**
  * Curățarea de noapte a proiectelor din cont (ADR 0371 §2, felia 15.C↑e-2). Ia conturile din `curatareProiecte` cu `dupa`
  * trecut și, pe fiecare:
  *
- *  1. scoate proiectele din coș mai vechi de `ZILE_COS_CONT` zile și urcările expirate;
+ *  1. scoate proiectele din coș mai vechi de `ZILE_COS_CONT` zile și urcările expirate, cu părțile și lista lor (afară de
+ *     părțile fișierelor puse deja în cont);
  *  2. face un **instantaneu** (o tranzacție doar de citire): proiectele rămase (cu listele versiunilor lor), urcările încă
  *     valabile (cu listele lor) și `nrUrcari`; un fișier se mai folosește dacă îl numește una dintre aceste liste;
  *  3. scoate documentele fișierelor nefolosite, în loturi, fiecare într-o tranzacție care întâi verifică `nrUrcari`: o urcare
@@ -51,7 +52,11 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
     });
   }
   const expirate = (await colUrcari(db, uid).get()).docs.filter((u) => intreg(u.get('expira')) < acum);
-  for (const u of expirate) await u.ref.delete();
+  // Părțile lor pleacă acum, nu la pasul 4: o urcare nouă îl poate opri pe acela, iar documentul urcării n-ar mai fi.
+  for (const u of expirate) {
+    await u.ref.delete();
+    await stergePartileUrcarii(db, f, uid, u.id);
+  }
 
   // 2. Instantaneul.
   const inst = await db.runTransaction(async (tx) => {

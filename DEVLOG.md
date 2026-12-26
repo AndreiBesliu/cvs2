@@ -24591,3 +24591,10 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
+
+**Started:** 26.12, 12:10 UTC, 3.Bw-8 (Sonnet 5.6): „3.Bw-8 (de la sesiunea principală). […] contorul `scrieri` se poate
+bloca […] urcările în lucru nu se socotesc în spațiul din cont […] clientul renunță înaintea serverului la `incheie` […]
+mărunțișuri”.
+
+**Completed:** 26.12, 3.Bw-8. Marcaje de scriere cu expirare, cel mult 3 urcări deschise (cu părțile celor scoase), termenul
+încheierii 320 s, mărunțișurile. ADR 0156 la zi.

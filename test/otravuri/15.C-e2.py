@@ -33,7 +33,7 @@ o('K08', A, "      tx.set(rs, { deMaturat: true, schimbatLa: Timestamp.fromMilli
 # Curățarea.
 o('C01', C, ".where('stersLa', '<=', Timestamp.fromMillis(acum - ZILE_COS_CONT * ZI_MS)).get();", ".where('stersLa', '<=', Timestamp.fromMillis(acum)).get();",
   'server', 'proiectele din coș pleacă înaintea celor 30 de zile')
-o('C02', C, '  for (const u of expirate) await u.ref.delete();\n', '', 'server', 'urcările expirate rămân')
+o('C02', C, '  for (const u of expirate) {\n', '  for (const u of expirate.slice(expirate.length)) {\n', 'server', 'urcările expirate rămân')
 o('C03', C, "    for (const r of l.resurse) folosite.add(r.sha256);\n", '', 'server', 'resursele versiunilor păstrate se scot')
 o('C04', C, "  for (const id of [...listeVersiuni, ...urcariValabile]) {", '  for (const id of [...listeVersiuni]) {', 'server',
   'fișierele numite doar de o urcare valabilă se scot')

@@ -46,7 +46,7 @@ export const enAbonament = {
   'abonament.refuz.plata': 'Payments aren’t switched on yet.',
   'abonament.refuz.alta': 'A payment has just started in another window. Try again.',
   'abonament.refuz.altul': 'The account open in this browser changed. Close this panel and open it again.',
-  'abonament.refuz.necunoscut': 'The request didn’t finish. Try again.',
+  'abonament.refuz.necunoscut': 'The request didn’t finish. Try again; if it keeps happening, reload the page.',
   'abonament.refuz.instanta': 'Accounts aren’t available on this instance.',
   'abonament.inchide': 'Close',
   'abonament.cap.desen': 'Drawing',
