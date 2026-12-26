@@ -17,9 +17,9 @@ const bloc = (tip: string, d: Buffer): Buffer => {
   c.writeUInt32BE(crc32(Buffer.concat([t, d])) >>> 0);
   return Buffer.concat([n, t, d, c]);
 };
-const ihdr = (w: number, h: number): Buffer => {
+const ihdr = (w: number, h: number, tip = 0): Buffer => {
   const d = Buffer.alloc(13);
-  d.writeUInt32BE(w, 0); d.writeUInt32BE(h, 4); d[8] = 16;
+  d.writeUInt32BE(w, 0); d.writeUInt32BE(h, 4); d[8] = 16; d[9] = tip;
   return bloc('IHDR', d);
 };
 const png = (caps: Buffer[], brut: Buffer): Uint8Array<ArrayBuffer> =>
@@ -75,4 +75,48 @@ test('bomba zlib: un IDAT care dă mult peste cât cere antetul se refuză; un s
   assert.deepEqual(await citestePng(bomba), { eroare: 'stricat' });
   const surplus = await citestePng(png([ihdr(1, 1)], Buffer.concat([Buffer.from([0, 0, 1]), Buffer.alloc(1000)])));
   assert.ok(!('eroare' in surplus));
+});
+
+/** Cel mai lung `Float64Array` făcut cât ține `f`. */
+async function celMaiLung<T>(f: () => Promise<T>): Promise<{ r: T; n: number }> {
+  const vechi = globalThis.Float64Array;
+  let n = 0;
+  globalThis.Float64Array = class extends vechi {
+    constructor(...a: unknown[]) { super(...(a as [number])); n = Math.max(n, this.length); }
+  } as unknown as Float64ArrayConstructor;
+  try { return { r: await f(), n }; } finally { globalThis.Float64Array = vechi; }
+}
+
+test('relieful dintr-un PNG pe 16 biți nu face un RGBA întreg în virgulă mobilă', async () => {
+  const w = 64, h = 64, brut = Buffer.alloc(h * (1 + 8 * w));
+  for (let k = 0; k < brut.length; k++) brut[k] = k % (1 + 8 * w) === 0 ? k % 5 : (k * 37) & 255;
+  const { r, n } = await celMaiLung(() => cere(png([ihdr(w, h, 6)], brut)));
+  assert.deepEqual(r, { ok: true });
+  assert.ok(n < 4 * w * h, `un Float64Array de ${n}`);
+});
+
+test('plafonul octeților desfăcuți: implicit 8192 × (8192 × 6 + 1); peste el, fără desfacere, cu motivul lui', async () => {
+  for (const [w, h] of [[LATURA, 6145], [LATURA, LATURA]] as const) {
+    const { r, n } = await numaraDesfacerile(() => cere(png([ihdr(w, h, 6)], Buffer.from([0]))));
+    assert.deepEqual(r, { ok: false, cod: 'png-canale', detaliu: `${w} × ${h}` });
+    assert.equal(n, 0);
+  }
+  // La margine: 2 × 2 RGBA16 înseamnă 2 · 17 = 34 de octeți desfăcuți.
+  const mic = png([ihdr(2, 2, 6)], Buffer.alloc(34));
+  assert.ok(!('eroare' in await citestePng(mic, { octetiDesfacuti: 34 })));
+  assert.deepEqual(await citestePng(mic, { octetiDesfacuti: 33 }), { eroare: 'prea-multi-octeti', latime: 2, inaltime: 2 });
+});
+
+test('plafonul blocurilor: un PNG cu peste 200 000 de blocuri se refuză', async () => {
+  const gol = bloc('IDAT', Buffer.alloc(0));
+  const cu = (k: number): Uint8Array => png([ihdr(1, 1), Buffer.concat(Array<Buffer>(k).fill(gol))], Buffer.from([0, 0, 0]));
+  // IHDR, k blocuri goale, IDAT-ul cu date și IEND: k + 3.
+  assert.ok(!('eroare' in await citestePng(cu(199_997))));
+  assert.deepEqual(await citestePng(cu(199_998)), { eroare: 'stricat' });
+});
+
+test('un fișier de imagine peste 400 MiB nu se citește', async () => {
+  const mib = new Uint8Array(1 << 20), mare = new Blob([...Array<Uint8Array<ArrayBuffer>>(400).fill(mib), new Uint8Array(1)]);
+  const r = await reliefInBazin({ tip: 'din-imagine', imagine: mare, optiuni: { sursa: 'l', sigma: 0, inaltime: 5, baza: 0, albSus: true }, scara: { dpi: 96 } });
+  assert.deepEqual(verdict(r), { ok: false, cod: 'fisier-mare', detaliu: '400 MB' });
 });

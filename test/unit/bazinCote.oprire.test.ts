@@ -49,7 +49,7 @@ test('primul lot de cote căzut oprește celelalte workere; exportul iese ca fă
   const { workere, scoate } = workereImitate(true);
   try {
     let loturi = -1;
-    const cu = await exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 2000, laCote: (n) => { loturi = n; } }, resurse);
+    const cu = await exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 60_000, laCote: (n) => { loturi = n; } }, resurse);
     assert.equal(workere.filter((w) => w.fel === 'cote').length, 3);
     assert.deepEqual(workere.map((w) => w.oprit), workere.map(() => true), 'un worker al cotelor a rămas pornit');
     assert.equal(loturi, -1);
@@ -67,11 +67,37 @@ test('anularea apelantului, cu loturile în lucru, le oprește pe toate', async 
   try {
     // Loturile nu răspund niciodată: oprirea vine din semnal, nu din termenul lor.
     const pornit = performance.now();
-    await assert.rejects(exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 20_000, semnal: ac.signal }, resurse), CalculAnulat);
+    await assert.rejects(exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 60_000, semnal: ac.signal }, resurse), CalculAnulat);
     assert.ok(performance.now() - pornit < 10_000, 'anularea a așteptat termenul loturilor');
     assert.equal(workere.filter((w) => w.fel === 'cote').length, 3);
     assert.deepEqual(workere.map((w) => w.oprit), workere.map(() => true));
   } finally {
     scoate();
+  }
+});
+
+test('un semnal deja anulat nu pornește niciun worker; la capăt, bazinul nu lasă ascultători pe semnal', async () => {
+  const { doc, resurse } = await documentLitofanie();
+  const anulat = new AbortController();
+  anulat.abort();
+  const a = workereImitate(false);
+  try {
+    await assert.rejects(exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 60_000, semnal: anulat.signal }, resurse), CalculAnulat);
+    assert.equal(a.workere.length, 0);
+  } finally {
+    a.scoate();
+  }
+  const ac = new AbortController();
+  const ascultatori = new Set<unknown>();
+  const { signal } = ac, adauga = signal.addEventListener.bind(signal), scoate = signal.removeEventListener.bind(signal);
+  signal.addEventListener = ((t: string, f: EventListener, o?: AddEventListenerOptions) => { ascultatori.add(f); adauga(t, f, o); }) as typeof signal.addEventListener;
+  signal.removeEventListener = ((t: string, f: EventListener) => { ascultatori.delete(f); scoate(t, f); }) as typeof signal.removeEventListener;
+  const b = workereImitate(true);
+  try {
+    const r = await exportInBazin(doc, PARAMETRI_LIT, { fireCote: 3, pragCote: 0, termenMs: 60_000, semnal: signal }, resurse);
+    assert.ok(r.ok);
+    assert.equal(ascultatori.size, 0);
+  } finally {
+    b.scoate();
   }
 });

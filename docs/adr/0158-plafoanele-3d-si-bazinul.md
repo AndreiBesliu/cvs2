@@ -25,4 +25,22 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 3. **Bazinul cotelor:** un semnal al bazinului, legat de cel al apelantului; primul lot căzut îl anulează, deci celelalte
    workere se opresc înainte de calculul de rezervă (ca la câmpurile modelelor).
 
-**Ce rămâne.** PNG-ul pe 8 biți îl decodează browserul întreg înaintea verificării mărimii (ca până acum).
+## După recenzie (felia 3.By-2, 26.12.2026)
+
+1. **Unitățile VRML nu costau la fel.** Un `Transform` își face matricele (~1–6 µs), o intrare din `coordIndex` ~0,02 µs:
+   un lanț de `Transform` de 19 kB ținea 66 s, peste termenul bazinului (60 s), deci ajungea tot „n-a răspuns”. Un
+   `Transform` cântărește acum **64** de unități, iar un `children` cu un singur nod se numără (1). Cele mai rele fișiere
+   măsurate sunt refuzate în ~2–3 s. Un fișier cinstit cu 20 000 de piese mici trece (~1,3 milioane de unități).
+2. **PNG-ul pe 16 biți la plafon** (RGBA16 de 8192², 0,5 MB în fișier) lua ~3,6 GiB. Acum rândurile se defiltrează pe loc
+   în octeții desfăcuți, iar relieful scoate doar sursa lui (luminanța sau canalul), rând cu rând, fără RGBA în virgulă
+   mobilă. Octeții desfăcuți au plafon: **8192 × (8192 × 6 + 1)** (un RGB pe 16 biți la latura maximă, ~384 MiB); un RGBA pe
+   16 biți peste ~50 de milioane de pixeli se refuză, cu motivul lui (`png-canale`), înaintea desfacerii.
+3. **Blocurile și fișierul:** cel mult 200 000 de blocuri într-un PNG; un fișier de imagine peste 400 MiB nu se citește ca
+   relief (`fisier-mare`).
+
+**Ce rămâne.**
+
+- PNG-ul pe 8 biți, JPEG-ul, WebP-ul, GIF-ul și BMP-ul le decodează browserul întregi înaintea verificării mărimii (1 MB
+  care anunță 16 384² devine ~1 GiB), în relief, în trasare și în imaginile de pe foaie, fiecare cu plafonul ei. Citirea
+  mărimii din antet, într-un singur loc, e propusă ca felia 3.By-3.
+- Calculul reliefului la 8192² ține oricum câteva tablouri de 64 de milioane de valori (sursa, netezirea, stratul).

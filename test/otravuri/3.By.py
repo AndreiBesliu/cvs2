@@ -20,7 +20,7 @@ o('V01', V, "lucru += k; if (lucru > lucruMaxim) {", "lucru += k; if (false) {",
 o('V02', V, "lucru += k; if (lucru > lucruMaxim) {", "lucru += k; if (lucru >= lucruMaxim) {", 'v', 'un fișier chiar la plafon e refuzat')
 o('V03', V, "    for (const x of lista) {\n      muncit(1);\n", "    for (const x of lista) {\n", 'v', 'nodurile vizitate nu se numără')
 o('V04', V, "    muncit(ix.length);\n", "", 'v', 'intrările din coordIndex nu se numără')
-o('V05', V, "if (Array.isArray(v)) muncit(v.length); return", "return", 'v', 'listele parcurse nu se numără')
+o('V05', V, "if (v !== undefined) muncit(Array.isArray(v) ? v.length : 1); return", "return", 'v', 'listele parcurse nu se numără')
 o('V06', V, "const LUCRU_PE_TRIUNGHI = 8;", "const LUCRU_PE_TRIUNGHI = 1000;", 'v', 'plafonul de 5 miliarde: nu mai oprește')
 o('V07', V, "preaRepetat ? 'prea-repetat' : 'format'", "preaRepetat ? 'format' : 'format'", 'v', 'refuzul fără motivul lui')
 o('V08', V, "          for (let r = 0; r < 3; r++) T[b + s + r] = m[4 * r]! * x + m[4 * r + 1]! * y + m[4 * r + 2]! * z + m[4 * r + 3]!;",
@@ -33,10 +33,10 @@ o('P01', R, "    if (latime > LATURA_MAXIMA || inaltime > LATURA_MAXIMA) return 
   'calculul nu verifică antetul: rămâne doar verificarea din citestePng (al doilea plafon)')
 o('P02', P, "  if (latime > latura || inaltime > latura) return { eroare: 'prea-mare', latime, inaltime };\n", "", 'p', 'al doilea IHDR mare trece')
 o('P03', P, "if (latime > latura || inaltime > latura)", "if (latime >= latura || inaltime > latura)", 'p', 'latura chiar la plafon refuzată')
-o('P04', P, "if (total > n + SURPLUS_MAXIM) { await r.cancel(); throw new Error('surplus'); }", "", 'p', 'bomba zlib se desface toată')
+o('P04', P, "if (total + x.value.length > n + SURPLUS_MAXIM) { await r.cancel(); throw new Error('surplus'); }\n", "\n", 'p', 'bomba zlib se desface toată')
 o('P05', P, "const SURPLUS_MAXIM = 1 << 20;", "const SURPLUS_MAXIM = 0;", 'p', 'un surplus mic refuzat')
-o('P06', P, "desfa(tot, inaltime * (pas + 1))", "desfa(tot, 1 << 30)", 'p', 'plafonul desfacerii nu mai vine din antet')
-o('P07', R, "p.eroare === 'prea-mare' ? {", "p.eroare === 'stricat' ? {", 'p', 'prea-mare din citestePng ajunge „imagine-citire”')
+o('P06', P, "desfa(idat, inaltime * rand)", "desfa(idat, 1 << 30)", 'p', 'plafonul desfacerii nu mai vine din antet')
+o('P07', R, "if (p.eroare === 'prea-mare') return", "if (p.eroare === 'stricat') return", 'p', 'prea-mare din citestePng ajunge „imagine-citire”')
 
 # ── Bazinul cotelor ──────────────────────────────────────────────────────────────────────────────────────────────────
 o('B01', B, "    oprire.abort();\n    if (o.semnal?.aborted)", "    if (o.semnal?.aborted)", 'b', 'primul lot căzut nu mai oprește celelalte workere')
@@ -44,8 +44,27 @@ o('B02', B, "calculeaza({ fel: 'cote', cerere: c }, transferCerere(c), cuOprire)
   'loturile primesc semnalul apelantului, nu pe al bazinului')
 o('B03', B, "  o.semnal?.addEventListener('abort', leaga, { once: true });\n", "", 'b', 'anularea apelantului nu mai ajunge la loturi')
 
+# ── 3.By-2 (recenzia): costul unui Transform, rândurile PNG-ului, blocurile, fișierul, bazinul ────────────────────────────────
+o('W01', V, "        muncit(LUCRU_TRANSFORM - 1);\n", "", 'v', 'un Transform cântărește cât un nod: refuzul vine după peste un minut')
+o('W02', V, "const LUCRU_TRANSFORM = 64;", "const LUCRU_TRANSFORM = 2;", 'v', 'pondere prea mică')
+o('W03', V, "muncit(Array.isArray(v) ? v.length : 1)", "muncit(Array.isArray(v) ? v.length : 0)", 'v', '`children` cu un singur nod nu se numără')
+o('P08', P, "if (inaltime * rand > (plafoane.octetiDesfacuti ?? OCTETI_DESFACUTI_MAXIMI)) return", "if (false) return", 'p', 'niciun plafon pe octeții desfăcuți')
+o('P09', P, "if (inaltime * rand > (plafoane.octetiDesfacuti", "if (inaltime * rand >= (plafoane.octetiDesfacuti", 'p', 'chiar la plafon, refuzat')
+o('P10', P, "OCTETI_DESFACUTI_MAXIMI = 8192 * (8192 * 6 + 1);", "OCTETI_DESFACUTI_MAXIMI = 8192 * (8192 * 8 + 1);", 'p', 'plafonul lasă un RGBA16 întreg')
+o('P11', P, "if (++blocuri > (plafoane.blocuriMaxime ?? BLOCURI_MAXIME)) return { eroare: 'stricat' };", "", 'p', 'niciun plafon pe blocuri')
+o('P12', R, "  if (b.size > OCTETI_IMAGINE_MAXIMI) return", "  if (false) return", 'p', 'fișierul uriaș e citit')
+o('P13', R, "return { latime: p.latime, inaltime: p.inaltime, gri: p.gri, fisier", "return { latime: p.latime, inaltime: p.inaltime, rgba: p.rgba, fisier", 'p',
+  'relieful face iar RGBA-ul întreg')
+o('P14', R, "if (p.eroare === 'prea-multi-octeti') return", "if (p.eroare === 'stricat') return", 'p', 'prea mulți octeți ajunge „imagine-citire”')
+o('P15', P, "out.set(gri(unRand, latime, 1, sursa), (inaltime - 1 - y) * latime);", "out.set(gri(unRand, latime, 1, sursa), y * latime);", 'g', 'rândurile întoarse pe dos')
+o('P16', P, "const a = x >= bpp ? brut[q + x - bpp] ?? 0 : 0, b = y > 0 ? brut[q + x - rand] ?? 0 : 0;",
+  "const a = x >= bpp ? brut[q + x - bpp] ?? 0 : 0, b = y > 0 ? brut[q + x - pas] ?? 0 : 0;", 'g', 'defiltrarea pe loc citește rândul de deasupra greșit')
+o('B04', B, "  if (o.semnal?.aborted) oprire.abort();\n", "", 'b', 'un semnal deja anulat pornește workere')
+o('B05', B, "  } finally {\n    o.semnal?.removeEventListener('abort', leaga);\n  }", "  }", 'b', 'ascultătorul rămâne pe semnal')
+
 SETURI = {
     'v': ['test/unit/model3d.vrml.vizite.test.ts', 'test/unit/model3d.vrml.test.ts'],
     'p': ['test/unit/png16.plafon.test.ts', 'test/unit/png16.test.ts'],
     'b': ['test/unit/bazinCote.oprire.test.ts', 'test/unit/bazinCote.test.ts'],
+    'g': ['test/unit/png16.test.ts', 'test/unit/relief.calcul.test.ts'],
 }

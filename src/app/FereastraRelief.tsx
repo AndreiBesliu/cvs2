@@ -27,7 +27,7 @@ let tinuteLit: Litofanie = { tmin: 0.8, tmax: 3, ramaMm: 0, spate: false };
 
 const REFUZ: Readonly<Record<CodRefuzRelief, CheieSimpla>> = {
   'imagine-citire': 'import.relief.refuz.imagine-citire', tiff: 'import.relief.refuz.tiff', 'tiff-stricat': 'import.relief.refuz.tiff-stricat',
-  'prea-mare': 'import.relief.refuz.prea-mare', celula: 'import.relief.refuz.celula',
+  'prea-mare': 'import.relief.refuz.prea-mare', 'png-canale': 'import.relief.refuz.png-canale', 'fisier-mare': 'import.relief.refuz.fisier-mare', celula: 'import.relief.refuz.celula',
   gol: 'import.relief.refuz.gol', 'dale-lipsa': 'import.relief.refuz.altul', harta: 'import.relief.refuz.altul',
   grosimi: 'import.litofanie.refuz.grosimi', forma: 'import.relief.refuz.altul', operatie: 'import.relief.refuz.altul',
   contur: 'import.relief.refuz.altul', plasa: 'import.relief.refuz.altul',

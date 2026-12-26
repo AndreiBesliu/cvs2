@@ -435,6 +435,8 @@ export const enImport = {
   'import.relief.refuz.tiff': 'The TIFF has something the relief does not read yet ({ce}): save the image as PNG (16-bit, if it has 16 bits) and import that.',
   'import.relief.refuz.tiff-stricat': 'The TIFF looks damaged ({ce}): open it in another program, save it as PNG and import that.',
   'import.relief.refuz.prea-mare': 'The image has {marime} pixels: a relief has at most 8192 × 8192 cells (one per pixel). Make the image smaller.',
+  'import.relief.refuz.png-canale': 'The 16-bit PNG of {marime} pixels has too many channels: unpacked, it would exceed 384 MiB. Save it as 16-bit grey.',
+  'import.relief.refuz.fisier-mare': 'The image file is {marime}: a relief is made from a file of at most 400 MB.',
   'import.relief.refuz.celula': 'This width gives a cell outside its limits (0.001 to 100 mm) or a relief larger than 10 m.',
   'import.relief.refuz.gol': 'The image is fully transparent: nothing to make a relief from.',
   'import.relief.refuz.altul': 'The relief could not be made.',

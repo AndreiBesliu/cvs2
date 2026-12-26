@@ -449,6 +449,8 @@ export const roImport = {
   'import.relief.refuz.tiff': 'TIFF-ul are ceva ce relieful nu citește încă ({ce}): salvează imaginea ca PNG (pe 16 biți, dacă are) și importă-l pe acela.',
   'import.relief.refuz.tiff-stricat': 'TIFF-ul pare stricat ({ce}): deschide-l în alt program, salvează-l ca PNG și importă-l pe acela.',
   'import.relief.refuz.prea-mare': 'Imaginea are {marime} pixeli: un relief are cel mult 8192 × 8192 celule (una pe pixel). Micșorează imaginea.',
+  'import.relief.refuz.png-canale': 'PNG-ul pe 16 biți de {marime} pixeli are prea multe canale: desfăcut ar trece de 384 MiB. Salvează-l gri pe 16 biți.',
+  'import.relief.refuz.fisier-mare': 'Fișierul imaginii are {marime}: un relief se face dintr-un fișier de cel mult 400 MB.',
   'import.relief.refuz.celula': 'Lățimea asta dă o celulă în afara marginilor (0,001 … 100 mm) sau un relief mai mare de 10 m.',
   'import.relief.refuz.gol': 'Imaginea e toată transparentă: nimic de făcut relief.',
   'import.relief.refuz.altul': 'Relieful n-a putut fi făcut.',

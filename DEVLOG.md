@@ -24591,3 +24591,14 @@ pool stops the other workers at the first failure.”
 
 **Completed:** 26.12. Cele trei reparații, cu probele întâi (roșii pe `cf559288b`); ADR 0158. Ieșirile intrărilor normale,
 neschimbate. Otrăvurile: `test/otravuri/3.By.py`.
+
+## 2026-12-26 — Felia 3.By-2: reparațiile recenziei lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-2 […] recenzia lui 3.By (`2c4c24909`) confirmă că felia nu strică nimic […] Plafonul
+VRML lasă însă o trecere practică” (șase puncte: ponderea `Transform`, memoria PNG-ului pe 16 biți, blocurile și fișierul,
+proba bazinului, otrăvurile lipsă, PNG-ul pe 8 biți).
+
+**Started:** 26.12, 11:20.
+
+**Completed:** 26.12. Punctele 1–5, cu probele întâi (roșii pe `2c4c24909`); punctul 6, scris ca limită în ADR 0158, cu felia
+3.By-3 propusă. Otrăvurile: `test/otravuri/3.By.py`.

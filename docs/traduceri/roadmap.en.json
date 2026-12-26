@@ -4101,6 +4101,10 @@
       "ro": "„Duplică” și „Proiecte șterse”, coșul de 30 de zile",
       "en": "“Duplicate” and “Deleted projects”, the 30-day bin"
     },
+    "6810e7e8ac070cae": {
+      "ro": "**Recenzia lui 3.By** (ADR 0158, „După recenzie”): un `Transform` VRML cântărește 64 (cele mai rele fișiere, de la 66 s la refuz în ~2 s), iar `children` cu un singur nod se numără; PNG-ul pe 16 biți fără RGBA întreg, defiltrat pe loc, cu plafon pe octeții desfăcuți, pe blocuri și pe fișier; probele bazinului întărite (termen mare, semnal deja anulat, ascultătorii). Ieșirile intrărilor normale, octet cu octet.",
+      "en": "**The review of 3.By** (ADR 0158, “After the review”): a VRML `Transform` weighs 64 (the worst files go from 66 s to a refusal in about 2 s), and `children` with a single node is counted; the 16-bit PNG without a whole RGBA, unfiltered in place, with a cap on the unpacked bytes, on the chunks and on the file; stronger pool tests (long timeout, an already aborted signal, the listeners). Outputs for normal inputs are byte-identical."
+    },
     "681462eed9b23fdd": {
       "ro": "Bancul vizual v1, cu martorii lui (gata pe 16.10: `npm run banc`, pagina `/banc/` pe instanța de test; unealta de otrăvuri comisă, `docs/otravuri.md`)",
       "en": "Visual bench v1, with its controls (done on 16.10: `npm run banc`, the `/banc/` page on the test instance; the poison tool committed, `docs/otravuri.md`)"
@@ -7668,6 +7672,10 @@
     "c47df738c4fbf914": {
       "ro": "Dopul în vederea 3D",
       "en": "The plug in the 3D view"
+    },
+    "c514eab24502474b": {
+      "ro": "Recenzia lui 3.By",
+      "en": "The review of 3.By"
     },
     "c51b64b03d5cd4f4": {
       "ro": "**Contactele „stă pe” de la început care se ridică la aplecare, în verificarea din „Modelul”** (fără mașină; ADR 0412, propus de linie cu recomandarea aplicată, la „Linia propune una (Recommended)” al owner-ului din 16.12 după-amiaza, dat mai departe de sesiunea principală; aleasă dintre cele patru rămase după ADR 0411 fiindcă e singura care poate spune „stă” despre o piesă care cade; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`). Un contact de la început ține bucata doar cât punctul ei e încă pe piesa care îl ținea (cel mult 0,05 mm peste cota lui, socotit unde a ajuns); ridicat, iese din loc și se întoarce când coboară înapoi la cota lui, cu unghiul exact, ca la masă. Nimic nou în atelier. Probele întâi: unitare (`trenulet.verificare.ridicate.test.ts`, nouă, patru, două roșii pe codul de dinainte); proba ținerii minte citește colțurile cu cota lor. Otrăvurile `3.Cg-9.py`: 13 / 13, plus martorul; șase prinse după proba stâlpului scund; ancorele mutate în `3.Cg-3.py`, `3.Cg-4.py` (setul, și cu proba nouă), `3.Cg-7.py`, `3.Cg-8.py`. Pe 4 000 de scene distincte, 36 de verdicte schimbate; construcțiile gata, aceleași. Easy 3Draw 18.82.0.",

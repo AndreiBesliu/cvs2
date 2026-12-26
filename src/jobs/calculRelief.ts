@@ -12,7 +12,7 @@ import { CELULA_MAXIMA, CELULA_MINIMA, LATURA_MAXIMA, LATURA_MM_MAXIMA, motivGri
 import { dalaDinOcteti, type Dala } from '../relief/dala.ts';
 import { dale as numarDale, LATURA_DALA } from '../relief/grila.ts';
 import { hartaDinText, type Harta } from '../relief/harta.ts';
-import { gri, netezeste, reliefDinPixeli, type OptiuniImagine } from '../relief/imagine.ts';
+import { gri, netezeste, reliefDinGri, type OptiuniImagine, type Sursa } from '../relief/imagine.ts';
 import { imagineLumina, litofanieDinGri, luminaDinGrosimi } from '../relief/litofanie.ts';
 import { decodeazaTiffExact, marimeTiff } from '../trasare/tiff.ts';
 import { conturRelief, type CerereContur, type ConturGrila } from './conturRelief.ts';
@@ -243,7 +243,7 @@ export type CerereRelief =
 export type HartaDesen = { readonly fel: 'inaltimi' } | { readonly fel: 'pante'; readonly prag: number | null };
 
 /** De ce nu se face relieful: imaginea nu se decodează, are prea mulți pixeli, celula iese din margini, totul e transparent. */
-export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
+export type CodRefuzRelief = 'imagine-citire' | 'tiff' | 'tiff-stricat' | 'prea-mare' | 'png-canale' | 'fisier-mare' | 'celula' | 'gol' | 'dale-lipsa' | 'harta' | 'grosimi' | 'forma' | 'operatie'
   /** Conturul (ADR 0328): `detaliu` e codul lui (`interval`, `toleranta`, `punct`, `gol`, `prea-multe`). */
   | 'contur'
   /** Plasa (ADR 0296): `detaliu` e codul ei (`mica`, `toleranta`, `baza`) sau `prea-mare:N` (N triunghiuri, peste plafon). */
@@ -315,8 +315,15 @@ async function decodeazaTiff(o: Uint8Array): Promise<PixeliRelief | RefuzRelief>
   return { latime: t.latime, inaltime: t.inaltime, rgba: t.rgba, ...(t.biti === 16 ? { fisier: { adancime: 16 } as const } : {}) };
 }
 
+/** Cel mai mare fișier de imagine citit ca relief (ADR 0158): peste cel mai mare PNG ce trece de plafonul desfăcut. */
+export const OCTETI_IMAGINE_MAXIMI = 400 * 1024 * 1024;
+
+/** Un PNG pe 16 biți citit (ADR 0158): doar sursa reliefului, la cerere. */
+type PixeliGri = { readonly latime: number; readonly inaltime: number; readonly gri: (sursa: Sursa) => Float64Array; readonly fisier?: FisierRelief };
+
 /** Imaginea decodată de browser exact (fără conversie de culoare și fără alfa premultiplicat, ADR 0310 §3). */
-async function decodeaza(b: Blob): Promise<PixeliRelief | RefuzRelief> {
+async function decodeaza(b: Blob): Promise<PixeliRelief | PixeliGri | RefuzRelief> {
+  if (b.size > OCTETI_IMAGINE_MAXIMI) return { ok: false, cod: 'fisier-mare', detaliu: `${Math.floor(b.size / (1 << 20))} MB` };
   const cap = new Uint8Array(await b.slice(0, 33).arrayBuffer());
   if (esteTiff(cap)) return decodeazaTiff(new Uint8Array(await b.arrayBuffer()));
   // Un PNG pe 16 biți (ADR 0322): browserul l-ar tăia la 8 biți, deci îl citește cititorul propriu.
@@ -326,9 +333,12 @@ async function decodeaza(b: Blob): Promise<PixeliRelief | RefuzRelief> {
     if (latime > LATURA_MAXIMA || inaltime > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${latime} × ${inaltime}` };
     const p = await citestePng(new Uint8Array(await b.arrayBuffer()), { laturaMaxima: LATURA_MAXIMA });
     if ('eroare' in p) {
-      return p.eroare === 'prea-mare' ? { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` } : { ok: false, cod: 'imagine-citire', detaliu: `png: ${p.eroare}` };
+      if (p.eroare === 'prea-mare') return { ok: false, cod: 'prea-mare', detaliu: `${p.latime} × ${p.inaltime}` };
+      if (p.eroare === 'prea-multi-octeti') return { ok: false, cod: 'png-canale', detaliu: `${p.latime} × ${p.inaltime}` };
+      return { ok: false, cod: 'imagine-citire', detaliu: `png: ${p.eroare}` };
     }
-    return { latime: p.latime, inaltime: p.inaltime, rgba: p.rgba, fisier: { adancime: 16, ...metaPng(p.text['cncvs2-relief']) } };
+    // Fără RGBA-ul întreg (felia 3.By-2): sursa se scoate din octeții desfăcuți, rând cu rând.
+    return { latime: p.latime, inaltime: p.inaltime, gri: p.gri, fisier: { adancime: 16, ...metaPng(p.text['cncvs2-relief']) } };
   }
   let bmp: ImageBitmap;
   try {
@@ -398,13 +408,14 @@ async function dinImagine(c: Extract<CerereRelief, { tip: 'din-imagine' }>): Pro
   const px = c.imagine instanceof Blob ? await decodeaza(c.imagine) : c.imagine;
   if ('ok' in px) return px;
   const nx = px.latime, ny = px.inaltime;
+  const sursaGri = (s: Sursa): Float64Array => ('gri' in px ? px.gri(s) : gri(px.rgba, nx, ny, s));
   if (nx > LATURA_MAXIMA || ny > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${nx} × ${ny}` };
   // Z-ul din fișier (ADR 0322 §2): celula și înălțimile din el, exact cum au plecat.
   const m = px.fisier;
   if (c.zDinFisier && m && m.zMin !== undefined && m.zMax !== undefined && m.celula !== undefined) {
     const g: Grila = { nx, ny, celula: m.celula };
     if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
-    const l = gri(px.rgba, nx, ny, 'l'), v = new Float32Array(nx * ny);
+    const l = sursaGri('l'), v = new Float32Array(nx * ny);
     for (let k = 0; k < v.length; k++) { const x = l[k] ?? NaN; v[k] = x !== x ? NaN : m.zMin + x * (m.zMax - m.zMin); }
     return dinValori(v, g, undefined, m);
   }
@@ -413,13 +424,13 @@ async function dinImagine(c: Extract<CerereRelief, { tip: 'din-imagine' }>): Pro
   if (c.litofanie) {
     const L = c.litofanie;
     if (!(L.tmin >= 0 && L.tmax > L.tmin && Number.isFinite(L.tmax) && L.ramaMm >= 0)) return { ok: false, cod: 'grosimi' };
-    const lit = litofanieDinGri(netezeste(gri(px.rgba, nx, ny, c.optiuni.sursa), nx, ny, c.optiuni.sigma), nx, ny,
+    const lit = litofanieDinGri(netezeste(sursaGri(c.optiuni.sursa), nx, ny, c.optiuni.sigma), nx, ny,
       { tmin: L.tmin, tmax: L.tmax, rama: L.ramaMm / pixel, spate: L.spate });
     if (lit.nx > LATURA_MAXIMA || lit.ny > LATURA_MAXIMA) return { ok: false, cod: 'prea-mare', detaliu: `${lit.nx} × ${lit.ny}` };
     if (lit.nx * pixel > LATURA_MM_MAXIMA || lit.ny * pixel > LATURA_MM_MAXIMA) return { ok: false, cod: 'celula' };
     return dinValori(lit.valori, { nx: lit.nx, ny: lit.ny, celula: pixel }, { tmin: L.tmin, tmax: L.tmax }, m);
   }
-  const valori = reliefDinPixeli(px.rgba, nx, ny, c.optiuni);
+  const valori = reliefDinGri(sursaGri(c.optiuni.sursa), nx, ny, c.optiuni);
   // Pe un relief ales, grila e a lui, iar imaginea se așază pe ea; altfel, grila e a imaginii.
   const g: Grila = c.pe ?? { nx, ny, celula: pixel };
   return dinValori(c.pe ? asezaPeGrila(valori, nx, ny, pixel, g) : valori, g, undefined, m);
