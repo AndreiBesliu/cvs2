@@ -390,3 +390,23 @@ test('pe telefon: proiectele din cont la pornire, proiectul adus doar de citit, 
     await ctx.close();
   }
 });
+
+test.describe('interfața în engleză', () => {
+  test.use({ locale: 'en-US' });
+
+  // Felia 3.Bw-4 (ADR 0156): refuzul serverului se spune în limba omului, după codul lui, nu cu mesajul în română.
+  test('un refuz al contului (rata salvărilor) e în engleză', async ({ page }) => {
+    const uid = await clientConfirmat('ana@exemplu.ro', 'parola-buna-1');
+    await deschide(page);
+    await intra(page);
+    await adauga(page, 'dreptunghi');
+    const r = await fetch(`${FS}/conturi/${uid}/sincron/proiecte`, {
+      method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { inFereastra: { integerValue: '60' }, fereastraDe: { integerValue: String(Date.now()) } } }),
+    });
+    expect(r.status, await r.clone().text()).toBe(200);
+    await deschideFereastra(page);
+    await carton(page, 'Project 1').locator('[data-buton="salveaza-cont"]').click();
+    await expect(fereastra(page).locator('.proiecte-eroare').first()).toHaveText('Too many saves to the account (at most 60 an hour). Try again later.', LENT);
+  });
+});
