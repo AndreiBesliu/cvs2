@@ -1,6 +1,6 @@
 # ADR 0230 — Biblioteca extensiilor: Easy 3Draw instalat și actualizat dintr-un clic
 
-**Starea:** propus pe 07.11.2026 pentru felia 3.Xg, a liniei gazdei extensiilor (după 3.Xa–3.Xf), în worktree-ul `biblioteca`
+**Starea:** acceptat pe 07.11.2026 de owner (mai jos); propus pe 07.11.2026 pentru felia 3.Xg, a liniei gazdei extensiilor (după 3.Xa–3.Xf), în worktree-ul `biblioteca`
 (ramura `wip/3.Xg-biblioteca`); **acceptat în aceeași zi, cu recomandările: „Da, 1a–7a”**. Cererea owner-ului: „Vreau ca
 plugin-ul nostru sa fie disponibil printr-o librarie. Fa asta intr-un worktree”. **Continuă:** ADR 0127 (pachetul, instalarea,
 cadrul izolat), ADR 0128 (permisiunile, arătate la instalare), ADR 0129 și 0167 (Easy 3Draw: construcția pachetului, id-ul
