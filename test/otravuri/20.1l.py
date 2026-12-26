@@ -63,7 +63,7 @@ o('N06', V, "  }, [seIncarca, doar, pentruIncarcare, reincercare]);", "  }, [seI
   'alegerea „Doar piesa” nu reia încărcarea')
 o('N07', V, "      if (sm.lipsa || sm.motiv !== undefined) {\n        r.push(", "      if (sm.lipsa || sm.motiv !== undefined) {\n        continue;\n        r.push(", 'e2e',
   'un model fără rețea dispare de pe „Tăiat”')
-o('N08', V, "data-testid=\"stare-3d-chenar\"", "data-testid=\"stare-3d-chenar\" hidden", 'e2e', 'nota chenarului nu se vede')
+o('N08', V, "stare.fel === 'gata' && sim.current.doc !== null", "stare.fel === 'gata' && sim.current.doc === null", 'e2e', 'nota chenarului nu apare')
 o('N09', V, "      g.gl.clear(g.gl.COLOR_BUFFER_BIT);\n", "", 'e2e', 'o foaie fără tăieturi lasă ultimul cadru')
 o('N10', E, "{surori && unealta !== 'text' && !vedere3d ?", "{surori && unealta !== 'text' ?", 'e2e', 'banda pieselor legate peste vederea 3D')
 o('N11', E, "        activa: () => (!vedere3d && inModPanza ? 'motiv.vedere-3d-mod' : true),", "        activa: () => true,", 'e2e',

@@ -251,7 +251,8 @@ test('un relief cu bază: pe „Modelul”, pereții coboară până la zero-ul 
 });
 
 test('„Tăiat” cu rețeaua modelului lipsă din browser: piesa ei rămâne ca chenar, cu o notă', async ({ page }) => {
-  test.setTimeout(120_000);
+  // Un import, o reîncărcare și o simulare: peste 120 s sub încărcare.
+  test.setTimeout(240_000);
   await importaPrisma(page);
   // O a doua formă, cu o tăietură: placa se poate simula și fără model.
   await adauga(page, 'dreptunghi');

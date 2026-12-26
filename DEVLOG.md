@@ -24685,5 +24685,6 @@ neșterși, textele engleze, proba de 120 s, ADR-ul, atributele de la ieșirile 
 
 **Started:** 26.12.
 
-**Completed:** 26.12, UTC. Toate punctele, cu probele întâi roșii. Masca pe un octet (R8), făcută doar cu „Doar piesa”.
+**Completed:** 26.12, 21:55 (UTC). Toate punctele, cu probele întâi roșii. Otrăvurile 39 / 39, plus martorul (N08 era
+întâi echivalentă: `hidden` nu ascunde un `.cip`; refăcută). Masca pe un octet (R8), făcută doar cu „Doar piesa”.
 Calculul marginii (`peretiPiesa`, `mascaGrila`) rămâne pe firul principal (propunere: în worker).
