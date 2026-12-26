@@ -1,0 +1,77 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import './limbi.ts';
+import { refuzAbonament } from '../../src/app/refuzAbonament.ts';
+import { refuzProiecte } from '../../src/app/refuzProiecte.ts';
+import { enAbonament } from '../../src/i18n/abonament.en.ts';
+import { roAbonament } from '../../src/i18n/abonament.ro.ts';
+import { enProiecte } from '../../src/i18n/proiecte.en.ts';
+import { roProiecte } from '../../src/i18n/proiecte.ro.ts';
+import { adaugaMesaje, schimbaLimba, t } from '../../src/i18n/t.ts';
+import type { TextRefuz } from '../../src/app/refuzProiecte.ts';
+import type { RefuzAbonament, RefuzProiecte } from '../../shared/refuzuri.ts';
+
+/**
+ * Refuzurile serverului în limba omului (felia 3.Bw-4, ADR 0156): serverul trimite un cod în `details`, iar aplicația alege
+ * textul. Mesajul serverului e în română, deci în interfața în engleză nu are ce căuta; un cod necunoscut (un server mai
+ * nou) primește un mesaj general; o eroare care nu vine de la server rămâne a locului ei (`null`).
+ */
+
+adaugaMesaje({ ro: roAbonament, en: enAbonament });
+adaugaMesaje({ ro: roProiecte, en: enProiecte });
+
+const RO = /[ăâîșț]/i;
+const mb = (o: number): string => `${o / 1024 / 1024} MB`;
+const eroare = (code: string, details?: unknown): Error => Object.assign(new Error('cel mult 60 salvări în cont pe oră; încearcă din nou mai târziu'), { code, details });
+
+const text = (r: TextRefuz | { readonly cheie: TextRefuz['cheie'] } | null): string | null => (r === null ? null : t(r.cheie, 'val' in r ? r.val : undefined));
+
+const PROIECTE: readonly RefuzProiecte[] = [
+  'cont-neconfirmat', 'fara-drept', 'plin-spatiu', 'plin-numar', 'prea-des', 'in-cos', 'doar-din-cos', 'intrerupta', 'fisier-stricat', 'lipsa-din-cont',
+];
+const ABONAMENT: readonly RefuzAbonament[] = ['fara-abonament', 'email-neconfirmat', 'cont-neconfirmat', 'nivel-indisponibil', 'plata-indisponibila', 'alta-fereastra'];
+
+for (const limba of ['ro', 'en'] as const) {
+  test(`fiecare cod are textul lui, fără mesajul serverului (${limba})`, () => {
+    schimbaLimba(limba);
+    const texte = new Set<string>();
+    for (const refuz of PROIECTE) {
+      const s = text(refuzProiecte(eroare('functions/failed-precondition', { refuz, folosit: 12 * 1024 * 1024, spatiu: 10 * 1024 * 1024, maxim: 60 }), 'Raft', mb))!;
+      assert.ok(s.length > 0 && !s.includes('{') && !s.includes('salvări în cont pe oră;'), `${refuz}: ${s}`);
+      if (limba === 'en') assert.ok(!RO.test(s), `${refuz}: ${s}`);
+      texte.add(s);
+    }
+    assert.equal(texte.size, PROIECTE.length);
+    for (const refuz of ABONAMENT) {
+      const s = text(refuzAbonament(eroare('functions/failed-precondition', { refuz })))!;
+      assert.ok(s.length > 0 && !s.includes('salvări'), `${refuz}: ${s}`);
+      if (limba === 'en') assert.ok(!RO.test(s), `${refuz}: ${s}`);
+    }
+  });
+}
+
+test('codurile poartă datele lor: spațiul, plafonul, numele', () => {
+  schimbaLimba('en');
+  assert.match(text(refuzProiecte(eroare('functions/resource-exhausted', { refuz: 'plin-spatiu', folosit: 12 * 1024 * 1024, spatiu: 10 * 1024 * 1024 }), '', mb))!, /12 MB.*10 MB/);
+  assert.match(text(refuzProiecte(eroare('functions/resource-exhausted', { refuz: 'prea-des', maxim: 60 }), '', mb))!, /60/);
+  assert.match(text(refuzProiecte(eroare('functions/failed-precondition', { refuz: 'in-cos' }), 'Raft', mb))!, /Raft/);
+});
+
+test('un cod necunoscut ori fără cod primește mesajul general; o eroare care nu vine de la server rămâne a locului ei', () => {
+  schimbaLimba('en');
+  const general = t('proiecte.cont.refuz.necunoscut');
+  assert.equal(text(refuzProiecte(eroare('functions/failed-precondition', { refuz: 'cod-de-maine' }), '', mb)), general);
+  assert.equal(text(refuzProiecte(eroare('functions/resource-exhausted'), '', mb)), general);
+  assert.equal(text(refuzProiecte(eroare('functions/internal', 'un text'), '', mb)), general);
+  assert.equal(text(refuzAbonament(eroare('functions/invalid-argument'))), t('abonament.refuz.necunoscut'));
+  // Legătura: codul Firebase, fără detalii.
+  assert.equal(text(refuzProiecte(eroare('functions/unavailable'), '', mb)), t('proiecte.cont.refuz.retea'));
+  assert.equal(text(refuzProiecte(eroare('functions/deadline-exceeded'), '', mb)), t('proiecte.cont.refuz.retea'));
+  assert.equal(text(refuzAbonament(eroare('functions/unavailable'))), t('abonament.offline'));
+  // Cele ale aplicației (contul schimbat, instanța fără cont).
+  assert.equal(text(refuzProiecte(eroare('cont/altul'), '', mb)), t('proiecte.cont.refuz.altul'));
+  assert.equal(text(refuzAbonament(eroare('cont/altul'))), t('abonament.refuz.altul'));
+  assert.equal(text(refuzAbonament(eroare('cont/indisponibil'))), t('abonament.offline'));
+  assert.equal(refuzProiecte(new Error('IndexedDB'), '', mb), null);
+  assert.equal(refuzAbonament(new Error('x')), null);
+});
