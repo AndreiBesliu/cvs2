@@ -19,13 +19,13 @@ o('G00', CR, "/** Semnătura unui TIFF clasic (II*\\0 sau MM\\0*); BigTIFF ajung
   'martorul: un spațiu într-un comentariu (trebuie să scape)')
 o('G01', TF, "  const ex = (v: number): number => (v * 255) / max;", "  const ex = (v: number): number => Math.round((v * 255) / max);", 'relief',
   'citirea exactă rotunjește la 8 biți: griul de 16 biți se pierde')
-o('G02', CR, "  if (esteTiff(cap)) return decodeazaTiff(new Uint8Array(await b.arrayBuffer()));", "", 'relief',
+o('G02', CR, "  if (esteTiff(cap)) return decodeazaTiff(new Uint8Array(await b.arrayBuffer()), sursa);", "", 'relief',
   'TIFF-ul nu mai ajunge la cititor: îl primește browserul, care nu-l decodează')
 o('G03', TF, "      } else { const v = ex(es[s] ?? 0); r = gg = b = foto === 0 ? 255 - v : v; }",
   "      } else { const v = ex(es[s] ?? 0); r = gg = b = v; }", 'relief', 'alb-e-zero citit ca negru-e-zero, la citirea exactă')
 o('G04', TF, "          const f = (c: number): number => (a > 0 ? Math.min(255, (c * 255) / a) : 0);",
   "          const f = (c: number): number => c;", 'relief', 'alfa asociat: culoarea nu se mai împarte la alfa')
-o('G05', TF, "  const exactInt = tot && orient >= 2 && orient <= 8 ?", "  const exactInt = tot && orient >= 2 && orient <= 1 ?", 'relief',
+o('G05', TF, "  const rgba = orient >= 2 && orient <= 8 ?", "  const rgba = orient >= 2 && orient <= 1 ?", 'relief',
   'orientarea nu se aplică pixelilor exacți')
 o('G06', CR, "  if (m && (m.latime > LATURA_MAXIMA || m.inaltime > LATURA_MAXIMA)) return { ok: false, cod: 'prea-mare', detaliu: `${m.latime} × ${m.inaltime}` };",
   "", 'relief', 'fără plafonul din antet: o imagine uriașă e refuzată de cititor („nesprijinit”), nu „prea mare”')

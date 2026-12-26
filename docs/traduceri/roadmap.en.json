@@ -981,6 +981,10 @@
       "ro": "12.1↑c pe test și fișa plăcii 12",
       "en": "12.1↑c on test and the sheet of plate 12"
     },
+    "17bdb50e10993ee0": {
+      "ro": "Plafoanele 3D și oprirea bazinului cotelor",
+      "en": "3D caps and stopping the heights pool"
+    },
     "17ce5cf5ba9fbee6": {
       "ro": "12.1↑b pe test și fișa plăcii 12",
       "en": "12.1↑b on test and the sheet of plate 12"
@@ -2677,6 +2681,10 @@
       "ro": "Clasicul: Ctrl+Z după un meniu deschis de pe pagină și cererea agățată a primului rând",
       "en": "Classic: Ctrl+Z after a menu opened from the page, and the stuck first-row request"
     },
+    "413f4a703da86af3": {
+      "ro": "Plafoanele 3D și bazinul cotelor",
+      "en": "3D caps and the heights pool"
+    },
     "414484ab6832e8b2": {
       "ro": "Bila și toroidala în proiect",
       "en": "The ball nose and the bull nose in the project"
@@ -4205,6 +4213,10 @@
       "ro": "„Duplică” și „Proiecte șterse”, coșul de 30 de zile",
       "en": "“Duplicate” and “Deleted projects”, the 30-day bin"
     },
+    "6810e7e8ac070cae": {
+      "ro": "**Recenzia lui 3.By** (ADR 0158, „După recenzie”): un `Transform` VRML cântărește 64 (cele mai rele fișiere, de la 66 s la refuz în ~2 s), iar `children` cu un singur nod se numără; PNG-ul pe 16 biți fără RGBA întreg, defiltrat pe loc, cu plafon pe octeții desfăcuți, pe blocuri și pe fișier; probele bazinului întărite (termen mare, semnal deja anulat, ascultătorii). Ieșirile intrărilor normale, octet cu octet.",
+      "en": "**The review of 3.By** (ADR 0158, “After the review”): a VRML `Transform` weighs 64 (the worst files go from 66 s to a refusal in about 2 s), and `children` with a single node is counted; the 16-bit PNG without a whole RGBA, unfiltered in place, with a cap on the unpacked bytes, on the chunks and on the file; stronger pool tests (long timeout, an already aborted signal, the listeners). Outputs for normal inputs are byte-identical."
+    },
     "681462eed9b23fdd": {
       "ro": "Bancul vizual v1, cu martorii lui (gata pe 16.10: `npm run banc`, pagina `/banc/` pe instanța de test; unealta de otrăvuri comisă, `docs/otravuri.md`)",
       "en": "Visual bench v1, with its controls (done on 16.10: `npm run banc`, the `/banc/` page on the test instance; the poison tool committed, `docs/otravuri.md`)"
@@ -4780,6 +4792,10 @@
     "76c4dc5fb16aad08": {
       "ro": "Octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura",
       "en": "Lost bytes at an M0 / M6 stop and after Stop close the connection"
+    },
+    "76eef32c5c540679": {
+      "ro": "A doua recenzie a lui 3.By",
+      "en": "The second review of 3.By"
     },
     "76f1efa4e16054e8": {
       "ro": "Clasicul: acțiunile editării în registru",
@@ -6156,6 +6172,10 @@
     "98c32664ea203582": {
       "ro": "Fereastra „Model 3D”",
       "en": "The “3D model” window"
+    },
+    "98cb5ef447028f5a": {
+      "ro": "**Plafoanele 3D și bazinul cotelor** (fără mașină; ADR 0158; felia 9 din auditul din 21.12, la cuvântul owner-ului, pe `wip/audit-9-3d`): un VRML cu `DEF` / `USE` numără nodurile vizitate, intrările din `coordIndex` și listele parcurse (cel mult 40 000 000, altfel refuz cu motivul lui), iar punctele se transformă abia într-un triunghi; un PNG pe 16 biți peste 8 192 pe latură se refuză din antet, fără desfacere, iar un IDAT care dă mult peste antet, la fel; primul lot de cote căzut oprește celelalte workere. Ieșirile intrărilor normale, octet cu octet. Otrăvurile în `test/otravuri/3.By.py`.",
+      "en": "**3D caps and the heights pool** (no machine; ADR 0158; slice 9 of the 21.12 audit, on the owner’s word, on `wip/audit-9-3d`): a VRML with `DEF` / `USE` counts the visited nodes, the `coordIndex` entries and the walked lists (at most 40,000,000, otherwise refused with its own reason), and points are transformed only when they land in a triangle; a 16-bit PNG over 8,192 per side is refused from its header, without inflating, and so is an IDAT that yields far more than the header asks; the first failed height batch stops the other workers. Outputs for normal inputs are byte-identical. Mutants in `test/otravuri/3.By.py`."
     },
     "98e474f92c37f582": {
       "ro": "Easy 3Draw 18.27.0 (din Bibliotecă, pe canalul `biblioteca` sau pe adresa principală de test, după publicare): fila Cărămizi → **Arc**. Printează arcul 1×4 și arcul 1×6×2 (din „Repede”), în picioare, fără suport; pune-le pe o placă și clădește peste ele. Spune cum iese bolta fără suport la fiecare (curată, lăsată, cu fire) și dacă picioarele țin pe știfturi ca o cărămidă 1 × 1",
@@ -7889,6 +7909,10 @@
       "ro": "Dopul în vederea 3D",
       "en": "The plug in the 3D view"
     },
+    "c514eab24502474b": {
+      "ro": "Recenzia lui 3.By",
+      "en": "The review of 3.By"
+    },
     "c51b64b03d5cd4f4": {
       "ro": "**Contactele „stă pe” de la început care se ridică la aplecare, în verificarea din „Modelul”** (fără mașină; ADR 0412, propus de linie cu recomandarea aplicată, la „Linia propune una (Recommended)” al owner-ului din 16.12 după-amiaza, dat mai departe de sesiunea principală; aleasă dintre cele patru rămase după ADR 0411 fiindcă e singura care poate spune „stă” despre o piesă care cade; în sesiunea cloud a liniei, pe `wip/3.Xh-biblioteca-ui`). Un contact de la început ține bucata doar cât punctul ei e încă pe piesa care îl ținea (cel mult 0,05 mm peste cota lui, socotit unde a ajuns); ridicat, iese din loc și se întoarce când coboară înapoi la cota lui, cu unghiul exact, ca la masă. Nimic nou în atelier. Probele întâi: unitare (`trenulet.verificare.ridicate.test.ts`, nouă, patru, două roșii pe codul de dinainte); proba ținerii minte citește colțurile cu cota lor. Otrăvurile `3.Cg-9.py`: 13 / 13, plus martorul; șase prinse după proba stâlpului scund; ancorele mutate în `3.Cg-3.py`, `3.Cg-4.py` (setul, și cu proba nouă), `3.Cg-7.py`, `3.Cg-8.py`. Pe 4 000 de scene distincte, 36 de verdicte schimbate; construcțiile gata, aceleași. Easy 3Draw 18.82.0.",
       "en": "**Initial “rests on” contacts that lift off while leaning, in the check in “The model”** (no machine; ADR 0412, proposed by the line with the recommendation applied, at the owner’s “Linia propune una (Recommended)” of 16.12 afternoon, passed on by the main session; chosen among the four left after ADR 0411 because it is the only one that can say “stands” about a piece that falls; in the line’s cloud session, on `wip/3.Xh-biblioteca-ui`). An initial contact holds the piece only while its point is still on the piece that held it (at most 0.05 mm above its height, taken where the point has moved to); lifted, it leaves the support and comes back when it descends to its height again, with the exact angle, as on the table. Nothing new in the workshop. Tests first: unit (`trenulet.verificare.ridicate.test.ts`, new, four, two red on the old code); the cache test reads the corners with their height. Poisons `3.Cg-9.py`: 13 / 13, plus the control; six caught after the low-pillar test; anchors moved in `3.Cg-3.py`, `3.Cg-4.py` (its set also gets the new test), `3.Cg-7.py`, `3.Cg-8.py`. On 4,000 distinct scenes, 36 verdicts changed; the ready-made builds, the same. Easy 3Draw 18.82.0."
@@ -8904,6 +8928,10 @@
     "e0e343d87851b0d5": {
       "ro": "Încercarea benzii dopului în V pe adresa principală de test (<https://cncvectorstudio-test.web.app/>; 12.1↑c unită în `main` și publicată pe 08.11): un desen, rolul „incrustație în V” din panou, apoi în Exportă „Lemnul din jurul dopului: banda îngustă” (lățimea, decuparea, placa, punțile, altă freză pentru decupare); pe placa 12, dopul decupat (punțile rupte și curățate) lipit în locaș: să se oprească pe pereți, cu spațiul pentru fierăstrău între plăci",
       "en": "Trying the V plug band on the main test address (<https://cncvectorstudio-test.web.app/>; 12.1↑c merged into `main` and published on 08.11): a drawing, the “V inlay” role from the panel, then in Export “Wood around the plug: narrow band” (the width, the cut-out, the board, the tabs, another bit for the cut-out); on plate 12, the cut-out plug (tabs broken off and cleaned) glued into the pocket: it should stop on the walls, with the saw gap between the boards"
+    },
+    "e0e8c60c973ea80a": {
+      "ro": "**A doua recenzie a lui 3.By** (ADR 0158, „A doua recenzie”): ponderea unui `Transform` doar la vizita a doua (fișierele cinstite trec iar), plafoane pe nodurile și câmpurile VRML, TIFF-ul ca relief fără RGBA întreg, PNG-ul pe 16 biți judecat din antet și eliberat devreme; probele lipsă. Ieșirile intrărilor normale, octet cu octet.",
+      "en": "**The second review of 3.By** (ADR 0158, “The second review”): a `Transform` weighs only from its second visit (honest files pass again), caps on VRML nodes and fields, TIFF as relief without a whole RGBA, the 16-bit PNG judged from its header and released early; the missing tests. Outputs for normal inputs are byte-identical."
     },
     "e0eff612f83ed5c6": {
       "ro": "Chenarul: laturile tăiate pe bisectoare, fără motiv de colț",
