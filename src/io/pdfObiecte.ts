@@ -356,8 +356,11 @@ export class DocumentPdf {
   trailer: Dict = new Map();
   /** Tabelul xref s-a reconstruit din „N G obj” (offseturi greșite, sau xref-ul lipsă). */
   reconstruit = false;
-  /** Fluxuri care nu s-au putut decoda întregi (Flate trunchiat): ce a ieșit s-a păstrat. */
-  fluxuriStricate = 0;
+  /** Fluxuri care nu s-au putut decoda întregi (Flate trunchiat; ce a ieșit s-a păstrat), fiecare o dată, oricât ar fi decodat. */
+  private readonly stricate = new Set<Flux>();
+  get fluxuriStricate(): number {
+    return this.stricate.size;
+  }
 
   readonly b: Uint8Array;
 
@@ -610,7 +613,7 @@ export class DocumentPdf {
         if (!e || e.tip !== 1) throw new PdfStricat(`fluxul de obiecte ${n} lipsește`);
         const o = this.obiectLa(e.pos);
         if (!o || !(o.val instanceof Flux)) throw new PdfStricat(`fluxul de obiecte ${n} nu e un flux`);
-        const date = await this.decodeaza(o.val);
+        const date = pentruPastrat(await this.decodeaza(o.val), o.val.date);
         const cate = numar(o.val.dict.get('N'), 0), prim = numar(o.val.dict.get('First'), 0);
         const c = new Cititor(new Lexer(date), false);
         const antet: Array<[number, number]> = [];
@@ -676,7 +679,7 @@ export class DocumentPdf {
       switch (nume) {
         case 'FlateDecode': case 'Fl': {
           const r = await inflate(date);
-          if (!r.intreg) this.fluxuriStricate++;
+          if (!r.intreg) this.stricate.add(f);
           date = predictor(r.date, dp);
           break;
         }
@@ -838,6 +841,14 @@ class Iesire {
   octeti(): Uint8Array {
     return this.b.subarray(0, this.n);
   }
+}
+
+/**
+ * Octeții de ținut după o decodare: ieșirile cresc dublându-se (de la 4 KB), iar `subarray` ține viu tot bufferul de lucru.
+ * `sursa` (datele din fișier ale fluxului) trăiește oricum, deci o bucată din ea rămâne cum e.
+ */
+export function pentruPastrat(date: Uint8Array, sursa: Uint8Array): Uint8Array {
+  return date.buffer === sursa.buffer || date.byteLength === date.buffer.byteLength ? date : date.slice();
 }
 
 /** LZW (§7.4.4): coduri de 9–12 biți, 256 = curăță, 257 = sfârșit; `early` = 1 mărește lățimea cu un cod mai devreme. */

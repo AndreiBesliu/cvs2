@@ -5,8 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citestePdf } from '../../src/io/pdf.ts';
-import { ascii85, asciiHex, DocumentPdf, lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
-import { flux, pdf } from './ajutor-pdf.ts';
+import { ascii85, asciiHex, DocumentPdf, lzw, pentruPastrat, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
+import { flux, pagina, pdf } from './ajutor-pdf.ts';
+import { deflateSync } from 'node:zlib';
 import { varfMemorie } from './ajutor-bombe.ts';
 
 /** Un flux LZW: un „a”, apoi codurile abia de definit (șiruri din ce în ce mai lungi), apoi ultimul, de `n` ori. */
@@ -135,4 +136,30 @@ test('ASCIIHex și ASCII85 scriu direct în ieșirea cu plafon: peste el se refu
   const mare = Buffer.alloc(16_000_000, 'z');
   const mb = await varfMemorie(async () => { assert.throws(() => ascii85(mare, 1 << 20), PdfPestePlafon); });
   assert.ok(mb < 100, `${mb} MB`);
+});
+
+test('ce se ține din decodări nu duce după el bufferul de lucru întreg', () => {
+  const sursa = Uint8Array.from([0, 7, 128]);
+  const date = runLength(sursa);
+  assert.equal(date.length, 1);
+  assert.ok(date.buffer.byteLength >= 4096);
+  const tinut = pentruPastrat(date, sursa);
+  assert.deepEqual(tinut, date);
+  assert.equal(tinut.buffer.byteLength, 1);
+  // Un flux fără filtre e o bucată din fișier, care trăiește oricum: nu se mai copiază.
+  const bucata = sursa.subarray(1, 2);
+  assert.equal(pentruPastrat(bucata, bucata), bucata);
+});
+
+test('o formă stricată se numără o dată, oricât e desenată', async () => {
+  const numar = async (forma: Buffer): Promise<number | undefined> => {
+    const r = await citestePdf(pagina(`${'/F Do '.repeat(3)}0 0 m 10 10 l S`, '/Resources << /XObject << /F 5 0 R >> >>', [forma]));
+    assert.ok(r.ok);
+    return r.avertismente['fluxuri-stricate'];
+  };
+  const dict = '/Type /XObject /Subtype /Form /BBox [0 0 72 72] /Filter /FlateDecode';
+  const intreg = deflateSync('n '.repeat(10_000));
+  // Trunchiată: iese doar începutul. Stricată de tot: nu iese nimic.
+  assert.equal(await numar(flux(dict, intreg.subarray(0, intreg.length - 6))), 1);
+  assert.equal(await numar(flux(dict, 'nu e zlib')), 1);
 });

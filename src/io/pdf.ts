@@ -13,7 +13,7 @@ import { PLAFON } from '../model/document.ts';
 import { incheieSubcalea, normalizeazaForma, preaDeparte, type CaleCitita } from './caleImport.ts';
 import { CODURI_AVERTISMENT_PDF, PAGINI_MAXIME, type AvertismentePdf, type CodAvertismentPdf, type CodRefuzPdf } from './pdfCoduri.ts';
 import {
-  Cititor, COST_PDF, Cuvant, DocumentPdf, esteDict, Flux, Lexer, latin1, Nume, numar, numeDin, PdfPestePlafon, PdfStricat, PLAFON_DECODARE, Ref, textPdf,
+  Cititor, COST_PDF, Cuvant, DocumentPdf, esteDict, Flux, Lexer, latin1, Nume, numar, numeDin, pentruPastrat, PdfPestePlafon, PdfStricat, PLAFON_DECODARE, Ref, textPdf,
   type Dict, type Jeton, type Val,
 } from './pdfObiecte.ts';
 import { PLAFON_IMPORT } from './svgCoduri.ts';
@@ -250,10 +250,11 @@ async function formaDecodata(w: Lucru, f: Flux): Promise<Uint8Array | null> {
   }
   let date: Uint8Array | null;
   try {
-    date = await w.doc.decodeaza(f);
+    date = pentruPastrat(await w.doc.decodeaza(f), f.date);
   } catch (e) {
     if (e instanceof PdfPestePlafon) throw e;
     date = null;
+    w.n['fluxuri-stricate']++;
   }
   if (date === null || w.octetiTinuti + date.length <= FORME_TINUTE) {
     w.formeDecodate.set(f, date);
@@ -369,10 +370,7 @@ async function interpreteaza(
       return;
     }
     const date = await formaDecodata(w, f);
-    if (date === null) {
-      n['fluxuri-stricate']++;
-      return;
-    }
+    if (date === null) return;
     const m = f.dict.get('Matrix');
     const fm: Matrice = Array.isArray(m) && m.length >= 6
       ? { a: numar(m[0], 1), b: numar(m[1], 0), c: numar(m[2], 0), d: numar(m[3], 1), e: numar(m[4], 0), f: numar(m[5], 0) }
