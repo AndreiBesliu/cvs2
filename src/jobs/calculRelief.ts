@@ -578,7 +578,7 @@ async function operatie(c: Extract<CerereRelief, { tip: 'operatie' }>): Promise<
 async function sculptura(c: Extract<CerereRelief, { tip: 'sculptura' }>): Promise<StratSculptat | RefuzRelief> {
   const g: Grila = { nx: c.nx, ny: c.ny, celula: c.celula };
   if (motivGrila(g) !== null) return { ok: false, cod: 'celula' };
-  const motiv = motivTusa(c.tusa, c.celula);
+  const motiv = motivTusa(c.tusa, c.celula, c);
   if (motiv) return { ok: false, cod: 'sculptura', detaliu: motiv };
   const h = c.strat ? hartaDinText(c.strat.harta) : hartaGoala(c.nx, c.ny);
   if (!h || h.nx !== c.nx || h.ny !== c.ny) return { ok: false, cod: 'harta' };

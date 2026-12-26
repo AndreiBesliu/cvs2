@@ -78,8 +78,31 @@ export function punctTusa(x: number): number {
   return Math.round(x * 1e6) / 1e6;
 }
 
-/** De ce nu se poate trage tușa pe grila cu celula dată, sau null. */
-export function motivTusa(d: TusaDate, celula: number): string | null {
+/**
+ * Cât de departe de grilă poate sta un punct al tușei (completarea din 22.A↑-3): în [−R, W + R] × [−R, H + R], cu 10⁻⁶ mm pentru
+ * rotunjirea punctelor. Dincolo, punctul n-ar atinge nicio celulă în plus, dar rotunjirea distanțelor (~X · 2⁻⁵² la X mm de
+ * origine) ar trece de pragul egalității (de la ~4 · 10⁶ mm) și ar hotărî din nou cine câștigă.
+ */
+export const TOLERANTA_PUNCT = 1e-6;
+function margine(g: { readonly nx: number; readonly ny: number }, celula: number, raza: number): readonly [number, number, number, number] {
+  return [-raza, -raza, g.nx * celula + raza, g.ny * celula + raza];
+}
+
+/** Punctul (x, y) al tușei adus pe marginea grilei plus raza (modul, la mausul tras dincolo), rotunjit la 10⁻⁶ mm spre interior. */
+export function punctPeMargine(g: Grila, raza: number, x: number, y: number): { readonly x: number; readonly y: number } {
+  const [x0, y0, x1, y1] = margine(g, g.celula, raza);
+  const pe = (v: number, a: number, b: number): number => {
+    const r = punctTusa(v < a ? a : v > b ? b : v);
+    return r < a ? Math.ceil(a * 1e6) / 1e6 : r > b ? Math.floor(b * 1e6) / 1e6 : r;
+  };
+  return { x: pe(x, x0, x1), y: pe(y, y0, y1) };
+}
+
+/**
+ * De ce nu se poate trage tușa pe grila cu celula dată, sau null; cu grila (nx, ny), și punctele dincolo de ea plus raza (ce
+ * primește workerul). Fără grilă (verificarea pensulei din bandă), punctele nu se judecă.
+ */
+export function motivTusa(d: TusaDate, celula: number, grila?: { readonly nx: number; readonly ny: number }): string | null {
   const p = d.pensula;
   if (!(FELURI_PENSULA as readonly string[]).includes(p.fel)) return `pensula „${String(p.fel)}” nu există`;
   if (!(CADERI as readonly string[]).includes(p.cadere)) return `căderea „${String(p.cadere)}” nu există`;
@@ -93,6 +116,13 @@ export function motivTusa(d: TusaDate, celula: number): string | null {
   const n = d.puncte.length;
   if (n < 2 || n % 2 !== 0 || n > 2 * PUNCTE_MAXIM) return `tușa trebuie să aibă între un punct și ${PUNCTE_MAXIM} de puncte, câte x și y`;
   for (const x of d.puncte) if (!Number.isFinite(x)) return 'un punct al tușei nu e un număr';
+  if (grila) {
+    const [x0, y0, x1, y1] = margine(grila, celula, p.raza), T = TOLERANTA_PUNCT;
+    for (let q = 0; q < n; q += 2) {
+      const x = d.puncte[q]!, y = d.puncte[q + 1]!;
+      if (!(x >= x0 - T && x <= x1 + T && y >= y0 - T && y <= y1 + T)) return 'un punct al tușei e dincolo de grila reliefului plus raza pensulei';
+    }
+  }
   return null;
 }
 
@@ -129,6 +159,8 @@ type StareDala = { readonly nou: Float32Array; readonly dmin: Float64Array };
 /** Tușa nouă pe grila `g`, cu pensula și modul stratului din `d` (punctele lui `d` nu se folosesc aici), peste `sursa`. */
 export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa): Tusa {
   const p = d.pensula, L = LATURA_DALA, { tx } = numarDale(g.nx, g.ny), c = g.celula, R = p.raza;
+  /** Marginea lanțului „primul câștigă”: R plus pragul egalității. */
+  const RL = R + EGALITATE;
   const gol0 = golCaZero(d.mod), k = kNetezire(R, c);
   // Ținta ștergerii spre dedesubt (ADR 0381 §2): 0 pe un strat care adună sau scade, 1 pe unul care înmulțește, altfel compusul
   // de sub el (null).
@@ -239,8 +271,9 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
   const segment = (bx: number, by: number, ex: number, ey: number, sig0: number): Cutie | null => {
     const dx = ex - bx, dy = ey - by, l2 = dx * dx + dy * dy, lung = Math.sqrt(l2);
     const ux = lung > 0 ? dx / lung : 0, uy = lung > 0 ? dy / lung : 0;
-    const i0 = Math.max(0, Math.ceil((Math.min(bx, ex) - R) / c - 0.5)), i1 = Math.min(g.nx - 1, Math.floor((Math.max(bx, ex) + R) / c - 0.5));
-    const j0 = Math.max(0, Math.ceil((Math.min(by, ey) - R) / c - 0.5)), j1 = Math.min(g.ny - 1, Math.floor((Math.max(by, ey) + R) / c - 0.5));
+    // Cutia: celulele la mai puțin de R + EGALITATE (cele din [R, R + EGALITATE) intră în lanț, fără valoare).
+    const i0 = Math.max(0, Math.ceil((Math.min(bx, ex) - RL) / c - 0.5)), i1 = Math.min(g.nx - 1, Math.floor((Math.max(bx, ex) + RL) / c - 0.5));
+    const j0 = Math.max(0, Math.ceil((Math.min(by, ey) - RL) / c - 0.5)), j1 = Math.min(g.ny - 1, Math.floor((Math.max(by, ey) + RL) / c - 0.5));
     if (i0 > i1 || j0 > j1) return null;
     const med = p.fel === 'netezeste' ? medii({ i0, j0, i1, j1 }) : null;
     let ci0 = Infinity, cj0 = Infinity, ci1 = -Infinity, cj1 = -Infinity;
@@ -260,11 +293,14 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
               else if (u >= 1) { u = 1; qx = ex - px; qy = ey - py; } else { qx = bx + u * dx - px; qy = by + u * dy - py; }
             }
             const dist = Math.sqrt(qx * qx + qy * qy);
-            if (!(dist < R)) continue;
+            // La marginea razei, egalitatea se aplică la fel (completarea din 22.A↑-3): un segment la [R, R + EGALITATE) nu pune
+            // nimic, dar ține celula, ca unul de mai târziu la R − 10⁻¹⁵ s-o piardă (primul câștigă).
+            if (!(dist < RL)) continue;
             s ??= stare(t);
             const idx = rand + (i - ti * L);
             if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) continue;
             s.dmin[idx] = dist;
+            if (!(dist < R)) continue;
             s.nou[idx] = valoareNoua(i, j, dist, med, sig0 + u * lung, ux, uy);
             if (i < ci0) ci0 = i;
             if (i > ci1) ci1 = i;

@@ -4,10 +4,12 @@
  * pierdută dă salturi pe care CAM-ul le taie. Față de oracolul de pe hârtie (`test/oracles/sculptura.ts`, `intindeO`):
  * - tușa dusă și întoarsă pe același drum, pe panta z = x: totul tras înainte, cu R;
  * - colțul de 90°: pana exterioară ține de primul segment;
- * - o direcție oblică și una verticală (în sus și în jos: semnul lui u);
+ * - o direcție oblică și una verticală (în sus și în jos: semnul lui u), cu dus-întors = dus pe fiecare (din 22.A↑-3: pe codul
+ *   de dinainte de 22.A↑-2, 585 de celule diferă pe oblică);
  * - tușe la întâmplare, celulă cu celulă;
  * - punctul q în afara grilei: valoarea marginii se prelungește; lângă goluri, biliniarul doar pe centrele pline;
- * - media netezirii la marginea din stânga, pe fereastra tăiată.
+ * - media netezirii la marginea din stânga, pe fereastra tăiată: o probă de acoperire cerută de recenzie, nu a reparației (trece
+ *   și pe codul de dinainte).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,6 +106,17 @@ test('întinde: o direcție oblică (30°) și una verticală, în sus și în j
   assert.ok(Math.abs(rs[50 * g.nx + 44]! - (25.25 - R)) <= 1e-5, `în sus: ${rs[50 * g.nx + 44]}`);
   assert.ok(Math.abs(rj[50 * g.nx + 44]! - (25.25 + R)) <= 1e-5, `în jos: ${rj[50 * g.nx + 44]}`);
   for (const p of [sus, jos]) assert.ok(caOracolul(vy, g, { pensula: pensula({ raza: R, cadere: 'liniara', taria: 0.6 }), mod: 'aduna', puncte: p }, true) > 200);
+  // Dus-întors pe aceeași direcție = dus, bit cu bit: pe oblică, distanțele dusului și ale întorsului diferă cu zgomotul
+  // rotunjirii (pe codul de dinainte de 22.A↑-2, ținute în Float32, întorsul lua celulele de lângă tușă: totul tras înapoi).
+  for (const [vv, drum] of [[v, oblic], [vy, sus], [vy, jos]] as const) {
+    for (const cadere of ['plata', 'neteda'] as const) {
+      const d1 = dupa(vv, g, { pensula: pensula({ raza: R, cadere }), mod: 'inlocuieste', puncte: drum });
+      const d2 = dupa(vv, g, { pensula: pensula({ raza: R, cadere }), mod: 'inlocuieste', puncte: [...drum, drum[0]!, drum[1]!] });
+      let n = 0;
+      for (let q = 0; q < d1.length; q++) if (!(d1[q] === d2[q] || (d1[q] !== d1[q] && d2[q] !== d2[q]))) n++;
+      assert.equal(n, 0, `${drum.join(', ')}, ${cadere}: ${n} celule diferă între dus și dus-întors`);
+    }
+  }
 });
 
 test('întinde: tușe la întâmplare, celulă cu celulă, ca oracolul (egalitățile la colțurile tușei, golurile, marginea)', () => {
