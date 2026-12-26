@@ -922,12 +922,13 @@ export function judecaFoaia(
   // a, traseul: față de toate celelalte bucle (nu și de bucla însăși). Felia 10.9↑g-7: pragul e (D + D_buclei) / 2 + 1.
   const a = toate.map((x) => ceaMaiRea(bucle.filter((b) => !(b.id === x.id && b.latura === x.latura && b.k === x.k)).map((b) => {
     const d = distantaListe([x.drum], b.drum);
-    // Felia 10.9↑g-10: intrările și ieșirile buclei (ADR 0030 §2) ies cu ρ peste ea, spre deșeu; locul lor se alege abia la
-    // program, deci pragul față de buclă crește cu ρ.
+    // Felia 10.9↑g-11: intrările și ieșirile buclei (ADR 0030 §2) sunt sferturi de cerc de rază ρ pornite de pe ea, spre
+    // deșeu; capătul lor e la ρ√2 de punctul de pornire, deci la cel mult ρ√2 de buclă (la un colț convex, aproape atât).
+    // Locul lor se alege abia la program: pragul față de buclă crește cu ρ√2, afară de freze egale (limita din ADR 0032).
     const rho = reg.taieturi.get(b.id)?.intrari?.get(b.latura)?.[b.k]?.raza ?? 0;
     const P0 = (2 * x.R + b.D) / 2 + MARJA_SCHELET;
-    const P = Math.max(P0, Math.min(P0 + rho, 2 * x.R + MARJA_SCHELET));
-    return proba(d, P, `a (drumul e la ${mm(d)} mm de bucla ${b.id} ${b.latura}, sub max((D + D_buclei) / 2 + 1, min(… + ρ, D + 1)) = ${mm(P)})`, b.program ? BANDA_PROGRAM : BANDA_CONDITII);
+    const P = rho > 0 && b.D !== 2 * x.R ? P0 + rho * Math.SQRT2 : P0;
+    return proba(d, P, `a (drumul e la ${mm(d)} mm de bucla ${b.id} ${b.latura}, sub (D + D_buclei) / 2 + 1${P > P0 ? ' + ρ√2' : ''} = ${mm(P)})`, b.program ? BANDA_PROGRAM : BANDA_CONDITII);
   }).concat((reg.neprofile ?? []).map((n) => {
     // Felia 10.9↑g-8: o tăietură care nu e profil scoate până în conturul ei desenat (plus `peste`), nu doar în jurul primei
     // ei bucle: pragul e R + peste + 1, față de contur.

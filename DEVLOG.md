@@ -24737,3 +24737,15 @@ important adus de felie, o dublare de memorie și patru găuri mai vechi […] F
 **Started:** 26.12, 12:03.
 
 **Completed:** 26.12, 13:02. Cele șase puncte (ADR 0157, la zi). `main` era tot `cf559288b`. Otrăvurile: `3.Bx` 63 / 63.
+
+## 2026-12-26 — Felia 10.9↑g-11: pragul față de intrările vecinei, măsurat pe program (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, dubla recenzie a lui 10.9↑g-10: intrarea iese la ρ√2 de buclă la un colț convex, nu la ρ;
+plafonul D + 1 șterge ρ cu freza vecinei mai groasă; oracolul copia formula aplicației, deci s-o măsoare pe program.
+
+**Started:** 26.12, 18:17.
+
+**Completed:** 26.12, 18:55. Pragul față de bucla unui profil cu intrări: P + ρ√2, oricare ar fi frezele, afară de freze egale
+(D + 1, ca pe `main`; limita, în ADR 0032, măsurată). Oracolul nou citește G-code-ul exportat și măsoară materialul dintre
+drumul degajării (ce taie programul cu `colturi` în plus față de cel fără) și orice tăiere a vecinei; scanarea recenzentului
+cade pe g-10 și trece pe g-11. Martorul măsurii, pe un program scris de mână. Corpusul și plăcile, octet cu octet.

@@ -125,49 +125,51 @@ test('felia 10.9↑g-10: modelul 3D e vecină, cu grila CAM-ului (⌈mărime / c
   }
 });
 
-test('felia 10.9↑g-10 (regresia lui g-7): intrările unui profil vecin cu freza mai subțire nu ajung în crestătură', () => {
-  // A, gaura Ø12, cu V = (40; 40); C, un pătrat 20 × 20 cu colțul la (c; c), pe exterior cu Ø3. Bucla lui C stă la 1,5 de el:
-  // E (capătul drumului degajării) e la (c − 35,7574)√2 − 1,5 de buclă. Fără intrări, pragul (12 + 3) / 2 + 1 = 8,5; cu
-  // intrările de rază 3, ieșirea ajunge cu 3 peste buclă: pragul 11,5.
-  const doc = (c: number, intrari: boolean): Document => document([dreptunghi('a', 30, 30, 10, 10), dreptunghi('c', 20, 20, c, c)], [
-    gaura(12),
-    op({ id: 'C', tip: 'profil', noduri: ['c'], scula: { numar: 2, nume: 'freza plata', diametru: 3 }, latura: 'exterior', adancime: 6, pas: 3,
-      ...(intrari ? { intrari: { raza: 3 } } : {}) }),
-  ]);
-  // c = 44,6: la 11,01 de buclă (cazul recenziei: ieșirea suprapunea crestătura cu 0,22 mm pe toată adâncimea).
-  assert.deepEqual(omise(doc(44.6, true)), [colt(40, 40)], 'cu intrări, c = 44,6');
-  assert.deepEqual(omise(doc(44.6, false)), [], 'fără intrări, c = 44,6: 11,01 ≥ 8,5');
-  // c = 45,2: la 11,85 ≥ 11,5.
-  assert.deepEqual(omise(doc(45.2, true)), [], 'cu intrări, c = 45,2');
-  // Oracolul: același prag, cu ρ din document.
-  for (const [c, intr, v] of [[44.6, true, 'nu'], [44.6, false, 'da'], [45.2, true, 'da']] as const) {
-    const reg = regiuneDinDocument(doc(c, intr) as unknown as Parameters<typeof regiuneDinDocument>[0]);
-    const j = judecaFoaia(reg, 6, { latime: 160, inaltime: 160 }, new Map());
-    const q = (j.colturi.get('i/a|interior|0') ?? [...j.colturi.values()].flat()).find((x) => x.V.x > 39 && x.V.x < 41 && x.V.y > 39 && x.V.y < 41);
-    assert.ok(q, 'colțul (40; 40) al găurii');
-    assert.equal(q!.verdict, v, `oracolul, c = ${c}, intrări ${intr}`);
+/** A, gaura 30 × 30 pe interior cu Ø`dA`, cu V = (40; 40); C, un pătrat 20 × 20 cu colțul la (c; c), pe exterior cu Ø`dC`. */
+const cuVecina = (c: number, dA: number, dC: number, raza: number | null): Document => document([dreptunghi('a', 30, 30, 10, 10), dreptunghi('c', 20, 20, c, c)], [
+  gaura(dA),
+  op({ id: 'C', tip: 'profil', noduri: ['c'], scula: { numar: 2, nume: 'freza plata', diametru: dC }, latura: 'exterior', adancime: 6, pas: 3,
+    ...(raza === null ? {} : { intrari: { raza } }) }),
+]);
+
+/** Verdictul colțului (40; 40) al găurii, la oracolul condițiilor. */
+function verdictOracol(doc: Document): string {
+  const reg = regiuneDinDocument(doc as unknown as Parameters<typeof regiuneDinDocument>[0]);
+  const j = judecaFoaia(reg, 6, { latime: 160, inaltime: 160 }, new Map());
+  const q = [...j.colturi.values()].flat().find((x) => x.V.x > 39 && x.V.x < 41 && x.V.y > 39 && x.V.y < 41);
+  assert.ok(q, 'colțul (40; 40) al găurii');
+  return q!.verdict;
+}
+
+test('felia 10.9↑g-11 (regresia lui g-7): intrările unui profil vecin ies cu ρ√2 peste buclă, deci pragul crește cu ρ√2', () => {
+  // Gaura Ø12 (E, capătul drumului degajării, la (35,7574; 35,7574)); vecina Ø3: bucla ei stă la 1,5 de pătrat, deci E e la
+  // (c − 35,7574)√2 − 1,5 de buclă. Fără intrări, pragul (12 + 3) / 2 + 1 = 8,5. Cu intrările de rază 3: sfertul de cerc pornit
+  // din începutul colțului rotunjit se termină la √((1,5 + 3)² + 3²) − 1,5 = 3,91 de buclă (ρ√2 = 4,24 e marginea, oriunde
+  // pe buclă), deci pragul 8,5 + 4,243 = 12,743: c ≥ 45,8287. Pe g-10 (+ ρ), 11,5: la c = 45,2 degajarea rămânea cu 0,62 mm
+  // de intrare, iar la 44,95 cu 0,27.
+  const cazuri = [[44.6, 3, true], [44.95, 3, true], [45.2, 3, true], [45.9, 3, false], [44.6, null, false]] as const;
+  for (const [c, raza, omisa] of cazuri) {
+    const d = cuVecina(c, 12, 3, raza);
+    assert.deepEqual(omise(d), omisa ? [colt(40, 40)] : [], `c = ${c}, ρ = ${raza}`);
+    assert.equal(verdictOracol(d), omisa ? 'nu' : 'da', `oracolul, c = ${c}, ρ = ${raza}`);
   }
 });
 
-test('felia 10.9↑g-10: pragul cu intrări nu trece de D + 1 (ca pe `main`): cu freze egale și cu ρ mare, colțul rămâne', () => {
-  // Pragul față de un profil cu intrări e max(P, min(P + ρ, D + 1)). Cu ρ întreg, foile cu o singură freză (6 programe ale
-  // corpusului 2.6) ar fi omis colțuri pe care `main` le taie; intrările cu freze egale rămân limita din ADR 0032.
-  const doc = (c: number, d: number, raza: number): Document => document([dreptunghi('a', 30, 30, 10, 10), dreptunghi('c', 20, 20, c, c)], [
-    gaura(12),
-    op({ id: 'C', tip: 'profil', noduri: ['c'], scula: { numar: 2, nume: 'freza plata', diametru: d }, latura: 'exterior', adancime: 6, pas: 3,
-      intrari: { raza } }),
-  ]);
-  // Freze egale (Ø12), ρ = 3: pragul 13. E la (c − 35,7574)√2 − 6 de buclă: c = 49,9 → 14 (rămâne; cu ρ întreg, 16, s-ar
-  // omite); c = 48,4 → 11,88 (se omite).
-  // Freza vecinei Ø3, ρ = 5: P = 8,5, P + ρ = 13,5, deci 13. c = 46,2 → 13,27 (rămâne); c = 45,4 → 12,14 (se omite).
-  const cazuri = [[49.9, 12, 3, false], [48.4, 12, 3, true], [46.2, 3, 5, false], [45.4, 3, 5, true]] as const;
-  for (const [c, d, raza, omisa] of cazuri) {
-    assert.deepEqual(omise(doc(c, d, raza)), omisa ? [colt(40, 40)] : [], `c = ${c}, Ø${d}, ρ = ${raza}`);
-    const reg = regiuneDinDocument(doc(c, d, raza) as unknown as Parameters<typeof regiuneDinDocument>[0]);
-    const j = judecaFoaia(reg, 6, { latime: 160, inaltime: 160 }, new Map());
-    const q = [...j.colturi.values()].flat().find((x) => x.V.x > 39 && x.V.x < 41 && x.V.y > 39 && x.V.y < 41);
-    assert.ok(q, 'colțul (40; 40) al găurii');
-    assert.equal(q!.verdict, omisa ? 'nu' : 'da', `oracolul, c = ${c}, Ø${d}, ρ = ${raza}`);
+test('felia 10.9↑g-11: pragul cu intrări n-are plafon, afară de freze egale (limita din ADR 0032, ca pe `main`)', () => {
+  // Freze egale (Ø12), ρ = 3: pragul rămâne D + 1 = 13, fără intrări (limita; cu ele, 6 programe ale corpusului 2.6, cu o
+  // singură freză, ar fi omis colțuri pe care `main` le taie). E e la (c − 35,7574)√2 − 6 de buclă: c = 49,9 → 14 (rămâne);
+  // c = 48,4 → 11,88 (se omite).
+  // Freza vecinei Ø3, ρ = 5: pragul 8,5 + 7,071 = 15,571, nu plafonul D + 1 = 13 al lui g-10: c ≥ 47,8287. c = 46,2 → 13,27
+  // (se omite acum; pe g-10, păstrată, cu intrarea la −0,78 mm în crestătură); c = 47,9 → 15,67 (rămâne).
+  // Freza vecinei mai groasă (gaura Ø3, E la (38,9393; 38,9393); vecina Ø12, ρ = 3): pragul 7,5 + 1 + 4,243 = 12,743; E e la
+  // (c − 38,9393)√2 − 6 de buclă: c ≥ 52,1924. Pe g-10, min(P + ρ, D + 1) = 4 < P lăsa pragul 8,5: la c = 51,5 (11,76),
+  // păstrată, cu intrarea la 2 mm în crestătură; acum se omite; c = 52,3 → 12,90 (rămâne).
+  const cazuri = [[49.9, 12, 12, 3, false], [48.4, 12, 12, 3, true], [46.2, 12, 3, 5, true], [47.9, 12, 3, 5, false],
+    [51.5, 3, 12, 3, true], [52.3, 3, 12, 3, false]] as const;
+  for (const [c, dA, dC, raza, omisa] of cazuri) {
+    const d = cuVecina(c, dA, dC, raza);
+    assert.deepEqual(omise(d), omisa ? [colt(40, 40)] : [], `c = ${c}, Ø${dA} / Ø${dC}, ρ = ${raza}`);
+    assert.equal(verdictOracol(d), omisa ? 'nu' : 'da', `oracolul, c = ${c}, Ø${dA} / Ø${dC}, ρ = ${raza}`);
   }
 });
 

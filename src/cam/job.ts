@@ -864,17 +864,18 @@ export function programDinDocument(
    */
   const pragIntre = (iu: number, ib: number): number => (diametruDe(iu) + diametruDe(ib)) / 2 + MARJA_SCHELET;
   /**
-   * Cât ies intrările și ieșirile unui profil peste bucla lui (ADR 0030 §2, felia 10.9↑g-10): sferturile de cerc stau între
-   * p₀ și p₀ + ρ(n ± t), deci la cel mult ρ de buclă, spre deșeu; ρ e raza cerută (cea mai mare încercată). Locul lor se alege
-   * abia la program, deci o degajare a altei tăieturi ține și de ele. Până la g-7, pragul D_iu + 1 le acoperea cât
-   * ρ ≤ (D_iu − D_vecinei) / 2; g-7 a coborât pragul la (D_iu + D_vecinei) / 2 + 1 și a pierdut acoperirea. Pragul față de o
-   * vecină cu intrări e acum min(prag + ρ, D_iu + 1), dar nu sub prag: cu freze egale rămâne D + 1, ca pe `main` (intrările
-   * unei vecine cu aceeași freză rămân limita din ADR 0032), cu freza vecinei mai subțire nu scade sub ce era înainte de g-7.
+   * Cât ies intrările și ieșirile unui profil peste bucla lui (ADR 0030 §2, feliile 10.9↑g-10 și g-11): sferturi de cerc de
+   * rază ρ pornite de pe buclă, spre deșeu, deci capătul lor e la ρ√2 de punctul de pornire și la cel mult ρ√2 de buclă (la un
+   * colț convex al buclei, aproape atât: √((R_v + ρ)² + ρ²) − R_v); ρ e raza cerută (cea mai mare încercată). Locul lor se
+   * alege abia la program, deci o degajare a altei tăieturi ține și de ele: pragul față de o vecină cu intrări e prag + ρ√2,
+   * oricare ar fi frezele (și cu freza vecinei mai groasă). Afară de freze egale: atunci rămâne D + 1, ca pe `main`, iar
+   * intrările vecinei rămân limita scrisă în ADR 0032 (cu ρ√2, 6 programe ale corpusului 2.6, cu o singură freză, ar omite
+   * colțuri pe care `main` le taie). Proba e măsura programului exportat (`cam.degajari.masura.test.ts`), nu formula.
    */
   const pragCuIntrari = (iu: number, ib: number): number => {
     const p = pragIntre(iu, ib), u = taieturi[ib];
     const rho = ib !== iu && u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;
-    return Math.max(p, Math.min(p + rho, pragDe(iu)));
+    return rho === 0 || diametruDe(ib) === diametruDe(iu) ? p : p + rho * Math.SQRT2;
   };
   // Incrustațiile cu pereți drepți (ADR 0171): o regiune pe piesă, instanță și valori, tăiată odată (mai jos, la program).
   const cheieDreapta = (u: Taietura): string => {
