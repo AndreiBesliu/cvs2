@@ -1217,7 +1217,7 @@ any more is deleted at a start-up, after at least a day. On a phone, images show
 A **3D model** (a triangle mesh, from **STL** files, binary or text, **OBJ**, **3MF**, **3DS**, **VRML** 2.0 or **3D DXF**) becomes a 3D shape of the part, seen from above. On
 the board it shows shaded, under the vectors, with its frame; it is selected, moved, rotated and mirrored like any shape.
 It is cut like a relief: in the **Cutting** section, the **3D relief** role (roughing, then finishing), as for a
-relief, or finishing only.
+relief, or finishing only; with **3D relief cut out**, also its cut-out from the board (see “3D cut-out”, under relief).
 The bit follows the model's field (the highest point of the mesh in each precision cell), so it never goes into the model;
 with its top at the stock face, unless you write the zero plane. Their rows in the export window are those of the relief.
 
@@ -1498,6 +1498,17 @@ Its fields:
 
 **Relief edge**, **Relief on Z** and **Floor** are shared by the two operations: you change them once, for both. Where the flat cutter
 does not fit (a valley narrower than it), roughing leaves the wood and finishing takes it away in its passes.
+
+**3D cut-out:** the **3D relief cut out (roughing, finishing and cut-out)** role adds a third operation after roughing and
+finishing: an outside profile that takes the carved part out of the board. Its contour is the **outline** of the relief or
+model seen from above (the cells where the model rises above its base; for a model, the cells with mesh), worked out again on
+every export, so it follows the part when it is moved, rotated or scaled; it is at most three precision cells larger. The
+cutter is the flat roughing cutter (same T), the depth is the sheet thickness (from the top of the board, not from the
+relief), in the roughing passes, with the export window's **tabs** (4 × 8 × 2 mm), so the part stays held in the board; ramps
+and lead-ins work as on any profile. The cut-out is cut after finishing. The export refuses it, with the reason, on a slice,
+on an outline made of several separate pieces (each piece as a part of its own) and with corner relief. Holes in the outline
+are not cut. Tabs can come out thinner where roughing (which works in the model's
+rectangle) passes over them deeper than their top: keep the roughing floor above the tabs.
 
 **Zone** cuts only part of the relief or model, on roughing and finishing at once:
 - **The whole element** (default): as before;

@@ -204,6 +204,8 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
   const b = randBun(p);
   // Rândul are căi deschise (ADR 0037 §12): doar pe linie, fără urechi, rampă, intrări și degajări, cu motivul în titlu.
   const deschis = o.deschise > 0;
+  // Decuparea 3D (ADR 0352): pe un model sau pe un relief, tăietura e doar profilul pe dinafară, pe silueta văzută de sus.
+  const dec3d = o.decupare3d === true;
   // Pe un buzunar (ADR 0069 §1) și pe o găurire (ADR 0087 §1), ce e al profilului e oprit, cu motivul în titlu, ca pe
   // o cale deschisă.
   const buz = p.tip === 'buzunar', gaura = p.tip === 'gaurire', vc = p.tip === 'vcarve', tes = p.tip === 'tesire', tx = p.tip === 'textura';
@@ -270,6 +272,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
   const grupuri = grupuriOperatie({
     tip: p.tip, deschis, inele: p.strategie === 'inele', incrustatie: vc && p.incrustatie, banda: vc && p.incrustatie && p.jurDop === 'banda',
     incrustatieDreapta: buz && p.incrustatieDreapta, capete: caneluraAplicabila(p), incrucisari: incrucisariAplicabile(p),
+    ...(dec3d ? { decupare3d: true } : {}),
   });
   // Desenul fiecărei întrebări (ADR 0290, felia 28.8↑b), din valorile rândului; grupurile fără desen încă, doar explicația.
   const adancimeRand = buz && p.incrustatieDreapta && p.locasInc === 'gaura' && grosimeFoaie !== undefined ? grosimeFoaie : citesteNumar(p.adancime);
@@ -361,7 +364,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
                   })(citesteNumar(p.diametruScula) ?? 6, citesteNumar(p.pas) ?? ADANCIME_TEXTURA))
                   : v === 'buzunar' || v === 'gaurire' || v === 'vcarve' ? { ...fara, tip: v } : { ...fara, tip: 'profil', latura: v });
           }}
-          variante={[
+          variante={dec3d ? [{ v: 'exterior' as const, text: t('export.latura.decupare3d'), nota: t('export.card.latura.decupare3d') }] : [
             ...laturiOferite(o.deschise, o.noduri, p.latura).map((l) => ({ v: l, text: t(CHEI_LATURA[l]), nota: t(`export.card.latura.${l}`) })),
             ...(deschis ? [] : [
               { v: 'buzunar' as const, text: t(CHEI_LATURA.buzunar), nota: t('export.card.latura.buzunar') },
@@ -392,6 +395,7 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
         </label>
         )}
         {titluDeschis !== undefined && <p className="nota" data-nota="nu-se-aplica">{titluDeschis}</p>}
+        {dec3d && <p className="nota" data-nota="decupare3d">{t('export.decupare3d.nota')}</p>}
       </div>);
       case 'freza': return (<div className="dx-rand">
         {/* Freza din „Frezele mele” (ADR 0300 §4, felia 16.A↑b-3): doar cele care merg pe tăietura rândului. */}

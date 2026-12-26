@@ -243,6 +243,9 @@ export const enExport = {
   'export.latura.finisare': 'relief finishing',
   'export.latura.degrosare': 'relief roughing',
   'export.latura.relief3d': '3D relief (roughing and finishing)',
+  'export.latura.relief3d-decupat': '3D relief cut out (roughing, finishing and cut-out)',
+  'export.latura.decupare3d': '3D cut-out',
+  'export.decupare3d.nota': 'The 3D cut-out follows the outline of the model or relief seen from above, worked out again on every export; the depth is from the top of the board. Corner relief does not apply.',
   'export.latura.incrustatie': 'V inlay',
   'export.latura.incrustatie-drept': 'straight-walled inlay',
   'export.incrustatie.joc': 'Glue gap (mm)',
@@ -921,6 +924,7 @@ export const enExport = {
   'export.grup.dop.text': 'How the plug comes out (raised on its blank or cut through the board), what it rests on and which gaps it has.',
   // The question drawings (ADR 0290, slice 28.8↑b): the text on them and their names for screen readers.
   'export.card.latura.exterior': 'the part stays inside',
+  'export.card.latura.decupare3d': 'around the part’s outline, through the board',
   'export.card.latura.interior': 'the hole stays',
   'export.card.latura.pe-linie': 'the bit on the drawing',
   'export.card.latura.stanga': 'the bit left of the drawing',

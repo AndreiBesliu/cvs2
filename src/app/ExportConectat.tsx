@@ -233,6 +233,8 @@ function randuriFoii(
       ...(o.tip === 'profil' && (o.incrucisari?.inversate?.length ?? 0) > 0 ? { inversari: o.incrucisari?.inversate?.length ?? 0 } : {}),
       // Găurirea (ADR 0087): doar pe un rând numai cu cercuri.
       cercuri: o.noduri.length > 0 && o.noduri.every((n) => dupaIdLume.get(`${inst}/${n}`)?.forma.tip === 'cerc'),
+      // Decuparea 3D (ADR 0352): un profil pe modele sau pe reliefuri, doar pe dinafară.
+      ...(o.noduri.length > 0 && o.noduri.every((n) => ((f) => f?.tip === 'relief' || f?.tip === 'model')(dupaIdLume.get(`${inst}/${n}`)?.forma)) ? { decupare3d: true as const } : {}),
       // Diametrele cercurilor, ca le citește găurirea (ADR 0291, felia 28.8↑h): fișa spune felul și cercul care nu se găurește.
       ...((d) => (d.length > 0 ? { diametre: d } : {}))([...new Set(o.noduri.flatMap((n) => {
         const e = dupaIdLume.get(`${inst}/${n}`);

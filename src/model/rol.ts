@@ -27,17 +27,18 @@ import { cuNoduri } from './urechiLocuri.ts';
  * - incrustație cu pereți drepți (ADR 0171 §5): un buzunar al tuturor contururilor, care își declară dopul;
  * - găurire: toate cercurile, doar pe o piesă numai din cercuri;
  * - finisarea reliefului (ADR 0312): o finisare pe toate reliefurile, doar pe o piesă numai cu reliefuri;
- * - Relief 3D (ADR 0310 §6, ADR 0313 §6): degroșarea, apoi finisarea, pe toate reliefurile.
+ * - Relief 3D (ADR 0310 §6, ADR 0313 §6): degroșarea, apoi finisarea, pe toate reliefurile;
+ * - Relief 3D decupat (ADR 0352): ca „Relief 3D”, apoi decuparea 3D, un profil pe dinafară pe aceleași noduri.
  * Un rol se oferă doar dacă se potrivește tuturor formelor piesei.
  */
 export type Rol =
   | 'exterior' | 'interior' | 'pe-linie' | 'stanga' | 'dreapta' | 'buzunar' | 'gaurire' | 'vcarve' | 'tesire' | 'perna' | 'textura' | 'incrustatie'
-  | 'incrustatie-drept' | 'finisare' | 'relief3d';
+  | 'incrustatie-drept' | 'finisare' | 'relief3d' | 'relief3d-decupat';
 
 /** Rolurile, în ordinea listei din panou (a tăieturii din fereastra exportului). */
 export const ROLURI: readonly Rol[] = [
   'exterior', 'interior', 'pe-linie', 'stanga', 'dreapta', 'buzunar', 'gaurire', 'vcarve', 'tesire', 'perna', 'textura', 'incrustatie', 'incrustatie-drept',
-  'finisare', 'relief3d',
+  'finisare', 'relief3d', 'relief3d-decupat',
 ];
 
 /**
@@ -82,7 +83,8 @@ export function roluriOferite(p: Piesa): Rol[] {
   const { forme, adancimi, reliefuri } = analiza(p);
   // O piesă doar cu reliefuri are finisarea (ADR 0312); una cu reliefuri și contururi, deocamdată doar rolurile contururilor
   // (rolul e al piesei întregi, ADR 0112): finisarea ei se scrie din document sau dintr-un rol separat, mai târziu.
-  if (forme.length === 0) return reliefuri.length > 0 && reliefuri.length <= PLAFON.noduriOperatie ? ['finisare', 'relief3d'] : [];
+  // „Relief 3D decupat” (ADR 0352): și decuparea lor din placă, un profil pe dinafară pe silueta văzută de sus.
+  if (forme.length === 0) return reliefuri.length > 0 && reliefuri.length <= PLAFON.noduriOperatie ? ['finisare', 'relief3d', 'relief3d-decupat'] : [];
   const inchise = forme.every((f) => f.inchis);
   const potrivit: Record<Rol, boolean> = {
     exterior: inchise && adancimi !== null,
@@ -106,6 +108,7 @@ export function roluriOferite(p: Piesa): Rol[] {
     'incrustatie-drept': inchise && forme.length <= PLAFON.noduriOperatie,
     finisare: false,
     relief3d: false,
+    'relief3d-decupat': false,
   };
   return ROLURI.filter((r) => potrivit[r]);
 }
@@ -164,6 +167,12 @@ export function grupeRol(p: Piesa, rol: Rol): Grupa[] | null {
       return [
         { id: 'degrosare', tip: 'degrosare', latura: 'pe-linie', noduri: [...reliefuri] },
         { id: 'finisare', tip: 'finisare', latura: 'pe-linie', noduri: [...reliefuri] },
+      ];
+    case 'relief3d-decupat':
+      return [
+        { id: 'degrosare', tip: 'degrosare', latura: 'pe-linie', noduri: [...reliefuri] },
+        { id: 'finisare', tip: 'finisare', latura: 'pe-linie', noduri: [...reliefuri] },
+        { id: 'decupare', tip: 'profil', latura: 'exterior', noduri: [...reliefuri] },
       ];
   }
 }
@@ -372,6 +381,7 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
   const g = grupeRol(p, rol);
   if (!g || g.length === 0) return null;
   if (rol === 'relief3d') return operatiiRelief3d(doc, p, g);
+  if (rol === 'relief3d-decupat') return operatiiRelief3dDecupat(doc, p, g);
   // La finisare, operația de pornire e finisarea piesei, dacă are una (din „Relief 3D”, prima e degroșarea).
   const finPiesei = rol === 'finisare' ? p.operatii.find((o) => o.tip === 'finisare') : undefined;
   const prima = finPiesei ?? p.operatii[0] ?? operatieImplicita(g[0]!.id, { tip: 'cerc', raza: 1 });
@@ -455,6 +465,33 @@ export function operatiiPentruRol(doc: Document, p: Piesa, rol: Rol): Operatie[]
  * adaosul 0,5 mm, liniile la 0°, adâncimea și pasul finisării. Marginea, planul zero și podeaua (felia 19.1↑l) ale
  * degroșării sunt mereu ale finisării (lucrarea le cere potrivite). Numărul T al frezei plate nu ia numărul bilei finisării.
  */
+/** Urechile implicite ale decupării 3D: cele ale ferestrei exportului (ADR 0028), ca piesa să nu cadă la ultima trecere. */
+export const URECHI_DECUPARE: NonNullable<Operatie['urechi']> = { numar: 4, latime: 8, grosime: 2 };
+
+/**
+ * „Relief 3D decupat” (ADR 0352): degroșarea și finisarea ca la „Relief 3D”, apoi decuparea, un profil pe dinafară pe aceleași
+ * noduri, cu freza plată a degroșării (același T), cât grosimea foii pe care stă piesa, pe trecerile degroșării, cu urechile
+ * implicite. O decupare pe care piesa o are deja își păstrează valorile (adâncimea, pasul, sensul, urechile, rampa, intrările).
+ */
+function operatiiRelief3dDecupat(doc: Document, p: Piesa, g: readonly Grupa[]): Operatie[] | null {
+  const veche = p.operatii.find((o) => o.tip === 'profil' && o.latura === 'exterior');
+  const fara = { ...p, operatii: p.operatii.filter((o) => o !== veche) };
+  const r3 = operatiiRelief3d(doc, fara, g.filter((x) => x.tip !== 'profil'));
+  const noduri = g.find((x) => x.tip === 'profil')?.noduri ?? [];
+  if (!r3) return null;
+  const deg = r3[0]!;
+  const foaie = doc.foi.find((f) => f.instante.some((i) => i.piesa === p.id)) ?? doc.foi[0];
+  const ocupate = new Set(r3.map((o) => o.id));
+  let id = veche?.id ?? 'decupare';
+  while (ocupate.has(id)) id = `${id}-2`;
+  const dec = cuNoduri({
+    id, tip: 'profil', noduri: [], scula: structuredClone(deg.scula), latura: 'exterior', sens: veche?.sens ?? deg.sens,
+    adancime: veche?.adancime ?? foaie?.stoc.grosime ?? deg.adancime, pas: veche?.pas ?? deg.pas,
+    urechi: veche ? veche.urechi : structuredClone(URECHI_DECUPARE), rampa: veche?.rampa ?? null, intrari: veche?.intrari ?? null, colturi: null,
+  }, [...noduri]);
+  return [...r3, dec];
+}
+
 function operatiiRelief3d(doc: Document, p: Piesa, g: readonly Grupa[]): Operatie[] | null {
   const degVeche = p.operatii.find((o) => o.tip === 'degrosare');
   const finVeche = p.operatii.find((o) => o.tip === 'finisare');

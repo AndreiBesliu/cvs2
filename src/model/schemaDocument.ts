@@ -563,9 +563,9 @@ function problemaOperatii(p: Piesa, elemente: ReadonlySet<string>, reliefuri: Re
     // doar decuparea 3D, un profil pe dinafară (conturul e silueta lor văzută de sus, socotită de lucrare).
     if (o.tip === 'profil' && o.latura === 'exterior') continue;
     const model = o.noduri.find((n) => modele.has(n));
-    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: un model se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;
+    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea, degroșarea și profilul pe dinafară taie un model`;
     const relief = o.noduri.find((n) => reliefuri.has(n));
-    if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: un relief se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;
+    if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: doar finisarea, degroșarea și profilul pe dinafară taie un relief`;
   }
   return null;
 }

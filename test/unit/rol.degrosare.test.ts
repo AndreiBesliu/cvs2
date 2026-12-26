@@ -33,7 +33,7 @@ function doc(copii: readonly unknown[], operatii: readonly unknown[] = []): Docu
 const piesa = (d: Document): Piesa => d.piese[0]!;
 
 test('rolurile oferite: „Relief 3D” după finisare, doar pe o piesă cu reliefuri', () => {
-  assert.deepEqual(roluriOferite(piesa(doc([relief('r'), relief('r2')]))), ['finisare', 'relief3d']);
+  assert.deepEqual(roluriOferite(piesa(doc([relief('r'), relief('r2')]))), ['finisare', 'relief3d', 'relief3d-decupat']);
   assert.ok(!roluriOferite(piesa(doc([relief('r'), dreptunghi('e')]))).includes('relief3d'));
   assert.ok(!roluriOferite(piesa(doc([dreptunghi('e')]))).includes('relief3d'));
 });

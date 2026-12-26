@@ -998,6 +998,11 @@ export type OperatieExport = {
   /** Toate nodurile operației sunt cercuri: rândul oferă și găurirea (ADR 0087). */
   readonly cercuri?: boolean;
   /**
+   * Decuparea 3D (ADR 0352, documentul v48): toate nodurile sunt modele sau reliefuri, deci tăietura e doar profilul pe dinafară
+   * (conturul e silueta lor, socotită de lucrare), fără degajări.
+   */
+  readonly decupare3d?: true;
+  /**
    * Cea mai scurtă dintre căile deschise ale rândului, în lume (mm), cât toate nodurile lui sunt căi deschise: capetele canelurii
    * (ADR 0306 §1, felia 16.B↑b) se judecă pe ea înainte de Exportă, ca lucrarea pe fiecare cale.
    */

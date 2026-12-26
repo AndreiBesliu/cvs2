@@ -240,6 +240,9 @@ export const roExport = {
   'export.latura.finisare': 'finisarea reliefului',
   'export.latura.degrosare': 'degroșarea reliefului',
   'export.latura.relief3d': 'Relief 3D (degroșare și finisare)',
+  'export.latura.relief3d-decupat': 'Relief 3D decupat (degroșare, finisare și decupare)',
+  'export.latura.decupare3d': 'decupare 3D',
+  'export.decupare3d.nota': 'Decuparea 3D merge în jurul siluetei modelului sau a reliefului văzute de sus, refăcută la fiecare export; adâncimea e de la fața plăcii. Degajările nu se aplică.',
   'export.latura.incrustatie': 'incrustație în V',
   'export.latura.incrustatie-drept': 'incrustație cu pereți drepți',
   'export.incrustatie.joc': 'Jocul pentru clei (mm)',
@@ -952,6 +955,7 @@ export const roExport = {
   'export.grup.dop.text': 'Cum iese dopul (ridicat pe semifabricat sau decupat prin placă), pe ce se sprijină și ce jocuri are.',
   // Desenele întrebărilor (ADR 0290, felia 28.8↑b): textele de pe ele și numele lor pentru cititorul de ecran.
   'export.card.latura.exterior': 'piesa rămâne înăuntru',
+  'export.card.latura.decupare3d': 'pe silueta piesei, prin placă',
   'export.card.latura.interior': 'gaura rămâne',
   'export.card.latura.pe-linie': 'freza pe desen',
   'export.card.latura.stanga': 'freza la stânga desenului',

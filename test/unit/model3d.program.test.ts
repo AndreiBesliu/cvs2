@@ -152,7 +152,7 @@ test('rolurile din Tăierea pe o piesă doar cu un model: finisarea și „Relie
   const f = await forma();
   const gol: Document = { ...doc(f, []), piese: doc(f, []).piese.map((p) => ({ ...p, radacina: { ...p.radacina, copii: (p.radacina as { copii: unknown[] }).copii.slice(1) } as typeof p.radacina })) };
   const p = gol.piese[0]!;
-  assert.deepEqual(roluriOferite(p), ['finisare', 'relief3d']);
+  assert.deepEqual(roluriOferite(p), ['finisare', 'relief3d', 'relief3d-decupat']);
   for (const rol of ['finisare', 'relief3d'] as const) {
     const ops = operatiiPentruRol(gol, p, rol);
     assert.ok(ops);

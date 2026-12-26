@@ -82,7 +82,7 @@ o('D02', SD, "  v.check((f) => new Set(f.straturi.map((s) => s.id)).size === f.s
   '', 'doc', 'două straturi cu același id, primite')
 o('D03', SD, "    if (x.nod.tip === 'element' && x.nod.forma.tip === 'relief' && !esteSimilitudine(m)) {",
   "    if (x.nod.tip === 'element' && x.nod.forma.tip === 'relief' && false) {", 'doc', 'relieful sub o scalare neuniformă, primit')
-o('D04', SD, '    if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: un relief se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;\n',
+o('D04', SD, '    if (relief !== undefined) return `operația ${o.id} din piesa ${p.id} referă relieful ${relief}: doar finisarea, degroșarea și profilul pe dinafară taie un relief`;\n',
   '', 'doc', 'o operație 2D pe un relief, primită')
 o('D05', SD, 'mod: v.picklist(MODURI_RELIEF), vizibil: v.boolean(), dale: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),',
   'mod: v.picklist(MODURI_RELIEF), vizibil: v.boolean(), dale: v.pipe(v.string(), v.regex(/^[0-9a-fA-F]{64}$/)),', 'doc', 'amprenta cu majuscule, primită')

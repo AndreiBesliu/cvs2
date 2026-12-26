@@ -38,6 +38,8 @@ export type FelFisa = {
   readonly capete?: boolean;
   /** Profilul pe linie (ADR 0306 §2, felia 16.B↑c), cu căi deschise sau închise: are încrucișările împletite. */
   readonly incrucisari?: boolean;
+  /** Decuparea 3D (ADR 0352): un profil pe dinafară pe un model sau pe un relief; fără degajări (colțurile siluetei sunt trepte). */
+  readonly decupare3d?: boolean;
 };
 
 /**
@@ -50,6 +52,7 @@ export function grupuriOperatie(f: FelFisa): readonly GrupExport[] {
   if (f.tip === 'profil') {
     // Încrucișările împletite (felia 16.B↑c): după capete pe căile deschise; pe linie, cu o buclă închisă, înaintea rampei.
     const inc: GrupExport[] = f.incrucisari === true ? ['incrucisari'] : [];
+    if (f.decupare3d === true) return [...comune, 'rampa', 'intrari', 'urechi'];
     return f.deschis ? [...comune, ...(f.capete === true ? ['capete' as const] : []), ...inc] : [...comune, ...inc, 'rampa', 'intrari', 'colturi', 'urechi'];
   }
   if (f.tip === 'gaurire') return [...comune, 'gaurire'];

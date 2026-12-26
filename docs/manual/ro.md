@@ -1183,7 +1183,7 @@ Un **model 3D** (o rețea de triunghiuri, din fișiere **STL**, binare sau text,
 piesei, văzută de sus.
 Pe planșă se vede umbrit, sub vectori, cu chenarul lui; se alege, se mută, se rotește și se oglindește ca orice formă.
 Se taie ca un relief: în secțiunea **Tăierea**, rolul **Relief 3D** (degroșarea, apoi finisarea), ca la un
-relief, sau doar finisarea.
+relief, sau doar finisarea; cu **Relief 3D decupat**, și decuparea lui din placă (vezi „Decuparea 3D”, la relief).
 Freza urmează câmpul modelului (cel mai înalt punct al rețelei în fiecare celulă a preciziei), deci nu intră niciodată în
 model; cu vârful lui la fața plăcii, dacă nu scrii planul zero. Rândurile lor din fereastra exportului sunt cele ale
 reliefului.
@@ -1458,6 +1458,16 @@ adaosului. Câmpurile ei:
 
 **Marginea reliefului**, **Relieful pe Z** și **Podeaua** sunt comune celor două operații: le schimbi o dată, pentru amândouă. Unde freza
 plată nu încape (o vale mai îngustă decât ea), degroșarea lasă lemnul, iar finisarea îl scoate în trecerile ei.
+
+**Decuparea 3D:** rolul **Relief 3D decupat (degroșare, finisare și decupare)** pune, după degroșare și finisare, a treia
+operație: un profil pe dinafară care scoate piesa sculptată din placă. Conturul lui e **silueta** reliefului sau a modelului
+văzută de sus (celulele în care modelul urcă peste baza lui; la un model, cele cu rețea), refăcută la fiecare export, deci
+urmează piesa mutată, rotită sau scalată; o depășește cu cel mult trei celule ale preciziei. Freza e cea plată a degroșării
+(același T), adâncimea e grosimea foii (de la fața plăcii, nu de la relief), pe trecerile degroșării, cu **urechile**
+ferestrei exportului (4 × 8 × 2 mm), ca piesa să rămână prinsă de placă; rampa și intrările merg ca la orice profil.
+Decuparea se taie după finisare. Exportul o refuză, cu motivul, pe o felie, pe o siluetă din mai multe bucăți separate
+(fiecare bucată, ca piesă a ei) și cu degajări. Golurile siluetei rămân netăiate. Urechile pot ieși mai subțiri acolo unde
+degroșarea (care lucrează în dreptunghiul modelului) trece peste ele mai jos decât vârful lor: ține podeaua degroșării deasupra urechilor.
 
 **Zona** taie doar o parte din relief sau din model, pe degroșare și pe finisare deodată:
 - **Tot elementul** (implicit): ca până acum;

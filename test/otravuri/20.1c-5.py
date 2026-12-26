@@ -41,7 +41,7 @@ o('W07', S, "    if (x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !
   "    if (false && x.nod.tip === 'element' && x.nod.forma.tip === 'model' && !esteSimilitudine(m)) {", 'unit',
   'ușa primește un model sub o matrice neuniformă')
 # Din 20.1↑d-1 (v40), ancora e refuzul de acum: doar finisarea și degroșarea taie un model.
-o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: un model se taie doar cu finisarea, degroșarea sau decuparea 3D (un profil pe dinafară)`;",
+o('W08', S, "    if (model !== undefined) return `operația ${o.id} din piesa ${p.id} referă modelul 3D ${model}: doar finisarea, degroșarea și profilul pe dinafară taie un model`;",
   "", 'unit40', 'ușa primește o operație care referă un model')
 o('W09', S, "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), pozitiv(PLAFON.scara)])),",
   "      scara: v.optional(v.tuple([pozitiv(PLAFON.scara), pozitiv(PLAFON.scara), v.number()])),", 'unit',
