@@ -10,7 +10,9 @@ import './limbi.ts';
 import { citestePng } from '../../src/relief/png16.ts';
 import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
 import { raspundeRelief } from '../../src/jobs/calculRelief.ts';
-import { gri } from '../../src/relief/imagine.ts';
+import { gri, reliefDinPixeli } from '../../src/relief/imagine.ts';
+import { hartaDinText } from '../../src/relief/harta.ts';
+import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 
 const SEMN = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const bloc = (tip: string, d: Buffer): Buffer => {
@@ -184,6 +186,13 @@ test('RGB, gri cu alfa și RGBA pe 16 biți, cu filtre amestecate: fiecare surs�
       const asteptat = await reliefInBazin({ ...cererea, imagine: { latime: w, inaltime: h, rgba } });
       if (!din.ok || din.tip !== 'din-imagine' || !asteptat.ok || asteptat.tip !== 'din-imagine') assert.fail(`${tip} ${sursa}`);
       assert.equal(din.harta, asteptat.harta, `${tip} ${sursa}`);
+      // Față de calculul pur, fără drumul cererii: sursa cerută chiar e cea folosită.
+      const z = reliefDinPixeli(rgba, w, h, cererea.optiuni), d = daleDinHarta(hartaDinText(din.harta)!, (a) => din.octeti[a]);
+      if (!d.ok) assert.fail('dale');
+      grilaDinDale(w, h, d.dale).forEach((v, k) => {
+        const a = z[k]!; // golul (alfa sub jumătate) rămâne gol
+        assert.ok(a !== a ? v !== v : Math.abs(v - a) < 1e-3, `${tip} ${sursa} [${k}]: ${v} față de ${a}`);
+      });
     }
   }
 });
