@@ -1,6 +1,6 @@
 /**
- * Sculptura reliefului (ADR 0381, feliile 22.A↑a–b), pură: pensulele pe un strat (adaugă, scoate, netezește; șterge și
- * întinde în 22.A↑b), cu tușa ca linie frântă în mm ai grilei. Fiecare celulă primește pensula o singură dată pe tușă (§1:
+ * Sculptura reliefului (ADR 0381, feliile 22.A↑a–b), pură: pensulele pe un strat (adaugă, scoate, netezește, șterge, întinde),
+ * cu tușa ca linie frântă în mm ai grilei. Fiecare celulă primește pensula o singură dată pe tușă (§1:
  * învelitoarea), după cea mai mică distanță d de la centrul ei la un segment al tușei, cu ponderea α = t · f(d / R).
  *
  * Totul pe dale (256 × 256, ADR 0311): tușa citește doar dalele de care are nevoie (`sursa.strat(k)`, o dată fiecare) și ține
@@ -42,8 +42,6 @@ export const INALTIME_MAXIMA = 1000;
 export const PUNCTE_MAXIM = 20_000;
 /** Jumătatea pătratului netezirii, cel mult atâtea celule. */
 export const K_MAXIM = 64;
-/** Pensulele din felia de acum (ADR 0381: șterge și întinde vin în 22.A↑b). */
-const FACUTE: ReadonlySet<FelPensula> = new Set(['adauga', 'scoate', 'netezeste']);
 const MODURI: ReadonlySet<string> = new Set(['aduna', 'scade', 'inalt', 'jos', 'inlocuieste', 'inmulteste']);
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
@@ -78,7 +76,6 @@ export function punctTusa(x: number): number {
 export function motivTusa(d: TusaDate, celula: number): string | null {
   const p = d.pensula;
   if (!(FELURI_PENSULA as readonly string[]).includes(p.fel)) return `pensula „${String(p.fel)}” nu există`;
-  if (!FACUTE.has(p.fel)) return `pensula „${p.fel}” vine în felia 22.A↑b`;
   if (!(CADERI as readonly string[]).includes(p.cadere)) return `căderea „${String(p.cadere)}” nu există`;
   if (p.spre !== 'dedesubt' && p.spre !== 'zero') return `ștergerea spre „${String(p.spre)}” nu există`;
   if (!MODURI.has(d.mod)) return `modul stratului „${String(d.mod)}” nu există`;
@@ -116,20 +113,46 @@ export type Tusa = {
   readonly cititeSub: () => ReadonlySet<number>;
 };
 
+/**
+ * Starea unei dale atinse: valorile noi și distanța cea mai mică la tușă. Valoarea se socotește când distanța scade (cu σ și u
+ * ale segmentului care a coborât-o, la întindere), deci nimic altceva nu trebuie ținut.
+ */
 type StareDala = { readonly nou: Float32Array; readonly dmin: Float32Array };
 
 /** Tușa nouă pe grila `g`, cu pensula și modul stratului din `d` (punctele lui `d` nu se folosesc aici), peste `sursa`. */
 export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa): Tusa {
   const p = d.pensula, L = LATURA_DALA, { tx } = numarDale(g.nx, g.ny), c = g.celula, R = p.raza;
   const gol0 = golCaZero(d.mod), k = kNetezire(R, c);
-  if (!FACUTE.has(p.fel)) throw new Error(`pensula ${p.fel} nu e făcută`);
-  const orig = new Map<number, Float32Array>(), stari = new Map<number, StareDala>();
+  // Ținta ștergerii spre dedesubt (ADR 0381 §2): 0 pe un strat care adună sau scade, 1 pe unul care înmulțește, altfel compusul
+  // de sub el (null).
+  const tinta = p.spre === 'zero' || gol0 ? 0 : d.mod === 'inmulteste' ? 1 : null;
+  const orig = new Map<number, Float32Array>(), subC = new Map<number, Float32Array>(), stari = new Map<number, StareDala>();
   const dalaOrig = (t: number): Float32Array => {
     let v = orig.get(t);
     if (!v) { v = sursa.strat(t); orig.set(t, v); }
     return v;
   };
   const cubOrig = (i: number, j: number): number => dalaOrig(Math.floor(j / L) * tx + Math.floor(i / L))[(j % L) * L + (i % L)] ?? NaN;
+  const cubSub = (i: number, j: number): number => {
+    const t = Math.floor(j / L) * tx + Math.floor(i / L);
+    let v = subC.get(t);
+    if (!v) { v = sursa.sub ? sursa.sub(t) : new Float32Array(CELULE_DALA); subC.set(t, v); }
+    return v[(j % L) * L + (i % L)] ?? 0;
+  };
+  /** Valoarea stratului de dinainte, interpolată biliniar în (x, y) (mm), din centrele celulelor citite (ADR 0381 §2). */
+  const biliniar = (x: number, y: number): number => {
+    const fx = x / c - 0.5, fy = y / c - 0.5, i0 = Math.floor(fx), j0 = Math.floor(fy), wx = fx - i0, wy = fy - j0;
+    let s = 0, w = 0;
+    for (let q = 0; q < 4; q++) {
+      const di = q & 1, dj = q >> 1, ww = (di ? wx : 1 - wx) * (dj ? wy : 1 - wy), i = i0 + di, j = j0 + dj;
+      if (ww === 0 || i < 0 || j < 0 || i >= g.nx || j >= g.ny) continue;
+      let v = cubOrig(i, j);
+      if (v !== v) { if (!gol0) continue; v = 0; }
+      s += ww * v;
+      w += ww;
+    }
+    return w > 0 ? s / w : NaN;
+  };
   const stare = (t: number): StareDala => {
     let s = stari.get(t);
     if (!s) {
@@ -138,7 +161,7 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
     }
     return s;
   };
-  let ax = NaN, ay = NaN;
+  let ax = NaN, ay = NaN, lungime = 0;
 
   /** Mediile de netezire pe cutia `b` (cu pătratul ±k în jurul fiecărei celule, în grilă), din stratul de dinainte. */
   const medii = (b: Cutie): { readonly m: (i: number, j: number) => number } => {
@@ -167,7 +190,9 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
   };
 
   /** Valoarea nouă a celulei (i, j), la distanța d de tușă (ADR 0381 §2). */
-  const valoareNoua = (i: number, j: number, dist: number, med: { readonly m: (i: number, j: number) => number } | null): number => {
+  const valoareNoua = (
+    i: number, j: number, dist: number, med: { readonly m: (i: number, j: number) => number } | null, sig: number, ux: number, uy: number,
+  ): number => {
     const z = cubOrig(i, j), gol = z !== z;
     if (gol && !gol0) return NaN;
     const zh = gol ? 0 : z, a = p.taria * cadere(p.cadere, dist / R);
@@ -180,13 +205,27 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
         const v = zh + a * (m - zh);
         return gol && v === 0 ? NaN : v;
       }
-      default: return z;
+      case 'sterge': {
+        if (gol) return NaN;
+        if (p.spre === 'dedesubt' && a >= 1) return NaN;
+        return zh + a * ((tinta ?? cubSub(i, j)) - zh);
+      }
+      case 'intinde': {
+        const s = sig < R ? sig : R, zq = biliniar((i + 0.5) * c - s * ux, (j + 0.5) * c - s * uy);
+        if (zq !== zq) return z;
+        const v = zh + a * (zq - zh);
+        return gol && v === 0 ? NaN : v;
+      }
     }
   };
 
-  /** Segmentul (bx, by) → (ex, ey): celulele mai aproape de el decât de restul tușei primesc valoarea nouă. */
-  const segment = (bx: number, by: number, ex: number, ey: number): Cutie | null => {
-    const dx = ex - bx, dy = ey - by, l2 = dx * dx + dy * dy;
+  /**
+   * Segmentul (bx, by) → (ex, ey), început la lungimea `sig0` a tușei: celulele mai aproape de el decât de restul tușei primesc
+   * valoarea nouă.
+   */
+  const segment = (bx: number, by: number, ex: number, ey: number, sig0: number): Cutie | null => {
+    const dx = ex - bx, dy = ey - by, l2 = dx * dx + dy * dy, lung = Math.sqrt(l2);
+    const ux = lung > 0 ? dx / lung : 0, uy = lung > 0 ? dy / lung : 0;
     const i0 = Math.max(0, Math.ceil((Math.min(bx, ex) - R) / c - 0.5)), i1 = Math.min(g.nx - 1, Math.floor((Math.max(bx, ex) + R) / c - 0.5));
     const j0 = Math.max(0, Math.ceil((Math.min(by, ey) - R) / c - 0.5)), j1 = Math.min(g.ny - 1, Math.floor((Math.max(by, ey) + R) / c - 0.5));
     if (i0 > i1 || j0 > j1) return null;
@@ -211,7 +250,7 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
             const idx = rand + (i - ti * L);
             if (!(dist < (s.dmin[idx] ?? Infinity))) continue;
             s.dmin[idx] = dist;
-            s.nou[idx] = valoareNoua(i, j, dist, med);
+            s.nou[idx] = valoareNoua(i, j, dist, med, sig0 + u * lung, ux, uy);
             if (i < ci0) ci0 = i;
             if (i > ci1) ci1 = i;
             if (j < cj0) cj0 = j;
@@ -225,9 +264,10 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
 
   return {
     adauga: (x, y) => {
-      if (ax !== ax) { ax = x; ay = y; return segment(x, y, x, y); }
+      if (ax !== ax) { ax = x; ay = y; return segment(x, y, x, y, 0); }
       if (x === ax && y === ay) return null;
-      const b = segment(ax, ay, x, y);
+      const b = segment(ax, ay, x, y, lungime);
+      lungime += Math.sqrt((x - ax) * (x - ax) + (y - ay) * (y - ay));
       ax = x; ay = y;
       return b;
     },
@@ -237,7 +277,7 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
     },
     dale: () => new Map([...stari].map(([t, s]) => [t, s.nou])),
     citite: () => new Set(orig.keys()),
-    cititeSub: () => new Set<number>(),
+    cititeSub: () => new Set(subC.keys()),
   };
 }
 
