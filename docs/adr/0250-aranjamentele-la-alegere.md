@@ -891,3 +891,23 @@ Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba 
 ferestre), `rolPersonal.test.ts` (gemenii), `tastatura.ferestre.spec.ts` (paleta), toate roșii pe `4fb06c224`.
 **Otrăvurile:** `test/otravuri/28.1v-7.py`, 8 / 8 (Y05, scăpată la prima rulare, prinsă după proba redenumirii altui rol cu
 numele de virgulă); K03 (28.2-18), mutată, prinsă.
+
+## Implementarea (28.1↑v-8): reparațiile recenziei lui 28.1↑v-7
+
+Recenzia lui 28.1↑v-7 (`b0efb82d6`) a găsit că cele trei reparații merg, dar paleta aducea o regresie, reparată aici, cu proba
+întâi:
+
+- **Paleta deschisă cu mausul, Enter pe o comandă fără fereastră** („Grila”, unealta Dreptunghi): la plecarea paletei,
+  focusul ajungea pe butonul ei, deci săgeata, R și celelalte taste ale desenului nu mai mergeau, iar Spațiul redeschidea
+  paleta. Enter din paletă marca „din tastatură” pentru orice, deci și pentru plecarea paletei. Acum alegerea unui rând
+  (Enter sau clic) se ține în așteptare și se aplică doar ferestrei pe care o deschide rândul, când apare (ferestrele vin
+  leneș); un gest în afara ferestrelor o șterge. Plecarea paletei urmează felul în care a fost deschisă: cu mausul, focusul
+  rămâne pe pagină; cu Ctrl+K, revine pe ce era focusat, și după un clic pe o comandă fără fereastră (ca înainte de v-7). Un
+  Enter pe un rând oprit nu alege nimic, deci Escape după el lasă focusul cum l-a lăsat deschiderea.
+- **Titlul din care s-a ales, în bara Clasicului:** cu un clic pe al doilea titlu, ← pe „Fișier” și Enter pe „Setări…”,
+  focusul revenea la Escape pe titlul apăsat cu mausul. Acum tastele barei mută elementul ținut pe titlul meniului deschis.
+
+Pornirea, neschimbată. Proba întâi: `tastatura.ferestre.spec.ts` (paleta cu mausul și Enter pe „Grila”, pe „Dreptunghi” și pe
+un rând oprit, în Insule, Atelier și Clasic; Ctrl+K și un clic pe „Grila”), `clasic.meniuri.spec.ts` (titlul din care s-a
+ales), toate roșii pe `b0efb82d6`. **Otrăvurile:** `test/otravuri/28.1v-8.py`, N / N; Y03, Y07, Y08, Y09 (28.1v-7) și R02
+(28.1v-3), mutate.

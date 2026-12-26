@@ -182,3 +182,62 @@ test('paleta urmează regula „gestul care alege”: rândul ales cu mausul las
   await expect(page.getByTestId('dialog-aspect')).toHaveCount(0);
   await expect(buton).toBeFocused();
 });
+
+for (const aranjament of ARANJAMENTE) {
+  test(`${aranjament}: paleta deschisă cu mausul, Enter pe o comandă fără fereastră, lasă focusul pe pagină (recenzia lui 28.1↑v-7)`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await pregateste(page, aranjament);
+    await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+    const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+    const paleta = page.locator('.paleta[role="dialog"]');
+    // (a) Grila și unealta Dreptunghi: nicio fereastră; plecarea paletei urmează clicul care a deschis-o.
+    for (const cauta of ['grila', 'dreptunghi']) {
+      await buton.click();
+      await expect(paleta).toBeVisible();
+      await page.keyboard.type(cauta);
+      await page.keyboard.press('Enter');
+      await expect(paleta).toHaveCount(0);
+      await tastaturaPePagina(page);
+    }
+    // (b) Enter pe un rând oprit (nimic ales) nu alege nimic; Escape lasă focusul pe pagină.
+    await buton.click();
+    await expect(paleta).toBeVisible();
+    await page.keyboard.type('duplica');
+    await expect(paleta.locator('[role="option"][data-icona="document.duplica-selectia"]')).toHaveAttribute('aria-disabled', 'true');
+    await page.keyboard.press('Enter');
+    await expect(paleta).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(paleta).toHaveCount(0);
+    await tastaturaPePagina(page);
+    // (c) Enter pe „Aspectul…” întoarce focusul pe buton; un clic pe rând îl lasă pe pagină.
+    await buton.click();
+    await page.keyboard.type('aspect');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('dialog-aspect')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dialog-aspect')).toHaveCount(0);
+    await expect(buton).toBeFocused();
+    await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
+    await buton.click();
+    await page.keyboard.type('aspect');
+    await paleta.locator('[role="option"][data-icona="vedere.aspect"]').click();
+    await expect(page.getByTestId('dialog-aspect')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('dialog-aspect')).toHaveCount(0);
+    await tastaturaPePagina(page);
+  });
+}
+
+test('Ctrl+K de pe buton, apoi un clic pe o comandă fără fereastră: la plecarea paletei, focusul revine pe buton (recenzia lui 28.1↑v-7)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.focus();
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('grila');
+  await paleta.locator('[role="option"][data-icona="vedere.grila"]').click();
+  await expect(paleta).toHaveCount(0);
+  await expect(buton).toBeFocused();
+});

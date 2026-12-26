@@ -7,8 +7,8 @@
  * clic pe un element din afara ferestrelor ține elementul; o tastă sau un clic într-un meniu (rândul ales) spune doar cu ce s-a
  * ales. Enter pe Cont și un clic pe „Setări…” lasă deci focusul pe pagină; un clic pe Cont și Enter pe „Setări…” îl întorc pe
  * Cont. La fel bara de meniuri a Clasicului (tasta ei vine printr-un eveniment, fiindcă ascultătorul de la pornire o oprește)
- * și paleta, deși e ea însăși o fereastră: Enter pe un rând alege din tastatură, un clic pe rând alege cu mausul (felia
- * 28.1↑v-7). O fereastră deschisă cu mausul lasă focusul pe pagină, unde tastele desenului (R, săgețile) îl așteaptă, iar Spațiul nu
+ * și paleta, deși e ea însăși o fereastră: Enter pe un rând alege din tastatură, un clic pe rând alege cu mausul, dar doar
+ * pentru fereastra pe care o deschide rândul; plecarea paletei urmează felul în care a fost deschisă (feliile 28.1↑v-7, v-8). O fereastră deschisă cu mausul lasă focusul pe pagină, unde tastele desenului (R, săgețile) îl așteaptă, iar Spațiul nu
  * o mai deschide din nou. Cât e deschisă o fereastră, nimic nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5).
  * Fiecare fereastră a aplicației își ia focusul la deschidere (cutia ei are `tabindex="-1"`, Manualul e un `<dialog>` nativ),
  * deci butonul care a deschis-o nu-l mai ține. Nicio fereastră nu-și mai întoarce singură focusul (felia 28.1↑v-5, decizia
@@ -27,6 +27,7 @@ const TASTA_MENIU = 'cncvs2-tasta-meniu';
 /** Paleta e o fereastră (`aria-modal`), dar alege alte ferestre, ca un meniu. */
 const PALETA = '.paleta[role="dialog"]';
 const RAND_PALETA = '.paleta [role="option"]';
+const MENIU_BARA = '[role="menubar"]';
 const FOCUSABIL = 'button, a[href], input, select, textarea, [tabindex]';
 
 let instalat = false;
@@ -36,19 +37,24 @@ export function instaleazaFocusInapoi(): void {
   instalat = true;
   let ultim: HTMLElement | null = null;
   let dinTastatura = false;
+  // Cu ce s-a ales un rând al paletei (recenzia lui 28.1↑v-7): se aplică doar ferestrei pe care o deschide rândul, când apare
+  // (ferestrele vin leneș); plecarea paletei urmează felul în care a fost deschisă paleta. Un gest în afara ferestrelor o șterge.
+  let asteapta: 'tastatura' | 'maus' | null = null;
   const in_ = (n: unknown, sel: string): boolean => n instanceof Element && n.closest(sel) !== null;
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
     const a = document.activeElement;
-    // Paleta alege o fereastră ca un meniu (recenzia lui 28.1↑v-6): Enter pe un rând o alege din tastatură; elementul ținut
-    // rămâne cel de dinainte (butonul paletei, sau ce era focusat la Ctrl+K). Celelalte taste (scrisul, Escape) nu aleg nimic.
+    // Paleta alege o fereastră ca un meniu (felia 28.1↑v-7): Enter pe un rând o alege din tastatură, dar doar pentru fereastra
+    // pe care o deschide rândul (`asteapta`); elementul ținut rămâne cel de dinainte (butonul paletei, sau ce era focusat la
+    // Ctrl+K). Celelalte taste (scrisul, Escape) nu aleg nimic.
     if (in_(a, PALETA)) {
-      if (e.key === 'Enter') dinTastatura = true;
+      if (e.key === 'Enter') asteapta = 'tastatura';
       return;
     }
     // Cât e deschisă o fereastră, nimic nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5): un clic pe un text din ea, sau
     // butonul apăsat care pleacă din pagină, lasă focusul pe `body`, iar Escape de acolo nu trebuie să-l uite.
     if (in_(a, MODAL) || document.querySelector(DESCHISA) !== null) return;
+    asteapta = null;
     dinTastatura = true;
     if (in_(a, MENIU_TASTA)) return;
     ultim = a instanceof HTMLElement && a !== document.body ? a : null;
@@ -56,24 +62,34 @@ export function instaleazaFocusInapoi(): void {
   // Cât bara de meniuri a Clasicului are un meniu deschis, ascultătorul de la pornire îi dă ei tasta și o oprește
   // (`tasteMeniu.ts`), deci aici nu ajunge: bara ne spune, iar rândul se socotește ales din tastatură (recenzia lui
   // 28.1↑v-6). Elementul ținut rămâne cel de dinainte (titlul apăsat, sau ce era focusat la Alt / F10).
+  // Cu titlul apăsat cu mausul ținut, tastele barei îl mută pe titlul meniului deschis, din care s-a ales (felia 28.1↑v-7).
   document.addEventListener(TASTA_MENIU, () => {
     if (document.querySelector(DESCHISA) !== null) return;
+    asteapta = null;
     dinTastatura = true;
+    if (in_(ultim, MENIU_BARA)) ultim = document.querySelector<HTMLElement>(`${MENIU_BARA} [aria-expanded="true"]`) ?? ultim;
   });
   document.addEventListener('pointerdown', (e) => {
-    // Un clic pe un rând al paletei îl alege cu mausul (recenzia lui 28.1↑v-6).
+    // Un clic pe un rând al paletei îl alege cu mausul, pentru fereastra pe care o deschide rândul (felia 28.1↑v-7).
     if (in_(e.target, RAND_PALETA)) {
-      dinTastatura = false;
+      asteapta = 'maus';
       return;
     }
     if (in_(e.target, MODAL)) return;
+    asteapta = null;
     dinTastatura = false;
     if (in_(e.target, MENIU_CLIC)) return;
     ultim = e.target instanceof Element ? e.target.closest<HTMLElement>(FOCUSABIL) : null;
   }, true);
   const poate = (el: HTMLElement): boolean => el.isConnected && el.closest('[inert]') === null && el.checkVisibility()
     && !(el as HTMLButtonElement).disabled;
+  const fereastra = (n: Node): boolean => n instanceof Element && !n.matches(PALETA)
+    && (n.matches(MODAL) || [...n.querySelectorAll(MODAL)].some((m) => !m.matches(PALETA)));
   new MutationObserver((schimbari) => {
+    if (asteapta !== null && schimbari.some((s) => [...s.addedNodes].some(fereastra))) {
+      dinTastatura = asteapta === 'tastatura';
+      asteapta = null;
+    }
     if (ultim === null || !dinTastatura) return;
     const plecat = schimbari.some((s) => [...s.removedNodes].some((n) => n instanceof Element && (n.matches(MODAL) || n.querySelector(MODAL) !== null)));
     if (!plecat) return;

@@ -540,3 +540,18 @@ test('un clic pe un titlu, apoi Enter pe un rând care deschide o fereastră: la
     await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); });
   }
 });
+
+test('un clic pe al doilea titlu, ← pe „Fișier”, Enter pe „Setări…”: la Escape, focusul revine pe „Fișier” (recenzia lui 28.1↑v-7)', async ({ page }) => {
+  await deschide(page);
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await titlu(page, 'Editare').click();
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.editare');
+  await page.keyboard.press('ArrowLeft');
+  await expect(meniu(page)).toHaveAttribute('data-meniu-deschis', 'clasic.meniu.fisier');
+  await rand(page, 'vedere.setari').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('dialog-setari')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
+  await expect(titlu(page, 'Fișier')).toBeFocused();
+});

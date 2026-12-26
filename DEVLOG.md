@@ -24570,15 +24570,6 @@ Apoi, tot de la sesiunea principală, decizia owner-ului la întrebarea focusulu
 mai întorc singure focusul (deschise cu mausul, focusul rămâne pe pagină; din tastatură, se întoarce pe Cont sau pe butonul
 paletei); mărunțișurile. Pornirea 117,355 kB (−0,13). Otrăvurile: `test/otravuri/28.1v-5.py`, 12 / 12.
 
-## 2026-12-24 — Felia 28.1↑v-7: gestul care alege, din bara de meniuri și din paletă (Model: Claude Opus 5.5)
-
-**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-6 (`4fb06c224`), fără nimic important: trei mărunțișuri (bara de
-meniuri a Clasicului, gemenii rolurilor redenumiți, paleta), „la ritmul tău”, fără nimic în plus în pornire.
-
-**Started:** 24.12, 19:15.
-
-**Completed:** 24.12. Toate trei. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-7.py`.
-
 ## 2026-12-24 — Felia 28.1↑v-6: rolurile salvate înainte nu se mai pierd (Model: Claude Opus 5.5)
 
 **Prompt:** de la sesiunea principală, recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`): un lucru important (rolurile
@@ -24589,3 +24580,21 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+## 2026-12-24 — Felia 28.1↑v-7: gestul care alege, din bara de meniuri și din paletă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-6 (`4fb06c224`), fără nimic important: trei mărunțișuri (bara de
+meniuri a Clasicului, gemenii rolurilor redenumiți, paleta), „la ritmul tău”, fără nimic în plus în pornire.
+
+**Started:** 24.12, 19:15.
+
+**Completed:** 24.12. Toate trei. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-7.py`.
+
+## 2026-12-26 — Felia 28.1↑v-8: paleta deschisă cu mausul nu mai ia focusul tastaturii (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-7 (`b0efb82d6`): o regresie importantă adusă de v-7 (paleta
+deschisă cu mausul, Enter pe o comandă fără fereastră, focusul pe butonul paletei) și un mărunțiș (titlul din care s-a ales,
+în bara Clasicului); cu `main` adus (`cf559288b`).
+
+**Started:** 26.12, 09:10.
+
+**Completed:** 26.12. Amândouă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-8.py`.
