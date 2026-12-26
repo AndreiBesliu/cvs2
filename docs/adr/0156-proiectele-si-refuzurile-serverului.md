@@ -42,11 +42,20 @@ cont și tichetele”), aprobată de owner. **Continuă:** ADR 0371 (proiectele 
 4. **Un cont are cel mult 3 urcări deschise** (`URCARI_DESCHISE`, 3.Bw-8). Spațiul se judeca doar față de fișierele încheiate,
    deci urcările neîncheiate (valabile 24 h, 60 pe oră) puteau ține ~1 440 × ~500 MB ≈ 700 GB pe cont, și pe planul gratuit,
    iar curățarea, oprită noapte de noapte cu `incepe` reușite, nu le mai scotea. Acum `incepe` scoate, în tranzacția lui, pe
-   cele expirate și pe cele mai vechi peste plafon, apoi părțile și lista lor din Storage (fără ale fișierelor puse deja în
-   cont din ele); curățarea face la fel cu cele expirate, la pasul 1, deci oprirea ei la pasul 4 nu le mai lasă. Ce ține
-   Storage pe un cont e cel mult ~3 × spațiul (~1,5 GB). O salvare din alt browser scoasă așa cade cu „pornește din nou”.
-   Am ales asta în locul rezervării spațiului: nu cere contor de eliberat pe fiecare drum și nu refuză pe nimeni, iar o
-   salvare reîncercată după o cădere nu se blochează de propria urcare părăsită.
+   cele expirate și, peste plafon, întâi pe cele moarte (încheiere căzută de peste 10 minute), apoi pe cele mai vechi, cu
+   părțile și lista lor (fără ale fișierelor puse deja în cont din ele). O salvare din alt browser scoasă așa cade cu
+   „pornește din nou”. Am ales asta în locul rezervării spațiului: nu cere contor de eliberat pe fiecare drum și nu refuză pe
+   nimeni, iar o salvare reîncercată după o cădere nu se blochează de propria urcare părăsită.
+   - **Ștergerea are buget** (3.Bw-9): sincron cel mult 15 s, în paralel. Id-urile scoase intră, în aceeași tranzacție, în
+     `curatareProiecte/{uid}.scoase` și ies de acolo când părțile au plecat; curățarea le termină la pasul 1, fără garda
+     `nrUrcari` (documentul urcării e șters, deci nu mai pune fișiere). Fără buget, o urcare cu mii de dale ținea `incepe`
+     peste cele 120 s ale clientului (măsurat: 5 000 de părți, 11,3 s pe emulator). Curățarea face la fel cu urcările expirate.
+   - **O parte în drum** când urcarea e scoasă o șterge `trimite` însuși: când scoaterea marcajului găsește urcarea
+     ștearsă, șterge părțile tocmai scrise, afară de cele ale fișierelor puse în cont din ea (ori, dacă nu poate, trece urcarea
+     în `scoase`).
+   - **Ce ține Storage pe un cont** e astfel cel mult spațiul (fișierele și listele) plus ~3 urcări deschise (fiecare cât
+     îi lipsea, deci sub spațiu) și, până noaptea, resturile: copiile unui fișier pus între timp de altă urcare, listele
+     conflictelor, versiunile ieșite din cele păstrate și ce n-a încăput în buget.
 5. **Codul refuzului în `details`** (`shared/refuzuri.ts`, doar tipuri); mesajul în română rămâne, pentru clienții de
    dinainte. Aplicația alege textul (`src/app/refuzProiecte.ts`, `refuzAbonament.ts`), în limba omului; un cod necunoscut
    sau lipsă primește un mesaj general, iar o eroare care nu vine de la server rămâne a locului ei. Modulele sunt două, ca
@@ -55,8 +64,15 @@ cont și tichetele”), aprobată de owner. **Continuă:** ADR 0371 (proiectele 
    cereri, 120 s, ca până acum. Cu 120 s, o încheiere mare putea pune versiunea după ce omul văzuse „Nu e legătură cu
    contul”: rămânea nelegată, iar salvarea următoare ieșea conflict. Am respins un `incheie` reluat care să recunoască
    versiunea deja pusă (clientul nu reîncearcă azi, iar urcarea e ștearsă la succes).
+7. **Listele versiunilor intră în spațiu** (3.Bw-9, existentă din 15.C↑e-1): o listă cu 50 000 de resurse are 4,24 MiB, deci
+   200 de proiecte × 10 versiuni țineau ~8,3 GiB de liste cu `folosit` de ~50 KB. Versiunea ține `listaMarime`; la încheiere
+   `folosit` crește cu ea și scade cu ale versiunilor ieșite din cele păstrate; la ștergerea de tot și la coșul vechi scad
+   toate. Spațiul se judecă cu lista (la începere și la încheiere). **Tranziția:** versiunile puse înainte n-au `listaMarime`
+   și nu se socotesc; ies cu vremea din cele păstrate (cel mult 10 pe proiect). Socotirea lor ar fi cerut o citire de
+   metadate din Storage pe fiecare versiune veche.
 
-**Ordinea publicării:** serverul întâi (funcțiile `proiecte` și `abonament`, regulile Firestore), apoi site-ul. Indexuri: nimic.
+**Ordinea publicării:** serverul întâi (funcțiile `proiecte`, `curataProiectele` și `abonament`, regulile Firestore, indexurile), apoi
+site-ul. **Indexuri** (3.Bw-9): o excepție pe `urcariProiecte.scrieri` (harta marcajelor nu se indexează).
 
 ## Ce am respins
 
@@ -72,11 +88,16 @@ cont și tichetele”), aprobată de owner. **Continuă:** ADR 0371 (proiectele 
   de 1 GiB. `incheie` face 2 × 50 000 de citiri de documente la un proiect mare fără nicio schimbare (`incepe` și reverificarea).
   Pe calea strâmtă (versiunea întreagă n-ar mai încăpea), `incepe` citește documentele fișierelor de două ori, până la
   2 × 50 000, plus o tranzacție.
-- **Scoaterea părților în `incepe`** e sincronă: o urcare mare scoasă (zeci de mii de dale) lungește cererea; clientul
-  așteaptă 120 s. O cădere a ștergerii trece în jurnal, iar obiectele rămase pleacă la curățarea de noapte.
+- **Marcajul și termenul:** scrierea în Storage are termen de 100 s pe cerere, iar clientul GCS o reia de cel mult trei ori:
+  sub cele 10 minute ale marcajului.
+- **O funcție moartă între scrierea unei părți și scoaterea marcajului**, cu urcarea scoasă între timp: părțile rămân până
+  le mătură curățarea (urcarea rămâne în `scoase` cât avea un marcaj proaspăt la scoatere); dacă n-avea, pleacă la pasul 4.
+- **Fișierele unei urcări scoase în mijlocul încheierii** rămân socotite în spațiu până la curățare (nu le numește nicio
+  versiune).
 - **Pasul Storage al curățării** își verifică `nrUrcari` în afara unei tranzacții (`curatare.ts`, pasul 4): o salvare începută
   chiar atunci își poate pierde lista; cade curat, cu „pornește din nou” (`intrerupta`).
-- **Spațiul cu K urcări deodată** poate trece de plafon cu cel mult K − 1 dintre ele (K ≤ 3).
+- **Spațiul cu K urcări deodată** poate trece de plafon cu cel mult K − 1 dintre ele (K ≤ 3), iar o salvare a unui cont
+  exact plin e refuzată și când ar scoate o versiune mai veche (lista ei nu se scade din judecată).
 - **O încheiere căzută lasă urcarea marcată:** părțile ei nu se mai trimit, salvarea se pornește din nou. La fel, o
   funcție oprită între tranzacția lui `trimite` și scoaterea marcajului oprește încheierea cel mult 10 minute.
 - **Fără semn în Diagnoză** pentru un cont a cărui curățare se oprește mai multe nopți la rând: jobul numără conturile oprite

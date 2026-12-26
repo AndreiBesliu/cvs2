@@ -2,7 +2,7 @@ import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore'
 import { COLECTIE_CURATARE_PROIECTE, PREFIX_STORAGE_PROIECTE, ZILE_COS_CONT, esteSha } from '../../../shared/proiecteCont.ts';
 import { logServerError } from '../erori/jurnal.ts';
 import type { Fisiere } from '../fisiere.ts';
-import { caleLista, colFisiere, colProiecte, colUrcari, intreg, ms, refCuratare, refSincron, stergePartileUrcarii, type ListaUrcare } from './actiuni.ts';
+import { caleLista, colFisiere, colProiecte, colUrcari, intreg, ms, octetiListe, refCuratare, refSincron, stergePartileUrcarii, type ListaUrcare } from './actiuni.ts';
 
 /**
  * Curățarea de noapte a proiectelor din cont (ADR 0371 §2, felia 15.C↑e-2). Ia conturile din `curatareProiecte` cu `dupa`
@@ -48,14 +48,23 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
       const sters = p.get('stersLa');
       if (!p.exists || !(sters instanceof Timestamp) || sters.toMillis() > acum - ZILE_COS_CONT * ZI_MS) return;
       tx.delete(d.ref);
-      tx.set(refSincron(db, uid), { deMaturat: true }, { merge: true });
+      const liste = octetiListe((p.get('versiuni') as unknown[] | undefined) ?? []);
+      tx.set(refSincron(db, uid), { deMaturat: true, folosit: FieldValue.increment(-liste) }, { merge: true });
     });
   }
   const expirate = (await colUrcari(db, uid).get()).docs.filter((u) => intreg(u.get('expira')) < acum);
-  // Părțile lor pleacă acum, nu la pasul 4: o urcare nouă îl poate opri pe acela, iar documentul urcării n-ar mai fi.
-  for (const u of expirate) {
-    await u.ref.delete();
-    await stergePartileUrcarii(db, f, uid, u.id);
+  // Intră întâi în `scoase` (o cădere între pași nu le pierde), apoi pleacă documentele, apoi părțile: acum, nu la pasul 4, pe
+  // care o urcare nouă îl poate opri. La fel și ce a lăsat `incepe` peste bugetul lui (fără garda numărului urcărilor: documentul
+  // urcării e șters, deci nu mai pune fișiere).
+  if (expirate.length > 0) {
+    await refCuratare(db, uid).set({ scoase: FieldValue.arrayUnion(...expirate.map((u) => u.id)) }, { merge: true });
+    for (const u of expirate) await u.ref.delete();
+  }
+  const scoase = ((await refCuratare(db, uid).get()).get('scoase') ?? []) as string[];
+  for (const id of scoase) {
+    if ((await colUrcari(db, uid).doc(id).get()).exists) continue;
+    await stergePartileUrcarii(db, f, uid, id);
+    await refCuratare(db, uid).set({ scoase: FieldValue.arrayRemove(id) }, { merge: true });
   }
 
   // 2. Instantaneul.
@@ -135,14 +144,18 @@ async function curataCont(db: Firestore, f: Fisiere, uid: string, acum: number, 
   // 5. Contul e curat: `deMaturat` pe fals și marcajul la următorul lucru, dacă nicio urcare n-a început între timp.
   await db.runTransaction(async (tx) => {
     const s = await tx.get(refSincron(db, uid));
+    const marcaj = await tx.get(refCuratare(db, uid));
     if (intreg(s.get('nrUrcari')) !== inst.nrUrcari) throw new Oprit();
     const urmatoare = [
       ...inst.proiecte.filter((p) => p.exists && p.get('stersLa') instanceof Timestamp).map((p) => ms(p.get('stersLa')) + ZILE_COS_CONT * ZI_MS),
       ...inst.urcari.map((u) => intreg(u.get('expira')) + 1),
     ].filter((t) => t > acum);
     tx.set(refSincron(db, uid), { deMaturat: false }, { merge: true });
-    if (urmatoare.length === 0) tx.delete(refCuratare(db, uid));
-    else tx.set(refCuratare(db, uid), { dupa: Math.min(...urmatoare) });
+    // Scoase între timp de `incepe` (peste buget): marcajul rămâne, pentru noaptea următoare.
+    const rest = (marcaj.get('scoase') ?? []) as string[];
+    if (rest.length > 0) tx.set(refCuratare(db, uid), { dupa: acum }, { merge: true });
+    else if (urmatoare.length === 0) tx.delete(refCuratare(db, uid));
+    else tx.set(refCuratare(db, uid), { dupa: Math.min(...urmatoare) }, { merge: true });
   });
   return { proiecte: cos.docs.length, fisiere, octeti };
 }

@@ -47,6 +47,7 @@
     { "collectionGroup": "stripeEvenimente", "fieldPath": "expiraLa", "ttl": true, "indexes": [] },
     { "collectionGroup": "stripePlati", "fieldPath": "expiraLa", "ttl": true, "indexes": [] },
     { "collectionGroup": "utilizareZi", "fieldPath": "segmente", "indexes": [] },
-    { "collectionGroup": "freze", "fieldPath": "json", "indexes": [] }
+    { "collectionGroup": "freze", "fieldPath": "json", "indexes": [] },
+    { "collectionGroup": "urcariProiecte", "fieldPath": "scrieri", "indexes": [] }
   ]
 }

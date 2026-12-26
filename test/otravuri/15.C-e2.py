@@ -24,16 +24,16 @@ o('K04', A, "      if (!scrie) throw new HttpsError('permission-denied', 'planul
   '      if (s.numar', 'server', 'readus fără `cloud`')
 o('K05', A, "      throw new HttpsError('failed-precondition', 'doar un proiect din coș se șterge de tot; șterge-l întâi', codRefuz('doar-din-cos'));",
   "      tx.delete(rp); return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'șters de tot din afara coșului')
-o('K06', A, "    tx.set(rs, { deMaturat: true, schimbatLa: cand }, { merge: true });\n    curata();\n    return { ok: true, proiect, stersLa: null, sters: true };",
-  "    return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'ștergerea de tot nu cere curățarea')
-o('K07', A, '  return () => { if (dupa < acum) tx.set(r, { dupa }); };', '  return () => undefined;', 'server', 'niciun marcaj al curățării')
+o('K06', A, "    tx.set(rs, { deMaturat: true, folosit: Math.max(0, s.folosit - liste), schimbatLa: cand }, { merge: true });\n    curata();\n    return { ok: true, proiect, stersLa: null, sters: true };",
+  "    tx.set(rs, { deMaturat: true, folosit: Math.max(0, s.folosit - liste), schimbatLa: cand }, { merge: true });\n    return { ok: true, proiect, stersLa: null, sters: true };", 'server', 'ștergerea de tot nu cere curățarea')
+o('K07', A, '    if (dupa >= vechi && scoase.length === 0) return;\n', '    return;\n', 'server', 'niciun marcaj al curățării')
 o('K08', A, "      tx.set(rs, { deMaturat: true, schimbatLa: Timestamp.fromMillis(acum) }, { merge: true });\n      curata();\n      return conflict(p);",
   "      return conflict(p);", 'server', 'un conflict la încheiere lasă părțile pentru totdeauna')
 
 # Curățarea.
 o('C01', C, ".where('stersLa', '<=', Timestamp.fromMillis(acum - ZILE_COS_CONT * ZI_MS)).get();", ".where('stersLa', '<=', Timestamp.fromMillis(acum)).get();",
   'server', 'proiectele din coș pleacă înaintea celor 30 de zile')
-o('C02', C, '  for (const u of expirate) {\n', '  for (const u of expirate.slice(expirate.length)) {\n', 'server', 'urcările expirate rămân')
+o('C02', C, '    for (const u of expirate) await u.ref.delete();\n', '', 'server', 'urcările expirate rămân')
 o('C03', C, "    for (const r of l.resurse) folosite.add(r.sha256);\n", '', 'server', 'resursele versiunilor păstrate se scot')
 o('C04', C, "  for (const id of [...listeVersiuni, ...urcariValabile]) {", '  for (const id of [...listeVersiuni]) {', 'server',
   'fișierele numite doar de o urcare valabilă se scot')
@@ -43,7 +43,7 @@ o('C06', C, "      if (intreg(s.get('nrUrcari')) !== inst.nrUrcari) throw new Op
 o('C07', C, "      if (!pastreaza) await f.sterge(o.nume);", '      void pastreaza;', 'server', 'Storage orfan rămâne')
 o('C08', C, "(urcariValabile.has(n[0]!) || pastrate.has(", '(pastrate.has(', 'server', 'părțile unei urcări valabile se scot din Storage')
 o('C09', C, "    tx.set(refSincron(db, uid), { deMaturat: false }, { merge: true });\n", '', 'server', '`deMaturat` rămâne')
-o('C10', C, '    if (urmatoare.length === 0) tx.delete(refCuratare(db, uid));', '    if (urmatoare.length === 0) return;', 'server',
+o('C10', C, '    else if (urmatoare.length === 0) tx.delete(refCuratare(db, uid));', '    else if (urmatoare.length === 0) return;', 'server',
   'marcajul nu pleacă: curățarea reia contul în fiecare noapte')
 o('C11', C, "      if (e instanceof Oprit) { oprite++; continue; }", "      if (e instanceof Oprit) { conturi++; continue; }", 'server',
   'contul oprit se numără ca fiind curățat')

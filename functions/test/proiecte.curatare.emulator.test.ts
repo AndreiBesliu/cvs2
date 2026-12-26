@@ -1,7 +1,7 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getApps, initializeApp } from 'firebase-admin/app';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ZI_MS } from '../../shared/conturi.ts';
@@ -9,7 +9,7 @@ import { MB, ZILE_COS_CONT } from '../../shared/proiecteCont.ts';
 import { fisiereDin } from '../src/fisiere.ts';
 import { trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
 import { curataProiectele } from '../src/proiecte/curatare.ts';
-import { cereriTrimite, clientProiecte, fis, schelet } from './ajutor-proiecte.ts';
+import { cereriTrimite, clientProiecte, fis, octetiLista, schelet } from './ajutor-proiecte.ts';
 
 /**
  * Coșul din cont și curățarea de noapte (ADR 0371 §2, felia 15.C↑e-2), pe emulatoarele Firestore și Storage. Un proiect
@@ -55,6 +55,13 @@ const { lista, incepe, incheie, cos, urca, descarca } = clientProiecte(fa);
 const curata = () => curataProiectele(db, fisiere, new Date(ceas += 1000));
 
 const numeStorage = async (): Promise<string[]> => (await bucket.getFiles({ prefix: 'proiecte/' }))[0].map((f) => f.name).sort();
+const liste = async (uid: string): Promise<number> => {
+  let suma = 0;
+  for (const d of (await db.collection(`conturi/${uid}/proiecte`).get()).docs) {
+    for (const v of (d.get('versiuni') as { lista: string }[]) ?? []) suma += Number((await bucket.file(`proiecte/${uid}/liste/${v.lista}.json`).getMetadata())[0].size);
+  }
+  return suma;
+};
 const fisiereCont = async (uid: string): Promise<string[]> => (await db.collection(`conturi/${uid}/fisiereProiecte`).get()).docs.map((d) => d.id).sort();
 const sincron = async (uid: string) => (await db.doc(`conturi/${uid}/sincron/proiecte`).get()).data() ?? {};
 const marcaj = async (uid: string) => (await db.doc(`curatareProiecte/${uid}`).get()).data();
@@ -111,11 +118,11 @@ test('curățarea: fișierele numite doar de versiunile ieșite din cele păstra
   const v2 = await urca('ana', v1.incheiat.proiect, 1, schelet(2), [comuna, nou], lim);
   if (v2.incheiat.stare !== 'pusa') throw new Error('v2');
   const inainte = (await lista('ana')).folosit;
-  assert.equal(inainte, schelet(1).f.marime + 3000 + 4000 + schelet(2).f.marime + 5000, 'până la noapte, spațiul rămâne ocupat');
+  assert.equal(inainte, schelet(1).f.marime + 3000 + 4000 + schelet(2).f.marime + 5000 + await liste('ana'), 'până la noapte, spațiul rămâne ocupat');
   const r = await curata();
   assert.equal(r.conturi, 1);
   assert.deepEqual(await fisiereCont('ana'), [comuna.f.sha256, nou.f.sha256, schelet(2).f.sha256].sort());
-  assert.equal((await lista('ana')).folosit, schelet(2).f.marime + 3000 + 5000);
+  assert.equal((await lista('ana')).folosit, schelet(2).f.marime + 3000 + 5000 + await liste('ana'));
   const ramase = await numeStorage();
   assert.ok(!ramase.some((n) => n.includes(doarV1.f.sha256) || n.includes(schelet(1).f.sha256)), ramase.join('\n'));
   assert.ok(!ramase.some((n) => n.endsWith(`/liste/${v1.inceput.stare === 'urca' ? v1.inceput.urcare : ''}.json`)), 'lista versiunii scoase pleacă');
@@ -138,7 +145,7 @@ test('curățarea: proiectele din coș pleacă după 30 de zile; un fișier folo
   await curata();
   assert.deepEqual((await lista('ana')).proiecte.map((p) => p.id), [altul]);
   assert.deepEqual(await fisiereCont('ana'), [comuna.f.sha256, schelet(2).f.sha256].sort());
-  assert.equal((await lista('ana')).folosit, 2000 + schelet(2).f.marime);
+  assert.equal((await lista('ana')).folosit, 2000 + schelet(2).f.marime + await liste('ana'));
   assert.ok((await descarca('ana', comuna.f)).equals(comuna.octeti));
 });
 
@@ -372,7 +379,7 @@ test('curățarea oprită de o urcare nouă șterge totuși părțile urcărilor
   const nume = await numeStorage();
   assert.ok(!nume.some((n) => n.includes(`/${veche.urcare}/`) || n.includes(`liste/${veche.urcare}`)), nume.join('\n'));
   assert.deepEqual(await fisiereFaraParti('ana'), []);
-  assert.ok(r.oprite >= 0);
+  assert.equal(r.oprite, 1, 'oprită de urcarea nouă');
 });
 
 test('o urcare expirată care apucase să pună fișierele (încheierea căzută) își păstrează părțile cât contul are documentele', async () => {
@@ -390,4 +397,14 @@ test('o urcare expirată care apucase să pună fișierele (încheierea căzută
   });
   assert.ok((await fisiereCont('ana')).includes(nou.f.sha256));
   assert.deepEqual(await fisiereFaraParti('ana'), []);
+});
+
+test('curățarea nu scapă urcările trecute în `scoase` în timpul ei', async () => {
+  const id = await proiectNou('ana', 1);
+  await cos('ana', 'sterge', id);
+  await cos('ana', 'stergeDeTot', id);
+  await curataProiectele(db, fisiere, new Date(ceas += 1000), {
+    dupaInstantaneu: async () => { await db.doc('curatareProiecte/ana').set({ scoase: FieldValue.arrayUnion('urcare-pierduta') }, { merge: true }); },
+  });
+  assert.deepEqual((await marcaj('ana'))?.['scoase'], ['urcare-pierduta']);
 });

@@ -52,7 +52,7 @@ o('L07', A, "  if (o.length !== marimeParte(p.marime, p.n) || o.toString('base64
   'base64 necanonic trece (caractere străine ignorate la decodare)')
 
 # Plafoanele.
-o('P01', A, '      if (s.folosit + deUrcat > spatiu) throw preaPlin(s.folosit, deUrcat, spatiu);\n', '', 'server', 'spațiul contului nu se judecă la începere')
+o('P01', A, '      if (s.folosit + deUrcat + octeti.length > spatiu) throw preaPlin(s.folosit, deUrcat + octeti.length, spatiu);\n', '', 'server', 'spațiul contului nu se judecă la începere')
 o('P02', A, "  if (!existaProiectul && s.numar >= l.proiecte) {\n    throw new HttpsError('resource-exhausted', `contul are deja",
   "  if (!existaProiectul && s.numar > l.proiecte) {\n    throw new HttpsError('resource-exhausted', `contul are deja", 'server', 'un proiect în plus peste plafon')
 o('P03', A, '  if (inFereastra >= l.urcariPeOra) throw', '  if (inFereastra > l.urcariPeOra) throw', 'server', 'o salvare în plus pe oră')

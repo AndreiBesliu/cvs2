@@ -1,14 +1,15 @@
 import { beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getApps, initializeApp } from 'firebase-admin/app';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { DocumentReference, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ZI_MS } from '../../shared/conturi.ts';
 import { CERERE_OCTETI, MB, PARTE_OCTETI, SPATIU_IMPLICIT_MB, type RaspunsDescarca, type RaspunsTrimite } from '../../shared/proiecteCont.ts';
-import { cereriTrimite, clientProiecte, fis, schelet } from './ajutor-proiecte.ts';
+import { cereriTrimite, clientProiecte, fis, octetiLista, schelet } from './ajutor-proiecte.ts';
 import { fisiereDin } from '../src/fisiere.ts';
-import { trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
+import { SCRIERE_MAX_MS, trateazaProiectele, type LimiteProiecte } from '../src/proiecte/actiuni.ts';
+import { curataProiectele } from '../src/proiecte/curatare.ts';
 
 /**
  * Proiectele în cont (ADR 0371, felia 15.C↑e-1) pe emulatoarele Firestore și Storage. Callable-ul `proiecte` cere omul și
@@ -56,6 +57,15 @@ const fa = (uid: string | null, data: unknown, limite?: LimiteProiecte, acum: Da
   trateazaProiectele(db, fisiere, uid, data, acum, limite);
 
 const { lista, incepe, incheie, urca, descarca } = clientProiecte(fa);
+
+/** Octeții listelor versiunilor păstrate ale contului (din Storage): intră în `folosit` (3.Bw-9). */
+async function liste(uid: string): Promise<number> {
+  let suma = 0;
+  for (const d of (await db.collection(`conturi/${uid}/proiecte`).get()).docs) {
+    for (const v of (d.get('versiuni') as { lista: string }[]) ?? []) suma += Number((await bucket.file(`proiecte/${uid}/liste/${v.lista}.json`).getMetadata())[0].size);
+  }
+  return suma;
+}
 
 const versiuniInCont = async (uid: string): Promise<number> =>
   (await db.collection(`conturi/${uid}/proiecte`).get()).docs.reduce((s, d) => s + ((d.get('versiuni') as unknown[]) ?? []).length, 0);
@@ -112,9 +122,11 @@ test('dus-întors: scheletul și resursele urcă în părți, prin mai multe cer
   if (inceput.stare !== 'urca' || incheiat.stare !== 'pusa') throw new Error('nu s-a pus');
   assert.equal(inceput.lipsa.length, 5, 'contul gol: lipsesc toate');
   const total = sch.f.marime + mare.f.marime + mare2.f.marime + 300 + 70_000;
-  assert.deepEqual(incheiat, { ok: true, stare: 'pusa', proiect: inceput.proiect, versiune: 1, folosit: total });
+  const cuListe = total + await liste('ana');
+  assert.ok(cuListe > total, 'lista salvării se socotește');
+  assert.deepEqual(incheiat, { ok: true, stare: 'pusa', proiect: inceput.proiect, versiune: 1, folosit: cuListe });
   const l = await lista('ana');
-  assert.equal(l.folosit, total);
+  assert.equal(l.folosit, cuListe);
   assert.equal(l.proiecte.length, 1);
   const p = l.proiecte[0]!;
   assert.equal(p.id, inceput.proiect);
@@ -147,7 +159,7 @@ test('o versiune nouă urcă doar fișierele pe care contul nu le are; spațiul 
   const pusa = await incheie('ana', r.urcare);
   if (pusa.stare !== 'pusa') throw new Error('nu s-a pus');
   assert.equal(pusa.versiune, 2);
-  assert.equal(pusa.folosit, v1.incheiat.folosit + sch2.f.marime + nou.f.marime);
+  assert.equal(pusa.folosit, v1.incheiat.folosit + sch2.f.marime + nou.f.marime + octetiLista(sch2, [comuna, nou], [sch2, nou]));
   const p = (await lista('ana')).proiecte[0]!;
   assert.deepEqual(p.versiuni.map((v) => v.v), [2, 1], 'cea mai nouă întâi');
   // Un alt proiect cu aceleași fișiere nu mai urcă nimic.
@@ -155,7 +167,7 @@ test('o versiune nouă urcă doar fișierele pe care contul nu le are; spațiul 
   if (r3.stare !== 'urca') throw new Error('conflict');
   assert.deepEqual(r3.lipsa, []);
   const p3 = await incheie('ana', r3.urcare);
-  assert.equal(p3.stare === 'pusa' ? p3.folosit : -1, pusa.folosit);
+  assert.equal(p3.stare === 'pusa' ? p3.folosit : -1, pusa.folosit + octetiLista(sch2, [comuna], []));
 });
 
 test('nimic nu se îmbină: versiunea văzută mai veche e conflict, la începere și la încheiere', async () => {
@@ -331,7 +343,7 @@ test('refuzurile spun codul lor, cu datele de care are nevoie textul', async () 
   const id = (await urca('ana', null, 0, sch, [])).incheiat;
   assert.equal(id.stare, 'pusa');
   await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
-  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [fis(2, 11 * MB)])), { refuz: 'plin-spatiu', folosit: sch.f.marime + schelet(2).f.marime + 11 * MB, spatiu: 10 * MB });
+  assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [fis(2, 11 * MB)])), { refuz: 'plin-spatiu', folosit: sch.f.marime + await liste('ana') + schelet(2).f.marime + 11 * MB + octetiLista(schelet(2), [fis(2, 11 * MB)], [schelet(2), fis(2, 11 * MB)]), spatiu: 10 * MB });
   await db.doc('setari/conturi').delete();
   assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [], 'Al doilea', { proiecte: 1, versiuni: 10, urcariPeOra: 100 })), { refuz: 'plin-numar', maxim: 1 });
   assert.deepEqual(await refuz(incepe('ana', null, 0, schelet(2), [], 'x', { proiecte: 200, versiuni: 10, urcariPeOra: 1 })), { refuz: 'prea-des', maxim: 1 });
@@ -482,4 +494,186 @@ test('o urcare scoasă care apucase să pună fișierele în cont își păstrea
   await incepe('ana', null, 0, schelet(3), [], 'c', DOUA);
   assert.equal(await cod(incheie('ana', r.urcare)), 'not-found', 'scoasă');
   assert.ok((await descarca('ana', nou.f)).equals(nou.octeti), 'fișierul pus în cont rămâne întreg');
+});
+
+// Felia 3.Bw-9: ștergerea părților urcărilor scoase are un buget de timp; restul rămâne în `curatareProiecte/{uid}.scoase`,
+// pe care curățarea îl termină (fără garda numărului urcărilor).
+const scoaseDinMarcaj = async (): Promise<string[]> => ((await db.doc('curatareProiecte/ana').get()).get('scoase') as string[] | undefined) ?? [];
+const curata = async (opriri = false) => curataProiectele(db, fisiere, new Date(ceas += 1000), opriri ? { dupaInstantaneu: async () => { await incepe('ana', null, 0, schelet(99), []); } } : {});
+const BUGET = (ms: number): LimiteProiecte => ({ proiecte: 200, versiuni: 10, urcariPeOra: 100, deschise: 1, bugetStergereMs: ms });
+
+/** Urcare cu `n` resurse de câte câțiva octeți, cu părțile scrise. */
+async function urcataMulte(n: number, l: LimiteProiecte): Promise<string> {
+  const res = Array.from({ length: n }, (_, i) => fis(5000 + i, 20));
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, res, 'a', l);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch, ...res])) await fa('ana', c);
+  return r.urcare;
+}
+
+test('bugetul ștergerii: cu nimic de timp, incepe răspunde, iar curățarea termină, chiar oprită de o urcare nouă', async () => {
+  const a = await urcataMulte(5, BUGET(1000));
+  await incepe('ana', null, 0, schelet(2), [], 'b', BUGET(0));
+  assert.equal((await parti(a)).length, 6, 'nimic șters sincron');
+  assert.deepEqual(await scoaseDinMarcaj(), [a]);
+  await curata(true);
+  assert.deepEqual(await parti(a), []);
+  assert.equal(await listaUrcare(a), false);
+  assert.deepEqual(await scoaseDinMarcaj(), []);
+});
+
+test('o urcare scoasă uriașă nu ține incepe peste buget', async () => {
+  const a = await urcataMulte(200, BUGET(1000));
+  const lent: typeof fisiere = { ...fisiere, sterge: async (c) => { await new Promise((ok) => setTimeout(ok, 100)); await fisiere.sterge(c); } };
+  const inainte = Date.now();
+  await trateazaProiectele(db, lent, 'ana', { actiune: 'incepe', proiect: null, nume: 'b', vazuta: 0, schelet: schelet(2).f, resurse: [] }, new Date(ceas += 1000), BUGET(150));
+  assert.ok(Date.now() - inainte < 1500, `${Date.now() - inainte} ms`);
+  assert.ok((await parti(a)).length > 0, 'n-a apucat tot');
+  assert.deepEqual(await scoaseDinMarcaj(), [a]);
+  await curata();
+  assert.deepEqual(await parti(a), []);
+});
+
+/** `trimite` cu prima scriere ținută până la `elibereaza`. */
+function trimiteTinut(c: ReturnType<typeof cereriTrimite>[number], l?: LimiteProiecte, f: typeof fisiere = fisiere) {
+  let inceput = (): void => undefined;
+  const incepe1 = new Promise<void>((ok) => { inceput = ok; });
+  let elibereaza = (): void => undefined;
+  const liber = new Promise<void>((ok) => { elibereaza = ok; });
+  const fI: typeof fisiere = { ...f, scrie: async (cale, o, tip, t) => { inceput(); await liber; await f.scrie(cale, o, tip, t); } };
+  const gata = trateazaProiectele(db, fI, 'ana', c, new Date(ceas += 1000), l);
+  return { incepe1, elibereaza, gata };
+}
+
+test('o parte în drum când urcarea e scoasă nu rămâne orfană', async () => {
+  const sch = schelet(1);
+  const x = fis(11, 900);
+  const r = await incepe('ana', null, 0, sch, [x], 'a', BUGET(1000));
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const t = trimiteTinut(cereriTrimite(r.urcare, [sch, x])[0]!);
+  await t.incepe1;
+  await incepe('ana', null, 0, schelet(2), [], 'b', BUGET(1000));
+  t.elibereaza();
+  await t.gata;
+  assert.deepEqual(await parti(r.urcare), []);
+});
+
+test('o parte întârziată a unei urcări încheiate nu se șterge: fișierul e în cont', async () => {
+  const sch = schelet(1);
+  const x = fis(11, 900);
+  const r = await incepe('ana', null, 0, sch, [x]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const c = cereriTrimite(r.urcare, [sch, x])[0]!;
+  await fa('ana', c);
+  const t = trimiteTinut(c);
+  await t.incepe1;
+  ceas += 11 * 60 * 1000;
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+  t.elibereaza();
+  await t.gata;
+  assert.ok((await descarca('ana', x.f)).equals(x.octeti));
+});
+
+// Felia 3.Bw-9: listele versiunilor intră în spațiu.
+test('listele versiunilor se socotesc în spațiu și ies cu versiunile lor', async () => {
+  const sch = schelet(1);
+  const lim: LimiteProiecte = { proiecte: 200, versiuni: 2, urcariPeOra: 100 };
+  const v1 = await urca('ana', null, 0, sch, [], lim);
+  if (v1.incheiat.stare !== 'pusa') throw new Error('v1');
+  const id = v1.incheiat.proiect;
+  await urca('ana', id, 1, sch, [], lim);
+  await urca('ana', id, 2, sch, [], lim);
+  assert.equal((await lista('ana')).folosit, sch.f.marime + await liste('ana'));
+  await fa('ana', { actiune: 'sterge', proiect: id });
+  await fa('ana', { actiune: 'stergeDeTot', proiect: id });
+  assert.equal((await lista('ana')).folosit, sch.f.marime, 'listele ies cu proiectul; fișierul pleacă noaptea');
+});
+
+test('un cont plin doar cu liste primește „plin”, la începere și la încheiere', async () => {
+  const sch = schelet(1);
+  const res = [fis(2, 100), fis(3, 100), fis(4, 100)];
+  const v1 = await urca('ana', null, 0, sch, res);
+  if (v1.incheiat.stare !== 'pusa') throw new Error('v1');
+  const id = v1.incheiat.proiect;
+  await db.doc('setari/conturi').set({ spatiuProiecteMb: 10 });
+  const r = await incepe('ana', id, 1, sch, res);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  assert.deepEqual(r.lipsa, []);
+  await db.doc('conturi/ana/sincron/proiecte').set({ folosit: 10 * MB - 100 }, { merge: true });
+  assert.equal(await cod(incheie('ana', r.urcare)), 'resource-exhausted');
+  assert.equal(await cod(incepe('ana', id, 1, sch, res)), 'resource-exhausted');
+  assert.equal((await lista('ana')).proiecte[0]!.versiune, 1);
+});
+
+// Felia 3.Bw-9: întâi urcările moarte (încheiere căzută de peste 10 minute), apoi cea mai veche.
+test('la scoatere pleacă întâi urcarea moartă, nu cea mai veche', async () => {
+  const lim: LimiteProiecte = { proiecte: 200, versiuni: 10, urcariPeOra: 100, deschise: 2 };
+  const id = await (async () => { const { inceput } = await urca('ana', null, 0, schelet(9), []); if (inceput.stare !== 'urca') throw new Error('c'); return inceput.proiect; })();
+  const veche = await incepe('ana', null, 0, schelet(1), [], 'a', lim);
+  const moarta = await incepe('ana', id, 1, schelet(2), [], 'Raft', lim);
+  if (veche.stare !== 'urca' || moarta.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(moarta.urcare, [schelet(2)])) await fa('ana', c);
+  await fa('ana', { actiune: 'sterge', proiect: id });
+  assert.equal(await cod(incheie('ana', moarta.urcare)), 'failed-precondition');
+  ceas += 11 * 60 * 1000;
+  await incepe('ana', null, 0, schelet(3), [], 'c', lim);
+  const are = async (u: string): Promise<boolean> => (await db.doc(`conturi/ana/urcariProiecte/${u}`).get()).exists;
+  assert.deepEqual([await are(veche.urcare), await are(moarta.urcare)], [true, false]);
+});
+
+// Felia 3.Bw-9: chiar scoaterea marcajului cade (nu doar scrierea).
+test('o scoatere de marcaj căzută: răspunsul e bun, eroarea în jurnal, iar marcajul expiră', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const original = DocumentReference.prototype.update;
+  DocumentReference.prototype.update = async function (this: DocumentReference, ...a: unknown[]) {
+    if (this.path.includes('urcariProiecte')) throw Object.assign(new Error('UNAVAILABLE'), { code: 14 });
+    return (original as (...x: unknown[]) => Promise<never>).apply(this, a);
+  } as typeof original;
+  try {
+    await fa('ana', cereriTrimite(r.urcare, [sch])[0]);
+  } finally {
+    DocumentReference.prototype.update = original;
+  }
+  assert.ok((await db.collection('errorLogs').get()).docs.some((d) => JSON.stringify(d.data()).includes('marcaj-scriere')), 'în jurnal');
+  assert.equal(await cod(incheie('ana', r.urcare)), 'aborted');
+  ceas += 11 * 60 * 1000;
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+});
+
+test('marcajul ține clipa din tranzacție, iar scrierea are termen sub viața lui', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const lim: LimiteProiecte = { proiecte: 200, versiuni: 10, urcariPeOra: 100, scriereMaxMs: 500 };
+  const tarziu = new Proxy(db, {
+    get: (t, k) => k === 'runTransaction'
+      ? async (fn: never, o?: never) => { await new Promise((ok) => setTimeout(ok, 700)); return t.runTransaction(fn, o); }
+      : typeof Reflect.get(t, k) === 'function' ? (Reflect.get(t, k) as () => unknown).bind(t) : Reflect.get(t, k),
+  });
+  let termen: number | undefined;
+  let laScriere = (): void => undefined;
+  const scrie = new Promise<void>((ok) => { laScriere = ok; });
+  const fI: typeof fisiere = { ...fisiere, scrie: (_c, _o, _t, ms) => { termen = ms; laScriere(); return new Promise<void>(() => undefined); } };
+  const pornit = ceas += 1000;
+  void trateazaProiectele(tarziu, fI, 'ana', cereriTrimite(r.urcare, [sch])[0], new Date(pornit), lim);
+  await scrie;
+  assert.ok(termen !== undefined && termen * 4 < SCRIERE_MAX_MS, `${termen}`);
+  assert.equal(await cod(trateazaProiectele(db, fisiere, 'ana', { actiune: 'incheie', urcare: r.urcare }, new Date(pornit + 800), lim)), 'aborted', 'marcajul e proaspăt: scris după 700 ms');
+});
+
+test('o tranzacție a lui incepe reîncercată după un commit ambiguu nu cade și nu-și șterge lista', async () => {
+  const sch = schelet(1);
+  const dublu = new Proxy(db, {
+    get: (t, k) => k === 'runTransaction'
+      ? async (fn: never, o?: never) => { await t.runTransaction(fn, o); return t.runTransaction(fn, o); }
+      : typeof Reflect.get(t, k) === 'function' ? (Reflect.get(t, k) as () => unknown).bind(t) : Reflect.get(t, k),
+  });
+  const r = (await trateazaProiectele(dublu, fisiere, 'ana', { actiune: 'incepe', proiect: null, nume: 'a', vazuta: 0, schelet: sch.f, resurse: [] }, new Date(ceas += 1000), BUGET(1000))) as { stare: string; urcare: string };
+  assert.equal(r.stare, 'urca');
+  assert.equal(await listaUrcare(r.urcare), true);
+  for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
 });

@@ -24666,3 +24666,12 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+## 2026-12-26 — 3.Bw-9: recenzia lui 3.Bw-8 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 14:35 UTC: „3.Bw-9: recenzia lui 3.Bw-8 (`d528e0241`) a găsit un lucru important adus de felie și două
+găuri mai vechi, care fac prea tare promisiunea din ADR 0156 §4. […]”.
+
+**Completed:** 26.12. Buget la ștergerea urcărilor scoase (restul la curățare), părțile în drum șterse de `trimite`, listele
+versiunilor în spațiu, ordinea scoaterii, reîncercarea lui `incepe`, marcajul cu clipa tranzacției, excepția de index.
+
