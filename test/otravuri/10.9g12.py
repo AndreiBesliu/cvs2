@@ -17,7 +17,7 @@ P = "    return p + rho * Math.SQRT2;"
 o('S01', J, P, "    return diametruDe(ib) === diametruDe(iu) ? p : p + rho * Math.SQRT2;", 'app', 'excepția freze egale înapoi (g-11)')
 o('S02', J, P, "    return p + (diametruDe(ib) === diametruDe(iu) ? rho : rho * Math.SQRT2);", 'app', 'cu freze egale, ρ în loc de ρ√2')
 o('S03', J, P, "    return p + (diametruDe(ib) === diametruDe(iu) ? rho * Math.SQRT1_2 : rho * Math.SQRT2);", 'app', 'cu freze egale, ρ / √2')
-o('S04', J, "    const rho = ib !== iu && u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;", "    const rho = u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;", 'corpus', 'și intrările tăieturii degajării însăși (mai mult decât s-a hotărât)')
+o('S04', J, "    const rho = ib !== iu && u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;", "    const rho = u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;", 'corpus', 'și intrările tăieturii degajării însăși (practic echivalentă: buclele aceleiași tăieturi vin dintr-un contur despărțit de offset, unite doar printr-un gât mai îngust decât freza, deci o intrare a uneia nu ajunge la degajarea celeilalte; scăpată, notată)')
 # Oracolul condițiilor.
 o('S05', D, "    const P = P0 + rho * Math.SQRT2;", "    const P = b.D === 2 * x.R ? P0 : P0 + rho * Math.SQRT2;", 'oracol', 'oracolul: excepția freze egale înapoi')
 # Lista celor schimbate (proba „restul, octet cu octet”).
