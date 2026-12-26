@@ -42,6 +42,12 @@ export const INALTIME_MAXIMA = 1000;
 export const PUNCTE_MAXIM = 20_000;
 /** Jumătatea pătratului netezirii, cel mult atâtea celule. */
 export const K_MAXIM = 64;
+/**
+ * Egalitatea dintre două segmente ale tușei (ADR 0381 §1, completarea din 22.A↑-2): distanțele la cel mult 10⁻⁹ mm. Un segment
+ * ia locul celui de până la el doar dacă e mai aproape cu mai mult de atât, deci la egalitate primul câștigă, oricât zgomot de
+ * rotunjire ar avea distanțele (la Întinde, direcția și σ țin de segment).
+ */
+export const EGALITATE = 1e-9;
 const MODURI: ReadonlySet<string> = new Set(['aduna', 'scade', 'inalt', 'jos', 'inlocuieste', 'inmulteste']);
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
@@ -114,10 +120,11 @@ export type Tusa = {
 };
 
 /**
- * Starea unei dale atinse: valorile noi și distanța cea mai mică la tușă. Valoarea se socotește când distanța scade (cu σ și u
- * ale segmentului care a coborât-o, la întindere), deci nimic altceva nu trebuie ținut.
+ * Starea unei dale atinse: valorile noi și distanța cea mai mică la tușă (în dublă precizie: egalitatea se judecă la 10⁻⁹ mm).
+ * Valoarea se socotește când distanța scade (cu σ și u ale segmentului care a coborât-o, la întindere), deci nimic altceva nu
+ * trebuie ținut.
  */
-type StareDala = { readonly nou: Float32Array; readonly dmin: Float32Array };
+type StareDala = { readonly nou: Float32Array; readonly dmin: Float64Array };
 
 /** Tușa nouă pe grila `g`, cu pensula și modul stratului din `d` (punctele lui `d` nu se folosesc aici), peste `sursa`. */
 export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa): Tusa {
@@ -139,9 +146,15 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
     if (!v) { v = sursa.sub ? sursa.sub(t) : new Float32Array(CELULE_DALA); subC.set(t, v); }
     return v[(j % L) * L + (i % L)] ?? 0;
   };
-  /** Valoarea stratului de dinainte, interpolată biliniar în (x, y) (mm), din centrele celulelor citite (ADR 0381 §2). */
+  /**
+   * Valoarea stratului de dinainte, interpolată biliniar în (x, y) (mm), din centrele celulelor citite (ADR 0381 §2); punctul se
+   * aduce întâi în dreptunghiul centrelor, deci în afara grilei se prelungește valoarea marginii (completarea din 22.A↑-2).
+   */
   const biliniar = (x: number, y: number): number => {
-    const fx = x / c - 0.5, fy = y / c - 0.5, i0 = Math.floor(fx), j0 = Math.floor(fy), wx = fx - i0, wy = fy - j0;
+    let fx = x / c - 0.5, fy = y / c - 0.5;
+    fx = fx < 0 ? 0 : fx > g.nx - 1 ? g.nx - 1 : fx;
+    fy = fy < 0 ? 0 : fy > g.ny - 1 ? g.ny - 1 : fy;
+    const i0 = Math.floor(fx), j0 = Math.floor(fy), wx = fx - i0, wy = fy - j0;
     let s = 0, w = 0;
     for (let q = 0; q < 4; q++) {
       const di = q & 1, dj = q >> 1, ww = (di ? wx : 1 - wx) * (dj ? wy : 1 - wy), i = i0 + di, j = j0 + dj;
@@ -156,7 +169,7 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
   const stare = (t: number): StareDala => {
     let s = stari.get(t);
     if (!s) {
-      s = { nou: Float32Array.from(dalaOrig(t)), dmin: new Float32Array(CELULE_DALA).fill(Infinity) };
+      s = { nou: Float32Array.from(dalaOrig(t)), dmin: new Float64Array(CELULE_DALA).fill(Infinity) };
       stari.set(t, s);
     }
     return s;
@@ -239,16 +252,18 @@ export function tusaNoua(g: Grila, d: Omit<TusaDate, 'puncte'>, sursa: SursaTusa
           const py = (j + 0.5) * c, rand = (j - tj * L) * L;
           for (let i = Math.max(i0, ti * L); i <= Math.min(i1, ti * L + L - 1); i++) {
             const px = (i + 0.5) * c;
-            let u = 0;
+            // Piciorul pe segment; la capete, exact capătul (un capăt e și începutul segmentului următor: aceeași distanță).
+            let u = 0, qx = bx - px, qy = by - py;
             if (l2 > 0) {
               u = ((px - bx) * dx + (py - by) * dy) / l2;
-              if (u < 0) u = 0; else if (u > 1) u = 1;
+              if (u <= 0) u = 0;
+              else if (u >= 1) { u = 1; qx = ex - px; qy = ey - py; } else { qx = bx + u * dx - px; qy = by + u * dy - py; }
             }
-            const qx = bx + u * dx - px, qy = by + u * dy - py, dist = Math.sqrt(qx * qx + qy * qy);
+            const dist = Math.sqrt(qx * qx + qy * qy);
             if (!(dist < R)) continue;
             s ??= stare(t);
             const idx = rand + (i - ti * L);
-            if (!(dist < (s.dmin[idx] ?? Infinity))) continue;
+            if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) continue;
             s.dmin[idx] = dist;
             s.nou[idx] = valoareNoua(i, j, dist, med, sig0 + u * lung, ux, uy);
             if (i < ci0) ci0 = i;
@@ -335,14 +350,16 @@ export async function hartaDupaTusa(h: Harta, vechi: (k: number) => Float32Array
       la = a === b || (a !== a && b !== b);
     }
     if (la) continue;
+    // Valorile s-au schimbat în Float32, dar o schimbare sub pasul cuantizării poate da aceeași intrare (aceiași octeți): atunci
+    // dala nu e schimbată (completarea din 22.A↑-2), altfel harta ar fi aceeași cu „schimbate” nevid.
     const dl = cuantizeaza(v);
-    if (dl.fel === 'gol') intrari[k] = null;
-    else if (dl.fel === 'constanta') intrari[k] = dl.m;
-    else {
-      const oc = octetiDala(dl), a = await sha256(oc);
-      octeti[a] = oc;
-      intrari[k] = a;
-    }
+    let intrare: IntrareDala, oc: Uint8Array<ArrayBuffer> | null = null;
+    if (dl.fel === 'gol') intrare = null;
+    else if (dl.fel === 'constanta') intrare = dl.m;
+    else { oc = octetiDala(dl); intrare = await sha256(oc); }
+    if (intrare === (h.dale[k] ?? null)) continue;
+    if (oc && typeof intrare === 'string') octeti[intrare] = oc;
+    intrari[k] = intrare;
     schimbate.push(k);
   }
   if (schimbate.length === 0) {

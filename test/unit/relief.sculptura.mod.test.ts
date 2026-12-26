@@ -20,7 +20,7 @@ import { aplicaTusa, type TusaDate } from '../../src/relief/sculptura.ts';
 import { stratDinGrila } from '../../src/relief/strat.ts';
 import { factorReducere, reduce, umbreste } from '../../src/relief/umbrire.ts';
 import { zFelie } from '../../src/model/fereastraFelie.ts';
-import { cereSub, compusTusa, formaDupaTusa, octetiPentru, stratLucru, type StratLucru } from '../../src/app/reliefSculptura.ts';
+import { aplicaTusa as aplicaInWorker, cereSub, compusTusa, formaDupaTusa, octetiPentru, stratLucru, type StratLucru } from '../../src/app/reliefSculptura.ts';
 import { compusCelula, marimeImagine, petic, type StratVazut } from '../../src/app/sculpturaDesen.ts';
 
 type G = { readonly nx: number; readonly ny: number; readonly celula: number };
@@ -146,6 +146,23 @@ test('octeții doar ai dalelor citite; ștergerea spre dedesubt cere compusul de
     [false, false, false, true, true, true]);
   assert.equal(cereSub({ pensula: { ...p, spre: 'zero' }, mod: 'inlocuieste', puncte: [] }), false);
   assert.equal(cereSub({ pensula: { ...p, fel: 'netezeste' }, mod: 'inlocuieste', puncte: [] }), false);
+});
+
+test('o tușă sub pasul cuantizării nu schimbă nimic: fără strat nou, fără scriere în bază (nu „s-a schimbat între timp”)', async () => {
+  // Recenzia lui 22.A↑a–c: Adaugă cu h = 10⁻⁶ mm pe un relief neted schimbă valorile în Float32, dar dala cuantizată iese
+  // aceeași; workerul întorcea `schimbate` nevid cu harta veche, iar modul spunea „s-a schimbat între timp” și arunca tușele.
+  // Fără schimbare, nicio scriere în bază (aici nu e IndexedDB: o scriere ar arunca).
+  const g: G = { nx: 200, ny: 200, celula: 0.5 }, v = grila(g, (i, j) => Math.fround(5 * Math.sin(i * 0.05) + 5 * Math.cos(j * 0.04)));
+  const s = await stratDinGrila(v, g.nx, g.ny), l = stratLucru('s1', 'inlocuieste', s.text, s.amprenta, Object.fromEntries(s.octeti));
+  if (!l) assert.fail('stratul');
+  const f: FormaRelief = { ...forma([strat('s1', { mod: 'inlocuieste', dale: s.amprenta })]), nx: g.nx, ny: g.ny, celula: g.celula };
+  for (const [fel, inaltime, taria] of [['adauga', 1e-6, 1], ['netezeste', 1, 0.0001]] as const) {
+    const d: TusaDate = { pensula: { fel, raza: 5, taria, inaltime, cadere: 'neteda', spre: 'dedesubt' }, mod: 'inlocuieste', puncte: [50, 50, 60, 55] };
+    const t = aplicaTusa(g, d, { strat: l.dala });
+    assert.ok([...t.dale().values()].some((x, n) => x.some((y, q) => y !== l.dala([...t.dale().keys()][n]!)[q])), `${fel}: valorile se schimbă în Float32`);
+    const r = await aplicaInWorker(f, new Map([['s1', l]]), 's1', d, t.citite(), t.cititeSub());
+    assert.deepEqual(r, { ok: true, strat: null }, fel);
+  }
 });
 
 test('evenimentul care pornește modul e același în panou și în editare', () => {

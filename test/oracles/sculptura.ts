@@ -78,3 +78,66 @@ export function stergeO(z: number, alfa: number, T: number, dedesubt: boolean): 
   if (dedesubt && alfa >= 1) return null;
   return z + alfa * (T - z);
 }
+
+/** Toleranța egalității dintre două segmente (ADR 0381 §1, completarea din 22.A↑-2): distanțele la cel mult 10⁻⁹ mm. */
+export const EGALITATE_O = 1e-9;
+
+/**
+ * Segmentul tușei cel mai apropiat de (px, py), cu regula din ADR 0381 §1: discul primului punct, apoi segmentele în ordine
+ * (cele de lungime 0 sărite); un segment ia locul celui de până la el doar dacă e mai aproape cu mai mult de 10⁻⁹ mm, deci la
+ * egalitate primul câștigă. Întoarce distanța, σ (lungimea tușei până la piciorul perpendicularei, ori capătul) și direcția
+ * segmentului câștigător (0 pe disc). Distanța pe altă cale decât în cod: unghiurile de la capete (`distantaSegmentO`); piciorul
+ * e exact capătul când unghiul de la el e obtuz.
+ */
+export function celMaiApropiatO(px: number, py: number, puncte: readonly number[]): { readonly d: number; readonly sigma: number; readonly ux: number; readonly uy: number } {
+  let best = { d: Math.hypot(px - puncte[0]!, py - puncte[1]!), sigma: 0, ux: 0, uy: 0 }, L = 0;
+  for (let k = 0; k + 3 < puncte.length; k += 2) {
+    const ax = puncte[k]!, ay = puncte[k + 1]!, bx = puncte[k + 2]!, by = puncte[k + 3]!, lx = bx - ax, ly = by - ay, l = Math.hypot(lx, ly);
+    if (l === 0) continue;
+    const la = (px - ax) * lx + (py - ay) * ly, lb = (px - bx) * -lx + (py - by) * -ly;
+    const t = la <= 0 ? 0 : lb <= 0 ? 1 : la / (l * l);
+    const d = distantaSegmentO(px, py, ax, ay, bx, by);
+    if (d < best.d - EGALITATE_O) best = { d, sigma: L + t * l, ux: lx / l, uy: ly / l };
+    L += l;
+  }
+  return best;
+}
+
+/**
+ * Biliniarul întinderii (ADR 0381 §2, completat în 22.A↑-2): punctul adus întâi în dreptunghiul centrelor celulelor (deci în afara
+ * grilei, valoarea marginii se prelungește), apoi media celor patru centre vecine cu ponderile lor, doar pe cele pline
+ * (renormalizată); toate goale: gol (NaN). `Z(i, j)` dă valoarea celulei, NaN pentru gol.
+ */
+export function biliniarO(Z: (i: number, j: number) => number, nx: number, ny: number, c: number, x: number, y: number): number {
+  const fx = Math.min(nx - 1, Math.max(0, x / c - 0.5)), fy = Math.min(ny - 1, Math.max(0, y / c - 0.5));
+  const i0 = Math.floor(fx), j0 = Math.floor(fy), wx = fx - i0, wy = fy - j0;
+  let s = 0, w = 0;
+  for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+    const ww = (di ? wx : 1 - wx) * (dj ? wy : 1 - wy), i = i0 + di, j = j0 + dj;
+    if (ww === 0 || i >= nx || j >= ny) continue;
+    const z = Z(i, j);
+    if (z !== z) continue;
+    s += ww * z;
+    w += ww;
+  }
+  return w > 0 ? s / w : NaN;
+}
+
+/**
+ * Întinderea pe celula (i, j) a grilei `v` (ADR 0381 §2): segmentul câștigător (`celMaiApropiatO`), q = p − min(σ, R) · u, valoarea
+ * ẑ + α · (Z(q) − ẑ); golul citit ca 0 doar pe un strat care adună sau scade, rămas gol când iese exact 0; Z(q) gol: celula rămâne.
+ */
+export function intindeO(
+  v: ArrayLike<number>, nx: number, ny: number, c: number, golCaZero: boolean,
+  p: { readonly raza: number; readonly taria: number; readonly cadere: CadereO }, puncte: readonly number[], i: number, j: number,
+): number {
+  const px = (i + 0.5) * c, py = (j + 0.5) * c, z = v[j * nx + i]!, gol = z !== z;
+  const b = celMaiApropiatO(px, py, puncte);
+  if (!(b.d < p.raza)) return z;
+  if (gol && !golCaZero) return NaN;
+  const Z = (a: number, e: number): number => { const w = v[e * nx + a]!; return w === w ? w : golCaZero ? 0 : NaN; };
+  const s = Math.min(b.sigma, p.raza), zq = biliniarO(Z, nx, ny, c, px - s * b.ux, py - s * b.uy);
+  if (zq !== zq) return z;
+  const zh = gol ? 0 : z, r = zh + ponderaO(p.taria, p.cadere, b.d, p.raza) * (zq - zh);
+  return gol && r === 0 ? NaN : r;
+}

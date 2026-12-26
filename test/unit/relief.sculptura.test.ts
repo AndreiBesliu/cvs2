@@ -246,6 +246,13 @@ test('harta după tușă: intrările neatinse rămân, o dală atinsă dar nesch
   assert.deepEqual([rg.schimbate, rg.amprenta], [[], st.amprenta]);
   const rgol = await hartaDupaTusa(st.harta, cit.dala, new Map([[2, golita]]));
   assert.deepEqual([rgol.schimbate, rgol.harta.dale[2], Object.keys(rgol.octeti)], [[2], null, []]);
+  // O dală schimbată sub pasul cuantizării (valorile în Float32 altele, octeții cuantizați aceiași) nu e schimbată: harta și
+  // amprenta rămân, `schimbate` e gol (recenzia lui 22.A↑a–c). Dala 0 a stratului, cu o valoare mutată cu 10⁻⁶ mm (sub pas).
+  const sub = Float32Array.from(cit.dala(0));
+  sub[1000] = Math.fround(sub[1000]! + 1e-6);
+  assert.notEqual(sub[1000], cit.dala(0)[1000]);
+  const rs = await hartaDupaTusa(st.harta, cit.dala, new Map([[0, sub]]));
+  assert.deepEqual([rs.schimbate, Object.keys(rs.octeti), rs.amprenta], [[], [], st.amprenta]);
   // Un strat nou: harta goală.
   const h0 = hartaGoala(g.nx, g.ny);
   assert.deepEqual([h0.nx, h0.ny, h0.dale.length, h0.dale.every((x) => x === null)], [520, 300, 6, true]);

@@ -126,7 +126,8 @@ export async function aplicaTusa(
   });
   if (!r.ok) return { ok: false, fel: r.cod === 'sculptura' ? 'refuz' : r.cod === 'dale-lipsa' ? 'lipsa' : 'eroare', motiv: r.detaliu ?? r.cod };
   if (r.tip !== 'strat') return { ok: false, fel: 'eroare', motiv: r.tip };
-  if (r.schimbate.length === 0) return { ok: true, strat: null };
+  // Nicio dală schimbată (și o hartă egală cu cea de dinainte, oricum ar fi ajuns): nimic de pus, nimic de scris în bază.
+  if (r.schimbate.length === 0 || (t !== null && r.amprenta === t.amprenta)) return { ok: true, strat: null };
   await pastreazaStrat({ text: r.harta, amprenta: r.amprenta }, r.octeti);
   const octeti = { ...(t?.octeti ?? {}), ...r.octeti };
   const l = stratLucru(idTinta ?? '', t?.mod ?? 'aduna', r.harta, r.amprenta, octeti);
