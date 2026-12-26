@@ -135,6 +135,41 @@ test('un trapez (pe lungime) și un cort nesimetric (pe lungime și pe X), faț�
   assert.ok(laFelAnvelopa(r3.valori, anvelopaO(g, Jx, Sx, K, fc), g, 2e-5, 'cortul, pe X', nimic) > 1500);
 });
 
+test('un strat cu o gaură, pe trapez: unde celula cea mai apropiată din sursă e goală, gol; lângă gaură, doar celulele pline', () => {
+  // Gaura: celulele 20…22 × 12…14 ale sursei (golul nu se umple din vecini). Oracolul: gol unde celula cea mai apropiată a
+  // punctului citit e în gaură; plin unde doar una dintre celelalte celule ale biliniarului e în gaură (golul nu intră în
+  // medie); sărit unde punctul cade la 1e-4 de granița dintre două celule; altfel, f în punctul ținut.
+  const cuGaura = Float32Array.from(sursa), gaura = new Set<number>();
+  for (let j = 12; j <= 14; j++) for (let i = 20; i <= 22; i++) { cuGaura[j * g.nx + i] = NaN; gaura.add(j * g.nx + i); }
+  const J = segmentO({ x: 10, y: 3 }, { x: 50, y: 6 }), S = segmentO({ x: 15, y: 20 }, { x: 45, y: 28 });
+  const r = anvelopaPeStrat(cuGaura, g, linie([[10, 3], [50, 6]]), linie([[45, 28], [15, 20]]), 'lungime');
+  if (!r.ok) assert.fail(r.motiv);
+  const SARIT = 1e9, LANGA = 2e9;
+  const asteptat = anvelopaO(g, J, S, K, (x, y) => {
+    const fx = tine(x, 5.25, 24.75) / g.celula - 0.5, fy = tine(y, 2.75, 12.25) / g.celula - 0.5;
+    if (Math.abs(fx - Math.floor(fx) - 0.5) < 1e-4 || Math.abs(fy - Math.floor(fy) - 0.5) < 1e-4) return SARIT;
+    const i0 = Math.floor(fx), j0 = Math.floor(fy);
+    if (gaura.has(Math.floor(fy + 0.5) * g.nx + Math.floor(fx + 0.5))) return NaN;
+    for (const [i, j] of [[i0, j0], [i0 + 1, j0], [i0, j0 + 1], [i0 + 1, j0 + 1]] as const) if (gaura.has(j * g.nx + i)) return LANGA;
+    return fc(x, y);
+  });
+  const faraGaura = anvelopaO(g, J, S, K, fc);
+  let goale = 0, pline = 0, langa = 0;
+  for (let k = 0; k < asteptat.length; k++) {
+    const w = asteptat[k]!, z: number = r.valori[k]!;
+    if (w === SARIT) continue;
+    if (w === LANGA) { assert.ok(z === z, `${k % g.nx}, ${Math.floor(k / g.nx)}: lângă gaură, trebuia plin`); langa++; continue; }
+    if (w !== w) {
+      assert.ok(z !== z, `${k % g.nx}, ${Math.floor(k / g.nx)}: trebuia gol, e ${z}`);
+      if (faraGaura[k] === faraGaura[k]) goale++;
+      continue;
+    }
+    assert.ok(Math.abs(z - w) <= 2e-5, `${k % g.nx}, ${Math.floor(k / g.nx)}: ${z}, oracolul ${w}`);
+    pline++;
+  }
+  assert.ok(goale >= 9 && langa >= 9 && pline > 1500, `${goale} goale din gaură, ${langa} lângă ea, ${pline} pline`);
+});
+
 test('două arce concentrice (R 10 și 20, din (30, 4)), pe lungime: harta polară, față de oracol și pe hârtie', () => {
   const cx = 30, cy = 4, R1 = 10, R2 = 20;
   const r = anvelopaPeStrat(sursa, g, arc(cx, cy, R2, 0, Math.PI), arc(cx, cy, R1, 0, Math.PI), 'lungime');

@@ -24,8 +24,10 @@ o('B00', I, "/** Stratul oglindit față de mijlocul grilei `g`, în direcția `
 # Oglindirea
 o('B01', I, "if (d === 'stanga-dreapta') { if (2 * i >= nx) si = nx - 1 - i; }", "if (d === 'stanga-dreapta') { if (2 * i > nx) si = nx - 1 - i; }", 'imbinari',
   'stânga peste dreapta lasă prima coloană din dreapta neatinsă')
-o('B02', I, "else if (d === 'dreapta-stanga') { if (2 * i < nx - 1) si = nx - 1 - i; }", "else if (d === 'dreapta-stanga') { if (2 * i < nx) si = nx - 1 - i; }", 'imbinari',
-  'dreapta peste stânga atinge și mijlocul unei laturi pare')
+# B02 era întâi `2 * i < nx` (26.12): echivalentă, fiindcă diferă doar pe coloana din mijloc a unei laturi impare, care se
+# oglindește în ea însăși (si = nx − 1 − i = i); acum o coloană de la mijlocul unei laturi pare rămâne neoglindită.
+o('B02', I, "else if (d === 'dreapta-stanga') { if (2 * i < nx - 1) si = nx - 1 - i; }", "else if (d === 'dreapta-stanga') { if (2 * i < nx - 2) si = nx - 1 - i; }", 'imbinari',
+  'dreapta peste stânga lasă neoglindită coloana de lângă mijloc')
 o('B03', I, "      else if (2 * j < ny - 1) sj = ny - 1 - j;", "      else if (2 * j < ny - 1) sj = ny - 2 - j;", 'imbinari', 'sus peste jos, oglinda mutată cu un rând')
 # Decuparea și îmbinarea spre contur
 o('B04', I, "    const lim = dk * tan;", "    const lim = dk / tan;", 'imbinari', 'teșitura cu cot α în loc de tan α')
@@ -64,7 +66,11 @@ o('B28', A, "  return incearca(v1 < v2 ? v1 : v2, hx, hy, ex, ey, fx, fy, gx, gy
 o('B29', A, "        out[idx] = citeste(k.x0 + (u0 + invS * du) * W, k.y0 + invV * H);", "        out[idx] = citeste(k.x0 + (u0 + invS * du) * W, k.y0 + (1 - invV) * H);", 'anvelopa',
   'stratul întors pe verticală în fâșie')
 o('B30', A, "    fx = fx < bi0 ? bi0 : fx > bi1 ? bi1 : fx;", "", 'anvelopa', 'punctul citit nu se ține în cutie pe X')
+# B31 a scăpat la prima rulare (26.12): nicio probă n-avea un strat cu gaură sub o hartă care nu e identitatea; prinsă de
+# proba nouă „un strat cu o gaură, pe trapez”.
 o('B31', A, "    if (aproape !== aproape) return NaN;", "", 'anvelopa', 'o celulă cea mai apropiată goală nu dă gol')
+o('B36', A, "    const p00 = z00 === z00 ? (1 - tx) * (1 - ty) : 0, p10 = z10 === z10 ? tx * (1 - ty) : 0;", "    const p00 = (1 - tx) * (1 - ty), p10 = z10 === z10 ? tx * (1 - ty) : 0;", 'anvelopa',
+  'golul unei celule vecine intră în medie (gaura crește)')
 o('B32', A, "      if (!(xb >= xa)) continue;\n      const ia = Math.max(0, Math.ceil(xa / c - 0.5 - 1e-9)), ib = Math.min(nx - 1, Math.floor(xb / c - 0.5 + 1e-9));",
   "      if (!(xb >= xa)) continue;\n      const ia = Math.max(0, Math.ceil(xa / c - 0.5 - 1e-9)), ib = Math.min(nx - 1, Math.floor(xb / c - 1.5 + 1e-9));", 'anvelopa',
   'rândul patrulaterului scurtat cu o celulă la dreapta')
