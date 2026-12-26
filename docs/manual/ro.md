@@ -1374,6 +1374,13 @@ față de placă: lângă contur, relieful nu urcă mai sus decât un con care p
 apropie lin stratul, pe o bandă de **Lățimea benzii (mm)** dinăuntrul conturului, de **Înălțimea la contur (mm)** (0 e planul
 zero; mai sus ridică relieful spre contur), cu **Profilul** **Liniar**, **Lin** (fără muchie la capetele benzii) sau **Rotunjit**;
 în afara regiunii, stratul rămâne cum era.
+**Anvelopa între două ghiduri** întinde stratul între două căi deschise alese alături de relief (fiecare o singură cale; jos e
+cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
+lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,
+peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi deschise alese: lățimea lui pe
+lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga);
+**Păstrează proporțiile** mărește și banda cât lungimea. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+Ghidurile care se încrucișează sau o curbă mai strânsă decât jumătatea benzii se refuză, cu motivul.
 
 **Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
 **Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**

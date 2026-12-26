@@ -11,6 +11,11 @@ import type { Document, FormaRelief } from '../model/document.ts';
 import { doarFoaia } from '../model/foi.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { cuStratCopt } from '../model/straturiRelief.ts';
+import type { Contur } from '../geom/conturBaza.ts';
+import { conturGhid } from '../model/ghidAnvelopa.ts';
+import type { ElementLume } from '../model/lume.ts';
+import type { GhidareRelief } from '../relief/anvelopaRelief.ts';
+import { contururiPeGrila } from '../relief/formaPeGrila.ts';
 import type { DirectieOglinda, MargineDecupare, ProfilImbinare } from '../relief/imbinari.ts';
 import { reliefSiContururi } from './reliefForma.ts';
 import { citesteSauReface } from './reliefReteta.ts';
@@ -20,11 +25,27 @@ import { pastreazaStrat } from './reliefStocare.ts';
 export type AlegereImbinare =
   | { readonly fel: 'oglinda'; readonly directie: DirectieOglinda }
   | { readonly fel: 'decupare'; readonly margine: MargineDecupare; readonly unghi: number }
-  | { readonly fel: 'contur'; readonly latime: number; readonly inaltime: number; readonly profil: ProfilImbinare };
+  | { readonly fel: 'contur'; readonly latime: number; readonly inaltime: number; readonly profil: ProfilImbinare }
+  | { readonly fel: 'anvelopa'; readonly ghidare: GhidareRelief }
+  | { readonly fel: 'pe-vector'; readonly proportii: boolean };
 
 export type ImbinareFacuta =
   | { readonly ok: true; readonly forma: FormaRelief | null }
-  | { readonly ok: false; readonly fel: 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'fara-forme' | 'neuniform'; readonly motiv?: string };
+  | { readonly ok: false; readonly fel: 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'fara-forme' | 'neuniform' | 'ghiduri'; readonly motiv?: string };
+
+/**
+ * Căile deschise dintre vectorii aleși (fiecare instanță: o singură formă cu contur, deschisă), în ordinea alegerii, pe foaie:
+ * ghidurile anvelopei, ori vectorul pe care se lipește relieful.
+ */
+export function caiDeschise(lume: readonly ElementLume[], alese: readonly string[], relief: string): Contur[] {
+  const out: Contur[] = [];
+  for (const id of alese) {
+    if (id === relief) continue;
+    const c = conturGhid(lume.filter((e) => e.instanta === id));
+    if (c && !c.inchis) out.push(c);
+  }
+  return out;
+}
 
 /**
  * Îmbinarea `o` pe stratul `idStrat` al elementului-relief `nod` al instanței `instanta` (pe foaia `idFoaie`, lipsă: prima), cu
@@ -40,7 +61,16 @@ export async function imbinarePeRelief(
   if (!s) return { ok: false, fel: 'eroare', motiv: `stratul ${idStrat} lipsește` };
   let imb: Imbinare, scara = 1;
   if (o.fel === 'oglinda') imb = o;
-  else {
+  else if (o.fel === 'anvelopa' || o.fel === 'pe-vector') {
+    // Ghidurile (sau vectorul): căile deschise alese alături, în grila reliefului la scara foii.
+    const cai = caiDeschise(lume, alese, instanta);
+    if (cai.length !== (o.fel === 'anvelopa' ? 2 : 1)) return { ok: false, fel: 'ghiduri' };
+    const g = contururiPeGrila(cai, el.matrice);
+    if (!g.ok) return { ok: false, fel: 'neuniform' };
+    scara = g.scara;
+    const [a, b] = g.contururi;
+    imb = o.fel === 'anvelopa' ? { fel: 'anvelopa', ghiduri: [a!, b!], ghidare: o.ghidare } : { fel: 'pe-vector', cale: a!, proportii: o.proportii };
+  } else {
     // Regiunea: contururile închise ale vectorilor aleși, în grila reliefului la scara foii.
     const a = reliefSiContururi(doc, idFoaie, instanta, nod, alese);
     if (!a.ok) return a;

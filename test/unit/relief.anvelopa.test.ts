@@ -1,0 +1,226 @@
+/**
+ * Anvelopa pe relief (ADR 0382 §5, felia 22.B↑d) și relieful lipit pe vector (§6, felia 22.B↑e), față de oracolul independent
+ * (`test/oracles/imbinari.ts`: inversa căutată prin înjumătățire pe ghidurile exacte) și pe hârtie:
+ * - două linii pe marginile cutiei: identitatea; un trapez și un cort, pe lungime și pe X; două arce concentrice: harta polară;
+ * - pe vector: linia prin mijlocul cutiei, identitatea; un arc: banda dintre arcele Rc ∓ H / 2; cu proporțiile, banda H · L / W;
+ * - aplatizarea ghidurilor: arcele și cubicele sub toleranță; refuzurile (ghidul, pe X, pliul, stratul gol);
+ * - în worker, pe un relief mărit, cu ghidurile de pe foaie.
+ * Sursa e liniară pe cutie, deci biliniarul nucleului o dă exact: diferența vine doar din aplatizare (sub 0,001 mm).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import type { Contur, Punct } from '../../src/geom/conturBaza.ts';
+import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
+import { contururiPeGrila } from '../../src/relief/formaPeGrila.ts';
+import { anvelopaPeStrat, cutiePlina, peVectorStrat, polilinie, TOLERANTA_GHID } from '../../src/relief/anvelopaRelief.ts';
+import { anvelopaO, arcO, segmentO, type CutieO, type GhidO } from '../oracles/imbinari.ts';
+import { aplica, mat, strat, valori } from './ajutor-imbinari.ts';
+
+const linie = (pts: readonly (readonly [number, number])[]): Contur => ({ inchis: false, varfuri: pts.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' } })) });
+/** Arcul trigonometric de rază R din centrul (cx, cy), de la a0 la a1 (radiani), ca un singur segment cu bulge. */
+const arc = (cx: number, cy: number, R: number, a0: number, a1: number): Contur => ({
+  inchis: false,
+  varfuri: [
+    { p: { x: cx + R * Math.cos(a0), y: cy + R * Math.sin(a0) }, s: { tip: 'A', bulge: Math.tan((a1 - a0) / 4) } },
+    { p: { x: cx + R * Math.cos(a1), y: cy + R * Math.sin(a1) }, s: { tip: 'L' } },
+  ],
+});
+
+/** Stratul liniar f pe celulele cutiei [i0, i1] × [j0, j1], gol în rest. */
+function stratCutie(g: { nx: number; ny: number; celula: number }, i0: number, i1: number, j0: number, j1: number, f: (x: number, y: number) => number): Float32Array {
+  const v = new Float32Array(g.nx * g.ny).fill(NaN);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) v[j * g.nx + i] = f((i + 0.5) * g.celula, (j + 0.5) * g.celula);
+  return v;
+}
+
+/**
+ * Nucleul față de oracol, celulă cu celulă: golurile la fel (afară de celulele aflate la `margine` de fâșie, unde aplatizarea
+ * mută granița), valorile la `tol`. Întoarce câte celule pline s-au comparat.
+ */
+function laFelAnvelopa(a: ArrayLike<number>, e: ArrayLike<number>, g: { nx: number; celula: number }, tol: number, ce: string, langaGranita: (x: number, y: number) => boolean): number {
+  let n = 0;
+  for (let k = 0; k < e.length; k++) {
+    const i = k % g.nx, j = (k - i) / g.nx, x = (i + 0.5) * g.celula, y = (j + 0.5) * g.celula;
+    if (langaGranita(x, y)) continue;
+    const z = a[k]!, w = e[k]!;
+    if (w !== w) { assert.ok(z !== z, `${ce}: (${i}, ${j}) trebuia gol, e ${z}`); continue; }
+    assert.ok(z === z && Math.abs(z - w) <= tol, `${ce}: (${i}, ${j}) are ${z}, oracolul ${w}`);
+    n++;
+  }
+  return n;
+}
+
+const g = { nx: 120, ny: 60, celula: 0.5 };
+const f = (x: number, y: number): number => 1 + 0.1 * x - 0.05 * y;
+// Cutia celulelor 10…49 × 5…24: [5, 25] × [2,5, 12,5] mm.
+const sursa = stratCutie(g, 10, 49, 5, 24, f), K: CutieO = { x0: 5, y0: 2.5, x1: 25, y1: 12.5 };
+/**
+ * Sursa citită de nucleu: biliniar între centrele celulelor, cu punctul ținut între centrele celulelor de la marginea cutiei
+ * (spre margine, ultima celulă plină). Pe o sursă liniară: f în punctul ținut.
+ */
+const tine = (x: number, a: number, b: number): number => Math.min(Math.max(x, a), b);
+const fc = (x: number, y: number): number => f(tine(x, 5.25, 24.75), tine(y, 2.75, 12.25));
+
+test('cutia celulelor pline; stratul gol nu are cutie', () => {
+  assert.deepEqual(cutiePlina(sursa, g), K);
+  assert.equal(cutiePlina(new Float32Array(g.nx * g.ny).fill(NaN), g), null);
+});
+
+test('aplatizarea: linia rămâne, arcul și cubica stau sub toleranță; capătul cu x mai mic întâi', () => {
+  assert.deepEqual(polilinie(linie([[3, 1], [1, 2], [0, 0]]), TOLERANTA_GHID), [{ x: 0, y: 0 }, { x: 1, y: 2 }, { x: 3, y: 1 }]);
+  const a = polilinie(arc(30, 4, 10, 0, Math.PI), TOLERANTA_GHID);
+  if (!a) assert.fail('arcul');
+  assert.ok(Math.abs(a[0]!.x - 20) < 1e-9 && Math.abs(a[a.length - 1]!.x - 40) < 1e-9, 'pornit din stânga');
+  for (let k = 0; k + 1 < a.length; k++) {
+    const p: Punct = a[k]!, q: Punct = a[k + 1]!, m: Punct = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    assert.ok(Math.abs(Math.hypot(p.x - 30, p.y - 4) - 10) < 1e-9, `vârful ${k} pe cerc`);
+    assert.ok(10 - Math.hypot(m.x - 30, m.y - 4) <= TOLERANTA_GHID + 1e-12, `coarda ${k} la cel mult toleranța`);
+  }
+  const c: Contur = { inchis: false, varfuri: [{ p: { x: 0, y: 0 }, s: { tip: 'C', c1: { x: 2, y: 8 }, c2: { x: 8, y: -6 } } }, { p: { x: 10, y: 0 }, s: { tip: 'L' } }] };
+  const p = polilinie(c, TOLERANTA_GHID);
+  if (!p) assert.fail('cubica');
+  const B = (t: number): Punct => {
+    const u = 1 - t;
+    return { x: 3 * u * u * t * 2 + 3 * u * t * t * 8 + t * t * t * 10, y: 3 * u * u * t * 8 + 3 * u * t * t * -6 };
+  };
+  // Fiecare punct al cubicei stă la cel mult toleranța de polilinie.
+  for (let s = 0; s <= 1000; s++) {
+    const q = B(s / 1000);
+    let d = Infinity;
+    for (let k = 0; k + 1 < p.length; k++) {
+      const a0 = p[k]!, b0 = p[k + 1]!, dx = b0.x - a0.x, dy = b0.y - a0.y, L2 = dx * dx + dy * dy;
+      const t = Math.max(0, Math.min(1, ((q.x - a0.x) * dx + (q.y - a0.y) * dy) / L2));
+      d = Math.min(d, Math.hypot(a0.x + t * dx - q.x, a0.y + t * dy - q.y));
+    }
+    assert.ok(d <= TOLERANTA_GHID + 1e-12, `cubica la ${s / 1000}: ${d}`);
+  }
+  assert.equal(polilinie({ inchis: true, varfuri: linie([[0, 0], [1, 0], [1, 1]]).varfuri }, TOLERANTA_GHID), null, 'o cale închisă nu e ghid');
+});
+
+test('două linii pe marginile cutiei: identitatea, celulă cu celulă (și cu ghidurile alese invers, scrise invers)', () => {
+  for (const [a, b] of [[linie([[5, 2.5], [25, 2.5]]), linie([[5, 12.5], [25, 12.5]])], [linie([[25, 12.5], [5, 12.5]]), linie([[25, 2.5], [5, 2.5]])]] as const) {
+    for (const ghidare of ['lungime', 'x'] as const) {
+      const r = anvelopaPeStrat(sursa, g, a, b, ghidare);
+      if (!r.ok) assert.fail(r.motiv);
+      for (let k = 0; k < sursa.length; k++) {
+        const z: number = r.valori[k]!, w: number = sursa[k]!;
+        if (w !== w) assert.ok(z !== z, `${k} gol`); else assert.ok(Math.abs(z - w) < 1e-5, `${k}: ${z} față de ${w}`);
+      }
+    }
+  }
+});
+
+test('un trapez (pe lungime) și un cort nesimetric (pe lungime și pe X), față de oracol', () => {
+  const J = segmentO({ x: 10, y: 3 }, { x: 50, y: 6 }), S = segmentO({ x: 15, y: 20 }, { x: 45, y: 28 });
+  const r = anvelopaPeStrat(sursa, g, linie([[10, 3], [50, 6]]), linie([[45, 28], [15, 20]]), 'lungime');
+  if (!r.ok) assert.fail(r.motiv);
+  const nimic = (): boolean => false;
+  assert.ok(laFelAnvelopa(r.valori, anvelopaO(g, J, S, K, fc), g, 2e-5, 'trapezul', nimic) > 1500);
+  // Cortul de jos: (8, 2) → (20, 9) → (52, 2); sus, o linie dreaptă la y = 26, peste toată lățimea cutiei (pe X).
+  const cort = linie([[8, 2], [20, 9], [52, 2]]), sus = linie([[0, 26], [60, 26]]);
+  const L1 = Math.hypot(12, 7), L2 = Math.hypot(32, 7), L = L1 + L2;
+  const Jl: GhidO = (u) => (u * L <= L1 ? { x: 8 + (12 * u * L) / L1, y: 2 + (7 * u * L) / L1 } : { x: 20 + (32 * (u * L - L1)) / L2, y: 9 - (7 * (u * L - L1)) / L2 });
+  const r1 = anvelopaPeStrat(sursa, g, cort, sus, 'lungime');
+  if (!r1.ok) assert.fail(r1.motiv);
+  assert.ok(laFelAnvelopa(r1.valori, anvelopaO(g, Jl, segmentO({ x: 0, y: 26 }, { x: 60, y: 26 }), K, fc), g, 2e-5, 'cortul, pe lungime', nimic) > 1500);
+  // Pe X, x-ul punctului rămâne x-ul cutiei: J(u) e punctul cortului de la x = 5 + 20 u (cortul acoperă [8, 52]: nu acoperă
+  // cutia [5, 25], deci refuzul); cu cortul mutat să o acopere, harta e coloană cu coloană.
+  const r2 = anvelopaPeStrat(sursa, g, cort, sus, 'x');
+  assert.ok(!r2.ok && /ghid/.test(r2.motiv) && /lățime|X/.test(r2.motiv), JSON.stringify(r2));
+  const cort2 = linie([[2, 2], [14, 9], [30, 2]]);
+  const Jx: GhidO = (u) => { const x = 5 + 20 * u; return { x, y: x <= 14 ? 2 + (7 * (x - 2)) / 12 : 9 - (7 * (x - 14)) / 16 }; };
+  const Sx: GhidO = (u) => ({ x: 5 + 20 * u, y: 26 });
+  const r3 = anvelopaPeStrat(sursa, g, cort2, sus, 'x');
+  if (!r3.ok) assert.fail(r3.motiv);
+  assert.ok(laFelAnvelopa(r3.valori, anvelopaO(g, Jx, Sx, K, fc), g, 2e-5, 'cortul, pe X', nimic) > 1500);
+});
+
+test('două arce concentrice (R 10 și 20, din (30, 4)), pe lungime: harta polară, față de oracol și pe hârtie', () => {
+  const cx = 30, cy = 4, R1 = 10, R2 = 20;
+  const r = anvelopaPeStrat(sursa, g, arc(cx, cy, R2, 0, Math.PI), arc(cx, cy, R1, 0, Math.PI), 'lungime');
+  if (!r.ok) assert.fail(r.motiv);
+  // Pornite din capătul cu x mai mic: unghiul merge de la π la 0.
+  const J = arcO(cx, cy, R1, Math.PI, 0), S = arcO(cx, cy, R2, Math.PI, 0);
+  const langa = (x: number, y: number): boolean => {
+    const rr = Math.hypot(x - cx, y - cy);
+    return Math.abs(rr - R1) < 0.01 || Math.abs(rr - R2) < 0.01 || Math.abs(y - cy) < 0.01;
+  };
+  const e = anvelopaO(g, J, S, K, fc);
+  assert.ok(laFelAnvelopa(r.valori, e, g, 2e-4, 'arcele', langa) > 1500);
+  // Pe hârtie: o celulă din inel, la unghiul θ și raza r, ia sursa în (5 + 20 (π − θ) / π, 2,5 + 10 (r − R1) / (R2 − R1)).
+  for (const [i, j] of [[60, 30], [40, 24], [80, 12]] as const) {
+    const x = (i + 0.5) * g.celula, y = (j + 0.5) * g.celula, rr = Math.hypot(x - cx, y - cy), th = Math.atan2(y - cy, x - cx);
+    const u = (Math.PI - th) / Math.PI, v = (rr - R1) / (R2 - R1);
+    assert.ok(Math.abs(r.valori[j * g.nx + i]! - fc(5 + 20 * u, 2.5 + 10 * v)) < 2e-4, `(${i}, ${j})`);
+  }
+});
+
+test('refuzurile: un ghid închis sau fără lungime, pe X un ghid care se întoarce, ghidurile încrucișate (pliul), stratul gol', () => {
+  const sus = linie([[0, 26], [60, 26]]);
+  const r1 = anvelopaPeStrat(sursa, g, { inchis: true, varfuri: linie([[0, 0], [10, 0], [10, 10]]).varfuri }, sus, 'lungime');
+  assert.ok(!r1.ok && /ghid/.test(r1.motiv), JSON.stringify(r1));
+  const r2 = anvelopaPeStrat(sursa, g, linie([[3, 3], [3, 3]]), sus, 'lungime');
+  assert.ok(!r2.ok && /ghid/.test(r2.motiv), JSON.stringify(r2));
+  const r3 = anvelopaPeStrat(sursa, g, linie([[0, 2], [30, 6], [20, 9], [60, 2]]), sus, 'x');
+  assert.ok(!r3.ok && /X/.test(r3.motiv), JSON.stringify(r3));
+  const r4 = anvelopaPeStrat(sursa, g, linie([[5, 2], [55, 28]]), linie([[5, 28], [55, 2]]), 'lungime');
+  assert.ok(!r4.ok && /pli/.test(r4.motiv), JSON.stringify(r4));
+  const r5 = anvelopaPeStrat(new Float32Array(g.nx * g.ny).fill(NaN), g, linie([[5, 2], [55, 2]]), sus, 'lungime');
+  assert.ok(!r5.ok && /gol/.test(r5.motiv), JSON.stringify(r5));
+});
+
+test('pe vector: linia prin mijlocul cutiei, cât lățimea ei, dă identitatea; un arc dă banda dintre arcele Rc ∓ H / 2', () => {
+  const r = peVectorStrat(sursa, g, linie([[5, 7.5], [25, 7.5]]), false);
+  if (!r.ok) assert.fail(r.motiv);
+  for (let k = 0; k < sursa.length; k++) {
+    const z: number = r.valori[k]!, w: number = sursa[k]!;
+    if (w !== w) assert.ok(z !== z, `${k} gol`); else assert.ok(Math.abs(z - w) < 1e-5, `${k}: ${z} față de ${w}`);
+  }
+  const cx = 30, cy = 4, Rc = 15, H = 10;
+  const r2 = peVectorStrat(sursa, g, arc(cx, cy, Rc, 0, Math.PI), false);
+  if (!r2.ok) assert.fail(r2.motiv);
+  const langa = (x: number, y: number): boolean => {
+    const rr = Math.hypot(x - cx, y - cy);
+    return Math.abs(rr - (Rc - H / 2)) < 0.01 || Math.abs(rr - (Rc + H / 2)) < 0.01 || Math.abs(y - cy) < 0.01;
+  };
+  const e = anvelopaO(g, arcO(cx, cy, Rc - H / 2, Math.PI, 0), arcO(cx, cy, Rc + H / 2, Math.PI, 0), K, fc);
+  assert.ok(laFelAnvelopa(r2.valori, e, g, 2e-4, 'pe arc', langa) > 1500);
+  // Cu proporțiile: banda e H · L / W = 10 · 15π / 20 (lățimea cutiei e 20).
+  const Hp = (H * Rc * Math.PI) / 20;
+  const r3 = peVectorStrat(sursa, g, arc(cx, cy, Rc, 0, Math.PI), true);
+  // Banda ar trece de centrul arcului (Hp / 2 > Rc): pliul.
+  assert.ok(Hp / 2 > Rc ? !r3.ok && /pli/.test(r3.motiv) : r3.ok, JSON.stringify(r3.ok ? 'ok' : r3.motiv));
+  const r4 = peVectorStrat(sursa, g, linie([[5, 7.5], [45, 7.5]]), true);
+  if (!r4.ok) assert.fail(r4.motiv);
+  // Linia de 40 mm: banda are 10 · 40 / 20 = 20 mm, centrată pe y = 7,5: (u, v) → (5 + 40 u, 7,5 − 10 + 20 v).
+  const e4 = anvelopaO(g, segmentO({ x: 5, y: -2.5 }, { x: 45, y: -2.5 }), segmentO({ x: 5, y: 17.5 }, { x: 45, y: 17.5 }), K, fc);
+  assert.ok(laFelAnvelopa(r4.valori, e4, g, 2e-5, 'pe linie, cu proporțiile', () => false) > 1500);
+});
+
+test('în worker, pe relieful rotit cu 25° și mărit de 1,5 ori: anvelopa între două linii de pe foaie, pe hârtie', async () => {
+  const m = mat(25, 1.5, false, 60, 20), nx = 48, ny = 40, c = 0.5, gg = { nx, ny, celula: c };
+  const src = stratCutie(gg, 8, 31, 6, 21, (x, y) => 2 + 0.2 * x + 0.1 * y), st = await strat(src, nx, ny);
+  // Ghidurile, pe foaie: marginea de jos a cutiei și o linie paralelă la 1,5 · 12 = 18 mm (sus), duse în grilă: cu cutia de
+  // 8 · 1,5 = 12 mm înălțime pe foaie, stratul se întinde de 1,5 ori pe verticală (în axele reliefului).
+  const [ax, ay] = aplica(m, 4, 3), [bx, by] = aplica(m, 16, 3), [cx1, cy1] = aplica(m, 4, 3 + 12), [dx, dy] = aplica(m, 16, 3 + 12);
+  const gr = contururiPeGrila([linie([[ax, ay], [bx, by]]), linie([[cx1, cy1], [dx, dy]])], m);
+  if (!gr.ok) assert.fail('ghidurile');
+  const r = await reliefInBazin({
+    tip: 'imbinare', nx, ny, celula: c, celulaFoaie: c * gr.scara, strat: { mod: 'aduna', vizibil: true, harta: st.harta, octeti: { ...st.octeti } },
+    imbinare: { fel: 'anvelopa', ghiduri: [gr.contururi[0]!, gr.contururi[1]!], ghidare: 'lungime' },
+  });
+  const v = valori(r, nx, ny).v;
+  // În grilă (mm de grilă): cutia [4, 16] × [3, 11], ghidurile la y = 3 și y = 15: o celulă (x, y) cu 3 < y < 15 ia sursa la
+  // (x, 3 + (y − 3) · 8 / 12).
+  let n = 0;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const x = (i + 0.5) * c, y = (j + 0.5) * c, z = v[j * nx + i]!;
+    if (x < 4 || x > 16 || y < 3 || y > 15) { assert.ok(z !== z, `(${i}, ${j}) gol`); continue; }
+    const ys = 3 + ((y - 3) * 8) / 12;
+    // Biliniarul pe celulele cuantizate: aceeași sursă liniară, la marginea de jumătate de celulă tăiată la cutie.
+    const xs = Math.min(Math.max(x, 4.25), 15.75), yc = Math.min(Math.max(ys, 3.25), 10.75);
+    assert.ok(Math.abs(z - (2 + 0.2 * xs + 0.1 * yc)) < 2e-3, `(${i}, ${j}): ${z}`);
+    n++;
+  }
+  assert.ok(n > 500, `${n} celule`);
+});

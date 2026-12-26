@@ -9,12 +9,14 @@
  *   cu marginea dreaptă, neatins; cu cea teșită la α, |z| cel mult d · tan α, cu semnul lui z (d, distanța exactă la contur).
  * - **Îmbinarea spre contur** (§3, felia 22.B↑c): înăuntru, z′ = h + (z − h) · f(min(1, d / w)), cu f liniar (t), lin
  *   (t²(3 − 2t)) sau rotunjit (√(1 − (1 − t)²)); în afara regiunii, neatins.
+ * - **Anvelopa** (§5, felia 22.B↑d) și **relieful pe vector** (§6, felia 22.B↑e): în `anvelopaRelief.ts`.
  *
  * Doar + − × ÷ √ și comparații: aceeași hartă în Node și în browser (ADR 0310 §3).
  */
 
 import type { Contur } from '../geom/conturBaza.ts';
 import { distanteForma, tanGrade } from './forme.ts';
+import { anvelopaPeStrat, peVectorStrat, type GhidareRelief } from './anvelopaRelief.ts';
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
 
@@ -34,7 +36,11 @@ export type Imbinare =
   /** `unghi` (grade, față de planul plăcii) contează doar la marginea teșită. */
   | { readonly fel: 'decupare'; readonly contururi: readonly Contur[]; readonly margine: MargineDecupare; readonly unghi: number }
   /** Banda de lățimea `latime` (mm, de la contur spre interior) se apropie de înălțimea `inaltime` (mm). */
-  | { readonly fel: 'contur'; readonly contururi: readonly Contur[]; readonly latime: number; readonly inaltime: number; readonly profil: ProfilImbinare };
+  | { readonly fel: 'contur'; readonly contururi: readonly Contur[]; readonly latime: number; readonly inaltime: number; readonly profil: ProfilImbinare }
+  /** Anvelopa (§5): stratul întins între două căi deschise, în orice ordine (jos, cea cu media y mai mică pe lungime). */
+  | { readonly fel: 'anvelopa'; readonly ghiduri: readonly [Contur, Contur]; readonly ghidare: GhidareRelief }
+  /** Relieful pe vector (§6): stratul întins de-a lungul unei căi deschise, centrat pe ea; cu `proportii`, banda e H · L / W. */
+  | { readonly fel: 'pe-vector'; readonly cale: Contur; readonly proportii: boolean };
 
 const finit = (x: number): boolean => Number.isFinite(x);
 
@@ -51,6 +57,10 @@ export function motivImbinare(o: Imbinare): string | null {
       if (!(finit(o.latime) && o.latime > 0)) return 'lățimea benzii trebuie să fie un număr pozitiv';
       if (!finit(o.inaltime)) return 'înălțimea conturului trebuie să fie un număr';
       return PROFILURI_IMBINARE.includes(o.profil) ? null : 'profilul trebuie să fie liniar, lin sau rotunjit';
+    case 'anvelopa':
+      if (!Array.isArray(o.ghiduri) || o.ghiduri.length !== 2) return 'anvelopa cere două ghiduri: două căi deschise';
+      return o.ghidare === 'lungime' || o.ghidare === 'x' ? null : 'ghidarea trebuie să fie pe lungime sau pe X';
+    case 'pe-vector': return typeof o.proportii === 'boolean' ? null : 'proporțiile trebuie să fie da sau nu';
     default: return 'îmbinarea nu e cunoscută';
   }
 }
@@ -85,6 +95,8 @@ export function aplicaImbinare(v: Float32Array, g: Grila, o: Imbinare, _b?: Floa
       if (!d.some((x) => x === x)) return { ok: false, motiv: 'regiunea nu cuprinde centrul niciunei celule a reliefului (doar contururile închise fac regiunea)' };
       return { ok: true, valori: o.fel === 'decupare' ? decupeaza(v, d, o.margine === 'tesita' ? tanGrade(o.unghi) : null) : spreContur(v, d, o.latime, o.inaltime, o.profil) };
     }
+    case 'anvelopa': return anvelopaPeStrat(v, g, o.ghiduri[0], o.ghiduri[1], o.ghidare);
+    case 'pe-vector': return peVectorStrat(v, g, o.cale, o.proportii);
   }
 }
 
