@@ -4753,6 +4753,10 @@
       "ro": "Octeții pierduți la o oprire M0 / M6 și după Oprește închid legătura",
       "en": "Lost bytes at an M0 / M6 stop and after Stop close the connection"
     },
+    "76de4c224779af53": {
+      "ro": "Recenzia lui 3.Bw-9",
+      "en": "The 3.Bw-9 review"
+    },
     "76f1efa4e16054e8": {
       "ro": "Clasicul: acțiunile editării în registru",
       "en": "Classic: the editor actions in the registry"
@@ -6536,6 +6540,10 @@
     "a4d14e07427859de": {
       "ro": "Fișa de lucru tipărită",
       "en": "The printed job sheet"
+    },
+    "a4e9a8cab7e8a385": {
+      "ro": "**Recenzia lui 3.Bw-9** (ADR 0156): curățarea nu mai șterge prin `scoase` lista unei versiuni (curățarea contului se bloca pentru totdeauna), o listă lipsă se spune în jurnal fără să oprească curățarea; nituri în ADR, cod și probe. Otrăvurile: `test/otravuri/3.Bw.py`.",
+      "en": "**The 3.Bw-9 review** (ADR 0156): the cleanup no longer deletes a version’s list through `scoase` (the account’s cleanup would jam forever), a missing list is reported in the log without stopping the cleanup; nits in the ADR, code and tests. Poisons: `test/otravuri/3.Bw.py`."
     },
     "a51bb85a2bf636e3": {
       "ro": "25.4↑c",

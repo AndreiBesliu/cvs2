@@ -24675,3 +24675,10 @@ găuri mai vechi, care fac prea tare promisiunea din ADR 0156 §4. […]”.
 **Completed:** 26.12. Buget la ștergerea urcărilor scoase (restul la curățare), părțile în drum șterse de `trimite`, listele
 versiunilor în spațiu, ordinea scoaterii, reîncercarea lui `incepe`, marcajul cu clipa tranzacției, excepția de index.
 
+
+## 2026-12-26 — 3.Bw-10: recenzia lui 3.Bw-9 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 17:30 UTC: „3.Bw-10. Recenzia lui 3.Bw-9 (`59f5eb9a4`) n-a găsit nicio greșeală cu probabilitate reală în
+producție, dar a găsit una latentă, adusă de felie, cu o stare finală gravă […]”.
+
+**Completed:** 26.12. Lista unei versiuni nu se mai șterge prin `scoase`; o listă lipsă nu mai blochează curățarea; niturile.

@@ -59,7 +59,7 @@ o('N16', A, "if (Date.now() < pana && !pastrate.has(x.nume.slice(0, x.nume.lastI
 o('N17', A, "- (l.deschise ?? URCARI_DESCHISE) + 1));", "- (l.deschise ?? URCARI_DESCHISE)));", 'server', 'plafonul urcărilor deschise lasă una în plus')
 o('N18', A, "const expirate = vechi.filter((d) => intreg(d.get('expira')) < acum);", "const expirate: typeof vechi = [];", 'server',
   'urcările expirate nu pleacă la începere')
-o('N19', 'functions/src/proiecte/curatare.ts', "    await stergePartileUrcarii(db, f, uid, id);\n", '', 'curatare',
+o('N19', 'functions/src/proiecte/curatare.ts', "    await stergePartileUrcarii(db, f, uid, id, Number.POSITIVE_INFINITY, false);\n", '', 'curatare',
   'curățarea lasă părțile urcării scoase, iar oprirea pasului 4 le ține pentru totdeauna')
 o('T09', 'src/cloud/contEditor.ts', "cerere.actiune === 'incheie' ? 320_000 : 120_000", "cerere.actiune === 'incheie' ? 120_000 : 120_000", 'ui',
   'clientul renunță la încheiere înaintea serverului')
@@ -120,6 +120,12 @@ o('M03', A, "'application/octet-stream', TERMEN_SCRIERE_MS);", "'application/oct
 o('M04', A, "      const vechi = (await tx.get(colUrcari(db, uid))).docs.filter((d) => d.id !== urcare.id);", "      const vechi = (await tx.get(colUrcari(db, uid))).docs;", 'server',
   'o reîncercare a lui incepe își scoate propria urcare')
 o('M05', A, "      tx.set(urcare, {", "      tx.create(urcare, {", 'server', 'o reîncercare după un commit ambiguu cade cu ALREADY_EXISTS')
+
+# ── 3.Bw-10: lista unei versiuni nu se șterge prin `scoase`; o listă lipsă nu blochează curățarea ────────────────
+o('V01', C3, "id, Number.POSITIVE_INFINITY, false);", "id);", 'curatare', 'curățarea șterge lista unei urcări din `scoase`, care poate fi a unei versiuni')
+o('V02', A, "if (cuLista) await f.sterge(caleLista(uid, id));", "await f.sterge(caleLista(uid, id));", 'curatare', 'alegerea „fără listă” e ignorată')
+o('V03', C3, "      faraLista = true;\n", '', 'curatare', 'cu o listă lipsă, fișierele nenumite de rest se scot')
+o('V04', C3, "      continue;\n    }\n    const l = JSON.parse", "    }\n    const l = JSON.parse", 'curatare', 'o listă lipsă oprește iar curățarea')
 
 SETURI = {
     # Câte un singur fișier de emulator pe set: două în același `node --test` rulează în paralel pe același emulator și își

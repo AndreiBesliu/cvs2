@@ -377,7 +377,7 @@ test('curățarea oprită de o urcare nouă șterge totuși părțile urcărilor
     dupaInstantaneu: async () => { assert.equal((await incepe('ana', null, 0, schelet(9), [])).stare, 'urca'); },
   });
   const nume = await numeStorage();
-  assert.ok(!nume.some((n) => n.includes(`/${veche.urcare}/`) || n.includes(`liste/${veche.urcare}`)), nume.join('\n'));
+  assert.ok(!nume.some((n) => n.includes(`/${veche.urcare}/`)), nume.join('\n'));
   assert.deepEqual(await fisiereFaraParti('ana'), []);
   assert.equal(r.oprite, 1, 'oprită de urcarea nouă');
 });
@@ -407,4 +407,75 @@ test('curățarea nu scapă urcările trecute în `scoase` în timpul ei', async
     dupaInstantaneu: async () => { await db.doc('curatareProiecte/ana').set({ scoase: FieldValue.arrayUnion('urcare-pierduta') }, { merge: true }); },
   });
   assert.deepEqual((await marcaj('ana'))?.['scoase'], ['urcare-pierduta']);
+});
+
+// Felia 3.Bw-10: din `scoase` ajunge la curățare și o urcare încheiată (lista ei e a versiunii), deci pasul 1 șterge doar
+// părțile; listele nenumite pleacă la pasul 4, pe instantaneu.
+const listaEsteAcolo = async (u: string): Promise<boolean> => (await bucket.file(`proiecte/ana/liste/${u}.json`).exists())[0];
+async function douaCuratari(): Promise<void> {
+  await curata();
+  ceas += ZI_MS;
+  await curata();
+}
+
+test('partea întârziată a unei urcări încheiate, trecută în `scoase`: lista versiunii rămâne, iar curățarea nu se blochează', async () => {
+  const sch = schelet(1);
+  const x = fis(11, 900);
+  const r = await incepe('ana', null, 0, sch, [x]);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  const c = cereriTrimite(r.urcare, [sch, x])[0]!;
+  await fa('ana', c);
+  let inceput = (): void => undefined;
+  const incepe1 = new Promise<void>((ok) => { inceput = ok; });
+  let elibereaza = (): void => undefined;
+  const liber = new Promise<void>((ok) => { elibereaza = ok; });
+  const fI: typeof fisiere = { ...fisiere, scrie: async (cale, o, tip, t) => { inceput(); await liber; await fisiere.scrie(cale, o, tip, t); } };
+  const dbRau = new Proxy(db, {
+    get: (t, k) => k === 'getAll'
+      ? async () => { throw Object.assign(new Error('UNAVAILABLE'), { code: 14 }); }
+      : typeof Reflect.get(t, k) === 'function' ? (Reflect.get(t, k) as () => unknown).bind(t) : Reflect.get(t, k),
+  });
+  const gata = trateazaProiectele(dbRau, fI, 'ana', c, new Date(ceas += 1000));
+  await incepe1;
+  ceas += 11 * 60 * 1000;
+  assert.equal((await incheie('ana', r.urcare)).stare, 'pusa');
+  elibereaza();
+  await gata;
+  assert.deepEqual((await marcaj('ana'))?.['scoase'], [r.urcare]);
+  await douaCuratari();
+  assert.equal(await listaEsteAcolo(r.urcare), true);
+  assert.ok((await descarca('ana', x.f)).equals(x.octeti));
+});
+
+test('o încheiere care își dă commit-ul între citirea urcărilor expirate și ștergerea lor: lista versiunii rămâne', async () => {
+  const sch = schelet(1);
+  const r = await incepe('ana', null, 0, sch, []);
+  if (r.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(r.urcare, [sch])) await fa('ana', c);
+  const expira = (await db.doc(`conturi/ana/urcariProiecte/${r.urcare}`).get()).get('expira') as number;
+  await curataProiectele(db, fisiere, new Date(expira + 1), {
+    dupaExpirate: async () => {
+      assert.equal(((await trateazaProiectele(db, fisiere, 'ana', { actiune: 'incheie', urcare: r.urcare }, new Date(expira - 1000))) as { stare: string }).stare, 'pusa');
+    },
+  });
+  ceas = expira + ZI_MS;
+  await douaCuratari();
+  assert.equal(await listaEsteAcolo(r.urcare), true);
+  assert.ok((await descarca('ana', sch.f)).equals(sch.octeti));
+});
+
+test('o listă de versiune lipsă oricum: curățarea spune în jurnal și merge mai departe, fără să șteargă fișiere', async () => {
+  const comuna = fis(30, 600);
+  const id = await proiectNou('ana', 1, [comuna]);
+  const lista = String(((await db.doc(`conturi/ana/proiecte/${id}`).get()).get('versiuni') as { lista: string }[])[0]!.lista);
+  await bucket.file(`proiecte/ana/liste/${lista}.json`).delete();
+  const veche = await incepe('ana', null, 0, schelet(7), [fis(70, 900)]);
+  if (veche.stare !== 'urca') throw new Error('conflict');
+  for (const c of cereriTrimite(veche.urcare, [schelet(7), fis(70, 900)])) await fa('ana', c);
+  ceas += 25 * ORA;
+  assert.equal((await curata()).conturi, 1);
+  assert.ok(!(await numeStorage()).some((n) => n.includes(`/${veche.urcare}/`)), 'urcarea expirată, curățată');
+  assert.deepEqual(await fisiereCont('ana'), [comuna.f.sha256, schelet(1).f.sha256].sort());
+  assert.ok((await descarca('ana', comuna.f)).equals(comuna.octeti));
+  assert.ok((await db.collection('errorLogs').get()).docs.some((d) => JSON.stringify(d.data()).includes(lista)), 'în jurnal');
 });

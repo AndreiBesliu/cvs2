@@ -53,8 +53,11 @@ cont și tichetele”), aprobată de owner. **Continuă:** ADR 0371 (proiectele 
    - **O parte în drum** când urcarea e scoasă o șterge `trimite` însuși: când scoaterea marcajului găsește urcarea
      ștearsă, șterge părțile tocmai scrise, afară de cele ale fișierelor puse în cont din ea (ori, dacă nu poate, trece urcarea
      în `scoase`).
-   - **Ce ține Storage pe un cont** e astfel cel mult spațiul (fișierele și listele) plus ~3 urcări deschise (fiecare cât
-     îi lipsea, deci sub spațiu) și, până noaptea, resturile: copiile unui fișier pus între timp de altă urcare, listele
+   - **Ce ține Storage pe un cont** e astfel cel mult spațiul (fișierele și listele) plus ~3 urcări deschise și, până
+     noaptea, resturile. O urcare deschisă are obiecte vii cât îi lipsea (aceeași parte, rescrisă, își ține numele), dar
+     `trimite` primește până la de două ori atât (o reîncercare întreagă): cu un bucket care ține obiectele suprascrise sau
+     șterse (ștergere moale), ce se ocupă și se facturează e până la 2 × nevoie pe urcare, deci ~6 × spațiul pentru cele 3,
+     iar cele scoase la rând (60 de urcări pe oră) se adună cât le ține bucket-ul. Resturile: copiile unui fișier pus între timp de altă urcare, listele
      conflictelor, versiunile ieșite din cele păstrate și ce n-a încăput în buget.
 5. **Codul refuzului în `details`** (`shared/refuzuri.ts`, doar tipuri); mesajul în română rămâne, pentru clienții de
    dinainte. Aplicația alege textul (`src/app/refuzProiecte.ts`, `refuzAbonament.ts`), în limba omului; un cod necunoscut
@@ -88,8 +91,13 @@ site-ul. **Indexuri** (3.Bw-9): o excepție pe `urcariProiecte.scrieri` (harta m
   de 1 GiB. `incheie` face 2 × 50 000 de citiri de documente la un proiect mare fără nicio schimbare (`incepe` și reverificarea).
   Pe calea strâmtă (versiunea întreagă n-ar mai încăpea), `incepe` citește documentele fișierelor de două ori, până la
   2 × 50 000, plus o tranzacție.
-- **Marcajul și termenul:** scrierea în Storage are termen de 100 s pe cerere, iar clientul GCS o reia de cel mult trei ori:
-  sub cele 10 minute ale marcajului.
+- **Marcajul și termenul:** scrierea în Storage are termen de 100 s pe cerere, iar `File.save` fără precondiție nu reia
+  cererea (`maxRetries = 0` în `@google-cloud/storage`): sub cele 10 minute ale marcajului.
+- **Listele și `scoase` (3.Bw-10):** curățarea șterge din `scoase` doar părțile. Acolo ajunge și o urcare care a pus o
+  versiune (o parte întârziată cu ștergerea căzută; o expirare în cursă cu `incheie`), iar lista ei e a versiunii. Listele
+  nenumite pleacă la pasul 4, pe instantaneu. Dacă o listă de versiune lipsește totuși din Storage, curățarea o spune în
+  jurnal în fiecare noapte și **nu scoate niciun fișier** al contului (nu știe ce folosește versiunea), dar șterge urcările și
+  obiectele nenumite; spațiul eliberat de versiuni ieșite nu se mai întoarce până nu se repară de mână.
 - **O funcție moartă între scrierea unei părți și scoaterea marcajului**, cu urcarea scoasă între timp: părțile rămân până
   le mătură curățarea (urcarea rămâne în `scoase` cât avea un marcaj proaspăt la scoatere); dacă n-avea, pleacă la pasul 4.
 - **Fișierele unei urcări scoase în mijlocul încheierii** rămân socotite în spațiu până la curățare (nu le numește nicio

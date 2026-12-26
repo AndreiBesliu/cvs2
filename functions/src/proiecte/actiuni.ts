@@ -60,7 +60,10 @@ const LIMITE: LimiteProiecte = { proiecte: PROIECTE_IN_CONT, versiuni: VERSIUNI_
 
 /** Cât poate încă rula un `trimite` care și-a lăsat marcajul: termenul funcției (300 s) cu o margine. */
 export const SCRIERE_MAX_MS = 10 * 60 * 1000;
-/** Termenul unei cereri de scriere în Storage; clientul GCS o reia de cel mult trei ori, deci sub `SCRIERE_MAX_MS`. */
+/**
+ * Termenul unei cereri de scriere în Storage, sub `SCRIERE_MAX_MS`. `File.save` fără precondiție nu reia cererea (`maxRetries = 0`
+ * în `@google-cloud/storage`), deci o scriere nu durează mai mult.
+ */
 const TERMEN_SCRIERE_MS = 100 * 1000;
 /** Cât ține cel mult ștergerea sincronă a părților urcărilor scoase; restul trece la curățarea de noapte. */
 const BUGET_STERGERE_MS = 15 * 1000;
@@ -307,10 +310,14 @@ async function incepe(
 }
 
 /**
- * Părțile și lista unei urcări scoase (documentul ei a fost deja șters, deci nu mai pune fișiere): rămân doar părțile
- * fișierelor puse deja în cont din ea. Se oprește la `pana` (ms, `Date.now()`); întoarce dacă a terminat.
+ * Părțile (și, `cuLista`, lista) unei urcări scoase (documentul ei nu mai există, deci nu mai pune fișiere): rămân doar părțile
+ * fișierelor puse deja în cont din ea. Se oprește la `pana` (ms, `Date.now()`); întoarce dacă a terminat. Fără listă când nu e
+ * sigur că urcarea n-a pus o versiune (lista ar fi a ei): pe cele nenumite le șterge curățarea, pe instantaneu.
  */
-export async function stergePartileUrcarii(db: Firestore, f: Fisiere, uid: string, id: string, pana = Number.POSITIVE_INFINITY): Promise<boolean> {
+export async function stergePartileUrcarii(
+  db: Firestore, f: Fisiere, uid: string, id: string, pana = Number.POSITIVE_INFINITY, cuLista = true,
+): Promise<boolean> {
+  if (Date.now() >= pana) return false;
   const pastrate = new Set((await colFisiere(db, uid).where('urcare', '==', id).get()).docs.map((d) => String(d.get('prefix'))));
   let dupa: string | null = null;
   do {
@@ -320,7 +327,7 @@ export async function stergePartileUrcarii(db: Firestore, f: Fisiere, uid: strin
     if (Date.now() >= pana) return false;
     dupa = pag.urmatoarea;
   } while (dupa !== null);
-  await f.sterge(caleLista(uid, id));
+  if (cuLista) await f.sterge(caleLista(uid, id));
   return true;
 }
 
@@ -358,7 +365,7 @@ async function stergeScrise(db: Firestore, f: Fisiere, uid: string, urcare: stri
 }
 
 async function trimite(
-  db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, l: LimiteProiecte, acum: number,
+  db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, acum: number,
 ): Promise<RaspunsTrimite> {
   const pornit = Date.now();
   await urcareValabila(db, uid, c.urcare, acum);
@@ -625,7 +632,7 @@ export async function trateazaProiectele(
     switch (c.actiune) {
       case 'lista': return await lista(db, uid, t);
       case 'incepe': return await incepe(db, f, uid, c, limite, t);
-      case 'trimite': return await trimite(db, f, uid, c, limite, t);
+      case 'trimite': return await trimite(db, f, uid, c, t);
       case 'incheie': return await incheie(db, f, uid, c.urcare, limite, t);
       case 'descarca': return await descarca(db, f, uid, c.parti);
       default: return await laCos(db, uid, c.actiune, c.proiect, limite, t);
