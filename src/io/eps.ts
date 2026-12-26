@@ -67,6 +67,8 @@ const CAUTARE_GRATUITA = 8;
 const DICTIONARE_MAXIME = 100;
 /** Elementele stivei sau ale unui tablou, octeții unui șir: peste atât, fișierul cere prea multă memorie. */
 const ELEMENTE_MAXIME = 1_000_000;
+/** O subcale copiată la `gsave` (un obiect și un tablou, ~200 de octeți) cântărește cât atâtea operații. */
+const GREUTATE_SUBCALE = 16;
 /** Numele dintr-un refuz (scris de fișier): tăiat. */
 const NUME_IN_REFUZ = 40;
 
@@ -1104,11 +1106,15 @@ class Interpretor {
     return { subcai: [], curenta: null, id: this.idUrmator++, decupaj: false, necunoscut: false };
   }
 
-  /** O copie a căii (pentru `gsave`): vârfurile copiate se numără la plafonul lucrului. */
+  /**
+   * O copie a căii (pentru `gsave`): vârfurile copiate se numără la plafonul lucrului, iar fiecare subcale și fiecare vârf
+   * copiat au greutatea lor în plafonul operațiilor (felia 3.Bx-3: altfel încăpeau în el gigaocteți de copii).
+   */
   private copieCale(c: Cale): Cale {
-    this.numara(c.subcai.length);
+    const varfuri = c.subcai.reduce((t, s) => t + s.varfuri.length, 0);
+    this.numara(GREUTATE_SUBCALE * c.subcai.length + varfuri);
     const subcai = c.subcai.map((s) => ({ ...s, varfuri: [...s.varfuri] }));
-    this.varfuri += subcai.reduce((t, s) => t + s.varfuri.length, 0);
+    this.varfuri += varfuri;
     if (this.varfuri > PLAFON_IMPORT.varfuriLucru) throw new PestePlafon('varfuri');
     const curenta = c.curenta ? (subcai[c.subcai.indexOf(c.curenta)] ?? null) : null;
     return { ...c, subcai, curenta };
