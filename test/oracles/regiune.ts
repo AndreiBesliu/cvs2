@@ -765,9 +765,9 @@ export type Regiune = {
 export type TaieturaNeprofil = {
   readonly idLume: string; readonly operatie: string; readonly tip: string; readonly contur: Contur; readonly peste: number;
   /**
-   * Felia 10.9↑g-9: cât iese tăietura sigur peste contur, când nu se știe exact (`peste` e atunci marginea de sus). La
-   * incrustația cu pereți drepți, locașul e între desenul lărgit cu max(0, s − R_locaș) și desenul lărgit cu ρ + s (umărul
-   * spre exterior, s; fără, s = 0). Lipsă: chiar `peste`.
+   * Felia 10.9↑g-9: cât iese sigur peste contur ce măsoară aplicația, când nu se știe exact (`peste` e atunci marginea de
+   * sus). La incrustația cu pereți drepți, locașul e între desenul lărgit cu s și desenul lărgit cu ρ + s (umărul spre
+   * exterior, s; fără, s = 0; felia g-10). Lipsă: chiar `peste`.
    */
   readonly pesteJos?: number;
 };
@@ -820,19 +820,19 @@ type OperatieNp = {
 const PESTE_GAURIRE = 0.02 / 2 + 0.01;
 
 /**
- * Marginile locașului unei incrustații cu pereți drepți (ADR 0171, ADR 0175 §3), pe hârtie, față de desen: închiderea cu
- * ρ = max(0, r_dop − c) stă în desenul lărgit cu ρ; umărul spre exterior lărgește întâi cu s; deschiderea cu R a nivelului de
- * sus îl lasă cel puțin desenul lărgit cu s − R.
+ * Marginile locașului unei incrustații cu pereți drepți (ADR 0171, ADR 0175 §3), pe hârtie, față de desen (feliile 10.9↑g-9,
+ * g-10). Aplicația măsoară degajările față de locaș (închiderea), care cuprinde tăietura (deschiderea lui cu R stă în el):
+ * locașul nivelului de sus e închiderea cu ρ = max(0, r_dop − c) a desenului lărgit cu s (umărul spre exterior; fără, s = 0),
+ * deci cuprinde desenul lărgit cu s și stă în desenul lărgit cu ρ + s.
  */
 function marginiDreapta(o: OperatieNp): { readonly jos: number; readonly sus: number } | null {
   const i = o.incrustatie;
   if (i?.fel !== 'drept') return null;
   const raza = (d: readonly { readonly scula: { readonly diametru: number } }[]): number => Math.min(...d.map((f) => f.scula.diametru / 2));
-  const rLocas = raza([{ scula: o.scula }, ...(o.rest ?? [])]);
-  const rDop = i.frezeDop && i.frezeDop.length > 0 ? raza(i.frezeDop) : rLocas;
+  const rDop = raza(i.frezeDop && i.frezeDop.length > 0 ? i.frezeDop : [{ scula: o.scula }, ...(o.rest ?? [])]);
   const rho = Math.max(0, rDop - (i.jocLateral ?? 0));
   const s = i.treapta?.spre === 'exterior' ? i.treapta.latime : 0;
-  return { jos: Math.max(0, s - rLocas), sus: rho + s };
+  return { jos: s, sus: rho + s };
 }
 
 /**

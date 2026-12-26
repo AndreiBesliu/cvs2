@@ -95,12 +95,14 @@ test('felia 10.9↑g-9 (cazul 2): fără umăr, închiderea locașului umple col
 });
 
 test('felia 10.9↑g-9: oracolul judecă incrustația dreaptă între marginile pe hârtie ale locașului (umărul)', () => {
-  // Locașul e între desenul lărgit cu max(0, s − R_locaș) (deschiderea cu R a nivelului de sus, lărgit cu s) și desenul lărgit cu
-  // ρ + s: sub prima, „nu”; peste a doua, „da”; între, oricare. Cu s = 2, R = 1,5, ρ = 2,9: „nu” sub g√2 = 1,5.
+  // Locașul (ce măsoară aplicația) e între desenul lărgit cu s și desenul lărgit cu ρ + s (felia g-10: marginea de jos e s, nu
+  // max(0, s − R_locaș), care ține de tăietură, nu de locaș): sub prima, „nu”; peste a doua, „da”; între, oricare. Cu s = 2,
+  // ρ = 2,9: „nu” sub g√2 = 3.
   const umar = (g: number): Vecina => ({ forma: { tip: 'dreptunghi', latime: 20, inaltime: 20, razaColt: 0 }, x: 40 + g, y: 40 + g, op: incrustatie(6, { latime: 2 }) });
   assert.equal(verdictOracol(documentCuVecina(umar(0.9)), 6), 'nu', 'g = 0,9');
   assert.equal(verdictOracol(documentCuVecina(umar(4.2)), 6), 'da', 'g = 4,2: peste ρ + s + 1 = 5,9');
-  for (const g of [2, 2.2]) assert.equal(verdictOracol(documentCuVecina(umar(g)), 6), 'banda', `g = ${g}: între margini`);
+  assert.equal(verdictOracol(documentCuVecina(umar(2)), 6), 'nu', 'g = 2: sub s + 1');
+  assert.equal(verdictOracol(documentCuVecina(umar(2.2)), 6), 'banda', 'g = 2,2: între margini');
   assert.equal(omise(documentCuVecina(umar(4.2))).length, 0, 'aplicația, g = 4,2');
 });
 
@@ -164,7 +166,7 @@ const omiseRelief = (doc: Document, resurse: ResurseRelief): string[] => {
   return j.avertismente.filter((a) => a.includes('prea aproape de altă buclă')).map((a) => a.replace(/^.*colțul /, '').replace(/:.*$/, ''));
 };
 
-test('felia 10.9↑g-9: finisarea reliefului e vecină pentru degajări (dreptunghiul lui; cu „trece”, plus 2R)', async () => {
+test('felia 10.9↑g-9: finisarea reliefului e vecină pentru degajări (dreptunghiul lui; cu „trece”, felia g-10)', async () => {
   const { amprenta, resurse } = await reliefPlat();
   // Cu „perete”, freza taie până în dreptunghi: între discul degajării (care atinge V) și relief rămân g√2; se cere ≥ 1.
   // Înainte, relieful nu era vecină: degajarea rămânea și la g = 0,3 (0,42 mm de relief).
@@ -172,7 +174,7 @@ test('felia 10.9↑g-9: finisarea reliefului e vecină pentru degajări (dreptun
   assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 0.3, 'perete'), resurse), [colt(0.3)], 'perete, g = 0,3');
   assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 0.65, 'perete'), resurse), [colt(0.65)], 'perete, g = 0,65');
   assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 0.75, 'perete'), resurse), [], 'perete, g = 0,75');
-  // Cu „trece”, centrul frezei iese cu R = 2 peste dreptunghi, deci tăietura cu 2R = 4: se cere g√2 ≥ 5, g ≥ 3,5355.
-  assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 3.4, 'trece'), resurse), [colt(3.4)], 'trece, g = 3,4');
-  assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 3.6, 'trece'), resurse), [], 'trece, g = 3,6');
+  // Cu „trece”, felia g-10: grila lărgită cu R, cu colțuri drepte (bila Ø4: (g − 2)√2 ≥ 3); la 3,6, omisă (pe g-9, primită).
+  assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 3.6, 'trece'), resurse), [colt(3.6)], 'trece, g = 3,6');
+  assert.deepEqual(omiseRelief(documentCuRelief(amprenta, 4.2, 'trece'), resurse), [], 'trece, g = 4,2');
 });

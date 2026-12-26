@@ -207,20 +207,48 @@ feluri care taie dincolo de el:
   rămâneau 0,18 mm. Acum degajarea se măsoară față de contururile locașului (`figuraDreapta`, nivelul de sus: îl cuprinde și pe
   cel de jos), cu `peste` = 0; dacă figura e refuzată (programul cade oricum), față de desen, cu marginea ρ + umărul.
 - **Finisarea și degroșarea reliefului sau ale modelului** (ADR 0312, 0313): `lume.ts` le sare din tăieturi, deci nu erau
-  vecine deloc. Acum sunt, cu dreptunghiul fiecărui relief (`chenarElement`): cu marginea „perete”, `peste` = 0; cu „trece”,
-  centrul frezei iese cu R peste dreptunghi, deci tăietura cu cel mult 2R, iar `peste` = 2R (marginea de sus; `zona` doar
-  strânge ce taie).
+  vecine deloc. Acum sunt, cu grila CAM-ului fiecărui relief (corectat de felia g-10, mai jos).
 - **Găurirea:** freza poate fi cu până la 0,02 mm mai mare decât cercul (`TOLERANTA_GAURA`), iar burghiul băncii cade la cel
   mult 0,01 de centru (`EPS_LOC`), deci `peste` = 0,01 + 0,01.
 
-Oracolul nu poate recalcula locașul fără offseturile aplicației, deci îl judecă între marginile lui pe hârtie: tăietura e cel
-puțin desenul lărgit cu max(0, s − R_locaș) (deschiderea cu R a nivelului de sus, lărgit cu s) și cel mult desenul lărgit cu ρ
-+ s. Sub prima margine, „nu”; peste a doua, „da”; între, oricare. Prinde un umăr uitat, nu și închiderea unui colț intrând
-(acolo marginea de jos e desenul). Relieful nu e în oracol: regiunea lui citește doar tăieturile pe contur. Pe o cale cu
-cubice, banda judecății neprofil crește cu 0,001 (aplicația măsoară pe biarce), iar un contur pe care oracolul nu-l poate citi
-cade, nu scoate vecina pe tăcute. Rămâne neacoperit, ca înainte: oracolul judecă după un tabel fel → margini, scris din aceleași
-ADR-uri, deci un fel nou uitat și de aplicație, și de tabel, nu-l prinde; judecata față de mutările programului exportat (cu raza
-frezei după `schimba-scula`) l-ar prinde singură și e felia ei.
+Oracolul nu poate recalcula locașul fără offseturile aplicației, deci îl judecă între marginile lui pe hârtie (felia g-10, mai
+jos). Relieful nu e în oracol: regiunea lui citește doar tăieturile pe contur. Pe o cale cu cubice, banda judecății neprofil
+crește cu 0,001 (aplicația măsoară pe biarce), iar un contur pe care oracolul nu-l poate citi cade, nu scoate vecina pe tăcute.
+Rămâne neacoperit, ca înainte: oracolul judecă după un tabel fel → margini, scris din aceleași ADR-uri, deci un fel nou uitat și
+de aplicație, și de tabel, nu-l prinde; judecata față de mutările programului exportat (cu raza frezei după `schimba-scula`)
+l-ar prinde singură și e felia ei.
+
+**Completarea din 26.12.2026, a doua** (felia 10.9↑g-10, recenziile stivei g-7…g-9).
+- **Relieful și modelul, pe grila CAM-ului.** Vecina e grila pe care o taie finisarea: nx · celulă × ny · celulă, prin
+  matricea elementului; la model, grila ⌈mărime / celulă⌉ (`grilaModel`), nu mărimea din document (la semisfera R15 cu celula
+  4, grila are 32, mărimea 30: programul tăia 2 mm peste dreptunghiul de până acum, cu degajarea primită). Cu „perete”,
+  `peste` = 0. Cu „trece”, centrele liniilor stau în cutia grilei lărgită cu R pe fiecare axă (`reliefFinisare.ts`, `linii`),
+  deci la un colț, pe diagonală, la R√2 de el: tăietura ajunge la R(1 + √2), nu la 2R, cât spunea g-9 (bila Ø6 suprapunea
+  crestătura cu 0,19 mm, plata Ø12 a degroșării cu 1,36). Acum vecina e grila lărgită cu R, cu colțuri drepte, iar `peste` =
+  R: exact cutia centrelor, plus raza. Peretele CAM-ului la mărimea modelului, sau `chenarElement` aliniat cu grila, ar mișca
+  mașina altfel: felia lor, dacă e nevoie.
+- **Intrările unui profil vecin.** Sferturile de cerc ale intrării și ieșirii (ADR 0030 §2) stau între p₀ și p₀ + ρ(n ± t),
+  deci la cel mult ρ de buclă, spre deșeu, iar locul lor se alege abia la program. Până la g-7, pragul D + 1 le acoperea cât
+  ρ ≤ (D − D_vecinei) / 2; g-7 l-a coborât la (D + D_vecinei) / 2 + 1 și a pierdut acoperirea (gaura Ø12 lângă un pătrat tăiat
+  cu Ø3, intrările la raza 3: ieșirea suprapunea crestătura cu 0,22 mm pe toată adâncimea). Pragul față de bucla unui profil
+  cu intrări e acum max(P, min(P + ρ, D + 1)), cu P = (D + D_vecinei) / 2 + 1 și ρ raza cerută (cea mai mare încercată): cu
+  freza vecinei mai subțire, cel puțin cât înainte de g-7 și cât ajunge pentru intrări până acolo; cu freze egale, tot D + 1,
+  ca pe `main`. Adăugat întreg, ρ ar fi omis colțuri și pe foile cu o singură freză (6 programe din corpusul 2.6, din 110), unde
+  intrările cu freze egale rămân limita de mai jos. Oracolul ia ρ din document și aceeași formulă.
+- **Marginile oracolului pentru incrustația dreaptă, exact.** Aplicația măsoară față de locaș (închiderea), care cuprinde
+  tăietura. Locașul nivelului de sus e închiderea cu ρ a desenului lărgit cu s, deci cuprinde desenul lărgit cu s și stă în
+  desenul lărgit cu ρ + s: acestea sunt marginile oracolului. Fraza din g-9 („cel puțin desenul lărgit cu max(0, s − R)”) privea
+  tăietura și nu ținea la colțurile convexe cu s < R.
+- **Viteza:** figura unei incrustații drepte se socotește o dată pe grup, pentru degajări și pentru program, iar vecinele se
+  socotesc doar pe o foaie cu degajări.
+
+Limite scrise, dinainte, la fel pe `main`:
+- o degajare aflată **în interiorul** conturului unei vecine neprofil sau al grilei unui relief nu e judecată: pragul e față
+  de contur; la relief, pernă și textură, interiorul nu e golit tot, deci n-ar fi un gol în care să cadă crestătura;
+- intrările vecinei cu freze egale sau apropiate (ρ > (D − D_vecinei) / 2) pot ajunge cu până la ρ − (D − D_vecinei) / 2 în
+  crestătură: pragul nu trece de D + 1, ca pe `main`;
+- ieșirea unei vecine poate intra în desenul altei tăieturi (condiția c citește doar buclele cu urechi);
+- umărul spre exterior al unei incrustații drepte poate trece peste tăietura principală a unei găuri, fără refuz.
 
 ## Ce am respins
 

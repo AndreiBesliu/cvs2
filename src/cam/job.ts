@@ -1,8 +1,8 @@
-import { esteCaleDeschisa, type Document, type FrezaRest } from '../model/document.ts';
+import { esteCaleDeschisa, type Document, type FrezaRest, type Operatie } from '../model/document.ts';
 import { oglindeste } from '../model/parte.ts';
 import { conturDeTaiat } from './contur.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
-import { chenarElement, conturElement } from '../model/forme.ts';
+import { conturElement } from '../model/forme.ts';
 import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
 import { fundProfil, inaltimeProfil, retragereMuchie } from '../model/profilMargine.ts';
 import { siluetaDinLinii } from '../model/siluetaTinuta.ts';
@@ -43,7 +43,9 @@ import { latimeLaFata, planIncrucisari, traseuIncrucisari, type IntervalOprit } 
 import { perete, regiunePastrata, verificaBanda, verificaTaietura, type Perete } from './regiune.ts';
 import { apropiereContururi, departeCutii, distantaCutii, segmenteCuCutii } from '../geom/apropiere.ts';
 import { arieCuSemn, inverseaza, LINIE, type Contur, type Punct } from '../geom/contur.ts';
-import { aplica } from '../geom/matrice.ts';
+import { aplica, transformaContur } from '../geom/matrice.ts';
+import { conturDreptunghi } from '../geom/conturBaza.ts';
+import { grilaModel } from '../model3d/camp.ts';
 import { cutieContur, depasire, largita, type Cutie, type Depasire } from '../geom/cutie.ts';
 import { curataIntrare } from '../geom/offset.ts';
 import { distantaLaContur, inRegiune } from '../geom/distanta.ts';
@@ -861,6 +863,19 @@ export function programDinDocument(
    * mobilă. Pragul scade când vecina are freza mai subțire (o intrare de pe Ø12 se apropie de o buclă Ø3 până la 8,5, nu 13).
    */
   const pragIntre = (iu: number, ib: number): number => (diametruDe(iu) + diametruDe(ib)) / 2 + MARJA_SCHELET;
+  /**
+   * Cât ies intrările și ieșirile unui profil peste bucla lui (ADR 0030 §2, felia 10.9↑g-10): sferturile de cerc stau între
+   * p₀ și p₀ + ρ(n ± t), deci la cel mult ρ de buclă, spre deșeu; ρ e raza cerută (cea mai mare încercată). Locul lor se alege
+   * abia la program, deci o degajare a altei tăieturi ține și de ele. Până la g-7, pragul D_iu + 1 le acoperea cât
+   * ρ ≤ (D_iu − D_vecinei) / 2; g-7 a coborât pragul la (D_iu + D_vecinei) / 2 + 1 și a pierdut acoperirea. Pragul față de o
+   * vecină cu intrări e acum min(prag + ρ, D_iu + 1), dar nu sub prag: cu freze egale rămâne D + 1, ca pe `main` (intrările
+   * unei vecine cu aceeași freză rămân limita din ADR 0032), cu freza vecinei mai subțire nu scade sub ce era înainte de g-7.
+   */
+  const pragCuIntrari = (iu: number, ib: number): number => {
+    const p = pragIntre(iu, ib), u = taieturi[ib];
+    const rho = ib !== iu && u?.tip === 'profil' && u.intrari ? u.intrari.raza : 0;
+    return Math.max(p, Math.min(p + rho, pragDe(iu)));
+  };
   // Incrustațiile cu pereți drepți (ADR 0171): o regiune pe piesă, instanță și valori, tăiată odată (mai jos, la program).
   const cheieDreapta = (u: Taietura): string => {
     const o = operatieDe(u);
@@ -879,15 +894,29 @@ export function programDinDocument(
   const cutieLista = (cs: readonly Contur[]): Cutie => cs.map(cutieContur).reduce((a, b) => ({
     minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY), maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY),
   }));
+  // Figura fiecărei incrustații cu pereți drepți, o dată pe grup (`cheieDreapta`): degajările o măsoară, programul o taie
+  // (felia 10.9↑g-10: înainte se socotea de două ori).
+  const figuriDreapte = new Map<string, ReturnType<typeof figuraDreapta>>();
+  const figuraGrupului = (u: Taietura, o: Operatie): ReturnType<typeof figuraDreapta> => {
+    const cheie = cheieDreapta(u);
+    let f = figuriDreapte.get(cheie);
+    if (!f) {
+      f = figuraDreapta(taieturi.filter((x) => x.tip === 'buzunar' && cheieDreapta(x) === cheie).map(conturDe), o);
+      figuriDreapte.set(cheie, f);
+    }
+    return f;
+  };
+  // Doar când are pe cine judeca: o foaie fără degajări pe profile nu-și socotește vecinele (felia 10.9↑g-10).
+  const cuDegajari = taieturi.some((u) => u.tip === 'profil' && u.colturi !== null && u.colturi !== undefined);
   const locasuri = new Map<string, Neprofil>();
-  const neprofil: ReadonlyArray<Neprofil | null> = taieturi.map((u) => {
+  const neprofil: ReadonlyArray<Neprofil | null> = !cuDegajari ? [] : taieturi.map((u) => {
     if (u.tip === 'profil') return null;
     const o = operatieDe(u), c = conturDe(u);
     if (u.tip === 'buzunar' && o?.incrustatie?.fel === 'drept') {
       const cheie = cheieDreapta(u);
       let n = locasuri.get(cheie);
       if (!n) {
-        const f = figuraDreapta(taieturi.filter((x) => x.tip === 'buzunar' && cheieDreapta(x) === cheie).map(conturDe), o);
+        const f = figuraGrupului(u, o);
         const v = valoriIncrustatieDreapta(o);
         const cs = f.ok ? contururiRegiuni(f.figura.locas) : [c];
         const peste = f.ok ? 0 : (v?.rho ?? 0) + (o.incrustatie.treapta?.spre === 'exterior' ? o.incrustatie.treapta.latime : 0);
@@ -903,16 +932,23 @@ export function programDinDocument(
     return { contururi: [c], cutie: cutieContur(c), peste };
   });
   /**
-   * Finisările și degroșările reliefului (sau ale modelului) de pe foaie (felia 10.9↑g-9): nu sunt tăieturi pe contur (`lume.ts`
-   * le sare), dar taie în dreptunghiul fiecărui relief al lor; cu marginea „trece”, centrul frezei iese cu R peste el
-   * (`reliefFinisare.ts`, liniile), deci tăietura, cu cel mult 2R. `zona` doar strânge ce taie, deci dreptunghiul rămâne marginea.
+   * Finisările și degroșările reliefului (sau ale modelului) de pe foaie (feliile 10.9↑g-9, g-10): nu sunt tăieturi pe contur
+   * (`lume.ts` le sare), dar taie în grila CAM-ului fiecărui relief al lor: nx · celulă × ny · celulă, prin matricea elementului
+   * (la model, grila ⌈mărime / celulă⌉, `grilaModel`, nu mărimea din document). Cu marginea „trece”, centrele liniilor stau în
+   * cutia grilei lărgită cu R pe fiecare axă (`reliefFinisare.ts`, `linii`): la un colț, pe diagonală, centrul ajunge la R√2 de
+   * el. Deci vecina e grila lărgită cu R, cu colțuri drepte, iar `peste` = R. `zona` doar strânge ce taie.
    */
-  const vecineRelief: readonly Neprofil[] = finisari.flatMap((f) => {
+  const vecineRelief: readonly Neprofil[] = !cuDegajari ? [] : finisari.flatMap((f) => {
     const fin = f.operatie.tip === 'degrosare' ? f.operatie.degrosare : f.operatie.finisare;
-    const peste = fin?.margine === 'trece' ? f.operatie.scula.diametru : 0;
+    const R = f.operatie.scula.diametru / 2;
+    const trece = fin?.margine === 'trece';
     return f.reliefuri.map((r) => {
-      const c = chenarElement(r);
-      return { contururi: [c], cutie: cutieContur(c), peste };
+      const fo = r.forma;
+      const g = fo.tip === 'model' ? grilaModel(fo.marime, fo.celula) : { nx: fo.nx, ny: fo.ny };
+      const W = g.nx * fo.celula, H = g.ny * fo.celula, m = r.matrice;
+      const e = trece ? R / Math.sqrt(Math.abs(m.a * m.d - m.b * m.c)) : 0;
+      const c = transformaContur(conturDreptunghi(-e, -e, W + 2 * e, H + 2 * e, 0), m);
+      return { contururi: [c], cutie: cutieContur(c), peste: trece ? R : 0 };
     });
   });
   /** O degajare a tăieturii iu (drumul x) stă la cel puțin R_iu + peste + 1 de ce taie vecina neprofil n (feliile 10.9↑g-8, g-9). */
@@ -962,7 +998,7 @@ export function programDinDocument(
       // ea de fapt.
       const departe = bucleToate.every((bb, ib) => (neprofil[ib]
         ? departeDeNeprofil(drum, cutie, iu, ib)
-        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragIntre(iu, ib)))))
+        : bb.every((_, jb) => (ib === iu && jb === j) || departeDeBucla(drum, cutie, ib, jb, pragCuIntrari(iu, ib)))))
         && vecineRelief.every((n) => departeDe(drum, cutie, iu, n));
       segmente ??= segmenteCuCutii(element);
       rez.push({ d, j, drum, cutie, departe, pereti: departeDePereti(element, u.latura, R, d, MARJA_SCHELET, segmente) });
@@ -1402,8 +1438,7 @@ export function programDinDocument(
         const cheie = cheieDreapta(t);
         if (drepteFacute.has(cheie)) continue;
         drepteFacute.add(cheie);
-        const ale = taieturi.filter((u) => u.tip === 'buzunar' && cheieDreapta(u) === cheie);
-        const f = figuraDreapta(ale.map(conturDe), op);
+        const f = figuraGrupului(t, op);
         if (!f.ok) return { ok: false, motiv: `${t.idLume}: ${f.motiv}` };
         for (const a of f.figura.avertismente) avertismente.push(`${t.idLume}: ${a}`);
         // În trepte (ADR 0175 §3): întâi nivelul de sus, până la umăr (d), apoi deschiderea, de la d la D (trecerile ei pornesc

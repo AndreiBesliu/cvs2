@@ -23,7 +23,7 @@ o('H03', I, "        const Dk = diam?.[k] ?? D;", "        const Dk = D;", 'orac
 o('H04', I, "        const drum = latura === 'pe-linie' ? t.contur!.primitive : t.contur!.drumIdeal(Dk / 2, latura);", "        const drum = latura === 'pe-linie' ? t.contur!.primitive : t.contur!.drumIdeal(D / 2, latura);", 'oracol', 'lumea() cu D-ul buclei, dar traseul cu raza tăieturii judecate')
 o('H05', R, "    dd.push(t.scula?.diametru ?? NaN);", "    dd.push(NaN);", 'oracol', 'regiunea nu ține diametrele (oracolele revin la un singur D)')
 # Oracolul degajărilor: raza fiecărei tăieturi.
-o('H06', D, "    const P = (2 * x.R + b.D) / 2 + MARJA_SCHELET;", "    const P = 2 * x.R + MARJA_SCHELET;", 'pe', 'judecaFoaia, condiția a față de bucle, cu pragul vechi')
+o('H06', D, "    const P0 = (2 * x.R + b.D) / 2 + MARJA_SCHELET;", "    const P0 = 2 * x.R + MARJA_SCHELET;", 'pe', 'judecaFoaia, condiția a față de bucle, cu pragul vechi')
 o('H07', D, "        const exact = latura === 'pe-linie' ? t.contur.primitive : t.contur.drumIdeal(Rk, latura);", "        const exact = latura === 'pe-linie' ? t.contur.primitive : t.contur.drumIdeal(R, latura);", 'pe', 'buclele foii cu raza dată porții, nu a frezei lor')
 o('H08', D, "        const gasite = colturiDeDegajat(t.contur, latura, sens, Rk, col.tip);", "        const gasite = colturiDeDegajat(t.contur, latura, sens, R, col.tip);", 'pe', 'colțurile fiecărei tăieturi cu raza dată porții')
 

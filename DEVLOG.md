@@ -24700,3 +24700,18 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+
+## 2026-12-26 — Felia 10.9↑g-10: degajările lângă relief pe grilă și lângă intrările vecinei (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile stivei 10.9↑g-7…g-9: relieful cu „trece” la colț (2R nu ajunge: R(1 + √2)),
+modelul cu mărimea în loc de grilă, intrările unei vecine profil cu freza mai subțire (regresia lui g-7), probele lipsă
+(degroșarea, modelul, incrustația din mai multe contururi), exportul dublat pe incrustațiile drepte, ADR 0032.
+
+**Started:** 26.12, 15:07.
+
+**Completed:** 26.12, 16:29. Relieful și modelul: grila CAM-ului, lărgită cu R cu colțuri drepte la „trece”, plus R. Intrările:
+pragul față de bucla unui profil cu intrări e max(P, min(P + ρ, D + 1)), în aplicație și în oracol (cu ρ întreg, 6 programe
+ale corpusului 2.6, cu o singură freză, ar fi omis colțuri pe care `main` le taie). Figura incrustației drepte o dată pe grup,
+vecinele doar pe o foaie cu degajări. Marginile oracolului pentru locaș: desenul lărgit cu s, desenul lărgit cu ρ + s. ADR 0032,
+completarea a doua, cu limitele. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
