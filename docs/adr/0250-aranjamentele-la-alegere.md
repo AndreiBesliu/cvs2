@@ -909,5 +909,6 @@ Recenzia lui 28.1↑v-7 (`b0efb82d6`) a găsit că cele trei reparații merg, da
 
 Pornirea, neschimbată. Proba întâi: `tastatura.ferestre.spec.ts` (paleta cu mausul și Enter pe „Grila”, pe „Dreptunghi” și pe
 un rând oprit, în Insule, Atelier și Clasic; Ctrl+K și un clic pe „Grila”), `clasic.meniuri.spec.ts` (titlul din care s-a
-ales), toate roșii pe `b0efb82d6`. **Otrăvurile:** `test/otravuri/28.1v-8.py`, N / N; Y03, Y07, Y08, Y09 (28.1v-7) și R02
-(28.1v-3), mutate.
+ales), toate roșii pe `b0efb82d6`. **Otrăvurile:** `test/otravuri/28.1v-8.py`, 5 / 5 (Z05, scăpată la prima rulare, prinsă după proba unui clic pe un rând
+oprit; Z04, paza care scotea paleta din ferestrele așteptate, retrasă cu paza, care era moartă); lista lui 28.1v-7, rulată din
+nou, 7 / 7 (Y03, Y07, Y08, mutate; Y09 retrasă: „orice tastă” și „Enter” dau acum același lucru); R02 (28.1v-3), mutată, prinsă.
