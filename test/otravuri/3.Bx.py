@@ -65,7 +65,6 @@ o('W03', WF, "    if (lungime > PLAFON_WOFF) throw new FontStricat(`tabelul ${k}
 o('P05', PD, '      trepte++;\n      this.consuma(COST_PDF.treapta + date.length);\n    }\n    if (trepte === 0) this.consuma(COST_PDF.treapta + date.length);', '    }\n    this.consuma(COST_PDF.treapta + date.length);', 'pdf', 'doar ieșirea ultimului filtru intră în total')
 o('P06', PD, '    if (this.decodati > PLAFON_DECODARE.total) throw', '    if (this.decodati > 8 * PLAFON_DECODARE.total) throw', 'pdf', 'totalul fișierului de 8 ori mai mare')
 PF = 'src/io/pdf.ts'
-o('P07', PF, "    if (gata !== null) w.doc.consuma(gata.length);\n", '', 'pdf', 'formele refolosite nu mai costă nimic')
 o('P08', PF, '    w.formeDecodate.set(f, date);\n', '', 'pdf', 'fiecare Do decodează din nou')
 # ── DXF ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('D01', DX, '  if (bloc.entitati.length === 0) return;\n', '', 'dxf', 'blocul gol cu 10^18 celule se parcurge')
@@ -120,7 +119,7 @@ o('B06', PF, "        doc.consuma(COST_PDF.do);\n", '', 'stare', 'Do nu mai intr
 o('B07', PF, "        if (stiva.length >= NIVELURI_MAXIME.q) throw new PestePlafon('adancime');\n", '', 'stare', 'q fără plafon')
 o('B08', PF, "    if (marcat.length >= NIVELURI_MAXIME.marcat) throw new PestePlafon('adancime');\n", '', 'stare', 'conținut marcat fără plafon')
 o('B09', PF, "if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: e.detaliu,", "if (e instanceof PestePlafon) return { ok: false, cod: 'plafon', detaliu: 'varfuri',", 'stare', 'refuzul nivelurilor spus ca vârfuri')
-o('B10', PF, "    date = null;\n    w.doc.marcheazaStricat(f);", "    date = null;", 'clasa', 'forma de nedecodat nu se numără')
+o('B10', PF, "    date = null;\n    w.doc.marcheazaStricat(f);", "    date = null;", 'pdf', 'forma de nedecodat nu se numără')
 o('B11', PD, "export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(plafon);", "export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(2 ** 40);", 'pdf', 'ASCIIHex fără plafon în ieșire')
 o('B12', PD, "export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(plafon);", "export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(2 ** 40);", 'pdf', 'ASCII85 fără plafon în ieșire')
 o('B13', PD, "return { date: pentruPastrat(date, f.date), codec, parametri: dpCodec };", "return { date, codec, parametri: dpCodec };", 'pdf', 'octeții decodați duc bufferul de lucru')
@@ -143,7 +142,7 @@ o('G10', PD, "      if (z - this.pos > PLAFON_STRUCTURA.jeton) throw new PdfPest
 o('G11', PD, "    if (n > PLAFON_STRUCTURA.jeton) throw new PdfPestePlafon('un jeton prea lung', 'structura');\n", '', 'clasa', 'șir hex fără plafon')
 o('G12', L, "  if (la - de > JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');\n", '', 'clasa', 'jeton EPS fără plafon')
 o('G13', L, "      if (this.n >= JETON_MAXIM) throw new EroarePs('limitcheck: jeton prea lung');\n", '', 'clasa', 'șir EPS fără plafon')
-o('G14', PF, "    if (curenta && curenta.desenate === 0) subcai.pop();\n", '', 'clasa', 'un m după m adună subcăi')
+o('G14', PF, "if (curenta && curenta.desenate === 0) curenta = subcai[subcai.length - 1] = goala(p);\n    else curenta", "curenta", 'clasa', 'un m după m adună subcăi')
 o('G15', PF, "    if (!curenta || curenta.desenate === 0) return;\n    curenta.autor", "    if (!curenta) return;\n    curenta.autor", 'clasa', 'h pe o subcale goală adaugă una')
 o('G16', PF, "    doc.consuma(COST_PDF.subcale);\n", '', 'clasa', 'subcăile gratis')
 o('G17', PD, "          let x = citite.get(off);", "          let x: { readonly v: Val } | null | undefined = undefined;", 'clasa', 'offsetul repetat se citește de fiecare dată')

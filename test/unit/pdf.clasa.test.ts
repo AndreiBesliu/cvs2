@@ -122,6 +122,11 @@ test('h pe o subcale goală nu adaugă subcăi', async () => {
   assert.equal(await verdict(comprimata(`0 0 m ${'h '.repeat(7_000_000)}${LINIE}`)), 'ok');
 });
 
+test('un m după alt m înlocuiește subcalea goală, fără să adune', async () => {
+  // Cu o subcale în plus la fiecare m, cele 6 milioane ar trece de buget; înlocuite, sunt doar jetoane (vreo 360 MB din 512).
+  assert.equal(await verdict(comprimata(`${'0 0 m '.repeat(6_000_000)}${LINIE}`)), 'ok');
+});
+
 test('subcăile fără vârfuri intră în buget', async () => {
   // O linie de lungime zero: subcalea se ține, dar n-are vârfuri.
   assert.equal(await verdict(comprimata(`${'0 0 m 0 0 l '.repeat(100_000)}${LINIE}`)), 'ok');
@@ -160,10 +165,13 @@ test('reconstruirea e liniară în fluxuri fără endstream și în valori neîn
     }
     return best;
   };
-  for (const obiect of ['<< >> stream\nxxxxxxxx', '(aaaaaaaaaaaaaaaaaaaa', '<< /A [ ( <<', 'trailer << /x ']) {
-    // De patru ori mai multe obiecte: liniar face ×4, pătratic ×16. Relativ, deci la fel pe o mașină încărcată.
-    const mic = await timp(3000, obiect), mare = await timp(12_000, obiect);
-    assert.ok(mare < 9 * mic + 500, `${obiect}: ${mic.toFixed(0)} → ${mare.toFixed(0)} ms`);
+  // Fluxuri fără „endstream”: de patru ori mai multe, liniar ×4, pătratic ×16. Relativ, deci la fel pe o mașină încărcată.
+  const flux8 = '<< >> stream\nxxxxxxxx';
+  const mic = await timp(3000, flux8), mare = await timp(12_000, flux8);
+  assert.ok(mare < 9 * mic + 500, `${mic.toFixed(0)} → ${mare.toFixed(0)} ms`);
+  // Valori neînchise: citite doar până la obiectul următor, deci nu trec de buget, oricâte ar fi.
+  for (const obiect of ['(aaaaaaaaaaaaaaaaaaaa', '<< /A [ ( <<', 'trailer << /x ']) {
+    assert.equal(await verdict(fisier(12_000, obiect)), await verdict(fisier(1, '()')), obiect);
   }
 });
 
@@ -196,6 +204,16 @@ test('același flux de nedecodat, de două ori în /Contents și ca formă, se n
   const r = await citestePdf(b);
   assert.ok(r.ok);
   assert.equal(r.avertismente['fluxuri-stricate'], 1);
+  // Doar în /Contents.
+  const c = await citestePdf(pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R 5 0 R] >>',
+    flux('/Filter /FlateDecode', 'nu e zlib'),
+    flux('', LINIE),
+  ]));
+  assert.ok(c.ok);
+  assert.equal(c.avertismente['fluxuri-stricate'], 1);
 });
 
 /* ── Pragurile ─────────────────────────────────────────────────────────────────────────────────────────────────────── */

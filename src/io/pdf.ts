@@ -256,14 +256,11 @@ const FORME_TINUTE = 64 * 1024 * 1024;
 
 /**
  * Conținutul unui Form XObject, decodat o dată oricâte `Do` îl desenează (null: flux stricat). Fiecare desenare în plus
- * intră în totalul fișierului, cât lungimea lui: interpretarea costă și când decodarea nu.
+ * costă la lexer, octet cu octet, cât e citită.
  */
 async function formaDecodata(w: Lucru, f: Flux): Promise<Uint8Array | null> {
   const gata = w.formeDecodate.get(f);
-  if (gata !== undefined) {
-    if (gata !== null) w.doc.consuma(gata.length);
-    return gata;
-  }
+  if (gata !== undefined) return gata;
   let date: Uint8Array | null;
   try {
     date = await w.doc.decodeaza(f);
@@ -307,16 +304,18 @@ async function interpreteaza(
   const c = new Cititor(new Lexer(continut, 0, doc), false);
   const nr = (k: number): number => numar(operanzi[operanzi.length - k], 0);
   const pct = (x: number, y: number): Punct => aplica(D, { x, y });
+  const goala = (p: Punct): Subcale => ({ start: p, cur: p, varfuri: [], desenate: 0, autor: false });
   const subcale = (p: Punct): Subcale => {
     doc.consuma(COST_PDF.subcale);
-    const s: Subcale = { start: p, cur: p, varfuri: [], desenate: 0, autor: false };
+    const s = goala(p);
     subcai.push(s);
     return s;
   };
   // Un `m` după alt `m` (sau după `h`) îl înlocuiește (§8.5.2.1): o subcale fără segmente nu se adună.
   const muta = (p: Punct): void => {
-    if (curenta && curenta.desenate === 0) subcai.pop();
-    curenta = subcale(p);
+    // Cea goală e mereu ultima: locul ei e refolosit, fără să se adune nimic.
+    if (curenta && curenta.desenate === 0) curenta = subcai[subcai.length - 1] = goala(p);
+    else curenta = subcale(p);
   };
   const segment = (s: Varf['s'], capat: Punct): void => {
     if (!curenta) muta(capat);

@@ -30,7 +30,8 @@ test('o formă nu scoate din conținutul marcat al paginii și nu lasă nimic î
 });
 
 test('10 000 de niveluri marcate nu scumpesc fiecare Do', async () => {
-  const dofuri = '/F Do '.repeat(200_000);
+  // Do cheamă stiva o dată pe formă; `sh` doar întreabă dacă e ascuns, aproape fără cost.
+  const dofuri = `${'/F Do '.repeat(200_000)}${'sh '.repeat(500_000)}`;
   const masoara = async (marcaje: number): Promise<number> => {
     const b = cuForma(`${'/T BMC '.repeat(marcaje)}${dofuri}${LINIE}`, '');
     let best = Infinity;
