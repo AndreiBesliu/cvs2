@@ -156,3 +156,28 @@ Fie ẑ = z, sau 0 pentru un gol citit ca 0.
 - o tușă nu se vede fluid pe relieful cel mai mare (8192², raza cea mai mare): atunci se măsoară și se micșorează cadrul (blocurile
   reduse), nu se schimbă contractul pensulelor;
 - owner-ul vrea sculptura pe compus (răspunsul 4b), sau în vederea 3D (5b).
+
+## Implementarea (22.A↑a–c, 26.12)
+
+- **22.A↑a** (`src/relief/sculptura.ts`, cererea `sculptura` din `src/jobs/calculRelief.ts`): oracolul pe hârtie
+  (`test/oracles/sculptura.ts`, fără importuri din `src/`) și probele, scrise întâi și văzute căzând; adaugă, scoate, netezește.
+- **22.A↑b**: șterge (spre dedesubt sau spre zero) și întinde, în partea pură și în worker; probele (`relief.sculptura.intinde.test.ts`)
+  au căzut 6 / 6 înaintea codului.
+- **22.A↑c** (`src/app/ModSculptura.tsx`, adus la cerere, cu `sculpturaDesen.ts` și `reliefSculptura.ts`): „Sculptează…” în
+  secțiunea Relieful trimite evenimentul ferestrei `cncvs2-sculptura`, iar editarea pornește modul, cu editorul oprit cât ține.
+  Peticul văzut e desenul workerului, pixel cu pixel (proba pe toată grila, cu reducerea 1 și 2 și pe o felie), iar tușa intră în
+  document prin `document.forma`, ca un pas de anulare, cu stratul copt (`cuStratCopt`) sau cu stratul nou (`cuStratNou`).
+
+Hotărâte la implementare, cu motivul (owner-ul le poate întoarce):
+
+- **Un strat ales care pleacă** (anularea stratului nou de sculptură, o ștergere) întoarce ținta la „Strat nou de sculptură”, nu
+  la stratul de sus: o tușă nu atinge niciodată un strat pe care omul nu l-a ales. Alternativa: stratul de sus, cum e la pornire.
+- **O tușă începută pe „Strat nou”** cât prima tușă a lui era încă la rând merge pe stratul făcut de aceea (workerul o refă din
+  puncte, peste dalele lui), deci tușele trase repede dau un singur strat nou. Ținta nu se poate schimba altfel cât sunt tușe la
+  rând (alegerea altui strat așteaptă coada).
+- **Marginile razei** (o jumătate de celulă … 512 celule) se spun în mm pe foaie, în limba omului, înaintea tușei
+  („Pe acest relief, raza e între 1,25 și 1280 mm.”), nu prin motivul nucleului (în română). Înălțimea, cel mult 1 000 mm.
+- **Tastele modului:** `[` și `]` schimbă raza cu o zecime (÷ 1,1 și × 1,1, la trei cifre), spațiul ținut mută foaia, Escape și
+  **Gata** ies. Cursorul pânzei e o cruce, cu cercul pensulei la mărimea razei.
+- **Mărimea:** pornirea, neschimbată (117,3 kB; cu ușa 124,2, cu Atelierul 124,7 / 125); totalul 1 250,2 → 1 262,1 / 1 400 kB
+  (+11,9: bucata modului ~9,3 kB gzip cu CSS-ul, partea pură și în workerul reliefului).

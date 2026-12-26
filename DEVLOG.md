@@ -24659,3 +24659,17 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+## 2026-12-26 — Felia 22.A↑: sculptura reliefului (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, după cererea owner-ului din 26.12 („Vreau sa avansam mai repede pa partea de 3d in
+general”, cu „Sculptare (Recommended)” și „Cu recomandările (Recommended)”): felia 22.A↑, rândul 74 din prag, ADR 0381; pensule
+pe un strat de relief, pe planșă (netezire, adăugare și scoatere, ștergere, întindere), fiecare tușă un pas de anulare, fără să
+crească pornirea.
+
+**Started:** 26.12, 13:50 UTC.
+
+**Completed:** 26.12. ADR 0381 (propus și acceptat cu recomandările 1a–7a); 22.A↑a (partea pură: adaugă, scoate, netezește;
+cererea `sculptura` a workerului), 22.A↑b (șterge și întinde), 22.A↑c (modul Sculptează, adus la cerere). Probele întâi, roșii;
+otrăvurile `test/otravuri/22.A.py`. Pornirea neschimbată (117,3 kB; cu Atelierul 124,7 / 125); totalul 1 250,2 → 1 262,1 /
+1 400 kB. Documentul rămâne v47.
