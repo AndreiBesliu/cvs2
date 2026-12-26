@@ -24764,3 +24764,56 @@ operatorii fără cost, `q` fără plafon, ASCII85 / ASCIIHex, `gsave` în EPS, 
 **Completed:** 26.12, 17:22. Cele șapte puncte (ADR 0157, la zi), cu `main` adus (unirea 364). Otrăvurile: cele 61 ale fișierelor
 atinse, din `3.Bx`, toate prinse (B14 scăpase la prima rulare, prinsă după ce proba decodează un flux de două ori).
 Pornirea 117,3 kB (neschimbată), totalul 1 251,1 / 1 400 kB.
+
+## 2026-12-24 — Felia 28.1↑v-7: gestul care alege, din bara de meniuri și din paletă (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-6 (`4fb06c224`), fără nimic important: trei mărunțișuri (bara de
+meniuri a Clasicului, gemenii rolurilor redenumiți, paleta), „la ritmul tău”, fără nimic în plus în pornire.
+
+**Started:** 24.12, 19:15.
+
+**Completed:** 24.12. Toate trei. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-7.py`.
+
+## 2026-12-26 — Felia 28.1↑v-8: paleta deschisă cu mausul nu mai ia focusul tastaturii (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-7 (`b0efb82d6`): o regresie importantă adusă de v-7 (paleta
+deschisă cu mausul, Enter pe o comandă fără fereastră, focusul pe butonul paletei) și un mărunțiș (titlul din care s-a ales,
+în bara Clasicului); cu `main` adus (`cf559288b`).
+
+**Started:** 26.12, 09:10.
+
+**Completed:** 26.12. Amândouă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-8.py`.
+
+## 2026-12-26 — Felia 28.1↑v-9: alegerea din paletă nu trece la o fereastră deschisă fără gest (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-7 și v-8 (`f643dfb67`): alegerea rămasă în așteptare după un rând
+fără fereastră o lua o fereastră deschisă fără gest (un SVG lăsat pe planșă, o fereastră cerută de o extensie); „Fă 28.1↑v-9
+peste v-8; unesc v-7…v-9 împreună.”
+
+**Started:** 26.12, 11:05.
+
+**Completed:** 26.12. Tragerea unui fișier, un mesaj și focusul intrat în cadrul unei extensii șterg alegerea. Pornirea
+neschimbată. Otrăvurile: `test/otravuri/28.1v-9.py`.
+
+## 2026-12-26 — Felia 28.1↑v-10: regula focusului după paletă, de la rădăcină (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-9 (`db9deede5`): a treia rundă cu un drum nou al focusului după
+paletă; „în 28.1↑v-10 nu mai cârpim încă un ascultător: schimbăm regula de la rădăcină”, cu nouă puncte.
+
+**Started:** 26.12, 14:30.
+
+**Completed:** 26.12. Rândurile cu fereastră marcate, cadrul ca gest, biblioteca, instalarea și imprimanta după regulă.
+Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-10.py`.
+
+## 2026-12-26 — Felia 28.1↑v-11: gestul pleacă împreună cu acțiunea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-10 (`fc5eea646`): trei lucruri importante (Ctrl+S pe un proiect
+nelegat, nemarcat; Easy 3Draw instalată, marcată; cadrul ținut o singură dată) și două mărunțișuri (Tab după un clic în
+cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatură) pleacă împreună cu acțiunea … Fără
+`data-fereastra` și fără listă.”
+
+**Started:** 26.12, 16:40.
+
+**Completed:** 26.12. Gestul în `gest.acum` cât rulează acțiunea, cerut de deschizătorul ferestrei; întoarcerea în cadru
+nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
+`test/otravuri/28.1v-11.py`.

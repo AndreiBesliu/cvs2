@@ -290,7 +290,11 @@ function motivNume(roluri: readonly RolPersonal[], nume: string, afara?: string)
   const n = numeCurat(nume);
   if (n.length === 0) return 'nume-gol';
   if (n.length > PLAFON_ROLURI.nume) return 'nume-lung';
-  return roluri.some((r) => r.id !== afara && pliat(r.nume) === pliat(n)) ? 'nume-folosit' : null;
+  // Redenumit cu același nume, fără separator (doar alte majuscule, sau gemenii salvați înainte de felia 28.1↑v-5): celelalte
+  // nume se compară literal, cum le compară citirea (recenzia lui 28.1↑v-6). Altfel un geamăn n-ar mai putea fi redenumit.
+  const vechi = afara === undefined ? undefined : roluri.find((r) => r.id === afara);
+  const la = vechi !== undefined && pliat(vechi.nume) === pliat(n) ? literal : pliat;
+  return roluri.some((r) => r.id !== afara && la(r.nume) === la(n)) ? 'nume-folosit' : null;
 }
 
 /** Lista cu rolul nou la capăt (ADR 0114 §2), sau motivul: plafonul, numele, aceleași valori ca alt rol (cu numele lui). */

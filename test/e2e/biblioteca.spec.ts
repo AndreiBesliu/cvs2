@@ -394,11 +394,12 @@ test('tastatura: focusul intră pe fila aleasă; săgețile schimbă fila și mu
   await expect(randuri.nth(1)).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(biblioteca(page)).toHaveCount(0);
-  await expect(page.locator('[data-extensii="buton"]')).toBeFocused();
+  // Deschisă cu mausul, focusul rămâne pe pagină (felia 28.1↑v-10: biblioteca nu-l mai întoarce singură pe piesa de puzzle).
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
   await faraEroriInJurnal(page);
 });
 
-test('din paleta de comenzi (Ctrl K): „Biblioteca extensiilor” deschide fereastra de oriunde, cu catalogul cerut atunci; Escape o închide, cu focusul la piesa de puzzle', async ({ page }) => {
+test('din paleta de comenzi (Ctrl K): „Biblioteca extensiilor” deschide fereastra de oriunde, cu catalogul cerut atunci; Escape o închide, cu focusul pe pagină', async ({ page }) => {
   const cataloage: string[] = [];
   page.on('request', (r: Request) => { if (r.url().endsWith('/extensii/catalog.json')) cataloage.push(r.url()); });
   await page.goto('/');
@@ -423,7 +424,8 @@ test('din paleta de comenzi (Ctrl K): „Biblioteca extensiilor” deschide fere
   await expect(page).toHaveURL(/\/$/);
   await page.keyboard.press('Escape');
   await expect(biblioteca(page)).toHaveCount(0);
-  await expect(page.locator('[data-extensii="buton"]')).toBeFocused();
+  // Deschisă cu mausul, focusul rămâne pe pagină (felia 28.1↑v-10: biblioteca nu-l mai întoarce singură pe piesa de puzzle).
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
   await faraEroriInJurnal(page);
 });
 

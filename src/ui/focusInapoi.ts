@@ -6,8 +6,13 @@
  * Doar tastatura întoarce focusul (felia 28.1↑v-3), iar decide gestul care a ales fereastra (felia 28.1↑v-6): o tastă sau un
  * clic pe un element din afara ferestrelor ține elementul; o tastă sau un clic într-un meniu (rândul ales) spune doar cu ce s-a
  * ales. Enter pe Cont și un clic pe „Setări…” lasă deci focusul pe pagină; un clic pe Cont și Enter pe „Setări…” îl întorc pe
- * Cont. O fereastră deschisă cu mausul lasă focusul pe pagină, unde tastele desenului (R, săgețile) îl așteaptă, iar Spațiul nu
- * o mai deschide din nou. Cât e deschisă o fereastră, nimic nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5).
+ * Cont. La fel bara de meniuri a Clasicului (tasta ei vine printr-un eveniment, fiindcă ascultătorul de la pornire o oprește)
+ * și paleta, deși e ea însăși o fereastră: gestul cu care s-a ales un rând (Enter sau clic) pleacă împreună cu acțiunea
+ * (`gest.acum`, pus de `executa` al aplicației), iar o fereastră cerută de acțiune îl ia de acolo (`gest.ceruta`, `gestActiune.ts`), și când vine
+ * după o promisiune (felia 28.1↑v-11). Un rând care, în starea de acum, nu deschide nimic nu lasă nimic în urmă; plecarea
+ * paletei urmează felul în care a fost deschisă (feliile 28.1↑v-7, v-8). Focusul intrat într-un cadru (o extensie) e un gest
+ * în afara ferestrelor; intrat cu Tab, cadrul se ține. O fereastră deschisă cu mausul lasă focusul pe pagină, unde tastele
+ * desenului (R, săgețile) îl așteaptă, iar Spațiul nu o mai deschide din nou. Cât e deschisă o fereastră, nimic nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5).
  * Fiecare fereastră a aplicației își ia focusul la deschidere (cutia ei are `tabindex="-1"`, Manualul e un `<dialog>` nativ),
  * deci butonul care a deschis-o nu-l mai ține. Nicio fereastră nu-și mai întoarce singură focusul (felia 28.1↑v-5, decizia
  * owner-ului: Setări, Aspectul, Proiectele, Frezele mele, Abonamentul și paleta, „ca celelalte”).
@@ -15,11 +20,16 @@
  * primește focusul înapoi, dacă fereastra a fost aleasă din tastatură și elementul e încă în pagină, vizibil, activ și nu e
  * inert.
  */
+import { gest, type Gest } from './gestActiune.ts';
+
 const MODAL = '[aria-modal="true"], dialog';
 const DESCHISA = '[aria-modal="true"], dialog[open]';
 /** Unde o tastă spune doar cu ce s-a ales (meniurile și bara de meniuri). Un clic pe bara de meniuri ține titlul apăsat. */
 const MENIU_TASTA = '[role="menu"], [role="menubar"]';
 const MENIU_CLIC = '[role="menu"]';
+/** Evenimentul cu care bara de meniuri spune că o tastă a ei a venit din tastatură (scris și în `BaraMeniuri.tsx`). */
+const TASTA_MENIU = 'cncvs2-tasta-meniu';
+const MENIU_BARA = '[role="menubar"]';
 const FOCUSABIL = 'button, a[href], input, select, textarea, [tabindex]';
 
 let instalat = false;
@@ -29,32 +39,76 @@ export function instaleazaFocusInapoi(): void {
   instalat = true;
   let ultim: HTMLElement | null = null;
   let dinTastatura = false;
+  // Gestul unei ferestre cerute de o acțiune (felia 28.1↑v-11): se aplică ferestrei când apare (ferestrele vin leneș). Îl pune
+  // doar deschizătorul ei (`gest.ceruta`); un gest în afara ferestrelor îl șterge, la fel selectorul de fișiere închis fără
+  // fișier (`cancel`).
+  let asteapta: Gest | null = null;
+  gest.ceruta = (g = gest.acum) => { if (g !== null) asteapta = g; };
+  // Clipa ultimei apăsări pe Tab: focusul intrat într-un cadru chiar atunci a intrat din tastatură (felia 28.1↑v-11: doar
+  // imediat după tastă; un clic în cadru, mai târziu, nu trece prin pagină).
+  let tabLa = -Infinity;
   const in_ = (n: unknown, sel: string): boolean => n instanceof Element && n.closest(sel) !== null;
+  document.addEventListener('cancel', () => { asteapta = null; }, true);
+  // Focusul intrat într-un cadru (o extensie) e un gest în afara ferestrelor: gesturile din cadru nu ajung aici, iar fereastra
+  // cerută de extensie vine după unul (felia 28.1↑v-10). Intrat cu Tab, cadrul se ține, ca un element ales din tastatură.
+  // Selectorul de fișiere ia și el focusul ferestrei, dar nu e un cadru: alegerea lui „Importă” trece de el.
+  const inCadru = (a: Element | null): void => {
+    if (!(a instanceof HTMLIFrameElement) || document.querySelector(DESCHISA) !== null) return;
+    const cuTab = performance.now() - tabLa < 50;
+    asteapta = null;
+    dinTastatura = cuTab;
+    ultim = cuTab ? a : null;
+  };
+  // Pagina vede doar `blur` pe fereastră, cu cadrul ca element activ (și la un clic, și la Tab).
+  window.addEventListener('blur', () => { inCadru(document.activeElement); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
+    tabLa = e.key === 'Tab' ? performance.now() : -Infinity;
     const a = document.activeElement;
     // Cât e deschisă o fereastră, nimic nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5): un clic pe un text din ea, sau
     // butonul apăsat care pleacă din pagină, lasă focusul pe `body`, iar Escape de acolo nu trebuie să-l uite.
     if (in_(a, MODAL) || document.querySelector(DESCHISA) !== null) return;
+    asteapta = null;
     dinTastatura = true;
     if (in_(a, MENIU_TASTA)) return;
     ultim = a instanceof HTMLElement && a !== document.body ? a : null;
   }, true);
+  // Cât bara de meniuri a Clasicului are un meniu deschis, ascultătorul de la pornire îi dă ei tasta și o oprește
+  // (`tasteMeniu.ts`), deci aici nu ajunge: bara ne spune, iar rândul se socotește ales din tastatură (recenzia lui
+  // 28.1↑v-6). Elementul ținut rămâne cel de dinainte (titlul apăsat, sau ce era focusat la Alt / F10).
+  // Cu titlul apăsat cu mausul ținut, tastele barei îl mută pe titlul meniului deschis, din care s-a ales (felia 28.1↑v-7).
+  document.addEventListener(TASTA_MENIU, () => {
+    if (document.querySelector(DESCHISA) !== null) return;
+    asteapta = null;
+    dinTastatura = true;
+    if (in_(ultim, MENIU_BARA)) ultim = document.querySelector<HTMLElement>(`${MENIU_BARA} [aria-expanded="true"]`) ?? ultim;
+  });
   document.addEventListener('pointerdown', (e) => {
     if (in_(e.target, MODAL)) return;
+    asteapta = null;
     dinTastatura = false;
     if (in_(e.target, MENIU_CLIC)) return;
     ultim = e.target instanceof Element ? e.target.closest<HTMLElement>(FOCUSABIL) : null;
   }, true);
   const poate = (el: HTMLElement): boolean => el.isConnected && el.closest('[inert]') === null && el.checkVisibility()
     && !(el as HTMLButtonElement).disabled;
+  // O fereastră adăugată sau scoasă (paleta nu se cere prin `gest.ceruta`, deci nu poate fi ea fereastra cerută).
+  const fereastra = (n: Node): boolean => n instanceof Element && (n.matches(MODAL) || n.querySelector(MODAL) !== null);
   new MutationObserver((schimbari) => {
+    if (asteapta !== null && schimbari.some((s) => [...s.addedNodes].some(fereastra))) {
+      dinTastatura = asteapta === 'tastatura';
+      asteapta = null;
+    }
     if (ultim === null || !dinTastatura) return;
-    const plecat = schimbari.some((s) => [...s.removedNodes].some((n) => n instanceof Element && (n.matches(MODAL) || n.querySelector(MODAL) !== null)));
+    const plecat = schimbari.some((s) => [...s.removedNodes].some(fereastra));
     if (!plecat) return;
     if (document.querySelector(DESCHISA) !== null) return;
     const a = document.activeElement;
     if (a !== null && a !== document.body) return;
-    if (poate(ultim)) ultim.focus({ preventScroll: true });
+    if (!poate(ultim)) return;
+    // Focusul dus înapoi de aplicație nu e un gest (felia 28.1↑v-11): dus într-un cadru, se socotește intrat tot din
+    // tastatură, ca prima dată, deci cadrul se ține și la ciclul următor.
+    tabLa = performance.now();
+    ultim.focus({ preventScroll: true });
   }).observe(document.body, { childList: true, subtree: true });
 }
