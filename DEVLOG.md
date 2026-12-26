@@ -24632,3 +24632,14 @@ cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatur�
 **Completed:** 26.12. Gestul în `gest.acum` cât rulează acțiunea, cerut de deschizătorul ferestrei; întoarcerea în cadru
 nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
 `test/otravuri/28.1v-11.py`.
+
+## 2026-12-26 — Felia 28.1↑v-12: mărunțișurile recenziei lui 28.1↑v-7…v-11 (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia independentă a lui 28.1↑v-7…v-11 (`6fa672480`), curată: șapte mărunțișuri
+(gestul lui Ctrl+S după alte gesturi, comentariile, deschizătorii fără probă, fereastra deschisă dinăuntrul alteia, clicul
+cu `detail` 0, manualul, fereastra de 50 ms a lui Tab).
+
+**Started:** 26.12, 20:30.
+
+**Completed:** 26.12. Toate șapte; în plus, apăsarea ascultată înaintea uneltelor desenului. Pornirea neschimbată.
+Otrăvurile: `test/otravuri/28.1v-12.py`.

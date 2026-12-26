@@ -1061,6 +1061,10 @@
       "ro": "Mărunțișurile recenziei lui 3.Br-2",
       "en": "The nits from the review of 3.Br-2"
     },
+    "1957bc01bf50079a": {
+      "ro": "**Mărunțișurile recenziei lui 28.1↑v-7…v-11** (ADR 0250): gestul de dinainte al lui Ctrl+S nu trece peste alte gesturi sau peste o fereastră deschisă; o fereastră deschisă dinăuntrul alteia ia gestul care a deschis-o; un clic cu `detail` 0 e tastatura; apăsarea ascultată înaintea uneltelor desenului; Tab, un semn; manualul spune regula. Pornirea neschimbată. Otrăvurile 28.1v-12, 13 / 13; mutate, 11 / 11.",
+      "en": "**The nits from the review of 28.1↑v-7…v-11** (ADR 0250): the earlier gesture of Ctrl+S does not carry over other gestures or over an open window; a window opened from inside another takes the gesture that opened it; a click with `detail` 0 is the keyboard; the press is heard before the drawing tools; Tab, a flag; the manual states the rule. Startup unchanged. Poisons 28.1v-12, 13 / 13; moved, 11 / 11."
+    },
     "19a7678e53176f54": {
       "ro": "Cotele: panoul cotei, lista, ochiul, „Arată cotele”, cotele foilor vecine",
       "en": "Dimensions: the dimension panel, the list, the eye, “Show dimensions”, the neighbouring sheets’ dimensions"
@@ -3620,6 +3624,10 @@
     "59275616a38b1e70": {
       "ro": "Treptele incrustației cu pereți drepți",
       "en": "The steps of the straight-walled inlay"
+    },
+    "59352f3a2be113a4": {
+      "ro": "Mărunțișurile recenziei lui 28.1↑v-7…v-11",
+      "en": "The nits from the review of 28.1↑v-7…v-11"
     },
     "593852a1906efc94": {
       "ro": "3D avansat; extrudare, sweep, spin, turn",

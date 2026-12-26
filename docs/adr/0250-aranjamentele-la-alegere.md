@@ -993,3 +993,43 @@ apoi un clic în cadru; Easy 3Draw instalată, apoi biblioteca din adresă). **O
 fiecare deschizător fără cerere), 12 / 12; V01–V03, V08, V09 (28.1v-10) retrase, codul lor (lista rândurilor, Tab ca
 ultimă tastă) a plecat; Z01, Z02 (28.1v-8) retrase, evenimentele paletei nu mai ajung în `focusInapoi`; mutate pe codul nou:
 V04–V07 (28.1v-10), Y07, Y08 (28.1v-7), V07 (28.1v), U10 (11.6), E06 (3.Cu-3), 10 / 10.
+
+## Implementarea (28.1↑v-12): mărunțișurile recenziei lui 28.1↑v-7…v-11
+
+Recenzia independentă a lui v-7…v-11 n-a găsit nimic important; mărunțișurile ei, toate făcute:
+
+1. **Gestul luat înaintea promisiunii lui Ctrl+S** se aplică doar dacă între timp n-a fost alt gest în afara ferestrelor și nu
+   e deschisă altă fereastră (altfel, cu „Setări…” deschise cu mausul cât se aștepta, „Proiectele” veneau peste ele cu gestul
+   „tastatura”, iar focusul ajungea la urmă pe Cont; cu „Proiectele” deja deschise, gestul rămânea agățat). Numărătoarea e a
+   lui `focusInapoi` (crescută la fiecare gest în afara ferestrelor), iar paleta, punând `gest.acum`, o ține minte (un setter
+   pus de `focusInapoi`, în bucata editării): aplicația nu s-a schimbat, deci pornirea nici ea. O cerere cu gestul de acum
+   (sincronă) trece ca înainte.
+2. Comentariile din `gestActiune.ts` și `focusInapoi.ts` spun că `gest.acum` îl pune paleta.
+3. **Deschizătorii rămași au proba prin paletă și otrava lor:** Frezele mele, Setări, Proiectele și „Instalează din fișier”
+   (H10–H13), deci fraza din v-11, „fiecare deschizător fără cerere”, e acum adevărată. Ștergerile de apărare ale gestului
+   așteptat (în `keydown`, `pointerdown`, evenimentul barei, intrarea în cadru) sunt practic echivalente cât fereastra cerută
+   apare înaintea oricărui gest al omului: la un gest în afara ferestrelor, numărătoarea oprește oricum o cerere de după, iar
+   `inFereastra` se uită odată cu ele; nu au otravă separată.
+4. **O fereastră deschisă dinăuntrul alteia ia gestul care a deschis-o:** `focusInapoi` ține gestul ultimei atingeri dintr-o
+   fereastră deschisă (`inFereastra`: o tastă, sau o apăsare de maus) și îl dă ferestrei care apare cât el e ținut; se uită
+   când nu mai e deschisă nicio fereastră. Exportul deschis din tastatură, un clic pe „Raportul foilor” din el, Escape:
+   focusul rămâne pe pagină (înainte, pe butonul exportului). Fără nimic de cerut în fiecare fereastră-copil, deci fără
+   cod nou în pornire.
+5. **O singură regulă pentru un clic fără mișcare de maus:** un clic cu `detail` 0 (din tastatură, sau de la un cititor de
+   ecran) pe un rând al paletei e tastatura, ca la ferestrele imprimantei.
+6. Manualul spune regula, la începutul capitolului scurtăturilor, în ambele limbi.
+7. **Tab: un semn, nu o fereastră de timp.** Semnul se pune la Tab (și când `focusInapoi` duce el focusul înapoi) și se
+   șterge în sarcina următoare (`setTimeout(…, 0)`): pierderea focusului ferestrei spre un cadru, venită chiar din tastă, îl
+   vede oricât ar ține ascultătorii de după.
+
+Găsit la probe: unealta de pe pânză oprește apăsarea la captură pe fereastră (`stopImmediatePropagation`), deci un clic pe
+desen nu ajungea în `focusInapoi`, care asculta pe `document`. Acum apăsarea se ascultă pe fereastră, iar `focusInapoi` se
+instalează când se încarcă modulul editării, înaintea efectelor uneltelor (deci ascultătorul lui e primul); otrava H09.
+
+Pornirea, neschimbată (cu ușa și cu Atelierul 124,691 / 125). Proba întâi, roșie pe v-11 (cinci din șase; a șasea, cea a
+deschizătorilor rămași, doar acoperă): `tastatura.ferestre.spec.ts` (Ctrl+S ținut, cu „Setări…”, cu un clic pe pagină și cu
+biblioteca din adresă între timp, iar cu un clic sau cu o tastă pe un buton; raportul din export; clicul cu `detail` 0).
+**Otrăvurile:** `test/otravuri/28.1v-12.py`, 13 / 13 (H03 și Z05 scăpaseră întâi: un clic pe pânză nu ține niciun element,
+deci o întoarcere greșită nu se vedea, iar o tastă se deosebește doar după un clic pe rândul paletei; acum le prind probele cu
+Grila); mutate pe codul nou: G03, G04, G12 (28.1v-11), V07 (28.1v-10), R02 (28.1v-3), W01 (28.1v-5), Y03, Y08 (28.1v-7),
+Z03, Z05 (28.1v-8), 11 / 11.
