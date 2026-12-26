@@ -146,3 +146,26 @@ azi, octet cu octet:** corpusul CAM și aurul plăcilor, neschimbate.
 
 - placa 20 arată lemn prea mult în jurul piesei (§5, întrebarea 3) sau urechi subțiate de degroșare (§6);
 - owner-ul alege alt răspuns la una din întrebările de la §5.
+
+## Implementarea (20.2↑a)
+
+Gata pe 26.12.2026, pe ramura `wip/20.2-decupare-3d`, neunită.
+
+- **Fișierele:** silueta, pură (`src/cam/silueta3d.ts`); conturul elementului din grila lui (`src/cam/decupare3d.ts`); lucrarea
+  (`refuzDecupare` și ramura contururilor în `src/cam/job.ts`); resursele (`decupariFoaie`, în `src/model/finisare.ts`); proba
+  urechilor (`src/cam/partiUrechi.ts`, `src/jobs/calculCam.ts`); ușa și migrarea v47 → v48 (`src/model/schemaDocument.ts`,
+  `src/model/migrari.ts`); rolul (`src/model/rol.ts`, `src/model/rolPersonal.ts`); fișa exportului (`src/ui/exportGrupuri.ts`,
+  `src/ui/FisaOperatie.tsx`, `src/app/ExportConectat.tsx`); textele, în ambele limbi; manualul.
+- **Oracolul documentului** la v48 (`test/oracles/document.ts`, cazurile DC01–DC06 valide, R01 și DC0–DC4 refuzate) și
+  **corpusul de aur** (v48, piesa „brosa”: un model degroșat și decupat); probele care țin versiunea curentă, pe 48.
+- **Probele:** oracolul independent (`decupare3d.oracol.test.ts`, 4), lucrarea (`decupare3d.program.test.ts`, 8: cutia la 0° și
+  30°, semisfera degroșată, finisată și decupată, calota de relief rotită, ușa v48, refuzurile lucrării, proba urechilor,
+  resursele), silueta (`silueta3d.test.ts`, 7), rolul (4), fișa (1), una în browser (`decupare3d.spec.ts`: un STL pus pe foaie,
+  rolul, rândul exportului, G-code-ul cu decuparea după finisare, cel mai jos Z la −18, urechile la −16, nimic în piesă).
+- **Otrăvurile** (`test/otravuri/20.2.py`): 30 / 30 prinse, martorul scapă. Trei scăpaseră la prima rulare (colțurile lipite
+  nelegate, coarda fără limită, verificarea fără sens): prinse după probele siluetei întărite. Plus R05 din `18.1d.py`, mutată
+  pe refuzul nou al rolului personalizat.
+- **Fără decupare, programul de azi, octet cu octet:** corpusul CAM și aurul plăcilor, neschimbate (suita unitară, verde).
+- **Mărimea:** pornirea neschimbată (117,4 kB; aceeași lungime a bucății de pornire, doar numele bucăților din lista de
+  preîncărcare diferă), cu ușa 124,2, cu Clasicul 124,6, cu Atelierul 124,7 / 125; totalul 1 250,3 → 1 252,7 / 1 400 kB
+  (+2,4: workerul CAM +1,9).
