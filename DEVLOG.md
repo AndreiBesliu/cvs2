@@ -24580,3 +24580,15 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+
+## 2026-12-26 — Felia 3.Bx: plafoanele ușilor de import 2D (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „You implement slice **3.Bx** of the cncvs2 repo (CNC Vector Studio): **felia 8 din
+auditul din 21.12, „Plafoanele ușilor de import 2D”**. The owner approved it on 26.12.” (cu fontul compus, PDF LZW /
+RunLength, DXF MINSERT, WOFF / TIFF Deflate, memoria EPS, legarea capetelor și steagul UTF-8 la ZIP).
+
+**Started:** 26.12, 09:32.
+
+**Completed:** 26.12, 10:12. Feliile 3.Bx … 3.Bx-8 (ADR 0157). Fiecare ușă refuză devreme sau se oprește la plafon;
+ieșirea fișierelor obișnuite neschimbată. Otrăvurile: `test/otravuri/3.Bx.py`, 46 / 46; ancorele `10.3r` R02 și `9.5` I16,
+mutate.
