@@ -437,6 +437,8 @@ export function ExportConectat({
     // Bifa „și tăieturile cât foaia” vine direct din depozit (fereastra n-o ține), deci se vede singură; rezultatul devine
     // vechi și de la ea (felia 28.9↑e-3). Propria bifare a ferestrei l-a făcut deja vechi: încă o dată nu schimbă nimic.
     if (masina.prinFoaie !== v.prinFoaie) alta = true;
+    // La fel drumul cel mai scurt (ADR 0297, S1): vine direct din depozit.
+    if (masina.drumScurt !== v.drumScurt) alta = true;
     if (alta) onReseteaza();
   }, [masina]);
   /**
@@ -699,6 +701,8 @@ export function ExportConectat({
       onAer={(a: SetariAer) => { setAer(a); schimbaMasinaMea({ aer: cuCampurileSchimbate(masinaMea().aer, aer, a) }); }}
       prinFoaie={masina.prinFoaie}
       onPrinFoaie={(bifata: boolean) => { schimbaMasinaMea({ prinFoaie: bifata }); }}
+      drumScurt={masina.drumScurt}
+      onDrumScurt={(bifata: boolean) => { schimbaMasinaMea({ drumScurt: bifata }); }}
       alegeri={alegeri}
       onAlegeri={schimbaMasinaMea}
       masinaInCont={cont?.drept ? permite(cont.drept, 'cloud', Date.now()) : false}

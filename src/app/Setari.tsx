@@ -570,6 +570,8 @@ function SectiuneMasina({ virgula, sincron }: { readonly virgula: boolean; reado
           la={(v) => { schimba({ supracursa: textNumar(v, virgula) }); }} />
         <Bifa id={`${id}-prin-foaie`} setare="masina.prin-foaie" eticheta={t('setari.masina.prin-foaie')} valoare={m.prinFoaie}
           la={(v) => { schimba({ prinFoaie: v }); }} />
+        <Bifa id={`${id}-drum-scurt`} setare="masina.drum-scurt" eticheta={t('setari.masina.drum-scurt')} valoare={m.drumScurt}
+          la={(v) => { schimba({ drumScurt: v }); }} />
         <div className="setari-rand">
           <label htmlFor={`${id}-setari`}>{t('setari.masina.setari')}</label>
           <textarea id={`${id}-setari`} data-setare="masina.setari" rows={4} spellCheck={false} value={m.setari}

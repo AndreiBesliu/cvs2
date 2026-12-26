@@ -194,10 +194,22 @@ export function formaDeschisa(
 const descrie = (t: TaieturaV10O): string => `tăietura lui ${t.idLume} (${t.latura}, ${t.adancime} mm${t.deschisa ? ', deschisă' : ''}${t.despartire ? ', marcată despărțire' : ''})`;
 const clasa = (t: TaieturaV10O): string => `clasa ${t.clasa}, ${CLASE_O[t.clasa]}`;
 
-/** 14 (iii) pe etichetele valide ale programului (antetul). */
-export function verificaOrdinea(etichete: readonly EtichetaActiva[], reg: Regiune): IncalcareDeschisa[] {
+/**
+ * 14 (iii) pe etichetele valide ale programului (antetul). Cu `drumScurt` (ADR 0297, S1; felia 28.9↑s-1), în clasă rămâne
+ * ordinea instanțelor și a operațiilor, iar nodurile unei operații dintr-o instanță pot veni în orice ordine: comparația se face
+ * pe locul primei tăieturi a operației lor în instanță, nu pe locul tăieturii.
+ */
+export function verificaOrdinea(etichete: readonly EtichetaActiva[], reg: Regiune, drumScurt = false): IncalcareDeschisa[] {
   const ord = reg.ordine;
   if (!ord || !ord.some((t) => t.deschisa)) return [];
+  /** Locul comparat: al tăieturii sau, cu drumul scurt, al primei tăieturi a operației ei din aceeași instanță și clasă. */
+  const prima = new Map<string, number>();
+  ord.forEach((t, j) => { const c = `${t.clasa}|${t.instanta}|${t.piesa}|${t.operatie}`; if (!prima.has(c)) prima.set(c, j); });
+  const loc = (j: number): number => {
+    if (!drumScurt) return j;
+    const t = ord[j]!;
+    return prima.get(`${t.clasa}|${t.instanta}|${t.piesa}|${t.operatie}`) ?? j;
+  };
   const rez: IncalcareDeschisa[] = [];
   const folosite = new Set<number>();
   const aparitii = new Map<string, number>();
@@ -219,7 +231,7 @@ export function verificaOrdinea(etichete: readonly EtichetaActiva[], reg: Regiun
     }
     const j = candidate[k]!;
     folosite.add(j);
-    if (maxim && j < maxim.j) {
+    if (maxim && loc(j) < loc(maxim.j)) {
       const t = ord[j]!, p = ord[maxim.j]!;
       rez.push({
         invarianta: 14, linia: e.linia,
@@ -228,7 +240,7 @@ export function verificaOrdinea(etichete: readonly EtichetaActiva[], reg: Regiun
           : `ordinea (§8): în ${clasa(t)}, ${descrie(t)} vine după ${descrie(p)} (linia ${maxim.linia}); în clasă, ordinea de azi (instanța, operația, nodul)`,
       });
     }
-    if (!maxim || j > maxim.j) maxim = { j, linia: e.linia };
+    if (!maxim || loc(j) > loc(maxim.j)) maxim = { j, linia: e.linia };
   }
   ord.forEach((t, j) => {
     if (!folosite.has(j)) rez.push({ invarianta: 14, linia: 0, mesaj: `ordinea (§8): ${descrie(t)} (${clasa(t)}) lipsește din program` });
@@ -312,7 +324,7 @@ export function refuzurileDeschise(reg: Regiune): IncalcareDeschisa[] {
 
 /** Tot ce aduce ADR 0037 în poartă în afară de 14 (i): 11 pe căile deschise, refuzurile, 14 (iii). */
 export function verificaDeschise(
-  evenimente: readonly Eveniment[], etichete: readonly EtichetaActiva[], reg: Regiune, laDoc: (p: Punct3) => Punct3,
+  evenimente: readonly Eveniment[], etichete: readonly EtichetaActiva[], reg: Regiune, laDoc: (p: Punct3) => Punct3, drumScurt = false,
 ): IncalcareDeschisa[] {
-  return [...refuzurileDeschise(reg), ...formaDeschisa(evenimente, etichete, reg, laDoc), ...verificaOrdinea(etichete, reg)];
+  return [...refuzurileDeschise(reg), ...formaDeschisa(evenimente, etichete, reg, laDoc), ...verificaOrdinea(etichete, reg, drumScurt)];
 }

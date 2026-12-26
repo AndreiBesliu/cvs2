@@ -105,6 +105,12 @@ type Props = {
   readonly prinFoaie: boolean;
   readonly onPrinFoaie: (bifata: boolean) => void;
   /**
+   * Drumul cel mai scurt prin piesele fiecărei operații (ADR 0297, S1; felia 28.9↑s-1), din „Mașina mea”. Fără el, oprit:
+   * ordinea desenului, cererea de dinainte.
+   */
+  readonly drumScurt?: boolean;
+  readonly onDrumScurt?: (bifata: boolean) => void;
+  /**
    * Alegerile mașinii ținute în „Mașina mea” (ADR 0295, felia 28.9↑a): fereastra pornește cu ele, iar fiecare schimbare o spune
    * prin `onAlegeri`. Un post pe care aplicația nu-l mai are dă GRBL 1.1; unitățile și strategia se judecă față de post, ca azi.
    * Fără ele, fereastra de dinainte (stânga-jos, sus, GRBL 1.1, mm).
@@ -479,7 +485,7 @@ function textPlanBanca(p: { readonly gauri: number; readonly coborari: number | 
 export function DialogExport(
   {
     operatii: operatiiFoaie, ordineAutomata: automataFoaie, baza, descrieri: descrieriFoaie, operatiiLume: operatiiLumeFoaie, doarCitire, onExporta,
-    onInchide, onReseteaza, stare, calcul, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, alegeri, onAlegeri, masinaInCont = false,
+    onInchide, onReseteaza, stare, calcul, setariMasina, onSetariMasina, supracursa, onSupracursa, aer = AER_IMPLICIT, onAer, prinFoaie, onPrinFoaie, drumScurt = false, onDrumScurt, alegeri, onAlegeri, masinaInCont = false,
     onDeschideInMasina, trimite = false,
     foaie, numeFoaie, placute, foi, placuteToate, onRaport, onAlegeUrechi, onAlegeIncrucisari, frezeOferite, frezeRelief,
     bibliotecaToata = null, finisari: finisariFoaie = NICIO_FINISARE, onPuneInapoi, hartie, toateFoile, creasta, foaieTipar,
@@ -778,6 +784,8 @@ export function DialogExport(
     ...(!numeScurt && numeFisier !== bazaFisier(origine) ? { numeFisier } : {}),
     // Z-ul sigur și parcarea (felia 28.8↑p): doar cele schimbate; cele implicite, cererea de dinainte.
     ...(parametriAer(aer) ?? {}),
+    // Drumul cel mai scurt (ADR 0297, S1): doar pornit; oprit, cererea de dinainte.
+    ...(drumScurt ? { drumScurt: true } : {}),
   });
   // Plăcuțele cu textul ieșit (răspunsul 5): bifa ține lista văzută; cu confirmarea aleasă, fără ea nu se exportă.
   const pl = toate ? placuteToate : placute;
@@ -2476,6 +2484,14 @@ export function DialogExport(
           </div>
           )}
               </div>, motiveAer)}
+              {/* Ordinea pieselor (ADR 0297, S1; felia 28.9↑s-1): o setare a mașinii, ca Z-ul sigur; deschisă și când fila doar citește. */}
+              {grup('drum', 'masina', <div className="dx-coloana">
+          <label title={t('export.drum-scurt.titlu')}>
+            <input type="checkbox" checked={drumScurt} data-camp="drum-scurt" disabled={!onDrumScurt}
+              onChange={(e) => { schimbat(); onDrumScurt?.(e.target.checked); }} />
+            {t('export.drum-scurt')}
+          </label>
+              </div>)}
               {grup('setari', 'masina', <div className="dx-coloana">
         <p className="nota">{t('export.regim')}</p>
         <details className="setari-masina">

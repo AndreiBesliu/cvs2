@@ -97,6 +97,11 @@ export type ParametriExport = {
    */
   readonly banca?: BancaBurghie;
   /**
+   * Drumul cel mai scurt prin piesele fiecărei operații (ADR 0297, S1; felia 28.9↑s-1), din „Mașina mea”: piesele unui rând se taie
+   * pe drumul cel mai scurt, cu mișcările lor neatinse. Lipsă: ordinea desenului, programul de dinainte.
+   */
+  readonly drumScurt?: boolean;
+  /**
    * Mandrina, motorul și marja mașinii (ADR 0392 §1, felia 21.A↑c-1), din Setări: cu ele, frezele cu lungimea liberă se judecă
    * pe programul foii. Lipsă: nicio judecată (exportul de dinainte).
    */

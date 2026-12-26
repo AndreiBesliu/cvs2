@@ -192,6 +192,8 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
     ...REGIM_IMPLICIT, ...(p.zSigur !== undefined ? { zSigur: p.zSigur } : {}),
     // Banca de burghie (ADR 0309 §5): doar pe programul foii; dopurile își au fișierele lor, fără ea.
     ...(p.banca?.pornita ? { banca: p.banca } : {}),
+    // Drumul cel mai scurt (ADR 0297, S1): doar pe programul foii; dopurile rămân în ordinea desenului.
+    ...(p.drumScurt === true ? { drumScurt: true } : {}),
   };
   const parcare = p.parcare ? { parcare: { x: p.parcare.x, y: p.parcare.y } } : {};
   const job = programFoii(doc, regim, p.supracursa ?? 0, p.prinFoaie === true, reliefuri, cote);
@@ -247,8 +249,8 @@ export async function calculeazaExportul(doc: Document, p: ParametriExport, reli
   // Dopurile incrustațiilor (ADR 0170 §3): câte un program pe semifabricatul lui, cu originea în colțul ales și Z0 mereu pe fața
   // lui. Fața se coboară până dincolo de marginea semifabricatului (în aer), deci ieșirea e a construcției, scrisă în program.
   // Decupările lor trec de placă cu aceeași supracursă ca foaia (ADR 0176).
-  const { banca: _banca, ...regimDopuri } = regim;
-  void _banca;
+  const { banca: _banca, drumScurt: _drum, ...regimDopuri } = regim;
+  void _banca; void _drum;
   const calculate = dopurileFoii(doc, p.supracursa ?? 0, regimDopuri);
   if (!calculate.ok) return calculate;
   const dopuri: DopExportat[] = [];

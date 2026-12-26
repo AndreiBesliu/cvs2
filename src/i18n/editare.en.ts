@@ -1287,6 +1287,7 @@ export const enEditare = {
   'setari.masina.supracursa': 'Overtravel (mm)',
   'setari.masina.supracursa.nota': 'How far cuts go through the board, below its bottom, into the spoilboard.',
   'setari.masina.prin-foaie': 'Cuts as deep as the sheet also get the overtravel',
+  'setari.masina.drum-scurt': 'Parts of each operation, on the shortest path',
   'setari.masina.setari': 'The controller\'s $$ settings',
   'setari.masina.setari.nota': 'The pasted reply to $$: the job\'s estimated time uses the speeds and accelerations from here.',
   'setari.masina.citeste': 'Read the settings from the machine',

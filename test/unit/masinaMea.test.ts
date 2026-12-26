@@ -21,14 +21,14 @@ import {
 const ATELIER: MasinaMea = {
   post: 'grblhal', unitati: 'inch', strategie: 'fisiere-separate', origine: 'centru', z0: 'jos',
   aer: { zSigur: '12,5', parcare: 'punct', x: '-10', y: '250,5' }, supracursa: '0,3', prinFoaie: false,
-  setari: '$110=3000.000\n$111=3000.000\n$112=600.000',
+  setari: '$110=3000.000\n$111=3000.000\n$112=600.000', drumScurt: false,
 };
 
 test('implicitele sunt fereastra de azi: GRBL 1.1, mm, stânga-jos, sus, Z sigur 5, fără parcare, fără supracursă', () => {
   assert.equal(CHEIE_MASINA, 'cncvs2.masina');
   assert.deepEqual(MASINA_IMPLICITA, {
     post: 'grbl-11', unitati: 'mm', strategie: null, origine: 'stanga-jos', z0: 'sus',
-    aer: { zSigur: '5', parcare: 'nu', x: '0', y: '0' }, supracursa: '0', prinFoaie: true, setari: '',
+    aer: { zSigur: '5', parcare: 'nu', x: '0', y: '0' }, supracursa: '0', prinFoaie: true, setari: '', drumScurt: true,
   });
   // Nimic ținut (prima pornire, stocarea goală): implicitele.
   assert.deepEqual(masinaDin(null), MASINA_IMPLICITA);
@@ -58,6 +58,9 @@ test('câmp cu câmp: unul stricat ia implicita lui, celelalte rămân', () => {
   assert.deepEqual(cu({ supracursa: '2,5' }), fara('supracursa'));
   assert.deepEqual(cu({ supracursa: '-1' }), fara('supracursa'));
   assert.deepEqual(cu({ supracursa: 0.3 }), fara('supracursa'));
+  // Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1): doar o bifă.
+  assert.deepEqual(cu({ drumScurt: 'da' }), fara('drumScurt'));
+  assert.deepEqual(cu({ drumScurt: 1 }), fara('drumScurt'));
   assert.deepEqual(cu({ prinFoaie: 'nu' }), fara('prinFoaie'));
   assert.deepEqual(cu({ setari: 5 }), fara('setari'));
   assert.deepEqual(cu({ setari: 'x'.repeat(LUNGIME_SETARI_MASINA + 1) }), fara('setari'));
@@ -266,4 +269,12 @@ test('în cont, un câmp stricat în cont ia implicita lui; unul necunoscut nu i
   assert.equal(await treceSetarile(dep(s, tinuta)), 'la-zi');
   assert.deepEqual(masinaMea(), { ...ATELIER, aer: MASINA_IMPLICITA.aer });
   assert.equal(ADAPTOR_MASINA.normal(null), textMasina(MASINA_IMPLICITA));
+});
+
+test('drumul cel mai scurt (ADR 0297, S1): un depozit de dinainte, fără el, îl primește pornit; oprit se ține oprit', () => {
+  const { drumScurt: _d, ...vechi } = ATELIER;
+  void _d;
+  assert.equal(masinaDin(JSON.stringify({ v: 1, ...vechi })).drumScurt, true);
+  assert.equal(masinaDin(textMasina(ATELIER)).drumScurt, false);
+  assert.equal(cuSchimbare(MASINA_IMPLICITA, { drumScurt: false }).drumScurt, false);
 });

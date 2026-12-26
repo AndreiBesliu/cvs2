@@ -1355,6 +1355,7 @@ export const roEditare = {
   'setari.masina.supracursa': 'Supracursa (mm)',
   'setari.masina.supracursa.nota': 'Cât trec tăieturile prin placă sub fața ei de jos, în masa de sacrificiu.',
   'setari.masina.prin-foaie': 'Și tăieturile cât foaia trec cu supracursa',
+  'setari.masina.drum-scurt': 'Piesele fiecărei operații, pe drumul cel mai scurt',
   'setari.masina.setari': 'Setările $$ ale controlerului',
   'setari.masina.setari.nota': 'Răspunsul la $$, lipit: timpul estimat al lucrării folosește vitezele și accelerațiile de aici.',
   'setari.masina.citeste': 'Citește setările de la mașină',

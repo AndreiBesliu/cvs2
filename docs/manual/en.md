@@ -1893,9 +1893,10 @@ The colours are kept in this browser.
 
 In **My machine** are the export choices that belong to your machine, the same as in the export window (see [My
 machine](#export)): the **Post**, **Units**, **XY0 origin**, **Z0**, **Safe Z**, what the machine does **At the end** (with X and Y
-for a point), the **Overtravel** with its box and the pasted **controller's $$ settings**. A change here is seen by the export
+for a point), the **Overtravel** with its box, **Parts of each operation, on the shortest path** and the pasted **controller's
+$$ settings**. A change here is seen by the export
 window the next time it opens, and one made in the window shows up here. **Back to defaults** sets the starting values (GRBL 1.1,
-mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking and no overtravel). The tool change is chosen only in the export
+mm, the bottom-left corner, Z0 on top, a 5 mm safe Z, no parking, no overtravel, parts on the shortest path). The tool change is chosen only in the export
 window (it depends on the post and on the program's bits), and it is kept too.
 
 With the **account open**, My machine is also kept in the account: on another computer, with the same account, it comes by
@@ -2751,10 +2752,17 @@ On the sheet and machine cards you choose:
   the safe Z, to the chosen point; in every file (per bit, for the plugs, for the sheets). Like overtravel, they are kept by
   **My machine** and are not saved in the project. With the defaults, the program is the same as before. Try a new safe Z or a
   new parking point in the air first.
+- **Part order**: with **Parts of each operation, on the shortest path** (on by default), the parts of an operation (its
+  profiles and holes) are no longer cut in drawing order, but along the shortest path: from where the bit is, to the nearest one,
+  then to the next. Only the moves through the air change, so the job takes less time; each part is cut the same way, and the
+  order of the operations stays the one in the list (and the one you set, with **Mine**). These stay in drawing order:
+  separations, crossings, paths set to **shortest path**, and what is cleared as one region (pocket, V-carve, chamfer, texture).
+  If the drawing order is already the shortest, the program stays the same as before. Like the safe Z, the box is kept by **My
+  machine**; the toolpath and the 3D view show the drawing order. Turned off, the program is the same as before.
 
 **My machine.** What belongs to the machine and to the way you work at it is kept in the browser, for all projects: the post,
-the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box and the pasted `$$`
-settings. The window opens with your last choices, even after you close the app; a note in “Machine and file” says so, and
+the units, the tool change, the XY0 origin, Z0, the safe Z and parking, the overtravel with its box, the part order and the
+pasted `$$` settings. The window opens with your last choices, even after you close the app; a note in “Machine and file” says so, and
 you also find them in [Settings › My machine](#setari). Only a good value is kept: while a field is
 wrong (an empty safe Z, a 3 mm overtravel), its last good value stays. Nothing goes into the project. Without an account, the
 values stay only in this browser: on another computer or in another browser, the window opens with the defaults. With the

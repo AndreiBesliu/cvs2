@@ -39,11 +39,16 @@ export type MasinaMea = {
   readonly prinFoaie: boolean;
   /** Răspunsul la `$$` lipit (ADR 0046 §8), cum a fost lipit. */
   readonly setari: string;
+  /**
+   * Piesele fiecărei operații, pe drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1): pornit implicit; oprit, ordinea
+   * desenului. Un depozit de dinainte, fără el, îl primește pornit.
+   */
+  readonly drumScurt: boolean;
 };
 
 export const MASINA_IMPLICITA: MasinaMea = {
   post: 'grbl-11', unitati: 'mm', strategie: null, origine: 'stanga-jos', z0: 'sus',
-  aer: { zSigur: '5', parcare: 'nu', x: '0', y: '0' }, supracursa: '0', prinFoaie: true, setari: '',
+  aer: { zSigur: '5', parcare: 'nu', x: '0', y: '0' }, supracursa: '0', prinFoaie: true, setari: '', drumScurt: true,
 };
 
 /**
@@ -84,6 +89,7 @@ const BUN: { readonly [K in keyof MasinaMea]: (x: unknown) => boolean } = {
   },
   prinFoaie: (x) => typeof x === 'boolean',
   setari: (x) => text(x, LUNGIME_SETARI_MASINA),
+  drumScurt: (x) => typeof x === 'boolean',
 };
 
 const CAMPURI = Object.keys(MASINA_IMPLICITA) as (keyof MasinaMea)[];

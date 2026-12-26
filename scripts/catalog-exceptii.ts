@@ -100,6 +100,7 @@ export const EXCEPTII: readonly (readonly [string, string, string, MotivExceptie
   ["src/app/Setari.tsx", "id", "`${id}-parcare-y`", 'generat'],
   ["src/app/Setari.tsx", "id", "`${id}-supracursa`", 'generat'],
   ["src/app/Setari.tsx", "id", "`${id}-prin-foaie`", 'generat'],
+  ["src/app/Setari.tsx", "id", "`${id}-drum-scurt`", 'generat'],
   ["src/app/Setari.tsx", "id", "`${id}-setari`", 'generat'],
   ["src/app/Setari.tsx", "id", "`${id}-${camp}`", 'generat'],
   ["src/app/Setari.tsx", "id", "`${id}-fel`", 'generat'],

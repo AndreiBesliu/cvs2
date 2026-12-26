@@ -1,6 +1,7 @@
 import { esteCaleDeschisa, type Document, type FrezaRest } from '../model/document.ts';
 import { oglindeste } from '../model/parte.ts';
 import { conturDeTaiat } from './contur.ts';
+import { ordineDrumScurt, type PunctDrum } from './drumScurt.ts';
 import { judecaDeschisa, NEATINS_PESTE_D, refuzDeschise } from './deschise.ts';
 import { conturElement } from '../model/forme.ts';
 import { felFrezei, frezeleOperatiei, motivFormaPeOperatie, UNGHI_BURGHIU_MINIM } from '../model/formaFrezei.ts';
@@ -351,6 +352,50 @@ function ultimaPozitie(miscari: readonly Miscare[]): { readonly x: number; reado
 }
 
 /**
+ * Unde stă freza în plan, ca la `ultimaPozitie`, dar null după o schimbare de freză (ADR 0083: omul a mutat freza ca s-o
+ * schimbe, deci poziția nu se mai știe). Drumul cel mai scurt (ADR 0297, S1) pornește de aici.
+ */
+function pozitieStiuta(miscari: readonly Miscare[]): { readonly x: number; readonly y: number } | null {
+  for (let i = miscari.length - 1; i >= 0; i--) {
+    const m = miscari[i]!;
+    if (m.tip === 'schimba-scula') return null;
+    if (m.tip === 'taieri' || ('la' in m && (m.la.X !== undefined || m.la.Y !== undefined))) return ultimaPozitie(miscari.slice(0, i + 1));
+  }
+  return null;
+}
+
+/** Pornirea unei piese (prima rapidă în plan, unde coboară freza) și capătul ei (ultima poziție), pentru S1 (ADR 0297). */
+function capeteBucata(miscari: readonly Miscare[]): { readonly start: PunctDrum; readonly capat: PunctDrum } | null {
+  let start: PunctDrum | null = null;
+  for (const m of miscari) {
+    if (m.tip === 'rapida' && m.la.X !== undefined && m.la.Y !== undefined) { start = { x: m.la.X, y: m.la.Y }; break; }
+    if (m.tip !== 'eticheta' && !(m.tip === 'rapida' && m.la.X === undefined && m.la.Y === undefined)) return null;
+  }
+  const capat = ultimaPozitie(miscari);
+  return start === null || capat === null ? null : { start, capat };
+}
+
+/**
+ * Lungimea rapidelor în plan ale unui program (S1, ADR 0297): de la o poziție la următoarea, doar pe G0; după o schimbare de
+ * freză, prima rapidă nu se numără (poziția nu se mai știe).
+ */
+function rapideInPlan(miscari: readonly Miscare[]): number {
+  let x: number | undefined, y: number | undefined, s = 0;
+  for (const m of miscari) {
+    if (m.tip === 'schimba-scula') { x = undefined; y = undefined; continue; }
+    if (m.tip === 'taieri') { const n = m.puncte.length; if (n >= 3) { x = m.puncte[n - 3]!; y = m.puncte[n - 2]!; } continue; }
+    if (!('la' in m)) continue;
+    const nx = m.la.X ?? x, ny = m.la.Y ?? y;
+    if (m.tip === 'rapida' && x !== undefined && y !== undefined && nx !== undefined && ny !== undefined) {
+      const dx = nx - x, dy = ny - y;
+      s += Math.sqrt(dx * dx + dy * dy);
+    }
+    x = nx; y = ny;
+  }
+  return s;
+}
+
+/**
  * Traseul x stă la cel puțin D de coloana fiecărei urechi a buclei c, cu urechile numărate de la poziția s pe c (ADR 0031,
  * precizarea din 10.10): coloana urechii k e [c_k − h + R; c_k + h − R], unde puntea ține grosimea (ADR 0028 §2). Cu
  * W = D, coloana e un punct. Urechile alese (ADR 0211, `fixe`) stau pe loc pe buclă, oriunde ar porni ea.
@@ -503,6 +548,12 @@ export type Regim = {
    * al ei se fac cu ea, întâi (§3–§5). Lipsă sau oprită: programul de dinainte, octet cu octet.
    */
   readonly banca?: BancaBurghie;
+  /**
+   * Drumul cel mai scurt prin piesele unui rând (ADR 0297, S1; felia 28.9↑s-1): o setare a mașinii, ca banca. Pornit, piesele
+   * fiecărei operații dintr-o instanță (profilele și găurile, fără despărțiri, încrucișări sau „Direcție: cel mai scurt drum”)
+   * se taie pe drumul cel mai scurt, cu mișcările fiecăreia neatinse. Lipsă sau oprit: ordinea desenului, octet cu octet.
+   */
+  readonly drumScurt?: boolean;
 };
 
 export const REGIM_IMPLICIT: Regim = { turatie: TURATIE_IMPLICITA, avans: AVANS_IMPLICIT, avansPlonjare: PLONJARE_IMPLICITA, zSigur: Z_SIGUR_IMPLICIT };
@@ -1097,10 +1148,74 @@ export function programDinDocument(
     }
     return null;
   };
+  // Drumul cel mai scurt (ADR 0297, S1; felia 28.9↑s-1): piesele unui rând (o operație într-o instanță) se fac ca până acum, în
+  // ordinea desenului, dar mișcările lor se țin deoparte (`tinute`) până la capătul rândului; acolo se scriu pe drumul cel mai
+  // scurt, de unde a rămas freza. O schimbare de freză (doar la prima piesă a rândului) rămâne în program, înaintea lor.
+  // Locul frezei din programul în ordinea desenului (`pozDesen`, ca `ultimaPozitie` pe el) îl citește „Direcție: cel mai scurt
+  // drum”, deci și piesele ei ies ca fără S1; la capăt, programul în ordinea desenului se reface din rândurile ținute minte
+  // (`randuriScrise`) și rămâne el dacă rapidele lui nu sunt mai lungi.
+  type Bucata = { readonly miscari: Miscare[]; readonly start: PunctDrum; readonly capat: PunctDrum };
+  const tinute: Bucata[] = [];
+  const randuriScrise: { readonly k: number; readonly piese: readonly Bucata[] }[] = [];
+  let randTinut: string | null = null;
+  let inLucru: { readonly k: number } | null = null;
+  let desenX: number | undefined, desenY: number | undefined, kDesen = 0;
+  /** Ține `pozDesen` la zi cu mișcările scrise de la ultima dată (ele sunt și ale programului în ordinea desenului). */
+  const contaDesen = (): void => {
+    for (let i = kDesen; i < miscari.length; i++) {
+      const m = miscari[i]!;
+      if (m.tip === 'taieri') { const n = m.puncte.length; if (n >= 3) { desenX = m.puncte[n - 3]!; desenY = m.puncte[n - 2]!; } continue; }
+      if (!('la' in m)) continue;
+      if (m.la.X !== undefined) desenX = m.la.X;
+      if (m.la.Y !== undefined) desenY = m.la.Y;
+    }
+    kDesen = miscari.length;
+  };
+  const pozDesen = (): { readonly x: number; readonly y: number } | null => {
+    contaDesen();
+    return desenX === undefined || desenY === undefined ? null : { x: desenX, y: desenY };
+  };
+  const scrieTinute = (): void => {
+    if (tinute.length > 1) {
+      const ordine = ordineDrumScurt(tinute, pozitieStiuta(miscari));
+      if (ordine.some((x, i) => x !== i)) randuriScrise.push({ k: miscari.length, piese: [...tinute] });
+      for (const i of ordine) for (const m of (tinute[i] as Bucata).miscari) miscari.push(m);
+    } else {
+      for (const b of tinute) for (const m of b.miscari) miscari.push(m);
+    }
+    kDesen = miscari.length;
+    tinute.length = 0;
+    randTinut = null;
+  };
+  /** Mută mișcările piesei abia făcute (de la eticheta ei încolo) printre cele ținute; fără pornire știută, le scrie pe loc. */
+  const incheie = (): void => {
+    if (regim.drumScurt !== true) return;
+    contaDesen();
+    if (inLucru === null) return;
+    let e = inLucru.k;
+    while (e < miscari.length && miscari[e]?.tip === 'schimba-scula') e++;
+    inLucru = null;
+    const parti = miscari.splice(e);
+    kDesen = miscari.length;
+    const c = capeteBucata(parti);
+    if (c === null) { scrieTinute(); for (const m of parti) miscari.push(m); kDesen = miscari.length; return; }
+    tinute.push({ miscari: parti, ...c });
+  };
+  /** Cheia rândului unei piese care se poate reordona; null pentru celelalte (ele se scriu pe loc, în ordinea desenului). */
+  const randDrum = (t: Taietura, it: number): string | null => {
+    if (regim.drumScurt !== true || laBanca.has(it)) return null;
+    const bun = t.tip === 'gaurire'
+      || (t.tip === 'profil' && t.despartire !== true && t.incrucisari === undefined && operatieDe(t)?.directie !== 'scurt');
+    return bun ? `${t.instanta}\u0000${t.piesa}\u0000${t.operatie}` : null;
+  };
   for (const [it, t] of taieturi.entries()) {
+    incheie();
+    const randT = randDrum(t, it);
+    if (randT === null || randT !== randTinut || finisariLa.has(it)) scrieTinute();
     // Întâi finisările puse înaintea acestei tăieturi (înaintea oricărui `continue` de mai jos).
     const refuzFinisare = faFinisari(it);
     if (refuzFinisare !== null) return { ok: false, motiv: refuzFinisare };
+    if (randT !== null) { randTinut = randT; inLucru = { k: miscari.length }; }
     const latura = t.latura;
     // Diametrul și raza sculei acestei tăieturi.
     const D = t.scula.diametru, R = D / 2;
@@ -1611,7 +1726,7 @@ export function programDinDocument(
     const directie = operatieDe(t)?.directie;
     let inversat = false;
     if (directie !== undefined) {
-      const c0 = treceri[0]?.contururi[0], aici = ultimaPozitie(miscari);
+      const c0 = treceri[0]?.contururi[0], aici = regim.drumScurt === true ? pozDesen() : ultimaPozitie(miscari);
       const a = c0?.varfuri[0]?.p, b = c0?.varfuri[c0.varfuri.length - 1]?.p;
       const scurt = directie === 'scurt' && c0 !== undefined && !c0.inchis && aici !== null && a !== undefined && b !== undefined
         && Math.hypot(b.x - aici.x, b.y - aici.y) < Math.hypot(a.x - aici.x, a.y - aici.y);
@@ -1659,6 +1774,14 @@ export function programDinDocument(
     });
     // Fără `push(...listă)`: o listă foarte lungă depășește stiva de argumente.
     for (const m of tr.miscari) miscari.push(m);
+  }
+  incheie();
+  scrieTinute();
+  // Programul în ordinea desenului, din rândurile reordonate puse la loc: rămâne el dacă drumul scurt nu scurtează rapidele.
+  if (randuriScrise.length > 0) {
+    const desen = miscari.slice();
+    for (const r of randuriScrise) { let i = r.k; for (const b of r.piese) for (const m of b.miscari) desen[i++] = m; }
+    if (!(rapideInPlan(miscari) < rapideInPlan(desen) - 1e-9)) { miscari.length = 0; for (const m of desen) miscari.push(m); }
   }
   // Finisările de după ultima tăietură (o ordine de mână care le pune la capăt; fără tăieturi, toate).
   const refuzFinisare = faFinisari(taieturi.length);

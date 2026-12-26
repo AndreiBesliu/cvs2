@@ -1826,9 +1826,10 @@ de la început. Culorile se țin în acest browser.
 
 În **Mașina mea** stau alegerile exportului care sunt ale mașinii tale, aceleași ca în fereastra exportului (vezi [Mașina
 mea](#export)): **Postul**, **Unitățile**, **Originea XY0**, **Z0**, **Z-ul sigur**, ce face mașina **La final** (cu X și Y
-pentru un punct), **Supracursa** cu bifa ei și **Setările $$ ale controlerului**, lipite. O schimbare de aici o vede fereastra
+pentru un punct), **Supracursa** cu bifa ei, **Piesele fiecărei operații, pe drumul cel mai scurt** și **Setările $$ ale
+controlerului**, lipite. O schimbare de aici o vede fereastra
 exportului la deschiderea următoare, iar una din fereastră se vede aici. **Înapoi la implicit** pune valorile de pornire (GRBL
-1.1, mm, colțul stânga-jos, Z0 sus, Z sigur 5 mm, fără parcare și fără supracursă). Schimbarea frezei se alege doar în fereastra
+1.1, mm, colțul stânga-jos, Z0 sus, Z sigur 5 mm, fără parcare, fără supracursă, piesele pe drumul cel mai scurt). Schimbarea frezei se alege doar în fereastra
 exportului (depinde de post și de frezele programului) și se ține și ea.
 
 Cu **contul deschis**, Mașina mea stă și în cont: pe alt calculator, cu același cont, vine singură, la câteva secunde după ce
@@ -2645,9 +2646,17 @@ panoul abonamentului. Cu G-code, fereastra are trei părți:
   10 000 mm pe fiecare axă). Freza urcă întâi la Z-ul sigur, axul se oprește (`M5`), apoi mașina pleacă, tot la Z-ul sigur, în
   punctul ales; în fiecare fișier (pe freză, ale dopurilor, ale foilor). Ca supracursa, le ține **Mașina mea** și nu intră în
   proiect. Cu valorile implicite, programul e cel de dinainte. Un Z sigur nou sau o parcare nouă se încearcă întâi în aer.
+- **Ordinea pieselor**: cu **Piesele fiecărei operații, pe drumul cel mai scurt** (pornită implicit), piesele unei operații
+  (profilele și găurile ei) nu se mai taie în ordinea desenului, ci pe drumul cel mai scurt: de unde a rămas freza, la cea mai
+  apropiată, apoi la următoarea. Se schimbă doar drumurile prin aer, deci jobul ține mai puțin; fiecare piesă se taie la fel,
+  iar ordinea operațiilor rămâne cea din listă (și cea scrisă de tine, cu **A mea**). Rămân în ordinea desenului: despărțirile,
+  încrucișările, căile pe **cel mai scurt drum** și ce se sapă ca o regiune (buzunarul, V-carve-ul, teșirea, textura). Dacă ordinea
+  desenului e deja cea mai scurtă, programul rămâne cel de dinainte. Ca Z-ul sigur, bifa o ține **Mașina mea**; traseul și vederea
+  3D arată ordinea desenului. Oprită, programul e cel de dinainte.
 
 **Mașina mea.** Ce ține de mașină și de felul în care lucrezi la ea se ține în browser, pentru toate proiectele: postul,
-unitățile, schimbarea frezei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei și setările `$$` lipite.
+unitățile, schimbarea frezei, originea XY0, Z0, Z-ul sigur și parcarea, supracursa cu bifa ei, ordinea pieselor și setările
+`$$` lipite.
 Fereastra pornește cu ultimele tale alegeri, și după ce închizi aplicația; o notă din „Mașina și fișierul” o spune, iar
 valorile le găsești și în [Setări › Mașina mea](#setari). Se ține doar o valoare bună: cât un câmp e greșit
 (un Z sigur gol, o supracursă de 3 mm), rămâne ultima lui valoare bună. Nimic nu intră în proiect. Fără cont, valorile stau

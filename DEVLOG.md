@@ -24659,3 +24659,17 @@ ordinea globală prin sortarea topologică a listelor foilor (`ordineGlobala`), 
 otrăvurile `28.9g-5.py` și ancorele mutate în zece liste. Pornirea: bucata 116 504 → 116 551 B gzip (sub baza `92672917d`,
 116 758), aceleași 150 de nume în lista de preîncărcare.
 
+## 2026-12-26 — Felia 28.9↑s-1: piesele fiecărei operații, pe drumul cel mai scurt (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după reparațiile auditului: „S1–S5 (ADR 0297) pe o ramură nouă `wip/28.9s-masina`, într-un
+worktree nou […] S1: drumul cel mai scurt între piesele unei operații, pornit implicit […] fiecare cu ADR-ul întâi (0297) și
+oracol sau probă pe hârtie înaintea codului; fără valori noi, octet cu octet (afară de S1: arăți că doar rapidele se schimbă și
+cât)”; apoi „Continuă cu S1 pe `wip/28.9s-masina`, cum ai spus: e CAM care mișcă mașina, deci oracolul și probele întâi”.
+
+**Started:** 26.12, 21:40 UTC.
+
+**Completed:** 26.12, 23:10 UTC. ADR 0297 (propus, S1–S5, cu alegerile cu recomandarea aplicată) și „Implementarea 28.9↑s-1”:
+`src/cam/drumScurt.ts`, piesele unui rând ținute deoparte și scrise pe drumul cel mai scurt în `job.ts`, programul în ordinea
+desenului păstrat când nu e mai lung; bifa în fereastră, în „Mașina mea” și în Setări; poarta primește ordinea pe operații cu
+`drumScurt`. Proba întâi; otrăvurile `28.9s-1.py`.
+
