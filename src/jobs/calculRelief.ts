@@ -535,7 +535,7 @@ async function imbinare(c: Extract<CerereRelief, { tip: 'imbinare' }>): Promise<
     if (!(x instanceof Float32Array)) return x;
     b = x;
   }
-  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.imbinare, b);
+  const r = aplicaImbinare(v, { nx: c.nx, ny: c.ny, celula: c.celulaFoaie }, c.imbinare, b, c.celula);
   if (!r.ok) return { ok: false, cod: 'operatie', detaliu: r.motiv };
   return dinValori(r.valori, g);
 }

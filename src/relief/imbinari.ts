@@ -9,6 +9,9 @@
  *   cu marginea dreaptă, neatins; cu cea teșită la α, |z| cel mult d · tan α, cu semnul lui z (d, distanța exactă la contur).
  * - **Îmbinarea spre contur** (§3, felia 22.B↑c): înăuntru, z′ = h + (z − h) · f(min(1, d / w)), cu f liniar (t), lin
  *   (t²(3 − 2t)) sau rotunjit (√(1 − (1 − t)²)); în afara regiunii, neatins.
+ * - **Trecerea** (§4, felia 22.B↑f): z′ = w · A + (1 − w) · B, cu B al doilea strat și w = t (liniar) sau t²(3 − 2t) (lin), unde
+ *   t e masca estompării (ADR 0325 §5: liniară, radială sau între contururi; 1 la primul reper); golul unuia, cu celălalt plin,
+ *   e 0; al amândurora, gol.
  * - **Anvelopa** (§5, felia 22.B↑d) și **relieful pe vector** (§6, felia 22.B↑e): în `anvelopaRelief.ts`.
  *
  * Doar + − × ÷ √ și comparații: aceeași hartă în Node și în browser (ADR 0310 §3).
@@ -17,6 +20,7 @@
 import type { Contur } from '../geom/conturBaza.ts';
 import { distanteForma, tanGrade } from './forme.ts';
 import { anvelopaPeStrat, peVectorStrat, type GhidareRelief } from './anvelopaRelief.ts';
+import { mascaContururi, mascaEstompare, motivEstompare, type Estompare, type MatriceFoaie } from './estompare.ts';
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
 
@@ -40,7 +44,17 @@ export type Imbinare =
   /** Anvelopa (§5): stratul întins între două căi deschise, în orice ordine (jos, cea cu media y mai mică pe lungime). */
   | { readonly fel: 'anvelopa'; readonly ghiduri: readonly [Contur, Contur]; readonly ghidare: GhidareRelief }
   /** Relieful pe vector (§6): stratul întins de-a lungul unei căi deschise, centrat pe ea; cu `proportii`, banda e H · L / W. */
-  | { readonly fel: 'pe-vector'; readonly cale: Contur; readonly proportii: boolean };
+  | { readonly fel: 'pe-vector'; readonly cale: Contur; readonly proportii: boolean }
+  /** Trecerea (§4) spre al doilea strat (dat alături), cu ponderea estompării. */
+  | { readonly fel: 'trecere'; readonly pondere: PondereTrecere; readonly profil: 'liniar' | 'lin' };
+
+/**
+ * Ponderea trecerii (1: stratul ales, 0: al doilea): estomparea liniară sau radială (reperele pe foaie, cu matricea reliefului
+ * din grila nescalată pe foaie), sau între contururi (în grila la scara foii; întreg pe primele, șters pe ultimele).
+ */
+export type PondereTrecere =
+  | { readonly fel: 'estompare'; readonly matrice: MatriceFoaie; readonly estompare: Estompare }
+  | { readonly fel: 'contururi'; readonly contururi1: readonly Contur[]; readonly contururi2: readonly Contur[]; readonly intoarce: boolean };
 
 const finit = (x: number): boolean => Number.isFinite(x);
 
@@ -61,6 +75,13 @@ export function motivImbinare(o: Imbinare): string | null {
       if (!Array.isArray(o.ghiduri) || o.ghiduri.length !== 2) return 'anvelopa cere două ghiduri: două căi deschise';
       return o.ghidare === 'lungime' || o.ghidare === 'x' ? null : 'ghidarea trebuie să fie pe lungime sau pe X';
     case 'pe-vector': return typeof o.proportii === 'boolean' ? null : 'proporțiile trebuie să fie da sau nu';
+    case 'trecere':
+      if (o.profil !== 'liniar' && o.profil !== 'lin') return 'profilul trecerii trebuie să fie liniar sau lin';
+      if (o.pondere.fel === 'estompare') return motivEstompare(o.pondere.estompare);
+      if (o.pondere.fel === 'contururi') {
+        return o.pondere.contururi1.length > 0 && o.pondere.contururi2.length > 0 ? null : 'trecerea între contururi cere contururi pe ambele părți';
+      }
+      return 'ponderea trecerii nu e cunoscută';
     default: return 'îmbinarea nu e cunoscută';
   }
 }
@@ -85,9 +106,10 @@ export type RezultatImbinare = { readonly ok: true; readonly valori: Float32Arra
 
 /**
  * Îmbinarea `o` pe valorile `v` ale stratului, pe grila `g` (celula, la scara foii: contururile sunt în ea); `b`, al doilea strat
- * (trecerea). Judecată întâi cu `motivImbinare`; aici, refuzurile care țin de geometrie sau de valori.
+ * (trecerea); `celulaGrila`, celula nescalată (estomparea, cu matricea reliefului). Judecată întâi cu `motivImbinare`; aici,
+ * refuzurile care țin de geometrie sau de valori.
  */
-export function aplicaImbinare(v: Float32Array, g: Grila, o: Imbinare, _b?: Float32Array): RezultatImbinare {
+export function aplicaImbinare(v: Float32Array, g: Grila, o: Imbinare, b?: Float32Array, celulaGrila = g.celula): RezultatImbinare {
   switch (o.fel) {
     case 'oglinda': return { ok: true, valori: oglindeste(v, g, o.directie) };
     case 'decupare': case 'contur': {
@@ -97,7 +119,31 @@ export function aplicaImbinare(v: Float32Array, g: Grila, o: Imbinare, _b?: Floa
     }
     case 'anvelopa': return anvelopaPeStrat(v, g, o.ghiduri[0], o.ghiduri[1], o.ghidare);
     case 'pe-vector': return peVectorStrat(v, g, o.cale, o.proportii);
+    case 'trecere': {
+      if (!b || b.length !== v.length) return { ok: false, motiv: 'trecerea cere al doilea strat, pe aceeași grilă' };
+      const p = o.pondere;
+      let t: Float32Array;
+      if (p.fel === 'estompare') t = mascaEstompare({ nx: g.nx, ny: g.ny, celula: celulaGrila }, p.matrice, p.estompare);
+      else {
+        const m = mascaContururi(g, p.contururi1, p.contururi2, p.intoarce);
+        if (!m.ok) return { ok: false, motiv: m.motiv };
+        t = m.valori;
+      }
+      return { ok: true, valori: trecere(v, b, t, o.profil) };
+    }
   }
+}
+
+/** Trecerea: w · A + (1 − w) · B, cu w = t sau t²(3 − 2t); golul unuia, cu celălalt plin, e 0; al amândurora, gol. */
+export function trecere(a: ArrayLike<number>, b: ArrayLike<number>, t: ArrayLike<number>, profil: 'liniar' | 'lin'): Float32Array {
+  const out = new Float32Array(a.length);
+  for (let k = 0; k < a.length; k++) {
+    const za = a[k] ?? NaN, zb = b[k] ?? NaN;
+    if (za !== za && zb !== zb) { out[k] = NaN; continue; }
+    const t0 = t[k] ?? 0, w = profil === 'lin' ? t0 * t0 * (3 - 2 * t0) : t0;
+    out[k] = w * (za === za ? za : 0) + (1 - w) * (zb === zb ? zb : 0);
+  }
+  return out;
 }
 
 /** Decuparea, cu distanțele la contur `d` (NaN în afara regiunii) și panta teșiturii `tan` (null: marginea dreaptă). */

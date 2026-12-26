@@ -1374,6 +1374,11 @@ față de placă: lângă contur, relieful nu urcă mai sus decât un con care p
 apropie lin stratul, pe o bandă de **Lățimea benzii (mm)** dinăuntrul conturului, de **Înălțimea la contur (mm)** (0 e planul
 zero; mai sus ridică relieful spre contur), cu **Profilul** **Liniar**, **Lin** (fără muchie la capetele benzii) sau **Rotunjit**;
 în afara regiunii, stratul rămâne cum era.
+**Trecerea spre alt strat** îmbină lin stratul ales cu altul (**Spre stratul**; implicit cel de sub el): stratul ales rămâne
+întreg la primul reper, celălalt la al doilea, cu **Trecerea** **Liniară, de la stânga la dreapta**, **Radială, din centru** (până
+la jumătatea laturii mai mici) sau **Între două contururi** (stratul ales pe vectorii închiși aleși alături, celălalt pe ultimul
+ales, Shift + clic). **Profilul** **Lin** pornește și se oprește fără muchie; **Întoarce** schimbă reperele între ele. Unde un strat
+e gol, iar celălalt nu, golul se ia ca planul zero. Celălalt strat rămâne cum era.
 **Anvelopa între două ghiduri** întinde stratul între două căi deschise alese alături de relief (fiecare o singură cale; jos e
 cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
 lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,

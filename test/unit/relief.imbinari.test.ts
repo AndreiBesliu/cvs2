@@ -3,18 +3,19 @@
  * - oglindirea (§1, felia 22.B↑a): fiecare direcție, cu nx și ny pare și impare, golul copiat; rampa devine acoperiș;
  * - decuparea (§2, felia 22.B↑b): în afara cercului, gol; dreaptă, înăuntru neatins; teșită, platoul devine min(H, (R − r) tan α);
  * - îmbinarea spre contur (§3, felia 22.B↑c): platoul spre h pe banda w, cu cele trei profiluri; în afară, neatins;
+ * - trecerea (§4, felia 22.B↑f): t · A + (1 − t) · B, golul unuia luat 0; liniar, A = 0 și B = H dau rampa H (i + ½) / nx;
  * apoi în worker, pe un relief rotit și mărit, celulă cu celulă, în toleranța cuantizării dalei.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
 import { hartaDinText } from '../../src/relief/harta.ts';
-import { aplicaImbinare, motivImbinare, oglindeste, type DirectieOglinda, type Imbinare } from '../../src/relief/imbinari.ts';
+import { aplicaImbinare, motivImbinare, oglindeste, trecere, type DirectieOglinda, type Imbinare } from '../../src/relief/imbinari.ts';
 import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
 import { conturCerc } from '../../src/geom/conturBaza.ts';
 import { contururiPeGrila } from '../../src/relief/formaPeGrila.ts';
 import { aplica, laFel, mat, strat, valori } from './ajutor-imbinari.ts';
-import { cercO, decupareO, oglindaO, spreConturO, type DirectieO, type ProfilO } from '../oracles/imbinari.ts';
+import { cercO, decupareO, oglindaO, spreConturO, trecereO, type DirectieO, type ProfilO } from '../oracles/imbinari.ts';
 
 const sir = (a: ArrayLike<number>): (number | 'gol')[] => Array.from(a, (x) => (x !== x ? 'gol' : x));
 const DIRECTII: readonly DirectieOglinda[] = ['stanga-dreapta', 'dreapta-stanga', 'jos-sus', 'sus-jos'];
@@ -169,3 +170,51 @@ for (const [numeCaz, m] of [['rotit cu 30°, oglindit și mărit de 1,5 ori', ma
     assert.ok(!gol.ok && gol.cod === 'operatie' && /regiunea/.test(gol.detaliu ?? ''), JSON.stringify(gol));
   });
 }
+
+test('trecerea: față de oracol, cu golurile (unul gol: 0; amândouă: gol), liniar și lin; pe hârtie, rampa H (i + ½) / nx', () => {
+  const nx = 16, ny = 3, g = { nx, ny, celula: 1 }, n = nx * ny, H = 6;
+  const a = new Float32Array(n).fill(0), b = new Float32Array(n).fill(H), t = new Float32Array(n);
+  for (let k = 0; k < n; k++) t[k] = 1 - ((k % nx) + 0.5) / nx;
+  a[3] = NaN; b[3] = NaN; a[20] = NaN; b[37] = NaN;
+  for (const profil of ['liniar', 'lin'] as const) {
+    const r = trecere(a, b, t, profil);
+    const e = trecereO(a, b, t, profil === 'lin');
+    assert.deepEqual(sir(r), sir(Float32Array.from(e)), profil);
+  }
+  const r = trecere(a, b, t, 'liniar');
+  for (let k = 0; k < n; k++) {
+    if (k === 3) { assert.ok(r[k] !== r[k], 'gol în amândouă'); continue; }
+    const e = k === 37 ? 0 : H * ((k % nx) + 0.5) / nx;
+    assert.ok(Math.abs(r[k]! - e) < 1e-6, `${k}: ${r[k]} față de ${e}`);
+  }
+  // Fără al doilea strat, refuzul; un profil sau o pondere necunoscute, motivul.
+  const fara = aplicaImbinare(a, g, { fel: 'trecere', profil: 'liniar', pondere: { fel: 'estompare', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, estompare: { fel: 'liniara', a: { x: 0, y: 1 }, b: { x: 16, y: 1 }, intoarce: false } } });
+  assert.ok(!fara.ok && /al doilea strat/.test(fara.motiv), JSON.stringify(fara));
+  assert.match(motivImbinare({ fel: 'trecere', profil: 'rotunjit', pondere: { fel: 'contururi', contururi1: [conturCerc(1, 1, 1)], contururi2: [conturCerc(5, 5, 1)], intoarce: false } } as unknown as Imbinare) ?? '', /profil/);
+  assert.match(motivImbinare({ fel: 'trecere', profil: 'lin', pondere: { fel: 'contururi', contururi1: [], contururi2: [conturCerc(5, 5, 1)], intoarce: false } }) ?? '', /contur/);
+  assert.match(motivImbinare({ fel: 'trecere', profil: 'lin', pondere: { fel: 'estompare', matrice: { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }, estompare: { fel: 'liniara', a: { x: 1, y: 1 }, b: { x: 1, y: 1 }, intoarce: false } } }) ?? '', /puncte/);
+});
+
+test('în worker, pe un relief rotit cu 30° și mărit de 1,5 ori: trecerea între cercurile R10 și R4 de pe foaie, pe hârtie', async () => {
+  const m = mat(30, 1.5, false, 80, 15), nx = 48, ny = 40, c = 0.5, n = nx * ny;
+  const A = await strat(new Float64Array(n).fill(1), nx, ny), B = await strat(new Float64Array(n).fill(4), nx, ny);
+  const [cx, cy] = aplica(m, 12, 10);
+  const gr = contururiPeGrila([conturCerc(cx, cy, 10), conturCerc(cx, cy, 4)], m);
+  if (!gr.ok) assert.fail('cercurile');
+  const r = await reliefInBazin({
+    tip: 'imbinare', nx, ny, celula: c, celulaFoaie: c * gr.scara,
+    strat: { mod: 'aduna', vizibil: true, harta: A.harta, octeti: { ...A.octeti } }, cu: { mod: 'aduna', vizibil: true, harta: B.harta, octeti: { ...B.octeti } },
+    imbinare: { fel: 'trecere', profil: 'liniar', pondere: { fel: 'contururi', contururi1: [gr.contururi[0]!], contururi2: [gr.contururi[1]!], intoarce: false } },
+  });
+  const v = valori(r, nx, ny).v;
+  // Pe hârtie: A întreg în afara cercului mare, B în cel mic, între ele t = (r − 4) / 6: z = 4 − 3 t.
+  for (let k = 0; k < n; k++) {
+    const i = k % nx, j = (k - i) / nx, [x, y] = aplica(m, (i + 0.5) * c, (j + 0.5) * c), rr = Math.hypot(x - cx, y - cy);
+    const t = rr >= 10 ? 1 : rr <= 4 ? 0 : (rr - 4) / 6;
+    assert.ok(Math.abs(v[k]! - (4 - 3 * t)) < 1e-3, `${k}: ${v[k]} la r = ${rr}`);
+  }
+  // Fără al doilea strat: refuzul.
+  const r2 = await reliefInBazin({ tip: 'imbinare', nx, ny, celula: c, celulaFoaie: c, strat: { mod: 'aduna', vizibil: true, harta: A.harta, octeti: { ...A.octeti } },
+    imbinare: { fel: 'trecere', profil: 'lin', pondere: { fel: 'estompare', matrice: m, estompare: { fel: 'radiala', centru: { x: cx, y: cy }, plina: 0, raza: 10, intoarce: false } } } });
+  assert.ok(!r2.ok && r2.cod === 'operatie', JSON.stringify(r2));
+});

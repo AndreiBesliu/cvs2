@@ -1410,6 +1410,12 @@ the **Chamfer angle (°)** to the board: near the outline, the relief rises no h
 outline. Blending towards the outline brings the layer smoothly, over a band of **Band width (mm)** inside the outline, to the
 **Height at the outline (mm)** (0 is the zero plane; higher raises the relief towards the outline), with the **Profile** **Linear**,
 **Smooth** (no edge at the ends of the band) or **Rounded**; outside the region, the layer stays as it was.
+**Blend into another layer** blends the chosen layer smoothly with another one (**Into the layer**; by default the one under
+it): the chosen layer stays full at the first mark, the other at the second, with the **Blend** **Linear, from left to right**,
+**Radial, from the centre** (out to half of the shorter side) or **Between two outlines** (the chosen layer on the closed vectors
+chosen next to the relief, the other on the last one chosen, Shift + click). The **Smooth** **Profile** starts and ends without an
+edge; **Reverse** swaps the marks. Where one layer is empty and the other is not, the gap counts as the zero plane. The other layer
+stays as it was.
 **Envelope between two guides** stretches the layer between two open paths chosen next to the relief (each a single path; the
 bottom one has the lower mean y), like the vector envelope: the box of the layer’s full cells ends up between the guides, with
 **Guiding** **Along the guides’ length** or **Along X** (each point moves up or down without moving on X; the guides must then go

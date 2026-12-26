@@ -1,7 +1,8 @@
 /**
  * „Îmbinări și deformări” în panoul Proprietăți (ADR 0382): pe un strat al reliefului ales (implicit cel de sus), oglindirea
  * (jumătatea aleasă peste cealaltă, față de mijlocul grilei), decuparea după vectorii închiși aleși alături (marginea dreaptă sau
- * teșită cu un unghi), îmbinarea spre contur (banda, înălțimea conturului, profilul), anvelopa între cele două căi deschise
+ * teșită cu un unghi), îmbinarea spre contur (banda, înălțimea conturului, profilul), trecerea spre alt strat (ponderea ca la
+ * estompare, cu reperele implicite, ori între contururi; liniar sau lin), anvelopa între cele două căi deschise
  * alese alături (pe lungime sau pe X) și relieful lipit pe calea deschisă aleasă (proporțiile). Câmpurile se citesc la „Aplică”, cu
  * greșeala spusă înaintea calculului. Un strat cu rețetă devine copt, spus înainte. Calculul e adus la primul clic
  * (`reliefImbinari.ts`, workerul reliefului), iar forma nouă trece prin registru (un pas de anulare).
@@ -15,7 +16,9 @@ import type { RezultatActiune } from '../ui/actiuni.ts';
 import { citesteNumar } from '../ui/numar.ts';
 import type { AlegereImbinare } from './reliefImbinari.ts';
 
-const FELURI = ['oglinda', 'decupare', 'contur', 'anvelopa', 'pe-vector'] as const;
+const FELURI = ['oglinda', 'decupare', 'contur', 'trecere', 'anvelopa', 'pe-vector'] as const;
+const PONDERI = ['liniara', 'radiala', 'contururi'] as const;
+type Pondere = (typeof PONDERI)[number];
 type Fel = (typeof FELURI)[number];
 /** Îmbinările care cer vectori închiși alături (regiunea). */
 const CU_REGIUNE: ReadonlySet<Fel> = new Set(['decupare', 'contur']);
@@ -28,13 +31,16 @@ type Campuri = {
   readonly margine: MargineDecupare; readonly unghi: string;
   readonly latime: string; readonly inaltime: string; readonly profil: ProfilImbinare;
   readonly ghidare: GhidareRelief; readonly proportii: boolean;
+  /** Trecerea: al doilea strat (null: cel de sub stratul ales, ori cel de deasupra lui), ponderea, „Întoarce”, profilul. */
+  readonly cu: string | null; readonly pondere: Pondere; readonly intoarce: boolean; readonly profilTrecere: 'liniar' | 'lin';
 };
 let tinute: Campuri = {
   fel: 'oglinda', directie: 'stanga-dreapta', margine: 'tesita', unghi: '45', latime: '3', inaltime: '0', profil: 'lin', ghidare: 'lungime', proportii: false,
+  cu: null, pondere: 'liniara', intoarce: false, profilTrecere: 'lin',
 };
 type Gresit = { readonly camp: string; readonly motiv: CheieSimpla };
 
-type Stare = 'lucru' | 'ok' | 'acelasi' | 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'schimbat' | 'camp' | 'fara-forme' | 'neuniform' | 'ghiduri';
+type Stare = 'lucru' | 'ok' | 'acelasi' | 'lipsa' | 'refuz' | 'gol' | 'eroare' | 'schimbat' | 'camp' | 'fara-forme' | 'neuniform' | 'ghiduri' | 'strat2' | 'contururi';
 
 type Props = {
   readonly cheie: string;
@@ -53,9 +59,12 @@ type Props = {
   readonly onAplica: (f: FormaRelief) => RezultatActiune;
 };
 
-/** Îmbinarea aleasă, din câmpuri, sau câmpul greșit. */
-function alegere(c: Campuri): AlegereImbinare | Gresit {
+/** Îmbinarea aleasă, din câmpuri (`cu`, al doilea strat al trecerii), sau câmpul greșit. */
+function alegere(c: Campuri, cu: string | undefined): AlegereImbinare | Gresit {
   switch (c.fel) {
+    case 'trecere':
+      if (!cu) return { camp: t('prop.relief.imb.cu'), motiv: 'prop.relief.imb.cu.motiv' };
+      return { fel: 'trecere', cu, pondere: c.pondere, intoarce: c.intoarce, profil: c.profilTrecere };
     case 'oglinda': return { fel: 'oglinda', directie: c.directie };
     case 'decupare': {
       if (c.margine === 'dreapta') return { fel: 'decupare', margine: 'dreapta', unghi: 45 };
@@ -84,11 +93,15 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
   const strat = (ales !== null ? f.straturi.find((x) => x.id === ales) : undefined) ?? sus[0];
   const nume = strat ? strat.nume ?? strat.id : '';
   const lipsaRegiune = CU_REGIUNE.has(c.fel) && inchise === 0, cai = CAI[c.fel], lipsaCai = cai !== undefined && deschise !== cai;
-  const oprit = dezactivat || !strat || lipsaRegiune || lipsaCai || (stare?.cheie === cheie && stare.stare === 'lucru');
+  // Trecerea: al doilea strat, cât omul n-a ales, e cel de sub stratul ales (ori, pentru cel de jos, cel de deasupra lui).
+  const altele = sus.filter((x) => x.id !== strat?.id), iStrat = strat ? sus.indexOf(strat) : -1;
+  const cu = (c.cu !== null ? altele.find((x) => x.id === c.cu) : undefined) ?? sus[iStrat + 1] ?? sus[iStrat - 1];
+  const lipsaTrecere = c.fel === 'trecere' && (!cu || (c.pondere === 'contururi' && inchise < 2));
+  const oprit = dezactivat || !strat || lipsaRegiune || lipsaCai || lipsaTrecere || (stare?.cheie === cheie && stare.stare === 'lucru');
   const titluP = titlu ? { title: titlu } : {};
   const aplica = (): void => {
     if (!strat) return;
-    const o = alegere(c);
+    const o = alegere(c, cu?.id);
     if ('camp' in o) { setStare({ cheie, stare: 'camp', text: t(o.motiv, { camp: o.camp }) }); return; }
     const vechi = formaAcum();
     setStare({ cheie, stare: 'lucru' });
@@ -157,6 +170,40 @@ export function ImbinariRelief({ cheie, doc, idFoaie, alese, instanta, nod, form
               {PROFILURI_IMBINARE.map((x) => <option key={x} value={x}>{t(`prop.relief.imb.profil.${x}`)}</option>)}
             </select>
           </label>
+        </>
+      )}
+      {c.fel === 'trecere' && (
+        <>
+          <label>
+            {t('prop.relief.imb.cu')}
+            <select data-camp="relief-imb-cu" value={cu?.id ?? ''} disabled={dezactivat || altele.length === 0} {...titluP}
+              onChange={(e) => { schimba({ cu: e.target.value }); }}>
+              {altele.map((x) => <option key={x.id} value={x.id}>{x.nume ?? x.id}</option>)}
+            </select>
+          </label>
+          <label>
+            {t('prop.relief.imb.pondere')}
+            <select data-camp="relief-imb-pondere" value={c.pondere} disabled={dezactivat} {...titluP}
+              onChange={(e) => { const v = e.target.value; if ((PONDERI as readonly string[]).includes(v)) schimba({ pondere: v as Pondere }); }}>
+              {PONDERI.map((x) => <option key={x} value={x}>{t(`prop.relief.imb.pondere.${x}`)}</option>)}
+            </select>
+          </label>
+          <label>
+            {t('prop.relief.imb.profil')}
+            <select data-camp="relief-imb-profil-trecere" value={c.profilTrecere} disabled={dezactivat} {...titluP}
+              onChange={(e) => { if (e.target.value === 'liniar' || e.target.value === 'lin') schimba({ profilTrecere: e.target.value }); }}>
+              <option value="liniar">{t('prop.relief.imb.profil.liniar')}</option>
+              <option value="lin">{t('prop.relief.imb.profil.lin')}</option>
+            </select>
+          </label>
+          <label className="prop-bifa">
+            <input type="checkbox" data-camp="relief-imb-intoarce" checked={c.intoarce} disabled={dezactivat} {...titluP}
+              onChange={(e) => { schimba({ intoarce: e.target.checked }); }} />
+            {t('prop.relief.imb.intoarce')}
+          </label>
+          <p className={lipsaTrecere ? 'camp-motiv' : 'prop-nota-piesa'} data-testid="relief-imb-trecere">
+            {t(c.pondere === 'contururi' ? 'prop.relief.imb.trecere.contururi' : 'prop.relief.imb.trecere.nota', { n: inchise })}
+          </p>
         </>
       )}
       {c.fel === 'anvelopa' && (
