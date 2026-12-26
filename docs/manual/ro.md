@@ -1368,6 +1368,12 @@ E un pas de anulare.
 **Stânga peste dreapta**, **Dreapta peste stânga**, **Jos peste sus** sau **Sus peste jos**, pe axele reliefului, deci și pe un
 relief rotit); jumătățile se întâlnesc la mijloc fără treaptă. **Aplică îmbinarea** face un pas de anulare; un strat cu rețetă își
 pierde rețeta, spus înainte.
+**Decuparea după contur** și **Îmbinarea spre contur** cer vectori închiși aleși alături de relief (regiunea lor, par-impar).
+Decuparea golește stratul în afara regiunii; **Marginea** e **Dreaptă (ca Zero Rest)** sau **Teșită**, cu **Unghiul teșiturii (°)**
+față de placă: lângă contur, relieful nu urcă mai sus decât un con care pleacă din planul zero, la contur. Îmbinarea spre contur
+apropie lin stratul, pe o bandă de **Lățimea benzii (mm)** dinăuntrul conturului, de **Înălțimea la contur (mm)** (0 e planul
+zero; mai sus ridică relieful spre contur), cu **Profilul** **Liniar**, **Lin** (fără muchie la capetele benzii) sau **Rotunjit**;
+în afara regiunii, stratul rămâne cum era.
 
 **Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
 **Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**

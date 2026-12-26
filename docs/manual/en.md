@@ -1404,6 +1404,12 @@ top one). **Mirror at the middle** copies the chosen half, mirrored, over the ot
 half**: **Left over right**, **Right over left**, **Bottom over top** or **Top over bottom**, on the relief’s own axes, so also on
 a rotated relief); the halves meet at the middle without a step. **Apply the join** is one undo step; a layer with a recipe loses
 it, as said beforehand.
+**Cut out by outline** and **Blend towards the outline** need closed vectors chosen next to the relief (their region,
+even-odd). Cutting out empties the layer outside the region; the **Edge** is **Straight (like Zero Rest)** or **Chamfered**, with
+the **Chamfer angle (°)** to the board: near the outline, the relief rises no higher than a cone starting from the zero plane at the
+outline. Blending towards the outline brings the layer smoothly, over a band of **Band width (mm)** inside the outline, to the
+**Height at the outline (mm)** (0 is the zero plane; higher raises the relief towards the outline), with the **Profile** **Linear**,
+**Smooth** (no edge at the ends of the band) or **Rounded**; outside the region, the layer stays as it was.
 
 **Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
 **Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle

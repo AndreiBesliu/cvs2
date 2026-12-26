@@ -5,9 +5,16 @@
  * - **Oglindirea** (§1, felia 22.B↑a): jumătatea aleasă se copiază, oglindită, peste cealaltă, față de mijlocul grilei: celula i
  *   a jumătății acoperite ia valoarea celulei nx − 1 − i (pe rânduri, ny − 1 − j), bit cu bit; cu o latură impară, coloana
  *   (rândul) din mijloc rămâne. „Stânga peste dreapta” e jumătatea din stânga copiată peste cea din dreapta; jos e rândul 0.
+ * - **Decuparea** (§2, felia 22.B↑b): în afara regiunii contururilor închise (par-impar, ca stratul din formă), gol; înăuntru,
+ *   cu marginea dreaptă, neatins; cu cea teșită la α, |z| cel mult d · tan α, cu semnul lui z (d, distanța exactă la contur).
+ * - **Îmbinarea spre contur** (§3, felia 22.B↑c): înăuntru, z′ = h + (z − h) · f(min(1, d / w)), cu f liniar (t), lin
+ *   (t²(3 − 2t)) sau rotunjit (√(1 − (1 − t)²)); în afara regiunii, neatins.
  *
  * Doar + − × ÷ √ și comparații: aceeași hartă în Node și în browser (ADR 0310 §3).
  */
+
+import type { Contur } from '../geom/conturBaza.ts';
+import { distanteForma, tanGrade } from './forme.ts';
 
 type Grila = { readonly nx: number; readonly ny: number; readonly celula: number };
 
@@ -15,14 +22,35 @@ type Grila = { readonly nx: number; readonly ny: number; readonly celula: number
 export type DirectieOglinda = 'stanga-dreapta' | 'dreapta-stanga' | 'jos-sus' | 'sus-jos';
 export const DIRECTII_OGLINDA: readonly DirectieOglinda[] = ['stanga-dreapta', 'dreapta-stanga', 'jos-sus', 'sus-jos'];
 
+/** Marginea decupării: dreaptă, sau teșită cu unghiul față de planul plăcii. */
+export type MargineDecupare = 'dreapta' | 'tesita';
+/** Profilul îmbinării spre contur (și al trecerii, liniar sau lin). */
+export type ProfilImbinare = 'liniar' | 'lin' | 'rotunjit';
+export const PROFILURI_IMBINARE: readonly ProfilImbinare[] = ['liniar', 'lin', 'rotunjit'];
+
 /** O îmbinare pe stratul ales (contururile, în grila reliefului la scara foii, ca la stratul din formă). */
 export type Imbinare =
-  | { readonly fel: 'oglinda'; readonly directie: DirectieOglinda };
+  | { readonly fel: 'oglinda'; readonly directie: DirectieOglinda }
+  /** `unghi` (grade, față de planul plăcii) contează doar la marginea teșită. */
+  | { readonly fel: 'decupare'; readonly contururi: readonly Contur[]; readonly margine: MargineDecupare; readonly unghi: number }
+  /** Banda de lățimea `latime` (mm, de la contur spre interior) se apropie de înălțimea `inaltime` (mm). */
+  | { readonly fel: 'contur'; readonly contururi: readonly Contur[]; readonly latime: number; readonly inaltime: number; readonly profil: ProfilImbinare };
+
+const finit = (x: number): boolean => Number.isFinite(x);
 
 /** De ce nu se poate face îmbinarea (fără valorile stratului), sau null. */
 export function motivImbinare(o: Imbinare): string | null {
   switch (o.fel) {
     case 'oglinda': return DIRECTII_OGLINDA.includes(o.directie) ? null : 'direcția oglindirii trebuie să fie una din cele patru';
+    case 'decupare':
+      if (o.contururi.length === 0) return 'decuparea cere cel puțin un contur închis';
+      if (o.margine !== 'dreapta' && o.margine !== 'tesita') return 'marginea decupării trebuie să fie dreaptă sau teșită';
+      return o.margine === 'dreapta' || (finit(o.unghi) && o.unghi > 0 && o.unghi < 90) ? null : 'unghiul teșiturii trebuie să fie între 0° și 90° (fără capete)';
+    case 'contur':
+      if (o.contururi.length === 0) return 'îmbinarea spre contur cere cel puțin un contur închis';
+      if (!(finit(o.latime) && o.latime > 0)) return 'lățimea benzii trebuie să fie un număr pozitiv';
+      if (!finit(o.inaltime)) return 'înălțimea conturului trebuie să fie un număr';
+      return PROFILURI_IMBINARE.includes(o.profil) ? null : 'profilul trebuie să fie liniar, lin sau rotunjit';
     default: return 'îmbinarea nu e cunoscută';
   }
 }
@@ -52,5 +80,41 @@ export type RezultatImbinare = { readonly ok: true; readonly valori: Float32Arra
 export function aplicaImbinare(v: Float32Array, g: Grila, o: Imbinare, _b?: Float32Array): RezultatImbinare {
   switch (o.fel) {
     case 'oglinda': return { ok: true, valori: oglindeste(v, g, o.directie) };
+    case 'decupare': case 'contur': {
+      const d = distanteForma(g, o.contururi);
+      if (!d.some((x) => x === x)) return { ok: false, motiv: 'regiunea nu cuprinde centrul niciunei celule a reliefului (doar contururile închise fac regiunea)' };
+      return { ok: true, valori: o.fel === 'decupare' ? decupeaza(v, d, o.margine === 'tesita' ? tanGrade(o.unghi) : null) : spreContur(v, d, o.latime, o.inaltime, o.profil) };
+    }
   }
+}
+
+/** Decuparea, cu distanțele la contur `d` (NaN în afara regiunii) și panta teșiturii `tan` (null: marginea dreaptă). */
+export function decupeaza(v: ArrayLike<number>, d: ArrayLike<number>, tan: number | null): Float32Array {
+  const out = new Float32Array(v.length);
+  for (let k = 0; k < v.length; k++) {
+    const dk = d[k] ?? NaN, z = v[k] ?? NaN;
+    if (dk !== dk || z !== z) { out[k] = NaN; continue; }
+    if (tan === null) { out[k] = z; continue; }
+    const lim = dk * tan;
+    out[k] = z > lim ? lim : z < -lim ? -lim : z;
+  }
+  return out;
+}
+
+/** Profilul f(t), t în [0, 1]: 0 la contur, 1 la capătul benzii. */
+export function profilImbinare(p: ProfilImbinare, t: number): number {
+  if (p === 'liniar') return t;
+  if (p === 'lin') return t * t * (3 - 2 * t);
+  const u = 1 - t;
+  return Math.sqrt(1 - u * u);
+}
+
+/** Îmbinarea spre contur, cu distanțele la contur `d` (NaN în afara regiunii): banda w, înălțimea conturului h. */
+export function spreContur(v: ArrayLike<number>, d: ArrayLike<number>, w: number, h: number, p: ProfilImbinare): Float32Array {
+  const out = new Float32Array(v.length);
+  for (let k = 0; k < v.length; k++) {
+    const dk = d[k] ?? NaN, z = v[k] ?? NaN;
+    out[k] = dk !== dk || z !== z ? z : h + (z - h) * profilImbinare(p, dk >= w ? 1 : dk / w);
+  }
+  return out;
 }

@@ -1,33 +1,23 @@
 /**
  * Îmbinările reliefului (ADR 0382), pure, față de oracolul independent (`test/oracles/imbinari.ts`) și pe hârtie:
  * - oglindirea (§1, felia 22.B↑a): fiecare direcție, cu nx și ny pare și impare, golul copiat; rampa devine acoperiș;
+ * - decuparea (§2, felia 22.B↑b): în afara cercului, gol; dreaptă, înăuntru neatins; teșită, platoul devine min(H, (R − r) tan α);
+ * - îmbinarea spre contur (§3, felia 22.B↑c): platoul spre h pe banda w, cu cele trei profiluri; în afară, neatins;
  * apoi în worker, pe un relief rotit și mărit, celulă cu celulă, în toleranța cuantizării dalei.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
-import type { RaspunsRelief } from '../../src/jobs/calculRelief.ts';
 import { hartaDinText } from '../../src/relief/harta.ts';
-import { motivImbinare, oglindeste, type DirectieOglinda, type Imbinare } from '../../src/relief/imbinari.ts';
-import { daleDinHarta, grilaDinDale, stratDinGrila } from '../../src/relief/strat.ts';
-import { oglindaO, type DirectieO } from '../oracles/imbinari.ts';
+import { aplicaImbinare, motivImbinare, oglindeste, type DirectieOglinda, type Imbinare } from '../../src/relief/imbinari.ts';
+import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
+import { conturCerc } from '../../src/geom/conturBaza.ts';
+import { contururiPeGrila } from '../../src/relief/formaPeGrila.ts';
+import { aplica, laFel, mat, strat, valori } from './ajutor-imbinari.ts';
+import { cercO, decupareO, oglindaO, spreConturO, type DirectieO, type ProfilO } from '../oracles/imbinari.ts';
 
 const sir = (a: ArrayLike<number>): (number | 'gol')[] => Array.from(a, (x) => (x !== x ? 'gol' : x));
 const DIRECTII: readonly DirectieOglinda[] = ['stanga-dreapta', 'dreapta-stanga', 'jos-sus', 'sus-jos'];
-
-/** Valorile unui strat din răspunsul workerului (gol = NaN). */
-export function valori(r: RaspunsRelief, nx: number, ny: number): { readonly v: Float32Array; readonly harta: string; readonly octeti: Record<string, Uint8Array<ArrayBuffer>>; readonly amprenta: string } {
-  if (!r.ok || r.tip !== 'din-imagine') assert.fail(JSON.stringify(r));
-  const h = hartaDinText(r.harta);
-  if (!h) assert.fail('harta');
-  const d = daleDinHarta(h, (a) => r.octeti[a]);
-  if (!d.ok) assert.fail('dale');
-  return { v: grilaDinDale(nx, ny, d.dale), harta: r.harta, octeti: { ...r.octeti }, amprenta: r.amprenta };
-}
-export async function strat(v: ArrayLike<number>, nx: number, ny: number): Promise<{ readonly harta: string; readonly octeti: Record<string, Uint8Array<ArrayBuffer>>; readonly amprenta: string }> {
-  const s = await stratDinGrila(v, nx, ny);
-  return { harta: s.text, octeti: Object.fromEntries(s.octeti), amprenta: s.amprenta };
-}
 
 test('oglindirea: fiecare direcție, cu laturile pare și impare, bit cu bit față de oracol; golul copiat', () => {
   for (const [nx, ny] of [[4, 3], [5, 4], [7, 7], [1, 2]] as const) {
@@ -78,3 +68,104 @@ test('în worker: oglindirea pe un strat cu goluri, celulă cu celulă față de
   const r2 = await cere({ fel: 'oglinda', directie: 'x' } as unknown as Imbinare);
   assert.ok(!r2.ok && r2.cod === 'operatie', JSON.stringify(r2));
 });
+
+/** Platoul de H pe grila g, cu câteva goluri (și o celulă negativă, pentru semnul teșiturii). */
+function platou(g: { readonly nx: number; readonly ny: number }, H: number): Float32Array {
+  const v = new Float32Array(g.nx * g.ny).fill(H);
+  for (let k = 0; k < v.length; k += 41) v[k] = NaN;
+  v[17 * g.nx + 21] = -H;
+  // Lângă contur (d ≈ 1,25 pe cercul probelor): la teșire, −H urcă la −d · tan α.
+  v[17 * g.nx + 34] = -H;
+  return v;
+}
+test('decuparea: în afara cercului, gol; dreaptă, înăuntru neatins; teșită la 45° și la 30°, |z| ≤ (R − r) tan α, cu semnul', () => {
+  const g = { nx: 44, ny: 34, celula: 0.5 }, H = 3, v = platou(g, H), R = 7.3, cx = 11.2, cy = 8.6, cer = [conturCerc(cx, cy, R)];
+  const dreapta = aplicaImbinare(v, g, { fel: 'decupare', contururi: cer, margine: 'dreapta', unghi: 45 });
+  if (!dreapta.ok) assert.fail(dreapta.motiv);
+  assert.ok(laFel(dreapta.valori, decupareO(v, g, cercO(cx, cy, R), null), 0, 'dreaptă') > 600);
+  for (const unghi of [45, 30, 72.5]) {
+    const r = aplicaImbinare(v, g, { fel: 'decupare', contururi: cer, margine: 'tesita', unghi });
+    if (!r.ok) assert.fail(r.motiv);
+    // Float32 în strat; tan-ul nucleului e la câteva ulp de Math.tan.
+    laFel(r.valori, decupareO(v, g, cercO(cx, cy, R), unghi), 1e-5, `teșită ${unghi}°`);
+  }
+  // Pe hârtie, la 45°: chiar platoul min(H, R − r) pe o rază, de la contur spre centru.
+  const r = aplicaImbinare(v, g, { fel: 'decupare', contururi: cer, margine: 'tesita', unghi: 45 });
+  if (!r.ok) assert.fail(r.motiv);
+  const j = Math.floor(cy / g.celula);
+  for (let i = 0; i < g.nx; i++) {
+    const x = (i + 0.5) * g.celula, y = (j + 0.5) * g.celula, rr = Math.hypot(x - cx, y - cy);
+    const z: number = r.valori[j * g.nx + i]!;
+    if (rr >= R) assert.ok(z !== z, `(${i}) în afară`); else if (v[j * g.nx + i] === H) assert.ok(Math.abs(z - Math.min(H, R - rr)) < 1e-5, `(${i}): ${z}`);
+  }
+});
+
+test('decuparea, refuzurile: unghiul în afara lui (0°, 90°), o regiune fără nicio celulă, niciun contur închis', () => {
+  const g = { nx: 20, ny: 20, celula: 0.5 }, v = platou(g, 2), cer = [conturCerc(5, 5, 3)];
+  for (const unghi of [0, 90, -5, Number.NaN]) {
+    assert.match(motivImbinare({ fel: 'decupare', contururi: cer, margine: 'tesita', unghi }) ?? '', /unghi/, String(unghi));
+  }
+  assert.equal(motivImbinare({ fel: 'decupare', contururi: cer, margine: 'dreapta', unghi: 0 }), null, 'la marginea dreaptă, unghiul nu contează');
+  assert.match(motivImbinare({ fel: 'decupare', contururi: [], margine: 'dreapta', unghi: 45 }) ?? '', /contur/);
+  const mic = aplicaImbinare(v, g, { fel: 'decupare', contururi: [conturCerc(5.1, 5.1, 0.05)], margine: 'dreapta', unghi: 45 });
+  assert.ok(!mic.ok && /regiunea/.test(mic.motiv), JSON.stringify(mic));
+});
+
+for (const [profil, h] of [['liniar', 0], ['lin', 0], ['rotunjit', 0], ['liniar', 4.5], ['lin', -1]] as const) {
+  test(`îmbinarea spre contur, ${profil}, h = ${h}: înăuntru h + (z − h) f(min(1, d / w)), în afară neatins (oracolul și hârtia)`, () => {
+    const g = { nx: 44, ny: 34, celula: 0.5 }, H = 3, v = platou(g, H), R = 7.3, cx = 11.2, cy = 8.6, w = 2.5;
+    const r = aplicaImbinare(v, g, { fel: 'contur', contururi: [conturCerc(cx, cy, R)], latime: w, inaltime: h, profil });
+    if (!r.ok) assert.fail(r.motiv);
+    assert.ok(laFel(r.valori, spreConturO(v, g, cercO(cx, cy, R), w, h, profil as ProfilO), 1e-5, profil) > 1000);
+    if (profil === 'liniar' && h === 0) {
+      // Pe hârtie: z(r) = H · min(1, (R − r) / w) pe platou.
+      for (let k = 0; k < v.length; k++) {
+        const i = k % g.nx, j = (k - i) / g.nx, rr = Math.hypot((i + 0.5) * g.celula - cx, (j + 0.5) * g.celula - cy);
+        if (v[k] === H && rr < R) assert.ok(Math.abs(r.valori[k]! - H * Math.min(1, (R - rr) / w)) < 1e-5, `${k}`);
+        if (rr >= R) assert.equal(r.valori[k], v[k]!, `${k} în afară`);
+      }
+    }
+  });
+}
+
+test('îmbinarea spre contur, refuzurile: lățimea benzii, înălțimea, profilul', () => {
+  const cer = [conturCerc(5, 5, 3)];
+  for (const latime of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.match(motivImbinare({ fel: 'contur', contururi: cer, latime, inaltime: 0, profil: 'lin' }) ?? '', /lățime/, String(latime));
+  }
+  assert.match(motivImbinare({ fel: 'contur', contururi: cer, latime: 1, inaltime: Number.NaN, profil: 'lin' }) ?? '', /înălțime/);
+  assert.match(motivImbinare({ fel: 'contur', contururi: cer, latime: 1, inaltime: 0, profil: 'x' } as unknown as Imbinare) ?? '', /profil/);
+});
+
+// Oglinda unei rotații e o matrice simetrică: doar relieful rotit fără oglindă deosebește matricea de transpusa ei.
+for (const [numeCaz, m] of [['rotit cu 30°, oglindit și mărit de 1,5 ori', mat(30, 1.5, true, 80, 15)], ['rotit cu −40° și mărit de 1,25 ori', mat(-40, 1.25, false, 80, 15)]] as const) {
+  test(`în worker, pe relieful ${numeCaz}: decuparea și îmbinarea spre contur cu un cerc de pe foaie, celulă cu celulă pe hârtie`, async () => {
+    const nx = 40, ny = 32, c = 0.5, n = nx * ny, sursa = new Float64Array(n);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) sursa[j * nx + i] = (i * 3 + j) % 23 === 0 ? NaN : 1 + 0.05 * i - 0.04 * j;
+    const st = await strat(sursa, nx, ny), [cx, cy] = aplica(m, 10, 8), R = 6.5;
+    const g = contururiPeGrila([conturCerc(cx, cy, R)], m);
+    if (!g.ok) assert.fail('cercul în grilă');
+    const s = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+    const cere = (o: Imbinare) => reliefInBazin({ tip: 'imbinare', nx, ny, celula: c, celulaFoaie: c * g.scara, strat: { mod: 'aduna', vizibil: true, harta: st.harta, octeti: { ...st.octeti } }, imbinare: o });
+    const peFoaie = (k: number): { readonly z0: number; readonly r: number } => {
+      const i = k % nx, j = (k - i) / nx, [x, y] = aplica(m, (i + 0.5) * c, (j + 0.5) * c);
+      return { z0: st.citit[k]!, r: Math.hypot(x - cx, y - cy) };
+    };
+    const tol = 8 / 65535 + 1e-5;
+    const tes = valori(await cere({ fel: 'decupare', contururi: g.contururi, margine: 'tesita', unghi: 20 }), nx, ny).v;
+    const t20 = Math.tan((20 * Math.PI) / 180);
+    const e1 = Float64Array.from({ length: n }, (_, k) => { const { z0, r } = peFoaie(k); return r >= R || z0 !== z0 ? NaN : Math.min(z0, (R - r) * t20); });
+    assert.ok(laFel(tes, e1, tol, 'teșită 20°') > 150);
+    const bl = valori(await cere({ fel: 'contur', contururi: g.contururi, latime: 2, inaltime: 3, profil: 'lin' }), nx, ny).v;
+    const e2 = Float64Array.from({ length: n }, (_, k) => {
+      const { z0, r } = peFoaie(k);
+      if (r >= R || z0 !== z0) return z0;
+      const t = Math.min(1, (R - r) / 2);
+      return 3 + (z0 - 3) * t * t * (3 - 2 * t);
+    });
+    assert.ok(laFel(bl, e2, tol, 'spre contur, lin') > 1000, 'în afară, neatins');
+    assert.ok(s > 1.2, 'relieful e mărit');
+    const gol = await cere({ fel: 'decupare', contururi: [conturCerc(-500, -500, 1)], margine: 'dreapta', unghi: 45 });
+    assert.ok(!gol.ok && gol.cod === 'operatie' && /regiunea/.test(gol.detaliu ?? ''), JSON.stringify(gol));
+  });
+}
