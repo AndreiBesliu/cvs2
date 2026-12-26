@@ -31,7 +31,8 @@ o('B06', M, "      acum.current.alege((e.clientX - r.left - w.tx) / w.scara, (w.
   'clicul citit cu axa Y a ecranului, nu a foii')
 o('B07', M, "      if (e.type === 'keydown' && e.key === 'Escape') {", "      if (e.type === 'keydown' && e.key === 'Esc') {", 'e2e',
   'Escape nu mai iese din mod')
-o('B08', E, "  const activ = p.activ !== false && bagheta === null;", "  const activ = p.activ !== false;", 'e2e',
+# B08, mutată pe 26.12 (felia 22.A↑c, ADR 0381): `activ` cere acum și sculptura oprită; otrava scoate doar bagheta.
+o('B08', E, "  const activ = p.activ !== false && bagheta === null && sculptura === null;", "  const activ = p.activ !== false && sculptura === null;", 'e2e',
   'editorul rămâne pornit cât ține bagheta (clicul ajunge și la selecție)')
 o('B09', P, "    if (tol === null) { setStare({ fel: 'toleranta' }); return; }", "    if (tol === null) return;", 'e2e',
   'toleranța de necitit nu mai e spusă')
