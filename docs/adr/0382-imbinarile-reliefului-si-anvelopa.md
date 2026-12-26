@@ -1,0 +1,153 @@
+# ADR 0382: Îmbinările reliefului și anvelopa pe relief
+
+**Starea:** propus pe 26.12.2026, cu recomandările aplicate. Owner-ul, pe 26.12 („Vreau sa avansam mai repede pa partea de 3d in
+general”), a pornit linia „Îmbinări pe relief”, cu „Cu recomandările (Recommended)” la întrebarea despre întrebările de
+proiectare ale liniilor noi: linia nu așteaptă răspunsurile, implementează recomandarea și o spune. Linia 3D a îmbinărilor,
+feliile **22.B↑a…** (etapa 22 din `PLAN.md` §5.3, „Relieful 3”).
+
+**Închide:** rândul 72 din prag („Îmbinări: contour blend, 3D blend, mirror-merge, relief lipit pe vector, cookie cutter”) și
+partea de relief a rândului 28 („Deformare în anvelopă (între două curbe), pentru vectori și reliefuri”; vectorii și textul,
+ADR 0184). Pe 07.12, anvelopa pe relief fusese lăsată pe mai târziu (ADR 0184, „Nu e al liniei: 10.6↑c”); pe 26.12, owner-ul a
+ales să intre acum, în linia aceasta.
+
+**Continuă:**
+- ADR 0310 (relieful: straturile, golul care nu atinge compusul, calculul în workere, determinist), ADR 0311 (dalele);
+- ADR 0320 (straturile, editate prin `document.forma`, câte un pas de anulare);
+- ADR 0325 §2–§5 (Zero, operațiile pe strat, estomparea): **răspunsul 2a, „o operație pe un strat îl coace”**, se aplică și
+  aici: fiecare îmbinare scrie o hartă nouă, cu un pas de anulare, iar un strat cu rețetă devine copt, spus înainte;
+- ADR 0184 (anvelopa vectorilor: ghidurile, ghidul de jos după media lui y pe lungime, ghidarea pe lungime sau pe X).
+
+## Ce e azi
+
+Relieful are straturi din imagine, din formă, din text, din simulare și din model, cu operațiile pe strat (scalarea, negativul,
+limita, planul, netezirea, offsetul, pantele), Zero și Zero Rest și estomparea ca mască. Lipsesc: o jumătate oglindită peste
+cealaltă, relieful tăiat după un contur cu marginea teșită, coborârea lină spre un contur, trecerea lină dintre două straturi,
+anvelopa și relieful lipit pe un vector.
+
+## Decizia (recomandarea, implementată)
+
+Toate șase sunt operații pe **un strat ales** al reliefului ales (implicit cel de sus), în workerul reliefului, cu stratul
+copt și un pas de anulare: o secțiune nouă a panoului, **Îmbinări și deformări**, sub Estomparea. Vectorii necesari sunt cei
+aleși alături de relief, ca la Zero și la estompare. Fără schemă nouă: documentul rămâne v47.
+
+### 1. Oglindirea (mirror-merge)
+
+Jumătatea aleasă a stratului se copiază, oglindită, peste cealaltă, față de mijlocul grilei: **stânga peste dreapta**, dreapta
+peste stânga, jos peste sus, sus peste jos (pe axele reliefului, deci și pe un relief rotit). Celula i a jumătății acoperite ia
+valoarea celulei nx − 1 − i, bit cu bit (golul rămâne gol); cu un număr impar de coloane, coloana din mijloc rămâne. Jumătățile
+se întâlnesc la axă fără treaptă, fiindcă sunt aceeași.
+
+*Pe hârtie:* rampa z = u (centrele celulelor), stânga peste dreapta, dă acoperișul z = min(u, W − u).
+
+### 2. Decuparea după contur (cookie cutter)
+
+În afara regiunii vectorilor închiși aleși (par-impar), celulele devin goale. Marginea:
+- **dreaptă:** înăuntru, stratul neatins (e Zero Rest cu golul, spus în panou);
+- **teșită, cu unghiul α față de planul plăcii (implicit, recomandat 45°):** înăuntru, |z| cel mult d · tan α, cu semnul lui z,
+  unde d e distanța exactă de la centrul celulei la contur (aceeași cu a stratului din formă, ADR 0325 §1, la scara foii).
+  Marginea urcă din planul zero, la contur, ca un con.
+
+*Pe hârtie:* platoul de H tăiat de cercul de rază R, teșit la 45°: z(r) = min(H, R − r).
+
+### 3. Îmbinarea spre contur (contour blend)
+
+Înăuntrul regiunii, pe o bandă de lățimea w de la contur, stratul se apropie lin de înălțimea h a conturului (implicit 0, planul
+zero): z′ = h + (z − h) · f(min(1, d / w)). În afara regiunii și dincolo de bandă, stratul rămâne. h mai sus decât z ridică
+relieful spre contur; mai jos, îl coboară. Profilul f:
+- **liniar** f(t) = t;
+- **lin (recomandat, implicit)** f(t) = t²(3 − 2t): fără treaptă de pantă nici la contur, nici la capătul benzii;
+- **rotunjit** f(t) = √(1 − (1 − t)²): marginea racordată cu un sfert de cerc (în coordonatele benzii).
+
+Golul rămâne gol.
+
+*Pe hârtie:* platoul de H pe cercul de rază R, liniar, cu h = 0: z(r) = H · min(1, (R − r) / w).
+
+### 4. Trecerea între două straturi (3D blend)
+
+Stratul ales devine, celulă cu celulă, z′ = t · A + (1 − t) · B, cu B un alt strat al reliefului ales (rămâne neatins) și
+ponderea t în [0, 1] din aceeași regulă ca estomparea (ADR 0325 §5): **liniară** între două puncte (implicit de la mijlocul
+laturii din stânga la cel din dreapta: A întreg la stânga, B la dreapta), **radială** din centru, sau **între două contururi**
+(A întreg pe vectorii aleși, B pe ultimul ales). Profilul ponderii: liniar sau **lin (recomandat)**, t → t²(3 − 2t). Un gol al
+unuia dintre straturi, cu celălalt plin, se ia 0 (trecerea coboară lin spre planul zero acolo); golul amândurora rămâne gol.
+
+*Pe hârtie:* A = 0, B = H, liniar, implicit: z = H · (i + 0,5) / nx.
+
+### 5. Anvelopa pe relief
+
+Stratul ales se întinde între două ghiduri, ca vectorii în ADR 0184 §3: **ghidurile** sunt cei doi vectori deschiși aleși
+alături de relief (fiecare o singură cale, cu lungime), în orice ordine; **jos** e cel cu media y mai mică pe lungime. Totul se
+face **în sistemul grilei reliefului**, la scara foii (contururile duse ca la stratul din formă): pe un relief nerotit e foaia,
+pe unul rotit, axele lui.
+- **Cutia** e cea a celulelor pline ale stratului, [i₀ · c, (i₁ + 1) · c] × [j₀ · c, (j₁ + 1) · c] (un strat plin: tot relieful).
+- **Harta** e a ADR 0184: P(u, v) = (1 − v) · J(u) + v · S(u), cu ghidarea **pe lungime (implicit)** sau **pe X** (ghidul doar
+  într-un sens pe X și peste toată lățimea cutiei; altfel refuzul `ghid-x`).
+- **Calculul, invers și exact:** ghidurile se aplatizează, deterministic (arcele înjumătățite din bulge, cubicele cu de
+  Casteljau, doar + − × ÷ √), sub 0,001 mm; cu punctele lor de rupere puse în comun, fâșia dintre ele e un șir de patrulatere în
+  care harta e chiar biliniară. Pentru fiecare celulă din cutia unui patrulater, (u, v) se află exact (ecuația de gradul doi a
+  inversei biliniare), iar valoarea vine din strat, biliniar, de la (x₀ + u · W, y₀ + v · H). Celulele în afara fâșiei devin
+  goale; ce iese din grilă se pierde.
+- **Pliul se refuză** (`pliu`): două patrulatere întoarse unul față de altul (ghidurile încrucișate) ar da aceeași celulă de două
+  ori.
+- Doar + − × ÷ √: aceeași hartă în Node și în browser (harta vectorilor din `src/model/anvelopa.ts` folosește `Math.hypot` și
+  `Math.cos`, deci nu se refolosește ca atare; se refolosește regula ei).
+
+*Pe hârtie:* două linii paralele pe marginile cutiei dau stratul neschimbat (identitatea); două arce concentrice de raze R₁ < R₂,
+pe lungime, dau harta polară: punctul (u, v) ajunge la raza R₁ + v · (R₂ − R₁), pe unghiul de la fracțiunea u a arcului.
+
+### 6. Relieful lipit pe vector
+
+Stratul ales se întinde de-a lungul **unui vector deschis** ales: lățimea cutiei pe lungimea lui, înălțimea cutiei de-a
+curmezișul, centrată pe el (v = ½ pe vector), ca o anvelopă cu ghidurile la ± H / 2 pe normala lui (normala de la vârfuri, pe
+bisectoare, cu lungimea care ține lățimea benzii). Partea de sus a stratului e la stânga vectorului, parcurs din capătul cu x mai
+mic. **Păstrează proporțiile** (oprit implicit): banda are H · L / W, cu L lungimea vectorului. Cu raza curbei sub jumătatea
+benzii, banda s-ar plia: refuzul `pliu`.
+
+*Pe hârtie:* o linie dreaptă orizontală prin mijlocul cutiei, cât lățimea ei, dă stratul neschimbat.
+
+## Ce nu se schimbă
+
+- **CAM-ul:** îmbinările schimbă compusul, deci ce se taie, pe drumul de azi (finisarea, degroșarea, câmpul conservativ).
+  Oracolul 3D judecă programul pe compus, ca acum.
+- **Pornirea:** totul la cerere (panoul Proprietăți și workerul reliefului). Ținta: pornirea +0, totalul sub +15 kB.
+- **Contractul nucleului** (ADR 0311): se extinde cu funcții noi, cele de azi rămân.
+- **Documentul:** v47, neschimbat.
+
+## Feliile
+
+| Felia | Ce face | Mișcă mașina? |
+|---|---|---|
+| 22.B↑a | oglindirea: nucleul, cererea `imbinare` a workerului, secțiunea din panou | da, prin compus |
+| 22.B↑b | decuparea după contur, dreaptă sau teșită | da, prin compus |
+| 22.B↑c | îmbinarea spre contur (liniar, lin, rotunjit) | da, prin compus |
+| 22.B↑d | anvelopa pe relief (pe lungime, pe X) | da, prin compus |
+| 22.B↑e | relieful lipit pe vector | da, prin compus |
+| 22.B↑f | trecerea între două straturi | da, prin compus |
+
+## Probele
+
+- **Oracolul îmbinărilor** e independent (`test/oracles/imbinari.ts`, fără importuri din `src/`): fiecare operație pe hârtie,
+  pe forme cu răspuns cunoscut (rampa și acoperișul, platoul și cercul, banda, cele două plăci), iar anvelopa cu inversa ei
+  căutată altfel (pe arce exacte, prin înjumătățire pe unghi și pe rază).
+- Fiecare operație în worker, pe un relief rotit și mărit, celulă cu celulă, în toleranța cuantizării dalei.
+- **Pe mașină:** un platou decupat teșit, tăiat, judecat de oracolul 3D (nicio scobitură în model, pasul pe trecere).
+- e2e pe drumul omului, cu harta din Node; otrăvurile pe fiecare felie (`test/otravuri/22.B.py`).
+
+## Întrebările (recomandarea întâi; implementată)
+
+1. **Unde stau:** a) o secțiune nouă, „Îmbinări și deformări”, sub Estomparea, pe un strat ales (implementat); b) în „Operațiile
+   pe strat” (secțiunea ar crește, iar vectorii nu se cer acolo); c) o fereastră a lor.
+2. **Ce scrie o îmbinare:** a) coace stratul ales, un pas de anulare (implementat, ca ADR 0325 2a); b) un strat nou deasupra,
+   originalul ascuns (de două ori mai multe straturi, iar 32 e plafonul).
+3. **Marginea decupării:** a) dreaptă sau teșită cu un unghi față de planul plăcii, implicit 45° (implementat); b) teșită cu o
+   lățime (ar fi îmbinarea spre contur, cu h = 0, liniar).
+4. **Profilul îmbinării spre contur:** a) liniar, lin (implicit) sau rotunjit (implementat); b) doar liniar.
+5. **Anvelopa:** a) în sistemul grilei reliefului, pe lungime implicit și pe X la alegere, cutia celulelor pline (implementat);
+   b) și pe normală (ADR 0185), ca o felie a ei; c) cutia întregului relief.
+6. **Relieful pe vector:** a) banda cât înălțimea stratului, proporțiile la alegere (implementat); b) mereu cu proporțiile.
+7. **Oglindirea:** a) față de mijlocul grilei, una din patru direcții, jumătatea acoperită înlocuită (implementat, ca ArtCAM);
+   b) față de o axă aleasă, cu modurile compusului (adună, păstrează înalt) la unire.
+
+## Se redeschide dacă
+
+- o îmbinare nu se poate face în timpul cerut (sub 2 s la 4000², într-un worker);
+- owner-ul cere anvelopa pe normală sau o oglindire față de o axă aleasă.
