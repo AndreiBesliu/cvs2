@@ -4,12 +4,14 @@
  *
  * Felia 3.Bx: un fișier cu zeci de mii de capete în același punct (o rozetă) compara fiecare capăt cu toate cele dinainte,
  * deci pătratic. Capetele se țin pe celule de `tol`, iar în fiecare celulă pe bucăți de `tol / 2`: două capete ale unei bucăți
- * sunt la cel mult 0,71 · tol, deci sigur în același grup. O bucată deja în grupul capătului nou se sare întreagă, iar într-una
- * din alt grup se caută până la primul capăt destul de aproape. Grupurile ies exact ca la comparația tuturor perechilor.
+ * sunt la cel mult 0,71 · tol, deci sigur în același grup. O bucată deja în grupul capătului nou, sau cu cutia la peste `tol`
+ * de el, se sare întreagă; în rest se caută până la primul capăt destul de aproape. Grupurile ies exact ca la comparația
+ * tuturor perechilor.
  */
 import type { Punct } from '../geom/contur.ts';
 
-type Bucata = { readonly fx: number; readonly fy: number; readonly membri: number[] };
+/** Capetele unei bucăți și cutia lor: un capăt departe de cutie n-are ce găsi în ea. */
+type Bucata = { readonly fx: number; readonly fy: number; readonly membri: number[]; minX: number; minY: number; maxX: number; maxY: number };
 
 export function grupeazaCapete(n: number, capat: (j: number) => Punct, tol: number, cheie: (j: number) => string): number[][] {
   const tata = Array.from({ length: n }, (_, i) => i);
@@ -28,6 +30,7 @@ export function grupeazaCapete(n: number, capat: (j: number) => Punct, tol: numb
       for (let dy = -1; dy <= 1; dy++) {
         for (const b of celule.get(`${k}\n${cx + dx},${cy + dy}`) ?? []) {
           if (radacina(b.membri[0] as number) === radacina(j)) continue;
+          if (Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY)) > tol) continue;
           for (const l of b.membri) {
             const q = capat(l);
             if (Math.hypot(p.x - q.x, p.y - q.y) <= tol) {
@@ -43,8 +46,11 @@ export function grupeazaCapete(n: number, capat: (j: number) => Punct, tol: numb
     let bucati = celule.get(c);
     if (!bucati) celule.set(c, (bucati = []));
     const b = bucati.find((x) => x.fx === fx && x.fy === fy);
-    if (b) b.membri.push(j);
-    else bucati.push({ fx, fy, membri: [j] });
+    if (b) {
+      b.membri.push(j);
+      b.minX = Math.min(b.minX, p.x); b.maxX = Math.max(b.maxX, p.x);
+      b.minY = Math.min(b.minY, p.y); b.maxY = Math.max(b.maxY, p.y);
+    } else bucati.push({ fx, fy, membri: [j], minX: p.x, minY: p.y, maxX: p.x, maxY: p.y });
   }
   const grupuri = new Map<number, number[]>();
   for (let j = 0; j < n; j++) {

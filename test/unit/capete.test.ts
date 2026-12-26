@@ -49,3 +49,24 @@ test('40 000 de capete în același loc: cel mult 10 citiri de punct pe capăt',
   assert.equal(g.length, 1);
   assert.ok(citiri <= 10 * n, String(citiri));
 });
+
+test('două rozete la 0,012 mm una de alta (peste rezoluție): tot cel mult 10 citiri pe capăt', () => {
+  let citiri = 0;
+  const n = 40_000;
+  const g = grupeazaCapete(n, (j) => { citiri++; return { x: j % 2 === 0 ? 0 : 0.012, y: 0 }; }, 0.01, () => '');
+  assert.equal(g.length, 2);
+  assert.ok(citiri <= 10 * n, String(citiri));
+});
+
+test('o bucată deja în grup se sare și când cutia ei e aproape, dar niciun capăt al ei', () => {
+  // Bucata din (0 … 0,005)²: capetele în două colțuri opuse; cel din (0,0118; 0,0118) e la sub rezoluție de cutie, nu de ele.
+  // Punctul de legătură (0,006; 0,006) le pune în același grup.
+  const pct = (j: number): Punct => (j === 0 ? { x: 0.006, y: 0.006 }
+    : j <= 20_000 ? (j % 2 === 0 ? { x: 0, y: 0.0049 } : { x: 0.0049, y: 0 })
+      : { x: 0.0118, y: 0.0118 });
+  let citiri = 0;
+  const n = 40_000;
+  const g = grupeazaCapete(n, (j) => { citiri++; return pct(j); }, 0.01, () => '');
+  assert.equal(g.length, 1);
+  assert.ok(citiri <= 10 * n, String(citiri));
+});

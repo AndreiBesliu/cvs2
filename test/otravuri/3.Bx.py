@@ -30,6 +30,9 @@ o('C04', CP, 'celule.get(`${k}\\n${cx + dx},${cy + dy}`)', 'celule.get(`\\n${cx 
   'cheia (stratul) pierdută la căutare: capetele nu se mai găsesc')
 o('C05', LG, 'const grupuri = grupeazaCapete(2 * n, capat, tol, strat);', "const grupuri = grupeazaCapete(2 * n, capat, tol, () => '');", 'leg',
   'PDF: capetele din straturi diferite se leagă între ele')
+o('C06', CP, "          if (Math.hypot(Math.max(b.minX - p.x, 0, p.x - b.maxX), Math.max(b.minY - p.y, 0, p.y - b.maxY)) > tol) continue;\n", '', 'leg',
+  'cutia bucății nu se mai judecă: două rozete alăturate sunt pătratice')
+o('C07', CP, "      b.minX = Math.min(b.minX, p.x); b.maxX = Math.max(b.maxX, p.x);\n", '', 'leg', 'cutia bucății nu crește pe X: capete din ea se pierd')
 # ── PDF ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('P01', PD, '    if (start + k > this.plafon) throw', '    if (start + k > this.plafon + 1) throw', 'pdf', 'plafonul fluxului e cu un octet mai mare')
 o('P02', PD, '    if (start + k > this.plafon) throw', '    if (start + k >= this.plafon) throw', 'pdf', 'fluxul exact cât plafonul e refuzat')
