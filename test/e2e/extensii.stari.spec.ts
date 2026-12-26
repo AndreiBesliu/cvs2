@@ -530,6 +530,9 @@ test('fereastra unui rând din bibliotecă, cât se descarcă pachetul: Renunț�
   elibereaza();
   await page.waitForTimeout(800);
   expect(await instalate(page)).toEqual(['Salut1.0.0 → 1.0.1']);
+  // Lista din meniu e a filei: după reîncărcare se citește din bază, deci o scriere plecată după Escape s-ar vedea aici.
+  await page.reload();
+  await expect.poll(() => instalate(page), { timeout: 10_000 }).toEqual(['Salut1.0.0 → 1.0.1']);
   // Și cu butonul: Renunță, cât se descarcă.
   cum(new Promise<void>(() => {}));
   await (await deschideMeniul(page)).locator('[data-extensii="biblioteca-actualizeaza"]').click();

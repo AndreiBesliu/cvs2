@@ -408,8 +408,8 @@ o('V114', MX, '      return new Promise((rezolva) => {\n        poarta(() => {\n
 o('V115', MX, "        if (masinaSeMisca(s.stare())) return { ok: false, cod: 'in-miscare' };\n", '', 'poa', 'cât mașina se mișcă, un program se citește într-un sender gol')
 o('V116', MX, "      if (citesc.has(id)) return { ok: false, cod: 'ocupat' };\n", '', 'poa', 'mai multe citiri deodată ale aceleiași extensii')
 o('V117', EXT, "      title={`${text}\\n${t('extensii.banda.de-ce')}`}>", "      title={t('extensii.banda.de-ce')}>", 'e2e', 'sfatul nu are textul întreg al cererii')
-o('V118', EXT, '      <span className="element-banda-cine" data-cine={cine}>', '      <span className="element-banda-cine" data-cine={cine} hidden>', 'e2e',
-  'cine a cerut nu mai stă înaintea textului')
+o('V118', 'src/extensii/extensii.css', '.element-banda-cine {\n  flex: none;', '.element-banda-cine {\n  flex: 0 1 auto;\n  min-width: 0;\n  overflow: hidden;', 'e2e',
+  'pe banda de un rând, un nume lung strânge și taie „Extensie”')
 o('V119', EXT, "    if (deschisa?.id === x.id && deschisa.instalat !== x.instalat) inchideCuGrija(() => { cerutaInFata.current = true; setDeschisa(x); });",
   "    if (deschisa?.id === x.id && deschisa.instalat !== x.instalat) inchideCuGrija(() => { setDeschisa(x); });", 'e2e',
   '„Deschide” cerut de om după o instalare nu aduce extensia în față')
