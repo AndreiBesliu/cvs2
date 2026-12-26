@@ -210,18 +210,15 @@ function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: B
   // Scrierile pleacă în ordine: o salvare lentă nu e întrecută de una mai nouă. Cât o scriere e pe drum, cele cerute între
   // timp nu se mai adună fiecare: rămâne una singură, cu documentul cel mai nou (felia 3.Bv), și toate o așteaptă pe ea.
   let coada: Promise<unknown> = Promise.resolve();
-  let urmator: { doc: Document; gata?: Promise<Document> } | null = null;
+  let urmator: Promise<Document> | null = null;
+  let ultimul: Document;
   let asteptata = revCitita;
   return {
     scrie: (doc) => {
-      if (urmator?.gata) {
-        urmator.doc = doc;
-        return urmator.gata;
-      }
-      const u: { doc: Document; gata?: Promise<Document> } = { doc };
-      u.gata = coada.catch(() => undefined).then(async () => {
+      ultimul = doc;
+      urmator ??= coada.catch(() => undefined).then(async (): Promise<Document> => {
         urmator = null;
-        const d = u.doc;
+        const d = ultimul;
         // JSON-ul canonic aici, în coadă: o eroare a lui e o salvare eșuată, cu motiv, nu o cădere a aplicației.
         const text = textDocument(d);
         const tx = db.transaction(VERSIUNI, 'readwrite');
@@ -242,9 +239,7 @@ function depozit(db: IDBDatabase, id: string, revCitita: number | null, canal: B
         canal?.postMessage({ rev: d.rev });
         return d;
       });
-      urmator = u;
-      coada = u.gata;
-      return u.gata;
+      return coada = urmator;
     },
   };
 }

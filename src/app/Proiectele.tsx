@@ -67,7 +67,7 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, acceptaPlecarea, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, plecare, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
   /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
   readonly config?: Config | null;
   /**
@@ -95,7 +95,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, acc
   /** Documentul filei nu e (încă) în browser: la „Deschide” alt proiect, întrebare întâi (felia 3.Bv). */
   readonly nesalvat: () => boolean;
   /** Omul pleacă oricum: browserul nu mai întreabă a doua oară. */
-  readonly acceptaPlecarea: () => void;
+  readonly plecare: { current: boolean };
   readonly onInchide: () => void;
 }): ReactNode {
   useLimba();
@@ -544,7 +544,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, acc
           <div className="proiecte-fisier" data-testid="proiecte-pleaca" role="group" aria-labelledby="proiecte-pleaca-text">
             <p id="proiecte-pleaca-text">{t('proiecte.pleaca')}</p>
             <div className="proiect-butoane">
-              <button type="button" data-buton="pleaca-da" onClick={() => { acceptaPlecarea(); treciPeProiect(pleaca); }}>{t('proiecte.pleaca.da')}</button>
+              <button type="button" data-buton="pleaca-da" onClick={() => { plecare.current = true; treciPeProiect(pleaca); }}>{t('proiecte.pleaca.da')}</button>
               <button type="button" data-buton="pleaca-renunta" autoFocus onClick={() => { setPleaca(null); }}>{t('proiecte.renunta')}</button>
             </div>
           </div>

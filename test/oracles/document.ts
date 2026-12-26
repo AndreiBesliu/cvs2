@@ -459,6 +459,16 @@ export function esteSimilitudineO(m: MatriceO, tol: number = PLAFOANE_O.similitu
   return (directa || oglindita) && determinant !== 0;
 }
 
+/** ADR 0155: un număr nefinit oriunde în JSON (și într-un câmp necunoscut) nu mai poate fi salvat, deci se refuză. */
+function areNefinitO(v: unknown): boolean {
+  const stiva: unknown[] = [v];
+  while (stiva.length > 0) {
+    const x = stiva.pop();
+    if (typeof x === 'number') { if (!Number.isFinite(x)) return true; } else if (typeof x === 'object' && x !== null) stiva.push(...Object.values(x));
+  }
+  return false;
+}
+
 /**
  * Un obiect sau o listă mai adâncă decât `max` niveluri (valoarea însăși e nivelul 1). Iterativ, cu oprire la prima
  * depășire: un lanț de 100 000 de niveluri nu umple stiva.
@@ -1097,7 +1107,8 @@ function unelte(semnaleaza: Semnaleaza, schema = 0) {
     return varfuri;
   };
   const rev = (v: unknown): void => {
-    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0) semnaleaza('schema', `rev = ${String(v)} nu e un întreg sigur ≥ 0`);
+    // ADR 0155: cel mult 2⁵², ca reviziile următoare să rămână întregi siguri.
+    if (typeof v !== 'number' || !Number.isSafeInteger(v) || v < 0 || v > 4_503_599_627_370_496) semnaleaza('schema', `rev = ${String(v)} nu e un întreg în [0, 2^52]`);
   };
   const stoc = (cale: string, v: unknown): void => {
     if (!esteObiect(v)) { semnaleaza('schema', `${cale} lipsește sau nu e obiect`); return; }
@@ -1458,7 +1469,9 @@ function areArceO(f: unknown): boolean {
 
 /** Lista încălcărilor contractului v2 (ADR 0024); goală = document v2 valid (încă nemigrat). */
 export function verificaV2(doc: unknown): string[] {
-  return verificaArboreO(doc, 2);
+  const rez = verificaArboreO(doc, 2);
+  // ADR 0155: și aici, ca la versiunea curentă (`verificaVnO`), un număr nefinit dintr-un câmp necunoscut.
+  return rez.length === 0 && areNefinitO(doc) ? ['[finit] un număr nefinit în document'] : rez;
 }
 
 /** Lista încălcărilor contractului v3 (ADR 0024 + ADR 0025); goală = document v3 valid. */
@@ -2868,6 +2881,7 @@ export function verificaVnO(doc: unknown, versiune: number): string[] {
   if (versiune >= SCHEMA_V23_O) rez.push(...problemeTexteO(doc));
   if (versiune >= SCHEMA_V28_O) rez.push(...problemeReliefO(doc, versiune));
   if (versiune >= SCHEMA_V38_O) rez.push(...problemeModeleO(doc, versiune));
+  if (rez.length === 0 && areNefinitO(doc)) rez.push('[finit] un număr nefinit în document');
   return rez;
 }
 

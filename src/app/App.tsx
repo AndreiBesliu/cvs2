@@ -61,7 +61,7 @@ import type { LucrarePrimita } from './primireLucrare.ts';
 import { lucrarePornita } from './lucrare.ts';
 // Doar tipul ferestrei Mașina: bucata ei rămâne la cerere (un import de valoare ar trage-o în pornire).
 import type { PanouMasina as TipPanouMasina } from './PanouMasina.tsx';
-import { ConflictDeScriere, eroareDeMediu, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
+import { ConflictDeScriere, type DepozitProiect, type ProiectDeschis } from './proiectLocal.ts';
 import { PROIECT_IMPLICIT } from './proiectFila.ts';
 
 type Props = {
@@ -985,8 +985,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     // desenul foii lui active (§1): la cerere, în afara pornirii. Cine așteaptă salvarea așteaptă și nota ei.
     // Un document întrecut de altul mai nou n-are versiunea lui: nota o scrie cel care l-a întrecut.
     const cuNota = scrisa.then((scris) => (scris === doc ? import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)).catch(() => undefined) : undefined));
-    cuNota.catch(() => undefined);
-    salvare.current = cuNota;
+    // Cine așteaptă salvarea nu primește căderea ei: aceasta se spune mai jos.
+    salvare.current = cuNota.catch(() => undefined);
     scrisa.then(
       (scris) => { salvat.current = scris; setEroareSalvare(null); },
       (e: unknown) => {
@@ -1028,12 +1028,9 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     if (mod !== 'scriitor' || curatat.current) return undefined;
     const ceas = setTimeout(() => {
       curatat.current = true;
-      const cadere = (e: unknown): void => {
-        if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
-        else jurnal.adauga('salvare', e);
-      };
       // Coșul proiectelor, apoi resursele nefolosite (`curatareResurse.ts`), la cerere.
-      void import('./curatareResurse.ts').then((m) => m.curataLaPornire({ doc: () => curenta.current.istoric.doc, idProiect, prefix: t('proiecte.prefix'), cadere })).catch(cadere);
+      void import('./curatareResurse.ts').then((m) => m.curataLaPornire(() => curenta.current.istoric.doc, idProiect, t('proiecte.prefix'), jurnal))
+        .catch((e: unknown) => { jurnal.adauga('salvare', e); });
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
@@ -1743,7 +1740,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
               : <button type="button" onClick={() => {
                 // Întâi salvarea; ce rămâne nesalvat (fila care nu scrie, salvarea căzută) se întreabă (felia 3.Bv), înainte
                 // de a schimba workerul: după el, „rămân” ar lăsa pagina veche sub un worker nou.
-                void salvare.current.catch(() => undefined).then(() => {
+                void salvare.current.then(() => {
                   if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;
                   aplicaActualizare();
                 });
@@ -2164,7 +2161,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} acceptaPlecarea={() => { plecare.current = true; }} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} plecare={plecare} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
           trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />

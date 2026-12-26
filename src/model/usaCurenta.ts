@@ -47,25 +47,32 @@ function arceNeuniformeInLume(d: Document): string | null {
   return null;
 }
 
-/** Câte niveluri de imbricare are o valoare JSON (documentul însuși e nivelul 1). Iterativ, oprit la `max + 1`. */
+/**
+ * Câte niveluri de imbricare are o valoare JSON (documentul însuși e nivelul 1). Iterativ, oprit la `max + 1`. -1: are un
+ * număr nefinit (`1e999` din alt program), pe care `jsonCanonic` l-ar refuza la fiecare salvare (ADR 0155).
+ */
 function imbricare(x: unknown, max: number): number {
-  let cel = 0;
+  let cel = 0, nefinit = false;
   const stiva: Array<{ readonly v: unknown; readonly n: number }> = [{ v: x, n: 1 }];
   while (stiva.length > 0) {
     const e = stiva.pop();
     if (!e || typeof e.v !== 'object' || e.v === null) continue;
     cel = Math.max(cel, e.n);
     if (cel > max) return cel;
-    for (const c of Object.values(e.v)) if (typeof c === 'object' && c !== null) stiva.push({ v: c, n: e.n + 1 });
+    for (const c of Object.values(e.v)) {
+      if (typeof c === 'object' && c !== null) stiva.push({ v: c, n: e.n + 1 });
+      else if (typeof c === 'number' && c - c !== 0) nefinit = true;
+    }
   }
-  return cel;
+  return nefinit ? -1 : cel;
 }
 
 /** Ușa, cu migrările date (cheia = versiunea de plecare). `incarcare.ts` îi dă toate migrările. */
 export function incarcaCu(brut: unknown, migrari: Readonly<Record<number, Migrare>>): RezultatIncarcare {
   if (typeof brut !== 'object' || brut === null || Array.isArray(brut)) return { ok: false, motiv: 'documentul nu e un obiect' };
   // Un câmp necunoscut foarte adânc ar trece de schemă (care nu coboară în el) și ar umple stiva la JSON-ul canonic.
-  if (imbricare(brut, PLAFON.imbricareJson) > PLAFON.imbricareJson) {
+  const adanc = imbricare(brut, PLAFON.imbricareJson);
+  if (adanc > PLAFON.imbricareJson) {
     return { ok: false, motiv: `documentul are peste ${PLAFON.imbricareJson} de niveluri de imbricare` };
   }
   let doc = brut as Brut;
@@ -98,6 +105,8 @@ export function incarcaCu(brut: unknown, migrari: Readonly<Record<number, Migrar
   if (c) return { ok: false, motiv: `documentul nu respectă schema: ${c}` };
   const lume = arceNeuniformeInLume(doc as Document);
   if (lume) return { ok: false, motiv: `documentul nu respectă schema: ${lume}` };
+  // Numerele nefinite ale intrării (migrările nu fac altele); judecate aici, după schemă, care spune locul.
+  if (adanc < 0) return { ok: false, motiv: 'număr nefinit' };
   // Documentul întors e o copie a intrării validate, nu ieșirea valibot: aceea scoate tăcut cheile `__proto__`,
   // `constructor` și `prototype`, iar contractul păstrează câmpurile necunoscute. Copia le ține ca date simple.
   return { ok: true, doc: structuredClone(doc) as Document };

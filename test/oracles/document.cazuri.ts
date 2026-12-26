@@ -1168,7 +1168,7 @@ const SCRISE_DE_MANA: readonly CazV1[] = [
       elV1('m3', M(-0, 10_000, 10_000, -0, 1, 2), cerc()),
     ]),
   },
-  { nume: 'C18 rev mare (2^53 − 1)', doc: { ...v1([elV1('e1', T(1, 1))]), rev: 9007199254740991 } },
+  { nume: 'C18 rev mare (2^52, ADR 0155)', doc: { ...v1([elV1('e1', T(1, 1))]), rev: 4503599627370496 } },
   { nume: 'C19 rev 0', doc: { ...v1([elV1('e1', T(1, 1))]), rev: 0 } },
   {
     nume: 'C20 rotiri oarecare (cos și sin neexacte)',
@@ -1460,13 +1460,13 @@ const SCRISE_V2: readonly CazV2[] = [
     ) as DocV2O,
   },
   {
-    nume: 'V2-09 rev 2^53 − 1 păstrat; nume pe piesă, pe nod, pe foaie',
+    nume: 'V2-09 rev 2^52 (ADR 0155) păstrat; nume pe piesă, pe nod, pe foaie',
     doc: {
       ...doc(
         [{ ...piesa('p1', { ...el('e', I()), nume: 'Ușă' }), nume: 'Dulap' }],
         [{ ...foaie('f1', [inst('i1', 'p1', 0, 0, 0)]), nume: 'Placa 1' }],
       ),
-      rev: Number.MAX_SAFE_INTEGER,
+      rev: 2 ** 52,
     },
   },
   {
@@ -2397,7 +2397,7 @@ export const VALIDE_DIFICILE: readonly CazValid[] = [
       campuri: Object.fromEntries([...Array.from({ length: 199 }, (_, k) => [`k${k}`, 'v']), ['K'.repeat(200), 'v'.repeat(10_000)]]),
     }])]),
   },
-  { nume: 'D26 rev 2^53 − 1 (cel mai mare întreg sigur)', doc: { ...baza(), rev: Number.MAX_SAFE_INTEGER } },
+  { nume: 'D26 rev 2^52 (cel mai mare primit, ADR 0155)', doc: { ...baza(), rev: 2 ** 52 } },
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -7488,3 +7488,19 @@ export const REFUZATE_V47: readonly RefuzV18[] = [
   rF('CS3 `conservativ` ca text', docCs47('da'), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true'),
   rF('CS4 `conservativ: null`', docCs47(null), 'relief', `${sR}.conservativ`, 'ADR 0350, 20.1↑k: doar true'),
 ];
+
+/**
+ * Cazurile pe hârtie ale ADR 0155 (felia 3.Bv), pe un document v2 cu un cerc: `rev` cel mult 2⁵² = 4 503 599 627 370 496 și
+ * niciun număr nefinit, nici într-un câmp necunoscut. `v` = valid; altfel categoria refuzului.
+ */
+export const CAZURI_0155: ReadonlyArray<{ readonly nume: string; readonly doc: unknown; readonly categorie: 'v' | 'schema' | 'finit' }> = (() => {
+  const baza = doc([piesa('p1', el('e', I()))], [foaie('f1', [inst('i1', 'p1', 0, 0, 0)])]);
+  return [
+    { nume: 'rev 2^52', doc: { ...baza, rev: 4503599627370496 }, categorie: 'v' },
+    { nume: 'rev 2^52 + 1', doc: { ...baza, rev: 4503599627370497 }, categorie: 'schema' },
+    { nume: 'rev 2^53 - 1', doc: { ...baza, rev: 9007199254740991 }, categorie: 'schema' },
+    { nume: 'câmp necunoscut Infinity', doc: { ...baza, nota: { a: [Number.POSITIVE_INFINITY] } }, categorie: 'finit' },
+    { nume: 'câmp necunoscut -Infinity', doc: { ...baza, nota: Number.NEGATIVE_INFINITY }, categorie: 'finit' },
+    { nume: 'câmp necunoscut 1e308', doc: { ...baza, nota: 1e308 }, categorie: 'v' },
+  ];
+})();

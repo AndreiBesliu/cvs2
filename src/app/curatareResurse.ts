@@ -8,12 +8,13 @@
  * document păstrat nu le mai numește, iar Ctrl+Z le-ar aduce înapoi fără relief. O filă nouă curăță la pornirea următoare.
  */
 import type { Document } from '../model/document.ts';
+import type { Jurnal } from './jurnalErori.ts';
 import { plicDin } from '../model/clipboard.ts';
 import { citestePlic } from './clipboardTinut.ts';
 import { curata as curataImaginile, PASTRATA_CEL_PUTIN_MS, surseDinObiect, surseFolosite } from './imaginiFoaie.ts';
 import { curataModele, modeleDinObiect } from './modelStocare.ts';
 import { numeBlocare } from './proiectFila.ts';
-import { citesteVersiunile } from './proiectLocal.ts';
+import { citesteVersiunile, eroareDeMediu } from './proiectLocal.ts';
 import { golesteCosul } from './proiecteBaza.ts';
 import { curataReliefuri, hartiDinObiect, hartiFolosite } from './reliefStocare.ts';
 
@@ -27,16 +28,18 @@ async function altaFilaScrie(idProiect: string): Promise<boolean> {
 }
 
 /**
- * `doc`: documentul filei, citit când se curăță. `cadere` primește ce nu merge, fără să oprească restul. Întâi coșul
- * proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe care nu le mai
- * folosește nimeni pleacă apoi.
+ * `documentul`: cel al filei, citit când se curăță. Ce nu merge ajunge în jurnal (local, dacă e de mediu), fără să oprească
+ * restul. Întâi coșul proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe
+ * care nu le mai folosește nimeni pleacă apoi.
  */
-export async function curataLaPornire(o: {
-  readonly doc: () => Document; readonly idProiect: string; readonly prefix: string; readonly cadere: (e: unknown) => void;
-}): Promise<void> {
-  await golesteCosul(Date.now(), o.prefix).catch(o.cadere);
-  if (await altaFilaScrie(o.idProiect)) return;
-  const doc = o.doc();
+export async function curataLaPornire(documentul: () => Document, idProiect: string, prefix: string, jurnal: Jurnal): Promise<void> {
+  const cadere = (e: unknown): void => {
+    if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
+    else jurnal.adauga('salvare', e);
+  };
+  await golesteCosul(Date.now(), prefix).catch(cadere);
+  if (await altaFilaScrie(idProiect)) return;
+  const doc = documentul();
   const imagini = surseFolosite([doc]), reliefuri = hartiFolosite([doc]), modele = new Set<string>();
   modeleDinObiect(doc, modele);
   const aduna = (text: unknown): void => {
@@ -50,7 +53,7 @@ export async function curataLaPornire(o: {
   aduna(plicDin(citestePlic())?.fragment);
   await citesteVersiunile(aduna);
   // Fiecare bază pe rând, fiecare cu căderea ei.
-  await curataImaginile(imagini, Date.now() - PASTRATA_CEL_PUTIN_MS).catch(o.cadere);
-  await curataReliefuri(reliefuri).catch(o.cadere);
-  await curataModele(modele).catch(o.cadere);
+  await curataImaginile(imagini, Date.now() - PASTRATA_CEL_PUTIN_MS).catch(cadere);
+  await curataReliefuri(reliefuri).catch(cadere);
+  await curataModele(modele).catch(cadere);
 }
