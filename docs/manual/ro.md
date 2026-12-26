@@ -1363,6 +1363,30 @@ contururile unul în celălalt sau separate. Un reper lăsat gol ia valoarea imp
 reliefului la cel din dreapta, sau din centrul lui până la jumătatea laturii mai mici. **Întoarce** schimbă reperele între ele.
 E un pas de anulare.
 
+**Îmbinări și deformări:** cu un relief ales, secțiunea **Îmbinări și deformări** schimbă un strat ales (implicit cel de sus).
+**Oglindirea la mijloc** copiază jumătatea aleasă, oglindită, peste cealaltă, față de mijlocul reliefului (**Ce jumătate**:
+**Stânga peste dreapta**, **Dreapta peste stânga**, **Jos peste sus** sau **Sus peste jos**, pe axele reliefului, deci și pe un
+relief rotit); jumătățile se întâlnesc la mijloc fără treaptă. **Aplică îmbinarea** face un pas de anulare; un strat cu rețetă își
+pierde rețeta, spus înainte.
+**Decuparea după contur** și **Îmbinarea spre contur** cer vectori închiși aleși alături de relief (regiunea lor, par-impar).
+Decuparea golește stratul în afara regiunii; **Marginea** e **Dreaptă (ca Zero Rest)** sau **Teșită**, cu **Unghiul teșiturii (°)**
+față de placă: lângă contur, relieful nu urcă mai sus decât un con care pleacă din planul zero, la contur. Îmbinarea spre contur
+apropie lin stratul, pe o bandă de **Lățimea benzii (mm)** dinăuntrul conturului, de **Înălțimea la contur (mm)** (0 e planul
+zero; mai sus ridică relieful spre contur), cu **Profilul** **Liniar**, **Lin** (fără muchie la capetele benzii) sau **Rotunjit**;
+în afara regiunii, stratul rămâne cum era.
+**Trecerea spre alt strat** îmbină lin stratul ales cu altul (**Spre stratul**; implicit cel de sub el): stratul ales rămâne
+întreg la primul reper, celălalt la al doilea, cu **Trecerea** **Liniară, de la stânga la dreapta**, **Radială, din centru** (până
+la jumătatea laturii mai mici) sau **Între două contururi** (stratul ales pe vectorii închiși aleși alături, celălalt pe ultimul
+ales, Shift + clic). **Profilul** **Lin** pornește și se oprește fără muchie; **Întoarce** schimbă reperele între ele. Unde un strat
+e gol, iar celălalt nu, golul se ia ca planul zero. Celălalt strat rămâne cum era.
+**Anvelopa între două ghiduri** întinde stratul între două căi deschise alese alături de relief (fiecare o singură cale; jos e
+cea cu media y mai mică), ca anvelopa vectorilor: cutia celulelor pline ale stratului ajunge între ghiduri, cu **Ghidarea** **Pe
+lungimea ghidurilor** sau **Pe X** (fiecare punct urcă sau coboară, fără să se mute pe X; ghidurile merg atunci doar spre dreapta,
+peste toată lățimea cutiei). **Lipit pe vector** întinde stratul de-a lungul unei singure căi deschise alese: lățimea lui pe
+lungimea căii, înălțimea de-a curmezișul, centrată pe ea, cu partea de sus la stânga căii (parcursă din capătul din stânga);
+**Păstrează proporțiile** mărește și banda cât lungimea. Totul se face pe axele reliefului; în afara fâșiei, stratul rămâne gol.
+Ghidurile care se încrucișează sau o curbă mai strânsă decât jumătatea benzii se refuză, cu motivul.
+
 **Analiza:** în secțiunea **Relieful**, **Pe planșă** alege ce arată planșa (și vederea 3D) pentru reliefuri: **Umbrit**,
 **Culorile înălțimii** (de la cel mai jos punct, albastru, la cel mai înalt, roșu-portocaliu, cu scara dedesubt) sau **Pantele**
 (unghiul pantei față de orizontală, de la 0°, aproape alb, la 90°, albastru închis). La pante, **Pragul pantei**: **După freza
