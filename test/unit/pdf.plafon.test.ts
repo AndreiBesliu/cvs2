@@ -162,4 +162,13 @@ test('o formă stricată se numără o dată, oricât e desenată', async () => 
   // Trunchiată: iese doar începutul. Stricată de tot: nu iese nimic.
   assert.equal(await numar(flux(dict, intreg.subarray(0, intreg.length - 6))), 1);
   assert.equal(await numar(flux(dict, 'nu e zlib')), 1);
+  // Același flux trunchiat decodat de două ori (de două ori în /Contents).
+  const dublu = await citestePdf(pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R 4 0 R] >>',
+    flux('/Filter /FlateDecode', deflateSync(`0 0 m 10 10 l S ${'n '.repeat(10_000)}`).subarray(0, -6)),
+  ]));
+  assert.ok(dublu.ok);
+  assert.equal(dublu.avertismente['fluxuri-stricate'], 1);
 });
