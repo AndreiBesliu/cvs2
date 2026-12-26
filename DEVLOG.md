@@ -24659,3 +24659,25 @@ roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
 - ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
 - Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
   emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
+
+## 2026-12-26 — Felia 3.Bx: plafoanele ușilor de import 2D (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „You implement slice **3.Bx** of the cncvs2 repo (CNC Vector Studio): **felia 8 din
+auditul din 21.12, „Plafoanele ușilor de import 2D”**. The owner approved it on 26.12.” (cu fontul compus, PDF LZW /
+RunLength, DXF MINSERT, WOFF / TIFF Deflate, memoria EPS, legarea capetelor și steagul UTF-8 la ZIP).
+
+**Started:** 26.12, 09:32.
+
+**Completed:** 26.12, 10:12. Feliile 3.Bx … 3.Bx-8 (ADR 0157). Fiecare ușă refuză devreme sau se oprește la plafon;
+ieșirea fișierelor obișnuite neschimbată. Otrăvurile: `test/otravuri/3.Bx.py`, 46 / 46; ancorele `10.3r` R02 și `9.5` I16,
+mutate.
+
+## 2026-12-26 — Felia 3.Bx-2: recenzia plafoanelor de import (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.Bx-2 (de la sesiunea principală). Recenzia lui 3.Bx (`87bce0f8f`) a găsit un lucru
+important adus de felie, o dublare de memorie și patru găuri mai vechi […] Fă 3.Bx-2 în `/home/user/cvs2-a8-import`, peste
+`87bce0f8f`, după ce aduci `main` (`cf559288b` sau mai nou). Fiecare punct cu proba întâi, roșie pe `87bce0f8f`.”
+
+**Started:** 26.12, 12:03.
+
+**Completed:** 26.12, 13:02. Cele șase puncte (ADR 0157, la zi). `main` era tot `cf559288b`. Otrăvurile: `3.Bx` 63 / 63.

@@ -19,7 +19,7 @@ export const CODURI_AVERTISMENT_DXF = [
   'unitati-nedeclarate', 'unitati-necunoscute', 'deschise', 'unite', 'goluri', 'degenerate', 'sub-rezolutie', 'prea-mari',
   'ascunse', 'hartie', 'sarit-text', 'sarit-hasura', 'sarit-cota', 'sarit-punct', 'sarit-3d', 'sarit-imagine', 'sarit-altele',
   'inclinate', 'proiectate', 'blocuri-lipsa', 'blocuri-adanci', 'xref', 'singulare', 'arce-eliptice', 'arce-plate',
-  'cubice-din-arce', 'spline-aproximate', 'spline-fara-control', 'spline-invalide', 'eroare-date',
+  'cubice-din-arce', 'spline-aproximate', 'spline-fara-control', 'spline-invalide', 'eroare-date', 'legare-sarita',
 ] as const;
 export type CodAvertismentDxf = (typeof CODURI_AVERTISMENT_DXF)[number];
 export type AvertismenteDxf = Readonly<Record<CodAvertismentDxf, number>>;

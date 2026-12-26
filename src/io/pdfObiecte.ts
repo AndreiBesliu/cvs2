@@ -632,6 +632,12 @@ export class DocumentPdf {
 
   /* ── Filtrele ── */
 
+  /** Octeți decodați (sau refolosiți) în plus: cu totul, cel mult plafonul fișierului. */
+  consuma(octeti: number): void {
+    this.decodati += octeti;
+    if (this.decodati > PLAFON_DECODARE.total) throw new PdfPestePlafon('fișierul decodat trece de plafon');
+  }
+
   /** Octeții decodați ai unui flux, prin filtrele lui, în ordine. Un filtru de imagine (DCT, JPX…) aruncă `PdfStricat`. */
   async decodeaza(f: Flux): Promise<Uint8Array> {
     const r = await this.decodeazaImagine(f);
@@ -650,6 +656,7 @@ export class DocumentPdf {
     const filtre = Array.isArray(fil) ? fil : fil === null ? [] : [fil];
     const parametri = Array.isArray(par) ? par : [par];
     let codec: string | null = null, dpCodec: Dict = new Map<string, Val>();
+    let trepte = 0;
     for (let i = 0; i < filtre.length; i++) {
       const nume = numeDin(filtre[i]);
       const p = await this.rezolva(parametri[i] ?? null);
@@ -678,9 +685,11 @@ export class DocumentPdf {
         default: throw new PdfStricat(`filtru necunoscut: ${nume ?? '?'}`);
       }
       if (date.length > PLAFON_DECODARE.flux) throw new PdfPestePlafon('un flux decodat trece de plafon');
+      // Fiecare treaptă costă, și cele de dinaintea ultimei (un filtru de după poate arunca tot ce a primit).
+      trepte++;
+      this.consuma(date.length);
     }
-    this.decodati += date.length;
-    if (this.decodati > PLAFON_DECODARE.total) throw new PdfPestePlafon('fișierul decodat trece de plafon');
+    if (trepte === 0) this.consuma(date.length);
     return { date, codec, parametri: dpCodec };
   }
 }
@@ -791,23 +800,57 @@ export function predictor(date: Uint8Array, dp: Dict): Uint8Array {
   return out;
 }
 
+/**
+ * Ieșirea unui filtru care poate crește mult (LZW, RunLength): un tampon care se dublează, cu plafonul verificat înaintea
+ * fiecărei scrieri (felia 3.Bx: un flux de câțiva KB producea gigaocteți înainte ca plafonul să fie privit).
+ */
+class Iesire {
+  b = new Uint8Array(4096);
+  private n = 0;
+  private readonly plafon: number;
+  constructor(plafon: number) {
+    this.plafon = plafon;
+  }
+
+  /** Loc pentru `k` octeți; întoarce poziția lor. */
+  loc(k: number): number {
+    const start = this.n;
+    if (start + k > this.plafon) throw new PdfPestePlafon('un flux decodat trece de plafon');
+    if (start + k > this.b.length) {
+      const nou = new Uint8Array(Math.max(start + k, Math.min(this.plafon, 2 * this.b.length)));
+      nou.set(this.b.subarray(0, start));
+      this.b = nou;
+    }
+    this.n = start + k;
+    return start;
+  }
+
+  pune(x: number): void {
+    const p = this.loc(1);
+    this.b[p] = x;
+  }
+
+  octeti(): Uint8Array {
+    return this.b.subarray(0, this.n);
+  }
+}
+
 /** LZW (§7.4.4): coduri de 9–12 biți, 256 = curăță, 257 = sfârșit; `early` = 1 mărește lățimea cu un cod mai devreme. */
-export function lzw(date: Uint8Array, early = 1): Uint8Array {
+export function lzw(date: Uint8Array, early = 1, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
   const prefix = new Int32Array(4096), sufix = new Uint8Array(4096), lung = new Uint16Array(4096);
   for (let i = 0; i < 256; i++) { prefix[i] = -1; sufix[i] = i; lung[i] = 1; }
   let urm = 258, latime = 9, anterior = -1;
   let acum = 0, biti = 0, p = 0;
-  const out: number[] = [];
+  const out = new Iesire(plafon);
   const scrie = (cod: number): number => {
     const n = lung[cod] as number;
-    const start = out.length;
-    for (let k = 0; k < n; k++) out.push(0);
+    const start = out.loc(n);
     let c = cod;
     for (let k = n - 1; k >= 0; k--) {
-      out[start + k] = sufix[c] as number;
+      out.b[start + k] = sufix[c] as number;
       c = prefix[c] as number;
     }
-    return out[start] as number;
+    return out.b[start] as number;
   };
   for (;;) {
     while (biti < latime && p < date.length) {
@@ -822,7 +865,7 @@ export function lzw(date: Uint8Array, early = 1): Uint8Array {
     if (cod === 257) break;
     if (anterior < 0) {
       if (cod > 255) break;
-      out.push(cod);
+      out.pune(cod);
       anterior = cod;
       continue;
     }
@@ -831,7 +874,7 @@ export function lzw(date: Uint8Array, early = 1): Uint8Array {
     else if (cod === urm) {
       // Codul abia de definit: șirul anterior plus primul lui caracter.
       const pr = scrie(anterior);
-      out.push(pr);
+      out.pune(pr);
       primul = pr;
     } else break;
     if (urm < 4096) {
@@ -843,7 +886,7 @@ export function lzw(date: Uint8Array, early = 1): Uint8Array {
     if (urm + early >= 1 << latime && latime < 12) latime++;
     anterior = cod;
   }
-  return Uint8Array.from(out);
+  return out.octeti();
 }
 
 export function asciiHex(date: Uint8Array): Uint8Array {
@@ -896,18 +939,19 @@ export function ascii85(date: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
-export function runLength(date: Uint8Array): Uint8Array {
-  const out: number[] = [];
+export function runLength(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
+  const out = new Iesire(plafon);
   for (let i = 0; i < date.length;) {
     const n = date[i++] as number;
     if (n === 128) break;
     if (n < 128) {
-      for (let k = 0; k <= n && i < date.length; k++) out.push(date[i++] as number);
+      for (let k = 0; k <= n && i < date.length; k++) out.pune(date[i++] as number);
     } else {
       const v = date[i++];
       if (v === undefined) break;
-      for (let k = 0; k < 257 - n; k++) out.push(v);
+      const start = out.loc(257 - n);
+      out.b.fill(v, start, start + 257 - n);
     }
   }
-  return Uint8Array.from(out);
+  return out.octeti();
 }
