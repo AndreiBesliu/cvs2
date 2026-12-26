@@ -24691,5 +24691,7 @@ la „în colț”, șinele care se ating).
 
 **Completed:** 26.12. Două șine: marja relativă a intervalului de celule (fără găuri: 0 din 600 de perechi, și la 2 000 mm);
 extrudarea ca unire a părților căii, cu „cea mai apropiată dintre părțile care acoperă celula”; oracolul la aceeași regulă, cu
-limita colțului; ADR 0380 §2 și §5 precizate. Otrăvurile: `test/otravuri/21.E-2.py`, iar E09–E15 din `21.E.py`, mutate pe codul
-nou.
+limita colțului; ADR 0380 §2 și §5 precizate. Otrăvurile: `test/otravuri/21.E-2.py`, 12 cu martorul, rulate într-o clonă după
+baza verde: 11 / 11 prinse, din prima, martorul scăpat; E09–E15 din `21.E.py`, mutate pe codul nou: 7 / 7 prinse. Probele, roșii
+pe `880fc1db3` (fără reparații): cazul recenziei, cele 600 de perechi, șinele încrucișate și atinse, rândul de pe o șină, groapa,
+comparațiile cu oracolul; verzi după. Pornirea neschimbată (codul e în workerul reliefului).

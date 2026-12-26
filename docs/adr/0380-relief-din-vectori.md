@@ -253,3 +253,5 @@ Recenzia (pe `880fc1db3`) a găsit două lucruri importante, reproduse, și trei
 - **Oracolul „în colț”** folosea altă regulă (banda cea mai mică dintre bisectoare, fără limita colțului) decât implementarea;
   se potriveau doar pe laturi lungi și profile înguste. Acum, pe trasee la întâmplare cu un profil de 8 mm, cu toate felurile
   de colțuri, capete și așezări, nicio celulă nu diferă.
+- **Otrăvurile** (`test/otravuri/21.E-2.py`): 12 cu martorul, 11 / 11 prinse din prima; cele șapte ale extrudării din 21.E↑
+  (E09–E15), mutate pe codul nou, 7 / 7.
