@@ -59,13 +59,13 @@ export type PondereTrecere =
 
 const finit = (x: number): boolean => Number.isFinite(x);
 
-/** De ce nu se poate face îmbinarea (fără valorile stratului), sau null. */
 /**
  * Plafonul înălțimii la contur (mm, în valoare absolută; felia 22.B↑-2): cât grosimea cea mai mare a foii din document. Peste el,
  * cotele n-ar mai avea sens pentru CAM (și de la ~3,4 · 10³⁸ n-ar mai încăpea într-o dală).
  */
 export const INALTIME_IMBINARE_MAXIMA = PLAFON.grosime;
 
+/** De ce nu se poate face îmbinarea (fără valorile stratului), sau null. */
 export function motivImbinare(o: Imbinare): string | null {
   switch (o.fel) {
     case 'oglinda': return DIRECTII_OGLINDA.includes(o.directie) ? null : 'direcția oglindirii trebuie să fie una din cele patru';

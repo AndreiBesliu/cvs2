@@ -22,7 +22,7 @@
  *   nu.
  * - **Pe vector:** ghidurile sunt vectorul mutat cu ∓ h / 2 pe normala lui de la stânga (la vârfuri, pe bisectoare, cu lungimea
  *   1 / cos(θ / 2), deci banda ține lățimea pe fiecare latură), u pe lungimea vectorului; h e înălțimea cutiei (cu proporțiile,
- *   h · L / W).
+ *   h · L / W). Pe o tură întreagă (capătul în început), și capetele iau bisectoarea dintre ultima și prima latură.
  *
  * Doar + − × ÷ √ și comparații: aceeași hartă în Node și în browser (ADR 0310 §3).
  */
@@ -90,7 +90,9 @@ function cubicaPuncte(p0: Pt, p1: Pt, p2: Pt, p3: Pt, tol: number, out: Pt[], ad
 
 /**
  * Polilinia unei căi deschise, aplatizată sub `tol`, pornită din capătul cu x mai mic (la egalitate, cu y mai mic), fără puncte
- * repetate; null pentru o cale închisă ori fără lungime.
+ * repetate; null pentru o cale închisă ori fără lungime. O cale deschisă care se întoarce în începutul ei (capătul la cel mult
+ * `tol` de el: un cerc deschis cu foarfeca, un inel cu capetele din cos / sin) e o tură întreagă: capătul se lipește exact de
+ * început, iar sensul rămâne cel desenat (felia 22.B↑-3; „capătul cu x mai mic” ar ieși din zgomotul de rotunjire).
  */
 export function polilinie(c: Contur, tol: number): Pt[] | null {
   if (c.inchis || c.varfuri.length < 2) return null;
@@ -105,6 +107,7 @@ export function polilinie(c: Contur, tol: number): Pt[] | null {
   for (const q of out) { const u = p[p.length - 1]; if (!u || u.x !== q.x || u.y !== q.y) p.push(q); }
   if (p.length < 2) return null;
   const a = p[0]!, z = p[p.length - 1]!;
+  if (p.length > 2 && lung(a.x, a.y, z.x, z.y) <= tol) { p[p.length - 1] = { x: a.x, y: a.y }; return p; }
   return z.x < a.x - 1e-9 || (Math.abs(z.x - a.x) <= 1e-9 && z.y < a.y) ? p.reverse() : p;
 }
 
@@ -317,9 +320,12 @@ export function peVectorStrat(v: ArrayLike<number>, g: Grila, cale: Contur, prop
     const d = lung(p[i]!.x, p[i]!.y, p[i + 1]!.x, p[i + 1]!.y);
     nl.push({ x: -(p[i + 1]!.y - p[i]!.y) / d, y: (p[i + 1]!.x - p[i]!.x) / d });
   }
+  // O tură întreagă (capătul lipit de început, din `polilinie`): la ambele capete, bisectoarea dintre ultima și prima latură, deci
+  // primul și ultimul patrulater au aceeași latură (cusătura), pe care se ating (felia 22.B↑-3).
+  const tura = n > 2 && p[0]!.x === p[n - 1]!.x && p[0]!.y === p[n - 1]!.y;
   const J: Pt[] = [], S: Pt[] = [];
   for (let i = 0; i < n; i++) {
-    const a = nl[i - 1] ?? nl[i]!, b = nl[i] ?? nl[i - 1]!, numitor = 1 + a.x * b.x + a.y * b.y;
+    const a = nl[i - 1] ?? (tura ? nl[n - 2]! : nl[i]!), b = nl[i] ?? (tura ? nl[0]! : nl[i - 1]!), numitor = 1 + a.x * b.x + a.y * b.y;
     if (numitor < COLT_MINIM) return { ok: false, motiv: MOTIV_PLIU };
     const mx = (a.x + b.x) / numitor, my = (a.y + b.y) / numitor, q = p[i]!;
     J.push({ x: q.x - (h / 2) * mx, y: q.y - (h / 2) * my });

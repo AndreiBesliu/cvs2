@@ -221,6 +221,95 @@ test('suprapunerea fără pliu se refuză: vectorul care se încrucișează, arc
   const r5 = anvelopaPeStrat(sursa2, g2, arcuri(40.25, 40.25, 15, -Math.PI / 2, (3 * Math.PI) / 2, 4), arcuri(40.25, 40.25, 25, -Math.PI / 2, (3 * Math.PI) / 2, 4), 'lungime');
   assert.ok(r5.ok, r5.ok ? '' : r5.motiv);
   for (let j = 31; j <= 49; j++) assert.ok(r5.valori[j * g2.nx + 80]! === r5.valori[j * g2.nx + 80]!, `cusătura, (80, ${j})`);
+  // Un inel închis exact, din (50,25, 50,25), pornit la 135°, cu 4 arce pe ghid: cusătura, pe diagonală, trece chiar prin centrele
+  // celulelor; acolo inversa dă laturile cu zgomotul de rotunjire, deci doar marja (MARJA) le ține „pe latură”.
+  const inel = (R: number): Contur => {
+    const c = arcuri(50.25, 50.25, R, (3 * Math.PI) / 4, (3 * Math.PI) / 4 + 2 * Math.PI, 4), v = c.varfuri.slice();
+    v[v.length - 1] = { p: { ...v[0]!.p }, s: { tip: 'L' } };
+    return { inchis: false, varfuri: v };
+  };
+  const r6 = anvelopaPeStrat(sursa2, g2, inel(15), inel(25), 'lungime');
+  assert.ok(r6.ok, r6.ok ? '' : r6.motiv);
+  // Spirala care trece peste ea însăși cu 0,05 mm (pe vector, banda de 10, pasul de 9,95 pe tură), refuzată; cu un gol de 0,05 mm
+  // (pasul de 10,05), primită.
+  const spirala = (pas: number): Contur => linie(Array.from({ length: 541 }, (_, k) => {
+    const t = (k * Math.PI) / 180, r = 20 + (pas * t) / (2 * Math.PI);
+    return [40 + r * Math.cos(t), 40 + r * Math.sin(t)] as const;
+  }));
+  const r7 = peVectorStrat(sursa2, g2, spirala(9.95), false);
+  assert.ok(!r7.ok && /de două ori/.test(r7.motiv), JSON.stringify(r7.ok ? 'ok' : r7.motiv));
+  const r8 = peVectorStrat(sursa2, g2, spirala(10.05), false);
+  assert.ok(r8.ok, r8.ok ? '' : r8.motiv);
+  // O spirală dreptunghiulară, pe vector cu banda de 10: ultima latură (y = 39,75, banda 34,75…44,75) trece cu 0,25 mm peste
+  // prima (banda 25…35). Singurele celule comune, pe rândul y = 34,75, sunt strict înăuntrul primei laturi și chiar pe marginea
+  // ultimei: tot suprapunere (o luare strictă ajunge).
+  const r9 = peVectorStrat(sursa2, g2, linie([[10, 30], [70, 30], [70, 70], [20, 70], [20, 39.75], [60, 39.75]]), false);
+  assert.ok(!r9.ok && /de două ori/.test(r9.motiv), JSON.stringify(r9.ok ? 'ok' : r9.motiv));
+  // Cu ultima latură la y = 40 (banda 35…45): se ating pe y = 35, fără niciun centru de celulă comun; primită.
+  const r10 = peVectorStrat(sursa2, g2, linie([[10, 30], [70, 30], [70, 70], [20, 70], [20, 40], [60, 40]]), false);
+  assert.ok(r10.ok, r10.ok ? '' : r10.motiv);
+});
+
+/** Cercul de rază R, din (cx, cy), deschis la unghiul a0 (cu foarfeca): două semicercuri, capătul exact începutul. */
+function cercDeschis(cx: number, cy: number, R: number, a0: number): Contur {
+  const p0 = { x: cx + R * Math.cos(a0), y: cy + R * Math.sin(a0) }, p1 = { x: cx - R * Math.cos(a0), y: cy - R * Math.sin(a0) };
+  return { inchis: false, varfuri: [{ p: p0, s: { tip: 'A', bulge: 1 } }, { p: p1, s: { tip: 'A', bulge: 1 } }, { p: { ...p0 }, s: { tip: 'L' } }] };
+}
+
+test('o tură întreagă pe vector (felia 22.B↑-3): cercul deschis oriunde, la benzile de 2, 10 și 20 mm, și pătratul închis într-un colț se primesc; pe hârtie, harta polară', () => {
+  const g2 = { nx: 160, ny: 160, celula: 0.5 };
+  // Cutiile de 20 × 2, 20 × 10 și 20 × 20 mm: banda (înălțimea cutiei) de 2, 10 și 20 mm; sursa e x.
+  const surse = [3, 19, 39].map((j1) => stratCutie(g2, 0, 39, 0, j1, (x) => x));
+  const refuzate: string[] = [];
+  for (const [b, src] of surse.entries()) {
+    for (let grad = 0; grad < 360; grad++) {
+      const r = peVectorStrat(src, g2, cercDeschis(40, 40, 20, (grad * Math.PI) / 180), false);
+      if (!r.ok) refuzate.push(`banda ${[2, 10, 20][b]}, ${grad}°: ${r.motiv}`);
+    }
+  }
+  assert.deepEqual(refuzate.slice(0, 5), [], `${refuzate.length} refuzate`);
+  // Pe hârtie, banda de 10 pornită la 0°, 135° și 271°: celula la raza r și unghiul φ (măsurat de la tăietură, în sensul
+  // desenului) ia sursa la u = φ / 2π, deci x = 20 u, ținut între centrele celulelor de margine (0,25 și 19,75); departe de
+  // cusătură și de marginile benzii (aplatizarea le mută cu cel mult 0,001 mm).
+  for (const grad of [0, 135, 271]) {
+    const a0 = (grad * Math.PI) / 180, r = peVectorStrat(surse[1]!, g2, cercDeschis(40, 40, 20, a0), false);
+    if (!r.ok) assert.fail(`${grad}°: ${r.motiv}`);
+    let n = 0;
+    for (let j = 0; j < g2.ny; j++) for (let i = 0; i < g2.nx; i++) {
+      const x = (i + 0.5) * 0.5 - 40, y = (j + 0.5) * 0.5 - 40, rr = Math.hypot(x, y), z: number = r.valori[j * g2.nx + i]!;
+      let phi = Math.atan2(y, x) - a0;
+      phi -= 2 * Math.PI * Math.floor(phi / (2 * Math.PI));
+      if (Math.abs(rr - 15) < 0.01 || Math.abs(rr - 25) < 0.01 || phi * rr < 0.05 || (2 * Math.PI - phi) * rr < 0.05) continue;
+      if (rr < 15 || rr > 25) { assert.ok(z !== z, `${grad}°: (${i}, ${j}) gol`); continue; }
+      const xs = Math.min(Math.max((20 * phi) / (2 * Math.PI), 0.25), 19.75);
+      assert.ok(Math.abs(z - xs) < 2e-3, `${grad}°: (${i}, ${j}) are ${z}, pe hârtie ${xs}`);
+      n++;
+    }
+    assert.ok(n > 2000, `${grad}°: ${n} celule`);
+  }
+  // Pătratul închis, pornit dintr-un colț, cu banda de 10: colțul de pornire e tăiat pe bisectoare, ca celelalte trei.
+  const r = peVectorStrat(surse[1]!, g2, linie([[30, 30], [50, 30], [50, 50], [30, 50], [30, 30]]), false);
+  assert.ok(r.ok, r.ok ? '' : r.motiv);
+  // Colțul de pornire (25…35)²: plin, ca cele de pe celelalte colțuri.
+  for (const [x, y] of [[26, 26], [34, 34], [26, 34], [34, 26], [54, 54], [46, 46]] as const) {
+    assert.ok(r.valori[Math.floor(y / 0.5) * g2.nx + Math.floor(x / 0.5)]! === r.valori[Math.floor(y / 0.5) * g2.nx + Math.floor(x / 0.5)]!, `(${x}, ${y}) plin`);
+  }
+});
+
+test('o tură întreagă între ghiduri închise până la zgomotul de rotunjire (capetele din cos / sin la a0 și a0 + 2π): sensul desenat rămâne, deci nu iese pliu, oriunde ar fi tăietura', () => {
+  const g2 = { nx: 160, ny: 160, celula: 0.5 }, src = stratCutie(g2, 0, 39, 0, 19, (x) => x), refuzate: string[] = [];
+  for (let grad = 0; grad < 360; grad++) {
+    const a0 = (grad * Math.PI) / 180;
+    const r = anvelopaPeStrat(src, g2, arcuri(40, 40, 15, a0, a0 + 2 * Math.PI, 4), arcuri(40, 40, 25, a0, a0 + 2 * Math.PI, 4), 'lungime');
+    if (!r.ok) refuzate.push(`${grad}°: ${r.motiv}`);
+  }
+  assert.deepEqual(refuzate.slice(0, 5), [], `${refuzate.length} refuzate`);
+  // Un ghid închis păstrează sensul desenat și capătul lipit de început; unul deschis pornește tot din capătul cu x mai mic.
+  const a = arcuri(40, 40, 15, 2, 2 + 2 * Math.PI, 4), p = polilinie(a, TOLERANTA_GHID);
+  if (!p) assert.fail('ghidul închis');
+  assert.deepEqual(p[0], a.varfuri[0]!.p);
+  assert.deepEqual(p[p.length - 1], p[0]);
+  assert.ok((p[0]!.x - 40) * (p[1]!.y - p[0]!.y) - (p[0]!.y - 40) * (p[1]!.x - p[0]!.x) > 0, 'în sensul desenat (trigonometric, de la 2 rad)');
 });
 
 /** Ghidul exact al unei polilinii, pe lungime, pornit din capătul cu x mai mic (ca nucleul, scris din nou). */
@@ -251,10 +340,18 @@ test('fără refuzuri false: 40 de perechi de ghiduri frânte la întâmplare, e
     n += laFelAnvelopa(r.valori, anvelopaO(g, ghidFrant(J), ghidFrant(S), K, fc), g, 2e-5, `cazul ${caz}`, () => false);
   }
   assert.ok(n > 40 * 500, `${n} celule comparate`);
-  // Evantaiul: ghidul de sus aproape un punct, deci toate patrulaterele se ating în el (pe laturi, nu înăuntru).
-  const r = anvelopaPeStrat(sursa, g, linie([[5, 5], [55, 5]]), linie([[30, 28], [30.01, 28]]), 'lungime');
-  if (!r.ok) assert.fail(r.motiv);
-  assert.ok(laFelAnvelopa(r.valori, anvelopaO(g, segmentO({ x: 5, y: 5 }, { x: 55, y: 5 }), segmentO({ x: 30, y: 28 }, { x: 30.01, y: 28 }), K, fc), g, 2e-5, 'evantaiul', () => false) > 1000);
+  // Evantaiul (felia 22.B↑-3): un semicerc de rază 15 și un ghid scurt de ε în centrul lui, chiar pe centrul unei celule (30,25,
+  // 10,25); fiecare latură a semicercului face un patrulater, iar toate se ating în vârf (pe laturile lor, nu înăuntru).
+  const C = { x: 30.25, y: 10.25 }, pa = polilinie(arc(C.x, C.y, 15, 0, Math.PI), TOLERANTA_GHID);
+  assert.ok(pa && pa.length > 100, `${pa?.length} de vârfuri pe semicerc`);
+  for (const eps of [0.01, 1e-4, 1e-6]) {
+    const r = anvelopaPeStrat(sursa, g, linie([[C.x, C.y], [C.x + eps, C.y]]), arc(C.x, C.y, 15, 0, Math.PI), 'lungime');
+    if (!r.ok) assert.fail(`evantaiul de ${eps}: ${r.motiv}`);
+    assert.ok(r.valori[Math.floor(C.y / 0.5) * g.nx + Math.floor(C.x / 0.5)]! === r.valori[Math.floor(C.y / 0.5) * g.nx + Math.floor(C.x / 0.5)]!, `evantaiul de ${eps}: vârful plin`);
+    // Față de oracol, afară de vârf (acolo u nu e definit) și de marginile fâșiei (aplatizarea le mută).
+    const langa = (x: number, y: number): boolean => Math.hypot(x - C.x, y - C.y) < 0.3 || Math.abs(Math.hypot(x - C.x, y - C.y) - 15) < 0.01 || Math.abs(y - C.y) < 0.01;
+    assert.ok(laFelAnvelopa(r.valori, anvelopaO(g, segmentO(C, { x: C.x + eps, y: C.y }), arcO(C.x, C.y, 15, Math.PI, 0), K, fc), g, 1e-3, `evantaiul de ${eps}`, langa) > 1000);
+  }
 });
 
 test('refuzurile: un ghid închis sau fără lungime, pe X un ghid care se întoarce, ghidurile încrucișate (pliul), stratul gol', () => {
