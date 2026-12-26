@@ -101,6 +101,10 @@ test('colțurile lipite fac o bucată; două bucăți se refuză; golul rămâne
   if (!r.ok) assert.fail(r.motiv);
   assert.ok(cuprinde(lipite, r.contur));
   assert.ok(simplu(puncte(r.contur)));
+  // Legate cu o celulă (un „L” din trei celule, 6 trepte), nu un inel strâns într-un vârf comun (8, cu vârful de două ori).
+  assert.equal(r.trepte, 6);
+  const vazute = new Set(puncte(r.contur).map(([x, y]) => `${x},${y}`));
+  assert.equal(vazute.size, r.varfuri, 'niciun vârf de două ori');
   assert.deepEqual(conturSilueta(grila(10, 4, 1, (i) => i === 1 || i === 6)), { ok: false, motiv: 'bucati', bucati: 2 });
   const inel = grila(10, 10, 1, (i, j) => { const d = Math.hypot(i + 0.5 - 5, j + 0.5 - 5); return d <= 4 && d >= 2; });
   const ri = conturSilueta(inel);
@@ -150,6 +154,19 @@ test('verificarea: o coardă care taie treptele, sau un inel răsucit, nu trece;
   assert.ok(cuprindeTreptele(L, L, 1));
   assert.ok(!cuprindeTreptele(Float64Array.from([0, 0, 3, 0, 1, 3, 0, 3]), L, 1));
   assert.ok(!cuprindeTreptele(Float64Array.from([0, 0, 3, 3, 3, 0, 0, 3]), L, 1));
+  // Același „L”, orar: aceleași laturi, dar pe dinăuntru; nu trece.
+  assert.ok(!cuprindeTreptele(Float64Array.from([0, 0, 0, 3, 1, 3, 1, 1, 3, 1, 3, 0]), L, 1));
   const P = simplificaSpreAfara(L, 1);
   assert.ok(cuprindeTreptele(P, L, 1), `simplificat: ${[...P].join(' ')}`);
+});
+
+test('o crestătură în piesă nu e acoperită de o coardă: conturul rămâne lângă trepte, și pe dinăuntru', () => {
+  // Un „U”: pătratul [2, 18) cu crestătura [8, 12) × [8, 18), deschisă sus, lată de 4 celule și adâncă de 10.
+  const g = grila(20, 20, 1, (i, j) => i >= 2 && i <= 17 && j >= 2 && j <= 17 && !(i >= 8 && i <= 11 && j >= 8));
+  const r = conturSilueta(g);
+  if (!r.ok) assert.fail(r.motiv);
+  assert.ok(cuprinde(g, r.contur));
+  const P = puncte(r.contur);
+  // Fundul crestăturii, la 2 celule de fiecare perete: în afara conturului (coardele stau la cel mult 1,5 celule de trepte).
+  for (const [x, y] of [[10, 15], [10, 10]] as const) assert.ok(!inPoligon(P, x, y, 0), `(${x}, ${y}) în contur`);
 });
