@@ -24847,3 +24847,71 @@ producție, dar a găsit una latentă, adusă de felie, cu o stare finală grav�
 
 **Completed:** 26.12. Cauza e comportamentul voit din 3.Bv (scrierile cerute între timp se strâng într-una), nu unirea 369;
 proba își așteaptă acum versiunea fiecărei acțiuni, iar cea care căzuse rulează pe un disc încetinit anume. Doar probe.
+
+## 2026-12-26 — Felia 28.9↑g: „Toate foile” și ordinea (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: reparațiile din al doilea audit al ferestrei „Exportă” (26.12), la „Da, toate 8
+(Recommended)” și „Da, cu recomandările (Recommended)” ale owner-ului; pe linia exportului, `wip/28.9g-ordine`, feliile 1, 2 și
+4 (în paralel, alt agent face 3 și 5–8 pe `wip/28.9h-texte`). Felia 1: R1 (ordinea „A mea” trece în „Toate foile” și înapoi),
+R2 (bifa legată de riscurile văzute), M1 (numele foii pe „Deschide în Mașina”, pe „Trimite la mașină” și pe program, cu
+răspunsul 2a).
+
+**Started:** 26.12, 13:15 UTC.
+
+**Completed:** 26.12. R1, R2 și M1 (ADR 0291, „Implementarea 28.9↑g”; ADR 0133, precizarea din 26.12). Probele întâi, roșii pe
+`92672917d`. Otrăvurile: `test/otravuri/28.9g.py`, plus cinci ancore vechi mutate. Pornirea neschimbată.
+
+## 2026-12-26 — Felia 28.9↑g-2: starea calculului și foaia activă goală (Model: Claude Opus 5.5)
+
+**Prompt:** același ca la 28.9↑g (sesiunea principală, al doilea audit al ferestrei „Exportă”, 26.12). Felia 2: R3 (cât se
+calculează programul, fereastra o spune, Exportă e oprit; o editare care oprește calculul o spune; un fișier vechi nu se poate lua
+drept nou), M2 („Exportă” de pe o foaie activă goală, cu piese pe alte foi).
+
+**Started:** 26.12, 14:10 UTC.
+
+**Completed:** 26.12. R3 și M2 (ADR 0291, „Implementarea 28.9↑g-2”). Probele întâi, roșii pe codul feliei 1 (workerul CAM ținut de
+probă). Otrăvurile: `test/otravuri/28.9g-2.py`, plus nouă ancore vechi mutate. Programul neschimbat; pornirea neschimbată.
+
+## 2026-12-26 — Felia 28.9↑g-3: greșelile înainte de clic (Model: Claude Opus 5.5)
+
+**Prompt:** același ca la 28.9↑g (sesiunea principală, al doilea audit al ferestrei „Exportă”, 26.12). Felia 4: R5 (marginea
+dopului decupat față de freză și urechile față de adâncime, judecate în grupul lor, cu „Du-mă la …”, înainte de clic; marginea
+propusă de fereastră trece cu freza propusă).
+
+**Started:** 26.12, 15:15 UTC.
+
+**Completed:** 26.12, 17:15 UTC. R5 (ADR 0291, „Implementarea 28.9↑g-3”). Regula marginii, o singură dată în model
+(`dopDrept.ts` o ia de acolo); probele întâi, cu aceeași hotărâre ca lucrarea pe documente, și proba octeților pe dopurile
+decupate ale corpusului. Otrăvurile: `test/otravuri/28.9g-3.py`. Programul, octet cu octet. Pe drum, starea calculului lui
+28.9↑g-2 s-a mutat din `App.tsx` în fereastră (`ExportConectat`): pornirea creștea cu 149 B gzip, acum doar cu verdictul M2
+din registru (+65 B; cifra porții, 117,4 kB, neschimbată); ancorele lui `28.9g-2.py`, mutate.
+
+## 2026-12-26 — Felia 28.9↑g-4: pornirea, net zero (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după 28.9↑g-3: „Pornirea, net zero (28.9↑g-4, pe aceeași ramură). Nu accept nici cei 65 B,
+nici varianta ieftină cu comportament mai slab […] Păstrează verdictul M2 întreg și găsește cel puțin 65 B (mai bine ~150) de
+scos din pornire în altă parte, fără să schimbi comportamentul”.
+
+**Started:** 26.12, 17:50 UTC.
+
+**Completed:** 26.12, 19:35 UTC. Cu harta sursei a bucății de pornire: exporturile modulelor din pornire folosite doar de
+module la cerere. Mutate, neschimbate: `documentDinText`, `citesteVersiunile` (în `proiectVersiuni.ts`, ajuns în bucata
+`imaginiFoaie`) și `cresteCopia`, `DECALAJ_COPIE`, `istoricDin` (în `actiuniDocumentCalcul.ts`). Bucata de pornire 116 830 →
+116 504 B gzip (baza `92672917d`: 116 758); cu ușa și Atelierul 124,7 → 124,4. Încercată și lăsată: alegerea aranjamentului
+din fereastra Aspectul într-un modul al ei (−36 B, dar o bucată nouă în lista de preîncărcare).
+
+## 2026-12-26 — Felia 28.9↑g-5: piesele comune în „Toate foile” și reparațiile recenziilor (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, după recenzia Opus a lui g-1…g-3: „Fă-l ca 28.9↑g-5 […] Obligatoriu: în „Toate foile”, riscul
+fiecărei foi se socotește pe ordinea ei reală de tăiere […] Recomandat: ordinea arătată pe fiecare foaie chiar se taie […]”, cu
+mărunțișurile și adaosul din a doua recenzie (bifa pe toate rândurile puse în pericol, ieșirea din „Toate foile”, două otrăvuri
+scăpate, Mașina la o foaie identică, marginea propusă, vectorii de pe o foaie goală).
+
+**Started:** 26.12, 19:40 UTC.
+
+**Completed:** 26.12, 21:30 UTC. ADR 0291, „Implementarea 28.9↑g-5”. Rândurile pieselor comune pe fiecare foaie (`cheieComuna`),
+ordinea globală prin sortarea topologică a listelor foilor (`ordineGlobala`), riscul pe ordinea reală cu geometria foii
+(`riscuriToate`), conflictul spus; `riscuri` ține toate rândurile puse în pericol (`alte`). Proba întâi, roșie pe `f28f0a01a`;
+otrăvurile `28.9g-5.py` și ancorele mutate în zece liste. Pornirea: bucata 116 504 → 116 551 B gzip (sub baza `92672917d`,
+116 758), aceleași 150 de nume în lista de preîncărcare.
+

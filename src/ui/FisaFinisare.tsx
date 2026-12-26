@@ -261,7 +261,7 @@ export function FisaFinisare({ fin, r, loc, total, c, greseli, gresite, ciocnit 
  * Rândul finisării în lista ferestrei (ADR 0312 §7): locul în ordine, cu mânerul și săgețile în „A mea” (ca la celelalte
  * rânduri), numele și, dedesubt, felul, freza și adâncimea. Mutarea, tragerea și alegerea fișei sunt ale ferestrei.
  */
-export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc + 1, sus = loc > 0, jos = loc < total - 1, mana, tras, curent, f, onMuta, onTrage, onDu }: {
+export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc + 1, sus = loc > 0, jos = loc < total - 1, mana, tras, curent, f, onMuta, onTrage, onDu, afisata = fin.cheie, comuna }: {
   readonly fin: FinisareExport; readonly loc: number; readonly total: number; readonly mana: boolean; readonly tras: string | null;
   /** Rândul scris în fereastră (felia 18.1↑d-4): freza și adâncimea arătate sunt ale lui; lipsă = ale documentului. */
   readonly r?: RandRelief;
@@ -274,10 +274,12 @@ export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc
   /** Tragerea începe (cheia) sau se termină (null); lăsarea altui rând pe acesta îl mută aici. */
   readonly onTrage: (cheie: string | null) => void;
   readonly onDu: () => void;
+  /** Cheia rândului în listă și foaia de început a unei piese comune (felia 28.9↑g-5), ca la celelalte rânduri. */
+  readonly afisata?: string; readonly comuna?: string;
 }): ReactNode {
-  const c = fin.cheie;
+  const c = afisata;
   return (
-    <div className={tras === c ? 'dx-nav-op tras' : 'dx-nav-op'} data-nav-op={c} data-fel={fin.fel}
+    <div className={tras === c ? 'dx-nav-op tras' : 'dx-nav-op'} data-nav-op={c} data-fel={fin.fel} {...(comuna !== undefined ? { 'data-comuna': comuna } : {})}
       onDragOver={mana && tras !== null ? (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; } : undefined}
       onDrop={mana && tras !== null ? (ev) => { ev.preventDefault(); onMuta(-1, loc); onTrage(null); } : undefined}>
       <span className="ordine">
@@ -308,6 +310,7 @@ export function RandListaFinisare({ fin, r, gresit = false, loc, total, nr = loc
       </span>
       <button type="button" className="dx-nav" data-nav={c} aria-current={curent} onClick={onDu} data-gresit={gresit ? '' : undefined}>
         <span className="dx-nume" data-parte="nume">{fin.descriere}</span>
+        {comuna !== undefined && <span className="dx-unde" data-parte="comuna">{t('export.foi.comuna.rand', { foaie: comuna })}</span>}
         <span className="dx-meta" data-parte="meta">
           {t(fin.fel === 'degrosare' ? 'export.degrosare.lista' : 'export.finisare.lista')} · {r ? metaRand(r, f) : metaDocument(fin, f)}
         </span>

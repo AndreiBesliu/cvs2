@@ -695,3 +695,177 @@ reparația nu e încă un caz, ci o probă pe proprietate. **Mișcă mașina** (
 - **Otrăvurile:** `28.9f-5.py`; ancorele din `28.9f-4.py` (U01, U02, E03) și `28.9f-3.py` (U05, U06), mutate pe regula nouă și
   rulate din nou.
 - **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate.
+
+## Implementarea 28.9↑g (26.12): „Toate foile” și ordinea
+
+Felia 1 din al doilea audit al ferestrei (26.12, constatările R1, R2 și M1), pornită la „Da, toate 8 (Recommended)” al
+owner-ului, cu răspunsul lui 2a („doar numele foii pe buton și pe program; alegerea foii vine cu etapa 13”), adusă de sesiunea
+principală. **Mișcă mașina:** ordinea și riscul ajung în program.
+
+- **R1, ordinea „A mea” trece în „Toate foile” și înapoi** (`cuOrdineaFoii`, `intrareToate`, `iesireToate` în
+  `src/ui/ordineExport.ts`; `alegeToate` în fereastră). Până acum „Toate foile” pornea din rangurile documentului, deci o
+  ordine aleasă pe foaia activă, nescrisă încă, se pierdea fără niciun cuvânt, iar arhiva tăia foaia în ordinea automată. Acum,
+  la intrare, ordinea pornește din cea arătată ultima oară acolo (altfel din ranguri), cu rândurile foii active în ordinea ei:
+  în fiecare foaie, rândurile foii active își iau între ele locurile pe care le ocupau, restul nu se mișcă, iar o foaie nu se
+  amestecă cu alta. Rândurile unei piese puse întâi pe o foaie de dinainte (comune) stau acolo și se mută doar între ele, ca
+  rangurile, care sunt ale piesei. La ieșire, ce s-a mutat în „Toate foile” se vede și pe foaia activă (Automată de acolo dă
+  Automată); fără nicio schimbare acolo, ordinea foii active rămâne a ei (dus-întors, aceeași, și cu piese comune). Cu totul
+  automat, ordinea rămâne null: la Exportă nu se scrie niciun rang, ca înainte. „Toate foile” e o singură ordine (A mea sau
+  Automată pentru toate foile), deci o foaie activă pe Automată intră acolo în ordinea ei automată, iar Exportă scrie atunci
+  rangurile tuturor foilor, ca înainte.
+- **R2, bifa „Taie în ordinea mea” e a riscurilor văzute** (`cheieRiscuri`, `riscOprit`): ține lista riscurilor, cu ordinea în
+  care stau, ca bifele turației, plăcuțelor și ieșirii din foaie. Un risc apărut după ea (o latură trecută pe exterior) o
+  scoate, iar Exportă și „Ocolește” cer iar omul; o schimbare care nu atinge riscurile (adâncimea) o lasă. Se șterge, ca
+  înainte, și la orice mutare (ADR 0133, precizarea din 26.12).
+- **M1, numele foii** (`export.in-masina.foaie`, `export.trimite.foaie`): cu mai multe foi, „Deschide în Mașina” și „Trimite
+  la mașină” spun foaia activă („Deschide în Mașina: Foaia 2”); cu „Toate foile”, programul ei pentru Mașina are numele ei din
+  arhivă (`cncvs2-stanga-jos-foaia-2.nc`, fără `-x<N>`: e foaia de pe masă), deci și panoul Mașina o spune. Octeții, aceiași;
+  antetul nu se schimbă (programul fiecărei foi rămâne cel exportat singur). Alegerea foii (sau coada foilor) vine cu etapa 13
+  (ADR 0210 §5).
+- **Proba** (scrisă întâi, văzută căzând pe `92672917d`): `test/unit/ordineExport.foi.test.ts` (partea pură, pe hârtie, cu
+  piesele comune și dus-întorsul), `test/unit/export.foi.test.ts` (numele programului pentru Mașina) și
+  `test/e2e/export.ordine.foi.spec.ts`: ordinea mea în arhivă, citită din programul descărcat (rapidele foii 1, apoi poarta pe
+  regiunea documentului, cu rangurile scrise), înapoi pe „Foaia activă”; mutarea făcută în „Toate foile”; ordinea altei foi,
+  păstrată după un drum pe foaia activă; bifa după un risc nou și după o adâncime; numele foii pe ambele butoane și în Mașina,
+  cu amprenta programului din arhivă.
+- **Otrăvurile:** `28.9g.py`; ancorele din `5.9.py` (E06, E07), `11.4c.py` (E09), `11.5.py` (K17) și `28.8n.py` (U09), mutate
+  pe codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; pornirea, neschimbată (codul stă în fereastra
+  exportului, adusă la cerere).
+
+## Implementarea 28.9↑g-2 (26.12): starea calculului și foaia activă goală
+
+Felia 2 din al doilea audit al ferestrei (26.12, constatările R3 și M2), tot la „Da, toate 8 (Recommended)” al owner-ului,
+adusă de sesiunea principală. Programul nu se schimbă: felia spune ce face calculul și ce foaie se exportă.
+
+- **R3, cât se calculează, fereastra o spune** (starea `calcul` în `src/app/ExportConectat.tsx`, adus la cerere; proprietatea
+  `calcul` a ferestrei). Până acum, după Exportă, fereastra tăcea până venea fișierul, iar rezultatul de dinainte (Descărcat, amprenta,
+  „Deschide în Mașina”) stătea la vedere, deci un fișier vechi se putea lua drept nou, iar un al doilea clic pornea alt calcul.
+  Acum, cât rulează, rezultatul de dinainte nu se mai arată, sub butoane apare „Se calculează programul…” (`role="status"`), iar Exportă
+  și „Ocolește” sunt oprite până vine rezultatul sau refuzul. O editare care oprește calculul (o valoare din fereastră,
+  „Înapoi la ce e în proiect”, „Alege pe desen…”) o spune: „Exportul s-a oprit la schimbare; apasă din nou Exportă.”, iar
+  calculul oprit nu mai scrie nimic, nici dacă workerul vine după. Nota pleacă la Exportă nou, la deschiderea ferestrei din nou
+  și la un rezultat.
+- **M2, „Exportă” de pe o foaie activă goală** (`deExportat`, `deDeschis`, `oFoaie`, `are` în `src/ui/actiuniExport.ts`;
+  `activaGoala`, `foaieGoala` în fereastră; `calculeazaToateFoile`). Până acum, pe o foaie activă fără nimic de tăiat,
+  „Exportă” era oprit, deși alte foi aveau piese. Acum e activ cât o foaie are ce tăia (cu forme pe ea, fereastra se
+  deschide), iar fereastra pornește pe „Toate foile”, cu nota „Foaia N n-are nimic de tăiat: arhiva are celelalte foi, iar
+  Mașina nu primește niciun program.”; arhiva are doar foile cu ce tăia. Pe „Foaia activă”, Exportă e oprit, cu nota care
+  trimite la „Toate foile”. Mașina nu primește niciodată programul altei foi decât cea activă: fără program pe foaia activă,
+  nici „Deschide în Mașina”, nici „Trimite la mașină” (butonul e atunci „Exportă”, iar fereastra rămâne). Simularea și
+  rezumatul arată prima foaie cu ce tăia, cu nota care o numește.
+- **Proba** (scrisă întâi, văzută căzând pe codul feliei 1): `test/e2e/export.calcul.spec.ts` (workerul CAM ținut de probă:
+  nota și butonul oprit, al doilea clic forțat care nu mai pornește nimic, un singur fișier; editarea care oprește calculul,
+  fără nicio descărcare până la Exportă nou, apoi programul cu adâncimea nouă; rezultatul de dinainte scos cât se calculează;
+  foaia activă goală, cu arhiva citită și nota; „Trimite la mașină” de pe ea) și `test/unit/export.foaieGoala.test.ts`
+  (acțiunile și calculul „Toate foile” cu foaia activă goală: arhiva, nimic pentru Mașina, prima foaie arătată). O probă veche,
+  `foi.spec.ts`, cerea „Exportă” oprit pe o foaie activă goală cu piese pe alta: acum îl cere activ (găsită de complet).
+- **Otrăvurile:** `28.9g-2.py`; ancorele din `11.4c.py` (E09), `11.5.py` (K04, K05, K17), `28.1d.py` (E04), `28.8f2.py` (E06),
+  `28.9f.py` (E04) și `5.9.py` (E07), mutate pe codul nou și rulate din nou.
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate. Prima formă a feliei (`b16c805a7`) ținea starea calculului
+  în `App.tsx` și creștea pornirea cu 149 B gzip; mutată în fereastră (la 28.9↑g-3), pornirea crește doar cu verdictul M2 din
+  registru (care trebuie să judece și celelalte foi): 116 758 → 116 830 B gzip, +65 B cu amprentele bucăților scoase (cifra
+  porții rămâne 117,4 kB; cu ușa 124,2 → 124,3, cu Clasicul 124,6 → 124,7, cu Atelierul 124,7 / 125). Textele stau în mesajele
+  exportului.
+
+## Implementarea 28.9↑g-3 (26.12): greșelile înainte de clic
+
+Felia 4 din al doilea audit al ferestrei (26.12, constatarea R5), tot la „Da, toate 8 (Recommended)” al owner-ului, adusă de
+sesiunea principală. Programul nu se schimbă: felia oprește mai devreme ce lucrarea oricum refuza.
+
+- **Marginea dopului decupat** (`margineMinimaDopDecupat`, `margineDopPreaMica`, `TRECERE_DOP` în `src/model/incrustatie.ts`;
+  `margineDop`, `margineDopMica` în `src/ui/exportRand.ts`). Până acum, fereastra judeca doar marginea între 0 și plafon, iar
+  „marginea dopului decupat (5 mm) trebuie să fie cel puțin cât freza lui (Ø6)” venea abia după clic, deși cu valorile propuse
+  chiar de fereastră (marginea 5, freza Ø6) „decupat” nu se putea exporta niciodată. Acum regula e una singură, în model, citită
+  și de lucrare (`dopDrept.ts` ia `TRECERE_DOP`) și de fereastră: la dopul decupat simplu, marginea cel puțin cât cea mai mică
+  freză a dopului (ale dopului, cu bifa „Altă freză pentru dop”, altfel ale locașului); în trepte, cât prima freză plus 0,5 mm.
+  O margine prea mică se spune în grupul Dopul, cu câmpul marcat, „Du-mă la …” și Exportă oprit.
+- **Marginea propusă trece cu freza propusă** (`margineDopPropusa`): la alegerea dopului decupat, o margine prea mică urcă la
+  cea mai mică bună, rotunjită în sus la milimetru (cu Ø6, 6; în trepte cu Ø6, 7); una care trece rămâne. Nu coboară singură
+  (o freză a dopului mai mică, aleasă după, lasă marginea cum e), iar implicitul documentului (5 mm) nu se schimbă, deci
+  documentele de azi și programele lor rămân.
+- **Urechile** (`urechiGresite` în `src/ui/exportRand.ts`), cu regula lucrării (`job.ts`): mai groase decât foaia; tăietura care
+  nu ajunge la vârful lor (foaia minus grosimea, de la fața de sus), deci n-ar exista; mai scurte decât freza. Se spun în grupul
+  Urechile (grosimea, respectiv lungimea, marcată), cu Exportă oprit și cu motivul lângă el. La locurile alese fără niciun loc nu
+  se judecă (n-au urechi), ca lucrarea.
+- **Proba** (scrisă întâi, văzută căzând pe codul feliei 2): `test/unit/export.greseliInainte.test.ts` (regula pe hârtie,
+  citirea din rând, propunerea și aceeași hotărâre ca lucrarea pe documente, de o parte și de alta a pragului: dopul simplu și în
+  trepte, urechile) și `test/e2e/export.greseliInainte.spec.ts` (propunerea la „decupat”, exportul cu dopul, greșeala în Dopul
+  cu „Du-mă la …”; dopul în trepte; urechile la 7 mm pe 18, cât foaia și mai scurte decât freza). **Proba octeților**
+  (`test/unit/dopDrept.margine.octeti.test.ts`), pe cele cinci dopuri decupate ale corpusului: cu marginea scrisă (5 sau 8),
+  programul locașului și al dopului octet cu octet ca pe `92672917d`; cu marginea propusă pornind de la 0,5 (3, 2, 7, 4 și 7),
+  locașul, aceiași octeți, iar dopul, aceleași linii mutate cu Δ pe X și Y și semifabricatul din antet mai mare cu 2·Δ: diferența
+  vine doar din margine. `incrustatieDreapta.spec.ts` și `incrustatie3d.spec.ts` (dopul decupat, simplu și la gaură) cer marginea
+  propusă (6) și scriu apoi 5, cu freza dopului Ø3, ca secțiunea și potrivirea să rămână cele de dinainte.
+- **Otrăvurile:** `28.9g-3.py`. Regula marginii și propunerea, scrise și în ADR 0171 („Precizarea din 26.12”).
+- **Mărimea:** fără schemă nouă; documentul și serverul, neschimbate; programul, octet cu octet (`dopDrept.ts` ia aceeași
+  valoare din model); pornirea, neschimbată (codul stă în fereastra exportului, adusă la cerere).
+
+## Implementarea 28.9↑g-4 (26.12): pornirea, net zero
+
+Cerută de sesiunea principală după 28.9↑g-3: verdictul M2 rămâne întreg (+65 B gzip în pornire), iar în altă parte ies din
+pornire cel puțin atâția octeți, fără nicio schimbare de comportament. Două mutări de cod care stătea în pachetul de pornire
+doar fiindcă era în același modul cu ceva din pornire, deși îl folosesc doar module aduse la cerere:
+
+- **`documentDinText` și `citesteVersiunile`** ies din `src/app/proiectLocal.ts` (pornire) în `src/app/proiectVersiuni.ts`,
+  neschimbate; le folosesc doar curățarea imaginilor, a reliefurilor și a modelelor, fișierul `.cvs2` și proiectele din cont.
+  Ușa (`usaLaCerere`, `documentDin`) și baza (`deschideBaza`, `VERSIUNI`) rămân în `proiectLocal.ts`, doar exportate. Codul
+  mutat ajunge în bucata `imaginiFoaie`, pe care acele module o aduc deja: nicio bucată nouă, nicio cerere în plus.
+- **`cresteCopia`, `DECALAJ_COPIE` și `istoricDin`** ies din registrul documentului (`src/ui/actiuniDocument.ts`) în calculul
+  adus la cerere (`src/ui/actiuniDocumentCalcul.ts`), singurul care le folosea.
+
+Cifrele (bucata de pornire, gzip; cifrele porții): pe `92672917d`, 116 758 B, pornirea 117,4 kB, cu ușa 124,2, cu Clasicul
+124,6, cu Atelierul 124,7 / 125; pe `4124610f2` (g-3), 116 830 B, 117,4 / 124,3 / 124,7 / 124,7; după g-4, 116 504 B, 117,1 /
+123,9 / 124,4 / 124,4. Lista de preîncărcare, aceeași (aceleași 150 de nume). Proba: probele unitare ale proiectelor, ale
+imaginilor, ale reliefurilor și modelelor, ale acțiunilor documentului și ale clipboardului; e2e-urile Ctrl+D, clipboardului,
+pieselor legate, proiectelor (depozitul, fișierul `.cvs2`), imaginilor de pe foaie și modelelor 3D. Otrăvurile
+`15.Ca1.py` L08 și L09 (curățarea citește toate proiectele), mutate pe `proiectVersiuni.ts`.
+
+## Implementarea 28.9↑g-5 (26.12): piesele comune în „Toate foile” și reparațiile recenziilor lui g-1…g-3
+
+Cerută de sesiunea principală după recenzia Opus a lui g-1…g-3. **Mișcă mașina:** ordinea scrisă se schimbă când foile au piese
+comune și „A mea”.
+
+- **Golul (obligatoriu):** rangul e al operației, deci al piesei, iar o piesă pusă pe mai multe foi are același rang pe toate.
+  Fereastra îi arăta rândul doar pe prima foaie și judeca riscul fiecărei foi doar pe rândurile pieselor puse întâi pe ea, cu
+  `cuprinse` socotit fără piesele comune. Lista „Toate foile” era foaie după foaie, deci o piesă comună primea un rang mai mic
+  decât rândurile foilor de după: pe foaia 2, un dreptunghi comun R se tăia înaintea cercului C desenat în el doar acolo, fără
+  niciun risc spus (piesa se putea desprinde înainte de gaură). Acum:
+  - rândul unei piese comune stă pe fiecare foaie a ei, la locul lui în ordinea foii, cu cheia `<operație>@<foaie>`
+    (`cheieComuna`, `cheieDeBaza` în `src/ui/ordineExport.ts`) și cu „fișa pe Foaia 1”; fișa (valorile) rămâne una, pe foaia de
+    început, iar un clic pe rând duce la ea;
+  - riscul fiecărei foi se socotește pe ordinea ei reală de tăiere, cu piesele comune, iar ce stă în interiorul fiecărui rând,
+    pe geometria ei (`FoaieFereastra.inauntru`, `randuri`; `riscuriToate`);
+  - **ordinea arătată pe fiecare foaie chiar se taie** (recomandarea aplicată): rangurile scrise sunt o ordine globală, sortarea
+    topologică a listelor tuturor foilor (`ordineGlobala`; între rândurile libere, întâi cel apărut primul, deci fără piese comune,
+    listele puse cap la cap, ca înainte). Când două foi au piese comune în ordini opuse, ciclul se rupe la rândul apărut primul,
+    iar foaia care nu-și mai poate urma lista spune „Nu se poate tăia în ordinea arătată” pe capul ei și în riscuri (`conflict`):
+    Exportă cere bifa, iar foaia se taie în ordinea primei foi;
+  - proba pe proprietate: `test/unit/ordineExport.comune.test.ts`, 5 000 de cazuri cu piese comune la întâmplare (orice foaie își
+    urmează lista sau spune conflictul; niciun conflict când listele se pot tăia toate, verificat cu un DFS scris acolo; niciun
+    exterior înaintea unei operații din el nespus, socotit direct pe ordinea reală), plus 300 de documente exportate (fiecare foaie
+    fără conflict se taie în ordinea listei, citită din `ordineTaieturi`) și cazul recenziei, citit din arhivă.
+- **Riscul numește fiecare rând pus în pericol** (a doua recenzie): `riscuri` dădea un singur risc pe exterior, deci cheia bifei
+  nu se schimba când același exterior punea în pericol încă un rând (A exterior, cu B și C înăuntru: C trecut de pe exterior pe
+  interior lăsa bifa pusă). Acum riscul ține și celelalte rânduri (`alte`), cheia bifei le cuprinde, iar textul le numește
+  („înaintea rândurilor 2 și 3”).
+- **Ieșirea din „Toate foile”:** foaia activă își ia rândurile din foaia ei (`activaDin`), cu piesele comune la locul lor, nu
+  primele (cum le punea filtrarea listei întregi); intrarea le pune la locul lor (`laAfisate`). Comparația se face pe rândurile
+  foii active, ca liste (Automată = ordinea ei automată), nu pe referința ordinii întregi: o mutare pe altă foaie nu mai trece
+  foaia activă de pe Automată pe „A mea” (cu rangurile de la deschidere, care nu se mai refac după o freză schimbată).
+- **Ordinea celorlalte foi rămâne cea de la deschidere** (o freză schimbată nu le regrupează): spus în nota „A mea” cu „Toate
+  foile”; în Automată, nota spune deja că ordinea se reface la export.
+- **Urechile unei piese comune** se judecă pe grosimea fiecărei foi a ei (`alteFoi`, `urechiGresitePeFoi`), cu numele foii în
+  greșeală și câmpul marcat în fișă: lucrarea exportă fiecare foaie singură și le-ar refuza acolo.
+- **Marginea dopului decupat, o regulă:** `dopDrept.ts` judecă marginea cu `margineDopPreaMica` / `margineMinimaDopDecupat`, ca
+  fereastra; proba pe lucrare, la marginea exactă (cea mai mică freză; în trepte, spre interior și spre exterior, prima plus
+  0,5), prinde o schimbare a modelului. Marginea propusă trece mereu (fără trepte, regula e strictă: Ø3,0000000005 cere 4).
+  Panoul de proprietăți spune o margine prea mică, cu aceeași regulă.
+- **Foaia goală, o regulă:** fereastra primește „foaia activă n-are nimic de tăiat” din verdictul lui „Exportă” (`areFoaia`), nu
+  din rândurile ei; verdictul trece o singură dată prin foile proiectului, cu judecățile ținute pe document.
+- **Mașina, la o foaie activă identică cu una de dinainte (×N):** primește chiar intrarea din arhivă (`…-foaia-1-x2.nc`), cu
+  numele, octeții și amprenta de pe fișa de lucru (înainte, `…-foaia-3.nc`, cu alte comentarii, deci altă amprentă).
+- **Vectorii de pe o foaie activă goală:** „Exportă” se deschide de acolo pentru „Toate foile”, dar vectorii sunt ai foii
+  active: fereastra o spune și nu scrie un fișier gol (doar chenarul foii).
+- **Otrăvurile:** `28.9g-5.py`, plus probele care prind cele două scăpate din a doua recenzie (treapta spre exterior, cu
+  `gaura-exterior` în proba octeților; pragul urechilor la D − 0,001 și la D).
