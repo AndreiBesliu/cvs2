@@ -24751,3 +24751,16 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 **Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
+
+## 2026-12-26 — Felia 3.Bx-3: a doua recenzie a plafoanelor de import (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.Bx-3. Recenzia lui 3.Bx-2 (`a6c9b33d9`) n-a găsit nimic important adus de felie:
+3.Bx-2 intră în `main` ca unirea 364. […] Recenzia a găsit lucruri mai vechi decât felia, în aceeași zonă. Fă-le cu proba
+întâi, câte un commit pe punct; fără mașină, fără schemă, pornirea neschimbată.” Cele șapte puncte: stiva marcată, `Do` și
+operatorii fără cost, `q` fără plafon, ASCII85 / ASCIIHex, `gsave` în EPS, bugetul DXF pe strat, mărunțișuri.
+
+**Started:** 26.12, 15:24.
+
+**Completed:** 26.12, 17:22. Cele șapte puncte (ADR 0157, la zi), cu `main` adus (unirea 364). Otrăvurile: cele 61 ale fișierelor
+atinse, din `3.Bx`, toate prinse (B14 scăpase la prima rulare, prinsă după ce proba decodează un flux de două ori).
+Pornirea 117,3 kB (neschimbată), totalul 1 251,1 / 1 400 kB.

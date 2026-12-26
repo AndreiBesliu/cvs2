@@ -91,7 +91,7 @@ o('E14', EP, '        this.numara(x instanceof Sir ? x.b.length : x instanceof N
 o('E16', EP, '        if (sursa instanceof Fisier) this.numara(sursa.filtre.length);\n', '', 'eps', 'lanțul de filtre nu se numără')
 o('E17', EP, "        if (this.dictionare.length >= DICTIONARE_MAXIME) throw new EroarePs('limitcheck: dictstack');\n", '', 'eps', 'stiva dicționarelor fără plafon')
 o('E18', EP, "    if (c.subcai.length >= ELEMENTE_MAXIME) throw new EroarePs('limitcheck: cale');\n", '', 'eps', 'subcăile unei căi fără plafon')
-o('E19', EP, '    this.numara(c.subcai.length);\n    const subcai', '    const subcai', 'eps', 'copiile căii la gsave nu se numără')
+o('E19', EP, '    this.numara(GREUTATE_SUBCALE * c.subcai.length + varfuri);\n', '', 'eps', 'copiile căii la gsave nu se numără')
 o('E20', EP, '    const c = this.gs.cale;\n    this.numara(c.subcai.length);\n', '    const c = this.gs.cale;\n', 'eps', 'clip nu se numără')
 o('E21', EP, 'const OPERATII_MAXIME = 20_000_000;', 'const OPERATII_MAXIME = 40_000_000;', 'eps', 'plafonul lucrului dublu')
 o('E22', EP, '    this.operatii += cat;', '    this.operatii += 1;', 'eps', 'costul operațiilor mari nu se mai adună')
@@ -100,7 +100,7 @@ o('E23', EP, '          this.numara();\n          this.pune(t);', '          thi
 o('E24', EP, '        if (n - i > CAUTARE_GRATUITA) this.numara(n - i - CAUTARE_GRATUITA);\n', '', 'eps', 'căutarea adâncă, găsită, nu se numără')
 o('E25', EP, 'const CAUTARE_GRATUITA = 8;', 'const CAUTARE_GRATUITA = 100;', 'eps', 'toate căutările gratuite')
 # 3.Bx-2: bugetul capetelor.
-o('C08', CP, '            if (--ramase < 0) return null;\n', '', 'leg', 'fără buget: aranjamentul advers e pătratic')
+o('C08', CP, '            if (--buget.ramase < 0) return null;\n', '', 'leg', 'fără buget: aranjamentul advers e pătratic')
 o('C09', CP, 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 }', 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 4_000 }', 'leg', 'buget de 100 de ori mai mare')
 o('C10', CP, 'export const BUGET_CAPETE = { baza: 1_000_000, peCapat: 40 }', 'export const BUGET_CAPETE = { baza: 0, peCapat: 0 }', 'leg', 'fără buget deloc: nimic nu se mai leagă')
 o('C11', LG, '  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0, sarit: true };', '  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0 };', 'leg', 'sărit fără să o spună')
@@ -108,6 +108,25 @@ o('C12', DX, "?? (n['legare-sarita']++, []);", "?? [];", 'leg', 'DXF: sărit fă
 # ── ZIP ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 o('Z01', ZP, "    v.setUint16(la + 2, n.some((c) => c > 0x7f) ? 0x0800 : 0, true); // numele e UTF-8\n", '', 'zip', 'bitul UTF-8 nu se mai pune')
 o('Z02', ZP, "n.some((c) => c > 0x7f) ? 0x0800 : 0", 'true ? 0x0800 : 0', 'zip', 'bitul UTF-8 și la numele ASCII: alți octeți decât înainte')
+
+# ── 3.Bx-3: PDF (conținut marcat, buget, niveluri, ASCII), EPS gsave, DXF pe fișier ──────────────────────────────────
+PF = 'src/io/pdf.ts'
+o('B01', PF, "  marcat.length = baza;\n", '', 'stare', 'forma lasă marcajele ei în stivă')
+o('B02', PF, "const ascuns = (): boolean => marcat.length > 0 && !(marcat[marcat.length - 1] as Marcat).vizibil;", "const ascuns = (): boolean => marcat.some((x) => !x.vizibil);", 'stare', 'ascuns parcurge toată stiva la fiecare Do')
+o('B03', PF, 'vizibil: x.vizibil && !ascuns(),', 'vizibil: x.vizibil,', 'stare', 'ascunsul de deasupra nu se moștenește')
+o('B04', PF, 'strat: x.strat ?? strat() });', 'strat: x.strat });', 'stare', 'stratul de deasupra nu se moștenește')
+o('B05', PF, "    doc.consuma(COST_PDF.operator);\n", '', 'stare', 'operatorii nu mai intră în buget')
+o('B06', PF, "        doc.consuma(COST_PDF.do);\n", '', 'stare', 'Do nu mai intră în buget')
+o('B07', PF, "        if (stiva.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');\n", '', 'stare', 'q fără plafon')
+o('B08', PF, "    if (marcat.length >= NIVELURI_MAXIME) throw new PestePlafon('adancime');\n", '', 'stare', 'conținut marcat fără plafon')
+o('B09', PF, "detaliu: e.detaliu, ...pag", "detaliu: 'varfuri', ...pag", 'stare', 'refuzul nivelurilor spus ca vârfuri')
+o('B10', PF, "    w.n['fluxuri-stricate']++;\n  }", '  }', 'pdf', 'forma stricată nu se numără')
+o('B11', PD, "export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(plafon);", "export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(2 ** 40);", 'pdf', 'ASCIIHex fără plafon în ieșire')
+o('B12', PD, "export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(plafon);", "export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {\n  const out = new Iesire(2 ** 40);", 'pdf', 'ASCII85 fără plafon în ieșire')
+o('B13', PD, "  return date.buffer === sursa.buffer || date.byteLength === date.buffer.byteLength ? date : date.slice();", "  return date;", 'pdf', 'ținutul duce bufferul de lucru')
+o('B14', PD, "if (!r.intreg) this.stricate.add(f);", "if (!r.intreg) this.stricate.add({ ...f } as Flux);", 'pdf', 'fluxul trunchiat numărat la fiecare decodare')
+o('B15', EP, 'const GREUTATE_SUBCALE = 16;', 'const GREUTATE_SUBCALE = 1;', 'eps', 'subcalea copiată cât o operație')
+o('B16', DX, "rez.push(...lanturi(grup, n, buget));", "rez.push(...lanturi(grup, n, bugetCapete(2 * grup.length)));", 'leg', 'buget pe strat')
 
 SETURI = {
     'leg': ['test/unit/capete.test.ts', 'test/unit/legare.rozeta.test.ts', 'test/unit/legare.import.test.ts', 'test/unit/dxf.test.ts'],
@@ -117,5 +136,6 @@ SETURI = {
     'dxf': ['test/unit/dxf.plafon.test.ts'],
     'font': ['test/unit/text.compusa.test.ts', 'test/unit/text.font.test.ts'],
     'eps': ['test/unit/eps.plafon.test.ts', 'test/unit/eps.test.ts'],
+    'stare': ['test/unit/pdf.stare.test.ts', 'test/unit/import.pdf.test.ts'],
     'zip': ['test/unit/zip.utf8.test.ts'],
 }

@@ -5,8 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { citestePdf } from '../../src/io/pdf.ts';
-import { DocumentPdf, lzw, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
-import { flux, pdf } from './ajutor-pdf.ts';
+import { ascii85, asciiHex, DocumentPdf, lzw, pentruPastrat, PdfPestePlafon, runLength } from '../../src/io/pdfObiecte.ts';
+import { flux, pagina, pdf } from './ajutor-pdf.ts';
+import { deflateSync } from 'node:zlib';
 import { varfMemorie } from './ajutor-bombe.ts';
 
 /** Un flux LZW: un „a”, apoi codurile abia de definit (șiruri din ce în ce mai lungi), apoi ultimul, de `n` ori. */
@@ -122,4 +123,52 @@ test('formele refolosite intră în total cât lungimea lor', async () => {
     flux('/Type /XObject /Subtype /Form /BBox [0 0 100 100] /Filter /RunLengthDecode', forma),
   ]));
   assert.ok(!r.ok && r.cod === 'plafon' && r.detaliu === 'decodare', JSON.stringify(r.ok ? 'citit' : r));
+});
+
+test('ASCIIHex și ASCII85 scriu direct în ieșirea cu plafon: peste el se refuză fără să țină toată ieșirea', async () => {
+  const hexa = Buffer.from('41'.repeat(1000));
+  assert.equal(asciiHex(hexa, 1000).length, 1000);
+  assert.throws(() => asciiHex(hexa, 999), PdfPestePlafon);
+  const zed = Buffer.alloc(1000, 'z');
+  assert.equal(ascii85(zed, 4000).length, 4000);
+  assert.throws(() => ascii85(zed, 3999), PdfPestePlafon);
+  // 16 milioane de „z” dau 64 MB: ținute într-un tablou de numere ar fi de peste 500 MB.
+  const mare = Buffer.alloc(16_000_000, 'z');
+  const mb = await varfMemorie(async () => { assert.throws(() => ascii85(mare, 1 << 20), PdfPestePlafon); });
+  assert.ok(mb < 100, `${mb} MB`);
+});
+
+test('ce se ține din decodări nu duce după el bufferul de lucru întreg', () => {
+  const sursa = Uint8Array.from([0, 7, 128]);
+  const date = runLength(sursa);
+  assert.equal(date.length, 1);
+  assert.ok(date.buffer.byteLength >= 4096);
+  const tinut = pentruPastrat(date, sursa);
+  assert.deepEqual(tinut, date);
+  assert.equal(tinut.buffer.byteLength, 1);
+  // Un flux fără filtre e o bucată din fișier, care trăiește oricum: nu se mai copiază.
+  const bucata = sursa.subarray(1, 2);
+  assert.equal(pentruPastrat(bucata, bucata), bucata);
+});
+
+test('o formă stricată se numără o dată, oricât e desenată', async () => {
+  const numar = async (forma: Buffer): Promise<number | undefined> => {
+    const r = await citestePdf(pagina(`${'/F Do '.repeat(3)}0 0 m 10 10 l S`, '/Resources << /XObject << /F 5 0 R >> >>', [forma]));
+    assert.ok(r.ok);
+    return r.avertismente['fluxuri-stricate'];
+  };
+  const dict = '/Type /XObject /Subtype /Form /BBox [0 0 72 72] /Filter /FlateDecode';
+  const intreg = deflateSync('n '.repeat(10_000));
+  // Trunchiată: iese doar începutul. Stricată de tot: nu iese nimic.
+  assert.equal(await numar(flux(dict, intreg.subarray(0, intreg.length - 6))), 1);
+  assert.equal(await numar(flux(dict, 'nu e zlib')), 1);
+  // Același flux trunchiat decodat de două ori (de două ori în /Contents).
+  const dublu = await citestePdf(pdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 72 72] /Contents [4 0 R 4 0 R] >>',
+    flux('/Filter /FlateDecode', deflateSync(`0 0 m 10 10 l S ${'n '.repeat(10_000)}`).subarray(0, -6)),
+  ]));
+  assert.ok(dublu.ok);
+  assert.equal(dublu.avertismente['fluxuri-stricate'], 1);
 });

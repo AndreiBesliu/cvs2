@@ -46,6 +46,11 @@ export class PdfPestePlafon extends Error {}
 
 /** Octeții decodați: pe un flux și pe tot fișierul (o bombă de compresie se oprește aici). */
 export const PLAFON_DECODARE = { flux: 128 * 1024 * 1024, total: 512 * 1024 * 1024 } as const;
+/**
+ * Lucrul interpretării, în octeți ai totalului (felia 3.Bx-3): un operator și un `Do` costă și când n-au ce decoda (o formă
+ * goală desenată de milioane de ori). Un desen obișnuit are cel mult câteva milioane de operatori (plafonul vârfurilor).
+ */
+export const COST_PDF = { operator: 16, do: 512 } as const;
 /** Lanțul de secțiuni xref (/Prev) și lanțul de referințe către referințe. */
 const SECTIUNI_MAXIME = 1024;
 
@@ -351,8 +356,11 @@ export class DocumentPdf {
   trailer: Dict = new Map();
   /** Tabelul xref s-a reconstruit din „N G obj” (offseturi greșite, sau xref-ul lipsă). */
   reconstruit = false;
-  /** Fluxuri care nu s-au putut decoda întregi (Flate trunchiat): ce a ieșit s-a păstrat. */
-  fluxuriStricate = 0;
+  /** Fluxuri care nu s-au putut decoda întregi (Flate trunchiat; ce a ieșit s-a păstrat), fiecare o dată, oricât ar fi decodat. */
+  private readonly stricate = new Set<Flux>();
+  get fluxuriStricate(): number {
+    return this.stricate.size;
+  }
 
   readonly b: Uint8Array;
 
@@ -605,7 +613,7 @@ export class DocumentPdf {
         if (!e || e.tip !== 1) throw new PdfStricat(`fluxul de obiecte ${n} lipsește`);
         const o = this.obiectLa(e.pos);
         if (!o || !(o.val instanceof Flux)) throw new PdfStricat(`fluxul de obiecte ${n} nu e un flux`);
-        const date = await this.decodeaza(o.val);
+        const date = pentruPastrat(await this.decodeaza(o.val), o.val.date);
         const cate = numar(o.val.dict.get('N'), 0), prim = numar(o.val.dict.get('First'), 0);
         const c = new Cititor(new Lexer(date), false);
         const antet: Array<[number, number]> = [];
@@ -671,7 +679,7 @@ export class DocumentPdf {
       switch (nume) {
         case 'FlateDecode': case 'Fl': {
           const r = await inflate(date);
-          if (!r.intreg) this.fluxuriStricate++;
+          if (!r.intreg) this.stricate.add(f);
           date = predictor(r.date, dp);
           break;
         }
@@ -835,6 +843,14 @@ class Iesire {
   }
 }
 
+/**
+ * Octeții de ținut după o decodare: ieșirile cresc dublându-se (de la 4 KB), iar `subarray` ține viu tot bufferul de lucru.
+ * `sursa` (datele din fișier ale fluxului) trăiește oricum, deci o bucată din ea rămâne cum e.
+ */
+export function pentruPastrat(date: Uint8Array, sursa: Uint8Array): Uint8Array {
+  return date.buffer === sursa.buffer || date.byteLength === date.buffer.byteLength ? date : date.slice();
+}
+
 /** LZW (§7.4.4): coduri de 9–12 biți, 256 = curăță, 257 = sfârșit; `early` = 1 mărește lățimea cu un cod mai devreme. */
 export function lzw(date: Uint8Array, early = 1, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
   const prefix = new Int32Array(4096), sufix = new Uint8Array(4096), lung = new Uint16Array(4096);
@@ -889,8 +905,8 @@ export function lzw(date: Uint8Array, early = 1, plafon: number = PLAFON_DECODAR
   return out.octeti();
 }
 
-export function asciiHex(date: Uint8Array): Uint8Array {
-  const out: number[] = [];
+export function asciiHex(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
+  const out = new Iesire(plafon);
   let jum = -1;
   for (const c of date) {
     if (c === 0x3e) break;
@@ -898,45 +914,43 @@ export function asciiHex(date: Uint8Array): Uint8Array {
     if (h < 0) continue;
     if (jum < 0) jum = h;
     else {
-      out.push(jum * 16 + h);
+      out.pune(jum * 16 + h);
       jum = -1;
     }
   }
-  if (jum >= 0) out.push(jum * 16);
-  return Uint8Array.from(out);
+  if (jum >= 0) out.pune(jum * 16);
+  return out.octeti();
 }
 
-export function ascii85(date: Uint8Array): Uint8Array {
-  const out: number[] = [];
-  let grup: number[] = [];
+export function ascii85(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
+  const out = new Iesire(plafon);
+  // Valoarea grupului de până acum și câte cifre are.
+  let v = 0, cifre = 0;
+  const scrie = (octeti: number): void => {
+    for (let k = 0; k < octeti; k++) out.pune((v >>> (24 - 8 * k)) & 0xff);
+    v = 0;
+    cifre = 0;
+  };
   let i = 0;
   if (date[0] === 0x3c && date[1] === 0x7e) i = 2;
   for (; i < date.length; i++) {
     const c = date[i] as number;
     if (c === 0x7e) break;
     if (ALB[c]) continue;
-    if (c === 0x7a && grup.length === 0) {
-      out.push(0, 0, 0, 0);
+    if (c === 0x7a && cifre === 0) {
+      scrie(4);
       continue;
     }
     if (c < 0x21 || c > 0x75) continue;
-    grup.push(c - 0x21);
-    if (grup.length === 5) {
-      let v = 0;
-      for (const x of grup) v = v * 85 + x;
-      out.push((v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff);
-      grup = [];
-    }
+    v = v * 85 + (c - 0x21);
+    if (++cifre === 5) scrie(4);
   }
-  if (grup.length > 1) {
-    const n = grup.length;
-    while (grup.length < 5) grup.push(84);
-    let v = 0;
-    for (const x of grup) v = v * 85 + x;
-    const b = [(v >>> 24) & 0xff, (v >>> 16) & 0xff, (v >>> 8) & 0xff, v & 0xff];
-    out.push(...b.slice(0, n - 1));
+  if (cifre > 1) {
+    const n = cifre;
+    for (let k = n; k < 5; k++) v = v * 85 + 84;
+    scrie(n - 1);
   }
-  return Uint8Array.from(out);
+  return out.octeti();
 }
 
 export function runLength(date: Uint8Array, plafon: number = PLAFON_DECODARE.flux): Uint8Array {
