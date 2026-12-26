@@ -68,12 +68,13 @@ async function material(dA: number, dC: number, rho: number, c: number, teta: nu
 
 test('felia 10.9↑g-11: măsura, pe un program scris de mână (martorul ei, pe hârtie)', () => {
   // T1 Ø6 taie dreapta y = 0, x ∈ [0; 10], la z = −1. T2 Ø2: un arc trigonometric de la (3; 6) la (7; 6) în jurul lui
-  // (5; 6), cu cel mai de jos punct (5; 4) la mijloc, la z = −1; apoi o mișcare de tăiere DEASUPRA feței (z = 1) pe y = 1,
-  // care nu taie. Pe hârtie: 4 − 3 − 1 = 0 mm de material (arcul), nu 8 − 4 (doar capetele lui la y = 6), nici 1 − 4 (cu
+  // (5; 6), cu cel mai de jos punct (5; 4) la mijloc, la z = −1; apoi o mișcare de tăiere DEASUPRA feței (z = 0,5) pe y = 1,
+  // care nu taie, și o coborâre în pantă de la (5; 1; 2) la (5; 9; −2), care intră sub față abia la y = 5 (partea de sus nu taie). Pe hârtie: 4 − 3 − 1 = 0 mm de material (arcul), nu 8 − 4 (doar capetele lui la y = 6), nici 1 − 4 (cu
   // mișcarea din aer).
   const text = [
     'G90 G21', 'G0 Z5', 'G0 X0 Y0', 'G1 Z-1 F100', 'G1 X10 Y0', 'G0 Z5',
-    'T2 M6', 'G0 X3 Y6', 'G1 Z-1 F100', 'G3 X7 Y6 I2 J0', 'G1 Z1', 'G1 X3 Y1', 'G1 X9 Y1', 'G0 Z5', 'M30',
+    'T2 M6', 'G0 X3 Y6', 'G1 Z-1 F100', 'G3 X7 Y6 I2 J0', 'G1 Z0.5', 'G1 X3 Y1', 'G1 X9 Y1',
+    'G0 Z2', 'G0 X5 Y1', 'G1 X5 Y9 Z-2', 'G0 Z5', 'M30',
   ].join('\n');
   const c = centreleSubFata(text, 1);
   const m = materialIntre(c.get(1) ?? [], 6, c.get(2) ?? [], 2);
