@@ -365,9 +365,12 @@ fiecare foaie, pe pânză).
 - **Completare din 26.12.2026 (felia 20.1↑l): nici peste vederea 3D.** Cererea owner-ului: „hmm, inca ceva, in simularea 3d,
   se suprapunea meniul de la sheet. cel de sub foaie”. Rândul (întreg sau strâns în „⋯”), pe orice foaie, nu se arată cât e
   deschisă vederea 3D, și revine la închiderea ei; în Insule, Atelier și Clasic. La fel semnele urechilor de pe traseu, care
-  veneau după vedere în pagină. Din CSS (`vedere3d.css`, adus cu vederea), ca bara selecției; verificate și neschimbate:
-  bara selecției era deja ascunsă, iar cotele, uneltele, cipurile Măsoară, distanțele vii, riglele, numele foilor vecine,
-  traseul și mesajele nu se desenează peste vedere (sunt sub ea sau se scot cât e deschisă). Proba:
+  veneau după vedere în pagină: regula ascunde toată clasa `.urechi-desen`, comună cu desenele modurilor pânzei (urechi,
+  încrucișări, imaginea), care oricum nu pot sta cu vederea (felia 20.1↑l-2, ADR 0350 §8). Din CSS (`vedere3d.css`, adus cu
+  vederea), ca bara selecției; verificate și neschimbate: bara selecției era deja ascunsă, iar cotele, uneltele, cipurile
+  Măsoară, distanțele vii, riglele, numele foilor vecine, traseul și mesajele nu se desenează peste vedere (sunt sub ea sau
+  se scot cât e deschisă). Banda violet a pieselor puse de mai multe ori (ADR 0210 §2) nu se arată peste vedere (20.1↑l-2).
+  Proba:
   `test/e2e/vedere3d.suprapuneri.spec.ts`.
 - **Ce acoperă rândul:** o fâșie de vreo 215 × 34 px sub colțul din stânga-jos al foii active. Un gest al unei unelte
   (cadrul selecției, o tăietură, un desen) nu poate începe pe rând, ca pe orice bară; se poate termina peste el, fără

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { importaRelief, rolRelief3d } from './ajutor-relief.ts';
+import { adauga } from './ajutor-panza.ts';
 
 /**
  * „Cu placa / Doar piesa” în vederea 3D (ADR 0350 §8, completarea din 26.12.2026), în Edge, cu WebGL2. Modelul e o prismă
@@ -35,6 +36,23 @@ async function importaPrisma(page: Page, celula = '0,5', grila = '80 × 80'): Pr
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
   await expect(page.getByTestId('prop-model')).toBeVisible();
+}
+
+/** O plăcuță de 40 × 30 × 4 cu o piramidă până la 10: amprenta ei e tot dreptunghiul, fără nicio gaură. */
+function placuta(): Buffer {
+  type V = readonly [number, number, number];
+  const tri: (readonly [V, V, V])[] = [];
+  const q = (a: V, b: V, c: V, d: V): void => { tri.push([a, b, c], [a, c, d]); };
+  const A: V = [0, 0, 4], B: V = [40, 0, 4], C: V = [40, 30, 4], D: V = [0, 30, 4], S: V = [20, 15, 10];
+  const a: V = [0, 0, 0], b: V = [40, 0, 0], c: V = [40, 30, 0], d: V = [0, 30, 0];
+  q(a, d, c, b);
+  q(a, b, B, A);
+  q(d, D, C, c);
+  q(a, A, D, d);
+  q(b, c, C, B);
+  tri.push([A, B, S], [B, C, S], [C, D, S], [D, A, S]);
+  const t = tri.map((v) => `facet normal 0 0 0\nouter loop\n${v.map((p) => `vertex ${p.join(' ')}`).join('\n')}\nendloop\nendfacet\n`);
+  return Buffer.from(`solid placuta\n${t.join('')}endsolid placuta\n`, 'utf8');
 }
 
 /** Culoarea (RGB) pixelului de sub punctul (x, y, z) al lumii, după matricea ultimului cadru. */
@@ -104,6 +122,8 @@ test('„Modelul”: cu placa, placa din jur; „Doar piesa”, doar prisma, cu 
   const p = panza3d(page), cu = page.locator('[data-3d-placa="cu"]'), doar = page.locator('[data-3d-placa="doar"]');
   await expect(cu).toHaveAttribute('aria-pressed', 'true');
   await expect(doar).toHaveText('Doar piesa');
+  // Masca piesei se face doar cât „Doar piesa” e ales.
+  await expect(p).toHaveAttribute('data-masti-piesa', '0');
   await expect(p).toHaveAttribute('data-doar', 'nu');
   await nuEFundal(page, PLACA, 'fața plăcii, cu placa');
   await nuEFundal(page, LANGA, 'golul din placă de lângă prismă, cu placa');
@@ -112,6 +132,7 @@ test('„Modelul”: cu placa, placa din jur; „Doar piesa”, doar prisma, cu 
   await doar.click();
   await expect(doar).toHaveAttribute('aria-pressed', 'true');
   await expect(p).toHaveAttribute('data-doar', 'da');
+  await expect(p).toHaveAttribute('data-masti-piesa', '1');
   await expect.poll(async () => departe(await culoareLa(page, PLACA), await fundal(page))).toBeLessThanOrEqual(2);
   await eFundal(page, PLACA, 'fața plăcii');
   await eFundal(page, LANGA, 'lângă prismă, în cutia ei');
@@ -136,7 +157,8 @@ test('„Modelul”: cu placa, placa din jur; „Doar piesa”, doar prisma, cu 
 });
 
 test('„Tăiat”: „Doar piesa” lasă lemnul prismei, fără blocul din jur, cu pereți până la fundul plăcii', async ({ page }) => {
-  test.setTimeout(120_000);
+  // Două simulări și un al doilea import, fiecare de zeci de secunde pe un runner încărcat (a căzut la 120 s sub încărcare).
+  test.setTimeout(240_000);
   await importaPrisma(page);
   await rolRelief3d(page);
   await deschide(page);
@@ -196,4 +218,91 @@ test('pe un relief, „Doar piesa” lasă chenarul lui; fără relief sau model
   await eFundal(page, [150, 120, 0], 'fața plăcii');
   expect(Number(await p.getAttribute('data-pereti'))).toBeGreaterThan(0);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('o piesă cu amprenta plină: pe „Modelul”, pereții coboară până la baza ei, nu până la cel mai de jos vârf al suprafeței', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto('/');
+  await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'placuta.stl', mimeType: 'model/stl', buffer: placuta() });
+  await expect(page.getByTestId('model-grila')).toHaveText(/^Câmpul: \d+ × \d+ celule/);
+  await page.locator('[data-buton="importa"]').click();
+  await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
+  await deschide(page);
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
+  // Vârful e la 0, baza modelului la −10; fundul de 4 mm al plăcuței e între −10 și −6.
+  for (const z of [-7, -8, -9.5]) await nuEFundal(page, [20, 0, z], 'fundul plăcuței');
+  await eFundal(page, [20, 0, -11], 'sub baza modelului');
+});
+
+test('un relief cu bază: pe „Modelul”, pereții coboară până la zero-ul lui, nu până la suprafața cea mai joasă', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page, 64, 64, 3);
+  const x = Number((await page.locator('[data-camp="pozitie-x"]').inputValue()).replace(',', '.'));
+  const y = Number((await page.locator('[data-camp="pozitie-y"]').inputValue()).replace(',', '.'));
+  await deschide(page);
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
+  // Vârful (jumătatea albă) e la 0, jumătatea neagră la −5 (baza 3 din 8), zero-ul la −8.
+  await nuEFundal(page, [x + 16, y, -6.5], 'baza de sub jumătatea înaltă');
+  await nuEFundal(page, [x + 48, y, -6.5], 'baza de sub jumătatea joasă');
+  await eFundal(page, [x + 48, y, -9], 'sub zero-ul reliefului');
+});
+
+test('„Tăiat” cu rețeaua modelului lipsă din browser: piesa ei rămâne ca chenar, cu o notă', async ({ page }) => {
+  test.setTimeout(120_000);
+  await importaPrisma(page);
+  // O a doua formă, cu o tăietură: placa se poate simula și fără model.
+  await adauga(page, 'dreptunghi');
+  for (const [camp, v] of [['pozitie-x', '180'], ['pozitie-y', '150']] as const) {
+    const c = page.locator(`[data-camp="${camp}"]`);
+    await c.fill(v);
+    await c.press('Enter');
+    await expect(c).toHaveValue(v);
+  }
+  await page.locator('select[data-camp="rol"]').selectOption('exterior');
+  // Rețeaua modelului pleacă din baza modelelor (alt browser, date șterse).
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, er) => {
+      const r = indexedDB.open('cncvs2-modele');
+      r.onsuccess = () => { ok(r.result); };
+      r.onerror = () => { er(r.error); };
+    });
+    await new Promise<void>((ok, er) => {
+      const tx = db.transaction([...db.objectStoreNames], 'readwrite');
+      for (const n of db.objectStoreNames) tx.objectStore(n).clear();
+      tx.oncomplete = () => { ok(); };
+      tx.onerror = () => { er(tx.error); };
+    });
+    db.close();
+  });
+  await page.reload();
+  await page.locator('[data-editare="vedere-3d"]').click();
+  await page.locator('[data-3d-vedere="taiat"]').click();
+  const p = panza3d(page);
+  await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
+  await expect(page.getByTestId('stare-3d-chenar')).toBeVisible();
+  await nuEFundal(page, [8, 8, 0], 'chenarul modelului');
+  await nuEFundal(page, [32, 32, 0], 'chenarul modelului, lângă piesa din el');
+  await eFundal(page, [150, 120, 0], 'restul plăcii');
+  await page.locator('[data-3d-placa="cu"]').click();
+  await expect(page.getByTestId('stare-3d-chenar')).toHaveCount(0);
+});
+
+test('o foaie schimbată cu vederea deschisă nu lasă pe pânză ultimul cadru al alteia', async ({ page }) => {
+  test.setTimeout(60_000);
+  await importaPrisma(page);
+  await page.locator('[data-actiune="foaie.adauga"]').click();
+  await page.keyboard.press('PageUp');
+  await deschide(page);
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
+  await nuEFundal(page, SUS, 'prisma, pe foaia ei');
+  await page.keyboard.press('PageDown');
+  await expect(page.getByTestId('stare-3d')).toContainText('nu se poate simula', { timeout: 30_000 });
+  await eFundal(page, SUS, 'foaia goală, fără cadrul de dinainte');
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'nu');
 });

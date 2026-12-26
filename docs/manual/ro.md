@@ -3430,9 +3430,12 @@ fiecăruia), iar starea din colț o spune.
   bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
 - **Cu placa / Doar piesa**: pe o foaie cu reliefuri sau modele 3D, sub ele. **Cu placa** (implicit) arată piesa în blocul din
   placă, cum iese din freză: vezi ce material rămâne în jur. **Doar piesa** ascunde tot ce e în afara conturului piesei,
-  văzut de sus: la un model 3D, silueta lui; la un relief, tot chenarul lui. Marginea are pereți până jos (pe **Tăiat**, până
-  la fundul plăcii). Merge pe **Modelul** și pe **Tăiat** (pe foaie, nu pe un dop), iar celelalte piese de pe foaie se ascund
-  odată cu placa. Alegerea rămâne după reîncărcare. E doar vedere: programul nu se schimbă.
+  văzut de sus: la un model 3D, silueta lui; la un relief, tot chenarul lui. Marginea are pereți până jos (pe **Modelul**, până
+  la baza piesei; pe **Tăiat**, până la fundul plăcii). Dacă rețeaua unui model lipsește din browser (ori nu poate fi citită),
+  pe **Tăiat** rămâne lemnul din tot chenarul lui, iar starea o spune. Merge pe **Modelul** și pe **Tăiat** (pe foaie, nu pe un dop), iar celelalte piese de pe foaie se ascund
+  odată cu placa. Alegerea rămâne după reîncărcare. E doar vedere: programul nu se schimbă. Vederea 3D nu se deschide cât alegi
+  locurile urechilor sau încrucișările, calibrezi ori trasezi o imagine de pe foaie sau folosești bagheta: termină întâi (butonul
+  spune de ce).
 - **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie, butonul colorează ce rămâne netăiat. **Violet**:
   ascuns de sus (sub o streașină, sub tăblia unei mese, într-o gaură orizontală): freza vine de sus și nu ajunge acolo.
   **Roșu**: prea îngust pentru freza [finisării](#relief) modelului (o vale sau un colț în care freza nu încape până la fund).

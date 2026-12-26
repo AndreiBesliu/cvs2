@@ -156,6 +156,7 @@ export const roEditare = {
   'editare.3d.cu-placa': 'Cu placa',
   'editare.3d.cu-placa.titlu': 'Piesa în blocul din placă, cum iese din freză',
   'editare.3d.doar-piesa': 'Doar piesa',
+  'editare.3d.doar.chenar': 'Un model 3D nu se poate citi: pentru el se vede lemnul din tot chenarul, nu doar piesa.',
   'editare.3d.doar-piesa.titlu': 'Doar conturul piesei văzut de sus: fără placa din jur',
   'editare.3d.model.calcul': 'Se încarcă modelul…',
   'editare.3d.model.gata': 'Modelul: vârful fiecărui relief la fața plăcii; cel mai adânc punct la {adancime} mm sub ea',
@@ -1736,6 +1737,7 @@ export const roEditare = {
   'motiv.strat-ascuns-alegere': 'Forma e pe un strat ascuns: arată stratul ca s-o alegi.',
   'motiv.strat-blocat-alegere': 'Forma e pe un strat blocat: deblochează stratul ca s-o alegi.',
   'motiv.boolean-doua': 'Alege cel puțin două forme închise.',
+  'motiv.vedere-3d-mod': 'Întâi termină ce faci pe planșă (urechile, încrucișările, imaginea sau bagheta), apoi deschide vederea 3D.',
   // Rândurile de meniu ale exportului și ale extensiilor (felia 28.2↑-7).
   'actiune.exporta-vectori': 'Exportă vectori…',
   'actiune.ordinea-taierii': 'Ordinea tăierii…',

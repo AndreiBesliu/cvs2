@@ -152,3 +152,27 @@ test.describe('în engleză', () => {
     await expect(page.getByTestId('prop-relief-contur').locator('[data-camp="relief-bagheta-toleranta"]')).toHaveValue('0.5');
   });
 });
+
+test('vederea 3D nu se deschide cât ține bagheta: refuzul spune de ce; pornită din vedere, bagheta o închide', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('/');
+  await importaRelief(page);
+  await alegeRelieful(page);
+  const buton = page.locator('[data-editare="vedere-3d"]');
+  const bloc = page.getByTestId('prop-relief-contur');
+  // Vederea deschisă, apoi bagheta pornită din panou: vederea se închide, banda rămâne singură.
+  await buton.click();
+  await expect(page.getByTestId('panza-3d')).toBeVisible();
+  await bloc.locator('[data-buton="relief-bagheta"]').click();
+  await expect(page.getByTestId('banda-bagheta')).toBeVisible();
+  await expect(page.getByTestId('panza-3d')).toHaveCount(0);
+  await expect(buton).toHaveAttribute('aria-disabled', 'true');
+  await expect(buton).toHaveAttribute('title', /Întâi termină/);
+  await buton.click({ force: true });
+  await expect(page.getByTestId('panza-3d')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('banda-bagheta')).toHaveCount(0);
+  await expect(buton).toHaveAttribute('aria-disabled', 'false');
+  await buton.click();
+  await expect(page.getByTestId('panza-3d')).toBeVisible();
+});

@@ -33,7 +33,7 @@ o('M12', V, "lipsa: false, k: x.k, chei: ['camp'],", "lipsa: false, k: x.k, chei
 o('M13', V, "      for (const { r, sm } of lista) grila(plan, [1, 1], [0, 0, sm.nx * sm.celula, sm.ny * sm.celula], 0, { mt: r.matrice, exact: true });",
   "      for (const { r } of lista) grila(plan, [1, 1], [0, 0, 0, 0], 0, { mt: r.matrice, exact: true });", 'e2e',
   'golul modelului din fața plăcii lipsește (fața îl acoperă)')
-o('M14', V, "    urcate.current += 1;\n  }", "  }", 'e2e', 'textura modelului nu se numără')
+o('M14', V, "    urcate.current += 1;\n    versiune.current += 1;\n  }", "    versiune.current += 1;\n  }", 'e2e', 'textura modelului nu se numără')
 # Mărunțișurile din recenzia lui d-2.
 o('M15', CM, "  const opreste = (m: string): void => { if (motiv === null) motiv = m; oprire.abort(); };",
   "  const opreste = (m: string): void => { if (motiv === null) motiv = m; };", 'unit', 'după o bandă căzută, cele pornite nu se opresc')

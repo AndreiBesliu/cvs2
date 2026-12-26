@@ -24674,3 +24674,16 @@ pură separată de desen, manualul, mărimea, otrăvurile și porțile. Apoi, to
 **Completed:** 26.12, 13:13 (UTC). Comutatorul pe „Modelul” și „Tăiat” (masca văzută de sus, pereți la margine,
 ținut în browser); comenzile de sub foi și semnele urechilor ascunse cât e deschisă vederea 3D. Programul, neatins. Probele
 întâi, roșii pe `cf559288b`. Pornirea 117,4 → 117,3 kB, totalul 1 249,9 → 1 252,4 kB. Otrăvurile: `test/otravuri/20.1l.py`.
+
+## 2026-12-26 — Felia 20.1↑l-2: reparațiile recenziei lui 20.1↑l (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „20.1↑l-2. Recenzia independentă a lui 20.1↑l (`e0f08083d`) a găsit **un lucru
+important** și câteva mărunțișuri. Lucrezi tot pe `wip/3d-piesa` […] cu proba întâi. Adu întâi `main`”. Important: pe
+„Modelul”, cu „Doar piesa”, pereții porneau de la cel mai jos punct al suprafeței, nu de la baza piesei. Mărunțișuri: banda
+pieselor legate peste vederea 3D; vederea deschisă într-un mod al pânzei; „Tăiat” gol fără rețea; costul măștii; pereți
+neșterși, textele engleze, proba de 120 s, ADR-ul, atributele de la ieșirile devreme, cadrul rămas la PgUp / PgDn.
+
+**Started:** 26.12.
+
+**Completed:** 26.12, UTC. Toate punctele, cu probele întâi roșii. Masca pe un octet (R8), făcută doar cu „Doar piesa”.
+Calculul marginii (`peretiPiesa`, `mascaGrila`) rămâne pe firul principal (propunere: în worker).

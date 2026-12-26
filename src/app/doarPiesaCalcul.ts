@@ -11,8 +11,21 @@ import type { Matrice } from '../geom/matrice.ts';
 import { EPS_FELIE, type FereastraFelie } from '../model/fereastraFelie.ts';
 import type { CampVedere } from './modelVedere3d.ts';
 
-/** O mască de `w` × `h` celule de latură `pas` (mm, ai piesei), rând cu rând de jos: 1 în piesă, 0 în afară. */
-export type Masca = { readonly w: number; readonly h: number; readonly pas: number; readonly m: Float32Array };
+/**
+ * „În piesă” într-o mască (0: în afară). 255, ca textura R8 (normalizată) să citească 1,0, cu un octet pe celulă în loc de 4.
+ */
+export const IN = 255;
+
+/** O mască de `w` × `h` celule de latură `pas` (mm, ai piesei), rând cu rând de jos: `IN` în piesă, 0 în afară. */
+export type Masca = { readonly w: number; readonly h: number; readonly pas: number; readonly m: Uint8Array };
+
+/**
+ * Masca se face doar cât „Doar piesa” e ales (felia 20.1↑l-2): un model încărcat fără ea (pe „Cu placa”) și-o face la alegere.
+ * Unul fără rețea sau cu câmpul căzut n-are ce masca: e chenarul lui.
+ */
+export function lipsesteMasca(m: { readonly lipsa: boolean; readonly motiv?: string; readonly masca: Uint8Array | null }, doar: boolean): boolean {
+  return doar && !m.lipsa && m.motiv === undefined && m.masca === null;
+}
 
 /**
  * Piesa văzută de sus: dreptunghiul ei în coordonatele elementului, [0, latime] × [0, inaltime], dus în lume cu `matrice`;
@@ -24,12 +37,12 @@ export type PiesaVazuta = { readonly matrice: Matrice; readonly latime: number; 
  * Masca unui câmp de model, redusă cu `k` (ca textura): o celulă e în piesă dacă vreuna din blocul ei are rețea. Pe o felie,
  * doar unde rețeaua trece de fundul ei (ca la conturul feliei).
  */
-export function mascaCamp(c: CampVedere, felie: FereastraFelie | undefined, k: number): { readonly w: number; readonly h: number; readonly m: Float32Array } {
-  const w = Math.ceil(c.nx / k), h = Math.ceil(c.ny / k), m = new Float32Array(w * h);
+export function mascaCamp(c: CampVedere, felie: FereastraFelie | undefined, k: number): { readonly w: number; readonly h: number; readonly m: Uint8Array<ArrayBuffer> } {
+  const w = Math.ceil(c.nx / k), h = Math.ceil(c.ny / k), m = new Uint8Array(w * h);
   const prag = felie ? felie.jos + EPS_FELIE : -Infinity;
   for (let j = 0; j < c.ny; j++) {
     const rand = Math.floor(j / k) * w;
-    for (let i = 0; i < c.nx; i++) if (c.v[j * c.nx + i]! > prag) m[rand + Math.floor(i / k)] = 1;
+    for (let i = 0; i < c.nx; i++) if (c.v[j * c.nx + i]! > prag) m[rand + Math.floor(i / k)] = IN;
   }
   return { w, h, m };
 }
@@ -37,9 +50,9 @@ export function mascaCamp(c: CampVedere, felie: FereastraFelie | undefined, k: n
 /** O grilă în lume: colțul (x0, y0), latura `pas`, `w` × `h` celule. */
 export type GrilaFoaie = { readonly x0: number; readonly y0: number; readonly pas: number; readonly w: number; readonly h: number };
 
-/** Masca pieselor pe grila `g`: 1 unde centrul celulei cade în vreo piesă. */
-export function mascaGrila(piese: readonly PiesaVazuta[], g: GrilaFoaie): Float32Array {
-  const r = new Float32Array(g.w * g.h);
+/** Masca pieselor pe grila `g`: `IN` unde centrul celulei cade în vreo piesă. */
+export function mascaGrila(piese: readonly PiesaVazuta[], g: GrilaFoaie): Uint8Array<ArrayBuffer> {
+  const r = new Uint8Array(g.w * g.h);
   for (const p of piese) {
     const { a, b, c, d, e, f } = p.matrice, det = a * d - b * c;
     if (det === 0) continue;
@@ -54,8 +67,8 @@ export function mascaGrila(piese: readonly PiesaVazuta[], g: GrilaFoaie): Float3
       for (let i = i0; i <= i1; i++) {
         const x = g.x0 + (i + 0.5) * g.pas - e, u = (d * x - c * y) / det, v = (a * y - b * x) / det;
         if (!(u >= 0 && u <= p.latime && v >= 0 && v <= p.inaltime)) continue;
-        if (k && !(k.m[Math.min(k.h - 1, Math.floor(v / k.pas)) * k.w + Math.min(k.w - 1, Math.floor(u / k.pas))]! > 0.5)) continue;
-        r[j * g.w + i] = 1;
+        if (k && !(k.m[Math.min(k.h - 1, Math.floor(v / k.pas)) * k.w + Math.min(k.w - 1, Math.floor(u / k.pas))]! > 0)) continue;
+        r[j * g.w + i] = IN;
       }
     }
   }
@@ -65,10 +78,10 @@ export function mascaGrila(piese: readonly PiesaVazuta[], g: GrilaFoaie): Float3
 /** Valoarea desenată a celulei (i, j): a ei în piesă; în afară, cel mai înalt vecin din piesă (din cei 8), altfel tot a ei. */
 export function afisat(z: ArrayLike<number>, m: ArrayLike<number> | null, w: number, h: number, i: number, j: number): number {
   const c = j * w + i;
-  if (!m || m[c]! > 0.5) return z[c]!;
+  if (!m || m[c]! > 0) return z[c]!;
   let cel = -Infinity;
   for (let b = Math.max(0, j - 1); b <= Math.min(h - 1, j + 1); b++) {
-    for (let a = Math.max(0, i - 1); a <= Math.min(w - 1, i + 1); a++) if (m[b * w + a]! > 0.5 && z[b * w + a]! > cel) cel = z[b * w + a]!;
+    for (let a = Math.max(0, i - 1); a <= Math.min(w - 1, i + 1); a++) if (m[b * w + a]! > 0 && z[b * w + a]! > cel) cel = z[b * w + a]!;
   }
   return cel === -Infinity ? z[c]! : cel;
 }
@@ -90,7 +103,7 @@ export function peretiPiesa(g: GrilaPereti): Float32Array<ArrayBuffer> {
     const a = Math.min(w - 1, Math.max(0, i)), b = Math.min(h - 1, Math.max(0, j));
     return Math.max(afisat(g.z, m, w, h, a, b) + g.dz, g.fund);
   };
-  const inPiesa = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < w && j < h && (!m || m[j * w + i]! > 0.5);
+  const inPiesa = (i: number, j: number): boolean => i >= 0 && j >= 0 && i < w && j < h && (!m || m[j * w + i]! > 0);
   const x = (i: number): number => (i >= w ? g.x1 : Math.min(g.x0 + i * g.pas, g.x1));
   const y = (j: number): number => (j >= h ? g.y1 : Math.min(g.y0 + j * g.pas, g.y1));
   const bucata = (ax: number, ay: number, at: number, bx: number, by: number, bt: number): void => {

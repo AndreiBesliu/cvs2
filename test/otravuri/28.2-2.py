@@ -38,7 +38,7 @@ o('P03', ED, "selectie.length < 2 ? 'motiv.boolean-doua' : true),", "selectie.le
 o('P04', ED, "      case 'vedere.lipire': return mereu(comutaLipire);\n", '', 'e2e', 'Lipire din paletă nu face nimic')
 o('P05', ED, "      case 'vectori.offset': return mereu(() => { setPanou(panou === 'offset' ? null : 'offset'); });",
   "      case 'vectori.offset': return mereu(() => { setPanou(panou === 'offset' ? null : 'retea'); });", 'e2e', 'Offset deschide alt panou')
-o('P06', ED, "      case 'trasee.vedere-3d': return mereu(() => { setVedere3d(!vedere3d); });", "      case 'trasee.vedere-3d': return mereu(() => undefined);",
+o('P06', ED, "        ruleaza: () => { setVedere3d(!vedere3d); },\n      };", "        ruleaza: () => undefined,\n      };",
   'e2e', 'vederea 3D din paletă nu se deschide')
 o('P07', ED, "    if (!registru) return undefined;\n", "    return undefined;\n", 'e2e', 'acțiunile editării nu ajung în registru')
 o('P08', ED, "        ...(tasta === null ? {} : { tasta }),\n", '', 'e2e', 'paleta nu arată tasta uneltei')

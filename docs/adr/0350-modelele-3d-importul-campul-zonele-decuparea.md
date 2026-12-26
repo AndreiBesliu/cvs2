@@ -203,10 +203,22 @@ schimbă.
   cu pereți de la margine până la baza lor. Pe „Tăiat”, lemnul simulat din interiorul conturului, cu pereți de la suprafața
   tăiată până la fundul plăcii (blocul din jur dispare; fereastra fină de 0,1 mm, la fel). La margine, o celulă din afară
   de lângă piesă ia vârful celui mai înalt vecin din piesă, ca suprafața să nu coboare pe jumătatea de celulă dintre centre.
-  Cât masca unui model încă se încarcă, „Tăiat” arată placa întreagă.
+  Cât masca unui model încă se încarcă, „Tăiat” (și „Modelul”) arată placa întreagă.
+- **Completare din 26.12.2026 (felia 20.1↑l-2), după recenzie:**
+  - **Baza pereților pe „Modelul”** e zero-ul piesei (baza modelului 3D; planul zero al reliefului), sau cea mai joasă
+    valoare dacă e sub el. Cea mai joasă valoare singură e peste bază când amprenta e plină (o plăcuță fără goluri) sau
+    relieful are `baza` > 0, și atunci fundul piesei lipsea.
+  - **Un model fără rețea** (ștearsă din browser) sau cu câmpul căzut e, pe „Tăiat”, tot chenarul lui (mărimea din
+    `marime`), cu o notă în stare; înainte, vederea rămânea goală sau cu placa întreagă fără explicație.
+  - **Masca se face doar cât „Doar piesa” e ales**, pe un octet (textură R8), nu la fiecare încărcare.
+  - **Vederea 3D nu se deschide cât ține un mod al pânzei** (locurile urechilor, încrucișările, imaginea de pe foaie,
+    bagheta), cu motivul spus, iar un mod pornit din panou cu vederea deschisă o închide.
+  - **Pânza nu mai păstrează ultimul cadru** al unei vederi când placa nu se poate simula (o foaie fără tăieturi).
 - **Probele:** `test/unit/vedere3d.doarPiesa.test.ts` (masca, grila foii, pereții, pe hârtie),
   `test/e2e/model3d.doarPiesa.spec.ts` (o prismă cu baza triunghi: în afara ei fundal, pe ambele vederi; pereții; ținut
-  după reîncărcare; chenarul unui relief). Otrăvurile: `test/otravuri/20.1l.py`.
+  după reîncărcare; chenarul unui relief; o plăcuță cu amprenta plină; un relief cu bază; rețeaua ștearsă din browser;
+  o foaie goală), `test/e2e/vedere3d.suprapuneri.spec.ts`, `relief.contur.spec.ts` și `imagini-foaie.spec.ts` (banda și
+  modurile). Otrăvurile: `test/otravuri/20.1l.py`.
 
 ### 9. Oracolul și probele (întrebarea 4)
 

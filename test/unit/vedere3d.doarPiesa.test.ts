@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { afisat, mascaCamp, mascaGrila, peretiPiesa } from '../../src/app/doarPiesaCalcul.ts';
+import { afisat, IN, lipsesteMasca, mascaCamp, mascaGrila, peretiPiesa } from '../../src/app/doarPiesaCalcul.ts';
 
 /**
  * „Cu placa / Doar piesa” în vederea 3D (ADR 0350 §8, completarea din 26.12.2026), partea pură: masca văzută de sus (celulele
@@ -9,23 +9,23 @@ import { afisat, mascaCamp, mascaGrila, peretiPiesa } from '../../src/app/doarPi
 
 test('masca unui câmp: doar celulele cu rețea (și valoarea 0 e rețea); redusă cu k, orice celulă a blocului', () => {
   const v = Float32Array.of(1, NaN, 3, NaN, NaN, 0);
-  assert.deepEqual([...mascaCamp({ nx: 3, ny: 2, v }, undefined, 1).m], [1, 0, 1, 0, 0, 1]);
+  assert.deepEqual([...mascaCamp({ nx: 3, ny: 2, v }, undefined, 1).m], [IN, 0, IN, 0, 0, IN]);
   const r = mascaCamp({ nx: 3, ny: 2, v }, undefined, 2);
-  assert.deepEqual([r.w, r.h, ...r.m], [2, 1, 1, 1]);
+  assert.deepEqual([r.w, r.h, ...r.m], [2, 1, IN, IN]);
   const g = mascaCamp({ nx: 4, ny: 1, v: Float32Array.of(NaN, NaN, NaN, 2) }, undefined, 2);
-  assert.deepEqual([...g.m], [0, 1]);
+  assert.deepEqual([...g.m], [0, IN]);
 });
 
 test('o felie: piesa ei e doar unde rețeaua trece de fundul feliei', () => {
   const v = Float32Array.of(1, NaN, 3, 0.5);
-  assert.deepEqual([...mascaCamp({ nx: 4, ny: 1, v }, { jos: 1, sus: 3 }, 1).m], [0, 0, 1, 0]);
+  assert.deepEqual([...mascaCamp({ nx: 4, ny: 1, v }, { jos: 1, sus: 3 }, 1).m], [0, 0, IN, 0]);
 });
 
 const I = { a: 1, b: 0, c: 0, d: 1 };
 const grila = { x0: 0, y0: 0, pas: 1, w: 6, h: 3 };
-const pline = (m: Float32Array, w: number): string[] => {
+const pline = (m: Uint8Array, w: number): string[] => {
   const r: string[] = [];
-  m.forEach((v, k) => { if (v > 0.5) r.push(`${k % w},${Math.floor(k / w)}`); });
+  m.forEach((v, k) => { if (v > 0) r.push(`${k % w},${Math.floor(k / w)}`); });
   return r;
 };
 
@@ -35,7 +35,7 @@ test('masca pe grila foii: chenarul mutat și rotit; masca piesei; reuniunea pie
   // Rotit cu 90°: (u, v) → (3 − v, u).
   const rotit = { matrice: { a: 0, b: 1, c: -1, d: 0, e: 3, f: 0 }, latime: 2, inaltime: 1, masca: null };
   assert.deepEqual(pline(mascaGrila([rotit], grila), 6), ['2,0', '2,1']);
-  const cuMasca = { ...mutat, masca: { w: 2, h: 1, pas: 1, m: Float32Array.of(0, 1) } };
+  const cuMasca = { ...mutat, masca: { w: 2, h: 1, pas: 1, m: Uint8Array.of(0, IN) } };
   assert.deepEqual(pline(mascaGrila([cuMasca], grila), 6), ['3,1']);
   assert.deepEqual(pline(mascaGrila([cuMasca, rotit], grila), 6), ['2,0', '2,1', '3,1']);
   assert.deepEqual(pline(mascaGrila([], grila), 6), []);
@@ -91,4 +91,13 @@ test('colțul unui perete e pe diagonala benzii suprafeței: media celulelor (i 
   assert.deepEqual(unice(t.filter((p) => p[0] === 1 && p[1] === 1.5 && p[2]! > -1).map((p) => p[2]!)), [4]);
   // Mijlocul laturii din dreapta: vecina din afară e ridicată la 8 (lângă celula de 8), celula e 4, deci media 6.
   assert.deepEqual(unice(t.filter((p) => p[0] === 2 && p[1] === 1.5 && p[2]! > -1).map((p) => p[2]!)), [6]);
+});
+
+test('masca se face doar cât „Doar piesa” e ales, și doar pentru un model care are din ce', () => {
+  const gata = { lipsa: false, masca: null };
+  assert.equal(lipsesteMasca(gata, false), false, 'pe „Cu placa” nu se calculează');
+  assert.equal(lipsesteMasca(gata, true), true);
+  assert.equal(lipsesteMasca({ ...gata, masca: new Uint8Array(1) }, true), false, 'o dată făcută, rămâne');
+  assert.equal(lipsesteMasca({ ...gata, lipsa: true }, true), false, 'fără rețea: chenar');
+  assert.equal(lipsesteMasca({ ...gata, motiv: 'x' }, true), false, 'câmpul căzut: chenar');
 });

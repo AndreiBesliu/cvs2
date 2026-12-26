@@ -106,3 +106,17 @@ test('semnele urechilor de pe traseu nu se desenează peste vederea 3D', async (
   await expect(panza3d(page)).toHaveCount(0);
   await expect(semne).toBeVisible();
 });
+
+test('banda pieselor puse de mai multe ori nu rămâne peste vederea 3D', async ({ page }) => {
+  await page.goto('/');
+  await adauga(page, 'dreptunghi');
+  await page.locator('[data-buton="plus-unu"]').click();
+  const banda = page.getByTestId('banda-legata');
+  await expect(banda).toBeVisible();
+  await vedere3d(page);
+  await expect(panza3d(page)).toBeVisible();
+  await expect(banda).toBeHidden();
+  await vedere3d(page);
+  await expect(panza3d(page)).toHaveCount(0);
+  await expect(banda).toBeVisible();
+});
