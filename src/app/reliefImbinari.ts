@@ -7,7 +7,7 @@
  */
 import { reliefInBazin } from '../jobs/bazinRelief.ts';
 import type { Imbinare } from '../jobs/calculRelief.ts';
-import type { Document, FormaRelief } from '../model/document.ts';
+import type { Document, FormaRelief, StratRelief } from '../model/document.ts';
 import { doarFoaia } from '../model/foi.ts';
 import { elementeFoaie } from '../model/lume.ts';
 import { cuStratCopt } from '../model/straturiRelief.ts';
@@ -51,14 +51,23 @@ export function caiDeschise(lume: readonly ElementLume[], alese: readonly string
   return out;
 }
 
+/** Cererea către worker, din document: stratul, al doilea strat (la trecere), îmbinarea și celula pe foaie; sau de ce nu. */
+export type CerereImbinare =
+  | {
+    readonly ok: true; readonly forma: FormaRelief; readonly strat: StratRelief; readonly cu?: StratRelief; readonly imbinare: Imbinare;
+    readonly celulaFoaie: number;
+  }
+  | { readonly ok: false; readonly fel: Exclude<Extract<ImbinareFacuta, { ok: false }>['fel'], 'lipsa' | 'refuz' | 'gol'>; readonly motiv?: string };
+
 /**
- * Îmbinarea `o` pe stratul `idStrat` al elementului-relief `nod` al instanței `instanta` (pe foaia `idFoaie`, lipsă: prima), cu
- * vectorii instanțelor `alese`; `forma` null: nimic de schimbat (stratul era deja așa).
+ * Cererea (pură) pentru îmbinarea `o` pe stratul `idStrat` al elementului-relief `nod` al instanței `instanta` (pe foaia
+ * `idFoaie`, lipsă: prima), cu vectorii instanțelor `alese`: vectorii duși în grila reliefului la scara foii, reperele
+ * implicite ale trecerii din chenarul reliefului.
  */
-export async function imbinarePeRelief(
+export function cerereImbinare(
   doc: Document, idFoaie: string | null | undefined, instanta: string, nod: string, alese: readonly string[], idStrat: string,
   o: AlegereImbinare,
-): Promise<ImbinareFacuta> {
+): CerereImbinare {
   const lume = elementeFoaie(doarFoaia(doc, idFoaie), 0), el = lume.find((e) => e.instanta === instanta && e.nod === nod);
   if (!el || el.forma.tip !== 'relief') return { ok: false, fel: 'eroare', motiv: `${instanta}/${nod} nu e un relief pe foaie` };
   const f = el.forma, s = f.straturi.find((x) => x.id === idStrat);
@@ -107,11 +116,25 @@ export async function imbinarePeRelief(
     scara = a.scara;
     imb = { ...o, contururi: a.contururi };
   }
+  return { ok: true, forma: f, strat: s, ...(cu ? { cu } : {}), imbinare: imb, celulaFoaie: f.celula * scara };
+}
+
+/**
+ * Îmbinarea `o` pe stratul `idStrat` al elementului-relief `nod` al instanței `instanta` (pe foaia `idFoaie`, lipsă: prima), cu
+ * vectorii instanțelor `alese`; `forma` null: nimic de schimbat (stratul era deja așa).
+ */
+export async function imbinarePeRelief(
+  doc: Document, idFoaie: string | null | undefined, instanta: string, nod: string, alese: readonly string[], idStrat: string,
+  o: AlegereImbinare,
+): Promise<ImbinareFacuta> {
+  const c = cerereImbinare(doc, idFoaie, instanta, nod, alese, idStrat, o);
+  if (!c.ok) return c;
+  const { forma: f, strat: s, cu } = c;
   const st = await citesteSauReface(f, s), st2 = cu ? await citesteSauReface(f, cu) : undefined;
   if (!st || (cu && !st2)) return { ok: false, fel: 'lipsa' };
   const r = await reliefInBazin({
-    tip: 'imbinare', nx: f.nx, ny: f.ny, celula: f.celula, celulaFoaie: f.celula * scara,
-    strat: { mod: s.mod, vizibil: s.vizibil, harta: st.text, octeti: st.octeti }, imbinare: imb,
+    tip: 'imbinare', nx: f.nx, ny: f.ny, celula: f.celula, celulaFoaie: c.celulaFoaie,
+    strat: { mod: s.mod, vizibil: s.vizibil, harta: st.text, octeti: st.octeti }, imbinare: c.imbinare,
     ...(cu && st2 ? { cu: { mod: cu.mod, vizibil: cu.vizibil, harta: st2.text, octeti: st2.octeti } } : {}),
   }, { transfera: !cu });
   if (!r.ok) return { ok: false, fel: r.cod === 'operatie' ? 'refuz' : r.cod === 'gol' ? 'gol' : 'eroare', motiv: r.detaliu ?? r.cod };
