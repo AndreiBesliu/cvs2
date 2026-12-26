@@ -11,6 +11,7 @@
  * - cvs2 răspunde „primit”, cu fișierele acceptate și cele refuzate (codul și linia), sau `renuntat: true`.
  * Mesajele se primesc doar de la `window.opener`; răspunsurile nu conțin nimic secret (numele fișierelor, codurile).
  */
+import { NUME_OPRIT } from '../extensii/numeOprit.ts';
 import { incarcaProgram, type CodRefuzProgram } from '../machine/program.ts';
 
 export const PROTOCOL = 'cvs2-lucrare';
@@ -65,6 +66,9 @@ export function citesteLucrare(x: unknown, limite: Limite = LIMITE): { readonly 
   const de = typeof m.de_la === 'object' && m.de_la !== null ? m.de_la as Record<string, unknown> : null;
   const aplicatie = de ? text(de.aplicatie, 80) : null;
   if (!id || !de || !aplicatie) return { ok: false, motiv: 'fără id sau fără aplicație' };
+  // Numele aplicației stă în bandă și în dialog, citat („…”): fără caracterele care l-ar face să vorbească în numele lui cvs2
+  // (felia 3.Bu-12), ca numele unei extensii.
+  if (NUME_OPRIT.test(aplicatie) || aplicatie.trim() !== aplicatie) return { ok: false, motiv: 'numele aplicației' };
   if (!Array.isArray(m.fisiere) || m.fisiere.length === 0 || m.fisiere.length > limite.fisiere) return { ok: false, motiv: 'numărul fișierelor' };
   const fisiere: FisierLucrare[] = [], nume = new Set<string>();
   let total = 0;

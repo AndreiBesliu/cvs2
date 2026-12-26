@@ -25,7 +25,7 @@ o('W05', 'src/app/Aspectul.tsx', '  useEscapeFereastra(renunta);', '  useEscapeF
   'Aspectul nu mai ascultă Escape pe pagină')
 o('W06', 'src/extensii/parti.tsx', '  useEscapeFereastra(onEscape);', '  useEscapeFereastra(onEscape, false);', 'e2e',
   'ferestrele extensiilor nu mai ascultă Escape pe pagină')
-o('W07', 'src/app/DialogLucrare.tsx', '  useEscapeFereastra(nu, !verific);', '  useEscapeFereastra(nu, false);', 'e2e',
+o('W07', 'src/app/DialogLucrare.tsx', '  useEscapeFereastra(nu, true);', '  useEscapeFereastra(nu, false);', 'e2e',
   'lucrarea primită nu mai ascultă Escape pe pagină')
 o('W08', 'src/extensii/Extensii.tsx', '  useEscapeFereastra(ramai, intrebare && deschisa !== null);', '  useEscapeFereastra(ramai, false);', 'e2e',
   'întrebarea de la închiderea extensiei nu mai ascultă Escape pe pagină')

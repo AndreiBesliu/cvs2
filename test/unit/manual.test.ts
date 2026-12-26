@@ -224,7 +224,7 @@ const CONTROALE_MASINA: Readonly<Record<string, string | null>> = {
   // Indicatorul lucrării din meniul global (ADR 0132, `IndicatorLucrare.tsx`): pastila și butonul de lângă ea.
   indicator: 'masina.indicator.titlu', 'indicator-pauza': 'masina.pauza', 'indicator-reia': 'masina.eliberare',
   // Confirmarea unei porniri sau reluări cerute de o extensie (ADR 0160 §B, `ConfirmareMasina.tsx`).
-  confirma: 'masina.start', 'confirma-renunta': 'masina.confirmare.nu', 'fara-plan': null, abonament: 'masina.abonament',
+  confirma: 'masina.start', 'confirma-renunta': 'masina.confirmare.nu', 'confirma-oprirea': 'masina.confirma-oprirea', 'fara-plan': null, abonament: 'masina.abonament',
 };
 
 test('fiecare control al panoului mașinii (data-masina) e numit în capitolul „masina”, în ambele limbi', () => {
@@ -384,7 +384,7 @@ const CONTROALE_EXTENSII: Readonly<Record<string, string | null>> = {
   'porneste-din-nou': 'extensii.stare.din-nou', 'vezi-in-biblioteca': 'extensii.stare.biblioteca', 'inchide-extensia': 'extensii.stare.inchide',
   'copiaza-detalii': 'extensii.stare.copiaza',
   // fereastra refuzului unui pachet (ADR 0232 §A.4)
-  'alt-fisier': 'extensii.refuz.alt-fisier', 'alta-adresa': 'extensii.refuz.alta-adresa', 'inchide-refuz': 'extensii.refuz.inchide',
+  'alt-fisier': 'extensii.refuz.alt-fisier', 'alta-adresa': 'extensii.refuz.alta-adresa', 'inchide-refuz': 'extensii.refuz.inchide', 'inchide-dupa-lucrare': 'extensii.refuz.inchide',
   'instaleaza-din-nou': 'extensii.refuz.din-nou',
   // banda extensiilor: cererile venite cât mașina se mișcă (poarta, ADR 0154, felia 3.Bu-9); eticheta se schimbă cu felul
   'banda-deschide': 'extensii.banda.deschide.imprimanta', 'banda-renunta': 'extensii.banda.renunta.imprimanta',

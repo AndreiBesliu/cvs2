@@ -40,7 +40,7 @@ o('F02', MAN, '"versiune": "18.', '"versiune": "17.', 'biblioteca',
   'pachetul cu numele nou poartă o versiune veche (mai mică decât cea înregistrată în bibliotecă)')
 o('F03', MAN, '"id": "trenulet",', '"id": "easy-3draw",', 'e2e',
   'id-ul se schimbă cu numele: peste 18.6.0, extensia nouă stă alături, fără circuitele de dinainte')
-o('F11', INS, '      await scrieExtensia({\n', '      await scoateExtensia(p.manifest.id);\n      await scrieExtensia({\n', 'e2e',
+o('F11', 'src/extensii/Instalare.tsx', '      await scrieDacaVie(anulare.signal)({\n', '      await scoateExtensia(p.manifest.id);\n      await scrieDacaVie(anulare.signal)({\n', 'e2e',
   'o versiune nouă instalată peste cea veche îi șterge datele')
 # planificatorul: ce arată pagina și ce trimite
 o('F04', CAP, '<title>Easy 3Draw</title>', '<title>Planificator Trenuleț</title>', 'e2e',

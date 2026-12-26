@@ -3070,7 +3070,9 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
 
 - **Conectează (USB)** te lasă să alegi portul mașinii (GRBL, 115 200 baud). Merge doar în Chrome sau Edge pe un calculator
   (Web Serial); altfel, panoul spune asta. Pe instanța de test mai e și **Mașină simulată**: un controler GRBL simulat, ca să
-  încerci panoul fără CNC, cu **Viteza** 1×, 10× sau 100×. **Deconectează** închide portul.
+  încerci panoul fără CNC, cu **Viteza** 1×, 10× sau 100×. **Deconectează** închide portul. O legătură pierdută cât mașina
+  putea încă să se miște (o lucrare, o comandă în drum, axul pornit) ține cererile extensiilor în bandă până o reconectezi cu
+  mașina oprită, ori până apeși **Mașina s-a oprit**, după ce o vezi oprită.
 - **Conectează (WiFi)** leagă panoul de un controler din rețeaua locală, printr-un WebSocket (Chrome și Edge, de la versiunea
   147: prima dată, browserul cere voie pentru dispozitivele din rețeaua locală, iar un refuz se schimbă din setările site-ului).
   Fereastra arată conexiunile ținute în browser, fiecare cu rețeaua ei: **prin rețeaua** atelierului (după nume, de exemplu
@@ -3737,9 +3739,12 @@ tu, iar interfața aplicației rămâne aceeași.
 - O extensie cu permisiunea **Piesele la imprimantă** trimite piese la imprimanta 3D (capitolul Imprimanta).
 - **Cât mașina se mișcă** (o lucrare pornită, și în pauză, la o oprire din program sau la o schimbare de sculă; ori o procedură
   pornită de tine: palparea, jog-ul, homing-ul; și cât axul merge, ori o comandă încă n-a primit răspuns, iar mașina nu și-a
-  trimis starea de după ea), nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog:
-  **Oprește** și **Pauza** rămân sub mână. Cererile așteaptă în banda extensiilor, în bara de jos, fiecare cu numele extensiei și
-  „(extensie)” (cu semnul ei, dacă e instalată): piesele trimise la imprimantă (**Deschide Imprimanta**; fila Imprimanta are și
+  trimis starea de după ea; și după o legătură pierdută cât mașina putea încă să se miște, până o reconectezi oprită sau
+  apeși **Mașina s-a oprit** în fereastra Mașina), nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog:
+  **Oprește** și **Pauza** rămân sub mână. La fel un link al extensiilor deschis în fila aceasta (instalarea, o pagină a
+  bibliotecii): așteaptă în bandă, „Link”, cu **Deschide**. Cererile așteaptă în banda extensiilor, în bara de jos, fiecare cu
+  „Extensie” (cu semnul ei, dacă e instalată), „Aplicație” sau „Link” înaintea textului, întregi, apoi numele extensiei și
+  „(extensie)”: piesele trimise la imprimantă (**Deschide Imprimanta**; fila Imprimanta are și
   ea un semn), un desen propus (**Deschide Importul**), o lucrare trimisă (**Vezi lucrarea primită**), o pornire, o reluare sau
   o înlocuire a programului care cere confirmarea (**Vezi cererea**), întrebarea de la închiderea ei, când are lucru nesalvat
   (**Vezi întrebarea**; **×** e **Rămâne deschisă**), un fișier pe care vrea să-l descarce (**Descarcă**: browserul poate
@@ -3748,11 +3753,18 @@ tu, iar interfața aplicației rămâne aceeași.
   fila (capitolul Mașina), cu numele ei și „(aplicația care a deschis fila)”. Din fiecare fel stă doar ultima cerere: una nouă o înlocuiește pe cea de dinainte și o spune („a
   trimis din nou”). **×** renunță la ea (de exemplu, **Renunță la piese**). Banda stă pe un singur rând și nu mută și nu
   acoperă nimic din fereastra Mașina: cu o cerere, textul ei e tăiat cu „…” (întreg când ții mausul pe el); de la două cereri,
-  sau pe telefon, banda e un singur buton, „N cereri ale extensiilor”, care desface lista deasupra; Escape sau un clic în
+  sau pe telefon, banda e un singur buton, „N cereri ale extensiilor”, care desface lista deasupra, fără să acopere
+  **Oprește**, **Pauza** sau butoanele conectării (lista stă între ele și bara de jos, ori deasupra lor); Escape sau un clic în
   afară o strâng. Piesele, desenul și fișierul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea, întrebarea
   și vestea pleacă odată cu ea. O cerere pe care aplicația n-o mai poate deschide la clicul tău (de exemplu, desenul propus,
-  cu fila trecută între timp doar pe citire) pleacă fără nimic altceva. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
-  „ocupat”), iar **Nu** și Escape îl închid oricum. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
+  cu fila trecută între timp doar pe citire) pleacă fără nimic altceva. Piesele trimise la imprimantă cât e deschis un alt
+  dialog așteaptă și ele în bandă, ca să nu se piardă. Cât dialogul **Lucrare primită** e deschis, o lucrare nouă a extensiei nu-l schimbă (extensia primește
+  „ocupat”), iar **Nu** și Escape îl închid oricum, și cât se verifică fișierele. Un program trimis de o extensie peste altul se
+  citește abia la clicul tău pe **Vezi cererea**; cât mașina se mișcă, unul pus într-un sender gol nu se citește deloc
+  (extensia primește „in-miscare”). Cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează: din meniu,
+  din bibliotecă, dintr-un fișier sau dintr-un link vine refuzul, „după lucrare”, cu **Închide** și Escape. Fereastra unei
+  instalări se închide cu **Renunță** și Escape în orice pas, și cât se descarcă pachetul ori cât își salvează extensia
+  deschisă lucrul: nimic nu se mai instalează după. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
   închide singură cât mașina se mișcă, cu fereastra ei în față, te lasă în fereastra Mașina.
 - O extensie care a cerut asta primește forme din desen și îți propune forme pentru desen. Alege forme pe planșă: în bara
   selecției apare **Trimite la extensie**, cu numele extensiei deschise (de exemplu, **Trimite la Easy 3Draw**;

@@ -60,7 +60,8 @@ test('manifestul greșit e refuzat cu motivul lui', () => {
 });
 
 test('numele extensiei nu se poate da drept altceva: fără caractere de control, de direcție, fără lățime, fără ghilimele care închid citatul (felia 3.Bu-11)', () => {
-  for (const nume of ['Rea\u202Eabc', 'Rea\u2066x\u2069', 'Rea\u200Bx', 'Rea\u061Cx', 'Rea\u0007', 'Rea” cere să pornească', '„Rea', 'Rea"', 'Rea«', 'Rea \u2028x', ' Rea', 'Rea ']) {
+  // Și cratima moale (U+00AD) și caracterele-etichetă (U+E0000–E007F), invizibile (felia 3.Bu-12).
+  for (const nume of ['Rea\u202Eabc', 'Rea\u2066x\u2069', 'Rea\u200Bx', 'Rea\u061Cx', 'Rea\u0007', 'Rea” cere să pornească', '„Rea', 'Rea"', 'Rea«', 'Rea \u2028x', ' Rea', 'Rea ', 'Rea\u00ADx', 'Rea\u{E0041}\u{E007F}']) {
     const r = citesteManifest(manifest({ nume }));
     assert.deepEqual(r.ok ? 'ok' : [r.motiv, r.detaliu], ['manifest', 'nume'], JSON.stringify(nume));
   }

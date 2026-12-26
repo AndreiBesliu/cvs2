@@ -33,8 +33,10 @@ o('D02', DES, "  if (metoda !== 'salveaza') return refuz('necunoscut');\n", '', 
 o('D03', DES, r"(x.split(/[\\/]/).pop() ?? '')", '(x)', 'descarcari', 'calea rămâne în nume')
 o('D04', DES, r"x.split(/[\\/]/)", r"x.split(/[/]/)", 'descarcari', 'calea cu \\ rămâne în nume')
 o('D05', DES, "    .replace(/[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]/g, '')\n", '', 'descarcari', 'caracterele de direcție rămân')
-o('D06', DES, r'[\u0000-\u001f\u007f<>:"|?*]', r'[\u0000-\u001f\u007f]', 'descarcari', 'caracterele oprite de sistemele de fișiere rămân')
-o('D07', DES, r'[\u0000-\u001f\u007f<>:"|?*]', r'[<>:"|?*]', 'descarcari', 'caracterele de control rămân')
+o('D06', 'src/extensii/descarcari.ts', '[\\u0000-\\u001f\\u007f<>:"|?*\\u00ab', '[\\u0000-\\u001f\\u007f\\u00ab', 'descarcari',
+  'caracterele oprite de sistemele de fișiere rămân')
+o('D07', 'src/extensii/descarcari.ts', '[\\u0000-\\u001f\\u007f<>:"|?*\\u00ab', '[<>:"|?*\\u00ab', 'descarcari',
+  'caracterele de control rămân')
 o('D08', DES, r"/^[\s.]+|[\s.]+$/g", r"/^$/g", 'descarcari', 'punctele și spațiile de la capete rămân')
 o('D09', DES, 'n.length > LIMITE_DESCARCARE.nume', 'n.length > LIMITE_DESCARCARE.nume + 1', 'descarcari', 'numele cu un caracter peste plafon trece')
 o('D10', DES, 'tip !== undefined && TIPURI_DESCARCARE.includes(tip) ? n : null', 'n', 'descarcari', 'orice tip trece (și fără tip)')

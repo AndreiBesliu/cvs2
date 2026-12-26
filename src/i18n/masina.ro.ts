@@ -10,6 +10,8 @@ export const roMasina = {
   'masina.simulata': 'Mașină simulată',
   'masina.simulata.titlu': 'Un controler GRBL 1.1h simulat, doar pe instanța de test: încerci panoul fără CNC.',
   'masina.viteza': 'Viteza',
+  'masina.oprire-neconfirmata': 'Legătura s-a pierdut cât mașina putea încă să se miște (o lucrare, o comandă în drum sau axul pornit). Cererile extensiilor așteaptă în bandă până la o reconectare cu mașina oprită, ori până confirmi tu că s-a oprit.',
+  'masina.confirma-oprirea': 'Mașina s-a oprit',
   'masina.deconecteaza': 'Deconectează',
   'masina.conectat.serial': 'Conectat la portul serial',
   'masina.conectat.simulat': 'Conectat la mașina simulată',

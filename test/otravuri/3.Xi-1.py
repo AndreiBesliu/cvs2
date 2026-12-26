@@ -86,15 +86,13 @@ o('E10', EX, "      else inchideCuGrija(() => { setDeschisa(noua); });", "      
   'după o versiune nouă, extensia deschisă se închide în loc să se redeschidă')
 o('E11', EX, "if (a?.id === id && a.oricum) setDeschisa(noua);", "if (a?.id === id && !a.oricum) setDeschisa(noua);", 'e2e',
   'după „Închide oricum”, redeschiderea mai întreabă o dată')
-o('E12', EX, "      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return true; }\n      return new Promise<boolean>((gata) => {",
-  "      if (h !== null) { aprobata.current = { id, oricum: false }; return true; }\n      return new Promise<boolean>((gata) => {", 'e2e',
+o('E12', 'src/extensii/Extensii.tsx', "      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return 'da'; }\n      return new Promise<RaspunsInainte>((gata) => {", "      if (h !== null) { aprobata.current = { id, oricum: false }; return 'da'; }\n      return new Promise<RaspunsInainte>((gata) => {", 'e2e',
   'cu lucru nesalvat, întrebarea vine abia după instalare')
 o('E13', EX, "    const f = laRamas.current;\n    laRamas.current = () => {};\n    f();\n    setIntrebare(false);\n    onModal(", "    laRamas.current = () => {};\n    setIntrebare(false);\n    onModal(", 'e2e',
   '„Rămân” nu mai oprește instalarea care o aștepta')
-o('E14', EX, "    if (!await inainteDeInlocuire(rand.id)) {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;\n    }\n", "", 'e2e',
+o('E14', 'src/extensii/Extensii.tsx', "    if (da === 'nu') {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;\n    }\n", '', 'e2e',
   'actualizarea din meniu nu mai cere întâi salvările extensiei deschise')
-o('E15', EX, "    if (!await inainteDeInlocuire(rand.id)) {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;",
-  "    if (!await inainteDeInlocuire(rand.id)) {\n      return;", 'e2e',
+o('E15', 'src/extensii/Extensii.tsx', "    if (da === 'nu') {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;", "    if (da === 'nu') {\n      return;", 'e2e',
   'după „Rămân”, rândul din meniu rămâne la „Se actualizează…”')
 o('E16', EX, "    m.querySelector<HTMLButtonElement>('[role=\"menuitem\"]:not(:disabled)')?.focus();\n  }, [progres, intrebare]);", "  }, [progres, intrebare]);", 'e2e',
   'după o actualizare din meniu, focusul cade pe pagină și Escape nu mai închide meniul')
@@ -108,16 +106,15 @@ o('E22', EX, "onSchimbata: dupaInlocuire,", "onSchimbata: () => { reincarca(); }
   'după actualizarea din pagina bibliotecii, extensia deschisă rămâne la versiunea veche')
 o('E23', EX, "              if (id !== null) dupaInlocuire(id);\n", "", 'e2e',
   'după instalarea dintr-un fișier, extensia deschisă rămâne la versiunea veche')
-o('I04', IN, "if (inainte && !await inainte(p.manifest.id)) { onGata(null); return; }", "if (inainte && !await inainte(p.manifest.id)) { setScriu(false); return; }", 'e2e',
+o('I04', 'src/extensii/Instalare.tsx', "setPas({ fel: 'dupa-lucrare' }); return; }\n    if (da === 'nu') { onGata(null); return; }\n    try {", "setPas({ fel: 'dupa-lucrare' }); return; }\n    if (da === 'nu') { setScriu(false); return; }\n    try {", 'e2e',
   'după „Rămân”, confirmarea pachetului rămâne deschisă')
-o('I05', IN, "    if (inainte && !await inainte(p.manifest.id)) { onGata(null); return; }\n", "", 'e2e',
+o('I05', 'src/extensii/Instalare.tsx', "setPas({ fel: 'dupa-lucrare' }); return; }\n    if (da === 'nu') { onGata(null); return; }\n    try {", "setPas({ fel: 'dupa-lucrare' }); return; }\n    try {", 'e2e',
   'instalarea dintr-un fișier nu mai cere întâi salvările extensiei deschise')
-o('I10', IN, "    if (inainte && !await inainte(rand.id)) { onGata(null); return; }\n", "", 'e2e',
+o('I10', 'src/extensii/Instalare.tsx', "    if (da === 'dupa-lucrare') { setPas({ fel: 'dupa-lucrare' }); return; }\n    if (da === 'nu') { onGata(null); return; }\n", "    if (da === 'dupa-lucrare') { setPas({ fel: 'dupa-lucrare' }); return; }\n", 'e2e',
   'confirmarea unei versiuni din bibliotecă nu mai cere întâi salvările extensiei deschise')
-o('B02', BI, "    if (inainte && !await inainte(rand.id)) {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;\n    }\n", "", 'e2e',
+o('B02', 'src/extensii/Biblioteca.tsx', "    if (da === 'nu') {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;\n    }\n", '', 'e2e',
   'actualizarea din pagina bibliotecii nu mai cere întâi salvările extensiei deschise')
-o('B03', BI, "    if (inainte && !await inainte(rand.id)) {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;",
-  "    if (inainte && !await inainte(rand.id)) {\n      return;", 'e2e',
+o('B03', 'src/extensii/Biblioteca.tsx', "    if (da === 'nu') {\n      setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));\n      return;", "    if (da === 'nu') {\n      return;", 'e2e',
   'după „Rămân”, pagina bibliotecii rămâne la „se instalează”')
 o('B01', BI, "useState<Fila>(cerere.fila ?? 'toate')", "useState<Fila>('toate')", 'e2e',
   'biblioteca nu se deschide la fila cerută')

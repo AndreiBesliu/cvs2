@@ -146,8 +146,12 @@ test('piese trimise încă pe drum când extensia se închide (plasele se citesc
 });
 
 test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra: banda extensiilor și semnul de pe fila Imprimanta, „Deschide Imprimanta”, „Renunță”; și din fereastra Imprimanta (felia 3.Bu-8, poarta din 3.Bu-9)', async ({ page }) => {
-  // O lucrare lungă pe mașina simulată, la 1×: două mișcări de 50 mm cu 30 mm/min.
   await page.goto('/');
+  // Extensia, cu permisiunea `imprimanta`, instalată înaintea lucrării: cât mașina se mișcă nu se instalează nimic (felia 3.Bu-12).
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'salut-1.0.0.zip', mimeType: 'application/zip', buffer: await varianta({ permisiuni: ['stocare', 'imprimanta'] }) });
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await expect(page.getByTestId('extensii-instalare')).toHaveCount(0);
+  // O lucrare lungă pe mașina simulată, la 1×: două mișcări de 50 mm cu 30 mm/min.
   await page.locator('[data-actiune="vedere.masina"]').click();
   await page.locator('[data-masina="viteza"]').selectOption('1');
   await page.locator('[data-masina="simulata"]').click();
@@ -155,10 +159,6 @@ test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra
   await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lung.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG1 X50 F30\nG1 X0 F30\n', 'ascii') });
   await page.locator('[data-masina="start"]').click();
   await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
-  // Extensia, cu permisiunea `imprimanta`.
-  await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'salut-1.0.0.zip', mimeType: 'application/zip', buffer: await varianta({ permisiuni: ['stocare', 'imprimanta'] }) });
-  await page.locator('[data-extensii="instaleaza"]').click();
-  await expect(page.getByTestId('extensii-instalare')).toHaveCount(0);
   await page.locator('[data-extensii="buton"]').click();
   await page.getByTestId('meniu-extensii').locator('[data-extensii="deschide"][data-id="salut"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toHaveAttribute('data-stare', 'pornit');

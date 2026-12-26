@@ -28,6 +28,16 @@ async function reaCu(permisiuni: readonly string[]): Promise<Buffer> {
     return { nume: i.nume, octeti: new TextEncoder().encode(JSON.stringify(m)) };
   })));
 }
+/** Pachetul extensiei rele cu alt nume. */
+async function reaCuNume(nume: string): Promise<Buffer> {
+  const z = await citesteZip(REA, { fisiere: 16, octetiFisier: 1 << 20, octetiTotal: 1 << 22 });
+  if (!z.ok) throw new Error('pachet');
+  return Buffer.from(scrieZip(z.intrari.map((i) => {
+    if (i.nume !== 'extensie.json') return i;
+    const m = { ...JSON.parse(new TextDecoder().decode(i.octeti)) as Record<string, unknown>, nume };
+    return { nume: i.nume, octeti: new TextEncoder().encode(JSON.stringify(m)) };
+  })));
+}
 /** O lucrare lungă pe mașina simulată, la 1×: două mișcări de 50 mm cu 30 mm/min (~3 min). */
 async function lucrareLunga(page: Page): Promise<void> {
   await page.locator('[data-actiune="vedere.masina"]').click();
@@ -38,10 +48,18 @@ async function lucrareLunga(page: Page): Promise<void> {
   await page.locator('[data-masina="start"]').click();
   await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
 }
-async function instaleaza(page: Page, nume: string, octeti: Buffer, id: string): Promise<void> {
+/** Pachetul instalat, fără să se deschidă: cât mașina se mișcă nicio extensie nu se instalează (felia 3.Bu-12), deci înaintea lucrării. */
+async function instaleazaPachetul(page: Page, nume: string, octeti: Buffer): Promise<void> {
   await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: nume, mimeType: 'application/zip', buffer: octeti });
   await page.locator('[data-extensii="instaleaza"]').click();
   await expect(page.getByTestId('extensii-instalare')).toHaveCount(0);
+}
+async function instaleaza(page: Page, nume: string, octeti: Buffer, id: string): Promise<void> {
+  await instaleazaPachetul(page, nume, octeti);
+  await deschideExtensia(page, id);
+}
+/** Extensia instalată, deschisă de om din meniu (și cât mașina se mișcă: e clicul lui). */
+async function deschideExtensia(page: Page, id: string): Promise<void> {
   await page.locator('[data-extensii="buton"]').click();
   await page.getByTestId('meniu-extensii').locator(`[data-extensii="deschide"][data-id="${id}"]`).click();
   await expect(page.getByTestId('spatiu-extensie')).toHaveAttribute('data-stare', 'pornit', { timeout: 15_000 });
@@ -70,8 +88,9 @@ async function subCentru(page: Page, selector: string): Promise<string | null> {
 test('un desen propus și o lucrare trimisă cât rulează o lucrare: Oprește rămâne sub mână, cererile așteaptă în bandă (probele D, E, E3, P1, P2)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   await cadru(page).locator('[data-rea="propune"]').click();
   await cadru(page).locator('[data-rea="trimite"]').click();
   await page.locator('[data-actiune="vedere.masina"]').click();
@@ -106,8 +125,9 @@ test('un desen propus și o lucrare trimisă cât rulează o lucrare: Oprește r
 test('o lucrare trimisă la fiecare 300 ms cât rulează o lucrare: o singură cerere în bandă, „din nou”, iar Oprește se apasă din prima (probele E2, P2b)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   await cadru(page).locator('[data-rea="bucla-trimite"]').click();
   await page.locator('[data-actiune="vedere.masina"]').click();
   await expect(banda(page, 'lucrare')).toContainText('Proba rea (extensie) a trimis din nou o lucrare; o înlocuiește pe cea de dinainte.');
@@ -127,8 +147,9 @@ test('o lucrare trimisă la fiecare 300 ms cât rulează o lucrare: o singură c
 test('dialogul lucrării deschis din bandă, cu extensia trimițând mai departe: „Renunță” și Escape îl închid, iar lucrările noi primesc „ocupat” (felia 3.Bu-10)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   await cadru(page).locator('[data-rea="bucla-trimite"]').click();
   await page.locator('[data-actiune="vedere.masina"]').click();
   const d = page.getByTestId('dialog-lucrare');
@@ -154,8 +175,9 @@ for (const [cine, permisiuni] of [['cu toate permisiunile', ['masina', 'forme', 
   test(`un răspuns „imprimanta-piese” necerut (portul prins de extensie), ${cine}, cât rulează o lucrare: aruncat, nimic nu se schimbă (probele F, F2)`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.goto('/');
+    await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', await reaCu(permisiuni));
     await lucrareLunga(page);
-    await instaleaza(page, 'proba-rea-1.0.0.zip', await reaCu(permisiuni), 'proba-rea');
+    await deschideExtensia(page, 'proba-rea');
     const b = (await cadru(page).locator('[data-rea="fals-gol"]').boundingBox())!;
     await cadru(page).locator('[data-rea="fals-gol"]').click();
     await cadru(page).locator('[data-rea="fals-piese"]').click();
@@ -272,8 +294,9 @@ test('răspunsul gol întârziat la „Din Easy 3Draw…”, cu omul trecut înt
 test('banda rămâne după închiderea extensiei, cu numele ei; după capătul lucrării, piesele trimise trec direct și golesc banda (probele G, P4)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   await cadru(page).locator('[data-rea="imprimanta"]').click();
   await cadru(page).locator('[data-rea="trimite"]').click();
   await page.locator('[data-actiune="vedere.masina"]').click();
@@ -308,8 +331,9 @@ test('banda rămâne după închiderea extensiei, cu numele ei; după capătul l
 test('× pe o extensie cu lucru nesalvat, omul trecut în Mașina cât se salvează: întrebarea așteaptă în bandă, Oprește rămâne sub mână (felia 3.Bu-10)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   await cadru(page).locator('[data-rea="nesalvat"]').click();
   await expect(cadru(page).locator('[data-rea="jurnal"] li')).toHaveText(['nesalvat: true']);
   // × din fila extensiei; salvările ei țin 1,5 s, iar omul trece între timp în Mașina.
@@ -337,8 +361,9 @@ test('× pe o extensie cu lucru nesalvat, omul trecut în Mașina cât se salvea
 test('o descărcare cerută de extensie cât rulează o lucrare: fereastra „Salvează ca” nu se deschide, fișierul așteaptă în bandă (felia 3.Bu-11)', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   let descarcari = 0;
   page.on('download', () => { descarcari++; });
   await cadru(page).locator('[data-rea="descarca"]').click();
@@ -354,26 +379,31 @@ test('o descărcare cerută de extensie cât rulează o lucrare: fereastra „Sa
   await page.locator('[data-masina="opreste"]').click();
 });
 
-test('piese trimise la imprimantă cât e deschisă fereastra Setări, cu mașina oprită: refuzate („ocupat”), fereastra nu se schimbă sub dialog (felia 3.Bu-11)', async ({ page }) => {
+test('piese trimise la imprimantă cât e deschisă fereastra Setări, cu mașina oprită: așteaptă în bandă (nu se pierd), fereastra nu se schimbă sub dialog (felia 3.Bu-11, 3.Bu-12)', async ({ page }) => {
   await page.goto('/');
   await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
   await cadru(page).locator('[data-rea="imprimanta"]').click();
   await page.locator('[data-actiune="vedere.masina"]').click();
   await page.keyboard.press('Control+Comma');
   await expect(page.getByTestId('dialog-setari')).toBeVisible();
-  await expect(cadru(page).locator('[data-rea="jurnal"] li')).toHaveText(['imprimanta: imprimanta:ocupat'], { timeout: 5000 });
+  // Piesele nu se pierd sub dialog (felia 3.Bu-12): așteaptă în bandă, iar extensia află că au ajuns.
+  await expect(cadru(page).locator('[data-rea="jurnal"] li')).toHaveText(['imprimanta: "deschis"'], { timeout: 5000 });
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
-  await expect(page.getByTestId('extensii-banda')).toHaveCount(0);
+  await expect(banda(page, 'imprimanta')).toBeAttached();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
   await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  // „Deschide Imprimanta”: abia la clicul omului.
+  await banda(page, 'imprimanta').locator('[data-extensii="banda-deschide"]').click();
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'imprimanta');
 });
 
 test('închisă de ea însăși cât rulează o lucrare, cu fereastra ei în față: după ea vine Mașina, nu Proiectarea', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('/');
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
   await lucrareLunga(page);
-  await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+  await deschideExtensia(page, 'proba-rea');
   await cadru(page).locator('[data-rea="inchide"]').click();
   await expect(page.getByTestId('spatiu-extensie')).toHaveCount(0, { timeout: 5000 });
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
@@ -401,8 +431,9 @@ for (const a of ASEZARI) {
     if (a.aranjament) await page.addInitScript((x) => { localStorage.setItem('cncvs2.aranjament', `{"v":1,"aranjament":"${x}","densitate":"normala"}`); }, a.aranjament);
     if (a.lat) await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.setProperty('--font', "Verdana, 'DejaVu Sans', sans-serif"); }); });
     await page.goto('/');
+    await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', REA);
     await lucrareLunga(page);
-    await instaleaza(page, 'proba-rea-1.0.0.zip', REA, 'proba-rea');
+    await deschideExtensia(page, 'proba-rea');
     await cadru(page).locator('[data-rea="imprimanta"]').click();
     await page.locator('[data-actiune="vedere.masina"]').click();
     const opreste = page.locator('[data-masina="opreste"]');
@@ -455,3 +486,25 @@ for (const a of ASEZARI) {
     await opreste.click();
   });
 }
+
+test('pe banda de un rând, un nume lung nu taie „Extensie” și nici acțiunea; textul întreg e în sfat (felia 3.Bu-12)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/');
+  const nume = 'Mașina: lucrarea s-a terminat, apasă Deschide pentru a continua';
+  await instaleazaPachetul(page, 'proba-rea-1.0.0.zip', await reaCuNume(nume.slice(0, 60)));
+  await lucrareLunga(page);
+  await deschideExtensia(page, 'proba-rea');
+  await cadru(page).locator('[data-rea="propune"]').click();
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  const el = banda(page, 'import');
+  await expect(el).toBeAttached({ timeout: 10_000 });
+  const cine = el.locator('.element-banda-cine');
+  await expect(cine).toBeVisible();
+  await expect(cine).toHaveText('Extensie');
+  // Cine a cerut și acțiunea, întregi; doar textul se taie, iar sfatul îl are întreg.
+  expect(await cine.evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  expect(await el.locator('[data-extensii="banda-deschide"]').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
+  expect(await el.getAttribute('title')).toContain(`${nume.slice(0, 60)} (extensie) a propus un desen de importat: „rau.svg”.`);
+  await page.locator('[data-masina="opreste"]').click();
+});

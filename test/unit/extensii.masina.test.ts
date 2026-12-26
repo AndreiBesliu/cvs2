@@ -24,7 +24,12 @@ function masina(raspuns: RezultatMasina = { ok: true, rezultat: null }) {
     stare: () => STARE,
     aboneaza: () => () => {},
     seMisca: () => false,
-    incarca: async (nume, octeti, extensie, id) => { cereri.push(['incarca', nume, [...octeti], extensie, id]); return raspuns; },
+    incarca: async (nume, date, extensie, id) => {
+      // Datele vin ca citire, făcută de înveliș abia după judecata porții (felia 3.Bu-12).
+      const octeti = typeof date === 'function' ? await date() : date;
+      cereri.push(['incarca', nume, [...octeti], extensie, id]);
+      return raspuns;
+    },
     porneste: async (extensie, id) => { cereri.push(['porneste', extensie, id]); return raspuns; },
     reia: async (extensie, id) => { cereri.push(['reia', extensie, id]); return raspuns; },
     pauza: () => { cereri.push(['pauza']); return raspuns; },
@@ -97,23 +102,37 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
 });
 
 test('încărcarea unei extensii oprite între timp (cadrul scos): refuzată, fără fereastra Mașina montată și fără încărcare (felia 3.Bu-4)', async () => {
-  // Oprită cât se citesc datele (un `Blob` mare se citește în timp): nici fereastra Mașina nu se mai montează. Verificarea stă
-  // după citire, nu înaintea ei (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
-  const a = masina();
+  // Datele se citesc abia după judecata porții, în fereastra Mașina (felia 3.Bu-12): oprită cât se citesc, citirea cade, deci
+  // fereastra nu pune niciun program (cum face învelișul la o citire căzută).
   let opritaA = false;
-  let citite = 0;
+  let citite = 0, cazute = 0;
+  const a = masina();
+  const incarcaA = a.m.incarca;
+  const ma: MasinaPentruExtensii = {
+    ...a.m,
+    incarca: async (nume, date, extensie, id) => {
+      if (typeof date !== 'function') return incarcaA(nume, date, extensie, id);
+      const o = await date().catch(() => null);
+      if (o === null) { cazute += 1; return { ok: false, cod: 'renuntat' }; }
+      return incarcaA(nume, o, extensie, id);
+    },
+  };
   class BlobOprit extends Blob {
     override async arrayBuffer(): Promise<ArrayBuffer> { citite += 1; opritaA = true; return super.arrayBuffer(); }
   }
-  const sa = servicii(a.m, { oprita: () => opritaA });
+  const sa = servicii(ma, { oprita: () => opritaA });
   assert.deepEqual(await cere('incarca', ['a.nc', new BlobOprit(['G54\n'])], sa), { ok: false, eroare: 'masina:renuntat' });
-  assert.deepEqual([citite, sa.asteptate, a.cereri], [1, 0, []]);
-  // Oprită cât se montează fereastra Mașina (până la 10 s): programul nu mai ajunge la ea.
+  assert.deepEqual([citite, cazute, a.cereri], [1, 1, []]);
+  // Oprită cât se montează fereastra Mașina (până la 10 s): programul nu mai ajunge la ea, nici nu se citește.
   const b = masina();
   let oprita = false;
+  let cititeB = 0;
+  class BlobNumarat extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { cititeB += 1; return super.arrayBuffer(); }
+  }
   const sb = servicii(b.m, { oprita: () => oprita, asteapta: async () => { oprita = true; return b.m; } });
-  assert.deepEqual(await cere('incarca', ['a.nc', 'G54\n'], sb), { ok: false, eroare: 'masina:renuntat' });
-  assert.deepEqual(b.cereri, []);
+  assert.deepEqual(await cere('incarca', ['a.nc', new BlobNumarat(['G54\n'])], sb), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual([b.cereri, cititeB], [[], 0]);
 });
 
 test('pornirea, reluarea, pauza și oprirea trec la fereastra Mașina, cu numele extensiei și id-ul ei; fără ea, nicio legătură', async () => {

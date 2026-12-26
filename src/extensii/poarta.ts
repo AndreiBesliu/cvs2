@@ -15,20 +15,25 @@ import type { PoartaUi } from '../app/lucrare.ts';
  * Felurile cererilor care ar schimba fereastra sau ar deschide un dialog, câte una de fiecare în bandă. `inchidere` (felia
  * 3.Bu-10): întrebarea de la închiderea unei extensii cu lucru nesalvat, venită după salvările ei (până la 5 s după ×).
  * `descarcare` (felia 3.Bu-11): un fișier salvat de extensie, a cărui descărcare poate deschide fereastra „Salvează ca” a
- * browserului, peste pagină.
+ * browserului, peste pagină. `link` (felia 3.Bu-12): o ancoră a adresei (`#instaleaza=`, `#biblioteca=`, `#biblioteca`), pe care
+ * o poate scrie și aplicația care a deschis fila: fereastra instalării sau a bibliotecii, la clicul omului.
  */
-export type FelBanda = 'confirmare' | 'lucrare' | 'inchidere' | 'imprimanta' | 'import' | 'descarcare' | 'extensie';
+export type FelBanda = 'confirmare' | 'lucrare' | 'inchidere' | 'imprimanta' | 'import' | 'descarcare' | 'link' | 'extensie';
 /** Ordinea benzii: întâi ce așteaptă un răspuns de la mașină, apoi restul. */
-export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inchidere', 'imprimanta', 'import', 'descarcare', 'extensie'];
+export const FELURI_BANDA: readonly FelBanda[] = ['confirmare', 'lucrare', 'inchidere', 'imprimanta', 'import', 'descarcare', 'link', 'extensie'];
 
-/** Ce mai spune o cerere în bandă: fișierul propus sau încărcat, ce cere confirmarea. */
-export type DetaliuBanda = { readonly fisier?: string; readonly ce?: 'porneste' | 'reia' | 'incarca' };
+/**
+ * Ce mai spune o cerere în bandă: fișierul propus sau încărcat (la un link, adresa pachetului sau id-ul extensiei), ce cere
+ * confirmarea sau linkul.
+ */
+export type DetaliuBanda = { readonly fisier?: string; readonly ce?: 'porneste' | 'reia' | 'incarca' | 'instalare' | 'biblioteca' | 'fereastra' };
 
 /**
  * Extensia care cere: id-ul instalat (după el se caută numele și semnul arătate omului) și numele din manifest, de rezervă.
- * `aplicatie` (felia 3.Bu-11): nu o extensie, ci aplicația care a deschis fila (protocolul „cvs2-lucrare”), cu numele ei.
+ * `aplicatie` (felia 3.Bu-11): nu o extensie, ci aplicația care a deschis fila (protocolul „cvs2-lucrare”), cu numele ei. `link`
+ * (felia 3.Bu-12): o ancoră a adresei, fără nume.
  */
-export type ExtensieCerere = { readonly id: string; readonly nume: string; readonly aplicatie?: true };
+export type ExtensieCerere = { readonly id: string; readonly nume: string; readonly aplicatie?: true; readonly link?: true };
 
 export type CerereBanda = {
   readonly fel: FelBanda;
@@ -53,8 +58,11 @@ export type ElementBanda = {
 export interface Poarta {
   /** Mașina se mișcă acum (citit direct din sesiune). */
   seMisca(): boolean;
-  /** Cererea trece: pe loc, cât mașina stă; altfel în bandă, în locul celei de același fel. */
-  treci(c: CerereBanda): 'acum' | 'banda';
+  /**
+   * Cererea trece: pe loc, cât mașina stă; altfel în bandă, în locul celei de același fel. `inBanda` (felia 3.Bu-12): în bandă
+   * oricum (de pildă piesele cerute de om, sosite cât e deschis un dialog: nu se pierd, așteaptă clicul).
+   */
+  treci(c: CerereBanda, inBanda?: boolean): 'acum' | 'banda';
   /** Clicul omului pe butonul cererii din bandă: cererea pleacă din bandă și se face. */
   deschide(fel: FelBanda): void;
   /** „Renunță” din bandă: cererea pleacă, iar cine a cerut primește „renunțat”. */
@@ -91,9 +99,9 @@ export function creeazaPoarta(seMisca: () => boolean): Poarta {
   };
   return {
     seMisca,
-    treci: (c) => {
+    treci: (c, inBanda = false) => {
       const vechi = banda.get(c.fel);
-      if (!seMisca()) {
+      if (!inBanda && !seMisca()) {
         // Cererea nouă trece; cea veche de același fel nu se mai deschide (ar aduce mai târziu un lot vechi peste cel nou).
         if (vechi) { scoate(c.fel); vechi.renunta(); }
         c.fa();
@@ -120,7 +128,7 @@ export function creeazaPoarta(seMisca: () => boolean): Poarta {
 
 /** Poarta-ușă pentru o cerere: ce dă carcasa (`PoartaUi`), legată de felul și extensia ei. */
 export function usa(p: Poarta, fel: FelBanda, extensie: ExtensieCerere, detaliu?: DetaliuBanda): PoartaUi {
-  return (fa, renunta = () => {}) => { p.treci({ fel, extensie, ...(detaliu ? { detaliu } : {}), fa, renunta }); };
+  return (fa, renunta = () => {}, inBanda = false) => { p.treci({ fel, extensie, ...(detaliu ? { detaliu } : {}), fa, renunta }, inBanda); };
 }
 
 /**
@@ -153,6 +161,19 @@ export const INTRARI_EXTENSIE = {
   'mesaj:nesalvat': 'nimic',
   'mesaj:inchidere-gata': ['inchidere'],
 } as const satisfies Readonly<Record<string, 'nimic' | 'fereastra-ei' | readonly FelBanda[]>>;
+
+/**
+ * Intrările paginii care nu vin de la omul din fața ei (felia 3.Bu-12): ancorele adresei, pe care le poate schimba și aplicația
+ * care a deschis fila (`window.opener` poate naviga fila), și lucrările trimise de acea aplicație (ADR 0126). Fiecare trece prin
+ * poartă, cu felul ei. Proba generală (`test/e2e/extensii.invariante.spec.ts`) provoacă fiecare intrare de aici și din
+ * `INTRARI_EXTENSIE`, cât mașina se mișcă; una nouă, fără locul ei în probă, o face să cadă.
+ */
+export const INTRARI_PAGINA = {
+  'ancora:instaleaza': ['link'],
+  'ancora:biblioteca': ['link'],
+  'ancora:biblioteca-fereastra': ['link'],
+  'opener:lucrare': ['lucrare'],
+} as const satisfies Readonly<Record<string, readonly FelBanda[]>>;
 
 export type IntrareExtensie = keyof typeof INTRARI_EXTENSIE;
 /** Mesajele pe care cadrul le primește de la extensie: doar acestea, toate tratate (`cadru.ts`). */

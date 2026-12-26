@@ -31,6 +31,17 @@ test('o lucrare bună se citește, în ordine, cu câmpurile cunoscute; titlul l
   assert.equal(fara.lucrare.titlu, '');
 });
 
+test('numele aplicației care a deschis fila nu se poate da drept cvs2: fără caractere de control, de direcție, invizibile, ghilimele (felia 3.Bu-12)', () => {
+  for (const aplicatie of ['Rea\u202Eabc', 'Rea\u200Bx', 'Rea\u00ADx', 'Rea\u{E0041}x', 'Rea” cere', '„Rea', 'Rea"', ' Rea', 'Rea ']) {
+    const r = citesteLucrare(lucrare([fisier('a.nc')], { de_la: { aplicatie } }));
+    assert.deepEqual(r.ok ? 'ok' : r.motiv, 'numele aplicației', JSON.stringify(aplicatie));
+  }
+  for (const aplicatie of ['Planificator Trenuleț', "Atelierul lui Andrei's", 'Proba (2)']) {
+    const r = citesteLucrare(lucrare([fisier('a.nc')], { de_la: { aplicatie } }));
+    assert.equal(r.ok && r.lucrare.de_la.aplicatie, aplicatie, JSON.stringify(aplicatie));
+  }
+});
+
 test('forma greșită e refuzată: alt protocol, altă versiune, fără fișiere, nume cu cale sau dublat, amprentă nehex', () => {
   const f = fisier('a.nc');
   for (const x of [

@@ -153,6 +153,46 @@ test('cât rulează o lucrare pe mașină, lucrarea trimisă nu deschide dialogu
   await cvs2.locator('[data-masina="opreste"]').click();
 });
 
+test('verificarea unei lucrări înlocuite, terminată după, nu închide dialogul celei noi; una venită apoi, cu mașina în mișcare, așteaptă în bandă (felia 3.Bu-12)', async ({ page, baseURL }) => {
+  test.setTimeout(90_000);
+  // Verificarea ținută: amprenta fișierelor (SHA-256) așteaptă cât `__tine` e pus.
+  await page.context().addInitScript(() => {
+    const w = window as unknown as { __tine?: boolean };
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = (async (...a: Parameters<SubtleCrypto['digest']>) => {
+      while (w.__tine === true) await new Promise((r) => { setTimeout(r, 50); });
+      return digest(...a);
+    }) as SubtleCrypto['digest'];
+  });
+  const cvs2 = await deschide(page, baseURL);
+  const tine = (da: boolean) => cvs2.evaluate((x) => { (window as unknown as { __tine: boolean }).__tine = x; }, da);
+  const dialog = cvs2.getByTestId('dialog-lucrare');
+  await trimite(page, lucrare('v1', 'Prima', [fisier('a.nc', prog(1))]));
+  await expect(cvs2.getByTestId('lucrare-de-la')).toContainText('„Prima”');
+  await tine(true);
+  await cvs2.locator('[data-masina="lucrare-primeste"]').click();
+  await expect(dialog).toContainText('Verific fișierele…');
+  // O lucrare nouă înlocuiește cererea care se verifică; verificarea ei, terminată după, nu închide dialogul celei noi.
+  await trimite(page, lucrare('v2', 'A doua', [fisier('b.nc', prog(2))]));
+  await expect(cvs2.getByTestId('lucrare-de-la')).toContainText('„A doua”');
+  await tine(false);
+  await cvs2.waitForTimeout(600);
+  await expect(cvs2.getByTestId('lucrare-de-la')).toContainText('„A doua”');
+  await cvs2.locator('[data-masina="lucrare-primeste"]').click();
+  await expect.poll(async () => (await primite(page)).map((m) => [m.id, m.renuntat ?? false])).toEqual([['v1', true], ['v2', false]]);
+  // Cererea a doua s-a încheiat: una nouă, venită cât mașina se mișcă, așteaptă în bandă (nu deschide dialogul pe loc).
+  await cvs2.locator('[data-masina="viteza"]').selectOption('1');
+  await cvs2.locator('[data-masina="simulata"]').click();
+  await expect(cvs2.getByTestId('masina-stare')).toHaveText('Idle');
+  await cvs2.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lung.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG1 X50 F30\nG1 X0 F30\n', 'ascii') });
+  await cvs2.locator('[data-masina="start"]').click();
+  await expect(cvs2.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
+  await trimite(page, lucrare('v3', 'A treia', [fisier('c.nc', prog(3))]));
+  await expect(cvs2.getByTestId('extensii-banda').locator('[data-banda="lucrare"]')).toBeAttached({ timeout: 10_000 });
+  await expect(dialog).toHaveCount(0);
+  await cvs2.locator('[data-masina="opreste"]').click();
+});
+
 test('pe live, primirea nu se încarcă: niciun „gata”, nicio bucată a primirii; fără ancoră sau fără fereastra care a deschis fila, nici în afara live', async ({ page, baseURL }) => {
   const cerute: string[] = [];
   page.context().on('request', (r) => { if (/DialogLucrare|primireLucrare/.test(r.url())) cerute.push(r.url()); });

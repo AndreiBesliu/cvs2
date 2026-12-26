@@ -39,7 +39,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { createPortal } from 'react-dom';
 import { aboneazaCont, contTinut } from '../app/dreptCont.ts';
 import type { Jurnal } from '../app/jurnalErori.ts';
-import { masinaPentruExtensii, usaPrimirii } from '../app/lucrare.ts';
+import { masinaPentruExtensii, usaPrimirii, type PoartaUi } from '../app/lucrare.ts';
 import { ascultaTelefon, peTelefon } from '../app/pornireTelefon.ts';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
@@ -50,6 +50,7 @@ import type { FormeCvs2 } from '../../extensii/api.ts';
 import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../../shared/biblioteca.ts';
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
 import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
+import { numeCurat } from './descarcari.ts';
 import { creeazaPoarta, usa as usaPoartii, type ElementBanda, type FelBanda } from './poarta.ts';
 import { intrebareaInchiderii } from './poartaGazde.ts';
 
@@ -63,7 +64,7 @@ import { repornireRara } from './repornire.ts';
 import { Semn, SemnInstalat, useSemnInstalat } from './Semn.tsx';
 import { StarePornire, TIMP_PORNIRE_GREA_MS } from './StarePornire.tsx';
 import { deRedeschis, extensiaTinuta, tineExtensia, uitaExtensia } from './tinuta.ts';
-import type { CerereInstalare } from './tipuri.ts';
+import type { CerereInstalare, Inainte, RaspunsInainte } from './tipuri.ts';
 import './extensii.css';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -84,6 +85,18 @@ type StareBiblioteca =
   | { readonly fel: 'defect'; readonly detaliu: string };
 /** O actualizare dintr-un clic, în meniu (ADR 0230 §D): în lucru, gata (cu versiunea), sau ce n-a mers. */
 type ProgresActualizare = { readonly fel: 'lucreaza' } | { readonly fel: 'gata'; readonly versiune: string } | { readonly fel: 'eroare'; readonly text: string };
+
+/** Mașina se mișcă acum (poarta extensiilor, ADR 0154): fără fereastra Mașina, nu. */
+const masinaInMiscare = (): boolean => masinaPentruExtensii.citeste()?.seMisca() ?? false;
+
+/** Gazda adresei unui link de instalare, curată (pentru textul benzii), sau „?”. */
+function gazdaLinkului(a: string): string {
+  try {
+    return numeCurat(new URL(a).host) ?? '?';
+  } catch {
+    return '?';
+  }
+}
 
 /** Adresa absolută a catalogului: pachetele bibliotecii stau lângă el. */
 const adresaCatalog = (): string => new URL(ADRESA_CATALOG, location.href).href;
@@ -196,7 +209,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   const imprimantaRef = useRef(imprimanta);
   imprimantaRef.current = imprimanta;
   // Poarta extensiilor (felia 3.Bu-9): una pe aplicație; „se mișcă mașina?” se citește direct din sesiune, în clipa cererii.
-  const [poarta] = useState(() => creeazaPoarta(() => masinaPentruExtensii.citeste()?.seMisca() ?? false));
+  const [poarta] = useState(() => creeazaPoarta(masinaInMiscare));
   const banda = useSyncExternalStore(poarta.asculta, poarta.elemente);
   // Lucrările aplicației care a deschis fila trec și ele prin poartă (felia 3.Bu-11), cu numele ei și „(aplicație)”.
   useEffect(() => {
@@ -226,6 +239,44 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
     document.addEventListener('keydown', tasta);
     document.addEventListener('pointerdown', apasare, true);
     return () => { document.removeEventListener('keydown', tasta); document.removeEventListener('pointerdown', apasare, true); };
+  }, [bandaDeschisa]);
+  // Lista desfăcută nu acoperă butoanele de sub mâna omului (`data-sub-mana`: Oprește, Pauza, conectarea; felia 3.Bu-12): stă
+  // între ele și rândul de jos, ori, când acolo nu încape, deasupra lor. Se așază din nou la fiecare cadru cât e deschisă (fereastra
+  // se derulează, butoanele apar și pleacă), scriind doar ce s-a schimbat.
+  useLayoutEffect(() => {
+    if (!bandaDeschisa) return undefined;
+    let cadru = 0, scris = ';';
+    const aseaza = (): void => {
+      const lista = bandaRef.current?.querySelector<HTMLElement>('.banda-lista');
+      const p = lista?.offsetParent;
+      if (lista && p) {
+        const r = p.getBoundingClientRect();
+        const dreapta = r.right, stanga = r.right - lista.offsetWidth, jos = r.top - 4;
+        let sus = Infinity, josProtejat = -Infinity;
+        for (const e of document.querySelectorAll<HTMLElement>('[data-sub-mana]')) {
+          const b = e.getBoundingClientRect();
+          if (b.width === 0 || b.height === 0 || b.bottom <= 0 || b.top >= jos || b.right <= stanga || b.left >= dreapta) continue;
+          sus = Math.min(sus, b.top);
+          josProtejat = Math.max(josProtejat, b.bottom);
+        }
+        const firesc = Math.min(innerHeight * 0.6, 384);
+        let bottom = '', maxHeight = '';
+        if (sus !== Infinity) {
+          const dedesubt = jos - (josProtejat + 4), deasupra = sus - 4 - 8;
+          if (dedesubt >= Math.min(firesc, 96) || dedesubt >= deasupra) maxHeight = `${Math.max(0, Math.floor(dedesubt))}px`;
+          else { bottom = `${Math.ceil(r.bottom - (sus - 4))}px`; maxHeight = `${Math.max(0, Math.floor(deasupra))}px`; }
+        }
+        // Prin CSSOM, nu prin atributul `style` (CSP-ul oprește stilurile scrise în pagină).
+        if (`${bottom};${maxHeight}` !== scris) { lista.style.bottom = bottom; lista.style.maxHeight = maxHeight; scris = `${bottom};${maxHeight}`; }
+      }
+      cadru = requestAnimationFrame(aseaza);
+    };
+    aseaza();
+    return () => {
+      cancelAnimationFrame(cadru);
+      const lista = bandaRef.current?.querySelector<HTMLElement>('.banda-lista');
+      if (lista) { lista.style.bottom = ''; lista.style.maxHeight = ''; }
+    };
   }, [bandaDeschisa]);
   // După `host.inchide()` cât mașina se mișca: fereastra trece la Mașina, nu la Proiectare (Oprește la vedere; felia 3.Bu-9).
   const spreLaInchidere = useRef<'masina' | null>(null);
@@ -266,12 +317,16 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   };
   // Linkul de instalare: la pornire și când ancora se schimbă în fila deschisă (un link lipit în aceeași filă). Linkul
   // bibliotecii (ADR 0230) deschide fereastra bibliotecii pe pagina extensiei.
+  // Ancorele trec prin poarta extensiilor (felia 3.Bu-12, `INTRARI_PAGINA`): cât mașina se mișcă, linkul așteaptă în bandă,
+  // fără să deschidă vreo fereastră peste Oprește; deschis de om din bandă, fereastra lui judecă din nou (o instalare, după lucrare).
+  const usaLinkului = (ce: 'instalare' | 'biblioteca' | 'fereastra', fisier = ''): PoartaUi =>
+    usaPoartii(poarta, 'link', { id: 'link', nume: '', link: true }, { ce, fisier });
   useEffect(() => {
     const dinAncora = (): void => {
       // Fără id: fereastra bibliotecii, cerută din paleta de comenzi (`extensii.biblioteca`).
       if (location.hash === ANCORA_FEREASTRA) {
         history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-        deschideBiblioteca(null, false);
+        usaLinkului('fereastra')(() => { deschideBiblioteca(null, false); });
         return;
       }
       if (location.hash.startsWith(ANCORA_BIBLIOTECA)) {
@@ -282,7 +337,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
           id = '';
         }
         history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-        if (/^[a-z0-9-]{1,40}$/.test(id)) deschideBiblioteca(id, true);
+        if (/^[a-z0-9-]{1,40}$/.test(id)) usaLinkului('biblioteca', id)(() => { deschideBiblioteca(id, true); });
         return;
       }
       if (!location.hash.startsWith(ANCORA_INSTALARE)) return;
@@ -293,7 +348,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         adresa = '';
       }
       history.replaceState(history.state, '', `${location.pathname}${location.search}`);
-      setCerere({ fel: 'adresa', adresa, dinLink: true });
+      usaLinkului('instalare', gazdaLinkului(adresa))(() => { cereInstalare({ fel: 'adresa', adresa, dinLink: true }); });
     };
     dinAncora();
     window.addEventListener('hashchange', dinAncora);
@@ -302,10 +357,15 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   useEffect(() => { onModal(cerere !== null || bib !== null || intrebare); }, [cerere, bib, intrebare, onModal]);
   // Id-ul extensiei arătate de carcasă: o versiune nouă a aceleiași extensii o redeschide fără să schimbe fereastra.
   const deschisaArata = useRef<string | null>(null);
+  /** Omul a cerut extensia (după o instalare, „Deschide”): vine în față, chiar redeschisă la o versiune nouă. */
+  const cerutaInFata = useRef(false);
   useEffect(() => {
     const spre = spreLaInchidere.current;
     spreLaInchidere.current = null;
-    const reluata = deschisa !== null && deschisaArata.current === deschisa.id;
+    // „Deschide” cerut de om (după o instalare) aduce extensia în față; doar redeschiderea singură, la o versiune nouă, lasă
+    // fereastra cum e (felia 3.Bu-12).
+    const reluata = deschisa !== null && deschisaArata.current === deschisa.id && !cerutaInFata.current;
+    cerutaInFata.current = false;
     deschisaArata.current = deschisa?.id ?? null;
     onDeschisa(deschisa ? {
       id: deschisa.id, nume: deschisa.manifest.nume,
@@ -373,26 +433,37 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   };
   /**
    * Înaintea unei versiuni noi peste extensia deschisă (ADR 0232 §A.2): întâi salvările ei, cel mult 5 s; dacă tot rămâne
-   * ceva nesalvat, întrebarea, înaintea instalării. `false`: omul rămâne în extensie și nu se instalează nimic.
+   * ceva nesalvat, întrebarea, înaintea instalării. `nu`: omul rămâne în extensie și nu se instalează nimic. Cât mașina se mișcă
+   * (felia 3.Bu-12), `dupa-lucrare`, înainte de orice: nicio instalare și nicio actualizare, iar nicio fereastră nu așteaptă
+   * întrebarea din bandă (o fereastră care aștepta o cerere din bandă bloca aplicația). `semnal`: fereastra s-a închis între timp
+   * (Renunță, Escape), deci nu mai urmează nicio întrebare.
    */
-  const inainteDeInlocuire = (id: string): Promise<boolean> => {
+  const inainteDeInlocuire: Inainte = (id, semnal) => {
+    if (masinaInMiscare()) return Promise.resolve('dupa-lucrare');
     const h = pornit.current;
     aprobata.current = null;
-    if (deschisaRef.current?.id !== id || !h) return Promise.resolve(true);
-    if (seInchide.current) return Promise.resolve(false);
+    if (deschisaRef.current?.id !== id || !h) return Promise.resolve('da');
+    if (seInchide.current) return Promise.resolve('nu');
     seInchide.current = true;
-    return h.cereInchiderea().then(() => {
-      if (pornit.current !== h) return true;
+    return h.cereInchiderea().then((): RaspunsInainte | Promise<RaspunsInainte> => {
+      if (pornit.current !== h) return 'da';
       seInchide.current = false;
-      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return true; }
-      return new Promise<boolean>((gata) => {
+      if (semnal?.aborted === true) return 'nu';
+      if (masinaInMiscare()) return 'dupa-lucrare';
+      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return 'da'; }
+      return new Promise<RaspunsInainte>((gata) => {
         intreabaLaInchidere(() => {
-          dupaInchidere.current = () => { aprobata.current = { id, oricum: true }; gata(true); };
-          laRamas.current = () => { gata(false); };
-        }, () => { gata(false); });
+          dupaInchidere.current = () => { aprobata.current = { id, oricum: true }; gata('da'); };
+          laRamas.current = () => { gata('nu'); };
+        }, () => { gata('nu'); });
       });
     });
   };
+  /**
+   * O fereastră a instalării (un fișier, o adresă, un rând al bibliotecii): cât mașina se mișcă, în locul ei fereastra refuzului,
+   * „după lucrare” (felia 3.Bu-12), deschisă tot de om, cu Închide și Escape.
+   */
+  const cereInstalare = (c: Exclude<CerereInstalare, { readonly fel: 'fereastra' }>): void => { setCerere(masinaInMiscare() ? { fel: 'dupa-lucrare' } : c); };
   /** După: lista celor instalate, iar extensia deschisă repornește la versiunea nouă, cu datele ei. */
   const dupaInlocuire = (id: string): void => {
     void listaExtensii().then((l) => {
@@ -428,7 +499,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   };
   // „Deschide” după o instalare din bibliotecă: o versiune nouă a celei deschise o înlocuiește (după închiderea fără pierderi).
   const deschideInstalata = (x: ExtensieInstalata): void => {
-    if (deschisa?.id === x.id && deschisa.instalat !== x.instalat) inchideCuGrija(() => { setDeschisa(x); });
+    if (deschisa?.id === x.id && deschisa.instalat !== x.instalat) inchideCuGrija(() => { cerutaInFata.current = true; setDeschisa(x); });
     else deschideExtensia(x);
   };
   // Descoperirea (ADR 0232 §C): vestea despre o versiune nouă, extensiile în paleta de comenzi, un `.zip` lăsat pe aplicație.
@@ -446,7 +517,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
     },
     lipsa: (id) => { setMeniu(null); deschideBiblioteca(id, false); },
   }, () => { setMeniu(null); fisier.current?.click(); });
-  useZipLasat((f) => { setMeniu(null); setCerere({ fel: 'fisier', fisier: f }); });
+  useZipLasat((f) => { setMeniu(null); cereInstalare({ fel: 'fisier', fisier: f }); });
   /**
    * „Actualizează la …” dintr-un clic, în meniu (ADR 0230 §D): versiunea nouă nu cere nimic în plus, deci fără fereastră.
    * Descărcarea verificată, scrierea, apoi lista; o versiune veche deschisă își salvează întâi lucrul și se redeschide la cea
@@ -454,7 +525,9 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
    */
   const actualizeazaDinMeniu = async (rand: RandBiblioteca): Promise<void> => {
     setProgres((p) => ({ ...p, [rand.id]: { fel: 'lucreaza' } }));
-    if (!await inainteDeInlocuire(rand.id)) {
+    const da = await inainteDeInlocuire(rand.id);
+    if (da === 'dupa-lucrare') { setProgres((p) => ({ ...p, [rand.id]: { fel: 'eroare', text: t('extensii.dupa-lucrare.text') } })); return; }
+    if (da === 'nu') {
       setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));
       return;
     }
@@ -579,7 +652,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
-          if (f) setCerere({ fel: 'fisier', fisier: f });
+          if (f) cereInstalare({ fel: 'fisier', fisier: f });
         }} />
     </span>
   );
@@ -614,7 +687,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
                   aria-label={t('extensii.biblioteca.actualizeaza', { versiune: noua.rand.versiune })} title={t('extensii.biblioteca.actualizeaza', { versiune: noua.rand.versiune })}
                   onClick={() => {
                     // Ce cere în plus versiunea nouă trece prin fereastra de confirmare; altfel, dintr-un clic, aici.
-                    if (noua.cere) alege(() => { setCerere({ fel: 'biblioteca', id: x.id, rand: noua.rand, dinLink: false }); });
+                    if (noua.cere) alege(() => { cereInstalare({ fel: 'biblioteca', id: x.id, rand: noua.rand, dinLink: false }); });
                     else void actualizeazaDinMeniu(noua.rand);
                   }}>
                   {t('extensii.actualizare.actualizeaza')}
@@ -744,7 +817,7 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
               // O versiune nouă peste cea deschisă: extensia se redeschide la ea, cu datele ei (ADR 0232 §A.2).
               onSchimbata: dupaInlocuire,
               onScoasa: (id) => { reincarca(); if (deschisaRef.current?.id === id) inchide(); },
-              onCere: (c) => { if (c === 'fisier') fisier.current?.click(); else if (c.fel !== 'fereastra') setCerere(c); },
+              onCere: (c) => { if (c === 'fisier') fisier.current?.click(); else if (c.fel !== 'fereastra') cereInstalare(c); },
             }} />
         )}
         {cerere && (
@@ -780,17 +853,22 @@ function textBanda(e: ElementBanda, nume: string): string {
     case 'inchidere': return t('extensii.banda.inchidere', { nume: n });
     case 'descarcare': return t(e.dinNou ? 'extensii.banda.descarcare.din-nou' : 'extensii.banda.descarcare', { nume: n, fisier });
     case 'extensie': return t('extensii.banda.extensie', { nume: n });
+    case 'link': {
+      const ce = e.detaliu?.ce;
+      return ce === 'instalare' ? t('extensii.banda.link.instalare', { fisier })
+        : ce === 'biblioteca' ? t('extensii.banda.link.biblioteca', { fisier }) : t('extensii.banda.link.fereastra');
+    }
   }
 }
 const DESCHIDE_BANDA = {
   imprimanta: 'extensii.banda.deschide.imprimanta', import: 'extensii.banda.deschide.import', lucrare: 'extensii.banda.deschide.lucrare',
   confirmare: 'extensii.banda.deschide.confirmare', inchidere: 'extensii.banda.deschide.inchidere', descarcare: 'extensii.banda.deschide.descarcare',
-  extensie: 'extensii.banda.deschide.extensie',
+  extensie: 'extensii.banda.deschide.extensie', link: 'extensii.banda.deschide.link',
 } as const satisfies Record<FelBanda, string>;
 const RENUNTA_BANDA = {
   imprimanta: 'extensii.banda.renunta.imprimanta', import: 'extensii.banda.renunta.import', lucrare: 'extensii.banda.renunta.lucrare',
   confirmare: 'extensii.banda.renunta.confirmare', inchidere: 'extensii.banda.renunta.inchidere', descarcare: 'extensii.banda.renunta.descarcare',
-  extensie: 'extensii.banda.renunta.extensie',
+  extensie: 'extensii.banda.renunta.extensie', link: 'extensii.banda.renunta.link',
 } as const satisfies Record<FelBanda, string>;
 
 /**
@@ -805,10 +883,18 @@ function ElementulBenzii({ e, instalata, onDeschide, onRenunta }: {
 }): ReactNode {
   const nume = instalata?.manifest.nume ?? e.extensie.nume;
   const renunta = t(RENUNTA_BANDA[e.fel]);
+  const text = textBanda(e, nume);
+  // Cine a cerut stă înaintea textului, întreg (felia 3.Bu-12): un nume lung taie doar textul, nu „Extensie”, „Aplicație” sau
+  // „Link”, și nici acțiunea; textul întreg e în sfat.
+  const cine = e.extensie.link ? 'link' : e.extensie.aplicatie ? 'aplicatie' : 'extensie';
   return (
-    <div className="element-banda" role="status" data-banda={e.fel} data-extensie={e.extensie.id} title={t('extensii.banda.de-ce')}>
-      {instalata && <SemnInstalat extensie={instalata} marime={20} />}
-      <span className="element-banda-text" translate="no">{textBanda(e, nume)}</span>
+    <div className="element-banda" role="status" data-banda={e.fel} data-nr={e.nr} data-extensie={e.extensie.id}
+      title={`${text}\n${t('extensii.banda.de-ce')}`}>
+      <span className="element-banda-cine" data-cine={cine}>
+        {instalata ? <SemnInstalat extensie={instalata} marime={20} /> : <span className="element-banda-semn" aria-hidden="true" />}
+        <span>{t(`extensii.banda.cine.${cine}`)}</span>
+      </span>
+      <span className="element-banda-text" translate="no">{text}</span>
       <button type="button" className="banda-deschide" data-extensii="banda-deschide" data-fel={e.fel} onClick={onDeschide}>{t(DESCHIDE_BANDA[e.fel])}</button>
       <button type="button" className="banda-renunta" data-extensii="banda-renunta" data-fel={e.fel} aria-label={renunta} title={renunta} onClick={onRenunta}>
         <span aria-hidden="true">×</span>

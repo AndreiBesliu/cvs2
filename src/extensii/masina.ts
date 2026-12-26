@@ -69,13 +69,18 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       const date = caBlob(argumente[1]);
       if (date === null) return refuz('date');
       if (date.size > OCTETI_PROGRAM) return refuz('prea-mare');
-      const octeti = new Uint8Array(await date.arrayBuffer());
-      // Extensia oprită cât se citeau datele sau cât se monta fereastra Mașina (până la 10 s): anularea n-a avut încă ce închide,
-      // deci cererea se oprește aici, fără fereastra de înlocuire și fără program pus pe tăcute (a treia recenzie a lui 3.Bu).
+      // Extensia oprită cât se monta fereastra Mașina (până la 10 s): anularea n-a avut încă ce închide, deci cererea se oprește
+      // aici, fără fereastra de înlocuire și fără program pus pe tăcute (a treia recenzie a lui 3.Bu).
       if (s.oprita()) return refuz('renuntat');
       const m = await s.asteapta();
       if (s.oprita()) return refuz('renuntat');
-      return m ? din(await m.incarca(nume, octeti, ext.nume, ext.id, s.usa?.('confirmare', { ce: 'incarca', fisier: nume }) ?? PE_LOC)) : refuz('indisponibila');
+      // Datele se citesc abia după judecata porții (felia 3.Bu-12): peste un alt program, la clicul omului; nu înaintea ei, pe
+      // firul principal, cât mașina se mișcă. O extensie oprită cât se citesc le anulează (`anuleaza`, după id).
+      const citeste = (): Promise<Uint8Array> => date.arrayBuffer().then((b) => {
+        if (s.oprita()) throw new Error('masina:renuntat');
+        return new Uint8Array(b);
+      });
+      return m ? din(await m.incarca(nume, citeste, ext.nume, ext.id, s.usa?.('confirmare', { ce: 'incarca', fisier: nume }) ?? PE_LOC)) : refuz('indisponibila');
     }
     case 'porneste':
     case 'reia': {

@@ -119,7 +119,7 @@ o('P07', EN, "'paleta.deschide-extensie': 'Open {nume}',", "'paleta.deschide-ext
   'în engleză, rândul din paletă e în română')
 
 # --- e2e: .zip-ul lăsat pe planșă ---
-o('Z01', EX, "  useZipLasat((f) => { setMeniu(null); setCerere({ fel: 'fisier', fisier: f }); });\n", "", 'e2e',
+o('Z01', 'src/extensii/Extensii.tsx', "  useZipLasat((f) => { setMeniu(null); cereInstalare({ fel: 'fisier', fisier: f }); });\n", '', 'e2e',
   'un .zip de extensie lăsat pe planșă ajunge la Import')
 o('Z02', DE, "      tinta.dispatchEvent(new DragEvent('dragleave', { bubbles: true }));\n", "", 'e2e',
   'planșa rămâne cu „Lasă aici” după ce extensia a fost luată')

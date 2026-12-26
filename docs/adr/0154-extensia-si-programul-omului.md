@@ -376,6 +376,60 @@ Probele întâi, roșii pe `1eb962830`: în browser, versiunea nouă instalată 
 (`extensii.pachet.test.ts`), descărcarea și lucrarea aplicației prin poartă și inventarul serviciilor
 (`extensii.poarta.test.ts`, 20). Textele confirmării, cu „(extensie)”, în probele senderului prin extensie.
 
+**Invariantele porții (26.12, felia 3.Bu-12).** După douăsprezece runde, fiecare cu un caz nou din aceeași familie (o cale care
+deschide un dialog modal, schimbă fereastra sau acoperă Oprește cât mașina se mișcă), familia se închide prin două reguli,
+fiecare cu proba ei generală, condusă de inventar:
+
+1. **Nicio intrare care nu vine de la omul din fața ecranului nu deschide un dialog modal, nu schimbă fereastra și nu acoperă
+   Oprește cât mașina se mișcă.** Intrările sunt inventarul extensie → interfață (`INTRARI_EXTENSIE`) și, nou,
+   inventarul paginii (`INTRARI_PAGINA`: ancorele `#instaleaza=`, `#biblioteca=`, `#biblioteca` și lucrările aplicației care a
+   deschis fila). Proba (`test/e2e/extensii.invariante.spec.ts`) le provoacă pe toate, cu o lucrare în mers, apoi în pauză,
+   apoi cu legătura pierdută și axul pornit, la 1280 × 720, 390 × 800 și 360 × 640 (fontul lat): după fiecare, nicio fereastră
+   modală (`.aplicatie[inert]`, `aria-modal`), fereastra tot Mașina, iar la centrul lui Oprește (cu legătura pierdută, al lui
+   „Mașina simulată”) `elementFromPoint` dă chiar butonul, cu banda strânsă și cu lista desfăcută. O intrare nouă în inventar
+   fără provocarea ei face proba să cadă (tipul cere toate cheile, iar o probă unitară compară cheile).
+2. **Orice fereastră modală deschisă de om cât mașina se mișcă are o ieșire, Escape și un buton, în orice stare a ei**, și cât
+   lucrează (descarcă, verifică). Proba deschide fiecare fereastră a extensiilor de două ori (biblioteca, refuzul „după lucrare”,
+   linkul din bandă, lucrarea primită cât se verifică, întrebarea închiderii, confirmarea reluării) și o închide o dată cu
+   Escape, o dată cu butonul ei. Și o regulă de construcție: **un dialog nu așteaptă niciodată o cerere din bandă.**
+
+**A unsprezecea recenzie (26.12, felia 3.Bu-12).** Cele două recenzii ale lui 3.Bu-10 și 3.Bu-11 (`98fc3c380`) au găsit trei
+lucruri importante aduse de felie și câteva ale siguranței. Reparate, după invariantele de mai sus:
+
+- **Actualizarea cu lucru nesalvat cât mașina se mișcă bloca aplicația:** fereastra instalării aștepta întrebarea închiderii,
+  pusă în bandă sub fereastra modală. Acum, cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează: din
+  meniu, din bibliotecă, dintr-un fișier, dintr-un `.zip` lăsat pe pagină și dintr-un link, refuzul „după lucrare” vine înaintea
+  oricărei ferestre (`cereInstalare`, fereastra `DupaLucrare`, cu Închide și Escape), iar `inainte` întoarce `dupa-lucrare`
+  (`RaspunsInainte`) chiar înaintea salvărilor extensiei. Renunță și Escape merg în orice pas al instalării (și cât se descarcă
+  pachetul, și cât își salvează extensia lucrul): semnalul ferestrei (`AbortController`) oprește întrebarea și scrierea.
+- **Dialogul lucrării se închidea pentru altă cerere:** verificarea unei cereri înlocuite, terminată după, închidea dialogul
+  cererii noi, iar cererea nouă rămânea „cea care așteaptă”, fără dialog, deci extensiile primeau `ocupat` pentru totdeauna, iar
+  o lucrare a aplicației care a deschis fila deschidea dialogul direct, peste Oprește. Acum dialogul se închide doar dacă încă
+  arată cererea lui (`onInchide(c)`), cheia lui e numărul cererii, iar Renunță și Escape merg și cât se verifică fișierele.
+- **Pe telefon, lista benzii acoperea Oprește:** lista se așază, la fiecare cadru cât e deschisă, între butoanele de sub mâna
+  omului (`data-sub-mana`: Oprește, Pauza, eliberarea, conectarea) și bara de jos, ori, când acolo nu încape, deasupra lor
+  (prin CSSOM, fără stiluri scrise în pagină, pe care CSP-ul le oprește).
+- **Pe banda de un rând, un nume lung tăia „(extensie)”:** cine a cerut („Extensie”, „Aplicație”, „Link”, cu semnul) stă înaintea
+  textului, fără să se strângă; textul întreg e în sfat.
+- **Legătura pierdută lăsa poarta deschisă:** sesiunea ține `oprireNeconfirmata` când legătura se închide fără o oprire
+  confirmată (o lucrare pornită, o procedură, o comandă în drum, un raport care nu e `Idle` / `Alarm` proaspăt, axul pornit sau
+  nespus); `masinaSeMisca` o socotește în mișcare până la o reconectare cu mașina oprită, ori până la „Mașina s-a oprit”, în
+  fereastra Mașina.
+- **`masina.incarca` citea programul pe firul principal înaintea oricărei uși** (32 MB: ~3 s). Acum judecata porții vine
+  întâi: peste un alt program, datele se citesc abia când ușa se deschide (clicul omului); într-un sender gol, cât mașina se
+  mișcă, nu se citesc (`in-miscare`); câte o citire în curs pe extensie (`ocupat`). Citirea într-un worker n-a încăput în felie.
+- **Ancorele deschideau ferestre modale fără poartă:** trec prin poartă, ca fel nou al benzii, `link` („Link”, cu Deschide).
+- Mărunțișurile: „Deschide” cerut de om după o instalare aduce extensia în față (`reluata` doar la redeschiderea singură);
+  piesele trimise cu un dialog deschis așteaptă în bandă, nu se pierd (banda nu mai minte „n-a trimis nicio piesă”); numele
+  aplicației care a deschis fila trece prin `NUME_OPRIT` (mutat în `numeOprit.ts`, singur), care prinde acum și U+00AD și
+  caracterele-etichetă U+E0000–E007F; `numeCurat` scoate ghilimelele („ ” « » “ ‟ ″) din numele fișierelor.
+
+Probele, scrise întâi: proba generală și a doua invariantă (`extensii.invariante.spec.ts`), actualizarea și instalarea cât
+mașina se mișcă și renunțarea în orice pas (`extensii.stari.spec.ts`), dialogul lucrării cu verificarea ținută
+(`primire.spec.ts`); unitar, legătura pierdută pe mașina simulată (`masina.oprire.test.ts`), inventarul paginii și citirea după
+ușă (`extensii.poarta.test.ts`), numele (`primireLucrare.test.ts`, `extensii.pachet.test.ts`, `extensii.descarcari.test.ts`).
+Probele care instalau o extensie după pornirea lucrării o instalează acum înaintea ei.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -409,6 +463,12 @@ Probele întâi, roșii pe `1eb962830`: în browser, versiunea nouă instalată 
   nu ține atunci mașina „în mișcare”.
 - Închisă de om (×) cât rulează o lucrare, fereastra extensiei lasă locul Proiectării, ca înainte; doar `host.inchide` duce în
   Mașina.
+- Programul trimis de o extensie se citește tot pe firul principal (felia 3.Bu-12), doar după judecata porții și câte unul pe
+  extensie; citirea într-un worker, ca la import, rămâne o felie a ei.
+- „Biblioteca extensiilor” cerută din paleta de comenzi trece prin aceeași ancoră (`#biblioteca`), deci cât mașina se mișcă
+  așteaptă și ea în bandă, ca un link (felia 3.Bu-12).
+- O scriere a extensiei deja începută în IndexedDB nu se oprește la Renunță: se termină (câteva milisecunde), iar lista se
+  vede la deschiderea următoare a meniului.
 
 ## Se redeschide dacă
 

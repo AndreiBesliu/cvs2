@@ -1547,13 +1547,13 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const [deImprimat, setDeImprimat] = useState<(DinEasy3Draw & { readonly k: number }) | null>(null);
   const [gazdaImprimanta] = useState(() => ({
     trimite: ((piese, de, usa) => {
-      // Ca la desenul propus (felia 3.Bu-11): nu peste un dialog deschis, nici când ușa se deschide mai târziu, din bandă.
-      if (ocupataPentruExtensii.current()) return 'ocupat';
+      // Ca la desenul propus (felia 3.Bu-11): nu peste un dialog deschis, nici când ușa se deschide mai târziu, din bandă. Cu un
+      // dialog deschis, piesele așteaptă în bandă (felia 3.Bu-12), ca să nu se piardă: „Din Easy 3Draw…” nu mai cere a doua oară.
       usa(() => {
         if (ocupataPentruExtensii.current()) return;
         deschideFereastra('imprimanta');
         setDeImprimat((x) => ({ piese, de, k: (x?.k ?? 0) + 1 }));
-      });
+      }, undefined, ocupataPentruExtensii.current());
       return null;
     }) as TrimiteImprimantaCarcasa,
   }));
@@ -2175,10 +2175,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       )}
       {cerereLucrare && (
         <DialogLucrare
-          key={cerereLucrare.lucrare.id}
+          key={cerereLucrare.nr}
           cerere={cerereLucrare}
           onPrimita={(l) => { setCerereLucrare(null); setLucrarePrimita(l); deschideFereastra('masina'); }}
-          onInchide={() => { setCerereLucrare(null); }}
+          onInchide={(c) => { setCerereLucrare((x) => (c === undefined || x === c ? null : x)); }}
         />
       )}
       </Suspense>

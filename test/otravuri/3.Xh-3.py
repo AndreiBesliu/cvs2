@@ -132,7 +132,7 @@ o('M04', EX, "    if (Date.now() - ultimulCatalog.current > 5000) incarcaBibliot
   'din paletă sau din link, catalogul nu se mai cere')
 o('M05', EX, "    if (Date.now() - ultimulCatalog.current > 5000) incarcaBiblioteca();", "    incarcaBiblioteca();", 'e2e',
   'catalogul abia cerut de meniu se cere a doua oară')
-o('M06', EX, "        if (/^[a-z0-9-]{1,40}$/.test(id)) deschideBiblioteca(id, true);", "        if (/^[a-z0-9-]{1,40}$/.test(id)) deschideBiblioteca(id, false);", 'e2e',
+o('M06', 'src/extensii/Extensii.tsx', "        if (/^[a-z0-9-]{1,40}$/.test(id)) usaLinkului('biblioteca', id)(() => { deschideBiblioteca(id, true); });", "        if (/^[a-z0-9-]{1,40}$/.test(id)) usaLinkului('biblioteca', id)(() => { deschideBiblioteca(id, false); });", 'e2e',
   'pagina deschisă dintr-un link nu spune că vine dintr-un link')
 o('M07', CS, ".meniu-extensii [role='menuitem'].rand-extensie {\n  flex-direction: row;\n  align-items: center;\n  justify-content: flex-start;", ".meniu-extensii [role='menuitem'].rand-extensie {\n  flex-direction: row;\n  align-items: center;", 'e2e',
   'rândul unei extensii instalate stă la mijlocul meniului')

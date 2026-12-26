@@ -33,7 +33,7 @@ import { textMarime } from './marimeText.ts';
 import { adresaCatalog, IntrebareScoatere, motivText, Noutati, Poate, textSursa } from './parti.tsx';
 import { Semn, useSemnInstalat } from './Semn.tsx';
 import { adresaSemnCatalog } from './semn.ts';
-import type { CerereInstalare } from './tipuri.ts';
+import type { CerereInstalare, Inainte } from './tipuri.ts';
 
 /** Catalogul, cum îl vede fereastra: se încarcă (sau încă necerut), a venit, fără rețea, ori un defect al publicării. */
 export type CatalogVazut =
@@ -85,7 +85,7 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
   readonly onCere: (c: CerereInstalare | 'fisier') => void;
   readonly onDefect: (e: Error) => void;
   /** Înaintea scrierii unei versiuni noi peste extensia deschisă (ADR 0232 §A.2); `false`: nu se instalează nimic. */
-  readonly inainte: ((id: string) => Promise<boolean>) | undefined;
+  readonly inainte: Inainte | undefined;
 }): ReactNode {
   const [fila, setFila] = useState<Fila>(cerere.fila ?? 'toate');
   // Fără catalog (fără internet ori stricat), cu extensii instalate: fereastra trece singură pe „Instalate” (ADR 0232 §B.8),
@@ -226,7 +226,10 @@ export function FereastraBiblioteca({ cerere, catalog, instalate, limba, acoperi
   /** Instalarea sau actualizarea dintr-un clic, în pagină: descărcarea verificată, scrierea, apoi lista celor instalate. */
   const instaleaza = async (rand: RandBiblioteca, cum: 'instalata' | 'actualizata'): Promise<void> => {
     setProgres((p) => ({ ...p, [rand.id]: { fel: 'lucreaza' } }));
-    if (inainte && !await inainte(rand.id)) {
+    const da = inainte ? await inainte(rand.id) : 'da';
+    // Cât mașina se mișcă (felia 3.Bu-12): nicio instalare și nicio actualizare, cu motivul lângă rând.
+    if (da === 'dupa-lucrare') { setProgres((p) => ({ ...p, [rand.id]: { fel: 'eroare', text: t('extensii.dupa-lucrare.text'), motiv: 'dupa-lucrare' } })); return; }
+    if (da === 'nu') {
       setProgres((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== rand.id)));
       return;
     }

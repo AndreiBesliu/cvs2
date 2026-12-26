@@ -63,8 +63,7 @@ o('X11', EXT, "    inchideCuGrija(() => { setDeschisa(x); });\n", "    setDeschi
   'altă extensie o înlocuiește pe cea nesalvată fără întrebare')
 # 3.Bs (23.12): mutată pe codul de azi (db4e0871b, ADR 0232 §A.2: întrebarea vine înaintea instalării, în
 # `inainteDeInlocuire`, iar „Închide oricum” e ținut în `aprobata`): versiunea nouă trece ca după „Închide oricum”.
-o('X12', EXT, "      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return true; }\n",
-  "      if (!h.nesalvat() || true) { aprobata.current = { id, oricum: true }; return true; }\n", 'e2e',
+o('X12', 'src/extensii/Extensii.tsx', "      if (!h.nesalvat()) { aprobata.current = { id, oricum: false }; return 'da'; }\n", "      if (!h.nesalvat() || true) { aprobata.current = { id, oricum: true }; return 'da'; }\n", 'e2e',
   'o versiune nouă închide extensia nesalvată fără întrebare')
 # contul
 o('X13', EXT, "  useEffect(() => aboneazaCont(() => { trimiteContext.current?.(); }), []);\n",

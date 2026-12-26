@@ -48,7 +48,12 @@ export function DialogLucrare({ cerere, onPrimita, onInchide }: {
   readonly cerere: CerereLucrare;
   /** Lucrarea verificată; cel care a trimis și-a primit deja răspunsul. */
   readonly onPrimita: (l: LucrarePrimita) => void;
-  readonly onInchide: () => void;
+  /**
+   * Dialogul cererii `c` se închide: gazda îl închide doar dacă încă arată cererea aceea (felia 3.Bu-12). Altfel, verificarea unei
+   * cereri înlocuite, terminată după, închidea dialogul cererii noi, iar cererea nouă rămânea „cea care așteaptă” fără dialog.
+   * Fără cerere: dialogul de rezervă (bucata lui n-a venit), închis oricum.
+   */
+  readonly onInchide: (c?: CerereLucrare) => void;
 }): ReactNode {
   useLimba();
   const [verific, setVerific] = useState(false);
@@ -58,12 +63,14 @@ export function DialogLucrare({ cerere, onPrimita, onInchide }: {
     const r = await verificaLucrare(l);
     // Cererea nu mai e a dialogului (a răspuns altcineva între timp): dialogul se închide fără ea.
     if (raspundeLa(cerere, r)) onPrimita({ id: l.id, titlu: l.titlu, de_la: l.de_la, origine, ...r });
-    else onInchide();
+    else onInchide(cerere);
   };
-  // „Renunță” și Escape închid dialogul oricum (felia 3.Bu-10): o cerere înlocuită și-a primit deja „renuntat”.
-  const nu = (): void => { raspundeLa(cerere, null); onInchide(); };
-  // Escape răspunde „Nu”, oriunde ar fi focusul (felia 3.Aw), dar nu cât se verifică fișierele.
-  useEscapeFereastra(nu, !verific);
+  // „Renunță” și Escape închid dialogul oricum (felia 3.Bu-10): o cerere înlocuită și-a primit deja „renuntat”. Și cât se verifică
+  // fișierele (felia 3.Bu-12): orice dialog deschis cât mașina se mișcă are o ieșire, în orice stare; verificarea terminată după
+  // nu mai găsește cererea (`raspundeLa` dă fals) și nu mai închide nimic al altei cereri.
+  const nu = (): void => { raspundeLa(cerere, null); onInchide(cerere); };
+  // Escape răspunde „Nu”, oriunde ar fi focusul (felia 3.Aw).
+  useEscapeFereastra(nu, true);
   const aplicatie = l.de_la.versiune ? `${l.de_la.aplicatie} ${l.de_la.versiune}` : l.de_la.aplicatie;
   return (
     <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="lucrare-titlu" data-testid="dialog-lucrare">
@@ -81,7 +88,7 @@ export function DialogLucrare({ cerere, onPrimita, onInchide }: {
           <button type="button" data-masina="lucrare-primeste" autoFocus disabled={verific} onClick={() => { void primeste(); }}>
             {t('masina.lucrare.primeste')}
           </button>
-          <button type="button" data-masina="lucrare-renunta" disabled={verific} onClick={nu}>{t('masina.lucrare.renunta')}</button>
+          <button type="button" data-masina="lucrare-renunta" onClick={nu}>{t('masina.lucrare.renunta')}</button>
         </div>
       </div>
     </div>

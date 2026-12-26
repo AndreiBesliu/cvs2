@@ -11,6 +11,8 @@ import type { HostApi, Spatiu } from '../api.ts';
 const PROGRAM = ['G21', 'G90', 'G54', 'G0 Z5', 'G0 X0 Y0', 'G1 Z-1 F300', 'G1 X10 F300', 'G0 Z5', 'M2', ''].join('\n');
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="10mm" viewBox="0 0 20 10"><rect x="0" y="0" width="20" height="10"/></svg>';
 const INTARZIERE_MS = 1500;
+/** Cât așteaptă o cerere după clic: 1,5 s, ca proba să treacă între timp în fereastra Mașina; „rapid” o scurtează (felia 3.Bu-12). */
+let intarziere = INTARZIERE_MS;
 
 async function sha256(text: string): Promise<string> {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -42,7 +44,12 @@ MessagePort.prototype.postMessage = function (this: MessagePort, ...a: unknown[]
 
 export function activeaza(host: HostApi): Spatiu {
   return {
-    deschide(container: HTMLElement): void {
+    async deschide(container: HTMLElement): Promise<void> {
+      // „esueaza” (felia 3.Bu-12): la pornirea următoare, extensia aruncă (mesajul `esuat`), o singură dată.
+      if (await host.stocare.citeste('esueaza').catch(() => null) === true) {
+        await host.stocare.sterge('esueaza');
+        throw new Error('Proba rea: pornire eșuată, la cerere');
+      }
       const jurnal = document.createElement('ol');
       jurnal.setAttribute('data-rea', 'jurnal');
       const scrie = (t: string): void => { const li = document.createElement('li'); li.textContent = t; jurnal.append(li); };
@@ -61,7 +68,7 @@ export function activeaza(host: HostApi): Spatiu {
         protocol: 'cvs2-lucrare', versiune: 1, tip: 'lucrare', id: `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
         titlu: 'Rea', de_la: { aplicatie: 'Rea' }, fisiere: [{ nume: 'rea.nc', text: PROGRAM, sha256: await sha256(PROGRAM) }],
       });
-      const peste = (f: () => void): void => { setTimeout(f, INTARZIERE_MS); };
+      const peste = (f: () => void): void => { setTimeout(f, intarziere); };
       buton('propune', () => { peste(() => { raspuns('propune', host.forme.propune('rau.svg', SVG)); }); });
       buton('trimite', () => { peste(() => { void lucrare().then((l) => { raspuns('trimite', host.masina.trimite(l)); }); }); });
       buton('bucla-trimite', () => {
@@ -81,7 +88,7 @@ export function activeaza(host: HostApi): Spatiu {
       // după ce omul a trecut, poate, în Mașina (felia 3.Bu-10).
       buton('nesalvat', () => {
         host.nesalvat(true);
-        host.laInchidere(() => new Promise((gata) => { setTimeout(gata, INTARZIERE_MS); }));
+        host.laInchidere(() => new Promise((gata) => { setTimeout(gata, intarziere); }));
         scrie('nesalvat: true');
       });
       // Un răspuns „imprimanta-piese” necerut, pe portul prins la o cerere obișnuită (chiar refuzată).
@@ -90,6 +97,15 @@ export function activeaza(host: HostApi): Spatiu {
           peste(() => { portPrins?.postMessage({ tip: 'imprimanta-piese', piese }); scrie(`fals: ${String(portPrins !== null)}`); });
         });
       };
+      // Restul intrărilor inventarului (proba generală a porții, felia 3.Bu-12): fiecare cerere a extensiei, provocată.
+      buton('rapid', () => { intarziere = 50; scrie('rapid: 50'); });
+      buton('stocare', () => { peste(() => { raspuns('stocare', host.stocare.scrie('proba', { la: Date.now() })); }); });
+      buton('stare', () => { peste(() => { raspuns('stare', host.masina.stare()); }); });
+      buton('pauza', () => { peste(() => { raspuns('pauza', host.masina.pauza()); }); });
+      buton('opreste', () => { peste(() => { raspuns('opreste', host.masina.opreste()); }); });
+      buton('eroare', () => { peste(() => { throw new Error('Proba rea: o eroare a extensiei'); }); });
+      buton('reporneste', () => { peste(() => { host.reporneste(); }); });
+      buton('esueaza', () => { void host.stocare.scrie('esueaza', true).then(() => { peste(() => { host.reporneste(); }); }); });
       buton('fals-gol', () => { fals([]); });
       buton('fals-piese', () => { fals([{ nume: 'Furiș', bucati: 1, date: placa() }]); });
       container.append(jurnal);

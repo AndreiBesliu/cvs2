@@ -7,6 +7,8 @@
 import { inFlux, refuzReia, refuzStart } from '../machine/flux.ts';
 import { indicatorLucrare, lucrareInceputa } from '../machine/indicator.ts';
 import { incarcaProgram, type ProgramIncarcat } from '../machine/program.ts';
+
+type ProgramIncarcatSauRefuz = Awaited<ReturnType<typeof incarcaProgram>>;
 import { inCurs, type SesiuneMasina, type StareSesiune } from '../machine/sesiune.ts';
 import type { CerereConfirmare } from './ConfirmareMasina.tsx';
 import type { MasinaPentruExtensii, PoartaUi, RezultatMasina, StareMasinaExtensie } from './lucrare.ts';
@@ -58,6 +60,8 @@ export function refuzPornire(st: StareSesiune, permis: boolean): string | null {
  * oprește.
  */
 export function masinaSeMisca(st: StareSesiune): boolean {
+  // Legătura pierdută fără o oprire confirmată (felia 3.Bu-12): mașina poate merge mai departe din bufferul ei.
+  if (st.oprireNeconfirmata === true) return true;
   if (st.conexiune !== 'conectat') return false;
   const f = st.flux;
   if (lucrareInceputa(f.faza) || inFlux(f.faza) || inCurs(st.procedura) || f.inZbor.length > 0 || f.coada.length > 0) return true;
@@ -168,6 +172,8 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
   // `id` e identitatea extensiei (din manifest, unică la instalare); `extensie`, numele ei, doar de arătat (recenzia lui 3.Bu:
   // două extensii pot avea același nume).
   let incarcatDe: { readonly program: ProgramIncarcat; readonly extensie: string; readonly id: string } | null = null;
+  /** Extensiile care își citesc acum programul (`incarca`): câte o citire pe extensie (felia 3.Bu-12). */
+  const citesc = new Set<string>();
   // Programul de la o extensie pe care omul l-a confirmat: „Da” într-o confirmare de pornire (a extensiei sau a ferestrei), urmat
   // de o pornire primită de flux (`pornireaPrimita`; felia 3.Bu-6). O pornire refuzată îl lasă de verificat la Pornește-ul următor.
   let confirmat: ProgramIncarcat | null = null;
@@ -255,51 +261,77 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMa
     stare: () => stareMasina(s.stare(), f.nume()),
     aboneaza: (g) => s.aboneaza(g),
     seMisca: () => masinaSeMisca(s.stare()),
-    incarca: async (nume, octeti, extensie, id = extensie, poarta = ACUM) => {
+    incarca: async (nume, date, extensie, id = extensie, poarta = ACUM) => {
       const inainte = ocupat();
       if (inainte) return inainte;
+      // O singură citire în curs pe extensie (felia 3.Bu-12): un program mare (32 MB, ~3 s pe firul principal) nu se citește de
+      // mai multe ori deodată.
+      if (citesc.has(id)) return { ok: false, cod: 'ocupat' };
       const anulare = anulari.get(id) ?? 0;
-      const rez = await incarcaProgram(octeti, { sursa: 'fisier' });
-      if ((anulari.get(id) ?? 0) !== anulare) return { ok: false, cod: 'renuntat' };
-      if (!rez.ok) return { ok: false, cod: `program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie + 1}`}` };
-      const dupa = ocupat();
-      if (dupa) return dupa;
-      const pune = (): RezultatMasina => {
-        s.eveniment({ tip: 'incarca', program: rez.program });
-        if (s.stare().flux.program !== rez.program) return { ok: false, cod: 'faza' };
-        incarcatDe = { program: rez.program, extensie, id };
-        f.incarcat(nume, extensie);
-        return { ok: true, rezultat: { nume, sha256: rez.program.sha256, linii: rez.program.numar } };
+      const anulata = (): boolean => (anulari.get(id) ?? 0) !== anulare;
+      /** Citirea și judecata programului, abia când e nevoie de el; `null`: cererea s-a anulat între timp. */
+      const citeste = async (): Promise<ProgramIncarcatSauRefuz | null> => {
+        citesc.add(id);
+        try {
+          // O citire căzută (extensia oprită între timp, ori datele care nu se mai pot citi): cererea se oprește, fără program.
+          const octeti = typeof date === 'function' ? await date().catch(() => null) : date;
+          if (octeti === null || anulata()) return null;
+          const rez = await incarcaProgram(octeti, { sursa: 'fisier' });
+          return anulata() ? null : rez;
+        } finally {
+          citesc.delete(id);
+        }
       };
+      const pune = (program: ProgramIncarcat): RezultatMasina => {
+        s.eveniment({ tip: 'incarca', program });
+        if (s.stare().flux.program !== program) return { ok: false, cod: 'faza' };
+        incarcatDe = { program, extensie, id };
+        f.incarcat(nume, extensie);
+        return { ok: true, rezultat: { nume, sha256: program.sha256, linii: program.numar } };
+      };
+      const refuzProgram = (rez: Extract<ProgramIncarcatSauRefuz, { readonly ok: false }>): RezultatMasina =>
+        ({ ok: false, cod: `program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie + 1}`}` });
       // Peste un program al omului sau al altei extensii, omul confirmă înlocuirea (auditul din 21.12, constatarea 10): altfel
       // o extensie putea schimba, sub același nume, programul pe care omul tocmai l-a verificat, iar Pornește îl rula.
       const curent = s.stare().flux.program;
       const al = deLaAcum();
-      if (curent === null || al?.id === id) return pune();
-      // Confirmarea ajunge la om prin `poarta`: cât mașina se mișcă, așteaptă în banda extensiilor (felia 3.Bu-9); arătată, judecă
-      // din nou ce arată.
+      if (curent === null || al?.id === id) {
+        // Judecata porții înaintea citirii (felia 3.Bu-12): cât mașina se mișcă, programul nu se citește pe firul principal.
+        if (masinaSeMisca(s.stare())) return { ok: false, cod: 'in-miscare' };
+        const rez = await citeste();
+        if (rez === null) return { ok: false, cod: 'renuntat' };
+        if (!rez.ok) return refuzProgram(rez);
+        return ocupat() ?? pune(rez.program);
+      }
+      // Confirmarea ajunge la om prin `poarta`: cât mașina se mișcă, așteaptă în banda extensiilor (felia 3.Bu-9); programul se
+      // citește abia când ușa se deschide (clicul omului, ori pe loc cu mașina oprită; felia 3.Bu-12), apoi judecă din nou.
       return new Promise((rezolva) => {
         poarta(() => {
-          if ((anulari.get(id) ?? 0) !== anulare) { rezolva({ ok: false, cod: 'renuntat' }); return; }
+          if (anulata()) { rezolva({ ok: false, cod: 'renuntat' }); return; }
           if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }
-          if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }
-          if (lucrareInceputa(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'in-lucru' }); return; }
-          const c: CerereConfirmare = {
-            nr: ++nrConfirmare, fel: 'incarca', extensie, id, program: rez.program, nume, eveniment: 'start', linie: 1,
-            wifi: s.stare().transport === 'retea', inlocuit: { program: curent, nume: f.nume(), deLa: al?.extensie ?? null },
-            raspunde: (da) => {
-              if (cerere !== c) return;
-              cerere = null;
-              f.confirmare(null);
-              if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }
-              // Confirmarea e a programului înlocuit arătat: altul încărcat între timp nu se mai înlocuiește.
-              if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }
-              if (lucrareInceputa(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'in-lucru' }); return; }
-              rezolva(pune());
-            },
-          };
-          cerere = c;
-          f.confirmare(c);
+          void citeste().then((rez) => {
+            if (rez === null) { rezolva({ ok: false, cod: 'renuntat' }); return; }
+            if (!rez.ok) { rezolva(refuzProgram(rez)); return; }
+            if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }
+            if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }
+            if (lucrareInceputa(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'in-lucru' }); return; }
+            const c: CerereConfirmare = {
+              nr: ++nrConfirmare, fel: 'incarca', extensie, id, program: rez.program, nume, eveniment: 'start', linie: 1,
+              wifi: s.stare().transport === 'retea', inlocuit: { program: curent, nume: f.nume(), deLa: al?.extensie ?? null },
+              raspunde: (da) => {
+                if (cerere !== c) return;
+                cerere = null;
+                f.confirmare(null);
+                if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }
+                // Confirmarea e a programului înlocuit arătat: altul încărcat între timp nu se mai înlocuiește.
+                if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }
+                if (lucrareInceputa(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'in-lucru' }); return; }
+                rezolva(pune(rez.program));
+              },
+            };
+            cerere = c;
+            f.confirmare(c);
+          });
         }, () => { rezolva({ ok: false, cod: 'renuntat' }); });
       });
     },

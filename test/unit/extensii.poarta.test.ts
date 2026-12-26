@@ -23,7 +23,7 @@ import { servesteFormele } from '../../src/extensii/forme.ts';
 import { servesteImprimanta } from '../../src/extensii/imprimanta.ts';
 import { servesteDescarcarile } from '../../src/extensii/descarcari.ts';
 import { servesteMasina, type ServiciiMasina } from '../../src/extensii/masina.ts';
-import { cereriImprimanta, creeazaPoarta, esteMesajCadru, INTRARI_EXTENSIE, type FelBanda, type IntrareExtensie, type Poarta } from '../../src/extensii/poarta.ts';
+import { cereriImprimanta, creeazaPoarta, esteMesajCadru, INTRARI_EXTENSIE, INTRARI_PAGINA, type FelBanda, type IntrareExtensie, type Poarta } from '../../src/extensii/poarta.ts';
 import { gazdePrinPoarta, intrebareaInchiderii, type CarcasaExtensii } from '../../src/extensii/poartaGazde.ts';
 import { ascultaPrimirea, cereDeLaExtensie, OCUPAT, raspundeLa, type CerereLucrare } from '../../src/app/cererileLucrarii.ts';
 import { ANCORA, type FereastraPrimire } from '../../src/app/primireLucrare.ts';
@@ -343,6 +343,8 @@ const PROBE: Record<CuPoarta, () => Promise<void>> = {
     assert.deepEqual(b.ui, []);
     assert.deepEqual(banda(b.p), ['confirmare:incarca:proba.nc']);
     b.p.deschide('confirmare');
+    // Programul se citește abia când ușa se deschide (felia 3.Bu-12), apoi vine confirmarea.
+    await panaCand(() => b.ui.length > 0, 'confirmarea arătată, după citire');
     assert.deepEqual(b.ui, ['confirmare:incarca']);
     b.confirmari.at(-1)?.raspunde(true);
     assert.equal((await r).ok, true);
@@ -551,4 +553,50 @@ test('o confirmare care așteaptă în bandă nu oprește Pornește-ul omului; c
   incarca = true;
   confirmari.at(-1)?.raspunde(true);
   assert.deepEqual(await p, { ok: false, cod: 'se-incarca' });
+});
+
+test('inventarul paginii: fiecare ancoră a extensiilor (Extensii.tsx) și lucrarea aplicației care a deschis fila au locul lor în `INTRARI_PAGINA` (felia 3.Bu-12)', () => {
+  const sursa = readFileSync(new URL('../../src/extensii/Extensii.tsx', import.meta.url), 'utf8');
+  const ancore = [...sursa.matchAll(/^const ANCORA_[A-Z]+ = '([^']+)';/gm)].map((x) => x[1]);
+  assert.deepEqual(ancore, ['#instaleaza=', '#biblioteca=', '#biblioteca']);
+  assert.deepEqual(Object.keys(INTRARI_PAGINA).filter((k) => k.startsWith('ancora:')).sort(),
+    ['ancora:biblioteca', 'ancora:biblioteca-fereastra', 'ancora:instaleaza']);
+  // Fiecare ancoră trece prin ușa linkului: în bandă, cât mașina se mișcă.
+  assert.equal([...sursa.matchAll(/usaLinkului\('(instalare|biblioteca|fereastra)'/g)].length, 3);
+  assert.equal(ANCORA, '#primeste-lucrare');
+  assert.deepEqual(INTRARI_PAGINA['opener:lucrare'], ['lucrare']);
+});
+
+test('`masina.incarca` peste alt program: datele se citesc abia când ușa se deschide; cât mașina se mișcă, într-un sender gol nu se citesc (felia 3.Bu-12)', async () => {
+  // Peste programul omului, cu mașina în jog: confirmarea așteaptă în bandă, iar datele nu s-au citit încă.
+  const b = banc(JOG());
+  let citite = 0;
+  const date = async (): Promise<Uint8Array> => { citite += 1; return new TextEncoder().encode(PROGRAM); };
+  const r = b.m.incarca('proba.nc', date, EXT.nume, EXT.id, b.g.usaMasina('confirmare', { ce: 'incarca', fisier: 'proba.nc' }));
+  await panaCand(() => b.p.elemente().length > 0, 'confirmarea, în bandă');
+  assert.equal(citite, 0, 'datele nu se citesc înaintea clicului omului');
+  b.p.deschide('confirmare');
+  await panaCand(() => b.ui.length > 0, 'confirmarea arătată');
+  assert.equal(citite, 1);
+  b.confirmari.at(-1)?.raspunde(false);
+  assert.deepEqual(await r, { ok: false, cod: 'renuntat' });
+  // Într-un sender gol, cât mașina se mișcă: refuzul, fără nicio citire.
+  const g = banc(sesiune({ ...OPRITA(), program: null, raport: raport('Jog') }));
+  let citite2 = 0;
+  assert.deepEqual(await g.m.incarca('gol.nc', async () => { citite2 += 1; return new TextEncoder().encode(PROGRAM); }, EXT.nume, EXT.id), { ok: false, cod: 'in-miscare' });
+  assert.equal(citite2, 0);
+  // Cu mașina oprită: o singură citire în curs pe extensie; a doua cerere, cât prima citește, e „ocupat”.
+  const o = banc(sesiune({ ...OPRITA(), program: null }));
+  let elibereaza = (): void => {};
+  const tinut = new Promise<void>((x) => { elibereaza = x; });
+  const prima = o.m.incarca('a.nc', async () => { await tinut; return new TextEncoder().encode(PROGRAM); }, EXT.nume, EXT.id);
+  assert.deepEqual(await o.m.incarca('b.nc', new TextEncoder().encode(PROGRAM), EXT.nume, EXT.id), { ok: false, cod: 'ocupat' });
+  elibereaza();
+  assert.equal((await prima).ok, true);
+});
+
+test('masinaSeMisca: legătura pierdută fără o oprire confirmată ține poarta închisă (felia 3.Bu-12)', () => {
+  assert.equal(masinaSeMisca(sesiune(OPRITA(), { conexiune: 'deconectat' })), false);
+  assert.equal(masinaSeMisca(sesiune(OPRITA(), { conexiune: 'deconectat', oprireNeconfirmata: true })), true);
+  assert.equal(masinaSeMisca(sesiune(OPRITA(), { conexiune: 'deconectat', oprireNeconfirmata: false })), false);
 });

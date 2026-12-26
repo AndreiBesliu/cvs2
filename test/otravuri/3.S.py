@@ -61,5 +61,6 @@ o('E05', APP, " setLucrarePrimita(l); deschideFereastra('masina'); }}", ' setLuc
 o('E06', PAN, "x.cod === 'hash' ? t('masina.refuz.hash-primit') : textRefuz(x)", 'textRefuz(x)', 'e2e', 'amprenta greșită spune „exportă din nou”')
 o('E07', PAN, 'const x = lucrarePrimita.acceptate[primitAles];', 'const x = lucrarePrimita.acceptate[0];', 'e2e', 'alegerea fișierului ignorată')
 # 3.Bs (23.12): mutată pe codul de azi (7dd7b9a8b, 3.Aw: Escape trece prin `useEscapeFereastra`)
-o('E08', DIA, '  useEscapeFereastra(nu, !verific);', '  useEscapeFereastra(nu, false);', 'e2e', 'Escape nu mai renunță')
+o('E08', 'src/app/DialogLucrare.tsx', '  useEscapeFereastra(nu, true);', '  useEscapeFereastra(nu, false);', 'e2e',
+  'Escape nu mai renunță')
 # 3.Bs (23.12): ancorele unor otrăvuri, mutate pe codul de azi de triaj (doar spațiile sau fișierul s-au schimbat, ori ancora apărea de mai multe ori): E04.

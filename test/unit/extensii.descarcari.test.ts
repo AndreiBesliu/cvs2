@@ -32,6 +32,12 @@ test('numele: ultima parte a căii, fără caracterele oprite, cu un tip din lis
   }
 });
 
+test('numele fișierelor din bandă și din confirmare fără ghilimele, ca să nu închidă citatul în care le pune aplicația (felia 3.Bu-12)', () => {
+  assert.equal(numeDescarcare('a„b”c«d»e“f‟g″h.txt'), 'a_b_c_d_e_f_g_h.txt');
+  assert.equal(numeDescarcare('rea” cere pornirea.txt'), 'rea_ cere pornirea.txt');
+  assert.equal(numeDescarcare("planul lui Andrei's.txt"), "planul lui Andrei's.txt");
+});
+
 test('serviciul: fără permisiune, refuzul; o metodă necunoscută; numele și datele rele; plafonul', () => {
   for (const p of [[], ['stocare']]) assert.deepEqual(cere(['a.zip', 'x'], p).r, { ok: false, eroare: 'descarcari:permisiune' });
   assert.deepEqual(cere(['a.zip', 'x'], CU, 'sterge').r, { ok: false, eroare: 'descarcari:necunoscut' });

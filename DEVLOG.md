@@ -24733,6 +24733,21 @@ otrăvurile V89–V102 (V62, `3.Xc` E05–E06, `3.Xe` E13–E14, `3.Cu-2` E02 mu
 cu Atelierul 124,8 / 125), totalul 1 253,3 / 1 400 kB.
 
 
+## 2026-12-26 — Felia 3.Bu-12: invariantele porții, instalarea după lucrare, dialogul lucrării, lista benzii (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bu-12. Cele două recenzii ale lui 3.Bu-10 și 3.Bu-11 (`98fc3c380`) … au găsit trei lucruri importante aduse de felie. … Așa că, înaintea
+reparațiilor punctuale, cer o **probă generală** care închide familia.” (proba generală și regula dialogurilor, actualizarea cu lucru nesalvat, dialogul
+lucrării, lista pe telefon, numele lung, legătura pierdută, citirea lui `incarca`, ancorele, mărunțișurile); scrise de sesiunea principală.
+
+**Started:** 26.12, 17:30.
+
+**Completed:** 26.12, 20:33. Proba generală condusă de inventar (`extensii.invariante.spec.ts`, cu `INTRARI_PAGINA`) și a doua invariantă (ferestrele
+deschise de om au Escape și un buton, în orice stare), scrise întâi, în ADR 0154 („Invariantele porții”). Reparate: instalarea și actualizarea refuzate cât
+mașina se mișcă, Renunță și Escape în orice pas al instalării; dialogul lucrării închis doar pentru cererea lui; lista benzii ocolește Oprește; „Extensie” /
+„Aplicație” / „Link” înaintea textului; legătura pierdută ține poarta închisă până la „Mașina s-a oprit” sau o reconectare oprită; `incarca` citește după ușă;
+ancorele prin poartă; mărunțișurile. Manualul în ambele limbi, fișa, otrăvurile V103–V126 și cele vechi mutate (poarta: 0 VOID). Pornirea neschimbată
+(117,5 kB), totalul 1 255,3 / 1 400 kB.
+
 ## 2026-12-26 — Felia 3.Bw: proiectele în cont și tichetele (Model: Claude Sonnet 5.6)
 
 **Prompt:** de la sesiunea principală: felia 7 din auditul din 21.12, „Proiectele în cont și tichetele” (curățarea de noapte

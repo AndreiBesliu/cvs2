@@ -12,7 +12,7 @@
  * controlerului, după un program și după o comandă G-code a omului, pe un Idle proaspăt; după palpare pune la loc starea modală
  * (`G91 G21 G38.2` → ce era), tot pe un Idle (după o alarmă, abia după `$X`).
  */
-import { cuPunctDeReluare, fluxNou, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
+import { cuPunctDeReluare, fluxNou, inFlux, pas, pleacaAcum, refuzManual, type Actiune, type CodRefuzFlux, type Eveniment, type Faza, type StareFlux } from './flux.ts';
 import { linieCurata } from './program.ts';
 import {
   comandaJog, comandaZero, modalDinGc, motivMiscare, pasPalpare, pornestePalpare, restaurarePalpare,
@@ -95,7 +95,24 @@ export type StareSesiune = {
    * își citește singură `$$`). null: încă neștiută (panoul arată atunci poziția cum vine); se uită la deconectare și la repornire.
    */
   readonly unitatiRaport: UnitatiRaport | null;
+  /**
+   * Legătura s-a pierdut fără o oprire confirmată (felia 3.Bu-12, ADR 0154): o lucrare pornită, o procedură, o comandă în drum,
+   * un raport de mișcare sau vechi, ori axul pornit sau nespus. Mașina poate merge mai departe din bufferul ei (sau freza se
+   * învârte), deci poarta extensiilor o socotește în mișcare până la o reconectare cu un raport `Idle` proaspăt și axul oprit, ori
+   * până la confirmarea omului (`confirmaOprirea`). Lipsă sau false: oprirea e confirmată.
+   */
+  readonly oprireNeconfirmata?: boolean;
 };
+
+/**
+ * Mașina e oprită de sigur, cât se poate ști din ce a spus controlerul: legată, fără lucrare pornită sau în drum, fără procedură,
+ * fără comenzi în drum sau în coadă, cu ultimul raport `Idle` (sau `Alarm`: GRBL a oprit tot) proaspăt și axul oprit (felia 3.Bu-12).
+ */
+export function oprireConfirmata(st: StareSesiune): boolean {
+  const f = st.flux;
+  return st.conexiune === 'conectat' && !cuPunctDeReluare(f.faza) && !inFlux(f.faza) && !inCurs(st.procedura)
+    && f.inZbor.length === 0 && f.coada.length === 0 && (f.raport?.stare === 'Idle' || f.raport?.stare === 'Alarm') && f.proaspat && f.ax === false;
+}
 
 export const PERIOADA_RAPORT_MS = 200;
 export const PERIOADA_PUBLICARE_MS = 100;
@@ -162,6 +179,13 @@ export class SesiuneMasina {
       () => { if (this.transport === t) this.datePierdute(t); },
     );
     this.ticker = this.ceas.setInterval(() => { this.eveniment({ tip: 'tic' }); }, PERIOADA_RAPORT_MS);
+    this.publica(true);
+  }
+
+  /** Omul confirmă că mașina s-a oprit, după o legătură pierdută fără o oprire confirmată (felia 3.Bu-12). */
+  confirmaOprirea(): void {
+    if (this.s.oprireNeconfirmata !== true || this.s.conexiune === 'conectat') return;
+    this.s = { ...this.s, oprireNeconfirmata: false };
     this.publica(true);
   }
 
@@ -359,6 +383,8 @@ export class SesiuneMasina {
   }
 
   private inchis(motiv: string | null): void {
+    // Fără o oprire confirmată, poarta extensiilor rămâne închisă și după închidere (felia 3.Bu-12): mașina poate merge mai departe.
+    const neconfirmata = this.s.oprireNeconfirmata === true || (this.s.conexiune === 'conectat' && !oprireConfirmata(this.s));
     if (this.ticker !== null) { this.ceas.clearInterval(this.ticker); this.ticker = null; }
     this.transport = null;
     this.aplica(pas(this.s.flux, { tip: 'deconectat' }));
@@ -371,7 +397,7 @@ export class SesiuneMasina {
     this.texteManuale.clear();
     this.s = {
       ...this.s, conexiune: 'deconectat', transport: null, eroare: motiv, wcsActiv: null, familie: null, alarma: null, repornire: false,
-      unitatiRaport: null,
+      unitatiRaport: null, ...(neconfirmata ? { oprireNeconfirmata: true } : {}),
     };
     this.jurnalizeaza('sesiune', '', motiv === null ? { cod: 'deconectat' } : { cod: 'port-inchis', motiv });
     this.publica(true);
@@ -380,6 +406,8 @@ export class SesiuneMasina {
   private aplica(r: { readonly stare: StareFlux; readonly actiuni: readonly Actiune[] }): void {
     const inainte = this.s.flux.faza;
     this.s = { ...this.s, flux: r.stare };
+    // Reconectată, mașina spune singură că s-a oprit: poarta extensiilor se deschide din nou (felia 3.Bu-12).
+    if (this.s.oprireNeconfirmata === true && oprireConfirmata(this.s)) this.s = { ...this.s, oprireNeconfirmata: false };
     // După un program (terminat sau întrerupt), WCS-ul poate fi altul (`M2` / `M30` îl readuc la G54).
     if ((IN_LUCRARE.has(inainte) || inainte === 'bariera') && (r.stare.faza === 'terminat' || r.stare.faza === 'pierdut')) this.citesteWcs = true;
     for (const a of r.actiuni) {

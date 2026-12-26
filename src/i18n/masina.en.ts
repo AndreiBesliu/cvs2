@@ -7,6 +7,8 @@ export const enMasina = {
   'masina.simulata': 'Simulated machine',
   'masina.simulata.titlu': 'A simulated GRBL 1.1h controller, only on the test instance: try the panel without a CNC.',
   'masina.viteza': 'Speed',
+  'masina.oprire-neconfirmata': 'The connection was lost while the machine could still be moving (a job, a command on its way or the spindle on). Extension requests wait in the strip until you reconnect with the machine stopped, or until you confirm it has stopped.',
+  'masina.confirma-oprirea': 'The machine has stopped',
   'masina.deconecteaza': 'Disconnect',
   'masina.conectat.serial': 'Connected to the serial port',
   'masina.conectat.simulat': 'Connected to the simulated machine',

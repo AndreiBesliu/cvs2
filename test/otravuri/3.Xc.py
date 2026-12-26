@@ -51,7 +51,8 @@ o('S05', MAS, 'TIPURI_PROGRAM.includes(tip) ? n : null', 'n', 'serviciu', 'orice
 o('S06', MAS, "      if (date === null) return refuz('date');\n", "      if (date === null) return refuz('nume');\n", 'serviciu', 'datele greșite, cu alt cod')
 o('S07', MAS, 'if (date.size > OCTETI_PROGRAM)', 'if (date.size > OCTETI_PROGRAM + 1)', 'serviciu', 'un octet peste plafon trece')
 o('S08', MAS, '      const m = await s.asteapta();\n', '      const m = s.masina();\n', 'serviciu', 'încărcarea nu montează fereastra Mașina')
-o('S09', 'src/extensii/masina.ts', 'din(await m.incarca(nume, octeti, ext.nume, ext.id, s.usa', 'din(await m.incarca(nume, octeti, ext.id, ext.id, s.usa', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
+o('S09', 'src/extensii/masina.ts', 'din(await m.incarca(nume, citeste, ext.nume, ext.id, s.usa', 'din(await m.incarca(nume, citeste, ext.id, ext.id, s.usa', 'serviciu',
+  'programul „de la” id, nu de la numele extensiei')
 # S10, mutată în 3.Bu-3 (24.12): pornirea și reluarea primesc și id-ul extensiei.
 o('S10', 'src/extensii/masina.ts', "return m ? din(await m[metoda](ext.nume, ext.id, s.usa?.('confirmare', { ce: metoda }) ?? PE_LOC)) : refuz('neconectat');", "return m ? din(await m[metoda](ext.nume, ext.id, s.usa?.('confirmare', { ce: metoda }) ?? PE_LOC)) : { ok: true, rezultat: null };", 'serviciu', 'pornirea fără fereastra Mașina „reușește”')
 o('S11', MAS, "return m ? din(m[metoda]()) : refuz('neconectat');", "return m ? din(m[metoda]()) : { ok: true, rezultat: null };", 'serviciu', 'oprirea fără fereastra Mașina „reușește”')

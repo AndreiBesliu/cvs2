@@ -12,9 +12,10 @@ export const lucrarePornita = semnal(false);
  * Cum ajunge la om ce face o extensie în interfață (ADR 0154, poarta extensiilor, felia 3.Bu-9): `fa` schimbă fereastra sau
  * deschide dialogul (pe loc cât mașina stă, altfel la clicul omului pe banda extensiilor); `renunta` (dacă cine a cerut așteaptă un
  * răspuns), când cererea nu mai așteaptă (înlocuită, „Renunță”, extensia oprită), îi răspunde „renunțat”. Carcasa face prin ea, nu direct,
- * orice schimbare cerută de o extensie.
+ * orice schimbare cerută de o extensie. `inBanda` (felia 3.Bu-12): în bandă oricum, și cu mașina oprită (piesele cerute de om,
+ * sosite cât e deschis un dialog, nu se pierd).
  */
-export type PoartaUi = (fa: () => void, renunta?: () => void) => void;
+export type PoartaUi = (fa: () => void, renunta?: () => void, inBanda?: boolean) => void;
 
 /** Starea mașinii, cum o vede o extensie (ADR 0160 §B): forma din `HostApi`, fără poziție, jurnal sau setări. */
 export type StareMasinaExtensie = StareMasina;
@@ -39,9 +40,11 @@ export interface MasinaPentruExtensii {
   seMisca(): boolean;
   /**
    * `extensie`: numele, de arătat; `id`: identitatea ei (implicit numele), după care se judecă „aceeași extensie”; `poarta`: cum
-   * ajunge la om confirmarea înlocuirii (implicit pe loc).
+   * ajunge la om confirmarea înlocuirii (implicit pe loc). `date`: octeții programului, ori citirea lor, făcută abia când e nevoie
+   * de ei (după judecata porții; peste un alt program, la clicul omului; felia 3.Bu-12). Cât mașina se mișcă, un program pus
+   * într-un sender gol nu se citește (`in-miscare`).
    */
-  incarca(nume: string, octeti: Uint8Array, extensie: string, id?: string, poarta?: PoartaUi): Promise<RezultatMasina>;
+  incarca(nume: string, date: Uint8Array | (() => Promise<Uint8Array>), extensie: string, id?: string, poarta?: PoartaUi): Promise<RezultatMasina>;
   /**
    * `extensie`: numele, de arătat; `id`: identitatea ei (implicit numele), după care se judecă anularea cererii; `poarta`: cum
    * ajunge la om confirmarea (implicit pe loc).

@@ -11,7 +11,7 @@
  *
  * Tot de aici vine fereastra „Biblioteca extensiilor” (`Biblioteca.tsx`): aceeași bucată la cerere.
  */
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
@@ -21,7 +21,7 @@ import type { RandBiblioteca } from '../../shared/biblioteca.ts';
 import { FereastraBiblioteca, type CatalogVazut } from './Biblioteca.tsx';
 import { instaleazaDinBiblioteca, noutatiDupa, stareRand, type RefuzBiblioteca } from './biblioteca.ts';
 import { FaraStocare, scrieExtensia, type ExtensieInstalata, type SursaExtensie } from './depozit.ts';
-import type { CerereInstalare } from './tipuri.ts';
+import type { CerereInstalare, Inainte } from './tipuri.ts';
 import { textMarime } from './marimeText.ts';
 import { citestePachet, LIMITE_PACHET, type MotivPachet, type Pachet } from './pachet.ts';
 import { adresaCatalog, Fereastra, motivText, Noutati, Poate, textSursa } from './parti.tsx';
@@ -38,7 +38,8 @@ type Pas =
   | { readonly fel: 'verific' }
   | { readonly fel: 'gata'; readonly pachet: Pachet; readonly sursa: SursaExtensie }
   | { readonly fel: 'refuz'; readonly motiv: MotivPachet; readonly detaliu?: string }
-  | { readonly fel: 'eroare'; readonly mesaj: string };
+  | { readonly fel: 'eroare'; readonly mesaj: string }
+  | { readonly fel: 'dupa-lucrare' };
 
 /** Pașii confirmării unui rând din bibliotecă: rândul, lucrul, capătul, refuzul. */
 type PasBiblioteca =
@@ -46,7 +47,30 @@ type PasBiblioteca =
   | { readonly fel: 'lucreaza'; readonly rand: RandBiblioteca }
   | { readonly fel: 'gata'; readonly extensie: ExtensieInstalata }
   | { readonly fel: 'refuz'; readonly motiv: RefuzBiblioteca['motiv']; readonly detaliu?: string }
-  | { readonly fel: 'eroare'; readonly mesaj: string };
+  | { readonly fel: 'eroare'; readonly mesaj: string }
+  | { readonly fel: 'dupa-lucrare' };
+
+/**
+ * Fereastra refuzului „după lucrare” (felia 3.Bu-12): cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează.
+ * Are mereu o ieșire: Închide și Escape (regula dialogurilor deschise cât mașina se mișcă, ADR 0154).
+ */
+function DupaLucrare({ onInchide }: { readonly onInchide: () => void }): ReactNode {
+  return (
+    <Fereastra titlu={t('extensii.dupa-lucrare.titlu')} test="extensii-dupa-lucrare" onEscape={onInchide}>
+      <p role="alert">{t('extensii.dupa-lucrare.text')}</p>
+      <div className="butoane">
+        <button type="button" data-extensii="inchide-dupa-lucrare" autoFocus onClick={onInchide}>{t('extensii.refuz.inchide')}</button>
+      </div>
+    </Fereastra>
+  );
+}
+
+/** Scrierea, oprită dacă fereastra s-a închis între timp (Renunță, Escape): o instalare renunțată nu mai scrie nimic. */
+class Renuntata extends Error {}
+const scrieDacaVie = (semnal: AbortSignal) => (e: Parameters<typeof scrieExtensia>[0]): ReturnType<typeof scrieExtensia> => {
+  if (semnal.aborted) return Promise.reject(new Renuntata());
+  return scrieExtensia(e);
+};
 
 
 type Descarcare =
@@ -102,7 +126,7 @@ export function Instalare({ cerere, instalate, onGata, onDefect, biblioteca, ina
    * Înaintea scrierii unei extensii (ADR 0232 §A.2): dacă e chiar cea deschisă, gazda îi cere întâi salvările și, la nevoie,
    * întreabă omul. `false`: omul rămâne în extensie și nu se instalează nimic.
    */
-  readonly inainte?: (id: string) => Promise<boolean>;
+  readonly inainte?: Inainte;
   /** „Alege alt fișier…”, din fereastra refuzului: gazda deschide alegerea fișierului. */
   readonly onAltFisier?: () => void;
   /** Ce îi trebuie ferestrei „Biblioteca extensiilor” de la gazdă (doar pentru cererea `fereastra`). */
@@ -116,6 +140,7 @@ export function Instalare({ cerere, instalate, onGata, onDefect, biblioteca, ina
   };
 }): ReactNode {
   const limba = useLimba();
+  if (cerere.fel === 'dupa-lucrare') return <DupaLucrare onInchide={() => { onGata(null); }} />;
   if (cerere.fel === 'fereastra') {
     if (!biblioteca) return null;
     return (
@@ -135,7 +160,7 @@ function InstalarePachet({ cerere, instalate, limba, onGata, inainte, onAltFisie
   readonly instalate: readonly ExtensieInstalata[];
   readonly limba: Limba;
   readonly onGata: (id: string | null) => void;
-  readonly inainte: ((id: string) => Promise<boolean>) | undefined;
+  readonly inainte: Inainte | undefined;
   readonly onAltFisier: (() => void) | undefined;
 }): ReactNode {
   const [pas, setPas] = useState<Pas>(cerere.fel === 'adresa' ? { fel: 'adresa' } : { fel: 'verific' });
@@ -158,7 +183,10 @@ function InstalarePachet({ cerere, instalate, limba, onGata, inainte, onAltFisie
     return () => { viu = false; };
   }, [cerere]);
 
-  const renunta = (): void => { onGata(null); };
+  // Renunță și Escape merg în orice pas (felia 3.Bu-12), și cât se scrie: întrebarea gazdei nu mai urmează, scrierea nu mai pleacă.
+  const [anulare] = useState(() => new AbortController());
+  useEffect(() => () => { anulare.abort(); }, [anulare]);
+  const renunta = (): void => { anulare.abort(); onGata(null); };
   const descarcaAdresa = async (): Promise<void> => {
     let u: URL;
     try {
@@ -181,20 +209,26 @@ function InstalarePachet({ cerere, instalate, limba, onGata, inainte, onAltFisie
   };
   const instaleaza = async (p: Pachet, sursa: SursaExtensie): Promise<void> => {
     setScriu(true);
-    // Peste extensia deschisă: întâi salvările ei; „Rămân” închide confirmarea, fără nicio scriere.
-    if (inainte && !await inainte(p.manifest.id)) { onGata(null); return; }
+    // Peste extensia deschisă: întâi salvările ei; „Rămân” închide confirmarea, fără nicio scriere. Cât mașina se mișcă, refuzul.
+    const da = inainte ? await inainte(p.manifest.id, anulare.signal) : 'da';
+    if (anulare.signal.aborted) return;
+    if (da === 'dupa-lucrare') { setScriu(false); setPas({ fel: 'dupa-lucrare' }); return; }
+    if (da === 'nu') { onGata(null); return; }
     try {
-      await scrieExtensia({
+      await scrieDacaVie(anulare.signal)({
         id: p.manifest.id, manifest: p.manifest, fisiere: Object.fromEntries(p.fisiere), octeti: p.octeti, sursa, instalat: new Date().toISOString(),
       });
     } catch (e) {
+      if (e instanceof Renuntata || anulare.signal.aborted) return;
       setScriu(false);
       setPas({ fel: 'eroare', mesaj: e instanceof FaraStocare ? t('extensii.instalare.fara-stocare') : String(e) });
       return;
     }
+    if (anulare.signal.aborted) return;
     onGata(p.manifest.id);
   };
 
+  if (pas.fel === 'dupa-lucrare') return <DupaLucrare onInchide={renunta} />;
   if (pas.fel === 'adresa' || pas.fel === 'descarc') {
     return (
       <Fereastra titlu={t('extensii.adresa.titlu')} test="extensii-adresa" onEscape={renunta}>
@@ -263,7 +297,7 @@ function InstalarePachet({ cerere, instalate, limba, onGata, inainte, onAltFisie
         <button type="button" data-extensii="instaleaza" autoFocus disabled={scriu} onClick={() => { void instaleaza(p, sursa); }}>
           {t('extensii.instalare.instaleaza')}
         </button>
-        <button type="button" data-extensii="renunta" disabled={scriu} onClick={renunta}>{t('extensii.instalare.renunta')}</button>
+        <button type="button" data-extensii="renunta" onClick={renunta}>{t('extensii.instalare.renunta')}</button>
       </div>
     </Fereastra>
   );
@@ -280,20 +314,28 @@ function InstalareBiblioteca({ cerere, instalate, limba, onGata, onDefect, inain
   readonly limba: Limba;
   readonly onGata: (id: string | null, deschide?: ExtensieInstalata) => void;
   readonly onDefect: (e: Error) => void;
-  readonly inainte: ((id: string) => Promise<boolean>) | undefined;
+  readonly inainte: Inainte | undefined;
 }): ReactNode {
   const [pas, setPas] = useState<PasBiblioteca>({ fel: 'rand', rand: cerere.rand });
   // Semnul extensiei abia instalate, din pachetul ei (capătul ferestrei).
   const semnInstalata = useSemnInstalat(pas.fel === 'gata' ? pas.extensie : null);
 
-  const renunta = (): void => { if (pas.fel !== 'lucreaza') onGata(null); };
+  // Renunță și Escape merg în orice pas, și cât se descarcă și se verifică (felia 3.Bu-12): întrebarea gazdei nu mai urmează,
+  // iar scrierea nu mai pleacă.
+  const [anulare] = useState(() => new AbortController());
+  useEffect(() => () => { anulare.abort(); }, [anulare]);
+  const renunta = (): void => { anulare.abort(); onGata(null); };
   const instaleaza = async (rand: RandBiblioteca): Promise<void> => {
     setPas({ fel: 'lucreaza', rand });
-    if (inainte && !await inainte(rand.id)) { onGata(null); return; }
+    const da = inainte ? await inainte(rand.id, anulare.signal) : 'da';
+    if (anulare.signal.aborted) return;
+    if (da === 'dupa-lucrare') { setPas({ fel: 'dupa-lucrare' }); return; }
+    if (da === 'nu') { onGata(null); return; }
     let r: Awaited<ReturnType<typeof instaleazaDinBiblioteca>>;
     try {
-      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: scrieExtensia });
+      r = await instaleazaDinBiblioteca(rand, { adresaCatalog: adresaCatalog(), scrie: scrieDacaVie(anulare.signal) });
     } catch (e) {
+      if (e instanceof Renuntata || anulare.signal.aborted) return;
       setPas({ fel: 'eroare', mesaj: e instanceof FaraStocare ? t('extensii.instalare.fara-stocare') : String(e) });
       return;
     }
@@ -302,6 +344,7 @@ function InstalareBiblioteca({ cerere, instalate, limba, onGata, onDefect, inain
       setPas({ fel: 'refuz', motiv: r.motiv, ...(r.detaliu !== undefined ? { detaliu: r.detaliu } : {}) });
       return;
     }
+    if (anulare.signal.aborted) return;
     setPas({ fel: 'gata', extensie: r.extensie });
   };
   const titluInstalare = t('extensii.instalare.titlu');
@@ -309,10 +352,14 @@ function InstalareBiblioteca({ cerere, instalate, limba, onGata, onDefect, inain
     <button type="button" data-extensii="inchide-instalata" autoFocus={focus} onClick={() => { onGata(null); }}>{t('extensii.instalare.inchide')}</button>
   );
 
+  if (pas.fel === 'dupa-lucrare') return <DupaLucrare onInchide={renunta} />;
   if (pas.fel === 'lucreaza') {
     return (
       <Fereastra titlu={titluInstalare} test="extensii-instalare" onEscape={renunta}>
         <p role="status">{t('extensii.instalare.descarc-verific')}</p>
+        <div className="butoane">
+          <button type="button" data-extensii="renunta" onClick={renunta}>{t('extensii.instalare.renunta')}</button>
+        </div>
       </Fereastra>
     );
   }

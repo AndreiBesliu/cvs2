@@ -1317,6 +1317,23 @@
   overflow-wrap: anywhere;
 }
 
+/* Cine a cerut (felia 3.Bu-12): semnul și „Extensie” / „Aplicație” / „Link”, înaintea textului; nu se strânge, deci nu se taie. */
+.element-banda-cine {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.element-banda-semn {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--traseu-taiere);
+}
+
 /*
  * Pe rândul de jos, o singură linie cât un cip (30 px, ca rândul gol): textul întreg e în sfatul elementului și în lista
  * desfăcută, iar butoanele au înălțimea cipurilor rândului, deci rândul nu crește nici cu densitatea mare.

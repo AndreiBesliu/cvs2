@@ -6,6 +6,7 @@
  * Semnul extensiei (ADR 0231 §B.2): câmpul opțional `pictograma`, un SVG mic din fișierele pachetului (deci cu amprenta lui
  * verificată). Gazda îl arată doar ca imagine (`<img>`), niciodată pus în pagină ca SVG. O gazdă mai veche sare câmpul.
  */
+import { NUME_OPRIT } from './numeOprit.ts';
 import { citesteZip, type MotivZip } from './zip.ts';
 
 export const FORMAT = 'cvs2-extensie';
@@ -58,12 +59,7 @@ export function caleBuna(c: string): boolean {
 }
 
 const text = (x: unknown, max: number): string | null => (typeof x === 'string' && x.length > 0 && x.length <= max ? x : null);
-/**
- * Caracterele pe care numele unei extensii nu le are voie (felia 3.Bu-11): de control, de direcție (care întorc textul de după
- * ele), cele fără lățime și ghilimelele care ar închide citatul în care aplicația pune numele („…”), deci numele n-ar mai putea
- * spune, într-o confirmare, ceva în numele lui cvs2. Apostroful rămâne.
- */
-export const NUME_OPRIT = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff"\u00ab\u00bb\u2039\u203a\u201c-\u201f\u2033\u2036]/;
+export { NUME_OPRIT };
 const hex = (b: ArrayBuffer): string => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 
 /** Pură: manifestul, dacă are forma lui (fără a privi fișierele). */

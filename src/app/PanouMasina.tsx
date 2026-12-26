@@ -475,17 +475,25 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
                 : t(st.transport === 'simulat' ? 'masina.conectat.simulat' : 'masina.conectat.serial')}
           </p>
           {st.eroare !== null && <p className="masina-nota" role="status">{textEroare(st.eroare)}</p>}
+          {!conectat && st.oprireNeconfirmata === true && (
+            // Legătura pierdută fără o oprire confirmată (felia 3.Bu-12): extensiile așteaptă în bandă până la o reconectare cu
+            // mașina oprită, ori până confirmă omul, care vede mașina.
+            <div className="masina-nota masina-avertisment" data-testid="masina-oprire-neconfirmata">
+              <p>{t('masina.oprire-neconfirmata')}</p>
+              <button type="button" data-masina="confirma-oprirea" onClick={() => { s.confirmaOprirea(); }}>{t('masina.confirma-oprirea')}</button>
+            </div>
+          )}
           <div className="masina-butoane">
             {!conectat && (serialDisponibil()
-              ? <button type="button" data-masina="conecteaza" title={t('masina.conecteaza.titlu')} onClick={() => { void conecteazaSerial(); }}>{t('masina.conecteaza')}</button>
+              ? <button type="button" data-masina="conecteaza" data-sub-mana="" title={t('masina.conecteaza.titlu')} onClick={() => { void conecteazaSerial(); }}>{t('masina.conecteaza')}</button>
               : <p className="masina-nota">{t('masina.fara-serial')}</p>)}
             {!conectat && (
-              <button type="button" ref={butonWifi} data-masina="conecteaza-wifi" title={t('masina.conecteaza-wifi.titlu')} aria-expanded={wifi} onClick={() => { setWifi((x) => !x); }}>
+              <button type="button" ref={butonWifi} data-masina="conecteaza-wifi" data-sub-mana="" title={t('masina.conecteaza-wifi.titlu')} aria-expanded={wifi} onClick={() => { setWifi((x) => !x); }}>
                 {t('masina.conecteaza-wifi')}
               </button>
             )}
             {!conectat && simulare && (
-              <button type="button" data-masina="simulata" title={t('masina.simulata.titlu')} onClick={() => { void conecteazaSimulata(); }}>{t('masina.simulata')}</button>
+              <button type="button" data-masina="simulata" data-sub-mana="" title={t('masina.simulata.titlu')} onClick={() => { void conecteazaSimulata(); }}>{t('masina.simulata')}</button>
             )}
             {conectat && <button type="button" data-masina="deconecteaza" onClick={() => { void s.deconecteaza(); }}>{t('masina.deconecteaza')}</button>}
           </div>
@@ -556,9 +564,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
             {f.faza === 'bariera' && <button type="button" className="principal" data-masina="continua" disabled={rContinua !== null} {...asteapta(rContinua)}
               onClick={() => { s.eveniment({ tip: 'continua' }); }}>{t('masina.continua')}</button>}
             {conectat && f.faza !== 'suspendat' && (inHold
-              ? <button type="button" data-masina="eliberare" onClick={() => { s.eveniment({ tip: 'eliberare' }); }}>{t('masina.eliberare')}</button>
-              : <button type="button" data-masina="pauza" onClick={() => { s.eveniment({ tip: 'hold' }); }}>{t('masina.pauza')}</button>)}
-            {conectat && <button type="button" className="masina-opreste" data-masina="opreste" title={t('masina.opreste.titlu')} onClick={() => { s.eveniment({ tip: 'opreste' }); }}>{t('masina.opreste')}</button>}
+              ? <button type="button" data-masina="eliberare" data-sub-mana="" onClick={() => { s.eveniment({ tip: 'eliberare' }); }}>{t('masina.eliberare')}</button>
+              : <button type="button" data-masina="pauza" data-sub-mana="" onClick={() => { s.eveniment({ tip: 'hold' }); }}>{t('masina.pauza')}</button>)}
+            {conectat && <button type="button" className="masina-opreste" data-masina="opreste" data-sub-mana="" title={t('masina.opreste.titlu')} onClick={() => { s.eveniment({ tip: 'opreste' }); }}>{t('masina.opreste')}</button>}
             {conectat && r?.stare === 'Alarm' && (
               <button type="button" data-masina="deblocheaza" onClick={cereDeblocare}>{t('masina.deblocheaza')}</button>
             )}

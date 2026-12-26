@@ -3202,7 +3202,10 @@ column, most urgent first.
 
 - **Connect (USB)** lets you choose the machine’s port (GRBL, 115,200 baud). It works only in Chrome or Edge on a computer
   (Web Serial); otherwise, the panel says so. On the test instance there is also **Simulated machine**: a simulated GRBL
-  controller, to try the panel without a CNC, with **Speed** 1×, 10× or 100×. **Disconnect** closes the port.
+  controller, to try the panel without a CNC, with **Speed** 1×, 10× or 100×. **Disconnect** closes the port. A connection
+  lost while the machine could still be moving (a job, a command on its way, the spindle on) keeps the extension requests in
+  the band until you reconnect with the machine stopped, or until you press **The machine has stopped**, once you see it
+  stopped.
 - **Connect (WiFi)** links the panel to a controller on the local network, through a WebSocket (Chrome and Edge, from version
   147: the first time, the browser asks to allow devices on your local network, and a refusal is changed in the site
   settings). The window shows the connections saved in the browser, each with its network: **through the workshop network**
@@ -3882,9 +3885,12 @@ it, and the app’s interface stays the same.
 - An extension with the **Parts to the printer** permission sends parts to the 3D printer (the Printer chapter).
 - **While the machine is moving** (a started job, also on hold, at a pause in the program or at a tool change; or a procedure
   you started: probing, jogging, homing; also while the spindle runs, or while a command has no answer yet and the machine
-  hasn't sent its state after it), no request from an extension changes the window or opens a dialog: **Stop** and
-  **Pause** stay at hand. The requests wait in the extensions band, in the bottom bar, each with the extension's name and
-  “(extension)” (with its mark, if it is installed): parts sent to the printer (**Open Printer**; the Printer tab also gets a
+  hasn't sent its state after it; also after a connection lost while the machine could still be moving, until you reconnect
+  it stopped or press **The machine has stopped** in the Machine window), no request from an extension changes the window or
+  opens a dialog: **Stop** and **Pause** stay at hand. So does an extension link opened in this tab (an install, a library
+  page): it waits in the band, “Link”, with **Open**. The requests wait in the extensions band, in the bottom bar, each with
+  “Extension” (with its mark, if it is installed), “Application” or “Link” before the text, never cut, then the extension's
+  name and “(extension)”: parts sent to the printer (**Open Printer**; the Printer tab also gets a
   mark), a proposed drawing (**Open Import**), a sent job (**See the received job**), a start, a resume or a program replacement
   that asks for confirmation (**See the request**), the question asked when it closes with unsaved work (**See the
   question**; **×** is **Keep it open**), a file it wants to download (**Download**: the browser may then open its “Save as”
@@ -3893,11 +3899,18 @@ it, and the app’s interface stays the same.
   app that opened this tab)”. Only the latest request of each kind stays: a new one replaces the earlier one and says so (“sent … again”).
   **×** dismisses it (for example, **Dismiss the parts**). The band stays on a single row and doesn't move or cover anything in
   the Machine window: with one request, its text is cut with “…” (whole when you hold the mouse on it); from two requests, or on
-  a phone, the band is a single button, “N extension requests”, which opens the list above it; Escape or a click outside closes
-  it. The parts, the drawing and the file stay in the band after the extension closes; the job, the confirmation, the question
+  a phone, the band is a single button, “N extension requests”, which opens the list above it, without covering **Stop**,
+  **Pause** or the connect buttons (the list stays between them and the bottom bar, or above them); Escape or a click outside
+  closes it. The parts, the drawing and the file stay in the band after the extension closes; the job, the confirmation, the question
   and the notice go with it. A request the app can no longer open when you click it (for example, the proposed drawing, with
-  the tab switched to read-only in the meantime) goes away with nothing else. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
-  gets “busy”), and **No** and Escape always close it. With
+  the tab switched to read-only in the meantime) goes away with nothing else. Parts sent to the printer while another dialog
+  is open wait in the band too, so they aren't lost. While the **Incoming job** dialog is open, a new job from the extension doesn't change it (the extension
+  gets “busy”), and **No** and Escape always close it, also while the files are being checked. A program an extension sends
+  over another one is read only when you click **See the request**; while the machine is moving, one put into an empty sender
+  isn't read at all (the extension gets “in-miscare”). While the machine is moving, no extension is installed or updated: from
+  the menu, the library, a file or a link you get the refusal, “after the job”, with **Close** and Escape. An install window
+  closes with **Cancel** and Escape at any step, also while the package downloads or while the open extension saves its work:
+  nothing is installed afterwards. With
   the machine stopped, a request goes straight through, as before, and one of the same kind in the band goes away. An
   extension that closes itself while the machine is moving, with its window in front, leaves you in the Machine window.
 - An extension that asked for it receives shapes from the drawing and proposes shapes for the drawing. Choose shapes on

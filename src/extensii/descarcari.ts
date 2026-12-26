@@ -21,14 +21,15 @@ export function numeDescarcare(x: unknown): string | null {
 
 /**
  * Numele curățat (ultima parte a căii, fără caracterele de control, de direcție și cele oprite de Windows, fără punctele și
- * spațiile de la capete), cel mult `LIMITE_DESCARCARE.nume`; fără lista tipurilor (o are cine îl cere: descărcările,
+ * spațiile de la capete; ghilimelele, ca un nume să nu poată închide ghilimelele textului care îl citează, felia 3.Bu-12), cel
+ * mult `LIMITE_DESCARCARE.nume`; fără lista tipurilor (o are cine îl cere: descărcările,
  * formele propuse, ADR 0342).
  */
 export function numeCurat(x: unknown): string | null {
   if (typeof x !== 'string') return null;
   const n = (x.split(/[\\/]/).pop() ?? '')
     .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
-    .replace(/[\u0000-\u001f\u007f<>:"|?*]/g, '_')
+    .replace(/[\u0000-\u001f\u007f<>:"|?*\u00ab\u00bb\u2039\u203a\u201c-\u201f\u2033\u2036]/g, '_')
     .replace(/^[\s.]+|[\s.]+$/g, '');
   return n.length === 0 || n.length > LIMITE_DESCARCARE.nume ? null : n;
 }

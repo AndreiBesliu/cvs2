@@ -461,3 +461,121 @@ test('„Închizi …?”: „Rămân” e primul și are focusul; „Închide o
   await page.locator('[data-extensii="inchidere-ramai"]').click();
   await expect(q).toHaveCount(0);
 });
+
+/** Pachetul „proba-rea”, cu altă versiune în manifest (aceleași fișiere). */
+async function rea(versiune: string): Promise<Buffer> {
+  const z = await citesteZip(impacheteaza('extensii/proba-rea').octeti, { fisiere: 16, octetiFisier: 1 << 20, octetiTotal: 1 << 22 });
+  if (!z.ok) throw new Error('pachetul de probă nu se citește');
+  return Buffer.from(scrieZip(z.intrari.map((i) => {
+    if (i.nume !== 'extensie.json') return i;
+    const m = { ...JSON.parse(new TextDecoder().decode(i.octeti)) as Record<string, unknown>, versiune };
+    return { nume: i.nume, octeti: new TextEncoder().encode(JSON.stringify(m)) };
+  })));
+}
+/** O lucrare lungă pe mașina simulată (1×): mașina se mișcă cât ține proba. */
+async function lucrareLunga(page: Page): Promise<void> {
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await page.locator('[data-masina="viteza"]').selectOption('1');
+  await page.locator('[data-masina="simulata"]').click();
+  await expect(page.getByTestId('masina-stare')).toHaveText('Idle');
+  await page.locator('[data-masina="fisier-ales"]').setInputFiles({ name: 'lung.nc', mimeType: 'text/plain', buffer: Buffer.from('G90\nG54\nG1 X50 F30\nG1 X0 F30\n', 'ascii') });
+  await page.locator('[data-masina="start"]').click();
+  await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
+}
+
+test('„Actualizează” din meniu cât mașina se mișcă, cu lucru nesalvat: refuzul „după lucrare”, fără întrebare și fără nimic în bandă; aplicația nu rămâne blocată (felia 3.Bu-12)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await bibliotecaDeProba(page, { id: 'salut', nume: 'Salut', versiune: '1.0.1', permisiuni: ['stocare'], octeti: await salut('1.0.1', ['stocare']) });
+  await page.goto('/');
+  await instaleaza(page, 'salut-1.0.0.zip', Buffer.from(SALUT));
+  await deschide(page, 'salut');
+  await expect(spatiu(page)).toHaveAttribute('data-stare', 'pornit');
+  await cadru(page).locator('[data-salut="modifica"]').click();
+  await expect(cadru(page).locator('[data-salut="lucru"]')).toHaveText('Lucrul: nesalvat');
+  await lucrareLunga(page);
+  const m = await deschideMeniul(page);
+  await m.locator('[data-extensii="biblioteca-actualizeaza"]').click();
+  // Motivul stă lângă rând; nicio întrebare nu așteaptă în bandă (o fereastră care aștepta o cerere din bandă bloca aplicația).
+  await expect(m).toContainText('Cât mașina se mișcă, nicio extensie nu se instalează și nu se actualizează');
+  await expect(intrebare(page)).toHaveCount(0);
+  await expect(page.getByTestId('extensii-banda').locator('[data-banda]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(m).toHaveCount(0);
+  await expect(page.locator('.aplicatie')).not.toHaveAttribute('inert');
+  await page.locator('[data-masina="opreste"]').click({ trial: true, timeout: 2000 });
+  expect(await instalate(page)).toEqual(['Salut1.0.0 → 1.0.1']);
+  // Un pachet ales din fișier, tot cât mașina se mișcă: fereastra refuzului, în locul confirmării; Escape o închide.
+  await page.locator('[data-extensii="fisier-ales"]').setInputFiles({ name: 'salut-1.0.2.zip', mimeType: 'application/zip', buffer: await salut('1.0.2') });
+  await expect(page.getByTestId('extensii-dupa-lucrare')).toBeVisible();
+  await expect(confirmare(page)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('extensii-dupa-lucrare')).toHaveCount(0);
+  await page.locator('[data-masina="opreste"]').click();
+});
+
+test('fereastra unui rând din bibliotecă, cât se descarcă pachetul: Renunță și Escape o închid, iar nimic nu se instalează după (felia 3.Bu-12)', async ({ page }) => {
+  let elibereaza = (): void => {};
+  const tinut = new Promise<void>((r) => { elibereaza = r; });
+  const cum = await bibliotecaDeProba(page, {
+    id: 'salut', nume: 'Salut', versiune: '1.0.1', permisiuni: ['stocare', 'cont'], octeti: await salut('1.0.1', ['stocare', 'cont']),
+  });
+  cum(tinut);
+  await page.goto('/');
+  await instaleaza(page, 'salut-1.0.0.zip', Buffer.from(SALUT));
+  await (await deschideMeniul(page)).locator('[data-extensii="biblioteca-actualizeaza"]').click();
+  await confirmare(page).locator('[data-extensii="actualizeaza"]').click();
+  await expect(confirmare(page)).toContainText('Descarc');
+  await page.keyboard.press('Escape');
+  await expect(confirmare(page)).toHaveCount(0);
+  elibereaza();
+  await page.waitForTimeout(800);
+  expect(await instalate(page)).toEqual(['Salut1.0.0 → 1.0.1']);
+  // Și cu butonul: Renunță, cât se descarcă.
+  cum(new Promise<void>(() => {}));
+  await (await deschideMeniul(page)).locator('[data-extensii="biblioteca-actualizeaza"]').click();
+  await confirmare(page).locator('[data-extensii="actualizeaza"]').click();
+  await confirmare(page).locator('[data-extensii="renunta"]').click();
+  await expect(confirmare(page)).toHaveCount(0);
+});
+
+test('un pachet peste extensia deschisă, renunțat cât se așteaptă salvările ei: nicio întrebare după și nimic instalat (felia 3.Bu-12)', async ({ page }) => {
+  await page.goto('/');
+  await instaleaza(page, 'proba-rea-1.0.0.zip', await rea('1.0.0'));
+  await deschide(page, 'proba-rea');
+  await expect(spatiu(page)).toHaveAttribute('data-stare', 'pornit');
+  await cadru(page).locator('[data-rea="nesalvat"]').click();
+  await expect(cadru(page).locator('[data-rea="jurnal"]')).toContainText('nesalvat: true');
+  // Salvările extensiei țin 1,5 s: între timp, omul renunță. Întrebarea nu mai vine, iar versiunea nouă nu se scrie.
+  await alegeFisier(page, 'proba-rea-2.0.0.zip', await rea('2.0.0'));
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await page.locator('[data-extensii="renunta"]').click();
+  await expect(confirmare(page)).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  await expect(intrebare(page)).toHaveCount(0);
+  expect((await instalate(page))[0]).toMatch(/^Proba rea.*1\.0\.0/);
+  // Și cu Escape, în același loc.
+  await alegeFisier(page, 'proba-rea-2.0.0.zip', await rea('2.0.0'));
+  await page.locator('[data-extensii="instaleaza"]').click();
+  await page.keyboard.press('Escape');
+  await expect(confirmare(page)).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  await expect(intrebare(page)).toHaveCount(0);
+  expect((await instalate(page))[0]).toMatch(/^Proba rea.*1\.0\.0/);
+});
+
+test('„Deschide” după o versiune nouă instalată din Mașina, peste extensia deschisă: extensia vine în față, la cererea omului (felia 3.Bu-12)', async ({ page }) => {
+  await bibliotecaDeProba(page, {
+    id: 'salut', nume: 'Salut', versiune: '1.0.1', permisiuni: ['stocare', 'cont'], octeti: await salut('1.0.1', ['stocare', 'cont']),
+  });
+  await page.goto('/');
+  await instaleaza(page, 'salut-1.0.0.zip', Buffer.from(SALUT));
+  await deschide(page, 'salut');
+  await expect(spatiu(page)).toHaveAttribute('data-stare', 'pornit');
+  await page.locator('[data-actiune="vedere.masina"]').click();
+  await (await deschideMeniul(page)).locator('[data-extensii="biblioteca-actualizeaza"]').click();
+  await confirmare(page).locator('[data-extensii="actualizeaza"]').click();
+  await confirmare(page).locator('[data-extensii="deschide-instalata"]').click();
+  await expect(confirmare(page)).toHaveCount(0);
+  await expect(cadru(page).locator('[data-salut="deschideri"]')).toHaveText('Deschideri: 2');
+  await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'extensie');
+});

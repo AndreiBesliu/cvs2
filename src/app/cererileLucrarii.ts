@@ -11,7 +11,12 @@ import { ascultaLucrari, citesteLucrare, primit, type FereastraPrimire, type Luc
  * O lucrare care așteaptă răspunsul omului. `origine`: adresa paginii care a trimis, „null” pentru o pagină deschisă din
  * fișier, sau `extensie:<numele ei>` pentru o extensie instalată.
  */
-export type CerereLucrare = { readonly lucrare: Lucrare; readonly origine: string; readonly raspunde: (m: unknown) => void };
+export type CerereLucrare = {
+  readonly lucrare: Lucrare; readonly origine: string; readonly raspunde: (m: unknown) => void;
+  /** Numărul cererii, unic pe pagină: cheia dialogului (două lucrări cu același id sunt două cereri; felia 3.Bu-12). */
+  readonly nr: number;
+};
+let nrCerere = 0;
 
 /** Originea unei lucrări trimise de o extensie, cu numele ei din manifest. */
 export const ORIGINE_EXTENSIE = 'extensie:';
@@ -36,7 +41,7 @@ function inlocuieste(c: CerereLucrare, laCerere: (c: CerereLucrare) => void): vo
  */
 export function ascultaPrimirea(w: FereastraPrimire, laCerere: (c: CerereLucrare) => void, usa?: (c: CerereLucrare) => PoartaUi | null): () => void {
   return ascultaLucrari(w, (lucrare, origine, raspunde) => {
-    const c: CerereLucrare = { lucrare, origine, raspunde };
+    const c: CerereLucrare = { lucrare, origine, raspunde, nr: ++nrCerere };
     const u = curenta === null ? usa?.(c) ?? null : null;
     if (u === null) { inlocuieste(c, laCerere); return; }
     u(() => { inlocuieste(c, laCerere); }, () => { raspunde(primit(lucrare.id, null)); });
@@ -55,7 +60,7 @@ export function cereDeLaExtensie(x: unknown, nume: string, laCerere: (c: CerereL
   const r = citesteLucrare(x);
   if (!r.ok) return Promise.resolve(null);
   return new Promise((raspunde) => {
-    const c: CerereLucrare = { lucrare: r.lucrare, origine: ORIGINE_EXTENSIE + nume, raspunde };
+    const c: CerereLucrare = { lucrare: r.lucrare, origine: ORIGINE_EXTENSIE + nume, raspunde, nr: ++nrCerere };
     if (curenta !== null) { raspunde(OCUPAT); return; }
     usa(() => {
       // Deschisă din bandă mai târziu: alt dialog al primirii poate fi deja deschis (o lucrare venită din fila care a deschis).
