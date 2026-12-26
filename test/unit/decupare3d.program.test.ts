@@ -178,6 +178,13 @@ test('lucrarea refuză cu motiv: degajările, despărțirea, două bucăți, fel
     return r.motiv;
   };
   assert.match(await motiv(f, decupare({ colturi: { tip: 'dog-bone' } }), [CUTIE]), /fără degajări/);
+  assert.match(await motiv(f, decupare({ despartire: true }), [CUTIE]), /nu e o despărțire/);
+  // Ușa le refuză întâi; lucrarea, la fel, pe un document dat direct, ocolind ușa (apărarea a doua).
+  const ocolit = structuredClone(doc(f, [decupare()]));
+  (ocolit.piese[0]!.operatii[0] as Liber)['latura'] = 'interior';
+  const ri = programDinDocument(ocolit, REGIM_IMPLICIT, 0, false, undefined, await resurseModele(ocolit, [CUTIE]));
+  assert.ok(!ri.ok && /doar decuparea 3D/.test(ri.motiv), ri.ok ? 'trece' : ri.motiv);
+  assert.match(await motiv(f, decupare({ canelura: { capete: 'amandoua', lungimeRampa: 5, forma: 'liniar' } }), [CUTIE]), /canelur/);
   const doua = Float32Array.from([...cutieO(0, 0, 0, 10, 10, 8), ...cutieO(20, 0, 0, 30, 10, 8)]);
   assert.match(await motiv(await formaModel(doua), decupare(), [doua]), /2 bucăți/);
   assert.match(await motiv(await formaModel(CUTIE, { felie: { jos: 0, sus: 5 } }), decupare(), [CUTIE]), /felie/);
