@@ -283,7 +283,9 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   3,001 mm în text, iar la 3,0001 mm nimic; strategia paralelă (0° și 90°), cu avertisment; grila de 12 × 12 insule: cinci
   locuri și „încă 154 de canale”, sub 2 000 000 de distanțe socotite (pe 3.Bt-10, ~10⁸); deschiderea incrustației în trepte cu un
   canal de 12 mm în desen: „în deschiderea de sub umăr (desenul micșorat cu 3 mm)… 12.001 mm”, iar la 12,0005 nimic; săgeata cu
-  vârful de 5°, fără avertisment. Căzute pe 6990031, toate șase (fără săgeată, scrisă după otrava P01).
+  vârful de 5°, fără avertisment; discul judecat direct (`discTaiat`): o linie a cărei cutie, lărgită cu raza, nu-i cuprinde
+  centrul și un arc cu capetele departe îl scot și ele. Căzute pe 6990031, toate șase (fără săgeată, scrisă după otrava P01, și
+  fără discul judecat direct, scris după otrăvurile P05 și P06, care scăpaseră).
 - `test/unit/incrustatieDreapta.oracol.buzunar.test.ts`, din 3.Bt-11: litera cu gol pe două operații cu aceleași valori (alt
   rang, alt nume sau regim al frezei, cheile coborârii în altă ordine, alt nume sau regim al frezei de rest, alt nume al frezei
   dopului), în trepte și fără: aceleași mișcări ca o singură operație, iar oracolul nu găsește nimic; un profil pe același

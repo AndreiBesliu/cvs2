@@ -10,7 +10,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { numaratoareCanale } from '../../src/cam/canale.ts';
+import { discTaiat, numaratoareCanale, taieriFrezelor } from '../../src/cam/canale.ts';
+import type { Miscare } from '../../src/ir/ir.ts';
 import { programDinDocument } from '../../src/cam/job.ts';
 import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -181,4 +182,21 @@ test('un colț ascuțit (5°), fără canal: vârful marginii de la R − ε e d
     if (!j.ok) assert.fail(j.motiv);
     assert.deepEqual(j.avertismente.filter((a) => /canal/.test(a)), [], JSON.stringify(cob));
   }
+});
+
+test('discul din jurul locului: tăierile care-l scot vin din index cu cutia lor întreagă, lărgită cu raza (o linie departe de centru, un arc cu capetele departe)', () => {
+  const p = { x: 0, y: 0 }, rho = 2.9;
+  const rapida = (X: number, Y: number): Miscare => ({ tip: 'rapida', la: { X, Y, Z: 5 } });
+  const taie = (la: { X?: number; Y?: number; Z?: number }): Miscare => ({ tip: 'taiere', la, avans: 1000 });
+  const linie = (x0: number, y0: number, x1: number, y1: number): Miscare[] => [rapida(x0, y0), taie({ Z: -3 }), taie({ X: x1, Y: y1 }), rapida(x1, y1)];
+  // Linia de la x = −1 scoate x ∈ [−4; 2]; cea de la x = 4,5 (cutia ei, lărgită cu 3, nu-l cuprinde pe p) scoate x ∈ [1,5; 7,5].
+  const stanga = linie(-1, -10, -1, 10), dreapta = linie(4.5, -10, 4.5, 10);
+  assert.equal(discTaiat(p, rho, taieriFrezelor([{ miscari: stanga, raza: 3 }])), false);
+  assert.equal(discTaiat(p, rho, taieriFrezelor([{ miscari: [...stanga, ...dreapta], raza: 3 }])), true);
+  // Linia de la y = −2 scoate y ≤ 1; arcul de la (−10, 5) la (10, 5), prin (0, 2), centrul (0, 121/6): capetele lui stau departe
+  // de disc, dar el îi scoate partea de sus.
+  const jos = linie(-10, -2, 10, -2);
+  const arc: Miscare[] = [rapida(-10, 5), taie({ Z: -3 }), { tip: 'arc', la: { X: 10, Y: 5 }, centru: { x: 0, y: 121 / 6 }, sens: 'trigonometric', avans: 1000 }, rapida(10, 5)];
+  assert.equal(discTaiat(p, rho, taieriFrezelor([{ miscari: jos, raza: 3 }])), false);
+  assert.equal(discTaiat(p, rho, taieriFrezelor([{ miscari: [...jos, ...arc], raza: 3 }])), true);
 });
