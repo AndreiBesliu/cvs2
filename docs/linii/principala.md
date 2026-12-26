@@ -166,6 +166,14 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 26.12.2026, seara (după unirea 367)
+
+- **În `main`:** îmbinările pe relief (22.B↑, unirea 365), plafoanele 3D (3.By…3.By-3, unirea 366), salvarea care nu pierde nimic (3.Bv, 3.Bv-2, unirea 367). Unirea 364 pe test (`6e4052bd13ed`, verificat pe adresă); 365–367, în drum.
+- **În stivă, cu completul în lucru:** unirea 368 (plafoanele importului 2D, runda a treia, 3.Bx-3), unirea 369 (focusul după ferestre, 28.1↑v-7…v-11).
+- **La recenzie:** 28.9↑g-1…g-3 (amândouă gata: golul pieselor comune → 28.9↑g-5, cu prioritate, înaintea lui S1–S5), 10.9↑g-7…g-11 (dubla), 3.Bt-10…11 (dubla), 3.Bw-8…10, 3.By-4.
+- **La agenți:** 21.E↑-2 (golurile din „Două șine”, groapa capătului drept), 22.A↑-2 (Întinde la egalitate, tușa sub cuantizare), 3.Bv-3, 3.Bx-4 (modelul de cost al ușii PDF), 28.9↑g-4 (pornirea net zero) și g-5, 28.1↑v-12, 10.9↑g-12 (frezele egale, decizia owner-ului), 20.2↑, 3.Bu-12.
+- **La owner:** cheia `cvs2-github-actions` (expiră pe 01.01.2027); imprimanta (mesajul și jurnalul); 3.6m; probele în aer (ADR 0153, 10.9↑g, S1–S5 când vin).
+
 ## Starea pe 26.12.2026, seara (după unirea 364)
 
 - **În `main`:** plafoanele ușilor de import 2D (3.Bx, 3.Bx-2, unirea 364), peste pragul la zi și cele patru linii 3D noi (unirea 363, doar documente). Unirile 361–362 pe test (`7f2d8d7d51ba`, verificat pe adresă).
