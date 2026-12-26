@@ -443,7 +443,7 @@ export function citesteBuzunarele(doc: DocumentOracol): CitireBuzunare {
           g.push({ contur: c, op });
           grupuri.set(op.adancime, g);
           if (op.incrustatie?.fel === 'drept') {
-            const cheie = `${inst.id}\u0000${JSON.stringify({ ...op, id: undefined, noduri: undefined })}`;
+            const cheie = `${inst.id}\u0000${cheieDesen(op)}`;
             const x = desene.get(cheie) ?? { op, contururi: [] };
             x.contururi.push(c);
             desene.set(cheie, x);
@@ -502,6 +502,33 @@ export function citesteBuzunarele(doc: DocumentOracol): CitireBuzunare {
     };
   });
   return { bucati, refuz, incrustatii };
+}
+
+/** JSON-ul unei valori cu cheile obiectelor sortate (și fără cele `undefined`): aceeași valoare, același text, oricum ar fi scrisă. */
+function canonic(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonic).join(',')}]`;
+  if (v !== null && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    return `{${Object.keys(o).filter((k) => o[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonic(o[k])}`).join(',')}}`;
+  }
+  return JSON.stringify(v ?? null);
+}
+
+/**
+ * Cheia desenului unei incrustații cu pereți drepți (ADR 0171; regiunea, ca la V-carve, ADR 0112, precizarea): operațiile unei
+ * instanțe care taie la fel sunt un singur desen. Ce taie: freza (numărul, diametrul, forma), adâncimea, pasul, sensul, pasul
+ * lateral, coborârea, strategia, frezele de rest (numărul, diametrul, forma, pasul lateral) și incrustația, cu toate câmpurile ei
+ * (frezele dopului ca frezele de rest). Nu și id-ul, nodurile, rangul (ordinea), numele frezelor sau regimul lor: nu schimbă
+ * locașul. Scrisă de aici, în ordinea asta, cu cheile sortate, nu după cheia aplicației.
+ */
+function cheieDesen(op: OperatieO): string {
+  const freza = (s: SculaO): Record<string, unknown> => ({ numar: s.numar, diametru: s.diametru, forma: s.forma ?? null });
+  const rest = (r: FrezaRestO): Record<string, unknown> => ({ ...freza(r.scula), pasLateral: r.pasLateral });
+  const { frezeDop, ...inc } = (op.incrustatie ?? {}) as Record<string, unknown> & { readonly frezeDop?: readonly FrezaRestO[] };
+  return canonic([
+    freza(op.scula), op.adancime, op.pas, op.sens, op.pasLateral ?? null, op.coborare ?? null, op.strategie ?? null, (op.rest ?? []).map(rest),
+    { ...inc, frezeDop: frezeDop ? frezeDop.map(rest) : null },
+  ]);
 }
 
 function seAtingSauSeTaie(P: readonly Pt[], Q: readonly Pt[]): boolean {
@@ -720,6 +747,14 @@ function mutareDin(m: MutareOracol, k: number, fisier: number, rapida: boolean, 
 /** Eticheta deschiderii de sub umăr a incrustației drepte în trepte (ADR 0175 §3), cu sau fără diacritice. */
 function deschidereSubUmar(s: Sectiune): boolean {
   return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);
+}
+
+/**
+ * O etichetă a incrustației cu pereți drepți: locașul sau nivelul de sus („incrustație”), deschiderea de sub umăr sau restul cu o
+ * freză. O altă operație pe un contur al desenului (un profil) nu e a incrustației: merge mai departe ca înainte.
+ */
+function etichetaIncrustatiei(s: Sectiune): boolean {
+  return felSectiune(s).fel === 'rest' || deschidereSubUmar(s) || /incrustati/.test(s.descriere);
 }
 
 /** Felul tăieturii din eticheta postului: buzunarul (freza operației), restul cu o freză, sau altă operație. */
@@ -965,7 +1000,9 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   // Incrustația cu pereți drepți (ADR 0171, 0175 §3; felia 3.Bt-10): bucățile ei sunt desenul, dar tăieturile ei au alți pereți
   // (locașul închis cu ρ; în trepte, nivelul de sus și deschiderea de sub umăr), deci mutările ei nu merg la bucata desenului, ci
   // la nivelul lor, judecat față de pereții lui (`judecaNivelIncrustatie`). Secțiunea se recunoaște după eticheta oricărui contur
-  // al desenului (și al unei insule: lucrarea o etichetează cu primul contur al figurii); nivelul, din etichetă: deschiderea are
+  // al desenului (și al unei insule: lucrarea o etichetează cu primul contur al figurii), dacă e o etichetă a incrustației
+  // (`etichetaIncrustatiei`; o altă operație pe același contur, un profil, merge mai departe ca înainte; felia 3.Bt-11); nivelul,
+  // din etichetă: deschiderea are
   // „deschiderea de sub umăr” la început (nu se pierde nici când postul taie comentariul), orice altă secțiune a incrustației e
   // nivelul de sus (cu treaptă) sau locașul (fără), iar restul cu o freză e al secțiunii de dinaintea lui, cu aceeași etichetă.
   const incDupaId = new Map<string, Incrustatie>();
@@ -1002,7 +1039,7 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
     const sub = subFata(m, TOL.rotunjire);
     if (sub && !m.sectiune) raporteaza('program', '-', `linia ${m.linie} (fișierul ${m.fisier + 1}): mutare sub fața de sus în afara oricărei tăieturi`);
     if (sub && (m.scula === null || !profile.has(m.scula))) raporteaza('program', '-', `linia ${m.linie}: mutare sub fața de sus cu o sculă necunoscută (${String(m.scula)})`);
-    const inc = m.sectiune ? incDupaId.get(m.sectiune.id) : undefined;
+    const inc = m.sectiune && etichetaIncrustatiei(m.sectiune) ? incDupaId.get(m.sectiune.id) : undefined;
     if (m.sectiune && inc) {
       sectiuneIncrustatie(m.sectiune, inc)?.mutari.push(m);
       continue;

@@ -54,9 +54,9 @@ async function exporta(c: Caz, k: number, coborare: Liber, rest = false): Promis
   return { canale, acoperire: o.probleme.some((p) => p.fel === 'acoperire'), program };
 }
 
-/** Locul din avertisment, citit din „(x; y)”. */
+/** Locul din avertisment, citit din „(x, y)”. */
 function locul(a: string): { readonly x: number; readonly y: number } {
-  const m = /canalul de lângă \((-?[\d.]+); (-?[\d.]+)\)/.exec(a);
+  const m = /canalul de lângă \((-?\d+\.\d{3}), (-?\d+\.\d{3})\)/.exec(a);
   assert.ok(m, a);
   return { x: Number(m[1]), y: Number(m[2]) };
 }
@@ -69,7 +69,7 @@ test('canalul de 6,000 mm dintre două camere: avertismentul, cu locul la mijloc
       assert.equal(x.canale.length, 1, `${JSON.stringify(cob)}, k ${k}: ${JSON.stringify(x.canale)}`);
       assert.ok(x.acoperire, `${JSON.stringify(cob)}, k ${k}: oracolul trebuia să vadă canalul netăiat`);
       const a = x.canale[0]!;
-      assert.match(a, /^i\/e: canalul de lângă \(55\.000; 35\.000\) e cât freza \(Ø6\) sau mai îngust: nu se taie; lărgește-l la cel puțin 6\.001 mm sau alege o freză mai mică$/);
+      assert.match(a, /^i\/e: canalul de lângă \(55\.000, 35\.000\) e cât freza \(Ø6\) sau mai îngust: nu se taie; lărgește-l în desen la cel puțin 6\.001 mm sau alege o freză mai mică$/);
     }
   }
 });

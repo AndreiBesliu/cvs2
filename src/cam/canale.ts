@@ -1,112 +1,152 @@
 import { segmenteCuCutii, type SegmentContur } from '../geom/apropiere.ts';
 import type { Contur, Punct } from '../geom/contur.ts';
-import { distantaLaContur, distantaLaSegment, inRegiune } from '../geom/distanta.ts';
+import type { Cutie } from '../geom/cutie.ts';
+import { distantaLaContur, distantaLaSegment } from '../geom/distanta.ts';
 import { indexCutii, offsetRegiune, type IndexCutii } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
-import { EPS_LEGATURA, type InelBuzunar } from './buzunar.ts';
+import { EPS_LEGATURA } from './buzunar.ts';
 import { capatBucata, lungimeBucla } from './parcurgere.ts';
 
 /**
- * Canalele cât freza ale unui buzunar (ADR 0153, „Ce rămâne”, varianta (a), aleasă de owner pe 26.12; felia 3.Bt-10). Un canal
- * lat cât freza (6,000 mm cu Ø6) sau cu cel mult 2ε mai îngust, care leagă două zone ale aceluiași buzunar, desparte regiunea
- * centrului frezei de la R în două rădăcini: niciun inel nu trece prin el, iar dacă nicio legătură nu-l străbate, mijlocul lui
- * rămâne netăiat, fără niciun semn. Regiunea de la R − ε (ε, toleranța oricărei legături) îl cuprinde: o bucată a ei care ține
- * cel puțin două rădăcini are, între ele, un culoar pe care inelele nu-l acoperă. Locul lui: pe marginea acelei bucăți, punctul
- * depărtat cu mai mult de `DEPARTE` de toate rădăcinile și la fel de departe de cele mai apropiate două (mijlocul culoarului, nu
- * vârful unui colț ascuțit, care e departe doar de una), găsit prin înjumătățire între două eșantioane; mijlocul punctelor din
- * jurul fiecărui loc (cele două maluri ale culoarului, la ±ε de axă). Se spune doar dacă frezele operației nu scot lemnul din
- * jurul locului (`canaleNetaiate`): un canal străbătut de o legătură îl scoate legătura. Programul nu se schimbă: doar se spune.
+ * Canalele cât freza ale unui buzunar (ADR 0153 §5: varianta (a) din „Ce rămâne”, aleasă de owner pe 26.12, felia 3.Bt-10;
+ * regula generală, felia 3.Bt-11). Un canal lat cât freza (6,000 mm cu Ø6) sau cu cel mult 2ε mai îngust lipsește din regiunea
+ * centrului frezei de la R (rădăcinile): niciun inel nu trece prin el, iar dacă nicio legătură nu-l străbate, rămâne netăiat,
+ * fără niciun semn. Regiunea de la R − ε (ε, toleranța oricărei legături) îl cuprinde: un culoar a cărui margine e departe de
+ * rădăcini, oricâte ar fi și oricare ar fi la capetele lui (două camere, o insulă lângă perete, două insule, o fantă oarbă). În
+ * rest, marginea de la R − ε stă la ε de rădăcini.
+ *
+ * Deci: eșantioanele marginii de la R − ε depărtate cu mai mult de `DEPARTE` de toate rădăcinile se adună pe bucăți ale marginii;
+ * o bucată mai lungă de `BUCATA_MINIMA` e un canal (un colț mai ascuțit de ~11° lasă și el vârful marginii departe, dar pe o
+ * bucată scurtă: abia sub 2,9°, una de peste 0,3 mm). Locul lui: punctul bucății cel mai depărtat de rădăcini (mijlocul
+ * canalului, capătul fantei oarbe), găsit pe eșantioane, apoi prin secțiunea de aur între vecinii lui; locurile la cel mult
+ * `ACELASI` unul de altul (cele două maluri ale culoarului, la 2ε) sunt același canal, cu mijlocul lor. Se caută la raza fiecărei
+ * freze a operației (și a celor de rest) și se spune doar dacă frezele nu scot lemnul din jurul locului (`canaleNetaiate`).
+ * Programul nu se schimbă: doar se spune.
  */
 
-/** Pasul eșantioanelor pe marginea bucății de la R − ε (mm). */
+/** Pasul eșantioanelor pe marginea de la R − ε (mm). */
 const PAS = 0.1;
-/** Cât de departe de toate rădăcinile trebuie să fie un punct al culoarului (mm): pe lângă pereți, marginea e la ε de ele. */
+/** Cât de departe de toate rădăcinile trebuie să fie un punct al culoarului (mm): în rest, marginea e la ε de ele. */
 const DEPARTE = 0.05;
-/** Punctele aceluiași canal stau la cel mult atât unul de altul (mm): cele două maluri ale culoarului, la 2ε. */
+/** Cât de lungă trebuie să fie o bucată de margine depărtată de rădăcini ca să fie un canal, nu vârful unui colț ascuțit (mm). */
+const BUCATA_MINIMA = 0.3;
+/** Locurile aceluiași canal stau la cel mult atât unul de altul (mm): cele două maluri ale culoarului, la 2ε. */
 const ACELASI = 1;
 /** Cu cât poate trece de raza frezei distanța de la un punct la drumul ei, ca punctul să fie scos (mm). */
 const TOL_ACOPERIRE = 1e-6;
+/** Pașii secțiunii de aur pe locul cel mai depărtat (între doi vecini la ±PAS: sub 1e-7 mm). */
+const PASI_AUR = 32;
+/** Câte locuri se spun pe tăietură; restul, numărate într-un singur avertisment. */
+const CANALE_SPUSE = 5;
 
-type Radacina = { readonly segmente: ReadonlyArray<{ readonly s: SegmentContur }>; readonly index: IndexCutii };
+/**
+ * Câte distanțe de la un punct la un segment al rădăcinilor s-au socotit, pe tot procesul (pentru proba costului: un index al
+ * tuturor segmentelor, nu toate segmentele tuturor rădăcinilor pentru fiecare eșantion).
+ */
+export const numaratoareCanale = { distante: 0 };
 
-/** Distanța de la q la rădăcina r, dacă e cel mult `pana` (altfel Infinity). */
-function laRadacina(q: Punct, r: Radacina, pana: number): number {
-  let d = Infinity;
-  r.index.vizita({ minX: q.x - pana, minY: q.y - pana, maxX: q.x + pana, maxY: q.y + pana }, (i) => {
-    const s = r.segmente[i]!.s;
-    d = Math.min(d, distantaLaSegment(q, s.a, s.b, s.s));
-  });
-  return d <= pana ? d : Infinity;
+type Margine = { readonly segmente: readonly SegmentContur[]; readonly index: IndexCutii };
+
+function margine(bucle: readonly Contur[]): Margine {
+  const toate = bucle.flatMap((b) => segmenteCuCutii(b));
+  return { segmente: toate.map((x) => x.s), index: indexCutii(toate.map((x) => x.cutie)) };
 }
 
-/** Distanța de la q la rădăcina r, toată. */
-function laRadacinaToata(q: Punct, r: Radacina): number {
-  let d = Infinity;
-  for (const { s } of r.segmente) d = Math.min(d, distantaLaSegment(q, s.a, s.b, s.s));
-  return d;
+/** Distanța de la q la margine și segmentul ei, dacă e cel mult `pana` (altfel Infinity și -1). */
+function celMaiAproape(q: Punct, m: Margine, pana: number): { readonly d: number; readonly i: number } {
+  let d = Infinity, j = -1;
+  m.index.vizita({ minX: q.x - pana, minY: q.y - pana, maxX: q.x + pana, maxY: q.y + pana }, (i) => {
+    const s = m.segmente[i]!;
+    numaratoareCanale.distante++;
+    const di = distantaLaSegment(q, s.a, s.b, s.s);
+    if (di < d) { d = di; j = i; }
+  });
+  return d <= pana ? { d, i: j } : { d: Infinity, i: -1 };
 }
 
 /**
- * Mijloacele canalelor cât freza (sau mai înguste, cu cel mult 2ε) dintre rădăcinile buzunarului (`radacini`: bucățile de la
- * d = R, cu buclele lor). Cu mai puțin de două rădăcini, nimic (și fără niciun offset în plus).
+ * Distanța de la q la margine (nevidă) și segmentul ei, căutate în cutii tot mai mari, de la `cat`: un segment mai aproape decât
+ * latura cutiei intră în ea, deci prima cutie în care e unul dă distanța. Cu `cat` dintr-o distanță știută la un punct vecin, plus
+ * distanța până la el (1-Lipschitz), prima cutie o găsește.
  */
-export function canaleCatFreza(contur: Contur, insule: readonly Contur[], raza: number, radacini: readonly InelBuzunar[]): Punct[] {
-  if (radacini.length < 2) return [];
-  const o = offsetRegiune(contur, insule, -(raza - EPS_LEGATURA));
-  if (!o.ok) return [];
-  const rad: Radacina[] = radacini.map((x) => {
-    const segmente = x.bucle.flatMap((b) => segmenteCuCutii(b));
-    return { segmente, index: indexCutii(segmente.map((s) => s.cutie)) };
-  });
-  const rez: Punct[] = [];
-  for (const r of o.regiuni) {
-    const bucla = [r.exterior, ...r.gauri];
-    const aici = radacini.map((x, i) => ({ i, q: x.bucle[0]?.varfuri[0]?.p })).filter((x) => x.q && inRegiune(x.q, bucla)).map((x) => x.i);
-    if (aici.length < 2) continue;
-    const puncte: Punct[] = [];
-    for (const m of bucla) {
-      const P = lungimeBucla(m), capat = capatBucata(m);
-      const n = Math.max(16, Math.ceil(P / PAS)), h = P / n;
-      const la = (u: number): Punct => capat(((u % P) + P) % P);
-      for (let k = 0; k < n; k++) {
-        const L = (P * k) / n, q = la(L);
-        if (aici.some((i) => laRadacina(q, rad[i]!, DEPARTE) < Infinity)) continue;
-        let a = -1, b = -1, da = Infinity, db = Infinity;
-        for (const i of aici) {
-          const d = laRadacinaToata(q, rad[i]!);
-          if (d < da) { b = a; db = da; a = i; da = d; } else if (d < db) { b = i; db = d; }
-        }
-        // La mijlocul culoarului: la fel de departe de cele două capete (eșantionul cel mai apropiat de mijloc are |db − da| ≤ h).
-        if (b < 0 || db - da > 2 * h) continue;
-        // Mijlocul, prin înjumătățire între eșantioanele vecine, pe diferența distanțelor la aceleași două rădăcini.
-        const g = (u: number): number => { const p = la(u); return laRadacinaToata(p, rad[a]!) - laRadacinaToata(p, rad[b]!); };
-        let u0 = L - h, u1 = L + h;
-        const s0 = Math.sign(g(u0));
-        if (s0 === Math.sign(g(u1))) { puncte.push(q); continue; }
-        for (let it = 0; it < 40; it++) {
-          const um = (u0 + u1) / 2;
-          if (Math.sign(g(um)) === s0) u0 = um; else u1 = um;
-        }
-        puncte.push(la((u0 + u1) / 2));
-      }
-    }
-    // Locurile: punctele la cel mult `ACELASI` unul de altul sunt același canal; mijlocul lor.
-    const sef = puncte.map((_, i) => i);
-    const radacina = (i: number): number => { while (sef[i] !== i) i = sef[i] = sef[sef[i]!]!; return i; };
-    for (let i = 0; i < puncte.length; i++) {
-      for (let j = i + 1; j < puncte.length; j++) {
-        if (Math.hypot(puncte[i]!.x - puncte[j]!.x, puncte[i]!.y - puncte[j]!.y) <= ACELASI) sef[radacina(i)] = radacina(j);
-      }
-    }
-    const grupe = new Map<number, Punct[]>();
-    for (let i = 0; i < puncte.length; i++) {
-      const g = grupe.get(radacina(i)) ?? [];
-      g.push(puncte[i]!);
-      grupe.set(radacina(i), g);
-    }
-    for (const g of grupe.values()) rez.push({ x: g.reduce((s, p) => s + p.x, 0) / g.length, y: g.reduce((s, p) => s + p.y, 0) / g.length });
+function aproapeDe(q: Punct, m: Margine, cat: number): { readonly d: number; readonly i: number } {
+  for (let r = Math.max(cat, PAS); ; r *= 2) {
+    const c = celMaiAproape(q, m, r);
+    if (c.i >= 0) return c;
   }
-  return rez;
+}
+
+/** Mijloacele canalelor cât freza de rază `raza` (sau mai înguste, cu cel mult 2ε) din buzunarul conturului cu insulele lui. */
+export function canaleCatFreza(contur: Contur, insule: readonly Contur[], raza: number): Punct[] {
+  const oR = offsetRegiune(contur, insule, -raza);
+  if (!oR.ok || oR.regiuni.length === 0) return [];
+  const oE = offsetRegiune(contur, insule, -(raza - EPS_LEGATURA));
+  if (!oE.ok) return [];
+  const radacini = margine(oR.regiuni.flatMap((r) => [r.exterior, ...r.gauri]));
+  const locuri: Punct[] = [];
+  for (const m of oE.regiuni.flatMap((r) => [r.exterior, ...r.gauri])) {
+    const P = lungimeBucla(m), capat = capatBucata(m);
+    const n = Math.max(16, Math.ceil(P / PAS)), h = P / n;
+    const la = (u: number): Punct => capat(((u % P) + P) % P);
+    // Distanța fiecărui eșantion la rădăcini (−1: aproape, după segmentul celui dinainte, de cele mai multe ori același).
+    const dist = new Float64Array(n);
+    let ultim = -1, dPrec = DEPARTE;
+    for (let k = 0; k < n; k++) {
+      const q = la((P * k) / n);
+      if (ultim >= 0) {
+        const s = radacini.segmente[ultim]!;
+        numaratoareCanale.distante++;
+        if (distantaLaSegment(q, s.a, s.b, s.s) <= DEPARTE) { dist[k] = -1; dPrec = DEPARTE; continue; }
+      }
+      const c = aproapeDe(q, radacini, dPrec + h);
+      dist[k] = c.d; ultim = c.i; dPrec = c.d;
+    }
+    const departe = Array.from(dist, (d) => d > DEPARTE);
+    // Bucățile: șirurile de eșantioane depărtate, pe bucla închisă (pornind de după un eșantion apropiat, dacă e vreunul).
+    const k0 = departe.indexOf(false);
+    const bucati: number[][] = [];
+    if (k0 < 0) bucati.push(Array.from({ length: n }, (_, k) => k));
+    else {
+      let bucata: number[] = [];
+      for (let i = 1; i <= n; i++) {
+        const k = (k0 + i) % n;
+        if (departe[k]) bucata.push(k);
+        else if (bucata.length > 0) { bucati.push(bucata); bucata = []; }
+      }
+    }
+    for (const b of bucati) {
+      if (b.length * h < BUCATA_MINIMA) continue;
+      // Eșantionul cel mai depărtat.
+      let cel = b[0]!, dMax = -Infinity;
+      for (const k of b) if (dist[k]! > dMax) { dMax = dist[k]!; cel = k; }
+      // Între vecinii lui, prin secțiunea de aur (distanța la rădăcini e unimodală lângă vârf).
+      const f = (u: number): number => aproapeDe(la(u), radacini, dMax + h).d;
+      const fi = (Math.sqrt(5) - 1) / 2;
+      let u0 = (P * cel) / n - h, u1 = (P * cel) / n + h;
+      let x1 = u1 - fi * (u1 - u0), x2 = u0 + fi * (u1 - u0), f1 = f(x1), f2 = f(x2);
+      for (let it = 0; it < PASI_AUR; it++) {
+        if (f1 < f2) { u0 = x1; x1 = x2; f1 = f2; x2 = u0 + fi * (u1 - u0); f2 = f(x2); }
+        else { u1 = x2; x2 = x1; f2 = f1; x1 = u1 - fi * (u1 - u0); f1 = f(x1); }
+      }
+      const u = (u0 + u1) / 2;
+      locuri.push(f(u) >= dMax ? la(u) : la((P * cel) / n));
+    }
+  }
+  // Locurile la cel mult `ACELASI` unul de altul sunt același canal; mijlocul lor.
+  const sef = locuri.map((_, i) => i);
+  const sus = (i: number): number => { while (sef[i] !== i) i = sef[i] = sef[sef[i]!]!; return i; };
+  for (let i = 0; i < locuri.length; i++) {
+    for (let j = i + 1; j < locuri.length; j++) {
+      if (Math.hypot(locuri[i]!.x - locuri[j]!.x, locuri[i]!.y - locuri[j]!.y) <= ACELASI) sef[sus(i)] = sus(j);
+    }
+  }
+  const grupe = new Map<number, Punct[]>();
+  for (let i = 0; i < locuri.length; i++) {
+    const g = grupe.get(sus(i)) ?? [];
+    g.push(locuri[i]!);
+    grupe.set(sus(i), g);
+  }
+  return [...grupe.values()].map((g) => ({ x: g.reduce((s, p) => s + p.x, 0) / g.length, y: g.reduce((s, p) => s + p.y, 0) / g.length }));
 }
 
 /** Distanța de la p la segmentul ab, în plan. */
@@ -129,22 +169,17 @@ function laArc(p: Punct, a: Punct, b: Punct, c: Punct, trigonometric: boolean): 
 /** Mutările unei freze a operației, cu raza ei. */
 export type TaieturaFrezei = { readonly miscari: readonly Miscare[]; readonly raza: number };
 
-/** Câte puncte pe fiecare cerc al discului de judecat (`discTaiat`): pe marginea lui și la jumătatea razei. */
-const PUNCTE_DISC = [24, 12] as const;
+/** O tăiere (linie sau arc) a unei freze, sub față: distanța de la un punct la drumul ei și raza frezei. */
+type Taiere = { readonly d: (q: Punct) => number; readonly raza: number };
+/** Tăierile frezelor operației, cu un index al cutiilor lor (lărgite cu raza frezei). */
+export type TaieriFrezelor = { readonly taieri: readonly Taiere[]; readonly index: IndexCutii };
 
 /**
- * E scos tot discul de rază ρ din jurul lui p? Un punct e scos când trece pe lângă el, la cel mult raza ei, o tăiere (linie sau
- * arc) a unei freze a operației, cu un capăt sub față (pe trecerea ei; din felia 3.Bt-9, un loc tăiat pe o trecere e tăiat pe
- * toate). Punctele: p, apoi `PUNCTE_DISC` pe marginea discului și la jumătatea razei.
+ * Tăierile frezelor: liniile și arcele cu un capăt sub față (pe trecerea lor; din felia 3.Bt-9, un loc tăiat pe o trecere e tăiat
+ * pe toate), fiecare cu cutia ei, lărgită cu raza frezei (arcul, cu cutia cercului întreg).
  */
-export function discTaiat(p: Punct, rho: number, taieturi: readonly TaieturaFrezei[]): boolean {
-  const puncte: Punct[] = [p];
-  for (const [j, n] of PUNCTE_DISC.entries()) {
-    const r = rho / (j + 1);
-    for (let i = 0; i < n; i++) puncte.push({ x: p.x + r * Math.cos((2 * Math.PI * i) / n), y: p.y + r * Math.sin((2 * Math.PI * i) / n) });
-  }
-  // Doar tăierile care trec la cel mult ρ + raza de p pot scoate ceva din disc.
-  const aproape: Array<(q: Punct) => number> = [], raze: number[] = [];
+export function taieriFrezelor(taieturi: readonly TaieturaFrezei[]): TaieriFrezelor {
+  const taieri: Taiere[] = [], cutii: Cutie[] = [];
   for (const { miscari, raza } of taieturi) {
     let x = Number.NaN, y = Number.NaN, z = Number.NaN;
     for (const m of miscari) {
@@ -152,14 +187,41 @@ export function discTaiat(p: Punct, rho: number, taieturi: readonly TaieturaFrez
       const nx = m.la.X ?? x, ny = m.la.Y ?? y, nz = m.la.Z ?? z;
       if (m.tip !== 'rapida' && (z < 0 || nz < 0) && Number.isFinite(x) && Number.isFinite(y)) {
         const a = { x, y }, b = { x: nx, y: ny };
-        const d = m.tip === 'taiere' ? (q: Punct): number => laSegment(q, a, b)
-          : ((c, t) => (q: Punct): number => laArc(q, a, b, c, t))(m.centru, m.sens === 'trigonometric');
-        if (d(p) <= rho + raza + TOL_ACOPERIRE) { aproape.push(d); raze.push(raza); }
+        if (m.tip === 'taiere') {
+          taieri.push({ d: (q) => laSegment(q, a, b), raza });
+          cutii.push({ minX: Math.min(a.x, b.x) - raza, minY: Math.min(a.y, b.y) - raza, maxX: Math.max(a.x, b.x) + raza, maxY: Math.max(a.y, b.y) + raza });
+        } else {
+          const c = m.centru, t = m.sens === 'trigonometric', rc = Math.hypot(a.x - c.x, a.y - c.y) + raza;
+          taieri.push({ d: (q) => laArc(q, a, b, c, t), raza });
+          cutii.push({ minX: c.x - rc, minY: c.y - rc, maxX: c.x + rc, maxY: c.y + rc });
+        }
       }
       x = nx; y = ny; z = nz;
     }
   }
-  return puncte.every((q) => aproape.some((d, i) => d(q) <= raze[i]! + TOL_ACOPERIRE));
+  return { taieri, index: indexCutii(cutii) };
+}
+
+/** Câte puncte pe fiecare cerc al discului de judecat (`discTaiat`): pe marginea lui și la jumătatea razei. */
+const PUNCTE_DISC = [24, 12] as const;
+
+/**
+ * E scos tot discul de rază ρ din jurul lui p? Un punct e scos când trece pe lângă el, la cel mult raza ei, o tăiere a unei
+ * freze a operației. Punctele: p, apoi `PUNCTE_DISC` pe marginea discului și la jumătatea razei.
+ */
+export function discTaiat(p: Punct, rho: number, t: TaieriFrezelor): boolean {
+  const puncte: Punct[] = [p];
+  for (const [j, n] of PUNCTE_DISC.entries()) {
+    const r = rho / (j + 1);
+    for (let i = 0; i < n; i++) puncte.push({ x: p.x + r * Math.cos((2 * Math.PI * i) / n), y: p.y + r * Math.sin((2 * Math.PI * i) / n) });
+  }
+  // Doar tăierile care trec la cel mult ρ + raza de p pot scoate ceva din disc (cutia lor, lărgită cu raza, atinge discul).
+  const aproape: Taiere[] = [];
+  t.index.vizita({ minX: p.x - rho, minY: p.y - rho, maxX: p.x + rho, maxY: p.y + rho }, (i) => {
+    const x = t.taieri[i]!;
+    if (x.d(p) <= rho + x.raza + TOL_ACOPERIRE) aproape.push(x);
+  });
+  return puncte.every((q) => aproape.some((x) => x.d(q) <= x.raza + TOL_ACOPERIRE));
 }
 
 /**
@@ -169,25 +231,58 @@ export function discTaiat(p: Punct, rho: number, taieturi: readonly TaieturaFrez
  */
 const PERETE_LIBER = 0.05;
 
+/** Un canal netăiat: locul și raza frezei la care s-a găsit (a operației sau una de rest). */
+export type CanalNetaiat = { readonly q: Punct; readonly raza: number };
+
 /**
- * Locurile canalelor cât freza ale buzunarului pe care frezele operației nu le scot: discul din jurul locului, până la
- * `PERETE_LIBER` de perete, nu e tot scos (`discTaiat`). Un canal de 6,000 mm cu Ø6 nu-l scot discurile de pe inelele camerelor
- * (între capetele rădăcinilor rămân colțuri la pereți); îl scoate o legătură pe axa lui sau o freză de rest mai mică.
+ * Locurile canalelor cât una dintre frezele operației (`taieturi`: a buzunarului, apoi cele de rest) pe care frezele nu le scot:
+ * discul din jurul locului, până la `PERETE_LIBER` de perete, nu e tot scos (`discTaiat`). Un canal de 6,000 mm cu Ø6 nu-l scot
+ * discurile de pe inelele de la capete (rămân colțuri la pereți); îl scoate o legătură pe axa lui sau o freză de rest mai mică.
  */
-export function canaleNetaiate(contur: Contur, insule: readonly Contur[], raza: number, radacini: readonly InelBuzunar[], taieturi: readonly TaieturaFrezei[]): Punct[] {
-  return canaleCatFreza(contur, insule, raza, radacini).filter((q) => {
+export function canaleNetaiate(contur: Contur, insule: readonly Contur[], taieturi: readonly TaieturaFrezei[]): CanalNetaiat[] {
+  const locuri: CanalNetaiat[] = [];
+  for (const raza of [...new Set(taieturi.map((t) => t.raza))]) {
+    for (const q of canaleCatFreza(contur, insule, raza)) {
+      if (!locuri.some((l) => Math.hypot(l.q.x - q.x, l.q.y - q.y) <= ACELASI)) locuri.push({ q, raza });
+    }
+  }
+  if (locuri.length === 0) return [];
+  const t = taieriFrezelor(taieturi);
+  return locuri.filter(({ q }) => {
     const perete = Math.min(distantaLaContur(q, contur), ...insule.map((c) => distantaLaContur(q, c)));
-    return !discTaiat(q, Math.max(0, perete - PERETE_LIBER), taieturi);
+    return !discTaiat(q, Math.max(0, perete - PERETE_LIBER), t);
   });
 }
 
 const mm = (v: number): string => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
 
 /**
- * Avertismentul canalului de la q, cu freza de rază R. Coordonatele, despărțite de „;” (în română, virgula zecimală le-ar
- * amesteca cu despărțitorul), ca la refuzul buclei scurte; lățimea de la care se taie: 2R + 0,001 mm (ADR 0153, „Ce rămâne”).
+ * Nivelul tăiat, când nu e desenul (incrustația în trepte, ADR 0175 §3): desenul mutat cu `delta` (spre exterior, pozitiv), deci
+ * un canal lat de w pe nivel e lat de w − 2·delta în desen; `unde` îl numește în avertisment.
  */
-export function textCanal(q: Punct, raza: number): string {
-  return `canalul de lângă (${mm(q.x)}; ${mm(q.y)}) e cât freza (Ø${2 * raza}) sau mai îngust: nu se taie; `
-    + `lărgește-l la cel puțin ${mm(2 * raza + 0.001)} mm sau alege o freză mai mică`;
+export type NivelCanal = { readonly delta: number; readonly unde: string };
+
+/**
+ * Avertismentul canalului de la q, cu freza de rază R, pe nivelul dat (lipsă, desenul). Locul ca la celelalte avertismente ale
+ * lucrării, „(x, y)”, cu punctul zecimal; lățimea de la care se taie, în desen: 2R + 0,001 mm, minus 2·delta pe un nivel mutat.
+ */
+export function textCanal(q: Punct, raza: number, nivel?: NivelCanal): string {
+  const latime = Math.max(0.001, 2 * raza + 0.001 - 2 * (nivel?.delta ?? 0));
+  return `canalul de lângă (${mm(q.x)}, ${mm(q.y)}) e cât freza (Ø${2 * raza}) sau mai îngust${nivel ? ` ${nivel.unde}` : ''}: nu se taie; `
+    + `lărgește-l în desen la cel puțin ${mm(latime)} mm sau alege o freză mai mică`;
+}
+
+/**
+ * Avertismentele canalelor netăiate ale unei tăieturi: primele `CANALE_SPUSE`, fiecare cu locul lui, apoi, dacă mai sunt, câte
+ * (pe o grilă de insule la 6,000 mm, sute de canale aproape la fel).
+ */
+export function avertismenteCanale(canale: readonly CanalNetaiat[], nivel?: NivelCanal): string[] {
+  const rez = canale.slice(0, CANALE_SPUSE).map((c) => textCanal(c.q, c.raza, nivel));
+  const n = canale.length - CANALE_SPUSE;
+  if (n > 0) {
+    const cate = n === 1 ? 'un canal cât freza sau mai îngust nu se taie'
+      : `${n} ${n % 100 === 0 || n % 100 >= 20 ? 'de ' : ''}canale cât freza sau mai înguste nu se taie`;
+    rez.push(`încă ${cate}${nivel ? ` ${nivel.unde}` : ''}: ${n === 1 ? 'lărgește-l' : 'lărgește-le'} în desen sau alege o freză mai mică`);
+  }
+  return rez;
 }

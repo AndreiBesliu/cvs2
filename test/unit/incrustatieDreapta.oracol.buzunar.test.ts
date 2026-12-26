@@ -13,6 +13,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { VERSIUNE_SCHEMA } from '../../src/model/document.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { textProgram } from '../../src/post/octeti.ts';
 import { calculeazaExport } from '../../src/ui/actiuniExportCalcul.ts';
@@ -144,7 +145,76 @@ test('coborârea la −15 pe deschidere e prinsă și cu id-uri lungi (eticheta 
 });
 
 test('o secțiune a incrustației pe care oracolul n-o cunoaște e semnalată, nu sărită', async () => {
-  const { text, judeca } = await exporta(document([DREPTUNGHI], 'interior', false));
-  const p = judeca(text.replace(/: deschiderea de sub umar, incrustatie cu pereti drepti/, ': altceva'));
+  // Restul cu o freză care nu e a operației (T7 în locul lui T2): o etichetă a incrustației, dar a niciunui nivel.
+  const { text, judeca } = await exporta(document([DREPTUNGHI], 'interior', true));
+  const p = judeca(text.replace(/: buzunar, restul cu T2/g, ': buzunar, restul cu T7'));
   assert.ok(p.some((x) => x.fel === 'eticheta' && /nu e cunoscută/.test(x.mesaj)), JSON.stringify(p));
+  // Deschiderea de sub umăr pe un locaș fără treaptă: tot o etichetă a incrustației, fără nivel.
+  const fara = await exporta(documentOperatii(CU_GAURA, [{ noduri: [0, 1] }], false));
+  const q = fara.judeca(fara.text.replace(/: incrustatie cu pereti drepti, buzunar/, ': deschiderea de sub umar, incrustatie cu pereti drepti'));
+  assert.ok(q.some((x) => x.fel === 'eticheta' && /nu e cunoscută/.test(x.mesaj)), JSON.stringify(q));
+});
+
+/**
+ * Documentul de azi (`regim` pe freză cere v27) cu desenul și operațiile date (fiecare cu contururile ei, după indice, și câmpurile ei în plus), toate cu
+ * incrustația cu pereți drepți (în trepte spre interior, dacă `trepte`), cu aceleași valori; plus `alte`, operații fără incrustație.
+ */
+function documentOperatii(desen: readonly Pol[], ops: ReadonlyArray<{ readonly noduri: readonly number[]; readonly extra?: Record<string, unknown> }>, trepte = true,
+  alte: readonly Record<string, unknown>[] = []): unknown {
+  const noduri = desen.map((pol, k) => ({
+    tip: 'element', id: `a${k}`, matrice: { ...I },
+    forma: { tip: 'cale', inchis: true, varfuri: pol.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' } })) },
+  }));
+  const operatii = ops.map((o, k) => ({
+    id: `inc${k}`, tip: 'buzunar', noduri: o.noduri.map((i) => `a${i}`), latura: 'interior', sens: 'urcare', adancime: 9, pas: 3,
+    scula: F6, pasLateral: 2.4, urechi: null, rampa: null, intrari: null, colturi: null, coborare: { fel: 'rampa', unghi: 3 },
+    incrustatie: {
+      fel: 'drept', jocLateral: 0.1, dop: 'ridicat', sprijin: trepte ? 'umar' : 'fund', joc: 0.5, fierastrau: 2, margine: 5,
+      ...(trepte ? { treapta: { adancime: 3, latime: 3 } } : {}),
+    },
+    ...o.extra,
+  }));
+  return {
+    schema: VERSIUNE_SCHEMA, rev: 0,
+    piese: [{ id: 'p', radacina: { tip: 'grup', id: 'r', matrice: { ...I }, copii: noduri }, operatii: [...operatii, ...alte] }],
+    foi: [{ id: 'f1', stoc: { latime: 200, inaltime: 150, grosime: 18 }, instante: [{ id: 'i', piesa: 'p', x: 0, y: 0, rotire: 0 }] }],
+  };
+}
+
+test('litera cu gol pe două operații cu aceleași valori (alt rang, alt nume sau regim al frezelor): un singur desen, ca în lucrare, deci nimic de găsit', async () => {
+  const regim = { turatie: 18000, avans: 1200, plonjare: 300 };
+  const inc = (trepte: boolean, frezeDop: unknown): Record<string, unknown> => ({
+    incrustatie: {
+      fel: 'drept', jocLateral: 0.1, dop: 'ridicat', sprijin: trepte ? 'umar' : 'fund', joc: 0.5, fierastrau: 2, margine: 5, frezeDop,
+      ...(trepte ? { treapta: { adancime: 3, latime: 3 } } : {}),
+    },
+  });
+  const variante = (trepte: boolean): ReadonlyArray<readonly [string, Record<string, unknown>, Record<string, unknown>]> => [
+    ['rangul 0 și 1 (ordinea „A mea”)', { rang: 0 }, { rang: 1 }],
+    ['alt nume al frezei', { scula: { ...F6, nume: 'freza A' } }, { scula: { ...F6, nume: 'freza B' } }],
+    ['alt regim al frezei', { scula: { ...F6, regim } }, {}],
+    ['cheile în altă ordine', {}, { coborare: { unghi: 3, fel: 'rampa' } }],
+    // Frezele de rest și ale dopului: lucrarea le compara cu tot cu numele și regimul, deci tăia gaura și litera ca două buzunare
+    // (insula literei scoasă, felia 3.Bt-11).
+    ['alt nume al frezei de rest', { rest: [{ scula: { ...F3, nume: 'rest A' }, pasLateral: 1.2 }] }, { rest: [{ scula: { ...F3, nume: 'rest B' }, pasLateral: 1.2 }] }],
+    ['alt regim al frezei de rest', { rest: [{ scula: { ...F3, regim }, pasLateral: 1.2 }] }, { rest: [{ scula: F3, pasLateral: 1.2 }] }],
+    ['alt nume al frezei dopului', inc(trepte, [{ scula: { ...F3, nume: 'dop A' }, pasLateral: 1.2 }]), inc(trepte, [{ scula: { ...F3, nume: 'dop B' }, pasLateral: 1.2 }])],
+  ];
+  for (const trepte of [true, false]) for (const [nume, a, b] of variante(trepte)) {
+    const una = await exporta(documentOperatii(CU_GAURA, [{ noduri: [0, 1], extra: a }], trepte));
+    const doua = await exporta(documentOperatii(CU_GAURA, [{ noduri: [0], extra: a }, { noduri: [1], extra: b }], trepte));
+    // Lucrarea le taie ca o singură operație (aceleași mișcări); oracolul le judecă la fel.
+    const miscari = (t: string): string => t.split('\n').filter((l) => /^G[0123] /.test(l)).join('\n');
+    assert.equal(miscari(doua.text), miscari(una.text), `${nume}, ${trepte ? 'în trepte' : 'fără trepte'}: lucrarea le taie altfel`);
+    assert.deepEqual(doua.judeca(doua.text).map((p) => `${p.fel}: ${p.mesaj}`), [], `${nume}, ${trepte ? 'în trepte' : 'fără trepte'}`);
+  }
+});
+
+test('o altă operație pe același element (un profil pe exterior): nu e o secțiune a incrustației, deci nicio „etichetă necunoscută”', async () => {
+  const profil = { id: 'pr', tip: 'profil', noduri: ['a0'], scula: F6, latura: 'exterior', sens: 'urcare', adancime: 2, pas: 2, urechi: null, rampa: null, intrari: null, colturi: null };
+  for (const trepte of [true, false]) {
+    const { text, judeca } = await exporta(documentOperatii([DREPTUNGHI], [{ noduri: [0] }], trepte, [profil]));
+    assert.ok(/: cale, exterior, 2 mm/.test(text), 'profilul e în program');
+    assert.deepEqual(judeca(text).map((p) => `${p.fel}: ${p.mesaj}`), [], trepte ? 'în trepte' : 'fără trepte');
+  }
 });

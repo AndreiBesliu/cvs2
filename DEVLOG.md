@@ -24532,6 +24532,26 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2026-12-26 — Felia 3.Bt-11: canalul cât freza după o regulă generală, oracolul incrustației fără alarme false (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-11, de la sesiunea principală, pe `wip/audit-4-cam`, cu `main` adus (7f2d8d7d5), din recenzia generală a
+lui 3.Bt-10: (1) avertismentul care tace când capetele canalului dau în aceeași rădăcină (insula la 6,000 mm de perete, două
+insule, canalul cât freza de rest), cu regula generală recomandată; (2) costul pe grilele de insule (12 × 12: 25 s), un index,
+avertismentele grupate, proba în operații; (3) alarmele false ale oracolului incrustației (cheia desenului, o altă operație pe
+același element); mărunțișurile: lățimea în desen pe nivelurile derivate, un singur format al locului.
+
+**Started:** 26.12, 16:50.
+
+**Completed:** 26.12, 18:40. ADR 0153 (§5 rescris, „A zecea recenzie”, „Ce rămâne”). `src/cam/canale.ts`: bucățile marginii
+de la R − ε departe de toate rădăcinile (un singur index al segmentelor), mai lungi de 0,3 mm, cu locul în punctul lor cel mai
+depărtat (secțiunea de aur); căutate la raza fiecărei freze a operației; cel mult cinci locuri pe tăietură, apoi „încă N de
+canale…”; locul „(x, y)”, lățimea în desen (`NivelCanal`, din `job.ts`, pentru nivelurile incrustației în trepte). Oracolul:
+`cheieDesen` și `etichetaIncrustatiei`. Lucrarea: `valoriBuzunarDrept` cu frezele de rest și ale dopului doar după ce taie (o
+literă cu gol cu alt nume al frezei de rest se tăia ca două buzunare). Corpusul CAM cu cazurile oracolului și ale probelor
+(841): identic, fără avertismente noi. Manualul în ambele limbi. Probele întâi (`buzunar.canale.general.test.ts`, șase roșii
+pe codul lui 6990031; `incrustatieDreapta.oracol.buzunar.test.ts`, roșii pe oracolul și pe lucrarea de dinainte); otrăvurile
+P01–P10, Q01–Q06, R01–R02.
+
 ## 2026-12-26 — Felia 3.Bt-10: canalul cât freza, spus la export, și oracolul pe nivelurile incrustației (Model: Claude Opus 5.5)
 
 **Prompt:** felia 3.Bt-10, de la sesiunea principală, pe `wip/audit-4-cam`, peste 07564d53c: (1) avertismentul canalului cât
