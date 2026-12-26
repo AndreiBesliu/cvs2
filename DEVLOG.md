@@ -24747,7 +24747,8 @@ mașina se mișcă, Renunță și Escape în orice pas al instalării; dialogul 
 „Aplicație” / „Link” înaintea textului; legătura pierdută ține poarta închisă până la „Mașina s-a oprit” sau o reconectare oprită; `incarca` citește după ușă;
 ancorele prin poartă; mărunțișurile. Manualul în ambele limbi, fișa, otrăvurile V103–V126 și cele vechi mutate (poarta: 0 VOID). Pornirea neschimbată
 (117,5 kB), totalul 1 255,3 / 1 400 kB. La rularea otrăvurilor din browser, V109 și V118 au scăpat: proba ferestrei bibliotecii citea lista din filă (acum
-reîncarcă pagina după Escape), iar `hidden` pe „Extensie” era acoperit de `display: inline-flex` (V118 lasă acum eticheta să se strângă); prinse după.
+reîncarcă pagina după Escape), iar `hidden` pe „Extensie” era acoperit de `display: inline-flex` (V118 lasă acum eticheta să se strângă); V106 scăpa fiindcă
+a doua judecată a mașinii, după `cereInchiderea`, dădea același refuz (acum le scoate pe amândouă); prinse după.
 
 ## 2026-12-26 — Felia 3.Bw: proiectele în cont și tichetele (Model: Claude Sonnet 5.6)
 
