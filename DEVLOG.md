@@ -24646,6 +24646,13 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
 
+**Started:** 26.12, 12:10 UTC, 3.Bw-8 (Sonnet 5.6): „3.Bw-8 (de la sesiunea principală). […] contorul `scrieri` se poate
+bloca […] urcările în lucru nu se socotesc în spațiul din cont […] clientul renunță înaintea serverului la `incheie` […]
+mărunțișuri”.
+
+**Completed:** 26.12, 3.Bw-8. Marcaje de scriere cu expirare, cel mult 3 urcări deschise (cu părțile celor scoase), termenul
+încheierii 320 s, mărunțișurile. ADR 0156 la zi.
+
 ## 2026-12-26 — Verificarea roadmap-ului și a cozii owner-ului (agent, pe `wip/roadmap-la-zi`) (Model: Claude Sonnet 5.6)
 
 **Prompt:** cererea owner-ului din sesiunea principală: „Ah, si, sa verifici ce mai este de actualitate pentru testele din
@@ -24817,3 +24824,19 @@ cadru, probele instabile cu selectorul de fișiere); „gestul (maus / tastatur�
 **Completed:** 26.12. Gestul în `gest.acum` cât rulează acțiunea, cerut de deschizătorul ferestrei; întoarcerea în cadru
 nu e gest; Tab doar 50 ms; probele cu selectorul de fișiere ascultă întâi. Pornirea 124,691 / 125 (+0,025). Otrăvurile:
 `test/otravuri/28.1v-11.py`.
+
+## 2026-12-26 — 3.Bw-9: recenzia lui 3.Bw-8 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 14:35 UTC: „3.Bw-9: recenzia lui 3.Bw-8 (`d528e0241`) a găsit un lucru important adus de felie și două
+găuri mai vechi, care fac prea tare promisiunea din ADR 0156 §4. […]”.
+
+**Completed:** 26.12. Buget la ștergerea urcărilor scoase (restul la curățare), părțile în drum șterse de `trimite`, listele
+versiunilor în spațiu, ordinea scoaterii, reîncercarea lui `incepe`, marcajul cu clipa tranzacției, excepția de index.
+
+
+## 2026-12-26 — 3.Bw-10: recenzia lui 3.Bw-9 (agent, pe `wip/audit-7-cont`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 17:30 UTC: „3.Bw-10. Recenzia lui 3.Bw-9 (`59f5eb9a4`) n-a găsit nicio greșeală cu probabilitate reală în
+producție, dar a găsit una latentă, adusă de felie, cu o stare finală gravă […]”.
+
+**Completed:** 26.12. Lista unei versiuni nu se mai șterge prin `scoase`; o listă lipsă nu mai blochează curățarea; niturile.
