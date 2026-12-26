@@ -24721,3 +24721,13 @@ cinstit refuzat, cuvântul lung, banda Deflate a TIFF-ului, mărunțișurile).
 **Started:** 26.12, 18:05.
 
 **Completed:** 26.12. Cu probele întâi; banda TIFF era deja închisă de 3.Bx. Otrăvurile: `test/otravuri/3.By-4.py`.
+
+## 2026-12-26 — Felia 3.By-5: a patra recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-5: recenzia lui 3.By-4 (fcb9fa56c) cere două reparații înaintea unirii, apoi
+mărunțișurile” (creditul cumpărat cu triunghiuri degenerate, `apply` pe stiva workerului, mesajele, al doilea `IHDR`).
+
+**Started:** 26.12, 21:00.
+
+**Completed:** 26.12. Cu probele întâi; atacul degenerat de la ~12 s la ~2 s CPU, scena cinstită la plafon de la ~8 s la ~5 s;
+fixturile VRML identice. Otrăvurile: `test/otravuri/3.By-5.py`.

@@ -60,12 +60,23 @@ test('chiar la latura maximă se importă', async () => {
   assert.equal(Math.round(p.rgba[4 * 5]! * 65535 / 255), 35);
 });
 
-test('un al doilea IHDR mare nu trece de antetul mic: se refuză înaintea desfacerii', async () => {
-  const o = png([ihdr(1, 1), ihdr(100_000, 100_000)], Buffer.from([0, 0, 0]));
-  const { r, n } = await numaraDesfacerile(() => citestePng(o, { laturaMaxima: LATURA }));
-  assert.deepEqual(r, { eroare: 'prea-mare', latime: 100_000, inaltime: 100_000 });
-  assert.equal(n, 0);
-  assert.deepEqual(await cere(o), { ok: false, cod: 'prea-mare', detaliu: '100000 × 100000' });
+test('un al doilea IHDR se refuză (un PNG are unul singur), înaintea desfacerii', async () => {
+  for (const al2lea of [ihdr(100_000, 100_000), ihdr(1, 1)]) {
+    const o = png([ihdr(1, 1), al2lea], Buffer.from([0, 0, 0]));
+    const { r, n } = await numaraDesfacerile(() => citestePng(o, { laturaMaxima: LATURA }));
+    assert.deepEqual(r, { eroare: 'stricat' });
+    assert.equal(n, 0);
+    assert.deepEqual(await cere(o), { ok: false, cod: 'imagine-citire', detaliu: 'png: stricat' });
+  }
+});
+
+/** Primul IHDR întrețesut nu trece nici de verificarea din antet: fișierul nu se citește întreg. */
+test('un PNG cu antetul întrețesut se refuză din primii octeți', async () => {
+  const cap = Buffer.from(ihdr(1, 1));
+  cap[8 + 12] = 1;
+  cap.writeUInt32BE(crc32(cap.subarray(4, 8 + 13)) >>> 0, 8 + 13);
+  const o = png([cap, ihdr(LATURA, LATURA, 6)], Buffer.from([0])) as Uint8Array<ArrayBuffer>;
+  assert.deepEqual(await direct(new Blobul(o, undefined, false)), { ok: false, cod: 'imagine-citire', detaliu: 'png: intretesut' });
 });
 
 test('un antet mare se refuză din primii octeți, chiar dacă un al doilea IHDR ar fi mic', async () => {

@@ -12,14 +12,14 @@ def o(id, fis, vechi, nou, set, ce):
 V = 'src/model3d/vrml.ts'
 R = 'src/jobs/calculRelief.ts'
 
-o('C01', V, "Math.max(0, suprataxa - CREDIT_TRIUNGHI * n)", "suprataxa", 'v', 'triunghiurile nu mai scad suprataxa: rândurile refolosite refuzate')
+o('C01', V, "Math.max(0, suprataxa - CREDIT_TRIUNGHI * cuArie)", "suprataxa", 'v', 'triunghiurile nu mai scad suprataxa: rândurile refolosite refuzate')
 o('C02', V, "const CREDIT_TRIUNGHI = 32;", "const CREDIT_TRIUNGHI = 64;", 'v', 'un triunghi anulează o vizită întreagă')
 o('C03', V, "const CREDIT_TRIUNGHI = 32;", "const CREDIT_TRIUNGHI = 8;", 'v', 'credit prea mic: rândurile refuzate')
-o('C04', V, "Math.max(0, suprataxa - CREDIT_TRIUNGHI * n)", "(suprataxa - CREDIT_TRIUNGHI * n)", 'v', 'creditul scade și din lucrul de bază')
-o('C05', V, "muncit(0, LUCRU_TRANSFORM - 1); else", "muncit(LUCRU_TRANSFORM - 1); else", 'v', 'suprataxa în lucrul de bază: fără credit')
+o('C04', V, "Math.max(0, suprataxa - CREDIT_TRIUNGHI * cuArie)", "(suprataxa - CREDIT_TRIUNGHI * cuArie)", 'v', 'creditul scade și din lucrul de bază')
+o('C05', V, "muncit(0, LUCRU_TRANSFORM - 1);\n", "muncit(LUCRU_TRANSFORM - 1);\n", 'v', 'suprataxa în lucrul de bază: fără credit')
 o('C06', V, "    if (la - de > CUVANT_MAXIM) throw new Stricat();\n", "", 'v', 'cuvinte fără plafon')
 o('C07', V, "if (la - de > CUVANT_MAXIM)", "if (la - de >= CUVANT_MAXIM)", 'v', 'cuvântul chiar la plafon refuzat')
-o('C08', R, "if (canale && cap[28] === 0 && ", "if (canale && ", 'p', 'PNG-ul întrețesut primește motivul canalelor')
+# C08 (întrețesutul primește motivul canalelor) a ieșit cu 3.By-5: antetul întrețesut se refuză înaintea canalelor (D09, D10).
 
 SETURI = {
     'v': ['test/unit/model3d.vrml.vizite.test.ts', 'test/unit/model3d.vrml.test.ts'],

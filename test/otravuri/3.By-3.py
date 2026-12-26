@@ -29,8 +29,8 @@ o('X09', P, "gris = canale <= 2", "gris = canale <= 1", 'g', 'gri cu alfa citit 
 o('X10', P, "  if (brut.length < inaltime * rand) return { eroare: 'stricat' };\n", "\n", 'p', 'un IDAT scurt citit cu zerouri')
 
 # ── VRML ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('V01', V, "if (vizitate.has(x)) muncit(0, LUCRU_TRANSFORM - 1); else vizitate.add(x);", "muncit(0, LUCRU_TRANSFORM - 1);", 'v', 'ponderea la fiecare Transform: fișierele cinstite refuzate')
-o('V02', V, "if (vizitate.has(x)) muncit(0, LUCRU_TRANSFORM - 1); else vizitate.add(x);", "vizitate.add(x);", 'v', 'nicio pondere')
+o('V01', V, "} else { vizitate.add(x); f = factori(x); }", "} else { muncit(0, LUCRU_TRANSFORM - 1); vizitate.add(x); f = factori(x); }", 'v', 'ponderea la fiecare Transform: fișierele cinstite refuzate')
+o('V02', V, "          muncit(0, LUCRU_TRANSFORM - 1);\n", "", 'v', 'nicio pondere')
 o('V03', V, "if (++noduri > noduriMaxime) {", "if (false) {", 'v', 'nodurile parsate fără plafon')
 o('V04', V, "if (++noduri > noduriMaxime) {", "if (++noduri >= noduriMaxime) {", 'v', 'chiar la plafonul nodurilor, refuzat')
 o('V05', V, "if (!n.f.has(camp) && ++campuri > campuriMaxime) {", "if (false) {", 'v', 'câmpurile parsate fără plafon')
@@ -45,7 +45,7 @@ o('T04', T, "\n    case 6: X = H - 1 - y; Y = x; break;", "\n    case 6: X = y; 
 o('T05', R, "s = sursa(undefined);", "s = 'l' as const;", 't', 'TIFF-ul ignoră sursa')
 
 # ── PNG ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
-o('F01', R, "if (canale && cap[28] === 0 && inaltime * (latime * canale * 2 + 1) > OCTETI_DESFACUTI_MAXIMI) return", "if (false) return", 'p', 'canalele nu se mai judecă din antet')
+o('F01', R, "if (canale && inaltime * (latime * canale * 2 + 1) > OCTETI_DESFACUTI_MAXIMI) return", "if (false) return", 'p', 'canalele nu se mai judecă din antet')
 o('F02', R, "if (p.eroare === 'prea-multe-blocuri') return", "if (p.eroare === 'stricat') return", 'p', 'prea multe blocuri: „browserul nu decodează”')
 o('F03', R, "Math.ceil(b.size / (1 << 20))} MiB", "Math.floor(b.size / (1 << 20))} MiB", 'p', '„are 400 MiB; cel mult 400 MiB”')
 o('F04', R, "gri: p.gri(sursa(fisier))", "gri: p.gri('l')", 'g', 'relieful PNG16 ignoră sursa')

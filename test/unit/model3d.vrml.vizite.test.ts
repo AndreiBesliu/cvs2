@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { citesteVrml } from '../../src/model3d/vrml.ts';
 import { cheieRefuzCitire } from '../../src/app/citireModel.ts';
 import { roImport } from '../../src/i18n/import.ro.ts';
@@ -116,6 +117,48 @@ test('VRML: refolosirea cu prea puține fețe față de Transform-uri rămâne r
   assert.deepEqual(citesteVrml(o), { ok: false, motiv: 'prea-repetat' });
 });
 
+/**
+ * Recenzia lui 3.By-4: triunghiurile degenerate (un singur punct, `coordIndex [0 0 … -1]`) cumpărau credit, deci un fișier de
+ * câteva zeci de kB făcea milioane de vizite repetate. La o sutime: 50 de folosiri ale unei forme cu 1 000 de triunghiuri
+ * degenerate (plătite în lucrul de bază), apoi 20 000 de `USE` ale unui `Transform`: 1 260 000 de suprataxă.
+ */
+const cuFoita = (puncte: string, evantai: string): Uint8Array => text(
+  `Switch { choice [ DEF F Shape { geometry IndexedFaceSet { coord Coordinate { point [ ${puncte} ] } coordIndex [ ${evantai} -1 ] } } ] }\n` +
+  `Group { children [ ${'USE F '.repeat(50)}] }\nGroup { children [ DEF T Transform { rotation 1 1 1 0.7 } ${'USE T '.repeat(20_000)}] }`);
+
+test('VRML: triunghiurile degenerate nu cumpără credit pentru vizite repetate', () => {
+  const degenerate = cuFoita('0 0 0', '0 '.repeat(1002));
+  assert.deepEqual(citesteVrml(degenerate, { lucruMaxim: 400_000 }), { ok: false, motiv: 'prea-repetat' });
+  // Aceleași numărători cu triunghiuri adevărate (un evantai peste un cerc): creditul lor ajunge.
+  const cerc = Array.from({ length: 1002 }, (_, k) => `${Math.cos(k / 200)} ${Math.sin(k / 200)} 0`).join(' ');
+  const r = citesteVrml(cuFoita(cerc, Array.from({ length: 1002 }, (_, k) => k).join(' ')), { lucruMaxim: 400_000 });
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(r.T.length, 50 * 1000 * 9);
+});
+
+/** Matricele unui `Transform` refolosit, ținute pe nod: aceeași ieșire, la bit, ca scrise de fiecare dată. */
+test('VRML: un Transform refolosit dă, la bit, aceleași triunghiuri ca unul scris din nou', () => {
+  const forma = `Shape { geometry IndexedFaceSet { ${COORD} coordIndex [ ${TETRA_IX}] } }`;
+  const T = (ch: string): string => `Transform { rotation 1 2 3 0.7 scaleOrientation 3 1 2 1.1 scale 2 3 0.5 center 1 -2 3 translation 5 7 9 children ${ch} }`;
+  const cu = citesteVrml(text(`Switch { choice [ DEF X ${T(`[ ${forma} ]`)} ] }\n${T('[ USE X USE X USE X ]')}`));
+  const fara = citesteVrml(text(T(`[ ${T(`[ ${forma} ]`)} ${T(`[ ${forma} ]`)} ${T(`[ ${forma} ]`)} ]`)));
+  assert.ok(cu.ok && fara.ok);
+  assert.equal(cu.T.length, 3 * 36);
+  assert.deepEqual(new Uint8Array(cu.T.buffer), new Uint8Array(fara.T.buffer));
+});
+
+/** Recenzia lui 3.By-4: `String.fromCharCode.apply` cu 65 536 de argumente dă `RangeError` pe stiva unui worker (~500 kB). */
+test('VRML: cel mai lung cuvânt, adânc în arbore, trece și pe o stivă de 500 kB', () => {
+  const cod = `
+    const { citesteVrml } = await import(${JSON.stringify(new URL('../../src/model3d/vrml.ts', import.meta.url).href)});
+    const s = '#VRML V2.0 utf8\\n' + 'Group { children [ '.repeat(199) + 'DEF ' + 'n'.repeat(65536) + ' Group { }' + ' ] }'.repeat(199);
+    process.stdout.write(JSON.stringify(citesteVrml(new TextEncoder().encode(s))));
+  `;
+  const r = spawnSync(process.execPath, ['--stack-size=500', '--input-type=module', '-e', cod], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, JSON.stringify({ ok: false, motiv: 'fara-triunghiuri' }));
+});
+
 test('VRML: un cuvânt are cel mult 65 536 de caractere', () => {
   const cu = (n: number): Uint8Array => text(`DEF ${'n'.repeat(n)} Group { }`);
   assert.deepEqual(citesteVrml(cu(65_536)), { ok: false, motiv: 'fara-triunghiuri' });
@@ -187,8 +230,8 @@ test('VRML: plafonul dat se ține la unitate; implicit e 8 × triunghiurile maxi
 
 test('VRML: textul refuzului, în ambele limbi', () => {
   assert.equal(cheieRefuzCitire('vrml', 'prea-repetat'), 'import.model.refuz.prea-repetat');
-  assert.match(roImport['import.model.refuz.prea-repetat'], /40 000 000.*fără refolosiri/s);
-  assert.match(enImport['import.model.refuz.prea-repetat'], /40,000,000.*without the reuse/s);
+  assert.match(roImport['import.model.refuz.prea-repetat'], /40 000 000.*rețea foarte mare.*fără refolosiri/s);
+  assert.match(enImport['import.model.refuz.prea-repetat'], /40,000,000.*very large mesh.*without the reuse/s);
   assert.match(roImport['import.model.refuz.prea-mare-fisier'], /4 000 000 de noduri.*12 000 000 de câmpuri/s);
-  assert.match(enImport['import.model.refuz.prea-mare-fisier'], /4,000,000 VRML nodes.*12,000,000 fields/s);
+  assert.match(enImport['import.model.refuz.prea-mare-fisier'], /in a VRML, 4,000,000 nodes with 12,000,000 fields/s);
 });

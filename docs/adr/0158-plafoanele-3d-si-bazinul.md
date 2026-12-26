@@ -43,7 +43,7 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 1. **Ponderea 64 refuza fișiere cinstite** (350 000 de cuburi cu `USE`; 560 000 de dale fără niciun `DEF`). Se plătește acum
    doar la a doua vizită a aceluiași `Transform`. **Granița de refuz:** 8 × 5 000 000 = 40 000 000 de pași; un fișier cinstit
    cere pe triunghi ~4 (intrările `coordIndex`) plus nodurile pieselor mici (cel mai scump măsurat, dalele de 2 triunghiuri,
-   ~7). Lanțurile și frunzele `Transform` refolosite rămân refuzate în ~2 s.
+   ~7). Lanțurile și frunzele `Transform` refolosite rămân refuzate (marginea de timp: „A patra recenzie”).
 2. **Memoria parsării:** cel mult 4 000 000 de noduri și 12 000 000 de câmpuri distincte, altfel `prea-mare` (30 MB de
    `a{}`: ~1,1 GB în loc de 2,7 GB și mai mult). Un `Transform` distinct se plătește o singură dată, deci plafonul
    nodurilor mărginește și timpul unei scene fără refolosiri.
@@ -64,6 +64,24 @@ neschimbat. **Mișcă mașina:** nu (intrările normale ies octet cu octet).
 4. **Nodurile VRML:** o piesă cu aspect are 6 noduri (`Transform`, `Shape`, `IndexedFaceSet`, `Coordinate`, `Appearance`,
    `Material`) și ~9 câmpuri, deci 560 000 de piese fac ~3,4 milioane de noduri și ~5 milioane de câmpuri, sub plafoane.
 5. Un PNG întrețesut peste plafonul desfăcut spune întâi că e întrețesut, ca înainte.
+
+## A patra recenzie (felia 3.By-5, 26.12.2026)
+
+1. **Creditul se cumpăra cu triunghiuri degenerate** (un punct, `coordIndex [0 0 … -1]`: 4,99 milioane din ~20 kB, deci
+   ~3 milioane de vizite repetate). Credit dau acum doar triunghiurile cu arie, cele pe care `strange` le păstrează (numere
+   finite, arie nenulă). N-am pus cost pe cele degenerate: plafonul triunghiurilor le mărginește deja.
+2. **Factorii matricei** unui `Transform` refolosit se țin pe nod (cel mult 4 096 de noduri), în aceeași ordine a înmulțirilor,
+   deci ieșirea e aceeași la bit. Unghiuri uriașe sau denormale nu mai costă de fiecare dată.
+3. **Marginea de timp** (timp CPU, o mașină încărcată): atacul degenerat, refuzat în **1,4–1,9 s** (înainte 5–12 s); atacul cu
+   triunghiuri adevărate (un fișier de ~500 kB) se refuză în **5–7 s**; o scenă cinstită refolosită la plafon (4,98 milioane
+   de triunghiuri, 1,3 MB) trece în **~5 s** (înainte ~8 s). Deci cel mai rău fișier costă cât o scenă cinstită la plafon,
+   de mai multe ori sub termenul bazinului (60 s).
+4. **Cuvintele** se fac caracter cu caracter: `String.fromCharCode.apply` cu 65 536 de argumente depășea stiva unui worker
+   (~500 kB în Chromium) și dădea „altă greșeală”, nu „format”. Plafonul lungimii ține memoria.
+5. **Textele:** `prea-repetat` pomenește și rețeaua foarte mare (un singur `IndexedFaceSet` de peste ~10 milioane de
+   triunghiuri ajunge la plafonul pașilor înaintea celui al triunghiurilor).
+6. **PNG-ul pe 16 biți:** un al doilea `IHDR` se refuză („stricat”), iar un antet întrețesut se refuză din primii octeți;
+   verificarea din antet și cititorul judecă același `IHDR`.
 
 **Ce rămâne.**
 
