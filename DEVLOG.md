@@ -24682,3 +24682,11 @@ versiunilor în spațiu, ordinea scoaterii, reîncercarea lui `incepe`, marcajul
 producție, dar a găsit una latentă, adusă de felie, cu o stare finală gravă […]”.
 
 **Completed:** 26.12. Lista unei versiuni nu se mai șterge prin `scoase`; o listă lipsă nu mai blochează curățarea; niturile.
+
+## 2026-12-26 — 3.Bw-11: mărunțișurile recenziei 3.Bw-8…10 (agent, pe `wip/audit-7-cont-11`) (Model: Claude Sonnet 5.6)
+
+**Started:** 26.12, 21:05 UTC: „3.Bw-11: recenzia lui 3.Bw-8…10 (feb79be6b) n-a găsit nimic important; felia e în unirea
+370 […]. Fă mărunțișurile, pe o ramură nouă `wip/audit-7-cont-11` din feb79be6b […]”.
+
+**Completed:** 26.12. Termenele pe ceasul cererii, ordinea scoaterii, marcajul curățării, bugetul pasului 1, lista lipsă în
+Diagnoză, plafonul părților, gărzile probate. ADR 0371, „Precizările”.
