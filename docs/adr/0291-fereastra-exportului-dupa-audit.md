@@ -721,3 +721,11 @@ Din auditul din 26.12 (M7, M8, M10). Un singur fel de a scrie numerele în ferea
 mii (câmpurile refuză „18.000”, ADR 0291 §2a și 28.9↑f, deci nici afișarea nu-l folosește), cu cel mult trei zecimale pentru
 diametre, în ambele tabele ale fișei, din valoarea citită, nu din textul tastat. Greșeala din antetul tabelului straturilor
 (laser, „Personalizat”) nu moștenește majusculele antetului.
+
+## Implementarea 28.9↑h-5 (26.12): tastatura și ecranele mici
+
+Din auditul din 26.12 (M11, M12, M13). Un mod al pânzei pornit din fereastră (urechile alese, încrucișările) ia focusul pe
+banda lui și îl dă înapoi pe butonul din fișă. Pe atingere (`pointer: coarse`), ținta de 44 px (decizia 6a) e a câmpurilor,
+listelor, bifelor și rezumatului setărilor, la orice densitate; la densitatea mare rămâne 56 px. Pe un ecran scund, cartonașele
+formatelor care nu încap lângă titlu trec pe rândul al doilea (schimbă „titlul și formatele pe un singur rând” de la 28.8↑l); o
+listă lungă dintr-un rând se strânge în fișă, în loc să iasă din ea.

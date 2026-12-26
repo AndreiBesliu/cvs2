@@ -81,6 +81,13 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, parametri, nu
 
   const copii = rez?.ok ? rez.copii : [];
   const raza = rez?.ok ? rez.raza : 0.5;
+  const banda = useRef<HTMLDivElement>(null);
+  // Focusul (M11): la intrare pe banda modului, la ieșire înapoi pe butonul din fișă. Fereastra exportului e iar la vedere în
+  // aceeași trecere în care modul pleacă, deci butonul primește focusul la curățarea efectului.
+  useEffect(() => {
+    banda.current?.focus();
+    return () => { document.querySelector<HTMLElement>(`[data-fisa="op"][data-operatie="${piesa}/${operatie}"] [data-buton="incrucisari-alege"]`)?.focus(); };
+  }, [piesa, operatie]);
   const acum = useRef({ copii, raza, inversate, vedere, onRenunta, gata: (): void => undefined });
   /** „Gata”: punctele care mai țin o încrucișare intră în operație; dacă piesa nu mai e, ca „Renunță”. */
   const gata = (): void => {
@@ -173,7 +180,7 @@ export function ModIncrucisari({ doc, indexFoaie, piesa, operatie, parametri, nu
           );
         }))}
       </svg>
-      <div className="banda-urechi insula" role="toolbar" aria-label={t('export.incrucisari.mod.titlu', { nume })} style={loc ?? undefined}>
+      <div ref={banda} tabIndex={-1} className="banda-urechi insula" role="toolbar" aria-label={t('export.incrucisari.mod.titlu', { nume })} style={loc ?? undefined}>
         <strong>{t('export.incrucisari.mod.titlu', { nume })}</strong>
         <span className="nota">{t('export.incrucisari.mod.ajutor')}</span>
         {rez?.ok && cate.total > 0 && (

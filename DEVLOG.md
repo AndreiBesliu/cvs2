@@ -24632,3 +24632,13 @@ deocamdată”, scos din fereastră și din manual, în ambele limbi), M3, M5, M
 **Started:** 26.12, 17:30 UTC.
 
 **Completed:** 26.12. Numele frezei cu diacritice (5a) era deja în 28.9↑h-2.
+
+## 2026-12-26 — Felia 28.9↑h-5: tastatura și ecranele mici (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-5, felia 8, tastatura și ecranele mici: M11 (modul urechilor alese nu pierde
+focusul), M12 (44 px pe atingere la orice densitate, 6a), M13 (la densitatea mare, pe ecrane mici, fereastra nu iese pe
+orizontală). Probele cu fontul lat, la 390, 640 × 360 și 1024 px.”
+
+**Started:** 26.12, 17:55 UTC.
+
+**Completed:** 26.12, 18:35 UTC.

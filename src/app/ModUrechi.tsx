@@ -112,6 +112,13 @@ export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, nume, vede
     if (zona.current) ro.observe(zona.current);
     return () => { ro.disconnect(); };
   }, [marime.latime, marime.inaltime, zona]);
+  const banda = useRef<HTMLDivElement>(null);
+  // Focusul (M11): la intrare pe banda modului, la ieșire înapoi pe butonul din fișă. Fereastra exportului e iar la vedere în
+  // aceeași trecere în care modul pleacă, deci butonul primește focusul la curățarea efectului.
+  useEffect(() => {
+    banda.current?.focus();
+    return () => { document.querySelector<HTMLElement>(`[data-fisa="op"][data-operatie="${piesa}/${operatie}"] [data-buton="urechi-alege"]`)?.focus(); };
+  }, [piesa, operatie]);
   const acum = useRef({ locuri, contururi, vedere, latime, onGata, onRenunta });
   acum.current = { locuri, contururi, vedere, latime, onGata, onRenunta };
 
@@ -219,7 +226,7 @@ export function ModUrechi({ doc, indexFoaie, piesa, operatie, latime, nume, vede
         {contururi.map((k) => <path key={`${k.instanta}/${k.nod}`} className="urechi-contur" d={drumSvg(k.contur, vedere)} />)}
         <SemneUrechi contururi={contururi} locuri={locuri} vedere={vedere} tras={tras} />
       </svg>
-      <div className="banda-urechi insula" role="toolbar" aria-label={t('export.urechi.mod.titlu', { nume })} style={loc ?? undefined}>
+      <div ref={banda} tabIndex={-1} className="banda-urechi insula" role="toolbar" aria-label={t('export.urechi.mod.titlu', { nume })} style={loc ?? undefined}>
         <strong>{t('export.urechi.mod.titlu', { nume })}</strong>
         <span className="nota">{t('export.urechi.mod.ajutor')}</span>
         <span data-testid="urechi-numar">{t('export.urechi.mod.numar', { n: numarLocuri(locuri) })}</span>
