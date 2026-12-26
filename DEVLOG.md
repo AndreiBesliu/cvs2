@@ -24673,3 +24673,19 @@ crească pornirea.
 cererea `sculptura` a workerului), 22.A↑b (șterge și întinde), 22.A↑c (modul Sculptează, adus la cerere). Probele întâi, roșii;
 otrăvurile `test/otravuri/22.A.py`. Pornirea neschimbată (117,3 kB; cu Atelierul 124,7 / 125); totalul 1 250,2 → 1 262,1 /
 1 400 kB. Documentul rămâne v47.
+
+## 2026-12-26 — Felia 22.A↑-2: reparațiile recenziei sculpturii (linia 3D, pe `wip/22.A-sculptare`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.A↑-2: recenzia lui 22.A↑a–c (pe 9adc1af6d) a găsit două lucruri importante; sculptura
+nu intră în main până nu sunt reparate. Lucrează în worktree-ul tău, pe aceeași ramură; raportează un commit cu rapidul și
+completul verzi.” (1: la Întinde, egalitățile dintre segmente hotărâte de rotunjirea Float32, nu „primul câștigă”, iar capătul
+u = 1 era bx + dx; 2: o tușă sub pasul cuantizării dădea aceeași hartă cu „schimbate” nevid; plus mărunțișurile: cheia modului,
+tușele de la rând după Gata, alegerea suprascrisă de tușa sosită, Înălțimea judecată la toate pensulele, stratul ascuns, probele
+lipsă, timpul la raza maximă.)
+
+**Started:** 26.12, 19:32 UTC.
+
+**Completed:** 26.12. Distanța minimă în double, cu pragul egalității de 10⁻⁹ mm și capătul exact; q în afara grilei, cu marginea
+prelungită; dala sub pas nu mai e „schimbată”, iar aplicația ia aceeași amprentă drept „nimic”; modul: cheia, ieșirea care
+așteaptă, alegerea făcută între timp, Înălțimea, stratul ascuns, focusul; ADR 0381 la zi (cu timpii măsurați la raza maximă).
+Probele întâi, roșii; otrăvurile `22.A.py` rulate din nou, cu cele trei otrăvi de mână ale recenziei.

@@ -147,6 +147,8 @@ o('S32', S, "            if (!(dist < (s.dmin[idx] ?? Infinity) - EGALITATE)) co
 o('S33', S, "        const s = sig < R ? sig : R, zq = biliniar((i + 0.5) * c - s * ux, (j + 0.5) * c - s * uy);",
   "        const s = sig < R ? sig : R, zq = biliniar((i + 0.5) * c - s * ux, (j + 0.5) * c + s * uy);", 's',
   'Întinde trage din direcția greșită pe Y (otrava „uy” a recenziei)')
+# S34 scapă, practic echivalentă: bx + dx diferă de ex cel mult cu un ulp, iar distanța cu ~10⁻¹⁵ mm, sub pragul egalității
+# (10⁻⁹ mm); capătul exact rămâne o pază în plus, ca regula să nu depindă de prag.
 o('S34', S, "              else if (u >= 1) { u = 1; qx = ex - px; qy = ey - py; }",
   "              else if (u >= 1) { u = 1; qx = bx + dx - px; qy = by + dy - py; }", 's',
   'capătul segmentului ca bx + dx, nu ex (forma de dinainte)')

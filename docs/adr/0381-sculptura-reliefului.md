@@ -74,8 +74,12 @@ Notațiile: grila are nx × ny celule de latură c (mm ai reliefului), cu centru
   nu se scalează cu elementul, ca la finisare), căderea și, la ștergere, ținta (`dedesubt` sau `zero`).
 - **Marginile:** c / 2 ≤ R ≤ 512 · c; h ≤ 1000 mm; cel mult 20 000 de puncte pe tușă. Punctele sunt rotunjite la 10⁻⁶ mm.
 - **Tușa** e linia frântă a punctelor, în mm ai grilei. Un singur punct (un clic) e un disc.
-- **Distanța** d(i, j) e cea mai mică distanță de la centrul celulei la un segment al tușei (exactă: proiecția, apoi √). O
-  celulă cu d ≥ R nu se atinge. La egalitate între două segmente, primul câștigă.
+- **Distanța** d(i, j) e cea mai mică distanță de la centrul celulei la un segment al tușei (exactă: proiecția, apoi √; piciorul
+  de dincolo de un capăt e chiar capătul). O celulă cu d ≥ R nu se atinge. La egalitate între două segmente, primul câștigă:
+  **egalitatea înseamnă distanțele la cel mult 10⁻⁹ mm** (completarea din 22.A↑-2), deci un segment ia locul celui de până la el
+  doar dacă e mai aproape cu mai mult de atât; distanța cea mai mică de până acum se ține în dublă precizie. Altfel zgomotul de
+  rotunjire alege segmentul, iar la Întinde direcția și σ țin de segment: tușa dusă și întoarsă pe același drum dădea, pe panta
+  z = x, rânduri vecine trase în sensuri opuse (un salt de 2R), iar pana exterioară a unui colț, celule cu direcții amestecate.
 - **Ponderea** α = t · f(d / R), cu f după cădere:
 
   | Căderea | f(u), 0 ≤ u < 1 |
@@ -99,13 +103,17 @@ Fie ẑ = z, sau 0 pentru un gol citit ca 0.
 | netezește | ẑ + α · (m − ẑ), cu m media celulelor citite din pătratul de (2k + 1)² celule în jurul ei (în grilă), k = min(64, max(1, round(R / (2c)))); fără nicio celulă citită, neschimbată |
 | șterge, spre dedesubt | ẑ + α · (T − ẑ), iar cu α ≥ 1 celula devine goală; T = 0 pe un strat care adună sau scade, 1 pe unul care înmulțește, altfel compusul straturilor vizibile de sub el (de la planul zero, ADR 0311 §7) |
 | șterge, spre zero | ẑ + α · (0 − ẑ) (rămâne o valoare) |
-| întinde | ẑ + α · (Z(q) − ẑ), cu q = p − min(σ, R) · u: σ lungimea tușei până la punctul ei cel mai apropiat de p, u direcția segmentului acela; Z(q) interpolat biliniar între centrele celulelor din jur (cele citite, cu ponderile împărțite la suma lor) |
+| întinde | ẑ + α · (Z(q) − ẑ), cu q = p − min(σ, R) · u: σ lungimea tușei până la punctul ei cel mai apropiat de p, u direcția segmentului acela; Z(q) interpolat biliniar între centrele celulelor din jur (cele citite, cu ponderile împărțite la suma lor); q din afara grilei se aduce întâi pe dreptunghiul centrelor (valoarea marginii se prelungește); toate cele patru goale: neschimbată |
 
 - **Netezirea** citește stratul de dinainte de tușă (m nu se schimbă în timpul ei), iar marginea grilei se sare (nu se
   oglindește: e o netezire locală, nu una care păstrează volumul, ca operația din ADR 0325 §4).
 - **Întinderea** trage materialul în direcția tușei, cel mult cu raza pe tușă; la începutul tușei (σ < R) cu cât a mers. Pe o
   pantă z = a · x, cu tușa de-a lungul lui x, plată și cu tăria 1, o celulă cu σ ≥ R devine a · (x − R): panta mutată înainte cu R.
 - Golul de pe stratul care nu adună rămâne gol la toate pensulele; ștergerea nu umple niciun gol.
+- **Întinderea lângă marginea grilei** (completarea din 22.A↑-2): un q pe jumătate afară lua deja doar centrele dinăuntru, adică
+  valoarea marginii; unul cu totul afară lăsa celula neschimbată, deci la trecerea lui q peste marginea din afară a celulei de
+  margine valoarea sărea. Acum q se aduce pe dreptunghiul centrelor: valoarea marginii, fără salt. Alternativa (q afară,
+  celula neschimbată) ar păstra saltul.
 
 ### 3. Pe hârtie (proba)
 
@@ -136,10 +144,13 @@ Fie ẑ = z, sau 0 pentru un gol citit ca 0.
 - La ridicarea mausului, cererea nouă `sculptura` a workerului primește harta stratului, octeții doar ai dalelor pe care tușa le
   citește (cele atinse și vecinele lor, până la k sau R), straturile de sub el (doar pentru ștergerea spre dedesubt pe un mod care
   nu adună) și tușa. Răspunsul nou `strat`: harta nouă, amprenta ei și octeții **doar ai dalelor noi**. O dală neatinsă, sau
-  atinsă dar cu aceleași valori, își păstrează intrarea din hartă.
+  atinsă dar cu aceleași valori, își păstrează intrarea din hartă; la fel una schimbată sub pasul cuantizării, care dă aceeași
+  intrare (aceiași octeți: completarea din 22.A↑-2), deci o tușă care nu schimbă nicio intrare nu schimbă nimic.
 - Aplicația păstrează dalele noi și harta în bază, apoi forma nouă trece prin `document.forma` (cu instanța și nodul date): **un
-  pas de anulare pe tușă**. Aceeași hartă nu face niciun pas. Tușele trase repede una după alta merg la rând, fiecare pe
-  rezultatul celei dinainte. Un relief schimbat altfel între timp (o anulare, alt strat ascuns) oprește coada și reîncarcă modul.
+  pas de anulare pe tușă**. Aceeași hartă nu face niciun pas (banda spune că tușa n-a schimbat relieful). Tușele trase repede una
+  după alta merg la rând, fiecare pe rezultatul celei dinainte. Un relief schimbat altfel între timp (o anulare, alt strat
+  ascuns) oprește coada și reîncarcă modul, cu „Relieful s-a schimbat între timp” pe bandă. Gata și Escape așteaptă tușele de la
+  rând (Gata oprit), apoi ies; demontat altfel (relieful plecat, altă foaie), modul nu mai pune tușele de la rând.
 - **Cuantizarea din nou** atinge doar dalele schimbate: eroarea pe tușă rămâne cel mult (M − m) / 131 068 pe celulă (ADR 0311
   §5), iar celulele unei dale atinse, dar neschimbate de pensulă, se mută cel mult atât.
 
@@ -154,7 +165,9 @@ Fie ẑ = z, sau 0 pentru un gol citit ca 0.
 ## Se redeschide dacă
 
 - o tușă nu se vede fluid pe relieful cel mai mare (8192², raza cea mai mare): atunci se măsoară și se micșorează cadrul (blocurile
-  reduse), nu se schimbă contractul pensulelor;
+  reduse), nu se schimbă contractul pensulelor. **Măsurat pe 26.12** (4000², c = 0,5, raza 512 celule, mutări de R / 8, în Node,
+  pe mașina de lucru încărcată): un segment ține 58–261 ms la Adaugă, 268–613 ms la Netezește, 144–331 ms la Întinde, pe firul
+  principal (28 de dale atinse); sub raza de ~100 celule, sub un cadru. La raza cea mai mare tușa se vede deci sacadat;
 - owner-ul vrea sculptura pe compus (răspunsul 4b), sau în vederea 3D (5b).
 
 ## Implementarea (22.A↑a–c, 26.12)
@@ -181,3 +194,23 @@ Hotărâte la implementare, cu motivul (owner-ul le poate întoarce):
   **Gata** ies. Cursorul pânzei e o cruce, cu cercul pensulei la mărimea razei.
 - **Mărimea:** pornirea, neschimbată (117,3 kB; cu ușa 124,2, cu Atelierul 124,7 / 125); totalul 1 250,2 → 1 262,1 / 1 400 kB
   (+11,9: bucata modului ~9,3 kB gzip cu CSS-ul, partea pură și în workerul reliefului).
+
+## Implementarea (22.A↑-2, recenzia lui 22.A↑a–c, 26.12)
+
+- **Egalitatea dintre segmente** (§1): distanța cea mai mică de până acum în dublă precizie, iar un segment o ia doar dacă e mai
+  aproape cu mai mult de 10⁻⁹ mm (`EGALITATE`); piciorul de dincolo de un capăt e chiar capătul. Oracolul (`celMaiApropiatO`,
+  `intindeO`, în `test/oracles/sculptura.ts`) urmează aceeași regulă, cu distanța luată pe altă cale; pe tușe la întâmplare, nicio
+  celulă diferită. Alternativa recenzentului (distanța rotunjită la Float32, comparată strict) ar fi lăsat egalitatea la
+  rezoluția Float32 (~10⁻⁶ mm la 10 mm, ~3 · 10⁻⁵ mm la 256 mm); dubla precizie costă 256 kB în plus pe dala atinsă.
+- **q în afara grilei** (§2): adus pe dreptunghiul centrelor (valoarea marginii se prelungește).
+- **Harta după tușă** (§5): o dală schimbată doar sub pasul cuantizării nu mai e „schimbată”; aplicația, la o hartă egală cu cea
+  de dinainte, nu scrie nimic și nu face niciun pas (înainte spunea „Relieful s-a schimbat între timp” și arunca tușele de la
+  rând: Netezește cu tăria de 1–5 % pe o zonă netedă, Adaugă cu h ≤ 0,0001 mm).
+- **Modul:** cheia lui e relieful (`instanta/nod`), deci „Sculptează…” pe alt relief îl pornește din nou; Gata și Escape așteaptă
+  tușele de la rând; o schimbare din afară cât sunt tușe la rând le oprește (cu mesajul pe bandă); sosirea primei tușe pe „Strat
+  nou” nu mai suprascrie un strat ales între timp, iar tușa următoare citește alegerea de acum (nu pe cea randată), deci nu mai
+  face un al doilea strat nou; Înălțimea se judecă doar la Adaugă și Scoate; un strat ascuns e refuzat cu motiv („(ascuns)” în
+  listă); apăsarea pe pânză scoate focusul din câmpurile benzii, ca Ctrl+Z, `[` și `]` să meargă după tușă.
+- **Otrăvurile** (`test/otravuri/22.A.py`): cele trei otrăvi de mână ale recenziei („<=” la egalitate, `dmin + 1e-3`, semnul
+  lui `uy`), S31–S33, prinse de probele noi; capătul scris ca bx + dx (S34) scapă, practic echivalentă: distanța diferă cu
+  ~10⁻¹⁵ mm, sub pragul egalității, deci capătul exact e o pază în plus. Modul, în browser, 15 / 15.
