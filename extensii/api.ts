@@ -113,7 +113,9 @@ export interface HostApi {
    * deblocarea, comenzile manuale și continuarea după o barieră rămân în fereastra Mașina.
    * - `stare()` și `laStare(f)`: starea, la cerere și la fiecare schimbare;
    * - `incarca(nume, date)`: un program G-code (`.nc`, `.gcode`, `.ngc`, `.tap`, `.txt`; text sau octeți, cel mult 32 MB),
-   *   verificat ca unul adus cu „Fișier…” (`M6` refuzat), cât nicio lucrare nu e pornită; răspunsul: numele, amprenta, liniile;
+   *   verificat ca unul adus cu „Fișier…” (`M6` refuzat), cât nicio lucrare nu e pornită; răspunsul: numele, amprenta, liniile.
+   *   Peste programul omului sau al altei extensii, așteaptă întâi confirmarea omului: `masina:renuntat` dacă refuză
+   *   înlocuirea, `masina:schimbat` dacă programul s-a schimbat între timp (ADR 0154);
    * - `porneste()`, `reia()`: după confirmarea omului, într-o fereastră a lui cvs2; reia din pauză sau după o eroare;
    * - `pauza()`, `opreste()`: direct (oprirea repornește controlerul: poziția se poate pierde);
    * - `trimite(lucrare)`: o lucrare în forma protocolului „cvs2-lucrare” v1, spre „Lucrarea primită”, după dialogul primirii;

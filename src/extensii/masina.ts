@@ -23,8 +23,17 @@ export type ServiciiMasina = {
   readonly masina: () => MasinaPentruExtensii | null;
   /** Același, după ce fereastra Mașina se montează (ascunsă), dacă n-a fost deschisă; null dacă nu vine. */
   readonly asteapta: () => Promise<MasinaPentruExtensii | null>;
-  /** Lucrarea, prin dialogul primirii: mesajul `primit` (și „renuntat”), sau null pentru o lucrare fără forma protocolului. */
-  readonly trimite: (lucrare: unknown, ext: ExtensieMasina) => Promise<unknown>;
+  /**
+   * Extensia s-a oprit (cadrul scos): o cerere încă în drum nu mai ajunge la fereastra Mașina și n-o mai montează (felia
+   * 3.Bu-4).
+   */
+  readonly oprita: () => boolean;
+  /**
+   * Lucrarea, prin dialogul primirii: mesajul `primit` (și „renuntat”), sau null pentru o lucrare fără forma protocolului ori
+   * pentru o extensie oprită între timp (`oprita`, întrebată după ce bucata dialogului a venit: dialogul nu se mai deschide;
+   * felia 3.Bu-5).
+   */
+  readonly trimite: (lucrare: unknown, ext: ExtensieMasina, oprita: () => boolean) => Promise<unknown>;
 };
 
 const refuz = (cod: string): RaspunsServiciu => ({ ok: false, eroare: `masina:${cod}` });
@@ -51,14 +60,18 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       if (date === null) return refuz('date');
       if (date.size > OCTETI_PROGRAM) return refuz('prea-mare');
       const octeti = new Uint8Array(await date.arrayBuffer());
+      // Extensia oprită cât se citeau datele sau cât se monta fereastra Mașina (până la 10 s): anularea n-a avut încă ce închide,
+      // deci cererea se oprește aici, fără fereastra de înlocuire și fără program pus pe tăcute (a treia recenzie a lui 3.Bu).
+      if (s.oprita()) return refuz('renuntat');
       const m = await s.asteapta();
-      return m ? din(await m.incarca(nume, octeti, ext.nume)) : refuz('indisponibila');
+      if (s.oprita()) return refuz('renuntat');
+      return m ? din(await m.incarca(nume, octeti, ext.nume, ext.id)) : refuz('indisponibila');
     }
     case 'porneste':
     case 'reia': {
       // Fără fereastra Mașina nu există sesiune, deci nici legătură: nimic de pornit sau de reluat.
       const m = s.masina();
-      return m ? din(await m[metoda](ext.nume)) : refuz('neconectat');
+      return m ? din(await m[metoda](ext.nume, ext.id)) : refuz('neconectat');
     }
     case 'pauza':
     case 'opreste': {
@@ -66,7 +79,11 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       return m ? din(m[metoda]()) : refuz('neconectat');
     }
     case 'trimite': {
-      const r = await s.trimite(argumente[0], ext);
+      // Extensia oprită: cererea nu mai deschide dialogul primirii, nici înainte, nici după ce bucata lui a venit (a patra
+      // recenzie a lui 3.Bu, felia 3.Bu-5).
+      if (s.oprita()) return refuz('renuntat');
+      const r = await s.trimite(argumente[0], ext, s.oprita);
+      if (s.oprita()) return refuz('renuntat');
       return r === null ? refuz('lucrare') : { ok: true, rezultat: r };
     }
     default:

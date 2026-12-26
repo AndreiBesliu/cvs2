@@ -2349,6 +2349,16 @@ rings). The kind is chosen under **Descent**:
   where it fits; after the helix, a full circle at depth, then the ring. Where the helix does not fit, the cutter goes down
   along the ring at the same angle, and the export summary says so.
 
+The ramp and the zigzag (and a helix that does not fit) do not go down on a ring shorter than π mm (for example the one in the
+middle of a pocket barely wider than the cutter): the cutter goes down on the first ring that is long enough, and the short ring
+is cut afterwards, at depth, linked from it in a straight line. If the short ring cannot be reached from where the cutter
+stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
+and links it from there. If it cannot be reached from that ring either, it is linked from any other ring cut in the pass: the
+cutter lifts, moves above it and goes down on the path already cut, at the plunge feed, then straight to the short ring. A short
+ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter, a small lobe beyond a channel
+narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge. The reason says where it is
+(X and Y on the sheet, as on the rulers) and what to do: choose plunging or a smaller cutter.
+
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths
 stay inside the pocket: on the ring, or on the helix's circle, in its piece.
@@ -2843,8 +2853,8 @@ operation. The path underneath stops at the **Gap (mm)** from the groove on top 
 **Ramp length (mm)**, **Linear** or **Smooth**; each pass cuts at most the step below the one before. The crossings are found
 exactly on the drawing; on Export, the toolpath refuses, with the reason and the place: paths that only touch, paths crossing
 at less than 10°, a point where three paths cross, a crossing next to the end of a path, and two crossings too close (the
-passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp or with splitting the
-sheet.
+passage on top of one would fall on the ramp of the other). Crossings do not go with the lead-in ramp, with splitting the
+sheet or with tabs: with tabs ticked, the “Crossings” group shows the error and Export stays off.
 
 **Flip on the drawing…**, below the ramp shape, hides the window and shows the paths of the operation on the canvas, as a weave:
 at each crossing the path underneath is broken and the one on top runs over the gap. A click on a crossing flips it (the path
@@ -3218,7 +3228,8 @@ column, most urgent first.
      (with the new password): **Start again from step 1**, or search the whole network for it.
 - **Over WiFi, the connection can drop.** Then the machine finishes what it has in memory and stops, and the panel can no longer
   send Pause or Stop, as with an unplugged cable. So, at the first start of a program over WiFi, the panel says this first:
-  **Start anyway** or **Cancel**. The machine’s emergency stop stays the physical one.
+  **Start anyway** or **Cancel**. The warning comes back until a job starts: a **Start anyway** that started nothing (the
+  plan, a refused confirmation) shows it again at the next **Start**. The machine’s emergency stop stays the physical one.
 - **State** comes from the machine’s reports (5 times a second): Idle, Run, Hold:0 (stopped), Hold:1 (still braking), Alarm,
   and the position (the work position when known; otherwise the machine’s).
 - **Program**: **Last export** loads exactly the file of the last Export G-code (the SHA-256 fingerprint matches the one in
@@ -3227,6 +3238,9 @@ column, most urgent first.
   70 bytes, sets no work coordinate system (`G54`–`G59`) before its first move, changes the tool (`M6`) without being exported
   from here, or has no line end at the end. With one file per bit, **File of the last export** picks which one loads. From the export window, after a successful
   export, **Open in Machine** brings the export's first file here, loaded, without starting it.
+  While a job is started and not finished (running, stopped on an error or at a pause in the program), **Last export**,
+  **File…** and **Load received file** (below) are disabled, and the reason is written under the buttons: another program loads
+  once the job ends or after **Stop**.
 - **Received job**: an app that sends jobs (for example Easy 3Draw, with “Send to cvs2”) opens cvs2 in a new tab.
   The **Incoming job** dialog says who sends it, from where (an address, or a page opened from a file on your computer) and
   which files, with the board, the bit and the time. **Accept** checks each file like one loaded with **File…** and opens the
@@ -3236,9 +3250,16 @@ column, most urgent first.
   is off for now.
 - **From an extension** (the Extensions chapter): a program loaded by an extension shows “from” it next to its name. A start
   or a resume asked by an extension asks you first, in a window of the app: **Start** (or **Resume**) can be pressed after a
-  second, and **No** and Escape send nothing.
+  second, and **No** and Escape send nothing. Over a program you loaded (or one from another extension), the extension asks
+  you first: the window shows the current program and the new one, **Replace** can be pressed after a second, and **No** and
+  Escape keep yours. The first time you press **Start** on a program that came from an extension, the window shows where it
+  came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); after **Start**,
+  the same program doesn’t ask again. A closed extension takes its requests with it: none still on its way opens a window (not
+  even the **Incoming job** dialog) or loads a program.
 - If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
   the subscription panel.
+  If the plan expires with the Machine window open, **Start** in a confirmation and **Start anyway** in the WiFi warning no
+  longer start anything, and the note above **Start** says why. When the plan comes back, the note goes away.
 - **Start** sends the program line by line, as much as fits in the machine’s memory. The job shows its phase and line.
   **Pause** stops the motion (Hold), **Resume** continues it. A machine error on a line stops the job on hold and lists it;
   **Resume after the error** continues from the first line not yet sent. At a tool change (`M6`) or a pause in the program
@@ -3790,7 +3811,9 @@ it, and the app’s interface stays the same.
   icon, the version, where the package comes from, its files and their size and, if there is one, the version it replaces. Under
   **What it can do** there is one row for each thing the extension asks for (for example, **Data in this browser**: it
   keeps its data in this browser). For a new version that asks for something more, the list **The new version can also**
-  comes first, highlighted. **Install** keeps it in this browser (it works offline too); **Cancel** changes nothing.
+  comes first, highlighted. **Install** keeps it in this browser (it works offline too); **Cancel** changes nothing. The
+  window also says what the browser can’t stop: the extension’s direct browser-to-browser connections (WebRTC); so install
+  only extensions you trust.
 - A damaged or wrong package is refused in a window of its own, “The package can’t be installed”, with the file name (or
   the address) and the reason, in plain words. **Choose another file…** opens the file picker again, **Another address…**
   takes you back to the address, and **Close** changes nothing. When a package from the library could not be downloaded,

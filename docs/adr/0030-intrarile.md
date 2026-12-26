@@ -57,8 +57,9 @@ frezei.
   - **b. foaia:** cutia discului, luată pe semicerc, nu trece de nicio latură a foii mai mult decât cutia discului pe
     buclă. Latura e una din stânga, dreapta, jos, sus. Măsura e cea a ieșirii din foaie (`iesireDinFoaie`, pragul de
     rezoluție 0,0005 mm). Pe o buclă care stă în foaie, intrarea stă și ea în foaie;
-  - **c. urechile altor bucle:** traseul semicercului stă la cel puțin D + 1 mm (`MARJA_SCHELET`) de traseul oricărei
-    alte bucle cu urechi de pe foaie. Asta înseamnă buclele altor tăieturi și celelalte bucle ale aceleiași tăieturi.
+  - **c. urechile altor bucle:** traseul semicercului stă la cel puțin (D + D_buclei) / 2 + 1 mm (`MARJA_SCHELET`) de
+    traseul oricărei alte bucle cu urechi de pe foaie, unde D_buclei e freza care taie bucla aceea (cu freze egale,
+    D + 1; precizarea din 24.12.2026, felia 10.9↑g-6). Asta înseamnă buclele altor tăieturi și celelalte bucle ale aceleiași tăieturi.
     Între cele două fante rămâne măcar 1 mm de material, deci intrarea nu taie legătura unei urechi vecine.
 - **Niciunul:** bucla se taie fără intrări, ca azi (plonjare în vârful 0). Exportul întoarce un avertisment, „intrarea
   omisă pe <idLume> (bucla j)”, pe care dialogul îl arată. Avertismentul pomenește raza jumătate doar dacă a fost
@@ -161,6 +162,21 @@ de regiunea păstrată. Recenzia a găsit două goluri:
 Acum „încape” înseamnă și b (foaia) și c (urechile altor bucle). Tot de la recenzie:
 - lungimile egale pe hârtie nu se mai ordonează după zgomotul de rotunjire;
 - avertismentul nu mai pomenește o rază care n-a fost încercată.
+
+**Precizarea din 24.12.2026** (felia 10.9↑g-2, recenzia lui 10.9↑g). Condiția c se judecă întâi pe cutii: o buclă cu cutia
+la cel puțin D + 1 mm de cutia semicercului nu se mai măsoară. Cutia unui arc ia raza din capete, iar distanța din coardă
+și baleiaj, deci cutiile pot ieși cu câțiva ulp peste distanța măsurată (cutiile la 7, distanța 6,999999999999998).
+Intrările folosesc filtrul strict (`departeCutii`, cu o marjă de 1e-5 mm), deci o buclă sărită ar fi primit oricum același
+răspuns. Filtrul degajărilor (ADR 0032 §5 a) a rămas cel de dinainte, cu aproximarea lui de câțiva ulp: fizic fără urmări,
+iar schimbarea lui ar putea muta octeții programelor.
+
+**Precizarea din 24.12.2026** (felia 10.9↑g-6, recenzia lui 10.9↑g-4; pre-existent). Pragul condiției c era D + 1, cu D
+freza intrării. Promisiunea, „măcar 1 mm de material între cele două fante”, ține doar cu freze egale: fanta intrării e
+lată cât D, a buclei vecine cât freza ei, deci materialul rămas era 1 + R − R_buclei și ieșea negativ lângă o vecină mai
+groasă (o intrare Ø3 lângă o buclă Ø12: fantele se suprapuneau cu 2 mm). Acum pragul e (D + D_buclei) / 2 + 1, cu
+D_buclei diametrul frezei tăieturii buclei. Cu freze egale, (D + D) / 2 e chiar D în virgulă mobilă, deci programele de
+azi rămân octet cu octet; se schimbă doar intrările de lângă o buclă cu altă freză. Degajările (ADR 0032 §5 a) fac
+aceeași promisiune cu același prag: felia lor, 10.9↑g-7.
 
 ## Ce am respins
 

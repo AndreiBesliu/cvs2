@@ -38,7 +38,7 @@ import { contulPermite, useContTinut } from './dreptCont.ts';
 import { IndicatorLucrare } from './IndicatorLucrare.tsx';
 import { lucrarePornita, masinaPentruExtensii } from './lucrare.ts';
 import { ACTIUNI_MASINA, useActiuniModul } from './actiuniModule.ts';
-import { invelisMasina } from './masinaExtensii.ts';
+import { invelisMasina, type InvelisMasina } from './masinaExtensii.ts';
 import { CardCod, ConfirmareDeblocare, cuTitlu, deblocareCuConfirmare, titluCod, useDictionarCoduri, type StareDictionar } from './PanouCod.tsx';
 import { ConectareWifi } from './ConectareWifi.tsx';
 import type { LucrarePrimita } from './primireLucrare.ts';
@@ -80,7 +80,6 @@ const intreabaLaIesire = (e: BeforeUnloadEvent): void => {
 
 const AXE = ['X', 'Y', 'Z', 'A', 'B', 'C'];
 const VITEZE = [1, 10, 100] as const;
-const IN_FLUX = new Set(['trimite', 'golire', 'terminare']);
 const PASI_JOG = [0.1, 1, 10, 100] as const;
 /** Butoanele jog-ului, pe o grilă 4 × 3: XY cu diagonalele (o singură mișcare), Z în dreapta; null e o celulă goală. */
 const DIRECTII: readonly ({ readonly id: string; readonly simbol: string; readonly d: Partial<Record<AxaJog, number>> } | null)[] = [
@@ -125,6 +124,14 @@ function textProcedura(p: Procedura): string {
   if (s.pas === 'esuat') return t(`masina.palpare.esuat.${s.motiv ?? 'intrerupt'}` as CheieSimpla, { cod: s.cod ?? '' });
   return t(`masina.palpare.pas.${s.pas}` as CheieSimpla);
 }
+/** Originea unei lucrări trimise de o extensie instalată, cum o scrie dialogul primirii (`ORIGINE_EXTENSIE`, `DialogLucrare.tsx`). */
+const ORIGINE_EXTENSIE = 'extensie:';
+/**
+ * Cine a trimis lucrarea primită, de arătat: la o extensie instalată, numele ei, cum îl știe cvs2 (din manifest, în originea
+ * pusă de dialogul primirii), nu `de_la.aplicatie`, scris chiar de ea; altfel, aplicația declarată (felia 3.Bu-4).
+ */
+const trimisaDe = (l: LucrarePrimita): string =>
+  (l.origine.startsWith(ORIGINE_EXTENSIE) ? l.origine.slice(ORIGINE_EXTENSIE.length) : l.de_la.aplicatie);
 const numar = (text: string): number => (text.trim() === '' ? Number.NaN : Number(text.replace(',', '.')));
 const textRefuz = (r: Pick<Refuz, 'cod' | 'linie'>): string => {
   const cod = r.cod === 'fara-wcs' && r.linie !== null ? 'fara-wcs-linie' : r.cod;
@@ -154,6 +161,9 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const st = useSyncExternalStore((f) => s.aboneaza(f), () => s.stare());
   const [nume, setNume] = useState<string | null>(null);
   const [refuz, setRefuz] = useState<string | null>(null);
+  // Câte porniri a refuzat planul contului de când nota „fără plan” e pe ecran: nota se anunță (alertă) la fiecare refuz, o
+  // singură dată, fără al doilea mesaj la fel sub butoane (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
+  const [refuzPlan, setRefuzPlan] = useState(0);
   const [viteza, setViteza] = useState<(typeof VITEZE)[number]>(10);
   const vitezaRef = useRef(viteza);
   vitezaRef.current = viteza;
@@ -177,6 +187,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // Extensiile (ADR 0160 §B): cine a încărcat programul de acum, și pornirea sau reluarea care așteaptă omul.
   const [deLa, setDeLa] = useState<string | null>(null);
   const [cerereExtensie, setCerereExtensie] = useState<CerereConfirmare | null>(null);
+  const invelis = useRef<InvelisMasina | null>(null);
   const numeRef = useRef(nume);
   numeRef.current = nume;
   const nrAlarma = st.alarma?.nr ?? null;
@@ -193,10 +204,15 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   const incarca = async (octeti: Uint8Array, sursa: 'export' | 'fisier', numeNou: string, sha256?: string): Promise<void> => {
     const rez = await incarcaProgram(octeti, { sursa, ...(sha256 ? { sha256 } : {}) });
     if (!rez.ok) { setRefuz(textRefuz(rez)); return; }
+    s.eveniment({ tip: 'incarca', program: rez.program });
+    // Numele și „de la” urmează programul din flux, nu cererea: cât lucrarea e pornită și neterminată, fluxul refuză încărcarea,
+    // iar pe ecran rămâne programul care stă în el. Altfel, după Oprește, Pornește ar rula programul vechi sub numele celui nou
+    // (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
+    if (s.stare().flux.program !== rez.program) { setRefuz(t('motiv.masina-lucrare-pornita')); return; }
     setRefuz(null);
+    numeRef.current = numeNou;
     setNume(numeNou);
     setDeLa(null);
-    s.eveniment({ tip: 'incarca', program: rez.program });
   };
   const conecteazaSerial = async (): Promise<void> => {
     try {
@@ -212,10 +228,33 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
     adresaConectata = adresa;
     setWifi(false);
   };
-  /** Pornirea: prima dată prin WiFi, în pagina asta, întâi avertismentul căderii legăturii. */
-  const porneste = (): void => {
-    if (st.transport === 'retea' && !avertizatWifi) { setAvertismentWifi(true); return; }
+  /**
+   * Pornirea: prima dată prin WiFi, în pagina asta, întâi avertismentul căderii legăturii (`oricum`: omul l-a văzut, din
+   * „Pornește oricum”). Abia o pornire primită de flux îl socotește văzut și ia de pe ecran un motiv rămas de dinainte: un
+   * „Pornește oricum” refuzat (de plan, de verificare) lasă avertismentul pentru Pornește-ul următor (a patra recenzie a lui
+   * 3.Bu, felia 3.Bu-5).
+   */
+  const pornesteVerificat = (oricum: boolean): void => {
+    const retea = s.stare().transport === 'retea';
+    if (retea && !avertizatWifi && !oricum) { setAvertismentWifi(true); return; }
     s.eveniment({ tip: 'start' });
+    if (!lucrareInceputa(s.stare().flux.faza)) return;
+    if (retea) avertizatWifi = true;
+    setAvertismentWifi(false);
+    setRefuz(null);
+  };
+  /**
+   * Pornește din fereastră (butonul, paleta): pe un program venit de la o extensie, prima dată, întâi confirmarea cu numele ei și
+   * amprenta (auditul din 21.12, constatarea 10; felia 3.Bu), apoi pornirea de mai sus.
+   */
+  const porneste = (): void => {
+    // Învelișul e pus odată cu fereastra: fără el, nimic (contul și verificarea se judecă doar acolo, felia 3.Bu-4).
+    invelis.current?.verificaPornire(() => { pornesteVerificat(false); });
+  };
+  /** „Pornește oricum”, din avertismentul WiFi: caseta se închide, iar pornirea trece prin aceleași judecăți. */
+  const pornesteOricum = (): void => {
+    setAvertismentWifi(false);
+    invelis.current?.verificaPornire(() => { pornesteVerificat(true); });
   };
   const conecteazaSimulata = async (): Promise<void> => {
     const m = await import('../machine/MasinaSimulata.ts');
@@ -265,15 +304,26 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
         setNume(numeNou);
         setDeLa(extensie);
       },
-      avertizat: () => { avertizatWifi = true; },
+      // Socotit văzut, avertismentul ferestrei se închide: altfel, după „Da” la o confirmare care l-a arătat, „Pornește oricum”
+      // ar rămâne pe ecran cât rulează lucrarea (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
+      avertizat: () => { avertizatWifi = true; setAvertismentWifi(false); },
+      // Motivul stă o dată, în nota „fără plan” (cu „Abonamentul…”), anunțată acum; nu și sub butoane (felia 3.Bu-5).
+      faraPlan: () => { setRefuz(null); setRefuzPlan((k) => k + 1); },
     });
+    invelis.current = m;
     masinaPentruExtensii.scrie(m);
     return () => {
+      invelis.current = null;
       masinaPentruExtensii.scrie(null);
       m.anuleaza();
     };
   }, []);
   useEffect(() => { onModal(cerereExtensie !== null); }, [cerereExtensie]);
+  // Avertismentul căderii WiFi-ului e al legăturii de acum: deconectată (sau căzută), caseta pleacă, altfel ar reapărea singură,
+  // cu „Pornește oricum”, la legătura următoare, chiar spre altă mașină (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
+  useEffect(() => { if (!conectat) setAvertismentWifi(false); }, [conectat]);
+  // Planul revenit: nota pleacă, iar refuzurile ei nu se mai socotesc (felia 3.Bu-5).
+  useEffect(() => { if (!faraSender) setRefuzPlan(0); }, [faraSender]);
   /** Escape închide doar ce e deschis în fereastră (ADR 0132 §8): formularul WiFi, o confirmare. Nu trimite nimic la mașină. */
   const tasta = (e: KeyboardEvent<HTMLDivElement>): void => {
     if (e.key !== 'Escape') return;
@@ -328,6 +378,10 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
   // ia locul lui „fără Idle”, pe care fluxul îl spune pe tot drumul procedurii; alt motiv (fără program, faza) rămâne.
   const procedura = inCurs(st.procedura);
   const rStart = refuzLucrare(procedura, refuzStart(f)), rReia = refuzReia(f), rContinua = refuzLucrare(procedura, refuzContinua(f));
+  // Un program nou se încarcă doar cât fluxul l-ar primi: fără o lucrare pornită și neterminată (oprită pe o eroare, la o
+  // oprire M0 / M6, în mers). Aceeași regulă ca evenimentul `incarca` din flux; altfel butoanele încărcau, iar fluxul refuza
+  // (felia 3.Bu-3).
+  const incarcareOprita = lucrareInceputa(f.faza);
   const asteapta = (cod: string | null): { readonly title?: string } =>
     (cod === 'fara-idle' ? { title: t('masina.asteapta-idle') } : cod === 'procedura' ? { title: t('masina.asteapta-procedura') } : {});
   // Rândurile Mașinii în registru (ADR 0254 §2, felia 28.2↑-7): ce fac butonul lor și când se pot rula; fiecare rulare
@@ -356,7 +410,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
       case 'masina.opreste': return { activa: legata, ruleaza: arata(() => { s.eveniment({ tip: 'opreste' }); }) };
       // „Deschide programul în Mașina”: ultimul export, ca butonul „Ultimul export”, fără pornire.
       case 'masina.deschide-program': return {
-        activa: () => (!exportAles ? 'motiv.fara-export-masina' : IN_FLUX.has(f.faza) ? 'motiv.masina-ocupata' : true),
+        activa: () => (!exportAles ? 'motiv.fara-export-masina' : incarcareOprita ? 'motiv.masina-lucrare-pornita' : true),
         ruleaza: arata(() => { if (exportAles) void incarca(exportAles.octeti, 'export', exportAles.nume, exportAles.sha256); }),
       };
       default: return undefined;
@@ -446,7 +500,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
             </ul>
           )}
           {faraSender ? (
-            <p className="masina-fara-plan" data-masina="fara-plan">
+            <p key={refuzPlan} className="masina-fara-plan" data-masina="fara-plan" {...(refuzPlan > 0 ? { role: 'alert' } : {})}>
               {t('masina.fara-plan')}{' '}
               <button type="button" data-masina="abonament" onClick={cereAbonamentul}>{t('masina.abonament')}</button>
             </p>
@@ -472,7 +526,7 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
               <p>{t('masina.wifi.avertisment')}</p>
               <div className="masina-butoane">
                 <button type="button" className="principal" data-masina="start-wifi"
-                  onClick={() => { avertizatWifi = true; setAvertismentWifi(false); s.eveniment({ tip: 'start' }); }}>{t('masina.wifi.porneste-oricum')}</button>
+                  onClick={pornesteOricum}>{t('masina.wifi.porneste-oricum')}</button>
                 <button type="button" data-masina="start-wifi-renunta" onClick={() => { setAvertismentWifi(false); }}>{t('masina.wifi.renunta')}</button>
               </div>
             </div>
@@ -489,12 +543,13 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
                 {ultimulExport.map((x, k) => <option key={x.nume} value={k}>{x.nume}</option>)}
               </select>
             )}
-            <button type="button" data-masina="export" disabled={!exportAles || IN_FLUX.has(f.faza)}
-              title={exportAles ? t('masina.program.export.titlu') : t('masina.program.export.lipsa')}
+            <button type="button" data-masina="export" disabled={!exportAles || incarcareOprita}
+              title={!exportAles ? t('masina.program.export.lipsa') : incarcareOprita ? t('motiv.masina-lucrare-pornita') : t('masina.program.export.titlu')}
               onClick={() => { if (exportAles) void incarca(exportAles.octeti, 'export', exportAles.nume, exportAles.sha256); }}>
               {t('masina.program.export')}
             </button>
-            <button type="button" data-masina="fisier" disabled={IN_FLUX.has(f.faza)} title={t('masina.program.fisier.titlu')} onClick={() => fisier.current?.click()}>
+            <button type="button" data-masina="fisier" disabled={incarcareOprita}
+              title={incarcareOprita ? t('motiv.masina-lucrare-pornita') : t('masina.program.fisier.titlu')} onClick={() => fisier.current?.click()}>
               {t('masina.program.fisier')}
             </button>
             <input ref={fisier} type="file" accept=".nc,.gcode,.ngc,.tap,.txt" hidden data-masina="fisier-ales"
@@ -504,16 +559,19 @@ export function PanouMasina({ ultimulExport, lucrarePrimita, simulare, cerere = 
                 if (fis) void fis.arrayBuffer().then((b) => incarca(new Uint8Array(b), 'fisier', fis.name));
               }} />
           </div>
+          {/* Motivul butoanelor oprite, și la vedere: pe o tabletă, `title` nu se vede (a treia recenzie a lui 3.Bu, felia 3.Bu-4). */}
+          {incarcareOprita && <p className="masina-motiv" data-testid="masina-motiv-incarcare">{t('motiv.masina-lucrare-pornita')}</p>}
           {lucrarePrimita && (
             <div data-testid="masina-primita">
-              <p className="masina-nota">{t('masina.primit.titlu', { titlu: lucrarePrimita.titlu || '—', aplicatie: lucrarePrimita.de_la.aplicatie })}</p>
+              <p className="masina-nota">{t('masina.primit.titlu', { titlu: lucrarePrimita.titlu || '—', aplicatie: trimisaDe(lucrarePrimita) })}</p>
               {lucrarePrimita.acceptate.length > 0 && (
                 <div className="masina-butoane">
                   <select value={primitAles} data-masina="primit-fisier" aria-label={t('masina.primit.fisier')}
                     onChange={(e) => { setPrimitAles(Number(e.target.value)); }}>
                     {lucrarePrimita.acceptate.map((x, k) => <option key={x.nume} value={k}>{x.nume}</option>)}
                   </select>
-                  <button type="button" data-masina="primit" disabled={IN_FLUX.has(f.faza)} title={t('masina.primit.incarca.titlu')}
+                  <button type="button" data-masina="primit" disabled={incarcareOprita}
+                    title={incarcareOprita ? t('motiv.masina-lucrare-pornita') : t('masina.primit.incarca.titlu')}
                     onClick={() => { const x = lucrarePrimita.acceptate[primitAles]; if (x) void incarca(x.octeti, 'fisier', x.nume, x.sha256); }}>
                     {t('masina.primit.incarca')}
                   </button>

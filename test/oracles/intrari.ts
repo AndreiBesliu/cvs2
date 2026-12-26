@@ -216,10 +216,14 @@ export function incape(reg: Regiune, i: number, semicerc: Arc, R: number): 'da' 
 
 export type Verdict = 'da' | 'nu' | 'banda';
 
-/** Lumea condițiilor b și c: foaia (în document), diametrul frezei și traseele buclelor cu urechi (una pe tăietură). */
+/**
+ * Lumea condițiilor b și c: foaia (în document), diametrul frezei și traseele buclelor cu urechi (una pe tăietură).
+ * `D` pe o buclă: diametrul frezei care o taie (felia 10.9↑g-6, ADR 0030 §3 c: între fante, 1 mm de material, deci pragul
+ * e (D + D_buclei) / 2 + 1); lipsă = același cu al tăieturii judecate.
+ */
 export type Lumea = {
   readonly W: number; readonly H: number; readonly D: number;
-  readonly urechite: ReadonlyArray<{ readonly id: string; readonly latura: LaturaO; readonly drum: readonly Primitiva[] }>;
+  readonly urechite: ReadonlyArray<{ readonly id: string; readonly latura: LaturaO; readonly drum: readonly Primitiva[]; readonly D?: number }>;
 };
 
 /** Traseele buclelor cu urechi de pe foaia 0: câte unul pe fiecare operație cu urechi ≠ null (pe tăietură). */
@@ -274,8 +278,9 @@ export function incapeTot(
   for (const u of lume.urechite) {
     if (sine && u.id === id && u.latura === latura) { sine = false; continue; }
     const d = distantaListe([semicerc], u.drum);
-    const prag = lume.D + MARJA_SCHELET;
-    vs.push({ v: d < prag - TOL_INCAPE ? 'nu' : d < prag + TOL_INCAPE ? 'banda' : 'da', m: `c (la ${mm(d)} mm de bucla cu urechi a lui ${u.id}, sub D + 1 = ${mm(prag)})` });
+    // Fantele: a intrării, lată cât D, și a buclei, lată cât D-ul ei; între ele, cel puțin 1 mm (felia 10.9↑g-6).
+    const prag = (lume.D + (u.D ?? lume.D)) / 2 + MARJA_SCHELET;
+    vs.push({ v: d < prag - TOL_INCAPE ? 'nu' : d < prag + TOL_INCAPE ? 'banda' : 'da', m: `c (la ${mm(d)} mm de bucla cu urechi a lui ${u.id}, sub (D + D_buclei) / 2 + 1 = ${mm(prag)})` });
   }
   // c, precizarea din 10.10 a ADR 0031: urechile buclei înseși, numărate de la p₀ = mijlocul semicercului.
   if (proprii) {

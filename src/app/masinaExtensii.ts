@@ -6,7 +6,7 @@
  */
 import { inFlux, refuzReia, refuzStart } from '../machine/flux.ts';
 import { indicatorLucrare, lucrareInceputa } from '../machine/indicator.ts';
-import { incarcaProgram } from '../machine/program.ts';
+import { incarcaProgram, type ProgramIncarcat } from '../machine/program.ts';
 import { inCurs, type SesiuneMasina, type StareSesiune } from '../machine/sesiune.ts';
 import type { CerereConfirmare } from './ConfirmareMasina.tsx';
 import type { MasinaPentruExtensii, RezultatMasina, StareMasinaExtensie } from './lucrare.ts';
@@ -86,15 +86,45 @@ export type FereastraInvelis = {
   readonly incarcat: (nume: string, extensie: string) => void;
   /** O pornire confirmată prin WiFi: omul a văzut avertismentul căderii legăturii. */
   readonly avertizat: () => void;
+  /**
+   * Contul nu mai permite pornirea pe care omul a cerut-o (Pornește, „Pornește oricum”, „Da” la o confirmare): fereastra spune
+   * de ce (felia 3.Bu-4).
+   */
+  readonly faraPlan: () => void;
 };
 
 /** Numărul ultimei confirmări: fiecare își are fereastra ei (și întârzierea butonului). */
 let nrConfirmare = 0;
 
+/** Învelișul, cu ce îi trebuie ferestrei Mașina în plus față de gazda extensiilor. */
+export type InvelisMasina = MasinaPentruExtensii & {
+  /**
+   * Pornește cerut de om din fereastră (butonul, paleta, „Pornește oricum”; felia 3.Bu): pe un program venit de la o extensie,
+   * prima dată, întâi confirmarea, cu numele extensiei și amprenta; apoi `apoi`. Pe programul omului, sau după o confirmare,
+   * `apoi` pe loc. Contul (ADR 0116 §9) se judecă întâi, pe orice drum (felia 3.Bu-4), și din nou la „Da” (felia 3.Bu-3): dacă
+   * nu permite pornirea, fereastra spune de ce (`faraPlan`), iar `apoi` nu vine.
+   */
+  verificaPornire(apoi: () => void): void;
+};
+
 /** Învelișul senderului pentru extensii: o singură confirmare așteaptă odată. */
-export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPentruExtensii {
+export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): InvelisMasina {
   let cerere: CerereConfirmare | null = null;
-  const intreaba = (fel: CerereConfirmare['fel'], extensie: string): Promise<RezultatMasina> => new Promise((rezolva) => {
+  // Ultimul program încărcat de o extensie (auditul din 21.12, constatarea 10; felia 3.Bu). Cât e și cel de acum, programul e
+  // „de la” ea; un program încărcat de om din fereastră e alt obiect, deci al omului.
+  // `id` e identitatea extensiei (din manifest, unică la instalare); `extensie`, numele ei, doar de arătat (recenzia lui 3.Bu:
+  // două extensii pot avea același nume).
+  let incarcatDe: { readonly program: ProgramIncarcat; readonly extensie: string; readonly id: string } | null = null;
+  // Programul de la o extensie pe care omul l-a văzut într-o confirmare de pornire (a extensiei sau a ferestrei).
+  let confirmat: ProgramIncarcat | null = null;
+  // Anulările fiecărei extensii, după id: o încărcare începută înaintea anulării și încă în drum (citirea programului, SHA-256)
+  // se termină refuzată, fără fereastră și fără program pus (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
+  const anulari = new Map<string, number>();
+  const deLaAcum = (): { readonly extensie: string; readonly id: string } | null => {
+    const p = s.stare().flux.program;
+    return p !== null && incarcatDe?.program === p ? incarcatDe : null;
+  };
+  const intreaba = (fel: CerereConfirmare['fel'], extensie: string, id: string): Promise<RezultatMasina> => new Promise((rezolva) => {
     if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }
     const st0 = s.stare();
     let eveniment: CerereConfirmare['eveniment'] = 'start';
@@ -109,7 +139,7 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPen
     const program = st0.flux.program;
     if (!program) { rezolva({ ok: false, cod: 'fara-program' }); return; }
     const c: CerereConfirmare = {
-      nr: ++nrConfirmare, fel, extensie, program, nume: f.nume(), eveniment, linie: st0.flux.urm + 1, wifi: st0.transport === 'retea',
+      nr: ++nrConfirmare, fel, extensie, id, program, nume: f.nume(), eveniment, linie: st0.flux.urm + 1, wifi: st0.transport === 'retea',
       raspunde: (da) => {
         if (cerere !== c) return;
         cerere = null;
@@ -120,8 +150,11 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPen
         if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }
         if (fel === 'porneste') {
           const cod = refuzPornire(acum, f.permis());
+          // Omul a apăsat „Da” și nu pornește nimic: un plan expirat între timp se spune și în fereastră, nu doar extensiei.
+          if (cod === 'fara-capabilitate') f.faraPlan();
           if (cod) { rezolva({ ok: false, cod }); return; }
           if (acum.transport === 'retea') f.avertizat();
+          confirmat = program;
           s.eveniment({ tip: 'start' });
           rezolva(inFlux(s.stare().flux.faza) ? { ok: true, rezultat: null } : { ok: false, cod: 'faza' });
           return;
@@ -143,20 +176,48 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPen
   return {
     stare: () => stareMasina(s.stare(), f.nume()),
     aboneaza: (g) => s.aboneaza(g),
-    incarca: async (nume, octeti, extensie) => {
+    incarca: async (nume, octeti, extensie, id = extensie) => {
       const inainte = ocupat();
       if (inainte) return inainte;
+      const anulare = anulari.get(id) ?? 0;
       const rez = await incarcaProgram(octeti, { sursa: 'fisier' });
+      if ((anulari.get(id) ?? 0) !== anulare) return { ok: false, cod: 'renuntat' };
       if (!rez.ok) return { ok: false, cod: `program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie + 1}`}` };
       const dupa = ocupat();
       if (dupa) return dupa;
-      s.eveniment({ tip: 'incarca', program: rez.program });
-      if (s.stare().flux.program !== rez.program) return { ok: false, cod: 'faza' };
-      f.incarcat(nume, extensie);
-      return { ok: true, rezultat: { nume, sha256: rez.program.sha256, linii: rez.program.numar } };
+      const pune = (): RezultatMasina => {
+        s.eveniment({ tip: 'incarca', program: rez.program });
+        if (s.stare().flux.program !== rez.program) return { ok: false, cod: 'faza' };
+        incarcatDe = { program: rez.program, extensie, id };
+        f.incarcat(nume, extensie);
+        return { ok: true, rezultat: { nume, sha256: rez.program.sha256, linii: rez.program.numar } };
+      };
+      // Peste un program al omului sau al altei extensii, omul confirmă înlocuirea (auditul din 21.12, constatarea 10): altfel
+      // o extensie putea schimba, sub același nume, programul pe care omul tocmai l-a verificat, iar Pornește îl rula.
+      const curent = s.stare().flux.program;
+      const al = deLaAcum();
+      if (curent === null || al?.id === id) return pune();
+      return new Promise((rezolva) => {
+        const c: CerereConfirmare = {
+          nr: ++nrConfirmare, fel: 'incarca', extensie, id, program: rez.program, nume, eveniment: 'start', linie: 1,
+          wifi: s.stare().transport === 'retea', inlocuit: { program: curent, nume: f.nume(), deLa: al?.extensie ?? null },
+          raspunde: (da) => {
+            if (cerere !== c) return;
+            cerere = null;
+            f.confirmare(null);
+            if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }
+            // Confirmarea e a programului înlocuit arătat: altul încărcat între timp nu se mai înlocuiește.
+            if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }
+            if (lucrareInceputa(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'in-lucru' }); return; }
+            rezolva(pune());
+          },
+        };
+        cerere = c;
+        f.confirmare(c);
+      });
     },
-    porneste: (extensie) => intreaba('porneste', extensie),
-    reia: (extensie) => intreaba('reia', extensie),
+    porneste: (extensie, id = extensie) => intreaba('porneste', extensie, id),
+    reia: (extensie, id = extensie) => intreaba('reia', extensie, id),
     pauza: () => {
       const cod = pauzaPosibila(s.stare());
       if (cod) return { ok: false, cod };
@@ -168,7 +229,42 @@ export function invelisMasina(s: SesiuneInvelis, f: FereastraInvelis): MasinaPen
       s.eveniment({ tip: 'opreste' });
       return { ok: true, rezultat: null };
     },
-    anuleaza: (extensie) => { if (cerere && (extensie === undefined || cerere.extensie === extensie)) cerere.raspunde(false); },
+    anuleaza: (id) => {
+      if (id !== undefined) anulari.set(id, (anulari.get(id) ?? 0) + 1);
+      // O verificare a pornirii e a omului, nu a extensiei: o extensie oprită n-o închide; demontarea ferestrei, da. Extensia se
+      // judecă după id, ca la `incarca`: alta cu același nume, oprită, nu închide cererea celei care a cerut (felia 3.Bu-3).
+      if (cerere && (id === undefined || (cerere.fel !== 'verifica' && cerere.id === id))) cerere.raspunde(false);
+    },
+    verificaPornire: (apoi) => {
+      // Contul, pe orice drum spre pornire din fereastră: și pe programul omului, și pe unul confirmat, și la „Pornește oricum”
+      // din avertismentul WiFi, care se vede și după ce planul a expirat (a treia recenzie a lui 3.Bu, felia 3.Bu-4).
+      if (!f.permis()) { f.faraPlan(); return; }
+      const p = s.stare().flux.program;
+      const al = deLaAcum();
+      if (p === null || al === null || confirmat === p) { apoi(); return; }
+      if (cerere) return;
+      const st = s.stare();
+      const c: CerereConfirmare = {
+        nr: ++nrConfirmare, fel: 'verifica', extensie: al.extensie, id: al.id, program: p, nume: f.nume(), eveniment: 'start', linie: st.flux.urm + 1,
+        wifi: st.transport === 'retea',
+        raspunde: (da) => {
+          if (cerere !== c) return;
+          cerere = null;
+          f.confirmare(null);
+          if (!da || s.stare().flux.program !== p) return;
+          // Contul, judecat din nou, ca la pornirea cerută de extensie (`intreaba`): un plan expirat cât era deschisă fereastra nu
+          // pornește, iar nimic nu se socotește văzut (a doua recenzie a lui 3.Bu, felia 3.Bu-3).
+          if (!f.permis()) { f.faraPlan(); return; }
+          // Prin WiFi, fereastra confirmării a arătat avertismentul căderii legăturii: ține loc de cel al ferestrei Mașina, ca
+          // între „Da” și pornire să nu rămână o fereastră deschisă în care extensia să schimbe programul (recenzia lui 3.Bu).
+          if (c.wifi && s.stare().transport === 'retea') f.avertizat();
+          confirmat = p;
+          apoi();
+        },
+      };
+      cerere = c;
+      f.confirmare(c);
+    },
     motivCitire: () => (cerere ? 'ocupat' : refuzCitire(s.stare())),
     citesteSetari: async () => {
       const motiv = cerere ? 'ocupat' : refuzCitire(s.stare());

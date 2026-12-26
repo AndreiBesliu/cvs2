@@ -162,6 +162,61 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
 - **Interfața:** convențională (meniul contului derulant, capul din starea locală); o schimbare de design trece întâi
   printr-o schiță.
 - **Observabilitatea:** erorile ajung în jurnalul aplicației; joburile își lasă marcajul.
+- **Modelele pe sarcini** (24.12, „o sa vreau sa asignezi task-uri folosind modelele adecvate pentru task”): ce mișcă mașina
+  (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
+  traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
+
+## Starea pe 26.12.2026, dimineața (după unirea 359)
+
+- **În `main`:** lotul aranjamentelor 28.2↑-38…-50, 28.1↑v…v-6. Unirea 358 pe test din 24.12, 19:2x (`f295d36726df`, verificat pe adresă). Limita săptămânală a oprit totul pe 24.12, ~20:00; repornit pe 26.12, 09:00.
+- **La agenți și linii:** 3.Bu-9 (agentul `ad97e7667f975d8e0`: o singură poartă pentru intrările extensie → interfață cât mașina se mișcă, starea „se încarcă”, banda); 3.Bt-7 + 3.Bt-8 (`93195746f`, completul 51654765442 verde, dubla recenzie reluată); 10.9↑g-7 (`d1a12ec5f`, porțile verzi, dubla recenzie); 28.1↑v-7 (`b0efb82d6`, completul verde; după unirea 359, `main` adus și porțile din nou).
+- **La owner:** canalul lat exact cât freza între două camere (recomandat: avertismentul cu locul canalului).
+
+## Starea pe 24.12.2026, seara (după unirea 358)
+
+- **În `main`:** 10.9↑g-6 (`45b9de12e`, intrările lângă o buclă cu altă freză; mișcă mașina; proba owner-ului în aer). Unirea 357 pe test din 17:30 (`674c96d3b37d`, verificat pe adresă).
+- **La agenți și linii:** 3.Bu-8 (agentul `ad97e7667f975d8e0`: cursa „Deschide în Mașina”, fereastra Imprimanta în timpul unei lucrări CNC, mărunțișurile B1–B6); 3.Bt-7 (`80ad7d01f`, completul 51639862931 și dubla recenzie în lucru); 10.9↑g-7 (linia tăierii: oracolul cu D pe buclă, apoi degajările, cu prioritate); 28.1↑v-6 (linia aranjamentelor: rolurile personalizate care se pierdeau, Escape din înclinare, densitatea, gesturile amestecate; apoi lotul -38…-50, v…v-6).
+- **La owner:** canalul lat exact cât freza (recomandat: avertismentul cu locul canalului).
+
+## Starea pe 24.12.2026, seara (după unirea 357)
+
+- **În `main`:** 3.Bt…3.Bt-6 (ADR 0153, mișcă mașina; proba owner-ului în aer). Unirea 356 (10.9↑g-3…g-5) în drum spre test.
+- **La agenți și linii:** 3.Bt-7 (mărunțișurile lui 3.Bt-6 și propunerea pentru canalul cât freza); 3.Bu-7 (recenzia lui 3.Bu-6: `intreaba` cu bariera, motivul „Deschide în Mașina”, cererea uitată a imprimantei; 3.Bu-6 + 3.Bu-7 se unesc împreună); 10.9↑g-6; 28.2↑-50 și 28.1↑v-5.
+
+## Starea pe 24.12.2026, seara (după unirea 356)
+
+- **În `main`:** 10.9↑g-3…g-5 (probele filtrului pe cutii; programul neschimbat). Unirea 355 (3.Bu-5) pe test din 15:20 (`26bf3f962703`).
+- **La agenți și linii:** 3.Bu-6 (`c2f477598`, completul 51615330813 și recenzia în lucru); 3.Bt-6 (`2e7d2033c`, completul verde, recenzia dublă în lucru); 10.9↑g-6 (linia tăierii: pragul intrărilor și al degajărilor după ambele freze; mișcă mașina); 28.2↑-50 și 28.1↑v-5 (linia aranjamentelor).
+
+## Starea pe 24.12.2026, după-amiaza (după unirea 355)
+
+- **În `main`:** 3.Bu-5 (`cc5522c5c`, mărunțișurile recenziei lui 3.Bu-4). Unirea 354 pe test din 13:55 (`e41d102f091a`, verificat pe adresă).
+- **La agenți și linii:** 3.Bu-6 (agentul `ad97e7667f975d8e0`: avertismentul WiFi doar după pornire și pe „Da”, motivul vechi golit la o pornire cerută de extensie, textul probelor, cursa imprimantei); 3.Bt-6 (`2e7d2033c`, completul 51599977049 și recenzia dublă în lucru); 10.9↑g-4 (`da72b5d1f`, recenzia în lucru); 28.2↑-50 și 28.1↑v-5 (linia aranjamentelor: regresia `keydown` din `focusInapoi`, focusul ferestrelor contului după decizia owner-ului, mărunțișurile numerelor).
+- **Decizia owner-ului (≈14:40):** „Ca celelalte (Recommended)”: Setări, Aspectul, Proiectele, Frezele mele, Abonamentul și paleta, deschise cu mausul, lasă focusul pe pagină; din tastatură, îl întorc pe Cont (pe butonul paletei).
+
+## Starea pe 24.12.2026, după-amiaza (după unirea 354)
+
+- **În `main`:** 3.Bu…3.Bu-4 (extensia și programul omului, ADR 0154), după a patra recenzie, fără nimic important. Unirea 353 (10.9↑g, g-2) pe test din 11:34.
+- **La agenți și linii:** 3.Bt-6 (agentul `a525aa5dc752effe9`: legarea de pe orice buclă tăiată a trecerii, nu doar de pe ultima ancoră; recenzia lui 3.Bt-5 a găsit refuzuri false pe buzunare cu mai multe bucăți sau cu insule); 3.Bu-5 (mărunțișurile); 10.9↑g-4 (linia tăierii, probele halterei pe ambii lobi); 28.2↑-50 (linia aranjamentelor: resetarea filei la schimbarea uneltei și câmpurile acoperite ale panourilor extensiei în Clasic); 28.1↑v-3 (în lucru).
+- **Incidentul de la 11:54:** `.git`-ul din `/home/user/cvs2` a fost șters de un agent de recenzie (`cd X && …; rm -rf .git`, cu `cd`-ul căzut). Refăcut dintr-o clonă (`git clone --no-checkout`, `.git` mutat, `git reset`), worktree-urile legate la loc cu dosarele de administrare scrise de mână; o copie a noului `.git` în scratchpad. **Lecția:** în prompturile agenților, `rm` doar pe o cale absolută sau după un `cd` legat cu `&&`; agenții au shell-ul în `/home/user/cvs2`, deci o comandă cu `cd` căzut lovește depozitul.
+
+## Starea pe 24.12.2026, la prânz (după unirea 353)
+
+- `main` = `27e1db83e`: 10.9↑g și 10.9↑g-2 (filtrul pe cutii la intrări, cu marja). Linia tăierii face 10.9↑g-3 (doar probe și comentarii, din recenzia w602n2raa); nu pornește altceva fără cuvântul owner-ului.
+- **3.Bt-5** (`/home/user/cvs2-cam`, agentul Opus): legarea buclei amânate de pe inelul tocmai tăiat, apoi refuzul buclei sub π mm la care freza nu ajunge (owner-ul: „Refuz, ca elicea”), cu măsurarea pe corpusurile recenziei lui 3.Bt-4 (`rec-3Bt4-lucru`) înaintea commit-ului; dacă iese refuzat altceva decât o gaură izolată, agentul se oprește și raportează.
+- **3.Bu-4** (`/home/user/cvs2-ext`, același agent ca la 3.Bu-3): „Pornește oricum” din avertismentul WiFi judecă planul contului; avertismentul se golește la deconectare; un `incarca` al unei extensii oprite între timp nu mai deschide fereastra; motivele vizibile (nu doar în `title`); ADR 0154 îndreptat (paleta judecă contul, golul era caseta WiFi). Completul lui 3.Bu-3 (51560037523) rulează.
+- **Linia aranjamentelor:** 28.2↑-49 (reparațiile lui 28.2↑-38), apoi 28.1↑v-3 (recenzia lui 28.1↑v: focusul întors și după un clic de maus, contra ADR 0254 în Clasic; câmpul ghidajului care mută ghidajul fără nicio schimbare; Escape în fonturi și „Din CSV…”; Spațiul în modul imaginii). 28.1↑v-2 (numerele după limbă) așteaptă raportul și recenzia. Pornirea: +18 B acceptați (124,794 / 125).
+- **Recenziile:** `agent.yml` cade tot la limita contului API (până pe 01.01.2027): workflow-uri pe lentile, din sesiune. Numele feliei la `agent.yml` nu primește spații (doar litere, cifre, puncte, ↑, … și liniuțe).
+
+## Starea pe 24.12.2026, dimineața (auditul: feliile 4 și 5, liniile tăierii și aranjamentelor)
+
+- Owner-ul, la „ok, continua”: „4 și 5 (Recommended)”, „Da, amândouă (Recommended)”, „Da, acum” (28.2↑-38).
+- **3.Bt** (felia 4, CAM; ADR 0153): pe `wip/audit-4-cam` (`faef28090`), în worktree-ul `/home/user/cvs2-cam`; rapidul și completul
+  pornite, otrăvurile dintr-o clonă. Mișcă mașina, deci două recenzii (Opus 5.5 și 5.6) înaintea unirii.
+- **3.Bu** (felia 5, extensiile și mașina; ADR 0154): pe `wip/audit-5-extensii`, în `/home/user/cvs2-ext`, după 3.Bt.
+- **Linia tăierii:** felia 10 (filtrul pe cutii la intrări, `src/cam/job.ts`), programul octet cu octet; atinge `job.ts`, deci
+  două recenzii. **Linia aranjamentelor:** 28.2↑-38 (ancora și înclinarea în fila Unealta a Clasicului), apoi felia 11.
+- **Pe test:** `00dfee48b` (unirea 352), versiunea verificată pe adresă.
 
 ## Starea pe 24.12.2026, dimineața (după unirea 352)
 

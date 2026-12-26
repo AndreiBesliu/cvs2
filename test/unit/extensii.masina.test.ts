@@ -5,7 +5,9 @@
  * - încărcarea: numele curățat, doar tipurile G-code, datele ca text, octeți sau `Blob` (copiate), plafonul, fereastra Mașina
  *   așteptată; refuzul programului, cu codul și linia;
  * - pornirea, reluarea, pauza, oprirea, cu numele extensiei; fără fereastra Mașina, nicio legătură;
- * - lucrarea trimisă spre „Lucrarea primită”: mesajul `primit`, sau refuzul unei lucrări fără forma protocolului.
+ * - lucrarea trimisă spre „Lucrarea primită”: mesajul `primit`, sau refuzul unei lucrări fără forma protocolului;
+ * - o extensie oprită între timp (cât se citesc datele, cât se montează fereastra Mașina, cât se aduce dialogul primirii): nicio
+ *   fereastră montată sau deschisă, niciun program pus, răspunsul „renunțat” (feliile 3.Bu-4, 3.Bu-5).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,9 +23,9 @@ function masina(raspuns: RezultatMasina = { ok: true, rezultat: null }) {
   const m: MasinaPentruExtensii = {
     stare: () => STARE,
     aboneaza: () => () => {},
-    incarca: async (nume, octeti, extensie) => { cereri.push(['incarca', nume, [...octeti], extensie]); return raspuns; },
-    porneste: async (extensie) => { cereri.push(['porneste', extensie]); return raspuns; },
-    reia: async (extensie) => { cereri.push(['reia', extensie]); return raspuns; },
+    incarca: async (nume, octeti, extensie, id) => { cereri.push(['incarca', nume, [...octeti], extensie, id]); return raspuns; },
+    porneste: async (extensie, id) => { cereri.push(['porneste', extensie, id]); return raspuns; },
+    reia: async (extensie, id) => { cereri.push(['reia', extensie, id]); return raspuns; },
     pauza: () => { cereri.push(['pauza']); return raspuns; },
     opreste: () => { cereri.push(['opreste']); return raspuns; },
     anuleaza: () => {},
@@ -39,6 +41,7 @@ function servicii(m: MasinaPentruExtensii | null, extra: Partial<ServiciiMasina>
     activ: true,
     masina: () => m,
     asteapta: async () => { s.asteptate += 1; return m; },
+    oprita: () => false,
     trimite: async (l: unknown, e: ExtensieMasina) => { s.trimise.push([l, e.id]); return { tip: 'primit' }; },
     ...extra,
   };
@@ -75,10 +78,10 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
   await cere('incarca', ['c‮gnp.ngc', octeti.buffer], s);
   await cere('incarca', ['d.tap', new Blob(['M3\n'])], s);
   assert.deepEqual(cereri, [
-    ['incarca', 'placa_1_T1.nc', [71, 53, 52, 10], 'Planificator Trenuleț'],
-    ['incarca', 'b.GCODE', [71, 53, 52, 10], 'Planificator Trenuleț'],
-    ['incarca', 'cgnp.ngc', [0, 53, 52, 10], 'Planificator Trenuleț'],
-    ['incarca', 'd.tap', [77, 51, 10], 'Planificator Trenuleț'],
+    ['incarca', 'placa_1_T1.nc', [71, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'b.GCODE', [71, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'cgnp.ngc', [0, 53, 52, 10], 'Planificator Trenuleț', 'trenulet'],
+    ['incarca', 'd.tap', [77, 51, 10], 'Planificator Trenuleț', 'trenulet'],
   ]);
   assert.equal(s.asteptate, 4);
   for (const nume of ['a.exe', 'a.svg', '', 12, null, '...', 'x'.repeat(130) + '.nc']) {
@@ -92,10 +95,31 @@ test('încărcarea: numele curățat, tipurile G-code, datele copiate, plafonul;
   assert.deepEqual(await cere('incarca', ['a.nc', 'G0 X1\n'], servicii(rau.m)), { ok: false, eroare: 'masina:program:fara-wcs:3' });
 });
 
-test('pornirea, reluarea, pauza și oprirea trec la fereastra Mașina, cu numele extensiei; fără ea, nicio legătură', async () => {
+test('încărcarea unei extensii oprite între timp (cadrul scos): refuzată, fără fereastra Mașina montată și fără încărcare (felia 3.Bu-4)', async () => {
+  // Oprită cât se citesc datele (un `Blob` mare se citește în timp): nici fereastra Mașina nu se mai montează. Verificarea stă
+  // după citire, nu înaintea ei (a patra recenzie a lui 3.Bu, felia 3.Bu-5).
+  const a = masina();
+  let opritaA = false;
+  let citite = 0;
+  class BlobOprit extends Blob {
+    override async arrayBuffer(): Promise<ArrayBuffer> { citite += 1; opritaA = true; return super.arrayBuffer(); }
+  }
+  const sa = servicii(a.m, { oprita: () => opritaA });
+  assert.deepEqual(await cere('incarca', ['a.nc', new BlobOprit(['G54\n'])], sa), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual([citite, sa.asteptate, a.cereri], [1, 0, []]);
+  // Oprită cât se montează fereastra Mașina (până la 10 s): programul nu mai ajunge la ea.
+  const b = masina();
+  let oprita = false;
+  const sb = servicii(b.m, { oprita: () => oprita, asteapta: async () => { oprita = true; return b.m; } });
+  assert.deepEqual(await cere('incarca', ['a.nc', 'G54\n'], sb), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual(b.cereri, []);
+});
+
+test('pornirea, reluarea, pauza și oprirea trec la fereastra Mașina, cu numele extensiei și id-ul ei; fără ea, nicio legătură', async () => {
   const { m, cereri } = masina();
   for (const metoda of ['porneste', 'reia', 'pauza', 'opreste']) assert.deepEqual(await cere(metoda, [], servicii(m)), { ok: true, rezultat: null });
-  assert.deepEqual(cereri, [['porneste', 'Planificator Trenuleț'], ['reia', 'Planificator Trenuleț'], ['pauza'], ['opreste']]);
+  // Id-ul (unic la instalare) e cel după care fereastra judecă anularea cererii, când extensia se oprește (felia 3.Bu-3).
+  assert.deepEqual(cereri, [['porneste', 'Planificator Trenuleț', 'trenulet'], ['reia', 'Planificator Trenuleț', 'trenulet'], ['pauza'], ['opreste']]);
   const refuz = masina({ ok: false, cod: 'renuntat' });
   assert.deepEqual(await cere('porneste', [], servicii(refuz.m)), { ok: false, eroare: 'masina:renuntat' });
   for (const metoda of ['porneste', 'reia', 'pauza', 'opreste']) {
@@ -109,4 +133,21 @@ test('lucrarea spre „Lucrarea primită”: răspunsul dialogului; una fără f
   assert.deepEqual(await cere('trimite', [l], s), { ok: true, rezultat: { tip: 'primit' } });
   assert.deepEqual(s.trimise, [[l, 'trenulet']]);
   assert.deepEqual(await cere('trimite', [l], servicii(null, { trimite: async () => null })), { ok: false, eroare: 'masina:lucrare' });
+});
+
+test('lucrarea trimisă de o extensie oprită între timp: dialogul primirii nu se mai cere, iar răspunsul e „renunțat” (felia 3.Bu-5)', async () => {
+  const l = { protocol: 'cvs2-lucrare', tip: 'lucrare' };
+  // Oprită înaintea cererii: nimic nu ajunge la carcasă.
+  const a = servicii(null, { oprita: () => true });
+  assert.deepEqual(await cere('trimite', [l], a), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual(a.trimise, []);
+  // Oprită cât se aduce bucata dialogului: carcasa primește întrebarea (`oprita`), iar răspunsul ei nu mai e „primit”.
+  let oprita = false;
+  const intrebari: boolean[] = [];
+  const b = servicii(null, {
+    oprita: () => oprita,
+    trimite: async (_l, _e, opritaAcum) => { oprita = true; intrebari.push(opritaAcum()); return opritaAcum() ? null : { tip: 'primit' }; },
+  });
+  assert.deepEqual(await cere('trimite', [l], b), { ok: false, eroare: 'masina:renuntat' });
+  assert.deepEqual(intrebari, [true]);
 });

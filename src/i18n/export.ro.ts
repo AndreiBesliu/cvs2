@@ -834,6 +834,7 @@ export const roExport = {
   'motiv.incrucisari-lungime': 'Lungimea rampei încrucișărilor e un număr de milimetri, peste 0 și cel mult {max}.',
   'motiv.incrucisari-rampa': 'Încrucișările împletite nu merg cu rampa intrării: trecerile coboară singure, pe bucăți. Scoate rampa intrării sau încrucișările.',
   'motiv.incrucisari-despartire': 'Încrucișările împletite nu merg cu despărțirea foii: o tăietură care desparte foaia trece toată adâncimea. Scoate despărțirea sau încrucișările.',
+  'motiv.incrucisari-urechi': 'Încrucișările împletite nu merg cu urechile: trecerile se taie pe bucăți, iar urechile nu se pun pe ele, deci piesa s-ar putea desprinde. Scoate urechile sau încrucișările.',
   'motiv.decalare-numar': 'Decalarea nu e un număr: scrie milimetrii, cu minus spre piesă (de pildă −1 pentru un umăr de 1 mm).',
   'motiv.pas-lateral-invalid': 'Buzunarul: pasul lateral trebuie să fie un număr peste 0 și cel mult jumătate din diametrul frezei ({max} mm).',
   'motiv.retragere-invalida': 'Găurirea: freza iese din gaură la un număr întreg de pași, între 1 și {max}.',

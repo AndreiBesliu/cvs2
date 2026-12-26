@@ -51,8 +51,9 @@ o('S05', MAS, 'TIPURI_PROGRAM.includes(tip) ? n : null', 'n', 'serviciu', 'orice
 o('S06', MAS, "      if (date === null) return refuz('date');\n", "      if (date === null) return refuz('nume');\n", 'serviciu', 'datele greșite, cu alt cod')
 o('S07', MAS, 'if (date.size > OCTETI_PROGRAM)', 'if (date.size > OCTETI_PROGRAM + 1)', 'serviciu', 'un octet peste plafon trece')
 o('S08', MAS, '      const m = await s.asteapta();\n', '      const m = s.masina();\n', 'serviciu', 'încărcarea nu montează fereastra Mașina')
-o('S09', MAS, 'din(await m.incarca(nume, octeti, ext.nume))', 'din(await m.incarca(nume, octeti, ext.id))', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
-o('S10', MAS, "return m ? din(await m[metoda](ext.nume)) : refuz('neconectat');", "return m ? din(await m[metoda](ext.nume)) : { ok: true, rezultat: null };", 'serviciu', 'pornirea fără fereastra Mașina „reușește”')
+o('S09', MAS, 'din(await m.incarca(nume, octeti, ext.nume, ext.id))', 'din(await m.incarca(nume, octeti, ext.id, ext.id))', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
+# S10, mutată în 3.Bu-3 (24.12): pornirea și reluarea primesc și id-ul extensiei.
+o('S10', MAS, "return m ? din(await m[metoda](ext.nume, ext.id)) : refuz('neconectat');", "return m ? din(await m[metoda](ext.nume, ext.id)) : { ok: true, rezultat: null };", 'serviciu', 'pornirea fără fereastra Mașina „reușește”')
 o('S11', MAS, "return m ? din(m[metoda]()) : refuz('neconectat');", "return m ? din(m[metoda]()) : { ok: true, rezultat: null };", 'serviciu', 'oprirea fără fereastra Mașina „reușește”')
 o('S12', MAS, "return r === null ? refuz('lucrare') : { ok: true, rezultat: r };", "return { ok: true, rezultat: r };", 'serviciu', 'lucrarea fără forma protocolului „primită”')
 o('S13', MAS, "eroare: `masina:${cod}`", "eroare: cod", 'serviciu', 'refuzurile fără prefixul serviciului')
@@ -71,15 +72,17 @@ o('P09', FLX, '  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBann
 o('P10', MEX, "    if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }\n", '', 'pure', 'două întrebări odată')
 o('P11', MEX, "        if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea pornește alt program decât cel arătat')
 o('P12', MEX, "        if (r.eveniment !== eveniment) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea reia altfel decât s-a arătat')
-o('P13', MEX, "          const cod = refuzPornire(acum, f.permis());\n          if (cod) { rezolva({ ok: false, cod }); return; }\n          if (acum.transport", "          if (acum.transport", 'pure', 'contul nejudecat din nou la confirmare')
-o('P14', MEX, "        if (cerere !== c) return;\n", '', 'pure', 'un al doilea răspuns la aceeași întrebare contează')
-o('P15', MEX, "        if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n", '', 'pure', '„Nu” pornește')
+# P13, mutată în 3.Bu-4 (24.12): între judecată și refuz, fereastra află planul expirat.
+o('P13', MEX, "          if (cod) { rezolva({ ok: false, cod }); return; }\n          if (acum.transport", "          if (acum.transport", 'pure', 'contul nejudecat din nou la confirmare')
+o('P14', MEX, "raspunde: (da) => {\n        if (cerere !== c) return;\n", "raspunde: (da) => {\n", 'pure', 'un al doilea răspuns la aceeași întrebare contează')
+o('P15', MEX, "\n        if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n", '\n', 'pure', '„Nu” pornește')
 o('P16', MEX, "          if (acum.transport === 'retea') f.avertizat();\n", '', 'pure', 'avertismentul WiFi necontat la o pornire confirmată')
 o('P17', MEX, "  const ocupat = (): RezultatMasina | null => (cerere\n", "  const ocupat = (): RezultatMasina | null => (false\n", 'pure', 'încărcarea cât așteaptă o confirmare')
 o('P18', MEX, ": lucrareInceputa(s.stare().flux.faza) ? { ok: false, cod: 'in-lucru' } : null);", ': null);', 'pure', 'încărcarea în timpul unei lucrări')
 o('P19', MEX, "`program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie + 1}`}`", "`program:${rez.cod}${rez.linie === null ? '' : `:${rez.linie}`}`", 'pure', 'linia refuzului numărată de la 0')
 o('P20', MEX, '      f.incarcat(nume, extensie);\n', '', 'pure', 'fereastra nu află ce program a adus extensia')
-o('P21', MEX, 'cerere && (extensie === undefined || cerere.extensie === extensie)', 'cerere', 'pure', 'anularea închide și întrebarea altei extensii')
+# P21, mutată în 3.Bu-3 (24.12): anularea se judecă după id.
+o('P21', MEX, "cerere && (id === undefined || (cerere.fel !== 'verifica' && cerere.id === id))", 'cerere', 'pure', 'anularea închide și întrebarea altei extensii')
 o('P22', MEX, "      if (cod) return { ok: false, cod };\n      s.eveniment({ tip: 'hold' });", "      s.eveniment({ tip: 'hold' });", 'pure', 'pauza trimisă și când nu rulează')
 
 # ---- fereastra imitată a planificatorului (unitar) ----
@@ -101,7 +104,8 @@ o('K01', PAC, "export const CATALOG_PERMISIUNI: readonly string[] = ['stocare', 
 o('E01', INT, "  if (cuMasina) deschiderePeste(host);\n", '', 'e2e', '„Trimite la cvs2” fără fereastra imitată')
 o('E02', GAZ, "          : serviciu === 'masina'\n", "          : serviciu === 'mașina'\n", 'e2e', 'cererile senderului nu ajung la serviciu')
 o('E03', GAZ, "  if (gazda.activ && ext.manifest.permisiuni.includes('masina')) {", '  if (false) {', 'e2e', 'starea nu se trimite cadrului')
-o('E04', GAZ, '      masinaPentruExtensii.citeste()?.anuleaza(ext.manifest.nume);\n', '', 'e2e', 'confirmarea unei extensii oprite rămâne deschisă')
+# E04, mutată în 3.Bu-3 (24.12): cadrul cere anularea după id.
+o('E04', GAZ, '      masinaPentruExtensii.citeste()?.anuleaza(ext.id);\n', '', 'e2e', 'confirmarea unei extensii oprite rămâne deschisă')
 o('E05', APP, "    if (x !== null) deschideFereastra(FEREASTRA_EXTENSIE);\n", "    if (x !== null) void 0;\n", 'e2e', 'extensia deschisă nu-și arată fereastra')
 o('E06', APP, "    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra('proiectare');\n", '', 'e2e', 'după ×, fereastra rămâne goală')
 # 3.Bs (23.12): mutată pe codul de azi (ab854770b și feliile de după: alte dialoguri s-au adăugat după `modalMasina`).

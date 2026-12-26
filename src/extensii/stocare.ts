@@ -8,7 +8,11 @@ export const LIMITE_STOCARE = { cheie: 200, valoare: 4 * 1024 * 1024, extensie: 
 /** Depozitul datelor unei extensii: valorile pe chei și mărimea fiecăreia (fără să aducă valorile). */
 export type DepozitDate = {
   citeste(id: string, cheie: string): Promise<unknown>;
-  scrie(id: string, cheie: string, valoare: unknown, octeti: number): Promise<void>;
+  /**
+   * Scrie doar dacă `incape(mărimile de acum ale extensiei)`, citite în aceeași tranzacție cu scrierea (ADR 0128 §B; felia
+   * 3.Bu): scrieri trimise deodată nu trec împreună de plafon. `false`: nimic scris.
+   */
+  scrie(id: string, cheie: string, valoare: unknown, octeti: number, incape: (marimi: ReadonlyMap<string, number>) => boolean): Promise<boolean>;
   sterge(id: string, cheie: string): Promise<void>;
   marimi(id: string): Promise<ReadonlyMap<string, number>>;
 };
@@ -39,6 +43,14 @@ export function masoaraValoare(v: unknown): number | null {
 
 const refuz = (eroare: string): RaspunsServiciu => ({ ok: false, eroare: `stocare:${eroare}` });
 
+/** Încape valoarea de `octeti` sub `cheie`, cu mărimile date: 16 MB pe extensie (cea înlocuită nu se numără), 1 000 de chei. */
+export function incape(marimi: ReadonlyMap<string, number>, cheie: string, octeti: number): boolean {
+  const veche = marimi.get(cheie);
+  let total = octeti - (veche ?? 0);
+  for (const m of marimi.values()) total += m;
+  return total <= LIMITE_STOCARE.extensie && (veche !== undefined || marimi.size < LIMITE_STOCARE.chei);
+}
+
 /** O cerere `stocare.<metoda>` a extensiei `id`, cu permisiunile ei; răspunsul pleacă înapoi prin port. */
 export async function servesteStocarea(id: string, permisiuni: readonly string[], metoda: string, argumente: readonly unknown[], d: DepozitDate): Promise<RaspunsServiciu> {
   if (!permisiuni.includes('stocare')) return refuz('permisiune');
@@ -54,12 +66,9 @@ export async function servesteStocarea(id: string, permisiuni: readonly string[]
       const octeti = argumente.length < 2 ? null : masoaraValoare(valoare);
       if (octeti === null) return refuz('valoare');
       if (octeti > LIMITE_STOCARE.valoare) return refuz('plin');
-      const marimi = await d.marimi(id);
-      const veche = marimi.get(cheie);
-      let total = octeti - (veche ?? 0);
-      for (const m of marimi.values()) total += m;
-      if (total > LIMITE_STOCARE.extensie || (veche === undefined && marimi.size >= LIMITE_STOCARE.chei)) return refuz('plin');
-      await d.scrie(id, cheie, valoare, octeti);
+      // Plafonul se judecă în tranzacția scrierii, nu înaintea ei: altfel 50 de scrieri trimise deodată citesc toate aceleași
+      // mărimi și trec împreună (auditul din 21.12).
+      if (!(await d.scrie(id, cheie, valoare, octeti, (m) => incape(m, cheie, octeti)))) return refuz('plin');
       return { ok: true, rezultat: null };
     }
     case 'sterge': {

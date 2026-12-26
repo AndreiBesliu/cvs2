@@ -21,10 +21,10 @@ import { VERSIUNE_SCHEMA, type Operatie } from '../../src/model/document.ts';
 
 type Liber = Record<string, unknown>;
 /** Partea rândului pe care o citesc regulile încrucișărilor. */
-type RandInc = Pick<Rand, 'tip' | 'latura' | 'incrucisari' | 'jocIncrucisari' | 'lungimeIncrucisari' | 'formaIncrucisari' | 'rampa' | 'despartire'>;
+type RandInc = Pick<Rand, 'tip' | 'latura' | 'incrucisari' | 'jocIncrucisari' | 'lungimeIncrucisari' | 'formaIncrucisari' | 'rampa' | 'despartire' | 'urechi'>;
 const rand = (p: Partial<RandInc> = {}): RandInc => ({
   tip: 'profil', latura: 'pe-linie', incrucisari: true, jocIncrucisari: '0.5', lungimeIncrucisari: '10', formaIncrucisari: 'liniar',
-  rampa: false, despartire: false, ...p,
+  rampa: false, despartire: false, urechi: false, ...p,
 });
 
 const I = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
@@ -58,7 +58,7 @@ test('unde se aplică: profilul pe linie (căi deschise sau închise); nu pe o p
   for (const tip of ['buzunar', 'gaurire', 'vcarve'] as const) assert.equal(incrucisariAplicabile({ tip, latura: 'pe-linie' }), false, tip);
 });
 
-test('refuzul pe rând: jocul în [0, 50], rampa pozitivă, fără rampa intrării și fără despărțire; nebifate, nimic', () => {
+test('refuzul pe rând: jocul în [0, 50], rampa pozitivă, fără rampa intrării, fără despărțire și fără urechi; nebifate, nimic', () => {
   assert.equal(motivIncrucisariRand(rand()), null);
   assert.equal(motivIncrucisariRand(rand({ incrucisari: false, jocIncrucisari: 'x' })), null);
   assert.equal(motivIncrucisariRand(rand({ latura: 'exterior', jocIncrucisari: 'x' })), null);
@@ -67,12 +67,16 @@ test('refuzul pe rând: jocul în [0, 50], rampa pozitivă, fără rampa intrăr
   for (const L of ['', '0', '-1', '10001']) assert.equal(motivIncrucisariRand(rand({ lungimeIncrucisari: L })), 'lungime', L);
   assert.equal(motivIncrucisariRand(rand({ rampa: true })), 'rampa');
   assert.equal(motivIncrucisariRand(rand({ despartire: true })), 'despartire');
+  // Auditul din 21.12, constatarea 8 (felia 3.Bt): cu urechile bifate, rândul refuză, cum refuză și lucrarea.
+  assert.equal(motivIncrucisariRand(rand({ urechi: true })), 'urechi');
+  assert.equal(motivIncrucisariRand(rand({ urechi: true, incrucisari: false })), null);
 });
 
-test('refuzul pe rând e al lucrării: rampa intrării și despărțirea, refuzate și de programDinDocument', () => {
+test('refuzul pe rând e al lucrării: rampa intrării, despărțirea și urechile, refuzate și de programDinDocument', () => {
   assert.equal(motivLucrare({ joc: 0.5, lungimeRampa: 10 }), '');
   assert.match(motivLucrare({ joc: 0.5, lungimeRampa: 10 }, { rampa: { lungime: 10 } }), /nu merg cu rampa intrării/);
   assert.match(motivLucrare({ joc: 0.5, lungimeRampa: 10 }, { despartire: true }), /nu merg cu despărțirea foii/);
+  assert.match(motivLucrare({ joc: 0.5, lungimeRampa: 10 }, { urechi: { numar: 3, latime: 4, grosime: 2 } }), /nu merg cu urechile/);
   // Jocul 0 trece și la lucrare.
   assert.equal(motivLucrare({ joc: 0, lungimeRampa: 10 }), '');
 });
