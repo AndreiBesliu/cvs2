@@ -265,3 +265,80 @@ test('un clic pe un rând oprit al paletei nu rămâne ales: Enter pe Cont și p
   await expect(page.getByTestId('dialog-setari')).toHaveCount(0);
   await expect(cont).toBeFocused();
 });
+
+const PATRAT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="20mm" viewBox="0 0 20 20"><rect x="0" y="0" width="20" height="20"/></svg>';
+
+/** Un SVG lăsat pe planșă, fără niciun clic sau tastă: deschide fereastra importului. */
+async function lasaSvg(page: Page): Promise<void> {
+  const panza = page.getByTestId('panza');
+  await expect(panza).toHaveAttribute('data-scara', /\d/);
+  const r = await panza.boundingBox();
+  if (!r) throw new Error('pânza nu are cutie');
+  const clientX = r.x + r.width / 2, clientY = r.y + r.height / 2;
+  const dt = await page.evaluateHandle((text) => {
+    const d = new DataTransfer();
+    d.items.add(new File([text], 'patrat.svg', { type: 'image/svg+xml' }));
+    return d;
+  }, PATRAT_SVG);
+  await panza.dispatchEvent('dragenter', { dataTransfer: dt, clientX, clientY });
+  await panza.dispatchEvent('dragover', { dataTransfer: dt, clientX, clientY });
+  await panza.dispatchEvent('drop', { dataTransfer: dt, clientX, clientY });
+  await expect(page.locator('[aria-modal="true"][aria-labelledby="import-titlu"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+}
+
+for (const aranjament of ARANJAMENTE) {
+  test(`${aranjament}: alegerea din paletă a unei comenzi fără fereastră nu trece la fereastra deschisă apoi fără gest (recenzia lui 28.1↑v-8)`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await pregateste(page, aranjament);
+    await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+    const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+    const paleta = page.locator('.paleta[role="dialog"]');
+    // Paleta deschisă cu mausul, Enter pe „Grila”: focusul pe pagină. Un SVG lăsat apoi pe planșă deschide importul, fără
+    // gest; închis cu Escape, focusul rămâne pe pagină (pe v-8 ajungea pe butonul paletei, deci Spațiul o redeschidea).
+    await buton.click();
+    await expect(paleta).toBeVisible();
+    await page.keyboard.type('grila');
+    await page.keyboard.press('Enter');
+    await expect(paleta).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+    await lasaSvg(page);
+    await tastaturaPePagina(page);
+  });
+}
+
+test('Ctrl+K de pe buton, un clic pe o comandă fără fereastră, apoi un SVG lăsat pe planșă: focusul revine pe buton (recenzia lui 28.1↑v-8)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.focus();
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('grila');
+  await paleta.locator('[role="option"][data-icona="vedere.grila"]').click();
+  await expect(paleta).toHaveCount(0);
+  await expect(buton).toBeFocused();
+  await lasaSvg(page);
+  await expect(buton).toBeFocused();
+});
+
+test('paleta deschisă cu mausul, Enter pe „Importă” și un fișier ales: închisă, fereastra importului întoarce focusul pe butonul paletei (recenzia lui 28.1↑v-8)', async ({ page }) => {
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('importa');
+  await expect(paleta.locator('[role="option"][data-icona="import.svg"]')).toHaveAttribute('aria-selected', 'true');
+  // Selectorul de fișiere stă între rând și fereastră: alegerea din tastatură trece de el.
+  const alegere = page.waitForEvent('filechooser');
+  await page.keyboard.press('Enter');
+  await (await alegere).setFiles({ name: 'patrat.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(PATRAT_SVG) });
+  await expect(page.locator('[aria-modal="true"][aria-labelledby="import-titlu"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[aria-modal="true"]')).toHaveCount(0);
+  await expect(buton).toBeFocused();
+});

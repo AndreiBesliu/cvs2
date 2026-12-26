@@ -912,3 +912,20 @@ un rând oprit, în Insule, Atelier și Clasic; Ctrl+K și un clic pe „Grila�
 ales), toate roșii pe `b0efb82d6`. **Otrăvurile:** `test/otravuri/28.1v-8.py`, 5 / 5 (Z05, scăpată la prima rulare, prinsă după proba unui clic pe un rând
 oprit; Z04, paza care scotea paleta din ferestrele așteptate, retrasă cu paza, care era moartă); lista lui 28.1v-7, rulată din
 nou, 7 / 7 (Y03, Y07, Y08, mutate; Y09 retrasă: „orice tastă” și „Enter” dau acum același lucru); R02 (28.1v-3), mutată, prinsă.
+
+## Implementarea (28.1↑v-9): alegerea din paletă nu trece la o fereastră deschisă fără gest
+
+Recenzia lui 28.1↑v-7 și v-8 (`f643dfb67`) a găsit că alegerea ținută în așteptare rămânea după un rând fără fereastră și
+o lua prima fereastră care apărea, și una deschisă fără gest: cu paleta deschisă cu mausul, Enter pe „Grila”, apoi un SVG
+lăsat pe planșă, la închiderea importului focusul ajungea pe butonul paletei (Spațiul o redeschidea); invers, după Ctrl+K de
+pe un buton și un clic pe „Grila”, focusul nu se mai întorcea pe buton. Acum tot ce deschide o fereastră fără gest șterge
+alegerea: tragerea unui fișier peste pagină, un mesaj de la altă aplicație (lucrarea primită) și focusul intrat în cadrul unei
+extensii (gesturile din cadru nu ajung în document; fereastra cerută de extensie vine după unul). Selectorul de fișiere ia și
+el focusul ferestrei, dar nu e un cadru, deci alegerea lui „Importă” din tastatură trece de el, la fereastra importului.
+
+Pornirea, neschimbată. Proba întâi: `tastatura.ferestre.spec.ts` (Enter pe „Grila”, apoi un SVG lăsat, în Insule, Atelier și
+Clasic; Ctrl+K, clic pe „Grila”, apoi un SVG lăsat; Enter pe „Importă” cu un fișier ales), `trenulet.desen.spec.ts` (Enter
+pe „Tema”, apoi fereastra cerută de Easy 3Draw), `primire.spec.ts` (Enter pe „Grila”, apoi o lucrare primită), roșii pe
+`f643dfb67` (afară de „Importă”, care păzește trecerea de selector). **Otrăvurile:** `test/otravuri/28.1v-9.py`, N9 / N9;
+Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8), rulate din nou. Y09 rămâne retrasă: fără ferestre care să ia alegerea fără gest,
+„orice tastă” și „Enter” dau același lucru.

@@ -50,3 +50,30 @@ test('piesa de pe ecran ajunge în fereastra Importă, pe „Vectori”, propus�
   await expect(page.getByTestId('lista-vectori').locator('li')).toHaveCount(randuri + piese);
   await faraEroriInJurnal(page);
 });
+
+test('o comandă fără fereastră aleasă din paletă nu trece la fereastra cerută apoi de extensie (recenzia lui 28.1↑v-8)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await deschide(page);
+  const c = cadru(page);
+  await expect(c.locator('#stare')).not.toHaveText('—');
+  await intraIn3D(c);
+  await expect(c.locator('#at-in-desen')).toBeVisible();
+  // Paleta deschisă cu mausul, Enter pe „Tema”: nicio fereastră, iar fereastra extensiei rămâne (o comandă a desenului, ca
+  // Grila, ar trece pe Proiectare).
+  const buton = page.locator('[data-actiune="vedere.paleta"]:visible').first();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await buton.click();
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('tema');
+  await expect(paleta.locator('[role="option"][data-icona="vedere.tema"]')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Enter');
+  await expect(paleta).toHaveCount(0);
+  await expect(page.getByTestId('spatiu-extensie')).toBeVisible();
+  // Fereastra cerută de extensie, dintr-un clic în cadrul ei (gestul nu ajunge în document): închisă cu Escape, focusul nu
+  // ajunge pe butonul paletei (pe v-8 ajungea, deci Spațiul o redeschidea).
+  await c.locator('#at-in-desen').click();
+  await expect(page.getByTestId('vectori3d-fereastra')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('vectori3d-fereastra')).toHaveCount(0);
+  await expect(buton).not.toBeFocused();
+});

@@ -149,6 +149,10 @@
       "ro": "Partea feliilor din fișa plăcii 17",
       "en": "The slices part of plate 17's sheet"
     },
+    "03dce1aabc59af10": {
+      "ro": "**Alegerea din paletă nu mai trece la o fereastră deschisă fără gest** (ADR 0250, recenzia lui 28.1↑v-8): un fișier lăsat pe planșă, o lucrare primită sau o fereastră cerută de o extensie, după un rând fără fereastră, nu mai iau alegerea din paletă. Pornirea neschimbată. Otrăvurile 28.1v-9, N9 / N9.",
+      "en": ""
+    },
     "03de60a45fe72b0d": {
       "ro": "Riglele, ghidajele salvate pe foaie",
       "en": "Rulers, guides saved on the sheet"
@@ -724,6 +728,10 @@
     "11e85ae172124bd8": {
       "ro": "Modelul 3D se taie din aplicație",
       "en": "The 3D model is cut from the application"
+    },
+    "120d7838a0a39aa4": {
+      "ro": "Alegerea din paletă nu mai trece la o fereastră deschisă fără gest",
+      "en": ""
     },
     "121f4d45d3b8daf4": {
       "ro": "**Editarea nodurilor, adusă din etapa 6** (fără mașină; ADR 0062; „ok, continua”: următorul pas al rândului „Vectori, noduri…”). Unealta Noduri (N) arată nodurile formei alese: tragerea mută un nod (cu lipirea; punctele de control ale curbelor vecine se mută cu el), dublu clic pe o latură adaugă un nod fără să schimbe forma (linia, arcul și curba se împart exact), Delete scoate nodul ales dintre două linii, Esc îl lasă. Dreptunghiul și cercul devin căi cu același contur la prima schimbare; fiecare schimbare e un pas de anulare (prin `document.forma`). Sfatul de jos spune ce se poate face sau de ce forma aleasă nu se poate edita. Pornirea neschimbată (cu ușa 99,8 / 100); manualul are capitolul „Nodurile”. **Treceri:** (1) modulul pur, unealta, sfatul, probele; (2) cercul are doar două noduri, deci refuzul „prea puține” vine înaintea celui „lângă arce”: proba e2e adaugă întâi două noduri; nodul ales se pierdea după fiecare schimbare (efectul depindea de formă): legat doar de selecție.",

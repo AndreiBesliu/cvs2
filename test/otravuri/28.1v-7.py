@@ -32,4 +32,6 @@ o('Y07', F, "      if (e.key === 'Enter') asteapta = 'tastatura';\n", "", 'e2e',
 o('Y08', F, "    if (in_(e.target, RAND_PALETA)) {\n      asteapta = 'maus';\n      return;\n    }\n", "", 'e2e',
   'Ctrl+K, apoi un clic pe „Aspectul…”: focusul revine pe ce era focusat la Ctrl+K')
 # Y09 retrasă în 28.1↑v-8: alegerea din paletă se aplică doar ferestrei care apare după ea; o tastă de scris nu deschide
-# nicio fereastră, iar orice gest de după șterge alegerea, deci „orice tastă” și „Enter” dau același lucru.
+# nicio fereastră, iar orice gest de după șterge alegerea, deci „orice tastă” și „Enter” dau același lucru. Din 28.1↑v-9,
+# și o fereastră deschisă fără gest (un fișier lăsat pe planșă, o extensie, un mesaj) șterge alegerea, iar în paletă
+# nu mai rămâne nicio cale prin care alegerea să ajungă la o fereastră deschisă fără gest (felia aceea, W01–W03).

@@ -24598,3 +24598,14 @@ deschisă cu mausul, Enter pe o comandă fără fereastră, focusul pe butonul p
 **Started:** 26.12, 09:10.
 
 **Completed:** 26.12. Amândouă. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-8.py`.
+
+## 2026-12-26 — Felia 28.1↑v-9: alegerea din paletă nu trece la o fereastră deschisă fără gest (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală, recenzia lui 28.1↑v-7 și v-8 (`f643dfb67`): alegerea rămasă în așteptare după un rând
+fără fereastră o lua o fereastră deschisă fără gest (un SVG lăsat pe planșă, o fereastră cerută de o extensie); „Fă 28.1↑v-9
+peste v-8; unesc v-7…v-9 împreună.”
+
+**Started:** 26.12, 11:05.
+
+**Completed:** 26.12. Tragerea unui fișier, un mesaj și focusul intrat în cadrul unei extensii șterg alegerea. Pornirea
+neschimbată. Otrăvurile: `test/otravuri/28.1v-9.py`.
