@@ -24695,3 +24695,15 @@ partea de relief a rândului 28, ADR 0382, cu recomandarea implementată; valori
 îmbinarea spre contur, anvelopa, relieful pe vector, trecerea), plus 22.B↑f-2 (proba din browser, otrăvurile, documentele).
 Otrăvurile `test/otravuri/22.B.py`: 40 / 40, martorul a scăpat (B02, echivalentă la prima rulare, mutată; B31 și B50, cu
 probe noi). Pornirea +6 B gzip (hash-uri), totalul +6,8 kB. Nu e unită în `main` și nu e publicată.
+
+## 2026-12-26 — Felia 22.B↑-2: recenzia îmbinărilor reliefului (agent, pe `wip/22.B-imbinari`) (Model: Claude Opus 5.5)
+
+**Prompt:** de la sesiunea principală: „22.B↑-2. Recenzia independentă a lui 22.B↑ (`0aabeb384`) n-a găsit nimic important, deci
+felia intră în `main` (unirea 365, completul ei în lucru). […] Mărunțișurile, cel mai relevant întâi: 1. O fâșie care se suprapune
+fără să se întoarcă e primită […] 2. Codul din aplicație n-are probe […] 3. Oracolul nu e independent la oglindire și la trecere
+[…] 4. Proba tăiată nu judecă pasul pe trecere […] 5. Mesajul unghiului teșiturii […] 6. „Înălțimea la contur” n-are plafon […]”.
+
+**Started:** 26.12, 17:50 UTC.
+
+**Completed:** 26.12. Cele șase puncte (ADR 0382, „Recenzia și 22.B↑-2”), cu probele întâi; `origin/main` adus (unirea 364).
+Otrăvurile noi B60–B71, 12 / 12; scara și planul operațiilor pe strat, propuse liniei reliefului.

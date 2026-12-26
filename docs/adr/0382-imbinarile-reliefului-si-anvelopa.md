@@ -58,7 +58,8 @@ relieful spre contur; mai jos, îl coboară. Profilul f:
 - **lin (recomandat, implicit)** f(t) = t²(3 − 2t): fără treaptă de pantă nici la contur, nici la capătul benzii;
 - **rotunjit** f(t) = √(1 − (1 − t)²): marginea racordată cu un sfert de cerc (în coordonatele benzii).
 
-Golul rămâne gol.
+Golul rămâne gol. h are plafonul grosimii celei mai mari a foii din document (1 000 mm, în valoare absolută; 22.B↑-2): peste el,
+cotele n-ar mai avea sens pentru CAM, iar de la ~3,4 · 10³⁸ n-ar mai încăpea într-o dală.
 
 *Pe hârtie:* platoul de H pe cercul de rază R, liniar, cu h = 0: z(r) = H · min(1, (R − r) / w).
 
@@ -87,7 +88,9 @@ pe unul rotit, axele lui.
   inversei biliniare), iar valoarea vine din strat, biliniar, de la (x₀ + u · W, y₀ + v · H). Celulele în afara fâșiei devin
   goale; ce iese din grilă se pierde.
 - **Pliul se refuză** (`pliu`): două patrulatere întoarse unul față de altul (ghidurile încrucișate) ar da aceeași celulă de două
-  ori.
+  ori. **La fel suprapunerea fără pliu** (22.B↑-2): o celulă luată de două patrulatere care nu sunt vecine în șir, strict
+  înăuntrul unuia dintre ele (vectorul care se încrucișează cu el însuși, două arce de peste o tură); pe muchia comună a două
+  patrulatere nevecine (cusătura unei ture întregi, vârful comun al unui evantai), se primește.
 - Doar + − × ÷ √: aceeași hartă în Node și în browser (harta vectorilor din `src/model/anvelopa.ts` folosește `Math.hypot` și
   `Math.cos`, deci nu se refolosește ca atare; se refolosește regula ei).
 
@@ -157,7 +160,8 @@ benzii, banda s-ar plia: refuzul `pliu`.
 - **Citirea sursei la anvelopă și pe vector** (precizarea lui §5): biliniar între centrele celulelor stratului, cu punctul
   ținut între centrele celulelor de la marginea cutiei (spre margine, ultima celulă plină); dacă celula cea mai apropiată e
   goală, gol; golul unei vecine nu intră în medie (ponderile celor pline, împărțite la suma lor). Fâșia se desenează rând cu
-  rând pe fiecare patrulater convex (un patrulater neconvex sau întors e pliul); pe o celulă comună câștigă primul.
+  rând pe fiecare patrulater convex (un patrulater neconvex sau întors e pliul); pe muchia comună a două patrulatere
+  câștigă primul (din 22.B↑-2, o celulă luată strict de două patrulatere nevecine e suprapunerea, refuzată).
 - **Pe vector:** ghidurile sunt curba ∓ h / 2 pe normala de la fiecare vârf, bisectoarea (n1 + n2) / (1 + n1 · n2); un colț
   care se întoarce cu peste ~143° (1 + n1 · n2 < 0,2) și o curbă mai strânsă decât h / 2 se refuză ca pliu.
 - **Trecerea:** reperele ponderii sunt cele implicite, din chenarul reliefului (liniară: mijlocul laturii din stânga și al
@@ -183,6 +187,30 @@ benzii, banda s-ar plia: refuzul `pliu`.
 - **Otrăvurile** (`test/otravuri/22.B.py`): 40 și martorul. La prima rulare au scăpat trei: B02 era echivalentă (coloana din
   mijloc a unei laturi impare se oglindește în ea însăși), mutată pe coloana de lângă mijloc; B31 (gaura din sursă umplută)
   și B50 (refuzul ghidurilor din aplicație) au primit câte o probă nouă. Acum 40 / 40 prinse, martorul a scăpat.
+
+## Recenzia și 22.B↑-2 (26.12)
+
+Recenzia independentă a lui 22.B↑ (`0aabeb384`) n-a găsit nimic important; mărunțișurile, făcute în 22.B↑-2, cu probele întâi:
+- **Suprapunerea fără pliu**, refuzată (§5): `intinde` ține, pe fiecare celulă, patrulaterul care a luat-o și dacă centrul e strict
+  înăuntru (la peste 10⁻⁶ în parametri de laturi, mult peste toleranța inversei). O a doua luare de un patrulater nevecin,
+  strictă în oricare dintre ele, e refuzul cu motivul lui. Probele: vectorul care trece de două ori prin (30, 30), arcele
+  concentrice de 400° (refuzate); arcele de 350°, tura întreagă cu cusătura pe centrele celulelor și 40 de perechi de ghiduri
+  frânte la întâmplare, față de oracol (primite).
+- **Codul aplicației, probat:** cererea către worker se face acum din document de o funcție pură (`cerereImbinare`), deci se
+  probează în Node, pe un relief mărit și rotit, prin worker: trecerea liniară cu reperele implicite (rampa din §4, și întoarsă),
+  radială, între contururi (ordinea grupurilor), îmbinarea spre contur și relieful pe vector, pe hârtie.
+- **Oracolul, independent:** oglindirea e o permutare de indici (min / max dintre indice și oglinda lui), cu valori scrise de mână
+  pe grile pare și impare; trecerea, din definiție, cu ponderea din distanțe (proiecția pe reperele liniare, distanța la centru),
+  față de nucleu prin `aplicaImbinare`.
+- **Proba tăiată** judecă și fundul trecerii (planul zero) și, pe material (`materialO`), pasul pe trecere (2 mm) și rapidele.
+- **Plafonul înălțimii la contur** (§3), în nucleu și în panou, cu mesajul lui; **unghiul teșiturii** are mesajul lui (între 0°
+  și 90°, fără capete), nu „sub 90°”.
+- **Rămâne, propus:** scara și planul din „Operațiile pe strat” (ADR 0325, `motivOperatie`) n-au plafon; nu sunt aceeași funcție
+  de judecată, deci nu s-au atins aici (o felie a liniei reliefului, cu același plafon).
+- **Otrăvurile** noi (B60–B71): suprapunerea (primită, orice atingere refuzată, fiecare luare „strictă”), reperele, centrul și
+  raza trecerii, grupurile între contururi, celula pe foaie fără scară, plafonul (nucleu și panou), mesajul unghiului, finisarea
+  fără treceri. Toate 12 prinse; B61 și B62 au scăpat întâi (cusătura orizontală nu ajungea la ultimul patrulater), prinse după
+  ce cusătura a devenit verticală.
 
 ## Se redeschide dacă
 

@@ -1408,8 +1408,9 @@ it, as said beforehand.
 even-odd). Cutting out empties the layer outside the region; the **Edge** is **Straight (like Zero Rest)** or **Chamfered**, with
 the **Chamfer angle (°)** to the board: near the outline, the relief rises no higher than a cone starting from the zero plane at the
 outline. Blending towards the outline brings the layer smoothly, over a band of **Band width (mm)** inside the outline, to the
-**Height at the outline (mm)** (0 is the zero plane; higher raises the relief towards the outline), with the **Profile** **Linear**,
-**Smooth** (no edge at the ends of the band) or **Rounded**; outside the region, the layer stays as it was.
+**Height at the outline (mm)** (0 is the zero plane; higher raises the relief towards the outline; at most 1,000 mm up or down),
+with the **Profile** **Linear**, **Smooth** (no edge at the ends of the band) or **Rounded**; outside the region, the layer
+stays as it was.
 **Blend into another layer** blends the chosen layer smoothly with another one (**Into the layer**; by default the one under
 it): the chosen layer stays full at the first mark, the other at the second, with the **Blend** **Linear, from left to right**,
 **Radial, from the centre** (out to half of the shorter side) or **Between two outlines** (the chosen layer on the closed vectors
@@ -1422,7 +1423,8 @@ bottom one has the lower mean y), like the vector envelope: the box of the layer
 only to the right, across the whole width of the box). **Paste along a vector** stretches the layer along a single open path
 chosen: its width along the path’s length, its height across, centred on it, with the top on the path’s left (travelled from its
 left end); **Keep the proportions** widens the band with the length too. All of it happens on the relief’s own axes; outside the
-strip, the layer is left empty. Guides that cross, or a curve tighter than half the band, are refused, with the reason.
+strip, the layer is left empty. Guides that cross, a curve tighter than half the band, or a strip that passes twice over the same place (a vector that
+crosses itself, guides of more than a full turn) are refused, with the reason.
 
 **Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
 **Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle
