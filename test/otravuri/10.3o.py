@@ -50,7 +50,7 @@ o('U01', S, "  ['Ctrl+J', 'document.leaga-caile'],\n", "", 'e2e', 'Ctrl+J nu lea
 # U02 scoasă în 3.Bs (23.12): 450ff71cc (28.1↑j) a scos starea proprie a legării și ținerea ei peste selecția schimbată de
 # legare; rezultatul e acum mesajul acțiunii din zona „mesaj”, pe care selecția nu-l scoate (R07 din 28.1i.py; textul
 # legării, L02 și L05 din 28.1j.py).
-o('U03', P, "    localStorage.setItem(CHEIE, JSON.stringify(acum));\n", "", 'e2e', 'opțiunile legării nu se țin')
+o('U03', P, "    localStorage.setItem(CHEIE, textOptiuniLegare(acum));\n", "", 'e2e', 'opțiunile legării nu se țin')
 o('U04', V, "                      {capete > 0 ? (\n", "                      {capete > 1 ? (\n", 'e2e', '„Leagă toate căile” lipsește cu un singur rând')
 o('U05', 'src/app/App.tsx', "    ...(legareEditare.current ? { legaCaile: legareEditare.current } : {}),\n", "", 'e2e', 'tasta și paleta nu ajung la legare')
 
