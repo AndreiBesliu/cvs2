@@ -954,6 +954,6 @@ rând oprit), plus ferestre care își întorceau singure focusul. În loc de î
 
 Pornirea, neschimbată (117,357 kB; cu ușa și cu Atelierul 124,666 / 125). Proba întâi, roșie pe v-9 (afară de rândul oprit,
 acoperit atunci de tragerea fișierului): `tastatura.ferestre.spec.ts`, `trenulet.desen.spec.ts`, `imprimanta.spec.ts`,
-`biblioteca.spec.ts`. **Otrăvurile:** `test/otravuri/28.1v-10.py`; W01–W03 (28.1v-9) și P04 (3.Xh-3) retrase, codul lor a
-plecat; Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8) mutate pe codul nou. W05 și Y09 rămân retrase: un rând fără fereastră sau
+`biblioteca.spec.ts`. **Otrăvurile:** `test/otravuri/28.1v-10.py`, 15 / 15 (V03 și V08 scăpaseră întâi: o tastă dată înaintea paletei, care vine leneș, cădea pe pagină, iar rândurile „Exportă…” n-aveau probă; acum probele așteaptă paleta, iar Enter pe „Raportul foilor” e probat); W01–W03 (28.1v-9) și P04 (3.Xh-3) retrase, codul lor a
+plecat; Y07, Y08 (28.1v-7) și Z01, Z02 (28.1v-8) mutate pe codul nou, 4 / 4. W05 și Y09 rămân retrase: un rând fără fereastră sau
 oprit nu mai pune nicio alegere, deci „ultima tastă” n-ar schimba nimic.
