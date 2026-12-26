@@ -110,10 +110,10 @@ test('din-vectori: pe un relief mărit de 2 ori și rotit cu 90°, grila e la sc
     inaltimeSine: 'scalata', start: 0, scara: 1 };
   const z = valori(await cerere(nx, ny, c, m, v), nx, ny), pur = stratDinVectori({ nx, ny, celula: c * 2 }, G, v);
   if (!pur.ok) assert.fail(pur.motiv);
-  const tol = 3 / 65535 + 1e-6;
+  const tol = 3 / 65535 + 1e-6, asteptat: Float32Array = pur.valori;
   let pline = 0;
   for (let k = 0; k < nx * ny; k++) {
-    const a = z[k]!, b = pur.valori[k]!;
+    const a = z[k]!, b = asteptat[k]!;
     if (Number.isNaN(b)) { assert.ok(Number.isNaN(a), `celula ${k} trebuia goală`); continue; }
     assert.ok(Math.abs(a - b) <= tol, `celula ${k}: ${a}, partea pură ${b}`);
     pline++;
