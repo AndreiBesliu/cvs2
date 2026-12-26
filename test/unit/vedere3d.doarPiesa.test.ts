@@ -89,4 +89,6 @@ test('colțul unui perete e pe diagonala benzii suprafeței: media celulelor (i 
   assert.deepEqual(unice(t.filter((p) => p[0] === 2 && p[1] === 2 && p[2]! > -1).map((p) => p[2]!)), [8]);
   // Mijlocul laturii din stânga a celulei (1, 1): media vecinei din afară (4) și a celulei.
   assert.deepEqual(unice(t.filter((p) => p[0] === 1 && p[1] === 1.5 && p[2]! > -1).map((p) => p[2]!)), [4]);
+  // Mijlocul laturii din dreapta: vecina din afară e ridicată la 8 (lângă celula de 8), celula e 4, deci media 6.
+  assert.deepEqual(unice(t.filter((p) => p[0] === 2 && p[1] === 1.5 && p[2]! > -1).map((p) => p[2]!)), [6]);
 });

@@ -24,14 +24,14 @@ function prisma(): Buffer {
   return Buffer.from(`${s}endsolid prisma\n`, 'utf8');
 }
 
-async function importaPrisma(page: Page): Promise<void> {
+async function importaPrisma(page: Page, celula = '0,5', grila = '80 × 80'): Promise<void> {
   await page.goto('/');
   await page.locator('[data-camp="fisier-svg"]').setInputFiles({ name: 'prisma.stl', mimeType: 'model/stl', buffer: prisma() });
   await expect(page.getByTestId('model-fereastra')).toBeVisible();
   await expect(page.getByTestId('model-grila')).toHaveText(/^Câmpul: \d+ × \d+ celule/);
-  await page.locator('[data-camp="model-celula"]').fill('0,5');
+  await page.locator('[data-camp="model-celula"]').fill(celula);
   await page.locator('[data-camp="model-celula"]').press('Enter');
-  await expect(page.getByTestId('model-grila')).toHaveText('Câmpul: 80 × 80 celule de 0,5 mm');
+  await expect(page.getByTestId('model-grila')).toHaveText(`Câmpul: ${grila} celule de ${celula} mm`);
   await page.locator('[data-buton="importa"]').click();
   await expect(page.getByTestId('model-fereastra')).toHaveCount(0);
   await expect(page.getByTestId('prop-model')).toBeVisible();
@@ -165,6 +165,19 @@ test('„Tăiat”: „Doar piesa” lasă lemnul prismei, fără blocul din jur
   await expect(p).toHaveAttribute('data-stare', 'gata', { timeout: 60_000 });
   await expect(p).toHaveAttribute('data-doar', 'da', { timeout: 30_000 });
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
+});
+
+test('marginea piesei nu coboară: celula din afară de lângă ea ia vârful vecinei din piesă', async ({ page }) => {
+  test.setTimeout(60_000);
+  // Celule de 4 mm: celula (5, 5), [20, 24]², atinge ipotenuza, iar vecina din dreapta e în afara piesei.
+  await importaPrisma(page, '4', '10 × 10');
+  await deschide(page);
+  await page.locator('[data-3d-placa="doar"]').click();
+  await expect(panza3d(page)).toHaveAttribute('data-doar', 'da');
+  // Între centrul celulei (22) și marginea ei (24): pe vârf, ca (8, 8), nu pe o pantă spre baza din afară.
+  const sus = await culoareLa(page, SUS);
+  expect(departe(await culoareLa(page, [23.5, 22, 0]), sus), 'vârful până la marginea celulei').toBeLessThanOrEqual(4);
+  await eFundal(page, [25.5, 22, 0], 'dincolo de celulă, în afara piesei');
 });
 
 test('pe un relief, „Doar piesa” lasă chenarul lui; fără relief sau model, comutatorul nu apare', async ({ page }) => {
