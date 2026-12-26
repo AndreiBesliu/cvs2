@@ -239,7 +239,8 @@ export function Panza({
     let cadru = 0;
     // Pânza e poziționată absolut în cutia ei, deci mărimea ei nu schimbă layout-ul; lucrul se face în cadrul următor,
     // ca observatorul să nu raporteze „ResizeObserver loop” (o eroare de fereastră, prinsă de jurnal).
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(cadru); cadru = requestAnimationFrame(masoara); });
+    const reia = (): void => { cancelAnimationFrame(cadru); cadru = requestAnimationFrame(masoara); };
+    const ro = new ResizeObserver(reia);
     const masoara = (): void => {
       const r = el.getBoundingClientRect();
       const m = { latime: Math.max(1, Math.round(r.width)), inaltime: Math.max(1, Math.round(r.height)), dpr: window.devicePixelRatio || 1 };
@@ -249,7 +250,10 @@ export function Panza({
       setMarime(m);
     };
     ro.observe(el);
-    return () => { ro.disconnect(); cancelAnimationFrame(cadru); };
+    // Fereastra mutată pe un monitor cu altă densitate de pixeli (felia 28.1↑v): mărimea CSS rămâne, deci observatorul tace.
+    // Fereastra spune `resize` (modulul editării îl trimite și când doar interogarea densității se schimbă: `densitate.ts`).
+    addEventListener('resize', reia);
+    return () => { ro.disconnect(); cancelAnimationFrame(cadru); removeEventListener('resize', reia); };
   }, []);
 
   // La prima mărime reală, foaia întreagă în vedere. O cutie încă nemăsurată (0 px) ar da scara minimă.

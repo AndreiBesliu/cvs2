@@ -801,14 +801,12 @@ function SectiuneBara(): ReactNode {
   );
 }
 
-export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = null }: {
+export function Setari({ sectiune = 'cote', onInchide, config = null }: {
   /** Secțiunea deschisă la început (⚙ al uneltei Cote: Cotele). */
   readonly sectiune?: SectiuneSetari;
   /** Configurația aplicației, pentru setările ținute în cont (felia 10.4↑g); null: fără cont. */
   readonly config?: Config | null;
   readonly onInchide: () => void;
-  /** Unde era focusul înainte: acolo se întoarce la închidere. */
-  readonly focusInapoi: Element | null;
 }): ReactNode {
   const limba = useLimba();
   const s = useSetariCote();
@@ -832,12 +830,9 @@ export function Setari({ sectiune = 'cote', onInchide, focusInapoi, config = nul
     }, () => undefined);
     return () => { viu = false; };
   }, [uid, config]);
-  // Focusul pe prima secțiune; la închidere (curățarea rulează după ce aplicația nu mai e inertă) se întoarce unde era.
+  // Focusul pe prima secțiune. La închidere, focusul îl întoarce `focusInapoi` doar unei ferestre deschise din tastatură (felia 28.1↑v-5).
   const prima = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    prima.current?.focus();
-    return () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); };
-  }, [focusInapoi]);
+  useEffect(() => { prima.current?.focus(); }, []);
   // Escape, oriunde ar fi focusul (felia 3.Aw).
   useEscapeFereastra(onInchide);
   return (

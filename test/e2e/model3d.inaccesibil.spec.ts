@@ -275,7 +275,7 @@ test('pe felii (felia 21.C↑c-4): ascunsul din fereastra fiecărei felii (inelu
   await expect(d.getByTestId('felii-plan')).toHaveText('2 felii: 7 / 7 mm.');
   await d.locator('[data-buton="felii-taie"]').click();
   await expect(d).toHaveCount(0);
-  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 0.00 la 7.00 mm');
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 0,00 la 7,00 mm');
   // Pe hârtie: aerul de sub pălărie e de la 4 la 12, deci 3 mm în [0, 7] și 5 mm în [7, 14]; aria, inelul întreg (384 mm²).
   // Prea îngustul e pe z′ al fiecărei felii (pereți de 3 mm pe prima, de 7 mm pe a doua): alt rest pe fiecare, nu cel ținut al primei.
   const ingust: number[] = [];
@@ -297,7 +297,7 @@ test('pe felii (felia 21.C↑c-4): ascunsul din fereastra fiecărei felii (inelu
   await vede(String(384 * 3));
   await page.locator('body').press('PageDown');
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
-  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 7.00 la 14.00 mm');
+  await expect(page.getByTestId('prop-model').getByTestId('felie-nota')).toContainText('de la 7,00 la 14,00 mm');
   await vede(String(384 * 5));
   expect(ingust[0], `prea îngust: ${ingust.join(' / ')}`).toBeGreaterThan(0);
   expect(ingust[1], `prea îngust: ${ingust.join(' / ')}`).toBeGreaterThan(0);

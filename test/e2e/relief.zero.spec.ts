@@ -77,11 +77,11 @@ test('Zero pe cupolă: 0 înăuntru, vârful compusului al imaginii, stratul cop
   // Doar relieful ales: vârful compusului e al imaginii; stratul copt n-are ✎.
   await randuri(page).first().click();
   const inaltimi = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
-  await expect(inaltimi).toHaveText('de la 0.00 la 5.00 mm');
+  await expect(inaltimi).toHaveText('de la 0,00 la 5,00 mm');
   await expect(page.getByTestId('prop-relief-straturi').locator('[data-buton="strat-reteta"]')).toHaveCount(0);
   // Anularea întoarce cupola, cu rețeta.
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
-  await expect(inaltimi).toHaveText('de la 0.00 la 11.00 mm');
+  await expect(inaltimi).toHaveText('de la 0,00 la 11,00 mm');
   await expect(page.getByTestId('prop-relief-straturi').locator('[data-buton="strat-reteta"]')).toHaveCount(1);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });

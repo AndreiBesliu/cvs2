@@ -6,6 +6,7 @@ import { catalogGoogle, descarcaInBiblioteca } from './fonturiGoogleClient.ts';
 import { familieGoogle } from './previzualizareFont.ts';
 import { Previzualizare } from './PrevizualizareText.tsx';
 import { textIncarcare, textRefuzFont } from './texteFont.ts';
+import { useEscapeFereastra } from '../ui/escapeFereastra.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`); un refuz îl vede tot el. */
 export const mesaje = mesajeGata();
@@ -138,18 +139,9 @@ export function DialogFonturi({ modul, ales, textProba, onSchimbat, onFoloseste,
   const [proba, setProba] = useState(() => textProba.trim() || t('editare.fonturi.proba-implicit'));
   const cutie = useRef<HTMLDivElement>(null);
   useEffect(() => { cutie.current?.focus(); }, []);
-  // Escape închide fereastra oriunde ar fi focusul, nu și panoul de sub ea.
-  const inchide = useRef(onInchide);
-  inchide.current = onInchide;
-  useEffect(() => {
-    const tasta = (e: KeyboardEvent): void => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      inchide.current();
-    };
-    document.addEventListener('keydown', tasta, true);
-    return () => { document.removeEventListener('keydown', tasta, true); };
-  }, []);
+  // Escape închide fereastra oriunde ar fi focusul, nu și panoul de sub ea; cu manualul deschis peste ea, Escape e al
+  // manualului (felia 28.1↑v-3, prin ascultătorul comun al ferestrelor).
+  useEscapeFereastra(onInchide);
 
   return (
     <div className="dialog dialog-fonturi" role="dialog" aria-modal="true" aria-labelledby="fonturi-titlu" data-testid="dialog-fonturi">

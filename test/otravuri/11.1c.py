@@ -45,7 +45,7 @@ o('E05', MF, "if (id === 'foaie.sterge' && f.piese > 0) {\n                    o
   'o foaie cu piese se șterge fără întrebare')
 o('E06', MF, "onClick={() => { onIntreaba(null); onExtinde(null); actiuni.ruleaza('foaie.sterge', f.id); }}", 'onClick={() => { onIntreaba(null); onExtinde(null); }}', 'e2e',
   '„Șterge foaia” din întrebare nu șterge')
-o('E07', MF, 'data-meniu-foaie-articol="sterge-nu" onClick={() => { onIntreaba(null); }}', 'data-meniu-foaie-articol="sterge-nu" onClick={() => { }}', 'e2e',
+o('E07', MF, 'data-meniu-foaie-articol="sterge-nu" onClick={() => { renunta.current = true; onIntreaba(null); }}', 'data-meniu-foaie-articol="sterge-nu" onClick={() => { }}', 'e2e',
   '„Renunță” lasă întrebarea pe rând')
 o('E08', MF, 'aria-label={t(eticheta)} disabled={!s.ok}', 'aria-label={t(eticheta)} disabled={false}', 'e2e', 'un refuz nu stinge butonul')
 o('E09', MF, "title={s.ok ? t(eticheta) : `${t(eticheta)}: ${t(s.motiv)}`}", 'title={t(eticheta)}', 'e2e', 'butonul stins nu-și spune motivul')

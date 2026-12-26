@@ -10,9 +10,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n/t.ts';
 import type { Limba } from '../i18n/tipuri.ts';
 import type { Document, FormaRelief } from '../model/document.ts';
-import { densitateBuna, densitateDinMaterial, greutateGrame } from '../model/densitati.ts';
+import { DENSITATE_MAXIMA, densitateBuna, densitateDinMaterial, greutateGrame } from '../model/densitati.ts';
 import type { MasuraRelief } from '../relief/masura.ts';
-import { citesteNumar } from '../ui/numar.ts';
+import { citesteNumar, citesteViteza, citiriMii, textNumar } from '../ui/numar.ts';
 import { useLimba } from '../ui/useLimba.ts';
 import { cheieDensitate, scrieDensitate, useDensitateScrisa } from './densitateTinuta.ts';
 import { cheieDesen, planZeroRelief } from './reliefDesen.ts';
@@ -68,13 +68,25 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
   const dinLista = densitateDinMaterial(material);
   const densitate = scrisa ?? dinLista?.kgM3 ?? null;
   const [text, setText] = useState<{ readonly cheie: string; readonly valoare: string } | null>(null);
-  const valoareText = text?.cheie === cheieMat ? text.valoare : scrisa === null ? '' : String(scrisa);
-  const x = citesteNumar(valoareText);
+  // Valoarea ținută, cu zecimala limbii (felia 28.1↑v-5; „0.5” în română, lângă textele cu virgulă).
+  const valoareText = text?.cheie === cheieMat ? text.valoare : scrisa === null ? '' : textNumar(scrisa, limba === 'ro');
+  // „1.190” arată a separator de mii (felia 28.1↑v-4), deci se refuză, cu motivul lui. Ca la viteze (felia 28.1↑v-6), motivul
+  // propune doar citirile bune: amândouă („1.190”: 1190 sau 1,19 kg/m³) spun ambiguitatea, una singură o spune pe ea („785,500”:
+  // 785,5, fiindcă 785500 trece de plafon). Fără nicio citire bună, motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc.
+  const citiri = citiriMii(valoareText, limba === 'ro', false, DENSITATE_MAXIMA);
+  const mii = citiri?.mii !== null && citiri?.mii !== undefined && densitateBuna(Number(citiri.mii)) ? citiri.mii : null;
+  const zecimale = citiri?.zecimale !== null && citiri?.zecimale !== undefined && densitateBuna(citesteNumar(citiri.zecimale) ?? 0)
+    ? citiri.zecimale : null;
+  const motivMii = mii !== null && zecimale !== null
+    ? t('prop.relief.masura.densitate.mii-sau', { scris: valoareText.trim(), mii, zecimale })
+    : mii !== null ? t('prop.relief.masura.densitate.mii', { cifre: mii })
+      : zecimale !== null ? t('prop.relief.masura.densitate.zecimale', { scris: valoareText.trim(), zecimale }) : null;
+  const x = citesteViteza(valoareText);
   const textRau = valoareText.trim() !== '' && (x === null || !densitateBuna(x));
   const scrie = (v: string): void => {
     setText({ cheie: cheieMat, valoare: v });
     if (v.trim() === '') { scrieDensitate(cheieMat, null); return; }
-    const n = citesteNumar(v);
+    const n = citesteViteza(v);
     if (n !== null && densitateBuna(n)) scrieDensitate(cheieMat, n);
   };
   const fmt = formate(limba);
@@ -111,7 +123,7 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
           placeholder={dinLista ? String(dinLista.kgM3) : ''} aria-invalid={textRau} onChange={(e) => { scrie(e.target.value); }} />
       </label>
       {textRau
-        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{t('prop.relief.masura.densitate.motiv')}</p>
+        ? <p className="camp-motiv" role="status" data-testid="relief-densitate-motiv">{motivMii ?? t('prop.relief.masura.densitate.motiv')}</p>
         : <p className="prop-nota-piesa" data-testid="relief-densitate-nota">{notaDensitate}</p>}
       {r === undefined && !vechi && <p className="prop-nota-piesa" data-testid="relief-masura-calcul">{t('prop.relief.masura.calcul')}</p>}
       {r === null && <p className="camp-motiv" data-testid="relief-masura-lipsa">{t('prop.relief.z.lipsa')}</p>}
@@ -132,7 +144,7 @@ export function MasuraReliefPanou({ doc, piesa, nod, forma: f, material }: Props
       )}
       {m && (
         <p className="prop-nota-piesa" data-testid="relief-masura-fata">
-          {planZero === undefined ? t('prop.relief.masura.fata.varf') : t('prop.relief.masura.fata.plan', { mm: String(planZero) })}
+          {planZero === undefined ? t('prop.relief.masura.fata.varf') : t('prop.relief.masura.fata.plan', { mm: limba === 'ro' ? String(planZero).replace('.', ',') : String(planZero) })}
           {kAles >= 0 && ` ${t('prop.relief.masura.strat')}`}
         </p>
       )}

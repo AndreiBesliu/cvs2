@@ -116,6 +116,13 @@ ecran îngust (telefonul), arată ca Insulele.
   sfat). Un clic face foaia activă, **+** adaugă o foaie, iar clic dreapta pe o filă (sau tasta Meniu) dă meniul foii:
   proprietățile, „Așază pe foi…”, copia, mutarea în listă și ștergerea. Săgețile stânga și dreapta, Home și End trec între
   file. Cu multe foi, rândul se derulează, cu fila activă la vedere.
+- **Docul din dreapta** are două file: **Proprietăți** (grila de azi) și **Unealta**, cu opțiunile uneltei alese. Cu unealta
+  **Transformare**, fila Unealta ține ancora (unul din cele 9 puncte ale cutiei), colțurile rotunjite la scalare, „Ce ține fix
+  Alt” și **Înclină…**, care deschide înclinarea chiar în filă; în Clasic, ele nu mai stau în bara de sus. Cu altă unealtă,
+  fila spune că unealta n-are opțiuni aici. Săgețile stânga și dreapta trec între file, iar `Esc` închide înclinarea. Cu docul
+  strâns, opțiunile Transformării și înclinarea stau în bara de sus și în extensia ei, ca în Insule. Alegerea Transformării
+  (și intrarea în Clasic cu ea aleasă) aduce singură fila Unealta; o unealtă fără opțiuni duce fila pe Proprietăți și închide
+  înclinarea, fără s-o aplice.
 
 - **Bara de context**, sub bara de sus, cu unealta **Transformare** și ceva ales: lățimea și înălțimea cutiei selecției,
   lacătul proporției și **Rotește cu (°)**. Scrii valoarea și apeși Enter: selecția se scalează sau se rotește față de
@@ -152,7 +159,7 @@ deplasare și la zoom se mută odată cu foaia, și pe sub bare și panouri. Dac
 
 **Ghidajele foii** se fac trăgând dintr-o riglă: din cea de sus iese un
 ghidaj orizontal, din cea din stânga unul vertical. Un ghidaj se mută trăgându-l și se șterge lăsându-l înapoi pe riglă;
-cu dublu clic pe el îi scrii poziția exactă. Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
+cu dublu clic pe el îi scrii poziția exactă (Enter, Tab sau un clic oriunde în afara câmpului o aplică, `Esc` renunță). Ghidajele se salvează cu proiectul. **Ghidaje** (butonul de lângă Lipire și Grilă,
 cât foaia are ghidaje) le ascunde doar pe ecran: rămân în proiect, dar nu se mai văd și nu se mai lipește nimic de ele.
 Alegerea se ține în browser, pe proiect; un ghidaj nou tras din riglă le arată din nou.
 
@@ -1372,7 +1379,8 @@ piesei** e lemnul de deasupra planului zero; **Lemnul scos** e cât scoate finis
 reliefului. Fața plăcii e la vârful reliefului, ori, dacă finisarea (sau degroșarea) are un plan zero, la atâția mm deasupra lui;
 ce trece de față se taie la ea, iar panoul o spune. **Greutatea** e volumul piesei înmulțit cu **Densitatea**: din materialul
 foii, după nume (MDF, PAL, pin, molid, tei, fag, stejar, nuc, plexi), sau scrisă de tine; o densitate scrisă rămâne în acest
-browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Lemnul real diferă de valorile din listă cu până la
+browser pentru materialul acela, iar câmpul golit o ia din nou din listă. Densitatea se scrie fără separator de mii (1190, nu
+1.190): forma cu puncte sau virgule pentru mii e refuzată, cu motivul lângă câmp. Lemnul real diferă de valorile din listă cu până la
 15 %, deci greutatea e o estimare. Pe o felie (din **Taie în felii…**), se măsoară doar felia, cum o taie lucrarea: aria e a
 urmei ei, iar volumul și lemnul scos sunt cele dintre fundul și fața ei; panoul spune ce felie e. Nimic de aici nu schimbă
 proiectul sau ce se taie.

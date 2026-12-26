@@ -112,3 +112,29 @@ test('inversarea pe desen: un clic întoarce încrucișarea, Renunță o lasă, 
   expect(dupa).not.toBe(inainte);
   expect(erori).toEqual([]);
 });
+
+test('modul încrucișărilor uită Spațiul când fereastra pierde focusul (felia 28.1↑v-3)', async ({ page }) => {
+  await importaLiniile(page);
+  await page.locator('[data-actiune="export.gcode"]').click();
+  const rand = page.locator('[data-fisa="op"]').first();
+  const grup = rand.locator('[data-grup="incrucisari"]');
+  await rand.locator('[data-camp="diametru"]').fill('6');
+  await rand.locator('[data-camp="adancime"]').fill('3');
+  await rand.locator('[data-camp="pas"]').fill('3');
+  await grup.locator('input[data-camp="incrucisari"]').check();
+  await grup.locator('[data-buton="incrucisari-alege"]').click();
+  const mod = page.getByTestId('mod-incrucisari');
+  await expect(mod.getByRole('toolbar')).toBeVisible();
+  const semn = mod.locator('g.incrucisare');
+  const tinta = await mod.locator('circle.incrucisare-tinta').boundingBox();
+  if (!tinta) throw new Error('încrucișarea nu se vede');
+  // Spațiul ținut, apoi fereastra pierde focusul: ridicarea nu vine, deci clicul întoarce încrucișarea, nu mută vederea.
+  await page.keyboard.down(' ');
+  await page.evaluate(() => { window.dispatchEvent(new Event('blur')); });
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'da');
+  await page.keyboard.down(' ');
+  await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+  await page.mouse.click(tinta.x + tinta.width / 2, tinta.y + tinta.height / 2);
+  await expect(semn).toHaveAttribute('data-intoarsa', 'nu');
+});

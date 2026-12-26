@@ -326,3 +326,18 @@ test('refuzurile din Fonturile mele (WOFF2, un fișier care nu e font) și Googl
   await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId('panou-text')).toBeVisible();
 });
+
+test('cu manualul deschis peste fereastra fonturilor (F1), Escape închide doar manualul (felia 28.1↑v-3)', async ({ page }) => {
+  await page.goto('/');
+  await textNou(page, 'LEMN');
+  await page.click('[data-text="fonturi"]');
+  const dialog = page.getByTestId('dialog-fonturi');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('F1');
+  await expect(page.getByTestId('manual-capitol')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('manual-capitol')).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+});

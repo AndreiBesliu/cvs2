@@ -65,11 +65,11 @@ test('V-carve-ul din fereastra exportului: freza plată refuzată, freza în V p
   await page.getByRole('button', { name: 'Închide' }).click();
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toHaveText(['V-carve pe 1 contur: până la 3 mm, în treceri de 1.5 mm, T1 Ø6']);
+  await expect(page.locator('[data-nod="operatie"]')).toHaveText(['V-carve pe 1 contur: până la 3 mm, în treceri de 1,5 mm, T1 Ø6']);
   const panou = page.locator('[data-panou="proprietati"]');
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
   await expect(panou).toContainText('V-carve');
-  await expect(panou).toContainText('T1, V 90°, Ø6.00 mm');
+  await expect(panou).toContainText('T1, V 90°, Ø6,00 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-fisa="op"][data-operatie="e1/e1"]');
   await expect(din.locator('input[data-camp="latura"]:checked')).toHaveValue('vcarve');
@@ -169,11 +169,11 @@ test('fundul plat cu freza dreaptă: bifa, conflictul, programul cu două freze 
   await page.getByRole('button', { name: 'Închide' }).click();
   const comuta = page.locator('button[data-comuta]').first();
   if ((await comuta.getAttribute('aria-expanded')) !== 'true') await comuta.click();
-  await expect(page.locator('[data-nod="operatie"]')).toHaveText(['V-carve pe 1 contur: până la 3 mm, în treceri de 1.5 mm, T1 Ø6, fundul plat cu T2 Ø3.175']);
+  await expect(page.locator('[data-nod="operatie"]')).toHaveText(['V-carve pe 1 contur: până la 3 mm, în treceri de 1,5 mm, T1 Ø6, fundul plat cu T2 Ø3,175']);
   const panou = page.locator('[data-panou="proprietati"]');
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
   await expect(panou).toContainText('Fundul plat');
-  await expect(panou).toContainText('T2, Ø3.175 mm, pasul lateral 1.30 mm');
+  await expect(panou).toContainText('T2, Ø3,175 mm, pasul lateral 1,30 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-fund]');
   await expect(din.locator('[data-camp="fund-plat"]')).toBeChecked();

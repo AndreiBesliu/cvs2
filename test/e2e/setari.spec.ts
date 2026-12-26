@@ -60,7 +60,7 @@ test('din meniul contului, cu Ctrl+, și din ⚙: Cotele, cu cota de probă; Esc
   await expect(dialog(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
-  await expect(page.locator('[data-editare="cont"]')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true); // deschisă cu mausul (felia 28.1↑v-5)
 
   await page.locator('[data-unealta="selectie"]').focus();
   await page.keyboard.press('Control+,');
@@ -77,6 +77,12 @@ test('din meniul contului, cu Ctrl+, și din ⚙: Cotele, cu cota de probă; Esc
   await page.locator('[data-unealta="cote"]').click();
   await expect(strat(page)).toHaveAttribute('data-fel', /.+/);
   await page.getByTestId('cote-setari').click();
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  // Deschisă cu mausul, lasă focusul pe pagină; din tastatură, îl întoarce pe ⚙ (felia 28.1↑v-5).
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.getByTestId('cote-setari').focus();
+  await page.keyboard.press('Enter');
   await expect(dialog(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('cote-setari')).toBeFocused();

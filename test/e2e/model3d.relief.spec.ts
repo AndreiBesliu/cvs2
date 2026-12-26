@@ -25,7 +25,7 @@ test('modelul devine relief pe aceeași grilă, cu stratul „Din model”, iar 
   await expect(page.getByTestId('prop-model')).toHaveCount(0);
   await expect(page.getByTestId('prop-relief')).toContainText('800 × 800');
   // Stratul e în baza reliefurilor: relieful se desenează, cu înălțimile treptelor (de la 3 la 12 mm).
-  await expect(page.getByTestId('prop-relief')).toContainText('de la 3.00 la 12.00 mm', { timeout: 30_000 });
+  await expect(page.getByTestId('prop-relief')).toContainText('de la 3,00 la 12,00 mm', { timeout: 30_000 });
   const doc = JSON.parse(await documentSalvat(page, 2)) as {
     piese: Array<{ radacina: { copii: Array<{ forma: Record<string, unknown> & { straturi: Array<Record<string, unknown>> } }> } }>;
   };
@@ -43,7 +43,7 @@ test('modelul devine relief pe aceeași grilă, cu stratul „Din model”, iar 
 test('relieful făcut din model pe alt mod decât „Adună”: panoul spune refuzul lucrării, iar înapoi pe „Adună” nu mai e', async ({ page }) => {
   await importaTreptele(page);
   await page.locator('[data-buton="relief-din-model"]').click();
-  await expect(page.getByTestId('prop-relief')).toContainText('de la 3.00 la 12.00 mm', { timeout: 30_000 });
+  await expect(page.getByTestId('prop-relief')).toContainText('de la 3,00 la 12,00 mm', { timeout: 30_000 });
   const nota = page.locator('[data-motiv="citire-relief"]'), mod = page.locator('[data-strat="s1"] [data-camp="strat-mod"]');
   await expect(nota).toHaveCount(0);
   await mod.selectOption('inalt');

@@ -450,6 +450,69 @@ const CULOARE_STRAT: { readonly [S in IdStrat]: string } = {
 };
 
 /**
+ * Filele docului din dreapta ale Clasicului (ADR 0254, felia 28.2↑-38), puse de modulul editării în panoul proprietăților:
+ * Proprietăți (grila de azi) și Unealta (opțiunile uneltei alese, date de editare ca `unealta`). Fila aleasă e a editării
+ * (o acțiune ca înclinarea o poate deschide) și stă pe panou (`data-fila`), iar CSS-ul ascunde grila cât e aleasă Unealta.
+ */
+export function FileDreapta(p: {
+  readonly tinta: HTMLElement;
+  readonly fila: 'proprietati' | 'unealta';
+  readonly onFila: (f: 'proprietati' | 'unealta') => void;
+  readonly unealta: ReactNode;
+  /** Escape pe file sau în fila Unealta: închide panoul deschis acolo (înclinarea), dacă e unul (felia 28.2↑-49). */
+  readonly onEscape?: (() => void) | undefined;
+}): ReactNode {
+  useLimba();
+  // Escape din file sau din fila Unealta: dacă fila se schimbă după el (înclinarea închisă, o unealtă fără opțiuni), focusul
+  // trece pe fila aleasă, nu rămâne pe cea nealeasă (`tabindex=-1`) sau pe pagină (felia 28.2↑-50).
+  const dupaEscape = useRef(false);
+  const escape = (e: TastaReact<HTMLElement>): void => {
+    if (e.key !== 'Escape' || !p.onEscape || e.defaultPrevented) return;
+    e.preventDefault();
+    dupaEscape.current = true;
+    p.onEscape();
+    // Dacă fila nu se schimbă (Transformarea își păstrează fila), semnul nu rămâne pentru o schimbare de mai târziu.
+    requestAnimationFrame(() => { dupaEscape.current = false; });
+  };
+  useEffect(() => {
+    if (!dupaEscape.current) return;
+    dupaEscape.current = false;
+    p.tinta.querySelector<HTMLElement>(`[data-fila-dreapta="${p.fila}"]`)?.focus();
+  }, [p.tinta, p.fila]);
+  useEffect(() => {
+    p.tinta.dataset['fila'] = p.fila;
+    return () => { delete p.tinta.dataset['fila']; };
+  }, [p.tinta, p.fila]);
+  const tasta = (e: TastaReact<HTMLButtonElement>): void => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    const urm = p.fila === 'proprietati' ? 'unealta' : 'proprietati';
+    p.onFila(urm);
+    e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-fila-dreapta="${urm}"]`)?.focus();
+  };
+  const propsFila = (f: 'proprietati' | 'unealta') => ({
+    type: 'button' as const, role: 'tab', 'data-fila-dreapta': f, 'aria-selected': p.fila === f,
+    'aria-controls': f === 'unealta' ? 'panou-unealta' : undefined, tabIndex: p.fila === f ? 0 : -1,
+    onClick: () => { p.onFila(f); }, onKeyDown: tasta,
+  });
+  return createPortal(
+    <>
+      <div className="file-stanga file-dreapta" role="tablist" aria-label={t('clasic.file-dreapta')} onKeyDown={escape}>
+        <button {...propsFila('proprietati')} data-buton="fila-proprietati">{t('clasic.fila.proprietati')}</button>
+        <button {...propsFila('unealta')} data-buton="fila-unealta">{t('clasic.fila.unealta')}</button>
+      </div>
+      {p.fila === 'unealta' ? (
+        <section className="straturi-ecran fila-unealta" id="panou-unealta" role="tabpanel" aria-label={t('clasic.fila.unealta')} data-testid="fila-unealta"
+          onKeyDown={escape}>
+          {p.unealta}
+        </section>
+      ) : null}
+    </>,
+    p.tinta,
+  );
+}
+
+/**
  * Filele docului din stânga ale Clasicului (ADR 0254 §2, felia 28.2↑-14), puse de modulul editării în panoul listei:
  * Proiect (arborele de azi) și Vectori (straturile foii active după rol, cu ochiul și lacătul doar pe ecran). Fila aleasă
  * stă pe panou (`data-fila`), iar CSS-ul ascunde arborele cât e aleasă Vectori. Strâns, panoul nu-și arată filele.
@@ -674,7 +737,7 @@ export function FileFoi(p: {
       {p.actiuni && meniu && meniuFoaie && (
         <div ref={cutieMeniu} className="file-foi-meniu" style={{ left: Math.max(0, meniu.x) }}>
           <Suspense fallback={null}>
-            <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} />
+            <MeniuFoaie foaie={meniuFoaie.id} piese={meniuFoaie.piese} actiuni={p.actiuni} inchide={() => { setMeniu(null); }} focus={false} />
           </Suspense>
         </div>
       )}

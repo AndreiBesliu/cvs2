@@ -58,8 +58,8 @@ test('hărțile pe planșă, scara, numerele, pragul scris și cel al frezei V; 
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
   const an = page.getByTestId('prop-relief-analiza'), harta = an.locator('[data-camp="relief-harta"]');
   await expect(harta).toHaveValue('umbrit');
-  await expect(page.getByTestId('relief-analiza-panta')).toHaveText('45.0°', { timeout: 30_000 });
-  await expect(page.getByTestId('relief-analiza-aria')).toHaveText('12800.00 mm²');
+  await expect(page.getByTestId('relief-analiza-panta')).toHaveText('45,0°', { timeout: 30_000 });
+  await expect(page.getByTestId('relief-analiza-aria')).toHaveText('12.800,00 mm²');
   await expect(page.getByTestId('relief-analiza-peste')).toHaveCount(0);
   const p = await peFoaie(page), stanga = p(40, 40), dreapta = p(120, 40), treapta = p(80, 40);
   const plan = lumina(0, 0);
@@ -67,8 +67,8 @@ test('hărțile pe planșă, scara, numerele, pragul scris și cel al frezei V; 
   // Culorile înălțimii: stânga, vârful scării; dreapta, baza; amândouă plane, cu lumina unui plan. Scara: 0,00 – 5,00 mm.
   await harta.selectOption('inaltimi');
   await expect(page.getByTestId('relief-scara')).toHaveAttribute('data-harta', 'inaltimi');
-  await expect(page.getByTestId('relief-scara-jos')).toHaveText('0.00 mm');
-  await expect(page.getByTestId('relief-scara-sus')).toHaveText('5.00 mm');
+  await expect(page.getByTestId('relief-scara-jos')).toHaveText('0,00 mm');
+  await expect(page.getByTestId('relief-scara-sus')).toHaveText('5,00 mm');
   await expect.poll(() => culoareLa(page, stanga.x, stanga.y)).toEqual(rgb(OPRIRI_INALTIMI[OPRIRI_INALTIMI.length - 1]!, plan));
   await expect.poll(() => culoareLa(page, dreapta.x, dreapta.y)).toEqual(rgb(OPRIRI_INALTIMI[0]!, plan));
 
@@ -84,31 +84,32 @@ test('hărțile pe planșă, scara, numerele, pragul scris și cel al frezei V; 
   await an.locator('[data-camp="relief-prag-fel"]').selectOption('scris');
   const camp = an.locator('[data-camp="relief-prag"]');
   await camp.fill('40');
-  await expect(page.getByTestId('relief-scara-peste')).toHaveText('peste 40.0°');
-  await expect(page.getByTestId('relief-analiza-peste')).toHaveText('400.00 mm² (3.1 %)', { timeout: 30_000 });
+  await expect(page.getByTestId('relief-scara-peste')).toHaveText('peste 40,0°');
+  await expect(page.getByTestId('relief-analiza-peste')).toHaveText('400,00 mm² (3,1 %)', { timeout: 30_000 });
   await expect.poll(() => culoareLa(page, treapta.x, treapta.y)).toEqual(rgb(CULOARE_PESTE));
   await expect.poll(() => culoareLa(page, dreapta.x, dreapta.y)).toEqual(rgb(OPRIRI_PANTE[0]!));
   await camp.fill('95');
   await expect(page.getByTestId('relief-prag-motiv')).toBeVisible();
-  await expect(page.getByTestId('relief-scara-peste')).toHaveText('peste 40.0°');
-  await camp.fill('50');
+  await expect(page.getByTestId('relief-scara-peste')).toHaveText('peste 40,0°');
+  // Un prag fracționar, cu virgula: după reîncărcare, câmpul îl arată tot cu virgulă (felia 28.1↑v-5).
+  await camp.fill('47,5');
   await expect(page.getByTestId('relief-prag-motiv')).toHaveCount(0);
-  await expect(page.getByTestId('relief-analiza-peste')).toHaveText('0.00 mm² (0.0 %)', { timeout: 30_000 });
-  // 45° sub 50°: treapta, culoarea pantei de 45° (la mijlocul paletei: între a doua și a treia oprire).
+  await expect(page.getByTestId('relief-analiza-peste')).toHaveText('0,00 mm² (0,0 %)', { timeout: 30_000 });
+  // 45° sub 47,5°: treapta, culoarea pantei de 45° (la mijlocul paletei: între a doua și a treia oprire).
   await expect.poll(() => culoareLa(page, treapta.x, treapta.y)).toEqual(rgb(culoarePaleta(OPRIRI_PANTE, 0.5)));
 
-  // Vederea e a browserului: după reîncărcare, tot pantele cu 50°.
+  // Vederea e a browserului: după reîncărcare, tot pantele cu 47,5°.
   await page.reload();
   await page.getByTestId('lista-vectori').locator('button[data-instanta]').first().click();
   await expect(page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-harta"]')).toHaveValue('pante');
-  await expect(page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-prag"]')).toHaveValue('50');
+  await expect(page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-prag"]')).toHaveValue('47,5');
 
   // Pragul după freza finisării: cu o freză V, 90° − α / 2.
   await page.getByTestId('prop-relief-analiza').locator('[data-camp="relief-prag-fel"]').selectOption('freza');
   await rolFinisare(page);
   await page.locator('[data-camp="fin-forma"]').selectOption('v');
-  await expect(page.getByTestId('relief-prag-freza')).toHaveText(`Freza V a finisării urmează pantele până la ${(90 - UNGHI_V_IMPLICIT / 2).toFixed(1)}°: ce trece de ele e roșu.`);
-  await expect(page.getByTestId('relief-analiza-peste')).toHaveText('0.00 mm² (0.0 %)', { timeout: 30_000 });
+  await expect(page.getByTestId('relief-prag-freza')).toHaveText(`Freza V a finisării urmează pantele până la ${(90 - UNGHI_V_IMPLICIT / 2).toFixed(1).replace('.', ',')}°: ce trece de ele e roșu.`);
+  await expect(page.getByTestId('relief-analiza-peste')).toHaveText('0,00 mm² (0,0 %)', { timeout: 30_000 });
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');
 });
 

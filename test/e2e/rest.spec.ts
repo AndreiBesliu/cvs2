@@ -60,7 +60,7 @@ test('frezele de rest: Ø12, apoi Ø3, din fereastra exportului; fundul plat, Ø
   await page.getByRole('button', { name: 'Închide' }).click();
   const panou = page.locator('[data-panou="proprietati"]');
   if ((await panou.getAttribute('data-deschis')) !== 'true') await page.locator('[data-actiune="vedere.proprietati"]').first().click();
-  await expect(panou).toContainText('T2, Ø3.00 mm, pasul lateral 1.20 mm');
+  await expect(panou).toContainText('T2, Ø3,00 mm, pasul lateral 1,20 mm');
   await page.locator('[data-actiune="export.gcode"]').click();
   const din = page.locator('[data-rest-rand="0"]');
   await expect(din.locator('[data-camp="rest-diametru"]')).toHaveValue('3');

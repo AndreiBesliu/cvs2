@@ -166,6 +166,23 @@ _Sesiunea care ține registrul liniilor, unește feliile gata în `main`, scrie 
   (CAM, senderul) și recenziile, pe Opus 5.6; feliile obișnuite de interfață, pe Sonnet 5.6; treburile mecanice (otrăvurile,
   traducerile, căutările), pe Haiku 5.5. Un agent sau un workflow tot doar cu acordul lui, cu durata și costul spuse înainte.
 
+## Starea pe 26.12.2026, dimineața (după unirea 359)
+
+- **În `main`:** lotul aranjamentelor 28.2↑-38…-50, 28.1↑v…v-6. Unirea 358 pe test din 24.12, 19:2x (`f295d36726df`, verificat pe adresă). Limita săptămânală a oprit totul pe 24.12, ~20:00; repornit pe 26.12, 09:00.
+- **La agenți și linii:** 3.Bu-9 (agentul `ad97e7667f975d8e0`: o singură poartă pentru intrările extensie → interfață cât mașina se mișcă, starea „se încarcă”, banda); 3.Bt-7 + 3.Bt-8 (`93195746f`, completul 51654765442 verde, dubla recenzie reluată); 10.9↑g-7 (`d1a12ec5f`, porțile verzi, dubla recenzie); 28.1↑v-7 (`b0efb82d6`, completul verde; după unirea 359, `main` adus și porțile din nou).
+- **La owner:** canalul lat exact cât freza între două camere (recomandat: avertismentul cu locul canalului).
+
+## Starea pe 24.12.2026, seara (după unirea 358)
+
+- **În `main`:** 10.9↑g-6 (`45b9de12e`, intrările lângă o buclă cu altă freză; mișcă mașina; proba owner-ului în aer). Unirea 357 pe test din 17:30 (`674c96d3b37d`, verificat pe adresă).
+- **La agenți și linii:** 3.Bu-8 (agentul `ad97e7667f975d8e0`: cursa „Deschide în Mașina”, fereastra Imprimanta în timpul unei lucrări CNC, mărunțișurile B1–B6); 3.Bt-7 (`80ad7d01f`, completul 51639862931 și dubla recenzie în lucru); 10.9↑g-7 (linia tăierii: oracolul cu D pe buclă, apoi degajările, cu prioritate); 28.1↑v-6 (linia aranjamentelor: rolurile personalizate care se pierdeau, Escape din înclinare, densitatea, gesturile amestecate; apoi lotul -38…-50, v…v-6).
+- **La owner:** canalul lat exact cât freza (recomandat: avertismentul cu locul canalului).
+
+## Starea pe 24.12.2026, seara (după unirea 357)
+
+- **În `main`:** 3.Bt…3.Bt-6 (ADR 0153, mișcă mașina; proba owner-ului în aer). Unirea 356 (10.9↑g-3…g-5) în drum spre test.
+- **La agenți și linii:** 3.Bt-7 (mărunțișurile lui 3.Bt-6 și propunerea pentru canalul cât freza); 3.Bu-7 (recenzia lui 3.Bu-6: `intreaba` cu bariera, motivul „Deschide în Mașina”, cererea uitată a imprimantei; 3.Bu-6 + 3.Bu-7 se unesc împreună); 10.9↑g-6; 28.2↑-50 și 28.1↑v-5.
+
 ## Starea pe 24.12.2026, seara (după unirea 356)
 
 - **În `main`:** 10.9↑g-3…g-5 (probele filtrului pe cutii; programul neschimbat). Unirea 355 (3.Bu-5) pe test din 15:20 (`26bf3f962703`).

@@ -677,3 +677,194 @@ dreapta-jos al planșei. A răspuns: **„Da la amândouă”**, cu recomandări
   acopere ~2 % din colțul ei din dreapta-jos. **Owner-ul, pe 15.12: „Lasă neocolit”**: rămâne neocolit, ca în Atelier. Regiunea
   `panza` intră în drumul lui F6 și în Insule, după desen. Pornirea, la 0,1 kB, neschimbată (117,0; rândul din date, câteva
   zeci de octeți); cu Atelierul, 123,9 → 124,0 / 125 (regulile coloanei lui).
+
+## Implementarea (28.1↑v): tastatura și focusul (felia 11 din auditul din 21.12)
+
+Cerută de sesiunea principală pe 24.12, cu cuvântul owner-ului („Da, amândouă (Recommended)”), din
+`docs/linii/audit-21-12.md`, punctul 11. Fiecare problemă a fost reprodusă întâi pe `main`, cu proba roșie
+(`test/e2e/tastatura.focus.spec.ts`, 6 probe, toate căzute pe codul de dinainte):
+
+- **Câmpul ghidajului** (dublu clic pe ghidaj): ieșirea din câmp aplică valoarea, ca orice câmp al aplicației (înainte o
+  arunca); Escape renunță; Enter, apoi ieșirea, aplică o singură dată (un pas de anulare).
+- **Escape în dialogul importului și în fereastra reliefului** trece prin ascultătorul comun (`useEscapeFereastra`): închide
+  fereastra și nu mai ajunge la desen (înainte scotea și unealta Transformare).
+- **Focusul se întoarce pe butonul care a deschis fereastra** (exportul deschis din tastatură, contul): `src/ui/focusInapoi.ts`,
+  adus de modulul editării, ține ultimul element cu focus din afara ferestrelor și, când ultima fereastră (`aria-modal`)
+  pleacă și focusul a căzut pe pagină, îl pune înapoi, după randarea care scoate `inert` de pe aplicație. Un focus pierdut
+  fiindcă aplicația a devenit inertă nu se uită; un clic pe pânză (focusul plecat spre nimic) îl uită.
+- **Meniul foii** deschis din ⋯ ia focusul pe primul rând, iar Escape îl închide și întoarce focusul pe ⋯; întrebarea „Șterge
+  foaia” (în meniu și pe rândul foii de pe pânză) ia focusul pe „Renunță”, iar Escape renunță. Filele foilor din Clasic își
+  țin focusul pe filă (28.2↑-32: săgețile trec pe altă filă), deci acolo meniul nu-l mută (`focus={false}`).
+- **Densitatea de pixeli:** fereastra mutată pe un monitor cu altă densitate își păstrează mărimea în pagină, deci observatorul
+  pânzei tăcea, iar desenul rămânea neclar. `src/ui/densitate.ts` (în modulul editării) urmărește interogarea densității și
+  trimite `resize`, pe care pânza îl ascultă. **Proba trimite ea `resize`:** emularea din DevTools schimbă densitatea fără
+  niciun eveniment, deci ramura interogării nu se poate proba în browserul probelor.
+- **Spațiul la Alt+Tab:** modurile urechilor, încrucișărilor și baghetei uită Spațiul când fereastra pierde focusul sau fila
+  trece în fundal, ca pânza. Proba și otrăvurile sunt pe modul urechilor; celelalte două au același cod.
+- **Cu focusul întors pe butonul exportului din bara de sus, tastele desenului nu ajung la el** (cum era deja pentru orice
+  buton al barei de sus); o probă veche (`editare.spec.ts`, oglindirea) presupunea că focusul cade pe pagină după export: acum
+  pune focusul pe butonul din extensie, cum spunea comentariul ei.
+- **Nefăcut aici:** numerele cotelor din panoul Proprietăți scrise cu punct și în română (punctul 7): textul e citit de
+  probele altor linii, în 26 de fișiere; e la sesiunea principală.
+
+Pornirea: 117,467 → 117,485 kB (+18 B, ascultătorul `resize` al pânzei; restul stă în modulul editării); cu ușa și cu
+Atelierul, 124,775 → 124,794 / 125. **Otrăvurile:** `test/otravuri/28.1v.py`, 13 / 13 (rulate și de recenzie). Două au scăpat întâi și au arătat cod de
+prisos, scos (garda câmpului ghidajului, amânarea întoarcerii focusului); Escape fără `stopPropagation` în ascultătorul
+comun scapă, practic echivalent (`preventDefault` oprește singur tastele desenului).
+
+## Implementarea (28.1↑v-2): numerele din panoul Proprietăți, după limbă
+
+Punctul 7 al feliei 11, despărțit de sesiunea principală într-o felie a lui (24.12), fiindcă schimbă textul citit de probele
+altor linii. Textul de citit din panoul Proprietăți (cutia, adâncimile, pașii, diametrele frezelor, valorile incrustațiilor
+pe hârtie, înălțimile și celula reliefului și a modelului, felia) scrie numerele în română cu virgula zecimală și în engleză
+cu punct, ca numele elementului din bara de jos și din listă (3.Av), și la limba schimbată pe loc. **Câmpurile de scris nu se
+schimbă:** își arătau deja valoarea în formatul limbii și citesc și virgula, și punctul (`citesteNumar`), deci o valoare
+scrisă cu punct nu se pierde și nu se înmulțește cu 1 000. Probele altor linii care citeau panoul (relieful, incrustațiile,
+modelele 3D, feliile, tăierea, frezele de rest, V-carve-ul, gravarea, buzunarul) citesc acum virgula: 25 de fișiere. Rândul din
+registru „Cotele din panou își păstrează punctul” (3.Av) nu mai e adevărat. Proba întâi: `panou.limba.spec.ts`, roșie pe
+codul de dinainte. Pornirea, neschimbată (panoul e o bucată a lui, adusă la cerere: `App.tsx`). **Otrăvurile:** `test/otravuri/28.1v-2.py`, 4 / 4 (cu L05, adăugată în 28.1↑v-4: 5 / 5).
+
+## Implementarea (28.1↑v-3): reparațiile recenziei lui 28.1↑v
+
+Recenzia de rezervă a lui 28.1↑v (trei recenzenți, fiecare cu un sceptic) a găsit două lucruri importante aduse de felie,
+reparate aici, înaintea unirii, fiecare cu proba întâi:
+
+- **Focusul se întorcea și pe ferestrele deschise cu mausul.** Clicul focusa butonul carcasei (Exportă, Importă, Cont), iar
+  la închidere focusul se întorcea acolo, unde tastele desenului nu ajung: R nu mai schimba unealta, săgețile nu mutau
+  piesa, iar Spațiul redeschidea fereastra. Acum elementul se ține doar la o tastă (`keydown`), iar un clic în afara unei
+  ferestre deschise îl uită. Dacă focusul a stat pe un buton tot timpul cât a fost deschisă fereastra (alegerea fișierului îl
+  întoarce pe „Importă”, iar dialogul importului nu-l ia), la închidere se ia de acolo. O fereastră care ia focusul și îl
+  întoarce singură pe butonul ei (Setări, paleta, cu probele lor mai vechi) rămânea cum era. **Din 28.1↑v-5 (decizia
+  owner-ului, „ca celelalte”), nicio fereastră nu-și mai întoarce singură focusul: Setări deschise cu mausul din meniul
+  contului lasă focusul pe pagină.** Proba din `editare.spec.ts` e pusă la loc, cum era.
+- **Clasicul (28.2↑-12, punctul 3):** după un rând ales cu mausul („Fișier” → „Exportă…”), focusul nu mai rămâne pe titlul
+  meniului. Un clic pe bara de meniuri e un clic cu mausul, ca oricare.
+- **Câmpul ghidajului**, deschis și părăsit fără nicio schimbare, nu mai mută ghidajul și nu mai pune un pas de anulare: se
+  compară textul cu cel de la deschidere, nu cu poziția brută. Un clic pe pânză sau pe riglă (care nu iau focusul) aplică
+  și el câmpul; manualul spune „Enter, Tab sau un clic oriunde în afara câmpului”.
+- **Meniul foii:** Escape întoarce focusul pe ce l-a deschis (⋯, numele foii apăsat cu clic dreapta, fila Clasicului, și cu
+  focusul intrat în meniu); „Renunță” din meniul listei duce focusul înapoi pe „Șterge foaia”; trecerea de la întrebarea
+  unei foi la a alteia nu mai fură focusul de pe „Renunță”.
+- **Din auditul din 21.12, punctul 11:** fereastra fonturilor și «Din CSV…» trec pe ascultătorul comun al ferestrelor, deci
+  Escape cu manualul deschis peste ele (F1) închide doar manualul; modul imaginii de pe foaie uită Spațiul la `blur` și la
+  `visibilitychange`, ca celelalte trei moduri.
+- **Probele care lipseau:** densitatea de pixeli are o probă unitară, cu un `matchMedia` fals; uitarea elementului la clic,
+  Escape în fereastra reliefului și Spațiul în modurile încrucișărilor și baghetei au probele și otrăvurile lor.
+- **Ce rămâne:** numele literale ale rândurilor meniului foii în catalogul controalelor (`meniu-foaie.foaie.sterge` a intrat
+  dintr-un selector; nu strică nimic).
+
+Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `tastatura.focus.spec.ts` (+6),
+`fonturi.spec.ts`, `placute-csv.spec.ts`, `imagini-foaie.spec.ts`, `relief.spec.ts`, `relief.contur.spec.ts`,
+`incrucisari-desen.spec.ts` (câte una) și `densitate.test.ts`. **Otrăvurile:** `test/otravuri/28.1v-3.py`, 16 / 16 (R03 și R04, scoase în 28.1↑v-4 cu ramura lor); V06,
+V07, V09–V11 și V13 (28.1v) și E07 (11.1c), mutate pe codul nou.
+
+## Implementarea (28.1↑v-4): reparațiile recenziei lui 28.1↑v-2
+
+Recenzia de rezervă a lui 28.1↑v-2 n-a găsit nimic important; mărunțișurile ei, reparate aici:
+
+- **Unghiurile** din panou ajungeau la `t()` ca număr și se scriau cu punct, lângă mm-urile cu virgulă („Zigzag, 2.5° pe
+  12,50 mm”). Acum trec prin aceeași zecimală a limbii (`grade`): coborârea buzunarului, unghiul liniilor paralele, freza în V
+  și cartela frezei din Atelier.
+- **Relieful:** analiza (panta, aria, procentul, scara, pragul) scrie numerele ca Măsura de dedesubt, cu virgula și gruparea
+  limbii („12.800,00 mm²”); abaterea conturului și planul zero din Măsura, cu virgula (abaterea, fără probă: textul ei se
+  vede doar o clipă, fiindcă piesa nouă e aleasă și panoul reliefului pleacă).
+- **Numele propus** de „Salvează ca rol…”, cu virgula („exterior, Ø6, 6,5 mm”). Numele e doar text: se ține și se compară, nu se
+  citește înapoi ca număr, deci un rol salvat înainte, cu punct, rămâne cum e.
+- **Arborele piesei** scrie operațiile cu zecimala limbii, ca descrierile formelor din listă după 3.Av („(jocul 0,5 mm)”).
+- **Celula reliefului** are acum probă (2,5 mm, în `relief.forma.spec.ts`) și otravă (L05, în `28.1v-2.py`).
+- **Densitatea** din Măsura se citea cu `citesteNumar`, deci în română „1.190” (plexiglasul) devenea 1,19 kg/m³, primită fără
+  niciun motiv, iar greutatea ieșea de 1 000 de ori mai mică; blocul de deasupra scrie chiar el numerele grupate. Acum o formă
+  care arată a separator de mii (`pareMii`) e refuzată, cu motivul „Fără puncte sau virgule pentru mii: scrie 1190.”, ca la
+  viteze (28.9↑f). Câmpurile în mm rămân cum sunt (`numar.ts`: „3.175” e un diametru).
+- **Focusul ținut** (28.1↑v-3): ramura care lua, la închiderea unei ferestre deschise cu mausul, focusul rămas pe buton tot
+  timpul cât a stat fereastra deschisă a plecat. Otrava R03 a scăpat, iar sonda a arătat de ce: fiecare fereastră a aplicației
+  își ia focusul la deschidere (cutia ei, cu `tabindex="-1"`; și a importului, și a contului, cum credeam că nu), deci butonul
+  nu-l mai ține și ramura nu se atingea. Proba cu mausul primește și contul.
+- Motivul din „Implementarea (28.1↑v-2)” era greșit: panoul e o bucată a lui, adusă la cerere, nu în modulul editării.
+
+Pornirea, neschimbată (117,485; cu ușa și cu Atelierul 124,794 / 125). Proba întâi: `relief.masura.spec.ts` (densitatea, roșie
+pe codul de dinainte; planul zero de 7,5 mm), `relief.forma.spec.ts` (celula), `paralel.spec.ts` (unghiul de 22,5°); `relief.analiza.spec.ts`, `rolPersonal.spec.ts`, `incrustatie*.spec.ts` și
+`vcarve.spec.ts` citesc acum virgula. **Otrăvurile:** `test/otravuri/28.1v-4.py`, 9 / 9; L05 (28.1v-2), 1 / 1; I35 (19.1i),
+mutată pe codul nou.
+
+## Implementarea (28.1↑v-5): reparațiile recenziei lui 28.1↑v-3 și v-4
+
+Recenzia de rezervă a lui 28.1↑v-3 și v-4 (trei lentile, fiecare cu un sceptic) a găsit un lucru important, reparat aici, cu
+proba întâi:
+
+- **Focusul ținut cât e deschisă o fereastră.** Din v-3, o tastă apăsată cu focusul pe `body` uita elementul ținut, chiar cu o
+  fereastră deschisă din tastatură: după un clic pe un text din ea (sau după un buton apăsat care pleacă din pagină), Escape
+  venea de pe `body`, iar la închidere focusul nu se mai întorcea pe butonul care a deschis-o. Acum, cât e deschisă o
+  fereastră, elementul ținut nu se schimbă, oriunde ar fi focusul (aceeași regulă ca la clic).
+
+Mărunțișurile:
+
+- Comentariul probei contului cu mausul descria ramura scoasă în v-4; îndreptat.
+- **Densitatea:** motivul „scrie {cifre}” propune doar o densitate bună (`citiriMii`, ca la viteze): „30.000” și „785,500”, peste
+  25 000 kg/m³, primesc motivul obișnuit. „1 190”, cu spațiu, nu se citește deloc, deci tot motivul obișnuit (nu se citește
+  greșit). Valoarea ținută se arată cu zecimala limbii.
+- **Numele rolului:** garda compară numerele fără separator (un punct sau o virgulă între cifre e același): un rol salvat cu
+  „6.5 mm” oprește numele „6,5 mm” pentru aceleași valori. (La citirea listei, a doua dintre două nume care diferă doar prin
+  separator pleca: rolurile salvate înainte se pierdeau. Îndreptat în 28.1↑v-6.)
+- **Câmpurile reliefului** cu zecimala limbii: pragul analizei (după reîncărcare era „37.5” lângă „peste 37,5°”), toleranța
+  implicită a baghetei (era „0,5” și în engleză) și densitatea. Fraza din „Implementarea (28.1↑v-2)” („câmpurile de scris își
+  arătau deja valoarea în formatul limbii”) nu era adevărată pentru ele; acum e.
+- **Ferestrele meniului contului și paleta, ca celelalte** (decizia owner-ului din 24.12.2026, „Ca celelalte (Recommended)”,
+  la întrebarea pusă de sesiunea principală). Setări, Aspectul, Proiectele, Frezele mele și Abonamentul, din meniul contului, și
+  paleta, deschise cu mausul, lasă la închidere focusul pe pagină: R și săgețile merg imediat, iar Spațiul nu redeschide
+  meniul. Deschise din tastatură, întorc focusul pe Cont, respectiv pe butonul paletei (sau pe ⚙ al uneltei Cote, pentru
+  Setări). Ferestrele nu-și mai întorc singure focusul: aplicația nu mai ține locul focusului de dinainte, iar rândurile
+  meniului contului nu mai pun focusul pe Cont înaintea ferestrei. Îl întoarce doar `focusInapoi`, după aceeași regulă ca la
+  celelalte ferestre (o tastă ține, un clic uită). `focusInapoi` se pune odată cu modulul editării, deci o fereastră
+  deschisă din tastatură în prima clipă după pornire, înainte să vină modulul, lasă focusul pe pagină. Proba paletei din
+  `carcasa.spec.ts` trecea doar fiindcă apăsa Ctrl+K înaintea modulului: cu el venit, „cerc” găsește și unealta Cerc (din
+  28.2↑-2), deci proba caută acum „adauga cerc” și așteaptă întâi modulul. Proba: `tastatura.ferestre.spec.ts`, fiecare
+  dintre cele cinci ferestre și paleta, cu mausul și din tastatură, în Insule, Atelier și Clasic (roșie pe codul de dinainte).
+- Notat, din înainte: dublul clic care deschide câmpul ghidajului îl mută sub cursor cu cel mult jumătate din banda de 9 px.
+
+Pornirea scade cu 0,13 kB (117,355; cu ușa și cu Atelierul 124,664 / 125): aplicația nu mai ține locul focusului fiecărei
+ferestre. Proba întâi: `tastatura.focus.spec.ts` (fereastra
+raportului, din paletă, cu un clic pe titlu; roșie pe codul de dinainte), `rolPersonal.test.ts` (roșie), `relief.masura.spec.ts`
+(„30.000”, „785,500”), `relief.analiza.spec.ts` (pragul de 47,5°), `relief.contur.spec.ts` (toleranța). **Otrăvurile:**
+`test/otravuri/28.1v-5.py`, 12 / 12 (W13, așteptarea a două cadre pentru `inert`, a scăpat: codul ei nu trebuia și a plecat);
+U10 (28.1v-4) și E21 (15.Ca2), mutate pe codul nou; E06 (28.1b), E11 (15.Ca2) și E03 (16.A-a), scoase odată cu întoarcerea
+focusului din ferestre.
+
+## Implementarea (28.1↑v-6): reparațiile recenziei lui 28.2↑-50 și 28.1↑v-5
+
+Recenzia lui 28.2↑-50 și 28.1↑v-5 (`12e60288f`) a găsit un lucru important adus de v-5, reparat aici, cu proba întâi:
+
+- **Rolurile personalizate se pierdeau.** Din v-5, la citirea listei, două roluri salvate înainte, care diferă doar prin
+  separator („Profil 6.5 mm” și „Profil 6,5 mm”, cu valori diferite; perechea apare firesc la trecerea RO / EN), se socoteau
+  același nume: al doilea dispărea fără niciun mesaj, iar la următoarea schimbare a oricărui rol lista se rescria fără el.
+  Acum citirea compară numele ca înainte (literal, fără majuscule); comparația fără separator se aplică doar unui nume nou
+  (salvat sau redenumit).
+
+Celelalte:
+
+- **Escape într-un câmp al înclinării**, în fila Unealta a Clasicului: îl lua panoul înclinării, deci focusul cădea pe pagină,
+  deși ADR 0254 promite fila aleasă. Acum panoul închis din Escape duce focusul pe fila aleasă.
+- **Toleranța baghetei în engleză:** proba cerea doar „0,5” în română, care trecea și pe codul de dinainte de v-5. Acum cere și
+  „0.5” în engleză.
+- **Densitatea cu citirile ei** (regula comună cu vitezele, din `citiriMii`): o densitate care arată a separator de mii se
+  refuză, iar motivul spune citirile bune. Amândouă („1.190”: 1190 sau 1,19 kg/m³), ambiguitatea („nu se știe dacă „1.190”
+  înseamnă mii sau zecimale”); una singură, pe ea („785,500”: scrie 785,5, fiindcă 785 500 trece de plafon). Fără nicio citire
+  bună, motivul obișnuit.
+- **Decide gestul care a ales fereastra**, nu cel care a deschis meniul: o tastă sau un clic pe un element din afara
+  ferestrelor ține elementul, iar o tastă sau un clic într-un meniu (rândul ales) spune doar cu ce s-a ales. Enter pe Cont și
+  un clic pe „Setări…” lasă focusul pe pagină; un clic pe Cont și Enter pe „Setări…” îl întorc pe Cont.
+- **Manualul**, un `<dialog>` nativ, urmează regula ca rândurile vecine: deschis din tastatură, la închidere focusul revine pe
+  Cont (observatorul urmărea doar `aria-modal`).
+- **Din Insule în Clasic, cu Transformarea aleasă:** fila rămânea Proprietăți, iar ancora nu se vedea până la clicul pe
+  Unealta. Acum, la intrarea în Clasic, fila urmează unealta de acum.
+- Proba paletei din `tastatura.ferestre.spec.ts` aduce întâi bucata paletei: altfel, în Atelier și Clasic, otrava W08 (paleta
+  care își ține singură focusul de la deschidere) nu se vedea, fiindcă bucata venea după ce focusul plecase de pe buton.
+- Aldinul de la 28.1↑v-3 spune decizia nouă; manualul, în ambele limbi, spune că Transformarea aduce singură fila Unealta.
+- **Lăsat așa (mai vechi):** un clic pe fundalul unei ferestre deschise din tastatură lasă focusul pe pagină la Proiectele,
+  Abonament și paletă, dar îl întoarce pe buton la Exportă.
+
+Pornirea, neschimbată (117,355; cu ușa și cu Atelierul 124,664 / 125). Proba întâi: `rolPersonal.test.ts` (roșie pe
+`12e60288f`), `clasic.unealta.recenzie2.spec.ts` (Escape în câmpul înclinării, Insule → Clasic cu Transformarea),
+`relief.contur.spec.ts` (în engleză), `relief.masura.spec.ts` (citirile), `tastatura.ferestre.spec.ts` (gesturile amestecate,
+Manualul). **Otrăvurile:** `test/otravuri/28.1v-6.py`, 9 / 9; R02 (28.1v-3), U10 (28.1v-4), W01 și W03 (28.1v-5), mutate, și W08 (paleta), rulată din nou, prinse;
+R05 (28.1v-3) și W02 (28.1v-5), scoase cu nota lor.

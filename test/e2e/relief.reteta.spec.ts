@@ -64,7 +64,7 @@ test('rețeta: redeschisă, refăcută cu altă înălțime (harta din Node), an
   // Doar relieful ales: ✎ pe rândul cupolei redeschide rețeta.
   await randuri(page).first().click();
   const z = page.getByTestId('prop-relief').locator('.prop-rand').filter({ hasText: 'Înălțimile' }).locator('dd');
-  await expect(z).toHaveText('de la 0.00 la 11.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 11,00 mm');
   const rand = page.getByTestId('prop-relief-straturi').locator(`li[data-strat="${cupola.id}"]`);
   await expect(page.getByTestId('prop-relief-straturi').locator('[data-buton="strat-reteta"]')).toHaveCount(1);
   await rand.locator('[data-buton="strat-reteta"]').click();
@@ -74,7 +74,7 @@ test('rețeta: redeschisă, refăcută cu altă înălțime (harta din Node), an
   await ed.locator('[data-camp="strat-reteta-inaltime"]').fill('3');
   await ed.locator('[data-buton="strat-reteta-aplica"]').click();
   await expect(page.getByTestId('strat-reteta-stare')).toHaveAttribute('data-stare', 'ok', { timeout: 30_000 });
-  await expect(z).toHaveText('de la 0.00 la 8.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 8,00 mm');
   await expect.poll(async () => relief(await documentSalvat(page, 3)).straturi[1]?.reteta?.profil).toEqual({ fel: 'cupola', inaltime: 3 });
   const r1 = relief(await documentSalvat(page, 3)), refacut = r1.straturi[1]!;
   expect([refacut.id, refacut.nume, refacut.mod, refacut.vizibil]).toEqual([cupola.id, 'Cupolă', 'aduna', true]);
@@ -88,14 +88,14 @@ test('rețeta: redeschisă, refăcută cu altă înălțime (harta din Node), an
   expect(refacut.dale, 'harta din browser = harta din Node').toBe(n.amprenta);
   // Anularea întoarce cupola de 6 (harta ei e încă în browser).
   await page.locator('[data-actiune="istoric.anuleaza"]').click();
-  await expect(z).toHaveText('de la 0.00 la 11.00 mm');
+  await expect(z).toHaveText('de la 0,00 la 11,00 mm');
   // Harta cupolei ștearsă din browser, apoi reîncărcarea: stratul se reface singur din rețetă, cu aceeași hartă.
   await expect.poll(async () => relief(await documentSalvat(page, 4)).straturi[1]?.dale).toBe(cupola.dale);
   expect(await harta(page, cupola.dale, true)).toBe(true);
   expect(await harta(page, cupola.dale, false)).toBe(false);
   await page.reload();
   await randuri(page).first().click();
-  await expect(z).toHaveText('de la 0.00 la 11.00 mm', { timeout: 30_000 });
+  await expect(z).toHaveText('de la 0,00 la 11,00 mm', { timeout: 30_000 });
   await expect(page.getByTestId('prop-relief-lipsa')).toHaveCount(0);
   expect(await harta(page, cupola.dale, false), 'harta refăcută e în browser').toBe(true);
   await expect(page.getByTestId('jurnal')).toHaveText('0 erori în jurnalul local');

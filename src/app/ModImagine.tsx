@@ -218,7 +218,13 @@ export function ModImagine({ fel, imagine, vedere: v, marime, zona, onCalibreaza
     cutie.addEventListener('pointercancel', anuleaza as EventListener, true);
     window.addEventListener('keydown', tasta, true);
     window.addEventListener('keyup', tasta, true);
+    // Spațiul ținut cât fereastra pierde focusul (Alt+Tab) nu-și mai trimite ridicarea: se uită (felia 28.1↑v-3).
+    const uita = (): void => { spatiu = false; };
+    window.addEventListener('blur', uita);
+    document.addEventListener('visibilitychange', uita);
     return () => {
+      window.removeEventListener('blur', uita);
+      document.removeEventListener('visibilitychange', uita);
       cutie.removeEventListener('pointerdown', apasa as EventListener, true);
       cutie.removeEventListener('pointermove', misca as EventListener, true);
       cutie.removeEventListener('pointerup', ridica as EventListener, true);

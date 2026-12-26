@@ -36,6 +36,11 @@ type Props = {
   readonly piese: number;
   readonly actiuni: ActiuniFoi;
   readonly inchide: () => void;
+  /**
+   * Meniul își mută singur focusul: la deschidere pe primul rând, la Escape înapoi pe ⋯ (felia 28.1↑v). Filele foilor din
+   * Clasic (28.2↑-32) îl țin pe filă, unde săgețile trec pe altă filă: acolo `false`. Întrebarea ștergerii ia focusul oricum.
+   */
+  readonly focus?: boolean;
 };
 
 /**
@@ -44,11 +49,38 @@ type Props = {
  * în titlu. Vine la cerere, cu mesajele lui (la primul ⋯ sau clic dreapta pe o foaie, ori preîncărcat după pornire): nu intră
  * în pachetul de pornire. Escape, un clic în afara lui sau o comandă făcută îl închid.
  */
-export function MeniuFoaie({ foaie, piese, actiuni, inchide }: Props): ReactNode {
+export function MeniuFoaie({ foaie, piese, actiuni, inchide, focus = true }: Props): ReactNode {
   useLimba();
   const [confirma, setConfirma] = useState(false);
   const inchideAcum = useRef(inchide);
   inchideAcum.current = inchide;
+  // Focusul (felia 28.1↑v): la deschidere, pe primul rând activ; la întrebarea ștergerii, pe „Renunță” (rândul apăsat a
+  // plecat, deci altfel focusul ar cădea pe pagină, unde Escape nu mai ajunge la meniu).
+  const radacina = useRef<HTMLDivElement | null>(null);
+  // Ce avea focusul când s-a deschis meniul (⋯, numele foii apăsat cu clic dreapta, fila Clasicului): acolo se întoarce
+  // focusul la Escape (felia 28.1↑v-3).
+  const deschizator = useRef<Element | null>(null);
+  if (deschizator.current === null) deschizator.current = document.activeElement;
+  // „Renunță” întoarce focusul pe „Șterge foaia”, nu pe primul rând.
+  const aConfirmat = useRef(false);
+  useEffect(() => {
+    const r = radacina.current;
+    const renuntat = aConfirmat.current && !confirma;
+    aConfirmat.current = confirma;
+    if (!r || (!confirma && !focus && !renuntat)) return;
+    const tinta = confirma ? r.querySelector<HTMLElement>('[data-meniu-foaie-articol="sterge-nu"]')
+      : renuntat ? r.querySelector<HTMLElement>('[data-meniu-foaie-articol="foaie.sterge"]')
+        : r.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)');
+    tinta?.focus({ preventScroll: true });
+  }, [confirma, focus]);
+  /** Escape închide meniul și întoarce focusul pe ce l-a deschis, altfel pe ⋯ al foii (dacă e la vedere). */
+  const inchideCuFocus = (): void => {
+    const d = deschizator.current;
+    const buton = d instanceof HTMLElement && d !== document.body && !radacina.current?.contains(d) ? d
+      : focus ? document.querySelector<HTMLElement>(`[data-foaie-meniu="${CSS.escape(foaie)}"]`) : null;
+    inchide();
+    if (buton?.isConnected && buton.checkVisibility()) buton.focus({ preventScroll: true });
+  };
   useEffect(() => {
     // Butonul ⋯ își comută singur meniul: clicul pe el nu e „în afară”.
     const inafara = (e: PointerEvent): void => {
@@ -59,8 +91,8 @@ export function MeniuFoaie({ foaie, piese, actiuni, inchide }: Props): ReactNode
   }, []);
 
   return (
-    <div className="meniu-foaie" role="menu" data-meniu-foaie={foaie}
-      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); inchide(); } }}>
+    <div className="meniu-foaie" role="menu" data-meniu-foaie={foaie} ref={radacina}
+      onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); inchideCuFocus(); } }}>
       {confirma ? (
         <>
           <p className="meniu-foaie-intrebare">{t('lista.foaie-sterge-confirma', { n: piese })}</p>
@@ -149,20 +181,39 @@ const RandFoaie = memo(function RandFoaie({ f, vedere, vizibil, fel, extins, int
       rand.current?.querySelector<HTMLButtonElement>('button')?.focus();
     }
   }, [extins]);
+  // Întrebarea ștergerii (felia 28.1↑v): butonul apăsat pleacă, deci focusul trece pe „Renunță”; Escape renunță și îl
+  // întoarce pe ștergere.
+  const dinIntrebare = useRef(false);
+  // Renunțarea din rândul acesta (Escape sau „Renunță”) întoarce focusul; trecerea la întrebarea altei foi nu i-l ia aceleia
+  // (felia 28.1↑v-3).
+  const renunta = useRef(false);
+  useEffect(() => {
+    if (intreaba) {
+      if (rand.current?.contains(document.activeElement) || document.activeElement === document.body) {
+        dinIntrebare.current = true;
+        rand.current?.querySelector<HTMLButtonElement>('[data-meniu-foaie-articol="sterge-nu"]')?.focus();
+      }
+    } else if (dinIntrebare.current) {
+      dinIntrebare.current = false;
+      if (renunta.current) rand.current?.querySelector<HTMLButtonElement>('[data-meniu-foaie-articol="foaie.sterge"]')?.focus();
+    }
+    renunta.current = false;
+  }, [intreaba]);
   return (
     <div ref={rand} className="controale-foaie" role="toolbar" aria-label={t('panza.foaie-comenzi', { nume: f.nume })} data-controale-foaie={f.id}
       data-vizibil={vizibil || intreaba || extins ? 'da' : 'nu'} data-fel={strans ? 'strans' : 'intreg'} data-peste={peste ? 'da' : 'nu'}
       style={{ left: stanga, top: loc.sus }}
       onWheel={roataLaPanza}
       onPointerLeave={extins ? () => { onExtinde(null); } : undefined}
-      onKeyDown={extins ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); revine.current = true; onExtinde(null); } } : undefined}>
+      onKeyDown={intreaba ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); renunta.current = true; onIntreaba(null); } }
+        : extins ? (e) => { if (e.key === 'Escape') { e.stopPropagation(); revine.current = true; onExtinde(null); } } : undefined}>
       {intreaba ? (
         <>
           <span className="controale-foaie-intrebare">{t('lista.foaie-sterge-confirma', { n: f.piese })}</span>
           <button type="button" className="cu-text" data-meniu-foaie-articol="sterge-da" onClick={() => { onIntreaba(null); onExtinde(null); actiuni.ruleaza('foaie.sterge', f.id); }}>
             {t('actiune.foaie-sterge')}
           </button>
-          <button type="button" className="cu-text" data-meniu-foaie-articol="sterge-nu" onClick={() => { onIntreaba(null); }}>{t('lista.renunta')}</button>
+          <button type="button" className="cu-text" data-meniu-foaie-articol="sterge-nu" onClick={() => { renunta.current = true; onIntreaba(null); }}>{t('lista.renunta')}</button>
         </>
       ) : strans ? (
         <button type="button" data-icona="foaie.mai-mult" data-meniu-foaie-articol="mai-mult" aria-expanded={false} aria-label={t('panza.foaie-arata-comenzile')}

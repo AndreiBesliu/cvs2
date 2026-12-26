@@ -70,7 +70,7 @@ o('I33', T, "    localStorage.setItem(CHEIE, JSON.stringify({ v: 1, harta: nou.h
   'vederea nu se ține după reîncărcare')
 o('I34', P, "  const prag = vedere.prag === 'freza' ? dinFreza : vedere.prag === 'fara' ? null : vedere.prag;",
   "  const prag = vedere.prag === 'freza' ? null : vedere.prag === 'fara' ? null : vedere.prag;", 'e2e', 'panoul uită pragul frezei')
-o('I35', P, "procent: (n.ariaPlina > 0 ? (100 * n.peste) / n.ariaPlina : 0).toFixed(1),", "procent: (n.ariaPlina > 0 ? (10 * n.peste) / n.ariaPlina : 0).toFixed(1),",
+o('I35', P, "procent: grade(n.ariaPlina > 0 ? (100 * n.peste) / n.ariaPlina : 0),", "procent: grade(n.ariaPlina > 0 ? (10 * n.peste) / n.ariaPlina : 0),",
   'e2e', 'procentul peste prag, de zece ori mai mic')
 o('I36', P, "{z ? t('prop.relief.analiza.mm', { mm: mm(z.min) }) : '—'}", "{z ? t('prop.relief.analiza.mm', { mm: mm(z.max) }) : '—'}", 'e2e', 'scara, cu vârful jos')
 o('I37', V, "        gl.uniform1i(u.harta, HARTA_SHADER[an.harta]);", "        gl.uniform1i(u.harta, 0);", 'e2e', '3D fără hartă')

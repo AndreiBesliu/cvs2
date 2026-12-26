@@ -88,7 +88,7 @@ o('A02', MR, '%% capitol: freze\n%% acopera: vedere.freze', '%% capitol: freze\n
 o('E01', AP, "'vedere.aspect', 'vedere.freze', ", "'vedere.aspect', ", 'e2e', 'din paletă, fereastra Mașina se închide')
 o('E02', ED, "  if (document.querySelector('[aria-labelledby=\"freze-titlu\"]')) return 'vedere.freze';\n", '', 'e2e',
   'F1 în fereastră nu ajunge la capitolul ei')
-o('E03', FM, '    return () => { if (focusInapoi instanceof HTMLElement) focusInapoi.focus(); };\n', '', 'e2e', 'focusul nu se întoarce la Cont')
+# 28.1↑v-5 (24.12): scoasă; fereastra nu mai întoarce singură focusul (îl întoarce `focusInapoi`, doar din tastatură; otrava W10 din 28.1v-5).
 o('E04', FM, '    if (!schimbata || doarCitire) { apoi(); return; }', '    { apoi(); return; }', 'e2e', 'plecarea pierde schimbările')
 o('E05', FM, 'void salveaza().then((id) => { if (id !== null) apoi(); });', 'void salveaza().then(() => { apoi(); });', 'e2e',
   'plecarea cu un câmp greșit nu ține editorul pe loc')
