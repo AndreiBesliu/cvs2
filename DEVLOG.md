@@ -24726,3 +24726,28 @@ trei găuri mai vechi, de aceeași natură” (ponderea 64, memoria parsării VR
 **Started:** 26.12, 14:50.
 
 **Completed:** 26.12. Toate cele cinci puncte, cu probele întâi (roșii pe `5a8960991`). Otrăvurile: `test/otravuri/3.By-3.py`.
+
+## 2026-12-26 — Felia 3.Bv: salvarea care nu pierde nimic (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, felia 6 din auditul din 21.12, „Salvarea care nu pierde nimic”, aprobată de owner pe
+26.12: fila întreabă la muncă nesalvată, limitele `.cvs2` dintr-un loc, ușa fără numere nefinite, resursele lipsă întrebate,
+curățarea cu alte file și clipboard, coada salvărilor doar cu ultimul document.
+
+**Started:** 26.12, 09:00.
+
+**Completed:** 26.12. Toate șase (ADR 0155). Ușa: oracolul independent are aceeași regulă. Pornirea cu ușa și cu Atelierul
+124,96 / 125 kB. Otrăvurile: `test/otravuri/3.Bv.py`.
+
+Creșterea lui 3.Bv față de `main`: +0,29 kB la pornire, +1,5 kB la total.
+
+## 2026-12-26 — Felia 3.Bv-2: reparațiile recenziei lui 3.Bv (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală, recenzia lui 3.Bv (`13be66797`): textul ținut pe obiectul piesei crește cu istoricul
+de anulare (important), plus opt mărunțișuri (rev, acordul de plecare, oracolul, curățarea, textul „lipsă”, „Creează”,
+Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
+
+**Started:** 26.12, 14:00.
+
+**Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
+−5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
+U06 din 3.Bv și 8 vechi, mutate.
