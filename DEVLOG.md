@@ -24478,6 +24478,60 @@ izolate. Probele întâi (`buzunar.legareTrecere*.test.ts`, „T” și „U” 
 otrăvurile I01–I05 și J01–J12, toate prinse (I03 abia după proba canalului cu capetele bulb, luat din corpus), iar C10, H04,
 H07, H10, H11 mutate pe codul nou.
 
+## 2026-12-24 — Felia 3.Bt-7: o buclă scurtă se leagă doar din rădăcina ei; timpul, departajarea și textul refuzului (Model: Claude Opus 5.5)
+
+**Prompt:** „3.Bt-7: mărunțișurile recenziei lui 3.Bt-6 (`2e7d2033c`).”
+
+**Started:** 24.12, 15:55.
+
+**Completed:** 24.12, 17:45. ADR 0153 („A șasea recenzie”). Legarea de pe altă rădăcină din aceeași bucată de la R − ε a
+plecat, cu `bucatiRadacini` și `sePotVedea`: o buclă amânată se leagă doar de pe buclele rădăcinii ei (de unde e freza, mergând
+pe ancoră, de sus), iar legătura directă dintre inele cere și ea aceeași rădăcină; un gât mai îngust decât freza, oricât de
+puțin, nu e loc de legătură. Mersul pe ancoră judecă doar buclele rădăcinii ei, `paralel.ts` face marginea o dată
+(`marginea`, `legaturaLibera`), cu G-code-ul octet cu octet (80 de camere: 11,8 s → 0,55 s; 20 × 20 de insule din 64 de
+laturi: 243 s → 6,5 s). Refuzul: lobul cel mai din stânga cu toleranța de 10⁻⁶ mm, locul „(x; y)”. Grila spusă exact
+(`puncteDeCautare`, `cautaLegareaDeSus`). Corpusul lui 3.Bt-5, octet cu octet ca în 3.Bt-6; matricea cazurilor, diferită doar pe
+lobii de 5,995 mm. Probele întâi (`buzunar.legareTrecere.test.ts`, `buzunar.numaratori.test.ts`, `buzunar.inelMic.test.ts`);
+manualul în ambele limbi; otrăvurile K01–K13, iar C07, H08, H09, I01–I03, J05, J06, J10 mutate pe codul nou.
+
+## 2026-12-24 — Felia 3.Bt-8: canalul lat exact cât freza, din nou loc de legătură (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-8, pe `wip/audit-4-cam`, peste 80ad7d01f: recenzia lui 3.Bt-7 pe siguranța mașinii (Opus) a găsit o
+regresie, un canal lat exact cât freza refuzat cu un mesaj fals; reparația aleasă, rădăcinile la R − δ, cu δ = 1e-4 mm; ADR-ul
+îndreptat despre `main`; mărunțișurile recenziei generale (§2 „între rădăcini”, cutiile din `cautaLegareaDeSus`, manualul).
+
+**Started:** 24.12, 18:59.
+
+**Completed:** 24.12, 19:30. ADR 0153 („A șaptea recenzie”). Rădăcinile între care se poate lega se aleg la R − δ
+(`DELTA_RADACINA`, `grupeRadacini`): canalul de 6,000 mm cu Ø6 (și 6,000001, 6,000005), despărțit de offsetul la R, e o singură
+rădăcină, iar lobul de după el se leagă prin canal, ca pe `main` (la 6,000 mm, traseele ca pe 3.Bt-6, oracolul ca pe `main`);
+gâturile mai înguste decât freza cu mai mult de 2δ rămân despărțite (pragul măsurat între 5,9998 și 5,99985 mm). Legătura prin
+canal intră în perete 0,005 mm (ε, toleranța oricărei legături). Cutiile candidaților legării de sus, ținute (`cutiaBuclei`).
+ADR-ul: cât de grav era gâtul pe `main`, „între rădăcini”. Manualul în ambele limbi. Corpusul lui 3.Bt-5, matricea cazurilor și
+corpusul CAM (818 programe), identice cu 3.Bt-7. Probele întâi (`buzunar.legareTrecere.test.ts`: 1 440 de programe, toate
+refuzate pe 80ad7d01f; oracolul; cutiile); otrăvurile K14–K17.
+
+## 2026-12-26 — Felia 3.Bt-9: trecerile buzunarului pe același drum în plan (Model: Claude Opus 5.5)
+
+**Prompt:** felia 3.Bt-9, de la sesiunea principală, pe `wip/audit-4-cam`, după `main` (cf559288b) adus: recenzia Opus pe 3.Bt-8
+a găsit o tăiere mai adâncă decât pasul, reprodusă prin exportul adevărat (incrustația în trepte pe o gaură de cheie cu canalul
+cât freza; deschiderea de sub umăr cu trecerile [6, 9] pornite de la față, legătura prin canal doar pe a doua trecere); reparația,
+la alegere, (a) adâncimea de pornire a deschiderii și / sau (b) legăturile hotărâte o dată, cu motivul în ADR 0153; invarianta pe
+orice treceri, și inegale; golul din oracole închis, cu martorul care cade pe 3.Bt-8; mărunțișul recenziei generale (§2 și
+manualul despre gâtul din aceeași rădăcină).
+
+**Started:** 26.12, 11:45.
+
+**Completed:** 26.12, 12:45. ADR 0153 (§4, „A opta recenzie”). Amândouă: rampa, zigzagul și elicea iau lungimea pentru cea mai mare
+coborâre dintre treceri (`lungimePe`), deci fiecare trecere are, mutare cu mutare, același drum în plan, iar o mutare a trecerii
+k trece pe unde a trecut aceeași mutare a trecerii k − 1 (invarianta pe orice treceri); deschiderea de sub umăr pornește de la d
+(`adancimeStart`, dat de `job.ts`), cu prima coborâre verticală până la umăr. Hotărârea legăturilor o dată ar fi cerut același
+punct al frezei pe fiecare trecere: exact ce dă drumul comun. Oracolul buzunarului judecă pasul și rapidele și pe deschiderea de
+sub umăr. Corpusul lui 3.Bt-5 (31 280) și corpusul CAM cu cazurile probelor (818), identice cu 3.Bt-8, afară de cele 38 de
+programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul adevărat, 4 608 programe, niciunul peste pas. Manualul
+în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
+otrăvurile L01–L15.
+
 ## 2026-12-24 — Felia 28.2↑-38: fila Unealta în docul din dreapta al Clasicului (Model: Claude Opus 5.5)
 
 **Prompt:** de la sesiunea principală, cu cuvântul owner-ului „Da, acum” la „28.2↑-38 (în Clasic, fila Unealta: ancora și
@@ -24591,6 +24645,20 @@ față de o salvare; partea dintr-un fișier și regula tichetelor, strânse la 
 
 **Completed:** 26.12. Cele patru reparații (ADR 0156), în 3.Bw … 3.Bw-5. Otrăvurile: `test/otravuri/3.Bw.py`. Serverul
 (funcțiile `proiecte`, `abonament`, regulile Firestore) se publică înaintea site-ului.
+
+## 2026-12-26 — Verificarea roadmap-ului și a cozii owner-ului (agent, pe `wip/roadmap-la-zi`) (Model: Claude Sonnet 5.6)
+
+**Prompt:** cererea owner-ului din sesiunea principală: „Ah, si, sa verifici ce mai este de actualitate pentru testele din
+roadmap. Plus o verificare ca roadmap-ul este actualizat cum trebuie”.
+**Started:** 26.12 (vezi git). **Completed:** 26.12.
+
+- Coada din fișa etapei 3 (94 de rânduri, acum 102): termene și canale moarte aduse la zi, întrebarea răspunsă din „Modelul”,
+  rânduri noi (probele pe mașină, plăcile 4, 10, 11, 17, cheile Stripe, piesele Easy 3Draw pe K1C, întrebările deschise,
+  GDPR), testul owner-ului din 26.12 (un pătrat pe USB) trecut doar cât a spus el. Feliile 3.Bc și 3.Bj, lipsă din jurnal.
+- Pragul: relief 2, suprafața și volumul, coliziunea, feliile, cotele, trasarea, Clasicul, senderul, aduse la zi.
+- ADR: opt acceptate pe care rândul „Starea” le arăta „propus”.
+- Verificat: generatorul (0 netraduse), probele documentației și ale manualului 91 / 91, fila Roadmap deschisă pe
+  emulatoare în Chromium, fără erori în pagină. Proba `documentatie.emulator.spec.ts` (Edge) n-a fost rulată.
 
 ## 2026-12-26 — Felia 3.Bz: celelalte setări ale aplicației urmează filele celelalte (Model: Claude Opus 5.5)
 

@@ -2355,13 +2355,20 @@ is cut afterwards, at depth, linked from it in a straight line. If the short rin
 stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
 and links it from there. If it cannot be reached from that ring either, it is linked from any other ring cut in the pass: the
 cutter lifts, moves above it and goes down on the path already cut, at the plunge feed, then straight to the short ring. A short
-ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter, a small lobe beyond a channel
-narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge. The reason says where it is
-(X and Y on the sheet, as on the rulers) and what to do: choose plunging or a smaller cutter.
+ring is linked only from rings in the same part of the pocket: a channel narrower than the cutter (by more than 0.0002 mm)
+separates the parts, while one exactly as wide as the cutter does not. A long ring beyond such a narrower channel gets its own
+descent, as at the start of the pass (with plunging, one more plunge), unless it can also be reached another way, through a
+channel as wide as the cutter: then the link may also go through the narrower channel (by at most 0.01 mm), cutting into its
+walls by at most 0.005 mm, like any link. A short ring that cannot be reached from any cut ring (an
+isolated hole barely wider than the cutter, a small lobe beyond a channel narrower than the cutter) stops the export, whatever
+the angle: going down on it would be a plunge. The reason says where it is (X and Y on the sheet, as on the rulers) and what to
+do: choose plunging or a smaller cutter.
 
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths
-stay inside the pocket: on the ring, or on the helix's circle, in its piece.
+stay inside the pocket: on the ring, or on the helix's circle, in its piece. On every pass, the ramp, the zigzag and the helix
+have the same length (the one for the deepest step down between passes), so every pass follows the same path, only deeper: no
+move cuts more than the step down. The opening under the shoulder of a stepped inlay first goes down to the shoulder.
 
 **Islands.** Pockets on the sheet with the same depth are one pocket, whatever their part: a shape with a pocket lying
 entirely inside another is an **island** (it stays standing and the cutter goes around it, cutting its wall like the

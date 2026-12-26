@@ -40,7 +40,7 @@ o('C05', BZ, "    if (scurta) return SCURTA;\n    return pun(intrareRampa(", "  
   'rampa nu ține pragul: zeci de mii de ture pe bucla scurtă')
 o('C06', BZ, "        if (!start || !legaturaLibera(la, start, margine, p.raza)) { k++; continue; }", "        if (!start) { k++; continue; }", 'b',
   'bucla amânată se leagă și prin perete: între doi lobi, freza taie peretele')
-o('C07', BZ, "        if (r === SCURTA) { amanate.push({ b: b0, inel }); continue; }", "        if (r === SCURTA) continue;", 'b',
+o('C07', BZ, "        if (r === SCURTA) { amanate.push({ b: b0, inel, r: rad }); continue; }", "        if (r === SCURTA) continue;", 'b',
   'bucla scurtă e sărită de tot: centrul buzunarului rămâne netăiat, fără niciun refuz')
 o('C08', BZ, '        inelIntrare = inel;\n', '', 'b', 'avertismentul spune inelul buclei scurte (12,600), nu pe cel pe care s-a coborât (10,200)')
 o('C09', BZ, '      const e = taieAmanate();\n      if (e) return { ok: false, motiv: e };\n', '', 'b',
@@ -80,9 +80,9 @@ o('H06', BZ, '        if (ancora) inapoi.push(la);\n', '', 'b',
   'originea legăturii nu se ține minte: drumul înapoi pe bucla-ancoră lipsește după o buclă legată de unde a rămas freza')
 o('H07', BZ, '            for (let lo = (P * (i - 1)) / n, hi = sQ; i > 0 && hi - lo > EPS_PE_BUCLA;) {', '            for (let lo = (P * (i - 1)) / n, hi = sQ; false && hi - lo > EPS_PE_BUCLA;) {', 'b',
   'fără înjumătățire: Q e punctul grilei de 0,5 mm, nu primul punct de unde legătura e liberă')
-o('H08', BZ, '        inelIntrare = inel;\n        ancora = { b, p: r };\n', '        inelIntrare = inel;\n', 'b',
+o('H08', BZ, '        inelIntrare = inel;\n        ancora = { b, p: r, r: rad };\n', '        inelIntrare = inel;\n', 'b',
   'bucla pe care a coborât freza nu devine ancoră: gaura de cheie cu zigzagul la 0,5°, refuzată din nou')
-o('H09', BZ, '          la = start;\n          ancora = { b, p: start };\n', '          la = start;\n', 'b',
+o('H09', BZ, '          la = start;\n          ancora = { b, p: start, r: rad };\n', '          la = start;\n', 'b',
   'inelul legat de pe alt inel nu devine ancoră: freza caută pe un inel dinăuntru, nu pe ultimul tăiat (steaua cu rampa)')
 o('H10', BZ, '    const em = taieMergand() ?? taieDeSus();', '    const em = taieDeSus();', 'b',
   'fără legarea mergând pe bucla tăiată: capetele canalelor se leagă ridicând freza, cu altă mutare și alt avertisment')
@@ -92,11 +92,11 @@ o('H12', BZ, 'export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME
   'pragul la jumătate: gaura de R 3,4 primește iar rampa pe bucla ei de 2,513 mm, o plonjare deghizată')
 
 # 3.Bt-6: legările mergând pe ancoră, mai multe într-o trecere (mărunțișurile recenziei lui 3.Bt-5, cerute de coordonator).
-o('I01', BZ, '        ancora = { b: ancora.b, p: g.q };\n        inapoi = [g.q];', '        ancora = { b: ancora.b, p: g.q };\n        inapoi = [];', 'b',
+o('I01', BZ, '        ancora = { b: ancora.b, p: g.q, r: ancora.r };\n        inapoi = [g.q];', '        ancora = { b: ancora.b, p: g.q, r: ancora.r };\n        inapoi = [];', 'b',
   'după o buclă legată mergând, freza nu se mai întoarce prin Q: sare de pe cap pe inel, pe alt drum (T, U)')
-o('I02', BZ, '        ancora = { b: ancora.b, p: g.q };', '        ancora = { b: ancora.b, p: ancora.p };', 'b',
+o('I02', BZ, '        ancora = { b: ancora.b, p: g.q, r: ancora.r };', '        ancora = { b: ancora.b, p: ancora.p, r: ancora.r };', 'b',
   'ancora rămâne în punctul vechi: a doua legătură caută de la început, nu din Q, iar freza sare pe inel (T, U)')
-o('I03', BZ, '          ancora = { b, p: start };\n          inapoi = [];\n', '          ancora = { b, p: start };\n', 'b',
+o('I03', BZ, '          ancora = { b, p: start, r: rad };\n          inapoi = [];\n', '          ancora = { b, p: start, r: rad };\n', 'b',
   'după un inel legat de unde e freza, legăturile vechi rămân în `inapoi`: freza se întoarce pe legătura spre primul cap, de pe alt '
   'inel, 40 mm drept prin canal, la 2,2 mm de perete (canalul cu capetele bulb; scăpase, prinsă după proba lui)')
 o('I04', BZ, '        e = taieAmanate();\n        if (e) return e;\n      }\n      return null;\n    };', '        return taieAmanate();\n      }\n      return null;\n    };', 'b',
@@ -112,9 +112,9 @@ o('J03', BZ, "        m.push({ tip: 'taiere', la: { Z: -d }, avans: p.avansPlonj
   'coborârea în Q e o rapidă, nu cu avansul de plonjare')
 o('J04', BZ, "        m.push({ tip: 'rapida', la: { Z: p.zSigur } });\n        m.push({ tip: 'rapida', la: { X: g.q.x, Y: g.q.y } });", "        m.push({ tip: 'rapida', la: { X: g.q.x, Y: g.q.y } });", 'b',
   'fără ridicare: freza merge în rapidă la adâncime, prin lemn, până în Q')
-o('J05', BZ, "        taiate.push({ b: b0, inel });\n      }\n      const e = taieAmanate();", "      }\n      const e = taieAmanate();", 'b',
+o('J05', BZ, "        taiate.push({ b: b0, inel, r: rad });\n      }\n      const e = taieAmanate();", "      }\n      const e = taieAmanate();", 'b',
   'inelul pe care a coborât freza nu intră între buclele tăiate: de pe el nu se mai leagă de sus (canalul cu camera)')
-o('J06', BZ, '        ancora = { b: g.de.b, p: g.q };\n', '', 'b',
+o('J06', BZ, '        ancora = { b: g.de.b, p: g.q, r: x.r };\n', '', 'b',
   'după legarea de sus, ancora rămâne bucla veche: întoarcerea prin Q e urmată de un salt pe alt inel („T”-ul cu camera)')
 o('J07', BZ, '        e = taieAmanate() ?? taieMergand();', '        e = taieAmanate();', 'b',
   'după legarea de sus, freza nu mai merge pe bucla lui Q: al doilea cap se leagă ridicând-o încă o dată („T”-ul cu camera)')
@@ -122,17 +122,95 @@ o('J08', 'src/cam/parcurgere.ts', '      if (s0[mij + 1]! < L - EPS_RUPTURA) lo 
   'capatBucata ia segmentul de după: Q nu mai e capătul bucății de pe ancoră')
 o('J09', BZ, '    x.index.vizita(largita(ds.cutie, prag), (j) => {', '    x.index.vizita(largita(ds.cutie, 0), (j) => {', 'b',
   'indexul marginii caută doar în cutia legăturii, nu la R de ea: o legătură paralelă cu peretele, sub R, trece')
-o('J10', BZ, '      unde.sort((u, v) => u.cx - v.cx || u.cy - v.cy);\n', '', 'b',
+o('J10', BZ, '      const { x: ramasa, cx, cy } = unde.filter((u) => u.cx <= stanga + TOL_LOC).reduce((a, u) => (u.cy < a.cy ? u : a));', '      const { x: ramasa, cx, cy } = unde[0]!;', 'b',
   'refuzul numește prima buclă rămasă, nu cea mai din stânga: alt motiv după vârful de pornire (doi lobi)')
-o('J11', BZ, '  const o = offsetRegiune(contur, insule, -(raza - EPS_LEGATURA));', '  const o = offsetRegiune(contur, insule, -raza);', 'b',
-  'bucățile rădăcinilor la R, nu la R − ε: gâtul de 5,995 mm nu mai leagă rădăcinile')
+# J11 (`bucatiRadacini`, bucățile rădăcinilor la R − ε) a plecat în 3.Bt-7, odată cu funcția: o buclă amânată se leagă doar de pe
+# buclele rădăcinii ei (K01–K03).
 o('J12', BZ, '          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: se taie după, la adâncime, legată de pe inelul de la ${g.de.inel.d.toFixed(3)} mm, `', '          + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: se taie după, la adâncime, legată de pe inelul de la ${x.inel.d.toFixed(3)} mm, `', 'b',
   'avertismentul legării de sus spune inelul buclei scurte, nu pe cel al lui Q')
+
+# 3.Bt-7: mărunțișurile recenziei lui 3.Bt-6. O buclă amânată se leagă doar de pe buclele rădăcinii ei (de unde a rămas freza,
+# mergând pe ancoră, de sus), căutarea mergând sare buclele din alte rădăcini, departajarea refuzului cu toleranță, locul cu „;”,
+# punctele căutării de sus fără plafon, marginea liniilor paralele o dată pe traseu.
+PR = 'src/cam/paralel.ts'
+o('K01', BZ, '        if (x.r !== laR) { k++; continue; }\n', '', 'b',
+  'de unde a rămas freza, se leagă și o buclă din altă rădăcină: prin gâtul de 5,995 mm, după vârful de pornire')
+o('K02', BZ, '            if (x.r !== ancora.r || !legaturaDin(', '            if (!legaturaDin(', 'b',
+  'mergând pe ancoră, se judecă și buclele din alte rădăcini: inelul camerei trece pe lângă gura gâtului, iar lobul de după el se leagă pe unele rotiri (scăpase; prinsă după proba camerei cu bucla ei)')
+o('K03', BZ, '        const sursa = taiate.filter((t) => t.r === x.r);', '        const sursa = taiate;', 'b',
+  'legarea de sus și de pe buclele altor rădăcini (ramura `u.alta` de pe 3.Bt-6, fără bucăți): lobul de după gâtul de 5,995 mm, legat din noroc')
+o('K04', BZ, 'const TOL_LOC = 1e-6;', 'const TOL_LOC = 0;', 'b',
+  'departajarea fără toleranță: din doi lobi aliniați pe hârtie, refuzul numește pe cel de sus (5e-16 după offset)')
+o('K05', BZ, 'lângă (${mm(cx)}; ${mm(cy)})', 'lângă (${mm(cx)}, ${mm(cy)})', 'b',
+  'locul din refuz cu virgulă între coordonate: în română, „(13,087, 43,001)”')
+o('K06', BZ, '  const n = Math.max(PUNCTE_PE_BUCLA_MINIM, Math.ceil(P / PAS_PE_BUCLA));\n  return Array.from', '  const n = Math.min(PUNCTE_PE_BUCLA_MAXIM, Math.max(PUNCTE_PE_BUCLA_MINIM, Math.ceil(P / PAS_PE_BUCLA)));\n  return Array.from', 'b',
+  'punctele căutării de sus cu plafonul de 1 000: pe bucla de 1 300 mm, la 1,3 mm, fereastra de 0,742 mm scapă')
+o('K07', BZ, '    const pe = puncte(candidati[k]!).map(', '    const pe = puncte(candidati[k]!).filter((_, i) => i % 2 === 0).map(', 'b',
+  'căutarea de sus pe punctele din 2 în 2 (la 1 mm): fereastra de 0,742 mm scapă')
+o('K08', BZ, '        if (la && laR === rad && legaturaLibera(la, start, margine, p.raza)) {', '        if (la && legaturaLibera(la, start, margine, p.raza)) {', 'b',
+  'un inel se leagă direct și din altă rădăcină, prin gâtul cu ε mai îngust decât freza: lobul din stânga se taie cu plonjarea trecând prin gât (ca pe 3.Bt-6 și pe main; prinsă de proba lobului din stânga)')
+o('K09', BZ, '        laR = rad;\n        inelIntrare = inel;', '        inelIntrare = inel;', 'b',
+  'după coborârea pe un inel, rădăcina frezei nu se ține minte: nicio buclă scurtă legată de unde a rămas freza')
+o('K10', BZ, '        laR = x.r;\n        e = taieAmanate() ?? taieMergand();', '        e = taieAmanate() ?? taieMergand();', 'b',
+  'după legarea de sus, rădăcina frezei rămâne cea de dinainte: de pe bucla legată nu se mai leagă alta de unde e freza, ci prin Q (scăpase; prinsă după proba „T”-ului cu rampa în opoziție)')
+o('K12', BZ, '    const taiate: BuclaTrecerii[] = [];\n', '    const taiate: BuclaTrecerii[] = ((p as unknown as { __t?: BuclaTrecerii[] }).__t ??= []);\n', 'b',
+  'buclele tăiate ținute de la o trecere la alta: patrulaterul (b), din vârful 2, zigzagul la 3°, trei treceri, în opoziție, coboară în Q la −8 în lemn')
+o('K13', BZ, "        m.push({ tip: 'taiere', la: { Z: -d }, avans: p.avansPlonjare });\n", "        m.push({ tip: 'taiere', la: { Z: -dp }, avans: p.avansPlonjare });\n", 'b',
+  'coborârea în Q se oprește la fundul trecerii de dinainte: legătura și bucla scurtă coboară apoi în lemn')
+o('K11', PR, 'if (dd < d && legaturaLibera(unde!, capat, margine, p.raza))', 'if (dd < d && legaturaLibera(unde!, capat, marginea(contur, insule), p.raza))', 'b',
+  'marginea liniilor paralele făcută din nou la fiecare capăt candidat: mii de citiri pe insulă (8 × 8 insule)')
+# 3.Bt-8 (ADR 0153 §2, a șaptea recenzie): rădăcinile la R − δ și cutiile candidaților legării de sus.
+o('K14', BZ, 'export const DELTA_RADACINA = 1e-4;', 'export const DELTA_RADACINA = 0;', 'b',
+  'rădăcinile la R, nu la R − δ: canalul lat exact cât freza (6,000 mm) desparte iar gaura de cheie, iar lobul se refuză')
+o('K15', BZ, '    r = grupe.get(r) ?? r;\n', '', 'b',
+  'rădăcinile din aceeași bucată de la R − δ nu se unesc: lobul de după canalul cât freza, refuzat cu „freza nu ajunge la ea”')
+o('K16', BZ, 'export const DELTA_RADACINA = 1e-4;', 'export const DELTA_RADACINA = 1e-2;', 'b',
+  'δ prea mare (0,01 mm, peste ε): gâturile de 5,991…5,999 mm se unesc, iar lobul de după ele se leagă prin gât, din noroc')
+o('K17', BZ, '  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(cutiaBuclei(c), cx) }))',
+  '  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(cutieContur(c), cx) }))', 'b',
+  'cutiile candidaților legării de sus socotite din nou la fiecare căutare (ca în 3.Bt-7)')
+
+# 3.Bt-9 (ADR 0153 §4, a opta recenzie): același drum în plan pe fiecare trecere, adâncimea de pornire a deschiderii de sub
+# umăr și oracolul buzunarului pe mutările ei.
+OB = 'test/oracles/buzunar.ts'
+o('L01', BZ, '    return pun(intrareRampa(b, dp, d, cob.unghi, p, lungimePe));', '    return pun(intrareRampa(b, dp, d, cob.unghi, p));', 't',
+  'rampa cu lungimea coborârii trecerii ei: pe trecerile inegale freza rămâne în locuri diferite, iar canalul cât freza se taie 6 mm dintr-odată')
+o('L02', BZ, 'pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p, lungimePe))', 'pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p))', 't',
+  'zigzagul cu rampele coborârii trecerii lui: pe trecerile inegale, alt număr de rampe, deci alt punct de ieșire (paritatea)')
+o('L03', BZ, "intrareElice(c, cob.raza, qp, dp, d, cob.unghi, p.sens === 'urcare', p, lungimePe)", "intrareElice(c, cob.raza, qp, dp, d, cob.unghi, p.sens === 'urcare', p)", 't',
+  'elicea cu lungimea coborârii trecerii ei: începe în alt unghi pe fiecare trecere inegală')
+o('L04', BZ, 'Math.max(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), 0)', 'Math.min(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), Infinity)', 't',
+  'lungimea pentru cea mai mică coborâre dintre treceri: pe cele mai adânci, rampa e a lor, deci drumul diferă')
+o('L05', BZ, '    const dp = kp === 0 ? start : (p.adancimi[kp - 1] ?? start);', '    const dp = kp === 0 ? 0 : (p.adancimi[kp - 1] ?? start);', 't',
+  'prima trecere pornește de la față, nu de la adâncimea de pornire: rampa deschiderii, de 6 mm pe lungimea pentru 3, de două ori mai abruptă decât unghiul')
+o('L06', BZ, '  if (d1 !== undefined && !(start >= 0 && start < d1)) {', '  if (false) {', 't',
+  'adâncimea de pornire nejudecată: de la 6 cu prima trecere la 6 (sau de la −1) programul se face')
+o('L07', BZ, '  if (d1 !== undefined && !(start >= 0 && start < d1)) {', '  if (d1 !== undefined && !(start >= 0 && start <= d1)) {', 't',
+  'pornirea chiar la prima trecere e primită: trecerea întâi n-ar coborî nimic')
+o('L08', CB, 'const coborareDrum = (dp: number, d: number, lungimePe?: number): number => Math.max(d - dp, lungimePe ?? 0);',
+  'const coborareDrum = (dp: number, d: number, lungimePe?: number): number => d - dp;', 't',
+  'coborârea ignoră lungimea dată: rampa, zigzagul și elicea iar altfel pe fiecare trecere inegală')
+o('L09', CB, '  const n = rampeZigzag(coborareDrum(dp, d, lungimePe), L, unghi);', '  const n = rampeZigzag(d - dp, L, unghi);', 't',
+  'zigzagul numără rampele din coborârea trecerii lui: 18 rampe pe 3 mm, 35 pe 6, altă paritate, alt punct de ieșire')
+o('L10', CB, '  const L = coborareDrum(dp, d, lungimePe) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);',
+  '  const L = (d - dp) / tan(unghi);\n  const m: Miscare[] = [];\n  deasupra(m, start, dp, par);', 't',
+  'rampa cu lungimea coborârii trecerii ei, în coborare.ts')
+o('L11', JB, 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri, d);', 'deschiderea de sub umăr, de la ${d} la ${t.adancime} mm${cuInsule}`, treceri);', 't',
+  'deschiderea de sub umăr pornește de la față: rampa primei treceri, jumătate prin aer, altfel decât a doua (prima coborâre la Z0)')
+o('L12', OB, '  for (const l of aleDeschiderii.values()) for (const m of l) judecate.add(m.k);\n', '', 't',
+  'oracolul nu mai judecă mutările deschiderii: martorul de −15 trece')
+o('L13', OB, "  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);", "  return /(^|, )deschiderea de sub umăr(,|$)/.test(s.descriere);", 't',
+  'eticheta deschiderii cerută cu diacritice: postul scrie „umar”, deci oracolul n-o mai vede')
+o('L14', OB, "      if (!m.rapida && e > op.pas + TOL.pas) raporteaza('trecere', id,", "      if (!m.rapida && e > 3 * op.pas + TOL.pas) raporteaza('trecere', id,", 't',
+  'pe deschidere, pragul pasului întreit: martorul (9 mm sub freză, cu pasul de 3) trece, iar canalul tăiat 6 mm dintr-odată la fel')
+o('L15', OB, "      if (m.rapida && e > TOL.rotunjire) raporteaza('rapida', id,", "      if (false) raporteaza('rapida', id,", 't',
+  'pe deschidere, rapidele prin material nu se mai judecă')
 
 SETURI = {
     'm': ['test/unit/incrucisari.test.ts', 'test/unit/export.incrucisari.test.ts'],
     'b': ['test/unit/buzunar.inelMic.test.ts', 'test/unit/buzunar.coborare.test.ts', 'test/unit/buzunar.legare.test.ts',
-          'test/unit/buzunar.legareTrecere.test.ts'],
+          'test/unit/buzunar.legareTrecere.test.ts', 'test/unit/buzunar.numaratori.test.ts'],
+    't': ['test/unit/buzunar.treceri.test.ts', 'test/unit/incrustatieDreapta.treapta.pas.test.ts'],
     'i': ['test/unit/incrustatieDreapta.refuzuri.test.ts', 'test/unit/incrustatieDreapta.dop.test.ts', 'test/unit/incrustatieDreapta.potrivire.test.ts'],
 }
 E2E = ['test/e2e/export.incrucisari.spec.ts']

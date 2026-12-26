@@ -28,12 +28,20 @@ export const PLAFON_INELE = 20_000;
  */
 export const EPS_LEGATURA = 0.005;
 /**
+ * Cu cât sub R se taie regiunea centrului frezei când se aleg rădăcinile între care se poate lega (mm; felia 3.Bt-8, ADR 0153
+ * §2): două rădăcini de la R din aceeași bucată de la R − δ sunt una. Offsetul la R desparte un canal lat exact cât freza (6,000
+ * mm cu Ø6, și 6,000005), deși freza încape; la R − δ, canalul e o singură bucată, iar un gât mai îngust decât freza cu mai mult
+ * de 2δ rămâne despărțit. δ e sub rotunjirea G-code-ului (0,001 mm).
+ */
+export const DELTA_RADACINA = 1e-4;
+/**
  * Cea mai scurtă buclă pe care coboară rampa sau zigzagul (auditul din 21.12, constatarea 9; ADR 0153 §2): cercul celei mai mici
  * elice primite, 2π · 0,5 mm. Pe o buclă mai scurtă, rampa s-ar înfășura de mii de ori pe loc: o plonjare deghizată, cu sute de
  * mii de linii. Coborârea se face pe primul inel destul de lung, iar bucla scurtă se taie după, la adâncime, legată de el (de
  * unde a rămas freza sau mergând pe bucla tăiată, felia 3.Bt-5) sau, la capătul trecerii, de pe orice buclă tăiată în trecere,
- * cu freza ridicată și coborâtă pe drumul ei (felia 3.Bt-6); una la care nu se ajunge legat de pe nicio buclă tăiată oprește
- * programul (decizia owner-ului din 24.12): pe ea, coborârea ar fi o plonjare.
+ * cu freza ridicată și coborâtă pe drumul ei (felia 3.Bt-6), mereu doar de pe o buclă a aceleiași rădăcini (felia 3.Bt-7); una
+ * la care nu se ajunge legat de pe nicio buclă tăiată a rădăcinii ei oprește programul (decizia owner-ului din 24.12): pe ea,
+ * coborârea ar fi o plonjare.
  */
 export const BUCLA_COBORARE_MINIMA = 2 * Math.PI * COBORARE_MINIME.raza;
 /** Semnul lui `intra`: bucla e prea scurtă pentru coborâre, deci se taie după, legată de pe o buclă tăiată (ADR 0153 §2). */
@@ -41,10 +49,11 @@ const SCURTA = Symbol('bucla scurtă');
 /**
  * Căutarea punctului de pe bucla tăiată de unde se leagă o buclă amânată (ADR 0153 §2). Mergând pe bucla pe care e freza
  * (felia 3.Bt-5): n = min(`PUNCTE_PE_BUCLA_MAXIM`, max(`PUNCTE_PE_BUCLA_MINIM`, ⌈P / `PAS_PE_BUCLA`⌉)) puncte la distanțe
- * egale pe buclă, deci la max(0,5 mm, P / 1000) unul de altul, iar între ultimul punct de unde legătura nu e liberă și primul
- * de unde e, înjumătățirea până la `EPS_PE_BUCLA` mm: primul punct, în sensul tăierii, de unde freza leagă bucla. Pe o buclă
- * mai lungă de 500 mm, o fereastră mai îngustă decât pasul poate scăpa aici; o prinde căutarea de la capătul trecerii (felia
- * 3.Bt-6), cu punctele la cel mult `PAS_PE_BUCLA` mm, fără plafon, pe fiecare buclă tăiată.
+ * egale pe bucla de lungime P, deci la P / n unul de altul: P / 16 sub 8 mm, cel mult 0,5 mm de la 8 la 500 mm, P / 1000 peste
+ * 500 mm. Între ultimul punct de unde legătura nu e liberă și primul de unde e, înjumătățirea până la `EPS_PE_BUCLA` mm: primul
+ * punct, în sensul tăierii, de unde freza leagă bucla. Pe o buclă mai lungă de 500 mm, o fereastră mai îngustă decât P / 1000
+ * poate scăpa aici; una de cel puțin `PAS_PE_BUCLA` mm o prinde căutarea de la capătul trecerii (felia 3.Bt-6, `puncteDeCautare`),
+ * cu n = max(16, ⌈P / 0,5⌉) puncte, deci la cel mult 0,5 mm (P / 16 sub 8 mm), fără plafon, pe fiecare buclă tăiată.
  */
 const PAS_PE_BUCLA = 0.5, PUNCTE_PE_BUCLA_MINIM = 16, PUNCTE_PE_BUCLA_MAXIM = 1000, EPS_PE_BUCLA = 1e-4;
 
@@ -187,22 +196,24 @@ export function legaturaInBuzunar(a: Punct, b: Punct, contur: Contur, raza: numb
 
 /**
  * Marginea buzunarului (conturul și insulele), cu cutiile lor și segmentele lor indexate, calculate o dată pentru toate
- * legăturile (felia 3.Bt-6: `apropiereContururi` făcea indexul conturului la fiecare legătură, iar pe un contur cu mii de
- * segmente legăturile căutate erau cea mai mare parte din timp).
+ * legăturile unui traseu (felia 3.Bt-6: `apropiereContururi` făcea indexul conturului la fiecare legătură, iar pe un contur cu
+ * mii de segmente legăturile căutate erau cea mai mare parte din timp; felia 3.Bt-7: și liniile paralele, `traseuParalel`, care
+ * chemau `legaturaInBuzunar` la fiecare capăt candidat).
  */
-type Margine = ReadonlyArray<{
+export type Margine = ReadonlyArray<{
   readonly c: Contur; readonly cutie: Cutie;
   readonly segmente: ReturnType<typeof segmenteCuCutii>; readonly index: ReturnType<typeof indexCutii>;
 }>;
 
-function marginea(contur: Contur, insule: readonly Contur[]): Margine {
+export function marginea(contur: Contur, insule: readonly Contur[]): Margine {
   return [contur, ...insule].map((c) => {
     const segmente = segmenteCuCutii(c);
     return { c, cutie: cutieContur(c), segmente, index: indexCutii(segmente.map((x) => x.cutie)) };
   });
 }
 
-function legaturaLibera(a: Punct, b: Punct, margine: Margine, raza: number): boolean {
+/** `legaturaInBuzunar`, pe marginea calculată o dată (`marginea`): același răspuns. */
+export function legaturaLibera(a: Punct, b: Punct, margine: Margine, raza: number): boolean {
   const drum: Contur = { inchis: false, varfuri: [{ p: a, s: LINIE }, { p: b, s: LINIE }] };
   const prag = raza - EPS_LEGATURA;
   // Distanța la margine, întâi (ieftină, cu indexul): aceeași judecată ca `apropiereContururi(drum, c, prag).distanta >= prag`,
@@ -245,20 +256,66 @@ function legaturaDin(q: Punct, tinta: Contur, margine: Margine, raza: number): {
 }
 
 /**
- * Bucata regiunii de la R − ε de margine (ε = `EPS_LEGATURA`) în care stă fiecare rădăcină (felia 3.Bt-6), sau null dacă
- * offsetul nu se poate face (atunci toate rădăcinile se socotesc legate); −1 pentru o rădăcină pe care n-o cuprinde nicio
- * bucată. O legătură liberă stă toată la cel puțin R − ε de margine, cu mijlocul în buzunar, deci leagă doar rădăcini din
- * aceeași bucată: două rădăcini (bucăți diferite la R) despărțite de un gât mai îngust decât 2(R − ε) nu se văd una pe alta.
+ * Punctele buclei închise b pe care se caută Q la capătul trecerii (felia 3.Bt-6, `cautaLegareaDeSus`): n = max(16, ⌈P / 0,5⌉)
+ * la distanțe egale de la vârful 0, deci la cel mult `PAS_PE_BUCLA` mm unul de altul (P / 16 sub 8 mm), fără plafon: o fereastră
+ * de cel puțin 0,5 mm de unde se vede bucla amânată are mereu un punct în ea, oricât de lungă ar fi bucla.
  */
-export function bucatiRadacini(contur: Contur, insule: readonly Contur[], raza: number, radacini: readonly InelBuzunar[]): ReadonlyMap<InelBuzunar, number> | null {
-  const o = offsetRegiune(contur, insule, -(raza - EPS_LEGATURA));
-  if (!o.ok) return null;
-  const harta = new Map<InelBuzunar, number>();
+export function puncteDeCautare(b: Contur): Punct[] {
+  const P = lungimeBucla(b), capat = capatBucata(b);
+  const n = Math.max(PUNCTE_PE_BUCLA_MINIM, Math.ceil(P / PAS_PE_BUCLA));
+  return Array.from({ length: n }, (_, i) => capat((P * i) / n));
+}
+
+/**
+ * Rădăcinile între care se poate lega (felia 3.Bt-8, ADR 0153 §2): pentru fiecare rădăcină din arbore (bucata de la d = R),
+ * prima rădăcină din `radacini` care stă în aceeași bucată a regiunii de la R − δ (`DELTA_RADACINA`). Cu o singură rădăcină,
+ * fără offset; dacă offsetul nu se poate face, fiecare rădăcină e a ei.
+ */
+export function grupeRadacini(contur: Contur, insule: readonly Contur[], raza: number, radacini: readonly InelBuzunar[]): ReadonlyMap<InelBuzunar, InelBuzunar> {
+  const g = new Map<InelBuzunar, InelBuzunar>();
+  for (const x of radacini) g.set(x, x);
+  if (radacini.length < 2) return g;
+  const o = offsetRegiune(contur, insule, -(raza - DELTA_RADACINA));
+  if (!o.ok) return g;
+  const primul = new Map<number, InelBuzunar>();
   for (const x of radacini) {
     const q = x.bucle[0]?.varfuri[0]?.p;
-    harta.set(x, q ? o.regiuni.findIndex((g) => inRegiune(q, [g.exterior, ...g.gauri])) : -1);
+    const i = q ? o.regiuni.findIndex((r) => inRegiune(q, [r.exterior, ...r.gauri])) : -1;
+    if (i < 0) continue;
+    const r = primul.get(i);
+    if (r) g.set(x, r);
+    else primul.set(i, x);
   }
-  return harta;
+  return g;
+}
+
+/** Cutia fiecărei bucle cerute de `cautaLegareaDeSus`, ținută cât trăiește bucla (buclele nu se schimbă după `ineleBuzunar`). */
+const cutiiBucle = new WeakMap<Contur, Cutie>();
+const cutiaBuclei = (b: Contur): Cutie => {
+  let c = cutiiBucle.get(b);
+  if (!c) { c = cutieContur(b); cutiiBucle.set(b, c); }
+  return c;
+};
+
+/**
+ * Legarea de sus (felia 3.Bt-6): de pe ce buclă dintre `candidati` (buclele tăiate în trecere ale rădăcinii buclei amânate x,
+ * felia 3.Bt-7) se leagă x. Buclele, de la cea mai apropiată de x (cutiile; la egalitate, în ordinea dată), iar pe fiecare
+ * buclă punctele ei (`puncte`, de obicei `puncteDeCautare`), de la cel mai apropiat de mijlocul cutiei lui x: primul Q de unde
+ * legătura până la punctul lui x cel mai apropiat de Q e liberă (`legaturaDin`). `k`: indicele buclei lui Q în `candidati`.
+ */
+export function cautaLegareaDeSus(x: Contur, candidati: readonly Contur[], puncte: (b: Contur) => readonly Punct[], margine: Margine, raza: number):
+  { readonly k: number; readonly q: Punct; readonly b: Contur; readonly start: Punct } | null {
+  const cx = cutiaBuclei(x);
+  const centru = { x: (cx.minX + cx.maxX) / 2, y: (cx.minY + cx.maxY) / 2 };
+  const ordine = candidati.map((c, k) => ({ k, dc: distantaCutii(cutiaBuclei(c), cx) })).sort((u, v) => u.dc - v.dc);
+  for (const { k } of ordine) {
+    const pe = puncte(candidati[k]!).map((q) => ({ q, dd: Math.hypot(q.x - centru.x, q.y - centru.y) })).sort((a, b) => a.dd - b.dd);
+    for (const { q } of pe) {
+      const h = legaturaDin(q, x, margine, raza);
+      if (h) return { k, q, ...h };
+    }
+  }
+  return null;
 }
 
 export type ParametriBuzunar = ParametriTraseu & {
@@ -267,6 +324,11 @@ export type ParametriBuzunar = ParametriTraseu & {
   readonly raza: number;
   /** Adâncimile trecerilor (`adancimiTreceri`), în ordine. */
   readonly adancimi: readonly number[];
+  /**
+   * De unde începe materialul (mm sub față; lipsă = 0): prima trecere coboară cu avansul de plonjare până acolo, apoi cu coborârea
+   * cerută. Deschiderea de sub umărul incrustației în trepte pornește de la d (deasupra, nivelul de sus e scos; felia 3.Bt-9).
+   */
+  readonly adancimeStart?: number;
   /** Coborârea la fiecare intrare (ADR 0076); lipsă = plonjarea dreaptă. */
   readonly coborare?: Coborare;
 };
@@ -280,6 +342,8 @@ export type RezultatBuzunar =
 const EPS_PUNCT = 1e-9;
 /** O coordonată în mesaje, la 0,001 mm (fără „-0.000”). */
 const mm = (v: number): string => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3);
+/** Două bucle rămase la mai puțin de atât (mm) pe X sunt la fel de „din stânga” în refuz: decide Y (felia 3.Bt-7). */
+const TOL_LOC = 1e-6;
 /** Câte puncte pe latură are grila în care se caută centrul elicei, în cutia bucății. */
 const GRILA_ELICE = 9;
 
@@ -328,6 +392,17 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
   const cob: Coborare = p.coborare ?? { fel: 'plonjare' };
   const refuz = refuzCoborare(cob);
   if (refuz) return { ok: false, motiv: refuz };
+  const start = p.adancimeStart ?? 0;
+  const d1 = p.adancimi[0];
+  if (d1 !== undefined && !(start >= 0 && start < d1)) {
+    return { ok: false, motiv: `adâncimea de pornire (${start} mm) trebuie să fie între 0 și prima trecere (${d1} mm)` };
+  }
+  // Cea mai mare coborâre dintre treceri (felia 3.Bt-9, ADR 0153 §4): rampa, zigzagul și elicea iau lungimea pentru ea pe fiecare
+  // trecere, deci fiecare trecere are, mutare cu mutare, același drum în plan (doar Z-ul diferă). Așa, o mutare a trecerii k trece
+  // pe unde a trecut aceeași mutare a trecerii k − 1, care a lăsat acolo cel mult −d_{k−1}: nicio mutare nu scoate mai mult decât
+  // coborârea trecerii ei, nici printr-un culoar pe care nu-l acoperă niciun inel (canalul cât freza, legat la R − δ). Cu treceri
+  // egale (`adancimiTreceri`), aceeași lungime ca înainte; cu una mai mică decât cea mai mare, panta iese mai mică decât unghiul.
+  const lungimePe = p.adancimi.reduce((a, d, k) => Math.max(a, d - (k === 0 ? start : p.adancimi[k - 1]!)), 0);
   const margine = marginea(contur, insule);
   const componente = inele.map((x) => x.bucle.map((b) => (p.sens === 'urcare' ? b : inverseaza(b))));
   const m: Miscare[] = [];
@@ -349,7 +424,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       return taieBucla(m, b, d, p, undefined) ?? la;
     }
     const scurta = lungimeBucla(b) < BUCLA_COBORARE_MINIMA;
-    if (cob.fel === 'zigzag') return scurta ? SCURTA : pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p));
+    if (cob.fel === 'zigzag') return scurta ? SCURTA : pun(intrareZigzag(b, dp, d, cob.unghi, cob.lungime, p, lungimePe));
     if (cob.fel === 'elice') {
       if (!centre.has(inel)) centre.set(inel, centruElice(inel, p.raza, cob.raza));
       const c = centre.get(inel);
@@ -357,7 +432,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         // Punctul buclei cel mai apropiat de centru: acolo duce raza pe care se termină elicea, apoi bucla pornește din el.
         const q = celMaiApropiat(b, c);
         const qp = punctLa(b, q.s)?.p;
-        const e = qp ? intrareElice(c, cob.raza, qp, dp, d, cob.unghi, p.sens === 'urcare', p) : 'bucla n-are lungime';
+        const e = qp ? intrareElice(c, cob.raza, qp, dp, d, cob.unghi, p.sens === 'urcare', p, lungimePe) : 'bucla n-are lungime';
         if (qp && typeof e !== 'string' && (Math.hypot(e.la.x - qp.x, e.la.y - qp.y) <= EPS_PUNCT || legaturaLibera(e.la, qp, margine, p.raza))) {
           pun(e);
           if (Math.hypot(e.la.x - qp.x, e.la.y - qp.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: qp.x, Y: qp.y }, avans: p.avans });
@@ -368,90 +443,63 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       avertismente.add(`elicea de rază ${cob.raza} mm nu încape în bucata de la ${inel.d.toFixed(3)} mm de contur: acolo coboară pe inel, cu ${cob.unghi}°`);
     }
     if (scurta) return SCURTA;
-    return pun(intrareRampa(b, dp, d, cob.unghi, p));
+    return pun(intrareRampa(b, dp, d, cob.unghi, p, lungimePe));
   };
-  // Rădăcina fiecărui inel: bucata de la d = R în care stă (felia 3.Bt-6).
+  // Rădăcina fiecărui inel, pentru legături: bucata de la d = R în care stă (felia 3.Bt-6), iar rădăcinile din aceeași bucată de
+  // la R − δ sunt una (`grupeRadacini`, felia 3.Bt-8). O buclă amânată se leagă doar de pe o buclă a rădăcinii ei, iar un inel
+  // doar dintr-o legătură în rădăcina lui (felia 3.Bt-7, ADR 0153 §2, a șasea recenzie): o legătură liberă între două rădăcini ar
+  // trece printr-un gât mai îngust decât freza, pe un culoar de cel mult 2ε, găsit din noroc, ca un șanț plin.
   const parinte = new Map<InelBuzunar, InelBuzunar>();
   for (const x of inele) for (const c of x.copii) parinte.set(c, x);
+  let grupe: ReadonlyMap<InelBuzunar, InelBuzunar> | null = null;
+  const radacini = new Map<InelBuzunar, InelBuzunar>();
   const radacina = (x: InelBuzunar): InelBuzunar => {
-    let r = x;
+    let r = radacini.get(x);
+    if (r) return r;
+    r = x;
     for (let q = parinte.get(r); q; q = parinte.get(r)) r = q;
+    grupe ??= grupeRadacini(contur, insule, p.raza, inele.filter((y) => !parinte.has(y)));
+    r = grupe.get(r) ?? r;
+    radacini.set(x, r);
     return r;
   };
-  // Bucata de la R − ε a fiecărei rădăcini (`bucatiRadacini`), calculată o dată, doar când o buclă amânată nu se leagă de pe
-  // rădăcina ei.
-  let bucati: ReadonlyMap<InelBuzunar, number> | null | undefined;
-  const bucataRadacinii = (r: InelBuzunar): number => {
-    if (bucati === undefined) bucati = bucatiRadacini(contur, insule, p.raza, inele.filter((x) => !parinte.has(x)));
-    return bucati?.get(r) ?? -1;
-  };
-  const sePotVedea = (r1: InelBuzunar, r2: InelBuzunar): boolean => {
-    if (r1 === r2) return true;
-    const a = bucataRadacinii(r1), b = bucataRadacinii(r2);
-    return a < 0 || b < 0 || a === b;
-  };
-  // Punctele fiecărei bucle tăiate (la cel mult `PAS_PE_BUCLA` mm, fără plafon) și cutia ei, ținute între treceri.
+  // Punctele fiecărei bucle tăiate (`puncteDeCautare`), ținute între treceri.
   const puncteBucla = new Map<Contur, readonly Punct[]>();
-  const cutieBucla = new Map<Contur, Cutie>();
-  const cutia = (b: Contur): Cutie => {
-    let c = cutieBucla.get(b);
-    if (!c) { c = cutieContur(b); cutieBucla.set(b, c); }
-    return c;
-  };
   const puncte = (b: Contur): readonly Punct[] => {
     let r = puncteBucla.get(b);
-    if (!r) {
-      const P = lungimeBucla(b), capat = capatBucata(b);
-      const n = Math.max(PUNCTE_PE_BUCLA_MINIM, Math.ceil(P / PAS_PE_BUCLA));
-      r = Array.from({ length: n }, (_, i) => capat((P * i) / n));
-      puncteBucla.set(b, r);
-    }
+    if (!r) { r = puncteDeCautare(b); puncteBucla.set(b, r); }
     return r;
   };
-  /**
-   * De pe ce buclă tăiată se leagă bucla amânată x (felia 3.Bt-6): întâi buclele rădăcinii ei, apoi ale rădăcinilor din aceeași
-   * bucată de la R − ε, fiecare grup de la cea mai apropiată (cutiile), iar pe fiecare buclă punctele de la cel mai apropiat de
-   * x; primul Q de unde legătura până la punctul lui x cel mai apropiat de Q e liberă.
-   */
-  const legareDeSus = (x: { readonly b: Contur; readonly inel: InelBuzunar }, taiate: ReadonlyArray<{ readonly b: Contur; readonly inel: InelBuzunar }>):
-    { readonly de: { readonly b: Contur; readonly inel: InelBuzunar }; readonly q: Punct; readonly b: Contur; readonly start: Punct } | null => {
-    const rx = radacina(x.inel), cx = cutia(x.b);
-    const centru = { x: (cx.minX + cx.maxX) / 2, y: (cx.minY + cx.maxY) / 2 };
-    const candidati = taiate.map((t) => ({ t, r: radacina(t.inel) }))
-      .map((u) => ({ ...u, alta: u.r === rx ? 0 : 1, dc: distantaCutii(cutia(u.t.b), cx) }))
-      .sort((u, v) => u.alta - v.alta || u.dc - v.dc);
-    for (const u of candidati) {
-      if (u.alta && !sePotVedea(rx, u.r)) continue;
-      const pe = puncte(u.t.b).map((q) => ({ q, dd: Math.hypot(q.x - centru.x, q.y - centru.y) })).sort((a, b) => a.dd - b.dd);
-      for (const { q } of pe) {
-        const h = legaturaDin(q, x.b, margine, p.raza);
-        if (h) return { de: u.t, q, ...h };
-      }
-    }
-    return null;
-  };
+  /** O buclă a trecerii, cu bucata ei și rădăcina bucății. */
+  type BuclaTrecerii = { readonly b: Contur; readonly inel: InelBuzunar; readonly r: InelBuzunar };
   for (const [kp, d] of p.adancimi.entries()) {
-    const dp = kp === 0 ? 0 : (p.adancimi[kp - 1] ?? 0);
+    const dp = kp === 0 ? start : (p.adancimi[kp - 1] ?? start);
     let la: Punct | null = null;
     // Buclele prea scurte pentru coborâre (ADR 0153 §2), cu bucata lor, și inelul pe care a coborât freza la trecerea asta.
-    const amanate: Array<{ readonly b: Contur; readonly inel: InelBuzunar }> = [];
+    const amanate: BuclaTrecerii[] = [];
     let inelIntrare: InelBuzunar | null = null;
+    // Rădăcina buclei pe care e freza (felia 3.Bt-7): de unde a rămas, freza leagă doar bucle amânate ale ei.
+    let laR: InelBuzunar | null = null;
     // Bucla-ancoră (felia 3.Bt-5): ultima buclă pe care freza a coborât sau la care a ajuns legată de pe alta, nu amânată,
-    // tăiată deja la adâncime, și punctul în care a lăsat-o. `inapoi`: originile legăturilor spre buclele amânate de după,
-    // în ordine; pe ele, în sens invers, freza se poate întoarce pe ancoră (sunt tăiate deja, la adâncime).
-    let ancora: { readonly b: Contur; readonly p: Punct } | null = null;
+    // tăiată deja la adâncime, punctul în care a lăsat-o și rădăcina ei. `inapoi`: originile legăturilor spre buclele amânate de
+    // după, în ordine; pe ele, în sens invers, freza se poate întoarce pe ancoră (sunt tăiate deja, la adâncime).
+    let ancora: { readonly b: Contur; readonly p: Punct; readonly r: InelBuzunar } | null = null;
     let inapoi: Punct[] = [];
-    // Buclele tăiate la adâncime în trecerea asta (felia 3.Bt-6), cu bucata lor, în sensul tăierii: de pe oricare dintre ele se
-    // poate lega, la capătul trecerii, o buclă amânată rămasă (`taieDeSus`).
-    const taiate: Array<{ readonly b: Contur; readonly inel: InelBuzunar }> = [];
-    const textLegata = (x: { readonly b: Contur; readonly inel: InelBuzunar }): string =>
+    // Buclele tăiate la adâncime în trecerea asta (felia 3.Bt-6), cu bucata lor, în sensul tăierii: de pe oricare dintre ele, din
+    // aceeași rădăcină, se poate lega, la capătul trecerii, o buclă amânată rămasă (`taieDeSus`).
+    const taiate: BuclaTrecerii[] = [];
+    const textLegata = (x: BuclaTrecerii): string =>
       `bucla de la ${x.inel.d.toFixed(3)} mm de contur are ${lungimeBucla(x.b).toFixed(3)} mm, mai puțin de `
       + `${BUCLA_COBORARE_MINIMA.toFixed(3)} mm: coborârea se face pe inelul de la ${(inelIntrare ?? x.inel).d.toFixed(3)} mm, `
       + 'iar bucla se taie după, la adâncime';
-    /** Buclele amânate la care se ajunge de unde e freza, la adâncime, în linie dreaptă prin buzunar: tăiate acum. */
+    /**
+     * Buclele amânate ale rădăcinii pe care e freza, la care se ajunge de unde e ea, la adâncime, în linie dreaptă prin buzunar:
+     * tăiate acum.
+     */
     const taieAmanate = (): string | null => {
       for (let k = 0; k < amanate.length && la;) {
         const x = amanate[k]!;
+        if (x.r !== laR) { k++; continue; }
         const q = celMaiApropiat(x.b, la);
         const b = incepeLa(x.b, q.s);
         const start = b.varfuri[0]?.p;
@@ -468,13 +516,15 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
       return null;
     };
     /**
-     * Buclele amânate rămase, la care nu se ajunge legat de unde e freza (felia 3.Bt-5, ADR 0153 §2): freza se întoarce pe
-     * legăturile pe care a venit până pe bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde legătura spre
-     * una dintre ele e liberă (`legaturaDin`) și o leagă de acolo; apoi, de pe ea, celelalte (`taieAmanate`). Bucla-ancoră
-     * și legăturile sunt tăiate deja la adâncime: drumul pe ele nu scoate material nou.
+     * Buclele amânate rămase ale rădăcinii ancorei, la care nu se ajunge legat de unde e freza (felia 3.Bt-5, ADR 0153 §2): freza
+     * se întoarce pe legăturile pe care a venit până pe bucla-ancoră, merge pe ea în sensul tăierii până la primul punct de unde
+     * legătura spre una dintre ele e liberă (`legaturaDin`) și o leagă de acolo; apoi, de pe ea, celelalte (`taieAmanate`).
+     * Bucla-ancoră și legăturile sunt tăiate deja la adâncime: drumul pe ele nu scoate material nou. Fără bucle amânate ale
+     * rădăcinii ancorei, nimic de căutat (felia 3.Bt-7: căutarea pe cele până la 1 000 de puncte ale ancorei, cu buclele din alte
+     * rădăcini, costa ~N² după fiecare legare de sus).
      */
     const taieMergand = (): string | null => {
-      while (amanate.length > 0 && ancora && la) {
+      while (ancora && la && amanate.some((x) => x.r === ancora!.r)) {
         const c0 = incepeLa(ancora.b, celMaiApropiat(ancora.b, ancora.p).s);
         const P = lungimeBucla(c0);
         const n = Math.min(PUNCTE_PE_BUCLA_MAXIM, Math.max(PUNCTE_PE_BUCLA_MINIM, Math.ceil(P / PAS_PE_BUCLA)));
@@ -483,7 +533,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         let gasit: { readonly k: number; readonly g: LegareDePeBucla } | null = null;
         for (let i = 0; i < n && !gasit; i++) {
           for (const [k, x] of amanate.entries()) {
-            if (!legaturaDin(capat((P * i) / n), x.b, margine, p.raza)) continue;
+            if (x.r !== ancora.r || !legaturaDin(capat((P * i) / n), x.b, margine, p.raza)) continue;
             // Între punctul de dinainte (de unde nu se leagă nicio buclă rămasă) și acesta, primul de unde se leagă.
             let sQ = (P * i) / n;
             for (let lo = (P * (i - 1)) / n, hi = sQ; i > 0 && hi - lo > EPS_PE_BUCLA;) {
@@ -515,9 +565,10 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         if (e) return e;
         avertismente.add(textLegata(x));
         taiate.push(x);
-        ancora = { b: ancora.b, p: g.q };
+        ancora = { b: ancora.b, p: g.q, r: ancora.r };
         inapoi = [g.q];
         la = g.start;
+        laR = x.r;
         amanate.splice(k, 1);
         e = taieAmanate();
         if (e) return e;
@@ -526,15 +577,17 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
     };
     /**
      * Buclele amânate pe care nu le-a legat nici bucla-ancoră (felia 3.Bt-6, ADR 0153 §2, a cincea recenzie): fiecare se leagă de
-     * pe oricare buclă tăiată în trecere de pe care se vede (`legareDeSus`). Freza se ridică la Z-ul de siguranță, vine deasupra
-     * punctului Q al acelei bucle și coboară acolo până la adâncime, cu avansul de plonjare: Q e pe drumul tăiat deja la −d, deci
-     * coborârea nu atinge lemn. Apoi legătura liberă, bucla, iar de pe ea celelalte (`taieAmanate`, apoi `taieMergand`, cu bucla
-     * lui Q ca ancoră). O buclă legată poate face să se vadă alta: căutarea se reia de la prima rămasă.
+     * pe oricare buclă tăiată în trecere a rădăcinii ei de pe care se vede (`cautaLegareaDeSus`). Freza se ridică la Z-ul de
+     * siguranță, vine deasupra punctului Q al acelei bucle și coboară acolo până la adâncime, cu avansul de plonjare: Q e pe drumul
+     * tăiat deja la −d, deci coborârea nu atinge lemn. Apoi legătura liberă, bucla, iar de pe ea celelalte (`taieAmanate`, apoi
+     * `taieMergand`, cu bucla lui Q ca ancoră). O buclă legată poate face să se vadă alta: căutarea se reia de la prima rămasă.
      */
     const taieDeSus = (): string | null => {
       for (let k = 0; k < amanate.length;) {
         const x = amanate[k]!;
-        const g = legareDeSus(x, taiate);
+        const sursa = taiate.filter((t) => t.r === x.r);
+        const h = cautaLegareaDeSus(x.b, sursa.map((t) => t.b), puncte, margine, p.raza);
+        const g = h ? { de: sursa[h.k]!, q: h.q, b: h.b, start: h.start } : null;
         if (!g) { k++; continue; }
         m.push({ tip: 'rapida', la: { Z: p.zSigur } });
         m.push({ tip: 'rapida', la: { X: g.q.x, Y: g.q.y } });
@@ -547,9 +600,10 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
           + 'tăiat deja (freza se ridică și coboară pe drumul lui)');
         taiate.push(x);
         amanate.splice(k, 1);
-        ancora = { b: g.de.b, p: g.q };
+        ancora = { b: g.de.b, p: g.q, r: x.r };
         inapoi = [g.q];
         la = g.start;
+        laR = x.r;
         e = taieAmanate() ?? taieMergand();
         if (e) return e;
         k = 0;
@@ -559,6 +613,7 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
     for (const [ic, bucle] of componente.entries()) {
       const inel = inele[ic];
       if (!inel) continue;
+      const rad = radacina(inel);
       const ramase = [...bucle];
       while (ramase.length > 0) {
         // Bucla cea mai apropiată de freză (prima a trecerii: cea exterioară, de la vârful 0).
@@ -575,24 +630,27 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
         const b: Contur = la ? incepeLa(b0, poz) : b0;
         const start: Punct | undefined = b.varfuri[0]?.p;
         if (!start) continue;
-        if (la && legaturaLibera(la, start, margine, p.raza)) {
+        // Legată de unde a rămas freza doar din aceeași rădăcină (felia 3.Bt-7): între rădăcini, o legătură liberă ar trece printr-un
+        // gât mai îngust decât freza; acolo bucla e o intrare (iar una scurtă se amână).
+        if (la && laR === rad && legaturaLibera(la, start, margine, p.raza)) {
           if (Math.hypot(start.x - la.x, start.y - la.y) > EPS_PUNCT) m.push({ tip: 'taiere', la: { X: start.x, Y: start.y }, avans: p.avans });
           const e = taieBucla(m, b, d, p, undefined);
           if (e) return { ok: false, motiv: e };
           la = start;
-          ancora = { b, p: start };
+          ancora = { b, p: start, r: rad };
           inapoi = [];
-          taiate.push({ b: b0, inel });
+          taiate.push({ b: b0, inel, r: rad });
           continue;
         }
         const r = intra(b, inel, d, dp);
-        if (r === SCURTA) { amanate.push({ b: b0, inel }); continue; }
+        if (r === SCURTA) { amanate.push({ b: b0, inel, r: rad }); continue; }
         if (typeof r === 'string') return { ok: false, motiv: r };
         la = r;
+        laR = rad;
         inelIntrare = inel;
-        ancora = { b, p: r };
+        ancora = { b, p: r, r: rad };
         inapoi = [];
-        taiate.push({ b: b0, inel });
+        taiate.push({ b: b0, inel, r: rad });
       }
       const e = taieAmanate();
       if (e) return { ok: false, motiv: e };
@@ -601,15 +659,17 @@ export function traseuBuzunar(contur: Contur, inele: readonly InelBuzunar[], p: 
     // trecere (felia 3.Bt-6).
     const em = taieMergand() ?? taieDeSus();
     if (em) return { ok: false, motiv: em };
-    // O buclă scurtă la care nu se ajunge legat de pe nicio buclă tăiată oprește programul (decizia owner-ului din 24.12, ADR
-    // 0153 §2): coborârea pe ea ar fi o plonjare deghizată, oricât de mic ar fi unghiul. Refuzul spune și unde e: mijlocul
-    // cutiei buclei, iar dintre mai multe, cea mai din stânga (apoi cea mai de jos), aceeași oricare ar fi vârful de pornire.
+    // O buclă scurtă la care nu se ajunge legat de pe nicio buclă tăiată a rădăcinii ei oprește programul (decizia owner-ului din
+    // 24.12, ADR 0153 §2): coborârea pe ea ar fi o plonjare deghizată, oricât de mic ar fi unghiul. Refuzul spune și unde e:
+    // mijlocul cutiei buclei, iar dintre mai multe, cea mai din stânga, apoi cea mai de jos, cu `TOL_LOC` (felia 3.Bt-7: doi lobi
+    // aliniați pe hârtie diferă la x cu ~5e-16 după offset), aceeași oricare ar fi vârful de pornire. Coordonatele, despărțite de
+    // „;”: în română, virgula zecimală (`motivPeInteles`) le-ar amesteca cu despărțitorul.
     if (amanate.length > 0) {
       const unde = amanate.map((x) => ({ x, c: cutieContur(x.b) })).map(({ x, c }) => ({ x, cx: (c.minX + c.maxX) / 2, cy: (c.minY + c.maxY) / 2 }));
-      unde.sort((u, v) => u.cx - v.cx || u.cy - v.cy);
-      const { x: ramasa, cx, cy } = unde[0]!;
+      const stanga = Math.min(...unde.map((u) => u.cx));
+      const { x: ramasa, cx, cy } = unde.filter((u) => u.cx <= stanga + TOL_LOC).reduce((a, u) => (u.cy < a.cy ? u : a));
       return {
-        ok: false, motiv: `bucla de la ${ramasa.inel.d.toFixed(3)} mm de contur, lângă (${mm(cx)}, ${mm(cy)}), are ${lungimeBucla(ramasa.b).toFixed(3)} mm, `
+        ok: false, motiv: `bucla de la ${ramasa.inel.d.toFixed(3)} mm de contur, lângă (${mm(cx)}; ${mm(cy)}), are ${lungimeBucla(ramasa.b).toFixed(3)} mm, `
           + `mai puțin de ${BUCLA_COBORARE_MINIMA.toFixed(3)} mm (cât cea mai mică elice): pe ea, coborârea ar fi o plonjare, iar freza nu `
           + 'ajunge la ea de pe niciun inel tăiat; alege plonjarea sau o freză mai mică',
       };
