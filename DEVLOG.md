@@ -24695,3 +24695,34 @@ partea de relief a rândului 28, ADR 0382, cu recomandarea implementată; valori
 îmbinarea spre contur, anvelopa, relieful pe vector, trecerea), plus 22.B↑f-2 (proba din browser, otrăvurile, documentele).
 Otrăvurile `test/otravuri/22.B.py`: 40 / 40, martorul a scăpat (B02, echivalentă la prima rulare, mutată; B31 și B50, cu
 probe noi). Pornirea +6 B gzip (hash-uri), totalul +6,8 kB. Nu e unită în `main` și nu e publicată.
+
+## 2026-12-26 — Felia 3.By: plafoanele 3D și bazinul cotelor (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „You implement slice **3.By** […] **felia 9 din auditul din 21.12, „Plafoanele 3D și
+bazinul”** […] 1. VRML import with a visit counter […] 2. 16-bit PNG with the size checked first […] 3. The relief heights
+pool stops the other workers at the first failure.”
+
+**Started:** 26.12, 09:30.
+
+**Completed:** 26.12. Cele trei reparații, cu probele întâi (roșii pe `cf559288b`); ADR 0158. Ieșirile intrărilor normale,
+neschimbate. Otrăvurile: `test/otravuri/3.By.py`.
+
+## 2026-12-26 — Felia 3.By-2: reparațiile recenziei lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-2 […] recenzia lui 3.By (`2c4c24909`) confirmă că felia nu strică nimic […] Plafonul
+VRML lasă însă o trecere practică” (șase puncte: ponderea `Transform`, memoria PNG-ului pe 16 biți, blocurile și fișierul,
+proba bazinului, otrăvurile lipsă, PNG-ul pe 8 biți).
+
+**Started:** 26.12, 11:20.
+
+**Completed:** 26.12. Punctele 1–5, cu probele întâi (roșii pe `2c4c24909`); punctul 6, scris ca limită în ADR 0158, cu felia
+3.By-3 propusă. Otrăvurile: `test/otravuri/3.By.py`.
+
+## 2026-12-26 — Felia 3.By-3: a doua recenzie a lui 3.By (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „3.By-3: recenzia lui 3.By-2 (`5a8960991`) a găsit un lucru important adus de felie și
+trei găuri mai vechi, de aceeași natură” (ponderea 64, memoria parsării VRML, TIFF-ul ca relief, probe lipsă, mărunțișuri).
+
+**Started:** 26.12, 14:50.
+
+**Completed:** 26.12. Toate cele cinci puncte, cu probele întâi (roșii pe `5a8960991`). Otrăvurile: `test/otravuri/3.By-3.py`.
