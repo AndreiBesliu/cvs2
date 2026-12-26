@@ -46,3 +46,33 @@ test('SVG / PDF: legarea capetelor la rozeta de 20 000 de linii, sub 2,5 s, un s
   assert.equal(r!.rezultate, 0);
   assert.ok(ms < 2500, `${ms.toFixed(0)} ms`);
 });
+
+/** Două grămezi de capete cu cutiile aproape, dar niciun capăt al uneia aproape de al alteia (peste bugetul judecății). */
+const H = 0.005;
+const GRAMEZI = (i: number): readonly [number, number] => (i < N ? [0, 0] : i === N ? [H - 1e-6, H - 1e-6] : [H + 0.0069, -0.0069]);
+
+test('DXF: capete peste buget: bucățile rămân nelegate, spus în avertisment, în sub 3 s', () => {
+  let e = '';
+  for (let i = 0; i <= 2 * N; i++) {
+    const [x, y] = GRAMEZI(i), [u, v] = spita(i);
+    e += linie(x, y, x + 3 * u, y + 3 * v);
+  }
+  const b = octeti(dxf({ antet: [['$INSUNITS', 70, 4]], entitati: e }));
+  let r: ReturnType<typeof citesteDxf> | undefined;
+  const ms = cronometru(() => { r = citesteDxf(b); });
+  if (!r!.ok) assert.fail(r!.cod);
+  assert.equal(r!.avertismente['legare-sarita'], 1);
+  assert.equal(r!.cai.length, 2 * N + 1);
+  assert.ok(ms < 3000, `${ms.toFixed(0)} ms`);
+});
+
+test('SVG / PDF: capete peste buget: aceleași căi, marcate ca nelegate', () => {
+  const cai: CaleImport[] = [];
+  for (let i = 0; i <= 2 * N; i++) {
+    const [x, y] = GRAMEZI(i), [u, v] = spita(i);
+    cai.push({ inchis: false, varfuri: [{ p: { x, y }, s: { tip: 'L' } }, { p: { x: x + u, y: y + v }, s: { tip: 'L' } }] });
+  }
+  const r = leagaCapeteleImport(cai);
+  assert.equal(r.sarit, true);
+  assert.equal(r.cai, cai);
+});

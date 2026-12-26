@@ -25,6 +25,7 @@ export const enImport = {
   'import.leaga.gata': 'Joined: {n} paths, now {c}; closed: {i}.',
   'import.leaga.nimic': 'No pair of touching ends.',
   'import.leaga.t': 'Not joined: {n} points with three ends or more.',
+  'import.leaga.sarit': 'The ends were not joined: too many of them lie close together, and joining them would freeze the app.',
   'import.mediane': {
     one: '{n} centre line, cut on the line: a groove at most 1 mm deep (half the sheet, if thinner), in one pass',
     other: '{n} centre lines (open and loops), cut on the line: a groove at most 1 mm deep (half the sheet, if thinner), in one pass',
@@ -98,6 +99,7 @@ export const enImport = {
   'import.dxf.unitati-nedeclarate': { one: 'The file declares no units ($INSUNITS): choose them above (mm until you do)', other: 'The file declares no units ($INSUNITS): choose them above (mm until you do)' },
   'import.dxf.unitati-necunoscute': { one: 'The file\'s units ($INSUNITS) are not a workshop unit: choose them above (mm until you do)', other: 'The file\'s units ($INSUNITS) are not a workshop unit: choose them above (mm until you do)' },
   'import.dxf.deschise': { one: '{n} open path, to cut on the line', other: '{n} open paths, to cut on the line' },
+  'import.dxf.legare-sarita': { one: 'The ends on {n} layer were not joined: too many of them lie close together, and joining them would freeze the app', other: 'The ends on {n} layers were not joined: too many of them lie close together, and joining them would freeze the app' },
   'import.dxf.unite': { one: '{n} open piece joined end to end to its neighbour (same layer, ends at most 0.01 mm apart)', other: '{n} open pieces joined end to end into longer paths (same layer, ends at most 0.01 mm apart)' },
   'import.dxf.goluri': { one: '{n} gap of at most 0.01 mm between joined ends, closed with a line', other: '{n} gaps of at most 0.01 mm between joined ends, closed with a line' },
   'import.dxf.degenerate': { one: '{n} entity without length (or with radius 0) skipped', other: '{n} entities without length (or with radius 0) skipped' },

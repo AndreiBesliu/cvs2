@@ -33,7 +33,7 @@ test('aceleași grupuri ca la toate perechile, pe puncte dese, pe lanțuri și p
       chei.push(rnd() < 0.3 ? 'a' : 'b');
     }
     const g = grupeazaCapete(n, (j) => pct[j]!, tol, (j) => chei[j]!);
-    assert.deepEqual(g.map((m) => m.join(',')).sort(), toatePerechile(pct, chei, tol), `cazul ${caz}`);
+    assert.deepEqual(g!.map((m) => m.join(',')).sort(), toatePerechile(pct, chei, tol), `cazul ${caz}`);
   }
 });
 
@@ -46,7 +46,7 @@ test('40 000 de capete în același loc: cel mult 10 citiri de punct pe capăt',
   let citiri = 0;
   const n = 40_000;
   const g = grupeazaCapete(n, (j) => { citiri++; return { x: (j % 7) * 1e-4, y: (j % 5) * 1e-4 }; }, 0.01, () => '');
-  assert.equal(g.length, 1);
+  assert.equal(g!.length, 1);
   assert.ok(citiri <= 10 * n, String(citiri));
 });
 
@@ -54,7 +54,7 @@ test('două rozete la 0,012 mm una de alta (peste rezoluție): tot cel mult 10 c
   let citiri = 0;
   const n = 40_000;
   const g = grupeazaCapete(n, (j) => { citiri++; return { x: j % 2 === 0 ? 0 : 0.012, y: 0 }; }, 0.01, () => '');
-  assert.equal(g.length, 2);
+  assert.equal(g!.length, 2);
   assert.ok(citiri <= 10 * n, String(citiri));
 });
 
@@ -67,6 +67,15 @@ test('o bucată deja în grup se sare și când cutia ei e aproape, dar niciun c
   let citiri = 0;
   const n = 40_000;
   const g = grupeazaCapete(n, (j) => { citiri++; return pct(j); }, 0.01, () => '');
-  assert.equal(g.length, 1);
+  assert.equal(g!.length, 1);
   assert.ok(citiri <= 10 * n, String(citiri));
+});
+
+test('aranjamentul care cere toate perechile: peste buget, fără grupuri, în sub o secundă', () => {
+  // Grămada din colțurile unei bucăți și una aproape de cutia ei, dar de niciun capăt: fiecare din a doua o parcurge pe prima.
+  const N = 20_000, h = 0.005;
+  const pct = (j: number): Punct => (j < N ? { x: 0, y: 0 } : j === N ? { x: h - 1e-6, y: h - 1e-6 } : { x: h + 0.0069, y: -0.0069 });
+  const t = performance.now();
+  assert.equal(grupeazaCapete(2 * N + 1, pct, 0.01, () => ''), null);
+  assert.ok(performance.now() - t < 1000);
 });

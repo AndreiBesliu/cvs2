@@ -19,6 +19,8 @@ export type LegareImport = {
   readonly cai: readonly CaleImport[];
   /** Câte căi au intrat în căile legate, câte căi legate au ieșit, câte închise, câte puncte cu trei capete sau mai multe. */
   readonly legate: number; readonly rezultate: number; readonly inchise: number; readonly t: number;
+  /** Capetele sunt atât de dese, că legarea ar ține fila (felia 3.Bx-2): nimic nu s-a legat. */
+  readonly sarit?: true;
 };
 
 const dist = (p: Punct, q: Punct): number => Math.hypot(p.x - q.x, p.y - q.y);
@@ -46,6 +48,7 @@ export function leagaCapeteleImport(cai: readonly CaleImport[], peStraturi = fal
   };
   const strat = (j: number): string => (peStraturi ? (cai[des[j >> 1] as number] as CaleImport).nume ?? '' : '');
   const grupuri = grupeazaCapete(2 * n, capat, tol, strat);
+  if (!grupuri) return { cai, legate: 0, rezultate: 0, inchise: 0, t: 0, sarit: true };
   let t = 0;
   const partener = new Int32Array(2 * n).fill(-1);
   for (const m of grupuri) {

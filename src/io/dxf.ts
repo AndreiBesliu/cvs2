@@ -767,7 +767,8 @@ function lanturi(P: readonly Bucata[], n: Numaratoare): Lant[] {
     return j & 1 ? sfarsit(b) : inceput(b);
   };
   // Stratul e același pentru tot grupul (`leaga`), deci cheia e una.
-  const grupuri = grupeazaCapete(2 * k, capat, REZOLUTIE, () => '');
+  // Peste bugetul capetelor, bucățile stratului rămân nelegate, spus în avertismente.
+  const grupuri = grupeazaCapete(2 * k, capat, REZOLUTIE, () => '') ?? (n['legare-sarita']++, []);
   const partener = new Int32Array(2 * k).fill(-1);
   for (const m of grupuri) {
     if (m.length !== 2) continue;
