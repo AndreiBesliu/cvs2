@@ -111,6 +111,17 @@ test('profilul: refuzurile (închis, se întoarce pe X, fără lățime, un C de
   assert.match(motiv(deschis(A(0, 0, Math.tan((3 * Math.PI) / 8)), L(2, 0))), /se întoarce/);
 });
 
+test('extrudarea pe hârtie: un colț mai ascuțit decât limita (o agrafă de ~5,7°) se rotunjește în loc de vârful ramei', () => {
+  // Calea dus-întors cu vârful în (20, 11,25): t_in · t_out = −399 / 401 < −0,98, deci colțul e rotunjit (distanța la vârf).
+  const nx = 60, ny = 30, c = 0.5, v = strat(nx, ny, c, ID, { fel: 'extrudare', cale: deschis(L(0, 10.25), L(20, 11.25), L(0, 12.25)),
+    profil: semicerc(0, 0, 1), asezare: 'mijloc', colturi: 'ascutite', capete: 'drepte', start: 0, scara: 1 });
+  const la = (x: number, y: number): number => v[Math.floor(y / c) * nx + Math.floor(x / c)]!;
+  // La 0,75 mm de vârf, pe bisectoare: semicercul la 0,75 de mijloc (în ramă, distanța la laturi ar fi ~0,04, deci ~1).
+  assert.ok(Math.abs(la(20.75, 11.25) - Math.sqrt(1 - 0.75 * 0.75)) < 1e-6, `${la(20.75, 11.25)}`);
+  // La 2,25 mm, dincolo de jumătatea profilului: gol (în ramă, vârful ar ieși până la de zece ori jumătatea).
+  assert.ok(Number.isNaN(la(22.25, 11.25)), `${la(22.25, 11.25)}`);
+});
+
 test('extrudarea pe hârtie: semicercul pe o linie e cilindrul culcat, cu capetele drepte', () => {
   const nx = 200, ny = 120, c = 0.25;
   const v = strat(nx, ny, c, ID, {
@@ -325,10 +336,39 @@ test('două șine pe hârtie: două arce concentrice (R 10 și 16, un sfert) dau
   }, 2e-4, 1.3e-4);
 });
 
+test('două șine pe hârtie: profilul nesimetric merge de la prima șină la a doua; unde secțiunile se suprapun, câștigă cea mai înaltă', () => {
+  // Paralele, profilul o rampă (0, 0)–(4, 2): h = u / 2, u = 4w, scalat cu 6 / 4: z = 3w, w = (y − 3) / 6 de la prima șină.
+  comparaSine('rampa', strat(70, 26, 0.5, ID, { fel: 'sine', sina1: deschis(L(0, 3), L(30, 3)), sina2: deschis(L(0, 9), L(30, 9)),
+    profil: deschis(L(0, 0), L(4, 2)), inaltimeSine: 'scalata', start: 0, scara: 1 }), 70, 26, 0.5, ID,
+  (x, y) => (x >= 0 && x <= 30 && y >= 3 && y <= 9 ? (y - 3) / 2 : NaN), 1e-4);
+  // A doua șină se întoarce pe ea însăși: (40, 10) → (20, 10) → (40, 10); prima merge drept, (0, 0) → (40, 0). Prima jumătate:
+  // secțiunile de la (20s, 0) la (40 − 20s, 10), lungi; a doua: verticale, de 10, peste dreptunghiul x ∈ [20, 40]. Profilul, un
+  // semicerc de 6, scalat cu lungimea secțiunii: unde se suprapun, secțiunea lungă (din prima jumătate) e mai înaltă.
+  const v = strat(90, 24, 0.5, ID, { fel: 'sine', sina1: deschis(L(0, 0), L(40, 0)), sina2: deschis(L(40, 10), L(20, 10), L(40, 10)),
+    profil: semicerc(0, 0, 3), inaltimeSine: 'scalata', start: 0, scara: 1 });
+  let suprapuse = 0;
+  comparaSine('întoarsă', v, 90, 24, 0.5, ID, (x, y) => {
+    if (y < 0 || y > 10) return NaN;
+    const w = y / 10, h = 3 * Math.sqrt(Math.max(0, 1 - (2 * w - 1) ** 2));
+    let best = NaN, n = 0;
+    const den = 20 - 40 * w;
+    if (Math.abs(den) > 1e-9) {
+      const t = (x - 40 * w) / den;
+      if (t >= 0 && t <= 1) { best = (h * Math.hypot(40 - 40 * t, 10)) / 6; n++; }
+    }
+    if (x >= 20 && x <= 40) { const a = (h * 10) / 6; best = best === best && best > a ? best : a; n++; }
+    if (n === 2) suprapuse++;
+    return best;
+  }, 1e-4);
+  assert.ok(suprapuse > 100, `doar ${suprapuse} celule suprapuse`);
+});
+
 test('două șine: refuzurile (o șină închisă, o șină fără lungime)', () => {
   const g = { nx: 20, ny: 20, celula: 0.5 }, p = semicerc(0, 0, 2);
   const r1 = stratDinVectori(g, ID, { fel: 'sine', sina1: inchis(L(0, 0), L(5, 0), L(2, 3)), sina2: deschis(L(0, 5), L(5, 5)), profil: p, inaltimeSine: 'scalata', start: 0, scara: 1 });
   assert.ok(!r1.ok && r1.cod === 'sina-inchisa', JSON.stringify(r1));
+  const r1b = stratDinVectori(g, ID, { fel: 'sine', sina1: deschis(L(0, 5), L(5, 5)), sina2: inchis(L(0, 0), L(5, 0), L(2, 3)), profil: p, inaltimeSine: 'scalata', start: 0, scara: 1 });
+  assert.ok(!r1b.ok && r1b.cod === 'sina-inchisa', JSON.stringify(r1b));
   const r2 = stratDinVectori(g, ID, { fel: 'sine', sina1: deschis(L(1, 1), L(1, 1)), sina2: deschis(L(0, 5), L(5, 5)), profil: p, inaltimeSine: 'scalata', start: 0, scara: 1 });
   assert.ok(!r2.ok && r2.cod === 'sina-lungime', JSON.stringify(r2));
 });

@@ -10,7 +10,7 @@ import { reliefInBazin } from '../../src/jobs/bazinRelief.ts';
 import type { RaspunsRelief, Vectori } from '../../src/jobs/calculRelief.ts';
 import { hartaDinText } from '../../src/relief/harta.ts';
 import { daleDinHarta, grilaDinDale } from '../../src/relief/strat.ts';
-import { spreGrila } from '../../src/relief/vectori.ts';
+import { spreGrila, stratDinVectori } from '../../src/relief/vectori.ts';
 import type { Contur, Varf } from '../../src/geom/conturBaza.ts';
 import type { Matrice } from '../../src/geom/matrice.ts';
 import { incarca } from '../../src/model/incarcare.ts';
@@ -100,6 +100,25 @@ test('din-vectori: extrudarea și Spin-ul pe relieful rotit și oglindit, prin w
       assert.ok(Math.abs(q - e) <= 3 / 65535 + 1e-6, `spin: celula (${i}, ${j}): ${q}, oracolul ${e}`);
     }
   }
+});
+
+test('din-vectori: pe un relief mărit de 2 ori și rotit cu 90°, grila e la scara foii (celula × 2), ca partea pură', async () => {
+  const m: Matrice = { a: 0, b: 2, c: -2, d: 0, e: 40, f: 5 }, nx = 64, ny = 48, c = 0.25, G = spreGrila(m);
+  if (!G) assert.fail('matricea nu e similitudine');
+  // Două șine paralele, cu un semicerc: pe foaie, la 6 mm una de alta, peste relief (pe foaie, x ∈ [16, 40], y ∈ [5, 37]).
+  const v: Vectori = { fel: 'sine', sina1: deschis(L(20, 10), L(20, 30)), sina2: deschis(L(26, 10), L(26, 30)), profil: deschis(A(0, 0, -1), L(6, 0)),
+    inaltimeSine: 'scalata', start: 0, scara: 1 };
+  const z = valori(await cerere(nx, ny, c, m, v), nx, ny), pur = stratDinVectori({ nx, ny, celula: c * 2 }, G, v);
+  if (!pur.ok) assert.fail(pur.motiv);
+  const tol = 3 / 65535 + 1e-6;
+  let pline = 0;
+  for (let k = 0; k < nx * ny; k++) {
+    const a = z[k]!, b = pur.valori[k]!;
+    if (Number.isNaN(b)) { assert.ok(Number.isNaN(a), `celula ${k} trebuia goală`); continue; }
+    assert.ok(Math.abs(a - b) <= tol, `celula ${k}: ${a}, partea pură ${b}`);
+    pline++;
+  }
+  assert.ok(pline > 200, `doar ${pline} celule pline`);
 });
 
 test('din-vectori: refuzurile (profilul care nu e grafic, vectorii în afara reliefului, grila) sunt `forma` / `celula`, cu codul nucleului', async () => {

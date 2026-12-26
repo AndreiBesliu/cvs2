@@ -23,6 +23,9 @@ function doc() {
       { id: 'pb', operatii: [], radacina: { tip: 'element', id: 'b', matrice: I, forma: linie(0, 1, 4, 3) } },
       { id: 'pc', operatii: [], radacina: { tip: 'element', id: 'c', matrice: I, forma: { tip: 'cerc', raza: 2 } } },
       { id: 'pd', operatii: [], radacina: { tip: 'element', id: 'd', matrice: I, forma: linie(0, 6, 5, 7) } },
+      { id: 'pm', operatii: [], radacina: { tip: 'grup', id: 'm', matrice: I, copii: [
+        { tip: 'element', id: 'm1', matrice: I, forma: relief }, { tip: 'element', id: 'm2', matrice: I, forma: linie(0, 8, 5, 9) },
+      ] } },
       { id: 'pg', operatii: [], radacina: { tip: 'grup', id: 'g', matrice: I, copii: [
         { tip: 'element', id: 'g1', matrice: I, forma: linie(0, 0, 1, 1) },
         { tip: 'element', id: 'g2', matrice: I, forma: linie(2, 0, 3, 1) },
@@ -32,6 +35,7 @@ function doc() {
       { id: 'ir', piesa: 'pr', x: 0, y: 0, rotire: 0 }, { id: 'ia', piesa: 'pa', x: 0, y: 0, rotire: 0 },
       { id: 'ib', piesa: 'pb', x: 0, y: 0, rotire: 0 }, { id: 'ic', piesa: 'pc', x: 9, y: 9, rotire: 0 },
       { id: 'ig', piesa: 'pg', x: 0, y: 0, rotire: 0 }, { id: 'id', piesa: 'pd', x: 0, y: 0, rotire: 0 },
+      { id: 'im', piesa: 'pm', x: 0, y: 0, rotire: 0 },
     ] }],
   });
   if (!r.ok) assert.fail(r.motiv);
@@ -40,7 +44,8 @@ function doc() {
 
 test('vectorii aleși: în ordinea alegerii, fără relief și fără dubluri, cu contururile lor', () => {
   const d = doc(), f = d.foi[0];
-  assert.deepEqual(vectoriAlesi(d, f, ['ib', 'ir', 'ia', 'ib', 'ic', 'ig', 'inexistent']), [
+  // „im” are un relief și o linie: e relieful, deci nu intră printre vectori.
+  assert.deepEqual(vectoriAlesi(d, f, ['ib', 'ir', 'im', 'ia', 'ib', 'ic', 'ig', 'inexistent']), [
     { instanta: 'ib', contururi: 1, deschise: 1 }, { instanta: 'ia', contururi: 1, deschise: 1 },
     { instanta: 'ic', contururi: 1, deschise: 0 }, { instanta: 'ig', contururi: 2, deschise: 2 },
   ]);
