@@ -85,6 +85,8 @@ export const roProiecte = {
   'proiecte.cip.salvat': 'Salvat în „{fisier}”',
   'proiecte.cip.voie': 'Browserul nu mi-a dat voie să scriu în „{fisier}”. Apasă din nou Ctrl+S și alege „Permite”, sau salvează-l din „Proiectele”.',
   'proiecte.cip.scriere': 'N-am putut scrie în fișierul „{fisier}”: {detaliu}',
+  'proiecte.pleaca': 'Ai modificări care nu sunt salvate: dacă treci pe alt proiect, se pierd.',
+  'proiecte.pleaca.da': 'Deschide oricum',
   'proiecte.pe-disc': 'Fișierul „{fisier}” s-a schimbat pe disc de la ultima salvare făcută de aici. Dacă scriu peste el, ce e în el acum se pierde.',
   'proiecte.pe-disc.nota': 'Ca să vezi întâi ce e în el, adu-l cu „Deschide un fișier…”: intră în listă ca proiect nou.',
   'proiecte.pe-disc.scrie': 'Scrie peste',

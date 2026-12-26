@@ -82,6 +82,8 @@ export const enProiecte = {
   'proiecte.cip.salvat': 'Saved to “{fisier}”',
   'proiecte.cip.voie': 'The browser did not let me write to “{fisier}”. Press Ctrl+S again and choose “Allow”, or save it from “Projects”.',
   'proiecte.cip.scriere': 'Could not write to the file “{fisier}”: {detaliu}',
+  'proiecte.pleaca': 'You have changes that are not saved: switching projects loses them.',
+  'proiecte.pleaca.da': 'Open anyway',
   'proiecte.pe-disc': 'The file “{fisier}” has changed on disk since the last save made from here. If I write over it, what is in it now is lost.',
   'proiecte.pe-disc.nota': 'To see what is in it first, bring it in with “Open a file…”: it enters the list as a new project.',
   'proiecte.pe-disc.scrie': 'Write over it',

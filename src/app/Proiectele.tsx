@@ -67,7 +67,7 @@ function Miniatura({ p }: { readonly p: ProiectListat }): ReactNode {
   );
 }
 
-export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
+export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, nesalvat, acceptaPlecarea, onInchide, desen, fisierLasat, numeActiune, cerere, config = null, trimite = null }: {
   /** Configurația instanței: cu ea și cu contul deschis, fereastra arată și proiectele din cont (ADR 0371, felia 15.C↑e-3). */
   readonly config?: Config | null;
   /** Ce se cere la deschidere (Ctrl+S): panoul „Salvează ca fișier…” al proiectului filei, ori întrebarea fișierului schimbat pe disc. */
@@ -89,6 +89,10 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   readonly lucrare: boolean;
   /** Ultima salvare pornită a proiectului filei, cu nota ei din listă: fila nu pleacă pe alt proiect înaintea ei. */
   readonly asteaptaSalvarea: () => Promise<unknown>;
+  /** Documentul filei nu e (încă) în browser: la „Deschide” alt proiect, întrebare întâi (felia 3.Bv). */
+  readonly nesalvat: () => boolean;
+  /** Omul pleacă oricum: browserul nu mai întreabă a doua oară. */
+  readonly acceptaPlecarea: () => void;
   readonly onInchide: () => void;
 }): ReactNode {
   useLimba();
@@ -102,6 +106,8 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   const [stare, setStare] = useState('');
   /** Proiectul șters pentru care se întreabă „Ștergi de tot?”. */
   const [intrebare, setIntrebare] = useState<string | null>(null);
+  /** Proiectul pe care fila vrea să treacă, cât se întreabă ce se face cu munca nesalvată (felia 3.Bv). */
+  const [pleaca, setPleaca] = useState<string | null>(null);
   /** Proiectul care se redenumește acum, cu textul din câmp și greșeala lui. */
   const [redenumit, setRedenumit] = useState<{ readonly id: string; readonly text: string; readonly gresit: boolean } | null>(null);
   const [numeNouScris, setNumeNouScris] = useState('');
@@ -216,10 +222,17 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   // Escape renunță întâi la redenumire (câmpul îl oprește), apoi închide fereastra, oriunde ar fi focusul.
   useEscapeFereastra(onInchide);
 
-  /** Fila pleacă pe alt proiect abia după salvarea celui de acum; o salvare căzută nu o ține pe loc (e spusă în bară). */
+  /** Fila pleacă pe alt proiect abia după salvarea celui de acum; ce rămâne nesalvat se întreabă întâi. */
   const pleacaPe = (id: string): void => {
     setOcupat(true);
-    void asteaptaSalvarea().catch(() => undefined).then(() => { treciPeProiect(id); });
+    void asteaptaSalvarea().catch(() => undefined).then(() => {
+      if (!nesalvat()) {
+        treciPeProiect(id);
+        return;
+      }
+      setOcupat(false);
+      setPleaca(id);
+    });
   };
   const creeaza = (ev: FormEvent): void => {
     ev.preventDefault();
@@ -249,7 +262,7 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
   };
   const nereusit = (e: unknown): void => { setEroare(t('proiecte.nereusit', { motiv: motiv(e) })); };
   const reciteste = (): Promise<void> => Promise.all([citesteLista(prefix, idProiect), citesteLegate()]).then(([l, leg]) => { setLegaturi(leg); setToate(l); });
-  const curata = (): void => { setEroare(''); setStare(''); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); };
+  const curata = (): void => { setEroare(''); setStare(''); setPleaca(null); setIntrebare(null); setFisier(null); setVersiuni(null); setSchimbat(null); setConflict(null); };
   /** O cerere a proiectelor din cont, prin bucata contului (cu contul deschis aici). */
   const cheama = (c: CerereProiecte): Promise<unknown> => (config !== null && uid !== null
     ? import('./PanouCont.tsx').then((m) => m.cheamaProiectele(config, uid, c))
@@ -506,6 +519,15 @@ export function Proiectele({ idProiect, lucrare, asteaptaSalvarea, onInchide, de
             <div className="proiect-butoane">
               <button type="button" data-buton="lasat-deschide" onClick={() => { setLasat(null); aduFisierul(lasat); }}>{t('proiecte.fisier.lasat.da')}</button>
               <button type="button" data-buton="lasat-renunta" onClick={() => { setLasat(null); }}>{t('proiecte.renunta')}</button>
+            </div>
+          </div>
+        ) : null}
+        {pleaca !== null ? (
+          <div className="proiecte-fisier" data-testid="proiecte-pleaca" role="group" aria-labelledby="proiecte-pleaca-text">
+            <p id="proiecte-pleaca-text">{t('proiecte.pleaca')}</p>
+            <div className="proiect-butoane">
+              <button type="button" data-buton="pleaca-da" onClick={() => { acceptaPlecarea(); treciPeProiect(pleaca); }}>{t('proiecte.pleaca.da')}</button>
+              <button type="button" data-buton="pleaca-renunta" autoFocus onClick={() => { setPleaca(null); }}>{t('proiecte.renunta')}</button>
             </div>
           </div>
         ) : null}

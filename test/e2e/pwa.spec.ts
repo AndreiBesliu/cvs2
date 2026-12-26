@@ -4,7 +4,7 @@
  * `no-store` pe tot) și un context nou, deci nicio înregistrare nu trece dintr-o probă în alta sau dintr-o rulare în alta.
  */
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { deschideMeniulContului } from './ajutor-panza.ts';
+import { adauga, deschideMeniulContului } from './ajutor-panza.ts';
 import { copieDist, PAGINA_HANDLER, pornesteServer, publicareSimulata, type Redenumire, type ServerPwa } from './server-pwa.ts';
 
 test.use({ locale: 'ro-RO' });
@@ -415,6 +415,48 @@ test('actualizarea așteaptă lucrarea de pe mașină (ADR 0132 §6): „Reînca
     await page.locator('[data-masina="opreste"]').click();
     await expect(buton).toHaveText('Reîncarcă');
     await expect(buton).toBeEnabled();
+  } finally {
+    await inchide();
+  }
+});
+
+test('actualizarea cu muncă nesalvată: „Reîncarcă” întreabă întâi; „Anulează” rămâne, „OK” reîncarcă fără a doua întrebare (felia 3.Bv)', async ({ browser }) => {
+  const { page, server, inchide } = await deschide(browser);
+  try {
+    await page.goto('/');
+    await workerActiv(page);
+    await page.reload();
+    expect(await controlata(page)).toBe(true);
+    server.sw(`${(await (await page.request.get('/sw.js')).text())}${V2}`);
+    await page.reload();
+    const anunt = page.getByTestId('actualizare');
+    await expect(anunt).toBeVisible({ timeout: 20_000 });
+    await page.evaluate(() => {
+      const vechi = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...a: Parameters<typeof vechi>) {
+        if (this.name === 'versiuni') throw new DOMException('discul e plin (probă)', 'QuotaExceededError');
+        return vechi.apply(this, a);
+      };
+    });
+    await adauga(page, 'cerc');
+    await expect(page.getByTestId('proiect')).toContainText('Salvarea n-a mers');
+    // Întâi „rămân” (Cancel), apoi „reîncarcă”: a doua întrebare a browserului (beforeunload) nu mai vine.
+    const intrebari: string[] = [];
+    let accepta = false;
+    page.on('dialog', (d) => { intrebari.push(`${d.type()}: ${d.message()}`); void (accepta ? d.accept() : d.dismiss()); });
+    let navigari = 0;
+    page.on('framenavigated', (f) => { if (f === page.mainFrame()) navigari++; });
+    await anunt.getByRole('button', { name: 'Reîncarcă' }).click();
+    await expect.poll(() => intrebari.length).toBe(1);
+    expect(intrebari[0]).toMatch(/^confirm: .*nesalvate/);
+    await page.waitForTimeout(1000);
+    expect(navigari).toBe(0);
+    await expect(anunt).toContainText('Versiune nouă gata');
+    accepta = true;
+    await anunt.getByRole('button', { name: 'Reîncarcă' }).click();
+    await expect.poll(() => navigari, { timeout: 20_000 }).toBe(1);
+    expect(intrebari.length).toBe(2);
+    expect(intrebari[1]).toMatch(/^confirm: /);
   } finally {
     await inchide();
   }

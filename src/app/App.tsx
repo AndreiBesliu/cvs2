@@ -356,6 +356,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const depozit = useRef<DepozitProiect | null>(proiect.mod === 'scriitor' ? proiect.depozit : null);
   /** Ultimul document venit din bază (la deschidere sau de la fila care scrie): nu se salvează înapoi. */
   const dinBaza = useRef<Document>(docPornire);
+  /** Ce e sigur în browser (scris de fila asta sau venit din bază): alt document pe planșă e muncă nesalvată (felia 3.Bv). */
+  const salvat = useRef<Document>(docPornire);
+  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. */
+  const plecare = useRef(false);
   // Acțiunile citesc și scriu starea sincron: referința ține mereu ultima valoare, starea React redesenează.
   const indexActiva = indexFoaieActiva(istoric.doc, foaieAleasa);
   const idActiva = istoric.doc.foi[indexActiva]?.id ?? '';
@@ -660,6 +664,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
    */
   const dinBazaNou = (d: Document): void => {
     dinBaza.current = d;
+    salvat.current = d;
     cerereExport.current++;
     opresteSimularea();
     opresteExportul();
@@ -955,6 +960,19 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     return [elemente.map((e) => e.idLume), elemente.length > 0 ? cutie : null] as const;
   }, [selectieValida, harti]);
 
+  const nesalvat = (): boolean => curenta.current.istoric.doc !== salvat.current;
+  // Închiderea sau reîncărcarea filei, cu muncă nesalvată: browserul întreabă (felia 3.Bv), și când fila nu scrie deloc
+  // (proiectul nu se deschide, fără memorie, conflict) sau salvarea a căzut.
+  useEffect(() => {
+    const laPlecare = (e: BeforeUnloadEvent): void => {
+      if (plecare.current || !nesalvat()) return;
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', laPlecare);
+    return () => { window.removeEventListener('beforeunload', laPlecare); };
+  }, []);
+
   // Salvarea: fiecare document nou (după o comandă, o anulare sau o refacere) pleacă în IndexedDB, doar din fila care scrie.
   useEffect(() => {
     const dep = depozit.current;
@@ -965,11 +983,12 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     const actiune = actiuneScrisa.current;
     // Lista proiectelor ține minte când a fost salvat fiecare, ce acțiune a scris versiunea (ADR 0370 §5) și, puțin după,
     // desenul foii lui active (§1): la cerere, în afara pornirii. Cine așteaptă salvarea așteaptă și nota ei.
-    const cuNota = scrisa.then(() => import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)).catch(() => undefined));
+    // Un document întrecut de altul mai nou n-are versiunea lui: nota o scrie cel care l-a întrecut.
+    const cuNota = scrisa.then((scris) => (scris === doc ? import('./proiecteBaza.ts').then((m) => m.dupaSalvare(idProiect, Date.now(), t('proiecte.prefix'), doc, indexActiva, actiune)).catch(() => undefined) : undefined));
     cuNota.catch(() => undefined);
     salvare.current = cuNota;
     scrisa.then(
-      () => { setEroareSalvare(null); },
+      (scris) => { salvat.current = scris; setEroareSalvare(null); },
       (e: unknown) => {
         jurnal.adauga('salvare', e);
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
@@ -1013,15 +1032,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
         if (eroareDeMediu(e)) jurnal.adaugaLocala('salvare', e);
         else jurnal.adauga('salvare', e);
       };
-      // Întâi coșul proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe
-      // care nu le mai folosește nimeni pleacă apoi, la curățarea lor.
-      void import('./proiecteBaza.ts').then((m) => m.golesteCosul(Date.now(), t('proiecte.prefix'))).catch(cadere).then(() => {
-        import('./imaginiFoaie.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-        // Dalele și hărțile reliefurilor nefolosite (ADR 0310 §2), la fel.
-        import('./reliefStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-        // Rețelele modelelor 3D nefolosite (ADR 0350 §2), la fel.
-        import('./modelStocare.ts').then((m) => m.curataLaPornire(curenta.current.istoric.doc)).catch(cadere);
-      });
+      // Coșul proiectelor, apoi resursele nefolosite (`curatareResurse.ts`), la cerere.
+      void import('./curatareResurse.ts').then((m) => m.curataLaPornire({ doc: () => curenta.current.istoric.doc, idProiect, prefix: t('proiecte.prefix'), cadere })).catch(cadere);
     }, 10_000);
     return () => { clearTimeout(ceas); };
   }, [mod, jurnal]);
@@ -1728,7 +1740,14 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
             {t('actualizare.gata')}
             {lucrare
               ? <button type="button" disabled title={t('actualizare.dupa-lucrare.titlu')}>{t('actualizare.dupa-lucrare')}</button>
-              : <button type="button" onClick={aplicaActualizare}>{t('eroare.reincarca')}</button>}
+              : <button type="button" onClick={() => {
+                // Întâi salvarea; ce rămâne nesalvat (fila care nu scrie, salvarea căzută) se întreabă (felia 3.Bv), înainte
+                // de a schimba workerul: după el, „rămân” ar lăsa pagina veche sub un worker nou.
+                void salvare.current.catch(() => undefined).then(() => {
+                  if (nesalvat() && !(plecare.current = window.confirm(t('actualizare.nesalvat')))) return;
+                  aplicaActualizare();
+                });
+              }}>{t('eroare.reincarca')}</button>}
           </span>
         );
       case 'foaia': {
@@ -2145,7 +2164,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
       {abonament && <PanouAbonament onInchide={() => { setAbonament(false); setIntoarcereAbonament(null); }} {...(intoarcereAbonament === null ? {} : { intoarcere: intoarcereAbonament })} config={config.ok ? config.config : null} />}
       {setari && <Setari onInchide={() => { setSetari(false); }} config={config.ok ? config.config : null} />}
       {proiecte && (
-        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
+        <Proiectele idProiect={idProiect} lucrare={lucrare} asteaptaSalvarea={() => salvare.current} nesalvat={nesalvat} acceptaPlecarea={() => { plecare.current = true; }} numeActiune={numeActiune} fisierLasat={fisierProiect} cerere={cerereProiecte}
           config={config.ok ? config.config : null}
           onInchide={() => { setProiecte(false); setFisierProiect(null); setCerereProiecte(null); }} desen={mod === 'scriitor' ? { doc, indexFoaie: indexActiva } : null}
           trimite={stareActiune('export.trimite').ok ? () => { deschideExportul('export.trimite'); } : null} />

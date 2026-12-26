@@ -1,0 +1,56 @@
+/**
+ * Curățarea de la pornire a resurselor nefolosite (imaginile de pe foi, ADR 0272 §2; reliefurile, ADR 0310 §2; rețelele
+ * modelelor 3D, ADR 0350 §2), o dată, în fila care scrie. Folosite sunt cele ale documentului de acum, ale fiecărei versiuni
+ * păstrate a fiecărui proiect (ADR 0370 §7) și ale piesei ținute în clipboard (ADR 0254 §3): lipită mai târziu, își cere
+ * relieful sau modelul. Fiecare versiune se citește o singură dată (felia 3.Bv).
+ *
+ * **Cât altă filă scrie un proiect, curățarea se amână** (felia 3.Bv): în stiva ei de anulare pot fi piese pe care niciun
+ * document păstrat nu le mai numește, iar Ctrl+Z le-ar aduce înapoi fără relief. O filă nouă curăță la pornirea următoare.
+ */
+import type { Document } from '../model/document.ts';
+import { plicDin } from '../model/clipboard.ts';
+import { citestePlic } from './clipboardTinut.ts';
+import { curata as curataImaginile, PASTRATA_CEL_PUTIN_MS, surseDinObiect, surseFolosite } from './imaginiFoaie.ts';
+import { curataModele, modeleDinObiect } from './modelStocare.ts';
+import { numeBlocare } from './proiectFila.ts';
+import { citesteVersiunile } from './proiectLocal.ts';
+import { golesteCosul } from './proiecteBaza.ts';
+import { curataReliefuri, hartiDinObiect, hartiFolosite } from './reliefStocare.ts';
+
+/** Altă filă scrie un proiect (are blocarea de scriitor, alta decât a proiectului filei). Fără Web Locks, nu se poate ști. */
+async function altaFilaScrie(idProiect: string): Promise<boolean> {
+  const locks = (navigator as Navigator & { locks?: LockManager }).locks;
+  if (!locks) return false;
+  const tinute = (await locks.query()).held ?? [];
+  const aMea = numeBlocare(idProiect), oricare = numeBlocare('');
+  return tinute.some((l) => l.name !== undefined && l.name !== aMea && l.name.startsWith(oricare.slice(0, -1)));
+}
+
+/**
+ * `doc`: documentul filei, citit când se curăță. `cadere` primește ce nu merge, fără să oprească restul. Întâi coșul
+ * proiectelor (ADR 0370 §8): cele șterse de 30 de zile pleacă de tot, cu versiunile lor; resursele pe care nu le mai
+ * folosește nimeni pleacă apoi.
+ */
+export async function curataLaPornire(o: {
+  readonly doc: () => Document; readonly idProiect: string; readonly prefix: string; readonly cadere: (e: unknown) => void;
+}): Promise<void> {
+  await golesteCosul(Date.now(), o.prefix).catch(o.cadere);
+  if (await altaFilaScrie(o.idProiect)) return;
+  const doc = o.doc();
+  const imagini = surseFolosite([doc]), reliefuri = hartiFolosite([doc]), modele = new Set<string>();
+  modeleDinObiect(doc, modele);
+  const aduna = (text: unknown): void => {
+    if (typeof text !== 'string' || !/"(imagini|relief|model)"/.test(text)) return;
+    let d: unknown;
+    try { d = JSON.parse(text); } catch { return; }
+    surseDinObiect(d, imagini);
+    hartiDinObiect(d, reliefuri);
+    modeleDinObiect(d, modele);
+  };
+  aduna(plicDin(citestePlic())?.fragment);
+  await citesteVersiunile(aduna);
+  // Fiecare bază pe rând, fiecare cu căderea ei.
+  await curataImaginile(imagini, Date.now() - PASTRATA_CEL_PUTIN_MS).catch(o.cadere);
+  await curataReliefuri(reliefuri).catch(o.cadere);
+  await curataModele(modele).catch(o.cadere);
+}
