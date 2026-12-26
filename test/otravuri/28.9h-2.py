@@ -23,7 +23,7 @@ o('A04', D, "{t('export.rezumat.scula.rand', { numar: s.numar, nume: numeFrezaAf
   'Rezumatul cu numele din program')
 o('A05', 'src/ui/FisaLucruTipar.tsx', "<td data-coloana=\"freza\">{numeFrezaAfisat(s.nume)}</td>", "<td data-coloana=\"freza\">{s.nume}</td>", 'e2e',
   'fișa cu numele din program')
-o('A06', A, "  const ale = limba() === 'ro' ? avertismente.map(cuVirgulaZecimala) : [...avertismente];", "  const ale = [...avertismente];", 'e2e',
+o('A06', D, "const r = motivPeInteles(a, nume, la, limba === 'ro' && !traduse.includes(a));", "const r = motivPeInteles(a, nume, la, false);", 'e2e',
   'avertismentele cu punct zecimal în română')
-o('A07', D, "                        {avertismentePeInteles(stare.avertismente).map((a, k) => (", "                        {stare.avertismente.map((x) => ({ text: x, cheie: null as string | null })).map((a, k) => (", 'e2e',
+o('A07', D, "                        {avertismentePeInteles(stare.avertismente, stare.traduse ?? []).map((a, k) => (", "                        {stare.avertismente.map((x) => ({ text: x, cheie: null as string | null })).map((a, k) => (", 'e2e',
   'avertismentele crude, cu id-uri')

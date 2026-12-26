@@ -12,7 +12,7 @@ export { ADAOS_IMPLICIT } from '../model/document.ts';
 // Valorile implicite ale texturii (ADR 0307, felia 17.A↑d), comune ferestrei exportului și rolului din panou.
 export { ADANCIME_TEXTURA, pasLateralTextura, samantaUrmatoare, texturaImplicita } from '../model/texturaDoc.ts';
 // Câte celule are pasul lateral al liniilor aliniate (ADR 0314): aceeași regulă ca lucrarea, pentru nota pasului folosit.
-export { celuleAliniate } from '../cam/celuleAliniate.ts';
+export { celuleAliniate, felPasAliniat } from '../cam/celuleAliniate.ts';
 // Implicitele incrustațiilor (ADR 0170 în V, ADR 0171 cu pereți drepți), pentru rândurile lor din fereastra exportului.
 export { INCRUSTATIE_DREAPTA_IMPLICITA, INCRUSTATIE_IMPLICITA, LATIME_UMAR_IMPLICITA } from '../model/document.ts';
 // Banda dopului în V (ADR 0172): lățimea cea mai mică, rotunjirea ei arătată, punțile implicite și ce rămâne sub fața coborâtă.
@@ -208,6 +208,8 @@ export type RezultatExport =
   /** `avertismente`: ce s-a făcut altfel decât s-a cerut, fără să fie o greșeală (intrarea omisă, ADR 0030 §3). */
   | {
     readonly ok: true; readonly program: ProgramExportat; readonly avertismente: readonly string[]; readonly rezumat: RezumatJob;
+    /** Care dintre avertismente sunt deja în limba omului (al pieselor desprinse): numerele lor nu se mai schimbă. */
+    readonly traduse?: readonly string[];
     /** Fișierele de descărcat: unul, sau câte unul pe sculă (ADR 0084); `program` e primul. */
     readonly fisiere: readonly FisierExportat[];
     /**

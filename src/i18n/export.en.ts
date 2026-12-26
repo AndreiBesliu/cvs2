@@ -139,6 +139,9 @@ export const enExport = {
   'export.nume-fisier.titlu': 'The name of the exported files: the program, the per-bit files, the plugs and the sheets archive all start from it.',
   'export.nume-fisier.rezultat': 'downloads as {nume}',
   'export.nume-fisier.scurt': '{post} reads only short names from a USB stick: the file is called {nume}.',
+  // On RichAuto, with several files, the names that come out (28.9↑h-3, M3).
+  'export.nume-fisier.scurt.freze': '{post} reads only short names from a stick: the files are called {nume}, one per cutter.',
+  'export.nume-fisier.scurt.foi': '{post} reads only short names from a stick: the archive is called {nume}, with each sheet in its own folder (F1, F2…).',
   'export.nume-fisier.gol': 'The file name is empty: type a name.',
   'export.nume-fisier.lung': 'The file name is longer than {max} characters.',
   'export.nume-fisier.caractere': 'The file name has characters file systems refuse: < > : " / \\ | ? * or control characters.',
@@ -876,7 +879,7 @@ export const enExport = {
   'export.grup.aer': 'Safe Z and parking',
   'export.grup.aer.text': 'How high the bit travels above the sheet between cuts, and where the machine stops at the end. A higher safe Z clears the clamps, but every descent through the air, at the plunge rate, takes longer.',
   'export.grup.setari': 'What else the program writes',
-  'export.grup.setari.text': 'Spindle, feed and safe Z are fixed for now. The machine settings ($$) only feed the time estimate.',
+  'export.grup.setari.text': 'Spindle speed, feed and plunge belong to each cutter, and the safe Z is the one above. The machine settings ($$) give the time estimate and the limits for a low spindle speed ($30) and the top speed; they do not change the program.',
   'export.grup.taietura': 'Cut type',
   'export.grup.taietura.text': 'What the bit does with the shape: outside cuts it out (the part stays inside), inside makes a hole, on line follows the drawing itself.',
   'export.grup.freza': 'Bit',
@@ -904,6 +907,8 @@ export const enExport = {
   'export.grup.rest': 'Rest machining',
   'export.grup.rest.text': 'After the operation bit, each smaller bit works only where that one could not reach: corners, narrow strips.',
   'export.grup.gaurire': 'How it drills',
+  // On a helix (28.9↑h-3, M6), the helix text, not the pecking one.
+  'export.grup.gaurire.text.elice': 'A circle bigger than the cutter (up to twice its diameter) is cut as a helix: the cutter goes down by the step on every turn, then makes one turn at the bottom, without lifting.',
   'export.grup.gaurire.text': 'Drilling goes down by the step and lifts 1 mm after each step; on every Nth step it leaves the hole completely.',
   'export.grup.fund': 'Flat bottom',
   'export.grup.fund.text': 'Where the shape is wider than the V at the maximum depth, a straight bit clears the flat bottom first.',
@@ -1154,6 +1159,13 @@ export const enExport = {
     one: 'Through the cell centres: the step used is {mm} mm, one cell of {c} mm (rounded down).',
     other: 'Through the cell centres: the step used is {mm} mm, {n} cells of {c} mm (rounded down).',
   },
+  // A whole number of cells, no parenthesis (28.9↑h-3, M5).
+  'export.relief.pas-folosit.exact': {
+    one: 'Through the cell centres: the step used is {mm} mm, one cell of {c} mm.',
+    other: 'Through the cell centres: the step used is {mm} mm, {n} cells of {c} mm.',
+  },
+  // Below one cell: a whole one (28.9↑h-3, M5).
+  'export.relief.pas-folosit.marit': 'Through the cell centres: the step used is {mm} mm, one cell of {c} mm (raised to one cell: the cusp comes out higher than asked).',
   'export.relief.creasta': 'Scallop on a flat, between two lines: {mm} mm.',
   'export.relief.adaos.titlu': 'How much wood stays over the relief after roughing, from 0 to 10 mm; on a slope a little more stays vertically.',
   'export.relief.margine.titlu': 'With the wall kept, the cutter does not cut the board face around the relief; past the edge, it goes out by its radius.',

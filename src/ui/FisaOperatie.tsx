@@ -153,7 +153,7 @@ export interface ContextFisa {
   /** Frezele de rest ale buzunarului, ale fundului plat sau ale dopului, ca listă de câmpuri (cu listele lor „Din frezele mele”). */
   readonly frezeRest: (cheie: string, p: Rand, fel: 'buzunar' | 'fund' | 'dop', oprit: boolean) => ReactNode;
   /** Grupul unei întrebări: desenul și explicația în stânga, câmpurile și greșelile în dreapta (comun cu foaia și mașina). */
-  readonly grup: (id: GrupExport, fisa: string, corp: ReactNode, greseli?: ReadonlyArray<string | Greseala>, desen?: (c: DesenComun) => ReactNode) => ReactNode;
+  readonly grup: (id: GrupExport, fisa: string, corp: ReactNode, greseli?: ReadonlyArray<string | Greseala>, desen?: (c: DesenComun) => ReactNode, text?: CheieSimpla) => ReactNode;
   /**
    * Frezele din „Frezele mele” care merg pe tăietura rândului (ADR 0300 §4, felia 16.A↑b-3), cu setul materialului foii lui
    * (`material`, felia 16.A↑g-4); lipsă = fără listă.
@@ -1179,7 +1179,9 @@ export function FisaOperatie({ cheie, loc, total, c: ctx }: {
     <section className="dx-fisa" data-fisa="op" data-operatie={o.cheie} key={o.cheie}>
       <h3 tabIndex={-1}>{o.descriere}</h3>
       <p className="dx-loc" data-locul="">{t('export.fisa.loc', { n: loc + 1, total })}</p>
-      {grupuri.map((g) => { const c = corp(g); return c === null ? null : grup(g, o.cheie, c, aici(g), desen(g)); })}
+      {grupuri.map((g) => { const c = corp(g); return c === null ? null
+        // Găurirea numai pe elice (28.9↑h-3, M6): explicația elicei, nu a ciocănirii.
+        : grup(g, o.cheie, c, aici(g), desen(g), g === 'gaurire' && !cuCiocanire ? 'export.grup.gaurire.text.elice' : undefined); })}
       {/* O greșeală al cărei grup nu e pe fișă (o bifă rămasă de la alt fel de tăiere) se spune la capăt, nu se pierde. */}
       {greseli.filter(([, g]) => !grupuri.includes(g)).map(([m]) => <p className="dx-greseala" data-greseala key={m}>{m}</p>)}
     </section>

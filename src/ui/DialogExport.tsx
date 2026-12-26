@@ -1370,15 +1370,27 @@ export function DialogExport(
   const numeOperatie = (k: string): string | undefined => dupaCheie.get(k)?.descriere ?? finisareDupaCheie.get(k)?.descriere;
   const numar = (s: string): string => String(citesteNumar(s));
   /**
+   * Numele scurte care ies (28.9↑h-3, M3; `numeFisier`, `src/post/export.ts`): arhiva foilor, câte un fișier pe freză (în
+   * ordinea tăierii, necunoscută aici, deci cu puncte în loc de numărul T), sau unul singur.
+   */
+  const notaNumeScurt = (postNume: string, ext: string): string => {
+    if (toate) return t('export.nume-fisier.scurt.foi', { post: postNume, nume: 'CNCVS2.ZIP' });
+    if (scule.size > 1 && strategie === 'fisiere-separate') {
+      const nume = Array.from({ length: scule.size }, (_, k) => `CV${k + 1}T….${ext}`).join(', ');
+      return t('export.nume-fisier.scurt.freze', { post: postNume, nume });
+    }
+    return t('export.nume-fisier.scurt', { post: postNume, nume: `CNCVS2.${ext}` });
+  };
+  /**
    * Avertismentele pe înțeles (28.9↑h-2, R6), ca refuzurile: id-urile din lume și, la ce vorbește pe operație (piesă/operație),
    * cheile rândurilor, cu numele lor. `cheie`: operația de care ține primul lucru numit, pentru „Du-mă la …”.
    */
-  const avertismentePeInteles = (lista: readonly string[]): ReadonlyArray<{ readonly text: string; readonly cheie: string | null }> => {
+  const avertismentePeInteles = (lista: readonly string[], traduse: readonly string[]): ReadonlyArray<{ readonly text: string; readonly cheie: string | null }> => {
     const chei = [...dupaCheie.keys(), ...finisareDupaCheie.keys()];
     const nume = new Map([...chei.map((k) => [k, numeOperatie(k) ?? k] as const), ...descrieri]);
     const la = new Map([...chei.map((k) => [k, k] as const), ...(operatiiLume ?? [])]);
     return lista.map((a) => {
-      const r = motivPeInteles(a, nume, la, false);
+      const r = motivPeInteles(a, nume, la, limba === 'ro' && !traduse.includes(a));
       return { text: r.text, cheie: r.cheie !== null && (dupaCheie.has(r.cheie) || finisareDupaCheie.has(r.cheie)) ? r.cheie : null };
     });
   };
@@ -1977,9 +1989,10 @@ export function DialogExport(
   useLayoutEffect(() => { rezervaExplicatii(panou.current); legaDescrierile(panou.current); });
   // Grupul fișei unei operații (ADR 0290): explicația câmpului activ (sau a grupului) în stânga, unde vin desenele din 28.8↑b,
   // câmpurile și greșelile lui în dreapta.
-  const grup = (id: GrupExport, fisa: string, corp: ReactNode, greseli: ReadonlyArray<string | Greseala> = [], desen?: (c: DesenComun) => ReactNode): ReactNode => {
+  const grup = (id: GrupExport, fisa: string, corp: ReactNode, greseli: ReadonlyArray<string | Greseala> = [], desen?: (c: DesenComun) => ReactNode,
+    text: CheieSimpla = `export.grup.${id}.text` as CheieSimpla): ReactNode => {
     const loc = `${fisa}|${id}`, aici = activ?.loc === loc ? activ : null, deschisa = deschise.has(loc);
-    const explicatie = aici && aici.text !== '' ? aici.text : t(`export.grup.${id}.text` as CheieSimpla);
+    const explicatie = aici && aici.text !== '' ? aici.text : t(text);
     const idGrup = idDescriere(loc);
     // Titlul întâi, apoi explicația, apoi câmpurile (28.8↑l, constatarea 13): cititorul de ecran spune titlul înaintea explicației;
     // așezarea (explicația în stânga, titlul și câmpurile în dreapta) o face grila. Câmpurile sunt descrise de explicația întreagă
@@ -1990,7 +2003,7 @@ export function DialogExport(
         <div className="dx-stanga">
           {desen && <figure className="dx-desen" data-desen>{desen({ f: (x) => fmtTrecere.format(x), fz: (x) => fmtFreza.format(x), aprins: aici && aici.camp !== '' ? [aici.camp] : [] })}</figure>}
           {/* Lungă, explicația se arată prescurtată, cu „Mai mult” sub ea (28.8↑k); butonul se vede doar într-un grup cu un text lung. */}
-          <p className="dx-explicatie" data-explicatie data-implicit={t(`export.grup.${id}.text` as CheieSimpla)}
+          <p className="dx-explicatie" data-explicatie data-implicit={t(text)}
             data-deschisa={deschisa ? '' : undefined}>
             {deschisa ? explicatie : textStrans(explicatie)}
           </p>
@@ -2323,7 +2336,7 @@ export function DialogExport(
               spellCheck={false} autoComplete="off" onChange={(e) => { schimbat(); setNumeAles(e.target.value); }} />
           </label>
           <span className="nota-camp" data-nume-rezultat>{numeScurt
-            ? t('export.nume-fisier.scurt', { post: postAles?.nume ?? '', nume: `CNCVS2.${(postAles?.extensie ?? 'nc').toUpperCase()}` })
+            ? notaNumeScurt(postAles?.nume ?? '', (postAles?.extensie ?? 'nc').toUpperCase())
             : t('export.nume-fisier.rezultat', { nume: toate ? `${numeFisier}-foile.zip` : scule.size > 1 && strategie === 'fisiere-separate'
               ? `${numeFisier}-1-T….${postAles?.extensie ?? 'nc'}` : `${numeFisier}.${postAles?.extensie ?? 'nc'}` })}</span>
               </div>, motivNumeFisier === null ? [] : [t(`export.nume-fisier.${motivNumeFisier}`, { max: LUNGIME_NUME })])}
@@ -2402,7 +2415,7 @@ export function DialogExport(
                     {stare.avertismente.length > 0 && (
                       <ul className="avertisment" data-testid="export-avertismente">
                         {/* Ca refuzurile (28.9↑h-2, R6): numele elementelor în locul id-urilor, cu „Du-mă la …” la operația primului. */}
-                        {avertismentePeInteles(stare.avertismente).map((a, k) => (
+                        {avertismentePeInteles(stare.avertismente, stare.traduse ?? []).map((a, k) => (
                           <li key={stare.avertismente[k]}>
                             {t('export.avertisment', { text: a.text })}
                             {a.cheie !== null && (

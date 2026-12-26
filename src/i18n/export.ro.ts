@@ -136,6 +136,9 @@ export const roExport = {
   'export.nume-fisier.titlu': 'Numele fișierelor exportate: al programului, al celor pe freză, al dopurilor și al arhivei foilor pornesc toate de la el.',
   'export.nume-fisier.rezultat': 'se descarcă {nume}',
   'export.nume-fisier.scurt': '{post} citește de pe un stick doar nume scurte: fișierul se cheamă {nume}.',
+  // Pe RichAuto, cu mai multe fișiere, numele care ies (28.9↑h-3, M3).
+  'export.nume-fisier.scurt.freze': '{post} citește de pe un stick doar nume scurte: fișierele se cheamă {nume}, câte unul pe freză.',
+  'export.nume-fisier.scurt.foi': '{post} citește de pe un stick doar nume scurte: arhiva se cheamă {nume}, cu fiecare foaie în dosarul ei (F1, F2…).',
   'export.nume-fisier.gol': 'Numele fișierului e gol: scrie un nume.',
   'export.nume-fisier.lung': 'Numele fișierului are peste {max} de caractere.',
   'export.nume-fisier.caractere': 'Numele fișierului are caractere pe care sistemele de fișiere nu le primesc: < > : " / \\ | ? * sau caractere de control.',
@@ -907,7 +910,7 @@ export const roExport = {
   'export.grup.aer': 'Z-ul sigur și parcarea',
   'export.grup.aer.text': 'Cât de sus trece freza peste foaie între tăieturi și unde se oprește mașina la final. Un Z sigur mai mare ocolește clemele, dar fiecare coborâre prin aer, cu avansul de plonjare, ține mai mult.',
   'export.grup.setari': 'Ce mai scrie programul',
-  'export.grup.setari.text': 'Axul, avansul și Z sigur sunt fixe deocamdată. Setările mașinii ($$) dau doar timpul estimat.',
+  'export.grup.setari.text': 'Turația, avansul și plonjarea sunt ale fiecărei freze, iar Z-ul sigur e cel de mai sus. Setările mașinii ($$) dau timpul estimat și pragurile turației mici ($30) și ale vitezei maxime; programul nu se schimbă din ele.',
   'export.grup.taietura': 'Tăietura',
   'export.grup.taietura.text': 'Ce face freza cu forma: exteriorul o decupează (piesa rămâne înăuntru), interiorul face o gaură, pe linie merge chiar pe desen.',
   'export.grup.freza': 'Freza',
@@ -935,6 +938,8 @@ export const roExport = {
   'export.grup.rest': 'Frezele de rest',
   'export.grup.rest.text': 'După freza operației, fiecare freză mai mică lucrează doar unde aceea n-a ajuns: colțuri, fâșii înguste.',
   'export.grup.gaurire': 'Cum găurește',
+  // Pe elice (28.9↑h-3, M6), explicația elicei, nu a ciocănirii.
+  'export.grup.gaurire.text.elice': 'Cercul mai mare decât freza (până la 2 × freza) se taie în elice: freza coboară cu pasul la fiecare tură, apoi face o tură pe fund, fără să se ridice.',
   'export.grup.gaurire.text': 'Găurirea coboară cu pasul pe trecere și se ridică 1 mm după fiecare pas; la al câtelea pas iese de tot din gaură.',
   'export.grup.fund': 'Fundul plat',
   'export.grup.fund.text': 'Unde forma e mai lată decât V-ul la adâncimea maximă, fundul plat îl scoate întâi o freză dreaptă.',
@@ -1186,6 +1191,14 @@ export const roExport = {
     few: 'Prin centrele celulelor: pasul folosit e {mm} mm, {n} celule de {c} mm (rotunjit în jos).',
     other: 'Prin centrele celulelor: pasul folosit e {mm} mm, {n} de celule de {c} mm (rotunjit în jos).',
   },
+  // Un număr întreg de celule, fără paranteză (28.9↑h-3, M5).
+  'export.relief.pas-folosit.exact': {
+    one: 'Prin centrele celulelor: pasul folosit e {mm} mm, o celulă de {c} mm.',
+    few: 'Prin centrele celulelor: pasul folosit e {mm} mm, {n} celule de {c} mm.',
+    other: 'Prin centrele celulelor: pasul folosit e {mm} mm, {n} de celule de {c} mm.',
+  },
+  // Sub o celulă: una întreagă (28.9↑h-3, M5).
+  'export.relief.pas-folosit.marit': 'Prin centrele celulelor: pasul folosit e {mm} mm, o celulă de {c} mm (mărit la o celulă: creasta iese mai mare decât cea cerută).',
   'export.relief.creasta': 'Creasta pe un plan, între două linii: {mm} mm.',
   'export.relief.adaos.titlu': 'Cât lemn rămâne deasupra reliefului după degroșare, de la 0 la 10 mm; pe o pantă rămâne puțin mai mult pe verticală.',
   'export.relief.margine.titlu': 'Cu peretele păstrat, freza nu taie fața plăcii din jurul reliefului; trecând de margine, iese cu raza ei.',

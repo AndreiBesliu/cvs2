@@ -44,7 +44,7 @@ test('rezumatul: timpul fișierului descărcat, pe implicitele GRBL 1.1h, cu fie
   await expect(rez.locator('tr[data-operatie]')).toHaveCount(2);
   await expect(rez.locator('tr[data-rand="restul"] td[data-col="timp"]')).toHaveText(/\d+,\d s/);
   await expect(rez.locator('tr[data-rand="total"] td[data-col="taiere"]')).toHaveText(new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(e.total.taiere));
-  await expect(rez.locator('[data-rezumat="scule"] tr[data-scula="1"] th')).toHaveText('T1 freza plata, Ø6');
+  await expect(rez.locator('[data-rezumat="scule"] tr[data-scula="1"] th')).toHaveText('T1 freză plată, Ø6');
   // Tabelele au nume, iar rândurile antet (cititorul de ecran spune operația lângă fiecare cifră).
   await expect(page.getByRole('table', { name: 'Timpul pe operații' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Total' })).toBeVisible();

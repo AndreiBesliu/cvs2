@@ -10,8 +10,7 @@ import { hartiFinisare, modeleFinisare, ordinePasi } from '../model/finisare.ts'
 import type { ResurseRelief } from '../relief/resurse.ts';
 import { bazaFisier, cuBaza } from '../post/numeFisier.ts';
 import { cereMesaje } from '../i18n/laCerere.ts';
-import { limba, t } from '../i18n/t.ts';
-import { cuVirgulaZecimala } from './motivCalcul.ts';
+import { t } from '../i18n/t.ts';
 import { scrieZip, type IntrareArhiva } from '../io/scrieZip.ts';
 import { CONTRACTE } from '../post/contracte/index.ts';
 import { sha256Hex, type FisierExportat } from '../post/export.ts';
@@ -100,14 +99,16 @@ async function resurse(doc: Document, semnal?: AbortSignal): Promise<ResurseReli
   return { ...straturi, ...campuri };
 }
 
-/** Avertismentele foii, cu al pieselor desprinse la capăt: mesajele exportului întâi (le are deja fereastra care exportă). */
-async function cuDesprinse(doc: Document, avertismente: readonly string[], desprinse: readonly ParteDesprinsa[]): Promise<string[]> {
-  // Ale lucrării scriu numerele cu punct (28.9↑h-2): în română, cu virgulă. Aici, nu în fereastră: al pieselor desprinse e
-  // deja în limba omului, cu numele pieselor cum le-a scris.
-  const ale = limba() === 'ro' ? avertismente.map(cuVirgulaZecimala) : [...avertismente];
-  if (desprinse.length === 0) return ale;
+/**
+ * Avertismentele foii, cu al pieselor desprinse la capăt: mesajele exportului întâi (le are deja fereastra care exportă). Ale
+ * lucrării rămân cum le scrie ea (contractul oracolelor); `traduse` spune care sunt deja în limba omului (al pieselor desprinse,
+ * cu numele pieselor cum le-a scris), ca fereastra să nu le atingă numerele (28.9↑h-2).
+ */
+async function cuDesprinse(doc: Document, avertismente: readonly string[], desprinse: readonly ParteDesprinsa[]): Promise<{ readonly toate: string[]; readonly traduse: string[] }> {
+  if (desprinse.length === 0) return { toate: [...avertismente], traduse: [] };
   await cereMesaje('export');
-  return [...ale, ...avertismentDesprinse(doc, desprinse)];
+  const traduse = avertismentDesprinse(doc, desprinse);
+  return { toate: [...avertismente, ...traduse], traduse };
 }
 
 /**
@@ -125,8 +126,10 @@ export async function calculeazaExport(doc: Document, p: ParametriExport, semnal
   const numit = cuNumele(rest, p);
   // Un export ocolit (ADR 0395 §5): „Tăiat” din vederea 3D simulează chiar programul scris, nu pe cel al documentului.
   const ocolit = rest.ocolite && rest.ocolite.length > 0 && simulare.ok ? programOcolit(simulare, foaie, rest.ocolite) : undefined;
+  const av = await cuDesprinse(doc, rest.avertismente, desprinse);
   return {
-    ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente: await cuDesprinse(doc, rest.avertismente, desprinse), ...(undeTine.length > 0 ? { undeTine } : {}),
+    ...numit, inceput: inceputuri([...numit.fisiere, ...numit.dopuri.flatMap((d) => d.fisiere)], p), avertismente: av.toate,
+    ...(av.traduse.length > 0 ? { traduse: av.traduse } : {}), ...(undeTine.length > 0 ? { undeTine } : {}),
     simulare: (s) => simuleazaExport(simulare, foaie, s), ...(ocolit ? { ocolit } : {}),
   };
 }
@@ -250,11 +253,16 @@ async function calculeazaToateFoile(doc: Document, activa: string, p: ParametriE
   };
   const secunde = foi.every((f) => f.secunde !== null) ? foi.reduce((s, f) => s + (f.secunde ?? 0) * (1 + f.identice.length), 0) : null;
   const { simulare, foaie, rezumat, sender, fisiere } = activ.r;
-  const avertismente = (await Promise.all(facute.map(async ({ nume, d, r }) => (await cuDesprinse(d, r.avertismente, r.desprinse)).map((a) => `${nume}: ${a}`)))).flat();
+  const pe = await Promise.all(facute.map(async ({ nume, d, r }) => {
+    const av = await cuDesprinse(d, r.avertismente, r.desprinse);
+    return { toate: av.toate.map((a) => `${nume}: ${a}`), traduse: av.traduse.map((a) => `${nume}: ${a}`) };
+  }));
+  const avertismente = pe.flatMap((x) => x.toate);
+  const traduse = pe.flatMap((x) => x.traduse);
   const undeTine = [...new Set(facute.flatMap(({ d, r }) => operatiiDesprinse(d, r.desprinse)))];
   return {
     ok: true, program: zip, fisiere: [zip], dopuri: [], inceput: inceputuri(aleActivei, p), rezumat, sender, ...(sender ? { masina: fisiere.map((f) => ({ ...f, nume: cuBaza(f.nume, p.origine, p.numeFisier) })) } : {}),
-    avertismente, ...(undeTine.length > 0 ? { undeTine } : {}),
+    avertismente, ...(traduse.length > 0 ? { traduse } : {}), ...(undeTine.length > 0 ? { undeTine } : {}),
     foi: { arhiva, foi, goale, secunde },
     simulare: (s) => simuleazaExport(simulare, foaie, s),
   };

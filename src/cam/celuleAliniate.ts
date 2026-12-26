@@ -7,3 +7,13 @@
 export function celuleAliniate(s: number, c: number): number {
   return Math.max(1, Math.floor(s / c + 1e-9));
 }
+
+/**
+ * Pasul folosit pe liniile aliniate față de cel cerut `s` (ADR 0314 §2, felia 28.9↑h-3): `marit` (sub o celulă, deci una
+ * întreagă, cu creasta mai mare), `exact` (un număr întreg de celule) sau `jos` (rotunjit în jos).
+ */
+export function felPasAliniat(s: number, c: number): 'marit' | 'exact' | 'jos' {
+  const q = s / c;
+  if (q < 1 - 1e-9) return 'marit';
+  return Math.abs(q - Math.round(q)) <= 1e-9 ? 'exact' : 'jos';
+}

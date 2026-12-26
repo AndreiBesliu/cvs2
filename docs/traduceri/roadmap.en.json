@@ -213,6 +213,10 @@
       "ro": "**Cotele în raportul foilor** (fără mașină; ADR 0330 §7, „Implementarea (10.4↑d-3)”; ramura `wip/10.4-cote`, după d-2; ultima parte a feliei d). Bifa **„Cu cotele (N)”** în raportul foilor, doar când o foaie are cote; pornește după setarea nouă **Setări › Cotele › Raportul foilor** (oprită implicit). Bifată, desenul fiecărei foi cu cote (`svgFoaieRaport`, `src/io/raportCote.ts`, pur, la cerere) le arată cu culoarea și cifrele exportului, mărite cât să se citească (cifrele cel puțin a 60-a parte din latura mare a foii, cu capetele și golurile la fel; linia cotei rămâne unde e), pe tot rândul, cu pagina lărgită cât ies din foaie; oprită, desenul de dinainte, octet cu octet. Raportul (`raportFoi`) și CSV-ul, neschimbate. Întrebarea 10 (cotele mărite sau la mărimea adevărată), la owner, cu recomandarea implementată. Manualul (ro, en). Documentul rămâne v29; nimic pe server. Unitare noi 5, e2e noi 2 (`cote.raport.spec.ts`); otrăvuri 20 / 20 (14 unitare, 6 e2e; 19 din prima, R06 după proba întărită). Pornirea 111,5 kB (neschimbată; cu ușa 116,7, cu Atelierul 117,0 / 125), totalul 912,5 → 915,5 / 1 000 (+3,0). Cu ea, felia 10.4↑d e încheiată.",
       "en": "**Dimensions in the sheets report** (no machine; ADR 0330 §7, “Implementation (10.4↑d-3)”; branch `wip/10.4-cote`, after d-2; the last part of slice d). The **“With dimensions (N)”** tick box in the sheets report, only when a sheet has dimensions; it starts from the new setting **Settings › Dimensions › Sheets report** (unticked by default). Ticked, the drawing of each sheet with dimensions (`svgFoaieRaport`, `src/io/raportCote.ts`, pure, on demand) shows them with the export's colour and numbers, enlarged to be readable (the numbers at least a 60th of the sheet's long side, with the ends and gaps alike; the dimension line stays where it is), across the whole row, with the page widened as far as they go outside the sheet; unticked, the drawing from before, byte for byte. The report (`raportFoi`) and the CSV, unchanged. Question 10 (enlarged or true-size dimensions), with the owner, with the recommendation implemented. The manual (ro, en). The document stays v29; nothing on the server. New unit tests 5, new e2e 2 (`cote.raport.spec.ts`); poisons 20 / 20 (14 unit, 6 e2e; 19 the first time, R06 after the strengthened test). Startup 111.5 kB (unchanged; with the door 116.7, with the Workshop 117.0 / 125), total 912.5 → 915.5 / 1 000 (+3.0). With it, slice 10.4↑d is finished."
     },
+    "053891ba41631771": {
+      "ro": "Textele la zi",
+      "en": "The texts up to date"
+    },
     "053c5db65cea559d": {
       "ro": "Roata cu palete în atelierul Easy 3Draw",
       "en": "The paddle wheel in the Easy 3Draw workshop"
@@ -3428,6 +3432,10 @@
     "54c4097b1742047b": {
       "ro": "Profilul pe orice contur",
       "en": "Profile on any contour"
+    },
+    "54c49dc9ae3fa8fb": {
+      "ro": "**Textele la zi** (fără mașină; auditul ferestrei, R7, M3, M5, M6, M14; ADR 0291, „Implementarea 28.9↑h-3”). Fereastra și manualul nu mai spun că axul, avansul și Z-ul sigur sunt fixe; pe RichAuto, nota numește fișierele care ies; pasul aliniat al reliefului spune „mărit la o celulă” când a fost mărit; găurirea pe elice își explică elicea; pragul, rândurile timpului și simulării. Programul, neschimbat. **Proba întâi** (roșie pe 92672917d): `export.laZi.test.ts`, `export.laZi.spec.ts`. Otrăvurile `28.9h-3.py`. Completed",
+      "en": "**The texts up to date** (no machine; audit of the window, R7, M3, M5, M6, M14; ADR 0291, “Implementation 28.9↑h-3”). The window and the manual no longer say the spindle, the feed and the safe Z are fixed; on RichAuto the note names the files that come out; the aligned step of the relief says “raised to one cell” when it was; helix drilling explains the helix; the threshold, the time and simulation rows. The program, unchanged. **Test first** (red on 92672917d): `export.laZi.test.ts`, `export.laZi.spec.ts`. Poisons `28.9h-3.py`. Completed"
     },
     "54d9714a4695b1cc": {
       "ro": "3.6s–3.6u pe imprimantă",

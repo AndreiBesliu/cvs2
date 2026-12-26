@@ -24613,3 +24613,13 @@ afișare; în engleză nu mai apare „freza plata”).”
 **Started:** 26.12, 13:56 UTC.
 
 **Completed:** 26.12.
+
+## 2026-12-26 — Felia 28.9↑h-3: textele la zi (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: „28.9↑h-3, felia 6, textele la zi: R7 („Axul, avansul și Z sigur sunt fixe
+deocamdată”, scos din fereastră și din manual, în ambele limbi), M3, M5, M6, M14 (rândurile 93 și 120 din prag: verifică
+întâi ramura `wip/roadmap-la-zi`, care a adus prag-ul la zi; nu repeta ce e acolo).”
+
+**Started:** 26.12, 15:00 UTC.
+
+**Completed:** 26.12. `wip/roadmap-la-zi` (unirea 362) nu atinsese rândurile 93 și 120.

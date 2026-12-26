@@ -2438,11 +2438,12 @@ bit of at least 100°, see [Drilling](#export)), a V bit is refused, with the re
 **Smart engraving** is a V-carve with a flat bottom and an engraving bit: the straight bit clears the inside of the letters,
 then the V bit with a flat tip (usually 15° per flank, that is 30° as the V angle) cuts the sloped walls and rises into the
 corners to sharpen them. For example, a 20 mm square at 2 mm, with a Ø2 straight bit and a 30° engraving bit with a 0.25 mm
-tip: the walls come out at 15°, and the corners at the surface have a 0.13 mm radius (with Ø2 alone it would be 1 mm). For now
-a single straight bit clears the bottom; several, from the largest to the smallest, come with the pocket with several bits.
+tip: the walls come out at 15°, and the corners at the surface have a 0.13 mm radius (with Ø2 alone it would be 1 mm). Several
+straight bits can clear the bottom, from the largest to the smallest (rest bits).
 
-Each operation has its own cutter (see [Exporting G-code](#export)). The feeds and speeds are fixed for now: the spindle at 18,000 rpm (with a 3 s wait), feed 1,000 mm/min, plunge
-300 mm/min, safe Z 5 mm; insides are cut first.
+Each operation has its own cutter (see [Exporting G-code](#export)). With no values written on the cutter (spindle speed,
+feed and plunge), the spindle runs at 18,000 rpm (with a 3 s wait), the feed is 1,000 mm/min and the plunge 300 mm/min; the
+safe Z is 5 mm until you change it in **Machine and file**. Insides are cut first.
 
 ## The V inlay
 %% capitol: incrustatie

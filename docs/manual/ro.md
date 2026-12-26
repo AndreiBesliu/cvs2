@@ -2349,11 +2349,12 @@ pe contur vine mai târziu).
 **Gravarea inteligentă** (smart engrave) e un V-carve cu fund plat și o freză de gravare: freza dreaptă golește interiorul
 literelor, apoi freza în V cu vârf plat (de obicei 15° pe flanc, adică 30° la Unghiul V) face pereții înclinați și urcă în
 colțuri ca să le ascută. De exemplu, un pătrat de 20 mm la 2 mm, cu freza dreaptă Ø2 și freza de gravare de 30° cu vârful de
-0,25 mm: pereții ies la 15°, iar colțurile la suprafață au raza de 0,13 mm (cu Ø2 singură ar fi 1 mm). Deocamdată fundul îl
-scoate o singură freză dreaptă; mai multe, de la cea mai mare la cea mai mică, vin cu buzunarul cu mai multe freze.
+0,25 mm: pereții ies la 15°, iar colțurile la suprafață au raza de 0,13 mm (cu Ø2 singură ar fi 1 mm). Fundul îl pot
+scoate și mai multe freze drepte, de la cea mai mare la cea mai mică (frezele de rest).
 
-Fiecare operație își are freza ei (vezi [Exportul G-code](#export)). Regimul e fix deocamdată: axul la 18 000 rot/min (cu 3 s de așteptare), avansul 1 000 mm/min, plonjarea 300 mm/min, Z sigur 5 mm;
-interioarele se taie primele.
+Fiecare operație își are freza ei (vezi [Exportul G-code](#export)). Fără valori scrise pe freză (turația, avansul și
+plonjarea), axul merge la 18 000 rot/min (cu 3 s de așteptare), avansul e 1 000 mm/min și plonjarea 300 mm/min; Z-ul sigur e
+5 mm până îl schimbi în **Mașina și fișierul**. Interioarele se taie primele.
 
 ## Incrustația în V
 %% capitol: incrustatie

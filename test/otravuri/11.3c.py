@@ -57,15 +57,16 @@ o('U03', EC, "    const loc = t('export.urechi.loc', { x: String(Math.round(d.x)
 o('U04', EC, "  await cereMesaje('export');\n", '', 'urechi', 'mesajele exportului nu se cer: fără ele, exportul cade')
 # 3.Bs (23.12): mutată pe codul de azi (bb82eea23: rezultatul exportului pleacă din `numit`, cu numele fișierului, iar
 # avertismentele sunt pe același rând cu `inceput`).
-o('U05', EC, 'avertismente: await cuDesprinse(doc, rest.avertismente, desprinse),',
-  'avertismente: rest.avertismente,', 'urechi', 'exportul unei foi nu spune piesele desprinse')
-o('U06', EC, '(await cuDesprinse(d, r.avertismente, r.desprinse)).map(', 'r.avertismente.map(', 'urechi',
+# U05, U06 și E01, mutate la 28.9↑h-2 (`cuDesprinse` dă și lista celor traduse); aceleași greșeli.
+o('U05', EC, 'avertismente: av.toate,',
+  'avertismente: [...rest.avertismente],', 'urechi', 'exportul unei foi nu spune piesele desprinse')
+o('U06', EC, 'const av = await cuDesprinse(d, r.avertismente, r.desprinse);', 'const av = { toate: [...r.avertismente], traduse: [] as string[] };', 'urechi',
   '„Toate foile” nu spune piesele desprinse')
 o('U07', EC, '  const rest = desprinse.length - numite.length;', '  const rest = 0;', 'urechi', 'fără „și încă N”')
 # Interfața (e2e).
 # 3.Bs (23.12): mutată pe codul de azi (bb82eea23), ca U05: aceeași mutație, judecată în browser (pereche voită, ca înainte).
-o('E01', EC, 'avertismente: await cuDesprinse(doc, rest.avertismente, desprinse),',
-  'avertismente: rest.avertismente,', 'e2e', 'fereastra exportului nu spune piesa desprinsă')
+o('E01', EC, 'avertismente: av.toate,',
+  'avertismente: [...rest.avertismente],', 'e2e', 'fereastra exportului nu spune piesa desprinsă')
 o('E02', ER, "    one: 'o piesă se desprinde de foaie cât freza încă taie lângă ea,", "    one: 'o piesă se desprinde de foaie,", 'e2e',
   'singularul avertismentului, alt text')
 
