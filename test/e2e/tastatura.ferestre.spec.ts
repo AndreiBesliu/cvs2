@@ -522,6 +522,42 @@ test('Enter pe „Salvează în fișier”, apoi un clic pe pagină cât se așt
   await tastaturaPePagina(page);
 });
 
+test('Enter pe „Salvează în fișier”, apoi un clic pe „Grila” cât se așteaptă: „Proiectele” nu iau gestul de dinainte (28.1↑v-12)', async ({ page }) => {
+  // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  await enterPeCtrlS(page);
+  // Clicul pe un buton îl ține: cu gestul de dinainte aplicat, focusul s-ar întoarce pe el.
+  await page.locator('[data-editare="grila"]').first().click();
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+});
+
+test('clic pe „Salvează în fișier”, apoi o tastă pe „Grila” cât se așteaptă: „Proiectele” urmează tasta, nu clicul de dinainte (28.1↑v-12)', async ({ page }) => {
+  const da = await tineCtrlS(page);
+  await pregateste(page, 'modern');
+  await expect(page.locator('[data-editare="lipire"]').first()).toBeAttached();
+  const paleta = page.locator('.paleta[role="dialog"]');
+  await page.keyboard.press('Control+k');
+  await expect(paleta).toBeVisible();
+  await page.keyboard.type('salveaza in fisier');
+  await paleta.locator('[role="option"][data-icona="vedere.salveaza-fisier"]').click();
+  await expect(paleta).toHaveCount(0);
+  // O tastă pe un buton din afara ferestrelor (F2 nu face nimic acolo): fereastra de după a fost cerută din tastatură.
+  const grila = page.locator('[data-editare="grila"]').first();
+  await grila.focus();
+  await page.keyboard.press('F2');
+  da();
+  await expect(page.getByTestId('dialog-proiecte')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('dialog-proiecte')).toHaveCount(0);
+  await expect(grila).toBeFocused();
+});
+
 test('Enter pe „Salvează în fișier”, apoi biblioteca din adresă cât se așteaptă: „Proiectele” nu iau gestul peste ea (28.1↑v-12)', async ({ page }) => {
   // Bucata vine în fundal după pornire (lista de preîncărcare), deci se ține înainte de pagină.
   const da = await tineCtrlS(page);
