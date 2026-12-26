@@ -26,7 +26,8 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * - `urcariProiecte/{id}`: o urcare începută (proiectul, versiunea văzută, ce lipsea, câți octeți s-au primit), ștearsă la
  *   încheiere;
  * - `sincron/proiecte`: spațiul folosit (octeții fișierelor verificate), numărul proiectelor, fereastra ratei, numărul
- *   urcărilor începute (crește la fiecare: curățarea de noapte se oprește pe un cont la care a început între timp una) și
+ *   de schimbări ale urcărilor, `nrUrcari` (crește de două ori la fiecare `incepe`: înaintea verificării fișierelor din
+ *   cont și la punerea urcării; curățarea de noapte se oprește pe un cont la care a început între timp una) și
  *   `deMaturat` (o versiune a ieșit din cele păstrate: curățarea de noapte are de lucru).
  *
  * În Storage, sub `proiecte/{uid}/`: părțile fiecărui fișier, `{urcare}/{sha256}/{n}`, și lista fiecărei urcări,
@@ -35,7 +36,9 @@ import { drepturiIn } from '../personal/drepturi.ts';
  * ce fișiere se mai folosesc.
  *
  * Un fișier dintr-o singură parte se verifică la `trimite` (are octeții întregi); unul din mai multe, la `incheie`, citind
- * părțile la rând. Spațiul se judecă înaintea scrierii (la începere și la încheiere), iar fișierele noi îl cresc când se pun;
+ * părțile la rând. `incheie` mai cere o dată fișierele pe care urcarea le-a găsit în cont: o curățare care a rulat între
+ * verificare și punerea urcării le poate fi scos (după punerea urcării, curățarea le vede numite și nu le mai atinge).
+ * Spațiul se judecă înaintea scrierii (la începere și la încheiere), iar fișierele noi îl cresc când se pun;
  * două urcări deodată pot trece de plafon cu cel mult una dintre ele. Fără audit: sunt datele omului, nu acțiuni ale echipei.
  */
 
@@ -164,15 +167,18 @@ function preaPlin(folosit: number, adaug: number, spatiu: number): HttpsError {
 async function incepe(
   db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'incepe' }>, l: LimiteProiecte, acum: number,
 ): Promise<RaspunsIncepe> {
-  // 1. Dreptul și versiunea văzută, înaintea oricărei scrieri.
+  // 1. Dreptul și versiunea văzută, înaintea oricărei scrieri; apoi numărul urcărilor crește, înaintea verificării: o curățare
+  // cu instantaneul de dinainte nu mai scoate, de aici încolo, niciun fișier.
   const pre = await db.runTransaction(async (tx) => {
     if (!(await poateScrie(tx, db, uid, acum))) {
       throw new HttpsError('permission-denied', 'planul contului nu permite scrierea în cont; proiectele din cont se pot doar vedea și aduce');
     }
     const p = c.proiect ? await tx.get(colProiecte(db, uid).doc(c.proiect)) : null;
     if (inCos(p)) throw refuzCos();
-    return p !== null && intreg(p.get('versiune')) !== c.vazuta ? conflict(p) : null;
-  }, { readOnly: true });
+    if (p !== null && intreg(p.get('versiune')) !== c.vazuta) return conflict(p);
+    tx.set(refSincron(db, uid), { nrUrcari: FieldValue.increment(1) }, { merge: true });
+    return null;
+  });
   if (pre) return pre;
 
   // 2. Ce lipsește din cont (scheletul și resursele, fiecare o dată).
@@ -238,6 +244,12 @@ function octetiParte(p: ParteTrimisa): Buffer {
 
 const sha256 = (o: Buffer): string => createHash('sha256').update(o).digest('hex');
 
+async function citesteLista(f: Fisiere, uid: string, urcare: string): Promise<ListaUrcare> {
+  const brut = await f.citeste(caleLista(uid, urcare));
+  if (brut === null) throw new HttpsError('failed-precondition', 'lista salvării lipsește; pornește-o din nou');
+  return JSON.parse(brut.toString('utf8')) as ListaUrcare;
+}
+
 async function trimite(db: Firestore, f: Fisiere, uid: string, c: Extract<CerereProiecte, { actiune: 'trimite' }>, acum: number): Promise<RaspunsTrimite> {
   await urcareValabila(db, uid, c.urcare, acum);
   const parti = c.parti.map((p) => {
@@ -302,12 +314,16 @@ async function cateK<T>(lista: readonly T[], k: number, fn: (x: T) => Promise<vo
 
 async function incheie(db: Firestore, f: Fisiere, uid: string, id: string, l: LimiteProiecte, acum: number): Promise<RaspunsIncheie> {
   const u = await urcareValabila(db, uid, id, acum);
-  const brut = await f.citeste(caleLista(uid, id));
-  if (brut === null) throw new HttpsError('failed-precondition', 'lista salvării lipsește; pornește-o din nou');
-  const lu = JSON.parse(brut.toString('utf8')) as ListaUrcare;
+  const lu = await citesteLista(f, uid, id);
 
-  // 1. Fișierele care încă lipsesc din cont (altă salvare le poate fi pus între timp): primite întregi, cu amprenta lor.
-  const inCont = await fisiereInCont(db, uid, lu.lipsa.map((x) => x.sha256));
+  // 1. Fișierele care încă lipsesc din cont (altă salvare le poate fi pus între timp): primite întregi, cu amprenta lor. Cele
+  // pe care urcarea le-a găsit în cont trebuie să fie încă acolo.
+  const toate = [lu.schelet, ...lu.resurse];
+  const inCont = await fisiereInCont(db, uid, toate.map((x) => x.sha256));
+  const lipsite = new Set(lu.lipsa.map((x) => x.sha256));
+  if (toate.some((x) => !lipsite.has(x.sha256) && !inCont.has(x.sha256))) {
+    throw new HttpsError('aborted', 'un fișier al salvării nu mai e în cont; pornește salvarea din nou');
+  }
   const deVerificat = lu.lipsa.filter((x) => !inCont.has(x.sha256));
   const primite = await partiPrimite(f, uid, id);
   await cateK(deVerificat, PARALEL, (x) => verifica(f, uid, id, x, primite, x.sha256 === lu.schelet.sha256));
