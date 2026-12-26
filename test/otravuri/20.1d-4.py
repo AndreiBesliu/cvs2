@@ -26,16 +26,16 @@ o('N07', V, "  if (!aceleasiModele(deIncarcatRef.current, reliefuri)) deIncarcat
   "  deIncarcatRef.current = reliefuri;", 'e2e', 'orice schimbare a documentului reia încărcarea (vederea nu se vede, se probează pe unitar)')
 o('N08', V, "    if (areCazut()) setReincercare((n) => n + 1);",
   "", 'e2e', 'un model căzut nu se încearcă la schimbarea următoare a documentului')
-o('N11', V, "  }, [vedere, pentruIncarcare, reincercare]);",
-  "  }, [vedere, pentruIncarcare, stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);", 'e2e',
+o('N11', V, "  }, [seIncarca, pentruIncarcare, reincercare]);",
+  "  }, [seIncarca, pentruIncarcare, stareModel.fel === 'lipsa' || stareModel.fel === 'eroare' ? doc : null]);", 'e2e',
   'reîncercarea pe o dependență care urmează starea: bucla fără sfârșit (prima variantă a feliei)')
-o('N09', V, "  useEffect(() => { cere(); }, [analiza, reliefuri]);", "  useEffect(() => { cere(); }, [analiza]);", 'e2e',
+o('N09', V, "  useEffect(() => { cere(); }, [analiza, reliefuri, doar, alegere]);", "  useEffect(() => { cere(); }, [analiza, doar, alegere]);", 'e2e',
   'o mutare a modelului nu se redesenează')
 o('N10', V, "    const alese = new Set(deIncarcat(forme, ms)),",
   "    const alese = new Set([...forme].filter(([k, r]) => ms.get(k)?.forma !== r.forma).map(([k]) => k)),", 'e2e',
   'alegerea de dinainte (fără reîncercare, fără scară)')
-o('N12', V, "    if (vedere !== 'model' || doc === incercatLa.current || incarcInCurs.current) return;",
-  "    if (vedere !== 'model' || doc === incercatLa.current) return;", 'e2e',
+o('N12', V, "    if (!seIncarca || doc === incercatLa.current || incarcInCurs.current) return;",
+  "    if (!seIncarca || doc === incercatLa.current) return;", 'e2e',
   'o editare cât se încarcă un model, cu altul căzut, anulează încărcarea (a doua recenzie)')
 o('N13', V, "      if (acum.current.doc !== incercatLa.current && areCazut()) {", "      if (false) {", 'e2e',
   'un model căzut nu se mai încearcă după o încărcare în timpul căreia s-a editat')

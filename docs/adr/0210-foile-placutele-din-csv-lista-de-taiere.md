@@ -362,6 +362,13 @@ fiecare foaie, pe pânză).
   foaia și piesele de pe ea?”, „Șterge foaia”, „Renunță”), iar întrebarea rămâne la vedere și cu mausul plecat.
 - **Unde nu se arată:** într-un proiect deschis doar pentru citire, sub fereastra Mașina sau Imprimanta (Proiectarea
   acoperită) și cât ține un mod al pânzei (urechile alese, imaginea de pe foaie).
+- **Completare din 26.12.2026 (felia 20.1↑l): nici peste vederea 3D.** Cererea owner-ului: „hmm, inca ceva, in simularea 3d,
+  se suprapunea meniul de la sheet. cel de sub foaie”. Rândul (întreg sau strâns în „⋯”), pe orice foaie, nu se arată cât e
+  deschisă vederea 3D, și revine la închiderea ei; în Insule, Atelier și Clasic. La fel semnele urechilor de pe traseu, care
+  veneau după vedere în pagină. Din CSS (`vedere3d.css`, adus cu vederea), ca bara selecției; verificate și neschimbate:
+  bara selecției era deja ascunsă, iar cotele, uneltele, cipurile Măsoară, distanțele vii, riglele, numele foilor vecine,
+  traseul și mesajele nu se desenează peste vedere (sunt sub ea sau se scot cât e deschisă). Proba:
+  `test/e2e/vedere3d.suprapuneri.spec.ts`.
 - **Ce acoperă rândul:** o fâșie de vreo 215 × 34 px sub colțul din stânga-jos al foii active. Un gest al unei unelte
   (cadrul selecției, o tăietură, un desen) nu poate începe pe rând, ca pe orice bară; se poate termina peste el, fără
   să apese nimic. Găsit de completul feliei: proba Cuțitului la Liber (`cutit.spec.ts:421`) își pornea urma la 10 mm

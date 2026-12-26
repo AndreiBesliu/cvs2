@@ -3386,6 +3386,7 @@ fiecăruia), iar starea din colț o spune.
 
 - **Trage** ca să rotești; **butonul drept** (sau Shift + tragere) mută placa; **rotița** apropie spre punctul de sub
   cursor; **dublu clic** sau „Încadrează placa” o pune la loc în fereastră.
+- Cât e deschisă vederea, rândul de comenzi de sub fiecare foaie nu se arată; revine când o închizi.
 - De la tastatură: săgețile rotesc, `+` și `-` apropie și depărtează, `0` încadrează.
 - **0,1 mm la apropiere**: când te apropii destul, zona din jurul centrului (cel mult 204,8 × 204,8 mm) se simulează din nou
   la 0,1 mm și se desenează peste placă; restul rămâne la 0,25 mm.
@@ -3422,6 +3423,11 @@ fiecăruia), iar starea din colț o spune.
   desenat din câmpul lui (ce poate tăia freza de sus; dedesubturile nu se văd), cu vârful la fața plăcii, mărit sau
   micșorat odată cu el; un model prea mare pentru placa video se desenează mai rar, cu punctul cel mai înalt din fiecare
   bloc. Dacă rețeaua lui lipsește din browser, starea o spune.
+- **Cu placa / Doar piesa**: pe o foaie cu reliefuri sau modele 3D, sub ele. **Cu placa** (implicit) arată piesa în blocul din
+  placă, cum iese din freză: vezi ce material rămâne în jur. **Doar piesa** ascunde tot ce e în afara conturului piesei,
+  văzut de sus: la un model 3D, silueta lui; la un relief, tot chenarul lui. Marginea are pereți până jos (pe **Tăiat**, până
+  la fundul plăcii). Merge pe **Modelul** și pe **Tăiat** (pe foaie, nu pe un dop), iar celelalte piese de pe foaie se ascund
+  odată cu placa. Alegerea rămâne după reîncărcare. E doar vedere: programul nu se schimbă.
 - **Unde nu ajunge freza**: pe „Modelul”, cu un model 3D sau un relief cu finisare pe foaie, butonul colorează ce rămâne netăiat. **Violet**:
   ascuns de sus (sub o streașină, sub tăblia unei mese, într-o gaură orizontală): freza vine de sus și nu ajunge acolo.
   **Roșu**: prea îngust pentru freza [finisării](#relief) modelului (o vale sau un colț în care freza nu încape până la fund).

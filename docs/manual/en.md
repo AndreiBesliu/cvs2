@@ -3520,6 +3520,7 @@ blocks (the deepest point of each), and the status in the corner says so.
 
 - **Drag** to rotate; the **right button** (or Shift + drag) pans the sheet; the **wheel** zooms towards the point under the
   cursor; a **double-click** or “Fit the sheet” puts it back in the window.
+- While the view is open, the row of commands under each sheet is not shown; it comes back when you close it.
 - From the keyboard: the arrow keys rotate, `+` and `-` zoom in and out, `0` fits.
 - **0.1 mm when zoomed in**: when you get close enough, the area around the centre (at most 204.8 × 204.8 mm) is simulated
   again at 0.1 mm and drawn over the sheet; the rest stays at 0.25 mm.
@@ -3558,6 +3559,12 @@ blocks (the deepest point of each), and the status in the corner says so.
   placed on the sheet shows here too, like a relief: drawn from its field (what the cutter can reach from above; undercuts
   are not shown), with its top at the sheet's face, scaled along with it; a model too large for the graphics card is drawn
   more coarsely, with the highest point of each block. If its mesh is missing from the browser, the status says so.
+- **With board / Piece only**: on a sheet with reliefs or 3D models, below them. **With board** (the default) shows the piece
+  inside its block of board, as the cutter leaves it: you see what material stays around it. **Piece only** hides everything
+  outside the piece's outline seen from above: for a 3D model, its silhouette; for a relief, its whole frame. The edge has
+  walls down to the bottom (on **Cut**, down to the bottom of the board). It works on **Model** and on **Cut** (on the sheet,
+  not on a plug), and the other pieces on the sheet are hidden along with the board. The choice stays after a reload. It is
+  only a view: the program does not change.
 - **Where the cutter can't reach**: on “Model”, with a 3D model or a relief with a finishing on the sheet, the button colours what stays
   uncut. **Violet**: hidden from above (under an overhang, under a table top, in a horizontal hole): the cutter comes from
   above and can't get there. **Red**: too narrow for the model's [finishing](#relief) cutter (a valley or a corner the cutter

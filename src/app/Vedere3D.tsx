@@ -25,6 +25,8 @@ import {
 import { judecaModel, judecaRelief } from './inaccesibileModel.ts';
 import { cheieCampModel } from '../model/finisare.ts';
 import { pragFinisare } from './reliefDesen.ts';
+import { mascaCamp, mascaGrila, peretiPiesa, type PiesaVazuta } from './doarPiesaCalcul.ts';
+import { scrieDoarPiesa, useDoarPiesa } from './doarPiesaTinut.ts';
 import { Sectiune3D } from './Sectiune3D.tsx';
 import { apropie, cuprinde, fereastraFina, incadreaza, matrici, panorameaza, rgb, roteste, subCursor, type Camera, type ZonaNdc } from './vedere3dCalcul.ts';
 import './vedere3d.css';
@@ -51,6 +53,10 @@ mesaje.catch(() => undefined);
  * Modelele 3D ale foii (ADR 0350 §8, felia 20.1↑d-3) stau în aceeași vedere, ca reliefuri: textura lor e câmpul conservativ
  * (`campModelVedere`, din aceeași memorie ca al CAM-ului), cu celulele fără rețea la baza modelului și înălțimile scalate cu
  * elementul, ca în `reliefDinModel`: se vede ce se poate tăia de sus. Redus pentru placa video, cu maximul blocului.
+ *
+ * „Cu placa / Doar piesa” (ADR 0350 §8, completarea din 26.12.2026), pe „Modelul” și pe „Tăiat”, doar pe o foaie cu reliefuri
+ * sau modele: pe „Doar piesa”, desenul se taie la conturul fiecăreia văzut de sus (masca, `doarPiesaCalcul.ts`), iar la margine
+ * are pereți până jos. E doar vedere: programul nu se schimbă.
  */
 
 type Props = {
@@ -98,6 +104,8 @@ type SlotModel = {
   forma: FormaRelief | FormaModel; nx: number; ny: number; celula: number; s: number; motiv?: string;
   lipsa: boolean; k: number; chei: readonly string[]; w: number; h: number; tx: number;
   z: Float32Array; min: Float32Array; max: Float32Array; varf: number; adanc: number; tex: WebGLTexture | null;
+  /** Masca modelului 3D, la mărimea texturii (w × h), și textura ei; null la un relief (tot chenarul e piesa). */
+  masca: Float32Array | null; texM: WebGLTexture | null;
 };
 type StareModel = { readonly fel: 'calcul' | 'gata' | 'lipsa' } | { readonly fel: 'eroare'; readonly motiv: string };
 /**
@@ -160,12 +168,28 @@ uniform float u_baza;
 uniform float u_dz;
 uniform int u_mod;
 uniform int u_exact;
+// „Doar piesa” (u_doar = 1): masca piesei pe texelii grilei; pereții de la marginea ei vin ca vârfuri (u_mod = 5).
+uniform int u_doar;
+uniform sampler2D u_forma;
+layout(location = 0) in vec3 a_p;
 uniform mat3 u_m;
 uniform mat4 u_pv;
 out vec3 v_p;
 // Locul în texelii texturii (al modelului 3D: și al măștii zonelor inaccesibile, ADR 0393 §4).
 out vec2 v_t;
-float h(int i, int j) { return max(texelFetch(u_z, ivec2(i, j), 0).r + u_dz, u_fund); }
+// În „Doar piesa”, o celulă din afară de lângă piesă ia vârful celui mai înalt vecin din piesă (ca afisat, din
+// doarPiesaCalcul.ts): suprafața nu coboară pe jumătatea de celulă de la margine.
+float h(int i, int j) {
+  float z = texelFetch(u_z, ivec2(i, j), 0).r;
+  if (u_doar == 1 && texelFetch(u_forma, ivec2(i, j), 0).r < 0.5) {
+    float cel = -1e30;
+    for (int b = max(0, j - 1); b <= min(u_n.y - 1, j + 1); b++)
+      for (int a = max(0, i - 1); a <= min(u_n.x - 1, i + 1); a++)
+        if (texelFetch(u_forma, ivec2(a, b), 0).r > 0.5) cel = max(cel, texelFetch(u_z, ivec2(a, b), 0).r);
+    if (cel > -1e29) z = cel;
+  }
+  return max(z + u_dz, u_fund);
+}
 // Simularea: vârfurile în centrele pixelilor, cele de pe margine trase la marginea plăcii (ADR 0057 §3). Modelul (u_exact):
 // vârfurile în centrele celulelor plus un rând pe fiecare margine, cu valoarea celulei de margine (ADR 0310 §4).
 int cel(int k, int n) { return u_exact == 1 ? clamp(k - 1, 0, n - 1) : k; }
@@ -174,6 +198,12 @@ float coord(int k, int n, float a, float b, float pas) {
   return k <= 0 ? a : k >= n - 1 ? b : a + (float(k) + 0.5) * pas;
 }
 void main() {
+  if (u_mod == 5) {
+    v_p = vec3((u_m * vec3(a_p.xy, 1.0)).xy, a_p.z);
+    v_t = vec2(0.0);
+    gl_Position = u_pv * vec4(v_p, 1.0);
+    return;
+  }
   ivec2 nv = u_n + 2 * u_exact;
   int i; int j; float z;
   if (u_mod == 0) {
@@ -223,11 +253,15 @@ uniform sampler2D u_masca;
 uniform int u_inacc;
 uniform vec3 u_cascuns;
 uniform vec3 u_cnejud;
+// „Doar piesa”: ce cade în afara măștii nu se desenează.
+uniform int u_doar;
+uniform sampler2D u_forma;
 out vec4 o;
 vec3 palI(float t) { float x = clamp(t, 0.0, 1.0) * ${NI - 1}.0; int k = min(int(floor(x)), ${NI - 2}); return mix(u_pi[k], u_pi[k + 1], x - float(k)); }
 vec3 palP(float t) { float x = clamp(t, 0.0, 1.0) * ${NP - 1}.0; int k = min(int(floor(x)), ${NP - 2}); return mix(u_pp[k], u_pp[k + 1], x - float(k)); }
 void main() {
-  if (u_mod == 0 && v_p.x > u_gaura.x && v_p.x < u_gaura.z && v_p.y > u_gaura.y && v_p.y < u_gaura.w) discard;
+  if ((u_mod == 0 || u_mod == 5) && v_p.x > u_gaura.x && v_p.x < u_gaura.z && v_p.y > u_gaura.y && v_p.y < u_gaura.w) discard;
+  if (u_mod == 0 && u_doar == 1 && texelFetch(u_forma, clamp(ivec2(floor(v_t)), ivec2(0), textureSize(u_forma, 0) - 1), 0).r < 0.5) discard;
   vec3 n = normalize(cross(dFdx(v_p), dFdy(v_p)));
   if (dot(n, u_ochi - v_p) < 0.0) n = -n;
   vec3 baza;
@@ -248,7 +282,7 @@ void main() {
 }`;
 
 const UNIFORME = ['z', 'n', 'cutie', 'pas', 'fund', 'baza', 'dz', 'mod', 'exact', 'm', 'pv', 'sus', 'gaura', 'ochi', 'lemn', 'taiat', 'prin', 'perete',
-  'harta', 'zjos', 'zsus', 'cosprag', 'pi', 'pp', 'peste', 'masca', 'inacc', 'cascuns', 'cnejud'] as const;
+  'harta', 'zjos', 'zsus', 'cosprag', 'pi', 'pp', 'peste', 'masca', 'inacc', 'cascuns', 'cnejud', 'doar', 'forma'] as const;
 
 type Gpu = {
   readonly gl: WebGL2RenderingContext;
@@ -260,7 +294,33 @@ type Gpu = {
   fin: WebGLTexture | null;
   /** Un plan (1 × 1, zero): fața plăcii și chenarele reliefurilor, în vederea modelului. */
   plan: WebGLTexture | null;
+  /** „Doar piesa”: pereții de la marginea piesei, după loc (model) sau după relieful simulat (placa, fereastra fină). */
+  readonly pereti: Map<string | Relief, Pereti>;
 };
+
+/** Pereții urcați pe placa video, cu cheia din care au ieșit; `tex`: masca pe grila reliefului simulat (la model, a slotului). */
+type Pereti = { readonly cheie: readonly unknown[]; readonly vao: WebGLVertexArrayObject; readonly buf: WebGLBuffer; readonly n: number; readonly tex: WebGLTexture | null };
+
+/** Aceeași cheie, element cu element (după identitate). */
+const aceeasiCheie = (a: readonly unknown[], b: readonly unknown[]): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
+
+function stergePereti(gl: WebGL2RenderingContext, p: Pereti): void {
+  gl.deleteVertexArray(p.vao);
+  gl.deleteBuffer(p.buf);
+  if (p.tex) gl.deleteTexture(p.tex);
+}
+
+/** Pereții `triunghiuri` (x, y, z) într-un VAO al lor; null dacă placa video nu dă unul. */
+function urcaPereti(gl: WebGL2RenderingContext, cheie: readonly unknown[], triunghiuri: Float32Array, tex: WebGLTexture | null): Pereti | null {
+  const vao = gl.createVertexArray(), buf = gl.createBuffer();
+  if (!vao || !buf) return null;
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, triunghiuri, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  return { cheie, vao, buf, n: triunghiuri.length / 3, tex };
+}
 
 function compileaza(gl: WebGL2RenderingContext): Gpu | null {
   const sh = (tip: number, src: string): WebGLShader | null => {
@@ -277,7 +337,7 @@ function compileaza(gl: WebGL2RenderingContext): Gpu | null {
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
   const u = Object.fromEntries(UNIFORME.map((n) => [n, gl.getUniformLocation(prog, `u_${n}`)])) as Gpu['u'];
-  const g: Gpu = { gl, prog, vao, u, maxim: Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0, placa: null, fin: null, plan: null };
+  const g: Gpu = { gl, prog, vao, u, maxim: Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0, placa: null, fin: null, plan: null, pereti: new Map() };
   g.plan = textura(g, 1, 1, new Float32Array(1));
   return g;
 }
@@ -369,15 +429,19 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
   const [stareModel, setStareModel] = useState<StareModel>({ fel: 'calcul' });
   const modele = useRef(new Map<string, SlotModel>());
   const urcate = useRef(0);
+  // Piesele foii simulate, ținute cât documentul și texturile rămân (cadrele rotirii nu le refac).
+  const pieseTinute = useRef<{ readonly doc: Document; readonly urcate: number; readonly r: PiesaVazuta[] | null } | null>(null);
   // Harta analizei (ADR 0325 §6): aceeași vedere ca pe planșă, aleasă în panou.
   const analiza = useAnalizaRelief();
   // „Unde nu ajunge freza” (ADR 0393 §4): comutatorul ținut în browser, măștile după loc, starea numerelor.
   const inaccesibil = useInaccesibil();
+  // „Cu placa / Doar piesa”, ținut în browser.
+  const doar = useDoarPiesa();
   const masti = useRef(new Map<string, MascaModel>());
   const mastiSocotite = useRef(0);
   const [stareInacc, setStareInacc] = useState<StareInaccesibil>({ fel: 'nimic' });
-  const acum = useRef({ vedere, reliefuri, doc, analiza, inaccesibil });
-  acum.current = { vedere, reliefuri, doc, analiza, inaccesibil };
+  const acum = useRef({ vedere, reliefuri, doc, analiza, inaccesibil, doar, alegere });
+  acum.current = { vedere, reliefuri, doc, analiza, inaccesibil, doar, alegere };
 
   const aspect = (): number => {
     const c = canvas.current;
@@ -398,6 +462,36 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
   const placaVazuta = (): { readonly latime: number; readonly inaltime: number; readonly grosime: number } | null => {
     if (acum.current.vedere === 'taiat') return sim.current.program?.foaie ?? null;
     return acum.current.doc.foi[0]?.stoc ?? null;
+  };
+
+  /**
+   * Piesele foii simulate, văzute de sus (ADR 0350 §8, completarea din 26.12): un relief e chenarul lui, un model 3D masca lui,
+   * la locul din documentul simulat. `null` cât masca vreunui model nu e încă gata (placa rămâne întreagă).
+   */
+  const pieseSimulate = (d: Document): PiesaVazuta[] | null => {
+    const v = pieseTinute.current;
+    if (v && v.doc === d && v.urcate === urcate.current) return v.r;
+    const tine = (r: PiesaVazuta[] | null): PiesaVazuta[] | null => {
+      pieseTinute.current = { doc: d, urcate: urcate.current, r };
+      return r;
+    };
+    const lista = reliefuriModel(d);
+    if (lista.length === 0) return tine(null);
+    const r: PiesaVazuta[] = [];
+    for (const x of lista) {
+      if (x.fel === 'relief') {
+        r.push({ matrice: x.matrice, latime: x.forma.nx * x.forma.celula, inaltime: x.forma.ny * x.forma.celula, masca: null });
+        continue;
+      }
+      const sm = modele.current.get(x.slot);
+      if (!sm || sm.forma !== x.forma || sm.s !== x.s) return tine(null);
+      if (!sm.masca) continue;
+      r.push({
+        matrice: x.matrice, latime: sm.nx * sm.celula, inaltime: sm.ny * sm.celula,
+        masca: { w: sm.w, h: sm.h, pas: sm.k * sm.celula, m: sm.masca },
+      });
+    }
+    return tine(r);
   };
 
   const deseneaza = (): void => {
@@ -439,6 +533,10 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
     gl.uniform3fv(u.cnejud, CULOARE_NEJUDECAT);
     gl.uniform1i(u.inacc, 0);
     gl.uniform1i(u.masca, 1);
+    gl.uniform1i(u.doar, 0);
+    gl.uniform1i(u.forma, 2);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, g.plan);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, g.plan);
     gl.activeTexture(gl.TEXTURE0);
@@ -448,7 +546,11 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
      * `dz` (cel puțin fundul), pereții coboară până la `baza`. `exact`: modelul reliefului (ADR 0310 §4); altfel simularea.
      */
     const grila = (tx: WebGLTexture, n: readonly [number, number], cutie: readonly [number, number, number, number], pas: number,
-      o: { readonly mt?: Matrice; readonly dz?: number; readonly baza?: number; readonly exact?: boolean; readonly suprafata?: boolean; readonly pereti?: boolean }): void => {
+      o: {
+        readonly mt?: Matrice; readonly dz?: number; readonly baza?: number; readonly exact?: boolean; readonly suprafata?: boolean; readonly pereti?: boolean;
+        /** Masca piesei pe texelii grilei („Doar piesa”). */
+        readonly masca?: WebGLTexture | null;
+      }): void => {
       const e = o.exact === true ? 1 : 0, vx = n[0] + 2 * e, vy = n[1] + 2 * e;
       gl.bindTexture(gl.TEXTURE_2D, tx);
       gl.uniform2i(u.n, n[0], n[1]);
@@ -459,6 +561,10 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       gl.uniform1f(u.baza, o.baza ?? fund);
       gl.uniform1i(u.exact, e);
       gl.uniform1i(u.mod, 0);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, o.masca ?? g.plan);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.uniform1i(u.doar, o.masca ? 1 : 0);
       if (o.suprafata !== false && vx >= 2 && vy >= 2) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * vx, vy - 1);
       if (o.pereti !== true) return;
       for (let p = 1; p <= 4; p++) {
@@ -466,6 +572,31 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * (p <= 2 ? vx : vy));
       }
     };
+    /** Pereții de la marginea piesei (vârfuri în coordonatele `mt`). */
+    const margine = (p: Pereti, mt: Matrice): void => {
+      if (p.n === 0) return;
+      gl.bindVertexArray(p.vao);
+      gl.uniformMatrix3fv(u.m, false, mat3(mt));
+      gl.uniform1i(u.doar, 0);
+      gl.uniform1i(u.mod, 5);
+      gl.drawArrays(gl.TRIANGLES, 0, p.n);
+      gl.bindVertexArray(g.vao);
+    };
+    /** Pereții ținuți sub `loc` cu cheia `cheie`, sau făcuți acum (`fa`). */
+    const peretiTinuti = (loc: string | Relief, cheie: readonly unknown[], fa: () => { readonly t: Float32Array; readonly tex: WebGLTexture | null }): Pereti | null => {
+      const v = g.pereti.get(loc);
+      if (v && aceeasiCheie(v.cheie, cheie)) return v;
+      if (v) { stergePereti(gl, v); g.pereti.delete(loc); }
+      const x = fa(), p = urcaPereti(gl, cheie, x.t, x.tex);
+      gl.bindVertexArray(g.vao);
+      if (p) g.pereti.set(loc, p);
+      else if (x.tex) gl.deleteTexture(x.tex);
+      return p;
+    };
+    /** Câte vârfuri de perete s-au desenat (pentru probe). */
+    let varfuriPereti = 0;
+    // „Doar piesa” se aplică doar pe o foaie cu reliefuri sau modele; pe „Tăiat”, pe foaie (un dop e deja piesa lui).
+    let cuDoar = false;
     if (model) {
       // Modelul (ADR 0310 §7): întâi chenarele reliefurilor, doar în stencil; fața plăcii se desenează doar în afara lor, ca
       // golul fiecărui relief să se vadă; apoi pereții plăcii și reliefurile, cu pereții golului de la față la margine.
@@ -474,19 +605,23 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
         return sm && !sm.lipsa && sm.w > 0 && sm.tex ? [{ r, sm }] : [];
       });
       if (!plan) return;
-      gl.enable(gl.STENCIL_TEST);
-      gl.stencilFunc(gl.ALWAYS, 1, 0xff);
-      gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-      gl.colorMask(false, false, false, false);
-      gl.depthMask(false);
-      for (const { r, sm } of lista) grila(plan, [1, 1], [0, 0, sm.nx * sm.celula, sm.ny * sm.celula], 0, { mt: r.matrice, exact: true });
-      gl.colorMask(true, true, true, true);
-      gl.depthMask(true);
-      gl.stencilFunc(gl.EQUAL, 0, 0xff);
-      gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
-      grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true });
-      gl.disable(gl.STENCIL_TEST);
-      grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true, suprafata: false, pereti: true });
+      // „Doar piesa”: nici fața plăcii, nici pereții ei sau ai golurilor; doar reliefurile și modelele, tăiate la mască.
+      cuDoar = acum.current.doar && acum.current.reliefuri.length > 0;
+      if (!cuDoar) {
+        gl.enable(gl.STENCIL_TEST);
+        gl.stencilFunc(gl.ALWAYS, 1, 0xff);
+        gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+        gl.colorMask(false, false, false, false);
+        gl.depthMask(false);
+        for (const { r, sm } of lista) grila(plan, [1, 1], [0, 0, sm.nx * sm.celula, sm.ny * sm.celula], 0, { mt: r.matrice, exact: true });
+        gl.colorMask(true, true, true, true);
+        gl.depthMask(true);
+        gl.stencilFunc(gl.EQUAL, 0, 0xff);
+        gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+        grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true });
+        gl.disable(gl.STENCIL_TEST);
+        grila(plan, [1, 1], [0, 0, foaie.latime, foaie.inaltime], 0, { exact: true, suprafata: false, pereti: true });
+      }
       const an = acum.current.analiza;
       let cuMasca = 0;
       for (const { r, sm } of lista) {
@@ -508,7 +643,18 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
         gl.activeTexture(gl.TEXTURE0);
         gl.uniform1i(u.inacc, mx ? 1 : 0);
         if (mx) cuMasca++;
-        grila(sm.tex!, [sm.w, sm.h], [0, 0, sm.nx * sm.celula, sm.ny * sm.celula], sm.k * sm.celula, { mt: r.matrice, dz, baza: sus, exact: true, pereti: true });
+        grila(sm.tex!, [sm.w, sm.h], [0, 0, sm.nx * sm.celula, sm.ny * sm.celula], sm.k * sm.celula,
+          { mt: r.matrice, dz, baza: sus, exact: true, pereti: !cuDoar, masca: cuDoar ? sm.texM : null });
+        if (!cuDoar) continue;
+        // Baza e cea a modelului (cea mai joasă valoare): pereții ajung de la ea la suprafață.
+        const p = peretiTinuti(r.slot, [sm, urcate.current, sm.w, sm.h, fund], () => ({
+          t: peretiPiesa({
+            w: sm.w, h: sm.h, x0: 0, y0: 0, x1: sm.nx * sm.celula, y1: sm.ny * sm.celula, pas: sm.k * sm.celula, z: sm.z, m: sm.masca, dz,
+            fund, baza: Math.max(fund, jos + dz),
+          }),
+          tex: null,
+        }));
+        if (p) { margine(p, r.matrice); varfuriPereti += p.n; }
       }
       gl.uniform1i(u.harta, 0);
       gl.uniform1i(u.inacc, 0);
@@ -518,17 +664,39 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       c.dataset.modelDale = String(urcate.current);
       c.dataset.modelK = String(Math.max(0, ...lista.map((x) => x.sm.k)));
     } else if (s.placa && g.placa) {
+      const simulat = s.doc;
+      const piese = acum.current.doar && acum.current.alegere === 'foaie' && simulat ? pieseSimulate(simulat) : null;
+      cuDoar = piese !== null;
       const relief = (tx: WebGLTexture, r: Relief, gaura: Relief['fereastra'] | null, pereti: boolean): void => {
         const f = r.fereastra;
         if (gaura) gl.uniform4f(u.gaura, gaura.x0, gaura.y0, gaura.x0 + gaura.latime, gaura.y0 + gaura.inaltime);
         else gl.uniform4f(u.gaura, 1, 1, 0, 0);
-        grila(tx, [r.latime, r.inaltime], [f.x0, f.y0, f.x0 + f.latime, f.y0 + f.inaltime], r.bloc * f.celula, { pereti });
+        const pas = r.bloc * f.celula;
+        const p = piese ? peretiTinuti(r, [simulat, urcate.current, fund], () => {
+          const m = mascaGrila(piese, { x0: f.x0, y0: f.y0, pas, w: r.latime, h: r.inaltime });
+          return {
+            t: peretiPiesa({
+              w: r.latime, h: r.inaltime, x0: f.x0, y0: f.y0, x1: f.x0 + f.latime, y1: f.y0 + f.inaltime, pas, z: r.z, m, dz: 0, fund, baza: fund,
+            }),
+            tex: textura(g, r.latime, r.inaltime, m),
+          };
+        }) : null;
+        grila(tx, [r.latime, r.inaltime], [f.x0, f.y0, f.x0 + f.latime, f.y0 + f.inaltime], pas, { pereti: pereti && !p, masca: p?.tex ?? null });
+        if (p) { margine(p, IDENTITATE); varfuriPereti += p.n; }
       };
       const fine = s.fin && g.fin ? s.fin : null;
       relief(g.placa, s.placa, fine?.fereastra ?? null, true);
       if (fine && g.fin) relief(g.fin, fine, null, false);
+      // Pereții reliefurilor simulate plecate (o altă simulare, o altă fereastră fină).
+      for (const [k, v] of g.pereti) {
+        if (typeof k === 'string' || k === s.placa || k === fine) continue;
+        stergePereti(gl, v);
+        g.pereti.delete(k);
+      }
     }
     gl.bindVertexArray(null);
+    c.dataset.doar = cuDoar ? 'da' : 'nu';
+    c.dataset.pereti = String(varfuriPereti);
     // Pentru probe: matricea cadrului (un punct al lumii → pixelul lui) și câte cadre s-au desenat.
     c.dataset.pv = Array.from(m.pv).join(',');
     c.dataset.cadre = String(Number(c.dataset.cadre ?? 0) + 1);
@@ -667,7 +835,11 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       const s = sim.current;
       if (s.placa) g.placa = textura(g, s.placa.latime, s.placa.inaltime, s.placa.z);
       if (s.fin) g.fin = textura(g, s.fin.latime, s.fin.inaltime, s.fin.z);
-      for (const m of modele.current.values()) if (!m.lipsa && m.w > 0) m.tex = textura(g, m.w, m.h, m.z);
+      for (const m of modele.current.values()) {
+        if (m.lipsa || m.w === 0) continue;
+        m.tex = textura(g, m.w, m.h, m.z);
+        if (m.masca) m.texM = textura(g, m.w, m.h, m.masca);
+      }
       for (const x of masti.current.values()) x.tex = textura(g, x.w, x.h, x.m);
       setStareGpu('ok');
       cere();
@@ -717,8 +889,11 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       c.removeEventListener('webglcontextrestored', refacut);
       c.removeEventListener('wheel', roata);
       const g = gpu.current;
-      const texturi = [g?.placa, g?.fin, g?.plan, ...[...modele.current.values()].map((m) => m.tex), ...[...masti.current.values()].map((x) => x.tex)];
+      const texturi = [
+        g?.placa, g?.fin, g?.plan, ...[...modele.current.values()].flatMap((m) => [m.tex, m.texM]), ...[...masti.current.values()].map((x) => x.tex),
+      ];
       if (g) for (const tx of texturi) if (tx) g.gl.deleteTexture(tx);
+      if (g) for (const p of g.pereti.values()) stergePereti(g.gl, p);
       gpu.current = null;
     };
     // Vederea se montează o dată pe deschidere; documentul de după se simulează doar la cererea omului („din nou”).
@@ -729,14 +904,17 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
   /**
    * Modelul reliefurilor foii (ADR 0310 §7), cât e arătat: un relief nou sau schimbat se încarcă, doar cu dalele lui cu altă
    * cheie; unul plecat de pe foaie își lasă textura. O mutare sau o rotire nu încarcă nimic (aceeași formă): doar desenează.
+   * „Doar piesa” le cere și pe „Tăiat” (masca modelelor vine din câmp).
    */
+  const seIncarca = vedere === 'model' || doar;
   useEffect(() => {
-    if (vedere !== 'model') return undefined;
+    if (!seIncarca) return undefined;
     const ms = modele.current, forme = new Map<string, ReliefModel>();
     for (const r of pentruIncarcare) if (!forme.has(r.slot)) forme.set(r.slot, r);
     for (const [k, m] of ms) {
       if (forme.has(k)) continue;
       if (m.tex) gpu.current?.gl.deleteTexture(m.tex);
+      if (m.texM) gpu.current?.gl.deleteTexture(m.texM);
       ms.delete(k);
     }
     const alese = new Set(deIncarcat(forme, ms)), deFacut = [...forme].filter(([k]) => alese.has(k));
@@ -782,16 +960,16 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       setStareModel({ fel: 'eroare', motiv: e instanceof Error ? e.message : String(e) });
     });
     return () => { ctl.abort(); incarcInCurs.current = false; };
-  }, [vedere, pentruIncarcare, reincercare]);
+  }, [seIncarca, pentruIncarcare, reincercare]);
 
   // Un model căzut (rețeaua lipsă sau un motiv) se încearcă din nou o singură dată pe schimbare reală a documentului (o rețea
   // adusă între timp), ca în CAM: documentul încercat ultima dată e ținut minte, deci o încărcare căzută nu se reia singură.
   // Cât o încărcare e în curs, o editare care nu atinge modelele n-o anulează: reîncercarea vine la capătul ei (mai sus).
   useEffect(() => {
-    if (vedere !== 'model' || doc === incercatLa.current || incarcInCurs.current) return;
+    if (!seIncarca || doc === incercatLa.current || incarcInCurs.current) return;
     incercatLa.current = doc;
     if (areCazut()) setReincercare((n) => n + 1);
-  }, [doc, vedere]);
+  }, [doc, seIncarca]);
 
   /** Un model 3D căzut pe foaie (rețeaua lipsă sau un motiv), de încercat din nou. */
   function areCazut(): boolean {
@@ -806,7 +984,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       const gol = new Float32Array(0);
       ms.set(slot, {
         forma: f, nx: f.nx, ny: f.ny, celula: f.celula, s: 1, lipsa: true, k: 1, chei: [], w: 0, h: 0, tx: 0, z: gol, min: gol, max: gol,
-        varf: 0, adanc: 0, tex: null,
+        varf: 0, adanc: 0, tex: null, masca: null, texM: null,
       });
       return;
     }
@@ -817,7 +995,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
       m = {
         forma: f, nx: f.nx, ny: f.ny, celula: f.celula, s: 1, lipsa: false, k: r.k, chei: r.chei, w, h, tx, z: new Float32Array(w * h),
         min: new Float32Array(r.chei.length),
-        max: new Float32Array(r.chei.length), varf: 0, adanc: 0, tex: null,
+        max: new Float32Array(r.chei.length), varf: 0, adanc: 0, tex: null, masca: null, texM: null,
       };
       m.tex = g ? textura(g, w, h, null) : null;
     }
@@ -837,21 +1015,24 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
   function aplicaCampModel(slot: string, f: FormaModel, s: number, c: Awaited<ReturnType<typeof campModelVedere>>): void {
     const g = gpu.current, ms = modele.current, v = ms.get(slot);
     if (v?.tex) g?.gl.deleteTexture(v.tex);
+    if (v?.texM) g?.gl.deleteTexture(v.texM);
     const gol = new Float32Array(0);
     if (c === null || 'motivCamp' in c) {
       ms.set(slot, {
         forma: f, nx: 0, ny: 0, celula: f.celula, s, lipsa: c === null,
         ...(c === null ? {} : { motiv: t('editare.3d.model.motiv-fisier', { fisier: f.fisier, motiv: c.motivCamp }) }),
-        k: 1, chei: [], w: 0, h: 0, tx: 0, z: gol, min: gol, max: gol, varf: 0, adanc: 0, tex: null,
+        k: 1, chei: [], w: 0, h: 0, tx: 0, z: gol, min: gol, max: gol, varf: 0, adanc: 0, tex: null, masca: null, texM: null,
       });
       return;
     }
     // O felie (ADR 0394 §4, felia 21.C↑c-3): textura ferestrei ei z′, ca grila pe care o taie CAM-ul.
     const x = texturaCampModel(campFelie(c.camp, f.felie), s, g?.maxim || 4096);
+    // Masca din câmpul întreg (fără felie, NaN = fără rețea): textura ferestrei unei felii nu mai deosebește golul.
+    const { m: masca } = mascaCamp(c.camp, f.felie, x.k);
     ms.set(slot, {
       forma: f, nx: c.camp.nx, ny: c.camp.ny, celula: f.celula, s, lipsa: false, k: x.k, chei: ['camp'], w: x.w, h: x.h, tx: 1, z: x.z,
       min: Float32Array.of(x.jos), max: Float32Array.of(x.varf), varf: x.varf, adanc: x.varf - x.jos,
-      tex: g ? textura(g, x.w, x.h, x.z) : null,
+      tex: g ? textura(g, x.w, x.h, x.z) : null, masca, texM: g ? textura(g, x.w, x.h, masca) : null,
     });
     urcate.current += 1;
   }
@@ -866,7 +1047,7 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
   };
   // O altă hartă a analizei (ADR 0325 §6), aleasă în panou: modelul se redesenează. La fel o mutare sau o rotire a unui relief
   // ori model (aceeași formă, deci nimic de încărcat: felia 20.1↑d-4).
-  useEffect(() => { cere(); }, [analiza, reliefuri]);
+  useEffect(() => { cere(); }, [analiza, reliefuri, doar, alegere]);
   // Un relief scos de pe foaie cât e arătat modelul: vederea trece pe „Tăiat” (comutatorul nu mai are rost).
   useEffect(() => { if (vedere === 'model' && reliefuri.length === 0) alegeVedere('taiat'); }, [reliefuri.length]);
 
@@ -1195,6 +1376,17 @@ export function Vedere3D({ doc, marime, zona, programOcolit, onInchide }: Props)
             </button>
             <button type="button" aria-pressed={taiat} data-3d-vedere="taiat" title={t('editare.3d.taiat.titlu')} onClick={() => { alegeVedere('taiat'); }}>
               {t('editare.3d.taiat')}
+            </button>
+          </span>
+        ) : null}
+        {/* „Cu placa / Doar piesa” (ADR 0350 §8): pe „Modelul” și pe „Tăiat” (pe foaie), doar cu reliefuri sau modele. */}
+        {reliefuri.length > 0 && (!taiat || alegere === 'foaie') ? (
+          <span className="alegere-3d" role="group" aria-label={t('editare.3d.placa')} data-testid="vedere-3d-placa">
+            <button type="button" aria-pressed={!doar} data-3d-placa="cu" title={t('editare.3d.cu-placa.titlu')} onClick={() => { scrieDoarPiesa(false); }}>
+              {t('editare.3d.cu-placa')}
+            </button>
+            <button type="button" aria-pressed={doar} data-3d-placa="doar" title={t('editare.3d.doar-piesa.titlu')} onClick={() => { scrieDoarPiesa(true); }}>
+              {t('editare.3d.doar-piesa')}
             </button>
           </span>
         ) : null}

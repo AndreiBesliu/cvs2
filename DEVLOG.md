@@ -24580,3 +24580,18 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+
+## 2026-12-26 — Felia 20.1↑l: „Cu placa / Doar piesa” în vederea 3D, și nimic de pe pânză peste ea (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală. „Cererea owner-ului (26.12), cuvânt cu cuvânt: „Am importat un stl, am marit grosimea
+foii si am facut simularea 3d. Se pare ca a fost importat corect fisierul. Dar, la simulare se vedea piesa 3d ca si cum ar fi
+intr-un bloc de lemn. Este bine ca pot vedea ce material ramane in jurul piesei. Ce vreau este sa pot comuta intre piesa goala
+si cum apare acum.” La întrebarea „cum îl fac?”, owner-ul a ales: „Placa / Doar piesa (Recommended)””, cu proba întâi, partea
+pură separată de desen, manualul, mărimea, otrăvurile și porțile. Apoi, tot de la sesiunea principală: „Owner-ul (26.12):
+„hmm, inca ceva, in simularea 3d, se suprapunea meniul de la sheet. cel de sub foaie””.
+
+**Started:** 26.12.
+
+**Completed:** 26.12, 13:13 (UTC). Comutatorul pe „Modelul” și „Tăiat” (masca văzută de sus, pereți la margine,
+ținut în browser); comenzile de sub foi și semnele urechilor ascunse cât e deschisă vederea 3D. Programul, neatins. Probele
+întâi, roșii pe `cf559288b`. Pornirea 117,4 → 117,3 kB, totalul 1 249,9 → 1 252,4 kB. Otrăvurile: `test/otravuri/20.1l.py`.

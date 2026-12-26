@@ -181,6 +181,33 @@ deodată, ca marginea reliefului. Merge la fel pe modele și pe reliefuri (într
 - **Vederea 3D:** „Modelul / Tăiat”, ca la relief (modelul desenat din câmp: se vede ce se poate tăia de sus).
 - **Manualul:** capitolele lor, în ambele limbi, odată cu fiecare buton.
 
+**Completare din 26.12.2026 (felia 20.1↑l): „Cu placa / Doar piesa”.** Cererea owner-ului, cuvânt cu cuvânt: „Am importat un
+stl, am marit grosimea foii si am facut simularea 3d. Se pare ca a fost importat corect fisierul. Dar, la simulare se vedea
+piesa 3d ca si cum ar fi intr-un bloc de lemn. Este bine ca pot vedea ce material ramane in jurul piesei. Ce vreau este sa
+pot comuta intre piesa goala si cum apare acum.” La întrebarea cum, a ales „Placa / Doar piesa (Recommended)”: un comutator,
+„Cu placa / Doar piesa”, pe „Modelul” și pe „Tăiat”; pe „Doar piesa”, tot ce e în afara conturului piesei, văzut de sus,
+dispare. Ținut în browser (`cncvs2.vedere3d-doar-piesa`, implicit „Cu placa”). Comutatorul se vede doar pe o foaie cu un
+model 3D sau un relief; pe „Tăiat”, doar pe foaie (un dop e deja singur). E doar vedere: documentul și programul nu se
+schimbă.
+
+- **Conturul văzut de sus** (masca, `src/app/doarPiesaCalcul.ts`, pur):
+  - la un **model 3D**, celulele câmpului în care rețeaua există (nu cele puse la baza modelului fiindcă rețeaua lipsește),
+    deci chiar silueta piesei; la o felie (ADR 0394), doar unde rețeaua trece de fundul feliei, ca la conturul ei;
+  - la un **relief**, tot chenarul lui, cu toate straturile: relieful n-are „în afară” (o celulă fără strat stă la planul
+    zero și face parte din piesă). Un relief făcut dintr-un model cu „Fă relief din model” are deci chenarul întreg; dacă
+    owner-ul vrea și acolo silueta, se ia din stratul conservativ (golurile lui), ca o felie mică.
+- **Piesele 2D de pe aceeași foaie** se ascund odată cu placa: conturul lor e o linie de tăiere, nu o suprafață a piesei 3D,
+  iar arătate „cu placa” ar fi lăsat blocul în jurul piesei 3D unde o înconjoară. Ce cade înăuntrul conturului unei piese 3D
+  se vede oricum. Se revine cu „Cu placa”.
+- **Cum se vede:** pe „Modelul” dispar fața plăcii, pereții ei și ai golurilor; rămân relieful și modelul, tăiate la mască,
+  cu pereți de la margine până la baza lor. Pe „Tăiat”, lemnul simulat din interiorul conturului, cu pereți de la suprafața
+  tăiată până la fundul plăcii (blocul din jur dispare; fereastra fină de 0,1 mm, la fel). La margine, o celulă din afară
+  de lângă piesă ia vârful celui mai înalt vecin din piesă, ca suprafața să nu coboare pe jumătatea de celulă dintre centre.
+  Cât masca unui model încă se încarcă, „Tăiat” arată placa întreagă.
+- **Probele:** `test/unit/vedere3d.doarPiesa.test.ts` (masca, grila foii, pereții, pe hârtie),
+  `test/e2e/model3d.doarPiesa.spec.ts` (o prismă cu baza triunghi: în afara ei fundal, pe ambele vederi; pereții; ținut
+  după reîncărcare; chenarul unui relief). Otrăvurile: `test/otravuri/20.1l.py`.
+
 ### 9. Oracolul și probele (întrebarea 4)
 
 - **`test/oracles/model3d.ts`**, fără niciun import din `src/`, scris înaintea nucleului, într-un commit al lui:
