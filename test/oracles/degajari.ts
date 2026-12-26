@@ -927,9 +927,15 @@ export function judecaFoaia(
   }).concat((reg.neprofile ?? []).map((n) => {
     // Felia 10.9↑g-8: o tăietură care nu e profil scoate până în conturul ei desenat (plus `peste`), nu doar în jurul primei
     // ei bucle: pragul e R + peste + 1, față de contur.
+    // Felia 10.9↑g-9: pe o cale cu cubice, aplicația măsoară pe biarce, la 0,001 mm (ADR 0034 §6), deci banda crește cu atât;
+    // cu `pesteJos`, tăietura e între două margini: sub cea de jos, „nu”; peste cea de sus, „da”; între, oricare.
     const d = distantaListe([x.drum], n.contur.primitive);
+    const banda = BANDA_CONDITII + (n.contur.cuCubice ? 0.001 : 0);
     const P = x.R + n.peste + MARJA_SCHELET;
-    return proba(d, P, `a (drumul e la ${mm(d)} mm de conturul ${n.tip} ${n.idLume}, sub R + ${mm(n.peste)} + 1 = ${mm(P)})`);
+    const m = `a (drumul e la ${mm(d)} mm de conturul ${n.tip} ${n.idLume}, sub R + ${mm(n.peste)} + 1 = ${mm(P)})`;
+    if (n.pesteJos === undefined) return proba(d, P, m, banda);
+    const Pj = x.R + n.pesteJos + MARJA_SCHELET;
+    return d < Pj - banda ? { v: 'nu' as const, m } : d >= P + banda ? { v: 'da' as const, m: '' } : { v: 'banda' as const, m };
   }))));
   // a, candidații: ai altor bucle, care trec partea „traseu” (în bandă: candidați poate, deci verdictul lor e în bandă).
   const cand = toate.map((x, i) => ceaMaiRea(toate.flatMap((y, j) => {

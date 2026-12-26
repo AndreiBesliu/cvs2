@@ -187,7 +187,7 @@ mai vechi: cu freze principale egale (buzunarul Ø12 cu rest Ø1) tot 0,28 mm; l
 Alegerea: față de o tăietură care nu e profil (buzunarul, cu frezele lui de rest și fundul plat, găurirea, V-carve-ul,
 teșirea, textura, perna), degajarea se judecă față de ce taie ea de fapt: conturul ei desenat, plus cât iese peste el
 (`peste`: marginea benzii la perna ridicată, ADR 0306 §4; raza tăieturii la adâncimea plină la textura „Centrul pe desen”,
-ADR 0307 §3; altfel 0), cu pragul R + peste + 1, deci tot 1 mm de material până la golul ei. Bucla ei nu mai contează
+ADR 0307 §3; altfel 0, completat de felia g-9, mai jos), cu pragul R + peste + 1, deci tot 1 mm de material până la golul ei. Bucla ei nu mai contează
 (stă înăuntrul conturului). Față de profile, pragul rămâne (D + D_celeilalte) / 2 + 1. Am respins varianta minimă
 (`max(D + 1, pragul g-7)` față de neprofile): ar fi reparat regresia, nu și pericolele vechi. Corpusul CAM și plăcile ies
 octet cu octet ca pe `main`: niciun document al lor nu are o degajare lângă o tăietură neprofil.
@@ -198,6 +198,29 @@ ca atare: intrările și ieșirile unei bucle vecine (semicercurile ies dincolo 
 bucățile fără traseu exact (căile cu cubice), `bucleleFoii` ia buclele din textul programului, deci, judecat pe bucăți, un
 program cu două freze nu vede vecinele tăiate cu cealaltă freză; poarta are un singur `diametruScula` (ADR 0030, precizarea
 feliei 10.9↑g-8).
+
+**Completarea din 26.12.2026** (felia 10.9↑g-9, recenziile duble ale lui g-8). „Conturul desenat, altfel 0” lăsa afară trei
+feluri care taie dincolo de el:
+- **Incrustația cu pereți drepți** (ADR 0171, ADR 0175 §3): locașul nu e desenul, ci desenul închis cu ρ = max(0, r_dop − c)
+  (umple colțurile intrânde și golurile înguste) și, cu umărul spre exterior, lărgit întâi cu lățimea umărului. Cu un umăr de
+  2–3 mm, treapta intra peste crestătura unei degajări acceptate (până la 1,9 mm); fără umăr, într-un colț intrând cu dopul Ø8,
+  rămâneau 0,18 mm. Acum degajarea se măsoară față de contururile locașului (`figuraDreapta`, nivelul de sus: îl cuprinde și pe
+  cel de jos), cu `peste` = 0; dacă figura e refuzată (programul cade oricum), față de desen, cu marginea ρ + umărul.
+- **Finisarea și degroșarea reliefului sau ale modelului** (ADR 0312, 0313): `lume.ts` le sare din tăieturi, deci nu erau
+  vecine deloc. Acum sunt, cu dreptunghiul fiecărui relief (`chenarElement`): cu marginea „perete”, `peste` = 0; cu „trece”,
+  centrul frezei iese cu R peste dreptunghi, deci tăietura cu cel mult 2R, iar `peste` = 2R (marginea de sus; `zona` doar
+  strânge ce taie).
+- **Găurirea:** freza poate fi cu până la 0,02 mm mai mare decât cercul (`TOLERANTA_GAURA`), iar burghiul băncii cade la cel
+  mult 0,01 de centru (`EPS_LOC`), deci `peste` = 0,01 + 0,01.
+
+Oracolul nu poate recalcula locașul fără offseturile aplicației, deci îl judecă între marginile lui pe hârtie: tăietura e cel
+puțin desenul lărgit cu max(0, s − R_locaș) (deschiderea cu R a nivelului de sus, lărgit cu s) și cel mult desenul lărgit cu ρ
++ s. Sub prima margine, „nu”; peste a doua, „da”; între, oricare. Prinde un umăr uitat, nu și închiderea unui colț intrând
+(acolo marginea de jos e desenul). Relieful nu e în oracol: regiunea lui citește doar tăieturile pe contur. Pe o cale cu
+cubice, banda judecății neprofil crește cu 0,001 (aplicația măsoară pe biarce), iar un contur pe care oracolul nu-l poate citi
+cade, nu scoate vecina pe tăcute. Rămâne neacoperit, ca înainte: oracolul judecă după un tabel fel → margini, scris din aceleași
+ADR-uri, deci un fel nou uitat și de aplicație, și de tabel, nu-l prinde; judecata față de mutările programului exportat (cu raza
+frezei după `schimba-scula`) l-ar prinde singură și e felia ei.
 
 ## Ce am respins
 

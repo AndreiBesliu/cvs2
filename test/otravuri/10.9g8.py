@@ -18,11 +18,11 @@ o('N01', J, "    if (u.tip === 'profil') return null;", "    return null;", 'app
 o('N02', J, "    const prag = diametruDe(iu) / 2 + n.peste + MARJA_SCHELET;", "    const prag = diametruDe(iu) / 2 + n.peste;", 'app', 'fără 1 mm de material până la golul vecinei')
 o('N03', J, "    const peste = u.tip === 'tesire' && o?.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)", "    const peste = u.tip === 'tesire' && o?.perna?.sens === 'ridicat' ? 0", 'app', 'banda pernei ridicate nu iese peste contur')
 o('N04', J, "      : u.tip === 'textura' && o?.textura?.margine === 'centru'", "      : u.tip === 'textura' && o?.textura?.margine === 'inauntru'", 'app', 'textura „Centrul pe desen” nu iese peste contur')
-o('N05', J, "    return distantaCutii(cx, n.cutie) >= prag || apropiereContururi(x, n.contur, prag).distanta >= prag;", "    return distantaCutii(cx, n.cutie) >= prag || apropiereContururi(x, n.contur, prag).distanta >= prag - 1;", 'app', 'distanța la contur cu 1 mm iertat')
+o('N05', J, "n.contururi.every((c) => apropiereContururi(x, c, prag).distanta >= prag);", "n.contururi.every((c) => apropiereContururi(x, c, prag).distanta >= prag - 1);", 'app', 'distanța la contur cu 1 mm iertat')
 o('N06', J, "      const departe = bucleToate.every((bb, ib) => (neprofil[ib]", "      const departe = bucleToate.every((bb, ib) => (false", 'app', 'vecinele neprofil judecate tot pe buclă')
 # Oracolul: regiunea cu tăieturile neprofil, judecata lor la a.
 o('N07', R, "const TIPURI_NEPROFIL = new Set(['buzunar', 'gaurire', 'vcarve', 'tesire', 'textura']);", "const TIPURI_NEPROFIL = new Set(['buzunar', 'vcarve', 'tesire', 'textura']);", 'oracol', 'oracolul nu vede găuririle')
-o('N08', R, "    const peste = o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)", "    const peste = o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? 0", 'oracol', 'oracolul: perna fără bandă')
+o('N08', R, "    const peste = dr ? dr.sus : o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)", "    const peste = dr ? dr.sus : o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? 0", 'oracol', 'oracolul: perna fără bandă')
 o('N09', R, "  if (forma.tip === 'bila') return d >= R ? R : Math.sqrt(d * (2 * R - d));", "  if (forma.tip === 'bila') return R;", 'oracol', 'raza la față a bilei: mereu R')
 o('N10', D, "    const P = x.R + n.peste + MARJA_SCHELET;", "    const P = x.R + n.peste;", 'oracol', 'oracolul: fără 1 mm la conturul neprofil')
 o('N11', D, "    const P = x.R + y.R + MARJA_SCHELET;", "    const P = 2 * x.R + MARJA_SCHELET;", 'oracol', 'candidații altor bucle cu freza candidatului judecat (mărunțișul 2)')

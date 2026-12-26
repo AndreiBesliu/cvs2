@@ -764,6 +764,12 @@ export type Regiune = {
 /** O tăietură care nu e profil (felia 10.9↑g-8): ce taie ea de fapt, pentru §5 a. */
 export type TaieturaNeprofil = {
   readonly idLume: string; readonly operatie: string; readonly tip: string; readonly contur: Contur; readonly peste: number;
+  /**
+   * Felia 10.9↑g-9: cât iese tăietura sigur peste contur, când nu se știe exact (`peste` e atunci marginea de sus). La
+   * incrustația cu pereți drepți, locașul e între desenul lărgit cu max(0, s − R_locaș) și desenul lărgit cu ρ + s (umărul
+   * spre exterior, s; fără, s = 0). Lipsă: chiar `peste`.
+   */
+  readonly pesteJos?: number;
 };
 
 /** Forma frezei, cât îi trebuie razei tăieturii la o adâncime (felia 10.9↑g-8). */
@@ -803,13 +809,38 @@ type OperatieNp = {
   readonly scula: { readonly diametru: number; readonly forma?: FormaFrezeiNp };
   readonly perna?: { readonly sens?: string; readonly margine?: number };
   readonly textura?: { readonly margine?: string };
+  readonly rest?: readonly { readonly scula: { readonly diametru: number } }[];
+  readonly incrustatie?: {
+    readonly fel?: string; readonly jocLateral?: number; readonly frezeDop?: readonly { readonly scula: { readonly diametru: number } }[];
+    readonly treapta?: { readonly latime: number; readonly spre?: string };
+  };
 };
+
+/** Toleranța găuririi (ADR 0087 §1: cercul cât freza, ± 0,02 pe diametru) și căderea burghiului băncii (ADR 0309 §3, 0,01). */
+const PESTE_GAURIRE = 0.02 / 2 + 0.01;
+
+/**
+ * Marginile locașului unei incrustații cu pereți drepți (ADR 0171, ADR 0175 §3), pe hârtie, față de desen: închiderea cu
+ * ρ = max(0, r_dop − c) stă în desenul lărgit cu ρ; umărul spre exterior lărgește întâi cu s; deschiderea cu R a nivelului de
+ * sus îl lasă cel puțin desenul lărgit cu s − R.
+ */
+function marginiDreapta(o: OperatieNp): { readonly jos: number; readonly sus: number } | null {
+  const i = o.incrustatie;
+  if (i?.fel !== 'drept') return null;
+  const raza = (d: readonly { readonly scula: { readonly diametru: number } }[]): number => Math.min(...d.map((f) => f.scula.diametru / 2));
+  const rLocas = raza([{ scula: o.scula }, ...(o.rest ?? [])]);
+  const rDop = i.frezeDop && i.frezeDop.length > 0 ? raza(i.frezeDop) : rLocas;
+  const rho = Math.max(0, rDop - (i.jocLateral ?? 0));
+  const s = i.treapta?.spre === 'exterior' ? i.treapta.latime : 0;
+  return { jos: Math.max(0, s - rLocas), sus: rho + s };
+}
 
 /**
  * Tăieturile neprofil ale foii 0 (felia 10.9↑g-8): elementele, cu matricea lor, ca la `taieturiV10O` (operațiile neprofil
  * trecute pe `interior`, fără urechi, rampă, intrări, colțuri, doar ca să le găsească traversarea), apoi `peste` din
  * operația de dinainte: perna ridicată, marginea benzii (ADR 0306 §4); textura „Centrul pe desen”, raza tăieturii ei la
- * adâncimea plină (ADR 0307 §3); restul, 0 (scot doar până în conturul desenat: frezele de rest, fundul plat, găurirea).
+ * adâncimea plină (ADR 0307 §3); găurirea, toleranța frezei și căderea burghiului (felia 10.9↑g-9); incrustația cu pereți
+ * drepți, marginile locașului (`marginiDreapta`, g-9); restul, 0 (scot doar până în conturul desenat: frezele de rest, fundul plat).
  */
 function neprofileDinDocument(doc: { readonly schema: number; readonly piese: readonly unknown[]; readonly foi: readonly unknown[] }): TaieturaNeprofil[] {
   const originale = new Map<string, OperatieNp>();
@@ -823,11 +854,13 @@ function neprofileDinDocument(doc: { readonly schema: number; readonly piese: re
   for (const t of taieturiV10O({ ...doc, schema: 10, piese } as unknown as DocV10O, 0)) {
     const o = originale.get(`${t.piesa}\u0000${t.operatie}`);
     if (!o || t.deschisa) continue;
-    let c: Contur;
-    try { c = contur(t.forma as FormaO, t.matrice, true); } catch { continue; }
-    const peste = o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)
-      : o.tip === 'textura' && o.textura?.margine === 'centru' ? razaLaFata(o.scula.diametru, o.scula.forma, o.adancime) : 0;
-    rez.push({ idLume: t.idLume, operatie: `${t.piesa}/${t.operatie}`, tip: o.tip as string, contur: c, peste });
+    // Felia 10.9↑g-9: un contur pe care oracolul nu-l poate citi cade, nu scoate vecina pe tăcute.
+    const c = contur(t.forma as FormaO, t.matrice, true);
+    const dr = o.tip === 'buzunar' ? marginiDreapta(o) : null;
+    const peste = dr ? dr.sus : o.tip === 'tesire' && o.perna?.sens === 'ridicat' ? (o.perna.margine ?? 0)
+      : o.tip === 'textura' && o.textura?.margine === 'centru' ? razaLaFata(o.scula.diametru, o.scula.forma, o.adancime)
+        : o.tip === 'gaurire' ? PESTE_GAURIRE : 0;
+    rez.push({ idLume: t.idLume, operatie: `${t.piesa}/${t.operatie}`, tip: o.tip as string, contur: c, peste, ...(dr ? { pesteJos: dr.jos } : {}) });
   }
   return rez;
 }

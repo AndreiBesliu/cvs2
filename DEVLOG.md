@@ -24607,3 +24607,17 @@ mărunțișuri (frazele din ADR 0030 și 0032, proba candidaților altor bucle, 
 peste el (banda pernei ridicate, raza texturii „Centrul pe desen”), cu pragul R + peste + 1 (`departeDeNeprofil`); față de
 profile, pragul lui g-7 rămâne. Oracolul: `neprofile` în regiune și condiția a în `judecaFoaia`; proba candidaților altor
 bucle. ADR 0030 și ADR 0032, precizările. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
+
+
+## 2026-12-26 — Felia 10.9↑g-9: degajările lângă incrustația dreaptă, relief și găurire (Model: Claude Opus 5.5)
+
+**Prompt:** sesiunea principală, recenziile duble ale lui 10.9↑g-8: incrustația cu pereți drepți taie dincolo de contur
+(umărul spre exterior, închiderea cu ρ), dar primea `peste = 0`; finisarea și degroșarea reliefului nu sunt vecine pentru
+degajări; găurirea iese cu 0,02 mm peste cerc; oracolul pe căile cu cubice și conturul sărit pe tăcute.
+
+**Started:** 26.12, 11:44.
+
+**Completed:** 26.12, 12:43. Față de o incrustație cu pereți drepți, degajarea se măsoară la contururile locașului
+(`figuraDreapta`, nivelul de sus); relieful finisat sau degroșat e vecină (dreptunghiul, plus 2R la „trece”); găurirea, cu
+`TOLERANTA_GAURA` / 2 + `EPS_LOC`. Oracolul: marginile pe hârtie ale locașului (`marginiDreapta`, `pesteJos`), banda pe cubice,
+conturul necitit cade. ADR 0032, completarea. Corpusul și plăcile: 26 de programe, niciunul schimbat față de `main`.
