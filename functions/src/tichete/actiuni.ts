@@ -249,8 +249,8 @@ async function schimbaStarea(db: Firestore, uid: string, d: Record<string, unkno
 }
 
 /**
- * Proiectul atașat unui tichet, dat înapoi cui poate citi tichetul (ca regulile lui: autorul, `tichete.citeste`,
- * `tichete.raspunde`, owner-ul): fișierul comprimat, cu meta din tichet. Fila Tichete îl despachetează și îi verifică
+ * Proiectul atașat unui tichet, dat înapoi cui poate citi tichetul (autorul, care îl primește doar prin callable, apoi `tichete.citeste`,
+ * `tichete.raspunde` și owner-ul, ca în reguli): fișierul comprimat, cu meta din tichet. Fila Tichete îl despachetează și îi verifică
  * amprenta. Un tichet cu meta, dar fără fișier, e o stricăciune: intră în jurnal.
  */
 async function proiectul(db: Firestore, fisiere: Fisiere, uid: string, d: Record<string, unknown>, acum: Date): Promise<RaspunsProiectTichet> {

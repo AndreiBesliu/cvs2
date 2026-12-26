@@ -1399,6 +1399,31 @@ gone from the radius) or **Between two outlines**: full on the vectors chosen ne
 relief’s left side to its right side, or from its centre to half of the shorter side. **Reverse** swaps the marks. It is one
 undo step.
 
+**Joins and deformations:** with a relief selected, the **Joins and deformations** section changes a chosen layer (by default the
+top one). **Mirror at the middle** copies the chosen half, mirrored, over the other, about the middle of the relief (**Which
+half**: **Left over right**, **Right over left**, **Bottom over top** or **Top over bottom**, on the relief’s own axes, so also on
+a rotated relief); the halves meet at the middle without a step. **Apply the join** is one undo step; a layer with a recipe loses
+it, as said beforehand.
+**Cut out by outline** and **Blend towards the outline** need closed vectors chosen next to the relief (their region,
+even-odd). Cutting out empties the layer outside the region; the **Edge** is **Straight (like Zero Rest)** or **Chamfered**, with
+the **Chamfer angle (°)** to the board: near the outline, the relief rises no higher than a cone starting from the zero plane at the
+outline. Blending towards the outline brings the layer smoothly, over a band of **Band width (mm)** inside the outline, to the
+**Height at the outline (mm)** (0 is the zero plane; higher raises the relief towards the outline), with the **Profile** **Linear**,
+**Smooth** (no edge at the ends of the band) or **Rounded**; outside the region, the layer stays as it was.
+**Blend into another layer** blends the chosen layer smoothly with another one (**Into the layer**; by default the one under
+it): the chosen layer stays full at the first mark, the other at the second, with the **Blend** **Linear, from left to right**,
+**Radial, from the centre** (out to half of the shorter side) or **Between two outlines** (the chosen layer on the closed vectors
+chosen next to the relief, the other on the last one chosen, Shift + click). The **Smooth** **Profile** starts and ends without an
+edge; **Reverse** swaps the marks. Where one layer is empty and the other is not, the gap counts as the zero plane. The other layer
+stays as it was.
+**Envelope between two guides** stretches the layer between two open paths chosen next to the relief (each a single path; the
+bottom one has the lower mean y), like the vector envelope: the box of the layer’s full cells ends up between the guides, with
+**Guiding** **Along the guides’ length** or **Along X** (each point moves up or down without moving on X; the guides must then go
+only to the right, across the whole width of the box). **Paste along a vector** stretches the layer along a single open path
+chosen: its width along the path’s length, its height across, centred on it, with the top on the path’s left (travelled from its
+left end); **Keep the proportions** widens the band with the length too. All of it happens on the relief’s own axes; outside the
+strip, the layer is left empty. Guides that cross, or a curve tighter than half the band, are refused, with the reason.
+
 **Analysis:** in the **Relief** section, **On the sheet** chooses what the sheet (and the 3D view) shows for reliefs: **Shaded**,
 **Height colours** (from the lowest point, blue, to the highest, red-orange, with the scale below) or **Slopes** (the slope angle
 from the horizontal, from 0°, almost white, to 90°, dark blue). For slopes, **Slope limit**: **From the finishing bit** (a V-bit
@@ -2355,13 +2380,20 @@ is cut afterwards, at depth, linked from it in a straight line. If the short rin
 stopped, the cutter goes on along the ring it has already cut (removing no new material) to the first point from which it can,
 and links it from there. If it cannot be reached from that ring either, it is linked from any other ring cut in the pass: the
 cutter lifts, moves above it and goes down on the path already cut, at the plunge feed, then straight to the short ring. A short
-ring that cannot be reached from any cut ring (an isolated hole barely wider than the cutter, a small lobe beyond a channel
-narrower than the cutter) stops the export, whatever the angle: going down on it would be a plunge. The reason says where it is
-(X and Y on the sheet, as on the rulers) and what to do: choose plunging or a smaller cutter.
+ring is linked only from rings in the same part of the pocket: a channel narrower than the cutter (by more than 0.0002 mm)
+separates the parts, while one exactly as wide as the cutter does not. A long ring beyond such a narrower channel gets its own
+descent, as at the start of the pass (with plunging, one more plunge), unless it can also be reached another way, through a
+channel as wide as the cutter: then the link may also go through the narrower channel (by at most 0.01 mm), cutting into its
+walls by at most 0.005 mm, like any link. A short ring that cannot be reached from any cut ring (an
+isolated hole barely wider than the cutter, a small lobe beyond a channel narrower than the cutter) stops the export, whatever
+the angle: going down on it would be a plunge. The reason says where it is (X and Y on the sheet, as on the rulers) and what to
+do: choose plunging or a smaller cutter.
 
 Each one first goes down, at the plunge feed, to the floor of the previous pass (where the material is already cleared),
 then cuts on the slope with a feed chosen so that the cutter never goes down faster than when plunging. The descent paths
-stay inside the pocket: on the ring, or on the helix's circle, in its piece.
+stay inside the pocket: on the ring, or on the helix's circle, in its piece. On every pass, the ramp, the zigzag and the helix
+have the same length (the one for the deepest step down between passes), so every pass follows the same path, only deeper: no
+move cuts more than the step down. The opening under the shoulder of a stepped inlay first goes down to the shoulder.
 
 **Islands.** Pockets on the sheet with the same depth are one pocket, whatever their part: a shape with a pocket lying
 entirely inside another is an **island** (it stays standing and the cutter goes around it, cutting its wall like the

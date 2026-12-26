@@ -204,6 +204,10 @@ export function BaraMeniuri(p: PropsBaraMeniuri): ReactNode {
       return;
     }
     e.stopImmediatePropagation();
+    // Tasta nu mai ajunge la `focusInapoi` (pe `document`): îi spunem că rândul s-a ales din tastatură (recenzia lui
+    // 28.1↑v-6). Un eveniment, nu un import: bara și modulul editării sunt bucăți separate, iar pornirea nu crește. Numele
+    // e și în `focusInapoi.ts` (`TASTA_MENIU`).
+    document.dispatchEvent(new Event('cncvs2-tasta-meniu'));
     if (e.key === 'F10' && !e.altKey && !e.shiftKey) {
       e.preventDefault();
       setDeschis(null);

@@ -25,11 +25,11 @@ o('G02', PN, "      const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f ===
   "      const pred = f === 0 ? 0 : f === 1 ? b : f === 2 ? a : f === 3 ? (a + b) >> 1 : paeth(a, b, c);", 'png', 'filtrele Sub și Up întoarse')
 o('G03', PN, "      const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : paeth(a, b, c);",
   "      const pred = f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b + 1) >> 1 : paeth(a, b, c);", 'png', 'Average rotunjit în sus')
-o('G04', PN, "    return (oct === 2 ? ((pix[q] ?? 0) << 8) | (pix[q + 1] ?? 0) : pix[q] ?? 0) * 255 / maxim;",
-  "    return (oct === 2 ? ((pix[q + 1] ?? 0) << 8) | (pix[q] ?? 0) : pix[q] ?? 0) * 255 / maxim;", 'png', 'eșantioanele little-endian')
-o('G05', PN, "    return (oct === 2 ? ((pix[q] ?? 0) << 8) | (pix[q + 1] ?? 0) : pix[q] ?? 0) * 255 / maxim;",
-  "    return (oct === 2 ? (pix[q] ?? 0) : pix[q] ?? 0) * 255 / 255;", 'png', 'PNG-ul pe 16 biți citit doar pe octetul de sus (8 biți)')
-o('G06', PN, "    rgba[4 * k + 3] = alfa ? es(k, canale - 1) : 255;", "    rgba[4 * k + 3] = 255;", 'png', 'alfa ignorată: golurile devin pline')
+o('G04', PN, "      return (oct === 2 ? ((brut[p] ?? 0) << 8) | (brut[p + 1] ?? 0) : brut[p] ?? 0) * 255 / maxim;",
+  "      return (oct === 2 ? ((brut[p + 1] ?? 0) << 8) | (brut[p] ?? 0) : brut[p] ?? 0) * 255 / maxim;", 'png', 'eșantioanele little-endian')
+o('G05', PN, "      return (oct === 2 ? ((brut[p] ?? 0) << 8) | (brut[p + 1] ?? 0) : brut[p] ?? 0) * 255 / maxim;",
+  "      return (oct === 2 ? (brut[p] ?? 0) : brut[p] ?? 0) * 255 / 255;", 'png', 'PNG-ul pe 16 biți citit doar pe octetul de sus (8 biți)')
+o('G06', PN, "      out[t + 3] = alfa ? es(k, canale - 1) : 255;", "      out[t + 3] = 255;", 'png', 'alfa ignorată: golurile devin pline')
 o('G07', PN, "  if (intretesut !== 0) return { eroare: 'intretesut' };", "", 'png', 'un PNG întrețesut citit ca neîntrețesut (pixeli amestecați)')
 o('G08', PN, "      if (z > 0) text[latin1(d.subarray(0, z))] = latin1(d.subarray(z + 1));", "", 'png', 'blocurile de text pierdute: Z-ul din fișier nu ajunge')
 o('G09', PN, "      brut[q] = s >> 8; brut[q + 1] = s & 255;", "      brut[q] = s & 255; brut[q + 1] = s >> 8;", 'png', 'scriitorul little-endian')

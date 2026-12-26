@@ -9,13 +9,14 @@
  *
  * Marginea lui Z se aplatizează pentru intersecții (coardele arcelor, cu săgeata cel mult 0,0005 mm, stau spre interior), deci
  * liniile se opresc cel mult atât înaintea ei: în partea sigură. Liniile se leagă la adâncime doar spre linia vecină, când
- * drumul rămâne în buzunar (`legaturaInBuzunar`); altfel freza se ridică.
+ * drumul rămâne în buzunar (`legaturaLibera`, pe marginea buzunarului făcută o dată pe traseu, felia 3.Bt-7); altfel freza se
+ * ridică.
  */
 import type { Contur, Punct } from '../geom/conturBaza.ts';
 import { inverseaza } from '../geom/contur.ts';
 import { offsetRegiune } from '../geom/offset.ts';
 import type { Miscare } from '../ir/ir.ts';
-import { legaturaInBuzunar } from './buzunar.ts';
+import { legaturaLibera, marginea } from './buzunar.ts';
 import { lungimeBucla, parcurge } from './parcurgere.ts';
 import type { Sens } from './profil.ts';
 import { puncteBucla } from './rest.ts';
@@ -72,6 +73,9 @@ export function traseuParalel(contur: Contur, p: ParametriParalel, insule: reado
   const u = (p.unghi * Math.PI) / 180;
   const zone = o.regiuni.map((r) => [r.exterior, ...r.gauri]);
   const linii = zone.map((b) => liniiParalele(b, u, p.pasLateral));
+  // Conturul și insulele, cu cutiile și indexul segmentelor, o dată pe traseu: `legaturaInBuzunar` le refăcea la fiecare capăt
+  // candidat (felia 3.Bt-7, recenzia lui 3.Bt-6).
+  const margine = marginea(contur, insule);
   const m: Miscare[] = [];
   const sfarsitTreceri: number[] = [];
   const sus = (x: Punct, z: number): void => {
@@ -92,7 +96,7 @@ export function traseuParalel(contur: Contur, p: ParametriParalel, insule: reado
           vecina.forEach((sg, i) => {
             for (const invers of [false, true]) {
               const capat = invers ? sg.b : sg.a, dd = Math.hypot(capat.x - unde!.x, capat.y - unde!.y);
-              if (dd < d && legaturaInBuzunar(unde!, capat, contur, p.raza, insule)) { d = dd; ales = { k: k + 1, i, invers }; }
+              if (dd < d && legaturaLibera(unde!, capat, margine, p.raza)) { d = dd; ales = { k: k + 1, i, invers }; }
             }
           });
         }
