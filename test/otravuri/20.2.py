@@ -31,7 +31,7 @@ o('D00', S, 'export function legaColturile(', 'const NEFOLOSIT_D = 1;\nexport fu
 # Silueta.
 o('D01', S, "        if (a && d && !b && !c) { plin[j * nx + i + 1] = 1; schimbat = true; } else if (b && c && !a && !d) { plin[j * nx + i] = 1; schimbat = true; }",
   "        if (false) { plin[j * nx + i + 1] = 1; schimbat = true; }", 's',
-  'colțurile lipite nelegate: două celule atinse doar în colț fac două bucăți, refuzate')
+  'colțurile lipite nelegate: inelul se strânge într-un vârf comun, pe care drumul frezei nu-l ocolește corect')
 o('D02', S, "  if (exterioare.length > 1) return { ok: false, motiv: 'bucati', bucati: exterioare.length };\n", '', 's',
   'mai multe bucăți nerefuzate: se decupează doar prima, iar celelalte rămân sub freză')
 o('D03', S, '  const P = cuprindeTreptele(P0, S, g.celula) ? P0 : S;', '  const P = P0;', 's',

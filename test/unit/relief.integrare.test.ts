@@ -90,12 +90,15 @@ test('booleanul și tăierea refuză relieful, cu motivul lui; verificarea vecto
   assert.ok(v.ok);
 });
 
-test('CAM-ul 2D taie doar conturul; o operație 2D pe relief nu trece de ușă', () => {
+test('CAM-ul 2D taie doar conturul; o operație 2D pe relief nu trece de ușă (doar decuparea 3D, profilul pe dinafară, din v48)', () => {
   const d = document();
   const p = programDinDocument(d);
   assert.ok(p.ok, p.ok ? '' : p.motiv);
-  const cuOp: Document = { ...d, piese: [{ ...d.piese[0]!, operatii: [profil('o9', 'r1')] }, d.piese[1]!] };
+  const cuOp: Document = { ...d, piese: [{ ...d.piese[0]!, operatii: [{ ...profil('o9', 'r1'), latura: 'interior' }] }, d.piese[1]!] };
   const u = incarca(structuredClone(cuOp));
   assert.equal(u.ok, false);
   assert.match(String(u.ok ? '' : u.motiv), /relief/);
+  // Profilul pe dinafară e decuparea 3D (ADR 0352): trece de ușă.
+  const dec: Document = { ...d, piese: [{ ...d.piese[0]!, operatii: [{ ...profil('o9', 'r1'), latura: 'exterior' }] }, d.piese[1]!] };
+  assert.ok(incarca(structuredClone(dec)).ok);
 });

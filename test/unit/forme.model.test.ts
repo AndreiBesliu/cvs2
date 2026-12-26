@@ -10,7 +10,7 @@ import { chenarElement, cutieElement, esteContur } from '../../src/model/forme.t
 import { transforma } from '../../src/model/transformare.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { conturDeTaiat } from '../../src/cam/contur.ts';
-import { docDin, ID } from './ajutor-document.ts';
+import { cuOperatie, docDin, ID } from './ajutor-document.ts';
 
 const MODEL: FormaModel = {
   tip: 'model', retea: 'cd'.repeat(32), fisier: 'cub.stl', triunghiuri: 12, cutie: { min: [0, 0, 0], max: [20, 20, 20] },
@@ -35,10 +35,12 @@ test('chenarul: dreptunghiul rețelei așezate (30 × 12), din colțul stânga-j
   assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], [-7, 5, 5, 35]);
 });
 
-test('ușa primește documentul cu modelul (fără operații) neschimbat; cu un profil pe model, îl refuză (v40: doar finisarea și degroșarea taie un model)', () => {
-  const cuOp = doc1(MODEL);
+test('ușa primește documentul cu modelul (fără operații) neschimbat; cu un profil pe dinăuntru pe model, îl refuză (v48: doar finisarea, degroșarea și decuparea 3D taie un model)', () => {
+  const cuOp = cuOperatie(doc1(MODEL), 'p', { latura: 'interior' });
   const refuz = incarca(structuredClone(cuOp));
-  assert.ok(!refuz.ok && /referă modelul 3D p: doar finisarea și degroșarea taie un model/.test(String(refuz.motiv)));
+  assert.ok(!refuz.ok && /referă modelul 3D p: doar finisarea, degroșarea și profilul pe dinafară taie un model/.test(String(refuz.motiv)), refuz.ok ? '' : String(refuz.motiv));
+  // Profilul pe dinafară e decuparea 3D (ADR 0352, v48): trece de ușă.
+  assert.ok(incarca(structuredClone(cuOperatie(doc1(MODEL), 'p', { latura: 'exterior' }))).ok);
   const d: Document = { ...cuOp, piese: cuOp.piese.map((p) => ({ ...p, operatii: [] })) };
   const r = incarca(structuredClone(d));
   assert.ok(r.ok, r.ok ? '' : String(r.motiv));
