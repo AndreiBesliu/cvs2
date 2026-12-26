@@ -6,6 +6,7 @@
  * imprimanta, iar nimic nu pleacă la imprimantă fără om. O extensie oprită între timp (`oprita`, pus de cadru) nu mai deschide
  * nimic: cererea se termină „renunțat”, înainte și după citirea plaselor (a cincea recenzie a lui 3.Bu, felia 3.Bu-6).
  */
+import type { PoartaUi } from '../app/lucrare.ts';
 import { citesteCvd } from '../model3d/cvd.ts';
 import { caBlob } from './descarcari.ts';
 import type { RaspunsServiciu } from './stocare.ts';
@@ -20,12 +21,12 @@ export type PiesaTrimisa = { readonly nume: string; readonly bucati: number; rea
 export type TrimiteImprimanta = (piese: readonly PiesaTrimisa[], de: string) => 'ocupat' | 'indisponibila' | null;
 
 /**
- * Ce dă carcasa gazdei extensiilor (felia 3.Bu-8): ca `TrimiteImprimanta`, plus `in-lucru`, cât o lucrare CNC e pornită și
- * altă fereastră e în față (Mașina, cu Oprește, nu dispare de sub om): carcasa nu schimbă fereastra, iar gazda ține piesele și
- * le arată într-o bandă, până la „Deschide Imprimanta”, care le trimite din nou cu `oricum`. Extensia nu vede `in-lucru`:
- * piesele au ajuns la aplicație, deci primește `deschis`.
+ * Ce dă carcasa gazdei extensiilor: ca `TrimiteImprimanta`, plus ușa porții (`usa`, ADR 0154, felia 3.Bu-9). Carcasa judecă
+ * refuzurile pe loc, iar schimbarea ferestrei (fereastra Imprimanta, cu „Din Easy 3Draw” pe piese) o face prin ușă: cât mașina se
+ * mișcă, piesele așteaptă în banda extensiilor, până la „Deschide Imprimanta”. Extensia primește `deschis` și atunci: piesele au
+ * ajuns la aplicație.
  */
-export type TrimiteImprimantaCarcasa = (piese: readonly PiesaTrimisa[], de: string, oricum?: boolean) => ReturnType<TrimiteImprimanta> | 'in-lucru';
+export type TrimiteImprimantaCarcasa = (piese: readonly PiesaTrimisa[], de: string, usa: PoartaUi) => ReturnType<TrimiteImprimanta>;
 
 export const LIMITE_IMPRIMANTA = { piese: 50, bucati: 50, nume: 80, octeti: 64 * 1024 * 1024 } as const;
 

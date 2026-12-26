@@ -4,8 +4,9 @@
  * învelișul ei (`MasinaPentruExtensii`): verificările lui „Fișier…”, confirmarea omului la pornire și la reluare, pauza,
  * oprirea. Lucrarea trimisă (`masina.trimite`) trece prin dialogul primirii (ADR 0126), spre „Lucrarea primită”.
  */
-import type { MasinaPentruExtensii, RezultatMasina, StareMasinaExtensie } from '../app/lucrare.ts';
+import type { MasinaPentruExtensii, PoartaUi, RezultatMasina, StareMasinaExtensie } from '../app/lucrare.ts';
 import { caBlob, numeDescarcare } from './descarcari.ts';
+import type { DetaliuBanda } from './poarta.ts';
 import type { RaspunsServiciu } from './stocare.ts';
 
 /** Cât poate avea un program încărcat de o extensie: ca un fișier al unei lucrări primite (ADR 0126). */
@@ -31,10 +32,19 @@ export type ServiciiMasina = {
   /**
    * Lucrarea, prin dialogul primirii: mesajul `primit` (și „renuntat”), sau null pentru o lucrare fără forma protocolului ori
    * pentru o extensie oprită între timp (`oprita`, întrebată după ce bucata dialogului a venit: dialogul nu se mai deschide;
-   * felia 3.Bu-5).
+   * felia 3.Bu-5). Dialogul se deschide prin ușa porții (`usa`, felia 3.Bu-9).
    */
-  readonly trimite: (lucrare: unknown, ext: ExtensieMasina, oprita: () => boolean) => Promise<unknown>;
+  readonly trimite: (lucrare: unknown, ext: ExtensieMasina, oprita: () => boolean, usa: PoartaUi) => Promise<unknown>;
+  /**
+   * Ușa porții extensiilor (ADR 0154, felia 3.Bu-9) pentru o cerere care ar deschide un dialog: confirmarea omului (încărcarea
+   * peste alt program, pornirea, reluarea) sau dialogul primirii. Cât mașina se mișcă, cererea așteaptă în banda extensiilor.
+   * Fără ea (probele), pe loc.
+   */
+  readonly usa?: (fel: 'confirmare' | 'lucrare', detaliu?: DetaliuBanda) => PoartaUi;
 };
+
+/** Fără poartă: pe loc (probele unui serviciu fără carcasă). */
+const PE_LOC: PoartaUi = (fa) => { fa(); };
 
 const refuz = (cod: string): RaspunsServiciu => ({ ok: false, eroare: `masina:${cod}` });
 const din = (r: RezultatMasina): RaspunsServiciu => (r.ok ? { ok: true, rezultat: r.rezultat } : refuz(r.cod));
@@ -65,13 +75,13 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       if (s.oprita()) return refuz('renuntat');
       const m = await s.asteapta();
       if (s.oprita()) return refuz('renuntat');
-      return m ? din(await m.incarca(nume, octeti, ext.nume, ext.id)) : refuz('indisponibila');
+      return m ? din(await m.incarca(nume, octeti, ext.nume, ext.id, s.usa?.('confirmare', { ce: 'incarca', fisier: nume }) ?? PE_LOC)) : refuz('indisponibila');
     }
     case 'porneste':
     case 'reia': {
       // Fără fereastra Mașina nu există sesiune, deci nici legătură: nimic de pornit sau de reluat.
       const m = s.masina();
-      return m ? din(await m[metoda](ext.nume, ext.id)) : refuz('neconectat');
+      return m ? din(await m[metoda](ext.nume, ext.id, s.usa?.('confirmare', { ce: metoda }) ?? PE_LOC)) : refuz('neconectat');
     }
     case 'pauza':
     case 'opreste': {
@@ -82,7 +92,7 @@ export async function servesteMasina(ext: ExtensieMasina, metoda: string, argume
       // Extensia oprită: cererea nu mai deschide dialogul primirii, nici înainte, nici după ce bucata lui a venit (a patra
       // recenzie a lui 3.Bu, felia 3.Bu-5).
       if (s.oprita()) return refuz('renuntat');
-      const r = await s.trimite(argumente[0], ext, s.oprita);
+      const r = await s.trimite(argumente[0], ext, s.oprita, s.usa?.('lucrare') ?? PE_LOC);
       if (s.oprita()) return refuz('renuntat');
       return r === null ? refuz('lucrare') : { ok: true, rezultat: r };
     }

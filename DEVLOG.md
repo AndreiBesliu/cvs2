@@ -24626,3 +24626,19 @@ amestecate, Manualul, Insule → Clasic cu Transformarea, probele și documentel
 
 **Completed:** 24.12. Toate cele opt puncte. Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-6.py`.
 
+## 2026-12-24 — Felia 3.Bu-9: poarta extensiilor (a opta recenzie a lui 3.Bu) (Model: Claude Opus 5.5)
+
+**Prompt:** „Felia 3.Bu-9, pe wip/audit-5-extensii, peste 11d97f470.” (recenzia cu Opus a lui 3.Bu-8: o extensie ia Oprește de
+sub mână pe trei drumuri; regula, o singură poartă, cu inventarul), apoi adăugirile celei de-a doua recenzii (încărcarea pe
+toate intrările, răspunsul gol întârziat, banda, starea citită direct), și „Limita s-a resetat (26.12, 08:00 UTC); continuă
+3.Bu-9 de unde te-ai oprit”, cu `main` (unirea 359) adus înaintea porților; scrise de sesiunea principală.
+
+**Started:** 24.12, 21:34 (pauza limitei până pe 26.12, 10:59).
+
+**Completed:** 26.12, 13:25. Cât mașina se mișcă, nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog:
+o singură poartă (`src/extensii/poarta.ts`, `poartaGazde.ts`), inventarul intrărilor cu proba lui, banda extensiilor în bara
+de jos (numele și „(extensie)”, butonul acțiunii, ×, „din nou”), „imprimanta-piese” primit doar cerut, `host.inchide` spre
+Mașina, starea „se încarcă” care oprește Pornește și încărcările. Probele întâi, roșii pe `11d97f470` (douăsprezece în
+browser, patru ale încărcării, banda pieselor; unitar 15), ADR 0154 („A opta recenzie”, „Ce nu s-a făcut”), manualul în ambele
+limbi, fișa, otrăvurile V38–V67 (cele vechi mutate, V33–V36 scoase). Unirea lui `main` (`cf559288b`) înaintea feliei: DEVLOG și
+catalogul controalelor; pornirea cu ușa și cu Clasicul 124,7 / 125 kB după unire, 124,6 după felie.

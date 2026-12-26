@@ -3,7 +3,8 @@
  * lui Easy 3Draw (`trenulet`), deci fereastra Imprimanta o întreabă pe ea, și pornește încet (pagina vine după 2 s), ca o probă
  * să poată închide sau schimba extensia înainte de „pornit”. Numără cererile de piese (`laCerere`) pe pagină și dă o placă de
  * 20 × 20 × 2. „Ping” face un drum dus-întors pe portul extensiei (ce a trimis cvs2 înaintea lui a ajuns deja); „Eșuează o
- * dată” face ca pornirea următoare să cadă după cele 2 s (un semn ținut în stocarea ei, șters la folosire).
+ * dată” face ca pornirea următoare să cadă după cele 2 s (un semn ținut în stocarea ei, șters la folosire). „Lent și gol” face ca
+ * cererea următoare să răspundă după 3 s, fără piese (felia 3.Bu-9: cu omul trecut între timp în Mașina).
  * Scrisă fără framework, ca „Salut”.
  */
 import type { HostApi, Spatiu } from '../api.ts';
@@ -28,13 +29,18 @@ function cvd(numere: readonly number[]): Uint8Array {
 }
 
 export function activeaza(host: HostApi): Spatiu {
-  let cereri = 0;
+  let cereri = 0, lentGol = false;
   const contor = document.createElement('p');
   contor.setAttribute('data-proba-e3d', 'cereri');
   contor.textContent = 'cereri: 0';
-  host.imprimanta.laCerere(() => {
+  host.imprimanta.laCerere(async () => {
     cereri += 1;
     contor.textContent = `cereri: ${cereri}`;
+    if (lentGol) {
+      lentGol = false;
+      await new Promise((gata) => { setTimeout(gata, 3000); });
+      return [];
+    }
     return [{ nume: 'Turn', bucati: 1, date: cvd(cutie(0, 0, 0, 20, 20, 2)) }];
   });
   return {
@@ -54,7 +60,8 @@ export function activeaza(host: HostApi): Spatiu {
       // Un drum dus-întors pe portul extensiei, fără urme: ce i-a trimis cvs2 înaintea clicului a ajuns deja (portul ține ordinea).
       const ping = buton('ping', 'Ping', () => host.stocare.chei());
       const esueaza = buton('esueaza', 'Eșuează o dată', () => host.stocare.scrie('esec', true));
-      container.append(contor, ping, esueaza);
+      const lent = buton('lent-gol', 'Lent și gol', async () => { lentGol = true; });
+      container.append(contor, ping, esueaza, lent);
     },
   };
 }

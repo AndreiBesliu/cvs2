@@ -661,6 +661,10 @@
       "ro": "Utilizarea aplicației: pașii dinaintea unei erori",
       "en": "App usage: the steps before an error"
     },
+    "1069fe6426602b8c": {
+      "ro": "A opta recenzie a lui 3.Bu: poarta extensiilor",
+      "en": "The eighth review of 3.Bu: the extensions gate"
+    },
     "108fd75c2a1b5a5d": {
       "ro": "A patra recenzie a lui 3.Bu",
       "en": "Fourth review of 3.Bu"
@@ -1776,6 +1780,10 @@
     "2bee3614b04c177b": {
       "ro": "Progresul instalării în bara de jos",
       "en": "Installation progress in the bottom bar"
+    },
+    "2bfc6239317a7b26": {
+      "ro": "**A opta recenzie a lui 3.Bu: poarta extensiilor** (ADR 0154, „A opta recenzie”; cele două recenzii ale lui 3.Bu-8: trei lucruri importante de același fel, o extensie putea lua Oprește de sub mână; regula, alegerea sesiunii principale, de spus owner-ului; pauza limitei între 24.12 și 26.12, cu `main` adus, unirea 359). Cât mașina se mișcă (o lucrare pornită, cu pauza, bariera, golirea și `M6`; o procedură a omului; jog-ul, homing-ul, o comandă în drum), nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog: o singură poartă (`src/extensii/poarta.ts`, în bucata extensiilor), prin care trec toate intrările din inventar (`INTRARI_EXTENSIE`; `masina.incarca`, `porneste`, `reia`, `trimite`, `forme.propune`, `imprimanta.trimite`, `imprimanta-piese`), cu starea mașinii citită direct din sesiune. Cererile așteaptă în banda extensiilor, în bara de jos (nu mută și nu acoperă Oprește sau Pauza), cu numele extensiei și „(extensie)”, butonul acțiunii și ×; ultima de fiecare fel o înlocuiește pe cea veche („din nou”). Un „imprimanta-piese” necerut se aruncă. `host.inchide` cât mașina se mișcă duce în Mașina. Cât se încarcă un program, Pornește, Reia și celelalte încărcări stau oprite, cu motivul. Probele întâi, roșii pe `11d97f470`: douăsprezece în browser (`extensii.poarta.spec.ts`, cu extensia de probă `extensii/proba-rea`), patru ale încărcării, banda pieselor; unitar, 15. Otrăvurile `3.Bu` V38–V67; cele mutate (X04, Y04–Y06, Y10–Y13, V07, V08, V10, V11, V16, V17, V22; `3.Cu-2` E02, `3.Cu-3` E03, `3.Xc` E06, P04, P10, P13–P15, S09, S10; `3.Xe` E10, E14) rulate din nou; V33–V36 scoase (garda din App și banda din 3.Bu-8 au plecat). Pornirea cu ușa și cu Clasicul 124,6 / 125 kB (după unire 124,7).",
+      "en": "**The eighth review of 3.Bu: the extensions gate** (ADR 0154, “The eighth review”; the two reviews of 3.Bu-8: three important findings of the same kind, an extension could take Stop out from under the operator's hand; the rule, the main session's choice, to be told to the owner; the usage-limit pause between 24.12 and 26.12, with `main` brought in, merge 359). While the machine is moving (a started job, with the hold, the barrier, the drain and `M6`; an operator's procedure; jogging, homing, a command in flight), no request from an extension changes the window or opens a dialog: a single gate (`src/extensii/poarta.ts`, in the extensions chunk), through which every entry of the inventory passes (`INTRARI_EXTENSIE`; `masina.incarca`, `porneste`, `reia`, `trimite`, `forme.propune`, `imprimanta.trimite`, `imprimanta-piese`), with the machine state read straight from the session. The requests wait in the extensions band, in the bottom bar (it doesn't move or cover Stop or Pause), with the extension's name and “(extension)”, the action button and ×; the latest of each kind replaces the old one (“again”). An unrequested `imprimanta-piese` is dropped. `host.inchide` while the machine is moving leads to Machine. While a program is loading, Start, Resume and the other loads are disabled, with the reason. Tests first, red on `11d97f470`: twelve in the browser (`extensii.poarta.spec.ts`, with the test extension `extensii/proba-rea`), four for loading, the parts band; unit, 15. Poisons `3.Bu` V38–V67; the moved ones (X04, Y04–Y06, Y10–Y13, V07, V08, V10, V11, V16, V17, V22; `3.Cu-2` E02, `3.Cu-3` E03, `3.Xc` E06, P04, P10, P13–P15, S09, S10; `3.Xe` E10, E14) run again; V33–V36 removed (the App guard and the 3.Bu-8 band are gone). Startup with the door and Classic 124.6 / 125 kB (124.7 after the merge)."
     },
     "2c008c20927be9bd": {
       "ro": "3.9: prima publicare pe live",

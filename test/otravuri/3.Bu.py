@@ -58,6 +58,8 @@ o('S04', DP, '    if (da) {\n      t.objectStore(DATE).put', '    if (true) {\n 
 o('W01', TX, ' Browserul nu-i poate opri însă legăturile directe între browsere (WebRTC), deci instalează doar extensii în care ai încredere.', '', 'tx',
   'instalarea nu mai spune limita WebRTC')
 
+# X04, Y04, Y05, Y06, Y10–Y13, V07, V08, V10, V11, V16, V17 și V22, mutate în 3.Bu-9: serviciile Mașinii primesc ușa porții,
+# carcasa primește ușa cererii, butoanele de încărcare stau oprite și cât se încarcă un program.
 # ── 3.Bu-2: recenzia de rezervă (Pornește prin WiFi, extensia după id) ─────────────────────────────────────────────────
 o('X01', MX, "          apoi(c.wifi && s.stare().transport === 'retea');", '          apoi(false);', 'm',
   'prin WiFi, după „Da” la verificare vine al doilea avertisment, iar cât stă deschis extensia poate schimba programul')
@@ -65,7 +67,7 @@ o('X02', PM, '    invelis.current?.verificaPornire(() => { pornesteVerificat(tru
   '„Pornește oricum” pornește direct programul schimbat de extensie, fără verificare (cum era)')
 o('X03', MX, '      if (curent === null || al?.id === id) return pune();', '      if (curent === null || al?.extensie === extensie) return pune();', 'm',
   'o extensie cu același nume ca alta îi înlocuiește programul fără întrebare')
-o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.id)', 'await m.incarca(nume, octeti, ext.nume)', 'em',
+o('X04', 'src/extensii/masina.ts', 'await m.incarca(nume, octeti, ext.nume, ext.id, s.usa', 'await m.incarca(nume, octeti, ext.nume, undefined, s.usa', 'em',
   'serviciul nu mai dă id-ul extensiei: „aceeași extensie” se judecă iar după nume')
 o('X05', MX, "          apoi(c.wifi && s.stare().transport === 'retea');", '          apoi(true);', 'm',
   'învelișul spune că avertismentul WiFi a fost arătat și pe cablu, unde confirmarea nu l-a arătat')
@@ -78,11 +80,11 @@ o('Y02', MX, "(cerere.fel !== 'verifica' && cerere.id === id)", "(cerere.fel !==
   'anularea se judecă iar după nume: alta cu același nume închide cererea celei care a cerut')
 o('Y03', CA, 'masinaPentruExtensii.citeste()?.anuleaza(ext.id);', 'masinaPentruExtensii.citeste()?.anuleaza(ext.manifest.nume);', 'e2e',
   'cadrul cere anularea după nume: cererea extensiei închise rămâne deschisă (fereastra o judecă după id)')
-o('Y04', 'src/extensii/masina.ts', 'm[metoda](ext.nume, ext.id)', 'm[metoda](ext.nume)', 'em',
+o('Y04', 'src/extensii/masina.ts', 'm[metoda](ext.nume, ext.id, s.usa', 'm[metoda](ext.nume, undefined, s.usa', 'em',
   'serviciul nu mai dă id-ul la pornire și reluare: cererea se ține după nume')
-o('Y05', MX, "porneste: (extensie, id = extensie) => intreaba('porneste', extensie, id)", "porneste: (extensie, id = extensie) => intreaba('porneste', extensie, extensie)", 'm',
+o('Y05', MX, "porneste: (extensie, id = extensie, poarta = ACUM) => intreaba('porneste', extensie, id, poarta)", "porneste: (extensie, id = extensie, poarta = ACUM) => intreaba('porneste', extensie, extensie, poarta)", 'm',
   'pornirea cerută ține numele în locul id-ului: anularea după id n-o mai găsește')
-o('Y06', MX, "reia: (extensie, id = extensie) => intreaba('reia', extensie, id)", "reia: (extensie, id = extensie) => intreaba('reia', extensie, extensie)", 'm',
+o('Y06', MX, "reia: (extensie, id = extensie, poarta = ACUM) => intreaba('reia', extensie, id, poarta)", "reia: (extensie, id = extensie, poarta = ACUM) => intreaba('reia', extensie, extensie, poarta)", 'm',
   'reluarea cerută ține numele în locul id-ului: anularea după id n-o mai găsește')
 o('Y07', MX, "nr: ++nrConfirmare, fel: 'incarca', extensie, id, program", "nr: ++nrConfirmare, fel: 'incarca', extensie, program", 'm',
   'înlocuirea cerută nu ține id-ul: extensia oprită nu-și mai închide cererea')
@@ -90,13 +92,13 @@ o('Y08', PM, "    if (s.stare().flux.program !== rez.program) {\n      if (dinCe
   'numele de pe ecran se schimbă și când fluxul refuză programul: după Oprește, Pornește rulează programul vechi sub numele nou')
 o('Y09', PM, 'const incarcareOprita = lucrareInceputa(f.faza);', "const incarcareOprita = f.faza === 'trimite' || f.faza === 'golire' || f.faza === 'terminare';", 'e2e',
   'încărcarea e oprită doar cât programul pleacă (cum era): oprită pe o eroare sau la M0 / M6, butoanele încarcă, iar fluxul refuză')
-o('Y10', PM, 'data-masina="fisier" disabled={incarcareOprita}', 'data-masina="fisier" disabled={false}', 'e2e',
+o('Y10', PM, 'data-masina="fisier" disabled={incarcareOprita || incarcaAcum}', 'data-masina="fisier" disabled={incarcaAcum}', 'e2e',
   '„Fișier…” activ cât lucrarea e pornită și neterminată')
-o('Y11', PM, 'disabled={!exportAles || incarcareOprita}', 'disabled={!exportAles}', 'e2e',
+o('Y11', PM, 'disabled={!exportAles || incarcareOprita || incarcaAcum}', 'disabled={!exportAles || incarcaAcum}', 'e2e',
   '„Ultimul export” activ cât lucrarea e pornită și neterminată')
-o('Y12', PM, 'data-masina="primit" disabled={incarcareOprita}', 'data-masina="primit" disabled={false}', 'e2e',
+o('Y12', PM, 'data-masina="primit" disabled={incarcareOprita || incarcaAcum}', 'data-masina="primit" disabled={incarcaAcum}', 'e2e',
   '„Încarcă lucrarea” activ cât lucrarea e pornită și neterminată')
-o('Y13', PM, "incarcareOprita ? 'motiv.masina-lucrare-pornita' : true", 'true', 'e2e',
+o('Y13', PM, "incarcareOprita ? 'motiv.masina-lucrare-pornita'\n          : incarcaAcum ?", "false ? 'motiv.masina-lucrare-pornita'\n          : incarcaAcum ?", 'e2e',
   'rândul „Deschide programul în Mașina” din paletă, activ cât lucrarea e pornită și neterminată')
 # Y14, Y15 mutate în 3.Bu-4: refuzul contului trece prin fereastră (`faraPlan`), nu printr-un parametru.
 o('Y14', MX, "          if (!f.permis()) { f.faraPlan(); return; }\n", '', 'm',
@@ -143,15 +145,15 @@ o('V05', PM, '    if (retea) avertizatWifi = true;\n', '', 'e2e',
   'o pornire plecată nu socotește avertismentul văzut: fiecare Pornește prin WiFi îl arată din nou')
 o('V06', PM, '  useEffect(() => { if (!faraSender) setRefuzPlan(0); }, [faraSender]);\n', '', 'e2e',
   'refuzurile de dinainte se socotesc și după ce planul revine: nota se anunță singură la o expirare nouă')
-o('V07', 'src/app/App.tsx', 'incarcaPrimirea().then((m) => (oprita() ? null : m.cereDeLaExtensie(x, ext.nume, setCerereLucrare))));', 'incarcaPrimirea().then((m) => m.cereDeLaExtensie(x, ext.nume, setCerereLucrare)));', 'e2e',
+o('V07', 'src/app/App.tsx', 'incarcaPrimirea().then((m) => (oprita() ? null : m.cereDeLaExtensie(x, ext.nume, setCerereLucrare, usa))));', 'incarcaPrimirea().then((m) => m.cereDeLaExtensie(x, ext.nume, setCerereLucrare, usa)));', 'e2e',
   'o lucrare trimisă pe drum deschide dialogul primirii după ce extensia s-a închis (cum era)')
-o('V08', 'src/extensii/Extensii.tsx', 'trimite: (l, ext, oprita) => masinaRef.current.trimite(l, ext, oprita),', 'trimite: (l, ext) => masinaRef.current.trimite(l, ext, () => false),', 'e2e',
+o('V08', 'src/extensii/Extensii.tsx', 'trimite: (l, ext, oprita, u) => masinaRef.current.trimite(l, ext, oprita, u),', 'trimite: (l, ext, _oprita, u) => masinaRef.current.trimite(l, ext, () => false, u),', 'e2e',
   'gazda extensiilor pierde întrebarea „oprită?” pe drum spre carcasă')
 o('V09', MAS, "      if (s.oprita()) return refuz('renuntat');\n      const r = await s.trimite(", '      const r = await s.trimite(', 'em',
   'o extensie oprită înaintea cererii `trimite` ajunge totuși la dialogul primirii')
-o('V10', MAS, "      const r = await s.trimite(argumente[0], ext, s.oprita);\n      if (s.oprita()) return refuz('renuntat');\n", '      const r = await s.trimite(argumente[0], ext, s.oprita);\n', 'em',
+o('V10', MAS, "      const r = await s.trimite(argumente[0], ext, s.oprita, s.usa?.('lucrare') ?? PE_LOC);\n      if (s.oprita()) return refuz('renuntat');\n", "      const r = await s.trimite(argumente[0], ext, s.oprita, s.usa?.('lucrare') ?? PE_LOC);\n", 'em',
   'o extensie oprită cât se aducea dialogul primește alt răspuns decât „renunțat”')
-o('V11', MAS, 's.trimite(argumente[0], ext, s.oprita)', 's.trimite(argumente[0], ext, () => false)', 'em',
+o('V11', MAS, "s.trimite(argumente[0], ext, s.oprita, s.usa", "s.trimite(argumente[0], ext, () => false, s.usa", 'em',
   'carcasa nu poate afla că extensia s-a oprit: dialogul se deschide după închidere')
 o('V12', MX, "          if (cod === 'fara-capabilitate') f.faraPlan();", '          if (cod) f.faraPlan();', 'm',
   'un refuz la „Da” pentru alt motiv (legătura, faza) spune „fără plan”')
@@ -165,11 +167,11 @@ o('V14', PM, '    invelis.current?.verificaPornire((avertizat) => { pornesteVeri
   'avertismentul WiFi socotit văzut la „Da”, înainte ca fluxul să primească pornirea (cum era): după un refuz, Pornește fără casetă')
 o('V15', MX, '          if (pornireaPrimita(s.stare())) confirmat = p;', '          confirmat = p;', 'm',
   'programul confirmat la „Da” și când fluxul refuză pornirea (cum era): Pornește-ul de după nu mai întreabă')
-o('V16', MX, "          if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n          confirmat = program;\n          f.pornita(c.wifi && acum.transport === 'retea');\n",
-  "          f.pornita(c.wifi && acum.transport === 'retea');\n          if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n          confirmat = program;\n", 'm',
+o('V16', MX, "            if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n            confirmat = program;\n            f.pornita(c.wifi && acum.transport === 'retea');\n",
+  "            f.pornita(c.wifi && acum.transport === 'retea');\n            if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n            confirmat = program;\n", 'm',
   'fereastra află pornirea cerută de extensie (avertismentul văzut) și când sesiunea o refuză')
-o('V17', MX, "          if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n          confirmat = program;\n",
-  "          confirmat = program;\n          if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n", 'm',
+o('V17', MX, "            if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n            confirmat = program;\n",
+  "            confirmat = program;\n            if (!pornireaPrimita(s.stare())) { rezolva({ ok: false, cod: 'faza' }); return; }\n", 'm',
   'programul confirmat la „Da” al pornirii cerute de extensie și când sesiunea o refuză')
 o('V18', PM, 'pornita: (avertizat) => { if (avertizat) avertizatWifi = true; setAvertismentWifi(false); setRefuz(null); },',
   'pornita: (avertizat) => { if (avertizat) avertizatWifi = true; setAvertismentWifi(false); },', 'e2e',
@@ -180,8 +182,8 @@ o('V20', IMP, "  if (oprita()) return refuz('renuntat');\n  const r = trimite(pi
   'piesele unei extensii oprite cât se citeau plasele ajung la aplicație: fereastra Imprimanta se deschide după închidere (cum era)')
 o('V21', IMP, "  if (oprita()) return refuz('renuntat');\n  const piese: PiesaTrimisa[] = [];", '  const piese: PiesaTrimisa[] = [];', 'imp',
   'plasele unei extensii oprite înaintea cererii se mai citesc')
-o('V22', 'src/extensii/cadru.ts', 'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite, () => oprita)',
-  'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite)', 'e2e',
+o('V22', 'src/extensii/cadru.ts', 'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita)',
+  'servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese)', 'e2e',
   'cadrul nu-și spune oprirea serviciului imprimantei: piesele pe drum deschid fereastra după închidere')
 
 # ── 3.Bu-7: a șasea recenzie (pornirea primită și cu o oprire pe prima linie, motivul lui „Deschide în Mașina”, cererea „Din Easy 3Draw…”) ──
@@ -207,22 +209,81 @@ o('V29', EX, '    if (cerutaImprimanta.current !== deschisaRef.current?.id) ceru
 
 # ── 3.Bu-8: a șaptea recenzie (refuzul cererii pe drumul asincron, piesele imprimantei cât rulează o lucrare, cererea pe o extensie eșuată) ──
 APP = 'src/app/App.tsx'
+# V33–V36 scoase în 3.Bu-9: garda din App (`lucrarePornita`, „in-lucru”) și banda pieselor din Extensii (`pieseAsteapta`) au
+# plecat; în locul lor stă poarta extensiilor (V38–V64), cu probele ei.
 o('V30', PM, "    void incarca(x.octeti, 'export', x.nume, x.sha256, true);", "    void incarca(x.octeti, 'export', x.nume, x.sha256);", 'e2e',
   'refuzul unei încărcări din „Deschide în Mașina”, venit după citirea exportului, e al lucrării (cum era): pleacă la capăt, fără semn')
 o('V31', PM, "      if (dinCerere) spune(t('masina.program.in-lucru'), 'cerere');", "      if (dinCerere) spune(t('masina.program.in-lucru'), 'lucrare');", 'e2e',
   'refuzul cererii, pe drumul asincron, are textul bun, dar pleacă la capătul lucrării')
 o('V32', PM, "faraPlan: () => { setRefuz((x) => (x?.fel === 'cerere' ? x : null));", 'faraPlan: () => { setRefuz(null);', 'e2e',
   'refuzul planului ia de pe ecran și refuzul lui „Deschide în Mașina” (cum era)')
-o('V33', APP, "    if (!oricum && lucrarePornita.citeste() && fereastra !== 'imprimanta') return 'in-lucru';\n", '', 'e2e',
-  'piesele trimise de o extensie mută aplicația în fereastra Imprimanta și cât rulează o lucrare CNC (cum era): Oprește dispare')
-o('V34', APP, "&& fereastra !== 'imprimanta') return 'in-lucru';", ") return 'in-lucru';", 'e2e',
-  'cu fereastra Imprimanta în față, piesele așteaptă în bandă în loc să-și deschidă dialogul')
-o('V35', EX, 'imprimantaRef.current.trimite(x.piese, x.de, true) === null', 'imprimantaRef.current.trimite(x.piese, x.de) === null', 'e2e',
-  '„Deschide Imprimanta” din bandă nu deschide nimic cât lucrarea rulează')
-o('V36', EX, "    if (r !== 'in-lucru') return r;\n    setPieseAsteapta({ piese, de });\n    return null;", "    return r === 'in-lucru' ? null : r;", 'e2e',
-  'piesele trimise cât rulează o lucrare se pierd: nicio bandă, niciun semn')
 o('V37', EX, "      if (deschisa?.id !== x.id || stare.fel !== 'esuat') cerutaImprimanta.current = x.id;", '      cerutaImprimanta.current = x.id;', 'e2e',
   'o cerere făcută pe o extensie eșuată se ține: „Pornește din nou” cere piesele (cum era)')
+
+# ── 3.Bu-9: a opta recenzie (poarta extensiilor: cât mașina se mișcă, nicio cerere a unei extensii nu schimbă fereastra și nu deschide
+# un dialog; încărcarea care oprește Pornește; banda) ──
+PG = 'src/extensii/poartaGazde.ts'
+PO = 'src/extensii/poarta.ts'
+o('V38', PG, "    propune: (f, de) => c.propune(f, de, usa(p, 'import', deLa, { fisier: f.name })),", '    propune: (f, de) => c.propune(f, de, (fa) => { fa(); }),', 'poa',
+  'un desen propus trece pe lângă poartă: cât rulează lucrarea, fereastra Importă se deschide peste Mașina (proba D)')
+o('V39', PG, "(piese, de) => c.imprimanta(piese, de, usa(p, 'imprimanta', deLa));", '(piese, de) => c.imprimanta(piese, de, (fa) => { fa(); });', 'poa',
+  'piesele trimise la imprimantă trec pe lângă poartă: fereastra Imprimanta vine peste Mașina (proba G)')
+o('V40', PG, '    usaMasina: (fel, detaliu) => usa(p, fel, deLa, detaliu),', '    usaMasina: () => (fa) => { fa(); },', 'poa',
+  'confirmările și dialogul primirii cerute de extensie trec pe lângă poartă (probele E, E3)')
+o('V41', MAS, "s.usa?.('lucrare') ?? PE_LOC", 'PE_LOC', 'poa',
+  'serviciul `masina.trimite` nu dă ușa porții: dialogul primirii se deschide cât rulează lucrarea (proba E)')
+o('V42', MAS, "s.usa?.('confirmare', { ce: metoda }) ?? PE_LOC", 'PE_LOC', 'poa',
+  'pornirea și reluarea cerute de extensie își deschid confirmarea peste Mașina, cât rulează lucrarea')
+o('V43', MAS, "s.usa?.('confirmare', { ce: 'incarca', fisier: nume }) ?? PE_LOC", 'PE_LOC', 'poa',
+  'înlocuirea programului cerută de extensie își deschide confirmarea cât mașina se mișcă (o procedură a omului)')
+o('V44', PG, "  const arataExtensia = (): void => { usa(p, 'extensie', deLa)(c.arataExtensia); };", '  const arataExtensia = (): void => { c.arataExtensia(); };', 'poa',
+  'fereastra extensiei (fără piese la „Din Easy 3Draw…”) vine peste Mașina cât rulează lucrarea (probele F, P3)')
+o('V45', PG, "      if (!asteptate.primeste()) return 'aruncat';\n", '', 'poa',
+  'un „imprimanta-piese” necerut (portul prins de extensie, și doar cu `stocare`) e primit (probele F, F2)')
+o('V46', PG, '      asteptate.cere();\n', '', 'poa',
+  'răspunsul cerut de „Din Easy 3Draw…” se aruncă: piesele cerute de om nu mai ajung')
+o('V47', MX, 'inCurs(st.procedura) || f.inZbor.length > 0) return true;', 'f.inZbor.length > 0) return true;', 'poa',
+  'o procedură a omului (palparea) nu oprește cererile extensiei: dialogurile se deschid peste palpare')
+o('V48', MX, '|| f.inZbor.length > 0) return true;', ') return true;', 'poa',
+  'o comandă a omului încă în drum nu oprește cererile extensiei')
+o('V49', MX, "return r === 'Run' || r === 'Jog' || r === 'Home' || r === 'Hold' || r === 'Door';", "return r === 'Run' || r === 'Hold' || r === 'Door';", 'poa',
+  'jog-ul și homing-ul omului nu opresc cererile extensiei')
+o('V50', MX, "  if (inCurs(st.procedura)) return 'procedura';\n  return refuzStart(st.flux);", '  return refuzStart(st.flux);', 'poa',
+  'pornirea cerută de extensie se întreabă și cât ține o procedură a omului (sesiunea ar refuza-o după „Da”)')
+o('V51', MX, "      if (j.program !== j0.program || j.eveniment !== j0.eveniment) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'poa',
+  'confirmarea din bandă, deschisă mai târziu, arată alt program decât cel pentru care a cerut extensia')
+o('V52', MX, "      if ((anulari.get(id) ?? 0) !== anulare) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n      if (cerere) { rezolva", '      if (cerere) { rezolva', 'poa',
+  'confirmarea din bandă a unei extensii oprite între timp se deschide')
+o('V53', MX, "          if (s.stare().flux.program !== curent) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n          if (lucrareInceputa(s.stare().flux.faza)) { rezolva({ ok: false, cod: 'in-lucru' }); return; }\n          const c: CerereConfirmare", '          const c: CerereConfirmare', 'poa',
+  'înlocuirea din bandă, deschisă mai târziu, înlocuiește alt program decât cel arătat la cerere')
+o('V54', MX, "const cod = f.seIncarca?.() ? 'se-incarca' : refuzPornire(acum, f.permis());", 'const cod = refuzPornire(acum, f.permis());', 'poa',
+  '„Da” la o pornire cerută de extensie pornește programul vechi cât fereastra încarcă unul nou')
+o('V55', PO, '      vechi?.renunta();\n', '', 'poa',
+  'cererea înlocuită în bandă nu primește „renunțat”: extensia așteaptă un răspuns care nu mai vine')
+o('V56', PO, '        if (vechi) { scoate(c.fel); vechi.renunta(); }\n', '', 'poa',
+  'o cerere care trece direct lasă în bandă cererea veche de același fel, care se mai poate deschide (proba P4)')
+o('V57', PO, '      if (!seMisca()) {', '      if (true) {', 'poa',
+  'poarta nu mai ține nimic: orice cerere a unei extensii schimbă fereastra cât mașina se mișcă')
+o('V58', PO, "new Set<FelBanda>(['confirmare', 'lucrare', 'extensie'])", 'new Set<FelBanda>([])', 'poa',
+  'confirmarea, lucrarea și vestea unei extensii închise rămân în bandă, fără cine să primească răspunsul')
+o('V59', CA, '      poarta.opresteExtensia(ext.id);\n', '', 'e2e',
+  'cadrul închis nu-și ia cererile din bandă: „Vezi cererea” deschide confirmarea unei extensii închise')
+o('V60', EX, "spreLaInchidere.current = poarta.seMisca() ? 'masina' : null;", 'spreLaInchidere.current = null;', 'e2e',
+  'extensia care se închide singură cât rulează lucrarea, cu fereastra ei în față, duce omul la Proiectare, departe de Oprește')
+o('V61', EX, "document.getElementById('loc-banda-extensii')", "document.getElementById('loc-anunt-imprimanta')", 'e2e',
+  'banda stă într-un rând al meniului de sus: apariția ei mută ferestrele, deci și Oprește (probele G2, P5)')
+o('V62', EX, "  const n = t('extensii.banda.nume', { nume });", '  const n = nume;', 'e2e',
+  'banda spune numele extensiei fără „(extensie)”: o extensie ar putea vorbi în numele aplicației')
+o('V63', EX, 'onRenunta={() => { poarta.renunta(e.fel); }}', 'onRenunta={() => {}}', 'e2e',
+  '× din bandă nu renunță la cerere')
+o('V64', 'src/extensii/extensii.css', '  border-color: var(--l-camp);\n  background: var(--s-panou);\n  white-space: nowrap;', '  white-space: nowrap;', 'e2e',
+  'butonul benzii nu arată ca butoanele obișnuite ale benzilor (fără margine și fond)')
+o('V65', PM, 'disabled={faraSender || !conectat || rStart !== null || incarcaAcum}', 'disabled={faraSender || !conectat || rStart !== null}', 'e2e',
+  'Pornește rămâne activ cât se încarcă un program (probele R1, R2)')
+o('V66', PM, '    setSeIncarca(++seIncarcaRef.current);', '    ++seIncarcaRef.current;', 'e2e',
+  'starea „se încarcă” nu ajunge pe ecran: butoanele și motivul nu se schimbă cât se citește programul')
+o('V67', 'src/app/App.tsx', "deschideFereastra(spre ?? 'proiectare')", "deschideFereastra('proiectare')", 'e2e',
+  'aplicația ignoră fereastra cerută la închiderea extensiei: cât rulează lucrarea, după ea vine Proiectarea')
 
 SETURI = {
     'm': ['test/unit/masina.extensii.test.ts'],
@@ -230,5 +291,7 @@ SETURI = {
     'st': ['test/unit/extensii.stocare.test.ts'],
     'tx': ['test/unit/extensii.texte.test.ts'],
     'imp': ['test/unit/extensii.imprimanta.test.ts'],
+    'poa': ['test/unit/extensii.poarta.test.ts'],
 }
-E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/imprimanta.easy3draw.spec.ts', 'test/e2e/imprimanta.cerere.spec.ts']
+E2E = ['test/e2e/extensii.masina.spec.ts', 'test/e2e/extensii.spec.ts', 'test/e2e/imprimanta.easy3draw.spec.ts', 'test/e2e/imprimanta.cerere.spec.ts',
+       'test/e2e/extensii.poarta.spec.ts']

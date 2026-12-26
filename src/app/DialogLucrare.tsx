@@ -13,6 +13,7 @@ import '../i18n/masina.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { t } from '../i18n/t.ts';
 import { useLimba } from '../ui/useLimba.ts';
+import type { PoartaUi } from './lucrare.ts';
 import { ascultaLucrari, citesteLucrare, primit, verificaLucrare, type FisierLucrare, type Lucrare, type LucrarePrimita, type VerificareLucrare } from './primireLucrare.ts';
 
 /** Mesajele modulului, ca date (ADR 0086): cine îl încarcă le așteaptă (`cuMesaje`). */
@@ -44,12 +45,19 @@ export function ascultaPrimirea(w: Window, laCerere: (c: CerereLucrare) => void)
 
 /**
  * O lucrare trimisă de extensia `nume` (ADR 0160 §B): aceeași formă și aceleași limite ca prin protocol, aceeași înlocuire.
- * Promisiunea dă mesajul `primit` (și „renuntat”); o lucrare fără forma protocolului dă null, fără dialog.
+ * Promisiunea dă mesajul `primit` (și „renuntat”); o lucrare fără forma protocolului dă null, fără dialog. Dialogul se deschide
+ * prin ușa porții extensiilor (`usa`, ADR 0154, felia 3.Bu-9): cât mașina se mișcă, lucrarea așteaptă în bandă, iar „Renunță”
+ * din bandă (sau o lucrare nouă, ori extensia oprită) îi răspunde „renuntat”. Deschisă mai târziu, doar dacă e încă cea care
+ * așteaptă.
  */
-export function cereDeLaExtensie(x: unknown, nume: string, laCerere: (c: CerereLucrare) => void): Promise<unknown> {
+export function cereDeLaExtensie(x: unknown, nume: string, laCerere: (c: CerereLucrare) => void, usa: PoartaUi = (fa) => { fa(); }): Promise<unknown> {
   const r = citesteLucrare(x);
   if (!r.ok) return Promise.resolve(null);
-  return new Promise((raspunde) => { inlocuieste({ lucrare: r.lucrare, origine: ORIGINE_EXTENSIE + nume, raspunde }, laCerere); });
+  return new Promise((raspunde) => {
+    inlocuieste({ lucrare: r.lucrare, origine: ORIGINE_EXTENSIE + nume, raspunde }, (c) => {
+      usa(() => { if (curenta === c) laCerere(c); }, () => { raspundeLa(c, null); });
+    });
+  });
 }
 
 /** De unde vine lucrarea, în limba omului. */

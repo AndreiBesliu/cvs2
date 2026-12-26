@@ -145,7 +145,7 @@ test('piese trimise încă pe drum când extensia se închide (plasele se citesc
   expect(await eroriJurnal(page)).toEqual([]);
 });
 
-test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra: banda și semnul de pe fila Imprimanta, „Deschide Imprimanta”; din fereastra Imprimanta, dialogul pe loc (felia 3.Bu-8)', async ({ page }) => {
+test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra: banda extensiilor și semnul de pe fila Imprimanta, „Deschide Imprimanta”, „Renunță”; și din fereastra Imprimanta (felia 3.Bu-8, poarta din 3.Bu-9)', async ({ page }) => {
   // O lucrare lungă pe mașina simulată, la 1×: două mișcări de 50 mm cu 30 mm/min.
   await page.goto('/');
   await page.locator('[data-actiune="vedere.masina"]').click();
@@ -168,16 +168,22 @@ test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra
   };
   await trimite();
   await page.locator('[data-actiune="vedere.masina"]').click();
-  const banda = page.getByTestId('extensii-piese-imprimanta');
-  await expect(banda).toHaveText(/^Salut a trimis piese la imprimantă\./);
-  await expect(page.getByTestId('extensii-semn-imprimanta')).toBeVisible();
+  const banda = page.getByTestId('extensii-banda').locator('[data-banda="imprimanta"]');
+  // Numele extensiei, cu „(extensie)” lângă el: o extensie nu poate vorbi în numele aplicației.
+  await expect(banda).toContainText('Salut (extensie) a trimis piese la imprimantă.');
+  await expect(page.getByTestId('extensii-semn-imprimanta')).toBeAttached();
   // Fereastra Mașina rămâne în față, cu Oprește; extensia a primit răspunsul obișnuit.
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'masina');
   await expect(page.locator('[data-masina="opreste"]')).toBeVisible();
   await expect(cadru(page).locator('[data-proba="imprimanta"]')).toHaveText('imprimanta: deschis');
   await expect(page.getByTestId('imprimanta-felie')).toHaveCount(0);
+  // Butonul arată ca un buton: cu margine și fundal (recenzia lui 3.Bu-8).
+  const buton = banda.locator('[data-extensii="banda-deschide"]');
+  await expect(buton).toHaveText('Deschide Imprimanta');
+  expect(await buton.evaluate((b) => getComputedStyle(b).borderTopWidth)).toBe('1px');
+  expect(await buton.evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
   // „Deschide Imprimanta”: fereastra și dialogul, cu piesele trimise; banda și semnul pleacă.
-  await banda.locator('[data-extensii="deschide-imprimanta"]').click();
+  await buton.click();
   await expect(page.locator('.aplicatie')).toHaveAttribute('data-fereastra', 'imprimanta');
   const d = page.getByTestId('imprimanta-felie');
   await expect(d.locator('h3')).toHaveText('Din Easy 3Draw');
@@ -186,12 +192,19 @@ test('cât rulează o lucrare pe mașină, piesele trimise nu schimbă fereastra
   await expect(page.getByTestId('extensii-semn-imprimanta')).toHaveCount(0);
   await d.locator('[data-imprimanta="felie-renunta"]').click();
   await expect(d).toHaveCount(0);
-  // Cu fereastra Imprimanta în față, o trimitere nouă deschide dialogul pe loc, ca fără lucrare.
+  // Și cu fereastra Imprimanta în față: cât mașina se mișcă, dialogul (modal) nu se deschide singur, iar o a doua trimitere o
+  // înlocuiește pe prima și spune asta.
   await trimite();
-  await expect(d).toBeVisible();
+  await expect(banda).toContainText('Salut (extensie) a trimis piese la imprimantă.');
+  await trimite();
+  await expect(banda).toContainText('Salut (extensie) a trimis din nou piese la imprimantă; le înlocuiesc pe cele de dinainte.');
+  await expect(d).toHaveCount(0);
+  await expect(page.locator('.aplicatie')).not.toHaveAttribute('inert');
+  // „Renunță la piese”: banda pleacă, fără dialog.
+  await banda.locator('[data-extensii="banda-renunta"]').click();
   await expect(banda).toHaveCount(0);
+  await expect(d).toHaveCount(0);
   await expect(page.getByTestId('masina-faza')).toHaveAttribute('data-faza', /^(trimite|golire|terminare)$/);
-  await d.locator('[data-imprimanta="felie-renunta"]').click();
   // Lucrarea, oprită.
   await page.locator('[data-actiune="vedere.masina"]').click();
   await page.locator('[data-masina="opreste"]').click();

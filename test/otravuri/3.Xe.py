@@ -66,8 +66,8 @@ o('E08', SEL, '  if (c.inchis && out.length > 1) out.pop();\n', '', 'forme',
 o('E09', SEL, '    if (contururi.length >= plafoane.contururi || puncte > plafoane.puncte)', '    if (contururi.length > plafoane.contururi || puncte > plafoane.puncte)', 'forme',
   'plafonul contururilor lasă să treacă unul în plus')
 # cadrul, fereastra extensiilor, aplicația
-o('E10', CAD, "          : serviciu === 'forme'\n          ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, forme.propune))\n", '', 'e2e',
-  'cvs2 nu mai ascultă propunerile de forme ale extensiilor')
+# E10 și E14, mutate în 3.Bu-9: desenul propus trece prin ușa porții (`g.propune`, `usa`).
+o('E10', 'src/extensii/cadru.ts', "          : serviciu === 'forme'\n          ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.propune))\n", '', 'e2e', 'cvs2 nu mai ascultă propunerile de forme ale extensiilor')
 o('E11', EXT, "      forme: deschisa.manifest.permisiuni.includes('forme') ? (f) => { pornit.current?.trimiteForme(f); } : null,",
   "      forme: (f) => { pornit.current?.trimiteForme(f); },", 'e2e',
   'butonul „Trimite la <extensie>” apare și pentru o extensie fără permisiunea `forme`')
@@ -76,8 +76,7 @@ o('E12', APP, "    if (id === 'extensii.trimite-selectia') return extensie?.form
   'butonul „Trimite la” stă în bara selecției și fără nicio extensie deschisă')
 o('E13', APP, "    if (coadaImport !== null || dialogDeschis.current) return 'ocupat';\n", '', 'e2e',
   'o propunere a extensiei înlocuiește fișierul ales de om în fereastra Importă deschisă')
-o('E14', APP, "    deschideFereastra('proiectare');\n    pornesteImport([f], null, de);\n", "    pornesteImport([f], null, de);\n", 'e2e',
-  'fereastra Importă se deschide fără să treacă la Proiectare')
+o('E14', 'src/app/App.tsx', "    usa(() => { deschideFereastra('proiectare'); pornesteImport([f], null, de); });", "    usa(() => { pornesteImport([f], null, de); });", 'e2e', 'fereastra Importă se deschide fără să treacă la Proiectare')
 o('E15', APP, "        deschideFereastra(FEREASTRA_EXTENSIE);\n", '', 'e2e',
   'după trimitere, fereastra extensiei nu se arată')
 o('E16', DIA, '        {de !== undefined && <p className="mic" data-testid="import-de">{t(\'import.propus-de\', { nume: de })}</p>}\n', '', 'e2e',

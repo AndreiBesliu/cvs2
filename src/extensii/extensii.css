@@ -1277,17 +1277,70 @@
 }
 
 /*
- * Piesele trimise la imprimantă cât o lucrare CNC e pornită (felia 3.Bu-8): semnul de pe fila Imprimanta și banda din rândul
- * benzilor imprimantei (`#loc-anunt-imprimanta`, pus de carcasă), cu „Deschide Imprimanta”. Banda arată ca vestirile imprimantei.
+ * Banda extensiilor (felia 3.Bu-9, poarta din ADR 0154): cererile venite cât mașina se mișca, în rândul de jos al aplicației
+ * (`#loc-banda-extensii`, pus de carcasă), la dreapta. Rândul de jos e sub ferestre, deci banda nu mută și nu acoperă nimic din
+ * fereastra Mașina (Oprește și Pauza rămân unde erau). Butonul acțiunii arată ca butoanele benzilor (cu margine și fundal).
+ */
+.banda-extensii {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.element-banda {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 2px 2px var(--sp-3);
+  border: 1px solid color-mix(in oklab, var(--traseu-taiere) 45%, var(--s-panou));
+  border-radius: var(--r-2);
+  background: color-mix(in oklab, var(--traseu-taiere) 12%, var(--s-panou));
+  color: var(--t);
+  box-shadow: var(--umbra-1);
+}
+
+.element-banda-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.element-banda .banda-deschide {
+  flex: none;
+  border-color: var(--l-camp);
+  background: var(--s-panou);
+  white-space: nowrap;
+}
+
+.element-banda .banda-deschide:hover:enabled {
+  background: var(--s-peste);
+}
+
+.element-banda .banda-renunta {
+  flex: none;
+  padding: 0;
+}
+
+/*
+ * Semnul pieselor trimise la imprimantă, pe fila Imprimanta: un punct fără lățime (`width: 0`), așezat peste capătul numelui, ca
+ * fila să nu se lățească și meniul să nu treacă pe alt rând (ar muta ferestrele, deci și Oprește; felia 3.Bu-9).
  */
 .semn-piese-imprimanta {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 6px;
+  position: relative;
+  display: inline-block;
+  width: 0;
+  height: 0;
   color: var(--traseu-taiere);
 }
 
 .semn-piese-imprimanta i {
+  position: absolute;
+  top: -0.7em;
+  left: -2px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -1301,18 +1354,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.anunt-piese-imprimanta {
-  width: min(42rem, 100%);
-  margin-bottom: 4px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1) var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid color-mix(in oklab, var(--traseu-taiere) 45%, var(--s-panou));
-  border-radius: var(--r-2);
-  background: color-mix(in oklab, var(--traseu-taiere) 12%, var(--s-panou));
-  color: var(--t);
 }

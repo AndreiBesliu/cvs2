@@ -34,8 +34,8 @@ o('E01', L, "laCerere(f) { laImprimanta.add(f); return () => { laImprimanta.dele
 o('E02', L, "if (Array.isArray(r) && r.length) { piese = r; break; }", "if (Array.isArray(r) && r.length > 1) { piese = r; break; }", 'e2e',
   'o singură piesă luată drept listă goală')
 # E03, mutată în 3.Bu-6: o extensie oprită între timp nu se mai arată.
-o('E03', C, "          .then((r) => { if (!r.ok && !oprita) laEveniment({ tip: 'imprimanta-gol' }); });", "          .then(() => {});", 'e2e',
-  'cu lista goală, extensia nu se arată')
+# E03, mutată în 3.Bu-9: fereastra extensiei, fără piese, se arată prin poartă (`arataExtensia`).
+o('E03', C, "arataExtensia: () => { laEveniment({ tip: 'imprimanta-gol' }); },", 'arataExtensia: () => {},', 'e2e', 'cu lista goală, extensia nu se arată')
 o('E04', X, "      if (deschisa?.id === x.id && stare.fel === 'pornit' && pornit.current) { pornit.current.cereImprimanta(); return; }\n", '', 'e2e',
   'extensia deschisă e redeschisă, nu întrebată')
 o('E05', X, "          if (cerutaImprimanta.current === deschisa.id) { cerutaImprimanta.current = null; pornit.current?.cereImprimanta(); }\n", '', 'e2e',

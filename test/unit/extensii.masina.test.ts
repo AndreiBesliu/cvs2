@@ -23,6 +23,7 @@ function masina(raspuns: RezultatMasina = { ok: true, rezultat: null }) {
   const m: MasinaPentruExtensii = {
     stare: () => STARE,
     aboneaza: () => () => {},
+    seMisca: () => false,
     incarca: async (nume, octeti, extensie, id) => { cereri.push(['incarca', nume, [...octeti], extensie, id]); return raspuns; },
     porneste: async (extensie, id) => { cereri.push(['porneste', extensie, id]); return raspuns; },
     reia: async (extensie, id) => { cereri.push(['reia', extensie, id]); return raspuns; },

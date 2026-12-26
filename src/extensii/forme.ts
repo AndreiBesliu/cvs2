@@ -5,6 +5,7 @@
  * (text, octeți sau `Blob`), cel mult cât un import (`PLAFON_IMPORT`, ADR 0035 §1), ajung ca fișier la `propune`: în
  * aplicație, fereastra Importă, deschisă pe Proiectare, cu „Propus de <extensie>”. Nimic nu intră în desen fără „Importă”.
  */
+import type { PoartaUi } from '../app/lucrare.ts';
 import { PLAFON_IMPORT } from '../io/svgCoduri.ts';
 import { caBlob, numeCurat } from './descarcari.ts';
 import type { RaspunsServiciu } from './stocare.ts';
@@ -22,6 +23,13 @@ const MIME_FORME: Readonly<Record<string, string>> = { svg: 'image/svg+xml', dxf
  * e deschis; `doar-citire`: fila doar citește; `indisponibila`: aplicația nu e gata).
  */
 export type PropuneForme = (fisier: File, de: string) => 'ocupat' | 'doar-citire' | 'indisponibila' | null;
+
+/**
+ * Ce dă carcasa gazdei extensiilor: ca `PropuneForme`, plus ușa porții (`usa`, ADR 0154, felia 3.Bu-9). Carcasa judecă
+ * refuzurile pe loc, iar fereastra Importă (pe Proiectare) o deschide prin ușă: cât mașina se mișcă, fișierul așteaptă în banda
+ * extensiilor, până la „Deschide Importul”.
+ */
+export type PropuneFormeCarcasa = (fisier: File, de: string, usa: PoartaUi) => ReturnType<PropuneForme>;
 
 const refuz = (eroare: string): RaspunsServiciu => ({ ok: false, eroare: `forme:${eroare}` });
 

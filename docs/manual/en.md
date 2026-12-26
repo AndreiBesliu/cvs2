@@ -3239,8 +3239,10 @@ column, most urgent first.
   70 bytes, sets no work coordinate system (`G54`–`G59`) before its first move, changes the tool (`M6`) without being exported
   from here, or has no line end at the end; the reason stays under the buttons until the next load or start. With one file per bit, **File of the last export** picks which one loads. From the export window, after a successful
   export, **Open in Machine** brings the export's first file here, loaded, without starting it. With a job started, it loads
-  nothing (also with a job started while the export was being read): the reason stays under the buttons even after the job
+  nothing: the reason stays under the buttons even after the job
   ends, and when the plan refuses a start, until you press **Open in Machine** again (or load or start another program).
+  While a program is loading (its fingerprint is being computed), **Start**, **Resume** and the other loads (**Last export**,
+  **File…**, **Load received file**, **Open in Machine**) wait, with the reason “A program is loading” written under the buttons.
   While a job is started and not finished (running, stopped on an error or at a pause in the program), **Last export**,
   **File…** and **Load received file** (below) are disabled, and the reason is written under the buttons: another program loads
   once the job ends or after **Stop**, when the reason goes away.
@@ -3259,7 +3261,9 @@ column, most urgent first.
   came from, the name, the lines and the start of the fingerprint (over WiFi, also the connection warning); once **Start** has
   started it, the same program doesn’t ask again (if the machine didn’t take the start, for example it was on hold, it asks
   again). A closed extension takes its requests with it: none still on its way opens a window (not
-  even the **Incoming job** dialog) or loads a program.
+  even the **Incoming job** dialog) or loads a program. While the machine is moving, these questions don't open over the
+  Machine window: they wait in the extensions band, at the bottom, with **See the request** (the Extensions chapter); a start
+  asked then is refused.
 - If your account plan does not include starting a job, **Start** is disabled, and above it the **Subscription…** button opens
   the subscription panel.
   If the plan expires with the Machine window open, **Start** in a confirmation and **Start anyway** in the WiFi warning no
@@ -3509,9 +3513,10 @@ printer works alongside the CNC, so the Machine window stays the CNC’s. `F1` o
   Parts sent by an extension that closes in the meantime no longer open the window. A **From Easy 3Draw…** request made
   while Easy 3Draw is starting belongs to that start only: if you close it, open another extension or its start fails, the
   request is dropped, and a later opening no longer asks it for parts. With Easy 3Draw already failed, **From Easy 3Draw…**
-  shows you its state, without keeping the request. While a job runs on the machine, parts sent by an extension don't change
-  the window (Machine, with **Stop**, stays in front): a band appears at the top, “… sent parts to the printer”, with **Open
-  Printer**, and the Printer tab has a mark; with the Printer window in front, the dialog opens at once, as without a job.
+  shows you its state, without keeping the request. While the machine is moving, parts sent by an extension don't change
+  the window or open the dialog, not even with the Printer window in front: they wait in the extensions band, at the bottom,
+  “… (extension) sent parts to the printer”, with **Open Printer** and **×**, and the Printer tab has a mark (the Extensions
+  chapter). The same goes for an empty answer that arrives late to **From Easy 3Draw…**.
 - **A lost connection does not stop the print:** the printer keeps going from its memory. The window says “Connection lost”
   and tries to reconnect by itself; while it is gone, the buttons are off. The emergency stop stays the printer screen. A
   printer silent for more than 20 s counts as lost (a connection can die without closing), and one that no longer answers at
@@ -3864,9 +3869,18 @@ it, and the app’s interface stays the same.
   Machine window. On the live instance, extensions don’t use the machine for now.
 - Such an extension can also send a whole job (for example, “Send to cvs2” in Easy 3Draw): it comes in the
   **Incoming job** dialog, like one from an app opened next to it, with the extension as its origin.
-- An extension with the **Parts to the printer** permission sends parts to the 3D printer (the Printer chapter). While a job
-  runs on the machine, they don't change the window: a band appears at the top, “… sent parts to the printer”, with **Open
-  Printer**, and the Printer tab has a mark.
+- An extension with the **Parts to the printer** permission sends parts to the 3D printer (the Printer chapter).
+- **While the machine is moving** (a started job, also on hold, at a pause in the program or at a tool change; or a procedure
+  you started: probing, jogging, homing), no request from an extension changes the window or opens a dialog: **Stop** and
+  **Pause** stay at hand. The requests wait in the extensions band, in the bottom bar, each with the extension's name and
+  “(extension)” (with its mark, if it is installed): parts sent to the printer (**Open Printer**; the Printer tab also gets a
+  mark), a proposed drawing (**Open Import**), a sent job (**See the received job**), a start, a resume or a program replacement
+  that asks for confirmation (**See the request**), or its window, when it sent no parts to **From Easy 3Draw…** (**Show the
+  extension**). Only the latest request of each kind stays: a new one replaces the earlier one and says so (“sent … again”).
+  **×** dismisses it (for example, **Dismiss the parts**). The band doesn't move or cover anything in the Machine window. The
+  parts and the drawing stay in the band after the extension closes; the job, the confirmation and the notice go with it. With
+  the machine stopped, a request goes straight through, as before, and one of the same kind in the band goes away. An
+  extension that closes itself while the machine is moving, with its window in front, leaves you in the Machine window.
 - An extension that asked for it receives shapes from the drawing and proposes shapes for the drawing. Choose shapes on
   the sheet: the selection bar shows **Send to extension**, with the name of the open extension (for example, **Send to
   Easy 3Draw**; also in **Search commands**). The chosen outlines go to the extension, in mm, and its window

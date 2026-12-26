@@ -239,6 +239,61 @@ Probele întâi, căzute pe codul de dinainte: patru în browser (cursa forțat�
 extensie cât rulează o lucrare, cu fereastra Mașina în față, apoi cu fereastra Imprimanta; cererea pe o extensie eșuată).
 Proba unitară a drumului ferestrei trece și pe codul de dinainte: ține regula comună.
 
+**A opta recenzie (24–26.12, felia 3.Bu-9): poarta extensiilor.** Cele două recenzii ale lui 3.Bu-8 (`11d97f470`), cu Opus și
+generală, au găsit trei lucruri importante de același fel: o extensie putea lua Oprește de sub mână. Un „imprimanta-piese”
+necerut (o extensie își poate prinde portul cu `MessagePort.prototype.postMessage` și trimite ce vrea, oricând, și doar cu
+`stocare`) ajungea la `imprimanta-gol`, deci la fereastra extensiei; `forme.propune` mutea aplicația în Proiectare, cu fereastra
+modală Importă; `masina.trimite` deschidea dialogul primirii peste Mașina, cu aplicația inertă, fără nicio rărire. Garda din
+3.Bu-8 (piesele imprimantei) era una singură, pusă pe un drum. Acum regula e una, pentru toate drumurile (alegerea sesiunii
+principale, de spus owner-ului):
+
+- **Regula.** Cât mașina se mișcă (o lucrare pornită: `lucrarePornita`, cu pauza, bariera `M0` / `M1`, golirea și `M6`; sau o
+  procedură pornită de om: palparea, zero-ul, WCS-ul; ori o mișcare a omului, jog-ul și homing-ul, văzută în raportul mașinii
+  sau ca o comandă încă în drum), nicio acțiune venită de la o extensie nu schimbă fereastra și nu deschide un dialog sau o
+  fereastră modală.
+- **O singură poartă** (`src/extensii/poarta.ts`, pură, în bucata extensiilor): toate intrările extensie → interfață trec prin
+  `treci`. Cât mașina stă, cererea se face pe loc, iar una mai veche de același fel, rămasă în bandă, pleacă cu „renunțat”. Cât
+  se mișcă, cererea intră în banda extensiilor; cea nouă de același fel o înlocuiește pe cea veche (care primește „renunțat”) și
+  o spune („a trimis din nou”). Întrebarea „se mișcă?” se citește direct din sesiune, în clipa cererii
+  (`MasinaPentruExtensii.seMisca`, `masinaSeMisca`), nu din `lucrarePornita`, scris de un efect al ferestrei.
+- **Inventarul** (`INTRARI_EXTENSIE`): fiecare mesaj pe care cadrul îl primește și fiecare serviciu al lui `host.cere`, cu ce
+  poate face în interfață: `nimic`, `fereastra-ei` (`host.inchide`) sau felurile benzii (`confirmare`: `masina.incarca`,
+  `porneste`, `reia`; `lucrare`: `masina.trimite`; `import`: `forme.propune`; `imprimanta`: `imprimanta.trimite` și
+  `imprimanta-piese`; `extensie`: „Din Easy 3Draw…” fără piese). Cadrul își alege mesajele din inventar (`TipMesajCadru`, cu
+  `never` la capătul comutatorului), iar proba unitară cere fiecărei intrări cu poartă o probă și citește din sursă cazurile
+  cadrului, serviciile și metodele Mașinii: o intrare nouă fără clasificare, ori cu poartă și fără probă, nu trece.
+- **Carcasa face schimbarea prin ușa primită** (`PoartaUi`, `poartaGazde.ts`): fereastra Importă, fereastra Imprimanta cu
+  dialogul pieselor, dialogul primirii, fereastra extensiei, iar în fereastra Mașina confirmările unei porniri, ale unei reluări
+  și ale unei înlocuiri. O confirmare arătată din bandă se judecă din nou (extensia oprită, altă confirmare deschisă, alt
+  program sau altă stare, un program care se încarcă): altfel ar fi întrebat de un program pe care omul nu-l mai vede.
+- **„imprimanta-piese” doar cerut:** cadrul ține câte cereri „Din Easy 3Draw…” a trimis (`cereriImprimanta`) și primește câte un
+  răspuns pe cerere; restul se aruncă. Un răspuns gol întârziat (`laCerere` n-are termen) trece și el prin poartă: decizia de
+  mai jos din „Ce nu s-a făcut” („urmarea unei cereri a omului”) nu mai ține, fiindcă răspunsul poate veni oricând.
+- **`host.inchide` cât mașina se mișcă,** cu fereastra extensiei în față: după ea vine Mașina, nu Proiectarea (închiderea de
+  către om, cu ×, rămâne ca înainte).
+- **Pornirea cerută de extensie** se refuză cât ține o procedură a omului (`refuzPornire`: `procedura`), deci nu mai e întrebat
+  omul o pornire pe care sesiunea ar refuza-o după „Da”. O reluare cerută cât lucrarea stă în pauză așteaptă mereu în bandă.
+- **Banda** stă în bara de jos (`#loc-banda-extensii`, în `footer.jos`): ferestrele sunt în rândurile grilei de deasupra, deci
+  apariția ei nu mută nimic din fereastra Mașina și nu acoperă Oprește sau Pauza (probat la 1024, 1280 cu fontul lat, 1920, în
+  Clasic și pe telefon). Fiecare cerere arată numele extensiei instalate, cu semnul ei, și „(extensie)” (nume din manifest de
+  rezervă), ca o extensie să nu vorbească în numele aplicației; butonul acțiunii („Deschide Imprimanta”, „Deschide Importul”,
+  „Vezi lucrarea primită”, „Vezi cererea”, „Arată extensia”), cu marginea și fondul butoanelor benzilor, și × („Renunță la
+  piese”…). Piesele și desenul rămân în bandă după închiderea extensiei (au ajuns la aplicație); confirmarea, lucrarea și vestea
+  pleacă cu ea (`opresteExtensia`). Textul spune ce s-a întâmplat, la timpul trecut, deci e adevărat și după capătul lucrării.
+  Semnul de pe fila Imprimanta n-are lățime, ca meniul să nu treacă pe alt rând.
+- **Cât se încarcă un program** (amprenta SHA-256 se socotește), Pornește, Reia, celelalte încărcări („Ultimul export”,
+  „Fișier…”, „Încarcă lucrarea”, „Deschide în Mașina”, rândurile din paletă) și „Pornește oricum” stau oprite, cu motivul „Se
+  încarcă un program” sub butoane; o pornire cerută de extensie se refuză (`se-incarca`). Altfel un clic dat cât se citea
+  programul cerut pornea programul vechi (cursa forțată a celor două recenzii, R1 și R2).
+
+Probele întâi, roșii pe `11d97f470` și verzi acum: douăsprezece în browser
+(`test/e2e/extensii.poarta.spec.ts`, cu extensia de probă `extensii/proba-rea`, care își prinde portul: D, E, E3, P1, P2; E2,
+P2b; F și F2; P3, cu `extensii/proba-e3d` și răspunsul gol întârziat; G și P4; `host.inchide`; G2 și P5 în cinci așezări),
+patru în `extensii.masina.spec.ts` (încărcarea forțată la o poartă pe „Deschide în Mașina”, „Ultimul export”, „Fișier…” și
+paletă: R1, R2, A5) și banda pieselor în `imprimanta.easy3draw.spec.ts`. Pe codul vechi, F, F2 și închiderea cad pe fereastra
+schimbată, R1 și R2 pe Pornește activ, restul întâi pe bandă. Unitar, `test/unit/extensii.poarta.test.ts` (15). Reluarea cerută
+de extensie, din proba senderului, așteaptă acum în bandă.
+
 ## Ce nu s-a făcut
 
 - Nicio permisiune nouă pentru WebRTC: nu se poate face respectată în cadru.
@@ -253,16 +308,21 @@ Proba unitară a drumului ferestrei trece și pe codul de dinainte: ține regula
   se oprește doar pornirea”), o lucrare pornită cu planul în vigoare se poate duce la capăt.
 - Un „Da” refuzat de mașină (Hold, ușa) nu se spune în fereastra Mașina: refuzul stă în jurnal, iar Pornește rămâne oprit, cu
   motivul lui, până mașina stă iar (felia 3.Bu-6).
-- `refuzPornire` nu judecă o procedură în curs (butonul Pornește o judecă, prin `refuzLucrare`): între pașii unei proceduri, cât
-  fluxul singur ar primi pornirea, omul ar fi întrebat, iar sesiunea ar refuza-o abia după „Da” (`faza`); nimic nu pornește și
-  nimic nu se socotește văzut (felia 3.Bu-6).
+- (Până la felia 3.Bu-9, `refuzPornire` nu judeca o procedură în curs: omul era întrebat, iar sesiunea refuza pornirea abia după
+  „Da”. Acum se refuză întâi, cu `procedura`.)
 - O cerere „Din Easy 3Draw…” rămâne la o repornire a aceleiași extensii înainte de „pornit” (o versiune nouă instalată peste
   ea, „Pornește din nou” după o pornire grea): e tot a deschiderii pentru care a fost făcută. După o pornire eșuată se uită
   (felia 3.Bu-7).
 - „Deschide în Mașina” refuzat nu se reia singur la capătul lucrării: programul se încarcă doar la cererea omului (felia 3.Bu-7).
 - Piesele care așteaptă în bandă (felia 3.Bu-8) rămân și după capătul lucrării și după închiderea extensiei care le-a trimis:
   au ajuns deja la aplicație. O trimitere nouă o înlocuiește pe cea veche. Răspunsul gol la „Din Easy 3Draw…” (lista goală)
-  arată extensia ca înainte și cât rulează o lucrare: e urmarea unei cereri a omului.
+  arăta extensia și cât rula o lucrare, ca „urmare a unei cereri a omului”; dar `laCerere` n-are termen, deci răspunsul poate
+  veni oricând: din 3.Bu-9 trece și el prin poartă (vestea „n-a trimis nicio piesă”, cu „Arată extensia”).
+- Poarta (felia 3.Bu-9) nu acoperă protocolul „cvs2-lucrare” de la `window.opener` (ADR 0126): acolo trimite o aplicație deschisă
+  de om, nu o extensie, iar dialogul primirii se deschide ca înainte. Nici redeschiderea unei extensii după o versiune nouă
+  instalată de om, nici descărcările unei extensii (fereastra browserului) nu trec prin ea.
+- Închisă de om (×) cât rulează o lucrare, fereastra extensiei lasă locul Proiectării, ca înainte; doar `host.inchide` duce în
+  Mașina.
 
 ## Se redeschide dacă
 

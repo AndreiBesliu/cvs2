@@ -1,0 +1,66 @@
+/**
+ * Ușile porții extensiilor (ADR 0154, felia 3.Bu-9), partea cadrului: ce dă carcasa (fereastra Importă, fereastra Imprimanta,
+ * fereastra extensiei, dialogurile Mașinii) ajunge la serviciile cadrului doar prin poartă. Carcasa judecă refuzurile pe loc, iar
+ * schimbarea ferestrei sau dialogul le face prin ușa primită: cât mașina se mișcă, cererea așteaptă în banda extensiilor. Pur, ca
+ * proba unitară a inventarului (`test/unit/extensii.poarta.test.ts`) să treacă prin aceleași funcții ca `cadru.ts`.
+ */
+import type { PoartaUi } from '../app/lucrare.ts';
+import type { PropuneForme, PropuneFormeCarcasa } from './forme.ts';
+import { servesteImprimanta, type TrimiteImprimanta, type TrimiteImprimantaCarcasa } from './imprimanta.ts';
+import { cereriImprimanta, usa, type DetaliuBanda, type ExtensieCerere, type Poarta } from './poarta.ts';
+import type { RaspunsServiciu } from './stocare.ts';
+
+/** Ce dă carcasa gazdei extensiilor, fără poartă: fiecare face schimbarea prin ușa primită. */
+export type CarcasaExtensii = {
+  readonly propune: PropuneFormeCarcasa;
+  readonly imprimanta: TrimiteImprimantaCarcasa;
+  /** Fereastra extensiei, arătată omului (când „Din Easy 3Draw…” n-a primit piese). */
+  readonly arataExtensia: () => void;
+};
+
+/** Ce primesc serviciile cadrului: aceleași forme ca fără poartă, dar fiecare schimbare a interfeței trece prin ea. */
+export type GazdePazite = {
+  readonly propune: PropuneForme;
+  readonly trimitePiese: TrimiteImprimanta;
+  /** Ușa unei cereri a Mașinii care ar deschide un dialog: confirmarea omului sau dialogul primirii. */
+  readonly usaMasina: (fel: 'confirmare' | 'lucrare', detaliu?: DetaliuBanda) => PoartaUi;
+  /** Fereastra extensiei, prin poartă (fără răspuns de dat extensiei). */
+  readonly arataExtensia: () => void;
+  /**
+   * „Din Easy 3Draw…”: cu permisiunea `imprimanta`, cererea se numără (true: cadrul o trimite extensiei); fără ea, extensia se
+   * arată, prin poartă (false).
+   */
+  readonly cerePiese: (cuPermisiune: boolean) => boolean;
+  /**
+   * Un răspuns „imprimanta-piese”: aruncat dacă cadrul nu-l aștepta (o extensie își poate prinde portul și trimite ce vrea,
+   * oricând, și fără permisiunea `imprimanta`; recenzia lui 3.Bu-8); altfel piesele trec prin ușa imprimantei, iar fără ele
+   * extensia se arată. O extensie oprită între timp nu mai deschide nimic (felia 3.Bu-6).
+   */
+  readonly raspunsPiese: (piese: unknown, permisiuni: readonly string[], numeExtensie: string, oprita: () => boolean) => Promise<'aruncat' | 'piese' | 'gol'>;
+};
+
+/** Gazdele extensiei `deLa`, legate de poartă. */
+export function gazdePrinPoarta(p: Poarta, deLa: ExtensieCerere, c: CarcasaExtensii): GazdePazite {
+  const asteptate = cereriImprimanta();
+  const arataExtensia = (): void => { usa(p, 'extensie', deLa)(c.arataExtensia); };
+  const trimitePiese: TrimiteImprimanta = (piese, de) => c.imprimanta(piese, de, usa(p, 'imprimanta', deLa));
+  return {
+    propune: (f, de) => c.propune(f, de, usa(p, 'import', deLa, { fisier: f.name })),
+    trimitePiese,
+    usaMasina: (fel, detaliu) => usa(p, fel, deLa, detaliu),
+    arataExtensia,
+    cerePiese: (cuPermisiune) => {
+      if (!cuPermisiune) { arataExtensia(); return false; }
+      asteptate.cere();
+      return true;
+    },
+    raspunsPiese: async (piese, permisiuni, numeExtensie, oprita) => {
+      if (!asteptate.primeste()) return 'aruncat';
+      const r = await servesteImprimanta(permisiuni, numeExtensie, 'trimite', [piese], trimitePiese, oprita)
+        .catch((): RaspunsServiciu => ({ ok: false, eroare: 'imprimanta:indisponibila' }));
+      if (r.ok) return 'piese';
+      if (!oprita()) arataExtensia();
+      return 'gol';
+    },
+  };
+}

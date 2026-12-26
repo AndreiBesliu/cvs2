@@ -321,6 +321,7 @@ export const enMasina = {
   'masina.indicator.alarma.cod': 'Alarm ALARM:{cod}',
   'masina.indicator.intrerupta': 'Job interrupted',
   'masina.indicator.gata': 'Job done',
+  'masina.program.se-incarca': 'A program is loading: Start, Resume and the other loads wait for it to finish.',
   'masina.program.in-lucru': 'While a job was running, the program from “Last export” was not loaded; press “Open in Machine” again after it.',
   // The extensions' sender (ADR 0160 §B): who loaded the program, the start and resume confirmation, the job sent.
   'masina.program.de-la': 'from {extensie}',

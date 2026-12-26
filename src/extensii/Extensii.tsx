@@ -26,15 +26,20 @@
  *
  * Semnul extensiei (ADR 0231 §B.2): lângă numele ei, în rândul instalat, în rândul din bibliotecă și pe fila ei (`Semn.tsx`).
  *
+ * Poarta extensiilor (ADR 0154, felia 3.Bu-9, `poarta.ts`): tot ce face o extensie în interfață trece prin ea. Cât mașina se
+ * mișcă, cererea așteaptă în banda extensiilor (în rândul de jos, deci nu mută și nu acoperă nimic din fereastra Mașina), cu
+ * numele și semnul extensiei instalate, butonul acțiunii și „Renunță”, până la clicul omului.
+ *
  * Stările de lângă drumul bun (ADR 0232 §A): o extensie care n-a pornit, sau care pornește de peste 10 s, are starea ei, cu
  * trei ieșiri (`StarePornire.tsx`); o versiune nouă peste extensia deschisă îi cere întâi salvările (și întreabă, dacă rămâne
  * ceva nesalvat: „Rămân” oprește instalarea), apoi o redeschide la versiunea nouă; extensia deschisă se ține minte la
  * reîncărcarea paginii (`tinuta.ts`: scrisă când a pornit, ștearsă când omul o închide ori când n-a pornit).
  */
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { aboneazaCont, contTinut } from '../app/dreptCont.ts';
 import type { Jurnal } from '../app/jurnalErori.ts';
+import { masinaPentruExtensii } from '../app/lucrare.ts';
 import '../i18n/carcasa.ts';
 import { mesajeGata } from '../i18n/laCerere.ts';
 import { cuMesaje, t } from '../i18n/t.ts';
@@ -43,13 +48,11 @@ import { useLimba } from '../ui/useLimba.ts';
 import type { FormeCvs2 } from '../../extensii/api.ts';
 import { ADRESA_CATALOG, type CatalogBiblioteca, type RandBiblioteca } from '../../shared/biblioteca.ts';
 import { cereCatalogul, instaleazaDinBiblioteca, stareRand } from './biblioteca.ts';
-import type { CadruPornit, GazdaForme, GazdaMasina } from './cadru.ts';
-import type { PiesaTrimisa, TrimiteImprimanta, TrimiteImprimantaCarcasa } from './imprimanta.ts';
+import type { CadruPornit, GazdaForme, GazdaImprimanta, GazdaMasina } from './cadru.ts';
+import { creeazaPoarta, type ElementBanda, type FelBanda } from './poarta.ts';
 
-/** Ce dă carcasa pieselor trimise la imprimantă: fereastra Imprimanta, sau `in-lucru` cât o lucrare CNC e pornită (3.Bu-8). */
-type GazdaImprimantaCarcasa = { readonly trimite: TrimiteImprimantaCarcasa };
 /** Fără carcasa imprimantei (o probă, sau o carcasă fără fereastra Imprimanta): extensia primește „indisponibila”. */
-const FARA_IMPRIMANTA: GazdaImprimantaCarcasa = { trimite: () => 'indisponibila' };
+const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
 import { contextPentruExtensie } from './cont.ts';
 import { FaraStocare, listaExtensii, scrieExtensia, type ExtensieInstalata } from './depozit.ts';
 import { usePaleta, useVeste, useZipLasat } from './descoperire.ts';
@@ -103,23 +106,23 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   readonly fereastra: boolean;
   /** Fila extensiei: deschide fereastra ei. */
   readonly onFereastra: () => void;
-  /** Extensia deschisă (id-ul și numele), sau null: carcasa îi arată fereastra, sau revine din ea la Proiectare. */
+  /**
+   * Extensia deschisă (id-ul și numele), sau null: carcasa îi arată fereastra, sau revine din ea la Proiectare (la Mașina, cu
+   * `spre`, după `host.inchide()` cât mașina se mișcă; felia 3.Bu-9).
+   */
   readonly onDeschisa: (x: {
     readonly id: string; readonly nume: string;
     /** Cu permisiunea `forme` (ADR 0166 §B): trimite extensiei formele alese de om în desen; altfel null. */
     readonly forme: ((f: FormeCvs2) => void) | null;
-  } | null) => void;
+  } | null, spre?: 'masina') => void;
   /** O fereastră a extensiilor (instalarea, gestionarea) e deschisă: aplicația de sub ea e inertă. */
   readonly onModal: (deschisa: boolean) => void;
   /** Ce dă carcasa senderului extensiilor (ADR 0160 §B). */
   readonly masina: GazdaMasina;
   /** Ce dă carcasa formelor propuse de extensie (ADR 0166 §C): fereastra Importă. */
   readonly forme: GazdaForme;
-  /**
-   * Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”; cât o
-   * lucrare CNC e pornită și altă fereastră e în față, `in-lucru`: piesele așteaptă în bandă (felia 3.Bu-8).
-   */
-  readonly imprimanta?: GazdaImprimantaCarcasa;
+  /** Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”. */
+  readonly imprimanta?: GazdaImprimanta;
 }): ReactNode {
   const limba = useLimba();
   const [loc] = useState(() => document.getElementById('loc-extensii'));
@@ -187,19 +190,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   formeRef.current = forme;
   const imprimantaRef = useRef(imprimanta);
   imprimantaRef.current = imprimanta;
-  // Piesele trimise cât o lucrare CNC e pornită (felia 3.Bu-8): fereastra Mașina, cu Oprește, rămâne în față; banda din meniu și
-  // semnul de pe fila Imprimanta le arată, iar „Deschide Imprimanta” le duce acolo. O trimitere nouă o înlocuiește pe cea veche.
-  const [pieseAsteapta, setPieseAsteapta] = useState<{ readonly piese: readonly PiesaTrimisa[]; readonly de: string } | null>(null);
-  const trimiteImprimanta = (piese: readonly PiesaTrimisa[], de: string): ReturnType<TrimiteImprimanta> => {
-    const r = imprimantaRef.current.trimite(piese, de);
-    if (r !== 'in-lucru') return r;
-    setPieseAsteapta({ piese, de });
-    return null;
-  };
-  const deschideImprimanta = (): void => {
-    const x = pieseAsteapta;
-    if (x && imprimantaRef.current.trimite(x.piese, x.de, true) === null) setPieseAsteapta(null);
-  };
+  // Poarta extensiilor (felia 3.Bu-9): una pe aplicație; „se mișcă mașina?” se citește direct din sesiune, în clipa cererii.
+  const [poarta] = useState(() => creeazaPoarta(() => masinaPentruExtensii.citeste()?.seMisca() ?? false));
+  const banda = useSyncExternalStore(poarta.asculta, poarta.elemente);
+  // După `host.inchide()` cât mașina se mișca: fereastra trece la Mașina, nu la Proiectare (Oprește la vedere; felia 3.Bu-9).
+  const spreLaInchidere = useRef<'masina' | null>(null);
 
   const reincarca = (): void => {
     void listaExtensii().then(setLista, (e: unknown) => {
@@ -272,10 +267,12 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
   }, []);
   useEffect(() => { onModal(cerere !== null || bib !== null || intrebare); }, [cerere, bib, intrebare, onModal]);
   useEffect(() => {
+    const spre = spreLaInchidere.current;
+    spreLaInchidere.current = null;
     onDeschisa(deschisa ? {
       id: deschisa.id, nume: deschisa.manifest.nume,
       forme: deschisa.manifest.permisiuni.includes('forme') ? (f) => { pornit.current?.trimiteForme(f); } : null,
-    } : null);
+    } : null, spre ?? undefined);
   }, [deschisa, onDeschisa]);
 
   // Meniul: sub buton, cu focusul pe primul rând; un clic în afara lui îl închide. Biblioteca se cere din nou.
@@ -452,7 +449,11 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
           tineExtensia(deschisa.id);
           if (cerutaImprimanta.current === deschisa.id) { cerutaImprimanta.current = null; pornit.current?.cereImprimanta(); }
         } else if (e.tip === 'imprimanta-gol') onFereastra();
-        else if (e.tip === 'inchide') inchide();
+        else if (e.tip === 'inchide') {
+          // Închisă de ea însăși cât mașina se mișcă: după fereastra ei vine Mașina (felia 3.Bu-9).
+          spreLaInchidere.current = poarta.seMisca() ? 'masina' : null;
+          inchide();
+        }
         // Salvările le face extensia întâi; cvs2 repornește cel mult o dată la 2 s, cu cererile dese adunate.
         else if (e.tip === 'reporneste') repornire.cere();
         else if (e.tip === 'esuat') { cerutaImprimanta.current = null; setStare({ fel: 'esuat', mesaj: e.mesaj }); uitaExtensia(); raporteaza(e.mesaj); }
@@ -460,8 +461,8 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       }, {
         activ: masinaRef.current.activ,
         monteaza: () => { masinaRef.current.monteaza(); },
-        trimite: (l, ext, oprita) => masinaRef.current.trimite(l, ext, oprita),
-      }, { propune: (f, de) => formeRef.current.propune(f, de) }, { trimite: trimiteImprimanta });
+        trimite: (l, ext, oprita, u) => masinaRef.current.trimite(l, ext, oprita, u),
+      }, poarta, { propune: (f, de, u) => formeRef.current.propune(f, de, u) }, { trimite: (p, de, u) => imprimantaRef.current.trimite(p, de, u) });
       oprire = h.opreste;
       pornit.current = h;
       trimiteContext.current = () => { h.context(contextul()); };
@@ -636,19 +637,20 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
       </div>
     </div>
   );
-  // Locurile le pune carcasa în meniul global (rândul benzilor imprimantei, fila ei); citite cât piesele așteaptă.
-  const locAnuntImprimanta = pieseAsteapta ? document.getElementById('loc-anunt-imprimanta') : null;
-  const locSemnImprimanta = pieseAsteapta ? document.getElementById('loc-semn-imprimanta') : null;
-  const pieseImprimanta = pieseAsteapta && (
-    <div className="anunt-piese-imprimanta" role="status" data-testid="extensii-piese-imprimanta">
-      <span>{t('extensii.imprimanta.trimise', { nume: pieseAsteapta.de })}</span>
-      <button type="button" data-extensii="deschide-imprimanta" onClick={deschideImprimanta}>{t('extensii.imprimanta.deschide')}</button>
+  // Banda extensiilor (felia 3.Bu-9): locul îl pune carcasa în rândul de jos; semnul piesele trimise la imprimantă, pe fila ei.
+  const locBanda = banda.length > 0 ? document.getElementById('loc-banda-extensii') : null;
+  const cuPiese = banda.some((e) => e.fel === 'imprimanta');
+  const locSemnImprimanta = cuPiese ? document.getElementById('loc-semn-imprimanta') : null;
+  const bandaExtensii = banda.length > 0 && (
+    <div className="banda-extensii" role="region" aria-label={t('extensii.banda')} data-testid="extensii-banda">
+      {banda.map((e) => <ElementulBenzii key={e.nr} e={e} instalata={lista.find((x) => x.id === e.extensie.id) ?? null}
+        onDeschide={() => { poarta.deschide(e.fel); }} onRenunta={() => { poarta.renunta(e.fel); }} />)}
     </div>
   );
   return (
     <>
       {loc ? createPortal(butonul, loc) : null}
-      {locAnuntImprimanta && pieseImprimanta ? createPortal(pieseImprimanta, locAnuntImprimanta) : null}
+      {locBanda && bandaExtensii ? createPortal(bandaExtensii, locBanda) : null}
       {locSemnImprimanta ? createPortal(
         <span className="semn-piese-imprimanta" data-testid="extensii-semn-imprimanta" title={t('extensii.imprimanta.semn')}>
           <i aria-hidden="true" /><span>{t('extensii.imprimanta.semn')}</span>
@@ -693,5 +695,54 @@ export function Extensii({ jurnal, fereastra, onFereastra, onDeschisa, onModal, 
         )}
       </Suspense>
     </>
+  );
+}
+
+/** Textul unei cereri din bandă, cu numele extensiei (și „(extensie)”, ca o extensie să nu poată vorbi în numele aplicației). */
+function textBanda(e: ElementBanda, nume: string): string {
+  const n = t('extensii.banda.nume', { nume });
+  const fisier = e.detaliu?.fisier ?? '';
+  switch (e.fel) {
+    case 'imprimanta': return t(e.dinNou ? 'extensii.banda.imprimanta.din-nou' : 'extensii.banda.imprimanta', { nume: n });
+    case 'import': return t(e.dinNou ? 'extensii.banda.import.din-nou' : 'extensii.banda.import', { nume: n, fisier });
+    case 'lucrare': return t(e.dinNou ? 'extensii.banda.lucrare.din-nou' : 'extensii.banda.lucrare', { nume: n });
+    case 'confirmare': {
+      const ce = e.detaliu?.ce === 'reia' ? t('extensii.banda.ce.reia')
+        : e.detaliu?.ce === 'incarca' ? t('extensii.banda.ce.incarca', { fisier }) : t('extensii.banda.ce.porneste');
+      return t(e.dinNou ? 'extensii.banda.confirmare.din-nou' : 'extensii.banda.confirmare', { nume: n, ce });
+    }
+    case 'extensie': return t('extensii.banda.extensie', { nume: n });
+  }
+}
+const DESCHIDE_BANDA = {
+  imprimanta: 'extensii.banda.deschide.imprimanta', import: 'extensii.banda.deschide.import', lucrare: 'extensii.banda.deschide.lucrare',
+  confirmare: 'extensii.banda.deschide.confirmare', extensie: 'extensii.banda.deschide.extensie',
+} as const satisfies Record<FelBanda, string>;
+const RENUNTA_BANDA = {
+  imprimanta: 'extensii.banda.renunta.imprimanta', import: 'extensii.banda.renunta.import', lucrare: 'extensii.banda.renunta.lucrare',
+  confirmare: 'extensii.banda.renunta.confirmare', extensie: 'extensii.banda.renunta.extensie',
+} as const satisfies Record<FelBanda, string>;
+
+/**
+ * O cerere din banda extensiilor: semnul și numele extensiei instalate (după id; de rezervă, numele din cerere), ce a cerut,
+ * butonul acțiunii (ca butoanele benzilor: cu margine și fundal) și „Renunță” (×).
+ */
+function ElementulBenzii({ e, instalata, onDeschide, onRenunta }: {
+  readonly e: ElementBanda;
+  readonly instalata: ExtensieInstalata | null;
+  readonly onDeschide: () => void;
+  readonly onRenunta: () => void;
+}): ReactNode {
+  const nume = instalata?.manifest.nume ?? e.extensie.nume;
+  const renunta = t(RENUNTA_BANDA[e.fel]);
+  return (
+    <div className="element-banda" role="status" data-banda={e.fel} data-extensie={e.extensie.id} title={t('extensii.banda.de-ce')}>
+      {instalata && <SemnInstalat extensie={instalata} marime={20} />}
+      <span className="element-banda-text" translate="no">{textBanda(e, nume)}</span>
+      <button type="button" className="banda-deschide" data-extensii="banda-deschide" data-fel={e.fel} onClick={onDeschide}>{t(DESCHIDE_BANDA[e.fel])}</button>
+      <button type="button" className="banda-renunta" data-extensii="banda-renunta" data-fel={e.fel} aria-label={renunta} title={renunta} onClick={onRenunta}>
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
   );
 }

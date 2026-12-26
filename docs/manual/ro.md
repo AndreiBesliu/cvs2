@@ -3107,8 +3107,10 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   octeți, nu alege un sistem de coordonate (`G54`–`G59`) înaintea primei mișcări, schimbă scula (`M6`) fără să fie exportat de
   aici sau n-are capăt de linie la sfârșit; motivul stă sub butoane până la încărcarea sau pornirea următoare. Cu câte un fișier pe freză, **Fișierul ultimului export** alege care se încarcă. Din fereastra exportului, după un
   export reușit, **Deschide în Mașina** aduce aici primul fișier al exportului, încărcat, fără să-l pornească. Cu o lucrare
-  pornită (și cu una pornită cât se citea exportul), nu încarcă nimic: motivul rămâne sub butoane și după capătul lucrării, și
+  pornită, nu încarcă nimic: motivul rămâne sub butoane și după capătul lucrării, și
   când planul refuză o pornire, până apeși din nou **Deschide în Mașina** (sau încarci ori pornești alt program).
+  Cât se încarcă un program (i se socotește amprenta), **Pornește**, **Reia** și celelalte încărcări (**Ultimul export**,
+  **Fișier…**, **Încarcă lucrarea**, **Deschide în Mașina**) așteaptă, cu motivul „Se încarcă un program” scris sub butoane.
   Cât o lucrare e pornită și neterminată (rulează, stă oprită pe o eroare sau la o oprire din program), **Ultimul export**,
   **Fișier…** și **Încarcă lucrarea** (mai jos) sunt oprite, iar motivul stă scris sub butoane: alt program se încarcă după ce
   lucrarea se termină sau după **Oprește**, când motivul pleacă.
@@ -3126,7 +3128,8 @@ consola coboară dedesubt; pe telefon, totul stă pe o coloană, în ordinea urg
   Escape îl lasă pe al tău. Prima dată când apeși **Pornește** pe un program venit de la o extensie, fereastra îți arată de la
   cine e, numele, liniile și începutul amprentei (prin WiFi, și avertismentul legăturii); după ce **Pornește** l-a pornit,
   același program nu te mai întreabă (dacă mașina n-a primit pornirea, de pildă stătea în pauză, te întreabă din nou). O extensie închisă își ia cu ea cererile: niciuna încă pe drum nu mai deschide o fereastră (nici dialogul
-  **Lucrare primită**) și nu mai pune un program.
+  **Lucrare primită**) și nu mai pune un program. Cât mașina se mișcă, întrebările acestea nu se deschid peste fereastra Mașina:
+  așteaptă în banda extensiilor, jos, cu **Vezi cererea** (capitolul Extensiile); o pornire cerută atunci se refuză.
 - Dacă planul contului nu include pornirea unei lucrări, **Pornește** e oprit, iar deasupra lui butonul **Abonamentul…** deschide
   panoul abonamentului.
   Dacă planul expiră cu fereastra Mașina deschisă, **Pornește** dintr-o confirmare și **Pornește oricum** din avertismentul
@@ -3371,10 +3374,10 @@ setare pe imprimantă. Imprimanta lucrează în paralel cu CNC-ul, deci fereastr
   între ele pentru brim. Nimic nu pleacă la imprimantă fără tine. Piesele trimise de o extensie care se închide între timp nu
   mai deschid fereastra. O cerere **Din Easy 3Draw…** făcută cât Easy 3Draw pornește e doar a pornirii aceleia: dacă îl închizi,
   deschizi altă extensie sau pornirea lui eșuează, cererea se uită, iar o deschidere de mai târziu nu-i mai cere piesele. Cu
-  Easy 3Draw deja eșuat, **Din Easy 3Draw…** îți arată starea lui, fără să țină cererea. Cât rulează o lucrare pe mașină,
-  piesele trimise de o extensie nu schimbă fereastra (Mașina, cu **Oprește**, rămâne în față): sus apare o bandă, „… a trimis
-  piese la imprimantă”, cu **Deschide Imprimanta**, iar fila Imprimanta are un semn; cu fereastra Imprimanta în față, dialogul
-  se deschide pe loc, ca fără lucrare.
+  Easy 3Draw deja eșuat, **Din Easy 3Draw…** îți arată starea lui, fără să țină cererea. Cât mașina se mișcă,
+  piesele trimise de o extensie nu schimbă fereastra și nu deschid dialogul, nici cu fereastra Imprimanta în față: așteaptă în
+  banda extensiilor, jos, „… (extensie) a trimis piese la imprimantă”, cu **Deschide Imprimanta** și **×**, iar fila Imprimanta
+  are un semn (capitolul Extensiile). La fel un răspuns gol venit târziu la **Din Easy 3Draw…**.
 - **O legătură căzută nu oprește imprimarea:** imprimanta merge mai departe din memoria ei. Fereastra spune „Legătura s-a
   pierdut” și încearcă singură s-o refacă; cât lipsește, butoanele sunt oprite. Oprirea de urgență rămâne ecranul imprimantei.
   O imprimantă care tace mai mult de 20 s e luată drept pierdută (legătura poate muri fără să se închidă), iar una care nu mai
@@ -3722,9 +3725,18 @@ tu, iar interfața aplicației rămâne aceeași.
   live, deocamdată, extensiile nu folosesc mașina.
 - O astfel de extensie poate trimite și o lucrare întreagă (de exemplu, „Trimite la cvs2” din Easy 3Draw): vine
   în dialogul **Lucrare primită**, ca de la o aplicație deschisă alături, cu extensia drept origine.
-- O extensie cu permisiunea **Piesele la imprimantă** trimite piese la imprimanta 3D (capitolul Imprimanta). Cât rulează o
-  lucrare pe mașină, ele nu schimbă fereastra: sus apare o bandă, „… a trimis piese la imprimantă”, cu **Deschide
-  Imprimanta**, iar fila Imprimanta are un semn.
+- O extensie cu permisiunea **Piesele la imprimantă** trimite piese la imprimanta 3D (capitolul Imprimanta).
+- **Cât mașina se mișcă** (o lucrare pornită, și în pauză, la o oprire din program sau la o schimbare de sculă; ori o procedură
+  pornită de tine: palparea, jog-ul, homing-ul), nicio cerere a unei extensii nu schimbă fereastra și nu deschide un dialog:
+  **Oprește** și **Pauza** rămân sub mână. Cererile așteaptă în banda extensiilor, în bara de jos, fiecare cu numele extensiei și
+  „(extensie)” (cu semnul ei, dacă e instalată): piesele trimise la imprimantă (**Deschide Imprimanta**; fila Imprimanta are și
+  ea un semn), un desen propus (**Deschide Importul**), o lucrare trimisă (**Vezi lucrarea primită**), o pornire, o reluare sau
+  o înlocuire a programului care cere confirmarea (**Vezi cererea**), sau fereastra ei, când n-a trimis nicio piesă la **Din
+  Easy 3Draw…** (**Arată extensia**). Din fiecare fel stă doar ultima cerere: una nouă o înlocuiește pe cea de dinainte și o
+  spune („a trimis din nou”). **×** renunță la ea (de exemplu, **Renunță la piese**). Banda nu mută și nu acoperă nimic din
+  fereastra Mașina. Piesele și desenul rămân în bandă și după ce extensia se închide; lucrarea, confirmarea și vestea pleacă
+  odată cu ea. Cu mașina oprită, cererea trece direct, ca înainte, iar una de același fel din bandă pleacă. O extensie care se
+  închide singură cât mașina se mișcă, cu fereastra ei în față, te lasă în fereastra Mașina.
 - O extensie care a cerut asta primește forme din desen și îți propune forme pentru desen. Alege forme pe planșă: în bara
   selecției apare **Trimite la extensie**, cu numele extensiei deschise (de exemplu, **Trimite la Easy 3Draw**;
   și în **Caută o comandă**). Contururile alese pleacă spre extensie, în mm, iar fereastra ei se deschide; Easy 3Draw le

@@ -51,9 +51,9 @@ o('S05', MAS, 'TIPURI_PROGRAM.includes(tip) ? n : null', 'n', 'serviciu', 'orice
 o('S06', MAS, "      if (date === null) return refuz('date');\n", "      if (date === null) return refuz('nume');\n", 'serviciu', 'datele greșite, cu alt cod')
 o('S07', MAS, 'if (date.size > OCTETI_PROGRAM)', 'if (date.size > OCTETI_PROGRAM + 1)', 'serviciu', 'un octet peste plafon trece')
 o('S08', MAS, '      const m = await s.asteapta();\n', '      const m = s.masina();\n', 'serviciu', 'încărcarea nu montează fereastra Mașina')
-o('S09', MAS, 'din(await m.incarca(nume, octeti, ext.nume, ext.id))', 'din(await m.incarca(nume, octeti, ext.id, ext.id))', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
+o('S09', 'src/extensii/masina.ts', 'din(await m.incarca(nume, octeti, ext.nume, ext.id, s.usa', 'din(await m.incarca(nume, octeti, ext.id, ext.id, s.usa', 'serviciu', 'programul „de la” id, nu de la numele extensiei')
 # S10, mutată în 3.Bu-3 (24.12): pornirea și reluarea primesc și id-ul extensiei.
-o('S10', MAS, "return m ? din(await m[metoda](ext.nume, ext.id)) : refuz('neconectat');", "return m ? din(await m[metoda](ext.nume, ext.id)) : { ok: true, rezultat: null };", 'serviciu', 'pornirea fără fereastra Mașina „reușește”')
+o('S10', 'src/extensii/masina.ts', "return m ? din(await m[metoda](ext.nume, ext.id, s.usa?.('confirmare', { ce: metoda }) ?? PE_LOC)) : refuz('neconectat');", "return m ? din(await m[metoda](ext.nume, ext.id, s.usa?.('confirmare', { ce: metoda }) ?? PE_LOC)) : { ok: true, rezultat: null };", 'serviciu', 'pornirea fără fereastra Mașina „reușește”')
 o('S11', MAS, "return m ? din(m[metoda]()) : refuz('neconectat');", "return m ? din(m[metoda]()) : { ok: true, rezultat: null };", 'serviciu', 'oprirea fără fereastra Mașina „reușește”')
 o('S12', MAS, "return r === null ? refuz('lucrare') : { ok: true, rezultat: r };", "return { ok: true, rezultat: r };", 'serviciu', 'lucrarea fără forma protocolului „primită”')
 o('S13', MAS, "eroare: `masina:${cod}`", "eroare: cod", 'serviciu', 'refuzurile fără prefixul serviciului')
@@ -63,20 +63,24 @@ o('P01', MEX, 'indicator: i ? { fel: i.fel, procent: i.procent, linie: i.linie, 
 # 3.Bs (23.12): mutată pe codul de azi (986d4d13b: programul ține numărul liniilor, `p.numar`, nu textul lor).
 o('P02', MEX, 'program: p ? { nume, sha256: p.sha256, linii: p.numar } : null,', 'program: p ? { nume: null, sha256: p.sha256, linii: p.numar } : null,', 'pure', 'programul fără nume')
 o('P03', MEX, "  if (!permis) return 'fara-capabilitate';\n", '', 'pure', 'pornirea fără capabilitatea contului')
-o('P04', MEX, "  if (st.conexiune !== 'conectat') return 'neconectat';\n  return refuzStart(st.flux);", '  return refuzStart(st.flux);', 'pure', 'pornirea întrebată fără legătură')
+o('P04', 'src/app/masinaExtensii.ts', "  if (st.conexiune !== 'conectat') return 'neconectat';\n  if (inCurs(st.procedura)) return 'procedura';\n  return refuzStart(st.flux);", "  if (inCurs(st.procedura)) return 'procedura';\n  return refuzStart(st.flux);", 'pure', 'pornirea întrebată fără legătură')
 o('P05', MEX, "  if (i?.fel === 'alarma') return { ok: false, cod: 'alarma' };\n", '', 'pure', 'reluarea în alarmă')
 o('P06', MEX, "  if (st.flux.faza === 'bariera') return { ok: false, cod: 'bariera' };\n", '', 'pure', 'bariera fără codul ei')
 o('P07', MEX, "if (i?.buton === 'reia') return { ok: true, eveniment: 'eliberare' };", "if (i?.buton === 'reia') return { ok: true, eveniment: 'reia' };", 'pure', 'din Hold, reluarea după eroare în loc de eliberare')
 o('P08', MEX, "return indicatorLucrare(st)?.buton === 'pauza' ? null : 'nimic';", "return indicatorLucrare(st) !== null ? null : 'nimic';", 'pure', 'pauză și când nu rulează')
 o('P09', FLX, '  if (s.inZbor.length > 0 || s.coada.length > 0 || s.asteaptaBanner', '  if (s.inZbor.length > 0 || s.asteaptaBanner', 'pure', 'pornirea cu o comandă manuală la coadă (reancorată în 3.Bo-6, pe rândul lui „fără Idle”)')
-o('P10', MEX, "    if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }\n", '', 'pure', 'două întrebări odată')
+# P10, P04, P13, P14, P15, E06, S09 și S10, mutate în 3.Bu-9 (confirmarea trece prin poarta extensiilor). P10 e acum practic
+# echivalentă: verificarea „altă întrebare deschisă” stă de două ori, înaintea porții și când poarta arată confirmarea; scoasă
+# una, o prinde cealaltă, iar a doua nu se poate atinge singură (o reluare așteaptă în bandă doar cu lucrarea pornită, când
+# altă confirmare nu se poate deschide).
+o('P10', 'src/app/masinaExtensii.ts', "      if (cerere) { rezolva({ ok: false, cod: 'ocupat' }); return; }\n      const j = judeca();", "      const j = judeca();", 'pure', 'două întrebări odată')
 o('P11', MEX, "        if (acum.flux.program !== program) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea pornește alt program decât cel arătat')
 o('P12', MEX, "        if (r.eveniment !== eveniment) { rezolva({ ok: false, cod: 'schimbat' }); return; }\n", '', 'pure', 'confirmarea reia altfel decât s-a arătat')
 # P13, mutată în 3.Bu-4 (24.12): între judecată și refuz, fereastra află planul expirat.
 # P13 și P16, mutate în 3.Bu-6: pornirea pleacă întâi, avertismentul se spune ferestrei după ea (`pornita`).
-o('P13', MEX, "          if (cod) { rezolva({ ok: false, cod }); return; }\n          s.eveniment({ tip: 'start' });", "          s.eveniment({ tip: 'start' });", 'pure', 'contul nejudecat din nou la confirmare')
-o('P14', MEX, "raspunde: (da) => {\n        if (cerere !== c) return;\n", "raspunde: (da) => {\n", 'pure', 'un al doilea răspuns la aceeași întrebare contează')
-o('P15', MEX, "\n        if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n", '\n', 'pure', '„Nu” pornește')
+o('P13', 'src/app/masinaExtensii.ts', "            if (cod) { rezolva({ ok: false, cod }); return; }\n            s.eveniment({ tip: 'start' });", "            s.eveniment({ tip: 'start' });", 'pure', 'contul nejudecat din nou la confirmare')
+o('P14', 'src/app/masinaExtensii.ts', "        raspunde: (da) => {\n          if (cerere !== c) return;\n          cerere = null;\n          f.confirmare(null);\n          if (!da) { rezolva", "        raspunde: (da) => {\n          cerere = null;\n          f.confirmare(null);\n          if (!da) { rezolva", 'pure', 'un al doilea răspuns la aceeași întrebare contează')
+o('P15', 'src/app/masinaExtensii.ts', "\n          if (!da) { rezolva({ ok: false, cod: 'renuntat' }); return; }\n          // Confirmarea e a programului și a stării arătate", "\n          // Confirmarea e a programului și a stării arătate", 'pure', '„Nu” pornește')
 o('P16', MEX, "          f.pornita(c.wifi && acum.transport === 'retea');\n", "          f.pornita(false);\n", 'pure', 'avertismentul WiFi necontat la o pornire confirmată')
 o('P17', MEX, "  const ocupat = (): RezultatMasina | null => (cerere\n", "  const ocupat = (): RezultatMasina | null => (false\n", 'pure', 'încărcarea cât așteaptă o confirmare')
 o('P18', MEX, ": lucrareInceputa(s.stare().flux.faza) ? { ok: false, cod: 'in-lucru' } : null);", ': null);', 'pure', 'încărcarea în timpul unei lucrări')
@@ -108,7 +112,7 @@ o('E03', GAZ, "  if (gazda.activ && ext.manifest.permisiuni.includes('masina')) 
 # E04, mutată în 3.Bu-3 (24.12): cadrul cere anularea după id.
 o('E04', GAZ, '      masinaPentruExtensii.citeste()?.anuleaza(ext.id);\n', '', 'e2e', 'confirmarea unei extensii oprite rămâne deschisă')
 o('E05', APP, "    if (x !== null) deschideFereastra(FEREASTRA_EXTENSIE);\n", "    if (x !== null) void 0;\n", 'e2e', 'extensia deschisă nu-și arată fereastra')
-o('E06', APP, "    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra('proiectare');\n", '', 'e2e', 'după ×, fereastra rămâne goală')
+o('E06', 'src/app/App.tsx', "    else if (fereastraRef.current === FEREASTRA_EXTENSIE) deschideFereastra(spre ?? 'proiectare');\n", '', 'e2e', 'după ×, fereastra rămâne goală')
 # 3.Bs (23.12): mutată pe codul de azi (ab854770b și feliile de după: alte dialoguri s-au adăugat după `modalMasina`).
 o('E07', APP, ' || modalExtensii || modalMasina || dialogAsezare', ' || modalExtensii || dialogAsezare', 'e2e', 'aplicația nu e inertă sub confirmare')
 # 3.Bs (23.12): mutată pe codul de azi (18d254c7b: fereastra Imprimanta are și ea capitolul ei).

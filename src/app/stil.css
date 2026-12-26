@@ -1393,6 +1393,17 @@ nav button[aria-pressed='true'] {
   min-width: 0;
 }
 
+/* Locul benzii extensiilor (felia 3.Bu-9), umplut de modulul lor: gol, nu ocupă nimic; cu banda, la dreapta rândului. */
+#loc-banda-extensii {
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#loc-banda-extensii:empty {
+  display: none;
+}
+
 /*
  * Zona „mesaj” (felia 28.1↑h, ADR 0250): numele acțiunii care a schimbat documentul, cu „Anulează” lângă el, jos în mijlocul
  * zonei libere (locul îl dă modulul editării). Doar butonul prinde mausul (mesajul lasă gesturile pânzei să treacă, iar o apăsare în afara butonului îl strânge); butonul are ținta

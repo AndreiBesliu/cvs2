@@ -1,0 +1,371 @@
+/**
+ * Poarta extensiilor (ADR 0154, felia 3.Bu-9), fără browser:
+ * - „se mișcă mașina” (`masinaSeMisca`), citit din sesiune: o lucrare pornită (și în pauză, la barieră), o procedură a omului, o
+ *   comandă în drum, un raport de mișcare (jog, homing); nu cu mașina oprită, în alarmă sau fără legătură;
+ * - poarta: pe loc cât mașina stă, în bandă cât se mișcă; ultima cerere de fiecare fel o înlocuiește pe cea veche („din nou”), cea
+ *   veche primește „renunțat”; „Deschide”, „Renunță”; extensia oprită își ia cererile care așteaptă un răspuns;
+ * - răspunsurile „imprimanta-piese” doar cât sunt cerute;
+ * - inventarul: fiecare intrare extensie → interfață cu poartă are aici proba ei (tipul `PROBE` o cere), care trece prin aceleași
+ *   funcții ca `cadru.ts`: cât mașina se mișcă, interfața nu se schimbă; la clicul omului pe bandă (sau cu mașina oprită), da.
+ *   Mesajele tratate de `cadru.ts` și metodele servite de `masina.ts` sunt exact cele din inventar (citite din surse).
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fluxNou, pas, type Eveniment, type StareFlux } from '../../src/machine/flux.ts';
+import type { ProgramIncarcat } from '../../src/machine/program.ts';
+import type { Raport, StareMasina } from '../../src/machine/raspunsuri.ts';
+import type { StareSesiune } from '../../src/machine/sesiune.ts';
+import type { CerereConfirmare } from '../../src/app/ConfirmareMasina.tsx';
+import type { PoartaUi } from '../../src/app/lucrare.ts';
+import { invelisMasina, masinaSeMisca, refuzPornire, type FereastraInvelis, type SesiuneInvelis } from '../../src/app/masinaExtensii.ts';
+import { servesteFormele } from '../../src/extensii/forme.ts';
+import { servesteImprimanta } from '../../src/extensii/imprimanta.ts';
+import { servesteMasina, type ServiciiMasina } from '../../src/extensii/masina.ts';
+import { cereriImprimanta, creeazaPoarta, esteMesajCadru, INTRARI_EXTENSIE, type FelBanda, type IntrareExtensie, type Poarta } from '../../src/extensii/poarta.ts';
+import { gazdePrinPoarta, type CarcasaExtensii } from '../../src/extensii/poartaGazde.ts';
+import { cutie } from './ajutor-sectiuni.ts';
+import { programDeLinii } from './ajutor-sender.ts';
+
+/** O cerere care nu mai primește răspuns face proba să cadă în 10 s, nu s-o agațe (otrăvurile V50, V51, V58). */
+const TERMEN = { timeout: 10_000 };
+const program = (n: number): ProgramIncarcat => programDeLinii(n, 'ab'.repeat(32));
+const raport = (stare: StareMasina): Raport => ({ stare, sub: null, pozitie: { cadru: 'masina', valori: [0, 0, 0] }, wco: null, buffer: null, avans: null, turatie: null, override: null });
+function sesiune(flux: Partial<StareFlux>, alte: Partial<StareSesiune> = {}): StareSesiune {
+  return {
+    conexiune: 'conectat', transport: 'simulat', flux: { ...fluxNou(), ...flux }, jurnal: [], eroare: null, wcsActiv: 'G54', procedura: null,
+    familie: null, cod: null, alarma: null, repornire: false, unitatiRaport: null, ...alte,
+  };
+}
+const OPRITA = (): Partial<StareFlux> => ({ faza: 'pregatit', program: program(10), raport: raport('Idle'), proaspat: true });
+const PROCEDURA = { procedura: { fel: 'wcs', wcs: 'G55', rezultat: 'in-curs' } } as const satisfies Partial<StareSesiune>;
+
+test('se mișcă mașina: lucrarea pornită (și în pauză, la barieră), procedura, o comandă în drum, jog-ul, homing-ul', TERMEN, () => {
+  assert.equal(masinaSeMisca(sesiune(OPRITA())), false);
+  assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), raport: raport('Alarm') })), false);
+  assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), faza: 'terminat' })), false);
+  assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), raport: raport('Run') }, { conexiune: 'deconectat', transport: null })), false);
+  for (const faza of ['trimite', 'golire', 'terminare', 'suspendat', 'bariera'] as const) {
+    assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), faza, raport: raport('Idle') })), true, faza);
+  }
+  for (const stare of ['Run', 'Jog', 'Home', 'Hold', 'Door'] as const) assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), raport: raport(stare) })), true, stare);
+  assert.equal(masinaSeMisca(sesiune(OPRITA(), PROCEDURA)), true);
+  assert.equal(masinaSeMisca(sesiune({ ...OPRITA(), inZbor: [{ cost: 3, sursa: { tip: 'manual', id: 'om-1' }, date: [] }] })), true);
+  // Pornirea cerută de o extensie, cât ține o procedură: refuzată pe loc (sesiunea ar refuza-o), fără confirmare peste palpare.
+  assert.equal(refuzPornire(sesiune(OPRITA(), PROCEDURA), true), 'procedura');
+});
+
+/** O cerere de probă: ce s-a făcut în interfață și ce i s-a răspuns. */
+function cerere(fel: FelBanda, id = 'ext') {
+  const u = { facute: 0, renuntate: 0 };
+  return { u, c: { fel, extensie: { id, nume: `Ext ${id}` }, fa: () => { u.facute++; }, renunta: () => { u.renuntate++; } } };
+}
+
+test('poarta: pe loc cât mașina stă; în bandă cât se mișcă; „Deschide” și „Renunță”', TERMEN, () => {
+  let misca = false, anunturi = 0;
+  const p = creeazaPoarta(() => misca);
+  p.asculta(() => { anunturi++; });
+  const a = cerere('imprimanta');
+  assert.equal(p.treci(a.c), 'acum');
+  assert.deepEqual(a.u, { facute: 1, renuntate: 0 });
+  assert.deepEqual(p.elemente(), []);
+  misca = true;
+  const b = cerere('imprimanta');
+  assert.equal(p.treci(b.c), 'banda');
+  assert.deepEqual(b.u, { facute: 0, renuntate: 0 });
+  assert.equal(anunturi, 1);
+  assert.deepEqual(p.elemente().map((e) => [e.fel, e.extensie.id, e.dinNou]), [['imprimanta', 'ext', false]]);
+  // „Deschide”: cererea pleacă din bandă și se face, și cât mașina încă se mișcă (omul a ales).
+  p.deschide('imprimanta');
+  assert.deepEqual(b.u, { facute: 1, renuntate: 0 });
+  assert.deepEqual(p.elemente(), []);
+  const c = cerere('import');
+  p.treci(c.c);
+  p.renunta('import');
+  assert.deepEqual(c.u, { facute: 0, renuntate: 1 });
+  assert.deepEqual(p.elemente(), []);
+  // Un „Deschide” sau „Renunță” pe un fel fără cerere nu face nimic.
+  p.deschide('lucrare');
+  p.renunta('lucrare');
+});
+
+test('poarta: ultima cerere de fiecare fel o înlocuiește pe cea veche, care primește „renunțat”; felurile stau alături, în ordine', TERMEN, () => {
+  let misca = true;
+  const p = creeazaPoarta(() => misca);
+  const veche = cerere('imprimanta', 'a'), noua = cerere('imprimanta', 'b'), lucrare = cerere('lucrare', 'a'), conf = cerere('confirmare', 'a');
+  p.treci(veche.c);
+  p.treci(lucrare.c);
+  p.treci(noua.c);
+  p.treci(conf.c);
+  assert.deepEqual(veche.u, { facute: 0, renuntate: 1 });
+  assert.deepEqual(p.elemente().map((e) => [e.fel, e.extensie.id, e.dinNou]), [['confirmare', 'a', false], ['lucrare', 'a', false], ['imprimanta', 'b', true]]);
+  // Cu mașina oprită, cererea nouă trece pe loc, iar cea veche de același fel din bandă nu se mai deschide (ar aduce mai târziu un
+  // lot vechi peste cel nou; recenzia lui 3.Bu-8).
+  misca = false;
+  const directa = cerere('imprimanta', 'b');
+  assert.equal(p.treci(directa.c), 'acum');
+  assert.deepEqual(directa.u, { facute: 1, renuntate: 0 });
+  assert.deepEqual(noua.u, { facute: 0, renuntate: 1 });
+  assert.deepEqual(p.elemente().map((e) => e.fel), ['confirmare', 'lucrare']);
+});
+
+test('poarta: extensia oprită își ia cererile care așteaptă un răspuns; piesele și desenul trimise rămân', TERMEN, () => {
+  const p = creeazaPoarta(() => true);
+  const cereri = (['confirmare', 'lucrare', 'imprimanta', 'import', 'extensie'] as const).map((f) => cerere(f, 'a'));
+  for (const x of cereri) p.treci(x.c);
+  const alta = cerere('lucrare', 'b');
+  p.opresteExtensia('b');
+  assert.equal(p.elemente().length, 5);
+  p.treci(alta.c);
+  p.opresteExtensia('a');
+  assert.deepEqual(p.elemente().map((e) => [e.fel, e.extensie.id]), [['lucrare', 'b'], ['imprimanta', 'a'], ['import', 'a']]);
+  assert.deepEqual(cereri.map((x) => x.u.renuntate), [1, 1, 0, 0, 1]);
+  assert.deepEqual(cereri.map((x) => x.u.facute), [0, 0, 0, 0, 0]);
+});
+
+test('răspunsurile „imprimanta-piese”: doar cât sunt cerute, câte unul pe cerere', TERMEN, () => {
+  const r = cereriImprimanta();
+  assert.equal(r.primeste(), false);
+  r.cere();
+  r.cere();
+  assert.equal(r.primeste(), true);
+  assert.equal(r.primeste(), true);
+  assert.equal(r.primeste(), false);
+});
+
+// ——— Inventarul ———
+
+const PROGRAM = 'G21\nG90\nG54\nG0 X1\nM2\n';
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="20mm" height="10mm" viewBox="0 0 20 10"><rect width="20" height="10"/></svg>';
+function cvd(numere: readonly number[]): Uint8Array<ArrayBuffer> {
+  const o = new Uint8Array(8 + 8 * numere.length), d = new DataView(o.buffer);
+  for (let i = 0; i < 4; i++) o[i] = 'CVD1'.charCodeAt(i);
+  d.setUint32(4, numere.length / 9, true);
+  numere.forEach((x, k) => { d.setFloat64(8 + 8 * k, x, true); });
+  return o;
+}
+const PIESA = { nume: 'Placă', bucati: 1, date: cvd(cutie(0, 0, 0, 20, 10, 2)) };
+const EXT = { id: 'proba-rea', nume: 'Proba rea', permisiuni: ['masina', 'forme', 'imprimanta'] };
+/** Așteaptă până ce `cond` e adevărat (cererile trec prin promisiuni și prin citirea programului). */
+async function panaCand(cond: () => boolean, ce: string): Promise<void> {
+  // Pe timp, nu pe un număr de pași: amprenta SHA-256 a programului ține mai mult pe o mașină încărcată.
+  for (const t0 = Date.now(); !cond() && Date.now() - t0 < 5000;) await new Promise((r) => { setTimeout(r, 2); });
+  assert.ok(cond(), ce);
+}
+
+/**
+ * Un banc de probă: sesiunea falsă (fluxul adevărat), învelișul Mașinii, poarta legată de el (`seMisca`, din sesiune, ca în
+ * aplicație), gazdele cadrului (`gazdePrinPoarta`) și ce s-a schimbat în interfață (`ui`: confirmări arătate, ferestre deschise,
+ * dialoguri).
+ */
+function banc(st0: StareSesiune) {
+  let st = st0;
+  const evenimente: string[] = [];
+  const s: SesiuneInvelis = {
+    stare: () => st, aboneaza: () => () => {},
+    eveniment: (e: Eveniment) => { evenimente.push(e.tip); st = { ...st, flux: pas(st.flux, e).stare }; },
+    citesteSetari: () => Promise.resolve({ rezultat: 'pierdut', date: [] }),
+  };
+  const ui: string[] = [];
+  const confirmari: (CerereConfirmare | null)[] = [];
+  const fi: FereastraInvelis = {
+    nume: () => 'al-omului.nc', permis: () => true,
+    confirmare: (c) => { confirmari.push(c); if (c) ui.push(`confirmare:${c.fel}`); },
+    incarcat: () => {}, pornita: () => {}, faraPlan: () => {},
+  };
+  const m = invelisMasina(s, fi);
+  const p: Poarta = creeazaPoarta(() => m.seMisca());
+  const carcasa: CarcasaExtensii = {
+    propune: (f, _de, usa) => { usa(() => { ui.push(`import:${f.name}`); }); return null; },
+    imprimanta: (piese, _de, usa) => { usa(() => { ui.push(`imprimanta:${piese.length}`); }); return null; },
+    arataExtensia: () => { ui.push('extensie'); },
+  };
+  const g = gazdePrinPoarta(p, { id: EXT.id, nume: EXT.nume }, carcasa);
+  const servicii: ServiciiMasina = {
+    activ: true, masina: () => m, asteapta: async () => m, oprita: () => false, usa: g.usaMasina,
+    // Ca în aplicație: lucrarea validă deschide dialogul primirii prin ușă; „Renunță” din bandă răspunde „renuntat”.
+    trimite: (_l, _e, _o, usa: PoartaUi) => new Promise((r) => { usa(() => { ui.push('lucrare'); r({ tip: 'primit' }); }, () => { r({ tip: 'primit', renuntat: true }); }); }),
+  };
+  return { m, p, g, ui, confirmari, servicii, evenimente, pune: (x: Partial<StareSesiune>) => { st = { ...st, ...x }; }, stare: () => st };
+}
+const banda = (p: Poarta): string[] => p.elemente().map((e) => `${e.fel}${e.detaliu?.ce ? `:${e.detaliu.ce}` : ''}${e.detaliu?.fisier ? `:${e.detaliu.fisier}` : ''}`);
+/** Jog-ul omului în mers: mașina se mișcă, fără lucrare pornită. */
+const JOG = (): StareSesiune => sesiune({ ...OPRITA(), raport: raport('Jog') });
+
+type CuPoarta = { [K in IntrareExtensie]: (typeof INTRARI_EXTENSIE)[K] extends readonly FelBanda[] ? K : never }[IntrareExtensie];
+
+/**
+ * O probă pe fiecare intrare cu poartă (tipul cere toate cheile: o intrare nouă cu poartă, fără probă, nu trece de compilator).
+ * Fiecare: cât mașina se mișcă, interfața nu se schimbă (cererea e în bandă sau refuzată); apoi, la „Deschide” (sau cu mașina
+ * oprită), se schimbă: proba trece chiar prin drumul care deschide.
+ */
+const PROBE: Record<CuPoarta, () => Promise<void>> = {
+  'serviciu:masina.incarca': async () => {
+    const b = banc(JOG());
+    const r = servesteMasina(EXT, 'incarca', ['proba.nc', PROGRAM], b.servicii);
+    await panaCand(() => b.p.elemente().length > 0, 'confirmarea înlocuirii, în bandă');
+    assert.deepEqual(b.ui, []);
+    assert.deepEqual(banda(b.p), ['confirmare:incarca:proba.nc']);
+    b.p.deschide('confirmare');
+    assert.deepEqual(b.ui, ['confirmare:incarca']);
+    b.confirmari.at(-1)?.raspunde(true);
+    assert.equal((await r).ok, true);
+  },
+  'serviciu:masina.porneste': async () => {
+    // Cât mașina se mișcă, pornirea e oricum refuzată (jog-ul, o procedură, o lucrare): nicio confirmare, nimic în bandă.
+    for (const st of [JOG(), sesiune(OPRITA(), PROCEDURA), sesiune({ ...OPRITA(), faza: 'trimite', raport: raport('Run') })]) {
+      const b = banc(st);
+      const r = await servesteMasina(EXT, 'porneste', [], b.servicii);
+      assert.equal(r.ok, false);
+      assert.deepEqual([b.ui, banda(b.p)], [[], []]);
+    }
+    // Cu mașina oprită, confirmarea se arată pe loc.
+    const b = banc(sesiune(OPRITA()));
+    const r = servesteMasina(EXT, 'porneste', [], b.servicii);
+    await panaCand(() => b.ui.length > 0, 'confirmarea pornirii');
+    assert.deepEqual(b.ui, ['confirmare:porneste']);
+    b.confirmari.at(-1)?.raspunde(false);
+    assert.deepEqual(await r, { ok: false, eroare: 'masina:renuntat' });
+  },
+  'serviciu:masina.reia': async () => {
+    // Reluarea e mereu a unei lucrări pornite (în Hold): confirmarea așteaptă în bandă, cu Oprește la vedere.
+    const b = banc(sesiune({ ...OPRITA(), faza: 'trimite', raport: raport('Hold'), proaspat: true }));
+    const r = servesteMasina(EXT, 'reia', [], b.servicii);
+    await panaCand(() => b.p.elemente().length > 0, 'confirmarea reluării, în bandă');
+    assert.deepEqual([b.ui, banda(b.p)], [[], ['confirmare:reia']]);
+    b.p.deschide('confirmare');
+    assert.deepEqual(b.ui, ['confirmare:reia']);
+    b.confirmari.at(-1)?.raspunde(true);
+    assert.equal((await r).ok, true);
+    assert.deepEqual(b.evenimente, ['eliberare']);
+  },
+  'serviciu:masina.trimite': async () => {
+    const b = banc(JOG());
+    const r = servesteMasina(EXT, 'trimite', [{}], b.servicii);
+    await panaCand(() => b.p.elemente().length > 0, 'lucrarea, în bandă');
+    assert.deepEqual([b.ui, banda(b.p)], [[], ['lucrare']]);
+    b.p.deschide('lucrare');
+    assert.deepEqual(b.ui, ['lucrare']);
+    assert.equal((await r).ok, true);
+  },
+  'serviciu:forme.propune': async () => {
+    const b = banc(JOG());
+    assert.deepEqual(servesteFormele(EXT.permisiuni, EXT.nume, 'propune', ['rau.svg', SVG], b.g.propune), { ok: true, rezultat: 'deschis' });
+    assert.deepEqual([b.ui, banda(b.p)], [[], ['import:rau.svg']]);
+    b.p.deschide('import');
+    assert.deepEqual(b.ui, ['import:rau.svg']);
+  },
+  'serviciu:imprimanta.trimite': async () => {
+    const b = banc(JOG());
+    assert.deepEqual(await servesteImprimanta(EXT.permisiuni, EXT.nume, 'trimite', [[PIESA]], b.g.trimitePiese), { ok: true, rezultat: 'deschis' });
+    assert.deepEqual([b.ui, banda(b.p)], [[], ['imprimanta']]);
+    b.p.deschide('imprimanta');
+    assert.deepEqual(b.ui, ['imprimanta:1']);
+  },
+  'mesaj:imprimanta-piese': async () => {
+    const b = banc(JOG());
+    // Necerut (o extensie care își prinde portul): aruncat, oricum ar fi lista.
+    assert.equal(await b.g.raspunsPiese([], EXT.permisiuni, EXT.nume, () => false), 'aruncat');
+    assert.equal(await b.g.raspunsPiese([PIESA], ['stocare'], EXT.nume, () => false), 'aruncat');
+    assert.deepEqual([b.ui, banda(b.p)], [[], []]);
+    // Cerut și gol: extensia s-ar arăta, deci așteaptă în bandă; cerut, cu piese: imprimanta, în bandă.
+    assert.equal(b.g.cerePiese(true), true);
+    assert.equal(await b.g.raspunsPiese([], EXT.permisiuni, EXT.nume, () => false), 'gol');
+    assert.equal(b.g.cerePiese(true), true);
+    assert.equal(await b.g.raspunsPiese([PIESA], EXT.permisiuni, EXT.nume, () => false), 'piese');
+    assert.deepEqual([b.ui, banda(b.p)], [[], ['imprimanta', 'extensie']]);
+    b.p.deschide('extensie');
+    b.p.deschide('imprimanta');
+    assert.deepEqual(b.ui, ['extensie', 'imprimanta:1']);
+    // Fără permisiunea `imprimanta`, cererea arată extensia, tot prin poartă.
+    assert.equal(b.g.cerePiese(false), false);
+    assert.deepEqual(banda(b.p), ['extensie']);
+  },
+};
+
+for (const [intrare, proba] of Object.entries(PROBE)) test(`inventarul: ${intrare} trece prin poartă`, TERMEN, proba);
+
+test('inventarul: fiecare intrare cu poartă are probă; mesajele cadrului și metodele Mașinii sunt exact cele din inventar', TERMEN, () => {
+  const cuPoarta = Object.entries(INTRARI_EXTENSIE).filter(([, v]) => Array.isArray(v)).map(([k]) => k).sort();
+  assert.deepEqual(Object.keys(PROBE).sort(), cuPoarta);
+  const mesaje = Object.keys(INTRARI_EXTENSIE).filter((k) => k.startsWith('mesaj:')).map((k) => k.slice(6)).sort();
+  for (const x of mesaje) assert.ok(esteMesajCadru(x), x);
+  for (const x of ['raspuns', 'imprimanta', 'context', 'cvs2-extensie-porneste', 'x', 7, null]) assert.equal(esteMesajCadru(x), false, String(x));
+  // `cadru.ts`: cazurile din `port.onmessage` și serviciile lui `host.cere`.
+  const cadru = readFileSync(new URL('../../src/extensii/cadru.ts', import.meta.url), 'utf8');
+  const corp = cadru.slice(cadru.indexOf('port.onmessage'), cadru.indexOf("f.addEventListener('load'"));
+  assert.deepEqual([...new Set([...corp.matchAll(/case '([a-z-]+)'/g)].map((x) => x[1]))].sort(), mesaje);
+  const servicii = [...new Set(Object.keys(INTRARI_EXTENSIE).filter((k) => k.startsWith('serviciu:')).map((k) => k.slice(9).split('.')[0]))].sort();
+  assert.deepEqual([...new Set([...corp.matchAll(/serviciu === '([a-z]+)'/g)].map((x) => x[1]))].sort(), servicii);
+  // `masina.ts`: metodele servite (afară de cea necunoscută).
+  const masina = readFileSync(new URL('../../src/extensii/masina.ts', import.meta.url), 'utf8');
+  const metode = [...masina.slice(masina.indexOf('switch (metoda)')).matchAll(/case '([a-z]+)'/g)].map((x) => x[1]).sort();
+  assert.deepEqual(metode, Object.keys(INTRARI_EXTENSIE).filter((k) => k.startsWith('serviciu:masina.')).map((k) => k.slice(16)).sort());
+});
+
+test('confirmarea din bandă se judecă din nou când se arată: alt program, extensia oprită, altă confirmare deschisă', TERMEN, async () => {
+  // Alt program încărcat între timp (de om): „schimbat”.
+  const a = banc(sesiune({ ...OPRITA(), faza: 'trimite', raport: raport('Hold'), proaspat: true }));
+  const ra = servesteMasina(EXT, 'reia', [], a.servicii);
+  await panaCand(() => a.p.elemente().length > 0, 'în bandă');
+  a.pune({ flux: { ...a.stare().flux, program: program(12) } });
+  a.p.deschide('confirmare');
+  // Întâi: nimic arătat (o confirmare arătată ar lăsa cererea fără răspuns).
+  assert.deepEqual(a.ui, []);
+  assert.deepEqual(await ra, { ok: false, eroare: 'masina:schimbat' });
+  // Extensia oprită: cererea ei pleacă din bandă, „renuntat”.
+  const b = banc(JOG());
+  const rb = servesteMasina(EXT, 'incarca', ['proba.nc', PROGRAM], b.servicii);
+  await panaCand(() => b.p.elemente().length > 0, 'în bandă');
+  b.p.opresteExtensia(EXT.id);
+  assert.deepEqual([await rb, b.ui, banda(b.p)], [{ ok: false, eroare: 'masina:renuntat' }, [], []]);
+  // Extensia anulată (cadrul își cheamă `anuleaza`) cu cererea încă în bandă: deschisă, nu se mai arată.
+  const d = banc(sesiune({ ...OPRITA(), faza: 'trimite', raport: raport('Hold'), proaspat: true }));
+  const rd = servesteMasina(EXT, 'reia', [], d.servicii);
+  await panaCand(() => d.p.elemente().length > 0, 'în bandă');
+  d.m.anuleaza(EXT.id);
+  d.p.deschide('confirmare');
+  assert.deepEqual(d.ui, []);
+  assert.deepEqual(await rd, { ok: false, eroare: 'masina:renuntat' });
+  // Înlocuirea din bandă, cu alt program încărcat de om între timp: „schimbat”, nimic înlocuit.
+  const e = banc(JOG());
+  const re = servesteMasina(EXT, 'incarca', ['proba.nc', PROGRAM], e.servicii);
+  await panaCand(() => e.p.elemente().length > 0, 'în bandă');
+  const alt = program(12);
+  e.pune({ flux: { ...e.stare().flux, program: alt } });
+  e.p.deschide('confirmare');
+  assert.deepEqual(e.ui, []);
+  assert.deepEqual([await re, e.stare().flux.program === alt], [{ ok: false, eroare: 'masina:schimbat' }, true]);
+  // „Renunță” din bandă: „renuntat”, nimic arătat.
+  const c = banc(JOG());
+  const rc = servesteMasina(EXT, 'incarca', ['proba.nc', PROGRAM], c.servicii);
+  await panaCand(() => c.p.elemente().length > 0, 'în bandă');
+  c.p.renunta('confirmare');
+  assert.deepEqual([await rc, c.ui], [{ ok: false, eroare: 'masina:renuntat' }, []]);
+});
+
+test('o confirmare care așteaptă în bandă nu oprește Pornește-ul omului; cât fereastra încarcă un program, pornirea extensiei se refuză', TERMEN, async () => {
+  const b = banc(JOG());
+  const r = servesteMasina(EXT, 'incarca', ['proba.nc', PROGRAM], b.servicii);
+  await panaCand(() => b.p.elemente().length > 0, 'în bandă');
+  // Verificarea omului (programul lui, nu al extensiei) trece pe loc: cererea din bandă nu ține locul confirmării.
+  let pornit = 0;
+  b.m.verificaPornire(() => { pornit++; });
+  assert.equal(pornit, 1);
+  b.p.renunta('confirmare');
+  await r;
+  // Fereastra încarcă: pornirea și reluarea cerute de o extensie se refuză, înainte și la „Da”.
+  let incarca = true;
+  const confirmari: (CerereConfirmare | null)[] = [];
+  const st = sesiune(OPRITA());
+  const s: SesiuneInvelis = {
+    stare: () => st, aboneaza: () => () => {}, eveniment: () => {}, citesteSetari: () => Promise.resolve({ rezultat: 'pierdut', date: [] }),
+  };
+  const m = invelisMasina(s, { nume: () => 'a.nc', permis: () => true, confirmare: (c) => { confirmari.push(c); }, incarcat: () => {}, pornita: () => {}, faraPlan: () => {}, seIncarca: () => incarca });
+  assert.deepEqual(await m.porneste('Proba', 'proba'), { ok: false, cod: 'se-incarca' });
+  incarca = false;
+  const p = m.porneste('Proba', 'proba');
+  incarca = true;
+  confirmari.at(-1)?.raspunde(true);
+  assert.deepEqual(await p, { ok: false, cod: 'se-incarca' });
+});

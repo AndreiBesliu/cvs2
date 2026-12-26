@@ -7,15 +7,21 @@
  * `masina`, cadrul primește și starea mașinii, la fiecare schimbare; cu `forme`, formele trimise de om din desen
  * (`trimiteForme`); cu `imprimanta`, cererea pieselor de imprimat (`cereImprimanta`, ADR 0342). Lucrul nesalvat al extensiei (ADR 0164) stă aici, citit pe loc de × și de reîncărcare; închiderea
  * cerută (`cereInchiderea`) îi lasă întâi extensiei salvările ei, cel mult cât se dă.
+ *
+ * Tot ce face o extensie în interfață (ferestre, dialoguri) trece prin poarta extensiilor (`poarta.ts`, ADR 0154, felia 3.Bu-9):
+ * cât mașina se mișcă, cererea așteaptă în bandă. Mesajele primite de la extensie sunt doar cele din inventarul porții
+ * (`TipMesajCadru`), toate tratate aici.
  */
 import type { ContextHost, FormeCvs2 } from '../../extensii/api.ts';
 import { paginaCadru } from '../../shared/cadruExtensie.ts';
 import { masinaPentruExtensii, type MasinaPentruExtensii } from '../app/lucrare.ts';
 import { servesteDescarcarile } from './descarcari.ts';
 import { depozitDate, type ExtensieInstalata } from './depozit.ts';
-import { servesteFormele, type PropuneForme } from './forme.ts';
-import { servesteImprimanta, type TrimiteImprimanta } from './imprimanta.ts';
+import { servesteFormele, type PropuneFormeCarcasa } from './forme.ts';
+import { servesteImprimanta, type TrimiteImprimantaCarcasa } from './imprimanta.ts';
 import { FARA_MASINA, servesteMasina, type ServiciiMasina } from './masina.ts';
+import { esteMesajCadru, type Poarta } from './poarta.ts';
+import { gazdePrinPoarta } from './poartaGazde.ts';
 import { servesteStocarea, type RaspunsServiciu } from './stocare.ts';
 
 export type EvenimentCadru =
@@ -55,6 +61,7 @@ export type GazdaMasina = {
   readonly activ: boolean;
   /** Montează fereastra Mașina (ascunsă), dacă n-a fost deschisă: învelișul ei vine după. */
   readonly monteaza: () => void;
+  /** Lucrarea trimisă, prin dialogul primirii, deschis prin ușa porții. */
   readonly trimite: ServiciiMasina['trimite'];
 };
 
@@ -79,12 +86,15 @@ function descarca(nume: string, date: Blob): void {
   setTimeout(() => { URL.revokeObjectURL(a.href); }, 30_000);
 }
 
-/** Ce dă carcasa formelor propuse de extensii (ADR 0166 §C): fereastra Importă, cu fișierul propus. */
-export type GazdaForme = { readonly propune: PropuneForme };
+/** Ce dă carcasa formelor propuse de extensii (ADR 0166 §C): fereastra Importă, cu fișierul propus, deschisă prin ușa porții. */
+export type GazdaForme = { readonly propune: PropuneFormeCarcasa };
 const FARA_FORME: GazdaForme = { propune: () => 'indisponibila' };
 
-/** Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”. */
-export type GazdaImprimanta = { readonly trimite: TrimiteImprimanta };
+/**
+ * Ce dă carcasa pieselor trimise la imprimantă (ADR 0342, felia 3.Cu-2): fereastra Imprimanta, cu „Din Easy 3Draw”, deschisă prin
+ * ușa porții.
+ */
+export type GazdaImprimanta = { readonly trimite: TrimiteImprimantaCarcasa };
 const FARA_IMPRIMANTA: GazdaImprimanta = { trimite: () => 'indisponibila' };
 
 /** Ce întoarce `pornesteCadru`: contextul nou, formele trimise, lucrul nesalvat, închiderea cerută și oprirea. */
@@ -109,9 +119,9 @@ export type CadruPornit = {
   readonly opreste: () => void;
 };
 
-/** Pornește extensia în `container`. */
+/** Pornește extensia în `container`; tot ce face ea în interfață trece prin `poarta`. */
 export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, context: ContextHost, laEveniment: (e: EvenimentCadru) => void,
-  gazda: GazdaMasina, forme: GazdaForme = FARA_FORME, imprimanta: GazdaImprimanta = FARA_IMPRIMANTA): CadruPornit {
+  gazda: GazdaMasina, poarta: Poarta, forme: GazdaForme = FARA_FORME, imprimanta: GazdaImprimanta = FARA_IMPRIMANTA): CadruPornit {
   let nesalvat = false, nrInchidere = 0, oprita = false;
   const laInchidereGata = new Map<number, () => void>();
   const f = document.createElement('iframe');
@@ -123,17 +133,25 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
   const canal = new MessageChannel();
   const port = canal.port1;
   const cine = { id: ext.id, nume: ext.manifest.nume, permisiuni: ext.manifest.permisiuni };
+  // Formele, piesele, fereastra extensiei și dialogurile Mașinii: carcasa judecă refuzurile, iar schimbarea ferestrei o face prin
+  // ușa porții (felia 3.Bu-9). Fereastra extensiei, arătată când „Din Easy 3Draw…” n-a primit piese, tot prin poartă: cu omul mutat
+  // între timp în Mașina, nu i se ia fereastra (recenzia lui 3.Bu-8).
+  const g = gazdePrinPoarta(poarta, { id: ext.id, nume: ext.manifest.nume }, {
+    propune: forme.propune, imprimanta: imprimanta.trimite, arataExtensia: () => { laEveniment({ tip: 'imprimanta-gol' }); },
+  });
   const servicii: ServiciiMasina = {
     activ: gazda.activ,
     masina: () => masinaPentruExtensii.citeste(),
     asteapta: () => asteaptaMasina(gazda.monteaza),
     oprita: () => oprita,
     trimite: gazda.trimite,
+    usa: g.usaMasina,
   };
   port.onmessage = (e: MessageEvent) => {
     const m = e.data as Record<string, unknown> | null;
-    if (!m || typeof m !== 'object') return;
-    switch (m.tip) {
+    if (!m || typeof m !== 'object' || !esteMesajCadru(m.tip)) return;
+    const tip = m.tip;
+    switch (tip) {
       case 'cerere': {
         const id = m.id;
         const [serviciu = '', metoda = ''] = text(m.serviciu, 60).split('.');
@@ -143,9 +161,9 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
           : serviciu === 'masina'
           ? servesteMasina(cine, metoda, argumente, servicii).catch(() => ({ ok: false, eroare: 'masina:indisponibila' }))
           : serviciu === 'forme'
-          ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, forme.propune))
+          ? Promise.resolve(servesteFormele(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.propune))
           : serviciu === 'imprimanta'
-          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, imprimanta.trimite, () => oprita)
+          ? servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, metoda, argumente, g.trimitePiese, () => oprita)
             .catch(() => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
           : Promise.resolve(serviciu === 'descarcari'
             ? servesteDescarcarile(ext.manifest.permisiuni, metoda, argumente, descarca)
@@ -158,7 +176,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       case 'pornit':
       case 'inchide':
       case 'reporneste':
-        laEveniment({ tip: m.tip });
+        laEveniment({ tip });
         return;
       case 'esuat':
         laEveniment({ tip: 'esuat', mesaj: text(m.mesaj, 500) });
@@ -170,16 +188,22 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
         nesalvat = m.da === true;
         return;
       case 'imprimanta-piese':
-        // Răspunsul la `cereImprimanta`: piesele trec prin aceeași ușă ca `imprimanta.trimite`; fără ele, extensia se arată. O
-        // extensie oprită între timp nu mai deschide nimic: nici fereastra Imprimanta, nici pe ea însăși (felia 3.Bu-6).
-        void servesteImprimanta(ext.manifest.permisiuni, ext.manifest.nume, 'trimite', [m.piese], imprimanta.trimite, () => oprita)
-          .catch((): RaspunsServiciu => ({ ok: false, eroare: 'imprimanta:indisponibila' }))
-          .then((r) => { if (!r.ok && !oprita) laEveniment({ tip: 'imprimanta-gol' }); });
+        // Răspunsul la `cereImprimanta`, doar cât cadrul îl așteaptă: unul necerut (o extensie își poate prinde portul și trimite
+        // ce vrea, oricând, și fără permisiunea `imprimanta`) se aruncă (recenzia lui 3.Bu-8). Piesele trec prin aceeași ușă ca
+        // `imprimanta.trimite`; fără ele, extensia se arată, tot prin poartă. O extensie oprită între timp nu mai deschide nimic:
+        // nici fereastra Imprimanta, nici pe ea însăși (felia 3.Bu-6).
+        void g.raspunsPiese(m.piese, ext.manifest.permisiuni, ext.manifest.nume, () => oprita);
         return;
       case 'inchidere-gata': {
         const gata = typeof m.id === 'number' ? laInchidereGata.get(m.id) : undefined;
         if (gata) gata();
         return;
+      }
+      default: {
+        // Fiecare mesaj din inventarul porții (`INTRARI_EXTENSIE`) e tratat mai sus: un mesaj nou acolo, netratat aici, nu trece
+        // de compilator.
+        const netratat: never = tip;
+        void netratat;
       }
     }
   };
@@ -216,10 +240,7 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
   return {
     context: (c) => { port.postMessage({ tip: 'context', context: c }); },
     trimiteForme: (x) => { if (ext.manifest.permisiuni.includes('forme')) port.postMessage({ tip: 'forme', forme: x }); },
-    cereImprimanta: () => {
-      if (ext.manifest.permisiuni.includes('imprimanta')) port.postMessage({ tip: 'imprimanta' });
-      else laEveniment({ tip: 'imprimanta-gol' });
-    },
+    cereImprimanta: () => { if (g.cerePiese(ext.manifest.permisiuni.includes('imprimanta'))) port.postMessage({ tip: 'imprimanta' }); },
     nesalvat: () => nesalvat,
     cereInchiderea: (ms = ASTEPTARE_INCHIDERE_MS) => new Promise<boolean>((rezolva) => {
       const id = ++nrInchidere;
@@ -236,6 +257,8 @@ export function pornesteCadru(container: HTMLElement, ext: ExtensieInstalata, co
       // în fereastră (`anuleaza`, cât se citește programul).
       oprita = true;
       masinaPentruExtensii.citeste()?.anuleaza(ext.id);
+      // Cererile ei care așteptau un răspuns în banda extensiilor pleacă (piesele și desenul trimis rămân; felia 3.Bu-9).
+      poarta.opresteExtensia(ext.id);
       port.close();
       f.remove();
     },
