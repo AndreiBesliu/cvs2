@@ -24673,6 +24673,8 @@ rândurile 64 și 65 din prag, ADR 0380, pe `wip/21.E-extrudare`: ADR-ul întâi
 într-o clonă: la prima rulare 26 prinse și 8 scăpate (cu martorul); șase au primit câte o probă țintită și sunt prinse la a
 doua rulare (E10 colțul mai ascuțit decât limita, E24 suprapunerea secțiunilor, E25 profilul nesimetric între șine, E26 a doua
 șină închisă, E27 workerul pe un relief mărit, E33 o piesă cu relief și o linie). E06 (paza `h > 0 ? h : 0` din
-`inaltimeProfil` scoasă) e practic echivalentă: baza profilului e minimul tuturor bucăților și al vârfurilor, deci înălțimea
+`inaltimeProfil` scoasă) e practic echivalentă. Plus trei otrăvuri ale panoului (E34–E36: șinele trimise invers, înălțimea
+ignorată, șinele care nu ajung la calcul), prinse de proba nouă din browser a celor două șine. Pe scurt: 37, dintre care 35
+prinse, martorul scăpat și E06 echivalentă. Despre E06: baza profilului e minimul tuturor bucăților și al vârfurilor, deci înălțimea
 citită e cel puțin 0 până la rotunjirea dublelor (~1e-15 mm), sub cuantizarea dalelor (~4,6e-5 mm la 3 mm de relief). Mărimea, din rapidul pe `463cad3b2` față de `main` `7f2d8d7d5`: totalul
 1 250,3 → 1 257,5 / 1 400 kB (+7,2), pornirea neschimbată (117,3 kB; cu ușa și cu Atelierul 124,6 / 125).
