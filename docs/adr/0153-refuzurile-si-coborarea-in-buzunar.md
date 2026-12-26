@@ -21,7 +21,9 @@ buzunarului judecă fiecare nivel al incrustației cu pereți drepți față de 
 (felia 3.Bt-11):** avertismentul canalului urmează o regulă generală, nu două rădăcini: orice canal cât una dintre frezele
 operației, oricare ar fi rădăcinile de la capete (o insulă lângă perete, două insule, o fantă oarbă), și pe strategia paralelă,
 cu cel mult cinci locuri pe tăietură și lățimea cerută în desen; o freză de rest sau a dopului cu alt nume nu mai desparte
-desenul unei incrustații drepte (§5, a zecea recenzie).
+desenul unei incrustații drepte (§5, a zecea recenzie); oracolul buzunarului judecă fundul nivelului de sus și la gaură, pasul și
+rapidele pe pașii scurți ai frezelor de rest, restul din alt fișier și etichetele tăiate de linia postului (a unsprezecea
+recenzie).
 
 **Problema.** Auditul a găsit trei locuri în care lucrarea trecea peste ce scria documentul fără să spună:
 
@@ -285,13 +287,27 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   canal de 12 mm în desen: „în deschiderea de sub umăr (desenul micșorat cu 3 mm)… 12.001 mm”, iar la 12,0005 nimic; săgeata cu
   vârful de 5°, fără avertisment; discul judecat direct (`discTaiat`): o linie a cărei cutie, lărgită cu raza, nu-i cuprinde
   centrul și un arc cu capetele departe îl scot și ele. Căzute pe 6990031, toate șase (fără săgeată, scrisă după otrava P01, și
-  fără discul judecat direct, scris după otrăvurile P05 și P06, care scăpaseră).
+  fără discul judecat direct, scris după otrăvurile P05 și P06, care scăpaseră). După a unsprezecea recenzie (otrăvurile ei
+  scăpate, X02–X05 și X08): inelul în jurul unei insule cu golul de 6,000 mm pe două părți (cu rampa, două avertismente; cu
+  plonjarea, unul: o legătură scoate canalul de jos); canalul scurt (6,000 × 1,5 mm), drept și oblic la 30°, cu avertismentul,
+  iar cu restul Ø3 nimic; canalul dintre două insule scos de restul Ø3, fără avertisment; coroana de 6,000 mm din jurul unei
+  insule rotunde, netăiată cu avertismentul, iar scoasă de restul Ø3 pe arce, fără.
 - `test/unit/incrustatieDreapta.oracol.buzunar.test.ts`, din 3.Bt-11: litera cu gol pe două operații cu aceleași valori (alt
   rang, alt nume sau regim al frezei, cheile coborârii în altă ordine, alt nume sau regim al frezei de rest, alt nume al frezei
   dopului), în trepte și fără: aceleași mișcări ca o singură operație, iar oracolul nu găsește nimic; un profil pe același
   element, fără „etichetă necunoscută”; secțiunea necunoscută e acum o etichetă a incrustației fără nivel (restul cu T7, care nu
   e al operației; deschiderea pe un locaș fără treaptă). Pe 6990031: rangul și profilul cad în oracol, numele restului în
-  lucrare („lucrarea le taie altfel”).
+  lucrare („lucrarea le taie altfel”). După a unsprezecea recenzie: la gaură, în trepte, umărul coborât cu 0,4 mm („fund” pe
+  nivelul de sus); cu fiecare sculă în fișierul ei, programul adevărat fără „etichetă necunoscută”, iar restul din fișierul al
+  patrulea, dus 0,1 mm în umăr, prins pe deschidere; cu id-uri de 30 + 20 și 50 + 10 caractere (etichetele tăiate în mijlocul
+  descrierii), programul adevărat curat, iar coborârea la −15 după fiecare etichetă prinsă; restul cu T12 tăiat după „T1”, curat;
+  eticheta tăiată înainte de descriere, nu tace; fiecare nivel tăiat de freza incrustației („nu taie nimic” pe locaș, pe nivelul
+  de sus și în deschidere); o mutare lungă care iese din locaș doar la mijloc, lângă colțul intrând al unui L; la gaură, restul
+  deschiderii cu T2 coborât cu 6 mm pe pașii de 0,02. Toate căzute pe oracolul de dinainte (fundul, fișierele, etichetele,
+  plasa deschiderii, marja), afară de ieșirea de la mijloc, scrisă după otrava X07, care scăpase.
+- `test/unit/buzunar.oracol.rest.test.ts` (3.Bt-11): buzunarul de 60 × 40 cu Ø6 și restul Ø3: programul adevărat curat; o
+  mutare a primei treceri a restului coborâtă la −9 („trecere”; căzută cu marja de σ/2); 25 de pași ai restului din colț
+  înlocuiți cu o rapidă („rapida”).
 - `test/unit/incrustatieDreapta.oracol.buzunar.test.ts` (3.Bt-10): programele adevărate ale incrustației în trepte (spre interior
   și spre exterior, cu și fără freza de rest), fără nicio problemă; martorii: deschiderea dusă 0,1 mm în umăr, nivelul de sus
   ieșit 0,1 mm, restul deschiderii cu T2 dus 0,1 mm în umăr („perete”); coborârea la −15 pe deschidere, cu id-uri scurte, cu id-uri
@@ -326,7 +342,12 @@ Starea de după 3.Bt-9. Probele pragurilor de ture și de mutări din 3.Bt-2…3
   întoarsă, segmentul vecinului mereu „aproape”, indexul cu o singură rădăcină, cutia arcului fără rază, discul căutat doar în
   centru, lățimea în desen cu semnul greșit, nivelul deschiderii nespus, plafonul și „de”; cheia desenului veche, cu numele
   frezei, neordonată sau cu numele restului, orice secțiune a incrustației, restul nu al incrustației; cheia regiunii în lucrare
-  cu numele frezelor de rest și ale dopului). Din 3.Bt-11, L11, M02, M04, M06, M07, M08 și M10 sunt mutate pe codul nou (M08:
+  cu numele frezelor de rest și ale dopului) și S01–S11, X02–X08 (3.Bt-11, a doua parte: fundul nivelului de sus sărit la gaură,
+  umărul tăiat mai jos la gaură, marja de σ/2, restul legat de nivelul din același fișier, descrierile tăiate nerecunoscute,
+  linia postului greșită, „buzunar, restu” nerecunoscut, numărul tăiat luat drept al frezei, plasa doar pe nivelul de sus,
+  „incr” și „deschiderea de” nerecunoscute; ale recenzentului: arcele care nu scot nimic, discul pe axe, fâșia de perete de
+  0,2 mm, insulele uitate la perete, plasa scoasă, pereții judecați din 5 în 5 mm, pragul depărtării de 0,6 mm). Din 3.Bt-11, L13,
+  Q04 și Q05 sunt mutate și ele pe codul nou. Din 3.Bt-11, L11, M02, M04, M06, M07, M08 și M10 sunt mutate pe codul nou (M08:
   rădăcinile nu mai vin din `job.ts`; acum, canalele căutate doar la raza frezei buzunarului). Din 3.Bt-10, L11, L12, L14 și L15 sunt mutate pe codul nou. Din 3.Bt-7, C07, H08,
   H09, I01–I03, J05, J06 și J10 sunt mutate pe codul nou, iar J11 (ramura altor rădăcini) a plecat cu codul ei. Ancora F04 din
   `16.B-c.py`, mutată pe codul nou în 3.Bt.
@@ -620,6 +641,36 @@ programe), G-code-ul identic cu 3.Bt-10, octet cu octet, și niciun avertisment 
 vârf, cu plonjarea, rampa, zigzagul și elicea; 1 refuzat), oracolul buzunarului n-a văzut niciodată lemn netăiat fără
 avertisment (102 cu amândouă, 149 fără niciunul); avertisment fără „acoperire” în oracol: 48, toate la canalele sub 6 mm.
 
+**A unsprezecea recenzie (26.12, felia 3.Bt-11, a doua parte).** Recenzia cu Opus a lui 3.Bt-10 a găsit, toate în oracolul
+buzunarului (lucrarea nu se schimbă în partea aceasta):
+
+- **La gaură, fundul nivelului de sus nu se judeca** (important): la locașul prin foaie fundul locașului nu se judecă (`D` e
+  null), dar condiția sărea și fundul nivelului de sus, d. Pe dreptunghiul [60; 120] × [50; 90] cu d = 5, s = 3, pasul 3, cu
+  trecerea de la −5 a nivelului de sus mutată la −5,4, oracolul nu găsea nimic (martorul fără gaură, cinci probleme). Acum fundul
+  nivelului de sus e d și la gaură.
+- **Pe pașii scurți ai frezelor de rest, nici trecerile sub pas, nici rapidele nu se vedeau:** câmpul tăia discul frezei lărgit
+  cu σ/2 (0,05 mm), ca să nu rămână deasupra tăierii exacte dintre două eșantioane; restul merge în colțuri pe pași de 0,02, deci
+  discul lărgit al fiecărui eșantion tăia dinainte lemnul de sub eșantionul următor. Pe buzunarul de 60 × 40 cu Ø6 și restul Ø3,
+  o mutare a restului pe prima trecere coborâtă la −9 nu dădea nimic; la fel pe gaură, cu T2. Acum marja e jumătate din pasul
+  dintre eșantioane, cel mult σ/2: cât trebuie ca discurile să acopere drumul. **Limita:** o rapidă pe un singur pas de 0,02 (sau
+  pe mai mulți la rând, fiecare de 0,02) scoate o fâșie mai îngustă decât celula câmpului (0,2 mm), deci nu se vede; una peste
+  0,5 mm, da. Suita oracolului, cu marja nouă: 154 de probe, toate verzi, fără nicio alarmă nouă.
+- **Cu fiecare sculă în fișierul ei (`fisiere-separate`), restul era o „etichetă necunoscută”:** nivelul de dinaintea restului se
+  căuta în același fișier, iar restul stă în fișierul următor. Acum după id (fișierele se citesc în ordine).
+- **Etichetele tăiate de linia postului** (70 de caractere): cu id-urile instanței și elementului de 30 + 20 de caractere,
+  etichetele ies „incrustatie cu”, „buzunar, restu”, „deschiderea de”, iar restul și deschiderea se săreau fără nicio problemă
+  (coborârea la −15 trecea). Acum o descriere care umple linia se recunoaște după început (locașul sau nivelul de sus,
+  deschiderea, restul; numărul frezei restului, din freza activă la etichetă, când e tăiat și el), iar fiecare nivel al
+  incrustației trebuie tăiat de freza ei („nu taie nimic” pe locaș, pe nivelul de sus și, nou, în deschidere). **Limita:** cu id-ul
+  de peste ~65 de caractere, din descriere nu rămâne nimic („(…0:)”): tăietura nu se poate citi, iar mutările ei ies „în afara
+  oricărei tăieturi” (oracolul nu tace).
+- **Probele care lipseau**, cu otrăvurile recenzentului care scăpau (acum în listă, X02–X08): inelul cu golul de 6,000 mm pe două
+  părți, canalul scurt (1,5 mm), coroana scoasă pe arce, canalul dintre două insule scos de rest, o ieșire din perete la mijlocul
+  unei mutări lungi, plasa „nu taie nimic”.
+
+Timpul pe pieptenele cu 30 de camere (canale de 6,000 × 4): `programDinDocument` 398–490 ms înainte de 3.Bt-10, 940–947 ms pe
+3.Bt-10, 533–607 ms acum (regula generală, cu indexul și plafonul; măsurat de câte două ori, pe un container încărcat).
+
 **De știut:** oracolul buzunarului judecă sensul fiecărei bucle din G-code. Pe o buclă sub rezoluția lui (0,001 mm) sensul nu se
 poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba prin oracol folosește o buclă de 0,3 mm.
 
@@ -643,6 +694,10 @@ poate citi, iar oracolul o semnalează și pe codul de dinainte; de aceea proba 
 - **Gâtul cu cel mult 2ε mai îngust decât freza, în aceeași rădăcină** (bucățile lui unite și pe alt drum, de pildă printr-un
   canal cât freza): legătura poate trece prin el, intrând în pereți cel mult ε, ca pe `main` (§2). Un prag mai strict între
   rădăcinile aceluiași grup e la owner.
+- Pe un canal cât freza scos doar de freza de rest (Ø3 într-un canal de 6,000 mm), oracolul buzunarului spune „freza de rest T2
+  merge peste 2 mm pe lângă ce a tăiat freza dinainte (pragul R_a − R)” (ADR 0093), ca pe codul de dinainte: restul merge și pe
+  gura canalului, lângă ce a scos freza mare. Probele canalului judecă avertismentul și acoperirea, nu și regula aceea; dacă e o
+  alarmă falsă a oracolului sau un drum de scurtat în lucrare, se vede într-o felie a frezelor de rest.
 - Oracolul buzunarului judecă nivelurile incrustației cu pereți drepți doar pe pas, rapide, fund și pereți (a noua recenzie):
   acoperirea, sensul și pasul lateral ale nivelurilor, nu. Pereții deschiderii spre interior se judecă pe o margine de jos a
   distanței la desenul micșorat cu s (exactă pe un perete drept; lângă un colț ascuțit al desenului, mai slabă).

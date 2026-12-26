@@ -28,9 +28,11 @@ const CU_GAURA: readonly Pol[] = [[[90, 65], [90, 85], [110, 85], [110, 65]], [[
 
 /**
  * Documentul v26: o piesă cu desenul (contururile în ordinea dată, deci și insula întâia) și buzunarul cu incrustația în trepte
- * (D = 9, d = 3, s = 3, c = 0,1), rampa la 3°, pe o foaie de 200 × 150 × 18; `inst`, `el`: id-urile instanței și ale elementelor.
+ * (D = 9, d = 3, s = 3, c = 0,1), rampa la 3°, pe o foaie de 200 × 150 × 18; `inst`, `el`: id-urile instanței și ale elementelor;
+ * `o.gaura`: locașul prin foaie (ADR 0176), `o.d`: adâncimea treptei, `o.restT`: numărul frezei de rest (T2).
  */
-function document(desen: readonly Pol[], spre: 'interior' | 'exterior', rest: boolean, inst = 'i', el = 'a'): unknown {
+function document(desen: readonly Pol[], spre: 'interior' | 'exterior', rest: boolean, inst = 'i', el = 'a',
+  o: { readonly gaura?: boolean; readonly d?: number; readonly restT?: number } = {}): unknown {
   const noduri = desen.map((pol, k) => ({
     tip: 'element', id: `${el}${k}`, matrice: { ...I },
     forma: { tip: 'cale', inchis: true, varfuri: pol.map(([x, y]) => ({ p: { x, y }, s: { tip: 'L' } })) },
@@ -40,12 +42,13 @@ function document(desen: readonly Pol[], spre: 'interior' | 'exterior', rest: bo
     piese: [{
       id: 'p', radacina: { tip: 'grup', id: 'r', matrice: { ...I }, copii: noduri },
       operatii: [{
-        id: 'inc', tip: 'buzunar', noduri: noduri.map((n) => n.id), latura: 'interior', sens: 'urcare', adancime: 9, pas: 3,
+        id: 'inc', tip: 'buzunar', noduri: noduri.map((n) => n.id), latura: 'interior', sens: 'urcare', adancime: o.gaura ? 3 : 9, pas: 3,
         scula: F6, pasLateral: 2.4, urechi: null, rampa: null, intrari: null, colturi: null, coborare: { fel: 'rampa', unghi: 3 },
-        ...(rest ? { rest: [{ scula: F3, pasLateral: 1.2 }] } : {}),
+        ...(rest ? { rest: [{ scula: { ...F3, numar: o.restT ?? F3.numar }, pasLateral: 1.2 }] } : {}),
         incrustatie: {
           fel: 'drept', jocLateral: 0.1, dop: 'ridicat', sprijin: 'umar', joc: 0.5, fierastrau: 2, margine: 5,
-          treapta: { adancime: 3, latime: 3, ...(spre === 'exterior' ? { spre: 'exterior' } : {}) },
+          treapta: { adancime: o.d ?? 3, latime: 3, ...(spre === 'exterior' ? { spre: 'exterior' } : {}) },
+          ...(o.gaura ? { locas: 'gaura' } : {}),
         },
       }],
     }],
@@ -217,4 +220,130 @@ test('o altă operație pe același element (un profil pe exterior): nu e o sec�
     assert.ok(/: cale, exterior, 2 mm/.test(text), 'profilul e în program');
     assert.deepEqual(judeca(text).map((p) => `${p.fel}: ${p.mesaj}`), [], trepte ? 'în trepte' : 'fără trepte');
   }
+});
+
+test('locașul prin foaie (gaură), în trepte: umărul coborât cu 0,4 mm e prins (fundul nivelului de sus se judecă și la gaură)', async () => {
+  // Recenzia lui 3.Bt-10: la gaură, fundul locașului nu se judecă (D = null), dar oracolul sărea și fundul nivelului de sus (d).
+  for (const spre of ['interior', 'exterior'] as const) {
+    const { text, judeca } = await exporta(document([DREPTUNGHI], spre, false, 'i', 'a', { gaura: true, d: 5 }));
+    assert.deepEqual(judeca(text).map((p) => `${p.fel}: ${p.mesaj}`), [], `${spre}: programul adevărat`);
+    const l = text.split('\n');
+    const jos = l.findIndex((x) => /deschiderea de sub umar/.test(x));
+    let n = 0;
+    for (let i = 0; i < jos; i++) if (/Z-5\.000(?!\d)/.test(l[i]!)) { l[i] = l[i]!.replace('Z-5.000', 'Z-5.400'); n++; }
+    assert.ok(n > 0, 'trecerea de la −5 a nivelului de sus');
+    const p = judeca(l.join('\n'));
+    assert.ok(p.some((x) => x.fel === 'fund' && /nivelul de sus: coboară la -5\.4, sub fundul de 5 mm/.test(x.mesaj)), `${spre}: ${JSON.stringify(p)}`);
+  }
+});
+
+/** Exportul cu fiecare sculă în fișierul ei (`fisiere-separate`): textele fișierelor, în ordine, și judecata lor împreună. */
+async function exportaFisiere(doc: unknown): Promise<{ readonly texte: readonly string[]; readonly judeca: (texte: readonly string[]) => readonly ProblemaBuzunar[] }> {
+  const d = incarca(doc);
+  if (!d.ok) assert.fail(d.motiv);
+  const r = await calculeazaExport(d.doc, { origine: 'stanga-jos', z0: 'sus', strategieScula: 'fisiere-separate' });
+  if (!r.ok) assert.fail(r.motiv);
+  return {
+    texte: r.fisiere.map((f) => new TextDecoder().decode(f.octeti)),
+    judeca: (program) => {
+      const o = judecaBuzunarele({ document: d.doc as never, program, montaj: { origine: 'stanga-jos', z0: 'sus' } });
+      assert.deepEqual(o.refuz, []);
+      return o.probleme;
+    },
+  };
+}
+
+test('cu fiecare sculă în fișierul ei, restul cu T2 e al nivelului tăiat înaintea lui, din alt fișier: nicio „etichetă necunoscută”', async () => {
+  for (const spre of ['interior', 'exterior'] as const) {
+    const { texte, judeca } = await exportaFisiere(document([DREPTUNGHI], spre, true));
+    assert.ok(texte.length > 1, `${spre}: ${texte.length} fișiere`);
+    assert.deepEqual(judeca(texte).map((p) => `${p.fel}: ${p.mesaj}`), [], `${spre}: programul adevărat`);
+  }
+  // Spre interior: T1 sus, T2 restul lui, T1 deschiderea, T2 restul ei. Restul din fișierul al patrulea, dus 0,1 mm în umăr: e al
+  // deschiderii (desenul micșorat cu 3), nu al nivelului de sus, deci e prins.
+  const { texte, judeca } = await exportaFisiere(document([DREPTUNGHI], 'interior', true));
+  assert.equal(texte.length, 4);
+  assert.match(texte[3]!, /: buzunar, restul cu T2/);
+  const mutate = [...texte.slice(0, 3), texte[3]!.replace(/X115\.500(?!\d)/g, 'X115.600')];
+  assert.notEqual(mutate[3], texte[3]);
+  const p = pereti(judeca(mutate));
+  assert.ok(p.some((x) => /\(fișierul 4\), deschiderea de sub umăr: centrul frezei T2 .* duce freza cu 0\.1\d* mm dincolo/.test(x.mesaj)), JSON.stringify(p));
+});
+
+test('cu id-uri lungi, postul taie eticheta în mijlocul descrierii: oracolul o recunoaște după început, deci nicio secțiune nu se sare', async () => {
+  // Cu 30 + 20 de caractere, etichetele ies „(…: incrustatie cu)”, „(…: buzunar, restu)”, „(…: deschiderea de)”; cu 50 + 10, „incr”,
+  // „buzu”, „desc”. Pe 3.Bt-10, restul și deschiderea se săreau fără nicio problemă (coborârea la −15 trecea).
+  for (const [li, le] of [[30, 20], [50, 10]] as const) {
+    const inst = 'i'.repeat(li), el = 'e'.repeat(le);
+    const { text, judeca } = await exporta(document([DREPTUNGHI], 'interior', true, inst, el));
+    const l = text.split('\n');
+    const etichete = l.flatMap((x, n) => (x.startsWith(`(${inst}/`) ? [n] : []));
+    assert.equal(etichete.length, 4, `${li}/${le}: nivelul de sus, restul lui, deschiderea, restul ei`);
+    assert.ok(etichete.every((n) => l[n]!.length === 70), `${li}/${le}: etichetele umplu linia postului, deci sunt tăiate`);
+    assert.deepEqual(judeca(text).map((p) => `${p.fel}: ${p.mesaj}`), [], `${li}/${le}: programul adevărat`);
+    for (const n of etichete) {
+      const m = [...l];
+      m.splice(n + 12, 0, 'G1 Z-15.000 F300.0');
+      const p = judeca(m.join('\n'));
+      assert.ok(p.some((x) => x.fel === 'fund'), `${li}/${le}, după ${l[n]}: ${JSON.stringify(p)}`);
+    }
+  }
+  // Restul cu T12, cu 23 + 20 de caractere: eticheta lui e tăiată chiar după „T1”, deci numărul scris nu e al frezei (e T12, freza
+  // activă la etichetă), iar restul e tot al nivelului lui.
+  const t12 = await exporta(document([DREPTUNGHI], 'interior', true, 'i'.repeat(23), 'e'.repeat(20), { restT: 12 }));
+  assert.ok(t12.text.split('\n').some((x) => x.length === 70 && x.endsWith(': buzunar, restul cu T1)')), 'eticheta restului tăiată după „T1”');
+  assert.deepEqual(t12.judeca(t12.text).map((p) => `${p.fel}: ${p.mesaj}`), [], 'T12: programul adevărat');
+  // Cu eticheta tăiată înainte de descriere („(…0:)”), tăietura nu se poate citi: oracolul nu tace (mutări în afara oricărei
+  // tăieturi), limita scrisă în ADR 0153 §5.
+  const { text, judeca } = await exporta(document([DREPTUNGHI], 'interior', true, 'i'.repeat(40), 'e'.repeat(25)));
+  assert.ok(text.split('\n').some((x) => x.endsWith('0:)')), 'eticheta fără descriere');
+  assert.ok(judeca(text).some((x) => x.fel === 'program' && /în afara oricărei tăieturi/.test(x.mesaj)));
+});
+
+test('freza incrustației care nu taie nimic într-un nivel (eticheta lui mutată pe alt element) e semnalată, pe fiecare nivel', async () => {
+  const fara = await exporta(documentOperatii([DREPTUNGHI], [{ noduri: [0] }], false));
+  const p = fara.judeca(fara.text.replace(/\(i\/a0: incrustatie cu pereti drepti, buzunar/g, '(i/zz0: profil'));
+  assert.ok(p.some((x) => x.fel === 'program' && /nu taie nimic în locaș/.test(x.mesaj)), JSON.stringify(p));
+  for (const [eticheta, nivel] of [[/\(i\/a0: deschiderea de sub umar/g, 'în deschiderea de sub umăr'], [/\(i\/a0: incrustatie cu pereti drepti/g, 'pe nivelul de sus']] as const) {
+    const trepte = await exporta(document([DREPTUNGHI], 'interior', false));
+    const q = trepte.judeca(trepte.text.replace(eticheta, '(i/zz0: profil'));
+    assert.ok(q.some((x) => x.fel === 'program' && x.mesaj === `freza incrustației cu pereți drepți nu taie nimic ${nivel}`), JSON.stringify(q));
+  }
+});
+
+test('locașul prin foaie (gaură), restul deschiderii cu T2 pe pași de 0,02: o mutare a primei lui treceri coborâtă cu 6 mm e prinsă', async () => {
+  // Recenzia lui 3.Bt-10: discul lărgit al oracolului (σ/2) tăia dinainte lemnul de sub pașii de 0,02 ai restului, deci o trecere
+  // sub pas nu se vedea. Marja e acum jumătate din pasul dintre eșantioane.
+  const { text, judeca } = await exporta(document([DREPTUNGHI], 'interior', true, 'i', 'a', { gaura: true }));
+  assert.deepEqual(judeca(text).map((p) => `${p.fel}: ${p.mesaj}`), [], 'programul adevărat');
+  const l = text.split('\n');
+  const { i } = sectiune(l, /deschiderea de sub umar/);
+  const r = l.findIndex((x, n) => n > i && /: buzunar, restul cu T2/.test(x));
+  assert.ok(r > i, 'restul deschiderii');
+  let z = Number.NaN, k = -1, pasi = 0;
+  for (let n = r + 1; n < l.length && k < 0; n++) {
+    const m = /Z(-?\d+\.\d+)/.exec(l[n]!);
+    if (m && Number.isNaN(z)) z = Number(m[1]);
+    if (!Number.isNaN(z) && /^G1 X-?[\d.]+ Y-?[\d.]+$/.test(l[n]!) && ++pasi === 5) k = n;
+  }
+  assert.ok(k > 0, 'a cincea tăiere a primei treceri a restului');
+  const m = [...l];
+  m[k] = `${m[k]} Z${(z - 6).toFixed(3)}`;
+  const p = judeca(m.join('\n'));
+  assert.ok(p.some((x) => x.fel === 'trecere' && /deschiderea de sub umăr: taie \d+(\.\d+)? mm de material dintr-o dată/.test(x.mesaj)), `${l[k]}: ${JSON.stringify(p)}`);
+});
+
+test('o mutare lungă care iese din locaș doar la mijloc (pe lângă colțul intrând al unui L), cu capetele departe de perete, e prinsă', async () => {
+  // Locașul în L, cu colțul intrând în (90, 70). Mutarea din (80,343; 77,313) în (97,313; 60,343), la −9, trece pe lângă colț la
+  // 1,172 mm pe diagonală: discul de rază r + ρ = 5,9 iese cu până la 0,1 mm din L ⊕ ρ, pe vreo 2,5 mm la mijlocul celor 24 mm ai
+  // ei. Capetele stau la 10 mm de perete; pereții se judecă din 0,05 în 0,05 mm lângă perete, nu doar la capete.
+  const L: Pol = [[60, 50], [120, 50], [120, 70], [90, 70], [90, 100], [60, 100]];
+  const { text, judeca } = await exporta(documentOperatii([L], [{ noduri: [0] }], false));
+  assert.deepEqual(judeca(text).map((p) => `${p.fel}: ${p.mesaj}`), [], 'programul adevărat');
+  const l = text.split('\n');
+  const k = l.findIndex((x) => /^M0?5\b/.test(x));
+  assert.ok(k > 0, 'oprirea axului');
+  l.splice(k, 0, 'G0 Z5.000', 'G0 X80.343 Y77.313', 'G1 Z-9.000 F300.0', 'G1 X97.313 Y60.343 F1000.0', 'G0 Z5.000');
+  const p = pereti(judeca(l.join('\n')));
+  assert.ok(p.some((x) => /locașul: centrul frezei T1 în \(88\.\d+, 69\.\d+, -9\) duce freza cu 0\.\d+ mm dincolo de peretele nivelului/.test(x.mesaj)), JSON.stringify(p));
 });

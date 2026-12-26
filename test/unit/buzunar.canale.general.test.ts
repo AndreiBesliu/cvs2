@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { discTaiat, numaratoareCanale, taieriFrezelor } from '../../src/cam/canale.ts';
 import type { Miscare } from '../../src/ir/ir.ts';
 import { programDinDocument } from '../../src/cam/job.ts';
+import { booleanContururi } from '../../src/geom/offset.ts';
 import { calculeazaExportul } from '../../src/jobs/calculCam.ts';
 import { incarca } from '../../src/model/incarcare.ts';
 import { textProgram } from '../../src/post/octeti.ts';
@@ -199,4 +200,70 @@ test('discul din jurul locului: tăierile care-l scot vin din index cu cutia lor
   const arc: Miscare[] = [rapida(-10, 5), taie({ Z: -3 }), { tip: 'arc', la: { X: 10, Y: 5 }, centru: { x: 0, y: 121 / 6 }, sens: 'trigonometric', avans: 1000 }, rapida(10, 5)];
   assert.equal(discTaiat(p, rho, taieriFrezelor([{ miscari: jos, raza: 3 }])), false);
   assert.equal(discTaiat(p, rho, taieriFrezelor([{ miscari: [...jos, ...arc], raza: 3 }])), true);
+});
+
+test('inelul în jurul unei insule cu golul de 6,000 mm pe două părți: fiecare canal netăiat are avertismentul lui', async () => {
+  // Dreptunghiul 60 × 40, insula [10; 50] × [6; 34]: canalele y ∈ [0; 6] și y ∈ [34; 40]. Cu rampa, niciunul nu se taie: două
+  // avertismente. Cu plonjarea, o legătură dintre rădăcini străbate canalul de jos pe axa lui (îl scoate): doar cel de sus.
+  const inel = caz('inel cu două goluri de 6,000', dr(0, 0, 60, 40), [dr(10, 6, 50, 34)]);
+  const r = await exporta(inel, RAMPA);
+  assert.equal(r.canale.length, 2, JSON.stringify(r.canale));
+  assert.ok(r.acoperire);
+  const locuri = r.canale.map(locul).sort((a, b) => a.y - b.y);
+  assert.ok(aproape(locuri[0]!, E + 30, F + 3) && aproape(locuri[1]!, E + 30, F + 37), JSON.stringify(locuri));
+  const p = await exporta(inel, PLONJARE);
+  assert.equal(p.canale.length, 1, JSON.stringify(p.canale));
+  assert.ok(p.acoperire);
+  assert.ok(aproape(locul(p.canale[0]!), E + 30, F + 37), p.canale[0]!);
+});
+
+test('canalul scurt (1,5 mm), drept și oblic (30°): avertismentul, fiindcă pe perete rămâne o fâșie de 0,09 mm; cu restul Ø3, nimic', async () => {
+  // Între capetele rădăcinilor unui canal lung de l, fără legătură, pe perete rămâne √((l/2)² + R²) − R (la l = 1,5: 0,092 mm),
+  // peste `PERETE_LIBER`; pe canalul oblic, fâșia stă la 120° de axa x, deci discul se judecă și pe alte direcții decât axele.
+  const rot = (v: Varfuri, u: number, cx: number, cy: number): Varfuri =>
+    v.map(([x, y, sg]) => [cx + (x - cx) * Math.cos(u) - (y - cy) * Math.sin(u), cy + (x - cx) * Math.sin(u) + (y - cy) * Math.cos(u), sg] as const);
+  for (const grade of [0, 30]) {
+    const c = caz(`canal de 6,000 × 1,5 la ${grade}°`, rot(camere(6, 1.5), (grade * Math.PI) / 180, 30.75, 15));
+    for (const cob of [PLONJARE, RAMPA]) {
+      const v = await exporta(c, cob);
+      assert.equal(v.canale.length, 1, `${c.nume}, ${JSON.stringify(cob)}: ${JSON.stringify(v.canale)}`);
+      assert.ok(v.acoperire, c.nume);
+      assert.ok(aproape(locul(v.canale[0]!), E + 30.75, F + 15), `${c.nume}: ${v.canale[0]}`);
+      const w = await exporta(c, cob, { rest: true });
+      assert.deepEqual(w.canale, [], `${c.nume}, cu restul Ø3`);
+      assert.equal(w.acoperire, false, `${c.nume}, cu restul Ø3`);
+    }
+  }
+});
+
+test('canalul dintre două insule, scos de restul Ø3: nimic (peretele e cel mai apropiat dintre contur și insule)', async () => {
+  // Discul din jurul locului (50, 30) ajunge până la insule (la 3 mm), nu până la contur (la 30 mm): scos tot de restul Ø3.
+  const c = caz('două insule la 6,000, cu restul Ø3', dr(0, 0, 100, 60), [dr(20, 20, 47, 40), dr(53, 20, 80, 40)]);
+  for (const cob of [PLONJARE, RAMPA]) {
+    const v = await exporta(c, cob, { rest: true });
+    assert.deepEqual(v.canale, [], JSON.stringify(cob));
+    assert.equal(v.acoperire, false, JSON.stringify(cob));
+  }
+});
+
+test('coroana de 6,000 mm din jurul unei insule rotunde: netăiată, avertismentul; scoasă de restul Ø3, pe arce, nimic', async () => {
+  // Cercul de rază 23 din (40, 40), unit cu camera [60; 100] × [30; 50]; insula, cercul de rază 17: coroana lată de 6 e un canal
+  // cu o singură rădăcină (camera), cel mai departe de ea în stânga, pe axa coroanei (raza 20). Restul Ø3 o scoate pe inele
+  // rotunde (arce G2 / G3), deci discul locului e scos de arce.
+  const A = (bulge: number): Liber => ({ tip: 'A', bulge });
+  const cerc = { inchis: true, varfuri: [{ p: { x: 17, y: 40 }, s: A(1) }, { p: { x: 63, y: 40 }, s: A(1) }] };
+  const camera = { inchis: true, varfuri: [[60, 30], [100, 30], [100, 50], [60, 50]].map(([x, y]) => ({ p: { x: x!, y: y! }, s: L })) };
+  const u = booleanContururi(cerc as never, camera as never, 'reuniune');
+  if (!u.ok || u.regiuni.length !== 1) assert.fail('reuniunea cercului cu camera');
+  const varfuri: Varfuri = u.regiuni[0]!.exterior.varfuri.map((v) => [v.p.x, v.p.y, v.s as unknown as Liber] as const);
+  const c = caz('coroana de 6,000', varfuri, [[[23, 40, A(1)], [57, 40, A(1)]]]);
+  for (const cob of [PLONJARE, RAMPA]) {
+    const v = await exporta(c, cob);
+    assert.equal(v.canale.length, 1, `${JSON.stringify(cob)}: ${JSON.stringify(v.canale)}`);
+    assert.ok(v.acoperire);
+    assert.ok(aproape(locul(v.canale[0]!), E + 20, F + 40, 0.002), v.canale[0]!);
+    const w = await exporta(c, cob, { rest: true });
+    assert.deepEqual(w.canale, [], `${JSON.stringify(cob)}, cu restul Ø3`);
+    assert.equal(w.acoperire, false, `${JSON.stringify(cob)}, cu restul Ø3`);
+  }
 });

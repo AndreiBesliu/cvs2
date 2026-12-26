@@ -24532,6 +24532,26 @@ programe ale trecerilor inegale [12, 15, 18]; scriptul recenziei pe exportul ade
 în ambele limbi. Probele întâi (`buzunar.treceri.test.ts`, `incrustatieDreapta.treapta.pas.test.ts`: roșii pe 3.Bt-8);
 otrăvurile L01–L15.
 
+## 2026-12-26 — Felia 3.Bt-11, a doua parte: oracolul buzunarului după recenzia Opus a lui 3.Bt-10 (Model: Claude Opus 5.5)
+
+**Prompt:** completarea lui 3.Bt-11, de la sesiunea principală, din recenzia cu Opus a lui 3.Bt-10, „în același commit 3.Bt-11”:
+(A) fundul nivelului de sus nejudecat la gaură, cu proba (otrava: umărul cu 0,4 mm mai jos); (B) pasul și rapidele pe pașii de
+0,02 ai frezelor de rest (marja min(σ/2, jumătate din pasul eșantioanelor)), suita oracolului rulată, limita scrisă; (C) restul
+din alt fișier (cheia după id), id-urile lungi (limita sau eticheta tăiată ca la post), probele care lipsesc (inelul cu două
+goluri, canalul de ~1,5 mm, canalul scos de un arc, ieșirea din perete la mijlocul unei mutări lungi) și otrăvurile scăpate
+X02–X08 în listă; timpul pe pieptenele cu 30 de camere, înainte și după.
+
+**Started:** 26.12, 19:45.
+
+**Completed:** 26.12, 21:00. ADR 0153 („A unsprezecea recenzie”, „Probele”, „Ce rămâne”). Oracolul buzunarului: fundul
+nivelului de sus e d și la gaură; marja câmpului e jumătate din pasul dintre eșantioane (cel mult σ/2); nivelul de dinaintea
+restului se caută după id, nu și după fișier; o etichetă care umple linia postului (70 de caractere) se recunoaște după început
+(„incrustatie cu”, „deschiderea de”, „buzunar, restu”; numărul restului tăiat, din freza activă); plasa „nu taie nimic” pe fiecare
+nivel al incrustației (nou: deschiderea). Lucrarea, neschimbată în partea aceasta. Suita oracolului cu marja nouă: 154 / 154.
+Probele întâi (`incrustatieDreapta.oracol.buzunar.test.ts`, `buzunar.oracol.rest.test.ts`, roșii pe oracolul de dinainte;
+`buzunar.canale.general.test.ts`: patru cazuri noi). Pieptenele cu 30 de camere: 398–490 ms înainte de 3.Bt-10, 940–947 pe
+3.Bt-10, 533–607 acum. Otrăvurile S01–S11, X02–X08; L13, Q04, Q05 mutate.
+
 ## 2026-12-26 — Felia 3.Bt-11: canalul cât freza după o regulă generală, oracolul incrustației fără alarme false (Model: Claude Opus 5.5)
 
 **Prompt:** felia 3.Bt-11, de la sesiunea principală, pe `wip/audit-4-cam`, cu `main` adus (7f2d8d7d5), din recenzia generală a

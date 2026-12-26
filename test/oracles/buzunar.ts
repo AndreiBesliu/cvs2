@@ -635,7 +635,10 @@ type Mutare = {
   readonly sectiune: Sectiune | null;
 };
 
-type Sectiune = { readonly fisier: number; readonly linie: number; readonly id: string; readonly descriere: string; readonly scula: number | null };
+/** O etichetă a postului; `taiata`: comentariul umple linia postului, deci descrierea poate fi doar începutul ei (`LINIA_POST`). */
+type Sectiune = {
+  readonly fisier: number; readonly linie: number; readonly id: string; readonly descriere: string; readonly scula: number | null; readonly taiata: boolean;
+};
 
 function punctMutare(m: Mutare, t: number): P3 {
   const z = m.a[2] + t * (m.b[2] - m.a[2]);
@@ -670,6 +673,13 @@ function subFata(m: Mutare, eps: number): readonly [number, number] | null {
 }
 
 const RE_SCULA = /^(?:scula|SCHIMBA SCULA:) T(\d+)\b/;
+/**
+ * Linia postului (contractele familiei GRBL și ale atelierelor: plafonul comun e 70 de caractere; ADR 0327): un comentariu mai lung
+ * îl taie, deci un comentariu care umple linia poate avea doar începutul descrierii („deschiderea de”, „buzunar, restu”). Cu id-ul
+ * instanței și al elementului de peste ~65 de caractere, nu mai rămâne nimic din descriere: tăietura nu se poate citi, iar
+ * mutările ei ies „în afara oricărei tăieturi” (ADR 0153 §5, limita).
+ */
+const LINIA_POST = 70;
 /** `(<instanță>/<element>: …)`, sau `(<instanță>/<element> +N: …)` pe o tăietură cu mai multe contururi. */
 const RE_ETICHETA = /^([A-Za-z0-9_-]+\/[A-Za-z0-9_-]+)(?: \+\d+)?: (.*)$/;
 
@@ -701,7 +711,7 @@ function citesteProgramul(texte: readonly string[], depl: P3): { readonly mutari
         }
         const e = RE_ETICHETA.exec(c);
         if (e) {
-          sectiune = { fisier, linie: idx + 1, id: e[1] ?? '', descriere: e[2] ?? '', scula };
+          sectiune = { fisier, linie: idx + 1, id: e[1] ?? '', descriere: e[2] ?? '', scula, taiata: m[0].length >= LINIA_POST };
           sectiuni.push(sectiune);
         }
       }
@@ -744,9 +754,22 @@ function mutareDin(m: MutareOracol, k: number, fisier: number, rapida: boolean, 
   };
 }
 
-/** Eticheta deschiderii de sub umăr a incrustației drepte în trepte (ADR 0175 §3), cu sau fără diacritice. */
+/**
+ * Începuturile etichetelor de buzunar ale incrustației cu pereți drepți și ale restului (ADR 0171, 0175 §3, 0093), cum le scrie
+ * postul, fără diacritice: o descriere tăiată de linia postului e un început al uneia dintre ele (felia 3.Bt-11).
+ */
+const INCEPUT_LOCAS = 'incrustatie cu pereti drepti', INCEPUT_DESCHIDERE = 'deschiderea de sub umar', INCEPUT_REST = 'buzunar, restul cu T';
+/** Descrierea tăiată de post e începutul lui `inceput` (cel puțin o literă: fără nicio literă, nu se știe a ce e). */
+const inceputTaiat = (s: Sectiune, inceput: string): boolean => s.taiata && s.descriere.length > 0 && inceput.startsWith(s.descriere);
+
+/** Eticheta deschiderii de sub umăr a incrustației drepte în trepte (ADR 0175 §3), cu sau fără diacritice, sau începutul ei. */
 function deschidereSubUmar(s: Sectiune): boolean {
-  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere);
+  return /(^|, )deschiderea de sub um[aă]r(,|$)/.test(s.descriere) || inceputTaiat(s, INCEPUT_DESCHIDERE);
+}
+
+/** Eticheta locașului sau a nivelului de sus („incrustație cu pereți drepți, buzunar, …”), sau începutul ei. */
+function nivelSusSauLocas(s: Sectiune): boolean {
+  return /incrustati/.test(s.descriere) || inceputTaiat(s, INCEPUT_LOCAS);
 }
 
 /**
@@ -754,13 +777,15 @@ function deschidereSubUmar(s: Sectiune): boolean {
  * freză. O altă operație pe un contur al desenului (un profil) nu e a incrustației: merge mai departe ca înainte.
  */
 function etichetaIncrustatiei(s: Sectiune): boolean {
-  return felSectiune(s).fel === 'rest' || deschidereSubUmar(s) || /incrustati/.test(s.descriere);
+  return felSectiune(s).fel === 'rest' || deschidereSubUmar(s) || nivelSusSauLocas(s);
 }
 
 /** Felul tăieturii din eticheta postului: buzunarul (freza operației), restul cu o freză, sau altă operație. */
 function felSectiune(s: Sectiune): { readonly fel: 'buzunar' } | { readonly fel: 'rest'; readonly numar: number } | { readonly fel: 'alta' } {
   const r = /^buzunar, restul cu T(\d+)\b/.exec(s.descriere);
-  if (r) return { fel: 'rest', numar: Number(r[1]) };
+  // Un număr tăiat de post (T12 scris „T1”) nu e numărul frezei: atunci, ca la o descriere tăiată mai devreme, freza activă.
+  if (r && !(s.taiata && r[0].length === s.descriere.length)) return { fel: 'rest', numar: Number(r[1]) };
+  if (r || inceputTaiat(s, INCEPUT_REST)) return { fel: 'rest', numar: s.scula ?? -1 };
   if (/(^|, )buzunar(,|$)/.test(s.descriere)) return { fel: 'buzunar' };
   return { fel: 'alta' };
 }
@@ -865,7 +890,9 @@ function treceCampul(mutari: readonly Mutare[], profile: ReadonlyMap<number, Pro
       for (const q of puncte) e = Math.max(e, materialSub(camp, q[0], q[1], q[2], p));
       rez.set(m.k, e);
     }
-    for (const q of puncte) taie(camp, q[0], q[1], q[2], p, sigma / 2);
+    // Marja: jumătate din pasul dintre eșantioane (cel mult σ/2). Un disc lărgit mai mult decât ajunge ar tăia dinainte lemnul de
+    // sub eșantionul următor: pe pașii de 0,02 ai frezelor de rest, nici pasul, nici rapidele nu se mai vedeau (recenzia lui 3.Bt-10).
+    for (const q of puncte) taie(camp, q[0], q[1], q[2], p, Math.min(sigma / 2, (m.lungime * (tb - ta)) / n / 2));
   }
   return rez;
 }
@@ -1004,7 +1031,9 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   // (`etichetaIncrustatiei`; o altă operație pe același contur, un profil, merge mai departe ca înainte; felia 3.Bt-11); nivelul,
   // din etichetă: deschiderea are
   // „deschiderea de sub umăr” la început (nu se pierde nici când postul taie comentariul), orice altă secțiune a incrustației e
-  // nivelul de sus (cu treaptă) sau locașul (fără), iar restul cu o freză e al secțiunii de dinaintea lui, cu aceeași etichetă.
+  // nivelul de sus (cu treaptă) sau locașul (fără), iar restul cu o freză e al secțiunii de dinaintea lui, cu același id (și din
+  // alt fișier, cu fiecare sculă în fișierul ei: fișierele se citesc în ordine). O descriere tăiată de linia postului se recunoaște
+  // după început (`inceputTaiat`; felia 3.Bt-11).
   const incDupaId = new Map<string, Incrustatie>();
   for (const inc of incrustatii) for (const id of inc.ids) incDupaId.set(id, inc);
   const aleIncrustatiei = new Map<Sectiune, SectiuneIncrustatie | null>();
@@ -1013,7 +1042,7 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
     const vazuta = aleIncrustatiei.get(sec);
     if (vazuta !== undefined) return vazuta;
     const fel = felSectiune(sec);
-    const cheie = `${sec.fisier}\u0000${sec.id}`;
+    const cheie = sec.id;
     let nivel: NivelIncrustatie | undefined, freza: FrezaB | undefined;
     if (fel.fel === 'rest') {
       nivel = nivelulDinainte.get(cheie);
@@ -1021,7 +1050,7 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
     } else if (deschidereSubUmar(sec)) {
       nivel = inc.treapta ? 'jos' : undefined;
       freza = inc.freze[0];
-    } else if (/incrustati/.test(sec.descriere)) {
+    } else if (nivelSusSauLocas(sec)) {
       nivel = inc.treapta ? 'sus' : 'locas';
       freza = inc.freze[0];
     }
@@ -1075,10 +1104,14 @@ export function judecaBuzunarele(x: IntrareBuzunar): VerdictBuzunare {
   for (const si of sectiuniInc) for (const m of si.mutari) judecate.add(m.k);
   const material = treceCampul(mutari, profile, camp, judecate);
   for (const si of sectiuniInc) judecaNivelIncrustatie(si, material, raporteaza);
+  // Fiecare nivel al incrustației (locașul, sau nivelul de sus și deschiderea) e tăiat de freza ei: o tăietură a cărei etichetă nu
+  // se mai recunoaște nu se sare pe tăcute.
   for (const inc of incrustatii) {
     const id = inc.contururi[0]!.id;
-    if (!sectiuniInc.some((si) => si.inc === inc && si.freza === inc.freze[0] && si.mutari.some((m) => subFata(m, TOL.rotunjire)))) {
-      raporteaza('program', id, 'freza incrustației cu pereți drepți nu taie nimic în locaș');
+    for (const nivel of inc.treapta ? (['sus', 'jos'] as const) : (['locas'] as const)) {
+      if (!sectiuniInc.some((si) => si.inc === inc && si.nivel === nivel && si.freza === inc.freze[0] && si.mutari.some((m) => subFata(m, TOL.rotunjire)))) {
+        raporteaza('program', id, `freza incrustației cu pereți drepți nu taie nimic ${nivel === 'jos' ? 'în deschiderea de sub umăr' : nivel === 'sus' ? 'pe nivelul de sus' : 'în locaș'}`);
+      }
     }
   }
 
@@ -1117,7 +1150,7 @@ function judecaNivelIncrustatie(
   const id = inc.contururi[0]!.id;
   const nume = nivel === 'jos' ? 'deschiderea de sub umăr' : nivel === 'sus' ? 'nivelul de sus' : 'locașul';
   const k = nivel === 'sus' ? (inc.spre === 'exterior' ? -inc.s : 0) : nivel === 'jos' ? (inc.spre === 'exterior' ? 0 : inc.s) : 0;
-  const fund = inc.D === null ? null : nivel === 'sus' ? inc.d : inc.D;
+  const fund = nivel === 'sus' ? inc.d : inc.D;
   const rho = inc.rho, r = freza.raza + rho;
   const semnat = (q: Pt): number => {
     const d = delta(q, inc.prim);
