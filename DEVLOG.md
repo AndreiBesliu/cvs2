@@ -24748,7 +24748,9 @@ mașina se mișcă, Renunță și Escape în orice pas al instalării; dialogul 
 ancorele prin poartă; mărunțișurile. Manualul în ambele limbi, fișa, otrăvurile V103–V126 și cele vechi mutate (poarta: 0 VOID). Pornirea neschimbată
 (117,5 kB), totalul 1 255,3 / 1 400 kB. La rularea otrăvurilor din browser, V109 și V118 au scăpat: proba ferestrei bibliotecii citea lista din filă (acum
 reîncarcă pagina după Escape), iar `hidden` pe „Extensie” era acoperit de `display: inline-flex` (V118 lasă acum eticheta să se strângă); V106 scăpa fiindcă
-a doua judecată a mașinii, după `cereInchiderea`, dădea același refuz (acum le scoate pe amândouă); prinse după.
+a doua judecată a mașinii, după `cereInchiderea`, dădea același refuz (acum le scoate pe amândouă); prinse după. În complet, proba senderului prin extensie
+(`extensii.masina.spec.ts:117`) a cerut programul imediat după Oprește, cât poarta încă aștepta un raport proaspăt („in-miscare”, nou în felie): proba îl
+cere din nou până trece.
 
 ## 2026-12-26 — Felia 3.Bw: proiectele în cont și tichetele (Model: Claude Sonnet 5.6)
 
