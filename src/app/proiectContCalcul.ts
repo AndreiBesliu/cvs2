@@ -8,6 +8,7 @@ import {
   CERERE_OCTETI, marimeParte, PARTE_OCTETI, PARTI_CERUTE, partiFisier, ZILE_COS_CONT, type FisierProiect, type ParteCeruta,
   type ParteTrimisa, type ProiectInCont,
 } from '../../shared/proiecteCont.ts';
+import type { ResursaManifest } from './fisierCvs2.ts';
 import type { LegaturaCont } from './proiecteLista.ts';
 
 export type { LegaturaCont } from './proiecteLista.ts';
@@ -116,6 +117,16 @@ export class Asamblare {
  * mai nouă decât cea adusă; amândouă (s-a lucrat și aici, și pe alt calculator). `ultimaRev`: ultima revizie a proiectului
  * în browser (null: niciuna).
  */
+/**
+ * Rândurile din manifest de adus când din browser lipsesc resursele `lipsesc` (amprentele, despărțite prin virgulă): doar
+ * acelea. Dalele unei hărți lipsă se află abia din textul ei, deci atunci vin toate dalele (felia 3.Bv-3).
+ */
+export function randuriDeAdus(randuri: readonly ResursaManifest[], lipsesc: string): ResursaManifest[] {
+  const cerute = new Set(lipsesc.split(','));
+  const harta = randuri.some((r) => r.fel === 'harta' && cerute.has(r.amprenta));
+  return randuri.filter((r) => cerute.has(r.amprenta) || (harta && r.fel === 'dala'));
+}
+
 export type StareInCont = 'nelegat' | 'alt-cont' | 'lipsa' | 'in-cos' | 'la-zi' | 'aici-mai-nou' | 'cont-mai-nou' | 'ambele';
 
 export function stareInCont(leg: LegaturaCont | undefined, uid: string | null, ultimaRev: number | null, inCont: ProiectInCont | undefined): StareInCont {

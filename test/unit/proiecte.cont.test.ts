@@ -4,7 +4,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { citesteZip } from '../../src/extensii/zip.ts';
 import { citesteCvs2, scrieCvs2, type ResursaCvs2 } from '../../src/app/fisierCvs2.ts';
 import {
-  Asamblare, base64, dinBase64, planDescarca, planTrimite, stareInCont, zileRamaseCont, type LegaturaCont,
+  Asamblare, base64, dinBase64, planDescarca, planTrimite, randuriDeAdus, stareInCont, zileRamaseCont, type LegaturaCont,
 } from '../../src/app/proiectContCalcul.ts';
 import { esteProiectListat } from '../../src/app/proiecteLista.ts';
 import {
@@ -158,4 +158,15 @@ test('zileRamaseCont: zilele întregi cât un proiect din coșul contului se mai
   assert.equal(zileRamaseCont(sters, sters + 29.5 * ZI), 1);
   assert.equal(zileRamaseCont(sters, sters + ZILE_COS_CONT * ZI), 0);
   assert.equal(zileRamaseCont(sters, sters + 40 * ZI), 0);
+});
+
+test('din cont se aduc doar resursele chiar lipsă; cu o hartă lipsă, și dalele (felia 3.Bv-3)', () => {
+  const rand = (fel: 'imagine' | 'harta' | 'dala' | 'model', a: string) => ({ fel, amprenta: a, marime: 1, cale: a });
+  const randuri = [rand('imagine', 'i1'), rand('imagine', 'i2'), rand('harta', 'h1'), rand('dala', 'd1'), rand('dala', 'd2'), rand('model', 'm1')];
+  const alese = (lipsesc: string): string[] => randuriDeAdus(randuri, lipsesc).map((r) => r.amprenta);
+  assert.deepEqual(alese('i2'), ['i2']);
+  assert.deepEqual(alese('d2,m1'), ['d2', 'm1']);
+  // Harta lipsă: dalele ei se află abia din text, deci vin toate.
+  assert.deepEqual(alese('h1'), ['h1', 'd1', 'd2']);
+  assert.deepEqual(alese(''), []);
 });

@@ -24605,3 +24605,16 @@ Ctrl+S, „Reîncarcă” blocat); pornirea nu are voie să crească.
 **Completed:** 26.12. Toate (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 124,959 kB (3.Bv: 124,964), deci
 −5 octeți; „Reîncarcă”, mutat la cerere (`src/app/reincarca.ts`). Otrăvurile: `test/otravuri/3.Bv-2.py`, iar Q04, L03, U05,
 U06 din 3.Bv și 8 vechi, mutate.
+
+## 2026-12-26 — Felia 3.Bv-3: mărunțișurile recenziei lui 3.Bv-2 (Model: Claude Sonnet 5.6)
+
+**Prompt:** de la sesiunea principală: loc în pornire (textul salvat la cerere), oracolul care cade pe liste mari, proba de
+pe emulatoare a lacunei contului, temporizatoarele de 1 s și 5 s, jurnalul de N ori, motivul „rev”, `resurseDinCont`,
+documentele și lucrurile mai vechi (plafonul la „Deschide”, Ctrl+S cu fereastra deschisă, butoanele rămase oprite).
+
+**Started:** 26.12, 19:00.
+
+**Completed:** 26.12. Toate nouă (ADR 0155, „Completări”). Pornirea cu ușa și cu Atelierul 127 943 → 127 883 octeți
+(loc: 117). Proba de pe emulatoare, rulată local pe porturi mutate, cade cu otrava lacunei. Otrăvurile:
+`test/otravuri/3.Bv-3.py`, iar 7 vechi, mutate (una a plecat cu temporizatorul).
+

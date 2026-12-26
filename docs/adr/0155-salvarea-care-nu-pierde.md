@@ -39,6 +39,21 @@ lucruri (mai jos). **Mișcă mașina:** nu.
   cont” ia din versiunea din cont ce browserul nu mai are.
 - Curățarea care nu poate citi versiunile nu șterge nimic și spune eroarea în jurnal.
 
+## Completări (felia 3.Bv-3, mărunțișurile recenziei lui 3.Bv-2)
+
+- **Acordul de plecare** nu mai are temporizatoare (o reîncărcare lentă nu se deosebea de una oprită): se consumă în
+  `beforeunload`, deci ține pentru o singură plecare. Adresa și proiectul ținut al filei se pun la loc la primul gest al
+  omului pe pagina rămasă (cât e deschis dialogul browserului, pagina nu primește niciunul). La fel, acordul „Reîncarcă”,
+  dacă reîncărcarea nu pornește.
+- **Textul salvat** (`textDocument.ts`) vine la cerere, cerut odată cu depozitul, ca pornirea să nu-l plătească. Refuzul
+  peste 2⁵² spune ce să facă omul, nu „rev”.
+- O scriere strânsă din mai multe schimbări care cade intră o dată în jurnal. „Deschide” nu așteaptă o salvare blocată
+  peste 3 s. Ctrl+S cu „Proiectele” deschisă răspunde în fereastră.
+- Din versiunea din cont se aduc doar resursele lipsă (cu o hartă lipsă, și dalele ei).
+
+**Rămâne:** dacă omul apasă „Rămân” la dialogul browserului și apoi reîncarcă pagina din browser fără niciun gest pe ea,
+fila trece pe proiectul ales (ce ceruse). Un gest dat cât o reîncărcare lentă e pe drum poate cere o a doua întrebare.
+
 ## Limite știute (existente dinainte, fără cod)
 
 - `.cvs2` primește o intrare de 180 MB (cea mai mare rețea), dar serverul contului are 128 MB (`FISIER_MAX_OCTETI`).

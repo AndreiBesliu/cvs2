@@ -427,12 +427,16 @@ export function treciPeProiect(id: string): void {
   });
   location.hash = `#proiect=${id}`;
   location.reload();
-  // Alt `beforeunload` (o extensie cu lucru nesalvat) poate opri reîncărcarea: fila rămâne pe proiectul ei, deci adresa și
-  // memoria se pun la loc (felia 3.Bv-2). Dacă pagina pleacă, cererea ei are deja ancora nouă, iar pornirea o ține minte.
-  setTimeout(() => {
+  // Alt `beforeunload` (o extensie cu lucru nesalvat) poate opri reîncărcarea. Semnul sigur că fila a rămas e un gest al
+  // omului pe ea (cât e deschis dialogul browserului, pagina nu primește niciunul; felia 3.Bv-3): atunci adresa și memoria
+  // se pun la loc. Dacă pagina pleacă, cererea ei are deja ancora nouă, iar pornirea o ține minte.
+  const ramas = new AbortController();
+  const laLocAcum = (): void => {
+    ramas.abort();
     history.replaceState(history.state, '', `${location.pathname}${location.search}${inainte}`);
     for (const p of laLoc) p();
-  }, 1000);
+  };
+  for (const tip of ['pointerdown', 'keydown']) addEventListener(tip, laLocAcum, { capture: true, signal: ramas.signal });
 }
 
 /** Numele proiectului filei, în titlul filei browserului (ADR 0370 §6): „Raft · CNC Vector Studio”. */

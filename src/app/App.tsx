@@ -358,7 +358,7 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   const dinBaza = useRef<Document>(docPornire);
   /** Ce e sigur în browser (scris de fila asta sau venit din bază): alt document pe planșă e muncă nesalvată (felia 3.Bv). */
   const salvat = useRef<Document>(docPornire);
-  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă a doua oară. Cine pune acordul îl și ia înapoi, dacă pagina n-a plecat (felia 3.Bv-2). */
+  /** Omul a spus că pleacă oricum, cu ce e nesalvat: browserul nu mai întreabă. Acordul e pentru o singură plecare (felia 3.Bv-3). */
   const plecare = useRef(false);
   // Acțiunile citesc și scriu starea sincron: referința ține mereu ultima valoare, starea React redesenează.
   const indexActiva = indexFoaieActiva(istoric.doc, foaieAleasa);
@@ -965,7 +965,8 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
   // (proiectul nu se deschide, fără memorie, conflict) sau salvarea a căzut.
   useEffect(() => {
     const laPlecare = (e: BeforeUnloadEvent): void => {
-      if (plecare.current || !nesalvat()) return;
+      if (plecare.current) { plecare.current = false; return; }
+      if (!nesalvat()) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -990,7 +991,10 @@ export function App({ config, jurnal, diagnostic, alegeLimba, alegeTema, proiect
     scrisa.then(
       (scris) => { salvat.current = scris; setEroareSalvare(null); },
       (e: unknown) => {
-        jurnal.adauga('salvare', e);
+        // O scriere strânsă din mai multe schimbări cade o singură dată, deci intră o dată în jurnal (felia 3.Bv-3).
+        const x = e as { vazuta?: boolean };
+        if (!x.vazuta) jurnal.adauga('salvare', e);
+        x.vazuta = true;
         // Altă filă a salvat între timp: fila asta nu mai scrie, ca să nu acopere versiunea aceea.
         if (e instanceof ConflictDeScriere) setMod('conflict');
         else setEroareSalvare(e instanceof Error ? e.message : String(e));
