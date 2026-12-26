@@ -57,10 +57,12 @@ export function instaleazaFocusInapoi(): void {
     if (g === null || (g !== acum && (nrAcum !== nr || document.querySelector(DESCHISA) !== null))) return;
     asteapta = g;
   };
-  // Tasta Tab abia apăsată (șters în sarcina următoare): focusul intrat într-un cadru chiar atunci a intrat din tastatură
-  // (felia 28.1↑v-12: semn, nu o fereastră de timp; un clic în cadru, mai târziu, nu trece prin pagină).
+  // Semnul lui Tab (felia 28.1↑v-12, fără timp): pus la Tab și când aplicația duce ea focusul înapoi, ținut cât focusul intră
+  // într-un cadru, șters de un focus pe alt element al paginii, de o apăsare sau de altă tastă și de intrarea în cadru care
+  // l-a folosit. Cadrul izolat stă în alt proces, deci pierderea focusului ferestrei vine asincron (o ștergere în sarcina
+  // următoare o pierdea în CI); un clic în cadru, mai târziu, nu mai găsește semnul.
   let tab = false;
-  const cuTab = (): void => { tab = true; setTimeout(() => { tab = false; }, 0); };
+  document.addEventListener('focusin', (e) => { if (!(e.target instanceof HTMLIFrameElement)) tab = false; }, true);
   const in_ = (n: unknown, sel: string): boolean => n instanceof Element && n.closest(sel) !== null;
   document.addEventListener('cancel', () => { asteapta = null; }, true);
   // Focusul intrat într-un cadru (o extensie) e un gest în afara ferestrelor: gesturile din cadru nu ajung aici, iar fereastra
@@ -69,6 +71,7 @@ export function instaleazaFocusInapoi(): void {
   const inCadru = (a: Element | null): void => {
     if (!(a instanceof HTMLIFrameElement) || document.querySelector(DESCHISA) !== null) return;
     const t = tab;
+    tab = false;
     afara();
     dinTastatura = t;
     ultim = t ? a : null;
@@ -77,7 +80,7 @@ export function instaleazaFocusInapoi(): void {
   window.addEventListener('blur', () => { inCadru(document.activeElement); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') return;
-    if (e.key === 'Tab') cuTab();
+    tab = e.key === 'Tab';
     const a = document.activeElement;
     // Cât e deschisă o fereastră, nimic nu se schimbă, oriunde ar fi focusul (felia 28.1↑v-5): un clic pe un text din ea, sau
     // butonul apăsat care pleacă din pagină, lasă focusul pe `body`, iar Escape de acolo nu trebuie să-l uite.
@@ -103,6 +106,7 @@ export function instaleazaFocusInapoi(): void {
   // Pe fereastră, la captură, și pus înaintea uneltelor desenului (instalat când se încarcă modulul editării): o unealtă care
   // oprește apăsarea pe pânză (`stopImmediatePropagation`) nu mai ascunde gestul (felia 28.1↑v-12).
   window.addEventListener('pointerdown', (e) => {
+    tab = false;
     if (in_(e.target, MODAL)) {
       inFereastra = 'maus';
       return;
@@ -115,24 +119,33 @@ export function instaleazaFocusInapoi(): void {
   const poate = (el: HTMLElement): boolean => el.isConnected && el.closest('[inert]') === null && el.checkVisibility()
     && !(el as HTMLButtonElement).disabled;
   // O fereastră adăugată sau scoasă (paleta nu se cere prin `gest.ceruta`, deci nu poate fi ea fereastra cerută).
-  const fereastra = (n: Node): boolean => n instanceof Element && (n.matches(MODAL) || n.querySelector(MODAL) !== null);
+  const fereastra = (n: Node): Element | null => n instanceof Element ? (n.matches(MODAL) ? n : n.querySelector(MODAL)) : null;
+  // Gestul fiecărei ferestre, ținut cu ea (felia 28.1↑v-12): o fereastră deschisă dinăuntrul alteia (manualul, cu F1, din
+  // „Frezele mele” deschise cu mausul) nu schimbă gestul celei de dedesubt. Focusul se întoarce cu gestul ultimei ferestre
+  // închise, adică al celei după care nu mai rămâne niciuna.
+  const gestul = new WeakMap<Element, boolean>();
   new MutationObserver((schimbari) => {
     const g = asteapta ?? inFereastra;
-    if (g !== null && schimbari.some((s) => [...s.addedNodes].some(fereastra))) {
-      dinTastatura = g === 'tastatura';
-      asteapta = inFereastra = null;
+    const noi = schimbari.flatMap((s) => [...s.addedNodes].map(fereastra)).filter((n): n is Element => n !== null);
+    if (noi.length > 0) {
+      if (g !== null) {
+        dinTastatura = g === 'tastatura';
+        asteapta = inFereastra = null;
+      }
+      for (const n of noi) gestul.set(n, dinTastatura);
     }
     if (document.querySelector(DESCHISA) === null) inFereastra = null;
+    const plecate = schimbari.flatMap((s) => [...s.removedNodes].map(fereastra)).filter((n): n is Element => n !== null);
+    if (plecate.length === 0 || document.querySelector(DESCHISA) !== null) return;
+    const ultima = plecate.at(-1);
+    if (ultima !== undefined && gestul.has(ultima)) dinTastatura = gestul.get(ultima) === true;
     if (ultim === null || !dinTastatura) return;
-    const plecat = schimbari.some((s) => [...s.removedNodes].some(fereastra));
-    if (!plecat) return;
-    if (document.querySelector(DESCHISA) !== null) return;
     const a = document.activeElement;
     if (a !== null && a !== document.body) return;
     if (!poate(ultim)) return;
     // Focusul dus înapoi de aplicație nu e un gest (felia 28.1↑v-11): dus într-un cadru, se socotește intrat tot din
     // tastatură, ca prima dată, deci cadrul se ține și la ciclul următor.
-    cuTab();
+    tab = true;
     ultim.focus({ preventScroll: true });
   }).observe(document.body, { childList: true, subtree: true });
 }

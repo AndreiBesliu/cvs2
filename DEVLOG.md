@@ -24641,5 +24641,6 @@ cu `detail` 0, manualul, fereastra de 50 ms a lui Tab).
 
 **Started:** 26.12, 20:30.
 
-**Completed:** 26.12. Toate șapte; în plus, apăsarea ascultată înaintea uneltelor desenului. Pornirea neschimbată.
-Otrăvurile: `test/otravuri/28.1v-12.py`.
+**Completed:** 26.12. Toate șapte; în plus, apăsarea ascultată înaintea uneltelor desenului. Semnul lui Tab se șterge la focusul
+următor, nu cu `setTimeout` (completul căzuse la ciclurile cu Tab prin cadru). Escape ascultat din clipa în care fereastra se
+vede (`useLayoutEffect`; găsit sub încărcare). Gestul ținut cu fiecare fereastră (manualul din „Frezele mele”; găsit la porți). Pornirea neschimbată. Otrăvurile: `test/otravuri/28.1v-12.py`, `28.1v-12b.py`.

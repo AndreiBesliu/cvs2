@@ -1014,17 +1014,29 @@ Recenzia independentă a lui v-7…v-11 n-a găsit nimic important; mărunțișu
    fereastră deschisă (`inFereastra`: o tastă, sau o apăsare de maus) și îl dă ferestrei care apare cât el e ținut; se uită
    când nu mai e deschisă nicio fereastră. Exportul deschis din tastatură, un clic pe „Raportul foilor” din el, Escape:
    focusul rămâne pe pagină (înainte, pe butonul exportului). Fără nimic de cerut în fiecare fereastră-copil, deci fără
-   cod nou în pornire.
+   cod nou în pornire. Gestul stă cu fiecare fereastră, iar focusul se întoarce cu gestul ultimei închise, după care nu mai
+   rămâne niciuna: manualul deschis cu F1 din „Frezele mele” (deschise cu mausul) nu mai schimbă gestul lor, deci la
+   închiderea lor focusul rămâne pe pagină (găsit la porți, de proba frezelor; otrăvurile H15, H16).
 5. **O singură regulă pentru un clic fără mișcare de maus:** un clic cu `detail` 0 (din tastatură, sau de la un cititor de
    ecran) pe un rând al paletei e tastatura, ca la ferestrele imprimantei.
 6. Manualul spune regula, la începutul capitolului scurtăturilor, în ambele limbi.
 7. **Tab: un semn, nu o fereastră de timp.** Semnul se pune la Tab (și când `focusInapoi` duce el focusul înapoi) și se
-   șterge în sarcina următoare (`setTimeout(…, 0)`): pierderea focusului ferestrei spre un cadru, venită chiar din tastă, îl
-   vede oricât ar ține ascultătorii de după.
+   șterge la primul focus care nu intră într-un cadru, la orice apăsare, la orice altă tastă și când pierderea focusului spre
+   cadru îl folosește. Abatere de la recenzie, care cerea ștergerea în sarcina următoare (`setTimeout(…, 0)`): cadrul
+   extensiei e izolat, deci rulează în alt proces, iar pierderea focusului ferestrei spre el vine fără ordine față de
+   sarcinile paginii. Cu `setTimeout`, completul a căzut la proba celor două cicluri cu Tab prin cadru (`trenulet.desen`,
+   „ciclul 1”): semnul se ștersese înaintea pierderii focusului. Fără timp, semnul nu depinde de cât țin ascultătorii.
 
 Găsit la probe: unealta de pe pânză oprește apăsarea la captură pe fereastră (`stopImmediatePropagation`), deci un clic pe
 desen nu ajungea în `focusInapoi`, care asculta pe `document`. Acum apăsarea se ascultă pe fereastră, iar `focusInapoi` se
 instalează când se încarcă modulul editării, înaintea efectelor uneltelor (deci ascultătorul lui e primul); otrava H09.
+
+Găsit sub încărcare, la porți: o fereastră se vedea înainte să-și asculte Escape-ul. Ascultătorul comun
+(`useEscapeFereastra`) se punea într-un efect obișnuit, adică după desen; Escape-ul apăsat chiar după deschidere, înaintea lui
+și înaintea focusului mutat în fereastră, se pierdea (biblioteca deschisă din paletă rămânea deschisă). Acum se pune în
+același commit cu fereastra (`useLayoutEffect`), deci orice fereastră prin el, cât se vede, își ascultă deja tasta. Proba
+(`escape.spec.ts`): un `MutationObserver` apasă Escape chiar când fereastra intră în pagină (Setări, biblioteca), roșie pe
+codul de dinainte; otrava H14 (`test/otravuri/28.1v-12b.py`).
 
 Pornirea, neschimbată (cu ușa și cu Atelierul 124,691 / 125). Proba întâi, roșie pe v-11 (cinci din șase; a șasea, cea a
 deschizătorilor rămași, doar acoperă): `tastatura.ferestre.spec.ts` (Ctrl+S ținut, cu „Setări…”, cu un clic pe pagină și cu
