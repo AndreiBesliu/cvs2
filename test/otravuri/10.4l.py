@@ -43,7 +43,7 @@ o('U10', C, "  return setari && versiuneBuna(versiune) ? { actiune: 'aplicatie',
 o('U11', Z, "export const textPragZoomCote = (prag: number): string => JSON.stringify({ v: 1, pragZoomCote: prag });",
   "export const textPragZoomCote = (prag: number): string => JSON.stringify({ pragZoomCote: prag });", 'unit', 'textul ținut, fără versiune')
 o('U12', Z, "export const CHEIE_PRAG_ZOOM_COTE = 'cncvs2.cote.prag-zoom';", "export const CHEIE_PRAG_ZOOM_COTE = 'cncvs2.cote.prag';", 'unit', 'altă cheie în browser')
-o('U13', Z, "  for (const f of ascultatori) f();\n", "", 'unit', 'pragul nou nu se mai vede pe loc (ascultătorii nu sunt anunțați)')
+o('U13', Z, "    // Fără stocare: pragul ține doar cât pagina.\n  }\n  for (const f of ascultatori) f();\n", "    // Fără stocare: pragul ține doar cât pagina.\n  }\n", 'unit', 'pragul nou nu se mai vede pe loc (ascultătorii nu sunt anunțați)')
 o('U14', Z, "  if (bun === pragZoomCote()) return;\n", "", 'unit', 'același prag anunță din nou')
 o('U15', Z, "  const bun = citestePragZoomCote(textPragZoomCote(prag));", "  const bun = prag;", 'unit', 'un prag stricat venit de la server e ținut')
 o('U16', Z, "  acum = bun;\n  try {", "  try {", 'unit', 'pragul venit nu e ținut în pagină')

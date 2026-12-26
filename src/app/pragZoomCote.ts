@@ -24,11 +24,33 @@ export function citestePragZoomCote(text: string | null): number {
 export const textPragZoomCote = (prag: number): string => JSON.stringify({ v: 1, pragZoomCote: prag });
 
 let acum: number | null = null;
+let ascultFilele = false;
 const ascultatori = new Set<() => void>();
+
+/**
+ * Pragul pus de altă filă a aceluiași browser (felia 3.Bz): pe loc și aici, ca fila de aici să nu deseneze cotele cu pragul
+ * vechi până la citirea ei următoare din cont. Nu se pierde nimic altfel (pragul vine doar din cont, nu se scrie din
+ * aplicație), dar cotele celor două file ar arăta diferit. Cheia ștearsă sau stocarea golită (`key: null`) dau implicitul.
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_PRAG_ZOOM_COTE && e.key !== null) return;
+  const nou = citestePragZoomCote(e.key === null ? null : e.newValue);
+  if (nou === acum) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
+
+/** Ascultă filele celelalte de la prima citire (o singură dată). */
+function ascultaFilele(): void {
+  if (ascultFilele || typeof window === 'undefined') return;
+  ascultFilele = true;
+  window.addEventListener('storage', dinAltaFila);
+}
 
 /** Pragul de acum (citit din browser la prima cerere; fără stocare, implicitul). */
 export function pragZoomCote(): number {
   if (acum !== null) return acum;
+  ascultaFilele();
   let text: string | null = null;
   try {
     text = localStorage.getItem(CHEIE_PRAG_ZOOM_COTE);

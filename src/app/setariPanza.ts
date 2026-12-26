@@ -29,11 +29,33 @@ export function citesteSetariPanza(text: string | null): SetariPanza {
 export const textSetariPanza = (s: SetariPanza): string => JSON.stringify({ v: 1, ...s });
 
 let acum: SetariPanza | null = null;
+let ascultFilele = false;
 const ascultatori = new Set<() => void>();
+
+/**
+ * O schimbare din altă filă a aceluiași browser (felia 3.Bz, ca la cote, 10.4↑g-2): setările ei, pe loc, și aici. Altfel fila
+ * de aici ar arăta bifa veche, iar la schimbarea ei următoare ar scrie întregi setările ei vechi peste cele noi.
+ * Cheia ștearsă sau stocarea golită (`key: null`) dau implicitele; aceeași valoare nu redesenează nimic.
+ */
+function dinAltaFila(e: StorageEvent): void {
+  if (e.key !== CHEIE_SETARI_PANZA && e.key !== null) return;
+  const nou = citesteSetariPanza(e.key === null ? null : e.newValue);
+  if (acum !== null && textSetariPanza(nou) === textSetariPanza(acum)) return;
+  acum = nou;
+  for (const f of ascultatori) f();
+}
+
+/** Ascultă filele celelalte de la prima citire sau scriere (o singură dată). */
+function ascultaFilele(): void {
+  if (ascultFilele || typeof window === 'undefined') return;
+  ascultFilele = true;
+  window.addEventListener('storage', dinAltaFila);
+}
 
 /** Setările de acum (citite din browser la prima cerere; fără stocare, implicitele). */
 export function setariPanza(): SetariPanza {
   if (acum) return acum;
+  ascultaFilele();
   let text: string | null = null;
   try {
     text = localStorage.getItem(CHEIE_SETARI_PANZA);
@@ -46,6 +68,7 @@ export function setariPanza(): SetariPanza {
 
 /** Schimbă setările: pe loc pentru toți cei care le citesc, apoi în browser (fără stocare: cât ține pagina). */
 export function schimbaSetariPanza(s: SetariPanza): void {
+  ascultaFilele();
   acum = citesteSetariPanza(textSetariPanza(s));
   try {
     localStorage.setItem(CHEIE_SETARI_PANZA, textSetariPanza(acum));
@@ -55,12 +78,13 @@ export function schimbaSetariPanza(s: SetariPanza): void {
   for (const f of ascultatori) f();
 }
 
-function asculta(f: () => void): () => void {
+/** Ascultă schimbările setărilor pânzei; întoarce oprirea. */
+export function ascultaSetariPanza(f: () => void): () => void {
   ascultatori.add(f);
   return () => { ascultatori.delete(f); };
 }
 
 /** Setările, ca stare React: o schimbare din fereastra Setări se vede pe loc. */
 export function useSetariPanza(): SetariPanza {
-  return useSyncExternalStore(asculta, setariPanza, setariPanza);
+  return useSyncExternalStore(ascultaSetariPanza, setariPanza, setariPanza);
 }
